@@ -206,7 +206,7 @@ export const CH2: ChapterDef = {
         say('zampano', 'WOOF. (DEEPER.)'),
         say('confusione', 'IT IS THE HELMET. IT ECHOES.'),
         walk({
-          objective: 'TRY OUT THE CHARGE DOWN THE ROAD (HOLD RUN)',
+          objective: 'TRY OUT THE CHARGE: RUN DOWN THE ROAD',
           goal: { reach: '6', label: 'CHARGE!' },
           onUpdate: (ctx) => {
             // The armour is heavy: walking is slower, and only a charge feels grand.

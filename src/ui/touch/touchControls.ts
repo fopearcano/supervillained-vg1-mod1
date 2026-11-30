@@ -37,9 +37,11 @@ const MODE_STYLE: Record<ActionMode, { ring: number; ring2: number; text: string
 
 /**
  * Floating virtual joystick + PEE / action / RUN buttons, with the pee-charge droplets and the
- * energy ring around RUN (held, or switched on, to run; dimmed while Zampanò is tired). In the
- * story: the action button's mode switcher, and the right-hand gesture hints with a streak where
- * a gesture was made. The layout is mirrored for the left hand (CONTROLS).
+ * energy ring around RUN (held, or switched on, to run; dimmed while Zampanò is tired). With
+ * CONTROLS > RUN: PUSH STICK there is no RUN button: a full push of the joystick runs, and the
+ * energy ring goes around the joystick (its knob lit green while he runs). In the story: the
+ * action button's mode switcher, and the right-hand gesture hints with a streak where a gesture
+ * was made. The layout is mirrored for the left hand (CONTROLS).
  */
 export class TouchControls extends Container {
   /** It is its own root (callers read `.root`). */
@@ -64,7 +66,10 @@ export class TouchControls extends Container {
   private regenFrac = 0;
   private barkReady = 1;
   private peeVisible = true;
-  private runVisible = true;
+  /** Running is allowed here (not a walking-pace walk): the RUN button, or the joystick's run cue. */
+  private runAllowed = true;
+  /** The RUN mode the button's visibility was last set for (CONTROLS can change it mid-walk). */
+  private runModeShown: string | null = null;
   private energy = 1;
   private canRun = true;
   private mode: ActionMode = 'bark';
@@ -76,7 +81,7 @@ export class TouchControls extends Container {
   private knight = false;
   /** Whether a gesture's action does something now: hints and streaks only for those. */
   private readonly usable = (a: GestureAction): boolean =>
-    a !== null && ((a !== 'strike' && a !== 'guard') || this.knight) && (a !== 'switch' || this.switchShown) && (a !== 'runToggle' || this.runVisible);
+    a !== null && ((a !== 'strike' && a !== 'guard') || this.knight) && (a !== 'switch' || this.switchShown) && (a !== 'runToggle' || this.runShown);
 
   constructor(private readonly input: Input) {
     super();
@@ -124,13 +129,29 @@ export class TouchControls extends Container {
     this.input.setButton({ id: 'pee', action: 'pee', x: l.peeX, y: l.peeY, r: l.peeR + 4, enabled: this.root.visible && this.peeVisible });
     this.input.setButton({ id: 'bark', action: 'action', x: l.barkX, y: l.barkY, r: l.barkR + 4, enabled: this.root.visible });
     this.runBtn.position.set(l.runX, l.runY);
-    this.input.setButton({ id: 'run', action: 'run', x: l.runX, y: l.runY, r: l.runR + 4, enabled: this.root.visible && this.runVisible });
+    this.input.setButton({ id: 'run', action: 'run', x: l.runX, y: l.runY, r: l.runR + 4, enabled: this.root.visible && this.runShown });
     this.switchBtn.position.set(l.switchX!, l.switchY!);
     this.input.setButton({ id: 'switch', action: 'switch', x: l.switchX!, y: l.switchY!, r: l.switchR! + 3, enabled: this.root.visible && this.switchShown });
     // Charge droplets on an arc above-left of the PEE button (above-right when mirrored).
     this.peeBtn.placeDrops(l.peeR, this.mirrored);
     this.hints.invalidate();
     this.redrawButtons();
+  }
+
+  /** The RUN button is shown: running is allowed here and there is a button to press (not PUSH STICK). */
+  private get runShown(): boolean {
+    return this.runAllowed && this.input.runMode !== 'stick';
+  }
+
+  /** Shows or hides the RUN button (and its touch target) for what is allowed and the RUN mode now. */
+  private applyRun(): void {
+    this.runModeShown = this.input.runMode;
+    this.runBtn.visible = this.runShown;
+    const r = this.input.buttons.get('run');
+    if (r) {
+      r.enabled = this.runShown && this.root.visible;
+      if (!r.enabled) r.pressed = false;
+    }
   }
 
   /** The switcher is shown: story walks with more than one mode, if wanted (CONTROLS). */
@@ -142,7 +163,7 @@ export class TouchControls extends Container {
     this.root.visible = on;
     for (const id of ['pee', 'bark', 'run', 'switch']) {
       const b = this.input.buttons.get(id);
-      if (b) b.enabled = on && (id !== 'pee' || this.peeVisible) && (id !== 'run' || this.runVisible) && (id !== 'switch' || this.switchShown);
+      if (b) b.enabled = on && (id !== 'pee' || this.peeVisible) && (id !== 'run' || this.runShown) && (id !== 'switch' || this.switchShown);
       if (b && !b.enabled) b.pressed = false;
     }
     this.input.joystickEnabled = on;
@@ -152,8 +173,9 @@ export class TouchControls extends Container {
   }
 
   /**
-   * Story mode: hide PEE, relabel the action button (BARK / TALK / SERMON / LOOK...), hide RUN in
-   * walking-pace scenes. `knight`: the SWORD and the SHIELD are his (their gestures show).
+   * Story mode: hide PEE, relabel the action button (BARK / TALK / SERMON / LOOK...), no running
+   * in walking-pace scenes (RUN hidden, no run cue on the joystick). `knight`: the SWORD and the
+   * SHIELD are his (their gestures show).
    */
   configure(opts: { pee: boolean; action: string; run?: boolean; story?: boolean; knight?: boolean }): void {
     this.knight = opts.knight ?? false;
@@ -162,14 +184,9 @@ export class TouchControls extends Container {
     this.storyExtras = opts.story ?? !opts.pee;
     const b = this.input.buttons.get('pee');
     if (b) b.enabled = opts.pee && this.root.visible;
-    this.runVisible = opts.run ?? true;
-    this.runBtn.visible = this.runVisible;
-    const r = this.input.buttons.get('run');
-    if (r) {
-      r.enabled = this.runVisible && this.root.visible;
-      if (!r.enabled) r.pressed = false;
-    }
-    if (!this.runVisible) this.input.clearRunLatch();
+    this.runAllowed = opts.run ?? true;
+    this.applyRun();
+    if (!this.runAllowed) this.input.clearRunLatch();
     this.mode = 'scene';
     this.modeIndex = 0;
     this.modeCount = 1;
@@ -246,8 +263,11 @@ export class TouchControls extends Container {
   /** Called once per frame. */
   update(dt = 1 / 60): void {
     if (this.given && this.mirrored !== this.input.leftHanded) this.setLayout(this.given, this.view);
+    if (this.runModeShown !== this.input.runMode) this.applyRun();
     const j = this.input.joystick;
-    this.joy.draw(j);
+    // PUSH STICK: the energy ring around the joystick, its knob green while the push runs.
+    const stick = this.runAllowed && this.input.runMode === 'stick';
+    this.joy.draw(j, stick ? { energy: this.energy, canRun: this.canRun, running: this.input.stickRun && this.canRun } : null);
     const pressed = ['pee', 'bark', 'run', 'switch'].map((id) => this.input.buttons.get(id)?.pressed).join('|') + (this.input.runOn ? 'R' : '');
     if (pressed !== this.lastPressed) {
       this.lastPressed = pressed;

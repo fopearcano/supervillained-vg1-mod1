@@ -39,13 +39,28 @@ export function nextBinding(b: GestureBinding): GestureBinding {
   return GESTURE_BINDINGS[(GESTURE_BINDINGS.indexOf(b) + 1) % GESTURE_BINDINGS.length]!;
 }
 
+/**
+ * How he runs (CONTROLS > RUN): 'stick', push the joystick to its rim (INPUT.STICK_RUN_AT; no RUN
+ * button on screen); 'hold', hold the RUN button; 'toggle', tap RUN to switch running on and off.
+ * Shift and K run in every mode.
+ */
+export type RunMode = 'stick' | 'hold' | 'toggle';
+
+/** The RUN modes in the order the CONTROLS row cycles them: PUSH STICK, HOLD, TAP ON/OFF. */
+export const RUN_MODES: readonly RunMode[] = ['stick', 'hold', 'toggle'];
+
+/** The next RUN mode in the CONTROLS row (after TAP ON/OFF, PUSH STICK). Pure (tested). */
+export function nextRunMode(m: RunMode): RunMode {
+  return RUN_MODES[(RUN_MODES.indexOf(m) + 1) % RUN_MODES.length]!;
+}
+
 export interface ControlSettings {
   /** Right-hand gestures over the buttons. */
   swipeUp: GestureBinding;
   swipeDown: GestureBinding;
   doubleTap: GestureBinding;
-  /** RUN button: hold it to run, or tap it to switch running on and off. */
-  run: 'hold' | 'toggle';
+  /** How he runs: a full push of the joystick, the RUN button held, or RUN tapped on and off. */
+  run: RunMode;
   /** The small switcher next to the action button (changes what the action button does). */
   switcher: boolean;
   /** Which hand the buttons are for: right (joystick on the left) or left (mirrored). */
@@ -56,7 +71,7 @@ export const DEFAULT_CONTROLS: ControlSettings = {
   swipeUp: 'sword',
   swipeDown: 'shield',
   doubleTap: 'bark',
-  run: 'hold',
+  run: 'stick',
   switcher: true,
   hand: 'right',
 };
@@ -69,7 +84,7 @@ export function validControls(raw: unknown): ControlSettings {
     swipeUp: binding(c.swipeUp, DEFAULT_CONTROLS.swipeUp),
     swipeDown: binding(c.swipeDown, DEFAULT_CONTROLS.swipeDown),
     doubleTap: binding(c.doubleTap, DEFAULT_CONTROLS.doubleTap),
-    run: c.run === 'toggle' ? 'toggle' : 'hold',
+    run: RUN_MODES.includes(c.run as RunMode) ? (c.run as RunMode) : DEFAULT_CONTROLS.run,
     switcher: typeof c.switcher === 'boolean' ? c.switcher : DEFAULT_CONTROLS.switcher,
     hand: c.hand === 'left' ? 'left' : 'right',
   };
@@ -94,6 +109,12 @@ export interface Settings {
    * OPTIONS row (Flow.toggleArt) saves it and loads the other bank at once.
    */
   newArt: boolean;
+  /**
+   * RUN's default moved from HOLD to PUSH STICK (owner request). A save without this field was made
+   * while HOLD was the default, so its HOLD is switched to PUSH STICK once (loadSettings); from then
+   * on (this is true, saved with the rest) HOLD is the player's own choice and stays.
+   */
+  runDefaultV2: boolean;
 }
 
 export function loadSettings(): Settings {
@@ -102,15 +123,20 @@ export function loadSettings(): Settings {
   // Older saves had one VOLUME for everything: both levels start from it, so the player hears
   // what he heard before (the next save drops `volume`).
   const before = validLevel(s.volume, AUDIO.DEFAULT_VOLUME);
+  // A save from before PUSH STICK was RUN's default has HOLD because HOLD was the default: it gets
+  // the new default once (TAP ON/OFF was chosen, and stays). The next save marks it done.
+  const controls = validControls(s.controls);
+  if (s.runDefaultV2 !== true && controls.run === 'hold') controls.run = DEFAULT_CONTROLS.run;
   return {
     muted: typeof s.muted === 'boolean' ? s.muted : false,
     music: validLevel(s.music, before),
     sounds: validLevel(s.sounds, before),
     textSpeed: TEXT_SPEEDS.includes(s.textSpeed as TextSpeed) ? (s.textSpeed as TextSpeed) : 'normal',
     lives: clampLives(typeof s.lives === 'number' ? s.lives : LIVES.START),
-    controls: validControls(s.controls),
+    controls,
     // Only `true` counts (an old save's `art: 'new'`, from the removed art versions, does not).
     newArt: s.newArt === true,
+    runDefaultV2: true,
   };
 }
 

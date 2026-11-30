@@ -4,6 +4,14 @@ export const INPUT = {
   /** Virtual joystick radius in logical px. */
   JOYSTICK_RADIUS: 22,
   JOYSTICK_DEADZONE: 0.18,
+  /**
+   * CONTROLS > RUN: PUSH STICK (the default): he runs while the thumb pushes the joystick at least
+   * this fraction of JOYSTICK_RADIUS from its base (about 18 of 22 px): a light push walks, a full
+   * push (to the rim; the base follows a thumb dragged farther) runs. He walks at full speed from
+   * about 0.63 (the dead zone, then PLAYER.WALK_SPEED at a 0.55 stick), so between the two he
+   * walks at full speed without running.
+   */
+  STICK_RUN_AT: 0.8,
   /** Fraction of screen width (from the left) where the floating joystick may spawn. */
   JOYSTICK_ZONE: 0.62,
   /** Pending keyboard/touch actions older than this are dropped (s). */

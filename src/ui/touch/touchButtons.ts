@@ -8,8 +8,20 @@ import { PixelText } from '../../core/render/text/pixelText';
 import type { ActionMode } from './touchControls';
 
 /**
+ * What the joystick shows when a full push runs (CONTROLS > RUN: PUSH STICK, where running is
+ * allowed): the energy left (0..1), whether he can run now (false while tired), and whether the
+ * push runs him now.
+ */
+export interface StickRunCue {
+  energy: number;
+  canRun: boolean;
+  running: boolean;
+}
+
+/**
  * The floating virtual joystick: its base and its knob, cleared and redrawn every frame (drawn
- * only while a thumb holds it). One Graphics; it stays at 0, 0.
+ * only while a thumb holds it). With PUSH STICK, the RUN button's energy ring goes around the
+ * base and the knob turns green while the push runs. One Graphics; it stays at 0, 0.
  */
 export class Joystick extends Container {
   private readonly joy = new Graphics();
@@ -19,19 +31,25 @@ export class Joystick extends Container {
     this.addChild(this.joy);
   }
 
-  draw(j: JoystickState): void {
+  draw(j: JoystickState, run: StickRunCue | null = null): void {
     this.joy.clear();
     if (j.active) {
       const R = INPUT.JOYSTICK_RADIUS;
-      this.joy.circle(Math.round(j.baseX), Math.round(j.baseY), R).fill({ color: 0x000000, alpha: 0.18 }).stroke({ width: 1, color: 0xffe23a, alpha: 0.8 });
-      this.joy.circle(Math.round(j.baseX), Math.round(j.baseY), R - 3).stroke({ width: 1, color: 0xff3b3b, alpha: 0.5 });
+      const bx = Math.round(j.baseX);
+      const by = Math.round(j.baseY);
+      this.joy.circle(bx, by, R).fill({ color: 0x000000, alpha: 0.18 }).stroke({ width: 1, color: 0xffe23a, alpha: 0.8 });
+      this.joy.circle(bx, by, R - 3).stroke({ width: 1, color: 0xff3b3b, alpha: 0.5 });
+      // Energy, as around RUN: full circle = full energy; orange while tired (recovering).
+      if (run && run.energy > 0.005) {
+        this.joy.arc(bx, by, R + 2, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, run.energy)).stroke({ width: 2, color: run.canRun ? 0x4dff5a : 0xff9a1f, alpha: 0.9 });
+      }
       const dx = j.knobX - j.baseX;
       const dy = j.knobY - j.baseY;
       const len = Math.hypot(dx, dy);
       const k = len > R ? R / len : 1;
       this.joy
         .circle(Math.round(j.baseX + dx * k), Math.round(j.baseY + dy * k), 8)
-        .fill({ color: 0x3ff0ff, alpha: 0.55 })
+        .fill({ color: run?.running ? 0x4dff5a : 0x3ff0ff, alpha: 0.55 })
         .stroke({ width: 1, color: 0xffffff, alpha: 0.9 });
     }
   }

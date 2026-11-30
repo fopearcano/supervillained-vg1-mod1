@@ -1,6 +1,6 @@
 import type { Game } from '../../core/app/game';
 import { PixelText } from '../../core/render/text/pixelText';
-import { type ControlSettings, DEFAULT_CONTROLS, type GestureBinding, nextBinding } from '../../core/state/settings';
+import { type ControlSettings, DEFAULT_CONTROLS, type GestureBinding, nextBinding, nextRunMode, type RunMode } from '../../core/state/settings';
 import { Menu } from '../widgets/menu';
 import { big, Overlay } from '../widgets/overlay';
 import { C } from '../widgets/retro';
@@ -15,10 +15,17 @@ const BINDING_LABEL: Record<GestureBinding, string> = {
   run: 'RUN ON/OFF',
 };
 
+/** CONTROLS > RUN: a full push of the joystick runs, the RUN button held, or RUN tapped on and off. */
+const RUN_LABEL: Record<RunMode, string> = {
+  stick: 'PUSH STICK',
+  hold: 'HOLD',
+  toggle: 'TAP ON/OFF',
+};
+
 /**
  * OPTIONS > CONTROLS (also in both pause menus, the story's and the Green Zone walk's): what the
- * right-hand gestures do, RUN held or switched, the action button's switcher, and the buttons for
- * the right or the left hand.
+ * right-hand gestures do, how he runs (a full push of the joystick, RUN held, or RUN switched), the
+ * action button's switcher, and the buttons for the right or the left hand.
  * Changes apply at once (Game.updateSettings → Input.applyControls) and are saved.
  */
 export class ControlsScene extends Overlay {
@@ -46,8 +53,8 @@ export class ControlsScene extends Overlay {
         { label: () => `SWIPE DOWN: ${BINDING_LABEL[c().swipeDown]}`, action: cycle('swipeDown'), color: C.cyan },
         { label: () => `DOUBLE TAP: ${BINDING_LABEL[c().doubleTap]}`, action: cycle('doubleTap'), color: C.cyan },
         {
-          label: () => (c().run === 'toggle' ? 'RUN: TAP ON/OFF' : 'RUN: HOLD'),
-          action: () => change((k) => (k.run = k.run === 'toggle' ? 'hold' : 'toggle')),
+          label: () => `RUN: ${RUN_LABEL[c().run]}`,
+          action: () => change((k) => (k.run = nextRunMode(k.run))),
           color: C.green,
         },
         {

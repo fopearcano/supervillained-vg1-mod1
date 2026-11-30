@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { INPUT } from '../src/config';
-import { Input } from '../src/core/input';
+import { Input, joystickPush } from '../src/core/input';
 import { PointerDevice, type PointerHost } from '../src/core/input/pointer';
 import type { VirtualButton } from '../src/core/input/types';
 import { Menu } from '../src/ui/widgets/menu';
@@ -284,5 +284,108 @@ describe('where the movement came from (Input.moveAnalog)', () => {
     input.update(1 / 60);
     expect(input.move.y).toBeLessThan(0);
     expect(input.moveAnalog).toBe(false);
+  });
+});
+
+describe('RUN by the stick (CONTROLS > RUN: PUSH STICK, the default)', () => {
+  const R = INPUT.JOYSTICK_RADIUS;
+  /** The thumb `frac` of the joystick's radius from its base, up on screen; one update. */
+  const push = (input: Input, frac: number) => {
+    Object.assign(input.joystick, { active: true, baseX: 50, baseY: 300, knobX: 50, knobY: 300 - frac * R });
+    input.update(1 / 60);
+  };
+  /** The default gestures, and this RUN mode. */
+  const withRun = (input: Input, run: 'stick' | 'hold' | 'toggle') =>
+    input.applyControls({ swipeUp: 'sword', swipeDown: 'run', doubleTap: 'bark', run, switcher: true, hand: 'right' });
+
+  it('how far the thumb pushes: a fraction of the radius, 1 at the rim and beyond, 0 when off', () => {
+    expect(joystickPush({ active: true, baseX: 0, baseY: 0, knobX: R / 2, knobY: 0 })).toBeCloseTo(0.5);
+    expect(joystickPush({ active: true, baseX: 0, baseY: 0, knobX: 3 * R, knobY: 4 * R })).toBe(1);
+    expect(joystickPush({ active: false, baseX: 0, baseY: 0, knobX: R, knobY: 0 })).toBe(0);
+  });
+
+  it('a new Input runs by the stick, as the default controls say', () => {
+    expect(new Input().runMode).toBe('stick');
+  });
+
+  it('a light push walks, a full push runs, with no RUN button', () => {
+    const { input } = keyboard();
+    withRun(input, 'stick');
+    push(input, 0.5);
+    expect(input.runHeld).toBe(false);
+    // Full walking speed (from about 0.63 of the radius) is still a walk.
+    push(input, INPUT.STICK_RUN_AT - 0.05);
+    expect(Math.hypot(input.move.x, input.move.y)).toBeGreaterThan(0.55);
+    expect(input.runHeld).toBe(false);
+    push(input, INPUT.STICK_RUN_AT);
+    expect(input.runHeld).toBe(true);
+    push(input, 1);
+    expect(input.runHeld).toBe(true);
+    // The thumb lifted: no running.
+    input.joystick.active = false;
+    input.update(1 / 60);
+    expect(input.runHeld).toBe(false);
+  });
+
+  it('only in that mode: with HOLD or TAP ON/OFF a full push walks', () => {
+    for (const run of ['hold', 'toggle'] as const) {
+      const { input } = keyboard();
+      withRun(input, run);
+      push(input, 1);
+      expect(input.runHeld, run).toBe(false);
+    }
+  });
+
+  it('a key held while the thumb pushes wins: the stick does not run him', () => {
+    const on = new Map<string, (e: unknown) => void>();
+    vi.stubGlobal('window', { addEventListener: (type: string, fn: (e: unknown) => void) => on.set(type, fn) });
+    vi.stubGlobal('document', { addEventListener: () => {} });
+    const input = new Input();
+    input.attach({ addEventListener: () => {} } as unknown as HTMLElement, (x, y) => ({ x, y }));
+    withRun(input, 'stick');
+    on.get('keydown')!({ code: 'ArrowUp', repeat: false, preventDefault: () => {} });
+    push(input, 1);
+    expect(input.runHeld).toBe(false);
+  });
+
+  it('Shift and K run in every mode; the autopilot (override) decides alone', () => {
+    for (const run of ['stick', 'hold', 'toggle'] as const) {
+      const on = new Map<string, (e: unknown) => void>();
+      vi.stubGlobal('window', { addEventListener: (type: string, fn: (e: unknown) => void) => on.set(type, fn) });
+      vi.stubGlobal('document', { addEventListener: () => {} });
+      const input = new Input();
+      input.attach({ addEventListener: () => {} } as unknown as HTMLElement, (x, y) => ({ x, y }));
+      withRun(input, run);
+      for (const code of ['ShiftLeft', 'KeyK']) {
+        on.get('keydown')!({ code, repeat: false, preventDefault: () => {} });
+        input.update(1 / 60);
+        expect(input.runHeld, `${run} ${code}`).toBe(true);
+        on.get('keyup')!({ code, repeat: false, preventDefault: () => {} });
+        input.update(1 / 60);
+        expect(input.runHeld, `${run} ${code} up`).toBe(false);
+      }
+    }
+    const { input } = keyboard();
+    withRun(input, 'stick');
+    push(input, 1);
+    input.override = { x: 0, y: -1 };
+    input.update(1 / 60);
+    expect(input.runHeld).toBe(false);
+    input.override = { x: 0, y: -1, run: true };
+    expect(input.runHeld).toBe(true);
+  });
+
+  it('a gesture bound to RUN does nothing with the stick; switching to the stick drops a RUN switched on', () => {
+    const { input } = keyboard();
+    withRun(input, 'stick');
+    input.fireGesture('swipeDown', 150, 300);
+    expect(input.runOn).toBe(false);
+    expect(input.runHeld).toBe(false);
+    withRun(input, 'toggle');
+    input.fireGesture('swipeDown', 150, 300);
+    expect(input.runOn).toBe(true);
+    withRun(input, 'stick');
+    expect(input.runOn).toBe(false);
+    expect(input.runHeld).toBe(false);
   });
 });

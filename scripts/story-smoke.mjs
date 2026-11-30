@@ -960,12 +960,97 @@ async function controlsChecks(page) {
   }, [tx, ty]);
   check(cut === 'CardStep' && moved > 2, `a thumb held through the sword's card (${cut}) drives him again: ${moved.toFixed(2)} tiles in 60 steps`);
 
-  // The Green Zone (the story's 1.0): the briefing, then the pause.
+  // CONTROLS > RUN: PUSH STICK (the default): no RUN button; a light push of the joystick walks,
+  // a full push runs. HOLD (CONTROLS, also from the pause menu) brings the button back at once,
+  // and then a full push walks. A walking-pace walk (1.1) never runs. A thumb at a logical
+  // distance from where it went down, up-right on screen (pointer id 8).
+  const runBefore = await ev(() => window.__sv.game.settings.controls.run);
+  const setRun = (run) => ev((run) => window.__sv.game.updateSettings((s) => (s.controls.run = run)), run);
+  const stick = await ev(async () => {
+    const { INPUT } = await import('/src/config/index.ts');
+    const g = window.__sv.game;
+    const canvas = document.querySelector('#game canvas') || document.querySelector('canvas');
+    const rect = canvas.getBoundingClientRect();
+    let t = 5000;
+    window.__svStick = (type, lx, ly) => {
+      t += 16;
+      const e = {
+        pointerId: 8,
+        pointerType: 'touch',
+        clientX: rect.left + (lx / g.width) * rect.width,
+        clientY: rect.top + (ly / g.height) * rect.height,
+        timeStamp: t,
+        target: canvas,
+        preventDefault() {},
+      };
+      const p = g.input.pointer;
+      if (type === 'down') p.onPointerDown(e);
+      else if (type === 'move') p.onPointerMove(e);
+      else p.onPointerUp(e, false);
+    };
+    return { R: INPUT.JOYSTICK_RADIUS, at: INPUT.STICK_RUN_AT };
+  });
+  /** The thumb down in the joystick zone, pushed `d` px up-right for `n` steps; what he did; lifted. */
+  const thumbPush = async (d, n) => {
+    const z = await ev(() => window.__sv.game.input.joystickZone);
+    const x = Math.round(z.x + z.w / 3);
+    const y = Math.round(z.y + z.h * 0.7);
+    const k = d / Math.SQRT2;
+    await ev(([x, y, k]) => {
+      window.__svStick('down', x, y);
+      window.__svStick('move', x + k, y - k);
+    }, [x, y, k]);
+    await steps(n);
+    const r = await ev(() => {
+      const s = window.__sv.top();
+      const input = window.__sv.game.input;
+      return { running: s.player.running, moving: s.player.moving, held: input.runHeld, energy: s.player.energy.value, tired: s.player.energy.exhausted };
+    });
+    await ev(([x, y, k]) => window.__svStick('up', x + k, y - k), [x, y, k]);
+    await steps(4);
+    return r;
+  };
+  /** The RUN button: drawn, and live under a finger. */
+  const runButton = () => ev(() => ({ shown: !!window.__sv.top().controls.runBtn.visible, live: !!window.__sv.game.input.buttons.get('run')?.enabled }));
+  const showRun = (b) => `button shown ${b.shown}, live ${b.live}`;
+  await setRun('stick');
+  await ev(() => window.__sv.flow.story.debugPlay('1.2'));
+  await steps(30);
+  check(await toWalk(), 'a walk where he may run starts (1.2), RUN: PUSH STICK');
+  await steps(10);
+  let rb = await runButton();
+  check(!rb.shown && !rb.live, `PUSH STICK: no RUN button (${showRun(rb)})`);
+  const light = await thumbPush(stick.R * 0.45, 20);
+  const full = await thumbPush(stick.R * 1.5, 20);
+  check(light.moving && !light.running && full.moving && full.running, `PUSH STICK: a light push walks (running ${light.running}), a full push runs (running ${full.running}); threshold ${stick.at} of ${stick.R} px`);
+  await setRun('hold');
+  await steps(2);
+  rb = await runButton();
+  const holdFull = await thumbPush(stick.R * 1.5, 20);
+  check(rb.shown && rb.live && holdFull.moving && !holdFull.running, `RUN: HOLD mid-walk: the RUN button is back (${showRun(rb)}) and a full push walks (running ${holdFull.running})`);
+  await setRun('stick');
+  await steps(2);
+  rb = await runButton();
+  check(!rb.shown && !rb.live, `back to PUSH STICK mid-walk: the RUN button goes (${showRun(rb)})`);
+  await ev(() => window.__sv.flow.story.debugPlay('1.1'));
+  await steps(30);
+  check(await toWalk(), 'the walking-pace walk starts (1.1)');
+  await steps(10);
+  rb = await runButton();
+  const paced = await thumbPush(stick.R * 1.5, 20);
+  check(!rb.shown && !rb.live && paced.moving && paced.held && !paced.running, `1.1 (no running): a full push walks (asked ${paced.held}, running ${paced.running}; ${showRun(rb)})`);
+  await ev(() => (window.__sv.game.input.usingTouch = false));
+
+  // The Green Zone (the story's 1.0): the briefing (its touch hint as RUN works now), then the pause.
+  await ev(() => (window.__sv.game.input.usingTouch = true));
   await ev(() => window.__sv.flow.playGreenZone(1, () => {}));
   await steps(30);
   const briefing = await top();
+  const touchHint = await ev(() => window.__sv.top().hint?.content?.map((s) => s.text).join('') ?? '');
+  await ev(() => (window.__sv.game.input.usingTouch = false));
   c = await live();
   check(briefing === 'BriefingScene', `the briefing comes first (${briefing})`);
+  check(touchHint.includes('DRAG FAR TO RUN') && !touchHint.includes('RUN TO RUN') && !touchHint.includes('BARK, RUN'), `PUSH STICK: the briefing's touch hint has no RUN button (${touchHint.replace(/\n/g, ' / ')})`);
   await press('confirm', 40);
   const gz = () =>
     ev(() => {
@@ -1010,6 +1095,22 @@ async function controlsChecks(page) {
     `after CONTROLS the walk has its controls, mirrored for the left hand (joystick zone from x ${gzZone.x}; ${show(c)})`,
   );
   await ev(() => window.__sv.game.updateSettings((st) => (st.controls.hand = 'right')));
+  // PUSH STICK in the Green Zone: no RUN button; a full push runs and spends energy; emptied, he
+  // walks on (until ENERGY.MIN_TO_RUN is back).
+  rb = await runButton();
+  await ev(() => window.__sv.top().player.energy.refill());
+  const fresh = await thumbPush(stick.R * 1.5, 30);
+  await ev(() => (window.__sv.top().player.energy.value = 8));
+  const spent = await thumbPush(stick.R * 1.5, 60);
+  check(
+    !rb.shown && !rb.live && fresh.running && fresh.energy < 100 && spent.tired && !spent.running && spent.moving,
+    `Green Zone, PUSH STICK: no RUN button (${showRun(rb)}); a full push runs (energy 100 -> ${fresh.energy.toFixed(0)}), and out of energy he walks (tired ${spent.tired}, running ${spent.running})`,
+  );
+  await ev(() => {
+    delete window.__svStick;
+    window.__sv.game.input.usingTouch = false;
+  });
+  await setRun(runBefore);
   await ev(() => {
     window.__sv.flow.toTitle();
     window.__sv.game.loop.start();

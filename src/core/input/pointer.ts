@@ -80,7 +80,7 @@ export class PointerDevice {
       if (!b.enabled) continue;
       if (Math.hypot(p.x - b.x, p.y - b.y) <= b.r) {
         b.pressed = true;
-        // Toggle mode: a tap on RUN switches running on or off; hold mode: held (runHeld).
+        // Toggle mode: a tap on RUN switches running on or off; hold mode: held (runHeld). (No RUN button in the stick mode.)
         if (b.action === 'run') this.host.pressRunButton();
         this.host.trigger(b.action);
         this.pointers.set(e.pointerId, { kind: 'button', buttonId: b.id, startX: p.x, startY: p.y, x: p.x, y: p.y, startAt: at });
@@ -201,4 +201,13 @@ export function joystickVector(joystick: JoystickState, move: { x: number; y: nu
     return true;
   }
   return false;
+}
+
+/**
+ * How far the thumb pushes the joystick, as a fraction of its radius (0..1, before the dead zone):
+ * the RUN mode PUSH STICK runs from INPUT.STICK_RUN_AT. 0 when it is not active. Pure (tested).
+ */
+export function joystickPush(joystick: JoystickState): number {
+  if (!joystick.active) return 0;
+  return Math.min(1, Math.hypot(joystick.knobX - joystick.baseX, joystick.knobY - joystick.baseY) / INPUT.JOYSTICK_RADIUS);
 }
