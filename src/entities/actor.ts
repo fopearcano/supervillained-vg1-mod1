@@ -72,12 +72,14 @@ export class Actor extends Entity {
   private idleSeconds = 0;
 
   constructor(
-    readonly name: string,
+    name: string,
     readonly who: Who,
     gx: number,
     gy: number,
   ) {
     super();
+    // Its name in the scene (the Container's label).
+    this.label = name;
     const shadow = new Sprite(textures.get(spriteName(who === 'stag' || who === 'legs' ? 'shadowBig' : 'shadow')));
     this.view.addChild(shadow);
     if (who === 'legs' || who === 'fortune' || who === 'falcon' || who === 'stag') {
@@ -89,7 +91,7 @@ export class Actor extends Entity {
         shadow.alpha = 0.5;
       }
       const h = who === 'legs' ? 64 : who === 'fortune' ? 66 : who === 'stag' ? 46 : 12;
-      this.bounds = { x: -16, y: -h, w: 32, h: h + 4 };
+      this.cullBox = { x: -16, y: -h, w: 32, h: h + 4 };
       this.radius = who === 'legs' ? 0.45 : 0.3;
     } else {
       this.special = null;
@@ -97,7 +99,7 @@ export class Actor extends Entity {
       (this as { animator: CharacterAnimator | null }).animator = anim;
       this.sprite = anim.sprite;
       this.view.addChild(anim.sprite);
-      this.bounds = { x: -15, y: -32, w: 30, h: 35 };
+      this.cullBox = { x: -15, y: -32, w: 30, h: 35 };
     }
     this.setPosition(gx, gy);
   }

@@ -20,7 +20,7 @@ export class PropEntity extends Entity {
     this.setPosition(gx, gy);
     this.fadeable = fadeable;
     const def = SPRITES[kind];
-    this.bounds = { x: -def.anchorX, y: -def.anchorY, w: def.w, h: def.h };
+    this.cullBox = { x: -def.anchorX, y: -def.anchorY, w: def.w, h: def.h };
     this.sync(1);
   }
 }

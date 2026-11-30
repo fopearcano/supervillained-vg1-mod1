@@ -92,7 +92,7 @@ export class Zampano extends Entity {
     this.shadow.alpha = 0.9;
     this.view.addChild(this.shadow, this.animator.sprite);
     this.setPosition(gx, gy);
-    this.bounds = { x: -15, y: -32, w: 30, h: 35 };
+    this.cullBox = { x: -15, y: -32, w: 30, h: 35 };
   }
 
   /** Swaps the costume (plain, rag cross, knight). */

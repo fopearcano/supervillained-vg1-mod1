@@ -32,8 +32,9 @@ class HeadGear extends Entity {
   private dirY = 0;
   private fromX = 0;
   private fromY = 0;
-  private angle = 0;
-  private angleTo = 0;
+  /** The tumble turns the sprite from spinFrom to spinTo (radians; not Container.angle, in degrees). */
+  private spinFrom = 0;
+  private spinTo = 0;
   private readonly pose: GearPose = { x: 0, y: 0, rotation: 0 };
   private readonly input: WornInput;
 
@@ -51,7 +52,7 @@ class HeadGear extends Entity {
     this.view.addChild(this.shadow, this.sprite);
     // Just after him in the depth order: over his head, under whatever stands in front of him.
     this.depthBias = 0.001;
-    this.bounds = { x: -20, y: -54, w: 40, h: 58 };
+    this.cullBox = { x: -20, y: -54, w: 40, h: 58 };
     const p = ctx.player;
     this.setPosition(p.gx, p.gy);
     this.input = { fit: headFit(p.animator.key), dir: 'S', sniffing: false, rest: this.rest, down: 0, scaleX: 1, scaleY: 1, offsetX: 0, rattle: 0 };
@@ -103,8 +104,8 @@ class HeadGear extends Entity {
     this.fromY = this.sprite.y;
     // It spins the way it flies on the screen and lands on its side.
     const side = gridVecToScreen(dx, dy).x >= 0 ? 1 : -1;
-    this.angle = this.sprite.rotation;
-    this.angleTo = side * (STORY.HEAD_GEAR.TUMBLE.TURNS * 2 * Math.PI + Math.PI / 2);
+    this.spinFrom = this.sprite.rotation;
+    this.spinTo = side * (STORY.HEAD_GEAR.TUMBLE.TURNS * 2 * Math.PI + Math.PI / 2);
     this.shadow.visible = true;
     this.mode = 'tumble';
     this.t = 0;
@@ -140,7 +141,7 @@ class HeadGear extends Entity {
     this.sprite.x = Math.round(this.fromX * (1 - f));
     this.sprite.y = Math.round(this.fromY + (this.lyingY - this.fromY) * f - T.HEIGHT * 4 * f * (1 - f));
     // Spin angles snap to steps (pixel art keeps its pixels).
-    const a = this.angle + (this.angleTo - this.angle) * f;
+    const a = this.spinFrom + (this.spinTo - this.spinFrom) * f;
     this.sprite.rotation = Math.round(a / T.SPIN_STEP) * T.SPIN_STEP;
     this.shadow.alpha = 0.4 + 0.5 * f;
     if (f >= 1) {
@@ -156,9 +157,9 @@ class HeadGear extends Entity {
     // On its side it rolls on, slowing down, rocking less and less.
     this.slide(dt, ((2 * T.ROLL) / T.ROLL_TIME) * (1 - f));
     const rock = Math.sin(this.t * T.ROCK_RATE) * T.ROCK * (1 - f);
-    this.sprite.rotation = this.angleTo + Math.round(rock / STORY.HEAD_GEAR.TILT_STEP) * STORY.HEAD_GEAR.TILT_STEP;
+    this.sprite.rotation = this.spinTo + Math.round(rock / STORY.HEAD_GEAR.TILT_STEP) * STORY.HEAD_GEAR.TILT_STEP;
     if (f >= 1) {
-      this.sprite.rotation = this.angleTo;
+      this.sprite.rotation = this.spinTo;
       this.mode = 'lying';
     }
   }

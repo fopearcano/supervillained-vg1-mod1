@@ -17,7 +17,7 @@ export class Treat extends Entity {
     this.sprite = new Sprite(textures.get(spriteName('treat')));
     this.view.addChild(shadow, this.sprite);
     this.setPosition(gx, gy);
-    this.bounds = { x: -7, y: -14, w: 14, h: 16 };
+    this.cullBox = { x: -7, y: -14, w: 14, h: 16 };
   }
 
   override update(dt: number): void {
@@ -53,7 +53,7 @@ export class PoopPile extends Entity {
     this.baseRadius = footprint.radius;
     this.strength = footprint.strength;
     this.radius = footprint.radius;
-    this.bounds = { x: -5, y: -9, w: 10, h: 10 };
+    this.cullBox = { x: -5, y: -9, w: 10, h: 10 };
     // Hidden in bushes / tall grass.
     if (surface === 'low') this.sprite.alpha = 0.75;
   }

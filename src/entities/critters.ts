@@ -23,7 +23,7 @@ export class Cat extends Entity {
     this.view.addChild(shadow, this.animator.sprite);
     this.animator.sprite.tint = variantTint;
     this.setPosition(gx, gy);
-    this.bounds = { x: -12, y: -24, w: 24, h: 26 };
+    this.cullBox = { x: -12, y: -24, w: 24, h: 26 };
   }
 
   startle(): void {
@@ -86,7 +86,7 @@ export class Ball extends Entity {
     this.sprite = new Sprite(textures.get(spriteName('ball')));
     this.view.addChild(shadow, this.sprite);
     this.setPosition(gx, gy);
-    this.bounds = { x: -5, y: -14, w: 10, h: 16 };
+    this.cullBox = { x: -5, y: -14, w: 10, h: 16 };
   }
 
   step(dt: number): boolean {
@@ -121,7 +121,7 @@ export class Bagnaskiz extends Entity {
     const shadow = new Sprite(textures.get(spriteName('shadow')));
     this.view.addChild(shadow, this.animator.sprite);
     this.setPosition(gx, gy);
-    this.bounds = { x: -15, y: -32, w: 30, h: 35 };
+    this.cullBox = { x: -15, y: -32, w: 30, h: 35 };
   }
 
   get active(): boolean {

@@ -8,10 +8,12 @@ import { gridToScreen, type Dir8 } from '../core/math/projection';
 let nextId = 1;
 
 /**
- * Base for everything that lives in the depth-sorted object layer.
- * Positions are in grid space; `z` lifts the sprite (jumps, bobbing items).
+ * Base for everything that lives in the depth-sorted object layer: a PIXI Container that owns its
+ * sprites (shadow, then body) as children. Positions are in grid space; `z` lifts the sprite
+ * (jumps, bobbing items). The fixed step moves it (`update`, or its owner's `step`); `sync` places
+ * it at the interpolated position when the frame renders.
  */
-export abstract class Entity implements Sortable {
+export abstract class Entity extends Container implements Sortable {
   readonly id = nextId++;
   gx = 0;
   gy = 0;
@@ -26,9 +28,13 @@ export abstract class Entity implements Sortable {
   /** Current/target alpha for occlusion fading. */
   fade = 1;
   fadeTarget = 1;
-  readonly view = new Container();
   /** Approx. sprite box relative to the anchor (for culling and occlusion), in px. */
-  bounds = { x: -16, y: -32, w: 32, h: 32 };
+  cullBox = { x: -16, y: -32, w: 32, h: 32 };
+
+  /** The entity is its own view (it used to hold one): what the stage adds to its object layer. */
+  get view(): this {
+    return this;
+  }
 
   setPosition(gx: number, gy: number): void {
     this.gx = this.prevX = gx;
@@ -49,18 +55,18 @@ export abstract class Entity implements Sortable {
     const y = this.prevY + (this.gy - this.prevY) * alpha;
     const z = this.prevZ + (this.z - this.prevZ) * alpha;
     const s = gridToScreen(x, y);
-    this.view.position.set(Math.round(s.x), Math.round(s.y - z));
-    this.view.alpha = this.fade;
+    this.position.set(Math.round(s.x), Math.round(s.y - z));
+    this.alpha = this.fade;
   }
 
   screenRect(): Rect {
     const s = gridToScreen(this.gx, this.gy);
-    return { x: s.x + this.bounds.x, y: s.y - this.z + this.bounds.y, w: this.bounds.w, h: this.bounds.h };
+    return { x: s.x + this.cullBox.x, y: s.y - this.z + this.cullBox.y, w: this.cullBox.w, h: this.cullBox.h };
   }
 
-  destroy(): void {
+  override destroy(): void {
     this.alive = false;
-    this.view.destroy({ children: true });
+    super.destroy({ children: true });
   }
 }
 

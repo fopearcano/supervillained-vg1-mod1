@@ -124,7 +124,7 @@ class PickupEntity extends Entity {
       if (def.kind === 'marvel') this.sprite.scale.set(2);
     }
     this.setPosition(x, y);
-    this.bounds = { x: -8, y: -24, w: 16, h: 26 };
+    this.cullBox = { x: -8, y: -24, w: 16, h: 26 };
     this.depthBias = -0.2;
   }
   /** A thing on the ground (sword, lamp...): it lies still instead of floating like a token. */
