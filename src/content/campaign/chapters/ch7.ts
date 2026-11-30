@@ -1,7 +1,7 @@
 import { STORY } from '../../../config';
 import type { Point } from '../../../entities/actor';
 import type { PropEntity } from '../../../entities/prop';
-import { carry, dropCarried } from '../../../story/carry';
+import { carry, dropCarried } from '../../../story/steps/carry';
 import { TugGame, mini } from '../../../story/minigames';
 import { ask, say } from '../../../story/steps/dialogue';
 import { branch, call, fx } from '../../../story/steps/control';

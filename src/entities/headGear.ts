@@ -2,24 +2,35 @@ import { Sprite } from 'pixi.js';
 import { GEAR_FIT, headFit, spriteName } from '../core/assets/manifest';
 import { PLAYER, STORY } from '../config';
 import { textures } from '../core/assets';
-import type { Point } from '../entities/actor';
-import { Entity } from '../entities/entity';
+import type { Point } from './actor';
+import { Entity } from './entity';
+import type { Zampano } from './zampano';
 import { gridVecToScreen } from '../core/math/projection';
 import { wornPose, type GearPose, type WornInput } from '../systems/story/headGearPose';
-import type { StoryScene } from './engine/storyScene';
 import type { VisorStyle } from '../systems/story/visorSlit';
+import type { GameMap } from '../systems/world/map';
 
 const SPRITE_OF = { bucket: 'sandBucket', helmet: 'bigHelm' } as const satisfies Record<VisorStyle, keyof typeof GEAR_FIT>;
 
 type Mode = 'worn' | 'tumble' | 'roll' | 'lying' | 'lift' | 'gone';
 
 /**
+ * What the head gear reads from the stage it stands on: the player it sits on, how far the visor
+ * is down (0..STORY.VISOR.MAX) and the map that stops it when it tumbles. The story scene is one.
+ */
+export interface HeadGearHost {
+  readonly player: Zampano;
+  readonly visor: number;
+  readonly world: { readonly map: GameMap } | null;
+}
+
+/**
  * The bucket (1.1) or the great helm (2.1) on Zampanò's head: an entity of its own, right after
- * him in the depth order, that slides down over his eyes as the visor rises (ctx.visor), rattles
+ * him in the depth order, that slides down over his eyes as the visor rises (host.visor), rattles
  * while he walks, and comes off at the end: knocked away to tumble across the lane and lie there
  * (the bucket), or lifted off to fade (the helm).
  */
-class HeadGear extends Entity {
+export class HeadGear extends Entity {
   private readonly sprite: Sprite;
   private readonly shadow: Sprite;
   private readonly rest: number;
@@ -39,7 +50,7 @@ class HeadGear extends Entity {
   private readonly input: WornInput;
 
   constructor(
-    private readonly ctx: StoryScene,
+    private readonly host: HeadGearHost,
     readonly kind: VisorStyle,
   ) {
     super();
@@ -53,7 +64,7 @@ class HeadGear extends Entity {
     // Just after him in the depth order: over his head, under whatever stands in front of him.
     this.depthBias = 0.001;
     this.cullBox = { x: -20, y: -54, w: 40, h: 58 };
-    const p = ctx.player;
+    const p = host.player;
     this.setPosition(p.gx, p.gy);
     this.input = { fit: headFit(p.animator.key), dir: 'S', sniffing: false, rest: this.rest, down: 0, scaleX: 1, scaleY: 1, offsetX: 0, rattle: 0 };
     this.wear(0);
@@ -71,7 +82,7 @@ class HeadGear extends Entity {
   }
 
   private wear(dt: number): void {
-    const p = this.ctx.player;
+    const p = this.host.player;
     this.gx = p.gx;
     this.gy = p.gy;
     this.z = p.z;
@@ -83,10 +94,10 @@ class HeadGear extends Entity {
     i.fit = headFit(a.key);
     i.dir = a.dir;
     i.sniffing = a.anim === 'sniff';
-    i.down = this.ctx.visor / STORY.VISOR.MAX;
-    i.scaleX = a.sprite.scale.x;
-    i.scaleY = a.sprite.scale.y;
-    i.offsetX = a.sprite.x;
+    i.down = this.host.visor / STORY.VISOR.MAX;
+    i.scaleX = p.squashX;
+    i.scaleY = p.squashY;
+    i.offsetX = p.trembleX;
     i.rattle = Math.sin(this.clock * G.JIGGLE_RATE) * G.JIGGLE * walking;
     const pose = wornPose(i, this.pose);
     this.sprite.position.set(pose.x, pose.y);
@@ -125,7 +136,7 @@ class HeadGear extends Entity {
 
   /** Moves it along its way at `speed` tiles/s; hedges and walls stop it. */
   private slide(dt: number, speed: number): void {
-    const map = this.ctx.world?.map;
+    const map = this.host.world?.map;
     if (!map || speed <= 0) return;
     const r = map.moveCircle(this.gx, this.gy, this.dirX * speed * dt, this.dirY * speed * dt, STORY.HEAD_GEAR.TUMBLE.RADIUS);
     this.gx = r.x;
@@ -175,35 +186,4 @@ class HeadGear extends Entity {
       this.mode = 'gone';
     }
   }
-}
-
-const gear = new WeakMap<StoryScene, HeadGear>();
-
-/** The gear he wears now on this stage (null when none, or it came off). */
-function current(ctx: StoryScene): HeadGear | null {
-  const g = gear.get(ctx);
-  return g && g.alive && ctx.world?.entities.includes(g) ? g : null;
-}
-
-/** Puts the bucket or the great helm on his head; the visor overlay takes its look. */
-export function putOnHeadGear(ctx: StoryScene, kind: VisorStyle): void {
-  if (!ctx.world) return;
-  const old = current(ctx);
-  if (old) ctx.world.removeEntity(old);
-  const g = new HeadGear(ctx, kind);
-  ctx.world.addEntity(g);
-  gear.set(ctx, g);
-  ctx.visorStyle = kind;
-}
-
-/**
- * Takes it off: 'knock' sends it tumbling away from `from` (a slap) to lie on the ground until
- * the stage changes; 'lift' raises it off his head and fades it.
- */
-export function takeOffHeadGear(ctx: StoryScene, how: 'knock' | 'lift', from: Point | null = null): void {
-  const g = current(ctx);
-  gear.delete(ctx);
-  if (!g?.worn) return;
-  if (how === 'knock') g.knock(from);
-  else g.liftOff();
 }

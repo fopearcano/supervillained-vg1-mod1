@@ -84,6 +84,10 @@ export class Zampano extends Entity {
   private intentY = 0;
   /** Seconds at rest (for seated idle and sniffing). */
   private idleTime = 0;
+  /** What the step last wrote to his body: its squash scale and its tremble offset (px). */
+  private bodyScaleX = 1;
+  private bodyScaleY = 1;
+  private bodyShiftX = 0;
 
   constructor(gx: number, gy: number, skin: CharacterKey = 'zampano') {
     super();
@@ -112,6 +116,21 @@ export class Zampano extends Entity {
 
   get moving(): boolean {
     return Math.hypot(this.vx, this.vy) > 0.25;
+  }
+
+  /** His body's horizontal squash scale, as the last step set it (the head gear follows it). */
+  get squashX(): number {
+    return this.bodyScaleX;
+  }
+
+  /** His body's vertical squash scale, as the last step set it. */
+  get squashY(): number {
+    return this.bodyScaleY;
+  }
+
+  /** His body's tremble offset in px (scared), as the last step set it. */
+  get trembleX(): number {
+    return this.bodyShiftX;
   }
 
   /**
@@ -277,11 +296,11 @@ export class Zampano extends Entity {
     this.squashVel += (-stiffness * this.squash - damping * this.squashVel) * dt;
     this.squash += this.squashVel * dt;
     const s = Math.max(-0.35, Math.min(0.35, this.squash));
-    this.animator.sprite.scale.set(1 - s * 0.6, 1 + s);
+    this.animator.sprite.scale.set((this.bodyScaleX = 1 - s * 0.6), (this.bodyScaleY = 1 + s));
     // Hurt blink
     this.animator.sprite.alpha = this.invulnerable > 0 && Math.floor(this.invulnerable * 12) % 2 === 0 ? 0.35 : 1;
     // Hurt: red. Scared: pale, and he trembles on the spot.
     this.animator.sprite.tint = this.state === 'hurt' ? 0xff8080 : this.state === 'scared' ? 0xd4e0ff : 0xffffff;
-    this.animator.sprite.x = this.state === 'scared' ? (Math.floor(this.stateTime * 26) % 2 === 0 ? 1 : -1) : 0;
+    this.animator.sprite.x = this.bodyShiftX = this.state === 'scared' ? (Math.floor(this.stateTime * 26) % 2 === 0 ? 1 : -1) : 0;
   }
 }

@@ -1,5 +1,5 @@
 import { STORY } from '../../../config';
-import { putOnHeadGear, takeOffHeadGear } from '../../../story/headGear';
+import { putOnHeadGear, takeOffHeadGear } from '../../../story/steps/headGear';
 import { ask, prof, say } from '../../../story/steps/dialogue';
 import { call, fx } from '../../../story/steps/control';
 import { card } from '../../../story/steps/card';
