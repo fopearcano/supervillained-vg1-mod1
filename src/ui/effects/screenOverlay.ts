@@ -17,7 +17,7 @@ export class ScreenOverlay extends Container {
   private flashAlpha = 0;
   /**
    * 1.1's bucket, 2.1's great helm slipping over his eyes (0 = up, STORY.VISOR.MAX = down to a
-   * slit round him). `visorStyle`: what the bands look like (story/headGear.ts sets it).
+   * slit round him). `visorStyle`: what the bands look like (entities/headGear.ts sets it).
    */
   visor = 0;
   visorStyle: VisorStyle = 'helmet';

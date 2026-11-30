@@ -39,7 +39,7 @@ export const TITLE = {
   FOOTER_GLOW_BLUR: 3,
   FOOTER_GLOW_COLOR: '#c8ffb8',
   /**
-   * Disco lights on the title (ui/discoLights.ts), on the beat of the title music
+   * Disco lights on the title (ui/effects/discoLights.ts), on the beat of the title music
    * (assets/music/intro-music.mp3: 123.36 BPM, first beat 0.130 s in, measured on its kick drum;
    * the grid holds within 5 ms over the whole track). Before the music starts they keep the same
    * tempo by themselves.
@@ -111,7 +111,7 @@ export const TITLE = {
   },
 } as const;
 
-/** The COUCH card on the title page (scenes/couchScene.ts): the saved story at a glance. */
+/** The COUCH card on the title page (ui/screens/couchScene.ts): the saved story at a glance. */
 export const COUCH = {
   /** Card width (px, at most the screen minus 12), the dim behind it, the meter bars' width. */
   CARD_WIDTH: 204,
@@ -119,7 +119,7 @@ export const COUCH = {
   BAR_WIDTH: 50,
 } as const;
 
-/** The GLOSSARY card on the title page (scenes/glossaryScene.ts). */
+/** The GLOSSARY card on the title page (ui/screens/glossaryScene.ts). */
 export const GLOSSARY = {
   /** Card width (px, at most the screen minus 16) and the dim behind it. */
   CARD_WIDTH: 200,

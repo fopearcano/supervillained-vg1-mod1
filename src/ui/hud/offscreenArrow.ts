@@ -1,7 +1,7 @@
 import { Container, Graphics, type DestroyOptions } from 'pixi.js';
 
 /**
- * The edge arrow of a walk (story/walk.ts): points to a target that is off-screen. Screen space,
+ * The edge arrow of a walk (story/walk/walkStep.ts): points to a target that is off-screen. Screen space,
  * appended to the story's UI layer when the walk starts; cleared and redrawn by the walk's
  * drawGoal every step, from the camera as it is then.
  */

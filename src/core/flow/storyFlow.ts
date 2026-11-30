@@ -87,7 +87,7 @@ export class StoryFlow {
   }
 
   /**
-   * A save from before the Fourth Crusade rewrite (campaign/state.ts migrateV1): one card says
+   * A save from before the Fourth Crusade rewrite (core/state/campaignSave.ts migrateV1): one card says
    * what was kept, then the notice is cleared for good and `next` runs. False when there is none.
    */
   private showNotice(next: () => void): boolean {

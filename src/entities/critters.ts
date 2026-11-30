@@ -20,7 +20,7 @@ export class Cat extends Entity {
   constructor(gx: number, gy: number, variantTint: number) {
     super();
     const shadow = new Sprite(textures.get(spriteName('shadowSmall')));
-    this.view.addChild(shadow, this.animator.sprite);
+    this.addChild(shadow, this.animator.sprite);
     this.animator.sprite.tint = variantTint;
     this.setPosition(gx, gy);
     this.cullBox = { x: -12, y: -24, w: 24, h: 26 };
@@ -84,7 +84,7 @@ export class Ball extends Entity {
     super();
     const shadow = new Sprite(textures.get(spriteName('shadowSmall')));
     this.sprite = new Sprite(textures.get(spriteName('ball')));
-    this.view.addChild(shadow, this.sprite);
+    this.addChild(shadow, this.sprite);
     this.setPosition(gx, gy);
     this.cullBox = { x: -5, y: -14, w: 10, h: 16 };
   }
@@ -119,7 +119,7 @@ export class Bagnaskiz extends Entity {
   constructor(gx: number, gy: number) {
     super();
     const shadow = new Sprite(textures.get(spriteName('shadow')));
-    this.view.addChild(shadow, this.animator.sprite);
+    this.addChild(shadow, this.animator.sprite);
     this.setPosition(gx, gy);
     this.cullBox = { x: -15, y: -32, w: 30, h: 35 };
   }

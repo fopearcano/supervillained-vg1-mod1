@@ -2,7 +2,7 @@ import { LEVEL_1 } from '../levels/level1';
 import type { Palette } from '../../systems/world/level';
 
 /**
- * Story maps (ASCII, same legend as the arcade level — see world/tiles.ts) and their themes.
+ * Story maps (ASCII, same legend as the arcade level — see systems/world/tiles.ts) and their themes.
  * Digits are named markers used by the sub-level scripts. Hand-edit freely.
  */
 

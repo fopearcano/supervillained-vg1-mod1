@@ -30,7 +30,7 @@ export abstract class MiniGame {
 
   abstract start(ctx: StoryScene): void;
   abstract update(dt: number, ctx: StoryScene): MiniResult;
-  /** Autopilot strategy: press the inputs a decent player would (see story/autopilot.ts). */
+  /** Autopilot strategy: press the inputs a decent player would (see story/pilot/autopilot.ts). */
   pilot?(dt: number, ctx: StoryScene, p: Autopilot): void;
 
   destroy(): void {

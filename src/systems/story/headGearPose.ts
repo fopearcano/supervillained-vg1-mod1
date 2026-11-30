@@ -4,7 +4,7 @@ import type { Dir8 } from '../../core/math/projection';
 
 /**
  * Where the bucket (1.1) or the great helm (2.1) sits on Zampanò's head, relative to his feet, and
- * how far it has tipped. Pure (tests/headGear.test.ts); story/headGear.ts applies it to the sprite.
+ * how far it has tipped. Pure (tests/headGear.test.ts); entities/headGear.ts applies it to the sprite.
  */
 export interface GearPose {
   x: number;

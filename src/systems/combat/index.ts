@@ -3,7 +3,7 @@ import { COMBAT } from '../../config';
 /**
  * Fight rules, pure (tested): who is in the sword's arc, what a blow or a bark does to a foe,
  * a foe's swing (wind-up, blow, cooldown), whether the shield blocks it. Nobody dies: a foe with
- * no HP left is routed (runs off). The scene side is story/combat.ts.
+ * no HP left is routed (runs off). The scene side is story/walk/combat.ts.
  */
 
 export interface Foe {

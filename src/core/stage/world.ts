@@ -72,7 +72,7 @@ export class World {
 
   addEntity(e: Entity): void {
     this.entities.push(e);
-    this.objectLayer.addChild(e.view);
+    this.objectLayer.addChild(e);
   }
 
   removeEntity(e: Entity): void {
@@ -170,7 +170,7 @@ export class World {
     for (const e of this.entities) {
       const r = e.screenRect();
       const on = rectsOverlap(r, cullView);
-      e.view.visible = on;
+      e.visible = on;
       if (!on) continue;
       visible.push(e);
       if (e.fadeable) {
@@ -181,7 +181,7 @@ export class World {
     }
     visible.sort(compareDepth);
     for (let k = 0; k < visible.length; k++) {
-      const v = visible[k]!.view;
+      const v = visible[k]!;
       if (v.zIndex !== k) v.zIndex = k;
     }
     return view;

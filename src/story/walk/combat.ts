@@ -11,7 +11,7 @@ import type { StoryScene } from '../engine/storyScene';
 
 /**
  * A fight inside a walk (`walk({ fight })`): these actors chase Zampanò and swing at him.
- * Rules in systems/combat.ts, numbers in COMBAT (config.ts).
+ * Rules in systems/combat/index.ts, numbers in COMBAT (config/).
  */
 export interface FightDef {
   /** Actor names already on the stage. */

@@ -15,7 +15,7 @@ import { Popups } from '../../../entities/effects/popups';
 
 const GEO_COLORS = [0xff9a1f, 0xb040ff, 0x6ad8ff, 0xff4fa8, 0xffe23a];
 
-/** Bagnaskiz's band, in the colours their lines have in the story (story/ui.ts speakers). */
+/** Bagnaskiz's band, in the colours their lines have in the story (ui/story/dialogueBox.ts speakers). */
 const BAND_COLOR: Record<string, string> = { bagnaskiz: C.orange, jack: '#ff8ab8', watson: '#d8d4c8' };
 const DIRT = [0x6e4a1c, 0x8f6a30, 0x4a2e0e];
 
@@ -204,7 +204,7 @@ export class GameFx {
     events.on('attackStart', () => {
       this.camera.shake(FX.SHAKE_HURT);
     });
-    // The band's ambush (systems/ambush.ts). Voices come from off-screen, from the side each one
+    // The band's ambush (systems/greenZone/ambush.ts). Voices come from off-screen, from the side each one
     // will rush in from, kept in view at its edge (keepIn), brighter as he gets closer.
     events.on('ambushVoice', (e) => {
       const p = at(e.x, e.y, 44);
@@ -215,7 +215,7 @@ export class GameFx {
     });
     events.on('ambushNow', () => {
       // The shout alone: the voices still floating are cut off by it. The word itself is the
-      // scene's big NOW! (ui/shout.ts), in screen space.
+      // scene's big NOW! (ui/effects/shout.ts), in screen space.
       this.voices.clear();
       this.camera.shake(AMBUSH.SHAKE * 1.4);
     });

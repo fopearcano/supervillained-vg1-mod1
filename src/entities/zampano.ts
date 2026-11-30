@@ -94,7 +94,7 @@ export class Zampano extends Entity {
     this.animator = new CharacterAnimator(skin);
     this.shadow = new Sprite(textures.get(spriteName('shadow')));
     this.shadow.alpha = 0.9;
-    this.view.addChild(this.shadow, this.animator.sprite);
+    this.addChild(this.shadow, this.animator.sprite);
     this.setPosition(gx, gy);
     this.cullBox = { x: -15, y: -32, w: 30, h: 35 };
   }
@@ -107,7 +107,7 @@ export class Zampano extends Entity {
     this.animator.update(0);
   }
 
-  /** The shield is up (story fights): slower, no running, facing held (story/combat.ts). */
+  /** The shield is up (story fights): slower, no running, facing held (story/walk/combat.ts). */
   guarding = false;
 
   get controllable(): boolean {

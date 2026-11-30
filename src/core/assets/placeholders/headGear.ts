@@ -2,7 +2,7 @@ import { PixelBuffer } from '../pixelBuffer';
 import { rgba } from '../../util/color';
 
 /**
- * What Zampanò wears on his head in 1.1 and 2.1 (story/headGear.ts), seen from the front and a
+ * What Zampanò wears on his head in 1.1 and 2.1 (entities/headGear.ts), seen from the front and a
  * little above, upside down for the bucket. Both are drawn about his head's width and wider, so
  * they read next to the 32 px dogs; both lit from the upper left like the cast.
  */

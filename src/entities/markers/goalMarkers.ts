@@ -3,7 +3,7 @@ import type { Point } from '../actor';
 import { gridToScreen, type Vec2 } from '../../core/math/projection';
 
 /**
- * The rings on the ground in a walk (story/walk.ts): the mirage's lake, the spots and the goal.
+ * The rings on the ground in a walk (story/walk/walkStep.ts): the mirage's lake, the spots and the goal.
  * One Graphics, second in the walk's ground decorations, cleared and redrawn by the walk's
  * drawGoal every step.
  */

@@ -31,10 +31,6 @@ export abstract class Entity extends Container implements Sortable {
   /** Approx. sprite box relative to the anchor (for culling and occlusion), in px. */
   cullBox = { x: -16, y: -32, w: 32, h: 32 };
 
-  /** The entity is its own view (it used to hold one): what the stage adds to its object layer. */
-  get view(): this {
-    return this;
-  }
 
   setPosition(gx: number, gy: number): void {
     this.gx = this.prevX = gx;

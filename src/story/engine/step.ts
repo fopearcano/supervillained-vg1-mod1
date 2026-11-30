@@ -14,7 +14,7 @@ export interface Step {
   stop?(ctx: StoryScene): void;
   /** Called when the step resumes after an interruption (see StoryScene.interrupt). */
   resume?(ctx: StoryScene): void;
-  /** Automated playtests: play this step through the inputs (see story/autopilot.ts). */
+  /** Automated playtests: play this step through the inputs (see story/pilot/autopilot.ts). */
   pilot?(dt: number, ctx: StoryScene, p: Autopilot): void;
 }
 

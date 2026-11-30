@@ -76,7 +76,7 @@ export class GameScene implements Scene {
     // Exit: flag + glowing ring + label.
     this.exitMarker = new ExitMarker(this);
 
-    // Lives from the title's counter; each extra life costs speed (systems/lives.ts).
+    // Lives from the title's counter; each extra life costs speed (systems/greenZone/lives.ts).
     const lives = clampLives(game.settings.lives);
     this.rules = new Rules(this, levelDef, lives);
     this.player.speedMul = livesSpeed(lives);

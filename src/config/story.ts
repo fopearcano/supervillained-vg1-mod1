@@ -61,13 +61,13 @@ export const STORY = {
   /** 1.1's bucket, 2.1's great helm: it slips over his eyes when he lowers his head (stands still, barks). */
   VISOR: { STILL_AFTER: 0.7, DOWN_RATE: 2.4, UP_RATE: 1.5, MAX: 0.86 },
   /**
-   * The visor's two bands (story/visorSlit.ts): together they cover COVER x visor of the view
+   * The visor's two bands (systems/story/visorSlit.ts): together they cover COVER x visor of the view
    * (the old bands' share), closing toward FOCUS px above his feet; ABOVE px over his feet and
    * BELOW px under them always stay in view (the dog, the bucket or helm on his head, a margin).
    */
   VISOR_SLIT: { COVER: 0.91, FOCUS: 22, ABOVE: 50, BELOW: 12 },
   /**
-   * What he wears on his head in 1.1 and 2.1 (story/headGear.ts). DROP: px it slides down over
+   * What he wears on his head in 1.1 and 2.1 (entities/headGear.ts). DROP: px it slides down over
    * his eyes at the visor's MAX. TILT_UP / TILT_DOWN: radians it leans back when pushed up, tips
    * forward (the way he faces) when down; TILT_STEP: angles snap to this (no shimmering pixels).
    * JIGGLE: radians it rattles while he walks, JIGGLE_RATE rad/s at walking speed.

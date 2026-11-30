@@ -48,7 +48,7 @@ export class Actor extends Entity {
   hostile = false;
   /** Detection level 0..1 (sight cones fill it). */
   alert = 0;
-  /** In a fight (story/combat.ts): HP, stagger, swing. Null for everyone else. */
+  /** In a fight (story/walk/combat.ts): HP, stagger, swing. Null for everyone else. */
   foe: Foe | null = null;
   /** Pushed back by a blow or a bark (tiles/s, decaying). */
   private knockX = 0;
@@ -81,11 +81,11 @@ export class Actor extends Entity {
     // Its name in the scene (the Container's label).
     this.label = name;
     const shadow = new Sprite(textures.get(spriteName(who === 'stag' || who === 'legs' ? 'shadowBig' : 'shadow')));
-    this.view.addChild(shadow);
+    this.addChild(shadow);
     if (who === 'legs' || who === 'fortune' || who === 'falcon' || who === 'stag') {
       this.special = who;
       this.sprite = new Sprite(textures.get(spriteName(who, 0)));
-      this.view.addChild(this.sprite);
+      this.addChild(this.sprite);
       if (who === 'falcon') {
         this.z = 26;
         shadow.alpha = 0.5;
@@ -98,7 +98,7 @@ export class Actor extends Entity {
       const anim = new CharacterAnimator(who);
       (this as { animator: CharacterAnimator | null }).animator = anim;
       this.sprite = anim.sprite;
-      this.view.addChild(anim.sprite);
+      this.addChild(anim.sprite);
       this.cullBox = { x: -15, y: -32, w: 30, h: 35 };
     }
     this.setPosition(gx, gy);

@@ -3,7 +3,7 @@ import { PixelBuffer } from './pixelBuffer';
 
 /**
  * Texture registry + atlas packer.
- * Every texture the game uses is registered under a string name (see assets/manifest.ts).
+ * Every texture the game uses is registered under a string name (see core/assets/manifest.ts).
  * Generated pixel buffers are packed into a few big atlas canvases so the renderer can batch.
  */
 export class TextureRegistry {

@@ -1,7 +1,7 @@
 import { GLOSSARY as G } from '../../config';
 
 /**
- * The GLOSSARY's pages (scenes/glossaryScene.ts) as data, and their layout as a pure function so
+ * The GLOSSARY's pages (ui/screens/glossaryScene.ts) as data, and their layout as a pure function so
  * the card's size can be measured before anything is drawn (tested).
  *
  * Sources (docs/STORY-SOURCES.md, "The glossary"):
@@ -11,7 +11,7 @@ import { GLOSSARY as G } from '../../config';
  *   bullismo" (Mondadori, 2021): its 37 entries, in English, shortened to fit the card.
  *
  * Text is upper case ASCII (the pixel font has no other glyphs, but for the pronunciation marks of
- * ui/pixelFont.ts).
+ * core/render/text/pixelFont.ts).
  */
 
 /** One sense of a headword: a label (A) NOUN, VALUES, ...) and its text. */
@@ -186,7 +186,7 @@ export function sectionStart(page: number, step: number): number {
   return GLOSSARY_PAGES.findIndex((p) => p.sectionIndex === target);
 }
 
-/** Press Start 2P at 8 px (ui/pixelFont.ts): advance and line height of a glyph at scale 1. */
+/** Press Start 2P at 8 px (core/render/text/pixelFont.ts): advance and line height of a glyph at scale 1. */
 export const GLYPH = 8;
 /** Gap between lines of the card's text (px). */
 export const LINE_GAP = 3;

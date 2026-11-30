@@ -77,7 +77,7 @@ function bankState(which: ArtBank): BankState {
   return b;
 }
 
-/** The bank in use: also part of the level texture cache key (assets/build.ts). */
+/** The bank in use: also part of the level texture cache key (core/assets/build.ts). */
 export function environmentArtBank(): ArtBank {
   return active;
 }

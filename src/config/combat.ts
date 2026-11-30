@@ -1,7 +1,7 @@
 /** BARK, SWORD and SHIELD in the story walks. */
 
 /**
- * Fighting in the story (story/combat.ts, rules in systems/combat.ts): BARK from the start, the
+ * Fighting in the story (story/walk/combat.ts, rules in systems/combat/index.ts): BARK from the start, the
  * SWORD and the SHIELD once Zampanò is a knight (2.3). Nobody dies: a foe who runs out of
  * HP is routed (runs off); Zampanò at 0 HEALTH is knocked down and the walk starts again.
  * Distances in tiles, times in seconds, angles in radians.

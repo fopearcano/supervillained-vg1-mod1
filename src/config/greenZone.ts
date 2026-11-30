@@ -25,7 +25,7 @@ export const TREAT = {
   /** No treat within this distance (tiles) of the start or the exit, the two ends of the walk. */
   ROUTE_END_GAP: 2.5,
   /**
-   * Treats lie in groups, like the rings of a Sonic level (systems/placement.ts): a shape is
+   * Treats lie in groups, like the rings of a Sonic level (systems/greenZone/placement.ts): a shape is
    * drawn by weight, at one of its sizes (treats). A diamond is a square on the grid: 8 round
    * its outline, or 5 (corners and middle).
    */
@@ -176,7 +176,7 @@ export const ATTACK = {
 } as const;
 
 /**
- * The band's ambush in the Green Zone walk (systems/ambush.ts; who, where and what they say is
+ * The band's ambush in the Green Zone walk (systems/greenZone/ambush.ts; who, where and what they say is
  * level data: LevelDef.events.ambush).
  */
 export const AMBUSH = {
@@ -206,7 +206,7 @@ export const AMBUSH = {
   JUMP_SPEED: 9,
   JUMP_MAX: 1.6,
   /**
-   * The big NOW! (ui/shout.ts): seconds to punch in, to hold, to blow away; its start and peak
+   * The big NOW! (ui/effects/shout.ts): seconds to punch in, to hold, to blow away; its start and peak
    * scale over the resting size; the resting width as a share of the view's width (at most). Just
    * the word: no balloon, no flash (the owner's call), so it is drawn wider than before.
    */

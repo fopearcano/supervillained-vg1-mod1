@@ -64,7 +64,7 @@ export class StoryScene implements Scene {
   locked = false;
   /**
    * True when the scene was restarted from the pause menu: the feeling fades again on the fresh
-   * copy of the campaign (campaign/state.ts beginAttempt), without its notice a second time.
+   * copy of the campaign (core/state/campaignSave.ts beginAttempt), without its notice a second time.
    */
   restarted = false;
   /** Automated playtest driver (null in normal play). */
@@ -281,7 +281,7 @@ export class StoryScene implements Scene {
 
   /**
    * Applies campaign effects to this attempt and shows what changed. They are saved with the
-   * campaign when the scene is finished (story/storyFlow.ts), never half way through.
+   * campaign when the scene is finished (core/flow/storyFlow.ts), never half way through.
    */
   apply(fx: Effects): void {
     this.effects.apply(fx);
@@ -302,7 +302,7 @@ export class StoryScene implements Scene {
 
   /**
    * 1.1's bucket, 2.1's great helm slipping over his eyes (0 = up, STORY.VISOR.MAX = down to a
-   * slit round him). `visorStyle`: what the bands look like (story/headGear.ts sets it). Kept
+   * slit round him). `visorStyle`: what the bands look like (entities/headGear.ts sets it). Kept
    * by the screen overlay, which draws them.
    */
   get visor(): number {
@@ -384,7 +384,7 @@ export class StoryScene implements Scene {
     if (this.world) this.controls.setEnergy(this.player.energy.fraction, this.player.canRun);
     this.hud.update(frameDt, this.state);
     // The visor's bands, the fog and the flash (each redrawn only when it changes or shows).
-    this.screenOverlay.draw(this.w, this.h, this.world ? this.player.view : null);
+    this.screenOverlay.draw(this.w, this.h, this.world ? this.player : null);
   }
 
   /** Automation (story smoke test): ends the current step at once and starts the next. */

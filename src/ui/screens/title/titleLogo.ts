@@ -13,7 +13,7 @@ const LOGO_STYLE: LogoStyle = { colors: ['#f2ffb0', '#d4ff3a', '#9ccc1a'], outli
  * TextGlitchFilter. It stays at (0, 0); TitleScene places the logo and the edition title.
  */
 export class TitleLogo extends Container {
-  /** The logo: always one line (see ui/logo.ts). */
+  /** The logo: always one line (see ui/widgets/logo.ts). */
   private readonly title = new Sprite();
   private titleScale = 0;
   /** Edition title under the logo. */

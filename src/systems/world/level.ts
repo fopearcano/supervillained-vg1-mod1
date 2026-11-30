@@ -65,9 +65,9 @@ export interface EventSettings {
    */
   pollutionWaves?: readonly PollutionWaveSettings[];
   /**
-   * Bagnaskiz's band, out of sight (systems/ambush.ts): their voices from off-screen from
+   * Bagnaskiz's band, out of sight (systems/greenZone/ambush.ts): their voices from off-screen from
    * `warnFrom`, more and more often; at `at` a big NOW! and they rush in from outside the view,
-   * frighten Zampanò, poop around him and run off. Timings are in config.ts (AMBUSH).
+   * frighten Zampanò, poop around him and run off. Timings are in config/ (AMBUSH).
    */
   ambush?: AmbushSettings;
 }

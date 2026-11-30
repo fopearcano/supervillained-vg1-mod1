@@ -4,7 +4,7 @@ import { dirToGridVector, gridToScreen, type Dir8, type Vec2 } from '../../core/
 import type { Foe } from '../../systems/combat';
 
 /**
- * Under each fighting foe in a story fight (story/combat.ts): the swing's ring filling (red),
+ * Under each fighting foe in a story fight (story/walk/combat.ts): the swing's ring filling (red),
  * stagger stars (yellow). One Graphics, in the world's decal layer.
  */
 export class FoeRings extends Container {
@@ -40,7 +40,7 @@ export class FoeRings extends Container {
 }
 
 /**
- * Over the fight (story/combat.ts): the sword's arc, the bark's ring, the raised shield and the
+ * Over the fight (story/walk/combat.ts): the sword's arc, the bark's ring, the raised shield and the
  * foes' HP pips. One Graphics, in the world's fx layer.
  */
 export class FightMarks extends Container {
@@ -116,7 +116,7 @@ export class FightMarks extends Container {
 /**
  * The fight's marks, shown in two layers: the foes' rings on the ground (decal layer) and the
  * blows, the shield and the pips over everything (fx layer). A plain controller holding the two
- * Containers; story/combat.ts draws into them every step.
+ * Containers; story/walk/combat.ts draws into them every step.
  */
 export class CombatMarkers {
   readonly marks = new FightMarks();

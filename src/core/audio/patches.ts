@@ -3,7 +3,7 @@ import { noteFreq, type Sound } from './synth';
 
 /**
  * Synthesized sound effects (sfxr-style chiptune) for everything that has no recorded file:
- * interface clicks, transitions, stars, jingles. Recorded sounds are in fx/audioFiles.ts.
+ * interface clicks, transitions, stars, jingles. Recorded sounds are in core/audio/files.ts.
  */
 export const SOUNDS = {
   fetch: { wave: 'square', duty: 0.5, freq: 300, freqEnd: 900, attack: 0.01, sustain: 0.2, decay: 0.15, volume: 0.25, vibratoRate: 12, vibratoDepth: 0.1 },

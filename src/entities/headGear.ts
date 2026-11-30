@@ -60,7 +60,7 @@ export class HeadGear extends Entity {
     this.shadow.visible = false;
     this.sprite = new Sprite(textures.get(spriteName(key)));
     this.sprite.roundPixels = true;
-    this.view.addChild(this.shadow, this.sprite);
+    this.addChild(this.shadow, this.sprite);
     // Just after him in the depth order: over his head, under whatever stands in front of him.
     this.depthBias = 0.001;
     this.cullBox = { x: -20, y: -54, w: 40, h: 58 };

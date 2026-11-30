@@ -16,7 +16,7 @@ export class PropEntity extends Entity {
     this.mapProp = mapProp;
     this.sprite = new Sprite(textures.get(spriteName(kind, variant)));
     this.sprite.roundPixels = true;
-    this.view.addChild(this.sprite);
+    this.addChild(this.sprite);
     this.setPosition(gx, gy);
     this.fadeable = fadeable;
     const def = SPRITES[kind];

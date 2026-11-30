@@ -34,7 +34,7 @@ export class Threats {
   private readonly pendingHits: PendingHit[] = [];
   /**
    * True while Bagnaskiz is busy elsewhere (with his band, waiting to ambush Zampanò: see
-   * systems/ambush.ts): his usual attack does not start then.
+   * systems/greenZone/ambush.ts): his usual attack does not start then.
    */
   attackHeld: () => boolean = () => false;
 

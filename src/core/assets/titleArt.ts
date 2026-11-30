@@ -5,7 +5,7 @@ import logoUrl from '../../../assets/starting-page-images/Youve_Been_Supervillai
  * Art from assets/starting-page-images: the "You've been supervillained" logo shown at the end of
  * every level (SupervillainedScene). The source PNG is large; it is scaled down here to the exact
  * size needed on this screen (the game draws at a low logical resolution), so a replaced file
- * needs no other step. (The title's animated portrait is ui/titleAnim.ts.)
+ * needs no other step. (The title's animated portrait is core/assets/titleAnim.ts.)
  */
 export interface TitleArt {
   logo: HTMLImageElement;

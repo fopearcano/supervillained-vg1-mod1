@@ -4,7 +4,7 @@ import { spriteName } from '../../core/assets/manifest';
 import { gridToScreen } from '../../core/math/projection';
 
 /**
- * The fire of a walk (story/walk.ts `fire`): one flame per burning tile, in the walk's ground
+ * The fire of a walk (story/walk/walkStep.ts `fire`): one flame per burning tile, in the walk's ground
  * decorations after the cones and the rings. It owns the burning tiles (map index to flame);
  * the walk's fire spread and its autopilot ask `has(tile)` and `keys()`.
  */

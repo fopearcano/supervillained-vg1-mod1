@@ -174,7 +174,7 @@ export class Rules {
 
   /**
    * A poop pile on the ground: it pollutes at once, spreads, shows on the radar and is cleaned by
-   * a pee. Zampanò's own (doPoop) also count in his POOPS; the band's (systems/ambush.ts) do not.
+   * a pee. Zampanò's own (doPoop) also count in his POOPS; the band's (systems/greenZone/ambush.ts) do not.
    */
   dropPoop(x: number, y: number): PoopPile {
     const map = this.world.map;

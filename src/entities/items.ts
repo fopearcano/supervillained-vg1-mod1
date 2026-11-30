@@ -15,7 +15,7 @@ export class Treat extends Entity {
     super();
     const shadow = new Sprite(textures.get(spriteName('shadowSmall')));
     this.sprite = new Sprite(textures.get(spriteName('treat')));
-    this.view.addChild(shadow, this.sprite);
+    this.addChild(shadow, this.sprite);
     this.setPosition(gx, gy);
     this.cullBox = { x: -7, y: -14, w: 14, h: 16 };
   }
@@ -47,7 +47,7 @@ export class PoopPile extends Entity {
   ) {
     super();
     this.sprite = new Sprite(textures.get(spriteName('poop')));
-    this.view.addChild(this.sprite);
+    this.addChild(this.sprite);
     this.setPosition(gx, gy);
     this.depthBias = -0.3;
     this.baseRadius = footprint.radius;

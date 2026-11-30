@@ -53,7 +53,7 @@ export class ButtonList extends Container {
   }
 }
 
-/** The highlight (as ui/menu.ts draws its selection), over the button's box and under its label. */
+/** The highlight (as ui/widgets/menu.ts draws its selection), over the button's box and under its label. */
 export function drawHighlight(g: Graphics, buttons: readonly Button[], cursor: ButtonCursor, time: number): void {
   const lit = cursor.current(buttons.length);
   if (lit < 0) return;

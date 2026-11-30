@@ -98,7 +98,7 @@ export interface WalkDef {
   checkpoints?: Array<string | Point>;
   /** Autopilot advice for objectives it cannot infer from goal and pickups. */
   pilot?: (ctx: StoryScene, w: WalkState, p: Autopilot) => PilotHint | null;
-  /** A fight: these actors swing at him; he has hearts (story/combat.ts). */
+  /** A fight: these actors swing at him; he has hearts (story/walk/combat.ts). */
   fight?: FightDef;
 }
 
@@ -125,7 +125,7 @@ class PickupEntity extends Entity {
     this.sprite = key ? new Sprite(textures.get(spriteName(key))) : null;
     if (this.sprite) {
       const sh = new Sprite(textures.get(spriteName('shadowSmall')));
-      this.view.addChild(sh, this.sprite);
+      this.addChild(sh, this.sprite);
       if (def.kind === 'marvel') this.sprite.scale.set(2);
     }
     this.setPosition(x, y);
@@ -349,7 +349,7 @@ class WalkStep implements Step {
     let caught = false;
     this.cones.clear();
     for (const a of ctx.actors.values()) {
-      // Fighters (story/combat.ts) swing instead of catching him.
+      // Fighters (story/walk/combat.ts) swing instead of catching him.
       if (a.hostile && !a.foe && Math.hypot(a.gx - p.gx, a.gy - p.gy) < STORY.HOSTILE_TOUCH) caught = true;
       if (!a.sight) continue;
       const seen = canSee(world.map, a, p.gx, p.gy);

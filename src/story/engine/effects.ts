@@ -19,7 +19,7 @@ export class StoryEffects {
 
   /**
    * Applies campaign effects to this attempt and shows what changed. They are saved with the
-   * campaign when the scene is finished (story/storyFlow.ts), never half way through.
+   * campaign when the scene is finished (core/flow/storyFlow.ts), never half way through.
    */
   apply(fx: Effects): void {
     const changes = applyEffects(this.scene.state, fx);
@@ -38,7 +38,7 @@ export class StoryEffects {
 
   /**
    * 1.1's bucket, 2.1's great helm slipping over his eyes (0 = up, STORY.VISOR.MAX = down to a
-   * slit round him). `visorStyle`: what the bands look like (story/headGear.ts sets it). Kept
+   * slit round him). `visorStyle`: what the bands look like (entities/headGear.ts sets it). Kept
    * by the screen overlay, which draws them.
    */
   get visor(): number {

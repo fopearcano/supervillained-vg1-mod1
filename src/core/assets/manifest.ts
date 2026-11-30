@@ -134,7 +134,7 @@ export type ZampanoCostume = 'zampano' | 'zampanoCross' | 'zampanoKnight';
 export type PlayAs = 'zampano' | 'sbrimbrulon' | 'bagnaskiz';
 export const PLAY_AS: readonly PlayAs[] = ['zampano', 'sbrimbrulon', 'bagnaskiz'];
 
-/** The skins in armour: they carry the sword and the shield (story/combat.ts). */
+/** The skins in armour: they carry the sword and the shield (story/walk/combat.ts). */
 export const ARMOURED_SKINS: ReadonlySet<CharacterKey> = new Set(['zampanoKnight', 'sbrimbrulonKnight', 'bagnaskizEmperor']);
 
 /**
@@ -151,8 +151,8 @@ export function costumeFor(playAs: PlayAs, costume: PlayableCharacterKey): Playa
 /**
  * The armour each of the cast wears in the dream (levels 2 to 7): their delivered armoured
  * sheets, with the same twelve actions as the plain ones. Zampanò's costume follows the campaign
- * (campaign/state.ts dreamSkin); Bagnaskiz is not here: his dream faces (the marshal, the
- * emperors) are chosen by the scripts. The rule: campaign/state.ts dreamCostume.
+ * (core/state/campaignSave.ts dreamSkin); Bagnaskiz is not here: his dream faces (the marshal, the
+ * emperors) are chosen by the scripts. The rule: core/state/campaignSave.ts dreamCostume.
  */
 export const DREAM_ARMOUR: Readonly<Partial<Record<CharacterKey, CastKey>>> = {
   jack: 'jackKnight',
@@ -377,7 +377,7 @@ export const SPRITES = {
   belt: { key: 'belt', w: 16, h: 9, anchorX: 8, anchorY: 7, variants: 1 },
   lamp: { key: 'lamp', w: 14, h: 13, anchorX: 7, anchorY: 11, variants: 1 },
   horse: { key: 'horse', w: 40, h: 34, anchorX: 20, anchorY: 31, variants: 3 },
-  // Worn on his head (story/headGear.ts), anchored at their middle so they can spin: the child's
+  // Worn on his head (entities/headGear.ts), anchored at their middle so they can spin: the child's
   // sand bucket of 1.1 (upside down, its handle hanging) and the far-too-big great helm of 2.1.
   sandBucket: { key: 'sandBucket', w: 20, h: 17, anchorX: 10, anchorY: 8, variants: 1 },
   bigHelm: { key: 'bigHelm', w: 26, h: 20, anchorX: 13, anchorY: 10, variants: 1 },
@@ -386,7 +386,7 @@ export const SPRITES = {
 /**
  * Where a dog's eyes are in each direction, in px from its frame's anchor (the feet), and how much
  * lower they go while it sniffs: measured on the delivered sheets (tests/headFit.test.ts checks
- * them against the pixels). The bucket and the great helm sit on them (story/headGear.ts).
+ * them against the pixels). The bucket and the great helm sit on them (entities/headGear.ts).
  */
 export interface HeadFit {
   eyes: Readonly<Record<Dir8, readonly [number, number]>>;

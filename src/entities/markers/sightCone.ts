@@ -3,7 +3,7 @@ import type { Actor } from '../actor';
 import { gridToScreen } from '../../core/math/projection';
 
 /**
- * The watchers' sight cones in a walk (story/walk.ts): one Graphics, first in the walk's ground
+ * The watchers' sight cones in a walk (story/walk/walkStep.ts): one Graphics, first in the walk's ground
  * decorations, cleared and redrawn by the walk's detection every step.
  */
 export class SightCones extends Container {

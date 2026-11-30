@@ -3,7 +3,7 @@ import type { Rng } from '../../core/util/rng';
 
 /**
  * The band's ambush, as a sequence (pure: tests/ambush.test.ts). The runtime side (actors, poop,
- * fright) is systems/ambush.ts; this only decides what happens when.
+ * fright) is systems/greenZone/ambush.ts; this only decides what happens when.
  *
  *  waiting  the band is out of sight, silent
  *  voices   from `warnFrom`: their lines from off-screen, more and more often as he gets closer

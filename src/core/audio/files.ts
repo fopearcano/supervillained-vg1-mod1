@@ -18,7 +18,7 @@ import water from '../../../assets/sounds/water.mp3?url';
 
 /**
  * Recorded audio (assets/music, assets/sounds), named after its use in the game. Sound effects are
- * decoded once into buffers; music is streamed. Everything else stays synthesized (fx/sounds.ts).
+ * decoded once into buffers; music is streamed. Everything else stays synthesized (core/audio/patches.ts).
  */
 export const SOUND_FILES = {
   /** Zampanò barks (arcade and story). */

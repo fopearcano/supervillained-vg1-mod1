@@ -21,7 +21,7 @@ export class CarriedLabel extends Entity {
     super();
     this.caption = new PixelText(text, { color: '#ffe23a', outline: '#120818', align: 'center' }).setOrigin(0.5, 1);
     this.caption.y = -34;
-    this.view.addChild(this.caption);
+    this.addChild(this.caption);
     this.depthBias = 0.6;
     const p = host.player;
     this.setPosition(p.gx, p.gy);
