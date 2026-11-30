@@ -191,7 +191,7 @@ on the road, jump in barking and poop around Zampanò. All three have the twelve
 `src/core/assets/manifest.ts`): waiting, they sit after 3 s; scaring him, they bark and squat to poop
 (`Actor.playAction('poop')`, sped up to `AMBUSH.POOP_SQUAT`; each keeps its place on the circle
 while squatting, and the rate ends with the squat). The band's voices are the `bark` sound at three pitches, played by
-the `ambushVoice` handler in `src/fx/gameAudio.ts`; recorded lines would be new files in
+the `ambushVoice` handler in `src/core/flow/greenZone/greenZoneAudio.ts`; recorded lines would be new files in
 `src/core/audio/files.ts` (`SOUND_FILES`), played by that handler instead of the bark.
 
 They are generated on first use, so a replacement sheet is loaded the same way (`sheet:` in the
@@ -304,7 +304,7 @@ offline. Each file is wired in `src/core/audio/files.ts`:
 Leading silence is skipped automatically, and per-file loudness trims are in `config/` (audio.ts)
 (`AUDIO.FILE_GAIN`; music: `AUDIO.MUSIC_FILE_GAIN`, which brings the louder level tracks down to
 the Green Zone track's level). To replace a sound, overwrite the file with the same name (mp3 or
-wav). A level's music is its chapter's `music` (`src/campaign/chapters/chN.ts`). All the
+wav). A level's music is its chapter's `music` (`src/content/campaign/chapters/chN.ts`). All the
 music in the game is re-encoded (MP3 VBR, about 130 kbit/s: `ffmpeg -i <original> -codec:a
 libmp3lame -q:a 5 <file>`) to keep the app small; the files as uploaded are kept in
 `assets/music/originals/` (not bundled). A new track: put the original there and the re-encoded
@@ -332,7 +332,7 @@ in `src/core/audio/patches.ts`.
   unused.
 - `Retro-16-Bit Ivory Dog Sprite-3-4-front.png`: the first portrait (a still), kept, no longer used.
 - `Youve_Been_Supervillained_Logo.png`: not on the title page; it snaps in at the end of every
-  level, before the final info (`src/scenes/supervillainedScene.ts`).
+  level, before the final info (`src/ui/screens/supervillainedScene.ts`).
 
 They are scaled down in the browser to the exact size each screen needs, so replacing a file
 (same name, transparent background) is all it takes; another GIF needs only its name changed in

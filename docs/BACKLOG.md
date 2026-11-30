@@ -59,8 +59,8 @@ From the design documents (`SPEC.md`, the VG1 PDFs as summarised in `DECISIONS.m
 ## 4. Story revisions awaiting direction
 
 The story is `docs/STORY.md` (canonical) and `docs/STORY-SOURCES.md`; the cleanup changed none of
-it. When a revision comes, change together: the chapter scripts (`src/campaign/chapters/`), the
-maps they use (`src/story/maps.ts`), `docs/STORY.md`, and, if saved scene ids change meaning, a
+it. When a revision comes, change together: the chapter scripts (`src/content/campaign/chapters/`), the
+maps they use (`src/content/maps/storyMaps.ts`), `docs/STORY.md`, and, if saved scene ids change meaning, a
 new save version with a migration and its test (see "Saves" in `CLAUDE.md`).
 
 Announced by the owner, to come: the story and the dialogue rewritten, the gameplay and the level

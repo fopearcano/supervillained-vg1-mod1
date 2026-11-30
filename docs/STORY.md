@@ -1,6 +1,6 @@
 # SUPERVILLAINED — the story (canonical)
 
-This is the story the game plays: chapter files `src/campaign/chapters/ch1.ts` … `ch8.ts` are its
+This is the story the game plays: chapter files `src/content/campaign/chapters/ch1.ts` … `ch8.ts` are its
 implementation, and where this document and the code disagree the code is a bug. Sources,
 editions, what is attested and what is invented, and how old saves are migrated:
 [`STORY-SOURCES.md`](STORY-SOURCES.md).
