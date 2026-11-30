@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
+import { BLADDER } from '../src/config';
 import { Input } from '../src/core/input';
+import { SPRITES } from '../src/core/assets/manifest';
 import { TouchControls } from '../src/ui/touch/touchControls';
 import { touchHint } from '../src/ui/screens/briefingScene';
 
@@ -262,5 +264,56 @@ describe('RUN: PUSH STICK (the default) has no RUN button', () => {
     expect(touchHint(false, 'hold')).toBe('LEFT: DRAG TO MOVE\nBUTTONS: PEE, BARK, RUN\nHOLD RUN TO RUN');
     expect(touchHint(false, 'toggle')).toBe('LEFT: DRAG TO MOVE\nBUTTONS: PEE, BARK, RUN\nTAP RUN: ON / OFF');
     for (const hand of [false, true]) for (const run of ['stick', 'hold', 'toggle'] as const) for (const line of touchHint(hand, run).split('\n')) expect(line.length, line).toBeLessThanOrEqual(23);
+  });
+});
+
+describe("the PEE button's droplets", () => {
+  type At = { position: { x: number; y: number } };
+  type Box = { x0: number; y0: number; x1: number; y1: number };
+  const DROP = SPRITES.drop;
+  /** A droplet's box on screen (its sprite, by its anchor), the PEE button being at (x, y). */
+  const box = (d: At, x: number, y: number): Box => {
+    const x0 = x + d.position.x - DROP.anchorX;
+    const y0 = y + d.position.y - DROP.anchorY;
+    return { x0, y0, x1: x0 + DROP.w, y1: y0 + DROP.h };
+  };
+  /** Distance from a circle's centre to the nearest point of a box. */
+  const reach = (b: Box, cx: number, cy: number) => Math.hypot(Math.max(b.x0 - cx, 0, cx - b.x1), Math.max(b.y0 - cy, 0, cy - b.y1));
+
+  it('one for each pee he holds, clear of each other, of every button and of the screen edge, right and left handed', () => {
+    for (const w of [192, 216, 270]) {
+      for (const hand of ['right', 'left'] as const) {
+        const h = 400;
+        const input = new Input();
+        input.applyControls({ ...SWITCH_RUN_BARK, run: 'hold', switcher: false, hand });
+        const controls = new TouchControls(input);
+        // The Green Zone's layout (GameScene.resize), with RUN shown (the hold mode) and its energy ring.
+        controls.setLayout({ peeX: w - 60, peeY: h - 50, peeR: 15, barkX: w - 23, barkY: h - 60, barkR: 17, runX: w - 42, runY: h - 98, runR: 15 }, { w, h, top: 60 });
+        controls.configure({ pee: true, action: 'BARK', story: false });
+        controls.setPeeCharges(BLADDER.MAX_CHARGES, BLADDER.MAX_CHARGES, 0);
+        const c = controls as unknown as { peeBtn: At & { drops: At[] }; barkBtn: At; runBtn: At };
+        const pee = c.peeBtn.position;
+        const drops = c.peeBtn.drops.map((d) => box(d, pee.x, pee.y));
+        const where = `${w} px, ${hand} hand`;
+        expect(drops.length, where).toBe(5);
+        // On the joystick's side of the button.
+        for (const d of drops) expect(hand === 'right' ? d.x0 < pee.x : d.x1 > pee.x, where).toBe(true);
+        drops.forEach((a, k) =>
+          drops.forEach((b, j) => {
+            if (j > k) expect(a.x1 <= b.x0 || b.x1 <= a.x0 || a.y1 <= b.y0 || b.y1 <= a.y0, `${where}: droplets ${k} and ${j} overlap`).toBe(true);
+          }),
+        );
+        // Clear of each ring: PEE's regen arc (r + 2.5), BARK's ring (r + 0.5), RUN's energy ring (r + 3).
+        const rings = [
+          { name: 'PEE', x: pee.x, y: pee.y, r: 15 + 2.5 },
+          { name: 'BARK', x: c.barkBtn.position.x, y: c.barkBtn.position.y, r: 17 + 0.5 },
+          { name: 'RUN', x: c.runBtn.position.x, y: c.runBtn.position.y, r: 15 + 3 },
+        ];
+        for (const d of drops) {
+          for (const r of rings) expect(reach(d, r.x, r.y), `${where}: a droplet touches ${r.name}`).toBeGreaterThan(r.r);
+          expect(d.x0 >= 1 && d.x1 <= w - 1 && d.y1 <= h - 1, `${where}: a droplet off the screen`).toBe(true);
+        }
+      }
+    }
   });
 });

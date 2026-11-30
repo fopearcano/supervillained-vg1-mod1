@@ -55,16 +55,30 @@ export const PLAYER = {
 } as const;
 
 /**
- * Running (the RUN button, Shift or K held): it spends ENERGY, which comes back while walking or
- * standing. Once empty, Zampanò can't run until the meter is back to MIN_TO_RUN.
+ * Running (the RUN button, Shift or K held, or a full push of the stick): it spends ENERGY, which
+ * comes back while walking or standing. Once empty, Zampanò can't run until the meter is back to
+ * MIN_TO_RUN. The same meter in the Green Zone and in the story's walks. ENERGY's rates are
+ * derived from these seconds.
  */
-export const ENERGY = {
+const ENERGY_TIMES = {
   MAX: 100,
-  /** Spent per second of running (100 / 20 = a 5-second sprint from full). */
-  DRAIN_RUN: 20,
-  /** Recovered per second when standing / walking. */
-  RECOVER_IDLE: 24,
-  RECOVER_WALK: 13,
+  /** Seconds of running from full to empty. */
+  SPRINT_TIME: 7,
+  /** Seconds of walking from empty to full. */
+  RECHARGE_TIME: 3,
+  /** Standing still recovers this many times faster than walking (24 to 13 a second, as it was). */
+  IDLE_RECOVERY_RATIO: 24 / 13,
+} as const;
+
+const ENERGY_RECOVER_WALK = ENERGY_TIMES.MAX / ENERGY_TIMES.RECHARGE_TIME;
+
+export const ENERGY = {
+  ...ENERGY_TIMES,
+  /** Spent per second of running: 14.3 (100 / 7). */
+  DRAIN_RUN: ENERGY_TIMES.MAX / ENERGY_TIMES.SPRINT_TIME,
+  /** Recovered per second when standing / walking: 61.5 / 33.3 (full in 1.6 s standing, 3 s walking). */
+  RECOVER_IDLE: ENERGY_RECOVER_WALK * ENERGY_TIMES.IDLE_RECOVERY_RATIO,
+  RECOVER_WALK: ENERGY_RECOVER_WALK,
   /** After emptying it, the meter must be back to this before running again. */
   MIN_TO_RUN: 35,
   /** Arcade: recovery multiplier while hungry (hunger at or below HUNGER.LOW_WARNING). */

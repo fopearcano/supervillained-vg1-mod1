@@ -3,7 +3,7 @@ import { Emitter } from '../../util/emitter';
 import { type GameEvents } from '../../../systems/greenZone/events';
 import type { Game } from '../../app/game';
 import type { Scene } from '../../scene/scene';
-import { AMBUSH, DIGESTION, HUNGER } from '../../../config';
+import { AMBUSH, DIGESTION } from '../../../config';
 import { ExitMarker } from '../../../entities/effects/exitMarker';
 import { MagnetRings } from '../../../entities/effects/magnetRings';
 import type { Zampano } from '../../../entities/zampano';
@@ -11,7 +11,7 @@ import type { Entity } from '../../../entities/entity';
 import { GameFx } from './greenZoneFx';
 import type { Camera } from '../../stage/camera';
 import { gridVecToScreen } from '../../math/projection';
-import { clampLives, livesSpeed } from '../../../systems/greenZone/lives';
+import { clampLives } from '../../../systems/greenZone/lives';
 import { Ambush } from '../../../systems/greenZone/ambush';
 import { nearestHideSpot } from '../../../systems/greenZone/hideSpot';
 import { Rules } from '../../../systems/greenZone/rules';
@@ -79,10 +79,10 @@ export class GameScene implements Scene {
     // Exit: flag + glowing ring + label.
     this.exitMarker = new ExitMarker(this);
 
-    // Lives from the title's counter; each extra life costs speed (systems/greenZone/lives.ts).
+    // Lives from the title's counter; each extra life costs speed (the rules set his speed every
+    // step: that cost, and the faint with hunger).
     const lives = clampLives(game.settings.lives);
     this.rules = new Rules(this, levelDef, lives);
-    this.player.speedMul = livesSpeed(lives);
     this.threats = new Threats(this, this.rules, levelDef);
     const ambush = levelDef.events.ambush;
     this.ambush = ambush ? new Ambush(this, this.rules, ambush, levelDef.seed, () => ({ w: this.game.width, h: this.game.height })) : null;
@@ -117,6 +117,8 @@ export class GameScene implements Scene {
       this.tip('hide', 'POOP IN A BUSH!');
     });
     this.events.on('peeEmpty', () => this.tip('drink', 'DRINK TO REFILL PEE!'));
+    // A life lost refills hunger halfway: the faint is over, the next one is told again.
+    this.events.on('lifeLost', () => this.tipsShown.delete('faint'));
 
     this.events.on('levelComplete', () => {
       this.controls.setEnabled(false);
@@ -194,7 +196,13 @@ export class GameScene implements Scene {
       if (this.rules.state === 'playing') {
         this.threats.update(dt, input);
         this.ambush?.update(dt);
-        if (this.rules.hunger.value <= HUNGER.LOW_WARNING) this.tip('eat', 'EAT TREATS!');
+        const hunger = this.rules.hunger;
+        if (hunger.hungry) this.tip('eat', 'EAT TREATS!');
+        // Faint (slower): told once per faint. A faint ends when he is fed out of the hungry band
+        // or loses a life (lifeLost, in the constructor), not when one treat lifts him just over
+        // the faint line: he would fall back below it within seconds, and the tip would repeat.
+        if (hunger.faint) this.tip('faint', 'TOO HUNGRY: SLOWER!');
+        else if (!hunger.hungry) this.tipsShown.delete('faint');
       }
     } else {
       this.player.setIntent(0, 0);
