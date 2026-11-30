@@ -5,7 +5,7 @@ import type { Texture, TextureSource } from 'pixi.js';
 import { drawCritter, drawShadow, poseFor } from './placeholders/critters';
 import { CAST_SPECS } from './placeholders/cast';
 import { drawBigHelm, drawSandBucket } from './placeholders/headGear';
-import { drawSpecial, drawStoryProp, drawStoryTile } from './placeholders/storyArt';
+import { drawIvyGate, drawSpecial, drawStoryProp, drawStoryTile } from './placeholders/storyArt';
 import * as items from './placeholders/items';
 import * as props from './placeholders/props';
 import * as tiles from './placeholders/tiles';
@@ -199,7 +199,13 @@ export function buildLevelTextures(pal: Palette): void {
   entries.push(sprite(S.pole, 0, props.drawPole()));
   entries.push(sprite(S.fountain, 0, props.drawFountain()));
   entries.push(sprite(S.exitFlag, 0, props.drawExitFlag()));
-  paletteAtlases.push(packAtlas(withEnvironmentArt(pal, entries), textures, 'level'));
+  const level = packAtlas(withEnvironmentArt(pal, entries), textures, 'level');
+  // Story props no delivered atlas has yet (placeholders, ASSETS.md), colored by the palette like
+  // the ones above: on a page of their own, so the art banks do not report them missing and the
+  // pages above keep their layout.
+  const extra: AtlasEntry[] = [];
+  for (let v = 0; v < S.ivyGate.variants; v++) extra.push(sprite(S.ivyGate, v, drawIvyGate(pal, v)));
+  paletteAtlases.push([...level, ...packAtlas(extra, textures, 'level-placeholders')]);
   while (paletteAtlases.length > 2) for (const src of paletteAtlases.shift()!) src.destroy();
 }
 

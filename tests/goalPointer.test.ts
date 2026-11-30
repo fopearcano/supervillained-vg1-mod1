@@ -95,6 +95,19 @@ describe('the goal pointer (STORY.GOAL_POINTER)', () => {
     expect(captionCentre(goalPointer(w - 2, 300, w, h, null), 72, 18, w, h).x).toBe(w - 4 - 36);
   });
 
+  it('the name of a tall goal (1.1\'s ivy gate) sits one text height over its top, not across it', () => {
+    const [w, h] = VIEWS[0];
+    const seen = goalPointer(100, 300, w, h, null);
+    // 50 px tall: the name's box (18 px high) ends 9 px over the top.
+    expect(captionCentre(seen, 72, 18, w, h, 50)).toEqual({ x: 100, y: 300 - 50 - 18 });
+    // A goal too low for that keeps the usual place; under the HUD it still stops at TOP.
+    expect(captionCentre(seen, 72, 8, w, h, 4).y).toBe(300 - P.CAPTION_LIFT);
+    expect(captionCentre(goalPointer(100, 120, w, h, null), 72, 18, w, h, 50).y).toBe(P.TOP);
+    // Off the view the name stays beside the arrow, however tall the goal.
+    const off = goalPointer(w + 200, 214, w, h, null);
+    expect(captionCentre(off, 72, 18, w, h, 50)).toEqual(captionCentre(off, 72, 18, w, h));
+  });
+
   it('the name sits beside the arrow, toward the middle of the screen, without covering it', () => {
     const [w, h] = VIEWS[0];
     const tw = 72;
@@ -117,9 +130,9 @@ describe('the goal pointer (STORY.GOAL_POINTER)', () => {
     }
   });
 
-  it("a name as wide as CAPTION_MAX_W (THE HEDGE GAP, SANTINA'S GATE, THE CHAIR LEG on one line) stays in view, off the arrow", () => {
+  it("a name as wide as CAPTION_MAX_W (THE IVY GATE, SANTINA'S GATE, THE CHAIR LEG on one line) stays in view, off the arrow", () => {
     // The pixel font is 8 px a character (monospace): a line holds CAPTION_MAX_W / 8 of them.
-    for (const name of ['THE HEDGE GAP', "SANTINA'S GATE", 'THE CHAIR LEG']) expect(name.length).toBeLessThanOrEqual(Math.floor(P.CAPTION_MAX_W / 8));
+    for (const name of ['THE IVY GATE', "SANTINA'S GATE", 'THE CHAIR LEG']) expect(name.length).toBeLessThanOrEqual(Math.floor(P.CAPTION_MAX_W / 8));
     const tw = P.CAPTION_MAX_W;
     const th = 8;
     for (const [w, h] of VIEWS) {

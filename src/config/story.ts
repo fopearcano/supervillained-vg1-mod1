@@ -102,6 +102,13 @@ export const STORY = {
     TUMBLE: { DIST: 2.2, FLIGHT: 0.55, HEIGHT: 22, TURNS: 1, SPIN_STEP: Math.PI / 8, ROLL: 0.7, ROLL_TIME: 0.6, ROCK: 0.3, ROCK_RATE: 22, RADIUS: 0.2 },
     LIFT: { HEIGHT: 18, TIME: 0.45 },
   },
+  /**
+   * 1.1's ivy gate over the hedge gap (the `ivyGate` placeholder prop, ASSETS.md): its two posts
+   * stand POST tiles either side of the gap's centre, along the hedge. Neither piece is solid; the
+   * back post sorts POST tiles behind the centre, the front post with the arch POST tiles in front
+   * of it, so he walks between the posts and under the arch.
+   */
+  IVY_GATE: { POST: 0.6 },
   /** Characters he follows (1.2, 3.1, 3.4, 5.2, 7.2): they wait while he lags this far behind. */
   LEAD: { WAIT_DISTANCE: 3.2, SPEED: 2.2, ARRIVE: 1.8 },
   /**

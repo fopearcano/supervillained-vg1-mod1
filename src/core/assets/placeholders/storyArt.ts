@@ -1,5 +1,7 @@
-import { hash2 } from '../../util/rng';
+import { STORY } from '../../../config';
+import { Rng, hash2 } from '../../util/rng';
 import { TH, TW, insideDiamond } from '../../math/projection';
+import { SPRITES } from '../manifest';
 import type { Palette, Swatch } from '../../../systems/world/level';
 import { PixelBuffer } from '../pixelBuffer';
 import { mixHex, rgba } from '../../util/color';
@@ -425,6 +427,81 @@ export function drawStoryProp(pal: Palette, kind: string, variant: number): Pixe
     }
   }
   return new PixelBuffer(4, 4);
+}
+
+/**
+ * The ivy gate over the hedge gap of 1.1 (`ivyGate`, a placeholder until art is delivered): two
+ * stone posts on the hedge either side of the gap, STORY.IVY_GATE.POST tiles from its centre along
+ * the hedge (in the view: up-left and down-right of the anchor), and a round arch between them,
+ * all overgrown with ivy that hangs down over the passage. Variant 0 is the back post alone,
+ * variant 1 the front post with the arch: the stage sorts them apart so he walks under the arch.
+ */
+export function drawIvyGate(pal: Palette, variant: number): PixelBuffer {
+  const def = SPRITES.ivyGate;
+  const pb = new PixelBuffer(def.w, def.h);
+  const [sb, , sl] = swatch(pal, 'stone');
+  const [gd, gb, gl] = pal.foliage;
+  const ink = mixHex(gd, '#000000', 0.55);
+  const bloom = pal.flowers[pal.flowers.length - 1]!;
+  const POST_H = 30;
+  const RISE = 12;
+  const ox = Math.round(STORY.IVY_GATE.POST * (TW / 2));
+  const oy = Math.round(STORY.IVY_GATE.POST * (TH / 2));
+  const back = { x: def.anchorX - ox, y: def.anchorY - oy };
+  const front = { x: def.anchorX + ox, y: def.anchorY + oy };
+  const rng = new Rng(4100 + variant * 31);
+  /** A clump of ivy leaves: dark under, lit on top, a light speck. */
+  const leaves = (x: number, y: number, r: number) => {
+    pb.disc(x, y + 0.7, r, rgba(gd));
+    pb.disc(x - 0.4, y - 0.3, r - 0.8, rgba(gb));
+    pb.set(Math.round(x - r * 0.45), Math.round(y - r * 0.45), rgba(gl));
+  };
+  /** A pale stone post on the hedge with a cap, an ivy vine winding up it. */
+  const post = (p: { x: number; y: number }) => {
+    isoBox(pb, p.x, p.y + 1, 3, POST_H, sl, sl, sb);
+    isoBox(pb, p.x, p.y + 2 - POST_H, 4, 2, sl, sl, sb);
+    const phase = rng.range(0, Math.PI * 2);
+    for (let y = 0; y < POST_H - 2; y++) {
+      const x = p.x + Math.round(2.6 * Math.sin(y / 3.2 + phase));
+      pb.set(x, p.y - y, rgba(gd));
+      if (y % 4 === 1) leaves(x + (Math.cos(y / 3.2 + phase) > 0 ? 1.5 : -1.5), p.y - y, y < 8 ? 2.1 : 1.6);
+    }
+  };
+  if (variant === 0) {
+    post(back);
+    return outline(pb, ink);
+  }
+  post(front);
+  // The arch: a stone band springing from the two caps, rising RISE px at its middle.
+  const archY = (x: number) => {
+    const t = Math.min(1, Math.max(0, (x - back.x) / (front.x - back.x)));
+    return back.y - POST_H - 1 + (front.y - back.y) * t - RISE * Math.sin(Math.PI * t);
+  };
+  for (let x = back.x - 1; x <= front.x + 1; x++) {
+    const y = Math.round(archY(x));
+    pb.rect(x, y, 1, 2, rgba(sl));
+    pb.set(x, y + 2, rgba(sb));
+  }
+  // Ivy over the top of it, thickest at the crown, a few blossoms in it.
+  for (let x = back.x; x <= front.x; x += 3) {
+    const t = (x - back.x) / (front.x - back.x);
+    leaves(x + rng.range(-0.6, 0.6), archY(x) - 0.8 + rng.range(-0.6, 0.6), 1.6 + Math.sin(Math.PI * t) * 1.3);
+  }
+  for (let k = 0; k < 4; k++) {
+    const x = Math.round(back.x + 3 + k * ((front.x - back.x - 6) / 3));
+    pb.set(x, Math.round(archY(x)) - 1, rgba(bloom));
+  }
+  outline(pb, ink);
+  // Strands hanging over the passage (thin, drawn after the outline): a leaf every other pixel.
+  for (let x = back.x + 4; x <= front.x - 4; x += 4) {
+    const y0 = Math.round(archY(x)) + 3;
+    const len = rng.int(5, 9);
+    for (let k = 0; k < len; k++) {
+      pb.set(x, y0 + k, rgba(gd));
+      if (k % 2 === 1) pb.set(x + (k % 4 === 1 ? 1 : -1), y0 + k, rgba(k >= len - 2 ? gl : gb));
+    }
+  }
+  return pb;
 }
 
 // ---------------------------------------------------------------- specials

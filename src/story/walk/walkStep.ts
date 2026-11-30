@@ -74,8 +74,11 @@ export interface WalkDef {
   objective: string;
   /** Action button label. */
   action?: string;
-  /** `hidden`: no ring and no arrow; he finds it by ear (a script makes the sounds). */
-  goal?: { reach: string | Point; radius?: number; label?: string; hidden?: boolean };
+  /**
+   * `hidden`: no ring and no arrow; he finds it by ear (a script makes the sounds). `top`: px a
+   * tall goal stands above the ground (1.1's ivy gate), so its name goes over it, not across it.
+   */
+  goal?: { reach: string | Point; radius?: number; label?: string; hidden?: boolean; top?: number };
   pickups?: Pickup[];
   /** How many pickups finish the walk (default: all, when there is no reach goal). */
   need?: number;
@@ -543,7 +546,7 @@ class WalkStep implements Step {
       if (t === this.goal) r.drawGoalRing(s, ctx.time);
       // Edge arrow when the target is off-screen or behind a band; its name.
       const near = Math.hypot(t.x - p.gx, t.y - p.gy) < STORY.GOAL_POINTER.CAPTION_NEAR;
-      this.arrow.pointAt(s, ctx.world!.camera, ctx.w, ctx.h, slit, near);
+      this.arrow.pointAt(s, ctx.world!.camera, ctx.w, ctx.h, slit, near, t === this.goal ? (this.def.goal?.top ?? 0) : 0);
     }
   }
 

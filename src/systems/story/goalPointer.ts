@@ -55,11 +55,13 @@ export function goalPointer(vx: number, vy: number, w: number, h: number, slit: 
 
 /**
  * The centre of the goal's name (`tw` x `th` px) for pointer `p`: CAPTION_LIFT px above a target
- * in sight (not above TOP), beside the arrow otherwise; whole px, kept 4 px inside the view.
+ * in sight, or one text height over the top of a tall one (`top`: px it stands above its ground
+ * point, 1.1's ivy gate) if that is higher, not above TOP; beside the arrow otherwise; whole px,
+ * kept 4 px inside the view.
  */
-export function captionCentre(p: PointerPlace, tw: number, th: number, w: number, h: number): { x: number; y: number } {
+export function captionCentre(p: PointerPlace, tw: number, th: number, w: number, h: number, top = 0): { x: number; y: number } {
   let x = p.x;
-  let y = Math.max(P.TOP, p.y - P.CAPTION_LIFT);
+  let y = Math.max(P.TOP, p.y - Math.max(P.CAPTION_LIFT, top + th));
   if (!p.seen) {
     const cos = Math.cos(p.angle);
     const sin = Math.sin(p.angle);
