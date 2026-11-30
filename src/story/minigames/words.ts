@@ -1,21 +1,11 @@
-import { Graphics } from 'pixi.js';
 import type { Input } from '../../core/input';
-import { PixelText } from '../../core/render/text/pixelText';
-import { C, frameRect } from '../../ui/retro';
-import { hex } from '../../core/util/color';
+import { C } from '../../ui/retro';
+import type { Button } from '../../ui/minigames/buttonList';
+import { LetterView, RumourView } from '../../ui/minigames/wordsView';
 import { STORY } from '../../config';
 import type { Autopilot } from '../autopilot';
 import type { StoryScene } from '../storyScene';
 import { MiniGame, type MiniResult } from './miniGame';
-
-interface Button {
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-  t: PixelText;
-  id: string;
-}
 
 /**
  * The keyboard highlight over a list of buttons (pure: tests/wordGames.test.ts). Hidden until a
@@ -99,53 +89,30 @@ class ButtonPicker {
     }
     return id;
   }
-
-  /** The highlight (as ui/menu.ts draws its selection), over the button's box and under its label. */
-  draw(g: Graphics, buttons: readonly Button[], time: number): void {
-    const lit = this.cursor.current(buttons.length);
-    if (lit < 0) return;
-    const b = buttons[lit]!;
-    const blink = Math.floor(time * 4) % 2 === 0;
-    g.rect(b.x, b.y, b.w, b.h).fill({ color: 0x3a1050, alpha: 0.75 });
-    frameRect(g, b.x, b.y, b.w, b.h, hex(C.red));
-    frameRect(g, b.x + 1, b.y + 1, b.w - 1, b.h - 1, hex(blink ? C.white : C.yellow), 0.9);
-  }
 }
 
-/** Tappable text buttons (shared by the word games). */
+/** Tappable text buttons (shared by the word games). The view (backdrop, texts, buttons) is ui/minigames/wordsView.ts. */
 abstract class WordGame extends MiniGame {
-  protected readonly g = new Graphics();
-  protected buttons: Button[] = [];
+  protected readonly view = new RumourView();
   protected readonly picker = new ButtonPicker();
-  protected readonly head = new PixelText('', { color: C.yellow, shadow: '#000000', align: 'center', lineGap: 3 }).setOrigin(0.5, 0);
-  protected readonly body = new PixelText('', { color: '#3a2410', lineGap: 4 });
 
   constructor() {
     super();
     this.hidesStage = true;
-    this.root.addChild(this.g, this.head, this.body);
+    this.root.addChild(this.view);
+  }
+
+  /** The buttons on screen, top to bottom (scripts/story-smoke.mjs and the tests read their ids and rects). */
+  protected get buttons(): readonly Button[] {
+    return this.view.buttons;
   }
 
   protected clearButtons(): void {
-    for (const b of this.buttons) b.t.destroy();
-    this.buttons = [];
+    this.view.clearButtons();
   }
 
   protected button(id: string, label: string, x: number, y: number, w: number, color: string = C.cyan): void {
-    const t = new PixelText(label, { color, shadow: '#000000', maxWidth: w - 8, align: 'center' }).setOrigin(0.5);
-    const h = Math.max(16, t.textHeight + 8);
-    t.position.set(Math.round(x + w / 2), Math.round(y + h / 2));
-    this.root.addChild(t);
-    this.buttons.push({ x, y, w, h, t, id });
-  }
-
-  protected drawButtons(): void {
-    for (const b of this.buttons) {
-      this.g.rect(b.x, b.y, b.w, b.h).fill({ color: 0x000000, alpha: 0.6 });
-      frameRect(this.g, b.x, b.y, b.w, b.h, hex(C.red));
-      frameRect(this.g, b.x + 1, b.y + 1, b.w - 1, b.h - 1, hex(C.yellow), 0.9);
-    }
-    this.picker.draw(this.g, this.buttons, this.time);
+    this.view.button(id, label, x, y, w, color);
   }
 
   /** Id of the button picked this step, by a tap or with the keyboard (arrows, then Space / Enter / J / X), else null. */
@@ -172,20 +139,22 @@ const NAMES_THE_DEBT = 1;
  * (Villehardouin: the pilgrims absolved; Clari 15: everyone, the Venetians too).
  */
 export class LetterGame extends MiniGame {
-  private readonly g = new Graphics();
-  private readonly text = new PixelText('', { color: '#3a2410', lineGap: 4 });
-  private readonly answer = new PixelText('', { color: '#8a1a10', lineGap: 4, align: 'justify' });
+  private readonly view = new LetterView();
   private readonly picks = [0, 0, 0];
   private sent = 0;
   private phase: 'write' | 'answer' = 'write';
-  private buttons: Button[] = [];
   private readonly picker = new ButtonPicker();
 
   constructor() {
     super();
     this.hidesStage = true;
     this.objective = "ASSEMBLE THE BARONS' ACCOUNT (TAP A WORD TO CHANGE IT)";
-    this.root.addChild(this.g, this.text, this.answer);
+    this.root.addChild(this.view);
+  }
+
+  /** The buttons on screen, top to bottom (scripts/story-smoke.mjs and the tests read their ids and rects). */
+  private get buttons(): readonly Button[] {
+    return this.view.buttons;
   }
 
   start(ctx: StoryScene): void {
@@ -194,17 +163,9 @@ export class LetterGame extends MiniGame {
   }
 
   private rebuild(): void {
-    for (const b of this.buttons) b.t.destroy();
-    this.buttons = [];
+    this.view.clearButtons();
     const { w } = this;
-    const add = (id: string, label: string, y: number, color: string) => {
-      const t = new PixelText(label, { color, shadow: '#000000', maxWidth: w - 40, align: 'center' }).setOrigin(0.5);
-      const h = t.textHeight + 8;
-      t.position.set(Math.round(w / 2), Math.round(y + h / 2));
-      this.root.addChild(t);
-      this.buttons.push({ id, x: 16, y, w: w - 32, h, t });
-      return h;
-    };
+    const add = (id: string, label: string, y: number, color: string) => this.view.addRow(id, label, y, color, w);
     let y = 200;
     if (this.phase === 'write') {
       SLOTS.forEach((s, k) => {
@@ -240,25 +201,16 @@ export class LetterGame extends MiniGame {
       return 'won';
     }
 
-    const g = this.g;
-    g.clear();
-    g.rect(0, 0, w, this.h).fill(0x1a0e06);
-    g.rect(8, 76, w - 16, 116).fill(0xf0dcb0);
-    for (const b of this.buttons) {
-      g.rect(b.x, b.y, b.w, b.h).fill({ color: 0x000000, alpha: 0.65 });
-      frameRect(g, b.x, b.y, b.w, b.h, hex(C.red));
-    }
-    this.picker.draw(g, this.buttons, this.time);
     const letter = SLOTS.map((s, k) => `${s.before}${s.options[this.picks[k]!]}`).join('') + '.';
-    this.text.setText(letter);
-    this.text.setStyle({ maxWidth: w - 32 });
-    this.text.position.set(16, 84);
-    this.answer.visible = this.phase === 'answer';
-    this.answer.setText(
+    this.view.draw(
+      w,
+      this.h,
+      this.picker.cursor,
+      this.time,
+      letter,
+      this.phase === 'answer',
       `LETTER ${this.sent}. THE ENVOYS COME BACK FROM ROME. THE MARSHAL SAYS THE POPE HAS ABSOLVED THE PILGRIMS. THE CAMP SAYS THE LETTERS ABSOLVE EVERYONE, THE VENETIANS TOO. ZAMPANO HEARS BOTH ON THE SAME DAY.`,
     );
-    this.answer.setStyle({ maxWidth: w - 32 });
-    this.answer.position.set(16, 200);
     return 'running';
   }
 
@@ -329,8 +281,7 @@ export class RumourGame extends WordGame {
 
   /** Text widths follow the screen; set here, not every frame (setStyle redraws the text). */
   protected override onLayout(): void {
-    this.head.setStyle({ maxWidth: this.w - 16 });
-    this.body.setStyle({ maxWidth: this.w - 32 });
+    this.view.layout(this.w);
   }
 
   update(dt: number, ctx: StoryScene): MiniResult {
@@ -354,16 +305,14 @@ export class RumourGame extends WordGame {
       }
       this.rebuild();
     }
-    const g = this.g;
-    g.clear();
-    g.rect(0, 0, w, h).fill(0x0e1420);
-    g.rect(8, 76, w - 16, 136).fill(0xf0dcb0);
-    this.drawButtons();
-    this.head.setText("ALEXIOS'S PROMISE, AS IT REACHED HIM");
-    // Wrapped to the screen (it is wider than a phone's 216 px), sitting just above the paper.
-    this.head.position.set(Math.round(w / 2), 74 - this.head.textHeight);
-    this.body.setText(this.placed.map((k, n) => `${n + 1}. ${RUMOUR[k]}`).join('\n') || 'TAP THE PIECES IN THE ORDER THEY HAPPENED...');
-    this.body.position.set(16, 84);
+    this.view.draw(
+      w,
+      h,
+      this.picker.cursor,
+      this.time,
+      "ALEXIOS'S PROMISE, AS IT REACHED HIM",
+      this.placed.map((k, n) => `${n + 1}. ${RUMOUR[k]}`).join('\n') || 'TAP THE PIECES IN THE ORDER THEY HAPPENED...',
+    );
     return this.placed.length === RUMOUR.length ? 'won' : 'running';
   }
 

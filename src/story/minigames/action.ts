@@ -1,22 +1,13 @@
-import { Graphics, Sprite } from 'pixi.js';
-import { textures } from '../../core/assets';
-import { ensureCharacters } from '../../core/assets/build';
-import { animationFrame } from '../../core/assets/animationTiming';
-import { CHARACTERS, textureName, type AnimName, type CharacterKey } from '../../core/assets/manifest';
+import type { CharacterKey } from '../../core/assets/manifest';
 import { dreamSkin } from '../../systems/campaign/costumes';
-import { PixelText } from '../../core/render/text/pixelText';
-import { C, frameRect } from '../../ui/retro';
-import { hex } from '../../core/util/color';
+import { C } from '../../ui/retro';
+import { BoatView } from '../../ui/minigames/boatView';
+import { LaddersView } from '../../ui/minigames/laddersView';
+import { TugView } from '../../ui/minigames/tugView';
 import { STORY } from '../../config';
 import type { Autopilot } from '../autopilot';
 import type { StoryScene } from '../storyScene';
 import { MiniGame, type MiniResult } from './miniGame';
-
-/** Frame `k` of a looping cycle, wrapped to the frames this character's sheet has for `anim`. */
-function cycleFrame(key: CharacterKey, anim: AnimName, k: number): number {
-  const n = CHARACTERS[key].anims[anim]?.frames ?? 1;
-  return ((Math.floor(k) % n) + n) % n;
-}
 
 /** Reads "pressed this step" for the common actions. */
 function act(ctx: StoryScene): boolean {
@@ -39,10 +30,8 @@ interface Falling {
  * axe-men hold the parapet.
  */
 export class LaddersGame extends MiniGame {
-  private readonly g = new Graphics();
-  private readonly hero: Sprite;
-  private readonly info = new PixelText('', { color: C.white, shadow: '#000000', align: 'center' }).setOrigin(0.5, 0);
-  private readonly axemen: Sprite[] = [];
+  /** Wall, ladders, falling things, Zampanò and the axe-men: ui/minigames/laddersView.ts. */
+  private readonly view: LaddersView;
   private lane = 1;
   private rung = 0;
   private slide = 0;
@@ -61,18 +50,8 @@ export class LaddersGame extends MiniGame {
     super();
     this.hidesStage = true;
     this.objective = hard ? 'CLIMB! AVOID STONES, PITCH AND THE AXE-MEN' : 'REHEARSAL: CLIMB THE LADDER, AVOID THE STONES';
-    void ensureCharacters([skin, 'varangian']);
-    this.hero = new Sprite(textures.get(textureName(skin as 'zampano', 'walk', 'N', 0)));
-    this.hero.anchor.set(0.5, 0.9);
-    this.root.addChild(this.g, this.hero, this.info);
-    if (hard) {
-      for (let k = 0; k < 2; k++) {
-        const s = new Sprite(textures.get(textureName('varangian', 'idle', 'S', 0)));
-        s.anchor.set(0.5, 0.9);
-        this.axemen.push(s);
-        this.root.addChild(s);
-      }
-    }
+    this.view = new LaddersView(skin, hard);
+    this.root.addChild(this.view);
   }
 
   private laneX(l: number): number {
@@ -148,78 +127,36 @@ export class LaddersGame extends MiniGame {
         this.axeT = STORY.LADDERS.AXE_EVERY;
         this.axeLane = Math.floor(Math.random() * 3);
       }
-      this.axemen.forEach((s, k) => {
+      for (let k = 0; k < this.view.axemanCount; k++) {
         const l = k === 0 ? this.axeLane : (this.axeLane + 2) % 3;
-        s.position.set(this.laneX(l), top - 4);
+        this.view.placeAxeman(k, this.laneX(l), top - 4);
         if (l === this.lane && this.rung > this.rungs - 2 && this.hitT <= 0) {
           this.hitT = STORY.LADDERS.AXE_HIT_TIME;
           this.slide = STORY.LADDERS.AXE_SLIDE_TIME;
           ctx.game.audio.play('hit');
           ctx.notice('AXE-MEN HOLD THE PARAPET', C.red);
         }
-      });
+      }
     }
 
     // Draw: wall, ladders, falling things.
-    const g = this.g;
-    g.clear();
     // This mini-game hides the world, so carry the active chapter's masonry palette into it.
     const wall = ctx.world?.palette.wall ?? ctx.world?.palette.stone ?? ['#8a7660', '#4b3630', '#c8ad88'];
-    const [wallBase, wallInk, wallLight] = wall.map(hex);
-    g.rect(0, 0, w, h).fill(wallInk!);
-    // Bricks scroll down as he climbs.
-    const scroll = Math.max(0, this.rung - 6) * 22;
-    const off = scroll % 10;
-    const base = Math.floor(scroll / 10);
-    for (let row = -2; row < h / 10 + 2; row++) {
-      const y = Math.round(row * 10 + off);
-      const shift = ((row - base) & 1) * 10;
-      for (let x = -shift; x < w; x += 20) {
-        const tone = ((Math.floor(x / 20) * 7 + row - base) & 3) === 0 ? wallInk! : wallBase!;
-        g.rect(x, y, 19, 9).fill(tone);
-        g.rect(x + 1, y, 17, 1).fill(wallLight!);
-        g.rect(x, y + 1, 1, 7).fill(wallLight!);
-        if (((Math.floor(x / 20) + row - base) & 1) === 0) {
-          for (let k = 0; k < 3; k++) g.rect(x + 10 + k * 2, y + 5 - k, 3, 1).fill(wallInk!);
-        }
-      }
-    }
-    if (top > -10) {
-      g.rect(0, top - 30, w, 26).fill(wallBase!);
-      g.rect(0, top - 30, w, 2).fill(wallLight!);
-      for (let x = 0; x < w; x += 24) {
-        g.rect(x, top - 40, 14, 12).fill(wallBase!);
-        g.rect(x + 1, top - 40, 12, 1).fill(wallLight!);
-      }
-    }
-    for (let l = 0; l < 3; l++) {
-      const x = this.laneX(l);
-      g.rect(x - 10, Math.max(top - 6, 0), 2, h).fill(0x5a3a1c);
-      g.rect(x + 8, Math.max(top - 6, 0), 2, h).fill(0x5a3a1c);
-      for (let r = 0; r <= this.rungs; r++) {
-        const y = this.rungY(r);
-        if (y > -5 && y < h + 5) g.rect(x - 10, y, 20, 2).fill(0x7a5430);
-      }
-    }
-    for (const f of this.falling) {
-      const x = this.laneX(f.lane);
-      if (f.warn > 0) {
-        if (Math.floor(f.warn * 10) % 2) g.rect(x - 6, 2, 12, 3).fill(0xff3030);
-        continue;
-      }
-      if (f.kind === 'stone') g.circle(x, f.y, 6).fill(0x9a9a9a).stroke({ width: 1, color: 0x3a3a3a });
-      else g.ellipse(x, f.y, 5, 9).fill(0x1a1410);
-    }
-    this.hero.position.set(this.laneX(this.lane), heroY);
-    // One walk cycle every four rungs, whatever the sheet's frame count.
-    const skin = this.heroSkin(ctx) as CharacterKey;
-    const walkFrames = CHARACTERS[skin].anims.walk?.frames ?? 4;
-    this.hero.texture = textures.get(textureName(skin, 'walk', 'N', cycleFrame(skin, 'walk', (this.rung * walkFrames) / 4)));
-    this.hero.alpha = this.hitT > 0 && Math.floor(this.hitT * 12) % 2 ? 0.4 : 1;
-    this.info.setText(`${Math.min(this.rungs, Math.floor(this.rung))}/${this.rungs}  TAP MIDDLE: CLIMB  SIDES: LADDER`);
-    this.info.setStyle({ maxWidth: w - 16 });
-    this.info.position.set(Math.round(w / 2), h - 28);
-    frameRect(g, 4, h - 32, w - 8, 22, hex(C.yellow));
+    this.view.draw({
+      w,
+      h,
+      wall,
+      rung: this.rung,
+      rungs: this.rungs,
+      lane: this.lane,
+      hitT: this.hitT,
+      top,
+      heroY,
+      falling: this.falling,
+      skin: this.heroSkin(ctx) as CharacterKey,
+      laneX: (l) => this.laneX(l),
+      rungY: (r) => this.rungY(r),
+    });
     return this.rung >= this.rungs ? 'won' : 'running';
   }
 
@@ -261,22 +198,15 @@ export interface TugOptions {
  * sends the boat back.
  */
 export class TugGame extends MiniGame {
-  private readonly g = new Graphics();
-  private readonly label: PixelText;
-  private readonly hero: Sprite;
-  private readonly friend: Sprite;
+  /** The board, the two of them, the rope, the bar and the caption: ui/minigames/tugView.ts. */
+  private readonly view: TugView;
   private pos = 0;
 
-  constructor(private readonly o: TugOptions = { objective: 'HOLD CONFUSIONE BACK BY A HIND LEG', label: 'MASH TO HOLD HIM BACK!', friend: 'confusioneKnight' }) {
+  constructor(o: TugOptions = { objective: 'HOLD CONFUSIONE BACK BY A HIND LEG', label: 'MASH TO HOLD HIM BACK!', friend: 'confusioneKnight' }) {
     super();
     this.objective = o.objective;
-    this.label = new PixelText(o.label, { color: C.yellow, shadow: '#000000' }).setOrigin(0.5);
-    void ensureCharacters(['zampanoKnight', o.friend]);
-    this.hero = new Sprite(textures.get(textureName('zampanoKnight', 'run', 'E', 0)));
-    this.friend = new Sprite(textures.get(textureName(o.friend, 'run', 'E', 0)));
-    this.hero.anchor.set(0.5, 0.9);
-    this.friend.anchor.set(0.5, 0.9);
-    this.root.addChild(this.g, this.hero, this.friend, this.label);
+    this.view = new TugView(o.label, o.friend);
+    this.root.addChild(this.view);
   }
 
   start(ctx: StoryScene): void {
@@ -293,23 +223,7 @@ export class TugGame extends MiniGame {
     this.pos += force * dt - pulls * T.PULL;
     this.pos = Math.max(-0.3, Math.min(1, this.pos));
     if (pulls) ctx.game.audio.play('click', { volume: 0.4 });
-    const g = this.g;
-    g.clear();
-    g.rect(0, h * 0.5 - 40, w, 80).fill({ color: 0x000000, alpha: 0.5 });
-    const holeX = w - 20;
-    g.rect(holeX - 6, h * 0.5 - 30, 26, 50).fill(0x0a0606);
-    const fx = Math.round(w * 0.5 + this.pos * (holeX - w * 0.5 - 10));
-    this.friend.position.set(fx, h * 0.5 + 10);
-    this.hero.position.set(fx - 34, h * 0.5 + 12);
-    g.rect(fx - 30, h * 0.5 + 2, 24, 2).fill(0xd8c8a0);
-    const bw = w - 40;
-    g.rect(20, h * 0.5 + 40, bw, 6).fill(0x220808);
-    g.rect(20, h * 0.5 + 41, Math.round(bw * Math.max(0, this.pos)), 4).fill(0xff3030);
-    frameRect(g, 20, h * 0.5 + 40, bw, 6, hex(C.yellow));
-    this.label.position.set(Math.round(w / 2), Math.round(h * 0.5 - 52));
-    this.hero.texture = textures.get(textureName('zampanoKnight', 'run', 'E', animationFrame(CHARACTERS.zampanoKnight.anims.run!, this.time)));
-    // The authored run timing, as for the hero: the 8-frame cast run keeps pace with Zampanò's.
-    this.friend.texture = textures.get(textureName(this.o.friend, 'run', 'E', animationFrame(CHARACTERS[this.o.friend].anims.run!, this.time)));
+    this.view.draw(w, h, this.pos, this.time);
     return this.pos >= 1 ? 'lost' : 'running';
   }
 
@@ -327,8 +241,8 @@ export class TugGame extends MiniGame {
  * swamps. `bob` names an actor that rocks on the swell while the game runs.
  */
 export class BoatGame extends MiniGame {
-  private readonly g = new Graphics();
-  private readonly label = new PixelText('EASE ALONGSIDE: GENTLE STROKES', { color: C.cyan, shadow: '#000000', align: 'center' }).setOrigin(0.5);
+  /** The distance and water bars and their caption: ui/minigames/boatView.ts. */
+  private readonly view = new BoatView();
   private progress = 0;
   private water = 0;
   private lastStroke = -9;
@@ -341,7 +255,7 @@ export class BoatGame extends MiniGame {
 
   start(ctx: StoryScene): void {
     ctx.setControls(false);
-    this.root.addChild(this.g, this.label);
+    this.root.addChild(this.view);
   }
 
   update(dt: number, ctx: StoryScene): MiniResult {
@@ -372,18 +286,7 @@ export class BoatGame extends MiniGame {
     const rocking = this.o.bob ? ctx.actors.get(this.o.bob) : undefined;
     if (rocking) rocking.z = Math.sin(this.time * 2) * 1.5;
     const { w, h } = this;
-    const g = this.g;
-    g.clear();
-    const bw = w - 60;
-    const bar = (y: number, frac: number, color: number) => {
-      g.rect(30, y, bw, 8).fill({ color: 0x000000, alpha: 0.6 });
-      g.rect(31, y + 1, Math.round((bw - 2) * Math.max(0, Math.min(1, frac))), 6).fill(color);
-      frameRect(g, 30, y, bw, 8, hex(C.yellow));
-    };
-    bar(h - 118, this.progress, 0x5ac8ff);
-    bar(h - 100, this.water, 0x2a6aff);
-    this.label.setText(this.swampedT > 0 ? 'SWAMPED!' : this.progress > 0.75 ? 'ALMOST ALONGSIDE...' : 'EASE ALONGSIDE: GENTLE STROKES\n(DISTANCE / WATER IN THE BOAT)');
-    this.label.position.set(Math.round(w / 2), h - 136);
+    this.view.draw(w, h, this.progress, this.water, this.swampedT);
     return this.progress >= 1 ? 'won' : 'running';
   }
 
