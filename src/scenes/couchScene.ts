@@ -10,7 +10,7 @@ import type { Scene } from '../core/scene/scene';
 import { bestFor, type LevelRecord } from '../core/state/records';
 import { LEVELS } from '../levels';
 import { formatScore, formatTime } from '../systems/greenZone/scoring';
-import { bold, drawCardButton, drawPaperCard, FADED, INK, textH, textW } from '../ui/card';
+import { BoldText, CardButton, drawPaperCard, FADED, INK, textH, textW } from '../ui/card';
 import { PixelText } from '../core/render/text/pixelText';
 import { C, frameRect } from '../ui/retro';
 import { hex } from '../core/util/color';
@@ -40,8 +40,7 @@ export class CouchScene implements Scene {
   private readonly card = new Graphics();
   private readonly body = new Container();
   private readonly gfx = new Graphics();
-  private readonly closeBox = new Graphics();
-  private readonly closeText = new PixelText('CLOSE', { color: ORANGE_INK });
+  private readonly closeButton = new CardButton('CLOSE', ORANGE_INK);
   private readonly s: ProgressSummary;
   private readonly best: LevelRecord | null;
   private w = 216;
@@ -69,7 +68,7 @@ export class CouchScene implements Scene {
   /** Builds the card's contents for this width (cheap: a few dozen small texts). */
   private layout(): void {
     const { w, h, s } = this;
-    for (const c of this.body.removeChildren()) if (c !== this.gfx && c !== this.closeBox && c !== this.closeText) c.destroy({ children: true });
+    for (const c of this.body.removeChildren()) if (c !== this.gfx && c !== this.closeButton) c.destroy({ children: true });
     const g = this.gfx.clear();
     this.body.addChild(g);
     const cw = Math.min(w - 12, K.CARD_WIDTH);
@@ -94,7 +93,7 @@ export class CouchScene implements Scene {
       y += 1 + gapAfter;
     };
 
-    const heading = bold('COUCH', ORANGE_INK, 2);
+    const heading = new BoldText('COUCH', ORANGE_INK, 2);
     add(heading, Math.round((inner - textW(heading)) / 2), 5);
     const sub = text(s.started ? "ZAMPANO'S SAVED STORY" : 'NO STORY SAVED YET', FADED);
     add(sub, Math.round((inner - sub.textWidth) / 2), 2);
@@ -102,14 +101,14 @@ export class CouchScene implements Scene {
 
     // The story: where Continue goes, or the ending.
     if (s.next) {
-      add(bold(s.started ? 'NEXT' : 'FIRST', INK), 0, 3);
+      add(new BoldText(s.started ? 'NEXT' : 'FIRST', INK), 0, 3);
       add(text(`LEVEL ${s.next.level}: ${s.next.id} ${s.next.title.toUpperCase()}`, INK, inner - 8), 8, 6);
     } else {
-      add(bold('THE STORY IS FINISHED', INK), 0, 3);
+      add(new BoldText('THE STORY IS FINISHED', INK), 0, 3);
       add(text(`ENDING: ${s.ending === 'knight' ? 'THE KNIGHT' : 'THE WITNESS'}`, INK), 8, 6);
     }
     const pct = s.total ? Math.round((s.done * 100) / s.total) : 0;
-    add(bold('SCENES', INK), 0, -8);
+    add(new BoldText('SCENES', INK), 0, -8);
     right(`${s.done} / ${s.total}  ${pct}%`);
     y += 12;
     // One cell per level, filled with its share of scenes done.
@@ -176,7 +175,7 @@ export class CouchScene implements Scene {
     pair(['COINS', String(s.coins)], null);
     row('COSTUME', s.costume === 'knight' ? 'ARMOUR' : s.costume === 'cross' ? 'RAG CROSS' : 'NONE');
     y += 2;
-    add(bold('GREEN ZONE BEST', INK), 0, 4);
+    add(new BoldText('GREEN ZONE BEST', INK), 0, 4);
     if (this.best) {
       pair(['SCORE', formatScore(this.best.score)], ['STARS', String(Math.round(this.best.stars))]);
       pair(['TIME', formatTime(this.best.time)], null);
@@ -188,9 +187,9 @@ export class CouchScene implements Scene {
     y += 3;
 
     // CLOSE.
-    const bx = Math.round((cw - this.closeText.textWidth - 16) / 2);
-    const { w: bw, h: bh } = drawCardButton(this.closeBox, this.closeText, bx, y, C.orange, ORANGE_INK);
-    this.body.addChild(this.closeBox, this.closeText);
+    const bx = Math.round((cw - this.closeButton.captionWidth - 16) / 2);
+    const { w: bw, h: bh } = this.closeButton.place(bx, y, C.orange, ORANGE_INK);
+    this.body.addChild(this.closeButton);
     y += bh;
 
     const cardH = y + pad * 2;
