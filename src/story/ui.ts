@@ -4,7 +4,7 @@ import { STORY } from '../config';
 import { textures } from '../core/assets';
 import type { Input } from '../core/input';
 import { spriteName, textureName, CHARACTERS, type CharacterKey } from '../assets/manifest';
-import type { CampaignState } from '../campaign/state';
+import type { CampaignState } from '../systems/campaign/model';
 import { PixelText } from '../ui/pixelText';
 import { C, frameRect, retroBox } from '../ui/retro';
 import { hex } from '../core/util/color';

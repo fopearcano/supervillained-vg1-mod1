@@ -1,22 +1,9 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { AUDIO } from '../src/config';
-import {
-  addCoins,
-  bestFor,
-  DEFAULT_CONTROLS,
-  GESTURE_BINDINGS,
-  LEVEL_STEPS,
-  levelLabel,
-  loadCoins,
-  loadSettings,
-  nextBinding,
-  nextLevel,
-  nextTextSpeed,
-  saveRecord,
-  saveSettings,
-  validControls,
-} from '../src/core/settings';
-import { storage } from '../src/core/storage';
+import { addCoins, bestFor, loadCoins, saveRecord } from '../src/core/state/records';
+import { DEFAULT_CONTROLS, GESTURE_BINDINGS, LEVEL_STEPS, loadSettings, nextBinding, nextLevel, nextTextSpeed, saveSettings, validControls } from '../src/core/state/settings';
+import { levelLabel } from '../src/ui/text/format';
+import { storage } from '../src/core/state/storage';
 
 class MemoryStorage {
   private m = new Map<string, string>();

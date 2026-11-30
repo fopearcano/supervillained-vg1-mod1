@@ -1,6 +1,7 @@
 import { ensureCharacters } from '../assets/build';
 import type { PlayableCharacterKey } from '../assets/manifest';
-import { canSpend, spend, type CampaignState, type Effects } from '../campaign/state';
+import { canSpend, spend } from '../systems/campaign/rules';
+import { type CampaignState, type Effects } from '../systems/campaign/model';
 import { STORY } from '../config';
 import type { Autopilot } from './autopilot';
 import type { Actor, Behavior, Point, Who } from '../entities/actor';

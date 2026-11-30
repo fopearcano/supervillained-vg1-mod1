@@ -1,7 +1,8 @@
 import { Container, Graphics, Sprite } from 'pixi.js';
 import { textures } from '../core/assets';
 import { spriteName, type SpriteKey } from '../assets/manifest';
-import { unshakeable, type Effects } from '../campaign/state';
+import { unshakeable } from '../systems/campaign/rules';
+import { type Effects } from '../systems/campaign/model';
 import { COMBAT, STORY } from '../config';
 import { Entity } from '../entities/entity';
 import type { Actor, Point } from '../entities/actor';

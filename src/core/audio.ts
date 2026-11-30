@@ -1,7 +1,7 @@
 import { AUDIO } from '../config';
 import { MUSIC_FILES, SOUND_FILES, type FileMusicTrack, type FileSoundName } from '../fx/audioFiles';
 import { SOUNDS, renderMedievalMusic, type SoundName, type SynthSoundName } from '../fx/sounds';
-import type { Settings } from './settings';
+import type { Settings } from './state/settings';
 import { renderSound } from './synth';
 
 const SFX_RATE = 22050;

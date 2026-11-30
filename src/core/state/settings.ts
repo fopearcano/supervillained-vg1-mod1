@@ -1,10 +1,10 @@
-import { AUDIO, LIVES } from '../config';
-import { clampLives } from '../systems/lives';
+/** Persistent player settings and records (localStorage, guarded). */
+import { AUDIO, LIVES } from '../../config';
+import { clampLives } from '../../systems/lives';
 import { storage } from './storage';
 
-/** Persistent player settings and records (localStorage, guarded). */
-
 export type TextSpeed = 'slow' | 'normal' | 'fast' | 'instant';
+
 export const TEXT_SPEEDS: readonly TextSpeed[] = ['slow', 'normal', 'fast', 'instant'];
 
 /** The MUSIC and SOUNDS levels OPTIONS and the walk's pause menu step through (0 is OFF). */
@@ -19,11 +19,6 @@ export function nextLevel(level: number): number {
   return LEVEL_STEPS[i < 0 ? 0 : i]!;
 }
 
-/** How a level reads in the menus: OFF, 25%, 50%, 70%, 100%. Pure (tested). */
-export function levelLabel(level: number): string {
-  return level < 0.005 ? 'OFF' : `${Math.round(level * 100)}%`;
-}
-
 /** A saved level, or `fallback` when it is missing or not a number; kept within 0..1. */
 function validLevel(v: unknown, fallback: number): number {
   return typeof v === 'number' && Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : fallback;
@@ -36,6 +31,7 @@ export function nextTextSpeed(speed: TextSpeed): TextSpeed {
 
 /** What a gesture does (CONTROLS): the action button, BARK, the SWORD, the SHIELD, the mode switcher, RUN on/off. */
 export type GestureBinding = 'off' | 'action' | 'bark' | 'sword' | 'shield' | 'switch' | 'run';
+
 export const GESTURE_BINDINGS: readonly GestureBinding[] = ['off', 'action', 'bark', 'sword', 'shield', 'switch', 'run'];
 
 /** The next gesture binding in the CONTROLS list. Pure (tested). */
@@ -100,12 +96,6 @@ export interface Settings {
   newArt: boolean;
 }
 
-export interface LevelRecord {
-  score: number;
-  stars: number;
-  time: number;
-}
-
 export function loadSettings(): Settings {
   const raw = storage.get<unknown>('settings', {});
   const s = (raw && typeof raw === 'object' ? raw : {}) as Partial<Settings> & { volume?: unknown };
@@ -126,42 +116,4 @@ export function loadSettings(): Settings {
 
 export function saveSettings(s: Settings): void {
   storage.set('settings', s);
-}
-
-export function loadRecords(): Record<string, LevelRecord> {
-  const r = storage.get<Record<string, LevelRecord>>('records', {});
-  return r && typeof r === 'object' ? r : {};
-}
-
-export function bestFor(levelId: string): LevelRecord | null {
-  return loadRecords()[levelId] ?? null;
-}
-
-/**
- * Saves a finished level. Keeps the best score, the best stars and the best time independently.
- * Returns true if the score is a new best.
- */
-export function saveRecord(levelId: string, rec: LevelRecord): boolean {
-  const all = loadRecords();
-  const old = all[levelId];
-  const newBest = !old || rec.score > old.score;
-  all[levelId] = {
-    score: Math.max(old?.score ?? 0, rec.score),
-    stars: Math.max(old?.stars ?? 0, rec.stars),
-    time: old ? Math.min(old.time, rec.time) : rec.time,
-  };
-  storage.set('records', all);
-  return newBest;
-}
-
-/** Coins are saved for a future shop. */
-export function loadCoins(): number {
-  const c = storage.get<number>('coins', 0);
-  return typeof c === 'number' && Number.isFinite(c) ? c : 0;
-}
-
-export function addCoins(n: number): number {
-  const total = loadCoins() + Math.max(0, Math.floor(n));
-  storage.set('coins', total);
-  return total;
 }

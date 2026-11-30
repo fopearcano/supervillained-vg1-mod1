@@ -1,5 +1,5 @@
 import { INPUT } from '../config';
-import type { ControlSettings, GestureBinding } from './settings';
+import type { ControlSettings, GestureBinding } from './state/settings';
 
 /**
  * Unified input: keyboard + mouse + multi-touch.

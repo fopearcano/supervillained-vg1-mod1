@@ -5,7 +5,7 @@ import { computeViewport, safeAreaInsets, type Viewport } from './display';
 import { Input } from './input';
 import { GameLoop } from './loop';
 import { SceneManager, type Scene } from './scene';
-import { loadSettings, saveSettings, type Settings } from './settings';
+import { loadSettings, saveSettings, type Settings } from './state/settings';
 
 /**
  * Shared services for all scenes: renderer, logical size, input, scene stack, loop.

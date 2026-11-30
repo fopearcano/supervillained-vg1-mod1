@@ -1,9 +1,12 @@
 import { CHAPTERS } from '../campaign/chapters';
-import { applyEffects, beginAttempt, ending, endingNotes, isComplete, keepAttemptTime, loadCampaign, markComplete, resetCampaign, saveCampaign, type CampaignState } from '../campaign/state';
+import { applyEffects, ending, isComplete, markComplete } from '../systems/campaign/rules';
+import { beginAttempt, keepAttemptTime, loadCampaign, resetCampaign, saveCampaign } from '../core/state/campaignSave';
+import { endingNotes } from '../content/campaign/endings';
+import { type CampaignState } from '../systems/campaign/model';
 import type { ChapterDef, SubLevelDef } from '../campaign/types';
 import type { PlayAs } from '../assets/manifest';
 import type { Game } from '../core/game';
-import { nextTextSpeed } from '../core/settings';
+import { nextTextSpeed } from '../core/state/settings';
 import { C } from '../ui/retro';
 import { BookScene, StoryCardScene, StoryChapterScene, StoryMenuScene, StoryPauseScene } from './screens';
 import { Autopilot, type PilotPolicy } from './autopilot';

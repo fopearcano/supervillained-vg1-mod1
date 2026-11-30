@@ -1,5 +1,5 @@
 import { Container } from 'pixi.js';
-import type { Effects } from '../../campaign/state';
+import type { Effects } from '../../systems/campaign/model';
 import type { Autopilot } from '../autopilot';
 import type { Step, StepStatus } from '../step';
 import type { StoryScene } from '../storyScene';

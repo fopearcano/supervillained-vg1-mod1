@@ -3,7 +3,7 @@ import { textures } from '../../core/assets';
 import { ensureCharacters } from '../../assets/build';
 import { animationFrame } from '../../assets/animationTiming';
 import { CHARACTERS, textureName, type AnimName, type CharacterKey } from '../../assets/manifest';
-import { dreamSkin } from '../../campaign/state';
+import { dreamSkin } from '../../systems/campaign/costumes';
 import { PixelText } from '../../ui/pixelText';
 import { C, frameRect } from '../../ui/retro';
 import { hex } from '../../core/util/color';

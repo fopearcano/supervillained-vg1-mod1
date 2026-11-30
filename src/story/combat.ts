@@ -1,5 +1,5 @@
 import { Graphics } from 'pixi.js';
-import type { Effects } from '../campaign/state';
+import type { Effects } from '../systems/campaign/model';
 import { COMBAT } from '../config';
 import type { Actor, Behavior, Point } from '../entities/actor';
 import { dirFromGridVector, dirToGridVector, gridToScreen } from '../core/math/projection';

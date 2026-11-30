@@ -1,7 +1,9 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { CHAPTERS } from '../src/campaign/chapters';
-import { loadCampaign, markComplete, newCampaign, saveCampaign } from '../src/campaign/state';
-import { formatPlayTime, formatSavedAt, progressSummary } from '../src/campaign/summary';
+import { loadCampaign, saveCampaign } from '../src/core/state/campaignSave';
+import { markComplete, newCampaign } from '../src/systems/campaign/rules';
+import { formatPlayTime, formatSavedAt } from '../src/ui/text/format';
+import { progressSummary } from '../src/systems/campaign/progression';
 
 class MemoryStorage {
   private m = new Map<string, string>();

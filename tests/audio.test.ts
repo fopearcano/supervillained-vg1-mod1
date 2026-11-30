@@ -3,7 +3,7 @@ import { basename } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AUDIO } from '../src/config';
 import { AudioEngine, busGains } from '../src/core/audio';
-import { DEFAULT_CONTROLS, type Settings } from '../src/core/settings';
+import { DEFAULT_CONTROLS, type Settings } from '../src/core/state/settings';
 import { MUSIC_FILES, SOUND_FILES } from '../src/fx/audioFiles';
 import { SOUNDS } from '../src/fx/sounds';
 

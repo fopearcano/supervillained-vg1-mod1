@@ -73,12 +73,13 @@ sub-level), `?auto=1` (the autopilot plays the story; `&skill=0.7&ending=knight|
   step + interpolation), `input.ts` (keyboard, floating joystick, touch buttons, taps, right-hand
   gestures: swipe up / down and double tap, bound by the CONTROLS settings; RUN held or toggled;
   actions `action` (the round button), `bark`, `strike`, `guard`, `switch`; `consumeContinue()` is
-  the one rule for continue / confirm / pick: Space, Enter, J, X, taps aside), `settings.ts`
+  the one rule for continue / confirm / pick: Space, Enter, J, X, taps aside), `state/settings.ts`
   (sound on/off, the `music` and `sounds` levels, text speed, lives, `controls`, and `newArt`:
-  OPTIONS > ART, a temporary testing option for the environment art bank),
+  OPTIONS > ART, a temporary testing option for the environment art bank), `state/records.ts`
+  (Green Zone bests, coins), `state/campaignSave.ts` (the campaign in localStorage, migrateV1),
   `scene.ts` (scene stack; a scene's optional `back()` is what the Android Back button does on it),
   `display.ts` (logical resolution + integer scale), `assets.ts`
-  (texture registry + atlas packer), `storage.ts` (guarded localStorage).
+  (texture registry + atlas packer), `state/storage.ts` (guarded localStorage).
 - `core/math/` — `projection.ts` (grid↔screen, screen-direction → grid, 8 directions), `depth.ts`
   (painter's sort, occlusion test). `core/util/` — `rng.ts`, `emitter.ts` (typed events), `color.ts`
   (hex, tints, packed ABGR). `core/assets/pixelBuffer.ts` (the placeholder art's rasteriser).
@@ -109,8 +110,10 @@ sub-level), `?auto=1` (the autopilot plays the story; `&skill=0.7&ending=knight|
   the publisher's site in the phone's browser (`QuitPlugin.java`: `quit`, `openUrl`).
 - `world/world.ts` — the shared isometric stage (map + renderer + layers + camera + entities),
   used by the arcade `GameScene` and by story stages.
-- `campaign/` — the VG1 campaign as data: `state.ts` (meters, flags, book, unlocks, ending, play
-  time, last saved; pure, tested), `summary.ts` (the saved story at a glance, for COUCH), `titles.ts`, `home.ts` (8.2 marvel → object at home), `chapters/ch1..ch8.ts` (one file
+- `systems/campaign/` — the campaign's model (meters, flags, book, unlocks, ending, play time),
+  `rules.ts` (pure, tested), `costumes.ts`, `progression.ts` (the saved story at a glance, for
+  COUCH); `content/campaign/endings.ts` (what the ending says); `ui/text/format.ts` (times, levels).
+- `campaign/` — the VG1 campaign as data: `titles.ts`, `home.ts` (8.2 marvel → object at home), `chapters/ch1..ch8.ts` (one file
   per level: sub-levels with `happens`, `source` (chronicle references or ADAPTATION), and a `script()` that
   returns `Step[]`), `chapters/helpers.ts` (`followLeader`, `lullWalk`, `placeObject`,
   `sounder`, `walkableNear`).
@@ -171,7 +174,7 @@ server, which reloads the page on every change and breaks the run.
   `goal`, `pickups`, `need`, `survive`, `pace`, `fight`, `onAction`, `onUpdate`...). If the
   autopilot cannot infer it from `goal`/`pickups`, add a `pilot` hint, or the playtest will fail.
   Numbers go in `config/` (`STORY`, config/story.ts), not in the script. Rules that can be pure (meters, costs,
-  endings) go in `campaign/state.ts` with a test.
+  endings) go in `systems/campaign/rules.ts` with a test.
 - **A mini-game**: a `MiniGame` subclass in `story/minigames/` (`start`, `update` returning
   `'running' | 'won' | 'lost'`, and a `pilot()` strategy), used with `mini(() => new X(), { won,
   lost })`. Read input as actions and taps, never raw keys; every outcome a tap can reach must be
@@ -192,10 +195,11 @@ server, which reloads the page on every change and breaks the run.
   m4`.
 - **Art, animations, sounds, music**: `ASSETS.md` (the manifest in `src/assets/manifest.ts`, never
   game logic). Run `npm test` (sprite tests), `npm run screens`, and look at the PNGs.
-- **Settings**: add the field to `Settings` in `core/settings.ts` with a default in
+- **Settings**: add the field to `Settings` in `core/state/settings.ts` with a default in
   `loadSettings` (old saves lack it), change it only through `game.updateSettings`, test it in
   `tests/settings.test.ts`.
-- **Saves and progression**: the campaign is `campaign/state.ts` (`CampaignState`, version 2),
+- **Saves and progression**: the campaign is `systems/campaign/model.ts` (`CampaignState`, version 2;
+  rules in `rules.ts`, the save and `migrateV1` in `core/state/campaignSave.ts`),
   saved in localStorage under `supervillained:story`. Story scenes play on a copy of it (an
   attempt, `beginAttempt`) that `StoryFlow` commits and saves when the scene ends; nothing a script
   does is saved half way. A field added with a default needs no new version (`loadCampaign` fills
@@ -231,12 +235,12 @@ server, which reloads the page on every change and breaks the run.
   (values are stored in mixed case and uppercased for display).
 - Story maps: digits are markers used by scripts (`'1'`, `ctx.marker('1')`); `S` is the start.
   A missing marker throws — run `npm run smoke` after editing maps or scripts.
-- Meter rules live in `campaign/state.ts` (pure, tested): `fadeCommozione`, `graceTier`,
+- Meter rules live in `systems/campaign/rules.ts` (pure, tested): `fadeCommozione`, `graceTier`,
   `endingNotes`, `ending`. Choices that are big actions take `cost` (Commozione).
 - Story changes: keep `docs/STORY.md` (and the scene's `source`) in step with the script. Quote a
   chronicle only from an edition listed in `docs/STORY-SOURCES.md`, never invent a quotation or a
   page reference, and mark invented material as ADAPTATION. Renumbering or changing the meaning of
-  saved scenes needs a new save version with a migration in `campaign/state.ts` (see `migrateV1`)
+  saved scenes needs a new save version with a migration in `core/state/campaignSave.ts` (see `migrateV1`)
   and a test.
 - Scripted characters walk in straight lines (no pathfinding): give `followLeader` paths whose
   segments stay on walkable ground, and test a level with `npm run playtest -- --from 3.1 --to 3.4`.

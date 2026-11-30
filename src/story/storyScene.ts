@@ -2,7 +2,9 @@ import { ColorMatrixFilter, Container, Graphics, Point as PixiPoint } from 'pixi
 import { ensureCharacters } from '../assets/build';
 import { floorDesignForMap, paletteForChapter } from '../assets/environment';
 import { ARMOURED_SKINS, costumeFor, type CharacterKey, type PlayAs, type PlayableCharacterKey } from '../assets/manifest';
-import { applyEffects, dreamCostume, dreamSkin, fadeCommozione, isDreamChapter, type CampaignState, type Effects } from '../campaign/state';
+import { applyEffects, fadeCommozione, isDreamChapter } from '../systems/campaign/rules';
+import { dreamCostume, dreamSkin } from '../systems/campaign/costumes';
+import { type CampaignState, type Effects } from '../systems/campaign/model';
 import type { ChapterDef, SubLevelDef } from '../campaign/types';
 import type { Game } from '../core/game';
 import type { Scene } from '../core/scene';

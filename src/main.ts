@@ -1,7 +1,7 @@
 import { Application, TextureSource } from 'pixi.js';
 import { buildGlobalTextures, ensureCharacters } from './assets/build';
 import { Game } from './core/game';
-import { loadSettings } from './core/settings';
+import { loadSettings } from './core/state/settings';
 import { chosenArtBank, environmentDiagnostics } from './assets/environment';
 import { levelByNumber } from './levels';
 import { Flow } from './scenes/flow';

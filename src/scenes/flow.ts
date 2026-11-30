@@ -1,7 +1,8 @@
 import { BlurFilter } from 'pixi.js';
 import type { Game } from '../core/game';
 import type { Scene } from '../core/scene';
-import { nextLevel, nextTextSpeed, saveRecord } from '../core/settings';
+import { nextLevel, nextTextSpeed } from '../core/state/settings';
+import { saveRecord } from '../core/state/records';
 import { LEVELS, levelByNumber } from '../levels';
 import { finalHealth, starBonus, starsFromHealth, timeBonus } from '../systems/scoring';
 import type { LevelDef } from '../world/level';

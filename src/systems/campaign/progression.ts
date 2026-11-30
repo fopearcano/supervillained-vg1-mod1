@@ -1,5 +1,7 @@
-import { ending, isComplete, type Ability, type CampaignState, type Ending, type MeterKey } from './state';
-import type { ChapterDef } from './types';
+/** The saved story at a glance (for COUCH): pure. */
+import { type Ability, type CampaignState, type Ending, type MeterKey } from './model';
+import { ending, isComplete } from './rules';
+import type { ChapterDef } from '../../campaign/types';
 
 /** What the COUCH card shows about a saved story (pure: from the state and the chapters). */
 export interface ProgressSummary {
@@ -59,25 +61,4 @@ export function progressSummary(state: CampaignState, chapters: readonly Chapter
     playTime: state.playTime,
     savedAt: state.savedAt,
   };
-}
-
-/** "1H 05M", "12M", "45S". */
-export function formatPlayTime(seconds: number): string {
-  const s = Math.max(0, Math.floor(seconds));
-  const h = Math.floor(s / 3600);
-  const m = Math.floor((s % 3600) / 60);
-  if (h > 0) return `${h}H ${String(m).padStart(2, '0')}M`;
-  if (m > 0) return `${m}M`;
-  return `${s}S`;
-}
-
-const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
-
-/** "17 NOV 18:52" this year, "17 NOV 2025" before (local time), or "NEVER". Fits the card. */
-export function formatSavedAt(ms: number | null, now = Date.now()): string {
-  if (ms === null) return 'NEVER';
-  const d = new Date(ms);
-  const day = `${d.getDate()} ${MONTHS[d.getMonth()]}`;
-  if (d.getFullYear() !== new Date(now).getFullYear()) return `${day} ${d.getFullYear()}`;
-  return `${day} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 }

@@ -3,7 +3,7 @@ import { textures } from '../core/assets';
 import type { Game } from '../core/game';
 import type { Scene } from '../core/scene';
 import { spriteName, type SpriteKey } from '../assets/manifest';
-import type { CampaignState } from '../campaign/state';
+import type { CampaignState } from '../systems/campaign/model';
 import type { ChapterDef, SubLevelDef } from '../campaign/types';
 import { Menu, type MenuItem } from '../ui/menu';
 import { PixelText, type Span } from '../ui/pixelText';

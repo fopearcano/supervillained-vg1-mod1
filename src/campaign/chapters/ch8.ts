@@ -6,7 +6,7 @@ import type { StoryScene } from '../../story/storyScene';
 import { walk, type Pickup } from '../../story/walk';
 import { C } from '../../ui/retro';
 import { homeObject } from '../home';
-import { graceTier } from '../state';
+import { graceTier } from '../../systems/campaign/rules';
 import { CHAPTER_TITLES } from '../titles';
 import type { ChapterDef } from '../types';
 import { distTo, placeObject, sounder } from './helpers';

@@ -7,7 +7,7 @@ import { ask, branch, call, card, fx, say, sound, stage } from '../../story/step
 import type { StoryScene } from '../../story/storyScene';
 import { walk } from '../../story/walk';
 import { C } from '../../ui/retro';
-import { spend } from '../state';
+import { spend } from '../../systems/campaign/rules';
 import { CHAPTER_TITLES } from '../titles';
 import type { ChapterDef } from '../types';
 import { followLeader, lullWalk, placeObject, sounder } from './helpers';

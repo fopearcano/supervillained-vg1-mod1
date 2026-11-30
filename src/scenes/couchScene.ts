@@ -1,11 +1,13 @@
 import { Container, Graphics } from 'pixi.js';
 import { CHAPTERS } from '../campaign/chapters';
-import { loadCampaign, type MeterKey } from '../campaign/state';
-import { formatPlayTime, formatSavedAt, progressSummary, type ProgressSummary } from '../campaign/summary';
+import { loadCampaign } from '../core/state/campaignSave';
+import { type MeterKey } from '../systems/campaign/model';
+import { formatPlayTime, formatSavedAt } from '../ui/text/format';
+import { progressSummary, type ProgressSummary } from '../systems/campaign/progression';
 import { COUCH as K } from '../config';
 import type { Game } from '../core/game';
 import type { Scene } from '../core/scene';
-import { bestFor, type LevelRecord } from '../core/settings';
+import { bestFor, type LevelRecord } from '../core/state/records';
 import { LEVELS } from '../levels';
 import { formatScore, formatTime } from '../systems/scoring';
 import { bold, drawCardButton, drawPaperCard, FADED, INK, textH, textW } from '../ui/card';
