@@ -2,12 +2,12 @@ import { Container, Sprite } from 'pixi.js';
 import { textures } from '../core/assets';
 import { hash2 } from '../core/util/rng';
 import { POLLUTION } from '../config';
-import { TILE_VARIANTS } from '../assets/manifest';
+import { TILE_VARIANTS } from '../core/assets/manifest';
 import { TH, TW, gridToScreen } from '../core/math/projection';
 import type { Rect } from '../core/math/depth';
 import type { GameMap } from '../systems/world/map';
 import { Ground } from '../systems/world/tiles';
-import { floorFrameForGround, type FloorDesign } from '../assets/environment';
+import { floorFrameForGround, type FloorDesign } from '../core/assets/environment';
 import { lerpColor } from '../core/util/color';
 
 const CHUNK = 8;

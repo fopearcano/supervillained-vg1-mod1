@@ -1,5 +1,5 @@
 import { Texture } from 'pixi.js';
-import logoUrl from '../../assets/starting-page-images/Youve_Been_Supervillained_Logo.png?url';
+import logoUrl from '../../../assets/starting-page-images/Youve_Been_Supervillained_Logo.png?url';
 
 /**
  * Art from assets/starting-page-images: the "You've been supervillained" logo shown at the end of

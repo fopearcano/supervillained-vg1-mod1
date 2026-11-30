@@ -1,8 +1,8 @@
-import { hash2 } from '../../core/util/rng';
-import { TH, TW, insideDiamond } from '../../core/math/projection';
-import type { Palette } from '../../systems/world/level';
-import { PixelBuffer } from '../../core/assets/pixelBuffer';
-import { rgba } from '../../core/util/color';
+import { hash2 } from '../../util/rng';
+import { TH, TW, insideDiamond } from '../../math/projection';
+import type { Palette } from '../../../systems/world/level';
+import { PixelBuffer } from '../pixelBuffer';
+import { rgba } from '../../util/color';
 
 /**
  * Placeholder ground tiles (TW x TH diamonds). All of them use the same rasterization

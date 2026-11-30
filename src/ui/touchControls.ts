@@ -2,8 +2,8 @@ import { Container, Graphics, Sprite } from 'pixi.js';
 import { textures } from '../core/assets';
 import type { Gesture, GestureAction, Input } from '../core/input';
 import { INPUT } from '../config';
-import { spriteName } from '../assets/manifest';
-import { runIconTexture } from '../assets/build';
+import { spriteName } from '../core/assets/manifest';
+import { runIconTexture } from '../core/assets/build';
 import { PixelText } from '../core/render/text/pixelText';
 
 /** Button positions for the right hand (TouchControls mirrors them for the left hand). */

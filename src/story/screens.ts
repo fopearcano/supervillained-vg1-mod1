@@ -2,7 +2,7 @@ import { Container, Graphics, Sprite } from 'pixi.js';
 import { textures } from '../core/assets';
 import type { Game } from '../core/app/game';
 import type { Scene } from '../core/scene/scene';
-import { spriteName, type SpriteKey } from '../assets/manifest';
+import { spriteName, type SpriteKey } from '../core/assets/manifest';
 import type { CampaignState } from '../systems/campaign/model';
 import type { ChapterDef, SubLevelDef } from '../campaign/types';
 import { Menu, type MenuItem } from '../ui/menu';

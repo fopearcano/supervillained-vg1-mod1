@@ -1,6 +1,6 @@
-import { dirToScreenVector, type Dir8 } from '../../core/math/projection';
-import { PixelBuffer } from '../../core/assets/pixelBuffer';
-import { rgba } from '../../core/util/color';
+import { dirToScreenVector, type Dir8 } from '../../math/projection';
+import { PixelBuffer } from '../pixelBuffer';
+import { rgba } from '../../util/color';
 
 /** Placeholder items, popups, particles and HUD icons. */
 

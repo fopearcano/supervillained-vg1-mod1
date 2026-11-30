@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { animationDuration, animationFrame } from '../src/assets/animationTiming';
-import { CHARACTERS, RUN_ICON, SHEET_DIRS, type AnimName, type CharacterDef } from '../src/assets/manifest';
+import { animationDuration, animationFrame } from '../src/core/assets/animationTiming';
+import { CHARACTERS, RUN_ICON, SHEET_DIRS, type AnimName, type CharacterDef } from '../src/core/assets/manifest';
 
 /** Width and height from a PNG's IHDR. */
 function pngSize(path: string): { w: number; h: number } {

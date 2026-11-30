@@ -1,4 +1,4 @@
-import type { SpriteKey } from '../../assets/manifest';
+import type { SpriteKey } from '../../core/assets/manifest';
 import { STORY } from '../../config';
 import { PropEntity } from '../../entities/prop';
 import type { Behavior, Point } from '../../entities/actor';

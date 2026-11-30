@@ -70,7 +70,7 @@ afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); vi.resetModules()
 describe('Color Ink environment loader', () => {
   it('preloads once under a deployment subpath and reuses decoded pixels on chapter revisits', async () => {
     const mock = browser(fixture());
-    const m = await import('../src/assets/environment');
+    const m = await import('../src/core/assets/environment');
     const first = m.preloadEnvironmentArt();
     // Asked twice while loading: one fetch, one decode per atlas.
     const second = m.preloadEnvironmentArt();
@@ -87,7 +87,7 @@ describe('Color Ink environment loader', () => {
 
   it('gives the same garden separate opening and homecoming palettes without mutating shared data', async () => {
     browser(fixture());
-    const m = await import('../src/assets/environment');
+    const m = await import('../src/core/assets/environment');
     await m.preloadEnvironmentArt();
     const opening = m.paletteForChapter(1, 'greenzone', fallback);
     const returning = m.paletteForChapter(8, 'greenzone', fallback);
@@ -105,7 +105,7 @@ describe('Color Ink environment loader', () => {
 
   it('keeps generated frames for a missing frame, native shape mismatch, or palette without an atlas', async () => {
     browser(fixture());
-    const m = await import('../src/assets/environment');
+    const m = await import('../src/core/assets/environment');
     await m.preloadEnvironmentArt();
     const palette = m.paletteForChapter(1, 'greenzone', fallback);
     const original = entry();
@@ -122,7 +122,7 @@ describe('Color Ink environment loader', () => {
     const manifest = fixture();
     manifest.zones.opening.frames.test_0.x = 8;
     browser(manifest);
-    const m = await import('../src/assets/environment');
+    const m = await import('../src/core/assets/environment');
     await m.preloadEnvironmentArt();
     expect(m.environmentDiagnostics().loadedZones).toEqual(['return']);
     expect(m.environmentDiagnostics().warnings.some((w) => w.includes('exceeds opening.png'))).toBe(true);
@@ -132,7 +132,7 @@ describe('Color Ink environment loader', () => {
 
   it('retains usable generated art and chapter colours when a delivered PNG cannot decode', async () => {
     browser(fixture(), true);
-    const m = await import('../src/assets/environment');
+    const m = await import('../src/core/assets/environment');
     await m.preloadEnvironmentArt();
     const palette = m.paletteForChapter(8, 'greenzone', fallback);
     const original = entry();
@@ -146,7 +146,7 @@ describe('Color Ink environment loader', () => {
     const manifest = fixture();
     manifest.chapterThemes['8'].greenzone = 'missing';
     browser(manifest);
-    const m = await import('../src/assets/environment');
+    const m = await import('../src/core/assets/environment');
     await m.preloadEnvironmentArt();
     expect(m.environmentDiagnostics().warnings.some((w) => w.includes('bad atlas'))).toBe(true);
     expect(m.paletteForChapter(8, 'greenzone', fallback)).toEqual(fallback);
@@ -156,7 +156,7 @@ describe('Color Ink environment loader', () => {
     const manifest = fixture();
     manifest.zones.return.palette.grass[0] = 'not-a-colour';
     const mock = browser(manifest);
-    const m = await import('../src/assets/environment');
+    const m = await import('../src/core/assets/environment');
     await m.preloadEnvironmentArt();
     expect(mock.decoded).toEqual([]);
     expect(m.environmentDiagnostics().warnings.some((w) => w.includes("bad palette 'return/grass'"))).toBe(true);
@@ -165,7 +165,7 @@ describe('Color Ink environment loader', () => {
 
   it('loads authored floor choices only for the exact chapter bank and current map dimensions', async () => {
     browser(floorFixture(), false, 64);
-    const m = await import('../src/assets/environment');
+    const m = await import('../src/core/assets/environment');
     await m.preloadEnvironmentArt();
     const palette = m.paletteForChapter(1, 'greenzone', fallback);
     const design = m.floorDesignForMap(1, 'arcade', palette, { width: 2, height: 2 });
@@ -184,7 +184,7 @@ describe('Color Ink environment loader', () => {
     if (fault === 'bank') design.environment = 'return';
     if (fault === 'shape') manifest.floorFrame.anchorY = 1;
     browser(manifest, false, 64);
-    const m = await import('../src/assets/environment');
+    const m = await import('../src/core/assets/environment');
     await m.preloadEnvironmentArt();
     const palette = m.paletteForChapter(1, 'greenzone', fallback);
     expect(m.floorDesignForMap(1, 'arcade', palette, { width: 2, height: 2 })).toBeUndefined();
@@ -195,7 +195,7 @@ describe('Color Ink environment loader', () => {
   });
 
   it('never paints authored dry floor over wet, tall, blocked or void ground', async () => {
-    const m = await import('../src/assets/environment');
+    const m = await import('../src/core/assets/environment');
     const design = floorFixture().floorDesigns['1:arcade'];
     for (const ground of [Ground.Grass, Ground.Path, Ground.Floor, Ground.Stone, Ground.Sand, Ground.Snow, Ground.Dock, Ground.Carpet]) {
       expect(m.floorFrameForGround(design, 0, ground)).toBe('floorArt_court_0');
@@ -226,7 +226,7 @@ describe('two environment art banks (OPTIONS > ART: CURRENT / NEW, a temporary t
 
   it('starts on the current bank and switches to the new one from its own folder', async () => {
     const fetchMock = twoBanks();
-    const m = await import('../src/assets/environment');
+    const m = await import('../src/core/assets/environment');
     await m.preloadEnvironmentArt();
     expect(m.environmentArtBank()).toBe('current');
     expect(m.paletteForChapter(1, 'greenzone', fallback).grass[0]).toBe('#159b59');
@@ -246,7 +246,7 @@ describe('two environment art banks (OPTIONS > ART: CURRENT / NEW, a temporary t
 
   it('switching back reuses the decoded bank (no second fetch)', async () => {
     const fetchMock = twoBanks();
-    const m = await import('../src/assets/environment');
+    const m = await import('../src/core/assets/environment');
     await m.preloadEnvironmentArt('current');
     await m.preloadEnvironmentArt('new');
     await m.preloadEnvironmentArt('current');
@@ -258,7 +258,7 @@ describe('two environment art banks (OPTIONS > ART: CURRENT / NEW, a temporary t
   it('each bank reports its own problems (the same gap in both banks warns twice)', async () => {
     twoBanks();
     vi.spyOn(console, 'warn').mockImplementation(() => {});
-    const m = await import('../src/assets/environment');
+    const m = await import('../src/core/assets/environment');
     const unknown = { ...entry(), name: 'notInTheAtlas_0' };
     await m.preloadEnvironmentArt('current');
     m.withEnvironmentArt(m.paletteForChapter(1, 'greenzone', fallback), [entry(), unknown]);
@@ -271,7 +271,7 @@ describe('two environment art banks (OPTIONS > ART: CURRENT / NEW, a temporary t
   });
 
   it('shows the bank chosen in OPTIONS, unless the address asks for one (?art=new|current)', async () => {
-    const { chosenArtBank } = await import('../src/assets/environment');
+    const { chosenArtBank } = await import('../src/core/assets/environment');
     expect(chosenArtBank(false)).toBe('current');
     expect(chosenArtBank(true)).toBe('new');
     expect(chosenArtBank(false, '?story=1.1&art=new')).toBe('new');
@@ -281,7 +281,7 @@ describe('two environment art banks (OPTIONS > ART: CURRENT / NEW, a temporary t
 
   it('keeps building from the bank in use until the other one is decoded, and the last request wins', async () => {
     twoBanks();
-    const m = await import('../src/assets/environment');
+    const m = await import('../src/core/assets/environment');
     await m.preloadEnvironmentArt('current');
     const loading = m.preloadEnvironmentArt('new');
     // Not decoded yet: stages built now still get the complete current bank, while OPTIONS

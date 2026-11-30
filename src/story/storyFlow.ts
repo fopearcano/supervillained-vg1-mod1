@@ -4,7 +4,7 @@ import { beginAttempt, keepAttemptTime, loadCampaign, resetCampaign, saveCampaig
 import { endingNotes } from '../content/campaign/endings';
 import { type CampaignState } from '../systems/campaign/model';
 import type { ChapterDef, SubLevelDef } from '../campaign/types';
-import type { PlayAs } from '../assets/manifest';
+import type { PlayAs } from '../core/assets/manifest';
 import type { Game } from '../core/app/game';
 import { nextTextSpeed } from '../core/state/settings';
 import { C } from '../ui/retro';

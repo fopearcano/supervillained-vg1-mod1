@@ -3,8 +3,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { inflateSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
-import { animationDuration, animationFrame } from '../src/assets/animationTiming';
-import { ANIMS, CHARACTERS, SHEET_DIRS, type AnimName } from '../src/assets/manifest';
+import { animationDuration, animationFrame } from '../src/core/assets/animationTiming';
+import { ANIMS, CHARACTERS, SHEET_DIRS, type AnimName } from '../src/core/assets/manifest';
 
 interface Pixels { w: number; h: number; rgba: Buffer }
 const decoded = new Map<string, Pixels>();

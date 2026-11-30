@@ -1,6 +1,6 @@
 import { Container } from 'pixi.js';
-import { buildLevelTextures } from '../assets/build';
-import type { PlayableCharacterKey, SpriteKey } from '../assets/manifest';
+import { buildLevelTextures } from '../core/assets/build';
+import type { PlayableCharacterKey, SpriteKey } from '../core/assets/manifest';
 import { OCCLUSION } from '../config';
 import { hash2 } from '../core/util/rng';
 import type { Entity } from '../entities/entity';
@@ -13,7 +13,7 @@ import type { LevelData, Palette } from '../systems/world/level';
 import { GameMap } from '../systems/world/map';
 import { MapRenderer } from './mapRenderer';
 import { Ground, PROP_SPRITE, type PropKind } from '../systems/world/tiles';
-import type { FloorDesign } from '../assets/environment';
+import type { FloorDesign } from '../core/assets/environment';
 
 export interface WorldOptions {
   /** Optional visual floor composition; never changes runtime ground or collision. */

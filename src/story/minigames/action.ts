@@ -1,8 +1,8 @@
 import { Graphics, Sprite } from 'pixi.js';
 import { textures } from '../../core/assets';
-import { ensureCharacters } from '../../assets/build';
-import { animationFrame } from '../../assets/animationTiming';
-import { CHARACTERS, textureName, type AnimName, type CharacterKey } from '../../assets/manifest';
+import { ensureCharacters } from '../../core/assets/build';
+import { animationFrame } from '../../core/assets/animationTiming';
+import { CHARACTERS, textureName, type AnimName, type CharacterKey } from '../../core/assets/manifest';
 import { dreamSkin } from '../../systems/campaign/costumes';
 import { PixelText } from '../../core/render/text/pixelText';
 import { C, frameRect } from '../../ui/retro';

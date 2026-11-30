@@ -4,8 +4,8 @@ import { Bagnaskiz } from '../src/entities/critters';
 import { BAGNASKIZ } from '../src/config';
 import type { Entity } from '../src/entities/entity';
 import type { GameMap } from '../src/systems/world/map';
-import { animationDuration } from '../src/assets/animationTiming';
-import { CHARACTERS } from '../src/assets/manifest';
+import { animationDuration } from '../src/core/assets/animationTiming';
+import { CHARACTERS } from '../src/core/assets/manifest';
 
 vi.mock('pixi.js', () => {
   class Container {

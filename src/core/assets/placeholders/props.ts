@@ -1,7 +1,7 @@
-import { Rng } from '../../core/util/rng';
-import type { Palette } from '../../systems/world/level';
-import { PixelBuffer } from '../../core/assets/pixelBuffer';
-import { mixHex, rgba } from '../../core/util/color';
+import { Rng } from '../../util/rng';
+import type { Palette } from '../../../systems/world/level';
+import { PixelBuffer } from '../pixelBuffer';
+import { mixHex, rgba } from '../../util/color';
 
 /** Placeholder props: trees, bushes, poles, fountains, the exit flag. Colors follow the zone palette. */
 

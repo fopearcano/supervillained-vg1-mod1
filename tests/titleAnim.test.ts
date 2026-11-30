@@ -2,7 +2,7 @@ import { Texture } from 'pixi.js';
 import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('../assets/starting-page-images/app/Zampano-Samemala-4.webp?url', () => ({ default: 'zampano.webp' }));
-const { TitlePlayer } = await import('../src/ui/titleAnim');
+const { TitlePlayer } = await import('../src/core/assets/titleAnim');
 
 function store(n: number, done: boolean) {
   const frames = Array.from({ length: n }, () => new Texture());

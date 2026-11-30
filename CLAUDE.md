@@ -82,8 +82,8 @@ sub-level), `?auto=1` (the autopilot plays the story; `&skill=0.7&ending=knight|
   `scene/transition.ts` (the glitch transition), `render/filters/` (the glitch filters),
   `render/text/` (`pixelFont.ts` + `pixelText.ts`: crisp bitmap text with glow/outline),
   `audio/` (`engine.ts` the AudioEngine, `synth.ts`, `patches.ts` the synthesized sounds,
-  `medievalMusic.ts`, `files.ts` the recorded audio), `assets.ts`
-  (texture registry + atlas packer), `state/storage.ts` (guarded localStorage).
+  `medievalMusic.ts`, `files.ts` the recorded audio), `assets/` (below), `state/storage.ts`
+  (guarded localStorage).
 - `core/math/` — `projection.ts` (grid↔screen, screen-direction → grid, 8 directions), `depth.ts`
   (painter's sort, occlusion test). `core/util/` — `rng.ts`, `emitter.ts` (typed events), `color.ts`
   (hex, tints, packed ABGR). `core/assets/pixelBuffer.ts` (the placeholder art's rasteriser).
@@ -104,7 +104,7 @@ sub-level), `?auto=1` (the autopilot plays the story; `&skill=0.7&ending=knight|
   (`events.ambush`), timings and entry directions `AMBUSH`.
 - `ui/` — HUD, touch controls
   (`touchControls.ts`: the action button's modes, the switcher, gesture hints, left-hand mirror),
-  `titleArt.ts` / `titleAnim.ts` (title portrait: the animated GIF decoded with `ImageDecoder`),
+  `core/assets/titleArt.ts` / `titleAnim.ts` (title portrait: the animated GIF decoded with `ImageDecoder`),
   `discoLights.ts` (the title's disco lights on the title music's beat, `TITLE.DISCO`).
 - `fx/` — particles, popups, the Green Zone's effects and sounds.
 - `scenes/` — `flow.ts` (title → new game / continue / options / quit; plays the 1.0 walk for the
@@ -142,7 +142,7 @@ sub-level), `?auto=1` (the autopilot plays the story; `&skill=0.7&ending=knight|
 - `entities/actor.ts` — scripted characters (idle/patrol/chase/flee/follow/wander/flail/goto/fly,
   sight cones, hostile contact; a character with a `sit` animation sits after 3 s still;
   `playAction(anim, seconds?)` plays an action in place, then the behavior resumes).
-- `assets/` — `manifest.ts` (all sprites: sizes, anchors, anims, delivered `sheet`/`animSheets`;
+- `core/assets/` — `index.ts` (texture registry + atlas packer), `manifest.ts` (all sprites: sizes, anchors, anims, delivered `sheet`/`animSheets`;
   `PLAYABLE_CHARACTER_KEYS`, `costumeFor`, `ARMOURED_SKINS` for the player-ready dogs),
   `build.ts` (load the delivered PNGs or generate placeholders), `environment.ts` (the Color Ink
   environment atlases in `public/environment-ink/`: chapter palettes, native tile/prop frames,
@@ -199,7 +199,7 @@ server, which reloads the page on every change and breaks the run.
   data (treats, waves, the band's ambush) in `levels/level1.ts`. Nothing plays the walk in
   `npm run playtest`: check it with `npm run smoke -- walk` and `npm run screens -- ambush m1 m2 m3
   m4`.
-- **Art, animations, sounds, music**: `ASSETS.md` (the manifest in `src/assets/manifest.ts`, never
+- **Art, animations, sounds, music**: `ASSETS.md` (the manifest in `src/core/assets/manifest.ts`, never
   game logic). Run `npm test` (sprite tests), `npm run screens`, and look at the PNGs.
 - **Settings**: add the field to `Settings` in `core/state/settings.ts` with a default in
   `loadSettings` (old saves lack it), change it only through `game.updateSettings`, test it in

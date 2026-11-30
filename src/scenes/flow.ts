@@ -28,7 +28,7 @@ import { TitleGlitchFilter } from '../core/render/filters/titleGlitchFilter';
 import { openUrl, quitApp } from '../core/app/native';
 import { GlossaryScene } from './glossaryScene';
 import { CouchScene } from './couchScene';
-import { preloadEnvironmentArt, wantedArtBank, type ArtBank } from '../assets/environment';
+import { preloadEnvironmentArt, wantedArtBank, type ArtBank } from '../core/assets/environment';
 
 /**
  * One game. Title (NEW GAME / CONTINUE / OPTIONS / QUIT) → the story, whose first scene (1.0) is

@@ -1,6 +1,6 @@
 import { Container, Graphics, Sprite } from 'pixi.js';
 import { textures } from '../core/assets';
-import { spriteName, type SpriteKey } from '../assets/manifest';
+import { spriteName, type SpriteKey } from '../core/assets/manifest';
 import { unshakeable } from '../systems/campaign/rules';
 import { type Effects } from '../systems/campaign/model';
 import { COMBAT, STORY } from '../config';

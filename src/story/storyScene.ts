@@ -1,7 +1,7 @@
 import { ColorMatrixFilter, Container, Graphics, Point as PixiPoint } from 'pixi.js';
-import { ensureCharacters } from '../assets/build';
-import { floorDesignForMap, paletteForChapter } from '../assets/environment';
-import { ARMOURED_SKINS, costumeFor, type CharacterKey, type PlayAs, type PlayableCharacterKey } from '../assets/manifest';
+import { ensureCharacters } from '../core/assets/build';
+import { floorDesignForMap, paletteForChapter } from '../core/assets/environment';
+import { ARMOURED_SKINS, costumeFor, type CharacterKey, type PlayAs, type PlayableCharacterKey } from '../core/assets/manifest';
 import { applyEffects, fadeCommozione, isDreamChapter } from '../systems/campaign/rules';
 import { dreamCostume, dreamSkin } from '../systems/campaign/costumes';
 import { type CampaignState, type Effects } from '../systems/campaign/model';

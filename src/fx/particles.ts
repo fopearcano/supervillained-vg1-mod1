@@ -1,6 +1,6 @@
 import { Container, Sprite, type Texture } from 'pixi.js';
 import { textures } from '../core/assets';
-import { spriteName, type SpriteKey } from '../assets/manifest';
+import { spriteName, type SpriteKey } from '../core/assets/manifest';
 
 interface Particle {
   sprite: Sprite;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CHARACTERS, DREAM_ARMOUR, PLAY_AS, type CharacterKey } from '../src/assets/manifest';
+import { CHARACTERS, DREAM_ARMOUR, PLAY_AS, type CharacterKey } from '../src/core/assets/manifest';
 import { dreamCostume } from '../src/systems/campaign/costumes';
 import { isDreamChapter } from '../src/systems/campaign/rules';
 

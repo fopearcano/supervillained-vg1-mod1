@@ -1,6 +1,6 @@
 import { Sprite } from 'pixi.js';
 import { textures } from '../core/assets';
-import { spriteName, SPRITES, type SpriteKey } from '../assets/manifest';
+import { spriteName, SPRITES, type SpriteKey } from '../core/assets/manifest';
 import type { MapProp } from '../systems/world/map';
 import { Entity } from './entity';
 

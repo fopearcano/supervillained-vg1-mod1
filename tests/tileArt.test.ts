@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { alphaOf, rgba } from '../src/core/util/color';
 import { type PixelBuffer } from '../src/core/assets/pixelBuffer';
-import { drawStoryTile } from '../src/assets/placeholders/storyArt';
-import { drawGrass, drawPath, drawTallGrass, drawWater } from '../src/assets/placeholders/tiles';
+import { drawStoryTile } from '../src/core/assets/placeholders/storyArt';
+import { drawGrass, drawPath, drawTallGrass, drawWater } from '../src/core/assets/placeholders/tiles';
 import { TH, TW, insideDiamond } from '../src/core/math/projection';
 import type { Palette } from '../src/systems/world/level';
 

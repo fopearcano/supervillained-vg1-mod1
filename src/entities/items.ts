@@ -1,6 +1,6 @@
 import { Sprite } from 'pixi.js';
 import { textures } from '../core/assets';
-import { spriteName } from '../assets/manifest';
+import { spriteName } from '../core/assets/manifest';
 import { POOP } from '../config';
 import type { PoopSurface } from '../systems/world/tiles';
 import type { GameMap } from '../systems/world/map';

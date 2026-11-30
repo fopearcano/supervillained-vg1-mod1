@@ -78,7 +78,7 @@ vi.mock('../src/core/render/text/pixelText', () => ({
   },
 }));
 vi.mock('../src/core/assets', () => ({ textures: { get: (name: string) => name } }));
-vi.mock('../src/assets/build', () => ({ runIconTexture: () => null }));
+vi.mock('../src/core/assets/build', () => ({ runIconTexture: () => null }));
 
 /** A gesture made on the touch screen, through Input's own path (bound action + streak). */
 function swipeUp(input: Input, x = 180, y = 300): void {

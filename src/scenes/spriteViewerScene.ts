@@ -2,8 +2,8 @@ import { Container, Graphics, Sprite } from 'pixi.js';
 import { textures } from '../core/assets';
 import type { Game } from '../core/app/game';
 import type { Scene } from '../core/scene/scene';
-import { animationFrame } from '../assets/animationTiming';
-import { CHARACTERS, textureName, type AnimName, type CharacterKey } from '../assets/manifest';
+import { animationFrame } from '../core/assets/animationTiming';
+import { CHARACTERS, textureName, type AnimName, type CharacterKey } from '../core/assets/manifest';
 import { DIRS8, type Dir8 } from '../core/math/projection';
 import { PixelText } from '../core/render/text/pixelText';
 

@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { animationDuration, animationFrame } from '../src/assets/animationTiming';
-import { CHARACTERS, SHEET_DIRS } from '../src/assets/manifest';
+import { animationDuration, animationFrame } from '../src/core/assets/animationTiming';
+import { CHARACTERS, SHEET_DIRS } from '../src/core/assets/manifest';
 
 const keys = ['sbrimbrulon', 'sbrimbrulonKnight'] as const;
 const actions = ['idle', 'walk', 'run', 'sniff', 'pee', 'poop', 'eat', 'bark', 'fetch', 'hurt', 'sit', 'tired'];

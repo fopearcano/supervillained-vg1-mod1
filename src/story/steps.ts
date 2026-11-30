@@ -1,5 +1,5 @@
-import { ensureCharacters } from '../assets/build';
-import type { PlayableCharacterKey } from '../assets/manifest';
+import { ensureCharacters } from '../core/assets/build';
+import type { PlayableCharacterKey } from '../core/assets/manifest';
 import { canSpend, spend } from '../systems/campaign/rules';
 import { type CampaignState, type Effects } from '../systems/campaign/model';
 import { STORY } from '../config';

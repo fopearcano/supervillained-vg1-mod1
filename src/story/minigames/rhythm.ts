@@ -1,6 +1,6 @@
 import { Graphics, Sprite } from 'pixi.js';
 import { textures } from '../../core/assets';
-import { spriteName } from '../../assets/manifest';
+import { spriteName } from '../../core/assets/manifest';
 import { PixelText } from '../../core/render/text/pixelText';
 import { C, frameRect, retroBox } from '../../ui/retro';
 import { hex } from '../../core/util/color';

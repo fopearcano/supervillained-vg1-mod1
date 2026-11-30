@@ -1,5 +1,5 @@
 /** Which costume he wears in the dream (pure). */
-import { type CastKey, DREAM_ARMOUR, type PlayAs } from '../../assets/manifest';
+import { type CastKey, DREAM_ARMOUR, type PlayAs } from '../../core/assets/manifest';
 import type { CampaignState } from './model';
 import { isDreamChapter } from './rules';
 

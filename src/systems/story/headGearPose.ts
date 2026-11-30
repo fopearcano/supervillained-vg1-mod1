@@ -1,4 +1,4 @@
-import type { HeadFit } from '../../assets/manifest';
+import type { HeadFit } from '../../core/assets/manifest';
 import { STORY } from '../../config';
 import type { Dir8 } from '../../core/math/projection';
 

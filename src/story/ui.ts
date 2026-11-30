@@ -1,9 +1,9 @@
 import { Container, Graphics, Sprite, Texture } from 'pixi.js';
-import { ensureCharacters } from '../assets/build';
+import { ensureCharacters } from '../core/assets/build';
 import { STORY } from '../config';
 import { textures } from '../core/assets';
 import type { Input } from '../core/input';
-import { spriteName, textureName, CHARACTERS, type CharacterKey } from '../assets/manifest';
+import { spriteName, textureName, CHARACTERS, type CharacterKey } from '../core/assets/manifest';
 import type { CampaignState } from '../systems/campaign/model';
 import { PixelText } from '../core/render/text/pixelText';
 import { C, frameRect, retroBox } from '../ui/retro';

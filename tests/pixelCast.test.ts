@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { CHARACTERS, PLAYABLE_CHARACTER_KEYS, SPRITES, type CharacterKey } from '../src/assets/manifest';
-import { CAST_SPECS } from '../src/assets/placeholders/cast';
+import { CHARACTERS, PLAYABLE_CHARACTER_KEYS, SPRITES, type CharacterKey } from '../src/core/assets/manifest';
+import { CAST_SPECS } from '../src/core/assets/placeholders/cast';
 import { SPEAKERS } from '../src/story/ui';
 
 describe('dedicated campaign cast', () => {
@@ -53,7 +53,7 @@ describe('additional player-ready dogs', () => {
 
 describe('playing as another dog (?as=)', () => {
   it("maps Zampanò's costumes to the dog's own, armour for armour", async () => {
-    const { costumeFor, ARMOURED_SKINS } = await import('../src/assets/manifest');
+    const { costumeFor, ARMOURED_SKINS } = await import('../src/core/assets/manifest');
     expect(costumeFor('zampano', 'zampanoKnight')).toBe('zampanoKnight');
     expect(costumeFor('sbrimbrulon', 'zampano')).toBe('sbrimbrulon');
     expect(costumeFor('sbrimbrulon', 'zampanoCross')).toBe('sbrimbrulon');

@@ -1,6 +1,6 @@
 import { Sprite } from 'pixi.js';
 import { textures } from '../core/assets';
-import { spriteName } from '../assets/manifest';
+import { spriteName } from '../core/assets/manifest';
 import { BAGNASKIZ, BALL, CAT } from '../config';
 import { dirFromGridVector } from '../core/math/projection';
 import { fleeDirection } from '../systems/greenZone/threatLogic';

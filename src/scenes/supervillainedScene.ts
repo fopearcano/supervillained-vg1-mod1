@@ -1,10 +1,10 @@
 import { BlurFilter, Container, Graphics, Sprite } from 'pixi.js';
-import { spriteName } from '../assets/manifest';
+import { spriteName } from '../core/assets/manifest';
 import { SUPERVILLAINED as SV } from '../config';
 import { textures } from '../core/assets';
 import type { Game } from '../core/app/game';
 import type { Scene } from '../core/scene/scene';
-import { loadTitleArt, titleTexture, type TitleArt } from '../ui/titleArt';
+import { loadTitleArt, titleTexture, type TitleArt } from '../core/assets/titleArt';
 
 const SPARK_TINTS = [0xffffff, 0xd4ff3a, 0xffe23a, 0xff4fd8, 0x3ff0ff];
 

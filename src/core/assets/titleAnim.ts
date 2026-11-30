@@ -1,8 +1,8 @@
 import { Texture } from 'pixi.js';
 // Zampano-Samemala-4.gif converted to a lossless animated WebP (same 110 frames and delays, 3.0 MB
 // instead of 7.5 MB); the GIF is kept beside it as the source.
-import gifUrl from '../../assets/starting-page-images/app/Zampano-Samemala-4.webp?url';
-import { TITLE } from '../config';
+import gifUrl from '../../../assets/starting-page-images/app/Zampano-Samemala-4.webp?url';
+import { TITLE } from '../../config';
 
 /**
  * The title page's animated portrait of Zampanò (assets/starting-page-images/

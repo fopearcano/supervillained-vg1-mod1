@@ -2,7 +2,7 @@ import { BlurFilter, Container, Graphics, Sprite, Texture } from 'pixi.js';
 import { TITLE } from '../config';
 import type { TitleGlitchFilter } from '../core/render/filters/titleGlitchFilter';
 import { TextGlitchFilter } from '../core/render/filters/textGlitchFilter';
-import { titleFrames, TitlePlayer, type TitleFrames } from '../ui/titleAnim';
+import { titleFrames, TitlePlayer, type TitleFrames } from '../core/assets/titleAnim';
 import { DiscoLights } from '../ui/discoLights';
 import { textures } from '../core/assets';
 import type { Game } from '../core/app/game';
@@ -16,7 +16,7 @@ import { hex } from '../core/util/color';
 import { DEFAULT_CONTROLS, nextBinding, type ControlSettings, type GestureBinding } from '../core/state/settings';
 import { levelLabel } from '../ui/text/format';
 import { clampLives, nextLives } from '../systems/greenZone/lives';
-import { spriteName } from '../assets/manifest';
+import { spriteName } from '../core/assets/manifest';
 import type { LevelDef } from '../systems/world/level';
 
 /** Shared bits for the menu-like overlays. */

@@ -1,7 +1,7 @@
 # Assets: replacing the placeholders
 
-Every sprite in the game is described in **`src/assets/manifest.ts`**. Game logic only asks for
-textures *by name*; the loader (`src/assets/build.ts`) either loads your PNG or generates a
+Every sprite in the game is described in **`src/core/assets/manifest.ts`**. Game logic only asks for
+textures *by name*; the loader (`src/core/assets/build.ts`) either loads your PNG or generates a
 code-drawn placeholder. To drop in final art you edit the manifest — never game logic. The
 manifest also holds the timing: frames per second, or per-frame holds (`frameDurationsMs`).
 
@@ -115,14 +115,14 @@ manifest. **The next update**: move the files it replaces into `art-archive/`, p
 `public/sprites/`, update `sheet`/`animSheets`.
 
 Legacy roles without a delivered sheet and the Green Zone `cat` remain procedural
-(`src/assets/placeholders/`). The dedicated pixel cast and all Bagnaskiz masks now load their PNGs.
+(`src/core/assets/placeholders/`). The dedicated pixel cast and all Bagnaskiz masks now load their PNGs.
 
 ### Color Ink environments
 
 Delivered environment art lives in `public/environment-ink/`: 15 chapter/theme atlases plus a
-validated local `manifest.json`. `src/assets/environment.ts` decodes them during boot, supplies
+validated local `manifest.json`. `src/core/assets/environment.ts` decodes them during boot, supplies
 chapter-specific palettes, and replaces only frames whose dimensions and anchors match the
-existing procedural contract. Missing or malformed art falls back to `src/assets/placeholders/`;
+existing procedural contract. Missing or malformed art falls back to `src/core/assets/placeholders/`;
 no character sheet is replaced by this delivery.
 
 The manifest also carries visual-only authored floor compositions for the story maps. They never
@@ -171,7 +171,7 @@ fails if a diagonal repeats its side view).
 
 ### Story cast
 
-The story cast (`CAST_KEYS` in `src/assets/manifest.ts`) uses 40 × 40 frames,
+The story cast (`CAST_KEYS` in `src/core/assets/manifest.ts`) uses 40 × 40 frames,
 anchor (20, 36), animations **idle 2, walk 4, run 4, bark 2, hurt 2** (same sheet layout as below,
 5 animations × 8 directions = 40 rows), except the full-action player-ready dog skins:
 
@@ -188,7 +188,7 @@ anchor (20, 36), animations **idle 2, walk 4, run 4, bark 2, hurt 2** (same shee
 
 **Bagnaskiz's band in the Green Zone** (1.0, `systems/ambush.ts`): Bagnaskiz, Jack and Watson wait
 on the road, jump in barking and poop around Zampanò. All three have the twelve actions (`CAST_ANIMS` in
-`src/assets/manifest.ts`): waiting, they sit after 3 s; scaring him, they bark and squat to poop
+`src/core/assets/manifest.ts`): waiting, they sit after 3 s; scaring him, they bark and squat to poop
 (`Actor.playAction('poop')`, sped up to `AMBUSH.POOP_SQUAT`; each keeps its place on the circle
 while squatting, and the rate ends with the squat). The band's voices are the `bark` sound at three pitches, played by
 the `ambushVoice` handler in `src/fx/gameAudio.ts`; recorded lines would be new files in
@@ -250,7 +250,7 @@ an anchor and a number of `variants`. To replace one, add
 `file: 'sprites/tree.png'` — a horizontal strip with the variants side by side.
 
 What Zampanò wears on his head (story/headGear.ts; procedural placeholders in
-`src/assets/placeholders/headGear.ts`, one variant each, palette-independent):
+`src/core/assets/placeholders/headGear.ts`, one variant each, palette-independent):
 
 | key | size (px) | anchor (px) | what it is |
 |-----|----------:|------------:|------------|
@@ -318,7 +318,7 @@ in `src/core/audio/patches.ts`.
 `assets/starting-page-images/` holds the pictures of the title page and the level ends:
 
 - `Zampano-Samemala-4.gif`: Zampanò over the title's buttons, **animated** (110 frames, about
-  4 s, 1024 × 1536, transparent; `src/ui/titleAnim.ts`). The app bundles `app/Zampano-Samemala-4.webp`,
+  4 s, 1024 × 1536, transparent; `src/core/assets/titleAnim.ts`). The app bundles `app/Zampano-Samemala-4.webp`,
   the same animation as a lossless animated WebP (identical visible pixels and delays, checked
   frame by frame; 3.0 MB instead of 7.5 MB; made with Pillow: `save(..., save_all=True,
   lossless=True, method=6, duration=<the GIF's delays>, loop=0)`). Replacing the GIF means redoing

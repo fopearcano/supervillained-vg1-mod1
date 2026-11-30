@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { inflateSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
-import { CHARACTERS, SHEET_DIRS, type AnimName, type CharacterKey } from '../src/assets/manifest';
+import { CHARACTERS, SHEET_DIRS, type AnimName, type CharacterKey } from '../src/core/assets/manifest';
 
 /** Decodes an 8-bit RGBA, non-interlaced PNG (what the delivered sheets are) into raw pixels. */
 function decodePng(path: string): { w: number; h: number; px: Uint8Array } {

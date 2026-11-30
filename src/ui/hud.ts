@@ -1,7 +1,7 @@
 import { Container, Graphics, Sprite } from 'pixi.js';
 import { textures } from '../core/assets';
 import type { Input } from '../core/input';
-import { spriteName } from '../assets/manifest';
+import { spriteName } from '../core/assets/manifest';
 import { formatScore, formatTime } from '../systems/greenZone/scoring';
 import { PixelText } from '../core/render/text/pixelText';
 import { C, hungerColor, retroBox } from './retro';

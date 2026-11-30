@@ -1,7 +1,7 @@
 import { Sprite } from 'pixi.js';
 import { textures } from '../core/assets';
-import { animationDuration } from '../assets/animationTiming';
-import { CHARACTERS, spriteName, type AnimName, type CharacterKey } from '../assets/manifest';
+import { animationDuration } from '../core/assets/animationTiming';
+import { CHARACTERS, spriteName, type AnimName, type CharacterKey } from '../core/assets/manifest';
 import { COMBAT, PLAYER } from '../config';
 import { Energy, type EnergyEvent } from '../systems/player/needs';
 import { dirFromGridVector, dirToGridVector, screenDirToGrid, type Dir8 } from '../core/math/projection';

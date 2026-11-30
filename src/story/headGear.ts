@@ -1,5 +1,5 @@
 import { Sprite } from 'pixi.js';
-import { GEAR_FIT, headFit, spriteName } from '../assets/manifest';
+import { GEAR_FIT, headFit, spriteName } from '../core/assets/manifest';
 import { PLAYER, STORY } from '../config';
 import { textures } from '../core/assets';
 import type { Point } from '../entities/actor';

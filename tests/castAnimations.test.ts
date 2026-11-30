@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import { ANIMS, CHARACTERS, SHEET_DIRS, type AnimName, type CharacterKey } from '../src/assets/manifest';
+import { ANIMS, CHARACTERS, SHEET_DIRS, type AnimName, type CharacterKey } from '../src/core/assets/manifest';
 import { decodePng, lowestRow, visibleCell } from './pngPixels';
 
 /** The Jack, Watson, Santina and Confusione animation deliveries, plain and armoured. */
