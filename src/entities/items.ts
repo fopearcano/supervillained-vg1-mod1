@@ -1,7 +1,7 @@
 import { Sprite } from 'pixi.js';
 import { textures } from '../core/assets';
 import { spriteName } from '../core/assets/manifest';
-import { POOP } from '../config';
+import { POOP, TREAT } from '../config';
 import type { PoopSurface } from '../systems/world/tiles';
 import type { GameMap } from '../systems/world/map';
 import { Entity } from './entity';
@@ -22,7 +22,7 @@ export class Treat extends Entity {
 
   override update(dt: number): void {
     this.t += dt;
-    this.sprite.y = -4 - Math.round((Math.sin(this.t * 3.2) + 1) * 1.5);
+    this.sprite.y = -4 - Math.round((Math.sin(this.t * 3.2) + 1) * (TREAT.BOB / 2));
   }
 }
 

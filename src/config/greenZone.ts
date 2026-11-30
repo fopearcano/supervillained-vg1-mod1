@@ -32,11 +32,10 @@ export const TREAT = {
   /**
    * Treats lie in groups, like the rings of a Sonic level (systems/greenZone/placement.ts): a shape is
    * drawn by weight, at one of its sizes (treats). A diamond is a square on the grid: 8 round
-   * its outline, or 5 (corners and middle). An S is a trail snaking across the screen (S_SLOPE),
-   * 135 px long at 9 and 169 px at 11, nearly the width of the view: smaller, its bends would be
-   * lower on screen than a bone is high. It needs a long open stretch and does not always fit
-   * (then a smaller S, then a row): at weight 1.75 the Green Zone has 3 of its 35 groups (33 of
-   * its 160 treats), a few trails, not a third of the park.
+   * its outline, or 5 (corners and middle). An S is a trail standing upright on screen, along the
+   * walk (S_SLOPE, S_SPACING): 57 × 90 px at 9, 66 × 112 px at 11. It needs a long open stretch
+   * that way and does not always fit (then a smaller S, then a row): at weight 1.75 the Green
+   * Zone has 3 of its 34 groups (31 of its 160 treats), a few trails, not a third of the park.
    */
   GROUPS: [
     { shape: 'row', weight: 5, sizes: [3, 4, 5] },
@@ -47,15 +46,24 @@ export const TREAT = {
   ],
   /**
    * An S trail is one wave of a sine along its axis, running at most this many degrees off it (on
-   * the ground), at its middle and at its two ends. It lies along the screen's horizontal, and 45
-   * is the steepest it can be: there a step runs along a grid axis, like a row, 16 px on screen
-   * and 14 px sideways; any steeper and the 13 px wide bones start to overlap.
+   * the ground), at its middle and at its two ends. Upright on screen its swing across is doubled
+   * and its length halved: at 45 it is about 3 wide for 5 high, the letter's proportions; at 58 it
+   * would already be as wide as high.
    */
   S_SLOPE: 45,
   /** The last treats of a level go one by one, alone, into the widest gaps left. */
   LONE: 6,
   /** Tiles between neighbouring treats of a group. */
   GROUP_SPACING: 0.9,
+  /**
+   * Tiles between neighbouring treats of an S trail, more than GROUP_SPACING: upright on screen an
+   * S runs straight up at its bends, where 0.9 tiles is only 10 px, less than a bone is high. At
+   * 1.2 a step in any direction keeps two bones apart (13 × 8 px, bobbing BOB): straight up it is
+   * 13.6 px, and an S's bones are 1.5 px clear of each other at the least.
+   */
+  S_SPACING: 1.2,
+  /** Pixels a treat's bone bobs up and down over the ground (entities/items.ts). */
+  BOB: 3,
   /** Radius (tiles) of the circle an arc's treats sit on. */
   ARC_RADIUS: 2.2,
   /** Every treat of a group is at least this far (tiles) from every treat of another group. */

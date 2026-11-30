@@ -100,7 +100,7 @@ describe('level 1 balance (bot)', () => {
 
   it('eating treats along the way keeps Zampanò alive, with few poops to clean', () => {
     // Measured with the 160 treats in groups, S trails among them: at 2.5 tiles of greed the
-    // spine bot eats 26 (0 poops, hunger never below 36), the road bot 68 (2 poops: 68 × 3.5 /
+    // spine bot eats 26 (0 poops, hunger never below 45), the road bot 65 (2 poops: 65 × 3.5 /
     // 100; never below 68, a little under the start, 70). Before the S trails, 19 and 61 (0 and
     // 2 poops, never below 22 and 67). With the old 88 treats and 26 digestion it was 21 and 48
     // eaten, 5 and 12 poops; with 16 hunger a treat (and a start at 100), never below 44 and 82.
@@ -116,12 +116,14 @@ describe('level 1 balance (bot)', () => {
   });
 
   it('a dog meets a group every so often, never a long stretch without food', () => {
-    // `fast`, the longest walk between two treats eaten. Measured: the road bot 24.6 tiles at 2.5
-    // tiles of greed; a dog going for any group within 5 tiles (on screen) 22.7 on the spine and
-    // 19.6 on the road, eating 64 and 92 of the 160 (2 and 3 poops). The spine bot at 2.5 tiles
-    // goes 77 tiles without food along the hedges (the groups keep to the open) and is still
-    // never below 36 hunger. Before the S trails: 25.7; 32.3 and 18.5, eating 49 and 89; 82
-    // tiles, never below 22.
+    // `fast`, the longest walk between two treats eaten. Measured: the road bot 24.9 tiles at 2.5
+    // tiles of greed; a dog going for any group within 5 tiles (on screen) 29.9 on the spine and
+    // 34.1 on the road, eating 71 and 88 of the 160 (2 and 3 poops): the road bot's 34 are 14
+    // tiles back to a bend of the road the S trail at 0.83 drew it past, and the way on again,
+    // not a gap between groups (no player walks back). The spine bot at 2.5 tiles goes 61 tiles
+    // without food along the hedges (the groups keep to the open) and is still never below 45
+    // hunger. Before the S trails: 25.7; 32.3 and 18.5, eating 49 and 89; 82 tiles, never below
+    // 22.
     expect(simulate(2.5, 'road').fast).toBeLessThanOrEqual(30);
     for (const walker of ['spine', 'road'] as const) {
       const r = simulate(5, walker);

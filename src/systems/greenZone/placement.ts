@@ -15,10 +15,10 @@ export interface TreatGroup {
 }
 
 /**
- * The points of one group around (0, 0): `n` treats TREAT.GROUP_SPACING apart, turned by `angle`
- * (radians, grid space); `mirror` lays an S the other way up (the other shapes are their own
- * mirror images). Shapes lie on the ground, so a circle reads as a flat ring on screen and a
- * square on the grid as a diamond.
+ * The points of one group around (0, 0): `n` treats TREAT.GROUP_SPACING apart (an S trail
+ * TREAT.S_SPACING), turned by `angle` (radians, grid space); `mirror` lays an S the other way
+ * round (the other shapes are their own mirror images). Shapes lie on the ground, so a circle
+ * reads as a flat ring on screen and a square on the grid as a diamond.
  */
 export function groupShape(shape: TreatShape, n: number, angle: number, mirror = false): Array<{ x: number; y: number }> {
   const s = TREAT.GROUP_SPACING;
@@ -51,26 +51,36 @@ export function groupShape(shape: TreatShape, n: number, angle: number, mirror =
       const five = [[0, 0], [-c, -c], [c, -c], [c, c], [-c, c]] as const;
       return five.map(([a, b]) => turn(a, b));
     }
-    case 's':
-      return sTrail(n).map(([x, y]) => turn(x * s, (mirror ? -y : y) * s));
+    case 's': {
+      const step = TREAT.S_SPACING;
+      return sTrail(n).map(([x, y]) => turn(x * step, (mirror ? -y : y) * step));
+    }
     case 'lone':
       return [{ x: 0, y: 0 }];
   }
 }
 
 /**
- * Whether a group of this shape may lie at turn `k` (k × 45 degrees, grid space), and whether an
- * S lies mirrored there. On screen a step along the grid's diagonal (1, 1) runs straight up and
- * is half as long as one across (0.9 tiles is only 10 px): a row that way stacks its bobbing
- * bones into each other. An S swings TREAT.S_SLOPE either side of its axis, so only along the
- * screen's horizontal (turns 3 and 7) are all its steps as long on screen as a row's. Turned half
- * round an S is the same S, so turn 7 lays its mirror image instead: both ways up show.
+ * The turns a group of this shape is tried at, in order from the drawn turn `k0`: k × 45 degrees
+ * (grid space), and whether an S lies mirrored there. On screen a step along the grid's diagonal
+ * (1, 1) runs straight up and is half as long as one across (0.9 tiles is only 10 px): a row that
+ * way would stack its bobbing bones into each other, so it never goes up the screen. An S is the
+ * other way round: it only ever stands upright on screen (turns 1 and 5), along the walk, where
+ * its swing across is doubled and its length halved, the proportions of the letter, and
+ * TREAT.S_SPACING keeps its bones apart. Laid along a grid axis it would lean like a lying S, and
+ * along the screen's horizontal it would be a shallow wave, squashed to half its height. Turned
+ * half round an S is the same S, so turn 5 lays its mirror image: both ways round show.
  */
-export function groupTurn(shape: TreatShape, k: number): { ok: boolean; mirror: boolean } {
-  const t = ((k % 8) + 8) % 8;
-  if (shape === 'row') return { ok: t % 4 !== 1, mirror: false };
-  if (shape === 's') return { ok: t % 4 === 3, mirror: t === 7 };
-  return { ok: true, mirror: false };
+export function groupTurns(shape: TreatShape, k0: number): Array<{ k: number; mirror: boolean }> {
+  // Every turn in `ks`, in the order they come round from k0.
+  const from = (ks: number[]) => ks.map((k) => ({ k, r: (((k - k0) % 8) + 8) % 8 })).sort((a, b) => a.r - b.r).map(({ k }) => k);
+  const all = [0, 1, 2, 3, 4, 5, 6, 7];
+  let ks: number[];
+  if (shape === 'diamond' || shape === 'lone') ks = [0]; // square to the grid; nothing to turn
+  else if (shape === 'row') ks = from(all.filter((k) => k % 4 !== 1));
+  else if (shape === 's') ks = from([1, 5]);
+  else ks = from(all);
+  return ks.map((k) => ({ k, mirror: shape === 's' && k >= 4 }));
 }
 
 /** The S trails worked out so far, by size (see `sTrail`). */
@@ -215,14 +225,9 @@ export function treatGroups(map: GameMap, settings: TreatSettings, seed: number)
     tries.push(['lone', 1]);
     const turn0 = rng.int(0, 7);
     for (const [shape, n] of tries) {
-      // A diamond is a diamond on screen only square to the grid; a lone treat has nothing to turn.
-      const turns = shape === 'diamond' || shape === 'lone' ? 1 : 8;
-      for (let r = 0; r < turns; r++) {
-        // Never a turn where the bones would stack on screen: a row straight up it, an S off
-        // its horizontal.
-        const { ok, mirror } = groupTurn(shape, turn0 + r);
-        if (!ok) continue;
-        const pts = groupShape(shape, n, shape === 'diamond' ? 0 : (((turn0 + r) % 8) * Math.PI) / 4, mirror);
+      // Never a row straight up the screen, where its bones would stack; an S only upright.
+      for (const { k, mirror } of groupTurns(shape, turn0)) {
+        const pts = groupShape(shape, n, (k * Math.PI) / 4, mirror);
         for (const [dx, dy] of shifts) {
           const fits = pts.every((p) => pointOk(at.x + p.x + dx, at.y + p.y + dy) && farFromGroups(at.x + p.x + dx, at.y + p.y + dy));
           if (fits) return { shape, points: pts.map((p) => ({ x: at.x + p.x + dx, y: at.y + p.y + dy })) };
