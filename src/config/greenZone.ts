@@ -72,6 +72,10 @@ export const DIGESTION = {
   WARNING_TIME: 3,
   /** Seconds Zampanò squats (no control). */
   SQUAT_TIME: 0.8,
+  /** During the warning, a ring pulses on the nearest bush or tall grass within this many tiles. */
+  HIDE_SEARCH: 10,
+  /** Seconds between two of those rings. */
+  HIDE_PULSE: 0.45,
 } as const;
 
 /** Pollution footprint of a poop, by surface. Radius in tiles, strength = dirt at the center. */

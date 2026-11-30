@@ -5,6 +5,7 @@ import { spriteName } from '../../core/assets/manifest';
 import { formatScore, formatTime } from '../../systems/greenZone/scoring';
 import { PixelText } from '../../core/render/text/pixelText';
 import { C, retroBox } from '../widgets/retro';
+import { FX } from '../../config';
 import { hex } from '../../core/util/color';
 import { HungerBar } from './hungerBar';
 import { Radar, RADAR_R } from './radar';
@@ -65,6 +66,8 @@ export class Hud extends Container {
   private readonly level = new PixelText('', { color: C.hotPink, outline: '#ffe6f6', glow: C.hotPink, glowAlpha: 0.3 }).setOrigin(0.5, 0);
   private clock = 0;
   private lastStars = -1;
+  /** Seconds left of the star row's blink (the stars changed). */
+  private starFlash = 0;
   /** Remaining flash time per stat (value turns white when it changes). */
   private readonly flash = { pees: 0, poops: 0, treats: 0, lives: 0, score: 0 };
   private readonly last = { pees: -1, poops: -1, treats: -1, lives: -1, score: -1 };
@@ -165,12 +168,18 @@ export class Hud extends Container {
       { text: String(s.treats), color: hot('treats', C.magenta) },
     ]);
     if (s.stars !== this.lastStars) {
+      // Not at a layout (lastStars -1): only a real change blinks.
+      if (this.lastStars !== -1) this.starFlash = FX.STAR_FLASH;
       this.lastStars = s.stars;
       this.stars.forEach((sp, k) => {
         const v = s.stars >= k + 1 ? 0 : s.stars >= k + 0.5 ? 1 : 2;
         sp.texture = textures.get(spriteName('star', v));
       });
     }
+    // The row blinks like the lives counter (below) when the stars change.
+    this.starFlash = Math.max(0, this.starFlash - dt);
+    const starsOn = this.starFlash <= 0 || Math.floor(this.starFlash * 16) % 2 === 0;
+    for (const sp of this.stars) sp.visible = starsOn;
     this.lives.setText(`${s.lives}x`);
     this.lives.visible = this.flash.lives <= 0 || Math.floor(this.flash.lives * 16) % 2 === 0;
     this.score.setText([

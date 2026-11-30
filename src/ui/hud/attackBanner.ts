@@ -5,7 +5,8 @@ import { C } from '../widgets/retro';
 
 /**
  * "GREEN ZONE / UNDER ATTACK": a big flashing title when the attack starts, then a small
- * blinking reminder with a hint, and "ZONE SAVED!" when it ends.
+ * blinking reminder with a hint, and "ZONE SAVED!" when it ends. Outside an attack its hint line
+ * shows the walk's one-time tips (`tip`).
  */
 export class AttackBanner extends Container {
   /** It is its own root (callers read `.root`). */
@@ -21,6 +22,9 @@ export class AttackBanner extends Container {
   private savedT = -1;
   private active = false;
   private w = 216;
+  /** The tip on the hint line, and its seconds left (shown while no attack is on). */
+  private tipText = '';
+  private tipLeft = 0;
 
   constructor() {
     super();
@@ -48,11 +52,19 @@ export class AttackBanner extends Container {
     this.savedT = 0;
   }
 
+  /** Shows `text` on the hint line for `seconds` (while an attack is on, its own hint wins). */
+  tip(text: string, seconds: number): void {
+    this.tipText = text;
+    this.tipLeft = seconds;
+  }
+
   update(dt: number, hint: string | null): void {
     this.t += dt;
     if (this.savedT >= 0) this.savedT += dt;
     const showSaved = this.savedT >= 0 && this.savedT < 2;
-    this.root.visible = this.active || showSaved;
+    this.tipLeft = Math.max(0, this.tipLeft - dt);
+    const tipping = !this.active && this.tipLeft > 0;
+    this.root.visible = this.active || showSaved || tipping;
     this.saved.visible = showSaved && Math.floor(this.savedT * 6) % 2 === 0;
     const big = this.active && this.t < ATTACK.TITLE_TIME;
     const flash = Math.floor(this.t * 7) % 2 === 0;
@@ -63,7 +75,8 @@ export class AttackBanner extends Container {
     this.line1.x = Math.round(this.w / 2) + j;
     this.line2.x = Math.round(this.w / 2) - j;
     this.small.visible = this.active && !big && Math.floor(this.t * 3) % 2 === 0;
-    this.hint.visible = this.active && !big && hint !== null;
-    if (hint !== null) this.hint.setText(hint);
+    this.hint.visible = (this.active && !big && hint !== null) || tipping;
+    if (tipping) this.hint.setText(this.tipText);
+    else if (hint !== null) this.hint.setText(hint);
   }
 }
