@@ -4,8 +4,10 @@ import type { Input } from '../core/input';
 import { spriteName } from '../core/assets/manifest';
 import { formatScore, formatTime } from '../systems/greenZone/scoring';
 import { PixelText } from '../core/render/text/pixelText';
-import { C, hungerColor, retroBox } from './retro';
+import { C, retroBox } from './retro';
 import { hex } from '../core/util/color';
+import { HungerBar } from './hud/hungerBar';
+import { Radar, RADAR_R } from './hud/radar';
 
 export interface RadarDot {
   /** Offset from Zampanò in screen px. */
@@ -34,9 +36,6 @@ export interface HudState {
 }
 
 const M = 3;
-const RADAR_R = 17;
-/** Screen px covered by the radar radius. */
-const RADAR_RANGE = 230;
 
 /**
  * The retro neon HUD, laid out like the video (portrait):
@@ -56,23 +55,19 @@ export class Hud extends Container {
   private readonly lives = new PixelText('', { color: C.paleRose, glow: C.red, glowAlpha: 0.5 });
   private readonly face = new Sprite(textures.get(spriteName('dogFace')));
   private readonly hungerLabel = new PixelText('HUNGER', { color: C.yellow, glow: 'self', glowAlpha: 0.35, shadow: '#120818' }).setOrigin(1, 0);
-  private readonly hungerBar = new Graphics();
+  private readonly hungerBar = new HungerBar();
   private readonly menu = new Graphics();
   private readonly menuLabel = new PixelText('MENU', { color: C.yellow, glow: 'self', glowAlpha: 0.35, shadow: '#120818' }).setOrigin(1, 0);
-  private readonly radar = new Graphics();
+  private readonly radar = new Radar();
   private readonly score = new PixelText('', { color: C.cyan, glow: 'self', glowAlpha: 0.35, shadow: '#120818' });
   private readonly zone = new PixelText('', { color: C.green, glow: 'self', glowAlpha: 0.35, shadow: '#120818' }).setOrigin(1, 0);
   private readonly time = new PixelText('', { glow: 'self', glowAlpha: 0.35, shadow: '#120818' });
   private readonly level = new PixelText('', { color: C.hotPink, outline: '#ffe6f6', glow: C.hotPink, glowAlpha: 0.3 }).setOrigin(0.5, 0);
-  private hungerW = 80;
-  private lastHungerPx = -1;
-  private lastHungerBlink = false;
   private clock = 0;
   private lastStars = -1;
   /** Remaining flash time per stat (value turns white when it changes). */
   private readonly flash = { pees: 0, poops: 0, treats: 0, lives: 0, score: 0 };
   private readonly last = { pees: -1, poops: -1, treats: -1, lives: -1, score: -1 };
-  private radarCenter = { x: 0, y: 0 };
 
   constructor(private readonly input: Input) {
     super();
@@ -116,10 +111,9 @@ export class Hud extends Container {
     retroBox(g, faceX - 28, M + 1, 26, 13, C.red, '#a01020', 0.45);
     this.lives.position.set(faceX - 24, M + 4);
     // Hunger
-    this.hungerW = Math.min(88, Math.floor(w * 0.42));
+    const hungerW = Math.min(88, Math.floor(w * 0.42));
     this.hungerLabel.position.set(w - M, M + 18);
-    this.hungerBar.position.set(w - M - this.hungerW, M + 28);
-    this.lastHungerPx = -1;
+    this.hungerBar.layout(w - M - hungerW, M + 28, hungerW);
     // Menu
     this.menu.clear();
     const mx = w - M - 14;
@@ -137,7 +131,7 @@ export class Hud extends Container {
     this.level.position.set(w - M - lvlW / 2, timeY + 4);
     this.score.position.set(M + 2, timeY - 12);
     this.zone.position.set(w - M - 1, timeY - 12);
-    this.radarCenter = { x: M + RADAR_R + 2, y: timeY - 16 - RADAR_R };
+    this.radar.setCenter(M + RADAR_R + 2, timeY - 16 - RADAR_R);
     this.lastStars = -1;
   }
 
@@ -189,66 +183,9 @@ export class Hud extends Container {
       { text: formatTime(s.time), color: C.paleRose },
     ]);
     this.level.setText(`Level ${s.level}`);
-    this.drawHunger(s.hunger);
-    this.drawRadar(s);
+    this.hungerBar.draw(s.hunger, this.clock);
+    this.radar.draw(s, this.clock);
     const menuBtn = this.input.buttons.get('menu');
     this.menu.alpha = menuBtn?.pressed ? 0.5 : 1;
-  }
-
-  private drawHunger(f: number): void {
-    const inner = this.hungerW - 2;
-    const px = Math.round(Math.max(0, Math.min(1, f)) * inner);
-    const blink = f < 0.25 && Math.floor(this.clock * 4) % 2 === 0;
-    if (px === this.lastHungerPx && blink === this.lastHungerBlink) return;
-    this.lastHungerPx = px;
-    this.lastHungerBlink = blink;
-    const g = this.hungerBar;
-    g.clear();
-    g.rect(0, 0, this.hungerW, 7).fill({ color: 0x000000, alpha: 0.4 });
-    for (let x = 0; x < px; x++) g.rect(1 + x, 1, 1, 5).fill(hungerColor(x / inner));
-    // Highlight row
-    if (px > 0) g.rect(1, 1, px, 1).fill({ color: 0xffffff, alpha: 0.35 });
-    const border = blink ? 0xffffff : hex(C.red);
-    g.rect(0, 0, this.hungerW, 1).fill(border);
-    g.rect(0, 6, this.hungerW, 1).fill(border);
-    g.rect(0, 0, 1, 7).fill(border);
-    g.rect(this.hungerW - 1, 0, 1, 7).fill(border);
-  }
-
-  private drawRadar(s: HudState): void {
-    const g = this.radar;
-    const { x: cx, y: cy } = this.radarCenter;
-    g.clear();
-    g.circle(cx, cy, RADAR_R).fill({ color: 0x2bd12b, alpha: 0.45 });
-    g.circle(cx, cy, RADAR_R).stroke({ width: 1, color: hex(C.yellow), alpha: 0.95 });
-    g.circle(cx, cy, RADAR_R * 0.5).stroke({ width: 1, color: 0x9dff7a, alpha: 0.35 });
-    // Sweep line
-    const a = this.clock * 2.4;
-    g.moveTo(cx, cy)
-      .lineTo(cx + Math.cos(a) * (RADAR_R - 1), cy + Math.sin(a) * (RADAR_R - 1))
-      .stroke({ width: 1, color: 0xd8ffb0, alpha: 0.5 });
-    const k = RADAR_R / RADAR_RANGE;
-    for (const d of s.radar) {
-      if (d.blink && Math.floor(this.clock * 6) % 2 === 0) continue;
-      let x = d.dx * k;
-      let y = d.dy * k;
-      const len = Math.hypot(x, y);
-      if (len > RADAR_R - 2) continue;
-      x = Math.round(cx + x);
-      y = Math.round(cy + y);
-      const sz = d.size ?? 2;
-      g.rect(x - (sz >> 1), y - (sz >> 1), sz, sz).fill(d.color);
-    }
-    // Exit: on the rim if out of range.
-    let ex = s.exit.dx * k;
-    let ey = s.exit.dy * k;
-    const el = Math.hypot(ex, ey);
-    if (el > RADAR_R - 2) {
-      ex = (ex / el) * (RADAR_R - 2);
-      ey = (ey / el) * (RADAR_R - 2);
-    }
-    if (Math.floor(this.clock * 3) % 3 !== 0) g.rect(Math.round(cx + ex) - 1, Math.round(cy + ey) - 1, 3, 3).fill(0xffffff);
-    // Zampanò in the center
-    g.rect(cx - 1, cy - 1, 2, 2).fill(0xffffff);
   }
 }

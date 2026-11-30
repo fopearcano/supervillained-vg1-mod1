@@ -1,23 +1,11 @@
-import { Container, Graphics } from 'pixi.js';
+import { Container } from 'pixi.js';
 import type { Input } from '../core/input';
-import { PixelText } from '../core/render/text/pixelText';
-import { C, frameRect } from './retro';
-import { hex } from '../core/util/color';
+import { MenuButton } from './widgets/menu';
 
 export interface MenuItem {
   label: string | (() => string);
   action: () => void;
   color?: string;
-}
-
-interface Row {
-  item: MenuItem;
-  box: Graphics;
-  text: PixelText;
-  x: number;
-  y: number;
-  w: number;
-  h: number;
 }
 
 /**
@@ -29,7 +17,7 @@ export class Menu extends Container {
   get root(): this {
     return this;
   }
-  private readonly rows: Row[] = [];
+  private readonly rows: MenuButton[] = [];
   selected = 0;
   private time = 0;
   /** Keyboard navigation is active (shows the selection marker). */
@@ -43,10 +31,9 @@ export class Menu extends Container {
   ) {
     super();
     for (const item of items) {
-      const box = new Graphics();
-      const text = new PixelText(label(item), { color: item.color ?? C.yellow, shadow: '#120818' }).setOrigin(0.5, 0.5);
-      this.root.addChild(box, text);
-      this.rows.push({ item, box, text, x: 0, y: 0, w: this.itemWidth, h: this.itemH });
+      const row = new MenuButton(item, this.itemWidth, this.itemH);
+      this.root.addChild(row);
+      this.rows.push(row);
     }
   }
 
@@ -58,7 +45,7 @@ export class Menu extends Container {
   /** A button's rectangle (after layout). */
   rowRect(i: number): { x: number; y: number; w: number; h: number } {
     const r = this.rows[i]!;
-    return { x: r.x, y: r.y, w: r.w, h: r.h };
+    return { x: r.boxX, y: r.boxY, w: r.boxW, h: r.boxH };
   }
 
   get contentHeight(): number {
@@ -68,15 +55,15 @@ export class Menu extends Container {
   /** Places the menu with its top-center at (cx, top). */
   layout(cx: number, top: number): void {
     this.rows.forEach((r, k) => {
-      r.x = Math.round(cx - this.itemWidth / 2);
-      r.y = Math.round(top + k * (this.itemH + this.gap));
-      r.text.position.set(Math.round(cx), Math.round(r.y + this.itemH / 2));
+      const x = Math.round(cx - this.itemWidth / 2);
+      const y = Math.round(top + k * (this.itemH + this.gap));
+      r.place(x, y, Math.round(cx), Math.round(y + this.itemH / 2));
     });
     this.redraw();
   }
 
   refreshLabels(): void {
-    for (const r of this.rows) r.text.setText(label(r.item));
+    for (const r of this.rows) r.refreshLabel();
   }
 
   update(dt: number, input: Input): void {
@@ -94,7 +81,7 @@ export class Menu extends Container {
       return;
     }
     for (const tap of input.consumeTaps()) {
-      const hit = this.rows.findIndex((r) => tap.x >= r.x - 4 && tap.x <= r.x + r.w + 4 && tap.y >= r.y - 3 && tap.y <= r.y + r.h + 3);
+      const hit = this.rows.findIndex((r) => tap.x >= r.boxX - 4 && tap.x <= r.boxX + r.boxW + 4 && tap.y >= r.boxY - 3 && tap.y <= r.boxY + r.boxH + 3);
       if (hit >= 0) {
         this.selected = hit;
         this.redraw();
@@ -109,15 +96,7 @@ export class Menu extends Container {
     const blink = Math.floor(this.time * 4) % 2 === 0;
     this.rows.forEach((r, k) => {
       const sel = this.keyboard && k === this.selected;
-      const g = r.box;
-      g.clear();
-      g.rect(r.x, r.y, r.w, r.h).fill({ color: sel ? 0x3a1050 : 0x000000, alpha: sel ? 0.75 : 0.55 });
-      frameRect(g, r.x, r.y, r.w, r.h, hex(C.red));
-      frameRect(g, r.x + 1, r.y + 1, r.w - 1, r.h - 1, hex(sel && blink ? C.white : C.yellow), 0.9);
+      r.draw(sel, blink);
     });
   }
-}
-
-function label(item: MenuItem): string {
-  return typeof item.label === 'function' ? item.label() : item.label;
 }
