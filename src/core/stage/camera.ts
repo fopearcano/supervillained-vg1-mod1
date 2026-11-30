@@ -54,8 +54,8 @@ export class Camera {
     this.time += dt;
 
     const len = Math.hypot(vx, vy);
-    const lx = len > 1e-6 ? (vx / len) * CAMERA.LOOK_AHEAD : 0;
-    const ly = len > 1e-6 ? (vy / len) * CAMERA.LOOK_AHEAD * 0.75 : 0;
+    const lx = len > 1e-6 ? (vx / len) * CAMERA.LOOK_AHEAD_X : 0;
+    const ly = len > 1e-6 ? (vy / len) * CAMERA.LOOK_AHEAD_Y : 0;
     const lk = 1 - Math.exp(-CAMERA.LOOK_AHEAD_RATE * dt);
     this.lookX += (lx - this.lookX) * lk;
     this.lookY += (ly - this.lookY) * lk;

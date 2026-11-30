@@ -28,8 +28,13 @@ export const ISO = {
 export const CAMERA = {
   /** Exponential follow rate (1/s). Lower = lazier "handheld" camera. */
   FOLLOW_RATE: 5,
-  /** Look-ahead in screen px along the movement direction. */
-  LOOK_AHEAD: 22,
+  /**
+   * Look-ahead in screen px along the movement direction, sideways (X) and up/down (Y). The view is
+   * always portrait (DISPLAY.MAX_ASPECT): it shows 20+ tiles up or down but only 4-5 to a side, where
+   * cats, balls and the band come in, so the sideways look-ahead is the longer one.
+   */
+  LOOK_AHEAD_X: 40,
+  LOOK_AHEAD_Y: 16.5,
   LOOK_AHEAD_RATE: 2.5,
   /** Constant vertical bias (px): negative shows more of what's above (ahead on the path). */
   BIAS_Y: -18,

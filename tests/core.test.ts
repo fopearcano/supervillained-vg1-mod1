@@ -66,6 +66,30 @@ describe('camera', () => {
     expect(Math.abs(c.x - 100)).toBeLessThanOrEqual(CAMERA.SWAY_AMPLITUDE + 0.01);
   });
 
+  it('looks further ahead sideways than up and down (the portrait view is narrow)', () => {
+    /** Where the camera settles relative to a still target, moving one way (sway averaged out). */
+    const lead = (vx: number, vy: number): { x: number; y: number } => {
+      const c = new Camera();
+      c.setView(200, 430);
+      c.snapTo(0, 0);
+      let sx = 0;
+      let sy = 0;
+      for (let k = 0; k < 1200; k++) {
+        c.update(1 / 60, 0, 0, vx, vy);
+        if (k >= 600) {
+          sx += c.x;
+          sy += c.y - CAMERA.BIAS_Y;
+        }
+      }
+      return { x: sx / 600, y: sy / 600 };
+    };
+    expect(CAMERA.LOOK_AHEAD_X).toBeGreaterThan(CAMERA.LOOK_AHEAD_Y);
+    expect(lead(1, 0).x).toBeCloseTo(CAMERA.LOOK_AHEAD_X, 0);
+    expect(lead(-1, 0).x).toBeCloseTo(-CAMERA.LOOK_AHEAD_X, 0);
+    expect(lead(0, -1).y).toBeCloseTo(-CAMERA.LOOK_AHEAD_Y, 0);
+    expect(Math.abs(lead(0, -1).x)).toBeLessThan(0.5);
+  });
+
   /** How many times a sequence of whole-pixel positions changes direction. */
   const reversals = (xs: number[]): number => {
     let n = 0;
