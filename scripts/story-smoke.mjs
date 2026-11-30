@@ -45,8 +45,10 @@ const INTERESTING = new Set(['WalkStep', 'MiniGameStep', 'AskStep']);
 
 /**
  * What a story scene changes is saved only when it ends: RESTART SCENE and QUIT TO TITLE drop
- * the attempt (keeping its play time), SKIP SCENE keeps it. Played through the pause menu with
- * the keyboard, checked against the real save in localStorage. Returns the number of failures.
+ * the attempt (keeping its play time), SKIP SCENE keeps it; RESTART SCENE and SKIP SCENE ask
+ * first, and NO changes nothing. The Green Zone walk's SKIP SCENE completes 1.0 and goes on into
+ * 1.1. Played through the pause menus with the keyboard, checked against the real save in
+ * localStorage. Returns the number of failures.
  */
 async function progressChecks(page) {
   let fails = 0;
@@ -62,7 +64,12 @@ async function progressChecks(page) {
     });
   /** A choice in the scene (the same call a story choice makes). */
   const choose = () => page.evaluate(() => window.__sv.top().apply({ supervillain: 8, flags: { smokeChoice: true } }));
-  const pauseAndPick = async (index) => {
+  /**
+   * Opens the pause (Escape), goes down to a row and picks it (Enter). RESTART SCENE and SKIP
+   * SCENE ask first: `answer` 'yes' goes up to YES (NO is selected first) and picks it, 'no' picks
+   * NO. Returns the scene on top once the row was picked (the question, when one is asked).
+   */
+  const pauseAndPick = async (index, answer = null) => {
     await page.keyboard.press('Escape');
     await wait(300);
     for (let k = 0; k < index; k++) {
@@ -70,7 +77,19 @@ async function progressChecks(page) {
       await wait(60);
     }
     await page.keyboard.press('Enter');
-    await wait(1200);
+    if (!answer) {
+      await wait(1200);
+      return null;
+    }
+    await wait(400);
+    const asked = (await scene()).name;
+    if (answer === 'yes') {
+      await page.keyboard.press('ArrowUp');
+      await wait(60);
+    }
+    await page.keyboard.press('Enter');
+    await wait(answer === 'yes' ? 1200 : 300);
+    return asked;
   };
   /** The labels of the menu on top (a pause menu), a setting's row without its value ('MUSIC:'). */
   const pauseRows = () => page.evaluate(() => window.__sv.top().menu?.rows.map((r) => r.text.content.map((t) => t.text).join('').replace(/:.*/, ':')) ?? []);
@@ -105,9 +124,22 @@ async function progressChecks(page) {
   await wait(300);
   check(rows.join(', ') === PAUSE_ROWS.join(', '), `the story pause's rows (${rows.join(', ')})`);
 
-  await pauseAndPick(PAUSE.RESTART);
+  // RESTART SCENE asks first: NO (selected first) goes back to the pause, the attempt untouched.
+  const askedNo = await pauseAndPick(PAUSE.RESTART, 'no');
+  const kept = await page.evaluate(() => {
+    const top = window.__sv.top();
+    return { name: top.constructor.name, shown: top.root.visible, choice: window.__sv.game.scenes.all[0].state?.flags.smokeChoice === true };
+  });
+  await page.keyboard.press('Escape');
+  await wait(300);
+  check(
+    askedNo === 'ConfirmScene' && kept.name === 'StoryPauseScene' && kept.shown && kept.choice,
+    `RESTART SCENE asks first; NO goes back to the pause with the attempt untouched (${askedNo} -> ${kept.name}, choice kept: ${kept.choice})`,
+  );
+
+  const askedRestart = await pauseAndPick(PAUSE.RESTART, 'yes');
   const again = await scene();
-  check(again.name === 'StoryScene' && again.sub === '6.1', 'RESTART SCENE starts 6.1 again');
+  check(askedRestart === 'ConfirmScene' && again.name === 'StoryScene' && again.sub === '6.1', `RESTART SCENE, YES: starts 6.1 again (${askedRestart} -> ${again.name})`);
   check(again.meters?.supervillain === 10 && !again.flags?.smokeChoice, `RESTART SCENE drops the attempt's choices (supervillain ${again.meters?.supervillain})`);
   check(again.meters?.commozione === first.meters.commozione, `the feeling fades once, not once per attempt (${again.meters?.commozione})`);
 
@@ -121,9 +153,9 @@ async function progressChecks(page) {
   await page.evaluate(() => window.__sv.flow.story.debugPlay('6.1'));
   await wait(600);
   await choose();
-  await pauseAndPick(PAUSE.SKIP);
+  const askedSkip = await pauseAndPick(PAUSE.SKIP, 'yes');
   s = await saved();
-  check(s.completed.includes('6.1'), 'SKIP SCENE marks 6.1 complete');
+  check(askedSkip === 'ConfirmScene' && s.completed.includes('6.1'), `SKIP SCENE asks first; YES marks 6.1 complete (${askedSkip})`);
   check(s.meters.supervillain === 18 && s.flags.smokeChoice === true && s.meters.commozione === first.meters.commozione, `SKIP SCENE keeps what was done, once (supervillain ${s.meters.supervillain}, commozione ${s.meters.commozione})`);
 
   // The Green Zone walk as the story's 1.0 (NEW GAME): its pause has SKIP SCENE too (a
@@ -150,10 +182,10 @@ async function progressChecks(page) {
     briefing === 'BriefingScene' && walking === 'GameScene' && gzRows.join(', ') === GZ_PAUSE_ROWS.join(', '),
     `the Green Zone's pause as the story's 1.0 offers SKIP SCENE (${gzRows.join(', ')})`,
   );
-  await pauseAndPick(GZ_PAUSE.SKIP);
+  const askedGz = await pauseAndPick(GZ_PAUSE.SKIP, 'yes');
   const card = (await scene()).name;
   s = await saved();
-  check(card === 'StoryCardScene', `SKIP SCENE in the walk goes to 1.1's card, with no score in between (${card})`);
+  check(askedGz === 'ConfirmScene' && card === 'StoryCardScene', `SKIP SCENE in the walk asks first; YES goes to 1.1's card, with no score in between (${askedGz} -> ${card})`);
   check(
     s.completed.includes('1.0') && !s.completed.includes('1.1') && s.coins === 7 && s.playTime > 0.5,
     `SKIP SCENE in the walk completes 1.0 with the walk's coins and time (completed ${s.completed.join(' ')}, coins ${s.coins}, time ${s.playTime?.toFixed?.(1)} s)`,
@@ -169,8 +201,9 @@ async function progressChecks(page) {
 
 /**
  * Menus and the Back button: a second press while the glitch transition is changing the scene
- * does nothing (a double QUIT used to recurse without end and crash the page), Escape and the
- * Android Back button (`svback`, as MainActivity sends it) do what each screen says, and a resize
+ * does nothing (a double QUIT used to recurse without end and crash the page; a double YES to the
+ * pause menus' RESTART question restarts once), Escape and the Android Back button (`svback`, as
+ * MainActivity sends it) do what each screen says (NO to the pause menus' questions), and a resize
  * under a pause menu does not turn the MENU corner back on. Returns the number of failures.
  */
 async function menuChecks(page) {
@@ -224,6 +257,40 @@ async function menuChecks(page) {
   check(walkRows.length > 0 && !walkRows.includes('SKIP SCENE'), `the walk outside the story (?skip=game) has no SKIP SCENE (${walkRows.join(', ')})`);
   await androidBack();
   check((await top()) === 'GameScene', 'Back resumes the walk');
+
+  // RESTART asks first (the title's yes / no question): NO is selected, and Enter on it, Escape
+  // and Back all say no and show the pause again; YES pressed twice restarts the walk once.
+  await androidBack();
+  await press('ArrowDown'); // RESTART
+  await page.evaluate(() => {
+    window.__walk = window.__sv.flow.current;
+  });
+  for (const how of ['Enter', 'Escape', 'Back']) {
+    await page.keyboard.press('Enter');
+    await wait(400);
+    const asked = await top();
+    if (how === 'Back') await androidBack();
+    else {
+      await page.keyboard.press(how);
+      await wait(300);
+    }
+    const after = await page.evaluate(() => ({ top: window.__sv.top().constructor.name, shown: window.__sv.top().root.visible, same: window.__sv.flow.current === window.__walk }));
+    check(
+      asked === 'ConfirmScene' && after.top === 'PauseScene' && after.shown && after.same,
+      `the walk's RESTART asks first; ${how === 'Enter' ? 'Enter on NO' : how} says no and shows the pause again (${asked} -> ${after.top})`,
+    );
+  }
+  await countGlitches();
+  await page.keyboard.press('Enter');
+  await wait(400);
+  await page.keyboard.press('ArrowUp'); // YES
+  await page.keyboard.press('Enter');
+  await wait(30);
+  await page.keyboard.press('Enter');
+  await wait(1400);
+  const walkRestarted = await page.evaluate(() => ({ top: window.__sv.top().constructor.name, fresh: window.__sv.flow.current !== window.__walk, glitches: window.__glitches }));
+  check(walkRestarted.top === 'GameScene' && walkRestarted.fresh && walkRestarted.glitches === 1 && errors.length === 0, `the walk's RESTART, YES pressed twice: restarted once (${JSON.stringify(walkRestarted)})`);
+
   await androidBack();
   await press('ArrowDown', 6); // RESUME, RESTART, SOUND, MUSIC, SOUNDS, CONTROLS, QUIT TO TITLE
   await page.keyboard.press('Enter');
@@ -399,6 +466,34 @@ async function menuChecks(page) {
   check((await top()) === 'StoryPauseScene', 'after a resize, a tap on the hidden MENU corner leaves the pause menu open');
   await androidBack();
   check((await top()) === 'StoryScene', 'Back resumes the story scene');
+  // The story pause asks too: SKIP SCENE, and Back says no; RESTART SCENE, and YES pressed twice
+  // restarts the scene once.
+  await androidBack();
+  await press('ArrowDown', 2); // SKIP SCENE
+  await page.keyboard.press('Enter');
+  await wait(400);
+  const askedSkip = await top();
+  await androidBack();
+  const skipNo = await page.evaluate(() => ({ top: window.__sv.top().constructor.name, shown: window.__sv.top().root.visible }));
+  check(askedSkip === 'ConfirmScene' && skipNo.top === 'StoryPauseScene' && skipNo.shown, `SKIP SCENE asks first; Back says no and shows the pause again (${askedSkip} -> ${skipNo.top})`);
+  await press('ArrowUp'); // RESTART SCENE
+  await page.evaluate(() => {
+    window.__storyScene = window.__sv.game.scenes.all[0];
+  });
+  await page.keyboard.press('Enter');
+  await wait(400);
+  const askedRestart = await top();
+  await countGlitches();
+  await page.keyboard.press('ArrowUp'); // YES
+  await page.keyboard.press('Enter');
+  await wait(30);
+  await page.keyboard.press('Enter');
+  await wait(1400);
+  const restartedScene = await page.evaluate(() => ({ top: window.__sv.top().constructor.name, fresh: window.__sv.top() !== window.__storyScene, glitches: window.__glitches }));
+  check(
+    askedRestart === 'ConfirmScene' && restartedScene.top === 'StoryScene' && restartedScene.fresh && restartedScene.glitches === 1,
+    `RESTART SCENE asks first; YES pressed twice restarts the scene once (${askedRestart}; ${JSON.stringify(restartedScene)})`,
+  );
 
   // J (and X) continue, confirm and pick wherever Space / Enter do (Input.consumeContinue).
   await page.evaluate(() => window.__sv.flow.story.newGame());

@@ -26,6 +26,11 @@ import { openUrl, quitApp } from '../app/native';
 import { GlossaryScene } from '../../ui/screens/glossaryScene';
 import { CouchScene } from '../../ui/screens/couchScene';
 import { preloadEnvironmentArt, wantedArtBank, type ArtBank } from '../assets/environment';
+import { confirmOver, type Question } from './confirmOver';
+
+/** The walk's pause asks before these (confirmOver). */
+const RESTART_WALK: Question = { title: 'RESTART?', text: 'THE WALK STARTS OVER. WHAT YOU SCORED IN THIS RUN IS LOST.' };
+const SKIP_WALK: Question = { title: 'SKIP SCENE?', text: 'THE WALK ENDS HERE, WITHOUT A SCORE, AND THE STORY GOES ON.' };
 
 /**
  * One game. Title (NEW GAME / CONTINUE / OPTIONS / QUIT) → the story, whose first scene (1.0) is
@@ -234,24 +239,24 @@ export class Flow {
     this.game.audio.play('click');
     this.game.audio.setDuck(0.4);
     this.game.audio.stopLoop('siren');
-    this.game.scenes.push(
-      new PauseScene(this.game, {
-        resume: () => this.resume(),
-        restart: () => this.restart(),
-        // SKIP SCENE only when the walk is the story's 1.0 (not `?skip=game`). A development aid
-        // the owner removes for the final release: DEV.SKIP_SCENE (config/dev.ts).
-        skip: DEV.SKIP_SCENE && this.storyDone ? () => this.skipWalk() : undefined,
-        // The CONTROLS screen of OPTIONS and the story's pause; BACK comes back to this pause.
-        controls: () => this.game.scenes.push(new ControlsScene(this.game, () => this.game.scenes.pop())),
-        quit: () => this.quitToTitle(),
-        toggleSound: () => this.toggleSound(),
-        muted: () => this.game.settings.muted,
-        music: () => this.game.settings.music,
-        cycleMusic: () => this.cycleMusic(),
-        sounds: () => this.game.settings.sounds,
-        cycleSounds: () => this.cycleSounds(),
-      }),
-    );
+    // RESTART and SKIP SCENE ask first (NO selected); Back and Escape say no.
+    const pause: PauseScene = new PauseScene(this.game, {
+      resume: () => this.resume(),
+      restart: () => confirmOver(this.game, pause, RESTART_WALK, () => this.restart()),
+      // SKIP SCENE only when the walk is the story's 1.0 (not `?skip=game`). A development aid
+      // the owner removes for the final release: DEV.SKIP_SCENE (config/dev.ts).
+      skip: DEV.SKIP_SCENE && this.storyDone ? () => confirmOver(this.game, pause, SKIP_WALK, () => this.skipWalk()) : undefined,
+      // The CONTROLS screen of OPTIONS and the story's pause; BACK comes back to this pause.
+      controls: () => this.game.scenes.push(new ControlsScene(this.game, () => this.game.scenes.pop())),
+      quit: () => this.quitToTitle(),
+      toggleSound: () => this.toggleSound(),
+      muted: () => this.game.settings.muted,
+      music: () => this.game.settings.music,
+      cycleMusic: () => this.cycleMusic(),
+      sounds: () => this.game.settings.sounds,
+      cycleSounds: () => this.cycleSounds(),
+    });
+    this.game.scenes.push(pause);
   }
 
   /**

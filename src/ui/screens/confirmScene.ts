@@ -4,7 +4,7 @@ import { Menu } from '../widgets/menu';
 import { big, Overlay } from '../widgets/overlay';
 import { C } from '../widgets/retro';
 
-/** A yes/no question (NEW GAME over a saved story). */
+/** A yes/no question, NO selected first: NEW GAME over a saved story, and the pause menus' RESTART / SKIP SCENE (core/flow/confirmOver.ts). */
 export class ConfirmScene extends Overlay {
   private readonly heading: PixelText;
   private readonly text: PixelText;

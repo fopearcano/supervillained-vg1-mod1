@@ -100,7 +100,7 @@ The dev server serves unminified ES modules, so `constructor.name` is the class 
 | BriefingScene | smoke:356, 479, 752 | overlays.ts:417 |
 | PauseScene | smoke:170, 771 | overlays.ts:490 |
 | LevelEndScene | screens:615; captures:323 | overlays.ts:555 |
-| ConfirmScene | smoke:431 | overlays.ts:884 |
+| ConfirmScene | smoke:431; smoke progressChecks `pauseAndPick` and menuChecks (the pause menus' RESTART / SKIP SCENE questions) | overlays.ts:884; now ui/screens/confirmScene.ts, opened over a pause by core/flow/confirmOver.ts |
 | GameOverScene (printed only) | screens:634 | overlays.ts:670 |
 | StoryCardScene | smoke:356; screens:493; captures:438 | story/screens.ts:13 |
 | StoryMenuScene | smoke:309, 318 | story/screens.ts:78 |
@@ -332,7 +332,8 @@ These must not collide with anything the game defines.
 | `window.__backdrop` | smoke:255, 259, 264, 411, 415 |
 | `window.__voices`, `window.__heard` | smoke:513, 522-527, 581 |
 | `window.__opened` | screens:459-460, 478 |
-| proposed for the controls checks: `window.__story`, `window.__walk`, `window.__seen` | none yet |
+| `window.__walk` (the walk before its RESTART question), `window.__storyScene` (the story scene before RESTART SCENE) | smoke menuChecks |
+| proposed for the controls checks: `window.__story`, `window.__seen` | none yet |
 
 ## 17. Private members read or written at runtime (summary)
 

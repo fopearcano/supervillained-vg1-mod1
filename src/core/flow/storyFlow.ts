@@ -19,6 +19,11 @@ import { withNames } from '../../story/names';
 import { SupervillainedScene } from '../../ui/screens/supervillainedScene';
 import { ControlsScene } from '../../ui/screens/controlsScene';
 import { DEV } from '../../config';
+import { confirmOver, type Question } from './confirmOver';
+
+/** The story's pause asks before these (confirmOver). */
+const RESTART_SCENE: Question = { title: 'RESTART SCENE?', text: 'THE SCENE STARTS OVER. WHAT YOU DID IN IT IS LOST.' };
+const SKIP_SCENE: Question = { title: 'SKIP SCENE?', text: 'THE SCENE COUNTS AS PLAYED, WITH WHAT YOU DID IN IT SO FAR.' };
 
 /**
  * Story flow: menu → level card → sub-level card → sub-level → … → the Professor's aside →
@@ -351,30 +356,34 @@ export class StoryFlow {
       this.game.audio.setDuck(1);
       scene.resumeAfterPause();
     };
-    this.game.scenes.push(
-      new StoryPauseScene(this.game, {
-        resume,
-        restart: () =>
+    // RESTART SCENE and SKIP SCENE ask first (NO selected); Back and Escape say no.
+    const pause: StoryPauseScene = new StoryPauseScene(this.game, {
+      resume,
+      restart: () =>
+        confirmOver(this.game, pause, RESTART_SCENE, () =>
           this.glitch(() => {
             this.keepTime(scene);
             this.startSub(ch, sub, true);
           }),
-        // SKIP SCENE keeps what was done in it so far. A development aid the owner removes for the
-        // final release: DEV.SKIP_SCENE (config/dev.ts) false takes it out of every pause menu.
-        skip: DEV.SKIP_SCENE ? () => this.glitch(() => this.finishSub(ch, sub, { attempt: scene.state })) : undefined,
-        // The book as this attempt has it (what he found in this scene included).
-        book: () => this.game.scenes.push(new BookScene(this.game, scene.state, () => this.game.scenes.pop())),
-        sound: () => this.game.updateSettings((s) => (s.muted = !s.muted)),
-        muted: () => this.game.settings.muted,
-        textSpeed: () => this.game.updateSettings((s) => (s.textSpeed = nextTextSpeed(s.textSpeed))),
-        textSpeedLabel: () => this.game.settings.textSpeed.toUpperCase(),
-        controls: () => this.game.scenes.push(new ControlsScene(this.game, () => this.game.scenes.pop())),
-        menu: () => {
-          this.keepTime(scene);
-          this.backToTitle();
-        },
-      }),
-    );
+        ),
+      // SKIP SCENE keeps what was done in it so far. A development aid the owner removes for the
+      // final release: DEV.SKIP_SCENE (config/dev.ts) false takes it out of every pause menu.
+      skip: DEV.SKIP_SCENE
+        ? () => confirmOver(this.game, pause, SKIP_SCENE, () => this.glitch(() => this.finishSub(ch, sub, { attempt: scene.state })))
+        : undefined,
+      // The book as this attempt has it (what he found in this scene included).
+      book: () => this.game.scenes.push(new BookScene(this.game, scene.state, () => this.game.scenes.pop())),
+      sound: () => this.game.updateSettings((s) => (s.muted = !s.muted)),
+      muted: () => this.game.settings.muted,
+      textSpeed: () => this.game.updateSettings((s) => (s.textSpeed = nextTextSpeed(s.textSpeed))),
+      textSpeedLabel: () => this.game.settings.textSpeed.toUpperCase(),
+      controls: () => this.game.scenes.push(new ControlsScene(this.game, () => this.game.scenes.pop())),
+      menu: () => {
+        this.keepTime(scene);
+        this.backToTitle();
+      },
+    });
+    this.game.scenes.push(pause);
   }
 
   /** An attempt that may be abandoned: the campaign keeps its play time (saved; not for replays). */

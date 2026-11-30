@@ -1,5 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
+import type { Container } from 'pixi.js';
 import type { Game } from '../src/core/app/game';
+import { confirmOver } from '../src/core/flow/confirmOver';
+import { Input } from '../src/core/input';
+import { SceneManager } from '../src/core/scene/scene';
+import { ConfirmScene } from '../src/ui/screens/confirmScene';
 import { PauseScene } from '../src/ui/screens/pauseScene';
 import { StoryPauseScene } from '../src/ui/screens/story/storyPauseScene';
 import type { MenuItem } from '../src/ui/widgets/menu';
@@ -10,6 +15,8 @@ vi.mock('pixi.js', () => {
     visible = true;
     readonly position = { set: () => {} };
     addChild(..._children: unknown[]): void {}
+    removeChild(..._children: unknown[]): void {}
+    destroy(): void {}
   }
   /** Any drawing call returns the Graphics itself (chained calls). */
   class Graphics extends Container {
@@ -42,7 +49,8 @@ function rows(scene: object): { label: string; action: () => void }[] {
 const labels = (scene: object) => rows(scene).map((r) => r.label);
 
 const sound = { toggleSound: () => {}, muted: () => false, music: () => 0.7, cycleMusic: () => {}, sounds: () => 0.7, cycleSounds: () => {} };
-const walkPause = (skip?: () => void, controls: () => void = () => {}) => new PauseScene(game, { ...sound, resume: () => {}, restart: () => {}, quit: () => {}, controls, skip });
+const walkPause = (skip?: () => void, controls: () => void = () => {}, on: Game = game) =>
+  new PauseScene(on, { ...sound, resume: () => {}, restart: () => {}, quit: () => {}, controls, skip });
 const storyPause = (skip?: () => void) =>
   new StoryPauseScene(game, {
     resume: () => {},
@@ -85,5 +93,57 @@ describe('the story pause', () => {
 
   it('without it (the final release): no SKIP SCENE row', () => {
     expect(labels(storyPause())).toEqual(['RESUME', 'RESTART SCENE', 'MERAVIGLIA BOOK', 'SOUND: ON', 'TEXT: NORMAL', 'CONTROLS', 'QUIT TO TITLE']);
+  });
+});
+
+describe('RESTART and SKIP SCENE ask first (confirmOver)', () => {
+  /** A pause menu on a scene stack, with the parts of the Game the question uses. */
+  function paused() {
+    const scenes = new SceneManager({ addChild: () => {}, removeChild: () => {} } as unknown as Container, { width: 216, height: 400 });
+    const input = new Input();
+    const g = { scenes, input, audio: { play: () => {} } } as unknown as Game;
+    const menu = walkPause(undefined, undefined, g);
+    scenes.push(menu);
+    const yes = vi.fn();
+    /** A step of the game: the input's clock, then the scene on top. */
+    const step = (dt = 1 / 60) => {
+      input.update(dt);
+      scenes.update(dt);
+    };
+    const ask = () => {
+      confirmOver(g, menu, { title: 'RESTART?', text: 'THE WALK STARTS OVER.' }, yes);
+      // The question ignores presses for its first quarter second.
+      for (let k = 0; k < 20; k++) step();
+    };
+    return { scenes, input, menu, yes, step, ask };
+  }
+
+  it('opens the question over the hidden menu, NO (the safe answer) selected', () => {
+    const { scenes, menu, ask } = paused();
+    ask();
+    expect(scenes.top).toBeInstanceOf(ConfirmScene);
+    expect(menu.root.visible).toBe(false);
+    expect((scenes.top as unknown as { menu: { selected: number } }).menu.selected).toBe(1);
+  });
+
+  it('confirm on the first answer, Escape (back) and the Back button all say no: the menu again, nothing run', () => {
+    const { scenes, input, menu, yes, step, ask } = paused();
+    for (const no of [() => input.trigger('confirm'), () => input.trigger('back'), () => scenes.top!.back!()]) {
+      ask();
+      no();
+      step();
+      expect(scenes.top).toBe(menu);
+      expect(menu.root.visible).toBe(true);
+    }
+    expect(yes).not.toHaveBeenCalled();
+  });
+
+  it('up to YES and confirm runs the action once', () => {
+    const { input, yes, step, ask } = paused();
+    ask();
+    input.trigger('up');
+    input.trigger('confirm');
+    step();
+    expect(yes).toHaveBeenCalledTimes(1);
   });
 });
