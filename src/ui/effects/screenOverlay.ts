@@ -1,5 +1,5 @@
 import { Container, Graphics, Point as PixiPoint } from 'pixi.js';
-import type { VisorStyle } from '../../systems/story/visorSlit';
+import type { Slit, VisorStyle } from '../../systems/story/visorSlit';
 import { VisorOverlay } from './visorOverlay';
 
 /**
@@ -29,6 +29,14 @@ export class ScreenOverlay extends Container {
   constructor() {
     super();
     this.addChild(this.visorOverlay, this.overlayG);
+  }
+
+  /**
+   * The visor's slit as last drawn (uiLayer px; top 0 and bottom h while the visor is up): the
+   * walk's goal pointer reads it to tell a target behind a band.
+   */
+  get slit(): Readonly<Slit> {
+    return this.visorOverlay.slit;
   }
 
   flash(color: number, alpha: number): void {

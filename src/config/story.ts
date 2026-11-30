@@ -19,6 +19,15 @@ export const STORY = {
   CHOICE_GUARD: 0.25,
   /** Reach goals count as reached within this radius (tiles) unless a walk sets its own. */
   GOAL_RADIUS: 0.8,
+  /**
+   * The walk's goal pointer (ui/hud/offscreenArrow.ts), in view px. A target counts as seen
+   * inside [0, w] x [VISIBLE_TOP, h - VISIBLE_BOTTOM] (and inside the visor's slit). The arrow
+   * (SIZE px, steady) keeps EDGE px from the sides and its centre between TOP (under the HUD) and
+   * h - BOTTOM_CLEAR (above RUN and the gesture hints). The goal's name (CAPTION_MAX_W px wide at
+   * most) sits beside the arrow, or CAPTION_LIFT px above a target in view, unless he is within
+   * CAPTION_NEAR tiles of it.
+   */
+  GOAL_POINTER: { VISIBLE_TOP: 70, VISIBLE_BOTTOM: 20, EDGE: 14, TOP: 80, BOTTOM_CLEAR: 150, SIZE: 8, CAPTION_NEAR: 2.5, CAPTION_LIFT: 18, CAPTION_MAX_W: 96 },
   /** Sight cones: alert gained per second while seen, lost per second while hidden. */
   ALERT_GAIN: 2.2,
   ALERT_DECAY: 1.2,

@@ -1,0 +1,119 @@
+import { describe, expect, it } from 'vitest';
+import { STORY } from '../src/config';
+import { captionCentre, goalPointer } from '../src/systems/story/goalPointer';
+
+const P = STORY.GOAL_POINTER;
+/** The harness's phone view (400 x 860 at scale 2) and a shorter one. */
+const VIEWS = [
+  [200, 430],
+  [216, 390],
+] as const;
+
+describe('the goal pointer (STORY.GOAL_POINTER)', () => {
+  it('a target in view is seen: no arrow', () => {
+    for (const [w, h] of VIEWS) {
+      expect(goalPointer(w / 2, h / 2, w, h, null).seen).toBe(true);
+      expect(goalPointer(1, P.VISIBLE_TOP, w, h, null).seen).toBe(true);
+      expect(goalPointer(w, h - P.VISIBLE_BOTTOM, w, h, null).seen).toBe(true);
+    }
+  });
+
+  it('a target off the view (or under the HUD, or at the very bottom) gets an arrow', () => {
+    const [w, h] = VIEWS[0];
+    expect(goalPointer(-1, h / 2, w, h, null).seen).toBe(false);
+    expect(goalPointer(w + 1, h / 2, w, h, null).seen).toBe(false);
+    expect(goalPointer(w / 2, P.VISIBLE_TOP - 1, w, h, null).seen).toBe(false);
+    expect(goalPointer(w / 2, h - P.VISIBLE_BOTTOM + 1, w, h, null).seen).toBe(false);
+  });
+
+  it('the arrow points at the target from the edge (right, up)', () => {
+    const [w, h] = VIEWS[0];
+    const right = goalPointer(w + 200, h / 2, w, h, null);
+    expect(right).toMatchObject({ seen: false, x: w - P.EDGE, y: Math.round(h / 2) });
+    expect(right.angle).toBeCloseTo(0, 6);
+    const up = goalPointer(w / 2, -300, w, h, null);
+    expect(up).toMatchObject({ x: w / 2, y: P.TOP });
+    expect(up.angle).toBeCloseTo(-Math.PI / 2, 6);
+  });
+
+  it('the arrow never goes under the HUD, nor down among the thumb buttons (RUN at h - 80)', () => {
+    for (const [w, h] of VIEWS) {
+      for (let k = 0; k < 72; k++) {
+        const a = (k / 72) * Math.PI * 2;
+        for (const r of [h * 0.6, h, h * 3]) {
+          const p = goalPointer(w / 2 + Math.cos(a) * r, h / 2 + Math.sin(a) * r, w, h, null);
+          if (p.seen) continue;
+          expect(p.y).toBeGreaterThanOrEqual(P.TOP);
+          expect(p.y).toBeLessThanOrEqual(h - P.BOTTOM_CLEAR);
+          expect(p.x).toBeGreaterThanOrEqual(P.EDGE);
+          expect(p.x).toBeLessThanOrEqual(w - P.EDGE);
+          // Clear of RUN (radius 15) and of the gesture hint rows.
+          expect(p.y + P.SIZE).toBeLessThan(h - 80 - 15);
+        }
+      }
+    }
+  });
+
+  it('under the visor, a target on the screen but behind a band gets an arrow at the slit edge (2.1)', () => {
+    const [w, h] = VIEWS[0];
+    const slit = { top: 257, bottom: 363 };
+    // In the play area, above the top band.
+    const p = goalPointer(99, 159, w, h, slit);
+    expect(p.seen).toBe(false);
+    expect(p.y).toBe(slit.top + P.SIZE);
+    expect(p.angle).toBeLessThan(0);
+    // Inside the slit: seen.
+    expect(goalPointer(99, 300, w, h, slit).seen).toBe(true);
+  });
+
+  it('under the visor the arrow stays inside the slit (and above the thumb buttons)', () => {
+    const [w, h] = VIEWS[0];
+    const slit = { top: 112, bottom: 207 };
+    for (let k = 0; k < 72; k++) {
+      const a = (k / 72) * Math.PI * 2;
+      const p = goalPointer(w / 2 + Math.cos(a) * h, h / 2 + Math.sin(a) * h, w, h, slit);
+      expect(p.seen).toBe(false);
+      expect(p.y).toBeGreaterThanOrEqual(slit.top + P.SIZE);
+      expect(p.y).toBeLessThanOrEqual(slit.bottom - P.SIZE);
+    }
+    // A slit reaching low on the screen: not down among the buttons.
+    const low = { top: 200, bottom: 420 };
+    expect(goalPointer(w + 50, 400, w, h, low).y).toBe(h - P.BOTTOM_CLEAR);
+    // A slit wholly below that line (he stands among the buttons): at its top edge, in sight.
+    const lower = { top: 300, bottom: 420 };
+    expect(goalPointer(w + 50, 400, w, h, lower).y).toBe(lower.top + P.SIZE);
+    // A slit too thin for the arrow: at its top edge.
+    const thin = { top: 100, bottom: 110 };
+    expect(goalPointer(w + 50, 105, w, h, thin).y).toBe(thin.top + P.SIZE);
+  });
+
+  it("the name sits above a target in view, not under the HUD, and inside the view", () => {
+    const [w, h] = VIEWS[0];
+    const seen = goalPointer(100, 300, w, h, null);
+    expect(captionCentre(seen, 72, 18, w, h)).toEqual({ x: 100, y: 300 - P.CAPTION_LIFT });
+    expect(captionCentre(goalPointer(100, 75, w, h, null), 72, 18, w, h).y).toBe(P.TOP);
+    expect(captionCentre(goalPointer(w - 2, 300, w, h, null), 72, 18, w, h).x).toBe(w - 4 - 36);
+  });
+
+  it('the name sits beside the arrow, toward the middle of the screen, without covering it', () => {
+    const [w, h] = VIEWS[0];
+    const tw = 72;
+    const th = 18;
+    const right = goalPointer(w + 200, 214, w, h, null);
+    const c = captionCentre(right, tw, th, w, h);
+    expect(c.x + tw / 2).toBeLessThanOrEqual(right.x - P.SIZE);
+    expect(c.y).toBe(right.y);
+    const up = goalPointer(w / 2, -300, w, h, null);
+    const cu = captionCentre(up, tw, th, w, h);
+    expect(cu.y - th / 2).toBeGreaterThanOrEqual(up.y + P.SIZE);
+    for (let k = 0; k < 72; k++) {
+      const a = (k / 72) * Math.PI * 2;
+      const p = goalPointer(w / 2 + Math.cos(a) * h, h / 2 + Math.sin(a) * h, w, h, null);
+      const cc = captionCentre(p, tw, th, w, h);
+      expect(cc.x - tw / 2).toBeGreaterThanOrEqual(4);
+      expect(cc.x + tw / 2).toBeLessThanOrEqual(w - 4);
+      expect(cc.y - th / 2).toBeGreaterThanOrEqual(4);
+      expect(cc.y + th / 2).toBeLessThanOrEqual(h - 4);
+    }
+  });
+});
