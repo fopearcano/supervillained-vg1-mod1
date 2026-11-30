@@ -18,6 +18,45 @@ interface Spark {
 }
 
 /**
+ * The burst of sparkle and star sprites flying out of the snapped logo. It stays at (0, 0) in the
+ * logo's stage, between the halo and the logo; the newest spark goes first (behind the others).
+ */
+class SnapSparks extends Container {
+  private readonly sparks: Spark[] = [];
+
+  /** SV.SPARKS sprites from the logo's edge outward (`halfW`, `halfH`: half the logo's size). */
+  burst(halfW: number, halfH: number): void {
+    const rnd = (r: readonly number[]) => r[0]! + Math.random() * (r[1]! - r[0]!);
+    for (let i = 0; i < SV.SPARKS; i++) {
+      const star = i % 3 === 0;
+      const s = new Sprite(textures.get(star ? spriteName('star', i % 3) : spriteName('sparkle')));
+      s.anchor.set(0.5);
+      s.tint = star ? 0xffffff : SPARK_TINTS[i % SPARK_TINTS.length]!;
+      const ang = (i / SV.SPARKS) * Math.PI * 2 + Math.random() * 0.4;
+      // From the logo's edge outward.
+      s.position.set(Math.cos(ang) * halfW * 0.8, Math.sin(ang) * halfH * 0.8);
+      const v = rnd(SV.SPARK_SPEED);
+      this.sparks.push({ s, vx: Math.cos(ang) * v, vy: Math.sin(ang) * v - 40, age: 0, life: rnd(SV.SPARK_LIFE), spin: (Math.random() * 2 - 1) * 6 });
+      this.addChildAt(s, 0); // the newest at the back: behind the logo, in front of its halo
+    }
+  }
+
+  /** They fly, spin, fall and fade out. */
+  update(dt: number): void {
+    for (const k of this.sparks) {
+      k.age += dt;
+      k.vy += SV.SPARK_GRAVITY * dt;
+      k.s.x += k.vx * dt;
+      k.s.y += k.vy * dt;
+      k.s.rotation += k.spin * dt;
+      const left = 1 - k.age / k.life;
+      k.s.alpha = Math.max(0, Math.min(1, left * 2));
+      k.s.visible = left > 0;
+    }
+  }
+}
+
+/**
  * The end of a level: "You've been supervillained" snaps in all at once over the frozen level
  * (oversized, a white flash, a shake, a bark), a burst of sparkle and star sprites flies out of
  * it, then `onDone` shows the level's final info (after SV.HOLD seconds, or a tap).
@@ -30,7 +69,7 @@ export class SupervillainedScene implements Scene {
   private readonly stage = new Container();
   private readonly logo = new Sprite();
   private readonly glow = new Sprite();
-  private readonly sparks: Spark[] = [];
+  private readonly sparks = new SnapSparks();
   private art: TitleArt | null | undefined;
   private w = 216;
   private h = 400;
@@ -47,7 +86,7 @@ export class SupervillainedScene implements Scene {
     // A pale halo (normal blending: an additive glow vanishes on bright backgrounds).
     this.glow.tint = 0xfff3a0;
     this.glow.filters = [new BlurFilter({ strength: SV.GLOW_BLUR, quality: 3, resolution: 1 })];
-    this.stage.addChild(this.glow, this.logo);
+    this.stage.addChild(this.glow, this.sparks, this.logo);
     this.root.addChild(this.dim, this.stage, this.flash);
     this.stage.visible = false;
     void loadTitleArt().then((art) => {
@@ -103,16 +142,7 @@ export class SupervillainedScene implements Scene {
     );
     this.flash.alpha = Math.max(0, 1 - t / SV.FLASH_TIME) * 0.9;
 
-    for (const k of this.sparks) {
-      k.age += dt;
-      k.vy += SV.SPARK_GRAVITY * dt;
-      k.s.x += k.vx * dt;
-      k.s.y += k.vy * dt;
-      k.s.rotation += k.spin * dt;
-      const left = 1 - k.age / k.life;
-      k.s.alpha = Math.max(0, Math.min(1, left * 2));
-      k.s.visible = left > 0;
-    }
+    this.sparks.update(dt);
 
     const taps = input.consumeTaps().length > 0 || input.consumeContinue();
     if (t >= SV.HOLD || (taps && t >= SV.SKIP_AFTER)) this.finish();
@@ -125,21 +155,9 @@ export class SupervillainedScene implements Scene {
     this.game.audio.play('glitch');
     this.game.audio.play('bark');
     this.game.audio.play('star', { rate: 1.5 });
-    const rnd = (r: readonly number[]) => r[0]! + Math.random() * (r[1]! - r[0]!);
     const halfW = this.logo.texture.width / 2;
     const halfH = this.logo.texture.height / 2;
-    for (let i = 0; i < SV.SPARKS; i++) {
-      const star = i % 3 === 0;
-      const s = new Sprite(textures.get(star ? spriteName('star', i % 3) : spriteName('sparkle')));
-      s.anchor.set(0.5);
-      s.tint = star ? 0xffffff : SPARK_TINTS[i % SPARK_TINTS.length]!;
-      const ang = (i / SV.SPARKS) * Math.PI * 2 + Math.random() * 0.4;
-      // From the logo's edge outward.
-      s.position.set(Math.cos(ang) * halfW * 0.8, Math.sin(ang) * halfH * 0.8);
-      const v = rnd(SV.SPARK_SPEED);
-      this.sparks.push({ s, vx: Math.cos(ang) * v, vy: Math.sin(ang) * v - 40, age: 0, life: rnd(SV.SPARK_LIFE), spin: (Math.random() * 2 - 1) * 6 });
-      this.stage.addChildAt(s, 1); // behind the logo, in front of its halo
-    }
+    this.sparks.burst(halfW, halfH);
   }
 
   private finish(): void {

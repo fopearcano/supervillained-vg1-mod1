@@ -1,21 +1,21 @@
-import { BlurFilter, Container, Graphics, Sprite, Texture } from 'pixi.js';
+import { BlurFilter, Container, Graphics, Sprite } from 'pixi.js';
 import { TITLE } from '../config';
 import type { TitleGlitchFilter } from '../core/render/filters/titleGlitchFilter';
-import { TextGlitchFilter } from '../core/render/filters/textGlitchFilter';
-import { titleFrames, TitlePlayer, type TitleFrames } from '../core/assets/titleAnim';
 import { DiscoLights } from '../ui/discoLights';
+import { LivesCounter } from '../ui/screens/title/livesCounter';
+import { MenuShine } from '../ui/screens/title/menuShine';
+import { TitleLogo } from '../ui/screens/title/titleLogo';
+import { TitlePortrait } from '../ui/screens/title/titlePortrait';
 import { textures } from '../core/assets';
 import type { Game } from '../core/app/game';
 import type { Scene } from '../core/scene/scene';
 import { formatScore, formatTime, type LevelStats } from '../systems/greenZone/scoring';
 import { Menu, type MenuItem } from '../ui/menu';
 import { PixelText, type Span } from '../core/render/text/pixelText';
-import { logoTexture, logoWidth, type LogoStyle } from '../ui/logo';
-import { C, frameRect, retroBox } from '../ui/retro';
-import { hex } from '../core/util/color';
+import { C, retroBox } from '../ui/retro';
 import { DEFAULT_CONTROLS, nextBinding, type ControlSettings, type GestureBinding } from '../core/state/settings';
 import { levelLabel } from '../ui/text/format';
-import { clampLives, nextLives } from '../systems/greenZone/lives';
+import { nextLives } from '../systems/greenZone/lives';
 import { spriteName } from '../core/assets/manifest';
 import type { LevelDef } from '../systems/world/level';
 
@@ -52,9 +52,6 @@ abstract class Overlay implements Scene {
 const big = (text: string, color: string, scale: number, extra: Partial<ConstructorParameters<typeof PixelText>[1]> = {}) =>
   new PixelText(text, { color, scale, outline: '#120818', glow: 'self', glowAlpha: 0.3, ...extra }).setOrigin(0.5, 0.5);
 
-const LOGO_TEXT = 'SUPERVILLAINED';
-const LOGO_STYLE: LogoStyle = { colors: ['#f2ffb0', '#d4ff3a', '#9ccc1a'], outline: '#120818', shadow: '#2a4a08', glow: '#d4ff3a' };
-
 export interface TitleActions {
   newGame: () => void;
   cont: () => void;
@@ -80,42 +77,20 @@ export class TitleScene extends Overlay {
   /** Disco lights on the title music's beat, over the backdrop and under everything else. */
   private readonly lights = new DiscoLights();
   /** Zampanò's animated portrait over the buttons. */
-  private readonly dog = new Sprite();
-  /** The animated portrait's frames (filled while the GIF decodes) and its player. */
-  private frames: TitleFrames | null = null;
-  private player: TitlePlayer | null = null;
-  /** Width the frames were asked for (frames are made for one width). */
-  private animWidth = 0;
-  /** The layout has room for the real frame size (not just the reserved space). */
-  private dogSized = false;
+  private readonly portrait = new TitlePortrait();
   private burstLeft = 0;
   private nextBurst = 1;
-  /** The logo: always one line (see ui/logo.ts). */
-  private readonly title = new Sprite();
-  private titleScale = 0;
-  /** Edition title under the logo. */
-  private readonly edition: PixelText;
+  /** The title's lettering (SUPERVILLAINED + CRUSADER), glitching now and then. */
+  private readonly logo: TitleLogo;
   /** Where Continue goes. */
   private readonly best: PixelText;
   /** The lives counter right of INSERT BRAIN (tap, or LEFT/RIGHT): more lives, less speed. */
-  private readonly livesBox = new Graphics();
-  private readonly livesText = new PixelText('', { color: C.yellow, shadow: '#000000' });
-  private readonly livesIcon = new Sprite(textures.get(spriteName('dogFace')));
-  private livesRect = { x: 0, y: 0, w: 0, h: 0 };
+  private readonly livesCounter = new LivesCounter();
   /** A slow glint crossing one button now and then (masked to that button). */
-  private readonly shine = new Graphics();
-  private readonly shineMask = new Graphics();
-  private shineButton = -1;
-  private shineTime = 0;
-  private nextShine = 1.2;
+  private readonly menuShine = new MenuShine();
   /** Under INSERT BRAIN, blinking with it. */
   private readonly speedText = new PixelText('LIFE FOR SPEED', { color: '#8ad4ff', shadow: '#000000', letterSpacing: 1 }).setOrigin(0.5, 0);
   private readonly menu: Menu;
-  /** The title's lettering (SUPERVILLAINED + CRUSADER), glitching now and then. */
-  private readonly titleGroup = new Container();
-  private readonly titleGlitch = new TextGlitchFilter();
-  private textBurstLeft = 0;
-  private nextTextBurst = 1.2;
   /** Publisher line (a link to its site): the smallest crisp size of the pixel font. */
   private readonly footer = new PixelText('SUPERVOID EDITIONS', { color: C.green, shadow: '#000000', letterSpacing: 1 }).setOrigin(0.5, 1);
   /** Its slow glow: a blurred pale copy behind it, breathing. */
@@ -133,7 +108,7 @@ export class TitleScene extends Overlay {
     private readonly actions: TitleActions,
   ) {
     super(game, 0.15);
-    this.edition = big('CRUSADER', C.hotPink, 1, { letterSpacing: 6, glow: C.hotPink, glowAlpha: 0.5 });
+    this.logo = new TitleLogo();
     const canContinue = actions.continueLabel !== null;
     // Under the buttons, blinking like an arcade cabinet's INSERT COIN.
     this.best = new PixelText('INSERT BRAIN', { color: C.white, shadow: '#000000', letterSpacing: 1 }).setOrigin(0.5, 0);
@@ -152,26 +127,19 @@ export class TitleScene extends Overlay {
       6,
     );
     if (canContinue) this.menu.selected = 1;
-    this.dog.anchor.set(0.5, 0);
-    this.titleGroup.addChild(this.title, this.edition);
-    this.titleGroup.filters = [this.titleGlitch];
     this.footerGlow.filters = [new BlurFilter({ strength: TITLE.FOOTER_GLOW_BLUR, quality: 3, resolution: 1 })];
     this.best.setOrigin(0, 0);
     this.root.addChild(
-      this.titleGroup,
-      this.dog,
+      this.logo,
+      this.portrait,
       this.best,
-      this.livesBox,
-      this.livesText,
-      this.livesIcon,
+      this.livesCounter,
       this.speedText,
       this.menu.root,
-      this.shine,
-      this.shineMask,
+      this.menuShine,
       this.footerGlow,
       this.footer,
     );
-    this.shine.mask = this.shineMask;
     // Right over the dim (index 0): the backdrop is lit, the lettering and buttons are not.
     this.root.addChildAt(this.lights.root, 1);
     this.showLives();
@@ -180,18 +148,12 @@ export class TitleScene extends Overlay {
   protected layout(): void {
     const { w, h } = this;
     this.lights.resize(w, h);
-    // One line, as big as fits: triple size on wide screens, double on phones (186 px).
-    const scale = [4, 3, 2, 1].find((sc) => logoWidth(LOGO_TEXT) * sc + 8 <= w) ?? 1;
-    if (scale !== this.titleScale) {
-      this.titleScale = scale;
-      this.title.texture = logoTexture(LOGO_TEXT, scale, LOGO_STYLE);
-      this.title.anchor.set(0.5);
-    }
+    this.logo.fitWidth(w);
     const cx = Math.round(w / 2);
     // The title near the top (TITLE.TOP). Under it, one block (the portrait, the buttons, INSERT
     // BRAIN with its lives counter, LIFE FOR SPEED) centered between CRUSADER and the publisher
     // line: the same space above and below it.
-    const halfTitle = Math.round(this.title.height / 2);
+    const halfTitle = Math.round(this.logo.logoHeight / 2);
     const titleY = Math.round(h * TITLE.TOP) + halfTitle;
     const editionY = titleY + halfTitle + 10;
     const headerBottom = editionY + 5;
@@ -202,7 +164,7 @@ export class TitleScene extends Overlay {
     // The portrait takes DOG_WIDTH of the screen, smaller if the block would not fit (short screens).
     const maxDogH = space - below - 2 * TITLE.BLOCK_MIN_MARGIN;
     const dogW = Math.max(24, Math.min(Math.round(w * TITLE.DOG_WIDTH), Math.floor(maxDogH / TITLE.DOG_ASPECT)));
-    const dogH = this.layoutDog(dogW);
+    const dogH = this.portrait.layoutDog(dogW);
     // The animated portrait's frame has a sliver of transparent space over the dog's head (the
     // crop margin): center what is seen, not the frame.
     const my = TITLE.DOG_CROP_MARGIN[1];
@@ -212,33 +174,13 @@ export class TitleScene extends Overlay {
     const menuY = dogY + dogH + TITLE.DOG_MENU_GAP;
     const bestY = menuY + this.menu.contentHeight + TITLE.INSERT_BRAIN_GAP;
     const speedY = bestY + rowH + 5;
-    this.title.position.set(cx, titleY);
-    this.edition.position.set(cx, editionY);
-    this.dog.position.set(cx, dogY);
+    this.logo.place(cx, titleY, editionY);
+    this.portrait.placeDog(cx, dogY);
     this.menu.layout(w / 2, menuY);
     this.layoutLives(cx, bestY, rowH);
     this.speedText.position.set(cx, speedY);
     this.footer.position.set(cx, h - 6);
     this.footerGlow.position.set(cx, h - 6);
-  }
-
-  /** Sets the portrait for this width; returns the height it takes. */
-  private layoutDog(width: number): number {
-    if (this.animWidth !== width || !this.player) {
-      this.animWidth = width;
-      // The frames play as soon as they are decoded (titleAnim.ts).
-      this.frames = titleFrames(width);
-      this.player = new TitlePlayer(this.frames);
-    }
-    const f = this.frames!;
-    this.dogSized = f.frames.length > 0;
-    if (!this.dogSized) {
-      // Not decoded yet: keep its place.
-      this.dog.texture = Texture.EMPTY;
-      return Math.round(width * TITLE.DOG_ASPECT);
-    }
-    this.dog.texture = f.frames[0]!;
-    return f.height;
   }
 
   /** Android Back on the title: QUIT (closes the app on Android). */
@@ -250,11 +192,10 @@ export class TitleScene extends Overlay {
     super.update(dt);
     const music = this.game.audio.musicPosition();
     this.lights.update(dt, music?.track === 'intro' ? music.seconds : null);
-    if (this.player) {
+    if (this.portrait.playing) {
       // The first frame has arrived: lay out with its real size.
-      if (!this.dogSized && this.frames!.frames.length) this.layout();
-      const tex = this.player.update(dt);
-      if (tex) this.dog.texture = tex;
+      if (this.portrait.firstFrameArrived) this.layout();
+      this.portrait.play(dt);
     }
     // INSERT BRAIN blinks (on 0.6 s, off 0.4 s).
     const on = this.time > 0.6 && this.time % TITLE.INSERT_BRAIN_BLINK < TITLE.INSERT_BRAIN_BLINK * 0.6;
@@ -262,17 +203,14 @@ export class TitleScene extends Overlay {
     this.speedText.visible = on;
     // The counter itself stays visible (it is a control).
     const showCounter = this.time > 0.5;
-    this.livesBox.visible = this.livesText.visible = this.livesIcon.visible = showCounter;
+    this.livesCounter.showCounter(showCounter);
     // Glitchy entrance: jitter for the first moments.
-    const jitter = this.time < 0.9 ? Math.round((Math.random() * 2 - 1) * 4 * (1 - this.time / 0.9)) : 0;
-    this.title.x = Math.round(this.w / 2) + jitter;
-    this.edition.x = Math.round(this.w / 2) - jitter;
-    this.edition.visible = this.time > 0.25;
-    this.dog.visible = this.time > 0.35;
+    this.logo.enter(this.time, this.w);
+    this.portrait.showDog(this.time > 0.35);
     this.menu.root.visible = this.time > 0.5;
     this.animateGlitch(dt);
-    this.animateTitleGlitch(dt);
-    this.animateShine(dt);
+    this.logo.animateGlitch(dt, this.time);
+    this.menuShine.update(dt, this.menu);
     this.footerFlash = Math.max(0, this.footerFlash - dt);
     this.footer.alpha = this.footerFlash > 0 ? 0.55 : 1;
     const [fa, fb] = TITLE.FOOTER_GLOW_ALPHA;
@@ -292,7 +230,7 @@ export class TitleScene extends Overlay {
         this.actions.publisher();
       }
       // The lives counter: a tap adds a life (back to the start after the most); LEFT/RIGHT too.
-      const r = this.livesRect;
+      const r = this.livesCounter.tapRect;
       const onLives = input.peekTaps().some((t) => t.x >= r.x - 6 && t.x <= r.x + r.w + 6 && t.y >= r.y - 5 && t.y <= r.y + r.h + 5);
       if (onLives) {
         input.consumeTaps();
@@ -313,76 +251,18 @@ export class TitleScene extends Overlay {
 
   /** The counter's text: the lives, then the dog's face (as in the walk's HUD). */
   private showLives(): void {
-    this.livesText.setText(`${clampLives(this.game.settings.lives)}x`);
+    this.livesCounter.setLives(this.game.settings.lives);
   }
 
   /** INSERT BRAIN and the counter, centered together on one row at `y`. */
   private layoutLives(cx: number, y: number, rowH: number): void {
     const textW = this.best.textWidth;
-    const icon = this.livesIcon;
-    const boxW = 4 + this.livesText.textWidth + 2 + Math.round(icon.width) + 4;
+    const boxW = this.livesCounter.boxWidth;
     const gap = 8;
     const x0 = Math.round(cx - (textW + gap + boxW) / 2);
     this.best.position.set(x0, y + Math.round((rowH - this.best.textHeight) / 2));
     const bx = x0 + textW + gap;
-    this.livesRect = { x: bx, y, w: boxW, h: rowH };
-    const g = this.livesBox.clear();
-    g.rect(bx, y, boxW, rowH).fill({ color: 0x000000, alpha: 0.45 });
-    frameRect(g, bx, y, boxW, rowH, hex(C.yellow), 0.9);
-    this.livesText.position.set(bx + 4, y + Math.round((rowH - this.livesText.textHeight) / 2));
-    icon.position.set(bx + 4 + this.livesText.textWidth + 2, y + Math.round((rowH - icon.height) / 2));
-  }
-
-  /** Now and then a slow light band crosses one of the buttons (never the same one twice in a row). */
-  private animateShine(dt: number): void {
-    const g = this.shine.clear();
-    if (!this.menu.root.visible) return;
-    const rnd = (r: readonly number[]) => r[0]! + Math.random() * (r[1]! - r[0]!);
-    if (this.shineButton < 0) {
-      this.nextShine -= dt;
-      if (this.nextShine > 0) return;
-      const n = this.menu.count;
-      let pick = Math.floor(Math.random() * n);
-      if (pick === this.lastShine && n > 1) pick = (pick + 1) % n;
-      this.shineButton = this.lastShine = pick;
-      this.shineTime = 0;
-      const r = this.menu.rowRect(pick);
-      this.shineMask.clear().rect(r.x + 1, r.y + 1, r.w - 2, r.h - 2).fill({ color: 0xffffff });
-    }
-    this.shineTime += dt;
-    const p = this.shineTime / TITLE.SHINE_TIME;
-    if (p >= 1) {
-      this.shineButton = -1;
-      this.nextShine = rnd(TITLE.SHINE_EVERY);
-      return;
-    }
-    // Eased so it lingers a little in the middle; brightest there.
-    const e = 0.5 - 0.5 * Math.cos(p * Math.PI);
-    const r = this.menu.rowRect(this.shineButton);
-    const bw = TITLE.SHINE_WIDTH;
-    const sl = TITLE.SHINE_SLANT;
-    const x = Math.round(r.x - bw - sl + (r.w + bw + 2 * sl) * e);
-    const alpha = TITLE.SHINE_ALPHA * Math.sin(p * Math.PI);
-    g.poly([x + sl, r.y, x + sl + bw, r.y, x + bw, r.y + r.h, x, r.y + r.h]).fill({ color: 0xffffff, alpha });
-    // A thinner second streak just behind it.
-    g.poly([x + sl - 5, r.y, x + sl - 3, r.y, x - 3, r.y + r.h, x - 5, r.y + r.h]).fill({ color: 0xffffff, alpha: alpha * 0.6 });
-  }
-
-  private lastShine = -1;
-
-  /** The title's lettering glitches in short bursts, with a faint shiver in between. */
-  private animateTitleGlitch(dt: number): void {
-    const f = this.titleGlitch;
-    const rnd = (r: readonly number[]) => r[0]! + Math.random() * (r[1]! - r[0]!);
-    f.time = this.time;
-    this.nextTextBurst -= dt;
-    if (this.nextTextBurst <= 0) {
-      this.nextTextBurst = rnd(TITLE.TEXT_GLITCH_EVERY);
-      this.textBurstLeft = rnd(TITLE.TEXT_GLITCH_TIME);
-    }
-    this.textBurstLeft -= dt;
-    f.burst = this.textBurstLeft > 0 ? rnd(TITLE.TEXT_GLITCH_BURST) : 0;
-    f.idle = TITLE.TEXT_GLITCH_IDLE;
+    this.livesCounter.place(bx, y, boxW, rowH);
   }
 
   /** The background: an old dirty film that glitches now and then, mostly vertically. */
