@@ -3,7 +3,7 @@ import { Emitter } from '../../util/emitter';
 import { type GameEvents } from '../../../systems/greenZone/events';
 import type { Game } from '../../app/game';
 import type { Scene } from '../../scene/scene';
-import { AMBUSH } from '../../../config';
+import { AMBUSH, DIGESTION, FX, HUNGER } from '../../../config';
 import { ExitMarker } from '../../../entities/effects/exitMarker';
 import { MagnetRings } from '../../../entities/effects/magnetRings';
 import type { Zampano } from '../../../entities/zampano';
@@ -13,6 +13,7 @@ import type { Camera } from '../../stage/camera';
 import { gridVecToScreen } from '../../math/projection';
 import { clampLives, livesSpeed } from '../../../systems/greenZone/lives';
 import { Ambush } from '../../../systems/greenZone/ambush';
+import { nearestHideSpot } from '../../../systems/greenZone/hideSpot';
 import { Rules } from '../../../systems/greenZone/rules';
 import { Threats } from '../../../systems/greenZone/threats';
 import { GlitchFilter } from '../../render/filters/glitchFilter';
@@ -61,6 +62,8 @@ export class GameScene implements Scene {
   private readonly magnetRings = new MagnetRings();
   private time = 0;
   private endNotified = false;
+  /** The one-time tips already shown in this walk (a restart is a new scene: they show again). */
+  private readonly tipsShown = new Set<string>();
 
   constructor(
     readonly game: Game,
@@ -100,6 +103,20 @@ export class GameScene implements Scene {
     this.controls = new TouchControls(game.input);
     this.uiLayer.addChild(this.shout.root, this.controls.root, this.hud.root, this.banner.root);
     this.events.on('ambushNow', (e) => this.shout.show(e.text));
+    // The walk's loop, taught once each when it first matters: brown ground is cleaned with pee,
+    // a poop is hidden in a bush, water refills pee (hunger: in update).
+    const clean = () => this.tip('clean', this.game.input.usingTouch ? 'PEE TO CLEAN IT!' : 'PEE (SPACE) TO CLEAN IT!');
+    this.events.on('pollutionSurge', clean);
+    this.events.on('ambushLeave', clean);
+    this.events.on('poop', () => {
+      this.fx.hideSpot = null;
+      clean();
+    });
+    this.events.on('digestWarning', () => {
+      this.fx.hideSpot = nearestHideSpot(this.map, this.player.gx, this.player.gy, DIGESTION.HIDE_SEARCH);
+      this.tip('hide', 'POOP IN A BUSH!');
+    });
+    this.events.on('peeEmpty', () => this.tip('drink', 'DRINK TO REFILL PEE!'));
 
     this.events.on('levelComplete', () => {
       this.controls.setEnabled(false);
@@ -110,6 +127,13 @@ export class GameScene implements Scene {
     });
     this.events.on('attackEnd', () => this.banner.end());
     this.events.on('barkHit', () => (this.burst = Math.max(this.burst, 0.15)));
+  }
+
+  /** Shows a tip on the banner's hint line, once per walk for each `id`. */
+  private tip(id: string, text: string): void {
+    if (this.tipsShown.has(id)) return;
+    this.tipsShown.add(id);
+    this.banner.tip(text, FX.TIP_TIME);
   }
 
   // Delegates kept for the rules, threats and automation scripts.
@@ -170,6 +194,7 @@ export class GameScene implements Scene {
       if (this.rules.state === 'playing') {
         this.threats.update(dt, input);
         this.ambush?.update(dt);
+        if (this.rules.hunger.value <= HUNGER.LOW_WARNING) this.tip('eat', 'EAT TREATS!');
       }
     } else {
       this.player.setIntent(0, 0);
@@ -179,6 +204,8 @@ export class GameScene implements Scene {
     const v = this.camera.viewRect();
     const k = AMBUSH.VOICE_INSET;
     this.fx.voices.keepIn = { x: v.x + k.SIDE, y: v.y + k.TOP, w: v.w - k.SIDE * 2, h: v.h - k.TOP };
+    // The popups made with `keep` (POLLUTION SURGE!) too.
+    this.fx.popups.keepIn = this.fx.voices.keepIn;
     this.fx.update(dt);
     this.updateAttackFx(dt);
 

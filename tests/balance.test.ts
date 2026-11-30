@@ -94,12 +94,15 @@ describe('level 1 balance (bot)', () => {
     expect(r.time * PLAYER.WALK_SPEED).toBeGreaterThan(150);
     expect(r.time).toBeLessThan(110);
     expect(HUNGER.START - HUNGER.DRAIN_WALK * r.time).toBeLessThan(0);
+    // Not even on the road a player actually walks (122 tiles): about -30 hunger at the exit.
+    expect(HUNGER.START - HUNGER.DRAIN_WALK * simulate(0, 'road').time).toBeLessThan(0);
   });
 
   it('eating treats along the way keeps Zampanò alive, with few poops to clean', () => {
     // Measured with the 160 treats in groups: at 2.5 tiles of greed the spine bot eats 19 (0
-    // poops, hunger never below 44), the road bot 61 (2 poops: 61 × 3.5 / 100; never below 82).
-    // With the old 88 treats and 26 digestion it was 21 and 48 eaten, 5 and 12 poops.
+    // poops, hunger never below 22), the road bot 61 (2 poops: 61 × 3.5 / 100; never below 67,
+    // a little under the start, 70). With the old 88 treats and 26 digestion it was 21 and 48
+    // eaten, 5 and 12 poops; with 16 hunger a treat (and a start at 100), never below 44 and 82.
     for (const walker of ['spine', 'road'] as const) {
       const r = simulate(2.5, walker);
       expect(r.minHunger, walker).toBeGreaterThan(0);
@@ -116,7 +119,7 @@ describe('level 1 balance (bot)', () => {
     // tiles of greed; a dog going for any group within 5 tiles (on screen) 32.3 on the spine and
     // 18.5 on the road, eating 49 and 89 of the 160 (1 and 3 poops). The spine bot at 2.5 tiles
     // goes 82 tiles without food along the hedges (the groups keep to the open) and is still
-    // never below 44 hunger.
+    // never below 22 hunger.
     expect(simulate(2.5, 'road').fast).toBeLessThanOrEqual(30);
     for (const walker of ['spine', 'road'] as const) {
       const r = simulate(5, walker);
@@ -148,11 +151,11 @@ describe('level 1 balance (bot)', () => {
     expect(made).toBe(poops);
   });
 
-  it('still offers far more food than a walk at par time burns', () => {
-    // Hunger per treat is unchanged (16): 160 treats offer 2560, while walking for the whole
-    // par time (240 s) burns 715 and running 1085.
+  it('still offers more food than a walk at par time burns', () => {
+    // 6 hunger per treat: 160 treats offer 960, while walking for the whole par time (240 s)
+    // burns 864 (3.6 a second). It was 16 a treat (2560 offered), and hunger never mattered.
     const map = new GameMap(loadLevel(LEVEL_1));
     const offer = placeTreats(map, LEVEL_1.spawns.treats, LEVEL_1.seed).length * TREAT.HUNGER;
-    expect(offer).toBeGreaterThan(2 * HUNGER.DRAIN_RUN * LEVEL_1.parTime);
+    expect(offer).toBeGreaterThan(HUNGER.DRAIN_WALK * LEVEL_1.parTime);
   });
 });

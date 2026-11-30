@@ -15,6 +15,8 @@ interface Popup {
   pop: boolean;
   /** Kept inside `Popups.keepIn` (speech that must stay readable at the edge of the view). */
   keep: boolean;
+  /** An icon with a tag replaces the live one with the same tag (a run of pickups shows one). */
+  tag?: string;
   release: () => void;
 }
 
@@ -36,11 +38,18 @@ export class Popups extends Container {
   private readonly live: Popup[] = [];
   private readonly textPool = new Map<string, PixelText[]>();
 
-  icon(key: SpriteKey, x: number, y: number, scale = 2, life = 1.1, vy = -14): void {
+  icon(key: SpriteKey, x: number, y: number, scale = 2, life = 1.1, vy = -14, tag?: string): void {
+    if (tag !== undefined) {
+      const k = this.live.findIndex((p) => p.tag === tag);
+      if (k >= 0) {
+        this.live[k]!.release();
+        this.live.splice(k, 1);
+      }
+    }
     const s = new Sprite(textures.get(spriteName(key)));
     s.anchor.set(0.5, 1);
     this.root.addChild(s);
-    this.live.push({ obj: s, x, y, vy, life, maxLife: life, scale, pop: true, keep: false, release: () => s.destroy() });
+    this.live.push({ obj: s, x, y, vy, life, maxLife: life, scale, pop: true, keep: false, tag, release: () => s.destroy() });
   }
 
   text(str: string, x: number, y: number, style: Partial<PixelTextStyle>, life = 0.9, vy = -22, keep = false): void {

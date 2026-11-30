@@ -102,8 +102,10 @@ export class Rules {
     const activity: Activity = !player.moving ? 'idle' : player.running ? 'run' : 'walk';
     if (this.hunger.update(dt, activity)) this.loseLife();
 
-    // When the warning expires the poop is due; it happens as soon as Zampanò is free.
-    this.digestion.update(dt);
+    // When the warning expires the poop is due; it happens as soon as Zampanò is free. The
+    // warning waits while he cannot move (scared, fetching, peeing, drinking or hurt): its seconds
+    // are for finding a bush.
+    this.digestion.update(player.controllable ? dt : 0);
     if (this.digestion.due && player.state === 'free') this.doPoop();
 
     this.bladder.update(dt);

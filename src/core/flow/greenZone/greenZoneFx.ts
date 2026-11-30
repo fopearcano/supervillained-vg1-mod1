@@ -1,7 +1,7 @@
 import { Container } from 'pixi.js';
 import type { Emitter } from '../../util/emitter';
 import type { GameEvents } from '../../../systems/greenZone/events';
-import { AMBUSH, FX } from '../../../config';
+import { AMBUSH, DIGESTION, FX } from '../../../config';
 import type { Zampano } from '../../../entities/zampano';
 import type { Camera } from '../../stage/camera';
 import { BARK } from '../../../config';
@@ -38,6 +38,9 @@ export class GameFx {
   private stepTimer = 0;
   /** Returns the terrain under Zampanò for footstep particles. */
   terrainAt: (x: number, y: number) => 'water' | 'bush' | 'tall' | 'ground' = () => 'ground';
+  /** Where to hide the coming poop (grid: a bush or tall grass), pulsing while the warning lasts. */
+  hideSpot: { x: number; y: number } | null = null;
+  private hideTimer = 0;
 
   constructor(
     events: Emitter<GameEvents>,
@@ -59,7 +62,8 @@ export class GameFx {
 
     events.on('treat', (e) => {
       const p = at(e.x, e.y, 26);
-      this.popups.icon('treat', p.x, p.y - 8, 3, FX.POPUP_TIME, -10);
+      // One bone at a time: a run of treats does not stack them over the dog and his bubble.
+      this.popups.icon('treat', p.x, p.y - 8, 3, FX.POPUP_TIME, -10, 'treat');
       this.particles.burst(p.x, p.y, {
         count: 14,
         textures: ['tri', 'cross', 'ring', 'pixel'],
@@ -198,7 +202,8 @@ export class GameFx {
         gravity: 80,
         angle: [-Math.PI * 0.9, -Math.PI * 0.1],
       });
-      this.popups.text('POLLUTION SURGE!', p.x, p.y, { color: C.orange, glow: 'self' }, 1.2, -10);
+      // Kept in the view (keepIn): the surge often starts at its edge.
+      this.popups.text('POLLUTION SURGE!', p.x, p.y, { color: C.orange, glow: 'self' }, 1.2, -10, true);
       this.camera.shake(FX.SHAKE_POOP);
     });
     events.on('attackStart', () => {
@@ -279,6 +284,15 @@ export class GameFx {
     }
     // Bark sound waves `)))` travelling in the facing direction.
     this.waves.update(dt);
+    // While the poop warning lasts: rings on the nearest hiding place (a bush or tall grass).
+    if (this.hideSpot && this.bubbleState() > 0) {
+      this.hideTimer -= dt;
+      if (this.hideTimer <= 0) {
+        this.hideTimer = DIGESTION.HIDE_PULSE;
+        const g = gridToScreen(this.hideSpot.x, this.hideSpot.y);
+        this.rings.add({ x: g.x, y: g.y, radius: 1.1, t: 0, dur: 0.6, color: 0x7aff4a });
+      }
+    } else this.hideTimer = 0;
     // Rings: iso ellipses expanding to the cleaned radius (grid circle → screen ellipse).
     this.rings.update(dt);
     // Digestion warning bubble above Zampanò's head.
