@@ -23,15 +23,21 @@ const GESTURE_WORD: Record<Exclude<GestureAction, null>, string> = {
   right: 'RIGHT',
 };
 
+/** Whether a gesture's action does something now (the controls decide: no SWORD before the armour...). */
+export type GestureUsable = (action: GestureAction) => boolean;
+
 /**
  * The gesture hints over the buttons (touch only, story walks): what each right-hand gesture does
- * now, one row per bound gesture, [arrows and dots, three words], at alpha 0.55. Redrawn only
- * when the bound actions, the hand or the layout change.
+ * now, one row per bound gesture whose action is usable (rows packed), [arrows and dots, three
+ * words], at alpha 0.55. Redrawn only when the bound actions, what is usable, the hand or the
+ * layout change.
  */
 export class GestureHints extends Container {
   private readonly hintG = new Graphics();
   private readonly hintTexts: PixelText[] = [];
   private hintKey = '';
+  /** The words of the rows shown, top to bottom (read by tests/touchControls.test.ts). */
+  private shown: string[] = [];
 
   constructor() {
     super();
@@ -50,17 +56,23 @@ export class GestureHints extends Container {
     this.hintKey = '';
   }
 
-  /** Redraws the hints if the gestures' actions or the hand changed (or after invalidate). */
-  update(input: Input, mirrored: boolean, l: ButtonLayout): void {
+  /** The words of the rows shown now, top to bottom. */
+  get words(): readonly string[] {
+    return this.shown;
+  }
+
+  /** Redraws the hints if the gestures' actions, what is usable or the hand changed (or after invalidate). */
+  update(input: Input, mirrored: boolean, l: ButtonLayout, usable: GestureUsable): void {
     const ga = input.gestureActions;
-    const key = `${ga.swipeUp}|${ga.swipeDown}|${ga.doubleTap}|${mirrored}`;
+    const rows: Array<[Gesture, GestureAction]> = [
+      ['swipeUp', usable(ga.swipeUp) ? ga.swipeUp : null],
+      ['swipeDown', usable(ga.swipeDown) ? ga.swipeDown : null],
+      ['doubleTap', usable(ga.doubleTap) ? ga.doubleTap : null],
+    ];
+    const key = `${rows.map(([, act]) => act).join('|')}|${mirrored}`;
     if (key === this.hintKey) return;
     this.hintKey = key;
-    const rows: Array<[Gesture, GestureAction]> = [
-      ['swipeUp', ga.swipeUp],
-      ['swipeDown', ga.swipeDown],
-      ['doubleTap', ga.doubleTap],
-    ];
+    this.shown = [];
     const z = input.gestureZone;
     const x0 = Math.round(z.x + 6);
     const y0 = Math.round(Math.min(l.runY - l.runR, l.barkY - l.barkR) - 40);
@@ -81,13 +93,15 @@ export class GestureHints extends Container {
       }
       t.setText(GESTURE_WORD[act]);
       t.position.set(x0 + 10, y);
+      this.shown.push(GESTURE_WORD[act]);
     });
   }
 }
 
 /**
  * A short streak and the word where a gesture was made: [streak, word]. It stays at 0, 0 and
- * fades out over INPUT.GESTURE_FLASH; only gestures made after it was created show.
+ * fades out over INPUT.GESTURE_FLASH; only gestures made after it was created, and whose action
+ * is usable now, show.
  */
 export class GestureStreak extends Container {
   private readonly streak = new Graphics();
@@ -111,12 +125,13 @@ export class GestureStreak extends Container {
     return this.word;
   }
 
-  update(dt: number): void {
+  update(dt: number, usable: GestureUsable): void {
     const gst = this.input.lastGesture;
     if (gst && gst.seq !== this.streakSeq) {
+      // Dealt with even when nothing is drawn: a gesture that does nothing here leaves no streak.
       this.streakSeq = gst.seq;
       const act = this.input.gestureActions[gst.kind];
-      if (act !== null) {
+      if (act !== null && usable(act)) {
         this.streakLeft = INPUT.GESTURE_FLASH;
         this.streakFrom = { x: gst.x, y: gst.y };
         this.streakKind = gst.kind;

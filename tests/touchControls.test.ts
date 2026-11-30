@@ -81,8 +81,11 @@ vi.mock('../src/core/assets', () => ({ textures: { get: (name: string) => name }
 vi.mock('../src/core/assets/build', () => ({ runIconTexture: () => null }));
 
 /** A gesture made on the touch screen, through Input's own path (bound action + streak). */
+function gesture(input: Input, kind: 'swipeUp' | 'swipeDown' | 'doubleTap', x = 180, y = 300): void {
+  (input as unknown as { fireGesture(kind: string, x: number, y: number): void }).fireGesture(kind, x, y);
+}
 function swipeUp(input: Input, x = 180, y = 300): void {
-  (input as unknown as { fireGesture(kind: string, x: number, y: number): void }).fireGesture('swipeUp', x, y);
+  gesture(input, 'swipeUp', x, y);
 }
 
 /** Whether the controls show a gesture's streak and its word now. */
@@ -90,10 +93,24 @@ function streakShown(controls: TouchControls): boolean {
   return (controls as unknown as { streakText: { visible: boolean } }).streakText.visible;
 }
 
+/** A story walk's controls on a phone: touch seen, the controls on, as StoryControls.setControls leaves them. */
+function storyControls(opts: { knight?: boolean; run?: boolean; modes?: number } = {}): { input: Input; controls: TouchControls } {
+  const input = new Input();
+  input.usingTouch = true;
+  const controls = new TouchControls(input);
+  controls.setLayout({ peeX: 140, peeY: 380, peeR: 15, barkX: 174, barkY: 390, barkR: 19, runX: 155, runY: 350, runR: 15 }, { w: 200, h: 430, top: 70 });
+  controls.configure({ pee: false, action: 'BARK', run: opts.run ?? true, story: true, knight: opts.knight });
+  controls.setActionMode('bark', 'BARK', 0, opts.modes ?? 1);
+  controls.setEnabled(true);
+  return { input, controls };
+}
+
+/** Gestures bound to the switcher (swipe up), RUN (swipe down) and BARK (double tap). */
+const SWITCH_RUN_BARK = { swipeUp: 'switch', swipeDown: 'run', doubleTap: 'bark', run: 'hold', switcher: true, hand: 'right' } as const;
+
 describe('the streak of a gesture', () => {
   it('is drawn where a gesture is made', () => {
-    const input = new Input();
-    const controls = new TouchControls(input);
+    const { input, controls } = storyControls({ knight: true });
     controls.update();
     expect(streakShown(controls)).toBe(false);
     swipeUp(input);
@@ -102,18 +119,84 @@ describe('the streak of a gesture', () => {
   });
 
   it("is not drawn again by the next scene's controls", () => {
-    const input = new Input();
-    const before = new TouchControls(input);
+    const { input, controls: before } = storyControls({ knight: true });
     swipeUp(input);
     before.update();
     expect(streakShown(before)).toBe(true);
     // The scene changes: its controls are made anew over the same Input.
     const after = new TouchControls(input);
+    after.configure({ pee: false, action: 'BARK', story: true, knight: true });
     after.update();
     expect(streakShown(after)).toBe(false);
     // A gesture made in the new scene still shows.
     swipeUp(input, 170, 320);
     after.update();
     expect(streakShown(after)).toBe(true);
+  });
+});
+
+describe('phone controls offer only what works', () => {
+  it('before the armour: no SWORD or SHIELD hint, and a swipe up leaves no streak', () => {
+    const { input, controls } = storyControls();
+    controls.update();
+    expect(controls.hintWords).toEqual(['BARK']);
+    swipeUp(input);
+    controls.update();
+    expect(streakShown(controls)).toBe(false);
+    // The action still fires: the walk decides what it does (in Level 2 it says where the sword is).
+    expect(input.consume('strike')).toBe(true);
+    // The double tap barks, and shows it.
+    gesture(input, 'doubleTap');
+    controls.update();
+    expect(streakShown(controls)).toBe(true);
+  });
+
+  it('a knight: SWORD, SHIELD and BARK, and the swipe up shows', () => {
+    const { input, controls } = storyControls({ knight: true });
+    controls.update();
+    expect(controls.hintWords).toEqual(['SWORD', 'SHIELD', 'BARK']);
+    swipeUp(input);
+    controls.update();
+    expect(streakShown(controls)).toBe(true);
+  });
+
+  it('the hints follow the armour: configured again as a knight, the rows come back', () => {
+    const { controls } = storyControls();
+    controls.update();
+    expect(controls.hintWords).toEqual(['BARK']);
+    controls.configure({ pee: false, action: 'BARK', story: true, knight: true });
+    controls.setActionMode('bark', 'BARK', 0, 3);
+    controls.update();
+    expect(controls.hintWords).toEqual(['SWORD', 'SHIELD', 'BARK']);
+  });
+
+  it('SWITCH only with a switcher on screen, RUN only where RUN is shown', () => {
+    const one = storyControls({ knight: true, modes: 1 });
+    one.input.applyControls(SWITCH_RUN_BARK);
+    one.controls.update();
+    expect(one.controls.hintWords).toEqual(['RUN', 'BARK']);
+    const many = storyControls({ knight: true, modes: 3, run: false });
+    many.input.applyControls(SWITCH_RUN_BARK);
+    many.controls.update();
+    expect(many.controls.hintWords).toEqual(['SWITCH', 'BARK']);
+    // The switcher switched off in CONTROLS: no SWITCH either.
+    many.input.applyControls({ ...SWITCH_RUN_BARK, switcher: false });
+    many.controls.update();
+    expect(many.controls.hintWords).toEqual(['BARK']);
+  });
+
+  it('the Green Zone: no hints; a swipe up (SWORD) leaves no streak, the double tap (BARK) does', () => {
+    const input = new Input();
+    input.usingTouch = true;
+    const controls = new TouchControls(input);
+    controls.setEnabled(true);
+    controls.update();
+    expect(controls.hintWords).toEqual([]);
+    swipeUp(input);
+    controls.update();
+    expect(streakShown(controls)).toBe(false);
+    gesture(input, 'doubleTap');
+    controls.update();
+    expect(streakShown(controls)).toBe(true);
   });
 });
