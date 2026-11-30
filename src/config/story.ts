@@ -27,7 +27,7 @@ export const STORY = {
    * most) sits beside the arrow, or CAPTION_LIFT px above a target in view, unless he is within
    * CAPTION_NEAR tiles of it.
    */
-  GOAL_POINTER: { VISIBLE_TOP: 70, VISIBLE_BOTTOM: 20, EDGE: 14, TOP: 80, BOTTOM_CLEAR: 150, SIZE: 8, CAPTION_NEAR: 2.5, CAPTION_LIFT: 18, CAPTION_MAX_W: 96 },
+  GOAL_POINTER: { VISIBLE_TOP: 70, VISIBLE_BOTTOM: 20, EDGE: 14, TOP: 80, BOTTOM_CLEAR: 150, SIZE: 8, CAPTION_NEAR: 2.5, CAPTION_LIFT: 18, CAPTION_MAX_W: 112 },
   /** Sight cones: alert gained per second while seen, lost per second while hidden. */
   ALERT_GAIN: 2.2,
   ALERT_DECAY: 1.2,

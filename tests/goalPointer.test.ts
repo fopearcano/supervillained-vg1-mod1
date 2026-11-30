@@ -116,4 +116,24 @@ describe('the goal pointer (STORY.GOAL_POINTER)', () => {
       expect(cc.y + th / 2).toBeLessThanOrEqual(h - 4);
     }
   });
+
+  it("a name as wide as CAPTION_MAX_W (THE HEDGE GAP, SANTINA'S GATE, THE CHAIR LEG on one line) stays in view, off the arrow", () => {
+    // The pixel font is 8 px a character (monospace): a line holds CAPTION_MAX_W / 8 of them.
+    for (const name of ['THE HEDGE GAP', "SANTINA'S GATE", 'THE CHAIR LEG']) expect(name.length).toBeLessThanOrEqual(Math.floor(P.CAPTION_MAX_W / 8));
+    const tw = P.CAPTION_MAX_W;
+    const th = 8;
+    for (const [w, h] of VIEWS) {
+      for (let k = 0; k < 72; k++) {
+        const a = (k / 72) * Math.PI * 2;
+        const p = goalPointer(w / 2 + Math.cos(a) * h, h / 2 + Math.sin(a) * h, w, h, null);
+        const c = captionCentre(p, tw, th, w, h);
+        expect(c.x - tw / 2).toBeGreaterThanOrEqual(4);
+        expect(c.x + tw / 2).toBeLessThanOrEqual(w - 4);
+        // The arrow (SIZE px round its point) and the name's box do not meet.
+        const dx = Math.max(0, Math.abs(p.x - c.x) - tw / 2);
+        const dy = Math.max(0, Math.abs(p.y - c.y) - th / 2);
+        expect(Math.hypot(dx, dy)).toBeGreaterThan(P.SIZE);
+      }
+    }
+  });
 });
