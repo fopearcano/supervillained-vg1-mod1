@@ -92,7 +92,8 @@ sub-level), `?auto=1` (the autopilot plays the story; `&skill=0.7&ending=knight|
   + `loadLevel`), `map.ts` (runtime map: collision, pollution field, zone health, BFS distances),
   and `world/mapRenderer.ts` (chunked ground sprites + pollution overlays).
 - `levels/` — level data (`level1.ts`) and registry (`index.ts`).
-- `entities/` — `Entity` base (grid position, interpolation, view), `CharacterAnimator`,
+- `entities/` — `Entity` base: a PIXI `Container` that owns its sprites (grid position, interpolation,
+  `cullBox`; `view` returns the entity itself until the restructure's cleanup), `CharacterAnimator`,
   `Zampano`, `PropEntity`, …
 - `systems/` — gameplay rules as small, mostly pure classes (unit-tested): `greenZone/` (the walk's
   rules, threats, needs' scoring, lives, placement, events), `player/needs.ts`, `combat/`, `story/`
@@ -234,6 +235,9 @@ server, which reloads the page on every change and breaks the run.
 - Directions (`Dir8`) are screen-space names: N = up on screen.
 - Logic in fixed steps (`update(dt)`), visuals in `render(alpha)`; entities call `savePrev()` at
   the start of each step so rendering can interpolate.
+- Game objects (entities, effects, HUD pieces, widgets) extend PIXI `Container` and own their
+  sprites and graphics; never pass raw sprites between functions, and never silence a clash with a
+  Container member (`override`, `declare`): rename the member (BLUEPRINT.md, rule 3).
 - Everything visible in the world goes through the depth-sorted `objectLayer` (props, characters,
   items). Ground decals live in the map renderer / decal layer.
 - No new runtime dependencies without a note in `DECISIONS.md`. No CDN resources (offline).
