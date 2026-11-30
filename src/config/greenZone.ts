@@ -2,11 +2,15 @@
 
 export const HUNGER = {
   MAX: 100,
-  START: 100,
-  /** Drain per second by activity (scaled with PLAYER speeds: the same hunger per tile walked). */
-  DRAIN_IDLE: 1.4,
-  DRAIN_WALK: 2.98,
-  DRAIN_RUN: 4.52,
+  START: 70,
+  /**
+   * Drain per second by activity (scaled with PLAYER speeds: the same hunger per tile walked,
+   * 0.82 at a walk and 0.81 at a run). Not eating at all loses a life on the road a player walks
+   * (122 tiles: 70 - 3.6 × 27.8 < 0).
+   */
+  DRAIN_IDLE: 1.6,
+  DRAIN_WALK: 3.6,
+  DRAIN_RUN: 6.1,
   /** Hunger restored after losing a life. */
   REFILL_ON_LIFE_LOST: 50,
   /** Hunger below which the bar blinks. */
@@ -14,7 +18,8 @@ export const HUNGER = {
 } as const;
 
 export const TREAT = {
-  HUNGER: 16,
+  /** Hunger per treat: a dog has to keep eating along the way (it was 16, and hunger never mattered). */
+  HUNGER: 6,
   /**
    * Digestion per treat (DIGESTION.MAX makes a poop): one poop every ~29 treats, so eating all
    * 160 of the Green Zone makes 5 (560 / 100). It was 26, a poop every 4 treats.

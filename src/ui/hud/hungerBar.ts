@@ -1,6 +1,7 @@
 import { Container, Graphics } from 'pixi.js';
 import { C, hungerColor } from '../widgets/retro';
 import { hex } from '../../core/util/color';
+import { HUNGER } from '../../config';
 
 /**
  * The Green Zone HUD's HUNGER bar: one Graphics, repainted only when the filled width or the
@@ -28,7 +29,7 @@ export class HungerBar extends Container {
   draw(f: number, clock: number): void {
     const inner = this.hungerW - 2;
     const px = Math.round(Math.max(0, Math.min(1, f)) * inner);
-    const blink = f < 0.25 && Math.floor(clock * 4) % 2 === 0;
+    const blink = f < HUNGER.LOW_WARNING / HUNGER.MAX && Math.floor(clock * 4) % 2 === 0;
     if (px === this.lastHungerPx && blink === this.lastHungerBlink) return;
     this.lastHungerPx = px;
     this.lastHungerBlink = blink;

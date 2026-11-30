@@ -27,6 +27,7 @@ describe('hunger', () => {
 
   it('feeding is clamped to the max', () => {
     const h = new Hunger();
+    h.value = HUNGER.MAX - 1;
     h.feed(TREAT.HUNGER);
     expect(h.value).toBe(HUNGER.MAX);
   });
@@ -45,6 +46,17 @@ describe('digestion', () => {
     d.done();
     expect(d.due).toBe(false);
     expect(d.meter).toBeLessThan(DIGESTION.MAX);
+  });
+
+  it('the warning waits while the step passes no time (he cannot move)', () => {
+    const d = new Digestion();
+    expect(d.add(DIGESTION.MAX)).toBe('warning');
+    d.update(1);
+    const left = d.warningLeft;
+    for (let k = 0; k < 600; k++) expect(d.update(0)).toBe(null);
+    expect(d.warningLeft).toBe(left);
+    expect(d.warning).toBe(true);
+    expect(d.due).toBe(false);
   });
 
   it('carries overflow into a second warning', () => {
