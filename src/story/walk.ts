@@ -1,12 +1,16 @@
-import { Container, Graphics, Sprite } from 'pixi.js';
+import { Container, Sprite } from 'pixi.js';
 import { textures } from '../core/assets';
 import { spriteName, type SpriteKey } from '../core/assets/manifest';
 import { unshakeable } from '../systems/campaign/rules';
 import { type Effects } from '../systems/campaign/model';
 import { COMBAT, STORY } from '../config';
 import { Entity } from '../entities/entity';
+import { Flames } from '../entities/markers/flames';
+import { GoalMarkers } from '../entities/markers/goalMarkers';
+import { SightCones } from '../entities/markers/sightCone';
 import type { Actor, Point } from '../entities/actor';
 import { gridToScreen } from '../core/math/projection';
+import { OffscreenArrow } from '../ui/hud/offscreenArrow';
 import { C } from '../ui/retro';
 import type { GameMap } from '../systems/world/map';
 import { card, call } from './steps';
@@ -176,9 +180,9 @@ class WalkStep implements Step {
   private readonly w: WalkState = { time: 0, collected: 0, nerve: 1, thirst: 1, data: {}, complete: false, spawn: () => {} };
   private pickups: PickupEntity[] = [];
   private readonly deco = new Container();
-  private readonly cones = new Graphics();
-  private readonly ring = new Graphics();
-  private readonly arrow = new Graphics();
+  private readonly cones = new SightCones();
+  private readonly ring = new GoalMarkers();
+  private readonly arrow = new OffscreenArrow();
   private start0: Point = { x: 0, y: 0 };
   private goal: Point | null = null;
   private forward: Point = { x: 0, y: -1 };
@@ -187,7 +191,8 @@ class WalkStep implements Step {
   private scrambleT = 0;
   private scrambleSettled = false;
   private mirage: Point | null = null;
-  private fire = new Map<number, Sprite>();
+  /** The burning tiles and their flames (in the deco, after the cones and the rings). */
+  private readonly fire = new Flames();
   private fireT = 0;
   private fireOn = false;
   private passed = new Set<string>();
@@ -223,7 +228,7 @@ class WalkStep implements Step {
     for (const p of this.def.pickups ?? []) this.w.spawn(p);
     if (this.def.thirst) this.mirage = ctx.marker(this.def.thirst.mirage);
     world.decalLayer.addChild(this.deco);
-    this.deco.addChild(this.cones, this.ring);
+    this.deco.addChild(this.cones, this.ring, this.fire);
     ctx.uiLayer.addChild(this.arrow);
     ctx.hud.setObjective(this.def.objective);
     ctx.player.speedMul = this.def.speed ?? 1;
@@ -349,7 +354,7 @@ class WalkStep implements Step {
       const seen = canSee(world.map, a, p.gx, p.gy);
       a.alert = Math.max(0, Math.min(1, a.alert + (seen ? dt * STORY.ALERT_GAIN : -dt * STORY.ALERT_DECAY)));
       if (a.alert >= 1) caught = true;
-      this.drawCone(a);
+      this.cones.drawCone(a);
     }
     if (caught && this.def.caught) {
       const text = this.def.caughtText ?? 'SPOTTED!';
@@ -360,22 +365,6 @@ class WalkStep implements Step {
       if (this.def.caught === 'restart') ctx.interrupt([card(text, 'BACK TO WHERE YOU STARTED', { color: C.red, seconds: 1.6 }), call(() => this.reset(ctx))]);
       else ctx.interrupt(this.def.caught(ctx, this.w));
     }
-  }
-
-  private drawCone(a: Actor): void {
-    const s = a.sight!;
-    const g = this.cones;
-    const base = Math.atan2(a.facing.y, a.facing.x);
-    const pts: number[] = [];
-    const c0 = gridToScreen(a.gx, a.gy);
-    pts.push(c0.x, c0.y);
-    for (let k = 0; k <= 10; k++) {
-      const ang = base - s.halfAngle + (2 * s.halfAngle * k) / 10;
-      const q = gridToScreen(a.gx + Math.cos(ang) * s.range, a.gy + Math.sin(ang) * s.range);
-      pts.push(q.x, q.y);
-    }
-    const color = a.alert > 0.05 ? 0xff3030 : 0xfff060;
-    g.poly(pts).fill({ color, alpha: 0.12 + a.alert * 0.25 });
   }
 
   private updatePace(dt: number, ctx: StoryScene): void {
@@ -490,9 +479,8 @@ class WalkStep implements Step {
         this.ignite(ctx, i + di!, j + dj!);
       }
     }
-    // The frame (0-2) from the time and the flame's screen x, which is negative left of the map's
-    // centre line: the remainder is taken positive (a negative one asked for 'flame_-1').
-    for (const s of this.fire.values()) s.texture = textures.get(spriteName('flame', Math.floor((((ctx.time * 8 + s.x) % 3) + 3) % 3)));
+    // The frame (0-2) from the time and the flame's screen x (Flames.animate).
+    this.fire.animate(ctx.time);
     const p = ctx.player;
     const here = map.index(Math.floor(p.gx), Math.floor(p.gy));
     if (this.fire.has(here) && p.state !== 'hurt') {
@@ -509,11 +497,7 @@ class WalkStep implements Step {
     if (this.goal && Math.floor(this.goal.x) === i && Math.floor(this.goal.y) === j) return;
     const k = map.index(i, j);
     if (this.fire.has(k)) return;
-    const s = new Sprite(textures.get(spriteName('flame', 0)));
-    const p = gridToScreen(i + 0.5, j + 0.5);
-    s.position.set(p.x, p.y + 4);
-    this.deco.addChild(s);
-    this.fire.set(k, s);
+    this.fire.light(k, i, j);
   }
 
   private drawGoal(ctx: StoryScene): void {
@@ -522,11 +506,7 @@ class WalkStep implements Step {
     this.arrow.clear();
     const targets: Point[] = [];
     if (this.goal && !this.def.goal?.hidden) targets.push(this.goal);
-    if (this.mirage) {
-      const m = gridToScreen(this.mirage.x, this.mirage.y);
-      r.ellipse(m.x, m.y, 40, 16).fill({ color: 0x5ac8ff, alpha: 0.35 + 0.1 * Math.sin(ctx.time * 3) });
-      r.ellipse(m.x - 6, m.y - 3, 18, 5).fill({ color: 0xd8f4ff, alpha: 0.4 });
-    }
+    if (this.mirage) r.drawMirage(this.mirage, ctx.time);
     if (!targets.length && !this.goal && this.pickups.length) {
       // Point to the nearest pickup.
       const p = ctx.player;
@@ -538,32 +518,14 @@ class WalkStep implements Step {
     // the ground, so the place is always visible.
     for (const e of this.pickups) {
       if (e.def.kind !== 'spot') continue;
-      const s = gridToScreen(e.gx, e.gy);
-      const pulse = 7 + Math.sin(ctx.time * 5 + e.gx) * 1.5;
-      r.ellipse(s.x, s.y, pulse * 1.6, pulse * 0.8).stroke({ width: 1, color: 0xfff36a, alpha: 0.85 });
-      r.ellipse(s.x, s.y, pulse * 0.9, pulse * 0.45).fill({ color: 0xfff36a, alpha: 0.18 });
+      r.drawSpot(e, ctx.time);
     }
     for (const t of targets) {
       const s = gridToScreen(t.x, t.y);
-      if (t === this.goal) {
-        const pulse = 10 + Math.sin(ctx.time * 5) * 2;
-        r.ellipse(s.x, s.y, pulse * 1.6, pulse * 0.8).stroke({ width: 1, color: 0xfff36a, alpha: 0.9 });
-      }
+      if (t === this.goal) r.drawGoalRing(s, ctx.time);
       // Edge arrow when the target is off-screen.
       const cam = ctx.world!.camera;
-      const vx = s.x - (cam.x - ctx.w / 2);
-      const vy = s.y - (cam.y - ctx.h / 2);
-      if (vx < 0 || vy < 70 || vx > ctx.w || vy > ctx.h - 20) {
-        const cx = ctx.w / 2;
-        const cy = ctx.h / 2;
-        const ang = Math.atan2(vy - cy, vx - cx);
-        const ax = Math.max(14, Math.min(ctx.w - 14, cx + Math.cos(ang) * ctx.w));
-        const ay = Math.max(80, Math.min(ctx.h - 70, cy + Math.sin(ang) * ctx.h));
-        const tip = { x: ax + Math.cos(ang) * 6, y: ay + Math.sin(ang) * 6 };
-        const l = { x: ax + Math.cos(ang + 2.5) * 6, y: ay + Math.sin(ang + 2.5) * 6 };
-        const rr = { x: ax + Math.cos(ang - 2.5) * 6, y: ay + Math.sin(ang - 2.5) * 6 };
-        if (Math.floor(ctx.time * 3) % 3 !== 0) this.arrow.poly([tip.x, tip.y, l.x, l.y, rr.x, rr.y]).fill(0xfff36a);
-      }
+      this.arrow.pointAt(s, cam, ctx.w, ctx.h, ctx.time);
     }
   }
 
