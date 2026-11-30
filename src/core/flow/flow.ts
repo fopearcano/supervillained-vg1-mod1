@@ -20,7 +20,7 @@ import { PauseScene } from '../../ui/screens/pauseScene';
 import { TitleScene } from '../../ui/screens/title/titleScene';
 import { StoryFlow } from './storyFlow';
 import { BookScene } from '../../ui/screens/story/bookScene';
-import { AUDIO, TITLE } from '../../config';
+import { AUDIO, DEV, TITLE } from '../../config';
 import { TitleGlitchFilter } from '../render/filters/titleGlitchFilter';
 import { openUrl, quitApp } from '../app/native';
 import { GlossaryScene } from '../../ui/screens/glossaryScene';
@@ -29,7 +29,8 @@ import { preloadEnvironmentArt, wantedArtBank, type ArtBank } from '../assets/en
 
 /**
  * One game. Title (NEW GAME / CONTINUE / OPTIONS / QUIT) → the story, whose first scene (1.0) is
- * the Green Zone walk: Briefing → Game ⇄ Pause → Level End (CONTINUE into 1.1) / Game Over.
+ * the Green Zone walk: Briefing → Game ⇄ Pause → Level End (CONTINUE into 1.1) / Game Over; or
+ * the pause's SKIP SCENE (a development aid, DEV.SKIP_SCENE) straight into 1.1.
  * The walk's game scene stays at the bottom of the stack; the others are overlays on top of it.
  */
 export class Flow {
@@ -237,6 +238,9 @@ export class Flow {
       new PauseScene(this.game, {
         resume: () => this.resume(),
         restart: () => this.restart(),
+        // SKIP SCENE only when the walk is the story's 1.0 (not `?skip=game`). A development aid
+        // the owner removes for the final release: DEV.SKIP_SCENE (config/dev.ts).
+        skip: DEV.SKIP_SCENE && this.storyDone ? () => this.skipWalk() : undefined,
         quit: () => this.quitToTitle(),
         toggleSound: () => this.toggleSound(),
         muted: () => this.game.settings.muted,
@@ -246,6 +250,22 @@ export class Flow {
         cycleSounds: () => this.cycleSounds(),
       }),
     );
+  }
+
+  /**
+   * SKIP SCENE (a development aid, DEV.SKIP_SCENE): the walk ends as the story's 1.0 the way
+   * reaching the exit does (its coins and time go to the story, 1.0 is complete, on into 1.1),
+   * without the level end's score and without a record.
+   */
+  private skipWalk(): void {
+    const scene = this.gameScene;
+    const done = this.storyDone;
+    if (!scene || !done) return;
+    this.storyDone = null;
+    this.game.audio.stopAllLoops();
+    this.story.addWalk(scene.rules.stats.coins, scene.rules.stats.time);
+    this.game.audio.play('click');
+    this.glitch(() => done());
   }
 
   /** SOUND: ON / OFF (OPTIONS and the walk's pause menu). */

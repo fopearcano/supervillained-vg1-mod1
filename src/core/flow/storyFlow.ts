@@ -18,6 +18,7 @@ import { StoryScene } from '../../story/engine/storyScene';
 import { withNames } from '../../story/names';
 import { SupervillainedScene } from '../../ui/screens/supervillainedScene';
 import { ControlsScene } from '../../ui/screens/controlsScene';
+import { DEV } from '../../config';
 
 /**
  * Story flow: menu → level card → sub-level card → sub-level → … → the Professor's aside →
@@ -358,8 +359,9 @@ export class StoryFlow {
             this.keepTime(scene);
             this.startSub(ch, sub, true);
           }),
-        // SKIP SCENE keeps what was done in it so far.
-        skip: () => this.glitch(() => this.finishSub(ch, sub, { attempt: scene.state })),
+        // SKIP SCENE keeps what was done in it so far. A development aid the owner removes for the
+        // final release: DEV.SKIP_SCENE (config/dev.ts) false takes it out of every pause menu.
+        skip: DEV.SKIP_SCENE ? () => this.glitch(() => this.finishSub(ch, sub, { attempt: scene.state })) : undefined,
         // The book as this attempt has it (what he found in this scene included).
         book: () => this.game.scenes.push(new BookScene(this.game, scene.state, () => this.game.scenes.pop())),
         sound: () => this.game.updateSettings((s) => (s.muted = !s.muted)),

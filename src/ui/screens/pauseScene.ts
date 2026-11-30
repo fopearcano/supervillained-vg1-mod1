@@ -5,7 +5,11 @@ import { C, retroBox } from '../widgets/retro';
 import { soundItems, type SoundActions } from './soundItems';
 import { Graphics } from 'pixi.js';
 
-/** Pause menu (MENU button, Esc, or app sent to background). */
+/**
+ * The Green Zone walk's pause menu (MENU button, Esc, or app sent to background): RESUME, RESTART,
+ * SKIP SCENE (only when given: the walk played as the story's 1.0, and DEV.SKIP_SCENE), SOUND,
+ * MUSIC, SOUNDS, QUIT TO TITLE.
+ */
 export class PauseScene extends Overlay {
   private readonly box = new Graphics();
   private readonly title = big('PAUSED', C.yellow, 2);
@@ -16,6 +20,8 @@ export class PauseScene extends Overlay {
     private readonly actions: SoundActions & {
       resume: () => void;
       restart: () => void;
+      /** SKIP SCENE, a development aid (DEV.SKIP_SCENE): no row without it. */
+      skip?: () => void;
       quit: () => void;
     },
   ) {
@@ -23,6 +29,7 @@ export class PauseScene extends Overlay {
     const items: MenuItem[] = [
       { label: 'RESUME', action: actions.resume, color: C.green },
       { label: 'RESTART', action: actions.restart, color: C.yellow },
+      ...(actions.skip ? [{ label: 'SKIP SCENE', action: actions.skip, color: '#9aa4c0' }] : []),
       ...soundItems(actions, () => this.menu.refreshLabels()),
       { label: 'QUIT TO TITLE', action: actions.quit, color: C.pink },
     ];

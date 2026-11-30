@@ -71,7 +71,14 @@ async function progressChecks(page) {
     await page.keyboard.press('Enter');
     await wait(1200);
   };
+  /** The labels of the menu on top (a pause menu), a setting's row without its value ('MUSIC:'). */
+  const pauseRows = () => page.evaluate(() => window.__sv.top().menu?.rows.map((r) => r.text.content.map((t) => t.text).join('').replace(/:.*/, ':')) ?? []);
+  // The story pause: RESUME, RESTART SCENE, SKIP SCENE, MERAVIGLIA BOOK, SOUND, TEXT, CONTROLS, QUIT TO TITLE.
   const PAUSE = { RESTART: 1, SKIP: 2, QUIT: 7 };
+  const PAUSE_ROWS = ['RESUME', 'RESTART SCENE', 'SKIP SCENE', 'MERAVIGLIA BOOK', 'SOUND:', 'TEXT:', 'CONTROLS', 'QUIT TO TITLE'];
+  // The Green Zone's pause while the walk is the story's 1.0.
+  const GZ_PAUSE_ROWS = ['RESUME', 'RESTART', 'SKIP SCENE', 'SOUND:', 'MUSIC:', 'SOUNDS:', 'QUIT TO TITLE'];
+  const GZ_PAUSE = { SKIP: 2 };
 
   // A saved campaign with Commozione to spend; 6.1 fades it on entry.
   await page.evaluate(() => {
@@ -90,6 +97,12 @@ async function progressChecks(page) {
   let s = await saved();
   check(first.name === 'StoryScene' && first.meters.commozione < 40, `6.1 fades Commozione on entry (${first.meters?.commozione})`);
   check(s.meters.supervillain === 10 && !s.flags.smokeChoice, 'nothing the scene changes is saved half way through');
+  await page.keyboard.press('Escape');
+  await wait(300);
+  const rows = await pauseRows();
+  await page.keyboard.press('Escape');
+  await wait(300);
+  check(rows.join(', ') === PAUSE_ROWS.join(', '), `the story pause's rows (${rows.join(', ')})`);
 
   await pauseAndPick(PAUSE.RESTART);
   const again = await scene();
@@ -111,6 +124,44 @@ async function progressChecks(page) {
   s = await saved();
   check(s.completed.includes('6.1'), 'SKIP SCENE marks 6.1 complete');
   check(s.meters.supervillain === 18 && s.flags.smokeChoice === true && s.meters.commozione === first.meters.commozione, `SKIP SCENE keeps what was done, once (supervillain ${s.meters.supervillain}, commozione ${s.meters.commozione})`);
+
+  // The Green Zone walk as the story's 1.0 (NEW GAME): its pause has SKIP SCENE too (a
+  // development aid, DEV.SKIP_SCENE), which ends 1.0 the way reaching the exit does (the walk's
+  // coins and time go to the story) without the level end's score or a record, on into 1.1.
+  await page.evaluate(() => {
+    localStorage.clear();
+    window.__sv.flow.story.newGame();
+  });
+  await wait(900);
+  await page.keyboard.press('Enter'); // the Level 1 card
+  await wait(1400);
+  const briefing = (await scene()).name;
+  await page.keyboard.press('Enter'); // the briefing
+  await wait(700);
+  const walking = (await scene()).name;
+  await page.evaluate(() => (window.__sv.scene().rules.stats.coins = 7));
+  await page.keyboard.press('Escape');
+  await wait(300);
+  const gzRows = await pauseRows();
+  await page.keyboard.press('Escape');
+  await wait(300);
+  check(
+    briefing === 'BriefingScene' && walking === 'GameScene' && gzRows.join(', ') === GZ_PAUSE_ROWS.join(', '),
+    `the Green Zone's pause as the story's 1.0 offers SKIP SCENE (${gzRows.join(', ')})`,
+  );
+  await pauseAndPick(GZ_PAUSE.SKIP);
+  const card = (await scene()).name;
+  s = await saved();
+  check(card === 'StoryCardScene', `SKIP SCENE in the walk goes to 1.1's card, with no score in between (${card})`);
+  check(
+    s.completed.includes('1.0') && !s.completed.includes('1.1') && s.coins === 7 && s.playTime > 0.5,
+    `SKIP SCENE in the walk completes 1.0 with the walk's coins and time (completed ${s.completed.join(' ')}, coins ${s.coins}, time ${s.playTime?.toFixed?.(1)} s)`,
+  );
+  check(!(await page.evaluate(() => localStorage.getItem('supervillained:records'))), 'SKIP SCENE in the walk saves no Green Zone record');
+  await page.keyboard.press('Enter');
+  await wait(1400);
+  const next = await scene();
+  check(next.name === 'StoryScene' && next.sub === '1.1', `the story goes on into 1.1 (${next.name} ${next.sub ?? ''})`);
   await page.evaluate(() => localStorage.clear());
   return fails;
 }
@@ -167,7 +218,9 @@ async function menuChecks(page) {
   });
   await wait(900);
   await androidBack();
+  const walkRows = await page.evaluate(() => window.__sv.top().menu?.rows.map((r) => r.text.content.map((t) => t.text).join('')) ?? []);
   check((await top()) === 'PauseScene', 'Back pauses the walk');
+  check(walkRows.length > 0 && !walkRows.includes('SKIP SCENE'), `the walk outside the story (?skip=game) has no SKIP SCENE (${walkRows.join(', ')})`);
   await androidBack();
   check((await top()) === 'GameScene', 'Back resumes the walk');
   await androidBack();

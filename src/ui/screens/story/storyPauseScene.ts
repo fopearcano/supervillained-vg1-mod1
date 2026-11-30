@@ -5,7 +5,10 @@ import { Menu } from '../../widgets/menu';
 import { C, retroBox } from '../../widgets/retro';
 import { Container, Graphics } from 'pixi.js';
 
-/** Story pause menu. */
+/**
+ * Story pause menu: RESUME, RESTART SCENE, SKIP SCENE (only when given: DEV.SKIP_SCENE), MERAVIGLIA
+ * BOOK, SOUND, TEXT, CONTROLS, QUIT TO TITLE.
+ */
 export class StoryPauseScene implements Scene {
   readonly root = new Container();
   readonly pausesBelow = true;
@@ -25,7 +28,8 @@ export class StoryPauseScene implements Scene {
       textSpeed: () => void;
       textSpeedLabel: () => string;
       controls: () => void;
-      skip: () => void;
+      /** SKIP SCENE, a development aid (DEV.SKIP_SCENE): no row without it. */
+      skip?: () => void;
       menu: () => void;
     },
   ) {
@@ -33,7 +37,7 @@ export class StoryPauseScene implements Scene {
       [
         { label: 'RESUME', action: actions.resume, color: C.green },
         { label: 'RESTART SCENE', action: actions.restart, color: C.yellow },
-        { label: 'SKIP SCENE', action: actions.skip, color: '#9aa4c0' },
+        ...(actions.skip ? [{ label: 'SKIP SCENE', action: actions.skip, color: '#9aa4c0' }] : []),
         { label: 'MERAVIGLIA BOOK', action: actions.book, color: C.pink },
         {
           label: () => (actions.muted() ? 'SOUND: OFF' : 'SOUND: ON'),
