@@ -1,0 +1,154 @@
+import { ensureCharacters } from '../../core/assets/build';
+import { floorDesignForMap, paletteForChapter } from '../../core/assets/environment';
+import { ARMOURED_SKINS, costumeFor, type CharacterKey, type PlayAs, type PlayableCharacterKey } from '../../core/assets/manifest';
+import { isDreamChapter } from '../../systems/campaign/rules';
+import { dreamCostume, dreamSkin } from '../../systems/campaign/costumes';
+import { Actor, type Behavior, type Point, type Who } from '../../entities/actor';
+import type { Dir8 } from '../../core/math/projection';
+import { parseAsciiMap } from '../../systems/world/level';
+import { World } from '../../core/stage/world';
+import { STORY_MAPS, THEMES, type MapKey } from '../../content/maps/storyMaps';
+import type { StageOptions } from './context';
+import type { StoryScene } from './storyScene';
+
+const SPECIALS = new Set(['legs', 'fortune', 'falcon', 'stag']);
+
+/**
+ * The scene's isometric stage: the World built from a story map, its markers, and the script's
+ * characters on it (StoryScene delegates to it).
+ */
+export class StoryStage {
+  world: World | null = null;
+  mapKey: MapKey | null = null;
+  readonly actors = new Map<string, Actor>();
+  /** Who the player controls (`?as=`): Zampanò by default. */
+  playAs: PlayAs = 'zampano';
+
+  constructor(private readonly scene: StoryScene) {}
+
+  /** Builds the isometric stage from a story map. Zampanò wears his dream costume by default. */
+  setStage(key: MapKey, opts: StageOptions): World {
+    // The FX layers belong to the scene: take them out before the old world is destroyed.
+    this.scene.worldFx.removeFromParent();
+    this.scene.bleach = 0;
+    this.scene.visor = 0;
+    this.scene.visorStyle = 'helmet';
+    this.scene.fog = 0;
+    this.world?.destroy();
+    this.actors.clear();
+    const def = STORY_MAPS[key];
+    const level = parseAsciiMap(def.rows, { base: def.base, requireExit: false });
+    const skin = this.costume(opts.skinKey ?? (opts.skin === 'plain' ? 'zampano' : dreamSkin(this.scene.state)));
+    ensureCharactersNow([skin]);
+    const palette = paletteForChapter(this.scene.chapter.number, def.theme, THEMES[def.theme]);
+    const world = new World(level, palette, {
+      playerSkin: skin,
+      forest: true,
+      floorDesign: floorDesignForMap(this.scene.chapter.number, key, palette, level),
+    });
+    this.world = world;
+    this.mapKey = key;
+    world.fxLayer.addChild(this.scene.worldFx);
+    this.scene.worldFx.removeChildren();
+    this.scene.worldFx.addChild(this.scene.particles.root, this.scene.popups.root);
+    this.scene.stageLayer.removeChildren();
+    this.scene.stageLayer.addChild(world.root);
+    world.camera.setView(this.scene.w, this.scene.h);
+    if (opts.at) {
+      const p = this.marker(opts.at);
+      world.player.setPosition(p.x, p.y);
+    }
+    if (opts.face) world.player.face(opts.face);
+    world.snapCamera();
+    return world;
+  }
+
+  /** Grid center of a marker digit, 'S', 'E', or an explicit [x, y]. */
+  marker(m: string | Point): Point {
+    if (typeof m !== 'string') return m;
+    const lvl = this.world?.level;
+    if (!lvl) return { x: 0, y: 0 };
+    if (m === 'S') return { x: lvl.start.i + 0.5, y: lvl.start.j + 0.5 };
+    if (m === 'E') return { x: lvl.exit.i + 0.5, y: lvl.exit.j + 0.5 };
+    const p = lvl.markers[m];
+    if (!p) throw new Error(`marker ${m} missing on map ${this.mapKey}`);
+    return { x: p.i + 0.5, y: p.j + 0.5 };
+  }
+
+  /**
+   * Places a character. In the dream the cast wear their armour (`dress`), whatever the script
+   * names: `addActor('jack', 'jack', ...)` in 2.3 is Jack in arms.
+   */
+  addActor(name: string, who: Who, at: string | Point, behavior?: Behavior, face?: Dir8): Actor {
+    if (!this.world) throw new Error('addActor without a stage');
+    const key = this.dress(who);
+    if (!SPECIALS.has(key)) ensureCharactersNow([key as CharacterKey]);
+    const p = this.marker(at);
+    this.removeActor(name);
+    const a = new Actor(name, key, p.x, p.y);
+    if (behavior) a.setBehavior(behavior);
+    if (face) a.face(face);
+    this.actors.set(name, a);
+    this.world.addEntity(a);
+    return a;
+  }
+
+  actor(name: string): Actor {
+    const a = this.actors.get(name);
+    if (!a) throw new Error(`no actor ${name}`);
+    return a;
+  }
+
+  removeActor(name: string): void {
+    const a = this.actors.get(name);
+    if (!a) return;
+    this.actors.delete(name);
+    this.world?.removeEntity(a);
+  }
+
+  get player() {
+    return this.world!.player;
+  }
+
+  /**
+   * He wears armour (Zampanò's, or the armour of the dog played instead) and has been armed
+   * (the `knight` ability, 2.3): the SWORD and the SHIELD are his.
+   */
+  get knighted(): boolean {
+    const key = this.world?.player.animator.key;
+    return !!key && ARMOURED_SKINS.has(key) && this.scene.state.abilities.includes('knight');
+  }
+
+  /** The skin for one of Zampanò's costumes, for whoever is played. */
+  costume(key: PlayableCharacterKey): PlayableCharacterKey {
+    return costumeFor(this.playAs, key);
+  }
+
+  /** What a script's character wears in this scene: the cast's armour in the dream (levels 2-7). */
+  dress<K extends Who>(who: K): K | CharacterKey {
+    return dreamCostume(who, this.scene.chapter.number, this.playAs);
+  }
+
+  /**
+   * The sprite a speaker's portrait shows: in the dream, Zampanò's is the skin he wears on the stage
+   * and the cast's is their armour, as their figures are; elsewhere the plain one. Unlike `dress`,
+   * the played dog is not left out: Pierre is the armoured Sbrimbrulòn even when Sbrimbrulòn is
+   * played (his scripts place `sbrimbrulonKnight`).
+   */
+  portraitOf(key: CharacterKey): CharacterKey {
+    if (!isDreamChapter(this.scene.chapter.number)) return key;
+    if (key === 'zampano') return this.world?.player.animator.key ?? this.costume(dreamSkin(this.scene.state));
+    return dreamCostume(key, this.scene.chapter.number);
+  }
+
+  /** The scene is torn down: the world goes (the scene's FX layers were taken out first). */
+  destroy(): void {
+    this.world?.destroy();
+    this.world = null;
+  }
+}
+
+/** Generates placeholder sprites for characters right away (sheets load asynchronously). */
+function ensureCharactersNow(keys: CharacterKey[]): void {
+  void ensureCharacters(keys);
+}

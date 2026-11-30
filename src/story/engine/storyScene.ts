@@ -1,50 +1,41 @@
-import { ColorMatrixFilter, Container } from 'pixi.js';
-import { ensureCharacters } from '../../core/assets/build';
-import { floorDesignForMap, paletteForChapter } from '../../core/assets/environment';
-import { ARMOURED_SKINS, costumeFor, type CharacterKey, type PlayAs, type PlayableCharacterKey } from '../../core/assets/manifest';
-import { applyEffects, fadeCommozione, isDreamChapter } from '../../systems/campaign/rules';
-import { dreamCostume, dreamSkin } from '../../systems/campaign/costumes';
+import { Container } from 'pixi.js';
+import { type CharacterKey, type PlayAs, type PlayableCharacterKey } from '../../core/assets/manifest';
+import { fadeCommozione } from '../../systems/campaign/rules';
 import { type CampaignState, type Effects } from '../../systems/campaign/model';
 import type { ChapterDef, SubLevelDef } from '../../content/campaign/types';
 import type { Game } from '../../core/app/game';
 import type { Scene } from '../../core/scene/scene';
-import { Actor, type Behavior, type Point, type Who } from '../../entities/actor';
+import type { Actor, Behavior, Point, Who } from '../../entities/actor';
 import { Particles } from '../../entities/effects/particles';
 import { Popups } from '../../entities/effects/popups';
-import { gridToScreen, type Dir8 } from '../../core/math/projection';
+import type { Dir8 } from '../../core/math/projection';
 import { C } from '../../ui/widgets/retro';
 import { TouchControls, type ActionMode } from '../../ui/touch/touchControls';
 import { ScreenOverlay } from '../../ui/effects/screenOverlay';
 import { NoticeStack } from '../../ui/hud/noticeStack';
-import { parseAsciiMap } from '../../systems/world/level';
-import { World } from '../../core/stage/world';
-import { STORY_MAPS, THEMES, type MapKey } from '../../content/maps/storyMaps';
+import type { World } from '../../core/stage/world';
+import type { MapKey } from '../../content/maps/storyMaps';
 import { STORY } from '../../config';
 import type { Autopilot } from '../pilot/autopilot';
-import { ResumeStep, type Step } from './step';
+import type { Step } from './step';
 import { CardLayer } from '../../ui/story/cardLayer';
 import { DialogueBox } from '../../ui/story/dialogueBox';
 import { StoryHud } from '../../ui/story/storyHud';
 import type { VisorStyle } from '../../systems/story/visorSlit';
+import type { StageOptions, StoryHooks } from './context';
+import { StoryRunner } from './runner';
+import { StoryStage } from './stage';
+import { StoryControls } from './controls';
+import { StoryEffects } from './effects';
 
-export interface StoryHooks {
-  /** All steps done: the sub-level is complete. */
-  onFinished(scene: StoryScene): void;
-  onMenu(scene: StoryScene): void;
-}
+export type { StageOptions, StoryHooks } from './context';
 
-export interface StageOptions {
-  skin?: 'plain' | 'dream';
-  /** Explicit player-ready dog skin; existing chapters keep Zampanò's costumes. */
-  skinKey?: PlayableCharacterKey;
-  /** Where Zampanò starts (marker); default S. */
-  at?: string | Point;
-  face?: Dir8;
-}
-
-const SPECIALS = new Set(['legs', 'fortune', 'falcon', 'stag']);
-
-/** Runs one sub-level's script over an isometric stage (or a mini-game). */
+/**
+ * Runs one sub-level's script over an isometric stage (or a mini-game). It is the Scene the flows
+ * push and the `ctx` every step and script gets: it owns the layers, the HUD, the dialogue box,
+ * the cards and the touch controls, and delegates the step queue (engine/runner), the stage
+ * (engine/stage), the controls a step wants (engine/controls) and the effects (engine/effects).
+ */
 export class StoryScene implements Scene {
   readonly root = new Container();
   readonly pausesBelow = true;
@@ -60,14 +51,12 @@ export class StoryScene implements Scene {
   readonly popups = new Popups();
   /** The visor's bands (1.1's bucket, 2.1's helm), then the fog and flash: first in uiLayer. */
   readonly screenOverlay = new ScreenOverlay();
-  world: World | null = null;
-  mapKey: MapKey | null = null;
-  readonly actors = new Map<string, Actor>();
+  /** The World built from a story map, its markers and the script's characters. */
+  private readonly stage = new StoryStage(this);
   /** Screen-space change notices (+5 COMMOZIONE...). */
   private readonly notices: NoticeStack;
-  private queue: Step[] = [];
-  private current: Step | null = null;
-  private finished = false;
+  /** The step queue: the running step, the ones to come, the ones cutting in. */
+  private readonly runner: StoryRunner;
   w = 216;
   h = 400;
   time = 0;
@@ -82,6 +71,10 @@ export class StoryScene implements Scene {
   pilot: Autopilot | null = null;
   /** Playtest counters: how often the player had to start a walk or mini-game again. */
   readonly metrics = { restarts: 0, caught: 0, nerveBroken: 0, ran: 0, miniRetries: 0, minis: [] as string[], choices: [] as string[] };
+  /** What the joystick and the buttons do now, and what the step wanted (kept through a pause). */
+  private readonly controlModes = new StoryControls(this);
+  /** Flash, visor, fog, bleach, shake: built last, so its bleach filter is made when it was. */
+  private readonly effects = new StoryEffects(this);
 
   constructor(
     readonly game: Game,
@@ -91,6 +84,7 @@ export class StoryScene implements Scene {
     readonly sub: SubLevelDef,
     private readonly hooks: StoryHooks,
   ) {
+    this.runner = new StoryRunner(this, hooks);
     this.hud = new StoryHud(game.input);
     this.controls = new TouchControls(game.input);
     this.notices = new NoticeStack(this.uiLayer, this.hud);
@@ -106,7 +100,7 @@ export class StoryScene implements Scene {
   // ------------------------------------------------------------------ lifecycle
 
   enter(): void {
-    this.queue = this.sub.script();
+    this.runner.queue = this.sub.script();
     // The feeling fades between dream scenes: wonder and weeping have to keep filling it.
     const lost = fadeCommozione(this.state, this.chapter.number);
     if (lost && !this.restarted) this.notice(`-${lost} COMMOZIONE: THE FEELING FADES`, '#9aa4c0', 2.5);
@@ -114,8 +108,7 @@ export class StoryScene implements Scene {
   }
 
   exit(): void {
-    this.current?.stop?.(this);
-    this.current = null;
+    this.runner.stop();
     // The MENU button belongs to Input (shared): off until the next HUD turns it on.
     this.hud.setMenuEnabled(false);
     // The FX layers are the scene's, not the world's: freed here (world.destroy skips them).
@@ -123,8 +116,7 @@ export class StoryScene implements Scene {
     this.popups.destroy();
     this.worldFx.destroy({ children: true });
     if (this.pilot) this.game.input.override = null;
-    this.world?.destroy();
-    this.world = null;
+    this.stage.destroy();
   }
 
   resize(w: number, h: number): void {
@@ -140,88 +132,49 @@ export class StoryScene implements Scene {
     );
   }
 
-  // ------------------------------------------------------------------ steps
+  // ------------------------------------------------------------------ steps (engine/runner)
+
+  /** The running step (null between steps). The scripts read it on the scene (playtest.mjs...). */
+  private get current(): Step | null {
+    return this.runner.current;
+  }
 
   private next(): void {
-    this.current?.stop?.(this);
-    this.current = null;
-    this.game.input.clearPending();
-    this.world?.player.setIntent(0, 0);
-    const step = this.queue.shift();
-    if (!step) {
-      if (!this.finished) {
-        this.finished = true;
-        this.hooks.onFinished(this);
-      }
-      return;
-    }
-    this.current = step;
-    step.start(this);
+    this.runner.next();
   }
 
   /** Runs `steps` now, then resumes the current step. */
   interrupt(steps: Step[]): void {
-    const cur = this.current;
-    this.current = null;
-    this.setControls(false);
-    this.queue.unshift(...steps, ...(cur ? [new ResumeStep(cur)] : []));
-    this.next();
+    this.runner.interrupt(steps);
   }
 
   /** Inserts steps to run right after the current one. */
   insert(steps: Step[]): void {
-    this.queue.unshift(...steps);
+    this.runner.insert(steps);
   }
 
-  // ------------------------------------------------------------------ stage
+  // ------------------------------------------------------------------ stage (engine/stage)
+
+  get world(): World | null {
+    return this.stage.world;
+  }
+
+  get mapKey(): MapKey | null {
+    return this.stage.mapKey;
+  }
+
+  get actors(): Map<string, Actor> {
+    return this.stage.actors;
+  }
 
   /** Builds the isometric stage from a story map. Zampanò wears his dream costume by default. */
   setStage(key: MapKey, opts: StageOptions = {}): World {
-    // The FX layers belong to the scene: take them out before the old world is destroyed.
-    this.worldFx.removeFromParent();
-    this.bleach = 0;
-    this.visor = 0;
-    this.visorStyle = 'helmet';
-    this.fog = 0;
-    this.world?.destroy();
-    this.actors.clear();
-    const def = STORY_MAPS[key];
-    const level = parseAsciiMap(def.rows, { base: def.base, requireExit: false });
-    const skin = this.costume(opts.skinKey ?? (opts.skin === 'plain' ? 'zampano' : dreamSkin(this.state)));
-    ensureCharactersNow([skin]);
-    const palette = paletteForChapter(this.chapter.number, def.theme, THEMES[def.theme]);
-    const world = new World(level, palette, {
-      playerSkin: skin,
-      forest: true,
-      floorDesign: floorDesignForMap(this.chapter.number, key, palette, level),
-    });
-    this.world = world;
-    this.mapKey = key;
-    world.fxLayer.addChild(this.worldFx);
-    this.worldFx.removeChildren();
-    this.worldFx.addChild(this.particles.root, this.popups.root);
-    this.stageLayer.removeChildren();
-    this.stageLayer.addChild(world.root);
-    world.camera.setView(this.w, this.h);
-    if (opts.at) {
-      const p = this.marker(opts.at);
-      world.player.setPosition(p.x, p.y);
-    }
-    if (opts.face) world.player.face(opts.face);
-    world.snapCamera();
-    return world;
+    return this.stage.setStage(key, opts);
   }
 
   /** Grid center of a marker digit, 'S', 'E', or an explicit [x, y]. */
   marker(m: string | Point): Point {
-    if (typeof m !== 'string') return m;
-    const lvl = this.world?.level;
-    if (!lvl) return { x: 0, y: 0 };
-    if (m === 'S') return { x: lvl.start.i + 0.5, y: lvl.start.j + 0.5 };
-    if (m === 'E') return { x: lvl.exit.i + 0.5, y: lvl.exit.j + 0.5 };
-    const p = lvl.markers[m];
-    if (!p) throw new Error(`marker ${m} missing on map ${this.mapKey}`);
-    return { x: p.i + 0.5, y: p.j + 0.5 };
+    return this.stage.marker(m);
   }
 
   /**
@@ -229,34 +182,19 @@ export class StoryScene implements Scene {
    * names: `addActor('jack', 'jack', ...)` in 2.3 is Jack in arms.
    */
   addActor(name: string, who: Who, at: string | Point, behavior?: Behavior, face?: Dir8): Actor {
-    if (!this.world) throw new Error('addActor without a stage');
-    const key = this.dress(who);
-    if (!SPECIALS.has(key)) ensureCharactersNow([key as CharacterKey]);
-    const p = this.marker(at);
-    this.removeActor(name);
-    const a = new Actor(name, key, p.x, p.y);
-    if (behavior) a.setBehavior(behavior);
-    if (face) a.face(face);
-    this.actors.set(name, a);
-    this.world.addEntity(a);
-    return a;
+    return this.stage.addActor(name, who, at, behavior, face);
   }
 
   actor(name: string): Actor {
-    const a = this.actors.get(name);
-    if (!a) throw new Error(`no actor ${name}`);
-    return a;
+    return this.stage.actor(name);
   }
 
   removeActor(name: string): void {
-    const a = this.actors.get(name);
-    if (!a) return;
-    this.actors.delete(name);
-    this.world?.removeEntity(a);
+    this.stage.removeActor(name);
   }
 
   get player() {
-    return this.world!.player;
+    return this.stage.player;
   }
 
   /**
@@ -264,34 +202,36 @@ export class StoryScene implements Scene {
    * (the `knight` ability, 2.3): the SWORD and the SHIELD are his.
    */
   get knighted(): boolean {
-    const key = this.world?.player.animator.key;
-    return !!key && ARMOURED_SKINS.has(key) && this.state.abilities.includes('knight');
+    return this.stage.knighted;
   }
 
   /** Who the player controls (`?as=`): Zampanò by default. */
-  playAs: PlayAs = 'zampano';
+  get playAs(): PlayAs {
+    return this.stage.playAs;
+  }
+  set playAs(v: PlayAs) {
+    this.stage.playAs = v;
+  }
 
   /** The skin for one of Zampanò's costumes, for whoever is played. */
   costume(key: PlayableCharacterKey): PlayableCharacterKey {
-    return costumeFor(this.playAs, key);
+    return this.stage.costume(key);
   }
 
   /** What a script's character wears in this scene: the cast's armour in the dream (levels 2-7). */
   dress<K extends Who>(who: K): K | CharacterKey {
-    return dreamCostume(who, this.chapter.number, this.playAs);
+    return this.stage.dress(who);
   }
 
   /**
-   * The sprite a speaker's portrait shows: in the dream, Zampanò's is the skin he wears on the stage
-   * and the cast's is their armour, as their figures are; elsewhere the plain one. Unlike `dress`,
-   * the played dog is not left out: Pierre is the armoured Sbrimbrulòn even when Sbrimbrulòn is
-   * played (his scripts place `sbrimbrulonKnight`).
+   * The sprite a speaker's portrait shows: in the dream, Zampanò's is the skin he wears on the
+   * stage and the cast's is their armour, as their figures are; elsewhere the plain one.
    */
   portraitOf(key: CharacterKey): CharacterKey {
-    if (!isDreamChapter(this.chapter.number)) return key;
-    if (key === 'zampano') return this.world?.player.animator.key ?? this.costume(dreamSkin(this.state));
-    return dreamCostume(key, this.chapter.number);
+    return this.stage.portraitOf(key);
   }
+
+  // ------------------------------------------------------------------ controls (engine/controls)
 
   /**
    * Lets the joystick / action button (and RUN, unless walking pace only) drive Zampanò.
@@ -299,80 +239,52 @@ export class StoryScene implements Scene {
    * `fight`: start on the SWORD (knights) or BARK.
    */
   setControls(on: boolean, action = 'BARK', run = true, opts: { own?: boolean; fight?: boolean; keepMode?: boolean } = {}): void {
-    this.controlsWanted = on;
-    this.controlsAction = action;
-    this.controlsRun = run;
-    this.controlsOpts = opts;
-    this.controls.configure({ pee: false, action, run, story: true });
-    const modes: ActionMode[] = [];
-    if (opts.own || action !== 'BARK') modes.push('scene');
-    modes.push('bark');
-    if (this.knighted) modes.push('sword', 'shield');
-    this.actionModes = modes;
-    const keep = opts.keepMode && modes.includes(this.actionMode);
-    this.setActionMode(keep ? this.actionMode : opts.fight ? (this.knighted ? 'sword' : 'bark') : modes[0]!);
-    this.controls.setEnabled(on);
-    if (!on) {
-      this.game.input.joystick.active = false;
-      this.world?.player.setIntent(0, 0);
-    }
+    this.controlModes.setControls(on, action, run, opts);
   }
 
-  private controlsWanted = false;
-  private controlsAction = 'BARK';
-  private controlsRun = true;
-  private controlsOpts: { own?: boolean; fight?: boolean } = {};
+  /** What the last setControls asked for (scripts/playtest.mjs checks it on every frame of a walk). */
+  get controlsWanted(): boolean {
+    return this.controlModes.controlsWanted;
+  }
+
   /** What the action button can do in this walk, and what it does now (the switcher cycles). */
-  actionModes: ActionMode[] = ['bark'];
-  actionMode: ActionMode = 'bark';
+  get actionModes(): ActionMode[] {
+    return this.controlModes.actionModes;
+  }
+  get actionMode(): ActionMode {
+    return this.controlModes.actionMode;
+  }
 
   setActionMode(mode: ActionMode): void {
-    if (!this.actionModes.includes(mode)) return;
-    this.actionMode = mode;
-    const label = mode === 'scene' ? this.controlsAction : mode === 'bark' ? 'BARK' : mode === 'sword' ? 'SWORD' : 'SHIELD';
-    this.controls.setActionMode(mode, label, this.actionModes.indexOf(mode), this.actionModes.length);
+    this.controlModes.setActionMode(mode);
   }
 
   /** The switcher (button, Q / Tab, or a gesture): the action button's next mode. */
   cycleActionMode(): void {
-    const m = this.actionModes;
-    if (m.length < 2) return;
-    this.setActionMode(m[(m.indexOf(this.actionMode) + 1) % m.length]!);
-    this.game.audio.play('click');
-    // Without the touch buttons on screen, say it.
-    if (!this.game.input.usingTouch) {
-      const label = this.actionMode === 'scene' ? this.controlsAction : this.actionMode.toUpperCase();
-      this.notice(`J: ${label}`, '#9ad8ff');
-    }
+    this.controlModes.cycleActionMode();
   }
 
   /** Pause menu opened: freeze input without forgetting what the step wanted. */
   suspendControls(): void {
-    this.controls.setEnabled(false);
-    this.game.input.joystick.active = false;
-    this.world?.player.setIntent(0, 0);
-    this.hud.setMenuEnabled(false);
+    this.controlModes.suspendControls();
   }
 
   resumeAfterPause(): void {
-    this.game.input.clearPending();
-    this.hud.setMenuEnabled(true);
-    if (this.controlsWanted) this.setControls(true, this.controlsAction, this.controlsRun, { ...this.controlsOpts, keepMode: true });
+    this.controlModes.resumeAfterPause();
   }
 
   requestMenu(): void {
     this.hooks.onMenu(this);
   }
 
-  // ------------------------------------------------------------------ effects & feedback
+  // ------------------------------------------------------------------ effects & feedback (engine/effects)
 
   /**
    * Applies campaign effects to this attempt and shows what changed. They are saved with the
    * campaign when the scene is finished (story/storyFlow.ts), never half way through.
    */
   apply(fx: Effects): void {
-    const changes = applyEffects(this.state, fx);
-    changes.forEach((c, k) => this.notice(c.label, c.positive ? C.green : C.red, k * 0.25));
+    this.effects.apply(fx);
   }
 
   notice(text: string, color: string = C.yellow, delay = 0): void {
@@ -381,12 +293,11 @@ export class StoryScene implements Scene {
 
   /** A text popup above a world position (grid). */
   say(text: string, at: Point, color: string = C.white): void {
-    const s = gridToScreen(at.x, at.y);
-    this.popups.text(text, s.x, s.y - 40, { color, glow: 'self', glowAlpha: 0.3, align: 'center', maxWidth: Math.min(150, this.w - 24) }, 1.2, -16, true);
+    this.effects.say(text, at, color);
   }
 
   flash(color = 0xffffff, alpha = 0.9): void {
-    this.screenOverlay.flash(color, alpha);
+    this.effects.flash(color, alpha);
   }
 
   /**
@@ -395,42 +306,34 @@ export class StoryScene implements Scene {
    * by the screen overlay, which draws them.
    */
   get visor(): number {
-    return this.screenOverlay.visor;
+    return this.effects.visor;
   }
   set visor(v: number) {
-    this.screenOverlay.visor = v;
+    this.effects.visor = v;
   }
   get visorStyle(): VisorStyle {
-    return this.screenOverlay.visorStyle;
+    return this.effects.visorStyle;
   }
   set visorStyle(v: VisorStyle) {
-    this.screenOverlay.visorStyle = v;
+    this.effects.visorStyle = v;
   }
   /** 7.4: smoke (0 = clear, 1 = only a small circle around Zampanò is visible). */
   get fog(): number {
-    return this.screenOverlay.fog;
+    return this.effects.fog;
   }
   set fog(v: number) {
-    this.screenOverlay.fog = v;
+    this.effects.fog = v;
   }
   /**
    * 6.4: the desert bleaching the drawing (0 = normal colour, 1 = grey; negative = more saturated,
    * 7.1's city). The fx layer keeps its colour.
    */
   set bleach(v: number) {
-    if (!this.world) return;
-    if (Math.abs(v) <= 0.001) {
-      for (const l of [this.world.mapRenderer.root, this.world.decalLayer, this.world.objectLayer]) l.filters = [];
-      return;
-    }
-    this.bleachFilter.reset();
-    this.bleachFilter.saturate(-Math.max(-1, Math.min(1, v)), false);
-    for (const l of [this.world.mapRenderer.root, this.world.decalLayer, this.world.objectLayer]) if (l.filters?.[0] !== this.bleachFilter) l.filters = [this.bleachFilter];
+    this.effects.bleach = v;
   }
-  private readonly bleachFilter = new ColorMatrixFilter();
 
   shake(amount: number): void {
-    this.world?.camera.shake(amount);
+    this.effects.shake(amount);
   }
 
   // ------------------------------------------------------------------ loop
@@ -486,7 +389,7 @@ export class StoryScene implements Scene {
 
   /** Automation (story smoke test): ends the current step at once and starts the next. */
   debugSkip(): void {
-    if (this.current && !this.finished) this.next();
+    this.runner.debugSkip();
   }
 
   /** Debug summary for automation. */
@@ -494,18 +397,13 @@ export class StoryScene implements Scene {
     const p = this.world?.player;
     return {
       sub: this.sub.id,
-      finished: this.finished,
+      finished: this.runner.finished,
       time: +this.time.toFixed(2),
       metrics: this.metrics,
       step: this.current?.constructor.name ?? null,
-      queue: this.queue.length,
+      queue: this.runner.queue.length,
       player: p ? { gx: +p.gx.toFixed(2), gy: +p.gy.toFixed(2) } : null,
       meters: { ...this.state.meters },
     };
   }
-}
-
-/** Generates placeholder sprites for characters right away (sheets load asynchronously). */
-function ensureCharactersNow(keys: CharacterKey[]): void {
-  void ensureCharacters(keys);
 }
