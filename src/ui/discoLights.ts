@@ -1,7 +1,7 @@
 import { Container, Graphics } from 'pixi.js';
 import { TITLE } from '../config';
-import { Rng } from '../core/rng';
-import { hex } from './retro';
+import { Rng } from '../core/util/rng';
+import { hex } from '../core/util/color';
 
 const D = TITLE.DISCO;
 

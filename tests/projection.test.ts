@@ -13,7 +13,7 @@ import {
   screenDirToGrid,
   screenToGrid,
   DIRS8,
-} from '../src/iso/projection';
+} from '../src/core/math/projection';
 
 describe('grid <-> screen projection', () => {
   it('projects the tile corners of a 2:1 diamond', () => {

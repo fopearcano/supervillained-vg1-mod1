@@ -2,8 +2,8 @@ import { Container, Sprite } from 'pixi.js';
 import { textures } from '../core/assets';
 import { animationDuration, animationFrame } from '../assets/animationTiming';
 import { CHARACTERS, textureName, type AnimDef, type AnimName, type CharacterKey } from '../assets/manifest';
-import type { Rect, Sortable } from '../iso/depth';
-import { gridToScreen, type Dir8 } from '../iso/projection';
+import type { Rect, Sortable } from '../core/math/depth';
+import { gridToScreen, type Dir8 } from '../core/math/projection';
 
 let nextId = 1;
 

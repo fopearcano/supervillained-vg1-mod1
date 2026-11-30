@@ -3,43 +3,7 @@
  * Works on a Uint32Array view of an ImageData (ABGR little-endian), so it is fast even on phones.
  */
 
-export type Color = number;
-
-const parseCache = new Map<string, number>();
-
-/** Packs '#rrggbb' (+ alpha 0..255) into the ImageData's native ABGR uint32. */
-export function rgba(hex: string, a = 255): Color {
-  const key = hex + a;
-  const hit = parseCache.get(key);
-  if (hit !== undefined) return hit;
-  const h = hex.replace('#', '');
-  const r = parseInt(h.slice(0, 2), 16);
-  const g = parseInt(h.slice(2, 4), 16);
-  const b = parseInt(h.slice(4, 6), 16);
-  const c = ((a & 255) << 24) | (b << 16) | (g << 8) | r;
-  const out = c >>> 0;
-  parseCache.set(key, out);
-  return out;
-}
-
-export const CLEAR: Color = 0;
-
-/** Mixes two '#rrggbb' colors (t = 0 -> a, 1 -> b). */
-export function mixHex(a: string, b: string, t: number): string {
-  const pa = parseInt(a.slice(1), 16);
-  const pb = parseInt(b.slice(1), 16);
-  const ch = (shift: number) => {
-    const x = (pa >> shift) & 255;
-    const y = (pb >> shift) & 255;
-    return Math.round(x + (y - x) * t);
-  };
-  const v = (ch(16) << 16) | (ch(8) << 8) | ch(0);
-  return '#' + v.toString(16).padStart(6, '0');
-}
-
-export function alphaOf(c: Color): number {
-  return (c >>> 24) & 255;
-}
+import { alphaOf, type Color } from '../util/color';
 
 export class PixelBuffer {
   readonly w: number;

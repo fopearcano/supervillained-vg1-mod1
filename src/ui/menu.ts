@@ -1,7 +1,8 @@
 import { Container, Graphics } from 'pixi.js';
 import type { Input } from '../core/input';
 import { PixelText } from './pixelText';
-import { C, frameRect, hex } from './retro';
+import { C, frameRect } from './retro';
+import { hex } from '../core/util/color';
 
 export interface MenuItem {
   label: string | (() => string);

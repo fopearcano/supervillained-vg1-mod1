@@ -4,7 +4,7 @@ import type { Game } from '../core/game';
 import type { Scene } from '../core/scene';
 import { animationFrame } from '../assets/animationTiming';
 import { CHARACTERS, textureName, type AnimName, type CharacterKey } from '../assets/manifest';
-import { DIRS8, type Dir8 } from '../iso/projection';
+import { DIRS8, type Dir8 } from '../core/math/projection';
 import { PixelText } from '../ui/pixelText';
 
 /** Show every runtime facing, clockwise from the back view, including the four diagonals. */

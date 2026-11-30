@@ -2,7 +2,7 @@ import { Sprite } from 'pixi.js';
 import { textures } from '../core/assets';
 import { spriteName } from '../assets/manifest';
 import { BAGNASKIZ, BALL, CAT } from '../config';
-import { dirFromGridVector } from '../iso/projection';
+import { dirFromGridVector } from '../core/math/projection';
 import { fleeDirection } from '../systems/threatLogic';
 import type { GameMap } from '../world/map';
 import { CharacterAnimator, Entity } from './entity';

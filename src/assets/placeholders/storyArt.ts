@@ -1,7 +1,8 @@
-import { hash2 } from '../../core/rng';
-import { TH, TW, insideDiamond } from '../../iso/projection';
+import { hash2 } from '../../core/util/rng';
+import { TH, TW, insideDiamond } from '../../core/math/projection';
 import type { Palette, Swatch } from '../../world/level';
-import { PixelBuffer, mixHex, rgba } from './pixel';
+import { PixelBuffer } from '../../core/assets/pixelBuffer';
+import { mixHex, rgba } from '../../core/util/color';
 
 /**
  * Placeholder art for the story campaign: extra ground tiles, story props (colored by the zone

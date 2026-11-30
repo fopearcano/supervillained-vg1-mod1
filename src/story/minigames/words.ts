@@ -1,7 +1,8 @@
 import { Graphics } from 'pixi.js';
 import type { Input } from '../../core/input';
 import { PixelText } from '../../ui/pixelText';
-import { C, frameRect, hex } from '../../ui/retro';
+import { C, frameRect } from '../../ui/retro';
+import { hex } from '../../core/util/color';
 import { STORY } from '../../config';
 import type { Autopilot } from '../autopilot';
 import type { StoryScene } from '../storyScene';

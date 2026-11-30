@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CHARACTERS, GEAR_FIT, SHEET_DIRS, SPRITES, headFit, type CharacterKey } from '../src/assets/manifest';
-import { alphaOf, type PixelBuffer } from '../src/assets/placeholders/pixel';
+import { alphaOf } from '../src/core/util/color';
+import { type PixelBuffer } from '../src/core/assets/pixelBuffer';
 import { drawBigHelm, drawSandBucket } from '../src/assets/placeholders/headGear';
 import { STORY } from '../src/config';
 import { TIP, wornPose, type WornInput } from '../src/story/headGearPose';

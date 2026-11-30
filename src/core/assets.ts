@@ -1,5 +1,5 @@
 import { Assets, Rectangle, Texture, TextureSource } from 'pixi.js';
-import { PixelBuffer } from '../assets/placeholders/pixel';
+import { PixelBuffer } from './assets/pixelBuffer';
 
 /**
  * Texture registry + atlas packer.

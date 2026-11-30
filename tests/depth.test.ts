@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { compareDepth, occludes, sortByDepth, type Sortable } from '../src/iso/depth';
+import { compareDepth, occludes, sortByDepth, type Sortable } from '../src/core/math/depth';
 
 const obj = (id: number, gx: number, gy: number, depthBias = 0): Sortable => ({ id, gx, gy, depthBias });
 

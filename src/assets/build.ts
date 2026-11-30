@@ -1,5 +1,5 @@
 import { packAtlas, subTexture, textures, tryLoadTexture, type AtlasEntry } from '../core/assets';
-import { DIRS8, TW } from '../iso/projection';
+import { DIRS8, TW } from '../core/math/projection';
 import type { Palette } from '../world/level';
 import type { Texture, TextureSource } from 'pixi.js';
 import { drawCritter, drawShadow, poseFor } from './placeholders/critters';
@@ -9,7 +9,7 @@ import { drawSpecial, drawStoryProp, drawStoryTile } from './placeholders/storyA
 import * as items from './placeholders/items';
 import * as props from './placeholders/props';
 import * as tiles from './placeholders/tiles';
-import type { PixelBuffer } from './placeholders/pixel';
+import type { PixelBuffer } from '../core/assets/pixelBuffer';
 import { environmentArtBank, preloadEnvironmentArt, withEnvironmentArt, type ArtBank } from './environment';
 import {
   CHARACTERS,

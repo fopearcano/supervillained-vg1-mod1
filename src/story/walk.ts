@@ -5,7 +5,7 @@ import { unshakeable, type Effects } from '../campaign/state';
 import { COMBAT, STORY } from '../config';
 import { Entity } from '../entities/entity';
 import type { Actor, Point } from '../entities/actor';
-import { gridToScreen } from '../iso/projection';
+import { gridToScreen } from '../core/math/projection';
 import { C } from '../ui/retro';
 import type { GameMap } from '../world/map';
 import { card, call } from './steps';

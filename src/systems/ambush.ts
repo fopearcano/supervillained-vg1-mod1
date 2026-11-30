@@ -1,9 +1,9 @@
 import { AMBUSH } from '../config';
-import { Rng } from '../core/rng';
+import { Rng } from '../core/util/rng';
 import { animationDuration } from '../assets/animationTiming';
 import { CHARACTERS, type CharacterKey } from '../assets/manifest';
 import { Actor } from '../entities/actor';
-import { screenToGrid } from '../iso/projection';
+import { screenToGrid } from '../core/math/projection';
 import type { AmbushSettings } from '../world/level';
 import { AmbushDirector, type AmbushSignal } from './ambushLogic';
 import { offscreenEntry, standsAt, type Entry, type Point } from './ambushEntry';

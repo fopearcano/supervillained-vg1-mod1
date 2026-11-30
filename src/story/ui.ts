@@ -6,7 +6,8 @@ import type { Input } from '../core/input';
 import { spriteName, textureName, CHARACTERS, type CharacterKey } from '../assets/manifest';
 import type { CampaignState } from '../campaign/state';
 import { PixelText } from '../ui/pixelText';
-import { C, frameRect, hex, retroBox } from '../ui/retro';
+import { C, frameRect, retroBox } from '../ui/retro';
+import { hex } from '../core/util/color';
 import { withOldWords } from './names';
 
 /** Speaker names, colors and portraits. */

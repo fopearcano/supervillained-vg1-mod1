@@ -2,7 +2,7 @@ import { Graphics } from 'pixi.js';
 import type { Effects } from '../campaign/state';
 import { COMBAT } from '../config';
 import type { Actor, Behavior, Point } from '../entities/actor';
-import { dirFromGridVector, dirToGridVector, gridToScreen } from '../iso/projection';
+import { dirFromGridVector, dirToGridVector, gridToScreen } from '../core/math/projection';
 import { damageFoe, inArc, isOpen, newFoe, shieldBlocks, staggerFoe, stepFoe } from '../systems/combat';
 import { C } from '../ui/retro';
 import { call, card } from './steps';

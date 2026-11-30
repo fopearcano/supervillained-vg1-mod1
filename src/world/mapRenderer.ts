@@ -1,13 +1,14 @@
 import { Container, Sprite } from 'pixi.js';
 import { textures } from '../core/assets';
-import { hash2 } from '../core/rng';
+import { hash2 } from '../core/util/rng';
 import { POLLUTION } from '../config';
 import { TILE_VARIANTS } from '../assets/manifest';
-import { TH, TW, gridToScreen } from '../iso/projection';
-import type { Rect } from '../iso/depth';
+import { TH, TW, gridToScreen } from '../core/math/projection';
+import type { Rect } from '../core/math/depth';
 import type { GameMap } from './map';
 import { Ground } from './tiles';
 import { floorFrameForGround, type FloorDesign } from '../assets/environment';
+import { lerpColor } from '../core/util/color';
 
 const CHUNK = 8;
 
@@ -250,16 +251,4 @@ export class MapRenderer {
     }
     if (!ov.dirt && !ov.fresh) this.overlays.delete(k);
   }
-}
-
-function lerpColor(a: number, b: number, t: number): number {
-  const ar = (a >> 16) & 255;
-  const ag = (a >> 8) & 255;
-  const ab = a & 255;
-  const br = (b >> 16) & 255;
-  const bg = (b >> 8) & 255;
-  const bb = b & 255;
-  return (
-    (Math.round(ar + (br - ar) * t) << 16) | (Math.round(ag + (bg - ag) * t) << 8) | Math.round(ab + (bb - ab) * t)
-  );
 }

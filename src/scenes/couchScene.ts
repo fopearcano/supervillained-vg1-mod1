@@ -10,7 +10,8 @@ import { LEVELS } from '../levels';
 import { formatScore, formatTime } from '../systems/scoring';
 import { bold, drawCardButton, drawPaperCard, FADED, INK, textH, textW } from '../ui/card';
 import { PixelText } from '../ui/pixelText';
-import { C, frameRect, hex } from '../ui/retro';
+import { C, frameRect } from '../ui/retro';
+import { hex } from '../core/util/color';
 
 const ORANGE_INK = '#b85a00';
 const METERS: Array<{ key: MeterKey; label: string; color: number }> = [

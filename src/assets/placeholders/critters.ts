@@ -1,6 +1,7 @@
-import { dirToScreenVector, type Dir8 } from '../../iso/projection';
+import { dirToScreenVector, type Dir8 } from '../../core/math/projection';
 import type { AnimName } from '../manifest';
-import { PixelBuffer, rgba } from './pixel';
+import { PixelBuffer } from '../../core/assets/pixelBuffer';
+import { rgba } from '../../core/util/color';
 
 /**
  * Parametric quadruped drawer used for every placeholder animal (Zampanò, Bagnaskiz, cats).

@@ -1,6 +1,6 @@
 import type { Point } from '../../entities/actor';
 import type { PropEntity } from '../../entities/prop';
-import { gridToScreen } from '../../iso/projection';
+import { gridToScreen } from '../../core/math/projection';
 import { ask, branch, call, card, flash, fx, move, prof, say, shake, sound, wait } from '../../story/steps';
 import type { StoryScene } from '../../story/storyScene';
 import { walk, type Pickup } from '../../story/walk';

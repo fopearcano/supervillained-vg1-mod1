@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { AMBUSH } from '../src/config';
-import { Rng } from '../src/core/rng';
+import { Rng } from '../src/core/util/rng';
 import { LEVEL_1 } from '../src/levels/level1';
 import { AmbushDirector, type AmbushSignal } from '../src/systems/ambushLogic';
 import { clearRun, offscreenEntry, standsAt } from '../src/systems/ambushEntry';
-import { gridVecToScreen } from '../src/iso/projection';
+import { gridVecToScreen } from '../src/core/math/projection';
 import { loadLevel } from '../src/world/level';
 import { GameMap } from '../src/world/map';
 

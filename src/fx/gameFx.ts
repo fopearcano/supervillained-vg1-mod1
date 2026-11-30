@@ -1,12 +1,13 @@
 import { Container, Graphics, Sprite } from 'pixi.js';
 import { textures } from '../core/assets';
-import type { Emitter, GameEvents } from '../core/events';
+import type { Emitter } from '../core/util/emitter';
+import type { GameEvents } from '../systems/greenZone/events';
 import { AMBUSH, FX } from '../config';
 import { spriteName } from '../assets/manifest';
 import type { Zampano } from '../entities/zampano';
 import type { Camera } from '../iso/camera';
 import { BARK } from '../config';
-import { DIRS8, dirToGridVector, dirToScreenVector, gridToScreen, type Dir8 } from '../iso/projection';
+import { DIRS8, dirToGridVector, dirToScreenVector, gridToScreen, type Dir8 } from '../core/math/projection';
 import { C } from '../ui/retro';
 import { Particles } from './particles';
 import { Popups } from './popups';

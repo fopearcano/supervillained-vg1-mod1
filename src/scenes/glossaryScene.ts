@@ -4,7 +4,8 @@ import type { Game } from '../core/game';
 import type { Scene } from '../core/scene';
 import { drawCardButton, drawPaperCard, FADED, INK } from '../ui/card';
 import { PixelText } from '../ui/pixelText';
-import { C, hex } from '../ui/retro';
+import { C } from '../ui/retro';
+import { hex } from '../core/util/color';
 import {
   COMPACT_BUTTON_GAP,
   COUNTER_GAP,

@@ -1,6 +1,7 @@
 import { Container, Graphics, Sprite } from 'pixi.js';
 import { textures } from '../core/assets';
-import { Emitter, type GameEvents } from '../core/events';
+import { Emitter } from '../core/util/emitter';
+import { type GameEvents } from '../systems/greenZone/events';
 import type { Game } from '../core/game';
 import type { Scene } from '../core/scene';
 import { AMBUSH, BALL } from '../config';
@@ -9,7 +10,7 @@ import type { Zampano } from '../entities/zampano';
 import type { Entity } from '../entities/entity';
 import { GameFx } from '../fx/gameFx';
 import type { Camera } from '../iso/camera';
-import { gridToScreen, gridVecToScreen } from '../iso/projection';
+import { gridToScreen, gridVecToScreen } from '../core/math/projection';
 import { clampLives, livesSpeed } from '../systems/lives';
 import { Ambush } from '../systems/ambush';
 import { Rules } from '../systems/rules';

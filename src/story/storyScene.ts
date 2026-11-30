@@ -9,7 +9,7 @@ import type { Scene } from '../core/scene';
 import { Actor, type Behavior, type Point, type Who } from '../entities/actor';
 import { Particles } from '../fx/particles';
 import { Popups } from '../fx/popups';
-import { gridToScreen, type Dir8 } from '../iso/projection';
+import { gridToScreen, type Dir8 } from '../core/math/projection';
 import { PixelText } from '../ui/pixelText';
 import { C } from '../ui/retro';
 import { TouchControls, type ActionMode } from '../ui/touchControls';

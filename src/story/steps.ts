@@ -4,7 +4,7 @@ import { canSpend, spend, type CampaignState, type Effects } from '../campaign/s
 import { STORY } from '../config';
 import type { Autopilot } from './autopilot';
 import type { Actor, Behavior, Point, Who } from '../entities/actor';
-import type { Dir8 } from '../iso/projection';
+import type { Dir8 } from '../core/math/projection';
 import { C } from '../ui/retro';
 import type { MapKey } from './maps';
 import type { Step, StepStatus } from './step';

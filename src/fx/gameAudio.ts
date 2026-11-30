@@ -4,7 +4,8 @@ import { AMBUSH, AUDIO } from '../config';
 const BAND_PITCH: Record<string, number> = { bagnaskiz: 1, jack: 1.35, watson: 0.82 };
 const bandRate = (who: string) => (BAND_PITCH[who] ?? 1) * (0.96 + Math.random() * 0.08);
 import type { AudioEngine } from '../core/audio';
-import type { Emitter, GameEvents } from '../core/events';
+import type { Emitter } from '../core/util/emitter';
+import type { GameEvents } from '../systems/greenZone/events';
 
 /** Maps gameplay events to sound effects. */
 export function bindGameAudio(events: Emitter<GameEvents>, audio: AudioEngine): void {

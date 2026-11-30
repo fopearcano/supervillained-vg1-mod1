@@ -78,9 +78,11 @@ sub-level), `?auto=1` (the autopilot plays the story; `&skill=0.7&ending=knight|
   OPTIONS > ART, a temporary testing option for the environment art bank),
   `scene.ts` (scene stack; a scene's optional `back()` is what the Android Back button does on it),
   `display.ts` (logical resolution + integer scale), `assets.ts`
-  (texture registry + atlas packer), `storage.ts` (guarded localStorage), `rng.ts`.
-- `iso/` — `projection.ts` (grid↔screen, screen-direction → grid, 8 directions), `depth.ts`
-  (painter's sort, occlusion test), `camera.ts`.
+  (texture registry + atlas packer), `storage.ts` (guarded localStorage).
+- `core/math/` — `projection.ts` (grid↔screen, screen-direction → grid, 8 directions), `depth.ts`
+  (painter's sort, occlusion test). `core/util/` — `rng.ts`, `emitter.ts` (typed events), `color.ts`
+  (hex, tints, packed ABGR). `core/assets/pixelBuffer.ts` (the placeholder art's rasteriser).
+- `iso/camera.ts` — the camera (moves to core/stage in the restructure).
 - `world/` — `tiles.ts` (ground types, props, ASCII legend), `level.ts` (level types + ASCII parser
   + `loadLevel`), `map.ts` (runtime map: collision, pollution field, zone health, BFS distances),
   `mapRenderer.ts` (chunked ground sprites + pollution overlays).

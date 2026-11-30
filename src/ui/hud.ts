@@ -4,7 +4,8 @@ import type { Input } from '../core/input';
 import { spriteName } from '../assets/manifest';
 import { formatScore, formatTime } from '../systems/scoring';
 import { PixelText } from './pixelText';
-import { C, hex, hungerColor, retroBox } from './retro';
+import { C, hungerColor, retroBox } from './retro';
+import { hex } from '../core/util/color';
 
 export interface RadarDot {
   /** Offset from Zampanò in screen px. */

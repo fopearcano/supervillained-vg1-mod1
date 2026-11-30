@@ -1,4 +1,4 @@
-import { ISO } from '../config';
+import { ISO } from '../../config';
 
 /**
  * Isometric (2:1 diamond) projection.

@@ -1,4 +1,5 @@
-import { PixelBuffer, rgba } from './pixel';
+import { PixelBuffer } from '../../core/assets/pixelBuffer';
+import { rgba } from '../../core/util/color';
 
 /**
  * What Zampanò wears on his head in 1.1 and 2.1 (story/headGear.ts), seen from the front and a

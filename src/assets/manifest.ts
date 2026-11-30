@@ -1,4 +1,4 @@
-import type { Dir8 } from '../iso/projection';
+import type { Dir8 } from '../core/math/projection';
 
 /**
  * Sprite manifest: the single place that describes every sprite the game uses.

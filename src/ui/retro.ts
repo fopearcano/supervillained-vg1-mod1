@@ -1,12 +1,10 @@
 import type { Graphics } from 'pixi.js';
 import { C } from '../config';
+import { hex } from '../core/util/color';
 
 /** Retro HUD colors (saturated neon, as in the video): they live in config/colors.ts. */
 export { C };
 
-export function hex(c: string): number {
-  return parseInt(c.slice(1), 16);
-}
 
 /** 1px rectangle outline drawn with filled rects (always crisp). */
 export function frameRect(g: Graphics, x: number, y: number, w: number, h: number, color: number, alpha = 1): void {

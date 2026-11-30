@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { CAMERA, DISPLAY } from '../src/config';
 import { computeViewport } from '../src/core/display';
 import { FixedStep } from '../src/core/loop';
-import { Rng, hash2 } from '../src/core/rng';
+import { Rng, hash2 } from '../src/core/util/rng';
 import { Camera, clampAxis } from '../src/iso/camera';
 
 describe('fixed timestep', () => {

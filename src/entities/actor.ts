@@ -4,7 +4,7 @@ import type { Foe } from '../systems/combat';
 import { textures } from '../core/assets';
 import { CHARACTERS, spriteName, type AnimName, type CharacterKey } from '../assets/manifest';
 import { animationDuration } from '../assets/animationTiming';
-import { dirFromGridVector, dirToGridVector, type Dir8 } from '../iso/projection';
+import { dirFromGridVector, dirToGridVector, type Dir8 } from '../core/math/projection';
 import { fleeDirection } from '../systems/threatLogic';
 import type { GameMap } from '../world/map';
 import { CharacterAnimator, Entity } from './entity';

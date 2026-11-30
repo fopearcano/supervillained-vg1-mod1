@@ -11,7 +11,7 @@ import { loadPixelFont } from './ui/pixelFont';
 import { loadTitleArt } from './ui/titleArt';
 import { titleFrames } from './ui/titleAnim';
 import { TITLE } from './config';
-import { dirFromGridVector } from './iso/projection';
+import { dirFromGridVector } from './core/math/projection';
 import { CHAPTERS } from './campaign/chapters';
 import { DEFAULT_POLICY } from './story/autopilot';
 
