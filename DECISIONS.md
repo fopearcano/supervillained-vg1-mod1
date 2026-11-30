@@ -1648,3 +1648,40 @@ recorded again with the new keys.
    `HIDE_RING_TIME`); about 98 % of it is seen (was 56-75 %).
 6. **Goal names fit on one line**: `STORY.GOAL_POINTER.CAPTION_MAX_W` 96 -> 112 (THE HEDGE GAP,
    SANTINA'S GATE, THE CHAIR LEG, THE COURTYARD, ACCOUNT BOARD...).
+
+## Owner's requests: pause menus, RUN by the stick, the resting joystick, the ivy gate in 1.1
+
+The owner, testing pass 1 on a phone: "proceed with small menu items and skip scene even at level 1
+(skip scene will be removed later for final release). Set Run without press as default option and
+put some asset like an ivy gate to reach and go through to finish level at the end of Level 1.1."
+
+- **SKIP SCENE in the Green Zone too.** Every story sub-level's pause already had it (1.1 included);
+  the Green Zone walk's pause (1.0) did not. It is there now while the walk is the story's 1.0
+  (never with `?skip=game`): 1.0 ends as reaching the exit does (coins and time to the story, 1.0
+  complete and saved, then 1.1's card), without the snap, the Level End score or a record. **One
+  switch for the release**: `DEV.SKIP_SCENE` (config/dev.ts, true now) removes it from both pauses.
+- **CONTROLS in the Green Zone pause** (the CONTROLS screen of OPTIONS; Back returns to the pause).
+  Walk pause: RESUME, RESTART, [SKIP SCENE], SOUND, MUSIC, SOUNDS, CONTROLS, QUIT TO TITLE.
+- **RESTART / SKIP SCENE ask first** in both pauses (`core/flow/confirmOver.ts`: the title's
+  ConfirmScene, NO selected first; NO, Back and Escape bring the pause back; a double press of YES
+  acts once). QUIT TO TITLE, and RETRY on Level End and Game Over, still act at once.
+- **RUN without a press is the default** (CONTROLS > RUN: PUSH STICK; the row cycles PUSH STICK ->
+  HOLD -> TAP ON/OFF). He runs while the joystick is pushed past `INPUT.STICK_RUN_AT` 0.8 of its
+  radius (about 18 of 22 px; he walks at full speed from about 0.63, so a light push walks); there
+  is no RUN button, the energy ring sits around the joystick's base and its knob turns green while
+  the push runs. Everything that forbids running still does (noRun walks, energy, MIN_TO_RUN);
+  Shift and K run in every mode. Old saves: `Settings.runDefaultV2` moves a saved HOLD (the old
+  default) to PUSH STICK once; TAP ON/OFF stays, and choosing HOLD again later sticks. In 7.6, where
+  running sends him back, a touch player in PUSH STICK is told once per walk "PUSH LIGHTLY: A FULL
+  PUSH RUNS".
+- **The resting joystick**: on a touch device, while the joystick is enabled and no thumb is down,
+  a faint ring and knob where the thumb usually lands (`INPUT.GHOST_JOYSTICK`). Drawn only, never
+  hit.
+- **The ivy gate at the end of 1.1**: an arch of two pale stone posts with ivy over the hedge gap
+  (marker '6'), placed by 1.1's script only (1.2-1.5, which share the map, keep the bare gap), not
+  solid: he walks through it, the front post and the arch drawn over him. After Confusione's slap
+  and her line ("THE GATE IS RIGHT HERE. IT IS ALWAYS RIGHT HERE. GO HOME.") he walks home through
+  it. The goal is THE IVY GATE (objective and card text follow; docs/STORY.md); a tall goal's name
+  sits above it (`goal.top`). The art is a procedural placeholder (`drawIvyGate` in
+  placeholders/storyArt.ts, `SPRITES.ivyGate`, `STORY.IVY_GATE.POST`), to replace with delivered
+  art (ASSETS.md).

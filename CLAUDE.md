@@ -74,12 +74,14 @@ the mini-game controllers and `ButtonPicker` are plain classes holding a `root`.
   scores, thresholds; `STORY` (config/story.ts) for the campaign: walks, mini-games, Commozione
   costs, companion thresholds, Grace tiers, text speeds, autopilot. Never hardcode gameplay numbers
   elsewhere (per-scene values in chapter scripts are level data). The palette `C` is config/colors.ts.
+  `config/dev.ts`: development aids to switch off for the release (`DEV.SKIP_SCENE`).
 - `core/app/` — `game.ts` (services: renderer, input, scenes, loop, resize; `updateSettings` is the
   one way to change a setting: applies, saves, tells audio and input), `loop.ts` (fixed 60 Hz step +
   interpolation), `display.ts` (logical resolution + integer scale; `safeAreaInsets`), `native.ts`
   (QUIT closes the app on Android, SUPERVOID EDITIONS opens the publisher's site: `QuitPlugin.java`).
 - `core/input/` — keyboard, floating joystick, touch buttons, taps, right-hand gestures (swipe up /
-  down and double tap, bound by the CONTROLS settings); RUN held or toggled; actions `action` (the
+  down and double tap, bound by the CONTROLS settings); RUN by a full push of the stick (the
+  default), held or toggled; actions `action` (the
   round button), `bark`, `strike`, `guard`, `switch`; `consumeContinue()` is the one rule for
   continue / confirm / pick (Space, Enter, J, X, taps aside). `Input.buttons`' order is the hit order.
 - `core/state/` — `storage.ts` (guarded localStorage), `settings.ts` (sound, the `music` and `sounds`

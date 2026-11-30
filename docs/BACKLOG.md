@@ -40,8 +40,8 @@ the spot against walls, the facing flicker, the sideways view.
 3. **Level 1 scene fixes, with the owner's rewrite**: 1.1's bucket starts down then lifts at once
    (`ch1.ts`, stillT starts at 0); the lecture lines in 1.2 and 2.3 go by while the leader walks (the
    leader should pause); a `guide` walk option for 1.3's hedge gap and the lull walks (2.2, 3.3, 7.8).
-4. **Phone UX, menus**: a resting ghost joystick (decide after a phone test), CONTROLS in the Green
-   Zone's pause, a confirmation before RESTART SCENE / SKIP SCENE.
+4. **Phone UX**: done (the resting joystick, CONTROLS in the Green Zone's pause, confirmations before
+   RESTART / SKIP SCENE). Still to decide: a confirmation for QUIT TO TITLE and for RETRY.
 5. **Movement numbers still written in the code**: terrain speeds (0.85 / 0.8 / 0.7), the stick
    magnitude for a full walk (0.55), the fetch speed, the knockback decay, the squash spring and the
    camera sway. Move each into `config/` when it is next tuned.
@@ -98,6 +98,9 @@ Watson the Venetian and Santina the Greek woman; and in 2.3 Jack, who wants the 
 already wears his own.
 
 ## 5. Polish and release
+
+0. **Before the final release: switch off SKIP SCENE** (`DEV.SKIP_SCENE = false` in
+   `src/config/dev.ts`, one switch for both pause menus), as the owner asked.
 
 1. **OPTIONS > ART is a temporary testing option**: the owner chooses between the current
    environment art and the vibrant recolour (`DECISIONS.md`, "Vibrant environment art on
