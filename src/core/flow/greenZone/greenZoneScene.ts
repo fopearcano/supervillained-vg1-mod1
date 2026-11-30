@@ -3,7 +3,7 @@ import { Emitter } from '../../util/emitter';
 import { type GameEvents } from '../../../systems/greenZone/events';
 import type { Game } from '../../app/game';
 import type { Scene } from '../../scene/scene';
-import { AMBUSH, DIGESTION, FX, HUNGER } from '../../../config';
+import { AMBUSH, DIGESTION, HUNGER } from '../../../config';
 import { ExitMarker } from '../../../entities/effects/exitMarker';
 import { MagnetRings } from '../../../entities/effects/magnetRings';
 import type { Zampano } from '../../../entities/zampano';
@@ -129,11 +129,11 @@ export class GameScene implements Scene {
     this.events.on('barkHit', () => (this.burst = Math.max(this.burst, 0.15)));
   }
 
-  /** Shows a tip on the banner's hint line, once per walk for each `id`. */
+  /** Queues a tip for the banner's hint line, once per walk for each `id`. */
   private tip(id: string, text: string): void {
     if (this.tipsShown.has(id)) return;
     this.tipsShown.add(id);
-    this.banner.tip(text, FX.TIP_TIME);
+    this.banner.tip(text);
   }
 
   // Delegates kept for the rules, threats and automation scripts.

@@ -1,12 +1,14 @@
 import { Container } from 'pixi.js';
-import { ATTACK } from '../../config';
+import { ATTACK, FX } from '../../config';
 import { PixelText } from '../../core/render/text/pixelText';
+import { TipQueue } from '../../systems/greenZone/tipQueue';
 import { C } from '../widgets/retro';
 
 /**
  * "GREEN ZONE / UNDER ATTACK": a big flashing title when the attack starts, then a small
  * blinking reminder with a hint, and "ZONE SAVED!" when it ends. Outside an attack its hint line
- * shows the walk's one-time tips (`tip`).
+ * shows the walk's one-time tips (`tip`): in turn, each for FX.TIP_TIME, never while the attack
+ * has the line (from its title to ZONE SAVED!).
  */
 export class AttackBanner extends Container {
   /** It is its own root (callers read `.root`). */
@@ -22,9 +24,8 @@ export class AttackBanner extends Container {
   private savedT = -1;
   private active = false;
   private w = 216;
-  /** The tip on the hint line, and its seconds left (shown while no attack is on). */
-  private tipText = '';
-  private tipLeft = 0;
+  /** The tips waiting for the hint line, and the one on it. */
+  private readonly tips = new TipQueue(FX.TIP_TIME, FX.TIP_GAP);
 
   constructor() {
     super();
@@ -52,18 +53,17 @@ export class AttackBanner extends Container {
     this.savedT = 0;
   }
 
-  /** Shows `text` on the hint line for `seconds` (while an attack is on, its own hint wins). */
-  tip(text: string, seconds: number): void {
-    this.tipText = text;
-    this.tipLeft = seconds;
+  /** Queues `text` for the hint line: it shows after the tips before it, once no attack has the line. */
+  tip(text: string): void {
+    this.tips.push(text);
   }
 
   update(dt: number, hint: string | null): void {
     this.t += dt;
     if (this.savedT >= 0) this.savedT += dt;
     const showSaved = this.savedT >= 0 && this.savedT < 2;
-    this.tipLeft = Math.max(0, this.tipLeft - dt);
-    const tipping = !this.active && this.tipLeft > 0;
+    const tip = this.tips.update(dt, this.active || showSaved);
+    const tipping = tip !== null;
     this.root.visible = this.active || showSaved || tipping;
     this.saved.visible = showSaved && Math.floor(this.savedT * 6) % 2 === 0;
     const big = this.active && this.t < ATTACK.TITLE_TIME;
@@ -76,7 +76,7 @@ export class AttackBanner extends Container {
     this.line2.x = Math.round(this.w / 2) - j;
     this.small.visible = this.active && !big && Math.floor(this.t * 3) % 2 === 0;
     this.hint.visible = (this.active && !big && hint !== null) || tipping;
-    if (tipping) this.hint.setText(this.tipText);
+    if (tip !== null) this.hint.setText(tip);
     else if (hint !== null) this.hint.setText(hint);
   }
 }
