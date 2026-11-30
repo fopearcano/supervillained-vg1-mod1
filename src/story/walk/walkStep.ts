@@ -230,7 +230,9 @@ class WalkStep implements Step {
     if (this.def.thirst) this.mirage = ctx.marker(this.def.thirst.mirage);
     world.decalLayer.addChild(this.deco);
     this.deco.addChild(this.cones, this.ring, this.fire);
-    ctx.uiLayer.addChild(this.arrow);
+    // Just above the screen overlay (over the visor's bands), under the controls, the HUD, the
+    // dialogue and the cards: a card or a line cutting in covers the pointer.
+    ctx.uiLayer.addChildAt(this.arrow, ctx.uiLayer.getChildIndex(ctx.screenOverlay) + 1);
     ctx.hud.setObjective(this.def.objective);
     ctx.player.speedMul = this.def.speed ?? 1;
     ctx.player.noRun = !!this.def.noRun || !!this.def.pace;
@@ -511,14 +513,16 @@ class WalkStep implements Step {
     const r = this.ring;
     r.clear();
     this.arrow.clear();
+    const p = ctx.player;
     const targets: Point[] = [];
     if (this.goal && !this.def.goal?.hidden) targets.push(this.goal);
     if (this.mirage) r.drawMirage(this.mirage, ctx.time);
+    let nearest: PickupEntity | null = null;
     if (!targets.length && !this.goal && this.pickups.length) {
       // Point to the nearest pickup.
-      const p = ctx.player;
       let best = this.pickups[0]!;
       for (const e of this.pickups) if (Math.hypot(e.gx - p.gx, e.gy - p.gy) < Math.hypot(best.gx - p.gx, best.gy - p.gy)) best = e;
+      nearest = best;
       targets.push({ x: best.gx, y: best.gy });
     }
     // Spots (a person to hear, a horse to feed, an empty berth, a thing to pick up): a ring on
@@ -527,12 +531,19 @@ class WalkStep implements Step {
       if (e.def.kind !== 'spot') continue;
       r.drawSpot(e, ctx.time);
     }
+    // The pointer's name: the goal's, or the nearest spot's or shard's (never a marvel's or a
+    // coin's: finding those is the hunt).
+    const kind = nearest?.def.kind;
+    this.arrow.setCaption(this.goal && !this.def.goal?.hidden ? (this.def.goal?.label ?? null) : kind === 'spot' || kind === 'shard' ? (nearest!.def.label ?? null) : null);
+    // Under the visor a target in view can still be behind a band (the slit as last drawn).
+    const view = ctx.screenOverlay.slit;
+    const slit = ctx.visor > 0.01 && view.bottom > view.top ? view : null;
     for (const t of targets) {
       const s = gridToScreen(t.x, t.y);
       if (t === this.goal) r.drawGoalRing(s, ctx.time);
-      // Edge arrow when the target is off-screen.
-      const cam = ctx.world!.camera;
-      this.arrow.pointAt(s, cam, ctx.w, ctx.h, ctx.time);
+      // Edge arrow when the target is off-screen or behind a band; its name.
+      const near = Math.hypot(t.x - p.gx, t.y - p.gy) < STORY.GOAL_POINTER.CAPTION_NEAR;
+      this.arrow.pointAt(s, ctx.world!.camera, ctx.w, ctx.h, slit, near);
     }
   }
 

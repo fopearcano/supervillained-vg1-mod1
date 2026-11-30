@@ -23,7 +23,8 @@ const RIVET_EVERY = 18;
  */
 export class VisorOverlay extends Container {
   private readonly g = new Graphics();
-  private readonly slit: Slit = { top: 0, bottom: 0 };
+  /** The slit computed by the last update (written in place). */
+  private readonly lastSlit: Slit = { top: 0, bottom: 0 };
   private readonly shape: SlitShape = {
     cover: STORY.VISOR_SLIT.COVER,
     focus: STORY.VISOR_SLIT.FOCUS,
@@ -41,9 +42,14 @@ export class VisorOverlay extends Container {
     this.addChild(this.g);
   }
 
+  /** The slit as last computed (uiLayer px; top 0 and bottom h while the visor is up). */
+  get slit(): Readonly<Slit> {
+    return this.lastSlit;
+  }
+
   /** `playerY`: his feet on the screen (uiLayer px); `visor` 0..STORY.VISOR.MAX. */
   update(w: number, h: number, playerY: number, visor: number, style: VisorStyle): void {
-    const s = visorSlit(h, playerY, visor > 0.01 ? visor : 0, STORY.VISOR.MAX, this.shape, this.slit);
+    const s = visorSlit(h, playerY, visor > 0.01 ? visor : 0, STORY.VISOR.MAX, this.shape, this.lastSlit);
     const empty = s.top <= 0 && s.bottom >= h;
     if (empty && this.drawnStyle === null) return;
     if (!empty && s.top === this.drawnTop && s.bottom === this.drawnBottom && w === this.drawnW && h === this.drawnH && style === this.drawnStyle) return;

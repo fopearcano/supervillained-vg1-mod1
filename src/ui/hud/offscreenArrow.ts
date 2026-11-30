@@ -1,12 +1,26 @@
 import { Container, Graphics, type DestroyOptions } from 'pixi.js';
+import { STORY } from '../../config';
+import { PixelText } from '../../core/render/text/pixelText';
+import { captionCentre, goalPointer, type PointerSlit } from '../../systems/story/goalPointer';
+
+const SIZE = STORY.GOAL_POINTER.SIZE;
 
 /**
- * The edge arrow of a walk (story/walk/walkStep.ts): points to a target that is off-screen. Screen space,
- * appended to the story's UI layer when the walk starts; cleared and redrawn by the walk's
- * drawGoal every step, from the camera as it is then.
+ * The goal pointer of a walk (story/walk/walkStep.ts): an edge arrow toward a target the player
+ * cannot see (off the view, or behind a visor band), and the goal's name. Where they go is
+ * systems/story/goalPointer.ts. Screen space, in the story's UI layer just above the screen
+ * overlay (the visor's bands), under the touch controls, the HUD, the dialogue and the cards;
+ * cleared and redrawn by the walk's drawGoal every step, from the camera as it is then.
  */
 export class OffscreenArrow extends Container {
   private readonly g = new Graphics();
+  /**
+   * The goal's name: over the target while it is in view, beside the arrow while it is not. Made
+   * (with its style, once) the first time a walk names its target: the scripts build their walks
+   * up front, some where there is no canvas (tests/campaign.test.ts).
+   */
+  private caption: PixelText | null = null;
+  private captionText: string | null = null;
 
   constructor() {
     super();
@@ -15,34 +29,52 @@ export class OffscreenArrow extends Container {
 
   clear(): void {
     this.g.clear();
+    if (this.caption) this.caption.visible = false;
   }
 
-  /**
-   * The arrow toward the target at screen point `s` (world pixels), if it is off the view: `cam`
-   * is the camera's centre, `w` x `h` the view, `time` the scene's clock (the arrow blinks).
-   */
-  pointAt(s: { readonly x: number; readonly y: number }, cam: { readonly x: number; readonly y: number }, w: number, h: number, time: number): void {
-    const vx = s.x - (cam.x - w / 2);
-    const vy = s.y - (cam.y - h / 2);
-    if (vx < 0 || vy < 70 || vx > w || vy > h - 20) {
-      const cx = w / 2;
-      const cy = h / 2;
-      const ang = Math.atan2(vy - cy, vx - cx);
-      const ax = Math.max(14, Math.min(w - 14, cx + Math.cos(ang) * w));
-      const ay = Math.max(80, Math.min(h - 70, cy + Math.sin(ang) * h));
-      const tip = { x: ax + Math.cos(ang) * 6, y: ay + Math.sin(ang) * 6 };
-      const l = { x: ax + Math.cos(ang + 2.5) * 6, y: ay + Math.sin(ang + 2.5) * 6 };
-      const rr = { x: ax + Math.cos(ang - 2.5) * 6, y: ay + Math.sin(ang - 2.5) * 6 };
-      if (Math.floor(time * 3) % 3 !== 0) this.g.poly([tip.x, tip.y, l.x, l.y, rr.x, rr.y]).fill(0xfff36a);
+  /** The name to show with the pointer (null: none). Redrawn only when it changes. */
+  setCaption(text: string | null): void {
+    if (text === this.captionText) return;
+    this.captionText = text;
+    if (!text) return;
+    if (this.caption) this.caption.setText(text);
+    else {
+      this.caption = new PixelText(text, { color: '#fff36a', outline: '#120818', maxWidth: STORY.GOAL_POINTER.CAPTION_MAX_W, align: 'center' }).setOrigin(0.5);
+      this.caption.visible = false;
+      this.addChild(this.caption);
     }
   }
 
   /**
+   * Points at the target at screen point `s` (world pixels): `cam` is the camera's centre, `w` x
+   * `h` the view, `slit` the visor's slit while the visor is down (null otherwise), `near` true
+   * when he is next to the target (its name is not needed over it then). A target he cannot see
+   * gets the arrow (steady) with its name beside it; a target in view gets its name above it.
+   */
+  pointAt(s: { readonly x: number; readonly y: number }, cam: { readonly x: number; readonly y: number }, w: number, h: number, slit: PointerSlit | null, near: boolean): void {
+    const p = goalPointer(s.x - (cam.x - w / 2), s.y - (cam.y - h / 2), w, h, slit);
+    if (!p.seen) {
+      const at = (a: number) => [p.x + Math.cos(a) * SIZE, p.y + Math.sin(a) * SIZE];
+      this.g
+        .poly([...at(p.angle), ...at(p.angle + 2.5), ...at(p.angle - 2.5)])
+        .fill(0xfff36a)
+        .stroke({ width: 1, color: 0x120818, alignment: 0 });
+    } else if (near) return;
+    const c = this.caption;
+    if (!c || !this.captionText) return;
+    const at = captionCentre(p, c.textWidth, c.textHeight, w, h);
+    c.position.set(at.x, at.y);
+    c.visible = true;
+  }
+
+  /**
    * The walk destroys the arrow with no options, as it destroyed the bare Graphics: so the
-   * Graphics gets no options either and frees its own context, as before.
+   * Graphics gets no options either and frees its own context, as before; the caption frees its
+   * canvas texture.
    */
   override destroy(options?: DestroyOptions): void {
     this.g.destroy(options);
+    this.caption?.destroy();
     super.destroy(options);
   }
 }
