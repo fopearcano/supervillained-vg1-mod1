@@ -1,9 +1,4 @@
-import { Graphics, Sprite } from 'pixi.js';
-import { textures } from '../../core/assets';
-import { spriteName } from '../../core/assets/manifest';
-import { PixelText } from '../../core/render/text/pixelText';
-import { C, frameRect, retroBox } from '../../ui/retro';
-import { hex } from '../../core/util/color';
+import { RhythmView } from '../../ui/minigames/rhythmView';
 import { STORY } from '../../config';
 import type { Autopilot } from '../autopilot';
 import type { StoryScene } from '../storyScene';
@@ -33,15 +28,8 @@ export interface RhythmOptions {
 const WINDOW = STORY.RHYTHM.WINDOW;
 
 export class RhythmGame extends MiniGame {
-  private readonly bg = new Graphics();
-  private readonly lane = new Graphics();
-  private readonly title: PixelText;
-  private readonly status = new PixelText('', { color: C.white, shadow: '#000000', align: 'center' }).setOrigin(0.5);
-  private readonly score = new PixelText('', { color: C.yellow, shadow: '#000000' }).setOrigin(0.5, 0);
-  private readonly left = new PixelText('', { color: C.cyan, shadow: '#000000' }).setOrigin(0.5);
-  private readonly right = new PixelText('', { color: C.cyan, shadow: '#000000' }).setOrigin(0.5);
-  private readonly cues: PixelText[] = [];
-  private readonly tears: Sprite[] = [];
+  /** Backdrop, lane, cues, labels and tears: ui/minigames/rhythmView.ts. */
+  private readonly view: RhythmView;
   private beatTime: number;
   private hits = 0;
   private judged = new Set<number>();
@@ -54,7 +42,7 @@ export class RhythmGame extends MiniGame {
   constructor(private readonly o: RhythmOptions) {
     super();
     this.beatTime = 60 / o.bpm;
-    this.title = new PixelText(o.title, { color: C.yellow, outline: '#120818', glow: 'self', glowAlpha: 0.3, align: 'center' }).setOrigin(0.5, 0);
+    this.view = new RhythmView(o.title, o.mode, o.beats, o.cue);
     this.objective = o.objective ?? (o.mode === 'choice' ? 'PICK THE RIGHT GESTURE ON THE BEAT' : 'RAISE THE BANNERS ON THE BEAT');
     const seq = o.sequence ?? ['RAISE'];
     for (let k = 0; k < o.beats; k++) {
@@ -62,27 +50,13 @@ export class RhythmGame extends MiniGame {
       let decoy = seq[(k + 2 + Math.floor(Math.random() * (seq.length - 1))) % seq.length]!;
       if (decoy === correct) decoy = seq[(k + 1) % seq.length]!;
       this.layoutBeats.push({ correct, decoy, side: Math.random() < 0.5 ? 0 : 1 });
-      const t = new PixelText(o.mode === 'choice' ? '' : (o.cue ?? 'RAISE'), { color: C.white, outline: '#000000' }).setOrigin(0.5);
-      this.cues.push(t);
     }
-    for (let k = 0; k < 14; k++) {
-      const s = new Sprite(textures.get(spriteName(o.mode === 'choice' ? 'tear' : 'banner', o.mode === 'choice' ? 0 : k % 2)));
-      s.visible = false;
-      this.tears.push(s);
-    }
-    this.root.addChild(this.bg, this.lane, ...this.tears, ...this.cues, this.title, this.score, this.status, this.left, this.right);
+    this.root.addChild(this.view);
   }
 
   protected override onLayout(): void {
     const { w, h } = this;
-    this.bg.clear().rect(0, 0, w, h).fill({ color: 0x000000, alpha: 0.35 });
-    retroBox(this.bg, 6, h - 120, w - 12, 100, C.red, C.yellow, 0.6);
-    this.title.position.set(Math.round(w / 2), 74);
-    this.score.position.set(Math.round(w / 2), h - 114);
-    this.status.position.set(Math.round(w / 2), h - 140);
-    this.left.position.set(Math.round(w * 0.28), h - 40);
-    this.right.position.set(Math.round(w * 0.72), h - 40);
-    this.tears.forEach((s, k) => s.position.set(14 + ((k * 37) % (w - 28)), 100 + ((k * 53) % 120)));
+    this.view.layout(w, h);
   }
 
   start(ctx: StoryScene): void {
@@ -118,9 +92,7 @@ export class RhythmGame extends MiniGame {
       this.hits++;
       this.feedbackText = this.o.mode === 'choice' ? 'THEY WEEP BACK!' : (this.o.hit ?? 'ON THE BEAT!');
       ctx.game.audio.play(this.o.mode === 'choice' ? 'star' : 'treat');
-      const t = this.tears[this.hits % this.tears.length]!;
-      t.visible = true;
-      t.alpha = 1;
+      this.view.showTear(this.hits);
       if (this.o.mode === 'choice') ctx.apply({ commozione: STORY.WEEP_HIT });
     } else {
       this.feedbackText = this.o.mode === 'choice' ? 'TOO DRY' : (this.o.miss ?? 'OFF BEAT');
@@ -163,34 +135,25 @@ export class RhythmGame extends MiniGame {
     // Missed beats
     for (let k = 0; k < this.o.beats; k++) if (!this.judged.has(k) && this.time - this.beatAt(k) > WINDOW) this.judge(k, false, ctx);
 
-    // Draw lane + cues
-    const g = this.lane;
-    g.clear();
-    g.rect(10, lineY - 1, w - 20, 2).fill(hex(C.yellow));
-    const pulse = Math.abs(dtBeat) < 0.08 ? 3 : 0;
-    frameRect(g, w / 2 - 12 - pulse, lineY - 12 - pulse, 24 + pulse * 2, 24 + pulse * 2, hex(C.red));
-    this.cues.forEach((t, k) => {
-      const y = lineY - (this.beatAt(k) - this.time) * speed;
-      t.visible = y > 90 && y < h && !this.judged.has(k);
-      const b = this.layoutBeats[k]!;
-      if (this.o.mode === 'choice') t.setText(b.side === 0 ? `${b.correct} | ${b.decoy}` : `${b.decoy} | ${b.correct}`);
-      t.position.set(Math.round(w / 2), Math.round(y));
-    });
-    // Current choice labels on the two buttons
-    if (this.o.mode === 'choice') {
-      const k = Math.max(0, Math.min(this.o.beats - 1, near));
-      const b = this.layoutBeats[k]!;
-      this.left.setText(`< ${b.side === 0 ? b.correct : b.decoy}`);
-      this.right.setText(`${b.side === 1 ? b.correct : b.decoy} >`);
-    } else {
-      this.left.setText('TAP ON THE BEAT');
-      this.right.setText('');
-    }
-    this.score.setText(`${this.hits}/${this.o.beats}`);
     this.feedback -= dt;
-    this.status.setText(this.feedback > 0 ? this.feedbackText : this.o.mode === 'choice' ? `ORDER: ${(this.o.sequence ?? []).join(' > ')}` : '');
-    this.status.setStyle({ maxWidth: w - 16 });
-    for (const s of this.tears) if (s.visible) s.y += dt * 20;
+    // Draw lane + cues, labels, score, status; the shown tears fall.
+    this.view.draw({
+      w,
+      h,
+      dt,
+      time: this.time,
+      lineY,
+      speed,
+      dtBeat,
+      near,
+      mode: this.o.mode,
+      beats: this.o.beats,
+      hits: this.hits,
+      beatAt: (k) => this.beatAt(k),
+      judged: this.judged,
+      layoutBeats: this.layoutBeats,
+      status: this.feedback > 0 ? this.feedbackText : this.o.mode === 'choice' ? `ORDER: ${(this.o.sequence ?? []).join(' > ')}` : '',
+    });
 
     if (this.time > this.beatAt(this.o.beats - 1) + 0.8) return this.hits >= this.o.need ? 'won' : 'lost';
     return 'running';
