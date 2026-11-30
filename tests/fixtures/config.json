@@ -46,7 +46,13 @@
  "INPUT": {
   "JOYSTICK_RADIUS": 22,
   "JOYSTICK_DEADZONE": 0.18,
+  "STICK_RUN_AT": 0.8,
   "JOYSTICK_ZONE": 0.62,
+  "GHOST_JOYSTICK": {
+   "ALPHA": 0.3,
+   "INSET_X": 58,
+   "INSET_Y": 96
+  },
   "ACTION_TTL": 0.25,
   "TAP_SLOP": 10,
   "KEYBOARD_WALK_MAG": 0.8,
@@ -652,6 +658,9 @@
     "TIME": 0.45
    }
   },
+  "IVY_GATE": {
+   "POST": 0.6
+  },
   "LEAD": {
    "WAIT_DISTANCE": 3.2,
    "SPEED": 2.2,
@@ -782,5 +791,8 @@
    "CLOSE": 0.95,
    "GUARD_REACT": 0.9
   }
+ },
+ "DEV": {
+  "SKIP_SCENE": true
  }
 }

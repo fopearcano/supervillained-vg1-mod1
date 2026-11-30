@@ -260,6 +260,16 @@ export class TouchControls extends Container {
 
   private lastPressed = '';
 
+  /** A phone or tablet (a coarse pointer), known from the start, before the first touch. */
+  private readonly touchDevice = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
+
+  /** Where the resting joystick shows: on a touch device, while the joystick is enabled. */
+  private ghostAt(): { x: number; y: number } | null {
+    if (!(this.touchDevice || this.input.usingTouch) || !this.input.joystickEnabled) return null;
+    const g = INPUT.GHOST_JOYSTICK;
+    return { x: this.mirrored ? this.view.w - g.INSET_X : g.INSET_X, y: this.view.h - g.INSET_Y };
+  }
+
   /** Called once per frame. */
   update(dt = 1 / 60): void {
     if (this.given && this.mirrored !== this.input.leftHanded) this.setLayout(this.given, this.view);
@@ -267,7 +277,7 @@ export class TouchControls extends Container {
     const j = this.input.joystick;
     // PUSH STICK: the energy ring around the joystick, its knob green while the push runs.
     const stick = this.runAllowed && this.input.runMode === 'stick';
-    this.joy.draw(j, stick ? { energy: this.energy, canRun: this.canRun, running: this.input.stickRun && this.canRun } : null);
+    this.joy.draw(j, stick ? { energy: this.energy, canRun: this.canRun, running: this.input.stickRun && this.canRun } : null, this.ghostAt());
     const pressed = ['pee', 'bark', 'run', 'switch'].map((id) => this.input.buttons.get(id)?.pressed).join('|') + (this.input.runOn ? 'R' : '');
     if (pressed !== this.lastPressed) {
       this.lastPressed = pressed;

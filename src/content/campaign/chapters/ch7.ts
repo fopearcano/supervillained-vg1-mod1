@@ -340,6 +340,12 @@ export const CH7: ChapterDef = {
       source:
         "VILLEHARDOUIN PP. 53-56: THE DEFIANCE DELIVERED IN BLACHERNAE BY CONON OF BETHUNE, GEOFFROI DE VILLEHARDOUIN AND MILES OF BRABANT WITH THREE VENETIANS; THE FIRE-SHIPS; MOURZUPHLES SEIZES POWER (JANUARY 1204), ALEXIOS IV IS STRANGLED, ISAAC DIES. CLARI 61-62: MOURZUPHLES HAS BOTH STRANGLED (HIS VERSION). THE WALKING RULE IS ADAPTATION.",
       script: () => {
+        // With CONTROLS > RUN: PUSH STICK a full push runs: tell a touch player once per walk.
+        const stickHint = (ctx: StoryScene, w: { time: number; data: Record<string, unknown> }) => {
+          if (w.data.stickHint || w.time < 0.4) return;
+          w.data.stickHint = true;
+          if (ctx.game.input.usingTouch && ctx.game.settings.controls.run === 'stick') ctx.notice('PUSH LIGHTLY: A FULL PUSH RUNS', C.cyan);
+        };
         const runCheck = (ctx: StoryScene) => {
           if (!ctx.player.running) return;
           ctx.metrics.ran++;
@@ -354,10 +360,10 @@ export const CH7: ChapterDef = {
             ctx.addActor('envoy2', 'knight', { x: ctx.marker('S').x + 0.8, y: ctx.marker('S').y }, { kind: 'follow', target: ctx.player, distance: 1, speed: 2.2, side: 0.8 });
           }),
           say('marshal', 'HE HAS NOT PAID. WE GO IN AND TELL HIM SO. WALK IN WITH US. WALK OUT AT THE SAME PACE.'),
-          walk({ objective: 'WALK INTO THE THRONE ROOM WITH THE ENVOYS', goal: { reach: '4', radius: 1 }, onUpdate: (ctx) => runCheck(ctx) }),
+          walk({ objective: 'WALK INTO THE THRONE ROOM WITH THE ENVOYS', goal: { reach: '4', radius: 1 }, onUpdate: (ctx, w) => (stickHint(ctx, w), runCheck(ctx)) }),
           say('marshal', 'YOU SWORE TO PAY. YOU HAVE NOT PAID. FROM NOW ON WE ARE NO LONGER YOUR FRIENDS. THAT IS OUR CHALLENGE.'),
           say('prince', '(ALEXIOS IV) ...'),
-          walk({ objective: 'WALK OUT AT THE SAME PACE. DO NOT RUN', goal: { reach: 'S', radius: 1 }, onUpdate: (ctx) => runCheck(ctx) }),
+          walk({ objective: 'WALK OUT AT THE SAME PACE. DO NOT RUN', goal: { reach: 'S', radius: 1 }, onUpdate: (ctx, w) => (stickHint(ctx, w), runCheck(ctx)) }),
           card('ALIVE', 'THEY WALK OUT ALIVE. NOBODY CAN BELIEVE IT.', { color: C.green, seconds: 2 }),
           card('AT NIGHT', 'SHIPS ON FIRE COME DRIFTING DOWN ON THE FLEET. THE VENETIANS TOW THEM AWAY.', { color: C.red, seconds: 2.4 }),
           card('JANUARY 1204', 'MOURTZOUPHLOS TAKES THE THRONE AS ALEXIOS V. ALEXIOS IV IS STRANGLED. ISAAC II DIES.', { color: '#c070f0', seconds: 2.8 }),

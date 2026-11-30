@@ -14,6 +14,12 @@ export const INPUT = {
   STICK_RUN_AT: 0.8,
   /** Fraction of screen width (from the left) where the floating joystick may spawn. */
   JOYSTICK_ZONE: 0.62,
+  /**
+   * The resting joystick: on a touch device, while no thumb is down, a faint ring and knob where
+   * the thumb usually lands (INSET_X from the screen's outer edge on the joystick's side, INSET_Y
+   * above the bottom), so a new player sees where to put it. It takes no taps.
+   */
+  GHOST_JOYSTICK: { ALPHA: 0.3, INSET_X: 58, INSET_Y: 96 },
   /** Pending keyboard/touch actions older than this are dropped (s). */
   ACTION_TTL: 0.25,
   /** Max movement (px) for a pointer press/release to count as a tap. */

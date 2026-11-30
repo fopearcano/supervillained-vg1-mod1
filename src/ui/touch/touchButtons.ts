@@ -31,8 +31,20 @@ export class Joystick extends Container {
     this.addChild(this.joy);
   }
 
-  draw(j: JoystickState, run: StickRunCue | null = null): void {
+  /**
+   * `ghost`: where the resting joystick shows while no thumb is down (null: not shown). It is only
+   * drawn, never hit: the pointer routing knows nothing of it.
+   */
+  draw(j: JoystickState, run: StickRunCue | null = null, ghost: { x: number; y: number } | null = null): void {
     this.joy.clear();
+    if (!j.active && ghost) {
+      const R = INPUT.JOYSTICK_RADIUS;
+      const a = INPUT.GHOST_JOYSTICK.ALPHA;
+      const gx = Math.round(ghost.x);
+      const gy = Math.round(ghost.y);
+      this.joy.circle(gx, gy, R).fill({ color: 0x000000, alpha: 0.18 * a }).stroke({ width: 1, color: 0xffe23a, alpha: 0.8 * a });
+      this.joy.circle(gx, gy, 8).fill({ color: 0x3ff0ff, alpha: 0.55 * a }).stroke({ width: 1, color: 0xffffff, alpha: 0.9 * a });
+    }
     if (j.active) {
       const R = INPUT.JOYSTICK_RADIUS;
       const bx = Math.round(j.baseX);
