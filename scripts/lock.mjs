@@ -28,6 +28,8 @@ import { capture, launchBrowser, openStepped, settle, startServer, step, stepUnt
 import { CAPTURES } from './lockCaptures.mjs';
 
 const BASE = 'docs/baselines';
+// SV_LOCK_PORT: the first of the ports a run uses (two runs side by side need ports 40 apart).
+const PORT = Number(process.env.SV_LOCK_PORT ?? 5400);
 const argv = process.argv.slice(2);
 const mode = argv[0];
 if (!['record', 'check', 'prove'].includes(mode)) {
@@ -165,14 +167,14 @@ async function runAll(dir, portBase) {
 const t0 = Date.now();
 let code = 0;
 if (mode === 'record') {
-  const problems = await runAll(BASE, 5400);
+  const problems = await runAll(BASE, PORT);
   if (problems.length) {
     console.log('PROBLEMS (the baselines were written, but fix these first):\n' + problems.join('\n'));
     code = 1;
   } else console.log(`baselines recorded in ${BASE}/`);
 } else if (mode === 'check') {
   const dir = mkdtempSync(join(tmpdir(), 'sv-lock-'));
-  const problems = await runAll(dir, 5400);
+  const problems = await runAll(dir, PORT);
   const diffs = compare(BASE, dir);
   for (const d of [...problems, ...diffs]) console.log(`FAIL ${d}`);
   code = problems.length || diffs.length ? 1 : 0;
@@ -181,8 +183,8 @@ if (mode === 'record') {
   const a = mkdtempSync(join(tmpdir(), 'sv-prove-a-'));
   const b = mkdtempSync(join(tmpdir(), 'sv-prove-b-'));
   // One after the other (side by side they would starve each other of CPU).
-  const pa = await runAll(a, 5400);
-  const pb = await runAll(b, 5420);
+  const pa = await runAll(a, PORT);
+  const pb = await runAll(b, PORT + 20);
   const diffs = compare(a, b);
   for (const d of [...pa, ...pb, ...diffs]) console.log(`FAIL ${d}`);
   code = pa.length || pb.length || diffs.length ? 1 : 0;

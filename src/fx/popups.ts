@@ -22,8 +22,11 @@ interface Popup {
  * World-space popups: big pixel icons (rainbow, poop, bone) and floating score text.
  * Icons "pop" in (overshoot), float up, then blink out.
  */
-export class Popups {
-  readonly root = new Container();
+export class Popups extends Container {
+  /** It is its own root (callers read `.root`). */
+  get root(): this {
+    return this;
+  }
   /**
    * The visible area, in the same coordinates as the popups (set every step by the owner).
    * Popups made with `keep` are pushed inside it: a speaker standing at the edge of the view is
@@ -73,11 +76,11 @@ export class Popups {
    * Frees every popup, the pooled texts too: those are out of the display tree, so destroying
    * the scene does not reach them, and each holds a canvas texture on the GPU.
    */
-  destroy(): void {
+  override destroy(): void {
     for (const pool of this.textPool.values()) for (const t of pool) t.destroy();
     this.textPool.clear();
     this.live.length = 0;
-    this.root.destroy({ children: true });
+    super.destroy({ children: true });
   }
 
   update(dt: number): void {

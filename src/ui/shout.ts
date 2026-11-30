@@ -10,17 +10,21 @@ import { C } from './retro';
  * and blows away. Screen space, over the world and under the HUD's buttons. Timings and sizes in
  * AMBUSH (SHOUT_*).
  */
-export class Shout {
-  readonly root = new Container();
+export class Shout extends Container {
+  /** It is its own root (callers read `.root`). */
+  get root(): this {
+    return this;
+  }
   private readonly group = new Container();
   private readonly text = new PixelText('', { color: C.red, scale: 1, outline: '#120818', outlineWidth: 2, glow: C.yellow, glowAlpha: 0.5 }).setOrigin(0.5);
   private t = -1;
   private w = 216;
   private h = 400;
   /** The word's pixel scale (read by scripts/story-smoke.mjs: the NOW! must be big). */
-  private scale = 1;
+  private wordScale = 1;
 
   constructor() {
+    super();
     this.group.addChild(this.text);
     this.root.addChild(this.group);
     this.root.visible = false;
@@ -82,11 +86,11 @@ export class Shout {
 
   /** The largest whole scale at which the word fits AMBUSH.SHOUT_WIDTH of the view. */
   private fit(): void {
-    const base = this.text.textWidth / this.scale;
+    const base = this.text.textWidth / this.wordScale;
     if (base <= 0) return;
     const scale = Math.max(2, Math.floor((this.w * AMBUSH.SHOUT_WIDTH) / base));
-    if (scale !== this.scale) {
-      this.scale = scale;
+    if (scale !== this.wordScale) {
+      this.wordScale = scale;
       this.text.setStyle({ scale });
     }
   }

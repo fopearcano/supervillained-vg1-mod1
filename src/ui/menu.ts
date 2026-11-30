@@ -24,8 +24,11 @@ interface Row {
  * Vertical list of retro buttons. Works with taps (hit test on release) and with the keyboard
  * (up/down + Enter/Space/J/X: Input.consumeContinue).
  */
-export class Menu {
-  readonly root = new Container();
+export class Menu extends Container {
+  /** It is its own root (callers read `.root`). */
+  get root(): this {
+    return this;
+  }
   private readonly rows: Row[] = [];
   selected = 0;
   private time = 0;
@@ -34,15 +37,16 @@ export class Menu {
 
   constructor(
     items: MenuItem[],
-    private readonly width = 120,
+    private readonly itemWidth = 120,
     private readonly itemH = 18,
     private readonly gap = 6,
   ) {
+    super();
     for (const item of items) {
       const box = new Graphics();
       const text = new PixelText(label(item), { color: item.color ?? C.yellow, shadow: '#120818' }).setOrigin(0.5, 0.5);
       this.root.addChild(box, text);
-      this.rows.push({ item, box, text, x: 0, y: 0, w: this.width, h: this.itemH });
+      this.rows.push({ item, box, text, x: 0, y: 0, w: this.itemWidth, h: this.itemH });
     }
   }
 
@@ -57,14 +61,14 @@ export class Menu {
     return { x: r.x, y: r.y, w: r.w, h: r.h };
   }
 
-  get height(): number {
+  get contentHeight(): number {
     return this.rows.length * this.itemH + Math.max(0, this.rows.length - 1) * this.gap;
   }
 
   /** Places the menu with its top-center at (cx, top). */
   layout(cx: number, top: number): void {
     this.rows.forEach((r, k) => {
-      r.x = Math.round(cx - this.width / 2);
+      r.x = Math.round(cx - this.itemWidth / 2);
       r.y = Math.round(top + k * (this.itemH + this.gap));
       r.text.position.set(Math.round(cx), Math.round(r.y + this.itemH / 2));
     });

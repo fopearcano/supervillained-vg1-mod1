@@ -193,7 +193,7 @@ Scripts reach it through `__sv.scene()` or `__sv.flow.current`.
 | `map.circleBlocked(x, y, r)` | smoke:642 | map.ts:112 |
 | `events.on('ambushVoice')`, `events.on('ambushNow')`, `events.on('ambushBark')` (payload `.text`) | smoke:524-527 | 41; core/events.ts:5, 59, 61, 65 |
 | `shout.active` (getter) | smoke:561 | 49; ui/shout.ts:30 |
-| `shout.scale` **private** | smoke:562 | ui/shout.ts:21 |
+| `shout.wordScale` **private** (was `scale`, renamed when Shout became a Container) | smoke:562 | ui/shout.ts |
 | `fx.voices.root.children`: each child's `.visible` and `.content[].text` | screens:722; captures:273 | 54; fx/gameFx.ts:49; fx/popups.ts:26 |
 | `controls.root.visible`, `hud.root.visible` | smoke:759 | 55, 46; ui/touchControls.ts:66; ui/hud.ts:46 |
 | `back()` (Android Back opens the pause) | smoke:169 (svback) | 166 |
@@ -355,7 +355,7 @@ These must not collide with anything the game defines.
 | PixelText.content | private field | smoke, screens, captures | ui/pixelText.ts:117 |
 | BriefingScene.prompt | private field | smoke | overlays.ts:419 |
 | DialogueBox.full | private field | screens | story/ui.ts:81 |
-| Shout.scale | private field | smoke | ui/shout.ts:21 |
+| Shout.wordScale | private field | smoke | ui/shout.ts |
 | Threats.catTimer, Threats.ballTimer | private fields, written | screens, captures | systems/threats.ts:31-32 |
 | AudioEngine.music, .sfx, .master | private fields | smoke | core/audio.ts:49-51 |
 | StoryFlow.showEnding() | private method | screens | story/storyFlow.ts:307 |
@@ -363,7 +363,7 @@ These must not collide with anything the game defines.
 
 ## 18. Changes against the list in BLUEPRINT.md, lock 13
 
-- Lines that moved. The playtest's per-frame controls check is now at playtest:67-75; lock 13 says 81-84. `GlossaryScene.pageIndex` is read at smoke:387; lock 13 says 386. The Shout member that smoke:562 reads is `scale`, which is private (ui/shout.ts:21). `wordScale` is only the planned rename that avoids the clash with `Container.scale` under Rule 3; it is not today's name.
+- Lines that moved. The playtest's per-frame controls check is now at playtest:67-75; lock 13 says 81-84. `GlossaryScene.pageIndex` is read at smoke:387; lock 13 says 386. The Shout member that smoke:562 reads is `wordScale` (private): it was `scale` until Shout became a Container (restructure step 10), renamed with the script, as the owner signed off.
 - Missing from lock 13:
   - the six mini-game class names reach the playtest report through `metrics.minis`;
   - `__sv.scene()` depends on `?story=`;
@@ -373,3 +373,6 @@ These must not collide with anything the game defines.
   - the harness's dependencies: the boot runs no step (`game.time` is 0), the title's ImageDecoder is closed, the audio unlocks only through `getAutoplayPolicy` or a DOM event, focus and visibility events, `requestAnimationFrame` is the only frame driver, and the counted load APIs;
   - CouchScene (captures:118) among the overlays read by name.
 - "Every overlay" in lock 13 means today: TitleScene, OptionsScene, ControlsScene, BriefingScene, PauseScene, LevelEndScene, ConfirmScene, CouchScene, StoryCardScene, StoryMenuScene, StoryChapterScene, StoryPauseScene, SupervillainedScene and GlossaryScene. GameOverScene is only printed.
+
+
+**Since the restructure started:** paths in the "Defined" columns move with the source files (see BLUEPRINT.md and `git log`); the names the scripts read stay, except `shout.scale`, now `shout.wordScale`.

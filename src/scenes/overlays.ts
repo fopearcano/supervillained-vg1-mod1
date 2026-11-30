@@ -197,7 +197,7 @@ export class TitleScene extends Overlay {
     const headerBottom = editionY + 5;
     const footerTop = h - 6 - this.footer.textHeight;
     const rowH = 12;
-    const below = TITLE.DOG_MENU_GAP + this.menu.height + TITLE.INSERT_BRAIN_GAP + rowH + 5 + this.speedText.textHeight;
+    const below = TITLE.DOG_MENU_GAP + this.menu.contentHeight + TITLE.INSERT_BRAIN_GAP + rowH + 5 + this.speedText.textHeight;
     const space = footerTop - headerBottom;
     // The portrait takes DOG_WIDTH of the screen, smaller if the block would not fit (short screens).
     const maxDogH = space - below - 2 * TITLE.BLOCK_MIN_MARGIN;
@@ -210,7 +210,7 @@ export class TitleScene extends Overlay {
     const margin = Math.max(0, Math.round((space - (dogH - topPad) - below) / 2));
     const dogY = headerBottom + margin - topPad;
     const menuY = dogY + dogH + TITLE.DOG_MENU_GAP;
-    const bestY = menuY + this.menu.height + TITLE.INSERT_BRAIN_GAP;
+    const bestY = menuY + this.menu.contentHeight + TITLE.INSERT_BRAIN_GAP;
     const speedY = bestY + rowH + 5;
     this.title.position.set(cx, titleY);
     this.edition.position.set(cx, editionY);
@@ -515,7 +515,7 @@ export class PauseScene extends Overlay {
 
   protected layout(): void {
     const { w, h } = this;
-    const bh = 36 + this.menu.height + 10;
+    const bh = 36 + this.menu.contentHeight + 10;
     const top = Math.round(h / 2 - bh / 2);
     this.box.clear();
     retroBox(this.box, Math.round(w / 2 - 78), top, 156, bh, C.red, C.yellow, 0.6);
@@ -623,7 +623,7 @@ export class LevelEndScene extends Overlay {
   protected layout(): void {
     const { w, h } = this;
     const bw = Math.min(w - 8, 196);
-    const bh = 222 + this.menu.height + 9;
+    const bh = 222 + this.menu.contentHeight + 9;
     const top = Math.max(4, Math.round(h / 2 - bh / 2));
     const left = Math.round(w / 2 - bw / 2);
     this.box.clear();
@@ -765,7 +765,7 @@ export class OptionsScene extends Overlay {
   protected layout(): void {
     const { w, h } = this;
     // A third of the way down, raised on short screens so the last row (BACK) stays on screen.
-    const top = Math.max(32, Math.min(Math.round(h * 0.32), h - this.menu.height - 8));
+    const top = Math.max(32, Math.min(Math.round(h * 0.32), h - this.menu.contentHeight - 8));
     this.heading.position.set(Math.round(w / 2), Math.min(Math.round(h * 0.22), top - 24));
     this.menu.layout(w / 2, top);
   }
@@ -863,7 +863,7 @@ export class ControlsScene extends Overlay {
     const top = Math.round(Math.max(64, h * 0.2));
     this.heading.position.set(Math.round(w / 2), top - 22);
     this.menu.layout(w / 2, top);
-    this.help.position.set(Math.round(w / 2), top + this.menu.height + 10);
+    this.help.position.set(Math.round(w / 2), top + this.menu.contentHeight + 10);
   }
 
   /** Android Back: BACK. */

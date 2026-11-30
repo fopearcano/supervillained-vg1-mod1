@@ -559,7 +559,7 @@ async function walkChecks(page) {
     const s = window.__sv.scene();
     return {
       shout: s.shout.active,
-      scale: s.shout.scale,
+      scale: s.shout.wordScale,
       band: s.ambush.band.length,
       outside: s.ambush.band.filter((m) => m.entry.offscreen).length,
       running: s.ambush.band.filter((m) => m.actor.behavior.kind === 'goto').length,

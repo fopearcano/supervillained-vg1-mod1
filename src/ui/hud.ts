@@ -43,8 +43,11 @@ const RADAR_RANGE = 230;
  * top-left stats box + stars, top-right lives / HUNGER / MENU,
  * bottom-left radar, bottom SCORE + zone, TIME box + Level box.
  */
-export class Hud {
-  readonly root = new Container();
+export class Hud extends Container {
+  /** It is its own root (callers read `.root`). */
+  get root(): this {
+    return this;
+  }
   private readonly boxes = new Graphics();
   private readonly pees = new PixelText('', { glow: 'self', glowAlpha: 0.35, shadow: '#120818' });
   private readonly poops = new PixelText('', { glow: 'self', glowAlpha: 0.35, shadow: '#120818' });
@@ -72,6 +75,7 @@ export class Hud {
   private radarCenter = { x: 0, y: 0 };
 
   constructor(private readonly input: Input) {
+    super();
     for (let k = 0; k < 5; k++) {
       const s = new Sprite(textures.get(spriteName('star', 0)));
       this.stars.push(s);

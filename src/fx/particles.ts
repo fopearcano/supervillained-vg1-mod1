@@ -35,8 +35,11 @@ export interface BurstOptions {
  * Pooled screen-space particles living in a world-space container (positions in px).
  * Cheap: plain sprites, tint, no rotation (keeps the pixel look).
  */
-export class Particles {
-  readonly root = new Container();
+export class Particles extends Container {
+  /** It is its own root (callers read `.root`). */
+  get root(): this {
+    return this;
+  }
   private readonly live: Particle[] = [];
   private readonly pool: Sprite[] = [];
 

@@ -62,8 +62,11 @@ const GESTURE_WORD: Record<Exclude<GestureAction, null>, string> = {
  * story: the action button's mode switcher, and the right-hand gesture hints with a streak where
  * a gesture was made. The layout is mirrored for the left hand (CONTROLS).
  */
-export class TouchControls {
-  readonly root = new Container();
+export class TouchControls extends Container {
+  /** It is its own root (callers read `.root`). */
+  get root(): this {
+    return this;
+  }
   private readonly joy = new Graphics();
   private readonly peeBtn = new Container();
   private readonly barkBtn = new Container();
@@ -112,6 +115,7 @@ export class TouchControls {
   private streakKind: Gesture = 'swipeUp';
 
   constructor(private readonly input: Input) {
+    super();
     // Input keeps the last gesture across scenes: draw only gestures made after these controls.
     this.streakSeq = input.lastGesture?.seq ?? 0;
     const peeIcon = new Sprite(textures.get(spriteName('peeIcon')));

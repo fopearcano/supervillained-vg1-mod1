@@ -90,8 +90,11 @@ interface Speck {
  * one coloured beam sweeping down from a lamp above the screen, mirror-ball specks drifting across, and a flash
  * on every beat of the title music. Additive light, drawn at the game's pixel resolution.
  */
-export class DiscoLights {
-  readonly root = new Container();
+export class DiscoLights extends Container {
+  /** It is its own root (callers read `.root`). */
+  get root(): this {
+    return this;
+  }
   /** The darker room (normal blend), under the additive light. */
   private readonly veil = new Graphics();
   private readonly beams = new Graphics();
@@ -104,6 +107,7 @@ export class DiscoLights {
   private beatPos = 0;
 
   constructor() {
+    super();
     for (const g of [this.beams, this.specks, this.flash]) g.blendMode = 'add';
     this.root.addChild(this.veil, this.beams, this.specks, this.flash);
     // The same specks every time (a seeded scatter, not Math.random).

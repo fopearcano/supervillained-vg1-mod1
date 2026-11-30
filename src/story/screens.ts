@@ -255,7 +255,7 @@ export class StoryPauseScene implements Scene {
 
   resize(w: number, h: number): void {
     this.dim.clear().rect(0, 0, w, h).fill({ color: 0x000000, alpha: 0.55 });
-    const bh = 36 + this.menu.height + 10;
+    const bh = 36 + this.menu.contentHeight + 10;
     const top = Math.round(h / 2 - bh / 2);
     this.box.clear();
     retroBox(this.box, Math.round(w / 2 - 80), top, 160, bh, C.red, C.yellow, 0.65);

@@ -7,8 +7,11 @@ import { C } from './retro';
  * "GREEN ZONE / UNDER ATTACK": a big flashing title when the attack starts, then a small
  * blinking reminder with a hint, and "ZONE SAVED!" when it ends.
  */
-export class AttackBanner {
-  readonly root = new Container();
+export class AttackBanner extends Container {
+  /** It is its own root (callers read `.root`). */
+  get root(): this {
+    return this;
+  }
   private readonly line1 = new PixelText('GREEN ZONE', { color: C.orange, scale: 2, outline: '#2a0a00', glow: 'self', glowAlpha: 0.4 }).setOrigin(0.5);
   private readonly line2 = new PixelText('UNDER ATTACK', { color: C.yellow, scale: 2, outline: '#2a0a00', glow: 'self', glowAlpha: 0.4 }).setOrigin(0.5);
   private readonly small = new PixelText('UNDER ATTACK!', { color: C.red, outline: '#000000', glow: 'self', glowAlpha: 0.4 }).setOrigin(0.5, 0);
@@ -20,6 +23,7 @@ export class AttackBanner {
   private w = 216;
 
   constructor() {
+    super();
     this.root.addChild(this.line1, this.line2, this.small, this.hint, this.saved);
     this.root.visible = false;
   }

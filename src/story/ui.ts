@@ -66,11 +66,14 @@ export interface ChoiceView {
  * Bottom dialogue box ("dream dialogue": short lines, in the imperfect) with a portrait,
  * a typewriter effect and an optional choice list above it.
  */
-export class DialogueBox {
-  readonly root = new Container();
+export class DialogueBox extends Container {
+  /** It is its own root (callers read `.root`). */
+  get root(): this {
+    return this;
+  }
   private readonly bg = new Graphics();
   private readonly portrait = new Sprite();
-  private readonly name = new PixelText('', { shadow: '#000000' });
+  private readonly speakerText = new PixelText('', { shadow: '#000000' });
   private readonly text = new PixelText('', { color: C.white, shadow: '#000000', lineGap: 3 });
   private readonly more = new PixelText('>', { color: C.yellow, shadow: '#000000' });
   /** Off-screen copy of the text style: measures a whole line before it is typed. */
@@ -92,7 +95,8 @@ export class DialogueBox {
   portraitFor: (key: CharacterKey) => CharacterKey = (key) => key;
 
   constructor() {
-    this.root.addChild(this.bg, this.portrait, this.name, this.text, this.more, this.choices);
+    super();
+    this.root.addChild(this.bg, this.portrait, this.speakerText, this.text, this.more, this.choices);
     this.root.visible = false;
     this.portrait.scale.set(1);
   }
@@ -120,7 +124,7 @@ export class DialogueBox {
     this.bg.clear();
     retroBox(this.bg, 3, top, this.w - 6, this.boxH, C.yellow, C.red, 0.78);
     this.portrait.position.set(8, top + 6);
-    this.name.position.set(this.portrait.texture === null ? 8 : 52, top + 6);
+    this.speakerText.position.set(this.portrait.texture === null ? 8 : 52, top + 6);
     this.text.position.set(52, top + 18);
     this.text.setStyle({ maxWidth: this.w - 62 });
     this.more.position.set(this.w - 14, top + this.boxH - 12);
@@ -131,7 +135,7 @@ export class DialogueBox {
   show(speaker: string, line: string): void {
     const sp = speakerOf(speaker);
     this.root.visible = true;
-    this.name.setText(sp.name).setStyle({ color: sp.color });
+    this.speakerText.setText(sp.name).setStyle({ color: sp.color });
     if (sp.portrait === 'professor') {
       this.portrait.texture = textures.get(spriteName('professorFace'));
       this.portrait.scale.set(1.5);
@@ -254,8 +258,11 @@ export class DialogueBox {
 }
 
 /** Big centered text (titles, SLAP!, YOU HAVE BEEN SUPERVILLAINED) and the Professor's box. */
-export class CardLayer {
-  readonly root = new Container();
+export class CardLayer extends Container {
+  /** It is its own root (callers read `.root`). */
+  get root(): this {
+    return this;
+  }
   private readonly dim = new Graphics();
   readonly big = new PixelText('', { scale: 2, outline: '#120818', glow: 'self', glowAlpha: 0.35, align: 'center' }).setOrigin(0.5);
   readonly small = new PixelText('', { color: C.white, shadow: '#000000', align: 'center', lineGap: 4 }).setOrigin(0.5, 0);
@@ -268,6 +275,7 @@ export class CardLayer {
   showTap = false;
 
   constructor() {
+    super();
     this.root.addChild(this.dim, this.above, this.big, this.small, this.tap);
     this.root.visible = false;
   }
@@ -312,8 +320,11 @@ export class CardLayer {
  * Story HUD: sub-level id + title, current objective, the three meters
  * (Commozione, Supervillain, Grace), an optional mode meter (nerve, thirst, listen) and MENU.
  */
-export class StoryHud {
-  readonly root = new Container();
+export class StoryHud extends Container {
+  /** It is its own root (callers read `.root`). */
+  get root(): this {
+    return this;
+  }
   private readonly title = new PixelText('', { color: C.yellow, shadow: '#000000' });
   private readonly objective = new PixelText('', { color: C.white, shadow: '#000000', lineGap: 2 });
   private readonly meters = new Graphics();
@@ -327,6 +338,7 @@ export class StoryHud {
   private clock = 0;
 
   constructor(private readonly input: Input) {
+    super();
     for (const key of ['tear', 'mask', 'halo'] as const) {
       const s = new Sprite(textures.get(spriteName(key)));
       this.icons.push(s);
