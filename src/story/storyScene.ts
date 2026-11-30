@@ -1,4 +1,4 @@
-import { ColorMatrixFilter, Container, Graphics, Point as PixiPoint } from 'pixi.js';
+import { ColorMatrixFilter, Container } from 'pixi.js';
 import { ensureCharacters } from '../core/assets/build';
 import { floorDesignForMap, paletteForChapter } from '../core/assets/environment';
 import { ARMOURED_SKINS, costumeFor, type CharacterKey, type PlayAs, type PlayableCharacterKey } from '../core/assets/manifest';
@@ -12,9 +12,10 @@ import { Actor, type Behavior, type Point, type Who } from '../entities/actor';
 import { Particles } from '../fx/particles';
 import { Popups } from '../fx/popups';
 import { gridToScreen, type Dir8 } from '../core/math/projection';
-import { PixelText } from '../core/render/text/pixelText';
 import { C } from '../ui/retro';
 import { TouchControls, type ActionMode } from '../ui/touchControls';
+import { ScreenOverlay } from '../ui/effects/screenOverlay';
+import { NoticeStack } from '../ui/hud/noticeStack';
 import { parseAsciiMap } from '../systems/world/level';
 import { World } from '../world/world';
 import { STORY_MAPS, THEMES, type MapKey } from './maps';
@@ -22,7 +23,7 @@ import { STORY } from '../config';
 import type { Autopilot } from './autopilot';
 import { ResumeStep, type Step } from './step';
 import { CardLayer, DialogueBox, StoryHud } from './ui';
-import { VisorOverlay, type VisorStyle } from './visorOverlay';
+import type { VisorStyle } from '../systems/story/visorSlit';
 
 export interface StoryHooks {
   /** All steps done: the sub-level is complete. */
@@ -55,14 +56,13 @@ export class StoryScene implements Scene {
   readonly controls: TouchControls;
   readonly particles = new Particles();
   readonly popups = new Popups();
-  readonly overlayG = new Graphics();
-  /** The visor's bands (1.1's bucket, 2.1's helm), under the fog and flash overlay. */
-  readonly visorOverlay = new VisorOverlay();
+  /** The visor's bands (1.1's bucket, 2.1's helm), then the fog and flash: first in uiLayer. */
+  readonly screenOverlay = new ScreenOverlay();
   world: World | null = null;
   mapKey: MapKey | null = null;
   readonly actors = new Map<string, Actor>();
   /** Screen-space change notices (+5 COMMOZIONE...). */
-  private readonly notices: Array<{ t: PixelText; life: number }> = [];
+  private readonly notices: NoticeStack;
   private queue: Step[] = [];
   private current: Step | null = null;
   private finished = false;
@@ -91,8 +91,9 @@ export class StoryScene implements Scene {
   ) {
     this.hud = new StoryHud(game.input);
     this.controls = new TouchControls(game.input);
+    this.notices = new NoticeStack(this.uiLayer, this.hud);
     this.root.addChild(this.stageLayer, this.gameLayer, this.uiLayer);
-    this.uiLayer.addChild(this.visorOverlay.g, this.overlayG, this.controls.root, this.hud.root, this.dialogue.root, this.cards.root);
+    this.uiLayer.addChild(this.screenOverlay, this.controls.root, this.hud.root, this.dialogue.root, this.cards.root);
     this.hud.setTitle(sub.id, sub.title);
     // A speaker's portrait wears what his figure on the stage wears (armour in the dream).
     this.dialogue.portraitFor = (key) => this.portraitOf(key);
@@ -373,11 +374,7 @@ export class StoryScene implements Scene {
   }
 
   notice(text: string, color: string = C.yellow, delay = 0): void {
-    const t = new PixelText(text, { color, outline: '#000000', align: 'center', maxWidth: this.w - 16 }).setOrigin(0.5, 0);
-    t.position.set(Math.round(this.w / 2), 84);
-    t.visible = false;
-    this.uiLayer.addChild(t);
-    this.notices.push({ t, life: 2 + delay });
+    this.notices.push(text, color, this.w, delay);
   }
 
   /** A text popup above a world position (grid). */
@@ -387,20 +384,33 @@ export class StoryScene implements Scene {
   }
 
   flash(color = 0xffffff, alpha = 0.9): void {
-    this.flashColor = color;
-    this.flashAlpha = alpha;
+    this.screenOverlay.flash(color, alpha);
   }
-  private flashColor = 0xffffff;
-  private flashAlpha = 0;
 
   /**
    * 1.1's bucket, 2.1's great helm slipping over his eyes (0 = up, STORY.VISOR.MAX = down to a
-   * slit round him). `visorStyle`: what the bands look like (story/headGear.ts sets it).
+   * slit round him). `visorStyle`: what the bands look like (story/headGear.ts sets it). Kept
+   * by the screen overlay, which draws them.
    */
-  visor = 0;
-  visorStyle: VisorStyle = 'helmet';
+  get visor(): number {
+    return this.screenOverlay.visor;
+  }
+  set visor(v: number) {
+    this.screenOverlay.visor = v;
+  }
+  get visorStyle(): VisorStyle {
+    return this.screenOverlay.visorStyle;
+  }
+  set visorStyle(v: VisorStyle) {
+    this.screenOverlay.visorStyle = v;
+  }
   /** 7.4: smoke (0 = clear, 1 = only a small circle around Zampanò is visible). */
-  fog = 0;
+  get fog(): number {
+    return this.screenOverlay.fog;
+  }
+  set fog(v: number) {
+    this.screenOverlay.fog = v;
+  }
   /**
    * 6.4: the desert bleaching the drawing (0 = normal colour, 1 = grey; negative = more saturated,
    * 7.1's city). The fx layer keeps its colour.
@@ -459,23 +469,8 @@ export class StoryScene implements Scene {
     this.popups.update(dt);
     this.dialogue.update(dt);
     this.cards.update(dt);
-    for (let k = this.notices.length - 1; k >= 0; k--) {
-      const n = this.notices[k]!;
-      n.life -= dt;
-      if (n.life <= 0) {
-        n.t.destroy();
-        this.notices.splice(k, 1);
-      }
-    }
-    let y = Math.max(84, Math.round(this.hud.bottom + 6));
-    for (const n of this.notices) {
-      n.t.visible = n.life < 2;
-      if (!n.t.visible) continue;
-      n.t.y = Math.round(y - (2 - n.life) * 3);
-      n.t.alpha = Math.min(1, n.life * 2);
-      y += n.t.textHeight + 4;
-    }
-    this.flashAlpha = Math.max(0, this.flashAlpha - dt * 2.5);
+    this.notices.update(dt);
+    this.screenOverlay.update(dt);
   }
 
   render(alpha: number, frameDt: number): void {
@@ -483,31 +478,8 @@ export class StoryScene implements Scene {
     this.controls.update(frameDt);
     if (this.world) this.controls.setEnergy(this.player.energy.fraction, this.player.canRun);
     this.hud.update(frameDt, this.state);
-    // The visor: the bands close in toward him, the slit stays round him (redrawn on change only).
-    const visor = this.world && this.visor > 0.01 ? this.visor : 0;
-    this.visorOverlay.update(this.w, this.h, visor > 0 ? this.playerOnScreen().y : 0, visor, this.visorStyle);
-    const fog = this.fog > 0.01 && !!this.world;
-    const flash = this.flashAlpha > 0;
-    // Cleared only when it shows something now or did last frame.
-    if (!fog && !flash && !this.overlayShown) return;
-    const g = this.overlayG;
-    g.clear();
-    this.overlayShown = fog || flash;
-    if (fog) {
-      const p = this.playerOnScreen();
-      const r = Math.max(this.w, this.h) * (1 - this.fog) + 34 * this.fog;
-      g.rect(0, 0, this.w, this.h).fill({ color: 0x2a2228, alpha: 0.92 }).circle(p.x, p.y - 12, r).cut();
-    }
-    if (flash) g.rect(0, 0, this.w, this.h).fill({ color: this.flashColor, alpha: this.flashAlpha });
-  }
-
-  private overlayShown = false;
-  private readonly screenPoint = new PixiPoint();
-
-  /** Zampanò's feet in screen (uiLayer) px, as last rendered. */
-  private playerOnScreen(): PixiPoint {
-    this.player.view.getGlobalPosition(this.screenPoint);
-    return this.uiLayer.toLocal(this.screenPoint, undefined, this.screenPoint);
+    // The visor's bands, the fog and the flash (each redrawn only when it changes or shows).
+    this.screenOverlay.draw(this.w, this.h, this.world ? this.player.view : null);
   }
 
   /** Automation (story smoke test): ends the current step at once and starts the next. */

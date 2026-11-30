@@ -8,6 +8,9 @@
  * is on it) down to `below` px under them, whatever the view's height and wherever he is in it.
  */
 
+/** What has slid over his eyes: 1.1's sand bucket or 2.1's great helm. */
+export type VisorStyle = 'bucket' | 'helmet';
+
 export interface SlitShape {
   /** Share of the view the two bands cover together per unit of visor (0.5 + 0.41 before). */
   cover: number;
