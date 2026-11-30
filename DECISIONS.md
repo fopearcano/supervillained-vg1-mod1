@@ -1617,3 +1617,34 @@ switcher). Deferred with reasons (in BACKLOG.md): animating from the actual moti
 look-ahead, facing hysteresis, the ambush timings, surge stains as cleaning targets, the ball's
 magnet, the resting ghost joystick, confirmations on RESTART / SKIP SCENE, and the Level 1 scene
 fixes that wait for the owner's rewrite.
+
+## Gameplay round 2: movement feel, the Green Zone's tips and hide ring, goal names on one line
+
+The next items of the backlog (§1b), measured before and after like pass 1. Both groups left the
+campaign playtest and the saves byte-identical (only the screen changes); the config lock was
+recorded again with the new keys.
+
+1. **He no longer walks on the spot against walls.** The walk cycle, his facing and the camera's
+   look-ahead followed the stick even when a wall held him back: pushed into a hedge he played a full
+   walk and the camera looked 19 px into the hedge; sliding along it his feet ran 3x too fast and he
+   faced the hedge. Zampano now records his actual motion (`motionX/Y`, `heldBack`), and
+   `systems/player/stride.ts` picks the stride (the velocity capped by the motion), the facing (the
+   slide direction while held back and sliding) and the look-ahead (the motion, none when stuck).
+   The velocity itself is unchanged, so the scripts and the Green Zone read the same values; pushing
+   a wall is not rest, so he stands and does not sit. His movement literals moved into `PLAYER`.
+2. **A wobbling thumb no longer flips his facing.** It flipped about 3 times a second at a sector
+   edge; now 0-0.2. The hysteresis (`PLAYER.FACING_HYSTERESIS`: 6 degrees on the stick's angle,
+   stopping 1 degree short of an exact diagonal or axis) applies to the joystick only
+   (`Input.moveAnalog`): keys, the autopilot and scripts keep the exact rule, frame for frame
+   (keyboard up+right is only 4 degrees inside its sector, which is why a plain band was rejected).
+3. **He sees further to the sides** on a portrait phone: `CAMERA.LOOK_AHEAD_X` 40 (was 22),
+   `LOOK_AHEAD_Y` 16.5 (the old 22 x 0.75, unchanged): 5.3 tiles ahead walking sideways (was 4.5).
+4. **The Green Zone's tips wait in turn** (`systems/greenZone/tipQueue.ts`): one at a time, in order,
+   each for `FX.TIP_TIME` 3 s, `FX.TIP_GAP` 0.25 s apart; none shows or counts down while the attack
+   has the banner's line, and a tip cut short shows again, whole. Before, a surge within 3 s of the
+   warning replaced POOP IN A BUSH!, and a tip fired during an attack was lost.
+5. **The hide ring reads**: its own Container (`entities/effects/hideMarker.ts`) over the props and
+   characters, 2 px hot pink with a black shadow (`DIGESTION.HIDE_RING_WIDTH`, `HIDE_RADIUS`,
+   `HIDE_RING_TIME`); about 98 % of it is seen (was 56-75 %).
+6. **Goal names fit on one line**: `STORY.GOAL_POINTER.CAPTION_MAX_W` 96 -> 112 (THE HEDGE GAP,
+   SANTINA'S GATE, THE CHAIR LEG, THE COURTYARD, ACCOUNT BOARD...).

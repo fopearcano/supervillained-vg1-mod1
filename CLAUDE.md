@@ -112,11 +112,12 @@ the mini-game controllers and `ButtonPicker` are plain classes holding a `root`.
 - `systems/` — gameplay rules as small, mostly pure classes (unit-tested): `world/` (`tiles.ts`,
   `level.ts` level types + ASCII parser + `loadLevel`, `map.ts` collision (`moveCircle` per axis for
   scripted characters, `slideCircle` push-out for Zampanò), pollution, zone health, BFS distances), `greenZone/` (the walk's `rules.ts`, `threats.ts`, `scoring.ts`, `lives.ts`,
-  `placement.ts`, `events.ts`, `hideSpot.ts`; the band's ambush: `ambushLogic.ts` (a pure sequence),
+  `placement.ts`, `events.ts`, `hideSpot.ts`, `tipQueue.ts`; the band's ambush: `ambushLogic.ts` (a pure sequence),
   `ambushEntry.ts` (where they rush in from) and `ambush.ts` (Bagnaskiz, Jack and Watson as
   `Actor`s: voices from off-screen, a big NOW!, the rush, the fright, their poop); who and the lines
   are level data (`events.ambush`), timings `AMBUSH`), `player/needs.ts`, `combat/` (BARK / SWORD /
-  SHIELD rules; numbers in `COMBAT`), `story/` (`dialogueGestures.ts`, `visorSlit.ts`,
+  SHIELD rules; numbers in `COMBAT`), `player/stride.ts` (his legs, facing and look-ahead from his
+  actual motion), `story/` (`dialogueGestures.ts`, `visorSlit.ts`,
   `headGearPose.ts`, `goalPointer.ts`: where the walk's goal pointer and name go), `campaign/` (`model.ts` the campaign state, version 2; `rules.ts` meters,
   costs, `fadeCommozione`, `graceTier`, the ending; `costumes.ts`; `progression.ts` the saved story
   at a glance for COUCH).

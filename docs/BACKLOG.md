@@ -27,28 +27,24 @@ Found by reading the code; each one is reproducible as described.
    `combat.raiseShield`).
 2. **Mini-games** are a side problem for now (item 1.1 above included).
 
-## 1b. Next gameplay pass (found or deferred in gameplay pass 1)
+## 1b. Next gameplay pass (found or deferred in gameplay passes 1 and 2)
 
-1. **Green Zone tips can be lost**: a surge within 3 s of the digestion warning replaces POOP IN A
-   BUSH!, and a tip that fires during an attack is hidden while the countdown runs; each tip shows
-   once, so it is gone. Queue them.
-2. **The hide ring is faint** (green on grass) and drawn under the characters.
-3. **Goal names wrap**: `GOAL_POINTER.CAPTION_MAX_W` 96 is 12 letters, so THE HEDGE GAP, SANTINA'S
-   GATE and THE CHAIR LEG take two lines; 104-112 would keep them on one.
-4. **He walks on the spot against walls**: the walk animation, his facing and the camera's look-ahead
-   follow the stick, not his actual motion (pushed into a hedge he plays a full walk without moving).
-5. **The sideways view is short on a portrait phone**: 4.5 tiles walking, 3.9 running (22 tiles up);
-   a horizontal look-ahead of about 40 px gives 5.3 / 4.6. Belongs with the level-design pass.
-6. **His facing flickers when the thumb sits near a sector edge** (2-3 changes a second); hysteresis
-   must not break the keyboard diagonals (up+right is only 4 degrees inside its sector).
-7. **Green Zone, after playing**: the ambush timings (§5.3), the attack's grace (`ATTACK_GRACE`), surge
+Done in round 2 (`DECISIONS.md`): the tips queue, the hide ring, goal names on one line, walking on
+the spot against walls, the facing flicker, the sideways view.
+
+1. **A tip queued during an attack that lasts to the exit is never shown** (the attack's own hint
+   keeps the line). Rare; drop or shorten such tips if it matters.
+2. **Green Zone, after playing**: the ambush timings (§5.3), the attack's grace (`ATTACK_GRACE`), surge
    stains as cleaning targets, the ball's magnet arming time. The hunger numbers were set with bots
    (`tests/balance.test.ts` and the probes), not by play: play them on a phone.
-8. **Level 1 scene fixes, with the owner's rewrite**: 1.1's bucket starts down then lifts at once
+3. **Level 1 scene fixes, with the owner's rewrite**: 1.1's bucket starts down then lifts at once
    (`ch1.ts`, stillT starts at 0); the lecture lines in 1.2 and 2.3 go by while the leader walks (the
    leader should pause); a `guide` walk option for 1.3's hedge gap and the lull walks (2.2, 3.3, 7.8).
-9. **Phone UX, menus**: a resting ghost joystick (decide after a phone test), CONTROLS in the Green
+4. **Phone UX, menus**: a resting ghost joystick (decide after a phone test), CONTROLS in the Green
    Zone's pause, a confirmation before RESTART SCENE / SKIP SCENE.
+5. **Movement numbers still written in the code**: terrain speeds (0.85 / 0.8 / 0.7), the stick
+   magnitude for a full walk (0.55), the fetch speed, the knockback decay, the squash spring and the
+   camera sway. Move each into `config/` when it is next tuned.
 
 ## 2. Remaining structural problems
 
