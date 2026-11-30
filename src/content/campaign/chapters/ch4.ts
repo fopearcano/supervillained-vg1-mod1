@@ -1,4 +1,4 @@
-import { carry, dropCarried } from '../../../story/carry';
+import { carry, dropCarried } from '../../../story/steps/carry';
 import { BoatGame, mini, parade, rowing } from '../../../story/minigames';
 import { call, fx } from '../../../story/steps/control';
 import { card } from '../../../story/steps/card';

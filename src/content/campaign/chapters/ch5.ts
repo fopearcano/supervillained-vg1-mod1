@@ -1,5 +1,5 @@
 import { STORY } from '../../../config';
-import { carry, dropCarried } from '../../../story/carry';
+import { carry, dropCarried } from '../../../story/steps/carry';
 import { LaddersGame, LetterGame, mini } from '../../../story/minigames';
 import { ask, say } from '../../../story/steps/dialogue';
 import { call, fx } from '../../../story/steps/control';

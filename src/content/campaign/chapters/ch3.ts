@@ -1,4 +1,4 @@
-import { carry, dropCarried } from '../../../story/carry';
+import { carry, dropCarried } from '../../../story/steps/carry';
 import { call, fx } from '../../../story/steps/control';
 import { card } from '../../../story/steps/card';
 import { say } from '../../../story/steps/dialogue';

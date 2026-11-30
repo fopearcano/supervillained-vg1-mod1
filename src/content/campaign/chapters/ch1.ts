@@ -1,7 +1,7 @@
 import { STORY } from '../../../config';
 import type { PropEntity } from '../../../entities/prop';
-import { carry, dropCarried } from '../../../story/carry';
-import { putOnHeadGear, takeOffHeadGear } from '../../../story/headGear';
+import { carry, dropCarried } from '../../../story/steps/carry';
+import { putOnHeadGear, takeOffHeadGear } from '../../../story/steps/headGear';
 import { ask, prof, say } from '../../../story/steps/dialogue';
 import { call, fx, wait } from '../../../story/steps/control';
 import { card } from '../../../story/steps/card';
