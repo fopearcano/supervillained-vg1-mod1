@@ -5,13 +5,13 @@ import { type MeterKey } from '../systems/campaign/model';
 import { formatPlayTime, formatSavedAt } from '../ui/text/format';
 import { progressSummary, type ProgressSummary } from '../systems/campaign/progression';
 import { COUCH as K } from '../config';
-import type { Game } from '../core/game';
-import type { Scene } from '../core/scene';
+import type { Game } from '../core/app/game';
+import type { Scene } from '../core/scene/scene';
 import { bestFor, type LevelRecord } from '../core/state/records';
 import { LEVELS } from '../levels';
 import { formatScore, formatTime } from '../systems/greenZone/scoring';
 import { bold, drawCardButton, drawPaperCard, FADED, INK, textH, textW } from '../ui/card';
-import { PixelText } from '../ui/pixelText';
+import { PixelText } from '../core/render/text/pixelText';
 import { C, frameRect } from '../ui/retro';
 import { hex } from '../core/util/color';
 

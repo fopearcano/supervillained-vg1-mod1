@@ -1,6 +1,6 @@
 import { Rectangle, type Container } from 'pixi.js';
-import { FX } from '../config';
-import { GlitchFilter } from './glitchFilter';
+import { FX } from '../../config';
+import { GlitchFilter } from '../render/filters/glitchFilter';
 
 /**
  * Full-screen glitch transition (RGB split + slices + flash). The callback runs at the midpoint,

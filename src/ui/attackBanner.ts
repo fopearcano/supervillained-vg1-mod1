@@ -1,6 +1,6 @@
 import { Container } from 'pixi.js';
 import { ATTACK } from '../config';
-import { PixelText } from './pixelText';
+import { PixelText } from '../core/render/text/pixelText';
 import { C } from './retro';
 
 /**

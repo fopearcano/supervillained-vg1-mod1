@@ -1,9 +1,9 @@
 import { Container, Graphics } from 'pixi.js';
 import { GLOSSARY as G } from '../config';
-import type { Game } from '../core/game';
-import type { Scene } from '../core/scene';
+import type { Game } from '../core/app/game';
+import type { Scene } from '../core/scene/scene';
 import { drawCardButton, drawPaperCard, FADED, INK } from '../ui/card';
-import { PixelText } from '../ui/pixelText';
+import { PixelText } from '../core/render/text/pixelText';
 import { C } from '../ui/retro';
 import { hex } from '../core/util/color';
 import {

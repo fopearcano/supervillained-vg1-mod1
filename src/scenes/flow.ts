@@ -1,6 +1,6 @@
 import { BlurFilter } from 'pixi.js';
-import type { Game } from '../core/game';
-import type { Scene } from '../core/scene';
+import type { Game } from '../core/app/game';
+import type { Scene } from '../core/scene/scene';
 import { nextLevel, nextTextSpeed } from '../core/state/settings';
 import { saveRecord } from '../core/state/records';
 import { LEVELS, levelByNumber } from '../levels';
@@ -24,8 +24,8 @@ import {
 import { StoryFlow } from '../story/storyFlow';
 import { BookScene } from '../story/screens';
 import { AUDIO, TITLE } from '../config';
-import { TitleGlitchFilter } from '../fx/titleGlitchFilter';
-import { openUrl, quitApp } from '../core/native';
+import { TitleGlitchFilter } from '../core/render/filters/titleGlitchFilter';
+import { openUrl, quitApp } from '../core/app/native';
 import { GlossaryScene } from './glossaryScene';
 import { CouchScene } from './couchScene';
 import { preloadEnvironmentArt, wantedArtBank, type ArtBank } from '../assets/environment';

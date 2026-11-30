@@ -1,4 +1,4 @@
-import { LOOP } from '../config';
+import { LOOP } from '../../config';
 
 /**
  * Fixed-timestep accumulator. Pure (no DOM) so it can be unit-tested.

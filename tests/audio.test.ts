@@ -2,10 +2,10 @@ import { existsSync } from 'node:fs';
 import { basename } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AUDIO } from '../src/config';
-import { AudioEngine, busGains } from '../src/core/audio';
+import { AudioEngine, busGains } from '../src/core/audio/engine';
 import { DEFAULT_CONTROLS, type Settings } from '../src/core/state/settings';
-import { MUSIC_FILES, SOUND_FILES } from '../src/fx/audioFiles';
-import { SOUNDS } from '../src/fx/sounds';
+import { MUSIC_FILES, SOUND_FILES } from '../src/core/audio/files';
+import { SOUNDS } from '../src/core/audio/patches';
 
 describe('recorded audio', () => {
   it('points every sound and music track at a file in assets/', () => {

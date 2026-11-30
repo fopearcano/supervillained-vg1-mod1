@@ -22,7 +22,7 @@ vi.mock('pixi.js', () => {
   }
   return { Container, Graphics };
 });
-vi.mock('../src/ui/pixelText', () => ({
+vi.mock('../src/core/render/text/pixelText', () => ({
   PixelText: class {
     readonly position = { set: () => {} };
     setOrigin(): this {

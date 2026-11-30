@@ -4,7 +4,7 @@ import type { Gesture, GestureAction, Input } from '../core/input';
 import { INPUT } from '../config';
 import { spriteName } from '../assets/manifest';
 import { runIconTexture } from '../assets/build';
-import { PixelText } from './pixelText';
+import { PixelText } from '../core/render/text/pixelText';
 
 /** Button positions for the right hand (TouchControls mirrors them for the left hand). */
 export interface ButtonLayout {

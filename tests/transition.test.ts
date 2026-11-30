@@ -1,9 +1,9 @@
 import type { Container } from 'pixi.js';
 import { describe, expect, it, vi } from 'vitest';
-import { ScreenTransition } from '../src/fx/transition';
+import { ScreenTransition } from '../src/core/scene/transition';
 
 // The glitch shader needs WebGL; the transition's timing does not.
-vi.mock('../src/fx/glitchFilter', () => ({
+vi.mock('../src/core/render/filters/glitchFilter', () => ({
   GlitchFilter: class {
     time = 0;
     glitch = 0;

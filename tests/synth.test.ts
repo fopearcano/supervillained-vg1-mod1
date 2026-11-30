@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { noteFreq, renderSound, soundDuration } from '../src/core/synth';
-import { SOUNDS, renderMedievalMusic } from '../src/fx/sounds';
+import { noteFreq, renderSound, soundDuration } from '../src/core/audio/synth';
+import { SOUNDS } from '../src/core/audio/patches';
+import { renderMedievalMusic } from '../src/core/audio/medievalMusic';
 
 describe('synth', () => {
   it('converts notes to frequencies', () => {

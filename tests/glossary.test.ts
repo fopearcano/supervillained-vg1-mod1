@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { GLOSSARY } from '../src/config';
-import { computeViewport } from '../src/core/display';
+import { computeViewport } from '../src/core/app/display';
 import {
   GLOSSARY_PAGES,
   GLOSSARY_SECTIONS,

@@ -1,5 +1,5 @@
 import { Container, Graphics } from 'pixi.js';
-import { PixelText } from './pixelText';
+import { PixelText } from '../core/render/text/pixelText';
 import { frameRect } from './retro';
 import { hex } from '../core/util/color';
 

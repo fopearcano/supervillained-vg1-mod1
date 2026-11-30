@@ -1,11 +1,11 @@
 import { Container, type Application } from 'pixi.js';
-import { ScreenTransition } from '../fx/transition';
-import { AudioEngine } from './audio';
+import { ScreenTransition } from '../scene/transition';
+import { AudioEngine } from '../audio/engine';
 import { computeViewport, safeAreaInsets, type Viewport } from './display';
-import { Input } from './input';
+import { Input } from '../input';
 import { GameLoop } from './loop';
-import { SceneManager, type Scene } from './scene';
-import { loadSettings, saveSettings, type Settings } from './state/settings';
+import { SceneManager, type Scene } from '../scene/scene';
+import { loadSettings, saveSettings, type Settings } from '../state/settings';
 
 /**
  * Shared services for all scenes: renderer, logical size, input, scene stack, loop.

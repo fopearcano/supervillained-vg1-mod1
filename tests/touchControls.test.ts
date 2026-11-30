@@ -55,7 +55,7 @@ vi.mock('pixi.js', () => {
   }
   return { Container, Graphics, Sprite };
 });
-vi.mock('../src/ui/pixelText', () => ({
+vi.mock('../src/core/render/text/pixelText', () => ({
   PixelText: class {
     visible = true;
     alpha = 1;

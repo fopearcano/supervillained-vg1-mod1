@@ -192,7 +192,7 @@ on the road, jump in barking and poop around Zampanò. All three have the twelve
 (`Actor.playAction('poop')`, sped up to `AMBUSH.POOP_SQUAT`; each keeps its place on the circle
 while squatting, and the rate ends with the squat). The band's voices are the `bark` sound at three pitches, played by
 the `ambushVoice` handler in `src/fx/gameAudio.ts`; recorded lines would be new files in
-`src/fx/audioFiles.ts` (`SOUND_FILES`), played by that handler instead of the bark.
+`src/core/audio/files.ts` (`SOUND_FILES`), played by that handler instead of the bark.
 
 They are generated on first use, so a replacement sheet is loaded the same way (`sheet:` in the
 manifest). Preview any of them with `?debug=sprites&char=<key>`. Dialogue portraits use frame
@@ -280,7 +280,7 @@ tile set is not wired yet because tiles are palette-driven per zone.
 ## Sounds and music
 
 Recorded audio lives in `assets/` (uploaded to `main`) and is bundled with the build, so it works
-offline. Each file is wired in `src/fx/audioFiles.ts`:
+offline. Each file is wired in `src/core/audio/files.ts`:
 
 | File | Plays when |
 |------|-----------|
@@ -311,7 +311,7 @@ libmp3lame -q:a 5 <file>`) to keep the app small; the files as uploaded are kept
 copy in `assets/music/`. Levels 5 to 7
 keep the synthesized medieval loop, and interface sounds (clicks, glitch
 transitions, stars, jingles, game over, the `boom` under the band's big NOW!) stay synthesized
-in `src/fx/sounds.ts`.
+in `src/core/audio/patches.ts`.
 
 ## Title page art
 

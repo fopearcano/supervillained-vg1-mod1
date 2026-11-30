@@ -1,4 +1,4 @@
-import { DISPLAY } from '../config';
+import { DISPLAY } from '../../config';
 
 export interface Viewport {
   /** Logical (game) resolution. */

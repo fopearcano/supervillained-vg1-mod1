@@ -1,13 +1,13 @@
 import { Application, TextureSource } from 'pixi.js';
 import { buildGlobalTextures, ensureCharacters } from './assets/build';
-import { Game } from './core/game';
+import { Game } from './core/app/game';
 import { loadSettings } from './core/state/settings';
 import { chosenArtBank, environmentDiagnostics } from './assets/environment';
 import { levelByNumber } from './levels';
 import { Flow } from './scenes/flow';
 import { SpriteViewerScene } from './scenes/spriteViewerScene';
 import { PLAY_AS, type CharacterKey } from './assets/manifest';
-import { loadPixelFont } from './ui/pixelFont';
+import { loadPixelFont } from './core/render/text/pixelFont';
 import { loadTitleArt } from './ui/titleArt';
 import { titleFrames } from './ui/titleAnim';
 import { TITLE } from './config';

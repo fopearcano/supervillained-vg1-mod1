@@ -1,6 +1,6 @@
 import { Container, Graphics } from 'pixi.js';
 import type { Input } from '../core/input';
-import { PixelText } from './pixelText';
+import { PixelText } from '../core/render/text/pixelText';
 import { C, frameRect } from './retro';
 import { hex } from '../core/util/color';
 

@@ -68,17 +68,21 @@ sub-level), `?auto=1` (the autopilot plays the story; `&skill=0.7&ending=knight|
   campaign: walks, mini-games, Commozione costs, companion thresholds, Grace tiers, text speeds,
   autopilot). Never hardcode gameplay numbers elsewhere (per-scene values in chapter scripts are
   level data).
-- `core/` — `game.ts` (services: renderer, input, scenes, loop, resize; `updateSettings` is the one
-  way to change a setting: applies, saves, tells audio and input), `loop.ts` (fixed 60 Hz
-  step + interpolation), `input.ts` (keyboard, floating joystick, touch buttons, taps, right-hand
+- `core/` — `app/game.ts` (services: renderer, input, scenes, loop, resize; `updateSettings` is the one
+  way to change a setting: applies, saves, tells audio and input), `app/loop.ts` (fixed 60 Hz
+  step + interpolation), `app/display.ts` (logical resolution + integer scale), `app/native.ts`,
+  `input.ts` (keyboard, floating joystick, touch buttons, taps, right-hand
   gestures: swipe up / down and double tap, bound by the CONTROLS settings; RUN held or toggled;
   actions `action` (the round button), `bark`, `strike`, `guard`, `switch`; `consumeContinue()` is
   the one rule for continue / confirm / pick: Space, Enter, J, X, taps aside), `state/settings.ts`
   (sound on/off, the `music` and `sounds` levels, text speed, lives, `controls`, and `newArt`:
   OPTIONS > ART, a temporary testing option for the environment art bank), `state/records.ts`
   (Green Zone bests, coins), `state/campaignSave.ts` (the campaign in localStorage, migrateV1),
-  `scene.ts` (scene stack; a scene's optional `back()` is what the Android Back button does on it),
-  `display.ts` (logical resolution + integer scale), `assets.ts`
+  `scene/scene.ts` (scene stack; a scene's optional `back()` is what the Android Back button does on it),
+  `scene/transition.ts` (the glitch transition), `render/filters/` (the glitch filters),
+  `render/text/` (`pixelFont.ts` + `pixelText.ts`: crisp bitmap text with glow/outline),
+  `audio/` (`engine.ts` the AudioEngine, `synth.ts`, `patches.ts` the synthesized sounds,
+  `medievalMusic.ts`, `files.ts` the recorded audio), `assets.ts`
   (texture registry + atlas packer), `state/storage.ts` (guarded localStorage).
 - `core/math/` — `projection.ts` (grid↔screen, screen-direction → grid, 8 directions), `depth.ts`
   (painter's sort, occlusion test). `core/util/` — `rng.ts`, `emitter.ts` (typed events), `color.ts`
@@ -86,7 +90,7 @@ sub-level), `?auto=1` (the autopilot plays the story; `&skill=0.7&ending=knight|
 - `iso/camera.ts` — the camera (moves to core/stage in the restructure).
 - `systems/world/` — `tiles.ts` (ground types, props, ASCII legend), `level.ts` (level types + ASCII parser
   + `loadLevel`), `map.ts` (runtime map: collision, pollution field, zone health, BFS distances),
-  `mapRenderer.ts` (chunked ground sprites + pollution overlays).
+  and `world/mapRenderer.ts` (chunked ground sprites + pollution overlays).
 - `levels/` — level data (`level1.ts`) and registry (`index.ts`).
 - `entities/` — `Entity` base (grid position, interpolation, view), `CharacterAnimator`,
   `Zampano`, `PropEntity`, …
@@ -98,17 +102,17 @@ sub-level), `?auto=1` (the autopilot plays the story; `&skill=0.7&ending=knight|
   out of sight, voices from off-screen, a big NOW! (`ui/shout.ts`) and the rush in from the sides,
   the fright, their poop via `Rules.dropPoop`); who and the lines are level data
   (`events.ambush`), timings and entry directions `AMBUSH`.
-- `ui/` — `pixelFont.ts` + `pixelText.ts` (crisp bitmap text with glow/outline), HUD, touch controls
+- `ui/` — HUD, touch controls
   (`touchControls.ts`: the action button's modes, the switcher, gesture hints, left-hand mirror),
   `titleArt.ts` / `titleAnim.ts` (title portrait: the animated GIF decoded with `ImageDecoder`),
   `discoLights.ts` (the title's disco lights on the title music's beat, `TITLE.DISCO`).
-- `fx/` — particles, popups, screen effects, glitch filter.
+- `fx/` — particles, popups, the Green Zone's effects and sounds.
 - `scenes/` — `flow.ts` (title → new game / continue / options / quit; plays the 1.0 walk for the
   story), Title, Options, Confirm, Goodbye, Briefing, Game (the walk), Pause, LevelEnd, GameOver,
   `supervillainedScene.ts` (the "You've been supervillained" snap at the end of every level),
   `glossaryScene.ts` / `couchScene.ts` (the title's GLOSSARY and COUCH cards; `ui/card.ts`; the
   glossary's pages, their sources and their pure layout in `glossaryEntries.ts`),
-  sprite viewer. `core/native.ts`: QUIT closes the app on Android and SUPERVOID EDITIONS opens
+  sprite viewer. `core/app/native.ts`: QUIT closes the app on Android and SUPERVOID EDITIONS opens
   the publisher's site in the phone's browser (`QuitPlugin.java`: `quit`, `openUrl`).
 - `world/world.ts` — the shared isometric stage (map + renderer + layers + camera + entities),
   used by the arcade `GameScene` and by story stages.
@@ -146,9 +150,9 @@ sub-level), `?auto=1` (the autopilot plays the story; `&skill=0.7&ending=knight|
   `public/environment-ink-vibrant/` on trial, switched by OPTIONS > ART once the other is
   decoded), `placeholders/*` (procedural
   pixel art for the cast without delivered sheets, and the fallback environment art), `fonts/`.
-- Repo-root `assets/music` and `assets/sounds` — recorded audio, wired in `src/fx/audioFiles.ts`
-  (table in `ASSETS.md`); `core/audio.ts` plays them (sfx decoded, music streamed) alongside the
-  synthesized sounds of `fx/sounds.ts`.
+- Repo-root `assets/music` and `assets/sounds` — recorded audio, wired in `src/core/audio/files.ts`
+  (table in `ASSETS.md`); `core/audio/engine.ts` plays them (sfx decoded, music streamed) alongside the
+  synthesized sounds of `core/audio/patches.ts`.
 - `ios/` — Capacitor iOS project (committed; Swift Package Manager). Custom bits:
   `MainViewController.swift` (registers the plugin, screen kept on, no status bar, portrait),
   `AppQuitPlugin.swift` (`openUrl` → Safari; `quit` unavailable, iOS apps do not close),
@@ -212,7 +216,7 @@ server, which reloads the page on every change and breaks the run.
 - **Android**: game code needs no Android change: `npm run android:sync` copies the web build.
   Native behaviour (fullscreen, Back → `svback`, QUIT, links) lives in
   `android/app/src/main/java/com/zampano/supervillained/` and is reached from the game only
-  through `core/native.ts` and `scenes/flow.ts` `back()`. Build with `npm run android:apk` (JDK
+  through `core/app/native.ts` and `scenes/flow.ts` `back()`. Build with `npm run android:apk` (JDK
   21, Android SDK 36; set `ANDROID_HOME` or `android/local.properties`).
 - **Which checks**: every change: `npm run build` and `npm test`. Story or maps: `npm run smoke`
   for the touched sub-levels. Gameplay, walks, mini-games: `npm run playtest` (whole campaign,

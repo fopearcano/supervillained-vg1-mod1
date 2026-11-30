@@ -1,4 +1,4 @@
-import type { Span } from '../ui/pixelText';
+import type { Span } from '../core/render/text/pixelText';
 import { C } from '../ui/retro';
 
 /**

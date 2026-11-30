@@ -1,5 +1,5 @@
 import { Entity } from '../entities/entity';
-import { PixelText } from '../ui/pixelText';
+import { PixelText } from '../core/render/text/pixelText';
 import { call } from './steps';
 import type { Step } from './step';
 import type { StoryScene } from './storyScene';

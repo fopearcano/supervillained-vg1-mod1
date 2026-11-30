@@ -6,13 +6,13 @@ import { applyEffects, fadeCommozione, isDreamChapter } from '../systems/campaig
 import { dreamCostume, dreamSkin } from '../systems/campaign/costumes';
 import { type CampaignState, type Effects } from '../systems/campaign/model';
 import type { ChapterDef, SubLevelDef } from '../campaign/types';
-import type { Game } from '../core/game';
-import type { Scene } from '../core/scene';
+import type { Game } from '../core/app/game';
+import type { Scene } from '../core/scene/scene';
 import { Actor, type Behavior, type Point, type Who } from '../entities/actor';
 import { Particles } from '../fx/particles';
 import { Popups } from '../fx/popups';
 import { gridToScreen, type Dir8 } from '../core/math/projection';
-import { PixelText } from '../ui/pixelText';
+import { PixelText } from '../core/render/text/pixelText';
 import { C } from '../ui/retro';
 import { TouchControls, type ActionMode } from '../ui/touchControls';
 import { parseAsciiMap } from '../systems/world/level';

@@ -2,7 +2,7 @@ import { Container, Sprite } from 'pixi.js';
 import { textures } from '../core/assets';
 import type { Rect } from '../core/math/depth';
 import { spriteName, type SpriteKey } from '../assets/manifest';
-import { PixelText, type PixelTextStyle } from '../ui/pixelText';
+import { PixelText, type PixelTextStyle } from '../core/render/text/pixelText';
 
 interface Popup {
   obj: Container;

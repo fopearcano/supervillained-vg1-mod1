@@ -1,4 +1,4 @@
-import fontUrl from '../assets/fonts/PressStart2P.woff2?url';
+import fontUrl from '../../../assets/fonts/PressStart2P.woff2?url';
 
 /**
  * Bitmap font built at runtime from the bundled Press Start 2P (OFL). Each glyph is rendered once
