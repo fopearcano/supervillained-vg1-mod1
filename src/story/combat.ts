@@ -1,8 +1,8 @@
-import { Graphics } from 'pixi.js';
 import type { Effects } from '../systems/campaign/model';
 import { COMBAT } from '../config';
 import type { Actor, Behavior, Point } from '../entities/actor';
 import { dirFromGridVector, dirToGridVector, gridToScreen } from '../core/math/projection';
+import { CombatMarkers } from '../entities/markers/combatMarkers';
 import { damageFoe, inArc, isOpen, newFoe, shieldBlocks, staggerFoe, stepFoe } from '../systems/combat';
 import { C } from '../ui/retro';
 import { call, card } from './steps';
@@ -55,8 +55,8 @@ export class Combat {
   routed = 0;
   /** The shield is up this step. */
   guarding = false;
-  private readonly fx = new Graphics();
-  private readonly rings = new Graphics();
+  /** The rings under the foes (decal layer) and the blows, shield and pips (fx layer). */
+  private readonly markers = new CombatMarkers();
   private snapshots: Snapshot[] = [];
   private strikeCD = 0;
   private barkCD = 0;
@@ -85,8 +85,7 @@ export class Combat {
 
   start(ctx: StoryScene): void {
     const world = ctx.world!;
-    world.decalLayer.addChild(this.rings);
-    world.fxLayer.addChild(this.fx);
+    this.markers.attach(world.decalLayer, world.fxLayer);
     const d = this.def;
     if (!d) return;
     this.maxHealth = d.health ?? COMBAT.HEALTH;
@@ -331,48 +330,23 @@ export class Combat {
   private draw(dt: number, ctx: StoryScene): void {
     const p = ctx.player;
     const ps = gridToScreen(p.gx, p.gy);
-    const g = this.fx;
+    const g = this.markers.marks;
     g.clear();
     // The sword's arc.
     if (this.swing > 0) {
       // A crescent sweeping across the front, fading.
       this.swing = Math.max(0, this.swing - dt / (COMBAT.SWORD.ACTION_TIME * 1.6));
-      const a0 = this.swingAngle - 1.1;
-      const sweep = 2.2 * Math.min(1, (1 - this.swing) * 2.2 + 0.25);
-      const cx = ps.x;
-      const cy = ps.y - 10;
-      const pts: number[] = [];
-      const n = 10;
-      for (let k = 0; k <= n; k++) {
-        const a = a0 + (sweep * k) / n;
-        const r = 14 + 11 * Math.sin((Math.PI * k) / n);
-        pts.push(cx + Math.cos(a) * r, cy + Math.sin(a) * r * 0.75);
-      }
-      for (let k = n; k >= 0; k--) {
-        const a = a0 + (sweep * k) / n;
-        pts.push(cx + Math.cos(a) * 13, cy + Math.sin(a) * 13 * 0.75);
-      }
-      g.poly(pts).fill({ color: 0xffffff, alpha: 0.75 * this.swing });
-      g.poly(pts).stroke({ width: 1, color: 0x9ad8ff, alpha: this.swing });
+      g.drawSwordArc(ps, this.swingAngle, this.swing);
     }
     // The bark's ring.
     if (this.barkRing > 0) {
       this.barkRing = Math.max(0, this.barkRing - dt * 2.5);
-      const r = (1 - this.barkRing) * COMBAT.BARK.RADIUS * 22;
-      g.ellipse(ps.x, ps.y, r, r * 0.5).stroke({ width: 2, color: 0x3ff0ff, alpha: this.barkRing });
+      g.drawBarkRing(ps, this.barkRing);
     }
     // The raised shield: a kite in front of him.
-    if (this.guarding) {
-      const f = dirToGridVector(p.facing);
-      const s = gridToScreen(p.gx + f.x * 0.42, p.gy + f.y * 0.42);
-      const x = s.x;
-      const y = s.y - 14;
-      g.poly([x - 6, y - 8, x + 6, y - 8, x + 6, y + 1, x, y + 8, x - 6, y + 1]).fill({ color: 0x3050c0, alpha: 0.85 }).stroke({ width: 1, color: 0xffc23a });
-      g.rect(x - 0.5, y - 7, 1.5, 12).fill({ color: 0xffffff });
-      g.rect(x - 4, y - 4, 8, 1.5).fill({ color: 0xffffff });
-    }
+    if (this.guarding) g.drawShield(p);
     // Under each foe: the swing's ring filling (red), stagger stars (yellow).
-    const r = this.rings;
+    const r = this.markers.rings;
     r.clear();
     for (const a of this.foes) {
       const f = a.foe;
@@ -380,17 +354,12 @@ export class Combat {
       const s = gridToScreen(a.gx, a.gy);
       if (f.windup > 0) {
         const k = 1 - f.windup / COMBAT.FOE.WINDUP;
-        r.ellipse(s.x, s.y, 13, 6.5).stroke({ width: 1, color: 0xff3b3b, alpha: 0.9 });
-        r.ellipse(s.x, s.y, 13 * k, 6.5 * k).fill({ color: 0xff3b3b, alpha: 0.45 });
+        r.drawWindup(s, k);
       } else if (f.stun > 0) {
-        r.ellipse(s.x, s.y, 11, 5.5).stroke({ width: 1, color: 0xffe23a, alpha: 0.7 });
+        r.drawStun(s);
       }
       // HP pips over the head.
-      for (let k = 0; k < Math.ceil(f.maxHp); k++) {
-        const left = f.hp - k;
-        const color = left >= 1 ? 0xff4a4a : left > 0 ? 0xff9a6a : 0x3a2a2a;
-        g.rect(Math.round(s.x - Math.ceil(f.maxHp) * 2.5 + k * 5), Math.round(s.y - 40), 4, 2).fill({ color });
-      }
+      g.drawPips(s, f);
     }
   }
 
@@ -403,7 +372,6 @@ export class Combat {
       a.sprite.tint = 0xffffff;
       if (!routed) a.setBehavior({ kind: 'idle', face: 'player' });
     }
-    this.fx.destroy();
-    this.rings.destroy();
+    this.markers.destroy();
   }
 }
