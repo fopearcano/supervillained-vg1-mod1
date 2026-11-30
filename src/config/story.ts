@@ -4,6 +4,13 @@
 export const STORY = {
   /** Dialogue typewriter, characters per second, per text-speed setting. */
   TEXT_CPS: { slow: 24, normal: 45, fast: 90, instant: 10000 },
+  /**
+   * Timed cards (story/steps/cardTiming.ts) stay up long enough to read: a card of MIN_CHARS or
+   * more (big + small text) needs BASE + chars / CPS seconds (CPS: reading speed of the uppercase
+   * pixel font, characters per second). A card shorter than that is lengthened to it and shows
+   * the blinking TAP; one that would need more than TAP_ABOVE seconds waits for a tap.
+   */
+  CARD_READ: { MIN_CHARS: 60, BASE: 0.8, CPS: 17, TAP_ABOVE: 6 },
   PICKUP_RADIUS: 0.7,
   /**
    * Seconds after a choice wheel appears during which a press does not pick: it was meant for the

@@ -5,9 +5,12 @@ import type { Step, StepStatus } from '../engine/step';
 import type { StoryScene } from '../engine/storyScene';
 import type { Autopilot } from '../pilot/autopilot';
 import { tapped } from './dialogue';
+import { cardTiming, type CardTiming } from './cardTiming';
 
 class CardStep implements Step {
   private t = 0;
+  /** How long it stays up and whether it shows TAP (from its text: cardTiming), set at start. */
+  private timing: CardTiming = { seconds: undefined, showTap: true };
   constructor(
     private readonly big: string,
     private readonly small: string,
@@ -16,13 +19,15 @@ class CardStep implements Step {
   start(ctx: StoryScene): void {
     this.t = 0;
     ctx.cards.show(this.big, this.small, this.opts.color ?? C.yellow, this.opts.dim ?? 0.55, this.opts.above);
-    ctx.cards.showTap = this.opts.seconds === undefined;
+    this.timing = cardTiming(this.big, this.small, this.opts.seconds);
+    ctx.cards.showTap = this.timing.showTap;
     if (this.opts.flash) ctx.flash();
     if (this.opts.sound) ctx.game.audio.play(this.opts.sound as 'glitch');
   }
   update(dt: number, ctx: StoryScene): StepStatus {
     this.t += dt;
-    if (this.opts.seconds !== undefined) return this.t >= this.opts.seconds || tapped(ctx, 0.4, this.t) ? 'done' : 'running';
+    const seconds = this.timing.seconds;
+    if (seconds !== undefined) return this.t >= seconds || tapped(ctx, 0.4, this.t) ? 'done' : 'running';
     return tapped(ctx, 0.4, this.t) ? 'done' : 'running';
   }
   stop(ctx: StoryScene): void {
@@ -43,7 +48,10 @@ export interface CardOptions {
   above?: string;
 }
 
-/** Big centered text. Without `seconds` it waits for a tap. */
+/**
+ * Big centered text. Without `seconds` it waits for a tap; with it, it closes by itself, after
+ * the time it takes to read it if that is longer (cardTiming: STORY.CARD_READ).
+ */
 export function card(big: string, small = '', opts: CardOptions = {}): Step {
   return new CardStep(big, small, opts);
 }
