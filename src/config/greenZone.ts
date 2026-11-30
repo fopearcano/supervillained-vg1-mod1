@@ -5,7 +5,10 @@
  * hungry (the bar blinks, EAT TREATS!, slower stamina recovery: ENERGY.HUNGRY_RECOVERY), then
  * HUNGRY_TIME more until he starves (a life lost). In the last FAINT_TIME of it he is faint: his
  * speed, walking or running, is multiplied by FAINT_SPEED. HUNGER's rates and thresholds are
- * derived from these.
+ * derived from these. Running drains faster (RUN_DRAIN_RATIO, the same hunger a tile), so the
+ * seconds are shorter for a dog that runs: with the stick held at a full push (RUN whenever the
+ * ENERGY meter allows, about 2/3 of the time) he is hungry at about 19 s, faint at 34 s and
+ * starves at 41 s.
  */
 const HUNGER_TIMES = {
   MAX: 100,

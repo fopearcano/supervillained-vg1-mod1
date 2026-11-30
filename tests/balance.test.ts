@@ -107,14 +107,16 @@ describe('level 1 balance (bot)', () => {
     expect(HUNGER.START - HUNGER.DRAIN_WALK * LEVEL_1.parTime).toBeLessThan(0);
   });
 
-  it('eating treats along the way keeps Zampanò alive, with few poops to clean', () => {
-    // Measured with the 160 treats in groups: at 2.5 tiles of greed the spine bot eats 19 (0
-    // poops, hunger never below 22), the road bot 61 (2 poops: 61 × 3.5 / 100; never below 67,
-    // a little under the start, 70). With the old 88 treats and 26 digestion it was 21 and 48
-    // eaten, 5 and 12 poops; with 16 hunger a treat (and a start at 100), never below 44 and 82.
+  it('eating treats along the way keeps Zampanò out of the hungry band, with few poops to clean', () => {
+    // These walks take under 60 s, the time he takes to starve from full at a walk, so "alive"
+    // would hold with no food at all: the bound is the hungry line (LOW_WARNING, 50). Measured
+    // with the 160 treats in groups: at 2.5 tiles of greed the spine bot eats 19 (38.2 s, 0
+    // poops, hunger never below 69), the road bot 61 (37.3 s, 2 poops: 61 × 3.5 / 100; never
+    // below 90). Without the food the same walks would end hungry, at 36 and 38. With the old 88
+    // treats and 26 digestion it was 21 and 48 eaten, 5 and 12 poops.
     for (const walker of ['spine', 'road'] as const) {
       const r = simulate(2.5, walker);
-      expect(r.minHunger, walker).toBeGreaterThan(0);
+      expect(r.minHunger, walker).toBeGreaterThan(HUNGER.LOW_WARNING);
       expect(r.eaten, walker).toBeGreaterThanOrEqual(10);
       expect(r.poops, walker).toBeLessThanOrEqual(2);
       expect(r.time, walker).toBeLessThan(LEVEL_1.parTime);
@@ -128,7 +130,7 @@ describe('level 1 balance (bot)', () => {
     // tiles of greed; a dog going for any group within 5 tiles (on screen) 32.3 on the spine and
     // 18.5 on the road, eating 49 and 89 of the 160 (1 and 3 poops). The spine bot at 2.5 tiles
     // goes 82 tiles without food along the hedges (the groups keep to the open) and is still
-    // never below 22 hunger.
+    // never below 69 hunger.
     expect(simulate(2.5, 'road').fast).toBeLessThanOrEqual(30);
     for (const walker of ['spine', 'road'] as const) {
       const r = simulate(5, walker);
