@@ -1,4 +1,4 @@
-import { POLLUTION, POOP } from '../../config';
+import { PLAYER, POLLUTION, POOP } from '../../config';
 import type { LevelData } from './level';
 import { Ground, PROP_INFO, isGroundWalkable, type PoopSurface, type PropInfo, type PropKind } from './tiles';
 
@@ -163,8 +163,59 @@ export class GameMap {
     return { x: nx, y: ny, blocked };
   }
 
+  /**
+   * Moves the player's circle by (dx, dy), then pushes it out of what it overlaps along the
+   * contact normal: away from the closest point of each blocked tile square (so a corner that
+   * juts out is rounded instead of stopping him dead, and a flat wall keeps the motion along it)
+   * and radially out of solid props. Up to PLAYER.COLLISION_PASSES passes, until one moves
+   * nothing. A circle still inside something (its centre in a square, or wedged between
+   * obstacles) falls back to moveCircle. Scripted characters keep moveCircle, so their
+   * choreographed paths do not change.
+   */
+  slideCircle(x: number, y: number, dx: number, dy: number, r: number): MoveResult {
+    const pt = { x: x + dx, y: y + dy };
+    let blocked = false;
+    for (let pass = 0; pass < PLAYER.COLLISION_PASSES; pass++) {
+      let moved = false;
+      const i0 = Math.floor(pt.x - r - 1);
+      const i1 = Math.floor(pt.x + r + 1);
+      const j0 = Math.floor(pt.y - r - 1);
+      const j1 = Math.floor(pt.y + r + 1);
+      for (let j = j0; j <= j1; j++) {
+        for (let i = i0; i <= i1; i++) {
+          if (this.isBlockedTile(i, j)) {
+            const cx = Math.max(i, Math.min(pt.x, i + 1));
+            const cy = Math.max(j, Math.min(pt.y, j + 1));
+            // Beyond a side that faces another blocked square: that neighbour is at least as close
+            // and pushes along the wall's true normal (no sideways bump where two squares meet).
+            if (cx !== pt.x && this.isBlockedTile(cx === i ? i - 1 : i + 1, j)) continue;
+            if (cy !== pt.y && this.isBlockedTile(i, cy === j ? j - 1 : j + 1)) continue;
+            const ex = pt.x - cx;
+            const ey = pt.y - cy;
+            const d2 = ex * ex + ey * ey;
+            // d = 0: the centre is inside the square; no normal to push along (the fallback's case).
+            if (d2 > 0 && d2 < r * r) {
+              const d = Math.sqrt(d2);
+              pt.x = cx + (ex / d) * (r + 1e-4);
+              pt.y = cy + (ey / d) * (r + 1e-4);
+              moved = true;
+            }
+          } else {
+            const p = this.propAt(i, j);
+            if (p && p.info.solid && pushOutOfProp(p, pt, r)) moved = true;
+          }
+        }
+      }
+      if (!moved) break;
+      blocked = true;
+    }
+    if (this.circleBlocked(pt.x, pt.y, r)) return this.moveCircle(x, y, dx, dy, r);
+    return { x: pt.x, y: pt.y, blocked };
+  }
+
   private pushOutOfProps(x: number, y: number, r: number): { x: number; y: number; moved: boolean } {
     let moved = false;
+    const pt = { x, y };
     const i0 = Math.floor(x - r - 1);
     const i1 = Math.floor(x + r + 1);
     const j0 = Math.floor(y - r - 1);
@@ -172,20 +223,10 @@ export class GameMap {
     for (let j = j0; j <= j1; j++) {
       for (let i = i0; i <= i1; i++) {
         const p = this.propAt(i, j);
-        if (!p || !p.info.solid) continue;
-        const rr = r + p.info.radius;
-        const dx = x - p.x;
-        const dy = y - p.y;
-        const d2 = dx * dx + dy * dy;
-        if (d2 < rr * rr) {
-          const d = Math.sqrt(d2) || 1e-4;
-          x = p.x + (dx / d) * (rr + 1e-4);
-          y = p.y + (dy / d) * (rr + 1e-4);
-          moved = true;
-        }
+        if (p && p.info.solid && pushOutOfProp(p, pt, r)) moved = true;
       }
     }
-    return { x, y, moved };
+    return { x: pt.x, y: pt.y, moved };
   }
 
   /** How bad a poop is at a position: bushes/tall grass = low, path = heavy, grass = medium. */
@@ -350,4 +391,17 @@ export class GameMap {
     }
     return dist;
   }
+}
+
+/** Pushes a circle at `pt` (moved in place) radially out of a solid prop it overlaps. */
+function pushOutOfProp(p: MapProp, pt: { x: number; y: number }, r: number): boolean {
+  const rr = r + p.info.radius;
+  const dx = pt.x - p.x;
+  const dy = pt.y - p.y;
+  const d2 = dx * dx + dy * dy;
+  if (!(d2 < rr * rr)) return false;
+  const d = Math.sqrt(d2) || 1e-4;
+  pt.x = p.x + (dx / d) * (rr + 1e-4);
+  pt.y = p.y + (dy / d) * (rr + 1e-4);
+  return true;
 }

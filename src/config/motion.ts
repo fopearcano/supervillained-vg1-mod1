@@ -22,6 +22,11 @@ export const PLAYER = {
    * multiple of the running speed, so he is pushed back however fast he walks or runs.
    */
   BOUNCE: 1.5,
+  /**
+   * Push-out passes of his collision (GameMap.slideCircle): each pushes him out of the walls and
+   * solid props he overlaps; a few settle him in an inner corner or a narrow gap.
+   */
+  COLLISION_PASSES: 4,
 } as const;
 
 /**

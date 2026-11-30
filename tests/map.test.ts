@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { POLLUTION } from '../src/config';
+import { PLAYER, POLLUTION } from '../src/config';
+import { Rng } from '../src/core/util/rng';
 import { parseAsciiMap, type LevelDef } from '../src/systems/world/level';
 import { GameMap } from '../src/systems/world/map';
 
@@ -35,6 +36,69 @@ describe('collision', () => {
     const m = mapOf(rows);
     expect(m.isWalkable(4, 6)).toBe(true);
     expect(m.isWalkable(4, 3)).toBe(false);
+  });
+});
+
+describe('player collision (slideCircle: push-out)', () => {
+  const R = PLAYER.RADIUS;
+  const STEP = PLAYER.WALK_SPEED / 60;
+  // One blocked tile at (5, 5) in open ground.
+  const lone = ['############', '#S.........#', '#..........#', '#..........#', '#..........#', '#....#.....#', '#..........#', '#..........#', '#..........#', '#.........E#', '############'];
+
+  it('rounds a corner that juts out', () => {
+    const m = mapOf(lone);
+    expect(m.isBlockedTile(5, 5)).toBe(true);
+    // Touching the tile's corner (5, 5) diagonally from the outside, pushed along its top face (+x).
+    const off = (R + 0.01) * Math.SQRT1_2;
+    const run = (move: (x: number, y: number) => { x: number; y: number }) => {
+      let x = 5 - off;
+      let y = 5 - off;
+      for (let k = 0; k < 30; k++) ({ x, y } = move(x, y));
+      return Math.hypot(x - (5 - off), y - (5 - off));
+    };
+    expect(run((x, y) => m.moveCircle(x, y, STEP, 0, R))).toBeLessThan(0.01);
+    expect(run((x, y) => m.slideCircle(x, y, STEP, 0, R))).toBeGreaterThan(0.5);
+  });
+
+  it('slides along a flat wall at the tangential speed', () => {
+    const m = mapOf(lone);
+    // Against the top border (row 0), pushing diagonally into it.
+    let x = 3.5;
+    let y = 1 + R + 0.001;
+    for (let k = 0; k < 20; k++) {
+      const r = m.slideCircle(x, y, 0.05, -0.05, R);
+      expect(r.blocked).toBe(true);
+      ({ x, y } = r);
+    }
+    expect(x).toBeCloseTo(3.5 + 20 * 0.05, 9);
+    expect(y).toBeGreaterThanOrEqual(1 + R);
+    expect(y).toBeLessThan(1 + R + 0.001);
+    // Free ground: moves the whole step, not blocked.
+    const free = m.slideCircle(6.5, 3.5, 0.05, 0.05, R);
+    expect(free).toEqual({ x: 6.5 + 0.05, y: 3.5 + 0.05, blocked: false });
+  });
+
+  it('slides around solid props like moveCircle', () => {
+    const m = mapOf(rows);
+    const r = m.slideCircle(4.5, 2.95, 0, 0.3, 0.25);
+    expect(Math.hypot(r.x - 4.5, r.y - 3.5)).toBeGreaterThanOrEqual(0.25 + 0.32 - 1e-6);
+    expect(m.circleBlocked(r.x, r.y, 0.25)).toBe(false);
+  });
+
+  it('never ends inside a blocked tile', () => {
+    // Corners, a one-tile gap, a diagonal pinch, a nook and a tree.
+    const m = mapOf(['##########', '#S.......#', '#.##.#...#', '#.#..#.#.#', '#...#..T.#', '#.#...#..#', '#..##....#', '#.......E#', '##########']);
+    const rng = new Rng(7);
+    let x = 1.5;
+    let y = 1.5;
+    let dir = 0;
+    for (let k = 0; k < 1000; k++) {
+      if (rng.chance(0.1)) dir = rng.range(0, Math.PI * 2);
+      const len = rng.range(0, PLAYER.RUN_SPEED / 60);
+      const r = m.slideCircle(x, y, Math.cos(dir) * len, Math.sin(dir) * len, R);
+      expect(m.circleBlocked(r.x, r.y, R)).toBe(false);
+      ({ x, y } = r);
+    }
   });
 });
 

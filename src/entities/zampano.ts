@@ -234,7 +234,8 @@ export class Zampano extends Entity {
     this.pushX = 0;
     this.pushY = 0;
     if (mx !== 0 || my !== 0) {
-      const r = map.moveCircle(this.gx, this.gy, mx, my, PLAYER.RADIUS);
+      // Push-out collision: he slides along walls and rounds the corners that jut out.
+      const r = map.slideCircle(this.gx, this.gy, mx, my, PLAYER.RADIUS);
       this.gx = r.x;
       this.gy = r.y;
     }
