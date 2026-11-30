@@ -32,14 +32,25 @@ export const TREAT = {
   /**
    * Treats lie in groups, like the rings of a Sonic level (systems/greenZone/placement.ts): a shape is
    * drawn by weight, at one of its sizes (treats). A diamond is a square on the grid: 8 round
-   * its outline, or 5 (corners and middle).
+   * its outline, or 5 (corners and middle). An S is a trail snaking across the screen (S_SLOPE),
+   * 135 px long at 9 and 169 px at 11, nearly the width of the view: smaller, its bends would be
+   * lower on screen than a bone is high. It needs a long open stretch and does not always fit
+   * (then a smaller S, then a row): at weight 2 the Green Zone has 5 of its 32 groups.
    */
   GROUPS: [
     { shape: 'row', weight: 5, sizes: [3, 4, 5] },
     { shape: 'arc', weight: 3, sizes: [4, 5, 6] },
     { shape: 'circle', weight: 2, sizes: [6, 7, 8] },
     { shape: 'diamond', weight: 2, sizes: [5, 8] },
+    { shape: 's', weight: 2, sizes: [9, 11] },
   ],
+  /**
+   * An S trail is one wave of a sine along its axis, running at most this many degrees off it (on
+   * the ground), at its middle and at its two ends. It lies along the screen's horizontal, and 45
+   * is the steepest it can be: there a step runs along a grid axis, like a row, 16 px on screen
+   * and 14 px sideways; any steeper and the 13 px wide bones start to overlap.
+   */
+  S_SLOPE: 45,
   /** The last treats of a level go one by one, alone, into the widest gaps left. */
   LONE: 6,
   /** Tiles between neighbouring treats of a group. */

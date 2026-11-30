@@ -6,7 +6,7 @@ import { Ground } from '../world/tiles';
 
 type TreatSettings = SpawnSettings['treats'];
 
-/** A group's shape: a short row, an arc, a little circle, a diamond, or one treat alone. */
+/** A group's shape: a short row, an arc, a little circle, a diamond, an S trail, or one treat alone. */
 export type TreatShape = (typeof TREAT.GROUPS)[number]['shape'] | 'lone';
 
 export interface TreatGroup {
@@ -16,10 +16,11 @@ export interface TreatGroup {
 
 /**
  * The points of one group around (0, 0): `n` treats TREAT.GROUP_SPACING apart, turned by `angle`
- * (radians, grid space). Shapes lie on the ground, so a circle reads as a flat ring on screen and
- * a square on the grid as a diamond.
+ * (radians, grid space); `mirror` lays an S the other way up (the other shapes are their own
+ * mirror images). Shapes lie on the ground, so a circle reads as a flat ring on screen and a
+ * square on the grid as a diamond.
  */
-export function groupShape(shape: TreatShape, n: number, angle: number): Array<{ x: number; y: number }> {
+export function groupShape(shape: TreatShape, n: number, angle: number, mirror = false): Array<{ x: number; y: number }> {
   const s = TREAT.GROUP_SPACING;
   const cos = Math.cos(angle);
   const sin = Math.sin(angle);
@@ -50,9 +51,73 @@ export function groupShape(shape: TreatShape, n: number, angle: number): Array<{
       const five = [[0, 0], [-c, -c], [c, -c], [c, c], [-c, c]] as const;
       return five.map(([a, b]) => turn(a, b));
     }
+    case 's':
+      return sTrail(n).map(([x, y]) => turn(x * s, (mirror ? -y : y) * s));
     case 'lone':
       return [{ x: 0, y: 0 }];
   }
+}
+
+/**
+ * Whether a group of this shape may lie at turn `k` (k × 45 degrees, grid space), and whether an
+ * S lies mirrored there. On screen a step along the grid's diagonal (1, 1) runs straight up and
+ * is half as long as one across (0.9 tiles is only 10 px): a row that way stacks its bobbing
+ * bones into each other. An S swings TREAT.S_SLOPE either side of its axis, so only along the
+ * screen's horizontal (turns 3 and 7) are all its steps as long on screen as a row's. Turned half
+ * round an S is the same S, so turn 7 lays its mirror image instead: both ways up show.
+ */
+export function groupTurn(shape: TreatShape, k: number): { ok: boolean; mirror: boolean } {
+  const t = ((k % 8) + 8) % 8;
+  if (shape === 'row') return { ok: t % 4 !== 1, mirror: false };
+  if (shape === 's') return { ok: t % 4 === 3, mirror: t === 7 };
+  return { ok: true, mirror: false };
+}
+
+/** The S trails worked out so far, by size (see `sTrail`). */
+const sTrails = new Map<number, ReadonlyArray<readonly [number, number]>>();
+
+/**
+ * An S trail of `n` points along x, centred on (0, 0), each exactly 1 (one spacing) from the
+ * next: one wave of a sine, as steep as TREAT.S_SLOPE at its middle and at its ends, stretched so
+ * its end points land on the ends of the wave. Each step is a chord of the curve, like the arc's,
+ * so neighbours are exactly one spacing apart on the ground and evenly spread along it; and every
+ * size is the same S, only bigger.
+ */
+function sTrail(n: number): ReadonlyArray<readonly [number, number]> {
+  const known = sTrails.get(n);
+  if (known) return known;
+  // One wavelength of the wave, x from -1/2 to 1/2: y = a sin(2πx), its steepest slope tan(S_SLOPE).
+  const a = Math.tan((TREAT.S_SLOPE * Math.PI) / 180) / (2 * Math.PI);
+  const wave = (x: number) => a * Math.sin(2 * Math.PI * x);
+  // Halving: the x in [lo, hi] where `far(x)` turns true (it must only turn once).
+  const halve = (lo: number, hi: number, far: (x: number) => boolean) => {
+    for (let k = 0; k < 60; k++) {
+      const mid = (lo + hi) / 2;
+      if (far(mid)) hi = mid;
+      else lo = mid;
+    }
+    return (lo + hi) / 2;
+  };
+  // No steeper than 45 degrees, the distance from a point only grows as x moves on, and it is at
+  // least the gap in x: the next point `c` ahead is within `c` in x.
+  const ahead = (x0: number, c: number) => halve(x0, x0 + c, (x) => Math.hypot(x - x0, wave(x) - wave(x0)) >= c);
+  const half = Math.floor(n / 2);
+  // The points on one side of the middle for steps `c` long: from the middle itself (odd n), or
+  // from the point c/2 off it, whose twin through the middle is `c` away (even n).
+  const side = (c: number) => {
+    const xs: number[] = [];
+    let x = 0;
+    if (n % 2 === 0 && half > 0) xs.push((x = halve(0, c / 2, (t) => Math.hypot(t, wave(t)) >= c / 2)));
+    while (xs.length < half) xs.push((x = ahead(x, c)));
+    return xs;
+  };
+  // The step that puts the last point on the end of the wave, x = 1/2; then scaled so it is 1.
+  const c = half > 0 ? halve(0, 1, (t) => side(t)[half - 1]! >= 0.5) : 1;
+  const one = side(c).map((x) => [x / c, wave(x) / c] as const);
+  // The wave is odd: the other side is this one turned half round (0, 0).
+  const points = [...one.map(([x, y]) => [-x, -y] as const).reverse(), ...(n % 2 ? [[0, 0] as const] : []), ...one];
+  sTrails.set(n, points);
+  return points;
 }
 
 /**
@@ -153,10 +218,11 @@ export function treatGroups(map: GameMap, settings: TreatSettings, seed: number)
       // A diamond is a diamond on screen only square to the grid; a lone treat has nothing to turn.
       const turns = shape === 'diamond' || shape === 'lone' ? 1 : 8;
       for (let r = 0; r < turns; r++) {
-        // A row along the grid's diagonal (1, 1) runs straight up the screen, where a spacing
-        // of 0.9 tiles is only 10 px and the bobbing bones stack into each other.
-        if (shape === 'row' && (turn0 + r) % 4 === 1) continue;
-        const pts = groupShape(shape, n, shape === 'diamond' ? 0 : (((turn0 + r) % 8) * Math.PI) / 4);
+        // Never a turn where the bones would stack on screen: a row straight up it, an S off
+        // its horizontal.
+        const { ok, mirror } = groupTurn(shape, turn0 + r);
+        if (!ok) continue;
+        const pts = groupShape(shape, n, shape === 'diamond' ? 0 : (((turn0 + r) % 8) * Math.PI) / 4, mirror);
         for (const [dx, dy] of shifts) {
           const fits = pts.every((p) => pointOk(at.x + p.x + dx, at.y + p.y + dy) && farFromGroups(at.x + p.x + dx, at.y + p.y + dy));
           if (fits) return { shape, points: pts.map((p) => ({ x: at.x + p.x + dx, y: at.y + p.y + dy })) };

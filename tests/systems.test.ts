@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { BLADDER, DIGESTION, ENERGY, HUNGER, SCORE, TREAT, ZONE } from '../src/config';
+import { BLADDER, DIGESTION, ENERGY, HUNGER, ISO, SCORE, TREAT, ZONE } from '../src/config';
 import { GREEN_ZONE_ROAD, LEVEL_1 } from '../src/content/levels/level1';
+import { SPRITES } from '../src/core/assets/manifest';
+import { gridToScreen } from '../src/core/math/projection';
 import { Bladder, Digestion, Energy, Hunger } from '../src/systems/player/needs';
-import { groupShape, placeTreats, treatGroups } from '../src/systems/greenZone/placement';
+import { groupShape, groupTurn, placeTreats, treatGroups } from '../src/systems/greenZone/placement';
 import { finalHealth, formatScore, formatTime, starBonus, starsFromHealth, timeBonus } from '../src/systems/greenZone/scoring';
 import { loadLevel } from '../src/systems/world/level';
 import { GameMap } from '../src/systems/world/map';
@@ -199,6 +201,94 @@ describe('treat group shapes', () => {
     const r = Math.hypot(circle[0]!.x, circle[0]!.y);
     for (const p of circle) expect(Math.hypot(p.x, p.y)).toBeCloseTo(r, 9);
   });
+
+  const sSizes = TREAT.GROUPS.find((g) => g.shape === 's')!.sizes;
+
+  it('draws an S: a trail of n treats one spacing apart, centred, bending one way then the other', () => {
+    for (const n of [...sSizes, 5, 6, 7, 8, 10, 13]) {
+      for (const [angle, mirror] of [[0, false], [(3 * Math.PI) / 4, false], [(7 * Math.PI) / 4, true], [1.1, true]] as const) {
+        const pts = groupShape('s', n, angle, mirror);
+        const at = `S ${n} at ${angle.toFixed(2)}${mirror ? ' mirrored' : ''}`;
+        expect(pts.length, at).toBe(n);
+        // Along the trail, each treat exactly one spacing from the next; any other at least half
+        // as far again: evenly spread along the curve, never a short cut across it.
+        for (let a = 0; a < n; a++) {
+          for (let b = a + 1; b < n; b++) {
+            const d = Math.hypot(pts[b]!.x - pts[a]!.x, pts[b]!.y - pts[a]!.y);
+            if (b === a + 1) expect(d, `${at} #${a}`).toBeCloseTo(TREAT.GROUP_SPACING, 6);
+            else expect(d, `${at} #${a}-#${b}`).toBeGreaterThan(1.5 * TREAT.GROUP_SPACING);
+          }
+        }
+        // Centred: every treat has its twin through (0, 0).
+        for (let k = 0; k < n; k++) {
+          expect(pts[k]!.x + pts[n - 1 - k]!.x, at).toBeCloseTo(0, 9);
+          expect(pts[k]!.y + pts[n - 1 - k]!.y, at).toBeCloseTo(0, 9);
+        }
+        // An S, not a C: from step to step it turns one way along the first half and the other
+        // way along the second (the middle step of an odd S goes straight on).
+        const steps = pts.slice(1).map((q, k) => ({ x: q.x - pts[k]!.x, y: q.y - pts[k]!.y }));
+        const turns = steps.slice(1).map((v, k) => steps[k]!.x * v.y - steps[k]!.y * v.x).filter((t) => Math.abs(t) > 1e-9);
+        const flips = turns.slice(1).filter((t, k) => Math.sign(t) !== Math.sign(turns[k]!)).length;
+        expect(flips, at).toBe(1);
+      }
+    }
+    // A trail you can see bend: at the sizes it is laid in, it strays a spacing or more off the
+    // line through its two ends (Measured: 0.95 for 9, 1.10 for 11).
+    for (const n of sSizes) {
+      const pts = groupShape('s', n, 0);
+      expect(pts[0]!.y).toBeCloseTo(0, 9);
+      expect(Math.max(...pts.map((p) => Math.abs(p.y))), `S ${n}`).toBeGreaterThanOrEqual(TREAT.GROUP_SPACING);
+    }
+  });
+
+  it('never lays a group where its bones would stack on screen', () => {
+    // Each step to the next treat on screen (px): its length, and how far it goes sideways.
+    const steps = (pts: Array<{ x: number; y: number }>) =>
+      pts.slice(1).map((q, k) => {
+        const a = gridToScreen(pts[k]!.x, pts[k]!.y);
+        const b = gridToScreen(q.x, q.y);
+        return { length: Math.hypot(b.x - a.x, b.y - a.y), across: Math.abs(b.x - a.x) };
+      });
+    const shortest = (pts: Array<{ x: number; y: number }>) => Math.min(...steps(pts).map((s) => s.length));
+    const bone = SPRITES.treat.w;
+    // The rows' shortest step on screen, at the turns they take: along a grid axis, 0.9 × 17.9 =
+    // 16.1 px. Up the screen (turns 1 and 5) it would be 10.2 px straight up, the bones on top
+    // of each other.
+    const turns = [0, 1, 2, 3, 4, 5, 6, 7];
+    const rowMin = Math.min(...turns.filter((k) => groupTurn('row', k).ok).map((k) => shortest(groupShape('row', 2, (k * Math.PI) / 4))));
+    expect(rowMin).toBeCloseTo(TREAT.GROUP_SPACING * Math.hypot(ISO.TILE_W / 2, ISO.TILE_H / 2), 9);
+    expect(turns.filter((k) => !groupTurn('row', k).ok)).toEqual([1, 5]);
+    for (const k of [1, 5]) expect(steps(groupShape('row', 2, (k * Math.PI) / 4))[0]!.across).toBeLessThan(bone);
+    // An S only along the screen's horizontal (turns 3 and 7: the same S turned half round, so 7
+    // lays its mirror image), its two ends level on screen, no step there shorter than a row's,
+    // each bone beside the next, not over it. At every other turn some steps come closer: that is
+    // why they are skipped.
+    expect(turns.filter((k) => groupTurn('s', k).ok)).toEqual([3, 7]);
+    for (const n of [...sSizes, 5, 7, 13]) {
+      for (const k of turns) {
+        const { ok, mirror } = groupTurn('s', k);
+        const pts = groupShape('s', n, (k * Math.PI) / 4, mirror);
+        const at = `S ${n} turn ${k}`;
+        if (!ok) {
+          expect(shortest(pts), at).toBeLessThan(rowMin);
+          continue;
+        }
+        expect(shortest(pts), at).toBeGreaterThanOrEqual(rowMin - 1e-9);
+        for (const s of steps(pts)) expect(s.across, at).toBeGreaterThanOrEqual(bone);
+        expect(gridToScreen(pts[0]!.x, pts[0]!.y).y, at).toBeCloseTo(gridToScreen(pts[n - 1]!.x, pts[n - 1]!.y).y, 9);
+      }
+      // Turns 3 and 7 give the S both ways up: one is the other reflected across its axis.
+      const up = groupShape('s', n, (3 * Math.PI) / 4);
+      const down = groupShape('s', n, (7 * Math.PI) / 4, true);
+      const u = { x: Math.cos((3 * Math.PI) / 4), y: Math.sin((3 * Math.PI) / 4) };
+      const reflect = (p: { x: number; y: number }) => {
+        const d = p.x * u.x + p.y * u.y;
+        return { x: 2 * d * u.x - p.x, y: 2 * d * u.y - p.y };
+      };
+      for (const p of up) expect(Math.min(...down.map((q) => Math.hypot(q.x - reflect(p).x, q.y - reflect(p).y)))).toBeLessThan(1e-9);
+      expect(Math.max(...up.map((p) => Math.min(...down.map((q) => Math.hypot(q.x - p.x, q.y - p.y)))))).toBeGreaterThan(0.5);
+    }
+  });
 });
 
 describe('treat placement', () => {
@@ -236,9 +326,12 @@ describe('treat placement', () => {
     }
   });
 
+  // The biggest group there can be: an S trail of 11 (the rings themselves are 8 at most).
+  const largest = Math.max(...TREAT.GROUPS.flatMap((g) => g.sizes));
+
   it('lays them in groups like rings: close inside a group, groups well apart', () => {
     for (const g of groups) {
-      expect(g.points.length).toBeLessThanOrEqual(8);
+      expect(g.points.length).toBeLessThanOrEqual(largest);
       if (g.points.length < 2) continue;
       // Neighbours about one tile apart inside a group.
       for (const [k, p] of g.points.entries()) {
@@ -254,7 +347,8 @@ describe('treat placement', () => {
         }
       }
     }
-    // Every kind of group shows up, and a few treats lie alone. Measured: 36 groups, 6 alone.
+    // Every kind of group shows up, and a few treats lie alone. Measured: 32 groups, 6 alone (36
+    // and 6 before the S trails).
     const kinds = new Set(groups.map((g) => g.shape));
     for (const { shape } of TREAT.GROUPS) expect(kinds.has(shape), shape).toBe(true);
     const lone = groups.filter((g) => g.points.length === 1).length;
@@ -263,16 +357,37 @@ describe('treat placement', () => {
     expect(groups.length).toBeGreaterThanOrEqual(25);
   });
 
+  it('snakes a few S trails across the park, across the screen', () => {
+    // Measured: 5 of the 32 groups, 53 of the 160 treats (four of 11 and one of 9), the 9 on the
+    // first screen of the walk; over seeds 1 to 20, 3.9 a park (1 to 6).
+    const trails = groups.filter((g) => g.shape === 's');
+    expect(trails.length).toBeGreaterThanOrEqual(2);
+    expect(trails.length).toBeLessThanOrEqual(6);
+    for (const g of trails) {
+      // Laid as drawn, end to end along the screen's horizontal: both ends level on screen, each
+      // bone beside the next (13 px wide), never over it.
+      const ends = [g.points[0]!, g.points[g.points.length - 1]!].map((p) => gridToScreen(p.x, p.y));
+      expect(Math.abs(ends[0]!.y - ends[1]!.y)).toBeLessThan(1e-6);
+      for (let k = 1; k < g.points.length; k++) {
+        const a = gridToScreen(g.points[k - 1]!.x, g.points[k - 1]!.y);
+        const b = gridToScreen(g.points[k]!.x, g.points[k]!.y);
+        expect(Math.abs(b.x - a.x)).toBeGreaterThanOrEqual(SPRITES.treat.w);
+      }
+    }
+  });
+
   it('is not a trail to follow', () => {
-    // Treats each within 1.6 tiles of the next chain no further than one group (8 at most).
-    expect(Math.max(...chains(treats, 1.6))).toBeLessThanOrEqual(8);
+    // Treats each within 1.6 tiles of the next chain no further than one group (an S trail of
+    // 11 at most: the trails are short, and lead nowhere).
+    expect(Math.max(...chains(treats, 1.6))).toBeLessThanOrEqual(largest);
     // Nor at 3 tiles: the old road trail (a treat every ~2.5 tiles) chained all 48 of its treats.
-    expect(Math.max(...chains(treats, 3))).toBeLessThanOrEqual(8);
+    expect(Math.max(...chains(treats, 3))).toBeLessThanOrEqual(largest);
   });
 
   it('covers the whole park: no reachable ground far from a treat', () => {
-    // Measured: no dry reachable tile more than 9.5 tiles from a treat, 90 % within 6 (the 88
-    // single treats before: 10.1 and 96 %; grouping them leaves wider gaps between groups).
+    // Measured: no dry reachable tile more than 9.7 tiles from a treat, 89 % within 6 (9.5 and 90
+    // % before the S trails; the 88 single treats before the groups: 10.1 and 96 %, grouping
+    // them leaves wider gaps between groups).
     const gaps: number[] = [];
     for (let j = 0; j < map.height; j++) {
       for (let i = 0; i < map.width; i++) {
