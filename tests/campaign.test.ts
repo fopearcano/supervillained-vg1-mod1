@@ -148,7 +148,7 @@ describe('VG1 campaign data', () => {
   });
 
   it('turns every marvel the dream can award into an object at home (8.2)', () => {
-    const dir = 'src/campaign/chapters';
+    const dir = 'src/content/campaign/chapters';
     const awarded = new Set<string>();
     for (const f of readdirSync(dir)) {
       const src = readFileSync(`${dir}/${f}`, 'utf8');
@@ -412,7 +412,7 @@ describe('period words in the dialogue', () => {
   });
 
   it('every period word is spoken somewhere in the dream', () => {
-    const dir = 'src/campaign/chapters';
+    const dir = 'src/content/campaign/chapters';
     const all = readdirSync(dir)
       .map((f) => readFileSync(`${dir}/${f}`, 'utf8'))
       .join('\n')
