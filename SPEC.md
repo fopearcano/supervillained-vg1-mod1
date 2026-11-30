@@ -65,9 +65,9 @@ The briefing text in the video summarizes the rules: *"MAKE A WALK. COLLECT ENOU
 **Level Objective**: guide Zampanò from the start (S) to the exit (E). The timer counts up, like in the video. At the end of the level, stars (0–5) rate the health of the zone.
 
 **Hunger**
-- 0–100 bar that depletes over time (faster if Zampanò is running).
-- **Treats** (bones) are scattered over the whole park in small groups, like the rings of a Sonic level (short rows, arcs, little circles and diamonds, a few alone): +hunger, +points, TREATS +1. Level 1 has 160.
-- If hunger reaches 0, Zampanò loses a life and the bar refills halfway.
+- 0–100 bar that starts full and depletes while he moves (slower when he stands still): 30 s of moving until he is hungry (the bar blinks), 30 s more until he starves. In the last 10 s he is faint and slower (×0.7).
+- **Treats** (bones) are scattered over the whole park in small groups, like the rings of a Sonic level (short rows, arcs, little circles and diamonds, S-shaped trails standing up the screen, a few alone): +hunger, +points, TREATS +1. Level 1 has 160.
+- If hunger reaches 0, Zampanò loses a life and the bar refills halfway (hungry again: 30 s to eat).
 
 **Digestion → Poops**
 - Each treat fills a hidden digestion meter. When full, a warning appears (icon above head, ~3 seconds) and then Zampanò poops automatically. The meter fills slowly (a poop every ~29 treats): eating all 160 treats of Level 1 makes 5 poops.
@@ -76,7 +76,7 @@ The briefing text in the video summarizes the rules: *"MAKE A WALK. COLLECT ENOU
 - This creates the core trade-off of the game: eating is necessary for hunger, but it produces poop.
 
 **Bladder → Pees** (territory painting, Splatoon-style)
-- The **PEE button** consumes one bladder charge. Charges regenerate slowly over time and instantly when drinking at a puddle or drinking fountain (W).
+- The **PEE button** consumes one of 5 bladder charges (droplets over the button). Charges regenerate slowly over time (one every 18 s) and instantly when drinking at a puddle or drinking fountain (W).
 - Peeing **cleans and re-greens** tiles within a radius, removing pollution. PEES +1, popup with the pixel rainbow.
 - When done near a vertical object (tree, pole, bush), Zampanò lifts his leg: larger radius and bonus points ("marking").
 

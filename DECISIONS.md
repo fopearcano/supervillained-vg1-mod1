@@ -1685,3 +1685,55 @@ put some asset like an ivy gate to reach and go through to finish level at the e
   sits above it (`goal.top`). The art is a procedural placeholder (`drawIvyGate` in
   placeholders/storyArt.ts, `SPRITES.ivyGate`, `STORY.IVY_GATE.POST`), to replace with delivered
   art (ASSETS.md).
+
+## Owner's Green Zone tuning: 60 s of hunger with a faint end, a longer run, 5 pees, S trails
+
+The owner, after playing the Green Zone (1.0; "Greenzone level 1.1" in their words): "21 sec for
+Hunger is too little: raise up to 30 sec for hunger starting and other 30 sec for dying (60 sec.
+total, with last 10 sec. lower total speed); increase the Run stamina recharge speed down to 3;
+increase the Run stamina up to 7; increase the pee up to 5; add s-shape Treats paths; add in-game
+controls option." The last one was already there (pause > CONTROLS, since the previous APK): the
+owner confirmed nothing more is wanted.
+
+- **Hunger: 30 s, then 30 s more, the last 10 slower.** From a full bar (he now starts full:
+  `HUNGER.START` 100, was 70) he is hungry after `SATED_TIME` 30 s (the existing hungry state, now
+  at 50: the bar blinks, EAT TREATS!, stamina recovers at half speed), and starves (a life lost)
+  `HUNGRY_TIME` 30 s later. In the last `FAINT_TIME` 10 s (hunger at or below `HUNGER.FAINT`, 16.7)
+  he is faint: walking and running at `FAINT_SPEED` 0.7, a factor on the lives' speed cost and the
+  terrain (`Rules` sets `speedMul = livesSpeed × hungerSpeed`), back to full speed as soon as a treat
+  lifts him out of the band; the bar turns red and blinks twice as fast, and TOO HUNGRY: SLOWER! is
+  told once per faint (taken back if an attack kept it waiting until he was fed). The drains are
+  derived in `config/greenZone.ts` from those seconds (1.67 a second moving, 0.74 standing still).
+- **Running drains hunger as walking does** (`RUN_DRAIN_RATIO` 1; it was 6.1 / 3.6, "the same
+  hunger a tile", see "Faster Zampanò" above). With RUN by the stick, the default, a full push runs
+  whenever the meter allows (about 2/3 of the time), and the owner's 30 + 30 s came out as 19 + 22.
+  Now the seconds hold whether he walks or runs; standing still lasts 135 s.
+- **Kept as they were**: a treat is still 6 of the bar (`TREAT.HUNGER`), so at the slower drain it
+  buys 3.6 s of moving instead of 1.7; starving still refills the bar halfway, which is now exactly
+  the hungry line (30 s to eat before the next life). The ball's fetch (8) and the bully's bump (6)
+  cost the same share of the bar, so more seconds than before.
+- **Balance** (`tests/balance.test.ts`): eating nothing no longer loses a life on the shortest walks
+  (the spine, 35 s, ends at 41: hungry, not faint; the road walked straight, 28 s, at 54); walking
+  the whole par time without food still does. A dog eating what he meets stays out of the hungry
+  band (never below 77 on the spine, 91 on the road).
+- **The RUN meter: a 7 s sprint, 3 s to refill.** `ENERGY.SPRINT_TIME` 7 (was 5 s) and
+  `RECHARGE_TIME` 3 s from empty to full while walking (was 7.7 s); standing still refills faster in
+  the old proportion (1.6 s, was 4.2). `MIN_TO_RUN` stays 35, so after emptying it he runs again
+  about 1 s later. It is the same meter in the story walks: the playtests still win every sub-level.
+- **5 pees** (`BLADDER.MAX_CHARGES` and `START_CHARGES` 5, was 3; one back every 18 s, all of them
+  at water). The PEE button draws one droplet per charge on a quarter arc above it, mirrored for
+  the left hand, clear of BARK, RUN and the screen's edge (`tests/touchControls.test.ts`).
+- **S trails of treats** (`TREAT.GROUPS`: `{ shape: 's', weight: 1.75, sizes: [9, 11] }`): a full
+  sine wave standing upright on screen, along the way the walk goes, 57 × 90 px at 9 treats and
+  66 × 112 px at 11 (`S_SLOPE` 45). Its treats are `S_SPACING` 1.2 tiles apart (the other groups
+  0.9): up the screen a tile is only 11 px, and at 0.9 the bobbing bones would touch at the bends;
+  the S is checked against the bone's box (13 × 8 px plus its 3 px bob, `TREAT.BOB`), rows keep
+  their 16 px rule. Lying flat, the S was a shallow wave always across the road, and 225 px wide at
+  1.2. Where it does not fit upright it becomes a smaller S, then a row, then one treat. Level 1 has
+  3 S trails among 34 groups (31 of its 160 treats), at 0.45, 0.49 and 0.83 of the walk; over seeds
+  1-40, 3.4 a park on average. Adding a shape reshuffles every group (the random draws move), so
+  the park's layout changed; coverage and the bots' bounds hold.
+- **Left-handed, the radar moves to the bottom right**: the mirrored BARK button sat on it.
+
+The config lock and the baselines were recorded again (the playtests' rows move by a second or two
+with the new RUN meter; the Green Zone captures show the new park, the full bar and 5 droplets).
