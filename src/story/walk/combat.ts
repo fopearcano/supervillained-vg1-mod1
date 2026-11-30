@@ -133,9 +133,13 @@ export class Combat {
     ctx.hud.setMode({ label: this.need > 0 ? `HEALTH  ROUTED ${this.routed}/${this.need}` : 'HEALTH', value: this.health / this.maxHealth, color: 0xff4a4a });
   }
 
+  /**
+   * He has the SWORD and the SHIELD. If not: in the dream before the armourer's road (Level 2)
+   * he is told where they are, once each; elsewhere (the real lawn, the return) nothing is said.
+   */
   private knighted(ctx: StoryScene, what: 'SWORD' | 'SHIELD'): boolean {
     if (ctx.knighted) return true;
-    if (!this.told.has(what)) {
+    if (ctx.chapter.number === 2 && !this.told.has(what)) {
       this.told.add(what);
       ctx.notice(`NO ${what} YET: THE ARMOURER LEFT THEM ON THE ROAD (2.3)`, '#9aa4c0');
     }

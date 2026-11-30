@@ -249,13 +249,19 @@ class WalkStep implements Step {
     ctx.hud.setObjective(this.def.objective);
   }
 
-  /** The action button (in this mode), or BARK / SWORD / SHIELD directly. */
+  /**
+   * The action button (in this mode), or BARK / SWORD / SHIELD directly. A scene whose own action
+   * is a BARK (1.1's bucket echo, 2.1's shout in the helm) barks its own way from B and the
+   * gestures too.
+   */
   private perform(ctx: StoryScene, mode: ActionMode): void {
     if (mode === 'scene') {
       if (this.def.onAction) this.def.onAction(ctx, this.w);
       else this.combat.bark(ctx);
-    } else if (mode === 'bark') this.combat.bark(ctx);
-    else if (mode === 'sword') this.combat.strike(ctx);
+    } else if (mode === 'bark') {
+      if (this.def.onAction && (this.def.action ?? 'BARK') === 'BARK') this.def.onAction(ctx, this.w);
+      else this.combat.bark(ctx);
+    } else if (mode === 'sword') this.combat.strike(ctx);
     else this.combat.raiseShield(ctx);
   }
 

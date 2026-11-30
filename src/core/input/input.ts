@@ -117,6 +117,8 @@ export class Input implements KeySink, PointerHost {
       this.move.y = this.override.y;
       return;
     }
+    // A thumb held through a cut-in drives him again once the controls are back.
+    if (this.joystickEnabled && !this.joystick.active) this.pointer.resumeHeld();
     // Keyboard vector
     if (this.keyboard.vector(this.move)) return;
     // Joystick vector

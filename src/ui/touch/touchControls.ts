@@ -1,5 +1,5 @@
 import { Container } from 'pixi.js';
-import type { Input } from '../../core/input';
+import type { GestureAction, Input } from '../../core/input';
 import { INPUT } from '../../config';
 import { GestureHints, GestureStreak } from './gestureHints';
 import { Joystick, TouchButton } from './touchButtons';
@@ -72,6 +72,11 @@ export class TouchControls extends Container {
   private modeCount = 1;
   /** Show the switcher and the gesture hints (story walks), not the Green Zone. */
   private storyExtras = false;
+  /** He is a knight (armour and arms): the SWORD and SHIELD gestures do something. */
+  private knight = false;
+  /** Whether a gesture's action does something now: hints and streaks only for those. */
+  private readonly usable = (a: GestureAction): boolean =>
+    a !== null && ((a !== 'strike' && a !== 'guard') || this.knight) && (a !== 'switch' || this.switchShown) && (a !== 'runToggle' || this.runVisible);
 
   constructor(private readonly input: Input) {
     super();
@@ -84,6 +89,11 @@ export class TouchControls extends Container {
   /** The gesture streak's word: whether it shows now (read by tests/touchControls.test.ts). */
   get streakText(): { readonly visible: boolean } {
     return this.streak.streakText;
+  }
+
+  /** The gesture hints' words shown now, top to bottom (read by tests/touchControls.test.ts). */
+  get hintWords(): readonly string[] {
+    return this.hints.visible ? this.hints.words : [];
   }
 
   /**
@@ -141,8 +151,12 @@ export class TouchControls extends Container {
     this.switchBtn.visible = this.switchShown;
   }
 
-  /** Story mode: hide PEE, relabel the action button (BARK / TALK / SERMON / LOOK...), hide RUN in walking-pace scenes. */
-  configure(opts: { pee: boolean; action: string; run?: boolean; story?: boolean }): void {
+  /**
+   * Story mode: hide PEE, relabel the action button (BARK / TALK / SERMON / LOOK...), hide RUN in
+   * walking-pace scenes. `knight`: the SWORD and the SHIELD are his (their gestures show).
+   */
+  configure(opts: { pee: boolean; action: string; run?: boolean; story?: boolean; knight?: boolean }): void {
+    this.knight = opts.knight ?? false;
     this.peeVisible = opts.pee;
     this.peeBtn.visible = opts.pee;
     this.storyExtras = opts.story ?? !opts.pee;
@@ -240,7 +254,7 @@ export class TouchControls extends Container {
       this.redrawButtons();
     }
     this.updateHints();
-    this.streak.update(dt);
+    this.streak.update(dt, this.usable);
   }
 
   /** Gesture hints over the buttons (touch only, story walks): what each gesture does now. */
@@ -248,6 +262,6 @@ export class TouchControls extends Container {
     const show = this.storyExtras && this.input.usingTouch && this.input.gesturesEnabled;
     this.hints.visible = show;
     if (!show) return;
-    this.hints.update(this.input, this.mirrored, this.layout);
+    this.hints.update(this.input, this.mirrored, this.layout, this.usable);
   }
 }

@@ -21,6 +21,7 @@ export class StoryControls {
   /**
    * Lets the joystick / action button (and RUN, unless walking pace only) drive Zampanò.
    * `own`: the scene has its own action (LOOK, VOW...), first among the action button's modes;
+   * an own action labelled BARK (1.1's bucket, 2.1's helm) is the only bark: no second BARK mode.
    * `fight`: start on the SWORD (knights) or BARK.
    */
   setControls(on: boolean, action: string, run: boolean, opts: { own?: boolean; fight?: boolean; keepMode?: boolean }): void {
@@ -28,14 +29,16 @@ export class StoryControls {
     this.controlsAction = action;
     this.controlsRun = run;
     this.controlsOpts = opts;
-    this.scene.controls.configure({ pee: false, action, run, story: true });
+    const knighted = this.scene.knighted;
+    this.scene.controls.configure({ pee: false, action, run, story: true, knight: knighted });
+    const ownBark = !!opts.own && action === 'BARK';
     const modes: ActionMode[] = [];
     if (opts.own || action !== 'BARK') modes.push('scene');
-    modes.push('bark');
-    if (this.scene.knighted) modes.push('sword', 'shield');
+    if (!ownBark) modes.push('bark');
+    if (knighted) modes.push('sword', 'shield');
     this.actionModes = modes;
     const keep = opts.keepMode && modes.includes(this.actionMode);
-    this.setActionMode(keep ? this.actionMode : opts.fight ? (this.scene.knighted ? 'sword' : 'bark') : modes[0]!);
+    this.setActionMode(keep ? this.actionMode : opts.fight ? (knighted ? 'sword' : ownBark ? 'scene' : 'bark') : modes[0]!);
     this.scene.controls.setEnabled(on);
     if (!on) {
       this.scene.game.input.joystick.active = false;

@@ -19,6 +19,8 @@ export class BriefingScene extends Overlay {
   private readonly text = new PixelText(BRIEFING, { align: 'justify', justifyLast: true, outline: '#120818', glow: 'self', glowAlpha: 0.25, lineGap: 3 });
   private readonly prompt: PixelText;
   private readonly hint: PixelText;
+  /** The hint is the touch one (its lines are wrapped to the screen's width). */
+  private readonly touch: boolean;
 
   constructor(
     game: Game,
@@ -28,9 +30,14 @@ export class BriefingScene extends Overlay {
     // Like every other hint: touch once a finger has touched the screen (on a phone the title's
     // buttons and the level card were tapped to get here).
     const touch = game.input.usingTouch;
+    this.touch = touch;
     this.prompt = big(touch ? 'TAP TO START' : 'PRESS SPACE', C.white, 1, { outline: '#000000' });
+    // Touch: the joystick's side (the left-hand layout mirrors it), the buttons, and how RUN works
+    // (CONTROLS); each line (23 letters at most) fits the narrowest screen (DISPLAY.MIN_WIDTH) whole.
+    const side = game.input.leftHanded ? 'RIGHT' : 'LEFT';
+    const run = game.input.runToggle ? 'TAP RUN: ON / OFF' : 'HOLD RUN TO RUN';
     this.hint = new PixelText(
-      touch ? 'LEFT THUMB: MOVE\nBUTTONS: PEE / BARK / RUN' : 'WASD MOVE  SHIFT RUN\nSPACE PEE  J BARK  ESC MENU',
+      touch ? `${side}: DRAG TO MOVE\nBUTTONS: PEE, BARK, RUN\n${run}` : 'WASD MOVE  SHIFT RUN\nSPACE PEE  J BARK  ESC MENU',
       { color: '#c8d0ff', shadow: '#000000', align: 'center', lineGap: 3, maxWidth: 190 },
     ).setOrigin(0.5, 0);
     this.root.addChild(this.text, this.prompt, this.hint);
@@ -46,6 +53,9 @@ export class BriefingScene extends Overlay {
     if (this.text.textHeight > bottom - top - 26) this.text.setStyle({ scale: 1, maxWidth: maxW, lineGap: 5 });
     this.text.setOrigin(0.5, 0);
     this.text.position.set(Math.round(w / 2), Math.round(top + Math.max(0, (bottom - top - 26 - this.text.textHeight) / 2)));
+    // The touch hint's short lines may use all of the screen but 4 px a side (setStyle keeps the
+    // other fields; once per layout).
+    if (this.touch) this.hint.setStyle({ maxWidth: w - 8 });
     this.prompt.position.set(Math.round(w / 2), Math.round(this.text.y + this.text.textHeight + 14));
     this.hint.position.set(Math.round(w / 2), Math.round(this.prompt.y + 10));
     this.hint.visible = this.hint.y + this.hint.textHeight < bottom + 20;
