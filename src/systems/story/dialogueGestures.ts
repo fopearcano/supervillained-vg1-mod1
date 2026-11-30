@@ -1,4 +1,4 @@
-import type { AnimName } from '../assets/manifest';
+import type { AnimName } from '../../assets/manifest';
 
 /** The delivered human cast uses the legacy bark slot for a speaking/role gesture. */
 const HUMAN_GESTURE_KEYS: ReadonlySet<string> = new Set([

@@ -84,13 +84,15 @@ sub-level), `?auto=1` (the autopilot plays the story; `&skill=0.7&ending=knight|
   (painter's sort, occlusion test). `core/util/` — `rng.ts`, `emitter.ts` (typed events), `color.ts`
   (hex, tints, packed ABGR). `core/assets/pixelBuffer.ts` (the placeholder art's rasteriser).
 - `iso/camera.ts` — the camera (moves to core/stage in the restructure).
-- `world/` — `tiles.ts` (ground types, props, ASCII legend), `level.ts` (level types + ASCII parser
+- `systems/world/` — `tiles.ts` (ground types, props, ASCII legend), `level.ts` (level types + ASCII parser
   + `loadLevel`), `map.ts` (runtime map: collision, pollution field, zone health, BFS distances),
   `mapRenderer.ts` (chunked ground sprites + pollution overlays).
 - `levels/` — level data (`level1.ts`) and registry (`index.ts`).
 - `entities/` — `Entity` base (grid position, interpolation, view), `CharacterAnimator`,
   `Zampano`, `PropEntity`, …
-- `systems/` — gameplay rules as small, mostly pure classes (unit-tested). `ambushLogic.ts` (the
+- `systems/` — gameplay rules as small, mostly pure classes (unit-tested): `greenZone/` (the walk's
+  rules, threats, needs' scoring, lives, placement, events), `player/needs.ts`, `combat/`, `story/`
+  (dialogueGestures, visorSlit, headGearPose), `world/`, `campaign/`. `greenZone/ambushLogic.ts` (the
   band's ambush as a pure sequence), `ambushEntry.ts` (where they rush in from: outside the view,
   on a clear run) and `ambush.ts` (Bagnaskiz, Jack and Watson as story `Actor`s in the Green Zone:
   out of sight, voices from off-screen, a big NOW! (`ui/shout.ts`) and the rush in from the sides,
@@ -122,7 +124,7 @@ sub-level), `?auto=1` (the autopilot plays the story; `&skill=0.7&ending=knight|
   pickups, sight cones, pace/nerve, thirst, scramble, fire), `minigames/`, `storyScene.ts` (runs a
   script over a World stage), `ui.ts` (dialogue box + choice wheel, cards, story HUD with meters),
   `combat.ts` (BARK / SWORD / SHIELD in every walk; `walk({ fight })` makes foes swing back; rules
-  in `systems/combat.ts`, numbers in `COMBAT`),
+  in `systems/combat/`, numbers in `COMBAT`),
   `screens.ts` (story menu, level's sub-level list, cards, pause, Meraviglia book), `storyFlow.ts`
   (menu → cards → sub-level → Professor aside → ending; every attempt at a sub-level plays on a
   copy of the campaign, `beginAttempt`, which becomes the campaign and is saved only when the
@@ -130,7 +132,7 @@ sub-level), `?auto=1` (the autopilot plays the story; `&skill=0.7&ending=knight|
   attempts never committed),
   `maps.ts` (story stages + palettes/themes), `carry.ts` (what he carries, shown over his head),
   `names.ts` (names shown in yellow in the card texts; the period words, `OLD_WORDS`, coloured in the dialogue box),
-  `dialogueGestures.ts` (a human speaker on stage gestures when his line starts),
+  `systems/story/dialogueGestures.ts` (a human speaker on stage gestures when his line starts),
   `autopilot.ts` (automated player: steps and
   mini-games implement an optional `pilot()` that drives the real inputs).
 - `entities/actor.ts` — scripted characters (idle/patrol/chase/flee/follow/wander/flail/goto/fly,

@@ -1,7 +1,7 @@
 import { Sprite } from 'pixi.js';
 import { textures } from '../core/assets';
 import { spriteName, SPRITES, type SpriteKey } from '../assets/manifest';
-import type { MapProp } from '../world/map';
+import type { MapProp } from '../systems/world/map';
 import { Entity } from './entity';
 
 /** Static scenery: trees, bushes, poles, fountains, forest trees, the exit flag. */

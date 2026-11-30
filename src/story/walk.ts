@@ -8,7 +8,7 @@ import { Entity } from '../entities/entity';
 import type { Actor, Point } from '../entities/actor';
 import { gridToScreen } from '../core/math/projection';
 import { C } from '../ui/retro';
-import type { GameMap } from '../world/map';
+import type { GameMap } from '../systems/world/map';
 import { card, call } from './steps';
 import type { Autopilot } from './autopilot';
 import type { Step, StepStatus } from './step';

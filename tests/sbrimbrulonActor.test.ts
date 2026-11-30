@@ -3,7 +3,7 @@ import { Actor } from '../src/entities/actor';
 import { Bagnaskiz } from '../src/entities/critters';
 import { BAGNASKIZ } from '../src/config';
 import type { Entity } from '../src/entities/entity';
-import type { GameMap } from '../src/world/map';
+import type { GameMap } from '../src/systems/world/map';
 import { animationDuration } from '../src/assets/animationTiming';
 import { CHARACTERS } from '../src/assets/manifest';
 

@@ -3,8 +3,8 @@ import { textures } from '../core/assets';
 import { spriteName } from '../assets/manifest';
 import { BAGNASKIZ, BALL, CAT } from '../config';
 import { dirFromGridVector } from '../core/math/projection';
-import { fleeDirection } from '../systems/threatLogic';
-import type { GameMap } from '../world/map';
+import { fleeDirection } from '../systems/greenZone/threatLogic';
+import type { GameMap } from '../systems/world/map';
 import { CharacterAnimator, Entity } from './entity';
 
 /** A cat: sits until Zampanò gets close, then flees around obstacles. Touch it for coins. */

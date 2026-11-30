@@ -1,6 +1,6 @@
 /** Persistent player settings and records (localStorage, guarded). */
 import { AUDIO, LIVES } from '../../config';
-import { clampLives } from '../../systems/lives';
+import { clampLives } from '../../systems/greenZone/lives';
 import { storage } from './storage';
 
 export type TextSpeed = 'slow' | 'normal' | 'fast' | 'instant';

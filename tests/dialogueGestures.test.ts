@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { playDialogueGesture, type DialogueGestureTarget } from '../src/story/dialogueGestures';
+import { playDialogueGesture, type DialogueGestureTarget } from '../src/systems/story/dialogueGestures';
 import { ask, say } from '../src/story/steps';
 import type { StoryScene } from '../src/story/storyScene';
 

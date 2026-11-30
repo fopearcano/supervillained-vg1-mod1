@@ -1,7 +1,7 @@
 import { readFileSync, statSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { STORY_MAPS, THEMES } from '../src/story/maps';
-import { parseAsciiMap } from '../src/world/level';
+import { parseAsciiMap } from '../src/systems/world/level';
 
 interface FrameDef {
   x: number;

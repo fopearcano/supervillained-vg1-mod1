@@ -1,6 +1,6 @@
 import { hash2 } from '../../core/util/rng';
 import { TH, TW, insideDiamond } from '../../core/math/projection';
-import type { Palette, Swatch } from '../../world/level';
+import type { Palette, Swatch } from '../../systems/world/level';
 import { PixelBuffer } from '../../core/assets/pixelBuffer';
 import { mixHex, rgba } from '../../core/util/color';
 

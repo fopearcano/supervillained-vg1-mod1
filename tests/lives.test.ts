@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { LIVES } from '../src/config';
-import { clampLives, livesSpeed, nextLives } from '../src/systems/lives';
+import { clampLives, livesSpeed, nextLives } from '../src/systems/greenZone/lives';
 
 describe('lives for speed (the title counter)', () => {
   it('runs from the start value to 9, then back', () => {

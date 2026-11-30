@@ -3,10 +3,10 @@ import { textures } from '../core/assets';
 import { animationDuration } from '../assets/animationTiming';
 import { CHARACTERS, spriteName, type AnimName, type CharacterKey } from '../assets/manifest';
 import { COMBAT, PLAYER } from '../config';
-import { Energy, type EnergyEvent } from '../systems/needs';
+import { Energy, type EnergyEvent } from '../systems/player/needs';
 import { dirFromGridVector, dirToGridVector, screenDirToGrid, type Dir8 } from '../core/math/projection';
-import type { GameMap } from '../world/map';
-import { Ground } from '../world/tiles';
+import type { GameMap } from '../systems/world/map';
+import { Ground } from '../systems/world/tiles';
 import { CharacterAnimator, Entity } from './entity';
 
 /**

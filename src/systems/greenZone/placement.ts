@@ -1,5 +1,5 @@
-import { TREAT } from '../config';
-import { Rng } from '../core/util/rng';
+import { TREAT } from '../../config';
+import { Rng } from '../../core/util/rng';
 import type { SpawnSettings } from '../world/level';
 import type { GameMap } from '../world/map';
 import { Ground } from '../world/tiles';

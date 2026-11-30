@@ -1,5 +1,5 @@
 import { Rng } from '../../core/util/rng';
-import type { Palette } from '../../world/level';
+import type { Palette } from '../../systems/world/level';
 import { PixelBuffer } from '../../core/assets/pixelBuffer';
 import { mixHex, rgba } from '../../core/util/color';
 

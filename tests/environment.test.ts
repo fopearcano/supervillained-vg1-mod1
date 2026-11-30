@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { Palette } from '../src/world/level';
+import type { Palette } from '../src/systems/world/level';
 import type { AtlasEntry } from '../src/core/assets';
 import { PixelBuffer } from '../src/core/assets/pixelBuffer';
-import { Ground } from '../src/world/tiles';
+import { Ground } from '../src/systems/world/tiles';
 
 const frame = { x: 0, y: 0, w: 2, h: 2, anchorX: 1, anchorY: 1 };
 const fallback: Palette = {

@@ -1,4 +1,4 @@
-import { COMBAT } from '../config';
+import { COMBAT } from '../../config';
 
 /**
  * Fight rules, pure (tested): who is in the sword's arc, what a blow or a bark does to a foe,

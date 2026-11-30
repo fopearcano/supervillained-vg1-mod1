@@ -1,4 +1,4 @@
-import { ATTACK } from '../config';
+import { ATTACK } from '../../config';
 import type { GameMap } from '../world/map';
 import type { PollutionWaveSettings } from '../world/level';
 

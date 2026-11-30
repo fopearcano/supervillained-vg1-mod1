@@ -11,7 +11,7 @@ import { STORY } from '../src/config';
 import { optionView } from '../src/story/steps';
 import { CHAPTER_TITLES } from '../src/campaign/titles';
 import { STORY_MAPS, THEMES } from '../src/story/maps';
-import { parseAsciiMap } from '../src/world/level';
+import { parseAsciiMap } from '../src/systems/world/level';
 
 describe('campaign state rules', () => {
   it('clamps meters and reports real changes only', () => {

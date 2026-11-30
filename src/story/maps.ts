@@ -1,5 +1,5 @@
 import { LEVEL_1 } from '../levels/level1';
-import type { Palette } from '../world/level';
+import type { Palette } from '../systems/world/level';
 
 /**
  * Story maps (ASCII, same legend as the arcade level — see world/tiles.ts) and their themes.

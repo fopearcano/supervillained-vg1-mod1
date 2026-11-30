@@ -1,4 +1,4 @@
-import { SCORE, ZONE } from '../config';
+import { SCORE, ZONE } from '../../config';
 
 /** Zone health → stars (0..5, in half-star steps). */
 export function starsFromHealth(health: number): number {

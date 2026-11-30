@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { STORY } from '../src/config';
-import { visorSlit, type SlitShape } from '../src/story/visorSlit';
+import { visorSlit, type SlitShape } from '../src/systems/story/visorSlit';
 
 const S = STORY.VISOR_SLIT;
 const shape: SlitShape = { cover: S.COVER, focus: S.FOCUS, above: S.ABOVE, below: S.BELOW };

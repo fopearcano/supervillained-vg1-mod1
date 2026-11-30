@@ -1,4 +1,4 @@
-import { POLLUTION, POOP } from '../config';
+import { POLLUTION, POOP } from '../../config';
 import type { LevelData } from './level';
 import { Ground, PROP_INFO, isGroundWalkable, type PoopSurface, type PropInfo, type PropKind } from './tiles';
 

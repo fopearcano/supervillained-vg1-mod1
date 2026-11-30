@@ -1,14 +1,14 @@
-import { BLADDER, DIGESTION, ENERGY, HUNGER, LIVES, PLAYER, POOP, TREAT } from '../config';
-import type { Emitter } from '../core/util/emitter';
-import type { GameEvents } from './greenZone/events';
-import type { Input } from '../core/input';
-import { PoopPile, Treat } from '../entities/items';
-import type { Entity } from '../entities/entity';
-import type { Zampano } from '../entities/zampano';
-import { dirFromGridVector } from '../core/math/projection';
+import { BLADDER, DIGESTION, ENERGY, HUNGER, LIVES, PLAYER, POOP, TREAT } from '../../config';
+import type { Emitter } from '../../core/util/emitter';
+import type { GameEvents } from './events';
+import type { Input } from '../../core/input';
+import { PoopPile, Treat } from '../../entities/items';
+import type { Entity } from '../../entities/entity';
+import type { Zampano } from '../../entities/zampano';
+import { dirFromGridVector } from '../../core/math/projection';
 import type { LevelDef } from '../world/level';
 import type { GameMap } from '../world/map';
-import { Bladder, Digestion, Hunger, type Activity } from './needs';
+import { Bladder, Digestion, Hunger, type Activity } from '../player/needs';
 import { placeTreats } from './placement';
 import { newStats, starsFromHealth, type LevelStats } from './scoring';
 

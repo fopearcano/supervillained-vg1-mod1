@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { DIGESTION, HUNGER, PLAYER, TREAT } from '../src/config';
 import { GREEN_ZONE_ROAD, LEVEL_1 } from '../src/levels/level1';
-import { Digestion, Hunger } from '../src/systems/needs';
-import { placeTreats } from '../src/systems/placement';
-import { loadLevel } from '../src/world/level';
-import { GameMap } from '../src/world/map';
+import { Digestion, Hunger } from '../src/systems/player/needs';
+import { placeTreats } from '../src/systems/greenZone/placement';
+import { loadLevel } from '../src/systems/world/level';
+import { GameMap } from '../src/systems/world/map';
 
 /** The road's corners in world units (its tile coordinates name tile centres). */
 const ROAD = GREEN_ZONE_ROAD.map((p) => ({ x: p.x + 0.5, y: p.y + 0.5 }));

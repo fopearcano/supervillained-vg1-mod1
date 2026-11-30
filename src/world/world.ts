@@ -9,10 +9,10 @@ import { Zampano } from '../entities/zampano';
 import { Camera } from '../iso/camera';
 import { compareDepth, occludes, rectsOverlap, type Rect } from '../core/math/depth';
 import { gridToScreen, gridVecToScreen } from '../core/math/projection';
-import type { LevelData, Palette } from './level';
-import { GameMap } from './map';
+import type { LevelData, Palette } from '../systems/world/level';
+import { GameMap } from '../systems/world/map';
 import { MapRenderer } from './mapRenderer';
-import { Ground, PROP_SPRITE, type PropKind } from './tiles';
+import { Ground, PROP_SPRITE, type PropKind } from '../systems/world/tiles';
 import type { FloorDesign } from '../assets/environment';
 
 export interface WorldOptions {

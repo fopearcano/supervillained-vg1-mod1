@@ -15,7 +15,7 @@ import { gridToScreen, type Dir8 } from '../core/math/projection';
 import { PixelText } from '../ui/pixelText';
 import { C } from '../ui/retro';
 import { TouchControls, type ActionMode } from '../ui/touchControls';
-import { parseAsciiMap } from '../world/level';
+import { parseAsciiMap } from '../systems/world/level';
 import { World } from '../world/world';
 import { STORY_MAPS, THEMES, type MapKey } from './maps';
 import { STORY } from '../config';

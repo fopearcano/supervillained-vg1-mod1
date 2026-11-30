@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { buildGreenZoneRows, LEVEL_1 } from '../src/levels/level1';
 import { STORY_MAPS } from '../src/story/maps';
-import { loadLevel, parseAsciiMap, type LevelData } from '../src/world/level';
-import { GameMap } from '../src/world/map';
-import { Ground } from '../src/world/tiles';
+import { loadLevel, parseAsciiMap, type LevelData } from '../src/systems/world/level';
+import { GameMap } from '../src/systems/world/map';
+import { Ground } from '../src/systems/world/tiles';
 
 function reachableTiles(level: Omit<LevelData, 'def'>): { map: GameMap; distance: Int32Array } {
   const map = new GameMap(level);

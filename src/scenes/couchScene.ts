@@ -9,7 +9,7 @@ import type { Game } from '../core/game';
 import type { Scene } from '../core/scene';
 import { bestFor, type LevelRecord } from '../core/state/records';
 import { LEVELS } from '../levels';
-import { formatScore, formatTime } from '../systems/scoring';
+import { formatScore, formatTime } from '../systems/greenZone/scoring';
 import { bold, drawCardButton, drawPaperCard, FADED, INK, textH, textW } from '../ui/card';
 import { PixelText } from '../ui/pixelText';
 import { C, frameRect } from '../ui/retro';

@@ -10,7 +10,7 @@ import { C } from '../ui/retro';
 import type { MapKey } from './maps';
 import type { Step, StepStatus } from './step';
 import type { StageOptions, StoryScene } from './storyScene';
-import { playDialogueGesture } from './dialogueGestures';
+import { playDialogueGesture } from '../systems/story/dialogueGestures';
 import { speakerOf } from './ui';
 
 /**

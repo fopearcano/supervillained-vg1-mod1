@@ -5,7 +5,7 @@ import { textures } from '../core/assets';
 import type { Point } from '../entities/actor';
 import { Entity } from '../entities/entity';
 import { gridVecToScreen } from '../core/math/projection';
-import { wornPose, type GearPose, type WornInput } from './headGearPose';
+import { wornPose, type GearPose, type WornInput } from '../systems/story/headGearPose';
 import type { StoryScene } from './storyScene';
 import type { VisorStyle } from './visorOverlay';
 

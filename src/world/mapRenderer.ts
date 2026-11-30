@@ -5,8 +5,8 @@ import { POLLUTION } from '../config';
 import { TILE_VARIANTS } from '../assets/manifest';
 import { TH, TW, gridToScreen } from '../core/math/projection';
 import type { Rect } from '../core/math/depth';
-import type { GameMap } from './map';
-import { Ground } from './tiles';
+import type { GameMap } from '../systems/world/map';
+import { Ground } from '../systems/world/tiles';
 import { floorFrameForGround, type FloorDesign } from '../assets/environment';
 import { lerpColor } from '../core/util/color';
 

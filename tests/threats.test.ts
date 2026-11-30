@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { ATTACK, BALL } from '../src/config';
-import { AttackDirector, fleeDirection, inBarkCone, magnetPull, PollutionWaveDirector } from '../src/systems/threatLogic';
-import { parseAsciiMap, type LevelDef } from '../src/world/level';
-import { GameMap } from '../src/world/map';
+import { AttackDirector, fleeDirection, inBarkCone, magnetPull, PollutionWaveDirector } from '../src/systems/greenZone/threatLogic';
+import { parseAsciiMap, type LevelDef } from '../src/systems/world/level';
+import { GameMap } from '../src/systems/world/map';
 
 describe('bark cone', () => {
   it('hits targets in front within range', () => {

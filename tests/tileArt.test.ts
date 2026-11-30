@@ -4,7 +4,7 @@ import { type PixelBuffer } from '../src/core/assets/pixelBuffer';
 import { drawStoryTile } from '../src/assets/placeholders/storyArt';
 import { drawGrass, drawPath, drawTallGrass, drawWater } from '../src/assets/placeholders/tiles';
 import { TH, TW, insideDiamond } from '../src/core/math/projection';
-import type { Palette } from '../src/world/level';
+import type { Palette } from '../src/systems/world/level';
 
 const palette: Palette = {
   grass: ['#408c38', '#286426', '#78c85a'],

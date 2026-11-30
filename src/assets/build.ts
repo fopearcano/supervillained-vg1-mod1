@@ -1,6 +1,6 @@
 import { packAtlas, subTexture, textures, tryLoadTexture, type AtlasEntry } from '../core/assets';
 import { DIRS8, TW } from '../core/math/projection';
-import type { Palette } from '../world/level';
+import type { Palette } from '../systems/world/level';
 import type { Texture, TextureSource } from 'pixi.js';
 import { drawCritter, drawShadow, poseFor } from './placeholders/critters';
 import { CAST_SPECS } from './placeholders/cast';

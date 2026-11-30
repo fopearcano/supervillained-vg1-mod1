@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { POLLUTION } from '../src/config';
-import { parseAsciiMap, type LevelDef } from '../src/world/level';
-import { GameMap } from '../src/world/map';
+import { parseAsciiMap, type LevelDef } from '../src/systems/world/level';
+import { GameMap } from '../src/systems/world/map';
 
 function mapOf(rows: string[]): GameMap {
   const def = { id: 't' } as LevelDef;

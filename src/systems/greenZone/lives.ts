@@ -1,4 +1,4 @@
-import { LIVES } from '../config';
+import { LIVES } from '../../config';
 
 /** Lives chosen on the title, kept within START..MAX. */
 export function clampLives(n: number): number {

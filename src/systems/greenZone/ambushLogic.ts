@@ -1,5 +1,5 @@
-import { AMBUSH } from '../config';
-import type { Rng } from '../core/util/rng';
+import { AMBUSH } from '../../config';
+import type { Rng } from '../../core/util/rng';
 
 /**
  * The band's ambush, as a sequence (pure: tests/ambush.test.ts). The runtime side (actors, poop,

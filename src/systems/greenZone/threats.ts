@@ -1,10 +1,10 @@
-import { BAGNASKIZ, BALL, BARK, CAT } from '../config';
-import type { Input } from '../core/input';
-import { Rng } from '../core/util/rng';
-import { Bagnaskiz, Ball, Cat } from '../entities/critters';
-import { dirToGridVector } from '../core/math/projection';
+import { BAGNASKIZ, BALL, BARK, CAT } from '../../config';
+import type { Input } from '../../core/input';
+import { Rng } from '../../core/util/rng';
+import { Bagnaskiz, Ball, Cat } from '../../entities/critters';
+import { dirToGridVector } from '../../core/math/projection';
 import type { LevelDef, PollutionWaveSettings } from '../world/level';
-import { POLLUTION } from '../config';
+import { POLLUTION } from '../../config';
 import { randomSpotNear } from './placement';
 import type { Rules, WorldAccess } from './rules';
 import { AttackDirector, inBarkCone, magnetPull, PollutionWaveDirector } from './threatLogic';

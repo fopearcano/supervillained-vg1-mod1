@@ -2,11 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { AMBUSH } from '../src/config';
 import { Rng } from '../src/core/util/rng';
 import { LEVEL_1 } from '../src/levels/level1';
-import { AmbushDirector, type AmbushSignal } from '../src/systems/ambushLogic';
-import { clearRun, offscreenEntry, standsAt } from '../src/systems/ambushEntry';
+import { AmbushDirector, type AmbushSignal } from '../src/systems/greenZone/ambushLogic';
+import { clearRun, offscreenEntry, standsAt } from '../src/systems/greenZone/ambushEntry';
 import { gridVecToScreen } from '../src/core/math/projection';
-import { loadLevel } from '../src/world/level';
-import { GameMap } from '../src/world/map';
+import { loadLevel } from '../src/systems/world/level';
+import { GameMap } from '../src/systems/world/map';
 
 const DT = 1 / 60;
 const TIMING = { warnFrom: 0.25, at: 0.5, until: 0.62, lines: 2 };

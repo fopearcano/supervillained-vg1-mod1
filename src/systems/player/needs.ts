@@ -1,4 +1,4 @@
-import { BLADDER, DIGESTION, ENERGY, HUNGER } from '../config';
+import { BLADDER, DIGESTION, ENERGY, HUNGER } from '../../config';
 
 /**
  * Zampanò's bodily needs. Pure logic, no rendering: hunger, digestion, bladder and energy.

@@ -5,8 +5,8 @@ import { textures } from '../core/assets';
 import { CHARACTERS, spriteName, type AnimName, type CharacterKey } from '../assets/manifest';
 import { animationDuration } from '../assets/animationTiming';
 import { dirFromGridVector, dirToGridVector, type Dir8 } from '../core/math/projection';
-import { fleeDirection } from '../systems/threatLogic';
-import type { GameMap } from '../world/map';
+import { fleeDirection } from '../systems/greenZone/threatLogic';
+import type { GameMap } from '../systems/world/map';
 import { CharacterAnimator, Entity } from './entity';
 
 /** Figures that are not animals: drawn from single sprites. */

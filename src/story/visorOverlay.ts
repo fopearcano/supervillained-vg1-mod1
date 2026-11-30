@@ -1,6 +1,6 @@
 import { Graphics } from 'pixi.js';
 import { STORY } from '../config';
-import { visorSlit, type Slit, type SlitShape } from './visorSlit';
+import { visorSlit, type Slit, type SlitShape } from '../systems/story/visorSlit';
 
 /** What has slid over his eyes: 1.1's sand bucket or 2.1's great helm. */
 export type VisorStyle = 'bucket' | 'helmet';

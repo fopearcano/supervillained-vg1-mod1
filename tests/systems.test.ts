@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { BLADDER, DIGESTION, ENERGY, HUNGER, SCORE, TREAT, ZONE } from '../src/config';
 import { GREEN_ZONE_ROAD, LEVEL_1 } from '../src/levels/level1';
-import { Bladder, Digestion, Energy, Hunger } from '../src/systems/needs';
-import { groupShape, placeTreats, treatGroups } from '../src/systems/placement';
-import { finalHealth, formatScore, formatTime, starBonus, starsFromHealth, timeBonus } from '../src/systems/scoring';
-import { loadLevel } from '../src/world/level';
-import { GameMap } from '../src/world/map';
-import { Ground } from '../src/world/tiles';
+import { Bladder, Digestion, Energy, Hunger } from '../src/systems/player/needs';
+import { groupShape, placeTreats, treatGroups } from '../src/systems/greenZone/placement';
+import { finalHealth, formatScore, formatTime, starBonus, starsFromHealth, timeBonus } from '../src/systems/greenZone/scoring';
+import { loadLevel } from '../src/systems/world/level';
+import { GameMap } from '../src/systems/world/map';
+import { Ground } from '../src/systems/world/tiles';
 
 describe('hunger', () => {
   it('drains faster when running', () => {

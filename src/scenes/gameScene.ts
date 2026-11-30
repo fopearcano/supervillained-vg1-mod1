@@ -11,19 +11,19 @@ import type { Entity } from '../entities/entity';
 import { GameFx } from '../fx/gameFx';
 import type { Camera } from '../iso/camera';
 import { gridToScreen, gridVecToScreen } from '../core/math/projection';
-import { clampLives, livesSpeed } from '../systems/lives';
-import { Ambush } from '../systems/ambush';
-import { Rules } from '../systems/rules';
-import { Threats } from '../systems/threats';
+import { clampLives, livesSpeed } from '../systems/greenZone/lives';
+import { Ambush } from '../systems/greenZone/ambush';
+import { Rules } from '../systems/greenZone/rules';
+import { Threats } from '../systems/greenZone/threats';
 import { GlitchFilter } from '../fx/glitchFilter';
 import { AttackBanner } from '../ui/attackBanner';
 import { Shout } from '../ui/shout';
 import { Hud, type RadarDot } from '../ui/hud';
 import { PixelText } from '../ui/pixelText';
 import { TouchControls } from '../ui/touchControls';
-import { loadLevel, type LevelDef } from '../world/level';
-import type { GameMap } from '../world/map';
-import { Ground } from '../world/tiles';
+import { loadLevel, type LevelDef } from '../systems/world/level';
+import type { GameMap } from '../systems/world/map';
+import { Ground } from '../systems/world/tiles';
 import { World } from '../world/world';
 
 /** Callbacks the scene flow (title → briefing → game → end) plugs in. */

@@ -1,7 +1,7 @@
 import type { AtlasEntry } from '../core/assets';
-import type { Palette } from '../world/level';
+import type { Palette } from '../systems/world/level';
 import { PixelBuffer } from '../core/assets/pixelBuffer';
-import { Ground } from '../world/tiles';
+import { Ground } from '../systems/world/tiles';
 
 /** Visual-only tile choices; ground types, props and collision stay in LevelData. */
 export interface FloorDesign {

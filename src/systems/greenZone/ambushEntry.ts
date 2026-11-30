@@ -1,5 +1,5 @@
-import { AMBUSH } from '../config';
-import { screenToGrid } from '../core/math/projection';
+import { AMBUSH } from '../../config';
+import { screenToGrid } from '../../core/math/projection';
 import type { GameMap } from '../world/map';
 import { Ground } from '../world/tiles';
 

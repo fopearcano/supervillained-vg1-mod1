@@ -1,6 +1,6 @@
-import type { HeadFit } from '../assets/manifest';
-import { STORY } from '../config';
-import type { Dir8 } from '../core/math/projection';
+import type { HeadFit } from '../../assets/manifest';
+import { STORY } from '../../config';
+import type { Dir8 } from '../../core/math/projection';
 
 /**
  * Where the bucket (1.1) or the great helm (2.1) sits on Zampanò's head, relative to his feet, and

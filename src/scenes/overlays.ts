@@ -7,7 +7,7 @@ import { DiscoLights } from '../ui/discoLights';
 import { textures } from '../core/assets';
 import type { Game } from '../core/game';
 import type { Scene } from '../core/scene';
-import { formatScore, formatTime, type LevelStats } from '../systems/scoring';
+import { formatScore, formatTime, type LevelStats } from '../systems/greenZone/scoring';
 import { Menu, type MenuItem } from '../ui/menu';
 import { PixelText, type Span } from '../ui/pixelText';
 import { logoTexture, logoWidth, type LogoStyle } from '../ui/logo';
@@ -15,9 +15,9 @@ import { C, frameRect, retroBox } from '../ui/retro';
 import { hex } from '../core/util/color';
 import { DEFAULT_CONTROLS, nextBinding, type ControlSettings, type GestureBinding } from '../core/state/settings';
 import { levelLabel } from '../ui/text/format';
-import { clampLives, nextLives } from '../systems/lives';
+import { clampLives, nextLives } from '../systems/greenZone/lives';
 import { spriteName } from '../assets/manifest';
-import type { LevelDef } from '../world/level';
+import type { LevelDef } from '../systems/world/level';
 
 /** Shared bits for the menu-like overlays. */
 abstract class Overlay implements Scene {

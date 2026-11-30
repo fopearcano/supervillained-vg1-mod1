@@ -2,8 +2,8 @@ import { Sprite } from 'pixi.js';
 import { textures } from '../core/assets';
 import { spriteName } from '../assets/manifest';
 import { POOP } from '../config';
-import type { PoopSurface } from '../world/tiles';
-import type { GameMap } from '../world/map';
+import type { PoopSurface } from '../systems/world/tiles';
+import type { GameMap } from '../systems/world/map';
 import { Entity } from './entity';
 
 /** A bone floating above the ground. */

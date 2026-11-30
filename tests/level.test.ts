@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { LEVELS } from '../src/levels';
-import { LevelFormatError, loadLevel, parseAsciiMap } from '../src/world/level';
-import { GameMap } from '../src/world/map';
-import { Ground } from '../src/world/tiles';
+import { LevelFormatError, loadLevel, parseAsciiMap } from '../src/systems/world/level';
+import { GameMap } from '../src/systems/world/map';
+import { Ground } from '../src/systems/world/tiles';
 
 const tiny = ['#####', '#S.T#', '#=B,#', '#W.E#', '#####'];
 

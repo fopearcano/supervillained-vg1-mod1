@@ -4,7 +4,7 @@ import { alphaOf } from '../src/core/util/color';
 import { type PixelBuffer } from '../src/core/assets/pixelBuffer';
 import { drawBigHelm, drawSandBucket } from '../src/assets/placeholders/headGear';
 import { STORY } from '../src/config';
-import { TIP, wornPose, type WornInput } from '../src/story/headGearPose';
+import { TIP, wornPose, type WornInput } from '../src/systems/story/headGearPose';
 import { decodePng, visibleCell } from './pngPixels';
 
 /** The bucket on the plain dog (1.1); the helm on the knight (2.1) and, to be safe, the plain dog. */
