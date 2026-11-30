@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { AUDIO } from '../src/config';
 import { addCoins, bestFor, loadCoins, saveRecord } from '../src/core/state/records';
-import { DEFAULT_CONTROLS, GESTURE_BINDINGS, LEVEL_STEPS, loadSettings, nextBinding, nextLevel, nextTextSpeed, saveSettings, validControls } from '../src/core/state/settings';
+import { DEFAULT_CONTROLS, GESTURE_BINDINGS, LEVEL_STEPS, loadSettings, nextBinding, nextLevel, nextRunMode, nextTextSpeed, RUN_MODES, saveSettings, validControls } from '../src/core/state/settings';
 import { levelLabel } from '../src/ui/text/format';
 import { storage } from '../src/core/state/storage';
 
@@ -52,8 +52,8 @@ describe('settings, records and coins', () => {
     expect(loadSettings().muted).toBe(false);
     expect(loadSettings().textSpeed).toBe('normal');
     expect(loadSettings().lives).toBe(2);
-    saveSettings({ muted: true, music: 0.25, sounds: 1, textSpeed: 'fast', lives: 5, controls: DEFAULT_CONTROLS, newArt: true });
-    expect(loadSettings()).toEqual({ muted: true, music: 0.25, sounds: 1, textSpeed: 'fast', lives: 5, controls: DEFAULT_CONTROLS, newArt: true });
+    saveSettings({ muted: true, music: 0.25, sounds: 1, textSpeed: 'fast', lives: 5, controls: DEFAULT_CONTROLS, newArt: true, runDefaultV2: true });
+    expect(loadSettings()).toEqual({ muted: true, music: 0.25, sounds: 1, textSpeed: 'fast', lives: 5, controls: DEFAULT_CONTROLS, newArt: true, runDefaultV2: true });
   });
 
   it('keeps the current art unless the new one was chosen (OPTIONS > ART, a test option)', () => {
@@ -73,11 +73,12 @@ describe('settings, records and coins', () => {
   });
 
   it('an old save with one VOLUME gives that level to both music and sounds, and the next save drops it', () => {
-    // What the game saved before MUSIC and SOUNDS: mute, one volume, text speed, lives, controls.
-    const old = { muted: false, volume: 0.5, textSpeed: 'slow', lives: 3, controls: { ...DEFAULT_CONTROLS, hand: 'left' } };
+    // What the game saved before MUSIC and SOUNDS: mute, one volume, text speed, lives, controls
+    // (RUN on HOLD, its default then: PUSH STICK now).
+    const old = { muted: false, volume: 0.5, textSpeed: 'slow', lives: 3, controls: { ...DEFAULT_CONTROLS, run: 'hold', hand: 'left' } };
     localStorage.setItem('supervillained:settings', JSON.stringify(old));
     const s = loadSettings();
-    expect(s).toEqual({ muted: false, music: 0.5, sounds: 0.5, textSpeed: 'slow', lives: 3, controls: { ...DEFAULT_CONTROLS, hand: 'left' }, newArt: false });
+    expect(s).toEqual({ muted: false, music: 0.5, sounds: 0.5, textSpeed: 'slow', lives: 3, controls: { ...DEFAULT_CONTROLS, hand: 'left' }, newArt: false, runDefaultV2: true });
     saveSettings(s);
     const saved = JSON.parse(localStorage.getItem('supervillained:settings')!);
     expect(saved).not.toHaveProperty('volume');
@@ -108,12 +109,54 @@ describe('settings, records and coins', () => {
     expect(loadSettings().controls).toEqual(mine);
   });
 
+  it('RUN: PUSH STICK is the default, and a new install has nothing to switch', () => {
+    expect(DEFAULT_CONTROLS.run).toBe('stick');
+    const s = loadSettings();
+    expect(s.controls.run).toBe('stick');
+    expect(s.runDefaultV2).toBe(true);
+  });
+
+  it("an old save's RUN: HOLD (the old default) becomes PUSH STICK once; TAP ON/OFF stays", () => {
+    // Saved before the switch: no runDefaultV2, RUN on HOLD, the rest the player's own.
+    const controls = { swipeUp: 'bark', swipeDown: 'off', doubleTap: 'switch', run: 'hold', switcher: false, hand: 'left' };
+    const before = { muted: true, music: 0.25, sounds: 0.5, textSpeed: 'fast', lives: 3, controls, newArt: false };
+    localStorage.setItem('supervillained:settings', JSON.stringify(before));
+    const s = loadSettings();
+    expect(s.controls).toEqual({ ...controls, run: 'stick' });
+    expect(s).toMatchObject({ muted: true, music: 0.25, sounds: 0.5, textSpeed: 'fast', lives: 3, newArt: false, runDefaultV2: true });
+    // Not saved yet: loading again switches it again (nothing changed for the player meanwhile).
+    expect(loadSettings().controls.run).toBe('stick');
+    saveSettings(s);
+    expect(JSON.parse(localStorage.getItem('supervillained:settings')!)).toMatchObject({ runDefaultV2: true, controls: { run: 'stick' } });
+    // A save from before with TAP ON/OFF: the player chose it, it stays.
+    localStorage.setItem('supervillained:settings', JSON.stringify({ ...before, controls: { ...controls, run: 'toggle' } }));
+    expect(loadSettings().controls.run).toBe('toggle');
+    // Older still, with no controls at all: the default.
+    localStorage.setItem('supervillained:settings', JSON.stringify({ muted: false }));
+    expect(loadSettings().controls.run).toBe('stick');
+  });
+
+  it('once switched (runDefaultV2 saved), HOLD chosen again in CONTROLS stays HOLD', () => {
+    localStorage.setItem('supervillained:settings', JSON.stringify({ controls: { ...DEFAULT_CONTROLS, run: 'hold' } }));
+    const s = loadSettings();
+    expect(s.controls.run).toBe('stick');
+    // CONTROLS > RUN: HOLD (Game.updateSettings saves all the settings, runDefaultV2 with them).
+    s.controls.run = 'hold';
+    saveSettings(s);
+    expect(loadSettings().controls.run).toBe('hold');
+    expect(loadSettings().controls.run).toBe('hold');
+    // Only `true` marks it done.
+    localStorage.setItem('supervillained:settings', JSON.stringify({ runDefaultV2: 'yes', controls: { run: 'hold' } }));
+    expect(loadSettings().controls.run).toBe('stick');
+  });
+
   it('repairs unknown control values one by one', () => {
     expect(validControls({ swipeUp: 'laser', swipeDown: 'run', run: 'sometimes', switcher: 'yes', hand: 'both' })).toEqual({
       ...DEFAULT_CONTROLS,
       swipeDown: 'run',
     });
     expect(validControls(null)).toEqual(DEFAULT_CONTROLS);
+    for (const run of RUN_MODES) expect(validControls({ run }).run).toBe(run);
   });
 
   it('falls back to normal text speed for unknown values', () => {
@@ -180,5 +223,11 @@ describe('stepping through a setting (OPTIONS, the pause menus, CONTROLS)', () =
     expect(nextTextSpeed('instant')).toBe('slow');
     expect(nextBinding('off')).toBe(GESTURE_BINDINGS[1]);
     expect(nextBinding(GESTURE_BINDINGS[GESTURE_BINDINGS.length - 1]!)).toBe('off');
+  });
+
+  it('cycles RUN: PUSH STICK, HOLD, TAP ON/OFF, and back', () => {
+    expect(nextRunMode('stick')).toBe('hold');
+    expect(nextRunMode('hold')).toBe('toggle');
+    expect(nextRunMode('toggle')).toBe('stick');
   });
 });

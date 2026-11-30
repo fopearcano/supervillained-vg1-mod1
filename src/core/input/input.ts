@@ -1,15 +1,16 @@
 import { INPUT } from '../../config';
-import type { ControlSettings } from '../state/settings';
+import type { ControlSettings, RunMode } from '../state/settings';
 import { bindingAction } from './gestures';
 import { KeyboardDevice, type KeySink } from './keyboard';
-import { PointerDevice, joystickVector, type PointerHost } from './pointer';
+import { PointerDevice, joystickPush, joystickVector, type PointerHost } from './pointer';
 import type { Action, Gesture, GestureAction, GestureEvent, JoystickState, Tap, VirtualButton } from './types';
 
 /**
  * Unified input: keyboard + mouse + multi-touch.
  * - Movement is a screen-space vector (x right, y down) with magnitude 0..1.
  * - Discrete actions (pee, action, bark, strike, menu, confirm, ...) are queued until consumed.
- * - RUN is held, not queued: `runHeld` (RUN button, Shift or K; or latched in toggle mode).
+ * - RUN is held, not queued: `runHeld` (Shift or K, and as CONTROLS > RUN says: the joystick
+ *   pushed to its rim, the RUN button held, or RUN latched on by a tap).
  *   The shield is held too: `guardHeld` (I, or the action button while it is in SHIELD mode).
  * - Touch: a floating virtual joystick (appears under the thumb), on-screen buttons, and
  *   gestures on the right-hand side over the buttons (swipe up, swipe down, double tap), bound
@@ -33,8 +34,13 @@ export class Input implements KeySink, PointerHost {
   gesturesEnabled = false;
   /** What each gesture does (CONTROLS settings). */
   gestureActions: Record<Gesture, GestureAction> = { swipeUp: 'strike', swipeDown: 'guard', doubleTap: 'bark' };
-  /** RUN button: false = hold to run, true = tap to switch running on and off. */
-  runToggle = false;
+  /**
+   * How he runs (CONTROLS > RUN): 'stick', a full push of the joystick (no RUN button); 'hold',
+   * the RUN button held; 'toggle', RUN tapped on and off. Shift and K run in every mode.
+   */
+  runMode: RunMode = 'stick';
+  /** The thumb pushes the joystick to its rim (INPUT.STICK_RUN_AT) in the 'stick' mode, at the last update. */
+  stickRun = false;
   /** The last gesture (for its on-screen streak), or null. */
   lastGesture: GestureEvent | null = null;
   /** Buttons for the left hand: the layout is mirrored (joystick on the right). */
@@ -49,7 +55,7 @@ export class Input implements KeySink, PointerHost {
   /** The pointers down (buttons, gestures, the joystick, taps) and the last tap. */
   private readonly pointer = new PointerDevice(this);
   private now = 0;
-  /** RUN switched on (toggle mode, or a gesture bound to RUN). */
+  /** RUN switched on (toggle mode, or a gesture bound to RUN; never in the 'stick' mode). */
   private runLatched = false;
   private gestureSeq = 0;
 
@@ -76,15 +82,20 @@ export class Input implements KeySink, PointerHost {
   /** Automation (story autopilot): when set, replaces keyboard and joystick movement, RUN and the shield. */
   override: { x: number; y: number; run?: boolean; guard?: boolean } | null = null;
 
-  /** RUN is held: the touch button (or switched on), Shift or K (or the autopilot asks for it). */
+  /**
+   * RUN is wanted: Shift or K, the joystick pushed to its rim ('stick'), the touch button held
+   * ('hold') or switched on ('toggle', or a gesture), or the autopilot asks for it. Whether he can
+   * run (not tired, not a walking-pace walk) is Zampanò's to say.
+   */
   get runHeld(): boolean {
     if (this.override) return !!this.override.run;
     return (
       this.runLatched ||
+      this.stickRun ||
       this.keyboard.keys.has('ShiftLeft') ||
       this.keyboard.keys.has('ShiftRight') ||
       this.keyboard.keys.has('KeyK') ||
-      (!this.runToggle && (this.buttons.get('run')?.pressed ?? false))
+      (this.runMode === 'hold' && (this.buttons.get('run')?.pressed ?? false))
     );
   }
 
@@ -115,6 +126,7 @@ export class Input implements KeySink, PointerHost {
     this.now += dt;
     for (const [a, t] of this.pending) if (this.now - t > INPUT.ACTION_TTL) this.pending.delete(a);
     this.moveAnalog = false;
+    this.stickRun = false;
     if (this.override) {
       this.move.x = this.override.x;
       this.move.y = this.override.y;
@@ -127,6 +139,7 @@ export class Input implements KeySink, PointerHost {
     // Joystick vector
     if (joystickVector(this.joystick, this.move)) {
       this.moveAnalog = true;
+      this.stickRun = this.runMode === 'stick' && joystickPush(this.joystick) >= INPUT.STICK_RUN_AT;
       return;
     }
     this.move.x = 0;
@@ -162,8 +175,9 @@ export class Input implements KeySink, PointerHost {
   /** Applies the CONTROLS settings. */
   applyControls(c: ControlSettings): void {
     this.gestureActions = { swipeUp: bindingAction(c.swipeUp), swipeDown: bindingAction(c.swipeDown), doubleTap: bindingAction(c.doubleTap) };
-    if (this.runToggle && c.run !== 'toggle') this.runLatched = false;
-    this.runToggle = c.run === 'toggle';
+    // Out of TAP ON/OFF running switched on by a tap stops; PUSH STICK has no latch at all.
+    if ((this.runMode === 'toggle' && c.run !== 'toggle') || c.run === 'stick') this.runLatched = false;
+    this.runMode = c.run;
     this.leftHanded = c.hand === 'left';
     this.switcherWanted = c.switcher;
   }
@@ -188,14 +202,15 @@ export class Input implements KeySink, PointerHost {
   /** A gesture was made: do what it is bound to, and remember it for its on-screen streak. */
   fireGesture(kind: Gesture, x: number, y: number): void {
     const a = this.gestureActions[kind];
-    if (a === 'runToggle') this.runLatched = !this.runLatched;
+    // PUSH STICK: the stick runs, a RUN gesture does nothing (its hint is not shown either).
+    if (a === 'runToggle') this.runLatched = this.runMode !== 'stick' && !this.runLatched;
     else if (a) this.trigger(a);
     this.lastGesture = { kind, x, y, seq: ++this.gestureSeq };
   }
 
-  /** The RUN button went down. Toggle mode: running switches on or off; hold mode: held (runHeld), the latch off. */
+  /** The RUN button went down. Toggle mode: running switches on or off; hold mode: held (runHeld), the latch off. (PUSH STICK has no RUN button.) */
   pressRunButton(): void {
-    this.runLatched = this.runToggle ? !this.runLatched : false;
+    this.runLatched = this.runMode === 'toggle' ? !this.runLatched : false;
   }
 
   trigger(action: Action): void {

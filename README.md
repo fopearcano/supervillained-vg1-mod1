@@ -47,7 +47,7 @@ Open the printed `Local` URL on the computer, or the `Network` URL on a phone on
 | Action | Touch | Keyboard |
 |--------|-------|----------|
 | Move   | virtual joystick (appears under your thumb, left side) | WASD / arrow keys |
-| Run    | hold RUN, or tap it on/off (OPTIONS > CONTROLS); only while the energy ring has energy | hold Shift or K |
+| Run    | push the joystick to its rim (the default: no RUN button), or hold RUN, or tap it on/off (OPTIONS > CONTROLS); only while the energy ring (around the joystick, or RUN) has energy | hold Shift or K |
 | Pee    | PEE button (Green Zone) | Space |
 | Action button | the round button: BARK in the Green Zone; in the story the scene's action, BARK, SWORD or SHIELD | J or X |
 | Switch the action button | the small ⇄ button next to it | Q or Tab |

@@ -8,3 +8,4 @@
 export type { Action, Gesture, GestureAction, GestureEvent, VirtualButton, JoystickState, Tap } from './types';
 export { bindingAction, classifySwipe, isDoubleTap } from './gestures';
 export { Input } from './input';
+export { joystickPush } from './pointer';

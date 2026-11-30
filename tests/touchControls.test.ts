@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { Input } from '../src/core/input';
 import { TouchControls } from '../src/ui/touch/touchControls';
+import { touchHint } from '../src/ui/screens/briefingScene';
 
 // Drawing needs WebGL and a canvas; which streak is shown does not.
 vi.mock('pixi.js', () => {
@@ -198,5 +199,68 @@ describe('phone controls offer only what works', () => {
     gesture(input, 'doubleTap');
     controls.update();
     expect(streakShown(controls)).toBe(true);
+  });
+});
+
+describe('RUN: PUSH STICK (the default) has no RUN button', () => {
+  /** The RUN button: drawn, and live under a finger. */
+  function runButton(input: Input, controls: TouchControls): { shown: boolean; live: boolean } {
+    const btn = (controls as unknown as { runBtn: { visible: boolean } }).runBtn;
+    return { shown: btn.visible, live: !!input.buttons.get('run')?.enabled };
+  }
+
+  it('a walk where he may run: no RUN button, no RUN gesture hint or streak', () => {
+    const { input, controls } = storyControls({ knight: true, modes: 1 });
+    input.applyControls({ ...SWITCH_RUN_BARK, run: 'stick' });
+    controls.update();
+    expect(runButton(input, controls)).toEqual({ shown: false, live: false });
+    expect(controls.hintWords).toEqual(['BARK']);
+    gesture(input, 'swipeDown');
+    controls.update();
+    expect(streakShown(controls)).toBe(false);
+    expect(input.runOn).toBe(false);
+  });
+
+  it('CONTROLS changed mid-walk (the pause menu): HOLD brings the button back, PUSH STICK takes it away', () => {
+    const { input, controls } = storyControls({ knight: true, modes: 1 });
+    controls.update();
+    expect(runButton(input, controls)).toEqual({ shown: false, live: false });
+    input.applyControls(SWITCH_RUN_BARK);
+    controls.update();
+    expect(runButton(input, controls)).toEqual({ shown: true, live: true });
+    expect(controls.hintWords).toEqual(['RUN', 'BARK']);
+    input.applyControls({ ...SWITCH_RUN_BARK, run: 'stick' });
+    controls.update();
+    expect(runButton(input, controls)).toEqual({ shown: false, live: false });
+    expect(controls.hintWords).toEqual(['BARK']);
+  });
+
+  it('a walking-pace walk keeps RUN hidden in every mode; the controls off take it away too', () => {
+    for (const run of ['stick', 'hold', 'toggle'] as const) {
+      const { input, controls } = storyControls({ run: false });
+      input.applyControls({ ...SWITCH_RUN_BARK, run });
+      controls.update();
+      expect(runButton(input, controls), run).toEqual({ shown: false, live: false });
+    }
+    const { input, controls } = storyControls();
+    input.applyControls(SWITCH_RUN_BARK);
+    controls.update();
+    controls.setEnabled(false);
+    expect(runButton(input, controls).live).toBe(false);
+    controls.setEnabled(true);
+    expect(runButton(input, controls).live).toBe(true);
+    input.applyControls({ ...SWITCH_RUN_BARK, run: 'stick' });
+    controls.update();
+    controls.setEnabled(false);
+    controls.setEnabled(true);
+    expect(runButton(input, controls).live).toBe(false);
+  });
+
+  it("the briefing's touch hint says how RUN works now, in lines that fit the narrowest screen", () => {
+    expect(touchHint(false, 'stick')).toBe('LEFT: DRAG TO MOVE\nDRAG FAR TO RUN\nBUTTONS: PEE, BARK');
+    expect(touchHint(true, 'stick')).toBe('RIGHT: DRAG TO MOVE\nDRAG FAR TO RUN\nBUTTONS: PEE, BARK');
+    expect(touchHint(false, 'hold')).toBe('LEFT: DRAG TO MOVE\nBUTTONS: PEE, BARK, RUN\nHOLD RUN TO RUN');
+    expect(touchHint(false, 'toggle')).toBe('LEFT: DRAG TO MOVE\nBUTTONS: PEE, BARK, RUN\nTAP RUN: ON / OFF');
+    for (const hand of [false, true]) for (const run of ['stick', 'hold', 'toggle'] as const) for (const line of touchHint(hand, run).split('\n')) expect(line.length, line).toBeLessThanOrEqual(23);
   });
 });

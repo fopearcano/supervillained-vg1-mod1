@@ -1,4 +1,5 @@
 import type { Game } from '../../core/app/game';
+import type { RunMode } from '../../core/state/settings';
 import { PixelText, type Span } from '../../core/render/text/pixelText';
 import { big, Overlay } from '../widgets/overlay';
 import { C } from '../widgets/retro';
@@ -13,6 +14,17 @@ const BRIEFING: Span[] = [
   { text: 'CATS MEAN MONEY.\n', color: C.cyan },
   { text: "DON'T GET DISTRACTED BY THE BALLS.", color: C.yellow },
 ];
+
+/**
+ * The briefing's touch hint: the joystick's side, the buttons there are and how RUN works, as the
+ * CONTROLS say (only what works: no RUN button with PUSH STICK). Lines of 23 letters at most.
+ * Pure (tested).
+ */
+export function touchHint(leftHanded: boolean, run: RunMode): string {
+  const side = leftHanded ? 'RIGHT' : 'LEFT';
+  if (run === 'stick') return `${side}: DRAG TO MOVE\nDRAG FAR TO RUN\nBUTTONS: PEE, BARK`;
+  return `${side}: DRAG TO MOVE\nBUTTONS: PEE, BARK, RUN\n${run === 'toggle' ? 'TAP RUN: ON / OFF' : 'HOLD RUN TO RUN'}`;
+}
 
 /** The rules, as in the video: big uppercase justified text with colored sentences. */
 export class BriefingScene extends Overlay {
@@ -33,11 +45,10 @@ export class BriefingScene extends Overlay {
     this.touch = touch;
     this.prompt = big(touch ? 'TAP TO START' : 'PRESS SPACE', C.white, 1, { outline: '#000000' });
     // Touch: the joystick's side (the left-hand layout mirrors it), the buttons, and how RUN works
-    // (CONTROLS); each line (23 letters at most) fits the narrowest screen (DISPLAY.MIN_WIDTH) whole.
-    const side = game.input.leftHanded ? 'RIGHT' : 'LEFT';
-    const run = game.input.runToggle ? 'TAP RUN: ON / OFF' : 'HOLD RUN TO RUN';
+    // (CONTROLS: no RUN button with PUSH STICK); each line (23 letters at most) fits the narrowest
+    // screen (DISPLAY.MIN_WIDTH) whole.
     this.hint = new PixelText(
-      touch ? `${side}: DRAG TO MOVE\nBUTTONS: PEE, BARK, RUN\n${run}` : 'WASD MOVE  SHIFT RUN\nSPACE PEE  J BARK  ESC MENU',
+      touch ? touchHint(game.input.leftHanded, game.input.runMode) : 'WASD MOVE  SHIFT RUN\nSPACE PEE  J BARK  ESC MENU',
       { color: '#c8d0ff', shadow: '#000000', align: 'center', lineGap: 3, maxWidth: 190 },
     ).setOrigin(0.5, 0);
     this.root.addChild(this.text, this.prompt, this.hint);
