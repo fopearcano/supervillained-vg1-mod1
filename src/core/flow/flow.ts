@@ -1,14 +1,14 @@
 import { BlurFilter } from 'pixi.js';
-import type { Game } from '../core/app/game';
-import type { Scene } from '../core/scene/scene';
-import { nextLevel, nextTextSpeed } from '../core/state/settings';
-import { saveRecord } from '../core/state/records';
-import { LEVELS, levelByNumber } from '../content/levels';
-import { finalHealth, starBonus, starsFromHealth, timeBonus } from '../systems/greenZone/scoring';
-import type { LevelDef } from '../systems/world/level';
-import { bindGameAudio } from '../fx/gameAudio';
-import { GameScene } from './gameScene';
-import { SupervillainedScene } from './supervillainedScene';
+import type { Game } from '../app/game';
+import type { Scene } from '../scene/scene';
+import { nextLevel, nextTextSpeed } from '../state/settings';
+import { saveRecord } from '../state/records';
+import { LEVELS, levelByNumber } from '../../content/levels';
+import { finalHealth, starBonus, starsFromHealth, timeBonus } from '../../systems/greenZone/scoring';
+import type { LevelDef } from '../../systems/world/level';
+import { bindGameAudio } from './greenZone/greenZoneAudio';
+import { GameScene } from './greenZone/greenZoneScene';
+import { SupervillainedScene } from '../../scenes/supervillainedScene';
 import {
   BriefingScene,
   ConfirmScene,
@@ -20,15 +20,15 @@ import {
   PauseScene,
   TitleScene,
   type LevelResult,
-} from './overlays';
-import { StoryFlow } from '../story/storyFlow';
-import { BookScene } from '../story/screens';
-import { AUDIO, TITLE } from '../config';
-import { TitleGlitchFilter } from '../core/render/filters/titleGlitchFilter';
-import { openUrl, quitApp } from '../core/app/native';
-import { GlossaryScene } from './glossaryScene';
-import { CouchScene } from './couchScene';
-import { preloadEnvironmentArt, wantedArtBank, type ArtBank } from '../core/assets/environment';
+} from '../../scenes/overlays';
+import { StoryFlow } from './storyFlow';
+import { BookScene } from '../../story/screens';
+import { AUDIO, TITLE } from '../../config';
+import { TitleGlitchFilter } from '../render/filters/titleGlitchFilter';
+import { openUrl, quitApp } from '../app/native';
+import { GlossaryScene } from '../../scenes/glossaryScene';
+import { CouchScene } from '../../scenes/couchScene';
+import { preloadEnvironmentArt, wantedArtBank, type ArtBank } from '../assets/environment';
 
 /**
  * One game. Title (NEW GAME / CONTINUE / OPTIONS / QUIT) → the story, whose first scene (1.0) is

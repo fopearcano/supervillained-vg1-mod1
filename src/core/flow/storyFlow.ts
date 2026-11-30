@@ -1,19 +1,19 @@
-import { CHAPTERS } from '../content/campaign/chapters';
-import { applyEffects, ending, isComplete, markComplete } from '../systems/campaign/rules';
-import { beginAttempt, keepAttemptTime, loadCampaign, resetCampaign, saveCampaign } from '../core/state/campaignSave';
-import { endingNotes } from '../content/campaign/endings';
-import { type CampaignState } from '../systems/campaign/model';
-import type { ChapterDef, SubLevelDef } from '../content/campaign/types';
-import type { PlayAs } from '../core/assets/manifest';
-import type { Game } from '../core/app/game';
-import { nextTextSpeed } from '../core/state/settings';
-import { C } from '../ui/retro';
-import { BookScene, StoryCardScene, StoryChapterScene, StoryMenuScene, StoryPauseScene } from './screens';
-import { Autopilot, type PilotPolicy } from './autopilot';
-import { StoryScene } from './storyScene';
-import { withNames } from './names';
-import { SupervillainedScene } from '../scenes/supervillainedScene';
-import { ControlsScene } from '../scenes/overlays';
+import { CHAPTERS } from '../../content/campaign/chapters';
+import { applyEffects, ending, isComplete, markComplete } from '../../systems/campaign/rules';
+import { beginAttempt, keepAttemptTime, loadCampaign, resetCampaign, saveCampaign } from '../state/campaignSave';
+import { endingNotes } from '../../content/campaign/endings';
+import { type CampaignState } from '../../systems/campaign/model';
+import type { ChapterDef, SubLevelDef } from '../../content/campaign/types';
+import type { PlayAs } from '../assets/manifest';
+import type { Game } from '../app/game';
+import { nextTextSpeed } from '../state/settings';
+import { C } from '../../ui/retro';
+import { BookScene, StoryCardScene, StoryChapterScene, StoryMenuScene, StoryPauseScene } from '../../story/screens';
+import { Autopilot, type PilotPolicy } from '../../story/autopilot';
+import { StoryScene } from '../../story/storyScene';
+import { withNames } from '../../story/names';
+import { SupervillainedScene } from '../../scenes/supervillainedScene';
+import { ControlsScene } from '../../scenes/overlays';
 
 /**
  * Story flow: menu → level card → sub-level card → sub-level → … → the Professor's aside →

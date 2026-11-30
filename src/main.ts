@@ -4,7 +4,7 @@ import { Game } from './core/app/game';
 import { loadSettings } from './core/state/settings';
 import { chosenArtBank, environmentDiagnostics } from './core/assets/environment';
 import { levelByNumber } from './content/levels';
-import { Flow } from './scenes/flow';
+import { Flow } from './core/flow/flow';
 import { SpriteViewerScene } from './scenes/spriteViewerScene';
 import { PLAY_AS, type CharacterKey } from './core/assets/manifest';
 import { loadPixelFont } from './core/render/text/pixelFont';
