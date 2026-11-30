@@ -222,14 +222,15 @@ const SCENARIOS = {
     await page.close();
   },
 
-  /** C1: Level 1 of the story (1.1 the bucket on his head → the walk to the hedge gap → the slap). */
+  /** C1: Level 1 of the story (1.1 the bucket on his head → the walk to the ivy gate → the slap → under the gate). */
   async story1(browser) {
     const page = await openGame(browser, '?story=1.1');
     await page.evaluate(() => localStorage.clear());
     await wait(2600);
     await page.screenshot({ path: `${OUT}/c1-bucket.png` });
     await skipTo(page, 'WalkStep');
-    await joystickWalk(page, '6', 2500);
+    // Part of the way: the ivy gate ahead, its name over it.
+    await joystickWalk(page, '6', 800);
     await page.screenshot({ path: `${OUT}/c1-walk.png` });
     await joystickWalk(page, '6', 12000);
     console.log('after walk', JSON.stringify(await storyState(page)));
@@ -239,6 +240,14 @@ const SCENARIOS = {
     await advance(page, 2);
     await wait(900);
     await page.screenshot({ path: `${OUT}/c1-lawn.png` });
+    // "GO HOME": he goes through the ivy gate, under its arch (shot as he passes).
+    for (let k = 0; k < 40; k++) {
+      const st = await storyState(page);
+      if (st.sub !== '1.1' || (st.player && st.player.gy < 6.85)) break;
+      if (st.step === 'SayStep' || st.step === 'CardStep') await advance(page, 1, 250);
+      else await wait(60);
+    }
+    await page.screenshot({ path: `${OUT}/c1-gate.png` });
     console.log('end', JSON.stringify(await storyState(page)));
     await page.close();
   },

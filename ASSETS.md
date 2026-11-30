@@ -249,6 +249,18 @@ icons. Story props: `column`, `desk`, `shelf`, `house`, `tent`, `galley`, `rock`
 an anchor and a number of `variants`. To replace one, add
 `file: 'sprites/tree.png'` — a horizontal strip with the variants side by side.
 
+`ivyGate` (44 × 60, anchor (22, 50), 2 variants) is a **placeholder to replace with delivered
+art**: code-drawn (`drawIvyGate` in `src/core/assets/placeholders/storyArt.ts`, in the zone
+palette's `stone`, `foliage` and `flowers`). It is the ivy gate over the hedge gap at the end of
+1.1: two stone posts and a round arch overgrown with ivy, strands hanging over the passage. The
+anchor is the gap's centre on the ground; the posts' feet stand `STORY.IVY_GATE.POST` tiles (10, 5 px)
+either side of it along the hedge. Variant 0 is the back post alone (up-left), variant 1 the front
+post (down-right) with the arch: 1.1's script sorts them apart so he walks between the posts and
+under the arch, so nothing may hang over the middle of the gap lower than his eyes
+(`tests/ivyGate.test.ts`). It is packed on a page of its own after the environment atlases
+(`buildLevelTextures`, core/assets/build.ts); delivered art goes in as frames `ivyGate_0` and
+`ivyGate_1` of the same size and anchor, with the key moved into `STORY_PROPS` there.
+
 What Zampanò wears on his head (story/headGear.ts; procedural placeholders in
 `src/core/assets/placeholders/headGear.ts`, one variant each, palette-independent):
 

@@ -130,9 +130,9 @@ describe('the goal pointer (STORY.GOAL_POINTER)', () => {
     }
   });
 
-  it("a name as wide as CAPTION_MAX_W (THE HEDGE GAP, SANTINA'S GATE, THE CHAIR LEG on one line) stays in view, off the arrow", () => {
+  it("a name as wide as CAPTION_MAX_W (THE IVY GATE, SANTINA'S GATE, THE CHAIR LEG on one line) stays in view, off the arrow", () => {
     // The pixel font is 8 px a character (monospace): a line holds CAPTION_MAX_W / 8 of them.
-    for (const name of ['THE HEDGE GAP', "SANTINA'S GATE", 'THE CHAIR LEG']) expect(name.length).toBeLessThanOrEqual(Math.floor(P.CAPTION_MAX_W / 8));
+    for (const name of ['THE IVY GATE', "SANTINA'S GATE", 'THE CHAIR LEG']) expect(name.length).toBeLessThanOrEqual(Math.floor(P.CAPTION_MAX_W / 8));
     const tw = P.CAPTION_MAX_W;
     const th = 8;
     for (const [w, h] of VIEWS) {

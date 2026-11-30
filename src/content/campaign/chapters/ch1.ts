@@ -1,4 +1,5 @@
 import { STORY } from '../../../config';
+import { SPRITES } from '../../../core/assets/manifest';
 import type { PropEntity } from '../../../entities/prop';
 import { carry, dropCarried } from '../../../story/steps/carry';
 import { putOnHeadGear, takeOffHeadGear } from '../../../story/steps/headGear';
@@ -13,6 +14,18 @@ import { C } from '../../../ui/widgets/retro';
 import { CHAPTER_TITLES } from '../titles';
 import type { ChapterDef } from '../types';
 import { bark, blockGap, distTo, followLeader, placeObject } from './helpers';
+
+/**
+ * The ivy gate over the hedge gap ('6') at the end of 1.1. Only 1.1 places it: 1.2 to 1.5 share
+ * the map and keep the bare gap. Two pieces of the `ivyGate` placeholder, neither solid (the gap
+ * stays open): the back post sorts behind the gap's centre, the front post with the arch in front
+ * of it (STORY.IVY_GATE), so he walks between the posts and under the arch.
+ */
+function ivyGate(ctx: StoryScene): void {
+  const d = STORY.IVY_GATE.POST;
+  placeObject(ctx, 'ivyGate', '6', undefined, 0).depthBias = -d;
+  placeObject(ctx, 'ivyGate', '6', undefined, 1).depthBias = d;
+}
 
 /** Heads popping up along the fences to watch (Jack calls them). */
 function heads(ctx: StoryScene): void {
@@ -53,10 +66,11 @@ export const CH1: ChapterDef = {
       id: '1.1',
       title: 'A bucket on his head',
       happens:
-        "AFTER THE WALK HE DOZES ON THE LAWN AND WAKES WITH A CHILD'S SAND BUCKET OVER HIS HEAD. WALK HOME TO THE HEDGE GAP: WHENEVER HE STOPS OR BARKS, THE BUCKET SLIDES DOWN OVER HIS EYES. A PAW COMES IN FROM OUTSIDE THE FRAME: CONFUSIONE SLAPS IT OFF IN FRONT OF EVERYONE.",
+        "AFTER THE WALK HE DOZES ON THE LAWN AND WAKES WITH A CHILD'S SAND BUCKET OVER HIS HEAD. WALK HOME TO THE IVY GATE IN THE HEDGE: WHENEVER HE STOPS OR BARKS, THE BUCKET SLIDES DOWN OVER HIS EYES. A PAW COMES IN FROM OUTSIDE THE FRAME: CONFUSIONE SLAPS IT OFF IN FRONT OF EVERYONE, AND HE GOES HOME THROUGH THE GATE.",
       source: "ORIGINAL GREENZONE SCENE, REWORKED FROM THE OLD PREMATURE JERUSALEM DREAM: CONFUSIONE'S SLAP (BOARD PHOTOS, 16 NOVEMBER). THE BUCKET PLANTS THE HELMET OF 2.1.",
       script: () => [
         stage('neighborhood', [{ name: 'watson', who: 'watson', at: { x: 4.5, y: 10.4 }, face: 'NW' }], { skin: 'plain', at: { x: 3.5, y: 9.5 }, face: 'E' }),
+        call(ivyGate),
         card('', 'AFTER THE WALK, ON THE LAWN, HE DOZES OFF...', { color: C.green, seconds: 1.8, dim: 0.9 }),
         sound('hit'),
         shake(3),
@@ -68,8 +82,8 @@ export const CH1: ChapterDef = {
         card('CLONK', 'SOMETHING HAS COME DOWN OVER HIS HEAD', { color: C.yellow, seconds: 1.6, dim: 0.2 }),
         say('watson', 'OOPS, MAN. THE KIDS LEFT THEIR SAND BUCKET. IT SUITS YOU.'),
         walk({
-          objective: 'WALK HOME TO THE HEDGE GAP. KEEP YOUR HEAD UP',
-          goal: { reach: '6', label: 'THE HEDGE GAP' },
+          objective: 'WALK HOME TO THE IVY GATE. KEEP YOUR HEAD UP',
+          goal: { reach: '6', label: 'THE IVY GATE', top: SPRITES.ivyGate.anchorY },
           noRun: true,
           action: 'BARK',
           onAction: (ctx, w) => {
@@ -107,7 +121,10 @@ export const CH1: ChapterDef = {
         card('SLAP!', 'THE BUCKET ROLLS AWAY ACROSS THE LANE', { color: C.red, seconds: 1.4, dim: 0.2 }),
         say('confusione', 'YOU WERE WALKING INTO THE HEDGE WITH A BUCKET ON. THE WHOLE LANE SAW.'),
         say('zampano', 'I WAS KEEPING MY HEAD UP.'),
-        say('confusione', 'THE GAP IS RIGHT HERE. IT IS ALWAYS RIGHT HERE. GO HOME.'),
+        say('confusione', 'THE GATE IS RIGHT HERE. IT IS ALWAYS RIGHT HERE. GO HOME.'),
+        // Home through the ivy gate: up to the gap, then under the arch to the lane beyond.
+        move('zampano', { x: 12.5, y: 7.4 }),
+        move('zampano', { x: 12.5, y: 5.4 }),
         say('zampano', 'THERE WAS A BUCKET, AND IT FELT LIKE A HELMET.', { remembered: true }),
       ],
     },
