@@ -21,6 +21,9 @@ export class Camera {
   private shakeAmp = 0;
   shakeX = 0;
   shakeY = 0;
+  /** Whether the map's bounds held the camera back on that axis at the last update or snap. */
+  clampedX = false;
+  clampedY = false;
 
   setView(w: number, h: number): void {
     this.viewW = w;
@@ -28,7 +31,10 @@ export class Camera {
   }
 
   snapTo(x: number, y: number): void {
-    const c = this.clamp(x, y + CAMERA.BIAS_Y);
+    const ny = y + CAMERA.BIAS_Y;
+    const c = this.clamp(x, ny);
+    this.clampedX = c.x !== x;
+    this.clampedY = c.y !== ny;
     this.x = this.prevX = c.x;
     this.y = this.prevY = c.y;
     this.lookX = this.lookY = 0;
@@ -60,7 +66,11 @@ export class Camera {
     const goalX = tx + this.lookX + swayX;
     const goalY = ty + this.lookY + CAMERA.BIAS_Y + swayY;
     const k = 1 - Math.exp(-CAMERA.FOLLOW_RATE * dt);
-    const c = this.clamp(this.x + (goalX - this.x) * k, this.y + (goalY - this.y) * k);
+    const nx = this.x + (goalX - this.x) * k;
+    const ny = this.y + (goalY - this.y) * k;
+    const c = this.clamp(nx, ny);
+    this.clampedX = c.x !== nx;
+    this.clampedY = c.y !== ny;
     this.x = c.x;
     this.y = c.y;
 
@@ -79,11 +89,24 @@ export class Camera {
     };
   }
 
-  /** Interpolated top-left corner of the view, rounded to whole pixels. */
-  viewOrigin(alpha: number): { x: number; y: number } {
+  /**
+   * Interpolated top-left corner of the view, rounded to whole pixels.
+   *
+   * `anchor` is the unrounded screen point of the character the camera follows (where his sprite
+   * is drawn before rounding). Rounding the view on its own and the sprite on its own makes him
+   * jitter by a pixel on screen while both move; rounding the view relative to him keeps him
+   * still on screen (his offset from the view is what gets rounded). An axis the map's bounds
+   * hold back is rounded on its own, so the ground stays still there.
+   */
+  viewOrigin(alpha: number, anchor?: { readonly x: number; readonly y: number }): { x: number; y: number } {
     const cx = this.prevX + (this.x - this.prevX) * alpha + this.shakeX;
     const cy = this.prevY + (this.y - this.prevY) * alpha + this.shakeY;
-    return { x: Math.round(cx - this.viewW / 2), y: Math.round(cy - this.viewH / 2) };
+    const ox = cx - this.viewW / 2;
+    const oy = cy - this.viewH / 2;
+    return {
+      x: anchor && !this.clampedX ? Math.round(anchor.x) + Math.round(ox - anchor.x) : Math.round(ox),
+      y: anchor && !this.clampedY ? Math.round(anchor.y) + Math.round(oy - anchor.y) : Math.round(oy),
+    };
   }
 
   /** Current view rectangle in world screen space (not interpolated). */

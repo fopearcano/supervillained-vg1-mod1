@@ -45,13 +45,19 @@ export abstract class Entity extends Container implements Sortable {
 
   update(_dt: number): void {}
 
-  /** Places the view at the interpolated position. */
-  sync(alpha: number): void {
+  /** The interpolated screen point where the sprite is drawn, before rounding (feet, lifted by z). */
+  screenPoint(alpha: number): { x: number; y: number } {
     const x = this.prevX + (this.gx - this.prevX) * alpha;
     const y = this.prevY + (this.gy - this.prevY) * alpha;
     const z = this.prevZ + (this.z - this.prevZ) * alpha;
     const s = gridToScreen(x, y);
-    this.position.set(Math.round(s.x), Math.round(s.y - z));
+    return { x: s.x, y: s.y - z };
+  }
+
+  /** Places the view at the interpolated position. */
+  sync(alpha: number): void {
+    const s = this.screenPoint(alpha);
+    this.position.set(Math.round(s.x), Math.round(s.y));
     this.alpha = this.fade;
   }
 

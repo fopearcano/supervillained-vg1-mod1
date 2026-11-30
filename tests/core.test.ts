@@ -65,6 +65,56 @@ describe('camera', () => {
     // Within the handheld sway amplitude.
     expect(Math.abs(c.x - 100)).toBeLessThanOrEqual(CAMERA.SWAY_AMPLITUDE + 0.01);
   });
+
+  /** How many times a sequence of whole-pixel positions changes direction. */
+  const reversals = (xs: number[]): number => {
+    let n = 0;
+    let last = 0;
+    for (let k = 1; k < xs.length; k++) {
+      const d = Math.sign(xs[k]! - xs[k - 1]!);
+      if (!d) continue;
+      if (last && d !== last) n++;
+      last = d;
+    }
+    return n;
+  };
+
+  it('rounds the view relative to the followed character, so he stays still on screen', () => {
+    // A target walking 0.37 px a step (no bounds, no shake): his on-screen x is his rounded
+    // sprite position minus the rounded view origin.
+    const onScreen = (anchored: boolean): number[] => {
+      const c = new Camera();
+      c.setView(216, 400);
+      c.snapTo(0, 0);
+      const xs: number[] = [];
+      let t = 0;
+      for (let k = 0; k < 200; k++) {
+        t += 0.37;
+        c.update(1 / 60, t, 0, 0.37, 0);
+        xs.push(Math.round(t) - c.viewOrigin(1, anchored ? { x: t, y: 0 } : undefined).x);
+      }
+      return xs;
+    };
+    expect(reversals(onScreen(true))).toBeLessThanOrEqual(2);
+    expect(reversals(onScreen(false))).toBeGreaterThan(10);
+  });
+
+  it('rounds an axis held back by the bounds on its own', () => {
+    const c = new Camera();
+    c.setView(216, 400);
+    // A map narrower than the view: x stays centred, y follows freely.
+    c.bounds = { x: 0, y: -5000, w: 100, h: 10000 };
+    c.snapTo(300, 0);
+    c.update(1 / 60, 300.4, 0.4, 1, 0);
+    expect(c.clampedX).toBe(true);
+    expect(c.clampedY).toBe(false);
+    const anchor = { x: 300.4, y: 0.4 };
+    const o = c.viewOrigin(1, anchor);
+    expect(o.x).toBe(Math.round(c.x - 108));
+    expect(o.y).toBe(Math.round(anchor.y) + Math.round(c.y - 200 - anchor.y));
+    // Without an anchor, both axes are rounded on their own, as before.
+    expect(c.viewOrigin(1)).toEqual({ x: Math.round(c.x - 108), y: Math.round(c.y - 200) });
+  });
 });
 
 describe('rng', () => {

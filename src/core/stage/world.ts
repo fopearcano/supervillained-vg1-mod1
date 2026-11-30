@@ -160,7 +160,8 @@ export class World {
 
   /** Positions the world, culls, depth-sorts and fades occluders. Returns the view rect. */
   render(alpha: number, frameDt: number): Rect {
-    const origin = this.camera.viewOrigin(alpha);
+    // Rounded relative to the followed character, so he does not jitter on screen while he walks.
+    const origin = this.camera.viewOrigin(alpha, (this.cameraTarget ?? this.player).screenPoint(alpha));
     this.root.position.set(-origin.x, -origin.y);
     const view: Rect = { x: origin.x, y: origin.y, w: this.camera.viewW, h: this.camera.viewH };
     this.mapRenderer.update(frameDt, view);
