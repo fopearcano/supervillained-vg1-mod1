@@ -1,9 +1,6 @@
-import { Graphics } from 'pixi.js';
-import { STORY } from '../config';
-import { visorSlit, type Slit, type SlitShape } from '../systems/story/visorSlit';
-
-/** What has slid over his eyes: 1.1's sand bucket or 2.1's great helm. */
-export type VisorStyle = 'bucket' | 'helmet';
+import { Container, Graphics } from 'pixi.js';
+import { STORY } from '../../config';
+import { visorSlit, type Slit, type SlitShape, type VisorStyle } from '../../systems/story/visorSlit';
 
 /**
  * Colours of the bands: the inside of the red plastic bucket (its colour darkened, a lighter
@@ -21,10 +18,11 @@ const RIVET_EVERY = 18;
 
 /**
  * The visor overlay: two bands that close in toward Zampanò, leaving a slit centred on him
- * (story/visorSlit.ts). The Graphics is redrawn only when the slit, the view or the style changes.
+ * (systems/story/visorSlit.ts). Its one child, the bands' Graphics, is redrawn only when the slit,
+ * the view or the style changes.
  */
-export class VisorOverlay {
-  readonly g = new Graphics();
+export class VisorOverlay extends Container {
+  private readonly g = new Graphics();
   private readonly slit: Slit = { top: 0, bottom: 0 };
   private readonly shape: SlitShape = {
     cover: STORY.VISOR_SLIT.COVER,
@@ -37,6 +35,11 @@ export class VisorOverlay {
   private drawnW = 0;
   private drawnH = 0;
   private drawnStyle: VisorStyle | null = null;
+
+  constructor() {
+    super();
+    this.addChild(this.g);
+  }
 
   /** `playerY`: his feet on the screen (uiLayer px); `visor` 0..STORY.VISOR.MAX. */
   update(w: number, h: number, playerY: number, visor: number, style: VisorStyle): void {
