@@ -666,8 +666,9 @@ async function walkChecks(page) {
 /**
  * The joystick and buttons come back after everything that hides them: in a story walk after the
  * pause menu (closed with Back and with RESUME), after two cut-ins in a row (2.3, the second
- * pickup), and in the Green Zone after the briefing and after the pause. Played by steps with the
- * loop stopped (the game's Input, no wall-clock waits). Returns the number of failures.
+ * pickup), and in the Green Zone after the briefing and after the pause; a thumb held on the
+ * joystick through a card (2.3, the sword) drives him again without being lifted. Played by steps
+ * with the loop stopped (the game's Input, no wall-clock waits). Returns the number of failures.
  */
 async function controlsChecks(page) {
   let fails = 0;
@@ -743,6 +744,71 @@ async function controlsChecks(page) {
   await steps(30);
   c = await live();
   check((await walkStep()) === 'WalkStep' && isLive(c), `after the second pickup's card the walk has its controls (${show(c)})`);
+
+  // A thumb held on the joystick through a cut-in (the sword's card in 2.3) drives him again
+  // once the walk is back, without lifting it. Pointer events go to the game's own PointerDevice
+  // (the handlers the canvas calls), at logical positions.
+  await ev(() => window.__sv.flow.story.debugPlay('2.3'));
+  await steps(30);
+  check(await toWalk(2), 'the pickups walk starts in 2.3 again');
+  await ev(() => {
+    const g = window.__sv.game;
+    const canvas = document.querySelector('#game canvas') || document.querySelector('canvas');
+    const rect = canvas.getBoundingClientRect();
+    let t = 1000;
+    window.__svThumb = (type, lx, ly) => {
+      t += 16;
+      const e = {
+        pointerId: 7,
+        pointerType: 'touch',
+        clientX: rect.left + (lx / g.width) * rect.width,
+        clientY: rect.top + (ly / g.height) * rect.height,
+        timeStamp: t,
+        target: canvas,
+        preventDefault() {},
+      };
+      const p = g.input.pointer;
+      if (type === 'down') p.onPointerDown(e);
+      else if (type === 'move') p.onPointerMove(e);
+      else p.onPointerUp(e, false);
+    };
+    // Two tiles before the sword, the thumb pushing up-right on screen (toward it).
+    const s = window.__sv.top();
+    const m = s.marker('2');
+    s.player.setPosition(m.x, m.y + 2.2);
+  });
+  await steps(2);
+  const zone = await ev(() => window.__sv.game.input.joystickZone);
+  const tx = Math.round(zone.x + zone.w / 3);
+  const ty = Math.round(zone.y + zone.h * 0.7);
+  await ev(([x, y]) => {
+    window.__svThumb('down', x, y);
+    window.__svThumb('move', x + 12, y - 12);
+  }, [tx, ty]);
+  let cut = null;
+  for (let k = 0; k < 40 && !cut; k++) {
+    await steps(3);
+    const st = await ev(() => window.__sv.top().debugState().step);
+    if (st !== 'WalkStep' && st !== 'ResumeStep') cut = st;
+  }
+  await steps(30);
+  await press('confirm', 10);
+  for (let k = 0; k < 20 && (await walkStep()) !== 'WalkStep'; k++) await press('confirm', 10);
+  const at = () => ev(() => ({ x: window.__sv.top().player.gx, y: window.__sv.top().player.gy }));
+  const q0 = await at();
+  for (let k = 0; k < 6; k++) {
+    await ev(([x, y, k]) => window.__svThumb('move', x + 12 + (k % 2), y - 12 - (k % 2)), [tx, ty, k]);
+    await steps(10);
+  }
+  const q1 = await at();
+  const moved = Math.hypot(q1.x - q0.x, q1.y - q0.y);
+  await ev(([x, y]) => {
+    window.__svThumb('up', x + 12, y - 12);
+    delete window.__svThumb;
+    // The other checks play with the keyboard's hints.
+    window.__sv.game.input.usingTouch = false;
+  }, [tx, ty]);
+  check(cut === 'CardStep' && moved > 2, `a thumb held through the sword's card (${cut}) drives him again: ${moved.toFixed(2)} tiles in 60 steps`);
 
   // The Green Zone (the story's 1.0): the briefing, then the pause.
   await ev(() => window.__sv.flow.playGreenZone(1, () => {}));

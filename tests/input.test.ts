@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { INPUT } from '../src/config';
 import { Input } from '../src/core/input';
+import { PointerDevice, type PointerHost } from '../src/core/input/pointer';
+import type { VirtualButton } from '../src/core/input/types';
 import { Menu } from '../src/ui/widgets/menu';
 
 // The menu draws with Pixi; what it does with a key press does not need WebGL.
@@ -141,5 +143,117 @@ describe('which hints a player gets (Input.usingTouch)', () => {
       down(kind);
       expect(input.usingTouch, kind).toBe(touch);
     }
+  });
+});
+
+describe('a thumb held through a cut-in drives him again (PointerDevice.resumeHeld)', () => {
+  /** A PointerDevice over a stub host: the joystick zone is the left half of a 200 x 400 screen. */
+  function device(): { host: PointerHost & { joystickEnabled: boolean }; pointer: PointerDevice; ev: (type: 'down' | 'move' | 'up', x: number, y: number) => void } {
+    const host = {
+      usingTouch: false,
+      buttons: new Map<string, VirtualButton>(),
+      joystick: { active: false, baseX: 0, baseY: 0, knobX: 0, knobY: 0 },
+      joystickZone: { x: 0, y: 0, w: 100, h: 400 },
+      joystickEnabled: true,
+      gestureZone: { x: 100, y: 0, w: 100, h: 400 },
+      gesturesEnabled: false,
+      trigger: () => {},
+      pressRunButton: () => {},
+      fireGesture: () => {},
+      pushTap: () => {},
+    };
+    const pointer = new PointerDevice(host);
+    let t = 1000;
+    const ev = (type: 'down' | 'move' | 'up', x: number, y: number) => {
+      t += 16;
+      const e = { pointerId: 7, pointerType: 'touch', clientX: x, clientY: y, timeStamp: t, preventDefault: () => {}, target: { setPointerCapture: () => {} } } as unknown as PointerEvent;
+      if (type === 'down') pointer.onPointerDown(e);
+      else if (type === 'move') pointer.onPointerMove(e);
+      else pointer.onPointerUp(e, false);
+    };
+    return { host, pointer, ev };
+  }
+
+  it('a thumb pushing on the joystick, switched off by a card, pushes again at once', () => {
+    const { host, pointer, ev } = device();
+    ev('down', 50, 300);
+    ev('move', 50, 285);
+    expect(host.joystick.active).toBe(true);
+    // A cut-in (a card, a line) switches the joystick off; the thumb stays down.
+    host.joystick.active = false;
+    pointer.resumeHeld();
+    expect(host.joystick.active).toBe(true);
+    expect(host.joystick.knobY - host.joystick.baseY).toBe(-15);
+    expect(host.joystick.knobX - host.joystick.baseX).toBe(0);
+  });
+
+  it('the knob follows the thumb while the joystick is off, so the push carries on where the thumb is', () => {
+    const { host, pointer, ev } = device();
+    ev('down', 50, 300);
+    ev('move', 50, 285);
+    host.joystick.active = false;
+    ev('move', 62, 288);
+    pointer.resumeHeld();
+    expect(host.joystick.active).toBe(true);
+    expect([host.joystick.knobX - host.joystick.baseX, host.joystick.knobY - host.joystick.baseY]).toEqual([12, -12]);
+  });
+
+  it('a thumb lifted is not held: nothing comes back', () => {
+    const { host, pointer, ev } = device();
+    ev('down', 50, 300);
+    ev('move', 50, 285);
+    host.joystick.active = false;
+    ev('up', 50, 285);
+    pointer.resumeHeld();
+    expect(host.joystick.active).toBe(false);
+  });
+
+  it('while the controls are off (a card, the pause menu) the joystick stays off', () => {
+    const { host, pointer, ev } = device();
+    ev('down', 50, 300);
+    ev('move', 50, 285);
+    host.joystick.active = false;
+    host.joystickEnabled = false;
+    pointer.resumeHeld();
+    expect(host.joystick.active).toBe(false);
+  });
+
+  it('the window losing the focus lets go of the thumb', () => {
+    const { host, pointer, ev } = device();
+    ev('down', 50, 300);
+    ev('move', 50, 285);
+    pointer.release();
+    pointer.resumeHeld();
+    expect(host.joystick.active).toBe(false);
+  });
+
+  it('Input: the held thumb moves him again on the first step after the controls come back', () => {
+    const el = new Map<string, (e: unknown) => void>();
+    vi.stubGlobal('window', { addEventListener: () => {} });
+    vi.stubGlobal('document', { addEventListener: () => {} });
+    const input = new Input();
+    input.attach({ addEventListener: (type: string, fn: (e: unknown) => void) => el.set(type, fn) } as unknown as HTMLElement, (x, y) => ({ x, y }));
+    input.joystickZone = { x: 0, y: 0, w: 100, h: 400 };
+    input.joystickEnabled = true;
+    const e = (y: number, t: number) => ({ pointerId: 3, pointerType: 'touch', clientX: 50, clientY: y, timeStamp: t, preventDefault: () => {}, target: { setPointerCapture: () => {} } });
+    el.get('pointerdown')!(e(300, 1000));
+    el.get('pointermove')!(e(278, 1016));
+    input.update(1 / 60);
+    expect(input.move.y).toBeLessThan(-0.9);
+    // The card: controls off, joystick off (StoryControls.setControls(false)).
+    input.joystickEnabled = false;
+    input.joystick.active = false;
+    input.update(1 / 60);
+    expect(input.move.y).toBe(0);
+    // The walk hands the controls back: the thumb, still down, drives him.
+    input.joystickEnabled = true;
+    input.update(1 / 60);
+    expect(input.joystick.active).toBe(true);
+    expect(input.move.y).toBeLessThan(-0.9);
+    // The autopilot's override still wins and never wakes the joystick.
+    input.joystick.active = false;
+    input.override = { x: 0, y: 0 };
+    input.update(1 / 60);
+    expect(input.joystick.active).toBe(false);
   });
 });

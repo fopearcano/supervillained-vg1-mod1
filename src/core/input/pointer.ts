@@ -169,6 +169,15 @@ export class PointerDevice {
     }
   }
 
+  /**
+   * A thumb still held on the joystick after the joystick was switched off (a card or a line cut
+   * in, then the walk handed the controls back): it drives again at once. The base and the knob
+   * kept following the thumb meanwhile (onPointerMove), so the push carries on where it is.
+   */
+  resumeHeld(): void {
+    if (this.joystickPointer !== null && this.host.joystickEnabled && !this.host.joystick.active) this.host.joystick.active = true;
+  }
+
   /** Every pointer lifted (the window lost the focus): the joystick off, no button pressed. */
   release(): void {
     this.pointers.clear();
