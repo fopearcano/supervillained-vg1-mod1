@@ -2,7 +2,7 @@ import { Container, Graphics } from 'pixi.js';
 import { GLOSSARY as G } from '../config';
 import type { Game } from '../core/app/game';
 import type { Scene } from '../core/scene/scene';
-import { drawCardButton, drawPaperCard, FADED, INK } from '../ui/card';
+import { BoldText, CardButton, drawPaperCard, FADED, INK } from '../ui/card';
 import { PixelText } from '../core/render/text/pixelText';
 import { C } from '../ui/retro';
 import { hex } from '../core/util/color';
@@ -20,6 +20,60 @@ import {
 
 const RING = 0xd42030;
 const VIOLET_INK = '#5b2bc4';
+
+type RingItem = Extract<GlossaryItem, { kind: 'ring' }>;
+
+/**
+ * The hand-drawn red ring around the circled sense of a page: its points, in order, and the
+ * Graphics they are stroked into, as far as the page's opening animation has reached.
+ */
+class HandRing extends Container {
+  private readonly line = new Graphics();
+  /** Points of the hand-drawn ring around the circled sense, in order (drawn progressively). */
+  private pts: Array<[number, number]> = [];
+
+  constructor() {
+    super();
+    this.addChild(this.line);
+  }
+
+  /** Forgets the points (a page is being built). */
+  clearPoints(): void {
+    this.pts = [];
+  }
+
+  /** A slightly wobbly ring (an ellipse, or squarer around a block of lines) whose end overshoots its start. */
+  addRing(item: RingItem): void {
+    const steps = 64;
+    const e = 2 / item.n;
+    for (let k = 0; k <= steps + G.RING_OVERSHOOT; k++) {
+      const a = -Math.PI * 0.9 + (k / steps) * Math.PI * 2;
+      const wob = 1 + 0.035 * Math.sin(a * 3 + 0.6) + (k / steps) * 0.05;
+      const c = Math.cos(a);
+      const s = Math.sin(a);
+      this.pts.push([
+        item.cx + Math.sign(c) * Math.abs(c) ** e * item.rx * wob,
+        item.cy + Math.sign(s) * Math.abs(s) ** e * item.ry * wob - (k / steps) * 2,
+      ]);
+    }
+  }
+
+  /** Draws as much of the ring as the page's opening animation has reached (`pageTime`: seconds since the page opened). */
+  draw(pageTime: number): void {
+    const g = this.line.clear();
+    const p = Math.min(1, Math.max(0, (pageTime - G.RING_DELAY) / G.RING_TIME));
+    const n = Math.floor(p * (this.pts.length - 1));
+    if (n < 1) return;
+    for (const [ox, oy, alpha] of [
+      [0, 0, 1],
+      [0.6, 0.5, 0.55],
+    ] as const) {
+      g.moveTo(this.pts[0]![0] + ox, this.pts[0]![1] + oy);
+      for (let k = 1; k <= n; k++) g.lineTo(this.pts[k]![0] + ox, this.pts[k]![1] + oy);
+      g.stroke({ width: 1.5, color: RING, alpha });
+    }
+  }
+}
 
 /**
  * GLOSSARY (title page): a floating paper card, a dictionary of the game's words turned page by
@@ -43,14 +97,11 @@ export class GlossaryScene implements Scene {
   private readonly textMask = new Graphics();
   /** The current page's text (rebuilt when the page turns). */
   private readonly pageLayer = new Container();
-  private readonly ring = new Graphics();
+  private readonly ring = new HandRing();
   private readonly counter = new PixelText('', { color: FADED });
-  private readonly closeBox = new Graphics();
-  private readonly closeText = new PixelText('CLOSE', { color: VIOLET_INK });
-  private readonly prevBox = new Graphics();
-  private readonly prevText = new PixelText('<', { color: VIOLET_INK });
-  private readonly nextBox = new Graphics();
-  private readonly nextText = new PixelText('>', { color: VIOLET_INK });
+  private readonly closeButton = new CardButton('CLOSE', VIOLET_INK);
+  private readonly prevButton = new CardButton('<', VIOLET_INK);
+  private readonly nextButton = new CardButton('>', VIOLET_INK);
   private closeRect = { x: 0, y: 0, w: 0, h: 0 };
   private prevRect = { x: 0, y: 0, w: 0, h: 0 };
   private nextRect = { x: 0, y: 0, w: 0, h: 0 };
@@ -63,15 +114,13 @@ export class GlossaryScene implements Scene {
   /** Seconds since the page opened (its ring draws itself). */
   private pageTime = 0;
   private page = 0;
-  /** Points of the hand-drawn ring around the circled sense, in order (drawn progressively). */
-  private ringPts: Array<[number, number]> = [];
 
   constructor(
     private readonly game: Game,
     private readonly onClose: () => void,
   ) {
     this.textArea.addChild(this.pageLayer, this.ring);
-    this.body.addChild(this.textArea, this.textMask, this.counter, this.prevBox, this.prevText, this.closeBox, this.closeText, this.nextBox, this.nextText);
+    this.body.addChild(this.textArea, this.textMask, this.counter, this.prevButton, this.closeButton, this.nextButton);
     this.root.addChild(this.dim, this.card, this.body);
   }
 
@@ -112,15 +161,15 @@ export class GlossaryScene implements Scene {
     this.counter.y = textH;
     this.counter.visible = !this.compact;
     const by = textH + (this.compact ? COMPACT_BUTTON_GAP : COUNTER_H + COUNTER_GAP);
-    const button = (g: Graphics, label: PixelText, x: number | 'center' | 'right') => {
-      const bw = Math.round(label.textWidth) + 16;
+    const button = (b: CardButton, x: number | 'center' | 'right') => {
+      const bw = Math.round(b.captionWidth) + 16;
       const bx = x === 'center' ? Math.round((this.inner - bw) / 2) : x === 'right' ? this.inner - bw : x;
-      const { h: bh } = drawCardButton(g, label, bx, by, C.violet, VIOLET_INK);
+      const { h: bh } = b.place(bx, by, C.violet, VIOLET_INK);
       return { x: cx + PAD + bx, y: cy + PAD + by, w: bw, h: bh };
     };
-    this.prevRect = button(this.prevBox, this.prevText, 0);
-    this.closeRect = button(this.closeBox, this.closeText, 'center');
-    this.nextRect = button(this.nextBox, this.nextText, 'right');
+    this.prevRect = button(this.prevButton, 0);
+    this.closeRect = button(this.closeButton, 'center');
+    this.nextRect = button(this.nextButton, 'right');
     this.show(this.page, false);
   }
 
@@ -130,11 +179,11 @@ export class GlossaryScene implements Scene {
     if (fresh) this.pageTime = 0;
     for (const old of this.pageLayer.removeChildren()) old.destroy({ children: true });
     const layout = layoutPage(k, this.inner, this.compact);
-    this.ringPts = [];
+    this.ring.clearPoints();
     for (const item of layout.items) this.place(item);
     this.counter.setText(`${k + 1}/${GLOSSARY_PAGES.length}`);
     this.counter.x = Math.round((this.inner - this.counter.textWidth) / 2);
-    this.drawRing();
+    this.ring.draw(this.pageTime);
   }
 
   private place(item: GlossaryItem): void {
@@ -144,19 +193,7 @@ export class GlossaryScene implements Scene {
       return;
     }
     if (item.kind === 'ring') {
-      // A slightly wobbly ring (an ellipse, or squarer around a block of lines) whose end overshoots its start.
-      const steps = 64;
-      const e = 2 / item.n;
-      for (let k = 0; k <= steps + G.RING_OVERSHOOT; k++) {
-        const a = -Math.PI * 0.9 + (k / steps) * Math.PI * 2;
-        const wob = 1 + 0.035 * Math.sin(a * 3 + 0.6) + (k / steps) * 0.05;
-        const c = Math.cos(a);
-        const s = Math.sin(a);
-        this.ringPts.push([
-          item.cx + Math.sign(c) * Math.abs(c) ** e * item.rx * wob,
-          item.cy + Math.sign(s) * Math.abs(s) ** e * item.ry * wob - (k / steps) * 2,
-        ]);
-      }
+      this.ring.addRing(item);
       return;
     }
     const o = this.text(item.style, item.lines.join('\n'), item.gap);
@@ -166,11 +203,7 @@ export class GlossaryScene implements Scene {
 
   /** A piece of text in its style; the circled text and the section title are centred line by line. */
   private text(style: GlossaryTextStyle, s: string, lineGap: number): Container {
-    const bold = (color: string, scale = 1) => {
-      const c = new Container();
-      for (const dx of [0, 1]) c.addChild(new PixelText(s, { color, scale, lineGap })).x = dx;
-      return c;
-    };
+    const bold = (color: string, scale = 1) => new BoldText(s, color, scale, 0, lineGap);
     switch (style) {
       case 'heading':
         return bold(VIOLET_INK, 2);
@@ -191,22 +224,6 @@ export class GlossaryScene implements Scene {
     }
   }
 
-  /** Draws as much of the ring as the page's opening animation has reached. */
-  private drawRing(): void {
-    const g = this.ring.clear();
-    const p = Math.min(1, Math.max(0, (this.pageTime - G.RING_DELAY) / G.RING_TIME));
-    const n = Math.floor(p * (this.ringPts.length - 1));
-    if (n < 1) return;
-    for (const [ox, oy, alpha] of [
-      [0, 0, 1],
-      [0.6, 0.5, 0.55],
-    ] as const) {
-      g.moveTo(this.ringPts[0]![0] + ox, this.ringPts[0]![1] + oy);
-      for (let k = 1; k <= n; k++) g.lineTo(this.ringPts[k]![0] + ox, this.ringPts[k]![1] + oy);
-      g.stroke({ width: 1.5, color: RING, alpha });
-    }
-  }
-
   /** Turns to page `k` (any whole number: the pages go round). */
   private turn(k: number): void {
     const n = GLOSSARY_PAGES.length;
@@ -224,7 +241,7 @@ export class GlossaryScene implements Scene {
   update(dt: number): void {
     this.time += dt;
     this.pageTime += dt;
-    if (this.pageTime < G.RING_DELAY + G.RING_TIME + dt * 2) this.drawRing();
+    if (this.pageTime < G.RING_DELAY + G.RING_TIME + dt * 2) this.ring.draw(this.pageTime);
     const input = this.game.input;
     if (input.consume('back')) return this.close();
     if (this.time < 0.25) return;
