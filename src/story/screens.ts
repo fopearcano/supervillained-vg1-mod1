@@ -4,7 +4,7 @@ import type { Game } from '../core/app/game';
 import type { Scene } from '../core/scene/scene';
 import { spriteName, type SpriteKey } from '../core/assets/manifest';
 import type { CampaignState } from '../systems/campaign/model';
-import type { ChapterDef, SubLevelDef } from '../campaign/types';
+import type { ChapterDef, SubLevelDef } from '../content/campaign/types';
 import { Menu, type MenuItem } from '../ui/menu';
 import { PixelText, type Span } from '../core/render/text/pixelText';
 import { C, retroBox } from '../ui/retro';

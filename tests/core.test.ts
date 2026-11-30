@@ -3,7 +3,7 @@ import { CAMERA, DISPLAY } from '../src/config';
 import { computeViewport } from '../src/core/app/display';
 import { FixedStep } from '../src/core/app/loop';
 import { Rng, hash2 } from '../src/core/util/rng';
-import { Camera, clampAxis } from '../src/iso/camera';
+import { Camera, clampAxis } from '../src/core/stage/camera';
 
 describe('fixed timestep', () => {
   it('accumulates partial frames', () => {

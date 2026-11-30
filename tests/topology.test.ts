@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { buildGreenZoneRows, LEVEL_1 } from '../src/levels/level1';
-import { STORY_MAPS } from '../src/story/maps';
+import { buildGreenZoneRows, LEVEL_1 } from '../src/content/levels/level1';
+import { STORY_MAPS } from '../src/content/maps/storyMaps';
 import { loadLevel, parseAsciiMap, type LevelData } from '../src/systems/world/level';
 import { GameMap } from '../src/systems/world/map';
 import { Ground } from '../src/systems/world/tiles';

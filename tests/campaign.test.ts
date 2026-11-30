@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { CHAPTERS, findSubLevel } from '../src/campaign/chapters';
-import { homeObject, KNOWN_MARVELS } from '../src/campaign/home';
+import { CHAPTERS, findSubLevel } from '../src/content/campaign/chapters';
+import { homeObject, KNOWN_MARVELS } from '../src/content/campaign/home';
 import { applyEffects, canSpend, ending, fadeCommozione, graceTier, METER_MAX, METER_START, newCampaign, spend, unshakeable } from '../src/systems/campaign/rules';
 import { beginAttempt, keepAttemptTime, loadCampaign, migrateV1, saveCampaign, UNKNOWN_BACKUP_KEY, V1_BACKUP_KEY } from '../src/core/state/campaignSave';
 import { dreamSkin } from '../src/systems/campaign/costumes';
@@ -9,8 +9,8 @@ import { endingNotes } from '../src/content/campaign/endings';
 import { STORY_VERSION } from '../src/systems/campaign/model';
 import { STORY } from '../src/config';
 import { optionView } from '../src/story/steps';
-import { CHAPTER_TITLES } from '../src/campaign/titles';
-import { STORY_MAPS, THEMES } from '../src/story/maps';
+import { CHAPTER_TITLES } from '../src/content/campaign/titles';
+import { STORY_MAPS, THEMES } from '../src/content/maps/storyMaps';
 import { parseAsciiMap } from '../src/systems/world/level';
 
 describe('campaign state rules', () => {

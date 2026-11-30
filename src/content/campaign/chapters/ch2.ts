@@ -1,8 +1,8 @@
-import { STORY } from '../../config';
-import { putOnHeadGear, takeOffHeadGear } from '../../story/headGear';
-import { ask, call, card, emote, fx, prof, say, skin, sound } from '../../story/steps';
-import { walk } from '../../story/walk';
-import { C } from '../../ui/retro';
+import { STORY } from '../../../config';
+import { putOnHeadGear, takeOffHeadGear } from '../../../story/headGear';
+import { ask, call, card, emote, fx, prof, say, skin, sound } from '../../../story/steps';
+import { walk } from '../../../story/walk';
+import { C } from '../../../ui/retro';
 import { CHAPTER_TITLES } from '../titles';
 import type { ChapterDef } from '../types';
 import { bark, followLeader, lullWalk } from './helpers';

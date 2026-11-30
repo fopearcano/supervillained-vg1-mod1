@@ -1,19 +1,19 @@
 import { Container } from 'pixi.js';
-import { buildLevelTextures } from '../core/assets/build';
-import type { PlayableCharacterKey, SpriteKey } from '../core/assets/manifest';
-import { OCCLUSION } from '../config';
-import { hash2 } from '../core/util/rng';
-import type { Entity } from '../entities/entity';
-import { PropEntity } from '../entities/prop';
-import { Zampano } from '../entities/zampano';
-import { Camera } from '../iso/camera';
-import { compareDepth, occludes, rectsOverlap, type Rect } from '../core/math/depth';
-import { gridToScreen, gridVecToScreen } from '../core/math/projection';
-import type { LevelData, Palette } from '../systems/world/level';
-import { GameMap } from '../systems/world/map';
+import { buildLevelTextures } from '../assets/build';
+import type { PlayableCharacterKey, SpriteKey } from '../assets/manifest';
+import { OCCLUSION } from '../../config';
+import { hash2 } from '../util/rng';
+import type { Entity } from '../../entities/entity';
+import { PropEntity } from '../../entities/prop';
+import { Zampano } from '../../entities/zampano';
+import { Camera } from './camera';
+import { compareDepth, occludes, rectsOverlap, type Rect } from '../math/depth';
+import { gridToScreen, gridVecToScreen } from '../math/projection';
+import type { LevelData, Palette } from '../../systems/world/level';
+import { GameMap } from '../../systems/world/map';
 import { MapRenderer } from './mapRenderer';
-import { Ground, PROP_SPRITE, type PropKind } from '../systems/world/tiles';
-import type { FloorDesign } from '../core/assets/environment';
+import { Ground, PROP_SPRITE, type PropKind } from '../../systems/world/tiles';
+import type { FloorDesign } from '../assets/environment';
 
 export interface WorldOptions {
   /** Optional visual floor composition; never changes runtime ground or collision. */

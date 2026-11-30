@@ -1,4 +1,4 @@
-import type { LevelDef } from '../systems/world/level';
+import type { LevelDef } from '../../systems/world/level';
 
 interface Point {
   x: number;

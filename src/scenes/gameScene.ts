@@ -9,7 +9,7 @@ import { MagnetRings } from '../entities/effects/magnetRings';
 import type { Zampano } from '../entities/zampano';
 import type { Entity } from '../entities/entity';
 import { GameFx } from '../fx/gameFx';
-import type { Camera } from '../iso/camera';
+import type { Camera } from '../core/stage/camera';
 import { gridVecToScreen } from '../core/math/projection';
 import { clampLives, livesSpeed } from '../systems/greenZone/lives';
 import { Ambush } from '../systems/greenZone/ambush';
@@ -23,7 +23,7 @@ import { TouchControls } from '../ui/touchControls';
 import { loadLevel, type LevelDef } from '../systems/world/level';
 import type { GameMap } from '../systems/world/map';
 import { Ground } from '../systems/world/tiles';
-import { World } from '../world/world';
+import { World } from '../core/stage/world';
 
 /** Callbacks the scene flow (title → briefing → game → end) plugs in. */
 export interface GameSceneHooks {

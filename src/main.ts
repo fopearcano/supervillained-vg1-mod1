@@ -3,7 +3,7 @@ import { buildGlobalTextures, ensureCharacters } from './core/assets/build';
 import { Game } from './core/app/game';
 import { loadSettings } from './core/state/settings';
 import { chosenArtBank, environmentDiagnostics } from './core/assets/environment';
-import { levelByNumber } from './levels';
+import { levelByNumber } from './content/levels';
 import { Flow } from './scenes/flow';
 import { SpriteViewerScene } from './scenes/spriteViewerScene';
 import { PLAY_AS, type CharacterKey } from './core/assets/manifest';
@@ -12,7 +12,7 @@ import { loadTitleArt } from './core/assets/titleArt';
 import { titleFrames } from './core/assets/titleAnim';
 import { TITLE } from './config';
 import { dirFromGridVector } from './core/math/projection';
-import { CHAPTERS } from './campaign/chapters';
+import { CHAPTERS } from './content/campaign/chapters';
 import { DEFAULT_POLICY } from './story/autopilot';
 
 async function boot(): Promise<void> {

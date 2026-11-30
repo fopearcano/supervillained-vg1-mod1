@@ -1,7 +1,7 @@
 /** The saved story at a glance (for COUCH): pure. */
 import { type Ability, type CampaignState, type Ending, type MeterKey } from './model';
 import { ending, isComplete } from './rules';
-import type { ChapterDef } from '../../campaign/types';
+import type { ChapterDef } from '../../content/campaign/types';
 
 /** What the COUCH card shows about a saved story (pure: from the state and the chapters). */
 export interface ProgressSummary {

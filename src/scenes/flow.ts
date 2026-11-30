@@ -3,7 +3,7 @@ import type { Game } from '../core/app/game';
 import type { Scene } from '../core/scene/scene';
 import { nextLevel, nextTextSpeed } from '../core/state/settings';
 import { saveRecord } from '../core/state/records';
-import { LEVELS, levelByNumber } from '../levels';
+import { LEVELS, levelByNumber } from '../content/levels';
 import { finalHealth, starBonus, starsFromHealth, timeBonus } from '../systems/greenZone/scoring';
 import type { LevelDef } from '../systems/world/level';
 import { bindGameAudio } from '../fx/gameAudio';

@@ -1,9 +1,9 @@
-import { CHAPTERS } from '../campaign/chapters';
+import { CHAPTERS } from '../content/campaign/chapters';
 import { applyEffects, ending, isComplete, markComplete } from '../systems/campaign/rules';
 import { beginAttempt, keepAttemptTime, loadCampaign, resetCampaign, saveCampaign } from '../core/state/campaignSave';
 import { endingNotes } from '../content/campaign/endings';
 import { type CampaignState } from '../systems/campaign/model';
-import type { ChapterDef, SubLevelDef } from '../campaign/types';
+import type { ChapterDef, SubLevelDef } from '../content/campaign/types';
 import type { PlayAs } from '../core/assets/manifest';
 import type { Game } from '../core/app/game';
 import { nextTextSpeed } from '../core/state/settings';

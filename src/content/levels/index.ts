@@ -1,4 +1,4 @@
-import type { LevelDef } from '../systems/world/level';
+import type { LevelDef } from '../../systems/world/level';
 import { LEVEL_1 } from './level1';
 
 /** Ordered list of playable levels. Add new levels here. */

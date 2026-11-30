@@ -1,5 +1,5 @@
-import { CAMERA, FX } from '../config';
-import type { Rect } from '../core/math/depth';
+import { CAMERA, FX } from '../../config';
+import type { Rect } from '../math/depth';
 
 /**
  * 2D camera in screen space. Follows a target with exponential smoothing (a slight lag, like

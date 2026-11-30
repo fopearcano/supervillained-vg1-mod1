@@ -3,7 +3,7 @@ import type { Emitter } from '../core/util/emitter';
 import type { GameEvents } from '../systems/greenZone/events';
 import { AMBUSH, FX } from '../config';
 import type { Zampano } from '../entities/zampano';
-import type { Camera } from '../iso/camera';
+import type { Camera } from '../core/stage/camera';
 import { BARK } from '../config';
 import { dirToGridVector, dirToScreenVector, gridToScreen, type Dir8 } from '../core/math/projection';
 import { BarkWaves } from '../entities/effects/barkWaves';

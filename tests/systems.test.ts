@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BLADDER, DIGESTION, ENERGY, HUNGER, SCORE, TREAT, ZONE } from '../src/config';
-import { GREEN_ZONE_ROAD, LEVEL_1 } from '../src/levels/level1';
+import { GREEN_ZONE_ROAD, LEVEL_1 } from '../src/content/levels/level1';
 import { Bladder, Digestion, Energy, Hunger } from '../src/systems/player/needs';
 import { groupShape, placeTreats, treatGroups } from '../src/systems/greenZone/placement';
 import { finalHealth, formatScore, formatTime, starBonus, starsFromHealth, timeBonus } from '../src/systems/greenZone/scoring';

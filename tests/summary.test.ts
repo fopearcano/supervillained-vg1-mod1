@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { CHAPTERS } from '../src/campaign/chapters';
+import { CHAPTERS } from '../src/content/campaign/chapters';
 import { loadCampaign, saveCampaign } from '../src/core/state/campaignSave';
 import { markComplete, newCampaign } from '../src/systems/campaign/rules';
 import { formatPlayTime, formatSavedAt } from '../src/ui/text/format';

@@ -1,9 +1,9 @@
-import { STORY } from '../../config';
-import type { Point } from '../../entities/actor';
-import { RumourGame, mini } from '../../story/minigames';
-import { ask, call, card, move, say, stage } from '../../story/steps';
-import { walk, type Pickup } from '../../story/walk';
-import { C } from '../../ui/retro';
+import { STORY } from '../../../config';
+import type { Point } from '../../../entities/actor';
+import { RumourGame, mini } from '../../../story/minigames';
+import { ask, call, card, move, say, stage } from '../../../story/steps';
+import { walk, type Pickup } from '../../../story/walk';
+import { C } from '../../../ui/retro';
 import { CHAPTER_TITLES } from '../titles';
 import type { ChapterDef } from '../types';
 import { followLeader } from './helpers';

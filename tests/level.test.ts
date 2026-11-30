@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { LEVELS } from '../src/levels';
+import { LEVELS } from '../src/content/levels';
 import { LevelFormatError, loadLevel, parseAsciiMap } from '../src/systems/world/level';
 import { GameMap } from '../src/systems/world/map';
 import { Ground } from '../src/systems/world/tiles';

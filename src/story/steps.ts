@@ -7,7 +7,7 @@ import type { Autopilot } from './autopilot';
 import type { Actor, Behavior, Point, Who } from '../entities/actor';
 import type { Dir8 } from '../core/math/projection';
 import { C } from '../ui/retro';
-import type { MapKey } from './maps';
+import type { MapKey } from '../content/maps/storyMaps';
 import type { Step, StepStatus } from './step';
 import type { StageOptions, StoryScene } from './storyScene';
 import { playDialogueGesture } from '../systems/story/dialogueGestures';

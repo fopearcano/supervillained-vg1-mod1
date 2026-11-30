@@ -1,10 +1,10 @@
-import { STORY } from '../../config';
-import { carry, dropCarried } from '../../story/carry';
-import { LaddersGame, LetterGame, mini } from '../../story/minigames';
-import { ask, call, card, fx, say, stage } from '../../story/steps';
-import { walk } from '../../story/walk';
-import { C } from '../../ui/retro';
-import { dreamSkin } from '../../systems/campaign/costumes';
+import { STORY } from '../../../config';
+import { carry, dropCarried } from '../../../story/carry';
+import { LaddersGame, LetterGame, mini } from '../../../story/minigames';
+import { ask, call, card, fx, say, stage } from '../../../story/steps';
+import { walk } from '../../../story/walk';
+import { C } from '../../../ui/retro';
+import { dreamSkin } from '../../../systems/campaign/costumes';
 import { CHAPTER_TITLES } from '../titles';
 import type { ChapterDef } from '../types';
 import { distTo, followLeader } from './helpers';

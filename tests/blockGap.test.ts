@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { blockGap } from '../src/campaign/chapters/helpers';
+import { blockGap } from '../src/content/campaign/chapters/helpers';
 import { STORY } from '../src/config';
 import type { StoryScene } from '../src/story/storyScene';
 
