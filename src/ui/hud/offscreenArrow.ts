@@ -48,10 +48,11 @@ export class OffscreenArrow extends Container {
   /**
    * Points at the target at screen point `s` (world pixels): `cam` is the camera's centre, `w` x
    * `h` the view, `slit` the visor's slit while the visor is down (null otherwise), `near` true
-   * when he is next to the target (its name is not needed over it then). A target he cannot see
-   * gets the arrow (steady) with its name beside it; a target in view gets its name above it.
+   * when he is next to the target (its name is not needed over it then), `top` how tall the target
+   * stands (px; 0 for a place on the ground). A target he cannot see gets the arrow (steady) with
+   * its name beside it; a target in view gets its name above it.
    */
-  pointAt(s: { readonly x: number; readonly y: number }, cam: { readonly x: number; readonly y: number }, w: number, h: number, slit: PointerSlit | null, near: boolean): void {
+  pointAt(s: { readonly x: number; readonly y: number }, cam: { readonly x: number; readonly y: number }, w: number, h: number, slit: PointerSlit | null, near: boolean, top = 0): void {
     const p = goalPointer(s.x - (cam.x - w / 2), s.y - (cam.y - h / 2), w, h, slit);
     if (!p.seen) {
       const at = (a: number) => [p.x + Math.cos(a) * SIZE, p.y + Math.sin(a) * SIZE];
@@ -62,7 +63,7 @@ export class OffscreenArrow extends Container {
     } else if (near) return;
     const c = this.caption;
     if (!c || !this.captionText) return;
-    const at = captionCentre(p, c.textWidth, c.textHeight, w, h);
+    const at = captionCentre(p, c.textWidth, c.textHeight, w, h, top);
     c.position.set(at.x, at.y);
     c.visible = true;
   }
