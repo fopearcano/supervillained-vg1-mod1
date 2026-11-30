@@ -1,13 +1,14 @@
 import { Container } from 'pixi.js';
 import type { Emitter } from '../../util/emitter';
 import type { GameEvents } from '../../../systems/greenZone/events';
-import { AMBUSH, DIGESTION, FX } from '../../../config';
+import { AMBUSH, FX } from '../../../config';
 import type { Zampano } from '../../../entities/zampano';
 import type { Camera } from '../../stage/camera';
 import { BARK } from '../../../config';
 import { dirToGridVector, dirToScreenVector, gridToScreen, type Dir8 } from '../../math/projection';
 import { BarkWaves } from '../../../entities/effects/barkWaves';
 import { DigestionBubble } from '../../../entities/effects/digestionBubble';
+import { HideMarker } from '../../../entities/effects/hideMarker';
 import { RingLayer } from '../../../entities/effects/ringLayer';
 import { C } from '../../../ui/widgets/retro';
 import { Particles } from '../../../entities/effects/particles';
@@ -33,6 +34,8 @@ export class GameFx {
   private readonly rings = new RingLayer();
   private readonly waves = new BarkWaves();
   private readonly bubble: DigestionBubble;
+  /** The rings on hideSpot during the warning (over the props and characters). */
+  private readonly hideMarker = new HideMarker();
   private time = 0;
   private streamTimer = 0;
   private stepTimer = 0;
@@ -40,7 +43,6 @@ export class GameFx {
   terrainAt: (x: number, y: number) => 'water' | 'bush' | 'tall' | 'ground' = () => 'ground';
   /** Where to hide the coming poop (grid: a bush or tall grass), pulsing while the warning lasts. */
   hideSpot: { x: number; y: number } | null = null;
-  private hideTimer = 0;
 
   constructor(
     events: Emitter<GameEvents>,
@@ -49,7 +51,7 @@ export class GameFx {
     private readonly bubbleState: () => number,
   ) {
     this.below.addChild(this.rings);
-    this.above.addChild(this.particles.root, this.popups.root, this.voices.root);
+    this.above.addChild(this.hideMarker, this.particles.root, this.popups.root, this.voices.root);
     this.bubble = new DigestionBubble();
     this.above.addChild(this.bubble);
     // The waves were appended to `above` after the bubble: they keep that place, in their layer.
@@ -285,14 +287,7 @@ export class GameFx {
     // Bark sound waves `)))` travelling in the facing direction.
     this.waves.update(dt);
     // While the poop warning lasts: rings on the nearest hiding place (a bush or tall grass).
-    if (this.hideSpot && this.bubbleState() > 0) {
-      this.hideTimer -= dt;
-      if (this.hideTimer <= 0) {
-        this.hideTimer = DIGESTION.HIDE_PULSE;
-        const g = gridToScreen(this.hideSpot.x, this.hideSpot.y);
-        this.rings.add({ x: g.x, y: g.y, radius: 1.1, t: 0, dur: 0.6, color: 0x7aff4a });
-      }
-    } else this.hideTimer = 0;
+    this.hideMarker.update(dt, this.hideSpot, this.bubbleState() > 0);
     // Rings: iso ellipses expanding to the cleaned radius (grid circle → screen ellipse).
     this.rings.update(dt);
     // Digestion warning bubble above Zampanò's head.

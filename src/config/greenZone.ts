@@ -76,6 +76,13 @@ export const DIGESTION = {
   HIDE_SEARCH: 10,
   /** Seconds between two of those rings. */
   HIDE_PULSE: 0.45,
+  /**
+   * Each ring grows to HIDE_RADIUS tiles in HIDE_RING_TIME s, HIDE_RING_WIDTH px wide (over the
+   * props and characters: entities/effects/hideMarker.ts).
+   */
+  HIDE_RADIUS: 1.1,
+  HIDE_RING_TIME: 0.6,
+  HIDE_RING_WIDTH: 2,
 } as const;
 
 /** Pollution footprint of a poop, by surface. Radius in tiles, strength = dirt at the center. */
