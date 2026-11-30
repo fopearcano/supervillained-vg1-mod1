@@ -101,7 +101,7 @@ the mini-game controllers and `ButtonPicker` are plain classes holding a `root`.
   `titleAnim.ts` (the title portrait: the animated GIF decoded with `ImageDecoder`), `fonts/`.
 - `core/stage/` — `world.ts` (the shared isometric stage: map + renderer + layers + camera +
   entities, used by the Green Zone and by story stages), `mapRenderer.ts` (chunked ground sprites +
-  pollution overlays), `camera.ts`.
+  pollution overlays), `camera.ts` (the view is rounded relative to the character it follows).
 - `core/math/` — `projection.ts` (grid↔screen, 8 directions), `depth.ts` (painter's sort,
   occlusion). `core/util/` — `rng.ts`, `emitter.ts` (typed events), `color.ts`.
 - `core/flow/` — `flow.ts` (title → new game / continue / options / quit; plays the 1.0 walk for the
@@ -110,14 +110,14 @@ the mini-game controllers and `ButtonPicker` are plain classes holding a `root`.
   is finished or skipped; RESTART SCENE / QUIT TO TITLE keep only its play time), `greenZone/`
   (`greenZoneScene.ts`: the Green Zone walk, class `GameScene`; `greenZoneFx.ts`, `greenZoneAudio.ts`).
 - `systems/` — gameplay rules as small, mostly pure classes (unit-tested): `world/` (`tiles.ts`,
-  `level.ts` level types + ASCII parser + `loadLevel`, `map.ts` collision, pollution, zone health,
-  BFS distances), `greenZone/` (the walk's `rules.ts`, `threats.ts`, `scoring.ts`, `lives.ts`,
-  `placement.ts`, `events.ts`; the band's ambush: `ambushLogic.ts` (a pure sequence),
+  `level.ts` level types + ASCII parser + `loadLevel`, `map.ts` collision (`moveCircle` per axis for
+  scripted characters, `slideCircle` push-out for Zampanò), pollution, zone health, BFS distances), `greenZone/` (the walk's `rules.ts`, `threats.ts`, `scoring.ts`, `lives.ts`,
+  `placement.ts`, `events.ts`, `hideSpot.ts`; the band's ambush: `ambushLogic.ts` (a pure sequence),
   `ambushEntry.ts` (where they rush in from) and `ambush.ts` (Bagnaskiz, Jack and Watson as
   `Actor`s: voices from off-screen, a big NOW!, the rush, the fright, their poop); who and the lines
   are level data (`events.ambush`), timings `AMBUSH`), `player/needs.ts`, `combat/` (BARK / SWORD /
   SHIELD rules; numbers in `COMBAT`), `story/` (`dialogueGestures.ts`, `visorSlit.ts`,
-  `headGearPose.ts`), `campaign/` (`model.ts` the campaign state, version 2; `rules.ts` meters,
+  `headGearPose.ts`, `goalPointer.ts`: where the walk's goal pointer and name go), `campaign/` (`model.ts` the campaign state, version 2; `rules.ts` meters,
   costs, `fadeCommozione`, `graceTier`, the ending; `costumes.ts`; `progression.ts` the saved story
   at a glance for COUCH).
 - `entities/` — `entity.ts` (`Entity extends Container`: grid position, interpolation, `cullBox`,
@@ -129,7 +129,8 @@ the mini-game controllers and `ButtonPicker` are plain classes holding a `root`.
   marker), `markers/` (the walks' sight cones, goal rings, flames, combat rings and marks).
 - `ui/` — `widgets/` (`menu.ts`, `menuButton.ts`, `overlay.ts` the overlay scene base, `paperCard.ts`,
   `retro.ts` paint helpers, `logo.ts`), `hud/` (`greenZoneHud.ts`, `radar.ts`, `hungerBar.ts`,
-  `attackBanner.ts`, `noticeStack.ts`, `offscreenArrow.ts`), `touch/` (`touchControls.ts`: the action
+  `attackBanner.ts` (also the Green Zone's one-time tips), `noticeStack.ts`, `offscreenArrow.ts`: the
+  walk's goal pointer, arrow + goal name), `touch/` (`touchControls.ts`: the action
   button's modes, the switcher, gesture hints, left-hand mirror), `effects/` (`discoLights.ts` the
   title's lights on the music's beat, `shout.ts` the NOW!, `screenOverlay.ts`, `visorOverlay.ts`),
   `story/` (`speakers.ts`, `dialogueBox.ts` + choice wheel, `cardLayer.ts`, `storyHud.ts`),
@@ -140,7 +141,8 @@ the mini-game controllers and `ButtonPicker` are plain classes holding a `root`.
 - `story/` — the story engine: `engine/` (`step.ts` the Step interface and `ResumeStep`,
   `storyScene.ts`: runs a script over a World stage), `steps/` (the script vocabulary: `dialogue.ts`
   say, ask, prof; `card.ts`; `stage.ts` stage, actor, move, face, skin, emote; `control.ts` call,
-  fx, wait, branch, objective; `effects.ts` sound, shake, flash; `headGear.ts`; `carry.ts`), `walk/`
+  fx, wait, branch, objective; `effects.ts` sound, shake, flash; `headGear.ts`; `carry.ts`;
+  `cardTiming.ts`: a long card's reading time, `STORY.CARD_READ`), `walk/`
   (`walkStep.ts`: the dream walk: reach, pickups, sight cones, pace/nerve, thirst, scramble, fire;
   `combat.ts`: `walk({ fight })` makes foes swing back), `minigames/` (the games' rules and glue;
   their views are in ui/minigames), `pilot/autopilot.ts` (automated player: steps and mini-games

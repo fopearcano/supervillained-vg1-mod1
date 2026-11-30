@@ -33,7 +33,8 @@ these files): it checks the harness itself. It must pass before any baseline mea
 - **Same machine.** The captures come from the browser's software WebGL. Another machine (or a
   new Chromium) can round a few pixels differently: there, run `prove`, then `record` at the same
   commit before any `check`. The playtest and save locks do not depend on the machine.
-- **Never edit `src/` while a lock runs** (the dev server reloads the page).
+- **Never edit `src/` while a lock runs** (the dev server reloads the page). Two runs side by side need
+  different ports (`SV_LOCK_PORT`, 40 apart); avoid Chromium's unsafe ports (6000, 6566, 6665-6669, 6697).
 - **A recipe is part of its baseline.** Changing a step count or an input in
   `scripts/lockCaptures.mjs` changes its shots: record them again at the same commit
   (`npm run lock -- record pixels --only <id>`), never together with a change in `src/`.

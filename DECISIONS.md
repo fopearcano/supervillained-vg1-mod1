@@ -1562,3 +1562,58 @@ wall-clock time between the scripts' waits, and textures arrived whenever their 
   line, so those flames asked for `flame_-1`..`flame_-3` (missing textures) whenever the 7.5 fire
   spread there (the "random" choices run, every time). The remainder is now taken positive. Fixed
   before the baselines were recorded.
+
+## Gameplay pass 1: feel, controls, reading time, wayfinding, the Green Zone loop
+
+After the restructure the owner asked for gameplay first and left the choice to us. Four
+investigations measured the game in the stepped harness (movement and controls feel, the Green
+Zone walk, the Level 1-2 walks, the phone controls); a judge chose eight changes that respect the
+owner's constraints (no combat or mini-game work, no story text or scene changes before the
+owner's Level 1 rewrite). Each was measured before and after; the campaign stays winnable.
+
+1. **The dog no longer shimmers on screen while walking.** The sprite and the lagging camera were
+   rounded to whole pixels separately, so he jumped back and forth by a pixel (18-55 reversals in
+   89 frames of walking). The view is now rounded relative to the character it follows
+   (`Camera.viewOrigin(alpha, anchor)`, `Entity.screenPoint`): 0-2 reversals. An axis held by the
+   map bounds is rounded on its own. Drawing only.
+2. **A thumb held through a card or a line drives him again.** Cut-ins switched the joystick off and
+   only a new touch switched it on, so a player who kept his thumb down after a pickup card stood
+   still. `PointerDevice.resumeHeld()` wakes the held joystick when the controls come back; the
+   pause, a lifted thumb, lost focus and the autopilot's override still keep it off.
+3. **The phone controls offer only what works.** The gesture hints and streak show SWORD and SHIELD
+   only once he is a knight (never in the Green Zone or Level 1), SWITCH only with the switcher, RUN
+   only where RUN is shown; the "NO SWORD/SHIELD YET" notice only in Level 2. A walk whose own
+   action is a bark (the bucket in 1.1, the helm in 2.1) has one mode, so no BARK/BARK switcher.
+   The Briefing's touch hint follows CONTROLS (hand, RUN mode), at most 23 letters a line.
+4. **Cards stay up long enough to read** (`STORY.CARD_READ`): a timed card of 60+ characters lasts
+   at least 0.8 s + characters / 17, with the blinking TAP, and past 6 s it waits for a tap; shorter
+   cards keep their scripted time. 124 timed cards: 65 unchanged, 34 longer, 25 wait for a tap (the
+   2.3 control tutorials, three of 1.2's lecture scraps, KNOCKED DOWN). The autopilot still taps.
+5. **The walks show where to go** (`STORY.GOAL_POINTER`, `systems/story/goalPointer.ts`): the goal's
+   name (or the nearest spot's or shard's) above it when in view and he is more than 2.5 tiles
+   away, or beside the arrow when off-screen; the arrow is steady, outlined and kept between y 80
+   and h-150, clear of RUN and the gesture hints; under the visor a target behind a band is pointed
+   at from the slit's edge. The scripts had always named their goals; nothing drew the names.
+6. **Green Zone hunger matters again.** "Not eating at all still loses a life" had stopped holding on
+   the 122-tile road (eating nothing ended at +17 hunger). Now `HUNGER.START` 70, drains 1.6 / 3.6 /
+   6.1 (idle / walk / run) and `TREAT.HUNGER` 6: eating nothing loses a life at about 21 s; the road
+   walker dips to 39 (was 74). The digestion warning counts down only while he can move, so the
+   band's fright no longer eats it (`Rules`: `digestion.update(player.controllable ? dt : 0)`).
+7. **The Green Zone teaches its loop on screen**: one-time tips on the banner's hint line
+   (`FX.TIP_TIME` 3 s), a green ring pulsing on the nearest bush or tall grass while a poop is
+   coming (`DIGESTION.HIDE_SEARCH` 10, `HIDE_PULSE` 0.45; `systems/greenZone/hideSpot.ts`),
+   "POLLUTION SURGE!" kept inside the view, one bone popup at a time, and the star row blinking when
+   the stars change (`FX.STAR_FLASH` 0.9).
+8. **He rounds wall corners instead of stopping dead.** Per-axis collision stopped him on corners
+   that jut out (49.5 % of corner contacts in the Green Zone, 4.8 % now) and let him through a hedge
+   gap in 55 % of rough tries (79 % now). Zampanò alone uses the push-out `GameMap.slideCircle`
+   (`PLAYER.COLLISION_PASSES` 4); actors, critters and the head gear keep `moveCircle`, so the
+   scripted paths do not change. A square beyond a side that faces another blocked square is
+   skipped, so a wall of many tiles slides like one wall.
+
+The config lock and the baselines were recorded again after the pass (the only intended changes:
+the playtest's paths through item 8, the Green Zone's HUD and tips, the story captures' pointer and
+switcher). Deferred with reasons (in BACKLOG.md): animating from the actual motion, a wider sideways
+look-ahead, facing hysteresis, the ambush timings, surge stains as cleaning targets, the ball's
+magnet, the resting ghost joystick, confirmations on RESTART / SKIP SCENE, and the Level 1 scene
+fixes that wait for the owner's rewrite.
