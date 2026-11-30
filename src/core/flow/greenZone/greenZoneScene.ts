@@ -26,6 +26,9 @@ import type { GameMap } from '../../../systems/world/map';
 import { Ground } from '../../../systems/world/tiles';
 import { World } from '../../stage/world';
 
+/** The faint's tip (HUNGER.FAINT: he is slower). */
+const FAINT_TIP = 'TOO HUNGRY: SLOWER!';
+
 /** Callbacks the scene flow (title → briefing → game → end) plugs in. */
 export interface GameSceneHooks {
   onComplete?(scene: GameScene): void;
@@ -118,7 +121,7 @@ export class GameScene implements Scene {
     });
     this.events.on('peeEmpty', () => this.tip('drink', 'DRINK TO REFILL PEE!'));
     // A life lost refills hunger halfway: the faint is over, the next one is told again.
-    this.events.on('lifeLost', () => this.tipsShown.delete('faint'));
+    this.events.on('lifeLost', () => this.faintOver());
 
     this.events.on('levelComplete', () => {
       this.controls.setEnabled(false);
@@ -132,6 +135,14 @@ export class GameScene implements Scene {
   }
 
   /** Queues a tip for the banner's hint line, once per walk for each `id`. */
+  /**
+   * The faint is over (fed out of the hungry band, or a life lost): the next one is told again,
+   * and the tip is taken back if an attack has kept it waiting until now.
+   */
+  private faintOver(): void {
+    if (this.tipsShown.delete('faint')) this.banner.dropTip(FAINT_TIP);
+  }
+
   private tip(id: string, text: string): void {
     if (this.tipsShown.has(id)) return;
     this.tipsShown.add(id);
@@ -201,8 +212,8 @@ export class GameScene implements Scene {
         // Faint (slower): told once per faint. A faint ends when he is fed out of the hungry band
         // or loses a life (lifeLost, in the constructor), not when one treat lifts him just over
         // the faint line: he would fall back below it within seconds, and the tip would repeat.
-        if (hunger.faint) this.tip('faint', 'TOO HUNGRY: SLOWER!');
-        else if (!hunger.hungry) this.tipsShown.delete('faint');
+        if (hunger.faint) this.tip('faint', FAINT_TIP);
+        else if (!hunger.hungry) this.faintOver();
       }
     } else {
       this.player.setIntent(0, 0);

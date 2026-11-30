@@ -134,7 +134,10 @@ export class Hud extends Container {
     this.level.position.set(w - M - lvlW / 2, timeY + 4);
     this.score.position.set(M + 2, timeY - 12);
     this.zone.position.set(w - M - 1, timeY - 12);
-    this.radar.setCenter(M + RADAR_R + 2, timeY - 16 - RADAR_R);
+    // Clear of the buttons: bottom left for the right hand, bottom right when they are mirrored
+    // to the left (CONTROLS > HAND), where BARK would cover it.
+    const radarX = this.input.leftHanded ? w - M - RADAR_R - 2 : M + RADAR_R + 2;
+    this.radar.setCenter(radarX, timeY - 16 - RADAR_R);
     this.lastStars = -1;
   }
 

@@ -1,14 +1,12 @@
 /** The Green Zone walk (1.0): needs, treats, pollution, lives, score, critters, the attack and the band's ambush. */
 
 /**
- * The hunger meter's timeline, in seconds at a walk from a full meter: SATED_TIME until he is
- * hungry (the bar blinks, EAT TREATS!, slower stamina recovery: ENERGY.HUNGRY_RECOVERY), then
- * HUNGRY_TIME more until he starves (a life lost). In the last FAINT_TIME of it he is faint: his
- * speed, walking or running, is multiplied by FAINT_SPEED. HUNGER's rates and thresholds are
- * derived from these. Running drains faster (RUN_DRAIN_RATIO, the same hunger a tile), so the
- * seconds are shorter for a dog that runs: with the stick held at a full push (RUN whenever the
- * ENERGY meter allows, about 2/3 of the time) he is hungry at about 19 s, faint at 34 s and
- * starves at 41 s.
+ * The hunger meter's timeline (the owner's numbers), in seconds from a full meter while he moves,
+ * walking or running alike: SATED_TIME until he is hungry (the bar blinks, EAT TREATS!, slower
+ * stamina recovery: ENERGY.HUNGRY_RECOVERY), then HUNGRY_TIME more until he starves (a life lost).
+ * In the last FAINT_TIME of it he is faint: his speed, walking or running, is multiplied by
+ * FAINT_SPEED. HUNGER's rates and thresholds are derived from these. Standing still lasts longer
+ * (IDLE_DRAIN_RATIO).
  */
 const HUNGER_TIMES = {
   MAX: 100,
@@ -17,15 +15,17 @@ const HUNGER_TIMES = {
   FAINT_TIME: 10,
   /** His speed while faint: a factor on the others (the lives' cost, the terrain), never instead of them. */
   FAINT_SPEED: 0.7,
-  /**
-   * Drain standing and running as a share of the walk's, as they were (1.6 and 6.1 to 3.6 a
-   * second): scaled with PLAYER speeds, so a tile costs the same hunger walked or run.
-   */
+  /** Drain standing still as a share of moving, as it was (1.6 to 3.6 a second): a resting dog lasts 135 s. */
   IDLE_DRAIN_RATIO: 1.6 / 3.6,
-  RUN_DRAIN_RATIO: 6.1 / 3.6,
+  /**
+   * Drain running as a share of walking. It was 6.1 / 3.6 (the same hunger a tile, so a run cost
+   * more a second); 1 since the owner's 60 s: with RUN by the stick, the default, a full push runs
+   * whenever the ENERGY meter allows (about 2/3 of the time), and the 30 + 30 s came out as 19 + 22.
+   */
+  RUN_DRAIN_RATIO: 1,
 } as const;
 
-/** Seconds at a walk from full to starving. */
+/** Seconds moving from full to starving. */
 const STARVE_TIME = HUNGER_TIMES.SATED_TIME + HUNGER_TIMES.HUNGRY_TIME;
 const HUNGER_DRAIN_WALK = HUNGER_TIMES.MAX / STARVE_TIME;
 
@@ -33,15 +33,15 @@ export const HUNGER = {
   ...HUNGER_TIMES,
   /** He starts full. */
   START: HUNGER_TIMES.MAX,
-  /** Drain per second by activity: 1.67 at a walk (100 / 60), 0.74 standing, 2.82 running. */
+  /** Drain per second by activity: 1.67 walking or running (100 / 60), 0.74 standing. */
   DRAIN_IDLE: HUNGER_DRAIN_WALK * HUNGER_TIMES.IDLE_DRAIN_RATIO,
   DRAIN_WALK: HUNGER_DRAIN_WALK,
   DRAIN_RUN: HUNGER_DRAIN_WALK * HUNGER_TIMES.RUN_DRAIN_RATIO,
   /** Hunger restored after losing a life: the bar refills halfway, which is the hungry threshold. */
   REFILL_ON_LIFE_LOST: HUNGER_TIMES.MAX / 2,
-  /** At or below this he is hungry: 50, HUNGRY_TIME at a walk before he starves. */
+  /** At or below this he is hungry: 50, HUNGRY_TIME moving before he starves. */
   LOW_WARNING: (HUNGER_TIMES.MAX * HUNGER_TIMES.HUNGRY_TIME) / STARVE_TIME,
-  /** At or below this he is faint (slower): 16.7, FAINT_TIME at a walk before he starves. */
+  /** At or below this he is faint (slower): 16.7, FAINT_TIME moving before he starves. */
   FAINT: (HUNGER_TIMES.MAX * HUNGER_TIMES.FAINT_TIME) / STARVE_TIME,
 } as const;
 
@@ -60,18 +60,38 @@ export const TREAT = {
   /**
    * Treats lie in groups, like the rings of a Sonic level (systems/greenZone/placement.ts): a shape is
    * drawn by weight, at one of its sizes (treats). A diamond is a square on the grid: 8 round
-   * its outline, or 5 (corners and middle).
+   * its outline, or 5 (corners and middle). An S is a trail standing upright on screen, along the
+   * walk (S_SLOPE, S_SPACING): 57 × 90 px at 9, 66 × 112 px at 11. It needs a long open stretch
+   * that way and does not always fit (then a smaller S, then a row): at weight 1.75 the Green
+   * Zone has 3 of its 34 groups (31 of its 160 treats), a few trails, not a third of the park.
    */
   GROUPS: [
     { shape: 'row', weight: 5, sizes: [3, 4, 5] },
     { shape: 'arc', weight: 3, sizes: [4, 5, 6] },
     { shape: 'circle', weight: 2, sizes: [6, 7, 8] },
     { shape: 'diamond', weight: 2, sizes: [5, 8] },
+    { shape: 's', weight: 1.75, sizes: [9, 11] },
   ],
+  /**
+   * An S trail is one wave of a sine along its axis, running at most this many degrees off it (on
+   * the ground), at its middle and at its two ends. Upright on screen its swing across is doubled
+   * and its length halved: at 45 it is about 3 wide for 5 high, the letter's proportions; at 58 it
+   * would already be as wide as high.
+   */
+  S_SLOPE: 45,
   /** The last treats of a level go one by one, alone, into the widest gaps left. */
   LONE: 6,
   /** Tiles between neighbouring treats of a group. */
   GROUP_SPACING: 0.9,
+  /**
+   * Tiles between neighbouring treats of an S trail, more than GROUP_SPACING: upright on screen an
+   * S runs straight up at its bends, where 0.9 tiles is only 10 px, less than a bone is high. At
+   * 1.2 a step in any direction keeps two bones apart (13 × 8 px, bobbing BOB): straight up it is
+   * 13.6 px, and an S's bones are 1.5 px clear of each other at the least.
+   */
+  S_SPACING: 1.2,
+  /** Pixels a treat's bone bobs up and down over the ground (entities/items.ts). */
+  BOB: 3,
   /** Radius (tiles) of the circle an arc's treats sit on. */
   ARC_RADIUS: 2.2,
   /** Every treat of a group is at least this far (tiles) from every treat of another group. */
