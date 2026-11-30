@@ -257,3 +257,32 @@ describe('a thumb held through a cut-in drives him again (PointerDevice.resumeHe
     expect(input.joystick.active).toBe(false);
   });
 });
+
+describe('where the movement came from (Input.moveAnalog)', () => {
+  it('the joystick is analog; the keys and the autopilot are not', () => {
+    const { input } = keyboard();
+    Object.assign(input.joystick, { active: true, baseX: 50, baseY: 300, knobX: 62, knobY: 290 });
+    input.update(1 / 60);
+    expect(input.moveAnalog).toBe(true);
+    input.override = { x: 0.5, y: -0.5 };
+    input.update(1 / 60);
+    expect(input.moveAnalog).toBe(false);
+    input.override = null;
+    input.joystick.active = false;
+    input.update(1 / 60);
+    expect(input.moveAnalog).toBe(false);
+  });
+
+  it('a key held while the thumb is down wins, and is not analog', () => {
+    const on = new Map<string, (e: unknown) => void>();
+    vi.stubGlobal('window', { addEventListener: (type: string, fn: (e: unknown) => void) => on.set(type, fn) });
+    vi.stubGlobal('document', { addEventListener: () => {} });
+    const input = new Input();
+    input.attach({ addEventListener: () => {} } as unknown as HTMLElement, (x, y) => ({ x, y }));
+    Object.assign(input.joystick, { active: true, baseX: 50, baseY: 300, knobX: 62, knobY: 290 });
+    on.get('keydown')!({ code: 'ArrowUp', repeat: false, preventDefault: () => {} });
+    input.update(1 / 60);
+    expect(input.move.y).toBeLessThan(0);
+    expect(input.moveAnalog).toBe(false);
+  });
+});

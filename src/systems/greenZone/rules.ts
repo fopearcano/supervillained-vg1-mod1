@@ -94,7 +94,7 @@ export class Rules {
     if (input.consume('pee')) this.tryPee();
 
     player.energy.recovery = this.hunger.value <= HUNGER.LOW_WARNING ? ENERGY.HUNGRY_RECOVERY : 1;
-    player.setIntent(input.move.x, input.move.y, input.runHeld);
+    player.setIntent(input.move.x, input.move.y, input.runHeld, input.moveAnalog);
     player.updateMovement(dt, map);
     if (player.energyEvent === 'empty') this.world.events.emit('tired', { x: player.gx, y: player.gy });
 

@@ -293,7 +293,7 @@ class WalkStep implements Step {
       const s = Math.sin(this.scrambleAngle);
       [mx, my] = [mx * c - my * s, mx * s + my * c];
     }
-    p.setIntent(mx, my, input.runHeld);
+    p.setIntent(mx, my, input.runHeld, input.moveAnalog);
 
     // The action button does what its mode says; Space always does the scene's own action;
     // B / U / I and the gestures go straight to BARK / SWORD / SHIELD.

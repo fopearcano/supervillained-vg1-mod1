@@ -5,7 +5,7 @@ import { CHARACTERS, spriteName, type AnimName, type CharacterKey } from '../cor
 import { COMBAT, PLAYER } from '../config';
 import { Energy, type EnergyEvent } from '../systems/player/needs';
 import { aheadVector, facingVector, strideSpeed, type Travel } from '../systems/player/stride';
-import { dirFromGridVector, dirToGridVector, screenDirToGrid, type Dir8 } from '../core/math/projection';
+import { dirFromGridVector, dirFromGridVectorSticky, dirToGridVector, screenDirToGrid, type Dir8 } from '../core/math/projection';
 import type { GameMap } from '../systems/world/map';
 import { Ground } from '../systems/world/tiles';
 import { CharacterAnimator, Entity } from './entity';
@@ -88,6 +88,8 @@ export class Zampano extends Entity {
   private fetchDir = { x: 0, y: 0 };
   private intentX = 0;
   private intentY = 0;
+  /** The intent comes from a thumb on the joystick: his facing gets hysteresis (PLAYER.FACING_HYSTERESIS). */
+  private analogIntent = false;
   /** Seconds at rest (for seated idle and sniffing). */
   private idleTime = 0;
   /** What the step last wrote to his body: its squash scale and its tremble offset (px). */
@@ -156,12 +158,14 @@ export class Zampano extends Entity {
 
   /**
    * Movement intent from the joystick/keyboard, in SCREEN space (magnitude 0..1), and whether
-   * RUN is held. Scripted runs ('scripted') don't spend energy.
+   * RUN is held. Scripted runs ('scripted') don't spend energy. `analog`: it comes from a thumb on
+   * the joystick (Input.moveAnalog), whose wobble his facing ignores.
    */
-  setIntent(mx: number, my: number, run: boolean | 'scripted' = false): void {
+  setIntent(mx: number, my: number, run: boolean | 'scripted' = false, analog = false): void {
     this.intentX = mx;
     this.intentY = my;
     this.runWanted = run;
+    this.analogIntent = analog;
   }
 
   /** RUN would work now: not a walking-pace scene and not tired. */
@@ -275,7 +279,9 @@ export class Zampano extends Entity {
     // knocked back, nor behind a raised shield).
     if (this.state !== 'hurt' && !this.guarding && (this.state === 'fetch' || this.controllable)) {
       const f = facingVector(this.travel);
-      if (f) this.facing = dirFromGridVector(f.x, f.y, this.facing);
+      const H = PLAYER.FACING_HYSTERESIS;
+      if (f && this.analogIntent && this.controllable) this.facing = dirFromGridVectorSticky(f.x, f.y, this.facing, H.BAND, H.EXACT_CLEAR);
+      else if (f) this.facing = dirFromGridVector(f.x, f.y, this.facing);
     }
 
     this.updateAnimation(dt);

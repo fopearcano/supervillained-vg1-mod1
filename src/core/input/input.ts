@@ -19,6 +19,8 @@ import type { Action, Gesture, GestureAction, GestureEvent, JoystickState, Tap, 
  */
 export class Input implements KeySink, PointerHost {
   readonly move = { x: 0, y: 0 };
+  /** `move` came from the joystick (a thumb, analog) at the last update, not from keys or the autopilot. */
+  moveAnalog = false;
   readonly joystick: JoystickState = { active: false, baseX: 0, baseY: 0, knobX: 0, knobY: 0 };
   /** Where the floating joystick may appear (logical px). */
   joystickZone = { x: 0, y: 0, w: 0, h: 0 };
@@ -112,6 +114,7 @@ export class Input implements KeySink, PointerHost {
   update(dt: number): void {
     this.now += dt;
     for (const [a, t] of this.pending) if (this.now - t > INPUT.ACTION_TTL) this.pending.delete(a);
+    this.moveAnalog = false;
     if (this.override) {
       this.move.x = this.override.x;
       this.move.y = this.override.y;
@@ -122,7 +125,10 @@ export class Input implements KeySink, PointerHost {
     // Keyboard vector
     if (this.keyboard.vector(this.move)) return;
     // Joystick vector
-    if (joystickVector(this.joystick, this.move)) return;
+    if (joystickVector(this.joystick, this.move)) {
+      this.moveAnalog = true;
+      return;
+    }
     this.move.x = 0;
     this.move.y = 0;
   }

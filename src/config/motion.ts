@@ -43,6 +43,15 @@ export const PLAYER = {
    * he is knocked back faster than this (tiles/s).
    */
   FACE_SLIDE_MAX_KNOCK: 0.5,
+  /**
+   * Facing hysteresis for the thumb (the joystick only: keys, the autopilot and scripts turn him
+   * exactly as before). Near the edge between two facings he keeps his facing until the stick is
+   * BAND radians past the edge, measured on the stick's own angle, so a wobbling thumb does not flip
+   * the sprite; on the side of an exact diagonal or axis the band stops EXACT_CLEAR short of it, so
+   * a stick held on a diagonal still turns him to it (core/math/projection.ts,
+   * dirFromGridVectorSticky).
+   */
+  FACING_HYSTERESIS: { BAND: (6 * Math.PI) / 180, EXACT_CLEAR: (1 * Math.PI) / 180 },
 } as const;
 
 /**

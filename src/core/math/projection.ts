@@ -84,6 +84,37 @@ export function dirFromGridVector(dgx: number, dgy: number, fallback: Dir8 = 'S'
   return dirFromScreenVector(s.x, s.y * 2, fallback);
 }
 
+/**
+ * dirFromGridVector with hysteresis, for a thumb on the joystick: near the edge between `current`
+ * and a neighbouring direction, `current` is kept until the vector is more than `band` radians past
+ * the edge, measured on the screen (the stick's own angle: a thumb wobbles the same few degrees
+ * whichever way it points). On the far side of the edge the band stops `exactClear` short of the
+ * nearest exact direction of the stick (a multiple of 45 degrees: the keyboard's diagonals and
+ * axes), so a vector held there always gets the facing dirFromGridVector gives it. Turning by more
+ * than one direction, or from a zero vector, is never held.
+ */
+export function dirFromGridVectorSticky(dgx: number, dgy: number, current: Dir8, band: number, exactClear = 0): Dir8 {
+  const plain = dirFromGridVector(dgx, dgy, current);
+  if (plain === current || band <= 0) return plain;
+  const ci = DIRS_BY_ANGLE.indexOf(current);
+  const turn = (DIRS_BY_ANGLE.indexOf(plain) - ci + 8) % 8;
+  if (turn !== 1 && turn !== 7) return plain;
+  const side = turn === 1 ? 1 : -1;
+  // The edge between the two: halfway on the ground plane, seen as an angle on the screen.
+  const g = (ci + side * 0.5) * (Math.PI / 4);
+  const edge = Math.atan2(Math.sin(g), 2 * Math.cos(g));
+  const s = gridVecToScreen(dgx, dgy);
+  const past = side * wrapAngle(Math.atan2(s.y, s.x) - edge);
+  const q = Math.PI / 4;
+  const exact = (side > 0 ? Math.ceil(edge / q) : Math.floor(edge / q)) * q;
+  return past > Math.min(band, Math.abs(exact - edge) - exactClear) ? plain : current;
+}
+
+/** An angle brought into [-PI, PI). */
+function wrapAngle(a: number): number {
+  return a - 2 * Math.PI * Math.floor((a + Math.PI) / (2 * Math.PI));
+}
+
 /** Unit screen-space vector of a facing direction. */
 export function dirToScreenVector(d: Dir8): Vec2 {
   return DIR_VECTORS[d];

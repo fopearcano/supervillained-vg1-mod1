@@ -4,6 +4,7 @@ import {
   TW,
   depthKey,
   dirFromGridVector,
+  dirFromGridVectorSticky,
   dirFromScreenVector,
   dirToGridVector,
   gridToScreen,
@@ -139,5 +140,69 @@ describe('diamond rasterization', () => {
 
   it('depth key grows toward the viewer', () => {
     expect(depthKey(2, 3)).toBeGreaterThan(depthKey(1, 3));
+  });
+});
+
+describe('facing hysteresis for the thumb (dirFromGridVectorSticky)', () => {
+  const deg = Math.PI / 180;
+  /** The grid vector a stick at `a` degrees above the screen's horizontal sends him along. */
+  const stick = (a: number) => screenDirToGrid(Math.cos(a * deg), -Math.sin(a * deg));
+  const sticky = (a: number, current: Parameters<typeof dirFromGridVectorSticky>[2], band = 6 * deg, clear = 1 * deg) => {
+    const g = stick(a);
+    return dirFromGridVectorSticky(g.x, g.y, current, band, clear);
+  };
+  /** The sector edges on the stick: N|NE at 50.4 degrees, NE|E at 11.7 (ground-plane sectors). */
+  const NNE = Math.atan(Math.tan(67.5 * deg) / 2) / deg;
+  const NEE = Math.atan(Math.tan(22.5 * deg) / 2) / deg;
+
+  it('the edges are where dirFromGridVector puts them', () => {
+    expect(NNE).toBeCloseTo(50.36, 2);
+    expect(NEE).toBeCloseTo(11.7, 1);
+    expect(dirFromGridVector(stick(NNE + 0.1).x, stick(NNE + 0.1).y)).toBe('N');
+    expect(dirFromGridVector(stick(NNE - 0.1).x, stick(NNE - 0.1).y)).toBe('NE');
+  });
+
+  it('keeps the facing a few degrees past an edge, switches beyond the band', () => {
+    // From NE, the thumb drifts past the N|NE edge toward N: held for 6 degrees.
+    expect(sticky(NNE + 2, 'NE')).toBe('NE');
+    expect(sticky(NNE + 5.5, 'NE')).toBe('NE');
+    expect(sticky(NNE + 7, 'NE')).toBe('N');
+    // From E, past the NE|E edge toward NE (no exact direction on that side within the band).
+    expect(sticky(NEE + 5.5, 'E')).toBe('E');
+    expect(sticky(NEE + 7, 'E')).toBe('NE');
+    // From NE toward E.
+    expect(sticky(NEE - 5.5, 'NE')).toBe('NE');
+    expect(sticky(NEE - 7, 'NE')).toBe('E');
+    // The same in the other quadrants (down-left: from SW past the S|SW edge toward S), and back.
+    expect(sticky(-(180 - NNE) + 2, 'SW')).toBe('SW');
+    expect(sticky(-(180 - NNE) + 7, 'SW')).toBe('S');
+    expect(sticky(-(180 - NNE) - 3, 'S')).toBe('S');
+    expect(sticky(-(180 - NNE) - 5, 'S')).toBe('SW');
+  });
+
+  it('inside a sector it is the plain facing', () => {
+    for (const d of DIRS8) {
+      const g = dirToGridVector(d);
+      for (const cur of DIRS8) expect(dirFromGridVectorSticky(g.x, g.y, cur, 6 * deg, 1 * deg)).toBe(d);
+    }
+  });
+
+  it('an exact diagonal or axis of the stick (the keyboard\'s) is never held, however wide the band', () => {
+    for (let k = 0; k < 8; k++) {
+      const a = k * 45;
+      const g = stick(a);
+      const plain = dirFromGridVector(g.x, g.y);
+      for (const cur of DIRS8) expect(dirFromGridVectorSticky(g.x, g.y, cur, 30 * deg, 1 * deg), `${a} from ${cur}`).toBe(plain);
+    }
+    // Up+right from N: the band toward NE stops 1 degree short of 45 (4.4 degrees, not 6).
+    expect(sticky(46.5, 'N')).toBe('N');
+    expect(sticky(45.5, 'N')).toBe('NE');
+  });
+
+  it('a turn by more than one direction, a zero vector and no band are plain', () => {
+    expect(sticky(NNE - 2, 'E')).toBe('NE');
+    expect(sticky(-90, 'N')).toBe('S');
+    expect(dirFromGridVectorSticky(0, 0, 'W', 6 * deg)).toBe('W');
+    expect(sticky(NNE + 2, 'NE', 0)).toBe('N');
   });
 });
