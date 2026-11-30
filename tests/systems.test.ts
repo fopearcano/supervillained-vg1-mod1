@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { BLADDER, DIGESTION, ENERGY, HUNGER, SCORE, TREAT, ZONE } from '../src/config';
+import { BLADDER, DIGESTION, ENERGY, HUNGER, PLAYER, SCORE, TREAT, ZONE } from '../src/config';
 import { GREEN_ZONE_ROAD, LEVEL_1 } from '../src/content/levels/level1';
-import { Bladder, Digestion, Energy, Hunger } from '../src/systems/player/needs';
+import { Bladder, Digestion, Energy, Hunger, hungerSpeed, isFaint, isHungry, type Activity } from '../src/systems/player/needs';
 import { groupShape, placeTreats, treatGroups } from '../src/systems/greenZone/placement';
 import { finalHealth, formatScore, formatTime, starBonus, starsFromHealth, timeBonus } from '../src/systems/greenZone/scoring';
 import { loadLevel } from '../src/systems/world/level';
@@ -30,6 +30,71 @@ describe('hunger', () => {
     h.value = HUNGER.MAX - 1;
     h.feed(TREAT.HUNGER);
     expect(h.value).toBe(HUNGER.MAX);
+  });
+
+  /** Seconds (at 60 steps a second, as the game runs) until he is hungry, faint and starving. */
+  function timeline(activity: Activity): { hungry: number; faint: number; starved: number } {
+    const h = new Hunger();
+    const dt = 1 / 60;
+    const at = { hungry: -1, faint: -1, starved: -1 };
+    for (let k = 1; k <= 400 * 60 && at.starved < 0; k++) {
+      if (h.update(dt, activity)) at.starved = k * dt;
+      if (at.hungry < 0 && h.hungry) at.hungry = k * dt;
+      if (at.faint < 0 && h.faint) at.faint = k * dt;
+    }
+    return at;
+  }
+
+  it('at a walk from full: hungry after 30 s, faint after 50 s, starving after 60 s (the owner\'s timeline)', () => {
+    expect(new Hunger().value).toBe(HUNGER.MAX);
+    expect([HUNGER.SATED_TIME, HUNGER.HUNGRY_TIME, HUNGER.FAINT_TIME]).toEqual([30, 30, 10]);
+    const t = timeline('walk');
+    expect(t.hungry).toBeCloseTo(30, 1);
+    expect(t.faint).toBeCloseTo(50, 1);
+    expect(t.starved).toBeCloseTo(60, 1);
+    // The thresholds behind it: hungry at half the bar, faint at a sixth of it.
+    expect(HUNGER.LOW_WARNING).toBeCloseTo(50, 9);
+    expect(HUNGER.FAINT).toBeCloseTo(100 / 6, 9);
+  });
+
+  it('standing and running keep their share of the walk: the same hunger per tile walked or run', () => {
+    expect(HUNGER.DRAIN_IDLE / HUNGER.DRAIN_WALK).toBeCloseTo(1.6 / 3.6, 9);
+    expect(HUNGER.DRAIN_RUN / HUNGER.DRAIN_WALK).toBeCloseTo(6.1 / 3.6, 9);
+    const perTileWalk = HUNGER.DRAIN_WALK / PLAYER.WALK_SPEED;
+    const perTileRun = HUNGER.DRAIN_RUN / PLAYER.RUN_SPEED;
+    expect(Math.abs(perTileRun / perTileWalk - 1)).toBeLessThan(0.01);
+    // Standing he lasts 135 s, running 35.4 s.
+    expect(timeline('idle').starved).toBeCloseTo(135, 0);
+    expect(timeline('run').starved).toBeCloseTo(35.4, 0);
+  });
+
+  it('a life lost refills the bar halfway: hungry, not faint', () => {
+    expect(HUNGER.REFILL_ON_LIFE_LOST).toBe(HUNGER.MAX / 2);
+    expect(isHungry(HUNGER.REFILL_ON_LIFE_LOST)).toBe(true);
+    expect(isFaint(HUNGER.REFILL_ON_LIFE_LOST)).toBe(false);
+  });
+});
+
+describe('faint with hunger', () => {
+  it('slows him by FAINT_SPEED in the faint band only', () => {
+    expect(HUNGER.FAINT_SPEED).toBe(0.7);
+    for (const v of [HUNGER.MAX, HUNGER.START, HUNGER.LOW_WARNING, HUNGER.FAINT + 0.01]) expect(hungerSpeed(v), `hunger ${v}`).toBe(1);
+    for (const v of [HUNGER.FAINT, HUNGER.FAINT / 2, 0.01, 0]) expect(hungerSpeed(v), `hunger ${v}`).toBe(HUNGER.FAINT_SPEED);
+  });
+
+  it('a treat that lifts him out of the band gives him his speed back', () => {
+    const h = new Hunger();
+    h.value = HUNGER.FAINT;
+    expect(h.faint).toBe(true);
+    expect(hungerSpeed(h.value)).toBe(HUNGER.FAINT_SPEED);
+    h.feed(TREAT.HUNGER);
+    expect(h.faint).toBe(false);
+    expect(hungerSpeed(h.value)).toBe(1);
+    // ...for as long as the treat lasts at a walk (6 hunger: 3.6 s), then he is faint again.
+    h.update(TREAT.HUNGER / HUNGER.DRAIN_WALK - 0.01, 'walk');
+    expect(h.faint).toBe(false);
+    h.update(0.02, 'walk');
+    expect(h.faint).toBe(true);
   });
 });
 
@@ -69,6 +134,12 @@ describe('digestion', () => {
 });
 
 describe('bladder', () => {
+  it('holds 5 pees, and starts full', () => {
+    const b = new Bladder();
+    expect(b.max).toBe(5);
+    expect(b.charges).toBe(5);
+  });
+
   it('uses charges and regenerates over time', () => {
     const b = new Bladder();
     for (let k = 0; k < BLADDER.START_CHARGES; k++) expect(b.use()).toBe(true);
@@ -81,8 +152,7 @@ describe('bladder', () => {
 
   it('drinking refills instantly with a cooldown', () => {
     const b = new Bladder();
-    b.use();
-    b.use();
+    while (b.use());
     expect(b.drink()).toBe(true);
     expect(b.charges).toBe(b.max);
     b.use();
@@ -313,6 +383,24 @@ describe('Energy', () => {
     expect(event).toBe('empty');
     expect(e.value).toBe(0);
     expect(e.canRun).toBe(false);
+  });
+
+  it("a sprint from full lasts 7 s, and walking refills it from empty in 3 s (the owner's numbers)", () => {
+    expect([ENERGY.SPRINT_TIME, ENERGY.RECHARGE_TIME]).toEqual([7, 3]);
+    const dt = 1 / 60;
+    const e = new Energy();
+    let ran = 0;
+    while (e.update(dt, 'run') !== 'empty') ran += dt;
+    expect(ran + dt).toBeCloseTo(7, 1);
+    let walked = 0;
+    while (e.value < ENERGY.MAX) {
+      e.update(dt, 'walk');
+      walked += dt;
+    }
+    expect(walked).toBeCloseTo(3, 1);
+    // Standing still keeps recovering faster in the old proportion (24 to 13): full in 1.6 s.
+    expect(ENERGY.RECOVER_IDLE / ENERGY.RECOVER_WALK).toBeCloseTo(24 / 13, 9);
+    expect(ENERGY.MAX / ENERGY.RECOVER_IDLE).toBeCloseTo(1.625, 3);
   });
 
   it('stays tired until it recovers to MIN_TO_RUN', () => {

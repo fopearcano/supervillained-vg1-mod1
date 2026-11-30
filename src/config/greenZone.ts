@@ -1,20 +1,48 @@
 /** The Green Zone walk (1.0): needs, treats, pollution, lives, score, critters, the attack and the band's ambush. */
 
-export const HUNGER = {
+/**
+ * The hunger meter's timeline, in seconds at a walk from a full meter: SATED_TIME until he is
+ * hungry (the bar blinks, EAT TREATS!, slower stamina recovery: ENERGY.HUNGRY_RECOVERY), then
+ * HUNGRY_TIME more until he starves (a life lost). In the last FAINT_TIME of it he is faint: his
+ * speed, walking or running, is multiplied by FAINT_SPEED. HUNGER's rates and thresholds are
+ * derived from these. Running drains faster (RUN_DRAIN_RATIO, the same hunger a tile), so the
+ * seconds are shorter for a dog that runs: with the stick held at a full push (RUN whenever the
+ * ENERGY meter allows, about 2/3 of the time) he is hungry at about 19 s, faint at 34 s and
+ * starves at 41 s.
+ */
+const HUNGER_TIMES = {
   MAX: 100,
-  START: 70,
+  SATED_TIME: 30,
+  HUNGRY_TIME: 30,
+  FAINT_TIME: 10,
+  /** His speed while faint: a factor on the others (the lives' cost, the terrain), never instead of them. */
+  FAINT_SPEED: 0.7,
   /**
-   * Drain per second by activity (scaled with PLAYER speeds: the same hunger per tile walked,
-   * 0.82 at a walk and 0.81 at a run). Not eating at all loses a life on the road a player walks
-   * (122 tiles: 70 - 3.6 × 27.8 < 0).
+   * Drain standing and running as a share of the walk's, as they were (1.6 and 6.1 to 3.6 a
+   * second): scaled with PLAYER speeds, so a tile costs the same hunger walked or run.
    */
-  DRAIN_IDLE: 1.6,
-  DRAIN_WALK: 3.6,
-  DRAIN_RUN: 6.1,
-  /** Hunger restored after losing a life. */
-  REFILL_ON_LIFE_LOST: 50,
-  /** Hunger below which the bar blinks. */
-  LOW_WARNING: 25,
+  IDLE_DRAIN_RATIO: 1.6 / 3.6,
+  RUN_DRAIN_RATIO: 6.1 / 3.6,
+} as const;
+
+/** Seconds at a walk from full to starving. */
+const STARVE_TIME = HUNGER_TIMES.SATED_TIME + HUNGER_TIMES.HUNGRY_TIME;
+const HUNGER_DRAIN_WALK = HUNGER_TIMES.MAX / STARVE_TIME;
+
+export const HUNGER = {
+  ...HUNGER_TIMES,
+  /** He starts full. */
+  START: HUNGER_TIMES.MAX,
+  /** Drain per second by activity: 1.67 at a walk (100 / 60), 0.74 standing, 2.82 running. */
+  DRAIN_IDLE: HUNGER_DRAIN_WALK * HUNGER_TIMES.IDLE_DRAIN_RATIO,
+  DRAIN_WALK: HUNGER_DRAIN_WALK,
+  DRAIN_RUN: HUNGER_DRAIN_WALK * HUNGER_TIMES.RUN_DRAIN_RATIO,
+  /** Hunger restored after losing a life: the bar refills halfway, which is the hungry threshold. */
+  REFILL_ON_LIFE_LOST: HUNGER_TIMES.MAX / 2,
+  /** At or below this he is hungry: 50, HUNGRY_TIME at a walk before he starves. */
+  LOW_WARNING: (HUNGER_TIMES.MAX * HUNGER_TIMES.HUNGRY_TIME) / STARVE_TIME,
+  /** At or below this he is faint (slower): 16.7, FAINT_TIME at a walk before he starves. */
+  FAINT: (HUNGER_TIMES.MAX * HUNGER_TIMES.FAINT_TIME) / STARVE_TIME,
 } as const;
 
 export const TREAT = {
@@ -99,8 +127,9 @@ export const POOP = {
 } as const;
 
 export const BLADDER = {
-  MAX_CHARGES: 3,
-  START_CHARGES: 3,
+  /** Pees he holds (the droplets over the PEE button); drinking refills them all. */
+  MAX_CHARGES: 5,
+  START_CHARGES: 5,
   /** Seconds to regenerate one charge. */
   REGEN_TIME: 18,
   PEE_TIME: 0.7,

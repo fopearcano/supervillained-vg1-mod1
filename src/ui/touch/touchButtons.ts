@@ -1,11 +1,20 @@
 import { Container, Graphics, Sprite } from 'pixi.js';
 import { textures } from '../../core/assets';
 import type { JoystickState } from '../../core/input';
-import { INPUT } from '../../config';
+import { BLADDER, INPUT } from '../../config';
 import { spriteName } from '../../core/assets/manifest';
 import { runIconTexture } from '../../core/assets/build';
 import { PixelText } from '../../core/render/text/pixelText';
 import type { ActionMode } from './touchControls';
+
+/**
+ * The PEE button's droplets: their centres on an arc DROP_GAP px outside the button's radius (so
+ * they clear its regen arc), from level with its centre on the joystick's side round to DROP_ARC
+ * half-turns past it, just over its top. That quarter turn holds 5 droplets a few pixels apart
+ * and keeps clear of RUN above and BARK beside the button (tests/touchControls.test.ts).
+ */
+const DROP_GAP = 8;
+const DROP_ARC = 0.52;
 
 /**
  * What the joystick shows when a full push runs (CONTROLS > RUN: PUSH STICK, where running is
@@ -73,7 +82,7 @@ export type TouchButtonKind = 'pee' | 'action' | 'run' | 'switch';
 /**
  * One round touch button, placed at its button's centre by TouchControls. Its ring comes first,
  * then what its kind shows:
- * - PEE: [ring, icon, caption, regen arc, three charge droplets];
+ * - PEE: [ring, icon, caption, regen arc, a charge droplet for each of BLADDER.MAX_CHARGES];
  * - the action button: [ring, icon, mode icon (sword or shield), caption];
  * - RUN: [ring, icon (the new art's, or drawn chevrons), caption, energy ring];
  * - the switcher: [ring] (its arrows and dots are painted on the ring).
@@ -102,7 +111,7 @@ export class TouchButton extends Container {
       peeIcon.y = -3;
       this.regen = new Graphics();
       this.addChild(this.ring, peeIcon, peeLabel, this.regen);
-      for (let k = 0; k < 3; k++) {
+      for (let k = 0; k < BLADDER.MAX_CHARGES; k++) {
         const d = new Sprite(textures.get(spriteName('drop', 0)));
         this.drops.push(d);
         this.addChild(d);
@@ -162,12 +171,16 @@ export class TouchButton extends Container {
     else if (mode === 'shield') drawShield(this.modeIcon!, 0, -5);
   }
 
-  /** PEE: the charge droplets on an arc above-left of the button (above-right when mirrored); r is the button's radius. */
+  /**
+   * PEE: the charge droplets evenly spaced on an arc above-left of the button (above-right when
+   * mirrored), the first one level with its centre; r is the button's radius.
+   */
   placeDrops(r: number, mirrored: boolean): void {
+    const steps = Math.max(1, this.drops.length - 1);
     this.drops.forEach((d, k) => {
-      const a = Math.PI * (1.05 + k * 0.22);
-      const x = Math.round(Math.cos(a) * (r + 6));
-      d.position.set(mirrored ? -x : x, Math.round(Math.sin(a) * (r + 6)));
+      const a = Math.PI * (1 + (DROP_ARC * k) / steps);
+      const x = Math.round(Math.cos(a) * (r + DROP_GAP));
+      d.position.set(mirrored ? -x : x, Math.round(Math.sin(a) * (r + DROP_GAP)));
     });
   }
 

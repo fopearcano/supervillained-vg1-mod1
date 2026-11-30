@@ -1,6 +1,6 @@
 import { Container } from 'pixi.js';
 import type { GestureAction, Input } from '../../core/input';
-import { INPUT } from '../../config';
+import { BLADDER, INPUT } from '../../config';
 import { GestureHints, GestureStreak } from './gestureHints';
 import { Joystick, TouchButton } from './touchButtons';
 
@@ -62,7 +62,7 @@ export class TouchControls extends Container {
   private view = { w: 216, h: 400, top: 60 };
   private mirrored = false;
   private charges = 0;
-  private maxCharges = 3;
+  private maxCharges: number = BLADDER.MAX_CHARGES;
   private regenFrac = 0;
   private barkReady = 1;
   private peeVisible = true;
