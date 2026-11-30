@@ -43,4 +43,4 @@ these files): it checks the harness itself. It must pass before any baseline mea
   loads finished between batches of steps, a 400 x 860 touch viewport at scale 1, input only
   through the game's Input object.
 
-Recorded by `npm run lock -- prove` (run A of two byte-identical runs) at commit `abc7662` (src/ as at that commit), on SwiftShader (ANGLE, Vulkan 1.3.0).
+Recorded by `npm run lock -- prove` (run A of two byte-identical runs) after gameplay pass 1 (commit `b43586b`; first recorded at `abc7662` and held through the whole restructure), on SwiftShader (ANGLE, Vulkan 1.3.0).
