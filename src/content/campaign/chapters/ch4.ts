@@ -1,7 +1,10 @@
 import { carry, dropCarried } from '../../../story/carry';
 import { BoatGame, mini, parade, rowing } from '../../../story/minigames';
-import { call, card, fx, say, stage } from '../../../story/steps';
-import { walk } from '../../../story/walk';
+import { call, fx } from '../../../story/steps/control';
+import { card } from '../../../story/steps/card';
+import { say } from '../../../story/steps/dialogue';
+import { stage } from '../../../story/steps/stage';
+import { walk } from '../../../story/walk/walkStep';
 import { C } from '../../../ui/widgets/retro';
 import { CHAPTER_TITLES } from '../titles';
 import type { ChapterDef } from '../types';

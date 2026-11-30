@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Input, type Action } from '../src/core/input';
-import { Autopilot } from '../src/story/autopilot';
+import { Autopilot } from '../src/story/pilot/autopilot';
 import { KeyCursor, LetterGame, RumourGame } from '../src/story/minigames/words';
 import type { MiniGame, MiniResult } from '../src/story/minigames/miniGame';
-import type { StoryScene } from '../src/story/storyScene';
+import type { StoryScene } from '../src/story/engine/storyScene';
 
 // The word games draw with Pixi and bake their labels on a canvas; the rules need neither.
 vi.mock('pixi.js', () => {

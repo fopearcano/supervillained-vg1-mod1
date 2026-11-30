@@ -1,4 +1,4 @@
-import type { Step } from '../../story/step';
+import type { Step } from '../../story/engine/step';
 import type { ThemeKey } from '../maps/storyMaps';
 
 /** One sub-level of the VG1 design ("what happens / play / source"). */

@@ -2,10 +2,10 @@ import type { SpriteKey } from '../../../core/assets/manifest';
 import { STORY } from '../../../config';
 import { PropEntity } from '../../../entities/prop';
 import type { Behavior, Point } from '../../../entities/actor';
-import type { Step } from '../../../story/step';
-import type { StoryScene } from '../../../story/storyScene';
-import { walk, type Pickup, type PilotHint, type WalkState } from '../../../story/walk';
-import type { Autopilot } from '../../../story/autopilot';
+import type { Step } from '../../../story/engine/step';
+import type { StoryScene } from '../../../story/engine/storyScene';
+import { walk, type Pickup, type PilotHint, type WalkState } from '../../../story/walk/walkStep';
+import type { Autopilot } from '../../../story/pilot/autopilot';
 import { C } from '../../../ui/widgets/retro';
 
 /** Small helpers shared by the chapter scripts. */

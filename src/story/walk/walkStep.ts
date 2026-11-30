@@ -1,25 +1,26 @@
 import { Container, Sprite } from 'pixi.js';
-import { textures } from '../core/assets';
-import { spriteName, type SpriteKey } from '../core/assets/manifest';
-import { unshakeable } from '../systems/campaign/rules';
-import { type Effects } from '../systems/campaign/model';
-import { COMBAT, STORY } from '../config';
-import { Entity } from '../entities/entity';
-import { Flames } from '../entities/markers/flames';
-import { GoalMarkers } from '../entities/markers/goalMarkers';
-import { SightCones } from '../entities/markers/sightCone';
-import type { Actor, Point } from '../entities/actor';
-import { gridToScreen } from '../core/math/projection';
-import { OffscreenArrow } from '../ui/hud/offscreenArrow';
-import { C } from '../ui/widgets/retro';
-import type { GameMap } from '../systems/world/map';
-import { card, call } from './steps';
-import type { Autopilot } from './autopilot';
-import type { Step, StepStatus } from './step';
+import { textures } from '../../core/assets';
+import { spriteName, type SpriteKey } from '../../core/assets/manifest';
+import { unshakeable } from '../../systems/campaign/rules';
+import { type Effects } from '../../systems/campaign/model';
+import { COMBAT, STORY } from '../../config';
+import { Entity } from '../../entities/entity';
+import { Flames } from '../../entities/markers/flames';
+import { GoalMarkers } from '../../entities/markers/goalMarkers';
+import { SightCones } from '../../entities/markers/sightCone';
+import type { Actor, Point } from '../../entities/actor';
+import { gridToScreen } from '../../core/math/projection';
+import { OffscreenArrow } from '../../ui/hud/offscreenArrow';
+import { C } from '../../ui/widgets/retro';
+import type { GameMap } from '../../systems/world/map';
+import { card } from '../steps/card';
+import { call } from '../steps/control';
+import type { Autopilot } from '../pilot/autopilot';
+import type { Step, StepStatus } from '../engine/step';
 import { Combat, type FightDef } from './combat';
-import { isOpen } from '../systems/combat';
-import type { ActionMode } from '../ui/touch/touchControls';
-import type { StoryScene } from './storyScene';
+import { isOpen } from '../../systems/combat';
+import type { ActionMode } from '../../ui/touch/touchControls';
+import type { StoryScene } from '../engine/storyScene';
 
 /**
  * The dream walk: Zampanò moves freely on the stage toward an objective. One configurable step

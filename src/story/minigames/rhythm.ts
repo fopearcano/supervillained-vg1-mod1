@@ -1,7 +1,7 @@
 import { RhythmView } from '../../ui/minigames/rhythmView';
 import { STORY } from '../../config';
-import type { Autopilot } from '../autopilot';
-import type { StoryScene } from '../storyScene';
+import type { Autopilot } from '../pilot/autopilot';
+import type { StoryScene } from '../engine/storyScene';
 import { MiniGame, type MiniResult } from './miniGame';
 
 /**

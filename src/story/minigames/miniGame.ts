@@ -1,8 +1,8 @@
 import { Container } from 'pixi.js';
 import type { Effects } from '../../systems/campaign/model';
-import type { Autopilot } from '../autopilot';
-import type { Step, StepStatus } from '../step';
-import type { StoryScene } from '../storyScene';
+import type { Autopilot } from '../pilot/autopilot';
+import type { Step, StepStatus } from '../engine/step';
+import type { StoryScene } from '../engine/storyScene';
 
 export type MiniResult = 'running' | 'won' | 'lost';
 

@@ -13,7 +13,7 @@ import { titleFrames } from './core/assets/titleAnim';
 import { TITLE } from './config';
 import { dirFromGridVector } from './core/math/projection';
 import { CHAPTERS } from './content/campaign/chapters';
-import { DEFAULT_POLICY } from './story/autopilot';
+import { DEFAULT_POLICY } from './story/pilot/autopilot';
 
 async function boot(): Promise<void> {
   // Pixel-perfect: every texture is sampled with nearest-neighbor.

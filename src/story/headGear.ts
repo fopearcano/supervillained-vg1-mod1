@@ -6,7 +6,7 @@ import type { Point } from '../entities/actor';
 import { Entity } from '../entities/entity';
 import { gridVecToScreen } from '../core/math/projection';
 import { wornPose, type GearPose, type WornInput } from '../systems/story/headGearPose';
-import type { StoryScene } from './storyScene';
+import type { StoryScene } from './engine/storyScene';
 import type { VisorStyle } from '../systems/story/visorSlit';
 
 const SPRITE_OF = { bucket: 'sandBucket', helmet: 'bigHelm' } as const satisfies Record<VisorStyle, keyof typeof GEAR_FIT>;

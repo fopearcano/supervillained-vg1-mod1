@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { playDialogueGesture, type DialogueGestureTarget } from '../src/systems/story/dialogueGestures';
-import { ask, say } from '../src/story/steps';
-import type { StoryScene } from '../src/story/storyScene';
+import { ask, say } from '../src/story/steps/dialogue';
+import type { StoryScene } from '../src/story/engine/storyScene';
 
 function target(who: string, kind = 'idle', anim = 'idle'): DialogueGestureTarget {
   return { who, alive: true, behavior: { kind }, animator: { anim: anim as 'idle' }, playAction: vi.fn() };

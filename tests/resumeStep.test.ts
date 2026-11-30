@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { ResumeStep, type Step } from '../src/story/step';
-import type { StoryScene } from '../src/story/storyScene';
+import { ResumeStep, type Step } from '../src/story/engine/step';
+import type { StoryScene } from '../src/story/engine/storyScene';
 
 /** A step that counts how often it was resumed. */
 function counting(): Step & { resumed: number } {

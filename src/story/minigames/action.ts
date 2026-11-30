@@ -5,8 +5,8 @@ import { BoatView } from '../../ui/minigames/boatView';
 import { LaddersView } from '../../ui/minigames/laddersView';
 import { TugView } from '../../ui/minigames/tugView';
 import { STORY } from '../../config';
-import type { Autopilot } from '../autopilot';
-import type { StoryScene } from '../storyScene';
+import type { Autopilot } from '../pilot/autopilot';
+import type { StoryScene } from '../engine/storyScene';
 import { MiniGame, type MiniResult } from './miniGame';
 
 /** Reads "pressed this step" for the common actions. */

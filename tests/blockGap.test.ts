@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { blockGap } from '../src/content/campaign/chapters/helpers';
 import { STORY } from '../src/config';
-import type { StoryScene } from '../src/story/storyScene';
+import type { StoryScene } from '../src/story/engine/storyScene';
 
 function scene(gx: number, gy: number) {
   const bounces: Array<[number, number]> = [];

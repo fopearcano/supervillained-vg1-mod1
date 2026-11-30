@@ -1,8 +1,8 @@
 import { Entity } from '../entities/entity';
 import { PixelText } from '../core/render/text/pixelText';
-import { call } from './steps';
-import type { Step } from './step';
-import type { StoryScene } from './storyScene';
+import { call } from './steps/control';
+import type { Step } from './engine/step';
+import type { StoryScene } from './engine/storyScene';
 
 /**
  * Something Zampanò carries from one place to another (the scrap of red cloth, the collecting

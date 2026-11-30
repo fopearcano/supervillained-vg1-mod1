@@ -1,8 +1,11 @@
 import { STORY } from '../../../config';
 import { carry, dropCarried } from '../../../story/carry';
 import { LaddersGame, LetterGame, mini } from '../../../story/minigames';
-import { ask, call, card, fx, say, stage } from '../../../story/steps';
-import { walk } from '../../../story/walk';
+import { ask, say } from '../../../story/steps/dialogue';
+import { call, fx } from '../../../story/steps/control';
+import { card } from '../../../story/steps/card';
+import { stage } from '../../../story/steps/stage';
+import { walk } from '../../../story/walk/walkStep';
 import { C } from '../../../ui/widgets/retro';
 import { dreamSkin } from '../../../systems/campaign/costumes';
 import { CHAPTER_TITLES } from '../titles';

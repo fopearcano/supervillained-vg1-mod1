@@ -1,7 +1,7 @@
-import { STORY } from '../config';
-import type { Action } from '../core/input';
-import type { Point } from '../entities/actor';
-import type { StoryScene } from './storyScene';
+import { STORY } from '../../config';
+import type { Action } from '../../core/input';
+import type { Point } from '../../entities/actor';
+import type { StoryScene } from '../engine/storyScene';
 
 /**
  * Story autopilot for automated playtests (`npm run playtest`, `?auto=1`).

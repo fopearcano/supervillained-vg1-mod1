@@ -1,9 +1,13 @@
 import type { Point } from '../../../entities/actor';
 import type { PropEntity } from '../../../entities/prop';
 import { gridToScreen } from '../../../core/math/projection';
-import { ask, branch, call, card, flash, fx, move, prof, say, shake, sound, wait } from '../../../story/steps';
-import type { StoryScene } from '../../../story/storyScene';
-import { walk, type Pickup } from '../../../story/walk';
+import { ask, prof, say } from '../../../story/steps/dialogue';
+import { branch, call, fx, wait } from '../../../story/steps/control';
+import { card } from '../../../story/steps/card';
+import { flash, shake, sound } from '../../../story/steps/effects';
+import { move } from '../../../story/steps/stage';
+import type { StoryScene } from '../../../story/engine/storyScene';
+import { walk, type Pickup } from '../../../story/walk/walkStep';
 import { C } from '../../../ui/widgets/retro';
 import { homeObject } from '../home';
 import { graceTier } from '../../../systems/campaign/rules';

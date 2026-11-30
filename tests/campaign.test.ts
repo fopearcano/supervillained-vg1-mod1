@@ -8,7 +8,7 @@ import { dreamSkin } from '../src/systems/campaign/costumes';
 import { endingNotes } from '../src/content/campaign/endings';
 import { STORY_VERSION } from '../src/systems/campaign/model';
 import { STORY } from '../src/config';
-import { optionView } from '../src/story/steps';
+import { optionView } from '../src/story/steps/dialogue';
 import { CHAPTER_TITLES } from '../src/content/campaign/titles';
 import { STORY_MAPS, THEMES } from '../src/content/maps/storyMaps';
 import { parseAsciiMap } from '../src/systems/world/level';

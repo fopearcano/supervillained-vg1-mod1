@@ -3,8 +3,8 @@ import { C } from '../../ui/widgets/retro';
 import type { Button } from '../../ui/minigames/buttonList';
 import { LetterView, RumourView } from '../../ui/minigames/wordsView';
 import { STORY } from '../../config';
-import type { Autopilot } from '../autopilot';
-import type { StoryScene } from '../storyScene';
+import type { Autopilot } from '../pilot/autopilot';
+import type { StoryScene } from '../engine/storyScene';
 import { MiniGame, type MiniResult } from './miniGame';
 
 /**

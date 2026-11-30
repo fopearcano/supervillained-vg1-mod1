@@ -1,6 +1,8 @@
 import { carry, dropCarried } from '../../../story/carry';
-import { call, card, fx, say } from '../../../story/steps';
-import { walk, type Pickup } from '../../../story/walk';
+import { call, fx } from '../../../story/steps/control';
+import { card } from '../../../story/steps/card';
+import { say } from '../../../story/steps/dialogue';
+import { walk, type Pickup } from '../../../story/walk/walkStep';
 import { C } from '../../../ui/widgets/retro';
 import { CHAPTER_TITLES } from '../titles';
 import type { ChapterDef } from '../types';

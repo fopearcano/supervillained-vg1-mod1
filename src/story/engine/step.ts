@@ -1,4 +1,4 @@
-import type { Autopilot } from './autopilot';
+import type { Autopilot } from '../pilot/autopilot';
 import type { StoryScene } from './storyScene';
 
 export type StepStatus = 'running' | 'done';

@@ -1,7 +1,11 @@
 import { STORY } from '../../../config';
 import { putOnHeadGear, takeOffHeadGear } from '../../../story/headGear';
-import { ask, call, card, emote, fx, prof, say, skin, sound } from '../../../story/steps';
-import { walk } from '../../../story/walk';
+import { ask, prof, say } from '../../../story/steps/dialogue';
+import { call, fx } from '../../../story/steps/control';
+import { card } from '../../../story/steps/card';
+import { emote, skin } from '../../../story/steps/stage';
+import { sound } from '../../../story/steps/effects';
+import { walk } from '../../../story/walk/walkStep';
 import { C } from '../../../ui/widgets/retro';
 import { CHAPTER_TITLES } from '../titles';
 import type { ChapterDef } from '../types';
