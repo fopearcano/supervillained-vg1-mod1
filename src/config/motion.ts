@@ -27,6 +27,22 @@ export const PLAYER = {
    * solid props he overlaps; a few settle him in an inner corner or a narrow gap.
    */
   COLLISION_PASSES: 4,
+  /** Above this speed (tiles/s) he is moving: walk animation, no resting (`moving`, the idle timer). */
+  MOVING_SPEED: 0.25,
+  /** The run animation plays above WALK_SPEED x this. */
+  RUN_ANIM_RATIO: 1.15,
+  /** The slowest walk-cycle rate (x the authored speed), however slowly his legs go. */
+  WALK_ANIM_MIN_RATE: 0.6,
+  /** Eating or barking on the move keeps the legs going: above this speed (tiles/s), this long (s) into the action. */
+  ACTION_LEGS_SPEED: 0.4,
+  ACTION_LEGS_AFTER: 0.2,
+  /** He turns to where he goes above this speed (tiles/s). */
+  FACE_MIN_SPEED: 0.3,
+  /**
+   * Held back by a wall, he faces the way he slides along it (systems/player/stride.ts), unless
+   * he is knocked back faster than this (tiles/s).
+   */
+  FACE_SLIDE_MAX_KNOCK: 0.5,
 } as const;
 
 /**

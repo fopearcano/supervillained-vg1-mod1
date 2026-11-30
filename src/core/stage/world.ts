@@ -154,7 +154,9 @@ export class World {
     this.map.update(dt);
     const t = this.cameraTarget ?? this.player;
     const ps = gridToScreen(t.gx, t.gy);
-    const vs = t === this.player ? gridVecToScreen(this.player.vx, this.player.vy) : { x: 0, y: 0 };
+    // The look-ahead follows where he goes (not into a wall he pushes against).
+    const ahead = t === this.player ? this.player.ahead : null;
+    const vs = ahead ? gridVecToScreen(ahead.x, ahead.y) : { x: 0, y: 0 };
     this.camera.update(dt, ps.x, ps.y - this.cameraLift, vs.x, vs.y);
   }
 

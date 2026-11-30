@@ -4,6 +4,7 @@ import { animationDuration } from '../core/assets/animationTiming';
 import { CHARACTERS, spriteName, type AnimName, type CharacterKey } from '../core/assets/manifest';
 import { COMBAT, PLAYER } from '../config';
 import { Energy, type EnergyEvent } from '../systems/player/needs';
+import { aheadVector, facingVector, strideSpeed, type Travel } from '../systems/player/stride';
 import { dirFromGridVector, dirToGridVector, screenDirToGrid, type Dir8 } from '../core/math/projection';
 import type { GameMap } from '../systems/world/map';
 import { Ground } from '../systems/world/tiles';
@@ -50,9 +51,14 @@ const BUSH_SPEED = 0.7;
 export class Zampano extends Entity {
   readonly animator: CharacterAnimator;
   readonly shadow: Sprite;
-  /** Grid-space velocity (tiles/s). */
+  /** Grid-space velocity (tiles/s): what the stick asks for (scripts read it). */
   vx = 0;
   vy = 0;
+  /** What he actually moved in the last step, per second (grid, tiles/s): see `travel`. */
+  motionX = 0;
+  motionY = 0;
+  /** A wall or a solid prop held him back in the last step. */
+  heldBack = false;
   facing: Dir8 = 'N';
   state: ZState = 'free';
   stateTime = 0;
@@ -115,7 +121,22 @@ export class Zampano extends Entity {
   }
 
   get moving(): boolean {
-    return Math.hypot(this.vx, this.vy) > 0.25;
+    return Math.hypot(this.vx, this.vy) > PLAYER.MOVING_SPEED;
+  }
+
+  /** The last step: velocity, actual motion, whether a wall held him back, knockback (systems/player/stride.ts). */
+  get travel(): Travel {
+    return { vx: this.vx, vy: this.vy, motionX: this.motionX, motionY: this.motionY, heldBack: this.heldBack, knock: Math.hypot(this.knockX, this.knockY) };
+  }
+
+  /** The speed his legs show (tiles/s): pushed into a wall he does not walk on the spot. */
+  get strideSpeed(): number {
+    return strideSpeed(this.travel);
+  }
+
+  /** Where he is heading, for the camera's look-ahead (grid, not normalised). */
+  get ahead(): { x: number; y: number } {
+    return aheadVector(this.travel);
   }
 
   /** His body's horizontal squash scale, as the last step set it (the head gear follows it). */
@@ -233,21 +254,28 @@ export class Zampano extends Entity {
     const my = (this.vy + this.pushY + this.knockY) * dt;
     this.pushX = 0;
     this.pushY = 0;
+    const x0 = this.gx;
+    const y0 = this.gy;
+    this.heldBack = false;
     if (mx !== 0 || my !== 0) {
       // Push-out collision: he slides along walls and rounds the corners that jut out.
       const r = map.slideCircle(this.gx, this.gy, mx, my, PLAYER.RADIUS);
       this.gx = r.x;
       this.gy = r.y;
+      this.heldBack = r.blocked;
     }
+    this.motionX = dt > 0 ? (this.gx - x0) / dt : 0;
+    this.motionY = dt > 0 ? (this.gy - y0) / dt : 0;
 
     // Energy: spent only by running the player asked for; recovers otherwise.
     const activity = !this.moving ? 'idle' : this.running && this.runWanted === true ? 'run' : 'walk';
     this.energyEvent = this.energy.update(dt, activity);
 
-    // Facing follows the velocity (but not while knocked back, nor behind a raised shield).
-    if (Math.hypot(this.vx, this.vy) > 0.3 && this.state !== 'hurt' && !this.guarding) {
-      const d = dirFromGridVector(this.vx, this.vy, this.facing);
-      if (this.state === 'fetch' || this.controllable) this.facing = d;
+    // Facing follows where he goes: the velocity, or the way a wall makes him slide (but not while
+    // knocked back, nor behind a raised shield).
+    if (this.state !== 'hurt' && !this.guarding && (this.state === 'fetch' || this.controllable)) {
+      const f = facingVector(this.travel);
+      if (f) this.facing = dirFromGridVector(f.x, f.y, this.facing);
     }
 
     this.updateAnimation(dt);
@@ -262,16 +290,17 @@ export class Zampano extends Entity {
   }
 
   private updateAnimation(dt: number): void {
-    const speed = Math.hypot(this.vx, this.vy);
+    // The legs follow where he goes: pushed into a hedge he stands, sliding along it they slow down.
+    const speed = this.strideSpeed;
     const hasSeatedIdle = CHARACTERS[this.animator.key].anims.sit !== undefined;
     let anim: AnimName;
     const stateAnim = STATE_ANIM[this.state];
     if (stateAnim && this.state !== 'free') {
       anim = stateAnim;
       // Eating/barking while walking keeps the legs moving.
-      if ((this.state === 'eat' || this.state === 'bark') && speed > 0.4 && this.stateTime > 0.2) anim = this.running ? 'run' : 'walk';
-    } else if (speed > PLAYER.WALK_SPEED * 1.15) anim = 'run';
-    else if (speed > 0.25) anim = 'walk';
+      if ((this.state === 'eat' || this.state === 'bark') && speed > PLAYER.ACTION_LEGS_SPEED && this.stateTime > PLAYER.ACTION_LEGS_AFTER) anim = this.running ? 'run' : 'walk';
+    } else if (speed > PLAYER.WALK_SPEED * PLAYER.RUN_ANIM_RATIO) anim = 'run';
+    else if (speed > PLAYER.MOVING_SPEED) anim = 'walk';
     // Standing still while out of breath (energy emptied): panting.
     else if (this.energy.exhausted) anim = 'tired';
     else {
@@ -279,15 +308,16 @@ export class Zampano extends Entity {
       if (hasSeatedIdle) anim = phase === 0 ? 'idle' : phase % 2 === 1 ? 'sit' : 'sniff';
       else anim = phase % 2 === 1 ? 'sniff' : 'idle';
     }
-    // Rest counts from the end of an action too (a pee, a bark): he stands, then sits.
-    this.idleTime = speed > 0.25 || this.state !== 'free' ? 0 : this.idleTime + dt;
+    // Rest counts from the end of an action too (a pee, a bark): he stands, then sits. Pushing into a
+    // wall is not rest (the velocity, not the stride): he stands there, he does not sit down.
+    this.idleTime = Math.hypot(this.vx, this.vy) > PLAYER.MOVING_SPEED || this.state !== 'free' ? 0 : this.idleTime + dt;
     this.animator.play(anim, this.facing);
     const def = this.animator.definition;
     // Fit the authored holds to the existing action timer, including the final standing pose.
     if (anim === stateAnim && def.frameDurationsMs && this.stateDuration > 0) {
       this.animator.speed = animationDuration(def) / this.stateDuration;
     } else {
-      this.animator.speed = anim === 'walk' ? Math.max(0.6, speed / PLAYER.WALK_SPEED) : 1;
+      this.animator.speed = anim === 'walk' ? Math.max(PLAYER.WALK_ANIM_MIN_RATE, speed / PLAYER.WALK_SPEED) : 1;
     }
     this.animator.update(dt);
 

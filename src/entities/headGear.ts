@@ -87,7 +87,7 @@ export class HeadGear extends Entity {
     this.gy = p.gy;
     this.z = p.z;
     const a = p.animator;
-    const walking = Math.min(1, Math.hypot(p.vx, p.vy) / PLAYER.WALK_SPEED);
+    const walking = Math.min(1, p.strideSpeed / PLAYER.WALK_SPEED);
     this.clock += dt * walking;
     const G = STORY.HEAD_GEAR;
     const i = this.input;
