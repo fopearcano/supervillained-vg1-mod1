@@ -1735,5 +1735,7 @@ owner confirmed nothing more is wanted.
   the park's layout changed; coverage and the bots' bounds hold.
 - **Left-handed, the radar moves to the bottom right**: the mirrored BARK button sat on it.
 
-The config lock and the baselines were recorded again (the playtests' rows move by a second or two
-with the new RUN meter; the Green Zone captures show the new park, the full bar and 5 droplets).
+The config lock and the baselines were recorded again: the Green Zone captures (and the park behind
+the title) show the new treats, the full bar and 5 droplets; the two whole-campaign playtests and
+their saves came out byte for byte as before (the autopilot never runs the RUN meter dry in the
+story walks, so the longer sprint changes nothing there).
