@@ -1,4 +1,4 @@
-import { Container, Graphics, Sprite, Texture } from 'pixi.js';
+import { Container, Graphics, Sprite, Texture, type DestroyOptions } from 'pixi.js';
 import { ensureCharacters } from '../core/assets/build';
 import { STORY } from '../config';
 import { textures } from '../core/assets';
@@ -63,6 +63,63 @@ export interface ChoiceView {
 }
 
 /**
+ * One option of the dialogue's choice list: [box, text]. It stays at 0, 0; its rectangle
+ * (boxX, boxY, boxW, boxH) is in the dialogue's coordinates. The text is made with the button
+ * (its height sizes the row); the box when the row is placed, as the list makes them: every
+ * text first, then the boxes.
+ */
+export class ChoiceButton extends Container {
+  private box!: Graphics;
+  private readonly text: PixelText;
+  readonly locked: boolean;
+  boxX = 0;
+  boxY = 0;
+  boxW = 0;
+  boxH = 0;
+
+  constructor(o: ChoiceView, bw: number) {
+    super();
+    const label = o.locked ? `${o.label}  [${o.locked}]` : o.label;
+    this.text = new PixelText(label, { color: o.locked ? '#7a7a8a' : C.cyan, shadow: '#000000', maxWidth: bw - 12, lineGap: 2 }).setOrigin(0, 0);
+    this.locked = !!o.locked;
+  }
+
+  /** The (wrapped) label's height. */
+  get textHeight(): number {
+    return this.text.textHeight;
+  }
+
+  /** Makes the box at (x, y, w, h), centres the text on it and adds [box, text]. */
+  place(x: number, y: number, w: number, h: number): void {
+    const g = new Graphics();
+    const t = this.text;
+    t.position.set(x + 6, y + Math.round((h - t.textHeight) / 2));
+    this.box = g;
+    this.boxX = x;
+    this.boxY = y;
+    this.boxW = w;
+    this.boxH = h;
+    this.addChild(g, t);
+  }
+
+  /** Repaints the box: `sel` is the keyboard selection, `blink` its frame's blink. */
+  draw(sel: boolean, blink: boolean): void {
+    const g = this.box;
+    g.clear();
+    g.rect(this.boxX, this.boxY, this.boxW, this.boxH).fill({ color: sel ? 0x3a1050 : 0x000000, alpha: 0.7 });
+    frameRect(g, this.boxX, this.boxY, this.boxW, this.boxH, hex(this.locked ? '#4a4a5a' : C.red));
+    frameRect(g, this.boxX + 1, this.boxY + 1, this.boxW - 1, this.boxH - 1, hex(this.locked ? '#5a5a6a' : sel && blink ? C.white : C.yellow), 0.9);
+  }
+
+  /** Destroys the box, then the text, with the options they had as the dialogue's children; then the button. */
+  override destroy(options?: DestroyOptions): void {
+    this.box.destroy(options);
+    this.text.destroy();
+    super.destroy(options);
+  }
+}
+
+/**
  * Bottom dialogue box ("dream dialogue": short lines, in the imperfect) with a portrait,
  * a typewriter effect and an optional choice list above it.
  */
@@ -81,7 +138,7 @@ export class DialogueBox extends Container {
   /** Box height: at least the classic four lines, taller (upwards) for a longer line. */
   private boxH: number = STORY.DIALOGUE_BOX.MIN_H;
   private readonly choices = new Container();
-  private choiceRows: Array<{ g: Graphics; t: PixelText; x: number; y: number; w: number; h: number; locked: boolean }> = [];
+  private choiceRows: ChoiceButton[] = [];
   private full = '';
   private shown = 0;
   private w = 216;
@@ -180,20 +237,15 @@ export class DialogueBox extends Container {
     const bw = this.w - 16;
     const x = 8;
     // Rows grow with their (wrapped) label; the stack sits right above the dialogue box.
-    const texts = options.map((o) => {
-      const label = o.locked ? `${o.label}  [${o.locked}]` : o.label;
-      return new PixelText(label, { color: o.locked ? '#7a7a8a' : C.cyan, shadow: '#000000', maxWidth: bw - 12, lineGap: 2 }).setOrigin(0, 0);
-    });
-    const heights = texts.map((t) => Math.max(16, t.textHeight + 8));
+    const buttons = options.map((o) => new ChoiceButton(o, bw));
+    const heights = buttons.map((b) => Math.max(16, b.textHeight + 8));
     const total = heights.reduce((a, b) => a + b, 0) + (options.length - 1) * gap;
     let y = this.boxTop() - total - 6;
-    options.forEach((o, k) => {
-      const g = new Graphics();
-      const t = texts[k]!;
+    buttons.forEach((b, k) => {
       const h = heights[k]!;
-      t.position.set(x + 6, y + Math.round((h - t.textHeight) / 2));
-      this.choices.addChild(g, t);
-      this.choiceRows.push({ g, t, x, y, w: bw, h, locked: !!o.locked });
+      b.place(x, y, bw, h);
+      this.choices.addChild(b);
+      this.choiceRows.push(b);
       y += h + gap;
     });
     this.drawChoices();
@@ -204,10 +256,7 @@ export class DialogueBox extends Container {
   }
 
   private clearChoices(): void {
-    for (const r of this.choiceRows) {
-      r.g.destroy();
-      r.t.destroy();
-    }
+    for (const r of this.choiceRows) r.destroy();
     this.choiceRows = [];
     this.choices.removeChildren();
   }
@@ -216,10 +265,7 @@ export class DialogueBox extends Container {
     const blink = Math.floor(this.time * 4) % 2 === 0;
     this.choiceRows.forEach((r, k) => {
       const sel = this.keyboard && k === this.selected;
-      r.g.clear();
-      r.g.rect(r.x, r.y, r.w, r.h).fill({ color: sel ? 0x3a1050 : 0x000000, alpha: 0.7 });
-      frameRect(r.g, r.x, r.y, r.w, r.h, hex(r.locked ? '#4a4a5a' : C.red));
-      frameRect(r.g, r.x + 1, r.y + 1, r.w - 1, r.h - 1, hex(r.locked ? '#5a5a6a' : sel && blink ? C.white : C.yellow), 0.9);
+      r.draw(sel, blink);
     });
   }
 
@@ -239,7 +285,7 @@ export class DialogueBox extends Container {
     }
     if (input.consumeContinue()) return this.selected;
     for (const tap of input.consumeTaps()) {
-      const hit = this.choiceRows.findIndex((r) => tap.x >= r.x && tap.x <= r.x + r.w && tap.y >= r.y - 2 && tap.y <= r.y + r.h + 2);
+      const hit = this.choiceRows.findIndex((r) => tap.x >= r.boxX && tap.x <= r.boxX + r.boxW && tap.y >= r.boxY - 2 && tap.y <= r.boxY + r.boxH + 2);
       if (hit >= 0) return hit;
     }
     this.drawChoices();
