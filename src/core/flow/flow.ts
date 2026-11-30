@@ -241,6 +241,8 @@ export class Flow {
         // SKIP SCENE only when the walk is the story's 1.0 (not `?skip=game`). A development aid
         // the owner removes for the final release: DEV.SKIP_SCENE (config/dev.ts).
         skip: DEV.SKIP_SCENE && this.storyDone ? () => this.skipWalk() : undefined,
+        // The CONTROLS screen of OPTIONS and the story's pause; BACK comes back to this pause.
+        controls: () => this.game.scenes.push(new ControlsScene(this.game, () => this.game.scenes.pop())),
         quit: () => this.quitToTitle(),
         toggleSound: () => this.toggleSound(),
         muted: () => this.game.settings.muted,

@@ -1,15 +1,16 @@
 /**
  * Story smoke test: plays every sub-level script from start to finish, skipping each step after a
  * few frames (`StoryScene.debugSkip`), and fails on any page error (missing marker, unknown actor,
- * bad sprite key...). Then four groups of checks through the real menus and keys: `progress`
- * (what a scene saves on restart / quit / skip), `menus` (double presses during a transition,
- * Escape and the Android Back button on each kind of screen, the MENU button after a resize, the
- * continue / confirm keys, OPTIONS' MUSIC and SOUNDS levels and ART), `keys` (the letter and rumour
- * mini-games played from the keyboard), `walk` (the Green Zone: Bagnaskiz's band rushing in
- * from off-screen half way, at a big NOW!) and `controls` (the joystick and buttons come back after
- * the pause menu, two cut-ins in one walk, the Green Zone's briefing and pause).
+ * bad sprite key...). Then five groups of checks through the real menus and keys: `progress`
+ * (what a scene saves on restart / quit / skip, the Green Zone's SKIP SCENE into 1.1), `menus`
+ * (double presses during a transition, Escape and the Android Back button on each kind of
+ * screen, the MENU button after a resize, the continue / confirm keys, OPTIONS' MUSIC and SOUNDS
+ * levels and ART), `keys` (the letter and rumour mini-games played from the keyboard), `walk`
+ * (the Green Zone: Bagnaskiz's band rushing in from off-screen half way, at a big NOW!) and
+ * `controls` (the joystick and buttons come back after the pause menu, two cut-ins in one walk,
+ * the Green Zone's briefing, pause and its CONTROLS).
  *
- *   npm run smoke                 all sub-levels, then the four groups of checks
+ *   npm run smoke                 all sub-levels, then the five groups of checks
  *   npm run smoke -- 7.3 8.1      selected sub-levels
  *   npm run smoke -- progress menus keys walk controls   only those checks (any of them)
  *   SMOKE_SHOTS=dir npm run smoke one screenshot per sub-level (first walk / mini-game / choice)
@@ -77,7 +78,7 @@ async function progressChecks(page) {
   const PAUSE = { RESTART: 1, SKIP: 2, QUIT: 7 };
   const PAUSE_ROWS = ['RESUME', 'RESTART SCENE', 'SKIP SCENE', 'MERAVIGLIA BOOK', 'SOUND:', 'TEXT:', 'CONTROLS', 'QUIT TO TITLE'];
   // The Green Zone's pause while the walk is the story's 1.0.
-  const GZ_PAUSE_ROWS = ['RESUME', 'RESTART', 'SKIP SCENE', 'SOUND:', 'MUSIC:', 'SOUNDS:', 'QUIT TO TITLE'];
+  const GZ_PAUSE_ROWS = ['RESUME', 'RESTART', 'SKIP SCENE', 'SOUND:', 'MUSIC:', 'SOUNDS:', 'CONTROLS', 'QUIT TO TITLE'];
   const GZ_PAUSE = { SKIP: 2 };
 
   // A saved campaign with Commozione to spend; 6.1 fades it on entry.
@@ -224,7 +225,7 @@ async function menuChecks(page) {
   await androidBack();
   check((await top()) === 'GameScene', 'Back resumes the walk');
   await androidBack();
-  await press('ArrowDown', 5); // RESUME, RESTART, SOUND, MUSIC, SOUNDS, QUIT TO TITLE
+  await press('ArrowDown', 6); // RESUME, RESTART, SOUND, MUSIC, SOUNDS, CONTROLS, QUIT TO TITLE
   await page.keyboard.press('Enter');
   await wait(30);
   await page.keyboard.press('Enter');
@@ -719,7 +720,8 @@ async function walkChecks(page) {
 /**
  * The joystick and buttons come back after everything that hides them: in a story walk after the
  * pause menu (closed with Back and with RESUME), after two cut-ins in a row (2.3, the second
- * pickup), and in the Green Zone after the briefing and after the pause; a thumb held on the
+ * pickup), and in the Green Zone after the briefing, after the pause and after the pause's
+ * CONTROLS (left hand: mirrored); a thumb held on the
  * joystick through a card (2.3, the sword) drives him again without being lifted. Played by steps
  * with the loop stopped (the game's Input, no wall-clock waits). Returns the number of failures.
  */
@@ -889,6 +891,30 @@ async function controlsChecks(page) {
     c = await gz();
     check(paused === 'PauseScene' && (await top()) === 'GameScene' && isLive(c), `the pause (${paused}) closed with ${how}: the controls and HUD are back (${show(c)})`);
   }
+  // CONTROLS from the Green Zone's pause: the CONTROLS screen of OPTIONS. BUTTONS: LEFT HAND there
+  // mirrors the walk's buttons; Back comes back to the pause, Back again resumes the walk.
+  await press('menu', 24);
+  const gzRows = await ev(() => window.__sv.top().menu.rows.map((r) => (typeof r.item.label === 'function' ? r.item.label() : r.item.label)));
+  for (let k = 0; k < gzRows.indexOf('CONTROLS'); k++) await press('down', 2);
+  await press('confirm', 24);
+  const controlsTop = await top();
+  for (let k = 0; k < 5; k++) await press('down', 2); // SWIPE UP, SWIPE DOWN, DOUBLE TAP, RUN, SWITCHER, BUTTONS
+  await press('confirm', 6);
+  const hand = await ev(() => window.__sv.game.settings.controls.hand);
+  await press('back', 12);
+  const backTo = await top();
+  await press('back', 40);
+  c = await gz();
+  const gzZone = await ev(() => window.__sv.game.input.joystickZone);
+  check(
+    gzRows.includes('CONTROLS') && controlsTop === 'ControlsScene' && hand === 'left' && backTo === 'PauseScene',
+    `CONTROLS from the Green Zone's pause opens the CONTROLS screen (${controlsTop}; BUTTONS: ${hand} hand) and Back comes back to the pause (${backTo})`,
+  );
+  check(
+    (await top()) === 'GameScene' && isLive(c) && gzZone.x > 0,
+    `after CONTROLS the walk has its controls, mirrored for the left hand (joystick zone from x ${gzZone.x}; ${show(c)})`,
+  );
+  await ev(() => window.__sv.game.updateSettings((st) => (st.controls.hand = 'right')));
   await ev(() => {
     window.__sv.flow.toTitle();
     window.__sv.game.loop.start();

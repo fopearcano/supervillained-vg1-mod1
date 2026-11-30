@@ -42,7 +42,7 @@ function rows(scene: object): { label: string; action: () => void }[] {
 const labels = (scene: object) => rows(scene).map((r) => r.label);
 
 const sound = { toggleSound: () => {}, muted: () => false, music: () => 0.7, cycleMusic: () => {}, sounds: () => 0.7, cycleSounds: () => {} };
-const walkPause = (skip?: () => void) => new PauseScene(game, { ...sound, resume: () => {}, restart: () => {}, quit: () => {}, skip });
+const walkPause = (skip?: () => void, controls: () => void = () => {}) => new PauseScene(game, { ...sound, resume: () => {}, restart: () => {}, quit: () => {}, controls, skip });
 const storyPause = (skip?: () => void) =>
   new StoryPauseScene(game, {
     resume: () => {},
@@ -58,16 +58,23 @@ const storyPause = (skip?: () => void) =>
   });
 
 describe("the Green Zone walk's pause", () => {
-  it('outside the story (no SKIP SCENE given): RESUME, RESTART, the sound rows, QUIT TO TITLE', () => {
-    expect(labels(walkPause())).toEqual(['RESUME', 'RESTART', 'SOUND: ON', 'MUSIC: 70%', 'SOUNDS: 70%', 'QUIT TO TITLE']);
+  it('outside the story (no SKIP SCENE given): RESUME, RESTART, the sound rows, CONTROLS, QUIT TO TITLE', () => {
+    expect(labels(walkPause())).toEqual(['RESUME', 'RESTART', 'SOUND: ON', 'MUSIC: 70%', 'SOUNDS: 70%', 'CONTROLS', 'QUIT TO TITLE']);
   });
 
   it("as the story's 1.0: SKIP SCENE after RESTART, and it runs the skip it was given", () => {
     const skip = vi.fn();
     const r = rows(walkPause(skip));
-    expect(r.map((x) => x.label)).toEqual(['RESUME', 'RESTART', 'SKIP SCENE', 'SOUND: ON', 'MUSIC: 70%', 'SOUNDS: 70%', 'QUIT TO TITLE']);
+    expect(r.map((x) => x.label)).toEqual(['RESUME', 'RESTART', 'SKIP SCENE', 'SOUND: ON', 'MUSIC: 70%', 'SOUNDS: 70%', 'CONTROLS', 'QUIT TO TITLE']);
     r[2]!.action();
     expect(skip).toHaveBeenCalledTimes(1);
+  });
+
+  it('CONTROLS runs the controls action it was given (the flow opens the CONTROLS screen)', () => {
+    const controls = vi.fn();
+    const r = rows(walkPause(undefined, controls));
+    r.find((x) => x.label === 'CONTROLS')!.action();
+    expect(controls).toHaveBeenCalledTimes(1);
   });
 });
 

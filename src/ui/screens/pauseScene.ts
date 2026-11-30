@@ -8,7 +8,7 @@ import { Graphics } from 'pixi.js';
 /**
  * The Green Zone walk's pause menu (MENU button, Esc, or app sent to background): RESUME, RESTART,
  * SKIP SCENE (only when given: the walk played as the story's 1.0, and DEV.SKIP_SCENE), SOUND,
- * MUSIC, SOUNDS, QUIT TO TITLE.
+ * MUSIC, SOUNDS, CONTROLS (the same CONTROLS screen as OPTIONS and the story's pause), QUIT TO TITLE.
  */
 export class PauseScene extends Overlay {
   private readonly box = new Graphics();
@@ -22,6 +22,7 @@ export class PauseScene extends Overlay {
       restart: () => void;
       /** SKIP SCENE, a development aid (DEV.SKIP_SCENE): no row without it. */
       skip?: () => void;
+      controls: () => void;
       quit: () => void;
     },
   ) {
@@ -31,6 +32,7 @@ export class PauseScene extends Overlay {
       { label: 'RESTART', action: actions.restart, color: C.yellow },
       ...(actions.skip ? [{ label: 'SKIP SCENE', action: actions.skip, color: '#9aa4c0' }] : []),
       ...soundItems(actions, () => this.menu.refreshLabels()),
+      { label: 'CONTROLS', action: actions.controls, color: C.green },
       { label: 'QUIT TO TITLE', action: actions.quit, color: C.pink },
     ];
     this.menu = new Menu(items, 132, 18, 6);

@@ -16,8 +16,9 @@ const BINDING_LABEL: Record<GestureBinding, string> = {
 };
 
 /**
- * OPTIONS > CONTROLS (also in the story's pause menu): what the right-hand gestures do, RUN held
- * or switched, the action button's switcher, and the buttons for the right or the left hand.
+ * OPTIONS > CONTROLS (also in both pause menus, the story's and the Green Zone walk's): what the
+ * right-hand gestures do, RUN held or switched, the action button's switcher, and the buttons for
+ * the right or the left hand.
  * Changes apply at once (Game.updateSettings → Input.applyControls) and are saved.
  */
 export class ControlsScene extends Overlay {
