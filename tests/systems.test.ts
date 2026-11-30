@@ -347,7 +347,7 @@ describe('treat placement', () => {
         }
       }
     }
-    // Every kind of group shows up, and a few treats lie alone. Measured: 32 groups, 6 alone (36
+    // Every kind of group shows up, and a few treats lie alone. Measured: 35 groups, 8 alone (36
     // and 6 before the S trails).
     const kinds = new Set(groups.map((g) => g.shape));
     for (const { shape } of TREAT.GROUPS) expect(kinds.has(shape), shape).toBe(true);
@@ -358,11 +358,12 @@ describe('treat placement', () => {
   });
 
   it('snakes a few S trails across the park, across the screen', () => {
-    // Measured: 5 of the 32 groups, 53 of the 160 treats (four of 11 and one of 9), the 9 on the
-    // first screen of the walk; over seeds 1 to 20, 3.9 a park (1 to 6).
+    // A few: 2 to 4 trails a park, a regular sight but not most of the treats. Measured: 3 of
+    // the 35 groups, 33 of the 160 treats (three of 11, at 0.46, 0.49 and 0.83 of the walk);
+    // over seeds 1 to 20, 3.7 a park (1 to 6).
     const trails = groups.filter((g) => g.shape === 's');
     expect(trails.length).toBeGreaterThanOrEqual(2);
-    expect(trails.length).toBeLessThanOrEqual(6);
+    expect(trails.length).toBeLessThanOrEqual(4);
     for (const g of trails) {
       // Laid as drawn, end to end along the screen's horizontal: both ends level on screen, each
       // bone beside the next (13 px wide), never over it.
@@ -385,7 +386,7 @@ describe('treat placement', () => {
   });
 
   it('covers the whole park: no reachable ground far from a treat', () => {
-    // Measured: no dry reachable tile more than 9.7 tiles from a treat, 89 % within 6 (9.5 and 90
+    // Measured: no dry reachable tile more than 9.6 tiles from a treat, 92 % within 6 (9.5 and 90
     // % before the S trails; the 88 single treats before the groups: 10.1 and 96 %, grouping
     // them leaves wider gaps between groups).
     const gaps: number[] = [];

@@ -35,14 +35,15 @@ export const TREAT = {
    * its outline, or 5 (corners and middle). An S is a trail snaking across the screen (S_SLOPE),
    * 135 px long at 9 and 169 px at 11, nearly the width of the view: smaller, its bends would be
    * lower on screen than a bone is high. It needs a long open stretch and does not always fit
-   * (then a smaller S, then a row): at weight 2 the Green Zone has 5 of its 32 groups.
+   * (then a smaller S, then a row): at weight 1.75 the Green Zone has 3 of its 35 groups (33 of
+   * its 160 treats), a few trails, not a third of the park.
    */
   GROUPS: [
     { shape: 'row', weight: 5, sizes: [3, 4, 5] },
     { shape: 'arc', weight: 3, sizes: [4, 5, 6] },
     { shape: 'circle', weight: 2, sizes: [6, 7, 8] },
     { shape: 'diamond', weight: 2, sizes: [5, 8] },
-    { shape: 's', weight: 2, sizes: [9, 11] },
+    { shape: 's', weight: 1.75, sizes: [9, 11] },
   ],
   /**
    * An S trail is one wave of a sine along its axis, running at most this many degrees off it (on

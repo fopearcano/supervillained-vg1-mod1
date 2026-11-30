@@ -100,7 +100,7 @@ describe('level 1 balance (bot)', () => {
 
   it('eating treats along the way keeps Zampanò alive, with few poops to clean', () => {
     // Measured with the 160 treats in groups, S trails among them: at 2.5 tiles of greed the
-    // spine bot eats 29 (1 poop, hunger never below 36), the road bot 67 (2 poops: 67 × 3.5 /
+    // spine bot eats 26 (0 poops, hunger never below 36), the road bot 68 (2 poops: 68 × 3.5 /
     // 100; never below 68, a little under the start, 70). Before the S trails, 19 and 61 (0 and
     // 2 poops, never below 22 and 67). With the old 88 treats and 26 digestion it was 21 and 48
     // eaten, 5 and 12 poops; with 16 hunger a treat (and a start at 100), never below 44 and 82.
@@ -116,9 +116,9 @@ describe('level 1 balance (bot)', () => {
   });
 
   it('a dog meets a group every so often, never a long stretch without food', () => {
-    // `fast`, the longest walk between two treats eaten. Measured: the road bot 25.3 tiles at 2.5
-    // tiles of greed; a dog going for any group within 5 tiles (on screen) 22.9 on the spine and
-    // 19.6 on the road, eating 72 and 91 of the 160 (2 and 3 poops). The spine bot at 2.5 tiles
+    // `fast`, the longest walk between two treats eaten. Measured: the road bot 24.6 tiles at 2.5
+    // tiles of greed; a dog going for any group within 5 tiles (on screen) 22.7 on the spine and
+    // 19.6 on the road, eating 64 and 92 of the 160 (2 and 3 poops). The spine bot at 2.5 tiles
     // goes 77 tiles without food along the hedges (the groups keep to the open) and is still
     // never below 36 hunger. Before the S trails: 25.7; 32.3 and 18.5, eating 49 and 89; 82
     // tiles, never below 22.
