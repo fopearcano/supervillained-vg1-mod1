@@ -4,9 +4,10 @@ import * as config from '../src/config';
 import { C } from '../src/ui/widgets/retro';
 
 /**
- * The restructure's number lock (BLUEPRINT.md, Rule 2, lock 2): every exported config value is
- * exactly what it was before the restructure (tests/fixtures/config.json, recorded at abc7662).
- * Moving or regrouping config must keep this test green without touching the fixture.
+ * The number lock (BLUEPRINT.md, Rule 2, lock 2): every exported config value is exactly what
+ * tests/fixtures/config.json records. Moving or regrouping config must keep this test green without
+ * touching the fixture; a deliberate tuning change records it again, in the same commit (it was
+ * recorded at abc7662 for the restructure, then after the first gameplay pass).
  */
 describe('config lock', () => {
   const before = JSON.parse(readFileSync('tests/fixtures/config.json', 'utf8')) as Record<string, unknown>;
