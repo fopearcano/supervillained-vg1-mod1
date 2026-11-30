@@ -301,7 +301,7 @@ offline. Each file is wired in `src/fx/audioFiles.ts`:
 | `sounds/siren.mp3` | loops (quieter) while the attack lasts; the fire in Constantinople (7.4) |
 | `sounds/laser-eyes.mp3` | Bagnaskiz knocks Zampanò |
 
-Leading silence is skipped automatically, and per-file loudness trims are in `config.ts`
+Leading silence is skipped automatically, and per-file loudness trims are in `config/` (audio.ts)
 (`AUDIO.FILE_GAIN`; music: `AUDIO.MUSIC_FILE_GAIN`, which brings the louder level tracks down to
 the Green Zone track's level). To replace a sound, overwrite the file with the same name (mp3 or
 wav). A level's music is its chapter's `music` (`src/campaign/chapters/chN.ts`). All the
@@ -336,7 +336,7 @@ in `src/fx/sounds.ts`.
 
 They are scaled down in the browser to the exact size each screen needs, so replacing a file
 (same name, transparent background) is all it takes; another GIF needs only its name changed in
-`titleAnim.ts`. Tuning in `config.ts`: `TITLE` (portrait, glitch, old-film look) and
+`titleAnim.ts`. Tuning in `config/ui.ts`: `TITLE` (portrait, glitch, old-film look) and
 `SUPERVILLAINED` (size, snap, flash, shake, glow, sprite burst, hold time).
 
 ## App icon and logo

@@ -93,7 +93,7 @@ already wears his own.
    starts walking. Visible now that he wears it in the dream (4.1, 4.2, 7.4: he follows Zampanò
    in 4.1 and 7.4); the next delivery should draw every armoured clip at plain Watson's scale. `tests/castAnimations.test.ts` records the four views.
 3. **The Green Zone ambush needs playing by a person**: its numbers were set by eye and checked
-   by scripts, not by play. Timings in `AMBUSH` (`config.ts`: how often the voices come, the
+   by scripts, not by play. Timings in `AMBUSH` (`config/greenZone.ts`: how often the voices come, the
    fright's length, six poop piles, the grace before Bagnaskiz comes back, where they rush in
    from and how fast, the big NOW!'s timing); where it starts and springs (25 % / 50 %) and the
    lines in the level data (`LEVEL_1.events.ambush`). The voices are barks until recorded lines

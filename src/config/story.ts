@@ -1,0 +1,149 @@
+/** The campaign: walks, mini-games, Commozione, text speeds, the autopilot. */
+
+/** Story mode (the VG1 campaign): dream walks, mini-games, meters, dialogue. */
+export const STORY = {
+  /** Dialogue typewriter, characters per second, per text-speed setting. */
+  TEXT_CPS: { slow: 24, normal: 45, fast: 90, instant: 10000 },
+  PICKUP_RADIUS: 0.7,
+  /**
+   * Seconds after a choice wheel appears during which a press does not pick: it was meant for the
+   * line before (fast text, a key held down to skip dialogue), not for an option not yet read.
+   */
+  CHOICE_GUARD: 0.25,
+  /** Reach goals count as reached within this radius (tiles) unless a walk sets its own. */
+  GOAL_RADIUS: 0.8,
+  /** Sight cones: alert gained per second while seen, lost per second while hidden. */
+  ALERT_GAIN: 2.2,
+  ALERT_DECAY: 1.2,
+  /** A hostile actor this close catches Zampanò. */
+  HOSTILE_TOUCH: 0.6,
+  /** Bushes hide him from guards farther than this. */
+  BUSH_HIDE: 1.2,
+  PACE: {
+    GAIN: 0.06,
+    CHARGE: -0.35,
+    TURN_BACK: -0.6,
+    STILL: -0.12,
+    /** Stick magnitude that counts as charging. */
+    CHARGE_MAG: 0.95,
+    STILL_SPEED: 0.25,
+    BACK_DOT: -0.3,
+    /** Drain multiplier when Supervillain is full. */
+    UNSHAKEABLE: 0.4,
+    /** Pressure removed per companion walking beside him (within COMPANION_RANGE tiles). */
+    COMPANION_RELIEF: 0.012,
+    COMPANION_RANGE: 3,
+    WARN_EVERY: 1.4,
+  },
+  THIRST: { MIN_SPEED: 0.55, MIRAGE_NEAR: 3.5, MIRAGE_JUMP: 3.5 },
+  SCRAMBLE: { EVERY: 2.6, SETTLE_AT: 0.3 },
+  FIRE: { PER_TICK: 3, KNOCKBACK: 6, HURT_TIME: 0.4 },
+  RHYTHM: { WINDOW: 0.18, CUE_SPEED: 70, START_DELAY: 1.2 },
+  WEEPING: { BEATS: 10, BPM_ROUND1: 46, BPM_ROUND2: 58, NEED: 6 },
+  PARADE: { BEATS: 12, BPM: 72, NEED: 8 },
+  LADDERS: {
+    SPAWN: 1.2,
+    SPAWN_HARD: 0.55,
+    /** Fastest climbing: one rung per this many seconds, however fast he taps. */
+    CLIMB_GAP: 0.12,
+    PITCH_CHANCE: 0.35,
+    STONE_SPEED: 190,
+    PITCH_SPEED: 150,
+    WARN: 0.6,
+    HIT_TIME: 0.8,
+    SLIDE_TIME: 0.35,
+    SLIDE_RATE: 10,
+    AXE_EVERY: 1.6,
+    AXE_HIT_TIME: 1,
+    AXE_SLIDE_TIME: 0.5,
+  },
+  TUG: { BASE: 0.08, GROW: 0.05, PULL: 0.035 },
+  /** 1.1's bucket, 2.1's great helm: it slips over his eyes when he lowers his head (stands still, barks). */
+  VISOR: { STILL_AFTER: 0.7, DOWN_RATE: 2.4, UP_RATE: 1.5, MAX: 0.86 },
+  /**
+   * The visor's two bands (story/visorSlit.ts): together they cover COVER x visor of the view
+   * (the old bands' share), closing toward FOCUS px above his feet; ABOVE px over his feet and
+   * BELOW px under them always stay in view (the dog, the bucket or helm on his head, a margin).
+   */
+  VISOR_SLIT: { COVER: 0.91, FOCUS: 22, ABOVE: 50, BELOW: 12 },
+  /**
+   * What he wears on his head in 1.1 and 2.1 (story/headGear.ts). DROP: px it slides down over
+   * his eyes at the visor's MAX. TILT_UP / TILT_DOWN: radians it leans back when pushed up, tips
+   * forward (the way he faces) when down; TILT_STEP: angles snap to this (no shimmering pixels).
+   * JIGGLE: radians it rattles while he walks, JIGGLE_RATE rad/s at walking speed.
+   * TUMBLE (the slap of 1.1): it flies DIST tiles in FLIGHT s, HEIGHT px up, spinning TURNS turns
+   * (and a quarter, to land on its side; angles snap to SPIN_STEP), then rolls ROLL tiles in
+   * ROLL_TIME s rocking ROCK radians at ROCK_RATE rad/s, and lies there; RADIUS: its size against
+   * hedges (tiles). LIFT (2.1): it rises HEIGHT px and fades in TIME s.
+   */
+  HEAD_GEAR: {
+    DROP: 7,
+    TILT_UP: 0.12,
+    TILT_DOWN: 0.2,
+    TILT_STEP: 0.07,
+    JIGGLE: 0.07,
+    JIGGLE_RATE: 16,
+    TUMBLE: { DIST: 2.2, FLIGHT: 0.55, HEIGHT: 22, TURNS: 1, SPIN_STEP: Math.PI / 8, ROLL: 0.7, ROLL_TIME: 0.6, ROCK: 0.3, ROCK_RATE: 22, RADIUS: 0.2 },
+    LIFT: { HEIGHT: 18, TIME: 0.45 },
+  },
+  /** Characters he follows (1.2, 3.1, 3.4, 5.2, 7.2): they wait while he lags this far behind. */
+  LEAD: { WAIT_DISTANCE: 3.2, SPEED: 2.2, ARRIVE: 1.8 },
+  /**
+   * Someone blocking a gap (Jack in a garden gate, 1.2 and 1.3): pushing into him counts as one
+   * bump at most every EVERY seconds, however long the player keeps pushing.
+   */
+  BUMP: { EVERY: 0.5 },
+  /**
+   * Acting in a lull (2.3 the preacher, 3.3 the square, 7.8 the oath): a voice talks, then
+   * pauses. Seconds of talk and of quiet (random in [min, max]); range of the action in tiles.
+   */
+  LULL: { TALK: [2.4, 3.4], QUIET: [1.4, 2.1], RANGE: 3.4, PHRASE_EVERY: 0.85 },
+  /** 4.2: easing the boat alongside. Strokes closer together than MIN_GAP slosh water in. */
+  BOAT: { STROKE: 0.11, MIN_GAP: 0.42, SPLASH: 0.3, DRAIN: 0.12 },
+  /** 7.3: stay level with Pierre's shoulder (tiles ahead or behind along the march). */
+  SHOULDER: { BAND: 1.2, LOSE: 0.2, GAIN: 0.12, SPEED: 1.5 },
+  /** 7.4: how thick the smoke gets on the sightseeing route (0..1). */
+  SMOKE: 0.82,
+  /**
+   * The dialogue box: its bottom edge sits BOTTOM px above the screen's bottom; it is MIN_H tall
+   * (four lines) and grows upwards for longer lines (text height + PAD for the name and margins).
+   */
+  DIALOGUE_BOX: { BOTTOM: 18, MIN_H: 74, PAD: 32 },
+  /**
+   * Speech above a character (ctx.say) is kept this far inside the view: from the sides, and
+   * from the top (below the story HUD), so a speaker at the edge of the screen is read in full.
+   */
+  SAY_INSET: { SIDE: 4, TOP: 76 },
+  /** Hidden goals heard rather than seen (7.5 the previous room, 7.7 the rattle of mail): seconds between sounds. */
+  HEAR_EVERY: 1.6,
+  RUMOUR: { ARRIVE_EVERY: 1.2 },
+  /** The feeling fades: Commozione lost at the start of every dream sub-level (levels 2-7). */
+  COMMOZIONE_FADE: 2,
+  /** Commozione per correct weeping beat. */
+  WEEP_HIT: 1,
+  /**
+   * Commozione spent by the big actions ("an unmoved Zampanò cannot act"): 5.1 speaking up at
+   * Zara, 6.1 sharing the last ration, 7.8 calling the pilgrims to their oath.
+   */
+  COST: { SPEAK_UP: 10, SHARE: 8, OATH_BARK: 5 },
+  /** Standing thresholds for how the camp remembers him (ending notes). */
+  STANDING: { FOND: 60, FAIR: 35 },
+  /** Grace tiers (8.2 what he can tell, ending). */
+  GRACE: { HIGH: 70, LOW: 40 },
+  /** Autopilot (automated playtests). */
+  PILOT: {
+    WALK_MAG: 0.7,
+    RUN_MAG: 1,
+    CONFIRM_EVERY: 0.22,
+    STUCK_TIME: 2.5,
+    STUCK_DIST: 0.3,
+    JITTER_TIME: 0.6,
+    REPATH: 0.25,
+    LADDER_TAPS: 6,
+    /** Falling things within this many px above him count as a threat. */
+    LADDER_LOOKAHEAD: 150,
+    TUG_TAPS: 8,
+    /** Path costs: near a hostile, seen by a guard, next to fire. */
+    DANGER: { HOSTILE_RADIUS: 2.2, HOSTILE_COST: 25, SEEN: 40, NEAR_FIRE: 6 },
+  },
+} as const;

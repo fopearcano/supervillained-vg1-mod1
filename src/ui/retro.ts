@@ -1,20 +1,8 @@
 import type { Graphics } from 'pixi.js';
+import { C } from '../config';
 
-/** Retro HUD colors (saturated neon, as in the video). */
-export const C = {
-  yellow: '#ffe23a',
-  orange: '#ff9a1f',
-  red: '#ff2a3a',
-  pink: '#ff4fa8',
-  magenta: '#e040ff',
-  cyan: '#3ff0ff',
-  green: '#4dff5a',
-  white: '#ffffff',
-  paleRose: '#ffd6f0',
-  hotPink: '#ff5ad6',
-  black: '#000000',
-  violet: '#a77bff',
-} as const;
+/** Retro HUD colors (saturated neon, as in the video): they live in config/colors.ts. */
+export { C };
 
 export function hex(c: string): number {
   return parseInt(c.slice(1), 16);

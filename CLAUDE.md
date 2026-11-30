@@ -63,7 +63,8 @@ sub-level), `?auto=1` (the autopilot plays the story; `&skill=0.7&ending=knight|
 
 ## Architecture (src/)
 
-- `config.ts` — **every tuning number** (speeds, timers, radii, scores, thresholds; `STORY` for the
+- `config/` — **every tuning number**, one file per domain behind `config/index.ts` (import from
+  `'../config'`; `tests/configLock.test.ts` keeps every value as it was) (speeds, timers, radii, scores, thresholds; `STORY` for the
   campaign: walks, mini-games, Commozione costs, companion thresholds, Grace tiers, text speeds,
   autopilot). Never hardcode gameplay numbers elsewhere (per-scene values in chapter scripts are
   level data).
@@ -167,7 +168,7 @@ server, which reloads the page on every change and breaks the run.
 - **A walk objective or a mechanic inside a walk**: an option of `walk()` (`story/walk.ts`:
   `goal`, `pickups`, `need`, `survive`, `pace`, `fight`, `onAction`, `onUpdate`...). If the
   autopilot cannot infer it from `goal`/`pickups`, add a `pilot` hint, or the playtest will fail.
-  Numbers go in `config.ts` (`STORY`), not in the script. Rules that can be pure (meters, costs,
+  Numbers go in `config/` (`STORY`, config/story.ts), not in the script. Rules that can be pure (meters, costs,
   endings) go in `campaign/state.ts` with a test.
 - **A mini-game**: a `MiniGame` subclass in `story/minigames/` (`start`, `update` returning
   `'running' | 'won' | 'lost'`, and a `pilot()` strategy), used with `mini(() => new X(), { won,
@@ -183,7 +184,7 @@ server, which reloads the page on every change and breaks the run.
   (the flows' `glitch()`): presses during the first half are dropped, so a double tap cannot run an
   action twice.
 - **Green Zone walk (1.0) rules**: `systems/` (pure, tested: needs, scoring, threats, lives,
-  ambush) and `scenes/gameScene.ts` (the scene that hosts them); tuning in `config.ts`; level
+  ambush) and `scenes/gameScene.ts` (the scene that hosts them); tuning in `config/` (greenZone.ts); level
   data (treats, waves, the band's ambush) in `levels/level1.ts`. Nothing plays the walk in
   `npm run playtest`: check it with `npm run smoke -- walk` and `npm run screens -- ambush m1 m2 m3
   m4`.

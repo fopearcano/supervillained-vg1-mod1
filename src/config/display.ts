@@ -1,0 +1,47 @@
+/** The logical screen, the fixed-step loop, the isometric grid, the camera and the occlusion fade. */
+
+export const DISPLAY = {
+  /** Preferred logical width; the integer upscale factor is picked to land near it. */
+  TARGET_WIDTH: 216,
+  MIN_WIDTH: 192,
+  MAX_WIDTH: 270,
+  /** Widest allowed aspect (w/h). Wider windows (desktop) get pillarboxed. */
+  MAX_ASPECT: 0.62,
+  /** Narrowest allowed aspect (w/h). Taller windows get letterboxed. */
+  MIN_ASPECT: 0.42,
+} as const;
+
+export const LOOP = {
+  /** Fixed logic step. */
+  STEP: 1 / 60,
+  /** Clamp of a single frame's elapsed time (avoids the spiral of death after a stall). */
+  MAX_FRAME: 0.25,
+  /** Max logic steps per rendered frame. */
+  MAX_STEPS: 6,
+} as const;
+
+export const ISO = {
+  TILE_W: 32,
+  TILE_H: 16,
+} as const;
+
+export const CAMERA = {
+  /** Exponential follow rate (1/s). Lower = lazier "handheld" camera. */
+  FOLLOW_RATE: 5,
+  /** Look-ahead in screen px along the movement direction. */
+  LOOK_AHEAD: 22,
+  LOOK_AHEAD_RATE: 2.5,
+  /** Constant vertical bias (px): negative shows more of what's above (ahead on the path). */
+  BIAS_Y: -18,
+  /** Handheld sway amplitude (px) and speed. */
+  SWAY_AMPLITUDE: 1.2,
+  SWAY_SPEED: 0.7,
+  /** Margin (px) beyond the map's screen bounds the camera may show. */
+  BOUNDS_MARGIN: 8,
+} as const;
+
+export const OCCLUSION = {
+  /** Alpha of a tall object hiding Zampanò. */
+  FADED_ALPHA: 0.42,
+  FADE_RATE: 10,
+} as const;

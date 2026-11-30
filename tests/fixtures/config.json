@@ -1,0 +1,748 @@
+{
+ "DISPLAY": {
+  "TARGET_WIDTH": 216,
+  "MIN_WIDTH": 192,
+  "MAX_WIDTH": 270,
+  "MAX_ASPECT": 0.62,
+  "MIN_ASPECT": 0.42
+ },
+ "LOOP": {
+  "STEP": 0.016666666666666666,
+  "MAX_FRAME": 0.25,
+  "MAX_STEPS": 6
+ },
+ "ISO": {
+  "TILE_W": 32,
+  "TILE_H": 16
+ },
+ "CAMERA": {
+  "FOLLOW_RATE": 5,
+  "LOOK_AHEAD": 22,
+  "LOOK_AHEAD_RATE": 2.5,
+  "BIAS_Y": -18,
+  "SWAY_AMPLITUDE": 1.2,
+  "SWAY_SPEED": 0.7,
+  "BOUNDS_MARGIN": 8
+ },
+ "PLAYER": {
+  "WALK_SPEED": 4.4,
+  "RUN_SPEED": 7.5,
+  "ACCEL": 16,
+  "DECEL": 20,
+  "RADIUS": 0.26,
+  "BOB_AMOUNT": 0.06,
+  "IDLE_PHASE_TIME": 3,
+  "HURT_INVULN": 2,
+  "MARK_DISTANCE": 1.05,
+  "DRINK_DISTANCE": 1,
+  "BOUNCE": 1.5
+ },
+ "ENERGY": {
+  "MAX": 100,
+  "DRAIN_RUN": 20,
+  "RECOVER_IDLE": 24,
+  "RECOVER_WALK": 13,
+  "MIN_TO_RUN": 35,
+  "HUNGRY_RECOVERY": 0.5
+ },
+ "TITLE": {
+  "DOG_WIDTH": 0.46,
+  "DOG_ASPECT": 1.35,
+  "DOG_CROP_MARGIN": [
+   0.05,
+   0.03
+  ],
+  "TOP": 0.07,
+  "DOG_MENU_GAP": 6,
+  "INSERT_BRAIN_GAP": 12,
+  "BLOCK_MIN_MARGIN": 8,
+  "SHINE_EVERY": [
+   1.4,
+   3.6
+  ],
+  "SHINE_TIME": 1.6,
+  "SHINE_WIDTH": 14,
+  "SHINE_SLANT": 7,
+  "SHINE_ALPHA": 0.45,
+  "INSERT_BRAIN_BLINK": 1,
+  "TEXT_GLITCH_EVERY": [
+   1.8,
+   4.5
+  ],
+  "TEXT_GLITCH_TIME": [
+   0.06,
+   0.2
+  ],
+  "TEXT_GLITCH_BURST": [
+   0.45,
+   1
+  ],
+  "TEXT_GLITCH_IDLE": 0.35,
+  "FOOTER_GLOW_ALPHA": [
+   0.05,
+   0.75
+  ],
+  "FOOTER_GLOW_SPEED": 1.2,
+  "FOOTER_GLOW_BLUR": 3,
+  "FOOTER_GLOW_COLOR": "#c8ffb8",
+  "DISCO": {
+   "BPM": 123.36,
+   "FIRST_BEAT": 0.13,
+   "SNAP_BEATS": 0.35,
+   "EASE": 0.12,
+   "BEAM_X": [
+    0.5
+   ],
+   "BEAM_ORIGIN": 0.45,
+   "BEAM_SPREAD": 0.08,
+   "BEAM_SWEEP": 0.55,
+   "BEAM_SWEEP_BEATS": 8,
+   "DARKEN": 0.38,
+   "BEAM_ALPHA": 0.16,
+   "BEAM_PULSE": 0.22,
+   "PULSE_DECAY": 6,
+   "WASH_ALPHA": 0.09,
+   "STROBE_ALPHA": 0.2,
+   "STROBE_DECAY": 16,
+   "SPECKS": 22,
+   "SPECK_DRIFT": 7,
+   "FADE_IN": 0.8,
+   "COLORS": [
+    "#ff5ad6",
+    "#3ff0ff",
+    "#ffe23a",
+    "#a77bff",
+    "#4dff5a",
+    "#ff9a1f"
+   ]
+  },
+  "PUBLISHER_URL": "https://supervoideditions.com/",
+  "GLITCH_BURST": [
+   0.25,
+   0.6
+  ],
+  "GLITCH_IDLE": 0.12,
+  "GLITCH_EVERY": [
+   3.5,
+   8
+  ],
+  "GLITCH_TIME": [
+   0.08,
+   0.22
+  ],
+  "FILM": {
+   "GRAIN": 0.085,
+   "FPS": 18,
+   "FLICKER": 0.035,
+   "SEPIA": 0.22,
+   "VIGNETTE": 0.5,
+   "SCRATCHES": 0.55,
+   "DUST": 0.045,
+   "WEAVE": 1
+  }
+ },
+ "COUCH": {
+  "CARD_WIDTH": 204,
+  "DIM": 0.72,
+  "BAR_WIDTH": 50
+ },
+ "GLOSSARY": {
+  "CARD_WIDTH": 200,
+  "DIM": 0.72,
+  "RING_PAD_X": 10,
+  "RING_PAD_Y": 7,
+  "RING_OVERSHOOT": 9,
+  "RING_DELAY": 0.35,
+  "RING_TIME": 0.55
+ },
+ "SUPERVILLAINED": {
+  "WIDTH": 0.84,
+  "MAX_HEIGHT": 0.5,
+  "Y": 0.44,
+  "DIM": 0.72,
+  "SNAP_FROM": 2.2,
+  "SNAP_TIME": 0.12,
+  "BOUNCE": 0.12,
+  "BOUNCE_FREQ": 34,
+  "BOUNCE_DECAY": 9,
+  "FLASH_TIME": 0.3,
+  "SHAKE": 5,
+  "SHAKE_TIME": 0.4,
+  "GLOW_ALPHA": [
+   0.55,
+   1
+  ],
+  "GLOW_SPEED": 4,
+  "GLOW_SCALE": 1.08,
+  "GLOW_BLUR": 6,
+  "SPARKS": 34,
+  "SPARK_SPEED": [
+   70,
+   190
+  ],
+  "SPARK_LIFE": [
+   0.55,
+   1.2
+  ],
+  "SPARK_GRAVITY": 120,
+  "HOLD": 2.4,
+  "SKIP_AFTER": 0.45
+ },
+ "INPUT": {
+  "JOYSTICK_RADIUS": 22,
+  "JOYSTICK_DEADZONE": 0.18,
+  "JOYSTICK_ZONE": 0.62,
+  "ACTION_TTL": 0.25,
+  "TAP_SLOP": 10,
+  "KEYBOARD_WALK_MAG": 0.8,
+  "SWIPE_MIN": 16,
+  "SWIPE_MAX_TIME": 0.45,
+  "SWIPE_RATIO": 1.2,
+  "DOUBLE_TAP_TIME": 0.32,
+  "DOUBLE_TAP_DIST": 18,
+  "TAP_MAX_TIME": 0.3,
+  "GESTURE_FLASH": 0.5
+ },
+ "OCCLUSION": {
+  "FADED_ALPHA": 0.42,
+  "FADE_RATE": 10
+ },
+ "HUNGER": {
+  "MAX": 100,
+  "START": 100,
+  "DRAIN_IDLE": 1.4,
+  "DRAIN_WALK": 2.98,
+  "DRAIN_RUN": 4.52,
+  "REFILL_ON_LIFE_LOST": 50,
+  "LOW_WARNING": 25
+ },
+ "TREAT": {
+  "HUNGER": 16,
+  "DIGESTION": 3.5,
+  "SCORE": 50,
+  "PICKUP_RADIUS": 0.55,
+  "ROUTE_END_GAP": 2.5,
+  "GROUPS": [
+   {
+    "shape": "row",
+    "weight": 5,
+    "sizes": [
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "shape": "arc",
+    "weight": 3,
+    "sizes": [
+     4,
+     5,
+     6
+    ]
+   },
+   {
+    "shape": "circle",
+    "weight": 2,
+    "sizes": [
+     6,
+     7,
+     8
+    ]
+   },
+   {
+    "shape": "diamond",
+    "weight": 2,
+    "sizes": [
+     5,
+     8
+    ]
+   }
+  ],
+  "LONE": 6,
+  "GROUP_SPACING": 0.9,
+  "ARC_RADIUS": 2.2,
+  "GROUP_GAP": 4,
+  "CENTRE_SLACK": 0.85,
+  "EDGE_WEIGHT": 1.5,
+  "EDGE_SCAN": 8,
+  "FIT_SHIFTS": [
+   0.5,
+   1,
+   1.5
+  ],
+  "CLEARANCE": 0.3
+ },
+ "DIGESTION": {
+  "MAX": 100,
+  "WARNING_TIME": 3,
+  "SQUAT_TIME": 0.8
+ },
+ "POOP": {
+  "LOW": {
+   "radius": 0.9,
+   "strength": 0.75
+  },
+  "MEDIUM": {
+   "radius": 1.7,
+   "strength": 1
+  },
+  "HEAVY": {
+   "radius": 2.6,
+   "strength": 1
+  },
+  "GROW_FACTOR": 1.45,
+  "GROW_TIME": 35,
+  "GROW_TICK": 0.5,
+  "CLEAN_SCORE": 100
+ },
+ "BLADDER": {
+  "MAX_CHARGES": 3,
+  "START_CHARGES": 3,
+  "REGEN_TIME": 18,
+  "PEE_TIME": 0.7,
+  "MARK_TIME": 0.9,
+  "RADIUS": 2.2,
+  "MARK_RADIUS": 3.2,
+  "SCORE": 20,
+  "MARK_SCORE": 150,
+  "DRINK_COOLDOWN": 1.5,
+  "DRINK_TIME": 0.6
+ },
+ "POLLUTION": {
+  "CLEAN_THRESHOLD": 0.3,
+  "VISIBLE": 0.04,
+  "OVERLAY_MIN_ALPHA": 0.3,
+  "OVERLAY_MAX_ALPHA": 0.95,
+  "FRESH_TIME": 1.2
+ },
+ "ZONE": {
+  "HEALTH_ZERO_STARS": 0.8,
+  "HEALTH_FULL_STARS": 0.995,
+  "PEE_DEFICIT_PENALTY": 0.012
+ },
+ "LIVES": {
+  "START": 2,
+  "MAX": 9,
+  "SPEED_COST": 0.05
+ },
+ "SCORE": {
+  "TIME_BONUS_PER_SECOND": 10,
+  "STAR_BONUS": 500
+ },
+ "CAT": {
+  "SPEED": 3.9,
+  "RADIUS": 0.22,
+  "TOUCH_RADIUS": 0.55,
+  "ALERT_DISTANCE": 5,
+  "LIFETIME": 16,
+  "COINS": 5,
+  "SCORE": 250,
+  "THINK_INTERVAL": 0.18,
+  "SPAWN_MIN_DISTANCE": 5,
+  "SPAWN_MAX_DISTANCE": 8
+ },
+ "BALL": {
+  "MAGNET_RADIUS": 3.6,
+  "MAGNET_STRENGTH": 5,
+  "GRAB_RADIUS": 0.45,
+  "LIFETIME": 22,
+  "FETCH_TIME": 2,
+  "FETCH_HUNGER": 8,
+  "TIME_PENALTY": 5,
+  "SPAWN_MIN_DISTANCE": 4,
+  "SPAWN_MAX_DISTANCE": 7
+ },
+ "ATTACK": {
+  "HEALTH_THRESHOLD": 0.95,
+  "HYSTERESIS": 0.004,
+  "COOLDOWN": 25,
+  "TITLE_TIME": 2.6,
+  "FULL_INTENSITY_DEFICIT": 0.08,
+  "BASE_INTENSITY": 0.35
+ },
+ "AMBUSH": {
+  "VOICE_EVERY": [
+   3.4,
+   0.55
+  ],
+  "VOICE_JITTER": 0.2,
+  "VOICE_VOLUME": [
+   0.3,
+   0.9
+  ],
+  "VOICE_INSET": {
+   "SIDE": 6,
+   "TOP": 86
+  },
+  "ENTRY_DIRS": [
+   [
+    -1,
+    0.15
+   ],
+   [
+    1,
+    -0.1
+   ],
+   [
+    1,
+    0.45
+   ]
+  ],
+  "ENTRY_MARGIN": 18,
+  "ENTRY_STEPS": [
+   0,
+   14,
+   28,
+   44
+  ],
+  "ENTRY_ANGLES": [
+   0,
+   12,
+   -12,
+   24,
+   -24,
+   36,
+   -36,
+   50,
+   -50
+  ],
+  "ENTRY_MIN_PX": 48,
+  "RUN_BODY": 0.25,
+  "JUMP_SPEED": 9,
+  "JUMP_MAX": 1.6,
+  "SHOUT_IN": 0.12,
+  "SHOUT_HOLD": 0.8,
+  "SHOUT_OUT": 0.28,
+  "SHOUT_FROM": 2.6,
+  "SHOUT_WIDTH": 0.88,
+  "SHOUT_JITTER": 2,
+  "RING": 2,
+  "RING_WIDEN_TO": 3.4,
+  "SCARE_TIME": 2.4,
+  "SCARE_KNOCK": 3,
+  "CIRCLE_SPEED": 2.2,
+  "BARK_EVERY": 0.55,
+  "POOPS_EACH": 2,
+  "LEAVE_TIME": 2.2,
+  "LEAVE_SPEED": 6,
+  "ATTACK_GRACE": 8,
+  "POOP_SQUAT": 0.6,
+  "SHAKE": 5
+ },
+ "BAGNASKIZ": {
+  "SPEED": 2.65,
+  "FLEE_SPEED": 5.6,
+  "RADIUS": 0.3,
+  "HITS_TO_FLEE": 3,
+  "TRAIL_RADIUS": 0.95,
+  "TRAIL_STRENGTH": 0.8,
+  "TRAIL_INTERVAL": 0.25,
+  "KNOCKBACK_SPEED": 7,
+  "KNOCKBACK_DECAY": 9,
+  "STUN_TIME": 0.7,
+  "BUMP_HUNGER": 6,
+  "BUMP_COOLDOWN": 1.2,
+  "SPAWN_DISTANCE": 9,
+  "RETARGET": 2.5,
+  "FLEE_SCORE": 400
+ },
+ "BARK": {
+  "COOLDOWN": 0.45,
+  "RANGE": 2.8,
+  "HALF_ANGLE": 0.75,
+  "WAVE_SPEED": 9,
+  "ANIM_TIME": 0.3
+ },
+ "FX": {
+  "SHAKE_DECAY": 9,
+  "SHAKE_POOP": 2,
+  "SHAKE_HURT": 4,
+  "SHAKE_BARK": 1.2,
+  "SHAKE_HIT": 3,
+  "POPUP_TIME": 1.1,
+  "SCORE_POPUP_TIME": 0.9,
+  "TRANSITION_TIME": 0.45
+ },
+ "AUDIO": {
+  "DEFAULT_VOLUME": 0.7,
+  "LEVEL_CLICK_DELAY": 0.06,
+  "MUSIC_VOLUME": 0.32,
+  "MUSIC_FILE_VOLUME": 0.55,
+  "MUSIC_FILE_GAIN": {
+   "level2": 0.58,
+   "level3": 0.84,
+   "level4": 0.5
+  },
+  "SFX_VOLUME": 0.9,
+  "FILE_GAIN": {
+   "coin": 2.4,
+   "laser": 1.3,
+   "poop": 1.2,
+   "meow": 1.1,
+   "siren": 0.6
+  },
+  "TRIM_LEVEL": 0.01,
+  "CASH_DELAY": 0.35,
+  "SIREN_DELAY": 3.9,
+  "SIREN_VOLUME": 0.45
+ },
+ "STORY": {
+  "TEXT_CPS": {
+   "slow": 24,
+   "normal": 45,
+   "fast": 90,
+   "instant": 10000
+  },
+  "PICKUP_RADIUS": 0.7,
+  "CHOICE_GUARD": 0.25,
+  "GOAL_RADIUS": 0.8,
+  "ALERT_GAIN": 2.2,
+  "ALERT_DECAY": 1.2,
+  "HOSTILE_TOUCH": 0.6,
+  "BUSH_HIDE": 1.2,
+  "PACE": {
+   "GAIN": 0.06,
+   "CHARGE": -0.35,
+   "TURN_BACK": -0.6,
+   "STILL": -0.12,
+   "CHARGE_MAG": 0.95,
+   "STILL_SPEED": 0.25,
+   "BACK_DOT": -0.3,
+   "UNSHAKEABLE": 0.4,
+   "COMPANION_RELIEF": 0.012,
+   "COMPANION_RANGE": 3,
+   "WARN_EVERY": 1.4
+  },
+  "THIRST": {
+   "MIN_SPEED": 0.55,
+   "MIRAGE_NEAR": 3.5,
+   "MIRAGE_JUMP": 3.5
+  },
+  "SCRAMBLE": {
+   "EVERY": 2.6,
+   "SETTLE_AT": 0.3
+  },
+  "FIRE": {
+   "PER_TICK": 3,
+   "KNOCKBACK": 6,
+   "HURT_TIME": 0.4
+  },
+  "RHYTHM": {
+   "WINDOW": 0.18,
+   "CUE_SPEED": 70,
+   "START_DELAY": 1.2
+  },
+  "WEEPING": {
+   "BEATS": 10,
+   "BPM_ROUND1": 46,
+   "BPM_ROUND2": 58,
+   "NEED": 6
+  },
+  "PARADE": {
+   "BEATS": 12,
+   "BPM": 72,
+   "NEED": 8
+  },
+  "LADDERS": {
+   "SPAWN": 1.2,
+   "SPAWN_HARD": 0.55,
+   "CLIMB_GAP": 0.12,
+   "PITCH_CHANCE": 0.35,
+   "STONE_SPEED": 190,
+   "PITCH_SPEED": 150,
+   "WARN": 0.6,
+   "HIT_TIME": 0.8,
+   "SLIDE_TIME": 0.35,
+   "SLIDE_RATE": 10,
+   "AXE_EVERY": 1.6,
+   "AXE_HIT_TIME": 1,
+   "AXE_SLIDE_TIME": 0.5
+  },
+  "TUG": {
+   "BASE": 0.08,
+   "GROW": 0.05,
+   "PULL": 0.035
+  },
+  "VISOR": {
+   "STILL_AFTER": 0.7,
+   "DOWN_RATE": 2.4,
+   "UP_RATE": 1.5,
+   "MAX": 0.86
+  },
+  "VISOR_SLIT": {
+   "COVER": 0.91,
+   "FOCUS": 22,
+   "ABOVE": 50,
+   "BELOW": 12
+  },
+  "HEAD_GEAR": {
+   "DROP": 7,
+   "TILT_UP": 0.12,
+   "TILT_DOWN": 0.2,
+   "TILT_STEP": 0.07,
+   "JIGGLE": 0.07,
+   "JIGGLE_RATE": 16,
+   "TUMBLE": {
+    "DIST": 2.2,
+    "FLIGHT": 0.55,
+    "HEIGHT": 22,
+    "TURNS": 1,
+    "SPIN_STEP": 0.39269908169872414,
+    "ROLL": 0.7,
+    "ROLL_TIME": 0.6,
+    "ROCK": 0.3,
+    "ROCK_RATE": 22,
+    "RADIUS": 0.2
+   },
+   "LIFT": {
+    "HEIGHT": 18,
+    "TIME": 0.45
+   }
+  },
+  "LEAD": {
+   "WAIT_DISTANCE": 3.2,
+   "SPEED": 2.2,
+   "ARRIVE": 1.8
+  },
+  "BUMP": {
+   "EVERY": 0.5
+  },
+  "LULL": {
+   "TALK": [
+    2.4,
+    3.4
+   ],
+   "QUIET": [
+    1.4,
+    2.1
+   ],
+   "RANGE": 3.4,
+   "PHRASE_EVERY": 0.85
+  },
+  "BOAT": {
+   "STROKE": 0.11,
+   "MIN_GAP": 0.42,
+   "SPLASH": 0.3,
+   "DRAIN": 0.12
+  },
+  "SHOULDER": {
+   "BAND": 1.2,
+   "LOSE": 0.2,
+   "GAIN": 0.12,
+   "SPEED": 1.5
+  },
+  "SMOKE": 0.82,
+  "DIALOGUE_BOX": {
+   "BOTTOM": 18,
+   "MIN_H": 74,
+   "PAD": 32
+  },
+  "SAY_INSET": {
+   "SIDE": 4,
+   "TOP": 76
+  },
+  "HEAR_EVERY": 1.6,
+  "RUMOUR": {
+   "ARRIVE_EVERY": 1.2
+  },
+  "COMMOZIONE_FADE": 2,
+  "WEEP_HIT": 1,
+  "COST": {
+   "SPEAK_UP": 10,
+   "SHARE": 8,
+   "OATH_BARK": 5
+  },
+  "STANDING": {
+   "FOND": 60,
+   "FAIR": 35
+  },
+  "GRACE": {
+   "HIGH": 70,
+   "LOW": 40
+  },
+  "PILOT": {
+   "WALK_MAG": 0.7,
+   "RUN_MAG": 1,
+   "CONFIRM_EVERY": 0.22,
+   "STUCK_TIME": 2.5,
+   "STUCK_DIST": 0.3,
+   "JITTER_TIME": 0.6,
+   "REPATH": 0.25,
+   "LADDER_TAPS": 6,
+   "LADDER_LOOKAHEAD": 150,
+   "TUG_TAPS": 8,
+   "DANGER": {
+    "HOSTILE_RADIUS": 2.2,
+    "HOSTILE_COST": 25,
+    "SEEN": 40,
+    "NEAR_FIRE": 6
+   }
+  }
+ },
+ "COMBAT": {
+  "HEALTH": 5,
+  "SWORD": {
+   "RANGE": 1.45,
+   "HALF_ARC": 1.15,
+   "DAMAGE": 1,
+   "STUN": 0.3,
+   "KNOCK": 2.6,
+   "COOLDOWN": 0.42,
+   "PARRY_KNOCK": 1.6,
+   "ACTION_TIME": 0.22
+  },
+  "BARK": {
+   "RADIUS": 2.3,
+   "DAMAGE": 0.5,
+   "STUN": 0.3,
+   "KNOCK": 3.2,
+   "COOLDOWN": 1.1
+  },
+  "SHIELD": {
+   "HALF_ARC": 1.35,
+   "SPEED": 0.55,
+   "PULSE": 0.8,
+   "BASH_RANGE": 1.2,
+   "BASH_KNOCK": 4,
+   "BLOCK_STUN": 0.6,
+   "BLOCK_KNOCK": 3
+  },
+  "FOE": {
+   "HP": 2,
+   "CHASE_SPEED": 1.6,
+   "CHASE_RADIUS": 5,
+   "STOP_AT": 0.75,
+   "ATTACK_RANGE": 0.95,
+   "REACH": 1.25,
+   "WINDUP": 0.5,
+   "COOLDOWN": 1.5,
+   "RECOVER": 0.6,
+   "KNOCK_DECAY": 9
+  },
+  "HURT": {
+   "KNOCK": 4.5,
+   "INVULN": 0.9,
+   "TIME": 0.3
+  },
+  "PILOT": {
+   "STRIKE_EVERY": 0.42,
+   "CLOSE": 0.95,
+   "GUARD_REACT": 0.9
+  }
+ },
+ "C": {
+  "yellow": "#ffe23a",
+  "orange": "#ff9a1f",
+  "red": "#ff2a3a",
+  "pink": "#ff4fa8",
+  "magenta": "#e040ff",
+  "cyan": "#3ff0ff",
+  "green": "#4dff5a",
+  "white": "#ffffff",
+  "paleRose": "#ffd6f0",
+  "hotPink": "#ff5ad6",
+  "black": "#000000",
+  "violet": "#a77bff"
+ }
+}
