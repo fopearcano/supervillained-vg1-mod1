@@ -3,7 +3,7 @@ import { carry, dropCarried } from '../../../story/carry';
 import { LaddersGame, LetterGame, mini } from '../../../story/minigames';
 import { ask, call, card, fx, say, stage } from '../../../story/steps';
 import { walk } from '../../../story/walk';
-import { C } from '../../../ui/retro';
+import { C } from '../../../ui/widgets/retro';
 import { dreamSkin } from '../../../systems/campaign/costumes';
 import { CHAPTER_TITLES } from '../titles';
 import type { ChapterDef } from '../types';

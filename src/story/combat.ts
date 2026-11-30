@@ -4,7 +4,7 @@ import type { Actor, Behavior, Point } from '../entities/actor';
 import { dirFromGridVector, dirToGridVector, gridToScreen } from '../core/math/projection';
 import { CombatMarkers } from '../entities/markers/combatMarkers';
 import { damageFoe, inArc, isOpen, newFoe, shieldBlocks, staggerFoe, stepFoe } from '../systems/combat';
-import { C } from '../ui/retro';
+import { C } from '../ui/widgets/retro';
 import { call, card } from './steps';
 import type { StoryScene } from './storyScene';
 

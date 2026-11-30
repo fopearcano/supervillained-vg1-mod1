@@ -1,5 +1,5 @@
 import type { Input } from '../../core/input';
-import { C } from '../../ui/retro';
+import { C } from '../../ui/widgets/retro';
 import type { Button } from '../../ui/minigames/buttonList';
 import { LetterView, RumourView } from '../../ui/minigames/wordsView';
 import { STORY } from '../../config';

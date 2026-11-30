@@ -1,0 +1,246 @@
+import { TITLE } from '../../../config';
+import type { Game } from '../../../core/app/game';
+import type { TitleGlitchFilter } from '../../../core/render/filters/titleGlitchFilter';
+import { PixelText } from '../../../core/render/text/pixelText';
+import { nextLives } from '../../../systems/greenZone/lives';
+import { DiscoLights } from '../../effects/discoLights';
+import { Menu } from '../../widgets/menu';
+import { Overlay } from '../../widgets/overlay';
+import { C } from '../../widgets/retro';
+import { LivesCounter } from './livesCounter';
+import { MenuShine } from './menuShine';
+import { TitleLogo } from './titleLogo';
+import { TitlePortrait } from './titlePortrait';
+import { BlurFilter } from 'pixi.js';
+
+export interface TitleActions {
+  newGame: () => void;
+  cont: () => void;
+  options: () => void;
+  /** The saved story at a glance (Zampanò's "account"). */
+  couch: () => void;
+  glossary: () => void;
+  quit: () => void;
+  /** SUPERVOID EDITIONS tapped (the publisher's site). */
+  publisher: () => void;
+  /** Where Continue goes ("LEVEL 3: 3.2 ..."), or null when there is no saved story. */
+  continueLabel: string | null;
+  /** The background's glitch filter, animated by the title (mostly vertical bursts). */
+  glitch?: TitleGlitchFilter;
+}
+
+/**
+ * Title page over the blurred, glitching Green Zone: the SUPERVILLAINED logo and CRUSADER at the
+ * top, Zampanò's portrait, NEW GAME / CONTINUE / OPTIONS / QUIT, SUPERVOID EDITIONS at the bottom.
+ * (The "You've been supervillained" logo is kept for the end of each level: SupervillainedScene.)
+ */
+export class TitleScene extends Overlay {
+  /** Disco lights on the title music's beat, over the backdrop and under everything else. */
+  private readonly lights = new DiscoLights();
+  /** Zampanò's animated portrait over the buttons. */
+  private readonly portrait = new TitlePortrait();
+  private burstLeft = 0;
+  private nextBurst = 1;
+  /** The title's lettering (SUPERVILLAINED + CRUSADER), glitching now and then. */
+  private readonly logo: TitleLogo;
+  /** Where Continue goes. */
+  private readonly best: PixelText;
+  /** The lives counter right of INSERT BRAIN (tap, or LEFT/RIGHT): more lives, less speed. */
+  private readonly livesCounter = new LivesCounter();
+  /** A slow glint crossing one button now and then (masked to that button). */
+  private readonly menuShine = new MenuShine();
+  /** Under INSERT BRAIN, blinking with it. */
+  private readonly speedText = new PixelText('LIFE FOR SPEED', { color: '#8ad4ff', shadow: '#000000', letterSpacing: 1 }).setOrigin(0.5, 0);
+  private readonly menu: Menu;
+  /** Publisher line (a link to its site): the smallest crisp size of the pixel font. */
+  private readonly footer = new PixelText('SUPERVOID EDITIONS', { color: C.green, shadow: '#000000', letterSpacing: 1 }).setOrigin(0.5, 1);
+  /** Its slow glow: a blurred pale copy behind it, breathing. */
+  private readonly footerGlow = new PixelText('SUPERVOID EDITIONS', {
+    color: TITLE.FOOTER_GLOW_COLOR,
+    outline: TITLE.FOOTER_GLOW_COLOR,
+    outlineWidth: 2,
+    letterSpacing: 1,
+  }).setOrigin(0.5, 1);
+  /** Seconds left of the footer's flash after a tap. */
+  private footerFlash = 0;
+
+  constructor(
+    game: Game,
+    private readonly actions: TitleActions,
+  ) {
+    super(game, 0.15);
+    this.logo = new TitleLogo();
+    const canContinue = actions.continueLabel !== null;
+    // Under the buttons, blinking like an arcade cabinet's INSERT COIN.
+    this.best = new PixelText('INSERT BRAIN', { color: C.white, shadow: '#000000', letterSpacing: 1 }).setOrigin(0.5, 0);
+    this.menu = new Menu(
+      [
+        { label: 'NEW GAME', action: actions.newGame, color: C.red },
+        // Always yellow: with no saved story, CONTINUE simply starts it (see Flow.toTitle).
+        { label: 'CONTINUE', action: actions.cont, color: C.yellow },
+        { label: 'COUCH', action: actions.couch, color: C.orange },
+        { label: 'OPTIONS', action: actions.options, color: C.cyan },
+        { label: 'GLOSSARY', action: actions.glossary, color: C.violet },
+        { label: 'QUIT', action: actions.quit, color: C.pink },
+      ],
+      150,
+      18,
+      6,
+    );
+    if (canContinue) this.menu.selected = 1;
+    this.footerGlow.filters = [new BlurFilter({ strength: TITLE.FOOTER_GLOW_BLUR, quality: 3, resolution: 1 })];
+    this.best.setOrigin(0, 0);
+    this.root.addChild(
+      this.logo,
+      this.portrait,
+      this.best,
+      this.livesCounter,
+      this.speedText,
+      this.menu.root,
+      this.menuShine,
+      this.footerGlow,
+      this.footer,
+    );
+    // Right over the dim (index 0): the backdrop is lit, the lettering and buttons are not.
+    this.root.addChildAt(this.lights.root, 1);
+    this.showLives();
+  }
+
+  protected layout(): void {
+    const { w, h } = this;
+    this.lights.resize(w, h);
+    this.logo.fitWidth(w);
+    const cx = Math.round(w / 2);
+    // The title near the top (TITLE.TOP). Under it, one block (the portrait, the buttons, INSERT
+    // BRAIN with its lives counter, LIFE FOR SPEED) centered between CRUSADER and the publisher
+    // line: the same space above and below it.
+    const halfTitle = Math.round(this.logo.logoHeight / 2);
+    const titleY = Math.round(h * TITLE.TOP) + halfTitle;
+    const editionY = titleY + halfTitle + 10;
+    const headerBottom = editionY + 5;
+    const footerTop = h - 6 - this.footer.textHeight;
+    const rowH = 12;
+    const below = TITLE.DOG_MENU_GAP + this.menu.contentHeight + TITLE.INSERT_BRAIN_GAP + rowH + 5 + this.speedText.textHeight;
+    const space = footerTop - headerBottom;
+    // The portrait takes DOG_WIDTH of the screen, smaller if the block would not fit (short screens).
+    const maxDogH = space - below - 2 * TITLE.BLOCK_MIN_MARGIN;
+    const dogW = Math.max(24, Math.min(Math.round(w * TITLE.DOG_WIDTH), Math.floor(maxDogH / TITLE.DOG_ASPECT)));
+    const dogH = this.portrait.layoutDog(dogW);
+    // The animated portrait's frame has a sliver of transparent space over the dog's head (the
+    // crop margin): center what is seen, not the frame.
+    const my = TITLE.DOG_CROP_MARGIN[1];
+    const topPad = Math.round((dogH * my) / (1 + 2 * my));
+    const margin = Math.max(0, Math.round((space - (dogH - topPad) - below) / 2));
+    const dogY = headerBottom + margin - topPad;
+    const menuY = dogY + dogH + TITLE.DOG_MENU_GAP;
+    const bestY = menuY + this.menu.contentHeight + TITLE.INSERT_BRAIN_GAP;
+    const speedY = bestY + rowH + 5;
+    this.logo.place(cx, titleY, editionY);
+    this.portrait.placeDog(cx, dogY);
+    this.menu.layout(w / 2, menuY);
+    this.layoutLives(cx, bestY, rowH);
+    this.speedText.position.set(cx, speedY);
+    this.footer.position.set(cx, h - 6);
+    this.footerGlow.position.set(cx, h - 6);
+  }
+
+  /** Android Back on the title: QUIT (closes the app on Android). */
+  back(): void {
+    this.actions.quit();
+  }
+
+  override update(dt: number): void {
+    super.update(dt);
+    const music = this.game.audio.musicPosition();
+    this.lights.update(dt, music?.track === 'intro' ? music.seconds : null);
+    if (this.portrait.playing) {
+      // The first frame has arrived: lay out with its real size.
+      if (this.portrait.firstFrameArrived) this.layout();
+      this.portrait.play(dt);
+    }
+    // INSERT BRAIN blinks (on 0.6 s, off 0.4 s).
+    const on = this.time > 0.6 && this.time % TITLE.INSERT_BRAIN_BLINK < TITLE.INSERT_BRAIN_BLINK * 0.6;
+    this.best.visible = on;
+    this.speedText.visible = on;
+    // The counter itself stays visible (it is a control).
+    const showCounter = this.time > 0.5;
+    this.livesCounter.showCounter(showCounter);
+    // Glitchy entrance: jitter for the first moments.
+    this.logo.enter(this.time, this.w);
+    this.portrait.showDog(this.time > 0.35);
+    this.menu.root.visible = this.time > 0.5;
+    this.animateGlitch(dt);
+    this.logo.animateGlitch(dt, this.time);
+    this.menuShine.update(dt, this.menu);
+    this.footerFlash = Math.max(0, this.footerFlash - dt);
+    this.footer.alpha = this.footerFlash > 0 ? 0.55 : 1;
+    const [fa, fb] = TITLE.FOOTER_GLOW_ALPHA;
+    this.footerGlow.alpha = fa + (fb - fa) * (0.5 - 0.5 * Math.cos(this.time * TITLE.FOOTER_GLOW_SPEED));
+    // Covered by the glossary card: it keeps animating, but the card has the input.
+    if (this.game.scenes.top !== this) return;
+    if (this.time > 0.6) {
+      // SUPERVOID EDITIONS opens the publisher's site.
+      const f = this.footer;
+      const input = this.game.input;
+      const hit = input
+        .peekTaps()
+        .some((t) => Math.abs(t.x - f.x) <= f.textWidth / 2 + 6 && t.y >= f.y - f.textHeight - 8 && t.y <= f.y + 6);
+      if (hit) {
+        input.consumeTaps();
+        this.footerFlash = 0.25;
+        this.actions.publisher();
+      }
+      // The lives counter: a tap adds a life (back to the start after the most); LEFT/RIGHT too.
+      const r = this.livesCounter.tapRect;
+      const onLives = input.peekTaps().some((t) => t.x >= r.x - 6 && t.x <= r.x + r.w + 6 && t.y >= r.y - 5 && t.y <= r.y + r.h + 5);
+      if (onLives) {
+        input.consumeTaps();
+        this.changeLives(1);
+      }
+      if (input.consume('right')) this.changeLives(1);
+      if (input.consume('left')) this.changeLives(-1);
+      this.menu.update(dt, input);
+    }
+  }
+
+  private changeLives(step: number): void {
+    this.game.updateSettings((s) => (s.lives = nextLives(s.lives, step)));
+    this.game.audio.play('click');
+    this.showLives();
+    this.layout();
+  }
+
+  /** The counter's text: the lives, then the dog's face (as in the walk's HUD). */
+  private showLives(): void {
+    this.livesCounter.setLives(this.game.settings.lives);
+  }
+
+  /** INSERT BRAIN and the counter, centered together on one row at `y`. */
+  private layoutLives(cx: number, y: number, rowH: number): void {
+    const textW = this.best.textWidth;
+    const boxW = this.livesCounter.boxWidth;
+    const gap = 8;
+    const x0 = Math.round(cx - (textW + gap + boxW) / 2);
+    this.best.position.set(x0, y + Math.round((rowH - this.best.textHeight) / 2));
+    const bx = x0 + textW + gap;
+    this.livesCounter.place(bx, y, boxW, rowH);
+  }
+
+  /** The background: an old dirty film that glitches now and then, mostly vertically. */
+  private animateGlitch(dt: number): void {
+    const f = this.actions.glitch;
+    if (!f) return;
+    const rnd = (r: readonly number[]) => r[0]! + Math.random() * (r[1]! - r[0]!);
+    f.time = this.time;
+    this.nextBurst -= dt;
+    if (this.nextBurst <= 0) {
+      this.nextBurst = rnd(TITLE.GLITCH_EVERY);
+      this.burstLeft = rnd(TITLE.GLITCH_TIME);
+    }
+    this.burstLeft -= dt;
+    // A burst flickers: its strength jumps around while it lasts.
+    f.burst = this.burstLeft > 0 ? rnd(TITLE.GLITCH_BURST) : 0;
+    f.idle = TITLE.GLITCH_IDLE;
+    f.film = TITLE.FILM;
+  }
+}

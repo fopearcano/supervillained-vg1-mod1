@@ -5,7 +5,7 @@ import { putOnHeadGear, takeOffHeadGear } from '../../../story/headGear';
 import { ask, call, card, face, flash, fx, move, prof, say, shake, sound, stage, wait } from '../../../story/steps';
 import type { StoryScene } from '../../../story/storyScene';
 import { walk } from '../../../story/walk';
-import { C } from '../../../ui/retro';
+import { C } from '../../../ui/widgets/retro';
 import { CHAPTER_TITLES } from '../titles';
 import type { ChapterDef } from '../types';
 import { bark, blockGap, distTo, followLeader, placeObject } from './helpers';

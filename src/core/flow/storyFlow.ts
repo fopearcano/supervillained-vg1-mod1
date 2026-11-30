@@ -7,13 +7,17 @@ import type { ChapterDef, SubLevelDef } from '../../content/campaign/types';
 import type { PlayAs } from '../assets/manifest';
 import type { Game } from '../app/game';
 import { nextTextSpeed } from '../state/settings';
-import { C } from '../../ui/retro';
-import { BookScene, StoryCardScene, StoryChapterScene, StoryMenuScene, StoryPauseScene } from '../../story/screens';
+import { C } from '../../ui/widgets/retro';
+import { BookScene } from '../../ui/screens/story/bookScene';
+import { StoryCardScene } from '../../ui/screens/story/storyCardScene';
+import { StoryChapterScene } from '../../ui/screens/story/storyChapterScene';
+import { StoryMenuScene } from '../../ui/screens/story/storyMenuScene';
+import { StoryPauseScene } from '../../ui/screens/story/storyPauseScene';
 import { Autopilot, type PilotPolicy } from '../../story/autopilot';
 import { StoryScene } from '../../story/storyScene';
 import { withNames } from '../../story/names';
-import { SupervillainedScene } from '../../scenes/supervillainedScene';
-import { ControlsScene } from '../../scenes/overlays';
+import { SupervillainedScene } from '../../ui/screens/supervillainedScene';
+import { ControlsScene } from '../../ui/screens/controlsScene';
 
 /**
  * Story flow: menu → level card → sub-level card → sub-level → … → the Professor's aside →

@@ -1,6 +1,6 @@
 import { Container, Graphics } from 'pixi.js';
 import { PixelText } from '../../core/render/text/pixelText';
-import { C, frameRect } from '../retro';
+import { C, frameRect } from '../widgets/retro';
 import { hex } from '../../core/util/color';
 import { ButtonList, drawHighlight, type Button, type ButtonCursor } from './buttonList';
 

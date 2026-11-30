@@ -1,6 +1,6 @@
 import { Container, type Graphics } from 'pixi.js';
 import { PixelText } from '../../core/render/text/pixelText';
-import { C, frameRect } from '../retro';
+import { C, frameRect } from '../widgets/retro';
 import { hex } from '../../core/util/color';
 
 /** A word game's button: its hit rect, its label and the id the game reads (scripts read `id`). */

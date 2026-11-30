@@ -1,7 +1,7 @@
 import { Container, Graphics } from 'pixi.js';
-import { C } from '../retro';
+import { C } from '../widgets/retro';
 import { hex } from '../../core/util/color';
-import type { HudState } from '../hud';
+import type { HudState } from './greenZoneHud';
 
 /** The radar's radius (px). */
 export const RADAR_R = 17;

@@ -1,7 +1,7 @@
 import { Container, Graphics } from 'pixi.js';
-import { PixelText } from '../core/render/text/pixelText';
+import { PixelText } from '../../core/render/text/pixelText';
 import { frameRect } from './retro';
-import { hex } from '../core/util/color';
+import { hex } from '../../core/util/color';
 
 /** Ink colors on the paper cards of the title page (GLOSSARY, COUCH). */
 export const INK = '#1c1626';

@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('pixi.js', () => ({ Container: class {}, Graphics: class {} }));
 
-const { beamAt, beatAt, followBeat, lightLevels } = await import('../src/ui/discoLights');
+const { beamAt, beatAt, followBeat, lightLevels } = await import('../src/ui/effects/discoLights');
 const { TITLE } = await import('../src/config');
 const D = TITLE.DISCO;
 

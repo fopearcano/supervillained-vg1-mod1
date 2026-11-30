@@ -1,6 +1,6 @@
 import type { CharacterKey } from '../../core/assets/manifest';
 import { dreamSkin } from '../../systems/campaign/costumes';
-import { C } from '../../ui/retro';
+import { C } from '../../ui/widgets/retro';
 import { BoatView } from '../../ui/minigames/boatView';
 import { LaddersView } from '../../ui/minigames/laddersView';
 import { TugView } from '../../ui/minigames/tugView';

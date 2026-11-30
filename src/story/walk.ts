@@ -11,14 +11,14 @@ import { SightCones } from '../entities/markers/sightCone';
 import type { Actor, Point } from '../entities/actor';
 import { gridToScreen } from '../core/math/projection';
 import { OffscreenArrow } from '../ui/hud/offscreenArrow';
-import { C } from '../ui/retro';
+import { C } from '../ui/widgets/retro';
 import type { GameMap } from '../systems/world/map';
 import { card, call } from './steps';
 import type { Autopilot } from './autopilot';
 import type { Step, StepStatus } from './step';
 import { Combat, type FightDef } from './combat';
 import { isOpen } from '../systems/combat';
-import type { ActionMode } from '../ui/touchControls';
+import type { ActionMode } from '../ui/touch/touchControls';
 import type { StoryScene } from './storyScene';
 
 /**

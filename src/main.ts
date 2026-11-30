@@ -5,7 +5,7 @@ import { loadSettings } from './core/state/settings';
 import { chosenArtBank, environmentDiagnostics } from './core/assets/environment';
 import { levelByNumber } from './content/levels';
 import { Flow } from './core/flow/flow';
-import { SpriteViewerScene } from './scenes/spriteViewerScene';
+import { SpriteViewerScene } from './ui/screens/spriteViewerScene';
 import { PLAY_AS, type CharacterKey } from './core/assets/manifest';
 import { loadPixelFont } from './core/render/text/pixelFont';
 import { loadTitleArt } from './core/assets/titleArt';

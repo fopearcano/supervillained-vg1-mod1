@@ -1,4 +1,4 @@
-import { GLOSSARY as G } from '../config';
+import { GLOSSARY as G } from '../../config';
 
 /**
  * The GLOSSARY's pages (scenes/glossaryScene.ts) as data, and their layout as a pure function so

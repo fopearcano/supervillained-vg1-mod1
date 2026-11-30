@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { Input } from '../src/core/input';
-import { TouchControls } from '../src/ui/touchControls';
+import { TouchControls } from '../src/ui/touch/touchControls';
 
 // Drawing needs WebGL and a canvas; which streak is shown does not.
 vi.mock('pixi.js', () => {

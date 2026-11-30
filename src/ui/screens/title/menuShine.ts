@@ -1,6 +1,6 @@
 import { Container, Graphics } from 'pixi.js';
 import { TITLE } from '../../../config';
-import type { Menu } from '../../menu';
+import type { Menu } from '../../widgets/menu';
 
 /**
  * A slow glint crossing one of the title's buttons now and then (masked to that button), over the

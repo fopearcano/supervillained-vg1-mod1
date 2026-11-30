@@ -2,7 +2,7 @@ import { Container, Graphics, Sprite } from 'pixi.js';
 import { textures } from '../../core/assets';
 import { spriteName } from '../../core/assets/manifest';
 import { PixelText } from '../../core/render/text/pixelText';
-import { C, frameRect, retroBox } from '../retro';
+import { C, frameRect, retroBox } from '../widgets/retro';
 import { hex } from '../../core/util/color';
 
 /** One beat of a choice-mode round: which side holds the right gesture, and the decoy. */

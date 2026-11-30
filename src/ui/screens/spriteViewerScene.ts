@@ -1,11 +1,11 @@
 import { Container, Graphics, Sprite } from 'pixi.js';
-import { textures } from '../core/assets';
-import type { Game } from '../core/app/game';
-import type { Scene } from '../core/scene/scene';
-import { animationFrame } from '../core/assets/animationTiming';
-import { CHARACTERS, textureName, type AnimName, type CharacterKey } from '../core/assets/manifest';
-import { DIRS8, type Dir8 } from '../core/math/projection';
-import { PixelText } from '../core/render/text/pixelText';
+import { textures } from '../../core/assets';
+import type { Game } from '../../core/app/game';
+import type { Scene } from '../../core/scene/scene';
+import { animationFrame } from '../../core/assets/animationTiming';
+import { CHARACTERS, textureName, type AnimName, type CharacterKey } from '../../core/assets/manifest';
+import { DIRS8, type Dir8 } from '../../core/math/projection';
+import { PixelText } from '../../core/render/text/pixelText';
 
 /** Show every runtime facing, clockwise from the back view, including the four diagonals. */
 export const SPRITE_VIEW_DIRS = DIRS8;

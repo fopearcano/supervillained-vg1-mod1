@@ -12,8 +12,8 @@ import { Actor, type Behavior, type Point, type Who } from '../entities/actor';
 import { Particles } from '../entities/effects/particles';
 import { Popups } from '../entities/effects/popups';
 import { gridToScreen, type Dir8 } from '../core/math/projection';
-import { C } from '../ui/retro';
-import { TouchControls, type ActionMode } from '../ui/touchControls';
+import { C } from '../ui/widgets/retro';
+import { TouchControls, type ActionMode } from '../ui/touch/touchControls';
 import { ScreenOverlay } from '../ui/effects/screenOverlay';
 import { NoticeStack } from '../ui/hud/noticeStack';
 import { parseAsciiMap } from '../systems/world/level';
@@ -22,7 +22,9 @@ import { STORY_MAPS, THEMES, type MapKey } from '../content/maps/storyMaps';
 import { STORY } from '../config';
 import type { Autopilot } from './autopilot';
 import { ResumeStep, type Step } from './step';
-import { CardLayer, DialogueBox, StoryHud } from './ui';
+import { CardLayer } from '../ui/story/cardLayer';
+import { DialogueBox } from '../ui/story/dialogueBox';
+import { StoryHud } from '../ui/story/storyHud';
 import type { VisorStyle } from '../systems/story/visorSlit';
 
 export interface StoryHooks {

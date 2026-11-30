@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CHARACTERS, PLAYABLE_CHARACTER_KEYS, SPRITES, type CharacterKey } from '../src/core/assets/manifest';
 import { CAST_SPECS } from '../src/core/assets/placeholders/cast';
-import { SPEAKERS } from '../src/story/ui';
+import { SPEAKERS } from '../src/ui/story/speakers';
 
 describe('dedicated campaign cast', () => {
   it('keeps the three church roles and Niketas distinct from reused crowd identities', () => {

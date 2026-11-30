@@ -1,5 +1,5 @@
 import { Container, Graphics } from 'pixi.js';
-import { C, hungerColor } from '../retro';
+import { C, hungerColor } from '../widgets/retro';
 import { hex } from '../../core/util/color';
 
 /**

@@ -6,12 +6,12 @@ import { STORY } from '../config';
 import type { Autopilot } from './autopilot';
 import type { Actor, Behavior, Point, Who } from '../entities/actor';
 import type { Dir8 } from '../core/math/projection';
-import { C } from '../ui/retro';
+import { C } from '../ui/widgets/retro';
 import type { MapKey } from '../content/maps/storyMaps';
 import type { Step, StepStatus } from './step';
 import type { StageOptions, StoryScene } from './storyScene';
 import { playDialogueGesture } from '../systems/story/dialogueGestures';
-import { speakerOf } from './ui';
+import { speakerOf } from '../ui/story/speakers';
 
 /**
  * Script vocabulary for the sub-levels. Every function returns a Step; scripts are plain

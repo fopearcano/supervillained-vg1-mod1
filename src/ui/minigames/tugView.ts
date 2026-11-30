@@ -4,7 +4,7 @@ import { ensureCharacters } from '../../core/assets/build';
 import { animationFrame } from '../../core/assets/animationTiming';
 import { CHARACTERS, textureName } from '../../core/assets/manifest';
 import { PixelText } from '../../core/render/text/pixelText';
-import { C, frameRect } from '../retro';
+import { C, frameRect } from '../widgets/retro';
 import { hex } from '../../core/util/color';
 
 /**

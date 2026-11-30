@@ -8,26 +8,23 @@ import { finalHealth, starBonus, starsFromHealth, timeBonus } from '../../system
 import type { LevelDef } from '../../systems/world/level';
 import { bindGameAudio } from './greenZone/greenZoneAudio';
 import { GameScene } from './greenZone/greenZoneScene';
-import { SupervillainedScene } from '../../scenes/supervillainedScene';
-import {
-  BriefingScene,
-  ConfirmScene,
-  GameOverScene,
-  GoodbyeScene,
-  LevelEndScene,
-  OptionsScene,
-  ControlsScene,
-  PauseScene,
-  TitleScene,
-  type LevelResult,
-} from '../../scenes/overlays';
+import { SupervillainedScene } from '../../ui/screens/supervillainedScene';
+import { BriefingScene } from '../../ui/screens/briefingScene';
+import { ConfirmScene } from '../../ui/screens/confirmScene';
+import { GameOverScene } from '../../ui/screens/gameOverScene';
+import { GoodbyeScene } from '../../ui/screens/goodbyeScene';
+import { LevelEndScene, type LevelResult } from '../../ui/screens/levelEndScene';
+import { OptionsScene } from '../../ui/screens/optionsScene';
+import { ControlsScene } from '../../ui/screens/controlsScene';
+import { PauseScene } from '../../ui/screens/pauseScene';
+import { TitleScene } from '../../ui/screens/title/titleScene';
 import { StoryFlow } from './storyFlow';
-import { BookScene } from '../../story/screens';
+import { BookScene } from '../../ui/screens/story/bookScene';
 import { AUDIO, TITLE } from '../../config';
 import { TitleGlitchFilter } from '../render/filters/titleGlitchFilter';
 import { openUrl, quitApp } from '../app/native';
-import { GlossaryScene } from '../../scenes/glossaryScene';
-import { CouchScene } from '../../scenes/couchScene';
+import { GlossaryScene } from '../../ui/screens/glossaryScene';
+import { CouchScene } from '../../ui/screens/couchScene';
 import { preloadEnvironmentArt, wantedArtBank, type ArtBank } from '../assets/environment';
 
 /**

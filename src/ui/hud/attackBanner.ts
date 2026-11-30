@@ -1,7 +1,7 @@
 import { Container } from 'pixi.js';
-import { ATTACK } from '../config';
-import { PixelText } from '../core/render/text/pixelText';
-import { C } from './retro';
+import { ATTACK } from '../../config';
+import { PixelText } from '../../core/render/text/pixelText';
+import { C } from '../widgets/retro';
 
 /**
  * "GREEN ZONE / UNDER ATTACK": a big flashing title when the attack starts, then a small

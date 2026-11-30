@@ -1,7 +1,7 @@
 import { Container } from 'pixi.js';
-import { AMBUSH } from '../config';
-import { PixelText } from '../core/render/text/pixelText';
-import { C } from './retro';
+import { AMBUSH } from '../../config';
+import { PixelText } from '../../core/render/text/pixelText';
+import { C } from '../widgets/retro';
 
 /**
  * A big sound word over the walk (the band's NOW!): just the word, in the pixel font at the

@@ -2,7 +2,7 @@ import { Container, Graphics } from 'pixi.js';
 import type { Gesture, GestureAction, Input } from '../../core/input';
 import { INPUT } from '../../config';
 import { PixelText } from '../../core/render/text/pixelText';
-import type { ButtonLayout } from '../touchControls';
+import type { ButtonLayout } from './touchControls';
 
 /** The word a gesture's streak shows. */
 const GESTURE_WORD: Record<Exclude<GestureAction, null>, string> = {

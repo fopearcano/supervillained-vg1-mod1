@@ -1,6 +1,6 @@
 import type { Graphics } from 'pixi.js';
-import { C } from '../config';
-import { hex } from '../core/util/color';
+import { C } from '../../config';
+import { hex } from '../../core/util/color';
 
 /** Retro HUD colors (saturated neon, as in the video): they live in config/colors.ts. */
 export { C };

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import * as config from '../src/config';
-import { C } from '../src/ui/retro';
+import { C } from '../src/ui/widgets/retro';
 
 /**
  * The restructure's number lock (BLUEPRINT.md, Rule 2, lock 2): every exported config value is

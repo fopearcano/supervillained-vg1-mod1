@@ -2,8 +2,8 @@ import { Container, Sprite } from 'pixi.js';
 import { TITLE } from '../../../config';
 import { TextGlitchFilter } from '../../../core/render/filters/textGlitchFilter';
 import { PixelText } from '../../../core/render/text/pixelText';
-import { logoTexture, logoWidth, type LogoStyle } from '../../logo';
-import { C } from '../../retro';
+import { logoTexture, logoWidth, type LogoStyle } from '../../widgets/logo';
+import { C } from '../../widgets/retro';
 
 const LOGO_TEXT = 'SUPERVILLAINED';
 const LOGO_STYLE: LogoStyle = { colors: ['#f2ffb0', '#d4ff3a', '#9ccc1a'], outline: '#120818', shadow: '#2a4a08', glow: '#d4ff3a' };

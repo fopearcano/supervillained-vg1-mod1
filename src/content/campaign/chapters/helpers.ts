@@ -6,7 +6,7 @@ import type { Step } from '../../../story/step';
 import type { StoryScene } from '../../../story/storyScene';
 import { walk, type Pickup, type PilotHint, type WalkState } from '../../../story/walk';
 import type { Autopilot } from '../../../story/autopilot';
-import { C } from '../../../ui/retro';
+import { C } from '../../../ui/widgets/retro';
 
 /** Small helpers shared by the chapter scripts. */
 

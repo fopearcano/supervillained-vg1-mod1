@@ -2,7 +2,7 @@ import { carry, dropCarried } from '../../../story/carry';
 import { BoatGame, mini, parade, rowing } from '../../../story/minigames';
 import { call, card, fx, say, stage } from '../../../story/steps';
 import { walk } from '../../../story/walk';
-import { C } from '../../../ui/retro';
+import { C } from '../../../ui/widgets/retro';
 import { CHAPTER_TITLES } from '../titles';
 import type { ChapterDef } from '../types';
 import { placeObject } from './helpers';

@@ -1,19 +1,19 @@
 import { Container, Graphics } from 'pixi.js';
-import { CHAPTERS } from '../content/campaign/chapters';
-import { loadCampaign } from '../core/state/campaignSave';
-import { type MeterKey } from '../systems/campaign/model';
-import { formatPlayTime, formatSavedAt } from '../ui/text/format';
-import { progressSummary, type ProgressSummary } from '../systems/campaign/progression';
-import { COUCH as K } from '../config';
-import type { Game } from '../core/app/game';
-import type { Scene } from '../core/scene/scene';
-import { bestFor, type LevelRecord } from '../core/state/records';
-import { LEVELS } from '../content/levels';
-import { formatScore, formatTime } from '../systems/greenZone/scoring';
-import { BoldText, CardButton, drawPaperCard, FADED, INK, textH, textW } from '../ui/card';
-import { PixelText } from '../core/render/text/pixelText';
-import { C, frameRect } from '../ui/retro';
-import { hex } from '../core/util/color';
+import { CHAPTERS } from '../../content/campaign/chapters';
+import { loadCampaign } from '../../core/state/campaignSave';
+import { type MeterKey } from '../../systems/campaign/model';
+import { formatPlayTime, formatSavedAt } from '../text/format';
+import { progressSummary, type ProgressSummary } from '../../systems/campaign/progression';
+import { COUCH as K } from '../../config';
+import type { Game } from '../../core/app/game';
+import type { Scene } from '../../core/scene/scene';
+import { bestFor, type LevelRecord } from '../../core/state/records';
+import { LEVELS } from '../../content/levels';
+import { formatScore, formatTime } from '../../systems/greenZone/scoring';
+import { BoldText, CardButton, drawPaperCard, FADED, INK, textH, textW } from '../widgets/paperCard';
+import { PixelText } from '../../core/render/text/pixelText';
+import { C, frameRect } from '../widgets/retro';
+import { hex } from '../../core/util/color';
 
 const ORANGE_INK = '#b85a00';
 const METERS: Array<{ key: MeterKey; label: string; color: number }> = [

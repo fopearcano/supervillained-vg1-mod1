@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SPRITE_VIEW_DIRS, spriteViewerLayout } from '../src/scenes/spriteViewerScene';
+import { SPRITE_VIEW_DIRS, spriteViewerLayout } from '../src/ui/screens/spriteViewerScene';
 
 const COLS = SPRITE_VIEW_DIRS.length;
 

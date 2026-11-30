@@ -1,8 +1,8 @@
 import { Container } from 'pixi.js';
-import type { Input } from '../core/input';
-import { INPUT } from '../config';
-import { GestureHints, GestureStreak } from './touch/gestureHints';
-import { Joystick, TouchButton } from './touch/touchButtons';
+import type { Input } from '../../core/input';
+import { INPUT } from '../../config';
+import { GestureHints, GestureStreak } from './gestureHints';
+import { Joystick, TouchButton } from './touchButtons';
 
 /** Button positions for the right hand (TouchControls mirrors them for the left hand). */
 export interface ButtonLayout {

@@ -5,7 +5,7 @@ import { INPUT } from '../../config';
 import { spriteName } from '../../core/assets/manifest';
 import { runIconTexture } from '../../core/assets/build';
 import { PixelText } from '../../core/render/text/pixelText';
-import type { ActionMode } from '../touchControls';
+import type { ActionMode } from './touchControls';
 
 /**
  * The floating virtual joystick: its base and its knob, cleared and redrawn every frame (drawn

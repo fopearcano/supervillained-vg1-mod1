@@ -4,7 +4,7 @@ import { spriteName } from '../../../core/assets/manifest';
 import { PixelText } from '../../../core/render/text/pixelText';
 import { hex } from '../../../core/util/color';
 import { clampLives } from '../../../systems/greenZone/lives';
-import { C, frameRect } from '../../retro';
+import { C, frameRect } from '../../widgets/retro';
 
 /**
  * The lives counter right of INSERT BRAIN (tap, or LEFT/RIGHT): more lives, less speed. A box with

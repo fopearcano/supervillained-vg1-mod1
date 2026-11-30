@@ -9,7 +9,7 @@ import { dirToGridVector, dirToScreenVector, gridToScreen, type Dir8 } from '../
 import { BarkWaves } from '../../../entities/effects/barkWaves';
 import { DigestionBubble } from '../../../entities/effects/digestionBubble';
 import { RingLayer } from '../../../entities/effects/ringLayer';
-import { C } from '../../../ui/retro';
+import { C } from '../../../ui/widgets/retro';
 import { Particles } from '../../../entities/effects/particles';
 import { Popups } from '../../../entities/effects/popups';
 

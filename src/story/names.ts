@@ -1,5 +1,5 @@
 import type { Span } from '../core/render/text/pixelText';
-import { C } from '../ui/retro';
+import { C } from '../ui/widgets/retro';
 
 /**
  * Names shown in yellow in the story's card texts (level intros, scene cards, the Professor,

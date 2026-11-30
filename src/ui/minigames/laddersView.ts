@@ -3,7 +3,7 @@ import { textures } from '../../core/assets';
 import { ensureCharacters } from '../../core/assets/build';
 import { CHARACTERS, textureName, type AnimName, type CharacterKey } from '../../core/assets/manifest';
 import { PixelText } from '../../core/render/text/pixelText';
-import { C, frameRect } from '../retro';
+import { C, frameRect } from '../widgets/retro';
 import { hex } from '../../core/util/color';
 
 /** Frame `k` of a looping cycle, wrapped to the frames this character's sheet has for `anim`. */

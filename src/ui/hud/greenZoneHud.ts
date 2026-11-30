@@ -1,13 +1,13 @@
 import { Container, Graphics, Sprite } from 'pixi.js';
-import { textures } from '../core/assets';
-import type { Input } from '../core/input';
-import { spriteName } from '../core/assets/manifest';
-import { formatScore, formatTime } from '../systems/greenZone/scoring';
-import { PixelText } from '../core/render/text/pixelText';
-import { C, retroBox } from './retro';
-import { hex } from '../core/util/color';
-import { HungerBar } from './hud/hungerBar';
-import { Radar, RADAR_R } from './hud/radar';
+import { textures } from '../../core/assets';
+import type { Input } from '../../core/input';
+import { spriteName } from '../../core/assets/manifest';
+import { formatScore, formatTime } from '../../systems/greenZone/scoring';
+import { PixelText } from '../../core/render/text/pixelText';
+import { C, retroBox } from '../widgets/retro';
+import { hex } from '../../core/util/color';
+import { HungerBar } from './hungerBar';
+import { Radar, RADAR_R } from './radar';
 
 export interface RadarDot {
   /** Offset from Zampanò in screen px. */

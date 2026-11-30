@@ -12,7 +12,7 @@ import {
   sectionStart,
   tallestPage,
   wrapText,
-} from '../src/scenes/glossaryEntries';
+} from '../src/ui/screens/glossaryEntries';
 
 /** The card's text widths: the usual phone (216 wide), and the narrowest screens (192, 182). */
 const INNERS = [180, 166, 156];

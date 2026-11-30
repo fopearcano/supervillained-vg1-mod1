@@ -1,11 +1,11 @@
 import { Container, Graphics } from 'pixi.js';
-import { GLOSSARY as G } from '../config';
-import type { Game } from '../core/app/game';
-import type { Scene } from '../core/scene/scene';
-import { BoldText, CardButton, drawPaperCard, FADED, INK } from '../ui/card';
-import { PixelText } from '../core/render/text/pixelText';
-import { C } from '../ui/retro';
-import { hex } from '../core/util/color';
+import { GLOSSARY as G } from '../../config';
+import type { Game } from '../../core/app/game';
+import type { Scene } from '../../core/scene/scene';
+import { BoldText, CardButton, drawPaperCard, FADED, INK } from '../widgets/paperCard';
+import { PixelText } from '../../core/render/text/pixelText';
+import { C } from '../widgets/retro';
+import { hex } from '../../core/util/color';
 import {
   COMPACT_BUTTON_GAP,
   COUNTER_GAP,

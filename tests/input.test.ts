@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { INPUT } from '../src/config';
 import { Input } from '../src/core/input';
-import { Menu } from '../src/ui/menu';
+import { Menu } from '../src/ui/widgets/menu';
 
 // The menu draws with Pixi; what it does with a key press does not need WebGL.
 vi.mock('pixi.js', () => {

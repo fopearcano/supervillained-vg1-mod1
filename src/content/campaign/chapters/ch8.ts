@@ -4,7 +4,7 @@ import { gridToScreen } from '../../../core/math/projection';
 import { ask, branch, call, card, flash, fx, move, prof, say, shake, sound, wait } from '../../../story/steps';
 import type { StoryScene } from '../../../story/storyScene';
 import { walk, type Pickup } from '../../../story/walk';
-import { C } from '../../../ui/retro';
+import { C } from '../../../ui/widgets/retro';
 import { homeObject } from '../home';
 import { graceTier } from '../../../systems/campaign/rules';
 import { CHAPTER_TITLES } from '../titles';
