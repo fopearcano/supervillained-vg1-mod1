@@ -1,16 +1,16 @@
-import { Container, Graphics, Sprite } from 'pixi.js';
-import { textures } from '../core/assets';
+import { Container } from 'pixi.js';
 import { Emitter } from '../core/util/emitter';
 import { type GameEvents } from '../systems/greenZone/events';
 import type { Game } from '../core/app/game';
 import type { Scene } from '../core/scene/scene';
-import { AMBUSH, BALL } from '../config';
-import { PropEntity } from '../entities/prop';
+import { AMBUSH } from '../config';
+import { ExitMarker } from '../entities/effects/exitMarker';
+import { MagnetRings } from '../entities/effects/magnetRings';
 import type { Zampano } from '../entities/zampano';
 import type { Entity } from '../entities/entity';
 import { GameFx } from '../fx/gameFx';
 import type { Camera } from '../iso/camera';
-import { gridToScreen, gridVecToScreen } from '../core/math/projection';
+import { gridVecToScreen } from '../core/math/projection';
 import { clampLives, livesSpeed } from '../systems/greenZone/lives';
 import { Ambush } from '../systems/greenZone/ambush';
 import { Rules } from '../systems/greenZone/rules';
@@ -19,7 +19,6 @@ import { GlitchFilter } from '../core/render/filters/glitchFilter';
 import { AttackBanner } from '../ui/attackBanner';
 import { Shout } from '../ui/shout';
 import { Hud, type RadarDot } from '../ui/hud';
-import { PixelText } from '../core/render/text/pixelText';
 import { TouchControls } from '../ui/touchControls';
 import { loadLevel, type LevelDef } from '../systems/world/level';
 import type { GameMap } from '../systems/world/map';
@@ -57,9 +56,9 @@ export class GameScene implements Scene {
   hooks: GameSceneHooks = {};
   /** When false, gameplay is frozen (title/briefing shown over the level). */
   active = true;
-  private readonly exitRing: Sprite;
-  private readonly magnetG = new Graphics();
-  private readonly exitLabel: PixelText;
+  /** The exit's flag, ring and label. */
+  private readonly exitMarker: ExitMarker;
+  private readonly magnetRings = new MagnetRings();
   private time = 0;
   private endNotified = false;
 
@@ -75,14 +74,7 @@ export class GameScene implements Scene {
     this.root.addChild(this.world.root, this.uiLayer);
 
     // Exit: flag + glowing ring + label.
-    const ex = this.map.exit;
-    this.exitRing = new Sprite(textures.get('exitRing_0'));
-    const ep = gridToScreen(this.map.exitTile.i, this.map.exitTile.j);
-    this.exitRing.position.set(ep.x, ep.y);
-    this.world.decalLayer.addChild(this.exitRing);
-    this.addEntity(new PropEntity('exitFlag', 0, ex.x + 0.25, ex.y - 0.25, null, true));
-    this.exitLabel = new PixelText('EXIT', { color: '#fff36a', outline: '#000000', glow: 'self' }).setOrigin(0.5, 1);
-    this.world.fxLayer.addChild(this.exitLabel);
+    this.exitMarker = new ExitMarker(this);
 
     // Lives from the title's counter; each extra life costs speed (systems/lives.ts).
     const lives = clampLives(game.settings.lives);
@@ -94,7 +86,7 @@ export class GameScene implements Scene {
     // While his band lies in wait (and a little after they leave), Bagnaskiz does not also roam.
     this.threats.attackHeld = () => this.ambush?.holdsAttack ?? false;
     this.fx = new GameFx(this.events, this.player, this.camera, () => this.rules.poopWarning);
-    this.world.decalLayer.addChild(this.fx.below, this.magnetG);
+    this.world.decalLayer.addChild(this.fx.below, this.magnetRings);
     this.fx.terrainAt = (x, y) => {
       const i = Math.floor(x);
       const j = Math.floor(y);
@@ -232,9 +224,7 @@ export class GameScene implements Scene {
 
   render(alpha: number, frameDt: number): void {
     this.world.render(alpha, frameDt);
-    this.exitRing.alpha = 0.5 + 0.5 * Math.sin(this.time * 5);
-    const lp = gridToScreen(this.map.exit.x, this.map.exit.y);
-    this.exitLabel.position.set(Math.round(lp.x), Math.round(lp.y - 44 + Math.sin(this.time * 3) * 2));
+    this.exitMarker.render(this.time);
     this.drawMagnetFields();
     this.controls.update(frameDt);
     this.controls.setPeeCharges(this.rules.bladder.charges, this.rules.bladder.max, this.rules.bladder.regenFraction);
@@ -245,22 +235,7 @@ export class GameScene implements Scene {
 
   /** Pulsing rings converging on nearby balls: shows the magnet pull area. */
   private drawMagnetFields(): void {
-    const g = this.magnetG;
-    g.clear();
-    for (const b of this.threats.balls) {
-      const d = Math.hypot(b.gx - this.player.gx, b.gy - this.player.gy);
-      if (d > BALL.MAGNET_RADIUS * 1.8 || b.age > BALL.LIFETIME) continue;
-      const c = gridToScreen(b.gx, b.gy);
-      for (let k = 0; k < 2; k++) {
-        const u = 1 - ((this.time * 0.8 + k * 0.5) % 1);
-        const r = BALL.MAGNET_RADIUS * u;
-        g.ellipse(Math.round(c.x), Math.round(c.y), r * 16 * Math.SQRT2, r * 8 * Math.SQRT2).stroke({
-          width: 1,
-          color: 0xdcf23a,
-          alpha: 0.55 * (1 - u) + 0.1,
-        });
-      }
-    }
+    this.magnetRings.draw(this.threats.balls, this.player, this.time);
   }
 
   private hudState() {
