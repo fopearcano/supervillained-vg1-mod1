@@ -23,3 +23,5 @@ Kept here for reference, outside `public/`, so it is not bundled.
 - `pixel-cast-replaced/` — the pixel cast's Jack, Watson, Santina and Confusione (160 × 1600:
   idle 2, walk 4, run 4, bark 2, hurt 2), replaced by their animation deliveries (the twelve
   actions, plain and armoured).
+- `branding/` — `app-icon.png`, the first 1024 × 1024 app icon (the blue shape on white),
+  replaced by the owner's purple logo (`branding/app-icon-source.png`, see `ASSETS.md`).

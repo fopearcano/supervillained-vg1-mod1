@@ -132,7 +132,8 @@ already wears his own.
    real upload key, kept out of the repository.
 5. **Application id** `com.zampano.supervillained` is marked as a placeholder in `DECISIONS.md`
    (M6); fix it before the first store upload, since it cannot change afterwards.
-6. **APK size** (~40 MB debug): mostly the recorded music (`assets/music`, ~6 MB a track).
+6. **APK size** (about 64 MB debug once the level 5-8 tracks are in): mostly the recorded music
+   (`assets/music`: 9 tracks, about 40 MB). The Green Zone test edition ships two tracks (12 MB release).
 7. **Device checks**: the owner confirmed Back works on an installed build from before these
    passes. The newer changes (Back on a level's scene list, the double-tap guard, the MENU
    corner, Escape on OPTIONS / NEW GAME?, the wrapped rumour heading) were checked in a desktop

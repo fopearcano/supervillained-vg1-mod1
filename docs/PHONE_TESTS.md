@@ -78,7 +78,8 @@ Or install the debug APK (see README → Android).
   armour → YOU HAVE BEEN SUPERVILLAINED. **8.4** the right answer is greyed out. Then the
   Professor, the ending card, THE END.
 - Close the app mid-level and reopen: STORY → CONTINUE resumes at the first unfinished sub-level.
-- Medieval music in the dream, chip music in the Greenzone levels and the arcade.
+- Music: the intro on the reading screens, the Green Zone track in the 1.0 walk and level 1, each
+  level's own recorded track in levels 2 to 8 (ASSETS.md, Sounds and music).
 
 ## Playability and systems pass
 - At the start of each dream scene a grey notice says "-2 COMMOZIONE: THE FEELING FADES". Looking
