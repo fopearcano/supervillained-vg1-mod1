@@ -25,7 +25,9 @@ Decisions/deviations: `DECISIONS.md`. Sprite replacement: `ASSETS.md`. Delivered
 ```bash
 npm install
 npm run dev          # Vite dev server on the LAN (open the printed Network URL on a phone)
+npm run dev:greenzone    # the same for the Green Zone test edition (the 1.0 walk alone, no story)
 npm run build        # typecheck (tsc --noEmit) + production build into dist/
+npm run build:greenzone  # typecheck + the Green Zone test edition into dist/ (the web build for testers)
 npm run typecheck
 npm test             # Vitest (pure logic)
 npm run screens      # Playwright verification screenshots → docs/screens/ (all scenarios)
@@ -44,6 +46,7 @@ npm run lock -- check   # the locks of BLUEPRINT.md: playtest, save and pixel ou
 npm run lock -- check pixels --only title,gz-walk # some captures only (scripts/lockCaptures.mjs)
 npm run lock -- prove   # the harness itself: two runs byte-identical;  npm run lock -- record  rewrites the baselines
 npm run android:apk  # web build + cap sync + Gradle debug APK (needs JDK 21 + Android SDK 36)
+npm run android:apk:greenzone  # the test edition's debug APK (its own app: id ...supervillained.greenzone)
 npm run android:release  # the same, shrunk with R8 (about 23 MB less code): the APK to hand out
 npm run ios:sync     # web build + cap sync ios (the Xcode project in ios/; building it needs a Mac)
 npm run ios:open     # open it in Xcode (macOS)
@@ -59,7 +62,8 @@ sub-level), `?auto=1` (the autopilot plays the story; `&skill=0.7&ending=knight|
 `?debug=sprites&char=zampano|bagnaskiz|cat|<cast key>`.
 `window.__sv` exposes the game for automation (`__sv.scene()` = top scene, `__sv.top()`,
 `__sv.storyIds()`, `__sv.flow.story.debugPlay(id)`, `__sv.art()` = the art bank in use; a `StoryScene` has `debugState()`,
-`debugSkip()`, `marker(m)`).
+`debugSkip()`, `marker(m)`). The Green Zone test edition ignores the debug URLs (`?art=` aside) and
+keeps a smaller `__sv` (`game`, `flow`, `scene()`, `top()`, `step(n)`, `art()`).
 
 ## Architecture (src/)
 
@@ -69,6 +73,12 @@ Layers, top to bottom (an import points down, or sideways inside its folder): `m
 views) extend PIXI `Container` and own their sprites; scenes, `World`, `MapRenderer`, `Camera`,
 the mini-game controllers and `ButtonPicker` are plain classes holding a `root`.
 
+- Entries: `main.ts` (the full game) and `mainGreenZone.ts` (the Green Zone test edition: Vite's
+  mode `greenzone`, where `vite.config.ts` makes index.html load it and serves a public dir cut
+  down to what the title and the walk use, `.greenzone-public/`); both boot through
+  `core/app/boot.ts`. `greenZoneEdition.ts` is the edition's data (plain, read by vite.config.ts):
+  the cast built at boot, the public files and environment zones it ships
+  (`tests/greenZoneEdition.test.ts` checks them, and that its entry reaches no story module).
 - `config/` — **every tuning number**, one file per domain behind `config/index.ts` (import from
   `'../config'`; `tests/configLock.test.ts` keeps every value as it was): speeds, timers, radii,
   scores, thresholds; `STORY` (config/story.ts) for the campaign: walks, mini-games, Commozione
@@ -78,7 +88,8 @@ the mini-game controllers and `ButtonPicker` are plain classes holding a `root`.
 - `core/app/` — `game.ts` (services: renderer, input, scenes, loop, resize; `updateSettings` is the
   one way to change a setting: applies, saves, tells audio and input), `loop.ts` (fixed 60 Hz step +
   interpolation), `display.ts` (logical resolution + integer scale; `safeAreaInsets`), `native.ts`
-  (QUIT closes the app on Android, SUPERVOID EDITIONS opens the publisher's site: `QuitPlugin.java`).
+  (QUIT closes the app on Android, SUPERVOID EDITIONS opens the publisher's site: `QuitPlugin.java`),
+  `boot.ts` (the boot both entries share: PIXI, font, textures (`BootArt`: what to build), Game).
 - `core/input/` — keyboard, floating joystick, touch buttons, taps, right-hand gestures (swipe up /
   down and double tap, bound by the CONTROLS settings); RUN by a full push of the stick (the
   default), held or toggled; actions `action` (the
@@ -93,7 +104,8 @@ the mini-game controllers and `ButtonPicker` are plain classes holding a `root`.
   glitch filters), `text/` (`pixelFont.ts` + `pixelText.ts`: crisp bitmap text with glow/outline).
 - `core/audio/` — `engine.ts` (the AudioEngine: sfx decoded, music streamed), `synth.ts`,
   `patches.ts` (the synthesized sounds), `medievalMusic.ts`, `files.ts` (the recorded audio in the
-  repo-root `assets/music` and `assets/sounds`; table in `ASSETS.md`).
+  repo-root `assets/music` and `assets/sounds`; table in `ASSETS.md`), `storyMusic.ts` (the story's
+  own tracks, levels 2-4, added by `StoryFlow` with `AudioEngine.addMusic`: the edition ships without them).
 - `core/assets/` — `index.ts` (texture registry + atlas packer), `manifest.ts` (all sprites: sizes,
   anchors, anims, delivered `sheet`/`animSheets`; `PLAYABLE_CHARACTER_KEYS`, `costumeFor`,
   `ARMOURED_SKINS`), `build.ts` (load the delivered PNGs or generate placeholders),
@@ -106,8 +118,12 @@ the mini-game controllers and `ButtonPicker` are plain classes holding a `root`.
   pollution overlays), `camera.ts` (the view is rounded relative to the character it follows).
 - `core/math/` — `projection.ts` (grid↔screen, 8 directions), `depth.ts` (painter's sort,
   occlusion). `core/util/` — `rng.ts`, `emitter.ts` (typed events), `color.ts`.
-- `core/flow/` — `flow.ts` (title → new game / continue / options / quit; plays the 1.0 walk for the
-  story), `storyFlow.ts` (menu → cards → sub-level → Professor aside → ending; every attempt at a
+- `core/flow/` — `walkFlow.ts` (`WalkFlow`: the walk and its screens, shared by both entries: the
+  title over the frozen park, OPTIONS, QUIT, briefing, walk ⇄ pause, Level End, Game Over, glitch
+  transitions, Back, the pause in the background; protected hooks for the story), `flow.ts` (`Flow
+  extends WalkFlow` with the story: NEW GAME / CONTINUE / COUCH / GLOSSARY, the 1.0 walk played for
+  the story with SKIP SCENE and CONTINUE into 1.1, the story's OPTIONS rows), `greenZoneFlow.ts`
+  (`GreenZoneFlow extends WalkFlow`: the test edition's PLAY / OPTIONS / QUIT), `storyFlow.ts` (menu → cards → sub-level → Professor aside → ending; every attempt at a
   sub-level plays on a copy of the campaign, `beginAttempt`, committed and saved only when the scene
   is finished or skipped; RESTART SCENE / QUIT TO TITLE keep only its play time), `greenZone/`
   (`greenZoneScene.ts`: the Green Zone walk, class `GameScene`; `greenZoneFx.ts`, `greenZoneAudio.ts`).
@@ -140,7 +156,8 @@ the mini-game controllers and `ButtonPicker` are plain classes holding a `root`.
   `minigames/` (the mini-game views), `screens/` (one file per scene: title/, options, controls,
   pause, briefing, level end, game over, confirm, goodbye, couch, glossary (+ `glossaryEntries.ts`:
   its pages and pure layout), the "You've been supervillained" snap, the sprite viewer; `story/`: the
-  story menu, a level's sub-levels, cards, pause, the Meraviglia book), `text/format.ts`.
+  story menu, a level's sub-levels, cards, pause, the Meraviglia book, `storyOptions.ts` the story's
+  OPTIONS rows), `text/format.ts`. The title and OPTIONS take optional rows (an omitted action, no row).
 - `story/` — the story engine: `engine/` (`step.ts` the Step interface and `ResumeStep`,
   `storyScene.ts`: runs a script over a World stage), `steps/` (the script vocabulary: `dialogue.ts`
   say, ask, prof; `card.ts`; `stage.ts` stage, actor, move, face, skin, emote; `control.ts` call,
@@ -192,8 +209,8 @@ server, which reloads the page on every change and breaks the run.
   redraws the text). `npm run smoke -- keys` plays the letter and the rumour from the keyboard.
 - **A screen (menu, card, overlay)**: a class implementing `Scene` (`core/scene/scene.ts`): a `root`
   container, `update(dt)`, `resize(w, h)`, and `back()` if the Android Back button should do
-  something on it (usually what Escape does). Push it from `core/flow/flow.ts` or
-  `core/flow/storyFlow.ts`; menus use `ui/widgets/menu.ts`; continue / confirm with
+  something on it (usually what Escape does). Push it from `core/flow/walkFlow.ts` (the walk's
+  screens, in both editions), `core/flow/flow.ts` or `core/flow/storyFlow.ts`; menus use `ui/widgets/menu.ts`; continue / confirm with
   `input.consumeContinue()`; Escape is `input.consume('back')`. Change scenes inside `game.transition.play(mid)`
   (the flows' `glitch()`): presses during the first half are dropped, so a double tap cannot run an
   action twice.
@@ -201,7 +218,9 @@ server, which reloads the page on every change and breaks the run.
   ambush) and `core/flow/greenZone/greenZoneScene.ts` (the scene that hosts them); tuning in `config/` (greenZone.ts); level
   data (treats, waves, the band's ambush) in `content/levels/level1.ts`. Nothing plays the walk in
   `npm run playtest`: check it with `npm run smoke -- walk` and `npm run screens -- ambush m1 m2 m3
-  m4`.
+  m4`. The Green Zone test edition plays the same walk: if the walk (or its title) starts using
+  another character, sprite file or environment zone, add it to `src/greenZoneEdition.ts`
+  (`npm test` checks the list), then `npm run build:greenzone` and look for 404s.
 - **Art, animations, sounds, music**: `ASSETS.md` (the manifest in `src/core/assets/manifest.ts`, never
   game logic). Run `npm test` (sprite tests), `npm run screens`, and look at the PNGs.
 - **Settings**: add the field to `Settings` in `core/state/settings.ts` with a default in
@@ -219,8 +238,9 @@ server, which reloads the page on every change and breaks the run.
 - **Android**: game code needs no Android change: `npm run android:sync` copies the web build.
   Native behaviour (fullscreen, Back → `svback`, QUIT, links) lives in
   `android/app/src/main/java/com/zampano/supervillained/` and is reached from the game only
-  through `core/app/native.ts` and `core/flow/flow.ts` `back()`. Build with `npm run android:apk` (JDK
-  21, Android SDK 36; set `ANDROID_HOME` or `android/local.properties`).
+  through `core/app/native.ts` and the flows' `back()` (`core/flow/walkFlow.ts`). Build with `npm run android:apk` (JDK
+  21, Android SDK 36; set `ANDROID_HOME` or `android/local.properties`). `-PsvEdition=greenzone`
+  (android:apk:greenzone) gives the test edition its own id and name (`android/app/build.gradle`).
 - **Which checks**: every change: `npm run build` and `npm test`. Story or maps: `npm run smoke`
   for the touched sub-levels. Gameplay, walks, mini-games: `npm run playtest` (whole campaign,
   about 10 minutes) and read the report. Menus, flow, saving, Back, keys: `npm run smoke --

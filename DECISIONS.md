@@ -1766,3 +1766,61 @@ go to the story only by CONTINUE) and its Game Over (RETRY, QUIT TO TITLE). `npm
 progress menus` checks the pauses and Game Over; `npm run screens -- m3` shows Level End's
 question (`m3-retry-ask.png`). The Level 1 scene fixes wait for the story's rewrite (the owner).
 
+
+## A Green Zone test edition
+
+"Give me an apk-ipa feedback-testing version with only level 1.1 playable. Remove the rest of the
+game from the release apk-ipa." Level 1.1 is, as the owner confirmed, the Green Zone walk (story
+scene 1.0). `npm run build:greenzone` builds it into dist/ (the web build iPhone testers open),
+`npm run android:apk:greenzone` makes its debug APK, `npm run dev:greenzone` serves it; `build`,
+`dev`, `android:apk` and `ios:sync` stay the full game.
+
+**What it is.** Vite's mode `greenzone`: `vite.config.ts` makes index.html load
+`src/mainGreenZone.ts` (and titles the page SUPERVILLAINED: GREEN ZONE TEST). It boots like
+`main.ts` (`core/app/boot.ts`, shared) and runs `GreenZoneFlow`: the title with PLAY, OPTIONS, QUIT,
+the lives counter and the line TEST: THE GREEN ZONE under CRUSADER; PLAY → the briefing → the walk
+outside the story, as `?skip=game` plays it (pause: RESUME, RESTART, SOUND, MUSIC, SOUNDS, CONTROLS,
+QUIT TO TITLE; Level End: RETRY, TITLE; Game Over), every RESTART, RETRY and QUIT asking first as in
+the full game. OPTIONS keeps SOUND, MUSIC, SOUNDS, CONTROLS and ART (both banks' Green Zone atlas,
+about 140 KB); TEXT, LEVELS and the MERAVIGLIA BOOK are the story's. Back and the pause when the app
+goes to the background work as in the full game. The debug URL parameters are ignored (`?art=`
+aside); `window.__sv` keeps `game`, `flow`, `scene()`, `top()`, `step(n)`, `art()`. Settings and
+Green Zone records use the full game's localStorage keys; the campaign save is never touched. On
+Android, `-PsvEdition=greenzone` gives the APK its own id (`com.zampano.supervillained.greenzone`)
+and name (SV GREEN ZONE TEST), so it installs beside the full game with its own saves; without the
+property `android/app/build.gradle` builds the full game as before. No iOS app of its own: iPhone
+testers use the web build.
+
+**One walk flow, not two.** The walk and its screens moved out of `Flow` into
+`core/flow/walkFlow.ts` (`WalkFlow`): title backdrop, OPTIONS, QUIT, briefing, walk, pause, Level
+End, Game Over, glitch transitions, Back, the pause in the background. `Flow extends WalkFlow` with
+the story through four hooks (`walkSequel`: CONTINUE into 1.1; `savedCoins`; `skipScene`: SKIP
+SCENE; `moreOptions`: the story's OPTIONS rows, `ui/screens/story/storyOptions.ts`) and the
+story's `autoPause`; `GreenZoneFlow extends WalkFlow` with its title alone. `TitleScene` and
+`OptionsScene` take optional rows (an omitted action, no row). The scripts reach the same names on
+`Flow` as before.
+
+**What it leaves out, and the proof.**
+- Code: `tests/greenZoneEdition.test.ts` follows the imports from `src/mainGreenZone.ts` and finds no
+  module of `story/`, `content/campaign/`, `content/maps/`, `systems/campaign/`, `ui/story/`,
+  `ui/minigames/`, `ui/screens/story/`, nor `flow.ts`, `storyFlow.ts`, `campaignSave.ts`, the
+  glossary, the couch or `storyMusic.ts` (the same walk from `main.ts` finds them all). In the built
+  edition, THE GATE IS RIGHT HERE, VILLEHARDOUIN, CONSTANTINOPLE, MERAVIGLIA, NIKETAS and FULK are
+  nowhere (each is in the full build). Main script 545 kB (173 kB gzip) instead of 814 kB (266 kB).
+  What is left of the story is data the shared code carries: the sprite manifest's table (paths
+  never requested), the config numbers, the pause's SKIP SCENE label (no row without the story).
+- Audio: the story's own tracks (levels 2 to 4) moved to `core/audio/storyMusic.ts`, which
+  `StoryFlow` hands to the AudioEngine (`addMusic`); the edition has the intro and Green Zone music
+  and the twelve sounds, 4.4 MB instead of 23.2 MB.
+- Images: in mode greenzone the public dir is `.greenzone-public/` (gitignored, written at every
+  start from `src/greenZoneEdition.ts`, checked by the test above): the page icons, the RUN icon, the
+  sheets of Zampanò, Bagnaskiz, Jack and Watson (the walk's cast; the cats are drawn in code), and
+  each art bank cut down to `ch01_greenzone` with a manifest that lists only it (no floor designs:
+  the walk has none), so no other zone is ever asked for. Its boot builds only that cast
+  (`BootArt`, `core/assets/build.ts`) and draws the story items in code (the Professor's face is
+  not shipped). A Playwright session on the built edition (title, OPTIONS and both ARTs, CONTROLS,
+  briefing, walk, pause and its questions, Back, the background pause, the band's ambush, the exit,
+  Level End, RETRY, Game Over, QUIT) had no page error, no failed request, no response of 400 or
+  more and no index.html answered for a missing file (how Vite's servers answer one).
+- Size: the web build is 11.2 MB in 48 files instead of 42.5 MB in 120; the debug APK 15.5 MB
+  instead of 45.0 MB.

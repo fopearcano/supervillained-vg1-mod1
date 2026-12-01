@@ -292,7 +292,9 @@ tile set is not wired yet because tiles are palette-driven per zone.
 ## Sounds and music
 
 Recorded audio lives in `assets/` (uploaded to `main`) and is bundled with the build, so it works
-offline. Each file is wired in `src/core/audio/files.ts`:
+offline. Each file is wired in `src/core/audio/files.ts`, except the levels' own tracks (2 to 4),
+wired in `src/core/audio/storyMusic.ts` and added by the story (the Green Zone test edition, which
+has no story, ships without them):
 
 | File | Plays when |
 |------|-----------|
