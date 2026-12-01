@@ -40,6 +40,23 @@ export function nextBinding(b: GestureBinding): GestureBinding {
 }
 
 /**
+ * The bindings that do something in the Green Zone walk, where he has no SWORD, no SHIELD and no
+ * switcher (the walk's action button barks): CONTROLS of the walk alone (the test edition).
+ */
+export const WALK_GESTURE_BINDINGS: readonly GestureBinding[] = ['off', 'action', 'bark', 'run'];
+
+/** What a binding does in the walk: itself, or nothing (OFF) for the knight's and the switcher's. Pure (tested). */
+export function walkBinding(b: GestureBinding): GestureBinding {
+  return WALK_GESTURE_BINDINGS.includes(b) ? b : 'off';
+}
+
+/** The next binding in the walk's CONTROLS list, after what `b` does there. Pure (tested). */
+export function nextWalkBinding(b: GestureBinding): GestureBinding {
+  const list = WALK_GESTURE_BINDINGS;
+  return list[(list.indexOf(walkBinding(b)) + 1) % list.length]!;
+}
+
+/**
  * How he runs (CONTROLS > RUN): 'stick', push the joystick to its rim (INPUT.STICK_RUN_AT; no RUN
  * button on screen); 'hold', hold the RUN button; 'toggle', tap RUN to switch running on and off.
  * Shift and K run in every mode.

@@ -4,7 +4,9 @@ import type { Game } from '../src/core/app/game';
 import { confirmOver } from '../src/core/flow/confirmOver';
 import { Input } from '../src/core/input';
 import { SceneManager } from '../src/core/scene/scene';
+import { DEFAULT_CONTROLS, type Settings } from '../src/core/state/settings';
 import { ConfirmScene } from '../src/ui/screens/confirmScene';
+import { ControlsScene, type ControlsScope } from '../src/ui/screens/controlsScene';
 import { PauseScene } from '../src/ui/screens/pauseScene';
 import { StoryPauseScene } from '../src/ui/screens/story/storyPauseScene';
 import type { MenuItem } from '../src/ui/widgets/menu';
@@ -31,6 +33,8 @@ vi.mock('../src/core/render/text/pixelText', () => ({
   PixelText: class {
     readonly position = { set: () => {} };
     textHeight = 8;
+    /** What it shows (read by the checks of the CONTROLS help). */
+    constructor(readonly content: unknown = '') {}
     setOrigin(): this {
       return this;
     }
@@ -145,5 +149,46 @@ describe('RESTART and SKIP SCENE ask first (confirmOver)', () => {
     input.trigger('confirm');
     step();
     expect(yes).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('CONTROLS', () => {
+  /** The screen over a game whose settings it changes (updateSettings), with the full game's defaults. */
+  function controls(scope?: ControlsScope) {
+    const settings = { controls: { ...DEFAULT_CONTROLS } } as Settings;
+    const g = { settings, updateSettings: (fn: (s: Settings) => void) => fn(settings), audio: { play: () => {} } } as unknown as Game;
+    const scene = new ControlsScene(g, () => {}, scope);
+    const help = (scene as unknown as { help: { content: string } }).help.content;
+    return { scene, settings, help };
+  }
+
+  it("the full game's (the story's): every control, the knight's SWORD and SHIELD and the switcher included", () => {
+    const { scene, help } = controls();
+    expect(labels(scene)).toEqual([
+      'SWIPE UP: SWORD',
+      'SWIPE DOWN: SHIELD',
+      'DOUBLE TAP: BARK',
+      'RUN: PUSH STICK',
+      'SWITCHER: ON',
+      'BUTTONS: RIGHT HAND',
+      'DEFAULTS',
+      'BACK',
+    ]);
+    expect(help).toContain('SWORD AND SHIELD ONCE HE IS A KNIGHT');
+  });
+
+  it("the walk's alone (the test edition): no SWORD, SHIELD or switcher, in the rows or the help", () => {
+    const { scene, settings, help } = controls('walk');
+    const r = rows(scene);
+    expect(r.map((x) => x.label)).toEqual(['SWIPE UP: OFF', 'SWIPE DOWN: OFF', 'DOUBLE TAP: BARK', 'RUN: PUSH STICK', 'BUTTONS: RIGHT HAND', 'DEFAULTS', 'BACK']);
+    expect(help).not.toMatch(/SWORD|SHIELD|SWITCH|KNIGHT/);
+    expect(help).toContain('SPACE PEE');
+    // SWIPE UP cycles through what the walk does: ACTION BUTTON, BARK, RUN ON/OFF, OFF.
+    const seen: string[] = [];
+    for (let k = 0; k < 4; k++) {
+      r[0]!.action();
+      seen.push(settings.controls.swipeUp);
+    }
+    expect(seen).toEqual(['action', 'bark', 'run', 'off']);
   });
 });

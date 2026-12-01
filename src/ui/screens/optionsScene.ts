@@ -1,60 +1,70 @@
 import type { Game } from '../../core/app/game';
-import { Menu } from '../widgets/menu';
+import { Menu, type MenuItem } from '../widgets/menu';
 import { big, Overlay } from '../widgets/overlay';
 import { C } from '../widgets/retro';
 import { soundItems, type SoundActions } from './soundItems';
 
-/** OPTIONS from the title: sound on/off, music and sounds levels, text speed, replaying levels, the book. */
+/**
+ * The rows OPTIONS adds to its own (the story's, ui/screens/story/storyOptions.ts; the Green Zone
+ * test edition adds none). A row whose label is a function is redrawn after its action.
+ */
+export interface MoreOptions {
+  /** Under SOUND, MUSIC and SOUNDS (the story's TEXT speed). */
+  settings?: readonly MenuItem[];
+  /** Under CONTROLS (LEVELS (REPLAY), MERAVIGLIA BOOK). */
+  screens?: readonly MenuItem[];
+}
+
+/** What OPTIONS reads and does. */
+export interface OptionsActions extends SoundActions, MoreOptions {
+  controls: () => void;
+  /** ART: the environment art in use (a temporary testing option). */
+  newArt: () => boolean;
+  toggleArt: () => void;
+  back: () => void;
+}
+
+/**
+ * OPTIONS from the title: sound on/off, music and sounds levels, CONTROLS, ART; in the full game
+ * also the story's text speed, replaying levels and the book (MoreOptions).
+ */
 export class OptionsScene extends Overlay {
   private readonly heading = big('OPTIONS', C.yellow, 2);
   private readonly menu: Menu;
   private readonly onBack: () => void;
 
-  constructor(
-    game: Game,
-    actions: SoundActions & {
-      cycleTextSpeed: () => void;
-      textSpeed: () => string;
-      controls: () => void;
-      levels: () => void;
-      book: () => void;
-      /** ART: the environment art in use (a temporary testing option). */
-      newArt: () => boolean;
-      toggleArt: () => void;
-      back: () => void;
-    },
-  ) {
+  constructor(game: Game, actions: OptionsActions) {
     // Nearly opaque: the title's own buttons must not show through.
     super(game, 0.94);
     this.onBack = actions.back;
-    this.menu = new Menu(
-      [
-        ...soundItems(actions, () => this.menu.refreshLabels()),
-        {
-          label: () => `TEXT: ${actions.textSpeed()}`,
-          action: () => {
-            actions.cycleTextSpeed();
-            this.menu.refreshLabels();
-          },
-          color: C.cyan,
+    const more = (rows: readonly MenuItem[] = []): MenuItem[] =>
+      rows.map((row) =>
+        typeof row.label === 'function'
+          ? {
+              ...row,
+              action: () => {
+                row.action();
+                this.menu.refreshLabels();
+              },
+            }
+          : row,
+      );
+    const items: MenuItem[] = [
+      ...soundItems(actions, () => this.menu.refreshLabels()),
+      ...more(actions.settings),
+      { label: 'CONTROLS', action: actions.controls, color: C.green },
+      ...more(actions.screens),
+      {
+        label: () => (actions.newArt() ? 'ART: NEW (TEST)' : 'ART: CURRENT'),
+        action: () => {
+          actions.toggleArt();
+          this.menu.refreshLabels();
         },
-        { label: 'CONTROLS', action: actions.controls, color: C.green },
-        { label: 'LEVELS (REPLAY)', action: actions.levels, color: C.yellow },
-        { label: 'MERAVIGLIA BOOK', action: actions.book, color: C.pink },
-        {
-          label: () => (actions.newArt() ? 'ART: NEW (TEST)' : 'ART: CURRENT'),
-          action: () => {
-            actions.toggleArt();
-            this.menu.refreshLabels();
-          },
-          color: C.cyan,
-        },
-        { label: 'BACK', action: actions.back, color: C.white },
-      ],
-      160,
-      18,
-      6,
-    );
+        color: C.cyan,
+      },
+      { label: 'BACK', action: actions.back, color: C.white },
+    ];
+    this.menu = new Menu(items, 160, 18, 6);
     this.root.addChild(this.heading, this.menu.root);
   }
 

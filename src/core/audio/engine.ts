@@ -7,7 +7,7 @@ import { renderSound } from './synth';
 
 const SFX_RATE = 22050;
 const MUSIC_RATE = 22050;
-/** Recorded tracks are streamed (intro, Green Zone, levels 2-4); 'medieval' is synthesized for the other dream levels. */
+/** Recorded tracks are streamed (intro, Green Zone; levels 2-4 added by the story); 'medieval' is synthesized for the other dream levels. */
 export type MusicTrack = FileMusicTrack | 'medieval';
 
 interface Clip {
@@ -55,6 +55,8 @@ export class AudioEngine {
   private readonly lastPlayed = new Map<SoundName, number>();
   private readonly loops = new Map<SoundName, { src: AudioBufferSourceNode; gain: GainNode } | 'pending'>();
   private readonly elements = new Map<FileMusicTrack, HTMLAudioElement>();
+  /** Where each recorded track is: the title's and the walk's, plus what addMusic adds (the story's). */
+  private readonly musicFiles: Partial<Record<FileMusicTrack, string>> = { ...MUSIC_FILES };
   private medieval: AudioBuffer | null = null;
   private track: MusicTrack = 'intro';
   private musicSource: AudioBufferSourceNode | null = null;
@@ -274,6 +276,11 @@ export class AudioEngine {
     return { track: this.track, seconds: el.currentTime - latency };
   }
 
+  /** Adds recorded tracks to the title's and the walk's (StoryFlow: the story's, core/audio/storyMusic.ts). */
+  addMusic(files: Partial<Record<FileMusicTrack, string>>): void {
+    Object.assign(this.musicFiles, files);
+  }
+
   /**
    * The music for a new screen: switches to `track` (the same track keeps playing where it is),
    * lifts any ducking and starts the music if it was stopped. Pause menus and the siren duck with
@@ -304,7 +311,10 @@ export class AudioEngine {
     }
     let el = this.elements.get(this.track);
     if (!el) {
-      el = new Audio(MUSIC_FILES[this.track]);
+      // A track nobody added (a story track in the Green Zone test edition, which never plays one): silence.
+      const url = this.musicFiles[this.track];
+      if (!url) return;
+      el = new Audio(url);
       el.loop = true;
       el.preload = 'auto';
       // Per-track loudness trim (the level tracks are mastered louder than the Green Zone's).

@@ -66,6 +66,12 @@ Then follow every variable bound to a scene or step through its uses (`const s =
 
 ## 4. Flow and StoryFlow
 
+Since the Green Zone test edition, the walk's half of `Flow` is its base class `WalkFlow`
+(core/flow/walkFlow.ts): `current`, `play`, `restart`, `back` and the title's backdrop are defined
+there and inherited, under the same names; `toTitle`, `playGreenZone` and `story` stay in
+core/flow/flow.ts. The line numbers below predate the move. The title's `actions` (`options`,
+`couch`, `glossary`) are unchanged.
+
 | Member | Scripts | Defined |
 |---|---|---|
 | `flow.current` (the GameScene; also the title's backdrop) | smoke:255, 259, 264, 411, 415 | scenes/flow.ts:57-59 |

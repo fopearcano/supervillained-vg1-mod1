@@ -24,3 +24,16 @@ export function formatSavedAt(ms: number | null, now = Date.now()): string {
   if (d.getFullYear() !== new Date(now).getFullYear()) return `${day} ${d.getFullYear()}`;
   return `${day} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 }
+
+/**
+ * A line that must fit one row (the test edition's tag under the title): the first of `lines`
+ * (longest first) that fits `maxWidth` px in a monospace font `advance` px wide, with `spacing`
+ * px between its letters or else none; when none fits, the last one without spacing. Pure (tested).
+ */
+export function fitLine(lines: readonly string[], maxWidth: number, advance: number, spacing: number): { text: string; letterSpacing: number } {
+  const width = (text: string, gap: number) => text.length * (advance + gap) - (text.length > 0 ? gap : 0);
+  for (const text of lines) {
+    for (const gap of spacing > 0 ? [spacing, 0] : [0]) if (width(text, gap) <= maxWidth) return { text, letterSpacing: gap };
+  }
+  return { text: lines[lines.length - 1] ?? '', letterSpacing: 0 };
+}

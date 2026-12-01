@@ -19,6 +19,7 @@ import {
   spriteName,
   textureName,
   RUN_ICON,
+  STORY_ITEM_KEYS,
   type AnimName,
   type CharacterDef,
   type SpriteDef,
@@ -39,6 +40,18 @@ const BOOT_CHARACTERS = [
   ...new Set(['zampano', 'bagnaskiz', 'cat', ...Object.values(CHARACTERS as Record<string, CharacterDef>).filter((d) => d.sheet).map((d) => d.key)]),
 ];
 const builtCharacters = new Set<string>();
+
+/**
+ * What the boot builds besides the environment art bank. The full game takes the defaults; the
+ * Green Zone test edition (src/greenZoneEdition.ts) builds only the walk's cast and requests no
+ * file it does not ship.
+ */
+export interface BootArt {
+  /** Characters built at boot (their delivered sheets loaded); by default the Green Zone's plus every one with a sheet. */
+  characters?: readonly string[];
+  /** Load the story items' delivered strips (default true); false: they are drawn in code and their files never requested. */
+  storyStrips?: boolean;
+}
 
 /** Anims the procedural art never had (it shows idle frames for them). */
 const NEW_ONLY_ANIMS: ReadonlySet<AnimName> = new Set(['tired', 'sit']);
@@ -92,10 +105,10 @@ function sprite(def: SpriteDef, variant: number, image: PixelBuffer): AtlasEntry
 }
 
 /** Palette-independent textures: characters, items, FX, HUD icons; and the environment art bank. */
-export async function buildGlobalTextures(art: ArtBank = 'current'): Promise<void> {
+export async function buildGlobalTextures(art: ArtBank = 'current', boot: BootArt = {}): Promise<void> {
   await preloadEnvironmentArt(art);
   const entries: AtlasEntry[] = [];
-  for (const key of BOOT_CHARACTERS) {
+  for (const key of boot.characters ?? BOOT_CHARACTERS) {
     const def = (CHARACTERS as Record<string, CharacterDef>)[key]!;
     builtCharacters.add(key);
     if (def.sheet && (await loadCharacterSheet(def))) continue;
@@ -124,17 +137,16 @@ export async function buildGlobalTextures(art: ArtBank = 'current'): Promise<voi
     [S.peeIcon, () => items.drawPeeIcon()],
     [S.barkIcon, () => items.drawBarkIcon()],
     [S.drop, (v) => items.drawDrop(v)],
-    ...(['legs', 'fortune', 'falcon', 'stag', 'shard', 'relic', 'bowl', 'banner', 'flame', 'professorFace', 'bee', 'tear', 'mask', 'halo', 'rag', 'sword', 'shieldItem', 'belt', 'lamp', 'horse'] as const).map(
-      (k) => [S[k], (v: number) => drawSpecial(k, v)] as [SpriteDef, (v: number) => PixelBuffer],
-    ),
+    ...STORY_ITEM_KEYS.map((k) => [S[k], (v: number) => drawSpecial(k, v)] as [SpriteDef, (v: number) => PixelBuffer]),
     [S.pole, () => props.drawPole()],
     [S.fountain, () => props.drawFountain()],
     [S.exitFlag, () => props.drawExitFlag()],
     [S.sandBucket, () => drawSandBucket()],
     [S.bigHelm, () => drawBigHelm()],
   ];
+  const skipStrips = boot.storyStrips === false ? new Set<SpriteDef>(STORY_ITEM_KEYS.map((k) => S[k])) : null;
   for (const [def, draw] of gen) {
-    if (def.file && (await loadSpriteStrip(def))) continue;
+    if (def.file && !skipStrips?.has(def) && (await loadSpriteStrip(def))) continue;
     for (let v = 0; v < def.variants; v++) entries.push(sprite(def, v, draw(v)));
   }
   packAtlas(entries, textures, 'global');

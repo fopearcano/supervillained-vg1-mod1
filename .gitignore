@@ -14,3 +14,6 @@ android/app/src/main/assets/public/
 
 # Temporary git worktrees made by Claude Code workflows
 .claude/worktrees/
+
+# The Green Zone test edition's public dir (vite --mode greenzone rewrites it)
+.greenzone-public/
