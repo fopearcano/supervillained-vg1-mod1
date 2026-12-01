@@ -1,12 +1,14 @@
 import { TITLE } from '../../../config';
 import type { Game } from '../../../core/app/game';
 import type { TitleGlitchFilter } from '../../../core/render/filters/titleGlitchFilter';
+import { pixelFont } from '../../../core/render/text/pixelFont';
 import { PixelText } from '../../../core/render/text/pixelText';
 import { nextLives } from '../../../systems/greenZone/lives';
 import { DiscoLights } from '../../effects/discoLights';
 import { Menu, type MenuItem } from '../../widgets/menu';
 import { Overlay } from '../../widgets/overlay';
 import { C } from '../../widgets/retro';
+import { fitLine } from '../../text/format';
 import { LivesCounter } from './livesCounter';
 import { MenuShine } from './menuShine';
 import { TitleLogo } from './titleLogo';
@@ -27,8 +29,11 @@ export interface TitleRows {
   glossary?: () => void;
   /** Where Continue goes ("LEVEL 3: 3.2 ..."), or null (or omitted) when there is no saved story. */
   continueLabel?: string | null;
-  /** A short line under the title (the test edition's "TEST: THE GREEN ZONE"); none without it. */
-  tag?: string;
+  /**
+   * A short line under the title, longest first: the first that fits the screen is shown (the test
+   * edition's "TEST: THE GREEN ZONE", "TEST: GREEN ZONE" on the narrowest); none without it.
+   */
+  tag?: readonly string[];
 }
 
 export interface TitleActions extends TitleRows {
@@ -66,6 +71,8 @@ export class TitleScene extends Overlay {
   private readonly menu: Menu;
   /** The test edition's line under CRUSADER ("TEST: THE GREEN ZONE"), or null (the full game). */
   private readonly tag: PixelText | null;
+  /** Its spacing between letters when it fits (none, or a shorter text, on narrow screens: fitTag). */
+  private static readonly TAG_SPACING = 1;
   /** Publisher line (a link to its site): the smallest crisp size of the pixel font. */
   private readonly footer = new PixelText('SUPERVOID EDITIONS', { color: C.green, shadow: '#000000', letterSpacing: 1 }).setOrigin(0.5, 1);
   /** Its slow glow: a blurred pale copy behind it, breathing. */
@@ -101,7 +108,8 @@ export class TitleScene extends Overlay {
     this.menu = new Menu(items, 150, 18, 6);
     const cont = items.findIndex((item) => item.label === 'CONTINUE');
     if (canContinue && cont >= 0) this.menu.selected = cont;
-    this.tag = actions.tag ? new PixelText(actions.tag, { color: C.yellow, outline: '#000000', letterSpacing: 1 }).setOrigin(0.5, 0) : null;
+    const tag = actions.tag?.[0];
+    this.tag = tag ? new PixelText(tag, { color: C.yellow, outline: '#000000', letterSpacing: TitleScene.TAG_SPACING }).setOrigin(0.5, 0) : null;
     this.footerGlow.filters = [new BlurFilter({ strength: TITLE.FOOTER_GLOW_BLUR, quality: 3, resolution: 1 })];
     this.best.setOrigin(0, 0);
     this.root.addChild(
@@ -132,8 +140,9 @@ export class TitleScene extends Overlay {
     const halfTitle = Math.round(this.logo.logoHeight / 2);
     const titleY = Math.round(h * TITLE.TOP) + halfTitle;
     const editionY = titleY + halfTitle + 10;
-    // The test edition's tag right under CRUSADER, inside the header.
+    // The test edition's tag right under CRUSADER, inside the header, fitted to the width.
     const tagY = editionY + 11;
+    this.fitTag(w);
     const headerBottom = this.tag ? tagY + this.tag.textHeight + 2 : editionY + 5;
     this.tag?.position.set(cx, tagY);
     const footerTop = h - 6 - this.footer.textHeight;
@@ -160,6 +169,15 @@ export class TitleScene extends Overlay {
     this.speedText.position.set(cx, speedY);
     this.footer.position.set(cx, h - 6);
     this.footerGlow.position.set(cx, h - 6);
+  }
+
+  /** The tag's text and letter spacing that fit `w` with 2 px to spare on each side (fitLine). */
+  private fitTag(w: number): void {
+    const tag = this.tag;
+    if (!tag) return;
+    const fit = fitLine(this.actions.tag ?? [], w - 4, pixelFont().advance, TitleScene.TAG_SPACING);
+    tag.setText(fit.text);
+    if (tag.style.letterSpacing !== fit.letterSpacing) tag.setStyle({ letterSpacing: fit.letterSpacing });
   }
 
   /** Android Back on the title: QUIT (closes the app on Android). */

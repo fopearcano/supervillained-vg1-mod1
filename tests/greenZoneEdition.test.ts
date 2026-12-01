@@ -2,8 +2,10 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { LEVEL_1 } from '../src/content/levels/level1';
-import { CHARACTERS, RUN_ICON, type CharacterDef } from '../src/core/assets/manifest';
-import { EDITION_BANKS, EDITION_FILES, EDITION_ZONES, WALK_CHARACTERS } from '../src/greenZoneEdition';
+import { computeViewport } from '../src/core/app/display';
+import { CHARACTERS, RUN_ICON, SPRITES, STORY_ITEM_KEYS, type CharacterDef, type SpriteDef } from '../src/core/assets/manifest';
+import { EDITION_BANKS, EDITION_BOOT, EDITION_FILES, EDITION_TAGS, EDITION_ZONES, WALK_CHARACTERS } from '../src/greenZoneEdition';
+import { fitLine } from '../src/ui/text/format';
 
 /**
  * The Green Zone test edition (src/mainGreenZone.ts, `npm run build:greenzone`) keeps the story
@@ -79,6 +81,41 @@ describe('the Green Zone test edition', () => {
     const sprites = EDITION_FILES.filter((f) => f.startsWith('sprites/'));
     expect(new Set(sprites)).toEqual(new Set([RUN_ICON, ...sheets]));
     for (const file of EDITION_FILES) expect(existsSync(`public/${file}`), file).toBe(true);
+  });
+
+  it('requests no sprite strip it does not ship: each one with a file is a story item (drawn in code there) or shipped', () => {
+    // The boot loads a delivered strip for every sprite with a `file` (core/assets/build.ts) but
+    // the story items' in the edition (BootArt.storyStrips false); a missing file would fall back
+    // to the procedural art without a word, so it must be in EDITION_FILES.
+    expect(EDITION_BOOT.storyStrips).toBe(false);
+    const story = new Set<string>(STORY_ITEM_KEYS);
+    const withFile = (Object.values(SPRITES) as SpriteDef[]).filter((d) => d.file);
+    expect(withFile.length).toBeGreaterThan(0);
+    const unshipped = withFile.filter((d) => !story.has(d.key) && !EDITION_FILES.includes(d.file!)).map((d) => `${d.key}: ${d.file}`);
+    expect(unshipped).toEqual([]);
+    // And the edition's boot builds only the walk's cast (no other character sheet is asked for).
+    expect(EDITION_BOOT.characters).toBe(WALK_CHARACTERS);
+  });
+
+  it('fits its tag under the title on every screen width the display gives (2 px to spare each side)', () => {
+    // Press Start 2P at 8 px (core/render/text/pixelFont.ts), the tag's letter spacing 1 (TitleScene).
+    // Every window 271 px wide and up (portrait, or landscape 360 px high and up): down to 135 px
+    // (271 device px at scale 2), well under DISPLAY.MIN_WIDTH, which is not a floor.
+    const widths = new Set<number>();
+    for (let css = 271; css <= 1400; css++) {
+      for (const dpr of [1, 1.5, 2, 2.625, 3]) for (const h of [css * 2, 360, 640]) widths.add(computeViewport(css, h, dpr).width);
+    }
+    const narrowest = Math.min(...widths);
+    expect(narrowest).toBe(135);
+    for (const w of widths) {
+      const fit = fitLine(EDITION_TAGS, w - 4, 8, 1);
+      expect(fit.text.length * (8 + fit.letterSpacing) - fit.letterSpacing, `width ${w}: ${fit.text}`).toBeLessThanOrEqual(w - 4);
+    }
+    // The whole tag, with its spacing, on the usual phones (216 px and up); the short one on the narrowest.
+    expect(fitLine(EDITION_TAGS, 216 - 4, 8, 1)).toEqual({ text: 'TEST: THE GREEN ZONE', letterSpacing: 1 });
+    expect(fitLine(EDITION_TAGS, 170 - 4, 8, 1)).toEqual({ text: 'TEST: THE GREEN ZONE', letterSpacing: 0 });
+    expect(fitLine(EDITION_TAGS, 160 - 4, 8, 1)).toEqual({ text: 'TEST: GREEN ZONE', letterSpacing: 1 });
+    expect(fitLine(EDITION_TAGS, narrowest - 4, 8, 1)).toEqual({ text: 'TEST: GREEN ZONE', letterSpacing: 0 });
   });
 
   it("draws the walk (and the title's backdrop) from the zones it ships, in both art banks", () => {

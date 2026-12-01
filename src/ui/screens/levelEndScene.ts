@@ -17,7 +17,8 @@ export interface LevelResult {
   starBonus: number;
   total: number;
   newBest: boolean;
-  coinsTotal: number;
+  /** The coins kept with this run's (the story's), shown in brackets; null: nothing keeps them (no total). */
+  coinsTotal: number | null;
   hasNext: boolean;
   /** Label of the NEXT button (CONTINUE when the story goes on). */
   nextLabel?: string;
@@ -52,7 +53,7 @@ export class LevelEndScene extends Overlay {
       ['TIME', formatTime(s.time), C.green],
       ['TREATS', String(s.treats), C.pink],
       ['PEES / POOPS', `${s.pees} / ${s.poops}`, C.yellow],
-      ['COINS', `${s.coins}  (${r.coinsTotal})`, C.orange],
+      ['COINS', r.coinsTotal === null ? String(s.coins) : `${s.coins}  (${r.coinsTotal})`, C.orange],
       ['ZONE HEALTH', `${Math.round(r.health * 100)}%`, C.green],
     ];
     for (const [k, v, color] of rows) {

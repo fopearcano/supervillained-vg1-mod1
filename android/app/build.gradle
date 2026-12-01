@@ -1,5 +1,13 @@
 apply plugin: 'com.android.application'
 
+// The Green Zone test edition (npm run android:apk:greenzone and android:release:greenzone pass
+// -PsvEdition=greenzone): an app of its own beside the full game, with its own id, name, saves and
+// APK file (SUPERVILLAINED-greenzone-debug.apk / -release.apk); without the property, the full game.
+def svEdition = (project.findProperty('svEdition') ?: '').toString()
+if (svEdition && svEdition != 'greenzone') {
+    throw new GradleException("svEdition=${svEdition}: the only edition is greenzone (or none: the full game)")
+}
+
 android {
     namespace = "com.zampano.supervillained"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -15,10 +23,8 @@ android {
              // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
-        // The Green Zone test edition (npm run android:apk:greenzone passes -PsvEdition=greenzone):
-        // an app of its own beside the full game, with its own id, name and saves.
-        if (project.hasProperty('svEdition')) {
-            applicationIdSuffix ".${project.property('svEdition')}"
+        if (svEdition) {
+            applicationIdSuffix ".${svEdition}"
             resValue "string", "app_name", "SV GREEN ZONE TEST"
             resValue "string", "title_activity_main", "SV GREEN ZONE TEST"
         }
@@ -36,6 +42,33 @@ android {
         }
     }
 }
+
+if (svEdition) {
+    base {
+        archivesName = "SUPERVILLAINED-${svEdition}"
+    }
+}
+
+// The web build in src/main/assets/public (copied there by cap sync) must be this build's edition:
+// the test edition's index.html says so (<meta name="sv-edition">, vite.config.ts), the full game's
+// has no marker. Stops, for example, an Android Studio Run after android:apk:greenzone from making
+// a full-game APK that holds the test edition.
+def checkWebEdition = tasks.register('checkWebEdition') {
+    def index = file('src/main/assets/public/index.html')
+    def wanted = svEdition
+    inputs.property('svEdition', wanted)
+    doLast {
+        if (!index.exists()) return
+        def marker = index.text =~ /<meta name="sv-edition" content="([^"]*)"/
+        def found = marker.find() ? marker.group(1) : ''
+        if (found != wanted) {
+            def name = { it ? "the ${it} test edition" : 'the full game' }
+            throw new GradleException("The web build in android/app/src/main/assets/public is ${name(found)}, not ${name(wanted)}: " +
+                "run npm run android:sync (the full game) or npm run android:apk:greenzone (the test edition) first.")
+        }
+    }
+}
+tasks.matching { it.name == 'preBuild' }.configureEach { dependsOn checkWebEdition }
 
 repositories {
     flatDir{

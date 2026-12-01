@@ -1,8 +1,6 @@
 import { LEVELS } from '../../content/levels';
+import { EDITION_TAGS } from '../../greenZoneEdition';
 import { WalkFlow } from './walkFlow';
-
-/** The test edition's line under the title (the full game has none). */
-export const EDITION_TAG = 'TEST: THE GREEN ZONE';
 
 /**
  * The Green Zone test edition (src/mainGreenZone.ts, `npm run build:greenzone`): the walk alone,
@@ -15,7 +13,7 @@ export class GreenZoneFlow extends WalkFlow {
   toTitle(): void {
     this.showTitle(() => ({
       play: () => this.glitch(() => this.playWithBriefing(LEVELS[0]!.number)),
-      tag: EDITION_TAG,
+      tag: EDITION_TAGS,
     }));
   }
 }

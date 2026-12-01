@@ -1,7 +1,16 @@
 import type { Game } from '../../core/app/game';
 import { PixelText } from '../../core/render/text/pixelText';
-import { type ControlSettings, DEFAULT_CONTROLS, type GestureBinding, nextBinding, nextRunMode, type RunMode } from '../../core/state/settings';
-import { Menu } from '../widgets/menu';
+import {
+  type ControlSettings,
+  DEFAULT_CONTROLS,
+  type GestureBinding,
+  nextBinding,
+  nextRunMode,
+  nextWalkBinding,
+  type RunMode,
+  walkBinding,
+} from '../../core/state/settings';
+import { Menu, type MenuItem } from '../widgets/menu';
 import { big, Overlay } from '../widgets/overlay';
 import { C } from '../widgets/retro';
 
@@ -23,9 +32,24 @@ const RUN_LABEL: Record<RunMode, string> = {
 };
 
 /**
+ * Which controls the screen shows: 'story', all of them (the full game, the knight's SWORD and
+ * SHIELD and the action button's switcher included); 'walk', only what the Green Zone walk uses
+ * (the test edition, which has no knight and no switcher).
+ */
+export type ControlsScope = 'story' | 'walk';
+
+const HELP: Record<ControlsScope, string> = {
+  story:
+    'GESTURES: ON THE BUTTON SIDE, ABOVE THE BUTTONS. SWORD AND SHIELD ONCE HE IS A KNIGHT.\n\nKEYS: J ACTION   B BARK\nU SWORD   I SHIELD (HOLD)\nQ SWITCH   K RUN',
+  walk: 'GESTURES: ON THE BUTTON SIDE, ABOVE THE BUTTONS.\n\nKEYS: J ACTION   B BARK\nSPACE PEE   K RUN',
+};
+
+/**
  * OPTIONS > CONTROLS (also in both pause menus, the story's and the Green Zone walk's): what the
  * right-hand gestures do, how he runs (a full push of the joystick, RUN held, or RUN switched), the
- * action button's switcher, and the buttons for the right or the left hand.
+ * action button's switcher, and the buttons for the right or the left hand. In the scope 'walk'
+ * (the test edition) the gestures offer only what the walk does (WALK_GESTURE_BINDINGS: a SWORD or
+ * SHIELD binding reads OFF there) and there is no switcher row.
  * Changes apply at once (Game.updateSettings → Input.applyControls) and are saved.
  */
 export class ControlsScene extends Overlay {
@@ -36,6 +60,7 @@ export class ControlsScene extends Overlay {
   constructor(
     game: Game,
     private readonly onBack: () => void,
+    scope: ControlsScope = 'story',
   ) {
     // Opaque: it opens over OPTIONS or the pause menu.
     super(game, 1);
@@ -46,22 +71,33 @@ export class ControlsScene extends Overlay {
       game.audio.play('click');
       this.menu.refreshLabels();
     };
-    const cycle = (key: 'swipeUp' | 'swipeDown' | 'doubleTap') => () => change((k) => (k[key] = nextBinding(k[key])));
+    const walk = scope === 'walk';
+    /** What a binding reads as, and the next one, in this scope. */
+    const shown = walk ? walkBinding : (b: GestureBinding) => b;
+    const next = walk ? nextWalkBinding : nextBinding;
+    type Gesture = 'swipeUp' | 'swipeDown' | 'doubleTap';
+    const cycle = (key: Gesture) => () => change((k) => (k[key] = next(k[key])));
+    const gesture = (key: Gesture, name: string): MenuItem => ({
+      label: () => `${name}: ${BINDING_LABEL[shown(c()[key])]}`,
+      action: cycle(key),
+      color: C.cyan,
+    });
+    const switcher: MenuItem = {
+      label: () => (c().switcher ? 'SWITCHER: ON' : 'SWITCHER: OFF'),
+      action: () => change((k) => (k.switcher = !k.switcher)),
+      color: C.yellow,
+    };
     this.menu = new Menu(
       [
-        { label: () => `SWIPE UP: ${BINDING_LABEL[c().swipeUp]}`, action: cycle('swipeUp'), color: C.cyan },
-        { label: () => `SWIPE DOWN: ${BINDING_LABEL[c().swipeDown]}`, action: cycle('swipeDown'), color: C.cyan },
-        { label: () => `DOUBLE TAP: ${BINDING_LABEL[c().doubleTap]}`, action: cycle('doubleTap'), color: C.cyan },
+        gesture('swipeUp', 'SWIPE UP'),
+        gesture('swipeDown', 'SWIPE DOWN'),
+        gesture('doubleTap', 'DOUBLE TAP'),
         {
           label: () => `RUN: ${RUN_LABEL[c().run]}`,
           action: () => change((k) => (k.run = nextRunMode(k.run))),
           color: C.green,
         },
-        {
-          label: () => (c().switcher ? 'SWITCHER: ON' : 'SWITCHER: OFF'),
-          action: () => change((k) => (k.switcher = !k.switcher)),
-          color: C.yellow,
-        },
+        ...(walk ? [] : [switcher]),
         {
           label: () => (c().hand === 'left' ? 'BUTTONS: LEFT HAND' : 'BUTTONS: RIGHT HAND'),
           action: () => change((k) => (k.hand = k.hand === 'left' ? 'right' : 'left')),
@@ -78,10 +114,7 @@ export class ControlsScene extends Overlay {
       16,
       4,
     );
-    this.help = new PixelText(
-      'GESTURES: ON THE BUTTON SIDE, ABOVE THE BUTTONS. SWORD AND SHIELD ONCE HE IS A KNIGHT.\n\nKEYS: J ACTION   B BARK\nU SWORD   I SHIELD (HOLD)\nQ SWITCH   K RUN',
-      { color: '#9aa4c0', shadow: '#000000', align: 'center', maxWidth: 196, lineGap: 3 },
-    ).setOrigin(0.5, 0);
+    this.help = new PixelText(HELP[scope], { color: '#9aa4c0', shadow: '#000000', align: 'center', maxWidth: 196, lineGap: 3 }).setOrigin(0.5, 0);
     this.root.addChild(this.heading, this.menu.root, this.help);
   }
 

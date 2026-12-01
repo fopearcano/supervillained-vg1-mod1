@@ -1,7 +1,22 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { AUDIO } from '../src/config';
 import { addCoins, bestFor, loadCoins, saveRecord } from '../src/core/state/records';
-import { DEFAULT_CONTROLS, GESTURE_BINDINGS, LEVEL_STEPS, loadSettings, nextBinding, nextLevel, nextRunMode, nextTextSpeed, RUN_MODES, saveSettings, validControls } from '../src/core/state/settings';
+import {
+  DEFAULT_CONTROLS,
+  GESTURE_BINDINGS,
+  LEVEL_STEPS,
+  loadSettings,
+  nextBinding,
+  nextLevel,
+  nextRunMode,
+  nextTextSpeed,
+  nextWalkBinding,
+  RUN_MODES,
+  saveSettings,
+  validControls,
+  walkBinding,
+  WALK_GESTURE_BINDINGS,
+} from '../src/core/state/settings';
 import { levelLabel } from '../src/ui/text/format';
 import { storage } from '../src/core/state/storage';
 
@@ -223,6 +238,20 @@ describe('stepping through a setting (OPTIONS, the pause menus, CONTROLS)', () =
     expect(nextTextSpeed('instant')).toBe('slow');
     expect(nextBinding('off')).toBe(GESTURE_BINDINGS[1]);
     expect(nextBinding(GESTURE_BINDINGS[GESTURE_BINDINGS.length - 1]!)).toBe('off');
+  });
+
+  it("the walk's CONTROLS (the test edition) know no SWORD, SHIELD or switcher: they do nothing there", () => {
+    expect(WALK_GESTURE_BINDINGS).toEqual(['off', 'action', 'bark', 'run']);
+    for (const b of WALK_GESTURE_BINDINGS) expect(walkBinding(b)).toBe(b);
+    for (const b of ['sword', 'shield', 'switch'] as const) expect(walkBinding(b)).toBe('off');
+    // The full game's defaults read OFF, OFF, BARK in the walk.
+    expect([DEFAULT_CONTROLS.swipeUp, DEFAULT_CONTROLS.swipeDown, DEFAULT_CONTROLS.doubleTap].map(walkBinding)).toEqual(['off', 'off', 'bark']);
+    expect(nextWalkBinding('off')).toBe('action');
+    expect(nextWalkBinding('bark')).toBe('run');
+    expect(nextWalkBinding('run')).toBe('off');
+    // From a knight's binding (shown as OFF), the next is the one after OFF.
+    expect(nextWalkBinding('sword')).toBe('action');
+    for (const b of GESTURE_BINDINGS) expect(WALK_GESTURE_BINDINGS).toContain(nextWalkBinding(b));
   });
 
   it('cycles RUN: PUSH STICK, HOLD, TAP ON/OFF, and back', () => {

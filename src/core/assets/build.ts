@@ -19,6 +19,7 @@ import {
   spriteName,
   textureName,
   RUN_ICON,
+  STORY_ITEM_KEYS,
   type AnimName,
   type CharacterDef,
   type SpriteDef,
@@ -39,12 +40,6 @@ const BOOT_CHARACTERS = [
   ...new Set(['zampano', 'bagnaskiz', 'cat', ...Object.values(CHARACTERS as Record<string, CharacterDef>).filter((d) => d.sheet).map((d) => d.key)]),
 ];
 const builtCharacters = new Set<string>();
-
-/** The story's items (procedural, a delivered strip for some: the Professor's face). */
-const STORY_ITEMS = [
-  'legs', 'fortune', 'falcon', 'stag', 'shard', 'relic', 'bowl', 'banner', 'flame', 'professorFace',
-  'bee', 'tear', 'mask', 'halo', 'rag', 'sword', 'shieldItem', 'belt', 'lamp', 'horse',
-] as const;
 
 /**
  * What the boot builds besides the environment art bank. The full game takes the defaults; the
@@ -142,14 +137,14 @@ export async function buildGlobalTextures(art: ArtBank = 'current', boot: BootAr
     [S.peeIcon, () => items.drawPeeIcon()],
     [S.barkIcon, () => items.drawBarkIcon()],
     [S.drop, (v) => items.drawDrop(v)],
-    ...STORY_ITEMS.map((k) => [S[k], (v: number) => drawSpecial(k, v)] as [SpriteDef, (v: number) => PixelBuffer]),
+    ...STORY_ITEM_KEYS.map((k) => [S[k], (v: number) => drawSpecial(k, v)] as [SpriteDef, (v: number) => PixelBuffer]),
     [S.pole, () => props.drawPole()],
     [S.fountain, () => props.drawFountain()],
     [S.exitFlag, () => props.drawExitFlag()],
     [S.sandBucket, () => drawSandBucket()],
     [S.bigHelm, () => drawBigHelm()],
   ];
-  const skipStrips = boot.storyStrips === false ? new Set<SpriteDef>(STORY_ITEMS.map((k) => S[k])) : null;
+  const skipStrips = boot.storyStrips === false ? new Set<SpriteDef>(STORY_ITEM_KEYS.map((k) => S[k])) : null;
   for (const [def, draw] of gen) {
     if (def.file && !skipStrips?.has(def) && (await loadSpriteStrip(def))) continue;
     for (let v = 0; v < def.variants; v++) entries.push(sprite(def, v, draw(v)));

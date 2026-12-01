@@ -11,6 +11,13 @@ import type { BootArt } from './core/assets/build';
  * sprite manifest, and that every file is in public/.
  */
 
+/**
+ * The test edition's line under the title, longest first: the title shows the first that fits the
+ * screen (TitleScene: with its letter spacing, else without; the shorter text on the narrowest,
+ * 135 px and up).
+ */
+export const EDITION_TAGS: readonly string[] = ['TEST: THE GREEN ZONE', 'TEST: GREEN ZONE'];
+
 /** The walk's cast: Zampanò, the cats, Bagnaskiz, and his band in the ambush (Jack, Watson). */
 export const WALK_CHARACTERS: readonly string[] = ['zampano', 'cat', 'bagnaskiz', 'jack', 'watson'];
 

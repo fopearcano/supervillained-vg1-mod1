@@ -3,6 +3,7 @@ import { nextTextSpeed } from '../state/settings';
 import type { LevelStats } from '../../systems/greenZone/scoring';
 import { ConfirmScene } from '../../ui/screens/confirmScene';
 import type { MoreOptions } from '../../ui/screens/optionsScene';
+import type { ControlsScope } from '../../ui/screens/controlsScene';
 import { StoryFlow } from './storyFlow';
 import { BookScene } from '../../ui/screens/story/bookScene';
 import { storyOptions } from '../../ui/screens/story/storyOptions';
@@ -119,8 +120,13 @@ export class Flow extends WalkFlow {
   }
 
   /** Level End shows the story's coins beside the run's. */
-  protected override savedCoins(): number {
+  protected override savedCoins(): number | null {
     return this.story.state.coins;
+  }
+
+  /** CONTROLS shows every control: the knight's SWORD and SHIELD and the switcher come with the story. */
+  protected override controlsScope(): ControlsScope {
+    return 'story';
   }
 
   /** Called when the app goes to the background: the story's menu, or the walk's pause. */

@@ -38,6 +38,7 @@ npm run smoke        # plays every story sub-level start to finish (fails on err
                      # then the flow checks: saving (restart / quit / skip) and menus / Back button
 npm run smoke -- 7.3 8.1         # selected sub-levels
 npm run smoke -- progress menus keys  # only the flow checks (any group alone works too; also walk, controls)
+npm run smoke:greenzone  # the test edition: built, served with real 404s, played in a browser (fails on a missing file)
 npm run playtest     # the autopilot plays the whole campaign for real → report (fails if a sub-level can't be won)
                      # (seeded and stepped: the same options give the same report; --seed N, --seed off, --save f.json)
 npm run playtest -- --skill 0.4 --ending alpha --choice random --from 5.1 --out docs/PLAYTEST.md
@@ -47,6 +48,7 @@ npm run lock -- check pixels --only title,gz-walk # some captures only (scripts/
 npm run lock -- prove   # the harness itself: two runs byte-identical;  npm run lock -- record  rewrites the baselines
 npm run android:apk  # web build + cap sync + Gradle debug APK (needs JDK 21 + Android SDK 36)
 npm run android:apk:greenzone  # the test edition's debug APK (its own app: id ...supervillained.greenzone)
+npm run android:release:greenzone  # the same shrunk with R8 (apk/release/SUPERVILLAINED-greenzone-release.apk)
 npm run android:release  # the same, shrunk with R8 (about 23 MB less code): the APK to hand out
 npm run ios:sync     # web build + cap sync ios (the Xcode project in ios/; building it needs a Mac)
 npm run ios:open     # open it in Xcode (macOS)
@@ -220,7 +222,9 @@ server, which reloads the page on every change and breaks the run.
   `npm run playtest`: check it with `npm run smoke -- walk` and `npm run screens -- ambush m1 m2 m3
   m4`. The Green Zone test edition plays the same walk: if the walk (or its title) starts using
   another character, sprite file or environment zone, add it to `src/greenZoneEdition.ts`
-  (`npm test` checks the list), then `npm run build:greenzone` and look for 404s.
+  (`npm test` checks the list), then `npm run smoke:greenzone` (it serves the built edition with a
+  server that answers 404 for a missing file: Vite's own dev and preview servers answer index.html
+  with a 200, so a missing file goes unseen there).
 - **Art, animations, sounds, music**: `ASSETS.md` (the manifest in `src/core/assets/manifest.ts`, never
   game logic). Run `npm test` (sprite tests), `npm run screens`, and look at the PNGs.
 - **Settings**: add the field to `Settings` in `core/state/settings.ts` with a default in
@@ -240,11 +244,16 @@ server, which reloads the page on every change and breaks the run.
   `android/app/src/main/java/com/zampano/supervillained/` and is reached from the game only
   through `core/app/native.ts` and the flows' `back()` (`core/flow/walkFlow.ts`). Build with `npm run android:apk` (JDK
   21, Android SDK 36; set `ANDROID_HOME` or `android/local.properties`). `-PsvEdition=greenzone`
-  (android:apk:greenzone) gives the test edition its own id and name (`android/app/build.gradle`).
+  (android:apk:greenzone, android:release:greenzone) gives the test edition its own id, name and APK
+  file (`SUPERVILLAINED-greenzone-debug.apk`; the full game's stays `app-debug.apk`), and
+  `android/app/build.gradle` stops any build whose web build in `assets/public` is the other edition
+  (`<meta name="sv-edition">`): after the edition, `npm run android:sync` before building the full
+  game from Android Studio.
 - **Which checks**: every change: `npm run build` and `npm test`. Story or maps: `npm run smoke`
   for the touched sub-levels. Gameplay, walks, mini-games: `npm run playtest` (whole campaign,
   about 10 minutes) and read the report. Menus, flow, saving, Back, keys: `npm run smoke --
-  progress menus keys controls`. Anything visible: `npm run screens` and look at the PNGs.
+  progress menus keys controls`; the walk, its screens or the edition's files: also `npm run
+  smoke:greenzone`. Anything visible: `npm run screens` and look at the PNGs.
   A change that must not change behaviour (the BLUEPRINT.md restructure): `npm run lock -- check`
   (scripts/harness.mjs, docs/baselines/README.md); the names scripts reach are in docs/SCRIPT-CONTRACT.md. Android code or config:
   `npm run android:apk`. Known gaps and open bugs: `docs/BACKLOG.md`.

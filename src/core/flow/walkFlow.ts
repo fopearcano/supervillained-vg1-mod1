@@ -14,7 +14,7 @@ import { GameOverScene } from '../../ui/screens/gameOverScene';
 import { GoodbyeScene } from '../../ui/screens/goodbyeScene';
 import { LevelEndScene, type LevelResult } from '../../ui/screens/levelEndScene';
 import { OptionsScene, type MoreOptions } from '../../ui/screens/optionsScene';
-import { ControlsScene } from '../../ui/screens/controlsScene';
+import { ControlsScene, type ControlsScope } from '../../ui/screens/controlsScene';
 import { PauseScene } from '../../ui/screens/pauseScene';
 import { TitleScene, type TitleRows } from '../../ui/screens/title/titleScene';
 import { AUDIO, TITLE } from '../../config';
@@ -28,6 +28,9 @@ const RESTART_WALK: Question = { title: 'RESTART?', text: 'THE WALK STARTS OVER.
 const QUIT_WALK: Question = { title: 'QUIT TO TITLE?', text: 'THE WALK STOPS HERE. WHAT YOU SCORED IN THIS RUN IS LOST.' };
 const RETRY_DONE: Question = { title: 'RETRY?', text: 'THE WALK STARTS OVER. THIS SCORE STAYS IN THE RECORDS; ITS COINS ARE NOT KEPT.' };
 const QUIT_DONE: Question = { title: 'QUIT TO TITLE?', text: 'THIS SCORE STAYS IN THE RECORDS; ITS COINS ARE NOT KEPT.' };
+/** The same without a story, where no coins are kept anywhere (the test edition). */
+const RETRY_DONE_ALONE: Question = { title: 'RETRY?', text: 'THE WALK STARTS OVER. THIS SCORE STAYS IN THE RECORDS.' };
+const QUIT_DONE_ALONE: Question = { title: 'QUIT TO TITLE?', text: 'THIS SCORE STAYS IN THE RECORDS.' };
 const RETRY_OVER: Question = { title: 'RETRY?', text: 'THE WALK STARTS OVER FROM THE BEGINNING.' };
 const QUIT_OVER: Question = { title: 'QUIT TO TITLE?', text: 'THE WALK STARTS OVER NEXT TIME.' };
 
@@ -72,9 +75,12 @@ export abstract class WalkFlow {
     return null;
   }
 
-  /** Hook: the coins saved before this run (the story's), shown at Level End beside the run's. */
-  protected savedCoins(): number {
-    return 0;
+  /**
+   * Hook: the coins saved before this run (the story's), shown at Level End beside the run's;
+   * null: nothing keeps coins (no total at Level End, and its questions do not mention them).
+   */
+  protected savedCoins(): number | null {
+    return null;
   }
 
   /** Hook: SKIP SCENE in the walk's pause (the story's 1.0 only); null: no row. */
@@ -85,6 +91,16 @@ export abstract class WalkFlow {
   /** Hook: the rows OPTIONS adds for the story (TEXT, LEVELS, MERAVIGLIA BOOK); none here. */
   protected moreOptions(): MoreOptions {
     return {};
+  }
+
+  /** Hook: which controls CONTROLS shows: the walk's alone here (no knight, no switcher); the story's all. */
+  protected controlsScope(): ControlsScope {
+    return 'walk';
+  }
+
+  /** CONTROLS (from OPTIONS or the walk's pause); BACK comes back to the screen it opened over. */
+  private openControls(): void {
+    this.game.scenes.push(new ControlsScene(this.game, () => this.game.scenes.pop(), this.controlsScope()));
   }
 
   /**
@@ -146,7 +162,7 @@ export abstract class WalkFlow {
       cycleSounds: () => this.cycleSounds(),
       sounds: () => s.sounds,
       ...this.moreOptions(),
-      controls: () => this.game.scenes.push(new ControlsScene(this.game, () => this.game.scenes.pop())),
+      controls: () => this.openControls(),
       newArt: () => wantedArtBank() === 'new',
       toggleArt: () => {
         if (!leaving) this.toggleArt();
@@ -244,7 +260,7 @@ export abstract class WalkFlow {
       restart: () => confirmOver(this.game, pause, RESTART_WALK, () => this.restart()),
       skip: skip ? () => confirmOver(this.game, pause, skip.question, skip.run) : undefined,
       // The CONTROLS screen of OPTIONS and the story's pause; BACK comes back to this pause.
-      controls: () => this.game.scenes.push(new ControlsScene(this.game, () => this.game.scenes.pop())),
+      controls: () => this.openControls(),
       quit: () => confirmOver(this.game, pause, QUIT_WALK, () => this.quitToTitle()),
       toggleSound: () => this.toggleSound(),
       muted: () => this.game.settings.muted,
@@ -307,6 +323,7 @@ export abstract class WalkFlow {
     const total = st.score + tb + sb;
     const newBest = saveRecord(this.level.id, { score: total, stars, time: st.time });
     const next = this.walkSequel();
+    const saved = this.savedCoins();
     const result: LevelResult = {
       stats: st,
       health,
@@ -315,7 +332,7 @@ export abstract class WalkFlow {
       starBonus: sb,
       total,
       newBest,
-      coinsTotal: this.savedCoins() + st.coins,
+      coinsTotal: saved === null ? null : saved + st.coins,
       hasNext: !!next,
       nextLabel: 'CONTINUE',
     };
@@ -323,10 +340,11 @@ export abstract class WalkFlow {
     // Reading the score: intro music.
     this.game.audio.playTrack('intro');
     // RETRY and TITLE ask first (NO selected): the run's coins go to the story only by CONTINUE.
+    const [retryAsk, quitAsk] = saved === null ? [RETRY_DONE_ALONE, QUIT_DONE_ALONE] : [RETRY_DONE, QUIT_DONE];
     const end: LevelEndScene = new LevelEndScene(this.game, this.level, result, {
       next: () => next?.(st),
-      retry: () => confirmOver(this.game, end, RETRY_DONE, () => this.restart()),
-      quit: () => confirmOver(this.game, end, QUIT_DONE, () => this.quitToTitle()),
+      retry: () => confirmOver(this.game, end, retryAsk, () => this.restart()),
+      quit: () => confirmOver(this.game, end, quitAsk, () => this.quitToTitle()),
     });
     end.onStar = (k) => this.game.audio.play('star', { rate: 1 + k * 0.12 });
     // "You've been supervillained" snaps in first, then the score.

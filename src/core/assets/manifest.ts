@@ -434,6 +434,15 @@ export const GEAR_FIT = {
 
 export type SpriteKey = keyof typeof SPRITES;
 
+/**
+ * The story's items (drawn in code; a delivered strip for some, the Professor's face). The Green
+ * Zone test edition does not load their strips (`BootArt.storyStrips`) and does not ship them.
+ */
+export const STORY_ITEM_KEYS = [
+  'legs', 'fortune', 'falcon', 'stag', 'shard', 'relic', 'bowl', 'banner', 'flame', 'professorFace',
+  'bee', 'tear', 'mask', 'halo', 'rag', 'sword', 'shieldItem', 'belt', 'lamp', 'horse',
+] as const satisfies readonly SpriteKey[];
+
 export function textureName(key: string, anim: AnimName, dir: Dir8, frame: number): string {
   return `${key}_${anim}_${dir}_${frame}`;
 }
