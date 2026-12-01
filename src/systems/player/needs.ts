@@ -6,23 +6,9 @@ import { BLADDER, DIGESTION, ENERGY, HUNGER } from '../../config';
 
 export type Activity = 'idle' | 'walk' | 'run';
 
-/** Hungry (the bar blinks, EAT TREATS!, slower stamina recovery): HUNGER.HUNGRY_TIME at a walk from starving. */
+/** Hungry (the bar blinks, EAT TREATS!, slower stamina recovery): HUNGER.HUNGRY_TIME moving from starving. */
 export function isHungry(hunger: number): boolean {
   return hunger <= HUNGER.LOW_WARNING;
-}
-
-/** Faint with hunger: the last HUNGER.FAINT_TIME at a walk before he starves. */
-export function isFaint(hunger: number): boolean {
-  return hunger <= HUNGER.FAINT;
-}
-
-/**
- * His speed factor for this hunger: HUNGER.FAINT_SPEED while faint, else 1. A factor on his other
- * speed factors (the lives' cost, the terrain), so a treat that lifts him out of the band gives
- * him back exactly the speed he had.
- */
-export function hungerSpeed(hunger: number): number {
-  return isFaint(hunger) ? HUNGER.FAINT_SPEED : 1;
 }
 
 export class Hunger {
@@ -52,10 +38,6 @@ export class Hunger {
 
   get hungry(): boolean {
     return isHungry(this.value);
-  }
-
-  get faint(): boolean {
-    return isFaint(this.value);
   }
 }
 

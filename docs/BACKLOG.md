@@ -44,10 +44,9 @@ the spot against walls, the facing flicker, the sideways view.
    RESTART / SKIP SCENE). Still to decide: a confirmation for QUIT TO TITLE and for RETRY.
 5. **After the owner's Green Zone tuning** (`DECISIONS.md`): arcs, circles and the diamond of 5 can
    still put two bones about 10 px apart straight up the screen (they turn every way; rows and S
-   trails do not); `groupTurns` in `systems/greenZone/placement.ts` is the one place to fix it. With
-   3 or more lives a faint run (7.5 × 0.95 × 0.7) is under the run animation's threshold, so he runs
-   with the walk cycle. The HUD's blink rates and the droplets' arc are local constants
-   (`hungerBar.ts`, `touchButtons.ts`): move them to `config/ui.ts` when the HUD block is made.
+   trails do not); `groupTurns` in `systems/greenZone/placement.ts` is the one place to fix it. The
+   droplets' arc on the PEE button is local constants (`touchButtons.ts`): move them to
+   `config/ui.ts` when the HUD block is made.
 6. **Movement numbers still written in the code**: terrain speeds (0.85 / 0.8 / 0.7), the stick
    magnitude for a full walk (0.55), the fetch speed, the knockback decay, the squash spring and the
    camera sway. Move each into `config/` when it is next tuned.

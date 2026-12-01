@@ -84,19 +84,4 @@ describe('the Green Zone tips queue (one at a time, in order, never during the a
     expect(run(q, 30, () => true)).toEqual([]);
     expect(q.pending).toBe(1);
   });
-
-  it('drops a tip that is still waiting (no longer true), but not the one on the line', () => {
-    const q = new TipQueue(3, 0.25);
-    q.push('EAT TREATS!');
-    q.push('TOO HUNGRY: SLOWER!');
-    run(q, 1, () => true);
-    q.drop('TOO HUNGRY: SLOWER!');
-    expect(q.pending).toBe(1);
-    expect(run(q, 9, () => false).map((s) => s.text)).toEqual(['EAT TREATS!']);
-    // On the line it runs its time.
-    q.push('TOO HUNGRY: SLOWER!');
-    run(q, 1, () => false);
-    q.drop('TOO HUNGRY: SLOWER!');
-    expect(q.pending).toBe(1);
-  });
 });

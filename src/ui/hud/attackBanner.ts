@@ -58,11 +58,6 @@ export class AttackBanner extends Container {
     this.tips.push(text);
   }
 
-  /** Takes a tip that is no longer true out of the queue, if it has not shown yet. */
-  dropTip(text: string): void {
-    this.tips.drop(text);
-  }
-
   update(dt: number, hint: string | null): void {
     this.t += dt;
     if (this.savedT >= 0) this.savedT += dt;

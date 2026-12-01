@@ -4,23 +4,20 @@
  * The hunger meter's timeline (the owner's numbers), in seconds from a full meter while he moves,
  * walking or running alike: SATED_TIME until he is hungry (the bar blinks, EAT TREATS!, slower
  * stamina recovery: ENERGY.HUNGRY_RECOVERY), then HUNGRY_TIME more until he starves (a life lost).
- * In the last FAINT_TIME of it he is faint: his speed, walking or running, is multiplied by
- * FAINT_SPEED. HUNGER's rates and thresholds are derived from these. Standing still lasts longer
+ * HUNGER's rates and thresholds are derived from these. Standing still lasts longer
  * (IDLE_DRAIN_RATIO).
  */
 const HUNGER_TIMES = {
   MAX: 100,
-  SATED_TIME: 30,
-  HUNGRY_TIME: 30,
-  FAINT_TIME: 10,
-  /** His speed while faint: a factor on the others (the lives' cost, the terrain), never instead of them. */
-  FAINT_SPEED: 0.7,
-  /** Drain standing still as a share of moving, as it was (1.6 to 3.6 a second): a resting dog lasts 135 s. */
+  SATED_TIME: 20,
+  HUNGRY_TIME: 20,
+  /** Drain standing still as a share of moving, as it was (1.6 to 3.6 a second): a resting dog lasts 90 s. */
   IDLE_DRAIN_RATIO: 1.6 / 3.6,
   /**
    * Drain running as a share of walking. It was 6.1 / 3.6 (the same hunger a tile, so a run cost
-   * more a second); 1 since the owner's 60 s: with RUN by the stick, the default, a full push runs
-   * whenever the ENERGY meter allows (about 2/3 of the time), and the 30 + 30 s came out as 19 + 22.
+   * more a second); 1 since the owner set the timeline in seconds: with RUN by the stick, the
+   * default, a full push runs whenever the ENERGY meter allows (about 2/3 of the time), and the
+   * seconds came out a third shorter.
    */
   RUN_DRAIN_RATIO: 1,
 } as const;
@@ -33,7 +30,7 @@ export const HUNGER = {
   ...HUNGER_TIMES,
   /** He starts full. */
   START: HUNGER_TIMES.MAX,
-  /** Drain per second by activity: 1.67 walking or running (100 / 60), 0.74 standing. */
+  /** Drain per second by activity: 2.5 walking or running (100 / 40), 1.11 standing. */
   DRAIN_IDLE: HUNGER_DRAIN_WALK * HUNGER_TIMES.IDLE_DRAIN_RATIO,
   DRAIN_WALK: HUNGER_DRAIN_WALK,
   DRAIN_RUN: HUNGER_DRAIN_WALK * HUNGER_TIMES.RUN_DRAIN_RATIO,
@@ -41,8 +38,6 @@ export const HUNGER = {
   REFILL_ON_LIFE_LOST: HUNGER_TIMES.MAX / 2,
   /** At or below this he is hungry: 50, HUNGRY_TIME moving before he starves. */
   LOW_WARNING: (HUNGER_TIMES.MAX * HUNGER_TIMES.HUNGRY_TIME) / STARVE_TIME,
-  /** At or below this he is faint (slower): 16.7, FAINT_TIME moving before he starves. */
-  FAINT: (HUNGER_TIMES.MAX * HUNGER_TIMES.FAINT_TIME) / STARVE_TIME,
 } as const;
 
 export const TREAT = {

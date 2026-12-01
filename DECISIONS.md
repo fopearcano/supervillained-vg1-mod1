@@ -1739,3 +1739,18 @@ The config lock and the baselines were recorded again: the Green Zone captures (
 the title) show the new treats, the full bar and 5 droplets; the two whole-campaign playtests and
 their saves came out byte for byte as before (the autopilot never runs the RUN meter dry in the
 story walks, so the longer sprint changes nothing there).
+
+### Hunger 20 + 20 s, no faint (the owner, the next day)
+
+"Reduce total ... time to 40 sec (20 + 20, remove last 10 with less power)": the owner's words
+say "Run stamina", the numbers are the hunger timeline's (30 + 30 with the slower last 10), so
+it is the hunger that changes; the RUN meter keeps its 7 s sprint and 3 s refill. Now
+`HUNGER.SATED_TIME` 20 and `HUNGRY_TIME` 20: hungry after 20 s of moving (walking or running), a
+life lost 20 s later; standing still he lasts 90 s. The faint is gone: no slower speed, no TOO
+HUNGRY tip, no red bar (and with it `HUNGER.FAINT`, `FAINT_TIME`, `FAINT_SPEED`, `hungerSpeed`,
+`TipQueue.drop`); the lives' speed cost is set once by the scene, as before. A treat (6 of the
+bar) buys 2.4 s of moving. Eating nothing on the shortest walks leaves him hungry but alive (the
+spine, 35 s, ends at 12; the road walked straight, 28 s, at 31); the par time without food burns
+six bars. A dog eating what he meets stays out of the hungry band (never below 64 on the spine, 86
+on the road).
+

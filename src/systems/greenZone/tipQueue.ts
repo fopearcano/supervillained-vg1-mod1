@@ -30,15 +30,6 @@ export class TipQueue {
     this.waiting.push(text);
   }
 
-  /**
-   * Takes `text` out of the queue if it is still waiting (a tip that stopped being true while an
-   * attack held the line); one already on the line runs its time.
-   */
-  drop(text: string): void {
-    const k = this.waiting.indexOf(text);
-    if (k >= 0) this.waiting.splice(k, 1);
-  }
-
   /** Advances the queue by `dt`; returns the tip to show now (null: none). */
   update(dt: number, held: boolean): string | null {
     if (held) {

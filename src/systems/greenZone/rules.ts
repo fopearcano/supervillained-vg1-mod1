@@ -8,8 +8,7 @@ import type { Zampano } from '../../entities/zampano';
 import { dirFromGridVector } from '../../core/math/projection';
 import type { LevelDef } from '../world/level';
 import type { GameMap } from '../world/map';
-import { Bladder, Digestion, Hunger, hungerSpeed, type Activity } from '../player/needs';
-import { livesSpeed } from './lives';
+import { Bladder, Digestion, Hunger, type Activity } from '../player/needs';
 import { placeTreats } from './placement';
 import { newStats, starsFromHealth, type LevelStats } from './scoring';
 
@@ -54,8 +53,6 @@ export class Rules {
   readonly hooks: Array<(dt: number) => void> = [];
   /** Seconds since the level ended. */
   private exitTime = 0;
-  /** His speed in this walk before hunger: each life above LIVES.START costs some (systems/greenZone/lives.ts). */
-  readonly livesSpeed: number;
 
   constructor(
     private readonly world: WorldAccess,
@@ -64,7 +61,6 @@ export class Rules {
     startLives: number = LIVES.START,
   ) {
     this.stats = newStats(startLives);
-    this.livesSpeed = livesSpeed(startLives);
     for (const p of placeTreats(world.map, level.spawns.treats, level.seed)) {
       const t = new Treat(p.x, p.y);
       this.treats.push(t);
@@ -97,10 +93,7 @@ export class Rules {
 
     if (input.consume('pee')) this.tryPee();
 
-    player.energy.recovery = this.hunger.hungry ? ENERGY.HUNGRY_RECOVERY : 1;
-    // Faint with hunger he is slower, walking or running, on top of the lives' cost (the terrain
-    // is applied by the player's own step); a treat that lifts him out of the band restores it.
-    player.speedMul = this.livesSpeed * hungerSpeed(this.hunger.value);
+    player.energy.recovery = this.hunger.value <= HUNGER.LOW_WARNING ? ENERGY.HUNGRY_RECOVERY : 1;
     player.setIntent(input.move.x, input.move.y, input.runHeld, input.moveAnalog);
     player.updateMovement(dt, map);
     if (player.energyEvent === 'empty') this.world.events.emit('tired', { x: player.gx, y: player.gy });

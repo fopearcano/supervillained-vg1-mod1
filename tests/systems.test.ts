@@ -3,7 +3,7 @@ import { BLADDER, DIGESTION, ENERGY, HUNGER, ISO, SCORE, TREAT, ZONE } from '../
 import { GREEN_ZONE_ROAD, LEVEL_1 } from '../src/content/levels/level1';
 import { SPRITES } from '../src/core/assets/manifest';
 import { gridToScreen } from '../src/core/math/projection';
-import { Bladder, Digestion, Energy, Hunger, hungerSpeed, isFaint, isHungry, type Activity } from '../src/systems/player/needs';
+import { Bladder, Digestion, Energy, Hunger, isHungry, type Activity } from '../src/systems/player/needs';
 import { groupShape, groupTurns, placeTreats, treatGroups } from '../src/systems/greenZone/placement';
 import { finalHealth, formatScore, formatTime, starBonus, starsFromHealth, timeBonus } from '../src/systems/greenZone/scoring';
 import { loadLevel } from '../src/systems/world/level';
@@ -34,69 +34,41 @@ describe('hunger', () => {
     expect(h.value).toBe(HUNGER.MAX);
   });
 
-  /** Seconds (at 60 steps a second, as the game runs) until he is hungry, faint and starving. */
-  function timeline(activity: Activity): { hungry: number; faint: number; starved: number } {
+  /** Seconds (at 60 steps a second, as the game runs) until he is hungry and until he starves. */
+  function timeline(activity: Activity): { hungry: number; starved: number } {
     const h = new Hunger();
     const dt = 1 / 60;
-    const at = { hungry: -1, faint: -1, starved: -1 };
+    const at = { hungry: -1, starved: -1 };
     for (let k = 1; k <= 400 * 60 && at.starved < 0; k++) {
       if (h.update(dt, activity)) at.starved = k * dt;
       if (at.hungry < 0 && h.hungry) at.hungry = k * dt;
-      if (at.faint < 0 && h.faint) at.faint = k * dt;
     }
     return at;
   }
 
-  it('at a walk from full: hungry after 30 s, faint after 50 s, starving after 60 s (the owner\'s timeline)', () => {
+  it('at a walk from full: hungry after 20 s, starving after 40 s (the owner\'s timeline)', () => {
     expect(new Hunger().value).toBe(HUNGER.MAX);
-    expect([HUNGER.SATED_TIME, HUNGER.HUNGRY_TIME, HUNGER.FAINT_TIME]).toEqual([30, 30, 10]);
+    expect([HUNGER.SATED_TIME, HUNGER.HUNGRY_TIME]).toEqual([20, 20]);
     const t = timeline('walk');
-    expect(t.hungry).toBeCloseTo(30, 1);
-    expect(t.faint).toBeCloseTo(50, 1);
-    expect(t.starved).toBeCloseTo(60, 1);
-    // The thresholds behind it: hungry at half the bar, faint at a sixth of it.
+    expect(t.hungry).toBeCloseTo(20, 1);
+    expect(t.starved).toBeCloseTo(40, 1);
+    // The threshold behind it: hungry at half the bar.
     expect(HUNGER.LOW_WARNING).toBeCloseTo(50, 9);
-    expect(HUNGER.FAINT).toBeCloseTo(100 / 6, 9);
   });
 
   it('running drains as walking does (the owner\'s seconds hold at a full push); standing lasts longer', () => {
     expect(HUNGER.DRAIN_RUN).toBe(HUNGER.DRAIN_WALK);
     expect(HUNGER.DRAIN_IDLE / HUNGER.DRAIN_WALK).toBeCloseTo(1.6 / 3.6, 9);
     const run = timeline('run');
-    expect(run.hungry).toBeCloseTo(30, 1);
-    expect(run.faint).toBeCloseTo(50, 1);
-    expect(run.starved).toBeCloseTo(60, 1);
-    // Standing he lasts 135 s.
-    expect(timeline('idle').starved).toBeCloseTo(135, 0);
+    expect(run.hungry).toBeCloseTo(20, 1);
+    expect(run.starved).toBeCloseTo(40, 1);
+    // Standing he lasts 90 s.
+    expect(timeline('idle').starved).toBeCloseTo(90, 0);
   });
 
-  it('a life lost refills the bar halfway: hungry, not faint', () => {
+  it('a life lost refills the bar halfway: hungry again', () => {
     expect(HUNGER.REFILL_ON_LIFE_LOST).toBe(HUNGER.MAX / 2);
     expect(isHungry(HUNGER.REFILL_ON_LIFE_LOST)).toBe(true);
-    expect(isFaint(HUNGER.REFILL_ON_LIFE_LOST)).toBe(false);
-  });
-});
-
-describe('faint with hunger', () => {
-  it('slows him by FAINT_SPEED in the faint band only', () => {
-    expect(HUNGER.FAINT_SPEED).toBe(0.7);
-    for (const v of [HUNGER.MAX, HUNGER.START, HUNGER.LOW_WARNING, HUNGER.FAINT + 0.01]) expect(hungerSpeed(v), `hunger ${v}`).toBe(1);
-    for (const v of [HUNGER.FAINT, HUNGER.FAINT / 2, 0.01, 0]) expect(hungerSpeed(v), `hunger ${v}`).toBe(HUNGER.FAINT_SPEED);
-  });
-
-  it('a treat that lifts him out of the band gives him his speed back', () => {
-    const h = new Hunger();
-    h.value = HUNGER.FAINT;
-    expect(h.faint).toBe(true);
-    expect(hungerSpeed(h.value)).toBe(HUNGER.FAINT_SPEED);
-    h.feed(TREAT.HUNGER);
-    expect(h.faint).toBe(false);
-    expect(hungerSpeed(h.value)).toBe(1);
-    // ...for as long as the treat lasts at a walk (6 hunger: 3.6 s), then he is faint again.
-    h.update(TREAT.HUNGER / HUNGER.DRAIN_WALK - 0.01, 'walk');
-    expect(h.faint).toBe(false);
-    h.update(0.02, 'walk');
-    expect(h.faint).toBe(true);
   });
 });
 

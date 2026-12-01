@@ -3,7 +3,7 @@ import { Emitter } from '../../util/emitter';
 import { type GameEvents } from '../../../systems/greenZone/events';
 import type { Game } from '../../app/game';
 import type { Scene } from '../../scene/scene';
-import { AMBUSH, DIGESTION } from '../../../config';
+import { AMBUSH, DIGESTION, HUNGER } from '../../../config';
 import { ExitMarker } from '../../../entities/effects/exitMarker';
 import { MagnetRings } from '../../../entities/effects/magnetRings';
 import type { Zampano } from '../../../entities/zampano';
@@ -11,7 +11,7 @@ import type { Entity } from '../../../entities/entity';
 import { GameFx } from './greenZoneFx';
 import type { Camera } from '../../stage/camera';
 import { gridVecToScreen } from '../../math/projection';
-import { clampLives } from '../../../systems/greenZone/lives';
+import { clampLives, livesSpeed } from '../../../systems/greenZone/lives';
 import { Ambush } from '../../../systems/greenZone/ambush';
 import { nearestHideSpot } from '../../../systems/greenZone/hideSpot';
 import { Rules } from '../../../systems/greenZone/rules';
@@ -25,9 +25,6 @@ import { loadLevel, type LevelDef } from '../../../systems/world/level';
 import type { GameMap } from '../../../systems/world/map';
 import { Ground } from '../../../systems/world/tiles';
 import { World } from '../../stage/world';
-
-/** The faint's tip (HUNGER.FAINT: he is slower). */
-const FAINT_TIP = 'TOO HUNGRY: SLOWER!';
 
 /** Callbacks the scene flow (title → briefing → game → end) plugs in. */
 export interface GameSceneHooks {
@@ -82,10 +79,10 @@ export class GameScene implements Scene {
     // Exit: flag + glowing ring + label.
     this.exitMarker = new ExitMarker(this);
 
-    // Lives from the title's counter; each extra life costs speed (the rules set his speed every
-    // step: that cost, and the faint with hunger).
+    // Lives from the title's counter; each extra life costs speed (systems/greenZone/lives.ts).
     const lives = clampLives(game.settings.lives);
     this.rules = new Rules(this, levelDef, lives);
+    this.player.speedMul = livesSpeed(lives);
     this.threats = new Threats(this, this.rules, levelDef);
     const ambush = levelDef.events.ambush;
     this.ambush = ambush ? new Ambush(this, this.rules, ambush, levelDef.seed, () => ({ w: this.game.width, h: this.game.height })) : null;
@@ -120,8 +117,6 @@ export class GameScene implements Scene {
       this.tip('hide', 'POOP IN A BUSH!');
     });
     this.events.on('peeEmpty', () => this.tip('drink', 'DRINK TO REFILL PEE!'));
-    // A life lost refills hunger halfway: the faint is over, the next one is told again.
-    this.events.on('lifeLost', () => this.faintOver());
 
     this.events.on('levelComplete', () => {
       this.controls.setEnabled(false);
@@ -135,14 +130,6 @@ export class GameScene implements Scene {
   }
 
   /** Queues a tip for the banner's hint line, once per walk for each `id`. */
-  /**
-   * The faint is over (fed out of the hungry band, or a life lost): the next one is told again,
-   * and the tip is taken back if an attack has kept it waiting until now.
-   */
-  private faintOver(): void {
-    if (this.tipsShown.delete('faint')) this.banner.dropTip(FAINT_TIP);
-  }
-
   private tip(id: string, text: string): void {
     if (this.tipsShown.has(id)) return;
     this.tipsShown.add(id);
@@ -207,13 +194,7 @@ export class GameScene implements Scene {
       if (this.rules.state === 'playing') {
         this.threats.update(dt, input);
         this.ambush?.update(dt);
-        const hunger = this.rules.hunger;
-        if (hunger.hungry) this.tip('eat', 'EAT TREATS!');
-        // Faint (slower): told once per faint. A faint ends when he is fed out of the hungry band
-        // or loses a life (lifeLost, in the constructor), not when one treat lifts him just over
-        // the faint line: he would fall back below it within seconds, and the tip would repeat.
-        if (hunger.faint) this.tip('faint', FAINT_TIP);
-        else if (!hunger.hungry) this.faintOver();
+        if (this.rules.hunger.value <= HUNGER.LOW_WARNING) this.tip('eat', 'EAT TREATS!');
       }
     } else {
       this.player.setIntent(0, 0);

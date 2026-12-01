@@ -93,27 +93,28 @@ describe('level 1 balance (bot)', () => {
     // A long walk in tiles (its time depends on PLAYER.WALK_SPEED).
     expect(r.time * PLAYER.WALK_SPEED).toBeGreaterThan(150);
     expect(r.time).toBeLessThan(110);
-    // The owner's 60 s from full to starving (walking or running) outlasts the shortest walks (it
-    // was 19.4 s from 70, and not eating at all lost a life even on the road). Measured, eating
-    // nothing: the spine (155 tiles, 35.3 s) ends at 41 hunger, hungry (LOW_WARNING 50) but not
-    // faint; the road a player walks straight (122 tiles, 27.8 s) at 54, not yet hungry. A dog
-    // going for the groups he sees (the road bot at 5 tiles of greed: 253 tiles, 57.6 s) would
-    // arrive faint, at 4, without the food he eats on the way.
+    // The owner's 40 s from full to starving (walking or running) is longer than the shortest walks
+    // (it was 19.4 s from 70, and not eating at all lost a life even on the road). Measured,
+    // eating nothing: the spine (155 tiles, 35.3 s) ends at 12 hunger, hungry (LOW_WARNING 50); the
+    // road a player walks straight (122 tiles, 27.8 s) at 31, hungry too. A dog going for the groups
+    // he sees (the road bot at 5 tiles of greed: 253 tiles, 57.6 s) would starve on the way without
+    // the food he eats there.
     const end = HUNGER.START - HUNGER.DRAIN_WALK * r.time;
     expect(end).toBeLessThan(HUNGER.LOW_WARNING);
-    expect(end).toBeGreaterThan(HUNGER.FAINT);
-    // Walking for the whole par time (240 s) without food loses a life: it burns four full bars
-    // (400), a life lost at 60 s and every 30 s after it (each refills him halfway).
+    expect(end).toBeGreaterThan(0);
+    expect(HUNGER.START - HUNGER.DRAIN_WALK * simulate(0, 'road').time).toBeLessThan(HUNGER.LOW_WARNING);
+    // Walking for the whole par time (240 s) without food loses lives: it burns six full bars
+    // (600), a life lost at 40 s and every 20 s after it (each refills him halfway).
     expect(HUNGER.START - HUNGER.DRAIN_WALK * LEVEL_1.parTime).toBeLessThan(0);
   });
 
   it('eating treats along the way keeps Zampanò out of the hungry band, with few poops to clean', () => {
-    // These walks take under 60 s, the time he takes to starve from full, so "alive" would hold
-    // with no food at all: the bound is the hungry line (LOW_WARNING, 50). Measured with the 160
-    // treats in groups, S trails among them: at 2.5 tiles of greed the spine bot eats 26 (41.5 s,
-    // 0 poops, hunger never below 77), the road bot 65 (35.6 s, 2 poops: 65 × 3.5 / 100; never
-    // below 91). Without the food the same walks would end hungry, at 31 and 41. With the old 88
-    // treats and 26 digestion it was 21 and 48 eaten, 5 and 12 poops.
+    // "Alive" is too easy a bound on walks this short: the bound is the hungry line (LOW_WARNING,
+    // 50). Measured with the 160 treats in groups, S trails among them: at 2.5 tiles of greed the
+    // spine bot eats 26 (41.5 s, 0 poops, hunger never below 64), the road bot 65 (35.6 s, 2
+    // poops: 65 × 3.5 / 100; never below 86). Without the food the spine walk would starve him and
+    // the road one end at 11. With the old 88 treats and 26 digestion it was 21 and 48 eaten, 5
+    // and 12 poops.
     for (const walker of ['spine', 'road'] as const) {
       const r = simulate(2.5, walker);
       expect(r.minHunger, walker).toBeGreaterThan(HUNGER.LOW_WARNING);
@@ -131,7 +132,7 @@ describe('level 1 balance (bot)', () => {
     // 34.1 on the road, eating 71 and 88 of the 160 (2 and 3 poops): the road bot's 34 are 14
     // tiles back to a bend of the road the S trail at 0.83 drew it past, and the way on again,
     // not a gap between groups (no player walks back). The spine bot at 2.5 tiles goes 61 tiles
-    // without food along the hedges (the groups keep to the open) and is still never below 77
+    // without food along the hedges (the groups keep to the open) and is still never below 64
     // hunger. Before the S trails: 25.7; 32.3 and 18.5, eating 49 and 89; 82 tiles.
     expect(simulate(2.5, 'road').fast).toBeLessThanOrEqual(30);
     for (const walker of ['spine', 'road'] as const) {
