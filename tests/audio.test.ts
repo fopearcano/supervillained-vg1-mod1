@@ -5,16 +5,22 @@ import { AUDIO } from '../src/config';
 import { AudioEngine, busGains } from '../src/core/audio/engine';
 import { DEFAULT_CONTROLS, type Settings } from '../src/core/state/settings';
 import { MUSIC_FILES, SOUND_FILES } from '../src/core/audio/files';
+import { STORY_MUSIC_FILES } from '../src/core/audio/storyMusic';
 import { SOUNDS } from '../src/core/audio/patches';
 
 describe('recorded audio', () => {
-  it('points every sound and music track at a file in assets/', () => {
+  it('points every sound and music track (the story tracks too) at a file in assets/', () => {
     for (const [name, url] of Object.entries(SOUND_FILES)) {
       expect(existsSync(`assets/sounds/${basename(url)}`), name).toBe(true);
     }
-    for (const [name, url] of Object.entries(MUSIC_FILES)) {
+    for (const [name, url] of Object.entries({ ...MUSIC_FILES, ...STORY_MUSIC_FILES })) {
       expect(existsSync(`assets/music/${basename(url)}`), name).toBe(true);
     }
+  });
+
+  it('keeps the title and walk tracks apart from the story tracks (the Green Zone edition ships only the first)', () => {
+    expect(Object.keys(MUSIC_FILES).sort()).toEqual(['greenzone', 'intro']);
+    for (const name of Object.keys(STORY_MUSIC_FILES)) expect(Object.keys(MUSIC_FILES), name).not.toContain(name);
   });
 
   it('never has a recorded and a synthesized sound with the same name', () => {

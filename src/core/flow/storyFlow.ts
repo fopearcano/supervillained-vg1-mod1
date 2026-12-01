@@ -19,6 +19,7 @@ import { withNames } from '../../story/names';
 import { SupervillainedScene } from '../../ui/screens/supervillainedScene';
 import { ControlsScene } from '../../ui/screens/controlsScene';
 import { DEV } from '../../config';
+import { STORY_MUSIC_FILES } from '../audio/storyMusic';
 import { confirmOver, type Question } from './confirmOver';
 
 /** The story's pause asks before these (confirmOver). */
@@ -62,7 +63,10 @@ export class StoryFlow {
     private readonly backToTitle: () => void,
     /** Plays the Green Zone walk (1.0) and calls `done` when he reaches the exit. */
     private readonly playGreenZone: (level: number, done: () => void) => void,
-  ) {}
+  ) {
+    // The story's own music (levels 2 to 4): only a build with the story ships these files.
+    game.audio.addMusic(STORY_MUSIC_FILES);
+  }
 
   /** A saved story to continue (at least one sub-level finished). */
   hasProgress(): boolean {

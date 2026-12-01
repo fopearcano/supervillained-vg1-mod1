@@ -1,50 +1,18 @@
-import { Application, TextureSource } from 'pixi.js';
-import { buildGlobalTextures, ensureCharacters } from './core/assets/build';
-import { Game } from './core/app/game';
-import { loadSettings } from './core/state/settings';
-import { chosenArtBank, environmentDiagnostics } from './core/assets/environment';
+import { ensureCharacters } from './core/assets/build';
+import { bootGame } from './core/app/boot';
+import { environmentDiagnostics } from './core/assets/environment';
 import { levelByNumber } from './content/levels';
 import { Flow } from './core/flow/flow';
 import { SpriteViewerScene } from './ui/screens/spriteViewerScene';
 import { PLAY_AS, type CharacterKey } from './core/assets/manifest';
-import { loadPixelFont } from './core/render/text/pixelFont';
-import { loadTitleArt } from './core/assets/titleArt';
-import { titleFrames } from './core/assets/titleAnim';
-import { TITLE } from './config';
 import { dirFromGridVector } from './core/math/projection';
 import { CHAPTERS } from './content/campaign/chapters';
 import { DEFAULT_POLICY } from './story/pilot/autopilot';
 
 async function boot(): Promise<void> {
-  // Pixel-perfect: every texture is sampled with nearest-neighbor.
-  TextureSource.defaultOptions.scaleMode = 'nearest';
-  const canvas = document.getElementById('game') as HTMLCanvasElement;
-  const app = new Application();
-  await app.init({
-    canvas,
-    width: 216,
-    height: 400,
-    preference: 'webgl',
-    antialias: false,
-    resolution: 1,
-    autoDensity: false,
-    background: 0x0c3a10,
-    autoStart: false,
-    sharedTicker: false,
-    roundPixels: true,
-    powerPreference: 'high-performance',
-    eventFeatures: { move: false, globalMove: false, click: false, wheel: false },
-  });
-  app.ticker?.stop();
-  await loadPixelFont();
-  // The environment art bank: OPTIONS > ART (a temporary test option), or ?art=new|current
-  // (OPTIONS > ART switches it later: Flow.toggleArt).
-  await buildGlobalTextures(chosenArtBank(loadSettings().newArt, location.search));
-  await loadTitleArt();
-  const game = new Game(app, canvas);
-  // Start decoding the title's animated portrait now (its frames play as they arrive).
-  titleFrames(Math.round(game.width * TITLE.DOG_WIDTH));
-  document.getElementById('boot')?.remove();
+  // The PIXI app, the font, the textures and the environment art bank, the title's art
+  // (core/app/boot.ts, shared with the Green Zone test edition's entry, mainGreenZone.ts).
+  const game = await bootGame();
 
   const params = new URLSearchParams(location.search);
   const level = levelByNumber(Number(params.get('level') ?? 1)) ?? levelByNumber(1)!;

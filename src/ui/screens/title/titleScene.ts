@@ -4,7 +4,7 @@ import type { TitleGlitchFilter } from '../../../core/render/filters/titleGlitch
 import { PixelText } from '../../../core/render/text/pixelText';
 import { nextLives } from '../../../systems/greenZone/lives';
 import { DiscoLights } from '../../effects/discoLights';
-import { Menu } from '../../widgets/menu';
+import { Menu, type MenuItem } from '../../widgets/menu';
 import { Overlay } from '../../widgets/overlay';
 import { C } from '../../widgets/retro';
 import { LivesCounter } from './livesCounter';
@@ -13,25 +13,37 @@ import { TitleLogo } from './titleLogo';
 import { TitlePortrait } from './titlePortrait';
 import { BlurFilter } from 'pixi.js';
 
-export interface TitleActions {
-  newGame: () => void;
-  cont: () => void;
-  options: () => void;
+/**
+ * The rows a title has besides OPTIONS and QUIT: an omitted action means no row. The full game
+ * gives NEW GAME, CONTINUE, COUCH and GLOSSARY; the Green Zone test edition PLAY and its tag.
+ */
+export interface TitleRows {
+  newGame?: () => void;
+  /** PLAY: the Green Zone walk alone (the test edition). */
+  play?: () => void;
+  cont?: () => void;
   /** The saved story at a glance (Zampanò's "account"). */
-  couch: () => void;
-  glossary: () => void;
+  couch?: () => void;
+  glossary?: () => void;
+  /** Where Continue goes ("LEVEL 3: 3.2 ..."), or null (or omitted) when there is no saved story. */
+  continueLabel?: string | null;
+  /** A short line under the title (the test edition's "TEST: THE GREEN ZONE"); none without it. */
+  tag?: string;
+}
+
+export interface TitleActions extends TitleRows {
+  options: () => void;
   quit: () => void;
   /** SUPERVOID EDITIONS tapped (the publisher's site). */
   publisher: () => void;
-  /** Where Continue goes ("LEVEL 3: 3.2 ..."), or null when there is no saved story. */
-  continueLabel: string | null;
   /** The background's glitch filter, animated by the title (mostly vertical bursts). */
   glitch?: TitleGlitchFilter;
 }
 
 /**
  * Title page over the blurred, glitching Green Zone: the SUPERVILLAINED logo and CRUSADER at the
- * top, Zampanò's portrait, NEW GAME / CONTINUE / OPTIONS / QUIT, SUPERVOID EDITIONS at the bottom.
+ * top (and the test edition's tag under them), Zampanò's portrait, the rows (NEW GAME / CONTINUE /
+ * COUCH / OPTIONS / GLOSSARY / QUIT in the full game), SUPERVOID EDITIONS at the bottom.
  * (The "You've been supervillained" logo is kept for the end of each level: SupervillainedScene.)
  */
 export class TitleScene extends Overlay {
@@ -52,6 +64,8 @@ export class TitleScene extends Overlay {
   /** Under INSERT BRAIN, blinking with it. */
   private readonly speedText = new PixelText('LIFE FOR SPEED', { color: '#8ad4ff', shadow: '#000000', letterSpacing: 1 }).setOrigin(0.5, 0);
   private readonly menu: Menu;
+  /** The test edition's line under CRUSADER ("TEST: THE GREEN ZONE"), or null (the full game). */
+  private readonly tag: PixelText | null;
   /** Publisher line (a link to its site): the smallest crisp size of the pixel font. */
   private readonly footer = new PixelText('SUPERVOID EDITIONS', { color: C.green, shadow: '#000000', letterSpacing: 1 }).setOrigin(0.5, 1);
   /** Its slow glow: a blurred pale copy behind it, breathing. */
@@ -70,24 +84,24 @@ export class TitleScene extends Overlay {
   ) {
     super(game, 0.15);
     this.logo = new TitleLogo();
-    const canContinue = actions.continueLabel !== null;
+    const canContinue = actions.continueLabel != null;
     // Under the buttons, blinking like an arcade cabinet's INSERT COIN.
     this.best = new PixelText('INSERT BRAIN', { color: C.white, shadow: '#000000', letterSpacing: 1 }).setOrigin(0.5, 0);
-    this.menu = new Menu(
-      [
-        { label: 'NEW GAME', action: actions.newGame, color: C.red },
-        // Always yellow: with no saved story, CONTINUE simply starts it (see Flow.toTitle).
-        { label: 'CONTINUE', action: actions.cont, color: C.yellow },
-        { label: 'COUCH', action: actions.couch, color: C.orange },
-        { label: 'OPTIONS', action: actions.options, color: C.cyan },
-        { label: 'GLOSSARY', action: actions.glossary, color: C.violet },
-        { label: 'QUIT', action: actions.quit, color: C.pink },
-      ],
-      150,
-      18,
-      6,
-    );
-    if (canContinue) this.menu.selected = 1;
+    const rows: Array<[label: string, action: (() => void) | undefined, color: string]> = [
+      ['NEW GAME', actions.newGame, C.red],
+      ['PLAY', actions.play, C.red],
+      // Always yellow: with no saved story, CONTINUE simply starts it (see Flow.toTitle).
+      ['CONTINUE', actions.cont, C.yellow],
+      ['COUCH', actions.couch, C.orange],
+      ['OPTIONS', actions.options, C.cyan],
+      ['GLOSSARY', actions.glossary, C.violet],
+      ['QUIT', actions.quit, C.pink],
+    ];
+    const items: MenuItem[] = rows.flatMap(([label, action, color]) => (action ? [{ label, action, color }] : []));
+    this.menu = new Menu(items, 150, 18, 6);
+    const cont = items.findIndex((item) => item.label === 'CONTINUE');
+    if (canContinue && cont >= 0) this.menu.selected = cont;
+    this.tag = actions.tag ? new PixelText(actions.tag, { color: C.yellow, outline: '#000000', letterSpacing: 1 }).setOrigin(0.5, 0) : null;
     this.footerGlow.filters = [new BlurFilter({ strength: TITLE.FOOTER_GLOW_BLUR, quality: 3, resolution: 1 })];
     this.best.setOrigin(0, 0);
     this.root.addChild(
@@ -101,6 +115,7 @@ export class TitleScene extends Overlay {
       this.footerGlow,
       this.footer,
     );
+    if (this.tag) this.root.addChild(this.tag);
     // Right over the dim (index 0): the backdrop is lit, the lettering and buttons are not.
     this.root.addChildAt(this.lights.root, 1);
     this.showLives();
@@ -117,7 +132,10 @@ export class TitleScene extends Overlay {
     const halfTitle = Math.round(this.logo.logoHeight / 2);
     const titleY = Math.round(h * TITLE.TOP) + halfTitle;
     const editionY = titleY + halfTitle + 10;
-    const headerBottom = editionY + 5;
+    // The test edition's tag right under CRUSADER, inside the header.
+    const tagY = editionY + 11;
+    const headerBottom = this.tag ? tagY + this.tag.textHeight + 2 : editionY + 5;
+    this.tag?.position.set(cx, tagY);
     const footerTop = h - 6 - this.footer.textHeight;
     const rowH = 12;
     const below = TITLE.DOG_MENU_GAP + this.menu.contentHeight + TITLE.INSERT_BRAIN_GAP + rowH + 5 + this.speedText.textHeight;
@@ -167,6 +185,7 @@ export class TitleScene extends Overlay {
     this.livesCounter.showCounter(showCounter);
     // Glitchy entrance: jitter for the first moments.
     this.logo.enter(this.time, this.w);
+    if (this.tag) this.tag.visible = this.time > 0.25;
     this.portrait.showDog(this.time > 0.35);
     this.menu.root.visible = this.time > 0.5;
     this.animateGlitch(dt);

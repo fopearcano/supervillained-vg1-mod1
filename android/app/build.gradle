@@ -15,6 +15,13 @@ android {
              // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
+        // The Green Zone test edition (npm run android:apk:greenzone passes -PsvEdition=greenzone):
+        // an app of its own beside the full game, with its own id, name and saves.
+        if (project.hasProperty('svEdition')) {
+            applicationIdSuffix ".${project.property('svEdition')}"
+            resValue "string", "app_name", "SV GREEN ZONE TEST"
+            resValue "string", "title_activity_main", "SV GREEN ZONE TEST"
+        }
     }
     buildTypes {
         release {
