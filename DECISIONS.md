@@ -1754,3 +1754,15 @@ spine, 35 s, ends at 12; the road walked straight, 28 s, at 31); the par time wi
 six bars. A dog eating what he meets stays out of the hungry band (never below 64 on the spine, 86
 on the road).
 
+## QUIT TO TITLE and RETRY ask first (the owner)
+
+"Fix Quit to title and Retry should ask first confirmation." Every QUIT TO TITLE and RETRY now asks
+with the same yes / no question as RESTART and SKIP SCENE (`core/flow/confirmOver.ts`: NO selected
+first; NO, Back and Escape close the question and show the menu again; a double YES acts once):
+the story's pause (QUIT TO TITLE: "WHAT YOU DID IN THIS SCENE IS LOST. THE STORY BEFORE IT IS
+SAVED."), the Green Zone's pause (QUIT TO TITLE: the run's score is lost), its Level End (RETRY, and
+TITLE outside the story: the score stays in the records, the run's coins are not kept, since they
+go to the story only by CONTINUE) and its Game Over (RETRY, QUIT TO TITLE). `npm run smoke --
+progress menus` checks the pauses and Game Over; `npm run screens -- m3` shows Level End's
+question (`m3-retry-ask.png`). The Level 1 scene fixes wait for the story's rewrite (the owner).
+

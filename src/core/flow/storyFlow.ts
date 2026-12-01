@@ -24,6 +24,7 @@ import { confirmOver, type Question } from './confirmOver';
 /** The story's pause asks before these (confirmOver). */
 const RESTART_SCENE: Question = { title: 'RESTART SCENE?', text: 'THE SCENE STARTS OVER. WHAT YOU DID IN IT IS LOST.' };
 const SKIP_SCENE: Question = { title: 'SKIP SCENE?', text: 'THE SCENE COUNTS AS PLAYED, WITH WHAT YOU DID IN IT SO FAR.' };
+const QUIT_SCENE: Question = { title: 'QUIT TO TITLE?', text: 'WHAT YOU DID IN THIS SCENE IS LOST. THE STORY BEFORE IT IS SAVED.' };
 
 /**
  * Story flow: menu → level card → sub-level card → sub-level → … → the Professor's aside →
@@ -356,7 +357,7 @@ export class StoryFlow {
       this.game.audio.setDuck(1);
       scene.resumeAfterPause();
     };
-    // RESTART SCENE and SKIP SCENE ask first (NO selected); Back and Escape say no.
+    // RESTART SCENE, SKIP SCENE and QUIT TO TITLE ask first (NO selected); Back and Escape say no.
     const pause: StoryPauseScene = new StoryPauseScene(this.game, {
       resume,
       restart: () =>
@@ -378,10 +379,11 @@ export class StoryFlow {
       textSpeed: () => this.game.updateSettings((s) => (s.textSpeed = nextTextSpeed(s.textSpeed))),
       textSpeedLabel: () => this.game.settings.textSpeed.toUpperCase(),
       controls: () => this.game.scenes.push(new ControlsScene(this.game, () => this.game.scenes.pop())),
-      menu: () => {
-        this.keepTime(scene);
-        this.backToTitle();
-      },
+      menu: () =>
+        confirmOver(this.game, pause, QUIT_SCENE, () => {
+          this.keepTime(scene);
+          this.backToTitle();
+        }),
     });
     this.game.scenes.push(pause);
   }

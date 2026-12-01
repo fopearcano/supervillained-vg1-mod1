@@ -37,11 +37,12 @@ the spot against walls, the facing flicker, the sideways view.
 2. **Green Zone, after playing**: the ambush timings (§5.3), the attack's grace (`ATTACK_GRACE`), surge
    stains as cleaning targets, the ball's magnet arming time. Hunger, the RUN meter and the pees are
    the owner's numbers now (played on a phone); a treat's worth (6 of the bar) was kept as it was.
-3. **Level 1 scene fixes, with the owner's rewrite**: 1.1's bucket starts down then lifts at once
+3. **Level 1 scene fixes, after the owner's rewrite of the story** (the owner: later, once the
+   story has been redeveloped): 1.1's bucket starts down then lifts at once
    (`ch1.ts`, stillT starts at 0); the lecture lines in 1.2 and 2.3 go by while the leader walks (the
    leader should pause); a `guide` walk option for 1.3's hedge gap and the lull walks (2.2, 3.3, 7.8).
 4. **Phone UX**: done (the resting joystick, CONTROLS in the Green Zone's pause, confirmations before
-   RESTART / SKIP SCENE). Still to decide: a confirmation for QUIT TO TITLE and for RETRY.
+   RESTART / SKIP SCENE, and, on the owner's word, before QUIT TO TITLE and RETRY too).
 5. **After the owner's Green Zone tuning** (`DECISIONS.md`): arcs, circles and the diamond of 5 can
    still put two bones about 10 px apart straight up the screen (they turn every way; rows and S
    trails do not); `groupTurns` in `systems/greenZone/placement.ts` is the one place to fix it. The

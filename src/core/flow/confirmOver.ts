@@ -9,8 +9,9 @@ export interface Question {
 }
 
 /**
- * Asks before a pause menu's RESTART, RESTART SCENE or SKIP SCENE with the title's yes / no
- * question (ConfirmScene: NO, the safe answer, is selected first). The menu is hidden while the
+ * Asks before a menu's RESTART, RESTART SCENE, SKIP SCENE, QUIT TO TITLE or RETRY (the pause
+ * menus, Level End, Game Over) with the title's yes / no question (ConfirmScene: NO, the safe
+ * answer, is selected first). The menu is hidden while the
  * question is open; NO, Back and Escape close it and show the menu again. YES runs `yes`, which
  * changes the scene inside a glitch transition: presses during its first half are dropped
  * (Game.step), so a double tap or a second Enter cannot run it twice.

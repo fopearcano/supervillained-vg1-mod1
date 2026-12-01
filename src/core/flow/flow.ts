@@ -28,9 +28,14 @@ import { CouchScene } from '../../ui/screens/couchScene';
 import { preloadEnvironmentArt, wantedArtBank, type ArtBank } from '../assets/environment';
 import { confirmOver, type Question } from './confirmOver';
 
-/** The walk's pause asks before these (confirmOver). */
+/** The walk's pause, its Level End and its Game Over ask before these (confirmOver). */
 const RESTART_WALK: Question = { title: 'RESTART?', text: 'THE WALK STARTS OVER. WHAT YOU SCORED IN THIS RUN IS LOST.' };
 const SKIP_WALK: Question = { title: 'SKIP SCENE?', text: 'THE WALK ENDS HERE, WITHOUT A SCORE, AND THE STORY GOES ON.' };
+const QUIT_WALK: Question = { title: 'QUIT TO TITLE?', text: 'THE WALK STOPS HERE. WHAT YOU SCORED IN THIS RUN IS LOST.' };
+const RETRY_DONE: Question = { title: 'RETRY?', text: 'THE WALK STARTS OVER. THIS SCORE STAYS IN THE RECORDS; ITS COINS ARE NOT KEPT.' };
+const QUIT_DONE: Question = { title: 'QUIT TO TITLE?', text: 'THIS SCORE STAYS IN THE RECORDS; ITS COINS ARE NOT KEPT.' };
+const RETRY_OVER: Question = { title: 'RETRY?', text: 'THE WALK STARTS OVER FROM THE BEGINNING.' };
+const QUIT_OVER: Question = { title: 'QUIT TO TITLE?', text: 'THE WALK STARTS OVER NEXT TIME.' };
 
 /**
  * One game. Title (NEW GAME / CONTINUE / OPTIONS / QUIT) → the story, whose first scene (1.0) is
@@ -239,7 +244,7 @@ export class Flow {
     this.game.audio.play('click');
     this.game.audio.setDuck(0.4);
     this.game.audio.stopLoop('siren');
-    // RESTART and SKIP SCENE ask first (NO selected); Back and Escape say no.
+    // RESTART, SKIP SCENE and QUIT TO TITLE ask first (NO selected); Back and Escape say no.
     const pause: PauseScene = new PauseScene(this.game, {
       resume: () => this.resume(),
       restart: () => confirmOver(this.game, pause, RESTART_WALK, () => this.restart()),
@@ -248,7 +253,7 @@ export class Flow {
       skip: DEV.SKIP_SCENE && this.storyDone ? () => confirmOver(this.game, pause, SKIP_WALK, () => this.skipWalk()) : undefined,
       // The CONTROLS screen of OPTIONS and the story's pause; BACK comes back to this pause.
       controls: () => this.game.scenes.push(new ControlsScene(this.game, () => this.game.scenes.pop())),
-      quit: () => this.quitToTitle(),
+      quit: () => confirmOver(this.game, pause, QUIT_WALK, () => this.quitToTitle()),
       toggleSound: () => this.toggleSound(),
       muted: () => this.game.settings.muted,
       music: () => this.game.settings.music,
@@ -346,14 +351,15 @@ export class Flow {
     scene.setControlsEnabled(false);
     // Reading the score: intro music.
     this.game.audio.playTrack('intro');
-    const end = new LevelEndScene(this.game, this.level, result, {
+    // RETRY and TITLE ask first (NO selected): the run's coins go to the story only by CONTINUE.
+    const end: LevelEndScene = new LevelEndScene(this.game, this.level, result, {
       next: () => {
         this.storyDone = null;
         this.story.addWalk(st.coins, st.time);
         this.glitch(() => done?.());
       },
-      retry: () => this.restart(),
-      quit: () => this.quitToTitle(),
+      retry: () => confirmOver(this.game, end, RETRY_DONE, () => this.restart()),
+      quit: () => confirmOver(this.game, end, QUIT_DONE, () => this.quitToTitle()),
     });
     end.onStar = (k) => this.game.audio.play('star', { rate: 1 + k * 0.12 });
     // "You've been supervillained" snaps in first, then the score.
@@ -366,12 +372,12 @@ export class Flow {
 
   private gameOver(scene: GameScene): void {
     scene.setControlsEnabled(false);
-    this.game.scenes.push(
-      new GameOverScene(this.game, scene.rules.stats, {
-        retry: () => this.restart(),
-        quit: () => this.quitToTitle(),
-      }),
-    );
+    // RETRY and QUIT TO TITLE ask first (NO selected); Back and Escape say no.
+    const over: GameOverScene = new GameOverScene(this.game, scene.rules.stats, {
+      retry: () => confirmOver(this.game, over, RETRY_OVER, () => this.restart()),
+      quit: () => confirmOver(this.game, over, QUIT_OVER, () => this.quitToTitle()),
+    });
+    this.game.scenes.push(over);
   }
 
   private newGameScene(): GameScene {

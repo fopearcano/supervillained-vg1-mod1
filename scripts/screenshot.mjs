@@ -625,6 +625,16 @@ const SCENARIOS = {
     await wait(4200);
     await page.screenshot({ path: `${OUT}/m3-level-end.png` });
     console.log('top after exit:', await page.evaluate(() => window.__sv.top().constructor.name));
+    // RETRY asks first (NO selected); Escape says no and shows the Level End again.
+    const rows = await page.evaluate(() => window.__sv.top().menu.rows.map((r) => r.text.content.map((x) => x.text).join('')));
+    for (let k = 0; k < rows.indexOf('RETRY'); k++) await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    await wait(500);
+    await page.screenshot({ path: `${OUT}/m3-retry-ask.png` });
+    console.log('RETRY asks:', await page.evaluate(() => window.__sv.top().constructor.name));
+    await page.keyboard.press('Escape');
+    await wait(300);
+    console.log('after Escape:', await page.evaluate(() => window.__sv.top().constructor.name));
     // Retry, then starve twice → game over.
     await page.keyboard.press('ArrowDown');
     await page.keyboard.press('ArrowUp');

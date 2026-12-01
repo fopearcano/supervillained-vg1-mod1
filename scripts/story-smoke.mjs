@@ -65,9 +65,9 @@ async function progressChecks(page) {
   /** A choice in the scene (the same call a story choice makes). */
   const choose = () => page.evaluate(() => window.__sv.top().apply({ supervillain: 8, flags: { smokeChoice: true } }));
   /**
-   * Opens the pause (Escape), goes down to a row and picks it (Enter). RESTART SCENE and SKIP
-   * SCENE ask first: `answer` 'yes' goes up to YES (NO is selected first) and picks it, 'no' picks
-   * NO. Returns the scene on top once the row was picked (the question, when one is asked).
+   * Opens the pause (Escape), goes down to a row and picks it (Enter). RESTART SCENE, SKIP SCENE
+   * and QUIT TO TITLE ask first: `answer` 'yes' goes up to YES (NO is selected first) and picks it,
+   * 'no' picks NO. Returns the scene on top once the row was picked (the question, when one is asked).
    */
   const pauseAndPick = async (index, answer = null) => {
     await page.keyboard.press('Escape');
@@ -144,9 +144,14 @@ async function progressChecks(page) {
   check(again.meters?.commozione === first.meters.commozione, `the feeling fades once, not once per attempt (${again.meters?.commozione})`);
 
   await choose();
-  await pauseAndPick(PAUSE.QUIT);
+  const askedQuitNo = await pauseAndPick(PAUSE.QUIT, 'no');
+  const stillHere = await scene();
+  check(askedQuitNo === 'ConfirmScene' && stillHere.name === 'StoryPauseScene', `QUIT TO TITLE asks first; NO shows the pause again (${askedQuitNo} -> ${stillHere.name})`);
+  await page.keyboard.press('Escape'); // resume
+  await wait(300);
+  const askedQuit = await pauseAndPick(PAUSE.QUIT, 'yes');
   s = await saved();
-  check((await scene()).name === 'TitleScene', 'QUIT TO TITLE goes to the title');
+  check(askedQuit === 'ConfirmScene' && (await scene()).name === 'TitleScene', `QUIT TO TITLE, YES: goes to the title (${askedQuit})`);
   check(s.meters.supervillain === 10 && s.meters.commozione === 40 && !s.flags.smokeChoice && !s.completed.includes('6.1'), 'QUIT TO TITLE saves none of the abandoned scene');
   check(s.playTime > 1, `the time played in abandoned attempts is kept (${s.playTime?.toFixed?.(1)} s)`);
 
@@ -291,13 +296,54 @@ async function menuChecks(page) {
   const walkRestarted = await page.evaluate(() => ({ top: window.__sv.top().constructor.name, fresh: window.__sv.flow.current !== window.__walk, glitches: window.__glitches }));
   check(walkRestarted.top === 'GameScene' && walkRestarted.fresh && walkRestarted.glitches === 1 && errors.length === 0, `the walk's RESTART, YES pressed twice: restarted once (${JSON.stringify(walkRestarted)})`);
 
+  // Game Over: RETRY and QUIT TO TITLE ask first; Escape says no and shows Game Over again;
+  // YES to RETRY starts the walk again.
+  await page.evaluate(() => {
+    window.__walk = window.__sv.flow.current;
+    const r = window.__sv.flow.current.rules;
+    while (r.state === 'playing') r.loseLife();
+  });
+  await wait(2200);
+  const overTop = await top();
+  for (const [row, label] of [[0, 'RETRY'], [1, 'QUIT TO TITLE']]) {
+    await press('ArrowDown', row);
+    await page.keyboard.press('Enter');
+    await wait(400);
+    const asked = await top();
+    await page.keyboard.press('Escape');
+    await wait(300);
+    const back = await page.evaluate(() => ({ top: window.__sv.top().constructor.name, shown: window.__sv.top().root.visible }));
+    check(
+      overTop === 'GameOverScene' && asked === 'ConfirmScene' && back.top === 'GameOverScene' && back.shown,
+      `Game Over's ${label} asks first; Escape says no and shows Game Over again (${overTop}: ${asked} -> ${back.top})`,
+    );
+    if (row) await press('ArrowUp', row);
+  }
+  await page.keyboard.press('Enter'); // RETRY
+  await wait(400);
+  await page.keyboard.press('ArrowUp'); // YES
+  await page.keyboard.press('Enter');
+  await wait(1400);
+  const retried = await page.evaluate(() => ({ top: window.__sv.top().constructor.name, fresh: window.__sv.flow.current !== window.__walk }));
+  check(retried.top === 'GameScene' && retried.fresh, `Game Over's RETRY, YES: the walk starts again (${JSON.stringify(retried)})`);
+
+  // QUIT TO TITLE asks first: NO shows the pause again; YES pressed twice gives one title.
   await androidBack();
   await press('ArrowDown', 6); // RESUME, RESTART, SOUND, MUSIC, SOUNDS, CONTROLS, QUIT TO TITLE
+  await page.keyboard.press('Enter');
+  await wait(400);
+  const askedQuit = await top();
+  await page.keyboard.press('Enter'); // NO
+  await wait(300);
+  check(askedQuit === 'ConfirmScene' && (await top()) === 'PauseScene', `the walk's QUIT TO TITLE asks first; NO shows the pause again (${askedQuit})`);
+  await page.keyboard.press('Enter');
+  await wait(400);
+  await page.keyboard.press('ArrowUp'); // YES
   await page.keyboard.press('Enter');
   await wait(30);
   await page.keyboard.press('Enter');
   await wait(1600);
-  check((await top()) === 'TitleScene' && (await loopRunning()) && errors.length === 0, `QUIT TO TITLE pressed twice: one title, the game goes on (${errors[0] ?? 'no errors'})`);
+  check((await top()) === 'TitleScene' && (await loopRunning()) && errors.length === 0, `QUIT TO TITLE, YES pressed twice: one title, the game goes on (${errors[0] ?? 'no errors'})`);
 
   // Over the title: OPTIONS, CONTROLS, CONFIRM close with Back.
   await page.evaluate(() => window.__sv.top().actions.options());
