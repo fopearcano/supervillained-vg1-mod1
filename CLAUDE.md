@@ -107,7 +107,7 @@ the mini-game controllers and `ButtonPicker` are plain classes holding a `root`.
 - `core/audio/` — `engine.ts` (the AudioEngine: sfx decoded, music streamed), `synth.ts`,
   `patches.ts` (the synthesized sounds), `medievalMusic.ts`, `files.ts` (the recorded audio in the
   repo-root `assets/music` and `assets/sounds`; table in `ASSETS.md`), `storyMusic.ts` (the story's
-  own tracks, levels 2-4, added by `StoryFlow` with `AudioEngine.addMusic`: the edition ships without them).
+  own tracks, levels 2-8, added by `StoryFlow` with `AudioEngine.addMusic`: the edition ships without them).
 - `core/assets/` — `index.ts` (texture registry + atlas packer), `manifest.ts` (all sprites: sizes,
   anchors, anims, delivered `sheet`/`animSheets`; `PLAYABLE_CHARACTER_KEYS`, `costumeFor`,
   `ARMOURED_SKINS`), `build.ts` (load the delivered PNGs or generate placeholders),

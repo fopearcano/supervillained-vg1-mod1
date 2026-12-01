@@ -7,7 +7,7 @@ import { renderSound } from './synth';
 
 const SFX_RATE = 22050;
 const MUSIC_RATE = 22050;
-/** Recorded tracks are streamed (intro, Green Zone; levels 2-4 added by the story); 'medieval' is synthesized for the other dream levels. */
+/** Recorded tracks are streamed (intro, Green Zone; levels 2-8 added by the story); 'medieval' is synthesized (no level plays it now). */
 export type MusicTrack = FileMusicTrack | 'medieval';
 
 interface Clip {
@@ -253,7 +253,7 @@ export class AudioEngine {
     if (this.music && this.ctx) this.music.gain.setTargetAtTime(this.gains().music, this.ctx.currentTime, 0.15);
   }
 
-  /** Switches the music: 'intro' (reading screens), a level's own track, 'medieval' (the other dream levels). */
+  /** Switches the music: 'intro' (reading screens), a level's own track, 'medieval' (synthesized; no level plays it now). */
   setTrack(track: MusicTrack): void {
     if (track === this.track) return;
     const wasPlaying = this.musicSource !== null || this.playingElement !== null;

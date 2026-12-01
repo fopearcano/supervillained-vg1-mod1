@@ -7,6 +7,7 @@ import { DEFAULT_CONTROLS, type Settings } from '../src/core/state/settings';
 import { MUSIC_FILES, SOUND_FILES } from '../src/core/audio/files';
 import { STORY_MUSIC_FILES } from '../src/core/audio/storyMusic';
 import { SOUNDS } from '../src/core/audio/patches';
+import { CHAPTERS } from '../src/content/campaign/chapters';
 
 describe('recorded audio', () => {
   it('points every sound and music track (the story tracks too) at a file in assets/', () => {
@@ -21,6 +22,20 @@ describe('recorded audio', () => {
   it('keeps the title and walk tracks apart from the story tracks (the Green Zone edition ships only the first)', () => {
     expect(Object.keys(MUSIC_FILES).sort()).toEqual(['greenzone', 'intro']);
     for (const name of Object.keys(STORY_MUSIC_FILES)) expect(Object.keys(MUSIC_FILES), name).not.toContain(name);
+  });
+
+  it("gives every level from 2 to 8 its own recorded track, and level 1 the Green Zone's", () => {
+    const levels = ['level2', 'level3', 'level4', 'level5', 'level6', 'level7', 'level8'];
+    expect(Object.keys(STORY_MUSIC_FILES)).toEqual(levels);
+    expect(CHAPTERS.map((ch) => ch.music)).toEqual(['greenzone', ...levels]);
+  });
+
+  it('trims only recorded tracks that exist', () => {
+    const tracks = Object.keys({ ...MUSIC_FILES, ...STORY_MUSIC_FILES });
+    for (const [name, gain] of Object.entries(AUDIO.MUSIC_FILE_GAIN)) {
+      expect(tracks, name).toContain(name);
+      expect(gain, name).toBeGreaterThan(0);
+    }
   });
 
   it('never has a recorded and a synthesized sound with the same name', () => {

@@ -292,17 +292,21 @@ tile set is not wired yet because tiles are palette-driven per zone.
 ## Sounds and music
 
 Recorded audio lives in `assets/` (uploaded to `main`) and is bundled with the build, so it works
-offline. Each file is wired in `src/core/audio/files.ts`, except the levels' own tracks (2 to 4),
+offline. Each file is wired in `src/core/audio/files.ts`, except the levels' own tracks (2 to 8),
 wired in `src/core/audio/storyMusic.ts` and added by the story (the Green Zone test edition, which
 has no story, ships without them):
 
 | File | Plays when |
 |------|-----------|
 | `music/intro-music.mp3` | every reading screen: title, options, level and scene cards, the walk's briefing and score, the Professor's asides, the ending |
-| `music/greenzone-music.mp3` | only while playing in the Green Zone: the 1.0 walk and the scenes of levels 1 and 8 |
+| `music/greenzone-music.mp3` | only while playing in the Green Zone: the 1.0 walk and the scenes of level 1 |
 | `music/Level-2_SLY-Disco-Weapon.mp3` | while playing the scenes of level 2 (On the edge of dreams) |
 | `music/Level-3_HM-Plenty-Good-Lovin.mp3` | while playing the scenes of level 3 (Venice) |
 | `music/Level-4_CRI-Brother-Sister-(RM-Remix).mp3` | while playing the scenes of level 4 (The sea) |
+| `music/Level-5_Casiopea-Space-Road.mp3` | while playing the scenes of level 5 (Zara) |
+| `music/Level-6_Casiopea-Midnight-Rendezvous.mp3` | while playing the scenes of level 6 (The long winter) |
+| `music/Level-7_Casiopea-Time-Limit.mp3` | while playing the scenes of level 7 (Constantinople) |
+| `music/Level-8_The-Forest-Of-My-Heart.mp3` | while playing the scenes of level 8 (Back to the Greenzone) |
 | `sounds/dog-bark.mp3` | Zampanò barks (arcade and story) |
 | `sounds/food-collect.mp3` | a treat is eaten (TREATS +1); story pickups |
 | `sounds/poos.mp3` | a poop (POOPS +1) |
@@ -316,16 +320,18 @@ has no story, ships without them):
 | `sounds/laser-eyes.mp3` | Bagnaskiz knocks Zampanò |
 
 Leading silence is skipped automatically, and per-file loudness trims are in `config/` (audio.ts)
-(`AUDIO.FILE_GAIN`; music: `AUDIO.MUSIC_FILE_GAIN`, which brings the louder level tracks down to
-the Green Zone track's level). To replace a sound, overwrite the file with the same name (mp3 or
-wav). A level's music is its chapter's `music` (`src/content/campaign/chapters/chN.ts`). All the
-music in the game is re-encoded (MP3 VBR, about 130 kbit/s: `ffmpeg -i <original> -codec:a
-libmp3lame -q:a 5 <file>`) to keep the app small; the files as uploaded are kept in
-`assets/music/originals/` (not bundled). A new track: put the original there and the re-encoded
-copy in `assets/music/`. Levels 5 to 7
-keep the synthesized medieval loop, and interface sounds (clicks, glitch
-transitions, stars, jingles, game over, the `boom` under the band's big NOW!) stay synthesized
-in `src/core/audio/patches.ts`.
+(`AUDIO.FILE_GAIN`; music: `AUDIO.MUSIC_FILE_GAIN`, which brings the louder level tracks down to the
+Green Zone track's level: the difference of their mean volumes, `ffmpeg -i <file> -af volumedetect
+-f null -`, as a gain 10^(-dB/20); a quieter track plays as recorded). To replace a sound, overwrite
+the file with the same name (mp3 or wav). A level's music is its chapter's `music`
+(`src/content/campaign/chapters/chN.ts`). All the music in the game is re-encoded (MP3 VBR, about
+130 kbit/s: `ffmpeg -i <original> -codec:a libmp3lame -q:a 5 <file>`) to keep the app small; the
+files as uploaded are kept in `assets/music/originals/` (not bundled). A new track: put the original
+there and the re-encoded copy in `assets/music/` (spaces in the uploaded names become dashes). Every
+level now has a recorded track, so the synthesized medieval loop (`src/core/audio/medievalMusic.ts`,
+the `'medieval'` track) plays nowhere; its code is kept. Interface sounds (clicks, glitch
+transitions, stars, jingles, game over, the `boom` under the band's big NOW!) stay synthesized in
+`src/core/audio/patches.ts`.
 
 ## Title page art
 

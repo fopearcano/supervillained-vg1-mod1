@@ -228,7 +228,10 @@
   "MUSIC_FILE_GAIN": {
    "level2": 0.58,
    "level3": 0.84,
-   "level4": 0.5
+   "level4": 0.5,
+   "level5": 0.85,
+   "level6": 0.83,
+   "level7": 0.98
   },
   "SFX_VOLUME": 0.9,
   "FILE_GAIN": {

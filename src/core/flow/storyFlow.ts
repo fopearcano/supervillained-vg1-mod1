@@ -64,7 +64,7 @@ export class StoryFlow {
     /** Plays the Green Zone walk (1.0) and calls `done` when he reaches the exit. */
     private readonly playGreenZone: (level: number, done: () => void) => void,
   ) {
-    // The story's own music (levels 2 to 4): only a build with the story ships these files.
+    // The story's own music (levels 2 to 8): only a build with the story ships these files.
     game.audio.addMusic(STORY_MUSIC_FILES);
   }
 
