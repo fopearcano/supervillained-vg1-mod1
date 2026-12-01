@@ -43,4 +43,4 @@ these files): it checks the harness itself. It must pass before any baseline mea
   loads finished between batches of steps, a 400 x 860 touch viewport at scale 1, input only
   through the game's Input object.
 
-Recorded by `npm run lock -- prove` (run A of two byte-identical runs) after the owner's Green Zone tuning (hunger 30 + 30 s, the RUN meter, 5 pees, S trails; commit `ca3ed2c`: the Green Zone captures and the title's park changed, the playtests and saves did not; first recorded at `abc7662`, held through the whole restructure, recorded again after gameplay pass 1, round 2 and the owner's requests), on SwiftShader (ANGLE, Vulkan 1.3.0).
+Recorded by `npm run lock -- prove` (run A of two byte-identical runs) after the owner's hunger of 20 + 20 s without the faint (commit `c40eac5`: only the Green Zone captures' hunger bar changed; the playtests and saves are as at `ca3ed2c`, the Green Zone tuning; first recorded at `abc7662`, held through the whole restructure, recorded again after gameplay pass 1, round 2, the owner's requests and the Green Zone tuning), on SwiftShader (ANGLE, Vulkan 1.3.0).
