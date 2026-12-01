@@ -115,8 +115,8 @@ npm run android:install
 
 To open the native project in Android Studio (run on an emulator, debug): `npm run android:open`.
 After changing game code, `npm run android:sync` is enough before rebuilding.
-App icons, splash screens and web icons are generated from the logo (`branding/logo.png`) with
-`npm run android:icons`.
+App icons and web icons are generated from the purple logo (`branding/app-icon-source.png`), the
+splash screens from `branding/logo.png`, with `npm run android:icons`.
 
 ## iPhone / iPad (iOS)
 

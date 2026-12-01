@@ -1849,3 +1849,22 @@ story's `autoPause`; `GreenZoneFlow extends WalkFlow` with its title alone. `Tit
   run, and a `.ts` one would need `allowImportingTsExtensions` for the whole project.
 - Size: the web build is 11.2 MB in 48 files instead of 42.5 MB in 120; the debug APK 15.5 MB
   instead of 45.0 MB.
+
+## The app icon from the owner's purple logo
+
+"Update app icon with logo in assets folder." The upload (`assets/supervillained-logo-2.png`, the
+logo's mint-green brush strokes and tree on a solid dark purple, full bleed) is now
+`branding/app-icon-source.png`, and `scripts/gen-android-assets.mjs` builds every app icon from it:
+the Android square and round icons and the web icons from the whole art, the adaptive icon from
+the shape alone (cut from the purple by colour distance, soft edges kept, inside the 66 dp safe
+zone) on the purple read from the art's corners (#3E2846, the adaptive background colour), the
+favicons from the shape cropped closer so it reads at 32 px, the iOS app icon and
+`branding/app-icon.png` (1024, now RGB without an alpha channel: App Store Connect refuses an app
+icon that has one, even when every pixel is opaque). The resize now weights colours by opacity, so
+the transparent foreground's edges do not darken; on an opaque image it gives the same bytes.
+- Only the icons: the splash screens and the iOS launch images still come from `branding/logo.png`
+  (the blue shape on white) and are unchanged, byte for byte. They can follow the purple logo if
+  the owner wants.
+- The old `branding/app-icon.png` (the blue shape on white) is in `art-archive/branding/`.
+- No APK or iOS build was made (the owner): the generated files in `android/app/src/main/res`,
+  `ios/App/App/Assets.xcassets` and `public/` are committed, and the next build picks them up.

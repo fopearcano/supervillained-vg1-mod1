@@ -1,17 +1,23 @@
 /**
- * App icons and splash screens from the logo (branding/logo.png: the shape on white, cropped).
+ * App icons from the icon art (branding/app-icon-source.png: the logo's shape on a solid
+ * background, full bleed, square) and splash screens from the logo (branding/logo.png: the shape
+ * on white, cropped).
  *
  *   npm run android:icons
  *
- * Writes, at every size already present in android/app/src/main/res:
- *  - ic_launcher.png        square, white, the whole shape centred;
- *  - ic_launcher_round.png  white disc, the whole shape inside the circle;
- *  - ic_launcher_foreground.png  adaptive icon: the shape inside the 66 dp safe zone
- *    (the background colour is set to white);
+ * The icon art's background colour is read from its corners. Writes, at every size already
+ * present in android/app/src/main/res:
+ *  - ic_launcher.png        square: the whole art;
+ *  - ic_launcher_round.png  the whole art clipped to a disc (a warning if the shape crosses it);
+ *  - ic_launcher_foreground.png  adaptive icon: the shape alone on transparency (cut from the
+ *    background by colour distance, soft edges kept) inside the 66 dp safe zone; the adaptive
+ *    background colour (values/ic_launcher_background.xml) is the art's background;
  *  - splash.png             white screen with the logo in the middle;
- * the web icons in public/ (favicon, Apple touch icon, 192/512 for installs) and, when the iOS
- * project exists, its app icon (1024 px, opaque as the App Store requires) and launch images
- * (2732 px squares shown "aspect fill", so the logo stays inside the part a phone shows).
+ * the web icons in public/ (192/512 for installs and the Apple touch icon: the whole art; the
+ * favicons: the shape cropped closer, so it reads at 32 px), branding/app-icon.png (1024 px, for
+ * stores and documents) and, when the iOS project exists, its app icon (1024 px, opaque and
+ * without an alpha channel, as the App Store requires) and launch images (2732 px squares shown
+ * "aspect fill", so the logo stays inside the part a phone shows).
  *
  *   npm run ios:icons      (the same script)
  * No dependencies: a small PNG decoder/encoder over node:zlib and an area-average resize.
@@ -22,9 +28,23 @@ import zlib from 'node:zlib';
 
 const RES = 'android/app/src/main/res';
 const IOS_ASSETS = 'ios/App/App/Assets.xcassets';
+const ICON_ART = 'branding/app-icon-source.png';
+const APP_ICON = 'branding/app-icon.png';
 const LOGO = 'branding/logo.png';
 const PUBLIC = 'public';
 const WHITE = [255, 255, 255, 255];
+const CLEAR = [0, 0, 0, 0];
+/** Colour distance from the background: up to CUT_NOISE a pixel is background, from CUT_SOLID all shape. */
+const CUT_NOISE = 12;
+const CUT_SOLID = 128;
+/** A pixel at least this opaque in the cut belongs to the shape (its box, its reach). */
+const SHAPE_ALPHA = 32;
+/** The adaptive icon's shape stays within this radius of its 108 dp canvas (the 66 dp safe circle, less 1 dp). */
+const SAFE_RADIUS_DP = 32;
+/** The round icon's disc should hold the shape within this part of its radius (clear of the soft edge). */
+const ROUND_FIT = 0.95;
+/** The favicons' margin around the shape's box, as a part of its longer side. */
+const FAVICON_MARGIN = 0.06;
 
 // ------------------------------------------------------------------ PNG
 const CRC = (() => {
@@ -52,16 +72,20 @@ function chunk(type, data) {
   return Buffer.concat([len, td, crc]);
 }
 
-function encodePng(img) {
+/** RGBA, or RGB with `alpha: false` (the alpha channel dropped: for opaque images only). */
+function encodePng(img, { alpha = true } = {}) {
+  const ch = alpha ? 4 : 3;
   const ihdr = Buffer.alloc(13);
   ihdr.writeUInt32BE(img.w, 0);
   ihdr.writeUInt32BE(img.h, 4);
   ihdr[8] = 8;
-  ihdr[9] = 6; // RGBA
-  const raw = Buffer.alloc((img.w * 4 + 1) * img.h);
+  ihdr[9] = alpha ? 6 : 2; // RGBA : RGB
+  const raw = Buffer.alloc((img.w * ch + 1) * img.h);
   for (let y = 0; y < img.h; y++) {
-    raw[y * (img.w * 4 + 1)] = 0;
-    for (let x = 0; x < img.w * 4; x++) raw[y * (img.w * 4 + 1) + 1 + x] = img.data[y * img.w * 4 + x];
+    raw[y * (img.w * ch + 1)] = 0;
+    for (let x = 0; x < img.w; x++) {
+      for (let c = 0; c < ch; c++) raw[y * (img.w * ch + 1) + 1 + x * ch + c] = img.data[(y * img.w + x) * 4 + c];
+    }
   }
   return Buffer.concat([
     Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
@@ -72,7 +96,7 @@ function encodePng(img) {
 }
 
 /** 8-bit, non-interlaced RGB / RGBA / grey PNGs (what image editors and Pillow write). */
-function decodePng(buf) {
+function decodePng(buf, name) {
   let p = 8;
   let w = 0;
   let h = 0;
@@ -85,13 +109,13 @@ function decodePng(buf) {
     if (kind === 'IHDR') {
       w = data.readUInt32BE(0);
       h = data.readUInt32BE(4);
-      if (data[8] !== 8 || data[12] !== 0) throw new Error(`${LOGO}: only 8-bit non-interlaced PNGs are supported`);
+      if (data[8] !== 8 || data[12] !== 0) throw new Error(`${name}: only 8-bit non-interlaced PNGs are supported`);
       type = data[9];
     } else if (kind === 'IDAT') idat.push(data);
     p += 12 + len;
   }
   const ch = { 0: 1, 2: 3, 4: 2, 6: 4 }[type];
-  if (!ch) throw new Error(`${LOGO}: unsupported PNG colour type ${type} (save it as RGB or RGBA)`);
+  if (!ch) throw new Error(`${name}: unsupported PNG colour type ${type} (save it as RGB or RGBA)`);
   const raw = zlib.inflateSync(Buffer.concat(idat));
   const stride = w * ch;
   const out = new Uint8Array(w * h * 4);
@@ -134,13 +158,17 @@ function sizeOf(file) {
 }
 
 // ------------------------------------------------------------------ images
-function blank(w, h, rgba = [0, 0, 0, 0]) {
+function blank(w, h, rgba = CLEAR) {
   const data = new Uint8Array(w * h * 4);
   for (let k = 0; k < w * h; k++) data.set(rgba, k * 4);
   return { w, h, data };
 }
 
-/** Area-average resize (each output pixel is the mean of the source area it covers). */
+/**
+ * Area-average resize (each output pixel is the mean of the source area it covers). Colours are
+ * weighted by their opacity, so a transparent pixel's colour never bleeds into a soft edge; on an
+ * opaque image this is the plain mean.
+ */
 function resize(src, dw, dh) {
   const sx = src.w / dw;
   const sy = src.h / dh;
@@ -153,17 +181,23 @@ function resize(src, dw, dh) {
       const x1 = x0 + sx;
       const acc = [0, 0, 0, 0];
       let total = 0;
+      let opaque = 0;
       for (let j = Math.floor(y0); j < Math.ceil(y1); j++) {
         const wy = Math.min(j + 1, y1) - Math.max(j, y0);
         for (let i = Math.floor(x0); i < Math.ceil(x1); i++) {
           const wx = Math.min(i + 1, x1) - Math.max(i, x0);
           const wgt = wx * wy;
           const o = (Math.min(j, src.h - 1) * src.w + Math.min(i, src.w - 1)) * 4;
-          for (let c = 0; c < 4; c++) acc[c] += src.data[o + c] * wgt;
+          const cw = wgt * (src.data[o + 3] / 255);
+          for (let c = 0; c < 3; c++) acc[c] += src.data[o + c] * cw;
+          acc[3] += src.data[o + 3] * wgt;
           total += wgt;
+          opaque += cw;
         }
       }
-      for (let c = 0; c < 4; c++) out[(y * dw + x) * 4 + c] = Math.round(acc[c] / total);
+      const p = (y * dw + x) * 4;
+      for (let c = 0; c < 3; c++) out[p + c] = opaque > 0 ? Math.round(acc[c] / opaque) : 0;
+      out[p + 3] = Math.round(acc[3] / total);
     }
   }
   return { w: dw, h: dh, data: out };
@@ -184,15 +218,27 @@ function pasteCentered(dst, img) {
   return dst;
 }
 
+/** The square of `img` of the given side centred on (cx, cy); `fill` where it reaches past the image. */
+function squareAround(img, cx, cy, side, fill) {
+  const n = Math.round(side);
+  const left = Math.round(cx - n / 2);
+  const top = Math.round(cy - n / 2);
+  const out = blank(n, n, fill);
+  for (let y = 0; y < n; y++) {
+    const sy = top + y;
+    if (sy < 0 || sy >= img.h) continue;
+    for (let x = 0; x < n; x++) {
+      const sx = left + x;
+      if (sx < 0 || sx >= img.w) continue;
+      out.data.set(img.data.subarray((sy * img.w + sx) * 4, (sy * img.w + sx) * 4 + 4), (y * n + x) * 4);
+    }
+  }
+  return out;
+}
+
 /** The logo scaled to fit a box (keeps the aspect ratio). */
 function logoIn(logo, boxW, boxH) {
   const s = Math.min(boxW / logo.w, boxH / logo.h);
-  return resize(logo, Math.max(1, Math.round(logo.w * s)), Math.max(1, Math.round(logo.h * s)));
-}
-
-/** The logo scaled so its whole bounding box fits in a circle of radius r. */
-function logoInCircle(logo, r) {
-  const s = r / Math.hypot(logo.w / 2, logo.h / 2);
   return resize(logo, Math.max(1, Math.round(logo.w * s)), Math.max(1, Math.round(logo.h * s)));
 }
 
@@ -210,23 +256,110 @@ function circleMask(img) {
   return img;
 }
 
+// ------------------------------------------------------------------ the icon art
+/** The background: the median colour of the four corners. */
+function cornerColour(img) {
+  const n = Math.max(4, Math.round(img.w / 50));
+  const ch = [[], [], []];
+  for (const [x0, y0] of [[0, 0], [img.w - n, 0], [0, img.h - n], [img.w - n, img.h - n]]) {
+    for (let y = y0; y < y0 + n; y++) {
+      for (let x = x0; x < x0 + n; x++) for (let c = 0; c < 3; c++) ch[c].push(img.data[(y * img.w + x) * 4 + c]);
+    }
+  }
+  return [...ch.map((v) => v.sort((a, b) => a - b)[v.length >> 1]), 255];
+}
+
+/**
+ * The shape alone on transparency. A pixel's opacity grows with its colour distance from the
+ * background (none up to CUT_NOISE, full from CUT_SOLID); a soft edge pixel, part background,
+ * gets its colour pushed away from the background to that full distance, so on the background
+ * it looks as it did and the edge stays soft.
+ */
+function cutShape(img, bg) {
+  const out = blank(img.w, img.h);
+  for (let k = 0; k < img.w * img.h; k++) {
+    const o = k * 4;
+    const d = Math.hypot(img.data[o] - bg[0], img.data[o + 1] - bg[1], img.data[o + 2] - bg[2]);
+    if (d <= CUT_NOISE) continue;
+    const push = d < CUT_SOLID ? CUT_SOLID / d : 1;
+    for (let c = 0; c < 3; c++) out.data[o + c] = Math.max(0, Math.min(255, Math.round(bg[c] + (img.data[o + c] - bg[c]) * push)));
+    out.data[o + 3] = Math.round(255 * Math.min(1, (d - CUT_NOISE) / (CUT_SOLID - CUT_NOISE)));
+  }
+  return out;
+}
+
+/** The box around the shape's pixels (x1, y1 exclusive), or null. */
+function shapeBox(shape) {
+  let x0 = Infinity;
+  let y0 = Infinity;
+  let x1 = -Infinity;
+  let y1 = -Infinity;
+  for (let y = 0; y < shape.h; y++) {
+    for (let x = 0; x < shape.w; x++) {
+      if (shape.data[(y * shape.w + x) * 4 + 3] < SHAPE_ALPHA) continue;
+      x0 = Math.min(x0, x);
+      y0 = Math.min(y0, y);
+      x1 = Math.max(x1, x + 1);
+      y1 = Math.max(y1, y + 1);
+    }
+  }
+  return x1 > x0 ? { x0, y0, x1, y1 } : null;
+}
+
+/** How far the shape reaches from (cx, cy): its farthest pixel's far corner. */
+function reach(shape, cx, cy) {
+  let r = 0;
+  for (let y = 0; y < shape.h; y++) {
+    for (let x = 0; x < shape.w; x++) {
+      if (shape.data[(y * shape.w + x) * 4 + 3] < SHAPE_ALPHA) continue;
+      r = Math.max(r, Math.hypot(Math.max(Math.abs(x - cx), Math.abs(x + 1 - cx)), Math.max(Math.abs(y - cy), Math.abs(y + 1 - cy))));
+    }
+  }
+  return r;
+}
+
+const hex = (rgb) => `#${rgb.slice(0, 3).map((v) => v.toString(16).padStart(2, '0').toUpperCase()).join('')}`;
+
 // ------------------------------------------------------------------ build
+for (const file of [ICON_ART, LOGO]) {
+  if (!existsSync(file)) {
+    console.error(`${file} not found.`);
+    process.exit(1);
+  }
+}
+const art = decodePng(readFileSync(ICON_ART), ICON_ART);
+const logo = decodePng(readFileSync(LOGO), LOGO);
+if (art.w !== art.h) {
+  console.error(`${ICON_ART} must be square (it is ${art.w} × ${art.h}).`);
+  process.exit(1);
+}
+const bg = cornerColour(art);
+const shape = cutShape(art, bg);
+const box = shapeBox(shape);
+if (!box) {
+  console.error(`${ICON_ART}: no shape found on the background ${hex(bg)}.`);
+  process.exit(1);
+}
+const cx = (box.x0 + box.x1) / 2;
+const cy = (box.y0 + box.y1) / 2;
+if (reach(shape, art.w / 2, art.h / 2) > (art.w / 2) * ROUND_FIT) {
+  console.warn(`${ICON_ART}: the shape reaches the edge of the round icon's disc and will be clipped there.`);
+}
+/** The adaptive icon's 108 dp canvas around the shape, its reach scaled to SAFE_RADIUS_DP. */
+const foreground = squareAround(shape, cx, cy, (reach(shape, cx, cy) * 108) / SAFE_RADIUS_DP, CLEAR);
+/** The favicons' square: the shape's box and a margin, on the background. */
+const faviconArt = squareAround(art, cx, cy, Math.max(box.x1 - box.x0, box.y1 - box.y0) * (1 + 2 * FAVICON_MARGIN), bg);
+
 const makers = {
-  /** Square launcher icon: white, the whole shape centred with a margin. */
-  'ic_launcher.png': (w, h) => pasteCentered(blank(w, h, WHITE), logoIn(logo, w * 0.8, h * 0.84)),
-  /** Round launcher icon: white disc, the whole shape inside the circle. */
-  'ic_launcher_round.png': (w, h) => circleMask(pasteCentered(blank(w, h, WHITE), logoInCircle(logo, (w / 2) * 0.9))),
-  /** Adaptive icon foreground (108 dp): the shape inside the 66 dp safe circle, on white. */
-  'ic_launcher_foreground.png': (w, h) => pasteCentered(blank(w, h, WHITE), logoInCircle(logo, (w / 2) * (64 / 108))),
+  /** Square launcher icon: the whole art. */
+  'ic_launcher.png': (w, h) => resize(art, w, h),
+  /** Round launcher icon: the whole art clipped to a disc. */
+  'ic_launcher_round.png': (w, h) => circleMask(resize(art, w, h)),
+  /** Adaptive icon foreground (108 dp): the shape alone inside the 66 dp safe circle. */
+  'ic_launcher_foreground.png': (w, h) => resize(foreground, w, h),
   /** Splash: white, the logo in the middle. */
   'splash.png': (w, h) => pasteCentered(blank(w, h, WHITE), logoIn(logo, w * 0.5, h * 0.42)),
 };
-
-if (!existsSync(LOGO)) {
-  console.error(`${LOGO} not found.`);
-  process.exit(1);
-}
-const logo = decodePng(readFileSync(LOGO));
 
 let count = 0;
 if (existsSync(RES)) {
@@ -241,25 +374,29 @@ if (existsSync(RES)) {
   }
   writeFileSync(
     join(RES, 'values/ic_launcher_background.xml'),
-    `<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#FFFFFF</color>\n</resources>\n`,
+    `<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">${hex(bg)}</color>\n</resources>\n`,
   );
 } else console.warn(`${RES} not found: Android icons skipped (run "npx cap add android" first).`);
 
 // Web icons (served from the site root by Vite).
 mkdirSync(PUBLIC, { recursive: true });
-for (const [file, size] of [
-  ['favicon-32.png', 32],
-  ['favicon-64.png', 64],
-  ['apple-touch-icon.png', 180],
-  ['icon-192.png', 192],
-  ['icon-512.png', 512],
+for (const [file, img] of [
+  ['favicon-32.png', resize(faviconArt, 32, 32)],
+  ['favicon-64.png', resize(faviconArt, 64, 64)],
+  ['apple-touch-icon.png', resize(art, 180, 180)],
+  ['icon-192.png', resize(art, 192, 192)],
+  ['icon-512.png', resize(art, 512, 512)],
 ]) {
-  writeFileSync(join(PUBLIC, file), encodePng(makers['ic_launcher.png'](size, size)));
+  writeFileSync(join(PUBLIC, file), encodePng(img));
   count++;
 }
-// iOS: one 1024 px icon (Xcode makes the other sizes) and the three launch images.
+// The 1024 px icon: for stores and documents, and iOS's app icon (Xcode makes the other sizes).
+const icon1024 = encodePng(resize(art, 1024, 1024), { alpha: false });
+writeFileSync(APP_ICON, icon1024);
+count++;
+// iOS: the app icon and the three launch images.
 if (existsSync(IOS_ASSETS)) {
-  writeFileSync(join(IOS_ASSETS, 'AppIcon.appiconset/AppIcon-512@2x.png'), encodePng(makers['ic_launcher.png'](1024, 1024)));
+  writeFileSync(join(IOS_ASSETS, 'AppIcon.appiconset/AppIcon-512@2x.png'), icon1024);
   count++;
   for (const name of ['splash-2732x2732.png', 'splash-2732x2732-1.png', 'splash-2732x2732-2.png']) {
     const file = join(IOS_ASSETS, 'Splash.imageset', name);
@@ -268,4 +405,4 @@ if (existsSync(IOS_ASSETS)) {
     count++;
   }
 } else console.warn(`${IOS_ASSETS} not found: iOS icons skipped (run "npx cap add ios" first).`);
-console.log(`wrote ${count} images from ${LOGO}`);
+console.log(`wrote ${count} images: icons from ${ICON_ART} (background ${hex(bg)}), splash screens from ${LOGO}`);

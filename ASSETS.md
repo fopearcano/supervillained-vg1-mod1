@@ -355,10 +355,24 @@ They are scaled down in the browser to the exact size each screen needs, so repl
 
 ## App icon and logo
 
-`branding/` holds the logo: `logo-source.webp` (the original), `logo.png` (the shape on pure white,
-cropped to its edges) and `app-icon.png` (1024 × 1024 square with the whole shape, for stores and
-documents). `npm run android:icons` builds everything else from `logo.png`: the Android launcher
-icons (square, round, adaptive foreground inside the 66 dp safe zone, white adaptive background),
-the white splash screens with the logo in the middle, and the web icons in `public/` (favicons,
-Apple touch icon, 192/512). To change the logo, replace `branding/logo.png` (8-bit RGB or RGBA PNG,
-the shape on white, cropped) and run the command again.
+`branding/` holds two sources, and `npm run android:icons` (the same script as `npm run
+ios:icons`, `scripts/gen-android-assets.mjs`) builds everything else from them:
+
+- **The app icon**: `app-icon-source.png`, the owner's logo (1254 × 1254 RGB): the mint-green
+  brush strokes and tree on a solid dark purple, full bleed. The script reads the purple from its
+  corners (#3E2846) and builds the Android square icon (the whole art) and round icon (the art
+  clipped to a disc; the shape reaches 83 % of its radius), the adaptive icon (a foreground with the
+  shape alone on transparency, cut from the purple by colour distance with its soft edges kept,
+  inside the 66 dp safe zone of the 108 dp canvas, on the purple as the adaptive background colour
+  in `res/values/ic_launcher_background.xml`), the web icons in `public/` (192/512 and the Apple
+  touch icon: the whole art; the favicons 32/64: the shape cropped closer on the purple, so it
+  reads at that size), the iOS app icon (1024, opaque, RGB without an alpha channel) and
+  `app-icon.png` (the same 1024 square, for stores and documents).
+- **The splash screens**: `logo.png` (the earlier blue shape on pure white, cropped to its edges;
+  `logo-source.webp` is its original) gives the white Android splash screens and the iOS launch
+  images with the logo in the middle.
+
+To change the icon, replace `branding/app-icon-source.png` (a square 8-bit RGB or RGBA PNG, the
+shape on a plain background that fills it, the shape clear of the corners) and run the command
+again; to change the splash, replace `branding/logo.png` (the shape on white, cropped). The
+previous `app-icon.png` (the blue shape on white) is kept in `art-archive/branding/`.
