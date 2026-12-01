@@ -1,0 +1,67 @@
+# Publishes the Green Zone test edition (`npm run build:greenzone`: only the Green Zone walk, the
+# rest of the game left out) on GitHub Pages, so testers on an iPhone (or any browser) play it
+# from a link, with nothing to install: https://fopearcano.github.io/supervillained-vg1-mod1/
+# (in Safari: Share → Add to Home Screen opens it full screen).
+#
+# One-time setup by the repository owner: Settings → Pages → Build and deployment → Source:
+# "GitHub Actions". Until then the deploy step fails. After it, every push here that touches the
+# game publishes the latest test build; or run it by hand (Actions → Green Zone test (web) →
+# Run workflow).
+name: Green Zone test (web)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/relaxed-wright-e0mdk7']
+    paths:
+      - 'src/**'
+      - 'public/**'
+      - 'assets/**'
+      - 'scripts/**'
+      - 'index.html'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'vite.config.ts'
+      - '.github/workflows/pages-greenzone.yml'
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deployment at a time; a newer push replaces a deployment still waiting.
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Build the Green Zone test edition (typecheck + Vite, mode greenzone)
+        run: npm run build:greenzone
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
