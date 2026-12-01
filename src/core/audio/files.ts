@@ -48,13 +48,13 @@ export const SOUND_FILES = {
 export type FileSoundName = keyof typeof SOUND_FILES;
 
 /**
- * Streamed music tracks: the title's and the walk's, always there. The story's own (levels 2 to 4)
+ * Streamed music tracks: the title's and the walk's, always there. The story's own (levels 2 to 8)
  * are in storyMusic.ts, added by StoryFlow (AudioEngine.addMusic).
  */
 export const MUSIC_FILES = {
   /** Title screen, briefing, story menu. */
   intro: introMusic,
-  /** Green Zone gameplay (arcade) and the Greenzone levels of the story. */
+  /** Green Zone gameplay: the 1.0 walk and the scenes of level 1. */
   greenzone: greenzoneMusic,
 } as const;
 

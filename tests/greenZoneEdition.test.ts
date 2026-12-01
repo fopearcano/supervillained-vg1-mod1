@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { LEVEL_1 } from '../src/content/levels/level1';
@@ -59,7 +59,10 @@ describe('the Green Zone test edition', () => {
     // The same walk from the full game's entry does find the story (the check can see it).
     const full = reachable('src/main.ts');
     expect(full.modules.filter((m) => STORY.some((re) => re.test(m))).length).toBeGreaterThan(50);
-    expect(full.assets).toContain('assets/music/Level-2_SLY-Disco-Weapon.mp3');
+    // Every level track in assets/music (levels 2 to 8) is the full game's.
+    const levelTracks = readdirSync('assets/music').filter((f) => f.startsWith('Level-'));
+    expect(levelTracks).toHaveLength(7);
+    for (const f of levelTracks) expect(full.assets).toContain(`assets/music/${f}`);
   });
 
   it('imports only the title and walk music, never a story track', () => {

@@ -1849,3 +1849,27 @@ story's `autoPause`; `GreenZoneFlow extends WalkFlow` with its title alone. `Tit
   run, and a `.ts` one would need `allowImportingTsExtensions` for the whole project.
 - Size: the web build is 11.2 MB in 48 files instead of 42.5 MB in 120; the debug APK 15.5 MB
   instead of 45.0 MB.
+
+## Music for levels 5, 6, 7 and 8
+
+The owner uploaded a track for each of the last four levels; every level now plays its own
+recorded track while its scenes are played (the reading screens keep the intro music). Level 8
+had the Green Zone track; it now has its own (the Green Zone track stays with the 1.0 walk and
+level 1). The synthesized medieval loop is no longer played by any level; its code
+(`core/audio/medievalMusic.ts`, the `'medieval'` track) is kept.
+
+- **Files**: the uploads are kept as they came in `assets/music/originals/`, renamed without
+  spaces (`Level-5_Casiopea-Space-Road`, `Level-6_Casiopea-Midnight-Rendezvous`,
+  `Level-7_Casiopea-Time-Limit`, `Level-8_The-Forest-Of-My-Heart`); the game bundles copies
+  re-encoded like the others (`ffmpeg -codec:a libmp3lame -q:a 5`). The re-encoding matters more
+  here than for size: the uploads for levels 5 to 7 are AAC audio in an MP4 (DASH) container
+  named `.mp3`; the bundled copies are real MP3s. They are 19.2 MB together (the web build and the
+  APK grow by about as much).
+- **Loudness**: the existing trims follow from the mean volume (`ffmpeg -af volumedetect`) of each
+  track against the Green Zone track's -16.5 dB: level 2 -11.8 dB (4.7 dB louder, 10^(-4.7/20) =
+  0.58), level 3 -15.0 (0.84), level 4 -10.5 (0.50). The same rule for the new tracks: level 5
+  -15.1 dB (0.85), level 6 -14.9 (0.83), level 7 -16.3 (0.98, practically none). Level 8 is
+  -17.6 dB, 1.1 dB quieter: no trim, it plays as recorded (only louder tracks are brought down).
+  Integrated loudness (EBU R128) gives the same picture with slightly larger trims for the new
+  tracks (Green Zone -14.2 LUFS; levels 5 to 8: -12.4, -11.7, -12.7, -14.2), but it would not give
+  the existing level 2 trim (0.65 instead of 0.58), so the mean volume stays the rule.
