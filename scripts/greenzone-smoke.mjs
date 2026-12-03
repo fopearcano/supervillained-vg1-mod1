@@ -185,7 +185,7 @@ try {
   check(await until('TitleScene', 30000), 'boots to the title');
   await wait(2500);
   const hook = await page.evaluate(() => Object.keys(window.__sv).sort());
-  check(JSON.stringify(hook) === JSON.stringify(['art', 'flow', 'game', 'scene', 'step', 'top']), `__sv hook: ${hook.join(', ')}`);
+  check(JSON.stringify(hook) === JSON.stringify(['art', 'flow', 'game', 'scene', 'step', 'top', 'world']), `__sv hook: ${hook.join(', ')}`);
   const titleRows = await rows();
   check(JSON.stringify(titleRows) === JSON.stringify(['PLAY', 'OPTIONS', 'QUIT']), `title rows: ${titleRows.join(' / ')}`);
   const tagOn = (p) =>

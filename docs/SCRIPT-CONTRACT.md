@@ -27,7 +27,7 @@ Then follow every variable bound to a scene or step through its uses (`const s =
 | `__sv.storyIds()` | the scripted sub-level ids (all but the Green Zone) | smoke:898 | main.ts:88 |
 | `__sv.step(n)` | `game.loop.stepNow(n)`: n updates of LOOP.STEP (1/60 s), then one render; `step(0)` only renders | harness:273, 299; playtest:68; smoke:545, 590, 679 | main.ts:89; core/loop.ts:68-71 |
 | `__sv.art()` | `{ bank, loadedZones, warnings }` | smoke:242-245, 283; envshots:79-81 | main.ts:91; assets/environment.ts:110-112 |
-| `__sv.world()` (added with OPTIONS > WORLD) | `{ look, curved }`: the WORLD look of this visit and whether the stage on screen was drawn curved at the last frame (`World.curve.on`) | smoke:471, 504; screens:530 | main.ts:61-64; mainGreenZone.ts:31 (the edition's `__sv` has it too) |
+| `__sv.world()` (added with OPTIONS > WORLD) | `{ look, curved }`: the WORLD look of this visit and whether the stage on screen (the topmost scene with a `world`) was drawn curved at the last frame (`World.curve.on`) | smoke:471, 504; screens:530 | main.ts:61-64; mainGreenZone.ts:31 (the edition's `__sv` has it too) |
 | `__sv.faceToward(x, y)` | turns `flow.current`'s player | screens:677; captures:245 | main.ts:92-95 |
 | boot signal: `window.__sv && window.__sv.top()` is truthy | `__sv` is assigned after the first scene starts | harness:239; smoke:896; envshots:77; screens:51 (polls `scene()`) | main.ts:76-82 |
 

@@ -519,14 +519,16 @@ const SCENARIOS = {
    */
   async world(browser) {
     const spots = [
-      ['walk', '?skip=game', 1500],
-      ['3.4', '?story=3.4', 2200],
-      ['7.1', '?story=7.1', 2200],
+      ['walk', '?skip=game', null],
+      ['3.4', '?story=3.4', 'WalkStep'],
+      ['7.1', '?story=7.1', 'WalkStep'],
     ];
-    for (const [name, query, settle] of spots) {
+    for (const [name, query, step] of spots) {
       for (const look of ['flat', 'curved', 'globe']) {
         const page = await openGame(browser, `${query}&world=${look}`);
-        await wait(settle);
+        // The story's cards and lines skipped to the walk, so every look is shot at the same step.
+        if (step) await skipTo(page, step);
+        await wait(1500);
         const seen = await page.evaluate(() => window.__sv.world());
         if (seen.look !== look || seen.curved !== (look !== 'flat')) console.log(`[world] ${name} ${look}: ${JSON.stringify(seen)}`);
         await page.screenshot({ path: `${OUT}/world-${name}-${look}.png` });

@@ -58,9 +58,11 @@ async function boot(): Promise<void> {
     // The environment art in use (OPTIONS > ART / ?art=): bank, decoded zones, warnings.
     art: () => environmentDiagnostics(),
     // OPTIONS > WORLD / ?world=: the look in use and whether the stage on screen is curved.
+    // The stage is the topmost scene that has one (a menu or a pause can be on top of it).
     world: () => {
-      const s = (params.get('story') ? game.scenes.top : (flow.current ?? game.scenes.top)) as { world?: { curve: { on: boolean } } | null };
-      return { look: game.worldLook, curved: s.world?.curve.on ?? false };
+      const scenes = game.scenes.all as readonly { world?: { curve: { on: boolean } } | null }[];
+      const stage = [...scenes].reverse().find((s) => s.world);
+      return { look: game.worldLook, curved: stage?.world?.curve.on ?? false };
     },
     faceToward: (x: number, y: number) => {
       const s = flow.current;
