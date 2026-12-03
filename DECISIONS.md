@@ -2065,7 +2065,23 @@ mini-games each.
   errand happens inside an existing scene (no new scene ids: saves are unchanged).
 - **Level 2**: the crowd's alms on the tournament field after Fulk's sermon (2.2, bark only: four
   cutpurses; a BARK card first, since 2.3's comes later) and bread and water from the farms on
-  the road south for Pierre's men (2.3: Jack, three lads and five farm dogs). 36 s of action
-  before, 202 s after. Levels 3 to 8: below, as each was done.
+  the road south for Pierre's men (2.3: Jack, three lads and five farm dogs).
+- **Levels 3 to 8** (one errand or two each, written level by level in parallel, each on its own
+  new stages): the fares across the whole camp on Saint Nicholas (3.2) and the food the boats
+  land in spite of the Doge's threat (3.4); the stores carried to the galleys on sailing day (4.1)
+  and the stores a squall scattered from deck to deck (4.3); the spent crossbow quarrels below
+  the walls of Zara (5.2, stray dogs only) and the crosses torn off in the night's fray (5.3, men:
+  the brawl's Grace cost for a blow on a Christian stays); bread, water and firewood in the winter
+  camp (6.1, stray dogs only: it is Zara) and the ships' stores at Corfu before Pentecost (6.3);
+  what lies in the burned quarter, with its looters, on the way to the common pile (7.9: the pile,
+  its walk and the dream's hold move to this stage, the pile in an open forecourt so the hold's
+  trials stay short); the scraps of the dream before it shatters (8.1) and the long way round to
+  Santina's gate with her ball, bark only (8.4). Nothing gathered changes a meter or the coins.
+- **Measured** (the whole campaign, `npm run playtest`, seed 1, the KNIGHT ending reached, nothing
+  flagged): action per level before → after: Level 2 36 → 195 s, 3 57 → 201, 4 35 → 197,
+  5 28 → 197, 6 25 → 176, 7 98 → 186, 8 18 → 199. The fights were tuned so the autopilot is
+  knocked down at most once in an errand (most foes rout with one sword blow or two barks).
+- A knock-down counted twice in the report's restarts (the fight and the walk's reset both
+  counted it); it counts once now.
 - Everything in the errands is adaptation and marked so in the scenes' sources and STORY.md.
 

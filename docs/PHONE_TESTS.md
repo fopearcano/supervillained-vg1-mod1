@@ -107,7 +107,13 @@ Or install the debug APK (see README → Android).
   fight bar says ROUTED n/N.
 - 2.2: the alms on the tournament field (bark only, four cutpurses). 2.3: bread and water at the
   farms on the road south (Jack, three lads, five farm dogs; the stream crossed at the roads and
-  two fords). Levels 3 to 8: see STORY.md.
+  two fords). 3.2: the fares over the whole camp on Saint Nicholas; 3.4: the boats' food at the
+  landing. 4.1: the stores to the galleys; 4.3: from deck to deck after the squall. 5.2: the
+  quarrels below the walls (stray dogs); 5.3: the torn-off crosses in the streets (a sword blow
+  on a man costs Grace, as in the brawl). 6.1: bread, water and firewood in the winter camp;
+  6.3: the ships' stores at Corfu. 7.9: the burned quarter and its looters, then the pile on the
+  same stage. 8.1: the scraps of the dream; 8.4: treats on the long way round to Santina's gate,
+  her ball in his mouth (bark only).
 - The things bob over the ground; the pointer at the edge goes to the nearest one. Once enough are
   gathered and a foe is still standing, it points to him ("STILL STANDING").
 - Knocked down in an errand: UP AGAIN where you fell (not back at the start), and the foes you
