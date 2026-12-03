@@ -7,6 +7,7 @@ import { C } from '../../../ui/widgets/retro';
 import { CHAPTER_TITLES } from '../titles';
 import type { ChapterDef } from '../types';
 import { distTo, followLeader, lullWalk, patrol } from './helpers';
+import { errand } from './errand';
 
 const tents = (markers: string[], who: string, amount: (k: number) => string): Pickup[] => markers.map((m, k) => ({ at: m, kind: 'coin', label: `${who}: ${amount(k)}` }));
 
@@ -89,9 +90,9 @@ export const CH3: ChapterDef = {
       id: '3.2',
       title: 'The price of passage',
       happens:
-        "THE MARSHAL EXPLAINS THE CONTRACT HE SIGNED: SO MUCH A HORSE, SO MUCH A MAN, 85,000 MARKS. TAKE THE COLLECTING BOWL AROUND THE CAMP TWICE: FIRST THE PILGRIMS PAY THEIR FARES, THEN THE GREAT LORDS GIVE UP THEIR PLATE. ZAMPANO KEEPS CLARI'S COUNT; THE MARSHAL KEEPS HIS OWN, AND THEY DO NOT AGREE. HAND OVER THE BOWL.",
+        "THE MARSHAL EXPLAINS THE CONTRACT HE SIGNED: SO MUCH A HORSE, SO MUCH A MAN, 85,000 MARKS. TAKE THE COLLECTING BOWL AROUND THE CAMP TWICE: FIRST THE PILGRIMS PAY THEIR FARES, ALL OVER THE ISLAND, PAST VENETIAN TOUGHS WHO WANT THE MONEY NOW AND ISLAND DOGS WHO WANT ANYTHING THAT SHINES; THEN THE GREAT LORDS GIVE UP THEIR PLATE. ZAMPANO KEEPS CLARI'S COUNT; THE MARSHAL KEEPS HIS OWN, AND THEY DO NOT AGREE. HAND OVER THE BOWL.",
       source:
-        'VILLEHARDOUIN PP. 6-7 (THE TREATY: 4 MARKS A HORSE, 2 A MAN, 85,000 MARKS) AND PP. 15-16 (MORE THAN HALF MISSING; THE RICH GIVE THEIR PLATE; 34,000 STILL OWED). CLARI XI-XII (MUNRO): 50,000 STILL DUE AFTER THE FIRST COLLECTION, 36,000 AFTER THE SECOND. THE SCENE KEEPS BOTH COUNTS.',
+        'VILLEHARDOUIN PP. 6-7 (THE TREATY: 4 MARKS A HORSE, 2 A MAN, 85,000 MARKS) AND PP. 15-16 (MORE THAN HALF MISSING; THE RICH GIVE THEIR PLATE; 34,000 STILL OWED). CLARI XI-XII (MUNRO): 50,000 STILL DUE AFTER THE FIRST COLLECTION, 36,000 AFTER THE SECOND. THE SCENE KEEPS BOTH COUNTS. THE CAMP ON THE ISLE OF SAINT NICHOLAS: CLARI 10-13 (SEE 3.4). THE FARES GATHERED OVER THE WHOLE ISLAND, THE EMPTY PITCHES, THE VENETIAN TOUGHS AND THE ISLAND DOGS ARE ADAPTATION.',
       script: () => [
         call((ctx) => {
           ctx.setStage('lido');
@@ -102,7 +103,42 @@ export const CH3: ChapterDef = {
         say('marshal', 'THE WHOLE ARMY DID NOT COME. TAKE THE BOWL AROUND.'),
         carry('COLLECTING BOWL'),
         walk({ objective: 'ROUND ONE: THE PILGRIMS PAY THEIR FARES', pickups: tents(['1', '2', '3', '4', '5', '6'], 'A PILGRIM', () => 'WHAT HE HAS') }),
+        say('marshal', 'SIX TENTS. THE WHOLE ISLAND IS CAMP, FROM THE LAGOON TO THE SEA, AND EVERY PILGRIM ON IT OWES HIS FARE. GO ROUND ALL OF IT.'),
+        // The fares of the whole camp (an errand, the Green Zone's treats and bully): ADAPTATION.
+        card('THE ISLAND OF SAINT NICHOLAS', 'WHAT CAME OF THE ARMY IS CAMPED ON IT, TENT BY TENT. SOME PITCHES STAND EMPTY.', { color: C.yellow, seconds: 2.6 }),
+        call((ctx) => {
+          ctx.setStage('lidoCamp', { at: 'S', face: 'N' });
+          ctx.addActor('pierre', 'sbrimbrulonKnight', '1', { kind: 'idle', face: 'player' });
+        }),
+        carry('COLLECTING BOWL'),
+        say('sbrimbrulon', "THE DOGE HAS MEN ON THE ISLAND, LITTLE ONE. THEY SAY THE FARES ARE VENICE'S ALREADY, AND THEY DO NOT WAIT FOR THE COUNT. AND THE ISLAND DOGS CARRY OFF ANYTHING THAT SHINES."),
+        errand({
+          objective: 'ROUND ONE: EVERY PILGRIM ON THE ISLAND PAYS HIS FARE',
+          counter: 'FARES',
+          seed: 32,
+          things: [
+            { sprite: 'coin', kind: 'coin', label: 'A PILGRIM: WHAT HE HAS', count: 14 },
+            { sprite: 'coin', kind: 'coin', label: 'A SQUIRE: HALF HIS WAGES', count: 8 },
+            { sprite: 'coin', kind: 'coin', label: 'A PILGRIM: HIS LAST DENIER', count: 8 },
+          ],
+          need: 26,
+          foes: [
+            { who: 'venetian', at: { x: 7.5, y: 21.5 } },
+            { who: 'venetian', at: { x: 7.5, y: 46.5 } },
+            { who: 'venetian', at: { x: 32.5, y: 12.5 } },
+            { who: 'hound', at: { x: 14.5, y: 7.5 } },
+            { who: 'hound', at: { x: 41.5, y: 8.5 } },
+            { who: 'hound', at: { x: 47.5, y: 25.5 } },
+          ],
+          fight: { hp: 1, speed: 1.3, health: 6, routLines: ['MAD DOG OF THE PILGRIMS!', 'THE DOGE WILL HEAR OF THIS!', 'KEEP YOUR FARES, THEN!', 'YIP! YIP!'] },
+        }),
+        say('sbrimbrulon', 'A FULL BOWL, AND NOT HALF OF WHAT WE OWE. THE MEN WHO DID NOT COME DO NOT PAY.'),
         card('50,000 STILL OWED', "BY CLARI'S COUNT", { color: C.red, seconds: 2.2 }),
+        call((ctx) => {
+          ctx.setStage('lido');
+          ctx.addActor('marshal', 'bagnaskizMarshal', '9', { kind: 'idle', face: 'player' });
+        }),
+        carry('COLLECTING BOWL'),
         say('marshal', 'AGAIN. THIS TIME THE GREAT LORDS. THEIR PLATE, THEIR CUPS, WHATEVER SHINES.'),
         walk({ objective: 'ROUND TWO: THE GREAT LORDS GIVE UP THEIR PLATE', pickups: tents(['3', '5', '7', '8', '6'], 'A LORD', (k) => `${['HIS CUPS', 'HIS PLATE', 'HIS SPURS', 'HIS BELT', 'HIS RINGS'][k]}`) }),
         card('36,000 STILL OWED', "BY CLARI'S COUNT", { color: C.red, seconds: 2.2 }),
@@ -180,9 +216,9 @@ export const CH3: ChapterDef = {
       id: '3.4',
       title: 'Nobody leaves the Lido',
       happens:
-        "THE DOGE WANTS HIS MONEY AND THE ARMY IS KEPT ON THE ISLAND. A BREAD SELLER STILL SLIPS PAST THE TENTS: FOLLOW HIM, UNSEEN, TO THE COUNCIL AWNING AND OVERHEAR WHAT THE LEADERS DECIDE. IT IS WINTER SOON, NOBODY SAILS IN WINTER, AND A CITY CALLED ZARA WILL PAY FOR THE DELAY. NOBODY TELLS THE ARMY. THE OLD, BLIND DOGE TAKES THE CROSS.",
+        "THE DOGE WANTS HIS MONEY AND THE ARMY IS KEPT ON THE ISLAND. HE THREATENS THE BREAD, AND HIS BOATS UNLOAD IT ALL THE SAME: AT THE LANDING, BRING SHIP'S BISCUIT, BREAD AND WATER FOR PIERRE'S MEN, PAST BOATMEN WHO WANT IT BACK UNTIL THEY ARE PAID AND THE HUNGRY DOGS OF THE ISLAND. A BREAD SELLER STILL SLIPS PAST THE TENTS: FOLLOW HIM, UNSEEN, TO THE COUNCIL AWNING AND OVERHEAR WHAT THE LEADERS DECIDE. IT IS WINTER SOON, NOBODY SAILS IN WINTER, AND A CITY CALLED ZARA WILL PAY FOR THE DELAY. NOBODY TELLS THE ARMY. THE OLD, BLIND DOGE TAKES THE CROSS.",
       source:
-        "CLARI 10-13 (DEREMILITARI; XI-XIII IN MUNRO): THE ISLE OF SAINT NICHOLAS; THE DOGE DEMANDS THE SUM PROMISED AND THREATENS THE FOOD, WHICH STILL ARRIVES; THE DEBT TO BE PAID FROM CONQUESTS; WINTER; ZARA; 'NO ONE IN THE ARMY KNEW THIS PLAN, EXCEPT THE LEADERS'. VILLEHARDOUIN PP. 16-17: ZARA, HELD BY THE KING OF HUNGARY; THE DOGE TAKES THE CROSS AT SAINT MARK'S, SEWN ON 'A GREAT COTTON HAT' (P. 17).",
+        "CLARI 10-13 (DEREMILITARI; XI-XIII IN MUNRO): THE ISLE OF SAINT NICHOLAS; THE DOGE DEMANDS THE SUM PROMISED AND THREATENS THE FOOD, WHICH STILL ARRIVES; THE DEBT TO BE PAID FROM CONQUESTS; WINTER; ZARA; 'NO ONE IN THE ARMY KNEW THIS PLAN, EXCEPT THE LEADERS'. VILLEHARDOUIN PP. 16-17: ZARA, HELD BY THE KING OF HUNGARY; THE DOGE TAKES THE CROSS AT SAINT MARK'S, SEWN ON 'A GREAT COTTON HAT' (P. 17). THE LANDING, THE SHIP'S BISCUIT, BREAD AND WATER CARRIED FROM THE BOATS, THE BOATMEN AND THE DOGS ARE ADAPTATION.",
       script: () => {
         let listen = 0;
         return [
@@ -191,9 +227,37 @@ export const CH3: ChapterDef = {
             ctx.addActor('doge', 'doge', '2', { kind: 'idle', face: 'player' });
           }),
           say('doge', 'YOU ORDERED SHIPS FOR AN ARMY. I BUILT THEM. FOR A YEAR AND A HALF NO MERCHANT OF MINE HAS TRADED. NOW PAY WHAT YOU PROMISED.'),
+          say('doge', 'AND UNTIL YOU PAY, NOT A LOAF CROSSES THE LAGOON.'),
           say('voice', 'NOBODY LEAVES THE ISLAND. THE CAMP COUNTS ITS BREAD.'),
+          // The food the Doge threatens, which still arrives (an errand, the Green Zone's treats and bully): ADAPTATION.
+          card('THE LANDING', 'THE BOATS COME ALL THE SAME. ON THE LAGOON SIDE THEY UNLOAD BISCUIT, BREAD AND WATER, AND THE WHOLE ISLAND IS HUNGRY.', { color: C.yellow, seconds: 2.6 }),
           call((ctx) => {
-            ctx.removeActor('doge');
+            ctx.setStage('lidoLanding', { at: 'S', face: 'W' });
+            ctx.addActor('pierre', 'sbrimbrulonKnight', '1', { kind: 'idle', face: 'player' });
+          }),
+          say('sbrimbrulon', 'THE DOGE SAYS NO BREAD, AND HIS BOATMEN UNLOAD IT ANYWAY. THEY WILL TAKE IT BACK IF THEY CAN, UNTIL THEY ARE PAID, AND THE DOGS OF THE ISLAND ARE HUNGRY TOO. BRING SOME TO OUR TENTS, LITTLE ONE.'),
+          errand({
+            objective: "BRING THE BOATS' FOOD FOR PIERRE'S MEN",
+            counter: 'FOOD',
+            seed: 34,
+            things: [
+              // Ship's biscuit by the boats; bread and water from the stalls and the storehouses.
+              { sprite: 'biscuit', label: "SHIP'S BISCUIT", count: 8, area: { x: 1, y: 2, w: 11, h: 36 } },
+              { sprite: 'loaf', label: 'A LOAF', count: 6 },
+              { sprite: 'waterskin', label: 'A WATER SKIN', count: 4 },
+            ],
+            need: 16,
+            foes: [
+              { who: 'venetian', at: { x: 8.5, y: 12.5 } },
+              { who: 'venetian', at: { x: 8.5, y: 27.5 } },
+              { who: 'hound', at: { x: 21.5, y: 21.5 } },
+              { who: 'hound', at: { x: 19.5, y: 34.5 } },
+            ],
+            fight: { hp: 1, speed: 1.3, health: 6, routLines: ['NO MONEY, NO BREAD!', 'TAKE IT, THEN, AND PAY!', 'MAD DOG OF THE PILGRIMS!', 'YIP! YIP!'] },
+          }),
+          say('sbrimbrulon', 'HALF A LOAF TODAY. TOMORROW TOO. AND STILL NOBODY LEAVES THE ISLAND.'),
+          call((ctx) => {
+            ctx.setStage('lido');
             ctx.addActor('seller', 'venetian', '7', { kind: 'idle', face: 'player' });
             const g = ctx.addActor('g1', 'knight', '5', patrol(ctx, ['5', '8'], 1, 1.2));
             g.sight = { range: 3, halfAngle: 0.5 };
