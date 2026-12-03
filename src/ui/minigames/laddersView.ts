@@ -6,7 +6,7 @@ import { CHARACTERS, textureName, type AnimName, type CharacterKey } from '../..
 import { PixelText } from '../../core/render/text/pixelText';
 import { C, frameRect } from '../widgets/retro';
 import { hex } from '../../core/util/color';
-import { laddersSideways } from './sideways';
+import { LADDER_WARN_H, laddersSideways } from './sideways';
 
 /** Frame `k` of a looping cycle, wrapped to the frames this character's sheet has for `anim`. */
 function cycleFrame(key: CharacterKey, anim: AnimName, k: number): number {
@@ -128,13 +128,13 @@ export class LaddersView extends Container {
         if (y > -5 && y < h + 5) g.rect(x - 10, y, 20, 2).fill(0x7a5430);
       }
     }
-    // Sideways the warning shows under the band the wall comes down from under (drawZones).
-    const sideways = isLandscape(w, h) ? laddersSideways(w, h) : null;
-    const warnY = sideways ? sideways.warnY : 2;
+    // Sideways the warning shows in the foot of the band the wall comes down from under, under the
+    // HUD's notices (drawZones draws it over the band).
+    const sideways = isLandscape(w, h);
     for (const f of s.falling) {
       const x = s.laneX(f.lane);
       if (f.warn > 0) {
-        if (Math.floor(f.warn * 10) % 2) g.rect(x - 6, warnY, 12, 3).fill(0xff3030);
+        if (!sideways && Math.floor(f.warn * 10) % 2) g.rect(x - 6, 2, 12, LADDER_WARN_H).fill(0xff3030);
         continue;
       }
       if (f.kind === 'stone') g.circle(x, f.y, 6).fill(0x9a9a9a).stroke({ width: 1, color: 0x3a3a3a });
@@ -173,6 +173,10 @@ export class LaddersView extends Container {
     const [, ink, light] = s.wall.map(hex);
     this.cover.rect(0, 0, s.w, L.cover).fill(ink!);
     this.cover.rect(0, L.cover - 2, s.w, 2).fill(light!);
+    // What is about to fall: a blinking bar over its ladder, in the band's foot under the notices.
+    for (const f of s.falling) {
+      if (f.warn > 0 && Math.floor(f.warn * 10) % 2) this.cover.rect(s.laneX(f.lane) - 6, L.warnY, 12, LADDER_WARN_H).fill(0xff3030);
+    }
     if (!this.sides) {
       const side = (text: string) => new PixelText(text, { color: C.white, shadow: '#000000' }).setOrigin(0.5);
       this.sides = [side('< LADDER'), side('LADDER >')];

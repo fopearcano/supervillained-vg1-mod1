@@ -743,7 +743,9 @@
   },
   "SAY_INSET": {
    "SIDE": 4,
-   "TOP": 76
+   "TOP": 76,
+   "LANDSCAPE_NOTICE_GAP": 2,
+   "LANDSCAPE_CLEAR_RETURN": 30
   },
   "HEAR_EVERY": 1.6,
   "RUMOUR": {

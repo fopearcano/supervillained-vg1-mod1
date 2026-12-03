@@ -75,11 +75,21 @@ export function rhythmSideways(w: number, h: number, mode: 'choice' | 'single'):
 /** Fraction of the width that changes ladder on either side (LaddersGame reads taps this way). */
 export const LADDER_SIDE = 0.3;
 
+/** The ladders' warning of what is about to fall: a bar this high (laddersView.ts). */
+export const LADDER_WARN_H = 3;
+/**
+ * Sideways, the ladders' band reaches this far below SIDEWAYS_TOP: a strip for the warnings (2 px
+ * under SIDEWAYS_TOP, LADDER_WARN_H high), then the band's 2-px light edge, then the wall.
+ */
+const LADDER_WARN_STRIP = 8;
+
 /**
  * The siege ladders sideways: the rungs keep their spacing, but Zampano climbs low on the screen
  * (the wall scrolls from the first rung) so what falls on him shows as early as it can; the bar at
  * the bottom is cut into the three tap zones it names (ladder left, climb, ladder right). The wall
- * shows under the HUD only: the parapet and its axe-men come down from under a band behind it.
+ * shows under the HUD only: the parapet and its axe-men come down from under a band behind it,
+ * whose foot, under SIDEWAYS_TOP, is a strip of its own for the warnings of what is about to fall
+ * (the story's notices keep above SIDEWAYS_TOP over a game: ui/story/storyHudLayout.ts).
  */
 export interface LaddersSideways {
   /** Screen y of rung 0 before any scroll. */
@@ -87,9 +97,9 @@ export interface LaddersSideways {
   step: number;
   /** Rungs climbed before the wall starts to scroll. */
   keep: number;
-  /** The band's foot: above it, the HUD (title, objective, meters) over a plain band, no wall. */
+  /** The band's foot: above it, the HUD (title, objective, meters, notices) and the warnings' strip over a plain band, no wall. */
   cover: number;
-  /** Where the warning of something about to fall shows, just under the band. */
+  /** Where the warning of something about to fall shows (LADDER_WARN_H high): in the band's foot, under the notices, above the wall. */
   warnY: number;
   bar: Rect;
   /** The three zones of the bar: left (ladder left), middle (climb), right (ladder right). */
@@ -104,8 +114,8 @@ export function laddersSideways(w: number, h: number): LaddersSideways {
     base: h - 46,
     step: 22,
     keep: 0,
-    cover: SIDEWAYS_TOP,
-    warnY: SIDEWAYS_TOP + 3,
+    cover: SIDEWAYS_TOP + LADDER_WARN_STRIP,
+    warnY: SIDEWAYS_TOP + 2,
     bar,
     zones: [
       { x: bar.x, y: bar.y, w: a - 2 - bar.x, h: bar.h },

@@ -68,17 +68,26 @@ export function ghostJoystickAt(w: number, h: number, mirrored: boolean): { x: n
 }
 
 /**
- * The top-left of the gesture hints' first row (rows go down 11 px apart, each [mark, word] about
- * HINT_W px wide). Upright: 40 px above the higher of RUN and the action button, at the gesture
- * zone's left, as always. Sideways there is no room above the buttons: the rows go at the top of
- * the gesture zone, on its inner side (toward the middle of the screen), clear of the buttons.
+ * The left of the gesture hints' rows and the middle of the first (rows go down 11 px apart, each
+ * [mark, word] about HINT_W px wide, HINTS_H for three). Upright: 40 px above the higher of RUN and
+ * the action button, at the gesture zone's left, as always. Sideways there is no room above the
+ * buttons (the story's notices come down under the short HUD there): the rows go low in the
+ * gesture zone, on its inner side (toward the middle of the screen), beside the buttons' arc and
+ * ending HINTS_SIDEWAYS_BOTTOM above the bottom, over the switcher, clear of every button; the
+ * notices keep above them (NOTICE_LANDSCAPE.FLOOR_UP, ui/story/storyHudLayout.ts).
  */
 export function gestureHintsAt(l: ButtonLayout, zone: Zone, view: TouchView, mirrored: boolean): { x: number; y: number } {
   if (!isLandscape(view.w, view.h)) {
     return { x: Math.round(zone.x + 6), y: Math.round(Math.min(l.runY - l.runR, l.barkY - l.barkR) - 40) };
   }
-  return { x: Math.round(mirrored ? zone.x + zone.w - 6 - HINT_W : zone.x + 6), y: Math.round(zone.y + 14) };
+  return { x: Math.round(mirrored ? zone.x + zone.w - 6 - HINT_W : zone.x + 6), y: Math.round(view.h - HINTS_SIDEWAYS_BOTTOM - HINTS_H + HINT_HALF) };
 }
 
 /** A gesture hint row's width (the mark, its gap and the longest word, SHIELD / SWITCH / ACTION). */
 export const HINT_W = 58;
+/** Half a hint row's height (rows are placed by their middle). */
+const HINT_HALF = 5;
+/** The three hint rows' height: from the first row's top to the third's bottom (rows 11 px apart). */
+export const HINTS_H = 2 * 11 + HINT_HALF * 2;
+/** Sideways: the hint rows end this far above the view's bottom (over the switcher or PEE, beside the buttons' arc). */
+export const HINTS_SIDEWAYS_BOTTOM = 56;

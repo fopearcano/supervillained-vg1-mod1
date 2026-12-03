@@ -1,10 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
-import { CAMERA, INPUT } from '../src/config';
+import { CAMERA, INPUT, STORY } from '../src/config';
 import { Camera } from '../src/core/stage/camera';
-import { ghostJoystickAt, gestureHintsAt, greenZoneTouchLayout, HINT_W, storyTouchLayout, thumbZones } from '../src/ui/touch/touchLayout';
+import { ghostJoystickAt, gestureHintsAt, greenZoneTouchLayout, HINT_W, HINTS_H, HINTS_SIDEWAYS_BOTTOM, storyTouchLayout, thumbZones } from '../src/ui/touch/touchLayout';
 import type { ButtonLayout } from '../src/ui/touch/touchControls';
 import { BANNER_LANDSCAPE, greenZoneHudLandscape, levelOnTop, STAR_STEP, ZONE_TEXT_W } from '../src/ui/hud/greenZoneHudLayout';
-import { NOTICE_LANDSCAPE, NoticeStack } from '../src/ui/hud/noticeStack';
+import { NOTICE_LANDSCAPE, NoticeStack, type Notice } from '../src/ui/hud/noticeStack';
+import { SIDEWAYS_TOP } from '../src/ui/minigames/sideways';
 
 // The notices need no canvas: their text is a stand-in that keeps its style and place (8 px a
 // glyph, wrapped at its width), their plates a Graphics that draws nothing.
@@ -53,11 +54,16 @@ vi.mock('../src/core/render/text/pixelText', () => ({
       },
     };
     constructor(
-      private readonly text: string,
+      private text: string,
       readonly style: { maxWidth: number },
     ) {
       this.measure();
       texts.push(this);
+    }
+    setText(text: string): this {
+      this.text = text;
+      this.measure();
+      return this;
     }
     private measure(): void {
       const perLine = Math.max(1, Math.floor(this.style.maxWidth / 8));
@@ -185,9 +191,12 @@ describe('the walks held sideways: thumbs at the outer parts, the middle his', (
           expect(ghost.x - R >= jz.x && ghost.x + R <= jz.x + jz.w && ghost.y - R >= jz.y && ghost.y + R <= h, `${where}: the resting joystick`).toBe(true);
           // The gesture hints (up to three rows): in the gesture zone, clear of every button.
           const at = gestureHintsAt(l, zones.gesture, view, left);
-          const hints: Rect = { name: 'hints', x: at.x, y: at.y - 5, w: HINT_W, h: 2 * 11 + 10 };
-          expect(hints.x >= gz.x && hints.x + hints.w <= gz.x + gz.w && hints.y >= gz.y, `${where}: hints out of the gesture zone`).toBe(true);
+          const hints: Rect = { name: 'hints', x: at.x, y: at.y - 5, w: HINT_W, h: HINTS_H };
+          expect(hints.x >= gz.x && hints.x + hints.w <= gz.x + gz.w && hints.y >= gz.y && hints.y + hints.h <= h, `${where}: hints out of the gesture zone`).toBe(true);
           for (const { c } of btns) expect(reach(hints, c), `${where}: hints on ${c.name}`).toBeGreaterThan(c.r + 2);
+          // Below every notice of the story's (they end over the hints' floor, under the HUD; above the board's line beside it).
+          expect(hints.y, `${where}: hints where the notices go`).toBeGreaterThanOrEqual(h - NOTICE_LANDSCAPE.FLOOR_UP);
+          expect(hints.y + hints.h).toBe(h - HINTS_SIDEWAYS_BOTTOM);
         });
       }
     }
@@ -321,7 +330,7 @@ describe('the story notices held sideways', () => {
     // Beside the meters: centred in the room left of them, right under the text's plates.
     expect(a.style.maxWidth).toBe(430 - 78);
     expect(a.x).toBe(181);
-    expect(Math.round(a.y)).toBe(29 + NOTICE_LANDSCAPE.PAD);
+    expect(Math.round(a.y)).toBe(29 + NOTICE_LANDSCAPE.PAD_Y);
     const upright = new NoticeStack(layer, { bottom: 26, textBandBottom: 26 });
     upright.layout(216, 400);
     upright.push('A NOTICE', '#fff', 216, 0);
@@ -344,17 +353,134 @@ describe('the story notices held sideways', () => {
     const [tip, next] = texts.slice(-2);
     expect(tip!.style.maxWidth).toBe(341 - NOTICE_LANDSCAPE.EDGE * 2);
     expect(tip!.x).toBe(171);
-    expect(tip!.y).toBe(57 + NOTICE_LANDSCAPE.PAD);
+    expect(tip!.y).toBe(57 + NOTICE_LANDSCAPE.PAD_Y);
     // Two lines on the tablet (three when it kept clear of the meters' column the whole way down).
     expect(tip!.textHeight).toBe(18);
     // The next notice's plate starts where the tip's ends.
-    expect(next!.y - NOTICE_LANDSCAPE.PAD).toBe(tip!.y + tip!.textHeight + NOTICE_LANDSCAPE.PAD);
+    expect(next!.y - NOTICE_LANDSCAPE.PAD_Y).toBe(tip!.y + tip!.textHeight + NOTICE_LANDSCAPE.PAD_Y);
     // Speech keeps under them, and comes back up gently once they are gone.
-    const low = next!.y + next!.textHeight + NOTICE_LANDSCAPE.PAD;
+    const low = next!.y + next!.textHeight + NOTICE_LANDSCAPE.PAD_Y;
     expect(stack.clearBelow).toBe(low);
+    // Both end over the gesture hints (the tip covered SWORD and SHIELD there on the tablet).
+    expect(low).toBeLessThanOrEqual(211 - NOTICE_LANDSCAPE.FLOOR_UP);
     stack.update(1.5);
     expect(stack.clearBelow).toBe(low);
     stack.update(0.5);
-    expect(stack.clearBelow).toBe(Math.round(low - NOTICE_LANDSCAPE.CLEAR_RETURN * 0.5));
+    expect(stack.clearBelow).toBe(Math.round(low - STORY.SAY_INSET.LANDSCAPE_CLEAR_RETURN * 0.5));
+  });
+
+  /** A layer that keeps what is added to it, and a stack over a HUD whose lines can change. */
+  function stackOn(hud: { bottom: number; textBandBottom: number }) {
+    const added: Notice[] = [];
+    const layer = { addChild: (n: Notice) => added.push(n) } as never;
+    return new NoticeStack(layer, hud);
+  }
+  /** The text of the notice made last. */
+  const lastText = () => texts.at(-1)!;
+
+  it('turn with the phone: a sideways notice turned upright loses its plate and is centred as upright, and back', () => {
+    // A title and a one-line objective sideways (430 x 200), then upright (216 x 400).
+    const hud = { bottom: 50, textBandBottom: 29 };
+    const stack = stackOn(hud);
+    stack.layout(430, 200);
+    stack.push('+1 SENTIMENT', '#5aff5a', 430, 0);
+    stack.update(0.01);
+    const n = stack.items[0]!;
+    const t = lastText();
+    expect(n.plated).toBe(true);
+    expect([t.x, t.style.maxWidth, t.y]).toEqual([181, 352, 29 + NOTICE_LANDSCAPE.PAD_Y]);
+    expect(stack.clearBelow).toBe(29 + 8 + NOTICE_LANDSCAPE.PAD_Y * 2);
+    // Turned upright while it shows: no plate, back to x w / 2 and w - 16 as one pushed upright, rising under the HUD.
+    Object.assign(hud, { bottom: 26, textBandBottom: 26 });
+    stack.layout(216, 400);
+    stack.update(0.01);
+    expect(n.plated).toBe(false);
+    expect(t.visible).toBe(true);
+    expect([t.x, t.style.maxWidth]).toEqual([108, 200]);
+    expect(t.y).toBe(Math.round(84 - (2 - n.life) * 3));
+    expect(n.lowerEdge).toBe(0);
+    expect(stack.clearBelow).toBe(0);
+
+    // The other way: pushed upright, then turned sideways: on its plate, beside the meters, still.
+    const up = stackOn(hud);
+    up.layout(216, 400);
+    up.push('-2 SENTIMENT', '#ff3030', 216, 0);
+    up.update(0.01);
+    const m = up.items[0]!;
+    const u = lastText();
+    expect(m.plated).toBe(false);
+    expect([u.x, u.style.maxWidth]).toEqual([108, 200]);
+    Object.assign(hud, { bottom: 50, textBandBottom: 29 });
+    up.layout(430, 200);
+    up.update(0.5);
+    expect(m.plated).toBe(true);
+    expect([u.x, u.style.maxWidth, u.y]).toEqual([181, 352, 29 + NOTICE_LANDSCAPE.PAD_Y]);
+    expect(m.lowerEdge).toBe(29 + 8 + NOTICE_LANDSCAPE.PAD_Y * 2);
+    expect(up.clearBelow).toBe(m.lowerEdge);
+  });
+
+  it('over a mini-game board, wait beside the meters for room (their life not running) rather than cover the board', () => {
+    // 3.3 on the tablet: a two-line objective (its plate ends at 39) over the beat game's board.
+    const stack = stackOn({ bottom: 50, textBandBottom: 39 });
+    stack.layout(341, 211);
+    stack.board = true;
+    stack.push('-2 SENTIMENT: THE FEELING FADES', '#9aa4c0', 341, 0);
+    stack.push('+1 SENTIMENT', '#5aff5a', 341, 0);
+    stack.update(0.01);
+    const [fades, hit] = stack.items;
+    expect(fades!.plated).toBe(true);
+    // One line on its plate ends by the board's top border; the next has no room and waits.
+    expect(fades!.lowerEdge).toBeLessThanOrEqual(SIDEWAYS_TOP);
+    expect(hit!.held).toBe(true);
+    expect(hit!.plated).toBe(false);
+    const life = hit!.life;
+    stack.update(1);
+    expect(hit!.life).toBe(life);
+    // Two more hits while it waits join it: no pile of notices after the game.
+    stack.push('+1 SENTIMENT', '#5aff5a', 341, 0);
+    stack.push('+1 SENTIMENT', '#5aff5a', 341, 0);
+    expect(stack.items.length).toBe(2);
+    expect(hit!.words).toBe('+3 SENTIMENT');
+    // Another colour or other words wait apart, after it.
+    stack.push('GARBLED: THAT CAME LATER', '#ff3030', 341, 0);
+    expect(stack.items.length).toBe(3);
+    // Once the first is gone, the next shows in its place, with its 2 s whole.
+    stack.update(1);
+    expect(stack.items[0]).toBe(hit);
+    expect(hit!.held).toBe(false);
+    expect(hit!.plated).toBe(true);
+    expect(hit!.lowerEdge).toBeLessThanOrEqual(SIDEWAYS_TOP);
+    expect(hit!.life).toBe(life);
+    expect(stack.items[1]!.held).toBe(true);
+  });
+
+  it('in a walk, go on under the whole HUD when there is no more room beside the meters', () => {
+    const stack = stackOn({ bottom: 50, textBandBottom: 29 });
+    stack.layout(430, 200);
+    stack.push('-2 SENTIMENT: THE FEELING FADES', '#9aa4c0', 430, 0);
+    stack.update(1);
+    stack.push('THE CONTROLS SCRAMBLE', '#b070ff', 430, 0);
+    stack.update(0.01);
+    const [a, b] = stack.items;
+    const [ta, tb] = texts.slice(-2);
+    expect(a!.plated && b!.plated).toBe(true);
+    expect(b!.held).toBe(false);
+    expect(ta!.x).toBe(181);
+    // Under the meters' column (it ends at 52), centred and as wide as upright.
+    expect([tb!.x, tb!.style.maxWidth, tb!.y]).toEqual([215, 414, 52 + NOTICE_LANDSCAPE.PAD_Y]);
+    // It stays there while it shows, even once the room beside the meters is free again.
+    stack.update(1);
+    expect(stack.items).toEqual([b]);
+    expect(b!.plated).toBe(true);
+    expect([tb!.x, tb!.y]).toEqual([215, 52 + NOTICE_LANDSCAPE.PAD_Y]);
+    // Upright, notices never wait or join.
+    const up = stackOn({ bottom: 26, textBandBottom: 26 });
+    up.layout(216, 400);
+    up.push('+1 SENTIMENT', '#5aff5a', 216, 0);
+    up.update(0.01);
+    up.push('+1 SENTIMENT', '#5aff5a', 216, 0);
+    up.update(0.01);
+    expect(up.items.length).toBe(2);
+    expect(up.items.every((n) => !n.held && n.words === '+1 SENTIMENT')).toBe(true);
   });
 });

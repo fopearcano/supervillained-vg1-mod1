@@ -23,7 +23,6 @@ import type { Step } from './step';
 import { CardLayer } from '../../ui/story/cardLayer';
 import { DialogueBox } from '../../ui/story/dialogueBox';
 import { StoryHud } from '../../ui/story/storyHud';
-import { SIDEWAYS_HUD } from '../../ui/story/storyHudLayout';
 import type { VisorStyle } from '../../systems/story/visorSlit';
 import type { StageOptions, StoryHooks } from './context';
 import { StoryRunner } from './runner';
@@ -386,13 +385,15 @@ export class StoryScene implements Scene {
       const v = this.world.camera.viewRect();
       const k = STORY.SAY_INSET;
       const top = isLandscape(this.w, this.h)
-        ? Math.max(Math.min(k.TOP, Math.round(this.hud.bottom + 4)), this.notices.clearBelow + SIDEWAYS_HUD.GAP)
+        ? Math.max(Math.min(k.TOP, Math.round(this.hud.bottom + 4)), this.notices.clearBelow + k.LANDSCAPE_NOTICE_GAP)
         : k.TOP;
       this.popups.keepIn = { x: v.x + k.SIDE, y: v.y + top, w: v.w - k.SIDE * 2, h: v.h - top };
     } else this.popups.keepIn = null;
     this.popups.update(dt);
     this.dialogue.update(dt);
     this.cards.update(dt);
+    // Sideways, over a mini-game's board the notices keep beside the meters (and wait for room).
+    this.notices.board = this.current?.play === 'mini';
     this.notices.update(dt);
     this.screenOverlay.update(dt);
   }

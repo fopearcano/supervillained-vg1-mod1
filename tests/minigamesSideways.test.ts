@@ -6,6 +6,7 @@ import {
   columns,
   gridRows,
   LADDER_SIDE,
+  LADDER_WARN_H,
   laddersRungY,
   laddersSideways,
   letterSideways,
@@ -182,9 +183,12 @@ describe('mini-games sideways: geometry', () => {
       // rung, 36 px of their 40-px frame over their feet.
       expect(L.cover).toBeGreaterThanOrEqual(SIDEWAYS_TOP);
       expect(laddersRungY(L, 14, 16) - 4 - 36).toBeGreaterThanOrEqual(L.cover);
-      // The warning of a stone shows just under the band, well above him.
-      expect(L.warnY).toBeGreaterThanOrEqual(L.cover);
-      expect(L.warnY + 3).toBeLessThan(L.base - 30);
+      // The warning of a stone shows in the band's foot: under SIDEWAYS_TOP, where no notice goes
+      // over a game (the notices beside the meters end above it: tests/storyHudSideways.test.ts),
+      // above the band's light edge and the wall, and well above him.
+      expect(L.warnY).toBeGreaterThan(SIDEWAYS_TOP);
+      expect(L.warnY + LADDER_WARN_H).toBeLessThan(L.cover - 2);
+      expect(L.warnY + LADDER_WARN_H).toBeLessThan(L.base - 30);
       // What falls (from y -20) meets him no sooner than a second after its warning starts.
       expect(STORY.LADDERS.WARN + (L.base - 14 + 20) / STORY.LADDERS.STONE_SPEED).toBeGreaterThan(1.2);
     });

@@ -6,11 +6,13 @@ import { PixelText } from '../../core/render/text/pixelText';
 import { hex } from '../../core/util/color';
 import type { CampaignState } from '../../systems/campaign/model';
 import { C, frameRect } from '../widgets/retro';
-import { SIDEWAYS_HUD, sidewaysColumnPlates, textPlate, type Rect } from './storyHudLayout';
+import { HUD_COLUMN, SIDEWAYS_HUD, sidewaysColumnPlates, textPlate, type Rect } from './storyHudLayout';
 import { Container, Graphics, Sprite } from 'pixi.js';
 
 /** The meters' column's lower edge sideways (storyHudLayout.ts). */
 const METERS_BOTTOM = SIDEWAYS_HUD.METERS_BOTTOM;
+/** The right-hand column: MENU and the meters (storyHudLayout.ts, where its sideways plates are cut). */
+const COL = HUD_COLUMN;
 
 /**
  * Story HUD: sub-level id + title, current objective, the three meters
@@ -59,10 +61,10 @@ export class StoryHud extends Container {
     this.title.setStyle({ maxWidth: w - 70, lineGap: 2 });
     this.objective.position.set(4, 6 + this.title.textHeight + 4);
     this.objective.setStyle({ maxWidth: w - 78 });
-    this.icons.forEach((s, k) => s.position.set(w - 62, 26 + k * 9));
+    this.icons.forEach((s, k) => s.position.set(w - COL.ICON_X, COL.ICON_Y + k * COL.ROW));
     this.menu.clear();
-    for (let k = 0; k < 3; k++) this.menu.rect(w - 17, 4 + k * 3, 13, 1).fill(hex(C.yellow));
-    this.menuLabel.position.set(w - 3, 13);
+    for (let k = 0; k < 3; k++) this.menu.rect(w - COL.MENU_ICON_X, COL.MENU_ICON_Y + k * 3, COL.MENU_ICON_W, 1).fill(hex(C.yellow));
+    this.menuLabel.position.set(w - COL.LABEL_RIGHT, COL.LABEL_Y);
     // Keeps its state: a resize must not turn it on under the pause menu.
     this.input.setButton({ id: 'menu', action: 'menu', x: w - 14, y: 12, r: 14, enabled: this.menuEnabled });
     this.modeLabel.position.set(Math.round(w / 2), 56);
@@ -165,11 +167,11 @@ export class StoryHud extends Container {
     const vals = [state.meters.sentiment, state.meters.supervillained, state.meters.grace];
     const cols = [0x5ac8ff, 0xe02030, 0xffd040];
     vals.forEach((v, k) => {
-      const x = this.w - 51;
-      const y = 28 + k * 9;
-      g.rect(x, y, 46, 4).fill({ color: 0x000000, alpha: 0.55 });
-      g.rect(x + 1, y + 1, Math.round((44 * v) / 100), 2).fill(cols[k]!);
-      if (v >= 100 && k === 1 && Math.floor(this.clock * 4) % 2) g.rect(x, y, 46, 4).stroke({ width: 1, color: 0xffffff });
+      const x = this.w - COL.BAR_X;
+      const y = COL.BAR_Y + k * COL.ROW;
+      g.rect(x, y, COL.BAR_W, COL.BAR_H).fill({ color: 0x000000, alpha: 0.55 });
+      g.rect(x + 1, y + 1, Math.round(((COL.BAR_W - 2) * v) / 100), COL.BAR_H - 2).fill(cols[k]!);
+      if (v >= 100 && k === 1 && Math.floor(this.clock * 4) % 2) g.rect(x, y, COL.BAR_W, COL.BAR_H).stroke({ width: 1, color: 0xffffff });
     });
     const m = this.mode;
     this.modeBar.clear();

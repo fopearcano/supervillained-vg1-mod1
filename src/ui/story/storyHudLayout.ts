@@ -10,6 +10,8 @@
  * so does each notice.
  */
 
+import { SIDEWAYS_TOP } from '../minigames/sideways';
+import { HINTS_H, HINTS_SIDEWAYS_BOTTOM } from '../touch/touchLayout';
 import { SIDEWAYS_DIALOGUE, sidewaysBoxHeight } from './storyLayout';
 
 export interface Rect {
@@ -19,23 +21,54 @@ export interface Rect {
   h: number;
 }
 
+/**
+ * The HUD's right-hand column, MENU over the three meters, upright and sideways alike: x in px
+ * left of the view's right edge, y from its top. StoryHud places the icons, the bars, the
+ * hamburger and MENU from these, and the sideways plates (SIDEWAYS_HUD) are cut round them.
+ */
+export const HUD_COLUMN = {
+  /** The meters' icons (9 px wide, centred): ICON_X left of the right edge, at ICON_Y + k * ROW. */
+  ICON_X: 62,
+  ICON_Y: 26,
+  /** Half an icon's width, rounded down. */
+  ICON_HALF: 4,
+  /** The meters' bars: from BAR_X left of the right edge, at BAR_Y + k * ROW, BAR_W x BAR_H. */
+  BAR_X: 51,
+  BAR_Y: 28,
+  BAR_W: 46,
+  BAR_H: 4,
+  /** From one meter to the next. */
+  ROW: 9,
+  /** The hamburger: three lines MENU_ICON_W wide from MENU_ICON_X left of the right edge, from MENU_ICON_Y, 3 px apart. */
+  MENU_ICON_X: 17,
+  MENU_ICON_Y: 4,
+  MENU_ICON_W: 13,
+  /** MENU's label (four letters of the 8-px font, LABEL_W): its right edge LABEL_RIGHT in from the right edge, its top at LABEL_Y. */
+  LABEL_RIGHT: 3,
+  LABEL_Y: 13,
+  LABEL_W: 32,
+} as const;
+
+/** Plates: px round each block of the HUD sideways (beyond the text's drop shadow). */
+const PLATE_PAD = 2;
+
 /** The HUD sideways (px). */
 export const SIDEWAYS_HUD = {
-  /** Plates: px round each block (beyond the text's drop shadow), their colour and opacity. */
-  PAD: 2,
+  PAD: PLATE_PAD,
+  /** The plates' colour and opacity. */
   PLATE: 0x000000,
   PLATE_ALPHA: 0.65,
   /**
-   * The right-hand column, MENU over the three meters: its plates' width from the right edge (the
-   * meters' icons are centred at w - 62, 9 px wide; MENU's label ends at w - 3) and their rows (the
-   * hamburger from y 4, the label at 13; the icons from 23, the third bar ending at 50).
+   * The right-hand column's plates, cut round HUD_COLUMN: their width from the right edge (the
+   * meters' icons; MENU's label) and their rows (the hamburger's top; MENU's label with its
+   * shadow, where the meters' plate starts; the third bar's lower edge).
    */
-  COLUMN_W: 68,
-  MENU_W: 37,
-  MENU_TOP: 2,
-  METERS_TOP: 22,
-  /** The meters' lower edge (the third bar: y 28 + 2 x 9, 4 px high). */
-  METERS_BOTTOM: 50,
+  COLUMN_W: HUD_COLUMN.ICON_X + HUD_COLUMN.ICON_HALF + PLATE_PAD,
+  MENU_W: HUD_COLUMN.LABEL_RIGHT + HUD_COLUMN.LABEL_W + PLATE_PAD,
+  MENU_TOP: HUD_COLUMN.MENU_ICON_Y - PLATE_PAD,
+  METERS_TOP: HUD_COLUMN.LABEL_Y + 8 + 1,
+  /** The meters' lower edge (the third bar's). */
+  METERS_BOTTOM: HUD_COLUMN.BAR_Y + 2 * HUD_COLUMN.ROW + HUD_COLUMN.BAR_H,
   /** Room kept between the column's plates and a notice beside them. */
   GAP: 2,
 } as const;
@@ -57,46 +90,67 @@ export function textPlate(x: number, y: number, tw: number, th: number): Rect {
 
 /** The notices sideways (px). */
 export const NOTICE_LANDSCAPE = {
-  /** Plate round a notice's text (its 1-px outline inside); two notices' plates touch. */
+  /** Plate round a notice's text, at its sides (its 1-px outline inside). */
   PAD: 3,
+  /**
+   * Above and below its text (its outline inside): two notices' plates touch, and a notice of one
+   * line fits beside the meters under an objective of two lines (the tablet's beat games).
+   */
+  PAD_Y: 2,
   /** One row of the pixel font. */
   LINE: 8,
   /** Off each side when they go under the whole HUD (upright too: w - 16). */
   EDGE: 8,
   /**
-   * Speech kept under the notices (StoryScene: the popups' top) comes back up this fast (px/s)
-   * once they are gone, rather than jumping.
+   * Under the whole HUD their plates end at least this far above the view's bottom: over the
+   * walks' gesture hints, which sit beside the buttons' arc (ui/touch/touchLayout.ts).
    */
-  CLEAR_RETURN: 30,
+  FLOOR_UP: HINTS_SIDEWAYS_BOTTOM + HINTS_H + 2,
 } as const;
 
-/** Where the notices go: the first one's top, the stack's centre and where their text wraps. */
+/** Where notices go: the first one's text top, their centre, where their text wraps and the line their plates end by. */
 export interface NoticeBand {
   top: number;
   cx: number;
   maxWidth: number;
-  /** Beside the HUD's right-hand column (false: under the whole HUD, across the view). */
-  beside: boolean;
+  bottom: number;
 }
 
 /**
- * The notices on a view `w` wide whose HUD's text (title, objective, mode meter) ends at
- * `textBottom` (its plates' lower edge). When a line fits there, they start right under the text,
- * centred in the room left of MENU and the meters, so they keep high, clear of what happens on the
- * stage and of a mini-game's board (from y 52, ui/minigames/sideways.ts); otherwise they go under
- * the whole HUD, as wide as upright.
+ * The notices on a view `w` x `h` whose HUD's text (title, objective, mode meter) ends at
+ * `textBottom` (its plates' lower edge). `beside`: when a notice of one line fits on its plate
+ * between that text and a mini-game's board (SIDEWAYS_TOP, where the meters' column ends too),
+ * they start right under the text, centred in the room left of MENU and the meters, so they keep
+ * high, clear of what happens on the stage and of the board (null when it does not fit). `under`:
+ * under the whole HUD, as wide as upright, down to the gesture hints. NoticeStack (ui/hud) puts
+ * there what does not fit beside, unless a board is up.
  */
-export function sidewaysNoticeBand(w: number, textBottom: number): NoticeBand {
+export function sidewaysNoticeBands(w: number, h: number, textBottom: number): { beside: NoticeBand | null; under: NoticeBand } {
   const H = SIDEWAYS_HUD;
   const N = NOTICE_LANDSCAPE;
   const columnBottom = H.METERS_BOTTOM + H.PAD;
-  const beside = Math.round(textBottom + N.PAD);
-  if (beside + N.LINE <= columnBottom) {
-    const left = H.PAD;
-    const right = w - H.COLUMN_W - H.GAP;
-    return { top: beside, cx: Math.round((left + right) / 2), maxWidth: right - left - N.PAD * 2, beside: true };
-  }
-  return { top: Math.round(Math.max(columnBottom, textBottom) + N.PAD), cx: Math.round(w / 2), maxWidth: w - N.EDGE * 2, beside: false };
+  const under = { top: Math.round(Math.max(columnBottom, textBottom) + N.PAD_Y), cx: Math.round(w / 2), maxWidth: w - N.EDGE * 2, bottom: h - N.FLOOR_UP };
+  const top = Math.round(textBottom + N.PAD_Y);
+  if (top + N.LINE + N.PAD_Y > SIDEWAYS_TOP) return { beside: null, under };
+  const left = H.PAD;
+  const right = w - H.COLUMN_W - H.GAP;
+  return { beside: { top, cx: Math.round((left + right) / 2), maxWidth: right - left - N.PAD * 2, bottom: SIDEWAYS_TOP }, under };
+}
+
+/** A notice that counts a change: its sign, its number and what changed (+1 SENTIMENT). */
+const COUNTED = /^([+-])(\d+) (.+)$/;
+
+/**
+ * A notice pushed while another of the same colour waits for room (sideways, NoticeStack): the
+ * text the two make together, or null when they stay apart. The same words wait once, and two
+ * counted changes of one meter add up (+1 SENTIMENT and +1 SENTIMENT: +2 SENTIMENT), so a beat
+ * game's hits never pile up behind the HUD.
+ */
+export function mergeNoticeText(waiting: string, pushed: string): string | null {
+  const a = COUNTED.exec(waiting);
+  const b = COUNTED.exec(pushed);
+  if (a && b && a[1] === b[1] && a[3] === b[3]) return `${a[1]}${Number(a[2]) + Number(b[2])} ${a[3]}`;
+  return waiting === pushed ? waiting : null;
 }
 
 /**

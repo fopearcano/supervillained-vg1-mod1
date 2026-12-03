@@ -161,8 +161,10 @@ export const STORY = {
   /**
    * Speech above a character (ctx.say) is kept this far inside the view: from the sides, and
    * from the top (below the story HUD), so a speaker at the edge of the screen is read in full.
+   * Held sideways it also keeps LANDSCAPE_NOTICE_GAP px under the notices while they show, and
+   * that line comes back up at LANDSCAPE_CLEAR_RETURN px/s once they are gone, rather than jumping.
    */
-  SAY_INSET: { SIDE: 4, TOP: 76 },
+  SAY_INSET: { SIDE: 4, TOP: 76, LANDSCAPE_NOTICE_GAP: 2, LANDSCAPE_CLEAR_RETURN: 30 },
   /** Hidden goals heard rather than seen (7.5 the previous room, 7.7 the rattle of mail): seconds between sounds. */
   HEAR_EVERY: 1.6,
   RUMOUR: { ARRIVE_EVERY: 1.2 },
