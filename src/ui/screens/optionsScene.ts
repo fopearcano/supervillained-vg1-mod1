@@ -25,6 +25,9 @@ export interface OptionsActions extends SoundActions, MoreOptions {
   /** WORLD: the stages drawn flat or curved (a trial option). */
   worldLook: () => WorldLook;
   cycleWorld: () => void;
+  /** LANDSCAPE: the game turns with a phone held sideways (auto-rotate on), or stays portrait. */
+  landscape: () => boolean;
+  toggleLandscape: () => void;
   back: () => void;
 }
 
@@ -34,7 +37,7 @@ export function worldLabel(look: WorldLook): string {
 }
 
 /**
- * OPTIONS from the title: sound on/off, music and sounds levels, CONTROLS, ART, WORLD; in the full
+ * OPTIONS from the title: sound on/off, music and sounds levels, CONTROLS, ART, WORLD, LANDSCAPE; in the full
  * game also the story's text speed, replaying levels and the book (MoreOptions).
  */
 export class OptionsScene extends Overlay {
@@ -75,6 +78,14 @@ export class OptionsScene extends Overlay {
         label: () => worldLabel(actions.worldLook()),
         action: () => {
           actions.cycleWorld();
+          this.menu.refreshLabels();
+        },
+        color: C.cyan,
+      },
+      {
+        label: () => (actions.landscape() ? 'LANDSCAPE: ON' : 'LANDSCAPE: OFF'),
+        action: () => {
+          actions.toggleLandscape();
           this.menu.refreshLabels();
         },
         color: C.cyan,

@@ -45,6 +45,29 @@ describe('viewport', () => {
       expect(v.cssHeight).toBeLessThanOrEqual(h! + 0.001);
     }
   });
+
+  it('lays a phone held sideways out sideways when LANDSCAPE allows it: the portrait view turned', () => {
+    for (const [w, h, dpr] of [
+      [915, 412, 2.625],
+      [800, 360, 3],
+      [844, 390, 3],
+      [1024, 768, 2],
+    ]) {
+      const v = computeViewport(w!, h!, dpr!, true);
+      const upright = computeViewport(h!, w!, dpr!);
+      expect(v.width).toBe(upright.height);
+      expect(v.height).toBe(upright.width);
+      expect(v.scale).toBe(upright.scale);
+      expect(v.width).toBeGreaterThan(v.height);
+      expect(v.height / v.width).toBeGreaterThanOrEqual(DISPLAY.MIN_ASPECT - 0.01);
+      expect(v.cssLeft).toBeGreaterThanOrEqual(0);
+      expect(v.cssWidth).toBeLessThanOrEqual(w! + 0.001);
+      expect(v.cssHeight).toBeLessThanOrEqual(h! + 0.001);
+    }
+    // Held upright, or LANDSCAPE off: the portrait view as always.
+    expect(computeViewport(412, 915, 2.625, true)).toEqual(computeViewport(412, 915, 2.625));
+    expect(computeViewport(915, 412, 2.625).width).toBeLessThan(computeViewport(915, 412, 2.625).height);
+  });
 });
 
 describe('camera', () => {

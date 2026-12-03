@@ -169,6 +169,11 @@ export abstract class WalkFlow {
       },
       worldLook: () => this.game.worldLook,
       cycleWorld: () => this.cycleWorld(),
+      landscape: () => s.landscape,
+      toggleLandscape: () => {
+        this.game.updateSettings((st) => (st.landscape = !st.landscape));
+        this.game.audio.play('click');
+      },
       back: () => {
         if (wantedArtBank() === artAtOpen) return this.closeOverTitle();
         if (leaving) return;

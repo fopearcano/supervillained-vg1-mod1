@@ -15,11 +15,26 @@ export interface Viewport {
 
 /**
  * Picks a low logical resolution and an INTEGER device-pixel scale so nearest-neighbor
- * upscaling is exact (pixel-perfect). Wide windows are pillarboxed to a portrait aspect.
+ * upscaling is exact (pixel-perfect). Wide windows are pillarboxed to a portrait aspect, unless
+ * `landscape` (OPTIONS > LANDSCAPE on a touch screen): then a window wider than tall is laid out
+ * sideways, the portrait rules turned a quarter (its short side sized like a portrait width, the
+ * aspect within the inverse limits), so a phone turned sideways keeps its pixel size.
  */
-export function computeViewport(cssW: number, cssH: number, dpr: number): Viewport {
+export function computeViewport(cssW: number, cssH: number, dpr: number, landscape = false): Viewport {
   const devW = Math.max(1, Math.floor(cssW * dpr));
   const devH = Math.max(1, Math.floor(cssH * dpr));
+  if (landscape && devW > devH) {
+    const turned = computeViewport(cssH, cssW, dpr);
+    return {
+      width: turned.height,
+      height: turned.width,
+      scale: turned.scale,
+      cssWidth: turned.cssHeight,
+      cssHeight: turned.cssWidth,
+      cssLeft: Math.floor((cssW - turned.cssHeight) / 2),
+      cssTop: Math.floor((cssH - turned.cssWidth) / 2),
+    };
+  }
   // Usable device area, constrained to the allowed aspect range.
   let areaW = devW;
   let areaH = devH;
@@ -42,6 +57,16 @@ export function computeViewport(cssW: number, cssH: number, dpr: number): Viewpo
     cssLeft: Math.floor((cssW - cssWidth) / 2),
     cssTop: Math.floor((cssH - cssHeight) / 2),
   };
+}
+
+/** A touch screen (a phone or a tablet, which turn), not a desktop's mouse: LANDSCAPE applies only there. */
+export function touchScreen(): boolean {
+  return typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
+}
+
+/** The view is laid out sideways (wider than tall). */
+export function isLandscape(w: number, h: number): boolean {
+  return w > h;
 }
 
 export interface Insets {

@@ -1,5 +1,7 @@
 package com.zampano.supervillained;
 
+import android.content.Context;
+import android.content.res.Configuration;
 import android.os.Bundle;
 import android.view.WindowManager;
 
@@ -11,7 +13,9 @@ import androidx.core.view.WindowInsetsControllerCompat;
 import com.getcapacitor.BridgeActivity;
 
 /**
- * Fullscreen (immersive) portrait game activity.
+ * Fullscreen (immersive) game activity, portrait, or turning with the phone (OPTIONS > LANDSCAPE,
+ * while the phone's auto-rotate is on: QuitPlugin.setOrientation, remembered for the next launch).
+ * Turning does not restart the activity (configChanges in AndroidManifest.xml): the page lays out again.
  * - Hides the status and navigation bars (they come back with a swipe, then hide again).
  * - Keeps the screen on while playing.
  * - The hardware back button opens/closes the in-game pause menu instead of quitting:
@@ -24,6 +28,9 @@ public class MainActivity extends BridgeActivity {
         // Our own plugin (QUIT on the title screen) must be registered before the bridge starts.
         registerPlugin(QuitPlugin.class);
         super.onCreate(savedInstanceState);
+        // OPTIONS > LANDSCAPE as last chosen (on until turned off), before the page has loaded.
+        QuitPlugin.applyOrientation(this,
+            getSharedPreferences(QuitPlugin.PREFS, Context.MODE_PRIVATE).getBoolean(QuitPlugin.AUTO_ROTATE, true));
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         hideSystemBars();
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
@@ -38,6 +45,13 @@ public class MainActivity extends BridgeActivity {
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
         if (hasFocus) hideSystemBars();
+    }
+
+    @Override
+    public void onConfigurationChanged(Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        // Turned: the bars stay hidden on the new side.
+        hideSystemBars();
     }
 
     private void hideSystemBars() {

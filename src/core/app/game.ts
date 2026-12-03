@@ -3,7 +3,8 @@ import { WORLD_CURVE } from '../../config';
 import type { CurveShape } from '../math/curve';
 import { ScreenTransition } from '../scene/transition';
 import { AudioEngine } from '../audio/engine';
-import { computeViewport, safeAreaInsets, type Viewport } from './display';
+import { computeViewport, safeAreaInsets, touchScreen, type Viewport } from './display';
+import { isNativeApp, setAutoRotate } from './native';
 import { Input } from '../input';
 import { GameLoop } from './loop';
 import { SceneManager, type Scene } from '../scene/scene';
@@ -33,7 +34,7 @@ export class Game {
     readonly app: Application,
     readonly canvas: HTMLCanvasElement,
   ) {
-    this.view = computeViewport(window.innerWidth, window.innerHeight, window.devicePixelRatio || 1);
+    this.view = computeViewport(window.innerWidth, window.innerHeight, window.devicePixelRatio || 1, this.landscapeAllowed());
     this.worldLook = worldLookFor(this.settings.world, location.search);
     app.stage.addChild(this.sceneLayer, this.overlayLayer);
     this.transition = new ScreenTransition(app.stage);
@@ -41,6 +42,16 @@ export class Game {
     this.settingsListeners.push((st) => this.audio.applySettings(st));
     this.settingsListeners.push((st) => this.input.applyControls(st.controls));
     this.input.applyControls(this.settings.controls);
+    // OPTIONS > LANDSCAPE: the app may turn with the phone (Android: only while its auto-rotate is
+    // on), and the view is laid out again at once when the setting changes.
+    let landscape = this.settings.landscape;
+    setAutoRotate(landscape);
+    this.settingsListeners.push((st) => {
+      if (st.landscape === landscape) return;
+      landscape = st.landscape;
+      setAutoRotate(landscape);
+      this.resize();
+    });
     this.scenes = new SceneManager(this.sceneLayer, this.view);
     this.scenes.onChange = () => this.input.clearPending();
     this.input.attach(canvas, (cx, cy) => this.toLogical(cx, cy));
@@ -55,6 +66,19 @@ export class Game {
 
   get width(): number {
     return this.view.width;
+  }
+
+  /** The view is laid out sideways (OPTIONS > LANDSCAPE, a touch screen held sideways). */
+  get landscape(): boolean {
+    return this.view.width > this.view.height;
+  }
+
+  /**
+   * OPTIONS > LANDSCAPE applies: the setting is on and this is a phone or a tablet (the app, or a
+   * touch screen's browser). A desktop window keeps the portrait view, pillarboxed, as before.
+   */
+  landscapeAllowed(): boolean {
+    return this.settings.landscape && (isNativeApp() || touchScreen());
   }
 
   get height(): number {
@@ -113,7 +137,12 @@ export class Game {
     const h = window.visualViewport?.height ?? window.innerHeight;
     // Inside the safe area (notch, rounded corners, home indicator).
     const ins = safeAreaInsets();
-    const v = computeViewport(Math.max(1, w - ins.left - ins.right), Math.max(1, h - ins.top - ins.bottom), window.devicePixelRatio || 1);
+    const v = computeViewport(
+      Math.max(1, w - ins.left - ins.right),
+      Math.max(1, h - ins.top - ins.bottom),
+      window.devicePixelRatio || 1,
+      this.landscapeAllowed(),
+    );
     v.cssLeft += ins.left;
     v.cssTop += ins.top;
     this.view = v;

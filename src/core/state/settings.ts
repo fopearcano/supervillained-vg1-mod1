@@ -152,6 +152,12 @@ export interface Settings {
   /** OPTIONS > WORLD, a trial: FLAT unless chosen. A running stage reads it at every frame. */
   world: WorldLook;
   /**
+   * OPTIONS > LANDSCAPE: on a touch screen held sideways (a phone with auto-rotate on), the game
+   * lays out sideways: wide view, HUD and controls at the sides. OFF keeps it portrait (on Android
+   * the app stays upright). On by default; desktop browsers stay portrait either way.
+   */
+  landscape: boolean;
+  /**
    * RUN's default moved from HOLD to PUSH STICK (owner request). A save without this field was made
    * while HOLD was the default, so its HOLD is switched to PUSH STICK once (loadSettings); from then
    * on (this is true, saved with the rest) HOLD is the player's own choice and stays.
@@ -179,6 +185,7 @@ export function loadSettings(): Settings {
     // Only `true` counts (an old save's `art: 'new'`, from the removed art versions, does not).
     newArt: s.newArt === true,
     world: WORLD_LOOKS.includes(s.world as WorldLook) ? (s.world as WorldLook) : 'flat',
+    landscape: typeof s.landscape === 'boolean' ? s.landscape : true,
     runDefaultV2: true,
   };
 }
