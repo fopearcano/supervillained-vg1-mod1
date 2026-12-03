@@ -454,6 +454,27 @@ describe('the story notices held sideways', () => {
     expect(stack.items[1]!.held).toBe(true);
   });
 
+  it('over a mini-game board, even the first notice waits when it would wrap past the board\'s line', () => {
+    // The tablet, a two-line objective (its plate ends at 39): one line beside the meters ends by the board's top.
+    const stack = stackOn({ bottom: 50, textBandBottom: 39 });
+    stack.layout(341, 211);
+    stack.board = true;
+    stack.push('THE DOGE HEARS THEM OUT AND SAYS NOTHING AT ALL', '#ffffff', 341, 0);
+    stack.update(0.01);
+    const [long] = stack.items;
+    expect(long!.held).toBe(true);
+    expect(long!.plated).toBe(false);
+    const life = long!.life;
+    stack.update(1);
+    expect(long!.life).toBe(life);
+    // The board gone: it shows, with its 2 s whole.
+    stack.board = false;
+    stack.update(0.01);
+    expect(long!.held).toBe(false);
+    expect(long!.plated).toBe(true);
+    expect(long!.life).toBe(life);
+  });
+
   it('in a walk, go on under the whole HUD when there is no more room beside the meters', () => {
     const stack = stackOn({ bottom: 50, textBandBottom: 29 });
     stack.layout(430, 200);

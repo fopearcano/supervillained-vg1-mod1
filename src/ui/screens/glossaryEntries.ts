@@ -476,7 +476,8 @@ export const SIDEWAYS_HEADING_GAP = 3;
  * Sideways spacing of the right column (px). The ring goes down to clear its label (ringBelow);
  * the note follows it as close as it reads well: `ringAfter` under the ring's line at its lowest
  * (compact, as close as the ring keeps to the glyphs inside it, RING_CLEAR); `note`, between the
- * note and the source (compact, a pixel less than upright: the ring's way under its label takes it).
+ * note and the source (compact, a pixel less than upright: the ring's way under its label takes it,
+ * and the smallest tablet, 320 x 198, has no pixel more to give).
  */
 export const SIDEWAYS_GAPS = { normal: { ringAfter: 5, note: 8 }, compact: { ringAfter: RING_CLEAR, note: 3 } } as const;
 
@@ -540,7 +541,7 @@ export function layoutPageSideways(page: number, inner: number, compact = false,
     const item = { kind: 'ring', cx: t.x + t.w / 2, cy: y + t.h / 2, rx: ring.rx, ry: ring.ry, n: ring.n } as const;
     items.push(item);
     // Its lowest point as drawn (glossaryScene.ts HandRing: the wobble, the 1.5-px stroke and its
-    // shadow); what follows (the note) starts SIDEWAYS_RING_AFTER under its line.
+    // shadow); what follows (the note) starts SIDEWAYS_GAPS.ringAfter under its line.
     const low = Math.max(...ringPoints(item).map(([, py]) => py));
     bottom = Math.max(bottom, Math.ceil(low + RING_STROKE));
     y = Math.ceil(low + gaps.ringAfter);

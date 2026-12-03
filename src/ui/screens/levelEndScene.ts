@@ -10,11 +10,8 @@ import { big, Overlay } from '../widgets/overlay';
 import { C, retroBox } from '../widgets/retro';
 import { COVER_INSET } from '../hud/greenZoneHudLayout';
 import { Graphics, Sprite } from 'pixi.js';
+import { LEVEL_END_FIGURES_W, levelEndSideways } from './levelEndLayout';
 
-/** Sideways, the contents keep this far in from the panel's edge (px; the panel is COVER_INSET in). */
-const SIDEWAYS_CONTENT_INSET = 8;
-/** Sideways, the room between the left column and the figures (px). */
-const SIDEWAYS_COLUMN_GAP = 8;
 
 export interface LevelResult {
   stats: LevelStats;
@@ -48,6 +45,11 @@ export class LevelEndScene extends Overlay {
   private skip = false;
   /** GOOD BOY! on two lines (sideways, a left column too narrow for one). */
   private titleSplit = false;
+  /** LEVEL N COMPLETE, and its own alignment and line gap (what splitSubtitle(false) puts back). */
+  private readonly subtitleText: string;
+  private readonly subtitleStyle: { align: PixelText['style']['align']; lineGap: number };
+  /** LEVEL N COMPLETE on two lines (sideways, a small tablet). */
+  private subtitleSplit = false;
   /** Callback fired when a star pops (sound hook). */
   onStar: ((k: number) => void) | null = null;
 
@@ -58,7 +60,9 @@ export class LevelEndScene extends Overlay {
     actions: { next: () => void; retry: () => void; quit: () => void },
   ) {
     super(game, 0.55);
-    this.subtitle = big(`LEVEL ${level.number} COMPLETE`, C.cyan, 1);
+    this.subtitleText = `LEVEL ${level.number} COMPLETE`;
+    this.subtitle = big(this.subtitleText, C.cyan, 1);
+    this.subtitleStyle = { align: this.subtitle.style.align, lineGap: this.subtitle.style.lineGap };
     const s = r.stats;
     const rows: Array<[string, string, string]> = [
       ['TIME', formatTime(s.time), C.green],
@@ -111,6 +115,7 @@ export class LevelEndScene extends Overlay {
     // Back from sideways: GOOD BOY! at its own size, on one line.
     if (this.title.style.scale !== 2) this.title.setStyle({ scale: 2 });
     this.splitTitle(false);
+    this.splitSubtitle(false);
     const bw = Math.min(w - 8, 196);
     const bh = 222 + this.menu.contentHeight + 9;
     const top = Math.max(4, Math.round(h / 2 - bh / 2));
@@ -141,43 +146,42 @@ export class LevelEndScene extends Overlay {
    * left; the walk's figures, the bonuses, the score and the buttons in a column on the right.
    * The box covers the whole view, the HUD's band included (a smaller one's edge would cut the
    * HUD's texts in half); its contents keep to the middle, at most 420 x 190, and
-   * SIDEWAYS_CONTENT_INSET px in from the panel's edge (a 4:3 tablet: the columns spread out).
+   * a margin in from the panel's edge (a 4:3 tablet: the columns spread out; ./levelEndLayout.ts).
    */
   private layoutSideways(w: number, h: number): void {
-    const textW = 23 * 8;
-    const bw = Math.min(w - 8, 420);
-    const bh = Math.min(h - 8, 190);
-    const top = Math.max(4, Math.round(h / 2 - bh / 2));
-    const left = Math.round(w / 2 - bw / 2);
-    this.box.clear();
-    retroBox(this.box, COVER_INSET, COVER_INSET, w - COVER_INSET * 2, h - COVER_INSET * 2, C.yellow, C.red, 0.65);
-    // The right column: the figures' width, against the contents' right edge.
-    let tx = left + bw - 8 - textW;
-    // The left column: what is left of the contents.
-    let lx = Math.round(left + (tx - SIDEWAYS_COLUMN_GAP - left) / 2);
-    // Its widest line (LEVEL 1 COMPLETE, or the row of stars) would come too near the panel's
-    // edge (a tablet): both columns against the inset, the room left between them.
-    const inset = COVER_INSET + SIDEWAYS_CONTENT_INSET;
-    const leftW = Math.max(this.subtitle.textWidth, 4 * 26 + this.stars[0]!.texture.width * 2);
-    if (lx - leftW / 2 < inset) {
-      lx = Math.round(inset + leftW / 2);
-      tx = Math.max(tx, w - inset - textW);
-    }
-    const rx = Math.round(tx + textW / 2);
-    // GOOD BOY! on two lines where the left column is too narrow for one (a tablet held sideways):
-    // at its size, still the biggest line.
+    // The left column's lines at their full width: LEVEL N COMPLETE on one line, GOOD BOY! at its size.
+    this.splitSubtitle(false);
     if (this.title.style.scale !== 2) this.title.setStyle({ scale: 2 });
     this.splitTitle(false);
+    const sub = this.subtitleText;
+    // The pixel font is monospaced: the subtitle on two lines is as wide as its longer half.
+    const splitW = (this.subtitle.textWidth * Math.max(sub.indexOf(' COMPLETE'), 'COMPLETE'.length)) / sub.length;
+    const L = levelEndSideways(w, h, this.subtitle.textWidth, Math.ceil(splitW), this.stars[0]!.texture.width * 2);
+    const { top, left, bh, lx, tx } = L;
+    this.box.clear();
+    retroBox(this.box, COVER_INSET, COVER_INSET, w - COVER_INSET * 2, h - COVER_INSET * 2, C.yellow, C.red, 0.65);
+    this.splitSubtitle(L.splitSubtitle);
+    const rx = Math.round(tx + LEVEL_END_FIGURES_W / 2);
+    // GOOD BOY! on two lines where the left column is too narrow for one (a tablet held sideways):
+    // at its size, still the biggest line.
     if (this.title.textWidth > tx - left - 12) this.splitTitle(true);
     this.title.position.set(lx, top + (this.titleSplit ? 36 : 44));
     this.subtitle.position.set(lx, top + 66);
-    this.stars.forEach((s, k) => s.position.set(Math.round(lx + (k - 2) * 26), top + 100));
+    this.stars.forEach((s, k) => s.position.set(Math.round(lx + (k - 2) * L.starStep), top + 100));
     this.best.position.set(lx, top + 132);
     this.lines.forEach((l, k) => l.position.set(tx, top + 10 + k * 12));
     this.bonus.position.set(tx, top + 76);
     this.total.position.set(tx, top + 104);
     const menuTop = top + 122;
     this.menu.layout(rx, menuTop, top + bh - 6 - menuTop);
+  }
+
+  /** LEVEL N COMPLETE on one line, or on two (a narrow left column held sideways). */
+  private splitSubtitle(split: boolean): void {
+    if (split === this.subtitleSplit) return;
+    this.subtitleSplit = split;
+    this.subtitle.setStyle(split ? { align: 'center', lineGap: 2 } : this.subtitleStyle);
+    this.subtitle.setText(split ? this.subtitleText.replace(' COMPLETE', '\nCOMPLETE') : this.subtitleText);
   }
 
   override update(dt: number): void {

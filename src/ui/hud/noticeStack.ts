@@ -217,7 +217,8 @@ export class NoticeStack {
   /**
    * Sideways, in order: beside the meters while each fits above the board's line (a notice that
    * went under stays there), then under the whole HUD down to its floor (not over a board). The
-   * first to show always shows; one with no room waits, and so do the ones after it.
+   * first to show always shows, unless it would cross a board's line; one with no room waits, and
+   * so do the ones after it.
    */
   private placeSideways(dt: number): void {
     const { beside, under } = sidewaysNoticeBands(this.w, this.h, this.hud.textBandBottom);
@@ -239,8 +240,11 @@ export class NoticeStack {
         y = below.top;
       }
       n.fit(band.cx, band.maxWidth);
-      // (Over a board with no room beside the meters at all, only the first shows, under the HUD.)
-      if (waiting || (shown > 0 && (n.bottomAt(y) > band.bottom || (band !== beside && !below)))) {
+      const tooLow = n.bottomAt(y) > band.bottom;
+      // Over a board nothing beside the meters goes past the board's line, the first included (it
+      // waits, its life frozen, until the board is gone). (With no room beside the meters at all,
+      // only the first shows, under the HUD.)
+      if (waiting || (!below && band === beside && tooLow) || (shown > 0 && (tooLow || (band !== beside && !below)))) {
         waiting = true;
         n.held = true;
         n.place(y, true);
