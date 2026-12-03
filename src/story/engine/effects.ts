@@ -72,6 +72,9 @@ export class StoryEffects {
     }
     this.bleachFilter.reset();
     this.bleachFilter.saturate(-Math.max(-1, Math.min(1, v)), false);
+    // In the curved world the ground is pulled into view from above the screen: inside the
+    // curve's filter the bleach must keep that strip (PIXI clips a filter to the screen).
+    this.bleachFilter.clipToViewport = !this.scene.world.curve.wanted;
     for (const l of [this.scene.world.mapRenderer.root, this.scene.world.decalLayer, this.scene.world.objectLayer]) if (l.filters?.[0] !== this.bleachFilter) l.filters = [this.bleachFilter];
   }
 

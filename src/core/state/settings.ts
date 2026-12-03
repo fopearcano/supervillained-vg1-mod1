@@ -24,6 +24,29 @@ function validLevel(v: unknown, fallback: number): number {
   return typeof v === 'number' && Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : fallback;
 }
 
+/**
+ * OPTIONS > WORLD, a trial: the stages drawn flat (as always), or curved like a dome centred on
+ * the middle of the screen, gently (CURVED) or strongly (GLOBE). Only the drawing changes
+ * (core/stage/worldCurve.ts); the game plays the same.
+ */
+export type WorldLook = 'flat' | 'curved' | 'globe';
+
+export const WORLD_LOOKS: readonly WorldLook[] = ['flat', 'curved', 'globe'];
+
+/** The next WORLD look (after GLOBE, FLAT). Pure (tested). */
+export function nextWorldLook(look: WorldLook): WorldLook {
+  return WORLD_LOOKS[(WORLD_LOOKS.indexOf(look) + 1) % WORLD_LOOKS.length]!;
+}
+
+/**
+ * The WORLD look of this visit: `?world=flat|curved|globe` in the page's query (not saved), or
+ * the saved one. Pure (tested).
+ */
+export function worldLookFor(saved: WorldLook, search: string): WorldLook {
+  const v = new URLSearchParams(search).get('world');
+  return WORLD_LOOKS.includes(v as WorldLook) ? (v as WorldLook) : saved;
+}
+
 /** The next story text speed (after INSTANT, SLOW). Pure (tested). */
 export function nextTextSpeed(speed: TextSpeed): TextSpeed {
   return TEXT_SPEEDS[(TEXT_SPEEDS.indexOf(speed) + 1) % TEXT_SPEEDS.length]!;
@@ -126,6 +149,8 @@ export interface Settings {
    * OPTIONS row (Flow.toggleArt) saves it and loads the other bank at once.
    */
   newArt: boolean;
+  /** OPTIONS > WORLD, a trial: FLAT unless chosen. A running stage reads it at every frame. */
+  world: WorldLook;
   /**
    * RUN's default moved from HOLD to PUSH STICK (owner request). A save without this field was made
    * while HOLD was the default, so its HOLD is switched to PUSH STICK once (loadSettings); from then
@@ -153,6 +178,7 @@ export function loadSettings(): Settings {
     controls,
     // Only `true` counts (an old save's `art: 'new'`, from the removed art versions, does not).
     newArt: s.newArt === true,
+    world: WORLD_LOOKS.includes(s.world as WorldLook) ? (s.world as WorldLook) : 'flat',
     runDefaultV2: true,
   };
 }

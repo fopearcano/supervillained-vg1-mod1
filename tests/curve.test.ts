@@ -51,6 +51,19 @@ describe('curved world', () => {
     }
   });
 
+  it('what lies past the horizon stays out of view, never folds back into it', () => {
+    const c = curveFor({ RADIUS_X: 280, RADIUS_Y: 1500 }, TILT, 0.8, 216, 400);
+    let last = Infinity;
+    for (let y = 0; y >= -6000; y -= 50) {
+      const shown = y + curveDrop(c, 0, y);
+      // Further up the stage is always further up the screen...
+      expect(shown).toBeLessThanOrEqual(last + 1e-9);
+      last = shown;
+    }
+    // ...and the far stage is above the view's top edge.
+    expect(-6000 + curveDrop(c, 0, -6000)).toBeLessThan(-200);
+  });
+
   it('above the horizon there is nothing', () => {
     const c: Curve = { kx: 0, ky: 0.01 };
     expect(Number.isNaN(unbendY(c, 0, -40))).toBe(true);

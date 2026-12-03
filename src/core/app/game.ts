@@ -1,11 +1,13 @@
-import { Container, type Application } from 'pixi.js';
+import { Container, RendererType, type Application } from 'pixi.js';
+import { WORLD_CURVE } from '../../config';
+import type { CurveShape } from '../math/curve';
 import { ScreenTransition } from '../scene/transition';
 import { AudioEngine } from '../audio/engine';
 import { computeViewport, safeAreaInsets, type Viewport } from './display';
 import { Input } from '../input';
 import { GameLoop } from './loop';
 import { SceneManager, type Scene } from '../scene/scene';
-import { loadSettings, saveSettings, type Settings } from '../state/settings';
+import { loadSettings, saveSettings, worldLookFor, type Settings, type WorldLook } from '../state/settings';
 
 /**
  * Shared services for all scenes: renderer, logical size, input, scene stack, loop.
@@ -22,6 +24,8 @@ export class Game {
   /** Listeners notified when settings change (e.g. audio mute). */
   readonly settingsListeners: Array<(s: Settings) => void> = [];
   readonly audio: AudioEngine;
+  /** OPTIONS > WORLD for this visit: the saved look, or `?world=` (not saved). */
+  worldLook: WorldLook;
   view: Viewport;
   time = 0;
 
@@ -30,6 +34,7 @@ export class Game {
     readonly canvas: HTMLCanvasElement,
   ) {
     this.view = computeViewport(window.innerWidth, window.innerHeight, window.devicePixelRatio || 1);
+    this.worldLook = worldLookFor(this.settings.world, location.search);
     app.stage.addChild(this.sceneLayer, this.overlayLayer);
     this.transition = new ScreenTransition(app.stage);
     this.audio = new AudioEngine(this.settings);
@@ -64,6 +69,22 @@ export class Game {
     change(this.settings);
     saveSettings(this.settings);
     for (const fn of this.settingsListeners) fn(this.settings);
+  }
+
+  /** OPTIONS > WORLD: draws the stages in `look` from now on, and saves it. */
+  setWorldLook(look: WorldLook): void {
+    this.worldLook = look;
+    this.updateSettings((st) => (st.world = look));
+  }
+
+  /**
+   * The dome the stages are drawn on (World's `curve` option), or null for flat: the look in use,
+   * on a renderer that can bend the ground (the curve's shader is WebGL, like every filter here;
+   * PIXI's WebGPU or canvas fallback skips it, and then nothing is moved either).
+   */
+  worldCurve(): CurveShape | null {
+    if (this.worldLook === 'flat' || this.app.renderer.type !== RendererType.WEBGL) return null;
+    return this.worldLook === 'globe' ? WORLD_CURVE.GLOBE : WORLD_CURVE.CURVED;
   }
 
   start(scene: Scene): void {

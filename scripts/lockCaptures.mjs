@@ -461,4 +461,27 @@ export const CAPTURES = [
       await h.shot('gz-walk-art-new');
     },
   },
+  {
+    // OPTIONS > WORLD (a trial): the Green Zone walk curved, a story stage on the globe.
+    id: 'gz-world-curved',
+    query: '?skip=game&world=curved',
+    shots: ['gz-walk-curved'],
+    async run(h) {
+      await h.step(18);
+      await hold(h, 0, -0.7, 90);
+      await h.step(24);
+      await h.shot('gz-walk-curved');
+    },
+  },
+  {
+    id: 'story-3.4-globe',
+    query: '?story=3.4&world=globe',
+    shots: ['story-3.4-globe'],
+    async run(h) {
+      await h.step(30);
+      await skipTo(h, ['WalkStep', 'MiniGameStep', 'AskStep']);
+      await h.step(54);
+      await h.shot('story-3.4-globe');
+    },
+  },
 ];

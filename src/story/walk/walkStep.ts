@@ -546,7 +546,9 @@ class WalkStep implements Step {
       if (t === this.goal) r.drawGoalRing(s, ctx.time);
       // Edge arrow when the target is off-screen or behind a band; its name.
       const near = Math.hypot(t.x - p.gx, t.y - p.gy) < STORY.GOAL_POINTER.CAPTION_NEAR;
-      this.arrow.pointAt(s, ctx.world!.camera, ctx.w, ctx.h, slit, near, t === this.goal ? (this.def.goal?.top ?? 0) : 0);
+      // Where the target is shown: lower in the curved world (no change while flat).
+      const shown = { x: s.x, y: s.y + ctx.world!.curve.dropAt(s.x, s.y) };
+      this.arrow.pointAt(shown, ctx.world!.camera, ctx.w, ctx.h, slit, near, t === this.goal ? (this.def.goal?.top ?? 0) : 0);
     }
   }
 

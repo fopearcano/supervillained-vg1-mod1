@@ -11,11 +11,13 @@ import {
   nextRunMode,
   nextTextSpeed,
   nextWalkBinding,
+  nextWorldLook,
   RUN_MODES,
   saveSettings,
   validControls,
   walkBinding,
   WALK_GESTURE_BINDINGS,
+  worldLookFor,
 } from '../src/core/state/settings';
 import { levelLabel } from '../src/ui/text/format';
 import { storage } from '../src/core/state/storage';
@@ -67,8 +69,8 @@ describe('settings, records and coins', () => {
     expect(loadSettings().muted).toBe(false);
     expect(loadSettings().textSpeed).toBe('normal');
     expect(loadSettings().lives).toBe(2);
-    saveSettings({ muted: true, music: 0.25, sounds: 1, textSpeed: 'fast', lives: 5, controls: DEFAULT_CONTROLS, newArt: true, runDefaultV2: true });
-    expect(loadSettings()).toEqual({ muted: true, music: 0.25, sounds: 1, textSpeed: 'fast', lives: 5, controls: DEFAULT_CONTROLS, newArt: true, runDefaultV2: true });
+    saveSettings({ muted: true, music: 0.25, sounds: 1, textSpeed: 'fast', lives: 5, controls: DEFAULT_CONTROLS, newArt: true, world: 'globe', runDefaultV2: true });
+    expect(loadSettings()).toEqual({ muted: true, music: 0.25, sounds: 1, textSpeed: 'fast', lives: 5, controls: DEFAULT_CONTROLS, newArt: true, world: 'globe', runDefaultV2: true });
   });
 
   it('keeps the current art unless the new one was chosen (OPTIONS > ART, a test option)', () => {
@@ -78,6 +80,24 @@ describe('settings, records and coins', () => {
     expect(loadSettings().newArt).toBe(false);
     storage.set('settings', { newArt: true });
     expect(loadSettings().newArt).toBe(true);
+  });
+
+  it('draws the world flat unless CURVED or GLOBE was chosen (OPTIONS > WORLD, a trial)', () => {
+    expect(loadSettings().world).toBe('flat');
+    storage.set('settings', { world: 'round' });
+    expect(loadSettings().world).toBe('flat');
+    storage.set('settings', { world: 'globe' });
+    expect(loadSettings().world).toBe('globe');
+    expect(nextWorldLook('flat')).toBe('curved');
+    expect(nextWorldLook('curved')).toBe('globe');
+    expect(nextWorldLook('globe')).toBe('flat');
+  });
+
+  it('?world= picks the look for this visit, else the saved one', () => {
+    expect(worldLookFor('flat', '?skip=game&world=globe')).toBe('globe');
+    expect(worldLookFor('globe', '?world=flat')).toBe('flat');
+    expect(worldLookFor('curved', '?world=wavy')).toBe('curved');
+    expect(worldLookFor('curved', '')).toBe('curved');
   });
 
   it('with nothing saved, music and sounds both start at the default level', () => {
@@ -93,7 +113,7 @@ describe('settings, records and coins', () => {
     const old = { muted: false, volume: 0.5, textSpeed: 'slow', lives: 3, controls: { ...DEFAULT_CONTROLS, run: 'hold', hand: 'left' } };
     localStorage.setItem('supervillained:settings', JSON.stringify(old));
     const s = loadSettings();
-    expect(s).toEqual({ muted: false, music: 0.5, sounds: 0.5, textSpeed: 'slow', lives: 3, controls: { ...DEFAULT_CONTROLS, hand: 'left' }, newArt: false, runDefaultV2: true });
+    expect(s).toEqual({ muted: false, music: 0.5, sounds: 0.5, textSpeed: 'slow', lives: 3, controls: { ...DEFAULT_CONTROLS, hand: 'left' }, newArt: false, world: 'flat', runDefaultV2: true });
     saveSettings(s);
     const saved = JSON.parse(localStorage.getItem('supervillained:settings')!);
     expect(saved).not.toHaveProperty('volume');

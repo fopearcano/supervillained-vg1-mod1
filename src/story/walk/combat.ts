@@ -334,7 +334,11 @@ export class Combat {
 
   private draw(dt: number, ctx: StoryScene): void {
     const p = ctx.player;
-    const ps = gridToScreen(p.gx, p.gy);
+    // The marks over the fight are in the fx layer: drawn where the curved world shows their feet.
+    const ground = ctx.world?.curve;
+    const shown = (v: { x: number; y: number }) => (ground ? { x: v.x, y: v.y + Math.round(ground.dropAt(v.x, v.y)) } : v);
+    const feet = gridToScreen(p.gx, p.gy);
+    const ps = shown(feet);
     const g = this.markers.marks;
     g.clear();
     // The sword's arc.
@@ -349,7 +353,7 @@ export class Combat {
       g.drawBarkRing(ps, this.barkRing);
     }
     // The raised shield: a kite in front of him.
-    if (this.guarding) g.drawShield(p);
+    if (this.guarding) g.drawShield(p, ps.y - feet.y);
     // Under each foe: the swing's ring filling (red), stagger stars (yellow).
     const r = this.markers.rings;
     r.clear();
@@ -364,7 +368,7 @@ export class Combat {
         r.drawStun(s);
       }
       // HP pips over the head.
-      g.drawPips(s, f);
+      g.drawPips(shown(s), f);
     }
   }
 

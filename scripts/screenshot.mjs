@@ -513,6 +513,28 @@ const SCENARIOS = {
       await page.close();
     }
   },
+  /**
+   * OPTIONS > WORLD (a trial): the Green Zone walk and two story stages drawn FLAT, CURVED and
+   * GLOBE (?world=), side by side in the same spot: world-<where>-<look>.png.
+   */
+  async world(browser) {
+    const spots = [
+      ['walk', '?skip=game', 1500],
+      ['3.4', '?story=3.4', 2200],
+      ['7.1', '?story=7.1', 2200],
+    ];
+    for (const [name, query, settle] of spots) {
+      for (const look of ['flat', 'curved', 'globe']) {
+        const page = await openGame(browser, `${query}&world=${look}`);
+        await wait(settle);
+        const seen = await page.evaluate(() => window.__sv.world());
+        if (seen.look !== look || seen.curved !== (look !== 'flat')) console.log(`[world] ${name} ${look}: ${JSON.stringify(seen)}`);
+        await page.screenshot({ path: `${OUT}/world-${name}-${look}.png` });
+        await page.close();
+      }
+    }
+  },
+
   /** M1: walking up the path, then standing behind a tree (occlusion fade). */
   async m1(browser) {
     const page = await openGame(browser, '?skip=game');

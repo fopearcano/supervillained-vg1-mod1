@@ -27,6 +27,7 @@ Then follow every variable bound to a scene or step through its uses (`const s =
 | `__sv.storyIds()` | the scripted sub-level ids (all but the Green Zone) | smoke:898 | main.ts:88 |
 | `__sv.step(n)` | `game.loop.stepNow(n)`: n updates of LOOP.STEP (1/60 s), then one render; `step(0)` only renders | harness:273, 299; playtest:68; smoke:545, 590, 679 | main.ts:89; core/loop.ts:68-71 |
 | `__sv.art()` | `{ bank, loadedZones, warnings }` | smoke:242-245, 283; envshots:79-81 | main.ts:91; assets/environment.ts:110-112 |
+| `__sv.world()` (added with OPTIONS > WORLD) | `{ look, curved }`: the WORLD look of this visit and whether the stage on screen was drawn curved at the last frame (`World.curve.on`) | smoke:471, 504; screens:530 | main.ts:61-64; mainGreenZone.ts:31 (the edition's `__sv` has it too) |
 | `__sv.faceToward(x, y)` | turns `flow.current`'s player | screens:677; captures:245 | main.ts:92-95 |
 | boot signal: `window.__sv && window.__sv.top()` is truthy | `__sv` is assigned after the first scene starts | harness:239; smoke:896; envshots:77; screens:51 (polls `scene()`) | main.ts:76-82 |
 
@@ -245,7 +246,7 @@ Scripts reach it through `__sv.scene()` or `__sv.flow.current`.
 | campaign fields written in literal saves and read back: `version` (2, or 1 for the migration), `completed`, `meters` (`commozione`, `supervillain`, `grace`, `standing`), `flags` (`smokeChoice`, `pawOffered`, `letter`), `book` (`marvels`, `items`, `values`, `remembered`, `shards`), `abilities` (`cross`, `knight`, `sermon`), `coins`, `playTime`, `savedAt`, `notice` | screens:155-172, 249-260, 280-290, 302-306; smoke:81-83, 92, 97, 104-105, 112-113, 422 | state.ts:52 (`STORY_VERSION`), 57-71, 19-20, 38; `migrateV1` 277; `loadCampaign` 297 |
 | the starting meters the smoke asserts (supervillain 10, commozione 20) | smoke:92, 97, 104, 113 | state.ts:73-75 |
 | `savedAt` = `Date.now()` (fixed by the harness) | harness:83 | state.ts:343-344 |
-| settings fields `music`, `sounds` (levels from 0 to 1), `textSpeed` (`instant`, `normal`), `controls.hand` (`left`), `newArt`, and the legacy `volume`, which a save drops | smoke:195, 209, 232, 241, 437, 467; screens:387 | settings.ts:82-101, 7, 56, 111-114 |
+| settings fields `music`, `sounds` (levels from 0 to 1), `textSpeed` (`instant`, `normal`), `controls.hand` (`left`), `newArt`, `world` (`flat`, `curved`, `globe`; added with OPTIONS > WORLD, smoke:470, 504), and the legacy `volume`, which a save drops | smoke:195, 209, 232, 241, 437, 467; screens:387 | settings.ts:82-101, 7, 56, 111-114 |
 | record shape `{ level1: { score, stars, time } }` | screens:266 | settings.ts:103-107; levels/level1.ts:201 |
 
 ## 12. URL query parameters
@@ -256,6 +257,7 @@ Scripts reach it through `__sv.scene()` or `__sv.flow.current`.
 | `?skip=game` (straight into the walk, without the briefing) | captures:141, 165, 210, 268, 455; screens:509, 532, 641, 715, 815 | main.ts:76, which calls scenes/flow.ts:211 |
 | `?auto=1&skill=&ending=&choice=` (ending `knight` or `alpha`; choice `first`, `last` or `random`) | playtest:48 | main.ts:62-72; story/autopilot.ts:26 |
 | `?art=new` or `?art=current` (also `&art=`) | smoke:288; captures:76, 446, 455; screens:21; envshots:76 | assets/environment.ts:97-101 (called from main.ts:42) |
+| `?world=flat`, `?world=curved` or `?world=globe` (added with OPTIONS > WORLD; not saved; the Green Zone edition honours it too) | smoke:508-509; captures:467, 478; screens:528 | core/state/settings.ts:45-48 (`worldLookFor`, called from core/app/game.ts:37) |
 | `?as=sbrimbrulon` | screens:425 | main.ts:74-75; assets/manifest.ts:135 |
 | `?debug=sprites&char=<key>` | screens:405, 502 | main.ts:54-57; scenes/spriteViewerScene.ts:25 |
 | `?level` (no script uses it) | none | main.ts:50 |
@@ -308,6 +310,7 @@ Scripts reach it through `__sv.scene()` or `__sv.flow.current`.
 | texts `'TAP TO START'` and `'PRESS SPACE'` | smoke:362, 479 | overlays.ts:430 |
 | texts `'MUSIC: 100%'` and `'SOUNDS: OFF'` | smoke:229 | overlays.ts:484-485; core/settings.ts:23-25 |
 | texts `'ART: NEW (TEST)'` and `'ART: CURRENT'` | smoke:271, 290-294 | overlays.ts:747 |
+| texts `'WORLD: FLAT'`, `'WORLD: CURVED'` and `'WORLD: GLOBE'`, the ninth OPTIONS row of the full game (after ART), the sixth of the edition (added with OPTIONS > WORLD) | smoke:466-490; greenzone-smoke (its OPTIONS list) | ui/screens/optionsScene.ts (`worldLabel`) |
 | the row label `'CONTROLS'` | screens:448 | overlays.ts:743 |
 | the band's voices (matched by /COMING/ or /READY/) and `'NOW!'` | screens:722; captures:273; smoke:584 | levels/level1.ts:241-244 |
 | `'THOSE OF THE WEST'` (a 7.1 line) | screens:320 | campaign/chapters/ch7.ts:68 |

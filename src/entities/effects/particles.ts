@@ -1,6 +1,7 @@
 import { Container, Sprite, type Texture } from 'pixi.js';
 import { textures } from '../../core/assets';
 import { spriteName, type SpriteKey } from '../../core/assets/manifest';
+import { FLAT_GROUND, type CurvedGround } from '../../core/math/curve';
 
 interface Particle {
   sprite: Sprite;
@@ -42,6 +43,8 @@ export class Particles extends Container {
   }
   private readonly live: Particle[] = [];
   private readonly pool: Sprite[] = [];
+  /** The curved world (World.curve): each particle is shown lower by its drop. */
+  ground: CurvedGround = FLAT_GROUND;
 
   burst(x: number, y: number, o: BurstOptions): void {
     for (let k = 0; k < o.count; k++) {
@@ -89,7 +92,7 @@ export class Particles extends Container {
       p.vy = p.vy * d + p.gravity * dt;
       p.x += p.vx * dt;
       p.y += p.vy * dt;
-      p.sprite.position.set(Math.round(p.x), Math.round(p.y));
+      p.sprite.position.set(Math.round(p.x), Math.round(p.y + this.ground.dropAt(p.x, p.y)));
       if (p.fade) {
         const t = p.life / p.maxLife;
         // Pixel-style flicker at the end instead of a smooth fade.

@@ -45,12 +45,16 @@ export class StoryStage {
       playerSkin: skin,
       forest: true,
       floorDesign: floorDesignForMap(this.scene.chapter.number, key, palette, level),
+      curve: () => this.scene.game.worldCurve(),
     });
     this.world = world;
     this.mapKey = key;
     world.fxLayer.addChild(this.scene.worldFx);
     this.scene.worldFx.removeChildren();
     this.scene.worldFx.addChild(this.scene.particles.root, this.scene.popups.root);
+    // Sparks and speech go where the curved world shows their point (no change while flat).
+    this.scene.particles.ground = world.curve;
+    this.scene.popups.ground = world.curve;
     this.scene.stageLayer.removeChildren();
     this.scene.stageLayer.addChild(world.root);
     world.camera.setView(this.scene.w, this.scene.h);

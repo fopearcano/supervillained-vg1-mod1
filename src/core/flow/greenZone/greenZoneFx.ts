@@ -6,6 +6,7 @@ import type { Zampano } from '../../../entities/zampano';
 import type { Camera } from '../../stage/camera';
 import { BARK } from '../../../config';
 import { dirToGridVector, dirToScreenVector, gridToScreen, type Dir8 } from '../../math/projection';
+import type { CurvedGround } from '../../math/curve';
 import { BarkWaves } from '../../../entities/effects/barkWaves';
 import { DigestionBubble } from '../../../entities/effects/digestionBubble';
 import { HideMarker } from '../../../entities/effects/hideMarker';
@@ -43,6 +44,19 @@ export class GameFx {
   terrainAt: (x: number, y: number) => 'water' | 'bush' | 'tall' | 'ground' = () => 'ground';
   /** Where to hide the coming poop (grid: a bush or tall grass), pulsing while the warning lasts. */
   hideSpot: { x: number; y: number } | null = null;
+
+  /**
+   * The curved world (World.curve): the popups, particles, waves, bubble and hide rings in the
+   * fx layer are shown where it shows their point. Flat until the scene sets it.
+   */
+  set ground(g: CurvedGround) {
+    this.particles.ground = g;
+    this.popups.ground = g;
+    this.voices.ground = g;
+    this.waves.ground = g;
+    this.bubble.ground = g;
+    this.hideMarker.ground = g;
+  }
 
   constructor(
     events: Emitter<GameEvents>,

@@ -48,9 +48,14 @@ export function isFlat(c: Curve): boolean {
   return c.kx === 0 && c.ky === 0;
 }
 
-/** How much lower the curve shows a point drawn at (x, y) from the view's centre. */
+/**
+ * How much lower the curve shows a point drawn at (x, y) from the view's centre. Past the dome's
+ * horizon (y < -1/2ky, far above the view) the drop stops growing: the dome would fold those
+ * points back down into view, so they stay up there, out of sight, instead.
+ */
 export function curveDrop(c: Curve, x: number, y: number): number {
-  return c.kx * x * x + c.ky * y * y;
+  const v = c.ky > 0 ? Math.max(y, -1 / (2 * c.ky)) : y;
+  return c.kx * x * x + c.ky * v * v;
 }
 
 /**
@@ -68,10 +73,24 @@ export function unbendY(c: Curve, x: number, shownY: number): number {
 
 /**
  * How many px above the view's top edge the ground shown in its top corners comes from: the
- * stage must be drawn (not culled) that far above the view while the curve is on.
+ * stage must be drawn (not culled) that far above the view while the curve is on. `lift` is how
+ * much the whole drawing is raised (the stage's `WorldCurve` raises it by the followed
+ * character's own drop, so he stays put).
  */
-export function curveReach(c: Curve, viewW: number, viewH: number): number {
+export function curveReach(c: Curve, viewW: number, viewH: number, lift = 0): number {
   if (isFlat(c)) return 0;
-  const top = unbendY(c, viewW / 2, -viewH / 2);
+  const top = unbendY(c, viewW / 2, -viewH / 2 + lift);
   return Number.isFinite(top) ? Math.max(0, Math.ceil(-top - viewH / 2)) : viewH;
 }
+
+/**
+ * What the world's effects ask of the curve (the stage's `WorldCurve`): how many px lower than on
+ * the flat stage the point (x, y) (world px) is shown, so a popup, a spark or a ring drawn at a
+ * point stays with what is shown there. Always 0 while the world is flat.
+ */
+export interface CurvedGround {
+  dropAt(x: number, y: number): number;
+}
+
+/** The flat stage: nothing moves. */
+export const FLAT_GROUND: CurvedGround = { dropAt: () => 0 };

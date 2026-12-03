@@ -1,7 +1,7 @@
 import { BlurFilter } from 'pixi.js';
 import type { Game } from '../app/game';
 import type { Scene } from '../scene/scene';
-import { nextLevel } from '../state/settings';
+import { nextLevel, nextWorldLook } from '../state/settings';
 import { saveRecord } from '../state/records';
 import { LEVELS, levelByNumber } from '../../content/levels';
 import { finalHealth, starBonus, starsFromHealth, timeBonus, type LevelStats } from '../../systems/greenZone/scoring';
@@ -167,6 +167,8 @@ export abstract class WalkFlow {
       toggleArt: () => {
         if (!leaving) this.toggleArt();
       },
+      worldLook: () => this.game.worldLook,
+      cycleWorld: () => this.cycleWorld(),
       back: () => {
         if (wantedArtBank() === artAtOpen) return this.closeOverTitle();
         if (leaving) return;
@@ -187,6 +189,15 @@ export abstract class WalkFlow {
     const next: ArtBank = wantedArtBank() === 'new' ? 'current' : 'new';
     this.game.updateSettings((st) => (st.newArt = next === 'new'));
     void preloadEnvironmentArt(next);
+    this.game.audio.play('click');
+  }
+
+  /**
+   * OPTIONS > WORLD (a trial): the next look (FLAT, CURVED, GLOBE), saved. The stages read it at
+   * every frame (the title's park behind OPTIONS too), so nothing is built again.
+   */
+  private cycleWorld(): void {
+    this.game.setWorldLook(nextWorldLook(this.game.worldLook));
     this.game.audio.play('click');
   }
 

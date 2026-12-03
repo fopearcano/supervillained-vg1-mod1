@@ -1,6 +1,7 @@
 import { Container, Sprite } from 'pixi.js';
 import { textures } from '../../core/assets';
 import { gridToScreen } from '../../core/math/projection';
+import type { CurvedGround } from '../../core/math/curve';
 import { PixelText } from '../../core/render/text/pixelText';
 import type { GameMap } from '../../systems/world/map';
 import type { Entity } from '../entity';
@@ -43,7 +44,7 @@ export class ExitLabel extends Container {
 
 /** What the exit marker needs from its scene (GameScene satisfies it). */
 export interface ExitMarkerHost {
-  readonly world: { readonly decalLayer: Container; readonly fxLayer: Container };
+  readonly world: { readonly decalLayer: Container; readonly fxLayer: Container; readonly curve: CurvedGround };
   readonly map: GameMap;
   addEntity(e: Entity): void;
 }
@@ -57,9 +58,11 @@ export class ExitMarker {
   readonly flag: PropEntity;
   readonly label: ExitLabel;
   private readonly map: GameMap;
+  private readonly ground: CurvedGround;
 
   constructor(host: ExitMarkerHost) {
     this.map = host.map;
+    this.ground = host.world.curve;
     // Exit: flag + glowing ring + label.
     const ex = this.map.exit;
     this.ring = new ExitRing(this.map.exitTile.i, this.map.exitTile.j);
@@ -74,6 +77,7 @@ export class ExitMarker {
   render(time: number): void {
     this.ring.pulse(time);
     const lp = gridToScreen(this.map.exit.x, this.map.exit.y);
-    this.label.bob(lp.x, lp.y, time);
+    // Over the flag where the curved world shows it (no change while flat).
+    this.label.bob(lp.x, lp.y + this.ground.dropAt(lp.x, lp.y), time);
   }
 }

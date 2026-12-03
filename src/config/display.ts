@@ -57,7 +57,7 @@ export const WORLD_CURVE = {
    * screen). Smaller is rounder. CURVED is the gentle look, GLOBE the strong one.
    */
   CURVED: { RADIUS_X: 520, RADIUS_Y: 2600 },
-  GLOBE: { RADIUS_X: 280, RADIUS_Y: 1500 },
+  GLOBE: { RADIUS_X: 220, RADIUS_Y: 1500 },
   /**
    * Share of the way to the dome's horizon the view's top corners may reach (0..1): on a very
    * tall screen the dome is made flatter along the screen instead of showing a strip of no ground.

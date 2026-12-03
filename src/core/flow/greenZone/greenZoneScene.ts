@@ -73,7 +73,7 @@ export class GameScene implements Scene {
     // The delivered 1:arcade floor composition targets the former single-corridor map. The
     // redesigned park uses the complete native Color Ink ground/prop bank without that stale
     // cell overlay; its generated routes, ponds and districts remain authoritative.
-    this.world = new World(level, levelDef.palette);
+    this.world = new World(level, levelDef.palette, { curve: () => game.worldCurve() });
     this.root.addChild(this.world.root, this.uiLayer);
 
     // Exit: flag + glowing ring + label.
@@ -98,6 +98,8 @@ export class GameScene implements Scene {
       return this.map.groundAt(i, j) === Ground.TallGrass ? 'tall' : 'ground';
     };
     this.world.fxLayer.addChild(this.fx.above);
+    // The effects go where the curved world shows their point (no change while flat).
+    this.fx.ground = this.world.curve;
 
     this.hud = new Hud(game.input);
     this.controls = new TouchControls(game.input);

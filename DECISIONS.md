@@ -1892,3 +1892,58 @@ the transparent foreground's edges do not darken; on an opaque image it gives th
 - The old `branding/app-icon.png` (the blue shape on white) is in `art-archive/branding/`.
 - No APK or iOS build was made (the owner): the generated files in `android/app/src/main/res`,
   `ios/App/App/Assets.xcassets` and `public/` are committed, and the next build picks them up.
+
+## The curved world, a trial (OPTIONS > WORLD)
+
+"It would be possible to have the tiles plane 'iperbolic' instead of 'euclidean'? That is like it
+would be on a surface of a sphere, so when the screen moves following the character the tiles
+plane geometry stays more plan towards the center of the screen and more bent towards the edge
+(a fake 3-dimensional sensation). Let's try this as an option, and keep the code in order."
+
+What is described is a sphere (positive curvature), not the hyperbolic plane (negative curvature,
+a saddle that would rise towards the edges). It is drawn as a dome under the screen:
+- **The model** (`core/math/curve.ts`, pure and tested). A point drawn at (x, y) from the view's
+  centre on the flat stage is shown `kx·x² + ky·y²` px lower; x does not change. That is the
+  game's own camera (2:1, about 30° above the ground) looking at a paraboloid with radii
+  `RADIUS_X` (across) and `RADIUS_Y` (into the distance): kx = tilt / 2Rx, ky = 2·tilt / Ry, tilt
+  = cos 30°. On a very tall screen ky is lowered so the top corners stay short of the dome's
+  horizon (`HORIZON_LIMIT`, 0.8 of the way): no strip of empty sky. Past the horizon the drop stops
+  growing, so far things stay out of view instead of folding back into it.
+- **The followed character stays put**: the whole drawing is raised by his own drop (`lift`), so
+  he is exactly where the flat stage would put him, and the camera's smoothing is unchanged.
+- **The ground** (tiles, pollution, decals, the walks' rings: the new `World.groundLayer`) is bent
+  by a fragment shader (`core/render/filters/curveFilter.ts`): for every screen pixel it solves the
+  inverse (the near root of `ky·y² + y − t = 0`) and samples the flat ground at that texel's
+  centre, so the pixel art stays crisp. Its filter area reaches above the screen (`curveReach`),
+  where the top corners take their ground from; the map's chunks and the entities are culled with
+  the view widened up by the same amount.
+- **Upright things** (characters, props, items: the `objectLayer`) are not bent: each is moved down
+  by the drop at its feet, rounded to a pixel, so it stands on its tile, upright and sharp, and
+  the depth sort is untouched. The effects drawn over the stage (particles, popups, bark waves,
+  the digestion bubble, the hide rings, the exit label, the shield and pips of a fight, the goal
+  pointer) ask the stage's `CurvedGround.dropAt` and move with the ground under them.
+- **Two strengths**: CURVED (Rx 520, Ry 2600 ground px: a gentle roll at the sides) and GLOBE (Rx
+  220, Ry 1500: a small planet). Numbers in `WORLD_CURVE` (config/display.ts).
+- **Drawing only.** Positions, collisions, sight cones, the camera, the autopilot, the radar and
+  the logic culling stay flat; no random draw is added. With FLAT (the default) nothing is set,
+  moved or culled differently: the pixel locks are identical (`npm run lock -- check`); the
+  `options` capture was recorded again for the new row, and `gz-walk-curved` and
+  `story-3.4-globe` lock the two looks.
+- **The option**: OPTIONS > WORLD: FLAT / CURVED / GLOBE (after ART, in both editions), saved as
+  `Settings.world`; `?world=flat|curved|globe` sets it for one visit without saving (the edition
+  honours it too, like `?art=`); `__sv.world()` says the look and whether the stage on screen is
+  curved. A running stage reads the look at every frame, so the title's park bends as soon as the
+  row changes. The camera of the title, the walk and the story are the same.
+- **WebGL only**: the game's filters need WebGL; with another renderer (a fallback) the WORLD row
+  still cycles and the stages stay flat.
+
+Known approximations, left for the owner's verdict on a phone:
+- The flames of 7.x are upright sprites in the decal layer, so the shader squashes them with the
+  ground near the edges.
+- An effect is moved by the drop at its own point, not at the ground point under it: a popup high
+  above a character near the side of the screen can sit a few px off (up to about 10-15 px at
+  the extreme corners on GLOBE).
+- Tall wall blocks near the sides can show small steps where the ground under them bends.
+- At the top of a map the corners can show the void beyond the map's edge sooner than flat.
+- The shader runs on every pixel of the ground at every frame; check the frame rate on a slow
+  phone before keeping it (`docs/BACKLOG.md`).

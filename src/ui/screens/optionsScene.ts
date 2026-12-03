@@ -1,4 +1,5 @@
 import type { Game } from '../../core/app/game';
+import type { WorldLook } from '../../core/state/settings';
 import { Menu, type MenuItem } from '../widgets/menu';
 import { big, Overlay } from '../widgets/overlay';
 import { C } from '../widgets/retro';
@@ -21,12 +22,20 @@ export interface OptionsActions extends SoundActions, MoreOptions {
   /** ART: the environment art in use (a temporary testing option). */
   newArt: () => boolean;
   toggleArt: () => void;
+  /** WORLD: the stages drawn flat or curved (a trial option). */
+  worldLook: () => WorldLook;
+  cycleWorld: () => void;
   back: () => void;
 }
 
+/** The WORLD row's label for `look`. */
+export function worldLabel(look: WorldLook): string {
+  return look === 'flat' ? 'WORLD: FLAT' : look === 'curved' ? 'WORLD: CURVED' : 'WORLD: GLOBE';
+}
+
 /**
- * OPTIONS from the title: sound on/off, music and sounds levels, CONTROLS, ART; in the full game
- * also the story's text speed, replaying levels and the book (MoreOptions).
+ * OPTIONS from the title: sound on/off, music and sounds levels, CONTROLS, ART, WORLD; in the full
+ * game also the story's text speed, replaying levels and the book (MoreOptions).
  */
 export class OptionsScene extends Overlay {
   private readonly heading = big('OPTIONS', C.yellow, 2);
@@ -58,6 +67,14 @@ export class OptionsScene extends Overlay {
         label: () => (actions.newArt() ? 'ART: NEW (TEST)' : 'ART: CURRENT'),
         action: () => {
           actions.toggleArt();
+          this.menu.refreshLabels();
+        },
+        color: C.cyan,
+      },
+      {
+        label: () => worldLabel(actions.worldLook()),
+        action: () => {
+          actions.cycleWorld();
           this.menu.refreshLabels();
         },
         color: C.cyan,

@@ -27,6 +27,8 @@ async function boot(): Promise<void> {
     step: (n: number) => game.loop.stepNow(n),
     // The environment art in use (OPTIONS > ART / ?art=): bank, decoded zones, warnings.
     art: () => environmentDiagnostics(),
+    // OPTIONS > WORLD / ?world=: the look in use and whether the walk on screen is curved.
+    world: () => ({ look: game.worldLook, curved: flow.current?.world.curve.on ?? false }),
   };
 }
 

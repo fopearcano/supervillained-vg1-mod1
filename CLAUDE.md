@@ -61,11 +61,12 @@ Debug URLs: `?skip=game` (straight into the Green Zone walk, outside the story),
 sub-level), `?auto=1` (the autopilot plays the story; `&skill=0.7&ending=knight|alpha&choice=first|last|random`),
 `?as=sbrimbrulon|bagnaskiz` (the story's scenes played as that dog, in his own costumes),
 `?art=new|current` (the environment art bank this visit starts with, not saved; OPTIONS > ART shows it and still switches),
+`?world=flat|curved|globe` (the curved world this visit starts with, not saved; OPTIONS > WORLD shows it and still switches),
 `?debug=sprites&char=zampano|bagnaskiz|cat|<cast key>`.
 `window.__sv` exposes the game for automation (`__sv.scene()` = top scene, `__sv.top()`,
-`__sv.storyIds()`, `__sv.flow.story.debugPlay(id)`, `__sv.art()` = the art bank in use; a `StoryScene` has `debugState()`,
-`debugSkip()`, `marker(m)`). The Green Zone test edition ignores the debug URLs (`?art=` aside) and
-keeps a smaller `__sv` (`game`, `flow`, `scene()`, `top()`, `step(n)`, `art()`).
+`__sv.storyIds()`, `__sv.flow.story.debugPlay(id)`, `__sv.art()` = the art bank in use, `__sv.world()` = `{ look, curved }`;
+a `StoryScene` has `debugState()`, `debugSkip()`, `marker(m)`). The Green Zone test edition ignores the debug URLs
+(`?art=` and `?world=` aside) and keeps a smaller `__sv` (`game`, `flow`, `scene()`, `top()`, `step(n)`, `art()`, `world()`).
 
 ## Architecture (src/)
 
@@ -99,11 +100,11 @@ the mini-game controllers and `ButtonPicker` are plain classes holding a `root`.
   continue / confirm / pick (Space, Enter, J, X, taps aside). `Input.buttons`' order is the hit order.
 - `core/state/` — `storage.ts` (guarded localStorage), `settings.ts` (sound, the `music` and `sounds`
   levels, text speed, lives, `controls`, `newArt`: OPTIONS > ART, a temporary test option for the
-  environment art bank), `records.ts` (Green Zone bests, coins), `campaignSave.ts` (the campaign in
+  environment art bank, `world`: OPTIONS > WORLD, flat / curved / globe, a trial), `records.ts` (Green Zone bests, coins), `campaignSave.ts` (the campaign in
   localStorage, `migrateV1`, attempts).
 - `core/scene/` — `scene.ts` (the scene stack; a scene's optional `back()` is what the Android Back
   button does on it), `transition.ts` (the glitch transition). `core/render/` — `filters/` (the
-  glitch filters), `text/` (`pixelFont.ts` + `pixelText.ts`: crisp bitmap text with glow/outline).
+  glitch filters; `curveFilter.ts`, the curved world's ground), `text/` (`pixelFont.ts` + `pixelText.ts`: crisp bitmap text with glow/outline).
 - `core/audio/` — `engine.ts` (the AudioEngine: sfx decoded, music streamed), `synth.ts`,
   `patches.ts` (the synthesized sounds), `medievalMusic.ts`, `files.ts` (the recorded audio in the
   repo-root `assets/music` and `assets/sounds`; table in `ASSETS.md`), `storyMusic.ts` (the story's
@@ -115,11 +116,14 @@ the mini-game controllers and `ButtonPicker` are plain classes holding a `root`.
   fallback; the vibrant bank `public/environment-ink-vibrant/` on trial, switched by OPTIONS > ART),
   `placeholders/` (procedural pixel art), `pixelBuffer.ts` (their rasteriser), `titleArt.ts` /
   `titleAnim.ts` (the title portrait: the animated GIF decoded with `ImageDecoder`), `fonts/`.
-- `core/stage/` — `world.ts` (the shared isometric stage: map + renderer + layers + camera +
-  entities, used by the Green Zone and by story stages), `mapRenderer.ts` (chunked ground sprites +
+- `core/stage/` — `world.ts` (the shared isometric stage: map + renderer + layers (`groundLayer`:
+  tiles and decals; `objectLayer`; `fxLayer`) + camera + entities, used by the Green Zone and by
+  story stages), `worldCurve.ts` (OPTIONS > WORLD: bends the ground layer with the `CurveFilter`,
+  moves the upright things and the effects (`CurvedGround.dropAt`) down with it; drawing only,
+  the game stays flat; WebGL only), `mapRenderer.ts` (chunked ground sprites +
   pollution overlays), `camera.ts` (the view is rounded relative to the character it follows).
 - `core/math/` — `projection.ts` (grid↔screen, 8 directions), `depth.ts` (painter's sort,
-  occlusion). `core/util/` — `rng.ts`, `emitter.ts` (typed events), `color.ts`.
+  occlusion), `curve.ts` (the curved world's dome and its inverse, pure). `core/util/` — `rng.ts`, `emitter.ts` (typed events), `color.ts`.
 - `core/flow/` — `walkFlow.ts` (`WalkFlow`: the walk and its screens, shared by both entries: the
   title over the frozen park, OPTIONS, QUIT, briefing, walk ⇄ pause, Level End, Game Over, glitch
   transitions, Back, the pause in the background; protected hooks for the story), `flow.ts` (`Flow

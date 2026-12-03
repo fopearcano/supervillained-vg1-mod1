@@ -84,13 +84,13 @@ export class FightMarks extends Container {
     g.ellipse(ps.x, ps.y, r, r * 0.5).stroke({ width: 2, color: 0x3ff0ff, alpha: barkRing });
   }
 
-  /** The raised shield: a kite in front of him. */
-  drawShield(p: { readonly gx: number; readonly gy: number; readonly facing: Dir8 }): void {
+  /** The raised shield: a kite in front of him, `drop` px lower (the curved world). */
+  drawShield(p: { readonly gx: number; readonly gy: number; readonly facing: Dir8 }, drop = 0): void {
     const g = this.g;
     const f = dirToGridVector(p.facing);
     const s = gridToScreen(p.gx + f.x * 0.42, p.gy + f.y * 0.42);
     const x = s.x;
-    const y = s.y - 14;
+    const y = s.y - 14 + drop;
     g.poly([x - 6, y - 8, x + 6, y - 8, x + 6, y + 1, x, y + 8, x - 6, y + 1]).fill({ color: 0x3050c0, alpha: 0.85 }).stroke({ width: 1, color: 0xffc23a });
     g.rect(x - 0.5, y - 7, 1.5, 12).fill({ color: 0xffffff });
     g.rect(x - 4, y - 4, 8, 1.5).fill({ color: 0xffffff });

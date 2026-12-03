@@ -57,6 +57,11 @@ async function boot(): Promise<void> {
     step: (n: number) => game.loop.stepNow(n),
     // The environment art in use (OPTIONS > ART / ?art=): bank, decoded zones, warnings.
     art: () => environmentDiagnostics(),
+    // OPTIONS > WORLD / ?world=: the look in use and whether the stage on screen is curved.
+    world: () => {
+      const s = (params.get('story') ? game.scenes.top : (flow.current ?? game.scenes.top)) as { world?: { curve: { on: boolean } } | null };
+      return { look: game.worldLook, curved: s.world?.curve.on ?? false };
+    },
     faceToward: (x: number, y: number) => {
       const s = flow.current;
       if (s) s.player.face(dirFromGridVector(x - s.player.gx, y - s.player.gy));

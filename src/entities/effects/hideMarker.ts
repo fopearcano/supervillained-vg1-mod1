@@ -1,6 +1,7 @@
 import { Container, Graphics } from 'pixi.js';
 import { C, DIGESTION } from '../../config';
 import { gridToScreen } from '../../core/math/projection';
+import { FLAT_GROUND, type CurvedGround } from '../../core/math/curve';
 
 interface Pulse {
   x: number;
@@ -19,6 +20,8 @@ export class HideMarker extends Container {
   private readonly g = new Graphics();
   private readonly pulses: Pulse[] = [];
   private timer = 0;
+  /** The curved world (World.curve): each ring is drawn lower by its spot's drop. */
+  ground: CurvedGround = FLAT_GROUND;
 
   constructor() {
     super();
@@ -54,8 +57,9 @@ export class HideMarker extends Container {
       const rx = Math.max(1, DIGESTION.HIDE_RADIUS * 16 * Math.SQRT2 * e);
       const ry = Math.max(1, DIGESTION.HIDE_RADIUS * 8 * Math.SQRT2 * e);
       const alpha = 1 - u * u * u;
-      g.ellipse(p.x, p.y + 1, rx, ry).stroke({ width: w, color: C.black, alpha: alpha * alpha * 0.5 });
-      g.ellipse(p.x, p.y, rx, ry).stroke({ width: w, color: C.hotPink, alpha });
+      const y = p.y + Math.round(this.ground.dropAt(p.x, p.y));
+      g.ellipse(p.x, y + 1, rx, ry).stroke({ width: w, color: C.black, alpha: alpha * alpha * 0.5 });
+      g.ellipse(p.x, y, rx, ry).stroke({ width: w, color: C.hotPink, alpha });
     }
   }
 }

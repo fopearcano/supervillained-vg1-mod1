@@ -3,6 +3,7 @@ import { textures } from '../../core/assets';
 import { spriteName } from '../../core/assets/manifest';
 import { BARK } from '../../config';
 import { DIRS8, type Dir8 } from '../../core/math/projection';
+import { FLAT_GROUND, type CurvedGround } from '../../core/math/curve';
 
 interface Wave {
   sprite: Sprite;
@@ -20,6 +21,8 @@ interface Wave {
  */
 export class BarkWaves extends Container {
   private readonly waves: Wave[] = [];
+  /** The curved world (World.curve): each wave is shown lower by its drop. */
+  ground: CurvedGround = FLAT_GROUND;
 
   /** Three waves from `start` to `end` (screen px), 0.07 s apart, shown from their first update. */
   spawn(dir: Dir8, start: { x: number; y: number }, end: { x: number; y: number }): void {
@@ -46,7 +49,9 @@ export class BarkWaves extends Container {
       if (w.t < 0) continue;
       const u = w.t / w.life;
       w.sprite.visible = true;
-      w.sprite.position.set(Math.round(w.ox + w.dx * u), Math.round(w.oy + w.dy * u));
+      const x = w.ox + w.dx * u;
+      const y = w.oy + w.dy * u;
+      w.sprite.position.set(Math.round(x), Math.round(y + this.ground.dropAt(x, y)));
       w.sprite.scale.set(u < 0.5 ? 1 : 2);
       w.sprite.alpha = u < 0.75 ? 1 : 0.5;
     }

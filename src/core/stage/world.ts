@@ -14,6 +14,8 @@ import { GameMap } from '../../systems/world/map';
 import { MapRenderer } from './mapRenderer';
 import { Ground, PROP_SPRITE, type PropKind } from '../../systems/world/tiles';
 import type { FloorDesign } from '../assets/environment';
+import type { CurveShape } from '../math/curve';
+import { WorldCurve } from './worldCurve';
 
 export interface WorldOptions {
   /** Optional visual floor composition; never changes runtime ground or collision. */
@@ -22,6 +24,11 @@ export interface WorldOptions {
   forest?: boolean;
   /** Player-ready dog skin; the campaign currently selects Zampanò's costumes. */
   playerSkin?: PlayableCharacterKey;
+  /**
+   * OPTIONS > WORLD: the dome the stage is drawn on (read at every frame), null for flat
+   * (`Game.worldCurve`). Without it the stage is flat.
+   */
+  curve?: () => CurveShape | null;
 }
 
 /**
@@ -30,12 +37,16 @@ export interface WorldOptions {
  */
 export class World {
   readonly root = new Container();
+  /** The ground: the map's tiles and the decal layer (what the curved world bends). */
+  readonly groundLayer = new Container();
   readonly decalLayer = new Container();
   readonly objectLayer = new Container();
   readonly fxLayer = new Container();
   readonly map: GameMap;
   readonly mapRenderer: MapRenderer;
   readonly camera = new Camera();
+  /** The curved world (OPTIONS > WORLD): what the effects ask (`dropAt`); flat unless chosen. */
+  readonly curve: WorldCurve;
   readonly entities: Entity[] = [];
   readonly player: Zampano;
   /** Entity the camera follows (default: Zampanò). */
@@ -52,7 +63,9 @@ export class World {
     this.map = new GameMap(level);
     this.mapRenderer = new MapRenderer(this.map, opts.floorDesign);
     this.objectLayer.sortableChildren = true;
-    this.root.addChild(this.mapRenderer.root, this.decalLayer, this.objectLayer, this.fxLayer);
+    this.curve = new WorldCurve(opts.curve ?? (() => null));
+    this.groundLayer.addChild(this.mapRenderer.root, this.decalLayer);
+    this.root.addChild(this.groundLayer, this.objectLayer, this.fxLayer);
 
     for (const p of this.map.props) {
       const sprite = PROP_SPRITE[p.kind];
@@ -160,14 +173,22 @@ export class World {
     this.camera.update(dt, ps.x, ps.y - this.cameraLift, vs.x, vs.y);
   }
 
-  /** Positions the world, culls, depth-sorts and fades occluders. Returns the view rect. */
+  /**
+   * Positions the world, culls, depth-sorts and fades occluders; with the curved world on, also
+   * moves the entities down onto the dome and bends the ground. Returns the view rect.
+   */
   render(alpha: number, frameDt: number): Rect {
+    const target = this.cameraTarget ?? this.player;
+    const anchor = target.screenPoint(alpha);
     // Rounded relative to the followed character, so he does not jitter on screen while he walks.
-    const origin = this.camera.viewOrigin(alpha, (this.cameraTarget ?? this.player).screenPoint(alpha));
+    const origin = this.camera.viewOrigin(alpha, anchor);
     this.root.position.set(-origin.x, -origin.y);
     const view: Rect = { x: origin.x, y: origin.y, w: this.camera.viewW, h: this.camera.viewH };
-    this.mapRenderer.update(frameDt, view);
-    const cullView: Rect = { x: view.x - 24, y: view.y - 24, w: view.w + 48, h: view.h + 72 };
+    // The curved world pulls the ground into view from `reach` px above it (0 while flat). Held
+    // at his feet as `sync` will place them, so he stays put.
+    const reach = this.curve.begin(view, { x: Math.round(anchor.x), y: Math.round(anchor.y) + target.z });
+    this.mapRenderer.update(frameDt, reach ? { x: view.x, y: view.y - reach, w: view.w, h: view.h + reach } : view);
+    const cullView: Rect = { x: view.x - 24, y: view.y - 24 - reach, w: view.w + 48, h: view.h + 72 + reach };
     const visible: Entity[] = [];
     const playerRect = this.player.screenRect();
     for (const e of this.entities) {
@@ -187,6 +208,11 @@ export class World {
       const v = visible[k]!;
       if (v.zIndex !== k) v.zIndex = k;
     }
+    if (this.curve.on) {
+      // Upright and crisp: each one moved down by the dome's drop at its feet (its anchor, below z).
+      for (const e of visible) e.position.y += Math.round(this.curve.dropAt(e.position.x, e.position.y + e.z));
+      this.curve.bend(this.groundLayer, view, reach, this.root.toGlobal({ x: view.x + view.w / 2, y: view.y + view.h / 2 }));
+    } else this.curve.bend(this.groundLayer, view, 0, view);
     return view;
   }
 
@@ -203,5 +229,6 @@ export class World {
   destroy(): void {
     for (const e of this.entities) e.alive = false;
     this.root.destroy({ children: true });
+    this.curve.destroy();
   }
 }

@@ -1,6 +1,7 @@
 import { Container, Sprite } from 'pixi.js';
 import { textures } from '../../core/assets';
 import type { Rect } from '../../core/math/depth';
+import { FLAT_GROUND, type CurvedGround } from '../../core/math/curve';
 import { spriteName, type SpriteKey } from '../../core/assets/manifest';
 import { PixelText, type PixelTextStyle } from '../../core/render/text/pixelText';
 
@@ -35,6 +36,8 @@ export class Popups extends Container {
    * still read in full.
    */
   keepIn: Rect | null = null;
+  /** The curved world (World.curve): each popup is shown lower by its drop (then kept in view). */
+  ground: CurvedGround = FLAT_GROUND;
   private readonly live: Popup[] = [];
   private readonly textPool = new Map<string, PixelText[]>();
 
@@ -105,7 +108,7 @@ export class Popups extends Container {
       p.y += p.vy * dt;
       p.vy *= Math.exp(-2.2 * dt);
       let px = p.x;
-      let py = p.y;
+      let py = p.y + this.ground.dropAt(p.x, p.y);
       const r = this.keepIn;
       if (p.keep && r) {
         // Origin is bottom-centre: keep the whole box between the sides and below the top.

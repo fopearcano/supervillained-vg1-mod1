@@ -462,6 +462,57 @@ async function menuChecks(page) {
     `OPTIONS > ART: CURRENT goes back to the current art, title included (${JSON.stringify(artBack)})`,
   );
 
+  // OPTIONS > WORLD (a trial): FLAT, CURVED, GLOBE in turn, saved; the stage on screen (the
+  // title's park) is bent at once, nothing is built again; ?world= picks a look for one visit.
+  const worldNow = () =>
+    page.evaluate(() => ({
+      row: window.__sv.top().menu?.rows[8]?.text.content.map((s) => s.text).join('') ?? null,
+      saved: JSON.parse(localStorage.getItem('supervillained:settings') ?? 'null')?.world,
+      ...window.__sv.world(),
+    }));
+  await page.evaluate(() => window.__sv.top().actions.options());
+  await wait(500);
+  await page.evaluate(() => {
+    window.__backdrop = window.__sv.flow.current;
+  });
+  await press('ArrowDown', 8); // ... ART, WORLD
+  const worlds = [];
+  for (let k = 0; k < 3; k++) {
+    await press('Enter');
+    await wait(300);
+    worlds.push(await worldNow());
+  }
+  check(
+    worlds.map((w) => `${w.row}|${w.saved}|${w.look}|${w.curved}`).join(' ') ===
+      'WORLD: CURVED|curved|curved|true WORLD: GLOBE|globe|globe|true WORLD: FLAT|flat|flat|false',
+    `OPTIONS > WORLD cycles FLAT, CURVED, GLOBE, saves each and bends the stage on screen (${JSON.stringify(worlds)})`,
+  );
+  await press('Escape');
+  await wait(900);
+  check(
+    (await page.evaluate(() => window.__sv.top().constructor.name === 'TitleScene' && window.__sv.flow.current === window.__backdrop)),
+    'leaving OPTIONS after WORLD does not build the title again',
+  );
+  const worldContext = await page.context().browser().newContext({ storageState: await page.context().storageState() });
+  const visit = async (query, ready) => {
+    const p = await worldContext.newPage();
+    const errors = [];
+    p.on('pageerror', (e) => errors.push(e.message));
+    await p.goto(`http://127.0.0.1:${PORT}/${query}`);
+    await p.waitForFunction(ready, null, { timeout: 30000 });
+    await wait(1200);
+    const seen = await p.evaluate(() => ({ ...window.__sv.world(), saved: JSON.parse(localStorage.getItem('supervillained:settings') ?? 'null')?.world }));
+    await p.close();
+    return { ...seen, errors };
+  };
+  const walkGlobe = await visit('?skip=game&world=globe', () => window.__sv?.scene()?.world);
+  const storyCurved = await visit('?story=3.4&world=curved', () => window.__sv?.scene()?.world);
+  const titleFlat = await visit('', () => window.__sv?.top()?.constructor.name === 'TitleScene');
+  await worldContext.close();
+  check(walkGlobe.look === 'globe' && walkGlobe.curved && walkGlobe.saved === 'flat' && !walkGlobe.errors.length, `?world=globe bends the Green Zone walk for that visit only (${JSON.stringify(walkGlobe)})`);
+  check(storyCurved.look === 'curved' && storyCurved.curved && !storyCurved.errors.length, `?world=curved bends a story stage (${JSON.stringify(storyCurved)})`);
+  check(titleFlat.look === 'flat' && !titleFlat.curved, `without ?world= the saved FLAT is back (${JSON.stringify(titleFlat)})`);
+
   // The story menu's level list: Escape and Back return to the story menu, once.
   await page.evaluate(() => window.__sv.flow.story.openMenu());
   await wait(600);
