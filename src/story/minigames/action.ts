@@ -160,8 +160,8 @@ export class LaddersGame extends MiniGame {
     return this.rung >= this.rungs ? 'won' : 'running';
   }
 
-  private heroSkin(ctx: StoryScene): string {
-    return dreamSkin(ctx.state);
+  private heroSkin(_ctx: StoryScene): string {
+    return dreamSkin();
   }
 
   /** Autopilot: climb at a human tapping rate, dodge to a clear ladder, wait out the axe-men. */

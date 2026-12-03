@@ -32,7 +32,7 @@ const SHOTS = process.env.SMOKE_SHOTS ?? '';
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /** Text only the story has: none of it may be in the edition's build. */
-const STORY_TEXT = ['THE GATE IS RIGHT HERE', 'VILLEHARDOUIN', 'CONSTANTINOPLE', 'MERAVIGLIA', 'NIKETAS', 'FULK'];
+const STORY_TEXT = ['THE GATE IS RIGHT HERE', 'VILLEHARDOUIN', 'CONSTANTINOPLE', 'WONDERS BOOK', 'NIKETAS', 'FULK'];
 /** The only music the edition ships (the title's and the walk's). */
 const MUSIC = ['greenzone-music', 'intro-music'];
 

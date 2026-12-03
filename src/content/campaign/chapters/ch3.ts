@@ -34,7 +34,7 @@ export const CH3: ChapterDef = {
       id: '3.1',
       title: 'Look at those ships',
       happens:
-        'WALK THE QUAY BEHIND SBRIMBRULON WHILE THE HARBOR BELL CLANGS LIKE THE BOWL AT HOME. LOOK AT THE GREAT SHIPS, THE GALLEYS AND THE TRANSPORTS WITH A DOOR IN THEIR SIDE FOR THE HORSES: MERAVIGLIA, THE BOOK OF MARVELS, OPENS. THEN TURN AROUND AND COUNT THE EMPTY BERTHS.',
+        'WALK THE QUAY BEHIND SBRIMBRULON WHILE THE HARBOR BELL CLANGS LIKE THE BOWL AT HOME. LOOK AT THE GREAT SHIPS, THE GALLEYS AND THE TRANSPORTS WITH A DOOR IN THEIR SIDE FOR THE HORSES: THE WONDERS BOOK OPENS. THEN TURN AROUND AND COUNT THE EMPTY BERTHS.',
       source:
         "CLARI XI (MUNRO): FAR FEWER CAME THAN THE FLEET WAS BUILT FOR (HIS FIGURE, ABOUT 1,000 KNIGHTS, IS A CLAIM; THE TREATY WAS FOR 4,500, VILLEHARDOUIN PP. 6-7). CLARI 13: EACH HIGH MAN HAS 'HIS OWN TRANSPORT TO CARRY HIS HORSES'. VILLEHARDOUIN PP. 13-16: MANY SAILED FROM OTHER PORTS. THE DOOR IN THE TRANSPORT'S SIDE AND THE BELL THAT CLANGS LIKE THE BOWL ARE ADAPTATION.",
       script: () => [
@@ -64,14 +64,14 @@ export const CH3: ChapterDef = {
           objective: 'LOOK AT THE SHIPS',
           action: 'LOOK',
           pickups: [
-            { at: '1', kind: 'marvel', label: 'THE HORSE TRANSPORTS', text: 'THE UISSIERS. A DOOR IN THE SIDE. THE HORSES WALK IN; ONE DAY THE KNIGHTS WILL RIDE OUT OF IT', effects: { marvel: 'THE HORSE TRANSPORTS', commozione: 3 } },
-            { at: '2', kind: 'marvel', label: 'THE GALLEYS', text: 'LONG, LOW AND ALL OARS', effects: { marvel: 'THE GALLEYS', commozione: 3 } },
-            { at: '3', kind: 'marvel', label: 'THE GREAT SHIPS', text: 'TALLER THAN THE CHURCH AT HOME', effects: { marvel: 'THE GREAT SHIPS', commozione: 3 } },
+            { at: '1', kind: 'marvel', label: 'THE HORSE TRANSPORTS', text: 'THE UISSIERS. A DOOR IN THE SIDE. THE HORSES WALK IN; ONE DAY THE KNIGHTS WILL RIDE OUT OF IT', effects: { marvel: 'THE HORSE TRANSPORTS', sentiment: 3 } },
+            { at: '2', kind: 'marvel', label: 'THE GALLEYS', text: 'LONG, LOW AND ALL OARS', effects: { marvel: 'THE GALLEYS', sentiment: 3 } },
+            { at: '3', kind: 'marvel', label: 'THE GREAT SHIPS', text: 'TALLER THAN THE CHURCH AT HOME', effects: { marvel: 'THE GREAT SHIPS', sentiment: 3 } },
           ],
           onAction: (ctx) => ctx.say('OOOH.', { x: ctx.player.gx, y: ctx.player.gy }, C.yellow),
         }),
-        fx({ item: 'MERAVIGLIA, THE BOOK OF MARVELS' }),
-        card('MERAVIGLIA', 'HIS BOOK OF MARVELS IS OPEN. EVERYTHING HE LOOKS AT GOES IN.', { color: C.yellow, seconds: 2.2 }),
+        fx({ item: 'THE WONDERS BOOK' }),
+        card('WONDERS BOOK', 'HIS BOOK OF MARVELS IS OPEN. EVERYTHING HE LOOKS AT GOES IN.', { color: C.yellow, seconds: 2.2 }),
         say('sbrimbrulon', 'NOW TURN AROUND. COUNT THE EMPTY BERTHS.'),
         walk({
           objective: 'COUNT THE EMPTY BERTHS',
@@ -149,7 +149,7 @@ export const CH3: ChapterDef = {
             actText: '(HE KNEELS AND WEEPS) PITY FOR JERUSALEM, IN THRALL TO THE TURKS!',
             need: 2,
             onGood: (ctx, _w, n) => {
-              ctx.apply({ commozione: 5 });
+              ctx.apply({ sentiment: 5 });
               if (n === 1) {
                 moved = 1;
                 const v = ctx.actor('v0');

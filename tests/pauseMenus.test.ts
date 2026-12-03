@@ -92,11 +92,11 @@ describe("the Green Zone walk's pause", () => {
 
 describe('the story pause', () => {
   it('with SKIP SCENE (DEV.SKIP_SCENE on): the order the scripts rely on', () => {
-    expect(labels(storyPause(() => {}))).toEqual(['RESUME', 'RESTART SCENE', 'SKIP SCENE', 'MERAVIGLIA BOOK', 'SOUND: ON', 'TEXT: NORMAL', 'CONTROLS', 'QUIT TO TITLE']);
+    expect(labels(storyPause(() => {}))).toEqual(['RESUME', 'RESTART SCENE', 'SKIP SCENE', 'WONDERS BOOK', 'SOUND: ON', 'TEXT: NORMAL', 'CONTROLS', 'QUIT TO TITLE']);
   });
 
   it('without it (the final release): no SKIP SCENE row', () => {
-    expect(labels(storyPause())).toEqual(['RESUME', 'RESTART SCENE', 'MERAVIGLIA BOOK', 'SOUND: ON', 'TEXT: NORMAL', 'CONTROLS', 'QUIT TO TITLE']);
+    expect(labels(storyPause())).toEqual(['RESUME', 'RESTART SCENE', 'WONDERS BOOK', 'SOUND: ON', 'TEXT: NORMAL', 'CONTROLS', 'QUIT TO TITLE']);
   });
 });
 

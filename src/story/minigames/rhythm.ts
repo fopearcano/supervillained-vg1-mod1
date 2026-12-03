@@ -93,7 +93,7 @@ export class RhythmGame extends MiniGame {
       this.feedbackText = this.o.mode === 'choice' ? 'THEY WEEP BACK!' : (this.o.hit ?? 'ON THE BEAT!');
       ctx.game.audio.play(this.o.mode === 'choice' ? 'star' : 'treat');
       this.view.showTear(this.hits);
-      if (this.o.mode === 'choice') ctx.apply({ commozione: STORY.WEEP_HIT });
+      if (this.o.mode === 'choice') ctx.apply({ sentiment: STORY.WEEP_HIT });
     } else {
       this.feedbackText = this.o.mode === 'choice' ? 'TOO DRY' : (this.o.miss ?? 'OFF BEAT');
       ctx.game.audio.play('empty');

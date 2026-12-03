@@ -107,7 +107,7 @@ export class Zampano extends Entity {
     this.cullBox = { x: -15, y: -32, w: 30, h: 35 };
   }
 
-  /** Swaps the costume (plain, rag cross, knight). */
+  /** Swaps the costume (plain, knight). */
   setSkin(skin: CharacterKey): void {
     this.animator.key = skin;
     this.animator.play(this.animator.anim, this.facing, true);

@@ -1,5 +1,5 @@
 /**
- * 8.2 "What he can tell": each marvel of the dream is furniture of the study, borrowed (Meraviglia,
+ * 8.2 "What he can tell": each marvel of the dream is furniture of the study, borrowed (Wonders Book,
  * the book of impressions). Nothing comes back from the dream; the dream took these from home.
  * Pure data so it can be tested.
  */

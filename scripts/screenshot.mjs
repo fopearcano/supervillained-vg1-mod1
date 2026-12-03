@@ -155,11 +155,11 @@ const SCENARIOS = {
     const state = {
       version: 2,
       completed: ['1.0', '1.1', '1.2', '1.3', '1.4', '1.5', '2.1', '2.2', '2.3', '3.1', '3.2', '3.3', '3.4', '4.1', '4.2', '4.3'],
-      meters: { commozione: 6, supervillain: 30, grace: 75, standing: 50 },
+      meters: { sentiment: 6, supervillained: 30, grace: 75, standing: 50 },
       flags: {},
       book: {
         marvels: ['THE HORSE TRANSPORTS', 'THE GALLEYS', 'THE GREAT SHIPS', 'THE FLEET LEAVING VENICE'],
-        items: ['MERAVIGLIA'],
+        items: ['WONDERS BOOK'],
         values: [],
         remembered: ['THERE WAS A SHIP, AND IT WAS SINGING.'],
         shards: ['A FLEET BOUGHT ON CREDIT'],
@@ -195,7 +195,7 @@ const SCENARIOS = {
     await page.keyboard.press('Enter');
     await wait(1400);
     await page.screenshot({ path: `${OUT}/p-chapter.png` });
-    // 5.1 with little Commozione: speaking up is locked.
+    // 5.1 with little Sentiment: speaking up is locked.
     await page.evaluate(() => window.__sv.flow.story.debugPlay('5.1'));
     await wait(300);
     await skipTo(page, 'AskStep');
@@ -258,7 +258,7 @@ const SCENARIOS = {
     const story = {
       version: 2,
       completed: ids,
-      meters: { commozione: 45, supervillain: 100, grace: 59, standing: 55 },
+      meters: { sentiment: 45, supervillained: 100, grace: 59, standing: 55 },
       flags: {},
       book: { marvels: ['a', 'b', 'c', 'd', 'e'], items: ['x', 'y'], values: ['v1', 'v2', 'v3'], remembered: [], shards: ['s'] },
       abilities: ['cross', 'knight'],
@@ -289,7 +289,7 @@ const SCENARIOS = {
     const v1 = {
       version: 1,
       completed: ['1.0', '1.1', '1.2', '1.3', '1.4', '1.5', '2.1', '2.2', '2.3', '2.4', '2.5', '3.1'],
-      meters: { commozione: 45, supervillain: 60, grace: 50, standing: 55 },
+      meters: { sentiment: 45, supervillained: 60, grace: 50, standing: 55 },
       flags: { pawOffered: true },
       book: { marvels: ['THE DROMONS'], items: ['A RELIC'], values: ['Forms matter'], remembered: [], shards: ['A FLEET BOUGHT ON CREDIT'] },
       abilities: ['cross', 'knight', 'sermon'],

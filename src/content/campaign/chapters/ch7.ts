@@ -1,4 +1,5 @@
 import { STORY } from '../../../config';
+import type { CharacterKey } from '../../../core/assets/manifest';
 import type { Point } from '../../../entities/actor';
 import type { PropEntity } from '../../../entities/prop';
 import { carry, dropCarried } from '../../../story/steps/carry';
@@ -11,10 +12,11 @@ import { stage } from '../../../story/steps/stage';
 import type { StoryScene } from '../../../story/engine/storyScene';
 import { walk } from '../../../story/walk/walkStep';
 import { C } from '../../../ui/widgets/retro';
-import { spend } from '../../../systems/campaign/rules';
+import { canLeaveDream, dreamShortfall, spend } from '../../../systems/campaign/rules';
+import type { Step } from '../../../story/engine/step';
 import { CHAPTER_TITLES } from '../titles';
 import type { ChapterDef } from '../types';
-import { followLeader, lullWalk, placeObject, sounder } from './helpers';
+import { followLeader, lullWalk, placeObject, sounder, walkableNear } from './helpers';
 
 /** 7.3: progress along the march, from the start toward the walls. */
 function along(p: Point, start: Point, f: Point): number {
@@ -33,6 +35,45 @@ const DOORWAY = '9';
  * assaults (Aleaume's breach); the sack and the unequal distribution. Clari's wonder and
  * complaint meet Niketas Choniates's account of the same streets (docs/STORY.md, chapter 7).
  */
+/** The shadows the dream sends at him while it holds him (the end of 7.9), one set per trial. */
+const HOLD_TRIALS: ReadonlyArray<{ foes: Array<{ name: string; who: CharacterKey }>; lines: string[] }> = [
+  { foes: [{ name: 'h1', who: 'jack' }, { name: 'h2', who: 'knight' }, { name: 'h3', who: 'knight' }], lines: ['GO ON, WAKE UP THEN!', 'HE STAYED!', 'NOT WORTH IT!'] },
+  { foes: [{ name: 'h1', who: 'bagnaskizEmperor' }, { name: 'h2', who: 'varangian' }, { name: 'h3', who: 'varangian' }], lines: ['THE LITTLE ONE STANDS!', 'ENOUGH!', 'LET HIM GO HOME!'] },
+  { foes: [{ name: 'h1', who: 'watson' }, { name: 'h2', who: 'jack' }, { name: 'h3', who: 'knight' }], lines: ['OOPS, MAN!', 'ALL RIGHT! ALL RIGHT!', 'MAD DOG!'] },
+];
+
+/**
+ * The end of the dream (7.9): he cannot wake below STORY.SUPERVILLAINED.EXIT. Short of it, the
+ * dream holds him: shadows of the band and the emperor come at him (a fight, non-lethal), and each
+ * one he stands up to gives TRIAL_GAIN Supervillained, until he has enough to leave (ADAPTATION).
+ */
+function dreamHold(trial = 0): Step {
+  return call((ctx) => {
+    if (canLeaveDream(ctx.state)) return;
+    const t = HOLD_TRIALS[trial % HOLD_TRIALS.length]!;
+    const p = ctx.player;
+    const ring = [{ x: 2.6, y: -0.8 }, { x: -2.4, y: 1.4 }, { x: 0.6, y: 2.8 }];
+    ctx.insert([
+      sound('glitch'),
+      card(
+        trial === 0 ? 'THE DREAM HOLDS HIM' : 'NOT YET',
+        `HE CANNOT WAKE UP YET. SUPERVILLAINED ${ctx.state.meters.supervillained}: ${dreamShortfall(ctx.state)} SHORT OF ${STORY.SUPERVILLAINED.EXIT}. WHAT HE IS AFRAID OF COMES TO MEET HIM. STAND.`,
+        { color: '#b070ff', seconds: 3, dim: 0.85, flash: trial === 0 },
+      ),
+      call((c) => t.foes.forEach((f, k) => c.addActor(f.name, f.who, walkableNear(c, { x: p.gx + ring[k]!.x, y: p.gy + ring[k]!.y }), { kind: 'idle', face: 'player' }))),
+      walk({
+        objective: 'FACE THEM. DO NOT RUN',
+        fight: { foes: t.foes.map((f) => f.name), hp: 2, speed: 1.2, routLines: t.lines },
+      }),
+      call((c) => {
+        for (const f of t.foes) c.removeActor(f.name);
+        c.apply({ supervillained: STORY.SUPERVILLAINED.TRIAL_GAIN });
+      }),
+      dreamHold(trial + 1),
+    ]);
+  });
+}
+
 export const CH7: ChapterDef = {
   number: 7,
   title: CHAPTER_TITLES[6],
@@ -61,9 +102,9 @@ export const CH7: ChapterDef = {
           objective: 'LOOK FROM THE CAMP TOWARDS THE DOMES',
           action: 'LOOK',
           pickups: [
-            { at: '7', kind: 'marvel', label: 'THE GREAT WALLS', text: 'TOWER AFTER TOWER, AS FAR AS THE SEA', effects: { marvel: 'THE GREAT WALLS', commozione: 3 } },
-            { at: '3', kind: 'marvel', label: 'THE CITY OF ROOFS', text: 'EVERY ROOF IS FULL OF PEOPLE STARING BACK', effects: { marvel: 'THE CITY OF ROOFS', commozione: 3 } },
-            { at: '4', kind: 'marvel', label: 'THE GOLDEN DOMES', text: 'THEY SHINE EVEN WHEN THE SUN DOES NOT', effects: { marvel: 'THE GOLDEN DOMES', commozione: 3 } },
+            { at: '7', kind: 'marvel', label: 'THE GREAT WALLS', text: 'TOWER AFTER TOWER, AS FAR AS THE SEA', effects: { marvel: 'THE GREAT WALLS', sentiment: 3 } },
+            { at: '3', kind: 'marvel', label: 'THE CITY OF ROOFS', text: 'EVERY ROOF IS FULL OF PEOPLE STARING BACK', effects: { marvel: 'THE CITY OF ROOFS', sentiment: 3 } },
+            { at: '4', kind: 'marvel', label: 'THE GOLDEN DOMES', text: 'THEY SHINE EVEN WHEN THE SUN DOES NOT', effects: { marvel: 'THE GOLDEN DOMES', sentiment: 3 } },
           ],
           onAction: (ctx) => ctx.say('OOOH.', { x: ctx.player.gx, y: ctx.player.gy }, C.yellow),
         }),
@@ -71,7 +112,7 @@ export const CH7: ChapterDef = {
         say('niketas', 'THE BEGINNING OF JULY, IN THE YEAR 6711 SINCE THE CREATION OF THE WORLD. FROM OUR ROOFS THEY LOOK LIKE A FAIR THAT HAS LOST ITS WAY.'),
         say('niketas', 'THOSE OF THE WEST. LATINS. BARBARIANS WITH SHAVEN CHEEKS, SO THEY ALL LOOK YOUNG. WHO ARE THEY BRINGING US?'),
         say('voice', 'ROW THE YOUNG ALEXIOS ALONG THE WALLS. HIS SUBJECTS WILL RECOGNIZE HIM.'),
-        mini(() => new TugGame({ objective: 'ROW THE YOUNG ALEXIOS ALONG THE WALLS', label: 'ROW! (TAP)', friend: 'prince' }), { lost: { commozione: 3 } }),
+        mini(() => new TugGame({ objective: 'ROW THE YOUNG ALEXIOS ALONG THE WALLS', label: 'ROW! (TAP)', friend: 'prince' }), { lost: { sentiment: 3 } }),
         say('niketas', 'WHO IS THAT BOY? WE ROMANS HAVE AN EMPEROR.'),
         card('NOBODY KNOWS HIM', 'NO AMOUNT OF ROWING WILL MAKE HIM WELCOME', { color: C.red, seconds: 2.4 }),
         say('zampano', 'THERE WAS A PRINCE, AND NOBODY HAD EVER SEEN HIM.', { remembered: true }),
@@ -150,7 +191,7 @@ export const CH7: ChapterDef = {
       id: '7.3',
       title: 'Stay beside Pierre',
       happens:
-        "BAGNASKIZ WEARS THE FACE OF THE EMPEROR ALEXIOS III. THE COUNT OF FLANDERS TURNS BACK. PIERRE AND THE COUNT OF SAINT-POL GO ON AT A WALK, AND EVEN THE COOKS COME OUT WITH POTS AND PESTLES. HOLD LEVEL WITH PIERRE'S SHOULDER. HIGH ON THE WALLS A WOMAN WITH SANTINA'S FACE IS WATCHING; THE WIND TAKES WHAT SHE SAYS. THE EMPEROR TURNS FOR THE CITY. NOBODY STRIKES A BLOW.",
+        "BAGNASKIZ WEARS THE FACE OF THE EMPEROR ALEXIOS III. THE COUNT OF FLANDERS TURNS BACK. PIERRE AND THE COUNT OF SAINT-POL GO ON AT A WALK, AND EVEN THE COOKS COME OUT WITH POTS AND PESTLES. HOLD LEVEL WITH PIERRE'S SHOULDER. HIGH ON THE WALLS A WOMAN WITH SANTINA'S FACE IS WATCHING; THE WIND TAKES WHAT SHE SAYS, ALL BUT SOMETHING ABOUT A RED BALL. THE EMPEROR TURNS FOR THE CITY. NOBODY STRIKES A BLOW.",
       source:
         "CLARI 45-48 (DEREMILITARI): PETER OF AMIENS AND THE COUNT OF SAINT-POL IN THE SECOND BATTALION; GROOMS AND COOKS ARMED WITH 'COPPER POTS AND WITH PESTLES'; FLANDERS TURNS BACK, SAINT-POL AND PETER WILL NOT 'TURN BACK ONE STEP'; THE LADIES AT THE PALACE WINDOWS SAY 'IT SEEMED AS IF OUR WARRIORS WERE ANGELS' (47); FLANDERS SPURS ON AND RIDES BESIDE THEM (48). VILLEHARDOUIN PP. 43-45: ALEXIOS III RETIRES WITHOUT ATTACKING. THE WINDOW AND SANTINA'S FACE ARE ADAPTATION; THE OLD SOISSONS LINE IS REMOVED.",
       script: () => {
@@ -160,6 +201,8 @@ export const CH7: ChapterDef = {
         let rejoined = false;
         let pots = false;
         let windowT = 1.5;
+        let windowLine = -1;
+        const WINDOW_LINES = ['(...THE WIND TAKES HER WORDS...)', '(...SOMETHING ABOUT A RED BALL...)', '(...THE WIND TAKES HER WORDS...)', '(...NOTHING MEANS ANYTHING...)'];
         const reset = (ctx: StoryScene) => {
           const s0 = ctx.marker('S');
           ctx.player.setPosition(s0.x, s0.y);
@@ -229,7 +272,9 @@ export const CH7: ChapterDef = {
               windowT -= dt;
               if (windowT <= 0 && done > 0.25) {
                 windowT = 2.2;
-                ctx.say('(...THE WIND TAKES HER WORDS...)', { x: 13.5, y: 7.5 }, '#c8a0ff');
+                // Every other gust leaves a scrap: what he did with her ball (1.4) is still with him.
+                windowLine = (windowLine + 1) % WINDOW_LINES.length;
+                ctx.say(WINDOW_LINES[windowLine]!, { x: 13.5, y: 7.5 }, '#c8a0ff');
               }
               if (nerve <= 0) {
                 ctx.metrics.nerveBroken++;
@@ -243,7 +288,7 @@ export const CH7: ChapterDef = {
             ctx.actor('emperor').setBehavior({ kind: 'goto', to: { x: ctx.marker('9').x, y: ctx.marker('9').y - 2 }, speed: 2.2 });
             ctx.actor('v1').setBehavior({ kind: 'goto', to: { x: ctx.marker('8').x, y: ctx.marker('8').y - 2 }, speed: 2 });
             ctx.actor('v2').setBehavior({ kind: 'goto', to: { x: ctx.marker('7').x, y: ctx.marker('7').y - 2 }, speed: 2 });
-            ctx.apply({ supervillain: 15, value: 'Physical courage', flags: { vanguard: true } });
+            ctx.apply({ supervillained: 15, value: 'Physical courage', flags: { vanguard: true } });
           }),
           card('THE EMPEROR TURNS FOR THE CITY', 'NOBODY STRIKES A BLOW', { color: C.cyan, seconds: 2.4 }),
           say('zampano', 'THERE WERE A LOT OF THEM, AND THEY WERE SHOUTING.'),
@@ -274,10 +319,10 @@ export const CH7: ChapterDef = {
           objective: 'VISIT THE CITY. LOOK AT EVERYTHING',
           action: 'LOOK',
           pickups: [
-            { at: '8', kind: 'marvel', label: "THE PALACE OF THE LION'S MOUTH", text: 'A PALACE BY THE SEA, WITH MORE ROOMS THAN THE CAMP HAS TENTS', effects: { marvel: "THE PALACE OF THE LION'S MOUTH", commozione: 3 } },
-            { at: HERCULES, kind: 'marvel', label: 'THE BRONZE HERCULES', text: 'A BRONZE GIANT IN A LION SKIN, TIRED, LEANING ON NOTHING', effects: { marvel: 'THE BRONZE HERCULES', commozione: 3 } },
-            { at: COLUMN, kind: 'marvel', label: 'THE CARVED COLUMN', text: 'SHIPS, LADDERS, LITTLE MEN CLIMBING. NOBODY CAN SAY WHAT IT MEANS', effects: { marvel: 'THE CARVED COLUMN', commozione: 3 } },
-            { at: { x: 4.5, y: 20.5 }, kind: 'marvel', label: "NIKETAS'S COURTYARD", text: 'A LAMP, A FIG TREE, AND A PURPLE CUSHION EXACTLY LIKE THE ONE AT HOME', effects: { marvel: 'A LAMP IN A COURTYARD', commozione: 4 } },
+            { at: '8', kind: 'marvel', label: "THE PALACE OF THE LION'S MOUTH", text: 'A PALACE BY THE SEA, WITH MORE ROOMS THAN THE CAMP HAS TENTS', effects: { marvel: "THE PALACE OF THE LION'S MOUTH", sentiment: 3 } },
+            { at: HERCULES, kind: 'marvel', label: 'THE BRONZE HERCULES', text: 'A BRONZE GIANT IN A LION SKIN, TIRED, LEANING ON NOTHING', effects: { marvel: 'THE BRONZE HERCULES', sentiment: 3 } },
+            { at: COLUMN, kind: 'marvel', label: 'THE CARVED COLUMN', text: 'SHIPS, LADDERS, LITTLE MEN CLIMBING. NOBODY CAN SAY WHAT IT MEANS', effects: { marvel: 'THE CARVED COLUMN', sentiment: 3 } },
+            { at: { x: 4.5, y: 20.5 }, kind: 'marvel', label: "NIKETAS'S COURTYARD", text: 'A LAMP, A FIG TREE, AND A PURPLE CUSHION EXACTLY LIKE THE ONE AT HOME', effects: { marvel: 'A LAMP IN A COURTYARD', sentiment: 4 } },
           ],
           onAction: (ctx) => ctx.say('OOOH.', { x: ctx.player.gx, y: ctx.player.gy }, C.yellow),
         }),
@@ -404,7 +449,7 @@ export const CH7: ChapterDef = {
           card('SUNDAY', 'THE BISHOPS ABSOLVE THE HOST AND SEND THE WOMEN AWAY FROM THE CAMP', { color: '#f0d8a0', seconds: 2.4 }),
           card('MONDAY', "PIERRE'S MEN HACK A HOLE IN A WALLED-UP GATE. ON THE OTHER SIDE, A CROWD. NOBODY DARES GO IN.", { color: C.yellow, seconds: 2.6 }),
           say('confusione', 'I DARE. ON HANDS AND FEET.'),
-          mini(() => new TugGame(), { lost: { commozione: 6 } }),
+          mini(() => new TugGame(), { lost: { sentiment: 6 } }),
           call((ctx) => ctx.actor('conf').setBehavior({ kind: 'goto', to: ctx.marker('2'), speed: 2.6 })),
           say('zampano', 'I HAD HIS FOOT. I HAD IT.'),
           branch(
@@ -426,7 +471,7 @@ export const CH7: ChapterDef = {
               }),
             ],
           ),
-          fx({ supervillain: 10, value: 'Comradeship', flags: { followed: true } }),
+          fx({ supervillained: 10, value: 'Comradeship', flags: { followed: true } }),
           card('WITHIN THE WALL', 'ALEAUME WAITS FOR HIM. BEHIND THEM, A GATE IS BROKEN OPEN.', { color: C.cyan, seconds: 2.2 }),
           card('THAT NIGHT', 'MOURTZOUPHLOS FLEES THE CITY', { color: '#c070f0', seconds: 2 }),
           say('zampano', 'THERE WAS A HOLE, AND MY BROTHER WAS IN IT. HE IS NOT MY BROTHER.', { remembered: true }),
@@ -450,8 +495,8 @@ export const CH7: ChapterDef = {
             objective: 'FILL THE BOOK OF MARVELS',
             action: 'LOOK',
             pickups: [
-              { at: '0', kind: 'marvel', label: 'THE GREAT CHURCH', text: 'A DOME LIKE THE SKY, HUNG ON NOTHING', effects: { marvel: 'THE GREAT CHURCH', commozione: 5 } },
-              { at: '7', kind: 'marvel', label: 'THE HIPPODROME', text: 'TIERS OF SEATS, AND BRONZE FIGURES EVERYWHERE', effects: { marvel: 'THE HIPPODROME', commozione: 5 } },
+              { at: '0', kind: 'marvel', label: 'THE GREAT CHURCH', text: 'A DOME LIKE THE SKY, HUNG ON NOTHING', effects: { marvel: 'THE GREAT CHURCH', sentiment: 5 } },
+              { at: '7', kind: 'marvel', label: 'THE HIPPODROME', text: 'TIERS OF SEATS, AND BRONZE FIGURES EVERYWHERE', effects: { marvel: 'THE HIPPODROME', sentiment: 5 } },
             ],
             onAction: (ctx) => ctx.say('MERVEILLE!', { x: ctx.player.gx, y: ctx.player.gy }, C.yellow),
           }),
@@ -484,10 +529,10 @@ export const CH7: ChapterDef = {
             need: 1,
             pilotActs: (p) => p.policy.ending === 'knight',
             onGood: (ctx) => {
-              if (!spend(ctx.state, 'commozione', STORY.COST.OATH_BARK)) ctx.notice('IT TAKES ALL HE HAS LEFT', C.orange);
-              else ctx.notice(`-${STORY.COST.OATH_BARK} COMMOZIONE`, C.red);
+              if (!spend(ctx.state, 'sentiment', STORY.COST.OATH_BARK)) ctx.notice('IT TAKES ALL HE HAS LEFT', C.orange);
+              else ctx.notice(`-${STORY.COST.OATH_BARK} SENTIMENT`, C.red);
               called = true;
-              ctx.apply({ flags: { oath: 'enforced' }, supervillain: 15, grace: 5, standing: -6, value: 'Kept oaths', remembered: 'NO HAND ON A WOMAN! YOU SWORE! (IN HIS OWN WORDS)' });
+              ctx.apply({ flags: { oath: 'enforced' }, supervillained: 15, grace: 5, standing: -6, value: 'Kept oaths', remembered: 'NO HAND ON A WOMAN! YOU SWORE! (IN HIS OWN WORDS)' });
             },
             onUpdate: (ctx, w) => {
               // Silence: Niketas calls them himself.
@@ -516,9 +561,9 @@ export const CH7: ChapterDef = {
       id: '7.9',
       title: 'The common pile',
       happens:
-        "THE LAMP FROM NIKETAS'S COURTYARD IS LYING IN THE STREET. BRING IT TO THE COMMON PILE, AS SWORN, OR KEEP IT UNDER YOUR CLOAK. ON THE WAY, THE BRONZE HERCULES IS GONE FROM ITS PEDESTAL, AND THE CARVED COLUMN NOW SEEMS TO SAY WHAT EVERYONE KNEW ALL ALONG. AT THE PILE THE GOLD AND SILK STAY UNDER GUARD, AND THE POOR KNIGHTS RECEIVE THE COARSE SILVER.",
+        "THE LAMP FROM NIKETAS'S COURTYARD IS LYING IN THE STREET. BRING IT TO THE COMMON PILE, AS SWORN, OR KEEP IT UNDER YOUR CLOAK. ON THE WAY, THE BRONZE HERCULES IS GONE FROM ITS PEDESTAL, AND THE CARVED COLUMN NOW SEEMS TO SAY WHAT EVERYONE KNEW ALL ALONG. AT THE PILE THE GOLD AND SILK STAY UNDER GUARD, AND THE POOR KNIGHTS RECEIVE THE COARSE SILVER. THEN THE DREAM ENDS, BUT ONLY FOR A DOG SUPERVILLAINED AT 90 OR MORE: SHORT OF IT, THE DREAM HOLDS HIM, AND HE MUST STAND UP TO WHAT IT SENDS UNTIL HE IS.",
       source:
-        "CLARI 81 (THE TREASURE GUARDED IN AN ABBEY; THE BEST TAKEN BY THE GUARDS AND THE RICH; THE POOR KNIGHTS GET ONLY THE COARSE SILVER), 92 (THE PILLARS, READ AFTER THE EVENT), 98 (ALEAUME CLAIMS A KNIGHT'S SHARE AND SAINT-POL ALLOWS IT), 105 (THE POOR KNIGHTS' COMPLAINT). VILLEHARDOUIN PP. 65-66 (COVETOUSNESS; THINGS KEPT BACK; THE COUNT OF SAINT-POL HANGS A KNIGHT WITH HIS SHIELD AT HIS NECK). CHONIATES, DESTROYED MONUMENTS (PARAS. 2-3): BRONZE STATUES THROWN INTO THE FIRE AND TURNED INTO COINAGE; THE HERCULES THROWN DOWN. THE LAMP AND THE CHOICE ARE ADAPTATION.",
+        "CLARI 81 (THE TREASURE GUARDED IN AN ABBEY; THE BEST TAKEN BY THE GUARDS AND THE RICH; THE POOR KNIGHTS GET ONLY THE COARSE SILVER), 92 (THE PILLARS, READ AFTER THE EVENT), 98 (ALEAUME CLAIMS A KNIGHT'S SHARE AND SAINT-POL ALLOWS IT), 105 (THE POOR KNIGHTS' COMPLAINT). VILLEHARDOUIN PP. 65-66 (COVETOUSNESS; THINGS KEPT BACK; THE COUNT OF SAINT-POL HANGS A KNIGHT WITH HIS SHIELD AT HIS NECK). CHONIATES, DESTROYED MONUMENTS (PARAS. 2-3): BRONZE STATUES THROWN INTO THE FIRE AND TURNED INTO COINAGE; THE HERCULES THROWN DOWN. THE LAMP, THE CHOICE AND THE DREAM'S HOLD ARE ADAPTATION.",
       script: () => [
         // Aleaume still in the mail of the breach (7.7): he claims a knight's share at the pile.
         stage('city', [{ name: 'conf', who: 'confusioneKnight', at: { x: 6.5, y: 19.5 }, face: 'W' }], { at: { x: 5.5, y: 18.5 } }),
@@ -548,7 +593,7 @@ export const CH7: ChapterDef = {
           objective: 'GO BY THE PLACES YOU VISITED',
           action: 'LOOK',
           pickups: [
-            { at: HERCULES, kind: 'marvel', label: 'AN EMPTY PEDESTAL', text: 'THE BRONZE HERCULES IS GONE. THROWN DOWN, AND MELTED FOR COIN, THEY SAY', effects: { marvel: 'AN EMPTY PEDESTAL', commozione: 4 } },
+            { at: HERCULES, kind: 'marvel', label: 'AN EMPTY PEDESTAL', text: 'THE BRONZE HERCULES IS GONE. THROWN DOWN, AND MELTED FOR COIN, THEY SAY', effects: { marvel: 'AN EMPTY PEDESTAL', sentiment: 4 } },
             { at: COLUMN, kind: 'spot', label: 'THE CARVED COLUMN', text: 'SHIPS, LADDERS, LITTLE MEN CLIMBING. NOW EVERYONE SAYS THEY KNEW WHAT IT MEANT', effects: { flags: { columnAgain: true } } },
           ],
           onAction: (ctx) => ctx.say('...', { x: ctx.player.gx, y: ctx.player.gy }),
@@ -565,6 +610,8 @@ export const CH7: ChapterDef = {
         say('zampano', 'THE GOLD WENT TO LI RIKE HOMME. LI POVRE CHEVALIER GOT THE SILVER.'),
         fx({ coins: 2 }),
         say('zampano', 'THERE WAS GOLD, AND THEN THERE WAS SILVER, AND THEN THERE WAS ME.', { remembered: true }),
+        // He leaves the dream only with Supervillained at 90 or more.
+        dreamHold(),
         sound('glitch'),
         card('JERUSALEM', 'LOADING...', { color: '#f6c0e0', seconds: 2.4, dim: 0.9 }),
         card('', 'THE PASTEL CITY NEVER LOADS', { color: '#b070ff', seconds: 2, dim: 0.95, flash: true }),

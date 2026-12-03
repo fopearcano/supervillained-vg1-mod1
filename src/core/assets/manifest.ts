@@ -133,7 +133,7 @@ export const PLAYABLE_CHARACTER_KEYS = [
 ] as const satisfies readonly CharacterKey[];
 export type PlayableCharacterKey = (typeof PLAYABLE_CHARACTER_KEYS)[number];
 
-/** Zampanò's costumes, as the campaign hands them out (plain, rag cross, knight). */
+/** Zampanò's costumes: plain, and the armour (`zampanoCross` is an alias of the knight's sheet). */
 export type ZampanoCostume = 'zampano' | 'zampanoCross' | 'zampanoKnight';
 /** Who the player controls: Zampanò, or (`?as=`, for authored sections and testing) another dog. */
 export type PlayAs = 'zampano' | 'sbrimbrulon' | 'bagnaskiz';
@@ -383,9 +383,9 @@ export const SPRITES = {
   tear: { key: 'tear', w: 5, h: 7, anchorX: 2, anchorY: 3, variants: 1 },
   mask: { key: 'mask', w: 9, h: 7, anchorX: 4, anchorY: 3, variants: 1 },
   halo: { key: 'halo', w: 9, h: 7, anchorX: 4, anchorY: 3, variants: 1 },
-  // Things to pick up or tend in the story walks (code-drawn): the rag of 1.5, the arms of 2.3,
-  // the horses of 4.2, the lamp of 7.5 and 7.9.
-  rag: { key: 'rag', w: 14, h: 9, anchorX: 7, anchorY: 7, variants: 1 },
+  // Things to pick up or tend in the story walks (code-drawn): his dog bed under the desk (1.5),
+  // the arms of 2.3, the horses of 4.2, the lamp of 7.5 and 7.9.
+  dogBed: { key: 'dogBed', w: 24, h: 14, anchorX: 12, anchorY: 10, variants: 1 },
   sword: { key: 'sword', w: 20, h: 12, anchorX: 10, anchorY: 10, variants: 1 },
   shieldItem: { key: 'shieldItem', w: 14, h: 17, anchorX: 7, anchorY: 16, variants: 1 },
   belt: { key: 'belt', w: 16, h: 9, anchorX: 8, anchorY: 7, variants: 1 },
@@ -448,7 +448,7 @@ export type SpriteKey = keyof typeof SPRITES;
  */
 export const STORY_ITEM_KEYS = [
   'legs', 'fortune', 'falcon', 'stag', 'shard', 'relic', 'bowl', 'banner', 'flame', 'professorFace',
-  'bee', 'tear', 'mask', 'halo', 'rag', 'sword', 'shieldItem', 'belt', 'lamp', 'horse',
+  'bee', 'tear', 'mask', 'halo', 'dogBed', 'sword', 'shieldItem', 'belt', 'lamp', 'horse',
 ] as const satisfies readonly SpriteKey[];
 
 export function textureName(key: string, anim: AnimName, dir: Dir8, frame: number): string {

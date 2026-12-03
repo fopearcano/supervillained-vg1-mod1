@@ -2,8 +2,8 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { CHAPTERS, findSubLevel } from '../src/content/campaign/chapters';
 import { homeObject, KNOWN_MARVELS } from '../src/content/campaign/home';
-import { applyEffects, canSpend, ending, fadeCommozione, graceTier, METER_MAX, METER_START, newCampaign, spend, unshakeable } from '../src/systems/campaign/rules';
-import { beginAttempt, keepAttemptTime, loadCampaign, migrateV1, saveCampaign, UNKNOWN_BACKUP_KEY, V1_BACKUP_KEY } from '../src/core/state/campaignSave';
+import { applyEffects, canLeaveDream, canSpend, dreamShortfall, ending, fadeSentiment, graceTier, markComplete, METER_MAX, METER_START, newCampaign, spend, supervillainedCap, unshakeable } from '../src/systems/campaign/rules';
+import { beginAttempt, keepAttemptTime, loadCampaign, migrateV1, migrateV2, saveCampaign, UNKNOWN_BACKUP_KEY, V1_BACKUP_KEY, V2_BACKUP_KEY } from '../src/core/state/campaignSave';
 import { dreamSkin } from '../src/systems/campaign/costumes';
 import { endingNotes } from '../src/content/campaign/endings';
 import { STORY_VERSION } from '../src/systems/campaign/model';
@@ -16,11 +16,11 @@ import { parseAsciiMap } from '../src/systems/world/level';
 describe('campaign state rules', () => {
   it('clamps meters and reports real changes only', () => {
     const s = newCampaign();
-    const changes = applyEffects(s, { commozione: 500, grace: -500 });
-    expect(s.meters.commozione).toBe(METER_MAX);
+    const changes = applyEffects(s, { sentiment: 500, grace: -500 });
+    expect(s.meters.sentiment).toBe(METER_MAX);
     expect(s.meters.grace).toBe(0);
-    expect(changes.map((c) => c.label)).toEqual(['+80 COMMOZIONE', '-70 GRACE']);
-    expect(applyEffects(s, { commozione: 10 })).toEqual([]);
+    expect(changes.map((c) => c.label)).toEqual(['+80 SENTIMENT', '-70 GRACE']);
+    expect(applyEffects(s, { sentiment: 10 })).toEqual([]);
   });
 
   it('keeps the book unique and labels in uppercase', () => {
@@ -31,12 +31,12 @@ describe('campaign state rules', () => {
     expect(applyEffects(s, { value: 'Kept oaths' })).toEqual([]);
   });
 
-  it('spends commozione only when he is moved enough', () => {
+  it('spends sentiment only when he is moved enough', () => {
     const s = newCampaign();
-    expect(canSpend(s, 'commozione', 21)).toBe(false);
-    expect(spend(s, 'commozione', 21)).toBe(false);
-    expect(spend(s, 'commozione', 20)).toBe(true);
-    expect(s.meters.commozione).toBe(0);
+    expect(canSpend(s, 'sentiment', 21)).toBe(false);
+    expect(spend(s, 'sentiment', 21)).toBe(false);
+    expect(spend(s, 'sentiment', 20)).toBe(true);
+    expect(s.meters.sentiment).toBe(0);
   });
 
   it('decides the ending at 7.8 and the costume from unlocks', () => {
@@ -44,28 +44,59 @@ describe('campaign state rules', () => {
     expect(ending(s)).toBe('alpha');
     applyEffects(s, { flags: { oath: 'enforced' } });
     expect(ending(s)).toBe('knight');
-    expect(dreamSkin(s)).toBe('zampano');
-    // Taking the cross (1.5) is enough for the dream to put him in armour; arms come at 2.3.
-    applyEffects(s, { unlock: 'cross' });
-    expect(dreamSkin(s)).toBe('zampanoKnight');
-    applyEffects(s, { unlock: 'knight' });
-    expect(dreamSkin(s)).toBe('zampanoKnight');
+    // The dream dresses him in mail from its first scene; the arms come at 2.3.
+    expect(dreamSkin()).toBe('zampanoKnight');
     expect(unshakeable(s)).toBe(false);
-    applyEffects(s, { supervillain: 200 });
+    applyEffects(s, { supervillained: 200 });
+    expect(unshakeable(s)).toBe(true);
+  });
+});
+
+describe('Supervillained: full only after the dream, 90 to leave it', () => {
+  it('stops at 99 until the dream is over (7.9 done), then can be full', () => {
+    const s = newCampaign();
+    expect(supervillainedCap(s)).toBe(STORY.SUPERVILLAINED.DREAM_CAP);
+    expect(applyEffects(s, { supervillained: 500 }).map((c) => c.label)).toEqual([`+${STORY.SUPERVILLAINED.DREAM_CAP - METER_START.supervillained} SUPERVILLAINED`]);
+    expect(s.meters.supervillained).toBe(99);
+    expect(applyEffects(s, { supervillained: 5 })).toEqual([]);
+    markComplete(s, '7.9');
+    expect(supervillainedCap(s)).toBe(METER_MAX);
+    applyEffects(s, { supervillained: 25 });
+    expect(s.meters.supervillained).toBe(100);
+  });
+
+  it('never takes away what he has, and losses still count', () => {
+    const s = newCampaign();
+    s.meters.supervillained = 100;
+    expect(applyEffects(s, { supervillained: 3 })).toEqual([]);
+    expect(s.meters.supervillained).toBe(100);
+    applyEffects(s, { supervillained: -3 });
+    expect(s.meters.supervillained).toBe(97);
+  });
+
+  it('lets him leave the dream at 90, and says how much he lacks', () => {
+    const s = newCampaign();
+    s.meters.supervillained = 72;
+    expect(canLeaveDream(s)).toBe(false);
+    expect(dreamShortfall(s)).toBe(18);
+    expect(unshakeable(s)).toBe(false);
+    s.meters.supervillained = STORY.SUPERVILLAINED.EXIT;
+    expect(canLeaveDream(s)).toBe(true);
+    expect(dreamShortfall(s)).toBe(0);
     expect(unshakeable(s)).toBe(true);
   });
 });
 
 describe('meters with consequences', () => {
-  it('fades Commozione only in the dream levels (2-7), never below zero', () => {
+  it('fades Sentiment only in the dream levels (2-7), never below zero', () => {
     const s = newCampaign();
-    expect(fadeCommozione(s, 1)).toBe(0);
-    expect(fadeCommozione(s, 3)).toBe(STORY.COMMOZIONE_FADE);
-    expect(s.meters.commozione).toBe(20 - STORY.COMMOZIONE_FADE);
-    expect(fadeCommozione(s, 8)).toBe(0);
-    s.meters.commozione = 1;
-    expect(fadeCommozione(s, 5)).toBe(1);
-    expect(s.meters.commozione).toBe(0);
+    expect(fadeSentiment(s, 1)).toBe(0);
+    expect(fadeSentiment(s, 3)).toBe(STORY.SENTIMENT_FADE);
+    expect(s.meters.sentiment).toBe(20 - STORY.SENTIMENT_FADE);
+    expect(fadeSentiment(s, 8)).toBe(0);
+    s.meters.sentiment = 1;
+    expect(fadeSentiment(s, 5)).toBe(1);
+    expect(s.meters.sentiment).toBe(0);
   });
 
   it('lets Standing decide how the camp remembers him', () => {
@@ -94,11 +125,11 @@ describe('meters with consequences', () => {
 
   it('locks costly choices when he is unmoved, and shows the cost', () => {
     const s = newCampaign();
-    s.meters.commozione = 5;
+    s.meters.sentiment = 5;
     const o = { label: 'WE DEFY YOU.', cost: 10 };
-    expect(optionView(o, s)).toEqual({ label: 'WE DEFY YOU.', locked: 'TOO UNMOVED: NEEDS 10 COMMOZIONE' });
-    s.meters.commozione = 10;
-    expect(optionView(o, s)).toEqual({ label: 'WE DEFY YOU.  (-10 COMMOZIONE)' });
+    expect(optionView(o, s)).toEqual({ label: 'WE DEFY YOU.', locked: 'TOO UNMOVED: NEEDS 10 SENTIMENT' });
+    s.meters.sentiment = 10;
+    expect(optionView(o, s)).toEqual({ label: 'WE DEFY YOU.  (-10 SENTIMENT)' });
     expect(optionView({ label: 'FREE' }, s)).toEqual({ label: 'FREE' });
   });
 });
@@ -217,9 +248,8 @@ describe('saves from before the Fourth Crusade rewrite (version 1)', () => {
   it('resets the meters and the costume: the rag cross and the armour are earned again', () => {
     const s = migrateV1(v1Save());
     expect(s.abilities).toEqual([]);
-    expect(dreamSkin(s)).toBe('zampano');
     // The kept 1.3 choice (offering the paw) keeps its own small cost.
-    expect(s.meters).toEqual({ ...METER_START, supervillain: METER_START.supervillain - 3 });
+    expect(s.meters).toEqual({ ...METER_START, supervillained: METER_START.supervillained - 3 });
     expect(migrateV1(v1Save({ flags: {} })).meters).toEqual(METER_START);
     expect(ending(s)).toBe('alpha');
   });
@@ -248,10 +278,14 @@ describe('saves from before the Fourth Crusade rewrite (version 1)', () => {
     const raw = v1Save();
     mem.set('supervillained:story', JSON.stringify(raw));
     const s = loadCampaign();
-    expect(s.version).toBe(2);
-    expect(s.completed).toEqual(['1.0', '1.2', '1.3', '1.4']);
+    expect(s.version).toBe(3);
+    // Version 3 rewrote 1.2 and 1.4 again: only the walk and the bowl stay played.
+    expect(s.completed).toEqual(['1.0', '1.3']);
+    expect(s.flags).toEqual({ pawOffered: true, longWay: false });
+    expect(s.book.shards).toEqual([]);
+    expect(s.book.remembered).toEqual([]);
     expect(JSON.parse(mem.get(`supervillained:${V1_BACKUP_KEY}`)!)).toEqual(raw);
-    expect(JSON.parse(mem.get('supervillained:story')!).version).toBe(2);
+    expect(JSON.parse(mem.get('supervillained:story')!).version).toBe(3);
     // Loading again neither migrates again nor overwrites the backup.
     expect(loadCampaign()).toEqual(s);
     expect(loadCampaign().notice).toBe('dream-rewritten');
@@ -263,16 +297,94 @@ describe('saves from before the Fourth Crusade rewrite (version 1)', () => {
   });
 });
 
+/** A version-2 save (the Fourth Crusade dream, before Level 1 was rewritten), as the game wrote it, in level 4. */
+function v2Save(over: Record<string, unknown> = {}): Record<string, unknown> {
+  return {
+    version: 2,
+    completed: ['1.0', '1.1', '1.2', '1.3', '1.4', '1.5', '2.1', '2.2', '2.3', '2.4', '3.1', '3.2', '3.3', '3.4', '4.1'],
+    meters: { commozione: 33, supervillain: 41, grace: 64, standing: 47 },
+    flags: { pawOffered: true, longWay: true, santinaBall: 'performed', comradeship: true, oath: 'enforced' },
+    book: {
+      marvels: ['THE GALLEYS'],
+      items: ['MERAVIGLIA, THE BOOK OF MARVELS', 'A SWORD'],
+      values: ['Comradeship'],
+      remembered: ['THERE WAS A BUCKET, AND IT FELT LIKE A HELMET.', 'AND A DOG DREAMS LECTURES.', 'THERE WAS A GATE, AND IT WAS A CHIHUAHUA.', 'THERE WAS A BOWL, AND IT WAS ALWAYS ONE STEP AWAY.', 'THERE WAS A GATE, AND I WAS MAGNIFICENT AT IT.', 'THERE WAS A RAG, AND IT WAS A CROSS, AND NOBODY LOOKED.', 'THERE WERE SHIPS, AND THEY WERE OWED.'],
+      shards: ['A FLEET BOUGHT ON CREDIT', 'A KNIGHT WHO KEPT WALKING', 'A CITY SEEN FROM ITS WALLS'],
+    },
+    abilities: ['cross', 'knight'],
+    coins: 21,
+    playTime: 5400,
+    savedAt: 1_750_000_000_000,
+    notice: null,
+    ...over,
+  };
+}
+const V2_KEPT = ['1.0', '1.1', '1.3', '2.1', '2.2', '2.3', '2.4', '3.1', '3.2', '3.3', '3.4', '4.1'];
+
+describe('saves from before Level 1 was rewritten (version 2)', () => {
+  it('renames the meters and the book, keeps the dream, and replays 1.2, 1.4 and 1.5', () => {
+    const s = migrateV2(v2Save());
+    expect(s.version).toBe(STORY_VERSION);
+    expect(s.meters).toEqual({ sentiment: 33, supervillained: 41, grace: 64, standing: 47 });
+    expect(s.completed).toEqual(V2_KEPT);
+    expect(s.flags).toEqual({ pawOffered: true, longWay: true, comradeship: true, oath: 'enforced' });
+    expect(s.book.items).toEqual(['THE WONDERS BOOK', 'A SWORD']);
+    expect(s.book.marvels).toEqual(['THE GALLEYS']);
+    expect(s.book.values).toEqual(['Comradeship']);
+    expect(s.book.shards).toEqual([]);
+    expect(s.book.remembered).toEqual(['THERE WAS A BUCKET, AND IT FELT LIKE A HELMET.', 'THERE WAS A BOWL, AND IT WAS ALWAYS ONE STEP AWAY.', 'THERE WERE SHIPS, AND THEY WERE OWED.']);
+    // The rag cross is gone (the dream dresses him); the arms of 2.3 stay.
+    expect(s.abilities).toEqual(['knight']);
+    expect([s.coins, s.playTime, s.savedAt]).toEqual([21, 5400, 1_750_000_000_000]);
+    expect(s.notice).toBe('level1-rewritten');
+  });
+
+  it('holds Supervillained under 100 while the dream is unfinished, not after it', () => {
+    expect(migrateV2(v2Save({ meters: { supervillain: 100 } })).meters.supervillained).toBe(STORY.SUPERVILLAINED.DREAM_CAP);
+    const done = migrateV2(v2Save({ completed: ['1.0', '7.9', '8.1'], meters: { supervillain: 100 } }));
+    expect(done.meters.supervillained).toBe(100);
+    expect(done.meters.sentiment).toBe(METER_START.sentiment);
+  });
+
+  it('says nothing when no played scene is replayed, and keeps a notice not shown yet', () => {
+    expect(migrateV2(v2Save({ completed: ['1.0', '1.1'] })).notice).toBeNull();
+    expect(migrateV2(v2Save({ notice: 'dream-rewritten' })).notice).toBe('dream-rewritten');
+  });
+
+  it('survives damaged saves', () => {
+    const s = migrateV2({ version: 2, completed: 'nope', meters: { commozione: 'x', supervillain: -5 }, abilities: 7, coins: -4, playTime: Number.NaN } as never);
+    expect(s.completed).toEqual([]);
+    expect(s.meters).toEqual({ ...METER_START, supervillained: 0 });
+    expect(s.abilities).toEqual([]);
+    expect([s.coins, s.playTime]).toEqual([0, 0]);
+  });
+
+  it('migrates once on load and keeps the old save aside untouched', () => {
+    const mem = memoryStorage();
+    const raw = v2Save();
+    mem.set('supervillained:story', JSON.stringify(raw));
+    const s = loadCampaign();
+    expect(s.completed).toEqual(V2_KEPT);
+    expect(JSON.parse(mem.get(`supervillained:${V2_BACKUP_KEY}`)!)).toEqual(raw);
+    expect(JSON.parse(mem.get('supervillained:story')!).version).toBe(3);
+    expect(loadCampaign()).toEqual(s);
+    expect(loadCampaign().notice).toBe('level1-rewritten');
+    s.notice = null;
+    saveCampaign(s);
+    expect(loadCampaign().notice).toBeNull();
+  });
+});
+
 describe('saved stories', () => {
-  it('round-trips a version-2 save and ignores unknown versions', () => {
+  it('round-trips a version-3 save and ignores unknown versions', () => {
     const mem = memoryStorage();
     const s = newCampaign();
     s.completed = ['1.0', '1.1', '2.1'];
-    applyEffects(s, { unlock: 'cross', marvel: 'THE GALLEYS', flags: { comradeship: true } });
+    applyEffects(s, { unlock: 'knight', marvel: 'THE GALLEYS', flags: { comradeship: true } });
     saveCampaign(s);
     const back = loadCampaign();
     expect(back.completed).toEqual(['1.0', '1.1', '2.1']);
-    expect(back.abilities).toEqual(['cross']);
+    expect(back.abilities).toEqual(['knight']);
     expect(back.book.marvels).toEqual(['THE GALLEYS']);
     expect(back.flags.comradeship).toBe(true);
     expect(back.notice).toBeNull();
@@ -329,7 +441,9 @@ describe('saved stories', () => {
     saveCampaign(s);
     expect(loadCampaign().completed).toEqual(['1.0']);
     mem.set('supervillained:story', JSON.stringify(v1Save()));
-    expect(loadCampaign().completed).toEqual(['1.0', '1.2', '1.3', '1.4']);
+    expect(loadCampaign().completed).toEqual(['1.0', '1.3']);
+    mem.set('supervillained:story', JSON.stringify(v2Save()));
+    expect(loadCampaign().completed).toEqual(V2_KEPT);
     expect(mem.has(`supervillained:${UNKNOWN_BACKUP_KEY}`)).toBe(false);
   });
 });
@@ -337,25 +451,25 @@ describe('saved stories', () => {
 describe('attempts at a sub-level (RESTART SCENE, QUIT TO TITLE, SKIP SCENE)', () => {
   /** What one attempt at 6.1 does: the feeling fades, he shares his half loaf (a costly choice). */
   function playShareTheLoaf(attempt: ReturnType<typeof newCampaign>, seconds: number): void {
-    fadeCommozione(attempt, 6);
-    spend(attempt, 'commozione', 10);
-    applyEffects(attempt, { supervillain: 8, value: 'Comradeship', flags: { comradeship: true } });
+    fadeSentiment(attempt, 6);
+    spend(attempt, 'sentiment', 10);
+    applyEffects(attempt, { supervillained: 8, value: 'Comradeship', flags: { comradeship: true } });
     attempt.playTime += seconds;
   }
 
   it('leaves the campaign untouched until the scene is finished', () => {
     const campaign = newCampaign();
-    campaign.meters.commozione = 40;
+    campaign.meters.sentiment = 40;
     const attempt = beginAttempt(campaign);
     playShareTheLoaf(attempt, 30);
-    expect(campaign.meters).toEqual({ ...METER_START, commozione: 40 });
+    expect(campaign.meters).toEqual({ ...METER_START, sentiment: 40 });
     expect(campaign.flags).toEqual({});
     expect(campaign.book.values).toEqual([]);
   });
 
   it('counts a restarted scene once: the choices, the cost and the fade of the attempt that finishes', () => {
     let campaign = newCampaign();
-    campaign.meters.commozione = 40;
+    campaign.meters.sentiment = 40;
     const once = beginAttempt(campaign);
     playShareTheLoaf(once, 30);
 

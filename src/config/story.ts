@@ -1,4 +1,4 @@
-/** The campaign: walks, mini-games, Commozione, text speeds, the autopilot. */
+/** The campaign: walks, mini-games, Sentiment, text speeds, the autopilot. */
 
 /** Story mode (the VG1 campaign): dream walks, mini-games, meters, dialogue. */
 export const STORY = {
@@ -44,7 +44,7 @@ export const STORY = {
     CHARGE_MAG: 0.95,
     STILL_SPEED: 0.25,
     BACK_DOT: -0.3,
-    /** Drain multiplier when Supervillain is full. */
+    /** Drain multiplier when Supervillained is full. */
     UNSHAKEABLE: 0.4,
     /** Pressure removed per companion walking beside him (within COMPANION_RANGE tiles). */
     COMPANION_RELIEF: 0.012,
@@ -140,12 +140,24 @@ export const STORY = {
   /** Hidden goals heard rather than seen (7.5 the previous room, 7.7 the rattle of mail): seconds between sounds. */
   HEAR_EVERY: 1.6,
   RUMOUR: { ARRIVE_EVERY: 1.2 },
-  /** The feeling fades: Commozione lost at the start of every dream sub-level (levels 2-7). */
-  COMMOZIONE_FADE: 2,
-  /** Commozione per correct weeping beat. */
+  /** The feeling fades: Sentiment lost at the start of every dream sub-level (levels 2-7). */
+  SENTIMENT_FADE: 2,
+  /**
+   * Supervillained (character): it stops at DREAM_CAP until the dream is over (7.9 done) and is full
+   * (100) only after it; he cannot leave the dream below EXIT. Short of it at the end of 7.9, the
+   * dream holds him: each trial he wins there gives TRIAL_GAIN, until he reaches EXIT.
+   */
+  SUPERVILLAINED: { DREAM_CAP: 99, EXIT: 90, TRIAL_GAIN: 10 },
+  /**
+   * 1.4, Santina's ball: barks to send each bully running (Gomona stands her ground, Menomale
+   * panics at the first), how near a bark reaches, their keep-away and flight speeds, and the
+   * Supervillained for his courage.
+   */
+  BULLIES: { GOMONA_BARKS: 3, MENOMALE_BARKS: 1, RANGE: 2.6, WANDER_SPEED: 1.1, FLEE_SPEED: 4.2, COURAGE: 5 },
+  /** Sentiment per correct weeping beat. */
   WEEP_HIT: 1,
   /**
-   * Commozione spent by the big actions ("an unmoved Zampanò cannot act"): 5.1 speaking up at
+   * Sentiment spent by the big actions ("an unmoved Zampanò cannot act"): 5.1 speaking up at
    * Zara, 6.1 sharing the last ration, 7.8 calling the pilgrims to their oath.
    */
   COST: { SPEAK_UP: 10, SHARE: 8, OATH_BARK: 5 },

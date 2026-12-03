@@ -7,7 +7,7 @@ import type { CampaignState } from '../../../systems/campaign/model';
 import { C } from '../../widgets/retro';
 import { Container, Graphics, Sprite } from 'pixi.js';
 
-/** The Meraviglia book: meters, values, marvels, things brought home, remembered lines. */
+/** The Wonders Book: meters, values, marvels, things brought home, remembered lines. */
 interface BookRow {
   text: string;
   head?: boolean;
@@ -18,7 +18,7 @@ export class BookScene implements Scene {
   readonly root = new Container();
   readonly pausesBelow = true;
   private readonly bg = new Graphics();
-  private readonly title = new PixelText('MERAVIGLIA', { color: C.yellow, scale: 2, outline: '#3a2410', glow: 'self', glowAlpha: 0.25 }).setOrigin(0.5, 0);
+  private readonly title = new PixelText('WONDERS BOOK', { color: C.yellow, scale: 2, outline: '#3a2410', glow: 'self', glowAlpha: 0.25 }).setOrigin(0.5, 0);
   private readonly pageRoot = new Container();
   private readonly foot = new PixelText('', { color: '#6a4a20' }).setOrigin(0.5, 0);
   private rows: BookRow[] = [];
@@ -48,8 +48,8 @@ export class BookScene implements Scene {
       rows.push({ text: '' });
     };
     rows.push({ text: 'THE METERS', head: true });
-    rows.push({ text: `COMMOZIONE ${s.meters.commozione}`, icon: 'tear' });
-    rows.push({ text: `SUPERVILLAIN ${s.meters.supervillain}${s.meters.supervillain >= 100 ? ' (FULL)' : ''}`, icon: 'tri' });
+    rows.push({ text: `SENTIMENT ${s.meters.sentiment}`, icon: 'tear' });
+    rows.push({ text: `SUPERVILLAINED ${s.meters.supervillained}${s.meters.supervillained >= 100 ? ' (FULL)' : ''}`, icon: 'tri' });
     rows.push({ text: `GRACE ${s.meters.grace}`, icon: 'cross' });
     rows.push({ text: `STANDING ${s.meters.standing}`, icon: 'coin' });
     rows.push({ text: '' });

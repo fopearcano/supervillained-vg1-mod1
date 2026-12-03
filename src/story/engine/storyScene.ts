@@ -1,6 +1,6 @@
 import { Container } from 'pixi.js';
 import { type CharacterKey, type PlayAs, type PlayableCharacterKey } from '../../core/assets/manifest';
-import { fadeCommozione } from '../../systems/campaign/rules';
+import { fadeSentiment } from '../../systems/campaign/rules';
 import { type CampaignState, type Effects } from '../../systems/campaign/model';
 import type { ChapterDef, SubLevelDef } from '../../content/campaign/types';
 import type { Game } from '../../core/app/game';
@@ -53,7 +53,7 @@ export class StoryScene implements Scene {
   readonly screenOverlay = new ScreenOverlay();
   /** The World built from a story map, its markers and the script's characters. */
   private readonly stage = new StoryStage(this);
-  /** Screen-space change notices (+5 COMMOZIONE...). */
+  /** Screen-space change notices (+5 SENTIMENT...). */
   private readonly notices: NoticeStack;
   /** The step queue: the running step, the ones to come, the ones cutting in. */
   private readonly runner: StoryRunner;
@@ -102,8 +102,8 @@ export class StoryScene implements Scene {
   enter(): void {
     this.runner.queue = this.sub.script();
     // The feeling fades between dream scenes: wonder and weeping have to keep filling it.
-    const lost = fadeCommozione(this.state, this.chapter.number);
-    if (lost && !this.restarted) this.notice(`-${lost} COMMOZIONE: THE FEELING FADES`, '#9aa4c0', 2.5);
+    const lost = fadeSentiment(this.state, this.chapter.number);
+    if (lost && !this.restarted) this.notice(`-${lost} SENTIMENT: THE FEELING FADES`, '#9aa4c0', 2.5);
     this.next();
   }
 

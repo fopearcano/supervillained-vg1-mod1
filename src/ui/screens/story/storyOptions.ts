@@ -11,14 +11,14 @@ export interface StoryOptionActions {
 
 /**
  * The story's rows of OPTIONS (the full game; the Green Zone test edition has none): TEXT speed
- * under the sound rows, LEVELS (REPLAY) and the MERAVIGLIA BOOK under CONTROLS.
+ * under the sound rows, LEVELS (REPLAY) and the WONDERS BOOK under CONTROLS.
  */
 export function storyOptions(actions: StoryOptionActions): MoreOptions {
   return {
     settings: [{ label: () => `TEXT: ${actions.textSpeed()}`, action: actions.cycleTextSpeed, color: C.cyan }],
     screens: [
       { label: 'LEVELS (REPLAY)', action: actions.levels, color: C.yellow },
-      { label: 'MERAVIGLIA BOOK', action: actions.book, color: C.pink },
+      { label: 'WONDERS BOOK', action: actions.book, color: C.pink },
     ],
   };
 }

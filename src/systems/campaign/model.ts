@@ -2,24 +2,26 @@
  * The story campaign's persistent state and its rules (pure, unit-tested).
  *
  * Meters (VG1 "systems taken from the board", re-anchored by the Fourth Crusade rewrite):
- *  - Commozione: filled by weeping, wonder and caring; big actions spend it; an unmoved Zampanò
- *    cannot act.
- *  - Supervillain: character; rises with nerve, comradeship and kept oaths. When full he cannot
- *    be pushed off the lawn.
+ *  - Sentiment (formerly Commozione): filled by weeping, wonder and caring; big actions spend it;
+ *    an unmoved Zampanò cannot act.
+ *  - Supervillained (formerly Supervillain): character, what a knight is made of; rises with
+ *    courage, comradeship and kept oaths. It stops at 99 in the dream and is full (100) only after
+ *    it; he cannot leave the dream below 90 (7.9), and from 90 he cannot be pushed off the lawn.
  *  - Grace: the forms he swore to or was given (his vow, the pope's prohibition at Zara, the oath
  *    before the assault, declaring what he picks up). Breaking a form costs Grace even when every
  *    authority forgives. It measures his observance, not divine favour.
  *  - Standing: what the camp and its leaders think of him (dissent costs standing, not the level).
  */
-export type MeterKey = 'commozione' | 'supervillain' | 'grace' | 'standing';
+export type MeterKey = 'sentiment' | 'supervillained' | 'grace' | 'standing';
 
-export type Ability = 'cross' | 'knight' | 'sermon';
+/** `knight`: sword and shield (2.3). (Version 2 had `cross`, the rag cross of the old 1.5.) */
+export type Ability = 'knight' | 'sermon';
 
 export type FlagValue = string | number | boolean;
 
 export interface Effects {
-  commozione?: number;
-  supervillain?: number;
+  sentiment?: number;
+  supervillained?: number;
   grace?: number;
   standing?: number;
   flags?: Record<string, FlagValue>;
@@ -33,7 +35,7 @@ export interface Effects {
 }
 
 export interface Book {
-  /** Meraviglia: marvels found by looking. Each one becomes an object at home in 8.2. */
+  /** Wonders Book: marvels found by looking. Each one becomes an object at home in 8.2. */
   marvels: string[];
   /** Things he carries home: the fresco, the identity card... */
   items: string[];
@@ -45,14 +47,18 @@ export interface Book {
   shards: string[];
 }
 
-/** Save format: 2 = the Fourth Crusade dream (docs/STORY.md); 1 = the earlier anthology dream. */
-export const STORY_VERSION = 2;
+/**
+ * Save format: 3 = Level 1 rewritten (the knight's lessons in 1.2, Santina's ball in 1.4, the dog
+ * bed in 1.5) and the meters renamed (Sentiment, Supervillained); 2 = the Fourth Crusade dream
+ * (docs/STORY.md); 1 = the earlier anthology dream. Migrations: core/state/campaignSave.ts.
+ */
+export const STORY_VERSION = 3;
 
 /** A one-time message shown before the story continues. */
-export type StoryNotice = 'dream-rewritten';
+export type StoryNotice = 'dream-rewritten' | 'level1-rewritten';
 
 export interface CampaignState {
-  version: 2;
+  version: 3;
   completed: string[];
   meters: Record<MeterKey, number>;
   flags: Record<string, FlagValue>;
@@ -63,11 +69,11 @@ export interface CampaignState {
   playTime: number;
   /** When it was last saved (ms since 1970), null before the first save. */
   savedAt: number | null;
-  /** Shown once on CONTINUE or the story menu, then cleared (see migrateV1). */
+  /** Shown once on CONTINUE or the story menu, then cleared (see migrateV1, migrateV2). */
   notice: StoryNotice | null;
 }
 
-/** A human-readable change, used for popups ("+10 COMMOZIONE"). */
+/** A human-readable change, used for popups ("+10 SENTIMENT"). */
 export interface Change {
   label: string;
   positive: boolean;

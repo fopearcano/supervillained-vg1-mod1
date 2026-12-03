@@ -68,7 +68,7 @@ export class Flow extends WalkFlow {
     );
   }
 
-  /** OPTIONS adds the story's TEXT speed, LEVELS (REPLAY) and the MERAVIGLIA BOOK. */
+  /** OPTIONS adds the story's TEXT speed, LEVELS (REPLAY) and the WONDERS BOOK. */
   protected override moreOptions(): MoreOptions {
     return storyOptions({
       cycleTextSpeed: () => this.game.updateSettings((st) => (st.textSpeed = nextTextSpeed(st.textSpeed))),

@@ -36,14 +36,14 @@ describe('COUCH: progress summary', () => {
   it('half way: counts per level and the next unfinished scene', () => {
     const st = newCampaign();
     for (const id of ALL.slice(0, 7)) markComplete(st, id);
-    st.abilities.push('cross');
     const s = progressSummary(st, CHAPTERS);
     expect(s.started).toBe(true);
     expect(s.done).toBe(7);
     expect(s.levels[0]).toEqual({ number: 1, done: CHAPTERS[0]!.subLevels.length, total: CHAPTERS[0]!.subLevels.length });
     expect(s.levels[1]!.done).toBe(7 - CHAPTERS[0]!.subLevels.length);
     expect(s.next?.id).toBe(ALL[7]);
-    expect(s.costume).toBe('cross');
+    // Into the dream: he wears the mail (the arms come with `knight`, 2.3).
+    expect(s.costume).toBe('mail');
   });
 
   it('finished: no next scene, the ending is named', () => {

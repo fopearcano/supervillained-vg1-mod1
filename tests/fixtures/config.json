@@ -728,7 +728,7 @@
   "RUMOUR": {
    "ARRIVE_EVERY": 1.2
   },
-  "COMMOZIONE_FADE": 2,
+  "SENTIMENT_FADE": 2,
   "WEEP_HIT": 1,
   "COST": {
    "SPEAK_UP": 10,
@@ -760,6 +760,19 @@
     "SEEN": 40,
     "NEAR_FIRE": 6
    }
+  },
+  "SUPERVILLAINED": {
+   "DREAM_CAP": 99,
+   "EXIT": 90,
+   "TRIAL_GAIN": 10
+  },
+  "BULLIES": {
+   "GOMONA_BARKS": 3,
+   "MENOMALE_BARKS": 1,
+   "RANGE": 2.6,
+   "WANDER_SPEED": 1.1,
+   "FLEE_SPEED": 4.2,
+   "COURAGE": 5
   }
  },
  "COMBAT": {

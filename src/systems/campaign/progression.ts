@@ -1,6 +1,6 @@
 /** The saved story at a glance (for COUCH): pure. */
 import { type Ability, type CampaignState, type Ending, type MeterKey } from './model';
-import { ending, isComplete } from './rules';
+import { ending, isComplete, isDreamChapter } from './rules';
 import type { ChapterDef } from '../../content/campaign/types';
 
 /** What the COUCH card shows about a saved story (pure: from the state and the chapters). */
@@ -20,8 +20,8 @@ export interface ProgressSummary {
   items: number;
   shards: number;
   coins: number;
-  /** The costume he wears in the dream. */
-  costume: 'knight' | 'cross' | null;
+  /** The costume he wears in the dream: the mail from 2.1, sword and shield with `knight` (2.3). */
+  costume: 'knight' | 'mail' | null;
   abilities: Ability[];
   playTime: number;
   savedAt: number | null;
@@ -56,7 +56,7 @@ export function progressSummary(state: CampaignState, chapters: readonly Chapter
     items: state.book.items.length,
     shards: state.book.shards.length,
     coins: state.coins,
-    costume: state.abilities.includes('knight') ? 'knight' : state.abilities.includes('cross') ? 'cross' : null,
+    costume: state.abilities.includes('knight') ? 'knight' : state.completed.some((id) => isDreamChapter(Number(id.split('.')[0]))) ? 'mail' : null,
     abilities: [...state.abilities],
     playTime: state.playTime,
     savedAt: state.savedAt,

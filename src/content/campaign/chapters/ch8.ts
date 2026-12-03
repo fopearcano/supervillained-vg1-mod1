@@ -98,7 +98,7 @@ export const CH8: ChapterDef = {
       happens:
         'UNDER THE DESK THE ARMOUR IS A RAG AGAIN, AND NOTHING CAME BACK WITH HIM. LOOK AROUND THE STUDY: THE CHAIR LEG, THE LAMPSHADE, THE RUG AND THE DESK LAMP ARE ONLY THEMSELVES, UNLESS HE SAW WHAT THE DREAM MADE OF THEM. CONFUSIONE WANTS THE STORY FROM THE BEGINNING. TELL THE OATH THE WAY IT HAPPENED, THEN LEAVE ONE DRAWING UNDER THE DESK.',
       source:
-        "ADAPTATION, REPLACING THE OLD RELIC ALTAR AND CHAPEL: ORDINARY OBJECTS, MEMORIES AND A DRAWING; NOTHING MEDIEVAL IS BROUGHT INTO REALITY. MERAVIGLIA'S MARVELS MAP TO THE STUDY'S OBJECTS (CAMPAIGN/HOME.TS). CLARI 120: HIS CLAIM TO HAVE TOLD 'THE STRICT TRUTH'.",
+        "ADAPTATION, REPLACING THE OLD RELIC ALTAR AND CHAPEL: ORDINARY OBJECTS, MEMORIES AND A DRAWING; NOTHING MEDIEVAL IS BROUGHT INTO REALITY. THE WONDERS BOOK'S MARVELS MAP TO THE STUDY'S OBJECTS (CAMPAIGN/HOME.TS). CLARI 120: HIS CLAIM TO HAVE TOLD 'THE STRICT TRUTH'.",
       script: () => [
         call((ctx) => {
           ctx.setStage('study', { skin: 'plain', at: '0', face: 'SE' });
@@ -144,7 +144,7 @@ export const CH8: ChapterDef = {
             ]),
           ]);
         }),
-        fx({ commozione: 10, flags: { told: true } }),
+        fx({ sentiment: 10, flags: { told: true } }),
         // Grace: how faithfully he kept the forms he swore to shows in how he tells it.
         call((ctx) => {
           const tier = graceTier(ctx.state);
@@ -240,7 +240,7 @@ export const CH8: ChapterDef = {
               w.complete = true;
             },
           }),
-          fx({ supervillain: 25, value: 'Resistance', flags: { lawnHeld: true } }),
+          fx({ supervillained: 25, value: 'Resistance', flags: { lawnHeld: true } }),
           say('voice', 'THE LANE STAYS OPEN.'),
           sound('glitch'),
           flash(0xff2bd6),
@@ -253,8 +253,8 @@ export const CH8: ChapterDef = {
       id: '8.4',
       title: "At Santina's gate, again",
       happens:
-        'BACK AT THE GATE, ZAMPANO TAKES UP HIS BEST KNIGHTLY POSE BESIDE THE RED BALL. SHE ASKS HOW HIS DAY WENT, AND THIS TIME HE STAYS TO TELL HER, ALL THE WAY TO THE LADIES ON THE WALLS WHO THOUGHT HE LOOKED LIKE AN ANGEL. SHE ASKS WHO HEARD THEM. THEN PUSH THE BALL THROUGH THE BARS WITH YOUR NOSE.',
-      source: 'ORIGINAL GREENZONE SCENE, ANSWERING 1.4: SHE ONLY EVER WANTED THE BALL. HIS STORY OF THE WOMEN ON THE WALLS IS HIS VERSION OF CLARI 47; WHAT SHE THINKS STAYS HER OWN.',
+        "BACK AT THE GATE WITH THE RED BALL HE RAN OFF WITH IN 1.4, ZAMPANO TAKES UP HIS BEST KNIGHTLY POSE. SANTINA, WHO BELIEVES IN NOTHING, ASKS HOW HIS DAY WENT, AND THIS TIME HE STAYS TO TELL HER, ALL THE WAY TO THE LADIES ON THE WALLS WHO THOUGHT HE LOOKED LIKE AN ANGEL. SHE ASKS WHO HEARD THEM. THEN PUSH THE BALL THROUGH THE BARS WITH YOUR NOSE. THIS TIME HE DOES NOT RUN.",
+      source: 'ORIGINAL GREENZONE SCENE, ANSWERING 1.4: SHE ONLY EVER WANTED THE BALL, AND THIS TIME HE GIVES IT BACK. HIS STORY OF THE WOMEN ON THE WALLS IS HIS VERSION OF CLARI 47; WHAT SHE THINKS STAYS HER OWN.',
       script: () => {
         let ball: PropEntity | null = null;
         return [
@@ -264,8 +264,9 @@ export const CH8: ChapterDef = {
             ball = placeObject(ctx, 'ball', { x: 21.4, y: 4.2 }, 0xff4040);
           }),
           move('zampano', { x: 20.6, y: 3.9 }, 1.8),
-          say('voice', '(HIS BEST KNIGHTLY POSE. ONE PAW NEAR THE RED BALL.)'),
-          say('santina', 'ZAMPANO. HOW WAS YOUR DAY?'),
+          say('voice', '(HIS BEST KNIGHTLY POSE. ONE PAW ON THE RED BALL HE RAN OFF WITH.)'),
+          say('santina', '(SHE LOOKS UP FROM HER BOOK.) ZAMPANO. AND MY BALL. I HAD ACCEPTED ITS LOSS. LOSS IS THE ONLY THING YOU CAN COUNT ON.'),
+          say('santina', 'HOW WAS YOUR DAY?'),
           say('zampano', 'THERE WAS A CITY, AND IT WAS MADE OF ROOFS.'),
           branch((s) => s.flags.vanguard === true, [say('zampano', 'THERE WERE A LOT OF THEM, AND THEY WERE SHOUTING. AND WE WENT ON. AT A WALK.')]),
           say('zampano', 'AND THE LADIES ON THE WALLS... THEY THOUGHT I LOOKED LIKE AN ANGEL.'),
@@ -290,7 +291,8 @@ export const CH8: ChapterDef = {
           wait(1.2),
           card('', 'THE BALL ROLLS THROUGH THE BARS TO HER AT LAST. HE PUSHED IT HIMSELF.', { color: C.hotPink, seconds: 2.2 }),
           say('santina', 'THANK YOU, ZAMPANO.'),
-          say('zampano', '(HE STRAIGHTENS UP. IT WAS QUITE A PUSH.)'),
+          say('zampano', '(HE STRAIGHTENS UP. IT WAS QUITE A PUSH. AND HE DID NOT RUN.)'),
+          branch((s) => s.flags.santinaBall === 'ranOff', [say('santina', 'YOU DID NOT RUN OFF WITH IT THIS TIME. STATISTICALLY, THAT IS ALMOST A MEANING.')]),
           say('santina', 'AND WHO TOLD YOU THEY SAID THAT?'),
           call((ctx) => {
             ctx.addActor('dog', 'crowdC', { x: 9.5, y: 3.5 }, { kind: 'goto', to: { x: 12.6, y: 3.5 }, speed: 1.6 });

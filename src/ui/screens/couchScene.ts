@@ -17,8 +17,8 @@ import { hex } from '../../core/util/color';
 
 const ORANGE_INK = '#b85a00';
 const METERS: Array<{ key: MeterKey; label: string; color: number }> = [
-  { key: 'commozione', label: 'COMMOZIONE', color: 0x3a9ee0 },
-  { key: 'supervillain', label: 'SUPERVILLAIN', color: 0xe02030 },
+  { key: 'sentiment', label: 'SENTIMENT', color: 0x3a9ee0 },
+  { key: 'supervillained', label: 'SUPERVILLAINED', color: 0xe02030 },
   { key: 'grace', label: 'GRACE', color: 0xe0a800 },
   { key: 'standing', label: 'STANDING', color: 0x2e9e4a },
 ];
@@ -28,7 +28,7 @@ const PART = 0xff9a1f;
 /**
  * COUCH (title page): Zampanò's "account", a floating paper card with everything the saved
  * story holds: the next scene, the scenes done (per level), the ending once it is finished, the
- * four meters, the Meraviglia book, coins, the costume, the Green Zone best, the play time and
+ * four meters, the Wonders Book, coins, the costume, the Green Zone best, the play time and
  * when it was saved. Read-only; closes with CLOSE, a tap outside it, a continue key (Enter, Space,
  * J) or back.
  */
@@ -173,7 +173,7 @@ export class CouchScene implements Scene {
     pair(['VALUES', String(s.values)], ['MARVELS', String(s.marvels)]);
     pair(['THINGS', String(s.items)], ['SHARDS', String(s.shards)]);
     pair(['COINS', String(s.coins)], null);
-    row('COSTUME', s.costume === 'knight' ? 'ARMOUR' : s.costume === 'cross' ? 'RAG CROSS' : 'NONE');
+    row('COSTUME', s.costume === 'knight' ? 'ARMOUR' : s.costume === 'mail' ? 'MAIL' : 'NONE');
     y += 2;
     add(new BoldText('GREEN ZONE BEST', INK), 0, 4);
     if (this.best) {

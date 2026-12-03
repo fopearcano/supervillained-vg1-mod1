@@ -63,7 +63,7 @@ async function progressChecks(page) {
       return { name: top.constructor.name, sub: top.sub?.id ?? null, meters: top.state ? { ...top.state.meters } : null, flags: top.state ? { ...top.state.flags } : null };
     });
   /** A choice in the scene (the same call a story choice makes). */
-  const choose = () => page.evaluate(() => window.__sv.top().apply({ supervillain: 8, flags: { smokeChoice: true } }));
+  const choose = () => page.evaluate(() => window.__sv.top().apply({ supervillained: 8, flags: { smokeChoice: true } }));
   /**
    * Opens the pause (Escape), goes down to a row and picks it (Enter). RESTART SCENE, SKIP SCENE
    * and QUIT TO TITLE ask first: `answer` 'yes' goes up to YES (NO is selected first) and picks it,
@@ -93,19 +93,19 @@ async function progressChecks(page) {
   };
   /** The labels of the menu on top (a pause menu), a setting's row without its value ('MUSIC:'). */
   const pauseRows = () => page.evaluate(() => window.__sv.top().menu?.rows.map((r) => r.text.content.map((t) => t.text).join('').replace(/:.*/, ':')) ?? []);
-  // The story pause: RESUME, RESTART SCENE, SKIP SCENE, MERAVIGLIA BOOK, SOUND, TEXT, CONTROLS, QUIT TO TITLE.
+  // The story pause: RESUME, RESTART SCENE, SKIP SCENE, WONDERS BOOK, SOUND, TEXT, CONTROLS, QUIT TO TITLE.
   const PAUSE = { RESTART: 1, SKIP: 2, QUIT: 7 };
-  const PAUSE_ROWS = ['RESUME', 'RESTART SCENE', 'SKIP SCENE', 'MERAVIGLIA BOOK', 'SOUND:', 'TEXT:', 'CONTROLS', 'QUIT TO TITLE'];
+  const PAUSE_ROWS = ['RESUME', 'RESTART SCENE', 'SKIP SCENE', 'WONDERS BOOK', 'SOUND:', 'TEXT:', 'CONTROLS', 'QUIT TO TITLE'];
   // The Green Zone's pause while the walk is the story's 1.0.
   const GZ_PAUSE_ROWS = ['RESUME', 'RESTART', 'SKIP SCENE', 'SOUND:', 'MUSIC:', 'SOUNDS:', 'CONTROLS', 'QUIT TO TITLE'];
   const GZ_PAUSE = { SKIP: 2 };
 
-  // A saved campaign with Commozione to spend; 6.1 fades it on entry.
+  // A saved campaign with Sentiment to spend; 6.1 fades it on entry.
   await page.evaluate(() => {
     localStorage.clear();
     const story = window.__sv.flow.story;
     story.debugReset();
-    story.state.meters.commozione = 40;
+    story.state.meters.sentiment = 40;
     story.state.completed.push('1.0');
     localStorage.setItem('supervillained:story', JSON.stringify(story.state));
     story.debugPlay('6.1');
@@ -115,8 +115,8 @@ async function progressChecks(page) {
   await choose();
   await wait(700);
   let s = await saved();
-  check(first.name === 'StoryScene' && first.meters.commozione < 40, `6.1 fades Commozione on entry (${first.meters?.commozione})`);
-  check(s.meters.supervillain === 10 && !s.flags.smokeChoice, 'nothing the scene changes is saved half way through');
+  check(first.name === 'StoryScene' && first.meters.sentiment < 40, `6.1 fades Sentiment on entry (${first.meters?.sentiment})`);
+  check(s.meters.supervillained === 10 && !s.flags.smokeChoice, 'nothing the scene changes is saved half way through');
   await page.keyboard.press('Escape');
   await wait(300);
   const rows = await pauseRows();
@@ -140,8 +140,8 @@ async function progressChecks(page) {
   const askedRestart = await pauseAndPick(PAUSE.RESTART, 'yes');
   const again = await scene();
   check(askedRestart === 'ConfirmScene' && again.name === 'StoryScene' && again.sub === '6.1', `RESTART SCENE, YES: starts 6.1 again (${askedRestart} -> ${again.name})`);
-  check(again.meters?.supervillain === 10 && !again.flags?.smokeChoice, `RESTART SCENE drops the attempt's choices (supervillain ${again.meters?.supervillain})`);
-  check(again.meters?.commozione === first.meters.commozione, `the feeling fades once, not once per attempt (${again.meters?.commozione})`);
+  check(again.meters?.supervillained === 10 && !again.flags?.smokeChoice, `RESTART SCENE drops the attempt's choices (supervillained ${again.meters?.supervillained})`);
+  check(again.meters?.sentiment === first.meters.sentiment, `the feeling fades once, not once per attempt (${again.meters?.sentiment})`);
 
   await choose();
   const askedQuitNo = await pauseAndPick(PAUSE.QUIT, 'no');
@@ -152,7 +152,7 @@ async function progressChecks(page) {
   const askedQuit = await pauseAndPick(PAUSE.QUIT, 'yes');
   s = await saved();
   check(askedQuit === 'ConfirmScene' && (await scene()).name === 'TitleScene', `QUIT TO TITLE, YES: goes to the title (${askedQuit})`);
-  check(s.meters.supervillain === 10 && s.meters.commozione === 40 && !s.flags.smokeChoice && !s.completed.includes('6.1'), 'QUIT TO TITLE saves none of the abandoned scene');
+  check(s.meters.supervillained === 10 && s.meters.sentiment === 40 && !s.flags.smokeChoice && !s.completed.includes('6.1'), 'QUIT TO TITLE saves none of the abandoned scene');
   check(s.playTime > 1, `the time played in abandoned attempts is kept (${s.playTime?.toFixed?.(1)} s)`);
 
   await page.evaluate(() => window.__sv.flow.story.debugPlay('6.1'));
@@ -161,7 +161,7 @@ async function progressChecks(page) {
   const askedSkip = await pauseAndPick(PAUSE.SKIP, 'yes');
   s = await saved();
   check(askedSkip === 'ConfirmScene' && s.completed.includes('6.1'), `SKIP SCENE asks first; YES marks 6.1 complete (${askedSkip})`);
-  check(s.meters.supervillain === 18 && s.flags.smokeChoice === true && s.meters.commozione === first.meters.commozione, `SKIP SCENE keeps what was done, once (supervillain ${s.meters.supervillain}, commozione ${s.meters.commozione})`);
+  check(s.meters.supervillained === 18 && s.flags.smokeChoice === true && s.meters.sentiment === first.meters.sentiment, `SKIP SCENE keeps what was done, once (supervillained ${s.meters.supervillained}, sentiment ${s.meters.sentiment})`);
 
   // The Green Zone walk as the story's 1.0 (NEW GAME): its pause has SKIP SCENE too (a
   // development aid, DEV.SKIP_SCENE), which ends 1.0 the way reaching the exit does (the walk's

@@ -40,7 +40,7 @@ export const CH4: ChapterDef = {
         call((ctx) => ctx.actor('watson').setBehavior({ kind: 'follow', target: ctx.player, distance: 1.2, speed: 2.6, side: 0.8 })),
         walk({ objective: 'WALK THE LENGTH OF THE DECK', goal: { reach: '3', label: 'THE BOW' } }),
         say('watson', 'WHEN THEY SING, MAN, YOU RAISE THE SHIELD. ON THE BEAT. I WILL BE RIGHT HERE.'),
-        mini(parade, { won: { commozione: 8, marvel: 'THE FLEET LEAVING VENICE' }, lost: { commozione: 2, marvel: 'THE FLEET LEAVING VENICE' } }),
+        mini(parade, { won: { sentiment: 8, marvel: 'THE FLEET LEAVING VENICE' }, lost: { sentiment: 2, marvel: 'THE FLEET LEAVING VENICE' } }),
         card('THE SAIL FILLS', 'AND CRACKS LIKE A RAG IN THE WIND', { color: C.cyan, seconds: 2.2 }),
         say('zampano', 'WHERE ARE WE GOING?'),
         say('watson', 'WHERE THE DOGE STEERS, MAN.'),
@@ -57,7 +57,7 @@ export const CH4: ChapterDef = {
       script: () => [
         stage('ship', [{ name: 'watson', who: 'watson', at: '5', face: 'W' }], { at: '1' }),
         say('watson', 'THE HORSES ARE IN THE UISSIERS, MAN, AND THEY ARE THIRSTY. THE SKIFF IS ALREADY LOADED. GENTLY.'),
-        mini(() => new BoatGame({ objective: 'EASE THE SKIFF ALONGSIDE THE TRANSPORT WITHOUT SWAMPING IT', bob: 'watson' }), { won: { commozione: 4 } }),
+        mini(() => new BoatGame({ objective: 'EASE THE SKIFF ALONGSIDE THE TRANSPORT WITHOUT SWAMPING IT', bob: 'watson' }), { won: { sentiment: 4 } }),
         carry('HAY AND WATER'),
         call((ctx) => {
           // The horses stand where he feeds them: grey, bay, and Pierre's tall chestnut.
@@ -117,7 +117,7 @@ export const CH4: ChapterDef = {
         say('zampano', 'AND JERUSALEM?'),
         say('marshal', 'IF THE HOST BREAKS UP, NOBODY GOES ANYWHERE. KEEP THE HOST TOGETHER. THAT IS THE WHOLE ART.'),
         fx({ flags: { heardZara: true } }),
-        mini(rowing, { won: { commozione: 4 }, lost: { commozione: 1 } }),
+        mini(rowing, { won: { sentiment: 4 }, lost: { sentiment: 1 } }),
         card('ZARA', 'THE EVE OF SAINT MARTIN, 1202', { color: C.orange, seconds: 2.2 }),
         say('zampano', 'THERE WERE FOUR DESTINATIONS, AND WE WENT TO A FIFTH.', { remembered: true }),
       ],

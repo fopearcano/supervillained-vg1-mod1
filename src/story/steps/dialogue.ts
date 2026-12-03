@@ -67,17 +67,17 @@ export interface Option {
   then?: Step[];
   /** 8.4: when picked, Zampanò says this other thing instead. */
   saysInstead?: string;
-  /** Commozione this action spends. Without enough, the option is locked: an unmoved Zampanò cannot act. */
+  /** Sentiment this action spends. Without enough, the option is locked: an unmoved Zampanò cannot act. */
   cost?: number;
 }
 
-/** Label and lock state of an option given the current Commozione. */
+/** Label and lock state of an option given the current Sentiment. */
 export function optionView(o: Option, state: CampaignState): { label: string; locked?: string } {
   if (o.locked) return { label: o.label, locked: o.locked };
   if (!o.cost) return { label: o.label };
-  return canSpend(state, 'commozione', o.cost)
-    ? { label: `${o.label}  (-${o.cost} COMMOZIONE)` }
-    : { label: o.label, locked: `TOO UNMOVED: NEEDS ${o.cost} COMMOZIONE` };
+  return canSpend(state, 'sentiment', o.cost)
+    ? { label: `${o.label}  (-${o.cost} SENTIMENT)` }
+    : { label: o.label, locked: `TOO UNMOVED: NEEDS ${o.cost} SENTIMENT` };
 }
 
 class AskStep implements Step {
@@ -136,7 +136,7 @@ class AskStep implements Step {
       ctx.notice(lock, C.red);
       return 'running';
     }
-    if (o.cost && spend(ctx.state, 'commozione', o.cost)) ctx.notice(`-${o.cost} COMMOZIONE`, C.red);
+    if (o.cost && spend(ctx.state, 'sentiment', o.cost)) ctx.notice(`-${o.cost} SENTIMENT`, C.red);
     ctx.metrics.choices.push(o.label);
     if (o.effects) ctx.apply(o.effects);
     const follow: Step[] = [];

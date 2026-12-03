@@ -263,7 +263,7 @@ export const CH1: ChapterDef = {
           ask('bagnaskiz', 'THE PAW, ZAMPANO.', [
             {
               label: '(OFFER THE PAW) PARDON.',
-              effects: { supervillain: -3, flags: { pawOffered: true } },
+              effects: { supervillained: -3, flags: { pawOffered: true } },
               then: [say('jack', '(OFFERING A PAW, VERY SLOWLY) PAAARDON...'), say('bagnaskiz', 'AND THE OTHER ONE.')],
             },
             { label: '(LOOK PAST HIM AT THE WATER)', then: [say('bagnaskiz', 'THE WATER IS NOT LOOKING AT YOU.')] },
@@ -313,108 +313,150 @@ export const CH1: ChapterDef = {
     },
     {
       id: '1.4',
-      title: 'Santina wants her ball back',
+      title: "Santina's ball",
       happens:
-        'A RED BALL HAS ROLLED THROUGH THE BARS. SANTINA AND A FRIEND CAN SEE IT ON ZAMPANO\'S SIDE OF THE GATE, AND SHE ASKS HIM TO ROLL IT BACK. EVERY REPLY COMES FROM HIS SINCERE CONVICTION THAT SHE WANTS TO SEE SOMETHING IMPRESSIVE.',
-      source: 'ORIGINAL GREENZONE SCENE: THE HANDWRITTEN NOTE BESIDE THE CASTING LIST (BOARD, 11:52:30). HIS CONVICTION THAT SHE WANTS A PERFORMANCE RETURNS AT THE WALLS IN 7.3 AND IS ANSWERED IN 8.4.',
+        "AT SANTINA'S GATE, GOMONA (A RICH, FAT POMERANIAN) AND MENOMALE (HER THIN, HYSTERICAL SHADOW) HAVE STOLEN SANTINA'S RED BALL AND ARE PLAYING KEEP-AWAY WITH IT. SANTINA, WHO BELIEVES IN NOTHING, SAYS IT DOES NOT MATTER. BARK THE TWO BULLIES AWAY, PICK UP THE BALL AND BRING IT BACK TO HER GATE. RIGHT THERE, HE CANNOT RESIST IT: \"SORRY! I CAN'T STOP IT!!\" AND HE RUNS OFF WITH IT.",
+      source: "ORIGINAL GREENZONE SCENE (THE OWNER'S REWRITE OF THE OLD 1.4; GOMONA AND MENOMALE ARE NEW CHARACTERS). THE COURAGE OF 1.2 PUT TO THE TEST, AND THE DOG STRONGER THAN THE KNIGHT. HE BRINGS THE BALL BACK IN 8.4; THE WINDOW OF 7.3 REMEMBERS IT.",
       script: () => {
         let ball: PropEntity | null = null;
-        const used = new Set<string>();
-        const tries: Array<{ key: string; label: string; then: ReturnType<typeof say>[] }> = [
-          {
-            key: 'bow',
-            label: '(A COURTLY BOW)',
-            then: [say('voice', 'HE PUTS A PAW ON THE BALL AND BOWS UNTIL HIS CHIN TOUCHES IT.'), say('santina', 'THE BALL, ZAMPANO. YOU HAVE FOUND IT.')],
-          },
-          {
-            key: 'strength',
-            label: '(A DISPLAY OF STRENGTH)',
-            then: [say('voice', 'HE TRIES TO LIFT THE GATE CLEAN OFF ITS HINGES. THE BALL RESTS BY HIS BACK PAW.'), say('lady', 'IT FITS BETWEEN THE BARS.')],
-          },
-          { key: 'compliment', label: 'YOUR GATE SMELLS VERY NICE.', then: [say('voice', 'SANTINA LOOKS AT THE GATE.'), say('santina', 'MY FATHER PAINTED IT YESTERDAY.')] },
-        ];
-        const wheel = (): ReturnType<typeof call> =>
-          call((ctx) => {
-            const left = tries.filter((t) => !used.has(t.key));
-            if (!left.length) return;
-            ctx.insert([
-              ask(
-                'santina',
-                used.size === 0 ? 'CAN YOU ROLL IT BACK TO ME?' : 'THE BALL, ZAMPANO. CAN YOU ROLL IT BACK?',
-                left.map((t) => ({ label: t.label, then: [call(() => used.add(t.key)), ...t.then, wheel()] })),
-              ),
-            ]);
-          });
+        const B = STORY.BULLIES;
+        // Barks still needed to send each bully running: Gomona stands her ground, Menomale panics.
+        const left: Record<string, number> = { gomona: B.GOMONA_BARKS, menomale: B.MENOMALE_BARKS };
+        const runOff = (ctx: StoryScene, name: 'gomona' | 'menomale'): void => {
+          const a = ctx.actor(name);
+          a.setBehavior({ kind: 'goto', to: { x: 1.5, y: name === 'gomona' ? 3.5 : 4.4 }, speed: B.FLEE_SPEED, run: true });
+          ctx.say(name === 'gomona' ? 'THIS LANE IS NOT EVEN NICE!' : 'AAAH! I KNEW IT! I KNEW TODAY WAS THE DAY!', { x: a.gx, y: a.gy - 0.6 }, name === 'gomona' ? '#f16b8c' : '#f1a58f');
+        };
         return [
           call((ctx) => {
-            ctx.setStage('neighborhood', { skin: 'plain', at: { x: 18.5, y: 3.5 }, face: 'E' });
+            ctx.setStage('neighborhood', { skin: 'plain', at: { x: 20.4, y: 3.5 }, face: 'W' });
             ctx.addActor('santina', 'santina', '9', { kind: 'idle', face: 'W' });
-            ctx.addActor('friend', 'lady', '0', { kind: 'idle', face: 'W' });
-            ball = placeObject(ctx, 'ball', { x: 21.2, y: 3.75 }, 0xff4040);
+            ctx.addActor('gomona', 'gomona', { x: 16.2, y: 3.4 }, { kind: 'wander', speed: B.WANDER_SPEED, center: { x: 16.2, y: 3.5 }, radius: 0.9 });
+            ctx.addActor('menomale', 'menomale', { x: 15.2, y: 4.1 }, { kind: 'flail', speed: B.WANDER_SPEED * 1.6, center: { x: 15.4, y: 3.8 }, radius: 1.1 });
+            ball = placeObject(ctx, 'ball', { x: 16.9, y: 3.7 }, 0xff4040);
           }),
-          card("SANTINA'S GATE", 'THE BAND IS ALREADY OUT OF EARSHOT', { color: C.hotPink, seconds: 1.8 }),
-          say('santina', 'ZAMPANO! MY BALL. THE RED ONE, THERE, BY YOUR PAW.'),
-          move('zampano', { x: 20.6, y: 3.5 }, 2),
+          card("SANTINA'S GATE", 'SOMEBODY HAS HER BALL', { color: C.hotPink, seconds: 1.8 }),
+          say('gomona', 'MINE NOW, FOUR-EYES. MY DADDY BOUGHT HALF THIS LANE. THE OTHER HALF IS SCARED OF ME.'),
+          say('menomale', "WE'RE SO MEAN. I HATE IT. I LOVE IT. GOMONA, AM I BEING MEAN ENOUGH?"),
+          say('gomona', 'BARELY, MENOMALE.'),
+          say('santina', '(BEHIND HER GATE, NOT LOOKING UP FROM HER BOOK) IT DOES NOT MATTER. A BALL IS A SPHERE ROLLING TOWARDS THE HEAT DEATH OF THE UNIVERSE.'),
+          say('santina', 'HELLO, ZAMPANO. THEY TOOK MY BALL. NOTHING MEANS ANYTHING. IT WAS RED.'),
+          say('zampano', '(COURAGE. FOR THE ONE WHO CANNOT DEFEND HERSELF. HE HEARD IT THIS MORNING, UNDER THE DESK.)'),
+          walk({
+            objective: 'BARK GOMONA AND MENOMALE AWAY FROM THE BALL',
+            action: 'BARK',
+            pilot: (ctx) => {
+              const p = ctx.player;
+              const near = (['menomale', 'gomona'] as const)
+                .filter((n) => left[n]! > 0)
+                .map((n) => ctx.actor(n))
+                .sort((a, b) => Math.hypot(a.gx - p.gx, a.gy - p.gy) - Math.hypot(b.gx - p.gx, b.gy - p.gy))[0];
+              if (!near) return null;
+              return { target: { x: near.gx, y: near.gy }, act: distTo(ctx, { x: near.gx, y: near.gy }) < B.RANGE * 0.8 };
+            },
+            onAction: (ctx, w) => {
+              bark(ctx, 'WOOF!');
+              for (const name of ['gomona', 'menomale'] as const) {
+                if (left[name]! <= 0) continue;
+                const a = ctx.actor(name);
+                if (distTo(ctx, { x: a.gx, y: a.gy }) > B.RANGE) continue;
+                left[name]!--;
+                a.emote('hurt', 0.5);
+                if (left[name]! <= 0) runOff(ctx, name);
+                else ctx.say(left[name] === 1 ? 'YOU WOULD NOT DARE! AGAIN!' : 'HOW DARE YOU! DO YOU KNOW WHO MY DADDY IS?', { x: a.gx, y: a.gy - 0.6 }, '#f16b8c');
+              }
+              if (left.gomona! <= 0 && left.menomale! <= 0) w.complete = true;
+            },
+            onUpdate: (ctx, w) => {
+              // Keep-away: the ball stays at Gomona's paws until she runs.
+              if (ball && left.gomona! > 0) {
+                const g = ctx.actor('gomona');
+                ball.setPosition(g.gx + 0.45, g.gy + 0.25);
+              }
+              if (!w.data.told && w.time > 0.8) {
+                w.data.told = true;
+                ctx.notice('GET CLOSE AND BARK. GOMONA NEEDS MORE THAN ONE', C.cyan);
+              }
+            },
+          }),
+          fx({ supervillained: B.COURAGE, flags: { bulliesRouted: true } }),
+          call((ctx) => {
+            for (const n of ['gomona', 'menomale']) ctx.removeActor(n);
+          }),
+          // Gomona dropped it where she stood.
+          call((ctx) => {
+            const at = ball ? { x: ball.gx, y: ball.gy } : { x: 16.6, y: 3.7 };
+            ctx.insert([walk({ objective: "PICK UP SANTINA'S BALL", goal: { reach: at, label: 'THE BALL' } })]);
+          }),
+          call((ctx) => {
+            if (ball) {
+              ctx.world?.removeEntity(ball);
+              ball = null;
+            }
+            ctx.game.audio.play('ball');
+          }),
+          carry("SANTINA'S BALL"),
+          walk({ objective: 'BRING IT BACK TO SANTINA', goal: { reach: '8', label: "SANTINA'S GATE" } }),
           face('zampano', 'E'),
-          wheel(),
-          call(() => {
-            if (ball) ball.setPosition(21.4, 4.4);
-          }),
-          card('', 'THE BALL SETTLES BESIDE THE GATEPOST. ON HIS SIDE.', { color: C.hotPink, seconds: 2 }),
-          say('zampano', '(HE STRAIGHTENS UP, PLEASED WITH HIS PERFORMANCE.)'),
-          move('zampano', { x: 16.5, y: 3.5 }, 2.2),
-          say('voice', 'SANTINA WATCHES HIM GO.'),
-          fx({ flags: { santinaBall: 'performed' } }),
-          say('zampano', 'THERE WAS A GATE, AND I WAS MAGNIFICENT AT IT.', { remembered: true }),
+          say('santina', 'OH. YOU GOT IT BACK. IT STILL MEANS NOTHING. BUT IT IS MY NOTHING.'),
+          say('santina', 'YOU CAN PUT IT THROUGH THE BARS.'),
+          card('', 'THE BALL IS RED. THE BALL IS ROUND. THE BALL IS IN HIS MOUTH.', { color: C.hotPink, seconds: 2 }),
+          shake(4),
+          say('zampano', "SORRY! I CAN'T STOP IT!!"),
+          move('zampano', { x: 2.5, y: 3.5 }, 7.5, true),
+          say('santina', '...OBVIOUSLY. EVERYTHING ROUND LEAVES.'),
+          fx({ flags: { santinaBall: 'ranOff' } }),
+          say('zampano', 'THERE WAS A BALL, AND IT WAS STRONGER THAN ME.', { remembered: true }),
         ];
       },
     },
     {
       id: '1.5',
-      title: 'A cross of rag',
+      title: 'His own bed',
       happens:
-        'A SCRAP OF RED CLOTH IS CAUGHT IN THE HEDGE. CARRY IT HOME. IN THE STUDY THE PROFESSOR IS STILL REHEARSING: THE KNIGHTS SEWED CLOTH CROSSES ON THEIR SHOULDERS AND WENT. ZAMPANO PUTS THE RAG ON HIS OWN BACK AND WAITS FOR SOMEONE TO NOTICE. CURL UP UNDER THE DESK, WHERE THE DREAM BEGINS.',
-      source: "ORIGINAL GREENZONE SCENE, REPLACING THE OLD REENACTMENT OF LOUIS IX. THE CLOTH CROSS AS THE SIGN OF THOSE WHO TOOK THE CROSS (VILLEHARDOUIN, MARZIALS PP. 1-4). THE SLEEP BOUNDARY: EVERYTHING AFTER THE LAST CARD IS DREAM.",
+        "HOME AT LAST, WITH SANTINA'S BALL STILL IN HIS MOUTH, TIRED OF THE RUNS AND THE BULLIES. THE PROFESSOR IS STILL REHEARSING IN THE STUDY. FIND YOUR DOG BED UNDER THE DESK, PUT THE BALL IN IT AND CURL UP. HE FALLS ASLEEP, AND THE DREAM BEGINS.",
+      source: "ORIGINAL GREENZONE SCENE (THE OWNER'S REWRITE: NO RAG CROSS; THE DREAM DRESSES HIM ITSELF). THE SLEEP BOUNDARY: EVERYTHING AFTER THE LAST CARD IS DREAM. HIS CUSHION RETURNS IN 8.1.",
       script: () => [
-        stage('neighborhood', [], { skin: 'plain', at: '8', face: 'W' }),
-        walk({
-          objective: 'TAKE THE SCRAP OF RED CLOTH CAUGHT IN THE HEDGE',
-          pickups: [{ at: { x: 20.5, y: 5.5 }, kind: 'spot', label: 'A SCRAP OF RED CLOTH', sprite: 'rag' }],
-        }),
-        carry('RED CLOTH'),
-        walk({ objective: 'FOLLOW THE FAMILIAR LANE HOME', goal: { reach: 'S', label: 'HOME' } }),
-        dropCarried(),
         call((ctx) => {
           ctx.setStage('study', { skin: 'plain', at: '5', face: 'NE' });
           ctx.addActor('conf', 'confusione', '6', { kind: 'idle', face: 'player' });
           ctx.addActor('prof', 'legs', '2', { kind: 'idle' });
+          placeObject(ctx, 'dogBed', '0');
         }),
-        prof('...AND ONE BY ONE THEY TOOK THE CROSS. A PIECE OF CLOTH, SEWN ON THE SHOULDER. THAT WAS ENOUGH TO BELONG.'),
-        say('voice', 'ZAMPANO LAYS THE RAG ON HIS BACK. IT SLIDES OFF. HE LAYS IT ON AGAIN.'),
-        ask('confusione', 'AND WHAT IS THAT SUPPOSED TO BE?', [
+        carry("SANTINA'S BALL"),
+        card('HOME', 'TIRED OF THE RUNS AND THE BULLIES', { color: '#f0d8a0', seconds: 1.8 }),
+        prof('...AND THEN THEY WENT TO SLEEP, YOU UNDERSTAND. EVEN KNIGHTS SLEEP. ESPECIALLY KNIGHTS.'),
+        ask('confusione', 'IS THAT HER BALL?', [
           {
-            label: 'I AM ONE OF THEM. I HEARD THE WHOLE THING.',
-            effects: { unlock: 'cross', supervillain: 3 },
-            then: [say('confusione', 'YOU HEARD A MAN TALKING TO HIS COAT.')],
+            label: 'I WILL GIVE IT BACK. TOMORROW.',
+            effects: { sentiment: 3, flags: { ballPromise: true } },
+            then: [say('confusione', 'TOMORROW. OBVIOUSLY.')],
           },
           {
-            label: '(SAY NOTHING. LET THEM SEE IT.)',
-            effects: { unlock: 'cross', commozione: 3 },
-            then: [say('confusione', 'NOBODY IS LOOKING, ZAMPANO.')],
+            label: '(HOLD IT TIGHTER.)',
+            then: [say('confusione', 'SO THE KNIGHT ROBS A GIRL WHO BELIEVES IN NOTHING. NOW SHE BELIEVES IN SOMETHING.')],
           },
         ]),
-        // The rag rides on his back (no armour on the lawn: the dream will make it a coat of mail).
-        carry('A RAG CROSS ON HIS BACK'),
-        sound('star'),
-        call((ctx) => ctx.actor('prof').setBehavior({ kind: 'goto', to: { x: ctx.player.gx + 1.2, y: ctx.player.gy - 0.8 }, speed: 1.2 })),
-        wait(1.4),
-        card('', 'THE PROFESSOR STEPS OVER HIM WITHOUT LOOKING DOWN', { color: '#f0d8a0', seconds: 1.8, dim: 0.2 }),
-        say('zampano', 'HE WILL NOTICE TOMORROW.'),
-        say('confusione', 'TOMORROW. OBVIOUSLY.'),
-        say('zampano', 'THERE WAS A RAG, AND IT WAS A CROSS, AND NOBODY LOOKED.', { remembered: true }),
-        walk({ objective: 'CURL UP UNDER THE DESK', goal: { reach: '0', label: 'THE DESK' } }),
+        walk({
+          objective: 'FIND YOUR DOG BED',
+          goal: { reach: '0', label: 'HIS BED' },
+          noRun: true,
+          onUpdate: (ctx, w) => {
+            if (!w.data.yawn && w.time > 1.2) {
+              w.data.yawn = true;
+              ctx.say('(YAWN.)', { x: ctx.player.gx, y: ctx.player.gy }, '#f0d8a0');
+            }
+          },
+        }),
+        dropCarried(),
+        call((ctx) => {
+          // He drops the ball in the bed and curls up beside it.
+          placeObject(ctx, 'ball', { x: ctx.marker('0').x + 0.35, y: ctx.marker('0').y + 0.1 }, 0xff4040);
+        }),
+        say('zampano', 'THERE WAS A BED, AND IT WAS THE ONLY PLACE THAT WAS MINE.', { remembered: true }),
         prof('...AND IN THE SPRING THEY SET OFF FOR VENICE, WHERE THE SHIPS WERE. THE MONEY WAS ANOTHER MATTER.'),
-        card('UNDER THE DESK', "IN THE DARK, THE HEM OF HIS FATHER'S TROUSERS BECOMES THE EDGE OF A SAIL. THE UNDERSIDE OF THE DESK IS THE BOTTOM OF A SHIP.", { color: '#f0d8a0' }),
+        wait(0.8),
+        card('UNDER THE DESK', "IN THE DARK, THE HEM OF HIS FATHER'S TROUSERS BECOMES THE EDGE OF A SAIL. THE UNDERSIDE OF THE DESK IS THE BOTTOM OF A SHIP. HE IS ASLEEP.", { color: '#f0d8a0' }),
       ],
     },
   ],

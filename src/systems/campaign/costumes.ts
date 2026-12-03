@@ -1,16 +1,14 @@
 /** Which costume he wears in the dream (pure). */
 import { type CastKey, DREAM_ARMOUR, type PlayAs } from '../../core/assets/manifest';
-import type { CampaignState } from './model';
 import { isDreamChapter } from './rules';
 
 /**
- * Skin Zampanò wears in the dream: the armour as soon as he has taken the cross (1.5; the dream
- * makes the rag a crusader's coat of mail), plain before. The sword and the shield come later,
- * with the `knight` ability (2.3).
+ * Skin Zampanò wears in the dream: the armour, from its first scene (2.1). He falls asleep in his
+ * dog bed (1.5) and the dream makes him a crusader; the sword and the shield come later, with the
+ * `knight` ability (2.3). (Version 2 dressed him from the rag cross of the old 1.5.)
  */
-export function dreamSkin(state: CampaignState): 'zampano' | 'zampanoCross' | 'zampanoKnight' {
-  if (state.abilities.includes('knight') || state.abilities.includes('cross')) return 'zampanoKnight';
-  return 'zampano';
+export function dreamSkin(): 'zampanoKnight' {
+  return 'zampanoKnight';
 }
 
 /**

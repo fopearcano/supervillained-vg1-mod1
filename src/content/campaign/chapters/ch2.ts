@@ -126,7 +126,7 @@ export const CH2: ChapterDef = {
                 ctx.say('THE LITTLE ONE TOO?', { x: a.gx, y: a.gy }, C.yellow);
                 a.setBehavior({ kind: 'goto', to: { x: a.gx + (k % 2 ? 2.5 : -2.5), y: a.gy }, speed: 1.6 });
               }
-              ctx.apply({ commozione: 2 });
+              ctx.apply({ sentiment: 2 });
             },
           }),
           fx({ unlock: 'sermon', grace: 5, flags: { vow: true } }),
@@ -142,12 +142,12 @@ export const CH2: ChapterDef = {
           ask('clerk', 'NAME, AND WHOSE MAN YOU ARE.', [
             {
               label: 'A KNIGHT OF PICARDY. PUT ME NEAR THE TOP.',
-              effects: { supervillain: 3, standing: -2 },
+              effects: { supervillained: 3, standing: -2 },
               then: [say('clerk', 'THE LIST GOES BY RANK. (HE WRITES AT THE BOTTOM.)')],
             },
             {
               label: '(JUST BE GLAD TO BE ON IT.)',
-              effects: { commozione: 3, standing: 2 },
+              effects: { sentiment: 3, standing: 2 },
               then: [say('clerk', '(HE WRITES AT THE BOTTOM, VERY SMALL.)')],
             },
           ]),
@@ -198,7 +198,7 @@ export const CH2: ChapterDef = {
             { at: '4', kind: 'spot', label: 'A SHIELD', text: 'PAINTED LAST NIGHT. STILL WET.', sprite: 'shieldItem' },
           ],
         }),
-        fx({ unlock: 'knight', supervillain: 8 }),
+        fx({ unlock: 'knight', supervillained: 8 }),
         sound('star'),
         skin('zampanoKnight'),
         card('A KNIGHT', 'ARMED, HEAVY, CLINKING AND MAGNIFICENT', { color: C.cyan, seconds: 2.2 }),

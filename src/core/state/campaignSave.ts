@@ -1,12 +1,16 @@
-/** The campaign in localStorage: load (with the v1 migration), attempts, save, reset. */
-import { type CampaignState, STORY_VERSION } from '../../systems/campaign/model';
-import { newCampaign } from '../../systems/campaign/rules';
+/** The campaign in localStorage: load (with the v1 and v2 migrations), attempts, save, reset. */
+import { STORY } from '../../config';
+import { type CampaignState, type MeterKey, STORY_VERSION } from '../../systems/campaign/model';
+import { LAST_DREAM_SCENE, METER_START, newCampaign } from '../../systems/campaign/rules';
 import { storage } from './storage';
 
 const KEY = 'story';
 
 /** Where a version-1 save is kept, untouched, when it is migrated. */
 export const V1_BACKUP_KEY = 'story-v1-backup';
+
+/** Where a version-2 save is kept, untouched, when it is migrated. */
+export const V2_BACKUP_KEY = 'story-v2-backup';
 
 /**
  * Where a save of a version this game does not know (written by a newer game, or damaged) is
@@ -47,7 +51,7 @@ export function migrateV1(raw: V1Save): CampaignState {
   const flags = raw.flags ?? {};
   for (const f of V1_KEPT_FLAGS) if (f in flags && s.completed.length) s.flags[f] = flags[f]!;
   // The kept scenes' own meter change: offering the paw at the bowl (1.3).
-  if (s.flags.pawOffered === true) s.meters.supervillain = Math.max(0, s.meters.supervillain - 3);
+  if (s.flags.pawOffered === true) s.meters.supervillained = Math.max(0, s.meters.supervillained - 3);
   s.book.shards = (raw.book?.shards ?? []).filter((x) => V1_KEPT_SHARDS.includes(x));
   s.book.remembered = (raw.book?.remembered ?? []).filter((x) => V1_KEPT_REMEMBERED.includes(x));
   s.coins = typeof raw.coins === 'number' && Number.isFinite(raw.coins) ? Math.max(0, raw.coins) : 0;
@@ -58,20 +62,112 @@ export function migrateV1(raw: V1Save): CampaignState {
   return s;
 }
 
+/**
+ * Version-2 scenes the Level 1 rewrite changed (docs/STORY-SOURCES.md, "Save migration"): 1.2 (the
+ * knight's lessons instead of the lecture scraps), 1.4 (the bullies and the ball he runs off with)
+ * and 1.5 (the dog bed instead of the rag cross). They are played again; the rest is kept.
+ */
+export const V2_REPLAYED_SCENES: readonly string[] = ['1.2', '1.4', '1.5'];
+
+/** What only the replayed scenes put in a version-2 save: flags, scraps, remembered lines. */
+const V2_REPLAYED_FLAGS = ['santinaBall'];
+const V2_REPLAYED_SHARDS = ['A FLEET BOUGHT ON CREDIT', 'A KNIGHT WHO KEPT WALKING', 'A CITY SEEN FROM ITS WALLS'];
+const V2_REPLAYED_REMEMBERED = [
+  'AND A DOG DREAMS LECTURES.',
+  'THERE WAS A GATE, AND IT WAS A CHIHUAHUA.',
+  'THERE WAS A GATE, AND I WAS MAGNIFICENT AT IT.',
+  'THERE WAS A RAG, AND IT WAS A CROSS, AND NOBODY LOOKED.',
+];
+/** Items renamed with the book (3.1). */
+const V2_ITEMS: Readonly<Record<string, string>> = { 'MERAVIGLIA, THE BOOK OF MARVELS': 'THE WONDERS BOOK' };
+/** Meters renamed in version 3. */
+const V2_METERS: Readonly<Record<string, MeterKey>> = { commozione: 'sentiment', supervillain: 'supervillained', grace: 'grace', standing: 'standing' };
+
+type V2Save = Partial<Omit<CampaignState, 'version' | 'meters' | 'abilities' | 'notice'>> & {
+  version?: number;
+  meters?: Record<string, unknown>;
+  abilities?: unknown;
+  notice?: unknown;
+};
+
+const num = (v: unknown, fallback: number): number => (typeof v === 'number' && Number.isFinite(v) ? v : fallback);
+const strings = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []);
+
+/**
+ * Takes the rewritten Level 1 scenes (V2_REPLAYED_SCENES) out of a campaign, in place, with what
+ * only they gave: the rag cross (the `cross` ability), Santina's ball, the lecture scraps and
+ * their remembered lines. Their meter changes stay (the old 1.5's +3 cannot be told apart).
+ * Returns whether a played scene was taken out. Pure apart from the state it is given.
+ */
+export function replayLevel1(s: CampaignState): boolean {
+  const lost = s.completed.some((id) => V2_REPLAYED_SCENES.includes(id));
+  s.completed = s.completed.filter((id) => !V2_REPLAYED_SCENES.includes(id));
+  for (const f of V2_REPLAYED_FLAGS) delete s.flags[f];
+  s.book.shards = s.book.shards.filter((x) => !V2_REPLAYED_SHARDS.includes(x));
+  s.book.remembered = s.book.remembered.filter((x) => !V2_REPLAYED_REMEMBERED.includes(x));
+  s.abilities = s.abilities.filter((a) => (a as string) !== 'cross');
+  return lost;
+}
+
+/**
+ * A version-2 save in version 3: the meters renamed (commozione → sentiment, supervillain →
+ * supervillained) and Supervillained held under 100 while the dream is unfinished; the book's
+ * MERAVIGLIA item renamed; the rewritten Level 1 scenes (1.2, 1.4, 1.5) played again, everything
+ * else kept as it was (the dream's scenes, flags, book, coins, play time). A one-time notice says
+ * so when a played scene is replayed. Pure (the caller keeps the original under V2_BACKUP_KEY).
+ */
+export function migrateV2(raw: V2Save): CampaignState {
+  const s = newCampaign();
+  const meters = raw.meters ?? {};
+  for (const [old, key] of Object.entries(V2_METERS)) s.meters[key] = Math.max(0, num(meters[old], METER_START[key]));
+  s.completed = strings(raw.completed);
+  s.flags = { ...(raw.flags ?? {}) };
+  const book = raw.book ?? ({} as Partial<CampaignState['book']>);
+  s.book = {
+    marvels: strings(book.marvels),
+    items: strings(book.items).map((x) => V2_ITEMS[x] ?? x),
+    values: strings(book.values),
+    remembered: strings(book.remembered),
+    shards: strings(book.shards),
+  };
+  // `cross` (the old 1.5's rag) is gone: the dream dresses him itself.
+  s.abilities = strings(raw.abilities).filter((a): a is CampaignState['abilities'][number] => a === 'knight' || a === 'sermon');
+  s.coins = Math.max(0, num(raw.coins, 0));
+  s.playTime = Math.max(0, num(raw.playTime, 0));
+  s.savedAt = typeof raw.savedAt === 'number' && Number.isFinite(raw.savedAt) ? raw.savedAt : null;
+  const replayed = replayLevel1(s);
+  if (!s.completed.includes(LAST_DREAM_SCENE)) s.meters.supervillained = Math.min(s.meters.supervillained, STORY.SUPERVILLAINED.DREAM_CAP);
+  // A notice not shown yet stays; otherwise one when something played is played again.
+  s.notice = raw.notice === 'dream-rewritten' ? 'dream-rewritten' : replayed ? 'level1-rewritten' : null;
+  return s;
+}
+
+/** Keeps a save of an older version aside, untouched, once. */
+function keepAside(key: string, raw: unknown): void {
+  if (storage.get<unknown>(key, null) === null) storage.set(key, raw);
+}
+
 export function loadCampaign(): CampaignState {
   const raw = storage.get<(Partial<Omit<CampaignState, 'version'>> & { version?: number }) | null>(KEY, null);
   const base = newCampaign();
   if (!raw) return base;
   if (raw.version === 1) {
-    // Keep the old save untouched beside the migrated one, once.
-    if (storage.get<unknown>(V1_BACKUP_KEY, null) === null) storage.set(V1_BACKUP_KEY, raw);
+    keepAside(V1_BACKUP_KEY, raw);
+    // Version 1 to 2 kept 1.2 and 1.4, which version 3 rewrote again: they are played again too.
     const migrated = migrateV1(raw as V1Save);
+    replayLevel1(migrated);
+    storage.set(KEY, migrated);
+    return migrated;
+  }
+  if (raw.version === 2) {
+    keepAside(V2_BACKUP_KEY, raw);
+    const migrated = migrateV2(raw as V2Save);
     storage.set(KEY, migrated);
     return migrated;
   }
   if (raw.version !== STORY_VERSION) {
     // The next save would overwrite it: keep it aside first, once.
-    if (storage.get<unknown>(UNKNOWN_BACKUP_KEY, null) === null) storage.set(UNKNOWN_BACKUP_KEY, raw);
+    keepAside(UNKNOWN_BACKUP_KEY, raw);
     return base;
   }
   return {
@@ -85,12 +181,12 @@ export function loadCampaign(): CampaignState {
     completed: Array.isArray(raw.completed) ? [...raw.completed] : [],
     playTime: typeof raw.playTime === 'number' && Number.isFinite(raw.playTime) ? Math.max(0, raw.playTime) : 0,
     savedAt: typeof raw.savedAt === 'number' && Number.isFinite(raw.savedAt) ? raw.savedAt : null,
-    notice: raw.notice === 'dream-rewritten' ? raw.notice : null,
+    notice: raw.notice === 'dream-rewritten' || raw.notice === 'level1-rewritten' ? raw.notice : null,
   };
 }
 
 /**
- * One attempt at a sub-level plays on a copy of the campaign: its choices, meters, Commozione
+ * One attempt at a sub-level plays on a copy of the campaign: its choices, meters, Sentiment
  * costs, flags and book entries count only when the scene is finished (or skipped from the pause
  * menu, which keeps what was done so far). RESTART SCENE and QUIT TO TITLE abandon the attempt,
  * so the scene starts again from the campaign as it was before it, and nothing applies twice.

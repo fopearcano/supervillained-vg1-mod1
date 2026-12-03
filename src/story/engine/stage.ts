@@ -38,7 +38,7 @@ export class StoryStage {
     this.actors.clear();
     const def = STORY_MAPS[key];
     const level = parseAsciiMap(def.rows, { base: def.base, requireExit: false });
-    const skin = this.costume(opts.skinKey ?? (opts.skin === 'plain' ? 'zampano' : dreamSkin(this.scene.state)));
+    const skin = this.costume(opts.skinKey ?? (opts.skin === 'plain' ? 'zampano' : dreamSkin()));
     ensureCharactersNow([skin]);
     const palette = paletteForChapter(this.scene.chapter.number, def.theme, THEMES[def.theme]);
     const world = new World(level, palette, {
@@ -141,7 +141,7 @@ export class StoryStage {
    */
   portraitOf(key: CharacterKey): CharacterKey {
     if (!isDreamChapter(this.scene.chapter.number)) return key;
-    if (key === 'zampano') return this.world?.player.animator.key ?? this.costume(dreamSkin(this.scene.state));
+    if (key === 'zampano') return this.world?.player.animator.key ?? this.costume(dreamSkin());
     return dreamCostume(key, this.scene.chapter.number);
   }
 

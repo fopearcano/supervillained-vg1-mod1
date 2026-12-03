@@ -12,7 +12,7 @@ import { soundItems, type SoundActions } from './soundItems';
 export interface MoreOptions {
   /** Under SOUND, MUSIC and SOUNDS (the story's TEXT speed). */
   settings?: readonly MenuItem[];
-  /** Under CONTROLS (LEVELS (REPLAY), MERAVIGLIA BOOK). */
+  /** Under CONTROLS (LEVELS (REPLAY), WONDERS BOOK). */
   screens?: readonly MenuItem[];
 }
 

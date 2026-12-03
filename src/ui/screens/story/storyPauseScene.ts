@@ -6,7 +6,7 @@ import { C, retroBox } from '../../widgets/retro';
 import { Container, Graphics } from 'pixi.js';
 
 /**
- * Story pause menu: RESUME, RESTART SCENE, SKIP SCENE (only when given: DEV.SKIP_SCENE), MERAVIGLIA
+ * Story pause menu: RESUME, RESTART SCENE, SKIP SCENE (only when given: DEV.SKIP_SCENE), WONDERS
  * BOOK, SOUND, TEXT, CONTROLS, QUIT TO TITLE.
  */
 export class StoryPauseScene implements Scene {
@@ -38,7 +38,7 @@ export class StoryPauseScene implements Scene {
         { label: 'RESUME', action: actions.resume, color: C.green },
         { label: 'RESTART SCENE', action: actions.restart, color: C.yellow },
         ...(actions.skip ? [{ label: 'SKIP SCENE', action: actions.skip, color: '#9aa4c0' }] : []),
-        { label: 'MERAVIGLIA BOOK', action: actions.book, color: C.pink },
+        { label: 'WONDERS BOOK', action: actions.book, color: C.pink },
         {
           label: () => (actions.muted() ? 'SOUND: OFF' : 'SOUND: ON'),
           action: () => {

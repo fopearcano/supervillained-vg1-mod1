@@ -68,7 +68,7 @@ export const CH6: ChapterDef = {
           {
             label: '(BREAK IT IN TWO. GIVE HIM THE BIGGER HALF.)',
             cost: STORY.COST.SHARE,
-            effects: { supervillain: 8, flags: { comradeship: true }, value: 'Comradeship' },
+            effects: { supervillained: 8, flags: { comradeship: true }, value: 'Comradeship' },
             then: [
               move('zampano', { x: 7.9, y: 12.6 }, 1.6),
               say('voice', 'THEY EAT SITTING BACK TO BACK, FOR THE WARMTH. NOBODY SAYS ANYTHING.'),
@@ -109,7 +109,7 @@ export const CH6: ChapterDef = {
               if (next < NAME_TRAIL.length) w.spawn(spot(next++));
             },
           }),
-          mini(() => new RumourGame(), { won: { supervillain: 3 } }),
+          mini(() => new RumourGame(), { won: { supervillained: 3 } }),
           card('THE LEADERS SAY YES', 'ONLY A DOZEN OF THEM SWEAR TO IT', { color: C.yellow, seconds: 2.2 }),
           say('zampano', 'SO THAT IS WHY THE FLEET IS TURNING EAST. AND THE MONEY?'),
           say('marshal', 'THE PRINCE WILL PAY. ONCE HE IS EMPEROR.'),
@@ -155,7 +155,7 @@ export const CH6: ChapterDef = {
           },
           {
             label: 'WE SAID SYRIA. A WORD IS A WORD.',
-            effects: { supervillain: 3, standing: -3, flags: { corfu: 'syria' } },
+            effects: { supervillained: 3, standing: -3, flags: { corfu: 'syria' } },
             then: [say('sbrimbrulon', 'YOU ARE HARDER THAN YOU LOOK.')],
           },
         ]),

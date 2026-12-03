@@ -65,7 +65,7 @@ export const CH5: ChapterDef = {
           {
             label: 'WE TOOK THE CROSS TO GO TO JERUSALEM.',
             cost: STORY.COST.SPEAK_UP,
-            effects: { standing: -12, supervillain: 5, grace: 4, flags: { dissent: true } },
+            effects: { standing: -12, supervillained: 5, grace: 4, flags: { dissent: true } },
             then: [say('marshal', 'I WILL REMEMBER WHO SAID THAT.')],
           },
           { label: 'THE HOST FALLS APART UNLESS WE HELP THE DOGE.', effects: { standing: 5 }, then: [say('marshal', 'GOOD DOG.')] },
@@ -87,9 +87,9 @@ export const CH5: ChapterDef = {
         let clothT = 0;
         return [
           stage('zara', [], { at: '4' }),
-          call((ctx) => (skin = dreamSkin(ctx.state))),
+          call(() => (skin = dreamSkin())),
           card('HIS CROSS CATCHES ON THE LADDER', '"GET A MOVE ON!"', { color: C.yellow, seconds: 1.8 }),
-          mini(() => new LaddersGame(16, false, skin), { won: { supervillain: 4 } }),
+          mini(() => new LaddersGame(16, false, skin), { won: { supervillained: 4 } }),
           call((ctx) => {
             ctx.setStage('zara', { at: { x: 9.5, y: 5.5 } });
             ctx.addActor('sbrim', 'sbrimbrulonKnight', { x: 10.5, y: 5.5 }, { kind: 'idle', face: 'W' });
@@ -184,7 +184,7 @@ export const CH5: ChapterDef = {
             },
             {
               label: 'VENICE. WE OWE THEM MONEY. THAT IS ALL.',
-              effects: { supervillain: 2, grace: -3, flags: { zaraOwe: 'debt' } },
+              effects: { supervillained: 2, grace: -3, flags: { zaraOwe: 'debt' } },
               then: [say('confusione', 'AT LEAST MONEY CAN BE COUNTED.')],
             },
           ]),

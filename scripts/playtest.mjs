@@ -115,7 +115,7 @@ try {
     total += e.time;
     const minis = m.minis.map((x) => x.replace('Game', '')).join(' ');
     const met = e.meters;
-    rows.push(`| ${e.id} | ${e.time.toFixed(0)} | ${m.restarts} | ${m.caught} | ${m.nerveBroken} | ${minis || '-'} | ${met.commozione}/${met.supervillain}/${met.grace}/${met.standing} | ${flags.join(', ') || 'ok'} |`);
+    rows.push(`| ${e.id} | ${e.time.toFixed(0)} | ${m.restarts} | ${m.caught} | ${m.nerveBroken} | ${minis || '-'} | ${met.sentiment}/${met.supervillained}/${met.grace}/${met.standing} | ${flags.join(', ') || 'ok'} |`);
   }
   const ending = log.find((e) => e.id === 'ending');
   const report = [
@@ -125,7 +125,7 @@ try {
     `Game time ${(total / 60).toFixed(1)} min over ${rows.length} sub-levels. Ending reached: ${ending ? ending.ending.toUpperCase() : 'no'}.`,
     `Sub-levels not finished: ${fails}. Flagged: ${warns}. Page errors: ${errors.length}.${SEED === null ? '' : ` Math.random draws: ${await draws(page)}.`}`,
     '',
-    'Columns: game seconds; restarts of a walk (caught, nerve broken, fell back, knocked down); times caught or hit in a fight; nerve broken; mini-game results; meters after (Commozione/Supervillain/Grace/Standing).',
+    'Columns: game seconds; restarts of a walk (caught, nerve broken, fell back, knocked down); times caught or hit in a fight; nerve broken; mini-game results; meters after (Sentiment/Supervillained/Grace/Standing).',
     '',
     '| Sub | s | Restarts | Caught | Nerve | Mini-games | Meters | Notes |',
     '|-----|---|----------|--------|-------|------------|--------|-------|',

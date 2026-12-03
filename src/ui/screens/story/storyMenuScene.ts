@@ -42,11 +42,11 @@ export class StoryMenuScene implements Scene {
         color: !open ? '#5a5a6a' : done === ch.subLevels.length ? C.cyan : C.yellow,
       });
     }
-    items.push({ label: 'MERAVIGLIA BOOK', action: actions.book, color: C.pink });
+    items.push({ label: 'WONDERS BOOK', action: actions.book, color: C.pink });
     items.push({ label: 'BACK', action: actions.back, color: C.white });
     this.menu = new Menu(items, 200, 14, 3);
     const m = state.meters;
-    this.meters.setText(`COMMOZIONE ${m.commozione}  GRACE ${m.grace}\nSUPERVILLAIN ${m.supervillain}  COINS ${state.coins}`);
+    this.meters.setText(`SENTIMENT ${m.sentiment}  GRACE ${m.grace}\nSUPERVILLAIN ${m.supervillained}  COINS ${state.coins}`);
     this.root.addChild(this.bg, this.title, this.sub, this.meters, this.menu.root);
   }
 

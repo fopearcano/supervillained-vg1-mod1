@@ -582,20 +582,18 @@ export function drawSpecial(kind: string, variant: number): PixelBuffer {
       pb.set(41, 12, rgba('#111111'));
       return outline(pb);
     }
-    case 'rag': {
-      // A scrap of red cloth, crumpled on the ground (1.5).
-      const pb = new PixelBuffer(14, 9);
-      const R = rgba('#c42a2a');
-      const Rd = rgba('#8a1818');
-      const Rl = rgba('#e85a4a');
-      pb.ellipse(7, 5, 6, 3, R);
-      pb.rect(2, 3, 4, 2, Rd);
-      pb.rect(8, 6, 4, 1, Rd);
-      pb.rect(4, 2, 3, 1, Rl);
-      pb.rect(9, 3, 2, 1, Rl);
-      pb.set(12, 7, R);
-      pb.set(1, 6, R);
-      return outline(pb, '#3a0a0a');
+    case 'dogBed': {
+      // His round dog bed under the Professor's desk (1.5): a padded rim, a dented cushion, a tuft.
+      const pb = new PixelBuffer(24, 14);
+      pb.ellipse(12, 8, 11, 5, rgba('#7a2e2e'));
+      pb.ellipse(12, 7, 10, 4.5, rgba('#b8463e'));
+      pb.ellipse(12, 7, 10, 2, rgba('#d0645a'));
+      pb.ellipse(12, 8, 7, 3, rgba('#e8d8b8'));
+      pb.ellipse(13, 8.5, 4, 1.6, rgba('#c8b490'));
+      pb.rect(6, 6, 3, 1, rgba('#f0e8d0'));
+      pb.set(17, 9, rgba('#f8f4ec'));
+      pb.set(18, 9, rgba('#f8f4ec'));
+      return outline(pb, '#2a1010');
     }
     case 'sword': {
       // A borrowed sword lying on the road (2.3): blade, crossguard, grip, pommel.

@@ -98,26 +98,33 @@ export class StoryFlow {
   }
 
   /**
-   * A save from before the Fourth Crusade rewrite (core/state/campaignSave.ts migrateV1): one card says
-   * what was kept, then the notice is cleared for good and `next` runs. False when there is none.
+   * A save from before a rewrite (core/state/campaignSave.ts: migrateV1, the Fourth Crusade dream;
+   * migrateV2, Level 1): one card says what was kept, then the notice is cleared for good and `next`
+   * runs. False when there is none.
    */
   private showNotice(next: () => void): boolean {
-    if (this.state.notice !== 'dream-rewritten') return false;
+    const notice = this.state.notice;
+    if (!notice) return false;
     this.state.notice = null;
     saveCampaign(this.state);
     this.game.audio.playTrack('intro');
+    const text =
+      notice === 'dream-rewritten'
+        ? {
+            title: 'THE DREAM HAS BEEN REWRITTEN',
+            body: 'ZAMPANO NOW DREAMS ONE STORY: THE FOURTH CRUSADE, FROM VENICE TO CONSTANTINOPLE, AS A SMALL KNIGHT SEES IT. YOUR WALK IN THE GREEN ZONE AND THE NEIGHBORHOOD SCENES YOU PLAYED ARE KEPT, WITH YOUR COINS AND PLAY TIME. THE STORY STARTS AGAIN FROM 1.1, WITH FRESH METERS, BOOK AND COSTUMES.',
+          }
+        : {
+            title: 'LEVEL 1 HAS BEEN REWRITTEN',
+            body: "THREE SCENES OF LEVEL 1 ARE NEW: THE KNIGHT'S LESSONS UNDER THE DESK (1.2), SANTINA'S BALL (1.4) AND HIS OWN BED (1.5). PLAY THEM FIRST; EVERYTHING ELSE YOU PLAYED IS KEPT. COMMOZIONE IS NOW SENTIMENT, SUPERVILLAIN IS SUPERVILLAINED, AND THE MERAVIGLIA BOOK IS THE WONDERS BOOK.",
+          };
     this.game.scenes.replaceAll(
       new StoryCardScene(
         this.game,
         0x0a0a14,
         [
-          { text: 'THE DREAM HAS BEEN REWRITTEN', color: C.yellow, scale: 1, gap: 14 },
-          {
-            text: 'ZAMPANO NOW DREAMS ONE STORY: THE FOURTH CRUSADE, FROM VENICE TO CONSTANTINOPLE, AS A SMALL KNIGHT SEES IT. YOUR WALK IN THE GREEN ZONE AND THE NEIGHBORHOOD SCENES YOU PLAYED ARE KEPT, WITH YOUR COINS AND PLAY TIME. THE STORY STARTS AGAIN FROM 1.1, WITH FRESH METERS, BOOK AND COSTUMES.',
-            color: C.white,
-            align: 'justify',
-            gap: 12,
-          },
+          { text: text.title, color: C.yellow, scale: 1, gap: 14 },
+          { text: text.body, color: C.white, align: 'justify', gap: 12 },
           { text: 'YOUR OLD SAVE IS KEPT ASIDE, UNTOUCHED.', color: '#9aa4c0' },
         ],
         () => this.glitch(next),
@@ -339,7 +346,7 @@ export class StoryFlow {
           { text: withNames(lines, C.white), color: C.white, align: 'justify', gap: 10 },
           { text: withNames(endingNotes(this.state).join(' '), '#c8c0e0'), color: '#c8c0e0', align: 'justify', gap: 14 },
           { text: `VALUES: ${this.state.book.values.length}  MARVELS: ${this.state.book.marvels.length}`, color: C.yellow, gap: 6 },
-          { text: `SUPERVILLAIN ${this.state.meters.supervillain}  GRACE ${this.state.meters.grace}`, color: C.pink, gap: 16 },
+          { text: `SUPERVILLAINED ${this.state.meters.supervillained}  GRACE ${this.state.meters.grace}`, color: C.pink, gap: 16 },
           { text: 'THE END', color: C.green, scale: 2 },
         ],
         () => this.glitch(() => this.openMenu()),

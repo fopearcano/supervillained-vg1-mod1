@@ -88,7 +88,7 @@ export abstract class WalkFlow {
     return null;
   }
 
-  /** Hook: the rows OPTIONS adds for the story (TEXT, LEVELS, MERAVIGLIA BOOK); none here. */
+  /** Hook: the rows OPTIONS adds for the story (TEXT, LEVELS, WONDERS BOOK); none here. */
   protected moreOptions(): MoreOptions {
     return {};
   }

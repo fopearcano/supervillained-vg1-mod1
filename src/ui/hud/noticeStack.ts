@@ -2,7 +2,7 @@ import { Container } from 'pixi.js';
 import { PixelText } from '../../core/render/text/pixelText';
 
 /**
- * One screen-space change notice (+5 COMMOZIONE...): hidden while its delay lasts, then it rises
+ * One screen-space change notice (+5 SENTIMENT...): hidden while its delay lasts, then it rises
  * and fades for 2 s under the HUD. It stays at (0, 0); its text keeps the uiLayer coordinates.
  */
 export class Notice extends Container {

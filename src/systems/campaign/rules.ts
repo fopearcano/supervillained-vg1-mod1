@@ -1,10 +1,10 @@
-/** The campaign's rules (pure, tested): meters, costs, completion, Commozione fading, Grace tiers, the ending. */
+/** The campaign's rules (pure, tested): meters, costs, completion, Sentiment fading, Grace tiers, the ending. */
 import { STORY } from '../../config';
 import type { CampaignState, Change, Effects, Ending, GraceTier, MeterKey } from './model';
 
 export const METER_START: Readonly<Record<MeterKey, number>> = {
-  commozione: 20,
-  supervillain: 10,
+  sentiment: 20,
+  supervillained: 10,
   grace: 70,
   standing: 50,
 };
@@ -13,7 +13,7 @@ export const METER_MAX = 100;
 
 export function newCampaign(): CampaignState {
   return {
-    version: 2,
+    version: 3,
     completed: [],
     meters: { ...METER_START },
     flags: {},
@@ -27,8 +27,8 @@ export function newCampaign(): CampaignState {
 }
 
 const METER_LABEL: Record<MeterKey, string> = {
-  commozione: 'COMMOZIONE',
-  supervillain: 'SUPERVILLAIN',
+  sentiment: 'SENTIMENT',
+  supervillained: 'SUPERVILLAINED',
   grace: 'GRACE',
   standing: 'STANDING',
 };
@@ -42,11 +42,13 @@ function addUnique(list: string[], v: string): boolean {
 /** Applies effects in place and returns what changed. */
 export function applyEffects(state: CampaignState, fx: Effects): Change[] {
   const out: Change[] = [];
-  for (const key of ['commozione', 'supervillain', 'grace', 'standing'] as const) {
+  for (const key of ['sentiment', 'supervillained', 'grace', 'standing'] as const) {
     const d = fx[key];
     if (!d) continue;
     const before = state.meters[key];
-    state.meters[key] = Math.max(0, Math.min(METER_MAX, before + d));
+    // Supervillained stops at 99 in the dream; a cap never takes away what he already has.
+    const top = d > 0 && key === 'supervillained' ? Math.max(supervillainedCap(state), Math.min(before, METER_MAX)) : METER_MAX;
+    state.meters[key] = Math.max(0, Math.min(top, before + d));
     const real = state.meters[key] - before;
     if (real !== 0) out.push({ label: `${real > 0 ? '+' : ''}${real} ${METER_LABEL[key]}`, positive: real > 0 });
   }
@@ -88,9 +90,30 @@ export function isComplete(state: CampaignState, id: string): boolean {
   return state.completed.includes(id);
 }
 
-/** Supervillain full: he cannot be pushed off the lawn. */
+/** The last scene of the dream: Supervillained can be full only once it is done. */
+export const LAST_DREAM_SCENE = '7.9';
+
+/**
+ * How high Supervillained can go: 99 until the dream is over (7.9 done), 100 after it. He grows
+ * up in the dream, but becomes fully himself only once he is awake (level 8).
+ */
+export function supervillainedCap(state: CampaignState): number {
+  return isComplete(state, LAST_DREAM_SCENE) ? METER_MAX : STORY.SUPERVILLAINED.DREAM_CAP;
+}
+
+/** He can leave the dream (the end of 7.9) only with Supervillained at 90 or more. */
+export function canLeaveDream(state: CampaignState): boolean {
+  return state.meters.supervillained >= STORY.SUPERVILLAINED.EXIT;
+}
+
+/** How much Supervillained he still lacks to leave the dream (0 when he can). */
+export function dreamShortfall(state: CampaignState): number {
+  return Math.max(0, STORY.SUPERVILLAINED.EXIT - state.meters.supervillained);
+}
+
+/** Supervillained enough to wake (90+): his nerve no longer breaks, and he holds the lawn. */
 export function unshakeable(state: CampaignState): boolean {
-  return state.meters.supervillain >= METER_MAX;
+  return canLeaveDream(state);
 }
 
 export function ending(state: CampaignState): Ending {
@@ -103,14 +126,14 @@ export function isDreamChapter(chapter: number): boolean {
 }
 
 /**
- * The feeling fades: every dream sub-level (levels 2 to 7) starts with a little less Commozione,
+ * The feeling fades: every dream sub-level (levels 2 to 7) starts with a little less Sentiment,
  * so wonder and weeping must keep filling it. Returns the amount actually lost.
  */
-export function fadeCommozione(state: CampaignState, chapter: number): number {
+export function fadeSentiment(state: CampaignState, chapter: number): number {
   if (!isDreamChapter(chapter)) return 0;
-  const before = state.meters.commozione;
-  state.meters.commozione = Math.max(0, before - STORY.COMMOZIONE_FADE);
-  return before - state.meters.commozione;
+  const before = state.meters.sentiment;
+  state.meters.sentiment = Math.max(0, before - STORY.SENTIMENT_FADE);
+  return before - state.meters.sentiment;
 }
 
 export function graceTier(state: CampaignState): GraceTier {

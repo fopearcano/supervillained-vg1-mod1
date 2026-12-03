@@ -9,7 +9,7 @@ import { Container, Graphics, Sprite } from 'pixi.js';
 
 /**
  * Story HUD: sub-level id + title, current objective, the three meters
- * (Commozione, Supervillain, Grace), an optional mode meter (nerve, thirst, listen) and MENU.
+ * (Sentiment, Supervillained, Grace), an optional mode meter (nerve, thirst, listen) and MENU.
  */
 export class StoryHud extends Container {
   /** It is its own root (callers read `.root`). */
@@ -89,7 +89,7 @@ export class StoryHud extends Container {
     this.clock += dt;
     const g = this.meters;
     g.clear();
-    const vals = [state.meters.commozione, state.meters.supervillain, state.meters.grace];
+    const vals = [state.meters.sentiment, state.meters.supervillained, state.meters.grace];
     const cols = [0x5ac8ff, 0xe02030, 0xffd040];
     vals.forEach((v, k) => {
       const x = this.w - 51;
