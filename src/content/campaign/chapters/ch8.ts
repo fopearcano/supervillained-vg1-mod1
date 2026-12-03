@@ -6,6 +6,7 @@ import { branch, call, fx, wait } from '../../../story/steps/control';
 import { card } from '../../../story/steps/card';
 import { flash, shake, sound } from '../../../story/steps/effects';
 import { move } from '../../../story/steps/stage';
+import { carry, dropCarried } from '../../../story/steps/carry';
 import type { StoryScene } from '../../../story/engine/storyScene';
 import { walk, type Pickup } from '../../../story/walk/walkStep';
 import { C } from '../../../ui/widgets/retro';
@@ -15,6 +16,7 @@ import { graceTier } from '../../../systems/campaign/rules';
 import { CHAPTER_TITLES } from '../titles';
 import type { ChapterDef } from '../types';
 import { distTo, placeObject, sounder } from './helpers';
+import { errand, type Rect } from './errand';
 
 const SHIP_MARVELS = ['THE GREAT SHIPS', 'THE HORSE TRANSPORTS', 'THE GALLEYS', 'THE FLEET LEAVING VENICE'];
 const CITY_MARVELS = ['THE GREAT WALLS', 'THE CITY OF ROOFS', 'THE GOLDEN DOMES', "THE PALACE OF THE LION'S MOUTH", 'THE CARVED COLUMN', 'THE BRONZE HERCULES', 'A LAMP IN A COURTYARD', 'THE GREAT CHURCH', 'THE HIPPODROME'];
@@ -26,6 +28,9 @@ const STUDY_SPOTS: Array<{ marvel: string; at: Point; plain: string }> = [
   { marvel: 'THE HIPPODROME', at: { x: 6.5, y: 9.5 }, plain: 'THE RUG. IT HAS A STAIN.' },
   { marvel: 'A LAMP IN A COURTYARD', at: { x: 3.5, y: 9.5 }, plain: 'THE DESK LAMP. IT IS OFF.' },
 ];
+
+/** 8.1's errand stage (errands/level8.ts, `dreamScraps`): one of its nine floating scraps of place. */
+const scrapOf = (col: number, row: number): Rect => ({ x: 2 + 14 * col, y: 2 + 14 * row, w: 12, h: 12 });
 
 /**
  * Level 8 — Back to the Greenzone: what he can tell. Waking is a small bodily continuation of the
@@ -49,8 +54,9 @@ export const CH8: ChapterDef = {
       id: '8.1',
       title: 'Falling to pieces',
       happens:
-        'THE HELMET, THE WALLS AND THE PURPLE CUSHION OF THE COURTYARD BREAK INTO SCRAPS. HIS LEGS DO NOT DO WHAT HE TELLS THEM. FOLLOW THE KNOCKING AND THE SMELL OF HIS OWN BED TO THE FAMILIAR CHAIR LEG. MOVEMENT STEADIES AS THE STUDY FLOOR RETURNS. JERUSALEM, ALWAYS ONE STEP AWAY, NEVER COMES INTO REACH.',
-      source: 'DREAM EXIT (ADAPTATION): BOARD, THE FINAL SHATTERING (11:55:10). THE KNOCK IS THE STUDY RADIATOR, THE PURPLE CUSHION IS HIS DOG BED; WAKING CONTINUES THE DREAM IN THE BODY. NOTHING HISTORICAL IS CLAIMED.',
+        'THE LAST OF THE DREAM COMES LOOSE: CHAMPAGNE, VENICE, THE SEA, ZARA, THE SNOW AND THE CITY FLOAT IN THE DARK, JOINED BY WHITE BRIDGES. PICK UP THE SCRAPS OF THEM BEFORE THE STRAYS DO (OUTSIDE THE WINDOW, THE DOGS OF THE STREET ARE BARKING). THEY RUN THROUGH HIS PAWS ALL THE SAME. THEN THE HELMET, THE WALLS AND THE PURPLE CUSHION OF THE COURTYARD BREAK INTO SCRAPS. HIS LEGS DO NOT DO WHAT HE TELLS THEM. FOLLOW THE KNOCKING AND THE SMELL OF HIS OWN BED TO THE FAMILIAR CHAIR LEG. MOVEMENT STEADIES AS THE STUDY FLOOR RETURNS. JERUSALEM, ALWAYS ONE STEP AWAY, NEVER COMES INTO REACH.',
+      source:
+        "DREAM EXIT (ADAPTATION): BOARD, THE FINAL SHATTERING (11:55:10). THE KNOCK IS THE STUDY RADIATOR, THE PURPLE CUSHION IS HIS DOG BED, THE STRAYS ARE THE STREET'S DOGS BARKING OUTSIDE THE WINDOW; WAKING CONTINUES THE DREAM IN THE BODY. THE SCRAPS OF THE DREAM'S PLACES AND THE STRAYS ARE ADAPTATION (AN ERRAND). NOTHING HISTORICAL IS CLAIMED.",
       script: () => {
         const knock = sounder('KNOCK.', C.yellow, 1.3);
         let smellT = 0;
@@ -65,6 +71,36 @@ export const CH8: ChapterDef = {
           ctx.particles.burst(s.x, s.y - 6, { count: 5, textures: ['pixel'], colors: [0xa050e0, 0x7a2ab0], speed: [8, 20], life: [0.8, 1.4], drag: 2 });
         };
         return [
+          // The last of the dream comes loose (an errand: the scraps of its places, the strays): ADAPTATION.
+          call((ctx) => ctx.setStage('dreamScraps', { at: 'S', face: 'SE' })),
+          sound('glitch'),
+          card('THE LAST OF THE DREAM', 'CHAMPAGNE, VENICE, THE SEA, ZARA, THE SNOW AND THE CITY COME LOOSE AND FLOAT IN THE DARK', { color: '#b070ff', seconds: 2.6, flash: true }),
+          say('zampano', 'WAIT. I HAVE NOT FINISHED. I HAVE TO TELL IT, AFTER. ALL OF IT.'),
+          say('voice', 'OUTSIDE THE WINDOW THE DOGS OF THE STREET ARE BARKING. IN HERE THEY ARE STRAYS, AND THEY WANT THE SCRAPS TOO.'),
+          errand({
+            objective: 'PICK UP THE SCRAPS OF THE DREAM BEFORE THE STRAYS DO',
+            counter: 'SCRAPS',
+            seed: 81,
+            things: [
+              { sprite: 'shard', label: 'A SCRAP OF THE TOURNEY', count: 3, area: scrapOf(0, 0) },
+              { sprite: 'shard', label: 'A SCRAP OF VENICE', count: 3, area: scrapOf(1, 0) },
+              { sprite: 'shard', label: 'A SCRAP OF SAIL', count: 3, area: scrapOf(2, 0) },
+              { sprite: 'shard', label: 'A SCRAP OF ZARA', count: 3, area: scrapOf(0, 1) },
+              { sprite: 'shard', label: 'A SCRAP OF SNOW', count: 3, area: scrapOf(2, 1) },
+              { sprite: 'shard', label: 'A SCRAP OF THE PLAIN', count: 3, area: scrapOf(0, 2) },
+              { sprite: 'shard', label: 'A SCRAP OF ROOF', count: 3, area: scrapOf(1, 2) },
+              { sprite: 'shard', label: 'A SCRAP OF GOLD', count: 3, area: scrapOf(2, 2) },
+            ],
+            need: 16,
+            foes: [
+              { who: 'hound', at: { x: 7.5, y: 6.5 } },
+              { who: 'hound', at: { x: 35.5, y: 7.5 } },
+              { who: 'hound', at: { x: 7.5, y: 33.5 } },
+              { who: 'hound', at: { x: 35.5, y: 37.5 } },
+            ],
+            fight: { hp: 1, speed: 1.2, routLines: ['YIP! YIP!', 'KEEP YOUR SCRAPS!', 'IT WAS ONLY A DREAM ANYWAY!'] },
+          }),
+          card('THROUGH HIS PAWS', 'THE SCRAPS RUN OUT LIKE WATER. NOTHING CAN BE CARRIED OUT OF A DREAM. ONLY WHAT HE CAN TELL.', { color: '#b070ff', seconds: 2.8 }),
           call((ctx) => ctx.setStage('shattered')),
           sound('glitch'),
           card('FALLING TO PIECES', 'THE HELMET, THE WALLS AND THE PURPLE CUSHION BREAK INTO SCRAPS', { color: '#b070ff', seconds: 2.2, flash: true }),
@@ -256,11 +292,46 @@ export const CH8: ChapterDef = {
       id: '8.4',
       title: "At Santina's gate, again",
       happens:
-        "BACK AT THE GATE WITH THE RED BALL HE RAN OFF WITH IN 1.4, ZAMPANO TAKES UP HIS BEST KNIGHTLY POSE. SANTINA, WHO BELIEVES IN NOTHING, ASKS HOW HIS DAY WENT, AND THIS TIME HE STAYS TO TELL HER, ALL THE WAY TO THE LADIES ON THE WALLS WHO THOUGHT HE LOOKED LIKE AN ANGEL. SHE ASKS WHO HEARD THEM. THEN PUSH THE BALL THROUGH THE BARS WITH YOUR NOSE. THIS TIME HE DOES NOT RUN, AND IF HE BARKED THEM OFF IN 1.4, GOMONA AND MENOMALE TURN BACK AT THE SIGHT OF HIM.",
-      source: 'ORIGINAL GREENZONE SCENE, ANSWERING 1.4: SHE ONLY EVER WANTED THE BALL, AND THIS TIME HE GIVES IT BACK (THE RETURN OF THE TWO BULLIES: ADAPTATION). HIS STORY OF THE WOMEN ON THE WALLS IS HIS VERSION OF CLARI 47; WHAT SHE THINKS STAYS HER OWN.',
+        "THE LONG WAY ROUND TO SANTINA'S GATE GOES THROUGH THE GREEN ZONE AS IT WAS THIS MORNING, WITH HER BALL IN HIS MOUTH: EAT THE TREATS IN THE GRASS AND BARK OFF THE STRAYS OF THE STREET AND THE CATS OF THE GARDENS (NO SWORD, NO SHIELD: ONLY HIS BARK). BACK AT THE GATE WITH THE RED BALL HE RAN OFF WITH IN 1.4, ZAMPANO TAKES UP HIS BEST KNIGHTLY POSE. SANTINA, WHO BELIEVES IN NOTHING, ASKS HOW HIS DAY WENT, AND THIS TIME HE STAYS TO TELL HER, ALL THE WAY TO THE LADIES ON THE WALLS WHO THOUGHT HE LOOKED LIKE AN ANGEL. SHE ASKS WHO HEARD THEM. THEN PUSH THE BALL THROUGH THE BARS WITH YOUR NOSE. THIS TIME HE DOES NOT RUN, AND IF HE BARKED THEM OFF IN 1.4, GOMONA AND MENOMALE TURN BACK AT THE SIGHT OF HIM.",
+      source:
+        'ORIGINAL GREENZONE SCENE, ANSWERING 1.4: SHE ONLY EVER WANTED THE BALL, AND THIS TIME HE GIVES IT BACK (THE RETURN OF THE TWO BULLIES: ADAPTATION). THE LONG WAY ROUND, ITS TREATS, STRAYS AND CATS ARE ADAPTATION (AN ERRAND, LIKE THE GREEN ZONE WALK OF 1.0). HIS STORY OF THE WOMEN ON THE WALLS IS HIS VERSION OF CLARI 47; WHAT SHE THINKS STAYS HER OWN.',
       script: () => {
         let ball: PropEntity | null = null;
         return [
+          // The long way round to her gate (an errand: the Green Zone's treats, the strays and the cats): ADAPTATION.
+          call((ctx) => ctx.setStage('longWayRound', { skin: 'plain', at: 'S', face: 'NE' })),
+          carry("SANTINA'S BALL"),
+          card('THE LONG WAY ROUND', 'HER GATE IS ON THE FAR SIDE OF THE NEIGHBORHOOD. THE GREEN ZONE IS AS IT WAS THIS MORNING.', { color: C.green, seconds: 2.4 }),
+          say('voice', 'THE TREATS ARE BACK IN THE GRASS. SO ARE THE STRAYS OF THE STREET, AND THE CATS ON THE GARDEN WALLS.'),
+          say('zampano', '(THROUGH THE BALL) MMF. NO SWORD. NO SHIELD. JUST ME.'),
+          card('BARK!', 'THE ROUND BUTTON, A DOUBLE TAP OVER THE BUTTONS, OR B. TWO GOOD BARKS SEND A STRAY RUNNING.', { color: C.cyan, seconds: 3 }),
+          errand({
+            objective: 'EAT THE TREATS ON THE WAY. BARK OFF THE STRAYS AND THE CATS',
+            counter: 'TREATS',
+            seed: 84,
+            things: [{ sprite: 'treat', label: 'A TREAT', count: 34 }],
+            need: 27,
+            foes: [
+              { who: 'cat', at: { x: 20.5, y: 46.5 } },
+              { who: 'hound', at: { x: 10.5, y: 36.5 } },
+              { who: 'hound', at: { x: 16.5, y: 14.5 } },
+              { who: 'hound', at: { x: 40.5, y: 40.5 } },
+              { who: 'cat', at: { x: 34.5, y: 9.5 } },
+              { who: 'hound', at: { x: 45.5, y: 14.5 } },
+              { who: 'hound', at: { x: 46.5, y: 21.5 } },
+            ],
+            // No armour on the lawn: bark only, so they give way after two good barks, and a long walk
+            // with seven of them gets a heart more.
+            fight: {
+              hp: 1,
+              speed: 1.2,
+              health: 6,
+              routLines: ['YIP! YIP!', 'KEEP YOUR TREATS!', 'ALL RIGHT! ALL RIGHT!', 'NOT WORTH IT!'],
+              knockedText: 'UP AGAIN. NO SHIELD ON THE LAWN: BARK BEFORE THEY COME TOO CLOSE.',
+            },
+          }),
+          dropCarried(),
+          card("SANTINA'S GATE", 'AT LAST. THE BALL IS STILL IN HIS MOUTH.', { color: C.hotPink, seconds: 2 }),
           call((ctx) => {
             ctx.setStage('neighborhood', { skin: 'plain', at: { x: 19.5, y: 3.5 }, face: 'E' });
             ctx.addActor('santina', 'santina', '9', { kind: 'idle', face: 'W' });
