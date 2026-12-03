@@ -53,6 +53,8 @@ export class LaddersView extends Container {
   private readonly hero: Sprite;
   private readonly info = new PixelText('', { color: C.white, shadow: '#000000', align: 'center' }).setOrigin(0.5, 0);
   private readonly axemen: Sprite[] = [];
+  /** Sideways, the band under the HUD the wall comes down from under (over the axe-men); empty upright. */
+  private readonly cover = new Graphics();
   /** Sideways, the bar's side zones' names (made on the first sideways frame); `info` names the middle. */
   private sides: [PixelText, PixelText] | null = null;
   /** The upright info line's width, set when the screen changes, not every frame (setStyle redraws the text). */
@@ -73,6 +75,7 @@ export class LaddersView extends Container {
         this.addChild(s);
       }
     }
+    this.addChild(this.cover);
   }
 
   /** How many axe-men hold the parapet (none in the rehearsal). */
@@ -125,10 +128,13 @@ export class LaddersView extends Container {
         if (y > -5 && y < h + 5) g.rect(x - 10, y, 20, 2).fill(0x7a5430);
       }
     }
+    // Sideways the warning shows under the band the wall comes down from under (drawZones).
+    const sideways = isLandscape(w, h) ? laddersSideways(w, h) : null;
+    const warnY = sideways ? sideways.warnY : 2;
     for (const f of s.falling) {
       const x = s.laneX(f.lane);
       if (f.warn > 0) {
-        if (Math.floor(f.warn * 10) % 2) g.rect(x - 6, 2, 12, 3).fill(0xff3030);
+        if (Math.floor(f.warn * 10) % 2) g.rect(x - 6, warnY, 12, 3).fill(0xff3030);
         continue;
       }
       if (f.kind === 'stone') g.circle(x, f.y, 6).fill(0x9a9a9a).stroke({ width: 1, color: 0x3a3a3a });
@@ -140,7 +146,8 @@ export class LaddersView extends Container {
     const walkFrames = CHARACTERS[skin].anims.walk?.frames ?? 4;
     this.hero.texture = textures.get(textureName(skin, 'walk', 'N', cycleFrame(skin, 'walk', (s.rung * walkFrames) / 4)));
     this.hero.alpha = s.hitT > 0 && Math.floor(s.hitT * 12) % 2 ? 0.4 : 1;
-    if (isLandscape(w, h)) {
+    this.cover.clear();
+    if (sideways) {
       this.drawZones(s);
       return;
     }
@@ -155,11 +162,17 @@ export class LaddersView extends Container {
   }
 
   /**
-   * Sideways: the bar at the bottom cut into the three tap zones it names (ladder left, climb with
-   * the rung count, ladder right), so a thumb on either side knows what it does.
+   * Sideways: the band under the HUD, and the bar at the bottom cut into the three tap zones it
+   * names (ladder left, climb with the rung count, ladder right), so a thumb on either side knows
+   * what it does.
    */
   private drawZones(s: LaddersFrame): void {
     const L = laddersSideways(s.w, s.h);
+    // The band under the HUD: the parapet, its axe-men and what falls come down from under it,
+    // never behind the scene's title, the objective or the meters.
+    const [, ink, light] = s.wall.map(hex);
+    this.cover.rect(0, 0, s.w, L.cover).fill(ink!);
+    this.cover.rect(0, L.cover - 2, s.w, 2).fill(light!);
     if (!this.sides) {
       const side = (text: string) => new PixelText(text, { color: C.white, shadow: '#000000' }).setOrigin(0.5);
       this.sides = [side('< LADDER'), side('LADDER >')];

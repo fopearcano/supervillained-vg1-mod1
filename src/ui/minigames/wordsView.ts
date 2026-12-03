@@ -52,9 +52,9 @@ export class LetterView extends Container {
     return this.side?.col ?? null;
   }
 
-  /** A button `w` wide at (x, y) (see ButtonList.add); returns its height. */
+  /** Sideways, a button `w` wide at (x, y), its label clear of the edges (see ButtonList.add); returns its height. */
   addButton(id: string, label: string, x: number, y: number, w: number, color: string): number {
-    this.list.add(id, label, x, y, w, color);
+    this.list.add(id, label, x, y, w, color, true);
     return this.list.buttons[this.list.buttons.length - 1]!.h;
   }
 

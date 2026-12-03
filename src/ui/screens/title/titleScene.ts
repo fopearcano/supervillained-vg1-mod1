@@ -182,7 +182,9 @@ export class TitleScene extends Overlay {
   /**
    * A phone held sideways (OPTIONS > LANDSCAPE): the lettering, the portrait and the publisher
    * line on the left; the buttons, INSERT BRAIN and LIFE FOR SPEED on the right, centred top to
-   * bottom (their gaps close up on the shortest screens).
+   * bottom (their gaps close up on the shortest screens). On a view whose left side is too narrow
+   * for the lettering at double size (a 4:3 tablet: it would be smaller than CRUSADER under it),
+   * the lettering goes across the top, at double size, and both sides start under it.
    */
   private layoutSideways(w: number, h: number): void {
     const M = 10;
@@ -190,15 +192,18 @@ export class TitleScene extends Overlay {
     const menuCx = Math.round(w - M - menuW / 2);
     const leftW = w - menuW - 3 * M;
     const cx = Math.round(M + leftW / 2);
-    this.logoCx = cx;
-    this.logo.fitWidth(leftW);
+    const banner = TitleLogo.scaleFor(leftW) < 2 && TitleLogo.scaleFor(w - 2 * M) >= 2;
+    const headCx = banner ? Math.round(w / 2) : cx;
+    this.logoCx = headCx;
+    if (banner) this.logo.fitWidth(w - 2 * M, 2);
+    else this.logo.fitWidth(leftW);
     const halfTitle = Math.round(this.logo.logoHeight / 2);
-    const titleY = Math.round(h * TITLE.TOP) + halfTitle;
+    const titleY = (banner ? 2 : Math.round(h * TITLE.TOP)) + halfTitle;
     const editionY = titleY + halfTitle + 10;
     const tagY = editionY + 11;
-    this.fitTag(leftW);
+    this.fitTag(banner ? w - 2 * M : leftW);
     const headerBottom = this.tag ? tagY + this.tag.textHeight + 2 : editionY + 5;
-    this.tag?.position.set(cx, tagY);
+    this.tag?.position.set(headCx, tagY);
     // The portrait between the header and the publisher line, as big as fits.
     const footerTop = h - 6 - this.footer.textHeight;
     const space = footerTop - headerBottom - 2 * 4;
@@ -207,16 +212,18 @@ export class TitleScene extends Overlay {
     const my = TITLE.DOG_CROP_MARGIN[1];
     const topPad = Math.round((dogH * my) / (1 + 2 * my));
     const dogY = headerBottom + Math.max(0, Math.round((footerTop - headerBottom - (dogH - topPad)) / 2)) - topPad;
-    this.logo.place(cx, titleY, editionY);
+    this.logo.place(headCx, titleY, editionY);
     this.portrait.placeDog(cx, dogY);
     this.footer.position.set(cx, h - 6);
     this.footerGlow.position.set(cx, h - 6);
-    // The buttons with INSERT BRAIN and LIFE FOR SPEED under them, centred top to bottom.
+    // The buttons with INSERT BRAIN and LIFE FOR SPEED under them, centred top to bottom (under
+    // the lettering when it goes across the top).
     const rowH = 12;
     const tail = TITLE.INSERT_BRAIN_GAP + rowH + 5 + this.speedText.textHeight;
-    const room = h - 2 * M - tail;
+    const colTop = banner ? headerBottom + 2 : M;
+    const room = h - colTop - (banner ? 4 : M) - tail;
     const menuH = this.menu.heightWithin(room);
-    const menuY = Math.max(M, Math.round((h - menuH - tail) / 2));
+    const menuY = banner ? colTop + Math.max(0, Math.round((room - menuH) / 2)) : Math.max(M, Math.round((h - menuH - tail) / 2));
     this.menu.layout(menuCx, menuY, room);
     const bestY = menuY + menuH + TITLE.INSERT_BRAIN_GAP;
     this.layoutLives(menuCx, bestY, rowH);

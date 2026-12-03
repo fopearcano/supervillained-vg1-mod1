@@ -39,20 +39,22 @@ export class TugView extends Container {
   draw(w: number, h: number, pos: number, time: number): void {
     if (isLandscape(w, h)) {
       // Sideways: the board in the middle of the room under the HUD, the caption on the board.
+      // The band is solid there: on the short screen the stage's people stand where it goes, and
+      // the stage's Zampano would show through it next to the board's own.
       const s = tugSideways(w, h);
-      this.drawBoard(w, s.cy, pos, time);
+      this.drawBoard(w, s.cy, pos, time, true);
       this.caption.position.set(Math.round(w / 2), s.captionY);
       return;
     }
-    this.drawBoard(w, h * 0.5, pos, time);
+    this.drawBoard(w, h * 0.5, pos, time, false);
     this.caption.position.set(Math.round(w / 2), Math.round(h * 0.5 - 52));
   }
 
-  /** The board around its middle line `cy` (the upright board's, h / 2, moved). */
-  private drawBoard(w: number, cy: number, pos: number, time: number): void {
+  /** The board around its middle line `cy` (the upright board's, h / 2, moved); `solid`: the stage hidden behind its band. */
+  private drawBoard(w: number, cy: number, pos: number, time: number, solid: boolean): void {
     const g = this.g;
     g.clear();
-    g.rect(0, cy - 40, w, 80).fill({ color: 0x000000, alpha: 0.5 });
+    g.rect(0, cy - 40, w, 80).fill(solid ? { color: 0x1e1410, alpha: 1 } : { color: 0x000000, alpha: 0.5 });
     const holeX = w - 20;
     g.rect(holeX - 6, cy - 30, 26, 50).fill(0x0a0606);
     const fx = Math.round(w * 0.5 + pos * (holeX - w * 0.5 - 10));

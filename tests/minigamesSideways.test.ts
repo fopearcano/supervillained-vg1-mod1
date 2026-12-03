@@ -177,6 +177,14 @@ describe('mini-games sideways: geometry', () => {
       }
       expect(laddersRungY(L, 16, 16)).toBe(L.base);
       expect(laddersRungY(L, 0, 16)).toBeLessThan(0);
+      // The wall shows under the HUD only: the band hides the parapet until it comes down. Once
+      // the axe-men can strike (past rung 14 of 16) they stand whole under it: 4 px over the top
+      // rung, 36 px of their 40-px frame over their feet.
+      expect(L.cover).toBeGreaterThanOrEqual(SIDEWAYS_TOP);
+      expect(laddersRungY(L, 14, 16) - 4 - 36).toBeGreaterThanOrEqual(L.cover);
+      // The warning of a stone shows just under the band, well above him.
+      expect(L.warnY).toBeGreaterThanOrEqual(L.cover);
+      expect(L.warnY + 3).toBeLessThan(L.base - 30);
       // What falls (from y -20) meets him no sooner than a second after its warning starts.
       expect(STORY.LADDERS.WARN + (L.base - 14 + 20) / STORY.LADDERS.STONE_SPEED).toBeGreaterThan(1.2);
     });

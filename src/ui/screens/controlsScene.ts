@@ -1,5 +1,6 @@
 import { isLandscape } from '../../core/app/display';
 import type { Game } from '../../core/app/game';
+import { pixelFont } from '../../core/render/text/pixelFont';
 import { PixelText } from '../../core/render/text/pixelText';
 import {
   type ControlSettings,
@@ -39,11 +40,35 @@ const RUN_LABEL: Record<RunMode, string> = {
  */
 export type ControlsScope = 'story' | 'walk';
 
-const HELP: Record<ControlsScope, string> = {
-  story:
-    'GESTURES: ON THE BUTTON SIDE, ABOVE THE BUTTONS. SWORD AND SHIELD ONCE HE IS A KNIGHT.\n\nKEYS: J ACTION   B BARK\nU SWORD   I SHIELD (HOLD)\nQ SWITCH   K RUN',
-  walk: 'GESTURES: ON THE BUTTON SIDE, ABOVE THE BUTTONS.\n\nKEYS: J ACTION   B BARK\nSPACE PEE   K RUN',
+/** The help under (sideways: beside) the rows: what the gestures are, then the keys, two a line. */
+const GESTURES_HELP: Record<ControlsScope, string> = {
+  story: 'GESTURES: ON THE BUTTON SIDE, ABOVE THE BUTTONS. SWORD AND SHIELD ONCE HE IS A KNIGHT.',
+  walk: 'GESTURES: ON THE BUTTON SIDE, ABOVE THE BUTTONS.',
 };
+const KEY_LINES: Record<ControlsScope, ReadonlyArray<readonly string[]>> = {
+  story: [
+    ['J ACTION', 'B BARK'],
+    ['U SWORD', 'I SHIELD (HOLD)'],
+    ['Q SWITCH', 'K RUN'],
+  ],
+  walk: [
+    ['J ACTION', 'B BARK'],
+    ['SPACE PEE', 'K RUN'],
+  ],
+};
+
+/**
+ * The help's text, `maxChars` glyphs a line (0: no limit): the keys two a line, as upright; when a
+ * line of two does not fit (the narrow column of a 4:3 tablet held sideways), one key a line under
+ * KEYS:, so a key never ends a line apart from what it does. Pure (tests/pauseMenus.test.ts).
+ */
+export function controlsHelp(scope: ControlsScope, maxChars = 0): string {
+  const lines = KEY_LINES[scope];
+  // The text wraps with single spaces between its words (PixelText).
+  const fits = lines.every((pair, k) => `${k === 0 ? 'KEYS: ' : ''}${pair.join(' ')}`.length <= maxChars);
+  const keys = maxChars <= 0 || fits ? `KEYS: ${lines.map((pair) => pair.join('   ')).join('\n')}` : `KEYS:\n${lines.flat().join('\n')}`;
+  return `${GESTURES_HELP[scope]}\n\n${keys}`;
+}
 
 /**
  * OPTIONS > CONTROLS (also in both pause menus, the story's and the Green Zone walk's): what the
@@ -61,7 +86,7 @@ export class ControlsScene extends Overlay {
   constructor(
     game: Game,
     private readonly onBack: () => void,
-    scope: ControlsScope = 'story',
+    private readonly scope: ControlsScope = 'story',
   ) {
     // Opaque: it opens over OPTIONS or the pause menu.
     super(game, 1);
@@ -115,7 +140,7 @@ export class ControlsScene extends Overlay {
       16,
       4,
     );
-    this.help = new PixelText(HELP[scope], { color: '#9aa4c0', shadow: '#000000', align: 'center', maxWidth: 196, lineGap: 3 }).setOrigin(0.5, 0);
+    this.help = new PixelText(controlsHelp(scope), { color: '#9aa4c0', shadow: '#000000', align: 'center', maxWidth: 196, lineGap: 3 }).setOrigin(0.5, 0);
     this.root.addChild(this.heading, this.menu.root, this.help);
   }
 
@@ -131,11 +156,13 @@ export class ControlsScene extends Overlay {
       const helpW = Math.min(196, w - helpLeft - 8);
       this.heading.position.set(Math.round(w / 2), 14);
       this.menu.layout(8 + menuW / 2, top, room);
+      this.help.setText(controlsHelp(this.scope, Math.floor(helpW / pixelFont().advance)));
       this.help.setStyle({ maxWidth: helpW });
       this.help.position.set(Math.round(helpLeft + (w - 8 - helpLeft) / 2), Math.round(top + Math.max(0, (this.menu.heightWithin(room) - this.help.textHeight) / 2)));
       return;
     }
-    // Back from sideways: the help's own width again.
+    // Back from sideways: the help's own text and width again.
+    this.help.setText(controlsHelp(this.scope));
     if (this.help.style.maxWidth !== 196) this.help.setStyle({ maxWidth: 196 });
     const top = Math.round(Math.max(64, h * 0.2));
     this.heading.position.set(Math.round(w / 2), top - 22);

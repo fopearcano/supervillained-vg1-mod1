@@ -121,6 +121,31 @@ describe('a story card held sideways', () => {
     expectInside(blocks, plan, 430, 200);
   });
 
+  it('the left column grows (up to LEFT_GROW of the width) for a short block that asks for it', () => {
+    const S = SIDEWAYS_CARD;
+    const leftOf = (plan: CardPlan) => plan.pages[0]!.find((p) => p.left)!.width;
+    /** A short block that shows whole only `want` px wide or more (LEVEL 1 at double size, SUPERVILLAINED 30). */
+    const wanting = (want: number): CardBlock => ({ ...short(7), leftWish: (cap) => Math.min(cap, want) });
+    for (const [w, h] of VIEWS) {
+      const base = Math.round(Math.max(S.LEFT_MIN, Math.min(S.LEFT_MAX, w * S.LEFT_SHARE)));
+      const cap = Math.max(base, Math.min(S.LEFT_MAX, Math.round(w * S.LEFT_GROW)));
+      const at = (want?: number) => leftOf(planSidewaysCard([want === undefined ? short(7) : wanting(want), short(20, 1, 14), long(200, 14)], w, h));
+      expect(at(), `${w}x${h}`).toBe(base);
+      // Never narrower than the share, wider as asked, never past the cap.
+      expect(at(base - 30)).toBe(base);
+      expect(at(base + 6)).toBe(Math.min(cap, base + 6));
+      expect(at(999)).toBe(cap);
+      expect(cap).toBeLessThanOrEqual(S.LEFT_MAX);
+      const plan = planSidewaysCard([wanting(999), short(20, 1, 14), long(200, 14)], w, h);
+      expectInside([wanting(999), short(20, 1, 14), long(200, 14)], plan, w, h);
+    }
+    // The tablet (341 wide): 102 px by its share, up to 136 when a block asks.
+    expect(at341(999)).toBe(136);
+    function at341(want: number): number {
+      return leftOf(planSidewaysCard([wanting(want), short(20, 1, 14), long(200, 14)], 341, 211));
+    }
+  });
+
   it('never leaves one line alone at the foot of a page when more follow', () => {
     // 12 px of room after the first block: one line would fit, two would not.
     const blocks = [{ gap: 0, height: () => 80 }, long(400)];

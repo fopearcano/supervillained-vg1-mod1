@@ -29,6 +29,30 @@ const SIDEWAYS_LEFT_SCALE = 2;
 const spansOf = (text: string | Span[]): Span[] => (typeof text === 'string' ? [{ text }] : text);
 
 /**
+ * A short block's groups: the parts its text keeps apart with two spaces or more ("SUPERVILLAINED
+ * 30  GRACE 75"), or else its words. Each is kept on one line when the block must wrap (groupSpans).
+ */
+function groupsOf(spans: readonly Span[]): string[] {
+  const text = spans.map((s) => s.text).join('');
+  return (/ {2,}/.test(text) ? text.split(/ {2,}/) : text.split(/\s+/)).map((g) => g.trim().replace(/\s+/g, ' ')).filter((g) => g.length > 0);
+}
+
+/**
+ * A short block's spans wrapped at `maxChars`: as they are when every line fits; else broken at
+ * their double spaces first, so a meter keeps its value ("SUPERVILLAINED 30" over "GRACE 75", not
+ * "SUPERVILLAINED" over "30 GRACE 75").
+ */
+function groupSpans(spans: readonly Span[], maxChars: number): Span[] {
+  const text = spans.map((s) => s.text).join('');
+  const fits = text.split('\n').every((line) => line.trim().replace(/\s+/g, ' ').length <= maxChars);
+  if (fits || !/ {2,}/.test(text)) return [...spans];
+  return spans.map((s) => ({ ...s, text: s.text.replace(/ {2,}/g, '\n') }));
+}
+
+/** The spans a block is drawn with `maxChars` a line sideways (a short block's groups kept whole). */
+const sidewaysSpans = (l: CardLine, maxChars: number): Span[] => (isLong(l) ? spansOf(l.text) : groupSpans(spansOf(l.text), maxChars));
+
+/**
  * A block's scale sideways, `width` px wide: in the left column at most SIDEWAYS_LEFT_SCALE, and
  * smaller while its longest word would not fit (CONSTANTINOPLE at 2x is wider than the column) or a
  * line would hold one or two characters alone (LEVEL over a lone 7 on a narrow tablet).
@@ -37,7 +61,8 @@ function sidewaysScale(l: CardLine, width: number, left: boolean, advance: numbe
   const spans = spansOf(l.text);
   const longest = Math.max(0, ...spans.flatMap((s) => s.text.split(/\s+/).map((word) => word.length)));
   const orphan = (s: number): boolean => {
-    const lines = wrapSpans(spans, Math.max(1, Math.floor(width / (advance * s))));
+    const maxChars = Math.max(1, Math.floor(width / (advance * s)));
+    const lines = wrapSpans(sidewaysSpans(l, maxChars), maxChars);
     return lines.length > 1 && lines.some(({ line }) => line.map((g) => g.ch).join('').trim().length <= 2);
   };
   let scale = left ? Math.min(l.scale ?? 1, SIDEWAYS_LEFT_SCALE) : (l.scale ?? 1);
@@ -153,18 +178,28 @@ export class StoryCardScene implements Scene {
         const faceH = textures.get(spriteName('professorFace')).height * 2;
         return { height: () => faceH, gap };
       }
-      const spans = spansOf(l.text);
       const scale = l.scale ?? 1;
       const long = isLong(l);
       const lineGap = long ? SIDEWAYS_LINE_GAP : 4;
-      const count = (width: number, s: number): number => wrapSpans(spans, chars(width, s)).length;
+      const count = (width: number, s: number): number => wrapSpans(sidewaysSpans(l, chars(width, s)), chars(width, s)).length;
       const height = (width: number, left: boolean): number => {
         const s = sidewaysScale(l, width, left, font.advance);
         const n = count(width, s);
         return n * font.cellH * s + (n - 1) * lineGap;
       };
       // A long text keeps its scale (they are all 1x): its lines are cut over pages at that height.
-      return long ? { height, gap, long: { lines: (width: number) => count(width, scale), lineH: font.cellH * scale, lineGap } } : { height, gap };
+      if (long) return { height, gap, long: { lines: (width: number) => count(width, scale), lineH: font.cellH * scale, lineGap } };
+      // A short one asks for the narrowest left column it shows whole in at its best size there.
+      const groups = groupsOf(spansOf(l.text));
+      const leftWish = (cap: number): number => {
+        const best = sidewaysScale(l, cap, true, font.advance);
+        for (let width = 1; width < cap; width++) {
+          const s = sidewaysScale(l, width, true, font.advance);
+          if (s >= best && groups.every((g) => g.length <= chars(width, s))) return width;
+        }
+        return cap;
+      };
+      return { height, gap, leftWish };
     });
   }
 
@@ -201,7 +236,7 @@ export class StoryCardScene implements Scene {
         continue;
       }
       const scale = p.lines ? (l.scale ?? 1) : sidewaysScale(l, p.width, p.left, font.advance);
-      let content: string | Span[] = l.text;
+      let content: string | Span[] = isLong(l) ? l.text : sidewaysSpans(l, Math.max(1, Math.floor(p.width / (font.advance * scale))));
       let justifyLast = false;
       if (p.lines) {
         const cut = sliceSpans(spansOf(l.text), Math.max(1, Math.floor(p.width / (font.advance * scale))), p.lines.from, p.lines.count);

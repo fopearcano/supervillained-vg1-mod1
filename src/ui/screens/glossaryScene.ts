@@ -16,6 +16,7 @@ import {
   GLOSSARY_PAGES,
   layoutPage,
   layoutPageSideways,
+  ringPoints,
   sectionStart,
   type GlossaryItem,
   type GlossaryTextStyle,
@@ -47,18 +48,7 @@ class HandRing extends Container {
 
   /** A slightly wobbly ring (an ellipse, or squarer around a block of lines) whose end overshoots its start. */
   addRing(item: RingItem): void {
-    const steps = 64;
-    const e = 2 / item.n;
-    for (let k = 0; k <= steps + G.RING_OVERSHOOT; k++) {
-      const a = -Math.PI * 0.9 + (k / steps) * Math.PI * 2;
-      const wob = 1 + 0.035 * Math.sin(a * 3 + 0.6) + (k / steps) * 0.05;
-      const c = Math.cos(a);
-      const s = Math.sin(a);
-      this.pts.push([
-        item.cx + Math.sign(c) * Math.abs(c) ** e * item.rx * wob,
-        item.cy + Math.sign(s) * Math.abs(s) ** e * item.ry * wob - (k / steps) * 2,
-      ]);
-    }
+    this.pts.push(...ringPoints(item));
   }
 
   /** Draws as much of the ring as the page's opening animation has reached (`pageTime`: seconds since the page opened). */
@@ -115,6 +105,8 @@ export class GlossaryScene implements Scene {
   private compact = false;
   /** Held sideways: the card in two columns (glossaryEntries.ts layoutPageSideways). */
   private sideways = false;
+  /** Sideways, the GLOSSARY heading over the columns (where the view has room for it). */
+  private heading = false;
   private time = 0;
   /** Seconds since the page opened (its ring draws itself). */
   private pageTime = 0;
@@ -190,6 +182,7 @@ export class GlossaryScene implements Scene {
     const { cw, pad: PAD, textH, cardH } = fit;
     this.inner = fit.inner;
     this.compact = fit.compact;
+    this.heading = fit.heading ?? false;
     this.textMask.clear();
     this.textArea.mask = null;
     if (fit.clipped) {
@@ -221,12 +214,13 @@ export class GlossaryScene implements Scene {
     this.page = k;
     if (fresh) this.pageTime = 0;
     for (const old of this.pageLayer.removeChildren()) old.destroy({ children: true });
-    const layout = this.sideways ? layoutPageSideways(k, this.inner, this.compact) : layoutPage(k, this.inner, this.compact);
+    const layout = this.sideways ? layoutPageSideways(k, this.inner, this.compact, this.heading) : layoutPage(k, this.inner, this.compact);
     this.ring.clearPoints();
     for (const item of layout.items) this.place(item);
     this.counter.setText(`${k + 1}/${GLOSSARY_PAGES.length}`);
     // Upright under the text, centred; sideways at the right column's top right corner.
     this.counter.x = this.sideways ? this.inner - Math.round(this.counter.textWidth) : Math.round((this.inner - this.counter.textWidth) / 2);
+    if (this.sideways) this.counter.y = layout.columnsTop ?? 0;
     this.ring.draw(this.pageTime);
   }
 
