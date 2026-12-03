@@ -44,10 +44,15 @@ export const STORY = {
     CAPTION_LIFT: 18,
     CAPTION_MAX_W: 112,
     // Held sideways (a view wider than tall, OPTIONS > LANDSCAPE): the HUD's band ends about 50 px
-    // down and the thumb buttons sit in the bottom corners, clear of the edges where the arrow runs.
+    // down (lower under a long objective and a mode bar: the HUD's own bottom wins then) and the
+    // thumb buttons sit in the bottom corners, clear of the edges where the arrow runs. The goal's
+    // name keeps out of the corners (CORNER_W x CORNER_H: the buttons, RUN's top included, and the
+    // resting joystick, either hand).
     LANDSCAPE_VISIBLE_TOP: 54,
     LANDSCAPE_TOP: 60,
     LANDSCAPE_BOTTOM_CLEAR: 40,
+    LANDSCAPE_CORNER_W: 110,
+    LANDSCAPE_CORNER_H: 125,
   },
   /** Sight cones: alert gained per second while seen, lost per second while hidden. */
   ALERT_GAIN: 2.2,

@@ -9,8 +9,11 @@
  *   SV_ART=new npm run screens -- m1          the same scenarios in OPTIONS > ART: NEW (TEST)
  *                                             (the vibrant environment art), in docs/screens/art-new/
  *   SV_LANDSCAPE=1 npm run screens -- m1      the same on a phone held sideways (OPTIONS > LANDSCAPE),
- *                                             in docs/screens/landscape/ (the taps are placed for portrait)
- *   SV_VIEWPORT=915x412 ...                    another window (CSS px; device scale 2)
+ *                                             in docs/screens/landscape/ (860 x 400; taps and drags are
+ *                                             placed in proportion to the window)
+ *   SV_LANDSCAPE=1 SV_VIEWPORT=915x412 ...     another window (CSS px; device scale 2), in its own
+ *                                             folder: docs/screens/landscape/915x412/ (a window wider
+ *                                             than tall goes under landscape/ with or without SV_LANDSCAPE)
  */
 import { spawn } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
@@ -21,11 +24,20 @@ const PORT = Number(process.env.SV_PORT ?? 5199); // SV_PORT: run two checks sid
 const ART = process.env.SV_ART === 'new' ? 'new' : null;
 // SV_LANDSCAPE=1: a phone held sideways (OPTIONS > LANDSCAPE, on by default), kept apart.
 const LANDSCAPE = process.env.SV_LANDSCAPE === '1';
-const OUT = LANDSCAPE ? 'docs/screens/landscape' : ART ? 'docs/screens/art-new' : 'docs/screens';
-/** The address with the chosen art bank, if one was asked for. */
-const withArt = (query) => (ART ? `${query}${query.includes('?') ? '&' : '?'}art=${ART}` : query);
 // SV_VIEWPORT=915x412: another window size (CSS px), e.g. a real phone held sideways.
 const SIZE = /^(\d+)x(\d+)$/.exec(process.env.SV_VIEWPORT ?? '');
+// Every setting has its own folder, so no run writes over the committed upright set: a window
+// wider than tall under landscape/, another window size in a folder of its own, the vibrant art in art-new/.
+const OUT = [
+  'docs/screens',
+  LANDSCAPE || (SIZE && Number(SIZE[1]) > Number(SIZE[2])) ? 'landscape' : null,
+  SIZE ? SIZE[0] : null,
+  ART ? 'art-new' : null,
+]
+  .filter(Boolean)
+  .join('/');
+/** The address with the chosen art bank, if one was asked for. */
+const withArt = (query) => (ART ? `${query}${query.includes('?') ? '&' : '?'}art=${ART}` : query);
 const VIEWPORT = SIZE
   ? { width: Number(SIZE[1]), height: Number(SIZE[2]) }
   : LANDSCAPE
@@ -64,16 +76,17 @@ async function openGame(browser, query = '') {
   return page;
 }
 
-/** A tap a little below the middle of the window (200, 500 in portrait; sideways, the same place in proportion). */
+/** A tap a little below the middle of the window: (200, 500) upright, as always; sideways, the same place in proportion. */
 async function tapMiddle(page) {
   const v = page.viewportSize();
-  await page.touchscreen.tap(Math.round(v.width / 2), Math.round(v.height * 0.58));
+  const [x, y] = v.width > v.height ? [Math.round(v.width / 2), Math.round((v.height * 500) / 860)] : [200, 500];
+  await page.touchscreen.tap(x, y);
 }
 
-/** Where the left thumb goes down on the joystick's side: (110, 640) upright, in proportion sideways. */
+/** Where the left thumb goes down on the joystick's side: (110, 640) upright, as always; in proportion sideways. */
 function thumbAt(page) {
   const v = page.viewportSize();
-  return [Math.round(v.width * 0.275), Math.round(v.height * 0.744)];
+  return v.width > v.height ? [Math.round((v.width * 110) / 400), Math.round((v.height * 640) / 860)] : [110, 640];
 }
 
 async function holdKeys(page, keys, ms) {
@@ -532,9 +545,14 @@ const SCENARIOS = {
     }
     await page.keyboard.press('Enter'); // closes it
     await wait(400);
-    const k = VIEWPORT.width / (await page.evaluate(() => window.__sv.game.width));
-    const f = await page.evaluate(() => ({ x: window.__sv.top().footer.x, y: window.__sv.top().footer.y }));
-    await page.touchscreen.tap(f.x * k, (f.y - 3) * k);
+    // The footer, wherever the canvas sits in the window (letterboxed on a 4:3 window held sideways).
+    const f = await page.evaluate(() => {
+      const r = window.__sv.game.canvas.getBoundingClientRect();
+      const k = r.width / window.__sv.game.width;
+      const t = window.__sv.top().footer;
+      return { x: r.left + t.x * k, y: r.top + (t.y - 3) * k };
+    });
+    await page.touchscreen.tap(f.x, f.y);
     await wait(300);
     console.log('top:', await page.evaluate(() => window.__sv.top().constructor.name), 'opened:', await page.evaluate(() => JSON.stringify(window.__opened)));
     await page.close();

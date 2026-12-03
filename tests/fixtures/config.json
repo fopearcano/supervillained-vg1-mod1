@@ -55,6 +55,14 @@
    "INSET_X": 58,
    "INSET_Y": 96
   },
+  "LANDSCAPE_ZONES": {
+   "JOY": 0.42,
+   "GESTURE": 0.42
+  },
+  "LANDSCAPE_GHOST": {
+   "INSET_X": 64,
+   "INSET_Y": 68
+  },
   "ACTION_TTL": 0.25,
   "TAP_SLOP": 10,
   "KEYBOARD_WALK_MAG": 0.8,
@@ -466,7 +474,8 @@
   "VOICE_JITTER": 0.2,
   "VOICE_INSET": {
    "SIDE": 6,
-   "TOP": 86
+   "TOP": 86,
+   "LANDSCAPE_TOP": 60
   },
   "ENTRY_DIRS": [
    [
@@ -579,7 +588,9 @@
    "CAPTION_MAX_W": 112,
    "LANDSCAPE_VISIBLE_TOP": 54,
    "LANDSCAPE_TOP": 60,
-   "LANDSCAPE_BOTTOM_CLEAR": 40
+   "LANDSCAPE_BOTTOM_CLEAR": 40,
+   "LANDSCAPE_CORNER_W": 110,
+   "LANDSCAPE_CORNER_H": 125
   },
   "ALERT_GAIN": 2.2,
   "ALERT_DECAY": 1.2,

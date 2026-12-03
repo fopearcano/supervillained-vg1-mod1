@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { STORY } from '../src/config';
 import { captionCentre, goalPointer } from '../src/systems/story/goalPointer';
+import { INPUT } from '../src/config';
+import { ghostJoystickAt, storyTouchLayout } from '../src/ui/touch/touchLayout';
 
 const P = STORY.GOAL_POINTER;
 /** The harness's phone view (400 x 860 at scale 2) and a shorter one. */
@@ -187,5 +189,75 @@ describe('the goal pointer held sideways (OPTIONS > LANDSCAPE)', () => {
     const p = goalPointer(900, -100, w, h, { top: 60, bottom: 150 });
     expect(p.y).toBeGreaterThanOrEqual(60 + P.SIZE);
     expect(p.y).toBeLessThanOrEqual(150 - P.SIZE);
+  });
+
+  it('keeps the name off the thumb buttons and the resting joystick, at every sideways size, either hand', () => {
+    const circleHitsBox = (cx: number, cy: number, r: number, x: number, y: number, bw: number, bh: number) => {
+      const nx = Math.max(x, Math.min(cx, x + bw));
+      const ny = Math.max(y, Math.min(cy, y + bh));
+      return Math.hypot(cx - nx, cy - ny) < r;
+    };
+    for (const [vw, vh] of [
+      [430, 200],
+      [457, 206],
+      [480, 216],
+      [523, 235],
+      [341, 211],
+    ] as const) {
+      const b = storyTouchLayout(vw, vh).buttons;
+      for (const mirrored of [false, true]) {
+        const mx = (x: number) => (mirrored ? vw - x : x);
+        const ghost = ghostJoystickAt(vw, vh, mirrored);
+        const round = [
+          { x: mx(b.barkX), y: b.barkY, r: b.barkR },
+          { x: mx(b.runX!), y: b.runY!, r: b.runR! },
+          { x: mx(b.switchX!), y: b.switchY!, r: b.switchR! },
+          { x: ghost.x, y: ghost.y, r: INPUT.JOYSTICK_RADIUS },
+        ];
+        const targets: Array<[number, number]> = [];
+        for (let a = 0; a < 360; a += 5) {
+          const r = (a * Math.PI) / 180;
+          targets.push([vw / 2 + Math.cos(r) * vw, vh / 2 + Math.sin(r) * vh]);
+        }
+        // In sight near the bottom corners.
+        for (const tx of [20, 60, 100, vw - 100, vw - 60, vw - 20]) targets.push([tx, vh - 24]);
+        for (const tw of [24, 64, P.CAPTION_MAX_W]) {
+          for (const [tx, ty] of targets) {
+            const p = goalPointer(tx, ty, vw, vh, null, 50);
+            const c = captionCentre(p, tw, 8, vw, vh, 0, 50);
+            for (const k of round) {
+              expect(circleHitsBox(k.x, k.y, k.r, c.x - tw / 2, c.y - 4, tw, 8), `${vw}x${vh} ${mirrored ? 'left' : 'right'} hand, name ${tw} px for (${Math.round(tx)}, ${Math.round(ty)}) at (${c.x}, ${c.y})`).toBe(false);
+            }
+          }
+        }
+      }
+    }
+  });
+
+  it('keeps under the HUD band when a long objective and a mode bar take it lower', () => {
+    const [tw, th] = [341, 211];
+    // 1.2's courage walk on a 4:3 tablet: the objective wraps to three lines, the NERVE bar under it.
+    const band = 65;
+    const up = goalPointer(170, -300, tw, th, null, band);
+    expect(up.seen).toBe(false);
+    expect(up.y - P.SIZE).toBeGreaterThanOrEqual(band);
+    expect(goalPointer(170, 58, tw, th, null, band).seen).toBe(false);
+    const seen = goalPointer(170, band + 8, tw, th, null, band);
+    expect(seen.seen).toBe(true);
+    expect(captionCentre(seen, 60, 8, tw, th, 0, band).y - 4).toBeGreaterThanOrEqual(band);
+    // A short band changes nothing.
+    expect(goalPointer(170, -300, tw, th, null, 50)).toEqual(goalPointer(170, -300, tw, th, null));
+  });
+
+  it('upright, ignores the HUD band: every place as it always was', () => {
+    for (const [vx, vy] of [
+      [-200, -300],
+      [900, 400],
+      [100, 75],
+    ] as const) {
+      expect(goalPointer(vx, vy, 216, 430, null, 120)).toEqual(goalPointer(vx, vy, 216, 430, null));
+      const p = goalPointer(vx, vy, 216, 430, null);
+      expect(captionCentre(p, 64, 8, 216, 430, 0, 120)).toEqual(captionCentre(p, 64, 8, 216, 430));
+    }
   });
 });

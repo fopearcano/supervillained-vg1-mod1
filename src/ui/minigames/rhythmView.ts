@@ -96,6 +96,7 @@ export class RhythmView extends Container {
     this.title.position.set(Math.round(w / 2), 74);
     this.score.position.set(Math.round(w / 2), h - 114);
     this.status.position.set(Math.round(w / 2), h - 140);
+    this.status.setStyle({ maxWidth: w - 16 });
     this.left.position.set(Math.round(w * 0.28), h - 40);
     this.right.position.set(Math.round(w * 0.72), h - 40);
     this.tears.forEach((s, k) => s.position.set(14 + ((k * 37) % (w - 28)), 100 + ((k * 53) % 120)));
@@ -168,7 +169,6 @@ export class RhythmView extends Container {
     }
     this.score.setText(`${f.hits}/${f.beats}`);
     this.status.setText(f.status);
-    this.status.setStyle({ maxWidth: w - 16 });
     for (const s of this.tears) if (s.visible) s.y += dt * 20;
   }
 

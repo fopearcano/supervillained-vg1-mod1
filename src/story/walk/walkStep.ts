@@ -588,7 +588,7 @@ class WalkStep implements Step {
       const near = Math.hypot(t.x - p.gx, t.y - p.gy) < STORY.GOAL_POINTER.CAPTION_NEAR;
       // Where the target is shown: lower in the curved world (no change while flat).
       const shown = { x: s.x, y: s.y + ctx.world!.curve.dropAt(s.x, s.y) };
-      this.arrow.pointAt(shown, ctx.world!.camera, ctx.w, ctx.h, slit, near, t === this.goal ? (this.def.goal?.top ?? 0) : 0);
+      this.arrow.pointAt(shown, ctx.world!.camera, ctx.w, ctx.h, slit, near, t === this.goal ? (this.def.goal?.top ?? 0) : 0, ctx.hud.bottom);
     }
   }
 

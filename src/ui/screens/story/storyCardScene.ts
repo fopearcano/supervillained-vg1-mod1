@@ -234,9 +234,10 @@ export class StoryCardScene implements Scene {
     const input = this.game.input;
     const taps = input.consumeTaps().length > 0;
     if (this.time > 0.6 && (taps || input.consumeContinue())) {
-      // Sideways, a long text over pages: a tap turns the page first.
+      // Sideways, a long text over pages: a tap turns the page first. The second tap of a double tap
+      // does nothing, so it cannot close the card on a last page just turned to.
+      if (this.plan && this.page > 0 && this.time - this.turnedAt < 0.25) return;
       if (this.plan && this.page < this.plan.pages.length - 1) {
-        if (this.time - this.turnedAt < 0.25) return;
         this.turnedAt = this.time;
         this.page++;
         this.showPage();

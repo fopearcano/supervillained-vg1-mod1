@@ -2,6 +2,7 @@ import { Container } from 'pixi.js';
 import { Emitter } from '../../util/emitter';
 import { type GameEvents } from '../../../systems/greenZone/events';
 import type { Game } from '../../app/game';
+import { isLandscape } from '../../app/display';
 import type { Scene } from '../../scene/scene';
 import { AMBUSH, DIGESTION, HUNGER } from '../../../config';
 import { ExitMarker } from '../../../entities/effects/exitMarker';
@@ -208,7 +209,8 @@ export class GameScene implements Scene {
     // Voices from off screen stay readable: kept inside the view, below the HUD.
     const v = this.camera.viewRect();
     const k = AMBUSH.VOICE_INSET;
-    this.fx.voices.keepIn = { x: v.x + k.SIDE, y: v.y + k.TOP, w: v.w - k.SIDE * 2, h: v.h - k.TOP };
+    const top = isLandscape(v.w, v.h) ? k.LANDSCAPE_TOP : k.TOP;
+    this.fx.voices.keepIn = { x: v.x + k.SIDE, y: v.y + top, w: v.w - k.SIDE * 2, h: v.h - top };
     // The popups made with `keep` (POLLUTION SURGE!) too.
     this.fx.popups.keepIn = this.fx.voices.keepIn;
     this.fx.update(dt);

@@ -55,6 +55,8 @@ export class LaddersView extends Container {
   private readonly axemen: Sprite[] = [];
   /** Sideways, the bar's side zones' names (made on the first sideways frame); `info` names the middle. */
   private sides: [PixelText, PixelText] | null = null;
+  /** The upright info line's width, set when the screen changes, not every frame (setStyle redraws the text). */
+  private infoW = -1;
 
   /** `hard`: the axe-men hold the parapet. */
   constructor(skin: string, hard: boolean) {
@@ -144,7 +146,10 @@ export class LaddersView extends Container {
     }
     if (this.sides) for (const t of this.sides) t.visible = false;
     this.info.setText(`${Math.min(s.rungs, Math.floor(s.rung))}/${s.rungs}  TAP MIDDLE: CLIMB  SIDES: LADDER`);
-    this.info.setStyle({ maxWidth: w - 16 });
+    if (this.infoW !== w - 16) {
+      this.infoW = w - 16;
+      this.info.setStyle({ maxWidth: this.infoW });
+    }
     this.info.position.set(Math.round(w / 2), h - 28);
     frameRect(g, 4, h - 32, w - 8, 22, hex(C.yellow));
   }

@@ -102,12 +102,12 @@ export class Hud extends Container {
   }
 
   layout(w: number, h: number): void {
+    this.laidOut = { w, h, leftHanded: this.input.leftHanded };
     // Held sideways (OPTIONS > LANDSCAPE): all along the top (greenZoneHudLayout.ts).
     if (isLandscape(w, h)) {
       this.layoutSideways(w, h);
       return;
     }
-    this.sideways = null;
     const g = this.boxes;
     g.clear();
     // Stats box
@@ -150,12 +150,14 @@ export class Hud extends Container {
     this.lastStars = -1;
   }
 
-  /** The view and the hand the sideways layout was made for (null: upright); the hand can change mid-walk (CONTROLS). */
-  private sideways: { w: number; h: number; leftHanded: boolean } | null = null;
+  /**
+   * The view and the hand the layout was made for: the hand can change mid-walk (CONTROLS, from the
+   * pause menu) with no resize, and the radar must move off the mirrored buttons.
+   */
+  private laidOut: { w: number; h: number; leftHanded: boolean } | null = null;
 
   /** The HUD on a view wider than tall: every piece along the top, the thumbs' corners left free. */
   private layoutSideways(w: number, h: number): void {
-    this.sideways = { w, h, leftHanded: this.input.leftHanded };
     const p = greenZoneHudLandscape(w, h, this.input.leftHanded, RADAR_R);
     const g = this.boxes;
     g.clear();
@@ -194,9 +196,9 @@ export class Hud extends Container {
 
   update(s: HudState, dt: number): void {
     this.clock += dt;
-    // Sideways, the radar keeps clear of the buttons when the hand changes (CONTROLS, from the pause menu).
-    const side = this.sideways;
-    if (side && side.leftHanded !== this.input.leftHanded) this.layoutSideways(side.w, side.h);
+    // The radar keeps clear of the buttons when the hand changes (CONTROLS, from the pause menu).
+    const laid = this.laidOut;
+    if (laid && laid.leftHanded !== this.input.leftHanded) this.layout(laid.w, laid.h);
     for (const k of ['pees', 'poops', 'treats', 'lives', 'score'] as const) {
       if (this.last[k] !== -1 && this.last[k] !== s[k]) this.flash[k] = 0.35;
       this.last[k] = s[k];

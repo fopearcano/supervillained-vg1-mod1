@@ -38,14 +38,13 @@ export class LetterView extends Container {
 
   /**
    * Sideways: the paper on the left, the buttons (or the answer over its buttons) in a column on
-   * the right; the text widths set here, not every frame (setStyle redraws the text). Upright,
-   * nothing to do: draw places everything as it always did.
+   * the right. The text widths are set here, not every frame (setStyle redraws the text); upright,
+   * draw places everything as it always did.
    */
   layout(w: number, h: number): void {
     this.side = isLandscape(w, h) ? letterSideways(w, h) : null;
-    if (!this.side) return;
-    this.text.setStyle({ maxWidth: this.side.textW });
-    this.answer.setStyle({ maxWidth: this.side.col.w });
+    this.text.setStyle({ maxWidth: this.side ? this.side.textW : w - 32 });
+    this.answer.setStyle({ maxWidth: this.side ? this.side.col.w : w - 32 });
   }
 
   /** Sideways, the right-hand column the buttons go in; null upright. */
@@ -80,11 +79,9 @@ export class LetterView extends Container {
     }
     drawHighlight(g, this.buttons, cursor, time);
     this.text.setText(letter);
-    this.text.setStyle({ maxWidth: w - 32 });
     this.text.position.set(16, 84);
     this.answer.visible = answerShown;
     this.answer.setText(answer);
-    this.answer.setStyle({ maxWidth: w - 32 });
     this.answer.position.set(16, 200);
   }
 

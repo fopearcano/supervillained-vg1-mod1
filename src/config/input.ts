@@ -20,6 +20,14 @@ export const INPUT = {
    * above the bottom), so a new player sees where to put it. It takes no taps.
    */
   GHOST_JOYSTICK: { ALPHA: 0.3, INSET_X: 58, INSET_Y: 96 },
+  /**
+   * Held sideways (OPTIONS > LANDSCAPE; ui/touch/touchLayout.ts): the joystick takes the outer JOY
+   * of the width on its side, the gestures the outer GESTURE on the buttons' side; the strip
+   * between them (where he walks) only takes taps.
+   */
+  LANDSCAPE_ZONES: { JOY: 0.42, GESTURE: 0.42 },
+  /** Held sideways: the resting joystick, INSET_X from the outer edge and INSET_Y above the bottom (the left thumb's place). */
+  LANDSCAPE_GHOST: { INSET_X: 64, INSET_Y: 68 },
   /** Pending keyboard/touch actions older than this are dropped (s). */
   ACTION_TTL: 0.25,
   /** Max movement (px) for a pointer press/release to count as a tap. */

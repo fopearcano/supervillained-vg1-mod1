@@ -5,7 +5,7 @@ import { C } from '../../ui/widgets/retro';
 import { BoatView } from '../../ui/minigames/boatView';
 import { LaddersView } from '../../ui/minigames/laddersView';
 import { TugView } from '../../ui/minigames/tugView';
-import { laddersRungY, laddersScroll, laddersSideways } from '../../ui/minigames/sideways';
+import { LADDER_SIDE, laddersRungY, laddersScroll, laddersSideways } from '../../ui/minigames/sideways';
 import { STORY } from '../../config';
 import type { Autopilot } from '../pilot/autopilot';
 import type { StoryScene } from '../engine/storyScene';
@@ -80,8 +80,8 @@ export class LaddersGame extends MiniGame {
     // Input: taps on the sides change ladder, in the middle climb.
     let climb = act(ctx) || input.consume('up');
     for (const t of input.consumeTaps()) {
-      if (t.x < w * 0.3) this.lane = Math.max(0, this.lane - 1);
-      else if (t.x > w * 0.7) this.lane = Math.min(2, this.lane + 1);
+      if (t.x < w * LADDER_SIDE) this.lane = Math.max(0, this.lane - 1);
+      else if (t.x > w * (1 - LADDER_SIDE)) this.lane = Math.min(2, this.lane + 1);
       else climb = true;
     }
     if (input.consume('left')) this.lane = Math.max(0, this.lane - 1);

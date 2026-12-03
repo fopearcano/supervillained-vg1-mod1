@@ -159,6 +159,10 @@ export class BookScene implements Scene {
   }
 
   resize(w: number, h: number): void {
+    // The reader's place: the first row shown, by its place in the book (a page upright, a spread of
+    // two sideways, cut at other heights), so turning the phone keeps it on screen.
+    const shown = (this.wide ? this.pages[this.page * 2] : this.pages[this.page])?.[0];
+    const anchor = shown ? Math.max(0, this.rows.indexOf(shown)) : 0;
     this.w = w;
     this.h = h;
     this.wide = isLandscape(w, h);
@@ -179,6 +183,8 @@ export class BookScene implements Scene {
     this.clearTexts();
     this.build();
     this.paginate();
+    const k = this.pages.findIndex((p) => p.some((r) => this.rows.indexOf(r) >= anchor));
+    this.page = k < 0 ? 0 : this.wide ? Math.floor(k / 2) : k;
     this.show();
   }
 

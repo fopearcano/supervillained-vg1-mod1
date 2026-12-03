@@ -1215,6 +1215,14 @@ async function controlsChecks(page) {
   }
   // CONTROLS from the Green Zone's pause: the CONTROLS screen of OPTIONS. BUTTONS: LEFT HAND there
   // mirrors the walk's buttons; Back comes back to the pause, Back again resumes the walk.
+  // The radar moves off the mirrored buttons with no resize (the HUD lays out again on the hand).
+  const radar = () =>
+    ev(() => {
+      const c = window.__sv.scene().hud.radar.center;
+      const b = window.__sv.game.input.buttons.get('bark');
+      return { x: c.x, y: c.y, barkX: b.x, barkY: b.y, barkR: b.r, w: window.__sv.game.width };
+    });
+  const radarBefore = await radar();
   await press('menu', 24);
   const gzRows = await ev(() => window.__sv.top().menu.rows.map((r) => (typeof r.item.label === 'function' ? r.item.label() : r.item.label)));
   for (let k = 0; k < gzRows.indexOf('CONTROLS'); k++) await press('down', 2);
@@ -1235,6 +1243,11 @@ async function controlsChecks(page) {
   check(
     (await top()) === 'GameScene' && isLive(c) && gzZone.x > 0,
     `after CONTROLS the walk has its controls, mirrored for the left hand (joystick zone from x ${gzZone.x}; ${show(c)})`,
+  );
+  const radarAfter = await radar();
+  check(
+    radarBefore.x < radarBefore.w / 2 && radarAfter.x > radarAfter.w / 2 && Math.hypot(radarAfter.x - radarAfter.barkX, radarAfter.y - radarAfter.barkY) > 17 + radarAfter.barkR,
+    `the radar went to the other side, off the mirrored BARK (radar x ${radarBefore.x} -> ${radarAfter.x}; BARK at x ${radarAfter.barkX})`,
   );
   await ev(() => window.__sv.game.updateSettings((st) => (st.controls.hand = 'right')));
   // PUSH STICK in the Green Zone: no RUN button; a full push runs and spends energy; emptied, he

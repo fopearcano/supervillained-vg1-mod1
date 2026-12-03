@@ -34,7 +34,7 @@ npm run screens      # Playwright verification screenshots → docs/screens/ (al
 npm run screens -- m1 joystick   # selected scenarios (see scripts/screenshot.mjs)
 SV_ART=new npm run screens -- m1 # the same in the vibrant environment art → docs/screens/art-new/
 SV_LANDSCAPE=1 npm run screens -- m3 # a phone held sideways (OPTIONS > LANDSCAPE) → docs/screens/landscape/
-SV_LANDSCAPE=1 SV_VIEWPORT=1024x768 npm run screens -- m3   # another window size (CSS px)
+SV_LANDSCAPE=1 SV_VIEWPORT=1024x768 npm run screens -- m3   # another window size (CSS px) → docs/screens/landscape/1024x768/
 npm run screens:environments     # every chapter's stage in both art banks → docs/screens/environments/
 npm run smoke        # plays every story sub-level start to finish (fails on errors / missing textures),
                      # then the flow checks: saving (restart / quit / skip) and menus / Back button
