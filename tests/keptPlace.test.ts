@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { AMBUSH, INPUT } from '../src/config';
 import type { Rect } from '../src/core/math/depth';
 import { KEPT_GAP, keptPlace } from '../src/core/math/keptPlace';
-import { greenZoneHudLandscape, landscapeKeepOut, levelOnTop } from '../src/ui/hud/greenZoneHudLayout';
+import { BANNER_JITTER, BANNER_LANDSCAPE, bannerTitleBoxes, greenZoneHudLandscape, landscapeKeepOut, levelOnTop } from '../src/ui/hud/greenZoneHudLayout';
 import { ghostJoystickAt, greenZoneTouchLayout } from '../src/ui/touch/touchLayout';
 import { RADAR_R } from '../src/ui/hud/radar';
 
@@ -95,6 +95,51 @@ describe('a popup kept in view held sideways (core/math/keptPlace.ts)', () => {
           }
         }
       }
+    }
+  });
+});
+
+describe('the attack banner\'s big lines held sideways (bannerTitleBoxes)', () => {
+  /** GREEN ZONE and UNDER ATTACK at double size: 8-px glyphs, 16 px a letter. */
+  const LINE1 = { w: 10 * 16, h: 16 };
+  const LINE2 = { w: 12 * 16, h: 16 };
+
+  it('cover each line where it shows, centred at its row, as far as its jitter moves it', () => {
+    for (const [w] of VIEWS) {
+      const [one, two] = bannerTitleBoxes(w, LINE1, LINE2);
+      const cx = Math.round(w / 2);
+      for (const [b, t, y] of [
+        [one!, LINE1, BANNER_LANDSCAPE.LINE1],
+        [two!, LINE2, BANNER_LANDSCAPE.LINE2],
+      ] as const) {
+        for (const j of [-BANNER_JITTER, 0, BANNER_JITTER]) {
+          // The text body as PixelText draws it with its origin in the middle, moved j px.
+          expect(inside({ x: cx + j - t.w / 2, y: y - t.h / 2, w: t.w, h: t.h }, b), `${w}`).toBe(true);
+        }
+        expect(b.h).toBe(t.h);
+      }
+    }
+  });
+
+  it('while they show, two surges clamped to the top go under UNDER ATTACK, off each other, at every size', () => {
+    const w0 = 16 * 8;
+    const h0 = 8;
+    for (const [w, h] of VIEWS) {
+      const a = areaOf(w, h);
+      const title = bannerTitleBoxes(w, LINE1, LINE2);
+      const out = [...keepOut(w, h), ...title];
+      const where = `${w}x${h}`;
+      // Both spawned above the band, about the middle (the polluted tiles), as at the attack's start.
+      const first = keptPlace(w / 2 - 20, 20, w0, h0, a, out, []);
+      const second = keptPlace(w / 2 + 10, 10, w0, h0, a, out, [box(first, w0, h0)]);
+      for (const p of [first, second]) {
+        const b = box(p, w0, h0);
+        expect(inside(b, a), where).toBe(true);
+        for (const r of out) expect(apart(b, r), `${where}: ${JSON.stringify(r)}`).toBe(true);
+        // Under the banner, not beside it: the view has no room for a surge beside UNDER ATTACK.
+        expect(b.y, where).toBeGreaterThanOrEqual(title[1]!.y + title[1]!.h + KEPT_GAP);
+      }
+      expect(apart(box(first, w0, h0), box(second, w0, h0)), where).toBe(true);
     }
   });
 });

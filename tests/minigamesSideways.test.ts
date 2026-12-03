@@ -40,6 +40,8 @@ vi.mock('pixi.js', () => {
   }
   return { Graphics, Container };
 });
+// The pixel font's glyphs: 8 px a letter and a line (Press Start 2P at 8 px).
+vi.mock('../src/core/render/text/pixelFont', () => ({ pixelFont: () => ({ advance: 8, cellH: 8 }) }));
 vi.mock('../src/core/render/text/pixelText', () => {
   /** Word wrap at `max` characters a line (0: no wrap), as the pixel font does. */
   const wrap = (text: string, max: number): string[] => {

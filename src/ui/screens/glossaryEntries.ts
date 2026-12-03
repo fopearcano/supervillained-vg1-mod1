@@ -287,7 +287,26 @@ function lineBoxes(lines: readonly string[], x: number, y: number, w: number, ga
 }
 
 /** Clear space kept between the ring's line (its 1.5-px stroke and soft shadow) and a glyph's ink, sideways (px). */
-const RING_CLEAR = 2;
+export const RING_CLEAR = 2;
+/** How far the ring's drawn line reaches past its points: half its 1.5-px stroke and its shadow, 0.6 px across and 0.5 down (px). */
+export const RING_STROKE = 1.5;
+
+/**
+ * How far (px, whole) a ring drawn as `item` must go down for its line, the start's tail and the
+ * end's overshoot included (ringPoints), to keep RING_CLEAR under a box from `x0` to `x1` whose
+ * lower edge is `bottom` (the sense's label above it, sideways). Pure (tested).
+ */
+export function ringBelow(item: { cx: number; cy: number; rx: number; ry: number; n: number }, x0: number, x1: number, bottom: number): number {
+  const pts = ringPoints(item);
+  let top = Infinity;
+  for (let k = 1; k < pts.length; k++) {
+    const [ax, ay] = pts[k - 1]!;
+    const [bx, by] = pts[k]!;
+    // A stretch of the line that reaches over the box (with RING_CLEAR either side).
+    if (Math.max(ax, bx) >= x0 - RING_CLEAR && Math.min(ax, bx) <= x1 + RING_CLEAR) top = Math.min(top, ay, by);
+  }
+  return top === Infinity ? 0 : Math.max(0, Math.ceil(bottom + RING_CLEAR - top));
+}
 
 /**
  * The ring around a circled sense held sideways: `lines` centred in a block `w` x `h` whose
@@ -302,7 +321,7 @@ export function sidewaysRing(lines: readonly string[], x: number, y: number, w: 
   const ry0 = h / 2 + G.RING_PAD_Y;
   let rx = w / 2 + G.RING_PAD_X;
   // Narrower while its right side (wobble, stroke and shadow) would reach the frame.
-  const right = (r: number) => Math.max(...[2, 8].flatMap((n) => ringPoints({ cx, cy: y + h / 2, rx: r, ry: ry0, n }).map(([px]) => px))) + 1.5;
+  const right = (r: number) => Math.max(...[2, 8].flatMap((n) => ringPoints({ cx, cy: y + h / 2, rx: r, ry: ry0, n }).map(([px]) => px))) + RING_STROKE;
   while (rx > w / 2 + RING_CLEAR && right(rx) > maxRight) rx -= 0.5;
   for (let grow = 0; grow <= 16; grow++) {
     for (const n of [2, 4, 6, 8]) {
@@ -451,9 +470,15 @@ export function sidewaysColumns(inner: number): { leftW: number; rightX: number;
   return { leftW, rightX, rightW: inner - rightX };
 }
 
-/** Sideways, the GLOSSARY heading (double size) across the card's top and the space under it (px). */
-export const SIDEWAYS_HEADING_H = GLYPH * 2;
+/** Sideways, the space under the GLOSSARY heading (double size, across the card's top) (px). */
 export const SIDEWAYS_HEADING_GAP = 3;
+/**
+ * Sideways spacing of the right column (px). The ring goes down to clear its label (ringBelow);
+ * the note follows it as close as it reads well: `ringAfter` under the ring's line at its lowest
+ * (compact, as close as the ring keeps to the glyphs inside it, RING_CLEAR); `note`, between the
+ * note and the source (compact, a pixel less than upright: the ring's way under its label takes it).
+ */
+export const SIDEWAYS_GAPS = { normal: { ringAfter: 5, note: 8 }, compact: { ringAfter: RING_CLEAR, note: 3 } } as const;
 
 /**
  * Lays a page out sideways, in two columns (see SIDEWAYS_CARD_WIDTH), under the GLOSSARY heading
@@ -462,6 +487,7 @@ export const SIDEWAYS_HEADING_GAP = 3;
 export function layoutPageSideways(page: number, inner: number, compact = false, heading = false): GlossaryLayout {
   const { entry, section } = GLOSSARY_PAGES[page]!;
   const S = compact ? COMPACT : NORMAL;
+  const gaps = compact ? SIDEWAYS_GAPS.compact : SIDEWAYS_GAPS.normal;
   const { leftW, rightX, rightW } = sidewaysColumns(inner);
   const items: GlossaryItem[] = [];
   const chars = (w: number) => Math.floor(w / GLYPH);
@@ -498,7 +524,9 @@ export function layoutPageSideways(page: number, inner: number, compact = false,
   y = top;
   bottom = 0;
   for (const sense of circled) {
-    y += text(sense.faded ? 'labelFaded' : 'label', [sense.label], rightX, rightW, 0, 1, true).h + S.labelRing;
+    const labelY = y;
+    const label = text(sense.faded ? 'labelFaded' : 'label', [sense.label], rightX, rightW, 0, 1, true);
+    y += label.h + S.labelRing;
     const lines = wrapText(sense.text, chars(rightW - G.RING_PAD_X * 2));
     // The ring clears the text as drawn (sidewaysRing); taller, the text goes down as much.
     const tw = Math.max(0, ...lines.map((l) => l.length)) * GLYPH;
@@ -506,13 +534,18 @@ export function layoutPageSideways(page: number, inner: number, compact = false,
     const tx = rightX + Math.round((rightW - tw) / 2);
     const ring = sidewaysRing(lines, tx, y, tw, th, S.line, inner + pad - 4);
     y += ring.grow;
+    // Its top and its tails keep under the label (KEY IDEA,): lower, the text goes down with it.
+    y += ringBelow({ cx: tx + tw / 2, cy: y + th / 2, rx: ring.rx, ry: ring.ry, n: ring.n }, label.x, label.x + label.w, labelY + label.h);
     const t = text('ringed', lines, rightX, rightW, 'center');
-    items.push({ kind: 'ring', cx: t.x + t.w / 2, cy: y + t.h / 2, rx: ring.rx, ry: ring.ry, n: ring.n });
-    // The hand-drawn wobble grows the ring by up to 8.5% (glossaryScene.ts HandRing).
-    bottom = Math.max(bottom, Math.ceil(y + t.h / 2 + ring.ry * 1.085));
-    y += t.h + S.ring + ring.grow;
+    const item = { kind: 'ring', cx: t.x + t.w / 2, cy: y + t.h / 2, rx: ring.rx, ry: ring.ry, n: ring.n } as const;
+    items.push(item);
+    // Its lowest point as drawn (glossaryScene.ts HandRing: the wobble, the 1.5-px stroke and its
+    // shadow); what follows (the note) starts SIDEWAYS_RING_AFTER under its line.
+    const low = Math.max(...ringPoints(item).map(([, py]) => py));
+    bottom = Math.max(bottom, Math.ceil(low + RING_STROKE));
+    y = Math.ceil(low + gaps.ringAfter);
   }
-  if (entry.note) y += text('small', wrapText(entry.note, chars(rightW)), rightX, rightW, 0).h + S.note;
+  if (entry.note) y += text('small', wrapText(entry.note, chars(rightW)), rightX, rightW, 0).h + gaps.note;
   if (section.source) y += text('small', wrapText(section.source, chars(rightW)), rightX, rightW, 0).h + S.source;
   return { items, height: Math.max(leftH, bottom), columnsTop: top };
 }

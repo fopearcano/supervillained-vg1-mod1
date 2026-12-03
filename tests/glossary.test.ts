@@ -5,6 +5,8 @@ import {
   GLOSSARY_PAGES,
   balancedWrap,
   ringPoints,
+  RING_CLEAR,
+  ringBelow,
   GLOSSARY_SECTIONS,
   cardHeight,
   cardHeightSideways,
@@ -158,10 +160,14 @@ describe('glossary held sideways', () => {
           } else if (item.kind === 'rule') {
             expect(item.x + item.w, where).toBeLessThanOrEqual(leftW);
           } else {
-            // The ring, wobble and all, in the right column's margins and above the buttons.
+            // The ring, wobble and all, in the right column's margins and above the buttons (as
+            // drawn: its line, its stroke and shadow, inside the page's height).
             expect(item.cx - item.rx * 1.085, where).toBeGreaterThanOrEqual(rightX - 10);
             expect(item.cx + item.rx * 1.085, where).toBeLessThanOrEqual(fit.inner + 10);
-            expect(item.cy + item.ry * 1.085, where).toBeLessThanOrEqual(page.height + 1);
+            expect(Math.max(...ringPoints(item).map(([, y]) => y)) + 1.5, where).toBeLessThanOrEqual(page.height);
+            // The text under it (the note) keeps RING_CLEAR under its line.
+            const next = page.items[page.items.indexOf(item) + 1];
+            if (next?.kind === 'text') expect(next.y, where).toBeGreaterThanOrEqual(Math.max(...ringPoints(item).map(([, y]) => y)) + RING_CLEAR);
           }
         }
       });
@@ -180,7 +186,7 @@ describe('glossary held sideways', () => {
     for (const [w, h] of SIDEWAYS_VIEWS.slice(0, 4)) expect(fitCardSideways(w, h).compact, `${w}x${h}`).toBe(false);
   });
 
-  it('the hand-drawn ring, as drawn, clears every circled glyph and keeps off the card frame', () => {
+  it('the hand-drawn ring, as drawn, clears every circled glyph and its label, and keeps off the card frame', () => {
     /** Ray casting over the ring's first loop (its overshoot left out). */
     const inside = (pts: Array<[number, number]>, x: number, y: number): boolean => {
       let n = false;
@@ -216,6 +222,20 @@ describe('glossary held sideways', () => {
           });
           // Inside the card's inner frame (3 px in from its edge), its stroke included.
           expect(Math.max(...pts.map(([x]) => x)) + 1.5, where).toBeLessThanOrEqual(fit.inner + fit.pad - 3);
+          // Under the sense's label (KEY IDEA, VALUES.) by RING_CLEAR, its tails included: every
+          // stretch of its line that reaches over the label (and RING_CLEAR either side of it).
+          const label = page.items[at - 2]!;
+          expect(label.kind === 'text' && label.style.startsWith('label'), where).toBe(true);
+          if (label.kind !== 'text') return;
+          let over = 0;
+          for (let k = 1; k < pts.length; k++) {
+            const [ax, ay] = pts[k - 1]!;
+            const [bx, by] = pts[k]!;
+            if (Math.max(ax, bx) < label.x - RING_CLEAR || Math.min(ax, bx) > label.x + label.w + RING_CLEAR) continue;
+            over++;
+            expect(Math.min(ay, by), `${where}: under "${label.lines[0]}"`).toBeGreaterThanOrEqual(label.y + label.h + RING_CLEAR);
+          }
+          expect(over, where).toBeGreaterThan(0);
         });
       });
     }
@@ -251,6 +271,31 @@ describe('glossary held sideways', () => {
     const fit = fitCardSideways(v.width, v.height);
     expect(fit.clipped).toBe(false);
     expect(fit.cardH).toBeLessThanOrEqual(v.height - 8);
+  });
+});
+
+describe('the ring under a label (ringBelow)', () => {
+  const ring = { cx: 100, cy: 50, rx: 60, ry: 20, n: 4 };
+  const top = Math.min(...ringPoints(ring).map(([, y]) => y));
+
+  it('goes down as far as its highest point over the label must, to keep RING_CLEAR under it', () => {
+    // A label whose lower edge is at the ring's top: down by RING_CLEAR (whole px).
+    expect(ringBelow(ring, 40, 100, top)).toBe(Math.ceil(RING_CLEAR));
+    // Already far enough under it: it stays.
+    expect(ringBelow(ring, 40, 100, top - 10)).toBe(0);
+    // Over the ring's top by 3 px: 3 more.
+    expect(ringBelow(ring, 40, 100, top + 3)).toBe(Math.ceil(3 + RING_CLEAR));
+  });
+
+  it('counts only what reaches over the label: far to the side of the ring, nothing', () => {
+    expect(ringBelow(ring, 400, 450, top + 5)).toBe(0);
+    // The start's tail and the end's overshoot (top left) count: they are the highest points.
+    const pts = ringPoints(ring);
+    const loopTop = Math.min(...pts.slice(0, 65).map(([, y]) => y));
+    expect(top).toBeLessThan(loopTop);
+    const [tx] = pts.find(([, y]) => y === top)!;
+    expect(tx).toBeLessThan(ring.cx);
+    expect(ringBelow(ring, tx - 4, tx + 4, top)).toBe(Math.ceil(RING_CLEAR));
   });
 });
 

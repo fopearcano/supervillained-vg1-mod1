@@ -53,9 +53,17 @@ export class Popups extends Container {
    * (upright, and the story): only `keepIn`.
    */
   keepClear: readonly Rect[] | null = null;
+  /**
+   * Held sideways (with `keepClear`): other popups whose kept ones these keep clear of too, where
+   * that one placed them this step. It must update first (GreenZoneFx: the band's voices, then
+   * the popups, so POLLUTION SURGE! never prints over HE'S COMING!).
+   */
+  keepClearOf: Popups | null = null;
   /** The curved world (World.curve): each popup is shown lower by its drop (then kept in view). */
   ground: CurvedGround = FLAT_GROUND;
   private readonly live: Popup[] = [];
+  /** The kept popups' boxes as placed this step (held sideways; empty otherwise). */
+  private readonly placed: Rect[] = [];
   private readonly textPool = new Map<string, PixelText[]>();
 
   /** `groundY`: the ground y it stands over (see `Popup.gy`); `y` when it is drawn on the ground. */
@@ -120,6 +128,7 @@ export class Popups extends Container {
 
   update(dt: number): void {
     const clear = this.keepIn ? this.keepClear : null;
+    this.placed.length = 0;
     for (let k = this.live.length - 1; k >= 0; k--) {
       const p = this.live[k]!;
       p.life -= dt;
@@ -153,12 +162,15 @@ export class Popups extends Container {
       }
       p.obj.visible = p.life > 0.3 || Math.floor(p.life * 20) % 2 === 0;
     }
-    if (this.keepIn && clear) this.placeKept(this.keepIn, clear);
+    if (this.keepIn && clear) {
+      const other = this.keepClearOf?.placed;
+      this.placeKept(this.keepIn, other?.length ? [...clear, ...other] : clear);
+    }
   }
 
   /** Held sideways: each kept popup, oldest first, off the rects to clear and off the ones before it. */
   private placeKept(area: Rect, clear: readonly Rect[]): void {
-    const placed: Rect[] = [];
+    const placed = this.placed;
     for (const p of this.live) {
       if (!p.keep) continue;
       const { w, h } = p.size();
@@ -171,5 +183,6 @@ export class Popups extends Container {
   clear(): void {
     for (const p of this.live) p.release();
     this.live.length = 0;
+    this.placed.length = 0;
   }
 }

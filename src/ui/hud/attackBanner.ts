@@ -4,7 +4,7 @@ import { PixelText } from '../../core/render/text/pixelText';
 import { TipQueue } from '../../systems/greenZone/tipQueue';
 import { C } from '../widgets/retro';
 import { isLandscape } from '../../core/app/display';
-import { BANNER_LANDSCAPE } from './greenZoneHudLayout';
+import { BANNER_JITTER, BANNER_LANDSCAPE, bannerTitleBoxes, type Box } from './greenZoneHudLayout';
 
 /**
  * "GREEN ZONE / UNDER ATTACK": a big flashing title when the attack starts, then a small
@@ -26,6 +26,8 @@ export class AttackBanner extends Container {
   private savedT = -1;
   private active = false;
   private w = 216;
+  /** Held sideways: the big lines' boxes (bannerTitleBoxes); null upright. */
+  private sidewaysTitle: Box[] | null = null;
   /** The tips waiting for the hint line, and the one on it. */
   private readonly tips = new TipQueue(FX.TIP_TIME, FX.TIP_GAP);
 
@@ -37,6 +39,7 @@ export class AttackBanner extends Container {
 
   layout(w: number, h: number): void {
     this.w = w;
+    this.sidewaysTitle = null;
     if (isLandscape(w, h)) {
       // Held sideways: under the HUD's top band, above Zampanò (greenZoneHudLayout.ts).
       const b = BANNER_LANDSCAPE;
@@ -46,6 +49,8 @@ export class AttackBanner extends Container {
       this.small.position.set(cx, b.SMALL);
       this.hint.position.set(cx, b.HINT);
       this.saved.position.set(cx, b.SAVED);
+      const size = (t: PixelText) => ({ w: t.textWidth, h: t.textHeight });
+      this.sidewaysTitle = bannerTitleBoxes(w, size(this.line1), size(this.line2));
       return;
     }
     this.line1.position.set(Math.round(w / 2), Math.round(h * 0.36));
@@ -66,6 +71,14 @@ export class AttackBanner extends Container {
     this.savedT = 0;
   }
 
+  /**
+   * Held sideways, while GREEN ZONE / UNDER ATTACK show (the attack's first ATTACK.TITLE_TIME
+   * seconds, in their flashes too): their boxes, which the kept popups keep out of; else null.
+   */
+  titleBoxes(): readonly Box[] | null {
+    return this.active && this.t < ATTACK.TITLE_TIME ? this.sidewaysTitle : null;
+  }
+
   /** Queues `text` for the hint line: it shows after the tips before it, once no attack has the line. */
   tip(text: string): void {
     this.tips.push(text);
@@ -84,7 +97,7 @@ export class AttackBanner extends Container {
     this.line1.visible = big && flash;
     this.line2.visible = big && (flash || this.t > ATTACK.TITLE_TIME * 0.5);
     // Jitter like a broken signal.
-    const j = big && Math.random() < 0.25 ? Math.round((Math.random() * 2 - 1) * 3) : 0;
+    const j = big && Math.random() < 0.25 ? Math.round((Math.random() * 2 - 1) * BANNER_JITTER) : 0;
     this.line1.x = Math.round(this.w / 2) + j;
     this.line2.x = Math.round(this.w / 2) - j;
     this.small.visible = this.active && !big && Math.floor(this.t * 3) % 2 === 0;

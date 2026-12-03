@@ -66,6 +66,8 @@ export class GameFx {
   ) {
     this.below.addChild(this.rings);
     this.above.addChild(this.hideMarker, this.particles.root, this.popups.root, this.voices.root);
+    // Held sideways a POLLUTION SURGE! or the fetch keeps clear of the band's voices.
+    this.popups.keepClearOf = this.voices;
     this.bubble = new DigestionBubble();
     this.above.addChild(this.bubble);
     // The waves were appended to `above` after the bubble: they keep that place, in their layer.
@@ -268,8 +270,9 @@ export class GameFx {
   update(dt: number): void {
     this.time += dt;
     this.particles.update(dt);
-    this.popups.update(dt);
+    // The voices first: held sideways the popups kept in view keep clear of where they are (keepClearOf).
     this.voices.update(dt);
+    this.popups.update(dt);
     // Footsteps: dust when running, leaves in bushes, splashes in puddles.
     const p = this.player;
     if (p.moving) {

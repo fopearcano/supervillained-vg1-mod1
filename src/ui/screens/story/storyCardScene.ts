@@ -6,7 +6,7 @@ import { pixelFont } from '../../../core/render/text/pixelFont';
 import { layoutLines, PixelText, type Span } from '../../../core/render/text/pixelText';
 import type { Scene } from '../../../core/scene/scene';
 import { C } from '../../widgets/retro';
-import { planSidewaysCard, type CardBlock, type CardPlan } from './storyCardLayout';
+import { leftWishOf, planSidewaysCard, type CardBlock, type CardPlan } from './storyCardLayout';
 import { Container, Graphics, Sprite } from 'pixi.js';
 
 /** One block of a card: a text (or the Professor's picture). */
@@ -172,7 +172,7 @@ export class StoryCardScene implements Scene {
   private blocks(): CardBlock[] {
     const font = pixelFont();
     const chars = (width: number, scale: number): number => Math.max(1, Math.floor(width / (font.advance * scale)));
-    return this.lines.map((l) => {
+    return this.lines.map((l, k) => {
       const gap = l.gap ?? 8;
       if (l.portrait) {
         const faceH = textures.get(spriteName('professorFace')).height * 2;
@@ -189,16 +189,16 @@ export class StoryCardScene implements Scene {
       };
       // A long text keeps its scale (they are all 1x): its lines are cut over pages at that height.
       if (long) return { height, gap, long: { lines: (width: number) => count(width, scale), lineH: font.cellH * scale, lineGap } };
-      // A short one asks for the narrowest left column it shows whole in at its best size there.
+      // A short one asks for the narrowest left column it shows whole in: the card's heading (its
+      // first block) at its best size there, any other at a readable one.
       const groups = groupsOf(spansOf(l.text));
-      const leftWish = (cap: number): number => {
-        const best = sidewaysScale(l, cap, true, font.advance);
-        for (let width = 1; width < cap; width++) {
-          const s = sidewaysScale(l, width, true, font.advance);
-          if (s >= best && groups.every((g) => g.length <= chars(width, s))) return width;
-        }
-        return cap;
-      };
+      const leftWish = (cap: number): number =>
+        leftWishOf(
+          cap,
+          k === 0,
+          (width) => sidewaysScale(l, width, true, font.advance),
+          (width, s) => groups.every((g) => g.length <= chars(width, s)),
+        );
       return { height, gap, leftWish };
     });
   }
