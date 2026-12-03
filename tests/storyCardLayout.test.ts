@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { paginate, planSidewaysCard, SIDEWAYS_CARD, type CardBlock, type CardPlan } from '../src/ui/screens/story/storyCardLayout';
+import { leftWishOf, paginate, planSidewaysCard, SIDEWAYS_CARD, type CardBlock, type CardPlan } from '../src/ui/screens/story/storyCardLayout';
 
 /** Lines of `n` characters wrapped `width` px wide (8-px glyphs, about 0.85 of a line filled). */
 const linesOf = (n: number, width: number, scale = 1): number => Math.max(1, Math.ceil(n / Math.max(1, Math.floor((width / (8 * scale)) * 0.85))));
@@ -144,6 +144,41 @@ describe('a story card held sideways', () => {
     function at341(want: number): number {
       return leftOf(planSidewaysCard([wanting(want), short(20, 1, 14), long(200, 14)], 341, 211));
     }
+  });
+
+  it('...for the card\'s heading at its best size, for any other block only at a readable one (leftWishOf)', () => {
+    /**
+     * A short block of `words` (8-px glyphs) drawn at most at `max` scale: at 2x only where its
+     * longest word and its whole text fit one line (no word alone, as sidewaysScale keeps it).
+     */
+    const block = (words: string[], max: number, groups = words) => {
+      const one = words.join(' ').length;
+      const scaleAt = (width: number) => (max >= 2 && one * 16 <= width ? 2 : 1);
+      const whole = (width: number, s: number) => groups.every((g) => g.length * 8 * s <= width);
+      return { scaleAt, whole };
+    };
+    const wish = (b: ReturnType<typeof block>, cap: number, heading: boolean) => leftWishOf(cap, heading, b.scaleAt, b.whole);
+    const level = block(['LEVEL', '1'], 2);
+    const sub = block(['The', 'Greenzone'], 2);
+    const meters = block(['SUPERVILLAINED', '30', 'GRACE', '75'], 1, ['SUPERVILLAINED 30', 'GRACE 75']);
+    // LEVEL 1, the heading: double size on one line (7 letters of 16 px).
+    expect(wish(level, 160, true)).toBe(112);
+    // The Greenzone under it: whole at 1x (its longest word), never asking for 2x (208 px).
+    expect(wish(sub, 160, false)).toBe(72);
+    expect(wish(sub, 240, true)).toBe(208);
+    // A meter with its value: SUPERVILLAINED 30 on one line (17 letters), up to the cap.
+    expect(wish(meters, 160, false)).toBe(136);
+    expect(wish(meters, 130, false)).toBe(130);
+    // The Green Zone card at 430 x 200: LEVEL 1 and The Greenzone fit the column's share (129 px),
+    // so it does not grow: the body keeps its width.
+    const S = SIDEWAYS_CARD;
+    const base = Math.round(Math.max(S.LEFT_MIN, Math.min(S.LEFT_MAX, 430 * S.LEFT_SHARE)));
+    const asked = (b: ReturnType<typeof block>, heading: boolean): CardBlock => ({ ...short(10), leftWish: (cap) => wish(b, cap, heading) });
+    const card = [asked(level, true), asked(sub, false), long(300, 14)];
+    expect(planSidewaysCard(card, 430, 200).pages[0]!.find((p) => p.left)!.width).toBe(base);
+    // The ending's meters line on the tablet (341 x 211): the column grows for it (102 px to 136).
+    const ending = [asked(block(['THE', 'WITNESS'], 2), true), long(300, 14), asked(meters, false)];
+    expect(planSidewaysCard(ending, 341, 211).pages[0]!.find((p) => p.left)!.width).toBe(136);
   });
 
   it('never leaves one line alone at the foot of a page when more follow', () => {

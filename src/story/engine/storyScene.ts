@@ -297,6 +297,11 @@ export class StoryScene implements Scene {
     this.notices.push(text, color, this.w, delay);
   }
 
+  /** Held sideways: the notices' lower edge (0 without notices, and upright), for a game's cue to keep under. */
+  get noticesBottom(): number {
+    return this.notices.clearBelow;
+  }
+
   /** A text popup above a world position (grid). */
   say(text: string, at: Point, color: string = C.white): void {
     this.effects.say(text, at, color);

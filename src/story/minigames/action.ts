@@ -160,7 +160,7 @@ export class LaddersGame extends MiniGame {
       skin: this.heroSkin(ctx) as CharacterKey,
       laneX: (l) => this.laneX(l),
       rungY: (r) => this.rungY(r),
-      ...(isLandscape(w, h) ? { scroll: laddersScroll(laddersSideways(w, h), this.rung) } : {}),
+      ...(isLandscape(w, h) ? { scroll: laddersScroll(laddersSideways(w, h), this.rung), noticesBottom: ctx.noticesBottom } : {}),
     });
     return this.rung >= this.rungs ? 'won' : 'running';
   }

@@ -1,9 +1,7 @@
 import { Container, type Graphics } from 'pixi.js';
+import { pixelFont } from '../../core/render/text/pixelFont';
 import { PixelText } from '../../core/render/text/pixelText';
 import { balancedChars } from '../text/format';
-
-/** The pixel font's advance (px): a glyph and its gap. */
-const GLYPH = 8;
 import { C, frameRect } from '../widgets/retro';
 import { hex } from '../../core/util/color';
 
@@ -43,7 +41,11 @@ export class ButtonList extends Container {
    * wrapped into lines of even length (no word left alone under the rest).
    */
   add(id: string, label: string, x: number, y: number, w: number, color: string = C.cyan, even = false): void {
-    const maxWidth = even ? balancedChars(label, Math.floor((w - 2 * GLYPH) / GLYPH)) * GLYPH : w - 8;
+    let maxWidth = w - 8;
+    if (even) {
+      const glyph = pixelFont().advance;
+      maxWidth = balancedChars(label, Math.floor((w - 2 * glyph) / glyph)) * glyph;
+    }
     const t = new PixelText(label, { color, shadow: '#000000', maxWidth, align: 'center' }).setOrigin(0.5);
     const h = Math.max(16, t.textHeight + 8);
     t.position.set(Math.round(x + w / 2), Math.round(y + h / 2));

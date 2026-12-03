@@ -8,7 +8,9 @@ import {
   LADDER_SIDE,
   laddersRungY,
   laddersSideways,
+  laddersWarnY,
   letterSideways,
+  WARN_H,
   rhythmSideways,
   rumourSideways,
   SIDEWAYS_TOP,
@@ -39,6 +41,8 @@ vi.mock('pixi.js', () => {
   }
   return { Graphics, Container };
 });
+// The pixel font's glyphs: 8 px a letter and a line (Press Start 2P at 8 px).
+vi.mock('../src/core/render/text/pixelFont', () => ({ pixelFont: () => ({ advance: 8, cellH: 8 }) }));
 vi.mock('../src/core/render/text/pixelText', () => {
   /** Word wrap at `max` characters a line (0: no wrap), as the pixel font does. */
   const wrap = (text: string, max: number): string[] => {
@@ -184,7 +188,18 @@ describe('mini-games sideways: geometry', () => {
       expect(laddersRungY(L, 14, 16) - 4 - 36).toBeGreaterThanOrEqual(L.cover);
       // The warning of a stone shows just under the band, well above him.
       expect(L.warnY).toBeGreaterThanOrEqual(L.cover);
-      expect(L.warnY + 3).toBeLessThan(L.base - 30);
+      expect(L.warnY + WARN_H).toBeLessThan(L.base - 30);
+      // ...or under the story's notices (they come with it, in front of the game), never lower.
+      expect(laddersWarnY(L, 0)).toBe(L.warnY);
+      expect(laddersWarnY(L, L.cover - 4)).toBe(L.warnY);
+      // Two notices under the HUD (their plates 14 px each, from y 52): 2 px under them.
+      expect(laddersWarnY(L, L.cover + 28)).toBe(L.cover + 30);
+      expect(laddersWarnY(L, L.cover + 27.4)).toBe(L.cover + 30);
+      for (const bottom of [60, 80, 100, 200]) {
+        const y = laddersWarnY(L, bottom);
+        expect(y === L.warnMax || y >= bottom + 2, `${w}x${h} under ${bottom}`).toBe(true);
+        expect(y + WARN_H, `${w}x${h} under ${bottom}`).toBeLessThan(L.base - 30);
+      }
       // What falls (from y -20) meets him no sooner than a second after its warning starts.
       expect(STORY.LADDERS.WARN + (L.base - 14 + 20) / STORY.LADDERS.STONE_SPEED).toBeGreaterThan(1.2);
     });

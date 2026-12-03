@@ -145,3 +145,18 @@ export function landscapeKeepOut(w: number, h: number, cornerW: number, cornerH:
  * the middle of the view, his head 30 px above them).
  */
 export const BANNER_LANDSCAPE = { LINE1: 50, LINE2: 70, SMALL: 34, HINT: 46, SAVED: 56 } as const;
+/** How far the banner's big lines jitter either way (px, AttackBanner.update: a broken signal). */
+export const BANNER_JITTER = 3;
+
+/**
+ * The boxes of the banner's big lines (GREEN ZONE over UNDER ATTACK, their text `line1` and
+ * `line2` px in size, centred) on a `w` wide view held sideways, as wide as their jitter takes
+ * them: while they show, the kept popups (POLLUTION SURGE!, which comes with them) keep out of
+ * them too, or the two print over each other (GreenZoneScene).
+ */
+export function bannerTitleBoxes(w: number, line1: { w: number; h: number }, line2: { w: number; h: number }): Box[] {
+  const cx = Math.round(w / 2);
+  // Origin in the middle (PixelText.setOrigin(0.5)), moved BANNER_JITTER px either way.
+  const box = (t: { w: number; h: number }, cy: number): Box => ({ x: cx - Math.round(t.w / 2) - BANNER_JITTER, y: cy - Math.round(t.h / 2), w: t.w + BANNER_JITTER * 2, h: t.h });
+  return [box(line1, BANNER_LANDSCAPE.LINE1), box(line2, BANNER_LANDSCAPE.LINE2)];
+}

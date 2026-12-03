@@ -6,7 +6,7 @@ import { CHARACTERS, textureName, type AnimName, type CharacterKey } from '../..
 import { PixelText } from '../../core/render/text/pixelText';
 import { C, frameRect } from '../widgets/retro';
 import { hex } from '../../core/util/color';
-import { laddersSideways } from './sideways';
+import { laddersSideways, laddersWarnY } from './sideways';
 
 /** Frame `k` of a looping cycle, wrapped to the frames this character's sheet has for `anim`. */
 function cycleFrame(key: CharacterKey, anim: AnimName, k: number): number {
@@ -41,6 +41,8 @@ export interface LaddersFrame {
   rungY(r: number): number;
   /** How far the wall has scrolled (px), when the game says (sideways); else after six rungs. */
   scroll?: number;
+  /** Sideways: the story's notices' lower edge (StoryScene.noticesBottom); the warning keeps under it. */
+  noticesBottom?: number;
 }
 
 /**
@@ -128,9 +130,10 @@ export class LaddersView extends Container {
         if (y > -5 && y < h + 5) g.rect(x - 10, y, 20, 2).fill(0x7a5430);
       }
     }
-    // Sideways the warning shows under the band the wall comes down from under (drawZones).
+    // Sideways the warning shows under the band the wall comes down from under (drawZones), and
+    // under the notices that come with it.
     const sideways = isLandscape(w, h) ? laddersSideways(w, h) : null;
-    const warnY = sideways ? sideways.warnY : 2;
+    const warnY = sideways ? laddersWarnY(sideways, s.noticesBottom ?? 0) : 2;
     for (const f of s.falling) {
       const x = s.laneX(f.lane);
       if (f.warn > 0) {

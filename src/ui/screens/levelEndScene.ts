@@ -11,6 +11,11 @@ import { C, retroBox } from '../widgets/retro';
 import { COVER_INSET } from '../hud/greenZoneHudLayout';
 import { Graphics, Sprite } from 'pixi.js';
 
+/** Sideways, the contents keep this far in from the panel's edge (px; the panel is COVER_INSET in). */
+const SIDEWAYS_CONTENT_INSET = 8;
+/** Sideways, the room between the left column and the figures (px). */
+const SIDEWAYS_COLUMN_GAP = 8;
+
 export interface LevelResult {
   stats: LevelStats;
   health: number;
@@ -30,6 +35,8 @@ export interface LevelResult {
 export class LevelEndScene extends Overlay {
   private readonly box = new Graphics();
   private readonly title = big('GOOD BOY!', C.yellow, 2);
+  /** GOOD BOY!'s own alignment and line gap: what splitTitle(false) puts back. */
+  private readonly titleStyle = { align: this.title.style.align, lineGap: this.title.style.lineGap };
   private readonly subtitle: PixelText;
   private readonly lines: PixelText[] = [];
   private readonly stars: Sprite[] = [];
@@ -121,11 +128,11 @@ export class LevelEndScene extends Overlay {
     this.menu.layout(w / 2, top + 222);
   }
 
-  /** GOOD BOY! on one line, or on two (centred, at the same size). */
+  /** GOOD BOY! on one line in its own style, or on two (centred, at the same size). */
   private splitTitle(split: boolean): void {
     if (split === this.titleSplit) return;
     this.titleSplit = split;
-    if (split) this.title.setStyle({ align: 'center', lineGap: 2 });
+    this.title.setStyle(split ? { align: 'center', lineGap: 2 } : this.titleStyle);
     this.title.setText(split ? 'GOOD\nBOY!' : 'GOOD BOY!');
   }
 
@@ -133,7 +140,8 @@ export class LevelEndScene extends Overlay {
    * Sideways (a phone held sideways): one wide box, the title, the stars and NEW BEST on the
    * left; the walk's figures, the bonuses, the score and the buttons in a column on the right.
    * The box covers the whole view, the HUD's band included (a smaller one's edge would cut the
-   * HUD's texts in half); its contents keep to the middle, at most 420 x 190.
+   * HUD's texts in half); its contents keep to the middle, at most 420 x 190, and
+   * SIDEWAYS_CONTENT_INSET px in from the panel's edge (a 4:3 tablet: the columns spread out).
    */
   private layoutSideways(w: number, h: number): void {
     const textW = 23 * 8;
@@ -144,10 +152,18 @@ export class LevelEndScene extends Overlay {
     this.box.clear();
     retroBox(this.box, COVER_INSET, COVER_INSET, w - COVER_INSET * 2, h - COVER_INSET * 2, C.yellow, C.red, 0.65);
     // The right column: the figures' width, against the contents' right edge.
-    const tx = left + bw - 8 - textW;
-    const rx = Math.round(tx + textW / 2);
+    let tx = left + bw - 8 - textW;
     // The left column: what is left of the contents.
-    const lx = Math.round(left + (tx - 8 - left) / 2);
+    let lx = Math.round(left + (tx - SIDEWAYS_COLUMN_GAP - left) / 2);
+    // Its widest line (LEVEL 1 COMPLETE, or the row of stars) would come too near the panel's
+    // edge (a tablet): both columns against the inset, the room left between them.
+    const inset = COVER_INSET + SIDEWAYS_CONTENT_INSET;
+    const leftW = Math.max(this.subtitle.textWidth, 4 * 26 + this.stars[0]!.texture.width * 2);
+    if (lx - leftW / 2 < inset) {
+      lx = Math.round(inset + leftW / 2);
+      tx = Math.max(tx, w - inset - textW);
+    }
+    const rx = Math.round(tx + textW / 2);
     // GOOD BOY! on two lines where the left column is too narrow for one (a tablet held sideways):
     // at its size, still the biggest line.
     if (this.title.style.scale !== 2) this.title.setStyle({ scale: 2 });

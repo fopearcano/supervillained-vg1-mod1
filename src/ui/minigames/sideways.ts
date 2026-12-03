@@ -89,23 +89,33 @@ export interface LaddersSideways {
   keep: number;
   /** The band's foot: above it, the HUD (title, objective, meters) over a plain band, no wall. */
   cover: number;
-  /** Where the warning of something about to fall shows, just under the band. */
+  /**
+   * Where the warning of something about to fall shows: just under the band, or under the
+   * story's notices while they hang lower (laddersWarnY), never lower than `warnMax`.
+   */
   warnY: number;
+  warnMax: number;
   bar: Rect;
   /** The three zones of the bar: left (ladder left), middle (climb), right (ladder right). */
   zones: [Rect, Rect, Rect];
 }
 
+/** The ladders' warning of something about to fall (px): a red dash over the lane, this high. */
+export const WARN_H = 3;
+
 export function laddersSideways(w: number, h: number): LaddersSideways {
   const bar = { x: 4, y: h - 30, w: w - 8, h: 22 };
   const a = Math.round(w * LADDER_SIDE);
   const b = Math.round(w * (1 - LADDER_SIDE));
+  const base = h - 46;
   return {
-    base: h - 46,
+    base,
     step: 22,
     keep: 0,
     cover: SIDEWAYS_TOP,
     warnY: SIDEWAYS_TOP + 3,
+    // Well above his head (30 px over his rung).
+    warnMax: base - 30 - WARN_H - 4,
     bar,
     zones: [
       { x: bar.x, y: bar.y, w: a - 2 - bar.x, h: bar.h },
@@ -113,6 +123,15 @@ export function laddersSideways(w: number, h: number): LaddersSideways {
       { x: b + 2, y: bar.y, w: bar.x + bar.w - b - 2, h: bar.h },
     ],
   };
+}
+
+/**
+ * The warning's y sideways while the story's notices end at `noticesBottom` (0: none). The
+ * notices (STONE!, -2 SENTIMENT, AXE-MEN HOLD THE PARAPET) come just when the warnings flash and
+ * sit over the band's foot, in front of the game: the warning goes under them.
+ */
+export function laddersWarnY(L: LaddersSideways, noticesBottom: number): number {
+  return Math.min(L.warnMax, Math.max(L.warnY, Math.ceil(noticesBottom) + 2));
 }
 
 /** How far the wall has scrolled sideways (px) once he is on rung `rung`. */

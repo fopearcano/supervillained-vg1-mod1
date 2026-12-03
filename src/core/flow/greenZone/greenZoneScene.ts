@@ -217,8 +217,11 @@ export class GameScene implements Scene {
     this.fx.voices.keepIn = { x: v.x + k.SIDE, y: v.y + top, w: v.w - k.SIDE * 2, h: v.h - top };
     // The popups made with `keep` (POLLUTION SURGE!) too.
     this.fx.popups.keepIn = this.fx.voices.keepIn;
-    // Held sideways they also keep off the thumbs' corners, and off each other.
-    const out = isLandscape(v.w, v.h) ? this.keepOutFor(v.w, v.h) : null;
+    // Held sideways they also keep off the thumbs' corners and off each other, off the banner's
+    // GREEN ZONE / UNDER ATTACK while those show (a surge comes with them), and the popups off the
+    // voices (GameFx places those first).
+    const title = isLandscape(v.w, v.h) ? this.banner.titleBoxes() : null;
+    const out = isLandscape(v.w, v.h) ? [...this.keepOutFor(v.w, v.h), ...(title ?? [])] : null;
     const clear = out ? out.map((b) => ({ x: v.x + b.x, y: v.y + b.y, w: b.w, h: b.h })) : null;
     this.fx.voices.keepClear = clear;
     this.fx.popups.keepClear = clear;

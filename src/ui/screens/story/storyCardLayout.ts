@@ -18,8 +18,9 @@ export interface CardBlock {
   /** Space under it (px). */
   gap: number;
   /**
-   * A short block: the narrowest left column (px, at most `cap`) it shows whole in, at its best
-   * size there (LEVEL 1 at double size on one line, SUPERVILLAINED 30 together); absent: any.
+   * A short block: the narrowest left column (px, at most `cap`) it shows whole in (leftWishOf:
+   * the card's heading at its best size there, LEVEL 1 at double size on one line; any other at
+   * a readable size, SUPERVILLAINED 30 together); absent: any.
    */
   leftWish?(cap: number): number;
   /** A long text: it can be cut between its lines across pages. */
@@ -69,6 +70,23 @@ export const SIDEWAYS_CARD = {
   /** Between the short blocks before the long ones and those after, in the left column. */
   LEFT_BREAK: 12,
 } as const;
+
+/**
+ * A short block's CardBlock.leftWish: the narrowest left column, up to `cap` px, it shows whole in,
+ * `scaleAt(width)` being the scale it is drawn at in a column that wide and `whole(width, scale)`
+ * whether its groups (SUPERVILLAINED 30, a word) each keep to one line there. The card's heading
+ * (`heading`: its first block) asks for its best size in the widest column (LEVEL 1 at double
+ * size); any other block only for a readable one (1x): the column never grows to show a subtitle
+ * at the heading's size (The Greenzone at 2x under LEVEL 1), taking the body's width for it.
+ */
+export function leftWishOf(cap: number, heading: boolean, scaleAt: (width: number) => number, whole: (width: number, scale: number) => boolean): number {
+  const want = heading ? scaleAt(cap) : 1;
+  for (let width = 1; width < cap; width++) {
+    const s = scaleAt(width);
+    if (s >= want && whole(width, s)) return width;
+  }
+  return cap;
+}
 
 interface Placed {
   block: number;
