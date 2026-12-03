@@ -3,6 +3,8 @@ import { GLOSSARY } from '../src/config';
 import { computeViewport } from '../src/core/app/display';
 import {
   GLOSSARY_PAGES,
+  balancedWrap,
+  ringPoints,
   GLOSSARY_SECTIONS,
   cardHeight,
   cardHeightSideways,
@@ -136,10 +138,16 @@ describe('glossary held sideways', () => {
       const { leftW, rightX, rightW } = sidewaysColumns(fit.inner);
       expect(rightX + rightW).toBe(fit.inner);
       GLOSSARY_PAGES.forEach((p, k) => {
-        const page = layoutPageSideways(k, fit.inner, fit.compact);
+        const page = layoutPageSideways(k, fit.inner, fit.compact, fit.heading);
         for (const item of page.items) {
           const where = `${p.entry.id} at ${w}x${h}`;
-          if (item.kind === 'text') {
+          if (item.kind === 'text' && item.style === 'heading') {
+            // GLOSSARY across the card's top, over both columns.
+            expect(item.x, where).toBeGreaterThanOrEqual(0);
+            expect(item.x + item.w, where).toBeLessThanOrEqual(fit.inner);
+            expect(item.y + item.h, where).toBeLessThanOrEqual(page.columnsTop!);
+          } else if (item.kind === 'text') {
+            expect(item.y, where).toBeGreaterThanOrEqual(page.columnsTop ?? 0);
             // Every text inside one column.
             const left = item.x < rightX;
             expect(item.x, where).toBeGreaterThanOrEqual(left ? 0 : rightX);
@@ -170,6 +178,63 @@ describe('glossary held sideways', () => {
       expect(fit.cardH).toBe(cardHeightSideways(fit.textH, fit.compact));
     }
     for (const [w, h] of SIDEWAYS_VIEWS.slice(0, 4)) expect(fitCardSideways(w, h).compact, `${w}x${h}`).toBe(false);
+  });
+
+  it('the hand-drawn ring, as drawn, clears every circled glyph and keeps off the card frame', () => {
+    /** Ray casting over the ring's first loop (its overshoot left out). */
+    const inside = (pts: Array<[number, number]>, x: number, y: number): boolean => {
+      let n = false;
+      const loop = pts.slice(0, 65);
+      for (let i = 0, j = loop.length - 1; i < loop.length; j = i++) {
+        const [xi, yi] = loop[i]!;
+        const [xj, yj] = loop[j]!;
+        if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) n = !n;
+      }
+      return n;
+    };
+    for (const [w, h] of SIDEWAYS_VIEWS) {
+      const fit = fitCardSideways(w, h);
+      GLOSSARY_PAGES.forEach((p, k) => {
+        const page = layoutPageSideways(k, fit.inner, fit.compact, fit.heading);
+        page.items.forEach((ring, at) => {
+          if (ring.kind !== 'ring') return;
+          const where = `${p.entry.id} at ${w}x${h}`;
+          const text = page.items[at - 1]!;
+          expect(text.kind === 'text' && text.style, where).toBe('ringed');
+          if (text.kind !== 'text') return;
+          const pts = ringPoints(ring);
+          text.lines.forEach((line, n) => {
+            const x0 = text.x + Math.round((text.w - line.length * GLYPH) / 2);
+            const y0 = text.y + n * (GLYPH + text.gap);
+            for (const [x, y] of [
+              [x0 - 1, y0 - 1],
+              [x0 + line.length * GLYPH, y0 - 1],
+              [x0 - 1, y0 + GLYPH],
+              [x0 + line.length * GLYPH, y0 + GLYPH],
+            ] as const)
+              expect(inside(pts, x, y), `${where}: "${line}"`).toBe(true);
+          });
+          // Inside the card's inner frame (3 px in from its edge), its stroke included.
+          expect(Math.max(...pts.map(([x]) => x)) + 1.5, where).toBeLessThanOrEqual(fit.inner + fit.pad - 3);
+        });
+      });
+    }
+  });
+
+  it('the GLOSSARY heading over the columns where the view has room, and section titles in even lines', () => {
+    for (const [w, h] of [
+      [480, 216],
+      [523, 235],
+      [341, 211],
+    ] as const) {
+      const fit = fitCardSideways(w, h);
+      expect(fit.heading, `${w}x${h}`).toBe(true);
+      expect(layoutPageSideways(0, fit.inner, fit.compact, true).items[0]).toMatchObject({ kind: 'text', style: 'heading', lines: ['GLOSSARY'] });
+    }
+    // The tablet's left column (17 characters): "BULLYING: WHAT TO" over "DO" no more.
+    expect(wrapText('BULLYING: WHAT TO DO', 17)).toEqual(['BULLYING: WHAT TO', 'DO']);
+    expect(balancedWrap('BULLYING: WHAT TO DO', 17)).toEqual(['BULLYING:', 'WHAT TO DO']);
+    expect(balancedWrap('THE CRUSADE', 17)).toEqual(['THE CRUSADE']);
   });
 
   it('is about twice as wide as the upright card, and much shorter', () => {

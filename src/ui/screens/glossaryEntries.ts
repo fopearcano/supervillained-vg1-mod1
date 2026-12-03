@@ -226,6 +226,99 @@ export interface GlossaryLayout {
   items: GlossaryItem[];
   /** Height of the page's text (the counter and buttons go under it). */
   height: number;
+  /** Sideways: where the two columns start (under the GLOSSARY heading when there is one). */
+  columnsTop?: number;
+}
+
+/** Greedy word wrap at `maxChars`, as wrapText, but as narrow as it can be in as many lines (no word left alone on the last). */
+export function balancedWrap(text: string, maxChars: number): string[] {
+  const lines = wrapText(text, maxChars);
+  if (lines.length < 2 || text.includes('\n')) return lines;
+  const longest = Math.max(...text.split(' ').map((w) => w.length));
+  for (let c = Math.max(longest, Math.ceil(text.length / lines.length)); c < maxChars; c++) {
+    const narrower = wrapText(text, c);
+    if (narrower.length === lines.length) return narrower;
+  }
+  return lines;
+}
+
+/** Steps of the hand-drawn ring's one loop (glossaryScene.ts HandRing), its end overshooting its start by G.RING_OVERSHOOT more. */
+const RING_STEPS = 64;
+
+/**
+ * The points of the hand-drawn ring around a circled sense, in drawing order: a superellipse
+ * (exponent `n`) that wobbles a little and whose end overshoots its start, a little higher. Pure:
+ * the scene strokes them (glossaryScene.ts HandRing), the sideways layout checks they clear the text.
+ */
+export function ringPoints(item: { cx: number; cy: number; rx: number; ry: number; n: number }): Array<[number, number]> {
+  const pts: Array<[number, number]> = [];
+  const steps = RING_STEPS;
+  const e = 2 / item.n;
+  for (let k = 0; k <= steps + G.RING_OVERSHOOT; k++) {
+    const a = -Math.PI * 0.9 + (k / steps) * Math.PI * 2;
+    const wob = 1 + 0.035 * Math.sin(a * 3 + 0.6) + (k / steps) * 0.05;
+    const c = Math.cos(a);
+    const s = Math.sin(a);
+    pts.push([item.cx + Math.sign(c) * Math.abs(c) ** e * item.rx * wob, item.cy + Math.sign(s) * Math.abs(s) ** e * item.ry * wob - (k / steps) * 2]);
+  }
+  return pts;
+}
+
+/** Whether (x, y) is inside the ring's first loop (ray casting over its points). */
+function insideLoop(pts: ReadonlyArray<readonly [number, number]>, x: number, y: number): boolean {
+  let inside = false;
+  const n = RING_STEPS + 1;
+  for (let i = 0, j = n - 1; i < n; j = i++) {
+    const [xi, yi] = pts[i]!;
+    const [xj, yj] = pts[j]!;
+    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+}
+
+/** The ink of `lines` centred in a block whose top-left is (x, y) and `w` wide, 8-px cells `gap` apart: [x0, y0, x1, y1] each. */
+function lineBoxes(lines: readonly string[], x: number, y: number, w: number, gap: number): Array<[number, number, number, number]> {
+  return lines.map((l, k) => {
+    const lw = l.length * GLYPH;
+    const x0 = x + Math.round((w - lw) / 2);
+    const y0 = y + k * (GLYPH + gap);
+    return [x0, y0, x0 + lw - 1, y0 + GLYPH - 1];
+  });
+}
+
+/** Clear space kept between the ring's line (its 1.5-px stroke and soft shadow) and a glyph's ink, sideways (px). */
+const RING_CLEAR = 2;
+
+/**
+ * The ring around a circled sense held sideways: `lines` centred in a block `w` x `h` whose
+ * top-left is (x, y). As upright (the text's size plus RING_PAD_X, RING_PAD_Y, a rounder ring
+ * first), but checked against the ring as it is drawn (its wobble and drift) so it clears every
+ * glyph by RING_CLEAR, kept left of `maxRight` (the card's inner frame), and taller (`grow` px each
+ * way) when it cannot clear them otherwise. Pure (tested).
+ */
+export function sidewaysRing(lines: readonly string[], x: number, y: number, w: number, h: number, gap: number, maxRight: number): { rx: number; ry: number; n: number; grow: number } {
+  const cx = x + w / 2;
+  const boxes = lineBoxes(lines, x, y, w, gap);
+  const ry0 = h / 2 + G.RING_PAD_Y;
+  let rx = w / 2 + G.RING_PAD_X;
+  // Narrower while its right side (wobble, stroke and shadow) would reach the frame.
+  const right = (r: number) => Math.max(...[2, 8].flatMap((n) => ringPoints({ cx, cy: y + h / 2, rx: r, ry: ry0, n }).map(([px]) => px))) + 1.5;
+  while (rx > w / 2 + RING_CLEAR && right(rx) > maxRight) rx -= 0.5;
+  for (let grow = 0; grow <= 16; grow++) {
+    for (const n of [2, 4, 6, 8]) {
+      const pts = ringPoints({ cx, cy: y + h / 2, rx, ry: ry0 + grow, n });
+      const clear = boxes.every(([x0, y0, x1, y1]) =>
+        [
+          [x0 - RING_CLEAR, y0 - RING_CLEAR],
+          [x1 + RING_CLEAR, y0 - RING_CLEAR],
+          [x0 - RING_CLEAR, y1 + RING_CLEAR],
+          [x1 + RING_CLEAR, y1 + RING_CLEAR],
+        ].every(([px, py]) => insideLoop(pts, px!, py!)),
+      );
+      if (clear) return { rx, ry: ry0 + grow, n, grow };
+    }
+  }
+  return { rx, ry: ry0 + 16, n: 8, grow: 16 };
 }
 
 /**
@@ -318,6 +411,8 @@ export interface CardFit {
   /** Even compact, the tallest page is cut at the bottom (only in views under about 300 px). */
   clipped: boolean;
   cardH: number;
+  /** Sideways: the GLOSSARY heading over the two columns (layoutPageSideways); upright it goes with `compact`. */
+  heading?: boolean;
 }
 
 /**
@@ -356,13 +451,22 @@ export function sidewaysColumns(inner: number): { leftW: number; rightX: number;
   return { leftW, rightX, rightW: inner - rightX };
 }
 
-/** Lays a page out sideways, in two columns (see SIDEWAYS_CARD_WIDTH). Pure. */
-export function layoutPageSideways(page: number, inner: number, compact = false): GlossaryLayout {
+/** Sideways, the GLOSSARY heading (double size) across the card's top and the space under it (px). */
+export const SIDEWAYS_HEADING_H = GLYPH * 2;
+export const SIDEWAYS_HEADING_GAP = 3;
+
+/**
+ * Lays a page out sideways, in two columns (see SIDEWAYS_CARD_WIDTH), under the GLOSSARY heading
+ * when `heading` (where the view has room for it: fitCardSideways). Pure.
+ */
+export function layoutPageSideways(page: number, inner: number, compact = false, heading = false): GlossaryLayout {
   const { entry, section } = GLOSSARY_PAGES[page]!;
   const S = compact ? COMPACT : NORMAL;
   const { leftW, rightX, rightW } = sidewaysColumns(inner);
   const items: GlossaryItem[] = [];
   const chars = (w: number) => Math.floor(w / GLYPH);
+  /** The card's padding: the ring keeps inside its inner frame (3 px in from its edge). */
+  const pad = compact ? COMPACT_PAD : CARD_PAD;
   let y = 0;
   /** The lowest edge of the column so far (its text, or its ring with the ring's wobble). */
   let bottom = 0;
@@ -374,8 +478,11 @@ export function layoutPageSideways(page: number, inner: number, compact = false)
     bottom = Math.max(bottom, y + h);
     return { x: px, w, h };
   };
-  // The word, on the left.
-  y += text('section', wrapText(section.title, chars(leftW)), 0, leftW, 'center').h + S.section;
+  // The heading across the top, where there is room.
+  const top = heading ? text('heading', ['GLOSSARY'], 0, inner, 'center', 2, true).h + SIDEWAYS_HEADING_GAP : 0;
+  y = top;
+  // The word, on the left (its section's title in balanced lines: no word alone on the second).
+  y += text('section', balancedWrap(section.title, chars(leftW)), 0, leftW, 'center').h + S.section;
   y += text('head', wrapText(entry.head, chars(leftW - 1)), 0, leftW, 0, 1, true).h + S.head;
   items.push({ kind: 'rule', x: 0, y, w: leftW });
   y += S.rule;
@@ -388,27 +495,31 @@ export function layoutPageSideways(page: number, inner: number, compact = false)
   }
   const leftH = bottom;
   // The circled sense, the note and the source, on the right (the counter beside the first label).
-  y = 0;
+  y = top;
   bottom = 0;
   for (const sense of circled) {
     y += text(sense.faded ? 'labelFaded' : 'label', [sense.label], rightX, rightW, 0, 1, true).h + S.labelRing;
     const lines = wrapText(sense.text, chars(rightW - G.RING_PAD_X * 2));
+    // The ring clears the text as drawn (sidewaysRing); taller, the text goes down as much.
+    const tw = Math.max(0, ...lines.map((l) => l.length)) * GLYPH;
+    const th = lines.length * GLYPH + Math.max(0, lines.length - 1) * S.line;
+    const tx = rightX + Math.round((rightW - tw) / 2);
+    const ring = sidewaysRing(lines, tx, y, tw, th, S.line, inner + pad - 4);
+    y += ring.grow;
     const t = text('ringed', lines, rightX, rightW, 'center');
-    const rx = t.w / 2 + G.RING_PAD_X;
-    const ry = t.h / 2 + G.RING_PAD_Y;
-    items.push({ kind: 'ring', cx: t.x + t.w / 2, cy: y + t.h / 2, rx, ry, n: ringExponent(lines, rx, ry, S.line) });
+    items.push({ kind: 'ring', cx: t.x + t.w / 2, cy: y + t.h / 2, rx: ring.rx, ry: ring.ry, n: ring.n });
     // The hand-drawn wobble grows the ring by up to 8.5% (glossaryScene.ts HandRing).
-    bottom = Math.max(bottom, Math.ceil(y + t.h / 2 + ry * 1.085));
-    y += t.h + S.ring;
+    bottom = Math.max(bottom, Math.ceil(y + t.h / 2 + ring.ry * 1.085));
+    y += t.h + S.ring + ring.grow;
   }
   if (entry.note) y += text('small', wrapText(entry.note, chars(rightW)), rightX, rightW, 0).h + S.note;
   if (section.source) y += text('small', wrapText(section.source, chars(rightW)), rightX, rightW, 0).h + S.source;
-  return { items, height: Math.max(leftH, bottom) };
+  return { items, height: Math.max(leftH, bottom), columnsTop: top };
 }
 
 /** Height of the tallest sideways page at this inner width. */
-export function tallestPageSideways(inner: number, compact = false): number {
-  return Math.max(...GLOSSARY_PAGES.map((_, k) => layoutPageSideways(k, inner, compact).height));
+export function tallestPageSideways(inner: number, compact = false, heading = false): number {
+  return Math.max(...GLOSSARY_PAGES.map((_, k) => layoutPageSideways(k, inner, compact, heading).height));
 }
 
 /** The sideways card's height around `textH` px of text (no counter row: it sits in the right column). */
@@ -418,18 +529,25 @@ export function cardHeightSideways(textH: number, compact: boolean): number {
 
 /**
  * How the sideways card fits a `viewW` x `viewH` view: as fitCard, normal spacing if it fits, else
- * compact, else compact and cut (the buttons always on the screen). Pure (tested).
+ * compact, else compact and cut (the buttons always on the screen); with the GLOSSARY heading over
+ * the columns when the card still fits with it (`heading`). Pure (tested).
  */
 export function fitCardSideways(viewW: number, viewH: number, cardWidth: number = SIDEWAYS_CARD_WIDTH): CardFit {
   const cw = Math.min(viewW - 16, cardWidth);
   const inner = cw - CARD_PAD * 2;
-  const normal = tallestPageSideways(inner, false);
-  if (cardHeightSideways(normal, false) <= viewH - 16) {
-    return { compact: false, cw, pad: CARD_PAD, inner, textH: normal, clipped: false, cardH: cardHeightSideways(normal, false) };
+  for (const heading of [true, false]) {
+    const normal = tallestPageSideways(inner, false, heading);
+    if (cardHeightSideways(normal, false) <= viewH - 16) {
+      return { compact: false, heading, cw, pad: CARD_PAD, inner, textH: normal, clipped: false, cardH: cardHeightSideways(normal, false) };
+    }
   }
   const ccw = Math.min(viewW - 8, cardWidth);
   const cinner = ccw - COMPACT_PAD * 2;
+  const withHeading = tallestPageSideways(cinner, true, true);
+  if (cardHeightSideways(withHeading, true) <= viewH - 8) {
+    return { compact: true, heading: true, cw: ccw, pad: COMPACT_PAD, inner: cinner, textH: withHeading, clipped: false, cardH: cardHeightSideways(withHeading, true) };
+  }
   const tall = tallestPageSideways(cinner, true);
   const textH = Math.min(tall, Math.max(40, viewH - 8 - cardHeightSideways(0, true)));
-  return { compact: true, cw: ccw, pad: COMPACT_PAD, inner: cinner, textH, clipped: textH < tall, cardH: cardHeightSideways(textH, true) };
+  return { compact: true, heading: false, cw: ccw, pad: COMPACT_PAD, inner: cinner, textH, clipped: textH < tall, cardH: cardHeightSideways(textH, true) };
 }
