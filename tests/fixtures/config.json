@@ -815,5 +815,17 @@
  },
  "DEV": {
   "SKIP_SCENE": true
+ },
+ "WORLD_CURVE": {
+  "TILT": 0.866,
+  "CURVED": {
+   "RADIUS_X": 520,
+   "RADIUS_Y": 2600
+  },
+  "GLOBE": {
+   "RADIUS_X": 280,
+   "RADIUS_Y": 1500
+  },
+  "HORIZON_LIMIT": 0.8
  }
 }

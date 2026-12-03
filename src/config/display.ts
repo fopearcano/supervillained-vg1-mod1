@@ -45,6 +45,26 @@ export const CAMERA = {
   BOUNDS_MARGIN: 8,
 } as const;
 
+/**
+ * The curved world (OPTIONS > WORLD, src/core/math/curve.ts): the ground drawn as a dome
+ * centred on the middle of the screen, flat there and sinking towards the edges.
+ */
+export const WORLD_CURVE = {
+  /** How much a sinking ground point drops on screen: cos 30°, the 2:1 camera's elevation. */
+  TILT: 0.866,
+  /**
+   * Dome radii in ground px, across the screen (X) and into the distance (Y, up and down the
+   * screen). Smaller is rounder. CURVED is the gentle look, GLOBE the strong one.
+   */
+  CURVED: { RADIUS_X: 520, RADIUS_Y: 2600 },
+  GLOBE: { RADIUS_X: 280, RADIUS_Y: 1500 },
+  /**
+   * Share of the way to the dome's horizon the view's top corners may reach (0..1): on a very
+   * tall screen the dome is made flatter along the screen instead of showing a strip of no ground.
+   */
+  HORIZON_LIMIT: 0.8,
+} as const;
+
 export const OCCLUSION = {
   /** Alpha of a tall object hiding Zampanò. */
   FADED_ALPHA: 0.42,
