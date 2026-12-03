@@ -100,3 +100,17 @@ Or install the debug APK (see README → Android).
   REPLAY and your meters/book do not change afterwards.
 - Book (pause → WONDERS BOOK): icons per section, AT HOME first, no heading alone at the bottom
   of a page.
+
+## Errands (every level holds the Green Zone walk's action time)
+- Each level from 2 to 8 has one or two errands: a big stage of its own, things to gather and
+  foes to bark off or fight. The objective line ends with the count ("... - FOOD 12/40") and the
+  fight bar says ROUTED n/N.
+- 2.2: the alms on the tournament field (bark only, four cutpurses). 2.3: bread and water at the
+  farms on the road south (Jack, three lads, five farm dogs; the stream crossed at the roads and
+  two fords). Levels 3 to 8: see STORY.md.
+- The things bob over the ground; the pointer at the edge goes to the nearest one. Once enough are
+  gathered and a foe is still standing, it points to him ("STILL STANDING").
+- Knocked down in an errand: UP AGAIN where you fell (not back at the start), and the foes you
+  routed stay gone.
+- Does gathering feel like the Green Zone's treats (about two to three minutes a level)? Too long
+  or too short somewhere? Note the scene.
