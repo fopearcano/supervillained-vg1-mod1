@@ -1,6 +1,6 @@
 {
   "supervillained:story": {
-    "version": 2,
+    "version": 3,
     "completed": [
       "1.1",
       "1.2",
@@ -40,15 +40,17 @@
       "8.4"
     ],
     "meters": {
-      "commozione": 39,
-      "supervillain": 100,
+      "sentiment": 44,
+      "supervillained": 100,
       "grace": 100,
       "standing": 33
     },
     "flags": {
       "pawOffered": true,
       "longWay": true,
-      "santinaBall": "performed",
+      "bulliesRouted": true,
+      "santinaBall": "ranOff",
+      "ballPromise": true,
       "vow": true,
       "shortfall": 36000,
       "weptWell": true,
@@ -92,8 +94,7 @@
         "AN EMPTY PEDESTAL"
       ],
       "items": [
-        "MERAVIGLIA, THE BOOK OF MARVELS",
-        "THE RAG CROSS",
+        "THE WONDERS BOOK",
         "A DRAWING OF THE SHIPS"
       ],
       "values": [
@@ -108,8 +109,8 @@
         "AND A DOG DREAMS LECTURES.",
         "THERE WAS A GATE, AND IT WAS A CHIHUAHUA.",
         "THERE WAS A BOWL, AND IT WAS ALWAYS ONE STEP AWAY.",
-        "THERE WAS A GATE, AND I WAS MAGNIFICENT AT IT.",
-        "THERE WAS A RAG, AND IT WAS A CROSS, AND NOBODY LOOKED.",
+        "THERE WAS A BALL, AND IT WAS STRONGER THAN ME.",
+        "THERE WAS A BED, AND IT WAS THE ONLY PLACE THAT WAS MINE.",
         "THERE WAS A CITY, AND IT WAS ALWAYS ONE STEP AWAY.",
         "THERE WAS A LIST, AND I WAS AT THE BOTTOM OF IT.",
         "THERE WAS A COAT OF MAIL, AND I WAS INSIDE IT SOMEWHERE.",
@@ -144,18 +145,19 @@
         "WHO TOLD YOU THEY SAID THAT?"
       ],
       "shards": [
-        "A CITY SEEN FROM ITS WALLS",
-        "A KNIGHT WHO KEPT WALKING",
-        "A FLEET BOUGHT ON CREDIT"
+        "COURAGE: GO ON, EVEN TREMBLING",
+        "A GREAT HEART: SIZE DOES NOT COUNT",
+        "WISDOM: ASK IF IT IS PRUDENT",
+        "SELF-RESPECT: A POOR KNIGHT IS STILL A KNIGHT",
+        "HONOUR: DO NOT TURN BACK"
       ]
     },
     "abilities": [
-      "cross",
       "sermon",
       "knight"
     ],
     "coins": 7,
-    "playTime": 525.3666666665175,
+    "playTime": 533.3499999998436,
     "savedAt": 1767268800000,
     "notice": null
   }
