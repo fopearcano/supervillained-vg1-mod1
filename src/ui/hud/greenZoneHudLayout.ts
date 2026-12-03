@@ -56,6 +56,18 @@ const BOX_H = 15;
 export const ZONE_TEXT_W = 80;
 /** Room between two things side by side along the top. */
 const GAP = 8;
+/**
+ * The top band's lowest line in the middle and on the right (MENU's label; only the radar hangs
+ * lower, at one side): a line over the walk that must not sit on the HUD starts under it.
+ */
+export const BAND_BOTTOM = M + 39 + 10 + 8;
+/**
+ * A panel over the walk held sideways that covers the HUD covers all of it: this far in from the
+ * view's edges (the HUD keeps M px in), so its edge never cuts the HUD's texts in half.
+ */
+export const COVER_INSET = 2;
+/** MENU's label (right-aligned, 4 letters of 8 px), wider than its icon over it. */
+const MENU_LABEL_W = 32;
 
 /** The HUNGER bar's width, as upright. */
 export function hungerWidth(w: number): number {
@@ -101,6 +113,30 @@ export function greenZoneHudLandscape(w: number, h: number, leftHanded: boolean,
     zone: { x: level.x + LEVEL_W - 1, y: zoneY },
     radar: leftHanded ? { x: w - M - radarR - 2, y: menuBottom + 4 + radarR } : { x: M + radarR + 2, y: starsBottom + 5 + radarR },
   };
+}
+
+/**
+ * What the popups kept in view (the band's voices, POLLUTION SURGE!, the fetch) keep out of on a
+ * `w` x `h` view held sideways: the bottom corners, `cornerW` x `cornerH`, the thumbs' (the
+ * buttons and the resting joystick, either hand); the radar (radius `radarR`), which hangs under
+ * the band at one side (`leftHanded`: under MENU); MENU's icon and label, the band's lowest line at
+ * the right; and the Level box with the zone's name over it where they go to the bottom middle (a
+ * view too narrow for them along the top).
+ */
+export function landscapeKeepOut(w: number, h: number, cornerW: number, cornerH: number, leftHanded: boolean, radarR: number): Box[] {
+  const p = greenZoneHudLandscape(w, h, leftHanded, radarR);
+  const out: Box[] = [
+    { x: 0, y: h - cornerH, w: cornerW, h: cornerH },
+    { x: w - cornerW, y: h - cornerH, w: cornerW, h: cornerH },
+    { x: p.radar.x - radarR - 1, y: p.radar.y - radarR - 1, w: radarR * 2 + 2, h: radarR * 2 + 2 },
+    { x: p.menuLabel.x - MENU_LABEL_W, y: p.menuIcon.y, w: MENU_LABEL_W, h: p.menuLabel.y + 8 - p.menuIcon.y },
+  ];
+  if (!levelOnTop(w)) {
+    const left = Math.min(p.level.x, p.zone.x - ZONE_TEXT_W);
+    const right = Math.max(p.level.x + p.level.w, p.zone.x);
+    out.push({ x: left, y: p.zone.y, w: right - left, h: p.level.y + p.level.h - p.zone.y });
+  }
+  return out;
 }
 
 /**

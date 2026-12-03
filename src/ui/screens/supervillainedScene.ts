@@ -3,6 +3,7 @@ import { spriteName } from '../../core/assets/manifest';
 import { SUPERVILLAINED as SV } from '../../config';
 import { textures } from '../../core/assets';
 import type { Game } from '../../core/app/game';
+import { isLandscape } from '../../core/app/display';
 import type { Scene } from '../../core/scene/scene';
 import { loadTitleArt, titleTexture, type TitleArt } from '../../core/assets/titleArt';
 
@@ -73,6 +74,8 @@ export class SupervillainedScene implements Scene {
   private art: TitleArt | null | undefined;
   private w = 216;
   private h = 400;
+  /** The logo's centre y (unrounded): SV.Y of the height, low held sideways. */
+  private cy = 0;
   /** Seconds since the snap (it starts once the picture is ready). */
   private time = -1;
   private finished = false;
@@ -107,11 +110,15 @@ export class SupervillainedScene implements Scene {
   private layout(): void {
     if (!this.art) return;
     const a = this.art.logo;
-    const width = Math.max(40, Math.min(Math.round(this.w * SV.WIDTH), Math.floor((this.h * SV.MAX_HEIGHT * a.naturalWidth) / a.naturalHeight)));
+    const sideways = isLandscape(this.w, this.h);
+    const maxH = sideways ? SV.LANDSCAPE_MAX_HEIGHT : SV.MAX_HEIGHT;
+    const width = Math.max(40, Math.min(Math.round(this.w * SV.WIDTH), Math.floor((this.h * maxH * a.naturalWidth) / a.naturalHeight)));
     const tex = titleTexture(a, width);
     this.logo.texture = tex;
     this.glow.texture = tex;
-    this.stage.position.set(Math.round(this.w / 2), Math.round(this.h * SV.Y));
+    // Sideways low, under him: the short view's middle is where he stands.
+    this.cy = sideways ? this.h - SV.LANDSCAPE_BOTTOM - tex.height / 2 : this.h * SV.Y;
+    this.stage.position.set(Math.round(this.w / 2), Math.round(this.cy));
   }
 
   update(dt: number): void {
@@ -138,7 +145,7 @@ export class SupervillainedScene implements Scene {
     const shake = t < SV.SHAKE_TIME ? SV.SHAKE * (1 - t / SV.SHAKE_TIME) : 0;
     this.stage.position.set(
       Math.round(this.w / 2 + (Math.random() * 2 - 1) * shake),
-      Math.round(this.h * SV.Y + (Math.random() * 2 - 1) * shake),
+      Math.round(this.cy + (Math.random() * 2 - 1) * shake),
     );
     this.flash.alpha = Math.max(0, 1 - t / SV.FLASH_TIME) * 0.9;
 

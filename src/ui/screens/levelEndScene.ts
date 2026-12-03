@@ -8,6 +8,7 @@ import type { LevelDef } from '../../systems/world/level';
 import { Menu, type MenuItem } from '../widgets/menu';
 import { big, Overlay } from '../widgets/overlay';
 import { C, retroBox } from '../widgets/retro';
+import { COVER_INSET } from '../hud/greenZoneHudLayout';
 import { Graphics, Sprite } from 'pixi.js';
 
 export interface LevelResult {
@@ -38,6 +39,8 @@ export class LevelEndScene extends Overlay {
   private readonly menu: Menu;
   private starsShown = 0;
   private skip = false;
+  /** GOOD BOY! on two lines (sideways, a left column too narrow for one). */
+  private titleSplit = false;
   /** Callback fired when a star pops (sound hook). */
   onStar: ((k: number) => void) | null = null;
 
@@ -98,8 +101,9 @@ export class LevelEndScene extends Overlay {
       this.layoutSideways(w, h);
       return;
     }
-    // Back from sideways: GOOD BOY! at its own size.
+    // Back from sideways: GOOD BOY! at its own size, on one line.
     if (this.title.style.scale !== 2) this.title.setStyle({ scale: 2 });
+    this.splitTitle(false);
     const bw = Math.min(w - 8, 196);
     const bh = 222 + this.menu.contentHeight + 9;
     const top = Math.max(4, Math.round(h / 2 - bh / 2));
@@ -117,9 +121,19 @@ export class LevelEndScene extends Overlay {
     this.menu.layout(w / 2, top + 222);
   }
 
+  /** GOOD BOY! on one line, or on two (centred, at the same size). */
+  private splitTitle(split: boolean): void {
+    if (split === this.titleSplit) return;
+    this.titleSplit = split;
+    if (split) this.title.setStyle({ align: 'center', lineGap: 2 });
+    this.title.setText(split ? 'GOOD\nBOY!' : 'GOOD BOY!');
+  }
+
   /**
    * Sideways (a phone held sideways): one wide box, the title, the stars and NEW BEST on the
    * left; the walk's figures, the bonuses, the score and the buttons in a column on the right.
+   * The box covers the whole view, the HUD's band included (a smaller one's edge would cut the
+   * HUD's texts in half); its contents keep to the middle, at most 420 x 190.
    */
   private layoutSideways(w: number, h: number): void {
     const textW = 23 * 8;
@@ -128,16 +142,18 @@ export class LevelEndScene extends Overlay {
     const top = Math.max(4, Math.round(h / 2 - bh / 2));
     const left = Math.round(w / 2 - bw / 2);
     this.box.clear();
-    retroBox(this.box, left, top, bw, bh, C.yellow, C.red, 0.65);
-    // The right column: the figures' width, against the box's right edge.
+    retroBox(this.box, COVER_INSET, COVER_INSET, w - COVER_INSET * 2, h - COVER_INSET * 2, C.yellow, C.red, 0.65);
+    // The right column: the figures' width, against the contents' right edge.
     const tx = left + bw - 8 - textW;
     const rx = Math.round(tx + textW / 2);
-    // The left column: what is left of the box.
+    // The left column: what is left of the contents.
     const lx = Math.round(left + (tx - 8 - left) / 2);
-    // GOOD BOY! at half size where the left column is too narrow for it (a tablet held sideways).
+    // GOOD BOY! on two lines where the left column is too narrow for one (a tablet held sideways):
+    // at its size, still the biggest line.
     if (this.title.style.scale !== 2) this.title.setStyle({ scale: 2 });
-    if (this.title.textWidth > tx - left - 12) this.title.setStyle({ scale: 1 });
-    this.title.position.set(lx, top + 44);
+    this.splitTitle(false);
+    if (this.title.textWidth > tx - left - 12) this.splitTitle(true);
+    this.title.position.set(lx, top + (this.titleSplit ? 36 : 44));
     this.subtitle.position.set(lx, top + 66);
     this.stars.forEach((s, k) => s.position.set(Math.round(lx + (k - 2) * 26), top + 100));
     this.best.position.set(lx, top + 132);

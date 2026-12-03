@@ -2,6 +2,7 @@ import { Container, Sprite } from 'pixi.js';
 import { textures } from '../../core/assets';
 import type { Rect } from '../../core/math/depth';
 import { FLAT_GROUND, type CurvedGround } from '../../core/math/curve';
+import { keptPlace } from '../../core/math/keptPlace';
 import { spriteName, type SpriteKey } from '../../core/assets/manifest';
 import { PixelText, type PixelTextStyle } from '../../core/render/text/pixelText';
 
@@ -16,6 +17,11 @@ interface Popup {
   pop: boolean;
   /** Kept inside `Popups.keepIn` (speech that must stay readable at the edge of the view). */
   keep: boolean;
+  /** Where a kept one would be this step before `keepClear` places it (with its drop). */
+  sx: number;
+  sy: number;
+  /** Its box for `keepClear`: the text's own lines, or the icon as drawn. */
+  size: () => { w: number; h: number };
   /** An icon with a tag replaces the live one with the same tag (a run of pickups shows one). */
   tag?: string;
   /**
@@ -41,13 +47,19 @@ export class Popups extends Container {
    * still read in full.
    */
   keepIn: Rect | null = null;
+  /**
+   * Held sideways (set by the owner with `keepIn`, same coordinates): the kept popups also keep
+   * out of these rects (the thumbs' corners) and off each other (core/math/keptPlace.ts). Null
+   * (upright, and the story): only `keepIn`.
+   */
+  keepClear: readonly Rect[] | null = null;
   /** The curved world (World.curve): each popup is shown lower by its drop (then kept in view). */
   ground: CurvedGround = FLAT_GROUND;
   private readonly live: Popup[] = [];
   private readonly textPool = new Map<string, PixelText[]>();
 
   /** `groundY`: the ground y it stands over (see `Popup.gy`); `y` when it is drawn on the ground. */
-  icon(key: SpriteKey, x: number, y: number, scale = 2, life = 1.1, vy = -14, tag?: string, groundY = y): void {
+  icon(key: SpriteKey, x: number, y: number, scale = 2, life = 1.1, vy = -14, tag?: string, groundY = y, keep = false): void {
     if (tag !== undefined) {
       const k = this.live.findIndex((p) => p.tag === tag);
       if (k >= 0) {
@@ -58,7 +70,8 @@ export class Popups extends Container {
     const s = new Sprite(textures.get(spriteName(key)));
     s.anchor.set(0.5, 1);
     this.root.addChild(s);
-    this.live.push({ obj: s, x, y, vy, life, maxLife: life, scale, pop: true, keep: false, tag, gy: groundY, release: () => s.destroy() });
+    const size = () => ({ w: s.width, h: s.height });
+    this.live.push({ obj: s, x, y, vy, life, maxLife: life, scale, pop: true, keep, sx: x, sy: y, size, tag, gy: groundY, release: () => s.destroy() });
   }
 
   text(str: string, x: number, y: number, style: Partial<PixelTextStyle>, life = 0.9, vy = -22, keep = false, groundY = y): void {
@@ -79,6 +92,9 @@ export class Popups extends Container {
       scale: 1,
       pop: false,
       keep,
+      sx: x,
+      sy: y,
+      size: () => ({ w: t.textWidth, h: t.textHeight }),
       gy: groundY,
       release: () => {
         this.root.removeChild(t);
@@ -103,6 +119,7 @@ export class Popups extends Container {
   }
 
   update(dt: number): void {
+    const clear = this.keepIn ? this.keepClear : null;
     for (let k = this.live.length - 1; k >= 0; k--) {
       const p = this.live[k]!;
       p.life -= dt;
@@ -117,7 +134,11 @@ export class Popups extends Container {
       let px = p.x;
       let py = p.y + this.ground.dropAt(p.x, p.gy);
       const r = this.keepIn;
-      if (p.keep && r) {
+      if (p.keep && r && clear) {
+        // Placed after this loop, oldest first (placeKept).
+        p.sx = px;
+        p.sy = py;
+      } else if (p.keep && r) {
         // Origin is bottom-centre: keep the whole box between the sides and below the top.
         const half = p.obj.width / 2;
         px = half * 2 >= r.w ? r.x + r.w / 2 : Math.min(Math.max(px, r.x + half), r.x + r.w - half);
@@ -131,6 +152,19 @@ export class Popups extends Container {
         p.obj.scale.set(t < 1 ? s : p.scale);
       }
       p.obj.visible = p.life > 0.3 || Math.floor(p.life * 20) % 2 === 0;
+    }
+    if (this.keepIn && clear) this.placeKept(this.keepIn, clear);
+  }
+
+  /** Held sideways: each kept popup, oldest first, off the rects to clear and off the ones before it. */
+  private placeKept(area: Rect, clear: readonly Rect[]): void {
+    const placed: Rect[] = [];
+    for (const p of this.live) {
+      if (!p.keep) continue;
+      const { w, h } = p.size();
+      const at = keptPlace(p.sx, p.sy, w, h, area, clear, placed);
+      p.obj.position.set(Math.round(at.x), Math.round(at.y));
+      placed.push({ x: at.x - w / 2, y: at.y - h, w, h });
     }
   }
 

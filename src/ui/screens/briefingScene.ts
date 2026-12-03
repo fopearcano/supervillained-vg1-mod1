@@ -5,6 +5,7 @@ import type { RunMode } from '../../core/state/settings';
 import { PixelText, type Span } from '../../core/render/text/pixelText';
 import { big, Overlay } from '../widgets/overlay';
 import { C, retroBox } from '../widgets/retro';
+import { COVER_INSET } from '../hud/greenZoneHudLayout';
 
 const BRIEFING: Span[] = [
   { text: 'MAKE A WALK.\n', color: C.orange },
@@ -27,6 +28,9 @@ export function touchHint(leftHanded: boolean, run: RunMode): string {
   if (run === 'stick') return `${side}: DRAG TO MOVE\nDRAG FAR TO RUN\nBUTTONS: PEE, BARK`;
   return `${side}: DRAG TO MOVE\nBUTTONS: PEE, BARK, RUN\n${run === 'toggle' ? 'TAP RUN: ON / OFF' : 'HOLD RUN TO RUN'}`;
 }
+
+/** Sideways: the room between the panel's edge and the text (its border included), px. */
+const PANEL_PAD = 8;
 
 /** The rules, as in the video: big uppercase justified text with colored sentences. */
 export class BriefingScene extends Overlay {
@@ -65,7 +69,8 @@ export class BriefingScene extends Overlay {
     // narrow enough for the lines to stay readable.
     const wide = isLandscape(w, h);
     this.panel.clear();
-    if (wide) retroBox(this.panel, 6, 6, w - 12, h - 12, C.red, C.yellow, 0.82);
+    // Over the whole view, the HUD's band included (its edge does not cut the HUD's texts).
+    if (wide) retroBox(this.panel, COVER_INSET, COVER_INSET, w - COVER_INSET * 2, h - COVER_INSET * 2, C.red, C.yellow, 0.82);
     const top = wide ? 14 : 58;
     const bottom = wide ? h - 22 : h - 64;
     const maxW = wide ? Math.min(w - 24, 320) : w - 16;
@@ -73,13 +78,33 @@ export class BriefingScene extends Overlay {
     this.text.setStyle({ scale: 2, maxWidth: maxW, lineGap: 2 });
     if (this.text.textHeight > bottom - top - 26) this.text.setStyle({ scale: 1, maxWidth: maxW, lineGap: 5 });
     this.text.setOrigin(0.5, 0);
-    this.text.position.set(Math.round(w / 2), Math.round(top + Math.max(0, (bottom - top - 26 - this.text.textHeight) / 2)));
     // The touch hint's short lines may use all of the screen but 4 px a side (setStyle keeps the
     // other fields; once per layout).
     if (this.touch) this.hint.setStyle({ maxWidth: w - 8 });
+    if (wide) {
+      this.layoutSideways(w, h);
+      return;
+    }
+    this.text.position.set(Math.round(w / 2), Math.round(top + Math.max(0, (bottom - top - 26 - this.text.textHeight) / 2)));
     this.prompt.position.set(Math.round(w / 2), Math.round(this.text.y + this.text.textHeight + 14));
     this.hint.position.set(Math.round(w / 2), Math.round(this.prompt.y + 10));
     this.hint.visible = this.hint.y + this.hint.textHeight < bottom + 20;
+  }
+
+  /**
+   * Sideways: the rules, the prompt and the hint as one block in the middle of the panel, all of
+   * it inside its border (PANEL_PAD px clear); the hint is left out when the block is too tall.
+   */
+  private layoutSideways(w: number, h: number): void {
+    const inTop = COVER_INSET + PANEL_PAD;
+    const inH = h - inTop * 2;
+    // The prompt's centre 14 px under the rules, the hint 10 px under it (as upright).
+    const withHint = this.text.textHeight + 24 + this.hint.textHeight;
+    this.hint.visible = withHint <= inH;
+    const block = this.hint.visible ? withHint : this.text.textHeight + 19;
+    this.text.position.set(Math.round(w / 2), Math.round(inTop + Math.max(0, (inH - block) / 2)));
+    this.prompt.position.set(Math.round(w / 2), Math.round(this.text.y + this.text.textHeight + 14));
+    this.hint.position.set(Math.round(w / 2), Math.round(this.prompt.y + 10));
   }
 
   override update(dt: number): void {

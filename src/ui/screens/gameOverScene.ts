@@ -2,6 +2,7 @@ import { isLandscape } from '../../core/app/display';
 import type { Game } from '../../core/app/game';
 import { PixelText } from '../../core/render/text/pixelText';
 import { formatScore, type LevelStats } from '../../systems/greenZone/scoring';
+import { BAND_BOTTOM } from '../hud/greenZoneHudLayout';
 import { Menu } from '../widgets/menu';
 import { big, Overlay } from '../widgets/overlay';
 import { C } from '../widgets/retro';
@@ -32,12 +33,16 @@ export class GameOverScene extends Overlay {
   protected layout(): void {
     const { w, h } = this;
     if (isLandscape(w, h)) {
-      // Sideways: higher up, so the buttons stay on the short screen.
-      const y = Math.round(h * 0.14);
-      this.title.position.set(Math.round(w / 2), y);
-      this.msg.position.set(Math.round(w / 2), y + 22);
-      this.score.position.set(Math.round(w / 2), y + 46);
-      const top = y + 62;
+      // Sideways: under the HUD's top band (and the walk's tip line in it), the lines closed up
+      // so the buttons stay on the short screen, above the Level box at the bottom of a tablet.
+      const cx = Math.round(w / 2);
+      const half = Math.ceil(this.title.textHeight / 2);
+      const y = BAND_BOTTOM + 4 + half;
+      this.title.position.set(cx, y);
+      this.msg.position.set(cx, y + half + 8);
+      const scoreY = Math.round(this.msg.y + this.msg.textHeight + 5 + this.score.textHeight / 2);
+      this.score.position.set(cx, scoreY);
+      const top = Math.round(scoreY + this.score.textHeight / 2 + 8);
       this.menu.layout(w / 2, top, h - top - 6);
       return;
     }
