@@ -120,3 +120,16 @@ Or install the debug APK (see README → Android).
   routed stay gone.
 - Does gathering feel like the Green Zone's treats (about two to three minutes a level)? Too long
   or too short somewhere? Note the scene.
+
+## Sideways (OPTIONS > LANDSCAPE)
+- With the phone's auto-rotate ON and OPTIONS > LANDSCAPE: ON (the default), turn the phone: the
+  game turns with it and lays out sideways (title: lettering and dog on the left, buttons on the
+  right; menus in two columns; the walk with the joystick and buttons at the bottom corners).
+  Turn it back: upright as before. With auto-rotate OFF the game stays as the phone is locked.
+- OPTIONS > LANDSCAPE: OFF: the app goes back upright at once and stays upright, held any way.
+  It is remembered: the next launch starts upright.
+- Sideways, try every screen once: OPTIONS, CONTROLS, the pause menus, a dialogue with choices,
+  a card, the LEVELS menu, the WONDERS BOOK, COUCH, GLOSSARY, a mini-game, a fight, the level end.
+  Anything cut off, overlapping or hard to reach with the thumbs? Note the screen.
+- Turn the phone in the middle of a walk, a dialogue and a mini-game: nothing is lost, the
+  controls still answer.

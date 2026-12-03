@@ -2126,3 +2126,38 @@ mini-games each.
   reduced to 40 × 24 pixels, the size of a bed a 31-pixel dog curls up in (the placeholder was
   24 × 14): the picture's own 10 colours, each pixel the colour most of its cell has, a dark rim.
   Still purple, so 8.1's purple cushion of the courtyard still matches it.
+
+## Sideways play (OPTIONS > LANDSCAPE, the owner)
+
+The owner asked for a horizontal mode: HUDs and controls adapt when the phone is turned with its
+auto-rotate on, with an on/off option.
+
+- **The setting** (`Settings.landscape`, OPTIONS > LANDSCAPE: ON/OFF, in both editions) is **on by
+  default**: turning a phone with auto-rotate on just works; OFF keeps the game upright. An old
+  save has no choice and gets ON.
+- **Only touch screens turn.** The sideways layout applies when the setting is on, the window is
+  wider than tall, and the game runs as the app or on a coarse pointer (`matchMedia('(pointer:
+  coarse)')`). A desktop window keeps the portrait view, pillarboxed as before, so nothing changes
+  on a computer and the automated checks (portrait windows) stay as they were.
+- **The viewport is the portrait one turned a quarter** (`computeViewport(..., landscape)`): the
+  short side gets the portrait width rules (about 216 px, integer scale), the long side the
+  portrait height within the same aspect limits inverted. A phone keeps its pixel size when it
+  turns: about 430-523 x 200-235 logical; a 4:3 tablet gets 341 x 211. No config value changed.
+- **Android follows the phone's auto-rotate**: the manifest stays portrait (the app starts
+  upright), and `QuitPlugin.setOrientation` sets `SCREEN_ORIENTATION_USER` (turns only while the
+  phone's auto-rotate is on, as the owner described) or back to `PORTRAIT`. The choice is kept in
+  the app's SharedPreferences too, so `MainActivity` applies it before the page loads at the next
+  launch. Rotation does not restart the activity (`configChanges`), the page lays out again;
+  `onConfigurationChanged` hides the system bars on the new side. iOS stays portrait (its build is
+  paused).
+- **Every layout keeps its upright arrangement** and gains a sideways branch
+  (`isLandscape(w, h)`), so the pixel locks, recorded upright, are untouched.
+- **Menus** go in columns side by side when their room is too short for one column even with
+  closed-up gaps (`rowsPerColumn`, tested); left/right step across the columns. Upright, every
+  menu still fits one column, so nothing changes there.
+- **The title** puts the lettering, the dog and the publisher line on the left and the buttons,
+  INSERT BRAIN and LIFE FOR SPEED on the right. CONTROLS lists its rows on the left and the help
+  beside them. The walk's briefing sits on a dark panel over the HUD (the short screen has no
+  room for the text between the HUD rows). The level end is one wide box: the title, stars and
+  NEW BEST on the left, the figures, bonuses, score and buttons on the right (GOOD BOY! at half
+  size on a tablet held sideways, too narrow for it).
