@@ -1,7 +1,7 @@
 /** The saved story at a glance (for COUCH): pure. */
 import { type Ability, type CampaignState, type Ending, type MeterKey } from './model';
 import { ending, isComplete, isDreamChapter } from './rules';
-import type { ChapterDef } from '../../content/campaign/types';
+import type { ChapterDef, SubLevelDef } from '../../content/campaign/types';
 
 /** What the COUCH card shows about a saved story (pure: from the state and the chapters). */
 export interface ProgressSummary {
@@ -25,6 +25,23 @@ export interface ProgressSummary {
   abilities: Ability[];
   playTime: number;
   savedAt: number | null;
+}
+
+/**
+ * The first unfinished scene after `id`, in story order, or null when none is left after it.
+ * Scenes already done are skipped: a migrated save has gaps (its rewritten scenes are played
+ * again), and a finished scene must never be played again as new, its effects counted twice.
+ * Earlier unfinished scenes are not looked at (a `--from` playtest starts in the middle).
+ */
+export function nextUnfinished(state: CampaignState, chapters: readonly ChapterDef[], id: string): { chapter: ChapterDef; sub: SubLevelDef } | null {
+  let after = false;
+  for (const chapter of chapters) {
+    for (const sub of chapter.subLevels) {
+      if (sub.id === id) after = true;
+      else if (after && !isComplete(state, sub.id)) return { chapter, sub };
+    }
+  }
+  return null;
 }
 
 export function progressSummary(state: CampaignState, chapters: readonly ChapterDef[]): ProgressSummary {

@@ -2001,3 +2001,26 @@ leaving the dream. `docs/STORY.md` (Level 1, the systems, the version 2 → 3 ta
   above 99 brought back to 99 if 7.9 is not done; the version-2 save kept aside
   (`story-v2-backup`); a one-time notice, LEVEL 1 HAS BEEN REWRITTEN, when one of them had been
   played. Tested with a realistic version-2 save (`tests/campaign.test.ts`).
+
+The review of the change (three reviewers, each finding checked by a second one) confirmed eight
+defects, all fixed:
+- **A migrated save played finished scenes again as new.** After a replayed Level 1 scene the
+  flow went to the next scene by its index (1.3, then 2.1 and the whole kept dream), committing
+  their effects a second time. `StoryFlow.finishSub` now goes on to the first unfinished scene
+  after the one just played (`nextUnfinished`, `systems/campaign/progression.ts`, tested; it does
+  not look back, so a `--from` playtest is unchanged). A version-2 save now plays 1.2, 1.4, 1.5,
+  the Professor's aside, then the first unplayed scene (`npm run smoke -- progress` plays it).
+- The LEVELS screen still said SUPERVILLAIN: its meters are three lines now (SUPERVILLAINED and
+  COINS on their own), each within the narrowest screen.
+- THE RAG CROSS, the item the old 8.2 gave, is dropped by the migration with the `cross` ability.
+- A version-1 save that lost only 1.2 or 1.4 to version 3 got no notice: it gets THE DREAM HAS
+  BEEN REWRITTEN, whose text now says that only the walk and the bowl (1.3) are kept.
+- 8.2 said "his bed, and the red ball in it" over a bare floor: both are placed where 1.5 left them.
+- The Professor's wisdom line had the count asking his counsellors; in the transcript (and in the
+  scene's `source`) the counsellors ask the count. Fixed, keeping the lesson "ask, then choose".
+- The dog bed is purple (it was red and cream), since 8.1 calls it the purple cushion of the
+  courtyard.
+- CLAUDE.md still said save version 2.
+
+Two claims were rejected: SKIP SCENE (a development aid) keeping what was done is by design, and
+8.4's lines about the ball he ran off with are right for every way to reach 8.4 after version 3.

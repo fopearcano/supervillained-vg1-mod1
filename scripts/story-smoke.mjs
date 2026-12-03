@@ -2,7 +2,8 @@
  * Story smoke test: plays every sub-level script from start to finish, skipping each step after a
  * few frames (`StoryScene.debugSkip`), and fails on any page error (missing marker, unknown actor,
  * bad sprite key...). Then five groups of checks through the real menus and keys: `progress`
- * (what a scene saves on restart / quit / skip, the Green Zone's SKIP SCENE into 1.1), `menus`
+ * (what a scene saves on restart / quit / skip, the Green Zone's SKIP SCENE into 1.1, a version-2
+ * save's CONTINUE through the rewritten Level 1 scenes and on), `menus`
  * (double presses during a transition, Escape and the Android Back button on each kind of
  * screen, the MENU button after a resize, the continue / confirm keys, OPTIONS' MUSIC and SOUNDS
  * levels and ART), `keys` (the letter and rumour mini-games played from the keyboard), `walk`
@@ -200,6 +201,50 @@ async function progressChecks(page) {
   await wait(1400);
   const next = await scene();
   check(next.name === 'StoryScene' && next.sub === '1.1', `the story goes on into 1.1 (${next.name} ${next.sub ?? ''})`);
+
+  // A save from before Level 1 was rewritten (version 2, in level 4): CONTINUE shows the notice,
+  // plays the three rewritten scenes and goes on to 4.2, never playing a finished scene as new
+  // (it would count its effects twice).
+  await page.evaluate(() => {
+    localStorage.clear();
+    localStorage.setItem(
+      'supervillained:story',
+      JSON.stringify({
+        version: 2,
+        completed: ['1.0', '1.1', '1.2', '1.3', '1.4', '1.5', '2.1', '2.2', '2.3', '2.4', '3.1', '3.2', '3.3', '3.4', '4.1'],
+        meters: { commozione: 33, supervillain: 41, grace: 64, standing: 47 },
+        flags: { pawOffered: true, longWay: true, santinaBall: 'performed' },
+        book: { marvels: ['THE GALLEYS'], items: ['MERAVIGLIA, THE BOOK OF MARVELS'], values: [], remembered: [], shards: ['A FLEET BOUGHT ON CREDIT'] },
+        abilities: ['cross', 'knight'],
+        coins: 21,
+        playTime: 5400,
+        savedAt: 1_750_000_000_000,
+        notice: null,
+      }),
+    );
+    window.__sv.flow.story.continueGame();
+  });
+  await wait(600);
+  const notice = await scene();
+  const played = [];
+  for (let k = 0; k < 400 && !played.includes('4.2'); k++) {
+    const top = await scene();
+    if (top.name === 'StoryScene' && top.sub) {
+      if (played.at(-1) !== top.sub) played.push(top.sub);
+      await page.evaluate(() => window.__sv.top().debugSkip?.());
+      await wait(60);
+    } else {
+      await page.keyboard.press('Enter');
+      await wait(450);
+    }
+  }
+  s = await saved();
+  check(notice.name === 'StoryCardScene', `a version-2 save: CONTINUE shows LEVEL 1 HAS BEEN REWRITTEN first (${notice.name})`);
+  check(played.join(' ') === '1.2 1.4 1.5 4.2', `a version-2 save plays 1.2, 1.4, 1.5, then goes on to 4.2, skipping what was done (${played.join(' ')})`);
+  check(
+    s.version === 3 && ['1.2', '1.4', '1.5'].every((id) => s.completed.includes(id)) && !s.abilities.includes('cross') && s.book.items.includes('THE WONDERS BOOK'),
+    `and saves version 3 with the three scenes done (completed ${s.completed.join(' ')})`,
+  );
   await page.evaluate(() => localStorage.clear());
   return fails;
 }

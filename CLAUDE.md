@@ -101,7 +101,7 @@ the mini-game controllers and `ButtonPicker` are plain classes holding a `root`.
 - `core/state/` — `storage.ts` (guarded localStorage), `settings.ts` (sound, the `music` and `sounds`
   levels, text speed, lives, `controls`, `newArt`: OPTIONS > ART, a temporary test option for the
   environment art bank, `world`: OPTIONS > WORLD, flat / curved / globe, a trial), `records.ts` (Green Zone bests, coins), `campaignSave.ts` (the campaign in
-  localStorage, `migrateV1`, attempts).
+  localStorage, `migrateV1`, `migrateV2`, attempts).
 - `core/scene/` — `scene.ts` (the scene stack; a scene's optional `back()` is what the Android Back
   button does on it), `transition.ts` (the glitch transition). `core/render/` — `filters/` (the
   glitch filters; `curveFilter.ts`, the curved world's ground), `text/` (`pixelFont.ts` + `pixelText.ts`: crisp bitmap text with glow/outline).
@@ -143,7 +143,7 @@ the mini-game controllers and `ButtonPicker` are plain classes holding a `root`.
   are level data (`events.ambush`), timings `AMBUSH`), `player/needs.ts`, `combat/` (BARK / SWORD /
   SHIELD rules; numbers in `COMBAT`), `player/stride.ts` (his legs, facing and look-ahead from his
   actual motion), `story/` (`dialogueGestures.ts`, `visorSlit.ts`,
-  `headGearPose.ts`, `goalPointer.ts`: where the walk's goal pointer and name go), `campaign/` (`model.ts` the campaign state, version 2; `rules.ts` meters,
+  `headGearPose.ts`, `goalPointer.ts`: where the walk's goal pointer and name go), `campaign/` (`model.ts` the campaign state, version 3; `rules.ts` meters,
   costs, `fadeSentiment`, `graceTier`, the ending; `costumes.ts`; `progression.ts` the saved story
   at a glance for COUCH).
 - `entities/` — `entity.ts` (`Entity extends Container`: grid position, interpolation, `cullBox`,
@@ -235,8 +235,8 @@ server, which reloads the page on every change and breaks the run.
 - **Settings**: add the field to `Settings` in `core/state/settings.ts` with a default in
   `loadSettings` (old saves lack it), change it only through `game.updateSettings`, test it in
   `tests/settings.test.ts`.
-- **Saves and progression**: the campaign is `systems/campaign/model.ts` (`CampaignState`, version 2;
-  rules in `rules.ts`, the save and `migrateV1` in `core/state/campaignSave.ts`),
+- **Saves and progression**: the campaign is `systems/campaign/model.ts` (`CampaignState`, version 3;
+  rules in `rules.ts`, the save, `migrateV1` and `migrateV2` in `core/state/campaignSave.ts`),
   saved in localStorage under `supervillained:story`. Story scenes play on a copy of it (an
   attempt, `beginAttempt`) that `StoryFlow` commits and saves when the scene ends; nothing a script
   does is saved half way. A field added with a default needs no new version (`loadCampaign` fills

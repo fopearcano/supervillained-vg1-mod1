@@ -250,9 +250,10 @@ items (`treat`, `ball`, `poop`, `coin`), shadows, popups (`rainbow`, `thought`),
 icons. Story props: `column`, `desk`, `shelf`, `house`, `tent`, `galley`, `rock`, `statue`, `crate`,
 `palm`, `altar`, `stall`, `throne`, `vine`, `gate`, `wicket` (a garden gate, map letter `J`), `bones`,
 `table`; story items/FX: `shard`, `relic`, `bowl` (the water bowl on the lawn), `tear`, `flame`,
-`sparkle`, `professorFace`, `dogBed` (Zampanò's dog bed under the desk, 1.5: 24 × 14, anchor
-(12, 10), code-drawn in `placeholders/storyArt.ts`, a placeholder to replace with delivered art; it
-took the place of the `rag` of the old 1.5). Story props are drawn per theme palette
+`sparkle`, `professorFace`, `dogBed` (Zampanò's dog bed under the desk, 1.5 and 8.2: 24 × 14,
+anchor (12, 10), code-drawn in `placeholders/storyArt.ts`, a placeholder to replace with delivered
+art; it took the place of the `rag` of the old 1.5. It is **purple**: the dream makes it the purple
+cushion of Niketas's courtyard, 7.4 and 8.1, so replacement art should keep the colour). Story props are drawn per theme palette
 (like ground tiles), so a file replacement should be neutral or one per theme. Each has `w × h`,
 an anchor and a number of `variants`. To replace one, add
 `file: 'sprites/tree.png'` — a horizontal strip with the variants side by side.

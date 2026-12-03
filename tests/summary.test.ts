@@ -3,7 +3,7 @@ import { CHAPTERS } from '../src/content/campaign/chapters';
 import { loadCampaign, saveCampaign } from '../src/core/state/campaignSave';
 import { markComplete, newCampaign } from '../src/systems/campaign/rules';
 import { formatPlayTime, formatSavedAt } from '../src/ui/text/format';
-import { progressSummary } from '../src/systems/campaign/progression';
+import { nextUnfinished, progressSummary } from '../src/systems/campaign/progression';
 
 class MemoryStorage {
   private m = new Map<string, string>();
@@ -19,6 +19,41 @@ class MemoryStorage {
 }
 
 const ALL = CHAPTERS.flatMap((c) => c.subLevels.map((s) => s.id));
+
+describe('the scene after a finished one', () => {
+  const after = (completed: string[], id: string) => {
+    const s = newCampaign();
+    for (const c of completed) markComplete(s, c);
+    markComplete(s, id);
+    return nextUnfinished(s, CHAPTERS, id)?.sub.id ?? null;
+  };
+
+  it('is the next scene of the story', () => {
+    expect(after([], '1.0')).toBe('1.1');
+    expect(after(['1.0', '1.1', '1.2', '1.3', '1.4'], '1.5')).toBe('2.1');
+    expect(after(ALL.filter((id) => id !== '8.4'), '8.4')).toBeNull();
+  });
+
+  it('skips the scenes already done (a migrated save replays only its rewritten scenes)', () => {
+    const kept = ['1.0', '1.1', '1.3', '2.1', '2.2', '2.3', '2.4', '3.1', '3.2', '3.3', '3.4', '4.1'];
+    expect(after(kept, '1.2')).toBe('1.4');
+    expect(after([...kept, '1.2'], '1.4')).toBe('1.5');
+    const next = (() => {
+      const s = newCampaign();
+      for (const c of [...kept, '1.2', '1.4', '1.5']) markComplete(s, c);
+      return nextUnfinished(s, CHAPTERS, '1.5');
+    })();
+    expect(next?.chapter.number).toBe(4);
+    expect(next?.sub.id).toBe('4.2');
+    // A finished story whose Level 1 was rewritten: after the last replayed scene, nothing is left.
+    expect(after(ALL.filter((id) => id !== '1.5'), '1.5')).toBeNull();
+  });
+
+  it('does not look back: a playtest started in the middle goes on from there', () => {
+    expect(after([], '5.1')).toBe('5.2');
+    expect(after([], '4.3')).toBe('5.1');
+  });
+});
 
 describe('COUCH: progress summary', () => {
   it('a new story: nothing done, next is the Green Zone walk', () => {

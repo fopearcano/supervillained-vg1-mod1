@@ -233,14 +233,18 @@ reads it (`core/state/campaignSave.ts`, unit-tested in `tests/campaign.test.ts`)
   dream).
 - **Played again:** 1.2, 1.4 and 1.5, rewritten (`replayLevel1`): their completions go, with what
   only they gave: the lecture scraps (now the knight's lessons), the flag `santinaBall`, their
-  remembered lines and the `cross` ability (the rag cross is gone; the dream dresses him itself).
-  Everything else is kept, the dream scenes included.
+  remembered lines and the `cross` ability (the rag cross is gone; the dream dresses him itself),
+  and the item THE RAG CROSS the old 8.2 gave back. Everything else is kept, the dream scenes
+  included, and the story does not play a finished scene again: after the three, CONTINUE goes on
+  to the first scene not yet played (`nextUnfinished`, `systems/campaign/progression.ts`).
 - **Nothing is lost:** the untouched version-2 save is copied once to
   `supervillained:story-v2-backup`.
 - **Told once:** if one of the three scenes had been played, CONTINUE first shows LEVEL 1 HAS BEEN
   REWRITTEN.
 
-**Version 1 → 2** (`migrateV1`; a version-1 save then goes through `replayLevel1` too):
+**Version 1 → 2** (`migrateV1`; a version-1 save then goes through `replayLevel1` too, so of
+Level 1 only the walk, 1.0, and the bowl, 1.3, stay played, and the card THE DREAM HAS BEEN
+REWRITTEN says so):
 
 - **Kept:** the scenes whose meaning did not change — 1.0 (the Green Zone walk), 1.2, 1.3, 1.4 —
   with their flags (`pawOffered`, `longWay`, `santinaBall`), their lecture scraps and remembered

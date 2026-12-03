@@ -3,6 +3,7 @@ import { applyEffects, ending, isComplete, markComplete } from '../../systems/ca
 import { beginAttempt, keepAttemptTime, loadCampaign, resetCampaign, saveCampaign } from '../state/campaignSave';
 import { endingNotes } from '../../content/campaign/endings';
 import { type CampaignState } from '../../systems/campaign/model';
+import { nextUnfinished } from '../../systems/campaign/progression';
 import type { ChapterDef, SubLevelDef } from '../../content/campaign/types';
 import type { PlayAs } from '../assets/manifest';
 import type { Game } from '../app/game';
@@ -112,7 +113,7 @@ export class StoryFlow {
       notice === 'dream-rewritten'
         ? {
             title: 'THE DREAM HAS BEEN REWRITTEN',
-            body: 'ZAMPANO NOW DREAMS ONE STORY: THE FOURTH CRUSADE, FROM VENICE TO CONSTANTINOPLE, AS A SMALL KNIGHT SEES IT. YOUR WALK IN THE GREEN ZONE AND THE NEIGHBORHOOD SCENES YOU PLAYED ARE KEPT, WITH YOUR COINS AND PLAY TIME. THE STORY STARTS AGAIN FROM 1.1, WITH FRESH METERS, BOOK AND COSTUMES.',
+            body: 'ZAMPANO NOW DREAMS ONE STORY: THE FOURTH CRUSADE, FROM VENICE TO CONSTANTINOPLE, AS A SMALL KNIGHT SEES IT. YOUR WALK IN THE GREEN ZONE AND THE BOWL (1.3) ARE KEPT, WITH YOUR COINS AND PLAY TIME; THE REST OF LEVEL 1 IS NEW. THE STORY STARTS AGAIN FROM 1.1, WITH FRESH METERS, BOOK AND COSTUMES.',
           }
         : {
             title: 'LEVEL 1 HAS BEEN REWRITTEN',
@@ -290,13 +291,11 @@ export class StoryFlow {
     }
     markComplete(this.state, sub.id);
     saveCampaign(this.state);
-    const idx = ch.subLevels.indexOf(sub);
-    const nextSub = ch.subLevels[idx + 1];
-    if (nextSub) return this.glitch(() => this.showSub(ch, nextSub, false));
-    if (this.autopilot) {
-      const nextCh = CHAPTERS.find((c) => c.number === ch.number + 1);
-      return this.glitch(() => (nextCh ? this.showSub(nextCh, nextCh.subLevels[0]!, true) : this.showEnding()));
-    }
+    // On to the next unfinished scene: a migrated save's finished scenes are not played again.
+    const next = nextUnfinished(this.state, CHAPTERS, sub.id);
+    if (next && next.chapter === ch) return this.glitch(() => this.showSub(ch, next.sub, false));
+    const goOn = (): void => (next ? this.showSub(next.chapter, next.sub, true) : this.showEnding());
+    if (this.autopilot) return this.glitch(goOn);
     // End of the level: "You've been supervillained" snaps in, then the Professor's aside.
     this.game.audio.playTrack('intro');
     this.supervillained(() =>
@@ -309,11 +308,7 @@ export class StoryFlow {
             { text: ch.professor.after ? `THE PROFESSOR (AFTER ${ch.professor.after})` : 'THE PROFESSOR', color: '#f0d8a0', gap: 12 },
             { text: withNames(ch.professor.text, C.white), color: C.white, align: 'justify' },
           ],
-          () => {
-            const nextCh = CHAPTERS.find((c) => c.number === ch.number + 1);
-            if (nextCh) this.glitch(() => this.showSub(nextCh, nextCh.subLevels[0]!, true));
-            else this.glitch(() => this.showEnding());
-          },
+          () => this.glitch(goOn),
         ),
       ),
     );

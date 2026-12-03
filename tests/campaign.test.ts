@@ -295,6 +295,14 @@ describe('saves from before the Fourth Crusade rewrite (version 1)', () => {
     expect(loadCampaign().notice).toBeNull();
     expect(JSON.parse(mem.get(`supervillained:${V1_BACKUP_KEY}`)!)).toEqual(raw);
   });
+
+  it('still says the story changed when only 1.2 or 1.4, which version 3 rewrote again, are lost', () => {
+    const mem = memoryStorage();
+    mem.set('supervillained:story', JSON.stringify(v1Save({ completed: ['1.0', '1.2', '1.3', '1.4'] })));
+    const s = loadCampaign();
+    expect(s.completed).toEqual(['1.0', '1.3']);
+    expect(s.notice).toBe('dream-rewritten');
+  });
 });
 
 /** A version-2 save (the Fourth Crusade dream, before Level 1 was rewritten), as the game wrote it, in level 4. */
@@ -344,6 +352,12 @@ describe('saves from before Level 1 was rewritten (version 2)', () => {
     const done = migrateV2(v2Save({ completed: ['1.0', '7.9', '8.1'], meters: { supervillain: 100 } }));
     expect(done.meters.supervillained).toBe(100);
     expect(done.meters.sentiment).toBe(METER_START.sentiment);
+  });
+
+  it('drops the rag cross the old 8.2 gave back, and keeps the other things he brought home', () => {
+    const s = migrateV2(v2Save({ completed: [...V2_KEPT, '7.9', '8.1', '8.2'], book: { items: ['MERAVIGLIA, THE BOOK OF MARVELS', 'THE RAG CROSS', 'A DRAWING OF THE BOWL'] } }));
+    expect(s.book.items).toEqual(['THE WONDERS BOOK', 'A DRAWING OF THE BOWL']);
+    expect(s.completed).toContain('8.2');
   });
 
   it('says nothing when no played scene is replayed, and keeps a notice not shown yet', () => {

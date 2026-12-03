@@ -174,7 +174,7 @@ references in `STORY-SOURCES.md`); what the dream makes of it. *Adaptation* = in
 
 | Scene | Play → consequence | Basis | Dream / invention |
 |---|---|---|---|
-| 8.1 Falling to pieces | Scrambled legs; follow the knock and the smell of his bed (the purple cushion of the courtyard) to the chair leg; Jerusalem moves away. | — | Waking continues the dream in the body. |
+| 8.1 Falling to pieces | Scrambled legs; follow the knock and the smell of his bed (the purple cushion of the courtyard: his bed is purple) to the chair leg; Jerusalem moves away. | — | Waking continues the dream in the body. |
 | 8.2 What he can tell | No armour: only his bed, with the red ball in it; nothing came back. LOOK at the study: chair leg, lampshade, rug, desk lamp are what the dream made of them only if he saw those marvels. Tell the oath as it happened (his words, or Niketas's); the lamp, if he kept or declared it; leave one drawing (ships / city / an empty pedestal / the bowl — locked unless he saw it). Grace sets how straight he tells it (`tellingTier`). | Clari swears he told "the strict truth". | Replaces the old relic altar and chapel: no medieval object enters reality. |
 | 8.3 The vanguard of the lawn | Walk the direct path to the bowl at a walk; Sbrimbrulòn and Confusione fall in beside him and wait if he flinches; Bagnaskiz steps aside; drink and leave the bowl where any dog can reach it. Value *Resistance*. | — | Pierre's walk (7.3) on the lawn. YOU HAVE BEEN SUPERVILLAINED. |
 | 8.4 At Santina's gate, again | Back at the gate with the ball he ran off with ("I HAD ACCEPTED ITS LOSS"). He tells her his day, up to the ladies on the walls; she asks who heard them. Push the ball through the bars; this time he does not run. "Thank you, Zampanò" (and, if he ran off in 1.4: "STATISTICALLY, THAT IS ALMOST A MEANING"). If he barked them off in 1.4, Gomona and Menomale come down the lane, see him and run. | His story of the ladies is his version of Clari 47. | Her question stays unanswered. The bullies' return is adaptation. |
@@ -196,13 +196,14 @@ In both, Bagnaskiz steps aside on the lawn and the lane stays open.
 
 Level 1 rewritten by the owner, and the meters and the book renamed. `migrateV2`
 (`core/state/campaignSave.ts`) keeps everything else; the save before it is kept aside
-(`story-v2-backup`) and a one-time notice says what changed.
+(`story-v2-backup`) and a one-time notice says what changed. After the three replayed scenes
+the story goes on to the first scene not yet played: nothing finished is played again as new.
 
 | Old | Now |
 |---|---|
 | 1.2 Under the Professor's desk (three lecture scraps, Jack at the gates) | 1.2 What a knight is made of (the knight's lessons). Played again. |
 | 1.4 Santina wants her ball back (he performs; she wants the ball) | 1.4 Santina's ball (Gomona and Menomale; he runs off with it). Played again. |
-| 1.5 A cross of rag (unlock `cross`) | 1.5 His own bed (no rag; the dream dresses him itself). Played again; the `cross` ability is dropped. |
+| 1.5 A cross of rag (unlock `cross`) | 1.5 His own bed (no rag; the dream dresses him itself). Played again; the `cross` ability, and the item THE RAG CROSS of the old 8.2, are dropped. |
 | Commozione, Supervillain | Sentiment, Supervillained (same values). Supervillained above 99 is brought back to 99 if the dream is not over (7.9 not done). |
 | Meraviglia, the book of marvels (the item *MERAVIGLIA, THE BOOK OF MARVELS*) | The Wonders Book (the item *THE WONDERS BOOK*). |
 | Lecture scraps (1.2) | The knight's lessons (1.2); the old scraps are removed with the scene. |

@@ -46,7 +46,8 @@ export class StoryMenuScene implements Scene {
     items.push({ label: 'BACK', action: actions.back, color: C.white });
     this.menu = new Menu(items, 200, 14, 3);
     const m = state.meters;
-    this.meters.setText(`SENTIMENT ${m.sentiment}  GRACE ${m.grace}\nSUPERVILLAIN ${m.supervillained}  COINS ${state.coins}`);
+    // Three lines: each fits the narrowest logical width (192 px, 24 glyphs).
+    this.meters.setText(`SENTIMENT ${m.sentiment}  GRACE ${m.grace}\nSUPERVILLAINED ${m.supervillained}\nCOINS ${state.coins}`);
     this.root.addChild(this.bg, this.title, this.sub, this.meters, this.menu.root);
   }
 
@@ -56,7 +57,7 @@ export class StoryMenuScene implements Scene {
     this.title.position.set(Math.round(w / 2), 10);
     this.sub.position.set(Math.round(w / 2), 22);
     this.meters.position.set(Math.round(w / 2), 34);
-    this.menu.layout(w / 2, 58);
+    this.menu.layout(w / 2, 70);
   }
 
   /** Android Back: BACK to the title, as Escape does. */

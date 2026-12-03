@@ -93,10 +93,13 @@ type V2Save = Partial<Omit<CampaignState, 'version' | 'meters' | 'abilities' | '
 const num = (v: unknown, fallback: number): number => (typeof v === 'number' && Number.isFinite(v) ? v : fallback);
 const strings = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []);
 
+/** Items of version 2 that no longer exist: the rag cross the old 8.2 gave back (gone with the old 1.5). */
+export const V2_DROPPED_ITEMS: readonly string[] = ['THE RAG CROSS'];
+
 /**
  * Takes the rewritten Level 1 scenes (V2_REPLAYED_SCENES) out of a campaign, in place, with what
- * only they gave: the rag cross (the `cross` ability), Santina's ball, the lecture scraps and
- * their remembered lines. Their meter changes stay (the old 1.5's +3 cannot be told apart).
+ * only they gave: the rag cross (the `cross` ability, and the item the old 8.2 gave back), Santina's
+ * ball, the lecture scraps and their remembered lines. Their meter changes stay (the old 1.5's +3 cannot be told apart).
  * Returns whether a played scene was taken out. Pure apart from the state it is given.
  */
 export function replayLevel1(s: CampaignState): boolean {
@@ -106,6 +109,7 @@ export function replayLevel1(s: CampaignState): boolean {
   s.book.shards = s.book.shards.filter((x) => !V2_REPLAYED_SHARDS.includes(x));
   s.book.remembered = s.book.remembered.filter((x) => !V2_REPLAYED_REMEMBERED.includes(x));
   s.abilities = s.abilities.filter((a) => (a as string) !== 'cross');
+  s.book.items = s.book.items.filter((x) => !V2_DROPPED_ITEMS.includes(x));
   return lost;
 }
 
@@ -155,7 +159,8 @@ export function loadCampaign(): CampaignState {
     keepAside(V1_BACKUP_KEY, raw);
     // Version 1 to 2 kept 1.2 and 1.4, which version 3 rewrote again: they are played again too.
     const migrated = migrateV1(raw as V1Save);
-    replayLevel1(migrated);
+    // A save that only loses 1.2 or 1.4 here still hears that the story changed.
+    if (replayLevel1(migrated)) migrated.notice = 'dream-rewritten';
     storage.set(KEY, migrated);
     return migrated;
   }

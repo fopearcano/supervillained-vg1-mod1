@@ -584,16 +584,17 @@ export function drawSpecial(kind: string, variant: number): PixelBuffer {
     }
     case 'dogBed': {
       // His round dog bed under the Professor's desk (1.5): a padded rim, a dented cushion, a tuft.
+      // Purple: the dream makes it the purple cushion of Niketas's courtyard (7.4, 8.1).
       const pb = new PixelBuffer(24, 14);
-      pb.ellipse(12, 8, 11, 5, rgba('#7a2e2e'));
-      pb.ellipse(12, 7, 10, 4.5, rgba('#b8463e'));
-      pb.ellipse(12, 7, 10, 2, rgba('#d0645a'));
-      pb.ellipse(12, 8, 7, 3, rgba('#e8d8b8'));
-      pb.ellipse(13, 8.5, 4, 1.6, rgba('#c8b490'));
-      pb.rect(6, 6, 3, 1, rgba('#f0e8d0'));
+      pb.ellipse(12, 8, 11, 5, rgba('#4a2a6a'));
+      pb.ellipse(12, 7, 10, 4.5, rgba('#7a4ab0'));
+      pb.ellipse(12, 7, 10, 2, rgba('#9a6ad0'));
+      pb.ellipse(12, 8, 7, 3, rgba('#8a5ac8'));
+      pb.ellipse(13, 8.5, 4, 1.6, rgba('#6a3e9e'));
+      pb.rect(6, 6, 3, 1, rgba('#c8a8f0'));
       pb.set(17, 9, rgba('#f8f4ec'));
       pb.set(18, 9, rgba('#f8f4ec'));
-      return outline(pb, '#2a1010');
+      return outline(pb, '#1e1030');
     }
     case 'sword': {
       // A borrowed sword lying on the road (2.3): blade, crossguard, grip, pommel.
