@@ -33,7 +33,22 @@ export const STORY = {
    * most) sits beside the arrow, or CAPTION_LIFT px above a target in view, unless he is within
    * CAPTION_NEAR tiles of it.
    */
-  GOAL_POINTER: { VISIBLE_TOP: 70, VISIBLE_BOTTOM: 20, EDGE: 14, TOP: 80, BOTTOM_CLEAR: 150, SIZE: 8, CAPTION_NEAR: 2.5, CAPTION_LIFT: 18, CAPTION_MAX_W: 112 },
+  GOAL_POINTER: {
+    VISIBLE_TOP: 70,
+    VISIBLE_BOTTOM: 20,
+    EDGE: 14,
+    TOP: 80,
+    BOTTOM_CLEAR: 150,
+    SIZE: 8,
+    CAPTION_NEAR: 2.5,
+    CAPTION_LIFT: 18,
+    CAPTION_MAX_W: 112,
+    // Held sideways (a view wider than tall, OPTIONS > LANDSCAPE): the HUD's band ends about 50 px
+    // down and the thumb buttons sit in the bottom corners, clear of the edges where the arrow runs.
+    LANDSCAPE_VISIBLE_TOP: 54,
+    LANDSCAPE_TOP: 60,
+    LANDSCAPE_BOTTOM_CLEAR: 40,
+  },
   /** Sight cones: alert gained per second while seen, lost per second while hidden. */
   ALERT_GAIN: 2.2,
   ALERT_DECAY: 1.2,

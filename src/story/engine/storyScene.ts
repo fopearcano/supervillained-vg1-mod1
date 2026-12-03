@@ -1,3 +1,4 @@
+import { isLandscape } from '../../core/app/display';
 import { Container } from 'pixi.js';
 import { type CharacterKey, type PlayAs, type PlayableCharacterKey } from '../../core/assets/manifest';
 import { fadeSentiment } from '../../systems/campaign/rules';
@@ -378,10 +379,12 @@ export class StoryScene implements Scene {
     }
     this.particles.update(dt);
     if (this.world) {
-      // Speech stays readable: inside the view's sides and below the HUD.
+      // Speech stays readable: inside the view's sides and below the HUD (held sideways the
+      // HUD's band is short: just under it, or the lines would crowd the middle).
       const v = this.world.camera.viewRect();
       const k = STORY.SAY_INSET;
-      this.popups.keepIn = { x: v.x + k.SIDE, y: v.y + k.TOP, w: v.w - k.SIDE * 2, h: v.h - k.TOP };
+      const top = isLandscape(this.w, this.h) ? Math.min(k.TOP, Math.round(this.hud.bottom + 4)) : k.TOP;
+      this.popups.keepIn = { x: v.x + k.SIDE, y: v.y + top, w: v.w - k.SIDE * 2, h: v.h - top };
     } else this.popups.keepIn = null;
     this.popups.update(dt);
     this.dialogue.update(dt);

@@ -150,3 +150,42 @@ describe('the goal pointer (STORY.GOAL_POINTER)', () => {
     }
   });
 });
+
+describe('the goal pointer held sideways (OPTIONS > LANDSCAPE)', () => {
+  const P = STORY.GOAL_POINTER;
+  const [w, h] = [430, 200];
+
+  it('keeps the arrow between the short HUD band and the bottom, at the edges', () => {
+    for (const [vx, vy] of [
+      [-200, -300],
+      [900, -50],
+      [900, 400],
+      [-100, 500],
+      [215, -400],
+      [215, 900],
+    ] as const) {
+      const p = goalPointer(vx, vy, w, h, null);
+      expect(p.seen).toBe(false);
+      expect(p.y).toBeGreaterThanOrEqual(P.LANDSCAPE_TOP);
+      expect(p.y).toBeLessThanOrEqual(h - P.LANDSCAPE_BOTTOM_CLEAR);
+      expect(p.x).toBeGreaterThanOrEqual(P.EDGE);
+      expect(p.x).toBeLessThanOrEqual(w - P.EDGE);
+    }
+  });
+
+  it('sees a target just under the HUD band, which upright would still be under the HUD', () => {
+    expect(goalPointer(215, 60, w, h, null).seen).toBe(true);
+    expect(goalPointer(108, 60, 216, 400, null).seen).toBe(false);
+  });
+
+  it('lifts the name of a target in sight no higher than the band', () => {
+    const p = goalPointer(215, 62, w, h, null);
+    expect(captionCentre(p, 60, 8, w, h).y).toBeGreaterThanOrEqual(P.LANDSCAPE_TOP);
+  });
+
+  it('stays inside the visor slit', () => {
+    const p = goalPointer(900, -100, w, h, { top: 60, bottom: 150 });
+    expect(p.y).toBeGreaterThanOrEqual(60 + P.SIZE);
+    expect(p.y).toBeLessThanOrEqual(150 - P.SIZE);
+  });
+});

@@ -62,6 +62,9 @@ export class Joystick extends Container {
       this.joy.circle(bx, by, R - 3).stroke({ width: 1, color: 0xff3b3b, alpha: 0.5 });
       // Energy, as around RUN: full circle = full energy; orange while tired (recovering).
       if (run && run.energy > 0.005) {
+        // From the ring's top: without a move there, the arc would join it with a line from the
+        // pen's last point (a stray stroke across the screen).
+        this.joy.moveTo(bx, by - (R + 2));
         this.joy.arc(bx, by, R + 2, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, run.energy)).stroke({ width: 2, color: run.canRun ? 0x4dff5a : 0xff9a1f, alpha: 0.9 });
       }
       const dx = j.knobX - j.baseX;

@@ -70,6 +70,12 @@ async function tapMiddle(page) {
   await page.touchscreen.tap(Math.round(v.width / 2), Math.round(v.height * 0.58));
 }
 
+/** Where the left thumb goes down on the joystick's side: (110, 640) upright, in proportion sideways. */
+function thumbAt(page) {
+  const v = page.viewportSize();
+  return [Math.round(v.width * 0.275), Math.round(v.height * 0.744)];
+}
+
 async function holdKeys(page, keys, ms) {
   for (const k of keys) await page.keyboard.down(k);
   await wait(ms);
@@ -105,8 +111,8 @@ async function skipTo(page, kind, nth = 1) {
 /** Steers the touch joystick toward a grid point at walking pace for `ms`. */
 async function joystickWalk(page, marker, ms) {
   const goal = await page.evaluate((m) => window.__sv.top().marker(m), marker);
-  const cx = 110;
-  const cy = 640;
+  // The joystick's side: (110, 640) upright, the same place in proportion sideways.
+  const [cx, cy] = thumbAt(page);
   await page.mouse.move(cx, cy);
   await page.mouse.down();
   for (let t = 0; t < ms; t += 400) {
@@ -903,9 +909,10 @@ const SCENARIOS = {
   async joystick(browser) {
     const page = await openGame(browser, '?skip=game');
     const before = await page.evaluate(() => window.__sv.scene().debugState());
-    await page.mouse.move(110, 640);
+    const [jx, jy] = thumbAt(page);
+    await page.mouse.move(jx, jy);
     await page.mouse.down();
-    await page.mouse.move(150, 590, { steps: 5 });
+    await page.mouse.move(jx + 40, jy - 50, { steps: 5 });
     await wait(1200);
     await page.screenshot({ path: `${OUT}/m1-joystick.png` });
     await page.mouse.up();
