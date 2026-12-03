@@ -1,9 +1,11 @@
+import { isLandscape } from '../../core/app/display';
 import type { CharacterKey } from '../../core/assets/manifest';
 import { dreamSkin } from '../../systems/campaign/costumes';
 import { C } from '../../ui/widgets/retro';
 import { BoatView } from '../../ui/minigames/boatView';
 import { LaddersView } from '../../ui/minigames/laddersView';
 import { TugView } from '../../ui/minigames/tugView';
+import { laddersRungY, laddersScroll, laddersSideways } from '../../ui/minigames/sideways';
 import { STORY } from '../../config';
 import type { Autopilot } from '../pilot/autopilot';
 import type { StoryScene } from '../engine/storyScene';
@@ -60,6 +62,8 @@ export class LaddersGame extends MiniGame {
 
   /** Screen y of a rung, scrolling so Zampanò stays in the lower part of the screen. */
   private rungY(r: number): number {
+    // Sideways he climbs low on the short screen, so what falls shows early (ui/minigames/sideways.ts).
+    if (isLandscape(this.w, this.h)) return laddersRungY(laddersSideways(this.w, this.h), this.rung, r);
     const step = 22;
     const base = this.h - 70;
     const scroll = Math.max(0, this.rung - 6) * step;
@@ -156,6 +160,7 @@ export class LaddersGame extends MiniGame {
       skin: this.heroSkin(ctx) as CharacterKey,
       laneX: (l) => this.laneX(l),
       rungY: (r) => this.rungY(r),
+      ...(isLandscape(w, h) ? { scroll: laddersScroll(laddersSideways(w, h), this.rung) } : {}),
     });
     return this.rung >= this.rungs ? 'won' : 'running';
   }

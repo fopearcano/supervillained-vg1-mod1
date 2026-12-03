@@ -1,3 +1,4 @@
+import { isLandscape } from '../../core/app/display';
 import { RhythmView } from '../../ui/minigames/rhythmView';
 import { STORY } from '../../config';
 import type { Autopilot } from '../pilot/autopilot';
@@ -119,7 +120,9 @@ export class RhythmGame extends MiniGame {
     // Input
     let pressed: 0 | 1 | -1 = -1;
     const taps = input.consumeTaps();
-    for (const t of taps) if (t.y > h - 120) pressed = this.o.mode === 'single' ? 0 : t.x < w / 2 ? 0 : 1;
+    // Sideways the box (and so the place to tap) starts higher: the view knows where.
+    const tapTop = isLandscape(w, h) ? this.view.tapTop : h - 120;
+    for (const t of taps) if (t.y > tapTop) pressed = this.o.mode === 'single' ? 0 : t.x < w / 2 ? 0 : 1;
     if (input.consume('left')) pressed = 0;
     if (input.consume('right')) pressed = 1;
     if (input.consumeAny(['confirm', 'action', 'pee', 'up'])) pressed = this.o.mode === 'single' ? 0 : pressed;

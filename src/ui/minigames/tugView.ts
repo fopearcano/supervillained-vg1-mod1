@@ -1,4 +1,5 @@
 import { Container, Graphics, Sprite } from 'pixi.js';
+import { isLandscape } from '../../core/app/display';
 import { textures } from '../../core/assets';
 import { ensureCharacters } from '../../core/assets/build';
 import { animationFrame } from '../../core/assets/animationTiming';
@@ -6,6 +7,7 @@ import { CHARACTERS, textureName } from '../../core/assets/manifest';
 import { PixelText } from '../../core/render/text/pixelText';
 import { C, frameRect } from '../widgets/retro';
 import { hex } from '../../core/util/color';
+import { tugSideways } from './sideways';
 
 /**
  * The tug of war's board (story/minigames/action.ts TugGame): the band, the hole, Zampanò in his
@@ -35,20 +37,32 @@ export class TugView extends Container {
 
   /** `pos`: how far the friend has pulled toward the hole (1: free). */
   draw(w: number, h: number, pos: number, time: number): void {
+    if (isLandscape(w, h)) {
+      // Sideways: the board in the middle of the room under the HUD, the caption on the board.
+      const s = tugSideways(w, h);
+      this.drawBoard(w, s.cy, pos, time);
+      this.caption.position.set(Math.round(w / 2), s.captionY);
+      return;
+    }
+    this.drawBoard(w, h * 0.5, pos, time);
+    this.caption.position.set(Math.round(w / 2), Math.round(h * 0.5 - 52));
+  }
+
+  /** The board around its middle line `cy` (the upright board's, h / 2, moved). */
+  private drawBoard(w: number, cy: number, pos: number, time: number): void {
     const g = this.g;
     g.clear();
-    g.rect(0, h * 0.5 - 40, w, 80).fill({ color: 0x000000, alpha: 0.5 });
+    g.rect(0, cy - 40, w, 80).fill({ color: 0x000000, alpha: 0.5 });
     const holeX = w - 20;
-    g.rect(holeX - 6, h * 0.5 - 30, 26, 50).fill(0x0a0606);
+    g.rect(holeX - 6, cy - 30, 26, 50).fill(0x0a0606);
     const fx = Math.round(w * 0.5 + pos * (holeX - w * 0.5 - 10));
-    this.friend.position.set(fx, h * 0.5 + 10);
-    this.hero.position.set(fx - 34, h * 0.5 + 12);
-    g.rect(fx - 30, h * 0.5 + 2, 24, 2).fill(0xd8c8a0);
+    this.friend.position.set(fx, cy + 10);
+    this.hero.position.set(fx - 34, cy + 12);
+    g.rect(fx - 30, cy + 2, 24, 2).fill(0xd8c8a0);
     const bw = w - 40;
-    g.rect(20, h * 0.5 + 40, bw, 6).fill(0x220808);
-    g.rect(20, h * 0.5 + 41, Math.round(bw * Math.max(0, pos)), 4).fill(0xff3030);
-    frameRect(g, 20, h * 0.5 + 40, bw, 6, hex(C.yellow));
-    this.caption.position.set(Math.round(w / 2), Math.round(h * 0.5 - 52));
+    g.rect(20, cy + 40, bw, 6).fill(0x220808);
+    g.rect(20, cy + 41, Math.round(bw * Math.max(0, pos)), 4).fill(0xff3030);
+    frameRect(g, 20, cy + 40, bw, 6, hex(C.yellow));
     this.hero.texture = textures.get(textureName('zampanoKnight', 'run', 'E', animationFrame(CHARACTERS.zampanoKnight.anims.run!, time)));
     // The authored run timing, as for the hero: the 8-frame cast run keeps pace with Zampanò's.
     this.friend.texture = textures.get(textureName(this.friendKey, 'run', 'E', animationFrame(CHARACTERS[this.friendKey].anims.run!, time)));

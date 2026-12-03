@@ -1,10 +1,12 @@
 import { Container, Graphics, Sprite } from 'pixi.js';
+import { isLandscape } from '../../core/app/display';
 import { textures } from '../../core/assets';
 import { ensureCharacters } from '../../core/assets/build';
 import { CHARACTERS, textureName, type AnimName, type CharacterKey } from '../../core/assets/manifest';
 import { PixelText } from '../../core/render/text/pixelText';
 import { C, frameRect } from '../widgets/retro';
 import { hex } from '../../core/util/color';
+import { laddersSideways } from './sideways';
 
 /** Frame `k` of a looping cycle, wrapped to the frames this character's sheet has for `anim`. */
 function cycleFrame(key: CharacterKey, anim: AnimName, k: number): number {
@@ -37,6 +39,8 @@ export interface LaddersFrame {
   skin: CharacterKey;
   laneX(l: number): number;
   rungY(r: number): number;
+  /** How far the wall has scrolled (px), when the game says (sideways); else after six rungs. */
+  scroll?: number;
 }
 
 /**
@@ -49,6 +53,8 @@ export class LaddersView extends Container {
   private readonly hero: Sprite;
   private readonly info = new PixelText('', { color: C.white, shadow: '#000000', align: 'center' }).setOrigin(0.5, 0);
   private readonly axemen: Sprite[] = [];
+  /** Sideways, the bar's side zones' names (made on the first sideways frame); `info` names the middle. */
+  private sides: [PixelText, PixelText] | null = null;
 
   /** `hard`: the axe-men hold the parapet. */
   constructor(skin: string, hard: boolean) {
@@ -84,7 +90,7 @@ export class LaddersView extends Container {
     const [wallBase, wallInk, wallLight] = s.wall.map(hex);
     g.rect(0, 0, w, h).fill(wallInk!);
     // Bricks scroll down as he climbs.
-    const scroll = Math.max(0, s.rung - 6) * 22;
+    const scroll = s.scroll ?? Math.max(0, s.rung - 6) * 22;
     const off = scroll % 10;
     const base = Math.floor(scroll / 10);
     for (let row = -2; row < h / 10 + 2; row++) {
@@ -132,9 +138,40 @@ export class LaddersView extends Container {
     const walkFrames = CHARACTERS[skin].anims.walk?.frames ?? 4;
     this.hero.texture = textures.get(textureName(skin, 'walk', 'N', cycleFrame(skin, 'walk', (s.rung * walkFrames) / 4)));
     this.hero.alpha = s.hitT > 0 && Math.floor(s.hitT * 12) % 2 ? 0.4 : 1;
+    if (isLandscape(w, h)) {
+      this.drawZones(s);
+      return;
+    }
+    if (this.sides) for (const t of this.sides) t.visible = false;
     this.info.setText(`${Math.min(s.rungs, Math.floor(s.rung))}/${s.rungs}  TAP MIDDLE: CLIMB  SIDES: LADDER`);
     this.info.setStyle({ maxWidth: w - 16 });
     this.info.position.set(Math.round(w / 2), h - 28);
     frameRect(g, 4, h - 32, w - 8, 22, hex(C.yellow));
+  }
+
+  /**
+   * Sideways: the bar at the bottom cut into the three tap zones it names (ladder left, climb with
+   * the rung count, ladder right), so a thumb on either side knows what it does.
+   */
+  private drawZones(s: LaddersFrame): void {
+    const L = laddersSideways(s.w, s.h);
+    if (!this.sides) {
+      const side = (text: string) => new PixelText(text, { color: C.white, shadow: '#000000' }).setOrigin(0.5);
+      this.sides = [side('< LADDER'), side('LADDER >')];
+      this.addChild(...this.sides);
+    }
+    for (const z of L.zones) {
+      this.g.rect(z.x, z.y, z.w, z.h).fill({ color: 0x000000, alpha: 0.45 });
+      frameRect(this.g, z.x, z.y, z.w, z.h, hex(C.yellow));
+    }
+    const mid = (z: { x: number; y: number; w: number; h: number }) => [Math.round(z.x + z.w / 2), Math.round(z.y + z.h / 2)] as const;
+    const [left, middle, right] = L.zones;
+    this.sides[0].visible = this.sides[1].visible = true;
+    this.sides[0].position.set(...mid(left));
+    this.sides[1].position.set(...mid(right));
+    this.info.setText(`CLIMB ${Math.min(s.rungs, Math.floor(s.rung))}/${s.rungs}`);
+    const [mx, my] = mid(middle);
+    // The info line's origin is its top middle.
+    this.info.position.set(mx, my - Math.round(this.info.textHeight / 2));
   }
 }

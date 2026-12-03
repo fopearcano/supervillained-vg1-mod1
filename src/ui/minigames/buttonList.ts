@@ -42,6 +42,13 @@ export class ButtonList extends Container {
     this.buttons.push({ x, y, w, h, t, id });
   }
 
+  /** Moves button `b` to `y` and makes it `h` tall, its label kept in the middle (a row of a grid, sideways). */
+  place(b: Button, y: number, h: number): void {
+    b.y = y;
+    b.h = h;
+    b.t.position.set(Math.round(b.x + b.w / 2), Math.round(y + h / 2));
+  }
+
   /** A row across a screen `w` wide, 16 px in, as tall as its text (the letter's lines); returns its height. */
   addRow(id: string, label: string, y: number, color: string, w: number): number {
     const t = new PixelText(label, { color, shadow: '#000000', maxWidth: w - 40, align: 'center' }).setOrigin(0.5);

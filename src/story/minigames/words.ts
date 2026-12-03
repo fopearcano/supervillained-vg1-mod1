@@ -1,6 +1,8 @@
+import { isLandscape } from '../../core/app/display';
 import type { Input } from '../../core/input';
 import { C } from '../../ui/widgets/retro';
 import type { Button } from '../../ui/minigames/buttonList';
+import type { Rect } from '../../ui/minigames/sideways';
 import { LetterView, RumourView } from '../../ui/minigames/wordsView';
 import { STORY } from '../../config';
 import type { Autopilot } from '../pilot/autopilot';
@@ -144,12 +146,24 @@ export class LetterGame extends MiniGame {
   private sent = 0;
   private phase: 'write' | 'answer' = 'write';
   private readonly picker = new ButtonPicker();
+  private started = false;
 
   constructor() {
     super();
     this.hidesStage = true;
     this.objective = "ASSEMBLE THE BARONS' ACCOUNT (TAP A WORD TO CHANGE IT)";
     this.root.addChild(this.view);
+  }
+
+  /** Sideways the view takes two columns (ui/minigames/sideways.ts); a turned screen rebuilds the buttons. */
+  protected override onLayout(): void {
+    this.view.layout(this.w, this.h);
+    if (this.started) this.rebuild();
+  }
+
+  /** The answer from Rome, as the camp hears it. */
+  private get answer(): string {
+    return `LETTER ${this.sent}. THE ENVOYS COME BACK FROM ROME. THE MARSHAL SAYS THE POPE HAS ABSOLVED THE PILGRIMS. THE CAMP SAYS THE LETTERS ABSOLVE EVERYONE, THE VENETIANS TOO. ZAMPANO HEARS BOTH ON THE SAME DAY.`;
   }
 
   /** The buttons on screen, top to bottom (scripts/story-smoke.mjs and the tests read their ids and rects). */
@@ -159,11 +173,17 @@ export class LetterGame extends MiniGame {
 
   start(ctx: StoryScene): void {
     ctx.setControls(false);
+    this.started = true;
     this.rebuild();
   }
 
   private rebuild(): void {
     this.view.clearButtons();
+    const col = this.view.column;
+    if (col) {
+      this.rebuildSideways(col);
+      return;
+    }
     const { w } = this;
     const add = (id: string, label: string, y: number, color: string) => this.view.addRow(id, label, y, color, w);
     let y = 200;
@@ -176,6 +196,23 @@ export class LetterGame extends MiniGame {
       y = 320;
       y += add('again', 'WRITE IT AGAIN', y, C.cyan) + 4;
       add('accept', 'HEAR THE ANSWER OUT', y, C.green);
+    }
+  }
+
+  /** Sideways: the buttons listed down the right-hand column, under the answer once it came. */
+  private rebuildSideways(col: Rect): void {
+    let y = col.y;
+    const add = (id: string, label: string, color: string) => {
+      y += this.view.addButton(id, label, col.x, y, col.w, color) + 4;
+    };
+    if (this.phase === 'write') {
+      SLOTS.forEach((s, k) => add(`slot${k}`, `< ${s.options[this.picks[k]!]} >`, C.cyan));
+      y += 6;
+      add('send', 'READ IT ALOUD AND SEND IT', C.yellow);
+    } else {
+      y += this.view.answerHeight(this.answer) + 8;
+      add('again', 'WRITE IT AGAIN', C.cyan);
+      add('accept', 'HEAR THE ANSWER OUT', C.green);
     }
   }
 
@@ -209,7 +246,7 @@ export class LetterGame extends MiniGame {
       this.time,
       letter,
       this.phase === 'answer',
-      `LETTER ${this.sent}. THE ENVOYS COME BACK FROM ROME. THE MARSHAL SAYS THE POPE HAS ABSOLVED THE PILGRIMS. THE CAMP SAYS THE LETTERS ABSOLVE EVERYONE, THE VENETIANS TOO. ZAMPANO HEARS BOTH ON THE SAME DAY.`,
+      this.answer,
     );
     return 'running';
   }
@@ -265,8 +302,23 @@ export class RumourGame extends WordGame {
     ctx.setControls(false);
   }
 
+  /** The pieces placed so far, numbered, or how to start. */
+  private get notes(): string {
+    return this.placed.map((k, n) => `${n + 1}. ${RUMOUR[k]}`).join('\n') || 'TAP THE PIECES IN THE ORDER THEY HAPPENED...';
+  }
+
   private rebuild(): void {
     this.clearButtons();
+    if (isLandscape(this.w, this.h)) {
+      // Sideways: the paper as tall as the notes, the pieces in two columns under it.
+      const pieces = this.order
+        .slice(0, this.arrived)
+        .filter((k) => !this.placed.includes(k))
+        .map((k) => ({ id: String(k), label: GARBLE[k]! }));
+      this.view.placePieces(pieces, this.notes);
+      this.picker.cursor.clamp(this.buttons.length);
+      return;
+    }
     const { w } = this;
     let y = 220;
     this.order.slice(0, this.arrived).forEach((k) => {
@@ -281,7 +333,9 @@ export class RumourGame extends WordGame {
 
   /** Text widths follow the screen; set here, not every frame (setStyle redraws the text). */
   protected override onLayout(): void {
-    this.view.layout(this.w);
+    this.view.layout(this.w, this.h);
+    // A turned screen: the pieces that came are laid out again.
+    if (this.arrived > 0) this.rebuild();
   }
 
   update(dt: number, ctx: StoryScene): MiniResult {
@@ -311,7 +365,7 @@ export class RumourGame extends WordGame {
       this.picker.cursor,
       this.time,
       "ALEXIOS'S PROMISE, AS IT REACHED HIM",
-      this.placed.map((k, n) => `${n + 1}. ${RUMOUR[k]}`).join('\n') || 'TAP THE PIECES IN THE ORDER THEY HAPPENED...',
+      this.notes,
     );
     return this.placed.length === RUMOUR.length ? 'won' : 'running';
   }
