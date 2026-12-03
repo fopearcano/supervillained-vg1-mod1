@@ -1,4 +1,4 @@
-import { AMBUSH, AUDIO } from '../../../config';
+import { AUDIO } from '../../../config';
 
 /** The band's barks, each its own voice (until recorded voices are delivered: ASSETS.md). */
 const BAND_PITCH: Record<string, number> = { bagnaskiz: 1, jack: 1.35, watson: 0.82 };
@@ -34,11 +34,8 @@ export function bindGameAudio(events: Emitter<GameEvents>, audio: AudioEngine): 
   events.on('ballSpawn', () => audio.play('ball'));
   events.on('fetch', () => audio.play('fetch'));
   events.on('pollutionSurge', () => audio.play('warning', { rate: 0.82, volume: 0.75 }));
-  // The ambush: voices louder as he gets closer, the shout, the fright, the barking and poops.
-  events.on('ambushVoice', (e) => {
-    const [quiet, loud] = AMBUSH.VOICE_VOLUME;
-    audio.play('bark', { rate: bandRate(e.who), volume: quiet + (loud - quiet) * e.loud });
-  });
+  // The ambush: the shout, the fright, the barking and poops. Their voices from off-screen before
+  // the NOW! make no sound (the owner): they are hiding, waiting for him; only the words show.
   events.on('ambushNow', (e) => {
     // A big sound for the big word: a boom under Bagnaskiz's bark (a voice may have barked a step
     // before: the shout's bark must not be throttled away).

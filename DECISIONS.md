@@ -2024,3 +2024,13 @@ defects, all fixed:
 
 Two claims were rejected: SKIP SCENE (a development aid) keeping what was done is by design, and
 8.4's lines about the ball he ran off with are right for every way to reach 8.4 after version 3.
+
+## No BEGIN row, and a silent band before the NOW! (the owner)
+
+- **LEVELS** (the story menu) has no BEGIN THE DREAM row any more: with nothing played the list
+  starts at 1 THE GREENZONE; CONTINUE stays as its first row once something is played.
+- **The Green Zone's ambush** (1.0): the band's voices from off-screen before the NOW! are written
+  only. They used to bark with each line, louder as he came closer; they are hiding, waiting for
+  him, so they make no sound until the NOW! (whose boom and bark stay). `AMBUSH.VOICE_VOLUME` is
+  gone with the sound it set.
+

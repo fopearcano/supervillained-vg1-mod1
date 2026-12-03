@@ -462,10 +462,6 @@
    0.55
   ],
   "VOICE_JITTER": 0.2,
-  "VOICE_VOLUME": [
-   0.3,
-   0.9
-  ],
   "VOICE_INSET": {
    "SIDE": 6,
    "TOP": 86

@@ -244,8 +244,6 @@ export const AMBUSH = {
   VOICE_EVERY: [3.4, 0.55] as readonly [number, number],
   /** Random spread of that interval (fraction of it). */
   VOICE_JITTER: 0.2,
-  /** Sound volume of the voices, from the first to the last. */
-  VOICE_VOLUME: [0.3, 0.9] as readonly [number, number],
   /** The voices' text, kept inside the view: below the HUD, inside the sides (px). */
   VOICE_INSET: { SIDE: 6, TOP: 86 },
   /**

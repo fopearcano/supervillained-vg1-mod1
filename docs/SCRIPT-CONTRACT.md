@@ -320,7 +320,7 @@ Scripts reach it through `__sv.scene()` or `__sv.flow.current`.
 | OPTIONS order: SOUND, MUSIC, SOUNDS, TEXT, CONTROLS, LEVELS (REPLAY), WONDERS BOOK, ART, BACK | smoke:184, 198-200, 240, 250, 283; captures:104-106 | overlays.ts:732-754 |
 | walk pause order: RESUME, RESTART, SKIP SCENE (only while the walk is the story's 1.0, and while `DEV.SKIP_SCENE`), SOUND, MUSIC, SOUNDS, CONTROLS, QUIT TO TITLE; its rows read through `PauseScene.menu` **private** | smoke: menuChecks (`ArrowDown` to QUIT TO TITLE), progressChecks `GZ_PAUSE_ROWS`, `GZ_PAUSE`, controlsChecks (CONTROLS found by its label) | ui/screens/pauseScene.ts; config/dev.ts |
 | story pause order: RESUME, RESTART SCENE, SKIP SCENE (while `DEV.SKIP_SCENE`), WONDERS BOOK, SOUND, TEXT, CONTROLS, QUIT TO TITLE; its rows read through `StoryPauseScene.menu` **private** | smoke: progressChecks `PAUSE`, `PAUSE_ROWS`; screens:207-212 | ui/screens/story/storyPauseScene.ts; config/dev.ts |
-| story menu: CONTINUE (or BEGIN THE DREAM), then the levels | smoke:301, 311; screens:190-195 | story/screens.ts:102 |
+| story menu: CONTINUE (once something is played), then the levels | smoke:301, 311; screens:190-195 | story/screens.ts:102 |
 | GLOSSARY keys: right and left turn a page, down and up jump a section, confirm closes. Page indices 1 and 4 are asserted | smoke:386-402; captures:132-135; screens:467-472 | scenes/glossaryScene.ts:229-234; scenes/glossaryEntries.ts |
 | 15 decoded zones in each art bank | smoke:271, 294; envshots:81 | public/environment-ink/manifest.json; public/environment-ink-vibrant/manifest.json |
 | `AUDIO.MUSIC_FILE_VOLUME` 0.55 (the music bus reads above 0.5 at 100 %) | smoke:216, 226 | config.ts:591 |

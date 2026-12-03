@@ -13,7 +13,8 @@ Or install the debug APK (see README → Android).
 - Walk up the main gravel road: a bone every two or three steps all the way to the exit; plenty
   more out on the side lanes, spread over every loop and the quiet lane along the west and south
   edges (88 in all).
-- Half way: voices from off-screen ("HE'S COMING!", "GET READY!"), then a big NOW! fills the screen
+- Half way: voices from off-screen ("HE'S COMING!", "GET READY!"), written only, with no bark (they
+  are hiding, waiting for him), then a big NOW! fills the screen
   and Bagnaskiz, Jack and Watson rush in from the sides, frighten Zampanò, poop around him, run off.
 - Eat bones: TREATS goes up, the hunger bar refills; after ~4 bones a poop bubble appears, then a
   poop: try doing it on the path (big brown stain) vs. in a bush/tall grass (tiny stain).
@@ -50,7 +51,7 @@ Or install the debug APK (see README → Android).
 - Check 60 fps feel while running through the forest edges and during the attack effect.
 
 ## VG1 — Story mode
-- Title → STORY → BEGIN THE DREAM. Level card, then each sub-level card ("what happens" +
+- Title → NEW GAME (or LEVELS → 1 THE GREENZONE: the list has no BEGIN row). Level card, then each sub-level card ("what happens" +
   source). Tap advances dialogue (a first tap finishes the typewriter). MENU pauses: resume,
   restart, skip, Wonders Book, sound, quit.
 - **1.1** pastel Jerusalem in armour, walk to the city: it never gets closer; the slap wakes him.

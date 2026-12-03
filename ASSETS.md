@@ -196,9 +196,10 @@ anchor (20, 36), animations **idle 2, walk 4, run 4, bark 2, hurt 2** (same shee
 on the road, jump in barking and poop around Zampanò. All three have the twelve actions (`CAST_ANIMS` in
 `src/core/assets/manifest.ts`): waiting, they sit after 3 s; scaring him, they bark and squat to poop
 (`Actor.playAction('poop')`, sped up to `AMBUSH.POOP_SQUAT`; each keeps its place on the circle
-while squatting, and the rate ends with the squat). The band's voices are the `bark` sound at three pitches, played by
-the `ambushVoice` handler in `src/core/flow/greenZone/greenZoneAudio.ts`; recorded lines would be new files in
-`src/core/audio/files.ts` (`SOUND_FILES`), played by that handler instead of the bark.
+while squatting, and the rate ends with the squat). The band's voices before the NOW! make no sound
+(the owner: they are hiding, waiting for him; only the words show); the NOW! and the scare bark at
+three pitches (`greenZoneAudio.ts`). Recorded whispered lines, if ever wanted, would be new files in
+`src/core/audio/files.ts` (`SOUND_FILES`), played from an `ambushVoice` handler there.
 
 They are generated on first use, so a replacement sheet is loaded the same way (`sheet:` in the
 manifest). Preview any of them with `?debug=sprites&char=<key>`. Dialogue portraits use frame

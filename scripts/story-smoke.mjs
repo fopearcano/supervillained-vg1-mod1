@@ -561,7 +561,7 @@ async function menuChecks(page) {
   // The story menu's level list: Escape and Back return to the story menu, once.
   await page.evaluate(() => window.__sv.flow.story.openMenu());
   await wait(600);
-  await press('ArrowDown'); // BEGIN THE DREAM, then LEVEL 1
+  // A new story: the list starts at LEVEL 1 (no BEGIN row).
   await page.keyboard.press('Enter');
   await wait(1200);
   check((await top()) === 'StoryChapterScene', 'the story menu opens a level');
@@ -571,7 +571,7 @@ async function menuChecks(page) {
   const glitches = await page.evaluate(() => window.__glitches);
   check((await top()) === 'StoryMenuScene' && glitches === 1, `Escape on the level list goes back once (${glitches} transition(s))`);
   await wait(400);
-  await press('ArrowDown'); // a new story menu: LEVEL 1 again
+  // A new story menu: LEVEL 1 again.
   await page.keyboard.press('Enter');
   await wait(1200);
   const reopened = await top();

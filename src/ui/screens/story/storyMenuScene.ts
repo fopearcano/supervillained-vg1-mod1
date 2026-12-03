@@ -32,7 +32,8 @@ export class StoryMenuScene implements Scene {
     },
   ) {
     this.onBack = actions.back;
-    const items: MenuItem[] = [{ label: state.completed.length ? 'CONTINUE' : 'BEGIN THE DREAM', action: actions.cont, color: C.green }];
+    // CONTINUE once something is played; a new story starts from LEVEL 1 (the owner: no BEGIN row).
+    const items: MenuItem[] = state.completed.length ? [{ label: 'CONTINUE', action: actions.cont, color: C.green }] : [];
     for (const ch of chapters) {
       const done = ch.subLevels.filter((s) => state.completed.includes(s.id)).length;
       const open = actions.unlocked(ch);
