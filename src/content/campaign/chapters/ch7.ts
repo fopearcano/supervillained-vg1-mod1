@@ -16,6 +16,7 @@ import { canLeaveDream, dreamShortfall, spend } from '../../../systems/campaign/
 import type { Step } from '../../../story/engine/step';
 import { CHAPTER_TITLES } from '../titles';
 import type { ChapterDef } from '../types';
+import { errand } from './errand';
 import { followLeader, lullWalk, placeObject, sounder, walkableNear } from './helpers';
 
 /** 7.3: progress along the march, from the start toward the walls. */
@@ -561,9 +562,9 @@ export const CH7: ChapterDef = {
       id: '7.9',
       title: 'The common pile',
       happens:
-        "THE LAMP FROM NIKETAS'S COURTYARD IS LYING IN THE STREET. BRING IT TO THE COMMON PILE, AS SWORN, OR KEEP IT UNDER YOUR CLOAK. ON THE WAY, THE BRONZE HERCULES IS GONE FROM ITS PEDESTAL, AND THE CARVED COLUMN NOW SEEMS TO SAY WHAT EVERYONE KNEW ALL ALONG. AT THE PILE THE GOLD AND SILK STAY UNDER GUARD, AND THE POOR KNIGHTS RECEIVE THE COARSE SILVER. THEN THE DREAM ENDS, BUT ONLY FOR A DOG SUPERVILLAINED AT 90 OR MORE: SHORT OF IT, THE DREAM HOLDS HIM, AND HE MUST STAND UP TO WHAT IT SENDS UNTIL HE IS.",
+        "THE LAMP FROM NIKETAS'S COURTYARD IS LYING IN THE STREET. BRING IT TO THE COMMON PILE, AS SWORN, OR KEEP IT UNDER YOUR CLOAK. ON THE WAY, THE BRONZE HERCULES IS GONE FROM ITS PEDESTAL, AND THE CARVED COLUMN NOW SEEMS TO SAY WHAT EVERYONE KNEW ALL ALONG. BETWEEN THERE AND THE PILE LIES THE BURNED QUARTER: GATHER THE RELICS AND LAMPS THE LOOTERS LEFT IN THE ASHES, AS SWORN, AND SEE OFF THE LOOTERS WHO COME BACK FOR THEM, JACK AMONG THEM. AT THE PILE THE GOLD AND SILK STAY UNDER GUARD, AND THE POOR KNIGHTS RECEIVE THE COARSE SILVER. THEN THE DREAM ENDS, BUT ONLY FOR A DOG SUPERVILLAINED AT 90 OR MORE: SHORT OF IT, THE DREAM HOLDS HIM, AND HE MUST STAND UP TO WHAT IT SENDS UNTIL HE IS.",
       source:
-        "CLARI 81 (THE TREASURE GUARDED IN AN ABBEY; THE BEST TAKEN BY THE GUARDS AND THE RICH; THE POOR KNIGHTS GET ONLY THE COARSE SILVER), 92 (THE PILLARS, READ AFTER THE EVENT), 98 (ALEAUME CLAIMS A KNIGHT'S SHARE AND SAINT-POL ALLOWS IT), 105 (THE POOR KNIGHTS' COMPLAINT). VILLEHARDOUIN PP. 65-66 (COVETOUSNESS; THINGS KEPT BACK; THE COUNT OF SAINT-POL HANGS A KNIGHT WITH HIS SHIELD AT HIS NECK). CHONIATES, DESTROYED MONUMENTS (PARAS. 2-3): BRONZE STATUES THROWN INTO THE FIRE AND TURNED INTO COINAGE; THE HERCULES THROWN DOWN. THE LAMP, THE CHOICE AND THE DREAM'S HOLD ARE ADAPTATION.",
+        "CLARI 81 (THE TREASURE GUARDED IN AN ABBEY; THE BEST TAKEN BY THE GUARDS AND THE RICH; THE POOR KNIGHTS GET ONLY THE COARSE SILVER), 92 (THE PILLARS, READ AFTER THE EVENT), 98 (ALEAUME CLAIMS A KNIGHT'S SHARE AND SAINT-POL ALLOWS IT), 105 (THE POOR KNIGHTS' COMPLAINT). VILLEHARDOUIN PP. 65-66 (COVETOUSNESS; THINGS KEPT BACK; THE COUNT OF SAINT-POL HANGS A KNIGHT WITH HIS SHIELD AT HIS NECK). CHONIATES, DESTROYED MONUMENTS (PARAS. 2-3): BRONZE STATUES THROWN INTO THE FIRE AND TURNED INTO COINAGE; THE HERCULES THROWN DOWN. THE LAMP, THE CHOICE AND THE DREAM'S HOLD ARE ADAPTATION; SO ARE THE BURNED QUARTER ON THE WAY TO THE PILE, THE RELICS AND LAMPS IN ITS ASHES AND THE LOOTERS (THE OATH TO BRING EVERYTHING IN: CLARI 68).",
       script: () => [
         // Aleaume still in the mail of the breach (7.7): he claims a knight's share at the pile.
         stage('city', [{ name: 'conf', who: 'confusioneKnight', at: { x: 6.5, y: 19.5 }, face: 'W' }], { at: { x: 5.5, y: 18.5 } }),
@@ -598,6 +599,52 @@ export const CH7: ChapterDef = {
           ],
           onAction: (ctx) => ctx.say('...', { x: ctx.player.gx, y: ctx.player.gy }),
         }),
+        // The burned quarter on the way to the pile (an errand, the Green Zone's treats and bully): ADAPTATION.
+        card('THE BURNED QUARTER', 'ON THE WAY TO THE PILE. THE LOOTERS HAVE BEEN THROUGH IT ALL NIGHT, AND DROPPED HALF OF WHAT THEY TOOK.', { color: C.orange, seconds: 2.6 }),
+        call((ctx) => {
+          ctx.setStage('burnedQuarter', { at: 'S', face: 'N' });
+          const s = ctx.marker('S');
+          ctx.addActor('conf', 'confusioneKnight', { x: s.x + 1, y: s.y + 0.4 }, { kind: 'idle', face: 'player' });
+          ctx.addActor('guard1', 'knight', '2', { kind: 'idle', face: 'N' });
+          ctx.addActor('guard2', 'knight', '3', { kind: 'idle', face: 'N' });
+          // The pile itself, before the abbey (Clari 81: the treasure gathered in an abbey, under guard).
+          const p = ctx.marker('0');
+          placeObject(ctx, 'relic', { x: p.x - 0.35, y: p.y + 0.3 });
+          placeObject(ctx, 'lamp', { x: p.x + 0.3, y: p.y - 0.35 });
+          placeObject(ctx, 'coin', { x: p.x + 0.35, y: p.y + 0.35 });
+          placeObject(ctx, 'relic', { x: p.x - 0.3, y: p.y - 0.4 });
+        }),
+        // Declared, he still carries the lamp to the pile (the new stage took the label away).
+        branch((s) => s.flags.lamp === 'declared', [carry('A LAMP')], []),
+        say('confusione', 'THE BOOTY IS GATHERED IN THAT ABBEY, UNDER GUARD. WE SWORE TO BRING IN EVERYTHING, BROTHER: THE RELICS AND THE LAMPS IN THE ASHES TOO.'),
+        say('confusione', 'NOT EVERYONE SWORE AS LOUD AS WE DID. JACK IS OUT THERE WITH A SACK, AND HE HAS FRIENDS.'),
+        say('confusione', 'I WILL WAIT AT THE PILE. A CLERK HAS TO STAND IN LINE FOR HIS SHARE.'),
+        call((ctx) => ctx.actor('conf').setBehavior({ kind: 'goto', to: ctx.marker('1'), speed: 2 })),
+        errand({
+          objective: 'GATHER WHAT LIES IN THE ASHES',
+          counter: 'FOR THE PILE',
+          seed: 79,
+          things: [
+            // Relics north of the avenue, lamps between the avenue and the abbey's street, a few of both round the south square.
+            { sprite: 'relic', label: 'A RELIC', count: 12, area: { x: 1, y: 1, w: 50, h: 23 } },
+            { sprite: 'lamp', label: 'A CHURCH LAMP', count: 12, area: { x: 1, y: 24, w: 50, h: 18 } },
+            { sprite: 'relic', label: 'A RELIC', count: 3, area: { x: 22, y: 42, w: 28, h: 9 } },
+            { sprite: 'lamp', label: 'A CHURCH LAMP', count: 1, area: { x: 22, y: 42, w: 28, h: 9 } },
+          ],
+          need: 22,
+          foes: [
+            { who: 'jack', at: { x: 29.5, y: 31.5 } },
+            { who: 'pilgrim', at: { x: 30.5, y: 13.5 } },
+            { who: 'pilgrim', at: { x: 14.5, y: 15.5 } },
+            { who: 'venetian', at: { x: 45.5, y: 20.5 } },
+            { who: 'crowdA', at: { x: 4.5, y: 30.5 } },
+            { who: 'crowdC', at: { x: 15.5, y: 33.5 } },
+            { who: 'knight', at: { x: 40.5, y: 45.5 } },
+          ],
+          // Looters, not soldiers: one sword blow or two good barks, and they give up away from their spot.
+          fight: { hp: 1, speed: 1.3, radius: 4.5, leash: 7, health: 7, routLines: ['I WAS BRINGING IT IN!', 'IT WAS LYING THERE!', 'ALL RIGHT! ALL RIGHT!', 'NOBODY SAW ME!', 'KEEP YOUR OATH, THEN!'] },
+        }),
+        branch((s) => s.flags.lamp === 'kept', [say('zampano', '(EVERYTHING ELSE GOES TO THE PILE. UNDER THE CLOAK, ONE LAMP DOES NOT.)')], []),
         walk({ objective: 'GO TO THE COMMON PILE', goal: { reach: '0', label: 'THE PILE' } }),
         // Declared: he puts the lamp on the pile (kept: there is nothing over his head to drop).
         dropCarried(),
