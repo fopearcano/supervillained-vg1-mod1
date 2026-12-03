@@ -8,13 +8,17 @@ import { walk } from '../../../story/walk/walkStep';
 import { C } from '../../../ui/widgets/retro';
 import { CHAPTER_TITLES } from '../titles';
 import type { ChapterDef } from '../types';
+import { errand } from './errand';
 import { placeObject } from './helpers';
 
 /**
  * Level 4 — The sea, autumn 1202: a departure with conditions. The fleet leaves Venice singing
  * (Clari 13) and crosses the Adriatic to Zara. On deck Zampanò does small practical jobs and
  * collects rumours about the destination until the marshal names the one that counts. The
- * shipboard tasks are invented connective scenes (docs/STORY.md marks them as adaptation).
+ * shipboard tasks are invented connective scenes (docs/STORY.md marks them as adaptation), and so
+ * are the level's two errands (errand.ts): the stores carried over the quays of Venice to the
+ * galleys on the day of sailing (4.1), and the stores a squall scattered over the fleet, gathered
+ * from deck to deck (4.3; stages in content/maps/errands/level4.ts).
  */
 export const CH4: ChapterDef = {
   number: 4,
@@ -31,12 +35,47 @@ export const CH4: ChapterDef = {
       id: '4.1',
       title: 'Veni Creator',
       happens:
-        'THE PRIESTS CLIMB INTO THE CASTLES OF THE SHIPS AND SING VENI CREATOR SPIRITUS; THE TRUMPETS ANSWER. WALK THE LENGTH OF THE DECK AND RAISE SHIELDS AND BANNERS ON THE BEAT. GET ONE OUT OF TIME AND THE SAILOR BESIDE ZAMPANO QUIETLY SETS HIM RIGHT. THE SAIL FILLS AND CRACKS LIKE A RAG IN THE WIND.',
+        "ON THE DAY THE FLEET SAILS THE STORES ARE STILL ON THE QUAYS OF VENICE: CARRY BISCUIT FROM THE OVENS, WATER FROM THE WELLS AND ROPE FROM THE ROPEWALK TO THE GALLEYS, PAST THE STRAY DOGS OF THE QUAY, THE TOUGHS OF THE TAVERNS AND JACK'S DICE PLAYERS. THEN THE PRIESTS CLIMB INTO THE CASTLES OF THE SHIPS AND SING VENI CREATOR SPIRITUS; THE TRUMPETS ANSWER. WALK THE LENGTH OF THE DECK AND RAISE SHIELDS AND BANNERS ON THE BEAT. GET ONE OUT OF TIME AND THE SAILOR BESIDE ZAMPANO QUIETLY SETS HIM RIGHT. THE SAIL FILLS AND CRACKS LIKE A RAG IN THE WIND.",
       source:
-        "CLARI 13 (DEREMILITARI): THE PRIESTS AND CLERKS GO UP INTO THE CASTLES OF THE SHIPS AND CHANT THE 'VENI CREATOR SPIRITUS'; SILVER TRUMPETS; BANNERS ON THE CASTLES. VILLEHARDOUIN P. 19: THE FLEET SAILS IN OCTOBER 1202. THE SAILOR AND THE RHYTHM ARE ADAPTATION.",
+        "CLARI 13 (DEREMILITARI): THE PRIESTS AND CLERKS GO UP INTO THE CASTLES OF THE SHIPS AND CHANT THE 'VENI CREATOR SPIRITUS'; SILVER TRUMPETS; BANNERS ON THE CASTLES. VILLEHARDOUIN P. 19: THE FLEET SAILS IN OCTOBER 1202. THE SAILOR AND THE RHYTHM ARE ADAPTATION. THE STORES ON THE QUAYS, THE DOGS, THE TOUGHS AND JACK'S DICE ARE ADAPTATION.",
       script: () => [
-        stage('ship', [{ name: 'watson', who: 'watson', at: '7', face: 'N' }], { at: '4' }),
+        // The day of sailing: the stores on the quays (an errand, the Green Zone's treats and bully): ADAPTATION.
+        call((ctx) => {
+          ctx.setStage('sailingQuays', { at: 'S', face: 'N' });
+          ctx.addActor('watson', 'watson', '1', { kind: 'idle', face: 'player' });
+        }),
         card('A FAMILIAR FACE', 'WATSON IS A VENETIAN SAILOR HERE. HE STILL SAYS "MAN".', { color: C.cyan, seconds: 2.2 }),
+        card('THE DAY OF SAILING', 'THE GALLEYS ARE READY. THE STORES ARE STILL ON THE QUAYS.', { color: C.cyan, seconds: 2.4 }),
+        say('watson', 'BISCUIT FROM THE OVENS, WATER FROM THE WELLS, ROPE FROM THE ROPEWALK, MAN. ALL OF IT TO THE GALLEYS BEFORE THE PRIESTS START SINGING.'),
+        say('watson', 'MIND THE DOGS ON THE QUAY, MAN. AND THE TOUGHS FROM THE TAVERNS, WHO WANT THE STORES MORE THAN WE DO. AND JACK, WHO IS PLAYING DICE FOR THEM.'),
+        errand({
+          objective: 'CARRY THE STORES TO THE GALLEYS BEFORE THE FLEET SAILS',
+          counter: 'STORES',
+          seed: 41,
+          things: [
+            // Biscuit from the bakers' ovens (west), water skins from the wells of the square
+            // (middle), rope from the ropewalk (east) and at three pier heads, by the galleys.
+            { sprite: 'biscuit', label: 'A SACK OF BISCUIT', count: 11, area: { x: 1, y: 13, w: 17, h: 42 } },
+            { sprite: 'waterskin', label: 'A WATER SKIN', count: 7, area: { x: 20, y: 17, w: 17, h: 38 } },
+            { sprite: 'rope', label: 'A COIL OF ROPE', count: 5, area: { x: 39, y: 13, w: 16, h: 42 } },
+            { sprite: 'rope', label: 'A COIL OF ROPE', at: [{ x: 13.5, y: 3.5 }, { x: 31.5, y: 3.5 }, { x: 48.5, y: 3.5 }] },
+          ],
+          need: 22,
+          foes: [
+            { who: 'hound', at: { x: 12.5, y: 15.5 } },
+            { who: 'hound', at: { x: 45.5, y: 14.5 } },
+            { who: 'hound', at: { x: 6.5, y: 41.5 } },
+            { who: 'hound', at: { x: 53.5, y: 50.5 } },
+            { who: 'jack', at: { x: 29.5, y: 29.5 } },
+            { who: 'pilgrim', at: { x: 32.5, y: 27.5 } },
+            { who: 'venetian', at: { x: 7.5, y: 24.5 } },
+            { who: 'venetian', at: { x: 46.5, y: 22.5 } },
+            { who: 'venetian', at: { x: 45.5, y: 43.5 } },
+          ],
+          fight: { hp: 1, speed: 1.3, health: 6, routLines: ['MAD DOG IN A TIN COAT!', 'KEEP YOUR BISCUIT, FRANK!', 'MY DICE! MY DICE!', 'THE DOGE WILL HEAR OF THIS!', 'YIP! YIP!'] },
+        }),
+        say('watson', 'ALL ABOARD, MAN. NOW THEY SING.'),
+        stage('ship', [{ name: 'watson', who: 'watson', at: '7', face: 'N' }], { at: '4' }),
         call((ctx) => ctx.actor('watson').setBehavior({ kind: 'follow', target: ctx.player, distance: 1.2, speed: 2.6, side: 0.8 })),
         walk({ objective: 'WALK THE LENGTH OF THE DECK', goal: { reach: '3', label: 'THE BOW' } }),
         say('watson', 'WHEN THEY SING, MAN, YOU RAISE THE SHIELD. ON THE BEAT. I WILL BE RIGHT HERE.'),
@@ -91,9 +130,9 @@ export const CH4: ChapterDef = {
       id: '4.3',
       title: 'Rumours on deck',
       happens:
-        'ON A CROWDED DECK EVERY MAN HAS HEARD A DIFFERENT DESTINATION: EGYPT, ALEXANDRIA, JERUSALEM BY TUESDAY. ASK THEM ALL. THE MARSHAL, AT THE BOW, NAMES THE ONLY ONE THAT COUNTS: ZARA, A CITY THE VENETIANS WANT BACK. ROW THE FLEET INTO THE HARBOR ON THE EVE OF SAINT MARTIN.',
+        "ON A CROWDED DECK EVERY MAN HAS HEARD A DIFFERENT DESTINATION: EGYPT, ALEXANDRIA, JERUSALEM BY TUESDAY. ASK THEM ALL. THE MARSHAL, AT THE BOW, NAMES THE ONLY ONE THAT COUNTS: ZARA, A CITY THE VENETIANS WANT BACK. IN THE DREAM THE SHIPS SAIL SO CLOSE THAT A DOG CAN WALK FROM DECK TO DECK: GATHER THE BISCUIT, ROPE AND WATER A SQUALL HAS SCATTERED OVER THE FLEET, PAST JACK'S DICE PLAYERS, THE SAILORS AND THE SHIP'S DOG. THEN ROW THE FLEET INTO THE HARBOR ON THE EVE OF SAINT MARTIN.",
       source:
-        "VILLEHARDOUIN P. 8 (THE LEADERS' REAL OBJECTIVE: BABYLON, THAT IS EGYPT) AND PP. 16, 19-20 (ZARA, HELD BY THE KING OF HUNGARY; ARRIVAL ON THE EVE OF SAINT MARTIN, 10 NOVEMBER 1202). CLARI 13-14: WINTER; ZARA; ARRIVAL ON THE NIGHT OF SAINT MARTIN. THE RUMOURS AND THE ROWING ARE ADAPTATION.",
+        "VILLEHARDOUIN P. 8 (THE LEADERS' REAL OBJECTIVE: BABYLON, THAT IS EGYPT) AND PP. 16, 19-20 (ZARA, HELD BY THE KING OF HUNGARY; ARRIVAL ON THE EVE OF SAINT MARTIN, 10 NOVEMBER 1202). CLARI 13-14: WINTER; ZARA; ARRIVAL ON THE NIGHT OF SAINT MARTIN. THE RUMOURS AND THE ROWING ARE ADAPTATION. THE SQUALL, THE WALK FROM DECK TO DECK, THE SCATTERED STORES AND JACK'S DICE ARE ADAPTATION.",
       script: () => [
         stage('ship', [
           { name: 'm1', who: 'knight', at: '8', face: 'S' },
@@ -117,6 +156,35 @@ export const CH4: ChapterDef = {
         say('zampano', 'AND JERUSALEM?'),
         say('marshal', 'IF THE HOST BREAKS UP, NOBODY GOES ANYWHERE. KEEP THE HOST TOGETHER. THAT IS THE WHOLE ART.'),
         fx({ flags: { heardZara: true } }),
+        // The last nights at sea: the stores a squall scattered (an errand, the Green Zone's treats and bully): ADAPTATION.
+        card('A SQUALL IN THE NIGHT', 'IN THE DREAM THE SHIPS SAIL SO CLOSE THAT A DOG CAN WALK FROM DECK TO DECK', { color: C.cyan, seconds: 2.8 }),
+        call((ctx) => {
+          ctx.setStage('deckToDeck', { at: 'S', face: 'N' });
+          ctx.addActor('marshal', 'bagnaskizMarshal', '1', { kind: 'idle', face: 'player' });
+        }),
+        say('marshal', 'THE WIND HAS THROWN THE STORES ALL OVER THE FLEET: BISCUIT, ROPE, WATER SKINS. A HOST THAT STARVES BREAKS UP. GO FROM DECK TO DECK AND BRING THEM BACK.'),
+        say('marshal', "JACK IS ALREADY PLAYING DICE FOR THE BISCUIT. THE SAILORS HAVE THEIR OWN IDEAS, AND SO HAS THE SHIP'S DOG."),
+        errand({
+          objective: 'GATHER THE STORES THE SQUALL SCATTERED, DECK BY DECK',
+          counter: 'STORES',
+          seed: 43,
+          things: [
+            { sprite: 'biscuit', label: 'A SACK OF BISCUIT', count: 8 },
+            { sprite: 'rope', label: 'A COIL OF ROPE', count: 6 },
+            { sprite: 'waterskin', label: 'A WATER SKIN', count: 5 },
+          ],
+          need: 18,
+          foes: [
+            { who: 'jack', at: { x: 3.5, y: 11.5 } },
+            { who: 'pilgrim', at: { x: 5.5, y: 12.5 } },
+            { who: 'venetian', at: { x: 18.5, y: 8.5 } },
+            { who: 'venetian', at: { x: 33.5, y: 9.5 } },
+            { who: 'venetian', at: { x: 33.5, y: 28.5 } },
+            { who: 'hound', at: { x: 5.5, y: 28.5 } },
+          ],
+          fight: { hp: 1, speed: 1.3, health: 6, routLines: ['MY DICE! MY DICE!', 'KEEP YOUR BISCUIT, FRANK!', 'MAD DOG IN A TIN COAT!', 'YIP! YIP!'] },
+        }),
+        say('marshal', 'GOOD. THAT IS WHAT KEEPING THE HOST TOGETHER LOOKS LIKE, MOSTLY. BISCUIT.'),
         mini(rowing, { won: { sentiment: 4 }, lost: { sentiment: 1 } }),
         card('ZARA', 'THE EVE OF SAINT MARTIN, 1202', { color: C.orange, seconds: 2.2 }),
         say('zampano', 'THERE WERE FOUR DESTINATIONS, AND WE WENT TO A FIFTH.', { remembered: true }),
