@@ -3,6 +3,7 @@ import { BLADDER } from '../src/config';
 import { Input } from '../src/core/input';
 import { SPRITES } from '../src/core/assets/manifest';
 import { TouchControls } from '../src/ui/touch/touchControls';
+import { greenZoneTouchLayout } from '../src/ui/touch/touchLayout';
 import { touchHint } from '../src/ui/screens/briefingScene';
 
 // Drawing needs WebGL and a canvas; which streak is shown does not.
@@ -82,6 +83,15 @@ vi.mock('../src/core/render/text/pixelText', () => ({
 }));
 vi.mock('../src/core/assets', () => ({ textures: { get: (name: string) => name } }));
 vi.mock('../src/core/assets/build', () => ({ runIconTexture: () => null }));
+
+/** Views held sideways: the screenshot default, a 412 px phone, a Pixel 7, a wide phone, a 4:3 tablet. */
+const LANDSCAPE_VIEWS = [
+  [430, 200],
+  [457, 206],
+  [480, 216],
+  [523, 235],
+  [341, 211],
+] as const;
 
 /** A gesture made on the touch screen, through Input's own path (bound action + streak). */
 function gesture(input: Input, kind: 'swipeUp' | 'swipeDown' | 'doubleTap', x = 180, y = 300): void {
@@ -280,40 +290,48 @@ describe("the PEE button's droplets", () => {
   /** Distance from a circle's centre to the nearest point of a box. */
   const reach = (b: Box, cx: number, cy: number) => Math.hypot(Math.max(b.x0 - cx, 0, cx - b.x1), Math.max(b.y0 - cy, 0, cy - b.y1));
 
-  it('one for each pee he holds, clear of each other, of every button and of the screen edge, right and left handed', () => {
-    for (const w of [192, 216, 270]) {
-      for (const hand of ['right', 'left'] as const) {
-        const h = 400;
-        const input = new Input();
-        input.applyControls({ ...SWITCH_RUN_BARK, run: 'hold', switcher: false, hand });
-        const controls = new TouchControls(input);
-        // The Green Zone's layout (GameScene.resize), with RUN shown (the hold mode) and its energy ring.
-        controls.setLayout({ peeX: w - 60, peeY: h - 50, peeR: 15, barkX: w - 23, barkY: h - 60, barkR: 17, runX: w - 42, runY: h - 98, runR: 15 }, { w, h, top: 60 });
-        controls.configure({ pee: true, action: 'BARK', story: false });
-        controls.setPeeCharges(BLADDER.MAX_CHARGES, BLADDER.MAX_CHARGES, 0);
-        const c = controls as unknown as { peeBtn: At & { drops: At[] }; barkBtn: At; runBtn: At };
-        const pee = c.peeBtn.position;
-        const drops = c.peeBtn.drops.map((d) => box(d, pee.x, pee.y));
-        const where = `${w} px, ${hand} hand`;
-        expect(drops.length, where).toBe(5);
-        // On the joystick's side of the button.
-        for (const d of drops) expect(hand === 'right' ? d.x0 < pee.x : d.x1 > pee.x, where).toBe(true);
-        drops.forEach((a, k) =>
-          drops.forEach((b, j) => {
-            if (j > k) expect(a.x1 <= b.x0 || b.x1 <= a.x0 || a.y1 <= b.y0 || b.y1 <= a.y0, `${where}: droplets ${k} and ${j} overlap`).toBe(true);
-          }),
-        );
-        // Clear of each ring: PEE's regen arc (r + 2.5), BARK's ring (r + 0.5), RUN's energy ring (r + 3).
-        const rings = [
-          { name: 'PEE', x: pee.x, y: pee.y, r: 15 + 2.5 },
-          { name: 'BARK', x: c.barkBtn.position.x, y: c.barkBtn.position.y, r: 17 + 0.5 },
-          { name: 'RUN', x: c.runBtn.position.x, y: c.runBtn.position.y, r: 15 + 3 },
-        ];
-        for (const d of drops) {
-          for (const r of rings) expect(reach(d, r.x, r.y), `${where}: a droplet touches ${r.name}`).toBeGreaterThan(r.r);
-          expect(d.x0 >= 1 && d.x1 <= w - 1 && d.y1 <= h - 1, `${where}: a droplet off the screen`).toBe(true);
-        }
-      }
+  /**
+   * The droplets of the Green Zone's layout on a `w` x `h` view (RUN shown: the hold mode, with its
+   * energy ring): one for each pee he holds, clear of each other, of every button and of the edge.
+   */
+  function checkDrops(w: number, h: number, hand: 'right' | 'left'): void {
+    const input = new Input();
+    input.applyControls({ ...SWITCH_RUN_BARK, run: 'hold', switcher: false, hand });
+    const controls = new TouchControls(input);
+    // The Green Zone's layout (GameScene.resize): upright as always, sideways in from the edges.
+    const touch = greenZoneTouchLayout(w, h);
+    controls.setLayout(touch.buttons, touch.view);
+    controls.configure({ pee: true, action: 'BARK', story: false });
+    controls.setPeeCharges(BLADDER.MAX_CHARGES, BLADDER.MAX_CHARGES, 0);
+    const c = controls as unknown as { peeBtn: At & { drops: At[] }; barkBtn: At; runBtn: At };
+    const pee = c.peeBtn.position;
+    const drops = c.peeBtn.drops.map((d) => box(d, pee.x, pee.y));
+    const where = `${w} x ${h} px, ${hand} hand`;
+    expect(drops.length, where).toBe(5);
+    // On the joystick's side of the button.
+    for (const d of drops) expect(hand === 'right' ? d.x0 < pee.x : d.x1 > pee.x, where).toBe(true);
+    drops.forEach((a, k) =>
+      drops.forEach((b, j) => {
+        if (j > k) expect(a.x1 <= b.x0 || b.x1 <= a.x0 || a.y1 <= b.y0 || b.y1 <= a.y0, `${where}: droplets ${k} and ${j} overlap`).toBe(true);
+      }),
+    );
+    // Clear of each ring: PEE's regen arc (r + 2.5), BARK's ring (r + 0.5), RUN's energy ring (r + 3).
+    const rings = [
+      { name: 'PEE', x: pee.x, y: pee.y, r: 15 + 2.5 },
+      { name: 'BARK', x: c.barkBtn.position.x, y: c.barkBtn.position.y, r: 17 + 0.5 },
+      { name: 'RUN', x: c.runBtn.position.x, y: c.runBtn.position.y, r: 15 + 3 },
+    ];
+    for (const d of drops) {
+      for (const r of rings) expect(reach(d, r.x, r.y), `${where}: a droplet touches ${r.name}`).toBeGreaterThan(r.r);
+      expect(d.x0 >= 1 && d.x1 <= w - 1 && d.y1 <= h - 1, `${where}: a droplet off the screen`).toBe(true);
     }
+  }
+
+  it('one for each pee he holds, clear of each other, of every button and of the screen edge, right and left handed', () => {
+    for (const w of [192, 216, 270]) for (const hand of ['right', 'left'] as const) checkDrops(w, 400, hand);
+  });
+
+  it('the same on a phone or a tablet held sideways (OPTIONS > LANDSCAPE)', () => {
+    for (const [w, h] of LANDSCAPE_VIEWS) for (const hand of ['right', 'left'] as const) checkDrops(w, h, hand);
   });
 });

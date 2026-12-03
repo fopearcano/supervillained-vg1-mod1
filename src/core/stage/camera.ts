@@ -54,8 +54,12 @@ export class Camera {
     this.time += dt;
 
     const len = Math.hypot(vx, vy);
-    const lx = len > 1e-6 ? (vx / len) * CAMERA.LOOK_AHEAD_X : 0;
-    const ly = len > 1e-6 ? (vy / len) * CAMERA.LOOK_AHEAD_Y : 0;
+    // A view held sideways (wider than tall) leads further: CAMERA.LANDSCAPE_LOOK_AHEAD_*.
+    const sideways = this.viewW > this.viewH;
+    const aheadX = sideways ? CAMERA.LANDSCAPE_LOOK_AHEAD_X : CAMERA.LOOK_AHEAD_X;
+    const aheadY = sideways ? CAMERA.LANDSCAPE_LOOK_AHEAD_Y : CAMERA.LOOK_AHEAD_Y;
+    const lx = len > 1e-6 ? (vx / len) * aheadX : 0;
+    const ly = len > 1e-6 ? (vy / len) * aheadY : 0;
     const lk = 1 - Math.exp(-CAMERA.LOOK_AHEAD_RATE * dt);
     this.lookX += (lx - this.lookX) * lk;
     this.lookY += (ly - this.lookY) * lk;

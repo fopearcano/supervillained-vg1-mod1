@@ -1,5 +1,13 @@
 import { Container } from 'pixi.js';
+import { isLandscape } from '../../core/app/display';
 import { PixelText } from '../../core/render/text/pixelText';
+
+/**
+ * Held sideways (a view wider than tall) the HUD's band is short and Zampanò stands close under
+ * it: the notices start just under the HUD (not lower than TOP) and stay out of the HUD's side
+ * columns (the meters on the right), SIDE px from each edge, wrapping sooner.
+ */
+export const NOTICE_LANDSCAPE = { TOP: 30, SIDE: 70 } as const;
 
 /**
  * One screen-space change notice (+5 SENTIMENT...): hidden while its delay lasts, then it rises
@@ -10,9 +18,10 @@ export class Notice extends Container {
   /** Seconds left: the delay before it shows, then 2 on screen. */
   life: number;
 
-  constructor(text: string, color: string, w: number, life: number) {
+  /** `maxWidth`: where its text wraps (w - 16 upright). */
+  constructor(text: string, color: string, w: number, life: number, maxWidth = w - 16) {
     super();
-    const t = new PixelText(text, { color, outline: '#000000', align: 'center', maxWidth: w - 16 }).setOrigin(0.5, 0);
+    const t = new PixelText(text, { color, outline: '#000000', align: 'center', maxWidth }).setOrigin(0.5, 0);
     t.position.set(Math.round(w / 2), 84);
     t.visible = false;
     this.text = t;
@@ -37,6 +46,8 @@ export class Notice extends Container {
  */
 export class NoticeStack {
   private readonly notices: Notice[] = [];
+  /** The view is wider than tall (StoryScene.resize): NOTICE_LANDSCAPE. */
+  private sideways = false;
 
   constructor(
     private readonly layer: Container,
@@ -44,9 +55,14 @@ export class NoticeStack {
     private readonly hud: { readonly bottom: number },
   ) {}
 
+  /** The view's size (the scene's resize): held sideways, the notices go higher and narrower. */
+  layout(w: number, h: number): void {
+    this.sideways = isLandscape(w, h);
+  }
+
   /** `w`: the view's width; `delay`: seconds before it shows. */
   push(text: string, color: string, w: number, delay: number): void {
-    const n = new Notice(text, color, w, 2 + delay);
+    const n = this.sideways ? new Notice(text, color, w, 2 + delay, w - NOTICE_LANDSCAPE.SIDE * 2) : new Notice(text, color, w, 2 + delay);
     this.layer.addChild(n);
     this.notices.push(n);
   }
@@ -60,7 +76,7 @@ export class NoticeStack {
         this.notices.splice(k, 1);
       }
     }
-    let y = Math.max(84, Math.round(this.hud.bottom + 6));
+    let y = Math.max(this.sideways ? NOTICE_LANDSCAPE.TOP : 84, Math.round(this.hud.bottom + 6));
     for (const n of this.notices) y = n.place(y);
   }
 }
