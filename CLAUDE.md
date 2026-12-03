@@ -55,7 +55,8 @@ npm run ios:open     # open it in Xcode (macOS)
 npm run ios:icons    # app icon (branding/app-icon-source.png) + launch images (branding/logo.png); same script as android:icons
 ```
 iOS without a Mac: `.github/workflows/ios.yml` builds an unsigned `.ipa` and a simulator app on a
-GitHub-hosted Mac at every push that touches the game or `ios/` (artifact *SUPERVILLAINED-ios*).
+GitHub-hosted Mac (artifact *SUPERVILLAINED-ios*). Paused by the owner: it runs only when started
+by hand (Actions > iOS build > Run workflow), not at every push.
 
 Debug URLs: `?skip=game` (straight into the Green Zone walk, outside the story), `?story=7.3` (straight into a story
 sub-level), `?auto=1` (the autopilot plays the story; `&skill=0.7&ending=knight|alpha&choice=first|last|random`),

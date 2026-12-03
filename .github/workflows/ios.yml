@@ -10,20 +10,12 @@
 #  - SUPERVILLAINED-ios-simulator.zip: App.app for the iOS Simulator (unzip, drag onto it).
 name: iOS build
 
+# Paused by the owner: no build at every push. Run it by hand (Actions -> iOS build -> Run workflow)
+# when an .ipa is wanted again; to bring the automatic builds back, restore the `push` trigger
+# (branches main and claude/**, paths ios/, src/, public/, assets/, index.html, package files,
+# capacitor.config.ts and this file).
 on:
   workflow_dispatch:
-  push:
-    branches: [main, 'claude/**']
-    paths:
-      - 'ios/**'
-      - 'src/**'
-      - 'public/**'
-      - 'assets/**'
-      - 'index.html'
-      - 'package.json'
-      - 'package-lock.json'
-      - 'capacitor.config.ts'
-      - '.github/workflows/ios.yml'
 
 jobs:
   build:
