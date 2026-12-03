@@ -194,8 +194,11 @@ export class GameFx {
     });
     events.on('fetch', (e) => {
       const p = at(e.x, e.y, 30);
-      this.popups.icon('ball', p.x, p.y, 3, 1.1, -10, undefined, p.gy);
-      this.popups.text(`DISTRACTED! +${e.penalty}s`, p.x, p.y - 22, { color: C.orange, glow: 'self' }, 1.4, -10, false, p.gy);
+      // Held sideways (keepClear set) kept in view and off the thumbs' corners: the ball draws him
+      // anywhere, often beside the buttons. Upright as always.
+      const keep = this.popups.keepClear !== null;
+      this.popups.icon('ball', p.x, p.y, 3, 1.1, -10, undefined, p.gy, keep);
+      this.popups.text(`DISTRACTED! +${e.penalty}s`, p.x, p.y - 22, { color: C.orange, glow: 'self' }, 1.4, -10, keep, p.gy);
     });
     events.on('ballSpawn', (e) => {
       const g = at(e.x, e.y, 6);

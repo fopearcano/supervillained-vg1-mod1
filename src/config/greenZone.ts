@@ -247,9 +247,13 @@ export const AMBUSH = {
   /**
    * The voices' text, kept inside the view: below the HUD, inside the sides (px). Held sideways
    * (OPTIONS > LANDSCAPE) the HUD is one band along the top, ending with MENU's label at 60, and
-   * TOP 86 would put the lines on Zampano's head: LANDSCAPE_TOP instead.
+   * TOP 86 would put the lines on Zampano's head: LANDSCAPE_TOP instead. Sideways they (and the
+   * other popups kept in view: POLLUTION SURGE!, the fetch) also keep off each other and out of the
+   * bottom corners, the thumbs' (either hand; ui/touch/touchLayout.ts): LANDSCAPE_CORNER_W px in
+   * (PEE's droplets reach 114) and LANDSCAPE_CORNER_H px up (the resting joystick's ring 91, BARK
+   * 75), LANDSCAPE_CORNER_RUN_H with the RUN button (CONTROLS > RUN: HOLD or TOGGLE; its top 121).
    */
-  VOICE_INSET: { SIDE: 6, TOP: 86, LANDSCAPE_TOP: 60 },
+  VOICE_INSET: { SIDE: 6, TOP: 86, LANDSCAPE_TOP: 60, LANDSCAPE_CORNER_W: 116, LANDSCAPE_CORNER_H: 92, LANDSCAPE_CORNER_RUN_H: 125 },
   /**
    * At NOW! the band rushes in from outside the view, from the sides: each member's screen
    * direction from Zampanò (x right, y down), the leader first.

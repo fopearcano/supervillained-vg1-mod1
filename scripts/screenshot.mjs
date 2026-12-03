@@ -76,10 +76,15 @@ async function openGame(browser, query = '') {
   return page;
 }
 
-/** A tap a little below the middle of the window: (200, 500) upright, as always; sideways, the same place in proportion. */
-async function tapMiddle(page) {
+/** A little below the middle of the window: (200, 500) upright, as always; sideways, the same place in proportion. */
+function middleAt(page) {
   const v = page.viewportSize();
-  const [x, y] = v.width > v.height ? [Math.round(v.width / 2), Math.round((v.height * 500) / 860)] : [200, 500];
+  return v.width > v.height ? [Math.round(v.width / 2), Math.round((v.height * 500) / 860)] : [200, 500];
+}
+
+/** A tap a little below the middle of the window (middleAt). */
+async function tapMiddle(page) {
+  const [x, y] = middleAt(page);
   await page.touchscreen.tap(x, y);
 }
 
@@ -868,9 +873,10 @@ const SCENARIOS = {
     await wait(1300);
     await page.keyboard.press('Enter'); // NEW GAME (also unlocks audio)
     await wait(1400);
-    await page.mouse.click(200, 500); // the Green Zone card
+    // A click a little below the middle: (200, 500) upright, in proportion sideways (in the window).
+    await page.mouse.click(...middleAt(page)); // the Green Zone card
     await wait(1400);
-    await page.mouse.click(200, 500); // briefing → play
+    await page.mouse.click(...middleAt(page)); // briefing → play
     await wait(400);
     await page.keyboard.down('ShiftLeft');
     await holdKeys(page, ['KeyW'], 900);

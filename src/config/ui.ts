@@ -143,6 +143,13 @@ export const SUPERVILLAINED = {
   MAX_HEIGHT: 0.5,
   /** Vertical centre, as a fraction of the screen height. */
   Y: 0.44,
+  /**
+   * Held sideways (a view wider than tall) the middle of the short view is where he stands (at the
+   * walk's exit, with its flag): the logo goes low, as upright under him, at most LANDSCAPE_MAX_HEIGHT
+   * of the height, its bottom LANDSCAPE_BOTTOM px above the view's.
+   */
+  LANDSCAPE_MAX_HEIGHT: 0.42,
+  LANDSCAPE_BOTTOM: 4,
   /** Dim over the frozen level behind. */
   DIM: 0.72,
   /** The snap: it appears SNAP_FROM times its size and shrinks to it in SNAP_TIME seconds... */

@@ -21,6 +21,8 @@ import { GlitchFilter } from '../../render/filters/glitchFilter';
 import { AttackBanner } from '../../../ui/hud/attackBanner';
 import { Shout } from '../../../ui/effects/shout';
 import { Hud, type RadarDot } from '../../../ui/hud/greenZoneHud';
+import { RADAR_R } from '../../../ui/hud/radar';
+import { landscapeKeepOut, type Box } from '../../../ui/hud/greenZoneHudLayout';
 import { TouchControls } from '../../../ui/touch/touchControls';
 import { greenZoneTouchLayout } from '../../../ui/touch/touchLayout';
 import { loadLevel, type LevelDef } from '../../../systems/world/level';
@@ -66,6 +68,8 @@ export class GameScene implements Scene {
   private endNotified = false;
   /** The one-time tips already shown in this walk (a restart is a new scene: they show again). */
   private readonly tipsShown = new Set<string>();
+  /** Held sideways: what the kept popups keep out of (view px: the thumbs' corners...), and for which view, RUN and hand. */
+  private keepOut: { w: number; h: number; run: boolean; left: boolean; boxes: Box[] } | null = null;
 
   constructor(
     readonly game: Game,
@@ -213,6 +217,11 @@ export class GameScene implements Scene {
     this.fx.voices.keepIn = { x: v.x + k.SIDE, y: v.y + top, w: v.w - k.SIDE * 2, h: v.h - top };
     // The popups made with `keep` (POLLUTION SURGE!) too.
     this.fx.popups.keepIn = this.fx.voices.keepIn;
+    // Held sideways they also keep off the thumbs' corners, and off each other.
+    const out = isLandscape(v.w, v.h) ? this.keepOutFor(v.w, v.h) : null;
+    const clear = out ? out.map((b) => ({ x: v.x + b.x, y: v.y + b.y, w: b.w, h: b.h })) : null;
+    this.fx.voices.keepClear = clear;
+    this.fx.popups.keepClear = clear;
     this.fx.update(dt);
     this.updateAttackFx(dt);
 
@@ -221,6 +230,23 @@ export class GameScene implements Scene {
       if (this.rules.state === 'complete') this.hooks.onComplete?.(this);
       else this.hooks.onGameOver?.(this);
     }
+  }
+
+  /**
+   * What the kept popups keep out of on a `w` x `h` view held sideways (view px): the thumbs'
+   * corners, taller with the RUN button, the radar on the joystick's side (CONTROLS can change
+   * both mid-walk), MENU's label, and the Level box at the bottom of a tablet.
+   */
+  private keepOutFor(w: number, h: number): Box[] {
+    const input = this.game.input;
+    const run = input.runMode !== 'stick';
+    const left = input.leftHanded;
+    const o = this.keepOut;
+    if (o && o.w === w && o.h === h && o.run === run && o.left === left) return o.boxes;
+    const k = AMBUSH.VOICE_INSET;
+    const boxes = landscapeKeepOut(w, h, k.LANDSCAPE_CORNER_W, run ? k.LANDSCAPE_CORNER_RUN_H : k.LANDSCAPE_CORNER_H, left, RADAR_R);
+    this.keepOut = { w, h, run, left, boxes };
+    return boxes;
   }
 
   /** Sepia palette shift + glitch bursts on the world while the zone is under attack. */
