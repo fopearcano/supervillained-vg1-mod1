@@ -17,6 +17,11 @@ export interface CardBlock {
   height(width: number, left: boolean): number;
   /** Space under it (px). */
   gap: number;
+  /**
+   * A short block: the narrowest left column (px, at most `cap`) it shows whole in, at its best
+   * size there (LEVEL 1 at double size on one line, SUPERVILLAINED 30 together); absent: any.
+   */
+  leftWish?(cap: number): number;
   /** A long text: it can be cut between its lines across pages. */
   long?: {
     /** Its number of lines `width` px wide. */
@@ -59,6 +64,8 @@ export const SIDEWAYS_CARD = {
   LEFT_SHARE: 0.3,
   LEFT_MIN: 100,
   LEFT_MAX: 160,
+  /** ...wider, up to this share of the width (and MAX), when its blocks ask for it (CardBlock.leftWish). */
+  LEFT_GROW: 0.4,
   /** Between the short blocks before the long ones and those after, in the left column. */
   LEFT_BREAK: 12,
 } as const;
@@ -140,12 +147,16 @@ export function planSidewaysCard(blocks: readonly CardBlock[], w: number, h: num
   blocks.forEach((b, k) => {
     if (b.long) last = k;
   });
-  const leftW = Math.round(Math.max(S.LEFT_MIN, Math.min(S.LEFT_MAX, w * S.LEFT_SHARE)));
-  const bodyX = S.MARGIN + leftW + S.GUTTER;
-  const bodyW = w - S.MARGIN - bodyX;
-  // The left column: the short blocks before the long ones, then those after them.
+  // The left column: the short blocks before the long ones, then those after them; its width, the
+  // share of the view, or wider (up to LEFT_GROW) for a block that would not show whole in it.
   const before = all.slice(0, first);
   const after = all.slice(last + 1);
+  const base = Math.round(Math.max(S.LEFT_MIN, Math.min(S.LEFT_MAX, w * S.LEFT_SHARE)));
+  const cap = Math.max(base, Math.min(S.LEFT_MAX, Math.round(w * S.LEFT_GROW)));
+  const wish = Math.max(0, ...[...before, ...after].map((k) => blocks[k]!.leftWish?.(cap) ?? 0));
+  const leftW = Math.min(cap, Math.max(base, wish));
+  const bodyX = S.MARGIN + leftW + S.GUTTER;
+  const bodyW = w - S.MARGIN - bodyX;
   const leftItems: Placed[] = [];
   let y = 0;
   let leftH = 0;
