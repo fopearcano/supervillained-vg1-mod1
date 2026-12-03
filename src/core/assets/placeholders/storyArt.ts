@@ -652,6 +652,76 @@ export function drawSpecial(kind: string, variant: number): PixelBuffer {
       pb.set(11, 6, rgba('#ff8a20'));
       return outline(pb, '#2a1a08');
     }
+    case 'loaf': {
+      // A round loaf of bread for the road (Level 2): crust, a scored top, flour.
+      const pb = new PixelBuffer(13, 8);
+      pb.ellipse(6, 4, 5.5, 3, rgba('#b8742c'));
+      pb.ellipse(6, 3, 4.5, 2, rgba('#d8963e'));
+      pb.line(3, 3, 6, 2, rgba('#8a5018'));
+      pb.line(6, 4, 9, 3, rgba('#8a5018'));
+      pb.set(4, 2, rgba('#f4e4c0'));
+      pb.set(8, 2, rgba('#f4e4c0'));
+      return outline(pb, '#3a2008');
+    }
+    case 'waterskin': {
+      // A leather water skin, tied at the neck (Level 2).
+      const pb = new PixelBuffer(11, 11);
+      pb.ellipse(5, 6, 4.5, 4, rgba('#8a5a30'));
+      pb.ellipse(4, 5, 2.5, 2, rgba('#a8743e'));
+      pb.rect(4, 0, 3, 3, rgba('#6a4020'));
+      pb.rect(3, 2, 5, 1, rgba('#d8c8a0'));
+      pb.set(3, 4, rgba('#d8a868'));
+      return outline(pb, '#2a1808');
+    }
+    case 'biscuit': {
+      // Ship's biscuit (Level 4): hard, square, pricked with holes.
+      const pb = new PixelBuffer(10, 7);
+      pb.rect(1, 1, 8, 5, rgba('#d8b070'));
+      pb.rect(1, 1, 8, 1, rgba('#ecd098'));
+      for (const [x, y] of [[3, 3], [6, 3], [4, 5], [7, 5]] as const) pb.set(x, y, rgba('#8a6030'));
+      return outline(pb, '#3a2810');
+    }
+    case 'rope': {
+      // A coil of hemp rope (Level 4).
+      const pb = new PixelBuffer(14, 8);
+      pb.ellipse(7, 4, 6, 3, rgba('#c8a868'));
+      pb.ellipse(7, 4, 4, 2, rgba('#9a7a40'));
+      pb.ellipse(7, 4, 2, 1, rgba('#c8a868'));
+      pb.line(12, 4, 13, 6, rgba('#c8a868'));
+      pb.set(5, 2, rgba('#ecd8a0'));
+      return outline(pb, '#3a2a10');
+    }
+    case 'clothCross': {
+      // A red cloth cross, cut out to sew on a shoulder (Level 5), lying crumpled.
+      const pb = new PixelBuffer(11, 11);
+      const R = rgba('#c82828');
+      pb.rect(4, 0, 3, 10, R);
+      pb.rect(0, 3, 11, 3, R);
+      pb.rect(5, 1, 1, 8, rgba('#e85050'));
+      pb.set(1, 4, rgba('#e85050'));
+      pb.set(9, 4, rgba('#8a1818'));
+      return outline(pb, '#3a0808');
+    }
+    case 'bolt': {
+      // A crossbow bolt from the walls of Zara (Level 5): iron head, short shaft, fletching.
+      const pb = new PixelBuffer(14, 6);
+      pb.line(2, 4, 11, 1, rgba('#8a6a3a'));
+      pb.rect(11, 0, 2, 2, rgba('#9aa4b4'));
+      pb.set(13, 0, rgba('#c8d0dc'));
+      pb.line(0, 5, 3, 3, rgba('#e8e0d0'));
+      pb.set(1, 3, rgba('#c8c0b0'));
+      return outline(pb, '#1a1410');
+    }
+    case 'firewood': {
+      // A bundle of firewood for the winter camp (Level 6), tied with a cord.
+      const pb = new PixelBuffer(16, 9);
+      const W = ['#7a4a24', '#9a6234', '#5e3418'];
+      for (let k = 0; k < 4; k++) pb.line(1, 3 + k, 14, 1 + k, rgba(W[k % 3]!));
+      pb.rect(6, 1, 1, 6, rgba('#d8c8a0'));
+      pb.set(14, 1, rgba('#e8c890'));
+      pb.set(14, 3, rgba('#e8c890'));
+      return outline(pb, '#2a1808');
+    }
     case 'horse': {
       // A horse below deck (4.2): grey, bay, and Pierre's tall chestnut.
       const coat = ['#b8b8c0', '#8a4a24', '#a0582c'][variant] ?? '#b8b8c0';

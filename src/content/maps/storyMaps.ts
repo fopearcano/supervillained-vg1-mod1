@@ -1,27 +1,15 @@
 import { LEVEL_1 } from '../levels/level1';
 import type { Palette } from '../../systems/world/level';
+import { ERRAND_MAPS } from './errands';
+import { structureStoryRows, type StoryMap, type ThemeKey } from './mapRows';
+
+export { structureStoryRows, type StoryMap, type ThemeKey };
 
 /**
  * Story maps (ASCII, same legend as the arcade level — see systems/world/tiles.ts) and their themes.
  * Digits are named markers used by the sub-level scripts. Hand-edit freely.
  */
 
-export type ThemeKey =
-  | 'greenzone'
-  | 'study'
-  | 'jerusalem'
-  | 'darkwood'
-  | 'venice'
-  | 'sea'
-  | 'emir'
-  | 'island'
-  | 'zara'
-  | 'winter'
-  | 'road'
-  | 'palace'
-  | 'desert'
-  | 'constantinople'
-  | 'shattered';
 
 const G = LEVEL_1.palette;
 
@@ -119,33 +107,6 @@ export const THEMES: Record<ThemeKey, Palette> = {
     forest: ['#0a0a18', '#05050c', '#14142a'],
   }),
 };
-
-export interface StoryMap {
-  theme: ThemeKey;
-  /** Ground under props and markers. */
-  base: string;
-  rows: readonly string[];
-}
-
-/**
- * Adds a regular paving/trail motif to otherwise flat story stages without moving script markers
- * or adding collision. Both symbols must be walkable ground, so actor paths and saved scripts keep
- * exactly the same topology while the location gains readable districts and route lines.
- */
-export function structureStoryRows(rows: readonly string[], base: string, accent: string, period = 7): readonly string[] {
-  const mid = Math.floor(period / 2);
-  return rows.map((row, y) =>
-    [...row]
-      .map((ch, x) => {
-        if (ch !== base) return ch;
-        const vertical = x % period === mid && Math.floor(y / period) % 2 === 0;
-        const horizontal = y % period === mid && Math.floor(x / period) % 2 === 1;
-        const corner = x % period === mid + 1 && y % period === mid + 1;
-        return vertical || horizontal || corner ? accent : ch;
-      })
-      .join(''),
-  );
-}
 
 export const STORY_MAPS = {
   jerusalem: {
@@ -705,6 +666,8 @@ export const STORY_MAPS = {
       '################',
     ], '-', ':', 7),
   },
+  // Each level's errand stages (content/campaign/chapters/errand.ts): one file per level.
+  ...ERRAND_MAPS,
 } satisfies Record<string, StoryMap>;
 
 export type MapKey = keyof typeof STORY_MAPS;

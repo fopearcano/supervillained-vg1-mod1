@@ -559,6 +559,10 @@
    "TAP_ABOVE": 6
   },
   "PICKUP_RADIUS": 0.7,
+  "ERRAND": {
+   "CANDIDATES": 24,
+   "START_CLEAR": 5
+  },
   "CHOICE_GUARD": 0.25,
   "GOAL_RADIUS": 0.8,
   "GOAL_POINTER": {

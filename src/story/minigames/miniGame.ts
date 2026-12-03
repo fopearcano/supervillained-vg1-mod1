@@ -39,6 +39,7 @@ export abstract class MiniGame {
 }
 
 class MiniGameStep implements Step {
+  readonly play = 'mini';
   private game: MiniGame | null = null;
   constructor(
     private readonly factory: () => MiniGame,

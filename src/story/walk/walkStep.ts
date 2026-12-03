@@ -37,6 +37,8 @@ export interface Pickup {
   effects?: Effects;
   /** A thing lying there, drawn on the ground (a spot is otherwise only marked by a ring). */
   sprite?: SpriteKey;
+  /** The sprite bobs like a token instead of lying still (the errands' things: easier to spot). */
+  bob?: boolean;
 }
 
 export interface PaceDef {
@@ -101,6 +103,13 @@ export interface WalkDef {
   noRun?: boolean;
   /** Passing near one of these moves the restart point there (long walks with chasers). */
   checkpoints?: Array<string | Point>;
+  /**
+   * Knocked down or caught, he gets up where he fell instead of at the start (the errands' long
+   * walks over a big stage: content/campaign/chapters/errand.ts).
+   */
+  restartHere?: boolean;
+  /** A count shown after the objective: `LOAVES` gives "... - LOAVES 3/12" (collected / needed). */
+  counter?: string;
   /** Autopilot advice for objectives it cannot infer from goal and pickups. */
   pilot?: (ctx: StoryScene, w: WalkState, p: Autopilot) => PilotHint | null;
   /** A fight: these actors swing at him; he has hearts (story/walk/combat.ts). */
@@ -126,7 +135,7 @@ class PickupEntity extends Entity {
   ) {
     super();
     const key = def.sprite ?? PICKUP_SPRITE[def.kind];
-    this.lying = !!def.sprite;
+    this.lying = !!def.sprite && !def.bob;
     this.sprite = key ? new Sprite(textures.get(spriteName(key))) : null;
     if (this.sprite) {
       const sh = new Sprite(textures.get(spriteName('shadowSmall')));
@@ -183,6 +192,7 @@ export function canSee(map: GameMap, a: Actor, x: number, y: number): boolean {
 }
 
 class WalkStep implements Step {
+  readonly play = 'walk';
   private readonly w: WalkState = { time: 0, collected: 0, nerve: 1, thirst: 1, data: {}, complete: false, spawn: () => {} };
   private pickups: PickupEntity[] = [];
   private readonly deco = new Container();
@@ -240,7 +250,7 @@ class WalkStep implements Step {
     // Just above the screen overlay (over the visor's bands), under the controls, the HUD, the
     // dialogue and the cards: a card or a line cutting in covers the pointer.
     ctx.uiLayer.addChildAt(this.arrow, ctx.uiLayer.getChildIndex(ctx.screenOverlay) + 1);
-    ctx.hud.setObjective(this.def.objective);
+    ctx.hud.setObjective(this.objectiveText());
     ctx.player.speedMul = this.def.speed ?? 1;
     ctx.player.noRun = !!this.def.noRun || !!this.def.pace;
     this.combat.start(ctx);
@@ -255,7 +265,18 @@ class WalkStep implements Step {
     // After a card or a line, the action button keeps the mode it had.
     ctx.setControls(true, this.def.action ?? 'BARK', !this.def.noRun && !this.def.pace, { own: !!this.def.onAction, fight: !!this.def.fight, keepMode: this.resumed });
     this.resumed = true;
-    ctx.hud.setObjective(this.def.objective);
+    ctx.hud.setObjective(this.objectiveText());
+  }
+
+  /** How many pickups finish the walk (default: all, when there is no reach goal). */
+  private get need(): number {
+    return this.def.need ?? (this.goal ? 0 : (this.def.pickups?.length ?? 0));
+  }
+
+  /** The objective, and the count of what is gathered when the walk keeps one (`counter`). */
+  private objectiveText(): string {
+    const c = this.def.counter;
+    return c ? `${this.def.objective} - ${c} ${Math.min(this.w.collected, this.need)}/${this.need}` : this.def.objective;
   }
 
   /**
@@ -274,11 +295,13 @@ class WalkStep implements Step {
     else this.combat.raiseShield(ctx);
   }
 
-  /** Back to the start of the walk (after being caught). */
+  /** Back to the start of the walk (after being caught), or up again where he fell (`restartHere`). */
   private reset(ctx: StoryScene): void {
     ctx.metrics.restarts++;
-    ctx.player.setPosition(this.start0.x, this.start0.y);
-    ctx.world!.snapCamera();
+    if (!this.def.restartHere) {
+      ctx.player.setPosition(this.start0.x, this.start0.y);
+      ctx.world!.snapCamera();
+    }
     for (const a of ctx.actors.values()) a.alert = 0;
     this.w.nerve = 1;
   }
@@ -326,6 +349,7 @@ class WalkStep implements Step {
       const s = gridToScreen(e.gx, e.gy);
       ctx.particles.burst(s.x, s.y - 10, { count: 10, textures: ['sparkle', 'pixel'], colors: [0xffffff, 0xffe23a, 0x5ac8ff], speed: [30, 70], life: [0.4, 0.8], drag: 3 });
       this.def.onPickup?.(ctx, d, w);
+      if (this.def.counter) ctx.hud.setObjective(this.objectiveText());
       if (d.text) ctx.interrupt([card(d.label ?? '', d.text, { color: C.yellow, seconds: 3.2, dim: 0.35 })]);
     }
 
@@ -346,7 +370,7 @@ class WalkStep implements Step {
     this.drawGoal(ctx);
 
     // Completion
-    const need = this.def.need ?? (this.goal ? 0 : (this.def.pickups?.length ?? 0));
+    const need = this.need;
     const reached = !this.goal || Math.hypot(this.goal.x - p.gx, this.goal.y - p.gy) < (this.def.goal?.radius ?? STORY.GOAL_RADIUS);
     const survived = this.def.survive === undefined || w.time >= this.def.survive;
     const counted = need === 0 ? true : w.collected >= need;
@@ -378,7 +402,7 @@ class WalkStep implements Step {
       ctx.shake(3);
       for (const a of ctx.actors.values()) a.alert = 0;
       ctx.metrics.caught++;
-      if (this.def.caught === 'restart') ctx.interrupt([card(text, 'BACK TO WHERE YOU STARTED', { color: C.red, seconds: 1.6 }), call(() => this.reset(ctx))]);
+      if (this.def.caught === 'restart') ctx.interrupt([card(text, this.def.restartHere ? 'UP AGAIN, WHERE YOU FELL' : 'BACK TO WHERE YOU STARTED', { color: C.red, seconds: 1.6 }), call(() => this.reset(ctx))]);
       else ctx.interrupt(this.def.caught(ctx, this.w));
     }
   }
@@ -526,12 +550,18 @@ class WalkStep implements Step {
     if (this.goal && !this.def.goal?.hidden) targets.push(this.goal);
     if (this.mirage) r.drawMirage(this.mirage, ctx.time);
     let nearest: PickupEntity | null = null;
-    if (!targets.length && !this.goal && this.pickups.length) {
+    let foe: Actor | null = null;
+    const gathered = this.need > 0 && this.w.collected >= this.need;
+    if (!targets.length && !this.goal && this.pickups.length && !gathered) {
       // Point to the nearest pickup.
       let best = this.pickups[0]!;
       for (const e of this.pickups) if (Math.hypot(e.gx - p.gx, e.gy - p.gy) < Math.hypot(best.gx - p.gx, best.gy - p.gy)) best = e;
       nearest = best;
       targets.push({ x: best.gx, y: best.gy });
+    } else if (!targets.length && !this.goal && this.combat.active && !this.combat.won && (gathered || !this.pickups.length)) {
+      // Everything gathered, and a foe still standing somewhere: point to the nearest one.
+      foe = this.combat.nearestStanding(p.gx, p.gy);
+      if (foe) targets.push({ x: foe.gx, y: foe.gy });
     }
     // Spots (a person to hear, a horse to feed, an empty berth, a thing to pick up): a ring on
     // the ground, so the place is always visible.
@@ -542,7 +572,7 @@ class WalkStep implements Step {
     // The pointer's name: the goal's, or the nearest spot's or shard's (never a marvel's or a
     // coin's: finding those is the hunt).
     const kind = nearest?.def.kind;
-    this.arrow.setCaption(this.goal && !this.def.goal?.hidden ? (this.def.goal?.label ?? null) : kind === 'spot' || kind === 'shard' ? (nearest!.def.label ?? null) : null);
+    this.arrow.setCaption(this.goal && !this.def.goal?.hidden ? (this.def.goal?.label ?? null) : kind === 'spot' || kind === 'shard' ? (nearest!.def.label ?? null) : foe ? 'STILL STANDING' : null);
     // Under the visor a target in view can still be behind a band (the slit as last drawn).
     const view = ctx.screenOverlay.slit;
     const slit = ctx.visor > 0.01 && view.bottom > view.top ? view : null;

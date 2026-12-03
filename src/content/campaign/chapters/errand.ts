@@ -1,0 +1,143 @@
+import type { SpriteKey } from '../../../core/assets/manifest';
+import { STORY } from '../../../config';
+import { Rng } from '../../../core/util/rng';
+import type { Point, Who } from '../../../entities/actor';
+import type { Effects } from '../../../systems/campaign/model';
+import type { Step } from '../../../story/engine/step';
+import type { StoryScene } from '../../../story/engine/storyScene';
+import { call } from '../../../story/steps/control';
+import type { FightDef } from '../../../story/walk/combat';
+import { walk, type Pickup, type WalkDef } from '../../../story/walk/walkStep';
+
+/**
+ * The errand: each level's long walk over a big stage, with period things to gather and foes to
+ * bark off or fight, as the Green Zone walk (1.0) has its treats and its bully. Every level from 2
+ * to 8 holds at least that walk's action time (`npm run playtest` checks it). The things lie where
+ * the script puts them (`at`) or scattered by the errand's seed (the same every time, spread
+ * evenly over `area`); the foes wait where they stand and come at him when he comes near. Knocked
+ * down, he gets up where he fell and the foes already routed stay routed.
+ */
+
+export interface ErrandThing {
+  sprite: SpriteKey;
+  /** Said where he picks one up ("A LOAF"). */
+  label: string;
+  /** How many lie scattered (by the seed), in `area` (default: the errand's). */
+  count?: number;
+  area?: Rect;
+  /** Or where each one lies (markers or grid points). */
+  at?: Array<string | Point>;
+  /** Applied for each one picked up (a coin of the passage: `{ coins: 1 }`). */
+  effects?: Effects;
+  /** 'coin' rings like a coin; the default ('relic') like a treat. */
+  kind?: Pickup['kind'];
+}
+
+export interface ErrandFoe {
+  who: Who;
+  at: string | Point;
+}
+
+export interface Rect {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+export interface ErrandDef {
+  objective: string;
+  /** The count after the objective: `LOAVES` shows "... - LOAVES 3/20". */
+  counter: string;
+  things: ErrandThing[];
+  /** How many of them finish the gathering (default: all). */
+  need?: number;
+  /** Where the scattered things lie: the same seed, the same places. */
+  seed: number;
+  /** Where they may lie (grid tiles; default: the whole map). */
+  area?: Rect;
+  foes?: ErrandFoe[];
+  /** The fight with the foes (hp, speed, radius, lines...): all of them routed, unless `rout`. */
+  fight?: Omit<FightDef, 'foes'>;
+  /** Anything else a walk takes (speed, noRun, onUpdate, onPickup, pilot, goal...). */
+  walk?: Omit<Partial<WalkDef>, 'objective' | 'counter' | 'pickups' | 'need' | 'fight'>;
+}
+
+/** The free tiles a thing may lie on: walkable, no prop, reachable from where he stands. */
+function freeTiles(ctx: StoryScene, area: Rect): Point[] {
+  const map = ctx.world!.map;
+  const p = ctx.player;
+  const reach = map.bfs(Math.floor(p.gx), Math.floor(p.gy));
+  const out: Point[] = [];
+  for (let j = area.y; j < area.y + area.h; j++) {
+    for (let i = area.x; i < area.x + area.w; i++) {
+      if (!map.inBounds(i, j) || !map.isWalkable(i, j) || map.propAt(i, j) || reach[map.index(i, j)]! < 0) continue;
+      const c = { x: i + 0.5, y: j + 0.5 };
+      if (Math.hypot(c.x - p.gx, c.y - p.gy) < STORY.ERRAND.START_CLEAR) continue;
+      out.push(c);
+    }
+  }
+  return out;
+}
+
+/**
+ * Where each thing lies (pure given the map: tests and the lock rely on it). Scattered things are
+ * placed one by one at the best of a few random free tiles, the farthest from those already placed.
+ */
+export function errandPickups(ctx: StoryScene, def: ErrandDef): Pickup[] {
+  const map = ctx.world!.map;
+  const rng = new Rng(def.seed);
+  const placed: Point[] = [];
+  const out: Pickup[] = [];
+  const whole: Rect = { x: 0, y: 0, w: map.width, h: map.height };
+  for (const t of def.things) {
+    const base: Omit<Pickup, 'at'> = { kind: t.kind ?? 'relic', label: t.label, sprite: t.sprite, bob: true, ...(t.effects ? { effects: t.effects } : {}) };
+    for (const m of t.at ?? []) {
+      const at = ctx.marker(m);
+      placed.push(at);
+      out.push({ ...base, at });
+    }
+    if (!t.count) continue;
+    const free = freeTiles(ctx, t.area ?? def.area ?? whole);
+    if (!free.length) throw new Error(`errand ${def.seed}: no free tile for ${t.label}`);
+    for (let n = 0; n < t.count; n++) {
+      let best = free[0]!;
+      let bd = -1;
+      for (let k = 0; k < STORY.ERRAND.CANDIDATES; k++) {
+        const c = free[rng.int(0, free.length - 1)]!;
+        let d = Infinity;
+        for (const q of placed) d = Math.min(d, Math.hypot(c.x - q.x, c.y - q.y));
+        if (d > bd) [best, bd] = [c, d];
+      }
+      placed.push(best);
+      out.push({ ...base, at: best });
+    }
+  }
+  return out;
+}
+
+/** The errand's steps: its foes take their places, then the walk; the foes leave after it. */
+export function errand(def: ErrandDef): Step {
+  return call((ctx) => {
+    const names = (def.foes ?? []).map((f, k) => {
+      const name = `errand${def.seed}-${k}`;
+      ctx.addActor(name, f.who, f.at, { kind: 'idle', face: 'player' });
+      return name;
+    });
+    const pickups = errandPickups(ctx, def);
+    ctx.insert([
+      walk({
+        ...def.walk,
+        objective: def.objective,
+        counter: def.counter,
+        pickups,
+        need: Math.min(def.need ?? pickups.length, pickups.length),
+        restartHere: true,
+        ...(names.length ? { fight: { ...def.fight, foes: names, keepRouted: true } } : {}),
+      }),
+      call((c) => {
+        for (const n of names) c.removeActor(n);
+      }),
+    ]);
+  });
+}

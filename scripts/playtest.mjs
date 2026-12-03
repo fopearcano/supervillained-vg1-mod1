@@ -8,6 +8,13 @@
  *   npm run playtest -- --skill 0.4 --ending alpha --choice random --from 5.1 --out docs/PLAYTEST.md
  *   npm run playtest -- --from 1.1 --to 1.5     (one level; no ending expected)
  *   npm run playtest -- --seed 7 --save save.json   (another Math.random seed; dump the saved data)
+ *   npm run playtest -- --action-min 0              (no action-time check)
+ *
+ * Action time: the seconds a scene is played (its walks and mini-games), lines and cards apart.
+ * Every level from 2 to 8 played whole must have at least --action-min seconds of it (150 by
+ * default: the Green Zone walk, 1.0, takes two to three minutes of play, SPEC.md; Level 1 holds
+ * that walk itself, which the autopilot does not play). The autopilot walks and seldom runs, so
+ * the same walks take a person who runs about as long.
  *
  * It runs in the deterministic harness (scripts/harness.mjs): Math.random is seeded (--seed, 1 by
  * default; --seed off keeps the browser's), the game moves only by steps and every load finishes
@@ -35,6 +42,7 @@ const OUT = args.out ?? '';
 const SAVE = args.save ?? '';
 const SEED = args.seed === 'off' ? null : Number(args.seed ?? 1) >>> 0;
 const MAX_SUB_SECONDS = Number(args.max ?? 420);
+const ACTION_MIN = Number(args['action-min'] ?? 150);
 const PORT = Number(process.env.SV_PORT ?? 5196); // SV_PORT: run two checks side by side
 const STEPS = 600; // 10 s of game time per call
 
@@ -98,13 +106,23 @@ try {
   let fails = 0;
   let warns = 0;
   let total = 0;
+  /** Per level: scenes played, skipped, seconds, walk and mini-game seconds. */
+  const levels = new Map();
   for (const e of log) {
     if (e.id === 'ending') continue;
     if (e.greenZone) {
-      rows.push(`| ${e.id} | - | - | - | - | - | - | the Green Zone walk: not autoplayed (npm run screens covers it) |`);
+      rows.push(`| ${e.id} | - | - | - | - | - | - | - | - | the Green Zone walk: not autoplayed (npm run screens covers it) |`);
       continue;
     }
-    const m = e.metrics ?? { restarts: 0, caught: 0, nerveBroken: 0, ran: 0, miniRetries: 0, minis: [] };
+    const m = e.metrics ?? { restarts: 0, caught: 0, nerveBroken: 0, ran: 0, miniRetries: 0, minis: [], walkTime: 0, miniTime: 0 };
+    const lv = e.id.split('.')[0];
+    const L = levels.get(lv) ?? { ids: [], skipped: 0, time: 0, walk: 0, mini: 0 };
+    L.ids.push(e.id);
+    if (e.skipped) L.skipped++;
+    L.time += e.time;
+    L.walk += m.walkTime;
+    L.mini += m.miniTime;
+    levels.set(lv, L);
     const flags = [];
     if (e.skipped) flags.push('FAIL: not finished');
     if (m.restarts >= 3) flags.push(`${m.restarts} restarts`);
@@ -115,8 +133,21 @@ try {
     total += e.time;
     const minis = m.minis.map((x) => x.replace('Game', '')).join(' ');
     const met = e.meters;
-    rows.push(`| ${e.id} | ${e.time.toFixed(0)} | ${m.restarts} | ${m.caught} | ${m.nerveBroken} | ${minis || '-'} | ${met.sentiment}/${met.supervillained}/${met.grace}/${met.standing} | ${flags.join(', ') || 'ok'} |`);
+    rows.push(`| ${e.id} | ${e.time.toFixed(0)} | ${m.walkTime.toFixed(0)} | ${m.miniTime.toFixed(0)} | ${m.restarts} | ${m.caught} | ${m.nerveBroken} | ${minis || '-'} | ${met.sentiment}/${met.supervillained}/${met.grace}/${met.standing} | ${flags.join(', ') || 'ok'} |`);
   }
+  // Each level played whole (from its first scene) must hold the Green Zone walk's action time.
+  const levelRows = [];
+  let short = 0;
+  const allIds = await page.evaluate(() => window.__sv.storyIds());
+  for (const [lv, L] of levels) {
+    const whole = allIds.filter((id) => id.split('.')[0] === lv && id !== '1.0').every((id) => L.ids.includes(id));
+    const action = L.walk + L.mini;
+    const checked = whole && lv !== '1' && ACTION_MIN > 0;
+    const note = !whole ? 'not played whole' : lv === '1' ? 'holds the Green Zone walk (1.0), not autoplayed' : action < ACTION_MIN ? `SHORT: under ${ACTION_MIN} s of action` : 'ok';
+    if (checked && action < ACTION_MIN) short++;
+    levelRows.push(`| ${lv} | ${L.ids.length} | ${L.time.toFixed(0)} | ${L.walk.toFixed(0)} | ${L.mini.toFixed(0)} | ${action.toFixed(0)} | ${note} |`);
+  }
+  if (short) errors.push(`${short} level(s) with less action than the Green Zone walk (--action-min ${ACTION_MIN})`);
   const ending = log.find((e) => e.id === 'ending');
   const report = [
     `# Playtest report`,
@@ -125,10 +156,16 @@ try {
     `Game time ${(total / 60).toFixed(1)} min over ${rows.length} sub-levels. Ending reached: ${ending ? ending.ending.toUpperCase() : 'no'}.`,
     `Sub-levels not finished: ${fails}. Flagged: ${warns}. Page errors: ${errors.length}.${SEED === null ? '' : ` Math.random draws: ${await draws(page)}.`}`,
     '',
-    'Columns: game seconds; restarts of a walk (caught, nerve broken, fell back, knocked down); times caught or hit in a fight; nerve broken; mini-game results; meters after (Sentiment/Supervillained/Grace/Standing).',
+    `Levels: scenes, game seconds, seconds in walks, in mini-games, and the action time (walks + mini-games), which a level played whole must hold at ${ACTION_MIN} s or more (the Green Zone walk's two to three minutes).`,
     '',
-    '| Sub | s | Restarts | Caught | Nerve | Mini-games | Meters | Notes |',
-    '|-----|---|----------|--------|-------|------------|--------|-------|',
+    '| Level | Scenes | s | Walk s | Mini s | Action s | Notes |',
+    '|-------|--------|---|--------|--------|----------|-------|',
+    ...levelRows,
+    '',
+    'Columns: game seconds; seconds in walks; in mini-games; restarts of a walk (caught, nerve broken, fell back, knocked down); times caught or hit in a fight; nerve broken; mini-game results; meters after (Sentiment/Supervillained/Grace/Standing).',
+    '',
+    '| Sub | s | Walk | Mini | Restarts | Caught | Nerve | Mini-games | Meters | Notes |',
+    '|-----|---|------|------|----------|--------|-------|------------|--------|-------|',
     ...rows,
     '',
   ].join('\n');

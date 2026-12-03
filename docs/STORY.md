@@ -91,6 +91,12 @@ strangled January 1204) and Alexios V Mourtzouphlos (who takes the throne in 120
   fight again. Fights: Jack's lads and Pierre's squires (2.3), the Zara brawl, where a sword blow
   on a Christian costs Grace (5.3), the stand by the Doge's banner (7.2). The assault on the
   emperor's army (7.3) stays without a blow, and the breach (7.7) stays Aleaume's deed.
+- **Errands** (adaptation): each level from 2 to 8 holds at least the Green Zone walk's action
+  time (two to three minutes of play; `npm run playtest` checks every level). Its long walks are
+  errands on stages of their own, bigger than the scene's: period things to gather (bread and
+  water on the road, the crowd's alms...) and foes to bark off or fight (cutpurses, Jack's lads,
+  farm dogs...), like the treats and the bully of the Green Zone. Knocked down in an errand, he
+  gets up where he fell, and the foes he routed stay routed (`content/campaign/chapters/errand.ts`).
 - **Period words**: the dream's characters speak a few of the witnesses' own words (the holy
   voyage, *crucesignati*, pilgrims, *messire*, dromons and *uissiers*, *li rike homme* and *li
   povre chevalier*, Latins and barbarians, the year 6711, *merveille*…), taken from Barbero's
@@ -118,8 +124,8 @@ references in `STORY-SOURCES.md`); what the dream makes of it. *Adaptation* = in
 | Scene | Play → consequence | Basis | Dream / invention |
 |---|---|---|---|
 | 2.1 One step from Jerusalem | Walk to Jerusalem's gate, always one step away; behind a door, "Babylon… Egypt first". | The leaders' real objective was Egypt; the people were told "overseas" (Villehardouin). | Prologue image; the helmet is the bucket: a great helm far too big, drawn over his own helmet, slides down over his eyes the same way (a steel slit round him) and lifts off when the walk ends. Jerusalem never loads, to the end. |
-| 2.2 Names on a list | Shout his vow in the pauses of Fulk's preaching (unlock `sermon`, Grace +5, flag `vow`); the counts take the cross; a clerk lists names by rank, his at the bottom; the marshal leaves for Venice. | Fulk of Neuilly; the tourney of Écri; six envoys (Villehardouin). | The list and the vow-in-the-lull are adaptation. |
-| 2.3 A coat of mail too big | Already in mail but unarmed: bark Jack and two lads off the road (the first fight, bark only); pick up a borrowed sword, a sword belt and a shield painted last night (unlock `knight`); try the charge; spar with Pierre's squires (sword and shield; they parry); fall in behind Pierre. | Clari's lord (Pierre d'Amiens) and brother (Aleaume, a clerk). | Invented road, arms, lads and sparring; Confusione becomes Aleaume, Sbrimbrulòn Pierre. |
+| 2.2 Names on a list | Shout his vow in the pauses of Fulk's preaching (unlock `sermon`, Grace +5, flag `vow`); the counts take the cross; a clerk lists names by rank, his at the bottom; the marshal leaves for Venice. Errand on the tournament field (`tourney`): pick up the crowd's alms for the Holy Land (16 of 18 deniers) and bark four cutpurses off (bark only). | Fulk of Neuilly; the tourney of Écri; six envoys (Villehardouin). | The list and the vow-in-the-lull are adaptation; so are the alms in the mud and the cutpurses. |
+| 2.3 A coat of mail too big | Already in mail but unarmed: bark Jack and two lads off the road (the first fight, bark only); pick up a borrowed sword, a sword belt and a shield painted last night (unlock `knight`); try the charge; spar with Pierre's squires (sword and shield; they parry); fall in behind Pierre. Errand on the road south (`farms`): bread from four farms and water skins by the stream for Pierre's men (40 of 44), past Jack, three lads and five farm dogs. | Clari's lord (Pierre d'Amiens) and brother (Aleaume, a clerk). | Invented road, arms, lads and sparring; Confusione becomes Aleaume, Sbrimbrulòn Pierre. The farms, the bread and the dogs are adaptation ("every pilgrim pays for his own bread" is the game's line). |
 
 ### Level 3 — Venice (1201–1202)
 

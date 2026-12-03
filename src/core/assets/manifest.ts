@@ -391,6 +391,16 @@ export const SPRITES = {
   belt: { key: 'belt', w: 16, h: 9, anchorX: 8, anchorY: 7, variants: 1 },
   lamp: { key: 'lamp', w: 14, h: 13, anchorX: 7, anchorY: 11, variants: 1 },
   horse: { key: 'horse', w: 40, h: 34, anchorX: 20, anchorY: 31, variants: 3 },
+  // The errands' things to gather (content/campaign/chapters/errand.ts): bread and water on the
+  // road, ship's biscuit and rope at sea, cloth crosses and crossbow bolts at Zara, firewood in the
+  // winter camp (the city's are relics and lamps; Venice's are coins).
+  loaf: { key: 'loaf', w: 13, h: 8, anchorX: 6, anchorY: 7, variants: 1 },
+  waterskin: { key: 'waterskin', w: 11, h: 11, anchorX: 5, anchorY: 10, variants: 1 },
+  biscuit: { key: 'biscuit', w: 10, h: 7, anchorX: 5, anchorY: 6, variants: 1 },
+  rope: { key: 'rope', w: 14, h: 8, anchorX: 7, anchorY: 6, variants: 1 },
+  clothCross: { key: 'clothCross', w: 11, h: 11, anchorX: 5, anchorY: 9, variants: 1 },
+  bolt: { key: 'bolt', w: 14, h: 6, anchorX: 7, anchorY: 4, variants: 1 },
+  firewood: { key: 'firewood', w: 16, h: 9, anchorX: 8, anchorY: 7, variants: 1 },
   // Worn on his head (entities/headGear.ts), anchored at their middle so they can spin: the child's
   // sand bucket of 1.1 (upside down, its handle hanging) and the far-too-big great helm of 2.1.
   sandBucket: { key: 'sandBucket', w: 20, h: 17, anchorX: 10, anchorY: 8, variants: 1 },
@@ -449,6 +459,7 @@ export type SpriteKey = keyof typeof SPRITES;
 export const STORY_ITEM_KEYS = [
   'legs', 'fortune', 'falcon', 'stag', 'shard', 'relic', 'bowl', 'banner', 'flame', 'professorFace',
   'bee', 'tear', 'mask', 'halo', 'dogBed', 'sword', 'shieldItem', 'belt', 'lamp', 'horse',
+  'loaf', 'waterskin', 'biscuit', 'rope', 'clothCross', 'bolt', 'firewood',
 ] as const satisfies readonly SpriteKey[];
 
 export function textureName(key: string, anim: AnimName, dir: Dir8, frame: number): string {

@@ -13,6 +13,12 @@ export const STORY = {
   CARD_READ: { MIN_CHARS: 60, BASE: 0.8, CPS: 17, TAP_ABOVE: 6 },
   PICKUP_RADIUS: 0.7,
   /**
+   * The errands (content/campaign/chapters/errand.ts), each level's long walk to gather things and
+   * see off foes. A scattered thing is the best of CANDIDATES random free tiles (the farthest from
+   * those already placed: spread evenly), never within START_CLEAR tiles of where he starts.
+   */
+  ERRAND: { CANDIDATES: 24, START_CLEAR: 5 },
+  /**
    * Seconds after a choice wheel appears during which a press does not pick: it was meant for the
    * line before (fast text, a key held down to skip dialogue), not for an option not yet read.
    */

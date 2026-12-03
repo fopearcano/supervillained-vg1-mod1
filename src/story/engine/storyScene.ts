@@ -69,8 +69,11 @@ export class StoryScene implements Scene {
   restarted = false;
   /** Automated playtest driver (null in normal play). */
   pilot: Autopilot | null = null;
-  /** Playtest counters: how often the player had to start a walk or mini-game again. */
-  readonly metrics = { restarts: 0, caught: 0, nerveBroken: 0, ran: 0, miniRetries: 0, minis: [] as string[], choices: [] as string[] };
+  /**
+   * Playtest counters: how often the player had to start a walk or mini-game again, and the
+   * seconds spent playing (in walks, in mini-games: the action time, lines and cards apart).
+   */
+  readonly metrics = { restarts: 0, caught: 0, nerveBroken: 0, ran: 0, miniRetries: 0, minis: [] as string[], choices: [] as string[], walkTime: 0, miniTime: 0 };
   /** What the joystick and the buttons do now, and what the step wanted (kept through a pause). */
   private readonly controlModes = new StoryControls(this);
   /** Flash, visor, fog, bleach, shake: built last, so its bleach filter is made when it was. */
@@ -358,6 +361,9 @@ export class StoryScene implements Scene {
       this.pilot.beginStep(dt, this);
       this.current?.pilot?.(dt, this, this.pilot);
     }
+    const play = this.current?.play;
+    if (play === 'walk') this.metrics.walkTime += dt;
+    else if (play === 'mini') this.metrics.miniTime += dt;
     if (this.current && this.current.update(dt, this) === 'done') this.next();
     if (this.world) {
       this.world.player.updateMovement(dt, this.world.map);

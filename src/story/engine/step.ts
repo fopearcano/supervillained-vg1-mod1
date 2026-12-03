@@ -16,6 +16,11 @@ export interface Step {
   resume?(ctx: StoryScene): void;
   /** Automated playtests: play this step through the inputs (see story/pilot/autopilot.ts). */
   pilot?(dt: number, ctx: StoryScene, p: Autopilot): void;
+  /**
+   * Gameplay: a walk or a mini-game. Its seconds count as the scene's action time (the playtest
+   * report's walk and mini-game columns); lines, cards and waits leave it unset.
+   */
+  readonly play?: 'walk' | 'mini';
 }
 
 /**
@@ -44,5 +49,8 @@ export class ResumeStep implements Step {
   }
   pilot(dt: number, ctx: StoryScene, p: Autopilot): void {
     this.inner.pilot?.(dt, ctx, p);
+  }
+  get play(): 'walk' | 'mini' | undefined {
+    return this.inner.play;
   }
 }

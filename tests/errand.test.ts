@@ -1,0 +1,85 @@
+import { describe, expect, it } from 'vitest';
+import { errandPickups, type ErrandDef } from '../src/content/campaign/chapters/errand';
+import { STORY_MAPS } from '../src/content/maps/storyMaps';
+import { ERRAND_MAPS } from '../src/content/maps/errands';
+import { STORY } from '../src/config';
+import type { StoryScene } from '../src/story/engine/storyScene';
+import { parseAsciiMap } from '../src/systems/world/level';
+import { GameMap } from '../src/systems/world/map';
+
+/** A scene with only what errandPickups reads: the stage's map, where he stands, the markers. */
+function sceneOn(key: keyof typeof STORY_MAPS): { ctx: StoryScene; map: GameMap } {
+  const def = STORY_MAPS[key];
+  const level = parseAsciiMap(def.rows, { base: def.base, requireExit: false });
+  const map = new GameMap(level);
+  const start = { gx: level.start.i + 0.5, gy: level.start.j + 0.5 };
+  const marker = (m: string | { x: number; y: number }) => {
+    if (typeof m !== 'string') return m;
+    if (m === 'S') return { x: start.gx, y: start.gy };
+    const p = level.markers[m];
+    if (!p) throw new Error(`marker ${m} missing`);
+    return { x: p.i + 0.5, y: p.j + 0.5 };
+  };
+  return { ctx: { world: { map }, player: start, marker } as unknown as StoryScene, map };
+}
+
+const BREAD: ErrandDef = {
+  objective: 'BRING BREAD',
+  counter: 'FOOD',
+  seed: 23,
+  things: [
+    { sprite: 'loaf', label: 'A LOAF', count: 30 },
+    { sprite: 'waterskin', label: 'A WATER SKIN', count: 14, area: { x: 32, y: 1, w: 14, h: 54 } },
+  ],
+};
+
+describe('the errands (content/campaign/chapters/errand.ts)', () => {
+  it('scatter the same things in the same places every time (the seed)', () => {
+    const a = errandPickups(sceneOn('farms').ctx, BREAD);
+    const b = errandPickups(sceneOn('farms').ctx, BREAD);
+    expect(a).toEqual(b);
+    expect(a).toHaveLength(44);
+    expect(errandPickups(sceneOn('farms').ctx, { ...BREAD, seed: 24 })).not.toEqual(a);
+  });
+
+  it('put each thing on a free tile he can reach, in its area, away from where he starts', () => {
+    const { ctx, map } = sceneOn('farms');
+    const reach = map.bfs(Math.floor(ctx.player.gx), Math.floor(ctx.player.gy));
+    const seen = new Set<string>();
+    for (const p of errandPickups(ctx, BREAD)) {
+      const at = p.at as { x: number; y: number };
+      const i = Math.floor(at.x);
+      const j = Math.floor(at.y);
+      expect(map.isWalkable(i, j) && !map.propAt(i, j) && reach[map.index(i, j)]! >= 0, `${p.label} at ${i},${j}`).toBe(true);
+      expect(Math.hypot(at.x - ctx.player.gx, at.y - ctx.player.gy)).toBeGreaterThanOrEqual(STORY.ERRAND.START_CLEAR);
+      if (p.sprite === 'waterskin') expect(i >= 32 && i < 46).toBe(true);
+      expect(p.bob).toBe(true);
+      seen.add(`${i},${j}`);
+    }
+    // Spread: no two on the same tile.
+    expect(seen.size).toBe(44);
+  });
+
+  it('put things given by marker exactly there', () => {
+    const { ctx } = sceneOn('farms');
+    const out = errandPickups(ctx, { ...BREAD, things: [{ sprite: 'loaf', label: 'A LOAF', at: ['1', { x: 10.5, y: 10.5 }] }] });
+    expect(out.map((p) => p.at)).toEqual([ctx.marker('1'), { x: 10.5, y: 10.5 }]);
+  });
+
+  it('every errand stage has a start and is one walkable piece around it', () => {
+    for (const key of Object.keys(ERRAND_MAPS) as Array<keyof typeof STORY_MAPS>) {
+      const { ctx, map } = sceneOn(key);
+      const reach = map.bfs(Math.floor(ctx.player.gx), Math.floor(ctx.player.gy));
+      let open = 0;
+      let reached = 0;
+      for (let j = 0; j < map.height; j++)
+        for (let i = 0; i < map.width; i++) {
+          if (!map.isWalkable(i, j)) continue;
+          open++;
+          if (reach[map.index(i, j)]! >= 0) reached++;
+        }
+      // Almost all of it (a tile boxed in by props is allowed, not a cut-off district).
+      expect(reached / open, key).toBeGreaterThan(0.97);
+    }
+  });
+});

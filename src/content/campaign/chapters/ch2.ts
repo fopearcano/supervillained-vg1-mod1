@@ -10,6 +10,7 @@ import { C } from '../../../ui/widgets/retro';
 import { CHAPTER_TITLES } from '../titles';
 import type { ChapterDef } from '../types';
 import { bark, followLeader, lullWalk } from './helpers';
+import { errand } from './errand';
 
 /**
  * Level 2 — On the edge of dreams: becoming the small knight. Under the desk the dream starts
@@ -93,9 +94,9 @@ export const CH2: ChapterDef = {
       id: '2.2',
       title: 'Names on a list',
       happens:
-        "AT A TOURNAMENT IN CHAMPAGNE, FULK OF NEUILLY IS PREACHING THE CROSS. SHOUT ZAMPANO'S VOW IN THE PAUSES BETWEEN HIS PHRASES UNTIL THE CROWD HEARS IT. THEN THE GREAT COUNTS TAKE THE CROSS ON THE PLATFORM AND EVERY HEAD TURNS TO THEM. A CLERK WRITES THE NAMES BY RANK. ZAMPANO'S GOES AT THE BOTTOM. THE MARSHAL LEAVES FOR VENICE TO HIRE THE SHIPS.",
+        "AT A TOURNAMENT IN CHAMPAGNE, FULK OF NEUILLY IS PREACHING THE CROSS. SHOUT ZAMPANO'S VOW IN THE PAUSES BETWEEN HIS PHRASES UNTIL THE CROWD HEARS IT. THEN THE GREAT COUNTS TAKE THE CROSS ON THE PLATFORM AND EVERY HEAD TURNS TO THEM. A CLERK WRITES THE NAMES BY RANK. ZAMPANO'S GOES AT THE BOTTOM. THE MARSHAL LEAVES FOR VENICE TO HIRE THE SHIPS. ON THE TOURNAMENT FIELD THE CROWD'S ALMS FOR THE HOLY LAND LIE IN THE MUD: PICK THEM UP BEFORE THE CUTPURSES DO.",
       source:
-        "VILLEHARDOUIN (MARZIALS PP. 1-4): FULK OF NEUILLY PREACHES; THE INDULGENCE IS PROCLAIMED; AT THE TOURNEY OF ECRI THIBAUT OF CHAMPAGNE AND LOUIS OF BLOIS TAKE THE CROSS; SIX ENVOYS, VILLEHARDOUIN AMONG THEM, GO TO VENICE. FULK'S WORDS, THE VOW IN THE LULLS AND THE LIST ARE ADAPTATION. FULK DIED BEFORE THE DEPARTURE (P. 18).",
+        "VILLEHARDOUIN (MARZIALS PP. 1-4): FULK OF NEUILLY PREACHES; THE INDULGENCE IS PROCLAIMED; AT THE TOURNEY OF ECRI THIBAUT OF CHAMPAGNE AND LOUIS OF BLOIS TAKE THE CROSS; SIX ENVOYS, VILLEHARDOUIN AMONG THEM, GO TO VENICE. FULK'S WORDS, THE VOW IN THE LULLS AND THE LIST ARE ADAPTATION. THE ALMS IN THE MUD AND THE CUTPURSES ARE ADAPTATION. FULK DIED BEFORE THE DEPARTURE (P. 18).",
       script: () => {
         const crowd = ['1', '2', '3', '4', '5', '7'];
         return [
@@ -156,6 +157,30 @@ export const CH2: ChapterDef = {
           say('marshal', 'SIX OF US RIDE TO VENICE TO HIRE THE SHIPS. I AM ONE OF THE SIX.'),
           say('zampano', 'CAN I COME?'),
           say('marshal', 'YOU CAN PAY, LATER. EVERYONE WILL PAY, LATER.'),
+          // The alms in the mud and the cutpurses (an errand, the Green Zone's treats and bully): ADAPTATION.
+          card('THE ALMS', 'AFTER THE SERMON THE CROWD THROWS ITS COINS FOR THE HOLY LAND. HALF OF THEM MISS THE BOX.', { color: C.yellow, seconds: 2.6 }),
+          call((ctx) => {
+            ctx.setStage('tourney', { at: 'S', face: 'N' });
+            ctx.addActor('fulk', 'fulk', { x: 19.5, y: 35.5 }, { kind: 'idle', face: 'player' });
+          }),
+          say('fulk', 'LITTLE DOG! THE ALMS FOR THE HOLY LAND ARE ROLLING ALL OVER THE FIELD, AND THE CUTPURSES ARE QUICKER THAN MY CLERKS. BRING THEM TO THE BOX.'),
+          card('BARK!', 'THE ROUND BUTTON, A DOUBLE TAP OVER THE BUTTONS, OR B. TWO GOOD BARKS SEND A CUTPURSE RUNNING.', { color: C.cyan, seconds: 3 }),
+          errand({
+            objective: 'PICK UP THE ALMS BEFORE THE CUTPURSES DO',
+            counter: 'COINS',
+            seed: 22,
+            things: [{ sprite: 'coin', kind: 'coin', label: 'A DENIER', count: 18 }],
+            need: 16,
+            foes: [
+              { who: 'crowdA', at: { x: 10.5, y: 20.5 } },
+              { who: 'crowdB', at: { x: 28.5, y: 12.5 } },
+              { who: 'crowdC', at: { x: 21.5, y: 33.5 } },
+              { who: 'crowdA', at: { x: 4.5, y: 30.5 } },
+            ],
+            // No sword yet (2.3): a bark-only fight is a slow one, so they give way after one good bark.
+            fight: { hp: 1, speed: 1.2, routLines: ['THAT DOG BITES!', 'NOT MY PURSE, MINE!', 'KEEP YOUR HOLY LAND!'] },
+          }),
+          say('fulk', '(COUNTING) GOD WILL REMEMBER EVERY DENIER. SO WILL THE VENETIANS.'),
           say('zampano', 'THERE WAS A LIST, AND I WAS AT THE BOTTOM OF IT.', { remembered: true }),
         ];
       },
@@ -164,9 +189,9 @@ export const CH2: ChapterDef = {
       id: '2.3',
       title: 'A coat of mail too big',
       happens:
-        "ON THE ROAD SOUTH, IN A COAT OF MAIL TWO SIZES TOO BIG, ZAMPANO STILL HAS NO ARMS. JACK AND TWO LADS OF THE ROAD WANT WHAT THE ARMOURER LEFT ON THE ROAD: BARK THEM OFF. PICK UP A SWORD, A SHIELD PAINTED LAST NIGHT AND A SWORD BELT: ZAMPANO IS A KNIGHT, HEAVY AND MAGNIFICENT. CONFUSIONE IS ALEAUME, A CLERK WHO CALLS HIM BROTHER. TRY THE CHARGE ACROSS THE ROAD, THEN SPAR WITH THE SQUIRES OF SBRIMBRULON, WHO IS PIERRE D'AMIENS, HIS LORD: SWORD AND SHIELD. A MUCH HARDER TRICK WILL BE TO WALK.",
+        "ON THE ROAD SOUTH, IN A COAT OF MAIL TWO SIZES TOO BIG, ZAMPANO STILL HAS NO ARMS. JACK AND TWO LADS OF THE ROAD WANT WHAT THE ARMOURER LEFT ON THE ROAD: BARK THEM OFF. PICK UP A SWORD, A SHIELD PAINTED LAST NIGHT AND A SWORD BELT: ZAMPANO IS A KNIGHT, HEAVY AND MAGNIFICENT. CONFUSIONE IS ALEAUME, A CLERK WHO CALLS HIM BROTHER. TRY THE CHARGE ACROSS THE ROAD, THEN SPAR WITH THE SQUIRES OF SBRIMBRULON, WHO IS PIERRE D'AMIENS, HIS LORD: SWORD AND SHIELD. A MUCH HARDER TRICK WILL BE TO WALK. ON THE ROAD SOUTH EVERY PILGRIM PAYS FOR HIS OWN BREAD: BRING BREAD AND WATER FROM THE FARMS FOR PIERRE'S MEN, PAST JACK'S LADS AND THE FARM DOGS.",
       source:
-        "ADAPTATION. CLARI SIGNS HIMSELF 'ROBERT OF CLARI, KNIGHT' (CLARI 120) AND RIDES IN PIERRE D'AMIENS'S BATTALION (CLARI 45-47, 75); ALEAUME OF CLARI, A CLERK, IS ROBERT'S BROTHER (CLARI 75-76). THE BORROWED ARMOUR AND ARMS, THE ROAD, JACK'S LADS AND THE SPARRING ARE INVENTED.",
+        "ADAPTATION. CLARI SIGNS HIMSELF 'ROBERT OF CLARI, KNIGHT' (CLARI 120) AND RIDES IN PIERRE D'AMIENS'S BATTALION (CLARI 45-47, 75); ALEAUME OF CLARI, A CLERK, IS ROBERT'S BROTHER (CLARI 75-76). THE BORROWED ARMOUR AND ARMS, THE ROAD, JACK'S LADS, THE SPARRING AND THE FARMS ON THE ROAD SOUTH ARE INVENTED.",
       script: () => [
         call((ctx) => {
           ctx.setStage('road', { at: 'S' });
@@ -250,6 +275,40 @@ export const CH2: ChapterDef = {
           },
         }),
         card('A MUCH HARDER TRICK', 'WILL BE TO WALK', { color: C.yellow, seconds: 2.2 }),
+        // The road south, weeks of it: the errand (the Green Zone's treats and bully): ADAPTATION.
+        card('THE ROAD SOUTH', 'WEEKS OF IT. EVERY PILGRIM PAYS FOR HIS OWN BREAD.', { color: C.yellow, seconds: 2.4 }),
+        call((ctx) => {
+          ctx.setStage('farms', { at: 'S', face: 'NE' });
+          ctx.addActor('pierre', 'sbrimbrulonKnight', '1', { kind: 'idle', face: 'player' });
+          ctx.addActor('conf', 'confusione', '2', { kind: 'follow', target: ctx.player, distance: 1.4, speed: 3, side: -0.8 });
+        }),
+        say('sbrimbrulon', 'MY MEN MUST EAT, LITTLE ONE, AND THE MONEY IS FOR THE SHIPS. GO TO THE FARMS: BRING BACK BREAD, AND WATER FROM THE STREAM.'),
+        say('confusione', 'JACK AND HIS LADS ARE ON THIS ROAD TOO, BROTHER. AND THE FARM DOGS DO NOT LIKE TIN COATS.'),
+        errand({
+          objective: "BRING BREAD AND WATER FOR PIERRE'S MEN",
+          counter: 'FOOD',
+          seed: 23,
+          things: [
+            { sprite: 'loaf', label: 'A LOAF', count: 30 },
+            // Water skins by the stream.
+            { sprite: 'waterskin', label: 'A WATER SKIN', count: 14, area: { x: 32, y: 1, w: 14, h: 54 } },
+          ],
+          need: 40,
+          foes: [
+            { who: 'jack', at: { x: 27.5, y: 27.5 } },
+            { who: 'pilgrim', at: { x: 27.5, y: 16.5 } },
+            { who: 'pilgrim', at: { x: 16.5, y: 27.5 } },
+            { who: 'pilgrim', at: { x: 44.5, y: 27.5 } },
+            { who: 'hound', at: { x: 13.5, y: 14.5 } },
+            { who: 'hound', at: { x: 46.5, y: 13.5 } },
+            { who: 'hound', at: { x: 13.5, y: 38.5 } },
+            { who: 'hound', at: { x: 21.5, y: 45.5 } },
+            { who: 'hound', at: { x: 46.5, y: 39.5 } },
+          ],
+          fight: { hp: 2, speed: 1.5, routLines: ['MAD DOG IN A TIN COAT!', 'KEEP YOUR BREAD!', 'WE WERE ONLY ASKING!', 'YIP! YIP!'] },
+        }),
+        card('BREAD AND WATER', "THE MEN EAT ON THE GRASS. PIERRE'S SQUIRES COUNT WHAT IS LEFT OF THEIR MONEY.", { color: C.yellow, seconds: 2.6 }),
+        say('sbrimbrulon', 'GOOD DOG. THE SHIPS WILL COST MORE THAN BREAD.'),
         say('zampano', 'THERE WAS A COAT OF MAIL, AND I WAS INSIDE IT SOMEWHERE.', { remembered: true }),
       ],
     },

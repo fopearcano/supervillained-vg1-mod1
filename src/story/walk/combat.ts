@@ -36,6 +36,11 @@ export interface FightDef {
   knockedText?: string;
   /** Armed foes parry the sword unless staggered, mid-swing or just after a swing (block, then strike). */
   parry?: boolean;
+  /**
+   * Knocked down, only the foes still standing come back at full strength; the routed stay routed
+   * (the errands' long walks, content/campaign/chapters/errand.ts). Default: everyone comes back.
+   */
+  keepRouted?: boolean;
 }
 
 interface Snapshot {
@@ -99,11 +104,12 @@ export class Combat {
     this.arm(ctx);
   }
 
-  /** Every foe at full HP, hostile, coming for him. */
-  private arm(ctx: StoryScene): void {
+  /** Every foe at full HP, hostile, coming for him (with `keepRouted`, every foe not routed). */
+  private arm(ctx: StoryScene, keepRouted = false): void {
     const d = this.def!;
     for (const s of this.snapshots) {
       const a = s.actor;
+      if (keepRouted && a.foe?.routed) continue;
       a.foe = newFoe(d.hp ?? COMBAT.FOE.HP);
       a.hostile = true;
       a.setBehavior({
@@ -115,17 +121,33 @@ export class Combat {
         stopAt: COMBAT.FOE.STOP_AT,
       });
     }
-    this.routed = 0;
+    if (!keepRouted) this.routed = 0;
     this.showHealth(ctx);
   }
 
-  /** Knocked down: everyone back where they started, hearts full (the walk puts him back too). */
+  /**
+   * Knocked down: everyone back where they started, hearts full (the walk puts him back too);
+   * with `keepRouted`, the routed stay routed and gone.
+   */
   reset(ctx: StoryScene): void {
     if (!this.def) return;
-    for (const s of this.snapshots) s.actor.setPosition(s.at.x, s.at.y);
+    const keep = !!this.def.keepRouted;
+    for (const s of this.snapshots) if (!(keep && s.actor.foe?.routed)) s.actor.setPosition(s.at.x, s.at.y);
     this.health = this.maxHealth;
     this.invuln = 0;
-    this.arm(ctx);
+    this.arm(ctx, keep);
+  }
+
+  /** The nearest foe still to be routed (the walk's pointer, once nothing else is left to do). */
+  nearestStanding(x: number, y: number): Actor | null {
+    let best: Actor | null = null;
+    let bd = Infinity;
+    for (const a of this.foes) {
+      if (!a.foe || a.foe.routed) continue;
+      const d = Math.hypot(a.gx - x, a.gy - y);
+      if (d < bd) [best, bd] = [a, d];
+    }
+    return best;
   }
 
   private showHealth(ctx: StoryScene): void {
