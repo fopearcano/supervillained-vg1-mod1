@@ -2181,7 +2181,20 @@ auto-rotate on, with an on/off option.
   to the top band; its `bottom` is where the game below may start.
 - **The goal pointer and the popups** keep under that band: `STORY.GOAL_POINTER.LANDSCAPE_*`
   (visible top 54, pointer top 60, bottom clear 40; upright TOP 80 and BOTTOM_CLEAR 150 would
-  leave no room on a 200 px view), and the popups' top is just under the story HUD.
+  leave no room on a 200 px view), lower when a long objective and a mode bar take the band
+  lower (the HUD's own `bottom`), and the popups' top is just under the story HUD. The goal's
+  name keeps out of the bottom corners (`LANDSCAPE_CORNER_W` 110 x `LANDSCAPE_CORNER_H` 125: the
+  buttons with RUN's top, and the resting joystick, for either hand): a name that would sit there
+  goes up over the corner (tested at five sizes, both hands). The Green Zone's voices and
+  POLLUTION SURGE keep just under its band (`AMBUSH.VOICE_INSET.LANDSCAPE_TOP` 60), not on his head.
+- **Turning the phone keeps the place**: the Wonders Book reopens on the page (or spread) that
+  holds the first line shown; a paged card drops the second tap of a double tap, so it cannot
+  close the card on a last page just turned to; a mini-game re-fits at its next step.
+- **The Green Zone HUD lays out again when the hand changes mid-walk** (CONTROLS from the pause),
+  upright too: the radar used to stay under the mirrored BARK until the next resize (an old bug,
+  found by the review; `npm run smoke -- controls` checks it).
+- **Sideways input numbers are config** (`INPUT.LANDSCAPE_ZONES` 0.42 / 0.42,
+  `INPUT.LANDSCAPE_GHOST` 64 / 68), beside their upright forms, in the config lock.
 - **The story's screens use the width**: the story menu and a level's scenes put the heading and
   meters on the left and the buttons on the right; the pause menu goes in two columns of four;
   a story card puts its short blocks (LEVEL n, the title, the Professor's picture) in a column on
