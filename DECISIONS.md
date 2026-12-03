@@ -1921,7 +1921,11 @@ a saddle that would rise towards the edges). It is drawn as a dome under the scr
   by the drop at its feet, rounded to a pixel, so it stands on its tile, upright and sharp, and
   the depth sort is untouched. The effects drawn over the stage (particles, popups, bark waves,
   the digestion bubble, the hide rings, the exit label, the shield and pips of a fight, the goal
-  pointer) ask the stage's `CurvedGround.dropAt` and move with the ground under them.
+  pointer) ask the stage's `CurvedGround.dropAt` and move with the ground under them; a popup takes
+  the drop at the ground it floats over (the speaker's feet, the event's tile), however high.
+- **Upright things in the ground's layers** (the flames of 7.5's fire, `Standing`) would be bent
+  with the ground: while the world is curved, `World.standLayer` (unbent, between the ground and
+  the entities) holds them and they move down by the drop at their feet; back home when flat.
 - **Two strengths**: CURVED (Rx 520, Ry 2600 ground px: a gentle roll at the sides) and GLOBE (Rx
   220, Ry 1500: a small planet). Numbers in `WORLD_CURVE` (config/display.ts).
 - **Drawing only.** Positions, collisions, sight cones, the camera, the autopilot, the radar and
@@ -1937,12 +1941,15 @@ a saddle that would rise towards the edges). It is drawn as a dome under the scr
 - **WebGL only**: the game's filters need WebGL; with another renderer (a fallback) the WORLD row
   still cycles and the stages stay flat.
 
+The review of the change (four reviewers, each finding checked by a second one) confirmed three
+small defects, all fixed: the popups took the drop at their own raised point (a speech line slid
+onto its speaker's head on GLOBE), the flames were squashed, and the tenth OPTIONS row pushed BACK
+off a short, wide desktop window (the rows now close up there, `Menu.layout(cx, top, maxHeight)`;
+phones keep the same layout).
+
 Known approximations, left for the owner's verdict on a phone:
-- The flames of 7.x are upright sprites in the decal layer, so the shader squashes them with the
-  ground near the edges.
-- An effect is moved by the drop at its own point, not at the ground point under it: a popup high
-  above a character near the side of the screen can sit a few px off (up to about 10-15 px at
-  the extreme corners on GLOBE).
+- The particles take the drop at their own point: a spark high above the ground near the side of
+  the screen can sit a few px off (they live well under a second).
 - Tall wall blocks near the sides can show small steps where the ground under them bends.
 - At the top of a map the corners can show the void beyond the map's edge sooner than flat.
 - The shader runs on every pixel of the ground at every frame; check the frame rate on a slow

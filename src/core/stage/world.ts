@@ -14,7 +14,7 @@ import { GameMap } from '../../systems/world/map';
 import { MapRenderer } from './mapRenderer';
 import { Ground, PROP_SPRITE, type PropKind } from '../../systems/world/tiles';
 import type { FloorDesign } from '../assets/environment';
-import type { CurveShape } from '../math/curve';
+import type { CurveShape, Standing } from '../math/curve';
 import { WorldCurve } from './worldCurve';
 
 export interface WorldOptions {
@@ -40,6 +40,11 @@ export class World {
   /** The ground: the map's tiles and the decal layer (what the curved world bends). */
   readonly groundLayer = new Container();
   readonly decalLayer = new Container();
+  /**
+   * Upright things of the ground's layers (`Standing`), held here, unbent, while the world is
+   * curved; empty while it is flat.
+   */
+  readonly standLayer = new Container();
   readonly objectLayer = new Container();
   readonly fxLayer = new Container();
   readonly map: GameMap;
@@ -48,6 +53,8 @@ export class World {
   /** The curved world (OPTIONS > WORLD): what the effects ask (`dropAt`); flat unless chosen. */
   readonly curve: WorldCurve;
   readonly entities: Entity[] = [];
+  /** The `Standing` things and where each was in the ground (its home) before the curve took it. */
+  private readonly standing = new Map<Container & Standing, { parent: Container | null; index: number }>();
   readonly player: Zampano;
   /** Entity the camera follows (default: Zampanò). */
   cameraTarget: Entity | null = null;
@@ -65,7 +72,7 @@ export class World {
     this.objectLayer.sortableChildren = true;
     this.curve = new WorldCurve(opts.curve ?? (() => null));
     this.groundLayer.addChild(this.mapRenderer.root, this.decalLayer);
-    this.root.addChild(this.groundLayer, this.objectLayer, this.fxLayer);
+    this.root.addChild(this.groundLayer, this.standLayer, this.objectLayer, this.fxLayer);
 
     for (const p of this.map.props) {
       const sprite = PROP_SPRITE[p.kind];
@@ -92,6 +99,27 @@ export class World {
     const i = this.entities.indexOf(e);
     if (i >= 0) this.entities.splice(i, 1);
     e.destroy();
+  }
+
+  /**
+   * `s` (in the ground's layers) stands upright when the world is curved: moved out of the bent
+   * ground into `standLayer` and placed by `s.stand` at every frame; back home when flat.
+   */
+  addStanding(s: Container & Standing): void {
+    if (!this.standing.has(s)) this.standing.set(s, { parent: null, index: 0 });
+  }
+
+  /** Stops standing `s` up, putting it back home first (its owner destroys it with its home). */
+  removeStanding(s: Container & Standing): void {
+    if (this.standing.has(s) && s.parent === this.standLayer && !s.destroyed) this.sendHome(s);
+    this.standing.delete(s);
+  }
+
+  private sendHome(s: Container & Standing): void {
+    const home = this.standing.get(s);
+    if (home?.parent && !home.parent.destroyed) home.parent.addChildAt(s, Math.min(home.index, home.parent.children.length));
+    else this.standLayer.removeChild(s);
+    s.stand(null);
   }
 
   /** Screen-space bounds of the walkable area, grown by `marginTiles`. */
@@ -213,7 +241,26 @@ export class World {
       for (const e of visible) e.position.y += Math.round(this.curve.dropAt(e.position.x, e.position.y + e.z));
       this.curve.bend(this.groundLayer, view, reach, this.root.toGlobal({ x: view.x + view.w / 2, y: view.y + view.h / 2 }));
     } else this.curve.bend(this.groundLayer, view, 0, view);
+    this.standUp();
     return view;
+  }
+
+  /** The `Standing` things: out of the bent ground and placed while curved, home while flat. */
+  private standUp(): void {
+    for (const [s, home] of this.standing) {
+      if (s.destroyed) {
+        this.standing.delete(s);
+        continue;
+      }
+      if (this.curve.on) {
+        if (s.parent !== this.standLayer) {
+          home.parent = s.parent;
+          home.index = s.parent ? s.parent.getChildIndex(s) : 0;
+          this.standLayer.addChild(s);
+        }
+        s.stand(this.curve);
+      } else if (s.parent === this.standLayer) this.sendHome(s);
+    }
   }
 
   teleport(gx: number, gy: number): void {

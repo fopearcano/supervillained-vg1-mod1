@@ -146,9 +146,10 @@ already wears his own.
    can be finished by the autopilot, not that it is fun or fair at human speed.
 10. **OPTIONS > WORLD is a trial** (`DECISIONS.md`, "The curved world, a trial"): the owner tries
     FLAT / CURVED / GLOBE on a phone. Check the frame rate on a slow device (the ground shader
-    runs on every pixel) and the known approximations (flames squashed near the edges, effects a
-    few px off at the corners, wall steps, the void at the top corners of a map). Then keep it
+    runs on every pixel) and the known approximations (sparks a few px off at the corners, wall
+    steps, the void at the top corners of a map). Then keep it
     (tune `WORLD_CURVE`, maybe one look) or remove it: the row, `Settings.world` (a saved value is
     then ignored, no migration), `?world=`, `__sv.world()`, `core/stage/worldCurve.ts`,
-    `core/render/filters/curveFilter.ts`, `core/math/curve.ts`, the effects' `ground`, the lock
+    `core/render/filters/curveFilter.ts`, `core/math/curve.ts`, the effects' `ground` and the popups'
+    `gy`, `World.standLayer` with `Standing` (the flames), the lock
     captures `gz-walk-curved` and `story-3.4-globe`.

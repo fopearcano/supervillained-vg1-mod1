@@ -117,9 +117,10 @@ the mini-game controllers and `ButtonPicker` are plain classes holding a `root`.
   `placeholders/` (procedural pixel art), `pixelBuffer.ts` (their rasteriser), `titleArt.ts` /
   `titleAnim.ts` (the title portrait: the animated GIF decoded with `ImageDecoder`), `fonts/`.
 - `core/stage/` — `world.ts` (the shared isometric stage: map + renderer + layers (`groundLayer`:
-  tiles and decals; `objectLayer`; `fxLayer`) + camera + entities, used by the Green Zone and by
+  tiles and decals; `standLayer`; `objectLayer`; `fxLayer`) + camera + entities, used by the Green Zone and by
   story stages), `worldCurve.ts` (OPTIONS > WORLD: bends the ground layer with the `CurveFilter`,
-  moves the upright things and the effects (`CurvedGround.dropAt`) down with it; drawing only,
+  moves the upright things and the effects (`CurvedGround.dropAt`) down with it, stands the
+  ground's upright sprites (`Standing`: the flames) in `standLayer`; drawing only,
   the game stays flat; WebGL only), `mapRenderer.ts` (chunked ground sprites +
   pollution overlays), `camera.ts` (the view is rounded relative to the character it follows).
 - `core/math/` — `projection.ts` (grid↔screen, 8 directions), `depth.ts` (painter's sort,

@@ -29,7 +29,7 @@ export class StoryEffects {
   /** A text popup above a world position (grid). */
   say(text: string, at: Point, color: string): void {
     const s = gridToScreen(at.x, at.y);
-    this.scene.popups.text(text, s.x, s.y - 40, { color, glow: 'self', glowAlpha: 0.3, align: 'center', maxWidth: Math.min(150, this.scene.w - 24) }, 1.2, -16, true);
+    this.scene.popups.text(text, s.x, s.y - 40, { color, glow: 'self', glowAlpha: 0.3, align: 'center', maxWidth: Math.min(150, this.scene.w - 24) }, 1.2, -16, true, s.y);
   }
 
   flash(color: number, alpha: number): void {
@@ -67,7 +67,7 @@ export class StoryEffects {
   set bleach(v: number) {
     if (!this.scene.world) return;
     if (Math.abs(v) <= 0.001) {
-      for (const l of [this.scene.world.mapRenderer.root, this.scene.world.decalLayer, this.scene.world.objectLayer]) l.filters = [];
+      for (const l of [this.scene.world.mapRenderer.root, this.scene.world.decalLayer, this.scene.world.standLayer, this.scene.world.objectLayer]) l.filters = [];
       return;
     }
     this.bleachFilter.reset();
@@ -75,7 +75,7 @@ export class StoryEffects {
     // In the curved world the ground is pulled into view from above the screen: inside the
     // curve's filter the bleach must keep that strip (PIXI clips a filter to the screen).
     this.bleachFilter.clipToViewport = !this.scene.world.curve.wanted;
-    for (const l of [this.scene.world.mapRenderer.root, this.scene.world.decalLayer, this.scene.world.objectLayer]) if (l.filters?.[0] !== this.bleachFilter) l.filters = [this.bleachFilter];
+    for (const l of [this.scene.world.mapRenderer.root, this.scene.world.decalLayer, this.scene.world.standLayer, this.scene.world.objectLayer]) if (l.filters?.[0] !== this.bleachFilter) l.filters = [this.bleachFilter];
   }
 
   shake(amount: number): void {

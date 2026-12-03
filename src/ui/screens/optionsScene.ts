@@ -87,10 +87,12 @@ export class OptionsScene extends Overlay {
 
   protected layout(): void {
     const { w, h } = this;
-    // A third of the way down, raised on short screens so the last row (BACK) stays on screen.
-    const top = Math.max(32, Math.min(Math.round(h * 0.32), h - this.menu.contentHeight - 8));
+    // A third of the way down, raised on short screens so the last row (BACK) stays on screen;
+    // on the shortest, the rows close up (`room`: from the heading's floor to the bottom margin).
+    const room = h - 32 - 8;
+    const top = Math.max(32, Math.min(Math.round(h * 0.32), h - this.menu.heightWithin(room) - 8));
     this.heading.position.set(Math.round(w / 2), Math.min(Math.round(h * 0.22), top - 24));
-    this.menu.layout(w / 2, top);
+    this.menu.layout(w / 2, top, room);
   }
 
   /** Android Back: BACK to the title. */

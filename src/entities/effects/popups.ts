@@ -18,6 +18,11 @@ interface Popup {
   keep: boolean;
   /** An icon with a tag replaces the live one with the same tag (a run of pickups shows one). */
   tag?: string;
+  /**
+   * The ground y it stands over (the feet of who speaks, the tile of what happened): the curved
+   * world moves it by the drop there, as it moves the speaker, however high it floats.
+   */
+  gy: number;
   release: () => void;
 }
 
@@ -41,7 +46,8 @@ export class Popups extends Container {
   private readonly live: Popup[] = [];
   private readonly textPool = new Map<string, PixelText[]>();
 
-  icon(key: SpriteKey, x: number, y: number, scale = 2, life = 1.1, vy = -14, tag?: string): void {
+  /** `groundY`: the ground y it stands over (see `Popup.gy`); `y` when it is drawn on the ground. */
+  icon(key: SpriteKey, x: number, y: number, scale = 2, life = 1.1, vy = -14, tag?: string, groundY = y): void {
     if (tag !== undefined) {
       const k = this.live.findIndex((p) => p.tag === tag);
       if (k >= 0) {
@@ -52,10 +58,10 @@ export class Popups extends Container {
     const s = new Sprite(textures.get(spriteName(key)));
     s.anchor.set(0.5, 1);
     this.root.addChild(s);
-    this.live.push({ obj: s, x, y, vy, life, maxLife: life, scale, pop: true, keep: false, tag, release: () => s.destroy() });
+    this.live.push({ obj: s, x, y, vy, life, maxLife: life, scale, pop: true, keep: false, tag, gy: groundY, release: () => s.destroy() });
   }
 
-  text(str: string, x: number, y: number, style: Partial<PixelTextStyle>, life = 0.9, vy = -22, keep = false): void {
+  text(str: string, x: number, y: number, style: Partial<PixelTextStyle>, life = 0.9, vy = -22, keep = false, groundY = y): void {
     const key = `${str}|${style.color}|${style.scale ?? 1}|${style.outline}|${style.glowAlpha ?? ''}`;
     const pool = this.textPool.get(key) ?? [];
     const t =
@@ -73,6 +79,7 @@ export class Popups extends Container {
       scale: 1,
       pop: false,
       keep,
+      gy: groundY,
       release: () => {
         this.root.removeChild(t);
         const p = this.textPool.get(key) ?? [];
@@ -108,7 +115,7 @@ export class Popups extends Container {
       p.y += p.vy * dt;
       p.vy *= Math.exp(-2.2 * dt);
       let px = p.x;
-      let py = p.y + this.ground.dropAt(p.x, p.y);
+      let py = p.y + this.ground.dropAt(p.x, p.gy);
       const r = this.keepIn;
       if (p.keep && r) {
         // Origin is bottom-centre: keep the whole box between the sides and below the top.

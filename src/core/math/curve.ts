@@ -94,3 +94,13 @@ export interface CurvedGround {
 
 /** The flat stage: nothing moves. */
 export const FLAT_GROUND: CurvedGround = { dropAt: () => 0 };
+
+/**
+ * Something upright drawn in the ground's layers, not as an entity (the flames of a walk's fire):
+ * while the world is curved the stage moves it out of the bent ground (`World.addStanding`) and
+ * calls `stand(ground)` at every frame to move it down by the drop at its feet; `stand(null)`
+ * once the world is flat again, back where it was.
+ */
+export interface Standing {
+  stand(ground: CurvedGround | null): void;
+}

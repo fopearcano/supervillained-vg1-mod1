@@ -71,15 +71,16 @@ export class GameFx {
     // The waves were appended to `above` after the bubble: they keep that place, in their layer.
     this.above.addChild(this.waves);
 
+    // `gy`: the tile's own screen y, where the curved world takes the drop of what floats over it.
     const at = (x: number, y: number, lift = 0) => {
       const s = gridToScreen(x, y);
-      return { x: s.x, y: s.y - lift };
+      return { x: s.x, y: s.y - lift, gy: s.y };
     };
 
     events.on('treat', (e) => {
       const p = at(e.x, e.y, 26);
       // One bone at a time: a run of treats does not stack them over the dog and his bubble.
-      this.popups.icon('treat', p.x, p.y - 8, 3, FX.POPUP_TIME, -10, 'treat');
+      this.popups.icon('treat', p.x, p.y - 8, 3, FX.POPUP_TIME, -10, 'treat', p.gy);
       this.particles.burst(p.x, p.y, {
         count: 14,
         textures: ['tri', 'cross', 'ring', 'pixel'],
@@ -94,11 +95,11 @@ export class GameFx {
       // Above the big popup icons (bone, rainbow, poop).
       const p = at(e.x, e.y, 62);
       const label = e.label ? `${e.label} +${e.amount}` : `+${e.amount}`;
-      this.popups.text(label, p.x, p.y, { color: e.label ? C.yellow : C.cyan, glow: 'self', glowAlpha: 0.3 }, FX.SCORE_POPUP_TIME);
+      this.popups.text(label, p.x, p.y, { color: e.label ? C.yellow : C.cyan, glow: 'self', glowAlpha: 0.3 }, FX.SCORE_POPUP_TIME, -22, false, p.gy);
     });
     events.on('poop', (e) => {
       const p = at(e.x, e.y, 30);
-      this.popups.icon('poop', p.x, p.y, 3, FX.POPUP_TIME, -8);
+      this.popups.icon('poop', p.x, p.y, 3, FX.POPUP_TIME, -8, undefined, p.gy);
       const g = at(e.x, e.y);
       this.particles.burst(g.x, g.y, {
         count: 10,
@@ -111,11 +112,11 @@ export class GameFx {
       });
       this.camera.shake(FX.SHAKE_POOP);
       const label = e.surface === 'low' ? 'HIDDEN!' : e.surface === 'heavy' ? 'ON THE PATH!' : null;
-      if (label) this.popups.text(label, p.x, p.y - 30, { color: e.surface === 'low' ? C.green : C.orange, glow: 'self' }, 1.2, -10);
+      if (label) this.popups.text(label, p.x, p.y - 30, { color: e.surface === 'low' ? C.green : C.orange, glow: 'self' }, 1.2, -10, false, p.gy);
     });
     events.on('pee', (e) => {
       const p = at(e.x, e.y, 30);
-      this.popups.icon('rainbow', p.x, p.y, 2, FX.POPUP_TIME, -10);
+      this.popups.icon('rainbow', p.x, p.y, 2, FX.POPUP_TIME, -10, undefined, p.gy);
       const g = at(e.x, e.y);
       this.rings.add({ x: g.x, y: g.y, radius: e.radius, t: 0, dur: e.marking ? 0.9 : 0.7, color: 0xfff36a });
       if (e.marking) this.rings.add({ x: g.x, y: g.y, radius: e.radius * 0.6, t: -0.15, dur: 0.8, color: 0x7aff4a });
@@ -123,11 +124,11 @@ export class GameFx {
     });
     events.on('peeEmpty', (e) => {
       const p = at(e.x, e.y, 36);
-      this.popups.text('EMPTY!', p.x, p.y, { color: C.orange, glow: 'self' }, 0.8, -14);
+      this.popups.text('EMPTY!', p.x, p.y, { color: C.orange, glow: 'self' }, 0.8, -14, false, p.gy);
     });
     events.on('tired', (e) => {
       const p = at(e.x, e.y, 36);
-      this.popups.text('TIRED!', p.x, p.y, { color: C.cyan, glow: 'self' }, 0.8, -14);
+      this.popups.text('TIRED!', p.x, p.y, { color: C.cyan, glow: 'self' }, 0.8, -14, false, p.gy);
     });
     events.on('poopCleaned', (e) => {
       const g = at(e.x, e.y, 4);
@@ -152,7 +153,7 @@ export class GameFx {
         angle: [-Math.PI * 0.9, -Math.PI * 0.1],
       });
       const p = at(e.x, e.y, 36);
-      this.popups.text('PEE REFILL!', p.x, p.y, { color: C.yellow, glow: 'self' }, 1, -14);
+      this.popups.text('PEE REFILL!', p.x, p.y, { color: C.yellow, glow: 'self' }, 1, -14, false, p.gy);
     });
     events.on('bark', (e) => {
       const dir = e.dir as Dir8;
@@ -161,7 +162,7 @@ export class GameFx {
       const end = at(e.x + g.x * BARK.RANGE, e.y + g.y * BARK.RANGE, 12);
       this.waves.spawn(dir, start, end);
       const p = at(e.x, e.y, 40);
-      this.popups.text('WOOF!', p.x, p.y, { color: C.white, glow: C.cyan, glowAlpha: 0.5 }, 0.5, -30);
+      this.popups.text('WOOF!', p.x, p.y, { color: C.white, glow: C.cyan, glowAlpha: 0.5 }, 0.5, -30, false, p.gy);
       this.camera.shake(FX.SHAKE_BARK);
     });
     events.on('barkHit', (e) => {
@@ -174,7 +175,7 @@ export class GameFx {
         life: [0.3, 0.6],
         drag: 4,
       });
-      this.popups.text(`HIT ${e.hits}/3`, g.x, g.y - 18, { color: C.cyan, glow: 'self' }, 0.8, -16);
+      this.popups.text(`HIT ${e.hits}/3`, g.x, g.y - 18, { color: C.cyan, glow: 'self' }, 0.8, -16, false, g.gy);
       this.camera.shake(FX.SHAKE_HIT);
     });
     events.on('cat', (e) => {
@@ -189,12 +190,12 @@ export class GameFx {
         angle: [-Math.PI * 0.9, -Math.PI * 0.1],
         fade: true,
       });
-      this.popups.text(`+${e.coins} COINS`, g.x, g.y - 28, { color: C.yellow, glow: 'self' }, 1.1, -12);
+      this.popups.text(`+${e.coins} COINS`, g.x, g.y - 28, { color: C.yellow, glow: 'self' }, 1.1, -12, false, g.gy);
     });
     events.on('fetch', (e) => {
       const p = at(e.x, e.y, 30);
-      this.popups.icon('ball', p.x, p.y, 3, 1.1, -10);
-      this.popups.text(`DISTRACTED! +${e.penalty}s`, p.x, p.y - 22, { color: C.orange, glow: 'self' }, 1.4, -10);
+      this.popups.icon('ball', p.x, p.y, 3, 1.1, -10, undefined, p.gy);
+      this.popups.text(`DISTRACTED! +${e.penalty}s`, p.x, p.y - 22, { color: C.orange, glow: 'self' }, 1.4, -10, false, p.gy);
     });
     events.on('ballSpawn', (e) => {
       const g = at(e.x, e.y, 6);
@@ -202,7 +203,7 @@ export class GameFx {
     });
     events.on('bump', (e) => {
       const p = at(e.x, e.y, 36);
-      this.popups.text('OUCH!', p.x, p.y, { color: C.red, glow: 'self' }, 0.8, -16);
+      this.popups.text('OUCH!', p.x, p.y, { color: C.red, glow: 'self' }, 0.8, -16, false, p.gy);
       this.camera.shake(FX.SHAKE_HURT);
     });
     events.on('pollutionSurge', (e) => {
@@ -219,7 +220,7 @@ export class GameFx {
         angle: [-Math.PI * 0.9, -Math.PI * 0.1],
       });
       // Kept in the view (keepIn): the surge often starts at its edge.
-      this.popups.text('POLLUTION SURGE!', p.x, p.y, { color: C.orange, glow: 'self' }, 1.2, -10, true);
+      this.popups.text('POLLUTION SURGE!', p.x, p.y, { color: C.orange, glow: 'self' }, 1.2, -10, true, p.gy);
       this.camera.shake(FX.SHAKE_POOP);
     });
     events.on('attackStart', () => {
@@ -232,7 +233,7 @@ export class GameFx {
       // Four steps of glow (each its own pooled text: a reused text keeps its first glow).
       const glowAlpha = 0.2 + 0.4 * (Math.round(e.loud * 3) / 3);
       const style = { color: BAND_COLOR[e.who] ?? C.white, glow: 'self' as const, glowAlpha, align: 'center' as const, maxWidth: 150 };
-      this.voices.text(e.text, p.x, p.y, style, 1.1 + 0.5 * e.loud, -12, true);
+      this.voices.text(e.text, p.x, p.y, style, 1.1 + 0.5 * e.loud, -12, true, p.gy);
     });
     events.on('ambushNow', () => {
       // The shout alone: the voices still floating are cut off by it. The word itself is the
@@ -243,20 +244,20 @@ export class GameFx {
     events.on('ambushJump', () => this.camera.shake(AMBUSH.SHAKE));
     events.on('ambushScare', (e) => {
       const p = at(e.x, e.y, 40);
-      this.popups.text('!!', p.x, p.y, { color: C.white, glow: 'self', scale: 2 }, 1.3, -18);
+      this.popups.text('!!', p.x, p.y, { color: C.white, glow: 'self', scale: 2 }, 1.3, -18, false, p.gy);
       const g = at(e.x, e.y, 26);
       this.particles.burst(g.x, g.y, { count: 8, textures: ['pixel'], colors: [0xaee0ff, 0xffffff], speed: [30, 60], life: [0.4, 0.7], gravity: 160, angle: [-Math.PI * 0.9, -Math.PI * 0.1] });
       this.camera.shake(AMBUSH.SHAKE);
     });
     events.on('bandPoop', (e) => {
       const p = at(e.x, e.y, 26);
-      this.popups.icon('poop', p.x, p.y, 2, FX.POPUP_TIME, -8);
+      this.popups.icon('poop', p.x, p.y, 2, FX.POPUP_TIME, -8, undefined, p.gy);
       const g = at(e.x, e.y);
       this.particles.burst(g.x, g.y, { count: 6, textures: ['pixel'], colors: DIRT, speed: [18, 40], life: [0.35, 0.6], gravity: 120, angle: [-Math.PI * 0.95, -Math.PI * 0.05] });
     });
     events.on('lifeLost', (e) => {
       const p = at(e.x, e.y, 38);
-      this.popups.text(e.lives > 0 ? 'STARVING! -1' : 'STARVED!', p.x, p.y, { color: C.red, glow: 'self', scale: 1 }, 1.4, -10);
+      this.popups.text(e.lives > 0 ? 'STARVING! -1' : 'STARVED!', p.x, p.y, { color: C.red, glow: 'self', scale: 1 }, 1.4, -10, false, p.gy);
       this.camera.shake(FX.SHAKE_HURT);
     });
   }

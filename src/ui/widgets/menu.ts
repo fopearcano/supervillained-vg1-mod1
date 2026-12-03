@@ -49,14 +49,29 @@ export class Menu extends Container {
   }
 
   get contentHeight(): number {
-    return this.rows.length * this.itemH + Math.max(0, this.rows.length - 1) * this.gap;
+    return this.heightWithin(Infinity);
   }
 
-  /** Places the menu with its top-center at (cx, top). */
-  layout(cx: number, top: number): void {
+  /** The menu's height when it must fit in `maxHeight` (its gaps shrunk, to 2 px at least). */
+  heightWithin(maxHeight: number): number {
+    return this.rows.length * this.itemH + Math.max(0, this.rows.length - 1) * this.gapWithin(maxHeight);
+  }
+
+  private gapWithin(maxHeight: number): number {
+    const n = this.rows.length;
+    if (n < 2 || maxHeight >= n * this.itemH + (n - 1) * this.gap) return this.gap;
+    return Math.max(2, Math.min(this.gap, Math.floor((maxHeight - n * this.itemH) / (n - 1))));
+  }
+
+  /**
+   * Places the menu with its top-center at (cx, top); on a screen too short for it, the gaps
+   * between the rows shrink so it fits in `maxHeight`.
+   */
+  layout(cx: number, top: number, maxHeight = Infinity): void {
+    const step = this.itemH + this.gapWithin(maxHeight);
     this.rows.forEach((r, k) => {
       const x = Math.round(cx - this.itemWidth / 2);
-      const y = Math.round(top + k * (this.itemH + this.gap));
+      const y = Math.round(top + k * step);
       r.place(x, y, Math.round(cx), Math.round(y + this.itemH / 2));
     });
     this.redraw();

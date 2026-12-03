@@ -233,6 +233,8 @@ class WalkStep implements Step {
     if (this.def.thirst) this.mirage = ctx.marker(this.def.thirst.mirage);
     world.decalLayer.addChild(this.deco);
     this.deco.addChild(this.cones, this.ring, this.fire);
+    // Upright: on the curved world the flames stand on the dome instead of bending with it.
+    world.addStanding(this.fire);
     // Just above the screen overlay (over the visor's bands), under the controls, the HUD, the
     // dialogue and the cards: a card or a line cutting in covers the pointer.
     ctx.uiLayer.addChildAt(this.arrow, ctx.uiLayer.getChildIndex(ctx.screenOverlay) + 1);
@@ -645,6 +647,7 @@ class WalkStep implements Step {
     ctx.player.noRun = false;
     for (const e of this.pickups) ctx.world?.removeEntity(e);
     this.pickups = [];
+    ctx.world?.removeStanding(this.fire);
     this.deco.destroy({ children: true });
     this.arrow.destroy();
   }
