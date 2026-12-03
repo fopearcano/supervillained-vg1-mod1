@@ -11,7 +11,6 @@
  */
 
 import { SIDEWAYS_TOP } from '../minigames/sideways';
-import { HINTS_H, HINTS_SIDEWAYS_BOTTOM } from '../touch/touchLayout';
 import { SIDEWAYS_DIALOGUE, sidewaysBoxHeight } from './storyLayout';
 
 export interface Rect {
@@ -102,10 +101,11 @@ export const NOTICE_LANDSCAPE = {
   /** Off each side when they go under the whole HUD (upright too: w - 16). */
   EDGE: 8,
   /**
-   * Under the whole HUD their plates end at least this far above the view's bottom: over the
-   * walks' gesture hints, which sit beside the buttons' arc (ui/touch/touchLayout.ts).
+   * Under the whole HUD their plates end at least this far above the view's bottom: about level
+   * with his feet, so they never come down over the fight or the walks' gesture hints along the
+   * bottom (ui/touch/touchLayout.ts).
    */
-  FLOOR_UP: HINTS_SIDEWAYS_BOTTOM + HINTS_H + 2,
+  FLOOR_UP: 90,
 } as const;
 
 /** Where notices go: the first one's text top, their centre, where their text wraps and the line their plates end by. */

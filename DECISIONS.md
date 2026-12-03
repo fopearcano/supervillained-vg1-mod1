@@ -2172,7 +2172,7 @@ auto-rotate on, with an on/off option.
   the right thumb's resting place, in from the edges; the joystick takes the outer 42 % of the
   width on its side and the gestures the outer 42 % on the buttons' side; the strip between (where
   he walks) takes only taps. The resting joystick sits 64 px in and 68 px up. The gesture hints
-  go at the top of the gesture zone, on its inner side. The left hand mirrors all of it.
+  run along the bottom of the gesture zone, on its inner side. The left hand mirrors all of it.
 - **The camera looks further sideways and less up and down** (`CAMERA.LANDSCAPE_LOOK_AHEAD_X`
   64, `_Y` 24; upright values unchanged): the short view ends soonest at the top and bottom.
 - **The story's in-scene UI** (`storyLayout.ts`, pure, tested): the dialogue box keeps to the
@@ -2225,8 +2225,11 @@ auto-rotate on, with an on/off option.
   upright, a notice loses its plate and is centred as upright, and back.
 - **The story's pause is opaque sideways** (the notices just under the short HUD showed through
   behind PAUSED) and stays above the dialogue box's speaker (`SIDEWAYS_PAUSE`).
-- **The gesture hints sit low in their zone sideways** (`HINTS_SIDEWAYS_BOTTOM` 56), under the
-  notices' floor.
+- **The gesture hints run along the bottom sideways** (`HINTS_SIDEWAYS_BOTTOM` 8), under his
+  feet: at mid-height they sat beside the fight, over the squires and the cat (the screenshot
+  review). On a tablet, where PEE or the switcher would be too near, they move in toward the
+  middle (`HINT_CLEAR` 7 px from any button). The notices still end 90 px above the bottom
+  (`NOTICE_LANDSCAPE.FLOOR_UP`), about level with his feet.
 - **The Green Zone's popups** keep clear of the attack banner's titles and of the band's voices
   sideways (`keptPlace`, `bannerTitleBoxes`; tested); the voices keep out of the corners.
 - **Screens on the smallest views**: game over, the briefing and the level end fit the short

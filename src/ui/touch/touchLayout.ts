@@ -71,16 +71,35 @@ export function ghostJoystickAt(w: number, h: number, mirrored: boolean): { x: n
  * The left of the gesture hints' rows and the middle of the first (rows go down 11 px apart, each
  * [mark, word] about HINT_W px wide, HINTS_H for three). Upright: 40 px above the higher of RUN and
  * the action button, at the gesture zone's left, as always. Sideways there is no room above the
- * buttons (the story's notices come down under the short HUD there): the rows go low in the
- * gesture zone, on its inner side (toward the middle of the screen), beside the buttons' arc and
- * ending HINTS_SIDEWAYS_BOTTOM above the bottom, over the switcher, clear of every button; the
- * notices keep above them (NOTICE_LANDSCAPE.FLOOR_UP, ui/story/storyHudLayout.ts).
+ * buttons (the story's notices come down under the short HUD there), and his height is the
+ * fight's: the rows go along the bottom, ending HINTS_SIDEWAYS_BOTTOM above it, at the gesture
+ * zone's inner side (toward the middle of the screen), moved further in where a button would be
+ * nearer than HINT_CLEAR (PEE or the switcher on a tablet held sideways: the rows then start in
+ * the strip between the thumbs' zones, under his feet). The notices keep above the bottom band
+ * (NOTICE_LANDSCAPE.FLOOR_UP, ui/story/storyHudLayout.ts). `l`: the buttons as placed on the
+ * screen (TouchControls' layout: mirrored for the left hand); `zone`: the gesture zone, the same.
  */
 export function gestureHintsAt(l: ButtonLayout, zone: Zone, view: TouchView, mirrored: boolean): { x: number; y: number } {
   if (!isLandscape(view.w, view.h)) {
     return { x: Math.round(zone.x + 6), y: Math.round(Math.min(l.runY - l.runR, l.barkY - l.barkR) - 40) };
   }
-  return { x: Math.round(mirrored ? zone.x + zone.w - 6 - HINT_W : zone.x + 6), y: Math.round(view.h - HINTS_SIDEWAYS_BOTTOM - HINTS_H + HINT_HALF) };
+  const top = view.h - HINTS_SIDEWAYS_BOTTOM - HINTS_H;
+  // In the right hand's terms (the left hand mirrors it): the rows' left edge, in from the zone's.
+  const rh = (x: number) => (mirrored ? view.w - x : x);
+  let x = (mirrored ? view.w - (zone.x + zone.w) : zone.x) + 6;
+  const buttons: Array<[number, number, number]> = [
+    [rh(l.peeX), l.peeY, l.peeR],
+    [rh(l.barkX), l.barkY, l.barkR],
+    [rh(l.runX), l.runY, l.runR],
+  ];
+  if (l.switchX !== undefined && l.switchY !== undefined && l.switchR !== undefined) buttons.push([rh(l.switchX), l.switchY, l.switchR]);
+  for (const [bx, by, r] of buttons) {
+    // The rows' nearest point to the button.
+    const nx = Math.max(x, Math.min(bx, x + HINT_W));
+    const ny = Math.max(top, Math.min(by, top + HINTS_H));
+    if (Math.hypot(bx - nx, by - ny) < r + HINT_CLEAR) x = Math.min(x, bx - r - HINT_CLEAR - HINT_W);
+  }
+  return { x: Math.round(mirrored ? view.w - x - HINT_W : x), y: Math.round(top + HINT_HALF) };
 }
 
 /** A gesture hint row's width (the mark, its gap and the longest word, SHIELD / SWITCH / ACTION). */
@@ -89,5 +108,7 @@ export const HINT_W = 58;
 const HINT_HALF = 5;
 /** The three hint rows' height: from the first row's top to the third's bottom (rows 11 px apart). */
 export const HINTS_H = 2 * 11 + HINT_HALF * 2;
-/** Sideways: the hint rows end this far above the view's bottom (over the switcher or PEE, beside the buttons' arc). */
-export const HINTS_SIDEWAYS_BOTTOM = 56;
+/** Sideways: the hint rows end this far above the view's bottom (along it, beside the buttons' arc). */
+export const HINTS_SIDEWAYS_BOTTOM = 8;
+/** Sideways: the hint rows keep at least this far from a button's edge (px). */
+const HINT_CLEAR = 7;

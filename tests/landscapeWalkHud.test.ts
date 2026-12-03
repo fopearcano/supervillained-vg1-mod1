@@ -189,12 +189,21 @@ describe('the walks held sideways: thumbs at the outer parts, the middle his', (
           const ghost = ghostJoystickAt(w, h, left);
           const R = INPUT.JOYSTICK_RADIUS + 1;
           expect(ghost.x - R >= jz.x && ghost.x + R <= jz.x + jz.w && ghost.y - R >= jz.y && ghost.y + R <= h, `${where}: the resting joystick`).toBe(true);
-          // The gesture hints (up to three rows): in the gesture zone, clear of every button.
-          const at = gestureHintsAt(l, zones.gesture, view, left);
+          // The gesture hints (up to three rows): along the bottom, under his feet (not beside the
+          // fight), on the screen, clear of every button and of the joystick's zone; in the gesture
+          // zone on a phone, moved in toward the middle where a tablet's PEE or switcher is nearer.
+          // As TouchControls places them: the buttons on the screen, mirrored for the left hand.
+          const placed = left
+            ? { ...l, peeX: w - l.peeX, barkX: w - l.barkX, runX: w - l.runX, switchX: l.switchX === undefined ? undefined : w - l.switchX }
+            : l;
+          const at = gestureHintsAt(placed, zones.gesture, view, left);
           const hints: Rect = { name: 'hints', x: at.x, y: at.y - 5, w: HINT_W, h: HINTS_H };
-          expect(hints.x >= gz.x && hints.x + hints.w <= gz.x + gz.w && hints.y >= gz.y && hints.y + hints.h <= h, `${where}: hints out of the gesture zone`).toBe(true);
+          expect(hints.x >= 0 && hints.x + hints.w <= w && hints.y + hints.h <= h, `${where}: hints off the screen`).toBe(true);
+          expect(apart(hints, jz, 8), `${where}: hints in the joystick's zone`).toBe(true);
+          if (w >= 430) expect(hints.x >= gz.x && hints.x + hints.w <= gz.x + gz.w && hints.y >= gz.y, `${where}: hints out of the gesture zone`).toBe(true);
           for (const { c } of btns) expect(reach(hints, c), `${where}: hints on ${c.name}`).toBeGreaterThan(c.r + 2);
-          // Below every notice of the story's (they end over the hints' floor, under the HUD; above the board's line beside it).
+          expect(hints.y, `${where}: hints beside the fight`).toBeGreaterThanOrEqual(feetY(h) + 30);
+          // Below every notice of the story's (they end over the bottom band, under the HUD; above the board's line beside it).
           expect(hints.y, `${where}: hints where the notices go`).toBeGreaterThanOrEqual(h - NOTICE_LANDSCAPE.FLOOR_UP);
           expect(hints.y + hints.h).toBe(h - HINTS_SIDEWAYS_BOTTOM);
         });
