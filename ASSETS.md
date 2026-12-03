@@ -254,7 +254,13 @@ icons. Story props: `column`, `desk`, `shelf`, `house`, `tent`, `galley`, `rock`
 `sparkle`, `professorFace`, `dogBed` (Zampanò's dog bed under the desk, 1.5 and 8.2: 24 × 14,
 anchor (12, 10), code-drawn in `placeholders/storyArt.ts`, a placeholder to replace with delivered
 art; it took the place of the `rag` of the old 1.5. It is **purple**: the dream makes it the purple
-cushion of Niketas's courtyard, 7.4 and 8.1, so replacement art should keep the colour). Story props are drawn per theme palette
+cushion of Niketas's courtyard, 7.4 and 8.1, so replacement art should keep the colour). The
+errands' things to gather (`content/campaign/chapters/errand.ts`), code-drawn placeholders to
+replace with delivered art: `loaf` (13 × 8) and `waterskin` (11 × 11) on the road and in the camp,
+`biscuit` (ship's biscuit, 10 × 7) and `rope` (a coil, 14 × 8) at sea, `clothCross` (a red cloth
+cross, 11 × 11) and `bolt` (a crossbow bolt, 14 × 6) at Zara, `firewood` (a tied bundle, 16 × 9) in
+the winter camp; anchored at their foot, one variant each, palette-independent like the other
+story items. They bob over the ground like tokens (easier to spot on the big errand stages). Story props are drawn per theme palette
 (like ground tiles), so a file replacement should be neutral or one per theme. Each has `w × h`,
 an anchor and a number of `variants`. To replace one, add
 `file: 'sprites/tree.png'` — a horizontal strip with the variants side by side.

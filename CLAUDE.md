@@ -42,7 +42,7 @@ npm run smoke:greenzone  # the test edition: built, served with real 404s, playe
 npm run playtest     # the autopilot plays the whole campaign for real → report (fails if a sub-level can't be won)
                      # (seeded and stepped: the same options give the same report; --seed N, --seed off, --save f.json)
 npm run playtest -- --skill 0.4 --ending alpha --choice random --from 5.1 --out docs/PLAYTEST.md
-npm run playtest -- --from 3.1 --to 3.4          # one level
+npm run playtest -- --from 3.1 --to 3.4          # one level (with its action time: walks + mini-games)
 npm run lock -- check   # the locks of BLUEPRINT.md: playtest, save and pixel output identical to docs/baselines/
 npm run lock -- check pixels --only title,gz-walk # some captures only (scripts/lockCaptures.mjs)
 npm run lock -- prove   # the harness itself: two runs byte-identical;  npm run lock -- record  rewrites the baselines
@@ -178,8 +178,11 @@ the mini-game controllers and `ButtonPicker` are plain classes holding a `root`.
 - `content/` — the game's data: `campaign/chapters/ch1..ch8.ts` (one file per level: sub-levels
   with `happens`, `source` (chronicle references or ADAPTATION) and a `script()` that returns
   `Step[]`), `campaign/chapters/helpers.ts` (`followLeader`, `lullWalk`, `placeObject`, `sounder`,
-  `walkableNear`), `campaign/{titles, home, types, endings}.ts`, `maps/storyMaps.ts` (story stages +
-  palettes/themes), `levels/` (the Green Zone level data, `level1.ts`, and the registry).
+  `walkableNear`), `campaign/chapters/errand.ts` (`errand()`: each level's long walks on a big stage
+  of their own, period things scattered by a seed and foes to bark off or fight),
+  `campaign/{titles, home, types, endings}.ts`, `maps/storyMaps.ts` (story stages +
+  palettes/themes; `maps/mapRows.ts` what a stage is made of; `maps/errands/levelN.ts` each level's
+  errand stages, spread into `STORY_MAPS`), `levels/` (the Green Zone level data, `level1.ts`, and the registry).
 - `ios/` — Capacitor iOS project (committed; Swift Package Manager). Custom bits:
   `MainViewController.swift` (registers the plugin, screen kept on, no status bar, portrait),
   `AppQuitPlugin.swift` (`openUrl` → Safari; `quit` unavailable, iOS apps do not close),
@@ -203,6 +206,12 @@ server, which reloads the page on every change and breaks the run.
   `mini`, `branch`, `fx`...). A new stage goes in `content/maps/storyMaps.ts` (`STORY_MAPS`: ASCII rows, digits
   are markers). Update `docs/STORY.md`. Run `npm test` (the campaign tests check ids, scripts and
   maps), `npm run smoke -- N.M`, then `npm run playtest -- --from N.1 --to N.9`.
+- **A level's action time**: every level from 2 to 8 played whole must hold the Green Zone walk's
+  action time (walks + mini-games, `--action-min`, 150 s; `npm run playtest` fails under it). A
+  level that loses play gets it back with an errand (`errand()` in
+  `content/campaign/chapters/errand.ts`, inside an existing scene; its stage in
+  `content/maps/errands/levelN.ts`, never by resizing a map of `storyMaps.ts`: the delivered floor
+  designs are laid out per map at its exact size). Then `npm run playtest -- --from N.1 --to N.9`.
 - **A walk objective or a mechanic inside a walk**: an option of `walk()` (`story/walk/walkStep.ts`:
   `goal`, `pickups`, `need`, `survive`, `pace`, `fight`, `onAction`, `onUpdate`...). If the
   autopilot cannot infer it from `goal`/`pickups`, add a `pilot` hint, or the playtest will fail.

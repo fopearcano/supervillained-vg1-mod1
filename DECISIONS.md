@@ -2034,3 +2034,38 @@ Two claims were rejected: SKIP SCENE (a development aid) keeping what was done i
   him, so they make no sound until the NOW! (whose boom and bark stay). `AMBUSH.VOICE_VOLUME` is
   gone with the sound it set.
 
+## Every level holds the Green Zone walk's action time: errands (the owner)
+
+The owner asked that every level have at least as much action (gathering, barking off bullies)
+as the Green Zone walk, two to three minutes of play (SPEC.md), per level, with period things
+and opponents. Measured with the autopilot, levels 2 to 8 had 18 to 98 s of walks and
+mini-games each.
+
+- **The measure.** A step that is play (`Step.play`: a walk, a mini-game) counts its seconds in
+  the scene's metrics (`walkTime`, `miniTime`); lines, cards and waits do not. The playtest
+  report has per-scene walk and mini-game seconds and a table per level, and fails when a level
+  played whole has under `--action-min` seconds (150, the Green Zone walk's two and a half
+  minutes; `--action-min 0` turns the check off). Level 1 is not checked: it holds the walk
+  itself, which the autopilot does not play. The autopilot walks (it runs only from danger), so a
+  person who runs part of the way is about as fast; the levels aim at 165 s and more.
+- **The errand** (`content/campaign/chapters/errand.ts`): a walk on a big stage of its own, with
+  period things to gather and foes who wait where they stand and come at him when he is near
+  (the fight rules of `story/walk/combat.ts`). Things lie where the script says or are scattered
+  by the errand's seed: each the best of `STORY.ERRAND.CANDIDATES` random free tiles (the
+  farthest from those placed), reachable, never within `START_CLEAR` tiles of the start: the same
+  places every time (the locks). It ends when `need` things are gathered and every foe is routed.
+- **Long walks** got three options: `restartHere` (knocked down or caught, he gets up where he
+  fell, not back at the start of a 56-tile stage), `FightDef.keepRouted` (a knock-down brings
+  back only the foes still standing) and `counter` (the count after the objective, "... - FOOD
+  3/40"). The walk's pointer goes to the nearest foe still standing once everything is gathered.
+- **New stages, not bigger old ones.** The delivered floor designs are laid out per map at its
+  exact size, so growing a scene's map would throw its floor art away: each errand has its own
+  stage, in one file per level (`content/maps/errands/levelN.ts`, spread into `STORY_MAPS`;
+  `mapRows.ts` holds what a map is made of, so these files do not import `storyMaps.ts`). An
+  errand happens inside an existing scene (no new scene ids: saves are unchanged).
+- **Level 2**: the crowd's alms on the tournament field after Fulk's sermon (2.2, bark only: four
+  cutpurses; a BARK card first, since 2.3's comes later) and bread and water from the farms on
+  the road south for Pierre's men (2.3: Jack, three lads and five farm dogs). 36 s of action
+  before, 202 s after. Levels 3 to 8: below, as each was done.
+- Everything in the errands is adaptation and marked so in the scenes' sources and STORY.md.
+
