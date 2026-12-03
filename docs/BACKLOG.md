@@ -39,8 +39,13 @@ the spot against walls, the facing flicker, the sideways view.
    the owner's numbers now (played on a phone); a treat's worth (6 of the bar) was kept as it was.
 3. **Level 1 scene fixes, after the owner's rewrite of the story** (the owner: later, once the
    story has been redeveloped): 1.1's bucket starts down then lifts at once
-   (`ch1.ts`, stillT starts at 0); the lecture lines in 1.2 and 2.3 go by while the leader walks (the
-   leader should pause); a `guide` walk option for 1.3's hedge gap and the lull walks (2.2, 3.3, 7.8).
+   (`ch1.ts`, stillT starts at 0); the lecture lines in 2.3 (and the Professor's at the opening of
+   the new 1.2) go by while the leader walks (the leader should pause); a `guide` walk option for
+   1.3's hedge gap and the lull walks (2.2, 3.3, 7.8). 1.2, 1.4 and 1.5 were rewritten by the owner
+   (save version 3, `DECISIONS.md`); still to come from the owner: delivered art for the dog bed
+   (`dogBed`, code-drawn) and a verdict on the dream's hold at the end of 7.9 (fights, +10
+   Supervillained each, until 90): the full playtest with the first choices reaches 7.9 at 95, so
+   it is met only after poor choices.
 4. **Phone UX**: done (the resting joystick, CONTROLS in the Green Zone's pause, confirmations before
    RESTART / SKIP SCENE, and, on the owner's word, before QUIT TO TITLE and RETRY too).
 5. **After the owner's Green Zone tuning** (`DECISIONS.md`): arcs, circles and the diamond of 5 can
@@ -91,13 +96,13 @@ new save version with a migration and its test (see "Saves" in `CLAUDE.md`).
 Announced by the owner, to come: the story and the dialogue rewritten, the gameplay and the level
 design improved, starting from Level 1, which defines Zampanò (bullied by Bagnaskiz's band, filled
 with history by the Professor, his human dad, and hopeless with girls). **Santina's part (1.4)
-is to be changed.** The Green Zone walk got the band's ambush and more treats first (see
+has been changed** (Gomona and Menomale, the ball he runs off with; save version 3). The Green Zone walk got the band's ambush and more treats first (see
 `DECISIONS.md`).
 
 **Who wears armour, and where.** The owner's decision: in the dream (levels 2-7) the cast wear
 their armour throughout, on the stage and in the dialogue portraits: Sbrimbrulòn, Confusione,
 Jack, Watson (a Venetian sailor, 4.1, 4.2, 7.4) and Santina (a woman on the walls of
-Constantinople, 7.3), whatever the script names (`dreamCostume` in `campaign/state.ts`); plain on
+Constantinople, 7.3), whatever the script names (`dreamCostume` in `systems/campaign/costumes.ts`); plain on
 the lawn and in the study. Bagnaskiz keeps his dream faces (the marshal, the emperors) until his
 announced redesign. For the story rewrite: the armour carries a crusader's red cross, also on
 Watson the Venetian and Santina the Greek woman; and in 2.3 Jack, who wants the armourer's things,

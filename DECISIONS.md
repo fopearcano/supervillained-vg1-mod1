@@ -1954,3 +1954,50 @@ Known approximations, left for the owner's verdict on a phone:
 - At the top of a map the corners can show the void beyond the map's edge sooner than flat.
 - The shader runs on every pixel of the ground at every frame; check the frame rate on a slow
   phone before keeping it (`docs/BACKLOG.md`).
+
+## Level 1 rewritten, the meters renamed, and the dream's exit (the owner; save version 3)
+
+The owner rewrote three scenes of Level 1, renamed two meters and the book, and set a rule for
+leaving the dream. `docs/STORY.md` (Level 1, the systems, the version 2 → 3 table) and
+`docs/STORY-SOURCES.md` (the 1.2 sources, the migration) are updated with it.
+
+- **1.2 What a knight is made of**: the Professor rehearses "before the Fourth Crusade, what was
+  a knight?" and Zampanò acts out each lesson under the desk: courage (a pace walk to the dark
+  corner: go on, even trembling), a great heart (a race with Confusione, like the blind Doge put
+  ashore first), wisdom (ask whether a jump is prudent), self-respect (stand up straight in the
+  bookcase glass: a poor knight is still a knight), honour (Jack's gate, not turning back). Each
+  is a line in the Wonders Book (THE KNIGHT'S LESSONS, the book's `shards`, formerly the lecture
+  scraps) and Supervillained +3 (`STORY.LESSONS`). The Professor's lines paraphrase episodes
+  Barbero tells in the repository transcript (`barbero - 4a crociata.txt`); nothing is quoted, and
+  "love for yourself" (self-respect) is marked as the game's reading, since no Barbero source
+  teaches it. Research notes, with what was verified and what was not: STORY-SOURCES.md, "1.2".
+- **1.4 Santina's ball**: Santina is a nihilist nerd; Gomona (a rich, fat Pomeranian) and her
+  "slave" friend Menomale (a thin, hysterical-depressed Chinese crested) have stolen her red ball
+  and play keep-away with it. BARK them off (Gomona three barks, Menomale one, `STORY.BULLIES`;
+  each runs off down the lane; Supervillained +5, flag `bulliesRouted`), pick up the ball, bring it
+  to her gate, and there he cannot resist it: "SORRY! I CAN'T STOP IT!!", and he runs off with it
+  (`santinaBall: 'ranOff'`). The two bullies are the owner's delivered animations (12 actions,
+  eight directions, `public/sprites/gomona*.png`, `menomale*.png`); reality only, no armour.
+- **1.5 His own bed**: no rag cross. Home with the ball in his mouth, tired, he walks (no running)
+  to his dog bed under the desk (`dogBed`, a code-drawn placeholder), puts the ball in it and
+  curls up; the dream starts after the last card. The ability `cross` is gone; the dream dresses
+  him itself (the mail from 2.1, `dreamSkin()`); COUCH shows MAIL once a dream scene is done.
+- **Santina later**: on the walls (7.3) only "something about a red ball" reaches him; in 8.2 he
+  wakes in his bed with the ball (no armour, no rag); in 8.4 she had "accepted its loss", he
+  pushes it through the bars and does not run, and if he barked them off in 1.4, Gomona and
+  Menomale come down the lane, see him and run.
+- **Renamed**: COMMOZIONE → SENTIMENT, SUPERVILLAIN → SUPERVILLAINED, the MERAVIGLIA BOOK → the
+  WONDERS BOOK (code: `MeterKey` `sentiment` / `supervillained`, `fadeSentiment`,
+  `STORY.SENTIMENT_FADE`; the item THE WONDERS BOOK).
+- **Supervillained full only after the dream, 90 to leave it**: in the dream it stops at 99
+  (`supervillainedCap`: 100 once 7.9 is done; a cap never takes away what he has). At the end of
+  7.9, short of 90 (`canLeaveDream`), the dream holds him: a card, three foes from faces it has
+  used, a fight (`walk({ fight })`), +10 (`STORY.SUPERVILLAINED.TRIAL_GAIN`), and again until he
+  has 90; then JERUSALEM: LOADING… and the wake. The full playtest (skill 0.7, first choices)
+  reaches 7.9 at 95, so no trial runs; a run of poor choices meets one or more.
+- **Save version 3** (`migrateV2`): the meters' keys and the book item renamed; 1.2, 1.4 and 1.5
+  played again (their completions, the `santinaBall` flag, the old scraps and remembered lines and
+  the `cross` ability removed: `replayLevel1`, which also runs after `migrateV1`); Supervillained
+  above 99 brought back to 99 if 7.9 is not done; the version-2 save kept aside
+  (`story-v2-backup`); a one-time notice, LEVEL 1 HAS BEEN REWRITTEN, when one of them had been
+  played. Tested with a realistic version-2 save (`tests/campaign.test.ts`).

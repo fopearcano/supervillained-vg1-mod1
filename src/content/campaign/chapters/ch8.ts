@@ -9,6 +9,7 @@ import { move } from '../../../story/steps/stage';
 import type { StoryScene } from '../../../story/engine/storyScene';
 import { walk, type Pickup } from '../../../story/walk/walkStep';
 import { C } from '../../../ui/widgets/retro';
+import { STORY } from '../../../config';
 import { homeObject } from '../home';
 import { graceTier } from '../../../systems/campaign/rules';
 import { CHAPTER_TITLES } from '../titles';
@@ -48,8 +49,8 @@ export const CH8: ChapterDef = {
       id: '8.1',
       title: 'Falling to pieces',
       happens:
-        'THE HELMET, THE WALLS AND THE PURPLE CUSHION OF THE COURTYARD BREAK INTO SCRAPS. HIS LEGS DO NOT DO WHAT HE TELLS THEM. FOLLOW THE KNOCKING AND THE SMELL OF HIS OWN CUSHION TO THE FAMILIAR CHAIR LEG. MOVEMENT STEADIES AS THE STUDY FLOOR RETURNS. JERUSALEM, ALWAYS ONE STEP AWAY, NEVER COMES INTO REACH.',
-      source: 'DREAM EXIT (ADAPTATION): BOARD, THE FINAL SHATTERING (11:55:10). THE KNOCK IS THE STUDY RADIATOR, THE PURPLE IS HIS CUSHION; WAKING CONTINUES THE DREAM IN THE BODY. NOTHING HISTORICAL IS CLAIMED.',
+        'THE HELMET, THE WALLS AND THE PURPLE CUSHION OF THE COURTYARD BREAK INTO SCRAPS. HIS LEGS DO NOT DO WHAT HE TELLS THEM. FOLLOW THE KNOCKING AND THE SMELL OF HIS OWN BED TO THE FAMILIAR CHAIR LEG. MOVEMENT STEADIES AS THE STUDY FLOOR RETURNS. JERUSALEM, ALWAYS ONE STEP AWAY, NEVER COMES INTO REACH.',
+      source: 'DREAM EXIT (ADAPTATION): BOARD, THE FINAL SHATTERING (11:55:10). THE KNOCK IS THE STUDY RADIATOR, THE PURPLE CUSHION IS HIS DOG BED; WAKING CONTINUES THE DREAM IN THE BODY. NOTHING HISTORICAL IS CLAIMED.',
       script: () => {
         const knock = sounder('KNOCK.', C.yellow, 1.3);
         let smellT = 0;
@@ -68,7 +69,7 @@ export const CH8: ChapterDef = {
           sound('glitch'),
           card('FALLING TO PIECES', 'THE HELMET, THE WALLS AND THE PURPLE CUSHION BREAK INTO SCRAPS', { color: '#b070ff', seconds: 2.2, flash: true }),
           walk({
-            objective: 'FOLLOW THE KNOCKING AND THE SMELL OF THE CUSHION',
+            objective: 'FOLLOW THE KNOCKING AND THE SMELL OF HIS BED',
             goal: { reach: 'E', label: 'THE CHAIR LEG' },
             scramble: true,
             onUpdate: (ctx, _w, dt) => {
@@ -96,7 +97,7 @@ export const CH8: ChapterDef = {
       id: '8.2',
       title: 'What he can tell',
       happens:
-        'UNDER THE DESK THE ARMOUR IS A RAG AGAIN, AND NOTHING CAME BACK WITH HIM. LOOK AROUND THE STUDY: THE CHAIR LEG, THE LAMPSHADE, THE RUG AND THE DESK LAMP ARE ONLY THEMSELVES, UNLESS HE SAW WHAT THE DREAM MADE OF THEM. CONFUSIONE WANTS THE STORY FROM THE BEGINNING. TELL THE OATH THE WAY IT HAPPENED, THEN LEAVE ONE DRAWING UNDER THE DESK.',
+        'UNDER THE DESK THERE IS NO ARMOUR: ONLY HIS BED, WITH THE RED BALL IN IT. NOTHING CAME BACK WITH HIM. LOOK AROUND THE STUDY: THE CHAIR LEG, THE LAMPSHADE, THE RUG AND THE DESK LAMP ARE ONLY THEMSELVES, UNLESS HE SAW WHAT THE DREAM MADE OF THEM. CONFUSIONE WANTS THE STORY FROM THE BEGINNING. TELL THE OATH THE WAY IT HAPPENED, THEN LEAVE ONE DRAWING UNDER THE DESK.',
       source:
         "ADAPTATION, REPLACING THE OLD RELIC ALTAR AND CHAPEL: ORDINARY OBJECTS, MEMORIES AND A DRAWING; NOTHING MEDIEVAL IS BROUGHT INTO REALITY. THE WONDERS BOOK'S MARVELS MAP TO THE STUDY'S OBJECTS (CAMPAIGN/HOME.TS). CLARI 120: HIS CLAIM TO HAVE TOLD 'THE STRICT TRUTH'.",
       script: () => [
@@ -106,8 +107,7 @@ export const CH8: ChapterDef = {
           ctx.addActor('conf', 'confusione', '5', { kind: 'idle', face: 'player' });
         }),
         shake(2),
-        card('UNDER THE DESK', 'THE ARMOUR IS A RAG AGAIN. NOTHING CAME BACK WITH HIM, EXCEPT THE STORY.', { color: '#f0d8a0', seconds: 2.4 }),
-        fx({ item: 'THE RAG CROSS' }),
+        card('UNDER THE DESK', 'HIS BED, AND THE RED BALL IN IT. NO ARMOUR. NOTHING CAME BACK WITH HIM, EXCEPT THE STORY.', { color: '#f0d8a0', seconds: 2.4 }),
         call((ctx) => {
           // The study's own objects: each is a marvel's furniture only if he saw that marvel.
           const book = ctx.state.book;
@@ -253,8 +253,8 @@ export const CH8: ChapterDef = {
       id: '8.4',
       title: "At Santina's gate, again",
       happens:
-        "BACK AT THE GATE WITH THE RED BALL HE RAN OFF WITH IN 1.4, ZAMPANO TAKES UP HIS BEST KNIGHTLY POSE. SANTINA, WHO BELIEVES IN NOTHING, ASKS HOW HIS DAY WENT, AND THIS TIME HE STAYS TO TELL HER, ALL THE WAY TO THE LADIES ON THE WALLS WHO THOUGHT HE LOOKED LIKE AN ANGEL. SHE ASKS WHO HEARD THEM. THEN PUSH THE BALL THROUGH THE BARS WITH YOUR NOSE. THIS TIME HE DOES NOT RUN.",
-      source: 'ORIGINAL GREENZONE SCENE, ANSWERING 1.4: SHE ONLY EVER WANTED THE BALL, AND THIS TIME HE GIVES IT BACK. HIS STORY OF THE WOMEN ON THE WALLS IS HIS VERSION OF CLARI 47; WHAT SHE THINKS STAYS HER OWN.',
+        "BACK AT THE GATE WITH THE RED BALL HE RAN OFF WITH IN 1.4, ZAMPANO TAKES UP HIS BEST KNIGHTLY POSE. SANTINA, WHO BELIEVES IN NOTHING, ASKS HOW HIS DAY WENT, AND THIS TIME HE STAYS TO TELL HER, ALL THE WAY TO THE LADIES ON THE WALLS WHO THOUGHT HE LOOKED LIKE AN ANGEL. SHE ASKS WHO HEARD THEM. THEN PUSH THE BALL THROUGH THE BARS WITH YOUR NOSE. THIS TIME HE DOES NOT RUN, AND IF HE BARKED THEM OFF IN 1.4, GOMONA AND MENOMALE TURN BACK AT THE SIGHT OF HIM.",
+      source: 'ORIGINAL GREENZONE SCENE, ANSWERING 1.4: SHE ONLY EVER WANTED THE BALL, AND THIS TIME HE GIVES IT BACK (THE RETURN OF THE TWO BULLIES: ADAPTATION). HIS STORY OF THE WOMEN ON THE WALLS IS HIS VERSION OF CLARI 47; WHAT SHE THINKS STAYS HER OWN.',
       script: () => {
         let ball: PropEntity | null = null;
         return [
@@ -293,6 +293,21 @@ export const CH8: ChapterDef = {
           say('santina', 'THANK YOU, ZAMPANO.'),
           say('zampano', '(HE STRAIGHTENS UP. IT WAS QUITE A PUSH. AND HE DID NOT RUN.)'),
           branch((s) => s.flags.santinaBall === 'ranOff', [say('santina', 'YOU DID NOT RUN OFF WITH IT THIS TIME. STATISTICALLY, THAT IS ALMOST A MEANING.')]),
+          // Gomona and Menomale come back down the lane, see who is at the gate, and remember the bark (1.4).
+          branch((s) => s.flags.bulliesRouted === true, [
+            call((ctx) => {
+              ctx.addActor('gomona', 'gomona', { x: 13.5, y: 3.5 }, { kind: 'goto', to: { x: 16.2, y: 3.5 }, speed: STORY.BULLIES.WANDER_SPEED });
+              ctx.addActor('menomale', 'menomale', { x: 12.6, y: 4.2 }, { kind: 'goto', to: { x: 15.2, y: 4.2 }, speed: STORY.BULLIES.WANDER_SPEED });
+            }),
+            wait(1.4),
+            say('gomona', 'UGH. THE BARKER.'),
+            say('menomale', "IT'S HIM. IT'S HIM AGAIN. I CAN'T. GOMONA, I CAN'T."),
+            call((ctx) => {
+              ctx.actor('gomona').setBehavior({ kind: 'goto', to: { x: 1.5, y: 3.5 }, speed: STORY.BULLIES.FLEE_SPEED, run: true });
+              ctx.actor('menomale').setBehavior({ kind: 'goto', to: { x: 1.5, y: 4.4 }, speed: STORY.BULLIES.FLEE_SPEED, run: true });
+            }),
+            say('santina', 'THEY HAVE NOT COME NEAR THE GATE SINCE THIS MORNING. I HAVE BEEN BORED. IT WAS NICE.'),
+          ]),
           say('santina', 'AND WHO TOLD YOU THEY SAID THAT?'),
           call((ctx) => {
             ctx.addActor('dog', 'crowdC', { x: 9.5, y: 3.5 }, { kind: 'goto', to: { x: 12.6, y: 3.5 }, speed: 1.6 });

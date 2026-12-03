@@ -9,10 +9,13 @@ editions, what is attested and what is invented, and how old saves are migrated:
 
 Zampanò is a small Maltese dog in a neighborhood where every other dog can walk straight to the
 water bowl and he cannot. Bagnaskiz, the pug, takes a toll at the bowl; Jack mimics him; Watson
-drags the bowl out of reach; Santina only wants her ball back. His father, the Professor, is a
-medieval historian rehearsing a lecture on the Fourth Crusade.
+drags the bowl out of reach. Santina, a nerd who believes in nothing, has had her ball stolen by
+Gomona, a rich, fat Pomeranian, and her thin, hysterical shadow Menomale. His father, the
+Professor, is a medieval historian rehearsing a lecture on the Fourth Crusade: before the
+crusade, what was a knight? Under the desk, Zampanò takes every word personally.
 
-Zampanò falls asleep under the Professor's desk with a rag cross on his back and dreams **one
+Tired of the runs and the bullies, Zampanò falls asleep in his own dog bed under the
+Professor's desk, with Santina's ball (which he could not help running off with), and dreams **one
 story: the Fourth Crusade, 1202–1204**, from the preaching in Champagne to the sack of
 Constantinople. He dreams it from the position of **Robert de Clari, a minor knight of Picardy**:
 a man who signs up, is counted, is told little, follows his lord, sees marvels, gets the coarse
@@ -24,7 +27,8 @@ the sack as grief. The three accounts are kept distinct and are allowed to disag
 
 The dream does not make Zampanò a hero of history. It makes him a small knight who learns how
 little a small knight decides, what a promise costs, and that the most honest thing he can bring
-home is a story told at his real size. He wakes *supervillained*: with character. On the lawn he
+home is a story told at his real size. He wakes *supervillained*: with character (the dream
+does not let him go before he has enough of it: 90 or more). On the lawn he
 walks the direct path to the bowl beside his friends, and Bagnaskiz steps aside.
 
 Two things never happen: nothing physical comes back from the dream, and no other crusade or
@@ -42,7 +46,9 @@ strangled January 1204) and Alexios V Mourtzouphlos (who takes the throne in 120
 | Bagnaskiz | the marshal, Geoffroi de Villehardouin; also the faces of Alexios III and Alexios V | "The dream runs out of faces": the bully gets every crown. |
 | Watson | a Venetian sailor; a companion in the city | Still says "MAN". In armour throughout the dream, like the rest of the cast (4.1, 4.2, 7.4). |
 | Jack | the lad who wants the helmet on the road (2.3), rumours on deck, the dice at Zara, crossed fingers at the oath, the looter in 7.8 | The camp's worst impulses; invented. In arms throughout the dream, already on the road (2.3) (the owner's decision). |
-| Santina | a woman on the walls (7.3) | Her words are lost in the wind; answered at her gate (8.4). In armour on the walls, like the rest of the cast in the dream. |
+| Santina | a woman on the walls (7.3) | A nihilist nerd: books, glasses, nothing means anything. Her ball is stolen in 1.4; on the walls only "something about a red ball" reaches him through the wind; answered at her gate (8.4). In armour on the walls, like the rest of the cast in the dream. |
+| Gomona | — | A Pomeranian, rich, fat and a bully ("MY DADDY BOUGHT HALF THIS LANE"); steals Santina's ball (1.4), takes three barks to run; turns back at the sight of him in 8.4. Reality only (the owner's design). |
+| Menomale | — | A Chinese crested, very thin, hysterical and depressed, Gomona's "slave" friend; one bark and she runs (1.4, 8.4). Reality only (the owner's design). |
 | The Professor | himself; asides at the end of each level | Lecture voice: "YOU UNDERSTAND". |
 | — | the Doge Enrico Dandolo, "an old, blind, very shrewd dog" | |
 | — | Niketas Choniates, as himself | No lawn face: "the dream has no face to lend him". |
@@ -50,25 +56,33 @@ strangled January 1204) and Alexios V Mourtzouphlos (who takes the throne in 120
 
 ## Systems, as the story uses them
 
-- **Commozione** (being moved): filled by wonder, weeping and caring; fades a little at the start
-  of every dream scene (levels 2–7); big actions spend it: speaking up at Zara (5.1), sharing the
-  last ration (6.1), calling the pilgrims to their oath (7.8). An unmoved Zampanò cannot act.
-- **Supervillain** (character): rises with nerve, comradeship and kept oaths; at the end it decides
-  whether he can be pushed off the lawn.
+- **Sentiment** (being moved; *Commozione* before save version 3): filled by wonder, weeping and
+  caring; fades a little at the start of every dream scene (levels 2–7); big actions spend it:
+  speaking up at Zara (5.1), sharing the last ration (6.1), calling the pilgrims to their oath
+  (7.8). An unmoved Zampanò cannot act.
+- **Supervillained** (character; *Supervillain* before version 3): what a knight is made of. It
+  starts with the knight's lessons under the desk (1.2) and the barks at Gomona and Menomale
+  (1.4), and rises with nerve, comradeship and kept oaths. **In the dream it stops at 99**: it
+  can be full (100) only once the dream is over (7.9 done). **He cannot leave the dream below
+  90**: at the end of 7.9, short of 90, the dream holds him and sends what he must stand up to
+  (fights, +10 each) until he has 90 (`supervillainedCap`, `canLeaveDream` in
+  `systems/campaign/rules.ts`; the owner's rule). From 90 he cannot be pushed off the lawn.
 - **Grace**: the *forms* he swore to or was given — his vow (2.2), the pope's prohibition at Zara
   (5.1, 5.3), the oath before the assault (7.7), declaring what he picks up (7.9). Breaking a form
   costs Grace even when every authority forgives. It measures observance, not divine favour, and
   shows in how straight he tells the story in 8.2 and in the ending.
 - **Standing**: what the camp and its leaders think of him; dissent costs Standing, not the level.
-- **Meraviglia**, the book of marvels (opened in 3.1): what he looks at with wonder. In 8.2 every
+- **The Wonders Book** (*Meraviglia* before version 3; opened in 3.1): what he looks at with
+  wonder, and the knight's lessons of 1.2. In 8.2 every
   marvel turns out to be furniture of the study that the dream borrowed (`campaign/home.ts`). The
   book's last marvel is **an empty pedestal**: splendour becomes something taken, melted, missing.
-- **Costumes**: the rag cross (1.5, real: he carries it on his back); in the dream it becomes a
-  coat of mail two sizes too big, worn from 2.1 (the helmet that slips is the bucket of 1.1); the
+- **Costumes**: in reality he is only himself (the rag cross of version 2 is gone: he falls asleep
+  in his dog bed); the dream dresses him itself, in a coat of mail two sizes too big, worn from
+  2.1 (the helmet that slips is the bucket of 1.1); the
   arms, a sword and a shield, come at 2.3 (the `knight` mark: sword and shield in fights). The
   vow (2.2) is recorded as the `sermon` mark. The cast wear their armour throughout the dream
   (levels 2–7; the owner's decision): Sbrimbrulòn, Confusione, Jack, Watson and Santina, on the
-  stage and in their dialogue portraits (`dreamCostume` in `campaign/state.ts`); on the lawn and in
+  stage and in their dialogue portraits (`dreamCostume` in `systems/campaign/costumes.ts`); on the lawn and in
   the study (levels 1 and 8) they are plain. Bagnaskiz keeps the faces the dream lends him (the
   marshal, the emperors).
 - **Remembered lines** ("THERE WAS A …, AND IT WAS …"): the dream's grammar, collected in the book.
@@ -94,10 +108,10 @@ references in `STORY-SOURCES.md`); what the dream makes of it. *Adaptation* = in
 |---|---|---|---|
 | 1.0 The Green Zone | The walk in the park (`SPEC.md`): treats, pee, cats, Bagnaskiz. The treats lie here and there in small groups, like Sonic's rings (160; a poop every ~29 eaten, so 5 for all of them). Coins go to the purse. **The band's ambush** (the owner's design): Bagnaskiz, Jack and Watson are out of sight; from a quarter of the way their voices ("HE'S COMING! HE'S COMING!", "GET READY!") come from off-screen, more and more often; when Zampanò reaches the middle a big "NOW!" fills the screen and, in that same moment, they rush in from outside the view, from the sides, barking, frighten him (frozen for a moment), poop all around him and run off. He cleans up with his pee. | — | Reality: the bullying that defines him. |
 | 1.1 A bucket on his head | Wakes from a doze with a sand bucket over his head; walk to the ivy gate in the hedge while it slips over his eyes; Confusione slaps it off ("THE GATE IS RIGHT HERE. GO HOME.") and he goes home through the gate. | — | Reality. The red bucket is drawn upside down on his head: walking pushes it up, standing still or barking it tips down over his eyes and the view narrows to a slit round him (the inside of the bucket). At the slap it tumbles across the lane and lies there. The ivy gate (two stone posts and an arch overgrown with ivy, over the hedge gap) stands there in this scene only; he walks under its arch to end the scene. The bucket plants the helmet of 2.1. Replaces the old premature Jerusalem dream. |
-| 1.2 Under the Professor's desk | Follow the Professor; sniff three lecture scraps; get past Jack at the gates. | The lecture names the three voices and the debt for the fleet. | Reality; the lecture plants the dream's residues. |
-| 1.3 The toll at the bowl | Paw (Supervillain −3) or the direct path; the hedge is always open. Flags `pawOffered`, `longWay`. | — | Reality. The bowl's CLONG becomes Venice's harbour bell. |
-| 1.4 Santina wants her ball back | He performs; she wants the ball. Flag `santinaBall`. | — | Reality; answered in 8.4. |
-| 1.5 A cross of rag | Carry a red rag home; the Professor rehearses "they sewed cloth crosses on their shoulders"; Confusione asks; the rag goes on his back (unlock `cross`). He curls up under the desk. | The cloth cross of those who took the cross (Villehardouin). | Reality. **The sleep boundary**: everything after the last card is dream. Replaces the old Louis IX reenactment. |
+| 1.2 What a knight is made of | The Professor rehearses "before the Fourth Crusade, what was a knight?" and Zampanò acts out each lesson under the desk, each one a line in the Wonders Book (THE KNIGHT'S LESSONS) and Supervillained +3: **courage** (go on to the dark corner while the floor creaks: walking on even trembling, no stopping, no charging, no turning back; the slipper was a slipper), **a great heart** (race Confusione to the desk like the old blind Doge going ashore first: +3 if first, +1 if second; size does not count), **wisdom** (ask whether a jump is prudent: look first or take counsel, +3; jumping gains nothing), **self-respect** (stand up straight in the bookcase glass: a poor knight is still a knight, +3 and Sentiment +2), **honour** (outside, Jack blocks the gap between two garden gates; turning back would be a shame, so go through: +3). | Alessandro Barbero's lecture on the knights of the time (paraphrased; `STORY-SOURCES.md`, "1.2"): fear felt and overcome; prowess and largesse, not size; prudence and counsel; the poor knight's dignity; shame and honour. | Reality; every exercise is adaptation. Loving himself (standing up straight in the glass) is the game's reading, not Barbero's. The lecture still plants the dream's voices. |
+| 1.3 The toll at the bowl | Paw (Supervillained −3) or the direct path; the hedge is always open. Flags `pawOffered`, `longWay`. | — | Reality. The bowl's CLONG becomes Venice's harbour bell. |
+| 1.4 Santina's ball | At Santina's gate Gomona and Menomale play keep-away with her red ball; Santina says it does not matter ("NOTHING MEANS ANYTHING"). BARK them away (Gomona needs three barks, Menomale one; each runs off down the lane; Supervillained +5, flag `bulliesRouted`); pick up the ball and bring it to her gate. Right there he cannot resist it: "SORRY! I CAN'T STOP IT!!" and he runs off with it (flag `santinaBall: ranOff`). | — | Reality (the owner's design). Answered in 8.4. |
+| 1.5 His own bed | Home with the ball in his mouth, tired of the runs and the bullies. The Professor says even knights slept; Confusione asks about the ball: "I WILL GIVE IT BACK. TOMORROW." (Sentiment +3, flag `ballPromise`) or hold it tighter. Walk (no running left in him) to his dog bed under the desk, put the ball in it and curl up. | — | Reality (the owner's design). **The sleep boundary**: everything after the last card is dream. No rag cross: the dream dresses him itself. |
 
 ### Level 2 — On the edge of dreams (1199–1202)
 
@@ -111,7 +125,7 @@ references in `STORY-SOURCES.md`); what the dream makes of it. *Adaptation* = in
 
 | Scene | Play → consequence | Basis | Dream / invention |
 |---|---|---|---|
-| 3.1 Look at those ships | Follow Pierre on the quay; LOOK at the horse transports, the galleys, the great ships (Meraviglia opens); count the empty berths. | Far fewer came than the fleet was built for (Clari; his numbers are a claim). | The bell clangs like the bowl. |
+| 3.1 Look at those ships | Follow Pierre on the quay; LOOK at the horse transports, the galleys, the great ships (the Wonders Book opens); count the empty berths. | Far fewer came than the fleet was built for (Clari; his numbers are a claim). | The bell clangs like the bowl. |
 | 3.2 The price of passage | The marshal explains the treaty (85,000 marks); take the collecting bowl round twice; Clari's count says 36,000 still owed, the marshal's 34,000. Flag `shortfall`. | Villehardouin's treaty and collections; Clari's figures. | Both counts kept, on purpose. |
 | 3.3 The art of weeping | Play the envoys' 1201 plea as the marshal tells it: kneel, wait for quiet, weep; the square answers. Flag `weptWell`. | "The six envoys knelt at the feet of the people, weeping" (Villehardouin). | A recollection, not something Zampanò saw. |
 | 3.4 Nobody leaves the Lido | Follow a bread seller unseen to the council awning; overhear the debt, winter, Hungary, Zara (flag `zaraDeal`); the Doge takes the cross on his cotton hat. | The island, the food threat, Zara, "no one in the army knew this plan, except the leaders" (Clari); the hat (Villehardouin). | Stealth walk is adaptation. |
@@ -128,7 +142,7 @@ references in `STORY-SOURCES.md`); what the dream makes of it. *Adaptation* = in
 
 | Scene | Play → consequence | Basis | Dream / invention |
 |---|---|---|---|
-| 5.1 A small favor for Venice | The abbot of Vaux reads the prohibition; the Doge refuses; carry messages between the two parties, then say one aloud: "We took the cross for Jerusalem" (costs Commozione; Standing −12, Supervillain +5, Grace +4, flag `dissent`) or "the host falls apart unless we help the Doge" (Standing +5). | The abbot of Vaux "on the part of the Pope of Rome" (Villehardouin); Zara's letter from Rome (Clari). | Messenger role is adaptation. |
+| 5.1 A small favor for Venice | The abbot of Vaux reads the prohibition; the Doge refuses; carry messages between the two parties, then say one aloud: "We took the cross for Jerusalem" (costs Sentiment; Standing −12, Supervillained +5, Grace +4, flag `dissent`) or "the host falls apart unless we help the Doge" (Standing +5). | The abbot of Vaux "on the part of the Pope of Rome" (Villehardouin); Zara's letter from Rome (Clari). | Messenger role is adaptation. |
 | 5.2 A cross above the wall | Climb the ladder, steady it for the next; follow one bolt of red cloth to the common pile (flag `clothRoute`). | Siege, surrender, the city divided (Villehardouin). | The cloth prepares 7.9's pile. |
 | 5.3 Whose orders? | Hear what the abbot, the marshal and a Venetian say he owes; tell Aleaume which one he believes (`zaraOwe`: pope Grace +5 / host Standing +4 / debt Grace −3); get Aleaume back to their quarters through the brawl (a fight: bark or shield the brawlers aside; every sword blow that lands costs Grace −1). | The fray between Venetians and pilgrims (Villehardouin, Clari); the pope's prohibition (5.1). | Three speeches, the fight and its Grace cost are adaptation. Replaces the old penitential/Urban II excursus. |
 | 5.4 A letter for Rome | Assemble the barons' account (LetterGame); the absolution comes back in two versions: the marshal's (the pilgrims) and the camp's (everyone, Venetians too). | Villehardouin vs Clari on whom the pope absolved. | No papal words quoted. |
@@ -138,9 +152,9 @@ references in `STORY-SOURCES.md`); what the dream makes of it. *Adaptation* = in
 
 | Scene | Play → consequence | Basis | Dream / invention |
 |---|---|---|---|
-| 6.1 Short rations | Hand out half loaves; a ship leaves for Syria; at the last tent Aleaume has nothing. Share your half loaf (costs Commozione; Supervillain +8, value *Comradeship*, flag `comradeship`) or go to Jack's dice (Standing +4). | Desertions over the winter (Villehardouin); hunger (Clari). | **New setup** read at the breach (7.7). |
+| 6.1 Short rations | Hand out half loaves; a ship leaves for Syria; at the last tent Aleaume has nothing. Share your half loaf (costs Sentiment; Supervillained +8, value *Comradeship*, flag `comradeship`) or go to Jack's dice (Standing +4). | Desertions over the winter (Villehardouin); hunger (Clari). | **New setup** read at the breach (7.7). |
 | 6.2 A prince on credit | Follow the talk from the cook to the council; piece together the offer (RumourGame): 200,000 marks, food, men for Egypt, the Greek church under Rome; only a dozen swear. | Villehardouin's terms; Boniface had met the young man (Clari). | Garbled pieces are adaptation. |
-| 6.3 On their knees at Corfu | Meet the young Alexios; follow Pierre to the camp that wants to stay; the leaders kneel weeping; tell Pierre stay (Standing +6) or Syria (Supervillain +3, Standing −3) (flag `corfu`). The bishops call it a good work; the fleet sails at Pentecost. | Corfu; "Bah! What have we to do in Constantinople?" (Clari); the kneeling chiefs, Michaelmas covenant (Villehardouin). | Zampanò's advice is adaptation; Pierre decides. |
+| 6.3 On their knees at Corfu | Meet the young Alexios; follow Pierre to the camp that wants to stay; the leaders kneel weeping; tell Pierre stay (Standing +6) or Syria (Supervillained +3, Standing −3) (flag `corfu`). The bishops call it a good work; the fleet sails at Pentecost. | Corfu; "Bah! What have we to do in Constantinople?" (Clari); the kneeling chiefs, Michaelmas covenant (Villehardouin). | Zampanò's advice is adaptation; Pierre decides. |
 
 ### Level 7 — Constantinople (June 1203 – April 1204)
 
@@ -148,26 +162,26 @@ references in `STORY-SOURCES.md`); what the dream makes of it. *Adaptation* = in
 |---|---|---|---|
 | 7.1 Looking both ways | LOOK at the walls, the roofs, the domes (three marvels); Niketas watches back; row the young Alexios along the walls — nobody recognises him. | The city watching; the showing of the prince (Clari, Villehardouin). | Niketas has no lawn face. |
 | 7.2 The Doge's banner | 17 July 1203: follow the banner of Saint Mark through the landing; the axe-men come down from the parapet: hold your ground by the banner (a fight, 18 s, shield up) until the Venetians take the towers; carry word that the emperor has come out. | The Doge with the standard; "more than forty people told him"; the Venetians take towers (Villehardouin). | The marshal admits he did not see it. The stand is adaptation. |
-| 7.3 Stay beside Pierre | Alexios III comes out (Bagnaskiz's face); Flanders turns back; hold level with Pierre's shoulder at a walk until Flanders comes round; cooks with pots and pestles; a woman with Santina's face on the walls, her words lost. The emperor turns back; no blow. Value *Physical courage*, flag `vanguard`. | Pierre and Saint-Pol refuse to turn back; pots and pestles; the ladies who thought them angels; Flanders rides up beside them again (Clari 45–48). | The window and Santina's face are adaptation. |
+| 7.3 Stay beside Pierre | Alexios III comes out (Bagnaskiz's face); Flanders turns back; hold level with Pierre's shoulder at a walk until Flanders comes round; cooks with pots and pestles; a woman with Santina's face on the walls, her words lost but for something about a red ball. The emperor turns back; no blow. Value *Physical courage*, flag `vanguard`. | Pierre and Saint-Pol refuse to turn back; pots and pestles; the ladies who thought them angels; Flanders rides up beside them again (Clari 45–48). | The window, Santina's face and the red ball are adaptation. |
 | 7.4 A city to visit | Alexios III has fled; Isaac restored, Alexios IV crowned. Visit with Watson: the Palace of the Lion's Mouth, the bronze Hercules, the carved column, a lamp in Niketas's courtyard (four marvels; flag `visitedCity`). | Clari's palace and pillars; Choniates's Hercules. | **The column**: carved scenes nobody can read yet. |
 | 7.5 Unpaid promises | Carry the chests, lighter each time; the Doge's rebuke; some pilgrims go to burn the mosque, the Greek neighbours defend it, and a fire burns for two days; lead a woman of Niketas's household home along the street you learned (the house has burned). She tells him not to come back. | The unpaid sums; the fire; "division between the Greeks and the Franks" (Villehardouin, Clari); the mosque (Barbero). | Replaces the old Cligès episode. |
 | 7.6 A third Alexios | Walk in with the envoys who carry the defiance, out at the same pace; fire-ships; Mourtzouphlos becomes Alexios V, Alexios IV is strangled. Bagnaskiz again, under a different crown. | Villehardouin's defiance and coup; Clari's version of the deaths. | "The dream runs out of faces." |
 | 7.7 The hole in the wall | Swear the oath: booty declared, no hand on women or clergy (Grace +5, flag `sworn`); Friday fails, mockery; Sunday absolution; Monday, Aleaume goes through the hole on hands and feet — try to hold his foot (TugGame, lost by design). With `comradeship` his voice guides you in; without it, only the rattle of his mail. Mourtzouphlos flees. | Clari 68–79: the agreement, the failed Friday, the breach, Robert holding Aleaume's foot. | The deed is Aleaume's. |
-| 7.8 Whose street was it? | The city taken: LOOK at the Great Church and the Hippodrome; turn the page to Niketas's account; at his doorway Jack drags a girl from the departing household. **In a lull, call the pilgrims to their oath** (costs Commozione; Supervillain +15, Grace +5, Standing −6, value *Kept oaths*, flag `oath: enforced`) **or stand silent** while Niketas calls them himself (`oath: silent`). Either way they let her go. | Clari's "no mischief was done to poor or to rich" against Choniates's sack and grief, side by side; Niketas's flight, the girls with mud on their faces, the girl let go when he recalls the oath (Barbero, after Niketas). | Zampanò's call and Jack are adaptation. **Decides the ending.** |
-| 7.9 The common pile | Pick up the lamp from Niketas's courtyard; declare it (Grace +6, value *An honest share*) or hide it (Grace −8, coins +3; Saint-Pol hangs a knight who kept things back). The Hercules is gone: **an empty pedestal**; the carved column now "says what everyone knew all along". At the pile: gold under guard, coarse silver for poor knights. JERUSALEM: LOADING… never loads. | Clari 81, 92, 98, 105; Villehardouin on things kept back; Choniates on statues melted for coin. | **Meraviglia transformed**: splendour → lost possession. The column is an inscription read after the fact, not a prophecy machine. |
+| 7.8 Whose street was it? | The city taken: LOOK at the Great Church and the Hippodrome; turn the page to Niketas's account; at his doorway Jack drags a girl from the departing household. **In a lull, call the pilgrims to their oath** (costs Sentiment; Supervillained +15, Grace +5, Standing −6, value *Kept oaths*, flag `oath: enforced`) **or stand silent** while Niketas calls them himself (`oath: silent`). Either way they let her go. | Clari's "no mischief was done to poor or to rich" against Choniates's sack and grief, side by side; Niketas's flight, the girls with mud on their faces, the girl let go when he recalls the oath (Barbero, after Niketas). | Zampanò's call and Jack are adaptation. **Decides the ending.** |
+| 7.9 The common pile | Pick up the lamp from Niketas's courtyard; declare it (Grace +6, value *An honest share*) or hide it (Grace −8, coins +3; Saint-Pol hangs a knight who kept things back). The Hercules is gone: **an empty pedestal**; the carved column now "says what everyone knew all along". At the pile: gold under guard, coarse silver for poor knights. **The dream's hold**: short of Supervillained 90 the dream will not let him go, and sends trials (fights against faces it has used: Jack and two knights, Bagnaskiz as the emperor with two Varangians, Watson, Jack and a knight; +10 each) until he has 90. JERUSALEM: LOADING… never loads. | Clari 81, 92, 98, 105; Villehardouin on things kept back; Choniates on statues melted for coin. | **The Wonders Book transformed**: splendour → lost possession. The column is an inscription read after the fact, not a prophecy machine. The hold is adaptation (the owner's rule). |
 
 ### Level 8 — Back to the Greenzone
 
 | Scene | Play → consequence | Basis | Dream / invention |
 |---|---|---|---|
-| 8.1 Falling to pieces | Scrambled legs; follow the knock and the smell of his cushion to the chair leg; Jerusalem moves away. | — | Waking continues the dream in the body. |
-| 8.2 What he can tell | The armour is a rag again; nothing came back. LOOK at the study: chair leg, lampshade, rug, desk lamp are what the dream made of them only if he saw those marvels. Tell the oath as it happened (his words, or Niketas's); the lamp, if he kept or declared it; leave one drawing (ships / city / an empty pedestal / the bowl — locked unless he saw it). Grace sets how straight he tells it (`tellingTier`). | Clari swears he told "the strict truth". | Replaces the old relic altar and chapel: no medieval object enters reality. |
+| 8.1 Falling to pieces | Scrambled legs; follow the knock and the smell of his bed (the purple cushion of the courtyard) to the chair leg; Jerusalem moves away. | — | Waking continues the dream in the body. |
+| 8.2 What he can tell | No armour: only his bed, with the red ball in it; nothing came back. LOOK at the study: chair leg, lampshade, rug, desk lamp are what the dream made of them only if he saw those marvels. Tell the oath as it happened (his words, or Niketas's); the lamp, if he kept or declared it; leave one drawing (ships / city / an empty pedestal / the bowl — locked unless he saw it). Grace sets how straight he tells it (`tellingTier`). | Clari swears he told "the strict truth". | Replaces the old relic altar and chapel: no medieval object enters reality. |
 | 8.3 The vanguard of the lawn | Walk the direct path to the bowl at a walk; Sbrimbrulòn and Confusione fall in beside him and wait if he flinches; Bagnaskiz steps aside; drink and leave the bowl where any dog can reach it. Value *Resistance*. | — | Pierre's walk (7.3) on the lawn. YOU HAVE BEEN SUPERVILLAINED. |
-| 8.4 At Santina's gate, again | He tells her his day, up to the ladies on the walls; she asks who heard them. Push the ball through the bars. "Thank you, Zampanò." | His story of the ladies is his version of Clari 47. | Her question stays unanswered. |
+| 8.4 At Santina's gate, again | Back at the gate with the ball he ran off with ("I HAD ACCEPTED ITS LOSS"). He tells her his day, up to the ladies on the walls; she asks who heard them. Push the ball through the bars; this time he does not run. "Thank you, Zampanò" (and, if he ran off in 1.4: "STATISTICALLY, THAT IS ALMOST A MEANING"). If he barked them off in 1.4, Gomona and Menomale come down the lane, see him and run. | His story of the ladies is his version of Clari 47. | Her question stays unanswered. The bullies' return is adaptation. |
 
 ## Endings
 
-Decided only by 7.8 (`ending()` in `campaign/state.ts`); Grace and Standing add a line each.
+Decided only by 7.8 (`ending()` in `systems/campaign/rules.ts`); Grace and Standing add a line each.
 
 - **THE KNIGHT** (`oath: enforced`): he called the pilgrims to their oath in his own words and tells
   it that way under the desk. Not a hero: a small knight who said one true thing at the right
@@ -178,13 +192,30 @@ Decided only by 7.8 (`ending()` in `campaign/state.ts`); Grace and Standing add 
 
 In both, Bagnaskiz steps aside on the lawn and the lane stays open.
 
+## Old → new (save version 2 → 3)
+
+Level 1 rewritten by the owner, and the meters and the book renamed. `migrateV2`
+(`core/state/campaignSave.ts`) keeps everything else; the save before it is kept aside
+(`story-v2-backup`) and a one-time notice says what changed.
+
+| Old | Now |
+|---|---|
+| 1.2 Under the Professor's desk (three lecture scraps, Jack at the gates) | 1.2 What a knight is made of (the knight's lessons). Played again. |
+| 1.4 Santina wants her ball back (he performs; she wants the ball) | 1.4 Santina's ball (Gomona and Menomale; he runs off with it). Played again. |
+| 1.5 A cross of rag (unlock `cross`) | 1.5 His own bed (no rag; the dream dresses him itself). Played again; the `cross` ability is dropped. |
+| Commozione, Supervillain | Sentiment, Supervillained (same values). Supervillained above 99 is brought back to 99 if the dream is not over (7.9 not done). |
+| Meraviglia, the book of marvels (the item *MERAVIGLIA, THE BOOK OF MARVELS*) | The Wonders Book (the item *THE WONDERS BOOK*). |
+| Lecture scraps (1.2) | The knight's lessons (1.2); the old scraps are removed with the scene. |
+
+A version 1 save is migrated to version 2 first (below), then to version 3.
+
 ## Old → new (save version 1 → 2)
 
 | Old scene | Now |
 |---|---|
 | 1.0, 1.2, 1.3, 1.4 | Kept (same meaning; saves keep them). |
 | 1.1 One step from Jerusalem | 1.1 A bucket on his head (reality); the Jerusalem image moved to 2.1 (dream). |
-| 1.5 Taking the cross (Louis IX reenactment) | 1.5 A cross of rag (the sleep boundary). |
+| 1.5 Taking the cross (Louis IX reenactment) | 1.5 A cross of rag (the sleep boundary); since version 3, 1.5 His own bed. |
 | 2.1 Three beasts (Dante), 2.2 The falcon and the suitcase (Charles VI), 2.3 The preacher's bees (Leutard), 2.4 Who sent this dream?, 2.5 Fortune's hands (Christine de Pizan) | Removed. Level 2 is now 2.1 One step from Jerusalem, 2.2 Names on a list (Fulk, from old 2.3's preacher), 2.3 A coat of mail too big (the knight unlock, relocated). |
 | 3.1–3.4 | Kept, rewritten (3.3 is the marshal's recollection). |
 | 4.1 | Kept. |

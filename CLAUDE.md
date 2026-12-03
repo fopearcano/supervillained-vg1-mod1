@@ -9,8 +9,8 @@ and save migration: `docs/STORY-SOURCES.md`); it wins over the PDFs where they d
 - **1.0 The Green Zone** (`SPEC.md`, the former "arcade"): Zampanò, a Maltese dog, walks through a
   park: eat treats, pee to clean, avoid pollution, bark at the bully pug. It is the first scene
   of Level 1, played by `core/flow/greenZone/greenZoneScene.ts` (`SubLevelDef.greenZone`), not by a story script.
-- Then the rest of Level 1 (reality: the bucket, the lecture, the bowl, Santina's ball, the rag
-  cross; he falls asleep under the Professor's desk at the end of 1.5), the Fourth-Crusade dream
+- Then the rest of Level 1 (reality: the bucket, the knight's lessons of the Professor's lecture,
+  the bowl, Santina's ball and the two bullies; he falls asleep in his dog bed under the desk at the end of 1.5), the Fourth-Crusade dream
   (levels 2–7: Champagne, Venice, the sea, Zara, the winter, Constantinople 1203–1204, with
   Villehardouin as the marshal and Niketas Choniates as the city's voice) and the return
   (level 8): dialogue, dream walks, mini-games and two endings (THE KNIGHT / THE WITNESS, decided
@@ -84,7 +84,7 @@ the mini-game controllers and `ButtonPicker` are plain classes holding a `root`.
   (`tests/greenZoneEdition.test.ts` checks them, and that its entry reaches no story module).
 - `config/` — **every tuning number**, one file per domain behind `config/index.ts` (import from
   `'../config'`; `tests/configLock.test.ts` keeps every value as it was): speeds, timers, radii,
-  scores, thresholds; `STORY` (config/story.ts) for the campaign: walks, mini-games, Commozione
+  scores, thresholds; `STORY` (config/story.ts) for the campaign: walks, mini-games, Sentiment
   costs, companion thresholds, Grace tiers, text speeds, autopilot. Never hardcode gameplay numbers
   elsewhere (per-scene values in chapter scripts are level data). The palette `C` is config/colors.ts.
   `config/dev.ts`: development aids to switch off for the release (`DEV.SKIP_SCENE`).
@@ -144,7 +144,7 @@ the mini-game controllers and `ButtonPicker` are plain classes holding a `root`.
   SHIELD rules; numbers in `COMBAT`), `player/stride.ts` (his legs, facing and look-ahead from his
   actual motion), `story/` (`dialogueGestures.ts`, `visorSlit.ts`,
   `headGearPose.ts`, `goalPointer.ts`: where the walk's goal pointer and name go), `campaign/` (`model.ts` the campaign state, version 2; `rules.ts` meters,
-  costs, `fadeCommozione`, `graceTier`, the ending; `costumes.ts`; `progression.ts` the saved story
+  costs, `fadeSentiment`, `graceTier`, the ending; `costumes.ts`; `progression.ts` the saved story
   at a glance for COUCH).
 - `entities/` — `entity.ts` (`Entity extends Container`: grid position, interpolation, `cullBox`,
   `sync(alpha)`; `CharacterAnimator`), `zampano.ts`, `actor.ts` (scripted characters:
@@ -163,7 +163,7 @@ the mini-game controllers and `ButtonPicker` are plain classes holding a `root`.
   `minigames/` (the mini-game views), `screens/` (one file per scene: title/, options, controls,
   pause, briefing, level end, game over, confirm, goodbye, couch, glossary (+ `glossaryEntries.ts`:
   its pages and pure layout), the "You've been supervillained" snap, the sprite viewer; `story/`: the
-  story menu, a level's sub-levels, cards, pause, the Meraviglia book, `storyOptions.ts` the story's
+  story menu, a level's sub-levels, cards, pause, the Wonders Book, `storyOptions.ts` the story's
   OPTIONS rows), `text/format.ts`. The title and OPTIONS take optional rows (an omitted action, no row).
 - `story/` — the story engine: `engine/` (`step.ts` the Step interface and `ResumeStep`,
   `storyScene.ts`: runs a script over a World stage), `steps/` (the script vocabulary: `dialogue.ts`
@@ -281,8 +281,9 @@ server, which reloads the page on every change and breaks the run.
   (values are stored in mixed case and uppercased for display).
 - Story maps: digits are markers used by scripts (`'1'`, `ctx.marker('1')`); `S` is the start.
   A missing marker throws — run `npm run smoke` after editing maps or scripts.
-- Meter rules live in `systems/campaign/rules.ts` (pure, tested): `fadeCommozione`, `graceTier`,
-  `endingNotes`, `ending`. Choices that are big actions take `cost` (Commozione).
+- Meter rules live in `systems/campaign/rules.ts` (pure, tested): `fadeSentiment`, `graceTier`,
+  `endingNotes`, `ending`. Choices that are big actions take `cost` (Sentiment). Supervillained stops at 99 in the dream and must be 90+ to leave it
+  (`supervillainedCap`, `canLeaveDream`; the end of 7.9 holds him until it is).
 - Story changes: keep `docs/STORY.md` (and the scene's `source`) in step with the script. Quote a
   chronicle only from an edition listed in `docs/STORY-SOURCES.md`, never invent a quotation or a
   page reference, and mark invented material as ADAPTATION. Renumbering or changing the meaning of

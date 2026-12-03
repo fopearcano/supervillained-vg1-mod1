@@ -153,18 +153,18 @@ const SCENARIOS = {
   /** P: a campaign in progress: sub-level picker, the book with icons, a costly choice, the pause menu. */
   async progress(browser) {
     const state = {
-      version: 2,
+      version: 3,
       completed: ['1.0', '1.1', '1.2', '1.3', '1.4', '1.5', '2.1', '2.2', '2.3', '3.1', '3.2', '3.3', '3.4', '4.1', '4.2', '4.3'],
       meters: { sentiment: 6, supervillained: 30, grace: 75, standing: 50 },
       flags: {},
       book: {
         marvels: ['THE HORSE TRANSPORTS', 'THE GALLEYS', 'THE GREAT SHIPS', 'THE FLEET LEAVING VENICE'],
-        items: ['WONDERS BOOK'],
+        items: ['THE WONDERS BOOK'],
         values: [],
         remembered: ['THERE WAS A SHIP, AND IT WAS SINGING.'],
-        shards: ['A FLEET BOUGHT ON CREDIT'],
+        shards: ['COURAGE: GO ON, EVEN TREMBLING', 'WISDOM: ASK IF IT IS PRUDENT'],
       },
-      abilities: ['cross', 'knight', 'sermon'],
+      abilities: ['knight', 'sermon'],
       coins: 0,
       playTime: 0,
       savedAt: null,
@@ -256,12 +256,12 @@ const SCENARIOS = {
   async couch(browser) {
     const ids = ['1.0', '1.1', '1.2', '1.3', '1.4', '1.5', '2.1', '2.2', '2.3', '3.1', '3.2', '3.3', '3.4', '4.1', '4.2', '4.3'];
     const story = {
-      version: 2,
+      version: 3,
       completed: ids,
-      meters: { sentiment: 45, supervillained: 100, grace: 59, standing: 55 },
+      meters: { sentiment: 45, supervillained: 64, grace: 59, standing: 55 },
       flags: {},
       book: { marvels: ['a', 'b', 'c', 'd', 'e'], items: ['x', 'y'], values: ['v1', 'v2', 'v3'], remembered: [], shards: ['s'] },
-      abilities: ['cross', 'knight'],
+      abilities: ['knight'],
       coins: 120,
       playTime: 3905,
       savedAt: Date.now() - 3600e3,
@@ -289,7 +289,7 @@ const SCENARIOS = {
     const v1 = {
       version: 1,
       completed: ['1.0', '1.1', '1.2', '1.3', '1.4', '1.5', '2.1', '2.2', '2.3', '2.4', '2.5', '3.1'],
-      meters: { sentiment: 45, supervillained: 60, grace: 50, standing: 55 },
+      meters: { commozione: 45, supervillain: 60, grace: 50, standing: 55 },
       flags: { pawOffered: true },
       book: { marvels: ['THE DROMONS'], items: ['A RELIC'], values: ['Forms matter'], remembered: [], shards: ['A FLEET BOUGHT ON CREDIT'] },
       abilities: ['cross', 'knight', 'sermon'],
@@ -317,6 +317,35 @@ const SCENARIOS = {
     await wait(1600);
     console.log('after notice:', await page.evaluate(() => window.__sv.top().constructor.name));
     await page.screenshot({ path: `${OUT}/p-migrated-continue.png` });
+    await page.close();
+  },
+
+  /** A save from before Level 1 was rewritten (version 2): the one-time notice, then 1.2 to replay. */
+  async migration2(browser) {
+    const v2 = {
+      version: 2,
+      completed: ['1.0', '1.1', '1.2', '1.3', '1.4', '1.5', '2.1', '2.2', '2.3', '2.4', '3.1'],
+      meters: { commozione: 33, supervillain: 41, grace: 64, standing: 47 },
+      flags: { pawOffered: true, santinaBall: 'performed' },
+      book: { marvels: ['THE GALLEYS'], items: ['MERAVIGLIA, THE BOOK OF MARVELS'], values: [], remembered: ['AND A DOG DREAMS LECTURES.'], shards: ['A FLEET BOUGHT ON CREDIT'] },
+      abilities: ['cross', 'knight'],
+      coins: 21,
+      playTime: 5400,
+      savedAt: Date.now() - 86400e3,
+      notice: null,
+    };
+    const page = await openGame(browser, '');
+    await page.evaluate((s) => {
+      localStorage.clear();
+      localStorage.setItem('supervillained:story', JSON.stringify(s));
+      window.__sv.flow.toTitle();
+    }, v2);
+    await wait(1400);
+    await page.evaluate(() => window.__sv.flow.story.continueGame());
+    await wait(1400);
+    await page.screenshot({ path: `${OUT}/p-migrated2-notice.png` });
+    const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('supervillained:story')));
+    console.log('migrated v2:', JSON.stringify({ version: saved.version, completed: saved.completed, meters: saved.meters, abilities: saved.abilities, items: saved.book.items }));
     await page.close();
   },
 

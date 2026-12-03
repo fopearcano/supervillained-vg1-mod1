@@ -52,13 +52,13 @@ Or install the debug APK (see README → Android).
 ## VG1 — Story mode
 - Title → STORY → BEGIN THE DREAM. Level card, then each sub-level card ("what happens" +
   source). Tap advances dialogue (a first tap finishes the typewriter). MENU pauses: resume,
-  restart, skip, Meraviglia book, sound, quit.
+  restart, skip, Wonders Book, sound, quit.
 - **1.1** pastel Jerusalem in armour, walk to the city: it never gets closer; the slap wakes him.
   **1.2** pick up the memory shards falling from the Professor's sentences (they unlock levels in
   the story menu). **1.3** cross the lawn unseen (cones turn red when they see you; bushes hide you)
-  or pay the toll. **1.4** every option is wrong. **1.5** the rag cross.
+  or pay the toll. **1.4** bark Gomona and Menomale away, bring the ball back, and he runs off with it. **1.5** find the dog bed under the desk.
 - **2.x** dark wood (evade the beasts), falcon chase + flying stag, the preacher (BARK = preach,
-  spends Commozione), Fortune's wheel.
+  spends Sentiment), Fortune's wheel.
 - **3.1** wonder hunt (LOOK at sparkles; MARVEL popups fill the book). **3.3** weeping rhythm.
   **3.4** stealth: listen at the barons' tent for 6 s without being seen.
 - **4.1** parade rhythm, **4.2** calm rescue, **4.3–4.5** black holes (purple cards, one value each).
@@ -82,10 +82,10 @@ Or install the debug APK (see README → Android).
   level's own recorded track in levels 2 to 8 (ASSETS.md, Sounds and music).
 
 ## Playability and systems pass
-- At the start of each dream scene a grey notice says "-2 COMMOZIONE: THE FEELING FADES". Looking
+- At the start of each dream scene a grey notice says "-2 SENTIMENT: THE FEELING FADES". Looking
   at marvels and weeping on the beat fill it again.
-- Big actions show their cost ("(-10 COMMOZIONE)"). With too little the option is grey with
-  "TOO UNMOVED: NEEDS 10 COMMOZIONE" — try 4.4 (atone), 5.1 (speak up), 6.5, 6.6, 7.6. At 7.8 each
+- Big actions show their cost ("(-10 SENTIMENT)"). With too little the option is grey with
+  "TOO UNMOVED: NEEDS 10 SENTIMENT" — try 4.4 (atone), 5.1 (speak up), 6.5, 6.6, 7.6. At 7.8 each
   bark at Jack costs 5.
 - 7.3: with Standing below 45 the count of Saint-Pol keeps his distance; above 65 Flanders comes
   back beside you. The nerve bar drains less with more companions. 8.3: Watson crosses the lawn to
@@ -97,5 +97,5 @@ Or install the debug APK (see README → Android).
 - Pause → TEXT: NORMAL/FAST/INSTANT/SLOW changes the dialogue speed (kept after restarting the app).
 - Story menu → a level → its scene list: finished scenes in cyan can be replayed; the card says
   REPLAY and your meters/book do not change afterwards.
-- Book (pause → MERAVIGLIA BOOK): icons per section, AT HOME first, no heading alone at the bottom
+- Book (pause → WONDERS BOOK): icons per section, AT HOME first, no heading alone at the bottom
   of a page.

@@ -131,19 +131,45 @@ after Niketas).
   quarter, the Greeks come to defend their Muslim neighbours, and in the fight the fire starts
   that burns the Forum of Constantine and part of the Hippodrome.
 
+### 1.2, the knight's lessons (after Barbero)
+
+1.2 ("What a knight is made of") teaches five knightly values under the Professor's desk. The
+Professor's lines are original writing, paraphrasing episodes Barbero tells in the repository
+transcript (`barbero - 4a crociata.txt`, an automatic Italian transcript; positions are
+percentages of its first copy). Nothing is quoted, no page is given, and the Professor is never
+Barbero. The judgements Barbero relays belong to the chroniclers he reads.
+
+| Lesson (Wonders Book) | Episode, as Barbero tells it | Transcript | Whose judgement |
+|---|---|---|---|
+| COURAGE: GO ON, EVEN TREMBLING | Before Constantinople nobody was so brave that his flesh did not tremble; when the emperor's army turned back, nobody was so brave that he was not glad of it. | ~63%, ~77% | Villehardouin's |
+| A GREAT HEART: SIZE DOES NOT COUNT | The old blind Doge, who could have stayed at home, took the cross and at the assault had himself put ashore first with Saint Mark's banner. | ~50%, ~70% | Villehardouin's ("a great heart"); Niketas thought otherwise |
+| WISDOM: ASK IF IT IS PRUDENT | The count of Flanders' counsellors ask whether it is prudent to go and meet the emperor. Barbero does not say which choice was wise; the game's lesson (ask first, take counsel) is its own. | ~73–75% | the counsellors' |
+| SELF-RESPECT: A POOR KNIGHT IS STILL A KNIGHT | Clari is a poor knight, one of the vassals, not of *li rike homme*; he still tells the story himself. | ~41% | Clari's own division of the world |
+| HONOUR: DO NOT TURN BACK | Appeals to honour and to wiping away shame had real force; the others call the count's turning back shameful and he comes back "for shame"; and the knights' vanity (they thought they were very handsome). | ~33%, ~72–76% | Barbero's comment; Clari's vanity |
+
+Self-respect, and the owner's "love for yourself", are **the game's reading**: no Barbero source
+found teaches self-love; the poor knight's dignity and honour as a sense of one's own worth are
+the honest mappings. The lessons teach the ideal without claiming that real knights lived it
+(Barbero keeps showing the gap: pay, plunder, the sack after the oath). The Roland and Oliver
+contrast and any "code of chivalry" list are not used: neither is in the transcript.
+
 ### Invented
 
 - Niketas visiting with the crusaders, his courtyard, the lamp and the purple cushion.
+- Level 1's reality (the owner's design): Santina the nihilist nerd, Gomona and Menomale, the
+  stolen ball and "SORRY! I CAN'T STOP IT!!" (1.4), the dog bed (1.5), and the bullies' return in
+  8.4.
+- The dream's hold at the end of 7.9 (the owner's rule: Supervillained 90 to leave the dream).
 
 ### Scene-by-scene status
 
 | Scene | Attested core | Adaptation |
 |---|---|---|
-| 1.0–1.5 | — (reality; the lecture only plants names and numbers) | All. 1.5's cloth cross follows Villehardouin pp. 1–4. |
+| 1.0–1.5 | — (reality; the lecture plants names and the knight's lessons, 1.2: see above) | All. |
 | 2.1 | The leaders' secret objective, Egypt (Villehardouin p. 8; Clari XIII) | Jerusalem's gate, the helmet. |
 | 2.2 | Fulk's preaching; Écri; the counts take the cross; six envoys (Villehardouin pp. 1–4) | The vow in the lulls; the clerk's list. |
 | 2.3 | Pierre d'Amiens is Clari's lord; Aleaume his brother, a clerk (Clari 75–76, 120) | The borrowed armour, the road, the charge. |
-| 3.1 | Too few came (Clari XI, a claim in its numbers); horse transports (Clari 13); other ports (Villehardouin pp. 13–16) | The side door; the bell; Meraviglia. |
+| 3.1 | Too few came (Clari XI, a claim in its numbers); horse transports (Clari 13); other ports (Villehardouin pp. 13–16) | The side door; the bell; the Wonders Book. |
 | 3.2 | The treaty terms and sums (Villehardouin pp. 6–7, 15–16; Clari XI–XII) | The collecting bowl round. |
 | 3.3 | The envoys weep before the people, 1201 (Villehardouin pp. 7–8) | Playing it as a recollection. |
 | 3.4 | The island, the food threat, Zara, secrecy (Clari 10–13 / XI–XIII); the Doge takes the cross (Villehardouin pp. 16–17) | The bread seller; the eavesdropping. |
@@ -160,7 +186,7 @@ after Niketas).
 | 6.3 | Corfu; Pierre's camp wants to stay; the chiefs kneel; Michaelmas; Pentecost sailing (Villehardouin pp. 27–30; Clari 31–33, 39) | Zampanò's advice. |
 | 7.1 | The city watching; the prince shown and not recognised (Clari 40–41; Villehardouin pp. 35–36) | Niketas on the walls; the rowing. |
 | 7.2 | 17 July 1203; the Doge and the standard (Villehardouin pp. 41–45); Arras-sized fire (Clari 46) | Following the banner; carrying word. |
-| 7.3 | Pierre and Saint-Pol go on; pots and pestles; the ladies; Flanders rejoins (Clari 45–48); Alexios III retires (Villehardouin pp. 43–45) | The nerve gauge; Santina's face. |
+| 7.3 | Pierre and Saint-Pol go on; pots and pestles; the ladies; Flanders rejoins (Clari 45–48); Alexios III retires (Villehardouin pp. 43–45) | The nerve gauge; Santina's face and the red ball. |
 | 7.4 | Alexios III flees; Isaac restored; Alexios IV crowned 1 August 1203 (Villehardouin pp. 45–48); the Lion's Mouth palace (Clari 80); the pillars (Clari 92); the Hercules (Choniates) | The visit; the courtyard and lamp. |
 | 7.5 | Unpaid sums; the Doge's rebuke (Clari LVI, LIX); riot and two-day fire (Villehardouin pp. 48–53); the mosque (Barbero) | The chests; the woman led home. |
 | 7.6 | The defiance at Blachernae; fire-ships; Mourtzouphlos's coup (Villehardouin pp. 53–56; Clari 61–62) | The walking rule; Bagnaskiz's crown. |
@@ -172,7 +198,7 @@ after Niketas).
 ## The glossary
 
 The title's GLOSSARY (`src/scenes/glossaryEntries.ts`) has pages from two sources besides the
-game's own word (*supervillain*):
+game's own word (*supervillained*):
 
 - **THE CRUSADE** (crusader, knight, journey/pilgrimage), after Barbero's lecture (the transcript
   above). Paraphrased, never quoted: "crusade" is a modern word, they said the holy voyage or the
@@ -194,17 +220,35 @@ game's own word (*supervillain*):
 
 ## Save migration
 
-Saves are versioned (`CampaignState.version`, `campaign/state.ts`). Version 1 is the earlier
-anthology dream (43 scenes); version 2 is this story (37). A version-1 save is migrated the first
-time the game reads it (`migrateV1`, unit-tested in `tests/campaign.test.ts`):
+Saves are versioned (`CampaignState.version`, `systems/campaign/model.ts`). Version 1 is the
+earlier anthology dream (43 scenes); version 2 is this story (37) with the old Level 1; version 3
+is this story with Level 1 rewritten by the owner. A save is migrated the first time the game
+reads it (`core/state/campaignSave.ts`, unit-tested in `tests/campaign.test.ts`).
+
+**Version 2 → 3** (`migrateV2`):
+
+- **Renamed:** the meters Commozione and Supervillain become Sentiment and Supervillained (same
+  values); the item MERAVIGLIA, THE BOOK OF MARVELS becomes THE WONDERS BOOK. If the dream is not
+  over (7.9 not done), Supervillained above 99 is brought back to 99 (it is full only after the
+  dream).
+- **Played again:** 1.2, 1.4 and 1.5, rewritten (`replayLevel1`): their completions go, with what
+  only they gave: the lecture scraps (now the knight's lessons), the flag `santinaBall`, their
+  remembered lines and the `cross` ability (the rag cross is gone; the dream dresses him itself).
+  Everything else is kept, the dream scenes included.
+- **Nothing is lost:** the untouched version-2 save is copied once to
+  `supervillained:story-v2-backup`.
+- **Told once:** if one of the three scenes had been played, CONTINUE first shows LEVEL 1 HAS BEEN
+  REWRITTEN.
+
+**Version 1 → 2** (`migrateV1`; a version-1 save then goes through `replayLevel1` too):
 
 - **Kept:** the scenes whose meaning did not change — 1.0 (the Green Zone walk), 1.2, 1.3, 1.4 —
   with their flags (`pawOffered`, `longWay`, `santinaBall`), their lecture scraps and remembered
   lines; coins, play time and the last-saved date. A save from before the walk became 1.0 that had
   reached 1.1 counts 1.0 as walked.
 - **Played again:** 1.1 and 1.5 (rewritten) and every dream scene. Meters start fresh (with the
-  kept 1.3 choice's own −3 Supervillain if he offered the paw); the book, values, items and
-  marvels are emptied; the rag cross and the armour are earned again in 1.5 and 2.3; the ending
+  kept 1.3 choice's own −3 Supervillained if he offered the paw); the book, values, items and
+  marvels are emptied; the armour is earned again in 2.3; the ending
   flag is cleared.
 - **Nothing is lost:** the untouched version-1 save is copied once to the storage key
   `supervillained:story-v1-backup` before the migrated save replaces it.
