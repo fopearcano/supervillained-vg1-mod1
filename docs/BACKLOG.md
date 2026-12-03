@@ -170,3 +170,11 @@ already wears his own.
     `core/render/filters/curveFilter.ts`, `core/math/curve.ts`, the effects' `ground` and the popups'
     `gy`, `World.standLayer` with `Standing` (the flames), the lock
     captures `gz-walk-curved` and `story-3.4-globe`.
+11. **Sideways play (OPTIONS > LANDSCAPE) needs a phone**: every screen was checked in a desktop
+    Chromium with a touch viewport held sideways (`SV_LANDSCAPE=1 npm run screens` at 860 x 400,
+    915 x 412 and 1024 x 768), not on a device. Turn a phone with auto-rotate on and off, with the
+    row ON and OFF, during a walk, a dialogue, a mini-game and a pause; and with CONTROLS > HAND:
+    LEFT. Known rough edges, small: on the brightest stages (7.1) the HUD's text sits on the floor
+    with no band behind it; a notice can cover the top of a mini-game's board (the notices keep
+    under the HUD, the boards start at `SIDEWAYS_TOP`); `StoryScene.resize` does not lay out a
+    running mini-game again (the game re-fits itself at its next step, `MiniGame.fit`).

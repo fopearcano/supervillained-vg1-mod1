@@ -2161,3 +2161,43 @@ auto-rotate on, with an on/off option.
   room for the text between the HUD rows). The level end is one wide box: the title, stars and
   NEW BEST on the left, the figures, bonuses, score and buttons on the right (GOOD BOY! at half
   size on a tablet held sideways, too narrow for it).
+- **The walk's HUD goes along the top** (`greenZoneHudLayout.ts`, pure, tested): the bottom
+  corners are the thumbs'. Stats and stars top-left, TIME with SCORE under it beside them, the
+  Level box beside the top-right block (lives, HUNGER, MENU); the radar under the stars (under
+  MENU with CONTROLS > HAND: LEFT). On a view too narrow for the Level box (a 4:3 tablet) it goes
+  to the bottom middle, between the thumbs. The middle of the top band stays clear.
+- **Touch controls sideways** (`touchLayout.ts`, pure, tested): the round buttons in an arc round
+  the right thumb's resting place, in from the edges; the joystick takes the outer 42 % of the
+  width on its side and the gestures the outer 42 % on the buttons' side; the strip between (where
+  he walks) takes only taps. The resting joystick sits 64 px in and 68 px up. The gesture hints
+  go at the top of the gesture zone, on its inner side. The left hand mirrors all of it.
+- **The camera looks further sideways and less up and down** (`CAMERA.LANDSCAPE_LOOK_AHEAD_X`
+  64, `_Y` 24; upright values unchanged): the short view ends soonest at the top and bottom.
+- **The story's in-scene UI** (`storyLayout.ts`, pure, tested): the dialogue box keeps to the
+  bottom, centred, at most 400 px wide; its choices go two by two above it (an odd last one spans
+  the row), with arrows moving across the grid (`gridStep`). Cards sit in the middle under the
+  HUD; their big text is doubled when every line fits the width. The visor slit, the NOW! (sized
+  on the height) and the popups (220 px wide) follow the short view. The story HUD's meters keep
+  to the top band; its `bottom` is where the game below may start.
+- **The goal pointer and the popups** keep under that band: `STORY.GOAL_POINTER.LANDSCAPE_*`
+  (visible top 54, pointer top 60, bottom clear 40; upright TOP 80 and BOTTOM_CLEAR 150 would
+  leave no room on a 200 px view), and the popups' top is just under the story HUD.
+- **The story's screens use the width**: the story menu and a level's scenes put the heading and
+  meters on the left and the buttons on the right; the pause menu goes in two columns of four;
+  a story card puts its short blocks (LEVEL n, the title, the Professor's picture) in a column on
+  the left and the long text on the right, or stacks all of it, whichever needs fewer pages, and
+  a text too long for the view goes on over pages turned by a tap (`storyCardLayout.ts`, pure,
+  tested). The Wonders Book opens as a two-page spread; COUCH and the GLOSSARY cards are twice as
+  wide, in two columns.
+- **Mini-games** (`ui/minigames/sideways.ts`, pure, tested) start under the HUD
+  (`SIDEWAYS_TOP` 52). The beat games run their cues along one track (in a choice each gesture
+  comes from its own side, for its own thumb); the ladders climb low on the screen with the bar
+  cut into its three tap zones; the other boards are laid out across the width. A game re-fits
+  when the view changes (`MiniGame.fit(w, h)`).
+- **The joystick's energy ring** started its arc from the pen's last point, which drew a stray
+  line across the screen (upright too, while the stick was held): it now moves to the ring's top
+  first. No pixel lock shows the held stick.
+- **Checks**: `SV_LANDSCAPE=1 npm run screens` takes every scenario held sideways
+  (`SV_VIEWPORT=WxH` for another window; taps and joystick drags are placed in proportion to the
+  window, so the upright ones are unchanged). The `options` lock was recorded again for the new
+  row; every other capture, the playtests and the saves were checked identical.
