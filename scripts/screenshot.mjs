@@ -8,6 +8,8 @@
  *
  *   SV_ART=new npm run screens -- m1          the same scenarios in OPTIONS > ART: NEW (TEST)
  *                                             (the vibrant environment art), in docs/screens/art-new/
+ *   SV_LANDSCAPE=1 npm run screens -- m1      the same on a phone held sideways (OPTIONS > LANDSCAPE),
+ *                                             in docs/screens/landscape/ (the taps are placed for portrait)
  */
 import { spawn } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
@@ -16,10 +18,12 @@ import { chromium, devices } from 'playwright';
 const PORT = Number(process.env.SV_PORT ?? 5199); // SV_PORT: run two checks side by side
 // SV_ART=new: the vibrant environment bank (OPTIONS > ART, a test option), kept apart.
 const ART = process.env.SV_ART === 'new' ? 'new' : null;
-const OUT = ART ? 'docs/screens/art-new' : 'docs/screens';
+// SV_LANDSCAPE=1: a phone held sideways (OPTIONS > LANDSCAPE, on by default), kept apart.
+const LANDSCAPE = process.env.SV_LANDSCAPE === '1';
+const OUT = LANDSCAPE ? 'docs/screens/landscape' : ART ? 'docs/screens/art-new' : 'docs/screens';
 /** The address with the chosen art bank, if one was asked for. */
 const withArt = (query) => (ART ? `${query}${query.includes('?') ? '&' : '?'}art=${ART}` : query);
-const VIEWPORT = { width: 400, height: 860 };
+const VIEWPORT = LANDSCAPE ? { width: 860, height: 400 } : { width: 400, height: 860 };
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -861,7 +865,7 @@ const SCENARIOS = {
 
   /** M6: the app on a phone-sized screen (Pixel 7 emulation): title and gameplay. */
   async m6(browser) {
-    const ctx = await browser.newContext({ ...devices['Pixel 7'] });
+    const ctx = await browser.newContext({ ...devices[LANDSCAPE ? 'Pixel 7 landscape' : 'Pixel 7'] });
     const page = await ctx.newPage();
     page.on('pageerror', (e) => console.log(`[page error] ${e.message}`));
     await page.goto(`http://127.0.0.1:${PORT}/${withArt('')}`);
