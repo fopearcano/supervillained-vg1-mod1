@@ -558,8 +558,9 @@ class WalkStep implements Step {
       for (const e of this.pickups) if (Math.hypot(e.gx - p.gx, e.gy - p.gy) < Math.hypot(best.gx - p.gx, best.gy - p.gy)) best = e;
       nearest = best;
       targets.push({ x: best.gx, y: best.gy });
-    } else if (!targets.length && !this.goal && this.combat.active && !this.combat.won && (gathered || !this.pickups.length)) {
-      // Everything gathered, and a foe still standing somewhere: point to the nearest one.
+    } else if (!targets.length && !this.goal && this.combat.active && !this.combat.won && gathered) {
+      // Everything gathered (an errand), and a foe still standing somewhere: point to the nearest
+      // one. A fight with nothing to gather (an arena) has no pointer: the foes are in view.
       foe = this.combat.nearestStanding(p.gx, p.gy);
       if (foe) targets.push({ x: foe.gx, y: foe.gy });
     }
