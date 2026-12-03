@@ -6,8 +6,9 @@ import type { ButtonLayout } from '../src/ui/touch/touchControls';
 import { BANNER_LANDSCAPE, greenZoneHudLandscape, levelOnTop, STAR_STEP, ZONE_TEXT_W } from '../src/ui/hud/greenZoneHudLayout';
 import { NOTICE_LANDSCAPE, NoticeStack } from '../src/ui/hud/noticeStack';
 
-// The notices need no canvas: their text is a stand-in that keeps its style and place.
-const texts: Array<{ style: { maxWidth: number }; x: number; y: number }> = [];
+// The notices need no canvas: their text is a stand-in that keeps its style and place (8 px a
+// glyph, wrapped at its width), their plates a Graphics that draws nothing.
+const texts: Array<{ style: { maxWidth: number }; x: number; y: number; textWidth: number; textHeight: number; visible: boolean }> = [];
 vi.mock('pixi.js', () => {
   class Container {
     visible = true;
@@ -24,7 +25,18 @@ vi.mock('pixi.js', () => {
     addChild(..._children: unknown[]): void {}
     destroy(): void {}
   }
-  return { Container };
+  class Graphics extends Container {
+    clear(): this {
+      return this;
+    }
+    rect(): this {
+      return this;
+    }
+    fill(): this {
+      return this;
+    }
+  }
+  return { Container, Graphics };
 });
 vi.mock('../src/core/render/text/pixelText', () => ({
   PixelText: class {
@@ -32,6 +44,7 @@ vi.mock('../src/core/render/text/pixelText', () => ({
     alpha = 1;
     x = 0;
     y = 0;
+    textWidth = 0;
     textHeight = 8;
     readonly position = {
       set: (x: number, y: number): void => {
@@ -40,10 +53,22 @@ vi.mock('../src/core/render/text/pixelText', () => ({
       },
     };
     constructor(
-      _text: string,
+      private readonly text: string,
       readonly style: { maxWidth: number },
     ) {
+      this.measure();
       texts.push(this);
+    }
+    private measure(): void {
+      const perLine = Math.max(1, Math.floor(this.style.maxWidth / 8));
+      const lines = Math.ceil(this.text.length / perLine);
+      this.textWidth = Math.min(this.text.length, perLine) * 8;
+      this.textHeight = lines * 8 + (lines - 1) * 2;
+    }
+    setStyle(s: { maxWidth: number }): this {
+      Object.assign(this.style, s);
+      this.measure();
+      return this;
     }
     setOrigin(): this {
       return this;
@@ -287,19 +312,49 @@ describe('the camera held sideways', () => {
 describe('the story notices held sideways', () => {
   it('start just under the HUD and wrap between its side columns; upright as always', () => {
     const layer = { addChild(): void {} } as never;
-    const sideways = new NoticeStack(layer, { bottom: 26 });
+    // A title and a one-line objective: their plates end at 29, the meters' column at 52.
+    const sideways = new NoticeStack(layer, { bottom: 50, textBandBottom: 29 });
     sideways.layout(430, 200);
     sideways.push('A NOTICE', '#fff', 430, 0);
     sideways.update(0.01);
     const a = texts.at(-1)!;
-    expect(a.style.maxWidth).toBe(430 - NOTICE_LANDSCAPE.SIDE * 2);
-    expect(Math.round(a.y)).toBe(32);
-    const upright = new NoticeStack(layer, { bottom: 26 });
+    // Beside the meters: centred in the room left of them, right under the text's plates.
+    expect(a.style.maxWidth).toBe(430 - 78);
+    expect(a.x).toBe(181);
+    expect(Math.round(a.y)).toBe(29 + NOTICE_LANDSCAPE.PAD);
+    const upright = new NoticeStack(layer, { bottom: 26, textBandBottom: 26 });
     upright.layout(216, 400);
     upright.push('A NOTICE', '#fff', 216, 0);
     upright.update(0.01);
     const b = texts.at(-1)!;
     expect(b.style.maxWidth).toBe(216 - 16);
     expect(Math.round(b.y)).toBe(84);
+    expect(upright.clearBelow).toBe(0);
+  });
+
+  it('go under the whole HUD, as wide as upright, when a mode meter takes the room beside the meters', () => {
+    const layer = { addChild(): void {} } as never;
+    // The tablet (341 x 211) in a fight: the mode meter's plate ends at 57, under the meters' column.
+    const hud = { bottom: 55, textBandBottom: 57 };
+    const stack = new NoticeStack(layer, hud);
+    stack.layout(341, 211);
+    stack.push('HE PARRIES: BLOCK HIS BLOW, OR CATCH HIM MID-SWING, THEN STRIKE', '#9ad8ff', 341, 0);
+    stack.push('FLANDERS COMES ROUND AND REJOINS THEM', '#fff', 341, 0);
+    stack.update(0.01);
+    const [tip, next] = texts.slice(-2);
+    expect(tip!.style.maxWidth).toBe(341 - NOTICE_LANDSCAPE.EDGE * 2);
+    expect(tip!.x).toBe(171);
+    expect(tip!.y).toBe(57 + NOTICE_LANDSCAPE.PAD);
+    // Two lines on the tablet (three when it kept clear of the meters' column the whole way down).
+    expect(tip!.textHeight).toBe(18);
+    // The next notice's plate starts where the tip's ends.
+    expect(next!.y - NOTICE_LANDSCAPE.PAD).toBe(tip!.y + tip!.textHeight + NOTICE_LANDSCAPE.PAD);
+    // Speech keeps under them, and comes back up gently once they are gone.
+    const low = next!.y + next!.textHeight + NOTICE_LANDSCAPE.PAD;
+    expect(stack.clearBelow).toBe(low);
+    stack.update(1.5);
+    expect(stack.clearBelow).toBe(low);
+    stack.update(0.5);
+    expect(stack.clearBelow).toBe(Math.round(low - NOTICE_LANDSCAPE.CLEAR_RETURN * 0.5));
   });
 });

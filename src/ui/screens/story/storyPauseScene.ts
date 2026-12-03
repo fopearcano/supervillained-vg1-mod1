@@ -4,6 +4,7 @@ import { PixelText } from '../../../core/render/text/pixelText';
 import type { Scene } from '../../../core/scene/scene';
 import { Menu } from '../../widgets/menu';
 import { C, retroBox } from '../../widgets/retro';
+import { SIDEWAYS_PAUSE, sidewaysPauseTop } from '../../story/storyHudLayout';
 import { Container, Graphics } from 'pixi.js';
 
 /**
@@ -76,9 +77,10 @@ export class StoryPauseScene implements Scene {
       const mw = this.menu.widthWithin(room);
       const bh = 32 + this.menu.heightWithin(room) + 12;
       const bw = Math.max(160, mw + 24);
-      const top = Math.max(4, Math.round(h / 2 - bh / 2));
+      // Clear of the dialogue box's speaker, and dark enough that no notice shows through PAUSED.
+      const top = sidewaysPauseTop(h, bh);
       this.box.clear();
-      retroBox(this.box, Math.round(w / 2 - bw / 2), top, bw, bh, C.red, C.yellow, 0.65);
+      retroBox(this.box, Math.round(w / 2 - bw / 2), top, bw, bh, C.red, C.yellow, SIDEWAYS_PAUSE.ALPHA);
       this.title.position.set(Math.round(w / 2), top + 16);
       this.menu.layout(w / 2, top + 32, room);
       return;
