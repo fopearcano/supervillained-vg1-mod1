@@ -44,7 +44,7 @@ export const STORY = {
     CHARGE_MAG: 0.95,
     STILL_SPEED: 0.25,
     BACK_DOT: -0.3,
-    /** Drain multiplier when Supervillained is full. */
+    /** Drain multiplier when he is unshakeable (Supervillained 90+). */
     UNSHAKEABLE: 0.4,
     /** Pressure removed per companion walking beside him (within COMPANION_RANGE tiles). */
     COMPANION_RELIEF: 0.012,
@@ -148,6 +148,12 @@ export const STORY = {
    * dream holds him: each trial he wins there gives TRIAL_GAIN, until he reaches EXIT.
    */
   SUPERVILLAINED: { DREAM_CAP: 99, EXIT: 90, TRIAL_GAIN: 10 },
+  /**
+   * 1.2, what a knight is made of: Supervillained per lesson taken to heart, the fear pressing on
+   * his nerve on the way to the dark corner (a pace walk) and how often it creaks, Confusione's
+   * speed in the race to the desk.
+   */
+  LESSONS: { GAIN: 3, FEAR: 0.03, CREAK_EVERY: 2.2, RACE_SPEED: 1.5 },
   /**
    * 1.4, Santina's ball: barks to send each bully running (Gomona stands her ground, Menomale
    * panics at the first), how near a bark reaches, their keep-away and flight speeds, and the

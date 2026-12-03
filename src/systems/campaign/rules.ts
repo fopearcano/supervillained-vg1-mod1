@@ -59,7 +59,7 @@ export function applyEffects(state: CampaignState, fx: Effects): Change[] {
   if (fx.item && addUnique(state.book.items, fx.item)) out.push({ label: `GOT: ${fx.item.toUpperCase()}`, positive: true });
   if (fx.value && addUnique(state.book.values, fx.value)) out.push({ label: `VALUE: ${fx.value.toUpperCase()}`, positive: true });
   if (fx.remembered) addUnique(state.book.remembered, fx.remembered);
-  if (fx.shard && addUnique(state.book.shards, fx.shard)) out.push({ label: `SCRAP: ${fx.shard.toUpperCase()}`, positive: true });
+  if (fx.shard && addUnique(state.book.shards, fx.shard)) out.push({ label: `LESSON: ${fx.shard.toUpperCase()}`, positive: true });
   if (fx.unlock && !state.abilities.includes(fx.unlock)) {
     state.abilities.push(fx.unlock);
     out.push({ label: `UNLOCKED: ${fx.unlock.toUpperCase()}`, positive: true });

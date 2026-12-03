@@ -4,7 +4,7 @@ import type { PropEntity } from '../../../entities/prop';
 import { carry, dropCarried } from '../../../story/steps/carry';
 import { putOnHeadGear, takeOffHeadGear } from '../../../story/steps/headGear';
 import { ask, prof, say } from '../../../story/steps/dialogue';
-import { call, fx, wait } from '../../../story/steps/control';
+import { branch, call, fx, wait } from '../../../story/steps/control';
 import { card } from '../../../story/steps/card';
 import { face, move, stage } from '../../../story/steps/stage';
 import { flash, shake, sound } from '../../../story/steps/effects';
@@ -38,8 +38,8 @@ function heads(ctx: StoryScene): void {
  * Level 1 — The Greenzone (reality). Zampanò walks home through a neighborhood where every other
  * dog can walk straight to the water bowl. Nothing in this level is a dream: it plants what the
  * dream will use (the bucket that will be a helmet, the bowl's clang that will be a harbor bell,
- * the gates that will be walls, the cloth that will be a cross and a sail, the lecture's three
- * voices) and ends when he falls asleep under the Professor's desk (docs/STORY.md).
+ * the gates that will be walls, the knight's lessons of the Professor's lecture, Santina's ball)
+ * and ends when he falls asleep in his dog bed under the Professor's desk (docs/STORY.md).
  */
 export const CH1: ChapterDef = {
   number: 1,
@@ -130,14 +130,18 @@ export const CH1: ChapterDef = {
     },
     {
       id: '1.2',
-      title: "Under the Professor's desk",
+      title: 'What a knight is made of',
       happens:
-        'FOLLOW HIS FATHER, A MEDIEVAL HISTORIAN REHEARSING A LECTURE, INTO THE STUDY. SNIFF THE CHAIR LEG, A SUITCASE AND THE HEM OF HIS COAT FOR SCRAPS OF THE LECTURE. OUTSIDE, JACK LETS THE OTHER DOGS PASS BETWEEN TWO GARDEN GATES, BUT ECHOES ZAMPANO\'S BARK UNTIL HEADS POP UP ALONG THE FENCES. AT A CREAK FROM THE WINDOW HE LETS HIM THROUGH.',
-      source: "ORIGINAL GREENZONE SCENE. THE LECTURE PLANTS THE DREAM'S THREE VOICES (VILLEHARDOUIN, CLARI, NIKETAS CHONIATES) AND ITS RESIDUES: THE DEBT FOR THE FLEET (VILLEHARDOUIN'S TREATY, 85,000 MARKS), PIERRE'S WALK (CLARI 47), THE CITY WATCHING FROM ITS WALLS (CLARI 40).",
+        "THE PROFESSOR, HIS FATHER, A MEDIEVAL HISTORIAN, REHEARSES A LECTURE: BEFORE THE FOURTH CRUSADE, WHAT WAS A KNIGHT? UNDER HIS FEET, ZAMPANO TAKES EVERY WORD PERSONALLY. GO ON TO THE DARK CORNER EVEN TREMBLING; RACE CONFUSIONE TO THE DESK LIKE THE OLD BLIND DOGE GOING ASHORE FIRST; ASK IF IT IS PRUDENT BEFORE YOU JUMP; STAND UP STRAIGHT IN THE BOOKCASE GLASS, SMALL AND STILL A KNIGHT. THEN OUTSIDE, JACK BLOCKS THE GAP BETWEEN TWO GARDEN GATES, AND TURNING BACK WOULD BE A SHAME.",
+      source:
+        "ADAPTATION. THE PROFESSOR'S LECTURE IS ORIGINAL WRITING AFTER EPISODES A. BARBERO TELLS IN HIS LECTURE ON THE FOURTH CRUSADE (THE REPOSITORY TRANSCRIPT; PARAPHRASE, NOT QUOTATION): NOBODY SO BRAVE THAT HIS FLESH DID NOT TREMBLE (VILLEHARDOUIN, AS BARBERO READS HIM); THE OLD BLIND DOGE'S GREAT HEART, PUT ASHORE FIRST; THE COUNT OF FLANDERS' COUNSELLORS ASKING WHETHER IT WAS PRUDENT, AND HIS RETURN FOR SHAME; CLARI A POOR KNIGHT, NOT ONE OF THE RICH MEN; HONOUR AND SHAME AS REAL FORCES, AND KNIGHTLY VANITY. THE LESSONS PLANT 7.3 (AT A WALK, NOT TURNING BACK). SELF-RESPECT AS A KNIGHTLY VALUE IS THE GAME'S READING, NOT BARBERO'S.",
       script: () => {
+        const L = STORY.LESSONS;
         let echoes = 0;
         let open = false;
         let bumps = 0;
+        let turnedBack = false;
+        let lostRace = false;
         // Jack in the gap between the two garden gates (he stands at marker '2', 7.5 3.5).
         const jackGate = blockGap({ x0: 6.55, x1: 8.45, y0: 2, y1: 5 });
         const letThrough = (ctx: StoryScene) => {
@@ -145,34 +149,115 @@ export const CH1: ChapterDef = {
           open = true;
           ctx.say('CREAK...', { x: 1.5, y: 1.5 }, '#f0d8a0');
         };
+        const DESK = { x: 4.5, y: 3.6 };
+        const CORNER = { x: 3.5, y: 12.4 };
         return [
           call((ctx) => {
             ctx.setStage('study', { skin: 'plain', at: 'S', face: 'NW' });
             ctx.addActor('prof', 'legs', { x: ctx.marker('S').x - 0.8, y: ctx.marker('S').y - 0.6 }, { kind: 'idle' });
+            ctx.addActor('conf', 'confusione', '5', { kind: 'idle', face: 'player' });
           }),
-          say('professor', 'NOW. WHERE WERE WE. THE FOURTH CRUSADE. AGAIN, FROM THE TOP.'),
+          say('professor', 'NOW. BEFORE THE FOURTH CRUSADE: WHAT WAS A KNIGHT? NOT WHAT YOU THINK. AGAIN, FROM THE TOP.'),
           followLeader({
             objective: 'FOLLOW YOUR FATHER INTO THE STUDY',
             leader: 'prof',
-            path: ['3', '7', '1', '6'],
+            path: ['3', '7'],
             speed: 1.4,
             onReach: (ctx, k) => {
-              const lines = ['VILLEHARDOUIN, YOU UNDERSTAND, WAS IN THE ROOM WHEN THEY DECIDED.', 'CLARI WAS OUTSIDE THE ROOM. HE SAW EVERYTHING AND WAS TOLD NOTHING.', 'NOBODY SAILS IN WINTER.', 'AND NIKETAS WAS INSIDE THE WALLS, WATCHING THEM COME.'];
+              const lines = ['A KNIGHT, YOU UNDERSTAND, FOUGHT ON A HORSE, AND EXPECTED TO BE PAID FOR IT.', 'AND HE HAD IDEAS ABOUT HIMSELF. THE IDEAS ARE THE INTERESTING PART.'];
               const legs = ctx.actor('prof');
               ctx.say(lines[k % lines.length]!, { x: legs.gx, y: legs.gy - 1.2 }, '#f0d8a0');
             },
           }),
           call((ctx) => ctx.actor('prof').setBehavior({ kind: 'idle' })),
+
+          // I. Courage: going on, afraid (at a walk: no charging, no turning back).
+          card('I. COURAGE', '', { color: C.yellow, seconds: 1.2 }),
+          prof('BEFORE THE WALLS OF CONSTANTINOPLE, NOBODY WAS SO BRAVE THAT HE DID NOT TREMBLE. COURAGE WAS NOT HAVING NO FEAR. IT WAS GOING ON WITH IT. AT A WALK. NOT CHARGING LIKE A FOOL.'),
+          say('confusione', 'SOMETHING IS MOVING IN THE DARK CORNER, BEHIND THE ARMCHAIR. GO AND SEE, SIR KNIGHT.'),
           walk({
-            objective: 'SNIFF THE CHAIR LEG, THE SUITCASE AND THE HEM OF HIS COAT',
-            action: 'SNIFF',
-            onAction: (ctx) => ctx.say('SNIFF...', { x: ctx.player.gx, y: ctx.player.gy }),
-            pickups: [
-              { at: '0', kind: 'shard', label: 'THE CHAIR LEG', text: '"A FLEET BOUGHT ON CREDIT. EIGHTY-FIVE THOUSAND MARKS, AND THEY HAD NOT GOT IT."', effects: { shard: 'A FLEET BOUGHT ON CREDIT' } },
-              { at: '5', kind: 'shard', label: 'THE SUITCASE', text: '"THE OTHERS TURNED BACK. ONE KNIGHT KEPT WALKING."', effects: { shard: 'A KNIGHT WHO KEPT WALKING' } },
-              { at: '6', kind: 'shard', label: 'THE HEM OF HIS COAT', text: '"A CITY SEEN FROM ITS WALLS, AND THE WALLS FULL OF PEOPLE."', effects: { shard: 'A CITY SEEN FROM ITS WALLS' } },
-            ],
+            objective: 'GO TO THE DARK CORNER. TREMBLE IF YOU MUST. DO NOT STOP, DO NOT CHARGE',
+            goal: { reach: CORNER, label: 'THE DARK CORNER' },
+            pace: { pressure: L.FEAR, broken: { title: 'HE RAN BACK', text: 'GO ON AFRAID: NO STOPPING, NO CHARGING, NO TURNING BACK' } },
+            onUpdate: (ctx, w, dt) => {
+              const t = ((w.data.creak as number) ?? L.CREAK_EVERY) - dt;
+              w.data.creak = t;
+              if (t <= 0) {
+                w.data.creak = L.CREAK_EVERY;
+                ctx.say('CREAK.', CORNER, '#9aa4c0');
+                ctx.shake(1.5);
+              }
+            },
           }),
+          card('', "IT IS ONE OF THE PROFESSOR'S SLIPPERS.", { color: '#f0d8a0', seconds: 1.8 }),
+          say('zampano', '(HE TREMBLED ALL THE WAY. HE WENT ANYWAY.)'),
+          fx({ shard: 'COURAGE: GO ON, EVEN TREMBLING', supervillained: L.GAIN }),
+
+          // II. Bravery: a great heart in an old blind body, first ashore.
+          card('II. A GREAT HEART', '', { color: C.yellow, seconds: 1.2 }),
+          prof('THE DOGE OF VENICE WAS OLD AND BLIND. HE COULD HAVE STAYED AT HOME. HE TOOK THE CROSS, AND AT THE ASSAULT HE HAD HIMSELF PUT ASHORE FIRST, WITH THE BANNER. THE CHRONICLER CALLS IT A GREAT HEART.'),
+          say('confusione', 'A GREAT HEART, IN THAT LITTLE BODY? RACE YOU TO THE DESK. FIRST ASHORE.'),
+          call((ctx) => ctx.actor('conf').setBehavior({ kind: 'goto', to: { x: DESK.x + 0.9, y: DESK.y + 0.4 }, speed: L.RACE_SPEED, run: true })),
+          walk({
+            objective: 'FIRST TO THE DESK!',
+            goal: { reach: DESK, label: 'THE DESK' },
+            onUpdate: (ctx) => {
+              const c = ctx.actor('conf');
+              if (Math.hypot(c.gx - DESK.x - 0.9, c.gy - DESK.y - 0.4) < 0.4) lostRace = true;
+            },
+          }),
+          // First ashore: the whole lesson; second, a little of it.
+          call((ctx) => ctx.apply({ shard: 'A GREAT HEART: SIZE DOES NOT COUNT', supervillained: lostRace ? 1 : L.GAIN })),
+          branch(
+            () => !lostRace,
+            [say('confusione', 'ASHORE FIRST. WELL. THE HEART WAS BIGGER THAN THE LEGS.')],
+            [say('confusione', 'SECOND ASHORE. STILL ASHORE. THE DOGE WOULD HAVE WAITED FOR YOU.')],
+          ),
+
+          // III. Wisdom: is it prudent? Counsel before glory.
+          card('III. WISDOM', '', { color: C.yellow, seconds: 1.2 }),
+          prof('WHEN THE EMPEROR CAME OUT AGAINST THEM, THE COUNT OF FLANDERS ASKED HIS COUNSELLORS: IS IT PRUDENT TO GO AND MEET HIM? A KNIGHT TOOK COUNSEL BEFORE HE CHARGED. GLORY WAS NOT THE ONLY THING.'),
+          say('confusione', '(ON THE DESK) HALF A BISCUIT UP HERE. A REAL KNIGHT WOULD JUST JUMP.'),
+          ask('confusione', 'WELL, SIR KNIGHT?', [
+            {
+              label: '(JUMP FOR IT. GLORY!)',
+              then: [sound('hurt'), shake(4), say('voice', '(THE DESK IS VERY HIGH. HE IS VERY SMALL. HE LANDS ON HIS BACK.)'), say('confusione', 'GLORY. MM.')],
+            },
+            {
+              label: '(LOOK FIRST. IS IT PRUDENT?)',
+              effects: { supervillained: L.GAIN },
+              then: [say('voice', '(HE LOOKS. THE CHAIR IS A STEP. CHAIR, THEN DESK, THEN BISCUIT.)'), say('confusione', 'HUH. A KNIGHT WHO THINKS.')],
+            },
+            {
+              label: 'COUNSEL, PLEASE: PUSH IT DOWN TO ME.',
+              effects: { supervillained: L.GAIN, sentiment: 2 },
+              then: [say('confusione', '(HE PUSHES IT OFF THE EDGE.) COUNSEL. HOW MEDIEVAL.')],
+            },
+          ]),
+          fx({ shard: 'WISDOM: ASK IF IT IS PRUDENT' }),
+
+          // IV. Self-respect: the poor knight is still a knight (the game's reading).
+          card('IV. A POOR KNIGHT', '', { color: C.yellow, seconds: 1.2 }),
+          prof('CLARI WAS A POOR KNIGHT, YOU UNDERSTAND. NOT ONE OF THE RICH MEN, WHO KEPT THE GOLD. AND STILL HE CALLED HIMSELF A KNIGHT, AND HE WROTE THE STORY HIMSELF, AS HE SAW IT.'),
+          walk({ objective: 'LOOK IN THE GLASS OF THE BOOKCASE', goal: { reach: '2', label: 'THE GLASS' } }),
+          face('zampano', 'N'),
+          say('voice', '(IN THE GLASS: A SMALL WHITE DOG. VERY SMALL. QUITE WHITE. A BIT OF BISCUIT ON HIS NOSE.)'),
+          ask('voice', 'WHAT DOES HE SEE?', [
+            {
+              label: '(STAND UP STRAIGHT. SMALL, AND A KNIGHT.)',
+              effects: { supervillained: L.GAIN, sentiment: 2 },
+              then: [say('zampano', '(HE STANDS UP STRAIGHT. THE DOG IN THE GLASS DOES THE SAME. GOOD DOG.)')],
+            },
+            {
+              label: '(LOOK AWAY. TOO SMALL FOR ALL THAT.)',
+              then: [say('confusione', 'THE POOR KNIGHT WROTE THE WHOLE BOOK, SMALL ONE. NOBODY GAVE HIM PERMISSION.')],
+            },
+          ]),
+          fx({ shard: 'SELF-RESPECT: A POOR KNIGHT IS STILL A KNIGHT' }),
+
+          // V. Honour: shame of turning back (and vanity). Put to the test at Jack's gate.
+          card('V. HONOUR', '', { color: C.yellow, seconds: 1.2 }),
+          prof('AND HONOUR. THEY MINDED SHAME MORE THAN WOUNDS. WHEN THE COUNT OF FLANDERS TURNED BACK, THE OTHERS CALLED IT SHAMEFUL, AND HE CAME BACK, FOR SHAME. VAIN, TOO: THEY THOUGHT THEY WERE VERY HANDSOME.'),
           say('professor', 'DREAMS ARE FURNISHED WITH DAILY LIFE, YOU KNOW. A SAILOR DREAMS ROPES; A COMMUTER DREAMS TRAINS AND SUITCASES.'),
           say('zampano', 'AND A DOG DREAMS LECTURES.', { remembered: true }),
           call((ctx) => {
@@ -187,7 +272,7 @@ export const CH1: ChapterDef = {
           wait(0.6),
           say('jack', 'EVERYBODY EXCEPT YOU.'),
           walk({
-            objective: 'GET THROUGH THE GARDEN GATES TO THE BOWL',
+            objective: 'GET THROUGH THE GARDEN GATES TO THE BOWL. DO NOT TURN BACK',
             goal: { reach: '1', label: 'THE BOWL' },
             pilot: (ctx) => (open ? null : { target: { x: 6.2, y: 3.5 }, act: distTo(ctx, { x: 6.2, y: 3.5 }) < 1.2, hold: true }),
             onAction: (ctx) => {
@@ -206,6 +291,11 @@ export const CH1: ChapterDef = {
                 w.complete = true;
                 return;
               }
+              // Honour: walking away from the gate would be the count of Flanders turning back.
+              if (!turnedBack && ctx.player.gx < ctx.marker('S').x - 0.2) {
+                turnedBack = true;
+                ctx.notice('TURN BACK? THE COUNT OF FLANDERS CAME BACK, FOR SHAME', C.orange);
+              }
               if (!jackGate(ctx)) return;
               bumps++;
               ctx.say('NOPE!', ctx.marker('2'), '#f0b060');
@@ -217,6 +307,7 @@ export const CH1: ChapterDef = {
           }),
           call((ctx) => ctx.actor('jack').setBehavior({ kind: 'goto', to: { x: 8.5, y: 4.5 }, speed: 2.5 })),
           say('jack', "(A CREAK FROM THE PROFESSOR'S WINDOW. JACK STEPS ASIDE AS IF HE HAD ALWAYS MEANT TO.)"),
+          fx({ shard: 'HONOUR: DO NOT TURN BACK', supervillained: L.GAIN }),
           walk({
             objective: 'GO THROUGH TO THE BOWL',
             goal: { reach: '1', label: 'THE BOWL' },

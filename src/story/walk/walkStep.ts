@@ -46,6 +46,8 @@ export interface PaceDef {
   pressure?: number;
   /** Actors who, walking beside him, steady his nerve (each removes some pressure). */
   companions?: string[];
+  /** The card when his nerve breaks (default: the line broke). */
+  broken?: { title: string; text: string };
 }
 
 /** What the autopilot should do in a walk with a custom objective. */
@@ -417,7 +419,8 @@ class WalkStep implements Step {
     ctx.hud.setMode({ label: unshakeable(ctx.state) ? 'NERVE (UNSHAKEABLE)' : 'NERVE', value: w.nerve, color: 0xff7a1f });
     if (w.nerve <= 0) {
       ctx.metrics.nerveBroken++;
-      ctx.interrupt([card('THE LINE BROKE', 'HOLD THE PACE: NO CHARGE, NO TURNING BACK', { color: C.red, seconds: 2.2 }), call(() => this.reset(ctx))]);
+      const b = this.def.pace!.broken ?? { title: 'THE LINE BROKE', text: 'HOLD THE PACE: NO CHARGE, NO TURNING BACK' };
+      ctx.interrupt([card(b.title, b.text, { color: C.red, seconds: 2.2 }), call(() => this.reset(ctx))]);
     }
   }
 

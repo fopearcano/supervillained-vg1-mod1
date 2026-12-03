@@ -13,7 +13,7 @@ import { bark, followLeader, lullWalk } from './helpers';
 
 /**
  * Level 2 — On the edge of dreams: becoming the small knight. Under the desk the dream starts
- * (after the sleep boundary of 1.5). The lecture, the rag, the bucket and his hunger to be
+ * (after the sleep boundary of 1.5). The lecture's lessons, the bucket and his hunger to be
  * admired become a preacher, a list of names, borrowed armour and the road to Venice. He is a
  * small knight of Picardy in Robert de Clari's position: the destination is Jerusalem, the plan
  * is decided by others (docs/STORY.md, chapter 2).

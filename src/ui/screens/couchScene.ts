@@ -171,7 +171,7 @@ export class CouchScene implements Scene {
       y += 11;
     };
     pair(['VALUES', String(s.values)], ['MARVELS', String(s.marvels)]);
-    pair(['THINGS', String(s.items)], ['SHARDS', String(s.shards)]);
+    pair(['THINGS', String(s.items)], ['LESSONS', String(s.shards)]);
     pair(['COINS', String(s.coins)], null);
     row('COSTUME', s.costume === 'knight' ? 'ARMOUR' : s.costume === 'mail' ? 'MAIL' : 'NONE');
     y += 2;

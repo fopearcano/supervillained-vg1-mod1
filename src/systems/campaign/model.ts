@@ -43,7 +43,7 @@ export interface Book {
   values: string[];
   /** The one line per dream scene that makes no sense, and is remembered. */
   remembered: string[];
-  /** Scraps of the Professor's lecture, sniffed out in the study (1.2). */
+  /** The knight's lessons he takes to heart under the Professor's lecture (1.2; key kept from v2's lecture scraps). */
   shards: string[];
 }
 

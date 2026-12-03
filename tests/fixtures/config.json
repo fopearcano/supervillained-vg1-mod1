@@ -773,6 +773,12 @@
    "WANDER_SPEED": 1.1,
    "FLEE_SPEED": 4.2,
    "COURAGE": 5
+  },
+  "LESSONS": {
+   "GAIN": 3,
+   "FEAR": 0.03,
+   "CREAK_EVERY": 2.2,
+   "RACE_SPEED": 1.5
   }
  },
  "COMBAT": {
