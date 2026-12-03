@@ -246,7 +246,7 @@ export const CH5: ChapterDef = {
             ctx.addActor('conf', 'confusione', '1', { kind: 'idle', face: 'player' });
           }),
           say('confusione', "LOOK, BROTHER: CROSSES. TORN OFF IN THE NIGHT, OURS AND THE VENETIANS' ALIKE. EVERY ONE OF THEM WAS A VOW."),
-          say('confusione', 'PICK THEM UP AND I WILL SEW THEM BACK ON, HERE ON THE QUAY. JACK AND HIS KIND ARE GOING THROUGH THE HOUSES. A BARK, A SHIELD: NOT THE SWORD.'),
+          say('confusione', 'PICK THEM UP AND I WILL SEW THEM BACK ON, HERE ON THE QUAY. JACK AND HIS KIND ARE GOING THROUGH THE HOUSES. BARK THEM OFF, AND THE SHIELD IF THEY COME TOO CLOSE: NOT THE SWORD.'),
           errand({
             objective: 'PICK UP THE CROSSES TORN OFF IN THE FRAY',
             counter: 'CROSSES',
@@ -269,7 +269,7 @@ export const CH5: ChapterDef = {
               routLines: ['VENICE!', 'PICARDY!', 'NOT WORTH IT!', 'KEEP YOUR CROSSES!'],
               swordCost: { grace: -1 },
               swordCostText: 'A SWORD ON A CHRISTIAN, AT ZARA: THE FORBIDDEN THING',
-              knockedText: 'UP AGAIN. BARK THEM BACK OR RAISE THE SHIELD.',
+              knockedText: 'UP AGAIN. BARK THEM OFF: THE SHIELD ONLY HOLDS THEM BACK.',
             },
           }),
           say('confusione', '(SEWING) THIRTY CROSSES. NOBODY WILL EVER KNOW WHICH BACK EACH ONE CAME OFF.'),

@@ -1409,7 +1409,9 @@ The owner: "When in Dream part of the game characters must show their armored ve
   it shows.
 - **Portraits** (`DialogueBox.portraitFor`, set by `StoryScene.portraitOf`): in the dream a
   speaker's portrait is his armoured sheet, as his figure is, and Zampanò's is the skin he wears on
-  the stage (the knight; the other dog's armour with `?as=`). Plain in levels 1 and 8.
+  the stage (the knight; the other dog's armour with `?as=`). Plain in levels 1 and 8, except where
+  a stage still dresses him in the dream's armour (8.1, the dream's last scraps): his portrait
+  wears it too.
 - **Played as another dog** (`?as=sbrimbrulon`): the played dog already wears his own armour, so a
   plain copy of him in a script stays plain rather than becoming a second armoured one; the
   scripts' own armoured Pierre (`sbrimbrulonKnight`) is unchanged, and his portrait stays armoured.
@@ -2054,8 +2056,9 @@ mini-games each.
   by the errand's seed: each the best of `STORY.ERRAND.CANDIDATES` random free tiles (the
   farthest from those placed), reachable, never within `START_CLEAR` tiles of the start: the same
   places every time (the locks). It ends when `need` things are gathered and every foe is routed.
-- **Long walks** got three options: `restartHere` (knocked down or caught, he gets up where he
-  fell, not back at the start of a 56-tile stage), `FightDef.keepRouted` (a knock-down brings
+- **Long walks** got three options: `restartHere` (knocked down, he gets up where he fell, not
+  back at the start of a 56-tile stage; caught, he still goes back: where he was caught he would
+  be caught again), `FightDef.keepRouted` (a knock-down brings
   back only the foes still standing) and `counter` (the count after the objective, "... - FOOD
   3/40"). The walk's pointer goes to the nearest foe still standing once everything is gathered.
 - **New stages, not bigger old ones.** The delivered floor designs are laid out per map at its

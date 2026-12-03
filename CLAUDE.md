@@ -205,13 +205,14 @@ server, which reloads the page on every change and breaks the run.
   `script()` returning steps from `story/steps/` (`stage`, `say`, `ask`, `card`, `walk`,
   `mini`, `branch`, `fx`...). A new stage goes in `content/maps/storyMaps.ts` (`STORY_MAPS`: ASCII rows, digits
   are markers). Update `docs/STORY.md`. Run `npm test` (the campaign tests check ids, scripts and
-  maps), `npm run smoke -- N.M`, then `npm run playtest -- --from N.1 --to N.9`.
+  maps), `npm run smoke -- N.M`, then `npm run playtest -- --from N.1 --to N.K` (K: the level's
+  last sub-level, e.g. `--from 3.1 --to 3.4`; `--to` must name a sub-level that exists).
 - **A level's action time**: every level from 2 to 8 played whole must hold the Green Zone walk's
   action time (walks + mini-games, `--action-min`, 150 s; `npm run playtest` fails under it). A
   level that loses play gets it back with an errand (`errand()` in
   `content/campaign/chapters/errand.ts`, inside an existing scene; its stage in
   `content/maps/errands/levelN.ts`, never by resizing a map of `storyMaps.ts`: the delivered floor
-  designs are laid out per map at its exact size). Then `npm run playtest -- --from N.1 --to N.9`.
+  designs are laid out per map at its exact size). Then `npm run playtest -- --from N.1 --to N.K`.
 - **A walk objective or a mechanic inside a walk**: an option of `walk()` (`story/walk/walkStep.ts`:
   `goal`, `pickups`, `need`, `survive`, `pace`, `fight`, `onAction`, `onUpdate`...). If the
   autopilot cannot infer it from `goal`/`pickups`, add a `pilot` hint, or the playtest will fail.

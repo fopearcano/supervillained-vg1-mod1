@@ -104,8 +104,9 @@ export interface WalkDef {
   /** Passing near one of these moves the restart point there (long walks with chasers). */
   checkpoints?: Array<string | Point>;
   /**
-   * Knocked down or caught, he gets up where he fell instead of at the start (the errands' long
-   * walks over a big stage: content/campaign/chapters/errand.ts).
+   * Knocked down in a fight, he gets up where he fell instead of at the start (the errands' long
+   * walks over a big stage: content/campaign/chapters/errand.ts). Caught or with his nerve broken,
+   * he still goes back to the start: where he was caught, he would only be caught again.
    */
   restartHere?: boolean;
   /** A count shown after the objective: `LOAVES` gives "... - LOAVES 3/12" (collected / needed). */
@@ -255,7 +256,7 @@ class WalkStep implements Step {
     ctx.player.noRun = !!this.def.noRun || !!this.def.pace;
     this.combat.start(ctx);
     this.combat.onKnockedDown = () => {
-      this.reset(ctx);
+      this.reset(ctx, true);
       this.combat.reset(ctx);
     };
     this.resume(ctx);
@@ -295,10 +296,13 @@ class WalkStep implements Step {
     else this.combat.raiseShield(ctx);
   }
 
-  /** Back to the start of the walk (after being caught), or up again where he fell (`restartHere`). */
-  private reset(ctx: StoryScene): void {
+  /**
+   * Back to the start of the walk (caught, nerve broken), or, knocked down in a `restartHere` walk,
+   * up again where he fell.
+   */
+  private reset(ctx: StoryScene, fell = false): void {
     ctx.metrics.restarts++;
-    if (!this.def.restartHere) {
+    if (!(fell && this.def.restartHere)) {
       ctx.player.setPosition(this.start0.x, this.start0.y);
       ctx.world!.snapCamera();
     }
@@ -402,7 +406,7 @@ class WalkStep implements Step {
       ctx.shake(3);
       for (const a of ctx.actors.values()) a.alert = 0;
       ctx.metrics.caught++;
-      if (this.def.caught === 'restart') ctx.interrupt([card(text, this.def.restartHere ? 'UP AGAIN, WHERE YOU FELL' : 'BACK TO WHERE YOU STARTED', { color: C.red, seconds: 1.6 }), call(() => this.reset(ctx))]);
+      if (this.def.caught === 'restart') ctx.interrupt([card(text, 'BACK TO WHERE YOU STARTED', { color: C.red, seconds: 1.6 }), call(() => this.reset(ctx))]);
       else ctx.interrupt(this.def.caught(ctx, this.w));
     }
   }

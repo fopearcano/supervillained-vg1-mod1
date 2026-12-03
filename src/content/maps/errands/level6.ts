@@ -8,7 +8,7 @@ import type { StoryMap } from '../mapRows';
  */
 export const LEVEL6_ERRAND_MAPS = {
   /**
-   * 6.1's errand: the host's winter quarters outside Zara. The city's walls and gate in the corner,
+   * 6.1's errand: the host's winter quarters at Zara (adaptation: the host wintered in the divided city, Villehardouin; here, its edge by the walls). The city's walls and gate in the corner,
    * the harbour under them (a quay with the stores, piers, the ships laid up for the winter), the
    * camp's rows of tents round its wells and fires, a far company north of the road, a wood for
    * firewood, a black ditch across the south bridged at the roads, the bakers' stalls by the south

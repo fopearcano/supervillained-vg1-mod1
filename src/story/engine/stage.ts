@@ -135,12 +135,17 @@ export class StoryStage {
 
   /**
    * The sprite a speaker's portrait shows: in the dream, Zampanò's is the skin he wears on the stage
-   * and the cast's is their armour, as their figures are; elsewhere the plain one. Unlike `dress`,
+   * and the cast's is their armour, as their figures are; elsewhere the plain one (Zampanò's own is
+   * the skin he wears even there, when a stage dresses him in the dream's armour). Unlike `dress`,
    * the played dog is not left out: Pierre is the armoured Sbrimbrulòn even when Sbrimbrulòn is
    * played (his scripts place `sbrimbrulonKnight`).
    */
   portraitOf(key: CharacterKey): CharacterKey {
-    if (!isDreamChapter(this.scene.chapter.number)) return key;
+    if (!isDreamChapter(this.scene.chapter.number)) {
+      // Out of the dream he is plain, unless a stage still dresses him in its armour (8.1, the dream's last scraps).
+      const worn = key === 'zampano' ? this.world?.player.animator.key : undefined;
+      return worn && worn !== this.costume('zampano') ? worn : key;
+    }
     if (key === 'zampano') return this.world?.player.animator.key ?? this.costume(dreamSkin());
     return dreamCostume(key, this.scene.chapter.number);
   }

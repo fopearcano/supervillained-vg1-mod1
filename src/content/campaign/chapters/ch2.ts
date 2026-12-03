@@ -177,8 +177,13 @@ export const CH2: ChapterDef = {
               { who: 'crowdC', at: { x: 21.5, y: 33.5 } },
               { who: 'crowdA', at: { x: 4.5, y: 30.5 } },
             ],
-            // No sword yet (2.3): a bark-only fight is a slow one, so they give way after one good bark.
-            fight: { hp: 1, speed: 1.2, routLines: ['THAT DOG BITES!', 'NOT MY PURSE, MINE!', 'KEEP YOUR HOLY LAND!'] },
+            // No sword and no shield yet (2.3): a bark-only fight is a slow one, so two barks (hp 1, a bark does 0.5) see one off.
+            fight: {
+              hp: 1,
+              speed: 1.2,
+              routLines: ['THAT DOG BITES!', 'NOT MY PURSE, MINE!', 'KEEP YOUR HOLY LAND!'],
+              knockedText: 'UP AGAIN. NO SHIELD YET: BARK BEFORE THEY COME TOO CLOSE.',
+            },
           }),
           say('fulk', '(COUNTING) GOD WILL REMEMBER EVERY DENIER. SO WILL THE VENETIANS.'),
           say('zampano', 'THERE WAS A LIST, AND I WAS AT THE BOTTOM OF IT.', { remembered: true }),
@@ -209,7 +214,13 @@ export const CH2: ChapterDef = {
         card('BARK!', 'THE ROUND BUTTON, A DOUBLE TAP OVER THE BUTTONS, OR B. A BARK PUSHES BACK EVERYONE NEAR.', { color: C.cyan, seconds: 3 }),
         walk({
           objective: 'BARK JACK AND HIS LADS OFF THE ROAD',
-          fight: { foes: ['jack', 'lad1', 'lad2'], hp: 1, speed: 1.4, routLines: ['MAD DOG!', 'KEEP YOUR TIN COAT!', 'ALL RIGHT! ALL RIGHT!'] },
+          fight: {
+            foes: ['jack', 'lad1', 'lad2'],
+            hp: 1,
+            speed: 1.4,
+            routLines: ['MAD DOG!', 'KEEP YOUR TIN COAT!', 'ALL RIGHT! ALL RIGHT!'],
+            knockedText: 'UP AGAIN. NO SHIELD YET: BARK BEFORE THEY COME TOO CLOSE.',
+          },
         }),
         call((ctx) => {
           for (const n of ['jack', 'lad1', 'lad2']) ctx.removeActor(n);
