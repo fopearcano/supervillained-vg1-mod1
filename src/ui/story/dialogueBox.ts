@@ -147,8 +147,9 @@ export class DialogueBox extends Container {
     this.root.visible = true;
     this.speakerText.setText(sp.name).setStyle({ color: sp.color });
     if (sp.portrait === 'professor') {
+      // His face, cut from his front frame (40 x 40, like the cast's portraits): his whole figure is 120 x 120.
       this.portrait.texture = textures.get(spriteName('professorFace'));
-      this.portrait.scale.set(1.5);
+      this.portrait.scale.set(1);
     } else if (sp.portrait && sp.portrait in CHARACTERS) {
       const who = this.portraitFor(sp.portrait);
       // Speakers who are not on stage may not have their sprites generated yet.

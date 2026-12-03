@@ -16,6 +16,8 @@ export const NAMES: ReadonlySet<string> = new Set([
   'SBRIMBRULON',
   'CONFUSIONE',
   'PROFESSOR',
+  'ALEX',
+  'BEARDER',
   // History (the Fourth Crusade: docs/STORY.md)
   'ALEAUME',
   'ALEXIOS',

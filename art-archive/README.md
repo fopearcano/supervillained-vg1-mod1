@@ -22,6 +22,8 @@ Kept here for reference, outside `public/`, so it is not bundled.
   Jack, Watson and Confusione, replaced by the Bagnaskiz 8-directions delivery and the pixel cast.
 - `pixel-cast-replaced/` — the pixel cast's Jack, Watson, Santina and Confusione (160 × 1600:
   idle 2, walk 4, run 4, bark 2, hurt 2), replaced by their animation deliveries (the twelve
-  actions, plain and armoured).
+  actions, plain and armoured); and its Professor (`professor.png`, a 40 × 40 figure, with his
+  24 × 24 `professorFace.png`), replaced by his eight-direction delivery (`Barbero_8_Directions_3x.zip`:
+  a man three times the dog's height) and the face cut from it.
 - `branding/` — `app-icon.png`, the first 1024 × 1024 app icon (the blue shape on white),
   replaced by the owner's purple logo (`branding/app-icon-source.png`, see `ASSETS.md`).

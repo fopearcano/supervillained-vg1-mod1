@@ -10,7 +10,7 @@ import type { GameMap } from '../systems/world/map';
 import { CharacterAnimator, Entity } from './entity';
 
 /** Figures that are not animals: drawn from single sprites. */
-export type SpecialFigure = 'legs' | 'fortune' | 'falcon' | 'stag';
+export type SpecialFigure = 'fortune' | 'falcon' | 'stag';
 export type Who = CharacterKey | SpecialFigure;
 
 export interface Point {
@@ -35,7 +35,7 @@ export interface Sight {
   halfAngle: number;
 }
 
-const SPECIAL_FRAMES: Record<SpecialFigure, number> = { legs: 4, fortune: 2, falcon: 2, stag: 1 };
+const SPECIAL_FRAMES: Record<SpecialFigure, number> = { fortune: 2, falcon: 2, stag: 1 };
 
 export class Actor extends Entity {
   readonly animator: CharacterAnimator | null = null;
@@ -80,9 +80,11 @@ export class Actor extends Entity {
     super();
     // Its name in the scene (the Container's label).
     this.label = name;
-    const shadow = new Sprite(textures.get(spriteName(who === 'stag' || who === 'legs' ? 'shadowBig' : 'shadow')));
+    // A figure bigger than the cast (the Professor) brings its own box and step (CharacterDef.body).
+    const body = who === 'fortune' || who === 'falcon' || who === 'stag' ? undefined : CHARACTERS[who].body;
+    const shadow = new Sprite(textures.get(spriteName(who === 'stag' || body ? 'shadowBig' : 'shadow')));
     this.addChild(shadow);
-    if (who === 'legs' || who === 'fortune' || who === 'falcon' || who === 'stag') {
+    if (who === 'fortune' || who === 'falcon' || who === 'stag') {
       this.special = who;
       this.sprite = new Sprite(textures.get(spriteName(who, 0)));
       this.addChild(this.sprite);
@@ -90,16 +92,17 @@ export class Actor extends Entity {
         this.z = 26;
         shadow.alpha = 0.5;
       }
-      const h = who === 'legs' ? 64 : who === 'fortune' ? 66 : who === 'stag' ? 46 : 12;
+      const h = who === 'fortune' ? 66 : who === 'stag' ? 46 : 12;
       this.cullBox = { x: -16, y: -h, w: 32, h: h + 4 };
-      this.radius = who === 'legs' ? 0.45 : 0.3;
+      this.radius = 0.3;
     } else {
       this.special = null;
       const anim = new CharacterAnimator(who);
       (this as { animator: CharacterAnimator | null }).animator = anim;
       this.sprite = anim.sprite;
       this.addChild(anim.sprite);
-      this.cullBox = { x: -15, y: -32, w: 30, h: 35 };
+      this.cullBox = body ? { ...body.box } : { x: -15, y: -32, w: 30, h: 35 };
+      if (body) this.radius = body.radius;
     }
     this.setPosition(gx, gy);
   }
@@ -309,7 +312,7 @@ export class Actor extends Entity {
     }
     const s = this.special!;
     const frames = SPECIAL_FRAMES[s];
-    const f = s === 'legs' ? (moving ? Math.floor(this.time * 5) % frames : 0) : Math.floor(this.time * (s === 'falcon' ? 8 : 2)) % frames;
+    const f = Math.floor(this.time * (s === 'falcon' ? 8 : 2)) % frames;
     this.sprite.texture = textures.get(spriteName(s, f));
     // Mirror figures that face left on screen.
     const sx = this.facing.x - this.facing.y;

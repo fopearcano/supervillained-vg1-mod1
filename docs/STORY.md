@@ -11,7 +11,7 @@ Zampanò is a small Maltese dog in a neighborhood where every other dog can walk
 water bowl and he cannot. Bagnaskiz, the pug, takes a toll at the bowl; Jack mimics him; Watson
 drags the bowl out of reach. Santina, a nerd who believes in nothing, has had her ball stolen by
 Gomona, a rich, fat Pomeranian, and her thin, hysterical shadow Menomale. His father, the
-Professor, is a medieval historian rehearsing a lecture on the Fourth Crusade: before the
+Professor, Alex Bearder, is a medieval historian rehearsing a lecture on the Fourth Crusade: before the
 crusade, what was a knight? Under the desk, Zampanò takes every word personally.
 
 Tired of the runs and the bullies, Zampanò falls asleep in his own dog bed under the
@@ -49,7 +49,7 @@ strangled January 1204) and Alexios V Mourtzouphlos (who takes the throne in 120
 | Santina | a woman on the walls (7.3) | A nihilist nerd: books, glasses, nothing means anything. Her ball is stolen in 1.4; on the walls only "something about a red ball" reaches him through the wind; answered at her gate (8.4). In armour on the walls, like the rest of the cast in the dream. |
 | Gomona | — | A Pomeranian, rich, fat and a bully ("MY DADDY BOUGHT HALF THIS LANE"); steals Santina's ball (1.4), takes three barks to run; turns back at the sight of him in 8.4. Reality only (the owner's design). |
 | Menomale | — | A Chinese crested, very thin, hysterical and depressed, Gomona's "slave" friend; one bark and she runs (1.4, 8.4). Reality only (the owner's design). |
-| The Professor | himself; asides at the end of each level | Lecture voice: "YOU UNDERSTAND". |
+| The Professor (Alex Bearder) | himself; asides at the end of each level | Lecture voice: "YOU UNDERSTAND". On stage, a whole man three times the dog's height (1.2, 1.5, 8.2: the owner's eight-direction animations); in the dream, only his voice (whether he appears there is the owner's open question). |
 | — | the Doge Enrico Dandolo, "an old, blind, very shrewd dog" | |
 | — | Niketas Choniates, as himself | No lawn face: "the dream has no face to lend him". |
 | — | the young Alexios (IV), Fulk of Neuilly, the abbot of Vaux, a bishop, envoys, a clerk, a cook, a sailmaker | Figures of the crowd. |

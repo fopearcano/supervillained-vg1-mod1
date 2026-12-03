@@ -508,27 +508,6 @@ export function drawIvyGate(pal: Palette, variant: number): PixelBuffer {
 
 export function drawSpecial(kind: string, variant: number): PixelBuffer {
   switch (kind) {
-    case 'legs': {
-      // The Professor, seen by a dog: tweed trousers and slippers, pacing.
-      const pb = new PixelBuffer(28, 64);
-      const T = rgba('#6a6658');
-      const Td = rgba('#4e4a40');
-      const Sl = rgba('#7a2030');
-      const phase = [0, 3, 0, -3][variant]!;
-      for (const [side, off] of [
-        [-1, phase],
-        [1, -phase],
-      ] as const) {
-        const x0 = 14 + side * 5 + off;
-        for (let y = 0; y < 52; y++) {
-          const lean = Math.round((off * (52 - y)) / 52);
-          pb.rect(x0 - 4 - lean + off, y, 8, 1, y < 2 ? Td : side < 0 ? Td : T);
-        }
-        pb.ellipse(x0 + side * 2, 58, 6, 3.5, Sl);
-      }
-      pb.rect(4, 0, 20, 4, rgba('#3a3630'));
-      return outline(pb);
-    }
     case 'fortune': {
       const pb = new PixelBuffer(26, 66);
       const R = rgba('#e8c048');
@@ -583,18 +562,16 @@ export function drawSpecial(kind: string, variant: number): PixelBuffer {
       return outline(pb);
     }
     case 'dogBed': {
-      // His round dog bed under the Professor's desk (1.5): a padded rim, a dented cushion, a tuft.
-      // Purple: the dream makes it the purple cushion of Niketas's courtyard (7.4, 8.1).
-      const pb = new PixelBuffer(24, 14);
-      pb.ellipse(12, 8, 11, 5, rgba('#4a2a6a'));
-      pb.ellipse(12, 7, 10, 4.5, rgba('#7a4ab0'));
-      pb.ellipse(12, 7, 10, 2, rgba('#9a6ad0'));
-      pb.ellipse(12, 8, 7, 3, rgba('#8a5ac8'));
-      pb.ellipse(13, 8.5, 4, 1.6, rgba('#6a3e9e'));
-      pb.rect(6, 6, 3, 1, rgba('#c8a8f0'));
-      pb.set(17, 9, rgba('#f8f4ec'));
-      pb.set(18, 9, rgba('#f8f4ec'));
-      return outline(pb, '#1e1030');
+      // The fallback of his purple dog bed (the owner's art, 40 x 24): a padded rim, a lavender
+      // cushion. The dream makes it the purple cushion of Niketas's courtyard (7.4, 8.1).
+      const pb = new PixelBuffer(40, 24);
+      pb.ellipse(20, 13, 19, 9, rgba('#3b0548'));
+      pb.ellipse(20, 12, 18, 8.5, rgba('#751586'));
+      pb.ellipse(20, 11, 17, 4, rgba('#9c31b0'));
+      pb.ellipse(20, 13, 12, 5, rgba('#d27eea'));
+      pb.ellipse(21, 14, 7, 2.5, rgba('#af5fc9'));
+      pb.rect(10, 9, 5, 1, rgba('#e7abf9'));
+      return outline(pb, '#2c0435');
     }
     case 'sword': {
       // A borrowed sword lying on the road (2.3): blade, crossguard, grip, pommel.
@@ -791,18 +768,19 @@ export function drawSpecial(kind: string, variant: number): PixelBuffer {
       return pb;
     }
     case 'professorFace': {
-      const pb = new PixelBuffer(24, 24);
-      pb.ellipse(12, 13, 9, 10, rgba('#f0c8a8'));
-      pb.ellipse(12, 5, 9, 4, rgba('#c8c8c8'));
-      pb.ellipse(12, 19, 7, 5, rgba('#d8d8d8'));
-      pb.ellipse(12, 15, 3, 1.5, rgba('#f0c8a8'));
-      for (const x of [8, 16]) {
-        pb.disc(x, 11, 3, rgba('#3a3030'));
-        pb.disc(x, 11, 2, rgba('#e8f4fa'));
-        pb.set(x, 11, rgba('#222222'));
+      // The fallback of his delivered face (40 x 40): grey hair, glasses, a smile, a blue collar.
+      const pb = new PixelBuffer(40, 40);
+      pb.ellipse(20, 22, 14, 16, rgba('#f0c8a8'));
+      pb.ellipse(20, 9, 15, 7, rgba('#c8c8c8'));
+      pb.ellipse(20, 38, 14, 4, rgba('#2a6a7a'));
+      pb.ellipse(20, 36, 5, 3, rgba('#a8c8e8'));
+      for (const x of [13, 27]) {
+        pb.disc(x, 20, 5, rgba('#3a3030'));
+        pb.disc(x, 20, 3.5, rgba('#e8f4fa'));
+        pb.disc(x, 20, 1.2, rgba('#222222'));
       }
-      pb.rect(10, 11, 4, 1, rgba('#3a3030'));
-      pb.rect(10, 17, 4, 1, rgba('#8a4a4a'));
+      pb.rect(17, 19, 6, 2, rgba('#3a3030'));
+      pb.rect(15, 28, 10, 2, rgba('#8a4a4a'));
       return outline(pb, '#3a2a20');
     }
     case 'bee': {

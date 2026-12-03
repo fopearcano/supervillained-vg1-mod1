@@ -132,7 +132,7 @@ export const CH1: ChapterDef = {
       id: '1.2',
       title: 'What a knight is made of',
       happens:
-        "THE PROFESSOR, HIS FATHER, A MEDIEVAL HISTORIAN, REHEARSES A LECTURE: BEFORE THE FOURTH CRUSADE, WHAT WAS A KNIGHT? UNDER HIS FEET, ZAMPANO TAKES EVERY WORD PERSONALLY. GO ON TO THE DARK CORNER EVEN TREMBLING; RACE CONFUSIONE TO THE DESK LIKE THE OLD BLIND DOGE GOING ASHORE FIRST; ASK IF IT IS PRUDENT BEFORE YOU JUMP; STAND UP STRAIGHT IN THE BOOKCASE GLASS, SMALL AND STILL A KNIGHT. THEN OUTSIDE, JACK BLOCKS THE GAP BETWEEN TWO GARDEN GATES, AND TURNING BACK WOULD BE A SHAME.",
+        "PROFESSOR ALEX BEARDER, HIS FATHER, A MEDIEVAL HISTORIAN, REHEARSES A LECTURE: BEFORE THE FOURTH CRUSADE, WHAT WAS A KNIGHT? UNDER HIS FEET, ZAMPANO TAKES EVERY WORD PERSONALLY. GO ON TO THE DARK CORNER EVEN TREMBLING; RACE CONFUSIONE TO THE DESK LIKE THE OLD BLIND DOGE GOING ASHORE FIRST; ASK IF IT IS PRUDENT BEFORE YOU JUMP; STAND UP STRAIGHT IN THE BOOKCASE GLASS, SMALL AND STILL A KNIGHT. THEN OUTSIDE, JACK BLOCKS THE GAP BETWEEN TWO GARDEN GATES, AND TURNING BACK WOULD BE A SHAME.",
       source:
         "ADAPTATION. THE PROFESSOR'S LECTURE IS ORIGINAL WRITING AFTER EPISODES A. BARBERO TELLS IN HIS LECTURE ON THE FOURTH CRUSADE (THE REPOSITORY TRANSCRIPT; PARAPHRASE, NOT QUOTATION): NOBODY SO BRAVE THAT HIS FLESH DID NOT TREMBLE (VILLEHARDOUIN, AS BARBERO READS HIM); THE OLD BLIND DOGE'S GREAT HEART, PUT ASHORE FIRST; THE COUNT OF FLANDERS' COUNSELLORS ASKING WHETHER IT WAS PRUDENT, AND HIS RETURN FOR SHAME; CLARI A POOR KNIGHT, NOT ONE OF THE RICH MEN; HONOUR AND SHAME AS REAL FORCES, AND KNIGHTLY VANITY. THE LESSONS PLANT 7.3 (AT A WALK, NOT TURNING BACK). SELF-RESPECT AS A KNIGHTLY VALUE IS THE GAME'S READING, NOT BARBERO'S.",
       script: () => {
@@ -154,7 +154,7 @@ export const CH1: ChapterDef = {
         return [
           call((ctx) => {
             ctx.setStage('study', { skin: 'plain', at: 'S', face: 'NW' });
-            ctx.addActor('prof', 'legs', { x: ctx.marker('S').x - 0.8, y: ctx.marker('S').y - 0.6 }, { kind: 'idle' });
+            ctx.addActor('prof', 'professor', { x: ctx.marker('S').x - 0.8, y: ctx.marker('S').y - 0.6 }, { kind: 'idle', face: 'player' });
             ctx.addActor('conf', 'confusione', '5', { kind: 'idle', face: 'player' });
           }),
           say('professor', 'NOW. BEFORE THE FOURTH CRUSADE: WHAT WAS A KNIGHT? NOT WHAT YOU THINK. AGAIN, FROM THE TOP.'),
@@ -165,11 +165,10 @@ export const CH1: ChapterDef = {
             speed: 1.4,
             onReach: (ctx, k) => {
               const lines = ['A KNIGHT, YOU UNDERSTAND, FOUGHT ON A HORSE, AND EXPECTED TO BE PAID FOR IT.', 'AND HE HAD IDEAS ABOUT HIMSELF. THE IDEAS ARE THE INTERESTING PART.'];
-              const legs = ctx.actor('prof');
-              ctx.say(lines[k % lines.length]!, { x: legs.gx, y: legs.gy - 1.2 }, '#f0d8a0');
+              ctx.sayOver(ctx.actor('prof'), lines[k % lines.length]!, '#f0d8a0');
             },
           }),
-          call((ctx) => ctx.actor('prof').setBehavior({ kind: 'idle' })),
+          call((ctx) => ctx.actor('prof').setBehavior({ kind: 'idle', face: 'player' })),
 
           // I. Courage: going on, afraid (at a walk: no charging, no turning back).
           card('I. COURAGE', '', { color: C.yellow, seconds: 1.2 }),
@@ -511,7 +510,7 @@ export const CH1: ChapterDef = {
         call((ctx) => {
           ctx.setStage('study', { skin: 'plain', at: '5', face: 'NE' });
           ctx.addActor('conf', 'confusione', '6', { kind: 'idle', face: 'player' });
-          ctx.addActor('prof', 'legs', '2', { kind: 'idle' });
+          ctx.addActor('prof', 'professor', '2', { kind: 'idle', face: 'player' });
           placeObject(ctx, 'dogBed', '0');
         }),
         carry("SANTINA'S BALL"),

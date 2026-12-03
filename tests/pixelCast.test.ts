@@ -21,10 +21,29 @@ describe('dedicated campaign cast', () => {
     }
   });
 
-  it('uses the matching Professor face while retaining the dog-eye-view legs', () => {
-    expect(SPRITES.professorFace.file).toBe('sprites/pixel-cast/professorFace.png');
-    expect([SPRITES.professorFace.w, SPRITES.professorFace.h]).toEqual([24, 24]);
-    expect([SPRITES.legs.w, SPRITES.legs.h, SPRITES.legs.variants]).toEqual([28, 64, 4]);
+  it('the Professor (Alex Bearder) is his eight-direction delivery, three times the dog, with his own face', () => {
+    const prof = CHARACTERS.professor;
+    expect([prof.frameW, prof.frameH, prof.anchorX, prof.anchorY]).toEqual([120, 120, 60, 108]);
+    expect(prof.sheet).toBe('sprites/professor/professor_idle.png');
+    expect(prof.animSheets).toEqual({
+      walk: 'sprites/professor/professor_walk.png',
+      run: 'sprites/professor/professor_run.png',
+      bark: 'sprites/professor/professor_talk.png',
+      hurt: 'sprites/professor/professor_hurt.png',
+    });
+    expect(prof.anims.idle!.frameDurationsMs).toEqual([1600, 120]);
+    // A man's box and step (the cast's are 30 x 35 and 0.25 tiles).
+    expect(prof.body!.box.h).toBeGreaterThan(97);
+    expect(prof.body!.radius).toBe(0.45);
+    expect(SPRITES.professorFace.file).toBe('sprites/professor/professorFace.png');
+    expect([SPRITES.professorFace.w, SPRITES.professorFace.h]).toEqual([40, 40]);
+    expect('legs' in SPRITES).toBe(false);
+    expect(SPEAKERS.professor!.name).toBe('PROFESSOR BEARDER');
+  });
+
+  it("his purple dog bed is the owner's art", () => {
+    expect(SPRITES.dogBed.file).toBe('sprites/dogBed.png');
+    expect([SPRITES.dogBed.w, SPRITES.dogBed.h, SPRITES.dogBed.variants]).toEqual([40, 24, 1]);
   });
 });
 

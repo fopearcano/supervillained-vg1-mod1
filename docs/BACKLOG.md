@@ -34,6 +34,10 @@ Found by reading the code; each one is reproducible as described.
    pass: shield by gesture is a pulse (one blow), shield by key a hold (`walk.ts` →
    `combat.raiseShield`).
 2. **Mini-games** are a side problem for now (item 1.1 above included).
+3. **The Professor in the dream?** The owner has not decided whether the Professor (Alex Bearder)
+   appears in the dream. If he does, `Barbero_Medieval_8_Directions_Game.zip` (repo root: him in
+   medieval dress, eight directions, seven actions: idle, walk, run, sit, talk, eat, drink) is ready to integrate like his modern delivery
+   (`professorCharacter.ts`, `ASSETS.md`); until then it stays out of the game.
 
 ## 1b. Next gameplay pass (found or deferred in gameplay passes 1 and 2)
 
@@ -50,8 +54,8 @@ the spot against walls, the facing flicker, the sideways view.
    (`ch1.ts`, stillT starts at 0); the lecture lines in 2.3 (and the Professor's at the opening of
    the new 1.2) go by while the leader walks (the leader should pause); a `guide` walk option for
    1.3's hedge gap and the lull walks (2.2, 3.3, 7.8). 1.2, 1.4 and 1.5 were rewritten by the owner
-   (save version 3, `DECISIONS.md`); still to come from the owner: delivered art for the dog bed
-   (`dogBed`, code-drawn) and a verdict on the dream's hold at the end of 7.9 (fights, +10
+   (save version 3, `DECISIONS.md`); the dog bed is the owner's art now; still to come from the
+   owner: a verdict on the dream's hold at the end of 7.9 (fights, +10
    Supervillained each, until 90): the full playtest with the first choices reaches 7.9 at 95, so
    it is met only after poor choices.
 4. **Phone UX**: done (the resting joystick, CONTROLS in the Green Zone's pause, confirmations before

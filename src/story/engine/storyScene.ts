@@ -299,6 +299,11 @@ export class StoryScene implements Scene {
     this.effects.say(text, at, color);
   }
 
+  /** A text popup over a character's head, however tall it is (the Professor): its cull box's top. */
+  sayOver(a: Actor, text: string, color: string = C.white): void {
+    this.effects.say(text, { x: a.gx, y: a.gy }, color, -a.cullBox.y);
+  }
+
   flash(color = 0xffffff, alpha = 0.9): void {
     this.effects.flash(color, alpha);
   }

@@ -1,6 +1,7 @@
 import type { Dir8 } from '../math/projection';
 import { GOMONA_CHARACTER } from './gomonaCharacter';
 import { MENOMALE_CHARACTER } from './menomaleCharacter';
+import { PROFESSOR_CHARACTER } from './professorCharacter';
 
 /**
  * Sprite manifest: the single place that describes every sprite the game uses.
@@ -51,6 +52,11 @@ export interface CharacterDef {
   sheet?: string;
   /** Anims delivered as sheets of their own (8 rows = SHEET_DIRS, one column per frame). */
   animSheets?: Partial<Record<AnimName, string>>;
+  /**
+   * A figure bigger than the 40 x 40 cast (the Professor): its cull and occlusion box (pixels from
+   * the anchor) and its collision radius (tiles); it stands on the big shadow. Without it, the cast's.
+   */
+  body?: { box: { x: number; y: number; w: number; h: number }; radius: number };
 }
 
 export interface SpriteDef {
@@ -196,7 +202,7 @@ const DELIVERED: Partial<Record<string, Pick<CharacterDef, 'sheet' | 'animSheets
   varangian: { sheet: 'sprites/pixel-cast/varangian.png' },
   marquis: { sheet: 'sprites/pixel-cast/marquis.png' },
   ...Object.fromEntries([
-    'professor', 'doge', 'niketas', 'fulk', 'clerk', 'abbot', 'envoy',
+    'doge', 'niketas', 'fulk', 'clerk', 'abbot', 'envoy',
     'bishop', 'cook', 'sailmaker', 'prince', 'householdWoman', 'knight', 'pilgrim',
     'venetian', 'greek',
   ].map((key) => [key, { sheet: `sprites/pixel-cast/${key}.png` }])),
@@ -306,6 +312,8 @@ export const CHARACTERS = {
   // Their deliveries carry their own holds (the timing modules), so they replace castDefs' entry.
   gomona: GOMONA_CHARACTER,
   menomale: MENOMALE_CHARACTER,
+  // His delivery: a man three times the dog's height, 120 x 120 frames (professorCharacter.ts).
+  professor: PROFESSOR_CHARACTER,
 } satisfies Record<string, CharacterDef> as Record<CharacterKey, CharacterDef>;
 
 export const SPRITES = {
@@ -368,7 +376,6 @@ export const SPRITES = {
   table: { key: 'table', w: 40, h: 24, anchorX: 20, anchorY: 16, variants: 1 },
   wallBlock: { key: 'wallBlock', w: 32, h: 40, anchorX: 16, anchorY: 32, variants: 2 },
   // Story specials (palette-independent)
-  legs: { key: 'legs', w: 28, h: 64, anchorX: 14, anchorY: 62, variants: 4 },
   fortune: { key: 'fortune', w: 26, h: 66, anchorX: 13, anchorY: 63, variants: 2 },
   falcon: { key: 'falcon', w: 18, h: 12, anchorX: 9, anchorY: 6, variants: 2 },
   stag: { key: 'stag', w: 48, h: 46, anchorX: 24, anchorY: 42, variants: 1 },
@@ -378,14 +385,15 @@ export const SPRITES = {
   bowl: { key: 'bowl', w: 14, h: 8, anchorX: 7, anchorY: 6, variants: 1 },
   banner: { key: 'banner', w: 12, h: 26, anchorX: 2, anchorY: 25, variants: 2 },
   flame: { key: 'flame', w: 16, h: 22, anchorX: 8, anchorY: 20, variants: 3 },
-  professorFace: { key: 'professorFace', w: 24, h: 24, anchorX: 0, anchorY: 0, variants: 1, file: 'sprites/pixel-cast/professorFace.png' },
+  /** The Professor's face (dialogue box and aside cards): cut from his delivered front idle frame. */
+  professorFace: { key: 'professorFace', w: 40, h: 40, anchorX: 0, anchorY: 0, variants: 1, file: 'sprites/professor/professorFace.png' },
   bee: { key: 'bee', w: 5, h: 4, anchorX: 2, anchorY: 2, variants: 1 },
   tear: { key: 'tear', w: 5, h: 7, anchorX: 2, anchorY: 3, variants: 1 },
   mask: { key: 'mask', w: 9, h: 7, anchorX: 4, anchorY: 3, variants: 1 },
   halo: { key: 'halo', w: 9, h: 7, anchorX: 4, anchorY: 3, variants: 1 },
-  // Things to pick up or tend in the story walks (code-drawn): his dog bed under the desk (1.5),
-  // the arms of 2.3, the horses of 4.2, the lamp of 7.5 and 7.9.
-  dogBed: { key: 'dogBed', w: 24, h: 14, anchorX: 12, anchorY: 10, variants: 1 },
+  // Things to pick up or tend in the story walks (code-drawn): the arms of 2.3, the horses of 4.2,
+  // the lamp of 7.5 and 7.9. His purple dog bed under the desk (1.5, 8.2) is the owner's art.
+  dogBed: { key: 'dogBed', w: 40, h: 24, anchorX: 20, anchorY: 16, variants: 1, file: 'sprites/dogBed.png' },
   sword: { key: 'sword', w: 20, h: 12, anchorX: 10, anchorY: 10, variants: 1 },
   shieldItem: { key: 'shieldItem', w: 14, h: 17, anchorX: 7, anchorY: 16, variants: 1 },
   belt: { key: 'belt', w: 16, h: 9, anchorX: 8, anchorY: 7, variants: 1 },
@@ -457,7 +465,7 @@ export type SpriteKey = keyof typeof SPRITES;
  * Zone test edition does not load their strips (`BootArt.storyStrips`) and does not ship them.
  */
 export const STORY_ITEM_KEYS = [
-  'legs', 'fortune', 'falcon', 'stag', 'shard', 'relic', 'bowl', 'banner', 'flame', 'professorFace',
+  'fortune', 'falcon', 'stag', 'shard', 'relic', 'bowl', 'banner', 'flame', 'professorFace',
   'bee', 'tear', 'mask', 'halo', 'dogBed', 'sword', 'shieldItem', 'belt', 'lamp', 'horse',
   'loaf', 'waterskin', 'biscuit', 'rope', 'clothCross', 'bolt', 'firewood',
 ] as const satisfies readonly SpriteKey[];

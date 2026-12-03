@@ -142,7 +142,7 @@ export const CH8: ChapterDef = {
           // He wakes where he fell asleep (1.5): his bed, with Santina's ball in it.
           placeObject(ctx, 'dogBed', '0');
           placeObject(ctx, 'ball', { x: ctx.marker('0').x + 0.35, y: ctx.marker('0').y + 0.1 }, 0xff4040);
-          ctx.addActor('prof', 'legs', '2', { kind: 'idle' });
+          ctx.addActor('prof', 'professor', '2', { kind: 'idle', face: 'player' });
           ctx.addActor('conf', 'confusione', '5', { kind: 'idle', face: 'player' });
         }),
         shake(2),

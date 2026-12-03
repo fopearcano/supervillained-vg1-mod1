@@ -58,6 +58,11 @@ const NEW_ONLY_ANIMS: ReadonlySet<AnimName> = new Set(['tired', 'sit']);
 
 function characterEntries(def: CharacterDef): AtlasEntry[] {
   const spec = CAST_SPECS[def.key]!;
+  // A drawing in a frame other than the delivered one (the Professor's fallback: a 40 x 40 figure
+  // for his 120 x 120 frames) stands on its own ground point, not the delivery's anchor.
+  const own = spec.frameW === def.frameW && spec.frameH === def.frameH;
+  const anchorX = own ? def.anchorX : Math.floor(spec.frameW / 2);
+  const anchorY = own ? def.anchorY : spec.groundY;
   const entries: AtlasEntry[] = [];
   for (const [anim, ad] of Object.entries(def.anims) as Array<[AnimName, { frames: number }]>) {
     for (const dir of DIRS8) {
@@ -66,8 +71,8 @@ function characterEntries(def: CharacterDef): AtlasEntry[] {
         entries.push({
           name: textureName(def.key, anim, dir, f),
           image: drawCritter(spec, dir, pose),
-          anchorX: def.anchorX,
-          anchorY: def.anchorY,
+          anchorX,
+          anchorY,
         });
       }
     }

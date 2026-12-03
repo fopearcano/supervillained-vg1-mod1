@@ -26,18 +26,44 @@ Two deliveries uploaded to main together:
 
 All runtime cells are **40 × 40 RGBA**, ground anchor **(20, 36)**, rows `N NE E SE S SW W NW`.
 
-Dedicated NPC sheets (`pixel-cast/<key>.png`, 160 × 1600): `professor`, `doge`,
+Dedicated NPC sheets (`pixel-cast/<key>.png`, 160 × 1600): `doge`,
 `niketas`, `fulk`, `clerk`, `abbot`, `envoy`, `bishop`, `cook`, `sailmaker`, `prince`,
 `householdWoman`, `knight`, `pilgrim`, `venetian`, `greek`, `bagnaskizMarshal` (the French
 marshal), `varangian` and `marquis` (Jack, Watson, Santina and Confusione had pixel-cast sheets
-too, now replaced by their animation deliveries and archived in `art-archive/pixel-cast-replaced/`). Layout: **idle 2,
+too, now replaced by their animation deliveries and archived in `art-archive/pixel-cast-replaced/`,
+like the pixel-cast `professor` and his 24 × 24 face, replaced by his own delivery below). Layout: **idle 2,
 walk 4, run 4, bark/gesture 2, hurt/recover 2**; running reuses the walk poses at 13 fps. On the
 human cast the `bark` slot is a speaking or working gesture: `say()` and `ask()` play it once
 when that character is on stage and idle (`story/dialogueGestures.ts`); walking, following and
 actions under way are never interrupted, and off-stage voices and animals are left alone. The
 role keys are separate: Niketas is no longer the generic `greek`, and the abbot, the envoy and the
-bishop no longer share `legate`. The Professor also gets `pixel-cast/professorFace.png`
-(24 × 24, his dialogue face); his pacing legs under the desk stay the 28 × 64 strip.
+bishop no longer share `legate`.
+
+## The Professor (Alex Bearder) and the dog bed
+
+- **`Barbero_8_Directions_3x.zip`** (repo root): the Professor, Alex Bearder, in his modern clothes
+  (grey hair, glasses, teal blazer, blue shirt, ochre trousers), eight real directions, five
+  actions: **idle 2** (eyes open 1600 ms, a 120 ms blink), **walk 4** (9 fps), **run 4** (13 fps),
+  **talk 2** (8 fps: the cast's `bark` slot, the dialogue gesture, no sound), **hurt 2** (10 fps).
+  Frames **120 × 120**, feet at **(60, 108)**: a man three times the dog's height (93 px standing
+  to Zampanò's 31), drawn at scale 1 (the size is in the frames). The sheets are in
+  `public/sprites/professor/`, renamed `professor_{idle,walk,run,talk,hurt}.png` (each 8 rows,
+  `N NE E SE S SW W NW`); the entry is `src/core/assets/professorCharacter.ts` (the zip's
+  `integration/barberoCharacter.ts`, its paths changed), with a `body` (CharacterDef): his cull
+  and occlusion box (68 × 102 from the feet: every delivered frame fits inside), a man's step
+  (radius 0.45 tiles) and the big shadow. He replaces the code-drawn `legs` (his trousers seen by
+  the dog) in 1.2, 1.5 and 8.2. His dialogue face `professor/professorFace.png` (40 × 40, the size
+  of the cast's portraits) is cut from his front idle frame (pixels 40..80 × 14..54, unchanged); the
+  aside cards show it at scale 2. The zip's Godot files, viewer, previews and QA report stay in it.
+- **`Barbero_Medieval_8_Directions_Game.zip`** (repo root): the Professor in medieval dress, eight
+  directions, seven actions (idle 4, walk 8, run 8, sit 4, talk 4, eat 4, drink), for a possible
+  appearance in the dream. **Not integrated**: the owner has not decided whether he
+  appears in the dream (`docs/BACKLOG.md`).
+- **The dog bed** (`dogBed.png`, 40 × 24, anchor (20, 16)): the owner's purple round bed with a
+  lavender cushion (a 1536 × 1024 picture), reduced to the game's pixel size: its alpha as the
+  outline, a 10-colour palette taken from the picture, each pixel the majority colour of the
+  picture's cells, a dark purple rim. It replaces the code-drawn 24 × 14 bed (the fallback is
+  drawn at the new size in the same colours).
 
 **Bagnaskiz** (`bagnaskiz.png`, `bagnaskiz-tired.png`) and **the emperors** (`bagnaskizEmperor`:
 `bagnaskizArmoured.png`, `bagnaskizArmoured-tired.png`; Alexios III and V wear his face) come
@@ -85,7 +111,10 @@ whose timing modules (`gomonaAnimationTiming.ts`, `menomaleAnimationTiming.ts`, 
 | `zampanoKnight.png`, `zampanoKnight-tired.png` | 320 × 3520, 80 × 320 | the knight (conical helm, shoulder plates, mail coat, red cross on the back), from 2.5: the same 11 animations + tired as plain Zampanò (armoured animations) |
 | `bagnaskiz.png`, `bagnaskiz-tired.png` | 320 × 3520, 80 × 320 | fawn pug, black ears, yellow eyes: twelve actions in eight directions (Bagnaskiz 8-directions; update 1's 160 × 1600 sheet is archived) |
 | `bagnaskizArmoured.png`, `bagnaskizArmoured-tired.png` | 320 × 3520, 80 × 320 | Bagnaskiz in Byzantine armour, the emperors' face (`bagnaskizEmperor`) |
-| `pixel-cast/*.png` | 160 × 1600 (`professorFace.png` 24 × 24) | the pixel cast above (its Jack, Watson, Santina and Confusione are archived in `art-archive/pixel-cast-replaced/`, replaced by their animation deliveries) |
+| `pixel-cast/*.png` | 160 × 1600 | the pixel cast above (its Jack, Watson, Santina, Confusione and Professor are archived in `art-archive/pixel-cast-replaced/`, replaced by their animation deliveries) |
+| `professor/professor_idle.png`, `_talk`, `_hurt`; `_walk`, `_run` | 240 × 960; 480 × 960 | the Professor, Alex Bearder: eight directions, 120 × 120 frames, feet at (60, 108) (`Barbero_8_Directions_3x.zip`) |
+| `professor/professorFace.png` | 40 × 40 | his dialogue face, cut from his front idle frame |
+| `dogBed.png` | 40 × 24 | Zampanò's purple dog bed under the desk (1.5, 8.2), from the owner's picture |
 | `sbrimbrulon.png`, `sbrimbrulon-tired.png` | 320 × 3520, 80 × 320 | Sbrimbrulòn, long-haired rust, dark and white Shih-tzu: the same 12 actions as Zampanò (Sbrimbrulòn animations) |
 | `sbrimbrulonKnight.png`, `sbrimbrulonKnight-tired.png` | 320 × 3520, 80 × 320 | Sbrimbrulòn armoured (helm with nose guard, shoulder plates, mail, red cross on the back), throughout the dream (Pierre d'Amiens: 2.3, 3.1, 5.2, 6.3, 7.3) |
 | `jack.png`, `jack-tired.png` | 320 × 3520, 80 × 320 | Jack, black chihuahua, pink-lined ears: the same 12 actions as Sbrimbrulòn, eight real directions (Jack animations; the pixel cast's sheet is archived) |
@@ -205,8 +234,8 @@ They are generated on first use, so a replacement sheet is loaded the same way (
 manifest). Preview any of them with `?debug=sprites&char=<key>`. Dialogue portraits use frame
 `idle_S_0`; the Professor's portrait is the single sprite `professorFace`.
 
-Non-animal figures are single sprites: `legs` (the Professor under the desk), `fortune`,
-`falcon`, `stag`.
+Non-animal figures are single sprites: `fortune`, `falcon`, `stag`. (The Professor was one, `legs`,
+his trousers seen by the dog, until his own animations came: he is a character now.)
 
 The **anchor** is the ground contact point, centered between the paws (the shadow is drawn there,
 the sprite is depth-sorted by it). Frame counts and fps live in the manifest — change them freely,
@@ -251,10 +280,10 @@ items (`treat`, `ball`, `poop`, `coin`), shadows, popups (`rainbow`, `thought`),
 icons. Story props: `column`, `desk`, `shelf`, `house`, `tent`, `galley`, `rock`, `statue`, `crate`,
 `palm`, `altar`, `stall`, `throne`, `vine`, `gate`, `wicket` (a garden gate, map letter `J`), `bones`,
 `table`; story items/FX: `shard`, `relic`, `bowl` (the water bowl on the lawn), `tear`, `flame`,
-`sparkle`, `professorFace`, `dogBed` (Zampanò's dog bed under the desk, 1.5 and 8.2: 24 × 14,
-anchor (12, 10), code-drawn in `placeholders/storyArt.ts`, a placeholder to replace with delivered
-art; it took the place of the `rag` of the old 1.5. It is **purple**: the dream makes it the purple
-cushion of Niketas's courtyard, 7.4 and 8.1, so replacement art should keep the colour). The
+`sparkle`, `professorFace`, `dogBed` (Zampanò's dog bed under the desk, 1.5 and 8.2: the owner's
+purple bed, `dogBed.png`, 40 × 24, anchor (20, 16); the code-drawn fallback in
+`placeholders/storyArt.ts` has the same size and colours. It took the place of the `rag` of the old
+1.5. It is **purple**: the dream makes it the purple cushion of Niketas's courtyard, 7.4 and 8.1). The
 errands' things to gather (`content/campaign/chapters/errand.ts`), code-drawn placeholders to
 replace with delivered art: `loaf` (13 × 8) and `waterskin` (11 × 11) on the road and in the camp,
 `biscuit` (ship's biscuit, 10 × 7) and `rope` (a coil, 14 × 8) at sea, `clothCross` (a red cloth

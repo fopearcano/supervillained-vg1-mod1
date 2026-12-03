@@ -305,7 +305,7 @@ export class StoryFlow {
           0x1a1206,
           [
             { text: '', portrait: true, gap: 10 },
-            { text: ch.professor.after ? `THE PROFESSOR (AFTER ${ch.professor.after})` : 'THE PROFESSOR', color: '#f0d8a0', gap: 12 },
+            { text: ch.professor.after ? `PROFESSOR BEARDER (AFTER ${ch.professor.after})` : 'PROFESSOR BEARDER', color: '#f0d8a0', gap: 12 },
             { text: withNames(ch.professor.text, C.white), color: C.white, align: 'justify' },
           ],
           () => this.glitch(goOn),

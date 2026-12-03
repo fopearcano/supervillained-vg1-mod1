@@ -876,7 +876,8 @@ save migration in [`docs/STORY-SOURCES.md`](docs/STORY-SOURCES.md).
 - **Dedicated roles.** Fulk, the clerk, the abbot, the envoy, the bishop, Niketas, the cook, the
   sailmaker, the woman of Niketas's household, pilgrims, Venetians, a Greek citizen, the knight,
   the Varangian guard, Boniface, the young Alexios, the Doge, Santina, the Professor (his face for
-  the dialogue box; the legs under the desk stay) now have their own art, replacing the code-drawn
+  the dialogue box; the legs under the desk stayed, until his own animations replaced them: see
+  "The Professor, Alex Bearder") now have their own art, replacing the code-drawn
   crowd and the shared `legate` / `greek` / `crowdA..C` stand-ins in the dream. The secondary cast
   is drawn as people, as delivered. Code-drawn figures remain only where no sheet exists (the
   neighbourhood dogs on the lawn, Santina's friend, the porter at Zara, the Green Zone cat) and as
@@ -1981,7 +1982,7 @@ leaving the dream. `docs/STORY.md` (Level 1, the systems, the version 2 → 3 ta
   (`santinaBall: 'ranOff'`). The two bullies are the owner's delivered animations (12 actions,
   eight directions, `public/sprites/gomona*.png`, `menomale*.png`); reality only, no armour.
 - **1.5 His own bed**: no rag cross. Home with the ball in his mouth, tired, he walks (no running)
-  to his dog bed under the desk (`dogBed`, a code-drawn placeholder), puts the ball in it and
+  to his dog bed under the desk (`dogBed`, a code-drawn placeholder, now the owner's purple bed), puts the ball in it and
   curls up; the dream starts after the last card. The ability `cross` is gone; the dream dresses
   him itself (the mail from 2.1, `dreamSkin()`); COUCH shows MAIL once a dream scene is done.
 - **Santina later**: on the walls (7.3) only "something about a red ball" reaches him; in 8.2 he
@@ -2088,3 +2089,36 @@ mini-games each.
   counted it); it counts once now.
 - Everything in the errands is adaptation and marked so in the scenes' sources and STORY.md.
 
+## The Professor, Alex Bearder, and the purple dog bed (the owner)
+
+- **His name.** The Professor is **Alex Bearder** (the owner): the speaker's name in the dialogue
+  box and the aside cards is PROFESSOR BEARDER; 1.2's card names him in full (PROFESSOR ALEX
+  BEARDER, HIS FATHER, A MEDIEVAL HISTORIAN); ALEX and BEARDER are yellow names in the card texts.
+  Elsewhere he stays THE PROFESSOR. The delivery names its files after the lecturer whose talk his
+  lecture paraphrases; the game renames them (`professor_*.png`) so that the files and the code
+  carry the character's name only. The scenes' sources still credit A. Barbero's lecture, as before.
+- **A whole man instead of the legs.** Until now the dog saw only his trousers (`legs`, a
+  code-drawn 28 × 64 strip). The owner's delivery (`Barbero_8_Directions_3x.zip`) is the whole
+  Professor in eight directions with idle, walk, run, talk and hurt, three times the dog's height:
+  he replaces the legs in 1.2 (he leads Zampanò into the study, then lectures), 1.5 and 8.2 (he
+  rehearses by the window, marker `2`). He turns to face Zampanò when idle; his talk plays when his
+  line is said (the cast's gesture rule, `dialogueGestures.ts`). The `legs` figure, its sprite and
+  its drawing are removed. The 1.5 card ("the hem of his father's trousers becomes the edge of a
+  sail") stays: asleep under the desk, that is still what the dog sees.
+- **Bigger than the cast** (`CharacterDef.body`): a 120 × 120 figure needs its own cull and
+  occlusion box (every delivered frame fits in 68 × 102 above the feet; the cast's box is 30 × 35,
+  which would cull him half way and never fade him over Zampanò), a man's step (0.45 tiles, the
+  legs' radius) and the big shadow. His lines in the world rise over his head
+  (`StoryScene.sayOver`: the line goes above the actor's box, so a dog's line is where it was).
+  His code-drawn fallback, used only if his sheet fails to load, is the old clerk figure on its own
+  ground point (`characterEntries` no longer gives a 40 × 40 drawing the delivery's (60, 108) anchor).
+- **His face** in the dialogue box and on the aside cards is cut from his delivered front idle
+  frame, 40 × 40 like the cast's portraits (scale 1 in the box, 2 on the cards); the pixel cast's
+  Professor and its 24 × 24 face are archived (`art-archive/pixel-cast-replaced/`).
+- **The medieval Professor** (`Barbero_Medieval_8_Directions_Game.zip`) waits: it is for an
+  appearance of the Professor in the dream, which the owner has not decided (`docs/BACKLOG.md`).
+  Nothing of it is in the game.
+- **The dog bed** is the owner's purple bed (a 1536 × 1024 picture with a transparent background)
+  reduced to 40 × 24 pixels, the size of a bed a 31-pixel dog curls up in (the placeholder was
+  24 × 14): the picture's own 10 colours, each pixel the colour most of its cell has, a dark rim.
+  Still purple, so 8.1's purple cushion of the courtyard still matches it.

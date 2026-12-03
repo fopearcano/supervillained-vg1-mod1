@@ -11,7 +11,7 @@ import { STORY_MAPS, THEMES, type MapKey } from '../../content/maps/storyMaps';
 import type { StageOptions } from './context';
 import type { StoryScene } from './storyScene';
 
-const SPECIALS = new Set(['legs', 'fortune', 'falcon', 'stag']);
+const SPECIALS = new Set(['fortune', 'falcon', 'stag']);
 
 /**
  * The scene's isometric stage: the World built from a story map, its markers, and the script's

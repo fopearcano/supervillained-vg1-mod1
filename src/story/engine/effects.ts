@@ -27,9 +27,10 @@ export class StoryEffects {
   }
 
   /** A text popup above a world position (grid). */
-  say(text: string, at: Point, color: string): void {
+  /** `top`: how far above the ground point the speaker's head is (px); the cast's is 32. */
+  say(text: string, at: Point, color: string, top = 32): void {
     const s = gridToScreen(at.x, at.y);
-    this.scene.popups.text(text, s.x, s.y - 40, { color, glow: 'self', glowAlpha: 0.3, align: 'center', maxWidth: Math.min(150, this.scene.w - 24) }, 1.2, -16, true, s.y);
+    this.scene.popups.text(text, s.x, s.y - Math.max(40, top + 8), { color, glow: 'self', glowAlpha: 0.3, align: 'center', maxWidth: Math.min(150, this.scene.w - 24) }, 1.2, -16, true, s.y);
   }
 
   flash(color: number, alpha: number): void {

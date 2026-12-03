@@ -35,7 +35,7 @@ describe('dreamCostume', () => {
       'bagnaskiz', 'bagnaskizMarshal', 'bagnaskizEmperor',
       'zampano', 'zampanoCross', 'zampanoKnight',
       'doge', 'niketas', 'fulk', 'pilgrim', 'knight', 'householdWoman', 'prince', 'varangian', 'crowdA', 'hound', 'cat',
-      'legs', 'fortune', 'falcon', 'stag',
+      'professor', 'fortune', 'falcon', 'stag',
     ];
     for (const chapter of [1, ...DREAM, 8]) for (const key of untouched) expect(dreamCostume(key, chapter)).toBe(key);
   });
