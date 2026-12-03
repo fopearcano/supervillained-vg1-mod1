@@ -58,11 +58,11 @@ export class TitleLogo extends Container {
     this.edition.position.set(cx, editionY);
   }
 
-  /** Glitchy entrance: jitter for the first moments (`time`: the title's clock, `w`: its width). */
-  enter(time: number, w: number): void {
+  /** Glitchy entrance: jitter for the first moments (`time`: the title's clock, `cx`: the lettering's centre). */
+  enter(time: number, cx: number): void {
     const jitter = time < 0.9 ? Math.round((Math.random() * 2 - 1) * 4 * (1 - time / 0.9)) : 0;
-    this.title.x = Math.round(w / 2) + jitter;
-    this.edition.x = Math.round(w / 2) - jitter;
+    this.title.x = cx + jitter;
+    this.edition.x = cx - jitter;
     this.edition.visible = time > 0.25;
   }
 

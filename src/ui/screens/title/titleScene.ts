@@ -1,5 +1,6 @@
 import { TITLE } from '../../../config';
 import type { Game } from '../../../core/app/game';
+import { isLandscape } from '../../../core/app/display';
 import type { TitleGlitchFilter } from '../../../core/render/filters/titleGlitchFilter';
 import { pixelFont } from '../../../core/render/text/pixelFont';
 import { PixelText } from '../../../core/render/text/pixelText';
@@ -84,6 +85,8 @@ export class TitleScene extends Overlay {
   }).setOrigin(0.5, 1);
   /** Seconds left of the footer's flash after a tap. */
   private footerFlash = 0;
+  /** Where the lettering is centred (the middle; sideways, the middle of the left side). */
+  private logoCx = 0;
 
   constructor(
     game: Game,
@@ -132,8 +135,13 @@ export class TitleScene extends Overlay {
   protected layout(): void {
     const { w, h } = this;
     this.lights.resize(w, h);
+    if (isLandscape(w, h)) {
+      this.layoutSideways(w, h);
+      return;
+    }
     this.logo.fitWidth(w);
     const cx = Math.round(w / 2);
+    this.logoCx = cx;
     // The title near the top (TITLE.TOP). Under it, one block (the portrait, the buttons, INSERT
     // BRAIN with its lives counter, LIFE FOR SPEED) centered between CRUSADER and the publisher
     // line: the same space above and below it.
@@ -171,6 +179,50 @@ export class TitleScene extends Overlay {
     this.footerGlow.position.set(cx, h - 6);
   }
 
+  /**
+   * A phone held sideways (OPTIONS > LANDSCAPE): the lettering, the portrait and the publisher
+   * line on the left; the buttons, INSERT BRAIN and LIFE FOR SPEED on the right, centred top to
+   * bottom (their gaps close up on the shortest screens).
+   */
+  private layoutSideways(w: number, h: number): void {
+    const M = 10;
+    const menuW = 150;
+    const menuCx = Math.round(w - M - menuW / 2);
+    const leftW = w - menuW - 3 * M;
+    const cx = Math.round(M + leftW / 2);
+    this.logoCx = cx;
+    this.logo.fitWidth(leftW);
+    const halfTitle = Math.round(this.logo.logoHeight / 2);
+    const titleY = Math.round(h * TITLE.TOP) + halfTitle;
+    const editionY = titleY + halfTitle + 10;
+    const tagY = editionY + 11;
+    this.fitTag(leftW);
+    const headerBottom = this.tag ? tagY + this.tag.textHeight + 2 : editionY + 5;
+    this.tag?.position.set(cx, tagY);
+    // The portrait between the header and the publisher line, as big as fits.
+    const footerTop = h - 6 - this.footer.textHeight;
+    const space = footerTop - headerBottom - 2 * 4;
+    const dogW = Math.max(24, Math.min(Math.round(leftW * 0.5), Math.floor(space / TITLE.DOG_ASPECT)));
+    const dogH = this.portrait.layoutDog(dogW);
+    const my = TITLE.DOG_CROP_MARGIN[1];
+    const topPad = Math.round((dogH * my) / (1 + 2 * my));
+    const dogY = headerBottom + Math.max(0, Math.round((footerTop - headerBottom - (dogH - topPad)) / 2)) - topPad;
+    this.logo.place(cx, titleY, editionY);
+    this.portrait.placeDog(cx, dogY);
+    this.footer.position.set(cx, h - 6);
+    this.footerGlow.position.set(cx, h - 6);
+    // The buttons with INSERT BRAIN and LIFE FOR SPEED under them, centred top to bottom.
+    const rowH = 12;
+    const tail = TITLE.INSERT_BRAIN_GAP + rowH + 5 + this.speedText.textHeight;
+    const room = h - 2 * M - tail;
+    const menuH = this.menu.heightWithin(room);
+    const menuY = Math.max(M, Math.round((h - menuH - tail) / 2));
+    this.menu.layout(menuCx, menuY, room);
+    const bestY = menuY + menuH + TITLE.INSERT_BRAIN_GAP;
+    this.layoutLives(menuCx, bestY, rowH);
+    this.speedText.position.set(menuCx, bestY + rowH + 5);
+  }
+
   /** The tag's text and letter spacing that fit `w` with 2 px to spare on each side (fitLine). */
   private fitTag(w: number): void {
     const tag = this.tag;
@@ -202,7 +254,7 @@ export class TitleScene extends Overlay {
     const showCounter = this.time > 0.5;
     this.livesCounter.showCounter(showCounter);
     // Glitchy entrance: jitter for the first moments.
-    this.logo.enter(this.time, this.w);
+    this.logo.enter(this.time, this.logoCx);
     if (this.tag) this.tag.visible = this.time > 0.25;
     this.portrait.showDog(this.time > 0.35);
     this.menu.root.visible = this.time > 0.5;

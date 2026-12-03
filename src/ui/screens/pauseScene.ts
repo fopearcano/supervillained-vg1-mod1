@@ -1,3 +1,4 @@
+import { isLandscape } from '../../core/app/display';
 import type { Game } from '../../core/app/game';
 import { Menu, type MenuItem } from '../widgets/menu';
 import { big, Overlay } from '../widgets/overlay';
@@ -41,6 +42,18 @@ export class PauseScene extends Overlay {
 
   protected layout(): void {
     const { w, h } = this;
+    if (isLandscape(w, h)) {
+      // Sideways: the box as tall as the screen allows, the rows in columns if they need them.
+      const room = h - 8 - 36 - 10;
+      const bh = 36 + this.menu.heightWithin(room) + 10;
+      const bw = Math.max(156, this.menu.widthWithin(room) + 36);
+      const top = Math.max(4, Math.round(h / 2 - bh / 2));
+      this.box.clear();
+      retroBox(this.box, Math.round(w / 2 - bw / 2), top, bw, bh, C.red, C.yellow, 0.6);
+      this.title.position.set(Math.round(w / 2), top + 18);
+      this.menu.layout(w / 2, top + 36, room);
+      return;
+    }
     const bh = 36 + this.menu.contentHeight + 10;
     const top = Math.round(h / 2 - bh / 2);
     this.box.clear();

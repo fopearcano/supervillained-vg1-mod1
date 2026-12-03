@@ -1,3 +1,4 @@
+import { isLandscape } from '../../core/app/display';
 import type { Game } from '../../core/app/game';
 import { PixelText } from '../../core/render/text/pixelText';
 import {
@@ -120,6 +121,22 @@ export class ControlsScene extends Overlay {
 
   protected layout(): void {
     const { w, h } = this;
+    if (isLandscape(w, h)) {
+      // Sideways: the rows in one column on the left (their gaps close up if they must), the help
+      // beside them on the right.
+      const top = 30;
+      const room = h - top - 6;
+      const menuW = this.menu.widthWithin(room);
+      const helpLeft = 8 + menuW + 12;
+      const helpW = Math.min(196, w - helpLeft - 8);
+      this.heading.position.set(Math.round(w / 2), 14);
+      this.menu.layout(8 + menuW / 2, top, room);
+      this.help.setStyle({ maxWidth: helpW });
+      this.help.position.set(Math.round(helpLeft + (w - 8 - helpLeft) / 2), Math.round(top + Math.max(0, (this.menu.heightWithin(room) - this.help.textHeight) / 2)));
+      return;
+    }
+    // Back from sideways: the help's own width again.
+    if (this.help.style.maxWidth !== 196) this.help.setStyle({ maxWidth: 196 });
     const top = Math.round(Math.max(64, h * 0.2));
     this.heading.position.set(Math.round(w / 2), top - 22);
     this.menu.layout(w / 2, top);

@@ -1,3 +1,4 @@
+import { isLandscape } from '../../core/app/display';
 import type { Game } from '../../core/app/game';
 import { PixelText } from '../../core/render/text/pixelText';
 import { Menu } from '../widgets/menu';
@@ -35,6 +36,15 @@ export class ConfirmScene extends Overlay {
 
   protected layout(): void {
     const { w, h } = this;
+    if (isLandscape(w, h)) {
+      // Sideways: higher up, so the buttons stay on the short screen.
+      const y = Math.round(h * 0.18);
+      this.heading.position.set(Math.round(w / 2), y);
+      this.text.position.set(Math.round(w / 2), y + 16);
+      const top = y + 30 + this.text.textHeight;
+      this.menu.layout(w / 2, top, h - top - 6);
+      return;
+    }
     this.heading.position.set(Math.round(w / 2), Math.round(h * 0.32));
     this.text.position.set(Math.round(w / 2), Math.round(h * 0.32 + 16));
     this.menu.layout(w / 2, Math.round(h * 0.32 + 30 + this.text.textHeight));

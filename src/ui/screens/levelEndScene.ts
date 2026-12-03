@@ -1,3 +1,4 @@
+import { isLandscape } from '../../core/app/display';
 import type { Game } from '../../core/app/game';
 import { textures } from '../../core/assets';
 import { spriteName } from '../../core/assets/manifest';
@@ -93,6 +94,12 @@ export class LevelEndScene extends Overlay {
 
   protected layout(): void {
     const { w, h } = this;
+    if (isLandscape(w, h)) {
+      this.layoutSideways(w, h);
+      return;
+    }
+    // Back from sideways: GOOD BOY! at its own size.
+    if (this.title.style.scale !== 2) this.title.setStyle({ scale: 2 });
     const bw = Math.min(w - 8, 196);
     const bh = 222 + this.menu.contentHeight + 9;
     const top = Math.max(4, Math.round(h / 2 - bh / 2));
@@ -108,6 +115,37 @@ export class LevelEndScene extends Overlay {
     this.total.position.set(tx, top + 186);
     this.best.position.set(Math.round(w / 2), top + 206);
     this.menu.layout(w / 2, top + 222);
+  }
+
+  /**
+   * Sideways (a phone held sideways): one wide box, the title, the stars and NEW BEST on the
+   * left; the walk's figures, the bonuses, the score and the buttons in a column on the right.
+   */
+  private layoutSideways(w: number, h: number): void {
+    const textW = 23 * 8;
+    const bw = Math.min(w - 8, 420);
+    const bh = Math.min(h - 8, 190);
+    const top = Math.max(4, Math.round(h / 2 - bh / 2));
+    const left = Math.round(w / 2 - bw / 2);
+    this.box.clear();
+    retroBox(this.box, left, top, bw, bh, C.yellow, C.red, 0.65);
+    // The right column: the figures' width, against the box's right edge.
+    const tx = left + bw - 8 - textW;
+    const rx = Math.round(tx + textW / 2);
+    // The left column: what is left of the box.
+    const lx = Math.round(left + (tx - 8 - left) / 2);
+    // GOOD BOY! at half size where the left column is too narrow for it (a tablet held sideways).
+    if (this.title.style.scale !== 2) this.title.setStyle({ scale: 2 });
+    if (this.title.textWidth > tx - left - 12) this.title.setStyle({ scale: 1 });
+    this.title.position.set(lx, top + 44);
+    this.subtitle.position.set(lx, top + 66);
+    this.stars.forEach((s, k) => s.position.set(Math.round(lx + (k - 2) * 26), top + 100));
+    this.best.position.set(lx, top + 132);
+    this.lines.forEach((l, k) => l.position.set(tx, top + 10 + k * 12));
+    this.bonus.position.set(tx, top + 76);
+    this.total.position.set(tx, top + 104);
+    const menuTop = top + 122;
+    this.menu.layout(rx, menuTop, top + bh - 6 - menuTop);
   }
 
   override update(dt: number): void {

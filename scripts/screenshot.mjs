@@ -64,6 +64,12 @@ async function openGame(browser, query = '') {
   return page;
 }
 
+/** A tap a little below the middle of the window (200, 500 in portrait; sideways, the same place in proportion). */
+async function tapMiddle(page) {
+  const v = page.viewportSize();
+  await page.touchscreen.tap(Math.round(v.width / 2), Math.round(v.height * 0.58));
+}
+
 async function holdKeys(page, keys, ms) {
   for (const k of keys) await page.keyboard.down(k);
   await wait(ms);
@@ -661,10 +667,10 @@ const SCENARIOS = {
     await wait(1650);
     await page.screenshot({ path: `${OUT}/m3-walk-card.png` }); // the one Green Zone card (level 1)
     // A finger, as on the phone: the Briefing words its hints for touch (Input.usingTouch).
-    await page.touchscreen.tap(200, 500);
+    await tapMiddle(page);
     await wait(1400);
     await page.screenshot({ path: `${OUT}/m3-briefing.png` });
-    await page.touchscreen.tap(200, 500);
+    await tapMiddle(page);
     await wait(500);
     await holdKeys(page, ['KeyW'], 500);
     await page.keyboard.press('Escape');
@@ -883,7 +889,7 @@ const SCENARIOS = {
     await page.evaluate(() => window.__sv.flow.story.newGame());
     for (const ms of [1000, 1400]) {
       await wait(ms);
-      await page.touchscreen.tap(200, 500);
+      await tapMiddle(page);
     }
     await wait(700);
     await page.evaluate(() => window.__sv.flow.back());
