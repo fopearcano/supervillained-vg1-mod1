@@ -10,6 +10,7 @@ import { C } from '../../../ui/widgets/retro';
 import { CHAPTER_TITLES } from '../titles';
 import type { ChapterDef } from '../types';
 import { followLeader } from './helpers';
+import { errand } from './errand';
 
 /** Where the marquis's guest is talked about next (6.2): the cook, the tents, the council tent. */
 const NAME_TRAIL: Array<{ at: string | Point; text: string }> = [
@@ -40,10 +41,45 @@ export const CH6: ChapterDef = {
       id: '6.1',
       title: 'Short rations',
       happens:
-        'WINTER QUARTERS. TAKE THE DAY\'S RATIONS ROUND THE TENTS: HALF A LOAF EACH, AND A SHIP LEAVING FOR SYRIA WITH MEN WHO SWORE TO STAY. AT THE LAST TENT ALEAUME IS SHIVERING WITH NOTHING IN HIS HANDS, AND JACK IS CALLING EVERYONE TO THE DICE. SHARE YOUR OWN HALF LOAF, OR GO AND PLAY.',
+        "WINTER QUARTERS OUTSIDE ZARA. FIRST BRING IN THE DAY'S BREAD, WATER AND FIREWOOD: BREAD AND BISCUIT FROM THE QUAY AND THE OVENS, WATER FROM THE WELLS, WOOD FROM THE WOOD, PAST THE STRAY DOGS OF ZARA. THEN TAKE THE RATIONS ROUND THE TENTS: HALF A LOAF EACH, AND A SHIP LEAVING FOR SYRIA WITH MEN WHO SWORE TO STAY. AT THE LAST TENT ALEAUME IS SHIVERING WITH NOTHING IN HIS HANDS, AND JACK IS CALLING EVERYONE TO THE DICE. SHARE YOUR OWN HALF LOAF, OR GO AND PLAY.",
       source:
-        "VILLEHARDOUIN PP. 25-26 (DESERTIONS OVER THE WINTER; A SHIP SENT TO SYRIA, AN OATH BROKEN) AND CLARI 16 / XVI (THE WINTER AT ZARA; NO MONEY OR FOOD TO REACH BABYLON OR ALEXANDRIA). THE RATIONS, THE DICE AND THE SHARED BREAD ARE ADAPTATION: THE NEW SETUP OF THE 'COMRADESHIP' FLAG READ AT THE BREACH (7.7).",
+        "VILLEHARDOUIN PP. 25-26 (DESERTIONS OVER THE WINTER; A SHIP SENT TO SYRIA, AN OATH BROKEN) AND CLARI 16 / XVI (THE WINTER AT ZARA; NO MONEY OR FOOD TO REACH BABYLON OR ALEXANDRIA). THE RATIONS, THE DICE AND THE SHARED BREAD ARE ADAPTATION: THE NEW SETUP OF THE 'COMRADESHIP' FLAG READ AT THE BREACH (7.7). THE ERRAND ACROSS THE WINTER QUARTERS (THE BREAD, THE WATER, THE FIREWOOD AND THE STRAY DOGS) IS ADAPTATION.",
       script: () => [
+        // The day's bread, water and firewood, fetched across the winter quarters (an errand, the
+        // Green Zone's treats and bully): ADAPTATION. Only stray dogs to fight: at Zara the sword
+        // stays off Christians (5.3).
+        call((ctx) => {
+          ctx.setStage('wintercamp', { at: 'S', face: 'N' });
+          ctx.addActor('pierre', 'sbrimbrulonKnight', '1', { kind: 'idle', face: 'player' });
+        }),
+        card('WINTER QUARTERS', 'OUTSIDE ZARA. NOBODY SAILS IN WINTER, AND NOBODY EATS VERY MUCH EITHER.', { color: '#9ad8ff', seconds: 2.6 }),
+        say('sbrimbrulon', 'THE BREAD COMES FROM THE STORES ON THE QUAY AND THE OVENS BY THE SOUTH ROAD, LITTLE ONE. WATER FROM THE WELLS, WOOD FROM THE WOOD. BRING IT ALL IN.'),
+        say('voice', 'THE STRAY DOGS OF ZARA ARE AS HUNGRY AS THE HOST, AND THEY KNOW WHERE THE BREAD IS.'),
+        errand({
+          objective: 'BRING IN BREAD, WATER AND FIREWOOD',
+          counter: 'SUPPLIES',
+          seed: 61,
+          things: [
+            // Bread from the stores on the quay and from the bakers by the south road.
+            { sprite: 'loaf', label: 'A LOAF', count: 8, area: { x: 7, y: 12, w: 16, h: 43 } },
+            { sprite: 'loaf', label: 'A LOAF', count: 6, area: { x: 33, y: 46, w: 22, h: 9 } },
+            { sprite: 'biscuit', label: "A SHIP'S BISCUIT", count: 8, area: { x: 7, y: 12, w: 5, h: 43 } },
+            // Water skins at the camp's wells, firewood in the wood.
+            { sprite: 'waterskin', label: 'A WATER SKIN', count: 10, area: { x: 17, y: 15, w: 28, h: 29 } },
+            { sprite: 'firewood', label: 'FIREWOOD', count: 12, area: { x: 45, y: 1, w: 10, h: 40 } },
+          ],
+          need: 40,
+          foes: [
+            { who: 'hound', at: { x: 9.5, y: 22.5 } },
+            { who: 'hound', at: { x: 9.5, y: 41.5 } },
+            { who: 'hound', at: { x: 39.5, y: 20.5 } },
+            { who: 'hound', at: { x: 49.5, y: 6.5 } },
+            { who: 'hound', at: { x: 50.5, y: 21.5 } },
+            { who: 'hound', at: { x: 41.5, y: 50.5 } },
+          ],
+          fight: { hp: 2, speed: 1.4, health: 7, routLines: ['YIP! YIP!', 'A DOG WITH A SWORD? NOT FAIR!', 'KEEP YOUR BREAD, TIN DOG!', 'KAI! KAI! KAI!'] },
+        }),
+        card('FORTY LOADS', "FOR ALL OF PIERRE'S MEN. HALF A LOAF EACH, IF NOBODY COUNTS TOO CAREFULLY.", { color: C.yellow, seconds: 2.6 }),
         stage('winter', [
           { name: 'k1', who: 'knight', at: '4', face: 'SE' },
           { name: 'k2', who: 'knight', at: '5', face: 'SW' },
@@ -51,7 +87,7 @@ export const CH6: ChapterDef = {
           { name: 'jack', who: 'jack', at: '7', face: 'W' },
           { name: 'conf', who: 'confusione', at: '3', face: 'NE' },
         ]),
-        say('voice', 'WINTER QUARTERS. NOBODY SAILS IN WINTER, AND NOBODY EATS VERY MUCH EITHER.'),
+        say('voice', 'THE TENTS. HALF A LOAF A MAN, AND THE REST FOR TOMORROW, WHICH WILL ALSO BE WINTER.'),
         walk({
           objective: "TAKE THE DAY'S RATIONS ROUND THE TENTS",
           pickups: [
@@ -121,9 +157,9 @@ export const CH6: ChapterDef = {
       id: '6.3',
       title: 'On their knees at Corfu',
       happens:
-        "AT CORFU THE YOUNG ALEXIOS JOINS THE FLEET IN PERSON. HALF THE HOST WANTS TO STAY ON THE ISLAND AND SEND FOR SHIPS TO SYRIA, AND PIERRE IS ONE OF THEM. FOLLOW HIS LORD TO THE OTHER CAMP. THE LEADERS COME AND KNEEL IN FRONT OF THEM, WEEPING. TELL PIERRE WHAT YOU THINK; HE DECIDES. THE FLEET SAILS FOR CONSTANTINOPLE.",
+        "AT CORFU THE YOUNG ALEXIOS JOINS THE FLEET IN PERSON. HALF THE HOST WANTS TO STAY ON THE ISLAND AND SEND FOR SHIPS TO SYRIA, AND PIERRE IS ONE OF THEM. FOLLOW HIS LORD TO THE OTHER CAMP. THE LEADERS COME AND KNEEL IN FRONT OF THEM, WEEPING. TELL PIERRE WHAT YOU THINK; HE DECIDES. BEFORE PENTECOST FILL THE SHIPS FOR THE VOYAGE: WATER FROM THE SPRINGS AND BISCUIT FROM THE OVENS IN THE TOWN, PAST JACK AT HIS DICE, ONE OF HIS LADS AND THE ISLAND'S DOGS. THE FLEET SAILS FOR CONSTANTINOPLE.",
       source:
-        "VILLEHARDOUIN PP. 27-30: THE YOUNG ALEXIUS JOINS AT CORFU; MORE THAN HALF THE HOST, PETER OF AMIENS AMONG THEM, MEANS TO STAY; THE CHIEFS GO ON THEIR KNEES; A COVENANT TO STAY TOGETHER UNTIL MICHAELMAS; SAILING ON THE EVE OF PENTECOST 1203. CLARI 31-33 AND 39: 'BAH! WHAT HAVE WE TO DO IN CONSTANTINOPLE?'; THE BISHOPS CALL IT 'A GOOD WORK OF GREAT MERIT'. ZAMPANO'S ADVICE IS ADAPTATION.",
+        "VILLEHARDOUIN PP. 27-30: THE YOUNG ALEXIUS JOINS AT CORFU; MORE THAN HALF THE HOST, PETER OF AMIENS AMONG THEM, MEANS TO STAY; THE CHIEFS GO ON THEIR KNEES; A COVENANT TO STAY TOGETHER UNTIL MICHAELMAS; SAILING ON THE EVE OF PENTECOST 1203. CLARI 31-33 AND 39: 'BAH! WHAT HAVE WE TO DO IN CONSTANTINOPLE?'; THE BISHOPS CALL IT 'A GOOD WORK OF GREAT MERIT'. ZAMPANO'S ADVICE IS ADAPTATION. SO ARE THE SHIPS FILLED WITH WATER AND BISCUIT, JACK'S DICE AND THE ISLAND'S DOGS.",
       script: () => [
         stage('island', [
           { name: 'prince', who: 'prince', at: '3', face: 'S' },
@@ -161,6 +197,33 @@ export const CH6: ChapterDef = {
         ]),
         say('sbrimbrulon', 'WE STAY UNTIL MICHAELMAS. AFTER THAT, WE WILL SEE. THAT IS WHAT THEY HAVE SWORN.'),
         card('A GOOD WORK, OF GREAT MERIT', 'THE BISHOPS HAVE SAID SO. THE PRINCE HAS SWORN ON RELICS.', { color: C.yellow, seconds: 2.4 }),
+        // Filling the ships before Pentecost (an errand, the Green Zone's treats and bully): ADAPTATION.
+        card('BEFORE PENTECOST', 'THE SHIPS MUST BE FILLED FOR THE VOYAGE: WATER FROM THE SPRINGS, BISCUIT FROM THE OVENS IN THE TOWN.', { color: C.yellow, seconds: 2.6 }),
+        call((ctx) => {
+          ctx.setStage('corfu', { at: 'S', face: 'NE' });
+          ctx.addActor('pierre', 'sbrimbrulonKnight', '1', { kind: 'idle', face: 'player' });
+        }),
+        say('sbrimbrulon', 'IF WE STAY TOGETHER, WE SAIL TOGETHER, AND NOBODY SAILS THIRSTY. WATER SKINS FROM THE SPRINGS, LITTLE ONE, AND BISCUIT FROM THE TOWN.'),
+        say('voice', "JACK IS PLAYING DICE FOR THE SHIPS' BISCUIT, AND THE ISLAND'S DOGS HAVE FOUND THE OVENS."),
+        errand({
+          objective: 'FILL THE SHIPS: WATER AND BISCUIT',
+          counter: 'STORES',
+          seed: 63,
+          things: [
+            // Biscuit from the ovens in the town and the camp under it; water at the springs by the hills.
+            { sprite: 'biscuit', label: "A SHIP'S BISCUIT", count: 12, area: { x: 6, y: 1, w: 30, h: 20 } },
+            { sprite: 'waterskin', label: 'A WATER SKIN', count: 10, area: { x: 26, y: 12, w: 17, h: 26 } },
+          ],
+          need: 20,
+          foes: [
+            { who: 'jack', at: { x: 19.5, y: 26.5 } },
+            { who: 'pilgrim', at: { x: 25.5, y: 12.5 } },
+            { who: 'hound', at: { x: 40.5, y: 4.5 } },
+            { who: 'hound', at: { x: 39.5, y: 24.5 } },
+          ],
+          fight: { hp: 2, speed: 1.4, health: 7, routLines: ['MY DICE! MY BISCUIT!', 'TAKE IT TO YOUR SHIPS, THEN!', 'YIP! YIP!', 'MAD DOG IN A TIN COAT!'] },
+        }),
+        say('sbrimbrulon', 'GOOD DOG. NOBODY WILL SAY WE SAILED HUNGRY.'),
         card('THE EVE OF PENTECOST', 'THE FLEET SAILS FOR CONSTANTINOPLE', { color: C.cyan, seconds: 2.2 }),
         say('zampano', 'THERE WERE LORDS ON THEIR KNEES, AND I WAS TALLER THAN THEM FOR A MINUTE.', { remembered: true }),
       ],
