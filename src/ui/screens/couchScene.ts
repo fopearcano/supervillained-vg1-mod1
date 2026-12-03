@@ -5,6 +5,7 @@ import { type MeterKey } from '../../systems/campaign/model';
 import { formatPlayTime, formatSavedAt } from '../text/format';
 import { progressSummary, type ProgressSummary } from '../../systems/campaign/progression';
 import { COUCH as K } from '../../config';
+import { isLandscape } from '../../core/app/display';
 import type { Game } from '../../core/app/game';
 import type { Scene } from '../../core/scene/scene';
 import { bestFor, type LevelRecord } from '../../core/state/records';
@@ -24,6 +25,8 @@ const METERS: Array<{ key: MeterKey; label: string; color: number }> = [
 ];
 const DONE = 0x2e9e4a;
 const PART = 0xff9a1f;
+/** Sideways: a column this wide holds a meter's label, bar and value on one row, and two counts a row. */
+const SIDEWAYS_ROOMY_COLUMN = 176;
 
 /**
  * COUCH (title page): Zampanò's "account", a floating paper card with everything the saved
@@ -67,6 +70,7 @@ export class CouchScene implements Scene {
 
   /** Builds the card's contents for this width (cheap: a few dozen small texts). */
   private layout(): void {
+    if (isLandscape(this.w, this.h)) return this.layoutSideways();
     const { w, h, s } = this;
     for (const c of this.body.removeChildren()) if (c !== this.gfx && c !== this.closeButton) c.destroy({ children: true });
     const g = this.gfx.clear();
@@ -197,6 +201,157 @@ export class CouchScene implements Scene {
     const cy = Math.max(4, Math.round((h - cardH) / 2));
     this.cardRect = { x: cx, y: cy, w: cw, h: cardH };
     this.closeRect = { x: cx + bx, y: cy + pad + y - bh, w: bw, h: bh };
+    this.body.position.set(cx, cy + pad);
+    drawPaperCard(this.card, cx, cy, cw, cardH, C.orange, ORANGE_INK);
+  }
+
+  /**
+   * Sideways: the card twice as wide, COUCH and its subtitle on one row, then two columns: the
+   * story (next scene, scenes per level, the meters) on the left, the counts, the Green Zone best,
+   * the play time and CLOSE on the right. In a narrow view (a tablet) the columns are narrower:
+   * every count on its own row, the meters' bars under their names.
+   */
+  private layoutSideways(): void {
+    const { w, h, s } = this;
+    for (const c of this.body.removeChildren()) if (c !== this.gfx && c !== this.closeButton) c.destroy({ children: true });
+    const g = this.gfx.clear();
+    this.body.addChild(g);
+    let cw = Math.min(w - 12, K.CARD_WIDTH * 2 + 12);
+    let pad = 10;
+    let gutter = 14;
+    let colW = Math.floor((cw - pad * 2 - gutter) / 2);
+    const roomy = colW >= SIDEWAYS_ROOMY_COLUMN;
+    if (!roomy) {
+      cw = Math.min(w - 8, K.CARD_WIDTH * 2 + 12);
+      pad = 6;
+      gutter = 12;
+      colW = Math.floor((cw - pad * 2 - gutter) / 2);
+    }
+    const inner = cw - pad * 2;
+    const pitch = roomy ? 11 : 10;
+    const text = (t: string, color = INK, maxWidth = 0) => new PixelText(t, { color, maxWidth, lineGap: 3 });
+    const put = <T extends Container>(o: T, x: number, y: number): T => {
+      o.position.set(pad + x, y);
+      this.body.addChild(o);
+      return o;
+    };
+    /** Right-aligned at `right` (px from the body's left padding). */
+    const putRight = (t: string, right: number, y: number, color = INK) => {
+      const p = text(t, color);
+      return put(p, right - Math.round(p.textWidth), y);
+    };
+    const rule = (x: number, y: number, width: number) => g.rect(pad + x, y, width, 1).fill({ color: hex(INK), alpha: 0.6 });
+
+    // COUCH and its subtitle on one row, a rule under them across the card.
+    const heading = put(new BoldText('COUCH', ORANGE_INK, 2), 0, 0);
+    const sub = text(s.started ? "ZAMPANO'S SAVED STORY" : 'NO STORY SAVED YET', FADED);
+    put(sub, inner - Math.round(sub.textWidth), Math.round(textH(heading)) - 8);
+    let top = Math.round(textH(heading)) + 4;
+    rule(0, top, inner);
+    top += 7;
+
+    // The left column: the story.
+    let y = top;
+    if (s.next) {
+      y += Math.round(textH(put(new BoldText(s.started ? 'NEXT' : 'FIRST', INK), 0, y))) + 3;
+      y += Math.round(put(text(`LEVEL ${s.next.level}: ${s.next.id} ${s.next.title.toUpperCase()}`, INK, colW - 8), 8, y).textHeight) + 6;
+    } else {
+      y += Math.round(textH(put(new BoldText('THE STORY IS FINISHED', INK, 1, colW), 0, y))) + 3;
+      y += Math.round(put(text(`ENDING: ${s.ending === 'knight' ? 'THE KNIGHT' : 'THE WITNESS'}`, INK, colW - 8), 8, y).textHeight) + 6;
+    }
+    const pct = s.total ? Math.round((s.done * 100) / s.total) : 0;
+    put(new BoldText('SCENES', INK), 0, y);
+    putRight(`${s.done} / ${s.total}  ${pct}%`, colW, y);
+    y += 12;
+    const gap = 2;
+    const cellW = Math.floor((colW - gap * (s.levels.length - 1)) / s.levels.length);
+    const cellH = 14;
+    const rowX = pad + Math.floor((colW - (cellW * s.levels.length + gap * (s.levels.length - 1))) / 2);
+    s.levels.forEach((l, k) => {
+      const x = rowX + k * (cellW + gap);
+      const f = l.total ? l.done / l.total : 0;
+      if (f > 0) {
+        const fh = Math.max(1, Math.round((cellH - 2) * f));
+        g.rect(x + 1, y + cellH - 1 - fh, cellW - 2, fh).fill({ color: f >= 1 ? DONE : PART, alpha: f >= 1 ? 0.85 : 0.7 });
+      }
+      frameRect(g, x, y, cellW, cellH, hex(INK), 0.8);
+      const n = text(String(l.number), f >= 1 ? '#ffffff' : INK);
+      n.position.set(x + Math.round((cellW - n.textWidth) / 2), y + 4);
+      this.body.addChild(n);
+    });
+    y += cellH + 7;
+    rule(0, y, colW);
+    y += 7;
+    // The meters: label, bar, value on a row; in a narrow column the bar under them.
+    const labelW = Math.max(...METERS.map((m) => m.label.length)) * 8 + 4;
+    const valueW = 30;
+    const barW = Math.min(K.BAR_WIDTH, colW - labelW - valueW);
+    for (const m of METERS) {
+      const v = Math.round(s.meters[m.key]);
+      put(text(m.label), 0, y);
+      putRight(String(v), colW, y);
+      const [bx, by, bw, bh] = roomy ? [pad + colW - valueW - barW, y + 1, barW, 6] : [pad, y + 9, colW, 3];
+      g.rect(bx, by, bw, bh).fill({ color: hex(INK), alpha: 0.15 });
+      g.rect(bx, by, Math.round((bw * Math.max(0, Math.min(100, v))) / 100), bh).fill({ color: m.color });
+      if (roomy) frameRect(g, bx, by, bw, bh, hex(INK), 0.5);
+      y += roomy ? 11 : 14;
+    }
+    const leftBottom = y - (roomy ? 3 : 2);
+
+    // The right column: the book and the rest, two counts a row when they fit.
+    const x0 = colW + gutter;
+    y = top;
+    const half = Math.floor(colW / 2) + 4;
+    const row = (label: string, value: string) => {
+      put(text(label, FADED), x0, y);
+      putRight(value, x0 + colW, y);
+      y += pitch;
+    };
+    const pair = (a: [string, string], b: [string, string] | null) => {
+      if (!roomy) {
+        row(...a);
+        if (b) row(...b);
+        return;
+      }
+      put(text(a[0], FADED), x0, y);
+      putRight(a[1], x0 + half - 8, y);
+      if (b) {
+        put(text(b[0], FADED), x0 + half, y);
+        putRight(b[1], x0 + colW, y);
+      }
+      y += pitch;
+    };
+    pair(['VALUES', String(s.values)], ['MARVELS', String(s.marvels)]);
+    pair(['THINGS', String(s.items)], ['LESSONS', String(s.shards)]);
+    pair(['COINS', String(s.coins)], null);
+    row('COSTUME', s.costume === 'knight' ? 'ARMOUR' : s.costume === 'mail' ? 'MAIL' : 'NONE');
+    y += 2;
+    y += Math.round(textH(put(new BoldText('GREEN ZONE BEST', INK), x0, y))) + 4;
+    if (this.best) {
+      pair(['SCORE', formatScore(this.best.score)], ['STARS', String(Math.round(this.best.stars))]);
+      pair(['TIME', formatTime(this.best.time)], null);
+    } else {
+      put(text('NOT WALKED YET', FADED), x0 + 8, y);
+      y += pitch;
+    }
+    y += 2;
+    rule(x0, y, colW);
+    y += 6;
+    row('PLAY TIME', formatPlayTime(s.playTime));
+    row('SAVED', formatSavedAt(s.savedAt));
+
+    // CLOSE at the foot of the right column, level with the end of the left one if that is lower.
+    const bw = Math.round(this.closeButton.captionWidth) + 16;
+    const bx = pad + x0 + Math.round((colW - bw) / 2);
+    const by = Math.max(y + 2, leftBottom - 15);
+    const { h: bh } = this.closeButton.place(bx, by, C.orange, ORANGE_INK);
+    this.body.addChild(this.closeButton);
+
+    const cardH = Math.max(leftBottom, by + bh) + pad * 2;
+    const cx = Math.round((w - cw) / 2);
+    const cy = Math.max(4, Math.round((h - cardH) / 2));
+    this.cardRect = { x: cx, y: cy, w: cw, h: cardH };
+    this.closeRect = { x: cx + bx, y: cy + pad + by, w: bw, h: bh };
     this.body.position.set(cx, cy + pad);
     drawPaperCard(this.card, cx, cy, cw, cardH, C.orange, ORANGE_INK);
   }

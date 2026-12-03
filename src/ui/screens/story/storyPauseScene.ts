@@ -1,3 +1,4 @@
+import { isLandscape } from '../../../core/app/display';
 import type { Game } from '../../../core/app/game';
 import { PixelText } from '../../../core/render/text/pixelText';
 import type { Scene } from '../../../core/scene/scene';
@@ -67,6 +68,21 @@ export class StoryPauseScene implements Scene {
 
   resize(w: number, h: number): void {
     this.dim.clear().rect(0, 0, w, h).fill({ color: 0x000000, alpha: 0.55 });
+    if (isLandscape(w, h)) {
+      // Sideways: the rows in two columns (their usual gaps, room for the thumbs), fewer if the
+      // screen is too short even for that.
+      const per = Math.ceil(this.menu.count / 2);
+      const room = Math.min(h - 8 - 32 - 12, per * 16 + (per - 1) * 4);
+      const mw = this.menu.widthWithin(room);
+      const bh = 32 + this.menu.heightWithin(room) + 12;
+      const bw = Math.max(160, mw + 24);
+      const top = Math.max(4, Math.round(h / 2 - bh / 2));
+      this.box.clear();
+      retroBox(this.box, Math.round(w / 2 - bw / 2), top, bw, bh, C.red, C.yellow, 0.65);
+      this.title.position.set(Math.round(w / 2), top + 16);
+      this.menu.layout(w / 2, top + 32, room);
+      return;
+    }
     const bh = 36 + this.menu.contentHeight + 10;
     const top = Math.round(h / 2 - bh / 2);
     this.box.clear();

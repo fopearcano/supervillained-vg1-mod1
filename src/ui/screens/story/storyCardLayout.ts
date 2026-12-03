@@ -1,0 +1,167 @@
+/**
+ * A story card held sideways (StoryCardScene on a view wider than tall, OPTIONS > LANDSCAPE): where
+ * its blocks go. Pure (tests/storyCardLayout.test.ts).
+ *
+ * A card is a list of blocks: short ones (LEVEL 5, a title, the Professor's picture, a footnote) and
+ * long texts (what happens, the Professor's aside). Sideways there are two layouts:
+ * - SIDE BY SIDE: the short blocks before and after the long ones in a column on the left, the
+ *   long ones on the right;
+ * - STACKED: every block in order, the whole width.
+ * When the long texts do not fit the view's height they go on over pages (a tap turns them), cut
+ * between two lines. The layout with fewer pages wins; side by side on a tie.
+ */
+
+/** One block of a card. */
+export interface CardBlock {
+  /** Its height (px) laid out `width` px wide (`left`: in the side-by-side layout's left column). */
+  height(width: number, left: boolean): number;
+  /** Space under it (px). */
+  gap: number;
+  /** A long text: it can be cut between its lines across pages. */
+  long?: {
+    /** Its number of lines `width` px wide. */
+    lines(width: number): number;
+    /** A line's height and the gap between two lines (px). */
+    lineH: number;
+    lineGap: number;
+  };
+}
+
+/** A block, or some of a long block's lines, placed on a page (its top-left corner and its width). */
+export interface CardPiece {
+  block: number;
+  x: number;
+  y: number;
+  width: number;
+  /** A long block cut over pages: its lines shown here (`from`, `count`); absent: all of it. */
+  lines?: { from: number; count: number };
+  /** In the side-by-side layout's left column. */
+  left: boolean;
+}
+
+export interface CardPlan {
+  side: boolean;
+  pages: CardPiece[][];
+  /** The centre of TAP TO CONTINUE. */
+  tapX: number;
+  tapY: number;
+}
+
+/** Margins and columns of a sideways card (px). */
+export const SIDEWAYS_CARD = {
+  MARGIN: 10,
+  /** Between the left column and the long texts. */
+  GUTTER: 14,
+  TOP: 8,
+  /** Kept free at the bottom for TAP TO CONTINUE. */
+  BOTTOM: 18,
+  /** The left column: this share of the width, within MIN..MAX px. */
+  LEFT_SHARE: 0.3,
+  LEFT_MIN: 100,
+  LEFT_MAX: 160,
+  /** Between the short blocks before the long ones and those after, in the left column. */
+  LEFT_BREAK: 12,
+} as const;
+
+interface Placed {
+  block: number;
+  y: number;
+  h: number;
+  lines?: { from: number; count: number };
+}
+
+/**
+ * Lays `order` (block indices) out `width` px wide in pages `avail` px high: a short block that does
+ * not fit goes to the next page; a long one is cut between its lines (never one line alone at the
+ * foot of a page when more follow).
+ */
+export function paginate(blocks: readonly CardBlock[], order: readonly number[], width: number, avail: number): Array<{ items: Placed[]; height: number }> {
+  const pages: Array<{ items: Placed[]; height: number }> = [];
+  let items: Placed[] = [];
+  let y = 0;
+  let bottom = 0;
+  const turn = (): void => {
+    pages.push({ items, height: bottom });
+    items = [];
+    y = 0;
+    bottom = 0;
+  };
+  for (const i of order) {
+    const b = blocks[i]!;
+    if (!b.long) {
+      const h = b.height(width, false);
+      if (items.length && y + h > avail) turn();
+      items.push({ block: i, y, h });
+      bottom = y + h;
+      y = bottom + b.gap;
+      continue;
+    }
+    const { lineH, lineGap } = b.long;
+    const total = Math.max(1, b.long.lines(width));
+    let from = 0;
+    while (from < total) {
+      const rest = total - from;
+      const fit = Math.floor((avail - y + lineGap) / (lineH + lineGap));
+      if (items.length && fit < Math.min(2, rest)) {
+        turn();
+        continue;
+      }
+      const count = Math.max(1, Math.min(rest, fit));
+      const h = count * (lineH + lineGap) - lineGap;
+      items.push({ block: i, y, h, ...(count < total ? { lines: { from, count } } : {}) });
+      bottom = y + h;
+      from += count;
+      if (from < total) turn();
+      else y = bottom + b.gap;
+    }
+  }
+  if (items.length || !pages.length) turn();
+  return pages;
+}
+
+/** The card's plan in a `w` x `h` view. */
+export function planSidewaysCard(blocks: readonly CardBlock[], w: number, h: number): CardPlan {
+  const S = SIDEWAYS_CARD;
+  const avail = h - S.TOP - S.BOTTOM;
+  const tapY = h - Math.round(S.BOTTOM / 2);
+  const all = blocks.map((_, k) => k);
+  const fullW = w - S.MARGIN * 2;
+  // A page of one: centred in the free height; pages that turn start at the top.
+  const place = (pages: Array<{ items: Placed[]; height: number }>, x: number, width: number): CardPiece[][] =>
+    pages.map((p) => {
+      const top = S.TOP + (pages.length > 1 ? 0 : Math.max(0, Math.round((avail - p.height) / 2)));
+      return p.items.map((it) => ({ block: it.block, x, y: top + it.y, width, left: false, ...(it.lines ? { lines: it.lines } : {}) }));
+    });
+  const stacked = (): CardPlan => ({ side: false, pages: place(paginate(blocks, all, fullW, avail), S.MARGIN, fullW), tapX: Math.round(w / 2), tapY });
+
+  const first = blocks.findIndex((b) => b.long);
+  if (first < 0) return stacked();
+  let last = first;
+  blocks.forEach((b, k) => {
+    if (b.long) last = k;
+  });
+  const leftW = Math.round(Math.max(S.LEFT_MIN, Math.min(S.LEFT_MAX, w * S.LEFT_SHARE)));
+  const bodyX = S.MARGIN + leftW + S.GUTTER;
+  const bodyW = w - S.MARGIN - bodyX;
+  // The left column: the short blocks before the long ones, then those after them.
+  const before = all.slice(0, first);
+  const after = all.slice(last + 1);
+  const leftItems: Placed[] = [];
+  let y = 0;
+  let leftH = 0;
+  for (const k of [...before, ...after]) {
+    if (k === after[0] && before.length) y = leftH + S.LEFT_BREAK;
+    const bh = blocks[k]!.height(leftW, true);
+    leftItems.push({ block: k, y, h: bh });
+    leftH = y + bh;
+    y = leftH + blocks[k]!.gap;
+  }
+  if (leftH > avail) return stacked();
+  const bodyPages = paginate(blocks, all.slice(first, last + 1), bodyW, avail);
+  const other = stacked();
+  if (bodyPages.length > other.pages.length) return other;
+  const leftTop = S.TOP + Math.max(0, Math.round((avail - leftH) / 2));
+  const left: CardPiece[] = leftItems.map((it) => ({ block: it.block, x: S.MARGIN, y: leftTop + it.y, width: leftW, left: true }));
+  const pages = place(bodyPages, bodyX, bodyW).map((p) => [...left, ...p]);
+  return { side: true, pages, tapX: Math.round(bodyX + bodyW / 2), tapY };
+}

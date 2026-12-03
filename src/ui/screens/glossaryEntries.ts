@@ -338,3 +338,98 @@ export function fitCard(viewW: number, viewH: number, cardWidth: number = G.CARD
   const textH = Math.min(tall, Math.max(40, viewH - 8 - cardHeight(0, true)));
   return { compact: true, cw: ccw, pad: COMPACT_PAD, inner: cinner, textH, clipped: textH < tall, cardH: cardHeight(textH, true) };
 }
+
+/**
+ * Held sideways (a view wider than tall): the card about twice as wide and two columns, the word
+ * on the left (its section, the headword, the rule, the pronunciation or origin, the senses the
+ * game is not about), the circled sense, the note and the source on the right; the page counter at
+ * the right column's top right corner, < CLOSE > under both columns.
+ */
+export const SIDEWAYS_CARD_WIDTH = 440;
+/** Between the two columns (px). */
+export const SIDEWAYS_GUTTER = 16;
+
+/** The two columns of a sideways card whose inner width is `inner` px. */
+export function sidewaysColumns(inner: number): { leftW: number; rightX: number; rightW: number } {
+  const leftW = Math.floor((inner - SIDEWAYS_GUTTER) / 2);
+  const rightX = leftW + SIDEWAYS_GUTTER;
+  return { leftW, rightX, rightW: inner - rightX };
+}
+
+/** Lays a page out sideways, in two columns (see SIDEWAYS_CARD_WIDTH). Pure. */
+export function layoutPageSideways(page: number, inner: number, compact = false): GlossaryLayout {
+  const { entry, section } = GLOSSARY_PAGES[page]!;
+  const S = compact ? COMPACT : NORMAL;
+  const { leftW, rightX, rightW } = sidewaysColumns(inner);
+  const items: GlossaryItem[] = [];
+  const chars = (w: number) => Math.floor(w / GLYPH);
+  let y = 0;
+  /** The lowest edge of the column so far (its text, or its ring with the ring's wobble). */
+  let bottom = 0;
+  const text = (style: GlossaryTextStyle, lines: string[], x0: number, colW: number, x: number | 'center', scale = 1, bold = false): { x: number; w: number; h: number } => {
+    const w = Math.max(0, ...lines.map((l) => l.length)) * GLYPH * scale + (bold ? 1 : 0);
+    const h = lines.length * GLYPH * scale + Math.max(0, lines.length - 1) * S.line;
+    const px = x0 + (x === 'center' ? Math.round((colW - w) / 2) : x);
+    items.push({ kind: 'text', style, lines, x: px, y, w, h, gap: S.line });
+    bottom = Math.max(bottom, y + h);
+    return { x: px, w, h };
+  };
+  // The word, on the left.
+  y += text('section', wrapText(section.title, chars(leftW)), 0, leftW, 'center').h + S.section;
+  y += text('head', wrapText(entry.head, chars(leftW - 1)), 0, leftW, 0, 1, true).h + S.head;
+  items.push({ kind: 'rule', x: 0, y, w: leftW });
+  y += S.rule;
+  if (entry.sub) y += text('sub', wrapText(entry.sub, chars(leftW)), 0, leftW, 0).h + S.sub;
+  const plain = entry.senses.filter((sense) => !sense.ring);
+  const circled = entry.senses.filter((sense) => sense.ring);
+  for (const sense of plain) {
+    y += text(sense.faded ? 'labelFaded' : 'label', [sense.label], 0, leftW, 0, 1, true).h + S.label;
+    y += text(sense.faded ? 'faded' : 'body', wrapText(sense.text, chars(leftW - 8)), 0, leftW, 8).h + S.body;
+  }
+  const leftH = bottom;
+  // The circled sense, the note and the source, on the right (the counter beside the first label).
+  y = 0;
+  bottom = 0;
+  for (const sense of circled) {
+    y += text(sense.faded ? 'labelFaded' : 'label', [sense.label], rightX, rightW, 0, 1, true).h + S.labelRing;
+    const lines = wrapText(sense.text, chars(rightW - G.RING_PAD_X * 2));
+    const t = text('ringed', lines, rightX, rightW, 'center');
+    const rx = t.w / 2 + G.RING_PAD_X;
+    const ry = t.h / 2 + G.RING_PAD_Y;
+    items.push({ kind: 'ring', cx: t.x + t.w / 2, cy: y + t.h / 2, rx, ry, n: ringExponent(lines, rx, ry, S.line) });
+    // The hand-drawn wobble grows the ring by up to 8.5% (glossaryScene.ts HandRing).
+    bottom = Math.max(bottom, Math.ceil(y + t.h / 2 + ry * 1.085));
+    y += t.h + S.ring;
+  }
+  if (entry.note) y += text('small', wrapText(entry.note, chars(rightW)), rightX, rightW, 0).h + S.note;
+  if (section.source) y += text('small', wrapText(section.source, chars(rightW)), rightX, rightW, 0).h + S.source;
+  return { items, height: Math.max(leftH, bottom) };
+}
+
+/** Height of the tallest sideways page at this inner width. */
+export function tallestPageSideways(inner: number, compact = false): number {
+  return Math.max(...GLOSSARY_PAGES.map((_, k) => layoutPageSideways(k, inner, compact).height));
+}
+
+/** The sideways card's height around `textH` px of text (no counter row: it sits in the right column). */
+export function cardHeightSideways(textH: number, compact: boolean): number {
+  return (compact ? COMPACT_PAD : CARD_PAD) * 2 + textH + (compact ? COMPACT_BUTTON_GAP : COUNTER_GAP) + BUTTON_H;
+}
+
+/**
+ * How the sideways card fits a `viewW` x `viewH` view: as fitCard, normal spacing if it fits, else
+ * compact, else compact and cut (the buttons always on the screen). Pure (tested).
+ */
+export function fitCardSideways(viewW: number, viewH: number, cardWidth: number = SIDEWAYS_CARD_WIDTH): CardFit {
+  const cw = Math.min(viewW - 16, cardWidth);
+  const inner = cw - CARD_PAD * 2;
+  const normal = tallestPageSideways(inner, false);
+  if (cardHeightSideways(normal, false) <= viewH - 16) {
+    return { compact: false, cw, pad: CARD_PAD, inner, textH: normal, clipped: false, cardH: cardHeightSideways(normal, false) };
+  }
+  const ccw = Math.min(viewW - 8, cardWidth);
+  const cinner = ccw - COMPACT_PAD * 2;
+  const tall = tallestPageSideways(cinner, true);
+  const textH = Math.min(tall, Math.max(40, viewH - 8 - cardHeightSideways(0, true)));
+  return { compact: true, cw: ccw, pad: COMPACT_PAD, inner: cinner, textH, clipped: textH < tall, cardH: cardHeightSideways(textH, true) };
+}
