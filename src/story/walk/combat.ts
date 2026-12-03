@@ -341,7 +341,7 @@ export class Combat {
       ctx.metrics.caught++;
       this.showHealth(ctx);
       if (this.health <= 0) {
-        ctx.metrics.restarts++;
+        // The walk's reset (onKnockedDown) counts the restart: counted once, not twice.
         ctx.interrupt([
           card('KNOCKED DOWN', this.def!.knockedText ?? 'UP AGAIN. RAISE THE SHIELD WHEN THE RING FILLS.', { color: C.red, seconds: 1.8 }),
           call(() => this.onKnockedDown?.()),
