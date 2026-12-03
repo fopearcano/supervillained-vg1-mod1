@@ -913,6 +913,138 @@ const SCENARIOS = {
     console.log('joystick moved from', JSON.stringify(before.player), 'to', JSON.stringify(after.player));
     await page.close();
   },
+
+  /**
+   * The mini-games, each reached by skipping its scene's steps: 4.1 the parade, 4.2 the boat,
+   * 4.3 the rowing, 5.2 the ladders, 5.4 the letter (and the answer from Rome), 6.2 the rumour,
+   * 7.1 and 7.7 the tug; and two no scene plays now, started from the dev server's modules: the
+   * weeping (a choice round, in 3.3) and the hard ladders (axe-men, in 5.2). mg-<name>.png.
+   */
+  async minigames(browser) {
+    /** Taps a point of the game's screen (logical px), wherever the canvas sits in the window. */
+    const tapGame = async (page, x, y) => {
+      const p = await page.evaluate(([gx, gy]) => {
+        const r = window.__sv.game.canvas.getBoundingClientRect();
+        const k = r.width / window.__sv.game.width;
+        return { x: r.left + gx * k, y: r.top + gy * k };
+      }, [x, y]);
+      await page.touchscreen.tap(Math.round(p.x), Math.round(p.y));
+    };
+    /** The running mini-game's buttons (the word games), as logical rects. */
+    const buttons = (page) => page.evaluate(() => window.__sv.top().current.game.buttons.map((b) => ({ id: b.id, x: b.x, y: b.y, w: b.w, h: b.h })));
+    /** Opens sub-level `id` at its `nth` mini-game. */
+    const openMini = async (id, nth = 1) => {
+      const page = await openGame(browser, `?story=${id}`);
+      await page.evaluate(() => localStorage.clear());
+      const st = await skipTo(page, 'MiniGameStep', nth);
+      if (!st) console.log(`[minigames] ${id}: no mini-game reached`);
+      return page;
+    };
+    /** Opens sub-level `id` at its first line and runs `make` (an expression over the minigames module `m`) next. */
+    const openExtra = async (id, make) => {
+      const page = await openGame(browser, `?story=${id}`);
+      await page.evaluate(() => localStorage.clear());
+      await skipTo(page, 'SayStep');
+      await page.evaluate(async (src) => {
+        const m = await import('/src/story/minigames/index.ts');
+        const s = window.__sv.top();
+        s.insert([m.mini(() => new Function('m', `return ${src}`)(m))]);
+        s.debugSkip();
+      }, make);
+      return page;
+    };
+    const shot = (page, name) => page.screenshot({ path: `${OUT}/mg-${name}.png` });
+
+    for (const [id, name, ms] of [['4.1', 'parade', 3200], ['4.3', 'rowing', 3200]]) {
+      const page = await openMini(id);
+      await wait(ms);
+      await page.keyboard.press('Space');
+      await wait(120);
+      await shot(page, name);
+      await page.close();
+    }
+    {
+      const page = await openExtra('3.3', 'm.weeping(1)');
+      await wait(3600);
+      await page.keyboard.press('ArrowLeft');
+      await wait(120);
+      await shot(page, 'weeping');
+      await page.close();
+    }
+    {
+      const page = await openMini('4.2');
+      for (let k = 0; k < 5; k++) {
+        await page.keyboard.press('Space');
+        await wait(520);
+      }
+      await page.keyboard.press('Space');
+      await wait(60);
+      await page.keyboard.press('Space');
+      await wait(200);
+      await shot(page, 'boat');
+      await page.close();
+    }
+    {
+      const page = await openMini('5.2');
+      for (let k = 0; k < 9; k++) {
+        await page.keyboard.press('ArrowUp');
+        await wait(160);
+      }
+      await wait(900);
+      await shot(page, 'ladders');
+      await page.close();
+    }
+    {
+      const page = await openExtra('5.2', "new m.LaddersGame(16, true, 'zampanoKnight')");
+      for (let k = 0; k < 15; k++) {
+        await page.keyboard.press('ArrowUp');
+        await wait(160);
+      }
+      await wait(300);
+      await shot(page, 'ladders-hard');
+      await page.close();
+    }
+    {
+      const page = await openMini('5.4');
+      await wait(500);
+      // A word changed with a tap, then the highlight shown with the keys.
+      const word = (await buttons(page)).find((b) => b.id === 'slot1');
+      if (word) await tapGame(page, word.x + word.w / 2, word.y + word.h / 2);
+      await wait(200);
+      await page.keyboard.press('ArrowDown');
+      await wait(300);
+      await shot(page, 'letter');
+      const send = (await buttons(page)).find((b) => b.id === 'send');
+      if (send) await tapGame(page, send.x + send.w / 2, send.y + send.h / 2);
+      await wait(600);
+      await shot(page, 'letter-answer');
+      await page.close();
+    }
+    {
+      const page = await openMini('6.2');
+      await wait(7800);
+      // The first two pieces placed with taps, then a wrong one.
+      for (const id of ['0', '1', '3']) {
+        const b = (await buttons(page)).find((q) => q.id === id);
+        if (b) await tapGame(page, b.x + b.w / 2, b.y + b.h / 2);
+        await wait(250);
+      }
+      await page.keyboard.press('ArrowDown');
+      await wait(300);
+      await shot(page, 'rumour');
+      console.log('rumour', JSON.stringify(await page.evaluate(() => window.__sv.top().current.game.placed)));
+      await page.close();
+    }
+    for (const [id, name] of [['7.1', 'tug-row'], ['7.7', 'tug']]) {
+      const page = await openMini(id);
+      for (let k = 0; k < 8; k++) {
+        await page.keyboard.press('Space');
+        await wait(140);
+      }
+      await shot(page, name);
+      await page.close();
+    }
+  },
 };
 
 const wanted = process.argv.slice(2);

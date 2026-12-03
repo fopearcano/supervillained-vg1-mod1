@@ -28,6 +28,11 @@ export abstract class MiniGame {
 
   protected onLayout(): void {}
 
+  /** Lays the game out again if the screen changed size since (the phone turned: OPTIONS > LANDSCAPE). */
+  fit(w: number, h: number): void {
+    if (w !== this.w || h !== this.h) this.layout(w, h);
+  }
+
   abstract start(ctx: StoryScene): void;
   abstract update(dt: number, ctx: StoryScene): MiniResult;
   /** Autopilot strategy: press the inputs a decent player would (see story/pilot/autopilot.ts). */
@@ -56,6 +61,7 @@ class MiniGameStep implements Step {
   }
   update(dt: number, ctx: StoryScene): StepStatus {
     const g = this.game!;
+    g.fit(ctx.w, ctx.h);
     g.time += dt;
     const r = g.update(dt, ctx);
     if (r === 'running') return 'running';

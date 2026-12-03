@@ -1,0 +1,280 @@
+import { describe, expect, it, vi } from 'vitest';
+import { Input } from '../src/core/input';
+import { STORY } from '../src/config';
+import {
+  boatSideways,
+  columns,
+  gridRows,
+  LADDER_SIDE,
+  laddersRungY,
+  laddersSideways,
+  letterSideways,
+  rhythmSideways,
+  rumourSideways,
+  SIDEWAYS_TOP,
+  tugSideways,
+  type Rect,
+} from '../src/ui/minigames/sideways';
+import { LetterGame, RumourGame } from '../src/story/minigames/words';
+import type { MiniGame } from '../src/story/minigames/miniGame';
+import type { StoryScene } from '../src/story/engine/storyScene';
+
+// The word games draw with Pixi and bake their labels on a canvas; the layout needs neither, only
+// how tall a wrapped label stands (8 px glyphs, as the pixel font's).
+vi.mock('pixi.js', () => {
+  class Graphics {
+    clear(): this {
+      return this;
+    }
+    rect(): this {
+      return this;
+    }
+    fill(): this {
+      return this;
+    }
+  }
+  class Container {
+    addChild(): void {}
+    destroy(): void {}
+  }
+  return { Graphics, Container };
+});
+vi.mock('../src/core/render/text/pixelText', () => {
+  /** Word wrap at `max` characters a line (0: no wrap), as the pixel font does. */
+  const wrap = (text: string, max: number): string[] => {
+    const out: string[] = [];
+    for (const para of text.split('\n')) {
+      let line = '';
+      for (const word of para.split(' ')) {
+        const next = line ? `${line} ${word}` : word;
+        if (max > 0 && next.length > max && line) {
+          out.push(line);
+          line = word;
+        } else line = next;
+      }
+      out.push(line);
+    }
+    return out;
+  };
+  return {
+    PixelText: class {
+      textHeight = 8;
+      textWidth = 0;
+      visible = true;
+      readonly position = { set: () => {} };
+      private text: string;
+      private st: { maxWidth: number; lineGap: number };
+      constructor(text = '', style: { maxWidth?: number; lineGap?: number } = {}) {
+        this.text = text;
+        this.st = { maxWidth: style.maxWidth ?? 0, lineGap: style.lineGap ?? 2 };
+        this.measure();
+      }
+      private measure(): void {
+        const lines = wrap(this.text, this.st.maxWidth > 0 ? Math.floor(this.st.maxWidth / 8) : 0);
+        this.textHeight = lines.length * 8 + (lines.length - 1) * this.st.lineGap;
+        this.textWidth = Math.max(...lines.map((l) => l.length * 8));
+      }
+      setOrigin(): this {
+        return this;
+      }
+      setText(text: string): this {
+        this.text = text;
+        this.measure();
+        return this;
+      }
+      setStyle(style: { maxWidth?: number; lineGap?: number }): this {
+        this.st = { ...this.st, ...style };
+        this.measure();
+        return this;
+      }
+      destroy(): void {}
+    },
+  };
+});
+
+/** The sideways views: the default capture, a Pixel 7, the widest phone, a 4:3 tablet. */
+const SIZES: Array<[number, number]> = [
+  [430, 200],
+  [480, 216],
+  [523, 235],
+  [341, 211],
+];
+
+const inside = (r: Rect, w: number, h: number, top = SIDEWAYS_TOP) => r.x >= 0 && r.y >= top && r.x + r.w <= w && r.y + r.h <= h;
+const overlap = (a: Rect, b: Rect) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+
+describe('mini-games sideways: geometry', () => {
+  it('lays columns side by side across the width, and grid rows as tall as their tallest button', () => {
+    expect(columns(8, 414, 2, 6)).toEqual([
+      { x: 8, w: 204 },
+      { x: 218, w: 204 },
+    ]);
+    const odd = columns(8, 325, 2, 6);
+    expect(odd[1]!.x + odd[1]!.w).toBe(333);
+    expect(gridRows([16, 26, 16, 16, 26], 2, 100, 4)).toEqual([
+      { y: 100, h: 26 },
+      { y: 100, h: 26 },
+      { y: 130, h: 16 },
+      { y: 130, h: 16 },
+      { y: 150, h: 26 },
+    ]);
+  });
+
+  for (const [w, h] of SIZES) {
+    it(`fits every board under the HUD at ${w} x ${h}`, () => {
+      for (const mode of ['choice', 'single'] as const) {
+        const r = rhythmSideways(w, h, mode);
+        expect(inside(r.box, w, h)).toBe(true);
+        // The hit frame (24 px, 3 more when it pulses) and the track stay inside the box.
+        expect(r.laneY - 15).toBeGreaterThan(r.scoreY + 8);
+        expect(r.hitX - 15).toBeGreaterThanOrEqual(r.minX);
+        expect(r.hitX + 15).toBeLessThanOrEqual(r.maxX);
+        expect(r.statusY - 10).toBeGreaterThan(r.laneY + 15);
+        expect(r.labelY - 4).toBeGreaterThan(r.statusY + 10);
+        expect(r.labelY + 4).toBeLessThan(r.box.y + r.box.h);
+        // Taps count over the whole box; each gesture's label sits in its half.
+        expect(r.tapTop).toBeLessThanOrEqual(r.box.y);
+        expect(r.leftX).toBeLessThan(w / 2);
+        expect(r.rightX).toBeGreaterThan(w / 2);
+      }
+      const t = tugSideways(w, h);
+      expect(t.captionY - 4).toBeGreaterThanOrEqual(t.cy - 40);
+      expect(t.cy - 40).toBeGreaterThanOrEqual(SIDEWAYS_TOP);
+      expect(t.cy + 46).toBeLessThanOrEqual(h);
+
+      const b = boatSideways(w, h);
+      expect(inside(b.panel, w, h)).toBe(true);
+      for (const bar of b.bars) expect(inside(bar, b.panel.x + b.panel.w, b.panel.y + b.panel.h, b.panel.y)).toBe(true);
+      expect(overlap(b.bars[0], b.bars[1])).toBe(false);
+      expect(b.captionY + 4).toBeLessThan(b.labelY);
+      expect(b.labelY + 8).toBeLessThanOrEqual(b.bars[0].y);
+
+      const l = letterSideways(w, h);
+      expect(inside(l.paper, w, h)).toBe(true);
+      expect(inside(l.col, w, h)).toBe(true);
+      expect(overlap(l.paper, l.col)).toBe(false);
+
+      const m = rumourSideways(w, h);
+      expect(m.cols[0]!.x).toBeGreaterThanOrEqual(8);
+      expect(m.cols[0]!.x + m.cols[0]!.w).toBeLessThan(m.cols[1]!.x);
+      expect(m.cols[1]!.x + m.cols[1]!.w).toBeLessThanOrEqual(w - 8);
+    });
+
+    it(`keeps the ladders' tap zones on what they name at ${w} x ${h}`, () => {
+      const L = laddersSideways(w, h);
+      const [left, mid, right] = L.zones;
+      // LaddersGame: a tap left of LADDER_SIDE x w changes ladder left, right of (1 - LADDER_SIDE) x w right, else climbs.
+      expect(left.x + left.w).toBeLessThan(w * LADDER_SIDE);
+      expect(mid.x).toBeGreaterThanOrEqual(w * LADDER_SIDE);
+      expect(mid.x + mid.w).toBeLessThanOrEqual(w * (1 - LADDER_SIDE));
+      expect(right.x).toBeGreaterThan(w * (1 - LADDER_SIDE));
+      for (const z of L.zones) expect(inside(z, w, h, 0)).toBe(true);
+      // He climbs above the bar and stays there while the wall scrolls; the parapet comes down to him.
+      for (let rung = 0; rung <= 16; rung++) {
+        const y = laddersRungY(L, rung, rung);
+        expect(y).toBe(L.base);
+        expect(y + 4).toBeLessThan(L.bar.y);
+      }
+      expect(laddersRungY(L, 16, 16)).toBe(L.base);
+      expect(laddersRungY(L, 0, 16)).toBeLessThan(0);
+      // What falls (from y -20) meets him no sooner than a second after its warning starts.
+      expect(STORY.LADDERS.WARN + (L.base - 14 + 20) / STORY.LADDERS.STONE_SPEED).toBeGreaterThan(1.2);
+    });
+  }
+});
+
+const DT = 1 / 60;
+
+function scene() {
+  const input = new Input();
+  const ctx = {
+    game: { input, audio: { play: () => {} } },
+    setControls: () => {},
+    apply: () => {},
+    notice: () => {},
+  } as unknown as StoryScene;
+  return { ctx, input };
+}
+
+type Peek = { buttons: Array<{ id: string; x: number; y: number; w: number; h: number }>; view: { body: { textHeight: number } } };
+const peek = (game: MiniGame) => game as unknown as Peek;
+
+function step(game: MiniGame, ctx: StoryScene): void {
+  game.time += DT;
+  game.update(DT, ctx);
+}
+
+function tap(game: MiniGame, ctx: StoryScene, input: Input, id: string): void {
+  const b = peek(game).buttons.find((q) => q.id === id)!;
+  input.pushTap(b.x + b.w / 2, b.y + b.h / 2);
+  step(game, ctx);
+}
+
+/** Every button on the screen under the HUD, none on another. */
+function expectFit(game: MiniGame, w: number, h: number, what: string): void {
+  const bs = peek(game).buttons;
+  for (const b of bs) expect(inside(b, w, h - 4), `${what}: ${b.id} at ${b.y}+${b.h}`).toBe(true);
+  for (let i = 0; i < bs.length; i++) for (let j = i + 1; j < bs.length; j++) expect(overlap(bs[i]!, bs[j]!), `${what}: ${bs[i]!.id} / ${bs[j]!.id}`).toBe(false);
+}
+
+describe('mini-games sideways: the word games fit the short screen', () => {
+  for (const [w, h] of SIZES) {
+    it(`the letter at ${w} x ${h}: every wording, then the answer from Rome`, () => {
+      const { ctx, input } = scene();
+      const game = new LetterGame();
+      game.layout(w, h);
+      game.start(ctx);
+      step(game, ctx);
+      const col = letterSideways(w, h).col;
+      for (const b of peek(game).buttons) expect(b.x).toBeGreaterThanOrEqual(col.x);
+      // Each slot through all of its words.
+      for (let k = 0; k < 3; k++) {
+        for (let n = 0; n < 4; n++) {
+          tap(game, ctx, input, `slot${k}`);
+          expectFit(game, w, h, `slot${k} word ${n}`);
+        }
+      }
+      tap(game, ctx, input, 'send');
+      expect(peek(game).buttons.map((b) => b.id)).toEqual(['again', 'accept']);
+      expectFit(game, w, h, 'answer');
+    });
+
+    it(`the rumour at ${w} x ${h}: all the pieces, then placed one by one`, () => {
+      const { ctx, input } = scene();
+      const game = new RumourGame();
+      game.layout(w, h);
+      game.start(ctx);
+      for (let k = 0; k < Math.ceil((6 * STORY.RUMOUR.ARRIVE_EVERY) / DT) + 5; k++) step(game, ctx);
+      expect(peek(game).buttons).toHaveLength(6);
+      expectFit(game, w, h, 'all arrived');
+      const r = rumourSideways(w, h);
+      for (let k = 0; k < 5; k++) {
+        tap(game, ctx, input, String(k));
+        const bs = peek(game).buttons;
+        expect(bs).toHaveLength(5 - k);
+        expectFit(game, w, h, `${k + 1} placed`);
+        // The paper (as tall as the notes) ends above the pieces still to place, and on the screen.
+        const paperBottom = r.paperTop + peek(game).view.body.textHeight + r.pad * 2;
+        expect(paperBottom).toBeLessThanOrEqual(h - 4);
+        for (const b of bs) expect(b.y).toBeGreaterThan(paperBottom);
+      }
+    });
+  }
+
+  it('a turned screen lays the buttons out again, and back as they were upright', () => {
+    const { ctx, input } = scene();
+    const game = new LetterGame();
+    game.layout(216, 400);
+    game.start(ctx);
+    step(game, ctx);
+    const upright = peek(game).buttons.map(({ id, x, y, w, h }) => ({ id, x, y, w, h }));
+    game.fit(430, 200);
+    expectFit(game, 430, 200, 'turned');
+    tap(game, ctx, input, 'slot0');
+    game.fit(216, 400);
+    tap(game, ctx, input, 'slot0');
+    tap(game, ctx, input, 'slot0');
+    tap(game, ctx, input, 'slot0');
+    expect(peek(game).buttons.map(({ id, x, y, w, h }) => ({ id, x, y, w, h }))).toEqual(upright);
+  });
+});
