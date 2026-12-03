@@ -3,6 +3,8 @@ import { ATTACK, FX } from '../../config';
 import { PixelText } from '../../core/render/text/pixelText';
 import { TipQueue } from '../../systems/greenZone/tipQueue';
 import { C } from '../widgets/retro';
+import { isLandscape } from '../../core/app/display';
+import { BANNER_LANDSCAPE } from './greenZoneHudLayout';
 
 /**
  * "GREEN ZONE / UNDER ATTACK": a big flashing title when the attack starts, then a small
@@ -35,6 +37,17 @@ export class AttackBanner extends Container {
 
   layout(w: number, h: number): void {
     this.w = w;
+    if (isLandscape(w, h)) {
+      // Held sideways: under the HUD's top band, above Zampanò (greenZoneHudLayout.ts).
+      const b = BANNER_LANDSCAPE;
+      const cx = Math.round(w / 2);
+      this.line1.position.set(cx, b.LINE1);
+      this.line2.position.set(cx, b.LINE2);
+      this.small.position.set(cx, b.SMALL);
+      this.hint.position.set(cx, b.HINT);
+      this.saved.position.set(cx, b.SAVED);
+      return;
+    }
     this.line1.position.set(Math.round(w / 2), Math.round(h * 0.36));
     this.line2.position.set(Math.round(w / 2), Math.round(h * 0.36 + 20));
     this.small.position.set(Math.round(w / 2), 58);

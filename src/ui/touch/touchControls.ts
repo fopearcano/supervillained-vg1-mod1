@@ -1,8 +1,9 @@
 import { Container } from 'pixi.js';
 import type { GestureAction, Input } from '../../core/input';
-import { BLADDER, INPUT } from '../../config';
+import { BLADDER } from '../../config';
 import { GestureHints, GestureStreak } from './gestureHints';
 import { Joystick, TouchButton } from './touchButtons';
+import { ghostJoystickAt, gestureHintsAt, thumbZones } from './touchLayout';
 
 /** Button positions for the right hand (TouchControls mirrors them for the left hand). */
 export interface ButtonLayout {
@@ -103,7 +104,8 @@ export class TouchControls extends Container {
 
   /**
    * Places the buttons (given for the right hand; mirrored for the left), the joystick zone
-   * (the thumb side, below `top`) and the gesture zone (the button side, below `top`).
+   * (the thumb side, below `top`) and the gesture zone (the button side, below `top`): see
+   * touchLayout.ts, which also gives the scenes their layouts, upright and sideways.
    */
   setLayout(given: ButtonLayout, view: { w: number; h: number; top: number }): void {
     this.given = given;
@@ -121,9 +123,10 @@ export class TouchControls extends Container {
       switchR: given.switchR ?? 10,
     };
     this.layout = l;
-    const thumbW = Math.round(w * INPUT.JOYSTICK_ZONE);
-    this.input.joystickZone = this.mirrored ? { x: w - thumbW, y: top, w: thumbW, h: h - top } : { x: 0, y: top, w: thumbW, h: h - top };
-    this.input.gestureZone = this.mirrored ? { x: 0, y: top, w: w - thumbW, h: h - top } : { x: thumbW, y: top, w: w - thumbW, h: h - top };
+    // Upright: the joystick on the thumb's side, the gestures over the rest; sideways: the outer parts (touchLayout.ts).
+    const zones = thumbZones({ w, h, top }, this.mirrored);
+    this.input.joystickZone = zones.joystick;
+    this.input.gestureZone = zones.gesture;
     this.peeBtn.position.set(l.peeX, l.peeY);
     this.barkBtn.position.set(l.barkX, l.barkY);
     this.input.setButton({ id: 'pee', action: 'pee', x: l.peeX, y: l.peeY, r: l.peeR + 4, enabled: this.root.visible && this.peeVisible });
@@ -266,8 +269,7 @@ export class TouchControls extends Container {
   /** Where the resting joystick shows: on a touch device, while the joystick is enabled. */
   private ghostAt(): { x: number; y: number } | null {
     if (!(this.touchDevice || this.input.usingTouch) || !this.input.joystickEnabled) return null;
-    const g = INPUT.GHOST_JOYSTICK;
-    return { x: this.mirrored ? this.view.w - g.INSET_X : g.INSET_X, y: this.view.h - g.INSET_Y };
+    return ghostJoystickAt(this.view.w, this.view.h, this.mirrored);
   }
 
   /** Called once per frame. */
@@ -292,6 +294,6 @@ export class TouchControls extends Container {
     const show = this.storyExtras && this.input.usingTouch && this.input.gesturesEnabled;
     this.hints.visible = show;
     if (!show) return;
-    this.hints.update(this.input, this.mirrored, this.layout, this.usable);
+    this.hints.update(this.input, this.mirrored, gestureHintsAt(this.layout, this.input.gestureZone, this.view, this.mirrored), this.usable);
   }
 }

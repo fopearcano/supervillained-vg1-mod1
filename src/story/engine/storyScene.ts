@@ -11,6 +11,7 @@ import { Popups } from '../../entities/effects/popups';
 import type { Dir8 } from '../../core/math/projection';
 import { C } from '../../ui/widgets/retro';
 import { TouchControls, type ActionMode } from '../../ui/touch/touchControls';
+import { storyTouchLayout } from '../../ui/touch/touchLayout';
 import { ScreenOverlay } from '../../ui/effects/screenOverlay';
 import { NoticeStack } from '../../ui/hud/noticeStack';
 import type { World } from '../../core/stage/world';
@@ -129,10 +130,10 @@ export class StoryScene implements Scene {
     this.dialogue.layout(w, h);
     this.cards.layout(w, h);
     this.world?.camera.setView(w, h);
-    this.controls.setLayout(
-      { peeX: w - 60, peeY: h - 50, peeR: 15, barkX: w - 26, barkY: h - 40, barkR: 19, runX: w - 45, runY: h - 80, runR: 15, switchX: w - 66, switchY: h - 30, switchR: 10 },
-      { w, h, top: 70 },
-    );
+    // Upright as always; sideways (OPTIONS > LANDSCAPE) in from the edges (ui/touch/touchLayout.ts).
+    const touch = storyTouchLayout(w, h);
+    this.controls.setLayout(touch.buttons, touch.view);
+    this.notices.layout(w, h);
   }
 
   // ------------------------------------------------------------------ steps (engine/runner)

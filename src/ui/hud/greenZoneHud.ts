@@ -7,7 +7,9 @@ import { PixelText } from '../../core/render/text/pixelText';
 import { C, retroBox } from '../widgets/retro';
 import { FX } from '../../config';
 import { hex } from '../../core/util/color';
+import { isLandscape } from '../../core/app/display';
 import { HungerBar } from './hungerBar';
+import { greenZoneHudLandscape, STAR_STEP } from './greenZoneHudLayout';
 import { Radar, RADAR_R } from './radar';
 
 export interface RadarDot {
@@ -42,6 +44,7 @@ const M = 3;
  * The retro neon HUD, laid out like the video (portrait):
  * top-left stats box + stars, top-right lives / HUNGER / MENU,
  * bottom-left radar, bottom SCORE + zone, TIME box + Level box.
+ * Held sideways everything goes along the top instead (greenZoneHudLayout.ts).
  */
 export class Hud extends Container {
   /** It is its own root (callers read `.root`). */
@@ -99,6 +102,12 @@ export class Hud extends Container {
   }
 
   layout(w: number, h: number): void {
+    // Held sideways (OPTIONS > LANDSCAPE): all along the top (greenZoneHudLayout.ts).
+    if (isLandscape(w, h)) {
+      this.layoutSideways(w, h);
+      return;
+    }
+    this.sideways = null;
     const g = this.boxes;
     g.clear();
     // Stats box
@@ -141,6 +150,39 @@ export class Hud extends Container {
     this.lastStars = -1;
   }
 
+  /** The view and the hand the sideways layout was made for (null: upright); the hand can change mid-walk (CONTROLS). */
+  private sideways: { w: number; h: number; leftHanded: boolean } | null = null;
+
+  /** The HUD on a view wider than tall: every piece along the top, the thumbs' corners left free. */
+  private layoutSideways(w: number, h: number): void {
+    this.sideways = { w, h, leftHanded: this.input.leftHanded };
+    const p = greenZoneHudLandscape(w, h, this.input.leftHanded, RADAR_R);
+    const g = this.boxes;
+    g.clear();
+    retroBox(g, p.stats.x, p.stats.y, p.stats.w, p.stats.h, C.red, C.yellow);
+    this.pees.position.set(p.stats.x + 4, p.stats.y + 4);
+    this.poops.position.set(p.stats.x + 4, p.stats.y + 14);
+    this.treats.position.set(p.stats.x + 4, p.stats.y + 24);
+    this.stars.forEach((s, k) => s.position.set(p.stars.x + k * STAR_STEP, p.stars.y));
+    this.face.position.set(p.face.x, p.face.y);
+    retroBox(g, p.lives.x, p.lives.y, p.lives.w, p.lives.h, C.red, '#a01020', 0.45);
+    this.lives.position.set(p.lives.x + 4, p.lives.y + 3);
+    this.hungerLabel.position.set(p.hungerLabel.x, p.hungerLabel.y);
+    this.hungerBar.layout(p.hunger.x, p.hunger.y, p.hunger.w);
+    this.menu.clear();
+    for (let k = 0; k < 3; k++) this.menu.rect(p.menuIcon.x, p.menuIcon.y + k * 3, 14, 1).fill(hex(C.yellow));
+    this.menuLabel.position.set(p.menuLabel.x, p.menuLabel.y);
+    this.input.setButton({ id: 'menu', action: 'menu', x: p.menuButton.x, y: p.menuButton.y, r: p.menuButton.r, enabled: this.menuEnabled });
+    retroBox(g, p.time.x, p.time.y, p.time.w, p.time.h, C.red, C.yellow);
+    this.time.position.set(p.time.x + 5, p.time.y + 4);
+    this.score.position.set(p.score.x, p.score.y);
+    retroBox(g, p.level.x, p.level.y, p.level.w, p.level.h, C.yellow, C.red);
+    this.level.position.set(p.level.x + p.level.w / 2, p.level.y + 4);
+    this.zone.position.set(p.zone.x, p.zone.y);
+    this.radar.setCenter(p.radar.x, p.radar.y);
+    this.lastStars = -1;
+  }
+
   /** The MENU button (one per game: Input's `menu` button is shared by every HUD). */
   private menuEnabled = true;
 
@@ -152,6 +194,9 @@ export class Hud extends Container {
 
   update(s: HudState, dt: number): void {
     this.clock += dt;
+    // Sideways, the radar keeps clear of the buttons when the hand changes (CONTROLS, from the pause menu).
+    const side = this.sideways;
+    if (side && side.leftHanded !== this.input.leftHanded) this.layoutSideways(side.w, side.h);
     for (const k of ['pees', 'poops', 'treats', 'lives', 'score'] as const) {
       if (this.last[k] !== -1 && this.last[k] !== s[k]) this.flash[k] = 0.35;
       this.last[k] = s[k];

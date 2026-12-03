@@ -2,7 +2,6 @@ import { Container, Graphics } from 'pixi.js';
 import type { Gesture, GestureAction, Input } from '../../core/input';
 import { INPUT } from '../../config';
 import { PixelText } from '../../core/render/text/pixelText';
-import type { ButtonLayout } from './touchControls';
 
 /** The word a gesture's streak shows. */
 const GESTURE_WORD: Record<Exclude<GestureAction, null>, string> = {
@@ -61,8 +60,11 @@ export class GestureHints extends Container {
     return this.shown;
   }
 
-  /** Redraws the hints if the gestures' actions, what is usable or the hand changed (or after invalidate). */
-  update(input: Input, mirrored: boolean, l: ButtonLayout, usable: GestureUsable): void {
+  /**
+   * Redraws the hints if the gestures' actions, what is usable or the hand changed (or after
+   * invalidate); `at` is the first row's top-left (touchLayout.ts gestureHintsAt).
+   */
+  update(input: Input, mirrored: boolean, at: { readonly x: number; readonly y: number }, usable: GestureUsable): void {
     const ga = input.gestureActions;
     const rows: Array<[Gesture, GestureAction]> = [
       ['swipeUp', usable(ga.swipeUp) ? ga.swipeUp : null],
@@ -73,9 +75,8 @@ export class GestureHints extends Container {
     if (key === this.hintKey) return;
     this.hintKey = key;
     this.shown = [];
-    const z = input.gestureZone;
-    const x0 = Math.round(z.x + 6);
-    const y0 = Math.round(Math.min(l.runY - l.runR, l.barkY - l.barkR) - 40);
+    const x0 = at.x;
+    const y0 = at.y;
     const g = this.hintG;
     g.clear();
     let row = 0;

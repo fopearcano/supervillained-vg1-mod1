@@ -21,6 +21,7 @@ import { AttackBanner } from '../../../ui/hud/attackBanner';
 import { Shout } from '../../../ui/effects/shout';
 import { Hud, type RadarDot } from '../../../ui/hud/greenZoneHud';
 import { TouchControls } from '../../../ui/touch/touchControls';
+import { greenZoneTouchLayout } from '../../../ui/touch/touchLayout';
 import { loadLevel, type LevelDef } from '../../../systems/world/level';
 import type { GameMap } from '../../../systems/world/map';
 import { Ground } from '../../../systems/world/tiles';
@@ -175,7 +176,9 @@ export class GameScene implements Scene {
 
   resize(w: number, h: number): void {
     this.camera.setView(w, h);
-    this.controls.setLayout({ peeX: w - 60, peeY: h - 50, peeR: 15, barkX: w - 23, barkY: h - 60, barkR: 17, runX: w - 42, runY: h - 98, runR: 15 }, { w, h, top: 60 });
+    // Upright as always; sideways (OPTIONS > LANDSCAPE) in from the edges (ui/touch/touchLayout.ts).
+    const touch = greenZoneTouchLayout(w, h);
+    this.controls.setLayout(touch.buttons, touch.view);
     this.hud.layout(w, h);
     this.banner.layout(w, h);
     this.shout.layout(w, h);
