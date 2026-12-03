@@ -1,5 +1,6 @@
 import { Container } from 'pixi.js';
 import { AMBUSH } from '../../config';
+import { isLandscape } from '../../core/app/display';
 import { PixelText } from '../../core/render/text/pixelText';
 import { C } from '../widgets/retro';
 
@@ -84,11 +85,15 @@ export class Shout extends Container {
     this.group.position.set(Math.round(this.w / 2) + jx, Math.round(this.h * 0.34) + jy);
   }
 
-  /** The largest whole scale at which the word fits AMBUSH.SHOUT_WIDTH of the view. */
+  /**
+   * The largest whole scale at which the word fits AMBUSH.SHOUT_WIDTH of the view: of its width,
+   * or sideways of its height (the width it has upright), so it does not fill the short view.
+   */
   private fit(): void {
     const base = this.text.textWidth / this.wordScale;
     if (base <= 0) return;
-    const scale = Math.max(2, Math.floor((this.w * AMBUSH.SHOUT_WIDTH) / base));
+    const room = isLandscape(this.w, this.h) ? this.h : this.w;
+    const scale = Math.max(2, Math.floor((room * AMBUSH.SHOUT_WIDTH) / base));
     if (scale !== this.wordScale) {
       this.wordScale = scale;
       this.text.setStyle({ scale });

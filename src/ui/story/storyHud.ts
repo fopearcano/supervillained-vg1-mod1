@@ -1,3 +1,4 @@
+import { isLandscape } from '../../core/app/display';
 import { textures } from '../../core/assets';
 import { spriteName } from '../../core/assets/manifest';
 import type { Input } from '../../core/input';
@@ -7,9 +8,14 @@ import type { CampaignState } from '../../systems/campaign/model';
 import { C, frameRect } from '../widgets/retro';
 import { Container, Graphics, Sprite } from 'pixi.js';
 
+/** The meters' column's lower edge (the third bar: y 28 + 2 x 9, 4 px high). */
+const METERS_BOTTOM = 50;
+
 /**
  * Story HUD: sub-level id + title, current objective, the three meters
  * (Sentiment, Supervillained, Grace), an optional mode meter (nerve, thirst, listen) and MENU.
+ * Sideways (a view wider than tall) the mode meter comes up right under the objective (centred,
+ * clear of the meters on the right), so the HUD keeps to the top of the short view.
  */
 export class StoryHud extends Container {
   /** It is its own root (callers read `.root`). */
@@ -25,6 +31,8 @@ export class StoryHud extends Container {
   private readonly modeLabel = new PixelText('', { color: C.white, shadow: '#000000' }).setOrigin(0.5, 0);
   private readonly modeBar = new Graphics();
   private w = 216;
+  /** The view is wider than tall (laid out sideways). */
+  private sideways = false;
   private mode: { label: string; value: number; color: number } | null = null;
   private clock = 0;
 
@@ -37,8 +45,9 @@ export class StoryHud extends Container {
     this.root.addChild(this.title, this.objective, this.meters, ...this.icons, this.menu, this.menuLabel, this.modeBar, this.modeLabel);
   }
 
-  layout(w: number, _h: number): void {
+  layout(w: number, h: number): void {
     this.w = w;
+    this.sideways = isLandscape(w, h);
     this.title.position.set(4, 4);
     this.title.setStyle({ maxWidth: w - 70, lineGap: 2 });
     this.objective.position.set(4, 6 + this.title.textHeight + 4);
@@ -64,8 +73,12 @@ export class StoryHud extends Container {
 
   private objectiveShown = false;
 
-  /** The lowest HUD line on screen (the objective, or the mode bar under it): notices go below. */
+  /**
+   * The lowest HUD line on screen (the objective, or the mode bar under it): notices go below.
+   * Sideways the meters' column on the right counts too (the text is short there).
+   */
   get bottom(): number {
+    if (this.sideways) return Math.max(METERS_BOTTOM, this.mode ? this.sidewaysModeTop() + 16 : Math.round(this.textBottom()));
     const obj = this.objectiveShown ? this.objective.y + this.objective.textHeight : 0;
     if (!this.mode) return obj;
     return Math.max(56, Math.round(obj + 3)) + 16;
@@ -73,6 +86,16 @@ export class StoryHud extends Container {
 
   setMode(m: { label: string; value: number; color: number } | null): void {
     this.mode = m;
+  }
+
+  /** The text's lower edge: the objective's, or the title's while there is none. */
+  private textBottom(): number {
+    return this.objectiveShown ? this.objective.y + this.objective.textHeight : this.title.y + this.title.textHeight;
+  }
+
+  /** Sideways: the mode meter's label right under the text (its bar 10 px lower). */
+  private sidewaysModeTop(): number {
+    return Math.round(this.textBottom() + 3);
   }
 
   /** The MENU button (one per game: Input's `menu` button is shared by every HUD). */
@@ -104,8 +127,8 @@ export class StoryHud extends Container {
     if (m) {
       const bw = Math.min(120, this.w - 80);
       const x = Math.round(this.w / 2 - bw / 2);
-      // Below the objective, however many lines it took.
-      const top = Math.max(56, Math.round(this.objective.y + this.objective.textHeight + 3));
+      // Below the objective, however many lines it took (upright, below the meters too).
+      const top = this.sideways ? this.sidewaysModeTop() : Math.max(56, Math.round(this.objective.y + this.objective.textHeight + 3));
       const by = top + 10;
       this.modeLabel.setText(m.label);
       this.modeLabel.y = top;

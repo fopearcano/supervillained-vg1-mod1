@@ -1,4 +1,5 @@
 import { STORY } from '../../config';
+import { isLandscape } from '../../core/app/display';
 import { textures } from '../../core/assets';
 import { ensureCharacters } from '../../core/assets/build';
 import { type CharacterKey, CHARACTERS, spriteName, textureName } from '../../core/assets/manifest';
@@ -8,6 +9,7 @@ import { hex } from '../../core/util/color';
 import { withOldWords } from '../../story/names';
 import { C, frameRect, retroBox } from '../widgets/retro';
 import { speakerOf } from './speakers';
+import { choiceCells, gridStep, SIDEWAYS_DIALOGUE, sidewaysBox, sidewaysBoxHeight } from './storyLayout';
 import { Container, type DestroyOptions, Graphics, Sprite, Texture } from 'pixi.js';
 
 export interface ChoiceView {
@@ -74,7 +76,9 @@ export class ChoiceButton extends Container {
 
 /**
  * Bottom dialogue box ("dream dialogue": short lines, in the imperfect) with a portrait,
- * a typewriter effect and an optional choice list above it.
+ * a typewriter effect and an optional choice list above it. Sideways (a view wider than tall) the
+ * box is centred and at most SIDEWAYS_DIALOGUE.MAX_W wide, lower and shorter, and its choices go
+ * two by two above it (storyLayout.ts); upright it spans the view as it always did.
  */
 export class DialogueBox extends Container {
   /** It is its own root (callers read `.root`). */
@@ -92,6 +96,13 @@ export class DialogueBox extends Container {
   private boxH: number = STORY.DIALOGUE_BOX.MIN_H;
   private readonly choices = new Container();
   private choiceRows: ChoiceButton[] = [];
+  /** The choices shown (kept so a turn of the screen can lay them out again). */
+  private choiceViews: ChoiceView[] = [];
+  /** Columns of the choice list: 1 upright, side by side sideways (the arrows then move in a grid). */
+  private choiceCols = 1;
+  /** The box's left edge and width: 3 px off each side upright; sideways centred (sidewaysBox). */
+  private boxX = 3;
+  private boxW = 210;
   private full = '';
   private shown = 0;
   private w = 216;
@@ -119,13 +130,26 @@ export class DialogueBox extends Container {
     this.w = w;
     this.h = h;
     this.redrawBox();
+    // The screen turned (or resized) while the choices showed: lay them out for the new view.
+    if (this.choiceRows.length) this.placeChoices(this.choiceViews, this.selected, this.keyboard);
+  }
+
+  private get sideways(): boolean {
+    return isLandscape(this.w, this.h);
   }
 
   private boxTop(): number {
+    if (this.sideways) return this.h - SIDEWAYS_DIALOGUE.BOTTOM - this.boxH;
     return this.h - STORY.DIALOGUE_BOX.BOTTOM - this.boxH;
   }
 
   private redrawBox(): void {
+    if (this.sideways) {
+      this.redrawSideways();
+      return;
+    }
+    this.boxX = 3;
+    this.boxW = this.w - 6;
     const B = STORY.DIALOGUE_BOX;
     // The whole line must fit: the box grows upwards (its bottom edge stays where it is).
     this.measure.setStyle({ maxWidth: this.w - 62 }).setText(this.full);
@@ -138,6 +162,26 @@ export class DialogueBox extends Container {
     this.text.position.set(52, top + 18);
     this.text.setStyle({ maxWidth: this.w - 62 });
     this.more.position.set(this.w - 14, top + this.boxH - 12);
+  }
+
+  /** Sideways: centred and narrower, lower and shorter; the portrait still on the left. */
+  private redrawSideways(): void {
+    const S = SIDEWAYS_DIALOGUE;
+    const box = sidewaysBox(this.w);
+    this.boxX = box.x;
+    this.boxW = box.w;
+    const textW = box.w - 56;
+    this.measure.setStyle({ maxWidth: textW }).setText(this.full);
+    this.boxH = sidewaysBoxHeight(this.measure.textHeight);
+    const top = this.boxTop();
+    const x = box.x;
+    this.bg.clear();
+    retroBox(this.bg, x, top, box.w, this.boxH, C.yellow, C.red, 0.78);
+    this.portrait.position.set(x + 5, top + S.PORTRAIT_TOP);
+    this.speakerText.position.set(this.portrait.texture === null ? x + 5 : x + 49, top + S.NAME_TOP);
+    this.text.position.set(x + 49, top + S.TEXT_TOP);
+    this.text.setStyle({ maxWidth: textW });
+    this.more.position.set(x + box.w - 11, top + this.boxH - 11);
   }
 
   private portraitToken = 0;
@@ -184,9 +228,20 @@ export class DialogueBox extends Container {
   }
 
   setChoices(options: ChoiceView[]): void {
+    this.placeChoices(options, Math.max(0, options.findIndex((o) => !o.locked)), false);
+  }
+
+  /** Lays the choice list out for the view, with `selected` picked (by the keyboard if `keyboard`). */
+  private placeChoices(options: ChoiceView[], selected: number, keyboard: boolean): void {
     this.clearChoices();
-    this.selected = Math.max(0, options.findIndex((o) => !o.locked));
-    this.keyboard = false;
+    this.choiceViews = options;
+    this.selected = selected;
+    this.keyboard = keyboard;
+    if (this.sideways) {
+      this.placeSideways(options);
+      return;
+    }
+    this.choiceCols = 1;
     const gap = 4;
     const bw = this.w - 16;
     const x = 8;
@@ -205,6 +260,37 @@ export class DialogueBox extends Container {
     this.drawChoices();
   }
 
+  /**
+   * Sideways: the choices two by two across the box's width, right above it (choiceCells), each
+   * row as tall as its tallest label, so a short view keeps the stage in sight above them.
+   */
+  private placeSideways(options: ChoiceView[]): void {
+    const S = SIDEWAYS_DIALOGUE;
+    const cells = choiceCells(options.length, S.CHOICE_COLUMNS, this.boxX, this.boxW, S.CHOICE_GAP);
+    this.choiceCols = Math.max(1, Math.min(S.CHOICE_COLUMNS, options.length));
+    const buttons = options.map((o, k) => new ChoiceButton(o, cells[k]!.w));
+    const rows = cells.length ? cells[cells.length - 1]!.row + 1 : 0;
+    const rowH: number[] = new Array<number>(rows).fill(16);
+    buttons.forEach((b, k) => {
+      const r = cells[k]!.row;
+      rowH[r] = Math.max(rowH[r]!, b.textHeight + 8);
+    });
+    const total = rowH.reduce((a, b) => a + b, 0) + (rows - 1) * S.CHOICE_GAP;
+    const rowY: number[] = [];
+    let y = this.boxTop() - total - S.CHOICE_GAP;
+    for (const h of rowH) {
+      rowY.push(y);
+      y += h + S.CHOICE_GAP;
+    }
+    buttons.forEach((b, k) => {
+      const c = cells[k]!;
+      b.place(c.x, rowY[c.row]!, c.w, rowH[c.row]!);
+      this.choices.addChild(b);
+      this.choiceRows.push(b);
+    });
+    this.drawChoices();
+  }
+
   get hasChoices(): boolean {
     return this.choiceRows.length > 0;
   }
@@ -212,6 +298,7 @@ export class DialogueBox extends Container {
   private clearChoices(): void {
     for (const r of this.choiceRows) r.destroy();
     this.choiceRows = [];
+    this.choiceViews = [];
     this.choices.removeChildren();
   }
 
@@ -229,7 +316,14 @@ export class DialogueBox extends Container {
    */
   updateChoices(input: Input): number {
     if (!this.choiceRows.length) return -1;
-    if (input.consume('up')) {
+    if (this.choiceCols > 1) {
+      // Side by side (sideways): the arrows move in the grid.
+      for (const dir of ['up', 'down', 'left', 'right'] as const) {
+        if (!input.consume(dir)) continue;
+        this.keyboard = true;
+        this.selected = gridStep(this.selected, this.choiceRows.length, this.choiceCols, dir);
+      }
+    } else if (input.consume('up')) {
       this.keyboard = true;
       this.selected = (this.selected + this.choiceRows.length - 1) % this.choiceRows.length;
     }
