@@ -37,9 +37,14 @@ export class TitleLogo extends Container {
     this.filters = [this.titleGlitch];
   }
 
-  /** One line, as big as fits: triple size on wide screens, double on phones (186 px). */
-  fitWidth(w: number): void {
-    const scale = [4, 3, 2, 1].find((sc) => logoWidth(LOGO_TEXT) * sc + 8 <= w) ?? 1;
+  /** The logo's scale in `w` px: one line, as big as fits (at most `max`), with 4 px to spare on each side. */
+  static scaleFor(w: number, max = 4): number {
+    return [4, 3, 2, 1].find((sc) => sc <= max && logoWidth(LOGO_TEXT) * sc + 8 <= w) ?? 1;
+  }
+
+  /** One line, as big as fits: triple size on wide screens, double on phones (186 px); at most `max`. */
+  fitWidth(w: number, max = 4): void {
+    const scale = TitleLogo.scaleFor(w, max);
     if (scale !== this.titleScale) {
       this.titleScale = scale;
       this.title.texture = logoTexture(LOGO_TEXT, scale, LOGO_STYLE);

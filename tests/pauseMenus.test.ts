@@ -6,7 +6,7 @@ import { Input } from '../src/core/input';
 import { SceneManager } from '../src/core/scene/scene';
 import { DEFAULT_CONTROLS, type Settings } from '../src/core/state/settings';
 import { ConfirmScene } from '../src/ui/screens/confirmScene';
-import { ControlsScene, type ControlsScope } from '../src/ui/screens/controlsScene';
+import { ControlsScene, controlsHelp, type ControlsScope } from '../src/ui/screens/controlsScene';
 import { PauseScene } from '../src/ui/screens/pauseScene';
 import { StoryPauseScene } from '../src/ui/screens/story/storyPauseScene';
 import type { MenuItem } from '../src/ui/widgets/menu';
@@ -190,5 +190,21 @@ describe('CONTROLS', () => {
       seen.push(settings.controls.swipeUp);
     }
     expect(seen).toEqual(['action', 'bark', 'run', 'off']);
+  });
+
+  it('the help keeps its upright wording; held sideways in a narrow column, one key a line, never a key apart from what it does', () => {
+    // Upright (no width) and wherever every pair fits: two keys a line, as it always read.
+    expect(controlsHelp('story')).toBe(
+      'GESTURES: ON THE BUTTON SIDE, ABOVE THE BUTTONS. SWORD AND SHIELD ONCE HE IS A KNIGHT.\n\nKEYS: J ACTION   B BARK\nU SWORD   I SHIELD (HOLD)\nQ SWITCH   K RUN',
+    );
+    expect(controlsHelp('walk')).toBe('GESTURES: ON THE BUTTON SIDE, ABOVE THE BUTTONS.\n\nKEYS: J ACTION   B BARK\nSPACE PEE   K RUN');
+    expect(controlsHelp('story', 26)).toBe(controlsHelp('story'));
+    // The tablet's column (17 characters): "I SHIELD (HOLD)" whole on its line, no pair split by the wrap.
+    for (const scope of ['story', 'walk'] as const) {
+      const keys = controlsHelp(scope, 17).split('\n\n')[1]!.split('\n');
+      expect(keys[0]).toBe('KEYS:');
+      for (const line of keys) expect(line.length, line).toBeLessThanOrEqual(17);
+      expect(keys.slice(1)).toEqual(scope === 'story' ? ['J ACTION', 'B BARK', 'U SWORD', 'I SHIELD (HOLD)', 'Q SWITCH', 'K RUN'] : ['J ACTION', 'B BARK', 'SPACE PEE', 'K RUN']);
+    }
   });
 });
