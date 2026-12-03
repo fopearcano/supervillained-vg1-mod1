@@ -182,3 +182,6 @@ already wears his own.
     can pass under the objective's lines at the top (3.4, `world-3.4-*`); two in-world shouts can
     land on each other (`c7-doorway`: GOLD!); in a costly choice the two choices and the dialogue
     take the bottom half, so the speakers stand in the top strip under the HUD (`p-costly-choice`).
+    The `m6` capture taps the card and the briefing after fixed waits: once in five sideways runs a
+    tap was lost and `m6-phone-back-pause` showed the briefing (Back is ignored there); it should
+    wait for the scene it needs (`scripts/screenshot.mjs`).
