@@ -2105,10 +2105,14 @@ mini-games each.
   line is said (the cast's gesture rule, `dialogueGestures.ts`). The `legs` figure, its sprite and
   its drawing are removed. The 1.5 card ("the hem of his father's trousers becomes the edge of a
   sail") stays: asleep under the desk, that is still what the dog sees.
-- **Bigger than the cast** (`CharacterDef.body`): a 120 × 120 figure needs its own cull and
-  occlusion box (every delivered frame fits in 68 × 102 above the feet; the cast's box is 30 × 35,
-  which would cull him half way and never fade him over Zampanò), a man's step (0.45 tiles, the
-  legs' radius) and the big shadow. His lines in the world rise over his head
+- **Bigger than the cast** (`CharacterDef.body`): a 120 × 120 figure needs its own cull box
+  (every delivered frame fits in 68 × 102 above the feet; the cast's 30 × 35 box would cull him
+  half way), a man's step (0.45 tiles, the legs' radius) and the big shadow. And he fades like a
+  tall prop while Zampanò is behind him (`fadeable`, the box is what he hides): the review found
+  that actors never fade (only props did), so the old legs, and now a man three times the dog's
+  height, could hide him at the Professor's feet (8.2's lampshade spot is marker `2`, where he
+  stands; 1.2's walk from the desk to the glass passes behind him). The cast's actors still
+  never fade. His lines in the world rise over his head
   (`StoryScene.sayOver`: the line goes above the actor's box, so a dog's line is where it was).
   His code-drawn fallback, used only if his sheet fails to load, is the old clerk figure on its own
   ground point (`characterEntries` no longer gives a 40 × 40 drawing the delivery's (60, 108) anchor).

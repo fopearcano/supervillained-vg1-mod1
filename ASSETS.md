@@ -50,8 +50,9 @@ bishop no longer share `legate`.
   `public/sprites/professor/`, renamed `professor_{idle,walk,run,talk,hurt}.png` (each 8 rows,
   `N NE E SE S SW W NW`); the entry is `src/core/assets/professorCharacter.ts` (the zip's
   `integration/barberoCharacter.ts`, its paths changed), with a `body` (CharacterDef): his cull
-  and occlusion box (68 × 102 from the feet: every delivered frame fits inside), a man's step
-  (radius 0.45 tiles) and the big shadow. He replaces the code-drawn `legs` (his trousers seen by
+  box (68 × 102 from the feet: every delivered frame fits inside), a man's step (radius 0.45
+  tiles) and the big shadow; like a tall prop, he fades while Zampanò is behind him (the cast's
+  actors never fade). He replaces the code-drawn `legs` (his trousers seen by
   the dog) in 1.2, 1.5 and 8.2. His dialogue face `professor/professorFace.png` (40 × 40, the size
   of the cast's portraits) is cut from his front idle frame (pixels 40..80 × 14..54, unchanged); the
   aside cards show it at scale 2. The zip's Godot files, viewer, previews and QA report stay in it.

@@ -53,8 +53,9 @@ export interface CharacterDef {
   /** Anims delivered as sheets of their own (8 rows = SHEET_DIRS, one column per frame). */
   animSheets?: Partial<Record<AnimName, string>>;
   /**
-   * A figure bigger than the 40 x 40 cast (the Professor): its cull and occlusion box (pixels from
-   * the anchor) and its collision radius (tiles); it stands on the big shadow. Without it, the cast's.
+   * A figure bigger than the 40 x 40 cast (the Professor): its cull box (pixels from the anchor),
+   * which is also what it hides, and its collision radius (tiles); it stands on the big shadow and
+   * fades like a tall prop while Zampanò is behind it. Without it, the cast's (no fade).
    */
   body?: { box: { x: number; y: number; w: number; h: number }; radius: number };
 }

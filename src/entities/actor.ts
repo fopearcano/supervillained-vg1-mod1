@@ -102,7 +102,11 @@ export class Actor extends Entity {
       this.sprite = anim.sprite;
       this.addChild(anim.sprite);
       this.cullBox = body ? { ...body.box } : { x: -15, y: -32, w: 30, h: 35 };
-      if (body) this.radius = body.radius;
+      if (body) {
+        this.radius = body.radius;
+        // A man three times the dog's height hides him like a tree: he fades while Zampanò is behind him.
+        this.fadeable = true;
+      }
     }
     this.setPosition(gx, gy);
   }
