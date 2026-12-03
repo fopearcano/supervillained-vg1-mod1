@@ -2159,8 +2159,10 @@ auto-rotate on, with an on/off option.
   INSERT BRAIN and LIFE FOR SPEED on the right. CONTROLS lists its rows on the left and the help
   beside them. The walk's briefing sits on a dark panel over the HUD (the short screen has no
   room for the text between the HUD rows). The level end is one wide box: the title, stars and
-  NEW BEST on the left, the figures, bonuses, score and buttons on the right (GOOD BOY! at half
-  size on a tablet held sideways, too narrow for it).
+  NEW BEST on the left, the figures, bonuses, score and buttons on the right (GOOD BOY! on two
+  lines on a tablet held sideways, too narrow for it in one; on the smallest tablet, 320 x 198,
+  the margin narrows, LEVEL 1 COMPLETE goes on two lines and the stars come closer:
+  `levelEndLayout.ts`, tested at every sideways size).
 - **The walk's HUD goes along the top** (`greenZoneHudLayout.ts`, pure, tested): the bottom
   corners are the thumbs'. Stats and stars top-left, TIME with SCORE under it beside them, the
   Level box beside the top-right block (lives, HUNGER, MENU); the radar under the stars (under
@@ -2210,6 +2212,28 @@ auto-rotate on, with an on/off option.
 - **The joystick's energy ring** started its arc from the pen's last point, which drew a stray
   line across the screen (upright too, while the stick was held): it now moves to the ring's top
   first. No pixel lock shows the held stick.
+- **The story HUD wears plates sideways**: dark, translucent (0.65) plates behind the title and
+  objective, MENU and the meters, so they read over any ground (`storyHudLayout.ts`:
+  `HUD_COLUMN`, `SIDEWAYS_HUD`, `textPlate`; tested).
+- **Notices sideways** sit on plates too: beside the meters while they fit above a mini-game
+  board's line, else under the whole HUD down to a floor above the gesture hints
+  (`sidewaysNoticeBands`, `NOTICE_LANDSCAPE.FLOOR_UP` 90). Over a board a notice that does not fit
+  waits, its life frozen (the first one too, when it would wrap past the board's line), and like
+  notices join while they wait (three +1 SENTIMENT: +3 SENTIMENT, `mergeNoticeText`), so a beat
+  game's hits do not pile up behind the HUD. Speech keeps under the notices (`clearBelow`) and
+  comes back up gently when they go (`STORY.SAY_INSET.LANDSCAPE_CLEAR_RETURN` 30 px/s). Turned
+  upright, a notice loses its plate and is centred as upright, and back.
+- **The story's pause is opaque sideways** (the notices just under the short HUD showed through
+  behind PAUSED) and stays above the dialogue box's speaker (`SIDEWAYS_PAUSE`).
+- **The gesture hints sit low in their zone sideways** (`HINTS_SIDEWAYS_BOTTOM` 56), under the
+  notices' floor.
+- **The Green Zone's popups** keep clear of the attack banner's titles and of the band's voices
+  sideways (`keptPlace`, `bannerTitleBoxes`; tested); the voices keep out of the corners.
+- **Screens on the smallest views**: game over, the briefing and the level end fit the short
+  view; the title's lettering, CONTROLS and the story menu fit a tablet; on a card only the first
+  block of the left column takes the big scale; the glossary's ring goes below its label, under
+  the GLOSSARY heading across both columns; the letter's buttons are all one width; the ladders'
+  warning blinks in the band under the HUD and the tug board is solid.
 - **Checks**: `SV_LANDSCAPE=1 npm run screens` takes every scenario held sideways
   (`SV_VIEWPORT=WxH` for another window; taps and joystick drags are placed in proportion to the
   window, so the upright ones are unchanged). The `options` lock was recorded again for the new
