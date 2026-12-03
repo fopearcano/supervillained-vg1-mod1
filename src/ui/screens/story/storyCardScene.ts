@@ -1,12 +1,84 @@
+import { isLandscape } from '../../../core/app/display';
 import type { Game } from '../../../core/app/game';
 import { textures } from '../../../core/assets';
 import { spriteName } from '../../../core/assets/manifest';
-import { PixelText, type Span } from '../../../core/render/text/pixelText';
+import { pixelFont } from '../../../core/render/text/pixelFont';
+import { layoutLines, PixelText, type Span } from '../../../core/render/text/pixelText';
 import type { Scene } from '../../../core/scene/scene';
 import { C } from '../../widgets/retro';
+import { planSidewaysCard, type CardBlock, type CardPlan } from './storyCardLayout';
 import { Container, Graphics, Sprite } from 'pixi.js';
 
-/** Full-screen card with stacked texts; tap to continue. */
+/** One block of a card: a text (or the Professor's picture). */
+interface CardLine {
+  text: string | Span[];
+  color?: string;
+  scale?: number;
+  gap?: number;
+  align?: 'center' | 'justify' | 'left';
+  portrait?: boolean;
+}
+
+/** A text this long (or justified) is the card's body: sideways it goes on the right, over pages if it must. */
+const LONG_TEXT = 60;
+/** Sideways, the body's lines a little closer (more of it on a page). */
+const SIDEWAYS_LINE_GAP = 3;
+/** Sideways, the left column's texts at most this scale (LEVEL 5 is 3x upright). */
+const SIDEWAYS_LEFT_SCALE = 2;
+
+const spansOf = (text: string | Span[]): Span[] => (typeof text === 'string' ? [{ text }] : text);
+
+/**
+ * A block's scale sideways, `width` px wide: in the left column at most SIDEWAYS_LEFT_SCALE, and
+ * smaller while its longest word would not fit (CONSTANTINOPLE at 2x is wider than the column) or a
+ * line would hold one or two characters alone (LEVEL over a lone 7 on a narrow tablet).
+ */
+function sidewaysScale(l: CardLine, width: number, left: boolean, advance: number): number {
+  const spans = spansOf(l.text);
+  const longest = Math.max(0, ...spans.flatMap((s) => s.text.split(/\s+/).map((word) => word.length)));
+  const orphan = (s: number): boolean => {
+    const lines = wrapSpans(spans, Math.max(1, Math.floor(width / (advance * s))));
+    return lines.length > 1 && lines.some(({ line }) => line.map((g) => g.ch).join('').trim().length <= 2);
+  };
+  let scale = left ? Math.min(l.scale ?? 1, SIDEWAYS_LEFT_SCALE) : (l.scale ?? 1);
+  while (scale > 1 && (longest * advance * scale > width || orphan(scale))) scale--;
+  return scale;
+}
+const isLong = (l: CardLine): boolean => !l.portrait && (l.align === 'justify' || spansOf(l.text).reduce((n, s) => n + s.text.length, 0) > LONG_TEXT);
+
+/** The lines PixelText wraps `spans` into at `maxChars` a line (its own layoutLines). */
+function wrapSpans(spans: readonly Span[], maxChars: number): ReturnType<typeof layoutLines> {
+  const glyphs: Array<{ ch: string; color: string }> = [];
+  for (const s of spans) for (const ch of s.text) glyphs.push({ ch, color: s.color ?? '' });
+  return layoutLines(glyphs, maxChars);
+}
+
+/**
+ * Lines `from` .. `from + count` of `spans` wrapped at `maxChars`, as spans that wrap into the same
+ * lines again; `endsMid`: the last of them is not the end of a paragraph.
+ */
+function sliceSpans(spans: readonly Span[], maxChars: number, from: number, count: number): { spans: Span[]; endsMid: boolean } {
+  const lines = wrapSpans(spans, maxChars).slice(from, from + count);
+  const out: Span[] = [];
+  const push = (ch: string, color: string): void => {
+    const last = out[out.length - 1];
+    const c = color || undefined;
+    if (last && last.color === c) last.text += ch;
+    else out.push(c ? { text: ch, color: c } : { text: ch });
+  };
+  lines.forEach(({ line }, k) => {
+    if (k > 0) push(lines[k - 1]!.last ? '\n' : ' ', line[0]?.color ?? '');
+    for (const g of line) push(g.ch, g.color);
+  });
+  return { spans: out, endsMid: !(lines[lines.length - 1]?.last ?? true) };
+}
+
+/**
+ * Full-screen card with stacked texts; tap to continue. Sideways (a view wider than tall) the short
+ * blocks go in a column on the left and the long texts on the right, or all of them across the
+ * width, whichever needs fewer pages (storyCardLayout.ts); a long text that does not fit goes on over
+ * pages, each turned by a tap.
+ */
 export class StoryCardScene implements Scene {
   readonly root = new Container();
   readonly pausesBelow = true;
@@ -14,13 +86,20 @@ export class StoryCardScene implements Scene {
   private readonly items: Array<{ t: PixelText | Sprite; gap: number }> = [];
   private readonly tap = new PixelText('TAP TO CONTINUE', { color: C.yellow, shadow: '#000000' }).setOrigin(0.5);
   private time = 0;
+  private readonly lines: CardLine[];
+  /** Sideways: the page shown (its texts rebuilt per page), and the plan of the pages. */
+  private readonly sideRoot = new Container();
+  private plan: CardPlan | null = null;
+  private page = 0;
+  private turnedAt = 0;
 
   constructor(
     private readonly game: Game,
     private readonly bgColor: number,
-    lines: Array<{ text: string | Span[]; color?: string; scale?: number; gap?: number; align?: 'center' | 'justify' | 'left'; portrait?: boolean }>,
+    lines: CardLine[],
     private readonly onDone: () => void,
   ) {
+    this.lines = lines;
     this.root.addChild(this.bg);
     for (const l of lines) {
       if (l.portrait) {
@@ -44,11 +123,13 @@ export class StoryCardScene implements Scene {
       this.items.push({ t, gap: l.gap ?? 8 });
       this.root.addChild(t);
     }
-    this.root.addChild(this.tap);
+    this.root.addChild(this.sideRoot, this.tap);
   }
 
   resize(w: number, h: number): void {
     this.bg.clear().rect(0, 0, w, h).fill(this.bgColor);
+    if (isLandscape(w, h)) return this.layoutSideways(w, h);
+    this.leaveSideways();
     let total = 0;
     for (const it of this.items) {
       if (it.t instanceof PixelText) it.t.setStyle({ maxWidth: w - 20 });
@@ -62,11 +143,107 @@ export class StoryCardScene implements Scene {
     this.tap.position.set(Math.round(w / 2), h - 24);
   }
 
+  /** The card's blocks measured as storyCardLayout.ts needs them. */
+  private blocks(): CardBlock[] {
+    const font = pixelFont();
+    const chars = (width: number, scale: number): number => Math.max(1, Math.floor(width / (font.advance * scale)));
+    return this.lines.map((l) => {
+      const gap = l.gap ?? 8;
+      if (l.portrait) {
+        const faceH = textures.get(spriteName('professorFace')).height * 2;
+        return { height: () => faceH, gap };
+      }
+      const spans = spansOf(l.text);
+      const scale = l.scale ?? 1;
+      const long = isLong(l);
+      const lineGap = long ? SIDEWAYS_LINE_GAP : 4;
+      const count = (width: number, s: number): number => wrapSpans(spans, chars(width, s)).length;
+      const height = (width: number, left: boolean): number => {
+        const s = sidewaysScale(l, width, left, font.advance);
+        const n = count(width, s);
+        return n * font.cellH * s + (n - 1) * lineGap;
+      };
+      // A long text keeps its scale (they are all 1x): its lines are cut over pages at that height.
+      return long ? { height, gap, long: { lines: (width: number) => count(width, scale), lineH: font.cellH * scale, lineGap } } : { height, gap };
+    });
+  }
+
+  private layoutSideways(w: number, h: number): void {
+    for (const it of this.items) it.t.visible = false;
+    this.plan = planSidewaysCard(this.blocks(), w, h);
+    this.page = Math.min(this.page, this.plan.pages.length - 1);
+    this.showPage();
+  }
+
+  /** Upright again: the card's own texts, as they always were. */
+  private leaveSideways(): void {
+    if (!this.plan) return;
+    this.plan = null;
+    this.page = 0;
+    for (const c of this.sideRoot.removeChildren()) c.destroy();
+    for (const it of this.items) it.t.visible = true;
+    this.tap.setText('TAP TO CONTINUE');
+  }
+
+  /** Builds the sideways page shown. */
+  private showPage(): void {
+    const plan = this.plan!;
+    for (const c of this.sideRoot.removeChildren()) c.destroy();
+    const font = pixelFont();
+    for (const p of plan.pages[this.page] ?? []) {
+      const l = this.lines[p.block]!;
+      if (l.portrait) {
+        const s = new Sprite(textures.get(spriteName('professorFace')));
+        s.scale.set(2);
+        s.anchor.set(0.5, 0);
+        s.position.set(Math.round(p.x + p.width / 2), p.y);
+        this.sideRoot.addChild(s);
+        continue;
+      }
+      const scale = p.lines ? (l.scale ?? 1) : sidewaysScale(l, p.width, p.left, font.advance);
+      let content: string | Span[] = l.text;
+      let justifyLast = false;
+      if (p.lines) {
+        const cut = sliceSpans(spansOf(l.text), Math.max(1, Math.floor(p.width / (font.advance * scale))), p.lines.from, p.lines.count);
+        content = cut.spans;
+        justifyLast = cut.endsMid;
+      }
+      const t = new PixelText(content, {
+        color: l.color ?? C.white,
+        scale,
+        outline: scale > 1 ? '#120818' : null,
+        shadow: scale > 1 ? null : '#000000',
+        glow: scale > 1 ? 'self' : null,
+        glowAlpha: 0.3,
+        align: l.align ?? 'center',
+        lineGap: isLong(l) ? SIDEWAYS_LINE_GAP : 4,
+        maxWidth: p.width,
+        justifyLast,
+      }).setOrigin(0.5, 0);
+      t.position.set(Math.round(p.x + p.width / 2), p.y);
+      this.sideRoot.addChild(t);
+    }
+    const n = plan.pages.length;
+    this.tap.setText(n > 1 ? `TAP TO CONTINUE ${this.page + 1}/${n}` : 'TAP TO CONTINUE');
+    this.tap.position.set(plan.tapX, plan.tapY);
+  }
+
   update(dt: number): void {
     this.time += dt;
     this.tap.visible = this.time > 0.8 && Math.floor(this.time * 2.5) % 2 === 0;
     const input = this.game.input;
     const taps = input.consumeTaps().length > 0;
-    if (this.time > 0.6 && (taps || input.consumeContinue())) this.onDone();
+    if (this.time > 0.6 && (taps || input.consumeContinue())) {
+      // Sideways, a long text over pages: a tap turns the page first.
+      if (this.plan && this.page < this.plan.pages.length - 1) {
+        if (this.time - this.turnedAt < 0.25) return;
+        this.turnedAt = this.time;
+        this.page++;
+        this.showPage();
+        this.game.audio.play('click');
+        return;
+      }
+      this.onDone();
+    }
   }
 }

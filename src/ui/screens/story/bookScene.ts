@@ -1,3 +1,4 @@
+import { isLandscape } from '../../../core/app/display';
 import type { Game } from '../../../core/app/game';
 import { textures } from '../../../core/assets';
 import { type SpriteKey, spriteName } from '../../../core/assets/manifest';
@@ -29,6 +30,11 @@ export class BookScene implements Scene {
   private w = 216;
   private h = 400;
   private time = 0;
+  /**
+   * Held sideways: an open book, two pages side by side (each a column of rows, `pages` holding the
+   * columns and `page` the spread shown).
+   */
+  private wide = false;
 
   constructor(
     private readonly game: Game,
@@ -61,10 +67,20 @@ export class BookScene implements Scene {
     this.rows = rows;
   }
 
+  /** Pages turned by a tap: the pages, or sideways the spreads of two. */
+  private get spreads(): number {
+    return this.wide ? Math.ceil(this.pages.length / 2) : this.pages.length;
+  }
+
+  /** Width of a sideways page's text (from its left margin to its right one). */
+  private get columnWidth(): number {
+    return Math.round(this.w / 2) - 24;
+  }
+
   /** Splits rows into pages by their real (wrapped) height. */
   private paginate(): void {
     this.pages = [];
-    const avail = this.h - 70;
+    const avail = this.wide ? this.h - 54 : this.h - 70;
     let cur: BookRow[] = [];
     let used = 0;
     for (const r of this.rows) {
@@ -81,13 +97,14 @@ export class BookScene implements Scene {
       used += hgt;
     }
     if (cur.length) this.pages.push(cur);
-    this.page = Math.min(this.page, this.pages.length - 1);
+    this.page = Math.min(this.page, this.spreads - 1);
   }
 
   private textFor(r: BookRow): PixelText {
     let t = this.texts.get(r);
     if (!t) {
-      t = new PixelText(r.text, { color: r.head ? '#8a2a10' : '#3a2410', maxWidth: this.w - (r.icon ? 40 : 24), lineGap: 2 });
+      const maxWidth = this.wide ? this.columnWidth - (r.icon ? 16 : 0) : this.w - (r.icon ? 40 : 24);
+      t = new PixelText(r.text, { color: r.head ? '#8a2a10' : '#3a2410', maxWidth, lineGap: 2 });
       this.texts.set(r, t);
     }
     return t;
@@ -111,36 +128,54 @@ export class BookScene implements Scene {
   private show(): void {
     // Texts are owned by `texts`; icons are made per page.
     for (const c of this.pageRoot.removeChildren()) if (!(c instanceof PixelText)) c.destroy();
-    let y = 40;
-    for (const r of this.pages[this.page] ?? []) {
+    if (this.wide) {
+      this.showRows(this.pages[this.page * 2], 0, 32);
+      this.showRows(this.pages[this.page * 2 + 1], Math.round(this.w / 2), 32);
+    } else this.showRows(this.pages[this.page], 0, 40);
+    this.foot.setText(`PAGE ${this.page + 1}/${this.spreads}  TAP: NEXT`);
+  }
+
+  /** One page's rows, from (x0, top): the page's left edge (its text 12 px in) and its first row. */
+  private showRows(rows: BookRow[] | undefined, x0: number, top: number): void {
+    let y = top;
+    for (const r of rows ?? []) {
       if (!r.text) {
         y += 6;
         continue;
       }
       const t = this.textFor(r);
-      let x = 12;
+      let x = x0 + 12;
       if (r.icon) {
         const icon = new Sprite(textures.get(spriteName(r.icon)));
         icon.anchor.set(0.5);
-        icon.position.set(18, y + 4);
+        icon.position.set(x0 + 18, y + 4);
         this.pageRoot.addChild(icon);
-        x = 28;
+        x = x0 + 28;
       }
       t.position.set(x, y);
       this.pageRoot.addChild(t);
       y += this.rowHeight(r);
     }
-    this.foot.setText(`PAGE ${this.page + 1}/${this.pages.length}  TAP: NEXT`);
   }
 
   resize(w: number, h: number): void {
     this.w = w;
     this.h = h;
+    this.wide = isLandscape(w, h);
     this.bg.clear().rect(0, 0, w, h).fill(0x1a0e06);
     this.bg.rect(4, 4, w - 8, h - 8).fill(0xf0dcb0);
     this.bg.rect(4, 4, w - 8, 2).fill(0xc8a060);
-    this.title.position.set(Math.round(w / 2), 10);
-    this.foot.position.set(Math.round(w / 2), h - 18);
+    if (this.wide) {
+      // An open book: the fold between its two pages, under the title, above the foot.
+      const fx = Math.round(w / 2);
+      this.bg.rect(fx - 4, 28, 8, h - 52).fill({ color: 0xc8a060, alpha: 0.3 });
+      this.bg.rect(fx - 1, 28, 2, h - 52).fill({ color: 0xa07840, alpha: 0.7 });
+      this.title.position.set(fx, 8);
+      this.foot.position.set(fx, h - 16);
+    } else {
+      this.title.position.set(Math.round(w / 2), 10);
+      this.foot.position.set(Math.round(w / 2), h - 18);
+    }
     this.clearTexts();
     this.build();
     this.paginate();
@@ -161,7 +196,7 @@ export class BookScene implements Scene {
     }
     const tap = input.consumeTaps().length > 0 || input.consumeContinue() || input.consume('down') || input.consume('right');
     if (this.time > 0.3 && tap) {
-      if (this.page < this.pages.length - 1) {
+      if (this.page < this.spreads - 1) {
         this.page++;
         this.show();
         this.game.audio.play('click');

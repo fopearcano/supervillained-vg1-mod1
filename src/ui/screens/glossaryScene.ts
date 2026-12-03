@@ -1,5 +1,6 @@
 import { Container, Graphics } from 'pixi.js';
 import { GLOSSARY as G } from '../../config';
+import { isLandscape } from '../../core/app/display';
 import type { Game } from '../../core/app/game';
 import type { Scene } from '../../core/scene/scene';
 import { BoldText, CardButton, drawPaperCard, FADED, INK } from '../widgets/paperCard';
@@ -11,8 +12,10 @@ import {
   COUNTER_GAP,
   COUNTER_H,
   fitCard,
+  fitCardSideways,
   GLOSSARY_PAGES,
   layoutPage,
+  layoutPageSideways,
   sectionStart,
   type GlossaryItem,
   type GlossaryTextStyle,
@@ -110,6 +113,8 @@ export class GlossaryScene implements Scene {
   private h = 400;
   private inner = 180;
   private compact = false;
+  /** Held sideways: the card in two columns (glossaryEntries.ts layoutPageSideways). */
+  private sideways = false;
   private time = 0;
   /** Seconds since the page opened (its ring draws itself). */
   private pageTime = 0;
@@ -138,6 +143,8 @@ export class GlossaryScene implements Scene {
 
   private layout(): void {
     const { w, h } = this;
+    this.sideways = isLandscape(w, h);
+    if (this.sideways) return this.layoutSideways();
     const fit = fitCard(w, h);
     const { cw, pad: PAD, textH, cardH } = fit;
     this.inner = fit.inner;
@@ -173,16 +180,53 @@ export class GlossaryScene implements Scene {
     this.show(this.page, false);
   }
 
+  /**
+   * Sideways: a card about twice as wide, the word on the left and the circled sense, the note and
+   * the source on the right, the page counter at its top right corner, < CLOSE > under both.
+   */
+  private layoutSideways(): void {
+    const { w, h } = this;
+    const fit = fitCardSideways(w, h);
+    const { cw, pad: PAD, textH, cardH } = fit;
+    this.inner = fit.inner;
+    this.compact = fit.compact;
+    this.textMask.clear();
+    this.textArea.mask = null;
+    if (fit.clipped) {
+      this.textMask.rect(-PAD, -PAD, this.inner + PAD * 2, textH + PAD).fill({ color: 0xffffff });
+      this.textArea.mask = this.textMask;
+    }
+    const cx = Math.round((w - cw) / 2);
+    const cy = Math.max(4, Math.round((h - cardH) / 2));
+    this.cardRect = { x: cx, y: cy, w: cw, h: cardH };
+    this.body.position.set(cx + PAD, cy + PAD);
+    drawPaperCard(this.card, cx, cy, cw, cardH, C.violet, VIOLET_INK);
+    this.counter.y = 0;
+    this.counter.visible = true;
+    const by = textH + (this.compact ? COMPACT_BUTTON_GAP : COUNTER_GAP);
+    const button = (b: CardButton, x: number | 'center' | 'right') => {
+      const bw = Math.round(b.captionWidth) + 16;
+      const bx = x === 'center' ? Math.round((this.inner - bw) / 2) : x === 'right' ? this.inner - bw : x;
+      const { h: bh } = b.place(bx, by, C.violet, VIOLET_INK);
+      return { x: cx + PAD + bx, y: cy + PAD + by, w: bw, h: bh };
+    };
+    this.prevRect = button(this.prevButton, 0);
+    this.closeRect = button(this.closeButton, 'center');
+    this.nextRect = button(this.nextButton, 'right');
+    this.show(this.page, false);
+  }
+
   /** Builds page `k` (and restarts its ring unless only the layout changed). */
   private show(k: number, fresh = true): void {
     this.page = k;
     if (fresh) this.pageTime = 0;
     for (const old of this.pageLayer.removeChildren()) old.destroy({ children: true });
-    const layout = layoutPage(k, this.inner, this.compact);
+    const layout = this.sideways ? layoutPageSideways(k, this.inner, this.compact) : layoutPage(k, this.inner, this.compact);
     this.ring.clearPoints();
     for (const item of layout.items) this.place(item);
     this.counter.setText(`${k + 1}/${GLOSSARY_PAGES.length}`);
-    this.counter.x = Math.round((this.inner - this.counter.textWidth) / 2);
+    // Upright under the text, centred; sideways at the right column's top right corner.
+    this.counter.x = this.sideways ? this.inner - Math.round(this.counter.textWidth) : Math.round((this.inner - this.counter.textWidth) / 2);
     this.ring.draw(this.pageTime);
   }
 

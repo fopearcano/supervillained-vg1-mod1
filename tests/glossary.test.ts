@@ -5,9 +5,13 @@ import {
   GLOSSARY_PAGES,
   GLOSSARY_SECTIONS,
   cardHeight,
+  cardHeightSideways,
   fitCard,
+  fitCardSideways,
   GLYPH,
   layoutPage,
+  layoutPageSideways,
+  sidewaysColumns,
   ringExponent,
   sectionStart,
   tallestPage,
@@ -111,6 +115,77 @@ describe('glossary pages', () => {
     const w = Math.max(...lines.map((l) => l.length)) * GLYPH;
     const h = lines.length * GLYPH + (lines.length - 1) * 3;
     expect(ringExponent(lines, w / 2 + GLOSSARY.RING_PAD_X, h / 2 + GLOSSARY.RING_PAD_Y)).toBeGreaterThan(2);
+  });
+});
+
+/** Phones and tablets held sideways (logical px, computeViewport with LANDSCAPE). */
+const SIDEWAYS_VIEWS = [
+  [430, 200],
+  [457, 206],
+  [480, 216],
+  [523, 235],
+  [341, 211],
+  [337, 209],
+  [320, 198],
+] as const;
+
+describe('glossary held sideways', () => {
+  it('two columns: the word on the left, the circled sense, the note and the source on the right', () => {
+    for (const [w, h] of SIDEWAYS_VIEWS) {
+      const fit = fitCardSideways(w, h);
+      const { leftW, rightX, rightW } = sidewaysColumns(fit.inner);
+      expect(rightX + rightW).toBe(fit.inner);
+      GLOSSARY_PAGES.forEach((p, k) => {
+        const page = layoutPageSideways(k, fit.inner, fit.compact);
+        for (const item of page.items) {
+          const where = `${p.entry.id} at ${w}x${h}`;
+          if (item.kind === 'text') {
+            // Every text inside one column.
+            const left = item.x < rightX;
+            expect(item.x, where).toBeGreaterThanOrEqual(left ? 0 : rightX);
+            expect(item.x + item.w, where).toBeLessThanOrEqual(left ? leftW : fit.inner);
+            if (item.style === 'ringed' || item.style === 'small') expect(left, where).toBe(false);
+            if (item.style === 'head' || item.style === 'section') expect(left, where).toBe(true);
+            expect(item.y + item.h, where).toBeLessThanOrEqual(page.height);
+          } else if (item.kind === 'rule') {
+            expect(item.x + item.w, where).toBeLessThanOrEqual(leftW);
+          } else {
+            // The ring, wobble and all, in the right column's margins and above the buttons.
+            expect(item.cx - item.rx * 1.085, where).toBeGreaterThanOrEqual(rightX - 10);
+            expect(item.cx + item.rx * 1.085, where).toBeLessThanOrEqual(fit.inner + 10);
+            expect(item.cy + item.ry * 1.085, where).toBeLessThanOrEqual(page.height + 1);
+          }
+        }
+      });
+    }
+  });
+
+  it('fits phones in its normal spacing and tablets compact, never cut, buttons on the screen', () => {
+    for (const [w, h] of SIDEWAYS_VIEWS) {
+      const fit = fitCardSideways(w, h);
+      const where = `${w}x${h}`;
+      expect(fit.clipped, where).toBe(false);
+      expect(fit.cardH, where).toBeLessThanOrEqual(h - 8);
+      expect(fit.cw, where).toBeLessThanOrEqual(w - 8);
+      expect(fit.cardH).toBe(cardHeightSideways(fit.textH, fit.compact));
+    }
+    for (const [w, h] of SIDEWAYS_VIEWS.slice(0, 4)) expect(fitCardSideways(w, h).compact, `${w}x${h}`).toBe(false);
+  });
+
+  it('is about twice as wide as the upright card, and much shorter', () => {
+    const upright = fitCard(216, 470);
+    const sideways = fitCardSideways(480, 216);
+    expect(sideways.cw).toBeGreaterThanOrEqual(upright.cw * 2);
+    expect(sideways.cardH).toBeLessThan(upright.cardH * 0.6);
+  });
+
+  it('the views held sideways come from computeViewport with LANDSCAPE', () => {
+    // A 412 x 915 phone (dpr 2.625) turned: the logical view the tests above use.
+    const v = computeViewport(915, 412, 2.625, true);
+    expect(v.width).toBeGreaterThan(v.height);
+    const fit = fitCardSideways(v.width, v.height);
+    expect(fit.clipped).toBe(false);
+    expect(fit.cardH).toBeLessThanOrEqual(v.height - 8);
   });
 });
 
