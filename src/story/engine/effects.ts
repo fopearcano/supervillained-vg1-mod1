@@ -3,9 +3,13 @@ import { applyEffects } from '../../systems/campaign/rules';
 import type { Effects } from '../../systems/campaign/model';
 import type { Point } from '../../entities/actor';
 import { gridToScreen } from '../../core/math/projection';
+import { isLandscape } from '../../core/app/display';
 import { C } from '../../ui/widgets/retro';
 import type { VisorStyle } from '../../systems/story/visorSlit';
 import type { StoryScene } from './storyScene';
+
+/** A popup's widest line sideways (px; upright 150): about 27 letters. */
+const SAY_SIDEWAYS_W = 220;
 
 /**
  * The scene's effects and feedback for scripts: campaign effects handed to the notices, popups,
@@ -26,11 +30,15 @@ export class StoryEffects {
     changes.forEach((c, k) => this.scene.notice(c.label, c.positive ? C.green : C.red, k * 0.25));
   }
 
-  /** A text popup above a world position (grid). */
-  /** `top`: how far above the ground point the speaker's head is (px); the cast's is 32. */
+  /**
+   * A text popup above a world position (grid). `top`: how far above the ground point the
+   * speaker's head is (px); the cast's is 32. Sideways (a view wider than tall) it is wider, so it
+   * takes fewer lines of the short view (SAY_SIDEWAYS_W).
+   */
   say(text: string, at: Point, color: string, top = 32): void {
     const s = gridToScreen(at.x, at.y);
-    this.scene.popups.text(text, s.x, s.y - Math.max(40, top + 8), { color, glow: 'self', glowAlpha: 0.3, align: 'center', maxWidth: Math.min(150, this.scene.w - 24) }, 1.2, -16, true, s.y);
+    const widest = isLandscape(this.scene.w, this.scene.h) ? SAY_SIDEWAYS_W : 150;
+    this.scene.popups.text(text, s.x, s.y - Math.max(40, top + 8), { color, glow: 'self', glowAlpha: 0.3, align: 'center', maxWidth: Math.min(widest, this.scene.w - 24) }, 1.2, -16, true, s.y);
   }
 
   flash(color: number, alpha: number): void {

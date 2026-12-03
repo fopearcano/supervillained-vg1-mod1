@@ -1,5 +1,6 @@
 import { Container, Graphics } from 'pixi.js';
 import { STORY } from '../../config';
+import { isLandscape } from '../../core/app/display';
 import { visorSlit, type Slit, type SlitShape, type VisorStyle } from '../../systems/story/visorSlit';
 
 /**
@@ -15,6 +16,20 @@ const RIM = 4;
 const SHADE = 6;
 const RIB_EVERY = 6;
 const RIVET_EVERY = 18;
+
+/**
+ * The bands' share of the view per unit of visor (`SlitShape.cover`) on a view `w` × `h`: upright,
+ * `cover` itself; sideways (wider than tall) less, so the slit at the visor's `max` is as many px
+ * high as it is with the screen held upright (its height then this view's width): the short view
+ * would otherwise keep only the dog in sight. Pure (tests/storyLandscape.test.ts).
+ */
+export function visorCover(cover: number, max: number, w: number, h: number): number {
+  if (!isLandscape(w, h)) return cover;
+  const upright = Math.min(1, cover * max);
+  if (upright <= 0) return cover;
+  const sideways = 1 - (w / h) * (1 - upright);
+  return cover * Math.max(0, sideways / upright);
+}
 
 /**
  * The visor overlay: two bands that close in toward Zampanò, leaving a slit centred on him
@@ -49,6 +64,7 @@ export class VisorOverlay extends Container {
 
   /** `playerY`: his feet on the screen (uiLayer px); `visor` 0..STORY.VISOR.MAX. */
   update(w: number, h: number, playerY: number, visor: number, style: VisorStyle): void {
+    this.shape.cover = visorCover(STORY.VISOR_SLIT.COVER, STORY.VISOR.MAX, w, h);
     const s = visorSlit(h, playerY, visor > 0.01 ? visor : 0, STORY.VISOR.MAX, this.shape, this.lastSlit);
     const empty = s.top <= 0 && s.bottom >= h;
     if (empty && this.drawnStyle === null) return;
