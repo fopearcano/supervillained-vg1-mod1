@@ -10,6 +10,7 @@
  *                                             (the vibrant environment art), in docs/screens/art-new/
  *   SV_LANDSCAPE=1 npm run screens -- m1      the same on a phone held sideways (OPTIONS > LANDSCAPE),
  *                                             in docs/screens/landscape/ (the taps are placed for portrait)
+ *   SV_VIEWPORT=915x412 ...                    another window (CSS px; device scale 2)
  */
 import { spawn } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
@@ -23,7 +24,13 @@ const LANDSCAPE = process.env.SV_LANDSCAPE === '1';
 const OUT = LANDSCAPE ? 'docs/screens/landscape' : ART ? 'docs/screens/art-new' : 'docs/screens';
 /** The address with the chosen art bank, if one was asked for. */
 const withArt = (query) => (ART ? `${query}${query.includes('?') ? '&' : '?'}art=${ART}` : query);
-const VIEWPORT = LANDSCAPE ? { width: 860, height: 400 } : { width: 400, height: 860 };
+// SV_VIEWPORT=915x412: another window size (CSS px), e.g. a real phone held sideways.
+const SIZE = /^(\d+)x(\d+)$/.exec(process.env.SV_VIEWPORT ?? '');
+const VIEWPORT = SIZE
+  ? { width: Number(SIZE[1]), height: Number(SIZE[2]) }
+  : LANDSCAPE
+    ? { width: 860, height: 400 }
+    : { width: 400, height: 860 };
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
