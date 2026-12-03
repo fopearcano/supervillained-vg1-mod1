@@ -12,6 +12,8 @@ export const SPEAKERS: Record<string, { name: string; color: string; portrait: C
   jack: { name: 'JACK', color: '#ff8ab8', portrait: 'jack' },
   watson: { name: 'WATSON', color: '#d8d4c8', portrait: 'watson' },
   santina: { name: 'SANTINA', color: C.hotPink, portrait: 'santina' },
+  gomona: { name: 'GOMONA', color: '#f16b8c', portrait: 'gomona' },
+  menomale: { name: 'MENOMALE', color: '#f1a58f', portrait: 'menomale' },
   confusione: { name: 'CONFUSIONE', color: '#ffa040', portrait: 'confusione' },
   professor: { name: 'THE PROFESSOR', color: '#f0d8a0', portrait: 'professor' },
   doge: { name: 'THE DOGE', color: '#e8c048', portrait: 'doge' },

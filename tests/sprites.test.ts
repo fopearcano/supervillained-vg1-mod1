@@ -24,6 +24,7 @@ describe('sprite sheets match the manifest layout', () => {
         'bishop', 'cook', 'sailmaker', 'prince', 'householdWoman', 'knight', 'pilgrim',
         'venetian', 'greek', 'varangian', 'marquis',
         'jackKnight', 'watsonKnight', 'santinaKnight', 'confusioneKnight',
+        'gomona', 'menomale',
       ].sort(),
     );
   });

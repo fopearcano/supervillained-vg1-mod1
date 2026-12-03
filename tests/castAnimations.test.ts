@@ -88,3 +88,26 @@ for (const key of KEYS) {
     });
   });
 }
+
+/** Level 1.4's bullies: their own deliveries, with their own frame holds (timing modules). */
+describe('Gomona and Menomale: twelve actions, their own timing', () => {
+  it.each(['gomona', 'menomale'] as const)('%s loads her delivered sheets in the native frame', (key) => {
+    const def = CHARACTERS[key];
+    expect(def.sheet).toBe(`sprites/${key}.png`);
+    expect(def.animSheets).toEqual({ tired: `sprites/${key}-tired.png` });
+    expect(Object.keys(def.anims)).toEqual([...ANIMS]);
+    expect([def.frameW, def.frameH, def.anchorX, def.anchorY]).toEqual([40, 40, 20, 36]);
+    const main = decodePng(def.sheet!);
+    const tired = decodePng(def.animSheets!.tired!);
+    expect([main.w, main.h]).toEqual([8 * 40, 11 * SHEET_DIRS.length * 40]);
+    expect([tired.w, tired.h]).toEqual([2 * 40, SHEET_DIRS.length * 40]);
+    // Pee, poop, bark, hurt and fetch are one-shots (the deliveries' notes).
+    for (const a of ['pee', 'poop', 'bark', 'hurt', 'fetch'] as const) expect(def.anims[a]!.loop).toBe(false);
+    for (const action of ANIMS) {
+      const { image, firstRow, frames } = framesOf(key, action);
+      for (let d = 0; d < SHEET_DIRS.length; d++) {
+        for (let f = 0; f < frames; f++) expect(lowestRow(visibleCell(image, firstRow + d, f)), `${action} ${SHEET_DIRS[d]} ${f}: empty`).toBeGreaterThanOrEqual(0);
+      }
+    }
+  });
+});

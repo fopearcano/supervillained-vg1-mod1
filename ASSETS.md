@@ -73,7 +73,10 @@ five views, their timings in `animations.json` and a contact sheet in `preview/`
 `Supervillained_VG1_Sbrimbrulon_*_Animations.zip` the same for Sbrimbrulòn, plain and armoured,
 whose installer script and patch were not run: the integration was merged by hand; the eight
 `Supervillained_VG1_{Jack,Watson,Santina,Confusione}_{Normal,Armoured}_Animations.zip` the same
-for those four, with their large source sheets, previews and pixel checks).
+for those four, with their large source sheets, previews and pixel checks;
+`Supervillained_VG1_{Gomona,Menomale}_Normal_Animations.zip` the same for the two bullies of 1.4,
+whose timing modules (`gomonaAnimationTiming.ts`, `menomaleAnimationTiming.ts`, with
+`gomonaCharacter.ts` and `menomaleCharacter.ts`) are in `src/core/assets/` as delivered).
 
 | file in `public/sprites/` | size | what it is |
 |---|---|---|
@@ -88,6 +91,8 @@ for those four, with their large source sheets, previews and pixel checks).
 | `jack.png`, `jack-tired.png` | 320 × 3520, 80 × 320 | Jack, black chihuahua, pink-lined ears: the same 12 actions as Sbrimbrulòn, eight real directions (Jack animations; the pixel cast's sheet is archived) |
 | `watson.png`, `watson-tired.png` | 320 × 3520, 80 × 320 | Watson, cream-and-orange terrier, teal-and-red cap, cigar: 12 actions in four views (his diagonal rows reuse the side profiles, as delivered) |
 | `santina.png`, `santina-tired.png` | 320 × 3520, 80 × 320 | Santina, white Maltese with a red bow: 12 actions, eight directions |
+| `gomona.png`, `gomona-tired.png` | 320 × 3520, 80 × 320 | Gomona, fat rich Pomeranian with a crimson bow: 12 actions, eight directions, her own frame holds |
+| `menomale.png`, `menomale-tired.png` | 320 × 3520, 80 × 320 | Menomale, slim Chinese crested (pink spotted skin, cream crest and plume): 12 actions, eight directions, her own frame holds |
 | `confusione.png`, `confusione-tired.png` | 320 × 3520, 80 × 320 | Confusione, grumpy orange tabby cat: 12 actions, eight directions; his `bark` is a meow or a hiss, his `pee` a feline crouch |
 | `jackKnight.png`, `watsonKnight.png`, `santinaKnight.png`, `confusioneKnight.png` (each with its `-tired.png`) | 320 × 3520, 80 × 320 | the same four in armour (helm, mail, shoulder plates, red cross on the back), worn throughout the dream (levels 2-7); armoured Watson's clips are not drawn at one scale (walk a little taller than plain Watson, idle, run, sniff, eat, fetch, bark and sit 10-15 % smaller) |
 | `runIcon.png` | 13 × 11 | the RUN button's double chevron (update 1) |
@@ -181,6 +186,7 @@ anchor (20, 36), animations **idle 2, walk 4, run 4, bark 2, hurt 2** (same shee
 | `sbrimbrulon`, `sbrimbrulonKnight` | Shih-tzu, on the lawn / armoured in the dream (Pierre d'Amiens: 2.3, 3.1, 5.2, 6.3, 7.3). Both have Zampanò's 12 actions: standing still 3 s he sits, and `Actor.playAction(anim, seconds?)` plays any action in place |
 | `jack`, `watson`, `santina`, `confusione` | the band and friends (Jack the camp's worst impulses / the looter, Watson the Venetian sailor, Santina the woman on the walls, Confusione as Aleaume). The 12 actions, like Sbrimbrulòn |
 | `jackKnight`, `watsonKnight`, `santinaKnight`, `confusioneKnight` | the same four in armour (helm, mail, red cross on the back), worn throughout the dream (levels 2-7): there a script's `jack`, `watson`, `santina`, `confusione` (and `sbrimbrulon`) is shown in its armoured sheet, on the stage and in the dialogue portrait (`DREAM_ARMOUR` in the manifest, the rule `dreamCostume` in `campaign/state.ts`); plain on the lawn and in the study (levels 1 and 8) |
+| `gomona`, `menomale` | the bullies of 1.4 who steal Santina's ball (Gomona the rich Pomeranian, Menomale her thin, hysterical shadow). No armour: they stay on the lawn |
 | `bagnaskizMarshal`, `bagnaskizEmperor` | Bagnaskiz's masks: Villehardouin, then the usurpers |
 | `doge`, `king`, `emir`, `legate`, `cellarer`, `preacher`, `stranger`, `marquis`, `prince`, `burgher`, `lady`, `greek`, `knight`, `varangian`, `clerkA`, `clerkB` | supporting cast |
 | `crowdA`, `crowdB`, `crowdC` | crowds (pilgrims, Venetians) |

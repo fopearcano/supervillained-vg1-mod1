@@ -133,6 +133,16 @@ CAST_SPECS.santina = {
   fluffy: true, ears: 'floppy', tail: 'fluff',
   costume: undefined, hat: 'bow', hatColor: '#cc4338',
 };
+// Level 1.4's bullies: emergency fallbacks if their PNGs cannot load (from their deliveries' READMEs).
+CAST_SPECS.gomona = {
+  ...ZAMPANO_SPEC, bodyR: 8.2, bodyLen: 5.2, legLen: 2.8, headR: 6.8, fluffy: true, ears: 'cat', tail: 'curl', eyes: 'sleepy', hat: 'bow', hatColor: '#a90036',
+  colors: { ...ZAMPANO_SPEC.colors, base: '#f16b8c', shade: '#cf4169', deep: '#861c43', outline: '#250d1c', eye: '#fff2bf', nose: '#29151b', mouth: '#a71f3e' },
+};
+CAST_SPECS.menomale = {
+  ...ZAMPANO_SPEC, bodyR: 4.1, bodyLen: 5.2, legLen: 5.8, legW: 1.8, headR: 5.3, headLift: 7.1, fluffy: false,
+  ears: 'cat', tail: 'long', eyes: 'sleepy', marks: 'patches', markColor: '#777b7b',
+  colors: { ...ZAMPANO_SPEC.colors, base: '#f1a58f', shade: '#d38979', deep: '#9a655e', outline: '#231e17', eye: '#9c651d', nose: '#24211b', mouth: '#a4524b' },
+};
 CAST_SPECS.confusione = {
   ...CAST_SPECS.confusione!,
   colors: { ...CAST_SPECS.confusione!.colors, base: '#ff9414', shade: '#cf6504', deep: '#8e3e02', outline: '#211208', eye: '#fff1ce', nose: '#c65e2c' },

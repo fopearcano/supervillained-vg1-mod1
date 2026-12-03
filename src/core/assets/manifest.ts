@@ -1,4 +1,6 @@
 import type { Dir8 } from '../math/projection';
+import { GOMONA_CHARACTER } from './gomonaCharacter';
+import { MENOMALE_CHARACTER } from './menomaleCharacter';
 
 /**
  * Sprite manifest: the single place that describes every sprite the game uses.
@@ -74,6 +76,9 @@ export const CAST_KEYS = [
   'watsonKnight',
   'santina',
   'santinaKnight',
+  // Level 1.4's two bullies (their own delivery, with its own timing: gomonaAnimationTiming.ts).
+  'gomona',
+  'menomale',
   'confusione',
   'confusioneKnight',
   'doge',
@@ -298,6 +303,9 @@ export const CHARACTERS = {
     },
   },
   ...castDefs(CAST_KEYS),
+  // Their deliveries carry their own holds (the timing modules), so they replace castDefs' entry.
+  gomona: GOMONA_CHARACTER,
+  menomale: MENOMALE_CHARACTER,
 } satisfies Record<string, CharacterDef> as Record<CharacterKey, CharacterDef>;
 
 export const SPRITES = {
