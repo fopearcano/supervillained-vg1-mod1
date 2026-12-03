@@ -227,7 +227,7 @@ try {
   check((await top()) === 'OptionsScene', 'OPTIONS opens');
   const optionRows = await rows();
   check(
-    JSON.stringify(optionRows) === JSON.stringify(['SOUND: ON', 'MUSIC: 70%', 'SOUNDS: 70%', 'CONTROLS', 'ART: CURRENT', 'WORLD: FLAT', 'BACK']),
+    JSON.stringify(optionRows) === JSON.stringify(['SOUND: ON', 'MUSIC: 70%', 'SOUNDS: 70%', 'CONTROLS', 'ART: CURRENT', 'WORLD: FLAT', 'LANDSCAPE: ON', 'BACK']),
     `OPTIONS rows: ${optionRows.join(' / ')}`,
   );
   await shot('options');
