@@ -174,7 +174,11 @@ already wears his own.
     Chromium with a touch viewport held sideways (`SV_LANDSCAPE=1 npm run screens` at 860 x 400,
     915 x 412 and 1024 x 768), not on a device. Turn a phone with auto-rotate on and off, with the
     row ON and OFF, during a walk, a dialogue, a mini-game and a pause; and with CONTROLS > HAND:
-    LEFT. Known rough edges, small: on the brightest stages (7.1) the HUD's text sits on the floor
-    with no band behind it; a notice can cover the top of a mini-game's board (the notices keep
-    under the HUD, the boards start at `SIDEWAYS_TOP`); `StoryScene.resize` does not lay out a
-    running mini-game again (the game re-fits itself at its next step, `MiniGame.fit`).
+    LEFT. Known rough edges, small, seen in the sideways captures and left as they are:
+    `StoryScene.resize` does not lay out a running mini-game again (the game re-fits itself at its
+    next step, `MiniGame.fit`); on the 4:3 tablet (341 x 211) the Green Zone's Level box goes to the
+    bottom middle and can cover a dog walking there (`g-ambush-rush`, `m4-attack-title`), and the
+    world can put the goal under a round button (1.1's ivy gate under BARK, `c1-walk`); pickups
+    can pass under the objective's lines at the top (3.4, `world-3.4-*`); two in-world shouts can
+    land on each other (`c7-doorway`: GOLD!); in a costly choice the two choices and the dialogue
+    take the bottom half, so the speakers stand in the top strip under the HUD (`p-costly-choice`).
