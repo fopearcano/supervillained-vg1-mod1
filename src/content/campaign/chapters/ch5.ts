@@ -10,6 +10,7 @@ import { C } from '../../../ui/widgets/retro';
 import { dreamSkin } from '../../../systems/campaign/costumes';
 import { CHAPTER_TITLES } from '../titles';
 import type { ChapterDef } from '../types';
+import { errand } from './errand';
 import { distTo, followLeader } from './helpers';
 
 /**
@@ -79,9 +80,9 @@ export const CH5: ChapterDef = {
       id: '5.2',
       title: 'A cross above the wall',
       happens:
-        'HIS CROSS CATCHES ON THE LADDER AND THE MEN BEHIND HIM ASK HIM TO GET A MOVE ON. CLIMB, THEN STEADY THE LADDER FOR THE NEXT SMALL BODY. THE CITY SURRENDERS AND THE GOODS ARE CARRIED OUT: FOLLOW ONE BOLT OF RED CLOTH FROM A HOUSE TO THE COMMON PILE, AND REMEMBER THE HOUSE.',
+        'HIS CROSS CATCHES ON THE LADDER AND THE MEN BEHIND HIM ASK HIM TO GET A MOVE ON. CLIMB, THEN STEADY THE LADDER FOR THE NEXT SMALL BODY. THE CITY SURRENDERS AND THE GOODS ARE CARRIED OUT: FOLLOW ONE BOLT OF RED CLOTH FROM A HOUSE TO THE COMMON PILE, AND REMEMBER THE HOUSE. BELOW THE WALLS THE SPENT CROSSBOW QUARRELS LIE EVERYWHERE, AND NOBODY HAS THE MONEY FOR NEW ONES: GATHER THEM FOR THE CROSSBOWMEN, PAST THE STRAY DOGS OF THE SIEGE LINES.',
       source:
-        'VILLEHARDOUIN PP. 21-22: THE SIEGE, THE SURRENDER, THE CITY DIVIDED BETWEEN VENETIANS AND FRANKS. THE LADDER, THE STONES AND THE BOLT OF CLOTH ARE ADAPTATION; THE CLOTH PREPARES THE COMMON PILE OF 1204.',
+        'VILLEHARDOUIN PP. 21-22: THE SIEGE, THE SURRENDER, THE CITY DIVIDED BETWEEN VENETIANS AND FRANKS. THE LADDER, THE STONES AND THE BOLT OF CLOTH ARE ADAPTATION; THE CLOTH PREPARES THE COMMON PILE OF 1204. THE QUARRELS BELOW THE WALLS AND THE STRAY DOGS (AN ERRAND) ARE ADAPTATION.',
       script: () => {
         let skin = 'zampano';
         let clothT = 0;
@@ -130,6 +131,35 @@ export const CH5: ChapterDef = {
           }),
           card('THE COMMON PILE', 'ONE BOLT OF CLOTH, FROM A HOUSE TO THE PILE', { color: '#d8d8e8', seconds: 2.2 }),
           fx({ coins: 5, flags: { clothRoute: true } }),
+          // Below the walls: the spent quarrels and the strays (an errand, the Green Zone's treats and bully): ADAPTATION.
+          card('BELOW THE WALLS', 'THE SIEGE HAS LEFT THE GROUND BRISTLING WITH QUARRELS', { color: C.orange, seconds: 2.4 }),
+          call((ctx) => {
+            ctx.setStage('zarawalls', { at: 'S', face: 'N' });
+            ctx.addActor('sbrim', 'sbrimbrulonKnight', '1', { kind: 'idle', face: 'player' });
+            ctx.addActor('conf', 'confusione', '2', { kind: 'idle', face: 'player' });
+          }),
+          say('sbrimbrulon', 'EVERY QUARREL OUR CROSSBOWMEN SHOT AT ZARA IS LYING UNDER ITS WALLS, LITTLE ONE, AND NOBODY HAS THE MONEY FOR NEW ONES. BRING THEM BACK.'),
+          say('confusione', 'THE STRAY DOGS OF THE SIEGE LINES ARE HUNGRY, BROTHER. BARK THEM OFF, OR THE SWORD: THE POPE SAID NOTHING ABOUT DOGS.'),
+          errand({
+            objective: 'GATHER THE SPENT QUARRELS BELOW THE WALLS',
+            counter: 'QUARRELS',
+            seed: 52,
+            // The strip under the wall and the siege lines, where the shooting was.
+            area: { x: 6, y: 5, w: 41, h: 22 },
+            things: [{ sprite: 'bolt', label: 'A CROSSBOW QUARREL', count: 26 }],
+            need: 24,
+            foes: [
+              { who: 'hound', at: { x: 15.5, y: 7.5 } },
+              { who: 'hound', at: { x: 33.5, y: 8.5 } },
+              { who: 'hound', at: { x: 19.5, y: 18.5 } },
+              { who: 'hound', at: { x: 41.5, y: 22.5 } },
+              { who: 'hound', at: { x: 9.5, y: 30.5 } },
+              { who: 'hound', at: { x: 44.5, y: 38.5 } },
+            ],
+            // Hungry, not fierce: two barks or one blow send a stray running.
+            fight: { hp: 1, speed: 1.5, routLines: ['YIP! YIP!', 'GRRR... YIP!', '(IT RUNS FOR THE WOODS)'] },
+          }),
+          say('sbrimbrulon', 'GOOD DOG. THE CROSSBOWMEN WILL SHOOT THEM AGAIN, AT WHOEVER THE DOGE NAMES NEXT.'),
           say('zampano', 'THERE WAS A CLOTH, AND I WATCHED IT ALL THE WAY.', { remembered: true }),
         ];
       },
@@ -138,9 +168,9 @@ export const CH5: ChapterDef = {
       id: '5.3',
       title: 'Whose orders?',
       happens:
-        "INSIDE THE CITY, VENETIANS AND PILGRIMS FIGHT IN THE STREETS ALL NIGHT. ON THE WAY HEAR WHAT THREE PEOPLE SAY HE OWES: THE ABBOT, THE MARSHAL AND A VENETIAN. ALEAUME WANTS TO KNOW WHICH OF THEM HE BELIEVES. THEN GET HIM BACK TO THEIR QUARTERS THROUGH THE BRAWL: BARK OR SHIELD THE BRAWLERS ASIDE. THE POPE FORBADE THEM TO ATTACK CHRISTIANS, AND EVERY SWORD BLOW THAT LANDS COSTS GRACE.",
+        "INSIDE THE CITY, VENETIANS AND PILGRIMS FIGHT IN THE STREETS ALL NIGHT. ON THE WAY HEAR WHAT THREE PEOPLE SAY HE OWES: THE ABBOT, THE MARSHAL AND A VENETIAN. ALEAUME WANTS TO KNOW WHICH OF THEM HE BELIEVES. THEN GET HIM BACK TO THEIR QUARTERS THROUGH THE BRAWL: BARK OR SHIELD THE BRAWLERS ASIDE. THE POPE FORBADE THEM TO ATTACK CHRISTIANS, AND EVERY SWORD BLOW THAT LANDS COSTS GRACE. IN THE MORNING THE FRAY IS STILL GOING ON, AND THE CROSSES TORN OFF IN THE NIGHT LIE ALL OVER THE STREETS: PICK THEM UP FOR ALEAUME TO SEW BACK ON, PAST JACK, THE BRAWLERS AND THE LOOTERS.",
       source:
-        "VILLEHARDOUIN P. 22 (A FRAY BETWEEN VENETIANS AND FRANKS; PEACE AFTER A WEEK) AND PP. 20-21; CLARI 15 (A GREAT CONTENTION BETWEEN THE VENETIANS AND THE BASER SORT OF PILGRIMS, A NIGHT AND HALF A DAY). REPLACES THE OLD PENITENTIAL/URBAN II EXCURSUS. THE THREE SPEECHES, THE CHOICE, THE FIGHT THROUGH THE BRAWL AND THE GRACE IT COSTS TO USE THE SWORD ARE ADAPTATION.",
+        "VILLEHARDOUIN P. 22 (A FRAY BETWEEN VENETIANS AND FRANKS; PEACE AFTER A WEEK) AND PP. 20-21; CLARI 15 (A GREAT CONTENTION BETWEEN THE VENETIANS AND THE BASER SORT OF PILGRIMS, A NIGHT AND HALF A DAY). REPLACES THE OLD PENITENTIAL/URBAN II EXCURSUS. THE THREE SPEECHES, THE CHOICE, THE FIGHT THROUGH THE BRAWL AND THE GRACE IT COSTS TO USE THE SWORD ARE ADAPTATION. THE CROSSES TORN OFF IN THE FRAY, THE LOOTERS AND JACK IN THE STREETS (AN ERRAND) ARE ADAPTATION.",
       script: () => {
         let brawlT = 0;
         return [
@@ -209,6 +239,40 @@ export const CH5: ChapterDef = {
               knockedText: 'UP AGAIN. BARK THEM BACK OR RAISE THE SHIELD AND PUSH THROUGH.',
             },
           }),
+          // The morning after: the crosses torn off in the fray (an errand, the Green Zone's treats and bully): ADAPTATION.
+          card('THE NEXT MORNING', 'THE FRAY GOES ON INTO THE DAY. THE STREETS ARE FULL OF TORN-OFF CROSSES.', { color: C.orange, seconds: 2.6 }),
+          call((ctx) => {
+            ctx.setStage('zarastreets', { at: 'S', face: 'NE' });
+            ctx.addActor('conf', 'confusione', '1', { kind: 'idle', face: 'player' });
+          }),
+          say('confusione', "LOOK, BROTHER: CROSSES. TORN OFF IN THE NIGHT, OURS AND THE VENETIANS' ALIKE. EVERY ONE OF THEM WAS A VOW."),
+          say('confusione', 'PICK THEM UP AND I WILL SEW THEM BACK ON, HERE ON THE QUAY. JACK AND HIS KIND ARE GOING THROUGH THE HOUSES. A BARK, A SHIELD: NOT THE SWORD.'),
+          errand({
+            objective: 'PICK UP THE CROSSES TORN OFF IN THE FRAY',
+            counter: 'CROSSES',
+            seed: 53,
+            things: [{ sprite: 'clothCross', label: 'A CLOTH CROSS', count: 34 }],
+            need: 30,
+            foes: [
+              { who: 'jack', at: { x: 25.5, y: 29.5 } },
+              { who: 'venetian', at: { x: 14.5, y: 17.5 } },
+              { who: 'venetian', at: { x: 27.5, y: 10.5 } },
+              { who: 'pilgrim', at: { x: 38.5, y: 22.5 } },
+              { who: 'pilgrim', at: { x: 47.5, y: 42.5 } },
+              { who: 'crowdA', at: { x: 25.5, y: 46.5 } },
+              { who: 'crowdB', at: { x: 38.5, y: 5.5 } },
+            ],
+            // Christians, as in the brawl: two barks send one running; a sword blow does it at once, and costs Grace.
+            fight: {
+              hp: 1,
+              speed: 1.4,
+              routLines: ['VENICE!', 'PICARDY!', 'NOT WORTH IT!', 'KEEP YOUR CROSSES!'],
+              swordCost: { grace: -1 },
+              swordCostText: 'A SWORD ON A CHRISTIAN, AT ZARA: THE FORBIDDEN THING',
+              knockedText: 'UP AGAIN. BARK THEM BACK OR RAISE THE SHIELD.',
+            },
+          }),
+          say('confusione', '(SEWING) THIRTY CROSSES. NOBODY WILL EVER KNOW WHICH BACK EACH ONE CAME OFF.'),
           card('A WEEK LATER', 'THE STREETS MAKE PEACE. NOBODY MAKES PEACE WITH THE DEBT.', { color: '#9aa4c0', seconds: 2.2 }),
           say('zampano', 'THERE WERE THREE DEBTS, AND I COULD ONLY PAY ONE.', { remembered: true }),
         ];
