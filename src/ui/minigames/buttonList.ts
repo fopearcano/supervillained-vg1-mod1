@@ -1,5 +1,9 @@
 import { Container, type Graphics } from 'pixi.js';
 import { PixelText } from '../../core/render/text/pixelText';
+import { balancedChars } from '../text/format';
+
+/** The pixel font's advance (px): a glyph and its gap. */
+const GLYPH = 8;
 import { C, frameRect } from '../widgets/retro';
 import { hex } from '../../core/util/color';
 
@@ -33,9 +37,14 @@ export class ButtonList extends Container {
     this.buttons = [];
   }
 
-  /** A button `w` wide at (x, y), at least 16 px tall (the rumour's pieces). */
-  add(id: string, label: string, x: number, y: number, w: number, color: string = C.cyan): void {
-    const t = new PixelText(label, { color, shadow: '#000000', maxWidth: w - 8, align: 'center' }).setOrigin(0.5);
+  /**
+   * A button `w` wide at (x, y), at least 16 px tall (the rumour's pieces). `even` (the letter's
+   * column, sideways): its label kept a glyph clear of both edges and, when it takes two lines,
+   * wrapped into lines of even length (no word left alone under the rest).
+   */
+  add(id: string, label: string, x: number, y: number, w: number, color: string = C.cyan, even = false): void {
+    const maxWidth = even ? balancedChars(label, Math.floor((w - 2 * GLYPH) / GLYPH)) * GLYPH : w - 8;
+    const t = new PixelText(label, { color, shadow: '#000000', maxWidth, align: 'center' }).setOrigin(0.5);
     const h = Math.max(16, t.textHeight + 8);
     t.position.set(Math.round(x + w / 2), Math.round(y + h / 2));
     this.addChild(t);

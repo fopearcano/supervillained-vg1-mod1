@@ -78,7 +78,8 @@ export const LADDER_SIDE = 0.3;
 /**
  * The siege ladders sideways: the rungs keep their spacing, but Zampano climbs low on the screen
  * (the wall scrolls from the first rung) so what falls on him shows as early as it can; the bar at
- * the bottom is cut into the three tap zones it names (ladder left, climb, ladder right).
+ * the bottom is cut into the three tap zones it names (ladder left, climb, ladder right). The wall
+ * shows under the HUD only: the parapet and its axe-men come down from under a band behind it.
  */
 export interface LaddersSideways {
   /** Screen y of rung 0 before any scroll. */
@@ -86,6 +87,10 @@ export interface LaddersSideways {
   step: number;
   /** Rungs climbed before the wall starts to scroll. */
   keep: number;
+  /** The band's foot: above it, the HUD (title, objective, meters) over a plain band, no wall. */
+  cover: number;
+  /** Where the warning of something about to fall shows, just under the band. */
+  warnY: number;
   bar: Rect;
   /** The three zones of the bar: left (ladder left), middle (climb), right (ladder right). */
   zones: [Rect, Rect, Rect];
@@ -99,6 +104,8 @@ export function laddersSideways(w: number, h: number): LaddersSideways {
     base: h - 46,
     step: 22,
     keep: 0,
+    cover: SIDEWAYS_TOP,
+    warnY: SIDEWAYS_TOP + 3,
     bar,
     zones: [
       { x: bar.x, y: bar.y, w: a - 2 - bar.x, h: bar.h },

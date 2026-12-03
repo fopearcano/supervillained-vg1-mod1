@@ -37,3 +37,27 @@ export function fitLine(lines: readonly string[], maxWidth: number, advance: num
   }
   return { text: lines[lines.length - 1] ?? '', letterSpacing: 0 };
 }
+
+/**
+ * The narrowest line, in characters, that word-wraps `text` (greedy, as PixelText: single spaces,
+ * '\n' kept, words never cut) into no more lines than `maxChars` does: wrapped there, its lines
+ * come out even ("READ IT ALOUD" over "AND SEND IT", not "IT" alone under the rest). Pure (tested).
+ */
+export function balancedChars(text: string, maxChars: number): number {
+  const count = (max: number): number =>
+    text.split('\n').reduce((n, para) => {
+      let lines = 1;
+      let len = 0;
+      for (const word of para.split(' ').filter((w) => w.length > 0)) {
+        if (len > 0 && len + 1 + word.length > max) {
+          lines++;
+          len = word.length;
+        } else len += (len > 0 ? 1 : 0) + word.length;
+      }
+      return n + lines;
+    }, 0);
+  const target = count(maxChars);
+  const longest = Math.max(0, ...text.split(/\s+/).map((w) => w.length));
+  for (let c = Math.max(1, longest); c < maxChars; c++) if (count(c) <= target) return c;
+  return maxChars;
+}
