@@ -18,6 +18,14 @@ Found by reading the code; each one is reproducible as described.
    CHANGE IT)", the rumour's "TAP THE PIECES IN THE ORDER THEY HAPPENED...", the ladders' "TAP
    MIDDLE: CLIMB SIDES: LADDER", "ROW! (TAP)", "TAP ON THE BEAT" (`story/minigames/`). Choose the
    wording with `input.usingTouch`, as the Briefing and the walk do. Matters for a desktop build.
+2. **Two pixel locks depend on the captures run before them.** `gz-poop` and `gz-pee`
+   (`scripts/lockCaptures.mjs`, the `gz-hud` recipe) give one image when the whole capture list
+   runs (`npm run lock -- check pixels`) and another with `--only gz-pee,gz-poop`, though each
+   recipe has its own browser context and saved data and the Math.random draws are the same; the
+   difference is a few tufts of tall grass and one line of the radar. Each way is the same on every
+   run, so the full `record` matches the full `check`; a check with `--only` on these two fails.
+   Probably an asynchronous texture decode that finishes at a different step once the dev server
+   is warm: make the harness wait for decodes too (`settle` in `scripts/harness.mjs`).
 
 ## Deferred by the owner
 

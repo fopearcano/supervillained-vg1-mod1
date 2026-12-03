@@ -42,7 +42,7 @@
     "meters": {
       "sentiment": 59,
       "supervillained": 100,
-      "grace": 78,
+      "grace": 71,
       "standing": 48
     },
     "flags": {
@@ -154,7 +154,7 @@
       "knight"
     ],
     "coins": 10,
-    "playTime": 528.1333333331817,
+    "playTime": 1615.1499999988598,
     "savedAt": 1767268800000,
     "notice": null
   }
