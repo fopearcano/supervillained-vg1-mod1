@@ -2551,11 +2551,13 @@ trick are the nightmare's other shapes.
     error.
   - `npm run screens -- toll` shows the go (2.2), the take (6.1) and the crowned Bagnaskiz (7.9),
     flat, curved and on the globe (`SV_LANDSCAPE=1` sideways, `SV_ART=new`).
-  - Measured, the whole campaign with the autopilot: SQUIRE and CRUSADER win every sub-level with
-    no flag and no page error, and every level from 2 to 8 holds 180 s of action or more (level 6,
-    the shortest). The toll walks take as long as before or a little longer (CRUSADER, walk seconds,
-    against the KNIGHT baseline before the toll: 2.2 60 / 60, 3.2 108 / 109, 5.2 79 / 67, 6.1 104 /
-    97, 7.9 98 / 97).
+  - Measured, the whole campaign with the autopilot, after the review's fixes: SQUIRE, KNIGHT (the
+    lock's two runs), CRUSADER and CRUSADER at skill 0.4 win every sub-level with no flag and no
+    page error, and every level from 2 to 8 holds 179 s of action or more (level 6, the shortest:
+    181, 181, 179, 180). The toll walks take as long as before or a little longer (walk seconds,
+    KNIGHT before the toll, then KNIGHT and CRUSADER with it: 2.2 60, 59, 60; 3.2 109, 108, 108;
+    5.2 67, 79, 79; 6.1 97, 104, 104; 7.9 97, 98, 98). Every meter, restart, hit count and ending
+    is as before; the saves differ only in `playTime`; the 51 pixel captures are identical.
 - **The review** (five dimensions, each finding verified by a second reader): the store in the
   view (`storesInView`) and the stand behind the store were added; the 7.9 smoke check of the gate
   had never put Zampanò within the toll's reach (it could not fail) and now has its control; 6.1's
@@ -2565,7 +2567,13 @@ trick are the nightmare's other shapes.
   the view during the trot or the take if Zampanò keeps walking away from it (it was on screen when
   the toll began, and the camera re-centres within about half a second once he stops or turns);
   held sideways, a store high on the screen can sit under the HUD's translucent plates, as every
-  marker can.
+  marker can. A second review of those fixes (the rules and the checks, each finding verified)
+  found the rules sound and two gaps in the checks, both closed: a failed 7.9 gate check left Jack
+  held in his run-up, which failed the next check for the wrong reason (he is now released after
+  it), and `storesInView`'s test did not check the left edge, or the top and bottom exactly at the
+  inset (it now does; a dropped left bound or strict edges fail it). With the store on screen, the
+  smoke's set-off places Zampanò round a store in the view (the portrait view is 200 px wide: a
+  store three tiles off to the side is often out of it).
 - **Seen in the measures**: a second toll in one walk needs Bagnaskiz to have followed Zampanò
   somewhere else, since the spare stores left near his own patch are often just past `REACH`; most
   walks see one toll. That fits "not too much": a presence that returns, not a tax. A heavier
