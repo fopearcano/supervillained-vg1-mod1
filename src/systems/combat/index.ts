@@ -1,4 +1,5 @@
 import { COMBAT } from '../../config';
+import type { Rush } from './cutOff';
 
 /**
  * Fight rules, pure (tested): who is in the sword's arc, what a blow or a bark does to a foe,
@@ -16,6 +17,8 @@ export interface Foe {
   /** Seconds left of a raised arm (0 = not swinging). */
   windup: number;
   routed: boolean;
+  /** A foe who cuts across (FightDef.cutOff, systems/combat/cutOff.ts): the run-up, the run, winded. */
+  rush?: Rush;
 }
 
 export function newFoe(hp: number = COMBAT.FOE.HP): Foe {
@@ -91,12 +94,13 @@ export function stepFoe(f: Foe, dt: number, dist: number): 'none' | 'windup' | '
 }
 
 /**
- * Open to a sword blow: staggered, mid-swing (the blow interrupts it) or just after a swing.
- * A foe who parries (FightDef.parry) takes no damage from the sword otherwise.
+ * Open to a sword blow: staggered, mid-swing (the blow interrupts it), just after a swing, or
+ * winded after a missed cut-off. A foe who parries (FightDef.parry) takes no damage from the
+ * sword otherwise.
  */
 export function isOpen(f: Foe): boolean {
   if (f.routed) return false;
-  return f.stun > 0 || f.windup > 0 || f.cooldown > COMBAT.FOE.COOLDOWN - COMBAT.FOE.RECOVER;
+  return f.stun > 0 || f.windup > 0 || f.cooldown > COMBAT.FOE.COOLDOWN - COMBAT.FOE.RECOVER || f.rush?.phase === 'winded';
 }
 
 /** Does the raised shield (facing fx, fy) take a blow coming from (ax, ay)? */

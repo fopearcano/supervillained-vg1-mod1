@@ -36,7 +36,15 @@ export interface ErrandThing {
 export interface ErrandFoe {
   who: Who;
   at: string | Point;
+  /**
+   * He also cuts across (systems/combat/cutOff.ts): a lane fills on the ground and he dashes down
+   * it. Jack's way in the dream errands, as he blocked the gates in 1.2 and 1.3.
+   */
+  cutOff?: boolean;
 }
+
+/** What a foe who cuts across shouts as his run-up starts (in turn), unless the fight says otherwise. */
+export const CUT_OFF_LINES = ['NOT THIS WAY, SIGNOR!', 'THIS WAY IS SHUT!', 'GO ROUND, LITTLE KNIGHT!'];
 
 export interface Rect {
   x: number;
@@ -58,7 +66,7 @@ export interface ErrandDef {
   area?: Rect;
   foes?: ErrandFoe[];
   /** The fight with the foes (hp, speed, radius, lines...): all of them routed, unless `rout`. */
-  fight?: Omit<FightDef, 'foes'>;
+  fight?: Omit<FightDef, 'foes' | 'cutOff'>;
   /** Anything else a walk takes (speed, noRun, onUpdate, onPickup, pilot, goal...). */
   walk?: Omit<Partial<WalkDef>, 'objective' | 'counter' | 'pickups' | 'need' | 'fight'>;
 }
@@ -124,6 +132,7 @@ export function errand(def: ErrandDef): Step {
       ctx.addActor(name, f.who, f.at, { kind: 'idle', face: 'player' });
       return name;
     });
+    const cutOff = names.filter((_, k) => def.foes![k]!.cutOff);
     const pickups = errandPickups(ctx, def);
     ctx.insert([
       walk({
@@ -133,7 +142,9 @@ export function errand(def: ErrandDef): Step {
         pickups,
         need: Math.min(def.need ?? pickups.length, pickups.length),
         restartHere: true,
-        ...(names.length ? { fight: { ...def.fight, foes: names, keepRouted: true } } : {}),
+        ...(names.length
+          ? { fight: { ...def.fight, foes: names, keepRouted: true, ...(cutOff.length ? { cutOff, cutOffLines: def.fight?.cutOffLines ?? CUT_OFF_LINES } : {}) } }
+          : {}),
       }),
       call((c) => {
         for (const n of names) c.removeActor(n);

@@ -2241,3 +2241,47 @@ auto-rotate on, with an on/off option.
   (`SV_VIEWPORT=WxH` for another window; taps and joystick drags are placed in proportion to the
   window, so the upright ones are unchanged). The `options` lock was recorded again for the new
   row; every other capture, the playtests and the saves were checked identical.
+
+## Jack cuts across: a fight style for the dream errands (the owner)
+
+The owner asked for a "cut-off" for Jack, first proposed for the Green Zone walk, then moved: the
+Green Zone (1.0) stays exactly as it is, and the cut-off becomes a way Jack fights in the story.
+
+- **Where**: only in the six dream errands where Jack is already a foe (2.3 farms, 4.1 quays, 4.3
+  deck to deck, 5.3 Zara streets, 6.3 Corfu, 7.9 burned quarter): `cutOff: true` on his
+  `ErrandFoe` (`content/campaign/chapters/errand.ts` maps it to `FightDef.cutOff`, the actor
+  names, with `CUT_OFF_LINES` unless the fight gives its own). Not in the 2.3 road fight (the bark
+  tutorial), not in the 7.9 hold trials, not in levels 1 and 8, and nothing under
+  `systems/greenZone`, `core/flow/greenZone`, `content/levels` or `greenZoneEdition.ts` changed.
+  Why Jack: in the dream he is "the camp's worst impulses" in arms, and in reality he blocks the
+  gate (1.2) and cuts Zampanò off ("NOT THIS WAY, SIGNOR!", 1.3). The cut-off is that habit as a
+  fight move, across levels 2, 4, 5, 6 and 7.
+- **The move** (`systems/combat/cutOff.ts`, pure and tested; numbers in `COMBAT.CUT_OFF`): between
+  2.4 tiles (just out of a bark's 2.3) and 4.5 from Zampanò, after 0.8 s at the start of a fight
+  and 2.8 s between two, Jack stops, shouts, and a red lane fills on the ground for 0.9 s from his
+  feet through where Zampanò will be at the end of it (his velocity × 0.9 s, at most 3 tiles
+  ahead; straight at him if that way is blocked), on 2.5 tiles past it unless a wall or water
+  stops it sooner (no lane if it cannot reach 0.6 past him). Then he dashes down it at 8.5
+  tiles/s, faster than Zampanò runs (7.5), so stepping aside beats outrunning. Within 0.6 tiles
+  during the run, once: the shield facing him breaks the run (stagger 1.1 s, an opening, as a
+  blocked swing), otherwise a heart and a shove off the lane to the side he stood on (the same
+  `hurt` as a swing: invulnerability, knocked down at 0). A run that never reached him leaves him
+  winded 1.6 s (the delivered `tired` action, a yellow ring): open to the sword even where foes
+  parry (`isOpen`). A bark or a blow in the run-up or the run stops it. Closer than 2.4 he
+  swings like any foe; the run-up never starts over a swing or a stagger, nor while he is going
+  home (outside his chase radius or leash).
+- **What it never does**: no flag, meter, coin or book line; a run is not a separate encounter and
+  is repeated only inside the errand's fight. The errands keep their quotas, `restartHere`,
+  `keepRouted` (knocked down, the cut-off comes back with Jack only if he is not routed: `arm`
+  gives him a fresh `Rush`), and their fights still need every foe routed.
+- **Fights without it are unchanged**: the swing code is the same code path (the shared `hurt`
+  helper takes the same arguments), the draw order is the same, no new `Math.random`, and the
+  autopilot draws from its seeded `random()` only when it stands in a cut-off's lane. Behind the
+  shield he turns first to a foe cutting down a lane he stands in, then to the nearest as before.
+- **The autopilot** sees a lane it stands in with the swing's chance (`GUARD_REACT` × skill): a
+  knight raises the shield, otherwise it steps 1.8 tiles out to the side it is on (the other side
+  if that is blocked).
+- **Drawn** in the decal layer like the swing's ring (`FoeRings.drawLane`): the lane outlined,
+  its fill running from his feet as the run-up goes, chevrons pointing the way, brighter during
+  the dash; the curved world bends it with the ground. `npm run screens -- cutoff` (4.1, flat
+  and curved; `SV_LANDSCAPE=1` sideways) shows the run-up, the dash and Jack winded.

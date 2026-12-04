@@ -160,7 +160,7 @@ Notes. Scripts read a step's kind as `debugState().step`, which is `current.cons
 |---|---|---|
 | `ResumeStep.inner` | playtest:71; smoke:708; captures:52 | story/step.ts:29 |
 | `AskStep.t` **private** (seconds since the question started) | smoke:440 | story/steps.ts:93 |
-| `WalkStep.combat` **private**: `Combat.foes` (story/combat.ts:52), each foe's `.foe` (entities/actor.ts:52) with `.windup` and `.hp` (systems/combat.ts:17, 10); `Combat.health` (53); `Combat.routed` (55) | screens:372, 391-392 | story/walk.ts:193 |
+| `WalkStep.combat` **private**: `Combat.foes` (story/combat.ts:52), each foe's `.foe` (entities/actor.ts:52) with `.windup` and `.hp` (systems/combat.ts:17, 10), and `.rush` with `.phase`, `.t` and `.lane` (systems/combat/cutOff.ts: the `cutoff` scenario); `Combat.health` (53); `Combat.routed` (55) | screens:372, 391-392; screens `cutoff` | story/walk.ts:193 |
 | `MiniGameStep.game` **private** | smoke:795 | story/minigames/miniGame.ts:42 |
 | `LetterGame.buttons`, `.picker`, `.picks` **private** | smoke:796-797, 804 | words.ts:180, 181, 177 |
 | `RumourGame.buttons`, `.picker` **private** (protected, in WordGame); `RumourGame.placed` **private** | smoke:796-797, 804 | words.ts:117, 118, 296 |

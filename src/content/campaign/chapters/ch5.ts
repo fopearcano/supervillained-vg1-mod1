@@ -254,7 +254,7 @@ export const CH5: ChapterDef = {
             things: [{ sprite: 'clothCross', label: 'A CLOTH CROSS', count: 34 }],
             need: 30,
             foes: [
-              { who: 'jack', at: { x: 25.5, y: 29.5 } },
+              { who: 'jack', at: { x: 25.5, y: 29.5 }, cutOff: true },
               { who: 'venetian', at: { x: 14.5, y: 17.5 } },
               { who: 'venetian', at: { x: 27.5, y: 10.5 } },
               { who: 'pilgrim', at: { x: 38.5, y: 22.5 } },

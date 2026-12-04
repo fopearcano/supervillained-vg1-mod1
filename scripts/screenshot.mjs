@@ -474,6 +474,85 @@ const SCENARIOS = {
   },
 
   /**
+   * Jack's cut-off (systems/combat/cutOff.ts) in the 4.1 errand, flat and in the curved world:
+   * the red lane filling in his run-up, the dash down it, and Jack winded after a miss (Zampanò
+   * put out of the lane in the run-up).
+   */
+  async cutoff(browser) {
+    for (const world of ['flat', 'curved']) {
+      const page = await openGame(browser, `?story=4.1&world=${world}`);
+      await page.evaluate(() => localStorage.clear());
+      await skipTo(page, 'WalkStep');
+      const jack = () =>
+        page.evaluate(() => {
+          const a = window.__sv.top().current?.combat?.foes.find((x) => x.foe?.rush);
+          return a ? { x: a.gx, y: a.gy, phase: a.foe.rush.phase, t: a.foe.rush.t, lane: a.foe.rush.lane } : null;
+        });
+      // Stand 3.3 tiles from Jack on open ground, somewhere he can cut across.
+      const place = () => page.evaluate(() => {
+        const s = window.__sv.top();
+        const a = s.current.combat.foes.find((x) => x.foe?.rush);
+        const map = s.world.map;
+        for (let k = 0; k < 16; k++) {
+          const ang = (k / 16) * Math.PI * 2;
+          const x = a.gx + Math.cos(ang) * 3.3;
+          const y = a.gy + Math.sin(ang) * 3.3;
+          if (map.isWalkable(Math.floor(x), Math.floor(y)) && !map.circleBlocked(x, y, 0.4)) {
+            s.player.setPosition(x, y);
+            s.world.snapCamera();
+            return { x, y };
+          }
+        }
+        return null;
+      });
+      console.log(`cutoff ${world}: Zampanò at`, JSON.stringify(await place()));
+      const until = async (ok, tries = 120) => {
+        for (let k = 0; k < tries; k++) {
+          const j = await jack();
+          if (j && ok(j)) return j;
+          await wait(40);
+        }
+        return null;
+      };
+      const half = await until((j) => j.phase === 'windup' && j.t < 0.5);
+      console.log(`cutoff ${world}: run-up`, JSON.stringify(half && { phase: half.phase, lane: half.lane }));
+      await page.screenshot({ path: `${OUT}/cutoff-${world}-lane.png` });
+      // Step out of the lane while it fills: he dashes past into nothing.
+      if (half) {
+        await page.evaluate((l) => {
+          const s = window.__sv.top();
+          const p = s.player;
+          const dx = l.to.x - l.from.x;
+          const dy = l.to.y - l.from.y;
+          const len = Math.hypot(dx, dy) || 1;
+          const map = s.world.map;
+          for (const k of [1, -1]) {
+            const x = p.gx - (dy / len) * 1.6 * k;
+            const y = p.gy + (dx / len) * 1.6 * k;
+            if (map.isWalkable(Math.floor(x), Math.floor(y)) && !map.circleBlocked(x, y, 0.4)) {
+              p.setPosition(x, y);
+              return;
+            }
+          }
+        }, half.lane);
+      }
+      const dash = await until((j) => j.phase === 'run');
+      console.log(`cutoff ${world}: run`, JSON.stringify(dash && { x: +dash.x.toFixed(2), y: +dash.y.toFixed(2) }));
+      await wait(150);
+      await page.screenshot({ path: `${OUT}/cutoff-${world}-run.png` });
+      const winded = await until((j) => j.phase === 'winded', 200);
+      console.log(`cutoff ${world}: winded`, !!winded);
+      await wait(300);
+      await page.screenshot({ path: `${OUT}/cutoff-${world}-winded.png` });
+      console.log(`cutoff ${world}: fight`, JSON.stringify(await page.evaluate(() => {
+        const c = window.__sv.top().current?.combat;
+        return c ? { health: c.health, routed: c.routed } : null;
+      })));
+      await page.close();
+    }
+  },
+
+  /**
    * The pixel cast and Bagnaskiz's eight directions: the sprite viewer for a few keys, and story
    * scenes with the new faces (2.2 Fulk and the pilgrims, 7.3 the emperor and the axe-men,
    * 7.8 Niketas's doorway), plus 2.3 played as Sbrimbrulòn (?as=).

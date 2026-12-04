@@ -66,7 +66,7 @@ export const CH4: ChapterDef = {
             { who: 'hound', at: { x: 45.5, y: 14.5 } },
             { who: 'hound', at: { x: 6.5, y: 41.5 } },
             { who: 'hound', at: { x: 53.5, y: 50.5 } },
-            { who: 'jack', at: { x: 29.5, y: 29.5 } },
+            { who: 'jack', at: { x: 29.5, y: 29.5 }, cutOff: true },
             { who: 'pilgrim', at: { x: 32.5, y: 27.5 } },
             { who: 'venetian', at: { x: 7.5, y: 24.5 } },
             { who: 'venetian', at: { x: 46.5, y: 22.5 } },
@@ -175,7 +175,7 @@ export const CH4: ChapterDef = {
           ],
           need: 18,
           foes: [
-            { who: 'jack', at: { x: 3.5, y: 11.5 } },
+            { who: 'jack', at: { x: 3.5, y: 11.5 }, cutOff: true },
             { who: 'pilgrim', at: { x: 5.5, y: 12.5 } },
             { who: 'venetian', at: { x: 18.5, y: 8.5 } },
             { who: 'venetian', at: { x: 33.5, y: 9.5 } },

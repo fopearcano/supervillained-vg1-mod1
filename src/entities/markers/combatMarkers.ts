@@ -2,10 +2,12 @@ import { Container, Graphics, type DestroyOptions } from 'pixi.js';
 import { COMBAT } from '../../config';
 import { dirToGridVector, gridToScreen, type Dir8, type Vec2 } from '../../core/math/projection';
 import type { Foe } from '../../systems/combat';
+import type { Lane } from '../../systems/combat/cutOff';
 
 /**
  * Under each fighting foe in a story fight (story/walk/combat.ts): the swing's ring filling (red),
- * stagger stars (yellow). One Graphics, in the world's decal layer.
+ * stagger stars (yellow), a cut-off's lane (red, filling toward its end). One Graphics, in the
+ * world's decal layer.
  */
 export class FoeRings extends Container {
   private readonly g = new Graphics();
@@ -30,6 +32,42 @@ export class FoeRings extends Container {
   drawStun(s: Vec2): void {
     const r = this.g;
     r.ellipse(s.x, s.y, 11, 5.5).stroke({ width: 1, color: 0xffe23a, alpha: 0.7 });
+  }
+
+  /**
+   * A cut-off coming (systems/combat/cutOff.ts): the lane on the ground, CUT_OFF.CONTACT tiles
+   * each side of the line, outlined; its fill runs from his feet toward the end as `k` goes from
+   * 0 to 1 (the run-up), and chevrons point the way. `running`: the dash itself, brighter.
+   */
+  drawLane(lane: Lane, k: number, running: boolean): void {
+    const r = this.g;
+    const dx = lane.to.x - lane.from.x;
+    const dy = lane.to.y - lane.from.y;
+    const len = Math.hypot(dx, dy);
+    if (len < 1e-3) return;
+    const ux = dx / len;
+    const uy = dy / len;
+    const w = COMBAT.CUT_OFF.CONTACT;
+    const nx = -uy * w;
+    const ny = ux * w;
+    const at = (t: number, side: number) => gridToScreen(lane.from.x + ux * t + nx * side, lane.from.y + uy * t + ny * side);
+    const strip = (t0: number, t1: number): number[] => {
+      const a = at(t0, 1);
+      const b = at(t1, 1);
+      const c = at(t1, -1);
+      const d = at(t0, -1);
+      return [a.x, a.y, b.x, b.y, c.x, c.y, d.x, d.y];
+    };
+    const fill = Math.max(0, Math.min(1, k)) * len;
+    if (fill > 0) r.poly(strip(0, fill)).fill({ color: 0xff3b3b, alpha: running ? 0.5 : 0.3 });
+    r.poly(strip(0, len)).stroke({ width: 1, color: 0xff3b3b, alpha: running ? 1 : 0.85 });
+    // Chevrons along the way, one a tile, pointing where he will run.
+    for (let t = 1; t < len - 0.3; t += 1) {
+      const l = at(t - 0.35, 0.55);
+      const m = at(t, 0);
+      const rr = at(t - 0.35, -0.55);
+      r.moveTo(l.x, l.y).lineTo(m.x, m.y).lineTo(rr.x, rr.y).stroke({ width: 1, color: 0xffd0d0, alpha: t <= fill ? 0.95 : 0.5 });
+    }
   }
 
   /** Destroyed with no options, as the bare Graphics was: it frees its own context, as before. */

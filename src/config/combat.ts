@@ -57,6 +57,50 @@ export const COMBAT = {
     KNOCK_DECAY: 9,
   },
   HURT: { KNOCK: 4.5, INVULN: 0.9, TIME: 0.3 },
+  /**
+   * Jack's cut-off (systems/combat/cutOff.ts): a foe marked `cutOff` in a fight stops between MIN
+   * and MAX tiles from Zampanò, a red lane fills on the ground from his feet across where Zampanò
+   * is going (WINDUP), and he dashes along it (SPEED). Out of the lane, he misses and stands
+   * winded (an opening); in it, one blow per run unless the shield faces him. Closer than MIN he
+   * swings like any other foe.
+   */
+  CUT_OFF: {
+    /** The run-up starts this far from him: just out of a bark's reach (BARK.RADIUS 2.3)... */
+    MIN: 2.4,
+    /** ...and no farther than this. */
+    MAX: 4.5,
+    /** Seconds before his first run-up, and between two of them. */
+    FIRST: 0.8,
+    COOLDOWN: 2.8,
+    /** No clear lane: he looks again after this long. */
+    RETRY: 0.4,
+    /** The lane fills (s): the time to step out of it, raise the shield, or close in and bark. */
+    WINDUP: 0.9,
+    /** Tiles/s: faster than Zampanò runs (PLAYER.RUN_SPEED 7.5), so stepping aside beats running. */
+    SPEED: 8.5,
+    /** He aims where Zampanò will be at the end of the run-up, at most LEAD tiles ahead of him... */
+    LEAD: 3,
+    /** ...and runs on past that point this far, unless something stops him first. */
+    OVERSHOOT: 2.5,
+    /** Reached within this (tiles): the lane is drawn twice as wide. */
+    CONTACT: 0.6,
+    /** His body along the lane (tiles): the ground has to be clear for it. */
+    BODY: 0.3,
+    /** The run gives up when a step makes less than this share of its way (a wall, a corner). */
+    STALL: 0.35,
+    /** Seconds to spare over the lane's length at SPEED before the run ends anyway. */
+    RUN_SLACK: 0.25,
+    /** A miss: seconds he stands winded (open to the sword even where foes parry). */
+    WINDED: 1.6,
+    /** A run broken on the shield: stagger (s) and push back (tiles/s); a swing's is 0.6 and 3. */
+    BLOCK_STUN: 1.1,
+    BLOCK_KNOCK: 4,
+    /** A run that reaches him shoves him off the lane (tiles/s; a swing's knock is HURT.KNOCK). */
+    SHOVE: 5.5,
+    /** Autopilot: how near the lane counts as in it (over CONTACT), and how far it steps aside. */
+    PILOT_MARGIN: 0.6,
+    PILOT_DODGE: 1.8,
+  },
   /** Autopilot: how often it swings, how close it goes, how often it raises the shield in time (× skill). */
   PILOT: { STRIKE_EVERY: 0.42, CLOSE: 0.95, GUARD_REACT: 0.9 },
 } as const;

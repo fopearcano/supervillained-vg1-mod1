@@ -306,7 +306,7 @@ export const CH2: ChapterDef = {
           ],
           need: 40,
           foes: [
-            { who: 'jack', at: { x: 27.5, y: 27.5 } },
+            { who: 'jack', at: { x: 27.5, y: 27.5 }, cutOff: true },
             { who: 'pilgrim', at: { x: 27.5, y: 16.5 } },
             { who: 'pilgrim', at: { x: 16.5, y: 27.5 } },
             { who: 'pilgrim', at: { x: 44.5, y: 27.5 } },

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { errandPickups, type ErrandDef } from '../src/content/campaign/chapters/errand';
+import { CUT_OFF_LINES, errand, errandPickups, type ErrandDef } from '../src/content/campaign/chapters/errand';
+import type { Step } from '../src/story/engine/step';
 import { STORY_MAPS } from '../src/content/maps/storyMaps';
 import { ERRAND_MAPS } from '../src/content/maps/errands';
 import { STORY } from '../src/config';
@@ -81,5 +82,35 @@ describe('the errands (content/campaign/chapters/errand.ts)', () => {
       // Almost all of it (a tile boxed in by props is allowed, not a cut-off district).
       expect(reached / open, key).toBeGreaterThan(0.97);
     }
+  });
+});
+
+describe("an errand's foes who cut across (Jack)", () => {
+  /** Runs the errand's first step on a scene that records the actors and the inserted steps. */
+  function fightOf(def: ErrandDef): Record<string, unknown> | undefined {
+    const { ctx } = sceneOn('farms');
+    const inserted: Step[] = [];
+    const added: string[] = [];
+    Object.assign(ctx, {
+      addActor: (name: string) => added.push(name),
+      insert: (steps: Step[]) => inserted.push(...steps),
+    });
+    errand(def).start(ctx);
+    expect(added.length).toBe(def.foes?.length ?? 0);
+    return (inserted[0] as unknown as { def: { fight?: Record<string, unknown> } }).def.fight;
+  }
+
+  it('name only the flagged foes in the fight, with the default lines, and keep the errand rules', () => {
+    const fight = fightOf({ ...BREAD, foes: [{ who: 'jack', at: { x: 27.5, y: 27.5 }, cutOff: true }, { who: 'knight', at: { x: 20.5, y: 20.5 } }], fight: { hp: 2 } })!;
+    expect(fight.foes).toEqual(['errand23-0', 'errand23-1']);
+    expect(fight.cutOff).toEqual(['errand23-0']);
+    expect(fight.cutOffLines).toBe(CUT_OFF_LINES);
+    expect(fight.keepRouted).toBe(true);
+    expect(fight.hp).toBe(2);
+  });
+
+  it('leave a fight without one as it was', () => {
+    const fight = fightOf({ ...BREAD, foes: [{ who: 'knight', at: { x: 20.5, y: 20.5 } }], fight: { hp: 1 } })!;
+    expect(fight).toEqual({ hp: 1, foes: ['errand23-0'], keepRouted: true });
   });
 });

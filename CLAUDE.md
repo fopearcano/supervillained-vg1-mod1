@@ -146,7 +146,7 @@ the mini-game controllers and `ButtonPicker` are plain classes holding a `root`.
   `placement.ts`, `events.ts`, `hideSpot.ts`, `tipQueue.ts`; the band's ambush: `ambushLogic.ts` (a pure sequence),
   `ambushEntry.ts` (where they rush in from) and `ambush.ts` (Bagnaskiz, Jack and Watson as
   `Actor`s: voices from off-screen, a big NOW!, the rush, the fright, their poop); who and the lines
-  are level data (`events.ambush`), timings `AMBUSH`), `player/needs.ts`, `combat/` (BARK / SWORD /
+  are level data (`events.ambush`), timings `AMBUSH`), `player/needs.ts`, `combat/` (`cutOff.ts`: Jack's cut-off, a lane and a dash; BARK / SWORD /
   SHIELD rules; numbers in `COMBAT`), `player/stride.ts` (his legs, facing and look-ahead from his
   actual motion), `story/` (`dialogueGestures.ts`, `visorSlit.ts`,
   `headGearPose.ts`, `goalPointer.ts`: where the walk's goal pointer and name go), `campaign/` (`model.ts` the campaign state, version 3; `rules.ts` meters,

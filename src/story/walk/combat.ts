@@ -3,7 +3,8 @@ import { COMBAT } from '../../config';
 import type { Actor, Behavior, Point } from '../../entities/actor';
 import { dirFromGridVector, dirToGridVector, gridToScreen } from '../../core/math/projection';
 import { CombatMarkers } from '../../entities/markers/combatMarkers';
-import { damageFoe, inArc, isOpen, newFoe, shieldBlocks, staggerFoe, stepFoe } from '../../systems/combat';
+import { damageFoe, inArc, isOpen, newFoe, shieldBlocks, staggerFoe, stepFoe, type Foe } from '../../systems/combat';
+import { cutOffLane, inLane, laneSide, newRush, rushContact, stepRush, type Rush } from '../../systems/combat/cutOff';
 import { C } from '../../ui/widgets/retro';
 import { call } from '../steps/control';
 import { card } from '../steps/card';
@@ -37,6 +38,14 @@ export interface FightDef {
   /** Armed foes parry the sword unless staggered, mid-swing or just after a swing (block, then strike). */
   parry?: boolean;
   /**
+   * These foes (names among `foes`) also cut across (systems/combat/cutOff.ts): a few tiles off,
+   * a lane fills on the ground from their feet across his way and they dash down it. Out of the
+   * lane they miss and stand winded; in it, the shield breaks the run. Jack, in the dream errands.
+   */
+  cutOff?: string[];
+  /** What a cutting foe shouts as his run-up starts (in turn). */
+  cutOffLines?: string[];
+  /**
    * Knocked down, only the foes still standing come back at full strength; the routed stay routed
    * (the errands' long walks, content/campaign/chapters/errand.ts). Default: everyone comes back.
    */
@@ -47,6 +56,8 @@ interface Snapshot {
   actor: Actor;
   at: Point;
   behavior: Behavior;
+  /** He cuts across (FightDef.cutOff). */
+  cutOff: boolean;
 }
 
 /**
@@ -73,6 +84,10 @@ export class Combat {
   private barkRing = 0;
   private invuln = 0;
   private told = new Set<string>();
+  /** The cutting foes' feet at the last step (a run that makes no way has hit something). */
+  private lastAt = new Map<Actor, Point>();
+  /** The next of FightDef.cutOffLines. */
+  private cutOffLine = 0;
 
   constructor(private readonly def: FightDef | null) {}
 
@@ -99,7 +114,7 @@ export class Combat {
     for (const name of d.foes) {
       const a = ctx.actor(name);
       this.foes.push(a);
-      this.snapshots.push({ actor: a, at: { x: a.gx, y: a.gy }, behavior: a.behavior });
+      this.snapshots.push({ actor: a, at: { x: a.gx, y: a.gy }, behavior: a.behavior, cutOff: !!d.cutOff?.includes(name) });
     }
     this.arm(ctx);
   }
@@ -111,18 +126,25 @@ export class Combat {
       const a = s.actor;
       if (keepRouted && a.foe?.routed) continue;
       a.foe = newFoe(d.hp ?? COMBAT.FOE.HP);
+      if (s.cutOff) a.foe.rush = newRush();
       a.hostile = true;
-      a.setBehavior({
-        kind: 'chase',
-        speed: d.speed ?? COMBAT.FOE.CHASE_SPEED,
-        radius: d.radius ?? COMBAT.FOE.CHASE_RADIUS,
-        home: { ...s.at },
-        leash: d.leash,
-        stopAt: COMBAT.FOE.STOP_AT,
-      });
+      this.chase(s);
     }
     if (!keepRouted) this.routed = 0;
     this.showHealth(ctx);
+  }
+
+  /** Coming for him (from where he started, within the fight's radius and leash). */
+  private chase(s: Snapshot): void {
+    const d = this.def!;
+    s.actor.setBehavior({
+      kind: 'chase',
+      speed: d.speed ?? COMBAT.FOE.CHASE_SPEED,
+      radius: d.radius ?? COMBAT.FOE.CHASE_RADIUS,
+      home: { ...s.at },
+      leash: d.leash,
+      stopAt: COMBAT.FOE.STOP_AT,
+    });
   }
 
   /**
@@ -135,6 +157,7 @@ export class Combat {
     for (const s of this.snapshots) if (!(keep && s.actor.foe?.routed)) s.actor.setPosition(s.at.x, s.at.y);
     this.health = this.maxHealth;
     this.invuln = 0;
+    this.lastAt.clear();
     this.arm(ctx, keep);
   }
 
@@ -287,8 +310,11 @@ export class Combat {
     this.guarding = ctx.knighted && (guardHeld || this.guardPulse > 0);
     p.guarding = this.guarding;
     if (this.guarding) {
-      // Behind the shield he turns to the nearest threat (the shield faces it).
-      this.faceNearest(ctx, 2.6);
+      // Behind the shield he turns to the nearest threat (the shield faces it): first a foe
+      // cutting down a lane he stands in.
+      const rusher = this.incomingRusher(ctx);
+      if (rusher) p.face(dirFromGridVector(rusher.gx - p.gx, rusher.gy - p.gy, p.facing));
+      else this.faceNearest(ctx, 2.6);
       if (!this.wasGuarding) {
         ctx.game.audio.play('click');
         // The bash: whoever stands right in front is shoved back (room, not an opening:
@@ -313,12 +339,22 @@ export class Combat {
   private updateFoes(dt: number, ctx: StoryScene): void {
     const p = ctx.player;
     const F = COMBAT.FOE;
-    for (const a of this.foes) {
+    for (const s of this.snapshots) {
+      const a = s.actor;
       const f = a.foe;
       if (!f || f.routed) continue;
       const d = Math.hypot(a.gx - p.gx, a.gy - p.gy);
+      // A cutting foe mid run-up, mid run or winded: no swing (stepRush keeps his timers).
+      if (f.rush && f.rush.phase !== 'ready') {
+        if (this.updateRush(dt, ctx, s, f, f.rush, d)) return;
+        continue;
+      }
       const ev = stepFoe(f, dt, d);
       if (ev === 'windup') a.emote('bark', F.WINDUP);
+      if (ev === 'none' && f.rush) {
+        if (this.updateRush(dt, ctx, s, f, f.rush, d)) return;
+        continue;
+      }
       if (ev !== 'strike' || d > F.REACH) continue;
       const face = dirToGridVector(p.facing);
       if (this.guarding && shieldBlocks(p.gx, p.gy, face.x, face.y, a.gx, a.gy)) {
@@ -331,24 +367,116 @@ export class Combat {
         ctx.say('CLANG!', { x: p.gx, y: p.gy }, C.yellow);
         continue;
       }
-      if (this.invuln > 0) continue;
-      this.health = Math.max(0, this.health - 1);
-      this.invuln = COMBAT.HURT.INVULN;
-      p.knockback(p.gx - a.gx, p.gy - a.gy, COMBAT.HURT.KNOCK);
-      p.startAction('hurt', COMBAT.HURT.TIME);
-      ctx.game.audio.play('hurt');
-      ctx.shake(2);
-      ctx.metrics.caught++;
-      this.showHealth(ctx);
-      if (this.health <= 0) {
-        // The walk's reset (onKnockedDown) counts the restart: counted once, not twice.
-        ctx.interrupt([
-          card('KNOCKED DOWN', this.def!.knockedText ?? 'UP AGAIN. RAISE THE SHIELD WHEN THE RING FILLS.', { color: C.red, seconds: 1.8 }),
-          call(() => this.onKnockedDown?.()),
-        ]);
-        return;
-      }
+      if (this.hurt(ctx, p.gx - a.gx, p.gy - a.gy, COMBAT.HURT.KNOCK)) return;
     }
+  }
+
+  /**
+   * A blow reaches him (unless he has just been hit): a heart less, pushed along (dx, dy).
+   * True when that was the last heart (knocked down: the fight's step stops here).
+   */
+  private hurt(ctx: StoryScene, dx: number, dy: number, knock: number): boolean {
+    if (this.invuln > 0) return false;
+    const p = ctx.player;
+    this.health = Math.max(0, this.health - 1);
+    this.invuln = COMBAT.HURT.INVULN;
+    p.knockback(dx, dy, knock);
+    p.startAction('hurt', COMBAT.HURT.TIME);
+    ctx.game.audio.play('hurt');
+    ctx.shake(2);
+    ctx.metrics.caught++;
+    this.showHealth(ctx);
+    if (this.health > 0) return false;
+    // The walk's reset (onKnockedDown) counts the restart: counted once, not twice.
+    ctx.interrupt([
+      card('KNOCKED DOWN', this.def!.knockedText ?? 'UP AGAIN. RAISE THE SHIELD WHEN THE RING FILLS.', { color: C.red, seconds: 1.8 }),
+      call(() => this.onKnockedDown?.()),
+    ]);
+    return true;
+  }
+
+  /**
+   * A cutting foe's step (systems/combat/cutOff.ts): the run-up (he stops, turned down the lane,
+   * and shouts), the run (a dash to the lane's end), the blow or the shield when he reaches
+   * Zampanò, winded after a miss. True when the blow knocked Zampanò down.
+   */
+  private updateRush(dt: number, ctx: StoryScene, s: Snapshot, f: Foe, r: Rush, d: number): boolean {
+    const CO = COMBAT.CUT_OFF;
+    const def = this.def!;
+    const p = ctx.player;
+    const a = s.actor;
+    const last = this.lastAt.get(a);
+    const moved = last ? Math.hypot(a.gx - last.x, a.gy - last.y) : 0;
+    this.lastAt.set(a, { x: a.gx, y: a.gy });
+    const leash = def.leash;
+    const engaged = d < (def.radius ?? COMBAT.FOE.CHASE_RADIUS) && (leash === undefined || Math.hypot(p.gx - s.at.x, p.gy - s.at.y) < leash);
+    const map = ctx.world!.map;
+    const ev = stepRush(r, f, {
+      dt,
+      dist: d,
+      engaged,
+      lane: () => cutOffLane(map, { x: a.gx, y: a.gy }, { x: p.gx, y: p.gy }, { x: p.vx, y: p.vy }),
+      moved,
+      arrived: a.arrived,
+    });
+    switch (ev) {
+      case 'windup': {
+        a.setBehavior({ kind: 'idle' });
+        a.faceToward(r.lane.to.x, r.lane.to.y);
+        a.emote('bark', CO.WINDUP);
+        ctx.game.audio.play('warning');
+        const lines = def.cutOffLines;
+        if (lines?.length) ctx.say(lines[this.cutOffLine++ % lines.length]!, { x: a.gx, y: a.gy }, C.orange);
+        if (!this.told.has('cutoff')) {
+          this.told.add('cutoff');
+          ctx.notice(ctx.knighted ? 'HE CUTS ACROSS: STEP OUT OF THE RED LANE, OR RAISE THE SHIELD' : 'HE CUTS ACROSS: STEP OUT OF THE RED LANE', '#9ad8ff');
+        }
+        break;
+      }
+      case 'run':
+        a.setBehavior({ kind: 'goto', to: { ...r.lane.to }, speed: CO.SPEED, run: true });
+        ctx.game.audio.play('swish');
+        break;
+      case 'missed':
+        // Past him and into nothing: winded, an opening.
+        a.setBehavior({ kind: 'idle', face: 'player' });
+        a.playAction('tired', CO.WINDED);
+        break;
+      case 'done':
+      case 'recovered':
+      case 'cancel':
+        this.chase(s);
+        break;
+    }
+    if (!rushContact(r, d)) return false;
+    const face = dirToGridVector(p.facing);
+    if (this.guarding && shieldBlocks(p.gx, p.gy, face.x, face.y, a.gx, a.gy)) {
+      // The run breaks on the shield: he reels back, open.
+      ctx.game.audio.play('clang');
+      staggerFoe(f, CO.BLOCK_STUN);
+      a.knock(((a.gx - p.gx) / (d || 1)) * CO.BLOCK_KNOCK, ((a.gy - p.gy) / (d || 1)) * CO.BLOCK_KNOCK);
+      const m = gridToScreen((a.gx + p.gx) / 2, (a.gy + p.gy) / 2);
+      ctx.particles.burst(m.x, m.y - 14, { count: 10, textures: ['pixel'], colors: [0xffffff, 0xffe23a, 0x9ad8ff], speed: [40, 110], life: [0.15, 0.35], drag: 5 });
+      ctx.say('CLANG!', { x: p.gx, y: p.gy }, C.yellow);
+      return false;
+    }
+    // Run down: shoved off the lane, to the side he stood on.
+    const side = laneSide(r.lane, p);
+    return this.hurt(ctx, side.x, side.y, CO.SHOVE);
+  }
+
+  /** A cutting foe in his run-up or his run whose lane Zampanò stands in (the shield turns to him). */
+  private incomingRusher(ctx: StoryScene): Actor | null {
+    const p = ctx.player;
+    let best: Actor | null = null;
+    let bd = Infinity;
+    for (const a of this.foes) {
+      const r = a.foe?.rush;
+      if (!r || a.foe!.routed || !inLane(r, { x: p.gx, y: p.gy }, COMBAT.CUT_OFF.PILOT_MARGIN)) continue;
+      const d = Math.hypot(a.gx - p.gx, a.gy - p.gy);
+      if (d < bd) [best, bd] = [a, d];
+    }
+    return best;
   }
 
   /** Set by the walk: put him back at the start (the foes are reset by `reset`). */
@@ -383,10 +511,14 @@ export class Combat {
       const f = a.foe;
       if (!f || f.routed) continue;
       const s = gridToScreen(a.gx, a.gy);
-      if (f.windup > 0) {
+      const rush = f.rush;
+      if (rush && (rush.phase === 'windup' || rush.phase === 'run')) {
+        // A cut-off: its lane, filling through the run-up.
+        r.drawLane(rush.lane, rush.phase === 'run' ? 1 : 1 - rush.t / COMBAT.CUT_OFF.WINDUP, rush.phase === 'run');
+      } else if (f.windup > 0) {
         const k = 1 - f.windup / COMBAT.FOE.WINDUP;
         r.drawWindup(s, k);
-      } else if (f.stun > 0) {
+      } else if (f.stun > 0 || rush?.phase === 'winded') {
         r.drawStun(s);
       }
       // HP pips over the head.

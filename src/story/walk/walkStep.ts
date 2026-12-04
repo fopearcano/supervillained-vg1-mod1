@@ -19,8 +19,16 @@ import type { Autopilot } from '../pilot/autopilot';
 import type { Step, StepStatus } from '../engine/step';
 import { Combat, type FightDef } from './combat';
 import { isOpen } from '../../systems/combat';
+import { clearAt, inLane, laneSide } from '../../systems/combat/cutOff';
 import type { ActionMode } from '../../ui/touch/touchControls';
 import type { StoryScene } from '../engine/storyScene';
+
+/** The autopilot's fight: the foe to go for, the shield, a step out of a cut-off's lane. */
+interface PilotFight {
+  target: Point | null;
+  guard: boolean;
+  dodge: Point | null;
+}
 
 /**
  * The dream walk: Zampanò moves freely on the stage toward an objective. One configurable step
@@ -217,6 +225,8 @@ class WalkStep implements Step {
   private resumed = false;
   /** Autopilot: for each foe's swing, whether it saw it coming (decided once per swing). */
   private readonly reacts = new Map<Actor, boolean>();
+  /** Autopilot: for each cut-off whose lane it stands in, whether it saw it coming (once per run). */
+  private readonly rushReacts = new Map<Actor, boolean>();
 
   constructor(private readonly def: WalkDef) {
     this.combat = new Combat(def.fight ?? null);
@@ -599,16 +609,17 @@ class WalkStep implements Step {
     const hint = this.def.pilot?.(ctx, this.w, pl) ?? null;
     // Space: the scene's own action, whatever mode the action button is in.
     if (hint?.act) pl.every(ctx, 'walk-act', 0.35, 'pee');
-    const fight = this.combat.active ? this.pilotFight(ctx, pl) : { target: null, guard: false };
+    const fight = this.combat.active ? this.pilotFight(ctx, pl) : { target: null, guard: false, dodge: null };
     this.pilotMove(ctx, pl, hint, fight);
     // After the movement (which sets the override): the shield.
     if (fight.guard && ctx.game.input.override) ctx.game.input.override.guard = true;
   }
 
-  private pilotMove(ctx: StoryScene, pl: Autopilot, hint: PilotHint | null, fight: { target: Point | null; guard: boolean }): void {
+  private pilotMove(ctx: StoryScene, pl: Autopilot, hint: PilotHint | null, fight: PilotFight): void {
     const world = ctx.world!;
     const p = ctx.player;
-    let target: Point | null = hint?.target ?? fight.target;
+    // Out of a cut-off's lane first, then what the scene or the fight wants.
+    let target: Point | null = fight.dodge ?? hint?.target ?? fight.target;
     if (!target && this.pickups.length) {
       let best = this.pickups[0]!;
       for (const e of this.pickups) if (Math.hypot(e.gx - p.gx, e.gy - p.gy) < Math.hypot(best.gx - p.gx, best.gy - p.gy)) best = e;
@@ -634,8 +645,8 @@ class WalkStep implements Step {
       for (const g of guards) if (canSee(map, g, i + 0.5, j + 0.5)) d += D.SEEN;
       return d;
     };
-    const run = !this.def.pace && !this.def.noRun && !fight.guard && (hostiles.length > 0 || this.fireOn);
-    const arrive = hint?.hold ? 0.5 : fight.target ? COMBAT.PILOT.CLOSE : 0.3;
+    const run = !this.def.pace && !this.def.noRun && !fight.guard && (fight.dodge !== null || hostiles.length > 0 || this.fireOn);
+    const arrive = fight.dodge ? 0.3 : hint?.hold ? 0.5 : fight.target ? COMBAT.PILOT.CLOSE : 0.3;
     pl.navigate(ctx, target, { run, danger, scramble: this.scrambleAngle, cautious: guards.length > 0, arrive });
   }
 
@@ -643,7 +654,7 @@ class WalkStep implements Step {
    * Autopilot in a fight: go for the nearest foe while some still have to be routed, swing (or
    * bark) when one is in reach, and raise the shield when a swing is coming (if it saw it: skill).
    */
-  private pilotFight(ctx: StoryScene, pl: Autopilot): { target: Point | null; guard: boolean } {
+  private pilotFight(ctx: StoryScene, pl: Autopilot): PilotFight {
     const p = ctx.player;
     const c = this.combat;
     const knight = ctx.knighted;
@@ -667,6 +678,33 @@ class WalkStep implements Step {
       if (!this.reacts.has(a)) this.reacts.set(a, pl.random() < COMBAT.PILOT.GUARD_REACT * (0.5 + 0.5 * pl.policy.skill));
       if (knight && this.reacts.get(a) && Math.hypot(a.gx - p.gx, a.gy - p.gy) < COMBAT.FOE.REACH + 0.4) guard = true;
     }
+    // A cut-off whose lane he stands in (if it saw it: skill): a knight raises the shield (the
+    // run breaks on it, an opening); without one, a step out of the lane.
+    let dodge: Point | null = null;
+    const CO = COMBAT.CUT_OFF;
+    for (const a of active) {
+      const r = a.foe!.rush;
+      if (!r || (r.phase !== 'windup' && r.phase !== 'run')) {
+        this.rushReacts.delete(a);
+        continue;
+      }
+      if (!inLane(r, { x: p.gx, y: p.gy }, CO.PILOT_MARGIN)) continue;
+      if (!this.rushReacts.has(a)) this.rushReacts.set(a, pl.random() < COMBAT.PILOT.GUARD_REACT * (0.5 + 0.5 * pl.policy.skill));
+      if (!this.rushReacts.get(a)) continue;
+      if (knight) {
+        guard = true;
+        continue;
+      }
+      if (dodge) continue;
+      const side = laneSide(r.lane, { x: p.gx, y: p.gy });
+      for (const k of [1, -1]) {
+        const q = { x: p.gx + side.x * CO.PILOT_DODGE * k, y: p.gy + side.y * CO.PILOT_DODGE * k };
+        if (clearAt(ctx.world!.map, q.x, q.y, CO.BODY)) {
+          dodge = q;
+          break;
+        }
+      }
+    }
     if (nearest && !guard) {
       const reach = knight ? COMBAT.SWORD.RANGE * 0.9 : COMBAT.BARK.RADIUS * 0.8;
       // Against a foe who parries, strike only when he is open.
@@ -674,7 +712,7 @@ class WalkStep implements Step {
       if (nd <= reach && (!knight || open)) pl.every(ctx, 'fight-hit', COMBAT.PILOT.STRIKE_EVERY, knight ? 'strike' : 'bark');
     }
     const chasing = c.routed < c.need && nearest !== null;
-    return { target: chasing ? { x: nearest!.gx, y: nearest!.gy } : null, guard };
+    return { target: chasing ? { x: nearest!.gx, y: nearest!.gy } : null, guard, dodge };
   }
 
   stop(ctx: StoryScene): void {
