@@ -228,9 +228,9 @@ export const CH7: ChapterDef = {
       id: '7.3',
       title: 'Stay beside Pierre',
       happens:
-        "BAGNASKIZ WEARS THE FACE OF THE EMPEROR ALEXIOS III AND RIDES OUT. THE BATTALIONS RIDE TO MEET HIM, EVERY HORSE IN ITS HOUSINGS, AND ZAMPANO ON ONE OF THEM. THE COUNT OF FLANDERS RIDES FIRST, THEN TURNS BACK FOR THE CAMP: HIS HORSES STREAM PAST, AND YOURS WANTS TO GO WITH THEM. HOLD. PIERRE AND THE COUNT OF SAINT-POL WILL NOT TURN BACK ONE STEP: RIDE LEVEL WITH PIERRE AT THE PACE HE CALLS, AT A WALK, AT FULL SPEED, HALT. A WOMAN WITH SANTINA'S FACE WATCHES FROM THE WALLS; THE WIND TAKES WHAT SHE SAYS, ALL BUT SOMETHING ABOUT A RED BALL. FLANDERS, SHAMED BY HIS OWN MEN, SPURS AND OVERTAKES THEM. ON THE HILLOCK, THE GREAT CANAL BETWEEN THEM, THE EMPEROR TURNS FOR THE CITY. NOBODY STRIKES A BLOW.",
+        "BAGNASKIZ WEARS THE FACE OF THE EMPEROR ALEXIOS III AND RIDES OUT. THE BATTALIONS RIDE TO MEET HIM, EVERY HORSE IN ITS HOUSINGS, AND ZAMPANO ON ONE OF THEM. THE COUNT OF FLANDERS RIDES FIRST, THEN TURNS BACK FOR THE CAMP: HIS HORSES STREAM PAST, AND YOURS WANTS TO GO WITH THEM. HOLD, EVEN WHEN HIS ENVOYS RIDE UP TO FETCH YOU BACK, ONE OF THEM WITH JACK'S FACE. PIERRE AND THE COUNT OF SAINT-POL WILL NOT TURN BACK ONE STEP: RIDE LEVEL WITH PIERRE AT THE PACE HE CALLS, AT A WALK, AT FULL SPEED, HALT. A WOMAN WITH SANTINA'S FACE WATCHES FROM THE WALLS; THE WIND TAKES WHAT SHE SAYS, ALL BUT SOMETHING ABOUT A RED BALL. FLANDERS, SHAMED BY HIS OWN MEN, SPURS AND OVERTAKES THEM. ON THE HILLOCK, THE GREAT CANAL BETWEEN THEM, THE EMPEROR TURNS FOR THE CITY. NOBODY STRIKES A BLOW.",
       source:
-        "CLARI 47-48 (DEREMILITARI): TWO COMMANDERS TO EACH BATTALION, AND WHAT THEY COMMANDED WAS DONE; 'NOR WAS THERE A HORSE THAT WAS NOT COVERED WITH EMBLAZONED TRAPPINGS'; SERJEANTS OF FOOT 'AT THE TAILS OF THE HORSES'; THE BATTALIONS 'SO WELL RANGED AND CLOSE PRESSED THAT THERE WAS NONE SO RASH AS TO DARE RIDE BEFORE ANOTHER'; FLANDERS, WHO HAD THE VANGUARD, RIDES FIRST, THEN TURNS BACK TO THE PALISADES OF THE CAMP AND SENDS MESSENGERS; SAINT-POL AND PETER WILL NOT 'TURN BACK ONE STEP'; 'RIDE YE FORWARD IN GOD'S NAME, AT FULL SPEED!' (BARBERO READS THE SAME ORDER 'AT A WALK': A KEPT DISAGREEMENT, AND THE DREAM RIDES BOTH); THE LADIES AT THE WINDOWS (47); FLANDERS, SHAMED BY HIS OWN KNIGHTS, PRICKS HIS HORSE AND OVERTAKES THEM; THE GREAT CANAL BETWEEN THEM AND THE EMPEROR, WHO GOES BACK INTO CONSTANTINOPLE (48). CLARI 45: GROOMS AND COOKS WITH 'COPPER POTS AND WITH PESTLES'. VILLEHARDOUIN PP. 43-44: ALEXIOS III COMES OUT, THEN RETURNS TO THE CITY. ZAMPANO IN THE SADDLE, THE PULL OF THE HERD, PIERRE'S CALLS AS A RIDE, THE WINDOW AND SANTINA'S FACE ARE ADAPTATION.",
+        "CLARI 47-48 (DEREMILITARI): TWO COMMANDERS TO EACH BATTALION, AND WHAT THEY COMMANDED WAS DONE; 'NOR WAS THERE A HORSE THAT WAS NOT COVERED WITH EMBLAZONED TRAPPINGS'; SERJEANTS OF FOOT 'AT THE TAILS OF THE HORSES'; THE BATTALIONS 'SO WELL RANGED AND CLOSE PRESSED THAT THERE WAS NONE SO RASH AS TO DARE RIDE BEFORE ANOTHER'; FLANDERS, WHO HAD THE VANGUARD, RIDES FIRST, THEN TURNS BACK TO THE PALISADES OF THE CAMP AND SENDS MESSENGERS; SAINT-POL AND PETER WILL NOT 'TURN BACK ONE STEP'; 'RIDE YE FORWARD IN GOD'S NAME, AT FULL SPEED!' (BARBERO READS THE SAME ORDER 'AT A WALK': A KEPT DISAGREEMENT, AND THE DREAM RIDES BOTH); THE LADIES AT THE WINDOWS (47); FLANDERS, SHAMED BY HIS OWN KNIGHTS, PRICKS HIS HORSE AND OVERTAKES THEM; THE GREAT CANAL BETWEEN THEM AND THE EMPEROR, WHO GOES BACK INTO CONSTANTINOPLE (48). CLARI 45: GROOMS AND COOKS WITH 'COPPER POTS AND WITH PESTLES'. VILLEHARDOUIN PP. 43-44: ALEXIOS III COMES OUT, THEN RETURNS TO THE CITY. ZAMPANO IN THE SADDLE, THE PULL OF THE HERD, PIERRE'S CALLS AS A RIDE, JACK AS AN ENVOY, THE EMPEROR'S WORDS, THE WINDOW AND SANTINA'S FACE ARE ADAPTATION.",
       script: () => {
         const R = STORY.CHARGE;
         // The charge's state: rebuilt with the script, so RESTART SCENE starts it again.
@@ -245,6 +245,7 @@ export const CH7: ChapterDef = {
         let fl: 'out' | 'back' | 'home' | 'spur' | 'level' = 'out';
         let envoys: 'waiting' | 'coming' | 'spoken' | 'gone' = 'waiting';
         let spokenT = 0;
+        let tauntT = 0;
         let windowT = 1.5;
         let windowLine = -1;
         let bothBooks = false;
@@ -321,7 +322,8 @@ export const CH7: ChapterDef = {
             ctx.addActor('f2', 'knight', { x: x + 2, y: s0.y - 5 }, { kind: 'idle', face: 'NE' });
             const camp = ctx.marker('2');
             ctx.addActor('e1', 'knight', { x: camp.x - 1, y: camp.y }, { kind: 'idle', face: 'NE' });
-            ctx.addActor('e2', 'knight', { x: camp.x + 1, y: camp.y }, { kind: 'idle', face: 'NE' });
+            // The second envoy has Jack's face: the bully as the herd (ADAPTATION).
+            ctx.addActor('e2', 'jackKnight', { x: camp.x + 1, y: camp.y }, { kind: 'idle', face: 'NE' });
             for (const n of [...BATTALION, ...ENVOYS]) ctx.actor(n).mount('flanders');
             ctx.addActor('cook1', 'cook', { x: x - 0.6, y: s0.y + 2.2 }, { kind: 'idle', face: 'NE' });
             ctx.addActor('cook2', 'cook', { x: x + 1.8, y: s0.y + 2.6 }, { kind: 'idle', face: 'NE' });
@@ -381,8 +383,11 @@ export const CH7: ChapterDef = {
                 envoys = 'spoken';
                 spokenT = 0;
                 const e = ctx.actor('e1');
+                const j = ctx.actor('e2');
                 ctx.say('TURN BACK, FOR GOD\'S SAKE! DO NOT SHAME HIM!', { x: e.gx, y: e.gy }, '#e8c040');
+                ctx.say("EVERYONE'S GOING BACK, LITTLE KNIGHT. LAST ONE HOME IS PIERRE'S LAPDOG!", { x: j.gx, y: j.gy }, '#ff8a3a');
                 ctx.say('WE WILL NOT TURN BACK ONE STEP.', { x: sb.gx, y: sb.gy }, C.yellow);
+                tauntT = R.TAUNT_TIME;
               } else if (envoys === 'spoken') {
                 spokenT += dt;
                 if (spokenT > 2.2) {
@@ -417,6 +422,7 @@ export const CH7: ChapterDef = {
                   sb.setBehavior({ kind: 'idle', face: 'NE' });
                   shout(ctx, 'halt', 'HALT! HERE, ON THE HILLOCK.');
                   ctx.notice('THE GREAT CANAL LIES BETWEEN THEM AND THE EMPEROR', C.cyan, 0.8);
+                  ctx.say('TURN BACK, SIGNOR VILLANO. YOUR COUNT DID.', ctx.marker('9'), '#c070f0');
                 } else sb.setBehavior({ kind: 'goto', to: h, speed: R.GALLOP * drawRein(left, R.DRAW, R.FLOOR), run: true });
               }
 
@@ -438,7 +444,8 @@ export const CH7: ChapterDef = {
 
               // His horse wants to go with the herd while Flanders's battalion streams back, and
               // still a little while they hold.
-              const pull = fl === 'back' ? R.HERD : leg === 'hold' ? R.HERD * 0.5 : 0;
+              tauntT = Math.max(0, tauntT - dt);
+              const pull = tauntT > 0 ? R.HERD * R.TAUNT_PULL : fl === 'back' ? R.HERD : leg === 'hold' ? R.HERD * 0.5 : 0;
               if (pull > 0) {
                 const v = herdPull({ x: p.gx, y: p.gy }, camp, pull, w.time);
                 p.pushX += v.x;

@@ -188,7 +188,8 @@ export const STORY = {
    * is lost. Nerve: + GAIN a second level, - LOSE out of step. While Flanders's battalion streams
    * back past them, and while they hold, his horse is pulled toward the camp at HERD tiles/s. They
    * hold at least HOLD s, and stand on the hillock HALT s. Flanders rides out and back at FLANDERS
-   * tiles/s and comes round at SPUR. The window speaks every WINDOW s.
+   * tiles/s and comes round at SPUR. The window speaks every WINDOW s. Jack, the second envoy,
+   * taunts him: for TAUNT_TIME s the pull is TAUNT_PULL x HERD.
    */
   CHARGE: {
     MOUNT: 0.5,
@@ -207,6 +208,8 @@ export const STORY = {
     FLANDERS: 4.4,
     SPUR: 5.6,
     WINDOW: 2.2,
+    TAUNT_PULL: 1.4,
+    TAUNT_TIME: 1.2,
   },
   /**
    * The war horses (entities/steed.ts): one canter frame every STRIDE tiles; slower than STILL
