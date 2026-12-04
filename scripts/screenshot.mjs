@@ -154,10 +154,16 @@ const SCENARIOS = {
   async story7(browser) {
     const page = await openGame(browser, '?story=7.3&auto=1');
     await page.evaluate(() => localStorage.clear());
+    // Waits through the cards for the ride, then until it has lasted `seconds` (or is over).
     const rideUntil = async (seconds) => {
-      for (let k = 0; k < 400; k++) {
+      let rode = false;
+      for (let k = 0; k < 900; k++) {
         const st = await page.evaluate(() => window.__sv.top().debugState());
-        if (st.sub !== '7.3' || st.step !== 'WalkStep' || st.metrics.walkTime >= seconds) return;
+        if (st.sub !== '7.3') return;
+        if (st.step === 'WalkStep') {
+          rode = true;
+          if (st.metrics.walkTime >= seconds) return;
+        } else if (rode) return;
         await wait(100);
       }
     };
