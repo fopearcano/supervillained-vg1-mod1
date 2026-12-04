@@ -243,11 +243,28 @@ describe('writeZip', () => {
     expect(performance.now() - started).toBeLessThan(1500);
   });
 
+  it('reads many long names of the same length quickly (no slow Set of long names)', () => {
+    const long = 'a'.repeat(60000);
+    const entries = Array.from({ length: 600 }, (_, i) => ({ name: `${long}${1000 + i}`, data: new Uint8Array(0) }));
+    const zip = writeZip(entries);
+    const started = performance.now();
+    expect(readZip(zip)).toHaveLength(600);
+    expect(performance.now() - started).toBeLessThan(1000);
+    // A file that is also a folder of another entry is left to extractZip: reading refuses duplicates only.
+    const twins = writeZip([
+      { name: 'maps', data: text('1') },
+      { name: 'mapz/a.tmx', data: text('2') },
+    ]);
+    const clash = patchBytes(twins, 'mapz/', 'maps/');
+    expect(readZip(clash).map((e) => e.name)).toEqual(['maps', 'maps/a.tmx']);
+    expect(() => extractZip(readZip(clash), join(tempDir(), 'out'))).toThrow('entry "maps" is a file, but "maps/a.tmx"');
+  });
+
   it('keeps a name that starts with a byte order mark (flagged UTF-8 or not)', () => {
-    const zip = writeZip([{ name: '﻿a.txt', data: text('x') }]);
-    expect(readZip(zip).map((e) => e.name)).toEqual(['﻿a.txt']);
+    const zip = writeZip([{ name: '\uFEFFa.txt', data: text('x') }]);
+    expect(readZip(zip).map((e) => e.name)).toEqual(['\uFEFFa.txt']);
     zip.writeUInt16LE(0, records(zip)[0].at + 8); // no UTF-8 flag: the strict UTF-8 guess
-    expect(readZip(zip).map((e) => e.name)).toEqual(['﻿a.txt']);
+    expect(readZip(zip).map((e) => e.name)).toEqual(['\uFEFFa.txt']);
   });
 
   it('refuses an invalid date, clamps dates to the DOS range, and refuses what needs zip64', () => {
@@ -298,7 +315,8 @@ describe('readZip on archives made by other tools', () => {
 
   it('falls back to the raw name when the Unicode Path field does not match it (its CRC)', () => {
     const stale = Buffer.from(LEGACY_NAMES);
-    for (let at = stale.indexOf('up\x14\x00\x01', 0, 'latin1'); at !== -1; at = stale.indexOf('up\x14\x00\x01', at + 1, 'latin1')) {
+    const field = Buffer.from('up\x14\x00\x01', 'latin1'); // id, length, version
+    for (let at = stale.indexOf(field); at !== -1; at = stale.indexOf(field, at + 1)) {
       stale[at + 5] ^= 0xff; // the CRC of the raw name it was written for
     }
     expect(readZip(stale).map((e) => e.name)).toEqual(['maps/??.txt', 'maps/café.txt']);
@@ -313,10 +331,13 @@ describe('readZip on archives made by other tools', () => {
     dos.writeUInt16LE(20, records(dos)[0].at + 4); // made by MS-DOS
     dos.writeUInt32LE(0x10, records(dos)[0].at + 38);
     expect(readZip(dos).map((e) => e.name)).toEqual(['b.txt']);
-    // On a unix host only the unix mode counts: the MS-DOS bit alone leaves a file.
+    // On a unix host the unix mode wins over the MS-DOS bit; with no unix mode, the bit counts (as in unzip).
     const file = plain();
     file.writeUInt32LE(((0o100644 << 16) | 0x10) >>> 0, records(file)[0].at + 38);
     expect(readZip(file).map((e) => e.name)).toEqual(['maps', 'b.txt']);
+    const bare = plain();
+    bare.writeUInt32LE(0x10, records(bare)[0].at + 38);
+    expect(readZip(bare).map((e) => e.name)).toEqual(['b.txt']);
   });
 
   it('finds the end record behind the longest comment, and not a copy of it inside a comment', () => {
@@ -333,6 +354,8 @@ describe('readZip on archives made by other tools', () => {
     // A comment length running past the end of the file: no end record at all.
     const short = commented(Buffer.from('cut'));
     expect(() => readZip(short.subarray(0, short.length - 1))).toThrow('not a zip archive');
+    // Bytes after the end record (no comment declared) are tolerated.
+    expect(asText(readZip(Buffer.concat([zip, Buffer.from('padding')])))).toEqual(asText(sample));
   });
 
   it('refuses zip64', () => {
@@ -528,9 +551,8 @@ describe('extractZip', () => {
     const tmp = tempDir();
     const dest = join(tmp, 'dest');
     const ok = { name: 'ok.txt', data: text('ok') };
-    expect(() => extractZip([ok, { name: 'maps', data: text('1') }, { name: 'maps/a.tmx', data: text('2') }], dest)).toThrow(
-      'entry "maps" is a file, but "maps/a.tmx" needs it as a folder',
-    );
+    const clash = [ok, { name: 'maps', data: text('1') }, { name: 'maps/a.tmx', data: text('2') }];
+    expect(() => extractZip(clash, dest)).toThrow('entry "maps" is a file, but "maps/a.tmx" needs it as a folder');
     expect(existsSync(dest)).toBe(false);
     expect(() => extractZip([ok, { name: 'maps/', data: text('') }], dest)).toThrow('folder name');
     expect(() => extractZip([ok, { name: './ok.txt', data: text('2') }], dest)).toThrow('duplicate entry "ok.txt"');

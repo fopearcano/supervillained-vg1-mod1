@@ -118,15 +118,18 @@ function safeName(raw: string): SafeName {
  * Throws on a duplicate path, or on a path that is a file for one entry and a folder on the way for
  * another ('maps' and 'maps/a.tmx'): no file system can hold both. Sorted with '/' as the lowest
  * character (checked paths hold no NUL), a file comes right before the paths inside it, so one pass
- * over neighbours finds both, in time linear in the names (no set of every folder prefix).
+ * over neighbours finds both, in time linear in the names (no set of every folder prefix; and a Set of
+ * long names is slow: V8 hashes strings over 16K characters by their length alone). With `clashes`
+ * false, only duplicates are refused.
  */
-function checkPaths(paths: string[]): void {
-  const keys = paths.map((p) => p.replace(/\//g, '\0')).sort();
-  const path = (key: string): string => shown(key.replace(/\0/g, '/'));
+function checkPaths(paths: string[], clashes = true): void {
+  // split/join gives flat strings, which sort fast (a regex replace leaves slow ropes on long names).
+  const keys = paths.map((p) => p.split('/').join('\0')).sort();
+  const path = (key: string): string => shown(key.split('\0').join('/'));
   for (let i = 1; i < keys.length; i++) {
     const prev = keys[i - 1];
     if (keys[i] === prev) throw new Error(`zip: duplicate entry ${path(prev)}`);
-    if (keys[i].startsWith(`${prev}\0`)) {
+    if (clashes && keys[i].startsWith(`${prev}\0`)) {
       throw new Error(`zip: entry ${path(prev)} is a file, but ${path(keys[i])} needs it as a folder`);
     }
   }
@@ -385,7 +388,8 @@ export function readZip(buf: Uint8Array, opts: { maxTotal?: number; maxEntries?:
     const extra = buf.subarray(q + CENTRAL_SIZE + nameLen, q + CENTRAL_SIZE + nameLen + extraLen);
     const flags = v.getUint16(q + 8, true);
     const usize = v.getUint32(q + 24, true);
-    const unixType = host === HOST_UNIX ? (attrs >>> 16) & UNIX_TYPE_MASK : 0;
+    const unixMode = host === HOST_UNIX ? attrs >>> 16 : 0;
+    const unixType = unixMode & UNIX_TYPE_MASK;
     records.push({
       name: decodeName(raw, flags, extra),
       flags,
@@ -394,7 +398,8 @@ export function readZip(buf: Uint8Array, opts: { maxTotal?: number; maxEntries?:
       csize: v.getUint32(q + 20, true),
       usize,
       localOffset: v.getUint32(q + 42, true),
-      dirAttrs: usize === 0 && (unixType === UNIX_DIR || (host !== HOST_UNIX && (attrs & DOS_DIR) !== 0)),
+      // The unix mode when there is one, else the MS-DOS folder bit (as Info-ZIP unzip reads them).
+      dirAttrs: usize === 0 && (unixMode !== 0 ? unixType === UNIX_DIR : (attrs & DOS_DIR) !== 0),
       symlink: unixType === UNIX_SYMLINK,
     });
     q = next;
@@ -402,7 +407,6 @@ export function readZip(buf: Uint8Array, opts: { maxTotal?: number; maxEntries?:
 
   // Check every name and entry first, and the declared sizes, before inflating anything.
   const kept: { path: string; record: CentralRecord }[] = [];
-  const seen = new Set<string>();
   let declared = 0;
   for (const record of records) {
     const { path, dir } = safeName(record.name);
@@ -419,14 +423,16 @@ export function readZip(buf: Uint8Array, opts: { maxTotal?: number; maxEntries?:
       throw new Error(`zip: entry ${name} uses zip64, which is not supported`);
     }
     if (record.symlink) throw new Error(`zip: entry ${name} is a symbolic link, which is not supported`);
-    if (seen.has(path)) throw new Error(`zip: duplicate entry ${shown(path)}`);
-    seen.add(path);
     declared += record.usize;
     if (declared > maxTotal) {
       throw new Error(`zip: the files take more than ${maxTotal} bytes uncompressed (maxTotal)`);
     }
     kept.push({ path, record });
   }
+  checkPaths(
+    kept.map((k) => k.path),
+    false,
+  );
 
   const out: ZipEntry[] = [];
   let total = 0;
