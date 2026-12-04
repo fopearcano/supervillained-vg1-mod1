@@ -62,4 +62,21 @@ describe('semantic exit landmark art', () => {
       }
     }
   });
+
+  it('draws nothing of the front piece over the feet of someone standing in the passage', () => {
+    // The front piece sorts in front of whoever stands at the goal: ground art there (planks,
+    // rubble) belongs to the back piece, drawn under him.
+    for (const style of EXIT_LANDMARK_STYLES) {
+      for (const orientation of orientations) {
+        const front = drawExitLandmark(LEVEL_1.palette, exitLandmarkVariant(style, orientation, 'front'));
+        let opaque = 0;
+        for (let y = EXIT_LANDMARK_FRAME.anchorY - 4; y <= EXIT_LANDMARK_FRAME.anchorY + 2; y++) {
+          for (let x = EXIT_LANDMARK_FRAME.anchorX - 3; x <= EXIT_LANDMARK_FRAME.anchorX + 3; x++) {
+            if (alphaOf(front.get(x, y)) > 0) opaque++;
+          }
+        }
+        expect(opaque, `${style}/${orientation}`).toBe(0);
+      }
+    }
+  });
 });

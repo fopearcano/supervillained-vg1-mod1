@@ -26,7 +26,7 @@ Or install the debug APK (see README → Android).
 - Title (glitch entrance, disco lights: coloured beams sweeping, mirror-ball specks, a flash on
   every beat of the title music once it plays after the first tap) → tap → briefing → tap → play. MENU (top right): resume, restart,
   sound, music, sounds, quit. Switch app / lock the screen during play: it comes back paused.
-- Reach the EXIT flag (top of the map): stars pop one by one, bonuses, NEXT/RETRY; best score
+- Walk through the EXIT gate (top of the map, two posts under an iron rail): stars pop one by one, bonuses, NEXT/RETRY; best score
   shows on the title. Starve twice → GAME OVER → RETRY.
 
 ## M4 — Threats and bonuses

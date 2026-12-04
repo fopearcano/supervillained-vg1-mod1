@@ -74,7 +74,7 @@ export function goalPointer(vx: number, vy: number, w: number, h: number, slit: 
 /**
  * The centre of the goal's name (`tw` x `th` px) for pointer `p`: CAPTION_LIFT px above a target
  * in sight, or one text height over the top of a tall one (`top`: px it stands above its ground
- * point, 1.1's ivy gate) if that is higher, not above TOP (LANDSCAPE_TOP sideways, or under
+ * point, an exit landmark) if that is higher, not above TOP (LANDSCAPE_TOP sideways, or under
  * `hudBottom`); beside the arrow otherwise; whole px, kept 4 px inside the view. Held sideways, a
  * name that would sit in a bottom corner (the thumb buttons, the resting joystick) goes up over it.
  */

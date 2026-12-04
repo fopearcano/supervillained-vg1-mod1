@@ -25,6 +25,18 @@ describe('the final ivy landmark at the end of 1.1', () => {
     expect(back.data).not.toEqual(front.data);
   });
 
+  it('leaves the passage open: nothing hangs over the middle of the gap down to his eyes', () => {
+    // Zampanò's eyes are 21 px over his feet at most (HEAD_FITS): the ivy may brush the top of his
+    // head, no lower. The posts and their ivy stay at the sides.
+    const { anchorX, anchorY } = EXIT_LANDMARK_FRAME;
+    for (const part of ['back', 'front'] as const) {
+      const pb = drawExitLandmark(LEVEL_1.palette, exitLandmarkVariant('ivy', 'NE', part));
+      let n = 0;
+      for (let y = anchorY - 26; y <= anchorY; y++) for (let x = anchorX - 2; x <= anchorX + 2; x++) if (alphaOf(pb.get(x, y)) > 0) n++;
+      expect(n, part).toBe(0);
+    }
+  });
+
   it('leaves the scripted hedge gap walkable because the art never enters map collision', () => {
     const m = STORY_MAPS.neighborhood;
     const level = parseAsciiMap(m.rows, { base: m.base, requireExit: false });

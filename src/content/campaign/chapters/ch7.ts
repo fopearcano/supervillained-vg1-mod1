@@ -28,6 +28,8 @@ function along(p: Point, start: Point, f: Point): number {
 const COLUMN = '5';
 const HERCULES = '1';
 const DOORWAY = '9';
+/** 7.6: the throne room's door at the foot of the carpet ('S'), crossed in and out with the envoys. */
+const PALACE_DOOR = { style: 'palace', orientation: 'NE' } as const;
 
 /**
  * Level 7 — Constantinople, June 1203 to May 1204: splendor, entry, conquest. Six phases: the
@@ -400,16 +402,18 @@ export const CH7: ChapterDef = {
         return [
           call((ctx) => {
             ctx.setStage('palace');
+            // The throne room's door, at the foot of the carpet: he walks in through it and out.
+            ctx.ensureExitLandmark(PALACE_DOOR, ctx.marker('S'));
             ctx.addActor('alexios', 'prince', '1', { kind: 'idle', face: 'S' });
             ['2', '3', '5', '6'].forEach((m, k) => ctx.addActor(`g${k}`, 'varangian', m, { kind: 'idle', face: 'player' }));
             ctx.addActor('envoy', 'bagnaskizMarshal', { x: ctx.marker('S').x - 0.8, y: ctx.marker('S').y }, { kind: 'follow', target: ctx.player, distance: 1, speed: 2.2, side: -0.8 });
             ctx.addActor('envoy2', 'knight', { x: ctx.marker('S').x + 0.8, y: ctx.marker('S').y }, { kind: 'follow', target: ctx.player, distance: 1, speed: 2.2, side: 0.8 });
           }),
           say('marshal', 'HE HAS NOT PAID. WE GO IN AND TELL HIM SO. WALK IN WITH US. WALK OUT AT THE SAME PACE.'),
-          walk({ objective: 'WALK INTO THE THRONE ROOM WITH THE ENVOYS', goal: { reach: '4', radius: 1, landmark: { style: 'palace', orientation: 'NE' } }, onUpdate: (ctx, w) => (stickHint(ctx, w), runCheck(ctx)) }),
+          walk({ objective: 'WALK INTO THE THRONE ROOM WITH THE ENVOYS', goal: { reach: '4', radius: 1 }, onUpdate: (ctx, w) => (stickHint(ctx, w), runCheck(ctx)) }),
           say('marshal', 'YOU SWORE TO PAY. YOU HAVE NOT PAID. FROM NOW ON WE ARE NO LONGER YOUR FRIENDS. THAT IS OUR CHALLENGE.'),
           say('prince', '(ALEXIOS IV) ...'),
-          walk({ objective: 'WALK OUT AT THE SAME PACE. DO NOT RUN', goal: { reach: 'S', radius: 1, landmark: { style: 'palace', orientation: 'NE' } }, onUpdate: (ctx, w) => (stickHint(ctx, w), runCheck(ctx)) }),
+          walk({ objective: 'WALK OUT AT THE SAME PACE. DO NOT RUN', goal: { reach: 'S', radius: 1, landmark: PALACE_DOOR }, onUpdate: (ctx, w) => (stickHint(ctx, w), runCheck(ctx)) }),
           card('ALIVE', 'THEY WALK OUT ALIVE. NOBODY CAN BELIEVE IT.', { color: C.green, seconds: 2 }),
           card('AT NIGHT', 'SHIPS ON FIRE COME DRIFTING DOWN ON THE FLEET. THE VENETIANS TOW THEM AWAY.', { color: C.red, seconds: 2.4 }),
           card('JANUARY 1204', 'MOURTZOUPHLOS TAKES THE THRONE AS ALEXIOS V. ALEXIOS IV IS STRANGLED. ISAAC II DIES.', { color: '#c070f0', seconds: 2.8 }),

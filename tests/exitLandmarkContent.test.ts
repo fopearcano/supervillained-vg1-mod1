@@ -21,7 +21,8 @@ describe('story exit landmark content', () => {
     expect(directLandmarks('3.4')).toEqual(['gangplank']);
     expect(directLandmarks('7.2')).toEqual(['camp']);
     expect(directLandmarks('7.5')).toEqual(['courtyard']);
-    expect(directLandmarks('7.6')).toEqual(['palace', 'palace']);
+    // 7.6: one door at the foot of the carpet, placed with the stage, reached by the walk out.
+    expect(directLandmarks('7.6')).toEqual(['palace']);
     expect(directLandmarks('8.1')).toEqual(['shattered']);
 
     for (const id of ['1.2', '1.3', '1.4', '1.5', '2.1', '3.1', '3.2', '3.3', '7.3', '7.4', '7.8', '7.9', '8.2', '8.3']) {

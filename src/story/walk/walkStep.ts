@@ -90,7 +90,8 @@ export interface WalkDef {
   action?: string;
   /**
    * `hidden`: no ring and no arrow; he finds it by ear (a script makes the sounds). `top`: px a
-   * tall goal stands above the ground (1.1's ivy gate), so its name goes over it, not across it.
+   * tall goal stands above the ground, so its name goes over it, not across it (a `landmark` sets
+   * it to EXIT_LANDMARK_TOP unless `top` is given).
    */
   goal?: {
     reach: string | Point;
@@ -98,7 +99,11 @@ export interface WalkDef {
     label?: string;
     hidden?: boolean;
     top?: number;
-    /** A visual, non-blocking threshold at this existing goal. Completion is unchanged. */
+    /**
+     * A visual, non-blocking threshold at this goal (core/assets/environmentLandmarks.ts: 1.1's ivy
+     * gate, 3.4's gangplank...), placed when the walk starts if the script has not placed it yet
+     * (`StoryScene.ensureExitLandmark`). Only for a real way through; completion is unchanged.
+     */
     landmark?: { style: ExitLandmarkStyle; orientation?: ExitLandmarkOrientation };
   };
   pickups?: Pickup[];

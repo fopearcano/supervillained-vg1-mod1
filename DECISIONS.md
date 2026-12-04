@@ -1692,8 +1692,10 @@ put some asset like an ivy gate to reach and go through to finish level at the e
   side of the goal); 1.1 still places it before its opening card, and he still walks home through
   it after Confusione's slap and her line (docs/STORY.md).
 - **Only real thresholds get exit art.** The Green Zone's map `E`, 1.1's ivy gate, 3.4's gangplank,
-  7.2's landward camp entrance, 7.5's burned courtyard, both sides of 7.6's palace portal, 7.7's
-  breach and 8.1's shattered dream threshold use the family. Santina's wicket and Jerusalem's city
+  7.2's landward camp entrance, 7.5's burned courtyard, 7.6's throne-room door, 7.7's
+  breach and 8.1's shattered dream threshold use the family. 7.6 has one door, at the foot of the
+  carpet ('S'), placed with the stage: he walks in through it and leaves through it (the zip put a
+  second portal at the audience spot '4', in the open middle of the hall, which is no threshold). Santina's wicket and Jerusalem's city
   gate reuse their existing map props. People, bowls, beds, pickups, fights, survival steps,
   mini-games and the loot pile do not receive misleading gates.
 

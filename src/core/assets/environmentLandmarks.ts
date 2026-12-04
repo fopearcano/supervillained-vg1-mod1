@@ -171,7 +171,9 @@ export function drawExitLandmark(pal: Palette, variant: number): PixelBuffer {
       thickLine(pb, p.back.x, p.back.y - 25, p.front.x, p.front.y - 25, c.wood[1], 1);
       thickLine(pb, p.back.x, p.back.y - 22, p.front.x, p.front.y - 22, c.wood[2], 1);
       triangle(pb, here.x + (orientation === 'NE' ? -2 : 2), here.y - 35, orientation === 'NE' ? 1 : -1, '#d85a42');
-      // Short planks point into, but never close, the passage.
+    } else {
+      // Short planks on the ground through the passage: on the back piece, so they are drawn under
+      // whoever stands in it, never over his feet.
       for (let k = 0; k < 4; k++) pb.line(27 + k * 5, 58 + Math.abs(1 - k), 30 + k * 5, 60 + Math.abs(1 - k), rgba(c.wood[k % 2 ? 0 : 2]));
     }
     return outline(pb, mixHex(c.wood[1], '#000000', 0.55));
@@ -194,7 +196,9 @@ export function drawExitLandmark(pal: Palette, variant: number): PixelBuffer {
     if (part === 'front') {
       stoneArch(pb, p, c.wall, true);
       thickLine(pb, Math.min(p.back.x, p.front.x) + 6, 26, Math.max(p.back.x, p.front.x) - 4, 33, '#34201a', 2);
-      pb.disc(here.x + (orientation === 'NE' ? -8 : 8), here.y - 2, 3, rgba(c.wall[1]));
+    } else {
+      // A fallen block beside the front post, on the ground: drawn under whoever passes.
+      pb.disc(p.front.x + (orientation === 'NE' ? -8 : 8), p.front.y - 2, 3, rgba(c.wall[1]));
     }
     return outline(pb, '#2d1b18');
   }

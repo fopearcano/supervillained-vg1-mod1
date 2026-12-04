@@ -96,9 +96,10 @@ async function captureStory(browser, id, style) {
     const landmark = scene.world.entities.find((entity) => entity.kind === 'exitLandmark');
     scene.player.setPosition(landmark.gx + 1.2, landmark.gy + 1.2);
     scene.world.snapCamera();
-    // The dialogue box and the card layer are Containers: hide them to show the stage.
-    scene.dialogue.visible = false;
-    scene.cards.visible = false;
+    // Not drawn, whatever they show next (showing a line or a card sets `visible`, not this):
+    // 7.5's FIRE! card opens once the walk has run 0.6 s.
+    scene.dialogue.renderable = false;
+    scene.cards.renderable = false;
   });
   await wait(450);
   await page.screenshot({ path: `${OUT}/${id}-${style}.png` });
