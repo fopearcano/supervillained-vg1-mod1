@@ -4,7 +4,7 @@
  * no encryption. The writer is deterministic (a fixed date, fixed attributes), so the same entries
  * always give the same bytes; the reader is defensive (unsafe names, CRCs, size caps).
  */
-import { closeSync, constants, lstatSync, mkdirSync, openSync, writeFileSync } from 'node:fs';
+import { closeSync, constants, lstatSync, mkdirSync, openSync, statSync, writeFileSync } from 'node:fs';
 import { isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { deflateRawSync, inflateRawSync } from 'node:zlib';
 
@@ -58,8 +58,9 @@ const CP437_HIGH =
   'ÇüéâäàåçêëèïîìÄÅÉæÆôöòûùÿÖÜ¢£¥₧ƒáíóúñÑªº¿⌐¬½¼¡«»░▒▓│┤╡╢╖╕╣║╗╝╜╛┐' +
   '└┴┬├─┼╞╟╚╔╩╦╠═╬╧╨╤╥╙╘╒╓╫╪┘┌█▄▌▐▀αßΓπΣσµτΦΘΩδ∞φε∩≡±≥≤⌠⌡÷≈°∙·√ⁿ²■ ';
 
-const UTF8 = new TextDecoder('utf-8');
-const UTF8_STRICT = new TextDecoder('utf-8', { fatal: true });
+// ignoreBOM keeps a leading U+FEFF, which is part of a name (TextDecoder drops it by default).
+const UTF8 = new TextDecoder('utf-8', { ignoreBOM: true });
+const UTF8_STRICT = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
 
 let crcTable: Uint32Array | null = null;
 
@@ -113,6 +114,24 @@ function safeName(raw: string): SafeName {
   return { path: segments.join('/'), dir };
 }
 
+/**
+ * Throws on a duplicate path, or on a path that is a file for one entry and a folder on the way for
+ * another ('maps' and 'maps/a.tmx'): no file system can hold both. Sorted with '/' as the lowest
+ * character (checked paths hold no NUL), a file comes right before the paths inside it, so one pass
+ * over neighbours finds both, in time linear in the names (no set of every folder prefix).
+ */
+function checkPaths(paths: string[]): void {
+  const keys = paths.map((p) => p.replace(/\//g, '\0')).sort();
+  const path = (key: string): string => shown(key.replace(/\0/g, '/'));
+  for (let i = 1; i < keys.length; i++) {
+    const prev = keys[i - 1];
+    if (keys[i] === prev) throw new Error(`zip: duplicate entry ${path(prev)}`);
+    if (keys[i].startsWith(`${prev}\0`)) {
+      throw new Error(`zip: entry ${path(prev)} is a file, but ${path(keys[i])} needs it as a folder`);
+    }
+  }
+}
+
 /** Files other systems leave in archives: macOS resource forks (__MACOSX/) and Finder's .DS_Store. */
 function isJunk(path: string): boolean {
   if (path === '__MACOSX' || path.startsWith('__MACOSX/')) return true;
@@ -138,22 +157,25 @@ function dosStamp(when: Date): { time: number; date: number } {
  * storing it is smaller; names are UTF-8 (flag bit 11), normalised to '/' separators; every entry
  * carries the same date (default 2026-01-01 00:00, local DOS time) and unix permissions 0644, so the
  * same entries always give the same bytes. Folders are implied by the paths (no folder entries).
- * Throws on an unsafe or duplicate name, a folder name (ending with '/'), or anything needing zip64.
+ * Throws on an unsafe or duplicate name, a folder name (ending with '/'), a path that is both a file
+ * and a folder of another entry, or anything needing zip64.
  */
 export function writeZip(entries: ZipEntry[], opts: { date?: Date } = {}): Buffer {
   const stamp = dosStamp(opts.date ?? new Date(2026, 0, 1, 0, 0, 0));
   if (entries.length >= MAX_16) {
     throw new Error(`zip: ${entries.length} entries would need zip64, which is not supported`);
   }
-  const parts: Uint8Array[] = [];
-  const centrals: Buffer[] = [];
-  const seen = new Set<string>();
-  let offset = 0;
-  for (const entry of entries) {
+  const paths = entries.map((entry) => {
     const { path, dir } = safeName(entry.name);
     if (dir) throw new Error(`zip: entry ${shown(entry.name)} is a folder name (folders are implied by file paths)`);
-    if (seen.has(path)) throw new Error(`zip: duplicate entry ${shown(path)}`);
-    seen.add(path);
+    return path;
+  });
+  checkPaths(paths);
+  const parts: Uint8Array[] = [];
+  const centrals: Buffer[] = [];
+  let offset = 0;
+  for (const [i, entry] of entries.entries()) {
+    const path = paths[i];
     const name = Buffer.from(path, 'utf8');
     if (name.length > MAX_16) throw new Error(`zip: entry name ${shown(path)} is too long`);
     const size = entry.data.length;
@@ -266,14 +288,34 @@ interface CentralRecord {
   symlink: boolean;
 }
 
-/** The offset of the end of central directory record (searched back past a trailing comment). */
+/**
+ * The offset of the end of central directory record, searched back past a trailing comment: the
+ * earliest signature whose comment ends exactly at the end of the file (a copy of the signature
+ * inside the comment is part of the comment), else the last one whose comment fits in the file.
+ */
 function findEnd(v: DataView): number {
   const last = v.byteLength - END_SIZE;
   const first = Math.max(0, last - MAX_16);
+  let exact = -1;
+  let fits = -1;
   for (let p = last; p >= first; p--) {
-    if (v.getUint32(p, true) === SIG_END && p + END_SIZE + v.getUint16(p + 20, true) <= v.byteLength) return p;
+    if (v.getUint32(p, true) !== SIG_END) continue;
+    const stop = p + END_SIZE + v.getUint16(p + 20, true);
+    if (stop === v.byteLength) exact = p;
+    else if (stop < v.byteLength && fits === -1) fits = p;
   }
+  if (exact !== -1) return exact;
+  if (fits !== -1) return fits;
   throw new Error('zip: not a zip archive (no end of central directory record)');
+}
+
+/** A cap given in the options: the default when missing, else a number of 0 or more (Infinity: none). */
+function capOf(value: number | undefined, fallback: number, what: string): number {
+  if (value === undefined) return fallback;
+  if (typeof value !== 'number' || Number.isNaN(value) || value < 0) {
+    throw new Error(`zip: ${what} must be 0 or more (got ${String(value)})`);
+  }
+  return value;
 }
 
 /** Inflates raw deflate data, refusing more output than the declared size. */
@@ -301,8 +343,8 @@ function inflate(raw: Uint8Array, size: number, name: string): Uint8Array {
  * inflating anything, and on the actual sizes after).
  */
 export function readZip(buf: Uint8Array, opts: { maxTotal?: number; maxEntries?: number } = {}): ZipEntry[] {
-  const maxTotal = opts.maxTotal ?? DEFAULT_MAX_TOTAL;
-  const maxEntries = opts.maxEntries ?? DEFAULT_MAX_ENTRIES;
+  const maxTotal = capOf(opts.maxTotal, DEFAULT_MAX_TOTAL, 'maxTotal');
+  const maxEntries = capOf(opts.maxEntries, DEFAULT_MAX_ENTRIES, 'maxEntries');
   const v = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
   const end = findEnd(v);
   const disk = v.getUint16(end + 4, true);
@@ -418,42 +460,59 @@ export function readZip(buf: Uint8Array, opts: { maxTotal?: number; maxEntries?:
 }
 
 /**
+ * The way to an entry's file under `root`: refuses (throws, naming the entry) a path resolving
+ * outside `root`, a symbolic link or a non-folder among the folders on the way, and a link or a
+ * non-file as the file itself. With `create`, makes the missing folders; without, only checks
+ * (nothing exists below a missing folder). Returns the file's absolute path.
+ */
+function wayTo(root: string, path: string, name: string, create: boolean): string {
+  const segments = path.split('/');
+  const target = join(root, ...segments);
+  const rel = relative(root, target);
+  if (rel === '' || rel === '..' || rel.startsWith(`..${sep}`) || isAbsolute(rel)) {
+    throw new Error(`zip: refusing to write ${shown(name)} outside ${root}`);
+  }
+  let at = root;
+  for (const segment of segments.slice(0, -1)) {
+    at = join(at, segment);
+    const st = lstatSync(at, { throwIfNoEntry: false });
+    if (st?.isSymbolicLink()) throw new Error(`zip: refusing to write ${shown(name)} through the symbolic link ${at}`);
+    if (st && !st.isDirectory()) throw new Error(`zip: cannot write ${shown(name)}: ${at} is not a folder`);
+    if (!st) {
+      if (!create) return target;
+      mkdirSync(at);
+    }
+  }
+  const st = lstatSync(target, { throwIfNoEntry: false });
+  if (st?.isSymbolicLink()) throw new Error(`zip: refusing to write ${shown(name)} through the symbolic link ${target}`);
+  if (st && !st.isFile()) throw new Error(`zip: cannot write ${shown(name)}: ${target} is not a file`);
+  return target;
+}
+
+/**
  * Writes the entries as files under `destDir` (created if missing, folders too) and returns the
  * absolute paths written, in order. Refuses (throws, naming the entry) an unsafe or duplicate name,
- * a folder name, any path resolving outside `destDir`, and writing through a symbolic link: a link
- * as one of the folders on the way, or as the file itself.
+ * a folder name, a path that is both a file and a folder of another entry, any path resolving
+ * outside `destDir`, and writing through a symbolic link: a link as one of the folders on the way,
+ * or as the file itself. Every entry is checked, against the others and what is already on disk,
+ * before anything is written.
  */
 export function extractZip(entries: ZipEntry[], destDir: string): string[] {
   const root = resolve(destDir);
-  const plan: { path: string; name: string; data: Uint8Array }[] = [];
-  const seen = new Set<string>();
-  for (const entry of entries) {
+  const plan = entries.map((entry) => {
     const { path, dir } = safeName(entry.name);
     if (dir) throw new Error(`zip: entry ${shown(entry.name)} is a folder name, not a file`);
-    if (seen.has(path)) throw new Error(`zip: duplicate entry ${shown(path)}`);
-    seen.add(path);
-    plan.push({ path, name: entry.name, data: entry.data });
-  }
+    return { path, name: entry.name, data: entry.data };
+  });
+  checkPaths(plan.map((p) => p.path));
+  // destDir itself may be a link to a folder (the caller chose it); it must be a folder.
+  const top = statSync(root, { throwIfNoEntry: false });
+  if (top && !top.isDirectory()) throw new Error(`zip: cannot extract into ${root}: it is not a folder`);
+  if (top) for (const { path, name } of plan) wayTo(root, path, name, false);
   mkdirSync(root, { recursive: true });
   const written: string[] = [];
   for (const { path, name, data } of plan) {
-    const segments = path.split('/');
-    let at = root;
-    for (const segment of segments.slice(0, -1)) {
-      at = join(at, segment);
-      const st = lstatSync(at, { throwIfNoEntry: false });
-      if (!st) mkdirSync(at);
-      else if (st.isSymbolicLink()) throw new Error(`zip: refusing to write ${shown(name)} through the symbolic link ${at}`);
-      else if (!st.isDirectory()) throw new Error(`zip: cannot write ${shown(name)}: ${at} is not a folder`);
-    }
-    const target = join(at, segments[segments.length - 1]);
-    const rel = relative(root, target);
-    if (rel === '' || rel === '..' || rel.startsWith(`..${sep}`) || isAbsolute(rel)) {
-      throw new Error(`zip: refusing to write ${shown(name)} outside ${root}`);
-    }
-    const st = lstatSync(target, { throwIfNoEntry: false });
-    if (st?.isSymbolicLink()) throw new Error(`zip: refusing to write ${shown(name)} through the symbolic link ${target}`);
-    if (st && !st.isFile()) throw new Error(`zip: cannot write ${shown(name)}: ${target} is not a file`);
+    const target = wayTo(root, path, name, true);
     // O_NOFOLLOW (where the system has it) also refuses a link that appeared since the check.
     const flags = constants.O_WRONLY | constants.O_CREAT | constants.O_TRUNC | (constants.O_NOFOLLOW ?? 0);
     const fd = openSync(target, flags, 0o644);

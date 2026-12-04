@@ -221,6 +221,46 @@ describe('writeZip', () => {
     expect(() => writeZip([{ name: 'maps/', data: new Uint8Array(0) }])).toThrow('folder name');
   });
 
+  it('refuses a path that is both a file and a folder of another entry, in either order', () => {
+    const file = { name: 'maps', data: text('x') };
+    const inside = { name: 'maps/a.tmx', data: text('y') };
+    expect(() => writeZip([file, inside])).toThrow('entry "maps" is a file, but "maps/a.tmx" needs it as a folder');
+    expect(() => writeZip([inside, file])).toThrow('entry "maps" is a file, but "maps/a.tmx" needs it as a folder');
+    // Names sorting between the two ('maps.tmx', 'maps-b') do not hide the clash.
+    const between = [file, { name: 'maps.tmx', data: text('z') }, { name: 'maps-b', data: text('w') }];
+    expect(() => writeZip([...between, inside])).toThrow('entry "maps" is a file, but "maps/a.tmx" needs it as a folder');
+    expect(readZip(writeZip([inside, ...between.slice(1)]))).toHaveLength(3);
+    expect(readZip(writeZip([{ name: 'map', data: text('m') }, inside]))).toHaveLength(2);
+  });
+
+  it('checks deep names in time linear in their length', () => {
+    // A set of every folder prefix would take seconds here (V8 hashes long strings by length only).
+    const deep = 'a/'.repeat(30000);
+    const entries = Array.from({ length: 40 }, (_, i) => ({ name: `${deep}${i}`, data: new Uint8Array(0) }));
+    const started = performance.now();
+    expect(() => writeZip([...entries, { name: `${deep}7`, data: text('x') }])).toThrow('duplicate entry');
+    expect(() => writeZip([...entries, { name: deep.slice(0, -1), data: text('x') }])).toThrow('is a file, but');
+    expect(performance.now() - started).toBeLessThan(1500);
+  });
+
+  it('keeps a name that starts with a byte order mark (flagged UTF-8 or not)', () => {
+    const zip = writeZip([{ name: '﻿a.txt', data: text('x') }]);
+    expect(readZip(zip).map((e) => e.name)).toEqual(['﻿a.txt']);
+    zip.writeUInt16LE(0, records(zip)[0].at + 8); // no UTF-8 flag: the strict UTF-8 guess
+    expect(readZip(zip).map((e) => e.name)).toEqual(['﻿a.txt']);
+  });
+
+  it('refuses an invalid date, clamps dates to the DOS range, and refuses what needs zip64', () => {
+    expect(() => writeZip(sample, { date: new Date(Number.NaN) })).toThrow('invalid date');
+    const early = records(writeZip(sample, { date: new Date(1970, 5, 6, 7, 8, 10) }))[0];
+    expect([early.date, early.time]).toEqual([(1 << 5) | 1, 0]);
+    const late = records(writeZip(sample, { date: new Date(2200, 0, 1) }))[0];
+    expect([late.date, late.time]).toEqual([(127 << 9) | (12 << 5) | 31, (23 << 11) | (59 << 5) | 29]);
+    const many = Array.from({ length: 0xffff }, (_, i) => ({ name: `f${i}`, data: new Uint8Array(0) }));
+    expect(() => writeZip(many)).toThrow('65535 entries would need zip64');
+    expect(() => writeZip([{ name: 'a'.repeat(0x10000), data: text('x') }])).toThrow('is too long');
+  });
+
   it.skipIf(!existsSync('/usr/bin/unzip'))('writes archives Info-ZIP unzip accepts', () => {
     const file = join(tempDir(), 'sample.zip');
     writeFileSync(file, writeZip(sample));
@@ -256,6 +296,45 @@ describe('readZip on archives made by other tools', () => {
     expect(entries.map((e) => str(e.data))).toEqual(['map\n', 'cafe\n']);
   });
 
+  it('falls back to the raw name when the Unicode Path field does not match it (its CRC)', () => {
+    const stale = Buffer.from(LEGACY_NAMES);
+    for (let at = stale.indexOf('up\x14\x00\x01', 0, 'latin1'); at !== -1; at = stale.indexOf('up\x14\x00\x01', at + 1, 'latin1')) {
+      stale[at + 5] ^= 0xff; // the CRC of the raw name it was written for
+    }
+    expect(readZip(stale).map((e) => e.name)).toEqual(['maps/??.txt', 'maps/café.txt']);
+  });
+
+  it('skips folder entries marked only by their attributes (unix mode, MS-DOS folder bit)', () => {
+    const plain = () => writeZip([{ name: 'maps', data: new Uint8Array(0) }, { name: 'b.txt', data: text('b') }]);
+    const unix = plain();
+    unix.writeUInt32LE((0o040755 << 16) >>> 0, records(unix)[0].at + 38);
+    expect(readZip(unix).map((e) => e.name)).toEqual(['b.txt']);
+    const dos = plain();
+    dos.writeUInt16LE(20, records(dos)[0].at + 4); // made by MS-DOS
+    dos.writeUInt32LE(0x10, records(dos)[0].at + 38);
+    expect(readZip(dos).map((e) => e.name)).toEqual(['b.txt']);
+    // On a unix host only the unix mode counts: the MS-DOS bit alone leaves a file.
+    const file = plain();
+    file.writeUInt32LE(((0o100644 << 16) | 0x10) >>> 0, records(file)[0].at + 38);
+    expect(readZip(file).map((e) => e.name)).toEqual(['maps', 'b.txt']);
+  });
+
+  it('finds the end record behind the longest comment, and not a copy of it inside a comment', () => {
+    const zip = writeZip(sample);
+    const commented = (comment: Buffer): Buffer => {
+      const out = Buffer.concat([zip, comment]);
+      out.writeUInt16LE(comment.length, zip.length - 2);
+      return out;
+    };
+    expect(asText(readZip(commented(Buffer.alloc(0xffff, 0x2a))))).toEqual(asText(sample));
+    // A comment ending with what looks like an empty archive's end record.
+    const fake = Buffer.concat([Buffer.from('see '), Buffer.from([0x50, 0x4b, 0x05, 0x06]), Buffer.alloc(18)]);
+    expect(asText(readZip(commented(fake)))).toEqual(asText(sample));
+    // A comment length running past the end of the file: no end record at all.
+    const short = commented(Buffer.from('cut'));
+    expect(() => readZip(short.subarray(0, short.length - 1))).toThrow('not a zip archive');
+  });
+
   it('refuses zip64', () => {
     expect(() => readZip(ZIP64)).toThrow(/zip64/);
   });
@@ -276,6 +355,41 @@ describe('readZip refuses damaged or unsafe archives', () => {
     expect(() => readZip(text('PK but not really a zip archive at all'))).toThrow('not a zip archive');
     const zip = writeZip(sample);
     expect(() => readZip(zip.subarray(0, zip.length - 10))).toThrow();
+  });
+
+  it('throws on a damaged structure, saying what is wrong', () => {
+    const one = writeZip([{ name: 'a.txt', data: text('abc') }]); // stored
+    const endAt = one.length - 22;
+    const cd = records(one)[0].at;
+    const patched = (write: (b: Buffer) => void): Buffer => {
+      const b = Buffer.from(one);
+      write(b);
+      return b;
+    };
+    expect(() => readZip(patched((b) => b.writeUInt16LE(1, endAt + 4)))).toThrow('split (multi-volume)');
+    expect(() => readZip(patched((b) => (b.writeUInt16LE(2, endAt + 8), b.writeUInt16LE(2, endAt + 10))))).toThrow(
+      'corrupt central directory (record 2 of 2)',
+    );
+    expect(() => readZip(patched((b) => b.writeUInt32LE(one.length, endAt + 12)))).toThrow('does not fit');
+    expect(() => readZip(patched((b) => b.writeUInt32LE(1, cd + 42)))).toThrow('"a.txt" has no local header at offset 1');
+    expect(() => readZip(patched((b) => b.writeUInt32LE(100, cd + 20)))).toThrow('"a.txt" runs past the end');
+    expect(() => readZip(patched((b) => b.writeUInt32LE(2, cd + 20)))).toThrow('different compressed and uncompressed');
+    // A deflated entry that declares more than it holds.
+    const deflated = writeZip(sample);
+    const r = records(deflated)[0];
+    const size = deflated.readUInt32LE(r.at + 24);
+    deflated.writeUInt32LE(size + 10, r.at + 24);
+    expect(() => readZip(deflated)).toThrow(`"maps/level1.tmx" is ${size} bytes, not the declared ${size + 10}`);
+  });
+
+  it('refuses caps that are not numbers of 0 or more', () => {
+    const zip = writeZip(sample);
+    for (const bad of [Number.NaN, -1]) {
+      expect(() => readZip(zip, { maxTotal: bad })).toThrow(`maxTotal must be 0 or more (got ${bad})`);
+      expect(() => readZip(zip, { maxEntries: bad })).toThrow(`maxEntries must be 0 or more (got ${bad})`);
+    }
+    expect(readZip(zip, { maxTotal: Infinity, maxEntries: Infinity })).toHaveLength(5);
+    expect(readZip(writeZip([]), { maxTotal: 0, maxEntries: 0 })).toEqual([]);
   });
 
   it('throws on a CRC mismatch', () => {
@@ -405,5 +519,29 @@ describe('extractZip', () => {
     const dest = tempDir();
     writeFileSync(join(dest, 'maps'), 'a file');
     expect(() => extractZip([{ name: 'maps/a.tmx', data: text('x') }], dest)).toThrow('is not a folder');
+    expect(() => extractZip([{ name: 'a.tmx', data: text('x') }], join(dest, 'maps'))).toThrow(
+      `cannot extract into ${join(dest, 'maps')}: it is not a folder`,
+    );
+  });
+
+  it('checks every entry, against the others and what is on disk, before writing anything', () => {
+    const tmp = tempDir();
+    const dest = join(tmp, 'dest');
+    const ok = { name: 'ok.txt', data: text('ok') };
+    expect(() => extractZip([ok, { name: 'maps', data: text('1') }, { name: 'maps/a.tmx', data: text('2') }], dest)).toThrow(
+      'entry "maps" is a file, but "maps/a.tmx" needs it as a folder',
+    );
+    expect(existsSync(dest)).toBe(false);
+    expect(() => extractZip([ok, { name: 'maps/', data: text('') }], dest)).toThrow('folder name');
+    expect(() => extractZip([ok, { name: './ok.txt', data: text('2') }], dest)).toThrow('duplicate entry "ok.txt"');
+    expect(existsSync(dest)).toBe(false);
+    // On disk: a link on the way, a folder where the file goes; both found before ok.txt is written.
+    mkdirSync(join(tmp, 'outside'));
+    mkdirSync(join(dest, 'sub'), { recursive: true });
+    symlinkSync(join(tmp, 'outside'), join(dest, 'link'));
+    expect(() => extractZip([ok, { name: 'link/deep/x.txt', data: text('x') }], dest)).toThrow('symbolic link');
+    expect(() => extractZip([ok, { name: 'sub', data: text('x') }], dest)).toThrow('is not a file');
+    expect(existsSync(join(dest, 'ok.txt'))).toBe(false);
+    expect(existsSync(join(tmp, 'outside', 'deep'))).toBe(false);
   });
 });

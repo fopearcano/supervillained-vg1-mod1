@@ -3,6 +3,7 @@
  * 1.11 write them, into one model: the same map saved in either format reads the same. Finite maps
  * only. Every error names the file it comes from.
  */
+import { kMaxLength } from 'node:buffer';
 import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { gunzipSync, inflateSync } from 'node:zlib';
@@ -239,6 +240,17 @@ function jArr(ctx: Ctx, o: JsonObj, key: string, where: string): unknown[] {
   return v;
 }
 
+/** `n`, the value of `key`, checked to be a whole number of at least `min`: a size, a firstgid or a tile id. */
+function whole(ctx: Ctx, n: number, key: string, where: string, min = 0): number {
+  if (!Number.isInteger(n) || n < min) fail(ctx.file, `${where}: ${key} is ${n}, expected a whole number of ${min} or more`);
+  return n;
+}
+
+/** Sets an own, enumerable property, even one called "__proto__" (a plain assignment would set the prototype). */
+function setOwn(obj: object, key: string, value: unknown): void {
+  Object.defineProperty(obj, key, { value, enumerable: true, writable: true, configurable: true });
+}
+
 /** A gid or tile id: an integer from 0 to 0xffffffff. */
 function uint(ctx: Ctx, v: unknown, where: string): number {
   if (typeof v !== 'number' || !Number.isInteger(v) || v < 0 || v > 0xffffffff) {
@@ -279,7 +291,7 @@ function jsonProps(ctx: Ctx, o: JsonObj, where: string): Props {
   const out: Props = {};
   for (const p of jArr(ctx, o, 'properties', where)) {
     if (!isObj(p) || typeof p.name !== 'string') fail(ctx.file, `${where}: a property without a name`);
-    out[p.name] = jsonPropValue(ctx, p, `${where}, property "${p.name}"`);
+    setOwn(out, p.name, jsonPropValue(ctx, p, `${where}, property "${p.name}"`));
   }
   return out;
 }
@@ -314,7 +326,7 @@ function xmlProps(ctx: Ctx, el: XmlElement, where: string): Props {
     const name = p.attrs.name;
     if (name === undefined) fail(ctx.file, `${where}: a property without a name`);
     const value = xmlPropValue(ctx, p, `${where}, property "${name}"`);
-    out[name] = typeof value === 'object' ? JSON.stringify(value) : value;
+    setOwn(out, name, typeof value === 'object' ? JSON.stringify(value) : value);
   }
   return out;
 }
@@ -328,7 +340,7 @@ function xmlPropValue(ctx: Ctx, p: XmlElement, where: string): string | number |
     for (const m of list ? xmlChildren(list, 'property') : []) {
       const name = m.attrs.name;
       if (name === undefined) fail(ctx.file, `${where}: a class member without a name`);
-      members[name] = xmlPropValue(ctx, m, `${where}.${name}`);
+      setOwn(members, name, xmlPropValue(ctx, m, `${where}.${name}`));
     }
     return members;
   }
@@ -369,12 +381,19 @@ function decodeBase64(ctx: Ctx, text: string, compression: string, count: number
   const clean = text.replace(/\s+/g, '');
   if (!/^[A-Za-z0-9+/]*={0,2}$/.test(clean)) fail(ctx.file, `${where}: the base64 tile data is not valid base64`);
   const packed = Buffer.from(clean, 'base64');
+  // One byte more than the layer needs is enough to tell the data is too long: a few KB of zlib
+  // can hold gigabytes of zeros.
+  const maxOutputLength = Math.min(count * 4 + 1, kMaxLength);
   let bytes: Buffer;
   try {
-    bytes = compression === 'zlib' ? inflateSync(packed) : compression === 'gzip' ? gunzipSync(packed) : packed;
+    bytes = compression === 'zlib' ? inflateSync(packed, { maxOutputLength }) : compression === 'gzip' ? gunzipSync(packed, { maxOutputLength }) : packed;
   } catch (err) {
+    if ((err as NodeJS.ErrnoException).code === 'ERR_BUFFER_TOO_LARGE') {
+      return fail(ctx.file, `${where}: more than ${count} tiles in the ${compression} data, expected ${count}`);
+    }
     return fail(ctx.file, `${where}: the ${compression} tile data cannot be decompressed: ${(err as Error).message}`);
   }
+  if (bytes.length % 4) fail(ctx.file, `${where}: ${bytes.length} bytes of tile data, not whole 4-byte gids (expected ${count} tiles)`);
   if (bytes.length !== count * 4) fail(ctx.file, `${where}: ${bytes.length / 4} tiles in the base64 data, expected ${count}`);
   const out = new Uint32Array(count);
   for (let i = 0; i < count; i++) out[i] = bytes.readUInt32LE(i * 4);
@@ -409,7 +428,7 @@ function jsonTileset(ctx: Ctx, o: JsonObj, where: string, sourceFile?: string): 
   }
   for (const t of jArr(ctx, o, 'tiles', where)) {
     if (!isObj(t)) fail(ctx.file, `${where}: a tile entry is not an object`);
-    const id = jNum(ctx, t, 'id', `${where} tile`);
+    const id = whole(ctx, jNum(ctx, t, 'id', `${where} tile`), 'id', `${where} tile`);
     const tw = `${where} tile ${id}`;
     const tile: TiledTile = { id, properties: jsonProps(ctx, t, tw) };
     const type = jStr(ctx, t, 'type', tw) || jStr(ctx, t, 'class', tw);
@@ -453,7 +472,7 @@ function xmlTileset(ctx: Ctx, el: XmlElement, where: string, sourceFile?: string
     ts.tileoffset = { x: aNum(ctx, offset, 'x', `${where} tileoffset`, 0), y: aNum(ctx, offset, 'y', `${where} tileoffset`, 0) };
   }
   for (const t of xmlChildren(el, 'tile')) {
-    const id = aNum(ctx, t, 'id', `${where} tile`);
+    const id = whole(ctx, aNum(ctx, t, 'id', `${where} tile`), 'id', `${where} tile`);
     const tw = `${where} tile ${id}`;
     const tile: TiledTile = { id, properties: xmlProps(ctx, t, tw) };
     const type = t.attrs.type || t.attrs.class;
@@ -472,11 +491,14 @@ function xmlTileset(ctx: Ctx, el: XmlElement, where: string, sourceFile?: string
   return ts;
 }
 
-/** Columns and tile count as written, or worked out from the image (files older than Tiled 0.13). */
+/**
+ * Columns and tile count as written, or worked out from the image (files older than Tiled 0.13) as
+ * Tiled does: it takes the margin off once (top left), not on both sides.
+ */
 function finishCounts(ts: TiledTileset, columns: number, tilecount: number): void {
   if (ts.image && ts.imagewidth && ts.imageheight) {
-    const across = Math.floor((ts.imagewidth - 2 * ts.margin + ts.spacing) / (ts.tilewidth + ts.spacing));
-    const down = Math.floor((ts.imageheight - 2 * ts.margin + ts.spacing) / (ts.tileheight + ts.spacing));
+    const across = Math.floor((ts.imagewidth - ts.margin + ts.spacing) / (ts.tilewidth + ts.spacing));
+    const down = Math.floor((ts.imageheight - ts.margin + ts.spacing) / (ts.tileheight + ts.spacing));
     ts.columns = columns >= 0 ? columns : Math.max(0, across);
     ts.tilecount = tilecount >= 0 ? tilecount : Math.max(0, across) * Math.max(0, down);
   } else {
@@ -539,8 +561,8 @@ function jsonLayer(ctx: Ctx, o: JsonObj, groups: string[]): TiledLayer {
   switch (type) {
     case 'tilelayer': {
       if (o.chunks !== undefined) fail(ctx.file, `${where}: ${INFINITE_HELP}`);
-      const width = jNum(ctx, o, 'width', where);
-      const height = jNum(ctx, o, 'height', where);
+      const width = whole(ctx, jNum(ctx, o, 'width', where), 'width', where);
+      const height = whole(ctx, jNum(ctx, o, 'height', where), 'height', where);
       const count = width * height;
       const encoding = jStr(ctx, o, 'encoding', where, 'csv');
       let data: Uint32Array;
@@ -632,8 +654,8 @@ function xmlLayer(ctx: Ctx, el: XmlElement, groups: string[]): TiledLayer {
   const withOffset = <T extends TiledLayer>(layer: T): T => (ox || oy ? { ...layer, offset: { x: ox, y: oy } } : layer);
   switch (el.name) {
     case 'layer': {
-      const width = aNum(ctx, el, 'width', where);
-      const height = aNum(ctx, el, 'height', where);
+      const width = whole(ctx, aNum(ctx, el, 'width', where), 'width', where);
+      const height = whole(ctx, aNum(ctx, el, 'height', where), 'height', where);
       const count = width * height;
       const dataEl = xmlChild(el, 'data');
       if (!dataEl) return fail(ctx.file, `${where} has no <data>`);
@@ -708,7 +730,7 @@ function jsonMap(ctx: Ctx, o: JsonObj): TiledMap {
   if (jBool(ctx, o, 'infinite', 'the map', false)) fail(ctx.file, INFINITE_HELP);
   const tilesets = jArr(ctx, o, 'tilesets', 'the map').map((t) => {
     if (!isObj(t)) return fail(ctx.file, 'a tileset entry is not an object');
-    const firstgid = jNum(ctx, t, 'firstgid', 'a tileset entry');
+    const firstgid = whole(ctx, jNum(ctx, t, 'firstgid', 'a tileset entry'), 'firstgid', 'a tileset entry', 1);
     const source = jStr(ctx, t, 'source', 'a tileset entry');
     if (source) return { firstgid, source, tileset: externalTileset(ctx, source) };
     return { firstgid, tileset: jsonTileset(ctx, t, `tileset "${jStr(ctx, t, 'name', 'a tileset')}"`) };
@@ -719,8 +741,8 @@ function jsonMap(ctx: Ctx, o: JsonObj): TiledMap {
     orientation: jStr(ctx, o, 'orientation', 'the map', 'orthogonal'),
     renderorder: jStr(ctx, o, 'renderorder', 'the map', 'right-down'),
     infinite: false,
-    width: jNum(ctx, o, 'width', 'the map'),
-    height: jNum(ctx, o, 'height', 'the map'),
+    width: whole(ctx, jNum(ctx, o, 'width', 'the map'), 'width', 'the map'),
+    height: whole(ctx, jNum(ctx, o, 'height', 'the map'), 'height', 'the map'),
     tilewidth: jNum(ctx, o, 'tilewidth', 'the map'),
     tileheight: jNum(ctx, o, 'tileheight', 'the map'),
     properties: jsonProps(ctx, o, 'the map'),
@@ -733,7 +755,7 @@ function xmlMap(ctx: Ctx, el: XmlElement): TiledMap {
   if (el.name !== 'map') fail(ctx.file, `not a map (its root element is <${el.name}>)`);
   if (aBool(ctx, el, 'infinite', 'the map', false)) fail(ctx.file, INFINITE_HELP);
   const tilesets = xmlChildren(el, 'tileset').map((t) => {
-    const firstgid = aNum(ctx, t, 'firstgid', 'a tileset entry');
+    const firstgid = whole(ctx, aNum(ctx, t, 'firstgid', 'a tileset entry'), 'firstgid', 'a tileset entry', 1);
     const source = t.attrs.source;
     if (source) return { firstgid, source, tileset: externalTileset(ctx, source) };
     return { firstgid, tileset: xmlTileset(ctx, t, `tileset "${t.attrs.name ?? ''}"`) };
@@ -744,8 +766,8 @@ function xmlMap(ctx: Ctx, el: XmlElement): TiledMap {
     orientation: el.attrs.orientation ?? 'orthogonal',
     renderorder: el.attrs.renderorder ?? 'right-down',
     infinite: false,
-    width: aNum(ctx, el, 'width', 'the map'),
-    height: aNum(ctx, el, 'height', 'the map'),
+    width: whole(ctx, aNum(ctx, el, 'width', 'the map'), 'width', 'the map'),
+    height: whole(ctx, aNum(ctx, el, 'height', 'the map'), 'height', 'the map'),
     tilewidth: aNum(ctx, el, 'tilewidth', 'the map'),
     tileheight: aNum(ctx, el, 'tileheight', 'the map'),
     properties: xmlProps(ctx, el, 'the map'),

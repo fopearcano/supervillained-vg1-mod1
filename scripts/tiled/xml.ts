@@ -16,6 +16,11 @@ const NAMED_ENTITIES: Record<string, string> = { lt: '<', gt: '>', amp: '&', quo
 const NAME = /[A-Za-z_:À-￿][-A-Za-z0-9_:.·À-￿]*/y;
 const SPACE = /[ \t\n]*/y;
 
+/** Sets an own, enumerable property, even one called "__proto__" (a plain assignment would set the prototype). */
+function setOwn(obj: Record<string, string>, key: string, value: string): void {
+  Object.defineProperty(obj, key, { value, enumerable: true, writable: true, configurable: true });
+}
+
 /** Parses an XML document and returns its root element. Throws on malformed input, with the line. */
 export function parseXml(src: string): XmlElement {
   // XML end-of-line handling: every \r\n and lone \r reads as \n.
@@ -70,7 +75,8 @@ export function parseXml(src: string): XmlElement {
         }
         out += String.fromCodePoint(code);
       } else {
-        const named = NAMED_ENTITIES[body];
+        // Own keys only: "constructor" or "toString" are not entities.
+        const named = Object.hasOwn(NAMED_ENTITIES, body) ? NAMED_ENTITIES[body] : undefined;
         if (named === undefined) return fail(`unknown entity &${body};`, at + amp);
         out += named;
       }
@@ -96,6 +102,15 @@ export function parseXml(src: string): XmlElement {
       const c = s[i];
       if (quote) {
         if (c === quote) quote = '';
+      } else if (s.startsWith('<!--', i)) {
+        // Comments and processing instructions in the internal subset: their quotes, "]" and ">" do not count.
+        const close = s.indexOf('-->', i + 4);
+        if (close < 0) break;
+        i = close + 2;
+      } else if (s.startsWith('<?', i)) {
+        const close = s.indexOf('?>', i + 2);
+        if (close < 0) break;
+        i = close + 1;
       } else if (c === '"' || c === "'") {
         quote = c;
       } else if (c === '[') {
@@ -145,7 +160,7 @@ export function parseXml(src: string): XmlElement {
       if (raw.includes('<')) fail(`"<" in the value of ${attr} in <${name}>`, pos + 1 + raw.indexOf('<'));
       if (Object.prototype.hasOwnProperty.call(el.attrs, attr)) fail(`attribute ${attr} repeated in <${name}>`);
       // Attribute-value normalisation: literal tabs and newlines read as spaces (&#10; stays a newline).
-      el.attrs[attr] = decode(raw.replace(/[\t\n]/g, ' '), pos + 1);
+      setOwn(el.attrs, attr, decode(raw.replace(/[\t\n]/g, ' '), pos + 1));
       pos = end + 1;
     }
   };

@@ -1,6 +1,7 @@
 import { cpSync, mkdtempSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { join, relative, resolve } from 'node:path';
+import { deflateSync, gzipSync } from 'node:zlib';
 import { afterAll, describe, expect, it } from 'vitest';
 import { GID_MASK, readTiledMap, readTiledTileset, resolveGid, walkLayers } from '../scripts/tiled/tiledRead';
 import type { TiledGroupLayer, TiledImageLayer, TiledMap, TiledObjectLayer, TiledTileLayer } from '../scripts/tiled/tiledRead';
@@ -97,6 +98,29 @@ describe('parseXml', () => {
     expect(() => parseXml('<!-- only a comment -->')).toThrow(/no root element/);
     expect(() => parseXml('<a\n  x="1"')).toThrow(/line 1: unclosed tag <a>/);
   });
+
+  it('knows only the five named entities, not the names Object.prototype has', () => {
+    for (const name of ['constructor', 'toString', 'valueOf', 'hasOwnProperty']) {
+      expect(() => parseXml(`<a>&${name};</a>`), name).toThrow(new RegExp(`unknown entity &${name};`));
+      expect(() => parseXml(`<a b="&${name};"/>`), name).toThrow(new RegExp(`unknown entity &${name};`));
+    }
+  });
+
+  it('skips comments and processing instructions inside the DOCTYPE internal subset', () => {
+    const doc = (subset: string): string => `<!DOCTYPE map [\n ${subset}\n]>\n<map/>`;
+    expect(parseXml(doc("<!-- it's a quote -->")).name).toBe('map');
+    expect(parseXml(doc('<!-- ] and > inside -->')).name).toBe('map');
+    expect(parseXml(doc("<?pi it's ] > ?>")).name).toBe('map');
+    expect(parseXml(doc('<!ENTITY x "a ] > b"> <!-- " -->')).name).toBe('map');
+    expect(() => parseXml(doc('<!-- never closed'))).toThrow(/unclosed DOCTYPE/);
+  });
+
+  it('keeps an attribute called __proto__ as an attribute', () => {
+    const el = parseXml('<a __proto__="x" b="1"/>');
+    expect(Object.keys(el.attrs)).toEqual(['__proto__', 'b']);
+    expect(el.attrs.__proto__).toBe('x');
+    expect(() => parseXml('<a __proto__="x" __proto__="y"/>')).toThrow(/attribute __proto__ repeated/);
+  });
 });
 
 describe('readTiledMap: the isometric fixture (JSON)', () => {
@@ -104,6 +128,7 @@ describe('readTiledMap: the isometric fixture (JSON)', () => {
 
   it('reads the map', () => {
     expect(map.file).toBe(fix('iso.tmj'));
+    expect(readTiledMap(relative(process.cwd(), fix('iso.tmj'))).file).toBe(fix('iso.tmj'));
     expect(map.format).toBe('json');
     expect([map.orientation, map.renderorder, map.infinite]).toEqual(['isometric', 'right-down', false]);
     expect([map.width, map.height, map.tilewidth, map.tileheight]).toEqual([4, 3, 32, 16]);
@@ -340,6 +365,8 @@ describe('readTiledMap: errors name the file', () => {
     expect(() => readTiledMap(xml)).toThrow(/inf\.tmx: .*turn off Infinite in Map Properties/);
     const chunked = write('chunk.tmx', smallXml('<data encoding="csv"><chunk x="0" y="0" width="2" height="1">1,2</chunk></data>'));
     expect(() => readTiledMap(chunked)).toThrow(/chunk\.tmx: layer "ground": .*turn off Infinite/);
+    const chunkedJson = write('chunk.tmj', smallJson({ chunks: [{ x: 0, y: 0, width: 2, height: 1, data: [1, 2] }] }));
+    expect(() => readTiledMap(chunkedJson)).toThrow(/chunk\.tmj: layer "ground": .*turn off Infinite/);
   });
 
   it('checks the tile data', () => {
@@ -376,5 +403,108 @@ describe('readTiledMap: errors name the file', () => {
     expect(() => readTiledMap(write('junk.tmj', 'junk'))).toThrow(/junk\.tmj: not a Tiled file/);
     expect(() => readTiledMap(write('cut.tmj', '{"type": "map",'))).toThrow(/cut\.tmj: invalid JSON/);
     expect(() => readTiledMap(join(scratch, 'missing.tmx'))).toThrow(/missing\.tmx: cannot read the map/);
+    expect(() => readTiledTileset(fix('iso.tmj'))).toThrow(/iso\.tmj: not a tileset \(its type is "map"\)/);
+  });
+
+  it('checks layers, their data and properties', () => {
+    const bad = (name: string, text: string, message: RegExp): void => {
+      expect(() => readTiledMap(write(name, text)), name).toThrow(message);
+    };
+    bad('enc.tmj', smallJson({ encoding: 'hex', data: '0102' }), /enc\.tmj: layer "ground": unknown tile data encoding "hex"/);
+    bad('b64list.tmj', smallJson({ encoding: 'base64', data: [1, 2] }), /b64list\.tmj: layer "ground": base64 "data" is not a string/);
+    bad('csvtext.tmj', smallJson({ data: '1,2' }), /csvtext\.tmj: layer "ground": "data" is not a list of gids/);
+    bad('kind.tmj', smallJson({ type: 'hexlayer' }), /kind\.tmj: layer "ground": unknown layer type "hexlayer"/);
+    bad('nodata.tmx', '<map width="2" height="1" tilewidth="32" tileheight="16"><layer name="ground" width="2" height="1"/></map>', /nodata\.tmx: layer "ground" has no <data>/);
+    bad('oldtiles.tmx', smallXml('<data><tile gid="1"/></data>'), /oldtiles\.tmx: layer "ground": 1 <tile> elements, expected 2/);
+    bad('int.tmj', smallJson({ data: [0, 0], properties: [{ name: 'n', type: 'int', value: '3' }] }), /int\.tmj: layer "ground", property "n": "3" is not a number/);
+    bad('bool.tmx', smallXml('<properties><property name="b" type="bool" value="1"/></properties><data encoding="csv">0,0</data>'), /bool\.tmx: layer "ground", property "b": "1" is not true or false/);
+    bad('float.tmx', smallXml('<properties><property name="f" type="float" value="much"/></properties><data encoding="csv">0,0</data>'), /float\.tmx: layer "ground", property "f": "much" is not a number/);
+    bad('noname.tmx', smallXml('<properties><property value="x"/></properties><data encoding="csv">0,0</data>'), /noname\.tmx: layer "ground": a property without a name/);
+    bad('visible.tmx', smallXml('<data encoding="csv">0,0</data>').replace('<layer', '<layer visible="yes"'), /visible\.tmx: layer "ground": visible="yes" is not 0 or 1/);
+    // A trailing comma after the last gid (as on Tiled's other CSV rows) is fine.
+    const trailing = readTiledMap(write('trailing.tmx', smallXml('<data encoding="csv">\n1,2,\n</data>')));
+    expect([...layer<TiledTileLayer>(trailing, 0).data]).toEqual([1, 2]);
+  });
+
+  it('refuses sizes, firstgids and tile ids that are not whole numbers', () => {
+    const bad = (name: string, text: string, message: RegExp): void => {
+      expect(() => readTiledMap(write(name, text)), name).toThrow(message);
+    };
+    bad('negw.tmj', smallJson({ width: -1, height: -2, data: [5, 6] }), /negw\.tmj: layer "ground": width is -1, expected a whole number of 0 or more/);
+    bad('fracw.tmj', smallJson({ width: 1.5, height: 2, data: [1, 2, 3] }), /fracw\.tmj: layer "ground": width is 1\.5/);
+    bad('negw.tmx', smallXml('<data encoding="csv">5</data>').replace('width="2" height="1">', 'width="-1" height="-1">'), /negw\.tmx: layer "ground": width is -1/);
+    bad('mapw.tmx', smallXml('<data encoding="csv">0,0</data>').replace('<map orientation="isometric" width="2"', '<map orientation="isometric" width="2.5"'), /mapw\.tmx: the map: width is 2\.5/);
+    bad('maph.tmj', smallJson({ data: [0, 0] }, { height: -1 }), /maph\.tmj: the map: height is -1/);
+    bad('gid0.tmj', smallJson({ data: [0, 0] }, { tilesets: [{ firstgid: 0, name: 't', tilewidth: 32, tileheight: 32, tilecount: 0, columns: 0 }] }), /gid0\.tmj: a tileset entry: firstgid is 0, expected a whole number of 1 or more/);
+    bad('gid0.tmx', smallXml('<data encoding="csv">0,0</data>').replace('<layer', '<tileset firstgid="0" name="t" tilewidth="32" tileheight="32"/><layer'), /gid0\.tmx: a tileset entry: firstgid is 0/);
+    expect(() => readTiledTileset(write('fracid.tsx', '<tileset name="t" tilewidth="16" tileheight="16" tilecount="1" columns="0"><tile id="0.5"/></tileset>')))
+      .toThrow(/fracid\.tsx: the tileset tile: id is 0\.5/);
+    expect(() => readTiledTileset(write('negid.tsj', JSON.stringify({ type: 'tileset', name: 't', tilewidth: 16, tileheight: 16, tiles: [{ id: -1 }] }))))
+      .toThrow(/negid\.tsj: the tileset tile: id is -1/);
+  });
+
+  it('stops decompressing tile data past the size the layer needs', () => {
+    // 4 MB of zeros packs into a few KB: a two-tile layer must not inflate all of it.
+    const zeros = Buffer.alloc(4 << 20);
+    const zlib = write('bomb.tmj', smallJson({ encoding: 'base64', compression: 'zlib', data: deflateSync(zeros).toString('base64') }));
+    expect(() => readTiledMap(zlib)).toThrow(/bomb\.tmj: layer "ground": more than 2 tiles in the zlib data, expected 2/);
+    const gzip = write('bomb.tmx', smallXml(`<data encoding="base64" compression="gzip">${gzipSync(zeros).toString('base64')}</data>`));
+    expect(() => readTiledMap(gzip)).toThrow(/bomb\.tmx: layer "ground": more than 2 tiles in the gzip data, expected 2/);
+    // Exactly one byte over is still told as a count of bytes, not a fraction of a tile.
+    const over = write('nine.tmx', smallXml(`<data encoding="base64" compression="zlib">${deflateSync(Buffer.alloc(9)).toString('base64')}</data>`));
+    expect(() => readTiledMap(over)).toThrow(/nine\.tmx: layer "ground": 9 bytes of tile data, not whole 4-byte gids \(expected 2 tiles\)/);
+    const five = write('five.tmj', smallJson({ encoding: 'base64', data: Buffer.alloc(5).toString('base64') }));
+    expect(() => readTiledMap(five)).toThrow(/five\.tmj: layer "ground": 5 bytes of tile data, not whole 4-byte gids \(expected 2 tiles\)/);
+  });
+});
+
+describe('readTiledMap: what the review hardened', () => {
+  it('keeps a property called __proto__, alike in both formats', () => {
+    const json = readTiledMap(write('proto.tmj', JSON.stringify({
+      type: 'map', width: 1, height: 1, tilewidth: 16, tileheight: 16,
+      properties: [
+        { name: '__proto__', type: 'string', value: 'x' },
+        { name: 'c', type: 'class', propertytype: 'C', value: JSON.parse('{"__proto__":1,"b":true}') as unknown },
+      ],
+    })));
+    const xml = readTiledMap(write('proto.tmx',
+      '<map width="1" height="1" tilewidth="16" tileheight="16"><properties><property name="__proto__" value="x"/>' +
+      '<property name="c" type="class" propertytype="C"><properties><property name="__proto__" type="int" value="1"/>' +
+      '<property name="b" type="bool" value="true"/></properties></property></properties></map>'));
+    expect(Object.keys(json.properties)).toEqual(['__proto__', 'c']);
+    expect(json.properties.__proto__).toBe('x');
+    expect(json.properties.c).toBe('{"__proto__":1,"b":true}');
+    expect(comparable(xml)).toEqual(comparable(json));
+    expect(xml.properties.c).toBe(json.properties.c);
+  });
+
+  it('works out columns and tile count like Tiled when a tileset leaves them out', () => {
+    // Tiled 1.8.2 (--export-tileset) gives columns 1, tile count 2 for a 35 x 71 image of 34 px
+    // tiles, margin 1, spacing 1, and columns 2, tile count 2 for a 70 x 35 one: Tiled takes the
+    // margin off once (top left), not on both sides.
+    const tall = readTiledTileset(write('tall.tsx',
+      '<tileset name="a" tilewidth="34" tileheight="34" spacing="1" margin="1"><image source="a.png" width="35" height="71"/></tileset>'));
+    expect([tall.columns, tall.tilecount]).toEqual([1, 2]);
+    const wide = readTiledTileset(write('wide.tsj', JSON.stringify({
+      type: 'tileset', name: 'b', tilewidth: 34, tileheight: 34, spacing: 1, margin: 1, image: 'b.png', imagewidth: 70, imageheight: 35,
+    })));
+    expect([wide.columns, wide.tilecount]).toEqual([2, 2]);
+  });
+
+  it('reads polygons, polylines and files with a byte order mark alike in both formats', () => {
+    const tmx = '﻿<?xml version="1.0" encoding="UTF-8"?>\n<map orientation="orthogonal" width="1" height="1" tilewidth="16" tileheight="16">' +
+      '<objectgroup id="1" name="shapes"><object id="1" x="1" y="2"><polygon points="0,0 4,0 4,4"/></object>' +
+      '<object id="2" type="road" x="3" y="4"><polyline points="0,0 8,8"/></object></objectgroup></map>';
+    const tmj = '﻿' + JSON.stringify({
+      type: 'map', orientation: 'orthogonal', width: 1, height: 1, tilewidth: 16, tileheight: 16,
+      layers: [{ type: 'objectgroup', id: 1, name: 'shapes', objects: [
+        { id: 1, name: '', type: '', x: 1, y: 2, width: 0, height: 0, rotation: 0, polygon: [{ x: 0, y: 0 }, { x: 4, y: 0 }, { x: 4, y: 4 }] },
+        { id: 2, name: '', type: 'road', x: 3, y: 4, width: 0, height: 0, rotation: 0, polyline: [{ x: 0, y: 0 }, { x: 8, y: 8 }] },
+      ] }],
+    });
+    const xml = readTiledMap(write('shapes.tmx', tmx));
+    const json = readTiledMap(write('shapes.tmj', tmj));
+    expect(comparable(xml)).toEqual(comparable(json));
+    expect(layer<TiledObjectLayer>(json, 0).objects.map((o) => o.shape)).toEqual(['polygon', 'polyline']);
   });
 });
