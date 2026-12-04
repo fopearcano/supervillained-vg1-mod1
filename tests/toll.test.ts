@@ -211,6 +211,10 @@ describe('only a store in the view (storesInView)', () => {
     const past = right(108 - T.VIEW_INSET + 0.5);
     expect(gridToScreen(inside.x, inside.y).x - s.x).toBeCloseTo(108 - T.VIEW_INSET, 9);
     expect(storesInView([inside, past], view)).toEqual([inside]);
+    // The same at the left edge (the review: a left bound dropped or off by the inset is caught).
+    const left = (px: number) => right(-px);
+    expect(gridToScreen(left(108 - T.VIEW_INSET).x, left(108 - T.VIEW_INSET).y).x - s.x).toBeCloseTo(-(108 - T.VIEW_INSET), 9);
+    expect(storesInView([left(108 - T.VIEW_INSET + 0.5), left(108 - T.VIEW_INSET)], view)).toEqual([left(108 - T.VIEW_INSET)]);
     // Below (gx + 1, gy + 1 is 16 px down) and above, and the order kept.
     const down = (px: number) => ({ x: c.x + px / 16, y: c.y + px / 16 });
     const low = down(200 - T.VIEW_INSET - 1);
@@ -218,6 +222,11 @@ describe('only a store in the view (storesInView)', () => {
     const high = down(-(200 - T.VIEW_INSET - 1));
     const higher = down(-(200 - T.VIEW_INSET + 1));
     expect(storesInView([high, lower, c, higher, low], view)).toEqual([high, c, low]);
+    // Exactly at the inset above and below: kept; half a pixel past it: not (the edges included).
+    const top = down(-(200 - T.VIEW_INSET));
+    const bottom = down(200 - T.VIEW_INSET);
+    expect(gridToScreen(bottom.x, bottom.y).y - s.y).toBeCloseTo(200 - T.VIEW_INSET, 9);
+    expect(storesInView([down(-(200 - T.VIEW_INSET + 0.5)), top, bottom, down(200 - T.VIEW_INSET + 0.5)], view)).toEqual([top, bottom]);
     expect(storesInView([], view)).toEqual([]);
   });
 

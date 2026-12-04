@@ -2078,14 +2078,13 @@ async function tollChecks(page) {
     else await jackRush('windup');
   }
   check(!!gate && gate.waited, `7.9: the toll waits while Jack's run-up is under way, 30 steps by a spare store, and sets off once it is over (placing ${gate && gate.n})`);
+  // Jack held off for the rest ('ready', his clock stopped), even if the check above failed with
+  // him held in his run-up: only the tolls here (the review). The control's toll ends first.
+  await jackRush('ready');
+  await until((x) => x.phase === 'ready', 400);
   // Two tolls, then none although stores are still spare. His home has one store in reach; the
   // second toll comes once he has chased Zampanò elsewhere: here he is put by another spare store.
   await away();
-  await ev((S) => {
-    const { cb } = eval(S);
-    // Jack held off for the rest: only the tolls here.
-    cb.foes.find((a) => a.label === 'errand79-0').foe.rush.t = 1e9;
-  }, S);
   for (let n = 0; n < 60 && (await state()).taken < 2; n++) {
     if (!(await byStore(n))) break;
     const go = await until((x) => x.phase === 'go', 36);
