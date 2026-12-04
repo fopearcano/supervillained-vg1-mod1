@@ -41,7 +41,7 @@ bishop no longer share `legate`.
 
 ## The Professor (Alex Bearder) and the dog bed
 
-- **`Barbero_8_Directions_3x.zip`** (repo root): the Professor, Alex Bearder, in his modern clothes
+- **`Barbero_8_Directions_3x.zip`** (in `zips/`): the Professor, Alex Bearder, in his modern clothes
   (grey hair, glasses, teal blazer, blue shirt, ochre trousers), eight real directions, five
   actions: **idle 2** (eyes open 1600 ms, a 120 ms blink), **walk 4** (9 fps), **run 4** (13 fps),
   **talk 2** (8 fps: the cast's `bark` slot, the dialogue gesture, no sound), **hurt 2** (10 fps).
@@ -56,7 +56,7 @@ bishop no longer share `legate`.
   the dog) in 1.2, 1.5 and 8.2. His dialogue face `professor/professorFace.png` (40 × 40, the size
   of the cast's portraits) is cut from his front idle frame (pixels 40..80 × 14..54, unchanged); the
   aside cards show it at scale 2. The zip's Godot files, viewer, previews and QA report stay in it.
-- **`Barbero_Medieval_8_Directions_Game.zip`** (repo root): the Professor in medieval dress, eight
+- **`Barbero_Medieval_8_Directions_Game.zip`** (in `zips/`): the Professor in medieval dress, eight
   directions, seven actions (idle 4, walk 8, run 8, sit 4, talk 4, eat 4, drink), for a possible
   appearance in the dream. **Not integrated**: the owner has not decided whether he
   appears in the dream (`docs/BACKLOG.md`).
@@ -92,7 +92,7 @@ The game ships only the latest delivered art (in `public/sprites/`): the armoure
 animations (the knight) and the Zampanò animation integration (plain Zampanò) over sprite update 2
 (the rag cross), the Sbrimbrulòn normal and armoured animations, and update 1 (the rest of the
 cast). The art
-each delivery replaced is kept in `art-archive/` (not bundled). The zips are kept at the repo root
+each delivery replaced is kept in `art-archive/` (not bundled). The zips are kept in `zips/`
 as delivered (`Supervillained_VG1_Zampano_Animation_Integration.zip` has a labelled chart of every
 action in `preview/actions.png` and the motion in `preview/animations.gif`;
 `Supervillained_VG1_Armoured_Zampano_Animations.zip` has the knight's 256 px source sheets in

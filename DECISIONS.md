@@ -412,7 +412,7 @@ longer bullied in the Green Zone.
 
 ## Sprite update 1: delivered character art, the old art kept
 
-`Supervillained-vg1-sprite-update-1.zip` (uploaded to main, kept at the repo root as delivered)
+`Supervillained-vg1-sprite-update-1.zip` (uploaded to main, kept as delivered, now in `zips/`)
 brings sheets for Zampanò (new run), Bagnaskiz, Sbrimbrulon, Jack, Watson and Confusione, a
 `tired` animation for Zampanò and a RUN icon. Wired as its README asks (sheets in
 `public/sprites/`, `sheet:` in the manifest), with these choices:
@@ -536,7 +536,7 @@ exactly.
 
 ## Sprite update 2: the complete Zampanò, a third art version
 
-`Supervillained-vg1-sprite-update-2.zip` (uploaded to main, kept at the repo root) brings the
+`Supervillained-vg1-sprite-update-2.zip` (uploaded to main, kept as delivered, now in `zips/`) brings the
 complete new Zampanò and, for the first time, his two dream costumes as sheets (rag cross,
 armour), each with a tired sheet. Its other six files are byte-identical to update 1. Its README
 mentions source changes made on Codex's local copy; they were not delivered, so the integration is
@@ -863,7 +863,7 @@ save migration in [`docs/STORY-SOURCES.md`](docs/STORY-SOURCES.md).
   `..._Armoured_8_Directions.zip` (Bagnaskiz plain and in Byzantine armour, the twelve dog actions
   in eight real directions) and the pixel cast (`Supervillained_Pixel_Game_Integration.zip`, with
   `..._Animals.zip` and `..._Humans.zip` for single frames, source grids and previews): 24 new or
-  refreshed character sheets. The zips are kept at the repo root as delivered.
+  refreshed character sheets. The zips are kept as delivered (now in `zips/`).
 - **How it went in.** Neither installer was run (`apply_to_game.py`, the Bagnaskiz rebuild
   scripts). The cast's `INTEGRATION.patch`, made against this branch's previous commit, was read in
   full (code only: manifest, placeholder fallbacks, cast keys in the chapters, speaking gestures,

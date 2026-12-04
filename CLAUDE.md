@@ -18,7 +18,7 @@ and save migration: `docs/STORY-SOURCES.md`); it wins over the PDFs where they d
 
 Decisions/deviations: `DECISIONS.md`. Sprite replacement: `ASSETS.md`. Delivered art goes in
 `public/sprites/` and the game ships only the latest art; the art it replaces moves to
-`art-archive/` (kept, not bundled).
+`art-archive/` (kept, not bundled). The delivered zips are kept as delivered in `zips/`.
 
 ## Commands
 

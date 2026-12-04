@@ -35,7 +35,7 @@ Found by reading the code; each one is reproducible as described.
    `combat.raiseShield`).
 2. **Mini-games** are a side problem for now (item 1.1 above included).
 3. **The Professor in the dream?** The owner has not decided whether the Professor (Alex Bearder)
-   appears in the dream. If he does, `Barbero_Medieval_8_Directions_Game.zip` (repo root: him in
+   appears in the dream. If he does, `Barbero_Medieval_8_Directions_Game.zip` (in `zips/`: him in
    medieval dress, eight directions, seven actions: idle, walk, run, sit, talk, eat, drink) is ready to integrate like his modern delivery
    (`professorCharacter.ts`, `ASSETS.md`); until then it stays out of the game.
 
