@@ -1586,7 +1586,7 @@ async function tollChecks(page) {
   const ev = (fn, arg) => page.evaluate(fn, arg);
   const steps = (n) => ev((n) => window.__sv.step(n), n);
   // The numbers the checks read (config/combat.ts COMBAT.TOLL; the eat clip lasts 0.88 s).
-  const TOLL = { STAND: 0.6, TARGET_MIN: 2.5, SEEN: 4.6, COOLDOWN: 8, FIRST: 3, RATE: (2 * 0.88) / 1.5 };
+  const TOLL = { MIN: 2.4, RANGE: 6, REACH: 5, STAND: 0.6, TARGET_MIN: 2.5, SEEN: 4.6, COOLDOWN: 8, FIRST: 3, RATE: (2 * 0.88) / 1.5 };
   /** The walk under way (unwrapped), its fight and the toll-taking foe, read in the page. */
   const S = `(() => {
     const s = window.__sv.top();
@@ -1635,28 +1635,121 @@ async function tollChecks(page) {
     }
     return null;
   };
-  /** Zampanò `r` tiles from Bagnaskiz on open ground, at the first of 16 bearings that sets him off (his clock run down). */
-  const setOff = async (r = 3.6) => {
-    for (let k = 0; k < 16; k++) {
+  /** As `until`, with a trace of each change of phase (and his feet every 30 steps), for a failure's message. */
+  const traced = async (ok, n = 200) => {
+    const log = [];
+    let last = '';
+    for (let k = 0; k < n; k++) {
+      const st = await state();
+      if (!st) break;
+      const f = (q) => `${q.x.toFixed(1)},${q.y.toFixed(1)}`;
+      if (st.phase !== last || k % 30 === 0) log.push(`${k}:${st.phase} t${st.t.toFixed(2)} at ${f(st.foe)} stand ${f(st.stand)} store ${f(st.target)} p ${f(st.p)} ${st.anim}`);
+      last = st.phase;
+      if (ok(st)) return { st, log: log.join(' | ') };
+      await steps(1);
+    }
+    return { st: null, log: log.join(' | ') };
+  };
+  /**
+   * Zampanò placed so that Bagnaskiz sets off (his clock run down): round a spare store (the
+   * nearest his home first), inside the fight's leash, the store on screen; Bagnaskiz at his home,
+   * where he stood when this was called, or two tiles from the store, at a toll's distance from
+   * Zampanò (he is put back there each time: he chases Zampanò meanwhile).
+   */
+  let lastWhy = '';
+  const setOff = async () => {
+    // A toll already under way: that one (its take over first, if he is taking).
+    const now = await state();
+    if (now && now.phase === 'go') return now;
+    if (now && now.phase === 'take') await until((st) => st.phase === 'ready', 200);
+    const spots = await ev(
+      ([S, T]) => {
+        const { s, cb, w } = eval(S);
+        const map = s.world.map;
+        const h = cb.snapshots.find((x) => x.actor === w).at;
+        const leash = cb.def.leash ?? Infinity;
+        const open = (x, y) => map.isWalkable(Math.floor(x), Math.floor(y)) && !map.circleBlocked(x, y, 0.4);
+        const out = [];
+        const stores = cb.tollStores
+          .spare()
+          .filter((q) => Math.hypot(q.x - h.x, q.y - h.y) < leash + T.SEEN)
+          .sort((a, b) => Math.hypot(a.x - h.x, a.y - h.y) - Math.hypot(b.x - h.x, b.y - h.y));
+        for (const q of stores) {
+          // Where Bagnaskiz may stand: his home, where he is, or two tiles from the store.
+          const ats = [{ x: h.x, y: h.y }, { x: w.gx, y: w.gy }];
+          for (let b = 0; b < 8; b++) ats.push({ x: q.x + Math.cos((b / 8) * Math.PI * 2) * 2, y: q.y + Math.sin((b / 8) * Math.PI * 2) * 2 });
+          for (const r of [3, 3.6, 2.8, 4.2]) {
+            for (let k = 0; k < 16; k++) {
+              const ang = (k / 16) * Math.PI * 2;
+              const x = q.x + Math.cos(ang) * r;
+              const y = q.y + Math.sin(ang) * r;
+              if (Math.hypot(x - h.x, y - h.y) >= leash - 0.3 || !open(x, y)) continue;
+              const at = ats.find((a) => {
+                const d = Math.hypot(x - a.x, y - a.y);
+                return Math.hypot(q.x - a.x, q.y - a.y) <= T.REACH - 0.1 && d >= T.MIN + 0.2 && d <= T.RANGE - 0.3 && open(a.x, a.y);
+              });
+              if (at) out.push({ at, q: { x: q.x, y: q.y }, x, y });
+            }
+          }
+        }
+        return out;
+      },
+      [S, TOLL],
+    );
+    for (const spot of spots) {
       const placed = await ev(
-        ([S, k, r]) => {
+        ([S, spot]) => {
           const { s, w, p } = eval(S);
-          const map = s.world.map;
-          const ang = (k / 16) * Math.PI * 2;
-          const x = w.gx + Math.cos(ang) * r;
-          const y = w.gy + Math.sin(ang) * r;
-          if (!map.isWalkable(Math.floor(x), Math.floor(y)) || map.circleBlocked(x, y, 0.4)) return false;
-          if (w.foe.toll.phase === 'ready') w.foe.toll.t = 0;
-          p.setPosition(x, y);
+          if (w.foe.toll.phase !== 'ready') return false;
+          const was = { x: p.gx, y: p.gy };
+          p.setPosition(spot.x, spot.y);
           s.world.snapCamera();
+          // Only a store on screen sets him off (storesInView): the view is narrow upright.
+          const v = s.world.camera.viewRect();
+          const sx = (spot.q.x - spot.q.y) * 16;
+          const sy = (spot.q.x + spot.q.y) * 8;
+          if (sx < v.x + 24 || sx > v.x + v.w - 24 || sy < v.y + 24 || sy > v.y + v.h - 24) {
+            p.setPosition(was.x, was.y);
+            s.world.snapCamera();
+            return false;
+          }
+          w.foe.toll.t = 0;
+          w.setPosition(spot.at.x, spot.at.y);
           return true;
         },
-        [S, k, r],
+        [S, spot],
       );
       if (!placed) continue;
       const go = await until((st) => st.phase === 'go', 36);
       if (go) return go;
     }
+    // Why not (for the failure's message): the first spot again, one step, the gate's inputs.
+    if (spots.length) {
+      const spot = spots[0];
+      lastWhy = await ev(
+        ([S, spot]) => {
+          const { s, cb, w, p } = eval(S);
+          w.foe.toll.t = 0;
+          w.setPosition(spot.at.x, spot.at.y);
+          p.setPosition(spot.x, spot.y);
+          s.world.snapCamera();
+          const v = s.world.camera.viewRect();
+          const spare = cb.tollStores.spare();
+          const inView = spare.filter((q) => {
+            const sx = (q.x - q.y) * 16;
+            const sy = (q.x + q.y) * 8;
+            return sx >= v.x + 18 && sx <= v.x + v.w - 18 && sy >= v.y + 18 && sy <= v.y + v.h - 18;
+          });
+          const h = cb.snapshots.find((x) => x.actor === w).at;
+          const f = w.foe;
+          const others = cb.foes.filter((a) => a !== w).map((a) => `${a.label}:${a.foe.routed ? 'R' : ''}${a.foe.rush ? a.foe.rush.phase : ''}${a.foe.trick ? a.foe.trick.phase : ''}`);
+          return JSON.stringify({ phase: f.toll.phase, t: f.toll.t, stun: f.stun, windup: f.windup, routed: f.routed, d: Math.hypot(p.gx - w.gx, p.gy - w.gy).toFixed(2), leash: cb.def.leash, pHome: Math.hypot(p.gx - h.x, p.gy - h.y).toFixed(2), spare: spare.length, inView: inView.length, view: v, taken: cb.tollsTaken, ctrl: p.controllable, health: cb.health, others, active: !!s.state });
+        },
+        [S, spot],
+      );
+      await steps(1);
+      lastWhy += ' -> ' + (await ev((S) => { const { w } = eval(S); return `${w.foe.toll.phase} t${w.foe.toll.t.toFixed(2)} stun${w.foe.stun.toFixed(2)}`; }, S));
+    } else lastWhy = 'no spot';
     return null;
   };
   /** Zampanò far off (Bagnaskiz goes home), his swing held off, the toll's clock run down. */
@@ -1762,7 +1855,8 @@ async function tollChecks(page) {
   // (b) A bark in the take stops it: the store stays.
   await away();
   st = await setOff();
-  let take = st && (await until((x) => x.phase === 'take', 200));
+  let tr = st ? await traced((x) => x.phase === 'take', 200) : { st: null, log: `no set-off: ${lastWhy}` };
+  let take = tr.st;
   if (take) {
     await barkAt();
     await steps(2);
@@ -1771,7 +1865,7 @@ async function tollChecks(page) {
       st.phase === 'ready' && Math.abs(st.t - TOLL.COOLDOWN) < 0.1 && st.taken === take.taken && st.remaining === take.remaining && st.anim !== 'eat',
       `6.1: a bark in the take stops him (${st.phase}, wait ${st.t.toFixed(2)}): no store taken (${st.taken}, ${st.remaining}/${take.remaining}), the paw off (${st.anim})`,
     );
-  } else check(false, '6.1: a second toll reaches the take');
+  } else check(false, `6.1: a second toll reaches the take (${tr.log})`);
 
   // (c) Zampanò on the store first: foiled, and the store is his.
   await away();
@@ -1790,7 +1884,8 @@ async function tollChecks(page) {
   // (d) Knocked down in the take: the paw off, the store kept, the toll's count kept, his clock back to FIRST.
   await away();
   st = await setOff();
-  take = st && (await until((x) => x.phase === 'take' && x.anim === 'eat', 200));
+  tr = st ? await traced((x) => x.phase === 'take' && x.anim === 'eat', 200) : { st: null, log: `no set-off: ${lastWhy}` };
+  take = tr.st;
   if (take) {
     await ev((S) => eval(S).c.combat.onKnockedDown(), S);
     await steps(2);
@@ -1799,12 +1894,13 @@ async function tollChecks(page) {
       st.anim !== 'eat' && st.rate === 1 && st.remaining === take.remaining && st.taken === take.taken && st.phase === 'ready' && st.t > TOLL.FIRST - 0.1,
       `6.1: knocked down in the take: the paw off (${st.anim} x${st.rate}), the store kept (${st.remaining}/${take.remaining}), tolls kept (${st.taken}), clock ${st.t.toFixed(2)}`,
     );
-  } else check(false, '6.1: a fourth toll reaches the take');
+  } else check(false, `6.1: a fourth toll reaches the take (${tr.log})`);
 
   // (e) Routed in the take: he runs, the store stays, his own line.
   await away();
   st = await setOff();
-  take = st && (await until((x) => x.phase === 'take', 200));
+  tr = st ? await traced((x) => x.phase === 'take', 200) : { st: null, log: `no set-off: ${lastWhy}` };
+  take = tr.st;
   if (take) {
     await ev((S) => {
       eval(S).w.foe.hp = 0.5;
@@ -1816,7 +1912,7 @@ async function tollChecks(page) {
       st.routed && st.anim !== 'eat' && st.remaining === take.remaining && st.said.some((x) => x.text === 'SEE YOU AT THE BOWL.' && x.color === '#a77bff'),
       `6.1: routed in the take: he runs (${st.routed}, ${st.anim}), the store stays (${st.remaining}/${take.remaining}), "SEE YOU AT THE BOWL."`,
     );
-  } else check(false, '6.1: a fifth toll reaches the take');
+  } else check(false, `6.1: a fifth toll reaches the take (${tr.log})`);
   await steps(120);
 
   // (f) 2.2: two spare alms, one toll; then none, however long he stays near.
@@ -1888,7 +1984,7 @@ async function tollChecks(page) {
       await steps(1);
     }
   }
-  check(held, "7.9: Jack's run-up waits while the toll is under way");
+  check(held, `7.9: Jack's run-up waits while the toll is under way${st ? '' : ` (no set-off: ${lastWhy})`}`);
   /** The `n`-th way to set him by a spare store (he 1.5 off it, Zampanò 3.2 off it, within the leash): false when there is none. */
   const byStore = (n) =>
     ev(
