@@ -904,6 +904,36 @@
    "PILOT_CLEAR": 1,
    "PILOT_COST": 30
   },
+  "TOLL": {
+   "MIN": 2.4,
+   "RANGE": 6,
+   "REACH": 5,
+   "TARGET_MIN": 2.5,
+   "SEEN": 4.6,
+   "STAND": 0.6,
+   "TURNS": [
+    0,
+    0.79,
+    -0.79,
+    1.57,
+    -1.57,
+    2.36,
+    -2.36,
+    3.14
+   ],
+   "SPEED": 3.2,
+   "SLACK": 0.5,
+   "TAKE": 1.5,
+   "BITES": 2,
+   "SPOT_SLACK": 0.35,
+   "FIRST": 3,
+   "COOLDOWN": 8,
+   "AGAIN": 4,
+   "RETRY": 0.25,
+   "TAKES": 2,
+   "KEEP": 1,
+   "PILOT_RANGE": 8
+  },
   "PILOT": {
    "STRIKE_EVERY": 0.42,
    "CLOSE": 0.95,

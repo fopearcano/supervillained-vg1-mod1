@@ -68,13 +68,15 @@ export function trickSpot(map: GameMap, from: Point, p: Point, stores: readonly 
 
 /**
  * Another foe of the fight (not `self`, not routed) is already making his move: a cut-off's
- * run-up or run (systems/combat/cutOff.ts), or a trick's trot or squat. One bully move at a time.
+ * run-up or run (systems/combat/cutOff.ts), a trick's trot or squat, or a toll's trot or take
+ * (toll.ts). One bully move at a time.
  */
 export function othersBusy(foes: Iterable<Foe | null | undefined>, self: Foe): boolean {
   for (const f of foes) {
     if (!f || f === self || f.routed) continue;
     if (f.rush && (f.rush.phase === 'windup' || f.rush.phase === 'run')) return true;
     if (f.trick && (f.trick.phase === 'go' || f.trick.phase === 'squat')) return true;
+    if (f.toll && (f.toll.phase === 'go' || f.toll.phase === 'take')) return true;
   }
   return false;
 }

@@ -176,6 +176,51 @@ export const COMBAT = {
     PILOT_CLEAR: 1,
     PILOT_COST: 30,
   },
+  /**
+   * Bagnaskiz's toll (systems/combat/toll.ts): a foe marked `toll` in a fight (the dream errands
+   * 2.2, 3.2, 5.2, 6.1 and 7.9) breaks off, trots to a store near him (a violet ring round it, a
+   * tether from his feet) and puts his paw over it (the ring fills). A bark or a blow before it is
+   * full, a shove off his spot or that store taken first stops him; otherwise the store is gone, not
+   * counted. Only spare stores, at most TAKES a walk. Never a heart, a meter or a flag. The same at
+   * every OPTIONS > DIFFICULTY level.
+   */
+  TOLL: {
+    /** A toll starts only this far from him: just out of a bark's reach (BARK.RADIUS 2.3), as TRICK.MIN. */
+    MIN: 2.4,
+    /** ...and only this near (over FOE.CHASE_RADIUS: he leaves his patch for a store; the leash still holds). */
+    RANGE: 6,
+    /** Only stores within this of his feet... */
+    REACH: 5,
+    /** ...not one Zampanò is about to take (over STORY.PICKUP_RADIUS 0.7)... */
+    TARGET_MIN: 2.5,
+    /** ...and on screen (as TRICK.SEEN: inside the 108 px half-view with the camera on Zampanò). */
+    SEEN: 4.6,
+    /** Where he stands, from the store (tiles): his paws over it. */
+    STAND: 0.6,
+    /** Bearings tried for the stand (radians from screen-up: behind the store first, then the sides, below last). */
+    TURNS: [0, 0.79, -0.79, 1.57, -1.57, 2.36, -2.36, 3.14],
+    /** His trot (tiles/s): faster than his chase, slower than Zampanò walks (PLAYER.WALK_SPEED 4.4). */
+    SPEED: 3.2,
+    /** Seconds to spare over the way at SPEED before the trot gives up. */
+    SLACK: 0.5,
+    /** The take (s): the time to bark, strike or get there first. His eat clip plays BITES times in it. */
+    TAKE: 1.5,
+    BITES: 2,
+    /** Shoved farther than this off his spot during the take (a shield bash): stopped. */
+    SPOT_SLACK: 0.35,
+    /** Seconds before his first toll; after one stopped or foiled; after one taken or given up. */
+    FIRST: 3,
+    COOLDOWN: 8,
+    AGAIN: 4,
+    /** No store to take: he looks again after this long (only then). */
+    RETRY: 0.25,
+    /** Stores he may take in one walk (a knockdown does not give them back)... */
+    TAKES: 2,
+    /** ...and only while more than KEEP spare stores are left over the quota. */
+    KEEP: 1,
+    /** Autopilot: it goes for a toll it saw this near. */
+    PILOT_RANGE: 8,
+  },
   /** Autopilot: how often it swings, how close it goes, how often it raises the shield in time (× skill). */
   PILOT: { STRIKE_EVERY: 0.42, CLOSE: 0.95, GUARD_REACT: 0.9 },
 } as const;
