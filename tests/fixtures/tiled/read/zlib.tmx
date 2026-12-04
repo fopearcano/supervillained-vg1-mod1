@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<map version="1.8" tiledversion="1.8.2" orientation="isometric" renderorder="right-down" width="4" height="3" tilewidth="32" tileheight="16" infinite="0" nextlayerid="2" nextobjectid="1">
+ <tileset firstgid="1" source="tilesets/grid.tsx"/>
+ <layer id="1" name="ground" width="4" height="3">
+  <data encoding="base64" compression="zlib">
+   eJwNybERACAIwMCgKI7hKI7G6Kb4IpcAhqZSS1ulo4D2P/81+Q3wAQs=
+  </data>
+ </layer>
+</map>

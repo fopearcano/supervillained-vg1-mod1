@@ -2777,3 +2777,30 @@ blind Doge, and `Constantinople_1204_Objects.zip`, to be used as the plunder of 
   only, no quotation.
 - **The landmarks zip** (`Supervillained_Mod1_Semantic_Exit_Landmarks_Implementation`) was already
   in the game (procedural thresholds; it carries no art files).
+
+## The maps in Tiled: an export and an import (the owner)
+
+The owner asked for every level's map and its art in a form to work on in Tiled, and for the edits
+to come back into the game. `npm run tiled:export` and `npm run tiled:import` (docs/TILED.md).
+
+- **Tiled's own format, the game's own projection**: isometric 32 x 16 maps (.tmj) are exactly the
+  game's grid, so no conversion of positions. The art is the delivered atlases re-cut into Tiled
+  grid tilesets (one frame per cell, anchors lined up, the tileset's offset placing them as the
+  game does), both banks with the same tile ids; what a tile means is in its properties, so the
+  importer does not depend on tile order, layers or which zone's tiles were used.
+- **The sources stay the truth**: the maps stay ASCII rows in TypeScript (the legend, the tests and
+  the scripts read them); the import writes rows back into the exact `rows` value it found with
+  Vite's TypeScript parser (oxc, already the build's), and splices floor designs into both art
+  manifests without reformatting them. Generated rows become literal when their map is edited.
+- **Safe by default**: every check runs before anything is written, and one error writes nothing;
+  an edit over a newer change in the repository is refused unless forced; repainted art is staged,
+  not written into the delivered atlases (art delivery stays by hand, ASSETS.md).
+- **No new dependency**: the PNG, ZIP, XML and Tiled readers are small modules in `scripts/tiled/`
+  on Node's built-ins (zlib), development only; the game ships nothing of it. Tiled itself is the
+  editor's, not a project dependency.
+- **The floor designs' edges**: delivered designs follow one rule (a tile's edge mask marks the
+  neighbours with another material or none, 100% of the entries); the import applies it to edited
+  designs when the zone has the frame, so an editor paints materials and the borders follow.
+- **The Green Zone** is exported like every map (the owner asked for all of them); an edit to it
+  is reported as a change to 1.0 (CLAUDE.md keeps 1.0 as it is unless the owner changes it).
+

@@ -50,6 +50,8 @@ npm run playtest -- --from 3.1 --to 3.4          # one level (with its action ti
 npm run lock -- check   # the locks of BLUEPRINT.md: playtest, save and pixel output identical to docs/baselines/
 npm run lock -- check pixels --only title,gz-walk # some captures only (scripts/lockCaptures.mjs)
 npm run lock -- prove   # the harness itself: two runs byte-identical;  npm run lock -- record  rewrites the baselines
+npm run tiled:export # every map as a Tiled isometric map + the environment art as tilesets -> tiled-export/ (folder + zip)
+npm run tiled:import -- <zip or folder> [--dry-run]  # the maps edited in Tiled back into the sources + floor designs (docs/TILED.md)
 npm run android:apk  # web build + cap sync + Gradle debug APK (needs JDK 21 + Android SDK 36)
 npm run android:apk:greenzone  # the test edition's debug APK (its own app: id ...supervillained.greenzone)
 npm run android:release:greenzone  # the same shrunk with R8 (apk/release/SUPERVILLAINED-greenzone-release.apk)
@@ -265,6 +267,12 @@ server, which reloads the page on every change and breaks the run.
   (`npm test` checks the list), then `npm run smoke:greenzone` (it serves the built edition with a
   server that answers 404 for a missing file: Vite's own dev and preview servers answer index.html
   with a 200, so a missing file goes unseen there).
+- **Maps edited in Tiled** (the owner's or an artist's edits): `npm run tiled:import -- <zip> --dry-run`,
+  read `tiled-import/REPORT.md`, then without `--dry-run`; it writes the rows into the map sources and
+  the floor designs into both art manifests, refuses a broken map (start, markers, unknown tiles),
+  stages repainted tiles in `tiled-import/art/`. Then the checks the report lists (smoke for the
+  map's scenes, playtest for its levels). A new package for the editor: `npm run tiled:export`.
+  `docs/TILED.md`; the tools are `scripts/tiled/` (development only).
 - **Art, animations, sounds, music**: `ASSETS.md` (the manifest in `src/core/assets/manifest.ts`, never
   game logic). Run `npm test` (sprite tests), `npm run screens`, and look at the PNGs.
 - **Settings**: add the field to `Settings` in `core/state/settings.ts` with a default in

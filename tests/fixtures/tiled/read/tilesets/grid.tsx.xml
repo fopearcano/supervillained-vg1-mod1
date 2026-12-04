@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tileset version="1.8" tiledversion="1.8.2" name="grid" tilewidth="32" tileheight="32" spacing="2" margin="1" tilecount="8" columns="4">
+ <tileoffset x="0" y="8"/>
+ <properties>
+  <property name="bank" value="ink"/>
+ </properties>
+ <image source="../img/grid.png" width="136" height="68"/>
+ <tile id="0">
+  <properties>
+   <property name="kind" value="grass"/>
+   <property name="walk" type="bool" value="true"/>
+  </properties>
+ </tile>
+ <tile id="5" type="wall">
+  <properties>
+   <property name="cost" type="float" value="0.25"/>
+   <property name="height" type="int" value="2"/>
+   <property name="tint" type="color" value="#ff804020"/>
+  </properties>
+ </tile>
+</tileset>

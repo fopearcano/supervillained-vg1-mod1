@@ -17,3 +17,7 @@ android/app/src/main/assets/public/
 
 # The Green Zone test edition's public dir (vite --mode greenzone rewrites it)
 .greenzone-public/
+
+# The Tiled package (npm run tiled:export) and the importer's output
+/tiled-export/
+/tiled-import/
