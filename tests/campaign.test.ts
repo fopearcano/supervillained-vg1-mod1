@@ -142,7 +142,8 @@ describe('VG1 campaign data', () => {
     expect(CHAPTER_TITLES[7]).toBe('Back to the Greenzone');
   });
 
-  it("every scene's card fits a narrow phone upright: at most 32 lines of 24 letters (216 px wide), above TAP TO CONTINUE", () => {
+  it("no scene's card is longer than the longest the layout is checked with: 32 lines of 24 letters (216 px wide)", () => {
+    // (Upright, a card that long still runs under TAP TO CONTINUE on a short phone: docs/BACKLOG.md.)
     // The card's own greedy word wrap (core/render/text/pixelText.ts, layoutLines) at w - 20 px.
     const lines = (text: string, max: number): number => {
       let n = 1;

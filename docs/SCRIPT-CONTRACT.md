@@ -124,7 +124,7 @@ The dev server serves unminified ES modules, so `constructor.name` is the class 
 | MiniGameStep **private** (module-private) | smoke:43, 813, 829; captures:80 | story/minigames/miniGame.ts:41 |
 | LetterGame | smoke:804, 829, 833-855 | story/minigames/words.ts:173 |
 | RumourGame (extends the module-private WordGame, words.ts:115) | smoke:860-876 | words.ts:294 |
-| BridgeGame (added with the flying bridge, 7.7), by `constructor.name` and as the `metrics.minis` entry `BridgeGame:won` | smoke:2219-2256 (`keys`) | story/minigames/bridge.ts:33 |
+| BridgeGame (added with the flying bridge, 7.7), by `constructor.name` and as the `metrics.minis` entry `BridgeGame:won` | smoke:2219-2256 (`keys`) | story/minigames/bridge.ts:46 |
 | all seven mini-games, through `metrics.minis` entries `<ClassName>:<won or lost>`, printed in the playtest report with `Game` removed: RhythmGame, LetterGame, RumourGame, LaddersGame, TugGame, BoatGame, BridgeGame | playtest:116; smoke:829 | miniGame.ts:61; rhythm.ts:34; words.ts:173, 294; action.ts:40, 262, 328 |
 
 Notes. Scripts read a step's kind as `debugState().step`, which is `current.constructor.name` (storyScene.ts:524). For a walk resumed after a cut-in it is the wrapper's name, `ResumeStep`. The scripts that need the walk itself unwrap `.inner` (playtest:70-71, smoke:707-708, captures:51-52). Renaming any of the seven mini-game classes changes the playtest report, so the playtest lock fails. For each sub-level, the smoke also prints every step kind it saw (smoke:922, 937-941), including `Object` for literal steps such as `call` (steps.ts:218-225). That is output only.
@@ -168,7 +168,7 @@ Notes. Scripts read a step's kind as `debugState().step`, which is `current.cons
 | `MiniGameStep.game` **private** | smoke:795 | story/minigames/miniGame.ts:42 |
 | `LetterGame.buttons`, `.picker`, `.picks` **private** | smoke:796-797, 804 | words.ts:180, 181, 177 |
 | `RumourGame.buttons`, `.picker` **private** (protected, in WordGame); `RumourGame.placed` **private** | smoke:796-797, 804 | words.ts:117, 118, 296 |
-| `BridgeGame.s` **private** (`.t`, `.axe`, `.phase`, `.lock`, `.needle`, `.crossed`: systems/story/flyingBridge.ts `BridgeState`) and `BridgeGame.cfg` **private** (`.SWING_RATE`, `.SWING`, `.SWELL_RATE`, `.CREST`, `.OPENINGS`, `.BITE_X`: `BridgeConfig`); the smoke recomputes `tipAt` from them, so the sea's formula there must follow `tipAt` | smoke:2221-2233 (`keys`) | bridge.ts:35-36; systems/story/flyingBridge.ts:15, 46, 97 |
+| `BridgeGame.s` **private** (`.t`, `.axe`, `.phase`, `.lock`, `.needle`, `.crossed`: systems/story/flyingBridge.ts `BridgeState`) and `BridgeGame.cfg` **private** (`.SWING_RATE`, `.SWING`, `.SWELL_RATE`, `.CREST`, `.OPENINGS`, `.BITE_X`: `BridgeConfig`); the smoke recomputes `tipAt` from them, so the sea's formula there must follow `tipAt` | smoke:2221-2233 (`keys`) | bridge.ts:48-49; systems/story/flyingBridge.ts:15, 46, 97 |
 | `Button.id`; `ButtonPicker.cursor` (module-private class); `KeyCursor.current(count)` | smoke:796-797 | words.ts:16, 76-77, 30-32 |
 | LetterGame button ids: `slot0`, `slot1`, `slot2`, `send`, `again`, `accept` | smoke:838-853 | words.ts:210-216 |
 | RumourGame button ids: each piece's index as a string | smoke:866 | words.ts:321 |

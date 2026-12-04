@@ -26,6 +26,12 @@ Found by reading the code; each one is reproducible as described.
    run, so the full `record` matches the full `check`; a check with `--only` on these two fails.
    Probably an asynchronous texture decode that finishes at a different step once the dev server
    is warm: make the harness wait for decodes too (`settle` in `scripts/harness.mjs`).
+3. **Upright, a long scene card can run under TAP TO CONTINUE on a short phone.** The upright
+   `StoryCardScene` does not page (the sideways card does, `planSidewaysCard`). The longest cards
+   (7.3, 7.9, 8.4: 29 to 32 lines of 24 letters; `tests/campaign.test.ts` holds every card to 32)
+   end at about y 434 on a 216 px wide view: clear of the prompt (h - 24) at 216 x 480, under it at
+   216 x 456 (19:9), past the bottom at 216 x 432 (18:9) and at the screenshots' 200 x 430 (22
+   letters a line). Page the upright card when its body does not fit above h - 28, as sideways.
 
 ## Deferred by the owner
 
