@@ -1,6 +1,7 @@
 import { isLandscape } from '../../core/app/display';
 import { Container } from 'pixi.js';
 import { type CharacterKey, type PlayAs, type PlayableCharacterKey } from '../../core/assets/manifest';
+import type { ExitLandmarkOrientation, ExitLandmarkStyle } from '../../core/assets/environmentLandmarks';
 import { fadeSentiment } from '../../systems/campaign/rules';
 import { type CampaignState, type Effects } from '../../systems/campaign/model';
 import type { ChapterDef, SubLevelDef } from '../../content/campaign/types';
@@ -180,6 +181,14 @@ export class StoryScene implements Scene {
   /** Grid center of a marker digit, 'S', 'E', or an explicit [x, y]. */
   marker(m: string | Point): Point {
     return this.stage.marker(m);
+  }
+
+  /** Adds or reuses a visual threshold at a walk's existing goal; gameplay stays marker-driven. */
+  ensureExitLandmark(
+    def: { style: ExitLandmarkStyle; orientation?: ExitLandmarkOrientation },
+    at: Point,
+  ): number {
+    return this.stage.ensureExitLandmark(def, at);
   }
 
   /**

@@ -5,7 +5,8 @@ import type { Texture, TextureSource } from 'pixi.js';
 import { drawCritter, drawShadow, poseFor } from './placeholders/critters';
 import { CAST_SPECS } from './placeholders/cast';
 import { drawBigHelm, drawSandBucket } from './placeholders/headGear';
-import { drawIvyGate, drawSpecial, drawStoryProp, drawStoryTile } from './placeholders/storyArt';
+import { drawSpecial, drawStoryProp, drawStoryTile } from './placeholders/storyArt';
+import { drawExitLandmark } from './environmentLandmarks';
 import * as items from './placeholders/items';
 import * as props from './placeholders/props';
 import * as tiles from './placeholders/tiles';
@@ -217,12 +218,11 @@ export function buildLevelTextures(pal: Palette): void {
   entries.push(sprite(S.fountain, 0, props.drawFountain()));
   entries.push(sprite(S.exitFlag, 0, props.drawExitFlag()));
   const level = packAtlas(withEnvironmentArt(pal, entries), textures, 'level');
-  // Story props no delivered atlas has yet (placeholders, ASSETS.md), colored by the palette like
-  // the ones above: on a page of their own, so the art banks do not report them missing and the
-  // pages above keep their layout.
+  // Final code-authored threshold landmarks live on a page of their own. They follow the active
+  // palette without making the delivered environment banks report optional frames as missing.
   const extra: AtlasEntry[] = [];
-  for (let v = 0; v < S.ivyGate.variants; v++) extra.push(sprite(S.ivyGate, v, drawIvyGate(pal, v)));
-  paletteAtlases.push([...level, ...packAtlas(extra, textures, 'level-placeholders')]);
+  for (let v = 0; v < S.exitLandmark.variants; v++) extra.push(sprite(S.exitLandmark, v, drawExitLandmark(pal, v)));
+  paletteAtlases.push([...level, ...packAtlas(extra, textures, 'level-landmarks')]);
   while (paletteAtlases.length > 2) for (const src of paletteAtlases.shift()!) src.destroy();
 }
 

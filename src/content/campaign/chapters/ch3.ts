@@ -290,7 +290,7 @@ export const CH3: ChapterDef = {
           card('ZARA', '"WINTER IS COMING. HELP US TAKE BACK ZARA, AND THE DEBT CAN WAIT."', { color: C.orange }),
           fx({ flags: { zaraDeal: true } }),
           card('', 'NOBODY IN THE ARMY KNOWS THE PLAN, EXCEPT THE LEADERS', { color: '#9aa4c0', seconds: 2.4 }),
-          walk({ objective: 'BACK TO THE GANGPLANK', goal: { reach: '3', label: 'GANGPLANK' } }),
+          walk({ objective: 'BACK TO THE GANGPLANK', goal: { reach: '3', label: 'GANGPLANK', landmark: { style: 'gangplank', orientation: 'NW' } } }),
           call((ctx) => ctx.addActor('doge2', 'doge', { x: ctx.player.gx - 1.2, y: ctx.player.gy - 1 }, { kind: 'idle', face: 'player' })),
           card("SAINT MARK'S", 'THE OLD, BLIND DOGE TAKES THE CROSS, SEWN ON HIS GREAT COTTON HAT', { color: '#f0d8a0', seconds: 2.4 }),
           say('doge', 'I AM OLD AND I CANNOT SEE. I WILL COME WITH YOU. SOMEBODY HAS TO STEER.'),

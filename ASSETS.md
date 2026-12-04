@@ -276,7 +276,7 @@ Then in `manifest.ts`: `zampano: { …, sheet: 'sprites/zampano.png' }`.
 
 ## Single sprites
 
-`SPRITES` in the manifest: props (`tree`, `forestTree`, `bush`, `pole`, `fountain`, `exitFlag`),
+`SPRITES` in the manifest: props (`tree`, `forestTree`, `bush`, `pole`, `fountain`, `exitFlag`: still built, no longer placed since the park gate, `exitLandmark`, marks the exit),
 items (`treat`, `ball`, `poop`, `coin`), shadows, popups (`rainbow`, `thought`), particles and HUD
 icons. Story props: `column`, `desk`, `shelf`, `house`, `tent`, `galley`, `rock`, `statue`, `crate`,
 `palm`, `altar`, `stall`, `throne`, `vine`, `gate`, `wicket` (a garden gate, map letter `J`), `bones`,
@@ -295,17 +295,14 @@ story items. They bob over the ground like tokens (easier to spot on the big err
 an anchor and a number of `variants`. To replace one, add
 `file: 'sprites/tree.png'` — a horizontal strip with the variants side by side.
 
-`ivyGate` (44 × 60, anchor (22, 50), 2 variants) is a **placeholder to replace with delivered
-art**: code-drawn (`drawIvyGate` in `src/core/assets/placeholders/storyArt.ts`, in the zone
-palette's `stone`, `foliage` and `flowers`). It is the ivy gate over the hedge gap at the end of
-1.1: two stone posts and a round arch overgrown with ivy, strands hanging over the passage. The
-anchor is the gap's centre on the ground; the posts' feet stand `STORY.IVY_GATE.POST` tiles (10, 5 px)
-either side of it along the hedge. Variant 0 is the back post alone (up-left), variant 1 the front
-post (down-right) with the arch: 1.1's script sorts them apart so he walks between the posts and
-under the arch, so nothing may hang over the middle of the gap lower than his eyes
-(`tests/ivyGate.test.ts`). It is packed on a page of its own after the environment atlases
-(`buildLevelTextures`, core/assets/build.ts); delivered art goes in as frames `ivyGate_0` and
-`ivyGate_1` of the same size and anchor, with the key moved into `STORY_PROPS` there.
+`exitLandmark` is the final palette-aware threshold family used only when a walk genuinely leaves
+a place: park, ivy, gangplank, campaign entrance, scorched courtyard, palace portal, breach and
+shattered-dream threshold. Each style has NE/NW orientations and separate back/front pieces in a
+72 × 68 frame, anchor (36, 60). The central passage is non-solid; the pieces sort either side of
+the player, while the ordinary goal ring and HUD pointer remain. `environmentLandmarks.ts` draws
+the art from the active chapter palette, so CURRENT and NEW (TEST) stay in their own style without
+duplicating atlas files. The ivy style replaces the old 1.1 `ivyGate` placeholder and retains its
+walk-under depth behavior (`tests/ivyGate.test.ts`, `tests/exitLandmarkArt.test.ts`).
 
 What Zampanò wears on his head (story/headGear.ts; procedural placeholders in
 `src/core/assets/placeholders/headGear.ts`, one variant each, palette-independent):

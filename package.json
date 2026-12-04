@@ -14,6 +14,7 @@
     "test:watch": "vitest",
     "screens": "node scripts/screenshot.mjs",
     "screens:environments": "node scripts/capture_environment_screens.mjs",
+    "screens:exits": "node scripts/captureExitLandmarks.mjs",
     "smoke": "node scripts/story-smoke.mjs",
     "smoke:greenzone": "node scripts/greenzone-smoke.mjs",
     "playtest": "node scripts/playtest.mjs",

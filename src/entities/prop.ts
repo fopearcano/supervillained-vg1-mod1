@@ -4,7 +4,7 @@ import { spriteName, SPRITES, type SpriteKey } from '../core/assets/manifest';
 import type { MapProp } from '../systems/world/map';
 import { Entity } from './entity';
 
-/** Static scenery: trees, bushes, poles, fountains, forest trees, the exit flag. */
+/** Static scenery: trees, bushes, poles, fountains, forest trees, the exit landmarks. */
 export class PropEntity extends Entity {
   readonly sprite: Sprite;
   readonly kind: SpriteKey;

@@ -2,6 +2,7 @@ import type { Dir8 } from '../math/projection';
 import { GOMONA_CHARACTER } from './gomonaCharacter';
 import { MENOMALE_CHARACTER } from './menomaleCharacter';
 import { PROFESSOR_CHARACTER } from './professorCharacter';
+import { EXIT_LANDMARK_FRAME, EXIT_LANDMARK_VARIANTS } from './environmentLandmarks';
 
 /**
  * Sprite manifest: the single place that describes every sprite the game uses.
@@ -367,12 +368,8 @@ export const SPRITES = {
   gate: { key: 'gate', w: 64, h: 66, anchorX: 32, anchorY: 58, variants: 1 },
   /** A garden gate in a hedge (the neighborhood). */
   wicket: { key: 'wicket', w: 30, h: 24, anchorX: 15, anchorY: 20, variants: 1 },
-  /**
-   * The ivy gate over the hedge gap at the end of 1.1 (a code-drawn placeholder, ASSETS.md), in two
-   * pieces anchored at the gap's centre: variant 0 the back post, variant 1 the front post with the
-   * arch and its hanging ivy (STORY.IVY_GATE: where the posts stand, how the pieces sort).
-   */
-  ivyGate: { key: 'ivyGate', w: 44, h: 60, anchorX: 22, anchorY: 50, variants: 2 },
+  /** Scene-specific, non-solid walk-through thresholds (two pieces, two orientations per style). */
+  exitLandmark: { key: 'exitLandmark', ...EXIT_LANDMARK_FRAME, variants: EXIT_LANDMARK_VARIANTS },
   bones: { key: 'bones', w: 22, h: 10, anchorX: 11, anchorY: 6, variants: 1 },
   table: { key: 'table', w: 40, h: 24, anchorX: 20, anchorY: 16, variants: 1 },
   wallBlock: { key: 'wallBlock', w: 32, h: 40, anchorX: 16, anchorY: 32, variants: 2 },

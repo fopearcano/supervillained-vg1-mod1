@@ -1,5 +1,7 @@
 import { Container, Sprite } from 'pixi.js';
 import { textures } from '../../core/assets';
+import type { ExitLandmarkOrientation, ExitLandmarkStyle } from '../../core/assets/environmentLandmarks';
+export type { ExitLandmarkOrientation, ExitLandmarkStyle } from '../../core/assets/environmentLandmarks';
 import { spriteName, type SpriteKey } from '../../core/assets/manifest';
 import { unshakeable } from '../../systems/campaign/rules';
 import { type Effects } from '../../systems/campaign/model';
@@ -90,7 +92,15 @@ export interface WalkDef {
    * `hidden`: no ring and no arrow; he finds it by ear (a script makes the sounds). `top`: px a
    * tall goal stands above the ground (1.1's ivy gate), so its name goes over it, not across it.
    */
-  goal?: { reach: string | Point; radius?: number; label?: string; hidden?: boolean; top?: number };
+  goal?: {
+    reach: string | Point;
+    radius?: number;
+    label?: string;
+    hidden?: boolean;
+    top?: number;
+    /** A visual, non-blocking threshold at this existing goal. Completion is unchanged. */
+    landmark?: { style: ExitLandmarkStyle; orientation?: ExitLandmarkOrientation };
+  };
   pickups?: Pickup[];
   /** How many pickups finish the walk (default: all, when there is no reach goal). */
   need?: number;
@@ -212,6 +222,8 @@ class WalkStep implements Step {
   private readonly arrow = new OffscreenArrow();
   private start0: Point = { x: 0, y: 0 };
   private goal: Point | null = null;
+  /** Where the goal caption clears a tall landmark (explicit `top`, or the landmark contract). */
+  private goalTop = 0;
   private forward: Point = { x: 0, y: -1 };
   private warnT = 0;
   private scrambleAngle = 0;
@@ -244,6 +256,11 @@ class WalkStep implements Step {
     this.start0 = { x: ctx.player.gx, y: ctx.player.gy };
     this.alertGain = DIFFICULTY.LEVELS[ctx.game.difficulty].ALERT_GAIN;
     this.goal = this.def.goal ? ctx.marker(this.def.goal.reach) : null;
+    this.goalTop = this.def.goal?.top ?? 0;
+    if (this.goal && this.def.goal?.landmark) {
+      const top = ctx.ensureExitLandmark(this.def.goal.landmark, this.goal);
+      if (this.def.goal.top === undefined) this.goalTop = top;
+    }
     if (this.def.pace) {
       if (this.def.pace.forward) this.forward = this.def.pace.forward;
       else if (this.goal) {
@@ -605,7 +622,7 @@ class WalkStep implements Step {
       const near = Math.hypot(t.x - p.gx, t.y - p.gy) < STORY.GOAL_POINTER.CAPTION_NEAR;
       // Where the target is shown: lower in the curved world (no change while flat).
       const shown = { x: s.x, y: s.y + ctx.world!.curve.dropAt(s.x, s.y) };
-      this.arrow.pointAt(shown, ctx.world!.camera, ctx.w, ctx.h, slit, near, t === this.goal ? (this.def.goal?.top ?? 0) : 0, ctx.hud.bottom);
+      this.arrow.pointAt(shown, ctx.world!.camera, ctx.w, ctx.h, slit, near, t === this.goal ? this.goalTop : 0, ctx.hud.bottom);
     }
   }
 

@@ -181,7 +181,7 @@ export const CH7: ChapterDef = {
           say('marshal', "(LATER, IN THE MARSHAL'S BOOK) I DID NOT SEE THE BANNER ON THE TOWER MYSELF. MORE THAN FORTY PEOPLE TOLD ME."),
           say('doge', 'GO. TELL THE CAMP ON THE LAND SIDE. WHAT COMES OUT OF THAT GATE IS NOT SMALL.'),
           carry('WORD FOR THE CAMP'),
-          walk({ objective: 'CARRY WORD TO THE LANDWARD CAMP', goal: { reach: '2', label: 'LANDWARD CAMP' } }),
+          walk({ objective: 'CARRY WORD TO THE LANDWARD CAMP', goal: { reach: '2', label: 'LANDWARD CAMP', landmark: { style: 'camp', orientation: 'NE' } } }),
           dropCarried(),
           card('A MUCH LARGER FORCE', 'HAS COME OUT TO MEET THEM. CLARI WILL SAY A HUNDRED THOUSAND HORSEMEN.', { color: C.red, seconds: 2.4 }),
           say('zampano', 'THERE WAS A BANNER, AND A BLIND MAN WAS CARRYING IT.', { remembered: true }),
@@ -367,7 +367,7 @@ export const CH7: ChapterDef = {
         say('householdWoman', "(A WOMAN OF NIKETAS'S HOUSEHOLD) I CANNOT SEE MY OWN STREET. YOU WALKED IT WITH YOUR SAILOR. TAKE ME BACK TO THE COURTYARD."),
         walk({
           objective: 'LEAD HER BACK TO THE COURTYARD ALONG THE STREET YOU LEARNED',
-          goal: { reach: DOORWAY, label: 'THE COURTYARD' },
+          goal: { reach: DOORWAY, label: 'THE COURTYARD', landmark: { style: 'courtyard', orientation: 'NW' } },
           checkpoints: ['2'],
           fire: { from: '1', spread: 0.35, startAfter: (w) => w.time > 0.6 },
         }),
@@ -406,10 +406,10 @@ export const CH7: ChapterDef = {
             ctx.addActor('envoy2', 'knight', { x: ctx.marker('S').x + 0.8, y: ctx.marker('S').y }, { kind: 'follow', target: ctx.player, distance: 1, speed: 2.2, side: 0.8 });
           }),
           say('marshal', 'HE HAS NOT PAID. WE GO IN AND TELL HIM SO. WALK IN WITH US. WALK OUT AT THE SAME PACE.'),
-          walk({ objective: 'WALK INTO THE THRONE ROOM WITH THE ENVOYS', goal: { reach: '4', radius: 1 }, onUpdate: (ctx, w) => (stickHint(ctx, w), runCheck(ctx)) }),
+          walk({ objective: 'WALK INTO THE THRONE ROOM WITH THE ENVOYS', goal: { reach: '4', radius: 1, landmark: { style: 'palace', orientation: 'NE' } }, onUpdate: (ctx, w) => (stickHint(ctx, w), runCheck(ctx)) }),
           say('marshal', 'YOU SWORE TO PAY. YOU HAVE NOT PAID. FROM NOW ON WE ARE NO LONGER YOUR FRIENDS. THAT IS OUR CHALLENGE.'),
           say('prince', '(ALEXIOS IV) ...'),
-          walk({ objective: 'WALK OUT AT THE SAME PACE. DO NOT RUN', goal: { reach: 'S', radius: 1 }, onUpdate: (ctx, w) => (stickHint(ctx, w), runCheck(ctx)) }),
+          walk({ objective: 'WALK OUT AT THE SAME PACE. DO NOT RUN', goal: { reach: 'S', radius: 1, landmark: { style: 'palace', orientation: 'NE' } }, onUpdate: (ctx, w) => (stickHint(ctx, w), runCheck(ctx)) }),
           card('ALIVE', 'THEY WALK OUT ALIVE. NOBODY CAN BELIEVE IT.', { color: C.green, seconds: 2 }),
           card('AT NIGHT', 'SHIPS ON FIRE COME DRIFTING DOWN ON THE FLEET. THE VENETIANS TOW THEM AWAY.', { color: C.red, seconds: 2.4 }),
           card('JANUARY 1204', 'MOURTZOUPHLOS TAKES THE THRONE AS ALEXIOS V. ALEXIOS IV IS STRANGLED. ISAAC II DIES.', { color: '#c070f0', seconds: 2.8 }),
@@ -457,13 +457,13 @@ export const CH7: ChapterDef = {
             (s) => s.flags.comradeship === true,
             [
               say('confusione', '(FROM INSIDE THE WALL) BROTHER! YOU SPLIT YOUR HALF LOAF WITH ME AT ZARA. THIS WAY. FOLLOW MY VOICE.'),
-              walk({ objective: 'FOLLOW HIS VOICE IN', goal: { reach: '2', radius: 0.9 }, noRun: true }),
+              walk({ objective: 'FOLLOW HIS VOICE IN', goal: { reach: '2', radius: 0.9, landmark: { style: 'breach', orientation: 'NE' } }, noRun: true }),
             ],
             [
               say('voice', 'HE IS GONE INTO THE DARK WITHOUT A WORD. ONLY HIS MAIL RATTLES.'),
               walk({
                 objective: 'FOLLOW THE RATTLE OF HIS MAIL',
-                goal: { reach: '2', radius: 0.9, hidden: true },
+                goal: { reach: '2', radius: 0.9, hidden: true, landmark: { style: 'breach', orientation: 'NE' } },
                 noRun: true,
                 onUpdate: (ctx, _w, dt) => {
                   const c = ctx.actor('conf');

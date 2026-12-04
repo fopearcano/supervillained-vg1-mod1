@@ -1,5 +1,4 @@
 import { STORY } from '../../../config';
-import { SPRITES } from '../../../core/assets/manifest';
 import type { PropEntity } from '../../../entities/prop';
 import { carry, dropCarried } from '../../../story/steps/carry';
 import { putOnHeadGear, takeOffHeadGear } from '../../../story/steps/headGear';
@@ -14,18 +13,6 @@ import { C } from '../../../ui/widgets/retro';
 import { CHAPTER_TITLES } from '../titles';
 import type { ChapterDef } from '../types';
 import { bark, blockGap, distTo, followLeader, placeObject } from './helpers';
-
-/**
- * The ivy gate over the hedge gap ('6') at the end of 1.1. Only 1.1 places it: 1.2 to 1.5 share
- * the map and keep the bare gap. Two pieces of the `ivyGate` placeholder, neither solid (the gap
- * stays open): the back post sorts behind the gap's centre, the front post with the arch in front
- * of it (STORY.IVY_GATE), so he walks between the posts and under the arch.
- */
-function ivyGate(ctx: StoryScene): void {
-  const d = STORY.IVY_GATE.POST;
-  placeObject(ctx, 'ivyGate', '6', undefined, 0).depthBias = -d;
-  placeObject(ctx, 'ivyGate', '6', undefined, 1).depthBias = d;
-}
 
 /** Heads popping up along the fences to watch (Jack calls them). */
 function heads(ctx: StoryScene): void {
@@ -70,7 +57,9 @@ export const CH1: ChapterDef = {
       source: "ORIGINAL GREENZONE SCENE, REWORKED FROM THE OLD PREMATURE JERUSALEM DREAM: CONFUSIONE'S SLAP (BOARD PHOTOS, 16 NOVEMBER). THE BUCKET PLANTS THE HELMET OF 2.1.",
       script: () => [
         stage('neighborhood', [{ name: 'watson', who: 'watson', at: { x: 4.5, y: 10.4 }, face: 'NW' }], { skin: 'plain', at: { x: 3.5, y: 9.5 }, face: 'E' }),
-        call(ivyGate),
+        // Keep the original creation point (before the card) for deterministic entity order. The
+        // walk goal below asks for the same key and StoryStage deduplicates it.
+        call((ctx) => ctx.ensureExitLandmark({ style: 'ivy', orientation: 'NE' }, ctx.marker('6'))),
         card('', 'AFTER THE WALK, ON THE LAWN, HE DOZES OFF...', { color: C.green, seconds: 1.8, dim: 0.9 }),
         sound('hit'),
         shake(3),
@@ -83,7 +72,7 @@ export const CH1: ChapterDef = {
         say('watson', 'OOPS, MAN. THE KIDS LEFT THEIR SAND BUCKET. IT SUITS YOU.'),
         walk({
           objective: 'WALK HOME TO THE IVY GATE. KEEP YOUR HEAD UP',
-          goal: { reach: '6', label: 'THE IVY GATE', top: SPRITES.ivyGate.anchorY },
+          goal: { reach: '6', label: 'THE IVY GATE', landmark: { style: 'ivy', orientation: 'NE' } },
           noRun: true,
           action: 'BARK',
           onAction: (ctx, w) => {

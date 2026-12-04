@@ -1680,14 +1680,22 @@ put some asset like an ivy gate to reach and go through to finish level at the e
 - **The resting joystick**: on a touch device, while the joystick is enabled and no thumb is down,
   a faint ring and knob where the thumb usually lands (`INPUT.GHOST_JOYSTICK`). Drawn only, never
   hit.
-- **The ivy gate at the end of 1.1**: an arch of two pale stone posts with ivy over the hedge gap
-  (marker '6'), placed by 1.1's script only (1.2-1.5, which share the map, keep the bare gap), not
-  solid: he walks through it, the front post and the arch drawn over him. After Confusione's slap
-  and her line ("THE GATE IS RIGHT HERE. IT IS ALWAYS RIGHT HERE. GO HOME.") he walks home through
-  it. The goal is THE IVY GATE (objective and card text follow; docs/STORY.md); a tall goal's name
-  sits above it (`goal.top`). The art is a procedural placeholder (`drawIvyGate` in
-  placeholders/storyArt.ts, `SPRITES.ivyGate`, `STORY.IVY_GATE.POST`), to replace with delivered
-  art (ASSETS.md).
+- **Semantic walk-through landmarks.** A physical threshold is explicit goal data, never inferred
+  from the last walk of a scene. `goal.landmark` selects one of the final palette-aware styles
+  (park, ivy, gangplank, camp, courtyard, palace, breach, shattered), with NE/NW orientations.
+  Every threshold is two non-solid pieces at the existing goal: the back piece sorts behind him,
+  the front/arch in front, and the centre remains open. Goal coordinates, radii, completion and
+  autopilot remain marker-driven; rings and HUD arrows remain for accessibility. The stage owns
+  and deduplicates the pieces until the map changes, so scene-specific gates do not leak through
+  reused maps. The 1.1 ivy style replaces the former `ivyGate` placeholder (and its
+  `STORY.IVY_GATE.POST`: the pieces now sort `EXIT_LANDMARK_DEPTH_BIAS`, the same 0.6 tile, either
+  side of the goal); 1.1 still places it before its opening card, and he still walks home through
+  it after Confusione's slap and her line (docs/STORY.md).
+- **Only real thresholds get exit art.** The Green Zone's map `E`, 1.1's ivy gate, 3.4's gangplank,
+  7.2's landward camp entrance, 7.5's burned courtyard, both sides of 7.6's palace portal, 7.7's
+  breach and 8.1's shattered dream threshold use the family. Santina's wicket and Jerusalem's city
+  gate reuse their existing map props. People, bowls, beds, pickups, fights, survival steps,
+  mini-games and the loot pile do not receive misleading gates.
 
 ## Owner's Green Zone tuning: 60 s of hunger with a faint end, a longer run, 5 pees, S trails
 

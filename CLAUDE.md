@@ -36,6 +36,7 @@ SV_ART=new npm run screens -- m1 # the same in the vibrant environment art → d
 SV_LANDSCAPE=1 npm run screens -- m3 # a phone held sideways (OPTIONS > LANDSCAPE) → docs/screens/landscape/
 SV_LANDSCAPE=1 SV_VIEWPORT=1024x768 npm run screens -- m3   # another window size (CSS px) → docs/screens/landscape/1024x768/
 npm run screens:environments     # every chapter's stage in both art banks → docs/screens/environments/
+npm run screens:exits            # Green Zone + every semantic exit threshold → docs/screens/exits/
 npm run smoke        # plays every story sub-level start to finish (fails on errors / missing textures),
                      # then the flow checks: saving (restart / quit / skip) and menus / Back button
 npm run smoke -- 7.3 8.1         # selected sub-levels
@@ -127,6 +128,7 @@ the mini-game controllers and `ButtonPicker` are plain classes holding a `root`.
   `ARMOURED_SKINS`), `build.ts` (load the delivered PNGs or generate placeholders),
   `environment.ts` (the Color Ink environment atlases in `public/environment-ink/`, procedural
   fallback; the vibrant bank `public/environment-ink-vibrant/` on trial, switched by OPTIONS > ART),
+  `environmentLandmarks.ts` (palette-aware, non-solid two-piece exit thresholds),
   `placeholders/` (procedural pixel art), `pixelBuffer.ts` (their rasteriser), `titleArt.ts` /
   `titleAnim.ts` (the title portrait: the animated GIF decoded with `ImageDecoder`), `fonts/`.
 - `core/stage/` — `world.ts` (the shared isometric stage: map + renderer + layers (`groundLayer`:

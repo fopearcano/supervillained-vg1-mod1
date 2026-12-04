@@ -1,9 +1,17 @@
 import { ensureCharacters } from '../../core/assets/build';
 import { floorDesignForMap, paletteForChapter } from '../../core/assets/environment';
+import {
+  EXIT_LANDMARK_DEPTH_BIAS,
+  EXIT_LANDMARK_TOP,
+  exitLandmarkVariant,
+  type ExitLandmarkOrientation,
+  type ExitLandmarkStyle,
+} from '../../core/assets/environmentLandmarks';
 import { ARMOURED_SKINS, costumeFor, type CharacterKey, type PlayAs, type PlayableCharacterKey } from '../../core/assets/manifest';
 import { isDreamChapter } from '../../systems/campaign/rules';
 import { dreamCostume, dreamSkin } from '../../systems/campaign/costumes';
 import { Actor, type Behavior, type Point, type Who } from '../../entities/actor';
+import { PropEntity } from '../../entities/prop';
 import type { Dir8 } from '../../core/math/projection';
 import { parseAsciiMap } from '../../systems/world/level';
 import { World } from '../../core/stage/world';
@@ -21,6 +29,8 @@ export class StoryStage {
   world: World | null = null;
   mapKey: MapKey | null = null;
   readonly actors = new Map<string, Actor>();
+  /** Scene-specific walk-through thresholds, retained until the stage changes. */
+  private readonly exitLandmarks = new Map<string, readonly [PropEntity, PropEntity]>();
   /** Who the player controls (`?as=`): Zampanò by default. */
   playAs: PlayAs = 'zampano';
 
@@ -36,6 +46,7 @@ export class StoryStage {
     this.scene.fog = 0;
     this.world?.destroy();
     this.actors.clear();
+    this.exitLandmarks.clear();
     const def = STORY_MAPS[key];
     const level = parseAsciiMap(def.rows, { base: def.base, requireExit: false });
     const skin = this.costume(opts.skinKey ?? (opts.skin === 'plain' ? 'zampano' : dreamSkin()));
@@ -77,6 +88,44 @@ export class StoryStage {
     const p = lvl.markers[m];
     if (!p) throw new Error(`marker ${m} missing on map ${this.mapKey}`);
     return { x: p.i + 0.5, y: p.j + 0.5 };
+  }
+
+  /**
+   * Ensures one non-solid, two-piece visual threshold at an existing story goal. It never enters
+   * GameMap props, so collision, reach distance and autopilot navigation stay exactly as scripted.
+   */
+  ensureExitLandmark(
+    def: { style: ExitLandmarkStyle; orientation?: ExitLandmarkOrientation },
+    at: Point,
+  ): number {
+    const world = this.world;
+    if (!world) throw new Error('exit landmark without a stage');
+    const orientation = def.orientation ?? 'NE';
+    const key = `${def.style}|${orientation}|${at.x.toFixed(3)},${at.y.toFixed(3)}`;
+    if (this.exitLandmarks.has(key)) return EXIT_LANDMARK_TOP;
+
+    const back = new PropEntity(
+      'exitLandmark',
+      exitLandmarkVariant(def.style, orientation, 'back'),
+      at.x,
+      at.y,
+      null,
+      false,
+    );
+    const front = new PropEntity(
+      'exitLandmark',
+      exitLandmarkVariant(def.style, orientation, 'front'),
+      at.x,
+      at.y,
+      null,
+      true,
+    );
+    back.depthBias = -EXIT_LANDMARK_DEPTH_BIAS;
+    front.depthBias = EXIT_LANDMARK_DEPTH_BIAS;
+    world.addEntity(back);
+    world.addEntity(front);
+    this.exitLandmarks.set(key, [back, front]);
+    return EXIT_LANDMARK_TOP;
   }
 
   /**
@@ -154,6 +203,7 @@ export class StoryStage {
   destroy(): void {
     this.world?.destroy();
     this.world = null;
+    this.exitLandmarks.clear();
   }
 }
 

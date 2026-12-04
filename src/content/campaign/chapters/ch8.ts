@@ -106,7 +106,7 @@ export const CH8: ChapterDef = {
           card('FALLING TO PIECES', 'THE HELMET, THE WALLS AND THE PURPLE CUSHION BREAK INTO SCRAPS', { color: '#b070ff', seconds: 2.2, flash: true }),
           walk({
             objective: 'FOLLOW THE KNOCKING AND THE SMELL OF HIS BED',
-            goal: { reach: 'E', label: 'THE CHAIR LEG' },
+            goal: { reach: 'E', label: 'THE CHAIR LEG', landmark: { style: 'shattered', orientation: 'NE' } },
             scramble: true,
             onUpdate: (ctx, _w, dt) => {
               const p = ctx.player;
