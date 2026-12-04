@@ -1889,52 +1889,6 @@ async function tollChecks(page) {
     }
   }
   check(held, "7.9: Jack's run-up waits while the toll is under way");
-  // ...and the toll waits while Jack's run-up or run is.
-  await away();
-  let waited = null;
-  for (let k = 0; k < 300 && waited === null; k++) {
-    waited = await ev(
-      ([S, k]) => {
-        const { s, cb, w, p } = eval(S);
-        const j = cb.foes.find((a) => a.label === 'errand79-0');
-        if (j.foe.rush.phase === 'windup' || j.foe.rush.phase === 'run') return w.foe.toll.phase;
-        if (j.foe.rush.phase === 'ready') j.foe.rush.t = 0;
-        const map = s.world.map;
-        const ang = (k / 16) * Math.PI * 2;
-        const x = j.gx + Math.cos(ang) * 3;
-        const y = j.gy + Math.sin(ang) * 3;
-        if (map.isWalkable(Math.floor(x), Math.floor(y)) && !map.circleBlocked(x, y, 0.4)) p.setPosition(x, y);
-        return null;
-      },
-      [S, k],
-    );
-    if (waited === null) await steps(1);
-  }
-  if (waited !== null) {
-    // Bagnaskiz brought near Zampanò, his clock run down: still no toll while Jack runs.
-    let calm = true;
-    for (let k = 0; k < 60; k++) {
-      const r = await ev((S) => {
-        const { cb, w } = eval(S);
-        const j = cb.foes.find((a) => a.label === 'errand79-0');
-        if (j.foe.rush.phase !== 'windup' && j.foe.rush.phase !== 'run') return 'over';
-        if (w.foe.toll.phase === 'ready') w.foe.toll.t = 0;
-        return w.foe.toll.phase;
-      }, S);
-      if (r === 'over') break;
-      if (r !== 'ready') calm = false;
-      await steps(1);
-    }
-    check(calm, "7.9: the toll waits while Jack's run-up or run is under way");
-  } else check(false, "7.9: Jack's run-up seen");
-  // Two tolls, then none although stores are still spare. His home has one store in reach; the
-  // second toll comes once he has chased Zampanò elsewhere: here he is put by another spare store.
-  await away();
-  await ev((S) => {
-    const { cb } = eval(S);
-    // Jack held off for the rest: only the tolls here.
-    cb.foes.find((a) => a.label === 'errand79-0').foe.rush.t = 1e9;
-  }, S);
   /** The `n`-th way to set him by a spare store (he 1.5 off it, Zampanò 3.2 off it, within the leash): false when there is none. */
   const byStore = (n) =>
     ev(
@@ -1966,6 +1920,76 @@ async function tollChecks(page) {
       },
       [S, n],
     );
+  // ...and the toll waits while Jack's run-up or run is. Jack's real run-up, held (its clock
+  // stopped); Bagnaskiz set by a spare store with Zampanò in reach, his clock run down, every step
+  // for 30: no toll. Then the control, the same placing with the run-up over: the toll must set
+  // off, or the wait would prove nothing (the review). The first placing that passes the control.
+  await away();
+  let wound = false;
+  for (let k = 0; k < 300 && !wound; k++) {
+    wound = await ev(
+      ([S, k]) => {
+        const { s, cb, p } = eval(S);
+        const j = cb.foes.find((a) => a.label === 'errand79-0');
+        if (j.foe.rush.phase === 'windup') {
+          j.foe.rush.t = 1e9;
+          return true;
+        }
+        if (j.foe.rush.phase === 'ready') j.foe.rush.t = 0;
+        const map = s.world.map;
+        const ang = (k / 16) * Math.PI * 2;
+        const x = j.gx + Math.cos(ang) * 3;
+        const y = j.gy + Math.sin(ang) * 3;
+        if (map.isWalkable(Math.floor(x), Math.floor(y)) && !map.circleBlocked(x, y, 0.4)) p.setPosition(x, y);
+        return false;
+      },
+      [S, k],
+    );
+    if (!wound) await steps(1);
+  }
+  check(wound, "7.9: Jack's run-up seen (and held)");
+  /** Jack's run-up held ('windup', its clock stopped) or over ('ready', none to come). */
+  const jackRush = (phase) =>
+    ev(
+      ([S, phase]) => {
+        const { cb } = eval(S);
+        const r = cb.foes.find((a) => a.label === 'errand79-0').foe.rush;
+        r.phase = phase;
+        r.t = 1e9;
+      },
+      [S, phase],
+    );
+  let gate = null;
+  for (let n = 0; wound && n < 60 && !gate; n++) {
+    let waited = true;
+    let placed = true;
+    for (let k = 0; k < 30 && placed; k++) {
+      placed = await byStore(n);
+      await steps(1);
+      const st = await state();
+      if (st.phase !== 'ready') waited = false;
+    }
+    if (!placed) break;
+    // The control: the run-up over, the same placing.
+    await jackRush('ready');
+    let went = false;
+    for (let k = 0; k < 3 && !went; k++) {
+      await byStore(n);
+      await steps(1);
+      went = (await state()).phase === 'go';
+    }
+    if (went) gate = { n, waited };
+    else await jackRush('windup');
+  }
+  check(!!gate && gate.waited, `7.9: the toll waits while Jack's run-up is under way, 30 steps by a spare store, and sets off once it is over (placing ${gate && gate.n})`);
+  // Two tolls, then none although stores are still spare. His home has one store in reach; the
+  // second toll comes once he has chased Zampanò elsewhere: here he is put by another spare store.
+  await away();
+  await ev((S) => {
+    const { cb } = eval(S);
+    // Jack held off for the rest: only the tolls here.
+    cb.foes.find((a) => a.label === 'errand79-0').foe.rush.t = 1e9;
+  }, S);
   for (let n = 0; n < 60 && (await state()).taken < 2; n++) {
     if (!(await byStore(n))) break;
     const go = await until((x) => x.phase === 'go', 36);

@@ -6,7 +6,8 @@ import { dreamCostume } from '../src/systems/campaign/costumes';
 import { damageFoe, newFoe } from '../src/systems/combat';
 import { clearAt, clearWay, type Point } from '../src/systems/combat/cutOff';
 import { othersBusy } from '../src/systems/combat/dirtyTrick';
-import { newToll, spareFor, stepToll, tollAllowed, tollTarget, type TollInput } from '../src/systems/combat/toll';
+import { newToll, spareFor, stepToll, storesInView, tollAllowed, tollTarget, type TollInput } from '../src/systems/combat/toll';
+import { gridToScreen } from '../src/core/math/projection';
 import type { LevelDef } from '../src/systems/world/level';
 import { parseAsciiMap } from '../src/systems/world/level';
 import { GameMap } from '../src/systems/world/map';
@@ -196,6 +197,35 @@ function taking() {
   return { k, f };
 }
 
+describe('only a store in the view (storesInView)', () => {
+  const T = COMBAT.TOLL;
+  it('keeps the stores VIEW_INSET px or more inside the view, edges included, and nothing else', () => {
+    const c = { x: 20.5, y: 20.5 };
+    const s = gridToScreen(c.x, c.y);
+    // A 216 x 400 view centred on the store's point.
+    const view = { x: s.x - 108, y: s.y - 200, w: 216, h: 400 };
+    expect(storesInView([c], view)).toEqual([c]);
+    // Along the screen's x axis (gx + 1, gy - 1 is 32 px right): just inside, and just past, the inset.
+    const right = (px: number) => ({ x: c.x + px / 32, y: c.y - px / 32 });
+    const inside = right(108 - T.VIEW_INSET);
+    const past = right(108 - T.VIEW_INSET + 0.5);
+    expect(gridToScreen(inside.x, inside.y).x - s.x).toBeCloseTo(108 - T.VIEW_INSET, 9);
+    expect(storesInView([inside, past], view)).toEqual([inside]);
+    // Below (gx + 1, gy + 1 is 16 px down) and above, and the order kept.
+    const down = (px: number) => ({ x: c.x + px / 16, y: c.y + px / 16 });
+    const low = down(200 - T.VIEW_INSET - 1);
+    const lower = down(200 - T.VIEW_INSET + 1);
+    const high = down(-(200 - T.VIEW_INSET - 1));
+    const higher = down(-(200 - T.VIEW_INSET + 1));
+    expect(storesInView([high, lower, c, higher, low], view)).toEqual([high, c, low]);
+    expect(storesInView([], view)).toEqual([]);
+  });
+
+  it("keeps the ring (STORY.PICKUP_RADIUS on the ground, drawn in drawToll) inside the view", () => {
+    expect(T.VIEW_INSET).toBeGreaterThanOrEqual(STORY.PICKUP_RADIUS * Math.SQRT2 * 16);
+  });
+});
+
 describe('the toll (stepToll)', () => {
   it('waits FIRST seconds, then sets off toward the stand with time for the way and SLACK', () => {
     const k = newToll();
@@ -358,6 +388,18 @@ describe('the toll numbers (COMBAT.TOLL)', () => {
     expect(T.KEEP).toBeGreaterThanOrEqual(1);
     expect(T.TAKES).toBeGreaterThanOrEqual(1);
     expect(T.TURNS[0]).toBe(0);
+  });
+
+  it('stand him behind the store, so it is drawn in front of his paws (painter: gx + gy + depthBias)', () => {
+    // A pickup's depthBias is -0.2 (walkStep.ts, PickupEntity), an actor's 0; his goto stops up to
+    // 0.15 tiles short of the stand in any direction (actor.ts), which moves gx + gy by 0.15 × √2.
+    const PICKUP_BIAS = -0.2;
+    const UP = Math.atan2(-1, -1);
+    for (const turn of T.TURNS) {
+      const a = UP + turn;
+      const sum = T.STAND * (Math.cos(a) + Math.sin(a));
+      expect(sum + 0.15 * Math.SQRT2, `turn ${turn}`).toBeLessThan(PICKUP_BIAS);
+    }
   });
 
   it("fit Bagnaskiz's delivered eat clip, plain and crowned: BITES bites in TAKE, never too fast", () => {

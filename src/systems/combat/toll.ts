@@ -1,4 +1,5 @@
 import { COMBAT, STORY } from '../../config';
+import { gridToScreen } from '../../core/math/projection';
 import type { GameMap } from '../world/map';
 import { clearAt, clearWay, type Point } from './cutOff';
 import type { Foe } from './index';
@@ -10,7 +11,8 @@ import type { Foe } from './index';
  * it: the 1.3 bowl's toll, as a fight move. A bark or a blow before the take is over, a shove off
  * his spot or that store taken first stops it; otherwise the store is gone, not counted. He takes
  * only spare stores (more than KEEP over the quota) and at most TAKES per walk, so the quota is
- * always within reach. Numbers in COMBAT.TOLL (config/combat.ts). Grid numbers only, no randomness.
+ * always within reach. Numbers in COMBAT.TOLL (config/combat.ts). Grid numbers (and the view's
+ * screen px in `storesInView`), no randomness.
  */
 
 export type TollPhase = 'ready' | 'go' | 'take';
@@ -49,9 +51,10 @@ const UP = Math.atan2(-1, -1);
 /**
  * The store he goes for: within REACH of his feet (`from`), between TARGET_MIN and SEEN from
  * Zampanò (`p`: not one he is about to take, and on screen), the nearest Zampanò first (a stable
- * sort: ties keep the walk's order). He stands STAND tiles from it, screen-up first (behind it, the
- * store in front of his paws), the bearings TURNS tried in turn; the stand must be clear for his
- * body (CUT_OFF.BODY) and on a straight way from his feet. Null: none.
+ * sort: ties keep the walk's order). He stands STAND tiles from it, behind it (the store drawn in
+ * front of his paws), the bearings TURNS tried in turn; the stand must be clear for his body
+ * (CUT_OFF.BODY) and on a straight way from his feet. Null: none. The walk passes only the stores
+ * in the view (`storesInView`).
  */
 export function tollTarget(map: GameMap, from: Point, p: Point, stores: readonly Point[]): { target: Point; stand: Point } | null {
   const T = COMBAT.TOLL;
@@ -71,6 +74,27 @@ export function tollTarget(map: GameMap, from: Point, p: Point, stores: readonly
     }
   }
   return null;
+}
+
+/** A rectangle in world screen px (the camera's view: Camera.viewRect). */
+export interface ViewRect {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+/**
+ * The stores whose point on screen (the flat world's: the curved world only bends the drawing) lies
+ * VIEW_INSET px or more inside `view`: only those may start a toll. The camera leads Zampanò as he
+ * walks, so a store SEEN tiles from him can be just off screen.
+ */
+export function storesInView(stores: readonly Point[], view: ViewRect): Point[] {
+  const k = COMBAT.TOLL.VIEW_INSET;
+  return stores.filter((q) => {
+    const s = gridToScreen(q.x, q.y);
+    return s.x >= view.x + k && s.x <= view.x + view.w - k && s.y >= view.y + k && s.y <= view.y + view.h - k;
+  });
 }
 
 /** The target as the walk sees it: still his to take, gone (taken by someone), or no longer spare. */

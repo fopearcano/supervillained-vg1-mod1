@@ -2457,13 +2457,16 @@ obsessive with bullism (especially Bagnaskiz bullism) like a bully nightmare tha
 under different shapes (not too much though, need to keep gameplay)". The munch becomes
 Bagnaskiz's toll: in the dream errands he breaks off a fight, trots to a store near Zampanò and
 puts his paw over it, the 1.3 bowl's "SIGNOR VILLANO. YOU KNOW THE TOLL. THE USUAL APOLOGY." as a
-fight move. It returns level after level in another shape (a camp dog, an island dog, a stray of
-Zara, of the winter camp, a looter under a crown), and never more than once an errand.
+fight move. He returns level after level in another crowd (among the cutpurses of 2.2, the
+Venetian toughs of the Lido, the strays of Zara and of the winter camp, the looters of 7.9), as
+himself and in 7.9 under a crown, never more than once an errand; Jack's cut-off and Watson's
+trick are the nightmare's other shapes.
 
 - **Where**: five errands, by swapping one foe so that each fight keeps its size, HP and its
   "ROUTED x/N" count; he is flagged `toll: true` on his `ErrandFoe`.
   - 2.2 (the alms): one of the four cutpurses becomes Bagnaskiz.
-  - 3.2 (the fares on the Lido): one of the island dogs ("WITH HIS PAW OVER THE BOWL").
+  - 3.2 (the fares on the Lido): one of the three Venetian toughs (the voice puts him "AMONG THE
+    ISLAND DOGS, ... WITH HIS PAW OVER THE BOWL").
   - 5.2 (the quarrels at Zara): one of the strays.
   - 6.1 (the short rations): one of the strays of the winter camp.
   - 7.9 (the ashes): one of the looters becomes `bagnaskizEmperor`, "under a different crown",
@@ -2490,9 +2493,13 @@ Zara, of the winter camp, a looter under a crown), and never more than once an e
     over the chase radius, he leaves his patch for a store; the fight's leash still holds), 3 s
     into the fight, never over a swing or a stagger, and never while another foe makes his move.
   - **The store.** One within 5 tiles of his feet, between 2.5 and 4.6 tiles from Zampanò (not one
-    he is about to take, and on screen), the nearest Zampanò first. He stands 0.6 tiles from it,
-    screen-up first (behind it, the store in front of his paws), eight bearings tried in turn, on
-    ground clear for his body and on a straight way from his feet.
+    he is about to take), the nearest Zampanò first, and only one in the view as it is: 18 px or
+    more inside its edges (`VIEW_INSET`: the ring's half-width and a little; `storesInView`). The
+    camera leads Zampanò as he walks, so the 4.6 tiles alone could pick a store just off screen
+    (the review). He stands 0.6 tiles from it, behind it (screen-up, then up-left and up-right), so
+    the store is drawn in front of his paws: beside or below it he would be drawn over it (the
+    review). The stand must be clear for his body and on a straight way from his feet; a store with
+    no such stand is skipped.
   - **The go.** "SIGNOR VILLANO. YOU KNOW THE TOLL.", the warning blip, a violet ring round the
     store and a dotted tether from his feet. He trots there at 3.2 tiles/s, slower than Zampanò
     walks (4.4).
@@ -2537,7 +2544,9 @@ Zara, of the winter camp, a looter under a crown), and never more than once an e
 - **Checks**:
   - `npm run smoke -- toll` (stepped): in 6.1 the go, the take's clip rate, a store taken (and not
     counted), a bark stopping it, a store taken first, a knockdown in the take and the rout line;
-    in 2.2 the cap at `KEEP` and the bark-only notice; in 7.9 the cut-off gate both ways and two
+    in 2.2 the cap at `KEEP` and the bark-only notice; in 7.9 the cut-off gate both ways (Jack's
+    real run-up held while Bagnaskiz stands by a spare store with Zampanò in reach: no toll for 30
+    steps; then the control, the same placing with the run-up over, sets the toll off) and two
     tolls then none; in 3.2 and 5.2 the foe set off; SKIP SCENE in the middle of a take; no page
     error.
   - `npm run screens -- toll` shows the go (2.2), the take (6.1) and the crowned Bagnaskiz (7.9),
@@ -2547,6 +2556,16 @@ Zara, of the winter camp, a looter under a crown), and never more than once an e
     the shortest). The toll walks take as long as before or a little longer (CRUSADER, walk seconds,
     against the KNIGHT baseline before the toll: 2.2 60 / 60, 3.2 108 / 109, 5.2 79 / 67, 6.1 104 /
     97, 7.9 98 / 97).
+- **The review** (five dimensions, each finding verified by a second reader): the store in the
+  view (`storesInView`) and the stand behind the store were added; the 7.9 smoke check of the gate
+  had never put Zampanò within the toll's reach (it could not fail) and now has its control; 6.1's
+  "TOLL IN BREAD" became "TOLL" (any store of the errand may be taken: a water skin, firewood);
+  the 3.2 swap above, PHONE_TESTS' count for 2.2 and three names the smoke reaches
+  (SCRIPT-CONTRACT) were corrected. Not changed, as judged by the verifiers: a store can still leave
+  the view during the trot or the take if Zampanò keeps walking away from it (it was on screen when
+  the toll began, and the camera re-centres within about half a second once he stops or turns);
+  held sideways, a store high on the screen can sit under the HUD's translucent plates, as every
+  marker can.
 - **Seen in the measures**: a second toll in one walk needs Bagnaskiz to have followed Zampanò
   somewhere else, since the spare stores left near his own patch are often just past `REACH`; most
   walks see one toll. That fits "not too much": a presence that returns, not a tax. A heavier

@@ -6,7 +6,7 @@ import { CombatMarkers } from '../../entities/markers/combatMarkers';
 import { damageFoe, heartsFor, inArc, isOpen, newFoe, shieldBlocks, staggerFoe, stepFoe, type Foe } from '../../systems/combat';
 import { cutOffLane, inLane, laneDir, laneSide, newRush, rushContact, rushDue, stepRush, type Rush } from '../../systems/combat/cutOff';
 import { newTrick, othersBusy, stepPile, stepTrick, trickSpot, type Pile, type Trick } from '../../systems/combat/dirtyTrick';
-import { newToll, stepToll, tollTarget, type Toll, type TollStore } from '../../systems/combat/toll';
+import { newToll, stepToll, storesInView, tollTarget, type Toll, type TollStore } from '../../systems/combat/toll';
 import { CHARACTERS } from '../../core/assets/manifest';
 import { animationDuration } from '../../core/assets/animationTiming';
 import { PropEntity } from '../../entities/prop';
@@ -710,7 +710,8 @@ export class Combat {
       quiet: !ready || !othersBusy(this.foes.map((x) => x.foe), f),
       at: { x: a.gx, y: a.gy },
       player: { x: p.gx, y: p.gy },
-      pick: () => (hook ? tollTarget(ctx.world!.map, { x: a.gx, y: a.gy }, { x: p.gx, y: p.gy }, hook.spare()) : null),
+      // Only a store in the view as it is: the camera leads him as he walks.
+      pick: () => (hook ? tollTarget(ctx.world!.map, { x: a.gx, y: a.gy }, { x: p.gx, y: p.gy }, storesInView(hook.spare(), ctx.world!.camera.viewRect())) : null),
       store,
       arrived: a.arrived,
     });

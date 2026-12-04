@@ -193,12 +193,22 @@ export const COMBAT = {
     REACH: 5,
     /** ...not one Zampanò is about to take (over STORY.PICKUP_RADIUS 0.7)... */
     TARGET_MIN: 2.5,
-    /** ...and on screen (as TRICK.SEEN: inside the 108 px half-view with the camera on Zampanò). */
+    /** ...and near him (as TRICK.SEEN: inside the 108 px half-view with the camera on Zampanò)... */
     SEEN: 4.6,
+    /**
+     * ...and in the view as it is (px): the store this far inside its edges, the ring's half-width
+     * (STORY.PICKUP_RADIUS × √2 × 16 ≈ 15.8) and a little. The camera leads Zampanò as he walks, so
+     * SEEN alone could pick a store just off screen (the review).
+     */
+    VIEW_INSET: 18,
     /** Where he stands, from the store (tiles): his paws over it. */
     STAND: 0.6,
-    /** Bearings tried for the stand (radians from screen-up: behind the store first, then the sides, below last). */
-    TURNS: [0, 0.79, -0.79, 1.57, -1.57, 2.36, -2.36, 3.14],
+    /**
+     * Bearings tried for the stand (radians from screen-up): behind the store only, so it is drawn
+     * in front of his paws (beside or below it he would be drawn over it, the review). A store
+     * with none of them clear is skipped.
+     */
+    TURNS: [0, 0.79, -0.79],
     /** His trot (tiles/s): faster than his chase, slower than Zampanò walks (PLAYER.WALK_SPEED 4.4). */
     SPEED: 3.2,
     /** Seconds to spare over the way at SPEED before the trot gives up. */
