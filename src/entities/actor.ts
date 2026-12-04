@@ -127,6 +127,9 @@ export class Actor extends Entity {
     this.footShadow.visible = false;
     this.footBox = this.cullBox;
     this.cullBox = { x: -26, y: -62, w: 52, h: 66 };
+    // An idle rider placed by a script faces where his behaviour says (it is applied only later).
+    const b = this.behavior;
+    if (b.kind === 'idle' && b.face && b.face !== 'player') this.face(b.face);
     this.steed.faceSide(this.facing.x - this.facing.y >= 0);
     this.seat();
   }

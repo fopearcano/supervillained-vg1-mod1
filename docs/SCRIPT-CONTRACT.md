@@ -125,9 +125,9 @@ The dev server serves unminified ES modules, so `constructor.name` is the class 
 | LetterGame | smoke:804, 829, 833-855 | story/minigames/words.ts:173 |
 | RumourGame (extends the module-private WordGame, words.ts:115) | smoke:860-876 | words.ts:294 |
 | BridgeGame (added with the flying bridge, 7.7), by `constructor.name` and as the `metrics.minis` entry `BridgeGame:won` | smoke:2219-2256 (`keys`) | story/minigames/bridge.ts:33 |
-| all six mini-games, through `metrics.minis` entries `<ClassName>:<won or lost>`, printed in the playtest report with `Game` removed: RhythmGame, LetterGame, RumourGame, LaddersGame, TugGame, BoatGame | playtest:116; smoke:829 | miniGame.ts:61; rhythm.ts:34; words.ts:173, 294; action.ts:40, 262, 328 |
+| all seven mini-games, through `metrics.minis` entries `<ClassName>:<won or lost>`, printed in the playtest report with `Game` removed: RhythmGame, LetterGame, RumourGame, LaddersGame, TugGame, BoatGame, BridgeGame | playtest:116; smoke:829 | miniGame.ts:61; rhythm.ts:34; words.ts:173, 294; action.ts:40, 262, 328 |
 
-Notes. Scripts read a step's kind as `debugState().step`, which is `current.constructor.name` (storyScene.ts:524). For a walk resumed after a cut-in it is the wrapper's name, `ResumeStep`. The scripts that need the walk itself unwrap `.inner` (playtest:70-71, smoke:707-708, captures:51-52). Renaming any of the six mini-game classes changes the playtest report, so the playtest lock fails. For each sub-level, the smoke also prints every step kind it saw (smoke:922, 937-941), including `Object` for literal steps such as `call` (steps.ts:218-225). That is output only.
+Notes. Scripts read a step's kind as `debugState().step`, which is `current.constructor.name` (storyScene.ts:524). For a walk resumed after a cut-in it is the wrapper's name, `ResumeStep`. The scripts that need the walk itself unwrap `.inner` (playtest:70-71, smoke:707-708, captures:51-52). Renaming any of the seven mini-game classes changes the playtest report, so the playtest lock fails. For each sub-level, the smoke also prints every step kind it saw (smoke:922, 937-941), including `Object` for literal steps such as `call` (steps.ts:218-225). That is output only.
 
 ## 6. StoryScene (story/storyScene.ts)
 
@@ -384,7 +384,7 @@ These must not collide with anything the game defines.
 
 - Lines that moved. The playtest's per-frame controls check is now at playtest:67-75; lock 13 says 81-84. `GlossaryScene.pageIndex` is read at smoke:387; lock 13 says 386. The Shout member that smoke:562 reads is `wordScale` (private): it was `scale` until Shout became a Container (restructure step 10), renamed with the script, as the owner signed off.
 - Missing from lock 13:
-  - the six mini-game class names reach the playtest report through `metrics.minis`;
+  - the seven mini-game class names reach the playtest report through `metrics.minis`;
   - `__sv.scene()` depends on `?story=`;
   - these private members: WalkStep.combat, MiniGameStep.game, AskStep.t, the word games' `buttons`, `picker`, `picks` and `placed`, TitleScene.footer, OptionsScene.menu with Menu.rows and PixelText.content, BriefingScene.prompt, DialogueBox.full, Threats.catTimer and ballTimer (written), AudioEngine's `music`, `sfx` and `master`, and StoryFlow.showEnding;
   - the GameMap members and the literal 2 for `Ground.Path`;

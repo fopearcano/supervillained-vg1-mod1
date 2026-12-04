@@ -63,6 +63,23 @@ const HEAP = [
 ];
 
 /**
+ * A sack over a runner's head: it goes where he goes, each step of the world (World.endStep), so
+ * it stays on him while a card holds the walk (KNOCKED DOWN) and the runners run on.
+ */
+class HeadSack extends PropEntity {
+  constructor(private readonly runner: Actor) {
+    super('sack', 0, runner.gx + 0.02, runner.gy + 0.02, null, false);
+    this.z = HEAD_Z;
+    this.depthBias = 0.6;
+  }
+
+  override update(): void {
+    this.gx = this.runner.gx + 0.02;
+    this.gy = this.runner.gy + 0.02;
+  }
+}
+
+/**
  * 7.9, the sacks: the game glue of systems/story/sackRace.ts inside a walk (the burned quarter's
  * errand). The runners are actors walking their paths; a sack is a prop over a runner's head,
  * then lying in the street, then a label over Zampanò ("[A SACK]", the lamp's label back once it
@@ -166,16 +183,10 @@ export class SackRace {
     }
     ev.push(...stepSackRace(this.s, this.me(ctx), this.starts, this.posts, dt, STORY.SACKS));
     this.tell(ctx, ev);
-    // Their pace (a sprint when he comes near), and the sacks over their heads.
+    // Their pace (a sprint when he comes near); the sacks over their heads follow them by themselves.
     for (const r of this.runners) {
       const a = ctx.actors.get(r.name);
-      if (!a) continue;
-      if (a.behavior.kind === 'goto') a.behavior.speed = this.speedOf(r);
-      const e = r.sack && this.props.get(r.sack);
-      if (e) {
-        e.gx = a.gx + 0.02;
-        e.gy = a.gy + 0.02;
-      }
+      if (a?.behavior.kind === 'goto') a.behavior.speed = this.speedOf(r);
     }
   }
 
@@ -211,9 +222,7 @@ export class SackRace {
           const path = this.def.paths[k.path]!;
           ctx.addActor(name, who, path[0]!, { kind: 'goto', to: path[1] ?? path[0]!, speed: STORY.SACKS.SPEED, run: true });
           this.runners.push({ name, path: k.path, leg: 1, sack: k });
-          const head = new PropEntity('sack', 0, k.x, k.y, null, false);
-          head.z = HEAD_Z;
-          head.depthBias = 0.6;
+          const head = new HeadSack(ctx.actor(name));
           world.addEntity(head);
           this.props.set(k, head);
           audio.play('click', { volume: 0.4 });
@@ -227,12 +236,12 @@ export class SackRace {
           const r = this.runners.find((x) => x.sack === k);
           const a = r ? ctx.actors.get(r.name) : undefined;
           if (r) r.sack = null;
-          const e2 = this.props.get(k);
-          if (e2) {
-            e2.z = 0;
-            e2.depthBias = -0.2;
-            e2.setPosition(k.x, k.y);
-          }
+          // Off his head (the head sack follows him) and into the street.
+          this.dropProp(ctx, k);
+          const lying = new PropEntity('sack', 0, k.x, k.y, null, false);
+          lying.depthBias = -0.2;
+          world.addEntity(lying);
+          this.props.set(k, lying);
           audio.play('hit');
           if (a) this.speak(ctx, a, k);
           break;
@@ -279,7 +288,7 @@ export class SackRace {
     }
   }
 
-  /** A sack prop that leaves the stage with its runner (one got away). */
+  /** Takes a sack's prop off the stage (it got away with its runner, or it leaves his head). */
   private dropProp(ctx: StoryScene, k: Sack): void {
     const e = this.props.get(k);
     if (e) ctx.world?.removeEntity(e);

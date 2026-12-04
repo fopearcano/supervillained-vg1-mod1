@@ -142,6 +142,23 @@ describe('VG1 campaign data', () => {
     expect(CHAPTER_TITLES[7]).toBe('Back to the Greenzone');
   });
 
+  it("every scene's card fits a narrow phone upright: at most 32 lines of 24 letters (216 px wide), above TAP TO CONTINUE", () => {
+    // The card's own greedy word wrap (core/render/text/pixelText.ts, layoutLines) at w - 20 px.
+    const lines = (text: string, max: number): number => {
+      let n = 1;
+      let len = 0;
+      for (const word of text.split(' ').filter(Boolean)) {
+        const needed = len === 0 ? word.length : len + 1 + word.length;
+        if (needed > max && len > 0) {
+          n++;
+          len = word.length;
+        } else len = needed;
+      }
+      return n;
+    };
+    for (const c of CHAPTERS) for (const s of c.subLevels) expect(lines(s.happens, 24), s.id).toBeLessThanOrEqual(32);
+  });
+
   it('numbers sub-levels n.1, n.2 ... with unique ids (36, plus the 1.0 Green Zone walk)', () => {
     const ids = CHAPTERS.flatMap((c) => c.subLevels.map((s) => s.id));
     expect(new Set(ids).size).toBe(ids.length);

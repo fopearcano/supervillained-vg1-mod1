@@ -798,6 +798,7 @@
   "RIDE": {
    "STRIDE": 0.45,
    "STILL": 0.15,
+   "STAND": 0.2,
    "TURN": 2,
    "SHADOW_SCALE": 1.5,
    "ACCEL": 2.6,

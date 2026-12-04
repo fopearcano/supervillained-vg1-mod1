@@ -95,7 +95,7 @@ the mini-game controllers and `ButtonPicker` are plain classes holding a `root`.
   elsewhere (per-scene values in chapter scripts are level data). The palette `C` is config/colors.ts.
   `config/dev.ts`: development aids to switch off for the release (`DEV.SKIP_SCENE`).
   `config/difficulty.ts`: OPTIONS > DIFFICULTY (SQUIRE / KNIGHT / CRUSADER), the factors a fight,
-  a sight cone and the rhythm, ladders and boat games read when they start; KNIGHT is every factor
+  a sight cone and the rhythm, ladders, boat and flying-bridge games read when they start; KNIGHT is every factor
   1 (the game as tuned, the baselines), and the story (scenes, choices, meters, quotas) is the
   same at every level.
 - `core/app/` — `game.ts` (services: renderer, input, scenes, loop, resize; `updateSettings` is the

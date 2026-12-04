@@ -13,6 +13,7 @@ import {
 } from '../src/ui/story/storyHudLayout';
 import { SIDEWAYS_DIALOGUE, sidewaysBoxHeight } from '../src/ui/story/storyLayout';
 import { SIDEWAYS_TOP } from '../src/ui/minigames/sideways';
+import { BRIDGE_NOTICES } from '../src/story/minigames/bridge';
 
 /** Views held sideways: the screenshot default, a 412 px phone, a Pixel 7, a wide phone, a 4:3 tablet. */
 const VIEWS = [
@@ -104,6 +105,15 @@ describe('the story notices held sideways', () => {
       expect(one.top + 2 * (8 + 2 * N.PAD_Y) - N.PAD_Y).toBeGreaterThan(SIDEWAYS_TOP);
       // A long notice keeps to one line on every phone (about 44 letters), 32 on the tablet.
       expect(fit(sidewaysNoticeBands(w, h, 29).beside!.maxWidth) / 8).toBeGreaterThanOrEqual(w < 400 ? 32 : 43);
+    }
+  });
+
+  it("keep the flying bridge's notices (7.7) to one line there, under its objective of two lines", () => {
+    // Over a board a notice that wraps is held, and every one behind it (NoticeStack.placeSideways).
+    const texts: string[] = Object.values(BRIDGE_NOTICES).flat();
+    for (const [w, h] of VIEWS) {
+      const band = sidewaysNoticeBands(w, h, 39).beside!;
+      for (const t of texts) expect(t.length * 8, `${t} at ${w} x ${h}`).toBeLessThanOrEqual(fit(band.maxWidth));
     }
   });
 

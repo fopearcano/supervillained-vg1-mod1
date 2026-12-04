@@ -1274,7 +1274,7 @@ const SCENARIOS = {
   /**
    * The mini-games, each reached by skipping its scene's steps: 4.1 the parade, 4.2 the boat,
    * 4.3 the rowing, 5.2 the ladders, 5.4 the letter (and the answer from Rome), 6.2 the rumour,
-   * 7.1 and 7.7 the tug; and two no scene plays now, started from the dev server's modules: the
+   * 7.1 and 7.7 the tug, 7.7 the flying bridge (and the bridge let fall); and two no scene plays now, started from the dev server's modules: the
    * weeping (a choice round, in 3.3) and the hard ladders (axe-men, in 5.2). mg-<name>.png.
    */
   async minigames(browser) {
@@ -1392,13 +1392,24 @@ const SCENARIOS = {
       console.log('rumour', JSON.stringify(await page.evaluate(() => window.__sv.top().current.game.placed)));
       await page.close();
     }
-    for (const [id, name] of [['7.1', 'tug-row'], ['7.7', 'tug']]) {
-      const page = await openMini(id);
+    // 7.7's tug comes after the flying bridge, its second mini-game.
+    for (const [id, name, nth] of [['7.1', 'tug-row', 1], ['7.7', 'tug', 2]]) {
+      const page = await openMini(id, nth);
       for (let k = 0; k < 8; k++) {
         await page.keyboard.press('Space');
         await wait(140);
       }
       await shot(page, name);
+      await page.close();
+    }
+    // 7.7 the flying bridge: the ship swinging under the tower, then the bridge let fall.
+    {
+      const page = await openMini('7.7');
+      await wait(1500);
+      await shot(page, 'bridge');
+      await page.keyboard.press('Space');
+      await wait(900);
+      await shot(page, 'bridge-drop');
       await page.close();
     }
   },

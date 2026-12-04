@@ -6,7 +6,7 @@ import { CHARACTERS, textureName, type CharacterKey } from '../../core/assets/ma
 import { PixelText } from '../../core/render/text/pixelText';
 import { hex } from '../../core/util/color';
 import { C, frameRect } from '../widgets/retro';
-import { bridgeBar, bridgeSideways, type BridgeLayout, type Rect } from './sideways';
+import { bridgeBar, bridgeSideways, SIDEWAYS_TOP, type BridgeLayout, type Rect } from './sideways';
 
 /** The upright layout: the tower in the upper middle, the sea under it, the ship at the bottom. */
 export function bridgeUpright(w: number, h: number): BridgeLayout {
@@ -133,7 +133,11 @@ export class BridgeView extends Container {
     this.shout.visible = s.shoutT > 0;
     if (this.shout.visible) {
       this.shout.setText(s.shout);
-      this.shout.position.set(Math.min(w - 40, hillX), L.storeyTop - 18);
+      // Over his hillock, inside the view; held sideways, under the HUD's band (SIDEWAYS_TOP),
+      // where the notices and the meters would cover it.
+      const half = Math.ceil(this.shout.textWidth / 2) + 2;
+      const x = Math.max(half, Math.min(w - half, hillX));
+      this.shout.position.set(x, isLandscape(w, h) ? Math.max(L.storeyTop - 18, SIDEWAYS_TOP + 10) : L.storeyTop - 18);
     }
     // The tower: the wooden storey hung with hides, its openings, the masonry down to the sea.
     const [wallBase, wallInk, wallLight] = s.wall.map(hex);

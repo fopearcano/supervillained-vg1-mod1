@@ -218,7 +218,7 @@ export const STORY = {
    * draws rein over the last DRAW tiles before the hillock (down to FLOOR of his gallop). Level
    * with him: within BAND tiles along the way and SIDE across it; for REACT s after a call nothing
    * is lost. Nerve: + GAIN a second level, - LOSE out of step. While Flanders's battalion streams
-   * back past them, and while they hold, his horse is pulled toward the camp at HERD tiles/s. They
+   * back past them his horse is pulled toward the camp at HERD tiles/s (half that while they hold). They
    * hold at least HOLD s, and stand on the hillock HALT s. Flanders rides out and back at FLANDERS
    * tiles/s and comes round at SPUR. The window speaks every WINDOW s. Jack, the second envoy,
    * taunts him: for TAUNT_TIME s the pull is TAUNT_PULL x HERD.
@@ -245,11 +245,12 @@ export const STORY = {
   },
   /**
    * The war horses (entities/steed.ts): one canter frame every STRIDE tiles; slower than STILL
-   * tiles/s it stands; TURN px/s across the screen turns it to that side; its shadow is the big
+   * tiles/s for STAND s it stands (a rider stopping for a step to keep his place in a line keeps
+   * his canter); TURN px/s across the screen turns it to that side; its shadow is the big
    * shadow stretched SHADOW_SCALE times. Ridden, Zampanò gathers speed at ACCEL and sheds it at
    * DECEL (a horse, not a dog: PLAYER.ACCEL 16, DECEL 20), and running spends no energy.
    */
-  RIDE: { STRIDE: 0.45, STILL: 0.15, TURN: 2, SHADOW_SCALE: 1.5, ACCEL: 2.6, DECEL: 3.2 },
+  RIDE: { STRIDE: 0.45, STILL: 0.15, STAND: 0.2, TURN: 2, SHADOW_SCALE: 1.5, ACCEL: 2.6, DECEL: 3.2 },
   /** 7.4: how thick the smoke gets on the sightseeing route (0..1). */
   SMOKE: 0.82,
   /**

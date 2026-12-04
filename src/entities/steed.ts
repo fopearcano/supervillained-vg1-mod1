@@ -9,7 +9,8 @@ export type { SteedScheme };
 /**
  * A war horse under a rider (7.3, the charge): a child of the rider's entity, drawn under his body,
  * which sits on its saddle. Seen from the side, it faces the way its rider last went on screen
- * (left or right) and canters as fast as he goes: one stride frame every STORY.RIDE.STRIDE tiles.
+ * (left or right) and canters as fast as he goes: one stride frame every STORY.RIDE.STRIDE tiles;
+ * it stands once he has been still for STORY.RIDE.STAND s.
  */
 export class Steed extends Container {
   private readonly body: Sprite;
@@ -18,6 +19,9 @@ export class Steed extends Container {
   private stride = 0;
   private frame = 0;
   private right = true;
+  /** How long it has been slower than STILL (s): it stands only after STAND, so a rider who
+   * stops for a step to keep his place in a line does not break his horse's canter. */
+  private stillT = 0;
 
   constructor(readonly scheme: SteedScheme) {
     super();
@@ -38,9 +42,13 @@ export class Steed extends Container {
     if (screenDx > STORY.RIDE.TURN) this.right = true;
     else if (screenDx < -STORY.RIDE.TURN) this.right = false;
     if (speed < STORY.RIDE.STILL) {
-      this.frame = 0;
-      this.stride = 0;
+      this.stillT += dt;
+      if (this.stillT >= STORY.RIDE.STAND) {
+        this.frame = 0;
+        this.stride = 0;
+      }
     } else {
+      this.stillT = 0;
       this.stride += (speed * dt) / STORY.RIDE.STRIDE;
       this.frame = 1 + (Math.floor(this.stride) % (STEED_FRAMES - 1));
     }

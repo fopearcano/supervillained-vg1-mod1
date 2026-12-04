@@ -20,8 +20,21 @@ import type { StoryScene } from '../engine/storyScene';
 import type { Autopilot } from '../pilot/autopilot';
 import { MiniGame, type MiniResult } from './miniGame';
 
-/** What the men going over do, one line each (Clari 74); the rest are "folk a plenty". */
-const OVER = ['ANDREW OF DUREBOISE LAYS HOLD WITH FEET AND HANDS, AND IS IN', 'THE OTHER KNIGHT COMES IN AFTER THE FIRST', 'AND AFTER HIM, FOLK A PLENTY'];
+/**
+ * Its notices. Over the board, held sideways, a notice shows only on one line beside the meters,
+ * so each keeps to 32 letters (the 341-wide tablet under a two-line objective; a test checks).
+ * `over`: what the men going over do, one line each (Clari 74); the rest are "folk a plenty".
+ */
+export const BRIDGE_NOTICES = {
+  bite: 'THE BRIDGE BITES! HOLD HER THERE',
+  air: 'SHORT: LET THE SEA BEAR HER ON',
+  stone: 'ON THE STONE: IT SCRAPES OFF',
+  axe: 'THE AXES PUSH IT OFF',
+  over: ['ANDREW OF DUREBOISE IS IN', 'THE OTHER KNIGHT COMES IN', 'AND AFTER HIM, FOLK A PLENTY'],
+  tore: 'TORN LOOSE: DROP IT AGAIN',
+  lashed: 'THEY LASH THE SHIP TO THE TOWER',
+} as const;
+const N = BRIDGE_NOTICES;
 
 /**
  * 7.7, Monday 12 April 1204: the flying bridge of the Bishop of Soissons' ship (the rules:
@@ -106,18 +119,18 @@ export class BridgeGame extends MiniGame {
         break;
       case 'bite':
         audio.play('hit');
-        ctx.notice('THE BRIDGE FALLS FOUL OF THE TOWER! HOLD HER THERE', C.cyan);
+        ctx.notice(N.bite, C.cyan);
         break;
       case 'air':
-        ctx.notice('SHORT OF THE TOWER: WAIT FOR THE SEA TO BEAR HER ON', C.orange);
+        ctx.notice(N.air, C.orange);
         break;
       case 'stone':
         audio.play('click', { volume: 0.5, rate: 0.6 });
-        ctx.notice('ON THE STONE: THE BRIDGE SCRAPES OFF', C.orange);
+        ctx.notice(N.stone, C.orange);
         break;
       case 'axe':
         audio.play('hurt');
-        ctx.notice('THE AXES PUSH IT OFF', C.red);
+        ctx.notice(N.axe, C.red);
         break;
       case 'gust':
         audio.play('click', { volume: 0.25, rate: 0.5 });
@@ -125,15 +138,15 @@ export class BridgeGame extends MiniGame {
       case 'crossed':
         audio.play('coin', { volume: 0.5 });
         // Andrew, the other knight, then "folk a plenty" once: no notice for each of them.
-        if (this.s.crossed <= OVER.length) ctx.notice(OVER[this.s.crossed - 1]!, C.yellow);
+        if (this.s.crossed <= N.over.length) ctx.notice(N.over[this.s.crossed - 1]!, C.yellow);
         break;
       case 'tore':
         audio.play('hurt');
-        ctx.notice('THE BRIDGE TEARS LOOSE: DROP IT AGAIN', C.red);
+        ctx.notice(N.tore, C.red);
         break;
       case 'lashed':
         audio.play('coin');
-        ctx.notice('THEY LASH THE SHIP TO THE TOWER', C.cyan);
+        ctx.notice(N.lashed, C.cyan);
         break;
     }
   }
