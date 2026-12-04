@@ -1368,6 +1368,8 @@ async function trickChecks(page) {
         hp: w.foe.hp,
         routed: w.foe.routed,
         piles: cb.pileSpots,
+        anim: w.animator && w.animator.anim,
+        rate: w.animator && w.animator.speed,
         stores: cb.pickupSpots ? cb.pickupSpots() : [],
         health: cb.health,
         collected: c.w.collected,
@@ -1536,25 +1538,30 @@ async function trickChecks(page) {
     }
     st = await state();
     check(st.yucks === 3 && st.pstate !== 'hurt', `4.3: landed in it while not free: none, even once free (${st.yucks}, ${st.pstate})`);
-    // (f) A knockdown clears the piles and gives him his tricks back.
+    // (f) A knockdown in his next squat clears the piles, gives him his tricks back and ends the
+    // squat (not played on at his start).
+    await away();
+    const sq2 = (await setOff()) && (await until((x) => x.phase === 'squat' && x.anim === 'poop', 200));
+    check(!!sq2 && sq2.rate !== 1, `4.3: a second trick: he squats (${sq2 && `${sq2.anim} x${sq2.rate.toFixed(2)}`})`);
     await ev((S) => eval(S).cb.onKnockedDown(), S);
     await steps(2);
     st = await state();
     check(st.piles.length === 0 && st.poops === 0 && st.phase === 'ready' && st.left === 2, `4.3: knocked down: no pile (${st.piles.length}, ${st.poops}), tricks back (${st.left})`);
+    check(st.anim !== 'poop' && st.rate === 1, `4.3: knocked down in the squat: the squat ends (${st.anim} x${st.rate})`);
   }
   // (g) The walk's end mid-squat, with a pile down: no pile left behind.
   await away();
   st = await setOff();
   const one = st && (await until((x) => x.piles.length === 1, 300));
+  let mid = null;
   if (one) {
     await away();
-    await setOff();
-    await until((x) => x.phase === 'squat', 200);
+    mid = (await setOff()) && (await until((x) => x.phase === 'squat', 200));
   }
   await ev(() => window.__sv.top().debugSkip());
   await steps(4);
   const poopsLeft = await ev(() => window.__sv.top().world.entities.filter((e) => e.kind === 'poop').length);
-  check(!!one && poopsLeft === 0, `4.3: the walk skipped mid-squat with a pile down: none left (${poopsLeft})`);
+  check(!!one && !!mid && poopsLeft === 0, `4.3: the walk skipped mid-squat (${mid ? mid.phase : 'no squat'}) with a pile down: none left (${poopsLeft})`);
 
   // (h) 6.3: Watson by the road under the town.
   check(await toTrick('6.3'), '6.3: the errand has a tricking foe');

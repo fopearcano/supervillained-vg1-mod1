@@ -138,7 +138,10 @@ export const COMBAT = {
     ROOM: 1.1,
     /** Between two piles: always a way between them, and a recoil never lands in the next. */
     PILE_GAP: 2.5,
-    /** The spot is never nearer Zampanò than CLEAR, nor farther than SEEN (on screen). */
+    /**
+     * The spot is never nearer Zampanò than CLEAR, nor farther than SEEN: on screen (about 104 px
+     * at most to a side, inside the 108 px half-view of DISPLAY.TARGET_WIDTH with the camera on him).
+     */
     CLEAR: 1.5,
     SEEN: 4.6,
     /** His trot (tiles/s): faster than his chase, slower than Zampanò walks (PLAYER.WALK_SPEED 4.4). */

@@ -211,6 +211,8 @@ export class Combat {
     this.clearPiles(ctx);
     this.trickVoice = 0;
     this.trickLine = null;
+    // A squat cut short by the knockdown ends with it (not played on at his start).
+    this.endSquats();
     const keep = !!this.def.keepRouted || this.level.FORGIVE_KNOCKDOWN;
     for (const s of this.snapshots) if (!(keep && s.actor.foe?.routed)) s.actor.setPosition(s.at.x, s.at.y);
     this.health = this.maxHealth;
@@ -714,6 +716,14 @@ export class Combat {
     if (w.actor.foe && !w.actor.foe.routed) this.trickSay(ctx, w.actor, w.text);
   }
 
+  /** A tricking foe squatting stops (his poop clip, its lock and its rate). */
+  private endSquats(): void {
+    for (const s of this.snapshots) {
+      const f = s.actor.foe;
+      if (s.trick && f && !f.routed && f.trick?.phase === 'squat') s.actor.endAction();
+    }
+  }
+
   /** The piles off the ground. */
   private clearPiles(ctx: StoryScene): void {
     for (const q of this.piles) ctx.world?.removeEntity(q.e);
@@ -809,6 +819,7 @@ export class Combat {
     this.clearPiles(ctx);
     this.trickVoice = 0;
     this.trickLine = null;
+    this.endSquats();
     for (const a of this.foes) {
       const routed = a.foe?.routed ?? false;
       a.foe = null;

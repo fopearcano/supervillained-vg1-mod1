@@ -51,6 +51,21 @@ describe.each(actionActors)('%s actor action selection', (key) => {
     expect(actor.animator!.speed).toBe(1);
   });
 
+  it('endAction ends an action at once: its lock and its rate (a squat cut short by a knockdown)', () => {
+    const { actor, map, step } = context(key);
+    actor.setBehavior({ kind: 'goto', to: { x: 30, y: 0 }, speed: 6, run: true });
+    actor.playAction('poop', 1.5);
+    actor.animator!.speed = 2;
+    step(0.1);
+    expect(actor.animator!.anim).toBe('poop');
+    expect(map.moveCircle).not.toHaveBeenCalled();
+    actor.endAction();
+    expect(actor.animator!.speed).toBe(1);
+    step(0.02);
+    expect(actor.animator!.anim).toBe('run');
+    expect(map.moveCircle).toHaveBeenCalled();
+  });
+
   it('walks, stands when stopping, sits after three seconds, and stands again on movement', () => {
     const { actor, step } = context(key);
     actor.setBehavior({ kind: 'goto', to: { x: 3, y: 0 }, speed: 1 });

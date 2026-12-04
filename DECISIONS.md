@@ -2371,14 +2371,21 @@ into the story, where it becomes a way Watson fights in the dream errands.
     Zampanò, nearest Zampanò first. It lies 1.3 tiles from the store, on Zampanò's side (five
     bearings tried in turn), on dry ground with 1.1 tiles clear round it: never on a gangplank,
     a pier or a doorway. It is at least 1.3 from every store, 2.5 from every pile, and between
-    1.5 and 4.6 tiles from Zampanò (on screen), on a straight way from Watson.
+    1.5 and 4.6 tiles from Zampanò, on a straight way from Watson. 4.6 tiles is on screen: about
+    104 px at most to a side, inside the 108 px half-view of the target width with the camera on
+    him. Measured on the real 4.3 and 6.3 stages, about 1% of spots end up to 8 px past the edge
+    of the narrowest phone (192 px), with the ring still partly in view; accepted.
   - **The go.** "BACK IN A MINUTE, MAN.", the cut-off's warning blip, and an orange ring at the
     spot. He trots there at 3.2 tiles/s, slower than Zampanò walks (4.4).
   - **The squat.** On the spot he turns to Zampanò and squats for 1.5 s: his delivered `poop`
     clip (1.52 s) fitted to it, the way the Green Zone band's squat is; the ring fills.
   - **Stopping him.** During the trot or the squat, any of these stops him without a pile: a
     bark (it always staggers him, since he is never mid-swing then), a blow, a shield bash that
-    shoves him more than 0.35 tiles off the spot, or taking that store first ("FAST, MAN.").
+    shoves him more than 0.35 tiles off where he squats, or taking that store first ("FAST,
+    MAN."). The shove is measured from his feet as the squat began, not from the spot: the trot
+    ends up to 0.15 tiles short of it, and a bash from behind would otherwise carry him through
+    the spot and leave him within 0.35 of it (the review). A knockdown in the squat ends it
+    (`Actor.endAction`), so he is not left squatting at his start.
   - **Left alone.** One pile ("OOPS, MAN.", the recorded poop sound): at most 2 per Watson until
     a knockdown, which clears them and gives him his tricks back. Stopped and foiled tricks do
     not count.

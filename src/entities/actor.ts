@@ -323,6 +323,13 @@ export class Actor extends Entity {
     if (Math.abs(sx) > 0.2) this.sprite.scale.x = sx < 0 ? -1 : 1;
   }
 
+  /** Ends the action or gesture under way at once: its lock on movement and its playback rate too. */
+  endAction(): void {
+    this.emoteLeft = 0;
+    this.actionLocksMovement = false;
+    if (this.animator) this.animator.speed = 1;
+  }
+
   /** Plays a bark/hurt gesture while allowing the actor's existing movement. */
   emote(anim: 'bark' | 'hurt', seconds = 0.6): void {
     this.beginAction(anim, seconds, false);

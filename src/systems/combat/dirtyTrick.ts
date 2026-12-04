@@ -22,13 +22,18 @@ export interface Trick {
   /** Where he squats, and the store it is beside (set when a trick starts). */
   spot: Point;
   target: Point;
+  /**
+   * Where his feet were as the squat began: the trot ends up to 0.15 tiles short of the spot (the
+   * goto's tolerance), so a shove (SPOT_SLACK) is measured from here, not from the spot.
+   */
+  at: Point;
   /** Piles he may still leave (until a knockdown re-arms him). */
   left: number;
 }
 
 export function newTrick(): Trick {
   const T = COMBAT.TRICK;
-  return { phase: 'ready', t: T.FIRST, spot: { x: 0, y: 0 }, target: { x: 0, y: 0 }, left: T.PILES };
+  return { phase: 'ready', t: T.FIRST, spot: { x: 0, y: 0 }, target: { x: 0, y: 0 }, at: { x: 0, y: 0 }, left: T.PILES };
 }
 
 /**
@@ -134,11 +139,12 @@ export function stepTrick(k: Trick, f: Foe, s: TrickInput): TrickEvent {
     if (s.arrived) {
       k.phase = 'squat';
       k.t = T.SQUAT;
+      k.at = { x: s.at.x, y: s.at.y };
       return 'squat';
     }
     return k.t <= 0 ? end('abort') : 'none';
   }
-  if (Math.hypot(s.at.x - k.spot.x, s.at.y - k.spot.y) > T.SPOT_SLACK) return end('stopped');
+  if (Math.hypot(s.at.x - k.at.x, s.at.y - k.at.y) > T.SPOT_SLACK) return end('stopped');
   if (k.t > 0) return 'none';
   k.left--;
   return end('dropped');

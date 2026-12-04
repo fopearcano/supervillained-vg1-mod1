@@ -314,6 +314,21 @@ describe('the trick (stepTrick)', () => {
     expect(g.k.phase).toBe('go');
   });
 
+  it('measures the shove from where he squats: arrived short of the spot, a bash through it still stops him', () => {
+    // The goto counts as arrived up to 0.15 tiles short (here on the side he came from, +x).
+    const s = trickster();
+    s.k.t = 0;
+    expect(stepTrick(s.k, s.f, input())).toBe('go');
+    const short = { x: SPOT.spot.x + 0.15, y: SPOT.spot.y };
+    expect(stepTrick(s.k, s.f, input({ at: short, arrived: true }))).toBe('squat');
+    expect(s.k.at).toEqual(short);
+    // A bash from behind carries him 0.47 tiles on, through the spot: 0.32 from it, 0.47 from his squat.
+    const on = { x: short.x - 0.47, y: short.y };
+    expect(Math.hypot(on.x - SPOT.spot.x, on.y - SPOT.spot.y)).toBeLessThan(T.SPOT_SLACK);
+    expect(stepTrick(s.k, s.f, input({ at: on }))).toBe('stopped');
+    expect(s.k.left).toBe(T.PILES);
+  });
+
   it('the store taken first foils it, on the way or squatting', () => {
     const s = squatting();
     expect(stepTrick(s.k, s.f, input({ at: SPOT.spot, targetThere: false }))).toBe('foiled');
