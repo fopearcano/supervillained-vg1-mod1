@@ -2440,6 +2440,14 @@ into the story, where it becomes a way Watson fights in the dream errands.
     while knocked about), a knockdown and the walk's end clearing the piles.
   - `npm run screens -- trick` shows the go, the squat, the pile, the yuck and a stopped squat,
     flat, curved and on the globe (`SV_LANDSCAPE=1` sideways).
+  - Measured, the whole campaign with the autopilot: KNIGHT (choices first and random, the
+    locks' runs), SQUIRE, CRUSADER and CRUSADER at skill 0.4 all win every sub-level with no
+    flag and no page error. Every level from 2 to 8 holds 174 s of action or more (level 6, the
+    shortest; 4.3 unchanged at 56-57 s of walk). Level 1 to 4.2 is identical to before; the
+    playtest and save baselines were recorded again (docs/baselines/README.md).
+  - The review (five dimensions, each finding verified): the shove measured from where the squat
+    began and a knockdown ending the squat were fixed; a STORY.md line said "the store Zampanò is
+    heading for" and now says what the rule does.
 
 ## OPTIONS > DIFFICULTY: SQUIRE, KNIGHT, CRUSADER (the owner)
 
