@@ -19,11 +19,15 @@ npm run tiled:export -- --dir <folder> --zip <file>
 - Layers: `ground`, one `floor art (level N)` per level that stages the map (the floor designs of
   the art manifests; only the first visible), `props` (the map's props, and the wall blocks and
   forest trees the world adds by itself, marked `auto` and ignored on import), `markers` (S, E,
-  0-9).
+  0-9). A map a later level draws with other art (`study` and `neighborhood`, paler in level 8) also
+  has a hidden group `level N art (preview)`: the ground and props again in that level's art, locked
+  and never imported (`preview` property), around that level's own floor-art layer.
 - `tilesets/<zone>/{ground,props,floor}.tsj` and `.png`: the delivered environment atlases
   (`public/environment-ink/`) laid out one frame per cell, each frame's anchor at the same point of
   its cell and the tileset's offset putting it where the game draws it (a tile's top corner for
-  ground and floor art, its centre for props). `tilesets-vibrant/`: the same for the vibrant bank
+  ground and floor art, its centre for props). The columns are picked so the frames fill whole rows
+  where they can (`sheetColumns`); Tiled makes a tile of every cell, so the cells left after the last
+  frame are drawn crossed out and declared (`padding`), and the importer names one painted by mistake. `tilesets-vibrant/`: the same for the vibrant bank
   (`public/environment-ink-vibrant/`), same tiles in the same order. `tilesets/markers.tsj`: the
   markers, drawn by the exporter.
 - What the tiles mean is in their properties (`ground`, `prop`, `marker`, `auto`, `frame`), not in
@@ -45,31 +49,45 @@ npm run tiled:import -- <edited zip or folder> --dry-run   # the report only
 npm run tiled:import -- <edited zip or folder>             # writes the changes
 ```
 
-It reads every map of the package (`.tmj`, or `.tmx` saved under the same name) and:
+It reads every map of the package (`.tmj`, or `.tmx` saved under the same name) by its tiles'
+properties, on whatever tile layer they are. A hidden layer counts only when no layer that is shown
+holds that kind of tile (a hidden backup copy cannot undo the copy being edited; a layer hidden by
+mistake keeps its props), floor-art layers aside (the export hides them). Tile objects (Insert Tile)
+are refused; other objects, image layers, layer offsets and `auto` tiles off a wall or forest are
+reported. Then:
 
 - **rows**: a changed map's cells become ASCII rows (`scripts/tiled/maps.ts`, the legend of
   `src/systems/world/tiles.ts`) written into its source (`STORY_MAPS` in
   `src/content/maps/storyMaps.ts`, `LEVELn_ERRAND_MAPS` in `src/content/maps/errands/levelN.ts`,
   `LEVEL_1.source` in `src/content/levels/level1.ts`), replacing the `rows` value whole (a generated
-  map becomes a literal), found with Vite's TypeScript parser and read back to check. A prop or a
+  map becomes a literal), found with Vite's TypeScript parser and read back to check. Where a map's
+  rows live comes from the repository (the exporter's `inventory`), never from the package's
+  manifest, and only the map sources and the two art manifests are ever written. A prop or a
   marker stands on its own ground (the rows have one symbol per tile): what differs is reported;
-- **checks**: one start; an exit where the map had one; every marker it had (the scripts read
-  them); no new duplicate marker; known tiles only; markers the start could reach still reachable
-  (a warning); a size change (a warning: scripts give some positions in tiles);
-- **floor designs**: each `floor art (level N)` layer that changed becomes the `N:<map>` design in
+  after a resize the changes are counted at the shift Tiled's Resize Map applied (`resizeShift`);
+- **checks**: one start; an exit where the map had one, still reachable from the start (the Green
+  Zone's walk and 8.x's `reach: 'E'` end there); every marker it had (the scripts read them); no new
+  duplicate marker; known tiles only; numbered markers the start could reach still reachable (a
+  warning); a size change (a warning: scripts give some positions in tiles);
+- **floor designs**: a deleted floor-art layer leaves its design as it was (erasing its tiles
+  removes it); each `floor art (level N)` layer that changed becomes the `N:<map>` design in
   both manifests, spliced into the text (the rest of each file as it was, CRLF kept), floor art on
   grounds that show none left out, edges fixed by the delivered designs' rule (an edge where the
   neighbour has another material or none) when the zone has that frame. Art of another zone than
   the level's is refused (the game would drop the whole design);
-- **conflicts**: a map or design that changed in the repository since the export is refused
-  (`--force` overwrites it);
+- **conflicts**: an edit (rows or floor art) over a map or design that changed in the repository
+  since the export is refused, and so is a resize over a design made after the export (`--force`
+  overwrites, or removes that design); a map the game no longer has is skipped, or refused if edited;
 - **art**: tiles repainted in a tileset PNG are found by their hash, cut back to their frame's size
   at its anchor and staged in `tiled-import/art/<bank>/<zone>/<frame>.png` for delivery by hand
-  (ASSETS.md); a tileset whose image changed size is not read;
+  (ASSETS.md); each tileset is found by its own `bank`, `environment` and `kind` properties, so a
+  package sent back with `tilesets` and `tilesets-vibrant` still swapped (the README's vibrant
+  preview) reads each bank as its own; a tileset whose image changed size is not read;
 - **new maps**: a `.tmj`/`.tmx` the export did not make is read and written to
   `tiled-import/new-maps.json` (staging it needs a scene: by hand).
 
-With any error nothing is written. The report (`tiled-import/REPORT.md`) lists each changed map
+With any error nothing is written. Each run first clears what an earlier one staged in its output
+folder. The report (`tiled-import/REPORT.md`) lists each changed map, each map with a warning
 (cells, props, moved markers, the new rows), each floor design, the art, and the checks to run:
 `npm run build`, `npm test`, `npm run smoke -- <the map's scenes>`, `npm run playtest` for the
 levels touched (action time), the Green Zone's own checks if it changed. Saves hold no map

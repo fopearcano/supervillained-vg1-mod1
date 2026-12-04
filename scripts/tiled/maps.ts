@@ -321,7 +321,13 @@ export function checkGrid(next: Grid, old: Grid | undefined, opts: { requireExit
         const o = was.get(m)?.at(-1);
         const p = list.at(-1)!;
         if (o && before[o.j * old.width + o.i] && !after[p.j * next.width + p.i]) {
-          issues.push({ level: 'warning', i: p.i, j: p.j, message: `marker ${m} (${at(p.i, p.j)}) can no longer be reached on foot from the start` });
+          // The exit is a walk's goal (the Green Zone's, 8.x reach: 'E'): cut off, the walk cannot end.
+          issues.push({
+            level: m === 'E' ? 'error' : 'warning',
+            i: p.i,
+            j: p.j,
+            message: `marker ${m} (${at(p.i, p.j)}) can no longer be reached on foot from the start${m === 'E' ? ': the walks that go to the exit could not be finished' : ''}`,
+          });
         }
       }
     }

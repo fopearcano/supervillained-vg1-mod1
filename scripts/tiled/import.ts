@@ -8,15 +8,14 @@
  * A report says what changed and which checks to run. docs/TILED.md has the workflow.
  */
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { dirname, join, relative } from 'node:path';
-import { STORY_MAPS } from '../../src/content/maps/storyMaps';
-import { LEVEL_1 } from '../../src/content/levels/level1';
+import { dirname, join, relative, resolve, sep } from 'node:path';
 import { BANK_DIRS, readManifest, sheetCell, type Bank, type EnvManifest, type FloorDesignJson } from './art';
-import { EXPORT_FORMAT, GREEN_ZONE_KEY, MANIFEST_FILE, type ExportManifest } from './export';
+import { EXPORT_FORMAT, GREEN_ZONE_KEY, MANIFEST_FILE, inventory, type ExportManifest, type MapEntry } from './export';
+import { Ground } from '../../src/systems/world/tiles';
 import { FLOOR_GROUNDS, GROUNDS, baseGround, checkGrid, groundByName, gridToRows, isMarker, markerCells, propByKind, rowsToGrid, sameGrid, type Cell, type Grid, type Issue } from './maps';
 import { crop, decodePng, encodePng, imageHash, type Rgba } from './png';
-import { lastScenes, replaceRows } from './source';
-import { readTiledMap, resolveGid, walkLayers, type TiledMap, type TiledTileLayer } from './tiledRead';
+import { lastScenes, replaceRows, type RowsLocator } from './source';
+import { readTiledMap, readTiledTileset, resolveGid, walkLayers, type TiledMap, type TiledTileLayer } from './tiledRead';
 import { extractZip, readZip } from './zip';
 
 // ---------------------------------------------------------------- reading one edited map
@@ -25,15 +24,25 @@ import { extractZip, readZip } from './zip';
 export interface ReadMap {
   grid: Grid;
   floors: Map<number, { zone: string; tiles: Record<string, string> }>;
+  /** The levels that still have a floor-art layer (deleting one is not erasing its tiles). */
+  floorLayers: Set<number>;
+  /** The locked preview layers of a later level's art (ground and props only), as a grid: not imported. */
+  previews: Map<number, Grid>;
   issues: Issue[];
 }
 
 const where = (i: number, j: number) => `column ${i}, row ${j}`;
 
+type Kind = 'ground' | 'prop' | 'marker';
+const KIND_WORD: Record<Kind, string> = { ground: 'ground', prop: 'props', marker: 'markers' };
+
 /**
  * Reads a Tiled map by its tiles' properties (ground, prop, marker, auto, floor art), whatever layer
- * they are on; the later layer wins where two give the same thing to a tile. Floor art goes to the
- * level its layer names (the layer's `chapter` property, or "level N" in its name).
+ * they are on; the later layer wins where two give the same thing to a tile. A hidden layer counts
+ * only when no visible layer holds that kind of tile (a hidden backup copy must not undo the edits
+ * of the copy that is shown; a layer hidden by mistake must not lose its props). Floor art goes to
+ * the level its layer names (the layer's `chapter` property, or "level N" in its name), hidden or
+ * not: the export hides all but one level's.
  */
 export function readEditedMap(map: TiledMap, base: string): ReadMap {
   const issues: Issue[] = [];
@@ -44,16 +53,29 @@ export function readEditedMap(map: TiledMap, base: string): ReadMap {
   const height = map.height;
   const n = width * height;
   const bg = baseGround(base);
-  const ground = new Array<number | undefined>(n).fill(undefined);
-  const prop = new Array<string | undefined>(n).fill(undefined);
-  const marker = new Array<string | undefined>(n).fill(undefined);
+  const placed: { layer: string; visible: boolean; kind: Kind; k: number; value: number | string }[] = [];
+  const autos: { layer: string; k: number; decor: string }[] = [];
   const floors = new Map<number, { zone: string; tiles: Record<string, string> }>();
-  const seen = { flipped: 0, overwritten: new Set<string>() };
+  const floorLayers = new Set<number>();
+  const previewSinks = new Map<number, { ground: (number | undefined)[]; prop: (string | undefined)[] }>();
+  let flipped = 0;
 
-  walkLayers(map.layers, (layer, path) => {
+  walkLayers(map.layers, (layer, path, visible) => {
+    const name = [...path, layer.name].join('/');
+    if (layer.offset && (layer.offset.x || layer.offset.y)) {
+      issues.push({ level: 'warning', message: `layer "${name}" is shifted by ${layer.offset.x}, ${layer.offset.y} px (its offset): the game reads tiles by their cell, so it is read unshifted; move the tiles instead` });
+    }
+    if (layer.type === 'objectgroup' && layer.objects.length) {
+      // Tiled's Insert Tile tool makes tile objects: the game's maps are tiles on a grid, so those
+      // would be lost without a word.
+      const tiles = layer.objects.filter((o) => o.gid);
+      if (tiles.length) issues.push({ level: 'error', message: `layer "${name}" holds ${plural(tiles.length, 'tile object')} (placed with Insert Tile): the importer reads tile layers only; paint them on the ground, props or markers layer with the Stamp Brush` });
+      else issues.push({ level: 'warning', message: `object layer "${name}" (${plural(layer.objects.length, 'object')}) is not read: notes only` });
+      return;
+    }
+    if (layer.type === 'imagelayer' && layer.image) issues.push({ level: 'warning', message: `image layer "${name}" is not read` });
     if (layer.type !== 'tilelayer') return;
     const tl = layer as TiledTileLayer;
-    const name = [...path, tl.name].join('/');
     if (tl.width !== width || tl.height !== height || tl.x !== 0 || tl.y !== 0) {
       issues.push({ level: 'error', message: `layer "${name}" is ${tl.width} x ${tl.height} at ${tl.x}, ${tl.y}; every layer must cover the map exactly` });
       return;
@@ -61,6 +83,12 @@ export function readEditedMap(map: TiledMap, base: string): ReadMap {
     const levelProp = tl.properties.chapter;
     const levelName = /level\s*(\d+)/i.exec(tl.name);
     const layerLevel = typeof levelProp === 'number' ? levelProp : levelName ? Number(levelName[1]) : undefined;
+    // A later level's art preview: its ground and props are a copy of the real layers, shown only.
+    let sink: { ground: (number | undefined)[]; prop: (string | undefined)[] } | undefined;
+    if (tl.properties.preview === true && layerLevel !== undefined) {
+      sink = previewSinks.get(layerLevel) ?? { ground: new Array<number | undefined>(n).fill(undefined), prop: new Array<string | undefined>(n).fill(undefined) };
+      previewSinks.set(layerLevel, sink);
+    } else if (layerLevel !== undefined && (typeof tl.properties.environment === 'string' || /floor art/i.test(tl.name))) floorLayers.add(layerLevel);
     for (let k = 0; k < n; k++) {
       const raw = tl.data[k]!;
       if (!raw) continue;
@@ -74,31 +102,33 @@ export function readEditedMap(map: TiledMap, base: string): ReadMap {
         continue;
       }
       if (!hit) continue;
-      if (hit.flags) seen.flipped++;
+      if (hit.flags) flipped++;
       const props = hit.tileset.tiles.get(hit.localId)?.properties ?? {};
       const frame = typeof props.frame === 'string' ? props.frame : '';
-      const put = <T>(arr: (T | undefined)[], value: T, what: string) => {
-        if (arr[k] !== undefined && arr[k] !== value) seen.overwritten.add(`${what} at ${where(i, j)}`);
-        arr[k] = value;
-      };
       if (typeof props.ground === 'string') {
         const g = groundByName(props.ground);
         if (g === undefined) issues.push({ level: 'error', i, j, message: `layer "${name}", ${where(i, j)}: unknown ground "${props.ground}"` });
-        else put(ground, g, 'two grounds');
+        else if (sink) sink.ground[k] = g;
+        else placed.push({ layer: name, visible, kind: 'ground', k, value: g });
       } else if (typeof props.prop === 'string') {
         if (!propByKind(props.prop)) issues.push({ level: 'error', i, j, message: `layer "${name}", ${where(i, j)}: unknown prop "${props.prop}"` });
-        else put(prop, props.prop, 'two props');
+        else if (sink) sink.prop[k] = props.prop;
+        else placed.push({ layer: name, visible, kind: 'prop', k, value: props.prop });
       } else if (typeof props.marker === 'string') {
         if (!isMarker(props.marker)) issues.push({ level: 'error', i, j, message: `layer "${name}", ${where(i, j)}: unknown marker "${props.marker}"` });
-        else put(marker, props.marker, 'two markers');
+        else placed.push({ layer: name, visible, kind: 'marker', k, value: props.marker });
       } else if (props.auto === true) {
-        // The wall blocks and forest trees the game adds by itself: shown only.
+        // The wall blocks and forest trees the game adds by itself: shown only (checked below).
+        if (!sink && visible) autos.push({ layer: name, k, decor: typeof props.decor === 'string' ? props.decor : '' });
+      } else if (props.padding === true) {
+        issues.push({ level: 'error', i, j, message: `layer "${name}", ${where(i, j)}: a crossed-out cell of "${hit.tileset.name}", not a tile (erase the tile for void)` });
       } else if (frame.startsWith('floorArt_')) {
         const zone = typeof hit.tileset.properties.environment === 'string' ? hit.tileset.properties.environment : '';
         if (layerLevel === undefined) {
           issues.push({ level: 'error', i, j, message: `layer "${name}" holds floor art but names no level (a "floor art (level N)" layer)` });
           continue;
         }
+        floorLayers.add(layerLevel);
         const f = floors.get(layerLevel) ?? { zone, tiles: {} };
         if (f.zone !== zone) {
           issues.push({ level: 'error', i, j, message: `layer "${name}", ${where(i, j)}: floor art of ${zone} next to floor art of ${f.zone} on one level` });
@@ -111,19 +141,69 @@ export function readEditedMap(map: TiledMap, base: string): ReadMap {
       }
     }
   });
-  if (seen.flipped) issues.push({ level: 'warning', message: `${seen.flipped} flipped or rotated tiles: the game cannot flip them, they are read as they are` });
-  for (const o of seen.overwritten) issues.push({ level: 'warning', message: `${o}: the upper layer's was kept` });
+  if (flipped) issues.push({ level: 'warning', message: `${flipped} flipped or rotated tiles: the game cannot flip them, they are read as they are` });
 
-  const cells: Cell[] = [];
-  for (let k = 0; k < n; k++) {
-    const c: Cell = { ground: (ground[k] ?? 0) as Cell['ground'] };
-    if (prop[k]) c.prop = prop[k] as Cell['prop'];
-    if (marker[k]) c.marker = marker[k] as Cell['marker'];
-    // A prop or marker on void stands on the ground its symbol implies (the rows say so).
-    if (ground[k] === undefined && (c.prop || c.marker)) c.ground = bg;
-    cells.push(c);
+  // Each kind of tile from the visible layers, or from the hidden ones when no visible layer has any.
+  const arrays = {
+    ground: new Array<number | undefined>(n).fill(undefined),
+    prop: new Array<string | undefined>(n).fill(undefined),
+    marker: new Array<string | undefined>(n).fill(undefined),
+  };
+  const overwritten = new Set<string>();
+  for (const kind of ['ground', 'prop', 'marker'] as const) {
+    const list = placed.filter((p) => p.kind === kind);
+    const anyVisible = list.some((p) => p.visible);
+    for (const layer of new Set(list.filter((p) => !p.visible).map((p) => p.layer))) {
+      issues.push({
+        level: 'warning',
+        message: anyVisible
+          ? `layer "${layer}" is hidden: its ${KIND_WORD[kind]} are not read (a layer that is shown holds the ${KIND_WORD[kind]}); delete it if it is an old copy`
+          : `layer "${layer}" is hidden but read: no layer that is shown holds any ${KIND_WORD[kind]}`,
+      });
+    }
+    const arr = arrays[kind] as (number | string | undefined)[];
+    for (const p of list) {
+      if (!p.visible && anyVisible) continue;
+      if (arr[p.k] !== undefined && arr[p.k] !== p.value) {
+        const i = p.k % width;
+        overwritten.add(`two ${KIND_WORD[kind]} at ${where(i, (p.k - i) / width)}`);
+      }
+      arr[p.k] = p.value;
+    }
   }
-  return { grid: { width, height, base, cells }, floors, issues };
+  for (const o of overwritten) issues.push({ level: 'warning', message: `${o}: the upper layer's was kept` });
+
+  const toCells = (g: (number | undefined)[], p: (string | undefined)[], mk: (string | undefined)[]): Cell[] => {
+    const cells: Cell[] = [];
+    for (let k = 0; k < n; k++) {
+      const c: Cell = { ground: (g[k] ?? 0) as Cell['ground'] };
+      if (p[k]) c.prop = p[k] as Cell['prop'];
+      if (mk[k]) c.marker = mk[k] as Cell['marker'];
+      // A prop or marker on void stands on the ground its symbol implies (the rows say so).
+      if (g[k] === undefined && (c.prop || c.marker)) c.ground = bg;
+      cells.push(c);
+    }
+    return cells;
+  };
+  const cells = toCells(arrays.ground, arrays.prop, arrays.marker);
+
+  // The game adds wall blocks on walls and trees in forests by itself: one painted elsewhere is not drawn.
+  const strays = autos.filter((a) => {
+    const g = cells[a.k]!.ground;
+    return a.decor === 'wallBlock' ? g !== Ground.Wall : a.decor === 'forestTree' ? g !== Ground.Forest : true;
+  });
+  if (strays.length) {
+    const first = strays[0]!.k % width;
+    issues.push({
+      level: 'warning',
+      message: `${plural(strays.length, 'wall block or forest tree')} (tiles marked auto) stand off a wall or forest (first at ${where(first, (strays[0]!.k - first) / width)}): the game draws them only where it adds them itself, along walls and in forests; paint wall or forest ground, or use a prop`,
+    });
+  }
+
+  const previews = new Map<number, Grid>();
+  const none = new Array<string | undefined>(n).fill(undefined);
+  for (const [c, p] of previewSinks) previews.set(c, { width, height, base, cells: toCells(p.ground, p.prop, none) });
+  return { grid: { width, height, base, cells }, floors, floorLayers, previews, issues };
 }
 
 // ---------------------------------------------------------------- floor designs
@@ -273,18 +353,55 @@ export interface ArtChange {
   spill: boolean;
 }
 
+/**
+ * The package's tileset files by what they say they are (their bank, zone and kind properties), not
+ * by folder: the README's vibrant preview renames tilesets-vibrant to tilesets and tilesets to
+ * tilesets-current, and a package sent back that way must still read each bank's art as that bank's.
+ */
+function locateTilesets(pkg: string): Map<string, { file: string; png: string }> {
+  const out = new Map<string, { file: string; png: string }>();
+  const scan = (d: string, depth: number) => {
+    if (depth > 4) return;
+    for (const name of readdirSync(d).sort()) {
+      if (name.startsWith('.') || name === '__MACOSX' || name === 'maps') continue;
+      const p = join(d, name);
+      if (statSync(p).isDirectory()) scan(p, depth + 1);
+      else if (/\.(tsj|tsx)$/.test(name)) {
+        try {
+          const ts = readTiledTileset(p);
+          const { bank, environment, kind } = ts.properties;
+          if (typeof bank !== 'string' || typeof environment !== 'string' || typeof kind !== 'string' || !ts.imageResolved) continue;
+          const key = `${bank}/${environment}/${kind}`;
+          // Two files saying the same: the one at the exported place wins (an old copy kept aside).
+          if (!out.has(key) || relative(pkg, p).split('\\').join('/') === `${bank === 'current' ? 'tilesets' : 'tilesets-vibrant'}/${environment}/${kind}.tsj`) {
+            out.set(key, { file: relative(pkg, p).split('\\').join('/'), png: ts.imageResolved });
+          }
+        } catch {
+          // An unreadable tileset is reported by the maps that use it.
+        }
+      }
+    }
+  };
+  scan(pkg, 0);
+  return out;
+}
+
 function artChanges(pkg: string, manifest: ExportManifest, env: Record<Bank, EnvManifest>, issues: Issue[]): ArtChange[] {
   const out: ArtChange[] = [];
+  const found = locateTilesets(pkg);
+  const moved: string[] = [];
+  const absent: string[] = [];
   for (const t of manifest.tilesets) {
     if (t.kind === 'markers') continue;
-    const png = join(pkg, dirname(t.file), `${t.kind}.png`);
-    if (!existsSync(png)) continue;
-    const img = decodePng(readFileSync(png), png);
-    const rows = Math.ceil(t.tiles.length / t.columns);
-    const w = t.columns * t.cellW + (t.columns - 1) * t.spacing;
-    const h = rows * t.cellH + (rows - 1) * t.spacing;
-    if (img.width !== w || img.height !== h) {
-      issues.push({ level: 'warning', message: `${t.file}: its image is ${img.width} x ${img.height}, it was ${w} x ${h}; tiles were moved, added or removed, so its art is not read (repaint tiles in place)` });
+    const at = found.get(`${t.bank}/${t.zone}/${t.kind}`) ?? { file: t.file, png: join(pkg, dirname(t.file), `${t.kind}.png`) };
+    if (!existsSync(at.png)) {
+      absent.push(t.file);
+      continue;
+    }
+    if (at.file !== t.file) moved.push(`${t.file} (now ${at.file})`);
+    const img = decodePng(readFileSync(at.png), at.png);
+    if (!fits(img, t)) {
+      issues.push({ level: 'warning', message: `${at.file}: its image is ${img.width} x ${img.height}, it was ${sheetSize(t).w} x ${sheetSize(t).h}; tiles were moved, added or removed, so its art is not read (repaint tiles in place)` });
       continue;
     }
     for (const tile of t.tiles) {
@@ -304,10 +421,22 @@ function artChanges(pkg: string, manifest: ExportManifest, env: Record<Bank, Env
           }
         }
       }
-      out.push({ tileset: t.file, bank: t.bank, zone: t.zone, frame: tile.frame, image, spill });
+      out.push({ tileset: at.file, bank: t.bank, zone: t.zone, frame: tile.frame, image, spill });
     }
   }
+  const list = (xs: string[]) => `${xs.slice(0, 2).join(', ')}${xs.length > 2 ? ', ...' : ''}`;
+  if (moved.length) issues.push({ level: 'warning', message: `${plural(moved.length, 'tileset')} are not in their folder (${list(moved)}): tilesets and tilesets-vibrant were renamed, as for the vibrant preview; each was read as the art bank it says it holds` });
+  if (absent.length) issues.push({ level: 'warning', message: `${plural(absent.length, 'tileset')} are not in the package (${list(absent)}): their art is not read` });
   return out;
+}
+
+function sheetSize(t: ExportManifest['tilesets'][number]): { w: number; h: number } {
+  return { w: t.columns * t.cellW + (t.columns - 1) * t.spacing, h: t.rows * t.cellH + (t.rows - 1) * t.spacing };
+}
+
+function fits(img: Rgba, t: ExportManifest['tilesets'][number]): boolean {
+  const { w, h } = sheetSize(t);
+  return img.width === w && img.height === h;
 }
 
 // ---------------------------------------------------------------- the import
@@ -355,39 +484,83 @@ export function findPackage(dir: string): string {
   return found;
 }
 
-function currentRows(key: string): { rows: readonly string[]; base: string } {
-  if (key === GREEN_ZONE_KEY) {
-    if (LEVEL_1.source.format !== 'ascii') throw new Error('the Green Zone is not an ASCII map');
-    return { rows: LEVEL_1.source.rows, base: '.' };
+const sameLocator = (a: RowsLocator, b: RowsLocator) => a.file === b.file && a.container === b.container && a.path.join('\u0000') === b.path.join('\u0000');
+
+/**
+ * How a resize moved the old cells (Tiled's Resize Map takes an offset): the shift that lines up the
+ * most cells, the smallest on a tie; 0, 0 when the size is the same.
+ */
+export function resizeShift(before: Grid, after: Grid): { dx: number; dy: number } {
+  if (before.width === after.width && before.height === after.height) return { dx: 0, dy: 0 };
+  const rx = Math.abs(after.width - before.width) + 2;
+  const ry = Math.abs(after.height - before.height) + 2;
+  let best = { dx: 0, dy: 0, score: -1 };
+  for (let dy = -ry; dy <= ry; dy++) {
+    for (let dx = -rx; dx <= rx; dx++) {
+      let score = 0;
+      for (let j = Math.max(0, -dy); j < Math.min(before.height, after.height - dy); j++) {
+        for (let i = Math.max(0, -dx); i < Math.min(before.width, after.width - dx); i++) {
+          const a = before.cells[j * before.width + i]!;
+          const b = after.cells[(j + dy) * after.width + i + dx]!;
+          if (a.ground === b.ground && a.prop === b.prop) score++;
+        }
+      }
+      if (score > best.score || (score === best.score && Math.abs(dx) + Math.abs(dy) < Math.abs(best.dx) + Math.abs(best.dy))) best = { dx, dy, score };
+    }
   }
-  const def = STORY_MAPS[key as keyof typeof STORY_MAPS];
-  if (!def) throw new Error(`map ${key} is no longer in the game`);
-  return { rows: def.rows, base: def.base };
+  return { dx: best.dx, dy: best.dy };
 }
 
-function diffLines(before: Grid, after: Grid): string[] {
+/** A floor design's tiles moved by a resize's shift into a map of another size (tiles left outside dropped). */
+function shiftTiles(tiles: Record<string, string>, width: number, height: number, to: Pick<Grid, 'width' | 'height'>, shift: { dx: number; dy: number }): Record<string, string> {
+  if (width === to.width && height === to.height) return tiles;
+  const out: Record<string, string> = {};
+  for (const [index, frame] of Object.entries(tiles)) {
+    const k = Number(index);
+    const i = (k % width) + shift.dx;
+    const j = Math.floor(k / width) + shift.dy;
+    if (i >= 0 && j >= 0 && i < to.width && j < to.height) out[String(j * to.width + i)] = frame;
+  }
+  return out;
+}
+
+function diffLines(before: Grid, after: Grid, shift = { dx: 0, dy: 0 }): string[] {
   const out: string[] = [];
-  if (before.width !== after.width || before.height !== after.height) out.push(`size ${before.width} x ${before.height} -> ${after.width} x ${after.height}`);
+  const { dx, dy } = shift;
+  if (before.width !== after.width || before.height !== after.height) {
+    const moved = [dx ? `${Math.abs(dx)} ${dx > 0 ? 'right' : 'left'}` : '', dy ? `${Math.abs(dy)} ${dy > 0 ? 'down' : 'up'}` : ''].filter(Boolean).join(' and ');
+    out.push(`size ${before.width} x ${before.height} -> ${after.width} x ${after.height}${moved ? `, the old map moved ${moved} (columns and rows)` : ''}`);
+  }
   let ground = 0;
   let props = 0;
-  const w = Math.min(before.width, after.width);
-  const h = Math.min(before.height, after.height);
-  for (let j = 0; j < h; j++) {
-    for (let i = 0; i < w; i++) {
+  let cut = 0;
+  const covered = new Set<number>();
+  for (let j = 0; j < before.height; j++) {
+    for (let i = 0; i < before.width; i++) {
       const a = before.cells[j * before.width + i]!;
-      const b = after.cells[j * after.width + i]!;
+      const ni = i + dx;
+      const nj = j + dy;
+      if (ni < 0 || nj < 0 || ni >= after.width || nj >= after.height) {
+        if (a.ground || a.prop) cut++;
+        continue;
+      }
+      covered.add(nj * after.width + ni);
+      const b = after.cells[nj * after.width + ni]!;
       if (a.ground !== b.ground) ground++;
       if (a.prop !== b.prop) props++;
     }
   }
+  const added = after.cells.filter((c, k) => !covered.has(k) && (c.ground || c.prop)).length;
   if (ground) out.push(`${plural(ground, 'tile')} of ground changed`);
   if (props) out.push(`${plural(props, 'prop')} placed, moved or removed`);
+  if (added) out.push(`${plural(added, 'tile')} painted in the new area`);
+  if (cut) out.push(`${plural(cut, 'tile')} cut off by the resize`);
   const ma = markerCells(before);
   const mb = markerCells(after);
   for (const m of new Set([...ma.keys(), ...mb.keys()])) {
     const a = ma.get(m)?.at(-1);
     const b = mb.get(m)?.at(-1);
-    if (a && b && (a.i !== b.i || a.j !== b.j)) out.push(`marker ${m} moved from ${where(a.i, a.j)} to ${where(b.i, b.j)}`);
+    if (a && b && (a.i + dx !== b.i || a.j + dy !== b.j)) out.push(`marker ${m} moved from ${where(a.i, a.j)} to ${where(b.i, b.j)}`);
     else if (!a && b) out.push(`marker ${m} added at ${where(b.i, b.j)}`);
   }
   return out;
@@ -407,7 +580,8 @@ export function planImport(root: string, pkgDir: string, opts: { force?: boolean
   const maps: MapReport[] = [];
   const floorPlan = new Map<string, FloorDesignJson | null>();
   const floors: ImportResult['floors'] = [];
-  const rowWrites: { key: string; source: ExportManifest['maps'][string]['source']; rows: string[] }[] = [];
+  const rowWrites: { key: string; source: RowsLocator; rows: string[] }[] = [];
+  const repo = new Map<string, MapEntry>(inventory(root).map((e) => [e.key, e]));
 
   for (const [key, m] of Object.entries(manifest.maps)) {
     const rep: MapReport = { key, file: m.file, status: 'unchanged', issues: [], lines: [], scenes: m.scenes, chapters: m.chapters };
@@ -433,8 +607,10 @@ export function planImport(root: string, pkgDir: string, opts: { force?: boolean
       rep.status = 'error';
       continue;
     }
+    // A floor-art layer that is gone leaves its design as it was (erasing its tiles removes it).
+    const floorOf = (r: ReadMap, c: number) => (r.floorLayers.has(c) ? (r.floors.get(c)?.tiles ?? {}) : (m.floor[String(c)]?.tiles ?? {}));
     const sameAsExport = (r: ReadMap) =>
-      sameGrid(r.grid, exportedGrid) && Object.entries(m.floor).every(([c, f]) => sameTiles(r.floors.get(Number(c))?.tiles ?? {}, f.tiles)) && [...r.floors.keys()].every((c) => m.floor[String(c)]);
+      sameGrid(r.grid, exportedGrid) && Object.keys(m.floor).every((c) => sameTiles(floorOf(r, Number(c)), m.floor[c]!.tiles)) && [...r.floors.keys()].every((c) => m.floor[String(c)]);
     if (readings.length > 1) {
       const edited = readings.filter((x) => !sameAsExport(x.r));
       if (edited.length > 1) {
@@ -445,92 +621,144 @@ export function planImport(root: string, pkgDir: string, opts: { force?: boolean
       read = (edited[0] ?? readings[0]!).r;
     } else read = readings[0]!.r;
     rep.issues.push(...read.issues);
-
-    // The rows.
-    const { rows: nowRows, base } = currentRows(key);
-    const now = rowsToGrid(nowRows, base);
-    const written = gridToRows(read.grid);
-    rep.issues.push(...written.issues);
-    const next = rowsToGrid(written.rows, m.base);
-    const rowsChanged = !sameGrid(next, exportedGrid);
-    if (rowsChanged) {
-      if (!sameGrid(now, exportedGrid) && !opts.force) {
-        rep.status = 'conflict';
-        rep.issues.push({ level: 'error', message: `the map changed in the repository since the export (${m.file}); export again and redo the edit, or import with --force to overwrite it` });
-      } else {
-        rep.issues.push(...checkGrid(next, now, { requireExit: key === GREEN_ZONE_KEY }));
-        rep.lines.push(...diffLines(exportedGrid, next));
-        rep.rows = written.rows;
-        rowWrites.push({ key, source: m.source, rows: written.rows });
-        if (key === GREEN_ZONE_KEY) {
-          rep.issues.push({
-            level: 'warning',
-            message:
-              'the Green Zone (1.0) changed: its rows become a literal in src/content/levels/level1.ts in place of buildGreenZoneRows(); check GREEN_ZONE_ROAD (the road the balance tests walk), npm test, npm run smoke -- walk and npm run smoke:greenzone',
-          });
-        }
-        if (m.form === 'expression' && key !== GREEN_ZONE_KEY) rep.lines.push('its rows were made by structureStoryRows(); they are now written out in full');
+    for (const [c, f] of Object.entries(m.floor)) {
+      if (!read.floorLayers.has(Number(c)) && Object.keys(f.tiles).length) {
+        rep.issues.push({ level: 'warning', message: `the layer "floor art (level ${c})" is gone: the level ${c} floor design is left as it was (to remove it, erase its tiles instead)` });
+      }
+    }
+    for (const [c, pg] of read.previews) {
+      if (pg.width !== exportedGrid.width || pg.height !== exportedGrid.height) continue; // resized with the map
+      const sameLook = pg.cells.every((x, k) => x.ground === exportedGrid.cells[k]!.ground && x.prop === exportedGrid.cells[k]!.prop);
+      if (!sameLook) {
+        rep.issues.push({ level: 'warning', message: `the level ${c} art preview (its locked ground and props) was edited: it only shows the map in level ${c}'s art and is not read; make the change on the ground and props layers` });
       }
     }
 
+    // The map as the repository has it now: where its rows are written comes from the repository,
+    // never from the package (its manifest is plain JSON that travelled).
+    const entry = repo.get(key);
+    if (!entry) {
+      if (sameAsExport(read)) general.push({ level: 'warning', message: `${key} (${m.file}) is no longer in the game (renamed or removed since the export): skipped` });
+      else {
+        rep.status = 'error';
+        rep.issues.push({ level: 'error', message: `${key} was edited but is no longer in the game (renamed or removed since the export): export again and redo the edit there` });
+      }
+      continue;
+    }
+    if (!sameLocator(entry.source, m.source)) rep.lines.push(`its rows are now in ${entry.source.file} (${[entry.source.container, ...entry.source.path].join('.')}), not where the export found them`);
+    const now = rowsToGrid(entry.rows, entry.base);
+    const repoChanged = !sameGrid(now, exportedGrid);
+    const written = gridToRows(read.grid);
+    rep.issues.push(...written.issues);
+    const next = rowsToGrid(written.rows, entry.base);
+    const rowsChanged = !sameGrid(next, exportedGrid);
+    const levels = new Set([
+      ...Object.keys(m.floor).map(Number),
+      ...read.floors.keys(),
+      ...Object.keys(env.current.floorDesigns).filter((d) => d.endsWith(`:${key}`) && d.split(':')[1] === key).map((d) => Number(d.split(':')[0])),
+    ]);
+    const layerEdited = (c: number) => !!m.floor[String(c)] && !sameTiles(floorOf(read, c), m.floor[String(c)]!.tiles);
+    const floorEdited = [...levels].some(layerEdited);
+    if ((rowsChanged || floorEdited) && repoChanged && !opts.force) {
+      rep.status = 'conflict';
+      rep.issues.push({ level: 'error', message: `the map changed in the repository since the export (${m.file}); export again and redo the edit, or import with --force to overwrite it` });
+      continue;
+    }
+    // The ground the floor designs will lie on: the edited map, or the repository's when only floor
+    // art was painted.
+    const target = rowsChanged ? next : now;
+    // How Tiled's Resize Map moved the old cells (to count real edits, not the shift).
+    const shift = resizeShift(exportedGrid, target);
+    if (rowsChanged) {
+      rep.issues.push(...checkGrid(next, now, { requireExit: key === GREEN_ZONE_KEY }));
+      rep.lines.push(...diffLines(exportedGrid, next, shift));
+      rep.rows = written.rows;
+      rowWrites.push({ key, source: entry.source, rows: written.rows });
+      if (key === GREEN_ZONE_KEY) {
+        rep.issues.push({
+          level: 'warning',
+          message:
+            'the Green Zone (1.0) changed: its rows become a literal in src/content/levels/level1.ts in place of buildGreenZoneRows(); check GREEN_ZONE_ROAD (the road the balance tests walk), npm test, npm run smoke -- walk and npm run smoke:greenzone',
+        });
+      }
+      if (entry.form === 'expression' && key !== GREEN_ZONE_KEY) rep.lines.push('its rows were made by structureStoryRows(); they are now written out in full');
+    }
+
     // The floor designs, level by level.
-    const levels = new Set([...Object.keys(m.floor).map(Number), ...read.floors.keys()]);
     for (const c of [...levels].sort((a, b) => a - b)) {
       const designKey = `${c}:${key}`;
       const exported = m.floor[String(c)];
       const got = read.floors.get(c);
-      if (!exported) {
+      const repoNow = env.current.floorDesigns[designKey];
+      if (!exported && got) {
         rep.issues.push({ level: 'error', message: `floor art for level ${c}: this map has no floor-art layer for that level (level ${c} does not stage it, or its art cannot take a design)` });
         continue;
       }
-      if (got && got.zone !== exported.zone) {
+      if (exported && got && got.zone !== exported.zone) {
         rep.issues.push({ level: 'error', message: `floor art (level ${c}) is painted with ${got.zone} art; level ${c} draws this map with ${exported.zone} (use tilesets/${exported.zone}/floor.tsj)` });
         continue;
       }
-      const repoNow = env.current.floorDesigns[designKey];
-      const layerEdited = !sameTiles(got?.tiles ?? {}, exported.tiles);
-      const sizeChanged = next.width !== m.width || next.height !== m.height;
-      if (!layerEdited && !sizeChanged && !rowsChanged) continue;
+      const zone = exported?.zone ?? repoNow!.environment;
+      const edited = layerEdited(c);
+      const sizeChanged = target.width !== m.width || target.height !== m.height;
+      if (!edited && !rowsChanged) continue;
       let tiles: Record<string, string>;
-      if (layerEdited || sizeChanged) {
+      if (exported && (edited || sizeChanged)) {
         // The layer was painted (or resized with the map): it must not overwrite a newer design.
         const exportedDesign = Object.keys(exported.tiles).length ? exported.tiles : undefined;
-        const repoMoved = (repoNow ? !exportedDesign || !sameTiles(repoNow.tiles, exportedDesign) || repoNow.width !== m.width || repoNow.height !== m.height : !!exportedDesign);
+        const repoMoved = repoNow ? !exportedDesign || !sameTiles(repoNow.tiles, exportedDesign) || repoNow.width !== m.width || repoNow.height !== m.height : !!exportedDesign;
         if (repoMoved && !opts.force) {
           rep.issues.push({ level: 'error', message: `the floor design ${designKey} changed in the repository since the export; export again, or import with --force` });
           rep.status = 'conflict';
           continue;
         }
-        tiles = got?.tiles ?? {};
-      } else {
+        if (!read.floorLayers.has(c) && sizeChanged && Object.keys(exported.tiles).length) {
+          rep.issues.push({ level: 'error', message: `the layer "floor art (level ${c})" is gone and the map's size changed: its design cannot follow the new size; put the layer back (export again) or erase its tiles to remove the design` });
+          continue;
+        }
+        if (read.grid.width !== target.width || read.grid.height !== target.height) {
+          rep.issues.push({ level: 'error', message: `floor art (level ${c}) was painted on the map at ${read.grid.width} x ${read.grid.height}; the repository's map is ${target.width} x ${target.height}: export again and redo it` });
+          continue;
+        }
+        tiles = { ...floorOf(read, c) };
+      } else if (repoNow && repoNow.width === target.width && repoNow.height === target.height) {
         // Only the ground changed: the repository's design, fitted to the new ground.
-        if (!repoNow || repoNow.width !== next.width || repoNow.height !== next.height) continue;
         tiles = { ...repoNow.tiles };
-      }
+      } else if (repoNow && !exported) {
+        // A design the package did not have (made after the export), on a map whose size changes.
+        if (!opts.force) {
+          rep.status = 'conflict';
+          rep.issues.push({ level: 'error', message: `the floor design ${designKey} was made in the repository after the export and the map's size changes: export again and redo the edit, or import with --force to remove that design` });
+          continue;
+        }
+        floorPlan.set(designKey, null);
+        floors.push({ key: designKey, change: 'removed', lines: [`made after the export at ${repoNow.width} x ${repoNow.height}; the map is now ${target.width} x ${target.height} (--force)`] });
+        continue;
+      } else continue;
       const lines: string[] = [];
       // Floor art shows only on some grounds: drop the rest.
       let dropped = 0;
       const kept: Record<string, string> = {};
       for (const [index, frame] of Object.entries(tiles)) {
-        if (FLOOR_GROUNDS.has(next.cells[Number(index)]!.ground)) kept[index] = frame;
+        if (FLOOR_GROUNDS.has(target.cells[Number(index)]!.ground)) kept[index] = frame;
         else dropped++;
       }
       if (dropped) lines.push(`${plural(dropped, 'floor tile')} on ground that shows no floor art (water, tall grass, forest, deep water, walls, void) were left out`);
-      const frames = new Set(Object.keys(env.current.zones[exported.zone]!.frames).filter((f) => f.startsWith('floorArt_')));
+      const frames = new Set(Object.keys(env.current.zones[zone]!.frames).filter((f) => f.startsWith('floorArt_')));
       const unknown = Object.values(kept).filter((f) => !frames.has(f));
       if (unknown.length) {
-        rep.issues.push({ level: 'error', message: `floor art (level ${c}): frames ${[...new Set(unknown)].slice(0, 5).join(', ')} are not in ${exported.zone}` });
+        rep.issues.push({ level: 'error', message: `floor art (level ${c}): frames ${[...new Set(unknown)].slice(0, 5).join(', ')} are not in ${zone}` });
         continue;
       }
-      const edged = fixFloorEdges(kept, next.width, next.height, frames);
+      const edged = fixFloorEdges(kept, target.width, target.height, frames);
       tiles = edged.tiles;
       if (edged.fixed) lines.push(`${plural(edged.fixed, 'floor tile')} got the edges their neighbours call for`);
-      if (edged.missing.length) rep.issues.push({ level: 'warning', message: `floor art (level ${c}): ${exported.zone} has no frame for ${edged.missing.join('; ')}; those tiles keep the edges painted` });
+      if (edged.missing.length) rep.issues.push({ level: 'warning', message: `floor art (level ${c}): ${zone} has no frame for ${edged.missing.join('; ')}; those tiles keep the edges painted` });
       let bare = 0;
-      if (Object.keys(tiles).length) for (let k = 0; k < next.cells.length; k++) if (FLOOR_GROUNDS.has(next.cells[k]!.ground) && !tiles[String(k)]) bare++;
+      if (Object.keys(tiles).length) for (let k = 0; k < target.cells.length; k++) if (FLOOR_GROUNDS.has(target.cells[k]!.ground) && !tiles[String(k)]) bare++;
       if (bare) lines.push(`${plural(bare, 'tile')} of floor-art ground have none and show the plain ground`);
       const repoTiles = repoNow?.tiles;
-      if (repoNow && repoNow.width === next.width && repoNow.height === next.height && sameTiles(repoNow.tiles, tiles)) continue;
+      if (repoNow && repoNow.width === target.width && repoNow.height === target.height && sameTiles(repoNow.tiles, tiles)) continue;
       const count = Object.keys(tiles).length;
       if (!count) {
         if (repoNow) {
@@ -539,10 +767,10 @@ export function planImport(root: string, pkgDir: string, opts: { force?: boolean
         }
         continue;
       }
-      floorPlan.set(designKey, { environment: exported.zone, width: next.width, height: next.height, tiles: sortedTiles(tiles) });
-      const before = repoTiles ?? {};
+      floorPlan.set(designKey, { environment: zone, width: target.width, height: target.height, tiles: sortedTiles(tiles) });
+      const before = shiftTiles(repoTiles ?? {}, repoNow?.width ?? target.width, repoNow?.height ?? target.height, target, shift);
       const diff = new Set([...Object.keys(before), ...Object.keys(tiles)].filter((k) => before[k] !== tiles[k])).size;
-      floors.push({ key: designKey, change: repoNow ? 'changed' : 'added', lines: [`${plural(diff, 'tile')} differ (${count} in all, ${next.width} x ${next.height})`, ...lines] });
+      floors.push({ key: designKey, change: repoNow ? 'changed' : 'added', lines: [`${plural(diff, 'tile')} differ (${count} in all, ${target.width} x ${target.height})`, ...lines] });
     }
     if (rep.status === 'unchanged' && (rowsChanged || floors.some((f) => f.key.endsWith(`:${key}`)))) rep.status = 'changed';
     if (rep.issues.some((x) => x.level === 'error') && rep.status !== 'conflict') rep.status = 'error';
@@ -579,18 +807,33 @@ export function planImport(root: string, pkgDir: string, opts: { force?: boolean
 
   // What to write.
   const writes = new Map<string, string>();
-  const ok = !general.some((x) => x.level === 'error') && !maps.some((m) => m.issues.some((x) => x.level === 'error'));
+  let ok = !general.some((x) => x.level === 'error') && !maps.some((m) => m.issues.some((x) => x.level === 'error'));
   if (ok) {
-    for (const w of rowWrites) {
-      const file = w.source.file;
-      const text = writes.get(file) ?? readFileSync(join(root, file), 'utf8');
-      writes.set(file, replaceRows(file, text, w.source, w.rows));
-    }
-    if (floorPlan.size) {
-      for (const bank of ['current', 'vibrant'] as const) {
-        const file = `${BANK_DIRS[bank]}/manifest.json`;
-        writes.set(file, spliceFloorDesigns(readFileSync(join(root, file), 'utf8'), floorPlan));
+    // Only the maps' own sources and the two art manifests are ever written, inside the repository.
+    const allowed = new Set([...[...repo.values()].map((e) => e.source.file), ...Object.values(BANK_DIRS).map((d) => `${d}/manifest.json`)]);
+    const inside = (file: string) => {
+      const abs = resolve(root, file);
+      if (!allowed.has(file) || !abs.startsWith(resolve(root) + sep)) throw new Error(`refusing to write ${file}: not a map source or an art manifest of the repository`);
+    };
+    try {
+      for (const w of rowWrites) {
+        const file = w.source.file;
+        inside(file);
+        const text = writes.get(file) ?? readFileSync(join(root, file), 'utf8');
+        writes.set(file, replaceRows(file, text, w.source, w.rows));
       }
+      if (floorPlan.size) {
+        for (const bank of ['current', 'vibrant'] as const) {
+          const file = `${BANK_DIRS[bank]}/manifest.json`;
+          inside(file);
+          writes.set(file, spliceFloorDesigns(readFileSync(join(root, file), 'utf8'), floorPlan));
+        }
+      }
+    } catch (e) {
+      // A source or a manifest failed its read-back check: nothing is written at all.
+      writes.clear();
+      ok = false;
+      general.push({ level: 'error', message: `the edits could not be written: ${e instanceof Error ? e.message : String(e)}` });
     }
   }
   const result: ImportResult = { ok, writes, maps, floors, art, newMaps, general, report: '' };
@@ -602,7 +845,8 @@ export function planImport(root: string, pkgDir: string, opts: { force?: boolean
 
 function report(r: ImportResult, manifest: ExportManifest, last: ReadonlyMap<number, string>): string {
   const out: string[] = ['# Tiled import', ''];
-  const changed = r.maps.filter((m) => m.status !== 'unchanged' && m.status !== 'missing');
+  // Every map that changed, and every map with something to say (a hidden layer, an edited preview...).
+  const changed = r.maps.filter((m) => (m.status !== 'unchanged' && m.status !== 'missing') || (m.status === 'unchanged' && m.issues.length));
   out.push(r.ok ? (r.writes.size ? `Ready: ${r.writes.size} files to write.` : 'Nothing to write: no map or floor design changed.') : '**Not imported: fix the errors below and send the package again.** Nothing was written.');
   out.push('', `Package made from commit \`${manifest.commit.slice(0, 12)}\`.`, '');
   for (const x of r.general) out.push(`- ${issueText(x)}`);
@@ -672,7 +916,13 @@ export function main(args: string[]): number {
     return 2;
   }
   const work = value('--out') ?? 'tiled-import';
+  if (resolve(work) === resolve(root)) {
+    console.error('--out must be a folder of its own, not the repository');
+    return 2;
+  }
   mkdirSync(work, { recursive: true });
+  // What an earlier run left: art staged from another package must not sit beside this report.
+  for (const old of ['art/current', 'art/vibrant', 'new-maps.json', 'REPORT.md']) rmSync(join(work, old), { recursive: true, force: true });
   const r = planImport(root, unpack(input, work), { force: flags.has('--force') });
   const reportFile = value('--report') ?? join(work, 'REPORT.md');
   mkdirSync(dirname(reportFile), { recursive: true });

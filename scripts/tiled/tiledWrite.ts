@@ -63,32 +63,58 @@ export interface TileLayerIn {
   data: ArrayLike<number>;
   visible?: boolean;
   opacity?: number;
+  /** Locked in the editor (Tiled 1.8.2 and later): shown, not painted on by accident. */
+  locked?: boolean;
   properties?: Props;
 }
+
+/** A group of tile layers, shown and hidden together. */
+export interface GroupLayerIn {
+  name: string;
+  layers: TileLayerIn[];
+  visible?: boolean;
+  properties?: Props;
+}
+
+export type LayerIn = TileLayerIn | GroupLayerIn;
+
+const isGroup = (l: LayerIn): l is GroupLayerIn => 'layers' in l;
 
 export interface MapJsonIn {
   width: number;
   height: number;
   properties: Props;
-  layers: TileLayerIn[];
+  layers: LayerIn[];
   tilesets: { firstgid: number; source: string }[];
 }
 
 /** A map file; the layers' data arrays stay on one line each, the rest is indented. */
 export function mapJson(m: MapJsonIn): string {
-  const layers = m.layers.map((l, k) => ({
-    data: '@@DATA' + k + '@@',
-    height: m.height,
-    id: k + 1,
-    name: l.name,
-    opacity: l.opacity ?? 1,
-    ...(l.properties && Object.keys(l.properties).length ? { properties: propertyList(l.properties) } : {}),
-    type: 'tilelayer',
-    visible: l.visible ?? true,
-    width: m.width,
-    x: 0,
-    y: 0,
-  }));
+  let id = 0;
+  const data: ArrayLike<number>[] = [];
+  const props = (p?: Props) => (p && Object.keys(p).length ? { properties: propertyList(p) } : {});
+  const layerJson = (l: LayerIn): Record<string, unknown> => {
+    const own = ++id;
+    if (isGroup(l)) {
+      return { id: own, layers: l.layers.map(layerJson), name: l.name, opacity: 1, ...props(l.properties), type: 'group', visible: l.visible ?? true, x: 0, y: 0 };
+    }
+    data.push(l.data);
+    return {
+      data: `@@DATA${data.length - 1}@@`,
+      height: m.height,
+      id: own,
+      ...(l.locked ? { locked: true } : {}),
+      name: l.name,
+      opacity: l.opacity ?? 1,
+      ...props(l.properties),
+      type: 'tilelayer',
+      visible: l.visible ?? true,
+      width: m.width,
+      x: 0,
+      y: 0,
+    };
+  };
+  const layers = m.layers.map(layerJson);
   const out = {
     // The renderer's clear colour (src/core/app/boot.ts): what shows where the map is void.
     backgroundcolor: '#0c3a10',
@@ -96,7 +122,7 @@ export function mapJson(m: MapJsonIn): string {
     height: m.height,
     infinite: false,
     layers,
-    nextlayerid: layers.length + 1,
+    nextlayerid: id + 1,
     nextobjectid: 1,
     orientation: 'isometric',
     properties: propertyList(m.properties),
@@ -110,8 +136,8 @@ export function mapJson(m: MapJsonIn): string {
     width: m.width,
   };
   let text = JSON.stringify(out, null, 1);
-  m.layers.forEach((l, k) => {
-    text = text.replace(`"@@DATA${k}@@"`, `[${Array.from(l.data).join(',')}]`);
+  data.forEach((d, k) => {
+    text = text.replace(`"@@DATA${k}@@"`, `[${Array.from(d).join(',')}]`);
   });
   return `${text}\n`;
 }

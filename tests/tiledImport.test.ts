@@ -1,11 +1,12 @@
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { STORY_MAPS } from '../src/content/maps/storyMaps';
 import { LEVEL_1 } from '../src/content/levels/level1';
 import { buildExport, writePackage, MANIFEST_FILE, type ExportManifest } from '../scripts/tiled/export';
-import { fixFloorEdges, planImport, spliceFloorDesigns } from '../scripts/tiled/import';
+import { sheetColumns } from '../scripts/tiled/art';
+import { fixFloorEdges, main, planImport, resizeShift, spliceFloorDesigns } from '../scripts/tiled/import';
 import { checkGrid, gridToRows, groundByName, propByKind, rowsToGrid, sameGrid } from '../scripts/tiled/maps';
 import { decodePng, encodePng } from '../scripts/tiled/png';
 import { findRows, literalRows, mapUsage } from '../scripts/tiled/source';
@@ -16,6 +17,16 @@ const ROOT = process.cwd();
 interface TmjLayer {
   name: string;
   data: number[];
+  width?: number;
+  height?: number;
+  offsetx?: number;
+  offsety?: number;
+  type?: string;
+  visible?: boolean;
+  locked?: boolean;
+  properties?: { name: string; value: unknown }[];
+  /** A group's layers. */
+  layers?: TmjLayer[];
 }
 interface Tmj {
   width: number;
@@ -24,6 +35,7 @@ interface Tmj {
   tilesets: { firstgid: number; source: string }[];
 }
 interface Tsj {
+  tilecount: number;
   tiles: { id: number; properties: { name: string; value: unknown }[] }[];
 }
 
@@ -54,8 +66,11 @@ function gid(dir: string, file: string, m: Tmj, test: (p: Record<string, unknown
   throw new Error('no such tile');
 }
 
-const layer = (m: Tmj, name: string) => m.layers.find((l) => l.name === name)!;
+/** Every layer, groups' layers included, depth first. */
+const allLayers = (list: TmjLayer[]): TmjLayer[] => list.flatMap((l) => [l, ...(l.layers ? allLayers(l.layers) : [])]);
+const layer = (m: Tmj, name: string) => allLayers(m.layers).find((l) => l.name === name)!;
 const file = (key: string) => (exported.manifest.maps[key] as ExportManifest['maps'][string]).file;
+const readTmjFrom = (key: string) => JSON.parse(new TextDecoder().decode(exported.files.get(file(key))!)) as Tmj;
 const STORY = 'src/content/maps/storyMaps.ts';
 
 beforeAll(() => {
@@ -101,6 +116,8 @@ describe('tiled import', () => {
     expect(r.ok).toBe(true);
     expect(r.writes.size).toBe(0);
     expect(r.maps.every((m) => m.status === 'unchanged')).toBe(true);
+    // Nothing to say about a package as it was exported.
+    expect([...r.general, ...r.maps.flatMap((m) => m.issues)]).toEqual([]);
   });
 
   it('reads a zipped package', () => {
@@ -330,6 +347,24 @@ describe('tiled helpers', () => {
     expect(checkGrid(rowsToGrid(['S#1.', '.#.E'], '.'), old).some((x) => /no longer be reached/.test(x.message))).toBe(true);
   });
 
+  it('refuses an exit cut off from the start; a cut-off marker is a warning', () => {
+    const issues = checkGrid(rowsToGrid(['S#1#E'], '.'), rowsToGrid(['S.1.E'], '.'));
+    expect(issues.filter((x) => /no longer be reached/.test(x.message)).map((x) => `${x.level} ${x.message.slice(0, 8)}`)).toEqual(['warning marker 1', 'error marker E']);
+  });
+
+  it('finds the shift of a resize', () => {
+    const before = rowsToGrid(['S.#', '.%E'], '.');
+    const after = rowsToGrid(['    ', ' S.#', ' .%E'], '.');
+    expect(resizeShift(before, after)).toEqual({ dx: 1, dy: 1 });
+    expect(resizeShift(before, before)).toEqual({ dx: 0, dy: 0 });
+  });
+
+  it('lays tilesets out in full rows where it can', () => {
+    expect(sheetColumns(65, 8)).toBe(5);
+    expect(sheetColumns(64, 8)).toBe(8);
+    expect(sheetColumns(5, 8)).toBe(5);
+  });
+
   it('gives floor tiles the edges of their neighbours', () => {
     const frames = new Set(['floorArt_cobble_0_15', 'floorArt_cobble_0_13', 'floorArt_cobble_1_7', 'floorArt_mud_0_15']);
     const r = fixFloorEdges({ '0': 'floorArt_cobble_0_15', '1': 'floorArt_cobble_0_15', '2': 'floorArt_mud_0_15' }, 3, 1, frames);
@@ -342,5 +377,262 @@ describe('tiled helpers', () => {
     const out = spliceFloorDesigns(text, new Map([['2:b', { environment: 'z', width: 2, height: 1, tiles: { '1': 'floorArt_y_0_15', '0': 'floorArt_y_0_15' } }]]));
     expect(out).toBe('{\n  "version": 1,\n  "floorDesigns": {\n    "1:a": {\n      "environment": "z",\n      "width": 1,\n      "height": 1,\n      "tiles": {\n        "0": "floorArt_x_0_15"\n      }\n    },\n    "2:b": {\n      "environment": "z",\n      "width": 2,\n      "height": 1,\n      "tiles": {\n        "0": "floorArt_y_0_15",\n        "1": "floorArt_y_0_15"\n      }\n    }\n  },\n  "zones": {}\n}\n');
     expect(JSON.parse(spliceFloorDesigns(out, new Map([['1:a', null]]))).floorDesigns).toEqual({ '2:b': { environment: 'z', width: 2, height: 1, tiles: { '0': 'floorArt_y_0_15', '1': 'floorArt_y_0_15' } } });
+  });
+});
+
+describe('tiled import: what people do in Tiled', () => {
+  const man = (dir: string) => JSON.parse(readFileSync(join(dir, MANIFEST_FILE), 'utf8')) as ExportManifest;
+  const saveMan = (dir: string, m: ExportManifest) => writeFileSync(join(dir, MANIFEST_FILE), JSON.stringify(m));
+  /** The first cell of a map whose cell passes the test. */
+  const cellWhere = (key: string, test: (c: ReturnType<typeof rowsToGrid>['cells'][number]) => boolean) => {
+    const m = exported.manifest.maps[key]!;
+    const k = rowsToGrid(m.rows, m.base).cells.findIndex(test);
+    expect(k).toBeGreaterThanOrEqual(0);
+    return k;
+  };
+
+  it('declares every cell of a tileset: the ones after the frames are crossed-out padding', () => {
+    for (const t of exported.manifest.tilesets) {
+      const tsj = JSON.parse(new TextDecoder().decode(exported.files.get(t.file)!)) as Tsj;
+      expect(tsj.tilecount, t.file).toBe(t.rows * t.columns);
+      const padding = tsj.tiles.filter((x) => x.properties.some((p) => p.name === 'padding' && p.value === true));
+      expect(padding.map((x) => x.id), t.file).toEqual(Array.from({ length: t.rows * t.columns - t.tiles.length }, (_, k) => t.tiles.length + k));
+    }
+    const ground = exported.manifest.tilesets.find((t) => t.file === 'tilesets/ch01_study/ground.tsj')!;
+    expect([ground.columns, ground.rows, ground.tiles.length]).toEqual([5, 13, 65]);
+  });
+
+  it('names a crossed-out cell painted on the map', () => {
+    const t = exported.manifest.tilesets.find((x) => x.kind === 'floor' && x.rows * x.columns > x.tiles.length && x.bank === 'current')!;
+    const key = Object.keys(exported.manifest.maps).find((k) => Object.values(exported.manifest.maps[k]!.floor).some((f) => f.zone === t.zone))!;
+    const level = Object.entries(exported.manifest.maps[key]!.floor).find(([, f]) => f.zone === t.zone)![0];
+    const dir = pkg();
+    const f = file(key);
+    const m = readTmj(dir, f);
+    layer(m, `floor art (level ${level})`).data[0] = gid(dir, f, m, (p) => p.padding === true, `${t.zone}/floor`);
+    writeTmj(dir, f, m);
+    const r = planImport(ROOT, dir);
+    expect(r.ok).toBe(false);
+    expect(r.report).toMatch(/a crossed-out cell of/);
+  });
+
+  it('shows study and the neighbourhood in level 8 art in a hidden group, its ground and props locked', () => {
+    const groups = Object.keys(exported.manifest.maps).filter((k) => readTmjFrom(k).layers.some((l) => l.type === 'group'));
+    expect(groups.sort()).toEqual(['neighborhood', 'study']);
+    const m = readTmjFrom('study');
+    const g = m.layers.find((l) => l.name === 'level 8 art (preview)')!;
+    expect(g.visible).toBe(false);
+    expect(g.layers!.map((l) => `${l.name}${l.locked ? ' (locked)' : ''}`)).toEqual(['ground (level 8 preview) (locked)', 'floor art (level 8)', 'props (level 8 preview) (locked)']);
+    expect(m.tilesets.map((t) => t.source)).toContain('../../tilesets/ch08_study/ground.tsj');
+    // The same cells as the ground layer, in ch08's tileset.
+    const ground = layer(m, 'ground').data;
+    const preview = layer(m, 'ground (level 8 preview)').data;
+    expect(preview.map((x) => (x ? 1 : 0))).toEqual(ground.map((x) => (x ? 1 : 0)));
+    expect(preview.find(Boolean)).not.toBe(ground.find(Boolean));
+  });
+
+  it('reads nothing from the art preview, and says so when it was edited', () => {
+    const dir = pkg();
+    const f = file('study');
+    const m = readTmj(dir, f);
+    const k = cellWhere('study', (c) => c.ground === groundByName('floor') && !c.prop && !c.marker);
+    layer(m, 'ground (level 8 preview)').data[k] = gid(dir, f, m, (p) => p.ground === 'stone', 'ch08_study/ground');
+    writeTmj(dir, f, m);
+    const r = planImport(ROOT, dir);
+    expect(r.ok, r.report).toBe(true);
+    expect(r.writes.size).toBe(0);
+    expect(r.report).toMatch(/level 8 art preview .* was edited/);
+  });
+
+  it('reads each art bank as its own when the two tileset folders were swapped for the vibrant preview', () => {
+    const dir = pkg();
+    renameSync(join(dir, 'tilesets'), join(dir, 'tilesets-current'));
+    renameSync(join(dir, 'tilesets-vibrant'), join(dir, 'tilesets'));
+    expect(planImport(ROOT, dir).art).toEqual([]);
+    // A repaint in the vibrant art (now in tilesets/) is the vibrant bank's.
+    const t = exported.manifest.tilesets.find((x) => x.file === 'tilesets-vibrant/ch01_study/ground.tsj')!;
+    const png = join(dir, 'tilesets/ch01_study/ground.png');
+    const img = decodePng(readFileSync(png));
+    img.data.set([255, 0, 255, 255], ((t.anchorY + 8) * img.width + t.anchorX) * 4);
+    writeFileSync(png, encodePng(img));
+    const r = planImport(ROOT, dir);
+    expect(r.ok).toBe(true);
+    expect(r.art.map((a) => `${a.bank} ${a.zone} ${a.frame}`)).toEqual(['vibrant ch01_study grass_0']);
+    expect(r.report).toMatch(/not in their folder .* each was read as the art bank it says it holds/);
+  });
+
+  it('refuses floor art painted over a map that changed in the repository since the export', () => {
+    const dir = pkg();
+    const f = file('road');
+    const m = readTmj(dir, f);
+    const fl = layer(m, 'floor art (level 2)').data;
+    const k = fl.findIndex(Boolean);
+    fl[k] = 0;
+    writeTmj(dir, f, m);
+    const pm = man(dir);
+    const rows = [...pm.maps.road!.rows];
+    rows[0] = (rows[0]![0] === '%' ? '#' : '%') + rows[0]!.slice(1);
+    pm.maps.road!.rows = rows;
+    saveMan(dir, pm);
+    const r = planImport(ROOT, dir);
+    expect(r.ok).toBe(false);
+    expect(r.maps.find((x) => x.key === 'road')!.status).toBe('conflict');
+    expect(planImport(ROOT, dir, { force: true }).floors.map((x) => x.key)).toEqual(['2:road']);
+  });
+
+  it("writes rows where the repository keeps the map, whatever the package's manifest says", () => {
+    const dir = pkg();
+    const f = file('study');
+    const m = readTmj(dir, f);
+    const k = cellWhere('study', (c) => c.ground === groundByName('floor') && !c.prop && !c.marker);
+    layer(m, 'ground').data[k] = gid(dir, f, m, (p) => p.ground === 'carpet');
+    writeTmj(dir, f, m);
+    const pm = man(dir);
+    pm.maps.study!.source = { file: '../outside.ts', container: 'STORY_MAPS', path: ['jerusalem'] };
+    saveMan(dir, pm);
+    const r = planImport(ROOT, dir);
+    expect(r.ok, r.report).toBe(true);
+    expect([...r.writes.keys()]).toEqual([STORY]);
+    const text = r.writes.get(STORY)!;
+    expect(literalRows(findRows(STORY, text, { container: 'STORY_MAPS', path: ['jerusalem'] }))).toEqual([...STORY_MAPS.jerusalem.rows]);
+    const study = rowsToGrid(literalRows(findRows(STORY, text, { container: 'STORY_MAPS', path: ['study'] }))!, STORY_MAPS.study.base);
+    expect(study.cells[k]!.ground).toBe(groundByName('carpet'));
+    expect(r.maps.find((x) => x.key === 'study')!.lines.join('\n')).toMatch(/its rows are now in src\/content\/maps\/storyMaps.ts/);
+  });
+
+  it('skips a map the game no longer has, unless it was edited', () => {
+    const dir = pkg();
+    const unused = Object.keys(exported.manifest.maps).find((k) => exported.manifest.maps[k]!.chapters.length === 0)!;
+    const pm = man(dir);
+    pm.maps.ghost = { ...pm.maps[unused]!, file: 'maps/unused/ghost.tmj' };
+    saveMan(dir, pm);
+    copyFileSync(join(dir, file(unused)), join(dir, 'maps/unused/ghost.tmj'));
+    const r = planImport(ROOT, dir);
+    expect(r.ok, r.report).toBe(true);
+    expect(r.report).toMatch(/ghost .* is no longer in the game .* skipped/);
+    const m = readTmj(dir, 'maps/unused/ghost.tmj');
+    const g = layer(m, 'ground');
+    g.data[g.data.findIndex(Boolean)] = gid(dir, 'maps/unused/ghost.tmj', m, (p) => p.ground === 'sand');
+    writeTmj(dir, 'maps/unused/ghost.tmj', m);
+    const r2 = planImport(ROOT, dir);
+    expect(r2.ok).toBe(false);
+    expect(r2.maps.find((x) => x.key === 'ghost')!.status).toBe('error');
+  });
+
+  it('refuses tiles placed as objects, and notes other objects', () => {
+    const dir = pkg();
+    const f = file('fair');
+    const m = readTmj(dir, f);
+    const tree = gid(dir, f, m, (p) => p.prop === 'tree');
+    const objects = (list: object[]) => ({ id: 90, name: 'Object Layer 1', type: 'objectgroup', draworder: 'topdown', opacity: 1, visible: true, x: 0, y: 0, objects: list }) as unknown as TmjLayer;
+    m.layers.push(objects([{ id: 1, gid: tree, name: '', type: '', x: 32, y: 32, width: 32, height: 64, rotation: 0, visible: true }]));
+    writeTmj(dir, f, m);
+    const r = planImport(ROOT, dir);
+    expect(r.ok).toBe(false);
+    expect(r.report).toMatch(/1 tile object \(placed with Insert Tile\)/);
+    m.layers[m.layers.length - 1] = objects([{ id: 1, name: 'a note', type: '', x: 32, y: 32, width: 10, height: 10, rotation: 0, visible: true }]);
+    writeTmj(dir, f, m);
+    const r2 = planImport(ROOT, dir);
+    expect(r2.ok, r2.report).toBe(true);
+    expect(r2.report).toMatch(/object layer "Object Layer 1" \(1 object\) is not read/);
+  });
+
+  it('reads the layer that is shown over a hidden copy, and a hidden layer when it is the only one', () => {
+    const dir = pkg();
+    const f = file('study');
+    const m = readTmj(dir, f);
+    const wall = cellWhere('study', (c) => c.ground === groundByName('wall') && !c.prop && !c.marker);
+    const ground = layer(m, 'ground');
+    ground.visible = false;
+    const copy: TmjLayer & { id: number } = { ...ground, id: 999, name: 'ground copy', visible: true, data: [...ground.data] };
+    copy.data[wall] = 0;
+    m.layers.splice(1, 0, copy);
+    writeTmj(dir, f, m);
+    const r = planImport(ROOT, dir);
+    expect(r.ok, r.report).toBe(true);
+    const rows = literalRows(findRows(STORY, r.writes.get(STORY)!, { container: 'STORY_MAPS', path: ['study'] }))!;
+    expect(rowsToGrid(rows, STORY_MAPS.study.base).cells[wall]!.ground).toBe(0);
+    expect(r.report).toMatch(/layer "ground" is hidden: its ground are not read/);
+
+    const dir2 = pkg();
+    const m2 = readTmj(dir2, f);
+    layer(m2, 'props').visible = false;
+    writeTmj(dir2, f, m2);
+    const r2 = planImport(ROOT, dir2);
+    expect(r2.ok, r2.report).toBe(true);
+    expect(r2.writes.size).toBe(0);
+    expect(r2.report).toMatch(/layer "props" is hidden but read/);
+  });
+
+  it('keeps a floor design whose layer was deleted', () => {
+    const dir = pkg();
+    const f = file('road');
+    const m = readTmj(dir, f);
+    m.layers = m.layers.filter((l) => l.name !== 'floor art (level 2)');
+    writeTmj(dir, f, m);
+    const r = planImport(ROOT, dir);
+    expect(r.ok, r.report).toBe(true);
+    expect(r.writes.size).toBe(0);
+    expect(r.report).toMatch(/"floor art \(level 2\)" is gone: the level 2 floor design is left as it was/);
+  });
+
+  it('counts the edits of a resized map at its shift', () => {
+    const dir = pkg();
+    const f = file('road');
+    const m = readTmj(dir, f);
+    const [w, h] = [m.width + 2, m.height + 2];
+    for (const l of allLayers(m.layers)) {
+      if (!l.data) continue;
+      const d = new Array<number>(w * h).fill(0);
+      for (let j = 0; j < m.height; j++) for (let i = 0; i < m.width; i++) d[(j + 1) * w + i + 1] = l.data[j * m.width + i]!;
+      l.data = d;
+      l.width = w;
+      l.height = h;
+    }
+    m.width = w;
+    m.height = h;
+    writeTmj(dir, f, m);
+    const r = planImport(ROOT, dir);
+    expect(r.ok, r.report).toBe(true);
+    const lines = r.maps.find((x) => x.key === 'road')!.lines;
+    expect(lines[0]).toMatch(/the old map moved 1 right and 1 down/);
+    expect(lines.join('\n')).not.toMatch(/of ground changed|props placed|marker . moved/);
+    const floor = r.floors.find((x) => x.key === '2:road')!;
+    expect(floor.lines[0]).toMatch(/^0 tiles differ/);
+  });
+
+  it('warns about shifted layers and wall blocks or forest trees off their ground', () => {
+    const dir = pkg();
+    const f = file('fair');
+    const m = readTmj(dir, f);
+    const props = layer(m, 'props');
+    props.offsetx = 16;
+    props.offsety = 8;
+    const k = cellWhere('fair', (c) => c.ground === groundByName('grass') && !c.prop && !c.marker);
+    props.data[k] = gid(dir, f, m, (p) => p.auto === true && p.decor === 'forestTree');
+    writeTmj(dir, f, m);
+    const r = planImport(ROOT, dir);
+    expect(r.ok, r.report).toBe(true);
+    expect(r.writes.size).toBe(0);
+    expect(r.report).toMatch(/layer "props" is shifted by 16, 8 px/);
+    expect(r.report).toMatch(/1 wall block or forest tree \(tiles marked auto\) stand off a wall or forest/);
+  });
+
+  it('clears what an earlier run staged before writing its report', () => {
+    const out = mkdtempSync(join(tmpdir(), 'sv-tiled-out-'));
+    dirs.push(out);
+    mkdirSync(join(out, 'art/current/z'), { recursive: true });
+    writeFileSync(join(out, 'art/current/z/old.png'), 'x');
+    writeFileSync(join(out, 'new-maps.json'), '[]');
+    const log = console.log;
+    console.log = () => {};
+    try {
+      expect(main([pkg(), '--dry-run', '--out', out])).toBe(0);
+    } finally {
+      console.log = log;
+    }
+    expect(existsSync(join(out, 'art/current/z/old.png'))).toBe(false);
+    expect(existsSync(join(out, 'new-maps.json'))).toBe(false);
+    expect(existsSync(join(out, 'REPORT.md'))).toBe(true);
   });
 });

@@ -70,6 +70,8 @@ export interface Sheet {
   offsetX: number;
   offsetY: number;
   tiles: SheetTile[];
+  /** Rows of cells; rows * columns - tiles.length cells after the tiles are padding (crossed out). */
+  rows: number;
 }
 
 export const SPACING = 1;
@@ -93,7 +95,7 @@ export function buildSheet(atlas: Rgba, frames: readonly { frame: string; f: Fra
   }
   const cellW = left + right;
   const cellH = up + down;
-  const cols = Math.min(columns, Math.max(1, frames.length));
+  const cols = sheetColumns(frames.length, columns);
   const rows = Math.max(1, Math.ceil(frames.length / cols));
   const image = blank(cols * cellW + (cols - 1) * SPACING, rows * cellH + (rows - 1) * SPACING);
   const tiles: SheetTile[] = frames.map(({ frame, f, properties }, id) => {
@@ -102,6 +104,16 @@ export function buildSheet(atlas: Rgba, frames: readonly { frame: string; f: Fra
     blit(image, atlas, f.x, f.y, f.w, f.h, cx + left - f.anchorX, cy + up - f.anchorY);
     return { id, frame, properties: { ...properties, frame }, hash: imageHash(crop(image, cx, cy, cellW, cellH)) };
   });
+  // Tiled makes a tile of every cell of the image: the cells after the last frame are crossed out, so
+  // painting with one shows a mistake instead of looking like void (the importer names them).
+  for (let id = frames.length; id < rows * cols; id++) {
+    const cx = (id % cols) * (cellW + SPACING) + left - 16;
+    const cy = Math.floor(id / cols) * (cellH + SPACING) + up - (target === 'top' ? 0 : 8);
+    for (let t = 0; t < 16; t++) {
+      put(image, cx + 8 + t, cy + Math.floor(t / 2) + 4, PADDING_INK);
+      put(image, cx + 23 - t, cy + Math.floor(t / 2) + 4, PADDING_INK);
+    }
+  }
   return {
     image,
     cellW,
@@ -113,7 +125,28 @@ export function buildSheet(atlas: Rgba, frames: readonly { frame: string; f: Fra
     offsetX: 16 - left,
     offsetY: cellH - up - (target === 'top' ? 16 : 8),
     tiles,
+    rows,
   };
+}
+
+const PADDING_INK = [200, 40, 40, 255] as const;
+
+/**
+ * The columns of a sheet: near the wanted number, the count that leaves the fewest empty cells in its
+ * last row (65 ground frames: 5 columns, 13 full rows), the nearest to the wanted one on a tie.
+ */
+export function sheetColumns(count: number, wanted: number): number {
+  if (count <= wanted) return Math.max(1, count);
+  let best = wanted;
+  let bestPad = Math.ceil(count / wanted) * wanted - count;
+  for (let c = Math.ceil(wanted * 0.6); c <= Math.floor(wanted * 1.75); c++) {
+    const pad = Math.ceil(count / c) * c - count;
+    if (pad < bestPad || (pad === bestPad && Math.abs(c - wanted) < Math.abs(best - wanted))) {
+      best = c;
+      bestPad = pad;
+    }
+  }
+  return best;
 }
 
 /** A cell of a sheet image (its tile id), as laid out by buildSheet. */

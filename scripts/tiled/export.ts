@@ -14,7 +14,7 @@ import { BANK_DIRS, buildSheet, markerSheet, naturalCompare, readManifest, zoneA
 import { GROUNDS, MARKERS, PROPS, autoDecor, groundFrame, propFrame, rowsToGrid } from './maps';
 import { encodePng } from './png';
 import { mapUsage, objectKeys, rowsForm, sceneCompare, type RowsLocator } from './source';
-import { mapJson, tilesetJson } from './tiledWrite';
+import { mapJson, tilesetJson, type LayerIn, type TileLayerIn } from './tiledWrite';
 import { writeZip } from './zip';
 
 export const EXPORT_FORMAT = 1;
@@ -130,6 +130,8 @@ export interface TilesetRecord {
   cellW: number;
   cellH: number;
   columns: number;
+  /** Rows of cells (the last may end in padding cells, which are no tiles). */
+  rows: number;
   spacing: number;
   anchorX: number;
   anchorY: number;
@@ -204,11 +206,15 @@ function tilesetFiles(sheet: Sheet, name: string, imageName: string, props: Prop
     tilewidth: sheet.cellW,
     tileheight: sheet.cellH,
     columns: sheet.columns,
-    tilecount: sheet.tiles.length,
+    tilecount: sheet.rows * sheet.columns,
     spacing: sheet.spacing,
     offset: { x: sheet.offsetX, y: sheet.offsetY },
     properties: props,
-    tiles: sheet.tiles.map((t) => ({ id: t.id, properties: t.properties })),
+    tiles: [
+      ...sheet.tiles.map((t) => ({ id: t.id, properties: t.properties })),
+      // Tiled makes a tile of every cell: the ones after the frames say they are none.
+      ...Array.from({ length: sheet.rows * sheet.columns - sheet.tiles.length }, (_, k) => ({ id: sheet.tiles.length + k, properties: { padding: true } as Props })),
+    ],
   });
   return { tsj, png: encodePng(sheet.image) };
 }
@@ -288,6 +294,7 @@ export function buildExport(root: string): ExportResult {
         cellW: sheet.cellW,
         cellH: sheet.cellH,
         columns: sheet.columns,
+        rows: sheet.rows,
         spacing: sheet.spacing,
         anchorX: sheet.anchorX,
         anchorY: sheet.anchorY,
@@ -311,6 +318,7 @@ export function buildExport(root: string): ExportResult {
       cellW: markers.cellW,
       cellH: markers.cellH,
       columns: markers.columns,
+      rows: markers.rows,
       spacing: markers.spacing,
       anchorX: markers.anchorX,
       anchorY: markers.anchorY,
@@ -346,6 +354,17 @@ export function buildExport(root: string): ExportResult {
       floors.push({ chapter: c, zone: fz, sheet: tileset(fz, 'floor'), tiles: { ...(design?.tiles ?? {}) } });
     }
 
+    // Later levels that draw the map with other art (study and the neighbourhood are paler in level 8):
+    // a hidden group shows the map in that art, its ground and props a locked copy of the layers that
+    // are edited, with that level's floor-art layer between them.
+    const previews: { chapter: number; zone: string; ground: Sheet; props: Sheet }[] = [];
+    if (e.kind !== 'greenzone') {
+      for (const c of e.chapters.slice(1)) {
+        const z = zoneFor(m, c, e.theme);
+        if (z && z !== zone && m.zones[z]) previews.push({ chapter: c, zone: z, ground: tileset(z, 'ground'), props: tileset(z, 'props') });
+      }
+    }
+
     // Tilesets of this map, their first gids.
     const relTo = (f: string) => relative(dirname(file), f).split('\\').join('/');
     const refs: { firstgid: number; source: string }[] = [];
@@ -356,11 +375,16 @@ export function buildExport(root: string): ExportResult {
       next += count;
       return firstgid;
     };
-    const gGround = add(`tilesets/${zone}/ground.tsj`, ground.tiles.length);
-    const gProps = add(`tilesets/${zone}/props.tsj`, props.tiles.length);
-    const gMarkers = add('tilesets/markers.tsj', markers.tiles.length);
+    const cells = (s: Sheet) => s.rows * s.columns;
+    const gGround = add(`tilesets/${zone}/ground.tsj`, cells(ground));
+    const gProps = add(`tilesets/${zone}/props.tsj`, cells(props));
+    const gMarkers = add('tilesets/markers.tsj', cells(markers));
     const floorGid = new Map<string, number>();
-    for (const f of floors) if (!floorGid.has(f.zone)) floorGid.set(f.zone, add(`tilesets/${f.zone}/floor.tsj`, f.sheet.tiles.length));
+    for (const f of floors) if (!floorGid.has(f.zone)) floorGid.set(f.zone, add(`tilesets/${f.zone}/floor.tsj`, cells(f.sheet)));
+    const previewGid = new Map<string, { ground: number; props: number }>();
+    for (const p of previews) {
+      if (!previewGid.has(p.zone)) previewGid.set(p.zone, { ground: add(`tilesets/${p.zone}/ground.tsj`, cells(p.ground)), props: add(`tilesets/${p.zone}/props.tsj`, cells(p.props)) });
+    }
 
     const idOf = (sheet: Sheet, test: (t: Sheet['tiles'][number]) => boolean, what: string) => {
       const t = sheet.tiles.find(test);
@@ -387,17 +411,36 @@ export function buildExport(root: string): ExportResult {
       }
       if (c.marker) markerData[k] = gMarkers + MARKERS.indexOf(c.marker);
     }
-    const layers: Parameters<typeof mapJson>[0]['layers'] = [{ name: 'ground', data: groundData }];
-    floors.forEach((f, idx) => {
+    const floorLayer = (f: (typeof floors)[number], visible: boolean): TileLayerIn => {
       const data = new Uint32Array(n);
       for (const [index, frame] of Object.entries(f.tiles)) {
         const k = Number(index);
         if (k >= n) continue;
         data[k] = floorGid.get(f.zone)! + idOf(f.sheet, (t) => t.frame === frame, frame);
       }
-      layers.push({ name: `floor art (level ${f.chapter})`, data, visible: idx === 0, properties: { chapter: f.chapter, environment: f.zone } });
-    });
+      return { name: `floor art (level ${f.chapter})`, data, visible, properties: { chapter: f.chapter, environment: f.zone } };
+    };
+    // The same tiles in another zone's tileset: the ground and props tilesets list their frames in
+    // one fixed order in every zone, so only the first gid changes.
+    const shifted = (data: Uint32Array, from: number, to: number) => data.map((g) => (g ? g - from + to : 0));
+    const inGroup = new Set(previews.map((p) => p.chapter));
+    const layers: LayerIn[] = [{ name: 'ground', data: groundData }];
+    floors.filter((f) => !inGroup.has(f.chapter)).forEach((f, idx) => layers.push(floorLayer(f, idx === 0)));
     layers.push({ name: 'props', data: propData });
+    for (const p of previews) {
+      const gids = previewGid.get(p.zone)!;
+      const floor = floors.find((f) => f.chapter === p.chapter);
+      layers.push({
+        name: `level ${p.chapter} art (preview)`,
+        visible: false,
+        properties: { chapter: p.chapter, environment: p.zone },
+        layers: [
+          { name: `ground (level ${p.chapter} preview)`, data: shifted(groundData, gGround, gids.ground), locked: true, properties: { preview: true, chapter: p.chapter } },
+          ...(floor ? [floorLayer(floor, true)] : []),
+          { name: `props (level ${p.chapter} preview)`, data: shifted(propData, gProps, gids.props), locked: true, properties: { preview: true, chapter: p.chapter } },
+        ],
+      });
+    }
     layers.push({ name: 'markers', data: markerData, opacity: 0.85 });
 
     const mapProps: Props = {
@@ -492,7 +535,15 @@ maps find their tilesets by relative path.
 - **markers**: \`S\` the start (exactly one), \`E\` the exit, \`0\`-\`9\` the places the scenes'
   scripts use (where people stand, where things happen). Move them freely; do not delete one or
   add a second of the same (the import refuses that). A marker stands on the map's base ground
-  (the import puts it there), and should stay where the walker can reach it from \`S\`.
+  (the import puts it there), and should stay where the walker can reach it from \`S\` (the exit
+  must: a walk that goes there could not end otherwise).
+- **level N art (preview)**, on the maps a later level draws with other art (\`study\` and
+  \`neighborhood\`, paler in level 8): a hidden group. Show it (and hide the layers above it) to
+  see the map as that level shows it. Its ground and props are a locked copy, only for the look:
+  edit the **ground** and **props** layers, whatever level you are looking at. Its floor-art layer
+  is that level's real one: paint it there.
+
+A crossed-out cell at the end of a tileset is not a tile: it only fills the tileset's last row.
 
 Each map's custom properties (Map > Map Properties) say its levels, its scenes and its source file.
 
@@ -507,14 +558,16 @@ Each map's custom properties (Map > Map Properties) say its levels, its scenes a
   tiles in the existing tilesets). Repainted tiles are found and reported as art changes, to be
   delivered to the art banks by hand (\`ASSETS.md\`).
 
-Do not rename the map files, the layers, the tilesets or their folders.
+Do not rename the map files, the floor-art layers or the tilesets (the two art-bank folders aside,
+below).
 
 ## Two art banks
 
 \`tilesets/\` is the game's art (OPTIONS > ART: CURRENT). \`tilesets-vibrant/\` is the vibrant bank on
 trial (OPTIONS > ART: NEW), with the same tiles in the same order. To see the maps in the vibrant
 art: close Tiled, rename \`tilesets\` to \`tilesets-current\` and \`tilesets-vibrant\` to \`tilesets\`.
-Rename them back before sending the folder.
+Rename them back before sending the folder (if you forget, the import still reads each tileset as
+the bank it says it is).
 
 ## Send it back
 
