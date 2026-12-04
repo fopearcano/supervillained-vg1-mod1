@@ -4,7 +4,7 @@ import type { Actor, Behavior, Point } from '../../entities/actor';
 import { dirFromGridVector, dirToGridVector, gridToScreen } from '../../core/math/projection';
 import { CombatMarkers } from '../../entities/markers/combatMarkers';
 import { damageFoe, inArc, isOpen, newFoe, shieldBlocks, staggerFoe, stepFoe, type Foe } from '../../systems/combat';
-import { cutOffLane, inLane, laneDir, laneSide, newRush, rushContact, stepRush, type Rush } from '../../systems/combat/cutOff';
+import { cutOffLane, inLane, laneDir, laneSide, newRush, rushContact, rushDue, stepRush, type Rush } from '../../systems/combat/cutOff';
 import { C } from '../../ui/widgets/retro';
 import { call } from '../steps/control';
 import { card } from '../steps/card';
@@ -305,15 +305,19 @@ export class Combat {
     const p = ctx.player;
     this.strikeCD = Math.max(0, this.strikeCD - dt);
     this.barkCD = Math.max(0, this.barkCD - dt);
+    const pulsed = this.guardPulse > 0;
     this.guardPulse = Math.max(0, this.guardPulse - dt);
     this.invuln = Math.max(0, this.invuln - dt);
+    // A shield raised (tapped) against a cut-off stays up until that run has come: a run-up and a
+    // run last longer than a tap's SHIELD.PULSE.
+    const rush = ctx.knighted && (pulsed || guardHeld) ? this.incomingRusher(ctx) : null;
+    if (pulsed && rush) this.guardPulse = Math.max(this.guardPulse, dt);
     this.guarding = ctx.knighted && (guardHeld || this.guardPulse > 0);
     p.guarding = this.guarding;
     if (this.guarding) {
-      // Behind the shield he turns to the nearest threat (the shield faces it): first a foe
-      // cutting down a lane he stands in, unless a swing beside him comes down sooner.
-      const rusher = this.swingComing(ctx) ? null : this.incomingRusher(ctx);
-      if (rusher) p.face(dirFromGridVector(rusher.gx - p.gx, rusher.gy - p.gy, p.facing));
+      // Behind the shield he turns to the threat that comes first (the shield faces it): a foe
+      // cutting down a lane he stands in, or a swing beside him, else the nearest foe.
+      if (rush && rush.due < this.swingDue(ctx)) p.face(dirFromGridVector(rush.actor.gx - p.gx, rush.actor.gy - p.gy, p.facing));
       else this.faceNearest(ctx, 2.6);
       if (!this.wasGuarding) {
         ctx.game.audio.play('click');
@@ -416,7 +420,8 @@ export class Combat {
       dt,
       dist: d,
       engaged,
-      lane: () => cutOffLane(map, { x: a.gx, y: a.gy }, { x: p.gx, y: p.gy }, { x: p.vx, y: p.vy }),
+      // Led by what he actually moves (held against a wall he is not going anywhere).
+      lane: () => cutOffLane(map, { x: a.gx, y: a.gy }, { x: p.gx, y: p.gy }, { x: p.motionX, y: p.motionY }),
       moved,
       arrived: a.arrived,
     });
@@ -471,22 +476,30 @@ export class Combat {
     return this.hurt(ctx, side.x, side.y, CO.SHOVE, ctx.knighted ? 'UP AGAIN. KEEP OUT OF THE RED LANE, OR RAISE THE SHIELD.' : 'UP AGAIN. KEEP OUT OF THE RED LANE.');
   }
 
-  /** A foe beside him (within FOE.REACH) has a swing coming down. */
-  private swingComing(ctx: StoryScene): boolean {
+  /** Seconds before the soonest swing beside him (within FOE.REACH) comes down; Infinity: none. */
+  private swingDue(ctx: StoryScene): number {
     const p = ctx.player;
-    return this.foes.some((a) => a.foe && !a.foe.routed && a.foe.windup > 0 && Math.hypot(a.gx - p.gx, a.gy - p.gy) <= COMBAT.FOE.REACH);
+    let due = Infinity;
+    for (const a of this.foes) {
+      const f = a.foe;
+      if (f && !f.routed && f.windup > 0 && Math.hypot(a.gx - p.gx, a.gy - p.gy) <= COMBAT.FOE.REACH) due = Math.min(due, f.windup);
+    }
+    return due;
   }
 
-  /** A cutting foe in his run-up or his run whose lane Zampanò stands in (the shield turns to him). */
-  private incomingRusher(ctx: StoryScene): Actor | null {
+  /**
+   * The cutting foe (in his run-up or his run, not yet through to him) whose lane Zampanò stands
+   * in and who will reach him first, with the seconds before he does.
+   */
+  private incomingRusher(ctx: StoryScene): { actor: Actor; due: number } | null {
     const p = ctx.player;
-    let best: Actor | null = null;
-    let bd = Infinity;
+    let best: { actor: Actor; due: number } | null = null;
     for (const a of this.foes) {
       const r = a.foe?.rush;
-      if (!r || a.foe!.routed || r.landed || !inLane(r, p.gx, p.gy, COMBAT.CUT_OFF.GUARD_MARGIN)) continue;
-      const d = Math.hypot(a.gx - p.gx, a.gy - p.gy);
-      if (d < bd) [best, bd] = [a, d];
+      const at = { x: a.gx, y: a.gy };
+      if (!r || a.foe!.routed || r.landed || !inLane(r, p.gx, p.gy, at, COMBAT.CUT_OFF.GUARD_MARGIN)) continue;
+      const due = rushDue(r, p.gx, p.gy, at);
+      if (!best || due < best.due) best = { actor: a, due };
     }
     return best;
   }
@@ -525,8 +538,9 @@ export class Combat {
       const s = gridToScreen(a.gx, a.gy);
       const rush = f.rush;
       if (rush && (rush.phase === 'windup' || rush.phase === 'run')) {
-        // A cut-off: its lane, filling through the run-up.
-        r.drawLane(rush.lane, rush.phase === 'run' ? 1 : 1 - rush.t / COMBAT.CUT_OFF.WINDUP, rush.phase === 'run');
+        // A cut-off: its lane, filling through the run-up; in the run, what is left of it ahead of him.
+        if (rush.phase === 'run') r.drawLane({ from: { x: a.gx, y: a.gy }, to: rush.lane.to }, 1, true);
+        else r.drawLane(rush.lane, 1 - rush.t / COMBAT.CUT_OFF.WINDUP, false);
       } else if (f.windup > 0) {
         const k = 1 - f.windup / COMBAT.FOE.WINDUP;
         r.drawWindup(s, k);

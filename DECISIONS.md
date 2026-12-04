@@ -2259,9 +2259,11 @@ Green Zone (1.0) stays exactly as it is, and the cut-off becomes a way Jack figh
 - **The move** (`systems/combat/cutOff.ts`, pure and tested; numbers in `COMBAT.CUT_OFF`): between
   2.4 tiles (just out of a bark's 2.3) and 4.5 from Zampanò, after 0.8 s at the start of a fight
   and 2.8 s between two, Jack stops, shouts, and a red lane fills on the ground for 0.9 s from his
-  feet through the place where they would meet if Zampanò kept going (the run-up and then the run
-  to that place, worked out twice from the last guess, at most 4.5 tiles ahead of him; straight at
-  him if that way is blocked or he stands still), on 2.5 tiles past it unless a wall or water
+  feet through the place where they would meet if Zampanò kept going as he actually moves (the
+  run-up and then the run to that place, worked out twice from the last guess, at most 4.5 tiles
+  ahead of him and never past the line across Jack's feet, so the lane never points away from
+  him). Straight at him if he stands still, if that way is blocked, or if his way passes within
+  1.25 tiles of Jack (`HEAD_ON`: he is coming for Jack, and Jack charges). On 2.5 tiles past it unless a wall or water
   stops it sooner (no lane if it cannot reach 0.6 past him). Then he dashes down it at 8.5
   tiles/s, faster than Zampanò runs (7.5), so stepping aside beats outrunning. Within 0.6 tiles
   during the run and not behind Jack's back (no more than his body, 0.3, behind him along the
@@ -2281,20 +2283,33 @@ Green Zone (1.0) stays exactly as it is, and the cut-off becomes a way Jack figh
 - **Fights without it are unchanged**: the swing code is the same code path (the shared `hurt`
   helper takes the same arguments), the draw order is the same, no new `Math.random`, and the
   autopilot draws from its seeded `random()` only when it stands in a cut-off's lane. Behind the
-  shield he turns to a foe cutting down a lane he stands in (within 0.3 of it, `GUARD_MARGIN`, a
-  run that has not reached him yet), unless another foe's swing ring is filling within reach: the
-  swing is the nearer blow, and he faces the nearest as before.
+  shield he turns to whichever blow comes first: a foe cutting down a lane he stands in (within
+  0.3 of what is left of it, `GUARD_MARGIN`, a run that has not reached him yet; `rushDue`) or a
+  swing filling beside him; else the nearest foe, as before. A shield tapped or swiped up against
+  a run stays up until that run has come (a run-up and a run last longer than a tap's 0.8 s);
+  with no cut-off coming a tap lasts as before.
 - **The autopilot** sees a lane it stands in with the swing's chance (`GUARD_REACT` × skill): a
-  knight raises the shield, otherwise it steps 1.8 tiles out to the side it is on (the other side
-  if that is blocked).
+  knight raises the shield, otherwise it steps out of the lane, up to 1.8 tiles past its edge (less
+  if the ground stops sooner), to the side it is on; the side is chosen once per run, and it
+  crosses the lane only when it stands where the run would reach it and its own side is blocked
+  (otherwise it stays put).
 - **Drawn** in the decal layer like the swing's ring (`FoeRings.drawLane`): the lane outlined,
-  its fill running from his feet as the run-up goes, chevrons pointing the way, brighter during
-  the dash; the curved world bends it with the ground. `npm run screens -- cutoff` (4.1, flat
+  its fill running from his feet as the run-up goes, chevrons pointing the way; during the dash,
+  brighter, and only what is left of it ahead of him (what he has run is no threat). "In the lane"
+  is the same everywhere: within reach of the stretch still ahead of the runner, not behind his
+  back. The curved world bends it with the ground. `npm run screens -- cutoff` (4.1, flat
   and curved; `SV_LANDSCAPE=1` sideways) shows the run-up, the dash and Jack winded. A first
   notice says once per walk "HE CUTS ACROSS: KEEP OUT OF THE RED LANE" (", OR RAISE THE SHIELD" in
   the knight's costume).
-- **An adversarial review** found that the shove and the autopilot's dodge read Zampanò's place on
-  screen (an Entity's `x`, `y`) as grid numbers: `laneSide` and `inLane` now take grid numbers
-  only. It also led to the meeting-point aim (a 3-tile lead aimed behind a running Zampanò), the
-  contact only in front of Jack, the swing first behind the shield, and the numbers moved to
-  config (`LANE_STEP`, `STALL_GRACE`, `GUARD_MARGIN`).
+- **Two adversarial reviews.** The first found that the shove and the autopilot's dodge read
+  Zampanò's place on screen (an Entity's `x`, `y`) as grid numbers: `laneSide` and `inLane` now
+  take grid numbers only. It also led to the meeting-point aim (a 3-tile lead aimed behind a
+  running Zampanò), the contact only in front of Jack, and the numbers moved to config
+  (`LANE_STEP`, `STALL_GRACE`, `GUARD_MARGIN`). The second found that the meeting point carried the
+  aim past Jack when Zampanò came at him (the lane pointing away from him, a free opening): hence
+  the line across Jack's feet and `HEAD_ON`. It also found the lead read the stick, not his motion;
+  a tap of the shield dropping before the run came; the autopilot's dodge pulled back into the lane
+  beside a wall; the lane behind the runner counted as the lane; and the shield facing a swing that
+  would land after the run. All fixed. It also flagged that 5.3's own knocked-down card ("BARK THEM
+  OFF") also shows after Jack's run: left as is, the brawl's rule (barks, no blood) is that
+  errand's lesson.

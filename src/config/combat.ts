@@ -80,9 +80,12 @@ export const COMBAT = {
     SPEED: 8.5,
     /**
      * He aims where Zampanò, going on as he goes, would be when the run reaches him (the run-up
-     * plus the run), at most LEAD tiles ahead of him (a walk covers about 6 in that time)...
+     * plus the run), at most LEAD tiles ahead of him (a walk covers about 6 in that time), and
+     * never past the line across Jack's own feet (the lane never points away from Zampanò)...
      */
     LEAD: 4.5,
+    /** ...but when Zampanò's way passes this near Jack (tiles), he is coming for him: a lane straight at him. */
+    HEAD_ON: 1.25,
     /** ...and runs on past that point this far, unless something stops him first. */
     OVERSHOOT: 2.5,
     /** Reached within this (tiles): the lane is drawn twice as wide. */

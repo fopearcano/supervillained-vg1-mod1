@@ -19,7 +19,7 @@ import type { Autopilot } from '../pilot/autopilot';
 import type { Step, StepStatus } from '../engine/step';
 import { Combat, type FightDef } from './combat';
 import { isOpen } from '../../systems/combat';
-import { clearAt, inLane, laneSide } from '../../systems/combat/cutOff';
+import { clearAt, inLane, laneDir, laneSide, type Rush } from '../../systems/combat/cutOff';
 import type { ActionMode } from '../../ui/touch/touchControls';
 import type { StoryScene } from '../engine/storyScene';
 
@@ -226,7 +226,8 @@ class WalkStep implements Step {
   /** Autopilot: for each foe's swing, whether it saw it coming (decided once per swing). */
   private readonly reacts = new Map<Actor, boolean>();
   /** Autopilot: for each cut-off whose lane it stands in, whether it saw it coming (once per run). */
-  private readonly rushReacts = new Map<Actor, boolean>();
+  /** Per cut-off run: did the pilot see it (skill), and which way out of the lane (null: stay put). */
+  private readonly rushReacts = new Map<Actor, { seen: boolean; out: Point | null }>();
 
   constructor(private readonly def: WalkDef) {
     this.combat = new Combat(def.fight ?? null);
@@ -688,22 +689,19 @@ class WalkStep implements Step {
         this.rushReacts.delete(a);
         continue;
       }
-      if (!inLane(r, p.gx, p.gy, CO.PILOT_MARGIN)) continue;
-      if (!this.rushReacts.has(a)) this.rushReacts.set(a, pl.random() < COMBAT.PILOT.GUARD_REACT * (0.5 + 0.5 * pl.policy.skill));
-      if (!this.rushReacts.get(a)) continue;
+      if (r.landed || !inLane(r, p.gx, p.gy, { x: a.gx, y: a.gy }, CO.PILOT_MARGIN)) continue;
+      let react = this.rushReacts.get(a);
+      if (!react) {
+        const seen = pl.random() < COMBAT.PILOT.GUARD_REACT * (0.5 + 0.5 * pl.policy.skill);
+        react = { seen, out: seen && !knight ? this.dodgeSide(ctx, r) : null };
+        this.rushReacts.set(a, react);
+      }
+      if (!react.seen) continue;
       if (knight) {
         guard = true;
         continue;
       }
-      if (dodge) continue;
-      const side = laneSide(r.lane, p.gx, p.gy);
-      for (const k of [1, -1]) {
-        const q = { x: p.gx + side.x * CO.PILOT_DODGE * k, y: p.gy + side.y * CO.PILOT_DODGE * k };
-        if (clearAt(ctx.world!.map, q.x, q.y, CO.BODY)) {
-          dodge = q;
-          break;
-        }
-      }
+      if (!dodge) dodge = (react.out && this.dodgeTarget(ctx, r, react.out)) ?? { x: p.gx, y: p.gy };
     }
     if (nearest && !guard) {
       const reach = knight ? COMBAT.SWORD.RANGE * 0.9 : COMBAT.BARK.RADIUS * 0.8;
@@ -713,6 +711,41 @@ class WalkStep implements Step {
     }
     const chasing = c.routed < c.need && nearest !== null;
     return { target: chasing ? { x: nearest!.gx, y: nearest!.gy } : null, guard, dodge };
+  }
+
+  /**
+   * Autopilot: which way out of a cut-off's lane, chosen once per run: his own side if there is
+   * ground for it, else (only if he stands where the run would reach him) across the lane; null:
+   * no way out, stay put (he is already beyond its reach, in the pilot's margin).
+   */
+  private dodgeSide(ctx: StoryScene, r: Rush): Point | null {
+    const p = ctx.player;
+    const own = laneSide(r.lane, p.gx, p.gy);
+    if (this.dodgeTarget(ctx, r, own) !== null) return own;
+    const off = Math.abs((p.gx - r.lane.from.x) * own.x + (p.gy - r.lane.from.y) * own.y);
+    const other = { x: -own.x, y: -own.y };
+    return off <= COMBAT.CUT_OFF.CONTACT && this.dodgeTarget(ctx, r, other) !== null ? other : null;
+  }
+
+  /**
+   * Where to step out of a cut-off's lane on side `out` (a unit vector across it): out from the
+   * lane's line, as far as PILOT_DODGE past its edge if the ground allows, else less (never a spot
+   * he is already beyond); null: no clear spot that way.
+   */
+  private dodgeTarget(ctx: StoryScene, r: Rush, out: Point): Point | null {
+    const p = ctx.player;
+    const CO = COMBAT.CUT_OFF;
+    const u = laneDir(r.lane);
+    const along = (p.gx - r.lane.from.x) * u.x + (p.gy - r.lane.from.y) * u.y;
+    const foot = { x: r.lane.from.x + u.x * along, y: r.lane.from.y + u.y * along };
+    const off = (p.gx - foot.x) * out.x + (p.gy - foot.y) * out.y;
+    for (const k of [1, 0.6, 0.3]) {
+      const d = CO.CONTACT + CO.BODY + CO.PILOT_DODGE * k;
+      if (d <= off) break;
+      const q = { x: foot.x + out.x * d, y: foot.y + out.y * d };
+      if (clearAt(ctx.world!.map, q.x, q.y, CO.BODY)) return q;
+    }
+    return null;
   }
 
   stop(ctx: StoryScene): void {

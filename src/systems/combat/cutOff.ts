@@ -72,24 +72,39 @@ export function laneThrough(map: GameMap, from: Point, aim: Point): Lane | null 
 }
 
 /**
- * Where he cuts across: through the place where Zampanò (at `p`, moving at `vel` tiles/s), going
- * on as he goes, would be when the run reaches him: the run-up, then the run to that place (worked
- * out twice, each time from the last guess), at most LEAD tiles ahead of him. If that way is
- * blocked, or he stands still, straight at him. Null if neither lane is clear.
+ * Where he cuts across: through the place where Zampanò (at `p`, moving at `vel` tiles/s, what he
+ * actually moved), going on as he goes, would be when the run reaches him: the run-up, then the
+ * run to that place (worked out twice, each time from the last guess), at most LEAD tiles ahead of
+ * him and never past the line across Jack's feet (beyond it the lane would point away from
+ * Zampanò). Straight at him if he stands still, if his way passes within HEAD_ON of Jack (he is
+ * coming for him: a charge), or if the way ahead is blocked. Null if neither lane is clear.
  */
 export function cutOffLane(map: GameMap, from: Point, p: Point, vel: Point): Lane | null {
   const C = COMBAT.CUT_OFF;
   const speed = Math.hypot(vel.x, vel.y);
   if (speed > 1e-3) {
-    let t = C.WINDUP;
-    let aim: Point = p;
-    for (let k = 0; k < 2; k++) {
-      const lead = Math.min(C.LEAD, speed * t);
-      aim = { x: p.x + (vel.x / speed) * lead, y: p.y + (vel.y / speed) * lead };
-      t = C.WINDUP + Math.hypot(aim.x - from.x, aim.y - from.y) / C.SPEED;
+    const ux = vel.x / speed;
+    const uy = vel.y / speed;
+    const jx = from.x - p.x;
+    const jy = from.y - p.y;
+    // Along his way to the point nearest Jack (> 0: still ahead of him), and how near that is.
+    const closest = jx * ux + jy * uy;
+    const passes = Math.abs(jx * uy - jy * ux);
+    if (!(closest > 0 && passes < C.HEAD_ON)) {
+      // Past the line across Jack's feet the lane would turn its back on him: no farther.
+      const cap = closest > 0 ? Math.min(C.LEAD, (jx * jx + jy * jy) / closest) : C.LEAD;
+      let t = C.WINDUP;
+      let aim: Point = p;
+      for (let k = 0; k < 2; k++) {
+        const lead = Math.min(cap, speed * t);
+        aim = { x: p.x + ux * lead, y: p.y + uy * lead };
+        t = C.WINDUP + Math.hypot(aim.x - from.x, aim.y - from.y) / C.SPEED;
+      }
+      if (Math.hypot(aim.x - from.x, aim.y - from.y) >= C.CONTACT) {
+        const lane = laneThrough(map, from, aim);
+        if (lane) return lane;
+      }
     }
-    const lane = laneThrough(map, from, aim);
-    if (lane) return lane;
   }
   return laneThrough(map, from, p);
 }
@@ -217,8 +232,26 @@ export function rushContact(r: Rush, dist: number, ahead: number): boolean {
   return true;
 }
 
-/** Is the grid point (gx, gy) in the lane of a run-up or a run (within CONTACT + margin of it)? */
-export function inLane(r: Rush, gx: number, gy: number, margin = 0): boolean {
+/**
+ * Is the grid point (gx, gy) in the lane of a run-up or a run, where it can still reach him: within
+ * CONTACT + margin of the stretch from the runner (at `runner`) to the lane's end, and not more than
+ * BODY behind the runner's back (the stretch he has run, and the ground behind him, are no threat).
+ */
+export function inLane(r: Rush, gx: number, gy: number, runner: Point, margin = 0): boolean {
   if (r.phase !== 'windup' && r.phase !== 'run') return false;
-  return distToSegment({ x: gx, y: gy }, r.lane.from, r.lane.to) <= COMBAT.CUT_OFF.CONTACT + margin;
+  const C = COMBAT.CUT_OFF;
+  const u = laneDir(r.lane);
+  if ((gx - runner.x) * u.x + (gy - runner.y) * u.y < -C.BODY) return false;
+  return distToSegment({ x: gx, y: gy }, runner, r.lane.to) <= C.CONTACT + margin;
+}
+
+/**
+ * Seconds before a run-up or a run reaches the grid point (gx, gy) in its lane (the rest of the
+ * run-up, then the way from the runner at SPEED to within CONTACT of it).
+ */
+export function rushDue(r: Rush, gx: number, gy: number, runner: Point): number {
+  const C = COMBAT.CUT_OFF;
+  const u = laneDir(r.lane);
+  const along = (gx - runner.x) * u.x + (gy - runner.y) * u.y;
+  return (r.phase === 'windup' ? Math.max(0, r.t) : 0) + Math.max(0, along - C.CONTACT) / C.SPEED;
 }

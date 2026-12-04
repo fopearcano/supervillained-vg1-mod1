@@ -858,6 +858,7 @@
    "WINDUP": 0.9,
    "SPEED": 8.5,
    "LEAD": 4.5,
+   "HEAD_ON": 1.25,
    "OVERSHOOT": 2.5,
    "CONTACT": 0.6,
    "BODY": 0.3,

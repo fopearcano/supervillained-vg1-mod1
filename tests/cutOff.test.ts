@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { COMBAT } from '../src/config';
 import { damageFoe, isOpen, newFoe, staggerFoe, stepFoe } from '../src/systems/combat';
-import { cutOffLane, distToSegment, inLane, laneDir, laneSide, laneThrough, newRush, rushContact, stepRush, type Lane, type RushInput } from '../src/systems/combat/cutOff';
+import { cutOffLane, distToSegment, inLane, laneDir, laneSide, laneThrough, newRush, rushContact, rushDue, stepRush, type Lane, type RushInput } from '../src/systems/combat/cutOff';
 import type { LevelDef } from '../src/systems/world/level';
 import { parseAsciiMap } from '../src/systems/world/level';
 import { GameMap } from '../src/systems/world/map';
@@ -85,6 +85,28 @@ describe('the cut-off lane', () => {
     expect(laneThrough(FIELD, { x: 6.5, y: 6.5 }, { x: 10.4, y: 6.5 })).toBeNull();
   });
 
+  it('charges straight at him when he comes for Jack, and never cuts behind his own back', () => {
+    // Head on: Zampanò 3 tiles east walking west, at Jack. A lead would put the aim past Jack
+    // (the lane pointing away from him): the lane runs straight at him instead.
+    const from = { x: 3.5, y: 2.5 };
+    for (const speed of [4.4, 7.5]) {
+      const head = cutOffLane(FIELD, from, { x: 6.5, y: 2.5 }, { x: -speed, y: 0 })!;
+      expect(laneDir(head).x).toBeGreaterThan(0.99);
+      expect(distToSegment({ x: 6.5, y: 2.5 }, head.from, head.to)).toBeLessThan(1e-6);
+    }
+    // Slightly off (his way passes within HEAD_ON of Jack): still a charge.
+    const near = cutOffLane(FIELD, from, { x: 6.5, y: 3.5 }, { x: -4.4, y: 0 })!;
+    expect(distToSegment({ x: 6.5, y: 3.5 }, near.from, near.to)).toBeLessThan(1e-6);
+    // Farther off, closing: led, but never past the line across Jack's feet.
+    const p = { x: 6.5, y: 4.5 };
+    const wide = cutOffLane(FIELD, from, p, { x: -4.4, y: 0 })!;
+    expect(wide).not.toBeNull();
+    expect(distToSegment(p, wide.from, wide.to)).toBeGreaterThan(C.CONTACT);
+    const u = laneDir(wide);
+    expect(u.x * (p.x - from.x) + u.y * (p.y - from.y)).toBeGreaterThanOrEqual(-1e-9);
+    expect(u.y).toBeGreaterThan(0);
+  });
+
   it('falls back on a straight lane when the lead runs into a wall', () => {
     // He heads east into the wall: the lead point is behind it, the straight lane is clear.
     const lane = cutOffLane(FIELD, { x: 7.5, y: 3.5 }, { x: 10, y: 6.5 }, { x: 4, y: 0 })!;
@@ -101,14 +123,32 @@ describe('the cut-off lane', () => {
     expect(above.y).toBe(-1);
     expect(laneDir(LANE)).toEqual({ x: 1, y: 0, length: 7 });
     const r = newRush();
-    expect(inLane(r, 5, 3)).toBe(false);
+    const at = LANE.from;
+    expect(inLane(r, 5, 3, at)).toBe(false);
     r.phase = 'windup';
     r.lane = LANE;
-    expect(inLane(r, 5, 3 + C.CONTACT - 0.01)).toBe(true);
-    expect(inLane(r, 5, 3 + C.CONTACT + 0.1)).toBe(false);
-    expect(inLane(r, 5, 3 + C.CONTACT + 0.1, 0.2)).toBe(true);
-    // Behind his back is not in the lane.
-    expect(inLane(r, 0.5, 3)).toBe(false);
+    expect(inLane(r, 5, 3 + C.CONTACT - 0.01, at)).toBe(true);
+    expect(inLane(r, 5, 3 + C.CONTACT + 0.1, at)).toBe(false);
+    expect(inLane(r, 5, 3 + C.CONTACT + 0.1, at, 0.2)).toBe(true);
+    // Behind his back is not in the lane (more than BODY behind him).
+    expect(inLane(r, 0.5, 3, at)).toBe(false);
+    expect(inLane(r, at.x - C.BODY + 0.05, 3, at)).toBe(true);
+    // In the run: what he has run is no longer the lane.
+    r.phase = 'run';
+    expect(inLane(r, 4, 3, { x: 6, y: 3 })).toBe(false);
+    expect(inLane(r, 7, 3, { x: 6, y: 3 })).toBe(true);
+  });
+
+  it('knows when a run-up or a run will reach a point in its lane', () => {
+    const r = newRush();
+    r.phase = 'windup';
+    r.lane = LANE;
+    r.t = 0.5;
+    expect(rushDue(r, 5, 3, LANE.from)).toBeCloseTo(0.5 + (3 - C.CONTACT) / C.SPEED, 9);
+    r.phase = 'run';
+    expect(rushDue(r, 5, 3, { x: 4, y: 3 })).toBeCloseTo((1 - C.CONTACT) / C.SPEED, 9);
+    // Within CONTACT: now.
+    expect(rushDue(r, 4.3, 3, { x: 4, y: 3 })).toBe(0);
   });
 });
 

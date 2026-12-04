@@ -93,13 +93,14 @@ strangled January 1204) and Alexios V Mourtzouphlos (who takes the throne in 120
   emperor's army (7.3) stays without a blow, and the breach (7.7) stays Aleaume's deed.
 - **Jack cuts across** (adaptation; the owner's decision): in the dream errands where he is a foe
   (2.3 farms, 4.1 quays, 4.3 deck to deck, 5.3 Zara streets, 6.3 Corfu, 7.9 burned quarter) Jack
-  does not only close in and swing. A few tiles off he stops, shouts ("NOT THIS WAY, SIGNOR!", as
-  at the gate in 1.3), a red lane fills on the ground across where Zampanò is going, and he dashes
-  down it: step out of the lane (he runs past and stands winded, open to the sword), raise the
-  shield (the run breaks on it), or close in and bark first. Caught in it: a heart, and a shove off
-  the lane. Not in the 2.3 road fight (the bark tutorial), not in the dream's hold (7.9), never on
-  the lawn or in the study (levels 1 and 8), and never in the Green Zone (1.0). No flag, meter or
-  book line comes of it (`systems/combat/cutOff.ts`).
+  does not only close in and swing. A few tiles off he stops, shouts ("NOT THIS WAY, SIGNOR!", as at
+  the gate in 1.3), a red lane fills on the ground across where Zampanò is going (straight at him
+  when he comes for Jack: a charge), and he dashes down it: step out of the lane (he runs past and
+  stands winded, open to the sword), raise the shield (the run breaks on it), or close in and bark
+  first. Caught in it: a heart, and a shove off the lane. Not in the 2.3 road fight (the bark
+  tutorial), not in the dream's hold (7.9), never on the lawn or in the study (levels 1 and 8), and
+  never in the Green Zone (1.0). No flag, meter or book line comes of it
+  (`systems/combat/cutOff.ts`).
 - **Errands** (adaptation): each level from 2 to 8 holds at least the Green Zone walk's action
   time (two to three minutes of play; `npm run playtest` checks every level). Its long walks are
   errands on stages of their own, bigger than the scene's: period things to gather (bread and
