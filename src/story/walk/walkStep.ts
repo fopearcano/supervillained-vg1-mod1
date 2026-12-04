@@ -19,7 +19,7 @@ import type { Autopilot } from '../pilot/autopilot';
 import type { Step, StepStatus } from '../engine/step';
 import { Combat, type FightDef } from './combat';
 import { isOpen } from '../../systems/combat';
-import { clearAt, inLane, laneDir, laneSide, type Rush } from '../../systems/combat/cutOff';
+import { clearWay, inLane, laneDir, laneSide, type Rush } from '../../systems/combat/cutOff';
 import type { ActionMode } from '../../ui/touch/touchControls';
 import type { StoryScene } from '../engine/storyScene';
 
@@ -226,8 +226,11 @@ class WalkStep implements Step {
   /** Autopilot: for each foe's swing, whether it saw it coming (decided once per swing). */
   private readonly reacts = new Map<Actor, boolean>();
   /** Autopilot: for each cut-off whose lane it stands in, whether it saw it coming (once per run). */
-  /** Per cut-off run: did the pilot see it (skill), and which way out of the lane (null: stay put). */
-  private readonly rushReacts = new Map<Actor, { seen: boolean; out: Point | null }>();
+  /**
+   * Per cut-off run: did the pilot see it (skill), and which way out of the lane (null: stay put,
+   * already beyond its reach; undefined: no way out, fight on as without it).
+   */
+  private readonly rushReacts = new Map<Actor, { seen: boolean; out: Point | null | undefined }>();
 
   constructor(private readonly def: WalkDef) {
     this.combat = new Combat(def.fight ?? null);
@@ -701,7 +704,7 @@ class WalkStep implements Step {
         guard = true;
         continue;
       }
-      if (!dodge) dodge = (react.out && this.dodgeTarget(ctx, r, react.out)) ?? { x: p.gx, y: p.gy };
+      if (!dodge && react.out !== undefined) dodge = (react.out && this.dodgeTarget(ctx, r, react.out)) ?? { x: p.gx, y: p.gy };
     }
     if (nearest && !guard) {
       const reach = knight ? COMBAT.SWORD.RANGE * 0.9 : COMBAT.BARK.RADIUS * 0.8;
@@ -715,22 +718,25 @@ class WalkStep implements Step {
 
   /**
    * Autopilot: which way out of a cut-off's lane, chosen once per run: his own side if there is
-   * ground for it, else (only if he stands where the run would reach him) across the lane; null:
-   * no way out, stay put (he is already beyond its reach, in the pilot's margin).
+   * ground for it, else (only if he stands where the run would reach him) across the lane. Null:
+   * stay put (he is already beyond its reach, in the pilot's margin); undefined: no way out, and
+   * he is in reach: fight on as without the cut-off.
    */
-  private dodgeSide(ctx: StoryScene, r: Rush): Point | null {
+  private dodgeSide(ctx: StoryScene, r: Rush): Point | null | undefined {
     const p = ctx.player;
     const own = laneSide(r.lane, p.gx, p.gy);
     if (this.dodgeTarget(ctx, r, own) !== null) return own;
     const off = Math.abs((p.gx - r.lane.from.x) * own.x + (p.gy - r.lane.from.y) * own.y);
+    if (off > COMBAT.CUT_OFF.CONTACT) return null;
     const other = { x: -own.x, y: -own.y };
-    return off <= COMBAT.CUT_OFF.CONTACT && this.dodgeTarget(ctx, r, other) !== null ? other : null;
+    return this.dodgeTarget(ctx, r, other) !== null ? other : undefined;
   }
 
   /**
    * Where to step out of a cut-off's lane on side `out` (a unit vector across it): out from the
    * lane's line, as far as PILOT_DODGE past its edge if the ground allows, else less (never a spot
-   * he is already beyond); null: no clear spot that way.
+   * he is already beyond), and only a spot he can walk to straight (no wall between); null: no
+   * clear spot that way.
    */
   private dodgeTarget(ctx: StoryScene, r: Rush, out: Point): Point | null {
     const p = ctx.player;
@@ -743,7 +749,7 @@ class WalkStep implements Step {
       const d = CO.CONTACT + CO.BODY + CO.PILOT_DODGE * k;
       if (d <= off) break;
       const q = { x: foot.x + out.x * d, y: foot.y + out.y * d };
-      if (clearAt(ctx.world!.map, q.x, q.y, CO.BODY)) return q;
+      if (clearWay(ctx.world!.map, { x: p.gx, y: p.gy }, q)) return q;
     }
     return null;
   }

@@ -49,6 +49,16 @@ export function clearAt(map: GameMap, x: number, y: number, r: number): boolean 
   return map.isWalkable(i, j) && map.groundAt(i, j) !== Ground.Water && !map.circleBlocked(x, y, r);
 }
 
+/** Can a body of radius BODY go straight from `a` to `b` (clear every LANE_STEP and at `b`)? */
+export function clearWay(map: GameMap, a: Point, b: Point): boolean {
+  const C = COMBAT.CUT_OFF;
+  const d = Math.hypot(b.x - a.x, b.y - a.y);
+  for (let s = C.LANE_STEP; s < d; s += C.LANE_STEP) {
+    if (!clearAt(map, a.x + ((b.x - a.x) * s) / d, a.y + ((b.y - a.y) * s) / d, C.BODY)) return false;
+  }
+  return clearAt(map, b.x, b.y, C.BODY);
+}
+
 /**
  * The lane from `from` through `aim`, on past it by OVERSHOOT, cut short where the ground stops
  * being clear for his body. Null unless it reaches CONTACT past the aim (he could not get there).
@@ -72,12 +82,15 @@ export function laneThrough(map: GameMap, from: Point, aim: Point): Lane | null 
 }
 
 /**
- * Where he cuts across: through the place where Zampanò (at `p`, moving at `vel` tiles/s, what he
- * actually moved), going on as he goes, would be when the run reaches him: the run-up, then the
- * run to that place (worked out twice, each time from the last guess), at most LEAD tiles ahead of
- * him and never past the line across Jack's feet (beyond it the lane would point away from
- * Zampanò). Straight at him if he stands still, if his way passes within HEAD_ON of Jack (he is
- * coming for him: a charge), or if the way ahead is blocked. Null if neither lane is clear.
+ * Where he cuts across: through the place where Zampanò (at `p`, heading at `vel` tiles/s: his
+ * own way, not a knockback), going on as he goes, would be when the run reaches him: the run-up,
+ * then the run to that place (worked out twice, each time from the last guess), at most LEAD tiles
+ * ahead of him and never past the line across Jack's feet (beyond it the lane would point away
+ * from Zampanò). Straight at him if he stands still, if his way passes within HEAD_ON of Jack (he
+ * is coming for him: a charge), or if the way ahead is blocked. Null if neither lane is clear.
+ * The charge reads a Zampanò who comes on as one who means to stop and fight: one who walks right
+ * past Jack's shoulder instead gets by (the run goes where he was), a trade the game takes over
+ * a lane drawn behind Jack's back at every Zampanò who stops in front of him.
  */
 export function cutOffLane(map: GameMap, from: Point, p: Point, vel: Point): Lane | null {
   const C = COMBAT.CUT_OFF;

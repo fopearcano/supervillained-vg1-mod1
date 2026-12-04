@@ -2259,11 +2259,14 @@ Green Zone (1.0) stays exactly as it is, and the cut-off becomes a way Jack figh
 - **The move** (`systems/combat/cutOff.ts`, pure and tested; numbers in `COMBAT.CUT_OFF`): between
   2.4 tiles (just out of a bark's 2.3) and 4.5 from Zampanò, after 0.8 s at the start of a fight
   and 2.8 s between two, Jack stops, shouts, and a red lane fills on the ground for 0.9 s from his
-  feet through the place where they would meet if Zampanò kept going as he actually moves (the
+  feet through the place where they would meet if Zampanò kept going the way he is heading (his
+  own way, or what he moves while a wall holds him back, never a blow's knockback; the
   run-up and then the run to that place, worked out twice from the last guess, at most 4.5 tiles
   ahead of him and never past the line across Jack's feet, so the lane never points away from
   him). Straight at him if he stands still, if that way is blocked, or if his way passes within
-  1.25 tiles of Jack (`HEAD_ON`: he is coming for Jack, and Jack charges). On 2.5 tiles past it unless a wall or water
+  1.25 tiles of Jack (`HEAD_ON`: he is coming for Jack, and Jack charges; a Zampanò who walks
+  right past Jack's shoulder gets by, which the game accepts rather than drawing the lane behind
+  Jack at every Zampanò who stops in front of him to fight). On 2.5 tiles past it unless a wall or water
   stops it sooner (no lane if it cannot reach 0.6 past him). Then he dashes down it at 8.5
   tiles/s, faster than Zampanò runs (7.5), so stepping aside beats outrunning. Within 0.6 tiles
   during the run and not behind Jack's back (no more than his body, 0.3, behind him along the
@@ -2283,16 +2286,18 @@ Green Zone (1.0) stays exactly as it is, and the cut-off becomes a way Jack figh
 - **Fights without it are unchanged**: the swing code is the same code path (the shared `hurt`
   helper takes the same arguments), the draw order is the same, no new `Math.random`, and the
   autopilot draws from its seeded `random()` only when it stands in a cut-off's lane. Behind the
-  shield he turns to whichever blow comes first: a foe cutting down a lane he stands in (within
-  0.3 of what is left of it, `GUARD_MARGIN`, a run that has not reached him yet; `rushDue`) or a
-  swing filling beside him; else the nearest foe, as before. A shield tapped or swiped up against
-  a run stays up until that run has come (a run-up and a run last longer than a tap's 0.8 s);
-  with no cut-off coming a tap lasts as before.
+  shield he turns to whichever blow lands first, a run that can reach him (within CONTACT of what
+  is left of its lane, not yet through; `rushDue`) or a swing filling beside him; with no such
+  run, as without cut-offs (the nearest foe), except that a run coming close by (within
+  `GUARD_MARGIN` 0.3 more) turns him when no swing is filling. A shield tapped or swiped up
+  against a run that can reach him stays up until that run has come (a run-up and a run last
+  longer than a tap's 0.8 s); otherwise a tap lasts as before.
 - **The autopilot** sees a lane it stands in with the swing's chance (`GUARD_REACT` × skill): a
   knight raises the shield, otherwise it steps out of the lane, up to 1.8 tiles past its edge (less
-  if the ground stops sooner), to the side it is on; the side is chosen once per run, and it
-  crosses the lane only when it stands where the run would reach it and its own side is blocked
-  (otherwise it stays put).
+  if the ground stops sooner, and only to a spot it can walk to straight), to the side it is on;
+  the side is chosen once per run, and it crosses the lane only when it stands where the run would
+  reach it and its own side is blocked. Out of reach already, it stays put; in reach with no way
+  out, it fights on as without the cut-off.
 - **Drawn** in the decal layer like the swing's ring (`FoeRings.drawLane`): the lane outlined,
   its fill running from his feet as the run-up goes, chevrons pointing the way; during the dash,
   brighter, and only what is left of it ahead of him (what he has run is no threat). "In the lane"
@@ -2312,4 +2317,9 @@ Green Zone (1.0) stays exactly as it is, and the cut-off becomes a way Jack figh
   beside a wall; the lane behind the runner counted as the lane; and the shield facing a swing that
   would land after the run. All fixed. It also flagged that 5.3's own knocked-down card ("BARK THEM
   OFF") also shows after Jack's run: left as is, the brawl's rule (barks, no blood) is that
-  errand's lesson.
+  errand's lesson. A third pass (a smaller review of the second round's code) found the lead
+  counting a blow's knockback as walking (now `Zampano.ahead`, the stride's own "where he is
+  heading"), the shield turning to a run passing 0.6 to 0.9 tiles off (it could never reach him)
+  and letting a swing land (only a run that can reach him now outranks a swing), and the
+  autopilot's dodge picking a spot behind a wall (now only along clear ground: `clearWay`). It
+  also noted the walk-past trade above, which stays.

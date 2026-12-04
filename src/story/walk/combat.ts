@@ -308,16 +308,22 @@ export class Combat {
     const pulsed = this.guardPulse > 0;
     this.guardPulse = Math.max(0, this.guardPulse - dt);
     this.invuln = Math.max(0, this.invuln - dt);
-    // A shield raised (tapped) against a cut-off stays up until that run has come: a run-up and a
-    // run last longer than a tap's SHIELD.PULSE.
-    const rush = ctx.knighted && (pulsed || guardHeld) ? this.incomingRusher(ctx) : null;
-    if (pulsed && rush) this.guardPulse = Math.max(this.guardPulse, dt);
+    // A cut-off whose run can reach him (in the lane, within CONTACT of what is left of it). A
+    // shield raised (tapped) against it stays up until that run has come: a run-up and a run last
+    // longer than a tap's SHIELD.PULSE.
+    const shielded = ctx.knighted && (pulsed || guardHeld);
+    const threat = shielded ? this.incomingRusher(ctx, 0) : null;
+    if (pulsed && threat) this.guardPulse = Math.max(this.guardPulse, dt);
     this.guarding = ctx.knighted && (guardHeld || this.guardPulse > 0);
     p.guarding = this.guarding;
     if (this.guarding) {
-      // Behind the shield he turns to the threat that comes first (the shield faces it): a foe
-      // cutting down a lane he stands in, or a swing beside him, else the nearest foe.
-      if (rush && rush.due < this.swingDue(ctx)) p.face(dirFromGridVector(rush.actor.gx - p.gx, rush.actor.gy - p.gy, p.facing));
+      // Behind the shield he turns to the blow that comes first (the shield faces it): a run that
+      // can reach him or a swing beside him. With no such run, as without cut-offs: the nearest
+      // foe, unless a run is coming close by (GUARD_MARGIN) and no swing is.
+      const swing = this.swingComing(ctx);
+      const near = threat ? null : this.incomingRusher(ctx, COMBAT.CUT_OFF.GUARD_MARGIN);
+      const turnTo = threat ? (swing && swing.due <= threat.due ? swing.actor : threat.actor) : near && !swing ? near.actor : null;
+      if (turnTo) p.face(dirFromGridVector(turnTo.gx - p.gx, turnTo.gy - p.gy, p.facing));
       else this.faceNearest(ctx, 2.6);
       if (!this.wasGuarding) {
         ctx.game.audio.play('click');
@@ -420,8 +426,9 @@ export class Combat {
       dt,
       dist: d,
       engaged,
-      // Led by what he actually moves (held against a wall he is not going anywhere).
-      lane: () => cutOffLane(map, { x: a.gx, y: a.gy }, { x: p.gx, y: p.gy }, { x: p.motionX, y: p.motionY }),
+      // Led by where he is heading (systems/player/stride.ts): his own way, or what he moves while
+      // a wall holds him back; never a knockback (a blow's push is not where he is going).
+      lane: () => cutOffLane(map, { x: a.gx, y: a.gy }, { x: p.gx, y: p.gy }, p.ahead),
       moved,
       arrived: a.arrived,
     });
@@ -476,28 +483,30 @@ export class Combat {
     return this.hurt(ctx, side.x, side.y, CO.SHOVE, ctx.knighted ? 'UP AGAIN. KEEP OUT OF THE RED LANE, OR RAISE THE SHIELD.' : 'UP AGAIN. KEEP OUT OF THE RED LANE.');
   }
 
-  /** Seconds before the soonest swing beside him (within FOE.REACH) comes down; Infinity: none. */
-  private swingDue(ctx: StoryScene): number {
+  /** The swing beside him (within FOE.REACH) that comes down first, with its seconds left; null: none. */
+  private swingComing(ctx: StoryScene): { actor: Actor; due: number } | null {
     const p = ctx.player;
-    let due = Infinity;
+    let best: { actor: Actor; due: number } | null = null;
     for (const a of this.foes) {
       const f = a.foe;
-      if (f && !f.routed && f.windup > 0 && Math.hypot(a.gx - p.gx, a.gy - p.gy) <= COMBAT.FOE.REACH) due = Math.min(due, f.windup);
+      if (!f || f.routed || f.windup <= 0 || Math.hypot(a.gx - p.gx, a.gy - p.gy) > COMBAT.FOE.REACH) continue;
+      if (!best || f.windup < best.due) best = { actor: a, due: f.windup };
     }
-    return due;
+    return best;
   }
 
   /**
    * The cutting foe (in his run-up or his run, not yet through to him) whose lane Zampanò stands
-   * in and who will reach him first, with the seconds before he does.
+   * in (within CONTACT + `margin` of what is left of it) and who will reach him first, with the
+   * seconds before he does.
    */
-  private incomingRusher(ctx: StoryScene): { actor: Actor; due: number } | null {
+  private incomingRusher(ctx: StoryScene, margin: number): { actor: Actor; due: number } | null {
     const p = ctx.player;
     let best: { actor: Actor; due: number } | null = null;
     for (const a of this.foes) {
       const r = a.foe?.rush;
       const at = { x: a.gx, y: a.gy };
-      if (!r || a.foe!.routed || r.landed || !inLane(r, p.gx, p.gy, at, COMBAT.CUT_OFF.GUARD_MARGIN)) continue;
+      if (!r || a.foe!.routed || r.landed || !inLane(r, p.gx, p.gy, at, margin)) continue;
       const due = rushDue(r, p.gx, p.gy, at);
       if (!best || due < best.due) best = { actor: a, due };
     }

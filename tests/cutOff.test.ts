@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { COMBAT } from '../src/config';
 import { damageFoe, isOpen, newFoe, staggerFoe, stepFoe } from '../src/systems/combat';
-import { cutOffLane, distToSegment, inLane, laneDir, laneSide, laneThrough, newRush, rushContact, rushDue, stepRush, type Lane, type RushInput } from '../src/systems/combat/cutOff';
+import { clearWay, cutOffLane, distToSegment, inLane, laneDir, laneSide, laneThrough, newRush, rushContact, rushDue, stepRush, type Lane, type RushInput } from '../src/systems/combat/cutOff';
 import type { LevelDef } from '../src/systems/world/level';
 import { parseAsciiMap } from '../src/systems/world/level';
 import { GameMap } from '../src/systems/world/map';
@@ -105,6 +105,16 @@ describe('the cut-off lane', () => {
     const u = laneDir(wide);
     expect(u.x * (p.x - from.x) + u.y * (p.y - from.y)).toBeGreaterThanOrEqual(-1e-9);
     expect(u.y).toBeGreaterThan(0);
+  });
+
+  it('knows a straight way a body can walk, and one a wall cuts', () => {
+    expect(clearWay(FIELD, { x: 6.5, y: 6.5 }, { x: 9.5, y: 6.5 })).toBe(true);
+    // Through the wall at column 11, though both ends are clear.
+    expect(clearWay(FIELD, { x: 9.5, y: 6.5 }, { x: 13.5, y: 6.5 })).toBe(false);
+    // Round it, above its top (row 4 is open).
+    expect(clearWay(FIELD, { x: 9.5, y: 3.5 }, { x: 13.5, y: 3.5 })).toBe(true);
+    // Into a wall.
+    expect(clearWay(FIELD, { x: 9.5, y: 6.5 }, { x: 11.5, y: 6.5 })).toBe(false);
   });
 
   it('falls back on a straight lane when the lead runs into a wall', () => {
