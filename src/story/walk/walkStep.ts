@@ -22,6 +22,7 @@ import type { Step, StepStatus } from '../engine/step';
 import { Combat, type FightDef } from './combat';
 import { isOpen } from '../../systems/combat';
 import { clearWay, inLane, laneDir, laneSide, type Rush } from '../../systems/combat/cutOff';
+import { spareFor, tollAllowed } from '../../systems/combat/toll';
 import type { ActionMode } from '../../ui/touch/touchControls';
 import type { StoryScene } from '../engine/storyScene';
 
@@ -252,6 +253,8 @@ class WalkStep implements Step {
   private readonly rushReacts = new Map<Actor, { seen: boolean; out: Point | null | undefined }>();
   /** Autopilot: for each dirty trick under way, whether it saw it coming (decided once per trick). */
   private readonly trickReacts = new Map<Actor, boolean>();
+  /** Autopilot: whether it saw each toll under way (decided once per toll, by skill). */
+  private readonly tollReacts = new Map<Actor, boolean>();
 
   constructor(private readonly def: WalkDef) {
     this.combat = new Combat(def.fight ?? null);
@@ -297,6 +300,23 @@ class WalkStep implements Step {
     ctx.player.noRun = !!this.def.noRun || !!this.def.pace;
     // A dirty trick goes beside a store still wanted (none once the quota is met).
     this.combat.pickupSpots = () => (this.need > 0 && this.w.collected >= this.need ? [] : this.pickups.map((e) => ({ x: e.gx, y: e.gy })));
+    // Bagnaskiz's toll takes only spare stores, never past TAKES, never a marvel, a spot or one with a text or effects.
+    const tollable = (d: Pickup) => (d.kind === 'coin' || d.kind === 'relic') && !d.text && !d.effects;
+    const spare = () => tollAllowed(spareFor(this.pickups.length, this.need, this.w.collected), this.combat.tollsTaken);
+    const lying = (q: Point) => (e: PickupEntity) => Math.abs(e.gx - q.x) < 1e-6 && Math.abs(e.gy - q.y) < 1e-6;
+    this.combat.tollStores = {
+      spare: () => (spare() ? this.pickups.filter((e) => tollable(e.def)).map((e) => ({ x: e.gx, y: e.gy })) : []),
+      lies: (q) => this.pickups.some(lying(q)),
+      // Gone, not counted: no sound, no sparkle, no effects, no onPickup (the fight plays his).
+      take: (q) => {
+        if (!spare()) return false;
+        const k = this.pickups.findIndex(lying(q));
+        if (k < 0) return false;
+        const [e] = this.pickups.splice(k, 1);
+        world.removeEntity(e!);
+        return true;
+      },
+    };
     this.combat.start(ctx);
     this.combat.onKnockedDown = () => {
       this.reset(ctx, true);
@@ -750,6 +770,22 @@ class WalkStep implements Step {
       if (!this.trickReacts.has(a)) this.trickReacts.set(a, pl.random() < COMBAT.PILOT.GUARD_REACT * (0.5 + 0.5 * pl.policy.skill));
       const d = Math.hypot(a.gx - p.gx, a.gy - p.gy);
       if (this.trickReacts.get(a) && d < COMBAT.TRICK.PILOT_RANGE && nearest !== a) {
+        nearest = a;
+        nd = d;
+        break;
+      }
+    }
+    // Bagnaskiz's toll under way (if it saw it: skill): go for him and bark or strike before the
+    // take is over. Decided once per toll: the dice are thrown only while one is on.
+    for (const a of active) {
+      const k = a.foe!.toll;
+      if (!k || k.phase === 'ready') {
+        this.tollReacts.delete(a);
+        continue;
+      }
+      if (!this.tollReacts.has(a)) this.tollReacts.set(a, pl.random() < COMBAT.PILOT.GUARD_REACT * (0.5 + 0.5 * pl.policy.skill));
+      const d = Math.hypot(a.gx - p.gx, a.gy - p.gy);
+      if (this.tollReacts.get(a) && d < COMBAT.TOLL.PILOT_RANGE && nearest !== a) {
         nearest = a;
         nd = d;
         break;

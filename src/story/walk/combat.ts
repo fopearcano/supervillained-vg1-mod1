@@ -6,6 +6,7 @@ import { CombatMarkers } from '../../entities/markers/combatMarkers';
 import { damageFoe, heartsFor, inArc, isOpen, newFoe, shieldBlocks, staggerFoe, stepFoe, type Foe } from '../../systems/combat';
 import { cutOffLane, inLane, laneDir, laneSide, newRush, rushContact, rushDue, stepRush, type Rush } from '../../systems/combat/cutOff';
 import { newTrick, othersBusy, stepPile, stepTrick, trickSpot, type Pile, type Trick } from '../../systems/combat/dirtyTrick';
+import { newToll, stepToll, tollTarget, type Toll, type TollStore } from '../../systems/combat/toll';
 import { CHARACTERS } from '../../core/assets/manifest';
 import { animationDuration } from '../../core/assets/animationTiming';
 import { PropEntity } from '../../entities/prop';
@@ -61,6 +62,17 @@ export interface FightDef {
   /** What a tricking foe says (TrickLines); without them he says nothing. */
   trickLines?: TrickLines;
   /**
+   * These foes (names among `foes`) also take a toll (systems/combat/toll.ts): a few tiles off,
+   * one trots to a store near him (a violet ring, a tether) and puts his paw over it (it fills);
+   * the store is gone, not counted, unless a bark, a blow, a shove off his spot or that store
+   * taken first stops him. Only spare stores, at most COMBAT.TOLL.TAKES a walk (Combat.tollStores,
+   * set by the walk). Bagnaskiz, in the dream errands 2.2, 3.2, 5.2, 6.1 and 7.9; one foe at most,
+   * never one who cuts across or plays a trick, and he needs an `eat` clip (errand.ts checks).
+   */
+  toll?: string[];
+  /** What a toll-taking foe says (TollLines); without them he says nothing. */
+  tollLines?: TollLines;
+  /**
    * Knocked down, only the foes still standing come back at full strength; the routed stay routed
    * (the errands' long walks, content/campaign/chapters/errand.ts). Default: everyone comes back.
    */
@@ -76,6 +88,16 @@ export interface TrickLines {
   yuck: string;
 }
 
+/** A toll-taking foe's lines: as he goes, the first and the second toll taken, stopped, beaten to the store, routed. */
+export interface TollLines {
+  go: string;
+  take: string;
+  again: string;
+  stopped: string;
+  foiled: string;
+  routed: string;
+}
+
 interface Snapshot {
   actor: Actor;
   at: Point;
@@ -84,6 +106,8 @@ interface Snapshot {
   cutOff: boolean;
   /** He plays a dirty trick (FightDef.trick). */
   trick: boolean;
+  /** He takes a toll (FightDef.toll). */
+  toll: boolean;
 }
 
 /**
@@ -122,7 +146,16 @@ export class Combat {
   private piles: Array<Pile & { e: PropEntity }> = [];
   /** A tricking foe's lines, one at a time (TRICK.LINE_GAP): the wait left, and the newest line waiting. */
   private trickVoice = 0;
-  private trickLine: { actor: Actor; text: string } | null = null;
+  private trickLine: { actor: Actor; text: string; color: string } | null = null;
+  /** A foe of this fight takes a toll (FightDef.toll): a cut-off waits for his toll to end too. */
+  private hasTolls = false;
+  /** Stores taken by tolls this walk: never given back, kept over a knockdown (COMBAT.TOLL.TAKES). */
+  tollsTaken = 0;
+  /**
+   * Set by the walk: the stores a toll may take now (spare ones; none past TAKES or the quota),
+   * whether a store still lies at a point, and taking it (false: not allowed any more).
+   */
+  tollStores: { spare(): readonly Point[]; lies(at: Point): boolean; take(at: Point): boolean } | null = null;
   /**
    * Set by the walk: where the stores still wanted lie (grid points; none once its quota is met).
    * A trick goes beside one; taken first, it foils the trick.
@@ -164,11 +197,15 @@ export class Combat {
       const a = ctx.actor(name);
       const cutOff = !!d.cutOff?.includes(name);
       const trick = !!d.trick?.includes(name);
+      const toll = !!d.toll?.includes(name);
       if (cutOff && trick) throw new Error(`fight: ${name} cannot both cut across and play a dirty trick`);
+      if (toll && (cutOff || trick)) throw new Error(`fight: ${name} cannot take a toll and make another move`);
       this.foes.push(a);
-      this.snapshots.push({ actor: a, at: { x: a.gx, y: a.gy }, behavior: a.behavior, cutOff, trick });
+      this.snapshots.push({ actor: a, at: { x: a.gx, y: a.gy }, behavior: a.behavior, cutOff, trick, toll });
     }
+    if (this.snapshots.filter((s) => s.toll).length > 1) throw new Error('fight: only one foe can take a toll');
     this.hasTricks = this.snapshots.some((s) => s.trick);
+    this.hasTolls = this.snapshots.some((s) => s.toll);
     this.arm(ctx);
   }
 
@@ -181,6 +218,7 @@ export class Combat {
       a.foe = newFoe(d.hp ?? COMBAT.FOE.HP, COMBAT.FOE.WINDUP * this.level.FOE_WINDUP);
       if (s.cutOff) a.foe.rush = newRush();
       if (s.trick) a.foe.trick = newTrick();
+      if (s.toll) a.foe.toll = newToll();
       a.hostile = true;
       this.chase(s);
     }
@@ -213,6 +251,7 @@ export class Combat {
     this.trickLine = null;
     // A squat cut short by the knockdown ends with it (not played on at his start).
     this.endSquats();
+    this.endTolls();
     const keep = !!this.def.keepRouted || this.level.FORGIVE_KNOCKDOWN;
     for (const s of this.snapshots) if (!(keep && s.actor.foe?.routed)) s.actor.setPosition(s.at.x, s.at.y);
     this.health = this.maxHealth;
@@ -355,7 +394,10 @@ export class Combat {
     a.hostile = false;
     a.setBehavior({ kind: 'flee', speed: 3.2, radius: 99 });
     const lines = this.def?.routLines ?? ['ENOUGH!'];
-    ctx.say(lines[Math.floor(Math.random() * lines.length)]!, { x: a.gx, y: a.gy }, C.orange);
+    // Drawn whoever is routed: the seeded stream stays as it was.
+    const line = lines[Math.floor(Math.random() * lines.length)]!;
+    const own = a.foe?.toll ? this.def?.tollLines?.routed : undefined;
+    ctx.say(own ?? line, { x: a.gx, y: a.gy }, own ? C.violet : C.orange);
     ctx.game.audio.play('flee');
     this.showHealth(ctx);
   }
@@ -426,6 +468,11 @@ export class Combat {
         this.updateTrick(dt, ctx, s, f, f.trick, d);
         continue;
       }
+      // A toll-taking foe on his way or taking: no swing either (stepToll keeps his cooldown).
+      if (f.toll && f.toll.phase !== 'ready') {
+        this.updateToll(dt, ctx, s, f, f.toll, d);
+        continue;
+      }
       const ev = stepFoe(f, dt, d);
       if (ev === 'windup') a.emote('bark', f.windupTime);
       if (ev === 'none' && f.rush) {
@@ -434,6 +481,10 @@ export class Combat {
       }
       if (ev === 'none' && f.trick) {
         this.updateTrick(dt, ctx, s, f, f.trick, d);
+        continue;
+      }
+      if (ev === 'none' && f.toll) {
+        this.updateToll(dt, ctx, s, f, f.toll, d);
         continue;
       }
       if (ev !== 'strike' || d > F.REACH) continue;
@@ -490,8 +541,8 @@ export class Combat {
     const last = this.lastAt.get(a);
     const moved = last ? Math.hypot(a.gx - last.x, a.gy - last.y) : 0;
     this.lastAt.set(a, { x: a.gx, y: a.gy });
-    // In a fight with a tricking foe, no run-up while his trick is under way (one bully move at a time).
-    const engaged = this.isEngaged(ctx, s, d) && !(this.hasTricks && othersBusy(this.foes.map((x) => x.foe), f));
+    // In a fight with a tricking or toll-taking foe, no run-up while his move is under way (one bully move at a time).
+    const engaged = this.isEngaged(ctx, s, d) && !((this.hasTricks || this.hasTolls) && othersBusy(this.foes.map((x) => x.foe), f));
     const map = ctx.world!.map;
     const ev = stepRush(r, f, {
       dt,
@@ -562,6 +613,13 @@ export class Combat {
     return d < (def.radius ?? COMBAT.FOE.CHASE_RADIUS) && (leash === undefined || Math.hypot(p.gx - s.at.x, p.gy - s.at.y) < leash);
   }
 
+  /** A toll reaches farther than a chase (COMBAT.TOLL.RANGE), within the fight's leash. */
+  private tollEngaged(ctx: StoryScene, s: Snapshot, d: number): boolean {
+    const p = ctx.player;
+    const leash = this.def!.leash;
+    return d < COMBAT.TOLL.RANGE && (leash === undefined || Math.hypot(p.gx - s.at.x, p.gy - s.at.y) < leash);
+  }
+
   /**
    * A tricking foe's step (systems/combat/dirtyTrick.ts): he breaks off and trots to a spot beside
    * a store (the warning, his line, an orange ring), squats there (his poop clip, fitted to the
@@ -625,6 +683,85 @@ export class Combat {
         this.chase(s);
         break;
       case 'abort':
+        this.chase(s);
+        break;
+    }
+  }
+
+  /**
+   * A toll-taking foe's step (systems/combat/toll.ts): he trots to a store near him (the warning,
+   * his line, a violet ring and a tether), puts his paw over it (his eat clip, BITES times; the ring
+   * fills) and the walk takes the store away, unless a bark or a blow staggers him, a shove moves
+   * him off his spot, or Zampanò takes it first. Then he fights on. Never a heart, a meter or a flag.
+   */
+  private updateToll(dt: number, ctx: StoryScene, s: Snapshot, f: Foe, k: Toll, d: number): void {
+    const TL = COMBAT.TOLL;
+    const p = ctx.player;
+    const a = s.actor;
+    const lines = this.def!.tollLines;
+    const hook = this.tollStores;
+    const ready = k.phase === 'ready';
+    const same = (q: Point) => Math.abs(q.x - k.target.x) < 1e-6 && Math.abs(q.y - k.target.y) < 1e-6;
+    const store: TollStore = ready ? 'there' : !hook ? 'closed' : !hook.lies(k.target) ? 'gone' : hook.spare().some(same) ? 'there' : 'closed';
+    const ev = stepToll(k, f, {
+      dt,
+      dist: d,
+      engaged: this.tollEngaged(ctx, s, d),
+      quiet: !ready || !othersBusy(this.foes.map((x) => x.foe), f),
+      at: { x: a.gx, y: a.gy },
+      player: { x: p.gx, y: p.gy },
+      pick: () => (hook ? tollTarget(ctx.world!.map, { x: a.gx, y: a.gy }, { x: p.gx, y: p.gy }, hook.spare()) : null),
+      store,
+      arrived: a.arrived,
+    });
+    const say = (line: string | undefined) => {
+      if (line) this.trickSay(ctx, a, line, 0, C.violet);
+    };
+    switch (ev) {
+      case 'go':
+        a.setBehavior({ kind: 'goto', to: { ...k.stand }, speed: TL.SPEED, run: true });
+        ctx.game.audio.play('warning');
+        say(lines?.go);
+        if (!this.told.has('toll')) {
+          this.told.add('toll');
+          ctx.notice(ctx.knighted ? "BAGNASKIZ'S TOLL: BARK OR STRIKE, OR TAKE IT FIRST" : "BAGNASKIZ'S TOLL: BARK, OR TAKE IT FIRST", '#9ad8ff');
+        }
+        break;
+      case 'take': {
+        // Paw over the store, turned to it (the action's lock keeps the idle behaviour from turning him).
+        a.setBehavior({ kind: 'idle', face: 'player' });
+        a.faceToward(k.target.x, k.target.y);
+        a.playAction('eat', TL.TAKE);
+        const clip = a.animator ? CHARACTERS[a.animator.key].anims.eat : undefined;
+        if (clip && a.animator) a.animator.speed = (TL.BITES * animationDuration(clip)) / TL.TAKE;
+        break;
+      }
+      case 'taken':
+        a.endAction();
+        if (hook?.take(k.target)) {
+          this.tollsTaken++;
+          ctx.game.audio.play('laser');
+          say(this.tollsTaken > 1 ? lines?.again : lines?.take);
+          if (!this.told.has('tollTaken')) {
+            this.told.add('tollTaken');
+            ctx.notice('HE TOOK HIS TOLL. THERE ARE STILL ENOUGH TO FIND', '#9ad8ff');
+          }
+        }
+        this.chase(s);
+        break;
+      case 'stopped':
+        // A flinch (it also ends the take when a shove, not a blow, broke it).
+        a.emote('hurt', 0.3);
+        say(lines?.stopped);
+        this.chase(s);
+        break;
+      case 'foiled':
+        a.emote('bark', 0.4);
+        say(lines?.foiled);
+        this.chase(s);
+        break;
+      case 'abort':
+        a.endAction();
         this.chase(s);
         break;
     }
@@ -697,13 +834,13 @@ export class Combat {
    * A tricking foe says `text` now, or (another of these lines still up, or `wait`) once it has
    * gone; only the newest waiting line is kept.
    */
-  private trickSay(ctx: StoryScene, a: Actor, text: string, wait = 0): void {
+  private trickSay(ctx: StoryScene, a: Actor, text: string, wait = 0, color: string = C.orange): void {
     if (this.trickVoice > 0 || wait > 0) {
-      this.trickLine = { actor: a, text };
+      this.trickLine = { actor: a, text, color };
       this.trickVoice = Math.max(this.trickVoice, wait);
       return;
     }
-    ctx.say(text, { x: a.gx, y: a.gy }, C.orange);
+    ctx.say(text, { x: a.gx, y: a.gy }, color);
     this.trickVoice = COMBAT.TRICK.LINE_GAP;
   }
 
@@ -713,7 +850,7 @@ export class Combat {
     const w = this.trickLine;
     if (this.trickVoice > 0 || !w) return;
     this.trickLine = null;
-    if (w.actor.foe && !w.actor.foe.routed) this.trickSay(ctx, w.actor, w.text);
+    if (w.actor.foe && !w.actor.foe.routed) this.trickSay(ctx, w.actor, w.text, 0, w.color);
   }
 
   /** A tricking foe squatting stops (his poop clip, its lock and its rate). */
@@ -721,6 +858,14 @@ export class Combat {
     for (const s of this.snapshots) {
       const f = s.actor.foe;
       if (s.trick && f && !f.routed && f.trick?.phase === 'squat') s.actor.endAction();
+    }
+  }
+
+  /** A toll-taking foe mid-take stops (his eat clip, its lock and its rate). */
+  private endTolls(): void {
+    for (const s of this.snapshots) {
+      const f = s.actor.foe;
+      if (s.toll && f && !f.routed && f.toll?.phase === 'take') s.actor.endAction();
     }
   }
 
@@ -803,6 +948,10 @@ export class Combat {
         // A dirty trick: the spot where he will squat, filling as he squats.
         const k = f.trick;
         r.drawTrick(gridToScreen(k.spot.x, k.spot.y), k.phase === 'squat' ? 1 - Math.max(0, k.t) / COMBAT.TRICK.SQUAT : 0);
+      } else if (f.toll && f.toll.phase !== 'ready') {
+        // Bagnaskiz's toll: the store's ring (with a tether while he goes), filling as he takes it.
+        const k = f.toll;
+        r.drawToll(gridToScreen(k.target.x, k.target.y), k.phase === 'go' ? s : null, k.phase === 'take' ? 1 - Math.max(0, k.t) / COMBAT.TOLL.TAKE : 0);
       } else if (f.windup > 0) {
         const k = 1 - f.windup / f.windupTime;
         r.drawWindup(s, k);
@@ -820,6 +969,7 @@ export class Combat {
     this.trickVoice = 0;
     this.trickLine = null;
     this.endSquats();
+    this.endTolls();
     for (const a of this.foes) {
       const routed = a.foe?.routed ?? false;
       a.foe = null;

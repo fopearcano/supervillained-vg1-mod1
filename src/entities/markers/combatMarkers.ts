@@ -1,5 +1,5 @@
 import { Container, Graphics, type DestroyOptions } from 'pixi.js';
-import { COMBAT } from '../../config';
+import { COMBAT, STORY } from '../../config';
 import { dirToGridVector, gridToScreen, type Dir8, type Vec2 } from '../../core/math/projection';
 import type { Foe } from '../../systems/combat';
 import type { Lane } from '../../systems/combat/cutOff';
@@ -78,6 +78,24 @@ export class FoeRings extends Container {
     const r = this.g;
     r.ellipse(s.x, s.y, 13, 6.5).stroke({ width: 1, color: 0xff9a1f, alpha: 0.9 });
     if (k > 0) r.ellipse(s.x, s.y, 13 * k, 6.5 * k).fill({ color: 0xff9a1f, alpha: 0.45 });
+  }
+
+  /**
+   * Bagnaskiz's toll (screen point `s`: the store): a violet ring exactly where taking it counts
+   * (STORY.PICKUP_RADIUS), with a darker outline under it for pale ground, filling as he takes it
+   * (`k` 0..1); on his way (`feet`), a dotted tether from his feet to it.
+   */
+  drawToll(s: Vec2, feet: Vec2 | null, k: number): void {
+    const r = this.g;
+    const c = STORY.PICKUP_RADIUS * Math.SQRT2;
+    r.ellipse(s.x, s.y, c * 16 + 1, c * 8 + 1).stroke({ width: 1, color: 0x5a3aa8, alpha: 0.7 });
+    r.ellipse(s.x, s.y, c * 16, c * 8).stroke({ width: 1, color: 0xa77bff, alpha: 0.9 });
+    if (k > 0) r.ellipse(s.x, s.y, c * 16 * k, c * 8 * k).fill({ color: 0xa77bff, alpha: 0.45 });
+    if (!feet) return;
+    const dx = s.x - feet.x;
+    const dy = s.y - feet.y;
+    const n = Math.floor(Math.hypot(dx, dy) / 3);
+    for (let i = 1; i < n; i++) r.rect(Math.round(feet.x + (dx * i) / n), Math.round(feet.y + (dy * i) / n), 1, 1).fill({ color: 0xa77bff, alpha: 0.9 });
   }
 
   /** A pile he left (screen point `s`): a faint orange ring exactly where stepping in counts (TRICK.CONTACT). */

@@ -7,12 +7,37 @@ import { C } from '../../../ui/widgets/retro';
 import { CHAPTER_TITLES } from '../titles';
 import type { ChapterDef } from '../types';
 import { distTo, followLeader, lullWalk, patrol } from './helpers';
-import { errand } from './errand';
+import { errand, type ErrandDef } from './errand';
 
 const tents = (markers: string[], who: string, amount: (k: number) => string): Pickup[] => markers.map((m, k) => ({ at: m, kind: 'coin', label: `${who}: ${amount(k)}` }));
 
 /** The Venetians of the square, by marker. */
 const SQUARE = ['8', '6', '9', '5', '1', '3'];
+
+/**
+ * 3.2's errand: the fares over the whole island, the Venetian toughs, the island dogs and
+ * Bagnaskiz's toll (ADAPTATION). Exported for tests/errand.test.ts.
+ */
+export const FARES_ERRAND: ErrandDef = {
+  objective: 'ROUND ONE: EVERY PILGRIM ON THE ISLAND PAYS HIS FARE',
+  counter: 'FARES',
+  seed: 32,
+  things: [
+    { sprite: 'coin', kind: 'coin', label: 'A PILGRIM: WHAT HE HAS', count: 14 },
+    { sprite: 'coin', kind: 'coin', label: 'A SQUIRE: HALF HIS WAGES', count: 8 },
+    { sprite: 'coin', kind: 'coin', label: 'A PILGRIM: HIS LAST DENIER', count: 8 },
+  ],
+  need: 26,
+  foes: [
+    { who: 'venetian', at: { x: 7.5, y: 21.5 } },
+    { who: 'bagnaskiz', at: { x: 21.5, y: 34.5 }, toll: true },
+    { who: 'venetian', at: { x: 32.5, y: 12.5 } },
+    { who: 'hound', at: { x: 14.5, y: 7.5 } },
+    { who: 'hound', at: { x: 41.5, y: 8.5 } },
+    { who: 'hound', at: { x: 47.5, y: 25.5 } },
+  ],
+  fight: { hp: 1, speed: 1.3, health: 6, routLines: ['MAD DOG OF THE PILGRIMS!', 'THE DOGE WILL HEAR OF THIS!', 'KEEP YOUR FARES, THEN!', 'YIP! YIP!'] },
+};
 
 /**
  * Level 3 — Venice, summer 1202: the price of passage. The fleet is ready and the army is not:
@@ -90,9 +115,9 @@ export const CH3: ChapterDef = {
       id: '3.2',
       title: 'The price of passage',
       happens:
-        "THE MARSHAL EXPLAINS THE CONTRACT HE SIGNED: SO MUCH A HORSE, SO MUCH A MAN, 85,000 MARKS. TAKE THE COLLECTING BOWL AROUND THE CAMP TWICE: FIRST THE PILGRIMS PAY THEIR FARES, ALL OVER THE ISLAND, PAST VENETIAN TOUGHS WHO WANT THE MONEY NOW AND ISLAND DOGS WHO WANT ANYTHING THAT SHINES; THEN THE GREAT LORDS GIVE UP THEIR PLATE. ZAMPANO KEEPS CLARI'S COUNT; THE MARSHAL KEEPS HIS OWN, AND THEY DO NOT AGREE. HAND OVER THE BOWL.",
+        "THE MARSHAL EXPLAINS THE CONTRACT HE SIGNED: SO MUCH A HORSE, SO MUCH A MAN, 85,000 MARKS. TAKE THE COLLECTING BOWL AROUND THE CAMP TWICE: FIRST THE PILGRIMS PAY THEIR FARES, ALL OVER THE ISLAND, PAST VENETIAN TOUGHS WHO WANT THE MONEY NOW, ISLAND DOGS WHO WANT ANYTHING THAT SHINES AND BAGNASKIZ, WHO WANTS HIS TOLL; THEN THE GREAT LORDS GIVE UP THEIR PLATE. ZAMPANO KEEPS CLARI'S COUNT; THE MARSHAL KEEPS HIS OWN, AND THEY DO NOT AGREE. HAND OVER THE BOWL.",
       source:
-        'VILLEHARDOUIN PP. 6-7 (THE TREATY: 4 MARKS A HORSE, 2 A MAN, 85,000 MARKS) AND PP. 15-16 (MORE THAN HALF MISSING; THE RICH GIVE THEIR PLATE; 34,000 STILL OWED). CLARI XI-XII (MUNRO): 50,000 STILL DUE AFTER THE FIRST COLLECTION, 36,000 AFTER THE SECOND. THE SCENE KEEPS BOTH COUNTS. THE CAMP ON THE ISLE OF SAINT NICHOLAS: CLARI 10-13 (SEE 3.4). THE FARES GATHERED OVER THE WHOLE ISLAND, THE EMPTY PITCHES, THE VENETIAN TOUGHS AND THE ISLAND DOGS ARE ADAPTATION.',
+        'VILLEHARDOUIN PP. 6-7 (THE TREATY: 4 MARKS A HORSE, 2 A MAN, 85,000 MARKS) AND PP. 15-16 (MORE THAN HALF MISSING; THE RICH GIVE THEIR PLATE; 34,000 STILL OWED). CLARI XI-XII (MUNRO): 50,000 STILL DUE AFTER THE FIRST COLLECTION, 36,000 AFTER THE SECOND. THE SCENE KEEPS BOTH COUNTS. THE CAMP ON THE ISLE OF SAINT NICHOLAS: CLARI 10-13 (SEE 3.4). THE FARES GATHERED OVER THE WHOLE ISLAND, THE EMPTY PITCHES, THE VENETIAN TOUGHS AND THE ISLAND DOGS ARE ADAPTATION. BAGNASKIZ AND HIS TOLL IN THE ERRAND ARE ADAPTATION.',
       script: () => [
         call((ctx) => {
           ctx.setStage('lido');
@@ -112,26 +137,8 @@ export const CH3: ChapterDef = {
         }),
         carry('COLLECTING BOWL'),
         say('sbrimbrulon', "THE DOGE HAS MEN ON THE ISLAND, LITTLE ONE. THEY SAY THE FARES ARE VENICE'S ALREADY, AND THEY DO NOT WAIT FOR THE COUNT. AND THE ISLAND DOGS CARRY OFF ANYTHING THAT SHINES."),
-        errand({
-          objective: 'ROUND ONE: EVERY PILGRIM ON THE ISLAND PAYS HIS FARE',
-          counter: 'FARES',
-          seed: 32,
-          things: [
-            { sprite: 'coin', kind: 'coin', label: 'A PILGRIM: WHAT HE HAS', count: 14 },
-            { sprite: 'coin', kind: 'coin', label: 'A SQUIRE: HALF HIS WAGES', count: 8 },
-            { sprite: 'coin', kind: 'coin', label: 'A PILGRIM: HIS LAST DENIER', count: 8 },
-          ],
-          need: 26,
-          foes: [
-            { who: 'venetian', at: { x: 7.5, y: 21.5 } },
-            { who: 'venetian', at: { x: 7.5, y: 46.5 } },
-            { who: 'venetian', at: { x: 32.5, y: 12.5 } },
-            { who: 'hound', at: { x: 14.5, y: 7.5 } },
-            { who: 'hound', at: { x: 41.5, y: 8.5 } },
-            { who: 'hound', at: { x: 47.5, y: 25.5 } },
-          ],
-          fight: { hp: 1, speed: 1.3, health: 6, routLines: ['MAD DOG OF THE PILGRIMS!', 'THE DOGE WILL HEAR OF THIS!', 'KEEP YOUR FARES, THEN!', 'YIP! YIP!'] },
-        }),
+        say('voice', 'THE TOLL AGAIN: AMONG THE ISLAND DOGS, BAGNASKIZ, WITH HIS PAW OVER THE BOWL.'),
+        errand(FARES_ERRAND),
         say('sbrimbrulon', 'A FULL BOWL, AND NOT HALF OF WHAT WE OWE. THE MEN WHO DID NOT COME DO NOT PAY.'),
         card('50,000 STILL OWED', "BY CLARI'S COUNT", { color: C.red, seconds: 2.2 }),
         call((ctx) => {

@@ -1574,6 +1574,428 @@ async function trickChecks(page) {
   return fails;
 }
 
+async function tollChecks(page) {
+  let fails = 0;
+  const check = (ok, what) => {
+    if (!ok) fails++;
+    console.log(`${ok ? 'ok  ' : 'FAIL'} toll: ${what}`);
+  };
+  const errors = [];
+  const onError = (e) => errors.push(e.message);
+  page.on('pageerror', onError);
+  const ev = (fn, arg) => page.evaluate(fn, arg);
+  const steps = (n) => ev((n) => window.__sv.step(n), n);
+  // The numbers the checks read (config/combat.ts COMBAT.TOLL; the eat clip lasts 0.88 s).
+  const TOLL = { STAND: 0.6, TARGET_MIN: 2.5, SEEN: 4.6, COOLDOWN: 8, FIRST: 3, RATE: (2 * 0.88) / 1.5 };
+  /** The walk under way (unwrapped), its fight and the toll-taking foe, read in the page. */
+  const S = `(() => {
+    const s = window.__sv.top();
+    let c = s.current;
+    while (c && c.constructor.name === 'ResumeStep') c = c.inner;
+    const cb = c && c.combat;
+    const w = cb && cb.foes.find((a) => a.foe && a.foe.toll);
+    return { s, c, cb, w, p: s.player };
+  })()`;
+  const state = () =>
+    ev((S) => {
+      const { s, c, cb, w, p } = eval(S);
+      if (!w) return null;
+      const k = w.foe.toll;
+      const st = s.state;
+      return {
+        name: w.label,
+        key: w.animator && w.animator.key,
+        foes: cb.foes.length,
+        phase: k.phase,
+        t: k.t,
+        target: { ...k.target },
+        stand: { ...k.stand },
+        hp: w.foe.hp,
+        routed: w.foe.routed,
+        anim: w.animator && w.animator.anim,
+        rate: w.animator && w.animator.speed,
+        spare: cb.tollStores ? cb.tollStores.spare() : [],
+        taken: cb.tollsTaken,
+        collected: c.w.collected,
+        need: c.need,
+        remaining: c.pickups.length,
+        saved: JSON.stringify({ c: st.completed, m: st.meters, f: st.flags, b: st.book, a: st.abilities, coins: st.coins }),
+        notices: [...(window.__svNotices || [])],
+        said: [...(window.__svSaid || [])],
+        health: cb.health,
+        foe: { x: w.gx, y: w.gy },
+        p: { x: p.gx, y: p.gy },
+      };
+    }, S);
+  const until = async (ok, n = 200) => {
+    for (let k = 0; k < n; k++) {
+      const st = await state();
+      if (st && ok(st)) return st;
+      await steps(1);
+    }
+    return null;
+  };
+  /** Zampanò `r` tiles from Bagnaskiz on open ground, at the first of 16 bearings that sets him off (his clock run down). */
+  const setOff = async (r = 3.6) => {
+    for (let k = 0; k < 16; k++) {
+      const placed = await ev(
+        ([S, k, r]) => {
+          const { s, w, p } = eval(S);
+          const map = s.world.map;
+          const ang = (k / 16) * Math.PI * 2;
+          const x = w.gx + Math.cos(ang) * r;
+          const y = w.gy + Math.sin(ang) * r;
+          if (!map.isWalkable(Math.floor(x), Math.floor(y)) || map.circleBlocked(x, y, 0.4)) return false;
+          if (w.foe.toll.phase === 'ready') w.foe.toll.t = 0;
+          p.setPosition(x, y);
+          s.world.snapCamera();
+          return true;
+        },
+        [S, k, r],
+      );
+      if (!placed) continue;
+      const go = await until((st) => st.phase === 'go', 36);
+      if (go) return go;
+    }
+    return null;
+  };
+  /** Zampanò far off (Bagnaskiz goes home), his swing held off, the toll's clock run down. */
+  const away = async () => {
+    await ev((S) => {
+      const { s, w, p } = eval(S);
+      const st = s.marker('S');
+      p.setPosition(st.x, st.y);
+      s.world.snapCamera();
+      if (w.foe.toll.phase === 'ready') w.foe.toll.t = 0;
+    }, S);
+    await steps(4);
+  };
+  /** Zampanò 1.2 tiles from him, on the far side from the store, and a bark. */
+  const barkAt = () =>
+    ev((S) => {
+      const { w, p } = eval(S);
+      const k = w.foe.toll;
+      const dx = w.gx - k.target.x;
+      const dy = w.gy - k.target.y;
+      const l = Math.hypot(dx, dy) || 1;
+      p.setPosition(w.gx + (dx / l) * 1.2, w.gy + (dy / l) * 1.2);
+      window.__sv.game.input.trigger('bark');
+    }, S);
+  /** The scene's notices and popups, recorded (its own methods, wrapped). */
+  const listen = () =>
+    ev(() => {
+      const s = window.__sv.top();
+      window.__svNotices = [];
+      window.__svSaid = [];
+      if (s.__tollWrapped) return;
+      s.__tollWrapped = true;
+      const notice = s.notice;
+      s.notice = function (text, ...a) {
+        window.__svNotices.push(text);
+        return notice.call(this, text, ...a);
+      };
+      const say = s.say;
+      s.say = function (text, at, color, ...a) {
+        window.__svSaid.push({ text, color });
+        return say.call(this, text, at, color, ...a);
+      };
+    });
+  /** Story: skip until the current walk has a toll-taking foe. */
+  const toToll = async (id) => {
+    await ev((id) => window.__sv.flow.story.debugPlay(id), id);
+    await steps(30);
+    for (let k = 0; k < 120; k++) {
+      if (await state()) {
+        await listen();
+        return true;
+      }
+      await ev(() => window.__sv.top().debugSkip?.());
+      await steps(6);
+    }
+    return false;
+  };
+  /** The walk skipped mid-take (or, `take` false, whatever he is doing): no page error, his errand's foes gone. */
+  const skipMidTake = async (id, seed, take = true) => {
+    await away();
+    const mid = take ? (await setOff()) && (await until((x) => x.phase === 'take', 200)) : await state();
+    await ev(() => window.__sv.top().debugSkip());
+    await steps(6);
+    const left = await ev((seed) => [...window.__sv.top().actors.keys()].filter((n) => n.startsWith(`errand${seed}-`)).length, seed);
+    check(!!mid && left === 0 && errors.length === 0, `${id}: the walk skipped mid-take (${mid ? mid.phase : 'no take'}): his errand's foes gone (${left}), no error (${errors.join(' | ')})`);
+  };
+
+  await ev(() => {
+    localStorage.clear();
+    window.__sv.game.loop.stop();
+    window.__sv.flow.story.debugReset();
+  });
+
+  // 6.1: Bagnaskiz among the strays of Zara.
+  check(await toToll('6.1'), '6.1: the errand has a toll-taking foe');
+  let st = await state();
+  check(st && st.name === 'errand61-0' && st.key === 'bagnaskiz' && st.foes === 6, `6.1: he is Bagnaskiz, one of six (${st && `${st.name} ${st.key} ${st.foes}`})`);
+
+  // (a) He sets off for a spare store on screen, and stands over it; left alone, he takes it.
+  st = await setOff();
+  check(!!st, '6.1: Zampanò a few tiles off: he sets off (go)');
+  if (st) {
+    const inSpare = st.spare.some((q) => Math.abs(q.x - st.target.x) < 1e-6 && Math.abs(q.y - st.target.y) < 1e-6);
+    const stand = Math.hypot(st.stand.x - st.target.x, st.stand.y - st.target.y);
+    const dp = Math.hypot(st.p.x - st.target.x, st.p.y - st.target.y);
+    check(inSpare && Math.abs(stand - TOLL.STAND) < 1e-6 && dp >= TOLL.TARGET_MIN - 1e-6 && dp <= TOLL.SEEN + 1e-6, `6.1: a spare store (${inSpare}), his stand over it (${stand.toFixed(2)}), on screen (${dp.toFixed(2)})`);
+    // Played alone (debugPlay) he has no sword yet: the bark-only notice; in the campaign, the other.
+    check(st.notices.filter((n) => n.startsWith("BAGNASKIZ'S TOLL")).length === 1, `6.1: the toll told once (${st.notices.join(' / ')})`);
+    const before = st;
+    const take = await until((x) => x.phase === 'take' && x.anim === 'eat', 200);
+    check(!!take && Math.abs(take.rate - TOLL.RATE) < 0.02, `6.1: on the stand, his paw over it (${take && `${take.anim} x${take.rate.toFixed(3)}`})`);
+    const done = take && (await until((x) => x.phase === 'ready', 200));
+    if (done) await steps(80);
+    st = await state();
+    const gone = st && !st.spare.some((q) => Math.abs(q.x - before.target.x) < 1e-6 && Math.abs(q.y - before.target.y) < 1e-6);
+    check(
+      !!done && st.taken === 1 && st.remaining === before.remaining - 1 && st.collected === before.collected && st.saved === before.saved && gone,
+      `6.1: taken: one toll (${st && st.taken}), a store gone (${st && st.remaining}/${before.remaining}), none counted (${st && st.collected}), nothing saved changed (${st && st.saved === before.saved})`,
+    );
+    check(st && st.notices.filter((n) => n.startsWith('HE TOOK HIS TOLL')).length === 1 && st.said.some((x) => x.text === 'THE USUAL APOLOGY.' && x.color === '#a77bff'), `6.1: told once, his line said in violet`);
+  }
+
+  // (b) A bark in the take stops it: the store stays.
+  await away();
+  st = await setOff();
+  let take = st && (await until((x) => x.phase === 'take', 200));
+  if (take) {
+    await barkAt();
+    await steps(2);
+    st = await state();
+    check(
+      st.phase === 'ready' && Math.abs(st.t - TOLL.COOLDOWN) < 0.1 && st.taken === take.taken && st.remaining === take.remaining && st.anim !== 'eat',
+      `6.1: a bark in the take stops him (${st.phase}, wait ${st.t.toFixed(2)}): no store taken (${st.taken}, ${st.remaining}/${take.remaining}), the paw off (${st.anim})`,
+    );
+  } else check(false, '6.1: a second toll reaches the take');
+
+  // (c) Zampanò on the store first: foiled, and the store is his.
+  await away();
+  await steps(70);
+  st = await setOff();
+  if (st) {
+    await ev((S) => {
+      const { w, p } = eval(S);
+      p.setPosition(w.foe.toll.target.x, w.foe.toll.target.y);
+    }, S);
+    await steps(1);
+    const after = await state();
+    check(after.phase === 'ready' && after.collected === st.collected + 1 && after.taken === st.taken, `6.1: Zampanò on the store first: foiled (${after.phase}), his to count (${after.collected}/${st.collected}), no toll (${after.taken})`);
+  } else check(false, '6.1: a third toll sets off');
+
+  // (d) Knocked down in the take: the paw off, the store kept, the toll's count kept, his clock back to FIRST.
+  await away();
+  st = await setOff();
+  take = st && (await until((x) => x.phase === 'take' && x.anim === 'eat', 200));
+  if (take) {
+    await ev((S) => eval(S).c.combat.onKnockedDown(), S);
+    await steps(2);
+    st = await state();
+    check(
+      st.anim !== 'eat' && st.rate === 1 && st.remaining === take.remaining && st.taken === take.taken && st.phase === 'ready' && st.t > TOLL.FIRST - 0.1,
+      `6.1: knocked down in the take: the paw off (${st.anim} x${st.rate}), the store kept (${st.remaining}/${take.remaining}), tolls kept (${st.taken}), clock ${st.t.toFixed(2)}`,
+    );
+  } else check(false, '6.1: a fourth toll reaches the take');
+
+  // (e) Routed in the take: he runs, the store stays, his own line.
+  await away();
+  st = await setOff();
+  take = st && (await until((x) => x.phase === 'take', 200));
+  if (take) {
+    await ev((S) => {
+      eval(S).w.foe.hp = 0.5;
+    }, S);
+    await barkAt();
+    await steps(2);
+    st = await state();
+    check(
+      st.routed && st.anim !== 'eat' && st.remaining === take.remaining && st.said.some((x) => x.text === 'SEE YOU AT THE BOWL.' && x.color === '#a77bff'),
+      `6.1: routed in the take: he runs (${st.routed}, ${st.anim}), the store stays (${st.remaining}/${take.remaining}), "SEE YOU AT THE BOWL."`,
+    );
+  } else check(false, '6.1: a fifth toll reaches the take');
+  await steps(120);
+
+  // (f) 2.2: two spare alms, one toll; then none, however long he stays near.
+  check(await toToll('2.2'), '2.2: the errand has a toll-taking foe');
+  st = await state();
+  check(st && st.name === 'errand22-1' && st.key === 'bagnaskiz' && st.foes === 4, `2.2: he is Bagnaskiz among the cutpurses, one of four (${st && `${st.name} ${st.key} ${st.foes}`})`);
+  st = await setOff();
+  check(!!st && st.notices.some((n) => n === "BAGNASKIZ'S TOLL: BARK, OR TAKE IT FIRST"), `2.2: no sword yet: the bark-only notice (${st && st.notices.join(' / ')})`);
+  const two = st && (await until((x) => x.taken === 1, 400));
+  check(!!two && two.spare.length === 0 && two.remaining - (two.need - two.collected) === 1, `2.2: one toll taken (${two && two.taken}), none spare after it (${two && two.spare.length}), one over the quota (${two && two.remaining - (two.need - two.collected)})`);
+  if (two) {
+    let went = false;
+    for (let k = 0; k < 60 && !went; k++) {
+      await ev(
+        ([S, k]) => {
+          const { s, w, p } = eval(S);
+          const map = s.world.map;
+          for (let b = 0; b < 16; b++) {
+            const ang = ((k + b) / 16) * Math.PI * 2;
+            const x = w.gx + Math.cos(ang) * 3.6;
+            const y = w.gy + Math.sin(ang) * 3.6;
+            if (!map.isWalkable(Math.floor(x), Math.floor(y)) || map.circleBlocked(x, y, 0.4)) continue;
+            p.setPosition(x, y);
+            return;
+          }
+        },
+        [S, k],
+      );
+      await steps(10);
+      went = (await state()).phase !== 'ready';
+    }
+    check(!went, '2.2: 600 steps near him with one store over the quota: no other toll');
+  }
+  // No toll left to take here: the walk skipped as it stands.
+  await skipMidTake('2.2', 22, false);
+
+  // (g) 7.9: crowned; two tolls at most; one bully move at a time with Jack.
+  check(await toToll('7.9'), '7.9: the errand has a toll-taking foe');
+  st = await state();
+  check(st && st.name === 'errand79-5' && st.key === 'bagnaskizEmperor' && st.foes === 7, `7.9: he is Bagnaskiz crowned, one of seven (${st && `${st.name} ${st.key} ${st.foes}`})`);
+  // Jack's run-up held while the toll is under way.
+  st = await setOff();
+  let held = !!st;
+  if (st) {
+    for (let k = 0; k < 120; k++) {
+      const jack = await ev(
+        ([S, k]) => {
+          const { s, cb, w, p } = eval(S);
+          const j = cb.foes.find((a) => a.label === 'errand79-0');
+          if (w.foe.toll.phase === 'ready') return null;
+          if (j.foe.rush.phase === 'ready') j.foe.rush.t = 0;
+          const map = s.world.map;
+          for (let b = 0; b < 16; b++) {
+            const ang = ((k + b) / 16) * Math.PI * 2;
+            const x = j.gx + Math.cos(ang) * 3;
+            const y = j.gy + Math.sin(ang) * 3;
+            if (!map.isWalkable(Math.floor(x), Math.floor(y)) || map.circleBlocked(x, y, 0.4)) continue;
+            // Never on his store (that would end the toll, not test the gate).
+            if (Math.hypot(x - w.foe.toll.target.x, y - w.foe.toll.target.y) < 1) continue;
+            p.setPosition(x, y);
+            break;
+          }
+          return j.foe.rush.phase;
+        },
+        [S, k],
+      );
+      if (jack === null) break;
+      if (jack !== 'ready') held = false;
+      await steps(1);
+    }
+  }
+  check(held, "7.9: Jack's run-up waits while the toll is under way");
+  // ...and the toll waits while Jack's run-up or run is.
+  await away();
+  let waited = null;
+  for (let k = 0; k < 300 && waited === null; k++) {
+    waited = await ev(
+      ([S, k]) => {
+        const { s, cb, w, p } = eval(S);
+        const j = cb.foes.find((a) => a.label === 'errand79-0');
+        if (j.foe.rush.phase === 'windup' || j.foe.rush.phase === 'run') return w.foe.toll.phase;
+        if (j.foe.rush.phase === 'ready') j.foe.rush.t = 0;
+        const map = s.world.map;
+        const ang = (k / 16) * Math.PI * 2;
+        const x = j.gx + Math.cos(ang) * 3;
+        const y = j.gy + Math.sin(ang) * 3;
+        if (map.isWalkable(Math.floor(x), Math.floor(y)) && !map.circleBlocked(x, y, 0.4)) p.setPosition(x, y);
+        return null;
+      },
+      [S, k],
+    );
+    if (waited === null) await steps(1);
+  }
+  if (waited !== null) {
+    // Bagnaskiz brought near Zampanò, his clock run down: still no toll while Jack runs.
+    let calm = true;
+    for (let k = 0; k < 60; k++) {
+      const r = await ev((S) => {
+        const { cb, w } = eval(S);
+        const j = cb.foes.find((a) => a.label === 'errand79-0');
+        if (j.foe.rush.phase !== 'windup' && j.foe.rush.phase !== 'run') return 'over';
+        if (w.foe.toll.phase === 'ready') w.foe.toll.t = 0;
+        return w.foe.toll.phase;
+      }, S);
+      if (r === 'over') break;
+      if (r !== 'ready') calm = false;
+      await steps(1);
+    }
+    check(calm, "7.9: the toll waits while Jack's run-up or run is under way");
+  } else check(false, "7.9: Jack's run-up seen");
+  // Two tolls, then none although stores are still spare. His home has one store in reach; the
+  // second toll comes once he has chased Zampanò elsewhere: here he is put by another spare store.
+  await away();
+  await ev((S) => {
+    const { cb } = eval(S);
+    // Jack held off for the rest: only the tolls here.
+    cb.foes.find((a) => a.label === 'errand79-0').foe.rush.t = 1e9;
+  }, S);
+  /** The `n`-th way to set him by a spare store (he 1.5 off it, Zampanò 3.2 off it, within the leash): false when there is none. */
+  const byStore = (n) =>
+    ev(
+      ([S, n]) => {
+        const { s, cb, w, p } = eval(S);
+        const map = s.world.map;
+        const home = cb.snapshots.find((x) => x.actor === w).at;
+        const free = (x, y) => map.isWalkable(Math.floor(x), Math.floor(y)) && !map.circleBlocked(x, y, 0.4);
+        let k = 0;
+        for (const q of cb.tollStores.spare()) {
+          if (Math.hypot(q.x - home.x, q.y - home.y) > 9) continue;
+          for (let a = 0; a < 8; a++)
+            for (let b = 0; b < 8; b++) {
+              const fx = q.x + Math.cos((a / 8) * Math.PI * 2) * 1.5;
+              const fy = q.y + Math.sin((a / 8) * Math.PI * 2) * 1.5;
+              const px = q.x + Math.cos((b / 8) * Math.PI * 2) * 3.2;
+              const py = q.y + Math.sin((b / 8) * Math.PI * 2) * 3.2;
+              const d = Math.hypot(fx - px, fy - py);
+              if (!free(fx, fy) || !free(px, py) || d < 2.6 || d > 5.5 || Math.hypot(px - home.x, py - home.y) > 6.5) continue;
+              if (k++ < n) continue;
+              w.setPosition(fx, fy);
+              p.setPosition(px, py);
+              s.world.snapCamera();
+              if (w.foe.toll.phase === 'ready') w.foe.toll.t = 0;
+              return true;
+            }
+        }
+        return false;
+      },
+      [S, n],
+    );
+  for (let n = 0; n < 60 && (await state()).taken < 2; n++) {
+    if (!(await byStore(n))) break;
+    const go = await until((x) => x.phase === 'go', 36);
+    if (go) await until((x) => x.phase === 'ready', 400);
+  }
+  await steps(80);
+  st = await state();
+  const over = st.remaining - (st.need - st.collected);
+  check(st.taken === 2 && st.spare.length === 0 && over >= 2 && st.said.some((x) => x.text === 'AND THE OTHER ONE.'), `7.9: two tolls (${st.taken}), then none (${st.spare.length}) with ${over} still over the quota; "AND THE OTHER ONE."`);
+  // Two tolls taken: none left; the walk skipped as it stands.
+  await skipMidTake('7.9', 79, false);
+
+  // (h) 3.2 and 5.2: the foe and one toll set off.
+  for (const [id, name, foes] of [
+    ['3.2', 'errand32-1', 6],
+    ['5.2', 'errand52-2', 6],
+  ]) {
+    check(await toToll(id), `${id}: the errand has a toll-taking foe`);
+    st = await state();
+    check(st && st.name === name && st.key === 'bagnaskiz' && st.foes === foes, `${id}: he is Bagnaskiz, one of ${foes} (${st && `${st.name} ${st.key} ${st.foes}`})`);
+    st = await setOff();
+    check(!!st, `${id}: he sets off for a store`);
+    await skipMidTake(id, id === '3.2' ? 32 : 52);
+  }
+  check(errors.length === 0, `no page error (${errors.join(' | ')})`);
+  page.off('pageerror', onError);
+  await ev(() => window.__sv.game.loop.start());
+  return fails;
+}
+
 async function keyChecks(page) {
   let fails = 0;
   const check = (ok, what) => {
@@ -1693,7 +2115,7 @@ try {
   await page.waitForFunction(() => window.__sv && window.__sv.top(), null, { timeout: 30000 });
   await page.evaluate(() => localStorage.clear());
   const all = await page.evaluate(() => window.__sv.storyIds());
-  const GROUPS = ['progress', 'menus', 'keys', 'walk', 'controls', 'trick'];
+  const GROUPS = ['progress', 'menus', 'keys', 'walk', 'controls', 'trick', 'toll'];
   const named = process.argv.slice(2).filter((a) => !GROUPS.includes(a));
   const groups = process.argv.slice(2).length ? GROUPS.filter((g) => process.argv.includes(g)) : GROUPS;
   const ids = named.length ? named : groups.length && process.argv.slice(2).length ? [] : all;
@@ -1745,6 +2167,7 @@ try {
   if (groups.includes('walk')) failures += await walkChecks(page);
   if (groups.includes('controls')) failures += await controlsChecks(page);
   if (groups.includes('trick')) failures += await trickChecks(page);
+  if (groups.includes('toll')) failures += await tollChecks(page);
   await page.close();
 } catch (err) {
   console.error(err);

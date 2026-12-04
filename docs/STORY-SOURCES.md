@@ -167,21 +167,21 @@ contrast and any "code of chivalry" list are not used: neither is in the transcr
 |---|---|---|
 | 1.0–1.5 | — (reality; the lecture plants names and the knight's lessons, 1.2: see above) | All. |
 | 2.1 | The leaders' secret objective, Egypt (Villehardouin p. 8; Clari XIII) | Jerusalem's gate, the helmet. |
-| 2.2 | Fulk's preaching; Écri; the counts take the cross; six envoys (Villehardouin pp. 1–4) | The vow in the lulls; the clerk's list; the alms on the tournament field (errand). |
+| 2.2 | Fulk's preaching; Écri; the counts take the cross; six envoys (Villehardouin pp. 1–4) | The vow in the lulls; the clerk's list; the alms on the tournament field (errand); Bagnaskiz's toll in the errand (ADAPTATION; no source). |
 | 2.3 | Pierre d'Amiens is Clari's lord; Aleaume his brother, a clerk (Clari 75–76, 120) | The borrowed armour, the road, the charge; bread and water from the farms (errand). |
 | 3.1 | Too few came (Clari XI, a claim in its numbers); horse transports (Clari 13); other ports (Villehardouin pp. 13–16) | The side door; the bell; the Wonders Book. |
-| 3.2 | The treaty terms and sums (Villehardouin pp. 6–7, 15–16; Clari XI–XII) | The collecting bowl round; the fares across the camp on Saint Nicholas (errand). |
+| 3.2 | The treaty terms and sums (Villehardouin pp. 6–7, 15–16; Clari XI–XII) | The collecting bowl round; the fares across the camp on Saint Nicholas (errand); Bagnaskiz's toll in the errand (ADAPTATION; no source). |
 | 3.3 | The envoys weep before the people, 1201 (Villehardouin pp. 7–8) | Playing it as a recollection. |
 | 3.4 | The island, the food threat, Zara, secrecy (Clari 10–13 / XI–XIII); the Doge takes the cross (Villehardouin pp. 16–17) | The bread seller; the eavesdropping; the food at the landing (errand). |
 | 4.1 | *Veni Creator* from the ships' castles (Clari 13); sailing October 1202 (Villehardouin p. 19) | The beat game; Watson; the stores carried to the galleys (errand). |
 | 4.2 | Horse transports exist (Clari 10, 13) | The whole task. |
 | 4.3 | Zara and the arrival on the eve of Saint Martin (Villehardouin pp. 16, 19–20; Clari 13–14) | The rumours; the squall and the stores from deck to deck (errand); Watson's dirty trick in the errand (ADAPTATION; no source). |
 | 5.1 | The abbot's prohibition; the divided host (Villehardouin pp. 20–21); Zara's papal letter (Clari 14) | Carrying the messages; the choice. |
-| 5.2 | Siege, surrender, division of the city (Villehardouin pp. 21–22) | The ladder, the bolt of cloth; the spent quarrels below the wall (errand). |
+| 5.2 | Siege, surrender, division of the city (Villehardouin pp. 21–22) | The ladder, the bolt of cloth; the spent quarrels below the wall (errand); Bagnaskiz's toll in the errand (ADAPTATION; no source). |
 | 5.3 | The fray between Venetians and pilgrims (Villehardouin p. 22; Clari 15) | The three speeches; the choice; the crosses torn off in the night (errand). |
 | 5.4 | Envoys to Rome; the absolution (Villehardouin pp. 26–27; Clari 15) | The writing table (LetterGame). |
 | 5.5 | Wintering at Zara; no money for Egypt (Clari 13, 16 / XVI) | The sail, the board. |
-| 6.1 | Desertions; a ship to Syria (Villehardouin pp. 25–26); hardship (Clari XVI) | Rations, dice, the shared loaf; the stores and firewood of the winter camp (errand). |
+| 6.1 | Desertions; a ship to Syria (Villehardouin pp. 25–26); hardship (Clari XVI) | Rations, dice, the shared loaf; the stores and firewood of the winter camp (errand); Bagnaskiz's toll in the errand (ADAPTATION; no source). |
 | 6.2 | The young Alexios's offer; only twelve swear (Villehardouin pp. 23–25); Boniface knew him (Clari XVII) | The trail of talk. |
 | 6.3 | Corfu; Pierre's camp wants to stay; the chiefs kneel; Michaelmas; Pentecost sailing (Villehardouin pp. 27–30; Clari 31–33, 39) | Zampanò's advice; the ships' stores before Pentecost (errand); Watson's dirty trick in the errand (ADAPTATION; no source). |
 | 7.1 | The city watching; the prince shown and not recognised (Clari 40–41; Villehardouin pp. 35–36) | Niketas on the walls; the rowing. |
@@ -192,7 +192,7 @@ contrast and any "code of chivalry" list are not used: neither is in the transcr
 | 7.6 | The defiance at Blachernae; fire-ships; Mourtzouphlos's coup (Villehardouin pp. 53–56; Clari 61–62) | The walking rule; Bagnaskiz's crown. |
 | 7.7 | The oath on booty, women and clergy (Clari 68); the failed Friday, absolution, the breach and the foot (Clari 70–79); 12 April 1204 (Villehardouin pp. 59–63) | The tug; the voice or the rattle. |
 | 7.8 | Clari 80; Choniates's sack; Niketas's flight and the girl let go (Barbero, after Niketas) | Zampanò's call; Jack. |
-| 7.9 | Treasure under guard, coarse silver for poor knights (Clari 81, 105); Aleaume's share (Clari 98); a knight hanged for keeping things back (Villehardouin pp. 65–66); statues melted (Choniates) | The lamp; the walk; the pile scene; the burned quarter and its looters (errand). |
+| 7.9 | Treasure under guard, coarse silver for poor knights (Clari 81, 105); Aleaume's share (Clari 98); a knight hanged for keeping things back (Villehardouin pp. 65–66); statues melted (Choniates) | The lamp; the walk; the pile scene; the burned quarter and its looters (errand); Bagnaskiz's toll in the errand, crowned (ADAPTATION; no source). |
 | 8.1–8.4 | Clari's "strict truth" (8.2) | All (the scraps of the dream, 8.1, and the long way round, 8.4, are errands). |
 
 ## The glossary

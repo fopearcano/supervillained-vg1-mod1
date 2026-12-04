@@ -10,7 +10,32 @@ import { C } from '../../../ui/widgets/retro';
 import { CHAPTER_TITLES } from '../titles';
 import type { ChapterDef } from '../types';
 import { bark, followLeader, lullWalk } from './helpers';
-import { errand } from './errand';
+import { errand, type ErrandDef } from './errand';
+
+/**
+ * 2.2's errand: the alms in the mud of the tourney field, the cutpurses, and Bagnaskiz
+ * taking his toll among them (ADAPTATION). Exported for tests/errand.test.ts.
+ */
+export const ALMS_ERRAND: ErrandDef = {
+  objective: 'PICK UP THE ALMS BEFORE THE CUTPURSES DO',
+  counter: 'COINS',
+  seed: 22,
+  things: [{ sprite: 'coin', kind: 'coin', label: 'A DENIER', count: 18 }],
+  need: 16,
+  foes: [
+    { who: 'crowdA', at: { x: 10.5, y: 20.5 } },
+    { who: 'bagnaskiz', at: { x: 21.5, y: 17.5 }, toll: true },
+    { who: 'crowdC', at: { x: 21.5, y: 33.5 } },
+    { who: 'crowdA', at: { x: 4.5, y: 30.5 } },
+  ],
+  // No sword and no shield yet (2.3): a bark-only fight is a slow one, so two barks (hp 1, a bark does 0.5) see one off.
+  fight: {
+    hp: 1,
+    speed: 1.2,
+    routLines: ['THAT DOG BITES!', 'NOT MY PURSE, MINE!', 'KEEP YOUR HOLY LAND!'],
+    knockedText: 'UP AGAIN. NO SHIELD YET: BARK BEFORE THEY COME TOO CLOSE.',
+  },
+};
 
 /**
  * Level 2 — On the edge of dreams: becoming the small knight. Under the desk the dream starts
@@ -94,9 +119,9 @@ export const CH2: ChapterDef = {
       id: '2.2',
       title: 'Names on a list',
       happens:
-        "AT A TOURNAMENT IN CHAMPAGNE, FULK OF NEUILLY IS PREACHING THE CROSS. SHOUT ZAMPANO'S VOW IN THE PAUSES BETWEEN HIS PHRASES UNTIL THE CROWD HEARS IT. THEN THE GREAT COUNTS TAKE THE CROSS ON THE PLATFORM AND EVERY HEAD TURNS TO THEM. A CLERK WRITES THE NAMES BY RANK. ZAMPANO'S GOES AT THE BOTTOM. THE MARSHAL LEAVES FOR VENICE TO HIRE THE SHIPS. ON THE TOURNAMENT FIELD THE CROWD'S ALMS FOR THE HOLY LAND LIE IN THE MUD: PICK THEM UP BEFORE THE CUTPURSES DO.",
+        "AT A TOURNAMENT IN CHAMPAGNE, FULK OF NEUILLY IS PREACHING THE CROSS. SHOUT ZAMPANO'S VOW IN THE PAUSES BETWEEN HIS PHRASES UNTIL THE CROWD HEARS IT. THEN THE GREAT COUNTS TAKE THE CROSS ON THE PLATFORM AND EVERY HEAD TURNS TO THEM. A CLERK WRITES THE NAMES BY RANK. ZAMPANO'S GOES AT THE BOTTOM. THE MARSHAL LEAVES FOR VENICE TO HIRE THE SHIPS. ON THE TOURNAMENT FIELD THE CROWD'S ALMS FOR THE HOLY LAND LIE IN THE MUD: PICK THEM UP BEFORE THE CUTPURSES DO, AND BEFORE A PUG FROM THE LAWN, BAGNASKIZ, TAKES HIS TOLL.",
       source:
-        "VILLEHARDOUIN (MARZIALS PP. 1-4): FULK OF NEUILLY PREACHES; THE INDULGENCE IS PROCLAIMED; AT THE TOURNEY OF ECRI THIBAUT OF CHAMPAGNE AND LOUIS OF BLOIS TAKE THE CROSS; SIX ENVOYS, VILLEHARDOUIN AMONG THEM, GO TO VENICE. FULK'S WORDS, THE VOW IN THE LULLS AND THE LIST ARE ADAPTATION. THE ALMS IN THE MUD AND THE CUTPURSES ARE ADAPTATION. FULK DIED BEFORE THE DEPARTURE (P. 18).",
+        "VILLEHARDOUIN (MARZIALS PP. 1-4): FULK OF NEUILLY PREACHES; THE INDULGENCE IS PROCLAIMED; AT THE TOURNEY OF ECRI THIBAUT OF CHAMPAGNE AND LOUIS OF BLOIS TAKE THE CROSS; SIX ENVOYS, VILLEHARDOUIN AMONG THEM, GO TO VENICE. FULK'S WORDS, THE VOW IN THE LULLS AND THE LIST ARE ADAPTATION. THE ALMS IN THE MUD AND THE CUTPURSES ARE ADAPTATION. BAGNASKIZ AND HIS TOLL IN THE ERRAND ARE ADAPTATION. FULK DIED BEFORE THE DEPARTURE (P. 18).",
       script: () => {
         const crowd = ['1', '2', '3', '4', '5', '7'];
         return [
@@ -157,34 +182,16 @@ export const CH2: ChapterDef = {
           say('marshal', 'SIX OF US RIDE TO VENICE TO HIRE THE SHIPS. I AM ONE OF THE SIX.'),
           say('zampano', 'CAN I COME?'),
           say('marshal', 'YOU CAN PAY, LATER. EVERYONE WILL PAY, LATER.'),
-          // The alms in the mud and the cutpurses (an errand, the Green Zone's treats and bully): ADAPTATION.
+          // The alms in the mud, the cutpurses and Bagnaskiz's toll (an errand, the Green Zone's treats and bully): ADAPTATION.
           card('THE ALMS', 'AFTER THE SERMON THE CROWD THROWS ITS COINS FOR THE HOLY LAND. HALF OF THEM MISS THE BOX.', { color: C.yellow, seconds: 2.6 }),
           call((ctx) => {
             ctx.setStage('tourney', { at: 'S', face: 'N' });
             ctx.addActor('fulk', 'fulk', { x: 19.5, y: 35.5 }, { kind: 'idle', face: 'player' });
           }),
           say('fulk', 'LITTLE DOG! THE ALMS FOR THE HOLY LAND ARE ROLLING ALL OVER THE FIELD, AND THE CUTPURSES ARE QUICKER THAN MY CLERKS. BRING THEM TO THE BOX.'),
+          say('voice', 'THE MARSHAL HAS LEFT FOR VENICE. HIS FACE HAS NOT: AMONG THE CUTPURSES, BAGNASKIZ HIMSELF, AND HIS TOLL HAS FOLLOWED ZAMPANO INTO THE DREAM.'),
           card('BARK!', 'THE ROUND BUTTON, A DOUBLE TAP OVER THE BUTTONS, OR B. TWO GOOD BARKS SEND A CUTPURSE RUNNING.', { color: C.cyan, seconds: 3 }),
-          errand({
-            objective: 'PICK UP THE ALMS BEFORE THE CUTPURSES DO',
-            counter: 'COINS',
-            seed: 22,
-            things: [{ sprite: 'coin', kind: 'coin', label: 'A DENIER', count: 18 }],
-            need: 16,
-            foes: [
-              { who: 'crowdA', at: { x: 10.5, y: 20.5 } },
-              { who: 'crowdB', at: { x: 28.5, y: 12.5 } },
-              { who: 'crowdC', at: { x: 21.5, y: 33.5 } },
-              { who: 'crowdA', at: { x: 4.5, y: 30.5 } },
-            ],
-            // No sword and no shield yet (2.3): a bark-only fight is a slow one, so two barks (hp 1, a bark does 0.5) see one off.
-            fight: {
-              hp: 1,
-              speed: 1.2,
-              routLines: ['THAT DOG BITES!', 'NOT MY PURSE, MINE!', 'KEEP YOUR HOLY LAND!'],
-              knockedText: 'UP AGAIN. NO SHIELD YET: BARK BEFORE THEY COME TOO CLOSE.',
-            },
-          }),
+          errand(ALMS_ERRAND),
           say('fulk', '(COUNTING) GOD WILL REMEMBER EVERY DENIER. SO WILL THE VENETIANS.'),
           say('zampano', 'THERE WAS A LIST, AND I WAS AT THE BOTTOM OF IT.', { remembered: true }),
         ];

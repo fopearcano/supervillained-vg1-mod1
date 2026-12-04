@@ -2449,6 +2449,109 @@ into the story, where it becomes a way Watson fights in the dream errands.
     began and a knockdown ending the squat were fixed; a STORY.md line said "the store Zampanò is
     heading for" and now says what the rule does.
 
+## Bagnaskiz's toll: a third fight style for the dream errands (the owner)
+
+The owner asked for the next bullying milestone of the proposal (the treat munch), with a standing
+direction for the dream: "from now on and as for bullism, consider that the Dream part should be
+obsessive with bullism (especially Bagnaskiz bullism) like a bully nightmare that keeps returning
+under different shapes (not too much though, need to keep gameplay)". The munch becomes
+Bagnaskiz's toll: in the dream errands he breaks off a fight, trots to a store near Zampanò and
+puts his paw over it, the 1.3 bowl's "SIGNOR VILLANO. YOU KNOW THE TOLL. THE USUAL APOLOGY." as a
+fight move. It returns level after level in another shape (a camp dog, an island dog, a stray of
+Zara, of the winter camp, a looter under a crown), and never more than once an errand.
+
+- **Where**: five errands, by swapping one foe so that each fight keeps its size, HP and its
+  "ROUTED x/N" count; he is flagged `toll: true` on his `ErrandFoe`.
+  - 2.2 (the alms): one of the four cutpurses becomes Bagnaskiz.
+  - 3.2 (the fares on the Lido): one of the island dogs ("WITH HIS PAW OVER THE BOWL").
+  - 5.2 (the quarrels at Zara): one of the strays.
+  - 6.1 (the short rations): one of the strays of the winter camp.
+  - 7.9 (the ashes): one of the looters becomes `bagnaskizEmperor`, "under a different crown",
+    with his own stopped and foiled lines ("A DIFFERENT CROWN, THEN.", "EVERYONE WILL PAY,
+    LATER.") and a line of his own before the walk ("EVEN NOW.").
+
+  `content/campaign/chapters/errand.ts` maps the flag to `FightDef.toll`, with `TOLL_LINES` unless
+  the fight gives its own. A line of the voice (or of the emperor, 7.9) before each errand names
+  him, and the scenes' `happens` and `source` say so (ADAPTATION; no source). Each of these
+  errands is now an exported constant in its chapter (`ALMS_ERRAND`, `FARES_ERRAND`,
+  `QUARRELS_ERRAND`, `RATIONS_ERRAND`, `ASHES_ERRAND`) so the tests read the real definitions.
+- **Where not**:
+  - Levels 1 and 8: reality. Bagnaskiz's own scenes there (1.3's bowl, 8.3 where he steps aside)
+    are unchanged; the toll is a dream shape of 1.3, not a replay of it.
+  - The other dream errands keep their own bully: Jack's cut-off in 2.3, 4.1 and 5.3 (where every
+    sword blow costs Grace), Jack's and Watson's moves in 4.3 and 6.3. 7.9 alone has Jack's
+    cut-off and the toll in one fight (the sack's whole crowd).
+  - The Green Zone (1.0) and its edition: nothing under `systems/greenZone`, `core/flow/greenZone`,
+    `content/levels`, `greenZoneEdition.ts` or `config/greenZone.ts` changed.
+
+  Gomona and Menomale are not cast.
+- **The move** (`systems/combat/toll.ts`, pure and tested; numbers in `COMBAT.TOLL`):
+  - **The trigger.** Between 2.4 tiles from Zampanò (just out of a bark's reach) and 6 (`RANGE`:
+    over the chase radius, he leaves his patch for a store; the fight's leash still holds), 3 s
+    into the fight, never over a swing or a stagger, and never while another foe makes his move.
+  - **The store.** One within 5 tiles of his feet, between 2.5 and 4.6 tiles from Zampanò (not one
+    he is about to take, and on screen), the nearest Zampanò first. He stands 0.6 tiles from it,
+    screen-up first (behind it, the store in front of his paws), eight bearings tried in turn, on
+    ground clear for his body and on a straight way from his feet.
+  - **The go.** "SIGNOR VILLANO. YOU KNOW THE TOLL.", the warning blip, a violet ring round the
+    store and a dotted tether from his feet. He trots there at 3.2 tiles/s, slower than Zampanò
+    walks (4.4).
+  - **The take.** On his spot he turns to the store and eats for 1.5 s: his delivered `eat` clip
+    played twice (`BITES`), fitted to it; the ring fills.
+  - **Stopping him.** During the trot or the take: a bark or a blow (a stagger), a shield bash
+    that shoves him more than 0.35 tiles off where the take began, or taking that store first
+    ("YOU CAN PAY, LATER."). Zampanò within the pickup radius of it wins the tie: the fight runs
+    before the walk collects. A knockdown or the walk's end in the take ends his clip.
+  - **Left alone.** The store is gone, not counted ("THE USUAL APOLOGY.", then "AND THE OTHER
+    ONE."), the laser blip, and once per walk "HE TOOK HIS TOLL. THERE ARE STILL ENOUGH TO FIND".
+  - **The rhythm.** 8 s after a toll stopped or foiled, 4 s after one taken or given up (a trot
+    that never got there, or a store no longer spare), 0.25 s when no store qualified.
+  - **Routed**, he says "SEE YOU AT THE BOWL." (7.9: the same) instead of the fight's rout line.
+- **Fair by construction (the quota)**: the spare stores are `remaining − (need − collected)`.
+  Picking one up leaves that number as it is; a toll lowers it by one. A toll may start, and take,
+  only while more than `KEEP` (1) are spare and fewer than `TAKES` (2) were taken this walk (never
+  given back, not even by a knockdown). So the quota is always reachable, with at least one store
+  to spare. `errand()` throws for a toll errand without enough stores (more than the quota plus
+  `KEEP`), and the tests check the five real errands. He takes only plain stores (a coin or a
+  relic, with no text and no effects): never a marvel, a coin of the passage, a book line.
+- **What it never does**: no heart, no knockdown, no `metrics.caught`; no flag (`bulliesRouted`
+  untouched), no `STORY.BULLIES.COURAGE`, no meter, coin or book line, no save field, no
+  migration. The errands keep their quotas, `restartHere` and `keepRouted`, and still end only on
+  the quota plus every foe routed.
+- **One bully move at a time**: `othersBusy` counts a toll's trot and take; no foe may both take a
+  toll and cut across or play a trick, and only one foe a fight takes tolls (`errand()` and
+  `Combat.start` throw); `errand()` also throws for a toll foe whose costume has no `eat` clip.
+  7.9 has Jack's cut-off and the toll in one fight: neither starts while the other is under way.
+- **Fights without it are unchanged**: every new branch reads the optional `Foe.toll` or the
+  fight's `hasTolls`. The rout line's `Math.random` draw is kept for every foe (his own line only
+  replaces what is said), so the seeded stream is as before; the autopilot draws from its seeded
+  `random()` once per toll, only in the toll errands.
+- **The autopilot** sees a toll under way with the swing's chance (`GUARD_REACT` × (0.5 + 0.5 ×
+  skill), once per toll) and goes for Bagnaskiz within 8 tiles to bark or strike.
+- **Drawn**: the ring (with a dark under-outline, readable on snow and sand), its fill and the
+  tether in the decal layer (`FoeRings.drawToll`), so the curved world bends them with the ground.
+  His lines are violet (`C.violet`), Watson's stay orange, and come one at a time like Watson's
+  (`TRICK.LINE_GAP`). A first notice says once per walk "BAGNASKIZ'S TOLL: BARK OR STRIKE, OR TAKE
+  IT FIRST" ("BARK, OR TAKE IT FIRST" without the knight's costume).
+- **Difficulty**: the toll is the same at every level, like the cut-off and the trick.
+- **Checks**:
+  - `npm run smoke -- toll` (stepped): in 6.1 the go, the take's clip rate, a store taken (and not
+    counted), a bark stopping it, a store taken first, a knockdown in the take and the rout line;
+    in 2.2 the cap at `KEEP` and the bark-only notice; in 7.9 the cut-off gate both ways and two
+    tolls then none; in 3.2 and 5.2 the foe set off; SKIP SCENE in the middle of a take; no page
+    error.
+  - `npm run screens -- toll` shows the go (2.2), the take (6.1) and the crowned Bagnaskiz (7.9),
+    flat, curved and on the globe (`SV_LANDSCAPE=1` sideways, `SV_ART=new`).
+  - Measured, the whole campaign with the autopilot: SQUIRE and CRUSADER win every sub-level with
+    no flag and no page error, and every level from 2 to 8 holds 180 s of action or more (level 6,
+    the shortest). The toll walks take as long as before or a little longer (CRUSADER, walk seconds,
+    against the KNIGHT baseline before the toll: 2.2 60 / 60, 3.2 108 / 109, 5.2 79 / 67, 6.1 104 /
+    97, 7.9 98 / 97).
+- **Seen in the measures**: a second toll in one walk needs Bagnaskiz to have followed Zampanò
+  somewhere else, since the spare stores left near his own patch are often just past `REACH`; most
+  walks see one toll. That fits "not too much": a presence that returns, not a tax. A heavier
+  nightmare is a matter of `REACH` or `RANGE`.
+
 ## OPTIONS > DIFFICULTY: SQUIRE, KNIGHT, CRUSADER (the owner)
 
 The owner asked for a difficulty selector in OPTIONS: SQUIRE for easy, KNIGHT for medium,
@@ -2484,7 +2587,8 @@ CRUSADER for hard.
 - **What does not change**:
   - The story: scenes, choices, Sentiment costs, Grace, Supervillained, endings, flags.
   - Foe HP and damage: 5.3's Grace cost per blow and the tutorials count blows.
-  - The parry window, Jack's cut-off tempo, and Watson's trick tempo and the yuck.
+  - The parry window, Jack's cut-off tempo, Watson's trick tempo and the yuck, and Bagnaskiz's
+    toll (`COMBAT.TOLL`).
   - The errands' quotas: the texts count them ("THIRTY CROSSES", "FORTY LOADS").
   - The 1.2 and 7.3 nerve walks: one scene each.
   - The sight cones' range: a wider cone could catch a waiting leader in `followLeader` and loop

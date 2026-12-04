@@ -10,8 +10,32 @@ import { C } from '../../../ui/widgets/retro';
 import { dreamSkin } from '../../../systems/campaign/costumes';
 import { CHAPTER_TITLES } from '../titles';
 import type { ChapterDef } from '../types';
-import { errand } from './errand';
+import { errand, type ErrandDef } from './errand';
 import { distTo, followLeader } from './helpers';
+
+/**
+ * 5.2's errand: the spent quarrels below the walls of Zara, the strays, and Bagnaskiz's toll
+ * among them (ADAPTATION). Exported for tests/errand.test.ts.
+ */
+export const QUARRELS_ERRAND: ErrandDef = {
+  objective: 'GATHER THE SPENT QUARRELS BELOW THE WALLS',
+  counter: 'QUARRELS',
+  seed: 52,
+  // The strip under the wall and the siege lines, where the shooting was.
+  area: { x: 6, y: 5, w: 41, h: 22 },
+  things: [{ sprite: 'bolt', label: 'A CROSSBOW QUARREL', count: 26 }],
+  need: 24,
+  foes: [
+    { who: 'hound', at: { x: 15.5, y: 7.5 } },
+    { who: 'hound', at: { x: 33.5, y: 8.5 } },
+    { who: 'bagnaskiz', at: { x: 23.5, y: 18.5 }, toll: true },
+    { who: 'hound', at: { x: 41.5, y: 22.5 } },
+    { who: 'hound', at: { x: 9.5, y: 30.5 } },
+    { who: 'hound', at: { x: 44.5, y: 38.5 } },
+  ],
+  // Hungry, not fierce: two barks or one blow send a stray running.
+  fight: { hp: 1, speed: 1.5, routLines: ['YIP! YIP!', 'GRRR... YIP!', '(IT RUNS FOR THE WOODS)'] },
+};
 
 /**
  * Level 5 — Zara, November 1202 to spring 1203: the first diversion. A Christian city, held by
@@ -80,9 +104,9 @@ export const CH5: ChapterDef = {
       id: '5.2',
       title: 'A cross above the wall',
       happens:
-        'HIS CROSS CATCHES ON THE LADDER AND THE MEN BEHIND HIM ASK HIM TO GET A MOVE ON. CLIMB, THEN STEADY THE LADDER FOR THE NEXT SMALL BODY. THE CITY SURRENDERS AND THE GOODS ARE CARRIED OUT: FOLLOW ONE BOLT OF RED CLOTH FROM A HOUSE TO THE COMMON PILE, AND REMEMBER THE HOUSE. BELOW THE WALLS THE SPENT CROSSBOW QUARRELS LIE EVERYWHERE, AND NOBODY HAS THE MONEY FOR NEW ONES: GATHER THEM FOR THE CROSSBOWMEN, PAST THE STRAY DOGS OF THE SIEGE LINES.',
+        'HIS CROSS CATCHES ON THE LADDER AND THE MEN BEHIND HIM ASK HIM TO GET A MOVE ON. CLIMB, THEN STEADY THE LADDER FOR THE NEXT SMALL BODY. THE CITY SURRENDERS AND THE GOODS ARE CARRIED OUT: FOLLOW ONE BOLT OF RED CLOTH FROM A HOUSE TO THE COMMON PILE, AND REMEMBER THE HOUSE. BELOW THE WALLS THE SPENT CROSSBOW QUARRELS LIE EVERYWHERE, AND NOBODY HAS THE MONEY FOR NEW ONES: GATHER THEM FOR THE CROSSBOWMEN, PAST THE STRAY DOGS OF THE SIEGE LINES, AND A PUG FROM THE LAWN AMONG THEM WHO TAKES HIS TOLL: BAGNASKIZ.',
       source:
-        'VILLEHARDOUIN PP. 21-22: THE SIEGE, THE SURRENDER, THE CITY DIVIDED BETWEEN VENETIANS AND FRANKS. THE LADDER, THE STONES AND THE BOLT OF CLOTH ARE ADAPTATION; THE CLOTH PREPARES THE COMMON PILE OF 1204. THE QUARRELS BELOW THE WALLS AND THE STRAY DOGS (AN ERRAND) ARE ADAPTATION.',
+        'VILLEHARDOUIN PP. 21-22: THE SIEGE, THE SURRENDER, THE CITY DIVIDED BETWEEN VENETIANS AND FRANKS. THE LADDER, THE STONES AND THE BOLT OF CLOTH ARE ADAPTATION; THE CLOTH PREPARES THE COMMON PILE OF 1204. THE QUARRELS BELOW THE WALLS AND THE STRAY DOGS (AN ERRAND) ARE ADAPTATION. BAGNASKIZ AND HIS TOLL IN THE ERRAND ARE ADAPTATION.',
       script: () => {
         let skin = 'zampano';
         let clothT = 0;
@@ -131,7 +155,7 @@ export const CH5: ChapterDef = {
           }),
           card('THE COMMON PILE', 'ONE BOLT OF CLOTH, FROM A HOUSE TO THE PILE', { color: '#d8d8e8', seconds: 2.2 }),
           fx({ coins: 5, flags: { clothRoute: true } }),
-          // Below the walls: the spent quarrels and the strays (an errand, the Green Zone's treats and bully): ADAPTATION.
+          // Below the walls: the spent quarrels, the strays and Bagnaskiz's toll (an errand, the Green Zone's treats and bully): ADAPTATION.
           card('BELOW THE WALLS', 'THE SIEGE HAS LEFT THE GROUND BRISTLING WITH QUARRELS', { color: C.orange, seconds: 2.4 }),
           call((ctx) => {
             ctx.setStage('zarawalls', { at: 'S', face: 'N' });
@@ -140,25 +164,8 @@ export const CH5: ChapterDef = {
           }),
           say('sbrimbrulon', 'EVERY QUARREL OUR CROSSBOWMEN SHOT AT ZARA IS LYING UNDER ITS WALLS, LITTLE ONE, AND NOBODY HAS THE MONEY FOR NEW ONES. BRING THEM BACK.'),
           say('confusione', 'THE STRAY DOGS OF THE SIEGE LINES ARE HUNGRY, BROTHER. BARK THEM OFF, OR THE SWORD: THE POPE SAID NOTHING ABOUT DOGS.'),
-          errand({
-            objective: 'GATHER THE SPENT QUARRELS BELOW THE WALLS',
-            counter: 'QUARRELS',
-            seed: 52,
-            // The strip under the wall and the siege lines, where the shooting was.
-            area: { x: 6, y: 5, w: 41, h: 22 },
-            things: [{ sprite: 'bolt', label: 'A CROSSBOW QUARREL', count: 26 }],
-            need: 24,
-            foes: [
-              { who: 'hound', at: { x: 15.5, y: 7.5 } },
-              { who: 'hound', at: { x: 33.5, y: 8.5 } },
-              { who: 'hound', at: { x: 19.5, y: 18.5 } },
-              { who: 'hound', at: { x: 41.5, y: 22.5 } },
-              { who: 'hound', at: { x: 9.5, y: 30.5 } },
-              { who: 'hound', at: { x: 44.5, y: 38.5 } },
-            ],
-            // Hungry, not fierce: two barks or one blow send a stray running.
-            fight: { hp: 1, speed: 1.5, routLines: ['YIP! YIP!', 'GRRR... YIP!', '(IT RUNS FOR THE WOODS)'] },
-          }),
+          say('voice', 'THE TOLL AGAIN: AMONG THE STRAYS, A PUG FROM THE LAWN. THE POPE SAID NOTHING ABOUT HIM EITHER.'),
+          errand(QUARRELS_ERRAND),
           say('sbrimbrulon', 'GOOD DOG. THE CROSSBOWMEN WILL SHOOT THEM AGAIN, AT WHOEVER THE DOGE NAMES NEXT.'),
           say('zampano', 'THERE WAS A CLOTH, AND I WATCHED IT ALL THE WAY.', { remembered: true }),
         ];

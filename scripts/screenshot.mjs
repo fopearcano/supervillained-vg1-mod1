@@ -673,6 +673,81 @@ const SCENARIOS = {
   },
 
   /**
+   * Bagnaskiz's toll (systems/combat/toll.ts) in the dream errands, flat, curved and on the globe:
+   * 6.1 mid-take (the violet ring half full, his paw over the store), 2.2 on his way (the ring and
+   * the tether from his feet), 7.9 crowned mid-take. Played by steps with the loop stopped.
+   */
+  async toll(browser) {
+    const S = `(() => {
+      const s = window.__sv.top();
+      let c = s.current;
+      while (c && c.constructor.name === 'ResumeStep') c = c.inner;
+      const cb = c && c.combat;
+      const w = cb && cb.foes.find((a) => a.foe && a.foe.toll);
+      return { s, cb, w, p: s.player };
+    })()`;
+    const SHOTS = [
+      ['6.1', 'take', (b) => b.phase === 'take' && b.t < 0.75],
+      ['2.2', 'go', (b) => b.phase === 'go'],
+      ['7.9', 'crowned', (b) => b.phase === 'take' && b.t < 0.75],
+    ];
+    for (const world of ['flat', 'curved', 'globe']) {
+      for (const [id, shot, ready] of SHOTS) {
+        const page = await openGame(browser, `?story=${id}&world=${world}`);
+        const ev = (fn, arg) => page.evaluate(fn, arg);
+        const steps = (n) => ev((n) => window.__sv.step(n), n);
+        const bag = () =>
+          ev((S) => {
+            const { w } = eval(S);
+            return w ? { x: w.gx, y: w.gy, phase: w.foe.toll.phase, t: w.foe.toll.t, target: w.foe.toll.target } : null;
+          }, S);
+        const until = async (ok, n = 300) => {
+          for (let k = 0; k < n; k++) {
+            const b = await bag();
+            if (b && ok(b)) return b;
+            await steps(1);
+          }
+          return null;
+        };
+        await ev(() => {
+          localStorage.clear();
+          window.__sv.game.loop.stop();
+        });
+        await steps(30);
+        for (let k = 0; k < 120 && !(await bag()); k++) {
+          await ev(() => window.__sv.top().debugSkip?.());
+          await steps(6);
+        }
+        // Zampanò 3 tiles off Bagnaskiz, at the first bearing that sets him off (his clock run down).
+        let off = false;
+        for (let k = 0; k < 16 && !off; k++) {
+          const placed = await ev(
+            ([S, k]) => {
+              const { s, w, p } = eval(S);
+              const map = s.world.map;
+              const a = (k / 16) * Math.PI * 2;
+              const x = w.gx + Math.cos(a) * 3;
+              const y = w.gy + Math.sin(a) * 3;
+              if (!map.isWalkable(Math.floor(x), Math.floor(y)) || map.circleBlocked(x, y, 0.4)) return false;
+              w.foe.toll.t = 0;
+              p.setPosition(x, y);
+              s.world.snapCamera();
+              return true;
+            },
+            [S, k],
+          );
+          off = placed && !!(await until((b) => b.phase === 'go', 36));
+        }
+        if (shot === 'go') await steps(12);
+        const b = shot === 'go' ? await bag() : await until(ready);
+        console.log(`toll ${id} ${world}: ${shot}`, off, JSON.stringify(b && { phase: b.phase, t: +b.t.toFixed(2) }));
+        await page.screenshot({ path: `${OUT}/toll-${id}-${shot}${world === 'flat' ? '' : `-${world}`}.png` });
+        await page.close();
+      }
+    }
+  },
+
+  /**
    * The pixel cast and Bagnaskiz's eight directions: the sprite viewer for a few keys, and story
    * scenes with the new faces (2.2 Fulk and the pilgrims, 7.3 the emperor and the axe-men,
    * 7.8 Niketas's doorway), plus 2.3 played as Sbrimbrulòn (?as=).

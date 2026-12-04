@@ -137,9 +137,9 @@ Notes. Scripts read a step's kind as `debugState().step`, which is `current.cons
 | `debugState()`: `sub`, `finished`, `time`, `metrics` (`choices`, `minis`), `step`, `queue`, `player` (`gx`, `gy`), `meters` | playtest:72-80; smoke:447, 461-466, 698, 793-802, 914-931; captures:39, 346; screens:71, 79, 96, 130-131 | 517-529 |
 | `debugSkip()` | smoke:449, 700, 814, 931; captures:42, 348, 432; screens:82, 132, 321, 488; envshots:87-89 | 512-514 |
 | `marker(m)` returns `{ x, y }` (throws on a missing marker) | smoke:737; captures:60; screens:90, 124 | 211-223 |
-| `player` (getter): `setPosition` (entities/entity.ts:33), `animator.key` (entity.ts:76), `gx`, `gy` | smoke:738; captures:61; screens:125, 344, 429, 436; screens `cutoff` | 253 |
-| `world.snapCamera()` | screens:345, 430; screens `cutoff` | 59; world/world.ts:140 |
-| `world.map.isWalkable(i, j)`, `world.map.circleBlocked(x, y, r)` (systems/world/map.ts) | screens `cutoff` (where to stand near Jack, where to step out of his lane); smoke `trick`, screens `trick` (where to stand near Watson) | systems/world/map.ts |
+| `player` (getter): `setPosition` (entities/entity.ts:33), `animator.key` (entity.ts:76), `gx`, `gy` | smoke:738; captures:61; screens:125, 344, 429, 436; screens `cutoff`; smoke `toll`, screens `toll` | 253 |
+| `world.snapCamera()` | screens:345, 430; screens `cutoff`; smoke `toll`, screens `toll` | 59; world/world.ts:140 |
+| `world.map.isWalkable(i, j)`, `world.map.circleBlocked(x, y, r)` (systems/world/map.ts) | screens `cutoff` (where to stand near Jack, where to step out of his lane); smoke `trick`, screens `trick` (where to stand near Watson); smoke `toll`, screens `toll` (where to set Zampanò near Bagnaskiz) | systems/world/map.ts |
 | `world.entities` (each a `PropEntity` with `.kind` `'poop'` for a dirty trick's pile) | smoke `trick` | core/stage/world.ts; entities/prop.ts |
 | `player.state`, `player.startAction(state, seconds)` (entities/zampano.ts) | smoke `trick` (the yuck's flinch; a flinch of his own as he lands in a pile) | entities/zampano.ts |
 | `mapKey` | envshots:84 | 60 |
@@ -163,7 +163,7 @@ Notes. Scripts read a step's kind as `debugState().step`, which is `current.cons
 |---|---|---|
 | `ResumeStep.inner` | playtest:71; smoke:708; captures:52 | story/step.ts:29 |
 | `AskStep.t` **private** (seconds since the question started) | smoke:440 | story/steps.ts:93 |
-| `WalkStep.combat` **private**: `Combat.foes` (story/combat.ts:52), each foe's `.foe` (entities/actor.ts:52) with `.windup` and `.hp` (systems/combat.ts:17, 10), and `.rush` with `.phase`, `.t` and `.lane` (systems/combat/cutOff.ts: the `cutoff` scenario), `.trick` with `.phase`, `.t`, `.spot`, `.target` and `.left` (systems/combat/dirtyTrick.ts), `.cooldown` (written: no more swings), `.routed`; each foe's `label`, `animator.key`, `animator.anim` and `animator.speed` (the squat's clip and rate, smoke `trick`); `Combat.health` (53); `Combat.routed` (55); `Combat.pileSpots`, `Combat.pickupSpots()`, `Combat.onKnockedDown()`; `Combat.yuck` **private** (wrapped to count the yucks); `WalkStep.w.collected` **private** | screens:372, 391-392; screens `cutoff`, `trick`; smoke `trick` | story/walk.ts:193 |
+| `WalkStep.combat` **private**: `Combat.foes` (story/combat.ts:52), each foe's `.foe` (entities/actor.ts:52) with `.windup` and `.hp` (systems/combat.ts:17, 10), and `.rush` with `.phase`, `.t` and `.lane` (systems/combat/cutOff.ts: the `cutoff` scenario), `.trick` with `.phase`, `.t`, `.spot`, `.target` and `.left` (systems/combat/dirtyTrick.ts), `.toll` with `.phase`, `.t` (written: set off now), `.target` and `.stand` (systems/combat/toll.ts), `.cooldown` (written: no more swings), `.routed`; each foe's `label`, `animator.key`, `animator.anim` and `animator.speed` (the squat's and the take's clip and rate, smoke `trick`, `toll`); `Combat.health` (53); `Combat.routed` (55); `Combat.pileSpots`, `Combat.pickupSpots()`, `Combat.onKnockedDown()`; `Combat.tollStores.spare()`, `Combat.tollsTaken`; `Combat.yuck` **private** (wrapped to count the yucks); `WalkStep.w.collected`, `WalkStep.need`, `WalkStep.pickups` **private** | screens:372, 391-392; screens `cutoff`, `trick`, `toll`; smoke `trick`, `toll` | story/walk.ts:193 |
 | `MiniGameStep.game` **private** | smoke:795 | story/minigames/miniGame.ts:42 |
 | `LetterGame.buttons`, `.picker`, `.picks` **private** | smoke:796-797, 804 | words.ts:180, 181, 177 |
 | `RumourGame.buttons`, `.picker` **private** (protected, in WordGame); `RumourGame.placed` **private** | smoke:796-797, 804 | words.ts:117, 118, 296 |
@@ -347,6 +347,7 @@ These must not collide with anything the game defines.
 | `window.__opened` | screens:459-460, 478 |
 | `window.__walk` (the walk before its RESTART question), `window.__storyScene` (the story scene before RESTART SCENE) | smoke menuChecks |
 | `window.__svYucks` (the yucks counted) | smoke `trick` |
+| `window.__svNotices`, `window.__svSaid` (the notices and the lines said: `StoryScene.notice` and `StoryScene.say` wrapped once, marked `__tollWrapped`) | smoke `toll` |
 | proposed for the controls checks: `window.__story`, `window.__seen` | none yet |
 
 ## 17. Private members read or written at runtime (summary)
@@ -355,8 +356,8 @@ These must not collide with anything the game defines.
 |---|---|---|---|
 | StoryScene.current | private field | playtest, smoke, captures, screens | story/storyScene.ts:65 |
 | StoryScene.controlsWanted | private field | playtest, captures | storyScene.ts:316 |
-| WalkStep (the class) and WalkStep.combat | module-private class; private field | all (by name); screens; smoke `trick` | story/walk.ts:174, 193 |
-| WalkStep.w (`.collected`), Combat.yuck (wrapped) | private fields / method | smoke `trick` | story/walk/walkStep.ts; story/walk/combat.ts |
+| WalkStep (the class) and WalkStep.combat | module-private class; private field | all (by name); screens; smoke `trick`, `toll` | story/walk.ts:174, 193 |
+| WalkStep.w (`.collected`), WalkStep.need, WalkStep.pickups, Combat.yuck (wrapped) | private fields / method | smoke `trick` (yuck), `toll` (need, pickups) | story/walk/walkStep.ts; story/walk/combat.ts |
 | MiniGameStep (the class) and MiniGameStep.game | module-private class; private field | smoke, captures (by name); smoke | story/minigames/miniGame.ts:41-42 |
 | AskStep (the class) and AskStep.t | module-private class; private field | smoke, captures, screens; smoke | story/steps.ts:91, 93 |
 | SayStep, CardStep (the classes) | module-private classes, read by name | screens | steps.ts:28, 175 |

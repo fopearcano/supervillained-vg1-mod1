@@ -1,12 +1,12 @@
 import { CHARACTERS, type CharacterKey, type SpriteKey } from '../../../core/assets/manifest';
-import { STORY } from '../../../config';
+import { COMBAT, STORY } from '../../../config';
 import { Rng } from '../../../core/util/rng';
 import type { Point, Who } from '../../../entities/actor';
 import type { Effects } from '../../../systems/campaign/model';
 import type { Step } from '../../../story/engine/step';
 import type { StoryScene } from '../../../story/engine/storyScene';
 import { call } from '../../../story/steps/control';
-import type { FightDef, TrickLines } from '../../../story/walk/combat';
+import type { FightDef, TollLines, TrickLines } from '../../../story/walk/combat';
 import { walk, type Pickup, type WalkDef } from '../../../story/walk/walkStep';
 
 /**
@@ -47,6 +47,12 @@ export interface ErrandFoe {
    * as he dragged the bowl (1.3) and the bucket (4.2): "OOPS, MAN." He needs a `poop` clip.
    */
   trick?: boolean;
+  /**
+   * He also takes a toll (systems/combat/toll.ts): he trots to a store near him and puts his paw
+   * over it, the 1.3 bowl's "YOU KNOW THE TOLL" as a fight move: Bagnaskiz in the dream. One per
+   * errand, never with `cutOff` or `trick`, and he needs an `eat` clip.
+   */
+  toll?: boolean;
 }
 
 /** What a foe who cuts across shouts as his run-up starts (in turn), unless the fight says otherwise. */
@@ -59,6 +65,16 @@ export const TRICK_LINES: TrickLines = {
   stopped: 'ALL RIGHT, MAN. ALL RIGHT.',
   foiled: 'FAST, MAN.',
   yuck: 'MIND YOUR STEP, MAN.',
+};
+
+/** What Bagnaskiz says over a toll (the 1.3 bowl: "SIGNOR VILLANO. YOU KNOW THE TOLL. THE USUAL APOLOGY."), unless the fight says otherwise. */
+export const TOLL_LINES: TollLines = {
+  go: 'SIGNOR VILLANO. YOU KNOW THE TOLL.',
+  take: 'THE USUAL APOLOGY.',
+  again: 'AND THE OTHER ONE.',
+  stopped: '...',
+  foiled: 'YOU CAN PAY, LATER.',
+  routed: 'SEE YOU AT THE BOWL.',
 };
 
 export interface Rect {
@@ -81,7 +97,7 @@ export interface ErrandDef {
   area?: Rect;
   foes?: ErrandFoe[];
   /** The fight with the foes (hp, speed, radius, lines...): all of them routed, unless `rout`. */
-  fight?: Omit<FightDef, 'foes' | 'cutOff' | 'trick'>;
+  fight?: Omit<FightDef, 'foes' | 'cutOff' | 'trick' | 'toll'>;
   /** Anything else a walk takes (speed, noRun, onUpdate, onPickup, pilot, goal...). */
   walk?: Omit<Partial<WalkDef>, 'objective' | 'counter' | 'pickups' | 'need' | 'fight'>;
 }
@@ -149,6 +165,15 @@ export function errand(def: ErrandDef): Step {
     });
     const cutOff = names.filter((_, k) => def.foes![k]!.cutOff);
     const trick = names.filter((_, k) => def.foes![k]!.trick);
+    const toll = names.filter((_, k) => def.foes![k]!.toll);
+    if (toll.length > 1) throw new Error(`errand ${def.seed}: only one foe can take a toll`);
+    for (const f of def.foes ?? []) {
+      if (!f.toll) continue;
+      if (f.cutOff || f.trick) throw new Error(`errand ${def.seed}: ${f.who} cannot take a toll and make another move`);
+      // Without the paw drawn, the store would vanish out of nowhere.
+      const key = ctx.dress(f.who);
+      if (!(key in CHARACTERS) || !CHARACTERS[key as CharacterKey].anims.eat) throw new Error(`errand ${def.seed}: ${f.who} (${key}) has no eat clip for a toll`);
+    }
     for (const f of def.foes ?? []) {
       if (!f.trick) continue;
       if (f.cutOff) throw new Error(`errand ${def.seed}: ${f.who} cannot both cut across and play a dirty trick`);
@@ -157,13 +182,16 @@ export function errand(def: ErrandDef): Step {
       if (!(key in CHARACTERS) || !CHARACTERS[key as CharacterKey].anims.poop) throw new Error(`errand ${def.seed}: ${f.who} (${key}) has no poop clip for a dirty trick`);
     }
     const pickups = errandPickups(ctx, def);
+    const need = Math.min(def.need ?? pickups.length, pickups.length);
+    // A toll takes only stores over the quota plus KEEP: with none, it could never start.
+    if (toll.length && pickups.length - need <= COMBAT.TOLL.KEEP) throw new Error(`errand ${def.seed}: a toll needs more stores than the quota plus KEEP (${pickups.length} for ${need})`);
     ctx.insert([
       walk({
         ...def.walk,
         objective: def.objective,
         counter: def.counter,
         pickups,
-        need: Math.min(def.need ?? pickups.length, pickups.length),
+        need,
         restartHere: true,
         ...(names.length
           ? {
@@ -173,6 +201,7 @@ export function errand(def: ErrandDef): Step {
                 keepRouted: true,
                 ...(cutOff.length ? { cutOff, cutOffLines: def.fight?.cutOffLines ?? CUT_OFF_LINES } : {}),
                 ...(trick.length ? { trick, trickLines: def.fight?.trickLines ?? TRICK_LINES } : {}),
+                ...(toll.length ? { toll, tollLines: def.fight?.tollLines ?? TOLL_LINES } : {}),
               },
             }
           : {}),

@@ -40,7 +40,7 @@ npm run screens:exits            # Green Zone + every semantic exit threshold â†
 npm run smoke        # plays every story sub-level start to finish (fails on errors / missing textures),
                      # then the flow checks: saving (restart / quit / skip) and menus / Back button
 npm run smoke -- 7.3 8.1         # selected sub-levels
-npm run smoke -- progress menus keys  # only the flow checks (any group alone works too; also walk, controls, trick)
+npm run smoke -- progress menus keys  # only the flow checks (any group alone works too; also walk, controls, trick, toll)
 npm run smoke:greenzone  # the test edition: built, served with real 404s, played in a browser (fails on a missing file)
 npm run playtest     # the autopilot plays the whole campaign for real â†’ report (fails if a sub-level can't be won)
                      # (seeded and stepped: the same options give the same report; --seed N, --seed off, --save f.json)
@@ -155,7 +155,7 @@ the mini-game controllers and `ButtonPicker` are plain classes holding a `root`.
   `placement.ts`, `events.ts`, `hideSpot.ts`, `tipQueue.ts`; the band's ambush: `ambushLogic.ts` (a pure sequence),
   `ambushEntry.ts` (where they rush in from) and `ambush.ts` (Bagnaskiz, Jack and Watson as
   `Actor`s: voices from off-screen, a big NOW!, the rush, the fright, their poop); who and the lines
-  are level data (`events.ambush`), timings `AMBUSH`), `player/needs.ts`, `combat/` (`cutOff.ts`: Jack's cut-off, a lane and a dash; `dirtyTrick.ts`: Watson's dirty trick, a squat by a store and a pile; BARK / SWORD /
+  are level data (`events.ambush`), timings `AMBUSH`), `player/needs.ts`, `combat/` (`cutOff.ts`: Jack's cut-off, a lane and a dash; `dirtyTrick.ts`: Watson's dirty trick, a squat by a store and a pile; `toll.ts`: Bagnaskiz's toll, a store taken under his paw; BARK / SWORD /
   SHIELD rules; numbers in `COMBAT`), `player/stride.ts` (his legs, facing and look-ahead from his
   actual motion), `story/` (`dialogueGestures.ts`, `visorSlit.ts`,
   `headGearPose.ts`, `goalPointer.ts`: where the walk's goal pointer and name go), `campaign/` (`model.ts` the campaign state, version 3; `rules.ts` meters,

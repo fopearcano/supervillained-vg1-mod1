@@ -10,7 +10,7 @@ import { C } from '../../../ui/widgets/retro';
 import { CHAPTER_TITLES } from '../titles';
 import type { ChapterDef } from '../types';
 import { followLeader } from './helpers';
-import { errand } from './errand';
+import { errand, type ErrandDef } from './errand';
 
 /** Where the marquis's guest is talked about next (6.2): the cook, the tents, the council tent. */
 const NAME_TRAIL: Array<{ at: string | Point; text: string }> = [
@@ -19,6 +19,35 @@ const NAME_TRAIL: Array<{ at: string | Point; text: string }> = [
   { at: '4', text: 'ANOTHER TENT: "...A PRINCE. A GREEK PRINCE. HIS FATHER WAS DEPOSED..."' },
   { at: '5', text: 'THE COUNCIL TENT: "...BONIFACE SPEAKS FOR HIM..."' },
 ];
+
+/**
+ * 6.1's errand: bread, water and firewood across the winter quarters, the strays of Zara, and
+ * Bagnaskiz's toll in bread (ADAPTATION). Exported for tests/errand.test.ts.
+ */
+export const RATIONS_ERRAND: ErrandDef = {
+  objective: 'BRING IN BREAD, WATER AND FIREWOOD',
+  counter: 'SUPPLIES',
+  seed: 61,
+  things: [
+    // Bread from the stores on the quay and from the bakers by the south road.
+    { sprite: 'loaf', label: 'A LOAF', count: 8, area: { x: 7, y: 12, w: 16, h: 43 } },
+    { sprite: 'loaf', label: 'A LOAF', count: 6, area: { x: 33, y: 46, w: 22, h: 9 } },
+    { sprite: 'biscuit', label: "A SHIP'S BISCUIT", count: 8, area: { x: 7, y: 12, w: 5, h: 43 } },
+    // Water skins at the camp's wells, firewood in the wood.
+    { sprite: 'waterskin', label: 'A WATER SKIN', count: 10, area: { x: 17, y: 15, w: 28, h: 29 } },
+    { sprite: 'firewood', label: 'FIREWOOD', count: 12, area: { x: 45, y: 1, w: 10, h: 40 } },
+  ],
+  need: 40,
+  foes: [
+    { who: 'bagnaskiz', at: { x: 11.5, y: 14.5 }, toll: true },
+    { who: 'hound', at: { x: 9.5, y: 41.5 } },
+    { who: 'hound', at: { x: 39.5, y: 20.5 } },
+    { who: 'hound', at: { x: 49.5, y: 6.5 } },
+    { who: 'hound', at: { x: 50.5, y: 21.5 } },
+    { who: 'hound', at: { x: 41.5, y: 50.5 } },
+  ],
+  fight: { hp: 2, speed: 1.4, health: 7, routLines: ['YIP! YIP!', 'A DOG WITH A SWORD? NOT FAIR!', 'KEEP YOUR BREAD, TIN DOG!', 'KAI! KAI! KAI!'] },
+};
 
 /**
  * Level 6 — The long winter, Zara 1202-03 to Corfu, May 1203: a prince on credit. Scarcity,
@@ -41,44 +70,21 @@ export const CH6: ChapterDef = {
       id: '6.1',
       title: 'Short rations',
       happens:
-        "WINTER QUARTERS AT ZARA, IN THE PILGRIMS' HALF OF THE CITY AND THE CAMP BY ITS WALLS. FIRST BRING IN THE DAY'S BREAD, WATER AND FIREWOOD: BREAD AND BISCUIT FROM THE QUAY AND THE OVENS, WATER FROM THE WELLS, WOOD FROM THE WOOD, PAST THE STRAY DOGS OF ZARA. THEN TAKE THE RATIONS ROUND THE TENTS: HALF A LOAF EACH, AND A SHIP LEAVING FOR SYRIA WITH MEN WHO SWORE TO STAY. AT THE LAST TENT ALEAUME IS SHIVERING WITH NOTHING IN HIS HANDS, AND JACK IS CALLING EVERYONE TO THE DICE. SHARE YOUR OWN HALF LOAF, OR GO AND PLAY.",
+        "WINTER QUARTERS AT ZARA, IN THE PILGRIMS' HALF OF THE CITY AND THE CAMP BY ITS WALLS. FIRST BRING IN THE DAY'S BREAD, WATER AND FIREWOOD: BREAD AND BISCUIT FROM THE QUAY AND THE OVENS, WATER FROM THE WELLS, WOOD FROM THE WOOD, PAST THE STRAY DOGS OF ZARA, AND A PUG AMONG THEM WHO TAKES HIS TOLL IN BREAD: BAGNASKIZ. THEN TAKE THE RATIONS ROUND THE TENTS: HALF A LOAF EACH, AND A SHIP LEAVING FOR SYRIA WITH MEN WHO SWORE TO STAY. AT THE LAST TENT ALEAUME IS SHIVERING WITH NOTHING IN HIS HANDS, AND JACK IS CALLING EVERYONE TO THE DICE. SHARE YOUR OWN HALF LOAF, OR GO AND PLAY.",
       source:
-        "VILLEHARDOUIN PP. 25-26 (DESERTIONS OVER THE WINTER; A SHIP SENT TO SYRIA, AN OATH BROKEN) AND CLARI 16 / XVI (THE WINTER AT ZARA; NO MONEY OR FOOD TO REACH BABYLON OR ALEXANDRIA). THE RATIONS, THE DICE AND THE SHARED BREAD ARE ADAPTATION: THE NEW SETUP OF THE 'COMRADESHIP' FLAG READ AT THE BREACH (7.7). THE HOST WINTERED IN THE CONQUERED CITY, DIVIDED BETWEEN THE VENETIANS AND THE PILGRIMS (VILLEHARDOUIN PP. 21-22); THE CAMP BY ITS WALLS, THE ERRAND ACROSS THE WINTER QUARTERS (THE BREAD, THE WATER, THE FIREWOOD AND THE STRAY DOGS) ARE ADAPTATION.",
+        "VILLEHARDOUIN PP. 25-26 (DESERTIONS OVER THE WINTER; A SHIP SENT TO SYRIA, AN OATH BROKEN) AND CLARI 16 / XVI (THE WINTER AT ZARA; NO MONEY OR FOOD TO REACH BABYLON OR ALEXANDRIA). THE RATIONS, THE DICE AND THE SHARED BREAD ARE ADAPTATION: THE NEW SETUP OF THE 'COMRADESHIP' FLAG READ AT THE BREACH (7.7). THE HOST WINTERED IN THE CONQUERED CITY, DIVIDED BETWEEN THE VENETIANS AND THE PILGRIMS (VILLEHARDOUIN PP. 21-22); THE CAMP BY ITS WALLS, THE ERRAND ACROSS THE WINTER QUARTERS (THE BREAD, THE WATER, THE FIREWOOD AND THE STRAY DOGS) ARE ADAPTATION; SO ARE BAGNASKIZ AND HIS TOLL IN THE ERRAND.",
       script: () => [
         // The day's bread, water and firewood, fetched across the winter quarters (an errand, the
-        // Green Zone's treats and bully): ADAPTATION. Only stray dogs to fight: at Zara the sword
-        // stays off Christians (5.3).
+        // Green Zone's treats and bully): ADAPTATION. Only dogs to fight (the strays and Bagnaskiz, a
+        // pug): at Zara the sword stays off Christians (5.3).
         call((ctx) => {
           ctx.setStage('wintercamp', { at: 'S', face: 'N' });
           ctx.addActor('pierre', 'sbrimbrulonKnight', '1', { kind: 'idle', face: 'player' });
         }),
         card('WINTER QUARTERS', 'AT ZARA. NOBODY SAILS IN WINTER, AND NOBODY EATS VERY MUCH EITHER.', { color: '#9ad8ff', seconds: 2.6 }),
         say('sbrimbrulon', 'THE BREAD COMES FROM THE STORES ON THE QUAY AND THE OVENS BY THE SOUTH ROAD, LITTLE ONE. WATER FROM THE WELLS, WOOD FROM THE WOOD. BRING IT ALL IN.'),
-        say('voice', 'THE STRAY DOGS OF ZARA ARE AS HUNGRY AS THE HOST, AND THEY KNOW WHERE THE BREAD IS.'),
-        errand({
-          objective: 'BRING IN BREAD, WATER AND FIREWOOD',
-          counter: 'SUPPLIES',
-          seed: 61,
-          things: [
-            // Bread from the stores on the quay and from the bakers by the south road.
-            { sprite: 'loaf', label: 'A LOAF', count: 8, area: { x: 7, y: 12, w: 16, h: 43 } },
-            { sprite: 'loaf', label: 'A LOAF', count: 6, area: { x: 33, y: 46, w: 22, h: 9 } },
-            { sprite: 'biscuit', label: "A SHIP'S BISCUIT", count: 8, area: { x: 7, y: 12, w: 5, h: 43 } },
-            // Water skins at the camp's wells, firewood in the wood.
-            { sprite: 'waterskin', label: 'A WATER SKIN', count: 10, area: { x: 17, y: 15, w: 28, h: 29 } },
-            { sprite: 'firewood', label: 'FIREWOOD', count: 12, area: { x: 45, y: 1, w: 10, h: 40 } },
-          ],
-          need: 40,
-          foes: [
-            { who: 'hound', at: { x: 9.5, y: 22.5 } },
-            { who: 'hound', at: { x: 9.5, y: 41.5 } },
-            { who: 'hound', at: { x: 39.5, y: 20.5 } },
-            { who: 'hound', at: { x: 49.5, y: 6.5 } },
-            { who: 'hound', at: { x: 50.5, y: 21.5 } },
-            { who: 'hound', at: { x: 41.5, y: 50.5 } },
-          ],
-          fight: { hp: 2, speed: 1.4, health: 7, routLines: ['YIP! YIP!', 'A DOG WITH A SWORD? NOT FAIR!', 'KEEP YOUR BREAD, TIN DOG!', 'KAI! KAI! KAI!'] },
-        }),
+        say('voice', 'THE STRAY DOGS OF ZARA ARE AS HUNGRY AS THE HOST, AND THEY KNOW WHERE THE BREAD IS. SO DOES A PUG FROM THE LAWN: THE TOLL AGAIN, IN BREAD.'),
+        errand(RATIONS_ERRAND),
         card('FORTY LOADS', "FOR ALL OF PIERRE'S MEN. HALF A LOAF EACH, IF NOBODY COUNTS TOO CAREFULLY.", { color: C.yellow, seconds: 2.6 }),
         stage('winter', [
           { name: 'k1', who: 'knight', at: '4', face: 'SE' },
