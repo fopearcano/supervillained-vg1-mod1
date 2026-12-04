@@ -3,7 +3,7 @@ import type { CharacterKey } from '../../../core/assets/manifest';
 import type { Point } from '../../../entities/actor';
 import type { PropEntity } from '../../../entities/prop';
 import { carry, dropCarried } from '../../../story/steps/carry';
-import { TugGame, mini } from '../../../story/minigames';
+import { BridgeGame, TugGame, mini } from '../../../story/minigames';
 import { ask, say } from '../../../story/steps/dialogue';
 import { branch, call, fx } from '../../../story/steps/control';
 import { card } from '../../../story/steps/card';
@@ -648,7 +648,12 @@ export const CH7: ChapterDef = {
           }),
           card('THE FRIDAY ASSAULT FAILS', 'FROM THE WALLS: "WOOF! WOOF!" THEY ARE MOCKING HIS BARK, LIKE JACK AT THE GATE.', { color: C.orange, seconds: 2.6 }),
           card('SUNDAY', 'THE BISHOPS ABSOLVE THE HOST AND SEND THE WOMEN AWAY FROM THE CAMP', { color: '#f0d8a0', seconds: 2.4 }),
-          card('MONDAY', "PIERRE'S MEN HACK A HOLE IN A WALLED-UP GATE. ON THE OTHER SIDE, A CROWD. NOBODY DARES GO IN.", { color: C.yellow, seconds: 2.6 }),
+          card('MONDAY, 12 APRIL 1204', 'THE SHIPS GO IN AGAIN SIDE BY SIDE, THEIR BRIDGES MENDED. ONLY FOUR OR FIVE OF THEM CAN REACH THE TOWERS, SO HIGH ARE THEY.', { color: C.yellow, seconds: 2.8 }),
+          say('emperor', '(ON HIS HILLOCK, UNDER HIS SCARLET TENTS, HIS TRUMPETS SOUNDING) GO THITHER! COME HITHER! AND YOU, LITTLE DOG, AT THE ROPES: SIT.'),
+          card("THE BISHOP OF SOISSONS' SHIP", 'ZAMPANO AT THE ROPES OF HER FLYING BRIDGE. THE SEA, WHICH IS NEVER QUIET, BEARS HER ON TOWARD A TOWER.', { color: C.cyan, seconds: 2.6 }),
+          mini(() => new BridgeGame(), { won: { supervillained: 3 } }),
+          card('THE TOWER IS TAKEN', 'WHEN THE SEA BEARS THE SHIP BACK, THE TOWER QUAKES SO THAT THEY CUT HER ADRIFT. THE GREEKS FORSAKE THE WHOLE TOWER.', { color: C.cyan, seconds: 2.8 }),
+          card('BELOW THE WALL', "PIERRE COMES DOWN TO THE STRIP OF GROUND BETWEEN THE SEA AND THE WALL. HIS MEN HACK A HOLE IN A WALLED-UP GATE. ON THE OTHER SIDE, A CROWD. NOBODY DARES GO IN.", { color: C.yellow, seconds: 2.8 }),
           say('confusione', 'I DARE. ON HANDS AND FEET.'),
           mini(() => new TugGame(), { lost: { sentiment: 6 } }),
           call((ctx) => ctx.actor('conf').setBehavior({ kind: 'goto', to: ctx.marker('2'), speed: 2.6 })),

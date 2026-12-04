@@ -659,6 +659,34 @@
    "AXE_HIT_TIME": 1,
    "AXE_SLIDE_TIME": 0.5
   },
+  "BRIDGE": {
+   "OPENINGS": [
+    -0.6,
+    0,
+    0.6
+   ],
+   "SWING_RATE": 1.6,
+   "SWING": 0.85,
+   "SWELL_RATE": 1.15,
+   "CREST": 0.7,
+   "BITE_X": 0.17,
+   "RECOIL": 0.7,
+   "AXE_RECOIL": 1.3,
+   "AXE_EVERY": 2.2,
+   "AXE_FIRST": 1.5,
+   "ROLL": 0.5,
+   "ROLL_RATE": 1.4,
+   "GUST_EVERY": 3.2,
+   "GUST_TIME": 1.1,
+   "GUST_KICK": 0.55,
+   "NUDGE": 0.11,
+   "BAND": 0.38,
+   "TEAR": 0.9,
+   "TEAR_TIME": 0.8,
+   "CROSS_EACH": 1.7,
+   "CROSSERS": 6,
+   "SHOUT_TIME": 1.1
+  },
   "TUG": {
    "BASE": 0.08,
    "GROW": 0.05,
@@ -813,6 +841,8 @@
    "LADDER_TAPS": 6,
    "LADDER_LOOKAHEAD": 150,
    "TUG_TAPS": 8,
+   "BRIDGE_AIM": 0.45,
+   "BRIDGE_HAUL": 0.16,
    "DANGER": {
     "HOSTILE_RADIUS": 2.2,
     "HOSTILE_COST": 25,
@@ -986,6 +1016,7 @@
     "FORGIVE_KNOCKDOWN": true,
     "RHYTHM_WINDOW": 1.4,
     "LADDERS_SPAWN": 1.3,
+    "BRIDGE_WINDOW": 1.35,
     "BOAT_SPLASH": 0.6,
     "ALERT_GAIN": 0.6
    },
@@ -996,6 +1027,7 @@
     "FORGIVE_KNOCKDOWN": false,
     "RHYTHM_WINDOW": 1,
     "LADDERS_SPAWN": 1,
+    "BRIDGE_WINDOW": 1,
     "BOAT_SPLASH": 1,
     "ALERT_GAIN": 1
    },
@@ -1006,6 +1038,7 @@
     "FORGIVE_KNOCKDOWN": false,
     "RHYTHM_WINDOW": 0.7,
     "LADDERS_SPAWN": 0.8,
+    "BRIDGE_WINDOW": 0.75,
     "BOAT_SPLASH": 1.5,
     "ALERT_GAIN": 1.5
    }

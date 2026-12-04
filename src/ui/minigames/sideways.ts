@@ -136,6 +136,66 @@ export function laddersRungY(L: LaddersSideways, rung: number, r: number): numbe
 }
 
 /**
+ * The flying bridge (7.7): the tower's wooden storey and its openings, the masonry down to the sea,
+ * the ship's deck and mast, and a bar cut into three tap zones (haul left, drop / the count, haul
+ * right). The same parts upright (ui/minigames/bridgeView.ts, bridgeUpright) and sideways
+ * (bridgeSideways): sideways the tower is narrower and everything sits under the HUD.
+ */
+export interface BridgeLayout {
+  /** The openings' row (their middle). */
+  openY: number;
+  /** The wooden storey's top: the tents on the hillock show over it. */
+  storeyTop: number;
+  /** The tower's face, left and right. */
+  faceX0: number;
+  faceX1: number;
+  seaY: number;
+  /** The ship: its middle, its deck and the top of its mast (where the bridge is hinged). */
+  cx: number;
+  deckY: number;
+  mastTopY: number;
+  /** Where the bridge's end is in the trough (lift 0); on the crest it is at the openings. */
+  lowY: number;
+  bar: Rect;
+  zones: [Rect, Rect, Rect];
+}
+
+/** The bar and its three tap zones, as the ladders' (LADDER_SIDE of the width either side). */
+export function bridgeBar(w: number, h: number): { bar: Rect; zones: [Rect, Rect, Rect] } {
+  const bar = { x: 4, y: h - 30, w: w - 8, h: 22 };
+  const a = Math.round(w * LADDER_SIDE);
+  const b = Math.round(w * (1 - LADDER_SIDE));
+  return {
+    bar,
+    zones: [
+      { x: bar.x, y: bar.y, w: a - 2 - bar.x, h: bar.h },
+      { x: a + 2, y: bar.y, w: b - a - 4, h: bar.h },
+      { x: b + 2, y: bar.y, w: bar.x + bar.w - b - 2, h: bar.h },
+    ],
+  };
+}
+
+export function bridgeSideways(w: number, h: number): BridgeLayout {
+  const openY = SIDEWAYS_TOP + 30;
+  const faceX0 = Math.round(w * 0.22);
+  // The hull (16 px under the deck) ends over the bar.
+  const deckY = h - 44;
+  const mastTopY = deckY - 30;
+  return {
+    openY,
+    storeyTop: openY - 22,
+    faceX0,
+    faceX1: w - faceX0,
+    seaY: openY + 34,
+    cx: Math.round(w / 2),
+    deckY,
+    mastTopY,
+    lowY: mastTopY - 8,
+    ...bridgeBar(w, h),
+  };
+}
+
+/**
  * The boat sideways: the caption and the two bars side by side at the bottom (distance on the
  * left, water on the right, each named over it), in a box, under the stage and the notices.
  */

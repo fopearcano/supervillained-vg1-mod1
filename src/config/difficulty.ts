@@ -25,6 +25,8 @@ export interface DifficultyLevel {
   RHYTHM_WINDOW: number;
   /** The time between falling stones on the ladders (STORY.LADDERS.SPAWN, SPAWN_HARD). */
   LADDERS_SPAWN: number;
+  /** The flying bridge's openings and the band its ropes must hold (STORY.BRIDGE.BITE_X, BAND). */
+  BRIDGE_WINDOW: number;
   /** The water a stroke too soon puts in the boat (STORY.BOAT.SPLASH). */
   BOAT_SPLASH: number;
   /** How fast a sight cone that sees him fills (STORY.ALERT_GAIN). */
@@ -45,6 +47,7 @@ export const DIFFICULTY: {
       FORGIVE_KNOCKDOWN: true,
       RHYTHM_WINDOW: 1.4,
       LADDERS_SPAWN: 1.3,
+      BRIDGE_WINDOW: 1.35,
       BOAT_SPLASH: 0.6,
       ALERT_GAIN: 0.6,
     },
@@ -55,6 +58,7 @@ export const DIFFICULTY: {
       FORGIVE_KNOCKDOWN: false,
       RHYTHM_WINDOW: 1,
       LADDERS_SPAWN: 1,
+      BRIDGE_WINDOW: 1,
       BOAT_SPLASH: 1,
       ALERT_GAIN: 1,
     },
@@ -65,6 +69,7 @@ export const DIFFICULTY: {
       FORGIVE_KNOCKDOWN: false,
       RHYTHM_WINDOW: 0.7,
       LADDERS_SPAWN: 0.8,
+      BRIDGE_WINDOW: 0.75,
       BOAT_SPLASH: 1.5,
       ALERT_GAIN: 1.5,
     },

@@ -99,6 +99,44 @@ export const STORY = {
     AXE_HIT_TIME: 1,
     AXE_SLIDE_TIME: 0.5,
   },
+  /**
+   * 7.7, the flying bridge of the Bishop of Soissons' ship (story/minigames/bridge.ts, the rules in
+   * systems/story/flyingBridge.ts). Across the tower's face x runs -1..1, the openings at OPENINGS.
+   * The sea swings the bridge's end across it (SWING_RATE rad/s, SWING of the half face) and lifts
+   * it with the swell (SWELL_RATE): it is against the tower while its lift is CREST or more. A drop
+   * within BITE_X of an opening the axe-man does not hold bites; short of the tower or on the stone,
+   * RECOIL s before the next drop; on the axe-man, AXE_RECOIL. Every AXE_EVERY s (the first after
+   * AXE_FIRST) the axe-man is sent to the opening the end is nearest. Held, the needle (the bridge's
+   * lean on its ropes, -1..1) runs with the roll (ROLL a second at ROLL_RATE rad/s) and the gusts
+   * (GUST_KICK a second for GUST_TIME, about every GUST_EVERY); a haul moves it NUDGE. Inside BAND
+   * the men go over, CROSS_EACH s each, CROSSERS of them; past TEAR for TEAR_TIME it tears loose
+   * (back to the drop; who is over stays over).
+   */
+  BRIDGE: {
+    OPENINGS: [-0.6, 0, 0.6],
+    SWING_RATE: 1.6,
+    SWING: 0.85,
+    SWELL_RATE: 1.15,
+    CREST: 0.7,
+    BITE_X: 0.17,
+    RECOIL: 0.7,
+    AXE_RECOIL: 1.3,
+    AXE_EVERY: 2.2,
+    AXE_FIRST: 1.5,
+    ROLL: 0.5,
+    ROLL_RATE: 1.4,
+    GUST_EVERY: 3.2,
+    GUST_TIME: 1.1,
+    GUST_KICK: 0.55,
+    NUDGE: 0.11,
+    BAND: 0.38,
+    TEAR: 0.9,
+    TEAR_TIME: 0.8,
+    CROSS_EACH: 1.7,
+    CROSSERS: 6,
+    /** How long Mourtzouphlos's shout shows by his tents. */
+    SHOUT_TIME: 1.1,
+  },
   TUG: { BASE: 0.08, GROW: 0.05, PULL: 0.035 },
   /** 1.1's bucket, 2.1's great helm: it slips over his eyes when he lowers his head (stands still, barks). */
   VISOR: { STILL_AFTER: 0.7, DOWN_RATE: 2.4, UP_RATE: 1.5, MAX: 0.86 },
@@ -238,6 +276,10 @@ export const STORY = {
     /** Falling things within this many px above him count as a threat. */
     LADDER_LOOKAHEAD: 150,
     TUG_TAPS: 8,
+    /** The bridge: he drops it this close to an opening's middle (a share of BITE_X, at full skill; wider below it). */
+    BRIDGE_AIM: 0.45,
+    /** The bridge held: at most one haul every this many seconds (more below full skill). */
+    BRIDGE_HAUL: 0.16,
     /** Path costs: near a hostile, seen by a guard, next to fire. */
     DANGER: { HOSTILE_RADIUS: 2.2, HOSTILE_COST: 25, SEEN: 40, NEAR_FIRE: 6 },
   },

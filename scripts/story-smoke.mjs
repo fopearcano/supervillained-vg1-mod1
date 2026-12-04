@@ -6,7 +6,7 @@
  * save's CONTINUE through the rewritten Level 1 scenes and on), `menus`
  * (double presses during a transition, Escape and the Android Back button on each kind of
  * screen, the MENU button after a resize, the continue / confirm keys, OPTIONS' MUSIC and SOUNDS
- * levels and ART), `keys` (the letter and rumour mini-games played from the keyboard), `walk`
+ * levels and ART), `keys` (the letter, the rumour and the flying bridge played from the keyboard), `walk`
  * (the Green Zone: Bagnaskiz's band rushing in from off-screen half way, at a big NOW!),
  * `controls` (the joystick and buttons come back after the pause menu, two cut-ins in one walk,
  * the Green Zone's briefing, pause and its CONTROLS) and `trick` (Watson's dirty trick in the 4.3
@@ -2212,6 +2212,48 @@ async function keyChecks(page) {
       } else s = await press(confirms[placed % confirms.length], (q) => !q.game || q.game.placed !== placed);
     }
     check(ended('RumourGame')(s), `the pieces in order with the keyboard only, and the scene moves on (${s.step}; ${s.minis})`);
+  }
+  // 7.7: the flying bridge, from the keyboard only: drop it on a free opening (Space, Enter, J, X,
+  // Up in turn), then hold her with the arrows until everyone is over.
+  s = await toMini('7.7');
+  check(s.game?.name === 'BridgeGame', `7.7 reaches the flying bridge (${s.step})`);
+  if (s.game?.name === 'BridgeGame') {
+    const bridge = () =>
+      page.evaluate(() => {
+        const top = window.__sv.top();
+        const g = top.current?.game;
+        const d = top.debugState();
+        if (!g || g.constructor.name !== 'BridgeGame') return { done: true, minis: [...d.metrics.minis] };
+        const { s: b, cfg } = g;
+        const x = Math.sin(cfg.SWING_RATE * b.t) * cfg.SWING;
+        const lift = (1 + Math.sin(cfg.SWELL_RATE * b.t - Math.PI / 2)) / 2;
+        const near = cfg.OPENINGS.map((o, k) => ({ o, k })).sort((p, q) => Math.abs(p.o - x) - Math.abs(q.o - x))[0];
+        // Drop a little early: the key lands a frame or two later.
+        const good = lift >= cfg.CREST + 0.02 && near.k !== b.axe && Math.abs(x - near.o) < cfg.BITE_X * 0.5;
+        return { done: false, phase: b.phase, lock: b.lock, needle: b.needle, crossed: b.crossed, good, minis: [...d.metrics.minis] };
+      });
+    const drops = ['Space', 'Enter', 'KeyJ', 'KeyX', 'ArrowUp'];
+    let dropped = 0;
+    let bit = false;
+    let hauled = 0;
+    let b = await bridge();
+    for (let k = 0; k < 1500 && !b.done; k++) {
+      if (b.phase === 'drop' && b.good && b.lock <= 0) {
+        await page.keyboard.press(drops[dropped++ % drops.length]);
+      } else if (b.phase === 'hold') {
+        bit = true;
+        if (Math.abs(b.needle) > 0.12) {
+          await page.keyboard.press(b.needle > 0 ? 'ArrowLeft' : 'ArrowRight');
+          hauled++;
+        }
+      }
+      await wait(25);
+      b = await bridge();
+    }
+    check(bit, `a drop key lays the bridge on the tower (${dropped} drops)`);
+    check(hauled > 0, `the arrows haul her ropes (${hauled} hauls)`);
+    s = await state();
+    check(s.minis.includes('BridgeGame:won'), `everyone over with the keyboard only (${s.minis})`);
   }
   check(errors.length === 0, `no page errors (${errors.join(' | ') || 'none'})`);
   page.off('pageerror', onError);

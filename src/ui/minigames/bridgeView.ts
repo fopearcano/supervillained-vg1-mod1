@@ -1,0 +1,246 @@
+import { Container, Graphics, Sprite } from 'pixi.js';
+import { isLandscape } from '../../core/app/display';
+import { textures } from '../../core/assets';
+import { ensureCharacters } from '../../core/assets/build';
+import { CHARACTERS, textureName, type CharacterKey } from '../../core/assets/manifest';
+import { PixelText } from '../../core/render/text/pixelText';
+import { hex } from '../../core/util/color';
+import { C, frameRect } from '../widgets/retro';
+import { bridgeBar, bridgeSideways, type BridgeLayout, type Rect } from './sideways';
+
+/** The upright layout: the tower in the upper middle, the sea under it, the ship at the bottom. */
+export function bridgeUpright(w: number, h: number): BridgeLayout {
+  const openY = Math.round(h * 0.33);
+  const faceX0 = Math.round(w * 0.1);
+  const deckY = h - 62;
+  const mastTopY = deckY - 46;
+  return {
+    openY,
+    storeyTop: openY - 22,
+    faceX0,
+    faceX1: w - faceX0,
+    seaY: Math.round(h * 0.58),
+    cx: Math.round(w / 2),
+    deckY,
+    mastTopY,
+    lowY: mastTopY - 12,
+    ...bridgeBar(w, h),
+  };
+}
+
+export function bridgeLayout(w: number, h: number): BridgeLayout {
+  return isLandscape(w, h) ? bridgeSideways(w, h) : bridgeUpright(w, h);
+}
+
+/** What the view reads at the end of the game's update (story/minigames/bridge.ts BridgeGame). */
+export interface BridgeFrame {
+  w: number;
+  h: number;
+  /** The masonry palette: base, ink, light. */
+  wall: readonly string[];
+  skin: CharacterKey;
+  phase: 'drop' | 'hold';
+  /** The sea's clock (the waves). */
+  t: number;
+  /** The bridge's end: across the face (-1..1) and up with the swell (0..1). */
+  tipX: number;
+  lift: number;
+  atTower: boolean;
+  openings: readonly number[];
+  /** The opening the axe-man holds (drop), the one the bridge bit (hold). */
+  axe: number;
+  bit: number;
+  /** Seconds before the next drop (a miss shakes the bridge). */
+  lock: number;
+  needle: number;
+  band: number;
+  tear: number;
+  crossed: number;
+  crossers: number;
+  /** The man going over now, 0..1 of the way. */
+  crossing: number;
+  /** Mourtzouphlos's shout by his tents, and how long it still shows. */
+  shout: string;
+  shoutT: number;
+}
+
+const WOOD = 0x6a4a2a;
+const HIDE = 0xa08060;
+const HIDE_INK = 0x4a3018;
+const SEA = 0x1a3a5a;
+const SEA_LIGHT = 0x4a7aa0;
+const SKY = 0x5a6a8a;
+const SKY_LOW = 0x8a90a0;
+const PLANK = 0x8a6438;
+const PLANK_INK = 0x3a2410;
+const ROPE = 0xc8b088;
+const SCARLET = 0xc02828;
+
+/**
+ * 7.7's flying bridge: the tower (a wooden storey hung with hides over the masonry, its openings),
+ * the sea, the Bishop of Soissons' ship covered with timber and vine-cuttings, its bridge from the
+ * masthead to the tower, Zampanò at the ropes, the axe-man, the man going over, Mourtzouphlos's
+ * scarlet tents on his hillock behind, and the bar of three tap zones. Redrawn in full at the end
+ * of the game's update.
+ */
+export class BridgeView extends Container {
+  private readonly g = new Graphics();
+  private readonly front = new Graphics();
+  private readonly hero: Sprite;
+  private readonly axeman: Sprite;
+  private readonly crosser: Sprite;
+  private readonly emperor: Sprite;
+  private readonly shout = new PixelText('', { color: '#c070f0', shadow: '#000000', align: 'center' }).setOrigin(0.5, 1);
+  private readonly labels: [PixelText, PixelText, PixelText];
+
+  constructor(skin: string) {
+    super();
+    void ensureCharacters([skin, 'varangian', 'knight', 'bagnaskizEmperor']);
+    const sprite = (key: string, dir: 'N' | 'S') => {
+      const s = new Sprite(textures.get(textureName(key as 'zampano', 'idle', dir, 0)));
+      s.anchor.set(0.5, 0.9);
+      return s;
+    };
+    this.hero = sprite(skin, 'N');
+    this.axeman = sprite('varangian', 'S');
+    this.crosser = sprite('knight', 'N');
+    this.emperor = sprite('bagnaskizEmperor', 'S');
+    this.emperor.scale.set(0.5);
+    const label = () => new PixelText('', { color: C.white, shadow: '#000000' }).setOrigin(0.5);
+    this.labels = [label(), label(), label()];
+    this.addChild(this.g, this.emperor, this.axeman, this.front, this.crosser, this.hero, this.shout, ...this.labels);
+  }
+
+  draw(s: BridgeFrame): void {
+    const L = bridgeLayout(s.w, s.h);
+    const g = this.g;
+    const f = this.front;
+    g.clear();
+    f.clear();
+    const { w, h } = s;
+    // The sky, and Mourtzouphlos's hillock behind the tower with his scarlet tents.
+    g.rect(0, 0, w, L.seaY).fill(SKY);
+    g.rect(0, Math.round(L.storeyTop * 0.6), w, L.seaY).fill(SKY_LOW);
+    const hillX = Math.round(L.faceX1 - (L.faceX1 - L.faceX0) * 0.12);
+    g.ellipse(hillX, L.storeyTop + 4, Math.round(w * 0.2), 12).fill(0x4a5a30);
+    for (const dx of [-14, 8]) {
+      const x = hillX + dx;
+      const y = L.storeyTop - 4;
+      g.poly([x - 7, y, x, y - 10, x + 7, y]).fill(SCARLET);
+      g.rect(x - 1, y - 12, 1, 3).fill(0xe8c040);
+    }
+    this.emperor.position.set(hillX - 2, L.storeyTop - 3);
+    this.shout.visible = s.shoutT > 0;
+    if (this.shout.visible) {
+      this.shout.setText(s.shout);
+      this.shout.position.set(Math.min(w - 40, hillX), L.storeyTop - 18);
+    }
+    // The tower: the wooden storey hung with hides, its openings, the masonry down to the sea.
+    const [wallBase, wallInk, wallLight] = s.wall.map(hex);
+    const fw = L.faceX1 - L.faceX0;
+    g.rect(L.faceX0, L.storeyTop, fw, L.openY + 12 - L.storeyTop).fill(WOOD);
+    for (let x = L.faceX0 + 2; x < L.faceX1 - 8; x += 14) {
+      g.rect(x, L.storeyTop + 3, 11, 6).fill(HIDE);
+      g.rect(x, L.storeyTop + 9, 11, 1).fill(HIDE_INK);
+    }
+    g.rect(L.faceX0, L.storeyTop, fw, 2).fill(HIDE_INK);
+    for (let x = L.faceX0; x < L.faceX1; x += 10) g.rect(x, L.storeyTop - 5, 6, 5).fill(WOOD);
+    g.rect(L.faceX0, L.openY + 12, fw, L.seaY - L.openY - 12).fill(wallBase!);
+    for (let y = L.openY + 12, row = 0; y < L.seaY; y += 8, row++) {
+      g.rect(L.faceX0, y, fw, 1).fill(wallInk!);
+      for (let x = L.faceX0 + (row & 1) * 8; x < L.faceX1; x += 16) g.rect(x, y + 1, 1, 7).fill(wallInk!);
+      g.rect(L.faceX0, y + 1, fw, 1).fill({ color: wallLight!, alpha: 0.35 });
+    }
+    const ox = (o: number) => Math.round(L.cx + o * (fw / 2));
+    s.openings.forEach((o, k) => {
+      const x = ox(o);
+      g.rect(x - 8, L.openY - 9, 16, 18).fill(0x0e0a08);
+      frameRect(g, x - 9, L.openY - 10, 18, 20, k === s.bit ? hex(C.yellow) : HIDE_INK);
+    });
+    this.axeman.visible = s.phase === 'drop';
+    this.axeman.position.set(ox(s.openings[s.axe] ?? 0), L.openY + 9);
+    // The sea, never quiet.
+    g.rect(0, L.seaY, w, h - L.seaY).fill(SEA);
+    for (let y = L.seaY + 6, k = 0; y < h; y += 9, k++) {
+      const shift = Math.round(Math.sin(s.t * 1.3 + k) * 6);
+      for (let x = (k % 2) * 12 - 24 + shift; x < w; x += 24) g.rect(x, y, 10, 1).fill(SEA_LIGHT);
+    }
+    // The bridge's end: across the face, from the trough up to the openings.
+    let tx: number;
+    let ty: number;
+    if (s.phase === 'hold') {
+      tx = ox(s.openings[s.bit] ?? 0) + Math.round(s.needle * 12);
+      ty = L.openY + 6;
+    } else {
+      const shake = s.lock > 0 ? Math.round(Math.sin(s.t * 60) * 2 * Math.min(1, s.lock)) : 0;
+      tx = Math.round(L.cx + s.tipX * (fw / 2)) + shake;
+      ty = Math.round(L.lowY + (L.openY + 6 - L.lowY) * s.lift);
+    }
+    // The ship: the hull covered with timber and vine-cuttings, the mast, the bridge, its ropes.
+    const hullW = Math.round(w * 0.5);
+    f.poly([L.cx - hullW / 2, L.deckY, L.cx + hullW / 2, L.deckY, L.cx + hullW / 2 - 10, L.deckY + 16, L.cx - hullW / 2 + 10, L.deckY + 16]).fill(0x4a2e18);
+    f.rect(L.cx - hullW / 2, L.deckY - 3, hullW, 4).fill(0x5a6a2a);
+    for (let x = L.cx - hullW / 2 + 2; x < L.cx + hullW / 2 - 2; x += 5) f.rect(x, L.deckY - 4 + ((x >> 2) & 1), 3, 1).fill(0x3a4a1a);
+    f.rect(L.cx - 2, L.mastTopY - 14, 4, L.deckY - L.mastTopY + 14).fill(0x5a3a1c);
+    const bx = L.cx;
+    const by = L.mastTopY;
+    f.poly([bx - 6, by, bx + 6, by, tx + 4, ty, tx - 4, ty]).fill(PLANK).stroke({ width: 1, color: PLANK_INK });
+    for (let k = 1; k < 6; k++) {
+      const t = k / 6;
+      const x = bx + (tx - bx) * t;
+      const y = by + (ty - by) * t;
+      const half = 6 - 2 * t;
+      f.rect(Math.round(x - half), Math.round(y), Math.round(half * 2), 1).fill(PLANK_INK);
+    }
+    f.moveTo(L.cx, L.mastTopY - 14).lineTo(tx - 4, ty - 6).stroke({ width: 1, color: ROPE });
+    f.moveTo(L.cx, L.mastTopY - 14).lineTo(tx + 4, ty - 6).stroke({ width: 1, color: ROPE });
+    f.moveTo(tx, ty).lineTo(L.cx - 10, L.deckY - 10).stroke({ width: 1, color: ROPE, alpha: 0.8 });
+    if (s.phase === 'drop' && s.atTower) frameRect(f, tx - 6, ty - 3, 12, 6, hex(s.lock > 0 ? C.red : C.yellow));
+    // Zampanò at the ropes; the man going over.
+    this.hero.position.set(L.cx - 12, L.deckY + 2);
+    this.hero.texture = textures.get(textureName(s.skin, 'idle', 'N', 0));
+    this.crosser.visible = s.phase === 'hold';
+    if (this.crosser.visible) {
+      const k = Math.min(1, s.crossing);
+      this.crosser.position.set(Math.round(bx + (tx - bx) * k), Math.round(by + (ty - by) * k));
+      const frames = CHARACTERS.knight.anims.walk?.frames ?? 1;
+      this.crosser.texture = textures.get(textureName('knight', 'walk', 'N', Math.floor(s.t * 8) % frames));
+      this.crosser.scale.set(1 - 0.35 * k);
+    }
+    this.drawBar(s, L);
+  }
+
+  /** The bar: three zones (haul left, drop / the count and the ropes' needle, haul right). */
+  private drawBar(s: BridgeFrame, L: BridgeLayout): void {
+    const f = this.front;
+    for (const z of L.zones) {
+      f.rect(z.x, z.y, z.w, z.h).fill({ color: 0x000000, alpha: 0.55 });
+      frameRect(f, z.x, z.y, z.w, z.h, hex(C.yellow));
+    }
+    const mid = (z: Rect) => [Math.round(z.x + z.w / 2), Math.round(z.y + z.h / 2)] as const;
+    const [left, middle, right] = L.zones;
+    const hold = s.phase === 'hold';
+    this.labels[0].setText(hold ? '< HAUL' : 'DROP');
+    this.labels[2].setText(hold ? 'HAUL >' : 'DROP');
+    this.labels[0].position.set(...mid(left));
+    this.labels[2].position.set(...mid(right));
+    const [mx, my] = mid(middle);
+    if (!hold) {
+      this.labels[1].setText(`DROP  ${s.crossed}/${s.crossers}`);
+      this.labels[1].position.set(mx, my);
+      return;
+    }
+    this.labels[1].setText(`OVER ${s.crossed}/${s.crossers}`);
+    this.labels[1].position.set(mx, my - 4);
+    // The ropes' needle: the band the men go over in, the tear marks, the needle.
+    const gx = middle.x + 6;
+    const gw = middle.w - 12;
+    const gy = middle.y + middle.h - 7;
+    const at = (v: number) => Math.round(gx + gw / 2 + (v / 1.2) * (gw / 2));
+    f.rect(gx, gy, gw, 4).fill(0x3a1a1a);
+    f.rect(at(-s.band), gy, at(s.band) - at(-s.band), 4).fill(0x2a7a3a);
+    f.rect(at(-s.tear), gy - 1, 1, 6).fill(hex(C.red));
+    f.rect(at(s.tear), gy - 1, 1, 6).fill(hex(C.red));
+    f.rect(at(s.needle) - 1, gy - 2, 3, 8).fill(hex(C.yellow));
+  }
+}
