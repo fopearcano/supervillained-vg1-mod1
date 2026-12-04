@@ -319,7 +319,7 @@ class WalkStep implements Step {
    */
   private reset(ctx: StoryScene, fell = false): void {
     ctx.metrics.restarts++;
-    if (!(fell && (this.def.restartHere || DIFFICULTY.LEVELS[ctx.game.difficulty].FORGIVE_KNOCKDOWN))) {
+    if (!(fell && (this.def.restartHere || this.combat.forgivesKnockdown))) {
       ctx.player.setPosition(this.start0.x, this.start0.y);
       ctx.world!.snapCamera();
     }

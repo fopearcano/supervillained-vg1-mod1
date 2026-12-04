@@ -2324,6 +2324,69 @@ Green Zone (1.0) stays exactly as it is, and the cut-off becomes a way Jack figh
   autopilot's dodge picking a spot behind a wall (now only along clear ground: `clearWay`). It
   also noted the walk-past trade above, which stays.
 
+## OPTIONS > DIFFICULTY: SQUIRE, KNIGHT, CRUSADER (the owner)
+
+The owner asked for a difficulty selector in OPTIONS: SQUIRE for easy, KNIGHT for medium,
+CRUSADER for hard.
+
+- **Where**: the story's OPTIONS (`ui/screens/story/storyOptions.ts`), between SOUNDS and TEXT.
+  The Green Zone test edition has no such row, and the 1.0 walk ignores it: its lives on the
+  title are its difficulty. It is saved with the settings (`difficulty`; KNIGHT for a save
+  without it). `?difficulty=squire|knight|crusader` sets it for one visit without saving it
+  (`game.difficulty`, like `?world=`; the playtest's `--difficulty`). OPTIONS opens only from
+  the title, so a scene never changes level halfway. A fight, a sight-cone walk and a mini-game
+  each read the level when they start (a knockdown follows the level its fight started with).
+- **The row reads the level and what it means**: SQUIRE (EASY), KNIGHT (MEDIUM), CRUSADER (HARD).
+  "DIFFICULTY: CRUSADER" is 20 letters. That is wider than an OPTIONS button, and the pixel font
+  has no tighter spacing. Wider buttons would not fit two columns across a 4:3 tablet held
+  sideways.
+- **KNIGHT is the game as tuned**: every factor is 1 and nothing is added. Multiplying by 1 is
+  exact and no random draw was added, so the playtest and save baselines held byte for byte.
+  Only the captures that show the OPTIONS rows or the title's footer were recorded again.
+- **What changes** (`config/difficulty.ts`, SQUIRE / CRUSADER):
+
+  | Knob | SQUIRE | CRUSADER |
+  |---|---|---|
+  | A fight's hearts | +2 | −1, never below 3 |
+  | A foe's raised arm (`COMBAT.FOE.WINDUP`, 0.5 s; now per foe, `Foe.windupTime`, and the ring fills over it) | ×1.45 | ×0.75 |
+  | Foes' chase speed | ×0.85 | ×1.15 |
+  | Knocked down | up where he fell; the foes he routed stay routed | as at KNIGHT |
+  | The rhythm game's window | ×1.4 | ×0.7 |
+  | The time between falling things on the ladders | ×1.3 | ×0.8 |
+  | The water a stroke too soon puts in the boat | ×0.6 | ×1.5 |
+  | How fast a sight cone that sees him fills | ×0.6 | ×1.5 |
+
+- **What does not change**:
+  - The story: scenes, choices, Sentiment costs, Grace, Supervillained, endings, flags.
+  - Foe HP and damage: 5.3's Grace cost per blow and the tutorials count blows.
+  - The parry window and Jack's cut-off tempo.
+  - The errands' quotas: the texts count them ("THIRTY CROSSES", "FORTY LOADS").
+  - The 1.2 and 7.3 nerve walks: one scene each.
+  - The sight cones' range: a wider cone could catch a waiting leader in `followLeader` and loop
+    the autopilot.
+  - The autopilot's own constants.
+- **Measured** (`npm run playtest`, seed 1, choices "first"; restarts / hits taken over the
+  campaign):
+
+  | Autopilot | Level | Restarts | Hits | Notes |
+  |---|---|---|---|---|
+  | skill 0.7 | KNIGHT | 1 | 17 | |
+  | skill 0.7 | CRUSADER | 2 | 19 | |
+  | skill 0.7 | SQUIRE | 0 | 15 | |
+  | skill 0.4 | KNIGHT | 1 | 15 | |
+  | skill 0.4 | CRUSADER | 2 | 19 | loses 4.1's rhythm game (6 Sentiment less from then on) |
+
+  Every run won every sub-level, reached the KNIGHT ending and kept each level at 173 s of
+  action or more.
+- **The review** found that two scripts walked OPTIONS by counting rows: the lock's CONTROLS
+  capture and the menus smoke. Both now find a row by its label, and the smoke cycles DIFFICULTY
+  and checks `?difficulty=`. It also found:
+  - The walk read the level live at a knockdown, while the fight used the level it started with.
+    Both now use the fight's.
+  - With 12 rows, OPTIONS in an upright view 258 to 277 px tall (a short browser window) went into
+    two columns wider than the view. There the heading now makes way and the rows keep one column
+    (`ui/screens/optionsLayout.ts`). Every other view is laid out as before.
+
 ## The title's publisher line reads SUPERVOID.CODE (the owner)
 
 The owner renamed the title's publisher line from SUPERVOID EDITIONS to SUPERVOID.CODE

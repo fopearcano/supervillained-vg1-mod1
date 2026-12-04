@@ -3,6 +3,7 @@ import type { WorldLook } from '../../core/state/settings';
 import { Menu, type MenuItem } from '../widgets/menu';
 import { big, Overlay } from '../widgets/overlay';
 import { C } from '../widgets/retro';
+import { optionsPlace } from './optionsLayout';
 import { soundItems, type SoundActions } from './soundItems';
 
 /**
@@ -10,7 +11,7 @@ import { soundItems, type SoundActions } from './soundItems';
  * test edition adds none). A row whose label is a function is redrawn after its action.
  */
 export interface MoreOptions {
-  /** Under SOUND, MUSIC and SOUNDS (the story's TEXT speed). */
+  /** Under SOUND, MUSIC and SOUNDS (the story's DIFFICULTY and TEXT speed). */
   settings?: readonly MenuItem[];
   /** Under CONTROLS (LEVELS (REPLAY), WONDERS BOOK). */
   screens?: readonly MenuItem[];
@@ -38,7 +39,7 @@ export function worldLabel(look: WorldLook): string {
 
 /**
  * OPTIONS from the title: sound on/off, music and sounds levels, CONTROLS, ART, WORLD, LANDSCAPE; in the full
- * game also the story's text speed, replaying levels and the book (MoreOptions).
+ * game also the story's DIFFICULTY and text speed, replaying levels and the book (MoreOptions).
  */
 export class OptionsScene extends Overlay {
   private readonly heading = big('OPTIONS', C.yellow, 2);
@@ -99,11 +100,12 @@ export class OptionsScene extends Overlay {
   protected layout(): void {
     const { w, h } = this;
     // A third of the way down, raised on short screens so the last row (BACK) stays on screen;
-    // on the shortest, the rows close up (`room`: from the heading's floor to the bottom margin).
-    const room = h - 32 - 8;
-    const top = Math.max(32, Math.min(Math.round(h * 0.32), h - this.menu.heightWithin(room) - 8));
-    this.heading.position.set(Math.round(w / 2), Math.min(Math.round(h * 0.22), top - 24));
-    this.menu.layout(w / 2, top, room);
+    // on the shortest, the rows close up, and the heading makes way when columns would not fit
+    // across (optionsPlace).
+    const p = optionsPlace(w, h, (room) => this.menu.widthWithin(room), (room) => this.menu.heightWithin(room));
+    this.heading.visible = p.headingY !== null;
+    if (p.headingY !== null) this.heading.position.set(Math.round(w / 2), p.headingY);
+    this.menu.layout(w / 2, p.top, p.room);
   }
 
   /** Android Back: BACK to the title. */

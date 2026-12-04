@@ -101,8 +101,10 @@ export const CAPTURES = [
       await h.step(60);
       if ((await top(h)) !== 'OptionsScene') throw new Error(`OPTIONS did not open (${await top(h)})`);
       await h.shot('options');
-      // SOUND, MUSIC, SOUNDS, TEXT, CONTROLS.
-      for (let k = 0; k < 4; k++) await press(h, 'down', 6);
+      // Down to CONTROLS, found by its label (SOUND, MUSIC, SOUNDS, the story's DIFFICULTY and TEXT, CONTROLS).
+      const toControls = await h.ev(() => window.__sv.top().menu.rows.findIndex((r) => r.text.content.map((t) => t.text).join('') === 'CONTROLS'));
+      if (toControls < 0) throw new Error('OPTIONS has no CONTROLS row');
+      for (let k = 0; k < toControls; k++) await press(h, 'down', 6);
       await press(h, 'confirm', 60);
       if ((await top(h)) !== 'ControlsScene') throw new Error(`CONTROLS did not open (${await top(h)})`);
       await h.shot('controls');

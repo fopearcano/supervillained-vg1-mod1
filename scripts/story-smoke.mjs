@@ -276,6 +276,15 @@ async function menuChecks(page) {
       await wait(90);
     }
   };
+  /** OPTIONS: how many rows down the row whose label starts with `start` is (found by label, not by count). */
+  const optionRow = async (start, p = page) => {
+    const k = await p.evaluate((s) => window.__sv.top().menu.rows.findIndex((r) => r.text.content.map((t) => t.text).join('').startsWith(s)), start);
+    if (k < 0) throw new Error(`OPTIONS has no ${start} row`);
+    return k;
+  };
+  /** OPTIONS: the label of the row that starts with `start` (null if none). */
+  const optionLabel = (start, p = page) =>
+    p.evaluate((s) => window.__sv.top().menu?.rows.map((r) => r.text.content.map((t) => t.text).join('')).find((l) => l.startsWith(s)) ?? null, start);
   const loopRunning = async () => {
     const t0 = await page.evaluate(() => window.__sv.game.time);
     await wait(300);
@@ -393,7 +402,7 @@ async function menuChecks(page) {
   // Over the title: OPTIONS, CONTROLS, CONFIRM close with Back.
   await page.evaluate(() => window.__sv.top().actions.options());
   await wait(500);
-  await press('ArrowDown', 4); // SOUND, MUSIC, SOUNDS, TEXT, CONTROLS
+  await press('ArrowDown', await optionRow('CONTROLS'));
   await page.keyboard.press('Enter');
   await wait(400);
   check((await top()) === 'ControlsScene', 'OPTIONS > CONTROLS opens');
@@ -443,13 +452,41 @@ async function menuChecks(page) {
   await wait(300);
   await page.evaluate(() => window.__sv.game.updateSettings((st) => ((st.music = 0.7), (st.sounds = 0.7))));
 
+  // OPTIONS > DIFFICULTY (the story's row, read as SQUIRE (EASY), KNIGHT (MEDIUM), CRUSADER (HARD)):
+  // from KNIGHT, CRUSADER, SQUIRE and KNIGHT again in turn, each saved and the game's level with it.
+  const difficultyNow = () =>
+    page.evaluate(() => ({
+      row: window.__sv.top().menu?.rows.map((r) => r.text.content.map((s) => s.text).join('')).find((l) => /^(SQUIRE|KNIGHT|CRUSADER) \(/.test(l)) ?? null,
+      saved: JSON.parse(localStorage.getItem('supervillained:settings') ?? 'null')?.difficulty ?? null,
+      game: window.__sv.game.difficulty,
+    }));
+  await page.evaluate(() => window.__sv.top().actions.options());
+  await wait(500);
+  const difficultyBefore = await difficultyNow();
+  await press('ArrowDown', await optionRow(difficultyBefore.row ?? 'DIFFICULTY'));
+  const difficulties = [];
+  for (let k = 0; k < 3; k++) {
+    await press('Enter');
+    await wait(200);
+    difficulties.push(await difficultyNow());
+  }
+  check(
+    difficultyBefore.row === 'KNIGHT (MEDIUM)' &&
+      difficultyBefore.game === 'knight' &&
+      difficulties.map((d) => `${d.row}|${d.saved}|${d.game}`).join(' ') ===
+        'CRUSADER (HARD)|crusader|crusader SQUIRE (EASY)|squire|squire KNIGHT (MEDIUM)|knight|knight',
+    `OPTIONS > DIFFICULTY cycles CRUSADER, SQUIRE, KNIGHT and saves each (${JSON.stringify([difficultyBefore, ...difficulties])})`,
+  );
+  await press('Escape');
+  await wait(300);
+
   // OPTIONS > ART (a temporary test option): NEW (TEST) decodes the vibrant environment bank and
   // saves the choice; leaving OPTIONS rebuilds the title, whose Green Zone backdrop is drawn in
   // the bank; a fresh start uses the saved choice, and ?art= starts a visit with another bank
   // (shown on the row); CURRENT goes back.
   const artNow = () =>
     page.evaluate(() => ({
-      row: window.__sv.top().menu?.rows[7]?.text.content.map((s) => s.text).join('') ?? null,
+      row: window.__sv.top().menu?.rows.map((r) => r.text.content.map((s) => s.text).join('')).find((l) => l.startsWith('ART:')) ?? null,
       saved: JSON.parse(localStorage.getItem('supervillained:settings') ?? 'null')?.newArt,
       bank: window.__sv.art().bank,
       zones: window.__sv.art().loadedZones.length,
@@ -459,7 +496,7 @@ async function menuChecks(page) {
   const toggleArtAndLeave = async (bank) => {
     await page.evaluate(() => window.__sv.top().actions.options());
     await wait(500);
-    await press('ArrowDown', 7); // SOUND, MUSIC, SOUNDS, TEXT, CONTROLS, LEVELS, BOOK, ART
+    await press('ArrowDown', await optionRow('ART:'));
     await press('Enter');
     await bankIs(bank);
     const state = await artNow();
@@ -492,12 +529,28 @@ async function menuChecks(page) {
     await p.waitForFunction(() => window.__sv?.top()?.constructor.name === 'TitleScene', null, { timeout: 30000 });
     await p.evaluate(() => window.__sv.top().actions.options());
     await wait(500);
-    const seen = await p.evaluate(() => ({ bank: window.__sv.art().bank, row: window.__sv.top().menu.rows[7].text.content.map((s) => s.text).join('') }));
+    const seen = { bank: await p.evaluate(() => window.__sv.art().bank), row: await optionLabel('ART:', p) };
     await p.close();
     return seen;
   };
   const restarted = await startWith('');
   const overridden = await startWith('?art=current');
+  // ?difficulty= plays one visit at another level, shown on the row, and saves nothing.
+  const hard = await second.newPage();
+  await hard.goto(`http://127.0.0.1:${PORT}/?difficulty=crusader`);
+  await hard.waitForFunction(() => window.__sv?.top()?.constructor.name === 'TitleScene', null, { timeout: 30000 });
+  await hard.evaluate(() => window.__sv.top().actions.options());
+  await wait(500);
+  const hardVisit = {
+    game: await hard.evaluate(() => window.__sv.game.difficulty),
+    row: await optionLabel('CRUSADER', hard),
+    saved: await hard.evaluate(() => JSON.parse(localStorage.getItem('supervillained:settings') ?? 'null')?.difficulty ?? null),
+  };
+  await hard.close();
+  check(
+    hardVisit.game === 'crusader' && hardVisit.row === 'CRUSADER (HARD)' && hardVisit.saved === 'knight',
+    `?difficulty=crusader plays one visit at CRUSADER, shown on the row, without saving it (${JSON.stringify(hardVisit)})`,
+  );
   await second.close();
   check(restarted.bank === 'new' && restarted.row === 'ART: NEW (TEST)', `the saved ART choice is used at the next start (${JSON.stringify(restarted)})`);
   check(overridden.bank === 'current' && overridden.row === 'ART: CURRENT', `?art=current starts a visit in the current art, and the row says so (${JSON.stringify(overridden)})`);
@@ -511,7 +564,7 @@ async function menuChecks(page) {
   // title's park) is bent at once, nothing is built again; ?world= picks a look for one visit.
   const worldNow = () =>
     page.evaluate(() => ({
-      row: window.__sv.top().menu?.rows[8]?.text.content.map((s) => s.text).join('') ?? null,
+      row: window.__sv.top().menu?.rows.map((r) => r.text.content.map((s) => s.text).join('')).find((l) => l.startsWith('WORLD:')) ?? null,
       saved: JSON.parse(localStorage.getItem('supervillained:settings') ?? 'null')?.world,
       ...window.__sv.world(),
     }));
@@ -520,7 +573,7 @@ async function menuChecks(page) {
   await page.evaluate(() => {
     window.__backdrop = window.__sv.flow.current;
   });
-  await press('ArrowDown', 8); // ... ART, WORLD
+  await press('ArrowDown', await optionRow('WORLD:'));
   const worlds = [];
   for (let k = 0; k < 3; k++) {
     await press('Enter');

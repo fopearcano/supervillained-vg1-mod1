@@ -311,14 +311,15 @@ Scripts reach it through `__sv.scene()` or `__sv.flow.current`.
 | texts `'TAP TO START'` and `'PRESS SPACE'` | smoke:362, 479 | overlays.ts:430 |
 | texts `'MUSIC: 100%'` and `'SOUNDS: OFF'` | smoke:229 | overlays.ts:484-485; core/settings.ts:23-25 |
 | texts `'ART: NEW (TEST)'` and `'ART: CURRENT'` | smoke:271, 290-294 | overlays.ts:747 |
-| texts `'WORLD: FLAT'`, `'WORLD: CURVED'` and `'WORLD: GLOBE'`, the ninth OPTIONS row of the full game (after ART), the sixth of the edition (added with OPTIONS > WORLD) | smoke:466-490; greenzone-smoke (its OPTIONS list) | ui/screens/optionsScene.ts (`worldLabel`) |
+| texts `'WORLD: FLAT'`, `'WORLD: CURVED'` and `'WORLD: GLOBE'`, the tenth OPTIONS row of the full game (after ART; found by label since OPTIONS > DIFFICULTY), the sixth of the edition (added with OPTIONS > WORLD) | smoke: menuChecks (`optionRow('WORLD:')`); greenzone-smoke (its OPTIONS list) | ui/screens/optionsScene.ts (`worldLabel`) |
+| texts `'SQUIRE (EASY)'`, `'KNIGHT (MEDIUM)'` and `'CRUSADER (HARD)'`, the DIFFICULTY row (the full game only, between SOUNDS and TEXT) | smoke: menuChecks (`difficultyNow`) | ui/screens/story/storyOptions.ts (`DIFFICULTY_LABELS`) |
 | the row label `'CONTROLS'` | screens:448 | overlays.ts:743 |
 | the band's voices (matched by /COMING/ or /READY/) and `'NOW!'` | screens:722; captures:273; smoke:584 | levels/level1.ts:241-244 |
 | `'THOSE OF THE WEST'` (a 7.1 line) | screens:320 | campaign/chapters/ch7.ts:68 |
 | ending ids `knight` and `alpha` (the report prints them uppercase) | playtest:31, 125 | campaign/state.ts:175-177 |
 | sound names `glitch` and `siren` | smoke:156, 217, 222 | fx/sounds.ts:52; fx/audioFiles.ts:45 |
 | title menu order: NEW GAME, CONTINUE, COUCH, OPTIONS, GLOSSARY, QUIT. CONTINUE is selected when a story is saved; otherwise NEW GAME is | screens:179-184; captures:299 | overlays.ts:138-152 |
-| OPTIONS order: SOUND, MUSIC, SOUNDS, TEXT, CONTROLS, LEVELS (REPLAY), WONDERS BOOK, ART, BACK | smoke:184, 198-200, 240, 250, 283; captures:104-106 | overlays.ts:732-754 |
+| OPTIONS order (the full game): SOUND, MUSIC, SOUNDS, DIFFICULTY, TEXT, CONTROLS, LEVELS (REPLAY), WONDERS BOOK, ART, WORLD, LANDSCAPE, BACK. The scripts find CONTROLS, ART and WORLD by label, not by count | smoke: menuChecks (`optionRow`, `optionLabel`); captures: `options` (CONTROLS by label) | ui/screens/optionsScene.ts; ui/screens/story/storyOptions.ts |
 | walk pause order: RESUME, RESTART, SKIP SCENE (only while the walk is the story's 1.0, and while `DEV.SKIP_SCENE`), SOUND, MUSIC, SOUNDS, CONTROLS, QUIT TO TITLE; its rows read through `PauseScene.menu` **private** | smoke: menuChecks (`ArrowDown` to QUIT TO TITLE), progressChecks `GZ_PAUSE_ROWS`, `GZ_PAUSE`, controlsChecks (CONTROLS found by its label) | ui/screens/pauseScene.ts; config/dev.ts |
 | story pause order: RESUME, RESTART SCENE, SKIP SCENE (while `DEV.SKIP_SCENE`), WONDERS BOOK, SOUND, TEXT, CONTROLS, QUIT TO TITLE; its rows read through `StoryPauseScene.menu` **private** | smoke: progressChecks `PAUSE`, `PAUSE_ROWS`; screens:207-212 | ui/screens/story/storyPauseScene.ts; config/dev.ts |
 | story menu: CONTINUE (once something is played), then the levels | smoke:301, 311; screens:190-195 | story/screens.ts:102 |

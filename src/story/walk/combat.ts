@@ -97,6 +97,14 @@ export class Combat {
     return this.def !== null;
   }
 
+  /**
+   * Knocked down at SQUIRE (DifficultyLevel.FORGIVE_KNOCKDOWN), as the fight started: the walk
+   * reads it here so one knockdown follows one level (WalkStep.reset).
+   */
+  get forgivesKnockdown(): boolean {
+    return this.level.FORGIVE_KNOCKDOWN;
+  }
+
   /** How many routed foes finish the fight. */
   get need(): number {
     return this.def ? Math.min(this.def.rout ?? this.foes.length, this.foes.length) : 0;
