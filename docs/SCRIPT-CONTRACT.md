@@ -132,13 +132,14 @@ Notes. Scripts read a step's kind as `debugState().step`, which is `current.cons
 
 | Member | Scripts | Defined |
 |---|---|---|
-| `current` **private** (the running step, null between steps) | playtest:70, 73; smoke:440, 707, 795; captures:51; screens:372, 391 | 65 |
+| `current` **private** (the running step, null between steps) | playtest:70, 73; smoke:440, 707, 795; captures:51; screens:372, 391; screens `cutoff` | 65 |
 | `controlsWanted` **private** | playtest:72; captures:402 | 316; written only by `setControls` (297) |
 | `debugState()`: `sub`, `finished`, `time`, `metrics` (`choices`, `minis`), `step`, `queue`, `player` (`gx`, `gy`), `meters` | playtest:72-80; smoke:447, 461-466, 698, 793-802, 914-931; captures:39, 346; screens:71, 79, 96, 130-131 | 517-529 |
 | `debugSkip()` | smoke:449, 700, 814, 931; captures:42, 348, 432; screens:82, 132, 321, 488; envshots:87-89 | 512-514 |
 | `marker(m)` returns `{ x, y }` (throws on a missing marker) | smoke:737; captures:60; screens:90, 124 | 211-223 |
-| `player` (getter): `setPosition` (entities/entity.ts:33), `animator.key` (entity.ts:76), `gx`, `gy` | smoke:738; captures:61; screens:125, 344, 429, 436 | 253 |
-| `world.snapCamera()` | screens:345, 430 | 59; world/world.ts:140 |
+| `player` (getter): `setPosition` (entities/entity.ts:33), `animator.key` (entity.ts:76), `gx`, `gy` | smoke:738; captures:61; screens:125, 344, 429, 436; screens `cutoff` | 253 |
+| `world.snapCamera()` | screens:345, 430; screens `cutoff` | 59; world/world.ts:140 |
+| `world.map.isWalkable(i, j)`, `world.map.circleBlocked(x, y, r)` (systems/world/map.ts) | screens `cutoff` (where to stand near Jack, where to step out of his lane) | systems/world/map.ts |
 | `mapKey` | envshots:84 | 60 |
 | `dialogue.root` (envshots sets `visible` to false) | envshots:98 | 51; story/ui.ts:69 |
 | `dialogue.full` **private** (the line being typed) | screens:319 | story/ui.ts:81 |

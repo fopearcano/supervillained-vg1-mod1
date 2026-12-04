@@ -2259,13 +2259,17 @@ Green Zone (1.0) stays exactly as it is, and the cut-off becomes a way Jack figh
 - **The move** (`systems/combat/cutOff.ts`, pure and tested; numbers in `COMBAT.CUT_OFF`): between
   2.4 tiles (just out of a bark's 2.3) and 4.5 from Zampanò, after 0.8 s at the start of a fight
   and 2.8 s between two, Jack stops, shouts, and a red lane fills on the ground for 0.9 s from his
-  feet through where Zampanò will be at the end of it (his velocity × 0.9 s, at most 3 tiles
-  ahead; straight at him if that way is blocked), on 2.5 tiles past it unless a wall or water
+  feet through the place where they would meet if Zampanò kept going (the run-up and then the run
+  to that place, worked out twice from the last guess, at most 4.5 tiles ahead of him; straight at
+  him if that way is blocked or he stands still), on 2.5 tiles past it unless a wall or water
   stops it sooner (no lane if it cannot reach 0.6 past him). Then he dashes down it at 8.5
   tiles/s, faster than Zampanò runs (7.5), so stepping aside beats outrunning. Within 0.6 tiles
-  during the run, once: the shield facing him breaks the run (stagger 1.1 s, an opening, as a
-  blocked swing), otherwise a heart and a shove off the lane to the side he stood on (the same
-  `hurt` as a swing: invulnerability, knocked down at 0). A run that never reached him leaves him
+  during the run and not behind Jack's back (no more than his body, 0.3, behind him along the
+  lane: what is drawn is what hits), once: the shield facing him breaks the run (stagger 1.1 s, an
+  opening, as a blocked swing), otherwise a heart and a shove off the lane to the side he stood on
+  (the same `hurt` as a swing: knocked down at 0, "KEEP OUT OF THE RED LANE" on the card). Still
+  invulnerable from an earlier blow, the run passes through him and can still reach him later in
+  the same run. A run that never reached him leaves him
   winded 1.6 s (the delivered `tired` action, a yellow ring): open to the sword even where foes
   parry (`isOpen`). A bark or a blow in the run-up or the run stops it. Closer than 2.4 he
   swings like any foe; the run-up never starts over a swing or a stagger, nor while he is going
@@ -2277,11 +2281,20 @@ Green Zone (1.0) stays exactly as it is, and the cut-off becomes a way Jack figh
 - **Fights without it are unchanged**: the swing code is the same code path (the shared `hurt`
   helper takes the same arguments), the draw order is the same, no new `Math.random`, and the
   autopilot draws from its seeded `random()` only when it stands in a cut-off's lane. Behind the
-  shield he turns first to a foe cutting down a lane he stands in, then to the nearest as before.
+  shield he turns to a foe cutting down a lane he stands in (within 0.3 of it, `GUARD_MARGIN`, a
+  run that has not reached him yet), unless another foe's swing ring is filling within reach: the
+  swing is the nearer blow, and he faces the nearest as before.
 - **The autopilot** sees a lane it stands in with the swing's chance (`GUARD_REACT` × skill): a
   knight raises the shield, otherwise it steps 1.8 tiles out to the side it is on (the other side
   if that is blocked).
 - **Drawn** in the decal layer like the swing's ring (`FoeRings.drawLane`): the lane outlined,
   its fill running from his feet as the run-up goes, chevrons pointing the way, brighter during
   the dash; the curved world bends it with the ground. `npm run screens -- cutoff` (4.1, flat
-  and curved; `SV_LANDSCAPE=1` sideways) shows the run-up, the dash and Jack winded.
+  and curved; `SV_LANDSCAPE=1` sideways) shows the run-up, the dash and Jack winded. A first
+  notice says once per walk "HE CUTS ACROSS: KEEP OUT OF THE RED LANE" (", OR RAISE THE SHIELD" in
+  the knight's costume).
+- **An adversarial review** found that the shove and the autopilot's dodge read Zampanò's place on
+  screen (an Entity's `x`, `y`) as grid numbers: `laneSide` and `inLane` now take grid numbers
+  only. It also led to the meeting-point aim (a 3-tile lead aimed behind a running Zampanò), the
+  contact only in front of Jack, the swing first behind the shield, and the numbers moved to
+  config (`LANE_STEP`, `STALL_GRACE`, `GUARD_MARGIN`).

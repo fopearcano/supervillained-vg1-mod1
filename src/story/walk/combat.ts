@@ -4,7 +4,7 @@ import type { Actor, Behavior, Point } from '../../entities/actor';
 import { dirFromGridVector, dirToGridVector, gridToScreen } from '../../core/math/projection';
 import { CombatMarkers } from '../../entities/markers/combatMarkers';
 import { damageFoe, inArc, isOpen, newFoe, shieldBlocks, staggerFoe, stepFoe, type Foe } from '../../systems/combat';
-import { cutOffLane, inLane, laneSide, newRush, rushContact, stepRush, type Rush } from '../../systems/combat/cutOff';
+import { cutOffLane, inLane, laneDir, laneSide, newRush, rushContact, stepRush, type Rush } from '../../systems/combat/cutOff';
 import { C } from '../../ui/widgets/retro';
 import { call } from '../steps/control';
 import { card } from '../steps/card';
@@ -311,8 +311,8 @@ export class Combat {
     p.guarding = this.guarding;
     if (this.guarding) {
       // Behind the shield he turns to the nearest threat (the shield faces it): first a foe
-      // cutting down a lane he stands in.
-      const rusher = this.incomingRusher(ctx);
+      // cutting down a lane he stands in, unless a swing beside him comes down sooner.
+      const rusher = this.swingComing(ctx) ? null : this.incomingRusher(ctx);
       if (rusher) p.face(dirFromGridVector(rusher.gx - p.gx, rusher.gy - p.gy, p.facing));
       else this.faceNearest(ctx, 2.6);
       if (!this.wasGuarding) {
@@ -373,9 +373,10 @@ export class Combat {
 
   /**
    * A blow reaches him (unless he has just been hit): a heart less, pushed along (dx, dy).
-   * True when that was the last heart (knocked down: the fight's step stops here).
+   * True when that was the last heart (knocked down: the fight's step stops here; `knocked` is
+   * the card's second line unless the fight has its own).
    */
-  private hurt(ctx: StoryScene, dx: number, dy: number, knock: number): boolean {
+  private hurt(ctx: StoryScene, dx: number, dy: number, knock: number, knocked = 'UP AGAIN. RAISE THE SHIELD WHEN THE RING FILLS.'): boolean {
     if (this.invuln > 0) return false;
     const p = ctx.player;
     this.health = Math.max(0, this.health - 1);
@@ -389,7 +390,7 @@ export class Combat {
     if (this.health > 0) return false;
     // The walk's reset (onKnockedDown) counts the restart: counted once, not twice.
     ctx.interrupt([
-      card('KNOCKED DOWN', this.def!.knockedText ?? 'UP AGAIN. RAISE THE SHIELD WHEN THE RING FILLS.', { color: C.red, seconds: 1.8 }),
+      card('KNOCKED DOWN', this.def!.knockedText ?? knocked, { color: C.red, seconds: 1.8 }),
       call(() => this.onKnockedDown?.()),
     ]);
     return true;
@@ -429,7 +430,7 @@ export class Combat {
         if (lines?.length) ctx.say(lines[this.cutOffLine++ % lines.length]!, { x: a.gx, y: a.gy }, C.orange);
         if (!this.told.has('cutoff')) {
           this.told.add('cutoff');
-          ctx.notice(ctx.knighted ? 'HE CUTS ACROSS: STEP OUT OF THE RED LANE, OR RAISE THE SHIELD' : 'HE CUTS ACROSS: STEP OUT OF THE RED LANE', '#9ad8ff');
+          ctx.notice(ctx.knighted ? 'HE CUTS ACROSS: KEEP OUT OF THE RED LANE, OR RAISE THE SHIELD' : 'HE CUTS ACROSS: KEEP OUT OF THE RED LANE', '#9ad8ff');
         }
         break;
       }
@@ -448,9 +449,14 @@ export class Combat {
         this.chase(s);
         break;
     }
-    if (!rushContact(r, d)) return false;
+    if (r.phase !== 'run' || r.landed) return false;
     const face = dirToGridVector(p.facing);
-    if (this.guarding && shieldBlocks(p.gx, p.gy, face.x, face.y, a.gx, a.gy)) {
+    const blocks = this.guarding && shieldBlocks(p.gx, p.gy, face.x, face.y, a.gx, a.gy);
+    // Just hit (invulnerable): the run goes through him as through air, and can still end in a miss.
+    if (!blocks && this.invuln > 0) return false;
+    const u = laneDir(r.lane);
+    if (!rushContact(r, d, (p.gx - a.gx) * u.x + (p.gy - a.gy) * u.y)) return false;
+    if (blocks) {
       // The run breaks on the shield: he reels back, open.
       ctx.game.audio.play('clang');
       staggerFoe(f, CO.BLOCK_STUN);
@@ -461,8 +467,14 @@ export class Combat {
       return false;
     }
     // Run down: shoved off the lane, to the side he stood on.
-    const side = laneSide(r.lane, p);
-    return this.hurt(ctx, side.x, side.y, CO.SHOVE);
+    const side = laneSide(r.lane, p.gx, p.gy);
+    return this.hurt(ctx, side.x, side.y, CO.SHOVE, ctx.knighted ? 'UP AGAIN. KEEP OUT OF THE RED LANE, OR RAISE THE SHIELD.' : 'UP AGAIN. KEEP OUT OF THE RED LANE.');
+  }
+
+  /** A foe beside him (within FOE.REACH) has a swing coming down. */
+  private swingComing(ctx: StoryScene): boolean {
+    const p = ctx.player;
+    return this.foes.some((a) => a.foe && !a.foe.routed && a.foe.windup > 0 && Math.hypot(a.gx - p.gx, a.gy - p.gy) <= COMBAT.FOE.REACH);
   }
 
   /** A cutting foe in his run-up or his run whose lane Zampanò stands in (the shield turns to him). */
@@ -472,7 +484,7 @@ export class Combat {
     let bd = Infinity;
     for (const a of this.foes) {
       const r = a.foe?.rush;
-      if (!r || a.foe!.routed || !inLane(r, { x: p.gx, y: p.gy }, COMBAT.CUT_OFF.PILOT_MARGIN)) continue;
+      if (!r || a.foe!.routed || r.landed || !inLane(r, p.gx, p.gy, COMBAT.CUT_OFF.GUARD_MARGIN)) continue;
       const d = Math.hypot(a.gx - p.gx, a.gy - p.gy);
       if (d < bd) [best, bd] = [a, d];
     }

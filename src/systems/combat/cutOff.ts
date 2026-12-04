@@ -6,8 +6,8 @@ import type { Foe } from './index';
 /**
  * Jack's cut-off, pure (tests/cutOff.test.ts): a foe marked `cutOff` in a story fight
  * (story/walk/combat.ts) does not only close in and swing. Between CUT_OFF.MIN and MAX tiles
- * from Zampanò he stops, a lane fills on the ground from his feet across where Zampanò is going,
- * and he dashes down it: Jack blocking the gate (1.2), "NOT THIS WAY, SIGNOR!" (1.3), in arms.
+ * from Zampanò he stops, a lane fills on the ground from his feet across the place where they
+ * would meet if Zampanò kept going, and he dashes down it: Jack blocking the gate (1.2), "NOT THIS WAY, SIGNOR!" (1.3), in arms.
  * Out of the lane he misses and stands winded (an opening); in it, one blow per run unless the
  * shield faces him (the run breaks on it). A bark or a blow during the run-up stops it.
  * Numbers in COMBAT.CUT_OFF (config/combat.ts).
@@ -61,10 +61,9 @@ export function laneThrough(map: GameMap, from: Point, aim: Point): Lane | null 
   if (d < 1e-3) return null;
   const ux = dx / d;
   const uy = dy / d;
-  const STEP = 0.25;
   const full = d + C.OVERSHOOT;
   let clear = 0;
-  for (let s = STEP; s <= full + 1e-9; s += STEP) {
+  for (let s = C.LANE_STEP; s <= full + 1e-9; s += C.LANE_STEP) {
     if (!clearAt(map, from.x + ux * s, from.y + uy * s, C.BODY)) break;
     clear = s;
   }
@@ -73,21 +72,23 @@ export function laneThrough(map: GameMap, from: Point, aim: Point): Lane | null 
 }
 
 /**
- * Where he cuts across: through the point Zampanò (at `p`, moving at `vel` tiles/s) will reach
- * when the run-up is over, at most LEAD tiles ahead of him; if that way is blocked, straight at
- * him. Null if neither lane is clear.
+ * Where he cuts across: through the place where Zampanò (at `p`, moving at `vel` tiles/s), going
+ * on as he goes, would be when the run reaches him: the run-up, then the run to that place (worked
+ * out twice, each time from the last guess), at most LEAD tiles ahead of him. If that way is
+ * blocked, or he stands still, straight at him. Null if neither lane is clear.
  */
 export function cutOffLane(map: GameMap, from: Point, p: Point, vel: Point): Lane | null {
   const C = COMBAT.CUT_OFF;
-  let lx = vel.x * C.WINDUP;
-  let ly = vel.y * C.WINDUP;
-  const ll = Math.hypot(lx, ly);
-  if (ll > C.LEAD) {
-    lx *= C.LEAD / ll;
-    ly *= C.LEAD / ll;
-  }
-  if (ll > 1e-3) {
-    const lane = laneThrough(map, from, { x: p.x + lx, y: p.y + ly });
+  const speed = Math.hypot(vel.x, vel.y);
+  if (speed > 1e-3) {
+    let t = C.WINDUP;
+    let aim: Point = p;
+    for (let k = 0; k < 2; k++) {
+      const lead = Math.min(C.LEAD, speed * t);
+      aim = { x: p.x + (vel.x / speed) * lead, y: p.y + (vel.y / speed) * lead };
+      t = C.WINDUP + Math.hypot(aim.x - from.x, aim.y - from.y) / C.SPEED;
+    }
+    const lane = laneThrough(map, from, aim);
     if (lane) return lane;
   }
   return laneThrough(map, from, p);
@@ -111,14 +112,15 @@ export function laneDir(l: Lane): { x: number; y: number; length: number } {
 }
 
 /**
- * Which side of the lane p is on, as a unit vector across it (the way a run that reaches him
- * shoves him, and the way out of it). Exactly on the line: the lane's left.
+ * Which side of the lane the grid point (gx, gy) is on, as a unit vector across it (the way a run
+ * that reaches him shoves him, and the way out of it). Exactly on the line: the lane's left.
+ * Grid numbers, not a point: an Entity's own x and y are its place on screen.
  */
-export function laneSide(l: Lane, p: Point): Point {
+export function laneSide(l: Lane, gx: number, gy: number): Point {
   const u = laneDir(l);
   const nx = -u.y;
   const ny = u.x;
-  const s = (p.x - l.from.x) * nx + (p.y - l.from.y) * ny;
+  const s = (gx - l.from.x) * nx + (gy - l.from.y) * ny;
   return s < 0 ? { x: -nx, y: -ny } : { x: nx, y: ny };
 }
 
@@ -191,7 +193,7 @@ export function stepRush(r: Rush, f: Foe, s: RushInput): RushEvent {
   }
   // The run: on until the lane's end, a wall (a step that makes no way), or out of time.
   r.ran += s.dt;
-  const stalled = r.ran > 3 * s.dt && s.moved < C.STALL * C.SPEED * s.dt;
+  const stalled = r.ran > C.STALL_GRACE && s.moved < C.STALL * C.SPEED * s.dt;
   if (!s.arrived && !stalled && r.t > 0) return 'none';
   if (r.landed) {
     r.phase = 'ready';
@@ -203,15 +205,20 @@ export function stepRush(r: Rush, f: Foe, s: RushInput): RushEvent {
   return 'missed';
 }
 
-/** During the run, within CONTACT of him: true once per run (the caller blocks it or takes the blow). */
-export function rushContact(r: Rush, dist: number): boolean {
-  if (r.phase !== 'run' || r.landed || dist > COMBAT.CUT_OFF.CONTACT) return false;
+/**
+ * During the run, within CONTACT of him and not behind the runner's back (`ahead`: Zampanò's
+ * distance in front of the runner along the lane, negative behind; more than BODY behind is out
+ * of the drawn lane): true once per run (the caller blocks it or takes the blow).
+ */
+export function rushContact(r: Rush, dist: number, ahead: number): boolean {
+  const C = COMBAT.CUT_OFF;
+  if (r.phase !== 'run' || r.landed || dist > C.CONTACT || ahead < -C.BODY) return false;
   r.landed = true;
   return true;
 }
 
-/** Is p in the lane of a run-up or a run (within CONTACT + margin of it)? */
-export function inLane(r: Rush, p: Point, margin = 0): boolean {
+/** Is the grid point (gx, gy) in the lane of a run-up or a run (within CONTACT + margin of it)? */
+export function inLane(r: Rush, gx: number, gy: number, margin = 0): boolean {
   if (r.phase !== 'windup' && r.phase !== 'run') return false;
-  return distToSegment(p, r.lane.from, r.lane.to) <= COMBAT.CUT_OFF.CONTACT + margin;
+  return distToSegment({ x: gx, y: gy }, r.lane.from, r.lane.to) <= COMBAT.CUT_OFF.CONTACT + margin;
 }

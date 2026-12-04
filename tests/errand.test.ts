@@ -87,7 +87,7 @@ describe('the errands (content/campaign/chapters/errand.ts)', () => {
 
 describe("an errand's foes who cut across (Jack)", () => {
   /** Runs the errand's first step on a scene that records the actors and the inserted steps. */
-  function fightOf(def: ErrandDef): Record<string, unknown> | undefined {
+  function walkOf(def: ErrandDef): Record<string, unknown> & { fight?: Record<string, unknown> } {
     const { ctx } = sceneOn('farms');
     const inserted: Step[] = [];
     const added: string[] = [];
@@ -97,11 +97,15 @@ describe("an errand's foes who cut across (Jack)", () => {
     });
     errand(def).start(ctx);
     expect(added.length).toBe(def.foes?.length ?? 0);
-    return (inserted[0] as unknown as { def: { fight?: Record<string, unknown> } }).def.fight;
+    return (inserted[0] as unknown as { def: Record<string, unknown> & { fight?: Record<string, unknown> } }).def;
   }
 
   it('name only the flagged foes in the fight, with the default lines, and keep the errand rules', () => {
-    const fight = fightOf({ ...BREAD, foes: [{ who: 'jack', at: { x: 27.5, y: 27.5 }, cutOff: true }, { who: 'knight', at: { x: 20.5, y: 20.5 } }], fight: { hp: 2 } })!;
+    const w = walkOf({ ...BREAD, need: 40, foes: [{ who: 'jack', at: { x: 27.5, y: 27.5 }, cutOff: true }, { who: 'knight', at: { x: 20.5, y: 20.5 } }], fight: { hp: 2 } });
+    expect(w.restartHere).toBe(true);
+    expect(w.need).toBe(40);
+    expect(w.complete).toBeUndefined();
+    const fight = w.fight!;
     expect(fight.foes).toEqual(['errand23-0', 'errand23-1']);
     expect(fight.cutOff).toEqual(['errand23-0']);
     expect(fight.cutOffLines).toBe(CUT_OFF_LINES);
@@ -110,7 +114,8 @@ describe("an errand's foes who cut across (Jack)", () => {
   });
 
   it('leave a fight without one as it was', () => {
-    const fight = fightOf({ ...BREAD, foes: [{ who: 'knight', at: { x: 20.5, y: 20.5 } }], fight: { hp: 1 } })!;
-    expect(fight).toEqual({ hp: 1, foes: ['errand23-0'], keepRouted: true });
+    const w = walkOf({ ...BREAD, foes: [{ who: 'knight', at: { x: 20.5, y: 20.5 } }], fight: { hp: 1 } });
+    expect(w.fight).toEqual({ hp: 1, foes: ['errand23-0'], keepRouted: true });
+    expect(w.restartHere).toBe(true);
   });
 });

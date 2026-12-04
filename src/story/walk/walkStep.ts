@@ -688,7 +688,7 @@ class WalkStep implements Step {
         this.rushReacts.delete(a);
         continue;
       }
-      if (!inLane(r, { x: p.gx, y: p.gy }, CO.PILOT_MARGIN)) continue;
+      if (!inLane(r, p.gx, p.gy, CO.PILOT_MARGIN)) continue;
       if (!this.rushReacts.has(a)) this.rushReacts.set(a, pl.random() < COMBAT.PILOT.GUARD_REACT * (0.5 + 0.5 * pl.policy.skill));
       if (!this.rushReacts.get(a)) continue;
       if (knight) {
@@ -696,7 +696,7 @@ class WalkStep implements Step {
         continue;
       }
       if (dodge) continue;
-      const side = laneSide(r.lane, { x: p.gx, y: p.gy });
+      const side = laneSide(r.lane, p.gx, p.gy);
       for (const k of [1, -1]) {
         const q = { x: p.gx + side.x * CO.PILOT_DODGE * k, y: p.gy + side.y * CO.PILOT_DODGE * k };
         if (clearAt(ctx.world!.map, q.x, q.y, CO.BODY)) {

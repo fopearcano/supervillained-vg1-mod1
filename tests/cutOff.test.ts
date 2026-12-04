@@ -48,11 +48,16 @@ function run(r: ReturnType<typeof newRush>, f: ReturnType<typeof newFoe>, second
 }
 
 describe('the cut-off lane', () => {
-  it('runs from his feet through where Zampanò will be, and on past him', () => {
-    // Zampanò at (8, 3) walking south at 2 tiles/s: aimed 2 × WINDUP ahead of him.
-    const lane = cutOffLane(FIELD, { x: 4.5, y: 2.5 }, { x: 8, y: 3 }, { x: 0, y: 2 })!;
+  it('runs from his feet through where they would meet, and on past it', () => {
+    // Zampanò at (8, 3) walking south at 2 tiles/s: aimed where he will be when the run gets
+    // there (the run-up, then the run to a first guess at the run-up's end).
+    const from = { x: 4.5, y: 2.5 };
+    const lane = cutOffLane(FIELD, from, { x: 8, y: 3 }, { x: 0, y: 2 })!;
     expect(lane).not.toBeNull();
-    const aim = { x: 8, y: 3 + 2 * C.WINDUP };
+    const first = { x: 8, y: 3 + 2 * C.WINDUP };
+    const t = C.WINDUP + Math.hypot(first.x - from.x, first.y - from.y) / C.SPEED;
+    const aim = { x: 8, y: 3 + 2 * t };
+    expect(t).toBeGreaterThan(C.WINDUP);
     expect(distToSegment(aim, lane.from, lane.to)).toBeLessThan(1e-6);
     // On past the aim: by OVERSHOOT, unless the ground stops sooner.
     const past = Math.hypot(lane.to.x - aim.x, lane.to.y - aim.y);
@@ -88,18 +93,22 @@ describe('the cut-off lane', () => {
   });
 
   it('knows which side of it he stands on, and who is in it', () => {
-    expect(laneSide(LANE, { x: 5, y: 4 })).toEqual({ x: -0, y: 1 });
-    expect(laneSide(LANE, { x: 5, y: 2 })).toEqual({ x: 0, y: -1 });
+    const below = laneSide(LANE, 5, 4);
+    expect(below.x).toBeCloseTo(0, 9);
+    expect(below.y).toBe(1);
+    const above = laneSide(LANE, 5, 2);
+    expect(above.x).toBeCloseTo(0, 9);
+    expect(above.y).toBe(-1);
     expect(laneDir(LANE)).toEqual({ x: 1, y: 0, length: 7 });
     const r = newRush();
-    expect(inLane(r, { x: 5, y: 3 })).toBe(false);
+    expect(inLane(r, 5, 3)).toBe(false);
     r.phase = 'windup';
     r.lane = LANE;
-    expect(inLane(r, { x: 5, y: 3 + C.CONTACT - 0.01 })).toBe(true);
-    expect(inLane(r, { x: 5, y: 3 + C.CONTACT + 0.1 })).toBe(false);
-    expect(inLane(r, { x: 5, y: 3 + C.CONTACT + 0.1 }, 0.2)).toBe(true);
+    expect(inLane(r, 5, 3 + C.CONTACT - 0.01)).toBe(true);
+    expect(inLane(r, 5, 3 + C.CONTACT + 0.1)).toBe(false);
+    expect(inLane(r, 5, 3 + C.CONTACT + 0.1, 0.2)).toBe(true);
     // Behind his back is not in the lane.
-    expect(inLane(r, { x: 0.5, y: 3 })).toBe(false);
+    expect(inLane(r, 0.5, 3)).toBe(false);
   });
 });
 
@@ -149,9 +158,12 @@ describe('the cut-off (stepRush)', () => {
     expect(stepRush(r, f, input({ arrived: true }))).toBe('missed');
     expect(r.phase).toBe('winded');
     expect(isOpen(f)).toBe(true);
-    expect(run(r, f, C.WINDED + DT)).toEqual(['recovered']);
+    // Winded WINDED seconds, to a step.
+    let steps = 0;
+    while (stepRush(r, f, input()) !== 'recovered') steps++;
+    expect(Math.abs(steps * DT - C.WINDED)).toBeLessThanOrEqual(DT + 1e-9);
     expect(r.phase).toBe('ready');
-    expect(r.t).toBeCloseTo(C.COOLDOWN, 5);
+    expect(r.t).toBe(C.COOLDOWN);
     expect(isOpen(f)).toBe(false);
   });
 
@@ -160,13 +172,15 @@ describe('the cut-off (stepRush)', () => {
     r.t = 0;
     stepRush(r, f, input());
     run(r, f, C.WINDUP + DT);
-    expect(rushContact(r, C.CONTACT + 0.1)).toBe(false);
-    expect(rushContact(r, C.CONTACT - 0.1)).toBe(true);
-    expect(rushContact(r, 0)).toBe(false);
+    expect(rushContact(r, C.CONTACT + 0.1, 0.5)).toBe(false);
+    // Behind his back (out of the drawn lane): no contact.
+    expect(rushContact(r, C.CONTACT - 0.1, -C.BODY - 0.05)).toBe(false);
+    expect(rushContact(r, C.CONTACT - 0.1, -C.BODY + 0.05)).toBe(true);
+    expect(rushContact(r, 0, 0)).toBe(false);
     expect(stepRush(r, f, input({ arrived: true }))).toBe('done');
     expect(r.phase).toBe('ready');
     // Not in a run: no contact.
-    expect(rushContact(r, 0)).toBe(false);
+    expect(rushContact(r, 0, 0)).toBe(false);
   });
 
   it('a bark or a blow in the run-up, or the shield in the run, breaks it off', () => {
@@ -182,7 +196,7 @@ describe('the cut-off (stepRush)', () => {
     stepRush(s, g, input());
     run(s, g, C.WINDUP + DT);
     expect(s.phase).toBe('run');
-    expect(rushContact(s, 0.1)).toBe(true);
+    expect(rushContact(s, 0.1, 0.1)).toBe(true);
     staggerFoe(g, C.BLOCK_STUN);
     expect(stepRush(s, g, input())).toBe('cancel');
     expect(isOpen(g)).toBe(true);

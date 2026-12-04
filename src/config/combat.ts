@@ -59,10 +59,10 @@ export const COMBAT = {
   HURT: { KNOCK: 4.5, INVULN: 0.9, TIME: 0.3 },
   /**
    * Jack's cut-off (systems/combat/cutOff.ts): a foe marked `cutOff` in a fight stops between MIN
-   * and MAX tiles from Zampanò, a red lane fills on the ground from his feet across where Zampanò
-   * is going (WINDUP), and he dashes along it (SPEED). Out of the lane, he misses and stands
-   * winded (an opening); in it, one blow per run unless the shield faces him. Closer than MIN he
-   * swings like any other foe.
+   * and MAX tiles from Zampanò, a red lane fills on the ground from his feet across the place
+   * where they would meet if Zampanò kept going (WINDUP), and he dashes along it (SPEED). Out of
+   * the lane, he misses and stands winded (an opening); in it, one blow per run unless the shield
+   * faces him. Closer than MIN he swings like any other foe.
    */
   CUT_OFF: {
     /** The run-up starts this far from him: just out of a bark's reach (BARK.RADIUS 2.3)... */
@@ -74,20 +74,27 @@ export const COMBAT = {
     COOLDOWN: 2.8,
     /** No clear lane: he looks again after this long. */
     RETRY: 0.4,
-    /** The lane fills (s): the time to step out of it, raise the shield, or close in and bark. */
+    /** The lane fills (s): the time to stop, turn, raise the shield, or close in and bark. */
     WINDUP: 0.9,
     /** Tiles/s: faster than Zampanò runs (PLAYER.RUN_SPEED 7.5), so stepping aside beats running. */
     SPEED: 8.5,
-    /** He aims where Zampanò will be at the end of the run-up, at most LEAD tiles ahead of him... */
-    LEAD: 3,
+    /**
+     * He aims where Zampanò, going on as he goes, would be when the run reaches him (the run-up
+     * plus the run), at most LEAD tiles ahead of him (a walk covers about 6 in that time)...
+     */
+    LEAD: 4.5,
     /** ...and runs on past that point this far, unless something stops him first. */
     OVERSHOOT: 2.5,
     /** Reached within this (tiles): the lane is drawn twice as wide. */
     CONTACT: 0.6,
-    /** His body along the lane (tiles): the ground has to be clear for it. */
+    /** His body along the lane (tiles): the ground has to be clear for it; behind his back by more, no contact. */
     BODY: 0.3,
-    /** The run gives up when a step makes less than this share of its way (a wall, a corner). */
+    /** The lane is tried every LANE_STEP tiles (it ends up to this much short of a wall). */
+    LANE_STEP: 0.25,
+    /** The run gives up when a step makes less than this share of its way (a wall, a corner)... */
     STALL: 0.35,
+    /** ...after its first STALL_GRACE seconds (he has only just set off). */
+    STALL_GRACE: 0.05,
     /** Seconds to spare over the lane's length at SPEED before the run ends anyway. */
     RUN_SLACK: 0.25,
     /** A miss: seconds he stands winded (open to the sword even where foes parry). */
@@ -97,6 +104,8 @@ export const COMBAT = {
     BLOCK_KNOCK: 4,
     /** A run that reaches him shoves him off the lane (tiles/s; a swing's knock is HURT.KNOCK). */
     SHOVE: 5.5,
+    /** Behind the shield he turns to a cutting foe when he stands this near his lane (over CONTACT). */
+    GUARD_MARGIN: 0.3,
     /** Autopilot: how near the lane counts as in it (over CONTACT), and how far it steps aside. */
     PILOT_MARGIN: 0.6,
     PILOT_DODGE: 1.8,
