@@ -33,7 +33,7 @@ export const TITLE = {
   /** ...its strength [min, max] (flickering while it lasts) and the faint shiver in between. */
   TEXT_GLITCH_BURST: [0.45, 1],
   TEXT_GLITCH_IDLE: 0.35,
-  /** Slow glow behind SUPERVOID EDITIONS: alpha (min, max), speed (rad/s), blur, color. */
+  /** Slow glow behind SUPERVOID.CODE: alpha (min, max), speed (rad/s), blur, color. */
   FOOTER_GLOW_ALPHA: [0.05, 0.75],
   FOOTER_GLOW_SPEED: 1.2,
   FOOTER_GLOW_BLUR: 3,
@@ -82,7 +82,7 @@ export const TITLE = {
     FADE_IN: 0.8,
     COLORS: ['#ff5ad6', '#3ff0ff', '#ffe23a', '#a77bff', '#4dff5a', '#ff9a1f'],
   },
-  /** SUPERVOID EDITIONS at the bottom links to the publisher. */
+  /** SUPERVOID.CODE at the bottom links to the publisher. */
   PUBLISHER_URL: 'https://supervoideditions.com/',
   /** Background glitch (mostly vertical): flickering burst strength [min, max], faint level in between. */
   GLITCH_BURST: [0.25, 0.6],

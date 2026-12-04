@@ -13,7 +13,7 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 
 /**
  * The app's own native bits (src/core/native.ts): QUIT on the title screen closes the app
- * (AppQuit.quit()); links (SUPERVOID EDITIONS) open in the phone's browser (AppQuit.openUrl());
+ * (AppQuit.quit()); links (SUPERVOID.CODE) open in the phone's browser (AppQuit.openUrl());
  * OPTIONS > LANDSCAPE lets the app turn with the phone (AppQuit.setOrientation()).
  */
 @CapacitorPlugin(name = "AppQuit")

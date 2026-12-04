@@ -123,7 +123,7 @@ splash screens from `branding/logo.png`, with `npm run android:icons`.
 ## iPhone / iPad (iOS)
 
 The iOS app is the same Capacitor shell (`ios/`, Swift Package Manager, no CocoaPods): portrait
-locked, fullscreen, screen kept on, the SUPERVOID EDITIONS link opens Safari. iOS apps do not
+locked, fullscreen, screen kept on, the SUPERVOID.CODE link opens Safari. iOS apps do not
 close themselves, so QUIT shows the goodbye card, as in a browser. The game is laid out inside
 the safe area (notch / Dynamic Island, home indicator).
 

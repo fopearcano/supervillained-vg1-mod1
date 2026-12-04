@@ -95,7 +95,7 @@ the mini-game controllers and `ButtonPicker` are plain classes holding a `root`.
   one way to change a setting: applies, saves, tells audio and input), `loop.ts` (fixed 60 Hz step +
   interpolation), `display.ts` (logical resolution + integer scale; `safeAreaInsets`; sideways:
   `computeViewport(..., landscape)` turns the portrait rules a quarter, `isLandscape(w, h)`), `native.ts`
-  (QUIT closes the app on Android, SUPERVOID EDITIONS opens the publisher's site, `setAutoRotate`:
+  (QUIT closes the app on Android, SUPERVOID.CODE opens the publisher's site, `setAutoRotate`:
   OPTIONS > LANDSCAPE lets the app turn with the phone's auto-rotate: `QuitPlugin.java`),
   `boot.ts` (the boot both entries share: PIXI, font, textures (`BootArt`: what to build), Game).
 - `core/input/` — keyboard, floating joystick, touch buttons, taps, right-hand gestures (swipe up /

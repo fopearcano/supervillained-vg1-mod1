@@ -40,7 +40,7 @@ export interface TitleRows {
 export interface TitleActions extends TitleRows {
   options: () => void;
   quit: () => void;
-  /** SUPERVOID EDITIONS tapped (the publisher's site). */
+  /** SUPERVOID.CODE tapped (the publisher's site). */
   publisher: () => void;
   /** The background's glitch filter, animated by the title (mostly vertical bursts). */
   glitch?: TitleGlitchFilter;
@@ -49,7 +49,7 @@ export interface TitleActions extends TitleRows {
 /**
  * Title page over the blurred, glitching Green Zone: the SUPERVILLAINED logo and CRUSADER at the
  * top (and the test edition's tag under them), Zampanò's portrait, the rows (NEW GAME / CONTINUE /
- * COUCH / OPTIONS / GLOSSARY / QUIT in the full game), SUPERVOID EDITIONS at the bottom.
+ * COUCH / OPTIONS / GLOSSARY / QUIT in the full game), SUPERVOID.CODE at the bottom.
  * (The "You've been supervillained" logo is kept for the end of each level: SupervillainedScene.)
  */
 export class TitleScene extends Overlay {
@@ -75,9 +75,9 @@ export class TitleScene extends Overlay {
   /** Its spacing between letters when it fits (none, or a shorter text, on narrow screens: fitTag). */
   private static readonly TAG_SPACING = 1;
   /** Publisher line (a link to its site): the smallest crisp size of the pixel font. */
-  private readonly footer = new PixelText('SUPERVOID EDITIONS', { color: C.green, shadow: '#000000', letterSpacing: 1 }).setOrigin(0.5, 1);
+  private readonly footer = new PixelText('SUPERVOID.CODE', { color: C.green, shadow: '#000000', letterSpacing: 1 }).setOrigin(0.5, 1);
   /** Its slow glow: a blurred pale copy behind it, breathing. */
-  private readonly footerGlow = new PixelText('SUPERVOID EDITIONS', {
+  private readonly footerGlow = new PixelText('SUPERVOID.CODE', {
     color: TITLE.FOOTER_GLOW_COLOR,
     outline: TITLE.FOOTER_GLOW_COLOR,
     outlineWidth: 2,
@@ -275,7 +275,7 @@ export class TitleScene extends Overlay {
     // Covered by the glossary card: it keeps animating, but the card has the input.
     if (this.game.scenes.top !== this) return;
     if (this.time > 0.6) {
-      // SUPERVOID EDITIONS opens the publisher's site.
+      // SUPERVOID.CODE opens the publisher's site.
       const f = this.footer;
       const input = this.game.input;
       const hit = input
