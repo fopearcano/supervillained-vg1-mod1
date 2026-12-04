@@ -3,7 +3,7 @@ import { textures } from '../../core/assets';
 import { spriteName, type SpriteKey } from '../../core/assets/manifest';
 import { unshakeable } from '../../systems/campaign/rules';
 import { type Effects } from '../../systems/campaign/model';
-import { COMBAT, STORY } from '../../config';
+import { COMBAT, DIFFICULTY, STORY } from '../../config';
 import { Entity } from '../../entities/entity';
 import { Flames } from '../../entities/markers/flames';
 import { GoalMarkers } from '../../entities/markers/goalMarkers';
@@ -206,6 +206,8 @@ class WalkStep implements Step {
   private pickups: PickupEntity[] = [];
   private readonly deco = new Container();
   private readonly cones = new SightCones();
+  /** OPTIONS > DIFFICULTY: how fast a sight cone that sees him fills (DifficultyLevel.ALERT_GAIN; set in start). */
+  private alertGain = 1;
   private readonly ring = new GoalMarkers();
   private readonly arrow = new OffscreenArrow();
   private start0: Point = { x: 0, y: 0 };
@@ -240,6 +242,7 @@ class WalkStep implements Step {
     const world = ctx.world;
     if (!world) throw new Error('walk() needs a stage');
     this.start0 = { x: ctx.player.gx, y: ctx.player.gy };
+    this.alertGain = DIFFICULTY.LEVELS[ctx.game.difficulty].ALERT_GAIN;
     this.goal = this.def.goal ? ctx.marker(this.def.goal.reach) : null;
     if (this.def.pace) {
       if (this.def.pace.forward) this.forward = this.def.pace.forward;
@@ -311,12 +314,12 @@ class WalkStep implements Step {
   }
 
   /**
-   * Back to the start of the walk (caught, nerve broken), or, knocked down in a `restartHere` walk,
-   * up again where he fell.
+   * Back to the start of the walk (caught, nerve broken), or, knocked down in a `restartHere` walk
+   * (or at SQUIRE: DifficultyLevel.FORGIVE_KNOCKDOWN), up again where he fell.
    */
   private reset(ctx: StoryScene, fell = false): void {
     ctx.metrics.restarts++;
-    if (!(fell && this.def.restartHere)) {
+    if (!(fell && (this.def.restartHere || DIFFICULTY.LEVELS[ctx.game.difficulty].FORGIVE_KNOCKDOWN))) {
       ctx.player.setPosition(this.start0.x, this.start0.y);
       ctx.world!.snapCamera();
     }
@@ -410,7 +413,7 @@ class WalkStep implements Step {
       if (a.hostile && !a.foe && Math.hypot(a.gx - p.gx, a.gy - p.gy) < STORY.HOSTILE_TOUCH) caught = true;
       if (!a.sight) continue;
       const seen = canSee(world.map, a, p.gx, p.gy);
-      a.alert = Math.max(0, Math.min(1, a.alert + (seen ? dt * STORY.ALERT_GAIN : -dt * STORY.ALERT_DECAY)));
+      a.alert = Math.max(0, Math.min(1, a.alert + (seen ? dt * STORY.ALERT_GAIN * this.alertGain : -dt * STORY.ALERT_DECAY)));
       if (a.alert >= 1) caught = true;
       this.cones.drawCone(a);
     }

@@ -1,9 +1,9 @@
 import type { Effects } from '../../systems/campaign/model';
-import { COMBAT } from '../../config';
+import { COMBAT, DIFFICULTY, type DifficultyLevel } from '../../config';
 import type { Actor, Behavior, Point } from '../../entities/actor';
 import { dirFromGridVector, dirToGridVector, gridToScreen } from '../../core/math/projection';
 import { CombatMarkers } from '../../entities/markers/combatMarkers';
-import { damageFoe, inArc, isOpen, newFoe, shieldBlocks, staggerFoe, stepFoe, type Foe } from '../../systems/combat';
+import { damageFoe, heartsFor, inArc, isOpen, newFoe, shieldBlocks, staggerFoe, stepFoe, type Foe } from '../../systems/combat';
 import { cutOffLane, inLane, laneDir, laneSide, newRush, rushContact, rushDue, stepRush, type Rush } from '../../systems/combat/cutOff';
 import { C } from '../../ui/widgets/retro';
 import { call } from '../steps/control';
@@ -69,6 +69,8 @@ export class Combat {
   readonly foes: Actor[] = [];
   health = 0;
   maxHealth = 0;
+  /** OPTIONS > DIFFICULTY as the fight started (config/difficulty.ts): hearts, swings, chase, knockdowns. */
+  private level: Readonly<DifficultyLevel> = DIFFICULTY.LEVELS.knight;
   routed = 0;
   /** The shield is up this step. */
   guarding = false;
@@ -109,7 +111,8 @@ export class Combat {
     this.markers.attach(world.decalLayer, world.fxLayer);
     const d = this.def;
     if (!d) return;
-    this.maxHealth = d.health ?? COMBAT.HEALTH;
+    this.level = DIFFICULTY.LEVELS[ctx.game.difficulty];
+    this.maxHealth = heartsFor(d.health ?? COMBAT.HEALTH, this.level);
     this.health = this.maxHealth;
     for (const name of d.foes) {
       const a = ctx.actor(name);
@@ -125,7 +128,7 @@ export class Combat {
     for (const s of this.snapshots) {
       const a = s.actor;
       if (keepRouted && a.foe?.routed) continue;
-      a.foe = newFoe(d.hp ?? COMBAT.FOE.HP);
+      a.foe = newFoe(d.hp ?? COMBAT.FOE.HP, COMBAT.FOE.WINDUP * this.level.FOE_WINDUP);
       if (s.cutOff) a.foe.rush = newRush();
       a.hostile = true;
       this.chase(s);
@@ -139,7 +142,7 @@ export class Combat {
     const d = this.def!;
     s.actor.setBehavior({
       kind: 'chase',
-      speed: d.speed ?? COMBAT.FOE.CHASE_SPEED,
+      speed: (d.speed ?? COMBAT.FOE.CHASE_SPEED) * this.level.FOE_SPEED,
       radius: d.radius ?? COMBAT.FOE.CHASE_RADIUS,
       home: { ...s.at },
       leash: d.leash,
@@ -149,11 +152,11 @@ export class Combat {
 
   /**
    * Knocked down: everyone back where they started, hearts full (the walk puts him back too);
-   * with `keepRouted`, the routed stay routed and gone.
+   * with `keepRouted` (or at SQUIRE, DifficultyLevel.FORGIVE_KNOCKDOWN), the routed stay routed and gone.
    */
   reset(ctx: StoryScene): void {
     if (!this.def) return;
-    const keep = !!this.def.keepRouted;
+    const keep = !!this.def.keepRouted || this.level.FORGIVE_KNOCKDOWN;
     for (const s of this.snapshots) if (!(keep && s.actor.foe?.routed)) s.actor.setPosition(s.at.x, s.at.y);
     this.health = this.maxHealth;
     this.invuln = 0;
@@ -360,7 +363,7 @@ export class Combat {
         continue;
       }
       const ev = stepFoe(f, dt, d);
-      if (ev === 'windup') a.emote('bark', F.WINDUP);
+      if (ev === 'windup') a.emote('bark', f.windupTime);
       if (ev === 'none' && f.rush) {
         if (this.updateRush(dt, ctx, s, f, f.rush, d)) return;
         continue;
@@ -551,7 +554,7 @@ export class Combat {
         if (rush.phase === 'run') r.drawLane({ from: { x: a.gx, y: a.gy }, to: rush.lane.to }, 1, true);
         else r.drawLane(rush.lane, 1 - rush.t / COMBAT.CUT_OFF.WINDUP, false);
       } else if (f.windup > 0) {
-        const k = 1 - f.windup / COMBAT.FOE.WINDUP;
+        const k = 1 - f.windup / f.windupTime;
         r.drawWindup(s, k);
       } else if (f.stun > 0 || rush?.phase === 'winded') {
         r.drawStun(s);

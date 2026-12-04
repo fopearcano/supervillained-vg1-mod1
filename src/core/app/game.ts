@@ -1,5 +1,5 @@
 import { Container, RendererType, type Application } from 'pixi.js';
-import { WORLD_CURVE } from '../../config';
+import { WORLD_CURVE, type Difficulty } from '../../config';
 import type { CurveShape } from '../math/curve';
 import { ScreenTransition } from '../scene/transition';
 import { AudioEngine } from '../audio/engine';
@@ -8,7 +8,7 @@ import { isNativeApp, setAutoRotate } from './native';
 import { Input } from '../input';
 import { GameLoop } from './loop';
 import { SceneManager, type Scene } from '../scene/scene';
-import { loadSettings, saveSettings, worldLookFor, type Settings, type WorldLook } from '../state/settings';
+import { difficultyFor, loadSettings, saveSettings, worldLookFor, type Settings, type WorldLook } from '../state/settings';
 
 /**
  * Shared services for all scenes: renderer, logical size, input, scene stack, loop.
@@ -27,6 +27,8 @@ export class Game {
   readonly audio: AudioEngine;
   /** OPTIONS > WORLD for this visit: the saved look, or `?world=` (not saved). */
   worldLook: WorldLook;
+  /** OPTIONS > DIFFICULTY for this visit: the saved level, or `?difficulty=` (not saved). */
+  difficulty: Difficulty;
   view: Viewport;
   time = 0;
 
@@ -36,6 +38,7 @@ export class Game {
   ) {
     this.view = computeViewport(window.innerWidth, window.innerHeight, window.devicePixelRatio || 1, this.landscapeAllowed());
     this.worldLook = worldLookFor(this.settings.world, location.search);
+    this.difficulty = difficultyFor(this.settings.difficulty, location.search);
     app.stage.addChild(this.sceneLayer, this.overlayLayer);
     this.transition = new ScreenTransition(app.stage);
     this.audio = new AudioEngine(this.settings);
@@ -99,6 +102,12 @@ export class Game {
   setWorldLook(look: WorldLook): void {
     this.worldLook = look;
     this.updateSettings((st) => (st.world = look));
+  }
+
+  /** OPTIONS > DIFFICULTY: the level the next fight, walk or mini-game starts with, saved. */
+  setDifficulty(d: Difficulty): void {
+    this.difficulty = d;
+    this.updateSettings((st) => (st.difficulty = d));
   }
 
   /**

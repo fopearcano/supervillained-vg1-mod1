@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { COMBAT } from '../src/config';
-import { damageFoe, inArc, newFoe, shieldBlocks, staggerFoe, stepFoe } from '../src/systems/combat';
+import { COMBAT, DIFFICULTY } from '../src/config';
+import { damageFoe, heartsFor, inArc, newFoe, shieldBlocks, staggerFoe, stepFoe } from '../src/systems/combat';
 
 describe('the sword arc', () => {
   it('hits in front, within range, and misses behind or too far', () => {
@@ -53,6 +53,21 @@ describe('foes', () => {
     expect(stepFoe(f, 0.01, 0.5)).toBe('none');
   });
 
+  it('a foe armed with a longer wind-up (SQUIRE) holds his arm up that long', () => {
+    const f = newFoe(COMBAT.FOE.HP, 0.8);
+    f.cooldown = 0;
+    expect(stepFoe(f, 0.01, 0.5)).toBe('windup');
+    expect(f.windup).toBe(0.8);
+    let t = 0;
+    let ev = 'none';
+    while (ev === 'none' && t < 2) {
+      ev = stepFoe(f, 0.01, 0.5);
+      t += 0.01;
+    }
+    expect(ev).toBe('strike');
+    expect(t).toBeGreaterThan(0.75);
+  });
+
   it('a stagger interrupts the swing', () => {
     const f = newFoe();
     f.cooldown = 0;
@@ -95,5 +110,45 @@ describe('parries', () => {
     damageFoe(f, COMBAT.SWORD.DAMAGE, COMBAT.SWORD.STUN);
     expect(f.stun).toBe(COMBAT.SWORD.STUN);
     expect(COMBAT.SWORD.STUN).toBeLessThan(COMBAT.SWORD.COOLDOWN);
+  });
+});
+
+describe('difficulty (config/difficulty.ts)', () => {
+  const L = DIFFICULTY.LEVELS;
+
+  it('KNIGHT is the game as tuned: every factor 1, nothing added, nothing forgiven', () => {
+    const k = L.knight;
+    expect(k.HEARTS).toBe(0);
+    expect(k.FORGIVE_KNOCKDOWN).toBe(false);
+    for (const v of [k.FOE_WINDUP, k.FOE_SPEED, k.RHYTHM_WINDOW, k.LADDERS_SPAWN, k.BOAT_SPLASH, k.ALERT_GAIN]) expect(v).toBe(1);
+    for (const h of [3, 5, 6, 7]) expect(heartsFor(h, k)).toBe(h);
+  });
+
+  it('SQUIRE is kinder and CRUSADER harder on every knob', () => {
+    const { squire: s, knight: k, crusader: c } = L;
+    expect(s.HEARTS).toBeGreaterThan(k.HEARTS);
+    expect(c.HEARTS).toBeLessThan(k.HEARTS);
+    expect(s.FOE_WINDUP).toBeGreaterThan(1);
+    expect(c.FOE_WINDUP).toBeLessThan(1);
+    expect(s.FOE_SPEED).toBeLessThan(1);
+    expect(c.FOE_SPEED).toBeGreaterThan(1);
+    expect(s.RHYTHM_WINDOW).toBeGreaterThan(1);
+    expect(c.RHYTHM_WINDOW).toBeLessThan(1);
+    expect(s.LADDERS_SPAWN).toBeGreaterThan(1);
+    expect(c.LADDERS_SPAWN).toBeLessThan(1);
+    expect(s.BOAT_SPLASH).toBeLessThan(1);
+    expect(c.BOAT_SPLASH).toBeGreaterThan(1);
+    expect(s.ALERT_GAIN).toBeLessThan(1);
+    expect(c.ALERT_GAIN).toBeGreaterThan(1);
+    expect(s.FORGIVE_KNOCKDOWN).toBe(true);
+    expect(c.FORGIVE_KNOCKDOWN).toBe(false);
+  });
+
+  it('hearts: SQUIRE adds, CRUSADER takes away but never below MIN_HEARTS', () => {
+    expect(heartsFor(COMBAT.HEALTH, L.squire)).toBe(COMBAT.HEALTH + L.squire.HEARTS);
+    expect(heartsFor(7, L.crusader)).toBe(7 + L.crusader.HEARTS);
+    expect(heartsFor(DIFFICULTY.MIN_HEARTS, L.crusader)).toBe(DIFFICULTY.MIN_HEARTS);
+    expect(heartsFor(2, L.crusader)).toBe(2);
+    expect(heartsFor(6, { ...L.crusader, HEARTS: -9 })).toBe(DIFFICULTY.MIN_HEARTS);
   });
 });

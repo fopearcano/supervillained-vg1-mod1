@@ -3,10 +3,12 @@ import { AUDIO } from '../src/config';
 import { addCoins, bestFor, loadCoins, saveRecord } from '../src/core/state/records';
 import {
   DEFAULT_CONTROLS,
+  difficultyFor,
   GESTURE_BINDINGS,
   LEVEL_STEPS,
   loadSettings,
   nextBinding,
+  nextDifficulty,
   nextLevel,
   nextRunMode,
   nextTextSpeed,
@@ -69,8 +71,8 @@ describe('settings, records and coins', () => {
     expect(loadSettings().muted).toBe(false);
     expect(loadSettings().textSpeed).toBe('normal');
     expect(loadSettings().lives).toBe(2);
-    saveSettings({ muted: true, music: 0.25, sounds: 1, textSpeed: 'fast', lives: 5, controls: DEFAULT_CONTROLS, newArt: true, world: 'globe', landscape: false, runDefaultV2: true });
-    expect(loadSettings()).toEqual({ muted: true, music: 0.25, sounds: 1, textSpeed: 'fast', lives: 5, controls: DEFAULT_CONTROLS, newArt: true, world: 'globe', landscape: false, runDefaultV2: true });
+    saveSettings({ muted: true, music: 0.25, sounds: 1, textSpeed: 'fast', difficulty: 'crusader', lives: 5, controls: DEFAULT_CONTROLS, newArt: true, world: 'globe', landscape: false, runDefaultV2: true });
+    expect(loadSettings()).toEqual({ muted: true, music: 0.25, sounds: 1, textSpeed: 'fast', difficulty: 'crusader', lives: 5, controls: DEFAULT_CONTROLS, newArt: true, world: 'globe', landscape: false, runDefaultV2: true });
   });
 
   it('turns with the phone unless LANDSCAPE was turned off (an old save has no choice: on)', () => {
@@ -101,6 +103,24 @@ describe('settings, records and coins', () => {
     expect(nextWorldLook('globe')).toBe('flat');
   });
 
+  it('plays at KNIGHT unless another DIFFICULTY was chosen (an old save has none)', () => {
+    expect(loadSettings().difficulty).toBe('knight');
+    storage.set('settings', { difficulty: 'page' });
+    expect(loadSettings().difficulty).toBe('knight');
+    storage.set('settings', { difficulty: 'squire' });
+    expect(loadSettings().difficulty).toBe('squire');
+    expect(nextDifficulty('squire')).toBe('knight');
+    expect(nextDifficulty('knight')).toBe('crusader');
+    expect(nextDifficulty('crusader')).toBe('squire');
+  });
+
+  it('?difficulty= picks the level for this visit, else the saved one', () => {
+    expect(difficultyFor('knight', '?auto=1&difficulty=crusader')).toBe('crusader');
+    expect(difficultyFor('crusader', '?difficulty=squire')).toBe('squire');
+    expect(difficultyFor('squire', '?difficulty=hard')).toBe('squire');
+    expect(difficultyFor('knight', '')).toBe('knight');
+  });
+
   it('?world= picks the look for this visit, else the saved one', () => {
     expect(worldLookFor('flat', '?skip=game&world=globe')).toBe('globe');
     expect(worldLookFor('globe', '?world=flat')).toBe('flat');
@@ -121,7 +141,7 @@ describe('settings, records and coins', () => {
     const old = { muted: false, volume: 0.5, textSpeed: 'slow', lives: 3, controls: { ...DEFAULT_CONTROLS, run: 'hold', hand: 'left' } };
     localStorage.setItem('supervillained:settings', JSON.stringify(old));
     const s = loadSettings();
-    expect(s).toEqual({ muted: false, music: 0.5, sounds: 0.5, textSpeed: 'slow', lives: 3, controls: { ...DEFAULT_CONTROLS, hand: 'left' }, newArt: false, world: 'flat', landscape: true, runDefaultV2: true });
+    expect(s).toEqual({ muted: false, music: 0.5, sounds: 0.5, textSpeed: 'slow', difficulty: 'knight', lives: 3, controls: { ...DEFAULT_CONTROLS, hand: 'left' }, newArt: false, world: 'flat', landscape: true, runDefaultV2: true });
     saveSettings(s);
     const saved = JSON.parse(localStorage.getItem('supervillained:settings')!);
     expect(saved).not.toHaveProperty('volume');

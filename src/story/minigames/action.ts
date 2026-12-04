@@ -6,7 +6,7 @@ import { BoatView } from '../../ui/minigames/boatView';
 import { LaddersView } from '../../ui/minigames/laddersView';
 import { TugView } from '../../ui/minigames/tugView';
 import { LADDER_SIDE, laddersRungY, laddersScroll, laddersSideways } from '../../ui/minigames/sideways';
-import { STORY } from '../../config';
+import { DIFFICULTY, STORY } from '../../config';
 import type { Autopilot } from '../pilot/autopilot';
 import type { StoryScene } from '../engine/storyScene';
 import { MiniGame, type MiniResult } from './miniGame';
@@ -39,6 +39,8 @@ export class LaddersGame extends MiniGame {
   private slide = 0;
   private falling: Falling[] = [];
   private spawnT = 1;
+  /** OPTIONS > DIFFICULTY: the time between falling things (DifficultyLevel.LADDERS_SPAWN). */
+  private spawnScale = 1;
   private hitT = 0;
   private axeLane = 0;
   private axeT = 0;
@@ -72,6 +74,7 @@ export class LaddersGame extends MiniGame {
 
   start(ctx: StoryScene): void {
     ctx.setControls(false);
+    this.spawnScale = DIFFICULTY.LEVELS[ctx.game.difficulty].LADDERS_SPAWN;
   }
 
   update(dt: number, ctx: StoryScene): MiniResult {
@@ -102,7 +105,7 @@ export class LaddersGame extends MiniGame {
     this.spawnT -= dt;
     if (this.spawnT <= 0) {
       const Lc = STORY.LADDERS;
-      this.spawnT = (this.hard ? Lc.SPAWN_HARD : Lc.SPAWN) * (0.7 + Math.random() * 0.6);
+      this.spawnT = (this.hard ? Lc.SPAWN_HARD : Lc.SPAWN) * this.spawnScale * (0.7 + Math.random() * 0.6);
       this.falling.push({ lane: Math.floor(Math.random() * 3), y: -20, kind: this.hard && Math.random() < Lc.PITCH_CHANCE ? 'pitch' : 'stone', warn: Lc.WARN });
     }
     const heroY = this.rungY(this.rung);
@@ -252,6 +255,8 @@ export class BoatGame extends MiniGame {
   private water = 0;
   private lastStroke = -9;
   private swampedT = 0;
+  /** OPTIONS > DIFFICULTY: the water a stroke too soon puts in (DifficultyLevel.BOAT_SPLASH). */
+  private splashScale = 1;
 
   constructor(private readonly o: { objective: string; bob?: string } = { objective: 'EASE ALONGSIDE WITHOUT SWAMPING THE BOAT' }) {
     super();
@@ -261,6 +266,7 @@ export class BoatGame extends MiniGame {
   start(ctx: StoryScene): void {
     ctx.setControls(false);
     this.root.addChild(this.view);
+    this.splashScale = DIFFICULTY.LEVELS[ctx.game.difficulty].BOAT_SPLASH;
   }
 
   update(dt: number, ctx: StoryScene): MiniResult {
@@ -270,7 +276,7 @@ export class BoatGame extends MiniGame {
     this.swampedT -= dt;
     if (strokes && this.swampedT <= 0) {
       if (this.time - this.lastStroke < B.MIN_GAP) {
-        this.water += B.SPLASH;
+        this.water += B.SPLASH * this.splashScale;
         ctx.game.audio.play('splash', { volume: 0.5 });
         ctx.notice('TOO HARD: WATER IN THE BOAT', C.orange);
       } else {

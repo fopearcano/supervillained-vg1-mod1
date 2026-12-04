@@ -1,6 +1,6 @@
 import { isLandscape } from '../../core/app/display';
 import { RhythmView } from '../../ui/minigames/rhythmView';
-import { STORY } from '../../config';
+import { DIFFICULTY, STORY } from '../../config';
 import type { Autopilot } from '../pilot/autopilot';
 import type { StoryScene } from '../engine/storyScene';
 import { MiniGame, type MiniResult } from './miniGame';
@@ -26,12 +26,12 @@ export interface RhythmOptions {
   miss?: string;
 }
 
-const WINDOW = STORY.RHYTHM.WINDOW;
-
 export class RhythmGame extends MiniGame {
   /** Backdrop, lane, cues, labels and tears: ui/minigames/rhythmView.ts. */
   private readonly view: RhythmView;
   private beatTime: number;
+  /** The hit window, either side of a beat (STORY.RHYTHM.WINDOW by OPTIONS > DIFFICULTY; set in start). */
+  private window: number = STORY.RHYTHM.WINDOW;
   private hits = 0;
   private judged = new Set<number>();
   private feedback = 0;
@@ -63,6 +63,7 @@ export class RhythmGame extends MiniGame {
   start(ctx: StoryScene): void {
     ctx.setControls(false);
     this.time = -STORY.RHYTHM.START_DELAY;
+    this.window = STORY.RHYTHM.WINDOW * DIFFICULTY.LEVELS[ctx.game.difficulty].RHYTHM_WINDOW;
   }
 
   /** Autopilot: one press per beat, with timing noise and the odd wrong gesture. */
@@ -116,7 +117,7 @@ export class RhythmGame extends MiniGame {
     // Which beat is closest now?
     const near = Math.round(this.time / this.beatTime);
     const dtBeat = this.time - this.beatAt(near);
-    const inWindow = near >= 0 && near < this.o.beats && Math.abs(dtBeat) <= WINDOW && !this.judged.has(near);
+    const inWindow = near >= 0 && near < this.o.beats && Math.abs(dtBeat) <= this.window && !this.judged.has(near);
     // Input
     let pressed: 0 | 1 | -1 = -1;
     const taps = input.consumeTaps();
@@ -136,7 +137,7 @@ export class RhythmGame extends MiniGame {
       }
     }
     // Missed beats
-    for (let k = 0; k < this.o.beats; k++) if (!this.judged.has(k) && this.time - this.beatAt(k) > WINDOW) this.judge(k, false, ctx);
+    for (let k = 0; k < this.o.beats; k++) if (!this.judged.has(k) && this.time - this.beatAt(k) > this.window) this.judge(k, false, ctx);
 
     this.feedback -= dt;
     // Draw lane + cues, labels, score, status; the shown tears fall.

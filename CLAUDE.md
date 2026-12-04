@@ -44,6 +44,7 @@ npm run smoke:greenzone  # the test edition: built, served with real 404s, playe
 npm run playtest     # the autopilot plays the whole campaign for real → report (fails if a sub-level can't be won)
                      # (seeded and stepped: the same options give the same report; --seed N, --seed off, --save f.json)
 npm run playtest -- --skill 0.4 --ending alpha --choice random --from 5.1 --out docs/PLAYTEST.md
+npm run playtest -- --difficulty crusader        # OPTIONS > DIFFICULTY for the run: squire, knight (default), crusader
 npm run playtest -- --from 3.1 --to 3.4          # one level (with its action time: walks + mini-games)
 npm run lock -- check   # the locks of BLUEPRINT.md: playtest, save and pixel output identical to docs/baselines/
 npm run lock -- check pixels --only title,gz-walk # some captures only (scripts/lockCaptures.mjs)
@@ -65,6 +66,7 @@ sub-level), `?auto=1` (the autopilot plays the story; `&skill=0.7&ending=knight|
 `?as=sbrimbrulon|bagnaskiz` (the story's scenes played as that dog, in his own costumes),
 `?art=new|current` (the environment art bank this visit starts with, not saved; OPTIONS > ART shows it and still switches),
 `?world=flat|curved|globe` (the curved world this visit starts with, not saved; OPTIONS > WORLD shows it and still switches),
+`?difficulty=squire|knight|crusader` (the story's difficulty for this visit, not saved; OPTIONS > DIFFICULTY shows it and still switches),
 `?debug=sprites&char=zampano|bagnaskiz|cat|<cast key>`.
 `window.__sv` exposes the game for automation (`__sv.scene()` = top scene, `__sv.top()`,
 `__sv.storyIds()`, `__sv.flow.story.debugPlay(id)`, `__sv.art()` = the art bank in use, `__sv.world()` = `{ look, curved }`;
@@ -91,6 +93,10 @@ the mini-game controllers and `ButtonPicker` are plain classes holding a `root`.
   costs, companion thresholds, Grace tiers, text speeds, autopilot. Never hardcode gameplay numbers
   elsewhere (per-scene values in chapter scripts are level data). The palette `C` is config/colors.ts.
   `config/dev.ts`: development aids to switch off for the release (`DEV.SKIP_SCENE`).
+  `config/difficulty.ts`: OPTIONS > DIFFICULTY (SQUIRE / KNIGHT / CRUSADER), the factors a fight,
+  a sight cone and the rhythm, ladders and boat games read when they start; KNIGHT is every factor
+  1 (the game as tuned, the baselines), and the story (scenes, choices, meters, quotas) is the
+  same at every level.
 - `core/app/` — `game.ts` (services: renderer, input, scenes, loop, resize; `updateSettings` is the
   one way to change a setting: applies, saves, tells audio and input), `loop.ts` (fixed 60 Hz step +
   interpolation), `display.ts` (logical resolution + integer scale; `safeAreaInsets`; sideways:
@@ -104,7 +110,8 @@ the mini-game controllers and `ButtonPicker` are plain classes holding a `root`.
   round button), `bark`, `strike`, `guard`, `switch`; `consumeContinue()` is the one rule for
   continue / confirm / pick (Space, Enter, J, X, taps aside). `Input.buttons`' order is the hit order.
 - `core/state/` — `storage.ts` (guarded localStorage), `settings.ts` (sound, the `music` and `sounds`
-  levels, text speed, lives, `controls`, `newArt`: OPTIONS > ART, a temporary test option for the
+  levels, text speed, `difficulty`: OPTIONS > DIFFICULTY, the story's, KNIGHT by default
+  (`game.difficulty` is this visit's: `?difficulty=` or the saved one), lives, `controls`, `newArt`: OPTIONS > ART, a temporary test option for the
   environment art bank, `world`: OPTIONS > WORLD, flat / curved / globe, a trial, `landscape`:
   OPTIONS > LANDSCAPE, on by default: a touch screen held sideways lays the game out sideways), `records.ts` (Green Zone bests, coins), `campaignSave.ts` (the campaign in
   localStorage, `migrateV1`, `migrateV2`, attempts).

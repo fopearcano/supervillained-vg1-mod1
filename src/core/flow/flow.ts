@@ -1,5 +1,5 @@
 import type { Game } from '../app/game';
-import { nextTextSpeed } from '../state/settings';
+import { nextDifficulty, nextTextSpeed } from '../state/settings';
 import type { LevelStats } from '../../systems/greenZone/scoring';
 import { ConfirmScene } from '../../ui/screens/confirmScene';
 import type { MoreOptions } from '../../ui/screens/optionsScene';
@@ -68,9 +68,11 @@ export class Flow extends WalkFlow {
     );
   }
 
-  /** OPTIONS adds the story's TEXT speed, LEVELS (REPLAY) and the WONDERS BOOK. */
+  /** OPTIONS adds the story's DIFFICULTY, TEXT speed, LEVELS (REPLAY) and the WONDERS BOOK. */
   protected override moreOptions(): MoreOptions {
     return storyOptions({
+      cycleDifficulty: () => this.game.setDifficulty(nextDifficulty(this.game.difficulty)),
+      difficulty: () => this.game.difficulty,
       cycleTextSpeed: () => this.game.updateSettings((st) => (st.textSpeed = nextTextSpeed(st.textSpeed))),
       textSpeed: () => this.game.settings.textSpeed.toUpperCase(),
       levels: () => this.glitch(() => this.story.openMenu()),

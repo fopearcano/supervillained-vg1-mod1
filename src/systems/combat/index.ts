@@ -1,4 +1,4 @@
-import { COMBAT } from '../../config';
+import { COMBAT, DIFFICULTY, type DifficultyLevel } from '../../config';
 import type { Rush } from './cutOff';
 
 /**
@@ -16,13 +16,25 @@ export interface Foe {
   cooldown: number;
   /** Seconds left of a raised arm (0 = not swinging). */
   windup: number;
+  /** How long his arm is raised before the blow (COMBAT.FOE.WINDUP, by the difficulty). */
+  windupTime: number;
   routed: boolean;
   /** A foe who cuts across (FightDef.cutOff, systems/combat/cutOff.ts): the run-up, the run, winded. */
   rush?: Rush;
 }
 
-export function newFoe(hp: number = COMBAT.FOE.HP): Foe {
-  return { hp, maxHp: hp, stun: 0, cooldown: COMBAT.FOE.COOLDOWN * 0.5, windup: 0, routed: false };
+export function newFoe(hp: number = COMBAT.FOE.HP, windupTime: number = COMBAT.FOE.WINDUP): Foe {
+  return { hp, maxHp: hp, stun: 0, cooldown: COMBAT.FOE.COOLDOWN * 0.5, windup: 0, windupTime, routed: false };
+}
+
+/**
+ * A fight's hearts at a difficulty level (config/difficulty.ts): its HEALTH plus the level's
+ * HEARTS, never cut below DIFFICULTY.MIN_HEARTS (a fight that starts with fewer keeps them all).
+ * Pure (tested).
+ */
+export function heartsFor(health: number, level: Readonly<DifficultyLevel>): number {
+  if (level.HEARTS >= 0) return health + level.HEARTS;
+  return Math.max(Math.min(health, DIFFICULTY.MIN_HEARTS), health + level.HEARTS);
 }
 
 /**
@@ -87,7 +99,7 @@ export function stepFoe(f: Foe, dt: number, dist: number): 'none' | 'windup' | '
     return 'strike';
   }
   if (dist <= COMBAT.FOE.ATTACK_RANGE && f.cooldown <= 0) {
-    f.windup = COMBAT.FOE.WINDUP;
+    f.windup = f.windupTime;
     return 'windup';
   }
   return 'none';

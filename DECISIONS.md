@@ -2323,3 +2323,13 @@ Green Zone (1.0) stays exactly as it is, and the cut-off becomes a way Jack figh
   and letting a swing land (only a run that can reach him now outranks a swing), and the
   autopilot's dodge picking a spot behind a wall (now only along clear ground: `clearWay`). It
   also noted the walk-past trade above, which stays.
+
+## The title's publisher line reads SUPERVOID.CODE (the owner)
+
+The owner renamed the title's publisher line from SUPERVOID EDITIONS to SUPERVOID.CODE
+(`ui/screens/title/titleScene.ts`: the footer and its glow; the comments in `config/ui.ts`, the
+Android `QuitPlugin.java`, CLAUDE.md and README.md follow). The pixel font has the full stop
+(ASCII 32 to 126), the line stays centred and its tap area is still the text's bounds. It still
+opens `UI.PUBLISHER_URL`, https://supervoideditions.com/, unchanged: the owner asked for the
+name, not the link. The entries above that name SUPERVOID EDITIONS are history and stay as they
+were. The title captures of the pixel lock show the new line and were recorded again.

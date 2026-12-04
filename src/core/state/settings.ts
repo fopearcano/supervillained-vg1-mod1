@@ -1,5 +1,5 @@
 /** Persistent player settings and records (localStorage, guarded). */
-import { AUDIO, LIVES } from '../../config';
+import { AUDIO, DIFFICULTIES, LIVES, type Difficulty } from '../../config';
 import { clampLives } from '../../systems/greenZone/lives';
 import { storage } from './storage';
 
@@ -45,6 +45,20 @@ export function nextWorldLook(look: WorldLook): WorldLook {
 export function worldLookFor(saved: WorldLook, search: string): WorldLook {
   const v = new URLSearchParams(search).get('world');
   return WORLD_LOOKS.includes(v as WorldLook) ? (v as WorldLook) : saved;
+}
+
+/** The next DIFFICULTY in the OPTIONS row (after CRUSADER, SQUIRE). Pure (tested). */
+export function nextDifficulty(d: Difficulty): Difficulty {
+  return DIFFICULTIES[(DIFFICULTIES.indexOf(d) + 1) % DIFFICULTIES.length]!;
+}
+
+/**
+ * The DIFFICULTY of this visit: `?difficulty=squire|knight|crusader` in the page's query (not
+ * saved; the playtest's --difficulty), or the saved one. Pure (tested).
+ */
+export function difficultyFor(saved: Difficulty, search: string): Difficulty {
+  const v = new URLSearchParams(search).get('difficulty');
+  return DIFFICULTIES.includes(v as Difficulty) ? (v as Difficulty) : saved;
 }
 
 /** The next story text speed (after INSTANT, SLOW). Pure (tested). */
@@ -139,6 +153,11 @@ export interface Settings {
   sounds: number;
   /** Story dialogue typewriter speed. */
   textSpeed: TextSpeed;
+  /**
+   * OPTIONS > DIFFICULTY (the story's fights, sight cones and action mini-games; config/difficulty.ts):
+   * KNIGHT unless chosen. Read when a fight, walk or mini-game starts.
+   */
+  difficulty: Difficulty;
   /** Lives for the Green Zone walk (the title's counter): more lives, less speed. */
   lives: number;
   /** Buttons and gestures (OPTIONS > CONTROLS). */
@@ -180,6 +199,7 @@ export function loadSettings(): Settings {
     music: validLevel(s.music, before),
     sounds: validLevel(s.sounds, before),
     textSpeed: TEXT_SPEEDS.includes(s.textSpeed as TextSpeed) ? (s.textSpeed as TextSpeed) : 'normal',
+    difficulty: DIFFICULTIES.includes(s.difficulty as Difficulty) ? (s.difficulty as Difficulty) : 'knight',
     lives: clampLives(typeof s.lives === 'number' ? s.lives : LIVES.START),
     controls,
     // Only `true` counts (an old save's `art: 'new'`, from the removed art versions, does not).
