@@ -137,6 +137,38 @@ export const STORY = {
     /** How long Mourtzouphlos's shout shows by his tents. */
     SHOUT_TIME: 1.1,
   },
+  /**
+   * 7.9, the sacks (systems/story/sackRace.ts, story/walk/sackRace.ts): RUNS looters run for the
+   * ships with a sack, the first FIRST s into the burned quarter, then one every EVERY s, never
+   * more than AT_ONCE at a time, each from the door nearest him but at least MIN_START tiles away.
+   * They run at SPEED tiles/s, and once each SPRINT for SPRINT_TIME s when he comes within
+   * SPRINT_NEAR. A touch (TOUCH), a bark within BARK_RANGE or a swing within SWORD_RANGE makes
+   * one drop the sack. He picks it up within PICKUP and carries it at CARRY_SPEED of his walk (no
+   * run, no bark) to the pile or a post (within DELIVER); knocked down, it lies where he fell, not
+   * to be picked up for REPICK s. GOOD sacks declared or more: the oath kept. The autopilot goes
+   * for a runner within PILOT_CHASE tiles (less below full skill), PILOT_LEAD s ahead of him.
+   */
+  SACKS: {
+    RUNS: 8,
+    FIRST: 5,
+    EVERY: 6.5,
+    AT_ONCE: 2,
+    MIN_START: 7,
+    SPEED: 3.6,
+    SPRINT: 6.2,
+    SPRINT_TIME: 1,
+    SPRINT_NEAR: 3,
+    TOUCH: 0.8,
+    BARK_RANGE: 2.8,
+    SWORD_RANGE: 1.6,
+    PICKUP: 0.8,
+    CARRY_SPEED: 0.75,
+    DELIVER: 1.3,
+    REPICK: 1,
+    GOOD: 5,
+    PILOT_CHASE: 14,
+    PILOT_LEAD: 0.8,
+  },
   TUG: { BASE: 0.08, GROW: 0.05, PULL: 0.035 },
   /** 1.1's bucket, 2.1's great helm: it slips over his eyes when he lowers his head (stands still, barks). */
   VISOR: { STILL_AFTER: 0.7, DOWN_RATE: 2.4, UP_RATE: 1.5, MAX: 0.86 },

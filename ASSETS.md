@@ -289,11 +289,23 @@ errands' things to gather (`content/campaign/chapters/errand.ts`), code-drawn pl
 replace with delivered art: `loaf` (13 × 8) and `waterskin` (11 × 11) on the road and in the camp,
 `biscuit` (ship's biscuit, 10 × 7) and `rope` (a coil, 14 × 8) at sea, `clothCross` (a red cloth
 cross, 11 × 11) and `bolt` (a crossbow bolt, 14 × 6) at Zara, `firewood` (a tied bundle, 16 × 9) in
-the winter camp; anchored at their foot, one variant each, palette-independent like the other
+the winter camp, `sack` (a looter's tied sack, 12 × 12) in the burned quarter (7.9: over a runner's
+head, lying in the street, heaped at the pile and the posts; `story/walk/sackRace.ts`); anchored at
+their foot, one variant each, palette-independent like the other
 story items. They bob over the ground like tokens (easier to spot on the big errand stages). Story props are drawn per theme palette
 (like ground tiles), so a file replacement should be neutral or one per theme. Each has `w × h`,
 an anchor and a number of `variants`. To replace one, add
 `file: 'sprites/tree.png'` — a horizontal strip with the variants side by side.
+
+The siege of Constantinople (7.3, 7.7) adds two code-drawn pieces. `steed` (48 × 40, anchor
+(24, 38), 25 variants) is the war horse of the charge, ridden by Zampanò and the battalions
+(`entities/steed.ts`; drawn in `placeholders/steedArt.ts`): five housings (who rides it) times
+five frames (stand, then four of the canter), seen from the side and mirrored for the left. A
+delivered strip replaces it as any other sprite (`file:`), in that variant order. The flying
+bridge (7.7, `ui/minigames/bridgeView.ts`) is drawn with Graphics each frame, like the other
+mini-game views: the tower in the stage's wall palette, the ship, the bridge and its ropes, the
+axe-man, and the crowned Bagnaskiz's half-size portrait on his hillock (his `bagnaskizEmperor`
+art); it has no sprite of its own to replace.
 
 `exitLandmark` is the final palette-aware threshold family used only when a walk genuinely leaves
 a place: park, ivy, gangplank, campaign entrance, scorched courtyard, palace portal, breach and

@@ -409,6 +409,8 @@ export const SPRITES = {
   clothCross: { key: 'clothCross', w: 11, h: 11, anchorX: 5, anchorY: 9, variants: 1 },
   bolt: { key: 'bolt', w: 14, h: 6, anchorX: 7, anchorY: 4, variants: 1 },
   firewood: { key: 'firewood', w: 16, h: 9, anchorX: 8, anchorY: 7, variants: 1 },
+  /** A looter's sack (7.9): over a runner's head, lying in the street, heaped at a post. */
+  sack: { key: 'sack', w: 12, h: 12, anchorX: 6, anchorY: 11, variants: 1 },
   // Worn on his head (entities/headGear.ts), anchored at their middle so they can spin: the child's
   // sand bucket of 1.1 (upside down, its handle hanging) and the far-too-big great helm of 2.1.
   sandBucket: { key: 'sandBucket', w: 20, h: 17, anchorX: 10, anchorY: 8, variants: 1 },
@@ -467,7 +469,7 @@ export type SpriteKey = keyof typeof SPRITES;
 export const STORY_ITEM_KEYS = [
   'fortune', 'falcon', 'stag', 'shard', 'relic', 'bowl', 'banner', 'flame', 'professorFace',
   'bee', 'tear', 'mask', 'halo', 'dogBed', 'sword', 'shieldItem', 'belt', 'lamp', 'horse', 'steed',
-  'loaf', 'waterskin', 'biscuit', 'rope', 'clothCross', 'bolt', 'firewood',
+  'loaf', 'waterskin', 'biscuit', 'rope', 'clothCross', 'bolt', 'firewood', 'sack',
 ] as const satisfies readonly SpriteKey[];
 
 export function textureName(key: string, anim: AnimName, dir: Dir8, frame: number): string {

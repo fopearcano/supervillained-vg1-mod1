@@ -307,14 +307,14 @@ export class Combat {
     return best;
   }
 
-  /** BARK: a woof everywhere; in a fight it staggers and pushes back everyone near. */
-  bark(ctx: StoryScene, text = 'WOOF!'): void {
+  /** BARK: a woof everywhere; in a fight it staggers and pushes back everyone near. False: still cooling down. */
+  bark(ctx: StoryScene, text = 'WOOF!'): boolean {
     const p = ctx.player;
-    if (this.def && this.barkCD > 0) return;
+    if (this.def && this.barkCD > 0) return false;
     p.startAction('bark', 0.3);
     ctx.game.audio.play('bark');
     ctx.say(text, { x: p.gx, y: p.gy });
-    if (!this.def) return;
+    if (!this.def) return true;
     this.barkCD = COMBAT.BARK.COOLDOWN;
     this.barkRing = 1;
     const B = COMBAT.BARK;
@@ -327,11 +327,12 @@ export class Combat {
       a.knock((dx / (d || 1)) * B.KNOCK, (dy / (d || 1)) * B.KNOCK);
       this.land(ctx, a, damageFoe(a.foe, B.DAMAGE, B.STUN, false));
     }
+    return true;
   }
 
-  /** SWORD: a swing in front of him (knights only). Foes in the arc are hit and pushed back. */
-  strike(ctx: StoryScene): void {
-    if (!this.knighted(ctx, 'SWORD') || this.strikeCD > 0) return;
+  /** SWORD: a swing in front of him (knights only). Foes in the arc are hit and pushed back. False: no swing. */
+  strike(ctx: StoryScene): boolean {
+    if (!this.knighted(ctx, 'SWORD') || this.strikeCD > 0) return false;
     const S = COMBAT.SWORD;
     const p = ctx.player;
     this.strikeCD = S.COOLDOWN;
@@ -343,7 +344,7 @@ export class Combat {
     const sf = gridToScreen(f.x, f.y);
     this.swingAngle = Math.atan2(sf.y, sf.x);
     this.swing = 1;
-    if (!this.def) return;
+    if (!this.def) return true;
     let landed = false;
     for (const a of this.foes) {
       if (!a.foe || a.foe.routed) continue;
@@ -374,6 +375,7 @@ export class Combat {
         ctx.notice(this.def.swordCostText, C.orange);
       }
     }
+    return true;
   }
 
   /** SHIELD: up for a moment (held: as long as it is held); raising it shoves whoever is in front. */

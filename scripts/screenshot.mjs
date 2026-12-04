@@ -189,6 +189,41 @@ const SCENARIOS = {
     await page.close();
   },
 
+  /**
+   * 7.9, the sacks in the burned quarter, played by the autopilot: a looter running for the ships
+   * with a sack over his head (c7-sack-runner), then Zampanò carrying one to a post, slowed, the
+   * label "[A SACK]" over him (c7-sack-carried).
+   */
+  async sacks(browser) {
+    const page = await openGame(browser, '?story=7.9&auto=1');
+    await page.evaluate(() => localStorage.clear());
+    const look = () =>
+      page.evaluate(() => {
+        const s = window.__sv.top();
+        const st = s.debugState?.();
+        const runners = s.actors ? [...s.actors.keys()].filter((n) => n.startsWith('sackRunner')).length : 0;
+        return { sub: st?.sub, runners, carrying: !!s.player && s.player.speedMul < 1 };
+      });
+    const until = async (ok) => {
+      for (let k = 0; k < 900; k++) {
+        const l = await look();
+        if (l.sub !== '7.9') return null;
+        if (ok(l)) return l;
+        await wait(100);
+      }
+      return null;
+    };
+    if (await until((l) => l.runners > 0)) {
+      await wait(700);
+      await page.screenshot({ path: `${OUT}/c7-sack-runner.png` });
+    }
+    if (await until((l) => l.carrying)) {
+      await wait(400);
+      await page.screenshot({ path: `${OUT}/c7-sack-carried.png` });
+    }
+    await page.close();
+  },
+
   /** C3: the choice wheel (8.2, the drawings he can leave: locked when he never saw it) and the story menu. */
   async storymenu(browser) {
     const page = await openGame(browser, '?story=8.2');

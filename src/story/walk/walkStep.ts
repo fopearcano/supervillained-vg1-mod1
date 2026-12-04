@@ -141,6 +141,22 @@ export interface WalkDef {
   pilot?: (ctx: StoryScene, w: WalkState, p: Autopilot) => PilotHint | null;
   /** A fight: these actors swing at him; he has hearts (story/walk/combat.ts). */
   fight?: FightDef;
+  /**
+   * The action button, BARK, SWORD or SHIELD, before it does what it does: true takes it over
+   * (7.9: with a sack in his mouth he cannot bark).
+   */
+  onPerform?: (ctx: StoryScene, w: WalkState, mode: ActionMode) => boolean;
+  /** After a bark or a sword swing that happened (not one still cooling down). */
+  onBlow?: (ctx: StoryScene, w: WalkState, kind: 'bark' | 'sword') => void;
+  /** Knocked down in the fight, once he is up again. */
+  onKnockedDown?: (ctx: StoryScene, w: WalkState) => void;
+  /** One more thing the walk waits for before it is done (7.9: every sack declared or got away). */
+  doneWhen?: (ctx: StoryScene, w: WalkState) => boolean;
+  /**
+   * What the goal pointer shows instead of the walk's own (7.9: a runner, a sack, a post), with
+   * its name; `ring`: the goal ring there too. Null: the walk's own.
+   */
+  pointer?: (ctx: StoryScene, w: WalkState) => { at: Point; label: string | null; ring?: boolean } | null;
 }
 
 const PICKUP_SPRITE: Record<Pickup['kind'], SpriteKey | null> = {
@@ -323,6 +339,7 @@ class WalkStep implements Step {
     this.combat.onKnockedDown = () => {
       this.reset(ctx, true);
       this.combat.reset(ctx);
+      this.def.onKnockedDown?.(ctx, this.w);
     };
     this.resume(ctx);
   }
@@ -351,14 +368,20 @@ class WalkStep implements Step {
    * gestures too.
    */
   private perform(ctx: StoryScene, mode: ActionMode): void {
+    if (this.def.onPerform?.(ctx, this.w, mode)) return;
     if (mode === 'scene') {
       if (this.def.onAction) this.def.onAction(ctx, this.w);
-      else this.combat.bark(ctx);
+      else this.blow(ctx, 'bark', this.combat.bark(ctx));
     } else if (mode === 'bark') {
       if (this.def.onAction && (this.def.action ?? 'BARK') === 'BARK') this.def.onAction(ctx, this.w);
-      else this.combat.bark(ctx);
-    } else if (mode === 'sword') this.combat.strike(ctx);
+      else this.blow(ctx, 'bark', this.combat.bark(ctx));
+    } else if (mode === 'sword') this.blow(ctx, 'sword', this.combat.strike(ctx));
     else this.combat.raiseShield(ctx);
+  }
+
+  /** A bark or a swing happened (`did`): the walk's `onBlow`. */
+  private blow(ctx: StoryScene, kind: 'bark' | 'sword', did: boolean): void {
+    if (did) this.def.onBlow?.(ctx, this.w, kind);
   }
 
   /**
@@ -444,9 +467,10 @@ class WalkStep implements Step {
     const survived = this.def.survive === undefined || w.time >= this.def.survive;
     const counted = need === 0 ? true : w.collected >= need;
     const fought = this.combat.won;
+    const also = this.def.doneWhen?.(ctx, w) ?? true;
     // A fight with nothing else to do (a stand: `survive`) also ends when everyone has run.
-    if (this.combat.active && !this.goal && need === 0 && this.combat.routed >= this.combat.foes.length) return 'done';
-    if (w.complete || (reached && survived && counted && fought && (this.goal || need > 0 || this.def.survive !== undefined || this.combat.active))) return 'done';
+    if (this.combat.active && !this.goal && need === 0 && this.combat.routed >= this.combat.foes.length && also) return 'done';
+    if (w.complete || (reached && survived && counted && fought && also && (this.goal || need > 0 || this.def.survive !== undefined || this.combat.active))) return 'done';
     void map;
     return 'running';
   }
@@ -621,7 +645,10 @@ class WalkStep implements Step {
     let nearest: PickupEntity | null = null;
     let foe: Actor | null = null;
     const gathered = this.need > 0 && this.w.collected >= this.need;
-    if (!targets.length && !this.goal && this.pickups.length && !gathered) {
+    // The scene's own pointer (7.9's sacks) comes first.
+    const own = this.def.pointer?.(ctx, this.w) ?? null;
+    if (own) targets.splice(0, targets.length, own.at);
+    else if (!targets.length && !this.goal && this.pickups.length && !gathered) {
       // Point to the nearest pickup.
       let best = this.pickups[0]!;
       for (const e of this.pickups) if (Math.hypot(e.gx - p.gx, e.gy - p.gy) < Math.hypot(best.gx - p.gx, best.gy - p.gy)) best = e;
@@ -642,18 +669,18 @@ class WalkStep implements Step {
     // The pointer's name: the goal's, or the nearest spot's or shard's (never a marvel's or a
     // coin's: finding those is the hunt).
     const kind = nearest?.def.kind;
-    this.arrow.setCaption(this.goal && !this.def.goal?.hidden ? (this.def.goal?.label ?? null) : kind === 'spot' || kind === 'shard' ? (nearest!.def.label ?? null) : foe ? 'STILL STANDING' : null);
+    this.arrow.setCaption(own ? own.label : this.goal && !this.def.goal?.hidden ? (this.def.goal?.label ?? null) : kind === 'spot' || kind === 'shard' ? (nearest!.def.label ?? null) : foe ? 'STILL STANDING' : null);
     // Under the visor a target in view can still be behind a band (the slit as last drawn).
     const view = ctx.screenOverlay.slit;
     const slit = ctx.visor > 0.01 && view.bottom > view.top ? view : null;
     for (const t of targets) {
       const s = gridToScreen(t.x, t.y);
-      if (t === this.goal) r.drawGoalRing(s, ctx.time);
+      if (t === this.goal || (own?.ring && t === own.at)) r.drawGoalRing(s, ctx.time);
       // Edge arrow when the target is off-screen or behind a band; its name.
       const near = Math.hypot(t.x - p.gx, t.y - p.gy) < STORY.GOAL_POINTER.CAPTION_NEAR;
       // Where the target is shown: lower in the curved world (no change while flat).
       const shown = { x: s.x, y: s.y + ctx.world!.curve.dropAt(s.x, s.y) };
-      this.arrow.pointAt(shown, ctx.world!.camera, ctx.w, ctx.h, slit, near, t === this.goal ? this.goalTop : 0, ctx.hud.bottom);
+      this.arrow.pointAt(shown, ctx.world!.camera, ctx.w, ctx.h, slit, near, t === this.goal && !own ? this.goalTop : 0, ctx.hud.bottom);
     }
   }
 

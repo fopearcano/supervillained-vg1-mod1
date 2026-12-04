@@ -687,6 +687,27 @@
    "CROSSERS": 6,
    "SHOUT_TIME": 1.1
   },
+  "SACKS": {
+   "RUNS": 8,
+   "FIRST": 5,
+   "EVERY": 6.5,
+   "AT_ONCE": 2,
+   "MIN_START": 7,
+   "SPEED": 3.6,
+   "SPRINT": 6.2,
+   "SPRINT_TIME": 1,
+   "SPRINT_NEAR": 3,
+   "TOUCH": 0.8,
+   "BARK_RANGE": 2.8,
+   "SWORD_RANGE": 1.6,
+   "PICKUP": 0.8,
+   "CARRY_SPEED": 0.75,
+   "DELIVER": 1.3,
+   "REPICK": 1,
+   "GOOD": 5,
+   "PILOT_CHASE": 14,
+   "PILOT_LEAD": 0.8
+  },
   "TUG": {
    "BASE": 0.08,
    "GROW": 0.05,

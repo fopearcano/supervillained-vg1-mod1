@@ -58,6 +58,7 @@ Categories used below and in the `source` fields:
 | Whom the pope absolved after Zara (5.4) | Villehardouin: the pilgrims (pp. 26–27) | Clari 15: "all the pilgrims and all the Venetians" |
 | The deaths of January 1204 (7.6) | Villehardouin: Alexios IV strangled, Isaac dies (pp. 55–56) | Clari 61–62: Mourtzouphlos has both strangled |
 | The taking of the city (7.8) | Clari 80: "no mischief was done to poor or to rich" | Choniates: "No one was without a share in the grief" |
+| Pierre's order as they ride at the emperor (7.3) | Barbero's rendering of Clari: "in God's name, at a walk" | Clari 47 (De Re Militari): "Ride ye forward in God's name, at full speed!" (the dream rides both, one call after the other) |
 
 ### Quotations in the game
 
@@ -78,6 +79,14 @@ said by a historical person in the game is original dialogue.
 | "a good work of great merit" | Clari 39 (the bishops) | 6.3 source |
 | "copper pots and with pestles" | Clari 45 | 7.3 source |
 | "turn back one step" | Clari 47 | 7.3 source |
+| "nor was there a horse that was not covered with emblazoned trappings" | Clari 47–48 | 7.3 source (every horse of the charge in its housings) |
+| "at the tails of the horses" | Clari 47–48 (the serjeants of foot) | 7.3 source |
+| "so well ranged and close pressed that there was none so rash as to dare ride before another" | Clari 47–48 | 7.3 source (riding level with Pierre) |
+| "Ride ye forward in God's name, at full speed!" | Clari 47 | 7.3 source; Pierre's call AT FULL SPEED |
+| "the sea, which is never quiet" | Clari 74 (the Bishop of Soissons' ship falling foul of a tower) | 7.7 source; the flying bridge (7.7) |
+| "with feet and hands" | Clari 74 (Andrew of Dureboise going in) | 7.7 source; the bridge's first line ("LAYS HOLD WITH FEET AND HANDS") |
+| "the other knight came in after the first, and after him came in folk a plenty" | Clari 74 | 7.7 source; the bridge's lines |
+| "Go thither! Come hither!" | Clari 74 (Mourtzouphlos on his hillock) | 7.7 source; the emperor's shout in the bridge game |
 | "his own transport to carry his horses" | Clari 13 | 3.1 source |
 | "it seemed as if our warriors were angels" | Clari 47 (the ladies at the palace windows) | 7.3 source; Zampanò's version in 8.4 |
 | "portrayed and written" | Clari 92 (the pillars) | 7.4 source |
@@ -106,7 +115,7 @@ that each is spoken in the dream).
 | IN THRALL TO THE TURKS, OUTREMER | The envoys' plea at Saint Mark's, after Villehardouin: Jerusalem "in servaggio dei Turchi", "the Holy Land of Oltremare" | The marshal; the weeping in 3.3 |
 | THE LOMBARD | Boniface of Montferrat, "a Lombard, as they would have said" | The cook (6.2) |
 | LI RIKE HOMME, LI POVRE CHEVALIER | Clari's two worlds in his northern French: the rich men, and "we", the poor knights | Aleaume (6.1); Zampanò at the pile (7.9) |
-| IN GOD'S NAME (AT A WALK) | Pierre d'Amiens to his men, after Clari: "ride, in God's name, at a walk" | Pierre (7.3) |
+| IN GOD'S NAME (AT A WALK) | Pierre d'Amiens to his men, in Barbero's rendering of Clari: "ride, in God's name, at a walk" (the De Re Militari translation of Clari 47 has "at full speed": a kept disagreement, above) | Pierre (7.3) |
 | THOSE OF THE WEST, LATINS, BARBARIANS | Niketas's names for the crusaders; they shave, so they look young | Niketas (7.1) |
 | ROMANS | What the Byzantines call themselves | Niketas (7.1) |
 | THE YEAR 6711 | Niketas dates the arrival "the beginning of July 6711", counting from the creation of the world | Niketas (7.1) |
@@ -186,13 +195,13 @@ contrast and any "code of chivalry" list are not used: neither is in the transcr
 | 6.3 | Corfu; Pierre's camp wants to stay; the chiefs kneel; Michaelmas; Pentecost sailing (Villehardouin pp. 27–30; Clari 31–33, 39) | Zampanò's advice; the ships' stores before Pentecost (errand); Watson's dirty trick in the errand (ADAPTATION; no source). |
 | 7.1 | The city watching; the prince shown and not recognised (Clari 40–41; Villehardouin pp. 35–36) | Niketas on the walls; the rowing. |
 | 7.2 | 17 July 1203; the Doge and the standard (Villehardouin pp. 41–45); Arras-sized fire (Clari 46) | Following the banner; carrying word. |
-| 7.3 | Pierre and Saint-Pol go on; pots and pestles; the ladies; Flanders rejoins (Clari 45–48); Alexios III retires (Villehardouin pp. 43–45) | The nerve gauge; Santina's face and the red ball. |
+| 7.3 | The battalions ride out, every horse in its housings; Flanders turns back and sends messengers; Pierre and Saint-Pol go on; pots and pestles; the ladies; Flanders, shamed, overtakes them; the great canal (Clari 45–48); Alexios III retires (Villehardouin pp. 43–45) | Zampanò in the saddle; the ride level with Pierre at his calls (the nerve gauge); the pull of the herd; Jack as an envoy and his taunt; the emperor's words; Santina's face and the red ball. |
 | 7.4 | Alexios III flees; Isaac restored; Alexios IV crowned 1 August 1203 (Villehardouin pp. 45–48); the Lion's Mouth palace (Clari 80); the pillars (Clari 92); the Hercules (Choniates) | The visit; the courtyard and lamp. |
 | 7.5 | Unpaid sums; the Doge's rebuke (Clari LVI, LIX); riot and two-day fire (Villehardouin pp. 48–53); the mosque (Barbero) | The chests; the woman led home. |
 | 7.6 | The defiance at Blachernae; fire-ships; Mourtzouphlos's coup (Villehardouin pp. 53–56; Clari 61–62) | The walking rule; Bagnaskiz's crown. |
-| 7.7 | The oath on booty, women and clergy (Clari 68); the failed Friday, absolution, the breach and the foot (Clari 70–79); 12 April 1204 (Villehardouin pp. 59–63) | The tug; the voice or the rattle. |
+| 7.7 | The oath on booty, women and clergy (Clari 68); the failed Friday, absolution (Clari 70–73); the Bishop of Soissons' ship at the tower, Andrew of Dureboise, Mourtzouphlos on his hillock (Clari 74); the breach and the foot (Clari 75–79); 12 April 1204 (Villehardouin pp. 59–63) | Zampanò at the flying bridge's ropes (BridgeGame: the sea's swing, the axe-man, the hold); Bagnaskiz's words as the emperor; the tug; the voice or the rattle. |
 | 7.8 | Clari 80; Choniates's sack; Niketas's flight and the girl let go (Barbero, after Niketas) | Zampanò's call; Jack. |
-| 7.9 | Treasure under guard, coarse silver for poor knights (Clari 81, 105); Aleaume's share (Clari 98); a knight hanged for keeping things back (Villehardouin pp. 65–66); statues melted (Choniates) | The lamp; the walk; the pile scene; the burned quarter and its looters (errand); Bagnaskiz's toll in the errand, crowned (ADAPTATION; no source). |
+| 7.9 | Treasure under guard, coarse silver for poor knights (Clari 81, 105); Aleaume's share (Clari 98); a knight hanged for keeping things back (Villehardouin pp. 65–66); statues melted (Choniates) | The lamp; the walk; the pile scene; the burned quarter and its looters (errand); the sacks running for the ships, the posts where they are declared, Watson among the runners and Bagnaskiz's wave from a ship (ADAPTATION; the oath, Clari 68, and the things kept back, Villehardouin pp. 65–66, played as a chase); Bagnaskiz's toll in the errand, crowned (ADAPTATION; no source). |
 | 8.1–8.4 | Clari's "strict truth" (8.2) | All (the scraps of the dream, 8.1, and the long way round, 8.4, are errands). |
 
 ## The glossary

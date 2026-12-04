@@ -2652,3 +2652,75 @@ Android `QuitPlugin.java`, CLAUDE.md and README.md follow). The pixel font has t
 opens `UI.PUBLISHER_URL`, https://supervoideditions.com/, unchanged: the owner asked for the
 name, not the link. The entries above that name SUPERVOID EDITIONS are history and stay as they
 were. The title captures of the pixel lock show the new line and were recorded again.
+
+## The siege of Constantinople, played: the charge, the flying bridge, the sacks (the owner)
+
+The owner asked: "For an improved gameplay, I want to implement the final battle in
+Constantinople (which is a siege): extend it implementing the (a) attack to the Walls from the
+Ships, (b) the horse attack (with Count de Fiandre running away) and (c) the plunder of the
+city". The three are played where the story already has them, with no new scene and no save
+change: scene ids, flags and what a finished scene means are as they were, and nothing new is
+saved but the meters (`STORY_VERSION` stays 3). The bullying of the dream comes back in each,
+"not too much": Jack, Bagnaskiz and Watson, one or two lines and a move.
+
+- **(b) 7.3, the charge of 17 July 1203, ridden.** The scene's walk was a nerve gauge on foot
+  beside Pierre; it is now a ride on a stage of its own (`plain` in `content/maps/storyMaps.ts`:
+  the camp and its palisade, the plain, the hillock, the great canal, the emperor's side).
+  - Every horse in its housings (Clari 47): `entities/steed.ts`, five housings drawn in code
+    (`placeholders/steedArt.ts`); `Actor` and `Zampano` mount and dismount; ridden, he goes at
+    `CHARGE.MOUNT` of his speeds and gathers and sheds speed as a horse (`STORY.RIDE`).
+  - Pierre calls the pace (`systems/story/charge.ts`, pure, tested): hold, AT A WALK, AT FULL
+    SPEED, HALT on the hillock. Level with his shoulder the nerve fills; out of step (ahead,
+    behind, aside) it drains, but not just after a call (he hears it, then answers).
+  - **Flanders runs away**: he rides first, turns back for the camp ("LORD, NOT SO FAR FROM THE
+    HOST! BACK TO THE CAMP!"), and his battalion streams back past the line: the herd pulls
+    Zampanò's horse toward the camp (`CHARGE.HERD`), which he rides against. His envoys ride up
+    to fetch them back, one of them with Jack's face ("LAST ONE HOME IS PIERRE'S LAPDOG!": the
+    pull grows while he speaks, `TAUNT_PULL`); Pierre will not "turn back one step". Shamed by
+    his own men, Flanders spurs and overtakes them (Clari 48). Across the canal the crowned
+    Bagnaskiz jeers ("TURN BACK, SIGNOR VILLANO. YOUR COUNT DID.") and turns for the city. No blow
+    is struck.
+  - Barbero's "at a walk" and the De Re Militari Clari's "at full speed" are a kept
+    disagreement (docs/STORY-SOURCES.md): the dream rides both, one call after the other.
+  - The autopilot rides the calls (`PilotHint.run` holds RUN for the gallop).
+- **(a) 7.7, Monday 12 April 1204: the flying bridge.** Before the breach (Aleaume's deed, kept
+  as it was), the ships go at the towers (Clari 74). A new mini-game, `BridgeGame`
+  (`story/minigames/bridge.ts`; rules `systems/story/flyingBridge.ts`, pure and tested; view
+  `ui/minigames/bridgeView.ts`, with its sideways layout): Zampanò at the ropes of the Bishop of
+  Soissons' bridge. The sea swings the bridge's end across the tower's face and lifts it with the
+  swell; he drops it when the end is high against an opening the axe-man does not hold
+  (Mourtzouphlos sends him where the end is nearest: "GO THITHER! COME HITHER!", shouted by the
+  crowned Bagnaskiz from his hillock and his scarlet tents). Then he holds her against the roll
+  and the gusts while Andrew of Dureboise, the other knight and "folk a plenty" go over, and they
+  lash her to the tower. A miss or a bridge torn loose costs time only: it cannot be lost (the
+  tower was taken). Taps: any tap drops; held, the side thirds haul; keys: ACTION, Space, Enter,
+  J, X, Up drop, Left and Right haul (`npm run smoke -- keys` plays it). OPTIONS > DIFFICULTY
+  widens or narrows the openings and the band (`BRIDGE_WINDOW`), nothing else. Supervillained +3.
+- **(c) 7.9, the plunder: the sacks.** The burned quarter's errand on the way to the pile gets
+  a second half (`story/walk/sackRace.ts`; rules `systems/story/sackRace.ts`, pure and tested;
+  numbers `STORY.SACKS`; level data `ASHES_SACKS` in ch7.ts). Eight looters run for the ships
+  along the streets with a sack over their heads, from the door nearest Zampanò (never on top of
+  him), never more than two at a time; one of them is Watson ("OOPS, MAN."). A touch, a bark or
+  a swing and a runner drops his sack and runs on empty-handed. Zampanò carries it, slowly, no
+  run and no bark ("MMPH!"), to the pile or to one of two posts on the middle street, guarded by
+  knights; knocked down, it falls where he fell. A runner who reaches the quay gets away with it.
+  The errand ends when everything is gathered, every looter is routed and every sack is declared
+  or gone. Five declared or more: "MOST OF IT REACHED THE PILE" and Grace +2; fewer: "WE SWORE.
+  THEY DID NOT."; any lost, the crowned Bagnaskiz waves from the deck of a ship ("SOME OF THEM
+  PAY ME"). To keep the scene's length, the things to gather go from 28 (22 needed) to 16 (12),
+  three of them by Bagnaskiz's spot so that his toll still has stores to take.
+  - The walk gained five small hooks for it (`WalkDef`): `onPerform` (takes the action button
+    or BARK before the walk does: the muffled bark), `onBlow` (after a bark or a swing that
+    happened: `Combat.bark` and `Combat.strike` now say whether they did), `onKnockedDown`,
+    `doneWhen` (one more condition for the end) and `pointer` (the goal pointer shows a runner,
+    a sack or the nearest post, with a ring there). `carry.ts` gained `setCarried` and
+    `carrying`: the sack's label takes the lamp's place and gives it back.
+  - The sack is a code-drawn sprite, `sack` (12 × 12), like the errands' other things.
+  - The autopilot runs the race through a `pilot` hint: carrying, to the nearest post; a sack in
+    the street, to it; a runner within reach of its chase (shorter below full skill), to where
+    he will be, barking when he is close.
+- **Where not**: the Green Zone (1.0) and its edition are untouched; levels 1 and 8 are
+  untouched; Gomona and Menomale are not cast. Every fight stays non-lethal.
+- **Checked**: level 7 played whole at KNIGHT (skill 0.7 and 0.4), CRUSADER and SQUIRE: every
+  sub-level won, the bridge won every time, 6 or 7 of the 8 sacks declared (the oath kept), and
+  the level's action time from 257 s to 270-280 s.

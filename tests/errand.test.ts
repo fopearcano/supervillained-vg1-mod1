@@ -5,7 +5,7 @@ import { ALMS_ERRAND } from '../src/content/campaign/chapters/ch2';
 import { FARES_ERRAND } from '../src/content/campaign/chapters/ch3';
 import { QUARRELS_ERRAND } from '../src/content/campaign/chapters/ch5';
 import { RATIONS_ERRAND } from '../src/content/campaign/chapters/ch6';
-import { ASHES_ERRAND } from '../src/content/campaign/chapters/ch7';
+import { ASHES_ERRAND, ASHES_SACKS } from '../src/content/campaign/chapters/ch7';
 import { CHAPTERS } from '../src/content/campaign/chapters';
 import { tollTarget } from '../src/systems/combat/toll';
 import type { Step } from '../src/story/engine/step';
@@ -281,3 +281,59 @@ describe("an errand's foe who takes a toll (Bagnaskiz)", () => {
     }
   });
 });
+
+describe('7.9, the sacks in the burned quarter (ASHES_SACKS)', () => {
+  const { ctx, map } = sceneOn('burnedQuarter');
+  const rows = STORY_MAPS.burnedQuarter.rows;
+  const reach = map.bfs(Math.floor(ctx.player.gx), Math.floor(ctx.player.gy));
+  /** Walkable under a runner's body all along a straight segment (a step of a tenth, his width either side). */
+  const clear = (a: { x: number; y: number }, b: { x: number; y: number }): boolean => {
+    const n = Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) * 10);
+    for (let k = 0; k <= n; k++) {
+      const x = a.x + ((b.x - a.x) * k) / n;
+      const y = a.y + ((b.y - a.y) * k) / n;
+      for (const [dx, dy] of [[0, 0], [0.3, 0], [-0.3, 0], [0, 0.3], [0, -0.3]] as const)
+        if (!map.isWalkable(Math.floor(x + dx), Math.floor(y + dy))) return false;
+    }
+    return true;
+  };
+
+  it('every runner runs from a door he can be reached at, down open streets, to the quay', () => {
+    expect(ASHES_SACKS.paths.length).toBeGreaterThanOrEqual(STORY.SACKS.AT_ONCE + 2);
+    for (const [k, path] of ASHES_SACKS.paths.entries()) {
+      expect(path.length, `path ${k}`).toBeGreaterThanOrEqual(2);
+      const a = path[0]!;
+      expect(reach[map.index(Math.floor(a.x), Math.floor(a.y))], `path ${k} door`).toBeGreaterThanOrEqual(0);
+      for (let n = 1; n < path.length; n++) expect(clear(path[n - 1]!, path[n]!), `path ${k}, leg ${n}`).toBe(true);
+      const end = path.at(-1)!;
+      expect(rows[Math.floor(end.y)]![Math.floor(end.x)], `path ${k} ends on the quay`).toBe('^');
+      // A long way: time to catch him.
+      let len = 0;
+      for (let n = 1; n < path.length; n++) len += Math.hypot(path[n]!.x - path[n - 1]!.x, path[n]!.y - path[n - 1]!.y);
+      expect(len / STORY.SACKS.SPEED, `path ${k}`).toBeGreaterThan(6);
+    }
+  });
+
+  it('the pile and the posts stand on open ground he can reach; their guards are plain figures', () => {
+    for (const p of ASHES_SACKS.posts) {
+      const at = ctx.marker(p.at);
+      expect(map.isWalkable(Math.floor(at.x), Math.floor(at.y)), p.label).toBe(true);
+      expect(reach[map.index(Math.floor(at.x), Math.floor(at.y))], p.label).toBeGreaterThanOrEqual(0);
+    }
+    expect(ctx.marker(ASHES_SACKS.posts[0]!.at)).toEqual(ctx.marker('0'));
+  });
+
+  it('who runs, what they say, and Watson once', () => {
+    expect(ASHES_SACKS.runners.length).toBeGreaterThan(0);
+    expect(ASHES_SACKS.lines.length).toBeGreaterThan(0);
+    expect(ASHES_SACKS.special).toMatchObject({ who: 'watson', line: 'OOPS, MAN.' });
+    expect(ASHES_SACKS.special!.run).toBeLessThan(STORY.SACKS.RUNS);
+  });
+
+  it('the errand beside it is shorter: fewer things, and still spare ones for the toll', () => {
+    const pickups = errandPickups(ctx, ASHES_ERRAND);
+    expect(pickups.length).toBe(16);
+    expect(ASHES_ERRAND.need).toBe(12);
+  });
+});
+

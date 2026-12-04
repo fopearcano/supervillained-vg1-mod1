@@ -11,6 +11,7 @@ import { sound } from '../../../story/steps/effects';
 import { stage } from '../../../story/steps/stage';
 import type { StoryScene } from '../../../story/engine/storyScene';
 import { walk } from '../../../story/walk/walkStep';
+import { SackRace, type SackRaceDef } from '../../../story/walk/sackRace';
 import { C } from '../../../ui/widgets/retro';
 import { canLeaveDream, dreamShortfall, spend } from '../../../systems/campaign/rules';
 import type { Step } from '../../../story/engine/step';
@@ -83,12 +84,14 @@ export const ASHES_ERRAND: ErrandDef = {
   seed: 79,
   things: [
     // Relics north of the avenue, lamps between the avenue and the abbey's street, a few of both round the south square.
-    { sprite: 'relic', label: 'A RELIC', count: 12, area: { x: 1, y: 1, w: 50, h: 23 } },
-    { sprite: 'lamp', label: 'A CHURCH LAMP', count: 12, area: { x: 1, y: 24, w: 50, h: 18 } },
-    { sprite: 'relic', label: 'A RELIC', count: 3, area: { x: 22, y: 42, w: 28, h: 9 } },
+    // Fewer than before the sacks (7.9's race, ASHES_SACKS): the runners are the other half of it.
+    { sprite: 'relic', label: 'A RELIC', count: 7, area: { x: 1, y: 1, w: 50, h: 23 } },
+    // Three of them by the crowned Bagnaskiz's spot (21.5, 34.5): his toll has stores to take.
+    { sprite: 'lamp', label: 'A CHURCH LAMP', count: 3, area: { x: 1, y: 24, w: 50, h: 18 }, at: [{ x: 24.5, y: 31.5 }, { x: 18.5, y: 35.5 }, { x: 25.5, y: 37.5 }] },
+    { sprite: 'relic', label: 'A RELIC', count: 2, area: { x: 22, y: 42, w: 28, h: 9 } },
     { sprite: 'lamp', label: 'A CHURCH LAMP', count: 1, area: { x: 22, y: 42, w: 28, h: 9 } },
   ],
-  need: 22,
+  need: 12,
   foes: [
     { who: 'jack', at: { x: 29.5, y: 31.5 }, cutOff: true },
     { who: 'pilgrim', at: { x: 30.5, y: 13.5 } },
@@ -109,6 +112,34 @@ export const ASHES_ERRAND: ErrandDef = {
     // Crowned, the toll's lines change where the crown shows.
     tollLines: { ...TOLL_LINES, stopped: 'A DIFFERENT CROWN, THEN.', foiled: 'EVERYONE WILL PAY, LATER.' },
   },
+};
+
+/**
+ * 7.9, the sacks in the burned quarter (story/walk/sackRace.ts): looters run for the ships along
+ * the streets, door to quay (the vertical streets at x 8 and 22, the avenues at y 8-9, 24-27 and
+ * 40-41, the quay from x 44); the posts where a sack is declared are the pile, before the
+ * abbey, and two of the marshal's men on the middle street. ADAPTATION.
+ */
+export const ASHES_SACKS: SackRaceDef = {
+  paths: [
+    [{ x: 8.5, y: 2.5 }, { x: 8.5, y: 8.5 }, { x: 44.5, y: 8.5 }],
+    [{ x: 22.5, y: 1.5 }, { x: 22.5, y: 9.5 }, { x: 44.5, y: 9.5 }],
+    [{ x: 22.5, y: 16.5 }, { x: 22.5, y: 25.5 }, { x: 44.5, y: 25.5 }],
+    [{ x: 8.5, y: 33.5 }, { x: 8.5, y: 40.5 }, { x: 44.5, y: 40.5 }],
+    [{ x: 8.5, y: 16.5 }, { x: 8.5, y: 26.5 }, { x: 44.5, y: 26.5 }],
+    [{ x: 22.5, y: 48.5 }, { x: 22.5, y: 41.5 }, { x: 44.5, y: 41.5 }],
+    [{ x: 1.5, y: 24.5 }, { x: 44.5, y: 24.5 }],
+    [{ x: 1.5, y: 41.5 }, { x: 44.5, y: 41.5 }],
+  ],
+  runners: ['pilgrim', 'crowdA', 'knight', 'venetian'],
+  lines: ['IT WAS LYING IN THE STREET!', 'I WAS TAKING IT TO THE PILE! THE OTHER PILE!', 'NOBODY MADE ME SWEAR!', 'TAKE IT, THEN! THERE IS MORE!'],
+  // Watson runs one, as he dragged the bowl (1.3) and the bucket (4.2).
+  special: { run: 3, who: 'watson', line: 'OOPS, MAN.' },
+  posts: [
+    { at: '0', label: 'THE PILE' },
+    { at: { x: 22.5, y: 11.5 }, label: 'A POST', who: 'knight' },
+    { at: { x: 22.5, y: 29.5 }, label: 'A POST', who: 'knight' },
+  ],
 };
 
 export const CH7: ChapterDef = {
@@ -635,9 +666,9 @@ export const CH7: ChapterDef = {
       id: '7.7',
       title: 'The hole in the wall',
       happens:
-        "BEFORE THE ASSAULT EVERYONE SWEARS: ALL BOOTY TO BE BROUGHT IN AND DECLARED, AND NO HAND ON WOMEN OR CLERGY. THE FIRST ASSAULT FAILS AND THE WALLS ECHO WITH MOCKERY. ON THE MONDAY, PIERRE'S MEN HACK A HOLE IN A WALLED-UP GATE AND NOBODY DARES GO IN. ALEAUME DOES. TRY TO HOLD HIM BACK BY THE FOOT: HE WRIGGLES FREE. FOLLOW HIM IN.",
+        "BEFORE THE ASSAULT EVERYONE SWEARS: ALL BOOTY TO BE BROUGHT IN AND DECLARED, AND NO HAND ON WOMEN OR CLERGY. THE FIRST ASSAULT FAILS AND THE WALLS ECHO WITH MOCKERY. ON THE MONDAY THE SHIPS GO AT THE TOWERS AGAIN, AND YOU ARE AT THE ROPES OF THE BISHOP OF SOISSONS' FLYING BRIDGE: DROP IT ON THE TOWER WHEN THE SEA BEARS IT HIGH AGAINST AN OPENING THE AXES DO NOT HOLD, THEN HOLD HER THERE WHILE THE MEN GO OVER. BELOW THE WALL, PIERRE'S MEN HACK A HOLE IN A WALLED-UP GATE AND NOBODY DARES GO IN. ALEAUME DOES. TRY TO HOLD HIM BACK BY THE FOOT: HE WRIGGLES FREE. FOLLOW HIM IN.",
       source:
-        "CLARI 68 (THE AGREEMENT: BOOTY DECLARED UNDER OATH, WOMEN AND CLERGY PROTECTED), 70-71 (THE FRIDAY ASSAULT FAILS, THE GREEKS MOCK), 72-73 (ABSOLUTION; THE WOMEN SENT AWAY), 75-76 (PETER OF AMIENS AT THE FALSE POSTERN; ALEAUME OF CLARI, A CLERK, GOES IN ON HANDS AND FEET WHILE HIS BROTHER ROBERT HOLDS HIM BY THE FOOT), 77-79. VILLEHARDOUIN PP. 59-63: THE COVENANT; THE ASSAULTS; 12 APRIL 1204. CONFUSIONE PLAYS ALEAUME; THE DEED IS ALEAUME'S, NOT ZAMPANO'S.",
+        "CLARI 68 (THE AGREEMENT: BOOTY DECLARED UNDER OATH, WOMEN AND CLERGY PROTECTED), 70-71 (THE FRIDAY ASSAULT FAILS, THE GREEKS MOCK), 72-73 (ABSOLUTION; THE WOMEN SENT AWAY), 74 (ONLY A FEW SHIPS CAN REACH THE TOWERS; THE BISHOP OF SOISSONS' SHIP FALLS FOUL OF ONE 'EVEN AS THE SEA, WHICH IS NEVER QUIET, BARE IT ON'; ANDREW OF DUREBOISE LAYS HOLD 'WITH FEET AND HANDS'; 'THE OTHER KNIGHT CAME IN AFTER THE FIRST, AND AFTER HIM CAME IN FOLK A PLENTY'; MOURTZOUPHLOS BY HIS SCARLET TENTS ON A HILLOCK, SENDING HIS MEN 'GO THITHER! COME HITHER!'), 75-76 (PETER OF AMIENS AT THE FALSE POSTERN; ALEAUME OF CLARI, A CLERK, GOES IN ON HANDS AND FEET WHILE HIS BROTHER ROBERT HOLDS HIM BY THE FOOT), 77-79. VILLEHARDOUIN PP. 59-63: THE COVENANT; THE ASSAULTS; 12 APRIL 1204. CONFUSIONE PLAYS ALEAUME; THE DEED IS ALEAUME'S, NOT ZAMPANO'S. ZAMPANO AT THE BRIDGE'S ROPES, THE SEA'S SWING AND THE HOLD AS A GAME, AND BAGNASKIZ'S WORDS AS THE EMPEROR ARE ADAPTATION.",
       script: () => {
         const rattle = sounder('...RATTLE...', '#b8b8c8');
         return [
@@ -774,85 +805,101 @@ export const CH7: ChapterDef = {
       id: '7.9',
       title: 'The common pile',
       happens:
-        "THE LAMP FROM NIKETAS'S COURTYARD IS LYING IN THE STREET. BRING IT TO THE COMMON PILE, AS SWORN, OR KEEP IT UNDER YOUR CLOAK. ON THE WAY, THE BRONZE HERCULES IS GONE FROM ITS PEDESTAL, AND THE CARVED COLUMN NOW SEEMS TO SAY WHAT EVERYONE KNEW ALL ALONG. BETWEEN THERE AND THE PILE LIES THE BURNED QUARTER: GATHER THE RELICS AND LAMPS THE LOOTERS LEFT IN THE ASHES, AND SEE OFF THE LOOTERS WHO COME BACK FOR THEM, JACK AND A CROWNED BAGNASKIZ AMONG THEM. AT THE PILE THE GOLD AND SILK STAY UNDER GUARD, AND THE POOR KNIGHTS RECEIVE THE COARSE SILVER. THEN THE DREAM ENDS, BUT ONLY FOR A DOG SUPERVILLAINED AT 90 OR MORE: SHORT OF IT, THE DREAM HOLDS HIM, AND HE MUST STAND UP TO WHAT IT SENDS UNTIL HE IS.",
+        "THE LAMP FROM NIKETAS'S COURTYARD IS LYING IN THE STREET: BRING IT TO THE COMMON PILE, AS SWORN, OR KEEP IT UNDER YOUR CLOAK. THE BRONZE HERCULES IS GONE FROM ITS PEDESTAL; THE CARVED COLUMN NOW SEEMS TO SAY WHAT EVERYONE KNEW. IN THE BURNED QUARTER, GATHER WHAT THE LOOTERS LEFT IN THE ASHES, SEE OFF JACK AND A CROWNED BAGNASKIZ, AND STOP THE LOOTERS RUNNING FOR THE SHIPS WITH SACKS: CARRY THE SACKS TO THE PILE OR A POST. AT THE PILE THE GOLD AND SILK STAY UNDER GUARD; THE POOR KNIGHTS RECEIVE THE COARSE SILVER. THEN THE DREAM ENDS, BUT ONLY FOR A DOG SUPERVILLAINED AT 90 OR MORE: SHORT OF IT, THE DREAM HOLDS HIM, AND HE MUST STAND UP TO WHAT IT SENDS UNTIL HE IS.",
       source:
-        "CLARI 81 (THE TREASURE GUARDED IN AN ABBEY; THE BEST TAKEN BY THE GUARDS AND THE RICH; THE POOR KNIGHTS GET ONLY THE COARSE SILVER), 92 (THE PILLARS, READ AFTER THE EVENT), 98 (ALEAUME CLAIMS A KNIGHT'S SHARE AND SAINT-POL ALLOWS IT), 105 (THE POOR KNIGHTS' COMPLAINT). VILLEHARDOUIN PP. 65-66 (COVETOUSNESS; THINGS KEPT BACK; THE COUNT OF SAINT-POL HANGS A KNIGHT WITH HIS SHIELD AT HIS NECK). CHONIATES, DESTROYED MONUMENTS (PARAS. 2-3): BRONZE STATUES THROWN INTO THE FIRE AND TURNED INTO COINAGE; THE HERCULES THROWN DOWN. THE LAMP, THE CHOICE AND THE DREAM'S HOLD ARE ADAPTATION; SO ARE THE BURNED QUARTER ON THE WAY TO THE PILE, THE RELICS AND LAMPS IN ITS ASHES AND THE LOOTERS (THE OATH TO BRING EVERYTHING IN: CLARI 68). BAGNASKIZ AND HIS TOLL IN THE ERRAND ARE ADAPTATION.",
-      script: () => [
-        // Aleaume still in the mail of the breach (7.7): he claims a knight's share at the pile.
-        stage('city', [{ name: 'conf', who: 'confusioneKnight', at: { x: 6.5, y: 19.5 }, face: 'W' }], { at: { x: 5.5, y: 18.5 } }),
-        walk({
-          objective: 'THE LAMP IS LYING IN THE STREET. PICK IT UP',
-          pickups: [{ at: { x: 4.5, y: 20.5 }, kind: 'spot', label: "THE LAMP FROM NIKETAS'S COURTYARD", text: 'STILL WARM FROM LAST NIGHT', sprite: 'lamp' }],
-        }),
-        carry('A LAMP'),
-        ask('confusione', 'WE SWORE TO BRING EVERYTHING IN, BROTHER. EVERYTHING. EVEN LAMPS.', [
-          {
-            label: '(CARRY IT TO THE COMMON PILE, AS SWORN.)',
-            effects: { grace: 6, flags: { lamp: 'declared' }, value: 'An honest share' },
-            then: [say('confusione', 'IT WILL END UP IN SOMEBODY ELSE\'S HOUSE. BUT NOT BY US.')],
-          },
-          {
-            label: '(HIDE IT UNDER YOUR CLOAK.)',
-            effects: { grace: -8, coins: 3, flags: { lamp: 'kept' } },
-            then: [
-              // Out of sight: the label goes, the lamp stays under the cloak.
-              dropCarried(),
-              card('', 'THAT AFTERNOON THE COUNT OF SAINT-POL HANGS A KNIGHT WHO KEPT THINGS BACK, WITH HIS SHIELD AT HIS NECK', { color: C.red, seconds: 2.8 }),
-              say('zampano', '(UNDER THE CLOAK, THE LAMP IS VERY HEAVY.)'),
+        "CLARI 81 (THE TREASURE GUARDED IN AN ABBEY; THE BEST TAKEN BY THE GUARDS AND THE RICH; THE POOR KNIGHTS GET ONLY THE COARSE SILVER), 92 (THE PILLARS, READ AFTER THE EVENT), 98 (ALEAUME CLAIMS A KNIGHT'S SHARE AND SAINT-POL ALLOWS IT), 105 (THE POOR KNIGHTS' COMPLAINT). VILLEHARDOUIN PP. 65-66 (COVETOUSNESS; THINGS KEPT BACK; THE COUNT OF SAINT-POL HANGS A KNIGHT WITH HIS SHIELD AT HIS NECK). CHONIATES, DESTROYED MONUMENTS (PARAS. 2-3): BRONZE STATUES THROWN INTO THE FIRE AND TURNED INTO COINAGE; THE HERCULES THROWN DOWN. THE LAMP, THE CHOICE AND THE DREAM'S HOLD ARE ADAPTATION; SO ARE THE BURNED QUARTER ON THE WAY TO THE PILE, THE RELICS AND LAMPS IN ITS ASHES AND THE LOOTERS (THE OATH TO BRING EVERYTHING IN: CLARI 68), THE LOOTERS RUNNING FOR THE SHIPS WITH SACKS, THE POSTS WHERE A SACK IS DECLARED AND WATSON AMONG THE RUNNERS. BAGNASKIZ AND HIS TOLL IN THE ERRAND ARE ADAPTATION.",
+      script: () => {
+        // The sacks of this play (a fresh race each time the scene starts).
+        const race = new SackRace(ASHES_SACKS);
+        return [
+          // Aleaume still in the mail of the breach (7.7): he claims a knight's share at the pile.
+          stage('city', [{ name: 'conf', who: 'confusioneKnight', at: { x: 6.5, y: 19.5 }, face: 'W' }], { at: { x: 5.5, y: 18.5 } }),
+          walk({
+            objective: 'THE LAMP IS LYING IN THE STREET. PICK IT UP',
+            pickups: [{ at: { x: 4.5, y: 20.5 }, kind: 'spot', label: "THE LAMP FROM NIKETAS'S COURTYARD", text: 'STILL WARM FROM LAST NIGHT', sprite: 'lamp' }],
+          }),
+          carry('A LAMP'),
+          ask('confusione', 'WE SWORE TO BRING EVERYTHING IN, BROTHER. EVERYTHING. EVEN LAMPS.', [
+            {
+              label: '(CARRY IT TO THE COMMON PILE, AS SWORN.)',
+              effects: { grace: 6, flags: { lamp: 'declared' }, value: 'An honest share' },
+              then: [say('confusione', 'IT WILL END UP IN SOMEBODY ELSE\'S HOUSE. BUT NOT BY US.')],
+            },
+            {
+              label: '(HIDE IT UNDER YOUR CLOAK.)',
+              effects: { grace: -8, coins: 3, flags: { lamp: 'kept' } },
+              then: [
+                // Out of sight: the label goes, the lamp stays under the cloak.
+                dropCarried(),
+                card('', 'THAT AFTERNOON THE COUNT OF SAINT-POL HANGS A KNIGHT WHO KEPT THINGS BACK, WITH HIS SHIELD AT HIS NECK', { color: C.red, seconds: 2.8 }),
+                say('zampano', '(UNDER THE CLOAK, THE LAMP IS VERY HEAVY.)'),
+              ],
+            },
+          ]),
+          walk({
+            objective: 'GO BY THE PLACES YOU VISITED',
+            action: 'LOOK',
+            pickups: [
+              { at: HERCULES, kind: 'marvel', label: 'AN EMPTY PEDESTAL', text: 'THE BRONZE HERCULES IS GONE. THROWN DOWN, AND MELTED FOR COIN, THEY SAY', effects: { marvel: 'AN EMPTY PEDESTAL', sentiment: 4 } },
+              { at: COLUMN, kind: 'spot', label: 'THE CARVED COLUMN', text: 'SHIPS, LADDERS, LITTLE MEN CLIMBING. NOW EVERYONE SAYS THEY KNEW WHAT IT MEANT', effects: { flags: { columnAgain: true } } },
             ],
-          },
-        ]),
-        walk({
-          objective: 'GO BY THE PLACES YOU VISITED',
-          action: 'LOOK',
-          pickups: [
-            { at: HERCULES, kind: 'marvel', label: 'AN EMPTY PEDESTAL', text: 'THE BRONZE HERCULES IS GONE. THROWN DOWN, AND MELTED FOR COIN, THEY SAY', effects: { marvel: 'AN EMPTY PEDESTAL', sentiment: 4 } },
-            { at: COLUMN, kind: 'spot', label: 'THE CARVED COLUMN', text: 'SHIPS, LADDERS, LITTLE MEN CLIMBING. NOW EVERYONE SAYS THEY KNEW WHAT IT MEANT', effects: { flags: { columnAgain: true } } },
-          ],
-          onAction: (ctx) => ctx.say('...', { x: ctx.player.gx, y: ctx.player.gy }),
-        }),
-        // The burned quarter on the way to the pile (an errand, the Green Zone's treats and bully): ADAPTATION.
-        card('THE BURNED QUARTER', 'ON THE WAY TO THE PILE. THE LOOTERS HAVE BEEN THROUGH IT ALL NIGHT, AND DROPPED HALF OF WHAT THEY TOOK.', { color: C.orange, seconds: 2.6 }),
-        call((ctx) => {
-          ctx.setStage('burnedQuarter', { at: 'S', face: 'N' });
-          const s = ctx.marker('S');
-          ctx.addActor('conf', 'confusioneKnight', { x: s.x + 1, y: s.y + 0.4 }, { kind: 'idle', face: 'player' });
-          ctx.addActor('guard1', 'knight', '2', { kind: 'idle', face: 'N' });
-          ctx.addActor('guard2', 'knight', '3', { kind: 'idle', face: 'N' });
-          // The pile itself, before the abbey (Clari 81: the treasure gathered in an abbey, under guard).
-          const p = ctx.marker('0');
-          placeObject(ctx, 'relic', { x: p.x - 0.35, y: p.y + 0.3 });
-          placeObject(ctx, 'lamp', { x: p.x + 0.3, y: p.y - 0.35 });
-          placeObject(ctx, 'coin', { x: p.x + 0.35, y: p.y + 0.35 });
-          placeObject(ctx, 'relic', { x: p.x - 0.3, y: p.y - 0.4 });
-        }),
-        // Declared, he still carries the lamp to the pile (the new stage took the label away).
-        branch((s) => s.flags.lamp === 'declared', [carry('A LAMP')], []),
-        say('confusione', 'THE BOOTY IS GATHERED IN THAT ABBEY, UNDER GUARD. WE SWORE TO BRING IN EVERYTHING, BROTHER: THE RELICS AND THE LAMPS IN THE ASHES TOO.'),
-        say('confusione', 'NOT EVERYONE SWORE AS LOUD AS WE DID. JACK IS OUT THERE WITH A SACK, AND HE HAS FRIENDS. ONE OF THEM STILL WEARS A CROWN.'),
-        say('emperor', '(FROM THE ASHES, UNDER A DIFFERENT CROWN) SIGNOR VILLANO. YOU KNOW THE TOLL. EVEN NOW.'),
-        say('confusione', 'I WILL WAIT AT THE PILE. A CLERK HAS TO STAND IN LINE FOR HIS SHARE.'),
-        call((ctx) => ctx.actor('conf').setBehavior({ kind: 'goto', to: ctx.marker('1'), speed: 2 })),
-        errand(ASHES_ERRAND),
-        branch((s) => s.flags.lamp === 'kept', [say('zampano', '(EVERYTHING ELSE GOES TO THE PILE. UNDER THE CLOAK, ONE LAMP DOES NOT.)')], []),
-        walk({ objective: 'GO TO THE COMMON PILE', goal: { reach: '0', label: 'THE PILE' } }),
-        // Declared: he puts the lamp on the pile (kept: there is nothing over his head to drop).
-        dropCarried(),
-        call((ctx) => {
-          if (ctx.state.flags.clothRoute) ctx.notice('LIKE THE BOLT OF CLOTH AT ZARA: FROM A HOUSE TO THE PILE', C.yellow);
-        }),
-        card('THE COMMON PILE', 'THE GOLD AND THE SILK STAY UNDER GUARD. THE POOR KNIGHTS RECEIVE THE COARSE SILVER.', { color: '#d8d8e8', seconds: 2.6 }),
-        say('confusione', 'A CLERK WANTS A KNIGHT\'S SHARE. THE COUNT OF SAINT-POL SAYS CLERKS SHARE LIKE KNIGHTS. SO DO I.'),
-        say('zampano', 'THEY DIVIDED THE HOUSES WHILE WE WERE AT THE WALLS. EVEN THE GOOD ONES. ESPECIALLY THE GOOD ONES.'),
-        say('zampano', 'THE GOLD WENT TO LI RIKE HOMME. LI POVRE CHEVALIER GOT THE SILVER.'),
-        fx({ coins: 2 }),
-        say('zampano', 'THERE WAS GOLD, AND THEN THERE WAS SILVER, AND THEN THERE WAS ME.', { remembered: true }),
-        // He leaves the dream only with Supervillained at 90 or more.
-        dreamHold(),
-        sound('glitch'),
-        card('JERUSALEM', 'LOADING...', { color: '#f6c0e0', seconds: 2.4, dim: 0.9 }),
-        card('', 'THE PASTEL CITY NEVER LOADS', { color: '#b070ff', seconds: 2, dim: 0.95, flash: true }),
-      ],
+            onAction: (ctx) => ctx.say('...', { x: ctx.player.gx, y: ctx.player.gy }),
+          }),
+          // The burned quarter on the way to the pile (an errand, the Green Zone's treats and bully): ADAPTATION.
+          card('THE BURNED QUARTER', 'ON THE WAY TO THE PILE. THE LOOTERS HAVE BEEN THROUGH IT ALL NIGHT, AND DROPPED HALF OF WHAT THEY TOOK.', { color: C.orange, seconds: 2.6 }),
+          call((ctx) => {
+            ctx.setStage('burnedQuarter', { at: 'S', face: 'N' });
+            const s = ctx.marker('S');
+            ctx.addActor('conf', 'confusioneKnight', { x: s.x + 1, y: s.y + 0.4 }, { kind: 'idle', face: 'player' });
+            ctx.addActor('guard1', 'knight', '2', { kind: 'idle', face: 'N' });
+            ctx.addActor('guard2', 'knight', '3', { kind: 'idle', face: 'N' });
+            // The pile itself, before the abbey (Clari 81: the treasure gathered in an abbey, under guard).
+            const p = ctx.marker('0');
+            placeObject(ctx, 'relic', { x: p.x - 0.35, y: p.y + 0.3 });
+            placeObject(ctx, 'lamp', { x: p.x + 0.3, y: p.y - 0.35 });
+            placeObject(ctx, 'coin', { x: p.x + 0.35, y: p.y + 0.35 });
+            placeObject(ctx, 'relic', { x: p.x - 0.3, y: p.y - 0.4 });
+          }),
+          // Declared, he still carries the lamp to the pile (the new stage took the label away).
+          branch((s) => s.flags.lamp === 'declared', [carry('A LAMP')], []),
+          say('confusione', 'THE BOOTY IS GATHERED IN THAT ABBEY, UNDER GUARD. WE SWORE TO BRING IN EVERYTHING, BROTHER: THE RELICS AND THE LAMPS IN THE ASHES TOO.'),
+          say('confusione', 'NOT EVERYONE SWORE AS LOUD AS WE DID. JACK IS OUT THERE WITH A SACK, AND HE HAS FRIENDS. ONE OF THEM STILL WEARS A CROWN.'),
+          say('emperor', '(FROM THE ASHES, UNDER A DIFFERENT CROWN) SIGNOR VILLANO. YOU KNOW THE TOLL. EVEN NOW.'),
+          say('confusione', 'AND WATCH THE STREETS TO THE QUAY. THEY RUN FOR THE SHIPS WITH SACKS, AND A SACK ON A SHIP IS A SACK NOBODY SHARES. BRING THEM TO THE PILE, OR TO ONE OF OUR POSTS.'),
+          say('confusione', 'I WILL WAIT AT THE PILE. A CLERK HAS TO STAND IN LINE FOR HIS SHARE.'),
+          call((ctx) => ctx.actor('conf').setBehavior({ kind: 'goto', to: ctx.marker('1'), speed: 2 })),
+          card('SACKS FOR THE SHIPS', 'BARK AT A RUNNER, OR CATCH HIM, AND HE DROPS HIS SACK. CARRY IT TO THE PILE OR A POST: SLOWLY, AND WITH YOUR MOUTH FULL.', { color: C.orange, seconds: 2.6 }),
+          errand({ ...ASHES_ERRAND, walk: { ...ASHES_ERRAND.walk, ...race.walk() } }),
+          call((ctx) => {
+            race.clear(ctx);
+            const lost = race.lost;
+            ctx.insert([
+              ...(lost ? [say('emperor', '(FROM THE DECK OF A SHIP, WAVING) EVERYONE PAYS, SIGNOR VILLANO. SOME OF THEM PAY ME.')] : []),
+              ...(race.kept
+                ? [say('confusione', 'MOST OF IT REACHED THE PILE, BROTHER. WE SWORE, AND WE KEPT IT.'), fx({ grace: 2 })]
+                : [say('confusione', `${lost} SACKS WENT TO THE SHIPS. WE SWORE. THEY DID NOT.`)]),
+            ]);
+          }),
+          branch((s) => s.flags.lamp === 'kept', [say('zampano', '(EVERYTHING ELSE GOES TO THE PILE. UNDER THE CLOAK, ONE LAMP DOES NOT.)')], []),
+          walk({ objective: 'GO TO THE COMMON PILE', goal: { reach: '0', label: 'THE PILE' } }),
+          // Declared: he puts the lamp on the pile (kept: there is nothing over his head to drop).
+          dropCarried(),
+          call((ctx) => {
+            if (ctx.state.flags.clothRoute) ctx.notice('LIKE THE BOLT OF CLOTH AT ZARA: FROM A HOUSE TO THE PILE', C.yellow);
+          }),
+          card('THE COMMON PILE', 'THE GOLD AND THE SILK STAY UNDER GUARD. THE POOR KNIGHTS RECEIVE THE COARSE SILVER.', { color: '#d8d8e8', seconds: 2.6 }),
+          say('confusione', 'A CLERK WANTS A KNIGHT\'S SHARE. THE COUNT OF SAINT-POL SAYS CLERKS SHARE LIKE KNIGHTS. SO DO I.'),
+          say('zampano', 'THEY DIVIDED THE HOUSES WHILE WE WERE AT THE WALLS. EVEN THE GOOD ONES. ESPECIALLY THE GOOD ONES.'),
+          say('zampano', 'THE GOLD WENT TO LI RIKE HOMME. LI POVRE CHEVALIER GOT THE SILVER.'),
+          fx({ coins: 2 }),
+          say('zampano', 'THERE WAS GOLD, AND THEN THERE WAS SILVER, AND THEN THERE WAS ME.', { remembered: true }),
+          // He leaves the dream only with Supervillained at 90 or more.
+          dreamHold(),
+          sound('glitch'),
+          card('JERUSALEM', 'LOADING...', { color: '#f6c0e0', seconds: 2.4, dim: 0.9 }),
+          card('', 'THE PASTEL CITY NEVER LOADS', { color: '#b070ff', seconds: 2, dim: 0.95, flash: true }),
+        ];
+      },
     },
   ],
 };

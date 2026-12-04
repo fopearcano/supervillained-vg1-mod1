@@ -158,13 +158,16 @@ the mini-game controllers and `ButtonPicker` are plain classes holding a `root`.
   are level data (`events.ambush`), timings `AMBUSH`), `player/needs.ts`, `combat/` (`cutOff.ts`: Jack's cut-off, a lane and a dash; `dirtyTrick.ts`: Watson's dirty trick, a squat by a store and a pile; `toll.ts`: Bagnaskiz's toll, a store taken under his paw; BARK / SWORD /
   SHIELD rules; numbers in `COMBAT`), `player/stride.ts` (his legs, facing and look-ahead from his
   actual motion), `story/` (`dialogueGestures.ts`, `visorSlit.ts`,
-  `headGearPose.ts`, `goalPointer.ts`: where the walk's goal pointer and name go), `campaign/` (`model.ts` the campaign state, version 3; `rules.ts` meters,
+  `headGearPose.ts`, `goalPointer.ts`: where the walk's goal pointer and name go; the siege of 7.3-7.9:
+  `charge.ts` the ride level with Pierre (line, nerve, calls, the herd's pull), `flyingBridge.ts`
+  the Bishop of Soissons' bridge (the sea's swing, the axe-man, the hold), `sackRace.ts` the sacks
+  running for the ships), `campaign/` (`model.ts` the campaign state, version 3; `rules.ts` meters,
   costs, `fadeSentiment`, `graceTier`, the ending; `costumes.ts`; `progression.ts` the saved story
   at a glance for COUCH).
 - `entities/` — `entity.ts` (`Entity extends Container`: grid position, interpolation, `cullBox`,
   `sync(alpha)`; `CharacterAnimator`), `zampano.ts`, `actor.ts` (scripted characters:
   idle/patrol/chase/flee/follow/wander/flail/goto/fly, sight cones, hostile contact; sits after 3 s
-  still; `playAction(anim, seconds?)`), `prop.ts`, `items.ts`, `critters.ts`, `headGear.ts` (the
+  still; `playAction(anim, seconds?)`; mounted on a `steed.ts`, the war horses of 7.3), `prop.ts`, `items.ts`, `critters.ts`, `headGear.ts` (the
   bucket and the great helm), `carriedLabel.ts` (what he carries, over his head), `effects/`
   (particles, popups, the Green Zone's rings, bark waves, digestion bubble, magnet rings, exit
   marker), `markers/` (the walks' sight cones, goal rings, flames, combat rings and marks).
@@ -186,8 +189,10 @@ the mini-game controllers and `ButtonPicker` are plain classes holding a `root`.
   fx, wait, branch, objective; `effects.ts` sound, shake, flash; `headGear.ts`; `carry.ts`;
   `cardTiming.ts`: a long card's reading time, `STORY.CARD_READ`), `walk/`
   (`walkStep.ts`: the dream walk: reach, pickups, sight cones, pace/nerve, thirst, scramble, fire;
-  `combat.ts`: `walk({ fight })` makes foes swing back), `minigames/` (the games' rules and glue;
-  their views are in ui/minigames), `pilot/autopilot.ts` (automated player: steps and mini-games
+  `combat.ts`: `walk({ fight })` makes foes swing back; `sackRace.ts`: 7.9's sacks inside the
+  errand, through the walk's hooks `onPerform`, `onBlow`, `onKnockedDown`, `doneWhen`, `pointer`),
+  `minigames/` (the games' rules and glue, `bridge.ts` the flying bridge of 7.7; their views are in
+  ui/minigames, `bridgeView.ts`), `pilot/autopilot.ts` (automated player: steps and mini-games
   implement an optional `pilot()` that drives the real inputs), `names.ts` (names in yellow in the
   card texts; the period words, `OLD_WORDS`, coloured in the dialogue box).
 - `content/` — the game's data: `campaign/chapters/ch1..ch8.ts` (one file per level: sub-levels
@@ -230,7 +235,8 @@ server, which reloads the page on every change and breaks the run.
   `content/maps/errands/levelN.ts`, never by resizing a map of `storyMaps.ts`: the delivered floor
   designs are laid out per map at its exact size). Then `npm run playtest -- --from N.1 --to N.K`.
 - **A walk objective or a mechanic inside a walk**: an option of `walk()` (`story/walk/walkStep.ts`:
-  `goal`, `pickups`, `need`, `survive`, `pace`, `fight`, `onAction`, `onUpdate`...). If the
+  `goal`, `pickups`, `need`, `survive`, `pace`, `fight`, `onAction`, `onUpdate`, `onPerform`,
+  `onBlow`, `onKnockedDown`, `doneWhen`, `pointer`...). If the
   autopilot cannot infer it from `goal`/`pickups`, add a `pilot` hint, or the playtest will fail.
   Numbers go in `config/` (`STORY`, config/story.ts), not in the script. Rules that can be pure (meters, costs,
   endings) go in `systems/campaign/rules.ts` with a test.
@@ -239,7 +245,7 @@ server, which reloads the page on every change and breaks the run.
   lost })`. Read input as actions and taps, never raw keys; every outcome a tap can reach must be
   reachable from the keys too (a list of buttons: `ButtonPicker` in `story/minigames/words.ts`,
   arrows + `consumeContinue()`). Set text widths in `onLayout()`, not every frame (`setStyle`
-  redraws the text). `npm run smoke -- keys` plays the letter and the rumour from the keyboard.
+  redraws the text). `npm run smoke -- keys` plays the letter, the rumour and the flying bridge from the keyboard.
 - **A screen (menu, card, overlay)**: a class implementing `Scene` (`core/scene/scene.ts`): a `root`
   container, `update(dt)`, `resize(w, h)`, and `back()` if the Android Back button should do
   something on it (usually what Escape does). Push it from `core/flow/walkFlow.ts` (the walk's

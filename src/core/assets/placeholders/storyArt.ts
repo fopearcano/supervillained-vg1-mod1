@@ -623,6 +623,22 @@ export function drawSpecial(kind: string, variant: number): PixelBuffer {
       pb.set(14, 3, rgba('#e8c890'));
       return outline(pb, '#2a1808');
     }
+    case 'sack': {
+      // A looter's sack (7.9): coarse cloth, bulging, its neck tied with a cord, a gold glint.
+      const pb = new PixelBuffer(12, 12);
+      const S = rgba('#a88858');
+      const Sd = rgba('#7a5e38');
+      const Sl = rgba('#c8a878');
+      pb.ellipse(6, 7, 5, 4, S);
+      pb.rect(4, 2, 4, 3, S);
+      pb.rect(2, 9, 8, 2, Sd);
+      pb.rect(3, 5, 2, 2, Sl);
+      pb.rect(4, 4, 4, 1, rgba('#5a2a10'));
+      pb.set(5, 1, Sd);
+      pb.set(7, 1, Sd);
+      pb.set(8, 7, rgba('#f0d060'));
+      return outline(pb, '#2a1a08');
+    }
     case 'steed':
       return drawSteed(variant);
     case 'horse': {
