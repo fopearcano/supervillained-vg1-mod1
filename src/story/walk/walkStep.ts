@@ -250,6 +250,8 @@ class WalkStep implements Step {
    * already beyond its reach; undefined: no way out, fight on as without it).
    */
   private readonly rushReacts = new Map<Actor, { seen: boolean; out: Point | null | undefined }>();
+  /** Autopilot: for each dirty trick under way, whether it saw it coming (decided once per trick). */
+  private readonly trickReacts = new Map<Actor, boolean>();
 
   constructor(private readonly def: WalkDef) {
     this.combat = new Combat(def.fight ?? null);
@@ -293,6 +295,8 @@ class WalkStep implements Step {
     ctx.hud.setObjective(this.objectiveText());
     ctx.player.speedMul = this.def.speed ?? 1;
     ctx.player.noRun = !!this.def.noRun || !!this.def.pace;
+    // A dirty trick goes beside a store still wanted (none once the quota is met).
+    this.combat.pickupSpots = () => (this.need > 0 && this.w.collected >= this.need ? [] : this.pickups.map((e) => ({ x: e.gx, y: e.gy })));
     this.combat.start(ctx);
     this.combat.onKnockedDown = () => {
       this.reset(ctx, true);
@@ -663,6 +667,9 @@ class WalkStep implements Step {
     const hostiles = [...ctx.actors.values()].filter((a) => a.hostile && !(fight.target && a.foe));
     const fire = this.fire;
     const D = STORY.PILOT.DANGER;
+    // Round a dirty trick's piles (a finite cost: a store beside one is still worth the way).
+    const piles = this.combat.pileSpots;
+    const TR = COMBAT.TRICK;
     const danger = (i: number, j: number): number => {
       if (fire.has(map.index(i, j))) return Infinity;
       let d = 0;
@@ -672,6 +679,7 @@ class WalkStep implements Step {
         if (r < D.HOSTILE_RADIUS) d += (D.HOSTILE_RADIUS - r) * D.HOSTILE_COST;
       }
       for (const g of guards) if (canSee(map, g, i + 0.5, j + 0.5)) d += D.SEEN;
+      for (const q of piles) if (Math.hypot(q.x - (i + 0.5), q.y - (j + 0.5)) < TR.PILOT_CLEAR) d += TR.PILOT_COST;
       return d;
     };
     const run = !this.def.pace && !this.def.noRun && !fight.guard && (fight.dodge !== null || hostiles.length > 0 || this.fireOn);
@@ -730,6 +738,22 @@ class WalkStep implements Step {
         continue;
       }
       if (!dodge && react.out !== undefined) dodge = (react.out && this.dodgeTarget(ctx, r, react.out)) ?? { x: p.gx, y: p.gy };
+    }
+    // A dirty trick under way (if it saw it: skill): go for the trickster and bark or strike
+    // before he has squatted. Decided once per trick: the dice are thrown only while one is on.
+    for (const a of active) {
+      const k = a.foe!.trick;
+      if (!k || k.phase === 'ready') {
+        this.trickReacts.delete(a);
+        continue;
+      }
+      if (!this.trickReacts.has(a)) this.trickReacts.set(a, pl.random() < COMBAT.PILOT.GUARD_REACT * (0.5 + 0.5 * pl.policy.skill));
+      const d = Math.hypot(a.gx - p.gx, a.gy - p.gy);
+      if (this.trickReacts.get(a) && d < COMBAT.TRICK.PILOT_RANGE && nearest !== a) {
+        nearest = a;
+        nd = d;
+        break;
+      }
     }
     if (nearest && !guard) {
       const reach = knight ? COMBAT.SWORD.RANGE * 0.9 : COMBAT.BARK.RADIUS * 0.8;

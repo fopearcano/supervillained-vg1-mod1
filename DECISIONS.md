@@ -2334,6 +2334,106 @@ Green Zone (1.0) stays exactly as it is, and the cut-off becomes a way Jack figh
   autopilot's dodge picking a spot behind a wall (now only along clear ground: `clearWay`). It
   also noted the walk-past trade above, which stays.
 
+## Watson's dirty trick: a second fight style for the dream errands (the owner)
+
+The owner asked for the next bullying milestone of the proposal: Watson's dirty trick, a squat
+beside Zampanò's way that leaves a pile unless he is stopped. Like Jack's cut-off, it was first
+proposed for the Green Zone walk; the owner's correction ("leave Greenzone 1.0 as is") moved it
+into the story, where it becomes a way Watson fights in the dream errands.
+
+- **Where**: two errands, by swapping a foe so that each fight keeps its size, its foe names, its
+  HP and its "ROUTED x/N" count. In 4.3 (deck to deck), the venetian sailor on the south-east
+  deck becomes Watson (`errand43-4`; level 4's cast is already "WATSON AS A VENETIAN SAILOR").
+  In 6.3 (Corfu), the lad by the road under the town becomes Watson (`errand63-1`; level 6's cast
+  gains "WATSON, A SAILOR OF THE FLEET"). He is flagged `trick: true` on his `ErrandFoe`.
+  `content/campaign/chapters/errand.ts` maps the flag to `FightDef.trick`, with `TRICK_LINES`
+  unless the fight gives its own; 4.3's yuck line is "MIND THE DECK, MAN.". The marshal's and
+  the voice's set-up lines and both scenes' `happens`/`source` name him (ADAPTATION).
+- **Where not**:
+  - 4.1: he hands out the errand there, as an ally on that very stage.
+  - 4.2 and 7.4: ally scenes.
+  - 5.3: every sword blow costs Grace.
+  - 7.9: the sack's grief; "the pile" there is the common pile; the hold trials.
+  - 2.x and 3.x: before his dream introduction.
+  - Levels 1 and 8: reality.
+  - The Green Zone (1.0) and its edition: nothing under `systems/greenZone`,
+    `core/flow/greenZone`, `content/levels`, `greenZoneEdition.ts` or `config/greenZone.ts`
+    changed, and the 1.0 `PoopPile`/`dropPoop` are not reused.
+
+  Gomona and Menomale are not cast. Why Watson: his bullying is petty sabotage signed "OOPS,
+  MAN." (the bucket in 1.1, the bowl in 1.3, the bucket again in 4.2); fouling the store beside
+  the way is that habit as a fight move, as the cut-off is Jack's gate habit.
+- **The move** (`systems/combat/dirtyTrick.ts`, pure and tested; numbers in `COMBAT.TRICK`):
+  - **The trigger.** Between 2.4 tiles from Zampanò (just out of a bark's reach) and his chase
+    radius, 2 s into the fight and then 6 s after any trick, never over a swing or a stagger, and
+    never while another foe makes his move.
+  - **The spot.** He chooses one beside a store within 5 tiles of him and at least 2.5 from
+    Zampanò, nearest Zampanò first. It lies 1.3 tiles from the store, on Zampanò's side (five
+    bearings tried in turn), on dry ground with 1.1 tiles clear round it: never on a gangplank,
+    a pier or a doorway. It is at least 1.3 from every store, 2.5 from every pile, and between
+    1.5 and 4.6 tiles from Zampanò (on screen), on a straight way from Watson.
+  - **The go.** "BACK IN A MINUTE, MAN.", the cut-off's warning blip, and an orange ring at the
+    spot. He trots there at 3.2 tiles/s, slower than Zampanò walks (4.4).
+  - **The squat.** On the spot he turns to Zampanò and squats for 1.5 s: his delivered `poop`
+    clip (1.52 s) fitted to it, the way the Green Zone band's squat is; the ring fills.
+  - **Stopping him.** During the trot or the squat, any of these stops him without a pile: a
+    bark (it always staggers him, since he is never mid-swing then), a blow, a shield bash that
+    shoves him more than 0.35 tiles off the spot, or taking that store first ("FAST, MAN.").
+  - **Left alone.** One pile ("OOPS, MAN.", the recorded poop sound): at most 2 per Watson until
+    a knockdown, which clears them and gives him his tricks back. Stopped and foiled tricks do
+    not count.
+  - **Difficulty.** The trick is the same at every level, like the cut-off's tempo.
+- **The pile** is the 1.0 `poop` sprite as a non-solid prop, with a faint orange ring drawn
+  exactly where stepping in counts (0.45 tiles: readable on brown decks).
+  - Walking into it under his own steam gives "YUCK!", the splash sound, brown specks, a recoil
+    back out (6 tiles/s, about 0.67 tiles) and a 0.3 s flinch: the fire's "HOT!" response at a
+    blow's flinch length. The shield, the bark and the sword still answer during it. Watson adds
+    his line if he is within 8 tiles; the first time, "YUCK! GO ROUND THE PILES".
+  - Watson's lines come one at a time (`TRICK.LINE_GAP`, 1.2 s, a story popup's life): a line
+    waits until his last one has gone (only the newest waits), and his yuck line comes once the
+    "YUCK!" has gone, so the popups never stack over the two of them.
+  - Only on the step he enters it, and only free to move and not just hit. Standing in it,
+    getting up in it, a pile left under him and a shove into it never count; out and back in
+    counts again.
+  - Rejected consequences:
+    - A heart: it would double the errand's lethal threats.
+    - A slow patch: `speedMul` belongs to the walk, thirst and scripts, and would stack with the
+      shield in a cut-off lane.
+    - Invulnerability after a yuck: a free shield.
+    - A skid along his way: it pushes him on toward the store.
+    - A solid pile: it could close a gangplank.
+- **What it never does**:
+  - No heart, no knockdown, no `metrics.caught`.
+  - No flag (`bulliesRouted` untouched), no `STORY.BULLIES.COURAGE`, no meter, coin or book line,
+    no save field.
+  - No store removed, moved or counted.
+
+  The errands keep their quotas, `restartHere` and `keepRouted`, and still end only on the quota
+  plus every foe routed. Tricks stop once the quota is met (the walk hands Combat the stores
+  still wanted, `pickupSpots`, and none after that).
+- **One bully move at a time**: a trick never starts while Jack is in a run-up or a run, and, in
+  a fight with a tricking foe only, Jack's run-up never starts during a trick (`othersBusy`).
+  The four Jack errands without Watson are byte for byte as before. No foe may have both moves:
+  `errand()` and `Combat.start` throw, and `errand()` also throws for a tricking foe whose costume
+  has no `poop` clip.
+- **Fights without it are unchanged**: every new branch reads the optional `Foe.trick`, the
+  fight's `hasTricks` or a non-empty pile list. The cut-off's "engaged" test moved, unchanged,
+  into `Combat.isEngaged`. No new `Math.random`: the spot is pure, and the autopilot draws from
+  its seeded `random()` only while a trick is under way.
+- **The autopilot** sees a trick under way with the swing's chance (`GUARD_REACT` × skill, once
+  per trick) and goes for Watson within 8 tiles to bark or strike. Its paths avoid tiles within
+  1 tile of a pile at a finite cost, so a store beside a pile is still worth the way.
+- **Drawn**: the ring and the piles' rings in the decal layer (`FoeRings.drawTrick` and
+  `drawPile`), so the curved world bends them with the ground; the pile is in the object layer,
+  depth-sorted. A first notice says once per walk "A DIRTY TRICK: BARK OR STRIKE BEFORE HE
+  SQUATS" ("BARK BEFORE HE SQUATS" without the knight's costume).
+- **Checks**:
+  - `npm run smoke -- trick` (4.3 and 6.3, stepped) plays each outcome: the go, a bark in the
+    squat, a pile left alone with no store or heart lost, stepping in (once per entry, never
+    while knocked about), a knockdown and the walk's end clearing the piles.
+  - `npm run screens -- trick` shows the go, the squat, the pile, the yuck and a stopped squat,
+    flat, curved and on the globe (`SV_LANDSCAPE=1` sideways).
+
 ## OPTIONS > DIFFICULTY: SQUIRE, KNIGHT, CRUSADER (the owner)
 
 The owner asked for a difficulty selector in OPTIONS: SQUIRE for easy, KNIGHT for medium,
@@ -2369,7 +2469,7 @@ CRUSADER for hard.
 - **What does not change**:
   - The story: scenes, choices, Sentiment costs, Grace, Supervillained, endings, flags.
   - Foe HP and damage: 5.3's Grace cost per blow and the tutorials count blows.
-  - The parry window and Jack's cut-off tempo.
+  - The parry window, Jack's cut-off tempo, and Watson's trick tempo and the yuck.
   - The errands' quotas: the texts count them ("THIRTY CROSSES", "FORTY LOADS").
   - The 1.2 and 7.3 nerve walks: one scene each.
   - The sight cones' range: a wider cone could catch a waiting leader in `followLeader` and loop

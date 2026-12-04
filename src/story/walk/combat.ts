@@ -5,6 +5,10 @@ import { dirFromGridVector, dirToGridVector, gridToScreen } from '../../core/mat
 import { CombatMarkers } from '../../entities/markers/combatMarkers';
 import { damageFoe, heartsFor, inArc, isOpen, newFoe, shieldBlocks, staggerFoe, stepFoe, type Foe } from '../../systems/combat';
 import { cutOffLane, inLane, laneDir, laneSide, newRush, rushContact, rushDue, stepRush, type Rush } from '../../systems/combat/cutOff';
+import { newTrick, othersBusy, stepPile, stepTrick, trickSpot, type Pile, type Trick } from '../../systems/combat/dirtyTrick';
+import { CHARACTERS } from '../../core/assets/manifest';
+import { animationDuration } from '../../core/assets/animationTiming';
+import { PropEntity } from '../../entities/prop';
 import { C } from '../../ui/widgets/retro';
 import { call } from '../steps/control';
 import { card } from '../steps/card';
@@ -46,10 +50,30 @@ export interface FightDef {
   /** What a cutting foe shouts as his run-up starts (in turn). */
   cutOffLines?: string[];
   /**
+   * These foes (names among `foes`) also play a dirty trick (systems/combat/dirtyTrick.ts): a few
+   * tiles off, one trots to a spot beside a store near him (an orange ring) and squats (it fills);
+   * a pile is left there unless a bark, a blow, a shove off the spot or that store taken first
+   * stops him. Stepped in, a pile pushes Zampanò back out (no heart). Watson, in the dream
+   * errands 4.3 and 6.3; each needs a `poop` clip (content/campaign/chapters/errand.ts checks).
+   * Never the same foe as `cutOff`.
+   */
+  trick?: string[];
+  /** What a tricking foe says (TrickLines); without them he says nothing. */
+  trickLines?: TrickLines;
+  /**
    * Knocked down, only the foes still standing come back at full strength; the routed stay routed
    * (the errands' long walks, content/campaign/chapters/errand.ts). Default: everyone comes back.
    */
   keepRouted?: boolean;
+}
+
+/** A tricking foe's lines: as he goes, as he drops, stopped, beaten to the store, and when Zampanò steps in a pile. */
+export interface TrickLines {
+  go: string;
+  drop: string;
+  stopped: string;
+  foiled: string;
+  yuck: string;
 }
 
 interface Snapshot {
@@ -58,6 +82,8 @@ interface Snapshot {
   behavior: Behavior;
   /** He cuts across (FightDef.cutOff). */
   cutOff: boolean;
+  /** He plays a dirty trick (FightDef.trick). */
+  trick: boolean;
 }
 
 /**
@@ -90,6 +116,18 @@ export class Combat {
   private lastAt = new Map<Actor, Point>();
   /** The next of FightDef.cutOffLines. */
   private cutOffLine = 0;
+  /** A foe of this fight plays a dirty trick (FightDef.trick): a cut-off waits for his trick to end. */
+  private hasTricks = false;
+  /** The piles left by dirty tricks (until a knockdown or the walk's end). */
+  private piles: Array<Pile & { e: PropEntity }> = [];
+  /** A tricking foe's lines, one at a time (TRICK.LINE_GAP): the wait left, and the newest line waiting. */
+  private trickVoice = 0;
+  private trickLine: { actor: Actor; text: string } | null = null;
+  /**
+   * Set by the walk: where the stores still wanted lie (grid points; none once its quota is met).
+   * A trick goes beside one; taken first, it foils the trick.
+   */
+  pickupSpots: (() => readonly Point[]) | null = null;
 
   constructor(private readonly def: FightDef | null) {}
 
@@ -124,9 +162,13 @@ export class Combat {
     this.health = this.maxHealth;
     for (const name of d.foes) {
       const a = ctx.actor(name);
+      const cutOff = !!d.cutOff?.includes(name);
+      const trick = !!d.trick?.includes(name);
+      if (cutOff && trick) throw new Error(`fight: ${name} cannot both cut across and play a dirty trick`);
       this.foes.push(a);
-      this.snapshots.push({ actor: a, at: { x: a.gx, y: a.gy }, behavior: a.behavior, cutOff: !!d.cutOff?.includes(name) });
+      this.snapshots.push({ actor: a, at: { x: a.gx, y: a.gy }, behavior: a.behavior, cutOff, trick });
     }
+    this.hasTricks = this.snapshots.some((s) => s.trick);
     this.arm(ctx);
   }
 
@@ -138,6 +180,7 @@ export class Combat {
       if (keepRouted && a.foe?.routed) continue;
       a.foe = newFoe(d.hp ?? COMBAT.FOE.HP, COMBAT.FOE.WINDUP * this.level.FOE_WINDUP);
       if (s.cutOff) a.foe.rush = newRush();
+      if (s.trick) a.foe.trick = newTrick();
       a.hostile = true;
       this.chase(s);
     }
@@ -159,11 +202,15 @@ export class Combat {
   }
 
   /**
-   * Knocked down: everyone back where they started, hearts full (the walk puts him back too);
-   * with `keepRouted` (or at SQUIRE, DifficultyLevel.FORGIVE_KNOCKDOWN), the routed stay routed and gone.
+   * Knocked down: everyone back where they started, hearts full (the walk puts him back too), the
+   * piles gone; with `keepRouted` (or at SQUIRE, DifficultyLevel.FORGIVE_KNOCKDOWN), the routed
+   * stay routed and gone.
    */
   reset(ctx: StoryScene): void {
     if (!this.def) return;
+    this.clearPiles(ctx);
+    this.trickVoice = 0;
+    this.trickLine = null;
     const keep = !!this.def.keepRouted || this.level.FORGIVE_KNOCKDOWN;
     for (const s of this.snapshots) if (!(keep && s.actor.foe?.routed)) s.actor.setPosition(s.at.x, s.at.y);
     this.health = this.maxHealth;
@@ -354,6 +401,8 @@ export class Combat {
     }
     this.wasGuarding = this.guarding;
     if (this.def) this.updateFoes(dt, ctx);
+    if (this.piles.length && this.health > 0) this.updatePiles(ctx);
+    if (this.trickVoice > 0 || this.trickLine) this.updateTrickVoice(dt, ctx);
     this.draw(dt, ctx);
   }
 
@@ -370,10 +419,19 @@ export class Combat {
         if (this.updateRush(dt, ctx, s, f, f.rush, d)) return;
         continue;
       }
+      // A tricking foe on his way or squatting: no swing either (stepTrick keeps his cooldown).
+      if (f.trick && f.trick.phase !== 'ready') {
+        this.updateTrick(dt, ctx, s, f, f.trick, d);
+        continue;
+      }
       const ev = stepFoe(f, dt, d);
       if (ev === 'windup') a.emote('bark', f.windupTime);
       if (ev === 'none' && f.rush) {
         if (this.updateRush(dt, ctx, s, f, f.rush, d)) return;
+        continue;
+      }
+      if (ev === 'none' && f.trick) {
+        this.updateTrick(dt, ctx, s, f, f.trick, d);
         continue;
       }
       if (ev !== 'strike' || d > F.REACH) continue;
@@ -430,8 +488,8 @@ export class Combat {
     const last = this.lastAt.get(a);
     const moved = last ? Math.hypot(a.gx - last.x, a.gy - last.y) : 0;
     this.lastAt.set(a, { x: a.gx, y: a.gy });
-    const leash = def.leash;
-    const engaged = d < (def.radius ?? COMBAT.FOE.CHASE_RADIUS) && (leash === undefined || Math.hypot(p.gx - s.at.x, p.gy - s.at.y) < leash);
+    // In a fight with a tricking foe, no run-up while his trick is under way (one bully move at a time).
+    const engaged = this.isEngaged(ctx, s, d) && !(this.hasTricks && othersBusy(this.foes.map((x) => x.foe), f));
     const map = ctx.world!.map;
     const ev = stepRush(r, f, {
       dt,
@@ -494,6 +552,174 @@ export class Combat {
     return this.hurt(ctx, side.x, side.y, CO.SHOVE, ctx.knighted ? 'UP AGAIN. KEEP OUT OF THE RED LANE, OR RAISE THE SHIELD.' : 'UP AGAIN. KEEP OUT OF THE RED LANE.');
   }
 
+  /** He is fighting (Zampanò within his chase radius and leash), not going home. */
+  private isEngaged(ctx: StoryScene, s: Snapshot, d: number): boolean {
+    const def = this.def!;
+    const p = ctx.player;
+    const leash = def.leash;
+    return d < (def.radius ?? COMBAT.FOE.CHASE_RADIUS) && (leash === undefined || Math.hypot(p.gx - s.at.x, p.gy - s.at.y) < leash);
+  }
+
+  /**
+   * A tricking foe's step (systems/combat/dirtyTrick.ts): he breaks off and trots to a spot beside
+   * a store (the warning, his line, an orange ring), squats there (his poop clip, fitted to the
+   * squat; the ring fills), and leaves a pile, unless a bark or a blow staggers him, a shove moves
+   * him off the spot, or the store is taken first. Then he fights on.
+   */
+  private updateTrick(dt: number, ctx: StoryScene, s: Snapshot, f: Foe, k: Trick, d: number): void {
+    const TR = COMBAT.TRICK;
+    const p = ctx.player;
+    const a = s.actor;
+    const lines = this.def!.trickLines;
+    const stores = (): readonly Point[] => this.pickupSpots?.() ?? [];
+    const ready = k.phase === 'ready';
+    const ev = stepTrick(k, f, {
+      dt,
+      dist: d,
+      engaged: this.isEngaged(ctx, s, d),
+      quiet: !ready || !othersBusy(this.foes.map((x) => x.foe), f),
+      at: { x: a.gx, y: a.gy },
+      spot: () => trickSpot(ctx.world!.map, { x: a.gx, y: a.gy }, { x: p.gx, y: p.gy }, stores(), this.pileSpots),
+      targetThere: ready || stores().some((q) => Math.abs(q.x - k.target.x) < 1e-6 && Math.abs(q.y - k.target.y) < 1e-6),
+      arrived: a.arrived,
+    });
+    const say = (line: string | undefined) => {
+      if (line) this.trickSay(ctx, a, line);
+    };
+    switch (ev) {
+      case 'go':
+        a.setBehavior({ kind: 'goto', to: { ...k.spot }, speed: TR.SPEED, run: true });
+        ctx.game.audio.play('warning');
+        say(lines?.go);
+        if (!this.told.has('trick')) {
+          this.told.add('trick');
+          ctx.notice(ctx.knighted ? 'A DIRTY TRICK: BARK OR STRIKE BEFORE HE SQUATS' : 'A DIRTY TRICK: BARK BEFORE HE SQUATS', '#9ad8ff');
+        }
+        break;
+      case 'squat': {
+        // Turned to him (the action's lock keeps the idle behaviour from turning him), the whole
+        // clip fitted to the squat (as the Green Zone band's squat).
+        a.setBehavior({ kind: 'idle', face: 'player' });
+        a.faceToward(p.gx, p.gy);
+        a.playAction('poop', TR.SQUAT);
+        const clip = a.animator ? CHARACTERS[a.animator.key].anims.poop : undefined;
+        if (clip && a.animator) a.animator.speed = animationDuration(clip) / TR.SQUAT;
+        break;
+      }
+      case 'dropped':
+        this.drop(ctx, k.spot);
+        say(lines?.drop);
+        this.chase(s);
+        break;
+      case 'stopped':
+        // A flinch (it also ends the squat when a shove, not a blow, broke it).
+        a.emote('hurt', 0.3);
+        say(lines?.stopped);
+        this.chase(s);
+        break;
+      case 'foiled':
+        a.emote('bark', 0.4);
+        say(lines?.foiled);
+        this.chase(s);
+        break;
+      case 'abort':
+        this.chase(s);
+        break;
+    }
+  }
+
+  /** A pile at the grid point `at`: the 'poop' prop on the ground (non-solid), its ring drawn round it. */
+  private drop(ctx: StoryScene, at: Point): void {
+    const p = ctx.player;
+    const e = new PropEntity('poop', 0, at.x, at.y, null, false);
+    e.depthBias = -0.3;
+    ctx.world!.addEntity(e);
+    this.piles.push({ at: { x: at.x, y: at.y }, inside: Math.hypot(p.gx - at.x, p.gy - at.y) < COMBAT.TRICK.CONTACT, e });
+    ctx.game.audio.play('poop');
+  }
+
+  /** Where the piles lie (grid points, copies). */
+  get pileSpots(): Point[] {
+    return this.piles.map((q) => ({ x: q.at.x, y: q.at.y }));
+  }
+
+  /** Walked into a pile under his own steam (not knocked about, not just hit): yuck. */
+  private updatePiles(ctx: StoryScene): void {
+    const p = ctx.player;
+    const free = p.controllable && this.invuln <= 0;
+    for (const q of this.piles) {
+      if (stepPile(q, p.gx, p.gy, free)) {
+        this.yuck(ctx, q);
+        break;
+      }
+    }
+  }
+
+  /**
+   * Stepped in it: pushed back out (away from its middle, back the way he came) with a flinch as
+   * short as a blow's (the shield, the bark and the sword still answer). No heart, no meter, no
+   * store: a nuisance, never progress lost.
+   */
+  private yuck(ctx: StoryScene, q: Pile): void {
+    const TR = COMBAT.TRICK;
+    const p = ctx.player;
+    let dx = p.gx - q.at.x;
+    let dy = p.gy - q.at.y;
+    if (Math.hypot(dx, dy) < 1e-3) [dx, dy] = [-p.ahead.x, -p.ahead.y];
+    if (Math.hypot(dx, dy) > 1e-6) p.knockback(dx, dy, TR.YUCK_KNOCK);
+    p.startAction('hurt', TR.YUCK_TIME);
+    ctx.game.audio.play('splash');
+    ctx.say('YUCK!', { x: p.gx, y: p.gy }, '#b8783a');
+    const s = gridToScreen(p.gx, p.gy);
+    ctx.particles.burst(s.x, s.y - 4, { count: 6, textures: ['pixel'], colors: [0x8a5422, 0x5a3210, 0xb8783a], speed: [20, 60], life: [0.2, 0.4], drag: 4 });
+    const line = this.def?.trickLines?.yuck;
+    if (line) {
+      let who: Actor | null = null;
+      let bd: number = TR.TAUNT;
+      for (const x of this.snapshots) {
+        const a = x.actor;
+        if (!x.trick || !a.foe || a.foe.routed) continue;
+        const dd = Math.hypot(a.gx - p.gx, a.gy - p.gy);
+        if (dd < bd) [who, bd] = [a, dd];
+      }
+      // After the "YUCK!" has gone (a popup over his head), not on top of it.
+      if (who) this.trickSay(ctx, who, line, TR.LINE_GAP);
+    }
+    if (!this.told.has('pile')) {
+      this.told.add('pile');
+      ctx.notice('YUCK! GO ROUND THE PILES', '#9ad8ff');
+    }
+  }
+
+  /**
+   * A tricking foe says `text` now, or (another of these lines still up, or `wait`) once it has
+   * gone; only the newest waiting line is kept.
+   */
+  private trickSay(ctx: StoryScene, a: Actor, text: string, wait = 0): void {
+    if (this.trickVoice > 0 || wait > 0) {
+      this.trickLine = { actor: a, text };
+      this.trickVoice = Math.max(this.trickVoice, wait);
+      return;
+    }
+    ctx.say(text, { x: a.gx, y: a.gy }, C.orange);
+    this.trickVoice = COMBAT.TRICK.LINE_GAP;
+  }
+
+  /** The wait between those lines runs down; the waiting line is said then (not by a routed foe). */
+  private updateTrickVoice(dt: number, ctx: StoryScene): void {
+    this.trickVoice = Math.max(0, this.trickVoice - dt);
+    const w = this.trickLine;
+    if (this.trickVoice > 0 || !w) return;
+    this.trickLine = null;
+    if (w.actor.foe && !w.actor.foe.routed) this.trickSay(ctx, w.actor, w.text);
+  }
+
+  /** The piles off the ground. */
+  private clearPiles(ctx: StoryScene): void {
+    for (const q of this.piles) ctx.world?.removeEntity(q.e);
+    this.piles = [];
+  }
+
   /** The swing beside him (within FOE.REACH) that comes down first, with its seconds left; null: none. */
   private swingComing(ctx: StoryScene): { actor: Actor; due: number } | null {
     const p = ctx.player;
@@ -552,6 +778,8 @@ export class Combat {
     // Under each foe: the swing's ring filling (red), stagger stars (yellow).
     const r = this.markers.rings;
     r.clear();
+    // The piles' rings: exactly where stepping in counts.
+    for (const q of this.piles) r.drawPile(gridToScreen(q.at.x, q.at.y));
     for (const a of this.foes) {
       const f = a.foe;
       if (!f || f.routed) continue;
@@ -561,6 +789,10 @@ export class Combat {
         // A cut-off: its lane, filling through the run-up; in the run, what is left of it ahead of him.
         if (rush.phase === 'run') r.drawLane({ from: { x: a.gx, y: a.gy }, to: rush.lane.to }, 1, true);
         else r.drawLane(rush.lane, 1 - rush.t / COMBAT.CUT_OFF.WINDUP, false);
+      } else if (f.trick && f.trick.phase !== 'ready') {
+        // A dirty trick: the spot where he will squat, filling as he squats.
+        const k = f.trick;
+        r.drawTrick(gridToScreen(k.spot.x, k.spot.y), k.phase === 'squat' ? 1 - Math.max(0, k.t) / COMBAT.TRICK.SQUAT : 0);
       } else if (f.windup > 0) {
         const k = 1 - f.windup / f.windupTime;
         r.drawWindup(s, k);
@@ -574,6 +806,9 @@ export class Combat {
 
   stop(ctx: StoryScene): void {
     ctx.player.guarding = false;
+    this.clearPiles(ctx);
+    this.trickVoice = 0;
+    this.trickLine = null;
     for (const a of this.foes) {
       const routed = a.foe?.routed ?? false;
       a.foe = null;

@@ -8,7 +8,7 @@ import { walk } from '../../../story/walk/walkStep';
 import { C } from '../../../ui/widgets/retro';
 import { CHAPTER_TITLES } from '../titles';
 import type { ChapterDef } from '../types';
-import { errand } from './errand';
+import { errand, TRICK_LINES } from './errand';
 import { placeObject } from './helpers';
 
 /**
@@ -130,9 +130,9 @@ export const CH4: ChapterDef = {
       id: '4.3',
       title: 'Rumours on deck',
       happens:
-        "ON A CROWDED DECK EVERY MAN HAS HEARD A DIFFERENT DESTINATION: EGYPT, ALEXANDRIA, JERUSALEM BY TUESDAY. ASK THEM ALL. THE MARSHAL, AT THE BOW, NAMES THE ONLY ONE THAT COUNTS: ZARA, A CITY THE VENETIANS WANT BACK. IN THE DREAM THE SHIPS SAIL SO CLOSE THAT A DOG CAN WALK FROM DECK TO DECK: GATHER THE BISCUIT, ROPE AND WATER A SQUALL HAS SCATTERED OVER THE FLEET, PAST JACK'S DICE PLAYERS, THE SAILORS AND THE SHIP'S DOG. THEN ROW THE FLEET INTO THE HARBOR ON THE EVE OF SAINT MARTIN.",
+        "ON A CROWDED DECK EVERY MAN HAS HEARD A DIFFERENT DESTINATION: EGYPT, ALEXANDRIA, JERUSALEM BY TUESDAY. ASK THEM ALL. THE MARSHAL, AT THE BOW, NAMES THE ONLY ONE THAT COUNTS: ZARA, A CITY THE VENETIANS WANT BACK. IN THE DREAM THE SHIPS SAIL SO CLOSE THAT A DOG CAN WALK FROM DECK TO DECK: GATHER THE BISCUIT, ROPE AND WATER A SQUALL HAS SCATTERED OVER THE FLEET, PAST JACK'S DICE PLAYERS, THE SAILORS, WATSON AND HIS DIRTY TRICK, AND THE SHIP'S DOG. THEN ROW THE FLEET INTO THE HARBOR ON THE EVE OF SAINT MARTIN.",
       source:
-        "VILLEHARDOUIN P. 8 (THE LEADERS' REAL OBJECTIVE: BABYLON, THAT IS EGYPT) AND PP. 16, 19-20 (ZARA, HELD BY THE KING OF HUNGARY; ARRIVAL ON THE EVE OF SAINT MARTIN, 10 NOVEMBER 1202). CLARI 13-14: WINTER; ZARA; ARRIVAL ON THE NIGHT OF SAINT MARTIN. THE RUMOURS AND THE ROWING ARE ADAPTATION. THE SQUALL, THE WALK FROM DECK TO DECK, THE SCATTERED STORES AND JACK'S DICE ARE ADAPTATION.",
+        "VILLEHARDOUIN P. 8 (THE LEADERS' REAL OBJECTIVE: BABYLON, THAT IS EGYPT) AND PP. 16, 19-20 (ZARA, HELD BY THE KING OF HUNGARY; ARRIVAL ON THE EVE OF SAINT MARTIN, 10 NOVEMBER 1202). CLARI 13-14: WINTER; ZARA; ARRIVAL ON THE NIGHT OF SAINT MARTIN. THE RUMOURS AND THE ROWING ARE ADAPTATION. THE SQUALL, THE WALK FROM DECK TO DECK, THE SCATTERED STORES, JACK'S DICE AND WATSON'S DIRTY TRICK ARE ADAPTATION.",
       script: () => [
         stage('ship', [
           { name: 'm1', who: 'knight', at: '8', face: 'S' },
@@ -163,7 +163,7 @@ export const CH4: ChapterDef = {
           ctx.addActor('marshal', 'bagnaskizMarshal', '1', { kind: 'idle', face: 'player' });
         }),
         say('marshal', 'THE WIND HAS THROWN THE STORES ALL OVER THE FLEET: BISCUIT, ROPE, WATER SKINS. A HOST THAT STARVES BREAKS UP. GO FROM DECK TO DECK AND BRING THEM BACK.'),
-        say('marshal', "JACK IS ALREADY PLAYING DICE FOR THE BISCUIT. THE SAILORS HAVE THEIR OWN IDEAS, AND SO HAS THE SHIP'S DOG."),
+        say('marshal', "JACK IS ALREADY PLAYING DICE FOR THE BISCUIT. THE SAILORS HAVE THEIR OWN IDEAS, WATSON MOST OF ALL, AND SO HAS THE SHIP'S DOG."),
         errand({
           objective: 'GATHER THE STORES THE SQUALL SCATTERED, DECK BY DECK',
           counter: 'STORES',
@@ -179,10 +179,17 @@ export const CH4: ChapterDef = {
             { who: 'pilgrim', at: { x: 5.5, y: 12.5 } },
             { who: 'venetian', at: { x: 18.5, y: 8.5 } },
             { who: 'venetian', at: { x: 33.5, y: 9.5 } },
-            { who: 'venetian', at: { x: 33.5, y: 28.5 } },
+            // Watson's dirty trick (systems/combat/dirtyTrick.ts): ADAPTATION.
+            { who: 'watson', at: { x: 33.5, y: 28.5 }, trick: true },
             { who: 'hound', at: { x: 5.5, y: 28.5 } },
           ],
-          fight: { hp: 1, speed: 1.3, health: 6, routLines: ['MY DICE! MY DICE!', 'KEEP YOUR BISCUIT, FRANK!', 'MAD DOG IN A TIN COAT!', 'YIP! YIP!'] },
+          fight: {
+            hp: 1,
+            speed: 1.3,
+            health: 6,
+            routLines: ['MY DICE! MY DICE!', 'KEEP YOUR BISCUIT, FRANK!', 'MAD DOG IN A TIN COAT!', 'YIP! YIP!'],
+            trickLines: { ...TRICK_LINES, yuck: 'MIND THE DECK, MAN.' },
+          },
         }),
         say('marshal', 'GOOD. THAT IS WHAT KEEPING THE HOST TOGETHER LOOKS LIKE, MOSTLY. BISCUIT.'),
         mini(rowing, { won: { sentiment: 4 }, lost: { sentiment: 1 } }),

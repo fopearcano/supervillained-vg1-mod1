@@ -6,8 +6,8 @@ import type { Lane } from '../../systems/combat/cutOff';
 
 /**
  * Under each fighting foe in a story fight (story/walk/combat.ts): the swing's ring filling (red),
- * stagger stars (yellow), a cut-off's lane (red, filling toward its end). One Graphics, in the
- * world's decal layer.
+ * stagger stars (yellow), a cut-off's lane (red, filling toward its end), a dirty trick's spot and
+ * the piles left (orange). One Graphics, in the world's decal layer.
  */
 export class FoeRings extends Container {
   private readonly g = new Graphics();
@@ -68,6 +68,22 @@ export class FoeRings extends Container {
       const rr = at(t - 0.35, -0.55);
       r.moveTo(l.x, l.y).lineTo(m.x, m.y).lineTo(rr.x, rr.y).stroke({ width: 1, color: 0xffd0d0, alpha: t <= fill ? 0.95 : 0.5 });
     }
+  }
+
+  /**
+   * A dirty trick coming (systems/combat/dirtyTrick.ts): an orange ring at the spot (screen point
+   * `s`) where he will squat, filling (`k` from 0 to 1) while he squats.
+   */
+  drawTrick(s: Vec2, k: number): void {
+    const r = this.g;
+    r.ellipse(s.x, s.y, 13, 6.5).stroke({ width: 1, color: 0xff9a1f, alpha: 0.9 });
+    if (k > 0) r.ellipse(s.x, s.y, 13 * k, 6.5 * k).fill({ color: 0xff9a1f, alpha: 0.45 });
+  }
+
+  /** A pile he left (screen point `s`): a faint orange ring exactly where stepping in counts (TRICK.CONTACT). */
+  drawPile(s: Vec2): void {
+    const c = COMBAT.TRICK.CONTACT * Math.SQRT2;
+    this.g.ellipse(s.x, s.y, c * 16, c * 8).stroke({ width: 1, color: 0xff9a1f, alpha: 0.6 });
   }
 
   /** Destroyed with no options, as the bare Graphics was: it frees its own context, as before. */

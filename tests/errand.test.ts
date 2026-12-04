@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CUT_OFF_LINES, errand, errandPickups, type ErrandDef } from '../src/content/campaign/chapters/errand';
+import { CUT_OFF_LINES, TRICK_LINES, errand, errandPickups, type ErrandDef } from '../src/content/campaign/chapters/errand';
 import type { Step } from '../src/story/engine/step';
 import { STORY_MAPS } from '../src/content/maps/storyMaps';
 import { ERRAND_MAPS } from '../src/content/maps/errands';
@@ -117,5 +117,53 @@ describe("an errand's foes who cut across (Jack)", () => {
     const w = walkOf({ ...BREAD, foes: [{ who: 'knight', at: { x: 20.5, y: 20.5 } }], fight: { hp: 1 } });
     expect(w.fight).toEqual({ hp: 1, foes: ['errand23-0'], keepRouted: true });
     expect(w.restartHere).toBe(true);
+  });
+});
+
+describe("an errand's foes who play a dirty trick (Watson)", () => {
+  /** As above, with the scene's `dress` (the dream's armour: here, the plain cast). */
+  function walkOf(def: ErrandDef): Record<string, unknown> & { fight?: Record<string, unknown> } {
+    const { ctx } = sceneOn('farms');
+    const inserted: Step[] = [];
+    const added: string[] = [];
+    Object.assign(ctx, {
+      addActor: (name: string) => added.push(name),
+      insert: (steps: Step[]) => inserted.push(...steps),
+      dress: (who: string) => who,
+    });
+    errand(def).start(ctx);
+    expect(added.length).toBe(def.foes?.length ?? 0);
+    return (inserted[0] as unknown as { def: Record<string, unknown> & { fight?: Record<string, unknown> } }).def;
+  }
+
+  it('name the tricking foes in the fight, with the default lines, next to a cut-off, and keep the errand rules', () => {
+    const w = walkOf({
+      ...BREAD,
+      need: 40,
+      foes: [{ who: 'jack', at: { x: 27.5, y: 27.5 }, cutOff: true }, { who: 'knight', at: { x: 20.5, y: 20.5 } }, { who: 'watson', at: { x: 22.5, y: 20.5 }, trick: true }],
+      fight: { hp: 2 },
+    });
+    expect(w.restartHere).toBe(true);
+    expect(w.need).toBe(40);
+    expect(w.complete).toBeUndefined();
+    const fight = w.fight!;
+    expect(fight.foes).toEqual(['errand23-0', 'errand23-1', 'errand23-2']);
+    expect(fight.cutOff).toEqual(['errand23-0']);
+    expect(fight.trick).toEqual(['errand23-2']);
+    expect(fight.trickLines).toBe(TRICK_LINES);
+    expect(fight.keepRouted).toBe(true);
+  });
+
+  it("keep a fight's own lines", () => {
+    const own = { ...TRICK_LINES, yuck: 'MIND THE DECK, MAN.' };
+    const w = walkOf({ ...BREAD, foes: [{ who: 'watson', at: { x: 22.5, y: 20.5 }, trick: true }], fight: { hp: 1, trickLines: own } });
+    expect(w.fight!.trick).toEqual(['errand23-0']);
+    expect(w.fight!.trickLines).toBe(own);
+    expect(w.fight!.cutOff).toBeUndefined();
+  });
+
+  it('refuse a foe with both moves, and one with no squat drawn', () => {
+    expect(() => walkOf({ ...BREAD, foes: [{ who: 'watson', at: { x: 22.5, y: 20.5 }, trick: true, cutOff: true }] })).toThrow(/both/);
+    expect(() => walkOf({ ...BREAD, foes: [{ who: 'hound', at: { x: 22.5, y: 20.5 }, trick: true }] })).toThrow(/poop clip/);
   });
 });

@@ -1,5 +1,6 @@
 import { COMBAT, DIFFICULTY, type DifficultyLevel } from '../../config';
 import type { Rush } from './cutOff';
+import type { Trick } from './dirtyTrick';
 
 /**
  * Fight rules, pure (tested): who is in the sword's arc, what a blow or a bark does to a foe,
@@ -21,6 +22,8 @@ export interface Foe {
   routed: boolean;
   /** A foe who cuts across (FightDef.cutOff, systems/combat/cutOff.ts): the run-up, the run, winded. */
   rush?: Rush;
+  /** A foe who plays a dirty trick (FightDef.trick, systems/combat/dirtyTrick.ts): the trot, the squat. */
+  trick?: Trick;
 }
 
 export function newFoe(hp: number = COMBAT.FOE.HP, windupTime: number = COMBAT.FOE.WINDUP): Foe {

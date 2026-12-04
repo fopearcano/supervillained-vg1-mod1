@@ -175,7 +175,7 @@ contrast and any "code of chivalry" list are not used: neither is in the transcr
 | 3.4 | The island, the food threat, Zara, secrecy (Clari 10–13 / XI–XIII); the Doge takes the cross (Villehardouin pp. 16–17) | The bread seller; the eavesdropping; the food at the landing (errand). |
 | 4.1 | *Veni Creator* from the ships' castles (Clari 13); sailing October 1202 (Villehardouin p. 19) | The beat game; Watson; the stores carried to the galleys (errand). |
 | 4.2 | Horse transports exist (Clari 10, 13) | The whole task. |
-| 4.3 | Zara and the arrival on the eve of Saint Martin (Villehardouin pp. 16, 19–20; Clari 13–14) | The rumours; the squall and the stores from deck to deck (errand). |
+| 4.3 | Zara and the arrival on the eve of Saint Martin (Villehardouin pp. 16, 19–20; Clari 13–14) | The rumours; the squall and the stores from deck to deck (errand); Watson's dirty trick in the errand (ADAPTATION; no source). |
 | 5.1 | The abbot's prohibition; the divided host (Villehardouin pp. 20–21); Zara's papal letter (Clari 14) | Carrying the messages; the choice. |
 | 5.2 | Siege, surrender, division of the city (Villehardouin pp. 21–22) | The ladder, the bolt of cloth; the spent quarrels below the wall (errand). |
 | 5.3 | The fray between Venetians and pilgrims (Villehardouin p. 22; Clari 15) | The three speeches; the choice; the crosses torn off in the night (errand). |
@@ -183,7 +183,7 @@ contrast and any "code of chivalry" list are not used: neither is in the transcr
 | 5.5 | Wintering at Zara; no money for Egypt (Clari 13, 16 / XVI) | The sail, the board. |
 | 6.1 | Desertions; a ship to Syria (Villehardouin pp. 25–26); hardship (Clari XVI) | Rations, dice, the shared loaf; the stores and firewood of the winter camp (errand). |
 | 6.2 | The young Alexios's offer; only twelve swear (Villehardouin pp. 23–25); Boniface knew him (Clari XVII) | The trail of talk. |
-| 6.3 | Corfu; Pierre's camp wants to stay; the chiefs kneel; Michaelmas; Pentecost sailing (Villehardouin pp. 27–30; Clari 31–33, 39) | Zampanò's advice; the ships' stores before Pentecost (errand). |
+| 6.3 | Corfu; Pierre's camp wants to stay; the chiefs kneel; Michaelmas; Pentecost sailing (Villehardouin pp. 27–30; Clari 31–33, 39) | Zampanò's advice; the ships' stores before Pentecost (errand); Watson's dirty trick in the errand (ADAPTATION; no source). |
 | 7.1 | The city watching; the prince shown and not recognised (Clari 40–41; Villehardouin pp. 35–36) | Niketas on the walls; the rowing. |
 | 7.2 | 17 July 1203; the Doge and the standard (Villehardouin pp. 41–45); Arras-sized fire (Clari 46) | Following the banner; carrying word. |
 | 7.3 | Pierre and Saint-Pol go on; pots and pestles; the ladies; Flanders rejoins (Clari 45–48); Alexios III retires (Villehardouin pp. 43–45) | The nerve gauge; Santina's face and the red ball. |

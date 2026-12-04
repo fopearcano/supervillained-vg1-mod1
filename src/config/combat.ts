@@ -113,6 +113,66 @@ export const COMBAT = {
     PILOT_MARGIN: 0.6,
     PILOT_DODGE: 1.8,
   },
+  /**
+   * Watson's dirty trick (systems/combat/dirtyTrick.ts): a foe marked `trick` in a fight (the dream
+   * errands 4.3 and 6.3) breaks off, trots to a spot beside a store near him on Zampanò's side (an
+   * orange ring) and squats (the ring fills). A bark or a blow before it is full, a shove off the
+   * spot or that store taken first stops him; otherwise one pile is left, "OOPS, MAN.". Stepped
+   * in: a recoil and a flinch, never a heart. The same at every OPTIONS > DIFFICULTY level.
+   */
+  TRICK: {
+    /** A trick starts only this far from him: just out of a bark's reach (BARK.RADIUS 2.3), as CUT_OFF.MIN. */
+    MIN: 2.4,
+    /** Only stores within this of his feet (his own patch: FOE.CHASE_RADIUS)... */
+    REACH: 5,
+    /** ...and not one Zampanò is about to take (tiles from him). */
+    TARGET_MIN: 2.5,
+    /**
+     * The spot's distance from its store, and the room every store keeps from a spot or a pile:
+     * STORY.PICKUP_RADIUS 0.7 + CONTACT 0.45 + 0.15 (a store can always be taken clean).
+     */
+    BESIDE: 1.3,
+    /** Bearings tried round the store (radians from the way to Zampanò), in turn. */
+    TURNS: [0, 0.6, -0.6, 1.2, -1.2],
+    /** Clear ground round the spot: never in a way narrower than twice this (a gangplank, a pier). */
+    ROOM: 1.1,
+    /** Between two piles: always a way between them, and a recoil never lands in the next. */
+    PILE_GAP: 2.5,
+    /** The spot is never nearer Zampanò than CLEAR, nor farther than SEEN (on screen). */
+    CLEAR: 1.5,
+    SEEN: 4.6,
+    /** His trot (tiles/s): faster than his chase, slower than Zampanò walks (PLAYER.WALK_SPEED 4.4). */
+    SPEED: 3.2,
+    /** Seconds to spare over the way at SPEED before the trot gives up. */
+    SLACK: 0.5,
+    /** The squat (s): the time to bark, strike or get there first. His poop clip is fitted to it. */
+    SQUAT: 1.5,
+    /** Shoved farther than this off his spot during the squat (a shield bash): stopped. */
+    SPOT_SLACK: 0.35,
+    /** Seconds before his first trick, and after any trick (done, stopped or not). */
+    FIRST: 2,
+    COOLDOWN: 6,
+    /** No spot: he looks again after this long. */
+    RETRY: 0.5,
+    /** Piles he can leave until a knockdown (which clears them). */
+    PILES: 2,
+    /** Feet this near a pile's centre: he stepped in it (its ring is drawn this size). */
+    CONTACT: 0.45,
+    /** Stepped in: pushed back out (tiles/s, decaying: about 0.67 tiles) and a flinch (s, = HURT.TIME). */
+    YUCK_KNOCK: 6,
+    YUCK_TIME: 0.3,
+    /** He says his line about it only from this near. */
+    TAUNT: 8,
+    /**
+     * His lines one at a time (s, = a story popup's life, effects.say): a line waits until the last
+     * one has gone, and his yuck line until the "YUCK!" has, so they never stack.
+     */
+    LINE_GAP: 1.2,
+    /** Autopilot: it goes for a trick it saw this near; tiles this near a pile cost PILOT_COST. */
+    PILOT_RANGE: 8,
+    PILOT_CLEAR: 1,
+    PILOT_COST: 30,
+  },
   /** Autopilot: how often it swings, how close it goes, how often it raises the shield in time (× skill). */
   PILOT: { STRIKE_EVERY: 0.42, CLOSE: 0.95, GUARD_REACT: 0.9 },
 } as const;

@@ -1,4 +1,4 @@
-import type { SpriteKey } from '../../../core/assets/manifest';
+import { CHARACTERS, type CharacterKey, type SpriteKey } from '../../../core/assets/manifest';
 import { STORY } from '../../../config';
 import { Rng } from '../../../core/util/rng';
 import type { Point, Who } from '../../../entities/actor';
@@ -6,7 +6,7 @@ import type { Effects } from '../../../systems/campaign/model';
 import type { Step } from '../../../story/engine/step';
 import type { StoryScene } from '../../../story/engine/storyScene';
 import { call } from '../../../story/steps/control';
-import type { FightDef } from '../../../story/walk/combat';
+import type { FightDef, TrickLines } from '../../../story/walk/combat';
 import { walk, type Pickup, type WalkDef } from '../../../story/walk/walkStep';
 
 /**
@@ -41,10 +41,25 @@ export interface ErrandFoe {
    * it. Jack's way in the dream errands, as he blocked the gates in 1.2 and 1.3.
    */
   cutOff?: boolean;
+  /**
+   * He also plays a dirty trick (systems/combat/dirtyTrick.ts): he trots to a spot beside a store
+   * near him and squats; a pile is left unless he is stopped. Watson's way in the dream errands,
+   * as he dragged the bowl (1.3) and the bucket (4.2): "OOPS, MAN." He needs a `poop` clip.
+   */
+  trick?: boolean;
 }
 
 /** What a foe who cuts across shouts as his run-up starts (in turn), unless the fight says otherwise. */
 export const CUT_OFF_LINES = ['NOT THIS WAY, SIGNOR!', 'THIS WAY IS SHUT!', 'GO ROUND, LITTLE KNIGHT!'];
+
+/** What a foe who plays a dirty trick says (Watson's "..., MAN"), unless the fight says otherwise. */
+export const TRICK_LINES: TrickLines = {
+  go: 'BACK IN A MINUTE, MAN.',
+  drop: 'OOPS, MAN.',
+  stopped: 'ALL RIGHT, MAN. ALL RIGHT.',
+  foiled: 'FAST, MAN.',
+  yuck: 'MIND YOUR STEP, MAN.',
+};
 
 export interface Rect {
   x: number;
@@ -66,7 +81,7 @@ export interface ErrandDef {
   area?: Rect;
   foes?: ErrandFoe[];
   /** The fight with the foes (hp, speed, radius, lines...): all of them routed, unless `rout`. */
-  fight?: Omit<FightDef, 'foes' | 'cutOff'>;
+  fight?: Omit<FightDef, 'foes' | 'cutOff' | 'trick'>;
   /** Anything else a walk takes (speed, noRun, onUpdate, onPickup, pilot, goal...). */
   walk?: Omit<Partial<WalkDef>, 'objective' | 'counter' | 'pickups' | 'need' | 'fight'>;
 }
@@ -133,6 +148,14 @@ export function errand(def: ErrandDef): Step {
       return name;
     });
     const cutOff = names.filter((_, k) => def.foes![k]!.cutOff);
+    const trick = names.filter((_, k) => def.foes![k]!.trick);
+    for (const f of def.foes ?? []) {
+      if (!f.trick) continue;
+      if (f.cutOff) throw new Error(`errand ${def.seed}: ${f.who} cannot both cut across and play a dirty trick`);
+      // Without the squat drawn, the trick would leave a pile out of nowhere.
+      const key = ctx.dress(f.who);
+      if (!(key in CHARACTERS) || !CHARACTERS[key as CharacterKey].anims.poop) throw new Error(`errand ${def.seed}: ${f.who} (${key}) has no poop clip for a dirty trick`);
+    }
     const pickups = errandPickups(ctx, def);
     ctx.insert([
       walk({
@@ -143,7 +166,15 @@ export function errand(def: ErrandDef): Step {
         need: Math.min(def.need ?? pickups.length, pickups.length),
         restartHere: true,
         ...(names.length
-          ? { fight: { ...def.fight, foes: names, keepRouted: true, ...(cutOff.length ? { cutOff, cutOffLines: def.fight?.cutOffLines ?? CUT_OFF_LINES } : {}) } }
+          ? {
+              fight: {
+                ...def.fight,
+                foes: names,
+                keepRouted: true,
+                ...(cutOff.length ? { cutOff, cutOffLines: def.fight?.cutOffLines ?? CUT_OFF_LINES } : {}),
+                ...(trick.length ? { trick, trickLines: def.fight?.trickLines ?? TRICK_LINES } : {}),
+              },
+            }
           : {}),
       }),
       call((c) => {

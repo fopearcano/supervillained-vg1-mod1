@@ -553,6 +553,126 @@ const SCENARIOS = {
   },
 
   /**
+   * Watson's dirty trick (systems/combat/dirtyTrick.ts) in the 4.3 errand, flat, curved and on the
+   * globe: the orange ring at the spot as he sets off (go), filling as he squats, the pile left
+   * alone with its ring, Zampanò stepping in it (YUCK!), and a bark in the squat (stopped).
+   * Played by steps with the loop stopped.
+   */
+  async trick(browser) {
+    const S = `(() => {
+      const s = window.__sv.top();
+      let c = s.current;
+      while (c && c.constructor.name === 'ResumeStep') c = c.inner;
+      const cb = c && c.combat;
+      const w = cb && cb.foes.find((a) => a.foe && a.foe.trick);
+      return { s, cb, w, p: s.player };
+    })()`;
+    for (const world of ['flat', 'curved', 'globe']) {
+      const page = await openGame(browser, `?story=4.3&world=${world}`);
+      const ev = (fn, arg) => page.evaluate(fn, arg);
+      const steps = (n) => ev((n) => window.__sv.step(n), n);
+      const watson = () =>
+        ev((S) => {
+          const { cb, w } = eval(S);
+          return w ? { x: w.gx, y: w.gy, phase: w.foe.trick.phase, t: w.foe.trick.t, spot: w.foe.trick.spot, target: w.foe.trick.target, piles: cb.pileSpots } : null;
+        }, S);
+      const until = async (ok, n = 300) => {
+        for (let k = 0; k < n; k++) {
+          const j = await watson();
+          if (j && ok(j)) return j;
+          await steps(1);
+        }
+        return null;
+      };
+      await ev(() => {
+        localStorage.clear();
+        window.__sv.game.loop.stop();
+      });
+      await steps(30);
+      for (let k = 0; k < 120 && !(await watson()); k++) {
+        await ev(() => window.__sv.top().debugSkip?.());
+        await steps(6);
+      }
+      /** Zampanò 3.6 tiles off Watson, at the first bearing that sets him off. */
+      const setOff = async () => {
+        for (let k = 0; k < 16; k++) {
+          const ok = await ev(
+            ([S, k]) => {
+              const { s, w, p } = eval(S);
+              const map = s.world.map;
+              const a = (k / 16) * Math.PI * 2;
+              const x = w.gx + Math.cos(a) * 3.6;
+              const y = w.gy + Math.sin(a) * 3.6;
+              if (!map.isWalkable(Math.floor(x), Math.floor(y)) || map.circleBlocked(x, y, 0.4)) return false;
+              p.setPosition(x, y);
+              s.world.snapCamera();
+              return true;
+            },
+            [S, k],
+          );
+          if (ok && (await until((j) => j.phase === 'go', 36))) return true;
+        }
+        return false;
+      };
+      console.log(`trick ${world}: sets off`, await setOff());
+      await steps(18);
+      await page.screenshot({ path: `${OUT}/trick-${world}-go.png` });
+      const sq = await until((j) => j.phase === 'squat' && j.t < 0.8);
+      console.log(`trick ${world}: squat`, JSON.stringify(sq && sq.spot));
+      await page.screenshot({ path: `${OUT}/trick-${world}-squat.png` });
+      const dropped = await until((j) => j.piles.length > 0);
+      await steps(20);
+      await page.screenshot({ path: `${OUT}/trick-${world}-pile.png` });
+      if (dropped) {
+        // Into the pile from a tile off (no more swings from him meanwhile).
+        const pile = dropped.piles[0];
+        const put = (dx, dy) =>
+          ev(
+            ([S, x, y]) => {
+              const { s, w, p } = eval(S);
+              w.foe.cooldown = 1e9;
+              p.setPosition(x, y);
+              s.world.snapCamera();
+            },
+            [S, pile.x + dx, pile.y + dy],
+          );
+        // A tile off until his "OOPS, MAN." has gone (TRICK.LINE_GAP), then in.
+        await put(1, 0);
+        await steps(60);
+        await put(0.3, 0);
+        await steps(6);
+        await page.screenshot({ path: `${OUT}/trick-${world}-yuck.png` });
+        // A bark in the next squat.
+        await ev((S) => {
+          const { s, w, p } = eval(S);
+          const at = s.marker('S');
+          p.setPosition(at.x, at.y);
+          w.foe.trick.t = 0;
+          w.foe.cooldown = 0;
+        }, S);
+        await steps(4);
+        await setOff();
+        const again = await until((j) => j.phase === 'squat');
+        if (again) {
+          await ev((S) => {
+            const { w, p } = eval(S);
+            const k = w.foe.trick;
+            const dx = w.gx - k.target.x;
+            const dy = w.gy - k.target.y;
+            const l = Math.hypot(dx, dy) || 1;
+            p.setPosition(w.gx + (dx / l) * 1.2, w.gy + (dy / l) * 1.2);
+            window.__sv.game.input.trigger('bark');
+          }, S);
+          await steps(8);
+        }
+        console.log(`trick ${world}: stopped`, JSON.stringify(await watson()));
+        await page.screenshot({ path: `${OUT}/trick-${world}-stopped.png` });
+      }
+      await page.close();
+    }
+  },
+
+  /**
    * The pixel cast and Bagnaskiz's eight directions: the sprite viewer for a few keys, and story
    * scenes with the new faces (2.2 Fulk and the pilgrims, 7.3 the emperor and the axe-men,
    * 7.8 Niketas's doorway), plus 2.3 played as Sbrimbrulòn (?as=).

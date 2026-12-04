@@ -1,19 +1,21 @@
 /**
  * Story smoke test: plays every sub-level script from start to finish, skipping each step after a
  * few frames (`StoryScene.debugSkip`), and fails on any page error (missing marker, unknown actor,
- * bad sprite key...). Then five groups of checks through the real menus and keys: `progress`
+ * bad sprite key...). Then six groups of checks through the real menus and keys: `progress`
  * (what a scene saves on restart / quit / skip, the Green Zone's SKIP SCENE into 1.1, a version-2
  * save's CONTINUE through the rewritten Level 1 scenes and on), `menus`
  * (double presses during a transition, Escape and the Android Back button on each kind of
  * screen, the MENU button after a resize, the continue / confirm keys, OPTIONS' MUSIC and SOUNDS
  * levels and ART), `keys` (the letter and rumour mini-games played from the keyboard), `walk`
- * (the Green Zone: Bagnaskiz's band rushing in from off-screen half way, at a big NOW!) and
+ * (the Green Zone: Bagnaskiz's band rushing in from off-screen half way, at a big NOW!),
  * `controls` (the joystick and buttons come back after the pause menu, two cut-ins in one walk,
- * the Green Zone's briefing, pause and its CONTROLS).
+ * the Green Zone's briefing, pause and its CONTROLS) and `trick` (Watson's dirty trick in the 4.3
+ * and 6.3 errands: stopped by a bark, a pile left alone, stepped in, cleared by a knockdown and
+ * by the walk's end).
  *
- *   npm run smoke                 all sub-levels, then the five groups of checks
+ *   npm run smoke                 all sub-levels, then the six groups of checks
  *   npm run smoke -- 7.3 8.1      selected sub-levels
- *   npm run smoke -- progress menus keys walk controls   only those checks (any of them)
+ *   npm run smoke -- progress menus keys walk controls trick   only those checks (any of them)
  *   SMOKE_SHOTS=dir npm run smoke one screenshot per sub-level (first walk / mini-game / choice)
  */
 import { spawn } from 'node:child_process';
@@ -1326,6 +1328,245 @@ async function controlsChecks(page) {
   return fails;
 }
 
+/**
+ * Watson's dirty trick (systems/combat/dirtyTrick.ts) in the 4.3 and 6.3 errands, every way it can
+ * go: he sets off, a bark in the squat stops him (no pile), left alone he leaves one pile (no
+ * store, no heart), Zampanò walking into it recoils (once per entry, never while knocked about),
+ * a knockdown and the walk's end clear the piles. Played by steps with the loop stopped (no
+ * wall-clock waits). Returns the number of failures.
+ */
+async function trickChecks(page) {
+  let fails = 0;
+  const check = (ok, what) => {
+    if (!ok) fails++;
+    console.log(`${ok ? 'ok  ' : 'FAIL'} trick: ${what}`);
+  };
+  const ev = (fn, arg) => page.evaluate(fn, arg);
+  const steps = (n) => ev((n) => window.__sv.step(n), n);
+  /** The walk under way (unwrapped), its fight and the tricking foe, read in the page. */
+  const S = `(() => {
+    const s = window.__sv.top();
+    let c = s.current;
+    while (c && c.constructor.name === 'ResumeStep') c = c.inner;
+    const cb = c && c.combat;
+    const w = cb && cb.foes.find((a) => a.foe && a.foe.trick);
+    return { s, c, cb, w, p: s.player };
+  })()`;
+  const state = () =>
+    ev((S) => {
+      const { s, c, cb, w, p } = eval(S);
+      if (!w) return null;
+      const k = w.foe.trick;
+      return {
+        name: w.label,
+        key: w.animator && w.animator.key,
+        foes: cb.foes.length,
+        phase: k.phase,
+        t: k.t,
+        left: k.left,
+        spot: k.spot,
+        hp: w.foe.hp,
+        routed: w.foe.routed,
+        piles: cb.pileSpots,
+        stores: cb.pickupSpots ? cb.pickupSpots() : [],
+        health: cb.health,
+        collected: c.w.collected,
+        poops: s.world.entities.filter((e) => e.kind === 'poop').length,
+        pstate: p.state,
+        p: { x: p.gx, y: p.gy },
+        yucks: window.__svYucks || 0,
+      };
+    }, S);
+  const until = async (ok, n = 200) => {
+    for (let k = 0; k < n; k++) {
+      const st = await state();
+      if (st && ok(st)) return st;
+      await steps(1);
+    }
+    return null;
+  };
+  /** Zampanò `r` tiles from Watson on open ground, at the first of 16 bearings that sets him off. */
+  const setOff = async (r = 3.6) => {
+    for (let k = 0; k < 16; k++) {
+      const placed = await ev(
+        ([S, k, r]) => {
+          const { s, w, p } = eval(S);
+          const map = s.world.map;
+          const ang = (k / 16) * Math.PI * 2;
+          const x = w.gx + Math.cos(ang) * r;
+          const y = w.gy + Math.sin(ang) * r;
+          if (!map.isWalkable(Math.floor(x), Math.floor(y)) || map.circleBlocked(x, y, 0.4)) return false;
+          p.setPosition(x, y);
+          s.world.snapCamera();
+          return true;
+        },
+        [S, k, r],
+      );
+      if (!placed) continue;
+      const go = await until((st) => st.phase === 'go', 36);
+      if (go) return go;
+    }
+    return null;
+  };
+  /** Zampanò far off (Watson goes home), the trick's timer run down. */
+  const away = async () => {
+    await ev((S) => {
+      const { s, w, p } = eval(S);
+      const st = s.marker('S');
+      p.setPosition(st.x, st.y);
+      s.world.snapCamera();
+      w.foe.trick.t = 0;
+    }, S);
+    await steps(4);
+  };
+  /** Counts the yucks (the walk's own method, wrapped). */
+  const countYucks = () =>
+    ev((S) => {
+      const { cb } = eval(S);
+      window.__svYucks = 0;
+      const own = cb.yuck;
+      cb.yuck = function (...a) {
+        window.__svYucks++;
+        return own.apply(this, a);
+      };
+    }, S);
+  /** Story: skip until the current walk has a tricking foe. */
+  const toTrick = async (id) => {
+    await ev((id) => window.__sv.flow.story.debugPlay(id), id);
+    await steps(30);
+    for (let k = 0; k < 120; k++) {
+      if (await state()) return true;
+      await ev(() => window.__sv.top().debugSkip?.());
+      await steps(6);
+    }
+    return false;
+  };
+
+  await ev(() => {
+    localStorage.clear();
+    window.__sv.game.loop.stop();
+    window.__sv.flow.story.debugReset();
+  });
+  check(await toTrick('4.3'), '4.3: the errand has a tricking foe');
+  let st = await state();
+  check(st && st.name === 'errand43-4' && st.key === 'watsonKnight' && st.foes === 6, `4.3: he is Watson in arms, one of six (${st && `${st.name} ${st.key} ${st.foes}`})`);
+  await countYucks();
+
+  // (a) He sets off for a spot beside a store, on screen, clear of every store.
+  st = await setOff();
+  check(!!st, '4.3: Zampanò a few tiles off: he sets off (go)');
+  if (st) {
+    const near = Math.min(...st.stores.map((q) => Math.hypot(q.x - st.spot.x, q.y - st.spot.y)));
+    const seen = Math.hypot(st.p.x - st.spot.x, st.p.y - st.spot.y);
+    check(near >= 1.3 - 1e-6 && seen <= 4.6 + 1e-6, `4.3: the spot is clear of the stores (${near.toFixed(2)}) and on screen (${seen.toFixed(2)})`);
+    // (b) A bark in the squat: no pile.
+    const sq = await until((x) => x.phase === 'squat', 200);
+    check(!!sq, '4.3: he squats on the spot');
+    if (sq) {
+      await ev((S) => {
+        const { s, w, p } = eval(S);
+        const k = w.foe.trick;
+        const dx = w.gx - k.target.x;
+        const dy = w.gy - k.target.y;
+        const l = Math.hypot(dx, dy) || 1;
+        p.setPosition(w.gx + (dx / l) * 1.2, w.gy + (dy / l) * 1.2);
+        window.__sv.game.input.trigger('bark');
+        void s;
+      }, S);
+      await steps(2);
+      st = await state();
+      check(st && st.phase === 'ready' && st.piles.length === 0 && st.poops === 0 && Math.abs(st.hp - 0.5) < 1e-6 && !st.routed, `4.3: a bark in the squat stops him: no pile, hp ${st && st.hp} (${st && st.phase})`);
+    }
+  }
+
+  // (c) Left alone: one pile, no store taken, no heart lost.
+  await away();
+  st = await setOff();
+  const before = st && { collected: st.collected, health: st.health };
+  const dropped = st && (await until((x) => x.piles.length === 1, 300));
+  check(
+    !!dropped && dropped.left === 1 && dropped.collected === before.collected && dropped.health === before.health && dropped.poops === 1,
+    `4.3: left alone, one pile (${dropped && dropped.piles.length}, left ${dropped && dropped.left}, poops ${dropped && dropped.poops}), no store, no heart`,
+  );
+  if (dropped) {
+    // No more swings: only the pile hurts here.
+    await ev((S) => {
+      const { w } = eval(S);
+      w.foe.cooldown = 1e9;
+    }, S);
+    const pile = dropped.piles[0];
+    const put = (dx, dy) =>
+      ev(
+        ([S, x, y]) => {
+          const { p } = eval(S);
+          p.setPosition(x, y);
+        },
+        [S, pile.x + dx, pile.y + dy],
+      );
+    // (d) Walking into it: a yuck, a flinch, no heart; once per entry.
+    await put(1, 0);
+    await steps(30);
+    const h0 = (await state()).health;
+    await put(0.1, 0);
+    await steps(2);
+    st = await state();
+    check(st.yucks === 1 && st.pstate === 'hurt' && st.health === h0 && st.piles.length === 1, `4.3: stepped in: a yuck (${st.yucks}), a flinch (${st.pstate}), hearts kept (${st.health}/${h0})`);
+    await steps(40);
+    await put(0.1, 0);
+    await steps(3);
+    st = await state();
+    check(st.yucks === 2, `4.3: out and back in: another (${st.yucks})`);
+    // Held in it, through the flinch and after: no more.
+    await steps(40);
+    await put(0.1, 0);
+    await steps(1);
+    for (let k = 0; k < 40; k++) {
+      await put(0.1, 0);
+      await steps(1);
+    }
+    st = await state();
+    check(st.yucks === 3, `4.3: standing in it: one, then no more (${st.yucks})`);
+    // (e) Knocked about (a flinch of his own) as he lands in it: no yuck, not even once he is free.
+    await put(1, 0);
+    await steps(30);
+    await ev((S) => eval(S).p.startAction('hurt', 0.5), S);
+    for (let k = 0; k < 50; k++) {
+      await put(0.1, 0);
+      await steps(1);
+    }
+    st = await state();
+    check(st.yucks === 3 && st.pstate !== 'hurt', `4.3: landed in it while not free: none, even once free (${st.yucks}, ${st.pstate})`);
+    // (f) A knockdown clears the piles and gives him his tricks back.
+    await ev((S) => eval(S).cb.onKnockedDown(), S);
+    await steps(2);
+    st = await state();
+    check(st.piles.length === 0 && st.poops === 0 && st.phase === 'ready' && st.left === 2, `4.3: knocked down: no pile (${st.piles.length}, ${st.poops}), tricks back (${st.left})`);
+  }
+  // (g) The walk's end mid-squat, with a pile down: no pile left behind.
+  await away();
+  st = await setOff();
+  const one = st && (await until((x) => x.piles.length === 1, 300));
+  if (one) {
+    await away();
+    await setOff();
+    await until((x) => x.phase === 'squat', 200);
+  }
+  await ev(() => window.__sv.top().debugSkip());
+  await steps(4);
+  const poopsLeft = await ev(() => window.__sv.top().world.entities.filter((e) => e.kind === 'poop').length);
+  check(!!one && poopsLeft === 0, `4.3: the walk skipped mid-squat with a pile down: none left (${poopsLeft})`);
+
+  // (h) 6.3: Watson by the road under the town.
+  check(await toTrick('6.3'), '6.3: the errand has a tricking foe');
+  st = await state();
+  check(st && st.name === 'errand63-1' && st.key === 'watsonKnight' && st.foes === 4, `6.3: Watson, one of four (${st && `${st.name} ${st.key} ${st.foes}`})`);
+  st = await setOff();
+  const six = st && (await until((x) => x.piles.length === 1, 300));
+  check(!!six && six.poops === 1, '6.3: he sets off and, left alone, leaves one pile');
+  await ev(() => window.__sv.game.loop.start());
+  return fails;
+}
+
 async function keyChecks(page) {
   let fails = 0;
   const check = (ok, what) => {
@@ -1445,7 +1686,7 @@ try {
   await page.waitForFunction(() => window.__sv && window.__sv.top(), null, { timeout: 30000 });
   await page.evaluate(() => localStorage.clear());
   const all = await page.evaluate(() => window.__sv.storyIds());
-  const GROUPS = ['progress', 'menus', 'keys', 'walk', 'controls'];
+  const GROUPS = ['progress', 'menus', 'keys', 'walk', 'controls', 'trick'];
   const named = process.argv.slice(2).filter((a) => !GROUPS.includes(a));
   const groups = process.argv.slice(2).length ? GROUPS.filter((g) => process.argv.includes(g)) : GROUPS;
   const ids = named.length ? named : groups.length && process.argv.slice(2).length ? [] : all;
@@ -1496,6 +1737,7 @@ try {
   if (groups.includes('keys')) failures += await keyChecks(page);
   if (groups.includes('walk')) failures += await walkChecks(page);
   if (groups.includes('controls')) failures += await controlsChecks(page);
+  if (groups.includes('trick')) failures += await trickChecks(page);
   await page.close();
 } catch (err) {
   console.error(err);
