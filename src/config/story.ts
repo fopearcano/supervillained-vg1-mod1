@@ -142,8 +142,41 @@ export const STORY = {
   LULL: { TALK: [2.4, 3.4], QUIET: [1.4, 2.1], RANGE: 3.4, PHRASE_EVERY: 0.85 },
   /** 4.2: easing the boat alongside. Strokes closer together than MIN_GAP slosh water in. */
   BOAT: { STROKE: 0.11, MIN_GAP: 0.42, SPLASH: 0.3, DRAIN: 0.12 },
-  /** 7.3: stay level with Pierre's shoulder (tiles ahead or behind along the march). */
-  SHOULDER: { BAND: 1.2, LOSE: 0.2, GAIN: 0.12, SPEED: 1.5 },
+  /**
+   * 7.3, the charge (systems/story/charge.ts). Ridden, Zampanò goes MOUNT x his own speeds (a walk
+   * of 2.2 tiles/s, a run of 3.75). Pierre rides at WALK or GALLOP tiles/s as he calls it, and
+   * draws rein over the last DRAW tiles before the hillock (down to FLOOR of his gallop). Level
+   * with him: within BAND tiles along the way and SIDE across it; for REACT s after a call nothing
+   * is lost. Nerve: + GAIN a second level, - LOSE out of step. While Flanders's battalion streams
+   * back past them, and while they hold, his horse is pulled toward the camp at HERD tiles/s. They
+   * hold at least HOLD s, and stand on the hillock HALT s. Flanders rides out and back at FLANDERS
+   * tiles/s and comes round at SPUR. The window speaks every WINDOW s.
+   */
+  CHARGE: {
+    MOUNT: 0.5,
+    WALK: 1.7,
+    GALLOP: 3.4,
+    DRAW: 3,
+    FLOOR: 0.3,
+    BAND: 1.4,
+    SIDE: 3,
+    REACT: 1.2,
+    GAIN: 0.15,
+    LOSE: 0.22,
+    HERD: 1.1,
+    HOLD: 6,
+    HALT: 2.5,
+    FLANDERS: 4.4,
+    SPUR: 5.6,
+    WINDOW: 2.2,
+  },
+  /**
+   * The war horses (entities/steed.ts): one canter frame every STRIDE tiles; slower than STILL
+   * tiles/s it stands; TURN px/s across the screen turns it to that side; its shadow is the big
+   * shadow stretched SHADOW_SCALE times. Ridden, Zampanò gathers speed at ACCEL and sheds it at
+   * DECEL (a horse, not a dog: PLAYER.ACCEL 16, DECEL 20), and running spends no energy.
+   */
+  RIDE: { STRIDE: 0.45, STILL: 0.15, TURN: 2, SHADOW_SCALE: 1.5, ACCEL: 2.6, DECEL: 3.2 },
   /** 7.4: how thick the smoke gets on the sightseeing route (0..1). */
   SMOKE: 0.82,
   /**

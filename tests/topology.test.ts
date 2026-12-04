@@ -35,8 +35,9 @@ describe('shipped map topology', () => {
       }
     }
     // These markers deliberately represent actors or destinations in gated/off-deck enclaves;
-    // scripts place them directly rather than asking the player to walk there.
-    expect(unreachable).toEqual(['ship:5', 'ship:6', 'neighborhood:0', 'neighborhood:9']);
+    // scripts place them directly rather than asking the player to walk there. plain (7.3): the
+    // emperor's side, beyond the great canal (Clari 48), where nobody rides.
+    expect(unreachable).toEqual(['ship:5', 'ship:6', 'neighborhood:0', 'neighborhood:9', 'plain:0', 'plain:7', 'plain:8', 'plain:9']);
   });
 
   it('uses multiple playable materials in maps whose mechanics cross distinct terrain', () => {

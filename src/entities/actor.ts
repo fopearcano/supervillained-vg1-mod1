@@ -8,6 +8,7 @@ import { dirFromGridVector, dirToGridVector, type Dir8 } from '../core/math/proj
 import { fleeDirection } from '../systems/greenZone/threatLogic';
 import type { GameMap } from '../systems/world/map';
 import { CharacterAnimator, Entity } from './entity';
+import { Steed, type SteedScheme } from './steed';
 
 /** Figures that are not animals: drawn from single sprites. */
 export type SpecialFigure = 'fortune' | 'falcon' | 'stag';
@@ -70,6 +71,12 @@ export class Actor extends Entity {
   private emoteAnim: AnimName = 'bark';
   private actionLocksMovement = false;
   private idleSeconds = 0;
+  /** His shadow on foot (the horse brings its own). */
+  private readonly footShadow: Sprite;
+  /** The horse he rides (7.3), drawn under him; null on foot. */
+  private steed: Steed | null = null;
+  /** His box on foot, kept while he rides. */
+  private footBox: Entity['cullBox'] | null = null;
 
   constructor(
     name: string,
@@ -84,6 +91,7 @@ export class Actor extends Entity {
     const body = who === 'fortune' || who === 'falcon' || who === 'stag' ? undefined : CHARACTERS[who].body;
     const shadow = new Sprite(textures.get(spriteName(who === 'stag' || body ? 'shadowBig' : 'shadow')));
     this.addChild(shadow);
+    this.footShadow = shadow;
     if (who === 'fortune' || who === 'falcon' || who === 'stag') {
       this.special = who;
       this.sprite = new Sprite(textures.get(spriteName(who, 0)));
@@ -109,6 +117,39 @@ export class Actor extends Entity {
       }
     }
     this.setPosition(gx, gy);
+  }
+
+  /** Puts him on a horse in these colours (7.3): it canters under him; he sits in the saddle. */
+  mount(scheme: SteedScheme): void {
+    if (this.steed || !this.animator) return;
+    this.steed = new Steed(scheme);
+    this.addChildAt(this.steed, this.getChildIndex(this.footShadow) + 1);
+    this.footShadow.visible = false;
+    this.footBox = this.cullBox;
+    this.cullBox = { x: -26, y: -62, w: 52, h: 66 };
+    this.steed.faceSide(this.facing.x - this.facing.y >= 0);
+    this.seat();
+  }
+
+  /** Off the horse: on his own feet again. */
+  dismount(): void {
+    if (!this.steed) return;
+    this.steed.destroy({ children: true });
+    this.steed = null;
+    this.footShadow.visible = true;
+    if (this.footBox) this.cullBox = this.footBox;
+    this.sprite.position.set(0, 0);
+  }
+
+  get mounted(): boolean {
+    return this.steed !== null;
+  }
+
+  /** In the saddle, facing the way the horse does. */
+  private seat(): void {
+    if (!this.steed || !this.animator) return;
+    const s = this.steed.saddle;
+    this.sprite.position.set(s.x, s.y);
   }
 
   face(d: Dir8): void {
@@ -293,11 +334,25 @@ export class Actor extends Entity {
       const l = Math.hypot(vx, vy);
       this.facing = { x: vx / l, y: vy / l };
     }
-    this.animate(dt, Math.hypot(vx, vy) > 0.1, running);
+    this.animate(dt, Math.hypot(vx, vy) > 0.1, running, vx, vy);
   }
 
-  private animate(dt: number, moving: boolean, running: boolean): void {
-    const dir = dirFromGridVector(this.facing.x, this.facing.y, this.animator?.dir ?? 'S');
+  private animate(dt: number, moving: boolean, running: boolean, vx = 0, vy = 0): void {
+    let dir = dirFromGridVector(this.facing.x, this.facing.y, this.animator?.dir ?? 'S');
+    if (this.steed) {
+      // The horse canters as fast as he goes, turned the way he goes across the screen; he sits
+      // in the saddle facing the same side.
+      this.steed.step(dt, Math.hypot(vx, vy), (vx - vy) * 16);
+      dir = this.steed.facingRight ? 'E' : 'W';
+      this.seat();
+      if (this.animator && this.emoteLeft <= 0) {
+        const hasSit = CHARACTERS[this.animator.key].anims.sit !== undefined;
+        this.animator.speed = 1;
+        this.animator.play(hasSit ? 'sit' : 'idle', dir);
+        this.animator.update(dt);
+        return;
+      }
+    }
     if (this.animator) {
       if (this.emoteLeft > 0) {
         this.emoteLeft = Math.max(0, this.emoteLeft - dt);

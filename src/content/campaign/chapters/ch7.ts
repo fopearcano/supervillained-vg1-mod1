@@ -17,12 +17,8 @@ import type { Step } from '../../../story/engine/step';
 import { CHAPTER_TITLES } from '../titles';
 import type { ChapterDef } from '../types';
 import { errand, TOLL_LINES, type ErrandDef } from './errand';
+import { callSpeed, drawRein, herdPull, lineCheck, nerveStep, outOfStep, type ChargeCall } from '../../../systems/story/charge';
 import { followLeader, lullWalk, placeObject, sounder, walkableNear } from './helpers';
-
-/** 7.3: progress along the march, from the start toward the walls. */
-function along(p: Point, start: Point, f: Point): number {
-  return (p.x - start.x) * f.x + (p.y - start.y) * f.y;
-}
 
 /** The city's places that come back changed (7.4 → 7.9). */
 const COLUMN = '5';
@@ -232,108 +228,270 @@ export const CH7: ChapterDef = {
       id: '7.3',
       title: 'Stay beside Pierre',
       happens:
-        "BAGNASKIZ WEARS THE FACE OF THE EMPEROR ALEXIOS III. THE COUNT OF FLANDERS TURNS BACK. PIERRE AND THE COUNT OF SAINT-POL GO ON AT A WALK, AND EVEN THE COOKS COME OUT WITH POTS AND PESTLES. HOLD LEVEL WITH PIERRE'S SHOULDER. HIGH ON THE WALLS A WOMAN WITH SANTINA'S FACE IS WATCHING; THE WIND TAKES WHAT SHE SAYS, ALL BUT SOMETHING ABOUT A RED BALL. THE EMPEROR TURNS FOR THE CITY. NOBODY STRIKES A BLOW.",
+        "BAGNASKIZ WEARS THE FACE OF THE EMPEROR ALEXIOS III AND RIDES OUT. THE BATTALIONS RIDE TO MEET HIM, EVERY HORSE IN ITS HOUSINGS, AND ZAMPANO ON ONE OF THEM. THE COUNT OF FLANDERS RIDES FIRST, THEN TURNS BACK FOR THE CAMP: HIS HORSES STREAM PAST, AND YOURS WANTS TO GO WITH THEM. HOLD. PIERRE AND THE COUNT OF SAINT-POL WILL NOT TURN BACK ONE STEP: RIDE LEVEL WITH PIERRE AT THE PACE HE CALLS, AT A WALK, AT FULL SPEED, HALT. A WOMAN WITH SANTINA'S FACE WATCHES FROM THE WALLS; THE WIND TAKES WHAT SHE SAYS, ALL BUT SOMETHING ABOUT A RED BALL. FLANDERS, SHAMED BY HIS OWN MEN, SPURS AND OVERTAKES THEM. ON THE HILLOCK, THE GREAT CANAL BETWEEN THEM, THE EMPEROR TURNS FOR THE CITY. NOBODY STRIKES A BLOW.",
       source:
-        "CLARI 45-48 (DEREMILITARI): PETER OF AMIENS AND THE COUNT OF SAINT-POL IN THE SECOND BATTALION; GROOMS AND COOKS ARMED WITH 'COPPER POTS AND WITH PESTLES'; FLANDERS TURNS BACK, SAINT-POL AND PETER WILL NOT 'TURN BACK ONE STEP'; THE LADIES AT THE PALACE WINDOWS SAY 'IT SEEMED AS IF OUR WARRIORS WERE ANGELS' (47); FLANDERS SPURS ON AND RIDES BESIDE THEM (48). VILLEHARDOUIN PP. 43-45: ALEXIOS III RETIRES WITHOUT ATTACKING. THE WINDOW AND SANTINA'S FACE ARE ADAPTATION; THE OLD SOISSONS LINE IS REMOVED.",
+        "CLARI 47-48 (DEREMILITARI): TWO COMMANDERS TO EACH BATTALION, AND WHAT THEY COMMANDED WAS DONE; 'NOR WAS THERE A HORSE THAT WAS NOT COVERED WITH EMBLAZONED TRAPPINGS'; SERJEANTS OF FOOT 'AT THE TAILS OF THE HORSES'; THE BATTALIONS 'SO WELL RANGED AND CLOSE PRESSED THAT THERE WAS NONE SO RASH AS TO DARE RIDE BEFORE ANOTHER'; FLANDERS, WHO HAD THE VANGUARD, RIDES FIRST, THEN TURNS BACK TO THE PALISADES OF THE CAMP AND SENDS MESSENGERS; SAINT-POL AND PETER WILL NOT 'TURN BACK ONE STEP'; 'RIDE YE FORWARD IN GOD'S NAME, AT FULL SPEED!' (BARBERO READS THE SAME ORDER 'AT A WALK': A KEPT DISAGREEMENT, AND THE DREAM RIDES BOTH); THE LADIES AT THE WINDOWS (47); FLANDERS, SHAMED BY HIS OWN KNIGHTS, PRICKS HIS HORSE AND OVERTAKES THEM; THE GREAT CANAL BETWEEN THEM AND THE EMPEROR, WHO GOES BACK INTO CONSTANTINOPLE (48). CLARI 45: GROOMS AND COOKS WITH 'COPPER POTS AND WITH PESTLES'. VILLEHARDOUIN PP. 43-44: ALEXIOS III COMES OUT, THEN RETURNS TO THE CITY. ZAMPANO IN THE SADDLE, THE PULL OF THE HERD, PIERRE'S CALLS AS A RIDE, THE WINDOW AND SANTINA'S FACE ARE ADAPTATION.",
       script: () => {
-        const S = STORY.SHOULDER;
+        const R = STORY.CHARGE;
+        // The charge's state: rebuilt with the script, so RESTART SCENE starts it again.
+        let started = false;
         let nerve = 1;
         let warnT = 0;
-        let rejoined = false;
-        let pots = false;
+        let order: ChargeCall = 'walk';
+        let sinceCall = 0;
+        let leg: 'out' | 'hold' | 'walk' | 'gallop' | 'halt' = 'out';
+        let legT = 0;
+        let halted = 0;
+        let fl: 'out' | 'back' | 'home' | 'spur' | 'level' = 'out';
+        let envoys: 'waiting' | 'coming' | 'spoken' | 'gone' = 'waiting';
+        let spokenT = 0;
         let windowT = 1.5;
         let windowLine = -1;
+        let bothBooks = false;
         const WINDOW_LINES = ['(...THE WIND TAKES HER WORDS...)', '(...SOMETHING ABOUT A RED BALL...)', '(...THE WIND TAKES HER WORDS...)', '(...NOTHING MEANS ANYTHING...)'];
-        const reset = (ctx: StoryScene) => {
+        const CALL_LABEL: Record<ChargeCall, string> = { walk: 'AT A WALK', hold: 'HOLD', gallop: 'AT FULL SPEED', halt: 'HALT' };
+        const BATTALION = ['flanders', 'f1', 'f2'] as const;
+        const ENVOYS = ['e1', 'e2'] as const;
+        const LEVEL_DX = [-2.8, 3.2, 4.4];
+        /** Zampano's place: this far across from Pierre, on his right. */
+        const MY_DX = 1.6;
+        /** Pierre's line: one tile left of the hillock's marker, all the way up the plain. */
+        const lineX = (ctx: StoryScene) => ctx.marker('1').x - 1;
+        /** The way they ride: from the start toward the hillock. */
+        const wayOf = (ctx: StoryScene): Point => {
           const s0 = ctx.marker('S');
-          ctx.player.setPosition(s0.x, s0.y);
-          ctx.actor('sbrim').setPosition(s0.x - 1, s0.y);
-          ctx.actor('sbrim').setBehavior({ kind: 'goto', to: { x: ctx.marker('1').x - 1, y: ctx.marker('1').y }, speed: S.SPEED });
+          const g = ctx.marker('1');
+          const l = Math.hypot(g.x - s0.x, g.y - s0.y) || 1;
+          return { x: (g.x - s0.x) / l, y: (g.y - s0.y) / l };
+        };
+        const hillock = (ctx: StoryScene): Point => ({ x: lineX(ctx), y: ctx.marker('1').y + 1 });
+        const shout = (ctx: StoryScene, next: ChargeCall, line: string) => {
+          order = next;
+          sinceCall = 0;
+          const sb = ctx.actor('sbrim');
+          ctx.say(line, { x: sb.gx, y: sb.gy }, C.yellow);
+          ctx.game.audio.play('bark', { volume: 0.5, rate: 0.8 });
+        };
+        /** Beside Pierre, his horse level with Pierre's (the broken line's way back). */
+        const rejoin = (ctx: StoryScene) => {
+          const sb = ctx.actor('sbrim');
+          ctx.player.setPosition(sb.gx + MY_DX, sb.gy);
           ctx.world!.snapCamera();
           nerve = 1;
+          sinceCall = 0;
+          halted = 0;
           ctx.metrics.restarts++;
+        };
+        /** Keeps a rider level with Pierre, `dx` tiles across his line, a little faster than he goes. */
+        const keepLevel = (ctx: StoryScene, name: string, dx: number, speed: number) => {
+          const sb = ctx.actor('sbrim');
+          const a = ctx.actor(name);
+          const to = { x: sb.gx + dx, y: sb.gy };
+          if (Math.hypot(to.x - a.gx, to.y - a.gy) < 0.15) a.setBehavior({ kind: 'idle', face: 'NE' });
+          else a.setBehavior({ kind: 'goto', to, speed, run: speed > R.WALK });
         };
         return [
           call((ctx) => {
-            ctx.setStage('field');
+            ctx.setStage('plain');
+            const x = lineX(ctx);
+            const s0 = ctx.marker('S');
+            ctx.player.mount('zampano');
+            // The emperor's side, beyond the great canal: Bagnaskiz in the saddle, his riders, the axe-men.
             ctx.addActor('emperor', 'bagnaskizEmperor', '9', { kind: 'idle', face: 'S' });
+            ctx.actor('emperor').mount('greek');
+            [
+              ['g1', { x: 7.5, y: 7.5 }],
+              ['g2', { x: 15.5, y: 7.5 }],
+              ['g3', { x: 11.5, y: 8.5 }],
+            ].forEach(([name, at]) => {
+              ctx.addActor(name as string, 'greek', at as Point, { kind: 'idle', face: 'S' });
+              ctx.actor(name as string).mount('greek');
+            });
             ctx.addActor('v1', 'varangian', '8', { kind: 'idle', face: 'S' });
             ctx.addActor('v2', 'varangian', '7', { kind: 'idle', face: 'S' });
-            ctx.addActor('flanders', 'knight', '3', { kind: 'idle', face: 'N' });
-            ctx.addActor('window', 'santina', { x: 13.5, y: 7.5 }, { kind: 'idle', face: 'SW' });
-            const s0 = ctx.marker('S');
-            ctx.addActor('sbrim', 'sbrimbrulonKnight', { x: s0.x - 1, y: s0.y }, { kind: 'idle', face: 'N' });
-            ctx.addActor('stpol', 'knight', { x: s0.x + 1, y: s0.y + 0.4 }, { kind: 'idle', face: 'N' });
+            ctx.addActor('window', 'santina', '0', { kind: 'idle', face: 'SW' });
+            // Our line: Pierre, Saint-Pol at his other side; Flanders's battalion ahead of them, with
+            // the vanguard; his envoys at the camp; the cooks on foot behind.
+            ctx.addActor('sbrim', 'sbrimbrulonKnight', { x, y: s0.y }, { kind: 'idle', face: 'NE' });
+            ctx.actor('sbrim').mount('pierre');
+            ctx.addActor('stpol', 'knight', { x: x - 1.4, y: s0.y }, { kind: 'idle', face: 'NE' });
+            ctx.actor('stpol').mount('stpol');
+            ctx.addActor('flanders', 'knight', { x: x + 1, y: s0.y - 4 }, { kind: 'idle', face: 'NE' });
+            ctx.addActor('f1', 'knight', { x, y: s0.y - 5 }, { kind: 'idle', face: 'NE' });
+            ctx.addActor('f2', 'knight', { x: x + 2, y: s0.y - 5 }, { kind: 'idle', face: 'NE' });
+            const camp = ctx.marker('2');
+            ctx.addActor('e1', 'knight', { x: camp.x - 1, y: camp.y }, { kind: 'idle', face: 'NE' });
+            ctx.addActor('e2', 'knight', { x: camp.x + 1, y: camp.y }, { kind: 'idle', face: 'NE' });
+            for (const n of [...BATTALION, ...ENVOYS]) ctx.actor(n).mount('flanders');
+            ctx.addActor('cook1', 'cook', { x: x - 0.6, y: s0.y + 2.2 }, { kind: 'idle', face: 'NE' });
+            ctx.addActor('cook2', 'cook', { x: x + 1.8, y: s0.y + 2.6 }, { kind: 'idle', face: 'NE' });
           }),
           card('A FAMILIAR FACE', 'BAGNASKIZ, AS THE EMPEROR ALEXIOS III, THE UNCLE ON THE THRONE', { color: '#c070f0', seconds: 2.2 }),
           say('emperor', 'I RIDE OUT. ALL OF YOU. AT THEM.'),
-          card('CHARGE?', '', { color: C.red, seconds: 1 }),
-          say('knight', 'THE COUNT OF FLANDERS TURNS BACK! BACK TO THE CAMP!'),
-          call((ctx) => ctx.actor('flanders').setBehavior({ kind: 'goto', to: ctx.marker('2'), speed: 3.2, run: true })),
-          say('sbrimbrulon', 'WE WILL NOT TURN BACK AT ALL. LORDS, RIDE ON, IN GOD\'S NAME. AT A WALK. STAY AT MY SHOULDER, LITTLE ONE.'),
-          say('knight', '(BEHIND THEM, THE CAMP) LORD GOD, KEEP THEM TODAY, AND ALL THEIR COMPANY!'),
-          call((ctx) => {
-            ctx.actor('sbrim').setBehavior({ kind: 'goto', to: { x: ctx.marker('1').x - 1, y: ctx.marker('1').y }, speed: S.SPEED });
-            ctx.actor('stpol').setBehavior({ kind: 'follow', target: ctx.actor('sbrim'), distance: 2, speed: 2, side: 1.2 });
-          }),
+          card('EVERY HORSE IN ITS HOUSINGS', 'TWO COMMANDERS TO EACH BATTALION. WHAT THEY CALL, ALL DO.', { color: C.yellow, seconds: 2.4 }),
+          say('sbrimbrulon', 'STAY AT MY SHOULDER, LITTLE ONE. RIDE WHEN I RIDE, STOP WHEN I STOP. NOBODY RIDES BEFORE ANOTHER.'),
+          say('knight', 'FLANDERS HAS THE VANGUARD! HE RIDES FIRST!'),
           walk({
-            objective: 'STAY LEVEL WITH PIERRE',
-            noRun: true,
+            objective: 'RIDE LEVEL WITH PIERRE, AT HIS CALL',
+            speed: R.MOUNT,
             pilot: (ctx) => {
-              const s = ctx.actor('sbrim');
-              return { target: { x: s.gx + 1, y: s.gy }, hold: true };
+              const sb = ctx.actor('sbrim');
+              return { target: { x: sb.gx + MY_DX, y: sb.gy }, hold: true, run: order === 'gallop' };
             },
             onUpdate: (ctx, w, dt) => {
               const p = ctx.player;
               const sb = ctx.actor('sbrim');
-              const s0 = ctx.marker('S');
-              const g = ctx.marker('1');
-              const fl = Math.hypot(g.x - s0.x, g.y - s0.y) || 1;
-              const f = { x: (g.x - s0.x) / fl, y: (g.y - s0.y) / fl };
-              const diff = along({ x: p.gx, y: p.gy }, s0, f) - along({ x: sb.gx, y: sb.gy }, s0, f);
-              const side = Math.abs((p.gx - sb.gx) * f.y - (p.gy - sb.gy) * f.x);
-              const level = Math.abs(diff) < S.BAND && side < 3;
-              nerve = Math.max(0, Math.min(1, nerve + (level ? S.GAIN : -S.LOSE) * dt));
+              const x = lineX(ctx);
+              const camp = ctx.marker('2');
+              const way = wayOf(ctx);
+              if (!started) {
+                started = true;
+                ctx.actor('sbrim').setBehavior({ kind: 'goto', to: { x, y: ctx.marker('4').y }, speed: R.WALK });
+                BATTALION.forEach((n, k) => ctx.actor(n).setBehavior({ kind: 'goto', to: { x: x + k - 0.5, y: ctx.marker('3').y }, speed: R.FLANDERS, run: true }));
+                ctx.actor('cook1').setBehavior({ kind: 'follow', target: sb, distance: 2.6, speed: 2.4, side: -0.8 });
+                ctx.actor('cook2').setBehavior({ kind: 'follow', target: sb, distance: 3, speed: 2.4, side: 1.6 });
+              }
+              sinceCall += dt;
+              legT += dt;
+
+              // The Count of Flanders: out with the vanguard, back to the camp, then round again.
+              const fa = ctx.actor('flanders');
+              if (fl === 'out' && fa.arrived) {
+                fl = 'back';
+                ctx.say("LORD, NOT SO FAR FROM THE HOST! BACK TO THE CAMP!", { x: fa.gx, y: fa.gy }, '#e8c040');
+                BATTALION.forEach((n, k) => ctx.actor(n).setBehavior({ kind: 'goto', to: { x: x + 4.5 + k * 0.8, y: sb.gy - 0.5 }, speed: R.FLANDERS, run: true }));
+                ctx.notice('THE COUNT OF FLANDERS TURNS BACK! HIS HORSES STREAM PAST', C.orange);
+                leg = 'hold';
+                legT = 0;
+                ctx.actor('sbrim').setBehavior({ kind: 'idle', face: 'NE' });
+                shout(ctx, 'hold', 'HOLD! WE DO NOT TURN BACK!');
+              } else if (fl === 'back') {
+                BATTALION.forEach((n, k) => {
+                  const a = ctx.actor(n);
+                  if (a.arrived && a.behavior.kind === 'goto' && a.behavior.to.y < camp.y - 1) a.setBehavior({ kind: 'goto', to: { x: camp.x + k - 1, y: camp.y }, speed: R.FLANDERS, run: true });
+                });
+                if (BATTALION.every((n) => ctx.actor(n).arrived && Math.abs(ctx.actor(n).gy - camp.y) < 0.6)) fl = 'home';
+              }
+
+              // His envoys ride up while they hold, ask them to turn back, and are answered.
+              if (fl === 'home' && envoys === 'waiting') {
+                envoys = 'coming';
+                ENVOYS.forEach((n, k) => ctx.actor(n).setBehavior({ kind: 'goto', to: { x: sb.gx + MY_DX + 2 + k, y: sb.gy + 0.6 + k * 0.6 }, speed: R.FLANDERS, run: true }));
+              } else if (envoys === 'coming' && ctx.actor('e1').arrived) {
+                envoys = 'spoken';
+                spokenT = 0;
+                const e = ctx.actor('e1');
+                ctx.say('TURN BACK, FOR GOD\'S SAKE! DO NOT SHAME HIM!', { x: e.gx, y: e.gy }, '#e8c040');
+                ctx.say('WE WILL NOT TURN BACK ONE STEP.', { x: sb.gx, y: sb.gy }, C.yellow);
+              } else if (envoys === 'spoken') {
+                spokenT += dt;
+                if (spokenT > 2.2) {
+                  envoys = 'gone';
+                  ENVOYS.forEach((n, k) => ctx.actor(n).setBehavior({ kind: 'goto', to: { x: camp.x + k * 2 - 1, y: camp.y }, speed: R.FLANDERS, run: true }));
+                }
+              }
+
+              // Pierre's legs: hold, then on at a walk, then at full speed, then halt on the hillock.
+              if (leg === 'hold' && envoys === 'gone' && legT >= R.HOLD) {
+                leg = 'walk';
+                legT = 0;
+                sb.setBehavior({ kind: 'goto', to: { x, y: ctx.marker('3').y }, speed: R.WALK });
+                shout(ctx, 'walk', "RIDE ON, IN GOD'S NAME! AT A WALK!");
+                ctx.notice('THE GROOMS AND COOKS COME TOO, WITH POTS AND PESTLES', C.yellow, 1.2);
+              } else if (leg === 'walk' && sb.arrived) {
+                leg = 'gallop';
+                legT = 0;
+                shout(ctx, 'gallop', 'AT FULL SPEED!');
+                ctx.say('LORD GOD, KEEP THEM TODAY, AND ALL THEIR COMPANY!', camp, '#f0d8a0');
+                if (!bothBooks) {
+                  bothBooks = true;
+                  ctx.notice('ONE BOOK SAYS AT A WALK, ANOTHER AT FULL SPEED. THE DREAM RIDES BOTH', '#c8a0ff', 0.6);
+                }
+              }
+              if (leg === 'gallop') {
+                const h = hillock(ctx);
+                const left = Math.hypot(h.x - sb.gx, h.y - sb.gy);
+                if (left < 0.15) {
+                  leg = 'halt';
+                  legT = 0;
+                  sb.setBehavior({ kind: 'idle', face: 'NE' });
+                  shout(ctx, 'halt', 'HALT! HERE, ON THE HILLOCK.');
+                  ctx.notice('THE GREAT CANAL LIES BETWEEN THEM AND THE EMPEROR', C.cyan, 0.8);
+                } else sb.setBehavior({ kind: 'goto', to: h, speed: R.GALLOP * drawRein(left, R.DRAW, R.FLOOR), run: true });
+              }
+
+              // Saint-Pol keeps his place; Flanders, shamed by his own knights, comes round.
+              const sbSpeed = callSpeed(order, R.WALK, R.GALLOP);
+              keepLevel(ctx, 'stpol', -1.4, sbSpeed * 1.3 + 0.4);
+              if (leg === 'walk' && fl === 'home' && legT > 3) {
+                fl = 'spur';
+                ctx.notice('SHAMED BY HIS OWN KNIGHTS, FLANDERS SPURS AFTER THEM', C.cyan);
+              }
+              if (fl === 'spur' || fl === 'level') {
+                // Flanders on Saint-Pol's far side, his two knights beyond Zampano: all inside the cleared ride.
+                BATTALION.forEach((n, k) => keepLevel(ctx, n, LEVEL_DX[k]!, fl === 'spur' ? R.SPUR : sbSpeed * 1.3 + 0.4));
+                if (fl === 'spur' && Math.abs(ctx.actor('flanders').gy - sb.gy) < 1) {
+                  fl = 'level';
+                  ctx.notice('FLANDERS OVERTAKES THEM AND RIDES BESIDE THEM', C.cyan);
+                }
+              }
+
+              // His horse wants to go with the herd while Flanders's battalion streams back, and
+              // still a little while they hold.
+              const pull = fl === 'back' ? R.HERD : leg === 'hold' ? R.HERD * 0.5 : 0;
+              if (pull > 0) {
+                const v = herdPull({ x: p.gx, y: p.gy }, camp, pull, w.time);
+                p.pushX += v.x;
+                p.pushY += v.y;
+              }
+
+              // The line: level with Pierre, his nerve.
+              const c = lineCheck({ x: p.gx, y: p.gy }, { x: sb.gx, y: sb.gy }, way, R.BAND, R.SIDE);
+              nerve = nerveStep(nerve, c.level, sinceCall, R.REACT, R.GAIN, R.LOSE, dt);
               warnT -= dt;
-              if (!level && warnT <= 0) {
+              const off = sinceCall < R.REACT ? null : outOfStep(c, R.BAND);
+              if (off && warnT <= 0) {
                 warnT = 2.4;
-                ctx.notice(diff > 0 ? 'HE BOLTS AHEAD. EASE BACK INTO STEP' : side >= 3 ? 'STAY AT HIS SHOULDER' : 'HE DROPS BACK. EASE INTO STEP', C.orange);
+                ctx.notice(
+                  off === 'ahead' ? 'NONE RIDES BEFORE ANOTHER: REIN IN' : off === 'aside' ? 'BACK INTO THE LINE, AT HIS SHOULDER' : leg === 'hold' ? 'HE WANTS TO GO WITH THE HERD: HOLD HIM' : 'YOU DROP BACK: SPUR ON',
+                  C.orange,
+                );
               }
-              ctx.hud.setMode({ label: 'NERVE: LEVEL WITH PIERRE', value: nerve, color: 0xff7a1f });
-              const done = along({ x: sb.gx, y: sb.gy }, s0, f) / fl;
-              if (!pots && done > 0.15) {
-                pots = true;
-                ctx.notice('THE GROOMS AND COOKS COME TOO, WITH POTS AND PESTLES', C.yellow);
-              }
-              if (!rejoined && done > 0.45) {
-                rejoined = true;
-                ctx.actor('flanders').setBehavior({ kind: 'follow', target: sb, distance: 2.4, speed: 3, side: -1.2 });
-                ctx.notice('FLANDERS COMES ROUND AND REJOINS THEM', C.cyan);
-              }
+              ctx.hud.setMode({ label: `NERVE - ${CALL_LABEL[order]}`, value: nerve, color: 0xff7a1f });
+
+              // The window, high on the walls, while they ride up the plain.
               windowT -= dt;
-              if (windowT <= 0 && done > 0.25) {
-                windowT = 2.2;
+              if (windowT <= 0 && (leg === 'walk' || leg === 'gallop' || leg === 'halt')) {
+                windowT = R.WINDOW;
                 // Every other gust leaves a scrap: what he did with her ball (1.4) is still with him.
                 windowLine = (windowLine + 1) % WINDOW_LINES.length;
-                ctx.say(WINDOW_LINES[windowLine]!, { x: 13.5, y: 7.5 }, '#c8a0ff');
+                ctx.say(WINDOW_LINES[windowLine]!, ctx.marker('0'), '#c8a0ff');
               }
+
               if (nerve <= 0) {
                 ctx.metrics.nerveBroken++;
-                ctx.interrupt([card('OUT OF STEP', "BACK TO THE START: STAY LEVEL WITH PIERRE'S SHOULDER", { color: C.red, seconds: 2 }), call(() => reset(ctx))]);
+                ctx.interrupt([card('OUT OF THE LINE', 'BACK BESIDE PIERRE: RIDE AT HIS CALL', { color: C.red, seconds: 2 }), call(() => rejoin(ctx))]);
                 return;
               }
-              if (done > 0.95 && level) w.complete = true;
+              if (leg === 'halt') {
+                halted = c.level ? halted + dt : 0;
+                if (halted >= R.HALT) w.complete = true;
+              }
             },
           }),
           call((ctx) => {
             ctx.actor('emperor').setBehavior({ kind: 'goto', to: { x: ctx.marker('9').x, y: ctx.marker('9').y - 2 }, speed: 2.2 });
             ctx.actor('v1').setBehavior({ kind: 'goto', to: { x: ctx.marker('8').x, y: ctx.marker('8').y - 2 }, speed: 2 });
             ctx.actor('v2').setBehavior({ kind: 'goto', to: { x: ctx.marker('7').x, y: ctx.marker('7').y - 2 }, speed: 2 });
+            for (const n of ['g1', 'g2', 'g3']) {
+              const a = ctx.actor(n);
+              a.setBehavior({ kind: 'goto', to: { x: a.gx, y: a.gy - 3 }, speed: 2.4 });
+            }
             ctx.apply({ supervillained: 15, value: 'Physical courage', flags: { vanguard: true } });
           }),
           card('THE EMPEROR TURNS FOR THE CITY', 'NOBODY STRIKES A BLOW', { color: C.cyan, seconds: 2.4 }),
           say('zampano', 'THERE WERE A LOT OF THEM, AND THEY WERE SHOUTING.'),
-          say('sbrimbrulon', 'LET THEM SHOUT. WE WALKED.'),
+          say('sbrimbrulon', 'LET THEM SHOUT. WE WENT ON. AT A WALK, AND THEN NOT AT A WALK.'),
           say('zampano', 'THE LADIES ON THE WALLS THOUGHT WE LOOKED LIKE ANGELS. ESPECIALLY ONE OF US.'),
           say('sbrimbrulon', 'WHO TOLD YOU THAT?'),
           say('zampano', 'I COULD TELL.'),

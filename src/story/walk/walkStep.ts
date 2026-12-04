@@ -70,6 +70,8 @@ export interface PilotHint {
   act?: boolean;
   /** Stay put at the target (listening, waiting). */
   hold?: boolean;
+  /** Run there (RUN held), where the walk lets him run (7.3's charge at full speed). */
+  run?: boolean;
 }
 
 export interface WalkState {
@@ -702,7 +704,7 @@ class WalkStep implements Step {
       for (const q of piles) if (Math.hypot(q.x - (i + 0.5), q.y - (j + 0.5)) < TR.PILOT_CLEAR) d += TR.PILOT_COST;
       return d;
     };
-    const run = !this.def.pace && !this.def.noRun && !fight.guard && (fight.dodge !== null || hostiles.length > 0 || this.fireOn);
+    const run = !this.def.pace && !this.def.noRun && !fight.guard && (fight.dodge !== null || hostiles.length > 0 || this.fireOn || !!hint?.run);
     const arrive = fight.dodge ? 0.3 : hint?.hold ? 0.5 : fight.target ? COMBAT.PILOT.CLOSE : 0.3;
     pl.navigate(ctx, target, { run, danger, scramble: this.scrambleAngle, cautious: guards.length > 0, arrive });
   }

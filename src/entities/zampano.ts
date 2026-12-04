@@ -2,13 +2,14 @@ import { Sprite } from 'pixi.js';
 import { textures } from '../core/assets';
 import { animationDuration } from '../core/assets/animationTiming';
 import { CHARACTERS, spriteName, type AnimName, type CharacterKey } from '../core/assets/manifest';
-import { COMBAT, PLAYER } from '../config';
+import { COMBAT, PLAYER, STORY } from '../config';
 import { Energy, type EnergyEvent } from '../systems/player/needs';
 import { aheadVector, facingVector, strideSpeed, type Travel } from '../systems/player/stride';
 import { dirFromGridVector, dirFromGridVectorSticky, dirToGridVector, screenDirToGrid, type Dir8 } from '../core/math/projection';
 import type { GameMap } from '../systems/world/map';
 import { Ground } from '../systems/world/tiles';
 import { CharacterAnimator, Entity } from './entity';
+import { Steed, type SteedScheme } from './steed';
 
 /**
  * Zampanò's action states. 'free' = controlled by the player.
@@ -107,6 +108,32 @@ export class Zampano extends Entity {
     this.cullBox = { x: -15, y: -32, w: 30, h: 35 };
   }
 
+  /** The horse he rides (7.3, the charge), drawn under him; null on foot (everywhere else). */
+  private steed: Steed | null = null;
+
+  /** Puts him on a horse in these colours: it canters under him, he sits in the saddle. */
+  mount(scheme: SteedScheme): void {
+    if (this.steed) return;
+    this.steed = new Steed(scheme);
+    this.addChildAt(this.steed, this.getChildIndex(this.shadow) + 1);
+    this.shadow.visible = false;
+    this.cullBox = { x: -26, y: -62, w: 52, h: 66 };
+  }
+
+  /** Off the horse, on his own feet again. */
+  dismount(): void {
+    if (!this.steed) return;
+    this.steed.destroy({ children: true });
+    this.steed = null;
+    this.shadow.visible = true;
+    this.cullBox = { x: -15, y: -32, w: 30, h: 35 };
+    this.animator.sprite.y = 0;
+  }
+
+  get mounted(): boolean {
+    return this.steed !== null;
+  }
+
   /** Swaps the costume (plain, knight). */
   setSkin(skin: CharacterKey): void {
     this.animator.key = skin;
@@ -170,7 +197,7 @@ export class Zampano extends Entity {
 
   /** RUN would work now: not a walking-pace scene and not tired. */
   get canRun(): boolean {
-    return !this.noRun && this.energy.canRun;
+    return !this.noRun && (this.steed !== null || this.energy.canRun);
   }
 
   startAction(state: ZState, duration: number): void {
@@ -244,7 +271,9 @@ export class Zampano extends Entity {
       ty = this.fetchDir.y * PLAYER.RUN_SPEED * 0.9 * half;
       this.running = true;
     }
-    const rate = Math.hypot(tx, ty) > Math.hypot(this.vx, this.vy) ? PLAYER.ACCEL : PLAYER.DECEL;
+    // Ridden (7.3), the horse gathers and sheds its speed slowly.
+    const gather = Math.hypot(tx, ty) > Math.hypot(this.vx, this.vy);
+    const rate = this.steed ? (gather ? STORY.RIDE.ACCEL : STORY.RIDE.DECEL) : gather ? PLAYER.ACCEL : PLAYER.DECEL;
     const k = 1 - Math.exp(-rate * dt);
     this.vx += (tx - this.vx) * k;
     this.vy += (ty - this.vy) * k;
@@ -272,7 +301,8 @@ export class Zampano extends Entity {
     this.motionY = dt > 0 ? (this.gy - y0) / dt : 0;
 
     // Energy: spent only by running the player asked for; recovers otherwise.
-    const activity = !this.moving ? 'idle' : this.running && this.runWanted === true ? 'run' : 'walk';
+    // Ridden, the horse does the running: no energy spent.
+    const activity = !this.moving ? 'idle' : this.running && this.runWanted === true && !this.steed ? 'run' : 'walk';
     this.energyEvent = this.energy.update(dt, activity);
 
     // Facing follows where he goes: the velocity, or the way a wall makes him slide (but not while
@@ -317,7 +347,15 @@ export class Zampano extends Entity {
     // Rest counts from the end of an action too (a pee, a bark): he stands, then sits. Pushing into a
     // wall is not rest (the velocity, not the stride): he stands there, he does not sit down.
     this.idleTime = Math.hypot(this.vx, this.vy) > PLAYER.MOVING_SPEED || this.state !== 'free' ? 0 : this.idleTime + dt;
-    this.animator.play(anim, this.facing);
+    let drawn = this.facing;
+    if (this.steed) {
+      // In the saddle: the horse canters as fast as he goes, turned the way he goes across the
+      // screen; he sits facing the same side (and still barks).
+      this.steed.step(dt, speed, (this.motionX - this.motionY) * 16);
+      drawn = this.steed.facingRight ? 'E' : 'W';
+      if (this.state !== 'bark') anim = hasSeatedIdle ? 'sit' : 'idle';
+    }
+    this.animator.play(anim, drawn);
     const def = this.animator.definition;
     // Fit the authored holds to the existing action timer, including the final standing pose.
     if (anim === stateAnim && def.frameDurationsMs && this.stateDuration > 0) {
@@ -339,5 +377,10 @@ export class Zampano extends Entity {
     // Hurt: red. Scared: pale, and he trembles on the spot.
     this.animator.sprite.tint = this.state === 'hurt' ? 0xff8080 : this.state === 'scared' ? 0xd4e0ff : 0xffffff;
     this.animator.sprite.x = this.bodyShiftX = this.state === 'scared' ? (Math.floor(this.stateTime * 26) % 2 === 0 ? 1 : -1) : 0;
+    if (this.steed) {
+      const seat = this.steed.saddle;
+      this.animator.sprite.x += seat.x;
+      this.animator.sprite.y = seat.y;
+    }
   }
 }

@@ -397,6 +397,8 @@ export const SPRITES = {
   belt: { key: 'belt', w: 16, h: 9, anchorX: 8, anchorY: 7, variants: 1 },
   lamp: { key: 'lamp', w: 14, h: 13, anchorX: 7, anchorY: 11, variants: 1 },
   horse: { key: 'horse', w: 40, h: 34, anchorX: 20, anchorY: 31, variants: 3 },
+  /** The war horses of 7.3, ridden (entities/steed.ts): five housings x five frames (placeholders/steedArt.ts). */
+  steed: { key: 'steed', w: 48, h: 40, anchorX: 24, anchorY: 38, variants: 25 },
   // The errands' things to gather (content/campaign/chapters/errand.ts): bread and water on the
   // road, ship's biscuit and rope at sea, cloth crosses and crossbow bolts at Zara, firewood in the
   // winter camp (the city's are relics and lamps; Venice's are coins).
@@ -464,7 +466,7 @@ export type SpriteKey = keyof typeof SPRITES;
  */
 export const STORY_ITEM_KEYS = [
   'fortune', 'falcon', 'stag', 'shard', 'relic', 'bowl', 'banner', 'flame', 'professorFace',
-  'bee', 'tear', 'mask', 'halo', 'dogBed', 'sword', 'shieldItem', 'belt', 'lamp', 'horse',
+  'bee', 'tear', 'mask', 'halo', 'dogBed', 'sword', 'shieldItem', 'belt', 'lamp', 'horse', 'steed',
   'loaf', 'waterskin', 'biscuit', 'rope', 'clothCross', 'bolt', 'firewood',
 ] as const satisfies readonly SpriteKey[];
 

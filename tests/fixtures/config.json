@@ -726,11 +726,31 @@
    "SPLASH": 0.3,
    "DRAIN": 0.12
   },
-  "SHOULDER": {
-   "BAND": 1.2,
-   "LOSE": 0.2,
-   "GAIN": 0.12,
-   "SPEED": 1.5
+  "CHARGE": {
+   "MOUNT": 0.5,
+   "WALK": 1.7,
+   "GALLOP": 3.4,
+   "DRAW": 3,
+   "FLOOR": 0.3,
+   "BAND": 1.4,
+   "SIDE": 3,
+   "REACT": 1.2,
+   "GAIN": 0.15,
+   "LOSE": 0.22,
+   "HERD": 1.1,
+   "HOLD": 6,
+   "HALT": 2.5,
+   "FLANDERS": 4.4,
+   "SPUR": 5.6,
+   "WINDOW": 2.2
+  },
+  "RIDE": {
+   "STRIDE": 0.45,
+   "STILL": 0.15,
+   "TURN": 2,
+   "SHADOW_SCALE": 1.5,
+   "ACCEL": 2.6,
+   "DECEL": 3.2
   },
   "SMOKE": 0.82,
   "DIALOGUE_BOX": {
@@ -749,6 +769,25 @@
    "ARRIVE_EVERY": 1.2
   },
   "SENTIMENT_FADE": 2,
+  "SUPERVILLAINED": {
+   "DREAM_CAP": 99,
+   "EXIT": 90,
+   "TRIAL_GAIN": 10
+  },
+  "LESSONS": {
+   "GAIN": 3,
+   "FEAR": 0.03,
+   "CREAK_EVERY": 2.2,
+   "RACE_SPEED": 1.5
+  },
+  "BULLIES": {
+   "GOMONA_BARKS": 3,
+   "MENOMALE_BARKS": 1,
+   "RANGE": 2.6,
+   "WANDER_SPEED": 1.1,
+   "FLEE_SPEED": 4.2,
+   "COURAGE": 5
+  },
   "WEEP_HIT": 1,
   "COST": {
    "SPEAK_UP": 10,
@@ -780,25 +819,6 @@
     "SEEN": 40,
     "NEAR_FIRE": 6
    }
-  },
-  "SUPERVILLAINED": {
-   "DREAM_CAP": 99,
-   "EXIT": 90,
-   "TRIAL_GAIN": 10
-  },
-  "BULLIES": {
-   "GOMONA_BARKS": 3,
-   "MENOMALE_BARKS": 1,
-   "RANGE": 2.6,
-   "WANDER_SPEED": 1.1,
-   "FLEE_SPEED": 4.2,
-   "COURAGE": 5
-  },
-  "LESSONS": {
-   "GAIN": 3,
-   "FEAR": 0.03,
-   "CREAK_EVERY": 2.2,
-   "RACE_SPEED": 1.5
   }
  },
  "COMBAT": {

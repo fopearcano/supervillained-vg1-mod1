@@ -147,15 +147,26 @@ async function joystickWalk(page, marker, ms) {
 }
 
 const SCENARIOS = {
-  /** C2: 7.3 the vanguard (pace walk with the nerve meter) and 8.3 "YOU HAVE BEEN SUPERVILLAINED". */
+  /**
+   * C2: 7.3 the charge, ridden by the autopilot (Flanders's battalion turning back past the line,
+   * Flanders level again at the gallop, the halt on the hillock) and 8.3 "YOU HAVE BEEN SUPERVILLAINED".
+   */
   async story7(browser) {
-    const page = await openGame(browser, '?story=7.3');
+    const page = await openGame(browser, '?story=7.3&auto=1');
     await page.evaluate(() => localStorage.clear());
-    await skipTo(page, 'WalkStep');
-    await joystickWalk(page, '1', 5200);
+    const rideUntil = async (seconds) => {
+      for (let k = 0; k < 400; k++) {
+        const st = await page.evaluate(() => window.__sv.top().debugState());
+        if (st.sub !== '7.3' || st.step !== 'WalkStep' || st.metrics.walkTime >= seconds) return;
+        await wait(100);
+      }
+    };
+    await rideUntil(6);
     await page.screenshot({ path: `${OUT}/c7-vanguard.png` });
-    await joystickWalk(page, '1', 6000);
-    await wait(500);
+    await rideUntil(26);
+    await page.screenshot({ path: `${OUT}/c7-gallop.png` });
+    await rideUntil(999);
+    await wait(900);
     await page.screenshot({ path: `${OUT}/c7-usurper-turns.png` });
     await page.evaluate(() => window.__sv.flow.story.debugPlay('8.3'));
     await wait(400);

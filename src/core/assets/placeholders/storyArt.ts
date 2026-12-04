@@ -3,6 +3,7 @@ import { TH, TW, insideDiamond } from '../../math/projection';
 import type { Palette, Swatch } from '../../../systems/world/level';
 import { PixelBuffer } from '../pixelBuffer';
 import { mixHex, rgba } from '../../util/color';
+import { drawSteed } from './steedArt';
 
 /**
  * Placeholder art for the story campaign: extra ground tiles, story props (colored by the zone
@@ -622,6 +623,8 @@ export function drawSpecial(kind: string, variant: number): PixelBuffer {
       pb.set(14, 3, rgba('#e8c890'));
       return outline(pb, '#2a1808');
     }
+    case 'steed':
+      return drawSteed(variant);
     case 'horse': {
       // A horse below deck (4.2): grey, bay, and Pierre's tall chestnut.
       const coat = ['#b8b8c0', '#8a4a24', '#a0582c'][variant] ?? '#b8b8c0';
