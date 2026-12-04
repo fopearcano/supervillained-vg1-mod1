@@ -9,7 +9,8 @@ export type { SteedScheme };
 /**
  * A war horse under a rider (7.3, the charge): a child of the rider's entity, drawn under his body,
  * which sits on its saddle. Seen from the side, it faces the way its rider last went on screen
- * (left or right) and canters as fast as he goes: one stride frame every STORY.RIDE.STRIDE tiles;
+ * (left or right) and canters as fast as he goes: one stride frame every STORY.RIDE.STRIDE tiles
+ * (times its size: a man's bigger horse takes longer strides);
  * it stands once he has been still for STORY.RIDE.STAND s.
  */
 export class Steed extends Container {
@@ -23,14 +24,19 @@ export class Steed extends Container {
    * stops for a step to keep his place in a line does not break his horse's canter. */
   private stillT = 0;
 
-  constructor(readonly scheme: SteedScheme) {
+  /** `factor`: how many times the drawn horse it is (a man's horse: STORY.RIDE.MAN_STEED). */
+  constructor(
+    readonly scheme: SteedScheme,
+    readonly factor = 1,
+  ) {
     super();
     this.base = STEED_SCHEME_INDEX[scheme] * STEED_FRAMES;
     this.shade = new Sprite(textures.get(spriteName('shadowBig')));
-    this.shade.scale.x = STORY.RIDE.SHADOW_SCALE;
+    this.shade.scale.set(STORY.RIDE.SHADOW_SCALE * factor, factor);
     this.shade.alpha = 0.9;
     this.body = new Sprite(textures.get(spriteName('steed', this.base)));
     this.body.roundPixels = true;
+    this.body.scale.set(factor);
     this.addChild(this.shade, this.body);
   }
 
@@ -49,11 +55,11 @@ export class Steed extends Container {
       }
     } else {
       this.stillT = 0;
-      this.stride += (speed * dt) / STORY.RIDE.STRIDE;
+      this.stride += (speed * dt) / (STORY.RIDE.STRIDE * this.factor);
       this.frame = 1 + (Math.floor(this.stride) % (STEED_FRAMES - 1));
     }
     this.body.texture = textures.get(spriteName('steed', this.base + this.frame));
-    this.body.scale.x = this.right ? 1 : -1;
+    this.body.scale.x = this.right ? this.factor : -this.factor;
   }
 
   /** The side it faces on screen. */
@@ -64,12 +70,12 @@ export class Steed extends Container {
   /** Turns it to a side at once (a rider placed by a script). */
   faceSide(right: boolean): void {
     this.right = right;
-    this.body.scale.x = right ? 1 : -1;
+    this.body.scale.x = right ? this.factor : -this.factor;
   }
 
   /** Where the rider's feet go, in px from the entity's feet (the stride's push lifts him a pixel). */
   get saddle(): { x: number; y: number } {
-    const lift = this.frame === 1 || this.frame === 3 ? -1 : 0;
-    return { x: STEED_SADDLE.x * (this.right ? 1 : -1), y: STEED_SADDLE.y + lift };
+    const lift = this.frame === 1 || this.frame === 3 ? -this.factor : 0;
+    return { x: STEED_SADDLE.x * this.factor * (this.right ? 1 : -1), y: STEED_SADDLE.y * this.factor + lift };
   }
 }

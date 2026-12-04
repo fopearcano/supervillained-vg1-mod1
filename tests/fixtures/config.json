@@ -802,7 +802,18 @@
    "TURN": 2,
    "SHADOW_SCALE": 1.5,
    "ACCEL": 2.6,
-   "DECEL": 3.2
+   "DECEL": 3.2,
+   "MAN_STEED": 3,
+   "MAN_HIP": 42,
+   "MAN_THIGH": 4
+  },
+  "SHOWCASE": {
+   "SECONDS": 2.6,
+   "FADE": 0.25,
+   "PAD": 4,
+   "TOP": 66,
+   "MARGIN": 6,
+   "MIDDLE": 24
   },
   "SMOKE": 0.82,
   "DIALOGUE_BOX": {

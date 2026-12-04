@@ -155,8 +155,13 @@ already wears his own.
    real upload key, kept out of the repository.
 5. **Application id** `com.zampano.supervillained` is marked as a placeholder in `DECISIONS.md`
    (M6); fix it before the first store upload, since it cannot change afterwards.
-6. **APK size** (about 64 MB debug once the level 5-8 tracks are in): mostly the recorded music
-   (`assets/music`: 9 tracks, about 40 MB). The Green Zone test edition ships two tracks (12 MB release).
+6. **APK size** (about 64 MB debug once the level 5-8 tracks are in, about 100 MB with the twelve
+   120 px men's atlases, 36 MB): mostly the recorded music (`assets/music`: 9 tracks, about 40 MB)
+   and the cast. The Green Zone test edition ships two tracks (12 MB release).
+   **Memory**: the twelve men's atlases are loaded at boot and stay resident (about 85 MB
+   decoded, DECISIONS.md "The human cast at 120 px"). If a phone struggles, load a level's men
+   while its level card shows (the stage must still find them ready: it builds actors
+   synchronously), and keep the locks' stepped runs independent of load timing.
 7. **Device checks**: the owner confirmed Back works on an installed build from before these
    passes. The newer changes (Back on a level's scene list, the double-tap guard, the MENU
    corner, Escape on OPTIONS / NEW GAME?, the wrapped rumour heading) were checked in a desktop

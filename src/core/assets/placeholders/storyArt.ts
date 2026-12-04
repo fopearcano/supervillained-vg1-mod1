@@ -430,7 +430,25 @@ export function drawStoryProp(pal: Palette, kind: string, variant: number): Pixe
 
 // ---------------------------------------------------------------- specials
 
+/** The plunder's fallback (its delivered art missing): a gilded box of its size, a red stone in it. */
+const PLUNDER_SIZES: Record<string, [number, number]> = {
+  enamel: [12, 12], diskos: [12, 12], staurotheke: [12, 12], samite: [12, 12], tetrarchs: [44, 36], bronzeHorses: [64, 48],
+  enamelDetail: [96, 96], diskosDetail: [96, 96], staurothekeDetail: [96, 96], samiteDetail: [96, 96],
+  tetrarchsDetail: [128, 96], bronzeHorsesDetail: [128, 96],
+};
+
+function drawPlunder(w: number, h: number): PixelBuffer {
+  const pb = new PixelBuffer(w, h);
+  pb.rect(1, 1, w - 2, h - 2, rgba('#c8a040'));
+  pb.rect(3, 3, w - 6, h - 6, rgba('#e8c860'));
+  pb.disc(Math.floor(w / 2), Math.floor(h / 2), Math.max(1, Math.floor(Math.min(w, h) / 6)), rgba('#b02828'));
+  pb.outline(rgba('#3a2410'));
+  return pb;
+}
+
 export function drawSpecial(kind: string, variant: number): PixelBuffer {
+  const plunder = PLUNDER_SIZES[kind];
+  if (plunder) return drawPlunder(plunder[0], plunder[1]);
   switch (kind) {
     case 'fortune': {
       const pb = new PixelBuffer(26, 66);

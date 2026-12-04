@@ -4,7 +4,7 @@ import type { Point } from '../../../entities/actor';
 import type { PropEntity } from '../../../entities/prop';
 import { carry, dropCarried } from '../../../story/steps/carry';
 import { BridgeGame, TugGame, mini } from '../../../story/minigames';
-import { ask, say } from '../../../story/steps/dialogue';
+import { ask, prof, say } from '../../../story/steps/dialogue';
 import { branch, call, fx } from '../../../story/steps/control';
 import { card } from '../../../story/steps/card';
 import { sound } from '../../../story/steps/effects';
@@ -17,7 +17,7 @@ import { canLeaveDream, dreamShortfall, spend } from '../../../systems/campaign/
 import type { Step } from '../../../story/engine/step';
 import { CHAPTER_TITLES } from '../titles';
 import type { ChapterDef } from '../types';
-import { errand, TOLL_LINES, type ErrandDef } from './errand';
+import { errand, TOLL_LINES, type ErrandDef, type ErrandThing } from './errand';
 import { callSpeed, drawRein, herdPull, lineCheck, nerveStep, outOfStep, type ChargeCall } from '../../../systems/story/charge';
 import { followLeader, lullWalk, placeObject, sounder, walkableNear } from './helpers';
 
@@ -75,6 +75,18 @@ function dreamHold(trial = 0): Step {
 }
 
 /**
+ * The four small treasures in 7.9's ashes (ADAPTATION; where they are today: docs/STORY.md 7.9):
+ * the enamel of the Archangel Michael, a silver paten (the Halberstadt diskos), a reliquary of
+ * the True Cross (the Limburg staurotheke) and a bolt of samite.
+ */
+const PLUNDER_THINGS = [
+  { sprite: 'enamel', detail: 'enamelDetail', label: 'AN ENAMEL OF THE ARCHANGEL' },
+  { sprite: 'diskos', detail: 'diskosDetail', label: 'A SILVER PATEN' },
+  { sprite: 'staurotheke', detail: 'staurothekeDetail', label: 'A RELIQUARY OF THE CROSS' },
+  { sprite: 'samite', detail: 'samiteDetail', label: 'A BOLT OF SAMITE' },
+] as const satisfies readonly ErrandThing[];
+
+/**
  * 7.9's errand: what the looters left in the burned quarter, Jack among them, and Bagnaskiz
  * under a different crown taking his toll (ADAPTATION). Exported for tests/errand.test.ts.
  */
@@ -83,12 +95,16 @@ export const ASHES_ERRAND: ErrandDef = {
   counter: 'FOR THE PILE',
   seed: 79,
   things: [
-    // Relics north of the avenue, lamps between the avenue and the abbey's street, a few of both round the south square.
-    // Fewer than before the sacks (7.9's race, ASHES_SACKS): the runners are the other half of it.
-    { sprite: 'relic', label: 'A RELIC', count: 7, area: { x: 1, y: 1, w: 50, h: 23 } },
+    // The city's treasures north of the avenue (the plunder of 1204: Constantinople_1204_Objects.zip,
+    // each seen close up when picked up), lamps between the avenue and the abbey's street, a few of
+    // both round the south square. Fewer than before the sacks (7.9's race, ASHES_SACKS): the runners
+    // are the other half of it. Split by kind, in the same areas and numbers, they lie where the
+    // relics lay (errandPickups draws the places one by one from the seed).
+    ...PLUNDER_THINGS.map((t, k) => ({ ...t, count: [2, 2, 2, 1][k]!, area: { x: 1, y: 1, w: 50, h: 23 } })),
     // Three of them by the crowned Bagnaskiz's spot (21.5, 34.5): his toll has stores to take.
     { sprite: 'lamp', label: 'A CHURCH LAMP', count: 3, area: { x: 1, y: 24, w: 50, h: 18 }, at: [{ x: 24.5, y: 31.5 }, { x: 18.5, y: 35.5 }, { x: 25.5, y: 37.5 }] },
-    { sprite: 'relic', label: 'A RELIC', count: 2, area: { x: 22, y: 42, w: 28, h: 9 } },
+    { ...PLUNDER_THINGS[3]!, count: 1, area: { x: 22, y: 42, w: 28, h: 9 } },
+    { ...PLUNDER_THINGS[1]!, count: 1, area: { x: 22, y: 42, w: 28, h: 9 } },
     { sprite: 'lamp', label: 'A CHURCH LAMP', count: 1, area: { x: 22, y: 42, w: 28, h: 9 } },
   ],
   need: 12,
@@ -336,7 +352,9 @@ export const CH7: ChapterDef = {
               ['g2', { x: 15.5, y: 7.5 }],
               ['g3', { x: 11.5, y: 8.5 }],
             ].forEach(([name, at]) => {
-              ctx.addActor(name as string, 'greek', at as Point, { kind: 'idle', face: 'SW' });
+              // His riders: the Varangian guard in the saddle (the city's own face, the bread
+              // seller of the cast's `greek`, stays in the streets: 7.9).
+              ctx.addActor(name as string, 'varangian', at as Point, { kind: 'idle', face: 'SW' });
               ctx.actor(name as string).mount('greek');
             });
             ctx.addActor('v1', 'varangian', '8', { kind: 'idle', face: 'S' });
@@ -809,9 +827,9 @@ export const CH7: ChapterDef = {
       id: '7.9',
       title: 'The common pile',
       happens:
-        "THE LAMP FROM NIKETAS'S COURTYARD IS LYING IN THE STREET: BRING IT TO THE COMMON PILE, AS SWORN, OR KEEP IT UNDER YOUR CLOAK. THE BRONZE HERCULES IS GONE FROM ITS PEDESTAL; THE CARVED COLUMN NOW SEEMS TO SAY WHAT EVERYONE KNEW. IN THE BURNED QUARTER, GATHER WHAT THE LOOTERS LEFT IN THE ASHES, SEE OFF JACK AND A CROWNED BAGNASKIZ, AND STOP THE LOOTERS RUNNING FOR THE SHIPS WITH SACKS: CARRY THE SACKS TO THE PILE OR A POST. AT THE PILE THE GOLD AND SILK STAY UNDER GUARD; THE POOR KNIGHTS RECEIVE THE COARSE SILVER. THEN THE DREAM ENDS, BUT ONLY FOR A DOG SUPERVILLAINED AT 90 OR MORE: SHORT OF IT, THE DREAM HOLDS HIM, AND HE MUST STAND UP TO WHAT IT SENDS UNTIL HE IS.",
+        "THE LAMP FROM NIKETAS'S COURTYARD IS LYING IN THE STREET: BRING IT TO THE COMMON PILE, AS SWORN, OR KEEP IT UNDER YOUR CLOAK. THE BRONZE HERCULES IS GONE FROM ITS PEDESTAL; THE CARVED COLUMN NOW SEEMS TO SAY WHAT EVERYONE KNEW. IN THE BURNED QUARTER, GATHER THE CITY'S TREASURES FROM THE ASHES, SEE OFF JACK AND A CROWNED BAGNASKIZ, AND STOP THE LOOTERS RUNNING FOR THE SHIPS WITH SACKS: CARRY THE SACKS TO THE PILE OR A POST. AT THE PILE THE GOLD AND SILK STAY UNDER GUARD, VENICE TAKES THE BRONZE HORSES; THE POOR KNIGHTS RECEIVE THE COARSE SILVER. THEN THE DREAM ENDS, BUT ONLY FOR A DOG SUPERVILLAINED AT 90 OR MORE: SHORT OF IT, THE DREAM HOLDS HIM, AND HE MUST STAND UP TO WHAT IT SENDS UNTIL HE IS.",
       source:
-        "CLARI 81 (THE TREASURE GUARDED IN AN ABBEY; THE BEST TAKEN BY THE GUARDS AND THE RICH; THE POOR KNIGHTS GET ONLY THE COARSE SILVER), 92 (THE PILLARS, READ AFTER THE EVENT), 98 (ALEAUME CLAIMS A KNIGHT'S SHARE AND SAINT-POL ALLOWS IT), 105 (THE POOR KNIGHTS' COMPLAINT). VILLEHARDOUIN PP. 65-66 (COVETOUSNESS; THINGS KEPT BACK; THE COUNT OF SAINT-POL HANGS A KNIGHT WITH HIS SHIELD AT HIS NECK). CHONIATES, DESTROYED MONUMENTS (PARAS. 2-3): BRONZE STATUES THROWN INTO THE FIRE AND TURNED INTO COINAGE; THE HERCULES THROWN DOWN. THE LAMP, THE CHOICE AND THE DREAM'S HOLD ARE ADAPTATION; SO ARE THE BURNED QUARTER ON THE WAY TO THE PILE, THE RELICS AND LAMPS IN ITS ASHES AND THE LOOTERS (THE OATH TO BRING EVERYTHING IN: CLARI 68), THE LOOTERS RUNNING FOR THE SHIPS WITH SACKS, THE POSTS WHERE A SACK IS DECLARED AND WATSON AMONG THE RUNNERS. BAGNASKIZ AND HIS TOLL IN THE ERRAND ARE ADAPTATION.",
+        "CLARI 81 (THE TREASURE GUARDED IN AN ABBEY; THE BEST TAKEN BY THE GUARDS AND THE RICH; THE POOR KNIGHTS GET ONLY THE COARSE SILVER), 92 (THE PILLARS, READ AFTER THE EVENT), 98 (ALEAUME CLAIMS A KNIGHT'S SHARE AND SAINT-POL ALLOWS IT), 105 (THE POOR KNIGHTS' COMPLAINT). VILLEHARDOUIN PP. 65-66 (COVETOUSNESS; THINGS KEPT BACK; THE COUNT OF SAINT-POL HANGS A KNIGHT WITH HIS SHIELD AT HIS NECK). CHONIATES, DESTROYED MONUMENTS (PARAS. 2-3): BRONZE STATUES THROWN INTO THE FIRE AND TURNED INTO COINAGE; THE HERCULES THROWN DOWN. THE LAMP, THE CHOICE AND THE DREAM'S HOLD ARE ADAPTATION; SO ARE THE BURNED QUARTER ON THE WAY TO THE PILE, THE TREASURES AND LAMPS IN ITS ASHES (AN ENAMEL OF THE ARCHANGEL MICHAEL, A SILVER PATEN, A RELIQUARY OF THE CROSS, A BOLT OF SAMITE), THE BRONZE HORSES OF THE HIPPODROME AND THE PORPHYRY TETRARCHS AT THE PILE, GOING TO VENICE, AND THE LOOTERS (THE OATH TO BRING EVERYTHING IN: CLARI 68), THE LOOTERS RUNNING FOR THE SHIPS WITH SACKS, THE POSTS WHERE A SACK IS DECLARED AND WATSON AMONG THE RUNNERS. BAGNASKIZ AND HIS TOLL IN THE ERRAND ARE ADAPTATION.",
       script: () => {
         // The sacks of this play (a fresh race each time the scene starts).
         const race = new SackRace(ASHES_SACKS);
@@ -857,16 +875,22 @@ export const CH7: ChapterDef = {
             ctx.addActor('conf', 'confusioneKnight', { x: s.x + 1, y: s.y + 0.4 }, { kind: 'idle', face: 'player' });
             ctx.addActor('guard1', 'knight', '2', { kind: 'idle', face: 'N' });
             ctx.addActor('guard2', 'knight', '3', { kind: 'idle', face: 'N' });
-            // The pile itself, before the abbey (Clari 81: the treasure gathered in an abbey, under guard).
+            // The pile itself, before the abbey (Clari 81: the treasure gathered in an abbey, under guard):
+            // the gold and the silk; beside it the two things too big for a sack, and a Venetian by them.
             const p = ctx.marker('0');
-            placeObject(ctx, 'relic', { x: p.x - 0.35, y: p.y + 0.3 });
+            placeObject(ctx, 'diskos', { x: p.x - 0.35, y: p.y + 0.3 });
             placeObject(ctx, 'lamp', { x: p.x + 0.3, y: p.y - 0.35 });
             placeObject(ctx, 'coin', { x: p.x + 0.35, y: p.y + 0.35 });
-            placeObject(ctx, 'relic', { x: p.x - 0.3, y: p.y - 0.4 });
+            placeObject(ctx, 'samite', { x: p.x - 0.3, y: p.y - 0.4 });
+            // The horses clear of the guard at '2'; the Venetian behind them (a smaller gx + gy), so they
+            // hide his legs and he does not hide them.
+            placeObject(ctx, 'bronzeHorses', { x: p.x - 4.5, y: p.y + 1.2 });
+            placeObject(ctx, 'tetrarchs', { x: p.x + 3.5, y: p.y + 0.5 });
+            ctx.addActor('merchant', 'venetian', { x: p.x - 5.2, y: p.y - 0.2 }, { kind: 'idle', face: 'SE' });
           }),
           // Declared, he still carries the lamp to the pile (the new stage took the label away).
           branch((s) => s.flags.lamp === 'declared', [carry('A LAMP')], []),
-          say('confusione', 'THE BOOTY IS GATHERED IN THAT ABBEY, UNDER GUARD. WE SWORE TO BRING IN EVERYTHING, BROTHER: THE RELICS AND THE LAMPS IN THE ASHES TOO.'),
+          say('confusione', 'THE BOOTY IS GATHERED IN THAT ABBEY, UNDER GUARD. WE SWORE TO BRING IN EVERYTHING, BROTHER: THE TREASURES AND THE LAMPS IN THE ASHES TOO.'),
           say('confusione', 'NOT EVERYONE SWORE AS LOUD AS WE DID. JACK IS OUT THERE WITH A SACK, AND HE HAS FRIENDS. ONE OF THEM STILL WEARS A CROWN.'),
           say('emperor', '(FROM THE ASHES, UNDER A DIFFERENT CROWN) SIGNOR VILLANO. YOU KNOW THE TOLL. EVEN NOW.'),
           say('confusione', 'AND WATCH THE STREETS TO THE QUAY. THEY RUN FOR THE SHIPS WITH SACKS, AND A SACK ON A SHIP IS A SACK NOBODY SHARES. BRING THEM TO THE PILE, OR TO ONE OF OUR POSTS.'),
@@ -892,6 +916,15 @@ export const CH7: ChapterDef = {
             if (ctx.state.flags.clothRoute) ctx.notice('LIKE THE BOLT OF CLOTH AT ZARA: FROM A HOUSE TO THE PILE', C.yellow);
           }),
           card('THE COMMON PILE', 'THE GOLD AND THE SILK STAY UNDER GUARD. THE POOR KNIGHTS RECEIVE THE COARSE SILVER.', { color: '#d8d8e8', seconds: 2.6 }),
+          // What is too big for a sack goes to Venice (ADAPTATION: the bronze horses of the Hippodrome
+          // and the porphyry Tetrarchs, today at San Marco), each seen close up.
+          call((ctx) => ctx.showcase.show('bronzeHorsesDetail', 'THE HORSES OF THE HIPPODROME', { hold: true })),
+          say('venetian', 'THE FOUR BRONZE HORSES COME DOWN FROM THE HIPPODROME. THEY GO TO VENICE, ON OUR SHIPS.'),
+          call((ctx) => ctx.showcase.show('tetrarchsDetail', 'FOUR EMPERORS OF RED STONE', { hold: true })),
+          say('venetian', 'AND THE FOUR KINGS OF RED STONE, HOLDING EACH OTHER. A CORNER OF SAN MARCO IS WAITING FOR THEM.'),
+          call((ctx) => ctx.showcase.hide()),
+          say('zampano', '(TOO BIG FOR A SACK. THEY NEED A SHIP. THEY HAVE ONE.)'),
+          prof('THE HORSES AND THE FOUR EMPERORS ARE STILL AT SAN MARCO, YOU UNDERSTAND. A RELIQUARY OF THE CROSS IS AT LIMBURG NOW, A PATEN AT HALBERSTADT. NONE OF THEM WENT BACK.'),
           say('confusione', 'A CLERK WANTS A KNIGHT\'S SHARE. THE COUNT OF SAINT-POL SAYS CLERKS SHARE LIKE KNIGHTS. SO DO I.'),
           say('zampano', 'THEY DIVIDED THE HOUSES WHILE WE WERE AT THE WALLS. EVEN THE GOOD ONES. ESPECIALLY THE GOOD ONES.'),
           say('zampano', 'THE GOLD WENT TO LI RIKE HOMME. LI POVRE CHEVALIER GOT THE SILVER.'),

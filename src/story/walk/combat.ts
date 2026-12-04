@@ -390,7 +390,9 @@ export class Combat {
     a.emote('hurt', 0.3);
     ctx.game.audio.play('hit');
     const s = gridToScreen(a.gx, a.gy);
-    ctx.particles.burst(s.x, s.y - 14, { count: 6, textures: ['pixel'], colors: [0xffffff, 0xffe23a], speed: [30, 80], life: [0.2, 0.4], drag: 4 });
+    // Where the blow lands: a dog's flank, a man's middle.
+    const mid = Math.max(14, Math.round(-a.cullBox.y * 0.45));
+    ctx.particles.burst(s.x, s.y - mid, { count: 6, textures: ['pixel'], colors: [0xffffff, 0xffe23a], speed: [30, 80], life: [0.2, 0.4], drag: 4 });
     if (result !== 'routed') return;
     this.routed++;
     a.hostile = false;
@@ -962,7 +964,7 @@ export class Combat {
         r.drawStun(s);
       }
       // HP pips over the head.
-      g.drawPips(shown(s), f);
+      g.drawPips(shown(s), f, -a.cullBox.y);
     }
   }
 

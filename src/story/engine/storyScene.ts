@@ -10,7 +10,7 @@ import type { Scene } from '../../core/scene/scene';
 import type { Actor, Behavior, Point, Who } from '../../entities/actor';
 import { Particles } from '../../entities/effects/particles';
 import { Popups } from '../../entities/effects/popups';
-import type { Dir8 } from '../../core/math/projection';
+import { gridToScreen, type Dir8 } from '../../core/math/projection';
 import { C } from '../../ui/widgets/retro';
 import { TouchControls, type ActionMode } from '../../ui/touch/touchControls';
 import { storyTouchLayout } from '../../ui/touch/touchLayout';
@@ -22,6 +22,7 @@ import { STORY } from '../../config';
 import type { Autopilot } from '../pilot/autopilot';
 import type { Step } from './step';
 import { CardLayer } from '../../ui/story/cardLayer';
+import { Showcase } from '../../ui/story/showcase';
 import { DialogueBox } from '../../ui/story/dialogueBox';
 import { StoryHud } from '../../ui/story/storyHud';
 import type { VisorStyle } from '../../systems/story/visorSlit';
@@ -29,7 +30,7 @@ import type { StageOptions, StoryHooks } from './context';
 import { StoryRunner } from './runner';
 import { StoryStage } from './stage';
 import { StoryControls } from './controls';
-import { StoryEffects } from './effects';
+import { SAY_TOP, StoryEffects } from './effects';
 
 export type { StageOptions, StoryHooks } from './context';
 
@@ -49,6 +50,8 @@ export class StoryScene implements Scene {
   readonly hud: StoryHud;
   readonly dialogue = new DialogueBox();
   readonly cards = new CardLayer();
+  /** A thing seen close up over the walk (the plunder of 7.9). */
+  readonly showcase: Showcase;
   readonly controls: TouchControls;
   readonly particles = new Particles();
   readonly popups = new Popups();
@@ -92,10 +95,18 @@ export class StoryScene implements Scene {
   ) {
     this.runner = new StoryRunner(this, hooks);
     this.hud = new StoryHud(game.input);
+    this.showcase = new Showcase({
+      leftHanded: () => game.input.leftHanded,
+      playerX: () => {
+        const p = this.world?.player;
+        return p && this.world ? gridToScreen(p.gx, p.gy).x - (this.world.camera.x - this.w / 2) : null;
+      },
+      dialogueTop: () => this.dialogue.openTop,
+    });
     this.controls = new TouchControls(game.input);
     this.notices = new NoticeStack(this.uiLayer, this.hud);
     this.root.addChild(this.stageLayer, this.gameLayer, this.uiLayer);
-    this.uiLayer.addChild(this.screenOverlay, this.controls.root, this.hud.root, this.dialogue.root, this.cards.root);
+    this.uiLayer.addChild(this.screenOverlay, this.showcase, this.controls.root, this.hud.root, this.dialogue.root, this.cards.root);
     this.hud.setTitle(sub.id, sub.title);
     // A speaker's portrait wears what his figure on the stage wears (armour in the dream).
     this.dialogue.portraitFor = (key) => this.portraitOf(key);
@@ -131,6 +142,7 @@ export class StoryScene implements Scene {
     this.hud.layout(w, h);
     this.dialogue.layout(w, h);
     this.cards.layout(w, h);
+    this.showcase.layout(w, h);
     this.world?.camera.setView(w, h);
     // Upright as always; sideways (OPTIONS > LANDSCAPE) in from the edges (ui/touch/touchLayout.ts).
     const touch = storyTouchLayout(w, h);
@@ -307,7 +319,24 @@ export class StoryScene implements Scene {
 
   /** A text popup above a world position (grid). */
   say(text: string, at: Point, color: string = C.white): void {
-    this.effects.say(text, at, color);
+    this.effects.say(text, at, color, this.headAt(at));
+  }
+
+  /**
+   * How high the head of whoever stands at `at` is (px over the ground point): an actor there
+   * (within half a tile) gives his own (a 120 px man, a rider: his box), anyone else the cast's.
+   */
+  private headAt(at: Point): number {
+    let top = SAY_TOP;
+    let best = 0.25;
+    for (const a of this.actors.values()) {
+      const d2 = (a.gx - at.x) ** 2 + (a.gy - at.y) ** 2;
+      if (d2 < best) {
+        best = d2;
+        top = Math.max(SAY_TOP, -a.cullBox.y);
+      }
+    }
+    return top;
   }
 
   /** A text popup over a character's head, however tall it is (the Professor): its cull box's top. */
@@ -401,6 +430,7 @@ export class StoryScene implements Scene {
     this.popups.update(dt);
     this.dialogue.update(dt);
     this.cards.update(dt);
+    this.showcase.update(dt);
     // Sideways, over a mini-game's board the notices keep beside the meters (and wait for room).
     this.notices.board = this.current?.play === 'mini';
     this.notices.update(dt);

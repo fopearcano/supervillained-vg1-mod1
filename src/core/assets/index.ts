@@ -112,6 +112,28 @@ export async function tryLoadTexture(url: string): Promise<Texture | null> {
   }
 }
 
+/**
+ * A frame of a packed atlas whose transparent margins were trimmed away: the piece (x, y, w, h) of
+ * the sheet, drawn at (ox, oy) of a cellW x cellH frame, so a sprite shows it exactly where the full
+ * cell would (same size, same anchor: PIXI's trimmed textures).
+ */
+export function trimmedSubTexture(
+  sheet: Texture,
+  piece: { x: number; y: number; w: number; h: number; ox: number; oy: number },
+  cellW: number,
+  cellH: number,
+  anchorX: number,
+  anchorY: number,
+): Texture {
+  return new Texture({
+    source: sheet.source,
+    frame: new Rectangle(sheet.frame.x + piece.x, sheet.frame.y + piece.y, piece.w, piece.h),
+    orig: new Rectangle(0, 0, cellW, cellH),
+    trim: new Rectangle(piece.ox, piece.oy, piece.w, piece.h),
+    defaultAnchor: { x: anchorX / cellW, y: anchorY / cellH },
+  });
+}
+
 /** Cuts a frame out of a loaded sheet texture. */
 export function subTexture(sheet: Texture, x: number, y: number, w: number, h: number, anchorX: number, anchorY: number): Texture {
   return new Texture({

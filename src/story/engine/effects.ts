@@ -11,6 +11,9 @@ import type { StoryScene } from './storyScene';
 /** A popup's widest line sideways (px; upright 150): about 27 letters. */
 const SAY_SIDEWAYS_W = 220;
 
+/** How high the cast's heads are over their feet (px): a world popup's default. */
+export const SAY_TOP = 32;
+
 /**
  * The scene's effects and feedback for scripts: campaign effects handed to the notices, popups,
  * the screen flash, the visor, the fog, the bleach and the camera shake (StoryScene delegates to
@@ -35,7 +38,7 @@ export class StoryEffects {
    * speaker's head is (px); the cast's is 32. Sideways (a view wider than tall) it is wider, so it
    * takes fewer lines of the short view (SAY_SIDEWAYS_W).
    */
-  say(text: string, at: Point, color: string, top = 32): void {
+  say(text: string, at: Point, color: string, top = SAY_TOP): void {
     const s = gridToScreen(at.x, at.y);
     const widest = isLandscape(this.scene.w, this.scene.h) ? SAY_SIDEWAYS_W : 150;
     this.scene.popups.text(text, s.x, s.y - Math.max(40, top + 8), { color, glow: 'self', glowAlpha: 0.3, align: 'center', maxWidth: Math.min(widest, this.scene.w - 24) }, 1.2, -16, true, s.y);

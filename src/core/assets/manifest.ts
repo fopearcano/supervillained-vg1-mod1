@@ -2,6 +2,7 @@ import type { Dir8 } from '../math/projection';
 import { GOMONA_CHARACTER } from './gomonaCharacter';
 import { MENOMALE_CHARACTER } from './menomaleCharacter';
 import { PROFESSOR_CHARACTER } from './professorCharacter';
+import { DOGE_CHARACTER, HUMAN_CAST } from './nativeCast';
 import { EXIT_LANDMARK_FRAME, EXIT_LANDMARK_VARIANTS } from './environmentLandmarks';
 
 /**
@@ -53,6 +54,12 @@ export interface CharacterDef {
   sheet?: string;
   /** Anims delivered as sheets of their own (8 rows = SHEET_DIRS, one column per frame). */
   animSheets?: Partial<Record<AnimName, string>>;
+  /**
+   * Instead of sheets: one packed atlas (path of its .json, relative to /public; the PNG beside
+   * it), its frames trimmed and placed by their offset in the frameW x frameH cell, with the
+   * 40 x 40 dialogue face (`<key>_portrait`). scripts/pack_cast_atlas.py; the human cast.
+   */
+  atlas?: string;
   /**
    * A figure bigger than the 40 x 40 cast (the Professor): its cull box (pixels from the anchor),
    * which is also what it hides, and its collision radius (tiles); it stands on the big shadow and
@@ -203,11 +210,9 @@ const DELIVERED: Partial<Record<string, Pick<CharacterDef, 'sheet' | 'animSheets
   ),
   varangian: { sheet: 'sprites/pixel-cast/varangian.png' },
   marquis: { sheet: 'sprites/pixel-cast/marquis.png' },
-  ...Object.fromEntries([
-    'doge', 'niketas', 'fulk', 'clerk', 'abbot', 'envoy',
-    'bishop', 'cook', 'sailmaker', 'prince', 'householdWoman', 'knight', 'pilgrim',
-    'venetian', 'greek',
-  ].map((key) => [key, { sheet: `sprites/pixel-cast/${key}.png` }])),
+  // The rest of the pixel cast; the humans with native deliveries and the Doge are nativeCast.ts
+  // (their pixel-cast sheets archived in art-archive/pixel-cast-replaced/).
+  ...Object.fromEntries(['niketas', 'abbot'].map((key) => [key, { sheet: `sprites/pixel-cast/${key}.png` }])),
 };
 
 /** RUN button icon (sprite update 1; without it the button draws chevrons in code). */
@@ -316,6 +321,9 @@ export const CHARACTERS = {
   menomale: MENOMALE_CHARACTER,
   // His delivery: a man three times the dog's height, 120 x 120 frames (professorCharacter.ts).
   professor: PROFESSOR_CHARACTER,
+  // The native deliveries: twelve humans at the Professor's scale (packed atlases) and the Doge.
+  ...HUMAN_CAST,
+  doge: DOGE_CHARACTER,
 } satisfies Record<string, CharacterDef> as Record<CharacterKey, CharacterDef>;
 
 export const SPRITES = {
@@ -411,6 +419,21 @@ export const SPRITES = {
   firewood: { key: 'firewood', w: 16, h: 9, anchorX: 8, anchorY: 7, variants: 1 },
   /** A looter's sack (7.9): over a runner's head, lying in the street, heaped at a post. */
   sack: { key: 'sack', w: 12, h: 12, anchorX: 6, anchorY: 11, variants: 1 },
+  // The plunder of Constantinople (Constantinople_1204_Objects.zip, as delivered in
+  // public/sprites/plunder/): in the world, four small treasures to gather in 7.9's ashes and two
+  // big ones at the common pile; their detail drawings shown close up (ui/story/showcase.ts).
+  enamel: { key: 'enamel', w: 12, h: 12, anchorX: 6, anchorY: 11, variants: 1, file: 'sprites/plunder/world/archangel_michael_enamel.png' },
+  diskos: { key: 'diskos', w: 12, h: 12, anchorX: 6, anchorY: 11, variants: 1, file: 'sprites/plunder/world/halberstadt_diskos.png' },
+  staurotheke: { key: 'staurotheke', w: 12, h: 12, anchorX: 6, anchorY: 11, variants: 1, file: 'sprites/plunder/world/limburg_staurotheke.png' },
+  samite: { key: 'samite', w: 12, h: 12, anchorX: 6, anchorY: 11, variants: 1, file: 'sprites/plunder/world/samite_silk.png' },
+  tetrarchs: { key: 'tetrarchs', w: 44, h: 36, anchorX: 22, anchorY: 32, variants: 1, file: 'sprites/plunder/world/four_tetrarchs.png' },
+  bronzeHorses: { key: 'bronzeHorses', w: 64, h: 48, anchorX: 32, anchorY: 44, variants: 1, file: 'sprites/plunder/world/hippodrome_horses.png' },
+  enamelDetail: { key: 'enamelDetail', w: 96, h: 96, anchorX: 48, anchorY: 48, variants: 1, file: 'sprites/plunder/detail/archangel_michael_enamel.png' },
+  diskosDetail: { key: 'diskosDetail', w: 96, h: 96, anchorX: 48, anchorY: 48, variants: 1, file: 'sprites/plunder/detail/halberstadt_diskos.png' },
+  staurothekeDetail: { key: 'staurothekeDetail', w: 96, h: 96, anchorX: 48, anchorY: 48, variants: 1, file: 'sprites/plunder/detail/limburg_staurotheke.png' },
+  samiteDetail: { key: 'samiteDetail', w: 96, h: 96, anchorX: 48, anchorY: 48, variants: 1, file: 'sprites/plunder/detail/samite_silk.png' },
+  tetrarchsDetail: { key: 'tetrarchsDetail', w: 128, h: 96, anchorX: 64, anchorY: 48, variants: 1, file: 'sprites/plunder/detail/four_tetrarchs.png' },
+  bronzeHorsesDetail: { key: 'bronzeHorsesDetail', w: 128, h: 96, anchorX: 64, anchorY: 48, variants: 1, file: 'sprites/plunder/detail/hippodrome_horses.png' },
   // Worn on his head (entities/headGear.ts), anchored at their middle so they can spin: the child's
   // sand bucket of 1.1 (upside down, its handle hanging) and the far-too-big great helm of 2.1.
   sandBucket: { key: 'sandBucket', w: 20, h: 17, anchorX: 10, anchorY: 8, variants: 1 },
@@ -462,6 +485,12 @@ export const GEAR_FIT = {
 
 export type SpriteKey = keyof typeof SPRITES;
 
+/** The plunder of 1204 (Constantinople_1204_Objects.zip): each in the world and close up. */
+export const PLUNDER_KEYS = [
+  'enamel', 'diskos', 'staurotheke', 'samite', 'tetrarchs', 'bronzeHorses',
+  'enamelDetail', 'diskosDetail', 'staurothekeDetail', 'samiteDetail', 'tetrarchsDetail', 'bronzeHorsesDetail',
+] as const satisfies readonly SpriteKey[];
+
 /**
  * The story's items (drawn in code; a delivered strip for some, the Professor's face). The Green
  * Zone test edition does not load their strips (`BootArt.storyStrips`) and does not ship them.
@@ -470,6 +499,7 @@ export const STORY_ITEM_KEYS = [
   'fortune', 'falcon', 'stag', 'shard', 'relic', 'bowl', 'banner', 'flame', 'professorFace',
   'bee', 'tear', 'mask', 'halo', 'dogBed', 'sword', 'shieldItem', 'belt', 'lamp', 'horse', 'steed',
   'loaf', 'waterskin', 'biscuit', 'rope', 'clothCross', 'bolt', 'firewood', 'sack',
+  ...PLUNDER_KEYS,
 ] as const satisfies readonly SpriteKey[];
 
 export function textureName(key: string, anim: AnimName, dir: Dir8, frame: number): string {

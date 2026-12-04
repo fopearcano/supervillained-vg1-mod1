@@ -1,4 +1,4 @@
-import { packAtlas, subTexture, textures, tryLoadTexture, type AtlasEntry } from '.';
+import { packAtlas, subTexture, textures, trimmedSubTexture, tryLoadTexture, type AtlasEntry } from '.';
 import { DIRS8, TW } from '../math/projection';
 import type { Palette } from '../../systems/world/level';
 import type { Texture, TextureSource } from 'pixi.js';
@@ -38,7 +38,7 @@ import {
  * is generated on demand, synchronously (ensureCharacters).
  */
 const BOOT_CHARACTERS = [
-  ...new Set(['zampano', 'bagnaskiz', 'cat', ...Object.values(CHARACTERS as Record<string, CharacterDef>).filter((d) => d.sheet).map((d) => d.key)]),
+  ...new Set(['zampano', 'bagnaskiz', 'cat', ...Object.values(CHARACTERS as Record<string, CharacterDef>).filter((d) => d.sheet || d.atlas).map((d) => d.key)]),
 ];
 const builtCharacters = new Set<string>();
 
@@ -89,7 +89,7 @@ export async function ensureCharacters(keys: Iterable<string>): Promise<void> {
     const def = (CHARACTERS as Record<string, CharacterDef>)[key];
     if (!def) continue;
     builtCharacters.add(key);
-    if (def.sheet && (await loadCharacterSheet(def))) continue;
+    if ((def.sheet || def.atlas) && (await loadCharacterSheet(def))) continue;
     entries.push(...characterEntries(def));
   }
   if (entries.length) packAtlas(entries, textures, 'cast');
@@ -114,12 +114,14 @@ function sprite(def: SpriteDef, variant: number, image: PixelBuffer): AtlasEntry
 export async function buildGlobalTextures(art: ArtBank = 'current', boot: BootArt = {}): Promise<void> {
   await preloadEnvironmentArt(art);
   const entries: AtlasEntry[] = [];
-  for (const key of boot.characters ?? BOOT_CHARACTERS) {
-    const def = (CHARACTERS as Record<string, CharacterDef>)[key]!;
-    builtCharacters.add(key);
-    if (def.sheet && (await loadCharacterSheet(def))) continue;
-    entries.push(...characterEntries(def));
-  }
+  const defs = (boot.characters ?? BOOT_CHARACTERS).map((key) => (CHARACTERS as Record<string, CharacterDef>)[key]!);
+  for (const def of defs) builtCharacters.add(def.key);
+  // The delivered sheets and atlases load side by side (the twelve 120 px men alone are 36 MB of
+  // PNG); the ones that fail are drawn in code, in the boot list's order as before.
+  const loaded = await Promise.all(defs.map((def) => (def.sheet || def.atlas ? loadCharacterSheet(def) : Promise.resolve(false))));
+  defs.forEach((def, i) => {
+    if (!loaded[i]) entries.push(...characterEntries(def));
+  });
   await loadRunIcon();
   const S = SPRITES;
   const gen: Array<[SpriteDef, (v: number) => PixelBuffer]> = [
@@ -226,7 +228,58 @@ export function buildLevelTextures(pal: Palette): void {
   while (paletteAtlases.length > 2) for (const src of paletteAtlases.shift()!) src.destroy();
 }
 
+/** A packed atlas (scripts/pack_cast_atlas.py): what its .json says. */
+interface CastAtlas {
+  image: string;
+  cell: [number, number];
+  anchor: [number, number];
+  /** frames[anim][dir][frame] = [x, y, w, h, ox, oy]: the trimmed piece, and where it sat in the cell. */
+  frames: Partial<Record<AnimName, number[][][]>>;
+  /** The 40 x 40 dialogue face: [x, y, w, h]. */
+  portrait?: number[];
+}
+
+/** A character packed in one atlas: every frame placed as it stood in its cell; false if missing. */
+async function loadCharacterAtlas(def: CharacterDef): Promise<boolean> {
+  const path = def.atlas!;
+  let data: CastAtlas;
+  try {
+    const res = await fetch(path);
+    if (!res.ok) throw new Error(String(res.status));
+    data = (await res.json()) as CastAtlas;
+  } catch {
+    console.warn(`[assets] could not load ${path}, using placeholder for ${def.key}`);
+    return false;
+  }
+  const dir = path.slice(0, path.lastIndexOf('/') + 1);
+  const sheet = await tryLoadTexture(dir + data.image);
+  if (!sheet) {
+    console.warn(`[assets] could not load ${dir + data.image}, using placeholder for ${def.key}`);
+    return false;
+  }
+  for (const [anim, ad] of Object.entries(def.anims) as Array<[AnimName, { frames: number }]>) {
+    const rows = data.frames[anim];
+    SHEET_DIRS.forEach((dir8, d) => {
+      for (let f = 0; f < ad.frames; f++) {
+        // An anim the atlas lacks shows the idle frames.
+        const r = rows?.[d]?.[f] ?? data.frames.idle![d]![f % data.frames.idle![d]!.length]!;
+        const [x, y, w, h, ox, oy] = r as [number, number, number, number, number, number];
+        textures.set(
+          textureName(def.key, anim, dir8, f),
+          trimmedSubTexture(sheet, { x, y, w, h, ox, oy }, def.frameW, def.frameH, def.anchorX, def.anchorY),
+        );
+      }
+    });
+  }
+  if (data.portrait) {
+    const [x, y, w, h] = data.portrait as [number, number, number, number];
+    textures.set(`${def.key}_portrait`, subTexture(sheet, x, y, w, h, 0, 0));
+  }
+  return true;
+}
+
 async function loadCharacterSheet(def: CharacterDef): Promise<boolean> {
+  if (def.atlas) return loadCharacterAtlas(def);
   const path = def.sheet!;
   const sheet = await tryLoadTexture(path);
   if (!sheet) {

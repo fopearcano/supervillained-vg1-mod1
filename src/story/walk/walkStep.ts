@@ -50,6 +50,8 @@ export interface Pickup {
   sprite?: SpriteKey;
   /** The sprite bobs like a token instead of lying still (the errands' things: easier to spot). */
   bob?: boolean;
+  /** Seen close up when picked up (a detail drawing, with the name: ui/story/showcase.ts). */
+  detail?: SpriteKey;
 }
 
 export interface PaceDef {
@@ -438,6 +440,7 @@ class WalkStep implements Step {
       ctx.game.audio.play(d.kind === 'marvel' ? 'star' : d.kind === 'coin' ? 'coin' : 'treat');
       if (d.effects) ctx.apply(d.effects);
       if (d.label) ctx.say(d.label, { x: e.gx, y: e.gy }, d.kind === 'marvel' ? C.yellow : C.cyan);
+      if (d.detail) ctx.showcase.show(d.detail, d.label ?? '');
       const s = gridToScreen(e.gx, e.gy);
       ctx.particles.burst(s.x, s.y - 10, { count: 10, textures: ['sparkle', 'pixel'], colors: [0xffffff, 0xffe23a, 0x5ac8ff], speed: [30, 70], life: [0.4, 0.8], drag: 3 });
       this.def.onPickup?.(ctx, d, w);

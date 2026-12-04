@@ -209,7 +209,9 @@ export class BridgeView extends Container {
       this.crosser.position.set(Math.round(bx + (tx - bx) * k), Math.round(by + (ty - by) * k));
       const frames = CHARACTERS.knight.anims.walk?.frames ?? 1;
       this.crosser.texture = textures.get(textureName('knight', 'walk', 'N', Math.floor(s.t * 8) % frames));
-      this.crosser.scale.set(1 - 0.35 * k);
+      // A man of the 120 px cast goes over at the 40 px men's size: the bridge, the tower's opening
+      // and the axe-man are drawn for them.
+      this.crosser.scale.set((1 - 0.35 * k) * Math.min(1, 40 / CHARACTERS.knight.frameW));
     }
     this.drawBar(s, L);
   }

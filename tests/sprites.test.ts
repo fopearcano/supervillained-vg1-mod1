@@ -2,7 +2,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { animationDuration, animationFrame } from '../src/core/assets/animationTiming';
-import { CHARACTERS, RUN_ICON, SHEET_DIRS, type AnimName, type CharacterDef } from '../src/core/assets/manifest';
+import { CHARACTERS, PLUNDER_KEYS, RUN_ICON, SHEET_DIRS, SPRITES, type AnimName, type CharacterDef } from '../src/core/assets/manifest';
+import { HUMAN_CAST_KEYS } from '../src/core/assets/nativeCast';
 
 /** Width and height from a PNG's IHDR. */
 function pngSize(path: string): { w: number; h: number } {
@@ -20,9 +21,7 @@ describe('sprite sheets match the manifest layout', () => {
       [
         'bagnaskiz', 'bagnaskizMarshal', 'bagnaskizEmperor', 'confusione', 'jack',
         'sbrimbrulon', 'sbrimbrulonKnight', 'watson', 'zampano', 'zampanoCross', 'zampanoKnight',
-        'santina', 'professor', 'doge', 'niketas', 'fulk', 'clerk', 'abbot', 'envoy',
-        'bishop', 'cook', 'sailmaker', 'prince', 'householdWoman', 'knight', 'pilgrim',
-        'venetian', 'greek', 'varangian', 'marquis',
+        'santina', 'professor', 'doge', 'niketas', 'abbot', 'varangian', 'marquis',
         'jackKnight', 'watsonKnight', 'santinaKnight', 'confusioneKnight',
         'gomona', 'menomale',
       ].sort(),
@@ -42,6 +41,55 @@ describe('sprite sheets match the manifest layout', () => {
         expect(s.w, `${d.key} ${anim}`).toBe(d.anims[anim as AnimName]!.frames * d.frameW);
       }
     }
+  });
+
+  it('the 120 px men are packed atlases (scripts/pack_cast_atlas.py), every frame inside its image and its cell', () => {
+    const packed = defs.filter((d) => d.atlas).map((d) => d.key).sort();
+    expect(packed).toEqual([...HUMAN_CAST_KEYS].sort());
+    expect(packed).toEqual(
+      ['bishop', 'clerk', 'cook', 'envoy', 'fulk', 'greek', 'householdWoman', 'knight', 'pilgrim', 'prince', 'sailmaker', 'venetian'],
+    );
+    for (const d of defs.filter((c) => c.atlas)) {
+      expect(d.sheet, d.key).toBeUndefined();
+      expect(d.atlas, d.key).toBe(`sprites/cast/${d.key}.json`);
+      expect([d.frameW, d.frameH, d.anchorX, d.anchorY], d.key).toEqual([120, 120, 60, 108]);
+      const a = JSON.parse(readFileSync(join('public', d.atlas!), 'utf8')) as {
+        key: string; image: string; cell: number[]; anchor: number[];
+        clips: Record<string, number>; frames: Record<string, number[][][]>; portrait?: number[];
+      };
+      expect(a.key).toBe(d.key);
+      expect(a.cell).toEqual([d.frameW, d.frameH]);
+      expect(a.anchor).toEqual([d.anchorX, d.anchorY]);
+      const img = pngSize(`sprites/cast/${a.image}`);
+      expect(Math.max(img.w, img.h), d.key).toBeLessThanOrEqual(2048);
+      // Every clip the game plays, eight directions, the manifest's frame count.
+      expect(Object.keys(a.frames).sort(), d.key).toEqual((Object.keys(d.anims) as AnimName[]).sort());
+      for (const [anim, rows] of Object.entries(a.frames)) {
+        expect(rows.length, `${d.key} ${anim}`).toBe(SHEET_DIRS.length);
+        expect(a.clips[anim], `${d.key} ${anim}`).toBe(d.anims[anim as AnimName]!.frames);
+        for (const row of rows) {
+          expect(row.length, `${d.key} ${anim}`).toBe(d.anims[anim as AnimName]!.frames);
+          for (const [x, y, w, h, ox, oy] of row as Array<[number, number, number, number, number, number]>) {
+            expect(w > 0 && h > 0 && x >= 0 && y >= 0, `${d.key} ${anim}`).toBe(true);
+            expect(x + w <= img.w && y + h <= img.h, `${d.key} ${anim}: in the image`).toBe(true);
+            expect(ox >= 0 && oy >= 0 && ox + w <= d.frameW && oy + h <= d.frameH, `${d.key} ${anim}: in the cell`).toBe(true);
+          }
+        }
+      }
+      const [px, py, pw, ph] = a.portrait!;
+      expect([pw, ph], d.key).toEqual([40, 40]);
+      expect(px! + pw! <= img.w && py! + ph! <= img.h, d.key).toBe(true);
+    }
+  });
+
+  it('the plunder of 1204 (7.9): a world sprite and its close-up for each of the six objects', () => {
+    for (const key of PLUNDER_KEYS) {
+      const def = SPRITES[key];
+      const size = pngSize(def.file!);
+      expect(size.w % def.w, key).toBe(0);
+      expect(size.h, key).toBe(def.h);
+    }
+    expect(PLUNDER_KEYS.filter((k) => k.endsWith('Detail'))).toHaveLength(6);
   });
 
   it('the RUN icon exists', () => {

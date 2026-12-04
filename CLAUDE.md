@@ -126,6 +126,8 @@ the mini-game controllers and `ButtonPicker` are plain classes holding a `root`.
 - `core/assets/` — `index.ts` (texture registry + atlas packer), `manifest.ts` (all sprites: sizes,
   anchors, anims, delivered `sheet`/`animSheets`; `PLAYABLE_CHARACTER_KEYS`, `costumeFor`,
   `ARMOURED_SKINS`), `build.ts` (load the delivered PNGs or generate placeholders),
+  `nativeCast.ts` (the twelve 120 px men, packed atlases `public/sprites/cast/<key>.json` + `.png` made by
+  `scripts/pack_cast_atlas.py`, `CharacterDef.atlas`; the blind Doge's 40 px sheets),
   `environment.ts` (the Color Ink environment atlases in `public/environment-ink/`, procedural
   fallback; the vibrant bank `public/environment-ink-vibrant/` on trial, switched by OPTIONS > ART),
   `environmentLandmarks.ts` (palette-aware, non-solid two-piece exit thresholds),
@@ -177,7 +179,8 @@ the mini-game controllers and `ButtonPicker` are plain classes holding a `root`.
   walk's goal pointer, arrow + goal name), `touch/` (`touchControls.ts`: the action
   button's modes, the switcher, gesture hints, left-hand mirror), `effects/` (`discoLights.ts` the
   title's lights on the music's beat, `shout.ts` the NOW!, `screenOverlay.ts`, `visorOverlay.ts`),
-  `story/` (`speakers.ts`, `dialogueBox.ts` + choice wheel, `cardLayer.ts`, `storyHud.ts`),
+  `story/` (`speakers.ts`, `dialogueBox.ts` + choice wheel, `cardLayer.ts`, `storyHud.ts`, `showcase.ts`: a
+  picked-up treasure shown close up over the walk, `Pickup.detail`),
   `minigames/` (the mini-game views), `screens/` (one file per scene: title/, options, controls,
   pause, briefing, level end, game over, confirm, goodbye, couch, glossary (+ `glossaryEntries.ts`:
   its pages and pure layout), the "You've been supervillained" snap, the sprite viewer; `story/`: the

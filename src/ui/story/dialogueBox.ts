@@ -138,6 +138,11 @@ export class DialogueBox extends Container {
     return isLandscape(this.w, this.h);
   }
 
+  /** The box's top edge while a line shows (what must stay clear above it), or null. */
+  get openTop(): number | null {
+    return this.root.visible ? this.boxTop() : null;
+  }
+
   private boxTop(): number {
     if (this.sideways) return this.h - SIDEWAYS_DIALOGUE.BOTTOM - this.boxH;
     return this.h - STORY.DIALOGUE_BOX.BOTTOM - this.boxH;
@@ -198,12 +203,17 @@ export class DialogueBox extends Container {
       const who = this.portraitFor(sp.portrait);
       // Speakers who are not on stage may not have their sprites generated yet.
       const key = textureName(who, 'idle', 'S', 0);
+      // A man three times the dog's height shows his face (his atlas's 40 x 40 crop), not his figure.
+      const face = `${who}_portrait`;
       const token = ++this.portraitToken;
       this.portrait.scale.set(1);
-      this.portrait.texture = textures.has(key) ? textures.get(key) : Texture.EMPTY;
+      const setFace = () => {
+        this.portrait.texture = textures.has(face) ? textures.get(face) : textures.has(key) ? textures.get(key) : Texture.EMPTY;
+      };
+      setFace();
       if (!textures.has(key))
         void ensureCharacters([who]).then(() => {
-          if (token === this.portraitToken && textures.has(key)) this.portrait.texture = textures.get(key);
+          if (token === this.portraitToken) setFace();
         });
     } else {
       this.portrait.texture = textures.get(spriteName('sparkle'));

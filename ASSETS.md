@@ -26,12 +26,13 @@ Two deliveries uploaded to main together:
 
 All runtime cells are **40 × 40 RGBA**, ground anchor **(20, 36)**, rows `N NE E SE S SW W NW`.
 
-Dedicated NPC sheets (`pixel-cast/<key>.png`, 160 × 1600): `doge`,
-`niketas`, `fulk`, `clerk`, `abbot`, `envoy`, `bishop`, `cook`, `sailmaker`, `prince`,
-`householdWoman`, `knight`, `pilgrim`, `venetian`, `greek`, `bagnaskizMarshal` (the French
-marshal), `varangian` and `marquis` (Jack, Watson, Santina and Confusione had pixel-cast sheets
-too, now replaced by their animation deliveries and archived in `art-archive/pixel-cast-replaced/`,
-like the pixel-cast `professor` and his 24 × 24 face, replaced by his own delivery below). Layout: **idle 2,
+Dedicated NPC sheets (`pixel-cast/<key>.png`, 160 × 1600): `niketas`, `abbot`,
+`bagnaskizMarshal` (the French marshal), `varangian` and `marquis`. Jack, Watson, Santina and
+Confusione had pixel-cast sheets too, now replaced by their animation deliveries and archived in
+`art-archive/pixel-cast-replaced/`, like the pixel-cast `professor` and his 24 × 24 face (his own
+delivery below), the twelve men of "The human cast" below (`fulk`, `clerk`, `envoy`, `bishop`,
+`cook`, `sailmaker`, `prince`, `householdWoman`, `knight`, `pilgrim`, `venetian`, `greek`) and
+the `doge` (his own 40 px delivery, below). Layout: **idle 2,
 walk 4, run 4, bark/gesture 2, hurt/recover 2**; running reuses the walk poses at 13 fps. On the
 human cast the `bark` slot is a speaking or working gesture: `say()` and `ask()` play it once
 when that character is on stage and idle (`story/dialogueGestures.ts`); walking, following and
@@ -85,7 +86,68 @@ the other dog, in his own costumes (Zampanò's knight becomes `sbrimbrulonKnight
 **Reference portraits**: `assets/main-characters-id-images/` holds the main characters' ID images
 (front and rear, plain and armoured) the deliveries were drawn from. Not bundled.
 
-## Earlier delivered art
+## The human cast (120 px) and the blind Doge
+
+Twelve deliveries `zips/<Name>_Native_120px_Animations*.zip` (some in two parts), each one man
+or woman of the story in eight real directions, eight clips (idle, walk, run, talk, hurt, seated
+idle, eat, drink), frames **120 × 120**, feet at **(60, 108)**: three times the dog, like the
+Professor. Key ← pack: `bishop` ← Bishop, `cook` ← Camp_Cook, `greek` ← Constantinople_Bread_Seller
+(the city's face: 7.9's family, the streets), `householdWoman` ← Household_Woman, `envoy` ←
+Sly_Envoy, `venetian` ← Venetian_Cloth_Merchant, `sailmaker` ← Venetian_Sailmaker, `knight` ←
+Weary_Knight, `prince` ← Young_Alexios_IV, `pilgrim` ← Hopeful_Pilgrim, `clerk` ← Nervous_Clerk,
+`fulk` ← Fulk_of_Neuilly. The entry is `src/core/assets/nativeCast.ts` (`HUMAN_CAST`): each
+pack's authored holds (animations.json) and measured body box (its `suggested_body`), a man's
+step (radius 0.45), the big shadow, the fade when Zampanò is behind him.
+
+The game plays five clips: idle, walk, run, **talk as the `bark` slot** (the dialogue gesture and
+a foe's wind-up) and hurt; the seated, eating and drinking clips stay in the zips (a registered
+`sit` would sit a crowd down after three idle seconds). The packs' installers and patches were
+not run. Their sheets (16.6 MB decoded each) are **packed** by `scripts/pack_cast_atlas.py`
+into one atlas per character, frames trimmed to their opaque pixels, identical frames stored
+once, with the pack's 40 × 40 dialogue face: `public/sprites/cast/<key>.png` (1024 or 2048 wide,
+at most 2048 high) + `<key>.json` (`frames[clip][dir][frame] = [x, y, w, h, ox, oy]`: the piece
+in the atlas and where it sat in the 120 × 120 cell; directions `N NE E SE S SW W NW`;
+`portrait`: the face). The game builds trimmed textures from them (`CharacterDef.atlas`,
+`loadCharacterAtlas` in `core/assets/build.ts`), so every frame stands where the delivered sheet
+put it; the dialogue box shows `<key>_portrait`. To re-pack one (both parts of the zip extracted
+into one new, empty directory; read-only on it):
+
+```bash
+python3 -I scripts/pack_cast_atlas.py --pack <dir>/<x>_game_native --key knight
+```
+
+(`--crop x,y,w,h` gives the face when a pack's animations.json has none). Mounted in 7.3, a man
+rides a horse three times the size (`Steed` factor `STORY.RIDE.MAN_STEED`), his legs hidden under the
+saddle (`MAN_HIP`, `MAN_THIGH`); the flying bridge's crosser goes over at half size (the bridge is
+drawn for 40 px men); the tug's caption goes under the board when the friend is the prince.
+
+**The blind Doge** (`Blind_Doge_Dandolo_Native_40px_Animations.zip`) stays a hound at the dogs'
+scale: his 40 × 40 sheets as delivered, `public/sprites/blind-doge/doge_{idle,walk,run,bark,hurt}.png`
+(320 × 320, hurt 160 × 320), anchor (20, 36), with his authored holds (`DOGE_CHARACTER`).
+
+**Not installed**: `Wild_Haired_Professor` (an alternate look for the Professor; the game keeps
+Alex Bearder's delivery above).
+
+## The plunder of 1204 (7.9)
+
+`Constantinople_1204_Objects.zip`: six treasures of the sack, each a world sprite
+(`public/sprites/plunder/world/`) and a close-up (`public/sprites/plunder/detail/`), as delivered:
+
+| key (world / close-up) | world | close-up | file |
+|---|---:|---:|---|
+| `enamel` / `enamelDetail` | 12 × 12 | 96 × 96 | `archangel_michael_enamel.png` |
+| `diskos` / `diskosDetail` | 12 × 12 | 96 × 96 | `halberstadt_diskos.png` |
+| `staurotheke` / `staurothekeDetail` | 12 × 12 | 96 × 96 | `limburg_staurotheke.png` |
+| `samite` / `samiteDetail` | 12 × 12 | 96 × 96 | `samite_silk.png` |
+| `tetrarchs` / `tetrarchsDetail` | 44 × 36 | 128 × 96 | `four_tetrarchs.png` |
+| `bronzeHorses` / `bronzeHorsesDetail` | 64 × 48 | 128 × 96 | `hippodrome_horses.png` |
+
+The four small ones lie in the burned quarter's ashes (7.9's errand, in place of the relics); picked
+up, each shows its close-up for a moment over the walk, without stopping it (`ui/story/showcase.ts`,
+`Pickup.detail`, timing `STORY.SHOWCASE`). The horses and the Tetrarchs stand by the common pile,
+too big for a sack, and are shown close up there. `PLUNDER_KEYS` in the manifest; a gilt box is
+the drawn fallback (`placeholders/storyArt.ts`).
+
 ## Earlier delivered art
 
 The game ships only the latest delivered art (in `public/sprites/`): the armoured Zampanò
@@ -112,7 +174,7 @@ whose timing modules (`gomonaAnimationTiming.ts`, `menomaleAnimationTiming.ts`, 
 | `zampanoKnight.png`, `zampanoKnight-tired.png` | 320 × 3520, 80 × 320 | the knight (conical helm, shoulder plates, mail coat, red cross on the back), from 2.5: the same 11 animations + tired as plain Zampanò (armoured animations) |
 | `bagnaskiz.png`, `bagnaskiz-tired.png` | 320 × 3520, 80 × 320 | fawn pug, black ears, yellow eyes: twelve actions in eight directions (Bagnaskiz 8-directions; update 1's 160 × 1600 sheet is archived) |
 | `bagnaskizArmoured.png`, `bagnaskizArmoured-tired.png` | 320 × 3520, 80 × 320 | Bagnaskiz in Byzantine armour, the emperors' face (`bagnaskizEmperor`) |
-| `pixel-cast/*.png` | 160 × 1600 | the pixel cast above (its Jack, Watson, Santina, Confusione and Professor are archived in `art-archive/pixel-cast-replaced/`, replaced by their animation deliveries) |
+| `pixel-cast/*.png` | 160 × 1600 | the pixel cast above (its Jack, Watson, Santina, Confusione, Professor, Doge and twelve men are archived in `art-archive/pixel-cast-replaced/`, replaced by their animation deliveries) |
 | `professor/professor_idle.png`, `_talk`, `_hurt`; `_walk`, `_run` | 240 × 960; 480 × 960 | the Professor, Alex Bearder: eight directions, 120 × 120 frames, feet at (60, 108) (`Barbero_8_Directions_3x.zip`) |
 | `professor/professorFace.png` | 40 × 40 | his dialogue face, cut from his front idle frame |
 | `dogBed.png` | 40 × 24 | Zampanò's purple dog bed under the desk (1.5, 8.2), from the owner's picture |
@@ -233,7 +295,8 @@ three pitches (`greenZoneAudio.ts`). Recorded whispered lines, if ever wanted, w
 
 They are generated on first use, so a replacement sheet is loaded the same way (`sheet:` in the
 manifest). Preview any of them with `?debug=sprites&char=<key>`. Dialogue portraits use frame
-`idle_S_0`; the Professor's portrait is the single sprite `professorFace`.
+`idle_S_0`; the Professor's portrait is the single sprite `professorFace`, the 120 px men's the
+face packed in their atlas (`<key>_portrait`).
 
 Non-animal figures are single sprites: `fortune`, `falcon`, `stag`. (The Professor was one, `legs`,
 his trousers seen by the dog, until his own animations came: he is a character now.)

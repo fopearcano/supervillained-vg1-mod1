@@ -1,5 +1,5 @@
-import { Sprite } from 'pixi.js';
-import { COMBAT } from '../config';
+import { Graphics, Sprite } from 'pixi.js';
+import { COMBAT, STORY } from '../config';
 import type { Foe } from '../systems/combat';
 import { textures } from '../core/assets';
 import { CHARACTERS, spriteName, type AnimName, type CharacterKey } from '../core/assets/manifest';
@@ -75,6 +75,8 @@ export class Actor extends Entity {
   private readonly footShadow: Sprite;
   /** The horse he rides (7.3), drawn under him; null on foot. */
   private steed: Steed | null = null;
+  /** A mounted man's mask: what of him shows above the saddle. */
+  private riderMask: Graphics | null = null;
   /** His box on foot, kept while he rides. */
   private footBox: Entity['cullBox'] | null = null;
 
@@ -119,14 +121,28 @@ export class Actor extends Entity {
     this.setPosition(gx, gy);
   }
 
-  /** Puts him on a horse in these colours (7.3): it canters under him; he sits in the saddle. */
+  /**
+   * Puts him on a horse in these colours (7.3): it canters under him; he sits in the saddle. A man
+   * three times the dog's height (CharacterDef.body) rides a horse his size, his legs hidden by
+   * its flank (only his body above the saddle shows).
+   */
   mount(scheme: SteedScheme): void {
     if (this.steed || !this.animator) return;
-    this.steed = new Steed(scheme);
+    const man = CHARACTERS[this.animator.key].body !== undefined;
+    const R = STORY.RIDE;
+    this.steed = new Steed(scheme, man ? R.MAN_STEED : 1);
     this.addChildAt(this.steed, this.getChildIndex(this.footShadow) + 1);
     this.footShadow.visible = false;
     this.footBox = this.cullBox;
-    this.cullBox = { x: -26, y: -62, w: 52, h: 66 };
+    this.cullBox = man
+      ? { x: -26 * R.MAN_STEED, y: -150, w: 52 * R.MAN_STEED, h: 154 }
+      : { x: -26, y: -62, w: 52, h: 66 };
+    if (man) {
+      // Everything of him above the saddle line (it moves with the saddle: seat()).
+      this.riderMask = new Graphics().rect(-80, -240, 160, 240).fill(0xffffff);
+      this.addChild(this.riderMask);
+      this.sprite.mask = this.riderMask;
+    }
     // An idle rider placed by a script faces where his behaviour says (it is applied only later).
     const b = this.behavior;
     if (b.kind === 'idle' && b.face && b.face !== 'player') this.face(b.face);
@@ -139,6 +155,11 @@ export class Actor extends Entity {
     if (!this.steed) return;
     this.steed.destroy({ children: true });
     this.steed = null;
+    if (this.riderMask) {
+      this.sprite.mask = null;
+      this.riderMask.destroy();
+      this.riderMask = null;
+    }
     this.footShadow.visible = true;
     if (this.footBox) this.cullBox = this.footBox;
     this.sprite.position.set(0, 0);
@@ -152,7 +173,11 @@ export class Actor extends Entity {
   private seat(): void {
     if (!this.steed || !this.animator) return;
     const s = this.steed.saddle;
-    this.sprite.position.set(s.x, s.y);
+    if (this.riderMask) {
+      // A man: his hips on the saddle, cut a few px below it.
+      this.sprite.position.set(s.x, s.y + STORY.RIDE.MAN_HIP);
+      this.riderMask.position.set(0, s.y + STORY.RIDE.MAN_THIGH);
+    } else this.sprite.position.set(s.x, s.y);
   }
 
   face(d: Dir8): void {

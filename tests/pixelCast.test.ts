@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CHARACTERS, PLAYABLE_CHARACTER_KEYS, SPRITES, type CharacterKey } from '../src/core/assets/manifest';
+import { HUMAN_CAST_KEYS } from '../src/core/assets/nativeCast';
 import { CAST_SPECS } from '../src/core/assets/placeholders/cast';
 import { SPEAKERS } from '../src/ui/story/speakers';
 
@@ -9,7 +10,9 @@ describe('dedicated campaign cast', () => {
     const portraits = roles.map((role) => SPEAKERS[role]!.portrait);
     expect(new Set(portraits).size).toBe(roles.length);
     for (const key of portraits as CharacterKey[]) {
-      expect(CHARACTERS[key].sheet).toBe(`sprites/pixel-cast/${key}.png`);
+      // The delivered 120 px men are packed atlases (sprites/cast); the abbot and Niketas are still pixel-cast.
+      if (HUMAN_CAST_KEYS.includes(key)) expect(CHARACTERS[key].atlas).toBe(`sprites/cast/${key}.json`);
+      else expect(CHARACTERS[key].sheet).toBe(`sprites/pixel-cast/${key}.png`);
     }
     expect(SPEAKERS.niketas!.portrait).not.toBe(SPEAKERS.greek!.portrait);
     expect(SPEAKERS.householdWoman!.portrait).not.toBe(SPEAKERS.lady!.portrait);

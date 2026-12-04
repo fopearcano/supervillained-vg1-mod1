@@ -24,6 +24,11 @@ Kept here for reference, outside `public/`, so it is not bundled.
   idle 2, walk 4, run 4, bark 2, hurt 2), replaced by their animation deliveries (the twelve
   actions, plain and armoured); and its Professor (`professor.png`, a 40 × 40 figure, with his
   24 × 24 `professorFace.png`), replaced by his eight-direction delivery (`Barbero_8_Directions_3x.zip`:
-  a man three times the dog's height) and the face cut from it.
+  a man three times the dog's height) and the face cut from it. Then the pixel cast's twelve
+  humans with native deliveries (`bishop`, `cook`, `greek`, `householdWoman`, `envoy`, `venetian`,
+  `sailmaker`, `knight`, `prince`, `pilgrim`, `clerk`, `fulk`), replaced by their 120 px
+  animations (the `*_Native_120px_Animations*.zip` in `zips/`, packed into
+  `public/sprites/cast/`), and its Doge (`doge.png`), replaced by the Blind Doge's 40 px
+  animations (`Blind_Doge_Dandolo_Native_40px_Animations.zip`, `public/sprites/blind-doge/`).
 - `branding/` — `app-icon.png`, the first 1024 × 1024 app icon (the blue shape on white),
   replaced by the owner's purple logo (`branding/app-icon-source.png`, see `ASSETS.md`).

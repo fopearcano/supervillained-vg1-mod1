@@ -249,8 +249,18 @@ export const STORY = {
    * his canter); TURN px/s across the screen turns it to that side; its shadow is the big
    * shadow stretched SHADOW_SCALE times. Ridden, Zampanò gathers speed at ACCEL and sheds it at
    * DECEL (a horse, not a dog: PLAYER.ACCEL 16, DECEL 20), and running spends no energy.
+   * A man (the 120 px cast) rides a horse drawn MAN_STEED times as big; he sits MAN_HIP px above
+   * his feet on the saddle, and only MAN_THIGH px of him below the saddle line show.
    */
-  RIDE: { STRIDE: 0.45, STILL: 0.15, STAND: 0.2, TURN: 2, SHADOW_SCALE: 1.5, ACCEL: 2.6, DECEL: 3.2 },
+  RIDE: { STRIDE: 0.45, STILL: 0.15, STAND: 0.2, TURN: 2, SHADOW_SCALE: 1.5, ACCEL: 2.6, DECEL: 3.2, MAN_STEED: 3, MAN_HIP: 42, MAN_THIGH: 4 },
+  /**
+   * A thing seen close up over a walk (ui/story/showcase.ts: the plunder of 7.9): shown SECONDS
+   * after a pickup (or held through a line), fading in and out over FADE s, PAD px inside its
+   * frame and above the dialogue box; upright its top is TOP px down (under the HUD's title),
+   * sideways it keeps MARGIN px from the edge it stands at: the one away from Zampanò, or, when he
+   * is within MIDDLE px of the middle, the one away from the action button.
+   */
+  SHOWCASE: { SECONDS: 2.6, FADE: 0.25, PAD: 4, TOP: 66, MARGIN: 6, MIDDLE: 24 },
   /** 7.4: how thick the smoke gets on the sightseeing route (0..1). */
   SMOKE: 0.82,
   /**

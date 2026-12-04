@@ -1,4 +1,5 @@
 import { STORY } from '../../config';
+import { CHARACTERS } from '../../core/assets/manifest';
 import type { Actor, Point, Who } from '../../entities/actor';
 import { PropEntity } from '../../entities/prop';
 import {
@@ -53,8 +54,12 @@ interface Runner {
   sack: Sack | null;
 }
 
-/** How high over a runner's feet his sack rides (px), and the heap's spacing at a post (tiles). */
+/**
+ * How high over a runner's feet his sack rides (px): on a dog's back, on a man's head (that far
+ * under the top of his body box, hat and all: the 120 px cast); and the heap's spacing at a post (tiles).
+ */
 const HEAD_Z = 24;
+const MAN_HEAD = 22;
 const HEAP = [
   { x: 0.55, y: 0.25 },
   { x: 0.25, y: 0.6 },
@@ -69,13 +74,16 @@ const HEAP = [
 class HeadSack extends PropEntity {
   constructor(private readonly runner: Actor) {
     super('sack', 0, runner.gx + 0.02, runner.gy + 0.02, null, false);
-    this.z = HEAD_Z;
+    const body = runner.animator ? CHARACTERS[runner.animator.key].body : undefined;
+    this.z = body ? -body.box.y - MAN_HEAD : HEAD_Z;
     this.depthBias = 0.6;
   }
 
   override update(): void {
     this.gx = this.runner.gx + 0.02;
     this.gy = this.runner.gy + 0.02;
+    // A man runner fades when Zampanò is behind him (the cast's dogs never do): his sack with him.
+    this.fade = this.runner.fade;
   }
 }
 

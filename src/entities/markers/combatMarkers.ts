@@ -168,13 +168,13 @@ export class FightMarks extends Container {
     g.rect(x - 4, y - 4, 8, 1.5).fill({ color: 0xffffff });
   }
 
-  /** HP pips over the head of the foe at screen point `s`. */
-  drawPips(s: Vec2, f: Foe): void {
+  /** HP pips over the head of the foe at screen point `s`; `top`: his head's height over his feet (px). */
+  drawPips(s: Vec2, f: Foe, top = 32): void {
     const g = this.g;
     for (let k = 0; k < Math.ceil(f.maxHp); k++) {
       const left = f.hp - k;
       const color = left >= 1 ? 0xff4a4a : left > 0 ? 0xff9a6a : 0x3a2a2a;
-      g.rect(Math.round(s.x - Math.ceil(f.maxHp) * 2.5 + k * 5), Math.round(s.y - 40), 4, 2).fill({ color });
+      g.rect(Math.round(s.x - Math.ceil(f.maxHp) * 2.5 + k * 5), Math.round(s.y - Math.max(40, top + 8)), 4, 2).fill({ color });
     }
   }
 

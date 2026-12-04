@@ -2724,3 +2724,56 @@ saved but the meters (`STORY_VERSION` stays 3). The bullying of the dream comes 
 - **Checked**: level 7 played whole at KNIGHT (skill 0.7 and 0.4), CRUSADER and SQUIRE: every
   sub-level won, the bridge won every time, 6 or 7 of the 8 sacks declared (the oath kept), and
   the level's action time from 257 s to 270-280 s.
+
+## The human cast at 120 px, the blind Doge and the plunder of 1204 (the owner)
+
+The owner uploaded native animation packs for twelve of the story's men and women and for the
+blind Doge, and `Constantinople_1204_Objects.zip`, to be used as the plunder of Constantinople.
+
+- **Twelve humans at three times the dog** (`core/assets/nativeCast.ts`, ASSETS.md "The human
+  cast"): bishop, cook, the bread seller as `greek`, the household woman, the envoy, the Venetian
+  cloth merchant as `venetian`, the sailmaker, the weary knight as `knight`, the young Alexios IV
+  as `prince`, the pilgrim, the clerk and Fulk. They replace their 40 px pixel-cast sheets
+  (archived), like the Professor before them; the remaining pixel-cast humans (Niketas, the abbot,
+  the varangians, the marquis, the marshal) keep 40 px until they get deliveries of their own.
+  Mixed scales are accepted: the dogs are the dream's knights, the men are men.
+- **Packed atlases, not the delivered sheets.** Each delivered set of five clips decodes to
+  16.6 MB of texture (four 960 × 960 sheets and one 480 × 960); twelve of them would be about 200 MB on a phone.
+  `scripts/pack_cast_atlas.py` trims and deduplicates the frames into one atlas per character
+  (about 7 MB decoded), and the game builds PIXI trimmed textures (`orig` the 120 × 120 cell,
+  `trim` the piece), so the anchor and every frame's place are the delivered ones. Only five clips
+  are packed: the game has no use yet for sitting, eating and drinking men (a registered `sit`
+  would sit a crowd down after three seconds still). The packs' installers and patches were not
+  run; the one change of theirs adopted is the prince's: the tug's caption goes under the board
+  when the friend is a 120 px man.
+- **Loaded at boot, side by side.** Like every character with a delivered sheet, the twelve are
+  loaded before the title (36 MB of PNG, about 85 MB decoded, resident for the session): a stage
+  builds its actors synchronously, and loading them later, before a scene, would make the stepped
+  playtest and the locks depend on load timing. The boot now loads all the sheets and atlases at
+  once instead of one after another. If the memory proves too much on a phone, the way out is to
+  load a level's men while its level card shows (docs/BACKLOG.md).
+- **The bread seller is the city's face** (`greek`): she stays in the streets and in 7.9's family.
+  7.3's Greek riders, who were `greek` on horseback, are now `varangian` (the emperor's guard: a
+  woman with a basket does not ride at the crusaders).
+- **Mounted men** (7.3: Saint-Pol, the Count of Flanders, his knights): a 120 px man rides a horse
+  three times the size (`STORY.RIDE.MAN_STEED`), his hips on the saddle (`MAN_HIP`) with a mask hiding his
+  legs under the saddle (`MAN_THIGH`); the dogs keep their horse.
+- **The flying bridge** (7.7): its crosser is the knight; he goes over at half size, the bridge and
+  the tower being drawn for 40 px men. **The sacks** (7.9): a man's sack rides on his head
+  ("a sack over their heads": near the top of his body box), a dog's on his back as before.
+- **The blind Doge** stays a hound at the dogs' scale (his delivery is 40 px): his sheets as
+  delivered, with their holds.
+- **Not installed: the Wild-Haired Professor** pack, an alternate look: the game keeps Alex
+  Bearder, the owner's Professor.
+- **The plunder of 1204** (7.9; ADAPTATION, docs/STORY.md): the four small treasures (an enamel of
+  the Archangel Michael, a silver paten, a reliquary of the Cross, a bolt of samite) lie in the
+  burned quarter's ashes where the relics lay, in the same places and numbers (the errand's seed
+  draws them one by one: split by kind, they fall where the relics fell). Picked up, each is shown
+  close up for a moment over the walk, which goes on (`ui/story/showcase.ts`; `Pickup.detail`,
+  `ErrandThing.detail`; `STORY.SHOWCASE`). The bronze horses and the porphyry Tetrarchs stand by
+  the common pile with a Venetian, too big for a sack: after the pile's card each is shown close
+  up while he claims them for Venice, and the Professor says where they are today (the horses and
+  the Tetrarchs at San Marco, a reliquary of the Cross at Limburg, a paten at Halberstadt): facts
+  only, no quotation.
+- **The landmarks zip** (`Supervillained_Mod1_Semantic_Exit_Landmarks_Implementation`) was already
+  in the game (procedural thresholds; it carries no art files).

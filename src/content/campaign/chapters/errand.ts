@@ -31,6 +31,8 @@ export interface ErrandThing {
   effects?: Effects;
   /** 'coin' rings like a coin; the default ('relic') like a treat. */
   kind?: Pickup['kind'];
+  /** Seen close up when picked up (its detail drawing: the plunder of 7.9). */
+  detail?: SpriteKey;
 }
 
 export interface ErrandFoe {
@@ -130,7 +132,14 @@ export function errandPickups(ctx: StoryScene, def: ErrandDef): Pickup[] {
   const out: Pickup[] = [];
   const whole: Rect = { x: 0, y: 0, w: map.width, h: map.height };
   for (const t of def.things) {
-    const base: Omit<Pickup, 'at'> = { kind: t.kind ?? 'relic', label: t.label, sprite: t.sprite, bob: true, ...(t.effects ? { effects: t.effects } : {}) };
+    const base: Omit<Pickup, 'at'> = {
+      kind: t.kind ?? 'relic',
+      label: t.label,
+      sprite: t.sprite,
+      bob: true,
+      ...(t.effects ? { effects: t.effects } : {}),
+      ...(t.detail ? { detail: t.detail } : {}),
+    };
     for (const m of t.at ?? []) {
       const at = ctx.marker(m);
       placed.push(at);

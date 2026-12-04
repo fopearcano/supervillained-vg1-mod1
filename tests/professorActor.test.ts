@@ -44,3 +44,23 @@ describe('the Professor on stage (a figure bigger than the cast: CharacterDef.bo
     expect(prof.facing.x).toBeLessThan(0);
   });
 });
+
+describe('the delivered 120 px men (core/assets/nativeCast.ts)', () => {
+  it.each(['bishop', 'cook', 'greek', 'householdWoman', 'envoy', 'venetian', 'sailmaker', 'knight', 'prince', 'pilgrim', 'clerk', 'fulk'])(
+    '%s stands as a man: his measured box, a man\'s step, fading when Zampanò is behind him',
+    (key) => {
+      const man = new Actor(key, key as 'knight', 0, 0);
+      expect(man.cullBox).toEqual(CHARACTERS[key as 'knight'].body!.box);
+      expect(man.cullBox.h).toBeGreaterThan(97);
+      expect(CHARACTERS[key as 'knight'].body!.radius).toBe(0.45);
+      expect(man.fadeable).toBe(true);
+    },
+  );
+
+  it('the blind Doge stays a hound at the dogs\' scale', () => {
+    const doge = new Actor('doge', 'doge', 0, 0);
+    expect(CHARACTERS.doge.body).toBeUndefined();
+    expect([CHARACTERS.doge.frameW, CHARACTERS.doge.anchorY]).toEqual([40, 36]);
+    expect(doge.fadeable).toBe(false);
+  });
+});
