@@ -192,7 +192,7 @@ export function rowing(): RhythmGame {
     mode: 'single',
     beats: P.BEATS,
     bpm: P.BPM - 8,
-    title: 'INTO THE HARBOR',
+    title: 'INTO THE HARBOUR',
     need: P.NEED,
     cue: 'ROW',
     objective: 'ROW ON THE BEAT',

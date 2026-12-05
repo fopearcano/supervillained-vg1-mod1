@@ -210,7 +210,7 @@ export class TugGame extends MiniGame {
   private readonly view: TugView;
   private pos = 0;
 
-  constructor(o: TugOptions = { objective: 'HOLD CONFUSIONE BACK BY A HIND LEG', label: 'MASH TO HOLD HIM BACK!', friend: 'confusioneKnight' }) {
+  constructor(o: TugOptions = { objective: 'HOLD ALEAUME BACK BY THE FOOT', label: 'MASH TO HOLD HIM BACK!', friend: 'confusioneKnight' }) {
     super();
     this.objective = o.objective;
     this.view = new TugView(o.label, o.friend);
