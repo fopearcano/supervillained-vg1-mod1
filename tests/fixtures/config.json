@@ -873,7 +873,22 @@
    "STEPS": 32,
    "LOOKAHEAD": 0.12,
    "LEAD": 0.06,
-   "INSPECT_RADIUS": 1.6
+   "INSPECT_RADIUS": 1.6,
+   "PERSON_RADIUS": 1.5,
+   "HINT_RADIUS": 2.8,
+   "THING_ANIM": 0.5,
+   "LOWER_RADIUS": 2.6,
+   "ANSWER_DELAY": 0.3,
+   "SHOW_DELAY": 0.7,
+   "KNOCK_GAPS": [
+    0.21,
+    0.29
+   ],
+   "KNOCK_RATES": [
+    1,
+    0.94,
+    1.06
+   ]
   },
   "PILOT": {
    "WALK_MAG": 0.7,

@@ -1,4 +1,4 @@
-import { Container, Graphics, Sprite } from 'pixi.js';
+import { Container, Graphics, Sprite, type Texture } from 'pixi.js';
 import { STORY } from '../../config';
 import { isLandscape } from '../../core/app/display';
 import { textures } from '../../core/assets';
@@ -52,7 +52,12 @@ export class Showcase extends Container {
    * until `hide()` (over a line about it), instead of the pickup's few seconds.
    */
   show(key: SpriteKey, caption: string, opts: { hold?: boolean } = {}): void {
-    this.picture.texture = textures.get(spriteName(key));
+    this.showTexture(textures.get(spriteName(key)), caption, opts);
+  }
+
+  /** The same for a drawing made outside the sprite manifest (the One-Dog Band's close-ups). */
+  showTexture(texture: Texture, caption: string, opts: { hold?: boolean } = {}): void {
+    this.picture.texture = texture;
     this.caption.setText(caption);
     this.t = 0;
     this.hold = opts.hold ?? false;

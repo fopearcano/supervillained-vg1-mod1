@@ -15,12 +15,14 @@ import { Steed, type SteedScheme } from './steed';
  * Zampanò's action states. 'free' = controlled by the player.
  * Some actions keep control (bark, eat), others lock movement for their duration.
  */
-export type ZState = 'free' | 'pee' | 'poop' | 'bark' | 'eat' | 'fetch' | 'hurt' | 'scared' | 'drink' | 'exit';
+export type ZState = 'free' | 'pee' | 'poop' | 'bark' | 'eat' | 'sniff' | 'fetch' | 'hurt' | 'scared' | 'drink' | 'exit';
 
 const LOCKS_MOVEMENT: Record<ZState, boolean> = {
   free: false,
   bark: false,
   eat: false,
+  /** Nose to a thing (the One-Dog Band's finds in the story). */
+  sniff: false,
   pee: true,
   poop: true,
   fetch: true,
@@ -36,6 +38,7 @@ const STATE_ANIM: Partial<Record<ZState, AnimName>> = {
   poop: 'poop',
   bark: 'bark',
   eat: 'eat',
+  sniff: 'sniff',
   fetch: 'fetch',
   hurt: 'hurt',
   scared: 'hurt',
@@ -334,7 +337,7 @@ export class Zampano extends Entity {
     if (stateAnim && this.state !== 'free') {
       anim = stateAnim;
       // Eating/barking while walking keeps the legs moving.
-      if ((this.state === 'eat' || this.state === 'bark') && speed > PLAYER.ACTION_LEGS_SPEED && this.stateTime > PLAYER.ACTION_LEGS_AFTER) anim = this.running ? 'run' : 'walk';
+      if ((this.state === 'eat' || this.state === 'bark' || this.state === 'sniff') && speed > PLAYER.ACTION_LEGS_SPEED && this.stateTime > PLAYER.ACTION_LEGS_AFTER) anim = this.running ? 'run' : 'walk';
     } else if (speed > PLAYER.WALK_SPEED * PLAYER.RUN_ANIM_RATIO) anim = 'run';
     else if (speed > PLAYER.MOVING_SPEED) anim = 'walk';
     // Standing still while out of breath (energy emptied): panting.

@@ -85,6 +85,18 @@ export function strikeRadiator(state: CampaignState): boolean {
   return true;
 }
 
+/**
+ * The radiator's knock (8.2): one strike per entry of `rates` (its pitch), the strikes `gaps`
+ * seconds apart in turn, so the beat is a little uneven. Pure.
+ */
+export function radiatorKnock(rates: readonly number[], gaps: readonly number[]): Array<{ at: number; rate: number }> {
+  let at = 0;
+  return rates.map((rate, k) => {
+    if (k > 0 && gaps.length) at += gaps[(k - 1) % gaps.length]!;
+    return { at, rate };
+  });
+}
+
 /** All six instruments found. */
 export function bandComplete(band: Band): boolean {
   return BAND_IDS.every((id) => band.found.includes(id));

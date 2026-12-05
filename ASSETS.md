@@ -451,6 +451,27 @@ the `'medieval'` track) plays nowhere; its code is kept. Interface sounds (click
 transitions, stars, jingles, game over, the `boom` under the band's big NOW!) stay synthesized in
 `src/core/audio/patches.ts`.
 
+### The One-Dog Band (story only)
+
+Zampanò's One-Dog Band (docs/STORY.md) has its own sounds and drawings, all made in code on first
+use and only in the full game (the Green Zone test edition has no story and ships none of them):
+
+- **Sounds**: `src/core/audio/bandSounds.ts`, handed to the AudioEngine by StoryFlow
+  (`addSounds`). The Echo Bucket is the first woof of `sounds/dog-bark.mp3` made hollow and low
+  once decoded (`bucketBark`, pure; a synthesized woof plays until then); the pulley's ee-YIK, the
+  trumpet's BAH, the chalk's skritch-ka, the pot's KLANG, the mail's chik-a-chik and the radiator's
+  knock are synthesized (`core/audio/synth.ts`). They play at the SOUNDS level and are silent when
+  sound is off. A recorded replacement: a file in `assets/sounds/` wired in `files.ts`, then the
+  instrument's entry in `BAND_SOUND` pointed at it.
+- **The Book's close-ups** (the pads of the band's page): `src/ui/story/band/bandArt.ts`, one
+  drawing per instrument plus the radiator and a locked silhouette, two frames each for the pad's
+  animation.
+- **On the stage**: `src/ui/story/band/bandWorldArt.ts` (the hoist and pulley, the trumpet raised
+  and lowered, the chalk stub and Zara's account board, the pot with its crescent dent and pestle,
+  the radiator, the pink note over a thing not yet played), placed by `story/bandThing.ts`. Each
+  drawing's feet are its `WORLD_ANCHOR`; a delivered PNG would replace a `drawWorld…` function with
+  the same size and anchor.
+
 ## Title page art
 
 `assets/starting-page-images/` holds the pictures of the title page and the level ends:

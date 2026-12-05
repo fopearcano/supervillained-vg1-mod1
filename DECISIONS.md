@@ -2855,3 +2855,58 @@ in the revision's own files, kept as delivered in `zips/supervillained-text-revi
 - **Not applied**: the revision's optional card-length test (`optional-card-length-guard.patch`:
   every card at most 24 lines of 24 letters and 26 of 22), the owner's call;
   `tests/campaign.test.ts` still allows 32 lines.
+
+## Zampanò's One-Dog Band (the owner)
+
+The owner's design: seven ordinary things in seven scenes make a sound Zampanò can keep, and the
+Wonders Book's last page plays them; with all six instruments and the Professor's radiator it plays
+the band's funk loop. Built in three stages (the Echo Bucket end to end; the five other
+instruments; the radiator and the finale), each checked in the game itself.
+
+- **Optional and apart**: an instrument is played only by a deliberate press of the action button
+  (or B) beside it, in a calm moment that ends by its goal whether it was played or not (a walk of
+  its own after the scene's own action, `bandWalk` in `story/band.ts`; in 3.1 the pulley sits in
+  the two walks on the pier). Walking past, the sword and the shield do nothing. It is never a
+  pickup (so never counted in a need, a quota, the goal pointer or Bagnaskiz's toll), never a
+  meter, a marvel, a flag or a choice, and nothing in the story asks for it. The autopilot never
+  presses there, so `npm run playtest` finds none and its numbers stay the scenes' own.
+- **Seen and heard**: each thing stands on the stage (`story/bandThing.ts`, drawn in
+  `ui/story/band/bandWorldArt.ts`) with a pink note bobbing over it until it is played; coming near
+  it, a few words appear over it once (THE CHALK, WORN TO A STUB...). Played: it moves, it sounds
+  (with the music lowered the first time), its word appears over it (EE-YIK!, BAH!, SKRITCH-KA.,
+  KLANG., CHIK-A-CHIK., TONK-TONK. TONK.), then the Book's drawing of it close up with its line,
+  then the notices (ONE-DOG BAND: ..., where to play it the first time). The find is recorded at
+  once; only the close-up waits, so leaving the walk straight away loses nothing.
+- **Where**: 1.1 the bucket (a bark with it on: BWOOF instead of the bark); 3.1 a hoist on the
+  pier, sniffed (separate from Pierre's route and the ship marvels); 4.1 after the parade, whatever
+  its result, the trumpeter lowers his bell toward Zampanò when he comes near, a bark, and the
+  trumpet answers BAH! (the fleet's reward kept as it was); 5.5 after the mandatory CHALK and the
+  JERUSALEM card, the stub at the account board; 7.3 after the ride, the cook's pot with the
+  crescent dent set down between the cook and him (ridden: the walk keeps the horse's speed);
+  7.7 inside the wall, by both routes (the voice kept or the mail rattled, unchanged), Aleaume
+  shakes the grit out of his sleeve; 8.2 the radiator by the back wall, apart from the four things
+  to look at and the drawing (it can be knocked on during the looking; if it was not, it knocks
+  by itself and a short walk to the rug lets him knock back). The radiator's knock is uneven
+  (`radiatorKnock`, `STORY.BAND.KNOCK_RATES` / `KNOCK_GAPS`).
+- **Saves**: `CampaignState.band` (`found`, `radiator`), filled for older saves by `cleanBand`
+  (no new version: an added field with a default). A find belongs to the scene's attempt, saved
+  when the scene is finished or skipped (SKIP SCENE keeps what was done, so a find played before a
+  skip stays; a skip never grants one). RESTART SCENE and QUIT TO TITLE drop it. A replay changes
+  nothing in the save except the band: new instruments and the radiator are merged in
+  (`mergeBand`). The Green Zone test edition has none of it (`bandSounds.ts` is a story module).
+- **The Book's page** (THE ONE-DOG BAND, BAND > from any page; from the pause menu it shows the
+  attempt's finds at once): a pad per instrument with its own drawing, name, sound and movement; a
+  locked pad shows a silhouette and says only which level it waits in, and the drummer's pad says
+  nothing of the radiator before it is struck (DRUMMER?, THE BAND HAS NO DRUMMER YET). A tap plays
+  a pad once and never turns the page or closes the Book; arrows, Space / Enter, < BACK, CLOSE;
+  Escape and Android Back close the Book; upright and sideways. Muted or at SOUNDS OFF nothing is
+  heard and the drawings still move.
+- **The funk loop** (`systems/story/funkLoop.ts`, `ui/story/band/loopPlayer.ts`): two bars at 96
+  BPM, the radiator on every beat, each instrument its own places; PLAY / STOP, a tap on a pad
+  drops its part out or brings it back on the next beat. It is scheduled on the audio clock a
+  little ahead; it stops, notes already scheduled included, when the Book closes or the app goes to
+  the background, and it is never playing twice (starting one stops any other). It unlocks with all
+  six and the radiator, in either order.
+- **Sounds and drawings** are made in code (ASSETS.md, "The One-Dog Band"): the Echo Bucket from
+  the first woof of the recorded bark, the others synthesized; the Book's drawings and the stage's
+  in pixel art, ready to be replaced by delivered files of the same size and anchor.

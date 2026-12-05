@@ -2,6 +2,8 @@ import { carry, dropCarried } from '../../../story/steps/carry';
 import { call, fx } from '../../../story/steps/control';
 import { card } from '../../../story/steps/card';
 import { say } from '../../../story/steps/dialogue';
+import { bandSpot, placeThing, playInstrument } from '../../../story/band';
+import type { BandThing } from '../../../story/bandThing';
 import { walk, type Pickup } from '../../../story/walk/walkStep';
 import { C } from '../../../ui/widgets/retro';
 import { CHAPTER_TITLES } from '../titles';
@@ -62,11 +64,30 @@ export const CH3: ChapterDef = {
       happens:
         'THE QUAY AT VENICE, BEHIND PIERRE. A BELL IS CLANGING SOMEWHERE, AND ZAMPANO KNOWS THAT SOUND. LOOK AT THE SHIPS: THE GREAT SHIPS, THE GALLEYS, THE TRANSPORTS WITH A DOOR IN THE SIDE FOR THE HORSES. WHAT HE LOOKS AT WITH WONDER GOES INTO A BOOK. THEN PIERRE WILL ASK HIM TO TURN AROUND.',
       source:
-        "CLARI XI (MUNRO): FAR FEWER CAME THAN THE FLEET WAS BUILT FOR (HIS FIGURE, ABOUT 1,000 KNIGHTS, IS A CLAIM; THE TREATY WAS FOR 4,500, VILLEHARDOUIN PP. 6-7). CLARI 13: EACH HIGH MAN HAS 'HIS OWN TRANSPORT TO CARRY HIS HORSES'. VILLEHARDOUIN PP. 13-16: MANY SAILED FROM OTHER PORTS. THE DOOR IN THE TRANSPORT'S SIDE AND THE BELL THAT CLANGS LIKE THE BOWL ARE ADAPTATION.",
-      script: () => [
+        "CLARI XI (MUNRO): FAR FEWER CAME THAN THE FLEET WAS BUILT FOR (HIS FIGURE, ABOUT 1,000 KNIGHTS, IS A CLAIM; THE TREATY WAS FOR 4,500, VILLEHARDOUIN PP. 6-7). CLARI 13: EACH HIGH MAN HAS 'HIS OWN TRANSPORT TO CARRY HIS HORSES'. VILLEHARDOUIN PP. 13-16: MANY SAILED FROM OTHER PORTS. THE DOOR IN THE TRANSPORT'S SIDE AND THE BELL THAT CLANGS LIKE THE BOWL ARE ADAPTATION. THE SQUEAKING PULLEY ON THE PIER (THE ONE-DOG BAND) IS ADAPTATION.",
+      script: () => {
+        // The One-Dog Band: a squeaking pulley on the tip of the north pier, off Pierre's way and
+        // apart from the ships (ADAPTATION). Played with LOOK or BARK beside it, in the two walks
+        // after his; never needed.
+        const PULLEY = { x: 6.5, y: 5.5 };
+        let pulley: BandThing | null = null;
+        const squeak = bandSpot({
+          id: 'squeak-pulley',
+          at: () => PULLEY,
+          hint: 'SOMETHING ON THE PIER SQUEAKS',
+          thing: () => pulley,
+          play: (ctx) => {
+            ctx.player.startAction('sniff', 0.7);
+            pulley?.strike();
+            playInstrument(ctx, 'squeak-pulley');
+            ctx.say('EE-YIK!', PULLEY, '#e0c890');
+          },
+        });
+        return [
         call((ctx) => {
           ctx.setStage('venice', { at: 'S' });
           ctx.addActor('sbrim', 'sbrimbrulonKnight', { x: ctx.marker('S').x - 0.8, y: ctx.marker('S').y - 0.6 }, { kind: 'idle', face: 'player' });
+          pulley = placeThing(ctx, 'pulley', PULLEY);
         }),
         say('sbrimbrulon', 'STAY BEHIND ME, LITTLE ONE. AND LOOK AT THOSE SHIPS: THE RICH SHIPS, THE GREAT DROMONS, THE UISSIERS THAT CARRY THE HORSES, AND THE GALLEYS.'),
         followLeader({
@@ -95,6 +116,7 @@ export const CH3: ChapterDef = {
             { at: '3', kind: 'marvel', label: 'THE GREAT SHIPS', text: 'TALLER THAN THE CHURCH AT HOME', effects: { marvel: 'THE GREAT SHIPS', sentiment: 3 } },
           ],
           onAction: (ctx) => ctx.say('OOOH.', { x: ctx.player.gx, y: ctx.player.gy }, C.yellow),
+          ...squeak,
         }),
         fx({ item: 'THE WONDERS BOOK' }),
         card('WONDERS BOOK', 'HIS BOOK OF MARVELS IS OPEN. EVERYTHING HE LOOKS AT GOES IN.', { color: C.yellow, seconds: 2.2 }),
@@ -106,10 +128,12 @@ export const CH3: ChapterDef = {
             { at: { x: 7.5, y: 18.5 }, kind: 'spot', label: 'ANOTHER EMPTY BERTH' },
             { at: { x: 7.5, y: 6.5 }, kind: 'spot', label: 'EMPTY, EMPTY, EMPTY' },
           ],
+          ...squeak,
         }),
         card('EVERY SHIP', 'AND ALMOST NONE OF THE MEN WHO WERE SUPPOSED TO PAY FOR THEM', { color: C.orange, seconds: 2.6 }),
         say('zampano', 'THERE WERE SHIPS, AND THEY WERE TALLER THAN THE CHURCH.', { remembered: true }),
-      ],
+        ];
+      },
     },
     {
       id: '3.2',

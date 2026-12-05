@@ -1,15 +1,18 @@
+import { STORY } from '../../../config';
 import { carry, dropCarried } from '../../../story/steps/carry';
 import { BoatGame, mini, parade, rowing } from '../../../story/minigames';
 import { call, fx } from '../../../story/steps/control';
 import { card } from '../../../story/steps/card';
 import { say } from '../../../story/steps/dialogue';
 import { stage } from '../../../story/steps/stage';
+import { bandSpot, bandWalk, placeThing, playInstrument } from '../../../story/band';
+import type { BandThing } from '../../../story/bandThing';
 import { walk } from '../../../story/walk/walkStep';
 import { C } from '../../../ui/widgets/retro';
 import { CHAPTER_TITLES } from '../titles';
 import type { ChapterDef } from '../types';
 import { errand, TRICK_LINES } from './errand';
-import { placeObject } from './helpers';
+import { bark, placeObject } from './helpers';
 
 /**
  * Level 4 — The sea, autumn 1202: a departure with conditions. The fleet leaves Venice singing
@@ -20,6 +23,9 @@ import { placeObject } from './helpers';
  * galleys on the day of sailing (4.1), and the stores a squall scattered over the fleet, gathered
  * from deck to deck (4.3; stages in content/maps/errands/level4.ts).
  */
+/** Where the 4.1 trumpeter holds his trumpet: a little in front of him (tiles) and up at his mouth (px). */
+const TRUMPET_HAND = { x: 0.12, y: 0.12, z: 62 };
+
 export const CH4: ChapterDef = {
   number: 4,
   title: CHAPTER_TITLES[3],
@@ -37,8 +43,32 @@ export const CH4: ChapterDef = {
       happens:
         "THE FLEET SAILS TODAY, AND IT IS NOT LOADED YET. CARRY BISCUIT FROM THE OVENS, WATER FROM THE WELLS AND ROPE FROM THE ROPEWALK TO THE GALLEYS, PAST THE STRAYS OF THE QUAY, THE TOUGHS OF THE TAVERNS AND JACK'S DICE PLAYERS. THEN THE PRIESTS CLIMB INTO THE CASTLES OF THE SHIPS AND SING VENI CREATOR SPIRITUS, AND THE TRUMPETS ANSWER. WALK THE DECK AND RAISE SHIELDS AND BANNERS ON THE BEAT. A SAILOR HE KNOWS WILL KEEP HIM IN TIME.",
       source:
-        "CLARI 13 (DEREMILITARI): THE PRIESTS AND CLERKS GO UP INTO THE CASTLES OF THE SHIPS AND CHANT THE 'VENI CREATOR SPIRITUS'; SILVER TRUMPETS; BANNERS ON THE CASTLES. VILLEHARDOUIN P. 19: THE FLEET SAILS IN OCTOBER 1202. THE SAILOR AND THE RHYTHM ARE ADAPTATION. THE STORES ON THE QUAYS, THE DOGS, THE TOUGHS AND JACK'S DICE ARE ADAPTATION.",
-      script: () => [
+        "CLARI 13 (DEREMILITARI): THE PRIESTS AND CLERKS GO UP INTO THE CASTLES OF THE SHIPS AND CHANT THE 'VENI CREATOR SPIRITUS'; SILVER TRUMPETS; BANNERS ON THE CASTLES. VILLEHARDOUIN P. 19: THE FLEET SAILS IN OCTOBER 1202. THE SAILOR AND THE RHYTHM ARE ADAPTATION. THE STORES ON THE QUAYS, THE DOGS, THE TOUGHS AND JACK'S DICE ARE ADAPTATION. THE TRUMPETER WHO ANSWERS A BARK (THE ONE-DOG BAND) IS ADAPTATION.",
+      script: () => {
+        // The One-Dog Band: after the singing, a trumpeter on the deck with his silver trumpet
+        // still out; he lowers the bell at Zampano, and a bark gets an answer (ADAPTATION). Never
+        // needed: the stern ends the walk either way.
+        let trumpet: BandThing | null = null;
+        const blast = bandSpot({
+          id: 'silver-trumpet',
+          at: (ctx) => {
+            const t = ctx.actor('trumpeter');
+            return { x: t.gx, y: t.gy };
+          },
+          radius: STORY.BAND.PERSON_RADIUS,
+          hint: 'HIS TRUMPET IS STILL OUT. BARK?',
+          thing: () => trumpet,
+          play: (ctx) => bark(ctx),
+          answer: {
+            after: STORY.BAND.ANSWER_DELAY,
+            play: (ctx) => {
+              trumpet?.strike();
+              playInstrument(ctx, 'silver-trumpet');
+              ctx.say('BAH!', { x: trumpet?.gx ?? ctx.player.gx, y: trumpet?.gy ?? ctx.player.gy }, C.yellow);
+            },
+          },
+        });
+        return [
         // The day of sailing: the stores on the quays (an errand, the Green Zone's treats and bully): ADAPTATION.
         call((ctx) => {
           ctx.setStage('sailingQuays', { at: 'S', face: 'N' });
@@ -75,16 +105,47 @@ export const CH4: ChapterDef = {
           fight: { hp: 1, speed: 1.3, health: 6, routLines: ['MAD DOG IN A TIN COAT!', 'KEEP YOUR BISCUIT, FRANK!', 'MY DICE! MY DICE!', 'THE DOGE WILL HEAR OF THIS!', 'YIP! YIP!'] },
         }),
         say('watson', 'ALL ABOARD, MAN. NOW THEY SING.'),
-        stage('ship', [{ name: 'watson', who: 'watson', at: '7', face: 'N' }], { at: '4' }),
-        call((ctx) => ctx.actor('watson').setBehavior({ kind: 'follow', target: ctx.player, distance: 1.2, speed: 2.6, side: 0.8 })),
+        stage(
+          'ship',
+          [
+            { name: 'watson', who: 'watson', at: '7', face: 'N' },
+            { name: 'trumpeter', who: 'venetian', at: '8', face: 'SE' },
+          ],
+          { at: '4' },
+        ),
+        call((ctx) => {
+          ctx.actor('watson').setBehavior({ kind: 'follow', target: ctx.player, distance: 1.2, speed: 2.6, side: 0.8 });
+          // His trumpet, raised while they sing (its note shows only once it can be played).
+          const t = ctx.actor('trumpeter');
+          trumpet = placeThing(ctx, 'trumpet', { x: t.gx + TRUMPET_HAND.x, y: t.gy + TRUMPET_HAND.y }, TRUMPET_HAND.z);
+          trumpet.cue = false;
+        }),
         walk({ objective: 'WALK THE LENGTH OF THE DECK', goal: { reach: '3', label: 'THE BOW' } }),
         say('watson', 'WHEN THEY SING, MAN, YOU RAISE THE SHIELD. ON THE BEAT. I WILL BE RIGHT HERE.'),
         mini(parade, { won: { sentiment: 8, marvel: 'THE FLEET LEAVING VENICE' }, lost: { sentiment: 2, marvel: 'THE FLEET LEAVING VENICE' } }),
+        call((ctx) => ctx.actor('trumpeter').setBehavior({ kind: 'idle', face: 'player' })),
+        bandWalk(blast, {
+          objective: 'GO TO THE STERN AND WATCH VENICE GO',
+          action: 'BARK',
+          goal: { reach: '4', label: 'THE STERN' },
+          // He lowers the bell at Zampano when he comes near, the trumpet on the side he is on.
+          onUpdate: (ctx) => {
+            const t = ctx.actor('trumpeter');
+            if (!trumpet) return;
+            const near = Math.hypot(t.gx - ctx.player.gx, t.gy - ctx.player.gy) < STORY.BAND.LOWER_RADIUS;
+            trumpet.lowered = near;
+            trumpet.mirrored = near && ctx.player.gx - ctx.player.gy < t.gx - t.gy;
+          },
+        }),
+        call(() => {
+          if (trumpet) trumpet.lowered = false;
+        }),
         card('THE SAIL FILLS', 'AND CRACKS LIKE A RAG IN THE WIND', { color: C.cyan, seconds: 2.2 }),
         say('zampano', 'WHERE ARE WE GOING?'),
         say('watson', 'WHERE THE DOGE STEERS, MAN.'),
         say('zampano', 'THERE WAS A SHIP, AND IT WAS SINGING.', { remembered: true }),
-      ],
+        ];
+      },
     },
     {
       id: '4.2',

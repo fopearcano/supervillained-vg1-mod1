@@ -310,15 +310,37 @@ export const STORY = {
   STANDING: { FOND: 60, FAIR: 35 },
   /** Grace tiers (8.2 what he can tell, ending). */
   GRACE: { HIGH: 70, LOW: 40 },
-  /** Autopilot (automated playtests). */
   /**
    * The One-Dog Band (systems/campaign/band.ts, ui/story/band/): the music lowered (HUSH, for
    * HUSH_SECONDS) so the first BWOOF is heard cleanly; how long a pad's drawing moves after a hit;
    * the funk loop: BPM, its sixteenth-note STEPS (two bars), how far ahead notes are scheduled
    * (LOOKAHEAD, s) and the first note's lead after PLAY (LEAD, s); how near a thing to look at
-   * must be in a walk (INSPECT_RADIUS, tiles).
+   * must be in a walk (INSPECT_RADIUS, tiles; a person, PERSON_RADIUS), how near it is named once
+   * (HINT_RADIUS), how long it moves when played on the stage (THING_ANIM, s); the trumpeter
+   * lowers his bell within LOWER_RADIUS and answers a bark ANSWER_DELAY s after it; the close-up
+   * of a thing played comes SHOW_DELAY s after it (its words first); the
+   * radiator's knock: a strike per KNOCK_RATES entry (its rate), KNOCK_GAPS s apart in turn (a
+   * little uneven).
    */
-  BAND: { HUSH: 0.3, HUSH_SECONDS: 1.1, PAD_ANIM: 0.45, BPM: 96, STEPS: 32, LOOKAHEAD: 0.12, LEAD: 0.06, INSPECT_RADIUS: 1.6 },
+  BAND: {
+    HUSH: 0.3,
+    HUSH_SECONDS: 1.1,
+    PAD_ANIM: 0.45,
+    BPM: 96,
+    STEPS: 32,
+    LOOKAHEAD: 0.12,
+    LEAD: 0.06,
+    INSPECT_RADIUS: 1.6,
+    PERSON_RADIUS: 1.5,
+    HINT_RADIUS: 2.8,
+    THING_ANIM: 0.5,
+    LOWER_RADIUS: 2.6,
+    ANSWER_DELAY: 0.3,
+    SHOW_DELAY: 0.7,
+    KNOCK_GAPS: [0.21, 0.29],
+    KNOCK_RATES: [1, 0.94, 1.06],
+  },
+  /** Autopilot (automated playtests). */
   PILOT: {
     WALK_MAG: 0.7,
     RUN_MAG: 1,

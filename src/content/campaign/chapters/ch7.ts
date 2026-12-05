@@ -1,4 +1,5 @@
 import { STORY } from '../../../config';
+import { gridToScreen } from '../../../core/math/projection';
 import type { CharacterKey } from '../../../core/assets/manifest';
 import type { Point } from '../../../entities/actor';
 import type { PropEntity } from '../../../entities/prop';
@@ -10,6 +11,8 @@ import { card } from '../../../story/steps/card';
 import { sound } from '../../../story/steps/effects';
 import { stage } from '../../../story/steps/stage';
 import type { StoryScene } from '../../../story/engine/storyScene';
+import { bandSpot, bandWalk, placeThing, playInstrument } from '../../../story/band';
+import type { BandThing } from '../../../story/bandThing';
 import { walk } from '../../../story/walk/walkStep';
 import { SackRace, type SackRaceDef } from '../../../story/walk/sackRace';
 import { C } from '../../../ui/widgets/retro';
@@ -277,7 +280,7 @@ export const CH7: ChapterDef = {
       happens:
         "THE EMPEROR ALEXIOS III RIDES OUT AT LAST, WITH BAGNASKIZ'S FACE, AND THE BATTALIONS RIDE TO MEET HIM: ZAMPANO ON A HORSE AMONG THEM, AT PIERRE'S SHOULDER. THE COUNT OF FLANDERS HAS THE VANGUARD. RIDE LEVEL WITH PIERRE AT THE PACE HE CALLS: HOLD, AT A WALK, AT FULL SPEED, HALT. WHATEVER THE OTHER HORSES DO, WHOEVER COMES TO FETCH HIM BACK, STAY BESIDE PIERRE. HIGH ON THE WALLS A WOMAN IS WATCHING, AND THE WIND TAKES MOST OF WHAT SHE SAYS.",
       source:
-        "CLARI 47-48 (DEREMILITARI): TWO COMMANDERS TO EACH BATTALION, AND WHAT THEY COMMANDED WAS DONE; 'NOR WAS THERE A HORSE THAT WAS NOT COVERED WITH EMBLAZONED TRAPPINGS'; SERJEANTS OF FOOT 'AT THE TAILS OF THE HORSES'; THE BATTALIONS 'SO WELL RANGED AND CLOSE PRESSED THAT THERE WAS NONE SO RASH AS TO DARE RIDE BEFORE ANOTHER'; FLANDERS, WHO HAD THE VANGUARD, RIDES FIRST, THEN TURNS BACK TO THE PALISADES OF THE CAMP AND SENDS MESSENGERS; SAINT-POL AND PETER WILL NOT 'TURN BACK ONE STEP'; 'RIDE YE FORWARD IN GOD'S NAME, AT FULL SPEED!' (BARBERO READS THE SAME ORDER 'AT A WALK': A KEPT DISAGREEMENT, AND THE DREAM RIDES BOTH); THE LADIES AT THE WINDOWS (47); FLANDERS, SHAMED BY HIS OWN KNIGHTS, PRICKS HIS HORSE AND OVERTAKES THEM; THE GREAT CANAL BETWEEN THEM AND THE EMPEROR, WHO GOES BACK INTO CONSTANTINOPLE (48). CLARI 45: GROOMS AND COOKS WITH 'COPPER POTS AND WITH PESTLES'. VILLEHARDOUIN PP. 43-44: ALEXIOS III COMES OUT, THEN RETURNS TO THE CITY. ZAMPANO IN THE SADDLE, THE PULL OF THE HERD, PIERRE'S CALLS AS A RIDE, JACK AS AN ENVOY, THE EMPEROR'S WORDS, THE WINDOW AND SANTINA'S FACE ARE ADAPTATION.",
+        "CLARI 47-48 (DEREMILITARI): TWO COMMANDERS TO EACH BATTALION, AND WHAT THEY COMMANDED WAS DONE; 'NOR WAS THERE A HORSE THAT WAS NOT COVERED WITH EMBLAZONED TRAPPINGS'; SERJEANTS OF FOOT 'AT THE TAILS OF THE HORSES'; THE BATTALIONS 'SO WELL RANGED AND CLOSE PRESSED THAT THERE WAS NONE SO RASH AS TO DARE RIDE BEFORE ANOTHER'; FLANDERS, WHO HAD THE VANGUARD, RIDES FIRST, THEN TURNS BACK TO THE PALISADES OF THE CAMP AND SENDS MESSENGERS; SAINT-POL AND PETER WILL NOT 'TURN BACK ONE STEP'; 'RIDE YE FORWARD IN GOD'S NAME, AT FULL SPEED!' (BARBERO READS THE SAME ORDER 'AT A WALK': A KEPT DISAGREEMENT, AND THE DREAM RIDES BOTH); THE LADIES AT THE WINDOWS (47); FLANDERS, SHAMED BY HIS OWN KNIGHTS, PRICKS HIS HORSE AND OVERTAKES THEM; THE GREAT CANAL BETWEEN THEM AND THE EMPEROR, WHO GOES BACK INTO CONSTANTINOPLE (48). CLARI 45: GROOMS AND COOKS WITH 'COPPER POTS AND WITH PESTLES'. VILLEHARDOUIN PP. 43-44: ALEXIOS III COMES OUT, THEN RETURNS TO THE CITY. ZAMPANO IN THE SADDLE, THE PULL OF THE HERD, PIERRE'S CALLS AS A RIDE, JACK AS AN ENVOY, THE EMPEROR'S WORDS, THE WINDOW AND SANTINA'S FACE ARE ADAPTATION. THE COOK'S POT SET DOWN AFTER THE RIDE (THE ONE-DOG BAND) IS ADAPTATION.",
       script: () => {
         const R = STORY.CHARGE;
         // The charge's state: rebuilt with the script, so RESTART SCENE starts it again.
@@ -298,6 +301,23 @@ export const CH7: ChapterDef = {
         let bothBooks = false;
         const WINDOW_LINES = ['(...THE WIND TAKES HER WORDS...)', '(...SOMETHING ABOUT A RED BALL...)', '(...THE WIND TAKES HER WORDS...)', '(...NOTHING MEANS ANYTHING...)'];
         const CALL_LABEL: Record<ChargeCall, string> = { walk: 'AT A WALK', hold: 'HOLD', gallop: 'AT FULL SPEED', halt: 'HALT' };
+        // The One-Dog Band after the ride: the cook's campaign pot (set down by `cook1`) and the
+        // walk on to the canal bank, clear of wherever the ride halted.
+        const POT_GOAL = { x: 11.5, y: 12.5 };
+        let potAt = { x: 0, y: 0 };
+        let pot: BandThing | null = null;
+        const klang = bandSpot({
+          id: 'campaign-pot',
+          at: () => potAt,
+          hint: 'A POT WITH A DENT IN IT',
+          thing: () => pot,
+          play: (ctx) => {
+            ctx.player.startAction('sniff', 0.6);
+            pot?.strike();
+            playInstrument(ctx, 'campaign-pot');
+            ctx.say('KLANG.', potAt, '#b8b8c8');
+          },
+        });
         const BATTALION = ['flanders', 'f1', 'f2'] as const;
         const ENVOYS = ['e1', 'e2'] as const;
         const LEVEL_DX = [-2.8, 3.2, 4.4];
@@ -555,6 +575,24 @@ export const CH7: ChapterDef = {
           say('zampano', 'THE LADIES ON THE WALLS THOUGHT WE LOOKED LIKE ANGELS. ESPECIALLY ONE OF US.'),
           say('sbrimbrulon', 'WHO TOLD YOU THAT?'),
           say('zampano', 'I COULD TELL.'),
+          // The One-Dog Band: the cooks stop behind the line, and one sets down his pot, dented
+          // where the pestle goes (ADAPTATION; never needed: the canal bank ends the walk).
+          call((ctx) => {
+            const cook = ctx.actor('cook1');
+            for (const n of ['cook1', 'cook2']) ctx.actor(n).setBehavior({ kind: 'idle', face: 'player' });
+            // Set down in front of the cook, on Zampano's side, where it can be seen.
+            const dx = ctx.player.gx - cook.gx;
+            const dy = ctx.player.gy - cook.gy;
+            const l = Math.hypot(dx, dy) || 1;
+            const step = Math.min(1.1, l / 2);
+            potAt = walkableNear(ctx, { x: cook.gx + (dx / l) * step, y: cook.gy + (dy / l) * step });
+            pot = placeThing(ctx, 'pot', potAt);
+          }),
+          bandWalk(klang, {
+            objective: "LOOK AT THE COOK'S POT, OR RIDE ON TO THE CANAL",
+            goal: { reach: POT_GOAL, label: 'THE GREAT CANAL' },
+            speed: R.MOUNT,
+          }),
           say('zampano', 'THERE WAS A WINDOW, AND THE WIND TOOK WHAT SHE SAID.', { remembered: true }),
         ];
       },
@@ -690,9 +728,29 @@ export const CH7: ChapterDef = {
       happens:
         "BEFORE THE ASSAULT EVERYONE SWEARS: ALL BOOTY BROUGHT IN AND DECLARED, AND NO HAND ON A WOMAN, A PRIEST OR A NUN. THE FIRST ASSAULT FAILS, AND THE WALLS RING WITH MOCKERY. ON THE MONDAY THE SHIPS GO AT THE TOWERS AGAIN, AND ZAMPANO IS AT THE ROPES OF THE BISHOP OF SOISSONS' FLYING BRIDGE: DROP IT ON THE TOWER WHEN THE SEA BEARS IT HIGH AGAINST AN OPENING THE AXES DO NOT HOLD, THEN HOLD HER THERE WHILE THE MEN GO OVER. BELOW THE WALL, PIERRE'S MEN HACK A HOLE IN A WALLED-UP GATE. NOBODY DARES GO IN FIRST. SOMEBODY HAS TO.",
       source:
-        "CLARI 68 (THE AGREEMENT: BOOTY DECLARED UNDER OATH, WOMEN AND CLERGY PROTECTED), 70-71 (MOURTZOUPHLOS'S SCARLET TENTS ON A HILLOCK; THE FRIDAY ASSAULT FAILS, THE GREEKS MOCK), 72-73 (ABSOLUTION; THE WOMEN SENT AWAY), 74 (ONLY A FEW SHIPS CAN REACH THE TOWERS; THE BISHOP OF SOISSONS' SHIP FALLS FOUL OF ONE 'EVEN AS THE SEA, WHICH IS NEVER QUIET, BARE IT ON'; ANDREW OF DUREBOISE LAYS HOLD 'WITH FEET AND HANDS'; 'THE OTHER KNIGHT CAME IN AFTER THE FIRST, AND AFTER HIM CAME IN FOLK A PLENTY'; MOURTZOUPHLOS ON HIS HILLOCK, HIS TRUMPETS SOUNDING, SENDING HIS MEN 'GO THITHER! COME HITHER!'), 75-76 (PETER OF AMIENS AT THE FALSE POSTERN; ALEAUME OF CLARI, A CLERK, GOES IN ON HANDS AND FEET WHILE HIS BROTHER ROBERT HOLDS HIM BY THE FOOT), 77-79. VILLEHARDOUIN PP. 59-63: THE COVENANT; THE ASSAULTS; 12 APRIL 1204. CONFUSIONE PLAYS ALEAUME; THE DEED IS ALEAUME'S, NOT ZAMPANO'S. ZAMPANO AT THE BRIDGE'S ROPES, THE SEA'S SWING AND THE HOLD AS A GAME, AND BAGNASKIZ'S WORDS AS THE EMPEROR ARE ADAPTATION.",
+        "CLARI 68 (THE AGREEMENT: BOOTY DECLARED UNDER OATH, WOMEN AND CLERGY PROTECTED), 70-71 (MOURTZOUPHLOS'S SCARLET TENTS ON A HILLOCK; THE FRIDAY ASSAULT FAILS, THE GREEKS MOCK), 72-73 (ABSOLUTION; THE WOMEN SENT AWAY), 74 (ONLY A FEW SHIPS CAN REACH THE TOWERS; THE BISHOP OF SOISSONS' SHIP FALLS FOUL OF ONE 'EVEN AS THE SEA, WHICH IS NEVER QUIET, BARE IT ON'; ANDREW OF DUREBOISE LAYS HOLD 'WITH FEET AND HANDS'; 'THE OTHER KNIGHT CAME IN AFTER THE FIRST, AND AFTER HIM CAME IN FOLK A PLENTY'; MOURTZOUPHLOS ON HIS HILLOCK, HIS TRUMPETS SOUNDING, SENDING HIS MEN 'GO THITHER! COME HITHER!'), 75-76 (PETER OF AMIENS AT THE FALSE POSTERN; ALEAUME OF CLARI, A CLERK, GOES IN ON HANDS AND FEET WHILE HIS BROTHER ROBERT HOLDS HIM BY THE FOOT), 77-79. VILLEHARDOUIN PP. 59-63: THE COVENANT; THE ASSAULTS; 12 APRIL 1204. CONFUSIONE PLAYS ALEAUME; THE DEED IS ALEAUME'S, NOT ZAMPANO'S. ZAMPANO AT THE BRIDGE'S ROPES, THE SEA'S SWING AND THE HOLD AS A GAME, AND BAGNASKIZ'S WORDS AS THE EMPEROR ARE ADAPTATION. ALEAUME SHAKING THE WALL'S GRIT OUT OF HIS SLEEVE (THE ONE-DOG BAND) IS ADAPTATION.",
       script: () => {
         const rattle = sounder('...RATTLE...', '#b8b8c8');
+        // The One-Dog Band: inside the wall, by either route, Aleaume shakes the grit of the wall
+        // out of his sleeve and his mail rings on (ADAPTATION; never needed: the gate ends the walk).
+        const rings = bandSpot({
+          id: 'mail-rings',
+          at: (ctx) => {
+            const c = ctx.actor('conf');
+            return { x: c.gx, y: c.gy };
+          },
+          radius: STORY.BAND.PERSON_RADIUS,
+          hint: "HIS MAIL IS FULL OF WALL",
+          play: (ctx) => {
+            const c = ctx.actor('conf');
+            ctx.player.startAction('sniff', 0.6);
+            c.emote('hurt', 0.5);
+            playInstrument(ctx, 'mail-rings');
+            ctx.say('CHIK-A-CHIK.', { x: c.gx, y: c.gy }, '#d8dce4');
+            const s = gridToScreen(c.gx, c.gy);
+            ctx.particles.burst(s.x + 4, s.y - 14, { count: 9, textures: ['pixel'], colors: [0xa89878, 0x8a7a60, 0xc8b898], speed: [8, 26], life: [0.5, 0.9], gravity: 90 });
+          },
+        });
         return [
           // From the assault on the host is in arms: Aleaume in his mail (it rattles), Jack too.
           stage('breach', [
@@ -739,6 +797,17 @@ export const CH7: ChapterDef = {
           ),
           fx({ supervillained: 10, value: 'Comradeship', flags: { followed: true } }),
           card('WITHIN THE WALL', 'ALEAUME WAITS FOR HIM. BEHIND THEM, A GATE IS BROKEN OPEN.', { color: C.cyan, seconds: 2.2 }),
+          call((ctx) => ctx.actor('conf').setBehavior({ kind: 'goto', to: { x: 7.5, y: 1.6 }, speed: 1.6 })),
+          say('confusione', 'HALF THE WALL IS IN MY SLEEVE.'),
+          bandWalk(rings, {
+            objective: "LOOK AT ALEAUME'S SLEEVE, OR GO TO THE GATE",
+            goal: { reach: '1', label: 'THE GATE' },
+            noRun: true,
+            onUpdate: (ctx) => {
+              const c = ctx.actor('conf');
+              if (c.arrived) c.faceToward(ctx.player.gx, ctx.player.gy);
+            },
+          }),
           card('THAT NIGHT', 'MOURTZOUPHLOS FLEES THE CITY', { color: '#c070f0', seconds: 2 }),
           say('zampano', 'THERE WAS A HOLE, AND MY BROTHER WAS IN IT. HE IS NOT MY BROTHER.', { remembered: true }),
         ];

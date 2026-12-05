@@ -124,7 +124,8 @@ the mini-game controllers and `ButtonPicker` are plain classes holding a `root`.
 - `core/audio/` — `engine.ts` (the AudioEngine: sfx decoded, music streamed), `synth.ts`,
   `patches.ts` (the synthesized sounds), `medievalMusic.ts`, `files.ts` (the recorded audio in the
   repo-root `assets/music` and `assets/sounds`; table in `ASSETS.md`), `storyMusic.ts` (the story's
-  own tracks, levels 2-8, added by `StoryFlow` with `AudioEngine.addMusic`: the edition ships without them).
+  own tracks, levels 2-8, added by `StoryFlow` with `AudioEngine.addMusic`: the edition ships without them),
+  `bandSounds.ts` (the One-Dog Band's sounds, added by `StoryFlow` with `AudioEngine.addSounds`; story only).
 - `core/assets/` — `index.ts` (texture registry + atlas packer), `manifest.ts` (all sprites: sizes,
   anchors, anims, delivered `sheet`/`animSheets`; `PLAYABLE_CHARACTER_KEYS`, `costumeFor`,
   `ARMOURED_SKINS`), `build.ts` (load the delivered PNGs or generate placeholders),
@@ -167,7 +168,8 @@ the mini-game controllers and `ButtonPicker` are plain classes holding a `root`.
   the Bishop of Soissons' bridge (the sea's swing, the axe-man, the hold), `sackRace.ts` the sacks
   running for the ships), `campaign/` (`model.ts` the campaign state, version 3; `rules.ts` meters,
   costs, `fadeSentiment`, `graceTier`, the ending; `costumes.ts`; `progression.ts` the saved story
-  at a glance for COUCH).
+  at a glance for COUCH; `band.ts` the One-Dog Band: its instruments, finds, the radiator, `mergeBand`,
+  `finaleUnlocked`), `story/funkLoop.ts` (the band's funk loop, pure).
 - `entities/` — `entity.ts` (`Entity extends Container`: grid position, interpolation, `cullBox`,
   `sync(alpha)`; `CharacterAnimator`), `zampano.ts`, `actor.ts` (scripted characters:
   idle/patrol/chase/flee/follow/wander/flail/goto/fly, sight cones, hostile contact; sits after 3 s
@@ -182,7 +184,8 @@ the mini-game controllers and `ButtonPicker` are plain classes holding a `root`.
   button's modes, the switcher, gesture hints, left-hand mirror), `effects/` (`discoLights.ts` the
   title's lights on the music's beat, `shout.ts` the NOW!, `screenOverlay.ts`, `visorOverlay.ts`),
   `story/` (`speakers.ts`, `dialogueBox.ts` + choice wheel, `cardLayer.ts`, `storyHud.ts`, `showcase.ts`: a
-  picked-up treasure shown close up over the walk, `Pickup.detail`),
+  picked-up treasure shown close up over the walk, `Pickup.detail`; `band/`: the One-Dog Band's drawings (the Book's
+  `bandArt.ts`, the stage's `bandWorldArt.ts`), the Book's band page and pads, `loopPlayer.ts`),
   `minigames/` (the mini-game views), `screens/` (one file per scene: title/, options, controls,
   pause, briefing, level end, game over, confirm, goodbye, couch, glossary (+ `glossaryEntries.ts`:
   its pages and pure layout), the "You've been supervillained" snap, the sprite viewer; `story/`: the
@@ -197,7 +200,8 @@ the mini-game controllers and `ButtonPicker` are plain classes holding a `root`.
   `combat.ts`: `walk({ fight })` makes foes swing back; `sackRace.ts`: 7.9's sacks inside the
   errand, through the walk's hooks `onPerform`, `onBlow`, `onKnockedDown`, `doneWhen`, `pointer`),
   `minigames/` (the games' rules and glue, `bridge.ts` the flying bridge of 7.7; their views are in
-  ui/minigames, `bridgeView.ts`), `pilot/autopilot.ts` (automated player: steps and mini-games
+  ui/minigames, `bridgeView.ts`), `band.ts` + `bandThing.ts` (the One-Dog Band in the scenes: `bandSpot`, a
+  thing played by a deliberate press beside it, `bandWalk`, the calm walk around it; never a pickup), `pilot/autopilot.ts` (automated player: steps and mini-games
   implement an optional `pilot()` that drives the real inputs), `names.ts` (names in yellow in the
   card texts; the period words, `OLD_WORDS`, coloured in the dialogue box).
 - `content/` — the game's data: `campaign/chapters/ch1..ch8.ts` (one file per level: sub-levels

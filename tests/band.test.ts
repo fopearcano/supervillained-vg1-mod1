@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { loadCampaign, saveCampaign, beginAttempt } from '../src/core/state/campaignSave';
-import { BAND_IDS, INSTRUMENTS, bandComplete, cleanBand, finaleUnlocked, findInstrument, isBandId, mergeBand, newBand, strikeRadiator } from '../src/systems/campaign/band';
+import { STORY } from '../src/config';
+import { BAND_IDS, INSTRUMENTS, bandComplete, cleanBand, finaleUnlocked, findInstrument, isBandId, mergeBand, newBand, radiatorKnock, strikeRadiator } from '../src/systems/campaign/band';
 import { applyEffects, newCampaign } from '../src/systems/campaign/rules';
 
 /** A localStorage stand-in (storage.ts reads globalThis.localStorage). */
@@ -104,6 +105,22 @@ describe('the One-Dog Band', () => {
     expect(cleanBand('x')).toEqual({ found: [], radiator: false });
     expect(cleanBand({ found: 'echo-bucket', radiator: 'yes' })).toEqual({ found: [], radiator: false });
     expect(cleanBand({ found: ['mail-rings', 'kazoo', 'echo-bucket', 'mail-rings', 7], radiator: true })).toEqual({ found: ['echo-bucket', 'mail-rings'], radiator: true });
+  });
+
+  it("knocks the radiator a little unevenly: a strike per rate, the gaps in turn", () => {
+    expect(radiatorKnock([1, 0.9, 1.1, 1], [0.2, 0.3])).toEqual([
+      { at: 0, rate: 1 },
+      { at: 0.2, rate: 0.9 },
+      { at: 0.5, rate: 1.1 },
+      { at: 0.7, rate: 1 },
+    ].map((k) => ({ ...k, at: expect.closeTo(k.at, 9) })));
+    expect(radiatorKnock([1], [])).toEqual([{ at: 0, rate: 1 }]);
+    // The knock as tuned: three strikes, never evenly spaced, quick enough to read as one knock.
+    const k = radiatorKnock(STORY.BAND.KNOCK_RATES, STORY.BAND.KNOCK_GAPS);
+    expect(k.length).toBeGreaterThanOrEqual(3);
+    const gaps = k.slice(1).map((s, i) => s.at - k[i]!.at);
+    expect(new Set(gaps.map((g) => g.toFixed(3))).size).toBeGreaterThan(1);
+    expect(k[k.length - 1]!.at).toBeLessThan(STORY.BAND.THING_ANIM + 0.2);
   });
 });
 

@@ -5,6 +5,8 @@ import { ask, say } from '../../../story/steps/dialogue';
 import { call, fx } from '../../../story/steps/control';
 import { card } from '../../../story/steps/card';
 import { stage } from '../../../story/steps/stage';
+import { bandSpot, bandWalk, placeThing, playInstrument } from '../../../story/band';
+import type { BandThing } from '../../../story/bandThing';
 import { walk } from '../../../story/walk/walkStep';
 import { C } from '../../../ui/widgets/retro';
 import { dreamSkin } from '../../../systems/campaign/costumes';
@@ -309,14 +311,35 @@ export const CH5: ChapterDef = {
       happens:
         'NOBODY SAILS IN WINTER. ON THE QUAY THE SAILMAKERS ARE TAKING DOWN THE CANVAS: CARRY THE LAST ROLLED SAIL INTO THE STOREHOUSE. THE STREET WHERE THE GOODS WERE COUNTED IS THE WINTER CAMP NOW. THERE IS AN ACCOUNT BOARD IN IT, AND A PIECE OF CHALK. WRITE DOWN WHAT IS STILL OWED.',
       source:
-        'CLARI 13 AND 16: IT IS WINTER; THE PILGRIMS WINTER AT ZARA AND LOSE HEART; THEY CANNOT REACH BABYLON OR ALEXANDRIA WITHOUT MONEY AND FOOD (CLARI XVI, MUNRO). THE SAIL, THE STOREHOUSE AND THE BOARD ARE ADAPTATION.',
-      script: () => [
+        'CLARI 13 AND 16: IT IS WINTER; THE PILGRIMS WINTER AT ZARA AND LOSE HEART; THEY CANNOT REACH BABYLON OR ALEXANDRIA WITHOUT MONEY AND FOOD (CLARI XVI, MUNRO). THE SAIL, THE STOREHOUSE AND THE BOARD ARE ADAPTATION. THE LAST STUB OF CHALK (THE ONE-DOG BAND) IS ADAPTATION.',
+      script: () => {
+        // The One-Dog Band: the chalk is worn to a stub at the board's foot. LOOK at it, or walk
+        // on to the camp (ADAPTATION; never needed).
+        const BOARD = { x: 9.6, y: 6.6 };
+        const STUB = { x: 10.4, y: 7.2 };
+        let stub: BandThing | null = null;
+        const scrape = bandSpot({
+          id: 'last-chalk',
+          at: () => STUB,
+          hint: 'THE CHALK, WORN TO A STUB',
+          thing: () => stub,
+          play: (ctx) => {
+            ctx.player.startAction('sniff', 0.6);
+            stub?.strike();
+            playInstrument(ctx, 'last-chalk');
+            ctx.say('SKRITCH-KA.', STUB, '#f4f0e6');
+          },
+        });
+        return [
         stage('zara', [{ name: 'sailmaker', who: 'sailmaker', at: '9', face: 'W' }], { at: 'S' }),
         say('sailmaker', 'THE LAST SAIL. NOBODY SAILS IN WINTER. TAKE IT TO THE STOREHOUSE.'),
         carry('THE LAST ROLLED SAIL'),
         walk({ objective: 'CARRY THE LAST SAIL INTO THE STOREHOUSE', goal: { reach: '3', label: 'STOREHOUSE' } }),
         dropCarried(),
         card('THE WINTER CAMP', 'THE STREET WHERE THE GOODS WERE COUNTED', { color: '#9aa4c0', seconds: 2 }),
+        call((ctx) => {
+          placeThing(ctx, 'board', BOARD).cue = false;
+        }),
         walk({
           objective: 'CHALK THE UNPAID BALANCE ON THE ACCOUNT BOARD',
           action: 'CHALK',
@@ -330,8 +353,13 @@ export const CH5: ChapterDef = {
           },
         }),
         card('JERUSALEM', 'STILL OWED TO VENICE: 36,000 MARKS. NO MONEY FOR EGYPT. NO FOOD FOR SYRIA.', { above: 'SOMEONE HAS ALREADY WRITTEN', color: '#f0f0f0' }),
+        call((ctx) => {
+          stub = placeThing(ctx, 'stub', STUB);
+        }),
+        bandWalk(scrape, { objective: 'LOOK AT THE CHALK STUB, OR GO ON TO THE CAMP', goal: { reach: '4', label: 'THE CAMP' } }),
         say('zampano', 'THERE WAS A BOARD, AND JERUSALEM WAS AT THE TOP OF IT.', { remembered: true }),
-      ],
+        ];
+      },
     },
   ],
 };
