@@ -149,12 +149,16 @@
         "HONOUR: DO NOT TURN BACK"
       ]
     },
+    "band": {
+      "found": [],
+      "radiator": false
+    },
     "abilities": [
       "sermon",
       "knight"
     ],
     "coins": 10,
-    "playTime": 1703.7333333321126,
+    "playTime": 1713.7499999987701,
     "savedAt": 1767268800000,
     "notice": null
   }
