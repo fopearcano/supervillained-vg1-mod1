@@ -201,8 +201,8 @@ export interface TugOptions {
 }
 
 /**
- * Mash against a force that keeps growing; meant to be lost. 7.7: Zampanò holds Confusione by a
- * hind leg and he wriggles free. 7.1: rowing the prince along the walls while the shouting
+ * Mash against a force that keeps growing; meant to be lost. 7.7: Zampanò holds Aleaume (Confusione)
+ * by the foot and he wriggles free. 7.1: rowing the prince along the walls while the shouting
  * sends the boat back.
  */
 export class TugGame extends MiniGame {

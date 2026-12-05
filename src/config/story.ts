@@ -295,7 +295,8 @@ export const STORY = {
   /**
    * 1.4, Santina's ball: barks to send each bully running (Gomona stands her ground, Menomale
    * panics at the first), how near a bark reaches, their keep-away and flight speeds, and the
-   * Supervillained for his courage.
+   * Supervillained for his courage. Gomona's line before the last bark counts on 3: "TWICE? YOU
+   * WOULD NOT DARE A THIRD!" (content/campaign/chapters/ch1.ts).
    */
   BULLIES: { GOMONA_BARKS: 3, MENOMALE_BARKS: 1, RANGE: 2.6, WANDER_SPEED: 1.1, FLEE_SPEED: 4.2, COURAGE: 5 },
   /** Sentiment per correct weeping beat. */

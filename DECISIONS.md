@@ -2804,3 +2804,54 @@ to come back into the game. `npm run tiled:export` and `npm run tiled:import` (d
 - **The Green Zone** is exported like every map (the owner asked for all of them); an edit to it
   is reported as a change to 1.0 (CLAUDE.md keeps 1.0 as it is unless the owner changes it).
 
+## The story text revised: the scene cards, who is speaking, slips and spelling (the owner)
+
+The owner asked for the story text and the dialogue to be reviewed and improved, with the medieval
+quotations and languages left as they are. The review found the dialogue sound and the layer around
+it weak; the revision is 89 strings, each the content of one string literal, and no other change to
+the code: no step added, removed or moved (the analysis, every old and new text and the reasons are
+in the revision's own files, kept as delivered in `zips/supervillained-text-revision_fable.zip`).
+
+- **The card before a scene** (`SubLevelDef.happens`, all 37) now says where he is, what is at
+  stake and what to do, with any rule the scene cannot be played without. It no longer tells how
+  the scene ends, a punchline, what a choice leads to or the answer to a puzzle (6.2's card listed
+  the offer in order, the solution of the RumourGame), and it no longer uses the words of the
+  scene's own first card, except a phrase in six (4.3, 5.3, 5.5, 7.5, 7.8 and 8.4; in 7.8 it is
+  Clari's own NO HARM WAS DONE TO POOR OR RICH). 1.0's card is one of the 37: it replaces the Green
+  Zone page's text recorded under "The Green Zone page's text". The cards are 17% shorter in all;
+  the longest is 24 lines of 24 letters (it was 32: 7.3 and 8.4), 26 of 22, so none reaches TAP TO
+  CONTINUE on the short views of `docs/BACKLOG.md` (the upright card still does not page).
+- **Three level cards** (`intro`): Level 3's no longer ends on the words of 3.1's last card; Level
+  8's no longer says the armour comes off (nothing comes back from the dream); Level 1's, never
+  shown, is kept in step with 1.0's card.
+- **Who is speaking** (12 lines): the narrator (`voice`) speaks without brackets, in the third
+  person, about him and not to the player; a character's line is speech, with a stage direction in
+  brackets at its head; a thought is in brackets, in the first person. Lines that were a narrator's
+  sentence under a character's name (Zampano in 1.2, 4.2 and 8.4; Jack in 1.2) are now that
+  character's.
+- **Lines** (19): Bagnaskiz's returns in the errands no longer open on "THE TOLL AGAIN:" (2.2, 3.2,
+  5.2, 6.1 each say something of their own); Pierre says LITTLE ONE and no longer GOOD DOG (2.3,
+  5.2, 6.3), which leaves the word to those who put him down and to the marshal's GOOD DOG of 5.1;
+  at the breach Aleaume calls "I OWE YOU HALF A LOAF" (7.7); the two endings' last sentences (THE
+  WITNESS is one line longer on views 196 to 211 px wide, where the ending card, which does not
+  page upright, can now reach TAP TO CONTINUE with low Grace; THE KNIGHT already did at 200 x 430:
+  `docs/BACKLOG.md`).
+- **Slips** (12): 8.2's "I HEARD YOU AT THE TIME" (Confusione was not in the dream) is "I HEARD
+  YOU. YOU BARK IN YOUR SLEEP."; the biscuit on his nose in the glass, also when he never reached
+  it (1.2); a thought that quoted a lesson the lecture did not give (1.4); "SO DO I" (7.9); two
+  lines that did not parse (2.2's rout line, 1.4's Gomona, whose line before the last bark now says
+  TWICE and counts on `STORY.BULLIES.GOMONA_BARKS` = 3); THE BOOK OF MARVELS for THE WONDERS BOOK
+  (7.8); SBRIMBRULON for PIERRE in a dream objective (3.1) and CONFUSIONE's hind leg for ALEAUME's
+  foot in the tug's (7.7, `action.ts`); a hand for a paw (4.2).
+- **Spelling** (7): British, as the keyed words already were (ARMOUR, HONOUR, RUMOURS): NEIGHBOUR,
+  HARBOUR, FAVOUR, RECOGNISE, the title of 5.1 ("A small favour for Venice") included.
+- **Kept as they were**: every chronicle quotation, rendering after Barbero and period word, the
+  Latin and the Italian, every `source` field, the lecture lines of 1.2 and the Professor's asides;
+  the remembered lines, marvels, lessons, values, items and flags; the toll, trick and cut-off
+  lines and the other texts the tests and the scripts match (docs/SCRIPT-CONTRACT.md, section 15).
+- **Saves**: nothing saved changes meaning; `STORY_VERSION` stays 3 and there is no migration.
+- **Baselines**: the two playtests and their saves are byte-identical to the baselines; of the 51
+  captures only `gz-card` (the Green Zone's card, 1.0's text) changes, recorded again.
+- **Not applied**: the revision's optional card-length test (`optional-card-length-guard.patch`:
+  every card at most 24 lines of 24 letters and 26 of 22), the owner's call;
+  `tests/campaign.test.ts` still allows 32 lines.
