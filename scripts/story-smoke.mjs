@@ -2317,22 +2317,21 @@ async function bandChecks(page) {
   /** Skips to the walk with this objective; a walk skipped on the way ends where its goal is, as in play. */
   const toWalk = async (re) => {
     for (let k = 0; k < 300; k++) {
-      const o = await page.evaluate(() => {
+      // Looked at and skipped in one go: the scene cannot move on to the wanted walk in between.
+      const o = await page.evaluate((src) => {
         const t = window.__sv.top();
         const st = t.debugState?.();
-        if (!st || st.finished) return null;
+        if (!st || st.finished) return { done: true };
         let c = t.current;
         while (c && c.constructor.name === 'ResumeStep') c = c.inner;
-        return c?.constructor.name === 'WalkStep' ? (c.def?.objective ?? '') : '';
-      });
-      if (o === null) return null;
-      if (re.test(o)) return o;
-      await page.evaluate(() => {
-        const t = window.__sv.top();
-        const c = t.current?.inner ?? t.current;
+        const objective = c?.constructor.name === 'WalkStep' ? (c.def?.objective ?? '') : '';
+        if (new RegExp(src).test(objective)) return { objective };
         if (c?.goal && t.world) t.world.player.setPosition(c.goal.x, c.goal.y);
         t.debugSkip();
-      });
+        return {};
+      }, re.source);
+      if (o.done) return null;
+      if (o.objective) return o.objective;
       await wait(60);
     }
     return null;
