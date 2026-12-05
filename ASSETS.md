@@ -462,10 +462,14 @@ use and only in the full game (the Green Zone test edition has no story and ship
   trumpet's BAH, the chalk's skritch-ka, the pot's KLANG, the mail's chik-a-chik and the radiator's
   knock are synthesized (`core/audio/synth.ts`). They play at the SOUNDS level and are silent when
   sound is off. A recorded replacement: a file in `assets/sounds/` wired in `files.ts`, then the
-  instrument's entry in `BAND_SOUND` pointed at it.
-- **The Book's close-ups** (the pads of the band's page): `src/ui/story/band/bandArt.ts`, one
-  drawing per instrument plus the radiator and a locked silhouette, two frames each for the pad's
-  animation.
+  instrument's entry in `BAND_SOUNDS` made a `DerivedSound` that reads it, as the bucket's is
+  (`from: <its name>`, `make: (d) => d` to play it as recorded, the synthesized sound kept as the
+  `fallback` until the file is decoded).
+- **The Book's close-ups** (the pads of the band's page, and the close-up over the walk when a
+  thing is played): `src/ui/story/band/bandArt.ts`, one drawing per instrument plus the radiator
+  (the pulley in 4 frames, the mail in 2, the rest in 1), and two moving parts drawn apart, the
+  chalk stub and the pestle (`PART_REST`: where each rests on its drawing; the close-up lays it
+  there, `closeUpArt`). A locked pad shows a ? and its level, no drawing.
 - **On the stage**: `src/ui/story/band/bandWorldArt.ts` (the hoist and pulley, the trumpet raised
   and lowered, the chalk stub and Zara's account board, the pot with its crescent dent and pestle,
   the radiator, the pink note over a thing not yet played), placed by `story/bandThing.ts`. Each

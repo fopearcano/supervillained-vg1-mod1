@@ -86,6 +86,8 @@ export class LoopPlayer {
       this.t = clock - this.origin;
     } else this.t += dt;
     for (const n of loop.due(this.t + STORY.BAND.LOOKAHEAD)) {
+      // A note already well behind (the frames stalled) is let go, not played late with the rest.
+      if (n.time < this.t - STORY.BAND.LOOKAHEAD) continue;
       const voice = this.audio.play(BAND_SOUND[n.part], { delay: Math.max(0, n.time - this.t), always: true, rate: n.rate ?? 1, volume: n.volume ?? 1 });
       if (voice) this.voices.push({ voice, time: n.time });
       this.ahead.push(n);

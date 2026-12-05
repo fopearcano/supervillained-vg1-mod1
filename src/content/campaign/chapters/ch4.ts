@@ -55,7 +55,9 @@ export const CH4: ChapterDef = {
             const t = ctx.actor('trumpeter');
             return { x: t.gx, y: t.gy };
           },
-          radius: STORY.BAND.PERSON_RADIUS,
+          // A bark is heard as far as he lowers the bell (and asks for it), not only up close.
+          radius: STORY.BAND.LOWER_RADIUS,
+          hintRadius: STORY.BAND.LOWER_RADIUS,
           hint: 'HIS TRUMPET IS STILL OUT. BARK?',
           thing: () => trumpet,
           play: (ctx) => bark(ctx),

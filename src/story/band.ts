@@ -1,10 +1,9 @@
-import type { Texture } from 'pixi.js';
 import { STORY } from '../config';
 import { BAND_SOUND } from '../core/audio/bandSounds';
 import { dirFromGridVector } from '../core/math/projection';
 import type { Point } from '../entities/actor';
 import { BAND_IDS, findInstrument, finaleUnlocked, hasInstrument, INSTRUMENTS, RADIATOR, radiatorKnock, strikeRadiator, type BandId } from '../systems/campaign/band';
-import { BAND_ART, PAD_ART } from '../ui/story/band/bandArt';
+import { closeUpArt } from '../ui/story/band/bandArt';
 import type { WorldThing } from '../ui/story/band/bandWorldArt';
 import type { ActionMode } from '../ui/touch/touchControls';
 import { C } from '../ui/widgets/retro';
@@ -70,20 +69,24 @@ export function discoverRadiator(ctx: StoryScene, after = 0): boolean {
 }
 
 /**
- * Played on the stage: found at once (the first time), told after the close-up that follows it
- * (STORY.BAND.SHOW_DELAY, then the close-up's own time), all in the same place on the screen.
+ * Played on the stage: found at once (the first time), its close-up after the playing's own words
+ * (STORY.BAND.SHOW_DELAY), told after the close-up (its own time), all in the same place on the
+ * screen and all on the scene's clock, so a walk that ends meanwhile loses nothing. `shown`: the
+ * close-up shows only if no later playing asked for it again (it would start over).
  */
-function found(ctx: StoryScene, id: BandPart): void {
+function found(ctx: StoryScene, id: BandPart, shown: () => boolean): void {
   const after = STORY.BAND.SHOW_DELAY + STORY.SHOWCASE.SECONDS;
   if (id === 'radiator') discoverRadiator(ctx, after);
   else discoverInstrument(ctx, id, after);
+  ctx.later(STORY.BAND.SHOW_DELAY, () => {
+    if (shown()) showInstrument(ctx, id);
+  });
 }
 
 /** The Book's drawing of it, close up over the walk, with its line. */
 export function showInstrument(ctx: StoryScene, id: BandPart): void {
-  const draw = BAND_ART[PAD_ART[id]] as (frame: number) => Texture;
   const line = id === 'radiator' ? RADIATOR.line : INSTRUMENTS.find((i) => i.id === id)!.line;
-  ctx.showcase.showTexture(draw(0), line);
+  ctx.showcase.showTexture(closeUpArt(id), line);
 }
 
 /** A place in a walk where an instrument is played. */
@@ -93,6 +96,8 @@ export interface BandSpotDef {
   at: (ctx: StoryScene) => Point;
   /** How near he must be (tiles): STORY.BAND.INSPECT_RADIUS by default. */
   radius?: number;
+  /** How near he must be for the hint (tiles): STORY.BAND.HINT_RADIUS by default. */
+  hintRadius?: number;
   /** Said once over it when he first comes near (while it has not been played): a few words. */
   hint: string;
   /** The thing on the stage, if there is one: its note shows until it is played. */
@@ -117,9 +122,14 @@ export interface BandSpot {
  */
 export function bandSpot(def: BandSpotDef): BandSpot {
   let hinted = false;
-  let answerIn = -1;
-  /** Seconds until the close-up: the playing's own words read first. */
-  let showIn = -1;
+  /** An answer is on its way (a second bark meanwhile gets no second one). */
+  let answering = false;
+  /** Playings so far: only the last one's close-up shows. */
+  let plays = 0;
+  const reveal = (ctx: StoryScene): void => {
+    const n = ++plays;
+    found(ctx, def.id, () => n === plays);
+  };
   return {
     onPerform: (ctx, _w, mode) => {
       if (mode !== 'scene' && mode !== 'bark') return false;
@@ -130,32 +140,25 @@ export function bandSpot(def: BandSpotDef): BandSpot {
       ctx.player.face(dirFromGridVector(dx, dy, ctx.player.facing));
       if (!bandPlayed(ctx, def.id)) ctx.hushMusic();
       def.play(ctx);
-      if (def.answer) answerIn = def.answer.after;
-      else {
-        found(ctx, def.id);
-        showIn = STORY.BAND.SHOW_DELAY;
+      const answer = def.answer;
+      if (!answer) reveal(ctx);
+      else if (!answering) {
+        answering = true;
+        ctx.later(answer.after, () => {
+          answering = false;
+          answer.play(ctx);
+          reveal(ctx);
+        });
       }
       return true;
     },
-    onUpdate: (ctx, _w, dt) => {
-      if (answerIn >= 0) {
-        answerIn -= dt;
-        if (answerIn < 0) {
-          def.answer!.play(ctx);
-          found(ctx, def.id);
-          showIn = STORY.BAND.SHOW_DELAY;
-        }
-      }
-      if (showIn >= 0) {
-        showIn -= dt;
-        if (showIn < 0) showInstrument(ctx, def.id);
-      }
+    onUpdate: (ctx) => {
       const played = bandPlayed(ctx, def.id);
       const t = def.thing?.(ctx);
       if (t) t.cue = !played;
       if (hinted || played) return;
       const p = def.at(ctx);
-      if (Math.hypot(p.x - ctx.player.gx, p.y - ctx.player.gy) <= STORY.BAND.HINT_RADIUS) {
+      if (Math.hypot(p.x - ctx.player.gx, p.y - ctx.player.gy) <= (def.hintRadius ?? STORY.BAND.HINT_RADIUS)) {
         // Said over the thing itself, clear of the close-up and the notices at the top.
         hinted = true;
         ctx.say(def.hint, p, C.pink);

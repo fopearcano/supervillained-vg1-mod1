@@ -315,6 +315,77 @@ const SCENARIOS = {
     await page.close();
   },
 
+  /**
+   * BAND: Zampano's One-Dog Band. The 8.2 study with the radiator (its pink note), the Wonders
+   * Book's band page from the pause menu (three found, locked pads naming their level), then a
+   * campaign with every instrument and the radiator: the funk loop playing.
+   */
+  async band(browser) {
+    const save = (band) => ({
+      version: 3,
+      completed: ['1.0', '1.1', '1.2', '1.3', '1.4', '1.5', '2.1', '2.2', '2.3', '3.1', '3.2', '3.3', '3.4', '4.1', '4.2', '4.3', '5.1', '5.2', '5.3', '5.4', '5.5'],
+      meters: { sentiment: 40, supervillained: 50, grace: 70, standing: 55 },
+      flags: {},
+      book: { marvels: ['THE GALLEYS', 'THE GREAT SHIPS'], items: ['THE WONDERS BOOK'], values: [], remembered: [], shards: [] },
+      band,
+      abilities: ['knight', 'sermon'],
+      coins: 0,
+      playTime: 0,
+      savedAt: null,
+      notice: null,
+    });
+    const page = await openGame(browser, '');
+    const load = async (band) => {
+      await page.evaluate((st) => localStorage.setItem('supervillained:story', JSON.stringify(st)), save(band));
+      await page.reload();
+      await page.waitForFunction(() => window.__sv && window.__sv.scene(), null, { timeout: 30000 });
+      await wait(300);
+    };
+    await load({ found: ['echo-bucket', 'last-chalk', 'mail-rings'], radiator: false });
+    await page.evaluate(() => {
+      window.__sv.flow.story.openMenu();
+      window.__sv.flow.story.debugPlay('8.2');
+    });
+    await wait(600);
+    await skipTo(page, 'WalkStep');
+    await wait(1500);
+    await page.screenshot({ path: `${OUT}/band-radiator.png` });
+    // Pause: RESUME, RESTART, SKIP, BOOK; then the band's page (the last spread).
+    await page.keyboard.press('Escape');
+    await wait(500);
+    for (let k = 0; k < 3; k++) {
+      await page.keyboard.press('ArrowDown');
+      await wait(80);
+    }
+    await page.keyboard.press('Enter');
+    await wait(600);
+    await page.evaluate(() => {
+      const b = window.__sv.top();
+      b.turn(b.spreads - 1);
+    });
+    await wait(500);
+    await page.screenshot({ path: `${OUT}/band-book.png` });
+    // Every instrument and the radiator: PLAY.
+    await load({ found: ['echo-bucket', 'squeak-pulley', 'silver-trumpet', 'last-chalk', 'campaign-pot', 'mail-rings'], radiator: true });
+    await page.evaluate(() => {
+      window.__sv.flow.story.openBook();
+      const b = window.__sv.top();
+      b.turn(b.spreads - 1);
+    });
+    await wait(500);
+    await page.evaluate(() => {
+      const p = window.__sv.top().band;
+      p.press(p.play);
+    });
+    await wait(1300);
+    await page.screenshot({ path: `${OUT}/band-finale.png` });
+    await page.evaluate(() => {
+      const p = window.__sv.top().band;
+      p.press(p.play);
+    });
+    await page.close();
+  },
+
   /** C1: Level 1 of the story (1.1 the bucket on his head → the walk to the ivy gate → the slap → under the gate). */
   async story1(browser) {
     const page = await openGame(browser, '?story=1.1');

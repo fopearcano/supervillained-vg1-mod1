@@ -40,7 +40,7 @@ npm run screens:exits            # Green Zone + every semantic exit threshold â†
 npm run smoke        # plays every story sub-level start to finish (fails on errors / missing textures),
                      # then the flow checks: saving (restart / quit / skip) and menus / Back button
 npm run smoke -- 7.3 8.1         # selected sub-levels
-npm run smoke -- progress menus keys  # only the flow checks (any group alone works too; also walk, controls, trick, toll)
+npm run smoke -- progress menus keys  # only the flow checks (any group alone works too; also walk, controls, trick, toll, band)
 npm run smoke:greenzone  # the test edition: built, served with real 404s, played in a browser (fails on a missing file)
 npm run playtest     # the autopilot plays the whole campaign for real â†’ report (fails if a sub-level can't be won)
                      # (seeded and stepped: the same options give the same report; --seed N, --seed off, --save f.json)

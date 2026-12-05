@@ -75,12 +75,14 @@ export class StoryScene implements Scene {
   restarted = false;
   /** Automated playtest driver (null in normal play). */
   pilot: Autopilot | null = null;
+  /** Seconds left of hushMusic. */
+  private hushT = 0;
+  /** Calls waiting on the scene's clock (`later`), in no order; gone with the scene. */
+  private timers: Array<{ at: number; run: () => void }> = [];
   /**
    * Playtest counters: how often the player had to start a walk or mini-game again, and the
    * seconds spent playing (in walks, in mini-games: the action time, lines and cards apart).
    */
-  /** Seconds left of hushMusic. */
-  private hushT = 0;
   readonly metrics = { restarts: 0, caught: 0, nerveBroken: 0, ran: 0, miniRetries: 0, minis: [] as string[], choices: [] as string[], walkTime: 0, miniTime: 0 };
   /** What the joystick and the buttons do now, and what the step wanted (kept through a pause). */
   private readonly controlModes = new StoryControls(this);
@@ -322,6 +324,15 @@ export class StoryScene implements Scene {
     this.game.audio.setDuck(STORY.BAND.HUSH);
   }
 
+  /**
+   * Runs `run` `seconds` from now on the scene's clock, whatever step is playing then (a walk that
+   * ends, a card that cuts in): the time the notices keep. Stopped with the scene (the pause, the
+   * Book); a restart is a new scene, so nothing carries over.
+   */
+  later(seconds: number, run: () => void): void {
+    this.timers.push({ at: this.time + seconds, run });
+  }
+
   notice(text: string, color: string = C.yellow, delay = 0): void {
     this.notices.push(text, color, this.w, delay);
   }
@@ -407,6 +418,13 @@ export class StoryScene implements Scene {
     if (this.hushT > 0) {
       this.hushT -= dt;
       if (this.hushT <= 0) this.game.audio.setDuck(1);
+    }
+    if (this.timers.length) {
+      const due = this.timers.filter((t) => t.at <= this.time);
+      if (due.length) {
+        this.timers = this.timers.filter((t) => t.at > this.time);
+        for (const t of due.sort((a, b) => a.at - b.at)) t.run();
+      }
     }
     const input = this.game.input;
     if (input.consume('menu') || input.consume('back')) {

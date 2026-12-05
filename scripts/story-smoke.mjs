@@ -1,7 +1,7 @@
 /**
  * Story smoke test: plays every sub-level script from start to finish, skipping each step after a
  * few frames (`StoryScene.debugSkip`), and fails on any page error (missing marker, unknown actor,
- * bad sprite key...). Then six groups of checks through the real menus and keys: `progress`
+ * bad sprite key...). Then eight groups of checks through the real menus and keys: `progress`
  * (what a scene saves on restart / quit / skip, the Green Zone's SKIP SCENE into 1.1, a version-2
  * save's CONTINUE through the rewritten Level 1 scenes and on), `menus`
  * (double presses during a transition, Escape and the Android Back button on each kind of
@@ -11,11 +11,14 @@
  * `controls` (the joystick and buttons come back after the pause menu, two cut-ins in one walk,
  * the Green Zone's briefing, pause and its CONTROLS) and `trick` (Watson's dirty trick in the 4.3
  * and 6.3 errands: stopped by a bark, a pile left alone, stepped in, cleared by a knockdown and
- * by the walk's end).
+ * by the walk's end), `toll` (Bagnaskiz's toll in the 6.1 errand) and `band` (the One-Dog Band:
+ * each instrument played only beside it, the 4.1 bark where the bell is lowered, the close-up
+ * after a walk left at once, the 8.2 radiator, the Book's band page and its funk loop: parts in and
+ * out, STOP, Escape, < BACK, a resize, the background, sound off, the save).
  *
- *   npm run smoke                 all sub-levels, then the six groups of checks
+ *   npm run smoke                 all sub-levels, then the eight groups of checks
  *   npm run smoke -- 7.3 8.1      selected sub-levels
- *   npm run smoke -- progress menus keys walk controls trick   only those checks (any of them)
+ *   npm run smoke -- progress menus keys walk controls trick toll band   only those checks (any of them)
  *   SMOKE_SHOTS=dir npm run smoke one screenshot per sub-level (first walk / mini-game / choice)
  */
 import { spawn } from 'node:child_process';
@@ -2261,6 +2264,353 @@ async function keyChecks(page) {
   return fails;
 }
 
+/**
+ * The One-Dog Band (docs/STORY.md, "Zampano's One-Dog Band"): an instrument is found only by a
+ * press beside it in its own calm walk (far from it, or walking past, nothing; the walk's goal goes
+ * on either way); the trumpet answers a bark (4.1); Aleaume's rings by both routes (7.7); the 8.2
+ * radiator knocks unevenly and is the drummer; the Wonders Book's band page from the pause menu,
+ * with the funk loop: PLAY, a part out and back in on the beat, STOP, leaving the Book or going to
+ * the background stops it, never two at once, muted the pads still move; finishing 8.2 saves it.
+ */
+async function bandChecks(page) {
+  let fails = 0;
+  const check = (ok, what) => {
+    if (!ok) fails++;
+    console.log(`${ok ? 'ok  ' : 'FAIL'} band: ${what}`);
+  };
+  const errors = [];
+  const onError = (e) => errors.push(e.message);
+  page.on('pageerror', onError);
+  const ALL = ['echo-bucket', 'squeak-pulley', 'silver-trumpet', 'last-chalk', 'campaign-pot', 'mail-rings'];
+  // Every sound asked for, and how many really started (none when muted).
+  await page.evaluate(() => {
+    const a = window.__sv.game.audio;
+    window.__bandPlay = a.play;
+    window.__played = [];
+    window.__voices = 0;
+    a.play = (n, o) => {
+      window.__played.push(n);
+      const v = window.__bandPlay.call(a, n, o);
+      if (v) window.__voices++;
+      return v;
+    };
+  });
+  const played = () => page.evaluate(() => window.__played.splice(0));
+  const top = () => page.evaluate(() => window.__sv.top().constructor.name);
+  const band = () => page.evaluate(() => window.__sv.top().debugState().band);
+  /** A fresh campaign with this band (and flags), then the sub-level. */
+  const start = async (sub, b, flags = {}) => {
+    await page.evaluate(
+      ([sub, b, flags]) => {
+        localStorage.clear();
+        const story = window.__sv.flow.story;
+        story.debugReset();
+        story.state.band = b;
+        Object.assign(story.state.flags, flags);
+        localStorage.setItem('supervillained:story', JSON.stringify(story.state));
+        story.debugPlay(sub);
+      },
+      [sub, b, flags],
+    );
+    for (let k = 0; k < 80 && !(await page.evaluate((sub) => window.__sv.top().debugState?.()?.sub === sub, sub)); k++) await wait(100);
+  };
+  /** Skips to the walk with this objective; a walk skipped on the way ends where its goal is, as in play. */
+  const toWalk = async (re) => {
+    for (let k = 0; k < 300; k++) {
+      const o = await page.evaluate(() => {
+        const t = window.__sv.top();
+        const st = t.debugState?.();
+        if (!st || st.finished) return null;
+        let c = t.current;
+        while (c && c.constructor.name === 'ResumeStep') c = c.inner;
+        return c?.constructor.name === 'WalkStep' ? (c.def?.objective ?? '') : '';
+      });
+      if (o === null) return null;
+      if (re.test(o)) return o;
+      await page.evaluate(() => {
+        const t = window.__sv.top();
+        const c = t.current?.inner ?? t.current;
+        if (c?.goal && t.world) t.world.player.setPosition(c.goal.x, c.goal.y);
+        t.debugSkip();
+      });
+      await wait(60);
+    }
+    return null;
+  };
+  const objective = () =>
+    page.evaluate(() => {
+      const t = window.__sv.top();
+      let c = t.current;
+      while (c && c.constructor.name === 'ResumeStep') c = c.inner;
+      return c?.def?.objective ?? t.debugState?.()?.step ?? t.constructor.name;
+    });
+  /** The thing on the stage (not Zara's board), or an actor. */
+  const spot = (actor) =>
+    page.evaluate((actor) => {
+      const t = window.__sv.top();
+      const e = actor ? t.actor(actor) : t.world.entities.find((x) => x.constructor.name === 'BandThing' && x.kind !== 'board');
+      return e ? { x: e.gx, y: e.gy, cue: e.cue } : null;
+    }, actor);
+  const place = (x, y) => page.evaluate(([x, y]) => window.__sv.top().world.player.setPosition(x, y), [x, y]);
+  const toGoal = () =>
+    page.evaluate(() => {
+      const t = window.__sv.top();
+      const c = t.current?.inner ?? t.current;
+      t.world.player.setPosition(c.goal.x, c.goal.y);
+    });
+  const tap = async (x, y) => {
+    const p = await page.evaluate(
+      ([x, y]) => {
+        const r = document.querySelector('canvas').getBoundingClientRect();
+        const t = window.__sv.top();
+        const w = window.__sv.game.width ?? t.w;
+        const h = window.__sv.game.height ?? t.h;
+        return { x: r.left + (x / w) * r.width, y: r.top + (y / h) * r.height };
+      },
+      [x, y],
+    );
+    await page.touchscreen.tap(p.x, p.y);
+  };
+  const tapBand = async (what) => {
+    const r = await page.evaluate((what) => {
+      const b = window.__sv.top().band;
+      const f = what === 'play' ? b.play : b.pads[what];
+      return { x: f.x + f.w / 2, y: f.y + f.h / 2 };
+    }, what);
+    await tap(r.x, r.y);
+  };
+  /** Pause, WONDERS BOOK (the fourth row, by the keys), then BAND > (a tap): on the band's page. */
+  const bandPage = async () => {
+    await page.keyboard.press('Escape');
+    await wait(400);
+    for (let k = 0; k < 3; k++) {
+      await page.keyboard.press('ArrowDown');
+      await wait(80);
+    }
+    await page.keyboard.press('Enter');
+    for (let k = 0; k < 30 && (await top()) !== 'BookScene'; k++) await wait(100);
+    await wait(300);
+    const t = await page.evaluate(() => {
+      const b = window.__sv.top().bandTab;
+      return b ? { x: b.x + b.w / 2, y: b.y + b.h / 2 } : null;
+    });
+    if (t) await tap(t.x, t.y);
+    await wait(400);
+    return page.evaluate(() => window.__sv.top().onBand === true);
+  };
+  const loop = () =>
+    page.evaluate(() => {
+      const p = window.__sv.top().band.player;
+      return { playing: p.playing, bucketOn: p.isOn('echo-bucket'), current: p.constructor.current === p };
+    });
+
+  // Each instrument: a press far from it finds nothing, beside it plays and finds it, the goal goes on.
+  const cases = [
+    { sub: '5.5', walk: /CHALK STUB/, id: 'last-chalk', sound: 'bandChalk' },
+    { sub: '7.3', walk: /COOK'S POT/, id: 'campaign-pot', sound: 'bandPot' },
+    { sub: '4.1', walk: /THE STERN/, id: 'silver-trumpet', sound: 'bandTrumpet', actor: 'trumpeter', also: 'bark' },
+    { sub: '7.7', walk: /ALEAUME'S SLEEVE/, id: 'mail-rings', sound: 'bandRings', actor: 'conf', flags: { comradeship: true }, route: 'his voice kept' },
+    { sub: '7.7', walk: /ALEAUME'S SLEEVE/, id: 'mail-rings', sound: 'bandRings', actor: 'conf', flags: { comradeship: false }, route: 'the mail rattled' },
+  ];
+  for (const c of cases) {
+    const name = `${c.sub}${c.route ? ` (${c.route})` : ''}`;
+    await start(c.sub, { found: [], radiator: false }, c.flags);
+    const o = await toWalk(c.walk);
+    check(!!o, `${name}: the walk "${o}"`);
+    if (!o) continue;
+    if (c.actor) for (let k = 0; k < 40 && !(await page.evaluate((n) => window.__sv.top().actor(n).arrived, c.actor)); k++) await wait(150);
+    await wait(300);
+    const at = await spot(c.actor);
+    if (!c.actor) check(at && at.cue === true, `${name}: it stands on the stage with its note`);
+    await place(at.x + 4, at.y);
+    await page.keyboard.press(c.sound === 'bandTrumpet' ? 'KeyB' : 'KeyJ');
+    await wait(500);
+    check(!(await band()).found.includes(c.id), `${name}: a press far from it finds nothing`);
+    await place(at.x + 0.9, at.y + 0.5);
+    await wait(200);
+    await played();
+    await page.keyboard.press(c.sound === 'bandTrumpet' ? 'KeyB' : 'KeyJ');
+    await wait(900);
+    const p = await played();
+    check((await band()).found.includes(c.id) && p.includes(c.sound) && (!c.also || p.includes(c.also)), `${name}: beside it, ${c.id} played and found (${p.join(',')})`);
+    if (!c.actor) check((await spot()).cue === false, `${name}: its note is gone`);
+    await toGoal();
+    await wait(700);
+    const after = await objective();
+    check(!c.walk.test(String(after)), `${name}: the goal goes on (${after})`);
+  }
+  // 4.1: the bark is heard as far as the bell is lowered (the hint asks for it there), not only up close.
+  await start('4.1', { found: [], radiator: false });
+  if (await toWalk(/THE STERN/)) {
+    for (let k = 0; k < 40 && !(await page.evaluate(() => window.__sv.top().actor('trumpeter').arrived)); k++) await wait(150);
+    const tr = await spot('trumpeter');
+    await place(tr.x + 1.6, tr.y + 1);
+    await wait(300);
+    const lowered = await page.evaluate(() => window.__sv.top().world.entities.find((x) => x.kind === 'trumpet')?.lowered);
+    await played();
+    await page.keyboard.press('KeyB');
+    await wait(900);
+    const q = await played();
+    check(lowered === true && q.includes('bandTrumpet') && (await band()).found.includes('silver-trumpet'), `4.1: a bark 1.9 tiles away, with the bell lowered, gets the BAH (${q.join(',')})`);
+  } else check(false, '4.1: the walk to the stern');
+  // 5.5: played, then the walk left at once: the close-up still shows (it waits on the scene's clock).
+  await start('5.5', { found: [], radiator: false });
+  if (await toWalk(/CHALK STUB/)) {
+    const stub = await spot();
+    await place(stub.x + 0.9, stub.y + 0.5);
+    await wait(200);
+    await page.keyboard.press('KeyJ');
+    await wait(100);
+    await toGoal();
+    let shown = false;
+    for (let k = 0; k < 30 && !shown; k++) {
+      await wait(100);
+      shown = await page.evaluate(() => window.__sv.top().showcase?.visible === true);
+    }
+    const left = await objective();
+    check(shown && !/CHALK STUB/.test(String(left)), `5.5: played and the walk left at once, the close-up still shows (${left})`);
+  } else check(false, '5.5: the walk to the chalk stub');
+
+  // Walking past without a press finds nothing.
+  await start('7.3', { found: [], radiator: false });
+  await toWalk(/COOK'S POT/);
+  const pot = await spot();
+  await place(pot.x + 0.9, pot.y + 0.5);
+  await wait(900);
+  await toGoal();
+  await wait(700);
+  check(!(await band()).found.includes('campaign-pot'), '7.3: walked past without a press, nothing found');
+
+  // 8.2: every instrument found, the radiator knocked: the drummer, and the finale.
+  await start('8.2', { found: ALL, radiator: false });
+  check(!!(await toWalk(/LOOK AROUND THE STUDY/)), '8.2: the walk around the study');
+  await wait(300);
+  const rad = await spot();
+  check(rad && rad.cue === true, `8.2: the radiator stands with its note (${JSON.stringify(rad)})`);
+  await place(rad.x + 0.5, rad.y + 0.9);
+  await wait(200);
+  await played();
+  await page.keyboard.press('KeyJ');
+  await wait(900);
+  let p = await played();
+  check(p.filter((n) => n === 'bandRadiator').length === 3 && (await band()).radiator === true, `8.2: knocked, it knocks back three times and is the drummer (${p.join(',')})`);
+  await wait(3300);
+  check(await bandPage(), "8.2: the band's page from the pause menu");
+  check(await page.evaluate(() => window.__sv.top().band.play.visible), 'the finale: PLAY shows');
+  await played();
+  await tapBand('play');
+  await wait(2400);
+  let l = await loop();
+  p = (await played()).filter((n) => /^band/.test(n));
+  check(l.playing && l.current && p.includes('bandRadiator') && new Set(p).size >= 4, `PLAY: the band plays, the radiator keeping time (${[...new Set(p)].join(',')})`);
+  await tapBand(0);
+  await wait(900);
+  const out = !(await loop()).bucketOn;
+  await tapBand(0);
+  await wait(900);
+  check(out && (await loop()).bucketOn && (await page.evaluate(() => window.__sv.top().onBand)), 'a part tapped drops out on the beat and comes back; the page does not turn');
+  await page.keyboard.press('Enter'); // the bucket has the focus: back out (keys work as taps)
+  await wait(900);
+  check(!(await loop()).bucketOn, 'Enter on the focused part does the same');
+  await tapBand('play');
+  await wait(150);
+  await played();
+  await wait(800);
+  check(!(await loop()).playing && (await played()).filter((n) => /^band/.test(n)).length === 0, 'STOP: nothing more is heard');
+  await tapBand('play');
+  await wait(600);
+  await page.evaluate(() => {
+    window.__bandPage = window.__sv.top().band;
+  });
+  await page.keyboard.press('Escape');
+  await wait(400);
+  await played();
+  await wait(1000);
+  const closed = await page.evaluate(() => window.__bandPage.player.playing);
+  check((await top()) === 'StoryPauseScene' && !closed && (await played()).filter((n) => /^band/.test(n)).length === 0, 'Escape closes the Book and stops the loop');
+  await page.keyboard.press('Escape');
+  await wait(400);
+  await bandPage();
+  await tapBand('play');
+  await wait(400);
+  l = await loop();
+  check(l.playing && l.current && !(await page.evaluate(() => window.__bandPage.player.playing)), 'reopened: one loop at a time');
+  await page.evaluate(() => {
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await wait(300);
+  const bg = (await loop()).playing;
+  await page.evaluate(() => {
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => false });
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await wait(400);
+  check(!bg && !(await loop()).playing, 'to the background: it stops, and stays stopped');
+  await page.evaluate(() => {
+    window.__sv.game.updateSettings((s) => (s.muted = true));
+    window.__voices = 0;
+  });
+  await tapBand('play');
+  let moved = false;
+  for (let k = 0; k < 25 && !moved; k++) {
+    await wait(100);
+    moved = await page.evaluate(() => [...window.__sv.top().band.pads, window.__sv.top().band.drummer].some((x) => x.anim > 0));
+  }
+  check(moved && (await page.evaluate(() => window.__voices)) === 0, 'SOUND OFF: the pads move, nothing sounds');
+  await tapBand('play');
+  await page.evaluate(() => window.__sv.game.updateSettings((s) => (s.muted = false)));
+  // < BACK while it plays: it stops; coming back a while later plays no burst of missed notes.
+  await tapBand('play');
+  await wait(500);
+  const prev = await page.evaluate(() => {
+    const b = window.__sv.top().band.prevButton;
+    return { x: b.x + b.w / 2, y: b.y + b.h / 2 };
+  });
+  await tap(prev.x, prev.y);
+  await wait(300);
+  const away = await page.evaluate(() => ({ onBand: window.__sv.top().onBand, playing: window.__sv.top().band.player.playing }));
+  await wait(1500);
+  await played();
+  const tab = await page.evaluate(() => {
+    const b = window.__sv.top().bandTab;
+    return { x: b.x + b.w / 2, y: b.y + b.h / 2 };
+  });
+  await tap(tab.x, tab.y);
+  await wait(500);
+  const back = (await played()).filter((n) => /^band/.test(n));
+  check(!away.onBand && !away.playing && (await page.evaluate(() => window.__sv.top().onBand)) && !(await loop()).playing && back.length === 0, `< BACK stops the loop; back on the page, no burst (${back.length} notes)`);
+  // A resize (the phone turned) on the band's page keeps it there.
+  const vp = page.viewportSize();
+  await page.setViewportSize({ width: vp.height, height: vp.width });
+  await wait(700);
+  const turned = await page.evaluate(() => window.__sv.top().onBand);
+  await page.setViewportSize(vp);
+  await wait(700);
+  check(turned && (await page.evaluate(() => window.__sv.top().onBand)), "a resize on the band's page keeps it there, both ways");
+  await page.keyboard.press('Escape');
+  await wait(300);
+  await page.keyboard.press('Escape');
+  await wait(300);
+  for (let k = 0; k < 300; k++) {
+    const st = await page.evaluate(() => window.__sv.top().debugState?.());
+    if (!st || st.finished || st.sub !== '8.2') break;
+    await page.evaluate(() => window.__sv.top().debugSkip());
+    await wait(50);
+  }
+  await wait(1500);
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('supervillained:story') ?? 'null'));
+  check(saved?.band?.radiator === true && saved.band.found.length === 6, `8.2 finished: saved with the drummer (${JSON.stringify(saved?.band)})`);
+
+  check(errors.length === 0, `no page errors (${errors.join(' | ') || 'none'})`);
+  page.off('pageerror', onError);
+  await page.evaluate(() => {
+    window.__sv.game.audio.play = window.__bandPlay;
+    localStorage.clear();
+  });
+  return fails;
+}
+
 const server = await startServer();
 const browser = await chromium.launch();
 let failures = 0;
@@ -2276,7 +2626,7 @@ try {
   await page.waitForFunction(() => window.__sv && window.__sv.top(), null, { timeout: 30000 });
   await page.evaluate(() => localStorage.clear());
   const all = await page.evaluate(() => window.__sv.storyIds());
-  const GROUPS = ['progress', 'menus', 'keys', 'walk', 'controls', 'trick', 'toll'];
+  const GROUPS = ['progress', 'menus', 'keys', 'walk', 'controls', 'trick', 'toll', 'band'];
   const named = process.argv.slice(2).filter((a) => !GROUPS.includes(a));
   const groups = process.argv.slice(2).length ? GROUPS.filter((g) => process.argv.includes(g)) : GROUPS;
   const ids = named.length ? named : groups.length && process.argv.slice(2).length ? [] : all;
@@ -2329,6 +2679,7 @@ try {
   if (groups.includes('controls')) failures += await controlsChecks(page);
   if (groups.includes('trick')) failures += await trickChecks(page);
   if (groups.includes('toll')) failures += await tollChecks(page);
+  if (groups.includes('band')) failures += await bandChecks(page);
   await page.close();
 } catch (err) {
   console.error(err);

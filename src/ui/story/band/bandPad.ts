@@ -1,7 +1,7 @@
 import { STORY } from '../../../config';
 import { PixelText } from '../../../core/render/text/pixelText';
 import type { LoopPart } from '../../../systems/story/funkLoop';
-import { BAND_ART } from './bandArt';
+import { BAND_ART, PART_REST } from './bandArt';
 import { Container, Graphics, Sprite, type Texture } from 'pixi.js';
 
 /** The Book's paper colours (ui/screens/story/bookScene.ts). */
@@ -170,9 +170,9 @@ export class BandPad extends Container {
         break;
       case 'last-chalk': {
         // The stub scrapes across the board and leaves a stroke.
-        const x0 = 4;
+        const x0 = PART_REST['last-chalk'].x;
         const x = Math.round(x0 + 12 * Math.min(1, p * 1.6));
-        if (this.part) this.part.position.set(x, 5 - (p > 0.62 ? 1 : 0));
+        if (this.part) this.part.position.set(x, PART_REST['last-chalk'].y - (p > 0.62 ? 1 : 0));
         if (p > 0) this.streak.rect(x0 - 3, 7, x - x0 + 2, 1).fill({ color: 0xe8e4d8, alpha: 1 - p * 0.6 });
         break;
       }
@@ -180,7 +180,8 @@ export class BandPad extends Container {
         // The pestle comes down on the dent; the pot shudders.
         const down = p > 0 && p < 0.3 ? p / 0.3 : p >= 0.3 ? Math.max(0, 1 - (p - 0.3) / 0.5) : 0;
         if (this.part) {
-          this.part.position.set(6 + Math.round(4 * (1 - down)), -14 + Math.round(10 * down));
+          const rest = PART_REST['campaign-pot'];
+          this.part.position.set(rest.x - Math.round(4 * down), rest.y + Math.round(10 * down));
           this.part.rotation = 0.5 * down;
         }
         this.main.position.x = p > 0.25 && p < 0.9 ? (Math.floor(this.time * 30) % 2 ? 1 : -1) : 0;

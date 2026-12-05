@@ -2872,19 +2872,24 @@ instruments; the radiator and the finale), each checked in the game itself.
   presses there, so `npm run playtest` finds none and its numbers stay the scenes' own.
 - **Seen and heard**: each thing stands on the stage (`story/bandThing.ts`, drawn in
   `ui/story/band/bandWorldArt.ts`) with a pink note bobbing over it until it is played; coming near
-  it, a few words appear over it once (THE CHALK, WORN TO A STUB...). Played: it moves, it sounds
+  it, a few words appear over it once (THE CHALK, WORN TO A STUB...). Two have no stage drawing and
+  no note: the bucket is on his head (played by the walk's own bark: no hint, no close-up either)
+  and the rings are on Aleaume (his words, HIS MAIL IS FULL OF WALL, appear over him). Played: it moves, it sounds
   (with the music lowered the first time), its word appears over it (EE-YIK!, BAH!, SKRITCH-KA.,
-  KLANG., CHIK-A-CHIK., TONK-TONK. TONK.), then the Book's drawing of it close up with its line,
-  then the notices (ONE-DOG BAND: ..., where to play it the first time). The find is recorded at
-  once; only the close-up waits, so leaving the walk straight away loses nothing.
+  KLANG., CHIK-A-CHIK., TONK-TONK. TONK.), then the Book's drawing of it close up with its line (the
+  stub on the board, the pestle by the pot: `closeUpArt`), then the notices (ONE-DOG BAND: ...,
+  where to play it the first time). The find is recorded at once; the close-up, the notices and
+  the trumpet's answer wait on the scene's clock (`StoryScene.later`), not the walk's, so leaving
+  the walk straight away, or a card cutting in, loses nothing and keeps their order.
 - **Where**: 1.1 the bucket (a bark with it on: BWOOF instead of the bark); 3.1 a hoist on the
   pier, sniffed (separate from Pierre's route and the ship marvels); 4.1 after the parade, whatever
-  its result, the trumpeter lowers his bell toward Zampanò when he comes near, a bark, and the
-  trumpet answers BAH! (the fleet's reward kept as it was); 5.5 after the mandatory CHALK and the
+  its result, the trumpeter lowers his bell toward Zampanò when he comes near, a bark (heard as
+  far as the bell is lowered, `STORY.BAND.LOWER_RADIUS`), and the trumpet answers BAH! (the fleet's reward kept as it was); 5.5 after the mandatory CHALK and the
   JERUSALEM card, the stub at the account board; 7.3 after the ride, the cook's pot with the
   crescent dent set down between the cook and him (ridden: the walk keeps the horse's speed);
   7.7 inside the wall, by both routes (the voice kept or the mail rattled, unchanged), Aleaume
-  shakes the grit out of his sleeve; 8.2 the radiator by the back wall, apart from the four things
+  shakes the grit out of his sleeve; 8.2 the radiator by the left wall (clear of the Professor, who
+  would hide it on the back wall), apart from the four things
   to look at and the drawing (it can be knocked on during the looking; if it was not, it knocks
   by itself and a short walk to the rug lets him knock back). The radiator's knock is uneven
   (`radiatorKnock`, `STORY.BAND.KNOCK_RATES` / `KNOCK_GAPS`).
@@ -2896,7 +2901,7 @@ instruments; the radiator and the finale), each checked in the game itself.
   (`mergeBand`). The Green Zone test edition has none of it (`bandSounds.ts` is a story module).
 - **The Book's page** (THE ONE-DOG BAND, BAND > from any page; from the pause menu it shows the
   attempt's finds at once): a pad per instrument with its own drawing, name, sound and movement; a
-  locked pad shows a silhouette and says only which level it waits in, and the drummer's pad says
+  locked pad shows a ? and says only which level it waits in, and the drummer's pad says
   nothing of the radiator before it is struck (DRUMMER?, THE BAND HAS NO DRUMMER YET). A tap plays
   a pad once and never turns the page or closes the Book; arrows, Space / Enter, < BACK, CLOSE;
   Escape and Android Back close the Book; upright and sideways. Muted or at SOUNDS OFF nothing is
@@ -2904,8 +2909,9 @@ instruments; the radiator and the finale), each checked in the game itself.
 - **The funk loop** (`systems/story/funkLoop.ts`, `ui/story/band/loopPlayer.ts`): two bars at 96
   BPM, the radiator on every beat, each instrument its own places; PLAY / STOP, a tap on a pad
   drops its part out or brings it back on the next beat. It is scheduled on the audio clock a
-  little ahead; it stops, notes already scheduled included, when the Book closes or the app goes to
-  the background, and it is never playing twice (starting one stops any other). It unlocks with all
+  little ahead; it stops, notes already scheduled included, when the Book closes, the band's page
+  is turned away from (or a resize moves the reader off it) or the app goes to the background (a
+  note the frames left far behind is dropped, never played late in a burst), and it is never playing twice (starting one stops any other). It unlocks with all
   six and the radiator, in either order.
 - **Sounds and drawings** are made in code (ASSETS.md, "The One-Dog Band"): the Echo Bucket from
   the first woof of the recorded bark, the others synthesized; the Book's drawings and the stage's

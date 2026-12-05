@@ -16,7 +16,15 @@ import { graceTier } from '../../../systems/campaign/rules';
 import { CHAPTER_TITLES } from '../titles';
 import type { ChapterDef } from '../types';
 import { distTo, placeObject, sounder } from './helpers';
+import { bandPlayed, bandSpot, bandWalk, knockRadiator, placeThing } from '../../../story/band';
+import type { BandThing } from '../../../story/bandThing';
 import { errand, type Rect } from './errand';
+
+/**
+ * 8.2: the Professor's radiator against the study's left wall, between two shelves (the One-Dog
+ * Band's drummer): clear of the Professor, who would stand in front of it on the back wall.
+ */
+const RADIATOR_AT: Point = { x: 1.5, y: 5.5 };
 
 const SHIP_MARVELS = ['THE GREAT SHIPS', 'THE HORSE TRANSPORTS', 'THE GALLEYS', 'THE FLEET LEAVING VENICE'];
 const CITY_MARVELS = ['THE GREAT WALLS', 'THE CITY OF ROOFS', 'THE GOLDEN DOMES', "THE PALACE OF THE LION'S MOUTH", 'THE CARVED COLUMN', 'THE BRONZE HERCULES', 'A LAMP IN A COURTYARD', 'THE GREAT CHURCH', 'THE HIPPODROME'];
@@ -135,76 +143,104 @@ export const CH8: ChapterDef = {
       happens:
         'AWAKE. LOOK AROUND THE STUDY: A CHAIR LEG, A LAMPSHADE, A RUG, A DESK LAMP. THEY ARE ONLY THEMSELVES, UNLESS HE SAW WHAT THE DREAM MADE OF THEM. CONFUSIONE WANTS THE WHOLE STORY, AND THE OATH MOST OF ALL: WHO SAID WHAT. TELL IT THE WAY IT HAPPENED. THEN CHOOSE ONE DRAWING TO LEAVE UNDER THE DESK.',
       source:
-        "ADAPTATION, REPLACING THE OLD RELIC ALTAR AND CHAPEL: ORDINARY OBJECTS, MEMORIES AND A DRAWING; NOTHING MEDIEVAL IS BROUGHT INTO REALITY. THE WONDERS BOOK'S MARVELS MAP TO THE STUDY'S OBJECTS (CAMPAIGN/HOME.TS). CLARI 120: HIS CLAIM TO HAVE TOLD 'THE STRICT TRUTH'.",
-      script: () => [
-        call((ctx) => {
-          ctx.setStage('study', { skin: 'plain', at: '0', face: 'SE' });
-          // He wakes where he fell asleep (1.5): his bed, with Santina's ball in it.
-          placeObject(ctx, 'dogBed', '0');
-          placeObject(ctx, 'ball', { x: ctx.marker('0').x + 0.35, y: ctx.marker('0').y + 0.1 }, 0xff4040);
-          ctx.addActor('prof', 'professor', '2', { kind: 'idle', face: 'player' });
-          ctx.addActor('conf', 'confusione', '5', { kind: 'idle', face: 'player' });
-        }),
-        shake(2),
-        card('UNDER THE DESK', 'HIS BED, AND THE RED BALL IN IT. NO ARMOUR. NOTHING CAME BACK WITH HIM, EXCEPT THE STORY.', { color: '#f0d8a0', seconds: 2.4 }),
-        call((ctx) => {
-          // The study's own objects: each is a marvel's furniture only if he saw that marvel.
-          const book = ctx.state.book;
-          const pickups: Pickup[] = STUDY_SPOTS.map((s) => {
-            const seen = book.marvels.includes(s.marvel);
-            return { at: s.at, kind: 'spot', label: seen ? s.marvel : s.plain.split('.')[0]!, text: seen ? `${homeObject(s.marvel)}. HE KNOWS EXACTLY WHAT IT WAS.` : s.plain };
-          });
-          ctx.insert([walk({ objective: 'LOOK AROUND THE STUDY', action: 'LOOK', pickups, onAction: (c) => c.say('...', { x: c.player.gx, y: c.player.gy }) })]);
-        }),
-        prof('...AND CLARI WENT HOME TO PICARDY AND WROTE IT ALL DOWN. HIS WAY.'),
-        say('confusione', 'SO. TELL IT. FROM THE BEGINNING. AND THE OATH: WHO SAID WHAT?'),
-        branch(
-          (s) => s.flags.oath === 'enforced',
-          [say('zampano', '"NO HAND ON A WOMAN! YOU SWORE!"'), say('zampano', 'I SAID THAT. IN THE LULL. IN MY OWN WORDS.'), say('confusione', 'I HEARD YOU. YOU BARK IN YOUR SLEEP.')],
-          [
-            say('zampano', '"YOU SWORE AN OATH! LET HER GO!"'),
-            say('zampano', '...THAT WAS NIKETAS. IT WAS HIS DOORWAY. I SAID NOTHING.'),
-            say('confusione', 'THEN THAT IS THE STORY. TELL IT THAT WAY.'),
-          ],
-        ),
-        branch((s) => s.flags.lamp === 'kept', [say('zampano', 'I KEPT A LAMP UNDER MY CLOAK. IT IS NOT HERE. IT WAS NEVER MINE.')]),
-        branch((s) => s.flags.lamp === 'declared', [say('zampano', 'I CARRIED A LAMP TO A PILE. I DO NOT KNOW WHOSE HOUSE IT IS IN NOW.')]),
-        call((ctx) => {
-          const b = ctx.state.book;
-          const ship = b.marvels.some((m) => SHIP_MARVELS.includes(m));
-          const city = b.marvels.some((m) => CITY_MARVELS.includes(m));
-          const pedestal = b.marvels.includes('AN EMPTY PEDESTAL');
-          ctx.insert([
-            ask('confusione', 'AND WHAT GOES UNDER THE DESK, FOR TOMORROW?', [
-              { label: 'A DRAWING OF THE SHIPS.', locked: ship ? undefined : 'HE NEVER LOOKED AT THE SHIPS', effects: { item: 'A DRAWING OF THE SHIPS', flags: { drawing: 'ships' } } },
-              { label: 'A DRAWING OF THE CITY.', locked: city ? undefined : 'HE NEVER LOOKED AT THE CITY', effects: { item: 'A DRAWING OF THE CITY', flags: { drawing: 'city' } } },
-              { label: 'A DRAWING OF AN EMPTY PEDESTAL.', locked: pedestal ? undefined : 'HE NEVER SAW IT EMPTY', effects: { item: 'A DRAWING OF AN EMPTY PEDESTAL', flags: { drawing: 'pedestal' } } },
-              { label: 'A DRAWING OF THE BOWL.', effects: { item: 'A DRAWING OF THE BOWL', flags: { drawing: 'bowl' } } },
-            ]),
-          ]);
-        }),
-        fx({ sentiment: 10, flags: { told: true } }),
-        // Grace: how faithfully he kept the forms he swore to shows in how he tells it.
-        call((ctx) => {
-          const tier = graceTier(ctx.state);
-          const [big, small] =
-            tier === 'high'
-              ? ['HE TELLS IT STRAIGHT', 'EVEN THE PARTS WHERE HE IS VERY SMALL']
-              : tier === 'mid'
-                ? ['HE TELLS IT MOSTLY STRAIGHT', 'AND A LITTLE TALLER THAN HE WAS']
-                : ['HE TELLS IT BEAUTIFULLY', 'IT IS NOT QUITE WHAT HAPPENED, AND HE KNOWS IT'];
-          ctx.apply({ flags: { tellingTier: tier } });
-          if (tier === 'high') {
-            const s = gridToScreen(ctx.marker('4').x, ctx.marker('4').y);
-            ctx.particles.burst(s.x, s.y - 14, { count: 18, textures: ['sparkle', 'pixel'], colors: [0xffffff, 0xffe23a], speed: [20, 60], life: [0.8, 1.6], drag: 2 });
-          }
-          ctx.insert([card(big, small, { color: tier === 'high' ? C.yellow : tier === 'mid' ? '#f0d8a0' : '#c8a070', seconds: 2.6 })]);
-        }),
-        call((ctx) => ctx.actor('conf').setBehavior({ kind: 'goto', to: ctx.marker('S'), speed: 1.6 })),
-        wait(1.2),
-        card('THE DOOR', 'THE CAT HOLDS IT OPEN', { color: C.green, seconds: 1.8 }),
-        say('zampano', 'THERE WAS A STORY, AND I WAS IN IT, SMALLER THAN I THOUGHT.', { remembered: true }),
-      ],
+        "ADAPTATION, REPLACING THE OLD RELIC ALTAR AND CHAPEL: ORDINARY OBJECTS, MEMORIES AND A DRAWING; NOTHING MEDIEVAL IS BROUGHT INTO REALITY. THE WONDERS BOOK'S MARVELS MAP TO THE STUDY'S OBJECTS (CAMPAIGN/HOME.TS). CLARI 120: HIS CLAIM TO HAVE TOLD 'THE STRICT TRUTH'. THE PROFESSOR'S RADIATOR KNOCKING BACK (THE ONE-DOG BAND'S DRUMMER) IS ADAPTATION.",
+      script: () => {
+        let radiator: BandThing | null = null;
+        // The radiator: LOOK (or B) beside it and he knocks on it; it knocks back, a little
+        // unevenly. Optional, apart from the four things to look at and the drawing.
+        const knock = bandSpot({
+          id: 'radiator',
+          at: () => RADIATOR_AT,
+          hint: 'THE RADIATOR KNOCKS',
+          thing: () => radiator,
+          play: (ctx) => {
+            ctx.player.startAction('sniff', 0.5);
+            knockRadiator(ctx, radiator);
+            ctx.say('TONK-TONK. TONK.', RADIATOR_AT, '#e8dcc0');
+          },
+        });
+        return [
+          call((ctx) => {
+            ctx.setStage('study', { skin: 'plain', at: '0', face: 'SE' });
+            // He wakes where he fell asleep (1.5): his bed, with Santina's ball in it.
+            placeObject(ctx, 'dogBed', '0');
+            placeObject(ctx, 'ball', { x: ctx.marker('0').x + 0.35, y: ctx.marker('0').y + 0.1 }, 0xff4040);
+            radiator = placeThing(ctx, 'radiator', RADIATOR_AT);
+            radiator.cue = !bandPlayed(ctx, 'radiator');
+            ctx.addActor('prof', 'professor', '2', { kind: 'idle', face: 'player' });
+            ctx.addActor('conf', 'confusione', '5', { kind: 'idle', face: 'player' });
+          }),
+          shake(2),
+          card('UNDER THE DESK', 'HIS BED, AND THE RED BALL IN IT. NO ARMOUR. NOTHING CAME BACK WITH HIM, EXCEPT THE STORY.', { color: '#f0d8a0', seconds: 2.4 }),
+          call((ctx) => {
+            // The study's own objects: each is a marvel's furniture only if he saw that marvel.
+            const book = ctx.state.book;
+            const pickups: Pickup[] = STUDY_SPOTS.map((s) => {
+              const seen = book.marvels.includes(s.marvel);
+              return { at: s.at, kind: 'spot', label: seen ? s.marvel : s.plain.split('.')[0]!, text: seen ? `${homeObject(s.marvel)}. HE KNOWS EXACTLY WHAT IT WAS.` : s.plain };
+            });
+            ctx.insert([
+              walk({ objective: 'LOOK AROUND THE STUDY', action: 'LOOK', pickups, onAction: (c) => c.say('...', { x: c.player.gx, y: c.player.gy }), onPerform: knock.onPerform, onUpdate: knock.onUpdate }),
+            ]);
+          }),
+          call((ctx) => {
+            // Not knocked on yet (in this attempt or a saved one): the radiator knocks by itself,
+            // and he can knock back before he sits down on the rug to tell it.
+            if (bandPlayed(ctx, 'radiator')) return;
+            knockRadiator(ctx, radiator);
+            ctx.say('TONK-TONK. TONK.', RADIATOR_AT, '#e8dcc0');
+            ctx.insert([bandWalk(knock, { objective: 'KNOCK ON THE RADIATOR, OR SIT DOWN TO TELL IT', goal: { reach: '1', label: 'THE RUG' } })]);
+          }),
+          prof('...AND CLARI WENT HOME TO PICARDY AND WROTE IT ALL DOWN. HIS WAY.'),
+          say('confusione', 'SO. TELL IT. FROM THE BEGINNING. AND THE OATH: WHO SAID WHAT?'),
+          branch(
+            (s) => s.flags.oath === 'enforced',
+            [say('zampano', '"NO HAND ON A WOMAN! YOU SWORE!"'), say('zampano', 'I SAID THAT. IN THE LULL. IN MY OWN WORDS.'), say('confusione', 'I HEARD YOU. YOU BARK IN YOUR SLEEP.')],
+            [
+              say('zampano', '"YOU SWORE AN OATH! LET HER GO!"'),
+              say('zampano', '...THAT WAS NIKETAS. IT WAS HIS DOORWAY. I SAID NOTHING.'),
+              say('confusione', 'THEN THAT IS THE STORY. TELL IT THAT WAY.'),
+            ],
+          ),
+          branch((s) => s.flags.lamp === 'kept', [say('zampano', 'I KEPT A LAMP UNDER MY CLOAK. IT IS NOT HERE. IT WAS NEVER MINE.')]),
+          branch((s) => s.flags.lamp === 'declared', [say('zampano', 'I CARRIED A LAMP TO A PILE. I DO NOT KNOW WHOSE HOUSE IT IS IN NOW.')]),
+          call((ctx) => {
+            const b = ctx.state.book;
+            const ship = b.marvels.some((m) => SHIP_MARVELS.includes(m));
+            const city = b.marvels.some((m) => CITY_MARVELS.includes(m));
+            const pedestal = b.marvels.includes('AN EMPTY PEDESTAL');
+            ctx.insert([
+              ask('confusione', 'AND WHAT GOES UNDER THE DESK, FOR TOMORROW?', [
+                { label: 'A DRAWING OF THE SHIPS.', locked: ship ? undefined : 'HE NEVER LOOKED AT THE SHIPS', effects: { item: 'A DRAWING OF THE SHIPS', flags: { drawing: 'ships' } } },
+                { label: 'A DRAWING OF THE CITY.', locked: city ? undefined : 'HE NEVER LOOKED AT THE CITY', effects: { item: 'A DRAWING OF THE CITY', flags: { drawing: 'city' } } },
+                { label: 'A DRAWING OF AN EMPTY PEDESTAL.', locked: pedestal ? undefined : 'HE NEVER SAW IT EMPTY', effects: { item: 'A DRAWING OF AN EMPTY PEDESTAL', flags: { drawing: 'pedestal' } } },
+                { label: 'A DRAWING OF THE BOWL.', effects: { item: 'A DRAWING OF THE BOWL', flags: { drawing: 'bowl' } } },
+              ]),
+            ]);
+          }),
+          fx({ sentiment: 10, flags: { told: true } }),
+          // Grace: how faithfully he kept the forms he swore to shows in how he tells it.
+          call((ctx) => {
+            const tier = graceTier(ctx.state);
+            const [big, small] =
+              tier === 'high'
+                ? ['HE TELLS IT STRAIGHT', 'EVEN THE PARTS WHERE HE IS VERY SMALL']
+                : tier === 'mid'
+                  ? ['HE TELLS IT MOSTLY STRAIGHT', 'AND A LITTLE TALLER THAN HE WAS']
+                  : ['HE TELLS IT BEAUTIFULLY', 'IT IS NOT QUITE WHAT HAPPENED, AND HE KNOWS IT'];
+            ctx.apply({ flags: { tellingTier: tier } });
+            if (tier === 'high') {
+              const s = gridToScreen(ctx.marker('4').x, ctx.marker('4').y);
+              ctx.particles.burst(s.x, s.y - 14, { count: 18, textures: ['sparkle', 'pixel'], colors: [0xffffff, 0xffe23a], speed: [20, 60], life: [0.8, 1.6], drag: 2 });
+            }
+            ctx.insert([card(big, small, { color: tier === 'high' ? C.yellow : tier === 'mid' ? '#f0d8a0' : '#c8a070', seconds: 2.6 })]);
+          }),
+          call((ctx) => ctx.actor('conf').setBehavior({ kind: 'goto', to: ctx.marker('S'), speed: 1.6 })),
+          wait(1.2),
+          card('THE DOOR', 'THE CAT HOLDS IT OPEN', { color: C.green, seconds: 1.8 }),
+          say('zampano', 'THERE WAS A STORY, AND I WAS IN IT, SMALLER THAN I THOUGHT.', { remembered: true }),
+        ];
+      },
     },
     {
       id: '8.3',

@@ -147,6 +147,9 @@ export class BookScene implements Scene {
     // Texts are owned by `texts`; icons are made per page.
     for (const c of this.pageRoot.removeChildren()) if (!(c instanceof PixelText)) c.destroy();
     const band = this.onBand;
+    // Off the band's page (turned back, or a resize that moved the reader) the loop stops: it is
+    // only played, and heard, while it shows.
+    if (!band) this.band.stop();
     this.band.visible = band;
     this.bandTab.visible = !band;
     this.foot.visible = !band;
@@ -186,6 +189,8 @@ export class BookScene implements Scene {
     // two sideways, cut at other heights), so turning the phone keeps it on screen.
     const shown = (this.wide ? this.pages[this.page * 2] : this.pages[this.page])?.[0];
     const anchor = shown ? Math.max(0, this.rows.indexOf(shown)) : 0;
+    // Read before the pages are cut again (paginate clamps the page to the new count).
+    const onBand = this.lastSpreads > 0 && this.onBand;
     this.w = w;
     this.h = h;
     this.wide = isLandscape(w, h);
@@ -211,7 +216,6 @@ export class BookScene implements Scene {
     this.build();
     this.paginate();
     // On the band's page it stays there; otherwise the reader's place is kept.
-    const onBand = this.page === this.lastSpreads - 1 && this.lastSpreads > 0;
     const k = this.pages.findIndex((p) => p.some((r) => this.rows.indexOf(r) >= anchor));
     this.page = onBand ? this.spreads - 1 : k < 0 ? 0 : this.wide ? Math.floor(k / 2) : k;
     this.lastSpreads = this.spreads;

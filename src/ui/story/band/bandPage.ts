@@ -55,6 +55,11 @@ export class PaperButton extends Container {
 }
 
 /** What the page asks the Book to do. */
+/** A sound as a sentence: a full stop after it, unless it ends with its own (BAH!). */
+function sentence(sound: string): string {
+  return /[.!?]$/.test(sound) ? sound : `${sound}.`;
+}
+
 export type BandPageAction = 'prev' | 'close' | null;
 
 /**
@@ -82,6 +87,8 @@ export class BandPage extends Container {
   private shownCaption = '';
   private shownStatus = '';
   private wasPlaying = false;
+  /** Laid out sideways (the open book): room for the longer status. */
+  private wide = false;
 
   constructor(
     private readonly game: Game,
@@ -109,6 +116,7 @@ export class BandPage extends Container {
    */
   layout(w: number, h: number, wide: boolean): void {
     const gap = 4;
+    this.wide = wide;
     if (wide) {
       const page = Math.round(w / 2);
       const top = 30;
@@ -137,8 +145,9 @@ export class BandPage extends Container {
       this.heading.position.set(Math.round(w / 2), top);
       const gridTop = top + 12;
       const padW = Math.floor((w - 16 - gap) / 2);
-      // Below the pads: the drummer's row, the caption (three lines) and the buttons.
-      const below = gap + 54 + gap + 30 + gap + 22;
+      // Below the pads: the drummer's row, the caption (four lines: the longest wrap to four at
+      // the narrowest phones) and the buttons.
+      const below = gap + 54 + gap + 40 + gap + 22;
       const padH = Math.max(48, Math.min(84, Math.floor((h - gridTop - below - gap * 2) / 3)));
       this.pads.forEach((p, i) => {
         p.position.set(8 + (i % 2) * (padW + gap), gridTop + Math.floor(i / 2) * (padH + gap));
@@ -166,9 +175,9 @@ export class BandPage extends Container {
   }
 
   private padText(p: BandPad): string {
-    if (p.kind === 'radiator') return p.unlocked ? `${RADIATOR.name}: ${RADIATOR.sound}. ${RADIATOR.line}` : 'THE BAND HAS NO DRUMMER YET.';
+    if (p.kind === 'radiator') return p.unlocked ? `${RADIATOR.name}: ${sentence(RADIATOR.sound)} ${RADIATOR.line}` : 'THE BAND HAS NO DRUMMER YET.';
     const inst = INSTRUMENTS.find((i) => i.id === p.kind)!;
-    return p.unlocked ? `${inst.name}: ${inst.sound}. ${inst.line}` : `NOT FOUND YET. SOMETHING IN LEVEL ${levelOf(inst.scene)} MAKES A NOISE.`;
+    return p.unlocked ? `${inst.name}: ${sentence(inst.sound)} ${inst.line}` : `NOT FOUND YET. SOMETHING IN LEVEL ${levelOf(inst.scene)} MAKES A NOISE.`;
   }
 
   private refreshCaption(): void {
@@ -186,7 +195,8 @@ export class BandPage extends Container {
   private refreshStatus(): void {
     const n = this.band.found.length;
     let text: string;
-    if (this.finale) text = this.player.playing ? 'TAP A PART: OUT OR BACK IN, ON THE BEAT' : 'THE FUNK LOOP';
+    // Upright the status has the drummer's height beside it: two short lines while it plays.
+    if (this.finale) text = this.player.playing ? (this.wide ? 'TAP A PART: OUT OR BACK IN, ON THE BEAT' : 'TAP PARTS IN OR OUT') : 'THE FUNK LOOP';
     else if (bandComplete(this.band)) text = 'ALL SIX FOUND. NO DRUMMER YET.';
     else text = `FOUND ${n} OF ${BAND_IDS.length}`;
     if (text === this.shownStatus) return;

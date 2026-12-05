@@ -253,6 +253,27 @@ export function drawRadiator(): PixelBuffer {
   return outlined(pb);
 }
 
+/**
+ * Where the pad's moving part rests on its drawing (centre to centre, px; ui/story/band/bandPad.ts
+ * starts its animations there): the chalk stub on the board, the pestle over the pot.
+ */
+export const PART_REST = {
+  'last-chalk': { x: 4, y: 5 },
+  'campaign-pot': { x: 10, y: -14 },
+} as const;
+
+/** A drawing with its part laid on it at `at` (centre to centre), in one buffer big enough for both. */
+function withPart(main: PixelBuffer, part: PixelBuffer, at: { x: number; y: number }): PixelBuffer {
+  const left = Math.min(-main.w / 2, at.x - part.w / 2);
+  const top = Math.min(-main.h / 2, at.y - part.h / 2);
+  const right = Math.max(main.w / 2, at.x + part.w / 2);
+  const bottom = Math.max(main.h / 2, at.y + part.h / 2);
+  const out = new PixelBuffer(Math.ceil(right - left), Math.ceil(bottom - top));
+  out.blit(main, Math.round(-main.w / 2 - left), Math.round(-main.h / 2 - top));
+  out.blit(part, Math.round(at.x - part.w / 2 - left), Math.round(at.y - part.h / 2 - top));
+  return out;
+}
+
 const cache = new Map<string, Texture>();
 
 function texture(key: string, draw: () => PixelBuffer): Texture {
@@ -275,6 +296,9 @@ export const BAND_ART = {
   pestle: () => texture('pestle', drawPestle),
   mail: (frame: number) => texture(`mail${frame % 2}`, () => drawMail(frame)),
   radiator: () => texture('radiator', drawRadiator),
+  /** The close-ups of the two drawings with a part apart: the stub on the board, the pestle by the pot. */
+  boardWithStub: () => texture('boardWithStub', () => withPart(drawBoard(), drawChalkStub(), PART_REST['last-chalk'])),
+  potWithPestle: () => texture('potWithPestle', () => withPart(drawPot(), drawPestle(), PART_REST['campaign-pot'])),
 } as const;
 
 /** What each pad's drawing is called in the art (for the tests). */
@@ -287,3 +311,13 @@ export const PAD_ART: Readonly<Record<BandId | 'radiator', keyof typeof BAND_ART
   'mail-rings': 'mail',
   radiator: 'radiator',
 };
+
+/**
+ * The close-up shown over the walk when it is played (story/band.ts): the pad's drawing at rest,
+ * its moving part included (the chalk stub, the pestle).
+ */
+export function closeUpArt(id: BandId | 'radiator'): Texture {
+  if (id === 'last-chalk') return BAND_ART.boardWithStub();
+  if (id === 'campaign-pot') return BAND_ART.potWithPestle();
+  return (BAND_ART[PAD_ART[id]] as (frame: number) => Texture)(0);
+}
