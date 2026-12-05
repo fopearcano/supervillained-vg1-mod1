@@ -4,6 +4,8 @@ import { beginAttempt, keepAttemptTime, loadCampaign, resetCampaign, saveCampaig
 import { endingNotes } from '../../content/campaign/endings';
 import { type CampaignState } from '../../systems/campaign/model';
 import { nextUnfinished } from '../../systems/campaign/progression';
+import { mergeBand } from '../../systems/campaign/band';
+import { BAND_SOUNDS } from '../audio/bandSounds';
 import type { ChapterDef, SubLevelDef } from '../../content/campaign/types';
 import type { PlayAs } from '../assets/manifest';
 import type { Game } from '../app/game';
@@ -67,6 +69,8 @@ export class StoryFlow {
   ) {
     // The story's own music (levels 2 to 8): only a build with the story ships these files.
     game.audio.addMusic(STORY_MUSIC_FILES);
+    // The One-Dog Band's sounds (the story's alone, like its music).
+    game.audio.addSounds(BAND_SOUNDS);
   }
 
   /** A saved story to continue (at least one sub-level finished). */
@@ -277,11 +281,16 @@ export class StoryFlow {
 
   /**
    * A sub-level is over: its attempt (if it was a story scene) becomes the campaign, it is marked
-   * complete and saved, and the story moves on. A replay changes nothing.
+   * complete and saved, and the story moves on. A replay changes nothing, except the One-Dog
+   * Band: the instruments it newly found (and the radiator) are added to the saved campaign.
    */
   private finishSub(ch: ChapterDef, sub: SubLevelDef, opts: { attempt?: CampaignState; skipped?: boolean; logged?: boolean } = {}): void {
     if (this.replaying) {
       this.replaying = false;
+      if (opts.attempt) {
+        const radiator = !this.state.band.radiator && opts.attempt.band.radiator;
+        if (mergeBand(this.state, opts.attempt.band).length || radiator) saveCampaign(this.state);
+      }
       return this.glitch(() => this.openChapter(ch));
     }
     if (opts.attempt) this.state = opts.attempt;

@@ -5,10 +5,14 @@ import { type SpriteKey, spriteName } from '../../../core/assets/manifest';
 import { PixelText } from '../../../core/render/text/pixelText';
 import type { Scene } from '../../../core/scene/scene';
 import type { CampaignState } from '../../../systems/campaign/model';
+import { BandPage, PaperButton } from '../../story/band/bandPage';
 import { C } from '../../widgets/retro';
 import { Container, Graphics, Sprite } from 'pixi.js';
 
-/** The Wonders Book: meters, values, marvels, things brought home, remembered lines. */
+/**
+ * The Wonders Book: meters, values, marvels, things brought home, remembered lines, and last the
+ * One-Dog Band's page (ui/story/band/bandPage.ts: its own taps and keys; BAND > jumps to it).
+ */
 interface BookRow {
   text: string;
   head?: boolean;
@@ -22,6 +26,10 @@ export class BookScene implements Scene {
   private readonly title = new PixelText('WONDERS BOOK', { color: C.yellow, scale: 2, outline: '#3a2410', glow: 'self', glowAlpha: 0.25 }).setOrigin(0.5, 0);
   private readonly pageRoot = new Container();
   private readonly foot = new PixelText('', { color: '#6a4a20' }).setOrigin(0.5, 0);
+  /** The band's page, the last one (a spread of its own sideways). */
+  private readonly band: BandPage;
+  /** Straight to the band's page, from any other. */
+  private readonly bandTab = new PaperButton('BAND >');
   private rows: BookRow[] = [];
   private pages: BookRow[][] = [];
   /** One text per row, built once per layout and reused for paging and drawing. */
@@ -35,13 +43,16 @@ export class BookScene implements Scene {
    * columns and `page` the spread shown).
    */
   private wide = false;
+  /** The page count at the last layout (turning the phone on the band's page keeps it there). */
+  private lastSpreads = 0;
 
   constructor(
     private readonly game: Game,
     private readonly state: CampaignState,
     private readonly onClose: () => void,
   ) {
-    this.root.addChild(this.bg, this.title, this.pageRoot, this.foot);
+    this.band = new BandPage(game, state.band);
+    this.root.addChild(this.bg, this.title, this.pageRoot, this.foot, this.band, this.bandTab);
   }
 
   private build(): void {
@@ -67,9 +78,14 @@ export class BookScene implements Scene {
     this.rows = rows;
   }
 
-  /** Pages turned by a tap: the pages, or sideways the spreads of two. */
+  /** Pages turned by a tap: the pages, or sideways the spreads of two; and the band's page. */
   private get spreads(): number {
-    return this.wide ? Math.ceil(this.pages.length / 2) : this.pages.length;
+    return (this.wide ? Math.ceil(this.pages.length / 2) : this.pages.length) + 1;
+  }
+
+  /** The band's page is showing (the last). */
+  private get onBand(): boolean {
+    return this.page === this.spreads - 1;
   }
 
   /** Width of a sideways page's text (from its left margin to its right one). */
@@ -116,6 +132,8 @@ export class BookScene implements Scene {
   }
 
   exit(): void {
+    // Leaving the Book stops the band's loop, scheduled notes and all.
+    this.band.stop();
     this.clearTexts();
   }
 
@@ -128,11 +146,16 @@ export class BookScene implements Scene {
   private show(): void {
     // Texts are owned by `texts`; icons are made per page.
     for (const c of this.pageRoot.removeChildren()) if (!(c instanceof PixelText)) c.destroy();
+    const band = this.onBand;
+    this.band.visible = band;
+    this.bandTab.visible = !band;
+    this.foot.visible = !band;
+    if (band) return;
     if (this.wide) {
       this.showRows(this.pages[this.page * 2], 0, 32);
       this.showRows(this.pages[this.page * 2 + 1], Math.round(this.w / 2), 32);
     } else this.showRows(this.pages[this.page], 0, 40);
-    this.foot.setText(`PAGE ${this.page + 1}/${this.spreads}  TAP: NEXT`);
+    this.foot.setText(`${this.page + 1}/${this.spreads}  TAP: NEXT`);
   }
 
   /** One page's rows, from (x0, top): the page's left edge (its text 12 px in) and its first row. */
@@ -175,22 +198,35 @@ export class BookScene implements Scene {
       this.bg.rect(fx - 4, 28, 8, h - 52).fill({ color: 0xc8a060, alpha: 0.3 });
       this.bg.rect(fx - 1, 28, 2, h - 52).fill({ color: 0xa07840, alpha: 0.7 });
       this.title.position.set(fx, 8);
-      this.foot.position.set(fx, h - 16);
+      this.foot.setOrigin(0.5, 0).position.set(fx, h - 16);
+      this.bandTab.position.set(w - 12 - this.bandTab.w, h - 22);
     } else {
       this.title.position.set(Math.round(w / 2), 10);
-      this.foot.position.set(Math.round(w / 2), h - 18);
+      // The page count on the left, the band's tab on the right.
+      this.foot.setOrigin(0, 0).position.set(10, h - 18);
+      this.bandTab.position.set(w - 8 - this.bandTab.w, h - 22);
     }
+    this.band.layout(w, h, this.wide);
     this.clearTexts();
     this.build();
     this.paginate();
+    // On the band's page it stays there; otherwise the reader's place is kept.
+    const onBand = this.page === this.lastSpreads - 1 && this.lastSpreads > 0;
     const k = this.pages.findIndex((p) => p.some((r) => this.rows.indexOf(r) >= anchor));
-    this.page = k < 0 ? 0 : this.wide ? Math.floor(k / 2) : k;
+    this.page = onBand ? this.spreads - 1 : k < 0 ? 0 : this.wide ? Math.floor(k / 2) : k;
+    this.lastSpreads = this.spreads;
     this.show();
   }
 
   /** Android Back: closes the book. */
   back(): void {
     this.onClose();
+  }
+
+  private turn(to: number): void {
+    this.page = to;
+    this.show();
+    this.game.audio.play('click');
   }
 
   update(dt: number): void {
@@ -200,13 +236,20 @@ export class BookScene implements Scene {
       this.onClose();
       return;
     }
-    const tap = input.consumeTaps().length > 0 || input.consumeContinue() || input.consume('down') || input.consume('right');
-    if (this.time > 0.3 && tap) {
-      if (this.page < this.spreads - 1) {
-        this.page++;
-        this.show();
-        this.game.audio.play('click');
-      } else this.onClose();
+    if (this.onBand) {
+      // The band's page reads its own taps and keys: a pad never turns the page.
+      const a = this.band.update(dt, input);
+      if (a === 'prev') this.turn(this.page - 1);
+      else if (a === 'close') this.onClose();
+      return;
     }
+    const taps = input.consumeTaps();
+    if (this.time > 0.3 && taps.some((t) => this.bandTab.contains(t.x, t.y))) return this.turn(this.spreads - 1);
+    if (input.consume('left') || input.consume('up')) {
+      if (this.page > 0) this.turn(this.page - 1);
+      return;
+    }
+    const tap = taps.length > 0 || input.consumeContinue() || input.consume('down') || input.consume('right');
+    if (this.time > 0.3 && tap) this.turn(this.page + 1);
   }
 }

@@ -12,6 +12,8 @@
  *    authority forgives. It measures his observance, not divine favour.
  *  - Standing: what the camp and its leaders think of him (dissent costs standing, not the level).
  */
+import type { Band } from './band';
+
 export type MeterKey = 'sentiment' | 'supervillained' | 'grace' | 'standing';
 
 /** `knight`: sword and shield (2.3). (Version 2 had `cross`, the rag cross of the old 1.5.) */
@@ -63,6 +65,11 @@ export interface CampaignState {
   meters: Record<MeterKey, number>;
   flags: Record<string, FlagValue>;
   book: Book;
+  /**
+   * The One-Dog Band (systems/campaign/band.ts): optional finds, outside the story's choices and
+   * meters. Added inside version 3 (older saves open with an empty band); a replay keeps them.
+   */
+  band: Band;
   abilities: Ability[];
   coins: number;
   /** Seconds played (story scenes and the Green Zone walk; replays not counted). */

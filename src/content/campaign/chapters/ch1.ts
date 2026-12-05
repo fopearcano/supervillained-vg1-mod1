@@ -1,5 +1,6 @@
 import { STORY } from '../../../config';
 import type { PropEntity } from '../../../entities/prop';
+import { discoverInstrument, playInstrument } from '../../../story/band';
 import { carry, dropCarried } from '../../../story/steps/carry';
 import { putOnHeadGear, takeOffHeadGear } from '../../../story/steps/headGear';
 import { ask, prof, say } from '../../../story/steps/dialogue';
@@ -76,7 +77,16 @@ export const CH1: ChapterDef = {
           noRun: true,
           action: 'BARK',
           onAction: (ctx, w) => {
-            bark(ctx, 'WOOF! (IT ECHOES INSIDE THE BUCKET.)');
+            // Every bark in here is the bucket's: hollow and low, never an ordinary bark under it.
+            // The first is heard cleanly (the music lowered) and joins the One-Dog Band.
+            ctx.player.startAction('bark', 0.3);
+            playInstrument(ctx, 'echo-bucket');
+            ctx.say('BWOOF! (IT ECHOES INSIDE THE BUCKET.)', { x: ctx.player.gx, y: ctx.player.gy });
+            if (!w.data.bwoof) {
+              w.data.bwoof = true;
+              ctx.hushMusic();
+            }
+            discoverInstrument(ctx, 'echo-bucket');
             w.data.bow = 0.8;
           },
           onUpdate: (ctx, w, dt) => {

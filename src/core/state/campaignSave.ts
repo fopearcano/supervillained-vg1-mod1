@@ -2,6 +2,7 @@
 import { STORY } from '../../config';
 import { type CampaignState, type MeterKey, STORY_VERSION } from '../../systems/campaign/model';
 import { LAST_DREAM_SCENE, METER_START, newCampaign } from '../../systems/campaign/rules';
+import { cleanBand } from '../../systems/campaign/band';
 import { storage } from './storage';
 
 const KEY = 'story';
@@ -182,6 +183,8 @@ export function loadCampaign(): CampaignState {
     meters: { ...base.meters, ...(raw.meters ?? {}) },
     flags: { ...(raw.flags ?? {}) },
     book: { ...base.book, ...(raw.book ?? {}) },
+    // The One-Dog Band came inside version 3: a save without it opens with an empty band.
+    band: cleanBand(raw.band),
     abilities: Array.isArray(raw.abilities) ? raw.abilities : [],
     completed: Array.isArray(raw.completed) ? [...raw.completed] : [],
     playTime: typeof raw.playTime === 'number' && Number.isFinite(raw.playTime) ? Math.max(0, raw.playTime) : 0,

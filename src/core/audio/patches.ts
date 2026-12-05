@@ -1,3 +1,4 @@
+import type { BandSoundName } from './bandSounds';
 import type { FileSoundName } from './files';
 import { noteFreq, type Sound } from './synth';
 
@@ -60,5 +61,8 @@ export const SOUNDS = {
 
 export type SynthSoundName = keyof typeof SOUNDS;
 
-/** Every sound the game can play: synthesized or recorded. */
-export type SoundName = SynthSoundName | FileSoundName;
+/**
+ * Every sound the game can play: synthesized or recorded, and the One-Dog Band's (added by the
+ * story: core/audio/bandSounds.ts, `AudioEngine.addSounds`).
+ */
+export type SoundName = SynthSoundName | FileSoundName | BandSoundName;

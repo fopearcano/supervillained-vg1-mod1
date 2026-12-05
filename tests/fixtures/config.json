@@ -865,6 +865,16 @@
    "HIGH": 70,
    "LOW": 40
   },
+  "BAND": {
+   "HUSH": 0.3,
+   "HUSH_SECONDS": 1.1,
+   "PAD_ANIM": 0.45,
+   "BPM": 96,
+   "STEPS": 32,
+   "LOOKAHEAD": 0.12,
+   "LEAD": 0.06,
+   "INSPECT_RADIUS": 1.6
+  },
   "PILOT": {
    "WALK_MAG": 0.7,
    "RUN_MAG": 1,

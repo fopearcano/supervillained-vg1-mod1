@@ -4,6 +4,7 @@ import { SOUNDS, type SoundName, type SynthSoundName } from './patches';
 import { renderMedievalMusic } from './medievalMusic';
 import type { Settings } from '../state/settings';
 import { renderSound } from './synth';
+import type { AddedSound, BandSoundName } from './bandSounds';
 
 const SFX_RATE = 22050;
 const MUSIC_RATE = 22050;
@@ -14,6 +15,11 @@ interface Clip {
   buffer: AudioBuffer;
   /** Seconds of leading silence to skip. */
   offset: number;
+}
+
+/** A sound effect started by `play`: `stop()` silences it, or keeps it from starting if it is scheduled later. */
+export interface Voice {
+  stop(): void;
 }
 
 /** The gains of the three buses: master (SOUND on/off), music and sound effects. */
@@ -51,6 +57,9 @@ export class AudioEngine {
   private sfx: GainNode | null = null;
   private music: GainNode | null = null;
   private readonly synth = new Map<SynthSoundName, AudioBuffer>();
+  /** Sounds the story adds (the One-Dog Band) and their rendered buffers. */
+  private readonly added = new Map<BandSoundName, AddedSound>();
+  private readonly addedBuffers = new Map<BandSoundName, AudioBuffer>();
   private readonly files = new Map<FileSoundName, Clip>();
   private readonly lastPlayed = new Map<SoundName, number>();
   private readonly loops = new Map<SoundName, { src: AudioBufferSourceNode; gain: GainNode } | 'pending'>();
@@ -148,7 +157,52 @@ export class AudioEngine {
     return busGains(this.settings, this.track, this.duck);
   }
 
+  /** Adds sounds to the game's (StoryFlow: the One-Dog Band's, core/audio/bandSounds.ts). */
+  addSounds(defs: Partial<Record<BandSoundName, AddedSound>>): void {
+    for (const [name, def] of Object.entries(defs) as Array<[BandSoundName, AddedSound]>) this.added.set(name, def);
+  }
+
+  /**
+   * The audio clock (seconds) while sound can play, for notes scheduled ahead (the band's funk
+   * loop); null before the first tap or while the app is in the background.
+   */
+  get clock(): number | null {
+    return this.ctx && this.ctx.state === 'running' ? this.ctx.currentTime : null;
+  }
+
+  /** An added sound's buffer: rendered once; one made from a recorded sound once that is decoded. */
+  private addedBuffer(name: BandSoundName): AudioBuffer | null {
+    const ctx = this.ctx;
+    const def = this.added.get(name);
+    if (!ctx || !def) return null;
+    let buf = this.addedBuffers.get(name);
+    if (buf) return buf;
+    let data: Float32Array;
+    let rate = SFX_RATE;
+    let final = true;
+    // (A type-only import of the band's module: the Green Zone test edition never loads it.)
+    if (!Array.isArray(def) && 'from' in def) {
+      const clip = this.files.get(def.from);
+      if (clip) {
+        rate = clip.buffer.sampleRate;
+        data = def.make(clip.buffer.getChannelData(0).subarray(Math.floor(clip.offset * rate)), rate);
+      } else {
+        // Not decoded yet: the stand-in this once, the real one when it is.
+        data = renderSound(def.fallback, SFX_RATE);
+        final = false;
+      }
+    } else data = renderSound(def, SFX_RATE);
+    buf = ctx.createBuffer(1, Math.max(1, data.length), rate);
+    buf.copyToChannel(data as Float32Array<ArrayBuffer>, 0);
+    if (final) this.addedBuffers.set(name, buf);
+    return buf;
+  }
+
   private buffer(name: SoundName): Clip | null {
+    if (this.added.has(name as BandSoundName)) {
+      const buffer = this.addedBuffer(name as BandSoundName);
+      return buffer ? { buffer, offset: 0 } : null;
+    }
     if (name in SOUND_FILES) return this.files.get(name as FileSoundName) ?? null;
     let buf = this.synth.get(name as SynthSoundName);
     if (!buf && this.ctx) {
@@ -162,15 +216,15 @@ export class AudioEngine {
 
   /** Plays a sound effect. `delay` in seconds; `volume` multiplies the file's own trim. */
   /** `always`: a cue that must be heard even right after the same sound (not throttled). */
-  play(name: SoundName, opts: { volume?: number; rate?: number; delay?: number; always?: boolean } = {}): void {
+  play(name: SoundName, opts: { volume?: number; rate?: number; delay?: number; always?: boolean } = {}): Voice | null {
     const ctx = this.ctx;
     // Muted or SOUNDS: OFF would play it at gain 0: skip the nodes altogether.
-    if (!ctx || !this.sfx || this.settings.muted || this.settings.sounds <= 0 || ctx.state !== 'running') return;
+    if (!ctx || !this.sfx || this.settings.muted || this.settings.sounds <= 0 || ctx.state !== 'running') return null;
     const now = ctx.currentTime;
-    if (!opts.always && now - (this.lastPlayed.get(name) ?? -1) < 0.045) return;
+    if (!opts.always && now - (this.lastPlayed.get(name) ?? -1) < 0.045) return null;
     this.lastPlayed.set(name, now);
     const clip = this.buffer(name);
-    if (!clip) return;
+    if (!clip) return null;
     const src = ctx.createBufferSource();
     src.buffer = clip.buffer;
     src.playbackRate.value = opts.rate ?? 1;
@@ -178,6 +232,16 @@ export class AudioEngine {
     g.gain.value = (opts.volume ?? 1) * (AUDIO.FILE_GAIN[name] ?? 1);
     src.connect(g).connect(this.sfx);
     src.start(now + (opts.delay ?? 0), clip.offset);
+    return {
+      stop: () => {
+        try {
+          g.gain.setTargetAtTime(0, ctx.currentTime, 0.01);
+          src.stop(ctx.currentTime + 0.05);
+        } catch {
+          /* already stopped */
+        }
+      },
+    };
   }
 
   /** Starts (or keeps) a looping recorded sound, e.g. the siren while under attack. */

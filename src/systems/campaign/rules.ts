@@ -1,5 +1,6 @@
 /** The campaign's rules (pure, tested): meters, costs, completion, Sentiment fading, Grace tiers, the ending. */
 import { STORY } from '../../config';
+import { newBand } from './band';
 import type { CampaignState, Change, Effects, Ending, GraceTier, MeterKey } from './model';
 
 export const METER_START: Readonly<Record<MeterKey, number>> = {
@@ -18,6 +19,7 @@ export function newCampaign(): CampaignState {
     meters: { ...METER_START },
     flags: {},
     book: { marvels: [], items: [], values: [], remembered: [], shards: [] },
+    band: newBand(),
     abilities: [],
     coins: 0,
     playTime: 0,

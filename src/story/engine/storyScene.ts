@@ -79,6 +79,8 @@ export class StoryScene implements Scene {
    * Playtest counters: how often the player had to start a walk or mini-game again, and the
    * seconds spent playing (in walks, in mini-games: the action time, lines and cards apart).
    */
+  /** Seconds left of hushMusic. */
+  private hushT = 0;
   readonly metrics = { restarts: 0, caught: 0, nerveBroken: 0, ran: 0, miniRetries: 0, minis: [] as string[], choices: [] as string[], walkTime: 0, miniTime: 0 };
   /** What the joystick and the buttons do now, and what the step wanted (kept through a pause). */
   private readonly controlModes = new StoryControls(this);
@@ -126,6 +128,7 @@ export class StoryScene implements Scene {
 
   exit(): void {
     this.runner.stop();
+    if (this.hushT > 0) this.game.audio.setDuck(1);
     // The MENU button belongs to Input (shared): off until the next HUD turns it on.
     this.hud.setMenuEnabled(false);
     // The FX layers are the scene's, not the world's: freed here (world.destroy skips them).
@@ -313,6 +316,12 @@ export class StoryScene implements Scene {
     this.effects.apply(fx);
   }
 
+  /** The music lowered a moment so one sound is heard cleanly (the One-Dog Band's first BWOOF). */
+  hushMusic(seconds: number = STORY.BAND.HUSH_SECONDS): void {
+    this.hushT = seconds;
+    this.game.audio.setDuck(STORY.BAND.HUSH);
+  }
+
   notice(text: string, color: string = C.yellow, delay = 0): void {
     this.notices.push(text, color, this.w, delay);
   }
@@ -395,6 +404,10 @@ export class StoryScene implements Scene {
     this.time += dt;
     // Play time (saved with the campaign at the end of the scene, or kept when it is abandoned).
     this.state.playTime += dt;
+    if (this.hushT > 0) {
+      this.hushT -= dt;
+      if (this.hushT <= 0) this.game.audio.setDuck(1);
+    }
     const input = this.game.input;
     if (input.consume('menu') || input.consume('back')) {
       this.hooks.onMenu(this);
@@ -463,6 +476,7 @@ export class StoryScene implements Scene {
       queue: this.runner.queue.length,
       player: p ? { gx: +p.gx.toFixed(2), gy: +p.gy.toFixed(2) } : null,
       meters: { ...this.state.meters },
+      band: { found: [...this.state.band.found], radiator: this.state.band.radiator },
     };
   }
 }

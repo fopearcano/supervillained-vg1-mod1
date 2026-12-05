@@ -51,7 +51,7 @@ describe('the Green Zone test edition', () => {
       /^src\/ui\/screens\/story\//,
       /^src\/core\/flow\/(flow|storyFlow)\.ts$/,
       /^src\/core\/state\/campaignSave\.ts$/,
-      /^src\/core\/audio\/storyMusic\.ts$/,
+      /^src\/core\/audio\/(storyMusic|bandSounds)\.ts$/,
       /^src\/ui\/screens\/(glossaryScene|glossaryEntries|couchScene)\.ts$/,
       /^src\/main\.ts$/,
     ];

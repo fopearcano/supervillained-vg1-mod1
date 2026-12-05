@@ -311,6 +311,14 @@ export const STORY = {
   /** Grace tiers (8.2 what he can tell, ending). */
   GRACE: { HIGH: 70, LOW: 40 },
   /** Autopilot (automated playtests). */
+  /**
+   * The One-Dog Band (systems/campaign/band.ts, ui/story/band/): the music lowered (HUSH, for
+   * HUSH_SECONDS) so the first BWOOF is heard cleanly; how long a pad's drawing moves after a hit;
+   * the funk loop: BPM, its sixteenth-note STEPS (two bars), how far ahead notes are scheduled
+   * (LOOKAHEAD, s) and the first note's lead after PLAY (LEAD, s); how near a thing to look at
+   * must be in a walk (INSPECT_RADIUS, tiles).
+   */
+  BAND: { HUSH: 0.3, HUSH_SECONDS: 1.1, PAD_ANIM: 0.45, BPM: 96, STEPS: 32, LOOKAHEAD: 0.12, LEAD: 0.06, INSPECT_RADIUS: 1.6 },
   PILOT: {
     WALK_MAG: 0.7,
     RUN_MAG: 1,
