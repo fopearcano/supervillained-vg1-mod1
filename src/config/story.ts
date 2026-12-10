@@ -212,6 +212,11 @@ export const STORY = {
    */
   SPOT_ROOM: 0.06,
   /**
+   * A figure counts as hidden (World.hidesSpot) when something tall drawn in front of it covers at
+   * least this share of its screen box: less is the transparent corner of a house's or a gate's box.
+   */
+  SPOT_HIDDEN: 0.25,
+  /**
    * Wandering and flailing characters (1.4's bullies, 5.3's brawlers, 7.8's pilgrims): the spot
    * they head for next is drawn again, up to TRIES times, while their body would not fit there (a
    * house, a wall), and another is drawn once they have been held back for STUCK seconds (moving at

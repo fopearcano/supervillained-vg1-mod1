@@ -208,7 +208,8 @@ the mini-game controllers and `ButtonPicker` are plain classes holding a `root`.
 - `content/` — the game's data: `campaign/chapters/ch1..ch8.ts` (one file per level: sub-levels
   with `happens`, `source` (chronicle references or ADAPTATION) and a `script()` that returns
   `Step[]`), `campaign/chapters/helpers.ts` (`followLeader`, `lullWalk`, `placeObject`, `sounder`,
-  `walkableNear`), `campaign/chapters/errand.ts` (`errand()`: each level's long walks on a big stage
+  `walkableNear`; `clearNear`: a place worked out from where the player stands, moved off anything
+  solid; `inSightNear`: one where a cast member also stands in sight, `World.hidesSpot`), `campaign/chapters/errand.ts` (`errand()`: each level's long walks on a big stage
   of their own, period things scattered by a seed and foes to bark off or fight),
   `campaign/{titles, home, types, endings}.ts`, `maps/storyMaps.ts` (story stages +
   palettes/themes; `maps/mapRows.ts` what a stage is made of; `maps/errands/levelN.ts` each level's

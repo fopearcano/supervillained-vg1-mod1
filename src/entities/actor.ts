@@ -38,6 +38,10 @@ export interface Sight {
 
 const SPECIAL_FRAMES: Record<SpecialFigure, number> = { fortune: 2, falcon: 2, stag: 1 };
 
+/** A cast member's screen box (px from its feet) and its body's radius (tiles), the dogs' size. */
+export const CAST_BOX = { x: -15, y: -32, w: 30, h: 35 } as const;
+export const CAST_RADIUS = 0.25;
+
 export class Actor extends Entity {
   readonly animator: CharacterAnimator | null = null;
   readonly sprite: Sprite;
@@ -68,7 +72,7 @@ export class Actor extends Entity {
   private fleeDir: Point = { x: 0, y: 0 };
   private time = Math.random() * 10;
   private readonly special: SpecialFigure | null;
-  private radius = 0.25;
+  private radius = CAST_RADIUS;
   private emoteLeft = 0;
   private emoteAnim: AnimName = 'bark';
   private actionLocksMovement = false;
@@ -113,7 +117,7 @@ export class Actor extends Entity {
       (this as { animator: CharacterAnimator | null }).animator = anim;
       this.sprite = anim.sprite;
       this.addChild(anim.sprite);
-      this.cullBox = body ? { ...body.box } : { x: -15, y: -32, w: 30, h: 35 };
+      this.cullBox = body ? { ...body.box } : { ...CAST_BOX };
       if (body) {
         this.radius = body.radius;
         // A man three times the dog's height hides him like a tree: he fades while Zampanò is behind him.

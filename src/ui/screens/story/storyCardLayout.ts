@@ -245,8 +245,9 @@ export function planUprightCard(blocks: readonly CardBlock[], w: number, h: numb
  */
 export function pageAfterReplan(old: CardPlan | null, page: number, plan: CardPlan): number {
   if (!old) return 0;
+  // A long text cut at the same lines but wrapped at another width holds other words on them.
   const cuts = (p: CardPlan): string =>
-    p.pages.map((pg) => pg.map((c) => `${c.block}:${c.lines?.from ?? ''}:${c.lines?.count ?? ''}`).join(',')).join('|');
+    p.pages.map((pg) => pg.map((c) => `${c.block}:${c.lines ? `${c.lines.from}:${c.lines.count}:${c.width}` : ''}`).join(',')).join('|');
   if (cuts(old) === cuts(plan)) return Math.min(page, plan.pages.length - 1);
   const shown = old.pages[page] ?? [];
   if (!shown.length) return 0;

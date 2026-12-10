@@ -759,6 +759,7 @@
    "EVERY": 0.5
   },
   "SPOT_ROOM": 0.06,
+  "SPOT_HIDDEN": 0.25,
   "WANDER": {
    "TRIES": 8,
    "STUCK": 0.6,

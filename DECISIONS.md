@@ -3004,9 +3004,15 @@ lifecycle and engine), each finding checked by an independent refuter. Left open
   not a wider body's: the 120 px men (radius 0.45) slide off solid props, and no scripted spot comes
   nearer a wall square than their radius (a scan of every literal spot in ch1 to ch8). A place
   worked out from where the player stands can still fall in something on some routes: 7.5's Doge,
-  placed at (-1.2, -0.8) from wherever the last chest left Zampanò, was inside the city gate when
-  the chest at (9.5, 8.5) was taken from the east; `clearNear` (chapters/helpers.ts) keeps such a
-  place when someone fits there and otherwise takes the nearest walkable tile.
+  placed at (-1.2, -0.8) from wherever the last chest left Zampanò, stood inside the city gate or
+  behind it (up to 98% of him hidden, measured on the art) when the middle chest was taken last
+  from the east, and behind a house from the south of the first; the autopilot's order never ends
+  there. `inSightNear` (chapters/helpers.ts) takes the first of a few places round Zampanò
+  (`DOGE_BESIDE`: the old one first) where his body fits and nothing tall drawn in front of him
+  covers a quarter of him or more (`World.hidesSpot`, `STORY.SPOT_HIDDEN`: a house, a gate, a tree
+  or a wall block fades for the player only), else the nearest such tile; `tests/clearNear.test.ts`
+  checks every place Zampanò can stand as he picks up each chest. `clearNear` keeps a place when
+  someone fits there, else takes the nearest walkable tile.
 - **Wanderers no longer walk on the spot against a house** (found by the review). A character
   wandering or flailing in a disk (1.4's bullies, 5.3's brawlers, 7.8's pilgrims) drew the next
   spot anywhere in it, walked straight at it, and drew another only once there: a spot inside a
@@ -3014,7 +3020,8 @@ lifecycle and engine), each finding checked by an independent refuter. Left open
   ended (7.8's pilgrim by the house on row 18: half the minute of a seeded run, the knight beside
   him two thirds of it). The spot is now drawn again while the body would not fit there
   (`STORY.WANDER.TRIES`), and a wanderer held back on its way (moving at under half its speed for
-  `STUCK` 0.6 s) heads for another (`tests/wanderActor.test.ts`, 40 seeds a minute each). When
+  `STUCK` 0.6 s) heads for another (`tests/wanderActor.test.ts`, 40 seeds a minute each, 7.8's
+  pilgrims and 5.3's brawlers, who spent almost half the time pressed against their tent). When
   the first spot fits, the draws are the ones it always made.
 - **A long story card held upright pages** (it was `BACKLOG.md` 1.3). The upright
   `StoryCardScene` stacked its blocks and never looked where they ended: on short phones the
@@ -3031,9 +3038,10 @@ lifecycle and engine), each finding checked by an independent refuter. Left open
   192 x 310 to 270 x 436: it fits or it pages, never under the prompt (the old rule of at most 32
   lines could not see this), and on the six sideways views of the layout tests (320 x 198 to
   523 x 235, the measures sideways cards are drawn with: `sidewaysBlocks`); two pages at the most
-  either way (a card that needs a third has a text to shorten). Turning the phone (a card laid
-  out again, `pageAfterReplan`) keeps the page when the cuts are the same and otherwise goes to the
-  page that holds the first block of the one shown, never past lines not yet read.
+  either way (a card that needs a third has a text to shorten). Turning the phone or resizing the
+  window (a card laid out again, `pageAfterReplan`) keeps the page when the cuts are the same
+  (a long text cut at the same lines and the same width) and otherwise goes to the page that
+  holds the first block of the one shown, never past lines not yet read.
 - **A screenshot no longer moves the clocks** (it was `BACKLOG.md` 1.2). The backlog's guess (a
   late texture decode) was wrong: `__sv.step(0)`, which every lock capture and screenshot runs to
   draw a fresh frame, rendered with a whole 1/60 s of frame time, and some clocks run in render

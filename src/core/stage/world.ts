@@ -1,7 +1,7 @@
 import { Container } from 'pixi.js';
 import { buildLevelTextures } from '../assets/build';
 import type { PlayableCharacterKey, SpriteKey } from '../assets/manifest';
-import { OCCLUSION } from '../../config';
+import { OCCLUSION, STORY } from '../../config';
 import { hash2 } from '../util/rng';
 import type { Entity } from '../../entities/entity';
 import { PropEntity } from '../../entities/prop';
@@ -97,6 +97,25 @@ export class World {
     this.player.face('N');
     this.addEntity(this.player);
     this.camera.bounds = this.walkableBounds(4);
+  }
+
+  /**
+   * True when something tall drawn after a figure standing at (gx, gy) with this screen `box` (px
+   * from its feet) covers STORY.SPOT_HIDDEN of it or more: a house, a gate, a tree, a wall block,
+   * one of the men. Those fade for the player only, so whoever else stands there is hidden.
+   */
+  hidesSpot(gx: number, gy: number, box: Rect): boolean {
+    const s = gridToScreen(gx, gy);
+    const rect = { x: s.x + box.x, y: s.y + box.y, w: box.w, h: box.h };
+    const subject = { gx, gy, depthBias: 0, id: Number.MAX_SAFE_INTEGER };
+    return this.entities.some((e) => {
+      if (!e.fadeable || !e.alive || e === this.player) return false;
+      const r = e.screenRect();
+      if (!occludes(e, r, subject, rect)) return false;
+      const w = Math.min(r.x + r.w, rect.x + rect.w) - Math.max(r.x, rect.x);
+      const h = Math.min(r.y + r.h, rect.y + rect.h) - Math.max(r.y, rect.y);
+      return w * h >= STORY.SPOT_HIDDEN * rect.w * rect.h;
+    });
   }
 
   addEntity(e: Entity): void {

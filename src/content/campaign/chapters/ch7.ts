@@ -22,12 +22,26 @@ import { CHAPTER_TITLES } from '../titles';
 import type { ChapterDef } from '../types';
 import { errand, TOLL_LINES, type ErrandDef, type ErrandThing } from './errand';
 import { callSpeed, drawRein, herdPull, lineCheck, nerveStep, outOfStep, type ChargeCall } from '../../../systems/story/charge';
-import { clearNear, followLeader, lullWalk, placeObject, sounder, walkableNear } from './helpers';
+import { followLeader, inSightNear, lullWalk, placeObject, sounder, walkableNear } from './helpers';
 
 /** The city's places that come back changed (7.4 → 7.9). */
 const COLUMN = '5';
 const HERCULES = '1';
 const DOORWAY = '9';
+/**
+ * 7.5: where the Doge stands to speak, from wherever the last chest left Zampanò: up the screen a
+ * little to his left (where he has always stood), else up a little to his right, to his left, to
+ * his right, below him, further up (inSightNear: where he fits and the city gate or a house does
+ * not hide him).
+ */
+export const DOGE_BESIDE: readonly Point[] = [
+  { x: -1.2, y: -0.8 },
+  { x: -0.8, y: -1.2 },
+  { x: -1, y: 1 },
+  { x: 1, y: -1 },
+  { x: 0.9, y: 0.9 },
+  { x: -1.6, y: -1.6 },
+];
 /** 7.6: the throne room's door at the foot of the carpet ('S'), crossed in and out with the envoys. */
 const PALACE_DOOR = { style: 'palace', orientation: 'NE' } as const;
 
@@ -651,8 +665,7 @@ export const CH7: ChapterDef = {
           ],
         }),
         dropCarried(),
-        // Up and to his left, wherever the last chest left him (clear of the gate beside (9.5, 8.5)).
-        call((ctx) => ctx.addActor('doge', 'doge', clearNear(ctx, { x: ctx.player.gx - 1.2, y: ctx.player.gy - 0.8 }), { kind: 'idle', face: 'player' })),
+        call((ctx) => ctx.addActor('doge', 'doge', inSightNear(ctx, { x: ctx.player.gx, y: ctx.player.gy }, DOGE_BESIDE), { kind: 'idle', face: 'player' })),
         say('doge', '(FROM HIS GALLEY, TO THE YOUNG EMPEROR) WE PULLED YOU OUT OF THE MUD, BOY. WE CAN PUT YOU BACK IN IT.'),
         call((ctx) => ctx.removeActor('doge')),
         card('THE MOSQUE', "SOME PILGRIMS GO TO BURN THE MOSQUE OF THE CITY'S MUSLIMS. THEIR GREEK NEIGHBOURS COME TO DEFEND IT. IN THE FIGHT, A FIRE. IT BURNS FOR TWO DAYS.", { color: C.red, seconds: 3 }),

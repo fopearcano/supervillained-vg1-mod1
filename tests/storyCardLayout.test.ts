@@ -363,6 +363,14 @@ describe('a card laid out again (a resize, the phone turned)', () => {
     expect(pageAfterReplan(a, 1, b)).toBe(1);
   });
 
+  it('wrapped at another width (a window made wider), a long text cut at the same lines is cut otherwise', () => {
+    // 2.2's card at 208 and at 216 px: its text cut after line 19 both times, but page 2 of the
+    // narrower one began "BAGNASKIZ HAS FOLLOWED", which the wider one ends page 1 with.
+    const narrow = plan([piece(0), piece(1), piece(2, 0, 19)], [piece(2, 19, 2)]);
+    const wide = plan([piece(0), piece(1), { ...piece(2, 0, 19), width: 196 }], [{ ...piece(2, 19, 2), width: 196 }]);
+    expect(pageAfterReplan(narrow, 1, wide)).toBe(0);
+  });
+
   it('cut otherwise, goes back to the page holding the first block shown: nothing unread is skipped', () => {
     // On page 2, from line 20 of the long text; the new view cuts it at line 24, then later.
     const old = plan([piece(0), piece(1, 0, 20)], [piece(1, 20, 6), piece(2), piece(3)]);

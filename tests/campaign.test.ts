@@ -186,8 +186,9 @@ describe('VG1 campaign data', () => {
       const blocks = uprightBlocks(lines, 8, 8, SPRITES.professorFace.h * 2);
       for (const [w, h] of views) {
         const plan = planUprightCard(blocks, w, h);
-        // Two pages at the most (today: 1.0 on the smallest view, 7.7 replayed, the endings): a
-        // card that needs more has a text to shorten.
+        // Two pages at the most (today most scene cards on the two smallest views, 192 x 310 and
+        // the 211 x 341 tablet; 7.7 replayed and the endings on more): a card that needs a third
+        // has a text to shorten.
         if (plan.pages.length > 2) wrong.push(`${name} at ${w}x${h}: ${plan.pages.length} pages`);
         for (const page of plan.pages)
           for (const p of page) {

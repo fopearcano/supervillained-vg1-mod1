@@ -1,7 +1,8 @@
 import type { SpriteKey } from '../../../core/assets/manifest';
 import { STORY } from '../../../config';
 import { PropEntity } from '../../../entities/prop';
-import type { Behavior, Point } from '../../../entities/actor';
+import { CAST_BOX, CAST_RADIUS, type Behavior, type Point } from '../../../entities/actor';
+import type { Rect } from '../../../core/math/depth';
 import type { Step } from '../../../story/engine/step';
 import type { StoryScene } from '../../../story/engine/storyScene';
 import { walk, type Pickup, type PilotHint, type WalkState } from '../../../story/walk/walkStep';
@@ -279,6 +280,30 @@ export function placeObject(ctx: StoryScene, key: SpriteKey, where: string | Poi
  */
 export function clearNear(ctx: StoryScene, p: Point): Point {
   return ctx.world!.map.circleBlocked(p.x, p.y, STORY.SPOT_ROOM) ? walkableNear(ctx, p) : p;
+}
+
+/**
+ * Where someone who comes to speak beside the player stands, worked out from where the player
+ * happens to be (`around`): the first of `offsets` from it where a body of `radius` fits and no
+ * tall thing drawn in front of it (a house, a gate, a tree: they fade for the player only) hides a
+ * figure of `box` (World.hidesSpot); else the walkable tile centre nearest to `around`, at least a
+ * tile from it, that passes both; else clearNear of the first offset.
+ */
+export function inSightNear(ctx: StoryScene, around: Point, offsets: readonly Point[], radius: number = CAST_RADIUS, box: Rect = CAST_BOX): Point {
+  const world = ctx.world!;
+  const ok = (p: Point): boolean => !world.map.circleBlocked(p.x, p.y, radius) && !world.hidesSpot(p.x, p.y, box);
+  const spots = offsets.map((o) => ({ x: around.x + o.x, y: around.y + o.y }));
+  const fit = spots.find(ok);
+  if (fit) return fit;
+  let best: Point | null = null;
+  let bd = Infinity;
+  for (let j = Math.floor(around.y) - 3; j <= Math.floor(around.y) + 3; j++)
+    for (let i = Math.floor(around.x) - 3; i <= Math.floor(around.x) + 3; i++) {
+      const p = { x: i + 0.5, y: j + 0.5 };
+      const d = Math.hypot(p.x - around.x, p.y - around.y);
+      if (d >= 1 && d < bd && world.map.isWalkable(i, j) && ok(p)) [best, bd] = [p, d];
+    }
+  return best ?? clearNear(ctx, spots[0]!);
 }
 
 /** The walkable tile center nearest to a point (for things that land where a script puts them). */
