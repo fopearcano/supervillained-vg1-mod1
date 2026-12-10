@@ -57,7 +57,8 @@ export const CH1: ChapterDef = {
         "HE DOZES OFF ON THE LAWN AFTER THE WALK, AND WAKES IN THE DARK: SOMEBODY HAS DROPPED A CHILD'S SAND BUCKET OVER HIS HEAD. THE IVY GATE AND HOME ARE SOMEWHERE AHEAD. KEEP WALKING AND THE BUCKET RIDES UP; STOP OR BARK, AND IT SLIDES DOWN OVER HIS EYES. THE WHOLE LANE IS WATCHING. KEEP YOUR HEAD UP.",
       source: "ORIGINAL GREENZONE SCENE, REWORKED FROM THE OLD PREMATURE JERUSALEM DREAM: CONFUSIONE'S SLAP (BOARD PHOTOS, 16 NOVEMBER). THE BUCKET PLANTS THE HELMET OF 2.1. THE BUCKET'S BWOOF (THE ONE-DOG BAND'S ECHO BUCKET) IS ADAPTATION.",
       script: () => [
-        stage('neighborhood', [{ name: 'watson', who: 'watson', at: { x: 4.5, y: 10.4 }, face: 'NW' }], { skin: 'plain', at: { x: 3.5, y: 9.5 }, face: 'E' }),
+        // On the park's lawn by the children's sandpit, below the lane: the ivy gate is a long walk up.
+        stage('neighborhood', [{ name: 'watson', who: 'watson', at: { x: 4.5, y: 19.4 }, face: 'NW' }], { skin: 'plain', at: { x: 3.5, y: 18.5 }, face: 'E' }),
         // Keep the original creation point (before the card) for deterministic entity order. The
         // walk goal below asks for the same key and StoryStage deduplicates it.
         call((ctx) => ctx.ensureExitLandmark({ style: 'ivy', orientation: 'NE' }, ctx.marker('6'))),

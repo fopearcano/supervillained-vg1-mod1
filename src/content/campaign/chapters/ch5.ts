@@ -70,7 +70,8 @@ export const CH5: ChapterDef = {
           { name: 'abbot', who: 'abbot', at: { x: 6.5, y: 7.5 }, face: 'SE' },
           { name: 'marshal', who: 'bagnaskizMarshal', at: '9', face: 'W' },
           { name: 'doge', who: 'doge', at: { x: 15.5, y: 8.2 }, face: 'W' },
-        ]),
+          // Between the two groups on the quay, where the start used to be (it moved to the camp).
+        ], { at: { x: 15.5, y: 16.5 } }),
         say('voice', 'ABOVE THE WALLS: CHURCH TOWERS, AND CROSSES ON THEM.'),
         say('abbot', "(AN ABBOT, WITH A LETTER) LORDS, ON THE POPE'S BEHALF I FORBID YOU TO ATTACK THIS CITY. THE PEOPLE IN IT ARE CHRISTIANS."),
         say('doge', 'NOT FOR ALL THE LETTERS IN ROME. THIS CITY IS MINE AND IT WAS TAKEN FROM ME.'),
@@ -184,7 +185,8 @@ export const CH5: ChapterDef = {
         let brawlT = 0;
         return [
           stage('zara', [
-            { name: 'conf', who: 'confusione', at: { x: 14.5, y: 15.5 }, face: 'NW' },
+            // Beside the start, up and to the left of it.
+            { name: 'conf', who: 'confusione', at: { x: 26.5, y: 27.5 }, face: 'NW' },
             { name: 'b1', who: 'venetian', at: { x: 10.5, y: 11.5 }, face: 'E' },
             { name: 'b2', who: 'knight', at: { x: 11.5, y: 11.5 }, face: 'W' },
             { name: 'abbot', who: 'abbot', at: '6', face: 'S' },
@@ -331,7 +333,8 @@ export const CH5: ChapterDef = {
           },
         });
         return [
-        stage('zara', [{ name: 'sailmaker', who: 'sailmaker', at: '9', face: 'W' }], { at: 'S' }),
+        // The sailmaker brings the last sail out to him in the camp; the storehouse is in the town.
+        stage('zara', [{ name: 'sailmaker', who: 'sailmaker', at: { x: 26.3, y: 28.9 }, face: 'E', behavior: { kind: 'idle', face: 'player' } }], { at: 'S' }),
         say('sailmaker', 'THE LAST SAIL. NOBODY SAILS IN WINTER. TAKE IT TO THE STOREHOUSE.'),
         carry('THE LAST ROLLED SAIL'),
         walk({ objective: 'CARRY THE LAST SAIL INTO THE STOREHOUSE', goal: { reach: '3', label: 'STOREHOUSE' } }),

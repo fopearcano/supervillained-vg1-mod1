@@ -14,8 +14,9 @@ import { Actor, type Behavior, type Point, type Who } from '../../entities/actor
 import { PropEntity } from '../../entities/prop';
 import type { Dir8 } from '../../core/math/projection';
 import { parseAsciiMap } from '../../systems/world/level';
+import { Ground, LEGEND, isGroundWalkable } from '../../systems/world/tiles';
 import { World } from '../../core/stage/world';
-import { STORY_MAPS, THEMES, type MapKey } from '../../content/maps/storyMaps';
+import { APRON_BY_THEME, STORY_MAPS, THEMES, type MapKey, type StoryMap } from '../../content/maps/storyMaps';
 import type { StageOptions } from './context';
 import type { StoryScene } from './storyScene';
 
@@ -47,7 +48,7 @@ export class StoryStage {
     this.world?.destroy();
     this.actors.clear();
     this.exitLandmarks.clear();
-    const def = STORY_MAPS[key];
+    const def: StoryMap = STORY_MAPS[key];
     const level = parseAsciiMap(def.rows, { base: def.base, requireExit: false });
     const skin = this.costume(opts.skinKey ?? (opts.skin === 'plain' ? 'zampano' : dreamSkin()));
     ensureCharactersNow([skin]);
@@ -57,6 +58,7 @@ export class StoryStage {
       forest: true,
       floorDesign: floorDesignForMap(this.scene.chapter.number, key, palette, level),
       curve: () => this.scene.game.worldCurve(),
+      apron: apronFill(def.apron ?? APRON_BY_THEME[def.theme]),
     });
     this.world = world;
     this.mapKey = key;
@@ -210,4 +212,10 @@ export class StoryStage {
 /** Generates placeholder sprites for characters right away (sheets load asynchronously). */
 function ensureCharactersNow(keys: CharacterKey[]): void {
   void ensureCharacters(keys);
+}
+
+/** The ground of an apron symbol: a solid ground of the legend ('#', '%', '~'), forest otherwise. */
+function apronFill(symbol: string): Ground {
+  const g = LEGEND[symbol]?.ground;
+  return typeof g === 'number' && !isGroundWalkable(g) && g !== Ground.Void ? g : Ground.Forest;
 }

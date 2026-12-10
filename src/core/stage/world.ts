@@ -16,6 +16,7 @@ import { Ground, PROP_SPRITE, type PropKind } from '../../systems/world/tiles';
 import type { FloorDesign } from '../assets/environment';
 import type { CurveShape, Standing } from '../math/curve';
 import { WorldCurve } from './worldCurve';
+import { apronDecor } from '../../systems/world/apron';
 
 export interface WorldOptions {
   /** Optional visual floor composition; never changes runtime ground or collision. */
@@ -29,6 +30,11 @@ export interface WorldOptions {
    * (`Game.worldCurve`). Without it the stage is flat.
    */
   curve?: () => CurveShape | null;
+  /**
+   * The apron's ground where the map's edge is open (systems/world/apron.ts; forest by default):
+   * what is drawn outside the map, so the view never shows the empty space beyond it.
+   */
+  apron?: Ground;
 }
 
 /**
@@ -60,6 +66,8 @@ export class World {
   cameraTarget: Entity | null = null;
   /** Extra vertical camera offset (px). */
   cameraLift = 10;
+  /** Forest trees on the forest (the map's border and the apron's). */
+  private readonly forest: boolean;
 
   constructor(
     readonly level: LevelData,
@@ -68,7 +76,8 @@ export class World {
   ) {
     buildLevelTextures(palette);
     this.map = new GameMap(level);
-    this.mapRenderer = new MapRenderer(this.map, opts.floorDesign);
+    this.mapRenderer = new MapRenderer(this.map, opts.floorDesign, opts.apron ?? Ground.Forest);
+    this.forest = opts.forest !== false;
     this.objectLayer.sortableChildren = true;
     this.curve = new WorldCurve(opts.curve ?? (() => null));
     this.groundLayer.addChild(this.mapRenderer.root, this.decalLayer);
@@ -82,7 +91,7 @@ export class World {
       this.addEntity(e);
     }
     this.spawnWallBlocks();
-    if (opts.forest !== false) this.spawnForest();
+    if (this.forest) this.spawnForest();
 
     this.player = new Zampano(this.map.start.x, this.map.start.y, opts.playerSkin ?? 'zampano');
     this.player.face('N');
@@ -163,6 +172,19 @@ export class World {
     }
   }
 
+  /**
+   * Draws the apron the view shows (the ground outside the map: systems/world/apron.ts) and stands
+   * its decoration up, as the map's own border has it: trees, wall blocks, a galley out at sea.
+   */
+  private coverApron(view: Rect): void {
+    const m = this.map;
+    const walkable = (i: number, j: number) => m.isWalkable(i, j);
+    for (const t of this.mapRenderer.cover(view)) {
+      const d = apronDecor(t.ground, t.i, t.j, walkable, hash2, this.forest);
+      if (d) this.addEntity(new PropEntity(d.key, d.variant, t.i + 0.5, t.j + 0.5, null, true));
+    }
+  }
+
   /** Wall tiles are drawn as depth-sorted blocks (only those next to walkable ground). */
   private spawnWallBlocks(): void {
     const m = this.map;
@@ -215,7 +237,9 @@ export class World {
     // The curved world pulls the ground into view from `reach` px above it (0 while flat). Held
     // at his feet as `sync` will place them, so he stays put.
     const reach = this.curve.begin(view, { x: Math.round(anchor.x), y: Math.round(anchor.y) + target.z });
-    this.mapRenderer.update(frameDt, reach ? { x: view.x, y: view.y - reach, w: view.w, h: view.h + reach } : view);
+    const ground = reach ? { x: view.x, y: view.y - reach, w: view.w, h: view.h + reach } : view;
+    this.coverApron(ground);
+    this.mapRenderer.update(frameDt, ground);
     const cullView: Rect = { x: view.x - 24, y: view.y - 24 - reach, w: view.w + 48, h: view.h + 72 + reach };
     const visible: Entity[] = [];
     const playerRect = this.player.screenRect();

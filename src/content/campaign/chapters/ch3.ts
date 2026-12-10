@@ -47,6 +47,9 @@ export const FARES_ERRAND: ErrandDef = {
  * Villehardouin supplies the contract (he signed it); Clari supplies its lived consequences
  * (the collections, the island, "no one knew the plan except the leaders").
  */
+/** On the Lido, beside the start (the landing): where the marshal and the Doge wait for him. */
+const BY_THE_LANDING = { x: 15.3, y: 21.6 };
+
 export const CH3: ChapterDef = {
   number: 3,
   title: CHAPTER_TITLES[2],
@@ -93,9 +96,11 @@ export const CH3: ChapterDef = {
         followLeader({
           objective: 'WALK THE QUAY BEHIND PIERRE',
           leader: 'sbrim',
-          path: ['3', '2', { x: 10.6, y: 8.6 }, '1'],
+          // Up the quay from the start; the step after '3' keeps him clear of the lagoon's edge
+          // below the second pier on his way to '2'.
+          path: ['3', { x: 10.9, y: 17.6 }, '2', { x: 10.6, y: 8.6 }, '1'],
           onReach: (ctx, k) => {
-            const lines = ['HALF A LOAF TODAY. THE COOK SAYS TOMORROW TOO.', 'THEY BUILT IT ALL FOR US. EVERY PLANK.', '', 'WE WAIT HERE UNTIL WE ARE TOLD.'];
+            const lines = ['HALF A LOAF TODAY. THE COOK SAYS TOMORROW TOO.', '', 'THEY BUILT IT ALL FOR US. EVERY PLANK.', '', 'WE WAIT HERE UNTIL WE ARE TOLD.'];
             const s = ctx.actor('sbrim');
             if (lines[k]) ctx.say(lines[k]!, { x: s.gx, y: s.gy }, C.cyan);
           },
@@ -145,7 +150,7 @@ export const CH3: ChapterDef = {
       script: () => [
         call((ctx) => {
           ctx.setStage('lido');
-          ctx.addActor('marshal', 'bagnaskizMarshal', '9', { kind: 'idle', face: 'player' });
+          ctx.addActor('marshal', 'bagnaskizMarshal', BY_THE_LANDING, { kind: 'idle', face: 'player' });
         }),
         say('marshal', 'I SIGNED IT MYSELF. FOUR MARKS A HORSE, TWO A MAN, FOOD FOR NINE MONTHS. EIGHTY-FIVE THOUSAND MARKS. WE PROMISED THE WHOLE ARMY WOULD COME.'),
         say('marshal', 'A MARK IS NOT A COIN, LITTLE KNIGHT. IT IS A WEIGHT OF SILVER. AND WHATEVER WE WIN, WE SHARE HALF AND HALF WITH VENICE, AS LONG AS OUR COMPANY LASTS.'),
@@ -167,7 +172,7 @@ export const CH3: ChapterDef = {
         card('50,000 STILL OWED', "BY CLARI'S COUNT", { color: C.red, seconds: 2.2 }),
         call((ctx) => {
           ctx.setStage('lido');
-          ctx.addActor('marshal', 'bagnaskizMarshal', '9', { kind: 'idle', face: 'player' });
+          ctx.addActor('marshal', 'bagnaskizMarshal', BY_THE_LANDING, { kind: 'idle', face: 'player' });
         }),
         carry('COLLECTING BOWL'),
         say('marshal', 'AGAIN. THIS TIME THE GREAT LORDS. THEIR PLATE, THEIR CUPS, WHATEVER SHINES.'),
@@ -195,7 +200,8 @@ export const CH3: ChapterDef = {
         return [
           card('SAINT MARK\'S, 1201', 'THE MARSHAL REMEMBERS. ZAMPANO WAS NOT THERE.', { color: '#f0d8a0', seconds: 2.4 }),
           call((ctx) => {
-            ctx.setStage('venice', { at: 'S' });
+            // Among the envoys at the back of the square (the start moved down the quay, the scene did not).
+            ctx.setStage('venice', { at: { x: 15.5, y: 18.5 } });
             ctx.addActor('marshal', 'bagnaskizMarshal', '7', { kind: 'idle', face: 'N' });
             ctx.addActor('e1', 'knight', { x: 15.5, y: 15.5 }, { kind: 'idle', face: 'N' });
             ctx.addActor('e2', 'knight', { x: 12.5, y: 15.5 }, { kind: 'idle', face: 'N' });
@@ -255,7 +261,7 @@ export const CH3: ChapterDef = {
         return [
           call((ctx) => {
             ctx.setStage('lido');
-            ctx.addActor('doge', 'doge', '2', { kind: 'idle', face: 'player' });
+            ctx.addActor('doge', 'doge', BY_THE_LANDING, { kind: 'idle', face: 'player' });
           }),
           say('doge', 'YOU ORDERED SHIPS FOR AN ARMY. I BUILT THEM. FOR A YEAR AND A HALF NO MERCHANT OF MINE HAS TRADED. NOW PAY WHAT YOU PROMISED.'),
           say('doge', 'AND UNTIL YOU PAY, NOT A LOAF CROSSES THE LAGOON.'),

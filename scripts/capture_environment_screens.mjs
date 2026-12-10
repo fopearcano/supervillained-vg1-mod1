@@ -33,7 +33,7 @@ const captures = [
   ['6.1', 'winter', 'ch06-winter'],
   ['6.3', 'island', 'ch06-island'],
   ['7.1', 'city', 'ch07-city'],
-  ['7.3', 'field', 'ch07-field'],
+  ['7.2', 'field', 'ch07-field'],
   ['7.6', 'palace', 'ch07-palace'],
   ['7.7', 'breach', 'ch07-breach'],
   ['8.1', 'shattered', 'ch08-shattered'],

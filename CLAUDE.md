@@ -52,6 +52,7 @@ npm run lock -- check pixels --only title,gz-walk # some captures only (scripts/
 npm run lock -- prove   # the harness itself: two runs byte-identical;  npm run lock -- record  rewrites the baselines
 npm run tiled:export # every map as a Tiled isometric map + the environment art as tilesets -> tiled-export/ (folder + zip)
 npm run tiled:import -- <zip or folder> [--dry-run]  # the maps edited in Tiled back into the sources + floor designs (docs/TILED.md)
+npm run floors -- [--base <rev>] [--write]  # floor designs carried to resized story maps (both art banks)
 npm run android:apk  # web build + cap sync + Gradle debug APK (needs JDK 21 + Android SDK 36)
 npm run android:apk:greenzone  # the test edition's debug APK (its own app: id ...supervillained.greenzone)
 npm run android:release:greenzone  # the same shrunk with R8 (apk/release/SUPERVILLAINED-greenzone-release.apk)
@@ -142,7 +143,7 @@ the mini-game controllers and `ButtonPicker` are plain classes holding a `root`.
   moves the upright things and the effects (`CurvedGround.dropAt`) down with it, stands the
   ground's upright sprites (`Standing`: the flames) in `standLayer`; drawing only,
   the game stays flat; WebGL only), `mapRenderer.ts` (chunked ground sprites +
-  pollution overlays), `camera.ts` (the view is rounded relative to the character it follows).
+  pollution overlays; `cover(view)`: the ground beyond the map, the apron), `camera.ts` (the view is rounded relative to the character it follows).
 - `core/math/` — `projection.ts` (grid↔screen, 8 directions), `depth.ts` (painter's sort,
   occlusion), `curve.ts` (the curved world's dome and its inverse, pure). `core/util/` — `rng.ts`, `emitter.ts` (typed events), `color.ts`.
 - `core/flow/` — `walkFlow.ts` (`WalkFlow`: the walk and its screens, shared by both entries: the
@@ -156,7 +157,7 @@ the mini-game controllers and `ButtonPicker` are plain classes holding a `root`.
   (`greenZoneScene.ts`: the Green Zone walk, class `GameScene`; `greenZoneFx.ts`, `greenZoneAudio.ts`).
 - `systems/` — gameplay rules as small, mostly pure classes (unit-tested): `world/` (`tiles.ts`,
   `level.ts` level types + ASCII parser + `loadLevel`, `map.ts` collision (`moveCircle` per axis for
-  scripted characters, `slideCircle` push-out for Zampanò), pollution, zone health, BFS distances), `greenZone/` (the walk's `rules.ts`, `threats.ts`, `scoring.ts`, `lives.ts`,
+  scripted characters, `slideCircle` push-out for Zampanò), pollution, zone health, BFS distances; `apron.ts`: the ground and decor drawn beyond a map's edge), `greenZone/` (the walk's `rules.ts`, `threats.ts`, `scoring.ts`, `lives.ts`,
   `placement.ts`, `events.ts`, `hideSpot.ts`, `tipQueue.ts`; the band's ambush: `ambushLogic.ts` (a pure sequence),
   `ambushEntry.ts` (where they rush in from) and `ambush.ts` (Bagnaskiz, Jack and Watson as
   `Actor`s: voices from off-screen, a big NOW!, the rush, the fright, their poop); who and the lines
@@ -241,8 +242,14 @@ server, which reloads the page on every change and breaks the run.
   action time (walks + mini-games, `--action-min`, 150 s; `npm run playtest` fails under it). A
   level that loses play gets it back with an errand (`errand()` in
   `content/campaign/chapters/errand.ts`, inside an existing scene; its stage in
-  `content/maps/errands/levelN.ts`, never by resizing a map of `storyMaps.ts`: the delivered floor
-  designs are laid out per map at its exact size). Then `npm run playtest -- --from N.1 --to N.K`.
+  `content/maps/errands/levelN.ts`). Then `npm run playtest -- --from N.1 --to N.K`.
+- **A bigger story map**: grow it to the right and downwards only (every coordinate a script names
+  stays), keep its markers, the tiles `tests/topology.test.ts` lists as unreachable and the straight
+  lines scripted characters walk; a moved `S` moves whoever a script places beside the old one. Then,
+  before committing, `npm run floors -- --write` carries both art banks' floor designs to the new
+  size (against HEAD; `--base <rev>` for another), `npm test`, and smoke and playtest its scenes.
+  Outside a map the ground is drawn on by itself (`systems/world/apron.ts`; the fill is
+  `StoryMap.apron` or `APRON_BY_THEME`).
 - **A walk objective or a mechanic inside a walk**: an option of `walk()` (`story/walk/walkStep.ts`:
   `goal`, `pickups`, `need`, `survive`, `pace`, `fight`, `onAction`, `onUpdate`, `onPerform`,
   `onBlow`, `onKnockedDown`, `doneWhen`, `pointer`...). If the

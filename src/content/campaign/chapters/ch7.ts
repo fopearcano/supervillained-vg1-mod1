@@ -606,7 +606,8 @@ export const CH7: ChapterDef = {
         "VILLEHARDOUIN PP. 45-48: ALEXIOS III FLEES; ISAAC IS ENTHRONED; THE YOUNG ALEXIUS IS CROWNED (1 AUGUST 1203). CLARI 80 NAMES THE PALACE OF THE LION'S MOUTH; CLARI 92: PILLARS ON WHICH THINGS TO COME WERE 'PORTRAYED AND WRITTEN', READABLE ONLY AFTERWARDS (THE STARTING POINT OF THE COLUMN). CHONIATES (DESTROYED MONUMENTS, PARA. 3): THE GREAT HERCULES. NIKETAS'S COURTYARD, THE LAMP AND THE VISIT ARE ADAPTATION.",
       script: () => [
         stage('city', [
-          { name: 'watson', who: 'watson', at: { x: 19.5, y: 20.5 }, face: 'NW' },
+          // Beside the start, by the sea gate.
+          { name: 'watson', who: 'watson', at: { x: 24.5, y: 27.5 }, face: 'NW' },
           { name: 'niketas', who: 'niketas', at: DOORWAY, face: 'E' },
         ], { at: 'S' }),
         card('ALEXIOS III FLEES', 'ISAAC II IS BROUGHT OUT OF PRISON. HIS SON IS CROWNED ALEXIOS IV.', { color: C.yellow, seconds: 2.4 }),

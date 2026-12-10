@@ -2916,3 +2916,69 @@ instruments; the radiator and the finale), each checked in the game itself.
 - **Sounds and drawings** are made in code (ASSETS.md, "The One-Dog Band"): the Echo Bucket from
   the first woof of the recorded bark, the others synthesized; the Book's drawings and the stage's
   in pixel art, ready to be replaced by delivered files of the same size and anchor.
+
+## The story maps enlarged, and the ground beyond them (the owner)
+
+The owner asked for bigger, busier maps (more to cross and look at, longer scenes), for the props
+to be placed with the new ground, and for the empty space around a map to be covered "just
+enough" that the view never shows the void.
+
+- **The ground beyond a map (the apron)**: `systems/world/apron.ts` (pure, `tests/apron.test.ts`)
+  and `MapRenderer.cover(view)`. Outside the map the edge continues: a solid edge tile (forest,
+  wall, deep water) carries on as it is, a walkable one gives way to the stage's fill (`StoryMap.apron`,
+  else `APRON_BY_THEME`: forest for the lawns, the woods and the fields, walls for the study and the
+  palaces, deep water for Venice, the sea and Corfu; the Green Zone has forest). Its decor is drawn
+  the same way (trees in the forest, thick near the map and thin farther out; wall blocks along the
+  walls; now and then a galley far out at sea). It is drawing only: the map, its collision, the
+  autopilot's routes and every test of the maps are as they were. It is built in 8 x 8 chunks as the
+  view reaches them (with the curved world's reach above the view), so a stage costs nothing it
+  does not show. Floor designs are never drawn outside the map.
+- **The maps** (rows in `content/maps/storyMaps.ts`): fifteen stages grow to the right and
+  downwards only, so every coordinate a script names stays where it was; inside the old map only
+  the old borders were opened (gates, gaps in hedges and walls) and the old start moved. Markers,
+  the tiles that cannot be reached (`tests/topology.test.ts`) and every straight line a scripted
+  character walks are kept (Pierre's way up the Venice quay, cols 10-11; the Doge's leg to '3' in
+  7.2, cols 7-8; Pierre's line in 6.3, col 12; the palace's aisle).
+
+  | Map | Size | What was added | Start |
+  |---|---|---|---|
+  | neighborhood | 26x13 → 26x24 | a park below the lane: a path loop, a fountain, benches, lamps, the children's sandpit | kept (1.1 now dozes by the sandpit) |
+  | study | 14x14 → 24x15 | walls where the map used to stop, a library next door | kept |
+  | jerusalem | 22x22 → 40x40 | the walls go on, ruined walls and a stone road that snakes up to the city, woods | moved |
+  | fair | 18x18 → 32x32 | pavilions with banners, a small list, two rows of market stalls | moved |
+  | road | 14x30 → 22x34 | a farmstead east (the farm, a well, a vineyard, a wayside cross), the road out of the woods | kept |
+  | venice | 22x22 → 22x40 | the quay goes south past a canal bridge: piers, moored galleys, a market, palaces | moved down |
+  | lido | 20x20 → 30x30 | the island east to the sea dunes and south: more tents, a lagoon pier, a chapel | moved |
+  | ship | 20x20 → 20x34 | a second deck with the mast, benches and crates, galleys around | moved |
+  | zara | 20x20 → 32x32 | the walls go on east, a sutlers' camp, a palisade | moved |
+  | winter | 20x20 → 32x34 | zig-zag palisades, an east camp | moved |
+  | island | 18x18 → 30x30 | a cove, an olive grove, Corfu's square, a harbour pier and galleys | moved |
+  | city | 24x24 → 34x36 | the old wall becomes an inner wall with gates; an east forum, a south quarter, the sea wall and quays | moved to the sea gate |
+  | field | 16x28 → 26x40 | the Venetian camp east, the strand and the transports' ramps: the Doge comes ashore at the start | moved to the ramp |
+  | palace | 16x16 → 24x30 | the aisle runs south to the great door between columns; an east wing with a court | moved to the door |
+  | shattered | 16x36 → 24x48 | two more scraps below (the sea, the tourney's meadow) and four floating east, on white bridges | moved down |
+
+  Scripts that placed someone by the old start follow it: 1.1 (Zampanò and Watson by the
+  sandpit, a longer walk up to the ivy gate), 5.3 (Aleaume) and 7.4 (Watson). A line is never
+  spoken from off the screen (a dialogue does not move the camera), so whoever opens a scene
+  talking to him stands by the new start: the marshal (3.2, both rounds) and the Doge (3.4) at
+  the Lido's landing, the sailmaker (5.5) in Zara's camp, the cook (6.2) at the east camp's fire,
+  the young Alexios and the marquis (6.3) by Corfu's town, just come ashore. Two scenes that open on
+  a tableau start where the old start was instead: Saint Mark's (3.3, among the envoys) and the
+  two groups on Zara's quay (5.1). 3.1's Pierre takes one more step up the quay after '3' (he now
+  reaches it from the south, and his line to '2' would catch the lagoon's edge). Fulk (2.2) is
+  heard preaching across the fair before he is seen, and the vow is shouted at him from close by
+  as before. The screenshot scripts follow: `npm run screens:environments` takes the field from 7.2
+  (7.3 rides on the plain since the siege), and `c1-*` walks 1.1 through the park's hedge gap
+  (`joystickWalk` takes a point and an arrival distance). Not enlarged: the
+  plain of 7.3 (66 rows already, and the ride is laid out on it), the breach of 7.7 (its dialogue is
+  staged on it), the errand stages (already large) and lawn, darkwood, interior and desert (no
+  scene stages them).
+- **Their floor designs**: `npm run floors -- [--base <rev>] [--write]` (`scripts/floors/`,
+  `tests/floorCarry.test.ts`) carries each design of both art banks to its map's new size, against
+  the maps at `--base` (HEAD by default): a tile whose ground did not change keeps its material
+  (and its frame, if its neighbours did not change either); a new or changed tile takes the
+  design's most used material on that ground; then every edge is worked out again and the
+  nearest frame the zone's atlas has is used (the same edges in the other phase, else the most of
+  them). A ground with no frame at all in the zone is left to the zone's own tile (the palace's
+  court of grass). Carrying a design to its own map gives it back byte for byte.

@@ -127,8 +127,10 @@ async function skipTo(page, kind, nth = 1) {
 }
 
 /** Steers the touch joystick toward a grid point at walking pace for `ms`. */
-async function joystickWalk(page, marker, ms) {
-  const goal = await page.evaluate((m) => window.__sv.top().marker(m), marker);
+async function joystickWalk(page, marker, ms, near = 0) {
+  // A marker of the stage, or a point {x, y} on it (a waypoint round something in the way); with
+  // `near`, the walk stops as soon as he is that close to it.
+  const goal = typeof marker === 'string' ? await page.evaluate((m) => window.__sv.top().marker(m), marker) : marker;
   // The joystick's side: (110, 640) upright, the same place in proportion sideways.
   const [cx, cy] = thumbAt(page);
   await page.mouse.move(cx, cy);
@@ -137,6 +139,7 @@ async function joystickWalk(page, marker, ms) {
     const p = await page.evaluate(() => window.__sv.top().debugState().player);
     const dx = goal.x - p.gx;
     const dy = goal.y - p.gy;
+    if (near && Math.hypot(dx, dy) < near) break;
     const sx = dx - dy;
     const sy = (dx + dy) / 2;
     const l = Math.hypot(sx, sy) || 1;
@@ -394,8 +397,11 @@ const SCENARIOS = {
     await page.screenshot({ path: `${OUT}/c1-bucket.png` });
     await skipTo(page, 'WalkStep');
     // Part of the way: the ivy gate ahead, its name over it.
-    await joystickWalk(page, '6', 800);
+    // From the park by the sandpit: through the gap in the hedge, up the lawn's path, to the gate.
+    await joystickWalk(page, { x: 15.5, y: 12.5 }, 800);
     await page.screenshot({ path: `${OUT}/c1-walk.png` });
+    await joystickWalk(page, { x: 15.5, y: 12.5 }, 12000, 0.6);
+    await joystickWalk(page, { x: 12.5, y: 10.5 }, 6000, 0.6);
     await joystickWalk(page, '6', 12000);
     console.log('after walk', JSON.stringify(await storyState(page)));
     // After the slap: Confusione's lines.

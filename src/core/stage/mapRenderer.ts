@@ -9,6 +9,7 @@ import type { GameMap } from '../../systems/world/map';
 import { Ground } from '../../systems/world/tiles';
 import { floorFrameForGround, type FloorDesign } from '../assets/environment';
 import { lerpColor } from '../util/color';
+import { apronGround, tilesInRect } from '../../systems/world/apron';
 
 const CHUNK = 8;
 
@@ -31,12 +32,27 @@ interface AnimatedTile {
 
 const GRASS_WIND = [0, 1, 2, 1] as const;
 
+/** A tile of the apron just drawn (World stands its decoration on it). */
+export interface ApronTile {
+  i: number;
+  j: number;
+  ground: Ground;
+}
+
 /**
  * Draws the ground: chunked tile sprites (culled per chunk), pollution overlays and the
- * "re-greened" highlight. Reads `map.changed` every frame to update only what changed.
+ * "re-greened" highlight. Reads `map.changed` every frame to update only what changed. Around the
+ * map, the apron (systems/world/apron.ts): the border's ground drawn outside the map, chunk by
+ * chunk as the view first needs it (`cover`), behind the map's own tiles.
  */
 export class MapRenderer {
   readonly root = new Container();
+  /** The apron's chunks, under the map's. */
+  private readonly apronLayer = new Container();
+  /** Apron chunks already built (or found to hold no tile outside the map), by `cx,cy`. */
+  private readonly apronBuilt = new Set<string>();
+  /** The screen rect (world px) the apron already covers. */
+  private covered: Rect | null = null;
   private readonly chunks: Chunk[] = [];
   private readonly chunkOf: Int32Array;
   private readonly base: (Sprite | null)[];
@@ -54,7 +70,10 @@ export class MapRenderer {
   constructor(
     private readonly map: GameMap,
     private readonly floorDesign?: FloorDesign,
+    /** The apron's ground where the map's edge is open (systems/world/apron.ts). */
+    private readonly apronFill: Ground = Ground.Forest,
   ) {
+    this.root.addChild(this.apronLayer);
     const n = map.width * map.height;
     this.chunkOf = new Int32Array(n).fill(-1);
     this.base = new Array(n).fill(null);
@@ -110,7 +129,11 @@ export class MapRenderer {
   }
 
   private makeTile(i: number, j: number): Sprite | null {
-    const g = this.map.groundAt(i, j);
+    return this.tileSprite(i, j, this.map.groundAt(i, j), true);
+  }
+
+  /** The sprite of ground `g` at (i, j); `inMap`: the map's own tile (floor design, path edges). */
+  private tileSprite(i: number, j: number, g: Ground, inMap: boolean): Sprite | null {
     const h = hash2(i, j, 1);
     let name: string;
     switch (g) {
@@ -161,7 +184,7 @@ export class MapRenderer {
       default:
         return null;
     }
-    const authored = floorFrameForGround(this.floorDesign, this.map.index(i, j), g);
+    const authored = inMap ? floorFrameForGround(this.floorDesign, this.map.index(i, j), g) : undefined;
     if (authored && textures.has(authored)) name = authored;
     const s = new Sprite(textures.get(name));
     const p = gridToScreen(i, j);
@@ -170,6 +193,56 @@ export class MapRenderer {
     if (g === Ground.Water) this.water.push({ sprite: s, phase: Math.floor(hash2(i, j, 73) * TILE_VARIANTS.water) });
     if (g === Ground.Deep) this.deep.push({ sprite: s, phase: Math.floor(hash2(i, j, 74) * 2) });
     return s;
+  }
+
+  /**
+   * Draws the apron's chunks that `view` (world px) shows and are not drawn yet; returns their
+   * tiles (none once the view stays inside what is already covered). A chunk is drawn whole, so a
+   * view that moves a little needs nothing new.
+   */
+  cover(view: Rect): ApronTile[] {
+    const c = this.covered;
+    if (c && view.x >= c.x && view.y >= c.y && view.x + view.w <= c.x + c.w && view.y + view.h <= c.y + c.h) return [];
+    // A tile row more on each side, and the tall things (trees, galleys) standing below the view.
+    const r = tilesInRect(view, TW, 64);
+    const added: ApronTile[] = [];
+    const m = this.map;
+    for (let cy = Math.floor(r.j0 / CHUNK); cy <= Math.floor(r.j1 / CHUNK); cy++) {
+      for (let cx = Math.floor(r.i0 / CHUNK); cx <= Math.floor(r.i1 / CHUNK); cx++) {
+        const key = `${cx},${cy}`;
+        if (this.apronBuilt.has(key)) continue;
+        this.apronBuilt.add(key);
+        const container = new Container();
+        let bx0 = Infinity;
+        let by0 = Infinity;
+        let bx1 = -Infinity;
+        let by1 = -Infinity;
+        for (let j = cy * CHUNK; j < (cy + 1) * CHUNK; j++) {
+          for (let i = cx * CHUNK; i < (cx + 1) * CHUNK; i++) {
+            if (m.inBounds(i, j)) continue;
+            const g = apronGround(m, i, j, this.apronFill);
+            const sprite = this.tileSprite(i, j, g, false);
+            if (!sprite) continue;
+            container.addChild(sprite);
+            added.push({ i, j, ground: g });
+            const top = gridToScreen(i, j);
+            bx0 = Math.min(bx0, top.x - TW / 2);
+            bx1 = Math.max(bx1, top.x + TW / 2);
+            by0 = Math.min(by0, top.y - 6);
+            by1 = Math.max(by1, top.y + TH);
+          }
+        }
+        if (!container.children.length) {
+          container.destroy();
+          continue;
+        }
+        this.apronLayer.addChild(container);
+        this.chunks.push({ container, overlays: container, bounds: { x: bx0, y: by0, w: bx1 - bx0, h: by1 - by0 } });
+      }
+    }
+    // Covered for sure: the view and the tile's width around it (chunks are drawn whole).
+    this.covered = { x: view.x - TW, y: view.y - TW, w: view.w + TW * 2, h: view.h + TW * 2 };
+    return added;
   }
 
   /** Culls chunks outside the view and applies pollution changes. */

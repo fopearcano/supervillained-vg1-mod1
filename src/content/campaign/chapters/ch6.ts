@@ -141,7 +141,8 @@ export const CH6: ChapterDef = {
         let next = 1;
         const spot = (k: number): Pickup => ({ at: NAME_TRAIL[k]!.at, kind: 'spot', label: '"BONIFACE"', text: NAME_TRAIL[k]!.text });
         return [
-          stage('winter', [{ name: 'cook', who: 'cook', at: { x: 4.5, y: 11.5 }, face: 'E' }], { at: 'S' }),
+          // The cook at the east camp's fire, by the start: the talk leads from him into the camp.
+          stage('winter', [{ name: 'cook', who: 'cook', at: { x: 27.2, y: 30.4 }, face: 'S', behavior: { kind: 'idle', face: 'player' } }], { at: 'S' }),
           say('cook', 'THE GOOD WINE IS FOR THE MARQUIS BONIFACE, THE LOMBARD. HE HAS GUESTS FROM GERMANY.'),
           walk({
             objective: "FOLLOW THE TALK TO THE COUNCIL TENT",
@@ -167,9 +168,11 @@ export const CH6: ChapterDef = {
       source:
         "VILLEHARDOUIN PP. 27-30: THE YOUNG ALEXIUS JOINS AT CORFU; MORE THAN HALF THE HOST, PETER OF AMIENS AMONG THEM, MEANS TO STAY; THE CHIEFS GO ON THEIR KNEES; A COVENANT TO STAY TOGETHER UNTIL MICHAELMAS; SAILING ON THE EVE OF PENTECOST 1203. CLARI 31-33 AND 39: 'BAH! WHAT HAVE WE TO DO IN CONSTANTINOPLE?'; THE BISHOPS CALL IT 'A GOOD WORK OF GREAT MERIT'. ZAMPANO'S ADVICE IS ADAPTATION. SO ARE THE SHIPS FILLED WITH WATER AND BISCUIT, JACK'S DICE, WATSON'S DIRTY TRICK AND THE ISLAND'S DOGS.",
       script: () => [
+        // The prince has just come ashore: he and the marquis stand beside the start, by the town,
+        // east of Pierre's way up to '5'.
         stage('island', [
-          { name: 'prince', who: 'prince', at: '3', face: 'S' },
-          { name: 'marquis', who: 'marquis', at: { x: 11.5, y: 8.5 }, face: 'SW' },
+          { name: 'prince', who: 'prince', at: { x: 14.4, y: 22.4 }, face: 'SW' },
+          { name: 'marquis', who: 'marquis', at: { x: 15.9, y: 24.2 }, face: 'W' },
         ], { at: 'S' }),
         card('CORFU', 'SPRING 1203. THE PRINCE IS HERE IN PERSON.', { color: C.yellow, seconds: 2 }),
         say('prince', '(THE YOUNG ALEXIOS) MY FATHER WAS EMPEROR. I WILL BE EMPEROR. EVERYTHING I PROMISED, I WILL PAY.'),

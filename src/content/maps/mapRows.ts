@@ -25,7 +25,34 @@ export interface StoryMap {
   /** Ground under props and markers. */
   base: string;
   rows: readonly string[];
+  /**
+   * The ground drawn outside the map where its edge is open (a legend symbol of a solid ground:
+   * '#', '%' or '~'); default `APRON_BY_THEME`. Drawing only (systems/world/apron.ts).
+   */
+  apron?: string;
 }
+
+/**
+ * What lies beyond a map whose edge is open, by theme: forest outdoors, walls in rooms and cities,
+ * the sea around ships and islands (systems/world/apron.ts). A solid edge continues itself.
+ */
+export const APRON_BY_THEME: Readonly<Record<ThemeKey, string>> = {
+  greenzone: '#',
+  study: '%',
+  jerusalem: '#',
+  darkwood: '#',
+  venice: '~',
+  sea: '~',
+  emir: '%',
+  island: '~',
+  zara: '#',
+  winter: '#',
+  road: '#',
+  palace: '%',
+  desert: '#',
+  constantinople: '%',
+  shattered: '#',
+};
 
 /**
  * Adds a regular paving/trail motif to otherwise flat story stages without moving script markers
