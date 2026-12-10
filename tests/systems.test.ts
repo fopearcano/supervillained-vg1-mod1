@@ -349,7 +349,7 @@ describe('treat group shapes', () => {
     }
   });
 
-  it('keeps two bones of a group TREAT.MIN_SCREEN_GAP apart on screen at its clear turns (BACKLOG §1b.5)', () => {
+  it('keeps two bones of a group TREAT.MIN_SCREEN_GAP apart on screen at its clear turns (DECISIONS.md, the open bugs fixed)', () => {
     // The gap is a bone's height and its bob: two bones one above the other never touch. It is
     // more than a GROUP_SPACING step straight up the screen (10.2 px), and no more than an S
     // trail's step that way (13.6) or a row's shortest (16.1): rows and S trails keep every turn.
@@ -497,7 +497,7 @@ describe('treat placement', () => {
     }
   });
 
-  it('keeps two bones of a group TREAT.MIN_SCREEN_GAP apart on screen (BACKLOG §1b.5)', () => {
+  it('keeps two bones of a group TREAT.MIN_SCREEN_GAP apart on screen (DECISIONS.md, the open bugs fixed)', () => {
     // Measured: the closest are 11.2 px apart (a circle of 6, 5 px across and 10 up). Over seeds
     // 1 to 40 too, where 3 parks have an arc of 6 with no room to turn where it lies, and are laid
     // again at the clear turns alone.
@@ -507,7 +507,7 @@ describe('treat placement', () => {
     }
   });
 
-  it('turns only the groups that stacked two bones, where they lay: the rest of the park is as it was (BACKLOG §1b.5)', () => {
+  it('turns only the groups that stacked two bones, where they lay: the rest of the park is as it was (DECISIONS.md, the open bugs fixed)', () => {
     // tests/fixtures/greenZoneTreats.json: the groups as laid before TREAT.MIN_SCREEN_GAP (at
     // 081d71e). 7 of them had two bones 10.2 to 10.6 px apart nearly straight up the screen: the
     // arcs of 5 and 6 and both diamonds of 5. Each keeps its shape and size, turned round its spot

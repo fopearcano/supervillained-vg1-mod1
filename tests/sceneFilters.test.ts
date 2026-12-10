@@ -5,7 +5,7 @@ import { SceneManager } from '../src/core/scene/scene';
 import { SupervillainedScene } from '../src/ui/screens/supervillainedScene';
 import { TitleLogo } from '../src/ui/screens/title/titleLogo';
 
-// PIXI destroys a container without its filters (BACKLOG §2.4): the objects that make one destroy
+// PIXI destroys a container without its filters (DECISIONS.md, the open bugs fixed): the objects that make one destroy
 // it when they go. Their drawing needs no WebGL here; the filters only say whether they were destroyed.
 const h = vi.hoisted(() => {
   const filters: Array<{ gone: boolean }> = [];
@@ -40,7 +40,7 @@ vi.mock('../src/core/assets/titleArt', () => ({ loadTitleArt: () => new Promise(
 
 const stack = () => new SceneManager({ addChild: () => {}, removeChild: () => {} } as unknown as Container, { width: 216, height: 400 });
 
-describe('per-scene filters are destroyed with what owns them (BACKLOG §2.4)', () => {
+describe('per-scene filters are destroyed with what owns them (DECISIONS.md, the open bugs fixed)', () => {
   it('"You\'ve been supervillained": its halo\'s blur goes when the scene leaves the stack', () => {
     const scenes = stack();
     h.filters.length = 0;

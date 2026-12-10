@@ -187,7 +187,8 @@ export const CH5: ChapterDef = {
           stage('zara', [
             // Beside the start, up and to the left of it.
             { name: 'conf', who: 'confusione', at: { x: 26.5, y: 27.5 }, face: 'NW' },
-            { name: 'b1', who: 'venetian', at: { x: 10.5, y: 11.5 }, face: 'E' },
+            // Off the tent at (10, 11), still face to face with b2 across the way.
+            { name: 'b1', who: 'venetian', at: { x: 10.6, y: 12.4 }, face: 'E' },
             { name: 'b2', who: 'knight', at: { x: 11.5, y: 11.5 }, face: 'W' },
             { name: 'abbot', who: 'abbot', at: '6', face: 'S' },
             { name: 'marshal', who: 'bagnaskizMarshal', at: '2', face: 'S' },

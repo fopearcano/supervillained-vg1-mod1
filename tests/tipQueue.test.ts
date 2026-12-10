@@ -85,7 +85,7 @@ describe('the Green Zone tips queue (one at a time, in order, never during the a
     expect(q.pending).toBe(1);
   });
 
-  // BACKLOG §1b.1. The scene (core/flow/greenZone/greenZoneScene.ts `tip`) counts a one-time tip
+  // Once BACKLOG 1b.1 (DECISIONS.md, the open bugs fixed). The scene (core/flow/greenZone/greenZoneScene.ts `tip`) counts a one-time tip
   // as given when it queues it, and remembers that only for the walk: its set and the banner's
   // queue belong to the GameScene, and every walk (the title's park, PLAY, RETRY, RESTART) is a
   // new GameScene (walkFlow.ts `newGameScene`); nothing is saved. Reaching the exit stops the

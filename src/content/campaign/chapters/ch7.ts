@@ -659,7 +659,8 @@ export const CH7: ChapterDef = {
           ctx.player.setPosition(ctx.marker('3').x, ctx.marker('3').y);
           ctx.world!.snapCamera();
           ctx.fog = STORY.SMOKE;
-          ctx.addActor('woman', 'householdWoman', { x: ctx.player.gx + 0.8, y: ctx.player.gy + 0.4 }, { kind: 'follow', target: ctx.player, distance: 1, speed: 3, side: 0.5 });
+          // In front of him on his left: on his right, at '3', is the stall at (18, 15).
+          ctx.addActor('woman', 'householdWoman', { x: ctx.player.gx - 0.4, y: ctx.player.gy + 0.8 }, { kind: 'follow', target: ctx.player, distance: 1, speed: 3, side: 0.5 });
         }),
         say('householdWoman', "(A WOMAN OF NIKETAS'S HOUSEHOLD) I CANNOT SEE MY OWN STREET. YOU WALKED IT WITH YOUR SAILOR. TAKE ME BACK TO THE COURTYARD."),
         walk({
@@ -846,7 +847,8 @@ export const CH7: ChapterDef = {
             // In arms, as at the breach (7.7).
             const jack = ctx.addActor('jack', 'jackKnight', { x: 4.5, y: 19.5 }, { kind: 'goto', to: { x: 7.5, y: 16.5 }, speed: 0.45 });
             ctx.addActor('girl', 'householdWoman', { x: 5, y: 19.8 }, { kind: 'follow', target: jack, distance: 0.7, speed: 0.6 });
-            ctx.addActor('p1', 'pilgrim', { x: 8.5, y: 18.5 }, { kind: 'wander', center: { x: 8.5, y: 18.5 }, radius: 1, speed: 0.8 });
+            // In the street below the house at (8, 18), not in it.
+            ctx.addActor('p1', 'pilgrim', { x: 8.5, y: 19.3 }, { kind: 'wander', center: { x: 8.5, y: 19.3 }, radius: 1, speed: 0.8 });
             ctx.addActor('p2', 'knight', { x: 9.5, y: 19.5 }, { kind: 'wander', center: { x: 9.5, y: 19.5 }, radius: 1, speed: 0.8 });
             ctx.player.setPosition(10.5, 17.5);
             ctx.world!.snapCamera();

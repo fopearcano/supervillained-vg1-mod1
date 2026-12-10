@@ -153,7 +153,7 @@ function storyWalk(flow: Flow, done: () => void): Walk {
   return walk;
 }
 
-describe('the flow lets go of the Green Zone scene when the story takes over (BACKLOG §2.3)', () => {
+describe('the flow lets go of the Green Zone scene when the story takes over (DECISIONS.md, the open bugs fixed)', () => {
   it.each([
     ['NEW GAME', (a: TitleActions) => a.newGame!(), 'newGame'],
     // No saved story yet: CONTINUE starts it.
@@ -216,7 +216,7 @@ describe('the flow lets go of the Green Zone scene when the story takes over (BA
   });
 });
 
-describe("the title's filters (BACKLOG §2.4)", () => {
+describe("the title's filters (DECISIONS.md, the open bugs fixed)", () => {
   it("the backdrop's glitch is destroyed with the park; the blur every title shares stays", () => {
     const { flow } = setup();
     flow.toTitle();

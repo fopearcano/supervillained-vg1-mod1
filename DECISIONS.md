@@ -2982,3 +2982,72 @@ enough" that the view never shows the void.
   nearest frame the zone's atlas has is used (the same edges in the other phase, else the most of
   them). A ground with no frame at all in the zone is left to the zone's own tile (the palace's
   court of grass). Carrying a design to its own map gives it back byte for byte.
+
+## The open bugs fixed (the owner)
+
+The owner's request: fix the bugs left open. Each fix was made by one agent, checked by an
+adversarial reviewer, corrected, then the whole change was reviewed again by area (cards, treats,
+lifecycle and engine), each finding checked by an independent refuter. Left open on purpose:
+`docs/BACKLOG.md` 1.1 (the mini-games' TAP hints: mini-games are deferred by the owner).
+
+- **Scripted spots inside solid things.** In 6.1 (the shared bread) Zampanò was sent to
+  (7.9, 12.6), inside the table at (7, 12): he never arrived and the step waited out its 8 s limit.
+  The story stage now reports, as a console error (so `npm run smoke` and the playtest fail on it,
+  while a player's game goes on), any spot a script places a character on or sends one to that
+  lies inside a wall or a solid prop: a stage's start, an actor's place, `move` / `moveAsync`
+  targets and `followLeader` paths (`StoryStage.checkSpot`, `SPOT_ROOM` 0.06 tiles of free ground:
+  the player's radius less a `move`'s arrival distance, so a character set against a wall on
+  purpose is not reported). It found three more, all older than the enlarged maps: 5.3's brawler
+  on a tent, 7.5's woman of Niketas's household inside a market stall (placed beside Zampanò on his
+  right at '3', where the stall stands: she starts on his left now), 7.8's pilgrim inside a house.
+  Each now stands just clear of the thing.
+- **A long story card held upright pages** (it was `BACKLOG.md` 1.3). The upright
+  `StoryCardScene` stacked its blocks and never looked where they ended: on short phones the
+  ending card (THE KNIGHT at every meter, THE WITNESS at most), 7.7's card on a replay and, on a 4:3
+  tablet, seven scene cards ran under TAP TO CONTINUE or off the screen. `planUprightCard`
+  (`storyCardLayout.ts`) lays the card out on one page exactly as before and, only when its last
+  block would end below h - 28 (the prompt's top), cuts it into pages with the sideways card's
+  own pagination (a long text between two lines, a short block whole): TAP TO CONTINUE 1/2, a tap
+  or Enter / Space / J / X turns the page. A card that fits is drawn by the same texts at the same
+  places (no pixel lock moved for it). The cards `StoryFlow` shows are built by pure functions
+  (`core/flow/storyCards.ts`, the same lines as before), so `tests/campaign.test.ts` now checks
+  every card of the campaign (notices, levels, the Professor, every scene first played and
+  replayed, both endings at the meters' extremes with a full book) on eight upright views from
+  192 x 310 to 270 x 436: it fits or it pages, never under the prompt (the old rule of at most 32
+  lines could not see this). Turning the phone between upright and sideways goes back to the
+  card's first page, as turning it upright always did.
+- **A screenshot no longer moves the clocks** (it was `BACKLOG.md` 1.2). The backlog's guess (a
+  late texture decode) was wrong: `__sv.step(0)`, which every lock capture and screenshot runs to
+  draw a fresh frame, rendered with a whole 1/60 s of frame time, and some clocks run in render
+  (the radar's sweep and the HUD's blinks, the wind in the tall grass and the water, the fading of
+  a tree in front of him). So each shot moved them a frame for the next shots of its recipe, and
+  `--only`, which skips the unwanted shots, gave other images: `gz-poop` and `gz-pee`, and also
+  `gz-behind-tree`, `gz-bark` and `gz-level-end`. `GameLoop.stepNow(0)` now renders with no frame
+  time; nothing a player sees changes (only automation calls it). After the fix every later shot of
+  every recipe checked alone gives the whole list's image.
+- **No two bones of a group stacked up the screen** (it was `BACKLOG.md` 1b.5). Arcs of 5 and 6,
+  and diamonds of 5 square to the grid, could put two bones 10.2 to 10.6 px apart nearly straight
+  up the screen, less than a bone and its bob (8 + 3). `TREAT.MIN_SCREEN_GAP` (11 px) and
+  `clearTurns` (`systems/greenZone/placement.ts`): the park is laid as before, then a group that
+  stacks two bones is turned where it lies, at its first clear turn (a diamond of 5 lies an eighth
+  round, the five of a die). Turning it while laying would have moved every spot drawn after it,
+  and so the rest of the owner's park: this way, in the Green Zone, only those seven groups (36 of
+  the 160 treats) move, by at most 1.1 tiles, and every other treat is where it was
+  (`tests/fixtures/greenZoneTreats.json`, the old park). A park where a stacked group has no room
+  to turn (3 of seeds 1 to 40, not the Green Zone's) is laid again at the clear turns alone. Two
+  measured test bounds moved with it: the park's widest stretch without a treat (10.5 tiles, from
+  10) and the road bot's longest walk between two treats at 5 tiles of greed (36 tiles, from 35:
+  the turned arc near the exit).
+- **The flow lets go of the Green Zone scene when the story takes over** (it was `BACKLOG.md`
+  2.3): NEW GAME, CONTINUE, OPTIONS > LEVELS, SKIP SCENE and Level End's CONTINUE go through
+  `Flow.toStory`, which clears the reference at the glitch's midpoint, before the story runs.
+- **The scenes' filters are destroyed with what owns them** (it was `BACKLOG.md` 2.4): PIXI 8
+  leaves a container's filters alone when it destroys it. The title's text glitch and footer blur,
+  the "supervillained" halo, the Green Zone's attack glitch and its world (and so the curved
+  ground's filter, which the Green Zone never freed), the story's bleach, and each title backdrop's
+  glitch (on its park's `destroyed` event). The title's shared blur and the transition's glitch
+  live as long as the game.
+- **A tip queued during an attack that lasts to the exit** (it was `BACKLOG.md` 1b.1) is not lost:
+  the tips given are the walk's own, and every walk is a new scene, so it is given again the next
+  time its moment comes. A test pins it (`tests/tipQueue.test.ts`); the scene's set is now named
+  `tipsGiven`.

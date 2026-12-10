@@ -5,9 +5,10 @@ What is known to be left, by kind, most important first in each section. Fixed i
 shows them. Nothing here is a new feature idea: every entry is a bug that was observed in the
 code, a structural cost, something a design document asks for, or release work.
 
-Last passes: the foundations cleanup (attempts, settings, transitions, Back button) and the
-backlog fixes (one confirm rule, Escape, keyboard mini-games, unknown saves, music helper); see
-the last sections of `DECISIONS.md`.
+Last passes: the foundations cleanup (attempts, settings, transitions, Back button), the
+backlog fixes (one confirm rule, Escape, keyboard mini-games, unknown saves, music helper) and the
+open bugs fixed (long upright cards, the locks' frame clock, stacked bones, scripted spots inside
+solid things, scene cleanup); see `DECISIONS.md`.
 
 ## 1. Confirmed bugs (not fixed yet)
 
@@ -18,28 +19,6 @@ Found by reading the code; each one is reproducible as described.
    CHANGE IT)", the rumour's "TAP THE PIECES IN THE ORDER THEY HAPPENED...", the ladders' "TAP
    MIDDLE: CLIMB SIDES: LADDER", "ROW! (TAP)", "TAP ON THE BEAT" (`story/minigames/`). Choose the
    wording with `input.usingTouch`, as the Briefing and the walk do. Matters for a desktop build.
-2. **Two pixel locks depend on the captures run before them.** `gz-poop` and `gz-pee`
-   (`scripts/lockCaptures.mjs`, the `gz-hud` recipe) give one image when the whole capture list
-   runs (`npm run lock -- check pixels`) and another with `--only gz-pee,gz-poop`, though each
-   recipe has its own browser context and saved data and the Math.random draws are the same; the
-   difference is a few tufts of tall grass and one line of the radar. Each way is the same on every
-   run, so the full `record` matches the full `check`; a check with `--only` on these two fails.
-   Probably an asynchronous texture decode that finishes at a different step once the dev server
-   is warm: make the harness wait for decodes too (`settle` in `scripts/harness.mjs`).
-3. **Upright, a long story card can run under TAP TO CONTINUE on a short phone.** The upright
-   `StoryCardScene` does not page (the sideways card does, `planSidewaysCard`). Since the text
-   revision no scene card is that long: the longest are 24 lines of 24 letters (7.7) and 26 of 22,
-   and they end clear of the prompt (h - 24) down to 216 x 432 (18:9) and the screenshots' 200 x
-   430. But `tests/campaign.test.ts` still allows 32 lines, so a card can grow back under the
-   prompt without a test failing (32 lines end at about y 434 on a 216 px wide view: under the
-   prompt at 216 x 456, past the bottom at 216 x 432). The **ending card** (`showEnding`, the same
-   scene) already reaches it: at 200 x 430 THE KNIGHT's THE END is under the prompt for every Grace
-   and Standing (with the start's meters, THE END at y 387 to 411, the prompt at 401 to 417), as
-   before the revision, and THE WITNESS is one line longer since the revision on views 196 to 211
-   px wide, so it reaches the prompt there with low Grace and high Standing (the card's height
-   depends on the ending notes); on 1080 x 1920 phones (216 x 384) both endings run under it for
-   most meters, before the revision too. Page the upright card when its body does not fit above
-   h - 28, as sideways: that fixes the ending card too.
 
 ## Deferred by the owner
 
@@ -58,12 +37,10 @@ Found by reading the code; each one is reproducible as described.
 Done in round 2 (`DECISIONS.md`): the tips queue, the hide ring, goal names on one line, walking on
 the spot against walls, the facing flicker, the sideways view.
 
-1. **A tip queued during an attack that lasts to the exit is never shown** (the attack's own hint
-   keeps the line). Rare; drop or shorten such tips if it matters.
-2. **Green Zone, after playing**: the ambush timings (§5.3), the attack's grace (`ATTACK_GRACE`), surge
+1. **Green Zone, after playing**: the ambush timings (§5.3), the attack's grace (`ATTACK_GRACE`), surge
    stains as cleaning targets, the ball's magnet arming time. Hunger, the RUN meter and the pees are
    the owner's numbers now (played on a phone); a treat's worth (6 of the bar) was kept as it was.
-3. **Level 1 scene fixes, after the owner's rewrite of the story** (the owner: later, once the
+2. **Level 1 scene fixes, after the owner's rewrite of the story** (the owner: later, once the
    story has been redeveloped): 1.1's bucket starts down then lifts at once
    (`ch1.ts`, stillT starts at 0); the lecture lines in 2.3 (and the Professor's at the opening of
    the new 1.2) go by while the leader walks (the leader should pause); a `guide` walk option for
@@ -72,14 +49,15 @@ the spot against walls, the facing flicker, the sideways view.
    owner: a verdict on the dream's hold at the end of 7.9 (fights, +10
    Supervillained each, until 90): the full playtest with the first choices reaches 7.9 at 95, so
    it is met only after poor choices.
-4. **Phone UX**: done (the resting joystick, CONTROLS in the Green Zone's pause, confirmations before
+3. **Phone UX**: done (the resting joystick, CONTROLS in the Green Zone's pause, confirmations before
    RESTART / SKIP SCENE, and, on the owner's word, before QUIT TO TITLE and RETRY too).
-5. **After the owner's Green Zone tuning** (`DECISIONS.md`): arcs, circles and the diamond of 5 can
-   still put two bones about 10 px apart straight up the screen (they turn every way; rows and S
-   trails do not); `groupTurns` in `systems/greenZone/placement.ts` is the one place to fix it. The
-   droplets' arc on the PEE button is local constants (`touchButtons.ts`): move them to
-   `config/ui.ts` when the HUD block is made.
-6. **Movement numbers still written in the code**: terrain speeds (0.85 / 0.8 / 0.7), the stick
+4. **After the owner's Green Zone tuning** (`DECISIONS.md`): the droplets' arc on the PEE button is
+   local constants (`touchButtons.ts`): move them to `config/ui.ts` when the HUD block is made. A
+   circle of 7 treats can never keep its bones `TREAT.MIN_SCREEN_GAP` apart (one of its seven steps
+   always runs nearly up the screen), so a 7 drawn is laid as a 6 (the Green Zone's park never had
+   one): drop 7 from the circle sizes in `TREAT.GROUPS` (the random draws change, so the whole park
+   moves) or lay a 7 a little wider. The owner's call.
+5. **Movement numbers still written in the code**: terrain speeds (0.85 / 0.8 / 0.7), the stick
    magnitude for a full walk (0.55), the fetch speed, the knockback decay, the squash spring and the
    camera sway. Move each into `config/` when it is next tuned.
 
@@ -93,11 +71,7 @@ None blocks work; fix each when the code around it is next changed.
 2. **The choice wheel (`story/ui.ts`) re-implements `ui/menu.ts`** with a different tap margin,
    and the GLOSSARY / COUCH cards copy their close logic. (Their keys now agree:
    `Input.consumeContinue`.)
-3. **`Flow.gameScene` keeps the last Green Zone scene referenced after it is destroyed**
-   (JS heap only; every use is guarded). Clear it when the story takes over.
-4. **Per-scene filters are not destroyed** (title glitch, blur, attack, bleach). They hold no
-   textures, so this is ordinary garbage; destroy them if a GPU profile ever points there.
-5. **The art deliveries are committed as zips at the repository root (~300 MB)**, as delivered
+3. **The art deliveries are committed as zips at the repository root (~300 MB)**, as delivered
    (`DECISIONS.md`, sprite updates). Every clone pays for them; Git LFS or release attachments
    would keep the history smaller. Owner's decision.
 
