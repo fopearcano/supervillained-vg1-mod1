@@ -1,9 +1,10 @@
-import { describe, expect, it } from 'vitest';
-import { readdirSync, readFileSync } from 'node:fs';
+import { describe, expect, it, vi } from 'vitest';
 import { DIGESTION, STORY, TREAT } from '../src/config';
 import { SPRITES, STORY_ITEM_KEYS } from '../src/core/assets/manifest';
 import { loadCampaign, saveCampaign } from '../src/core/state/campaignSave';
 import { CHAPTERS } from '../src/content/campaign/chapters';
+import { errandPickups, type ErrandDef } from '../src/content/campaign/chapters/errand';
+import type { StoryScene } from '../src/story/engine/storyScene';
 import { STORY_MAPS, type MapKey } from '../src/content/maps/storyMaps';
 import { cleanBelly, newBelly } from '../src/systems/campaign/belly';
 import { KIT_IDS, KIT_PIECES, cleanKit, findPiece, hasPiece, isKitId, kitComplete, mergeKit, newKit } from '../src/systems/campaign/kit';
@@ -14,6 +15,49 @@ import { poopOffset } from '../src/systems/player/needs';
 import { coverAt, forageSeed, kitHideout, raiderTarget, reachableTiles, treatCount } from '../src/systems/story/forage';
 import { parseAsciiMap } from '../src/systems/world/level';
 import { GameMap } from '../src/systems/world/map';
+
+/** Every errand a script builds, in order: `errand()` runs when a script is built, so a scene's errands are known without playing it. */
+const built = vi.hoisted(() => ({ errands: [] as Array<{ kit?: string; seed: number }> }));
+vi.mock('../src/content/campaign/chapters/errand', async (original) => {
+  const m = await original<typeof import('../src/content/campaign/chapters/errand')>();
+  return {
+    ...m,
+    errand: (def: ErrandDef) => {
+      built.errands.push(def);
+      return m.errand(def);
+    },
+  };
+});
+
+/** The errands of each story scene, from its own script. */
+function errandsByScene(): Map<string, ErrandDef[]> {
+  const out = new Map<string, ErrandDef[]>();
+  for (const ch of CHAPTERS) {
+    for (const sub of ch.subLevels) {
+      if (sub.greenZone) continue;
+      built.errands.length = 0;
+      sub.script();
+      if (built.errands.length) out.set(sub.id, [...(built.errands as ErrandDef[])]);
+    }
+  }
+  return out;
+}
+
+/** A scene with only what errandPickups reads (as in tests/errand.test.ts), standing at the stage's start. */
+function sceneOn(key: MapKey): StoryScene {
+  const def = STORY_MAPS[key];
+  const level = parseAsciiMap(def.rows, { base: def.base, requireExit: false });
+  const map = new GameMap(level);
+  const start = { gx: level.start.i + 0.5, gy: level.start.j + 0.5 };
+  const marker = (m: string | { x: number; y: number }) => {
+    if (typeof m !== 'string') return m;
+    if (m === 'S') return { x: start.gx, y: start.gy };
+    const q = level.markers[m];
+    if (!q) throw new Error(`marker ${m} missing on ${key}`);
+    return { x: q.i + 0.5, y: q.j + 0.5 };
+  };
+  return { world: { map }, player: start, marker } as unknown as StoryScene;
+}
 
 /** A localStorage stand-in (storage.ts reads globalThis.localStorage). */
 function memoryStorage(): Map<string, string> {
@@ -31,7 +75,11 @@ function storyMap(key: MapKey): GameMap {
   return new GameMap(parseAsciiMap(def.rows, { base: def.base, requireExit: false }));
 }
 
-/** The stage each piece's errand runs on (content/campaign/chapters: the errand of the piece's scene). */
+/**
+ * The stage each piece's errand runs on (the scene's `ctx.setStage` before its errand: kept by
+ * hand, since a script sets its stage only when played; the errand's things are placed on it below,
+ * so an errand moved to another stage fails on its markers or its ground).
+ */
 const ERRAND_STAGE: Record<string, MapKey> = {
   '2.2': 'tourney',
   '2.3': 'farms',
@@ -68,17 +116,17 @@ describe("the knight's kit", () => {
     }
   });
 
-  it('each piece is hidden by exactly one errand, in its own scene', () => {
-    const dir = 'src/content/campaign/chapters';
+  it('each piece is hidden by exactly one errand, the one its own scene plays', () => {
     const found = new Map<string, string>();
-    for (const f of readdirSync(dir).filter((n) => /^ch\d\.ts$/.test(n))) {
-      for (const m of readFileSync(`${dir}/${f}`, 'utf8').matchAll(/\bkit: '(\w+)'/g)) {
-        expect(found.has(m[1]!)).toBe(false);
-        found.set(m[1]!, f);
+    for (const [scene, defs] of errandsByScene()) {
+      for (const def of defs) {
+        if (!def.kit) continue;
+        expect(found.has(def.kit), def.kit).toBe(false);
+        found.set(def.kit, scene);
       }
     }
+    expect(Object.fromEntries(found)).toEqual(Object.fromEntries(KIT_PIECES.map((p) => [p.id, p.scene])));
     expect([...found.keys()].sort()).toEqual([...KIT_IDS].sort());
-    for (const p of KIT_PIECES) expect(found.get(p.id)).toBe(`ch${p.scene.split('.')[0]}.ts`);
   });
 
   it('a find counts once, in the Book order; a replay adds only what is new', () => {
@@ -194,15 +242,24 @@ describe('foraging on the story stages (pure)', () => {
     }
   });
 
-  it('hides each kit piece on its errand stage, far off and clear of where he starts', () => {
+  it("hides each kit piece on its errand stage, far off, clear of where he starts and of the errand's things", () => {
+    const errands = errandsByScene();
     KIT_PIECES.forEach((piece, k) => {
-      const map = storyMap(ERRAND_STAGE[piece.scene]!);
+      const key = ERRAND_STAGE[piece.scene]!;
+      const ctx = sceneOn(key);
+      const map = ctx.world!.map;
       const from = map.startTile;
       const here = { x: from.i + 0.5, y: from.j + 0.5 };
-      const seed = forageSeed(piece.scene, ERRAND_STAGE[piece.scene]!) ^ (k + 1);
-      const at = kitHideout(map, from, [here], seed);
+      // What Forage.hideKit avoids: where he stands, and the errand's things laid by its seed.
+      const def = errands.get(piece.scene)!.find((d) => d.kit === piece.id)!;
+      const things = errandPickups(ctx, def).map((q) => ctx.marker(q.at));
+      expect(things.length, piece.id).toBeGreaterThan(0);
+      const avoid = [here, ...things];
+      const seed = forageSeed(piece.scene, key) ^ (k + 1);
+      const at = kitHideout(map, from, avoid, seed);
       expect(at, piece.id).not.toBeNull();
-      expect(kitHideout(map, from, [here], seed)).toEqual(at);
+      expect(kitHideout(map, from, avoid, seed)).toEqual(at);
+      for (const q of avoid) expect(Math.hypot(at!.x - q.x, at!.y - q.y), piece.id).toBeGreaterThanOrEqual(STORY.KIT.CLEAR);
       const i = Math.floor(at!.x);
       const j = Math.floor(at!.y);
       expect(map.isWalkable(i, j)).toBe(true);
@@ -219,7 +276,6 @@ describe('foraging on the story stages (pure)', () => {
         if (reach[q]! > d) farther++;
       }
       expect(farther / all, piece.id).toBeLessThanOrEqual(STORY.KIT.FAR_SHARE);
-      expect(Math.hypot(at!.x - here.x, at!.y - here.y)).toBeGreaterThanOrEqual(STORY.KIT.CLEAR);
     });
   });
 
