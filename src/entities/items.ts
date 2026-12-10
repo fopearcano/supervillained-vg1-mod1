@@ -13,9 +13,12 @@ import { Entity } from './entity';
 export class Treat extends Entity {
   private t: number;
   readonly sprite: Sprite;
+  /** Where its bob started (a stage visited again lays it as it was). */
+  readonly phase: number;
 
   constructor(gx: number, gy: number, phase = Math.random() * 6) {
     super();
+    this.phase = phase;
     this.t = phase;
     const shadow = new Sprite(textures.get(spriteName('shadowSmall')));
     this.sprite = new Sprite(textures.get(spriteName('treat')));
@@ -80,6 +83,20 @@ export class PoopPile extends Entity {
     }
     return true;
   }
+}
+
+/**
+ * A pile dropped on a stage: its surface where it lands, its footprint, the stain stamped at once.
+ * The Green Zone's (systems/greenZone/rules.ts dropPoop) and the story's (story/walk/forage.ts).
+ */
+export function dropPile(stage: { readonly map: GameMap; addEntity(e: Entity): void }, x: number, y: number): PoopPile {
+  const map = stage.map;
+  const surface = map.poopSurfaceAt(x, y);
+  const footprint = map.poopFootprint(surface);
+  const pile = new PoopPile(x, y, surface, footprint);
+  stage.addEntity(pile);
+  map.stampDirt(pile.gx, pile.gy, footprint.radius, footprint.strength);
+  return pile;
 }
 
 /**

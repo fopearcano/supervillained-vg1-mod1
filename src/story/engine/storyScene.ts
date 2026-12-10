@@ -20,6 +20,7 @@ import type { World } from '../../core/stage/world';
 import type { MapKey } from '../../content/maps/storyMaps';
 import { STORY } from '../../config';
 import type { Autopilot } from '../pilot/autopilot';
+import { Forage } from '../walk/forage';
 import type { Step } from './step';
 import { CardLayer } from '../../ui/story/cardLayer';
 import { Showcase } from '../../ui/story/showcase';
@@ -507,6 +508,7 @@ export class StoryScene implements Scene {
       band: { found: [...this.state.band.found], radiator: this.state.band.radiator },
       belly: { ...this.state.belly },
       kit: [...this.state.kit.found],
+      forage: Forage.peek(this)?.debugState() ?? null,
     };
   }
 }

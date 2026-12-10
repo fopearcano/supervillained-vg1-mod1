@@ -323,7 +323,7 @@ export const STORY = {
    * the same piles (POOP). A stage gets DENSITY treats per tile he can reach from where its first
    * walk starts (the Green Zone's 160 over its 3379 tiles), at most MAX (fewer where the ground is
    * narrow: the groups need room), none within PICKUP_CLEAR tiles of a thing a walk has him pick
-   * up or of its goal (nor within TREAT.ROUTE_END_GAP of where that walk starts).
+   * up, nor within TREAT.ROUTE_END_GAP of a walk's goal or of where the first walk starts.
    */
   FORAGE: { DENSITY: 0.047, MAX: 160, PICKUP_CLEAR: 1.2 },
   /**
@@ -331,8 +331,8 @@ export const STORY = {
    * (story/walk/forage.ts): AFTER s into a walk one comes in SPAWN tiles away (between the two) and
    * eats them, the nearest he can walk to straight (REACH: near enough to eat, EAT_TIME s each;
    * STUCK s without getting nearer and he picks another), a jeer every JEER_EVERY. BARKS barks
-   * within BARK_RADIUS tiles send him running (FLEE_SPEED, FLEE_TIME s) and he is back AGAIN s
-   * later. None while fewer than MIN_TREATS are left on the stage.
+   * within BARK_RADIUS tiles send him running (FLEE_SPEED, FLEE_TIME s, fading out over the last
+   * FADE s) and he is back AGAIN s later. None while fewer than MIN_TREATS are left on the stage.
    */
   RAIDER: {
     AFTER: 10,
@@ -347,6 +347,7 @@ export const STORY = {
     BARK_RADIUS: 3,
     FLEE_SPEED: 4,
     FLEE_TIME: 2.5,
+    FADE: 0.5,
     MIN_TREATS: 6,
   },
   /**

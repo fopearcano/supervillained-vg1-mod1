@@ -2,7 +2,7 @@ import { BLADDER, DIGESTION, ENERGY, HUNGER, LIVES, PLAYER, POOP, TREAT } from '
 import type { Emitter } from '../../core/util/emitter';
 import type { GameEvents } from './events';
 import type { Input } from '../../core/input';
-import { PoopPile, Treat } from '../../entities/items';
+import { dropPile, type PoopPile, Treat } from '../../entities/items';
 import type { Entity } from '../../entities/entity';
 import type { Zampano } from '../../entities/zampano';
 import { dirFromGridVector } from '../../core/math/projection';
@@ -179,13 +179,8 @@ export class Rules {
    * a pee. Zampanò's own (doPoop) also count in his POOPS; the band's (systems/greenZone/ambush.ts) do not.
    */
   dropPoop(x: number, y: number): PoopPile {
-    const map = this.world.map;
-    const surface = map.poopSurfaceAt(x, y);
-    const footprint = map.poopFootprint(surface);
-    const pile = new PoopPile(x, y, surface, footprint);
+    const pile = dropPile(this.world, x, y);
     this.poops.push(pile);
-    this.world.addEntity(pile);
-    map.stampDirt(pile.gx, pile.gy, footprint.radius, footprint.strength);
     return pile;
   }
 

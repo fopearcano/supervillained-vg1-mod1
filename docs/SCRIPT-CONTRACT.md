@@ -85,7 +85,7 @@ core/flow/flow.ts. The line numbers below predate the move. The title's `actions
 | `story.debugPlay(id)` | playtest:56; smoke:84, 107, 330, 368, 444, 716, 731, 809, 906; screens:119, 199 | story/storyFlow.ts:395-404 (calls `startSub` 232; for `greenZone` it calls `playGreenZone` 239) |
 | `story.debugReset()` | playtest:55; smoke:80, 421, 715 | storyFlow.ts:389-392 |
 | `story.debugSkipCurrent()` | playtest:78 | storyFlow.ts:383-386 |
-| `story.log` entries: `id`, `time`, `metrics`, `meters`, `skipped`, `ending`, `greenZone`; the id `'ending'` | playtest:79-80, 94, 101-125 | storyFlow.ts:42; `PlaytestEntry` 24-33; pushed at 236, 264, 310 |
+| `story.log` entries: `id`, `time`, `metrics`, `meters`, `skipped`, `ending`, `greenZone`, `forage` (`treats`, `poops`, `shooed`, `kit`: the totals after the scene; a renamed field turns the Forage column into zeros, since the report falls back to the last entry's); the id `'ending'` | playtest:79-80, 94, 101-125, 141-143, 166 | storyFlow.ts:42; `PlaytestEntry` 41-52; pushed at 236, 245, 264, 310 |
 | `story.state` (smoke sets `meters.sentiment` and pushes onto `completed`) | smoke:81-83, 422-423 | storyFlow.ts:36 |
 | `story.newGame()` | smoke:350, 470; screens:800 | storyFlow.ts:66-71 |
 | `story.continueGame()` | screens:299 | storyFlow.ts:74-80 |

@@ -742,7 +742,8 @@ class WalkStep implements Step {
    */
   private pilotForage(ctx: StoryScene, pl: Autopilot, hint: PilotHint | null, fight: PilotFight): { target: Point | null; bark: boolean } {
     const none = { target: null, bark: false };
-    if (!this.forage || this.def.pace || fight.dodge || fight.target || hint?.target || hint?.hold) return none;
+    // Nothing more pressing: no nerve to hold, no blow to dodge, no foe or target of the scene's, no fire about him.
+    if (!this.forage || this.def.pace || this.fireOn || fight.dodge || fight.target || hint?.target || hint?.hold) return none;
     for (const a of ctx.actors.values()) if (a.sight || (a.hostile && !a.foe)) return none;
     return this.forage.pilotAdvice(ctx, pl);
   }

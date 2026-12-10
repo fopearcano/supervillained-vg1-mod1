@@ -3146,14 +3146,16 @@ structure. `docs/STORY.md`, Systems, says what a player meets; here is how and w
   (`ChapterDef.raiders`, `content/campaign/chapters/raiders.ts`); which errand hides which piece is
   `ErrandDef.kit`. Treat and poop effects shared with the Green Zone moved to
   `entities/effects/forageFx.ts`; the drawing of the kit pieces is code (ASSETS.md).
-- **The Green Zone's own rules, reused, not copied.** The treats are laid by the Green Zone's
-  placement (`placeTreats`), which now takes an optional route: where the ground is reached from
-  and which points stay clear (the park's default, the map's start and exit, is unchanged:
-  `tests/fixtures/greenZoneTreats.json` holds). Eating is `Rules.checkTreats` without hunger or
-  score (the eat clip, the hop: `TREAT.EAT_TIME`, `EAT_BUMP`, moved from literals into config),
-  the digestion is `Digestion` itself, and the poop is `Rules.doPoop` (the pile `poopOffset`
-  behind him, `DIGESTION.BEHIND`, `SQUAT_BUMP`, also moved into config), with the bubble and the
-  hiding rings of the park. The Green Zone's own captures are unchanged.
+- **The Green Zone's own rules, shared.** The treats are laid by the Green Zone's placement
+  (`placeTreats`), which now takes an optional route: where the ground is reached from and which
+  points stay clear (the park's default, the map's start and exit, is unchanged:
+  `tests/fixtures/greenZoneTreats.json` holds). The digestion is `Digestion` itself, the pile is
+  dropped by the same `dropPile` (`entities/items.ts`, now also `Rules.dropPoop`'s) `poopOffset`
+  behind him, and the bubble, the hiding rings and the treat and poop effects
+  (`entities/effects/forageFx.ts`) are the park's. The eating and the squat follow
+  `Rules.checkTreats` and `doPoop` step for step, without the hunger, the score and the stats, on
+  the same numbers (`TREAT.EAT_TIME`, `EAT_BUMP`, `DIGESTION.BEHIND`, `SQUAT_BUMP`: literals moved
+  into config). The Green Zone's own captures are unchanged.
 - **What is not carried over, on purpose.** Hunger (the story has no lives to lose: a dog
   starving out of a scene would be a new way to fail it), pee and the cleaning of stains, the
   zone's health and the score. A pile stays where it fell, its stain spreading as in the park.
@@ -3167,7 +3169,10 @@ structure. `docs/STORY.md`, Systems, says what a player meets; here is how and w
   things already: they now feed the digestion, and nothing more is laid there; 7.3's ride lays
   none (on horseback he could not eat them).
 - **The belly goes on between scenes** (`CampaignState.belly.digestion`), and counts treats,
-  poops and bullies barked off for the Book. Like everything a scene does it is saved with the
+  poops and bullies barked off for the Book. Only the meter is kept: a meter carried full to the
+  next stage or scene starts its warning again there (`Digestion.resume`), so a poop owed is never
+  lost. A stage the scene comes back to (3.2 and 3.4 return to the Lido) is as he left it: the
+  treats still lying, his piles, nothing laid again. Like everything a scene does it is saved with the
   attempt. Added inside save version 3 with defaults, as the band was: no new version
   (`loadCampaign` cleans it, `cleanBelly`, `cleanKit`).
 - **The bullies** are the lawn's bully pug's job in the dream. One at a time, ten seconds into a

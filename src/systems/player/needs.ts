@@ -79,6 +79,17 @@ export class Digestion {
     return null;
   }
 
+  /**
+   * A meter put back full (the story keeps only the meter between stages and scenes,
+   * systems/campaign/belly.ts) starts its warning again, as reaching full does.
+   */
+  resume(): DigestionEvent {
+    if (this.warning || this.due || this.meter < DIGESTION.MAX) return null;
+    this.warning = true;
+    this.warningLeft = DIGESTION.WARNING_TIME;
+    return 'warning';
+  }
+
   /** Call when the poop actually happened. Overflow carries over to the next one. */
   done(): DigestionEvent {
     this.due = false;

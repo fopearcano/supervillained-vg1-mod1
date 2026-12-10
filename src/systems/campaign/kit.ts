@@ -25,7 +25,7 @@ export interface KitPiece {
   name: string;
   /** The Book's line about it. */
   line: string;
-  /** The scene whose errand hides it (a piece not found yet says only the level). */
+  /** The scene whose errand hides it (`ErrandDef.kit` there; tests/forage.test.ts checks it). */
   scene: string;
   /** How it is drawn, lying where it was left. */
   sprite: SpriteKey;

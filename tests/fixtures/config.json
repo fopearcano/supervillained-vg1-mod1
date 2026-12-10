@@ -888,6 +888,7 @@
    "BARK_RADIUS": 3,
    "FLEE_SPEED": 4,
    "FLEE_TIME": 2.5,
+   "FADE": 0.5,
    "MIN_TREATS": 6
   },
   "KIT": {

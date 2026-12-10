@@ -160,7 +160,8 @@ strangled January 1204) and Alexios V Mourtzouphlos (who takes the throne in 120
   dreaming of food): every stage a walk runs on has the Green Zone's bones, laid as the park lays
   them (in rows, arcs, circles, diamonds and S trails over all the ground he can reach, at the
   park's density, 160 at most) by the stage's first walk, from where it starts, and never on a
-  walk's goal or its things. A bone eaten stays eaten for the walks after it on the same stage.
+  walk's goal or its things. A bone eaten stays eaten for the walks after it on the same stage,
+  and when the scene comes back to that stage.
   They are never a pickup: no quota, pointer, toll or trick counts them, and none on 7.3's ride
   (he is on horseback) or in 8.4's errand (its treats are its things, and eaten all the same).
   Eaten, they fill his **digestion** exactly as in the Green Zone (a poop every ~29 treats): the

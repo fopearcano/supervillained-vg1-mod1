@@ -11,7 +11,7 @@ import { KIT_IDS, KIT_PIECES, cleanKit, findPiece, hasPiece, isKitId, kitComplet
 import { newCampaign } from '../src/systems/campaign/rules';
 import { clearWay } from '../src/systems/combat/cutOff';
 import { placeTreats } from '../src/systems/greenZone/placement';
-import { poopOffset } from '../src/systems/player/needs';
+import { Digestion, poopOffset } from '../src/systems/player/needs';
 import { coverAt, forageSeed, kitHideout, raiderTarget, reachableTiles, treatCount } from '../src/systems/story/forage';
 import { parseAsciiMap } from '../src/systems/world/level';
 import { GameMap } from '../src/systems/world/map';
@@ -323,6 +323,25 @@ describe('foraging on the story stages (pure)', () => {
   it('a poop lands just behind him, as in the Green Zone', () => {
     expect(poopOffset(1, 0)).toEqual({ x: -DIGESTION.BEHIND, y: -DIGESTION.BEHIND });
     expect(poopOffset(-2, 3)).toEqual({ x: DIGESTION.BEHIND, y: -DIGESTION.BEHIND });
+  });
+
+  it('a full meter carried to another stage or scene starts its warning again (only the meter is saved)', () => {
+    const d = new Digestion();
+    d.meter = DIGESTION.MAX - 1;
+    expect(d.resume()).toBeNull();
+    expect(d.warning).toBe(false);
+    d.meter = DIGESTION.MAX + 20;
+    expect(d.resume()).toBe('warning');
+    expect(d.warning).toBe(true);
+    expect(d.warningLeft).toBe(DIGESTION.WARNING_TIME);
+    // Once running (or due), nothing more starts.
+    expect(d.resume()).toBeNull();
+    d.update(DIGESTION.WARNING_TIME);
+    expect(d.due).toBe(true);
+    expect(d.resume()).toBeNull();
+    d.done();
+    expect(d.meter).toBe(20);
+    expect(d.warning).toBe(false);
   });
 
   it('the dream levels name their bullies at the treats; the real world has none', () => {

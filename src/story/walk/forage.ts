@@ -7,7 +7,7 @@ import type { Actor, Point } from '../../entities/actor';
 import { DigestionBubble } from '../../entities/effects/digestionBubble';
 import { poopFx, treatFx } from '../../entities/effects/forageFx';
 import { HideMarker } from '../../entities/effects/hideMarker';
-import { HiddenItem, PoopPile, Treat } from '../../entities/items';
+import { dropPile, HiddenItem, type PoopPile, Treat } from '../../entities/items';
 import { findPiece, hasPiece, KIT_IDS, kitComplete, kitPiece, type KitId } from '../../systems/campaign/kit';
 import { clearWay } from '../../systems/combat/cutOff';
 import { nearestHideSpot } from '../../systems/greenZone/hideSpot';
@@ -58,6 +58,13 @@ interface Raider {
 
 /** The scene's forage layer, for the stage it is on now (made again when the stage changes). */
 const layers = new WeakMap<StoryScene, Forage>();
+/** What a stage the scene has left holds (by map key): a stage visited again is as he left it. */
+interface LeftStage {
+  laid: boolean;
+  treats: Array<{ x: number; y: number; phase: number }>;
+  piles: Point[];
+}
+const left = new WeakMap<StoryScene, Map<string, LeftStage>>();
 /** Scenes where the hiding tip has been shown (once a scene). */
 const hideTipped = new WeakSet<StoryScene>();
 
@@ -66,7 +73,8 @@ const RAIDER_NAME = 'forage-raider';
 /**
  * The dog's foraging in the story's walks: treats stay the collectible in the dream too (a dog
  * dreaming of food). One layer per stage of a scene, made by the first walk on it and kept for the
- * walks after (a treat eaten stays eaten; his piles stay where they fell):
+ * walks after, and for the stage visited again in the same scene (a treat eaten stays eaten; his
+ * piles stay where they fell):
  * - the treats, laid as the Green Zone lays them (systems/greenZone/placement.ts) from where that
  *   first walk starts, as many for the ground he can reach (systems/story/forage.ts treatCount),
  *   eaten as he eats them there (TREAT: radius, eat clip, hop);
@@ -97,6 +105,7 @@ export class Forage {
   private raids = 0;
   private readonly seed: number;
   private readonly rng: Rng;
+  private readonly mapKey: string;
   private wispT = 0;
 
   /** The scene's layer for its stage now, made if there is none yet (null without a stage). */
@@ -105,7 +114,7 @@ export class Forage {
     if (!world) return null;
     let f = layers.get(ctx);
     if (f && f.world !== world) {
-      f.destroy();
+      f.leave(ctx);
       f = undefined;
     }
     if (!f) {
@@ -125,19 +134,22 @@ export class Forage {
     ctx: StoryScene,
     private readonly world: World,
   ) {
-    this.seed = forageSeed(ctx.sub.id, ctx.mapKey ?? '');
+    this.mapKey = ctx.mapKey ?? '';
+    this.seed = forageSeed(ctx.sub.id, this.mapKey);
     this.rng = new Rng(this.seed ^ 0x5eed);
     this.digestion.meter = ctx.state.belly.digestion;
+    // A stage the scene comes back to: what was left on it, nothing laid again.
+    const was = left.get(ctx)?.get(this.mapKey);
+    if (was) {
+      this.laid = was.laid;
+      for (const q of was.treats) this.addTreat(q.x, q.y, q.phase);
+      for (const q of was.piles) this.piles.push(dropPile(world, q.x, q.y));
+    }
     this.bubble.ground = world.curve;
     this.hideMarker.ground = world.curve;
     this.fx.addChild(this.hideMarker, this.bubble);
     this.fx.visible = false;
     ctx.worldFx.addChild(this.fx);
-  }
-
-  /** Treats lying on the stage (the playtest's count, the autopilot). */
-  get treatsLeft(): number {
-    return this.treats.length;
   }
 
   /** The digestion warning: seconds left, 0 when the poop is due, -1 when there is none. */
@@ -155,6 +167,8 @@ export class Forage {
     if (walk.kit) this.hideKit(ctx, walk);
     this.raidIn = walk.raiders && this.raiderDefs(ctx).length ? STORY.RAIDER.AFTER : Infinity;
     this.fx.visible = true;
+    // A warning the last stage or scene left running (only the meter is kept) starts again.
+    if (this.digestion.resume() === 'warning') this.warned(ctx);
   }
 
   /** The walk is over: the bully goes, the bubble and the rings with him; the treats and piles stay. */
@@ -294,11 +308,12 @@ export class Forage {
     const ends = walk.goal ? [{ x: p.gx, y: p.gy }, walk.goal] : [{ x: p.gx, y: p.gy }];
     const points = placeTreats(map, { count }, this.seed, { from, ends, clear: walk.things, clearRadius: STORY.FORAGE.PICKUP_CLEAR });
     const bob = new Rng(this.seed);
-    for (const q of points) {
-      const t = new Treat(q.x, q.y, bob.next() * 6);
-      this.treats.push(t);
-      this.world.addEntity(t);
-    }
+    for (const q of points) this.addTreat(q.x, q.y, bob.next() * 6);
+  }
+  private addTreat(x: number, y: number, phase: number): void {
+    const t = new Treat(x, y, phase);
+    this.treats.push(t);
+    this.world.addEntity(t);
   }
 
   /** A later walk on the stage: nothing lying on its goal or on its things. */
@@ -342,16 +357,9 @@ export class Forage {
   /** The Green Zone's Rules.doPoop: the pile just behind him, its stain, the squat. */
   private poop(ctx: StoryScene): void {
     const p = ctx.player;
-    const map = this.world.map;
     const v = poopOffset(p.vx, p.vy);
-    const x = p.gx + v.x;
-    const y = p.gy + v.y;
-    const surface = map.poopSurfaceAt(x, y);
-    const footprint = map.poopFootprint(surface);
-    const pile = new PoopPile(x, y, surface, footprint);
+    const pile = dropPile(this.world, p.gx + v.x, p.gy + v.y);
     this.piles.push(pile);
-    this.world.addEntity(pile);
-    map.stampDirt(pile.gx, pile.gy, footprint.radius, footprint.strength);
     p.startAction('poop', DIGESTION.SQUAT_TIME);
     p.bump(DIGESTION.SQUAT_BUMP);
     ctx.state.belly.poops++;
@@ -359,7 +367,7 @@ export class Forage {
     const next = this.digestion.done();
     ctx.state.belly.digestion = this.digestion.meter;
     ctx.game.audio.play('poop');
-    poopFx(ctx.popups, ctx.particles, pile.gx, pile.gy, surface);
+    poopFx(ctx.popups, ctx.particles, pile.gx, pile.gy, pile.surface);
     ctx.shake(FX.SHAKE_POOP);
     if (next === 'warning') this.warned(ctx);
   }
@@ -387,7 +395,8 @@ export class Forage {
     const a = r.actor;
     if (r.fled !== null) {
       r.fled += dt;
-      a.alpha = Math.max(0, Math.min(1, (R.FLEE_TIME - r.fled) / 0.5));
+      // His last moments fade him out (`fade`: the world draws an entity's alpha from it).
+      a.fade = Math.max(0, Math.min(1, (R.FLEE_TIME - r.fled) / R.FADE));
       if (r.fled >= R.FLEE_TIME) this.dismiss(ctx);
       return;
     }
@@ -529,7 +538,15 @@ export class Forage {
   }
 
   /** The stage changed: the fx go (the treats and piles went with the old stage). */
-  private destroy(): void {
+  /** The scene moves to another stage: what is left here is kept for a visit again, the fx go. */
+  private leave(ctx: StoryScene): void {
+    let stages = left.get(ctx);
+    if (!stages) left.set(ctx, (stages = new Map()));
+    stages.set(this.mapKey, {
+      laid: this.laid,
+      treats: this.treats.map((t) => ({ x: t.gx, y: t.gy, phase: t.phase })),
+      piles: this.piles.map((q) => ({ x: q.gx, y: q.gy })),
+    });
     if (!this.fx.destroyed) this.fx.destroy({ children: true });
   }
 }

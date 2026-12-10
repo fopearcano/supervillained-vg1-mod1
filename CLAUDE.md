@@ -167,12 +167,12 @@ the mini-game controllers and `ButtonPicker` are plain classes holding a `root`.
   `headGearPose.ts`, `goalPointer.ts`: where the walk's goal pointer and name go; the siege of 7.3-7.9:
   `charge.ts` the ride level with Pierre (line, nerve, calls, the herd's pull), `flyingBridge.ts`
   the Bishop of Soissons' bridge (the sea's swing, the axe-man, the hold), `sackRace.ts` the sacks
-  running for the ships; `forage.ts`: the dream's treats, how many and the stage's seed, where a
+  running for the ships; `forage.ts`: the story's treats, how many and the stage's seed, where a
   kit piece hides (`kitHideout`), which treat a bully goes for), `campaign/` (`model.ts` the campaign state, version 3; `rules.ts` meters,
   costs, `fadeSentiment`, `graceTier`, the ending; `costumes.ts`; `progression.ts` the saved story
   at a glance for COUCH; `band.ts` the One-Dog Band: its instruments, finds, the radiator, `mergeBand`,
   `finaleUnlocked`; `kit.ts` the knight's kit, twelve pieces found in the errands, `mergeKit`;
-  `belly.ts` the dream's digestion between scenes and the treats eaten), `story/funkLoop.ts` (the band's funk loop, pure).
+  `belly.ts` the story's digestion between scenes and the treats eaten), `story/funkLoop.ts` (the band's funk loop, pure).
 - `entities/` — `entity.ts` (`Entity extends Container`: grid position, interpolation, `cullBox`,
   `sync(alpha)`; `CharacterAnimator`), `zampano.ts`, `actor.ts` (scripted characters:
   idle/patrol/chase/flee/follow/wander/flail/goto/fly, sight cones, hostile contact; sits after 3 s
@@ -205,8 +205,8 @@ the mini-game controllers and `ButtonPicker` are plain classes holding a `root`.
   (`walkStep.ts`: the dream walk: reach, pickups, sight cones, pace/nerve, thirst, scramble, fire;
   `combat.ts`: `walk({ fight })` makes foes swing back; `sackRace.ts`: 7.9's sacks inside the
   errand, through the walk's hooks `onPerform`, `onBlow`, `onKnockedDown`, `doneWhen`, `pointer`;
-  `forage.ts`: the treats laid on every dream stage, the Green Zone's digestion and poop, the
-  bullies in costume at the treats (`ChapterDef.raiders`) and the kit piece an errand hides
+  `forage.ts`: the treats laid on every story stage a walk runs on (the lawn and the study too), the
+  Green Zone's digestion and poop, the dream's bullies in costume at the treats (`ChapterDef.raiders`) and the kit piece an errand hides
   (`walk({ kit })`); `walk({ forage: false })` lays none),
   `minigames/` (the games' rules and glue, `bridge.ts` the flying bridge of 7.7; their views are in
   ui/minigames, `bridgeView.ts`), `band.ts` + `bandThing.ts` (the One-Dog Band in the scenes: `bandSpot`, a
