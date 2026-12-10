@@ -419,6 +419,20 @@ export const SPRITES = {
   firewood: { key: 'firewood', w: 16, h: 9, anchorX: 8, anchorY: 7, variants: 1 },
   /** A looter's sack (7.9): over a runner's head, lying in the street, heaped at a post. */
   sack: { key: 'sack', w: 12, h: 12, anchorX: 6, anchorY: 11, variants: 1 },
+  // The knight's kit (systems/campaign/kit.ts): twelve pieces of harness, one hidden on each dream
+  // errand's stage and found by the nose (story/walk/forage.ts); drawn in code (placeholders/storyArt.ts).
+  kitPennon: { key: 'kitPennon', w: 15, h: 10, anchorX: 7, anchorY: 8, variants: 1 },
+  kitSpurs: { key: 'kitSpurs', w: 15, h: 9, anchorX: 7, anchorY: 8, variants: 1 },
+  kitSurcoat: { key: 'kitSurcoat', w: 14, h: 11, anchorX: 7, anchorY: 9, variants: 1 },
+  kitLance: { key: 'kitLance', w: 20, h: 8, anchorX: 9, anchorY: 6, variants: 1 },
+  kitSaddle: { key: 'kitSaddle', w: 17, h: 12, anchorX: 8, anchorY: 10, variants: 1 },
+  kitCoif: { key: 'kitCoif', w: 13, h: 12, anchorX: 6, anchorY: 10, variants: 1 },
+  kitMittens: { key: 'kitMittens', w: 15, h: 9, anchorX: 7, anchorY: 8, variants: 1 },
+  kitBridle: { key: 'kitBridle', w: 15, h: 11, anchorX: 7, anchorY: 9, variants: 1 },
+  kitWhetstone: { key: 'kitWhetstone', w: 13, h: 7, anchorX: 6, anchorY: 5, variants: 1 },
+  kitSeal: { key: 'kitSeal', w: 12, h: 13, anchorX: 6, anchorY: 11, variants: 1 },
+  kitHorseshoe: { key: 'kitHorseshoe', w: 12, h: 11, anchorX: 6, anchorY: 9, variants: 1 },
+  kitHorn: { key: 'kitHorn', w: 16, h: 10, anchorX: 8, anchorY: 8, variants: 1 },
   // The plunder of Constantinople (Constantinople_1204_Objects.zip, as delivered in
   // public/sprites/plunder/): in the world, four small treasures to gather in 7.9's ashes and two
   // big ones at the common pile; their detail drawings shown close up (ui/story/showcase.ts).
@@ -499,6 +513,8 @@ export const STORY_ITEM_KEYS = [
   'fortune', 'falcon', 'stag', 'shard', 'relic', 'bowl', 'banner', 'flame', 'professorFace',
   'bee', 'tear', 'mask', 'halo', 'dogBed', 'sword', 'shieldItem', 'belt', 'lamp', 'horse', 'steed',
   'loaf', 'waterskin', 'biscuit', 'rope', 'clothCross', 'bolt', 'firewood', 'sack',
+  'kitPennon', 'kitSpurs', 'kitSurcoat', 'kitLance', 'kitSaddle', 'kitCoif',
+  'kitMittens', 'kitBridle', 'kitWhetstone', 'kitSeal', 'kitHorseshoe', 'kitHorn',
   ...PLUNDER_KEYS,
 ] as const satisfies readonly SpriteKey[];
 

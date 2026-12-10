@@ -1,0 +1,283 @@
+import { describe, expect, it } from 'vitest';
+import { readdirSync, readFileSync } from 'node:fs';
+import { DIGESTION, STORY, TREAT } from '../src/config';
+import { SPRITES, STORY_ITEM_KEYS } from '../src/core/assets/manifest';
+import { loadCampaign, saveCampaign } from '../src/core/state/campaignSave';
+import { CHAPTERS } from '../src/content/campaign/chapters';
+import { STORY_MAPS, type MapKey } from '../src/content/maps/storyMaps';
+import { cleanBelly, newBelly } from '../src/systems/campaign/belly';
+import { KIT_IDS, KIT_PIECES, cleanKit, findPiece, hasPiece, isKitId, kitComplete, mergeKit, newKit } from '../src/systems/campaign/kit';
+import { newCampaign } from '../src/systems/campaign/rules';
+import { clearWay } from '../src/systems/combat/cutOff';
+import { placeTreats } from '../src/systems/greenZone/placement';
+import { poopOffset } from '../src/systems/player/needs';
+import { coverAt, forageSeed, kitHideout, raiderTarget, reachableTiles, treatCount } from '../src/systems/story/forage';
+import { parseAsciiMap } from '../src/systems/world/level';
+import { GameMap } from '../src/systems/world/map';
+
+/** A localStorage stand-in (storage.ts reads globalThis.localStorage). */
+function memoryStorage(): Map<string, string> {
+  const mem = new Map<string, string>();
+  (globalThis as { localStorage?: unknown }).localStorage = {
+    getItem: (k: string) => (mem.has(k) ? mem.get(k)! : null),
+    setItem: (k: string, v: string) => void mem.set(k, v),
+    removeItem: (k: string) => void mem.delete(k),
+  };
+  return mem;
+}
+
+function storyMap(key: MapKey): GameMap {
+  const def = STORY_MAPS[key];
+  return new GameMap(parseAsciiMap(def.rows, { base: def.base, requireExit: false }));
+}
+
+/** The stage each piece's errand runs on (content/campaign/chapters: the errand of the piece's scene). */
+const ERRAND_STAGE: Record<string, MapKey> = {
+  '2.2': 'tourney',
+  '2.3': 'farms',
+  '3.2': 'lidoCamp',
+  '3.4': 'lidoLanding',
+  '4.1': 'sailingQuays',
+  '4.3': 'deckToDeck',
+  '5.2': 'zarawalls',
+  '5.3': 'zarastreets',
+  '6.1': 'wintercamp',
+  '6.3': 'corfu',
+  '7.9': 'burnedQuarter',
+  '8.1': 'dreamScraps',
+};
+
+describe("the knight's kit", () => {
+  it('has twelve pieces with stable ids, one per dream errand, in the order the story meets them', () => {
+    expect(KIT_IDS).toEqual(['pennon', 'spurs', 'surcoat', 'lance', 'saddle', 'coif', 'mittens', 'bridle', 'whetstone', 'seal', 'horseshoe', 'horn']);
+    expect(KIT_PIECES.map((p) => p.id)).toEqual([...KIT_IDS]);
+    expect(KIT_PIECES.map((p) => p.scene)).toEqual(Object.keys(ERRAND_STAGE));
+    expect(isKitId('lance')).toBe(true);
+    expect(isKitId('LANCE')).toBe(false);
+    expect(isKitId(3)).toBe(false);
+  });
+
+  it('every piece is drawn (a story item sprite) and written in capitals', () => {
+    for (const p of KIT_PIECES) {
+      expect(SPRITES[p.sprite]).toBeDefined();
+      expect(STORY_ITEM_KEYS).toContain(p.sprite);
+      // The Book's icons are at most 20 px wide (ui/screens/story/bookScene.ts).
+      expect(SPRITES[p.sprite].w).toBeLessThanOrEqual(20);
+      expect(p.name).toBe(p.name.toUpperCase());
+      expect(p.line).toBe(p.line.toUpperCase());
+    }
+  });
+
+  it('each piece is hidden by exactly one errand, in its own scene', () => {
+    const dir = 'src/content/campaign/chapters';
+    const found = new Map<string, string>();
+    for (const f of readdirSync(dir).filter((n) => /^ch\d\.ts$/.test(n))) {
+      for (const m of readFileSync(`${dir}/${f}`, 'utf8').matchAll(/\bkit: '(\w+)'/g)) {
+        expect(found.has(m[1]!)).toBe(false);
+        found.set(m[1]!, f);
+      }
+    }
+    expect([...found.keys()].sort()).toEqual([...KIT_IDS].sort());
+    for (const p of KIT_PIECES) expect(found.get(p.id)).toBe(`ch${p.scene.split('.')[0]}.ts`);
+  });
+
+  it('a find counts once, in the Book order; a replay adds only what is new', () => {
+    const s = newCampaign();
+    expect(s.kit).toEqual(newKit());
+    expect(findPiece(s, 'seal')).toBe(true);
+    expect(findPiece(s, 'pennon')).toBe(true);
+    expect(findPiece(s, 'seal')).toBe(false);
+    expect(s.kit.found).toEqual(['pennon', 'seal']);
+    expect(hasPiece(s, 'seal')).toBe(true);
+    expect(hasPiece(s, 'horn')).toBe(false);
+    const saved = newCampaign();
+    findPiece(saved, 'seal');
+    expect(mergeKit(saved, s.kit)).toEqual(['pennon']);
+    expect(saved.kit.found).toEqual(['pennon', 'seal']);
+    expect(mergeKit(saved, s.kit)).toEqual([]);
+    expect(kitComplete(saved.kit)).toBe(false);
+    for (const id of KIT_IDS) findPiece(saved, id);
+    expect(kitComplete(saved.kit)).toBe(true);
+  });
+
+  it('touches nothing of the story: meters, flags, the book, the band', () => {
+    const s = newCampaign();
+    const before = structuredClone(s);
+    findPiece(s, 'horn');
+    expect({ ...s, kit: before.kit }).toEqual(before);
+  });
+
+  it('a damaged kit loads clean: known ids, once, in order', () => {
+    expect(cleanKit(undefined)).toEqual({ found: [] });
+    expect(cleanKit({ found: 'lance' })).toEqual({ found: [] });
+    expect(cleanKit({ found: ['horn', 'lance', 'lance', 'excalibur', 7] })).toEqual({ found: ['lance', 'horn'] });
+  });
+});
+
+describe('the belly (treats in the story)', () => {
+  it('starts empty and loads clean', () => {
+    expect(newCampaign().belly).toEqual(newBelly());
+    expect(newBelly()).toEqual({ treats: 0, poops: 0, shooed: 0, digestion: 0 });
+    expect(cleanBelly(null)).toEqual(newBelly());
+    expect(cleanBelly({ treats: 12.7, poops: -3, shooed: '2', digestion: 1e9 })).toEqual({ treats: 12, poops: 0, shooed: 0, digestion: DIGESTION.MAX * 2 });
+    expect(cleanBelly({ treats: 5, poops: 1, shooed: 2, digestion: 42.5 })).toEqual({ treats: 5, poops: 1, shooed: 2, digestion: 42.5 });
+    expect(cleanBelly({ digestion: NaN }).digestion).toBe(0);
+  });
+});
+
+describe('the kit and the belly in saves', () => {
+  it('a version-3 save from before them opens with an empty kit and belly and keeps its progress', () => {
+    const mem = memoryStorage();
+    const old = newCampaign() as unknown as Record<string, unknown>;
+    delete old.kit;
+    delete old.belly;
+    Object.assign(old, { completed: ['1.0', '1.1', '2.1'], coins: 4, savedAt: 1_700_000_000_000 });
+    mem.set('supervillained:story', JSON.stringify(old));
+    const s = loadCampaign();
+    expect(s.kit).toEqual({ found: [] });
+    expect(s.belly).toEqual(newBelly());
+    expect(s.completed).toEqual(['1.0', '1.1', '2.1']);
+    expect(s.coins).toBe(4);
+  });
+
+  it('round-trips them; damaged values in storage load clean', () => {
+    const mem = memoryStorage();
+    const s = newCampaign();
+    findPiece(s, 'coif');
+    s.belly = { treats: 40, poops: 1, shooed: 3, digestion: 40 };
+    saveCampaign(s);
+    const back = loadCampaign();
+    expect(back.kit).toEqual({ found: ['coif'] });
+    expect(back.belly).toEqual({ treats: 40, poops: 1, shooed: 3, digestion: 40 });
+    const raw = JSON.parse(mem.get('supervillained:story')!);
+    raw.kit = { found: ['coif', 'coif', 'grail'] };
+    raw.belly = 'full';
+    mem.set('supervillained:story', JSON.stringify(raw));
+    expect(loadCampaign().kit).toEqual({ found: ['coif'] });
+    expect(loadCampaign().belly).toEqual(newBelly());
+  });
+});
+
+describe('foraging on the story stages (pure)', () => {
+  it('a stage seed is stable and differs by scene and by stage', () => {
+    expect(forageSeed('2.3', 'farms')).toBe(forageSeed('2.3', 'farms'));
+    expect(forageSeed('2.3', 'farms')).not.toBe(forageSeed('2.3', 'road'));
+    expect(forageSeed('2.3', 'farms')).not.toBe(forageSeed('2.2', 'farms'));
+    expect(Number.isInteger(forageSeed('7.9', 'city'))).toBe(true);
+  });
+
+  it("treats come at the Green Zone's density, at most MAX", () => {
+    expect(treatCount(0)).toBe(0);
+    expect(treatCount(3379)).toBe(Math.min(STORY.FORAGE.MAX, Math.round(3379 * STORY.FORAGE.DENSITY)));
+    expect(treatCount(1000)).toBe(47);
+    expect(treatCount(1e6)).toBe(STORY.FORAGE.MAX);
+  });
+
+  it('lays the treats from where he stands, off the walk ends and its things, on ground he can reach', () => {
+    const map = storyMap('farms');
+    const from = map.startTile;
+    const here = { x: from.i + 0.5, y: from.j + 0.5 };
+    const goal = { x: 30.5, y: 30.5 };
+    const things = [{ x: 20.5, y: 12.5 }, { x: 40.5, y: 44.5 }];
+    const count = treatCount(reachableTiles(map, from.i, from.j));
+    expect(count).toBeGreaterThan(80);
+    const seed = forageSeed('2.3', 'farms');
+    const pts = placeTreats(map, { count }, seed, { from, ends: [here, goal], clear: things, clearRadius: STORY.FORAGE.PICKUP_CLEAR });
+    expect(pts.length).toBeGreaterThan(count * 0.8);
+    expect(pts.length).toBeLessThanOrEqual(count);
+    expect(placeTreats(map, { count }, seed, { from, ends: [here, goal], clear: things, clearRadius: STORY.FORAGE.PICKUP_CLEAR })).toEqual(pts);
+    const reach = map.bfs(from.i, from.j);
+    for (const p of pts) {
+      expect(reach[map.index(Math.floor(p.x), Math.floor(p.y))]).toBeGreaterThanOrEqual(0);
+      for (const e of [here, goal]) expect(Math.hypot(p.x - e.x, p.y - e.y)).toBeGreaterThanOrEqual(TREAT.ROUTE_END_GAP);
+      for (const t of things) expect(Math.hypot(p.x - t.x, p.y - t.y)).toBeGreaterThanOrEqual(STORY.FORAGE.PICKUP_CLEAR);
+    }
+  });
+
+  it('hides each kit piece on its errand stage, far off and clear of where he starts', () => {
+    KIT_PIECES.forEach((piece, k) => {
+      const map = storyMap(ERRAND_STAGE[piece.scene]!);
+      const from = map.startTile;
+      const here = { x: from.i + 0.5, y: from.j + 0.5 };
+      const seed = forageSeed(piece.scene, ERRAND_STAGE[piece.scene]!) ^ (k + 1);
+      const at = kitHideout(map, from, [here], seed);
+      expect(at, piece.id).not.toBeNull();
+      expect(kitHideout(map, from, [here], seed)).toEqual(at);
+      const i = Math.floor(at!.x);
+      const j = Math.floor(at!.y);
+      expect(map.isWalkable(i, j)).toBe(true);
+      expect(map.propAt(i, j)).toBeNull();
+      const reach = map.bfs(from.i, from.j);
+      const d = reach[map.index(i, j)]!;
+      expect(d).toBeGreaterThanOrEqual(0);
+      // Among the farthest of the reachable ground.
+      let farther = 0;
+      let all = 0;
+      for (let q = 0; q < reach.length; q++) {
+        if (reach[q]! < 0) continue;
+        all++;
+        if (reach[q]! > d) farther++;
+      }
+      expect(farther / all, piece.id).toBeLessThanOrEqual(STORY.KIT.FAR_SHARE);
+      expect(Math.hypot(at!.x - here.x, at!.y - here.y)).toBeGreaterThanOrEqual(STORY.KIT.CLEAR);
+    });
+  });
+
+  it('a hideout prefers cover: a wall or a thing beside it', () => {
+    const map = new GameMap(
+      parseAsciiMap(
+        [
+          '#########',
+          '#S......#',
+          '#.......#',
+          '#.......#',
+          '#########',
+        ],
+        { base: '.', requireExit: false },
+      ),
+    );
+    const at = kitHideout(map, map.startTile, [], 7)!;
+    expect(at).toEqual({ x: 7.5, y: 3.5 });
+    expect(coverAt(map, 7, 3)).toBe(5);
+    expect(kitHideout(map, map.startTile, [{ x: 7.5, y: 3.5 }, { x: 7.5, y: 2.5 }, { x: 6.5, y: 3.5 }, { x: 7.5, y: 1.5 }, { x: 5.5, y: 3.5 }], 7)).not.toEqual(at);
+  });
+
+  it('a bully goes for the nearest treat he can walk to straight', () => {
+    const map = new GameMap(
+      parseAsciiMap(
+        [
+          '###########',
+          '#S........#',
+          '#....#....#',
+          '#....#....#',
+          '###########',
+        ],
+        { base: '.', requireExit: false },
+      ),
+    );
+    const at = { x: 3.5, y: 2.5 };
+    const behindWall = { x: 6.5, y: 3.0 };
+    const open = { x: 1.5, y: 3.5 };
+    expect(clearWay(map, at, behindWall)).toBe(false);
+    expect(raiderTarget(map, at, [behindWall, open])).toBe(1);
+    expect(raiderTarget(map, at, [behindWall])).toBe(-1);
+    expect(raiderTarget(map, at, [])).toBe(-1);
+  });
+
+  it('a poop lands just behind him, as in the Green Zone', () => {
+    expect(poopOffset(1, 0)).toEqual({ x: -DIGESTION.BEHIND, y: -DIGESTION.BEHIND });
+    expect(poopOffset(-2, 3)).toEqual({ x: DIGESTION.BEHIND, y: -DIGESTION.BEHIND });
+  });
+
+  it('the dream levels name their bullies at the treats; the real world has none', () => {
+    for (const ch of CHAPTERS) {
+      const dream = ch.number >= 2 && ch.number <= 7;
+      expect((ch.raiders ?? []).length > 0, `level ${ch.number}`).toBe(dream);
+      for (const r of ch.raiders ?? []) {
+        expect(['jack', 'watson', 'bagnaskizEmperor']).toContain(r.who);
+        expect(r.lines.length).toBeGreaterThan(0);
+        for (const l of r.lines) expect(l).toBe(l.toUpperCase());
+      }
+    }
+  });
+});

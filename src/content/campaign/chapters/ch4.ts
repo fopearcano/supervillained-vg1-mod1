@@ -12,6 +12,7 @@ import { C } from '../../../ui/widgets/retro';
 import { CHAPTER_TITLES } from '../titles';
 import type { ChapterDef } from '../types';
 import { errand, TRICK_LINES } from './errand';
+import { JACK_AT_THE_TREATS, WATSON_AT_THE_TREATS } from './raiders';
 import { bark, placeObject } from './helpers';
 
 /**
@@ -33,6 +34,8 @@ export const CH4: ChapterDef = {
   cast: 'WATSON AS A VENETIAN SAILOR; BAGNASKIZ AS THE MARSHAL; JACK, SPREADING RUMOURS',
   theme: 'sea',
   music: 'level4',
+  // The bullies in costume at the treats, in turn (story/walk/forage.ts).
+  raiders: [WATSON_AT_THE_TREATS, JACK_AT_THE_TREATS],
   professor: {
     text: 'NOT ALL THE MEN OF THE HOST KNEW OF THE PLAN, CLARI SAYS: ONLY THE MEN OF HIGHEST ESTATE. HE WRITES IT DOWN QUITE CALMLY, YOU UNDERSTAND, AS IF IT WERE THE WEATHER.',
   },
@@ -84,6 +87,7 @@ export const CH4: ChapterDef = {
           objective: 'CARRY THE STORES TO THE GALLEYS BEFORE THE FLEET SAILS',
           counter: 'STORES',
           seed: 41,
+          kit: 'saddle',
           things: [
             // Biscuit from the bakers' ovens (west), water skins from the wells of the square
             // (middle), rope from the ropewalk (east) and at three pier heads, by the galleys.
@@ -231,6 +235,7 @@ export const CH4: ChapterDef = {
           objective: 'GATHER THE STORES THE SQUALL SCATTERED, DECK BY DECK',
           counter: 'STORES',
           seed: 43,
+          kit: 'coif',
           things: [
             { sprite: 'biscuit', label: 'A SACK OF BISCUIT', count: 8 },
             { sprite: 'rope', label: 'A COIL OF ROPE', count: 6 },

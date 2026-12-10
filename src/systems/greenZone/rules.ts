@@ -8,7 +8,7 @@ import type { Zampano } from '../../entities/zampano';
 import { dirFromGridVector } from '../../core/math/projection';
 import type { LevelDef } from '../world/level';
 import type { GameMap } from '../world/map';
-import { Bladder, Digestion, Hunger, type Activity } from '../player/needs';
+import { Bladder, Digestion, Hunger, poopOffset, type Activity } from '../player/needs';
 import { placeTreats } from './placement';
 import { newStats, starsFromHealth, type LevelStats } from './scoring';
 
@@ -192,11 +192,11 @@ export class Rules {
   private doPoop(): void {
     const { player } = this.world;
     // Drop it just behind Zampanò.
-    const v = { x: -Math.sign(player.vx || 0.0001) * 0.15, y: -Math.sign(player.vy || 0.0001) * 0.15 };
+    const v = poopOffset(player.vx, player.vy);
     const pile = this.dropPoop(player.gx + v.x, player.gy + v.y);
     const surface = pile.surface;
     player.startAction('poop', DIGESTION.SQUAT_TIME);
-    player.bump(-0.25);
+    player.bump(DIGESTION.SQUAT_BUMP);
     this.stats.poops++;
     const next = this.digestion.done();
     this.world.events.emit('poop', { x: pile.gx, y: pile.gy, surface });
@@ -228,8 +228,8 @@ export class Rules {
       this.hunger.feed(TREAT.HUNGER);
       this.stats.treats++;
       this.addScore(TREAT.SCORE, t.gx, t.gy);
-      if (player.state === 'free') player.startAction('eat', 0.3);
-      player.bump(0.22);
+      if (player.state === 'free') player.startAction('eat', TREAT.EAT_TIME);
+      player.bump(TREAT.EAT_BUMP);
       this.world.events.emit('treat', { x: t.gx, y: t.gy, score: TREAT.SCORE });
       if (this.digestion.add(TREAT.DIGESTION) === 'warning') this.world.events.emit('digestWarning', { x: player.gx, y: player.gy });
     }

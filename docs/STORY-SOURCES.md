@@ -169,6 +169,12 @@ contrast and any "code of chivalry" list are not used: neither is in the transcr
   stolen ball and "SORRY! I CAN'T STOP IT!!" (1.4), the dog bed (1.5), and the bullies' return in
   8.4.
 - The dream's hold at the end of 7.9 (the owner's rule: Supervillained 90 to leave the dream).
+- The treats on every stage and his digestion in the story's walks, the bullies in costume who
+  come for the treats in the dream (Jack, Watson, Bagnaskiz in the Emperor's face), and the
+  knight's kit hidden on the twelve dream errands' stages (the owner's design; `docs/STORY.md`,
+  Systems). No source: the kit's pieces (pennon, spurs, surcoat, lance, war saddle, mail coif,
+  mail mittens, bridle, whetstone, seal, horseshoe, horn) are ordinary gear of a knight of the
+  time, chosen for the dream, not things any chronicle puts in those places.
 
 ### Scene-by-scene status
 

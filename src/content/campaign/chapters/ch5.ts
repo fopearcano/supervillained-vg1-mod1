@@ -13,6 +13,7 @@ import { dreamSkin } from '../../../systems/campaign/costumes';
 import { CHAPTER_TITLES } from '../titles';
 import type { ChapterDef } from '../types';
 import { errand, type ErrandDef } from './errand';
+import { JACK_AT_THE_TREATS, WATSON_AT_THE_TREATS } from './raiders';
 import { distTo, followLeader } from './helpers';
 
 /**
@@ -23,6 +24,7 @@ export const QUARRELS_ERRAND: ErrandDef = {
   objective: 'GATHER THE SPENT QUARRELS BELOW THE WALLS',
   counter: 'QUARRELS',
   seed: 52,
+  kit: 'mittens',
   // The strip under the wall and the siege lines, where the shooting was.
   area: { x: 6, y: 5, w: 41, h: 22 },
   things: [{ sprite: 'bolt', label: 'A CROSSBOW QUARREL', count: 26 }],
@@ -52,6 +54,8 @@ export const CH5: ChapterDef = {
   cast: 'BAGNASKIZ AS THE MARSHAL; THE DOGE; SBRIMBRULON AS PIERRE; CONFUSIONE AS ALEAUME; AN ABBOT WITH A LETTER',
   theme: 'zara',
   music: 'level5',
+  // The bullies in costume at the treats, in turn (story/walk/forage.ts).
+  raiders: [JACK_AT_THE_TREATS, WATSON_AT_THE_TREATS],
   professor: {
     text: "THE ABBOT FORBADE IT IN THE POPE'S NAME. THE CITY FELL ANYWAY. THEN THE ABSOLUTION CAME BACK FROM ROME, AND CLARI AND VILLEHARDOUIN DO NOT EVEN AGREE ON WHO IT WAS FOR.",
   },
@@ -263,6 +267,7 @@ export const CH5: ChapterDef = {
             objective: 'PICK UP THE CROSSES TORN OFF IN THE FRAY',
             counter: 'CROSSES',
             seed: 53,
+            kit: 'bridle',
             things: [{ sprite: 'clothCross', label: 'A CLOTH CROSS', count: 34 }],
             need: 30,
             foes: [

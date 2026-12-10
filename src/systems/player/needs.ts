@@ -92,6 +92,14 @@ export class Digestion {
   }
 }
 
+/**
+ * Where a poop lands from where he stands, moving (vx, vy): DIGESTION.BEHIND behind him on each
+ * axis (standing still, behind and to the left on screen). The Green Zone and the story's walks.
+ */
+export function poopOffset(vx: number, vy: number): { x: number; y: number } {
+  return { x: -Math.sign(vx || 0.0001) * DIGESTION.BEHIND, y: -Math.sign(vy || 0.0001) * DIGESTION.BEHIND };
+}
+
 /** Pee charges that regenerate slowly and refill instantly when drinking. */
 export class Bladder {
   charges: number = BLADDER.START_CHARGES;

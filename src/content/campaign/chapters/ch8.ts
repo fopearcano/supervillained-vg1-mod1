@@ -89,6 +89,7 @@ export const CH8: ChapterDef = {
             objective: 'PICK UP THE SCRAPS OF THE DREAM BEFORE THE STRAYS DO',
             counter: 'SCRAPS',
             seed: 81,
+            kit: 'horn',
             things: [
               { sprite: 'shard', label: 'A SCRAP OF THE TOURNEY', count: 3, area: scrapOf(0, 0) },
               { sprite: 'shard', label: 'A SCRAP OF VENICE', count: 3, area: scrapOf(1, 0) },
@@ -347,6 +348,8 @@ export const CH8: ChapterDef = {
             seed: 84,
             things: [{ sprite: 'treat', label: 'A TREAT', count: 34 }],
             need: 27,
+            // Its treats are the errand's things (eaten all the same: his digestion); none laid besides.
+            walk: { forage: false },
             foes: [
               { who: 'cat', at: { x: 20.5, y: 46.5 } },
               { who: 'hound', at: { x: 10.5, y: 36.5 } },

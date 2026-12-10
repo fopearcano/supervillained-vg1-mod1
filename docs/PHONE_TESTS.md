@@ -16,8 +16,8 @@ Or install the debug APK (see README → Android).
 - Half way: voices from off-screen ("HE'S COMING!", "GET READY!"), written only, with no bark (they
   are hiding, waiting for him), then a big NOW! fills the screen
   and Bagnaskiz, Jack and Watson rush in from the sides, frighten Zampanò, poop around him, run off.
-- Eat bones: TREATS goes up, the hunger bar refills; after ~4 bones a poop bubble appears, then a
-  poop: try doing it on the path (big brown stain) vs. in a bush/tall grass (tiny stain).
+- Eat bones: TREATS goes up, the hunger bar refills; after about 29 bones (each fills the digestion
+  by 3.5 of 100) a poop bubble appears, then a poop: try doing it on the path (big brown stain) vs. in a bush/tall grass (tiny stain).
 - Press PEE on a stain: the area turns green again; next to a tree/pole/bush you get "MARKING!".
 - Watch the stars drop in half steps when the park gets dirty; let the hunger run out (−1 life).
 - Walk into a puddle or next to a fountain with missing pee charges: they refill.
@@ -123,6 +123,22 @@ Or install the debug APK (see README → Android).
   routed stay gone.
 - Does gathering feel like the Green Zone's treats (about two to three minutes a level)? Too long
   or too short somewhere? Note the scene.
+
+## Treats in the dream, the bullies at the treats, the knight's kit
+- Every dream walk has treats in the Green Zone's little groups along the ways (none on 7.3's ride;
+  in 8.4 the treats are the errand's own things). Eating one: the treat sound and the hop, no
+  hunger bar, no score. After about 29 a poop bubble, POOP IN A BUSH! (once a scene), the
+  hiding rings round the nearest bush, then the squat and the pile, as in the park. The digestion
+  carries over from one scene to the next. Carrying a sack in 7.9 he eats nothing.
+- In a quiet walk (no sight cones, no chasers, no nerve), about ten seconds in, a bully in his
+  dream costume (Jack, Watson; the Emperor in level 7) comes in from 9-13 tiles off: "... IS AT
+  YOUR TREATS: BARK!". He eats the treats nearest to him and jeers. Two barks near him: YELP!, he
+  runs off and fades. Is he easy to find? Does he come too often, or too rarely?
+- Each errand from 2.2 to 8.1 hides one piece of the knight's kit, far off the errand's path,
+  beside a wall or a thing. Within about 7 tiles: "A SCENT... SOMETHING OF A KNIGHT" and wisps;
+  near it, a glint. Picking it up shows it close up and "THE KNIGHT'S KIT: NAME (n/12)". The
+  Wonders Book has THE KNIGHT'S KIT and the treats eaten, poops and bullies barked off.
+- Is the kit too hard to find on a phone, or too easy? Note the errand.
 
 ## Sideways (OPTIONS > LANDSCAPE)
 - With the phone's auto-rotate ON and OPTIONS > LANDSCAPE: ON (the default), turn the phone: the

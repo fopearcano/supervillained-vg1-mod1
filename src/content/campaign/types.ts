@@ -1,3 +1,4 @@
+import type { Who } from '../../entities/actor';
 import type { Step } from '../../story/engine/step';
 import type { ThemeKey } from '../maps/storyMaps';
 
@@ -33,4 +34,18 @@ export interface ChapterDef {
   subLevels: SubLevelDef[];
   /** The Professor's aside after the level. */
   professor: { text: string; after?: string };
+  /**
+   * The bullies in costume who come for the treats in this level's walks, in turn (the dream's
+   * levels; story/walk/forage.ts): bark them off. None in the levels of the real world.
+   */
+  raiders?: readonly RaiderDef[];
+}
+
+/** A bully at the treats: who comes (dressed in the level's costume), his name's speaker and his jeers. */
+export interface RaiderDef {
+  who: Who;
+  /** The speaker (ui/story/speakers.ts) whose name and colour his notice and jeers take. */
+  speaker: string;
+  /** What he says over the treats, in turn. */
+  lines: readonly string[];
 }

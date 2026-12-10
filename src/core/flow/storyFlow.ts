@@ -4,6 +4,7 @@ import { beginAttempt, keepAttemptTime, loadCampaign, resetCampaign, saveCampaig
 import { type CampaignState } from '../../systems/campaign/model';
 import { nextUnfinished } from '../../systems/campaign/progression';
 import { mergeBand } from '../../systems/campaign/band';
+import { mergeKit } from '../../systems/campaign/kit';
 import { BAND_SOUNDS } from '../audio/bandSounds';
 import type { ChapterDef, SubLevelDef } from '../../content/campaign/types';
 import type { PlayAs } from '../assets/manifest';
@@ -46,6 +47,8 @@ export interface PlaytestEntry {
   ending?: string;
   /** The Green Zone walk: not played by the autopilot (the screenshot scenarios cover it). */
   greenZone?: boolean;
+  /** The foraging so far, after the scene (story/walk/forage.ts): treats, poops, bullies barked off, kit pieces. */
+  forage?: { treats: number; poops: number; shooed: number; kit: number };
 }
 
 export class StoryFlow {
@@ -221,21 +224,25 @@ export class StoryFlow {
   /**
    * A sub-level is over: its attempt (if it was a story scene) becomes the campaign, it is marked
    * complete and saved, and the story moves on. A replay changes nothing, except the One-Dog
-   * Band: the instruments it newly found (and the radiator) are added to the saved campaign.
+   * Band and the knight's kit: the instruments (and the radiator) and the pieces it newly found
+   * are added to the saved campaign.
    */
   private finishSub(ch: ChapterDef, sub: SubLevelDef, opts: { attempt?: CampaignState; skipped?: boolean; logged?: boolean } = {}): void {
     if (this.replaying) {
       this.replaying = false;
       if (opts.attempt) {
         const radiator = !this.state.band.radiator && opts.attempt.band.radiator;
-        if (mergeBand(this.state, opts.attempt.band).length || radiator) saveCampaign(this.state);
+        const band = mergeBand(this.state, opts.attempt.band).length > 0 || radiator;
+        if (mergeKit(this.state, opts.attempt.kit).length || band) saveCampaign(this.state);
       }
       return this.glitch(() => this.openChapter(ch));
     }
     if (opts.attempt) this.state = opts.attempt;
     if (this.autopilot && !opts.logged) {
       const s = this.active;
-      this.log.push({ id: sub.id, time: s?.time ?? 0, metrics: s ? structuredClone(s.metrics) : null, meters: { ...this.state.meters }, skipped: opts.skipped ?? false });
+      const b = this.state.belly;
+      const forage = { treats: b.treats, poops: b.poops, shooed: b.shooed, kit: this.state.kit.found.length };
+      this.log.push({ id: sub.id, time: s?.time ?? 0, metrics: s ? structuredClone(s.metrics) : null, meters: { ...this.state.meters }, skipped: opts.skipped ?? false, forage });
     }
     markComplete(this.state, sub.id);
     saveCampaign(this.state);

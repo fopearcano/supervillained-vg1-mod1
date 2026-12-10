@@ -21,6 +21,7 @@ import type { Step } from '../../../story/engine/step';
 import { CHAPTER_TITLES } from '../titles';
 import type { ChapterDef } from '../types';
 import { errand, TOLL_LINES, type ErrandDef, type ErrandThing } from './errand';
+import { EMPEROR_AT_THE_TREATS, JACK_AT_THE_TREATS, WATSON_AT_THE_TREATS } from './raiders';
 import { callSpeed, drawRein, herdPull, lineCheck, nerveStep, outOfStep, type ChargeCall } from '../../../systems/story/charge';
 import { followLeader, inSightNear, lullWalk, placeObject, sounder, walkableNear } from './helpers';
 
@@ -111,6 +112,7 @@ export const ASHES_ERRAND: ErrandDef = {
   objective: 'GATHER WHAT LIES IN THE ASHES',
   counter: 'FOR THE PILE',
   seed: 79,
+  kit: 'horseshoe',
   things: [
     // The city's treasures north of the avenue (the plunder of 1204: Constantinople_1204_Objects.zip,
     // each seen close up when picked up), lamps between the avenue and the abbey's street, a few of
@@ -182,6 +184,8 @@ export const CH7: ChapterDef = {
   cast: "SBRIMBRULON AS PIERRE D'AMIENS; CONFUSIONE AS ALEAUME; BAGNASKIZ AS THE MARSHAL, AND HIS FACE ON ALEXIOS III AND ALEXIOS V; THE YOUNG ALEXIOS IV; NIKETAS CHONIATES AS HIMSELF; WATSON; JACK; SANTINA AT A WINDOW",
   theme: 'constantinople',
   music: 'level7',
+  // The bullies in costume at the treats, in turn (story/walk/forage.ts).
+  raiders: [EMPEROR_AT_THE_TREATS, JACK_AT_THE_TREATS, WATSON_AT_THE_TREATS],
   professor: {
     text: 'CLARI SAYS NO HARM WAS DONE TO POOR OR RICH. NIKETAS SAYS NO ONE WAS WITHOUT A SHARE IN THE GRIEF. THEY WERE IN THE SAME CITY ON THE SAME DAYS, YOU UNDERSTAND. ONE OF THEM WAS STANDING IN HIS OWN DOORWAY.',
   },
@@ -419,6 +423,8 @@ export const CH7: ChapterDef = {
           walk({
             objective: 'RIDE LEVEL WITH PIERRE, AT HIS CALL',
             speed: R.MOUNT,
+            // On horseback: no treats on the plain, none he could eat (story/walk/forage.ts).
+            forage: false,
             pilot: (ctx) => {
               const sb = ctx.actor('sbrim');
               return { target: { x: sb.gx + MY_DX, y: sb.gy }, hold: true, run: order === 'gallop' };
@@ -606,6 +612,7 @@ export const CH7: ChapterDef = {
             objective: "LOOK AT THE COOK'S POT, OR RIDE ON TO THE CANAL",
             goal: { reach: POT_GOAL, label: 'THE GREAT CANAL' },
             speed: R.MOUNT,
+            forage: false,
           }),
           say('zampano', 'THERE WAS A WINDOW, AND THE WIND TOOK WHAT SHE SAID.', { remembered: true }),
         ];

@@ -2,6 +2,7 @@ import { CHARACTERS, type CharacterKey, type SpriteKey } from '../../../core/ass
 import { COMBAT, STORY } from '../../../config';
 import { Rng } from '../../../core/util/rng';
 import type { Point, Who } from '../../../entities/actor';
+import type { KitId } from '../../../systems/campaign/kit';
 import type { Effects } from '../../../systems/campaign/model';
 import type { Step } from '../../../story/engine/step';
 import type { StoryScene } from '../../../story/engine/storyScene';
@@ -100,8 +101,13 @@ export interface ErrandDef {
   foes?: ErrandFoe[];
   /** The fight with the foes (hp, speed, radius, lines...): all of them routed, unless `rout`. */
   fight?: Omit<FightDef, 'foes' | 'cutOff' | 'trick' | 'toll'>;
+  /**
+   * The piece of the knight's kit hidden on the errand's stage (systems/campaign/kit.ts), off the
+   * beaten track, found by the nose (story/walk/forage.ts): one per dream errand.
+   */
+  kit?: KitId;
   /** Anything else a walk takes (speed, noRun, onUpdate, onPickup, pilot, goal...). */
-  walk?: Omit<Partial<WalkDef>, 'objective' | 'counter' | 'pickups' | 'need' | 'fight'>;
+  walk?: Omit<Partial<WalkDef>, 'objective' | 'counter' | 'pickups' | 'need' | 'fight' | 'kit'>;
 }
 
 /** The free tiles a thing may lie on: walkable, no prop, reachable from where he stands. */
@@ -202,6 +208,7 @@ export function errand(def: ErrandDef): Step {
         pickups,
         need,
         restartHere: true,
+        ...(def.kit ? { kit: def.kit } : {}),
         ...(names.length
           ? {
               fight: {

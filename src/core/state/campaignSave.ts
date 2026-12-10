@@ -3,6 +3,8 @@ import { STORY } from '../../config';
 import { type CampaignState, type MeterKey, STORY_VERSION } from '../../systems/campaign/model';
 import { LAST_DREAM_SCENE, METER_START, newCampaign } from '../../systems/campaign/rules';
 import { cleanBand } from '../../systems/campaign/band';
+import { cleanBelly } from '../../systems/campaign/belly';
+import { cleanKit } from '../../systems/campaign/kit';
 import { storage } from './storage';
 
 const KEY = 'story';
@@ -185,6 +187,9 @@ export function loadCampaign(): CampaignState {
     book: { ...base.book, ...(raw.book ?? {}) },
     // The One-Dog Band came inside version 3: a save without it opens with an empty band.
     band: cleanBand(raw.band),
+    // The knight's kit and the belly came inside version 3 too: a save without them opens empty.
+    kit: cleanKit(raw.kit),
+    belly: cleanBelly(raw.belly),
     abilities: Array.isArray(raw.abilities) ? raw.abilities : [],
     completed: Array.isArray(raw.completed) ? [...raw.completed] : [],
     playTime: typeof raw.playTime === 'number' && Number.isFinite(raw.playTime) ? Math.max(0, raw.playTime) : 0,

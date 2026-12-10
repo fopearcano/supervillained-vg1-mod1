@@ -355,7 +355,14 @@ cross, 11 × 11) and `bolt` (a crossbow bolt, 14 × 6) at Zara, `firewood` (a ti
 the winter camp, `sack` (a looter's tied sack, 12 × 12) in the burned quarter (7.9: over a runner's
 head, lying in the street, heaped at the pile and the posts; `story/walk/sackRace.ts`); anchored at
 their foot, one variant each, palette-independent like the other
-story items. They bob over the ground like tokens (easier to spot on the big errand stages). Story props are drawn per theme palette
+story items. They bob over the ground like tokens (easier to spot on the big errand stages). The
+knight's kit, one piece hidden off the path in each dream errand (`systems/campaign/kit.ts`,
+`story/walk/forage.ts`), is code-drawn too, one variant each, palette-independent, anchored at
+the foot, at most 20 px wide (the Book shows them as icons in a 20 px slot): `kitPennon` (15 × 10),
+`kitSpurs` (15 × 9), `kitSurcoat` (14 × 11), `kitLance` (20 × 8), `kitSaddle` (17 × 12),
+`kitCoif` (13 × 12), `kitMittens` (15 × 9), `kitBridle` (15 × 11), `kitWhetstone` (13 × 7),
+`kitSeal` (12 × 13), `kitHorseshoe` (12 × 11), `kitHorn` (16 × 10). Unlike the errands' things
+they lie still and unseen until he is near (`HiddenItem`), with a glint. Story props are drawn per theme palette
 (like ground tiles), so a file replacement should be neutral or one per theme. Each has `w × h`,
 an anchor and a number of `variants`. To replace one, add
 `file: 'sprites/tree.png'` — a horizontal strip with the variants side by side.

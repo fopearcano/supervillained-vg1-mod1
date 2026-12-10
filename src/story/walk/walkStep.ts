@@ -5,6 +5,7 @@ export type { ExitLandmarkOrientation, ExitLandmarkStyle } from '../../core/asse
 import { spriteName, type SpriteKey } from '../../core/assets/manifest';
 import { unshakeable } from '../../systems/campaign/rules';
 import { type Effects } from '../../systems/campaign/model';
+import type { KitId } from '../../systems/campaign/kit';
 import { COMBAT, DIFFICULTY, STORY } from '../../config';
 import { Entity } from '../../entities/entity';
 import { Flames } from '../../entities/markers/flames';
@@ -20,6 +21,7 @@ import { call } from '../steps/control';
 import type { Autopilot } from '../pilot/autopilot';
 import type { Step, StepStatus } from '../engine/step';
 import { Combat, type FightDef } from './combat';
+import { Forage } from './forage';
 import { isOpen } from '../../systems/combat';
 import { clearWay, inLane, laneDir, laneSide, type Rush } from '../../systems/combat/cutOff';
 import { spareFor, tollAllowed } from '../../systems/combat/toll';
@@ -159,6 +161,14 @@ export interface WalkDef {
    * its name; `ring`: the goal ring there too. Null: the walk's own.
    */
   pointer?: (ctx: StoryScene, w: WalkState) => { at: Point; label: string | null; ring?: boolean } | null;
+  /**
+   * Treats on the stage and, in the dream, the bullies who come for them (story/walk/forage.ts):
+   * every walk lays them on its stage (the first walk there) unless this is false (7.3's ride; 8.4's
+   * errand, whose treats are its things). His digestion goes on in every walk.
+   */
+  forage?: boolean;
+  /** The piece of the knight's kit hidden on this walk's stage (a dream errand's: errand.ts). */
+  kit?: KitId;
 }
 
 const PICKUP_SPRITE: Record<Pickup['kind'], SpriteKey | null> = {
@@ -275,6 +285,8 @@ class WalkStep implements Step {
   private readonly trickReacts = new Map<Actor, boolean>();
   /** Autopilot: whether it saw each toll under way (decided once per toll, by skill). */
   private readonly tollReacts = new Map<Actor, boolean>();
+  /** The stage's treats, his digestion, the bullies at the treats, the kit (set in start). */
+  private forage: Forage | null = null;
 
   constructor(private readonly def: WalkDef) {
     this.combat = new Combat(def.fight ?? null);
@@ -338,6 +350,20 @@ class WalkStep implements Step {
       },
     };
     this.combat.start(ctx);
+    // The treats (laid by the stage's first walk), the kit piece; the bullies only in a free walk:
+    // nobody watching him or chasing him to catch him (a fight's foes are fought, the bully barked
+    // off), no nerve, no action of the scene's own on the buttons.
+    const d = this.def;
+    const free = !d.pace && !d.onAction && !d.onPerform && !d.caught && !d.noRun && !d.fire && !d.scramble && !d.thirst && d.survive === undefined;
+    const watched = [...ctx.actors.values()].some((a) => a.sight || (a.hostile && !a.foe));
+    this.forage = Forage.of(ctx);
+    this.forage?.begin(ctx, {
+      lay: d.forage !== false,
+      goal: this.goal,
+      things: this.pickups.map((e) => ({ x: e.gx, y: e.gy })),
+      kit: d.kit,
+      raiders: d.forage !== false && free && !watched && !ctx.player.mounted,
+    });
     this.combat.onKnockedDown = () => {
       this.reset(ctx, true);
       this.combat.reset(ctx);
@@ -383,7 +409,9 @@ class WalkStep implements Step {
 
   /** A bark or a swing happened (`did`): the walk's `onBlow`. */
   private blow(ctx: StoryScene, kind: 'bark' | 'sword', did: boolean): void {
-    if (did) this.def.onBlow?.(ctx, this.w, kind);
+    if (!did) return;
+    if (kind === 'bark') this.forage?.barked(ctx);
+    this.def.onBlow?.(ctx, this.w, kind);
   }
 
   /**
@@ -443,10 +471,15 @@ class WalkStep implements Step {
       if (d.detail) ctx.showcase.show(d.detail, d.label ?? '');
       const s = gridToScreen(e.gx, e.gy);
       ctx.particles.burst(s.x, s.y - 10, { count: 10, textures: ['sparkle', 'pixel'], colors: [0xffffff, 0xffe23a, 0x5ac8ff], speed: [30, 70], life: [0.4, 0.8], drag: 3 });
+      // A treat gathered as a thing (8.4) is eaten all the same: his digestion.
+      if (d.sprite === 'treat') this.forage?.ateThing(ctx);
       this.def.onPickup?.(ctx, d, w);
       if (this.def.counter) ctx.hud.setObjective(this.objectiveText());
       if (d.text) ctx.interrupt([card(d.label ?? '', d.text, { color: C.yellow, seconds: 3.2, dim: 0.35 })]);
     }
+
+    // The treats lying on the stage, the digestion (no squat while his nerve is held), the bully, the kit.
+    this.forage?.update(dt, ctx, !this.def.pace);
 
     for (const c of this.def.checkpoints ?? []) {
       const at = ctx.marker(c);
@@ -695,16 +728,30 @@ class WalkStep implements Step {
     // Space: the scene's own action, whatever mode the action button is in.
     if (hint?.act) pl.every(ctx, 'walk-act', 0.35, 'pee');
     const fight = this.combat.active ? this.pilotFight(ctx, pl) : { target: null, guard: false, dodge: null };
-    this.pilotMove(ctx, pl, hint, fight);
+    const forage = this.pilotForage(ctx, pl, hint, fight);
+    if (forage.bark) pl.every(ctx, 'forage-bark', STORY.PILOT.FORAGE.BARK_EVERY, 'bark');
+    this.pilotMove(ctx, pl, hint, fight, forage.target);
     // After the movement (which sets the override): the shield.
     if (fight.guard && ctx.game.input.override) ctx.game.input.override.guard = true;
   }
 
-  private pilotMove(ctx: StoryScene, pl: Autopilot, hint: PilotHint | null, fight: PilotFight): void {
+  /**
+   * Autopilot: the treats, the bully at them, the hiding place, a knight's scent (story/walk/forage.ts),
+   * only when nothing presses: no dodge, no target of the scene's or the fight's, no nerve to hold,
+   * nobody watching him or chasing him to catch him (the fight's foes it routes first: `fight.target`).
+   */
+  private pilotForage(ctx: StoryScene, pl: Autopilot, hint: PilotHint | null, fight: PilotFight): { target: Point | null; bark: boolean } {
+    const none = { target: null, bark: false };
+    if (!this.forage || this.def.pace || fight.dodge || fight.target || hint?.target || hint?.hold) return none;
+    for (const a of ctx.actors.values()) if (a.sight || (a.hostile && !a.foe)) return none;
+    return this.forage.pilotAdvice(ctx, pl);
+  }
+
+  private pilotMove(ctx: StoryScene, pl: Autopilot, hint: PilotHint | null, fight: PilotFight, forage: Point | null): void {
     const world = ctx.world!;
     const p = ctx.player;
-    // Out of a cut-off's lane first, then what the scene or the fight wants.
-    let target: Point | null = fight.dodge ?? hint?.target ?? fight.target;
+    // Out of a cut-off's lane first, then what the scene or the fight wants, then a treat on the way.
+    let target: Point | null = fight.dodge ?? hint?.target ?? fight.target ?? forage;
     if (!target && this.pickups.length) {
       let best = this.pickups[0]!;
       for (const e of this.pickups) if (Math.hypot(e.gx - p.gx, e.gy - p.gy) < Math.hypot(best.gx - p.gx, best.gy - p.gy)) best = e;
@@ -872,6 +919,7 @@ class WalkStep implements Step {
   }
 
   stop(ctx: StoryScene): void {
+    this.forage?.end(ctx);
     this.combat.stop(ctx);
     ctx.setControls(false);
     ctx.hud.setMode(null);

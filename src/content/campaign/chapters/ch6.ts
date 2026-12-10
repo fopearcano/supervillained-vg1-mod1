@@ -11,6 +11,7 @@ import { CHAPTER_TITLES } from '../titles';
 import type { ChapterDef } from '../types';
 import { followLeader } from './helpers';
 import { errand, type ErrandDef } from './errand';
+import { JACK_AT_THE_TREATS, WATSON_AT_THE_TREATS } from './raiders';
 
 /** Where the marquis's guest is talked about next (6.2): the cook, the tents, the council tent. */
 const NAME_TRAIL: Array<{ at: string | Point; text: string }> = [
@@ -28,6 +29,7 @@ export const RATIONS_ERRAND: ErrandDef = {
   objective: 'BRING IN BREAD, WATER AND FIREWOOD',
   counter: 'SUPPLIES',
   seed: 61,
+  kit: 'whetstone',
   things: [
     // Bread from the stores on the quay and from the bakers by the south road.
     { sprite: 'loaf', label: 'A LOAF', count: 8, area: { x: 7, y: 12, w: 16, h: 43 } },
@@ -62,6 +64,8 @@ export const CH6: ChapterDef = {
   cast: 'CONFUSIONE AS ALEAUME; JACK AT THE DICE; WATSON, A SAILOR OF THE FLEET; SBRIMBRULON AS PIERRE; THE YOUNG ALEXIOS; BAGNASKIZ AS THE MARSHAL',
   theme: 'winter',
   music: 'level6',
+  // The bullies in costume at the treats, in turn (story/walk/forage.ts).
+  raiders: [WATSON_AT_THE_TREATS, JACK_AT_THE_TREATS],
   professor: {
     text: 'A PRINCE PROMISED TWO HUNDRED THOUSAND MARKS HE DID NOT HAVE, AND A HOST THAT COULD NOT PAY FOR ITS SHIPS WANTED VERY MUCH TO BELIEVE HIM. YOU WOULD HAVE TOO.',
   },
@@ -219,6 +223,7 @@ export const CH6: ChapterDef = {
           objective: 'FILL THE SHIPS: WATER AND BISCUIT',
           counter: 'STORES',
           seed: 63,
+          kit: 'seal',
           things: [
             // Biscuit from the ovens in the town and the camp under it; water at the springs by the hills.
             { sprite: 'biscuit', label: "A SHIP'S BISCUIT", count: 12, area: { x: 6, y: 1, w: 30, h: 20 } },

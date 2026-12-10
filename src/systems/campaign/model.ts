@@ -13,6 +13,8 @@
  *  - Standing: what the camp and its leaders think of him (dissent costs standing, not the level).
  */
 import type { Band } from './band';
+import type { Belly } from './belly';
+import type { Kit } from './kit';
 
 export type MeterKey = 'sentiment' | 'supervillained' | 'grace' | 'standing';
 
@@ -70,6 +72,16 @@ export interface CampaignState {
    * meters. Added inside version 3 (older saves open with an empty band); a replay keeps them.
    */
   band: Band;
+  /**
+   * The knight's kit (systems/campaign/kit.ts): pieces found by the nose on the dream errands'
+   * stages, optional like the band's finds. Added inside version 3 (older saves open with none).
+   */
+  kit: Kit;
+  /**
+   * The treats eaten in the story's walks, the poops and the digestion carried from scene to scene
+   * (systems/campaign/belly.ts). Added inside version 3 (older saves open with an empty belly).
+   */
+  belly: Belly;
   abilities: Ability[];
   coins: number;
   /** Seconds played (story scenes and the Green Zone walk; replays not counted). */

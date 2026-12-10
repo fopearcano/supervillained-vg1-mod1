@@ -641,6 +641,172 @@ export function drawSpecial(kind: string, variant: number): PixelBuffer {
       pb.set(14, 3, rgba('#e8c890'));
       return outline(pb, '#2a1808');
     }
+    // The knight's kit (systems/campaign/kit.ts): twelve pieces of harness, one hidden on each
+    // dream errand's stage, lying where they were left (story/walk/forage.ts).
+    case 'kitPennon': {
+      // A pennon (2.2): a short shaft and a swallow-tailed red and yellow flag.
+      const pb = new PixelBuffer(15, 10);
+      pb.line(1, 8, 13, 6, rgba('#7a4a24'));
+      pb.line(1, 7, 13, 5, rgba('#9a6234'));
+      const R = rgba('#c82828');
+      for (let y = 1; y <= 5; y++) for (let x = 8; x <= 13; x++) if (!(y === 3 && x >= 12)) pb.set(x, y, R);
+      pb.rect(8, 1, 6, 1, rgba('#f0d060'));
+      pb.set(8, 5, rgba('#8a1818'));
+      pb.set(13, 6, rgba('#c8d0dc'));
+      return outline(pb, '#2a1008');
+    }
+    case 'kitSpurs': {
+      // Gilt spurs (2.3): two heel bands, each with its spiked rowel behind.
+      const pb = new PixelBuffer(15, 9);
+      const G = rgba('#e8c040');
+      const Gd = rgba('#a07818');
+      for (const ox of [1, 8]) {
+        pb.line(ox, 2, ox + 2, 6, G);
+        pb.line(ox + 2, 6, ox + 5, 6, G);
+        pb.line(ox + 5, 6, ox + 5, 2, Gd);
+        pb.set(ox + 3, 7, Gd);
+        pb.set(ox + 3, 8, G);
+        pb.set(ox + 2, 8, Gd);
+        pb.set(ox + 4, 8, Gd);
+      }
+      pb.set(2, 3, rgba('#fff4b0'));
+      return outline(pb, '#3a2808');
+    }
+    case 'kitSurcoat': {
+      // A surcoat (3.2), folded on the ground: white cloth, a red cross, a darker fold.
+      const pb = new PixelBuffer(14, 11);
+      pb.rect(1, 2, 12, 8, rgba('#e8e4d8'));
+      pb.rect(1, 2, 12, 1, rgba('#f8f6f0'));
+      pb.rect(1, 6, 12, 1, rgba('#b8b4a8'));
+      pb.rect(6, 2, 2, 8, rgba('#c82828'));
+      pb.rect(3, 4, 8, 1, rgba('#c82828'));
+      pb.set(12, 9, rgba('#b8b4a8'));
+      return outline(pb, '#3a3428');
+    }
+    case 'kitLance': {
+      // A lance (3.4): ten feet of ash with an iron point, lying across the ground.
+      // 20 px long: the Wonders Book's icons are at most 20 wide.
+      const pb = new PixelBuffer(20, 8);
+      pb.line(1, 6, 15, 2, rgba('#b88a50'));
+      pb.line(1, 7, 15, 3, rgba('#8a5e30'));
+      pb.rect(4, 5, 2, 2, rgba('#5a3a1c'));
+      pb.line(16, 1, 18, 1, rgba('#c8d0dc'));
+      pb.line(16, 2, 17, 2, rgba('#9aa4b4'));
+      pb.set(18, 0, rgba('#e8eef6'));
+      return outline(pb, '#1a1410');
+    }
+    case 'kitSaddle': {
+      // A war saddle (4.1): high in front and high behind, a girth hanging.
+      const pb = new PixelBuffer(17, 12);
+      const L = rgba('#8a4a24');
+      const Ld = rgba('#5e3016');
+      pb.ellipse(8, 7, 6, 2, L);
+      pb.rect(2, 2, 3, 6, L);
+      pb.rect(12, 3, 3, 5, L);
+      pb.rect(2, 2, 3, 1, rgba('#b06a38'));
+      pb.rect(12, 3, 3, 1, rgba('#b06a38'));
+      pb.rect(4, 8, 9, 1, Ld);
+      pb.line(8, 9, 9, 11, Ld);
+      pb.set(10, 11, rgba('#c8d0dc'));
+      return outline(pb, '#2a1408');
+    }
+    case 'kitCoif': {
+      // A mail coif (4.3): a hood of rings, the face opening dark.
+      const pb = new PixelBuffer(13, 12);
+      const M = rgba('#9aa4b4');
+      const Md = rgba('#6a7484');
+      pb.ellipse(6, 5, 5, 4.5, M);
+      pb.rect(1, 5, 11, 5, M);
+      for (let y = 1; y < 10; y++) for (let x = 1; x < 12; x++) if ((x + y) % 2 === 0 && pb.get(x, y)) pb.set(x, y, Md);
+      pb.ellipse(6, 6, 2.5, 2.5, rgba('#2a2a34'));
+      pb.set(4, 2, rgba('#d8e0ec'));
+      return outline(pb, '#1a1c24');
+    }
+    case 'kitMittens': {
+      // Mail mittens (5.2): two hands of rings with leather cuffs.
+      const pb = new PixelBuffer(15, 9);
+      const M = rgba('#9aa4b4');
+      const Md = rgba('#6a7484');
+      for (const ox of [1, 8]) {
+        pb.ellipse(ox + 3, 3, 2.5, 2, M);
+        pb.rect(ox + 1, 3, 5, 3, M);
+        pb.set(ox, 4, M);
+        pb.rect(ox + 1, 6, 5, 2, rgba('#7a4a24'));
+        pb.set(ox + 2, 3, Md);
+        pb.set(ox + 4, 4, Md);
+      }
+      return outline(pb, '#1a1c24');
+    }
+    case 'kitBridle': {
+      // A bridle (5.3): leather straps in a loop, the iron bit and its rings.
+      const pb = new PixelBuffer(15, 11);
+      const L = rgba('#7a4a24');
+      pb.line(3, 2, 11, 2, L);
+      pb.line(2, 3, 2, 7, L);
+      pb.line(12, 3, 12, 7, L);
+      pb.line(3, 1, 7, 5, rgba('#9a6234'));
+      pb.line(11, 1, 7, 5, rgba('#9a6234'));
+      const I = rgba('#9aa4b4');
+      pb.rect(3, 8, 9, 1, I);
+      pb.set(2, 8, rgba('#c8d0dc'));
+      pb.set(12, 8, rgba('#c8d0dc'));
+      pb.set(1, 9, I);
+      pb.set(13, 9, I);
+      return outline(pb, '#2a1808');
+    }
+    case 'kitWhetstone': {
+      // A whetstone (6.1): a grey bar of stone, worn smooth in the middle.
+      const pb = new PixelBuffer(13, 7);
+      pb.ellipse(6, 3, 5, 2, rgba('#8a8a90'));
+      pb.rect(2, 3, 9, 1, rgba('#a8a8b0'));
+      pb.rect(5, 2, 3, 1, rgba('#c8c8d0'));
+      pb.set(10, 4, rgba('#6a6a70'));
+      return outline(pb, '#1a1a20');
+    }
+    case 'kitSeal': {
+      // A knight's seal (6.3): red wax on a string, a little horseman pressed in it.
+      const pb = new PixelBuffer(12, 13);
+      pb.line(6, 0, 6, 3, rgba('#d8c8a0'));
+      pb.disc(6, 8, 4, rgba('#b82020'));
+      pb.disc(6, 8, 3, rgba('#d83a30'));
+      const D = rgba('#8a1414');
+      pb.rect(4, 8, 4, 1, D);
+      pb.set(6, 6, D);
+      pb.set(6, 7, D);
+      pb.set(4, 9, D);
+      pb.set(7, 9, D);
+      pb.set(8, 6, rgba('#f08a80'));
+      return outline(pb, '#3a0808');
+    }
+    case 'kitHorseshoe': {
+      // A horseshoe (7.9): iron, still warm from the fire, its nail holes.
+      const pb = new PixelBuffer(12, 11);
+      const I = rgba('#7a7a84');
+      pb.ellipse(6, 5, 4.5, 4, I);
+      // The inside of the U cut out (0: clear).
+      pb.ellipse(6, 6, 2.5, 3, 0);
+      pb.rect(4, 6, 4, 4, 0);
+      for (const [x, y] of [[2, 4], [3, 7], [9, 4], [8, 7]] as const) pb.set(x, y, rgba('#3a3a40'));
+      pb.set(3, 2, rgba('#ff8a40'));
+      pb.set(8, 2, rgba('#ffb060'));
+      return outline(pb, '#1a1a20');
+    }
+    case 'kitHorn': {
+      // A horn (8.1): a curved ox horn bound in brass, its strap trailing.
+      const pb = new PixelBuffer(16, 10);
+      const H = rgba('#e8dcc0');
+      const Hd = rgba('#b8a888');
+      for (let x = 2; x <= 13; x++) {
+        const y = Math.round(6 - Math.sin(((x - 2) / 11) * Math.PI) * 3);
+        const r = 1 + Math.round((x - 2) / 6);
+        pb.rect(x, y - r + 1, 1, r, x < 6 ? Hd : H);
+      }
+      pb.rect(6, 2, 1, 3, rgba('#e8c040'));
+      pb.rect(11, 2, 1, 4, rgba('#e8c040'));
+      pb.line(6, 6, 11, 8, rgba('#7a4a24'));
+      pb.set(1, 6, rgba('#5a3a1c'));
+      return outline(pb, '#2a1a08');
+    }
     case 'sack': {
       // A looter's sack (7.9): coarse cloth, bulging, its neck tied with a cord, a gold glint.
       const pb = new PixelBuffer(12, 12);

@@ -10,6 +10,7 @@ import { CHAPTER_TITLES } from '../titles';
 import type { ChapterDef } from '../types';
 import { distTo, followLeader, lullWalk, patrol } from './helpers';
 import { errand, type ErrandDef } from './errand';
+import { JACK_AT_THE_TREATS, WATSON_AT_THE_TREATS } from './raiders';
 
 const tents = (markers: string[], who: string, amount: (k: number) => string): Pickup[] => markers.map((m, k) => ({ at: m, kind: 'coin', label: `${who}: ${amount(k)}` }));
 
@@ -24,6 +25,7 @@ export const FARES_ERRAND: ErrandDef = {
   objective: 'ROUND ONE: EVERY PILGRIM ON THE ISLAND PAYS HIS FARE',
   counter: 'FARES',
   seed: 32,
+  kit: 'surcoat',
   things: [
     { sprite: 'coin', kind: 'coin', label: 'A PILGRIM: WHAT HE HAS', count: 14 },
     { sprite: 'coin', kind: 'coin', label: 'A SQUIRE: HALF HIS WAGES', count: 8 },
@@ -57,6 +59,8 @@ export const CH3: ChapterDef = {
   cast: "SBRIMBRULON AS PIERRE D'AMIENS; BAGNASKIZ AS THE MARSHAL, VILLEHARDOUIN; AN OLD, BLIND, VERY SHREWD DOG AS THE DOGE, ENRICO DANDOLO",
   theme: 'venice',
   music: 'level3',
+  // The bullies in costume at the treats, in turn (story/walk/forage.ts).
+  raiders: [JACK_AT_THE_TREATS, WATSON_AT_THE_TREATS],
   professor: {
     text: 'THIRTY-FOUR THOUSAND STILL OWED, SAYS THE MARSHAL. THIRTY-SIX, SAYS CLARI. TWO THOUSAND MARKS APART, AND BOTH OF THEM WERE COUNTING. ON THE ISLAND THE NUMBER THAT MATTERED WAS HOW MUCH BREAD CAME OVER.',
   },
@@ -277,6 +281,7 @@ export const CH3: ChapterDef = {
             objective: "BRING THE BOATS' FOOD FOR PIERRE'S MEN",
             counter: 'FOOD',
             seed: 34,
+            kit: 'lance',
             things: [
               // Ship's biscuit by the boats; bread and water from the stalls and the storehouses.
               { sprite: 'biscuit', label: "SHIP'S BISCUIT", count: 8, area: { x: 1, y: 2, w: 11, h: 36 } },

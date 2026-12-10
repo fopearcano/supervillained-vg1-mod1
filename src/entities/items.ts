@@ -1,18 +1,22 @@
 import { Sprite } from 'pixi.js';
 import { textures } from '../core/assets';
-import { spriteName } from '../core/assets/manifest';
-import { POOP, TREAT } from '../config';
+import { spriteName, type SpriteKey } from '../core/assets/manifest';
+import { POOP, STORY, TREAT } from '../config';
 import type { PoopSurface } from '../systems/world/tiles';
 import type { GameMap } from '../systems/world/map';
 import { Entity } from './entity';
 
-/** A bone floating above the ground. */
+/**
+ * A bone floating above the ground. `phase`: where its bob starts (s); the story's treats give
+ * their own, drawn with their stage's seed (story/walk/forage.ts), the Green Zone's a random one.
+ */
 export class Treat extends Entity {
-  private t = Math.random() * 6;
+  private t: number;
   readonly sprite: Sprite;
 
-  constructor(gx: number, gy: number) {
+  constructor(gx: number, gy: number, phase = Math.random() * 6) {
     super();
+    this.t = phase;
     const shadow = new Sprite(textures.get(spriteName('shadowSmall')));
     this.sprite = new Sprite(textures.get(spriteName('treat')));
     this.addChild(shadow, this.sprite);
@@ -75,5 +79,43 @@ export class PoopPile extends Entity {
       map.stampDirt(this.gx, this.gy, this.radius, this.strength);
     }
     return true;
+  }
+}
+
+/**
+ * A thing lying hidden on the ground (a piece of the knight's kit: story/walk/forage.ts): unseen
+ * until he is near (`reveal`), then fading in over STORY.KIT.FADE s, with a glint now and then.
+ * Not solid; it lies still.
+ */
+export class HiddenItem extends Entity {
+  readonly sprite: Sprite;
+  private readonly shadow: Sprite;
+  private t = 0;
+  /** How much of it shows (0 to 1). */
+  private shown = 0;
+  /** He is near enough to see it. */
+  reveal = false;
+
+  constructor(key: SpriteKey, gx: number, gy: number) {
+    super();
+    this.shadow = new Sprite(textures.get(spriteName('shadowSmall')));
+    this.sprite = new Sprite(textures.get(spriteName(key)));
+    this.addChild(this.shadow, this.sprite);
+    this.setPosition(gx, gy);
+    this.depthBias = -0.2;
+    this.cullBox = { x: -12, y: -14, w: 24, h: 16 };
+    // Hidden by its sprites: the world's culling owns `visible`.
+    this.sprite.visible = this.shadow.visible = false;
+  }
+
+  override update(dt: number): void {
+    this.t += dt;
+    const step = dt / STORY.KIT.FADE;
+    this.shown = Math.max(0, Math.min(1, this.shown + (this.reveal ? step : -step)));
+    this.sprite.visible = this.shadow.visible = this.shown > 0;
+    this.sprite.alpha = this.shown;
+    this.shadow.alpha = this.shown * 0.8;
+    // A glint: a moment brighter every GLINT s.
+    this.sprite.tint = this.t % STORY.KIT.GLINT < 0.12 ? 0xffffe0 : 0xffffff;
   }
 }

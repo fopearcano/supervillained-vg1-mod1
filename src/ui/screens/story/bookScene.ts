@@ -4,14 +4,15 @@ import { textures } from '../../../core/assets';
 import { type SpriteKey, spriteName } from '../../../core/assets/manifest';
 import { PixelText } from '../../../core/render/text/pixelText';
 import type { Scene } from '../../../core/scene/scene';
+import { KIT_PIECES } from '../../../systems/campaign/kit';
 import type { CampaignState } from '../../../systems/campaign/model';
 import { BandPage, PaperButton } from '../../story/band/bandPage';
 import { C } from '../../widgets/retro';
 import { Container, Graphics, Sprite } from 'pixi.js';
 
 /**
- * The Wonders Book: meters, values, marvels, things brought home, remembered lines, and last the
- * One-Dog Band's page (ui/story/band/bandPage.ts: its own taps and keys; BAND > jumps to it).
+ * The Wonders Book: meters, values, marvels, things brought home, the knight's lessons and kit, the
+ * treats, remembered lines, and last the One-Dog Band's page (ui/story/band/bandPage.ts: its own taps and keys; BAND > jumps to it).
  */
 interface BookRow {
   text: string;
@@ -74,6 +75,17 @@ export class BookScene implements Scene {
     section('MARVELS SEEN', s.book.marvels, 'sparkle');
     section('VALUES LEARNED', s.book.values, 'cross');
     section("THE KNIGHT'S LESSONS", s.book.shards, 'shard');
+    // The knight's kit (systems/campaign/kit.ts): each piece found, drawn, with its line.
+    rows.push({ text: `THE KNIGHT'S KIT ${s.kit.found.length}/${KIT_PIECES.length}`, head: true });
+    if (!s.kit.found.length) rows.push({ text: 'NONE YET. A DOG FINDS THINGS BY THE NOSE, OFF THE PATH' });
+    for (const k of KIT_PIECES) if (s.kit.found.includes(k.id)) rows.push({ text: `${k.name}. ${k.line}`, icon: k.sprite });
+    rows.push({ text: '' });
+    // What the treats came to (systems/campaign/belly.ts).
+    rows.push({ text: 'TREATS', head: true });
+    rows.push({ text: `EATEN ${s.belly.treats}`, icon: 'treat' });
+    rows.push({ text: `POOPS ${s.belly.poops}`, icon: 'poop' });
+    rows.push({ text: `BULLIES BARKED OFF THEM ${s.belly.shooed}`, icon: 'barkIcon' });
+    rows.push({ text: '' });
     section('REMEMBERED (IT MADE NO SENSE)', s.book.remembered, 'thought', 'NOTHING YET', (v) => `"${v.toUpperCase()}"`);
     this.rows = rows;
   }

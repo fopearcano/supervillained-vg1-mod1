@@ -316,6 +316,8 @@
   "DIGESTION": 3.5,
   "SCORE": 50,
   "PICKUP_RADIUS": 0.55,
+  "EAT_TIME": 0.3,
+  "EAT_BUMP": 0.22,
   "ROUTE_END_GAP": 2.5,
   "GROUPS": [
    {
@@ -384,6 +386,8 @@
   "MAX": 100,
   "WARNING_TIME": 3,
   "SQUAT_TIME": 0.8,
+  "BEHIND": 0.15,
+  "SQUAT_BUMP": -0.25,
   "HIDE_SEARCH": 10,
   "HIDE_PULSE": 0.45,
   "HIDE_RADIUS": 1.1,
@@ -863,6 +867,39 @@
    "FLEE_SPEED": 4.2,
    "COURAGE": 5
   },
+  "FORAGE": {
+   "DENSITY": 0.047,
+   "MAX": 160,
+   "PICKUP_CLEAR": 1.2
+  },
+  "RAIDER": {
+   "AFTER": 10,
+   "AGAIN": 25,
+   "SPAWN": [
+    9,
+    13
+   ],
+   "SPEED": 1.9,
+   "REACH": 0.45,
+   "EAT_TIME": 0.6,
+   "STUCK": 1.5,
+   "JEER_EVERY": 3,
+   "BARKS": 2,
+   "BARK_RADIUS": 3,
+   "FLEE_SPEED": 4,
+   "FLEE_TIME": 2.5,
+   "MIN_TREATS": 6
+  },
+  "KIT": {
+   "FAR_SHARE": 0.15,
+   "CLEAR": 2,
+   "SCENT": 7,
+   "SHOW": 2.6,
+   "RADIUS": 0.7,
+   "WISP_EVERY": 0.35,
+   "FADE": 0.4,
+   "GLINT": 1.6
+  },
   "WEEP_HIT": 1,
   "COST": {
    "SPEAK_UP": 10,
@@ -920,6 +957,13 @@
     "HOSTILE_COST": 25,
     "SEEN": 40,
     "NEAR_FIRE": 6
+   },
+   "FORAGE": {
+    "TREAT_REACH": 2.2,
+    "KIT_FOLLOW": 0.75,
+    "GIVE_UP": 12,
+    "BARK_REACH": 2.6,
+    "BARK_EVERY": 0.5
    }
   }
  },

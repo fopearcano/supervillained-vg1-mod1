@@ -260,7 +260,7 @@ export class SackRace {
           this.props.delete(k);
           this.before = carrying(ctx);
           this.saved = { speed: ctx.player.speedMul, noRun: ctx.player.noRun };
-          setCarried(ctx, 'A SACK');
+          setCarried(ctx, 'A SACK', true);
           ctx.player.speedMul = this.saved.speed * STORY.SACKS.CARRY_SPEED;
           ctx.player.noRun = true;
           audio.play('treat');

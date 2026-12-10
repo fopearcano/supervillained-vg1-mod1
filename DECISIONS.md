@@ -3128,3 +3128,68 @@ below. The owner asked for the structural fix.
     picked the expected choice; the old list took none of the first two.
 - **Not changed:** the word games' `ButtonPicker` (`story/minigames/words.ts`) still takes a tap
   inside a button only. The mini-games are deferred by the owner (`BACKLOG.md`, Deferred 2).
+
+## Treats everywhere, the bullies at the treats and the knight's kit (the owner)
+
+The owner asked for the level maps to have treats everywhere ("treats stay the collectible in the
+dream too, a dog dreaming of food, with the same digestion and poop rules as the Green Zone; the
+cast's bullies in costume are the ones to bark at") and for exploration ("the dog going around
+like dogs do: collectibles, to become a knight, to find during gameplay"), kept in the code's
+structure. `docs/STORY.md`, Systems, says what a player meets; here is how and why.
+
+- **Where it lives.** The pure rules are in `systems/`: the stage's seed, how many treats, where
+  a kit piece hides and which treat a bully goes for (`systems/story/forage.ts`), the kit and the
+  belly in the save (`systems/campaign/kit.ts`, `belly.ts`). The walk's glue is one layer,
+  `story/walk/forage.ts` (`Forage`), one per stage of a scene (a WeakMap on the scene, made again
+  when the stage changes): no engine change. `WalkStep` drives it from `start`, `update`, `blow`
+  (a bark), `pilot` and `stop`, as it drives the fight. Which bullies come is level data
+  (`ChapterDef.raiders`, `content/campaign/chapters/raiders.ts`); which errand hides which piece is
+  `ErrandDef.kit`. Treat and poop effects shared with the Green Zone moved to
+  `entities/effects/forageFx.ts`; the drawing of the kit pieces is code (ASSETS.md).
+- **The Green Zone's own rules, reused, not copied.** The treats are laid by the Green Zone's
+  placement (`placeTreats`), which now takes an optional route: where the ground is reached from
+  and which points stay clear (the park's default, the map's start and exit, is unchanged:
+  `tests/fixtures/greenZoneTreats.json` holds). Eating is `Rules.checkTreats` without hunger or
+  score (the eat clip, the hop: `TREAT.EAT_TIME`, `EAT_BUMP`, moved from literals into config),
+  the digestion is `Digestion` itself, and the poop is `Rules.doPoop` (the pile `poopOffset`
+  behind him, `DIGESTION.BEHIND`, `SQUAT_BUMP`, also moved into config), with the bubble and the
+  hiding rings of the park. The Green Zone's own captures are unchanged.
+- **What is not carried over, on purpose.** Hunger (the story has no lives to lose: a dog
+  starving out of a scene would be a new way to fail it), pee and the cleaning of stains, the
+  zone's health and the score. A pile stays where it fell, its stain spreading as in the park.
+- **Not pickups.** Treats and kit pieces never enter a walk's `pickups`: the quota (`need`), the
+  goal pointer, Watson's trick, Bagnaskiz's toll and the smoke's toll checks would all count them,
+  and the autopilot would chase every one before the goal. The step order of every scene is
+  unchanged (no new steps: `docs/SCRIPT-CONTRACT.md`).
+- **Laid from where the stage's first walk starts**, with a seed from the scene and the stage:
+  the same scene, the same treats. That place is set by the script (nothing moves him before a
+  walk), so real players and the playtest see the same layout. 8.4's errand gathers treats as its
+  things already: they now feed the digestion, and nothing more is laid there; 7.3's ride lays
+  none (on horseback he could not eat them).
+- **The belly goes on between scenes** (`CampaignState.belly.digestion`), and counts treats,
+  poops and bullies barked off for the Book. Like everything a scene does it is saved with the
+  attempt. Added inside save version 3 with defaults, as the band was: no new version
+  (`loadCampaign` cleans it, `cleanBelly`, `cleanKit`).
+- **The bullies** are the lawn's bully pug's job in the dream. One at a time, ten seconds into a
+  free walk, from 9 to 13 tiles off; he goes for the nearest treat he can walk to in a straight
+  line (scripted characters do not find their way round things), eats it, and jeers; two barks
+  within 3 tiles send him back where he came from (`STORY.RAIDER`). He is a scene actor
+  (`ctx.addActor`, so his costume's atlas is loaded), never `hostile` (a hostile touching him is
+  "caught" in some walks) and never a fight's foe, so no heart, no ROUTED count. Not in walks with
+  sight cones or chasers, a nerve, `noRun`, fire, a scramble, thirst, a stand (`survive`), an
+  action of the scene's own or a band spot (a bark there plays the scene's thing), and never a
+  bully whose figure is already on the stage (Jack cutting across in the same errand). Bagnaskiz
+  comes only in the Emperor's face: the marshal's figure has no eat clip.
+- **The kit.** One piece per dream errand (twelve, 2.2 to 8.1). It hides among the farthest 15 %
+  of the ground reachable from where the errand starts, beside the most cover there (a wall, a
+  thing), clear of the errand's things, drawn by the stage's seed: off the beaten track, where a
+  dog nosing about goes and the errand does not take him. Unseen until he is near, it gives a
+  scent within 7 tiles. Merged on a replay as the band's finds are (`mergeKit` in
+  `StoryFlow.finishSub`). The 2.3 arms are left as they were: they are the scene's, not a find.
+- **The autopilot** eats a treat within 2.2 tiles in a straight line, goes to the hiding place in
+  a warning, barks at a bully within 2.6 tiles, and follows a knight's scent (decided once a piece
+  by a hash of the pilot's seed and skill, so the fights' dice are untouched; given up after 12 s)
+  only when nothing presses: no dodge, no target of the scene's or the fight's (it routs the foes
+  first), no nerve to hold, nobody watching it. The playtest report gains a Forage column and a
+  Foraging line. The playtest, save and story pixel locks change with it (re-recorded,
+  `docs/baselines/README.md`).

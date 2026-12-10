@@ -11,6 +11,7 @@ import { CHAPTER_TITLES } from '../titles';
 import type { ChapterDef } from '../types';
 import { bark, followLeader, lullWalk } from './helpers';
 import { errand, type ErrandDef } from './errand';
+import { JACK_AT_THE_TREATS } from './raiders';
 
 /**
  * 2.2's errand: the alms in the mud of the tourney field, the cutpurses, and Bagnaskiz
@@ -20,6 +21,7 @@ export const ALMS_ERRAND: ErrandDef = {
   objective: 'PICK UP THE ALMS BEFORE THE CUTPURSES DO',
   counter: 'COINS',
   seed: 22,
+  kit: 'pennon',
   things: [{ sprite: 'coin', kind: 'coin', label: 'A DENIER', count: 18 }],
   need: 16,
   foes: [
@@ -52,6 +54,8 @@ export const CH2: ChapterDef = {
   cast: "CONFUSIONE AS ALEAUME, A CLERK; SBRIMBRULON AS PIERRE D'AMIENS, HIS LORD; BAGNASKIZ AS THE MARSHAL, GEOFFROI DE VILLEHARDOUIN; FULK OF NEUILLY",
   theme: 'jerusalem',
   music: 'level2',
+  // The bullies in costume at the treats, in turn (story/walk/forage.ts).
+  raiders: [JACK_AT_THE_TREATS],
   professor: {
     text: 'VILLEHARDOUIN WAS ONE OF THE SIX ENVOYS WHO SIGNED FOR THE SHIPS. CLARI WAS IN THE CROWD THAT WOULD HAVE TO PAY FOR THEM. READ THEM SIDE BY SIDE, YOU UNDERSTAND, AND YOU CAN HEAR A DOOR CLOSING.',
   },
@@ -306,6 +310,7 @@ export const CH2: ChapterDef = {
           objective: "BRING BREAD AND WATER FOR PIERRE'S MEN",
           counter: 'FOOD',
           seed: 23,
+          kit: 'spurs',
           things: [
             { sprite: 'loaf', label: 'A LOAF', count: 30 },
             // Water skins by the stream.

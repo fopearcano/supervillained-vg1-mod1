@@ -174,7 +174,7 @@ export function bandSpot(def: BandSpotDef): BandSpot {
  */
 export function bandWalk(
   spot: BandSpot,
-  def: Pick<WalkDef, 'objective' | 'goal' | 'noRun' | 'speed'> & { action?: string; onUpdate?: WalkDef['onUpdate'] },
+  def: Pick<WalkDef, 'objective' | 'goal' | 'noRun' | 'speed' | 'forage'> & { action?: string; onUpdate?: WalkDef['onUpdate'] },
 ): Step {
   const action = def.action ?? 'LOOK';
   return walk({
@@ -182,6 +182,7 @@ export function bandWalk(
     goal: def.goal,
     noRun: def.noRun,
     speed: def.speed,
+    forage: def.forage,
     action,
     onAction: action === 'BARK' ? undefined : (ctx) => ctx.say('...', { x: ctx.player.gx, y: ctx.player.gy }),
     onPerform: spot.onPerform,

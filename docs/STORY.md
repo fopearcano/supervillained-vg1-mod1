@@ -156,6 +156,49 @@ strangled January 1204) and Alexios V Mourtzouphlos (who takes the throne in 120
   water on the road, the crowd's alms...) and foes to bark off or fight (cutpurses, Jack's lads,
   farm dogs...), like the treats and the bully of the Green Zone. Knocked down in an errand, he
   gets up where he fell, and the foes he routed stay routed (`content/campaign/chapters/errand.ts`).
+- **Treats** (adaptation; the owner's design: treats stay the collectible in the dream too, a dog
+  dreaming of food): every stage a walk runs on has the Green Zone's bones, laid as the park lays
+  them (in rows, arcs, circles, diamonds and S trails over all the ground he can reach, at the
+  park's density, 160 at most) by the stage's first walk, from where it starts, and never on a
+  walk's goal or its things. A bone eaten stays eaten for the walks after it on the same stage.
+  They are never a pickup: no quota, pointer, toll or trick counts them, and none on 7.3's ride
+  (he is on horseback) or in 8.4's errand (its treats are its things, and eaten all the same).
+  Eaten, they fill his **digestion** exactly as in the Green Zone (a poop every ~29 treats): the
+  thought bubble, the nearest bush or tall grass pulsing where a stage has some, the squat, the
+  pile and its stain; the meter goes on from scene to scene (as through a day). No hunger, no pee,
+  no score: the Green Zone's pee and its cleaning stay its own, and Watson's piles (his trick) stay
+  his. With a sack in his mouth (7.9) or on horseback he cannot eat, nor squat; in a walk that
+  holds his nerve (a pace) the warning waits. The Wonders Book counts the treats, the poops and
+  the bullies barked off them (`story/walk/forage.ts`, `systems/campaign/belly.ts`).
+- **The bullies at the treats** (adaptation; the owner's design: the cast's bullies in costume are
+  the ones to bark at, the lawn's bully pug's job in the dream): in the dream's levels (2–7) a
+  bully in the level's armour comes for the treats in a free walk (no sight cones, nobody chasing
+  him to catch him, no nerve to hold, no action of the scene's own, not on horseback), ten
+  seconds in: Jack (from level 2), Watson (from level 3), Bagnaskiz in the Emperor's face (level 7),
+  in turn, never one whose figure already stands on the stage (Jack cutting across, Watson's trick,
+  the toll). He comes in a few tiles off ("JACK IS AT YOUR TREATS: BARK!"), eats the nearest
+  bones he can walk to straight, jeering in his own voice ("TOO SLOW, LITTLE KNIGHT!",
+  "FINDERS KEEPERS, MAN.", "TRIBUTE, LITTLE DOG."), and two barks near him send him running
+  ("YELP!"); he is back later while treats are left. Never hostile, never a fight's foe: no
+  heart, no flag, meter or book line beyond the count of bullies barked off
+  (`content/campaign/chapters/raiders.ts`, `story/walk/forage.ts`).
+- **The knight's kit** (adaptation; the owner's design: collectibles to become a knight, found by
+  going round the stage as a dog does): twelve pieces of a knight's harness, one hidden on each
+  dream errand's stage, off the beaten track: among the farthest ground he can reach from where
+  the errand starts, beside a wall or a thing where it can be, clear of the errand's things. It
+  is unseen until he is near; within seven tiles its scent rises (a pale wisp; the first time he
+  sniffs, "A SCENT... SOMETHING OF A KNIGHT") and he can follow his nose to it. The pieces: a
+  **pennon** (2.2, the tourney field), **gilt spurs** (2.3, the farms), a **surcoat** (3.2, the
+  Lido camp), a **lance** (3.4, the landing), a **war saddle** (4.1, the quays), a **mail coif**
+  (4.3, deck to deck), **mail mittens** (5.2, below Zara's walls), a **bridle** (5.3, Zara's
+  streets), a **whetstone** (6.1, the winter camp), a **knight's seal** (6.3, Corfu), a
+  **horseshoe** (7.9, the burned quarter) and a hunting **horn** (8.1, the dream's last scraps).
+  Found, it is shown close up and kept on its own section of the Wonders Book, THE KNIGHT'S KIT
+  n/12, each piece drawn with its line. Like the band's finds, a piece is saved with the scene's
+  attempt, a replay adds only what is new, and nothing in the story depends on it: no meter,
+  marvel, flag or choice, and nothing physical comes back from the dream (it is in the Book, not
+  in the study). The 2.3 arms (sword, belt and shield, the `knight` mark) stay as they were
+  (`systems/campaign/kit.ts`, `story/walk/forage.ts`).
 - **Period words**: the dream's characters speak a few of the witnesses' own words (the holy
   voyage, *crucesignati*, pilgrims, *messire*, dromons and *uissiers*, *li rike homme* and *li
   povre chevalier*, Latins and barbarians, the year 6711, *merveille*…), taken from Barbero's

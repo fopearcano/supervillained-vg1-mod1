@@ -9,13 +9,12 @@ import { dirToGridVector, dirToScreenVector, gridToScreen, type Dir8 } from '../
 import type { CurvedGround } from '../../math/curve';
 import { BarkWaves } from '../../../entities/effects/barkWaves';
 import { DigestionBubble } from '../../../entities/effects/digestionBubble';
+import { poopFx, treatFx } from '../../../entities/effects/forageFx';
 import { HideMarker } from '../../../entities/effects/hideMarker';
 import { RingLayer } from '../../../entities/effects/ringLayer';
 import { C } from '../../../ui/widgets/retro';
 import { Particles } from '../../../entities/effects/particles';
 import { Popups } from '../../../entities/effects/popups';
-
-const GEO_COLORS = [0xff9a1f, 0xb040ff, 0x6ad8ff, 0xff4fa8, 0xffe23a];
 
 /** Bagnaskiz's band, in the colours their lines have in the story (ui/story/dialogueBox.ts speakers). */
 const BAND_COLOR: Record<string, string> = { bagnaskiz: C.orange, jack: '#ff8ab8', watson: '#d8d4c8' };
@@ -79,20 +78,8 @@ export class GameFx {
       return { x: s.x, y: s.y - lift, gy: s.y };
     };
 
-    events.on('treat', (e) => {
-      const p = at(e.x, e.y, 26);
-      // One bone at a time: a run of treats does not stack them over the dog and his bubble.
-      this.popups.icon('treat', p.x, p.y - 8, 3, FX.POPUP_TIME, -10, 'treat', p.gy);
-      this.particles.burst(p.x, p.y, {
-        count: 14,
-        textures: ['tri', 'cross', 'ring', 'pixel'],
-        colors: GEO_COLORS,
-        speed: [40, 90],
-        life: [0.5, 0.9],
-        drag: 3,
-        spread: 6,
-      });
-    });
+    // The bone and its confetti, the story's walks' too (entities/effects/forageFx.ts).
+    events.on('treat', (e) => treatFx(this.popups, this.particles, e.x, e.y));
     events.on('score', (e) => {
       // Above the big popup icons (bone, rainbow, poop).
       const p = at(e.x, e.y, 62);
@@ -100,21 +87,8 @@ export class GameFx {
       this.popups.text(label, p.x, p.y, { color: e.label ? C.yellow : C.cyan, glow: 'self', glowAlpha: 0.3 }, FX.SCORE_POPUP_TIME, -22, false, p.gy);
     });
     events.on('poop', (e) => {
-      const p = at(e.x, e.y, 30);
-      this.popups.icon('poop', p.x, p.y, 3, FX.POPUP_TIME, -8, undefined, p.gy);
-      const g = at(e.x, e.y);
-      this.particles.burst(g.x, g.y, {
-        count: 10,
-        textures: ['pixel'],
-        colors: [0x6e4a1c, 0x8f6a30, 0x4a2e0e],
-        speed: [20, 50],
-        life: [0.4, 0.7],
-        gravity: 120,
-        angle: [-Math.PI * 0.95, -Math.PI * 0.05],
-      });
+      poopFx(this.popups, this.particles, e.x, e.y, e.surface);
       this.camera.shake(FX.SHAKE_POOP);
-      const label = e.surface === 'low' ? 'HIDDEN!' : e.surface === 'heavy' ? 'ON THE PATH!' : null;
-      if (label) this.popups.text(label, p.x, p.y - 30, { color: e.surface === 'low' ? C.green : C.orange, glow: 'self' }, 1.2, -10, false, p.gy);
     });
     events.on('pee', (e) => {
       const p = at(e.x, e.y, 30);

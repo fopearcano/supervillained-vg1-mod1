@@ -50,6 +50,9 @@ export const TREAT = {
   DIGESTION: 3.5,
   SCORE: 50,
   PICKUP_RADIUS: 0.55,
+  /** Eating one: seconds of the eat clip (it does not stop him) and the hop it gives him. */
+  EAT_TIME: 0.3,
+  EAT_BUMP: 0.22,
   /** No treat within this distance (tiles) of the start or the exit, the two ends of the walk. */
   ROUTE_END_GAP: 2.5,
   /**
@@ -128,6 +131,9 @@ export const DIGESTION = {
   WARNING_TIME: 3,
   /** Seconds Zampanò squats (no control). */
   SQUAT_TIME: 0.8,
+  /** The pile lands this far (tiles, on each axis) behind him, and the squat gives this hop. */
+  BEHIND: 0.15,
+  SQUAT_BUMP: -0.25,
   /** During the warning, a ring pulses on the nearest bush or tall grass within this many tiles. */
   HIDE_SEARCH: 10,
   /** Seconds between two of those rings. */

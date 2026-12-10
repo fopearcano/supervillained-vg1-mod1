@@ -317,6 +317,47 @@ export const STORY = {
    * WOULD NOT DARE A THIRD!" (content/campaign/chapters/ch1.ts).
    */
   BULLIES: { GOMONA_BARKS: 3, MENOMALE_BARKS: 1, RANGE: 2.6, WANDER_SPEED: 1.1, FLEE_SPEED: 4.2, COURAGE: 5 },
+  /**
+   * Treats on the story's stages (story/walk/forage.ts), as in the Green Zone: the same bones laid
+   * in the same groups (systems/greenZone/placement.ts, TREAT), the same digestion (DIGESTION) and
+   * the same piles (POOP). A stage gets DENSITY treats per tile he can reach from where its first
+   * walk starts (the Green Zone's 160 over its 3379 tiles), at most MAX (fewer where the ground is
+   * narrow: the groups need room), none within PICKUP_CLEAR tiles of a thing a walk has him pick
+   * up or of its goal (nor within TREAT.ROUTE_END_GAP of where that walk starts).
+   */
+  FORAGE: { DENSITY: 0.047, MAX: 160, PICKUP_CLEAR: 1.2 },
+  /**
+   * In the dream the cast's bullies in costume go for the treats, as the lawn's bully did
+   * (story/walk/forage.ts): AFTER s into a walk one comes in SPAWN tiles away (between the two) and
+   * eats them, the nearest he can walk to straight (REACH: near enough to eat, EAT_TIME s each;
+   * STUCK s without getting nearer and he picks another), a jeer every JEER_EVERY. BARKS barks
+   * within BARK_RADIUS tiles send him running (FLEE_SPEED, FLEE_TIME s) and he is back AGAIN s
+   * later. None while fewer than MIN_TREATS are left on the stage.
+   */
+  RAIDER: {
+    AFTER: 10,
+    AGAIN: 25,
+    SPAWN: [9, 13],
+    SPEED: 1.9,
+    REACH: 0.45,
+    EAT_TIME: 0.6,
+    STUCK: 1.5,
+    JEER_EVERY: 3,
+    BARKS: 2,
+    BARK_RADIUS: 3,
+    FLEE_SPEED: 4,
+    FLEE_TIME: 2.5,
+    MIN_TREATS: 6,
+  },
+  /**
+   * The knight's kit (systems/campaign/kit.ts): one piece hidden on each dream errand's stage
+   * (story/walk/forage.ts, systems/story/forage.ts), far from where he starts (among the farthest
+   * FAR_SHARE of the ground he can reach, by steps), beside cover where it can be, at least CLEAR
+   * tiles from the errand's things and its goal. Its scent rises within SCENT tiles (a wisp every
+   * WISP_EVERY s), it shows within SHOW tiles (fading in over FADE s, a glint every GLINT s) and
+   * is his within RADIUS.
+   */
+  KIT: { FAR_SHARE: 0.15, CLEAR: 2, SCENT: 7, SHOW: 2.6, RADIUS: 0.7, WISP_EVERY: 0.35, FADE: 0.4, GLINT: 1.6 },
   /** Sentiment per correct weeping beat. */
   WEEP_HIT: 1,
   /**
@@ -377,5 +418,12 @@ export const STORY = {
     BRIDGE_HAUL: 0.16,
     /** Path costs: near a hostile, seen by a guard, next to fire. */
     DANGER: { HOSTILE_RADIUS: 2.2, HOSTILE_COST: 25, SEEN: 40, NEAR_FIRE: 6 },
+    /**
+     * The treats and the kit (story/walk/forage.ts), when the walk asks nothing more pressing: a
+     * treat within TREAT_REACH tiles is eaten on the way; a knight's scent is followed (decided once
+     * per piece) with the chance KIT_FOLLOW at full skill (half of it at none), for GIVE_UP s at
+     * most; a bully at the treats within BARK_REACH tiles is barked at, every BARK_EVERY s.
+     */
+    FORAGE: { TREAT_REACH: 2.2, KIT_FOLLOW: 0.75, GIVE_UP: 12, BARK_REACH: 2.6, BARK_EVERY: 0.5 },
   },
 } as const;

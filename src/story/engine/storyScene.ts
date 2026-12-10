@@ -505,6 +505,8 @@ export class StoryScene implements Scene {
       player: p ? { gx: +p.gx.toFixed(2), gy: +p.gy.toFixed(2) } : null,
       meters: { ...this.state.meters },
       band: { found: [...this.state.band.found], radiator: this.state.band.radiator },
+      belly: { ...this.state.belly },
+      kit: [...this.state.kit.found],
     };
   }
 }

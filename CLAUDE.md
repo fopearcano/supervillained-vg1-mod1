@@ -167,17 +167,20 @@ the mini-game controllers and `ButtonPicker` are plain classes holding a `root`.
   `headGearPose.ts`, `goalPointer.ts`: where the walk's goal pointer and name go; the siege of 7.3-7.9:
   `charge.ts` the ride level with Pierre (line, nerve, calls, the herd's pull), `flyingBridge.ts`
   the Bishop of Soissons' bridge (the sea's swing, the axe-man, the hold), `sackRace.ts` the sacks
-  running for the ships), `campaign/` (`model.ts` the campaign state, version 3; `rules.ts` meters,
+  running for the ships; `forage.ts`: the dream's treats, how many and the stage's seed, where a
+  kit piece hides (`kitHideout`), which treat a bully goes for), `campaign/` (`model.ts` the campaign state, version 3; `rules.ts` meters,
   costs, `fadeSentiment`, `graceTier`, the ending; `costumes.ts`; `progression.ts` the saved story
   at a glance for COUCH; `band.ts` the One-Dog Band: its instruments, finds, the radiator, `mergeBand`,
-  `finaleUnlocked`), `story/funkLoop.ts` (the band's funk loop, pure).
+  `finaleUnlocked`; `kit.ts` the knight's kit, twelve pieces found in the errands, `mergeKit`;
+  `belly.ts` the dream's digestion between scenes and the treats eaten), `story/funkLoop.ts` (the band's funk loop, pure).
 - `entities/` — `entity.ts` (`Entity extends Container`: grid position, interpolation, `cullBox`,
   `sync(alpha)`; `CharacterAnimator`), `zampano.ts`, `actor.ts` (scripted characters:
   idle/patrol/chase/flee/follow/wander/flail/goto/fly, sight cones, hostile contact; sits after 3 s
-  still; `playAction(anim, seconds?)`; mounted on a `steed.ts`, the war horses of 7.3), `prop.ts`, `items.ts`, `critters.ts`, `headGear.ts` (the
+  still; `playAction(anim, seconds?)`; mounted on a `steed.ts`, the war horses of 7.3), `prop.ts`, `items.ts` (treats, piles; `HiddenItem`: a kit piece, unseen until he is near),
+  `critters.ts`, `headGear.ts` (the
   bucket and the great helm), `carriedLabel.ts` (what he carries, over his head), `effects/`
   (particles, popups, the Green Zone's rings, bark waves, digestion bubble, magnet rings, exit
-  marker), `markers/` (the walks' sight cones, goal rings, flames, combat rings and marks).
+  marker; `forageFx.ts`: a treat eaten and a poop, shared by the Green Zone and the dream), `markers/` (the walks' sight cones, goal rings, flames, combat rings and marks).
 - `ui/` — `widgets/` (`menu.ts`, `menuButton.ts`, `pickList.ts`: a list of buttons picked by keys
   or taps, the menus' and the dialogue's choices, and `tapHit`, the tap rule they share (`INPUT.TAP_MARGIN`),
   `overlay.ts` the overlay scene base, `paperCard.ts`, `retro.ts` paint helpers, `logo.ts`), `hud/` (`greenZoneHud.ts`, `radar.ts`, `hungerBar.ts`,
@@ -196,11 +199,15 @@ the mini-game controllers and `ButtonPicker` are plain classes holding a `root`.
 - `story/` — the story engine: `engine/` (`step.ts` the Step interface and `ResumeStep`,
   `storyScene.ts`: runs a script over a World stage), `steps/` (the script vocabulary: `dialogue.ts`
   say, ask, prof; `card.ts`; `stage.ts` stage, actor, move, face, skin, emote; `control.ts` call,
-  fx, wait, branch, objective; `effects.ts` sound, shake, flash; `headGear.ts`; `carry.ts`;
+  fx, wait, branch, objective; `effects.ts` sound, shake, flash; `headGear.ts`; `carry.ts`
+  (`mouthFull`: a sack in his mouth, no eating);
   `cardTiming.ts`: a long card's reading time, `STORY.CARD_READ`), `walk/`
   (`walkStep.ts`: the dream walk: reach, pickups, sight cones, pace/nerve, thirst, scramble, fire;
   `combat.ts`: `walk({ fight })` makes foes swing back; `sackRace.ts`: 7.9's sacks inside the
-  errand, through the walk's hooks `onPerform`, `onBlow`, `onKnockedDown`, `doneWhen`, `pointer`),
+  errand, through the walk's hooks `onPerform`, `onBlow`, `onKnockedDown`, `doneWhen`, `pointer`;
+  `forage.ts`: the treats laid on every dream stage, the Green Zone's digestion and poop, the
+  bullies in costume at the treats (`ChapterDef.raiders`) and the kit piece an errand hides
+  (`walk({ kit })`); `walk({ forage: false })` lays none),
   `minigames/` (the games' rules and glue, `bridge.ts` the flying bridge of 7.7; their views are in
   ui/minigames, `bridgeView.ts`), `band.ts` + `bandThing.ts` (the One-Dog Band in the scenes: `bandSpot`, a
   thing played by a deliberate press beside it, `bandWalk`, the calm walk around it; never a pickup), `pilot/autopilot.ts` (automated player: steps and mini-games
@@ -211,7 +218,9 @@ the mini-game controllers and `ButtonPicker` are plain classes holding a `root`.
   `Step[]`), `campaign/chapters/helpers.ts` (`followLeader`, `lullWalk`, `placeObject`, `sounder`,
   `walkableNear`; `clearNear`: a place worked out from where the player stands, moved off anything
   solid; `inSightNear`: one where a cast member also stands in sight, `World.hidesSpot`), `campaign/chapters/errand.ts` (`errand()`: each level's long walks on a big stage
-  of their own, period things scattered by a seed and foes to bark off or fight),
+  of their own, period things scattered by a seed and foes to bark off or fight; `kit`: the piece
+  of the knight's kit it hides), `campaign/chapters/raiders.ts` (the bullies at the treats, each
+  level's `raiders`),
   `campaign/{titles, home, types, endings}.ts`, `maps/storyMaps.ts` (story stages +
   palettes/themes; `maps/mapRows.ts` what a stage is made of; `maps/errands/levelN.ts` each level's
   errand stages, spread into `STORY_MAPS`), `levels/` (the Green Zone level data, `level1.ts`, and the registry).
@@ -254,7 +263,7 @@ server, which reloads the page on every change and breaks the run.
   `StoryMap.apron` or `APRON_BY_THEME`).
 - **A walk objective or a mechanic inside a walk**: an option of `walk()` (`story/walk/walkStep.ts`:
   `goal`, `pickups`, `need`, `survive`, `pace`, `fight`, `onAction`, `onUpdate`, `onPerform`,
-  `onBlow`, `onKnockedDown`, `doneWhen`, `pointer`...). If the
+  `onBlow`, `onKnockedDown`, `doneWhen`, `pointer`, `forage`, `kit`...). If the
   autopilot cannot infer it from `goal`/`pickups`, add a `pilot` hint, or the playtest will fail.
   Numbers go in `config/` (`STORY`, config/story.ts), not in the script. Rules that can be pure (meters, costs,
   endings) go in `systems/campaign/rules.ts` with a test.

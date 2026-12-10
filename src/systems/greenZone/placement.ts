@@ -159,12 +159,31 @@ function sTrail(n: number): ReadonlyArray<readonly [number, number]> {
 }
 
 /**
+ * Where the treats are laid from, when not the map's own start and exit (a story walk: the stage
+ * is laid from where he stands, story/walk/forage.ts): `from`, the tile the ground must be
+ * reachable from; `ends`, the points no treat comes within TREAT.ROUTE_END_GAP of; `clear`, points
+ * no treat comes within `clearRadius` tiles of (the things a walk has him pick up).
+ */
+export interface TreatRoute {
+  from: { i: number; j: number };
+  ends: ReadonlyArray<{ x: number; y: number }>;
+  clear?: ReadonlyArray<{ x: number; y: number }>;
+  clearRadius?: number;
+}
+
+/** The Green Zone's route: the ground reachable from the map's start, the start and the exit kept clear. */
+function mapRoute(map: GameMap): TreatRoute {
+  return { from: map.startTile, ends: [map.start, map.exit] };
+}
+
+/**
  * Deterministic treat placement, like the rings of a Sonic level: `count` treats in small groups
  * (TREAT.GROUPS) scattered over all the ground reachable from the start, lawns, gravel and lanes,
  * so the dog meets a group, then open ground, then another group somewhere else: not a trail.
+ * `route`: laid from elsewhere than the map's start (a story stage); the Green Zone's by default.
  */
-export function placeTreats(map: GameMap, settings: TreatSettings, seed: number): Array<{ x: number; y: number }> {
-  return treatGroups(map, settings, seed).flatMap((g) => g.points);
+export function placeTreats(map: GameMap, settings: TreatSettings, seed: number, route?: TreatRoute): Array<{ x: number; y: number }> {
+  return treatGroups(map, settings, seed, route).flatMap((g) => g.points);
 }
 
 /**
@@ -184,9 +203,9 @@ export function placeTreats(map: GameMap, settings: TreatSettings, seed: number)
  * spots after it in some parks: not in the Green Zone's). A park where one has no room to turn
  * (3 of seeds 1 to 40, not the Green Zone's) is laid again at the turns of `clearTurns` alone.
  */
-export function treatGroups(map: GameMap, settings: TreatSettings, seed: number): TreatGroup[] {
+export function treatGroups(map: GameMap, settings: TreatSettings, seed: number, route: TreatRoute = mapRoute(map)): TreatGroup[] {
   // At the clear turns alone no group stacks two bones: that park is never null.
-  const groups = layGroups(map, settings, seed, false) ?? layGroups(map, settings, seed, true)!;
+  const groups = layGroups(map, settings, seed, false, route) ?? layGroups(map, settings, seed, true, route)!;
   return groups.map(({ shape, points }) => ({ shape, points }));
 }
 
@@ -200,10 +219,10 @@ interface LaidGroup extends TreatGroup {
  * The park of `treatGroups`, laid at the turns of `groupTurns` (or, `clearOnly`, of `clearTurns`);
  * null if a group with two bones stacked up the screen has no room to turn where it lies.
  */
-function layGroups(map: GameMap, settings: TreatSettings, seed: number, clearOnly: boolean): LaidGroup[] | null {
+function layGroups(map: GameMap, settings: TreatSettings, seed: number, clearOnly: boolean, route: TreatRoute): LaidGroup[] | null {
   const rng = new Rng(seed);
   const { width, height } = map;
-  const reach = map.bfs(map.startTile.i, map.startTile.j);
+  const reach = map.bfs(route.from.i, route.from.j);
   // Dry ground without a prop, that the dog can reach from the start; and the park's edge.
   const dry = new Uint8Array(width * height);
   const blocked = new Uint8Array(width * height);
@@ -217,9 +236,10 @@ function layGroups(map: GameMap, settings: TreatSettings, seed: number, clearOnl
   const tileOk = (i: number, j: number) => map.inBounds(i, j) && dry[map.index(i, j)] === 1;
   const c = TREAT.CLEARANCE;
   const end2 = TREAT.ROUTE_END_GAP * TREAT.ROUTE_END_GAP;
+  const clear2 = (route.clearRadius ?? 0) ** 2;
   const pointOk = (x: number, y: number) => {
-    if ((x - map.start.x) ** 2 + (y - map.start.y) ** 2 < end2) return false;
-    if ((x - map.exit.x) ** 2 + (y - map.exit.y) ** 2 < end2) return false;
+    for (const e of route.ends) if ((x - e.x) ** 2 + (y - e.y) ** 2 < end2) return false;
+    for (const e of route.clear ?? []) if ((x - e.x) ** 2 + (y - e.y) ** 2 < clear2) return false;
     // The tile under it and the ground a clearance around it: never hanging over a pond or a bush.
     if (!tileOk(Math.floor(x), Math.floor(y)) || !tileOk(Math.floor(x + c), Math.floor(y))) return false;
     if (!tileOk(Math.floor(x - c), Math.floor(y)) || !tileOk(Math.floor(x), Math.floor(y + c))) return false;
