@@ -65,13 +65,11 @@ the spot against walls, the facing flicker, the sideways view.
 
 None blocks work; fix each when the code around it is next changed.
 
-1. **`scenes/overlays.ts` holds nine scenes (~950 lines).** Title, Briefing, Pause, Level End,
-   Game Over, Options, Controls, Confirm, Goodbye. Split by screen when one of them is next
-   reworked; not worth a move on its own.
-2. **The choice wheel (`story/ui.ts`) re-implements `ui/menu.ts`** with a different tap margin,
-   and the GLOSSARY / COUCH cards copy their close logic. (Their keys now agree:
+1. **The choice wheel (`ui/story/dialogueBox.ts`) re-implements `ui/widgets/menu.ts`** with a
+   different tap margin (2 px above and below a choice; a menu row takes 4 across and 3 up and
+   down), and the GLOSSARY / COUCH cards copy their close logic. (Their keys now agree:
    `Input.consumeContinue`.)
-3. **The art deliveries are committed as zips at the repository root (~300 MB)**, as delivered
+2. **The art deliveries are committed as zips at the repository root (~300 MB)**, as delivered
    (`DECISIONS.md`, sprite updates). Every clone pays for them; Git LFS or release attachments
    would keep the history smaller. Owner's decision.
 

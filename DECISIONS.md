@@ -3068,6 +3068,9 @@ lifecycle and engine), each finding checked by an independent refuter. Left open
   BlurFilter draws through a horizontal and a vertical pass, filters of their own, and its
   destroy() frees only itself). The title's shared blur and the transition's glitch live as long
   as the game.
+- **The backlog's nine scenes in one file** (`scenes/overlays.ts`, it was `BACKLOG.md` 2.1) were
+  already split by the restructure: every screen has its own file in `ui/screens/`. The entry is
+  gone; the choice wheel's is kept, with its file's new path.
 - **A tip queued during an attack that lasts to the exit** (it was `BACKLOG.md` 1b.1) is not lost:
   the tips given are the walk's own, and every walk is a new scene, so it is given again the next
   time its moment comes. A test pins it (`tests/tipQueue.test.ts`); the scene's set is now named
