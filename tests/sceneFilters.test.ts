@@ -18,6 +18,11 @@ const h = vi.hoisted(() => {
       this.gone = true;
     }
   }
+  /** PIXI's BlurFilter: its own filter and two passes, each a filter destroyed on its own. */
+  class StubBlur extends StubFilter {
+    readonly blurXFilter = new StubFilter();
+    readonly blurYFilter = new StubFilter();
+  }
   /** Any call a drawing makes (position.set, anchor.set, clear().rect().fill()...) is accepted. */
   class Stub {
     filters: unknown[] = [];
@@ -26,10 +31,10 @@ const h = vi.hoisted(() => {
     }
     destroy(): void {}
   }
-  return { filters, StubFilter, Stub };
+  return { filters, StubFilter, StubBlur, Stub };
 });
 
-vi.mock('pixi.js', () => ({ BlurFilter: h.StubFilter, Container: h.Stub, Graphics: h.Stub, Sprite: h.Stub }));
+vi.mock('pixi.js', () => ({ BlurFilter: h.StubBlur, Container: h.Stub, Graphics: h.Stub, Sprite: h.Stub }));
 vi.mock('../src/core/render/filters/textGlitchFilter', () => ({ TextGlitchFilter: h.StubFilter }));
 vi.mock('../src/core/render/text/pixelText', () => ({ PixelText: h.Stub }));
 vi.mock('../src/ui/widgets/logo', () => ({ logoTexture: () => ({}), logoWidth: () => 100 }));
@@ -45,12 +50,13 @@ describe('per-scene filters are destroyed with what owns them (DECISIONS.md, the
     const scenes = stack();
     h.filters.length = 0;
     const sv = new SupervillainedScene({} as Game, () => {});
-    const [blur] = h.filters;
+    // The blur and its horizontal and vertical passes.
+    expect(h.filters.length).toBe(3);
     scenes.push(sv);
-    expect(blur!.gone).toBe(false);
+    expect(h.filters.map((f) => f.gone)).toEqual([false, false, false]);
     // As WalkFlow takes it off for Level End (the story's replaceAll disposes it the same way).
     scenes.remove(sv);
-    expect(blur!.gone).toBe(true);
+    expect(h.filters.map((f) => f.gone)).toEqual([true, true, true]);
   });
 
   it("the title's lettering: its glitch goes with it", () => {

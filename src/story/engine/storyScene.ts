@@ -28,7 +28,7 @@ import { StoryHud } from '../../ui/story/storyHud';
 import type { VisorStyle } from '../../systems/story/visorSlit';
 import type { StageOptions, StoryHooks } from './context';
 import { StoryRunner } from './runner';
-import { SPOT_ROOM, StoryStage } from './stage';
+import { StoryStage } from './stage';
 import { StoryControls } from './controls';
 import { SAY_TOP, StoryEffects } from './effects';
 
@@ -206,7 +206,7 @@ export class StoryScene implements Scene {
    * Reports (console error) a spot a script places a character on or sends one to that lies inside
    * a wall or a solid prop, with less than `room` of free ground around it (`StoryStage.checkSpot`).
    */
-  checkSpot(p: Point, what: string, room = SPOT_ROOM): void {
+  checkSpot(p: Point, what: string, room: number = STORY.SPOT_ROOM): void {
     this.stage.checkSpot(p, what, room);
   }
 

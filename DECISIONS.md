@@ -3000,7 +3000,22 @@ lifecycle and engine), each finding checked by an independent refuter. Left open
   purpose is not reported). It found three more, all older than the enlarged maps: 5.3's brawler
   on a tent, 7.5's woman of Niketas's household inside a market stall (placed beside Zampanò on his
   right at '3', where the stall stands: she starts on his left now), 7.8's pilgrim inside a house.
-  Each now stands just clear of the thing.
+  Each now stands just clear of the thing. `StoryStage.checkSpot`'s room is the player's measure,
+  not a wider body's: the 120 px men (radius 0.45) slide off solid props, and no scripted spot comes
+  nearer a wall square than their radius (a scan of every literal spot in ch1 to ch8). A place
+  worked out from where the player stands can still fall in something on some routes: 7.5's Doge,
+  placed at (-1.2, -0.8) from wherever the last chest left Zampanò, was inside the city gate when
+  the chest at (9.5, 8.5) was taken from the east; `clearNear` (chapters/helpers.ts) keeps such a
+  place when someone fits there and otherwise takes the nearest walkable tile.
+- **Wanderers no longer walk on the spot against a house** (found by the review). A character
+  wandering or flailing in a disk (1.4's bullies, 5.3's brawlers, 7.8's pilgrims) drew the next
+  spot anywhere in it, walked straight at it, and drew another only once there: a spot inside a
+  house or a wall, where its body cannot stand, held it walking into the thing until the scene
+  ended (7.8's pilgrim by the house on row 18: half the minute of a seeded run, the knight beside
+  him two thirds of it). The spot is now drawn again while the body would not fit there
+  (`STORY.WANDER.TRIES`), and a wanderer held back on its way (moving at under half its speed for
+  `STUCK` 0.6 s) heads for another (`tests/wanderActor.test.ts`, 40 seeds a minute each). When
+  the first spot fits, the draws are the ones it always made.
 - **A long story card held upright pages** (it was `BACKLOG.md` 1.3). The upright
   `StoryCardScene` stacked its blocks and never looked where they ended: on short phones the
   ending card (THE KNIGHT at every meter, THE WITNESS at most), 7.7's card on a replay and, on a 4:3
@@ -3034,13 +3049,14 @@ lifecycle and engine), each finding checked by an independent refuter. Left open
   `clearTurns` (`systems/greenZone/placement.ts`): the park is laid as before, then a group that
   stacks two bones is turned where it lies, at its first clear turn (a diamond of 5 lies an eighth
   round, the five of a die). Turning it while laying would have moved every spot drawn after it,
-  and so the rest of the owner's park: this way, in the Green Zone, only those seven groups (36 of
-  the 160 treats) move, by at most 1.1 tiles, and every other treat is where it was
-  (`tests/fixtures/greenZoneTreats.json`, the old park). A park where a stacked group has no room
-  to turn (3 of seeds 1 to 40, not the Green Zone's) is laid again at the clear turns alone. Two
-  measured test bounds moved with it: the park's widest stretch without a treat (10.5 tiles, from
-  10) and the road bot's longest walk between two treats at 5 tiles of greed (36 tiles, from 35:
-  the turned arc near the exit).
+  and so the rest of the owner's park: this way, in the Green Zone, only those seven groups move
+  (38 treats; 36 of the 160 change place, the middles of the two arcs of 5 stay): each group's
+  middle by at most 1.1 tiles, a bone by up to 2.3 (an arc turns round its middle), and every
+  other treat is where it was (`tests/fixtures/greenZoneTreats.json`, the old park). A park where
+  a stacked group has no room to turn (3 of seeds 1 to 40, not the Green Zone's) is laid again at
+  the clear turns alone. Two measured test bounds moved with it: the park's widest stretch without
+  a treat (10.5 tiles, from 10) and the road bot's longest walk between two treats at 5 tiles of
+  greed (36 tiles, from 35: the turned arc near the exit).
 - **The flow lets go of the Green Zone scene when the story takes over** (it was `BACKLOG.md`
   2.3): NEW GAME, CONTINUE, OPTIONS > LEVELS, SKIP SCENE and Level End's CONTINUE go through
   `Flow.toStory`, which clears the reference at the glitch's midpoint, before the story runs.
@@ -3048,8 +3064,10 @@ lifecycle and engine), each finding checked by an independent refuter. Left open
   leaves a container's filters alone when it destroys it. The title's text glitch and footer blur,
   the "supervillained" halo, the Green Zone's attack glitch and its world (and so the curved
   ground's filter, which the Green Zone never freed), the story's bleach, and each title backdrop's
-  glitch (on its park's `destroyed` event). The title's shared blur and the transition's glitch
-  live as long as the game.
+  glitch (on its park's `destroyed` event). A blur goes with its two passes (`destroyBlur`: PIXI's
+  BlurFilter draws through a horizontal and a vertical pass, filters of their own, and its
+  destroy() frees only itself). The title's shared blur and the transition's glitch live as long
+  as the game.
 - **A tip queued during an attack that lasts to the exit** (it was `BACKLOG.md` 1b.1) is not lost:
   the tips given are the walk's own, and every walk is a new scene, so it is given again the next
   time its moment comes. A test pins it (`tests/tipQueue.test.ts`); the scene's set is now named

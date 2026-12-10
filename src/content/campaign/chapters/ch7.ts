@@ -22,7 +22,7 @@ import { CHAPTER_TITLES } from '../titles';
 import type { ChapterDef } from '../types';
 import { errand, TOLL_LINES, type ErrandDef, type ErrandThing } from './errand';
 import { callSpeed, drawRein, herdPull, lineCheck, nerveStep, outOfStep, type ChargeCall } from '../../../systems/story/charge';
-import { followLeader, lullWalk, placeObject, sounder, walkableNear } from './helpers';
+import { clearNear, followLeader, lullWalk, placeObject, sounder, walkableNear } from './helpers';
 
 /** The city's places that come back changed (7.4 → 7.9). */
 const COLUMN = '5';
@@ -651,7 +651,8 @@ export const CH7: ChapterDef = {
           ],
         }),
         dropCarried(),
-        call((ctx) => ctx.addActor('doge', 'doge', { x: ctx.player.gx - 1.2, y: ctx.player.gy - 0.8 }, { kind: 'idle', face: 'player' })),
+        // Up and to his left, wherever the last chest left him (clear of the gate beside (9.5, 8.5)).
+        call((ctx) => ctx.addActor('doge', 'doge', clearNear(ctx, { x: ctx.player.gx - 1.2, y: ctx.player.gy - 0.8 }), { kind: 'idle', face: 'player' })),
         say('doge', '(FROM HIS GALLEY, TO THE YOUNG EMPEROR) WE PULLED YOU OUT OF THE MUD, BOY. WE CAN PUT YOU BACK IN IT.'),
         call((ctx) => ctx.removeActor('doge')),
         card('THE MOSQUE', "SOME PILGRIMS GO TO BURN THE MOSQUE OF THE CITY'S MUSLIMS. THEIR GREEK NEIGHBOURS COME TO DEFEND IT. IN THE FIGHT, A FIRE. IT BURNS FOR TWO DAYS.", { color: C.red, seconds: 3 }),

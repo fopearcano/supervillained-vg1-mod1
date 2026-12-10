@@ -272,6 +272,15 @@ export function placeObject(ctx: StoryScene, key: SpriteKey, where: string | Poi
   return e;
 }
 
+/**
+ * `p` itself when someone can stand there (STORY.SPOT_ROOM of free ground, as the stage checks its
+ * spots), else the walkable tile centre nearest to it: for a place worked out from where the player
+ * happens to stand, which some ways of ending a walk put inside a wall or a solid prop.
+ */
+export function clearNear(ctx: StoryScene, p: Point): Point {
+  return ctx.world!.map.circleBlocked(p.x, p.y, STORY.SPOT_ROOM) ? walkableNear(ctx, p) : p;
+}
+
 /** The walkable tile center nearest to a point (for things that land where a script puts them). */
 export function walkableNear(ctx: StoryScene, p: Point, maxR = 6): Point {
   const map = ctx.world!.map;

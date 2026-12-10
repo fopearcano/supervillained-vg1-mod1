@@ -758,6 +758,12 @@
   "BUMP": {
    "EVERY": 0.5
   },
+  "SPOT_ROOM": 0.06,
+  "WANDER": {
+   "TRIES": 8,
+   "STUCK": 0.6,
+   "SLOW": 0.5
+  },
   "LULL": {
    "TALK": [
     2.4,

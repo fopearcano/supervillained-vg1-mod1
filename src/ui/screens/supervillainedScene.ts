@@ -3,6 +3,7 @@ import { spriteName } from '../../core/assets/manifest';
 import { SUPERVILLAINED as SV } from '../../config';
 import { textures } from '../../core/assets';
 import type { Game } from '../../core/app/game';
+import { destroyBlur } from '../../core/render/filters/blur';
 import { isLandscape } from '../../core/app/display';
 import type { Scene } from '../../core/scene/scene';
 import { loadTitleArt, titleTexture, type TitleArt } from '../../core/assets/titleArt';
@@ -176,8 +177,8 @@ export class SupervillainedScene implements Scene {
     this.onDone();
   }
 
-  /** Off the stack: the halo's blur goes with it (PIXI leaves a container's filters alone when it is destroyed). */
+  /** Off the stack: the halo's blur and its passes go with it (PIXI leaves a container's filters alone when it is destroyed). */
   exit(): void {
-    this.glowBlur.destroy();
+    destroyBlur(this.glowBlur);
   }
 }

@@ -62,6 +62,8 @@ export class Actor extends Entity {
   private patrolIndex = 0;
   private pauseLeft = 0;
   private wanderTarget: Point | null = null;
+  /** Seconds a wanderer has been held back on its way (STORY.WANDER.STUCK). */
+  private wanderHeld = 0;
   private think = 0;
   private fleeDir: Point = { x: 0, y: 0 };
   private time = Math.random() * 10;
@@ -198,6 +200,7 @@ export class Actor extends Entity {
     this.arrived = false;
     this.patrolIndex = 0;
     this.pauseLeft = 0;
+    this.wanderHeld = 0;
   }
 
   /** A blow or a bark pushes them away (tiles/s along vx, vy, decaying). */
@@ -310,10 +313,14 @@ export class Actor extends Entity {
       case 'wander':
       case 'flail': {
         const fast = b.kind === 'flail';
-        if (!this.wanderTarget || Math.hypot(this.wanderTarget.x - this.gx, this.wanderTarget.y - this.gy) < 0.3 || (fast && Math.random() < dt * 1.5)) {
-          const a = Math.random() * Math.PI * 2;
-          const r = Math.sqrt(Math.random()) * b.radius;
-          this.wanderTarget = { x: b.center.x + Math.cos(a) * r, y: b.center.y + Math.sin(a) * r };
+        if (
+          !this.wanderTarget ||
+          Math.hypot(this.wanderTarget.x - this.gx, this.wanderTarget.y - this.gy) < 0.3 ||
+          (fast && Math.random() < dt * 1.5) ||
+          this.wanderHeld > STORY.WANDER.STUCK
+        ) {
+          this.wanderTarget = this.wanderSpot(map, b.center, b.radius);
+          this.wanderHeld = 0;
         }
         if (fast || Math.random() > 0.002) toward(this.wanderTarget, b.speed);
         running = fast;
@@ -357,9 +364,14 @@ export class Actor extends Entity {
     vy *= this.speedScale;
     if (b.kind !== 'fly' && (vx || vy)) {
       const r = map.moveCircle(this.gx, this.gy, vx * dt, vy * dt, this.radius);
+      const l = Math.hypot(vx, vy);
+      // A wanderer pressed against something on its way (a house, a wall): another spot soon.
+      if (b.kind === 'wander' || b.kind === 'flail') {
+        const held = Math.hypot(r.x - this.gx, r.y - this.gy) < l * dt * STORY.WANDER.SLOW;
+        this.wanderHeld = held ? this.wanderHeld + dt : 0;
+      }
       this.gx = r.x;
       this.gy = r.y;
-      const l = Math.hypot(vx, vy);
       this.facing = { x: vx / l, y: vy / l };
     }
     this.animate(dt, Math.hypot(vx, vy) > 0.1, running, vx, vy);
@@ -404,6 +416,23 @@ export class Actor extends Entity {
     // Mirror figures that face left on screen.
     const sx = this.facing.x - this.facing.y;
     if (Math.abs(sx) > 0.2) this.sprite.scale.x = sx < 0 ? -1 : 1;
+  }
+
+  /**
+   * The next spot a wanderer heads for, in its disk round `center`: drawn again (STORY.WANDER.TRIES
+   * at most) while its body would not fit there, inside a house or a wall it could never reach;
+   * the last one drawn if none fits (it is given up once held back, STORY.WANDER.STUCK). The first
+   * draw is the one it has always made.
+   */
+  private wanderSpot(map: GameMap, center: Point, radius: number): Point {
+    let p = center;
+    for (let k = 0; k < STORY.WANDER.TRIES; k++) {
+      const a = Math.random() * Math.PI * 2;
+      const r = Math.sqrt(Math.random()) * radius;
+      p = { x: center.x + Math.cos(a) * r, y: center.y + Math.sin(a) * r };
+      if (!map.circleBlocked(p.x, p.y, this.radius)) break;
+    }
+    return p;
   }
 
   /** Ends the action or gesture under way at once: its lock on movement and its playback rate too. */

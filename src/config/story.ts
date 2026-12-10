@@ -206,6 +206,19 @@ export const STORY = {
    */
   BUMP: { EVERY: 0.5 },
   /**
+   * The free ground (tiles) around a spot where a script places a character or sends one
+   * (StoryStage.checkSpot reports one with less; clearNear moves one): little more than the point
+   * itself, so a character set against a wall on purpose is not reported.
+   */
+  SPOT_ROOM: 0.06,
+  /**
+   * Wandering and flailing characters (1.4's bullies, 5.3's brawlers, 7.8's pilgrims): the spot
+   * they head for next is drawn again, up to TRIES times, while their body would not fit there (a
+   * house, a wall), and another is drawn once they have been held back for STUCK seconds (moving at
+   * less than SLOW of their speed: pressed against something on the way).
+   */
+  WANDER: { TRIES: 8, STUCK: 0.6, SLOW: 0.5 },
+  /**
    * Acting in a lull (2.3 the preacher, 3.3 the square, 7.8 the oath): a voice talks, then
    * pauses. Seconds of talk and of quiet (random in [min, max]); range of the action in tiles.
    */

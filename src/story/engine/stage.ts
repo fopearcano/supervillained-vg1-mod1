@@ -1,3 +1,4 @@
+import { STORY } from '../../config';
 import { ensureCharacters } from '../../core/assets/build';
 import { floorDesignForMap, paletteForChapter } from '../../core/assets/environment';
 import {
@@ -21,12 +22,6 @@ import type { StageOptions } from './context';
 import type { StoryScene } from './storyScene';
 
 const SPECIALS = new Set(['fortune', 'falcon', 'stag']);
-
-/**
- * The free ground a spot where a character is placed or sent needs around it (`checkSpot`): little
- * more than the point itself, so a character set against a wall on purpose is not reported.
- */
-export const SPOT_ROOM = 0.06;
 
 /**
  * The scene's isometric stage: the World built from a story map, its markers, and the script's
@@ -82,7 +77,7 @@ export class StoryStage {
     world.camera.setView(this.scene.w, this.scene.h);
     if (opts.at) {
       const p = this.marker(opts.at);
-      this.checkSpot(p, 'the stage start', SPOT_ROOM);
+      this.checkSpot(p, 'the stage start', STORY.SPOT_ROOM);
       world.player.setPosition(p.x, p.y);
     }
     if (opts.face) world.player.face(opts.face);
@@ -149,7 +144,7 @@ export class StoryStage {
     const key = this.dress(who);
     if (!SPECIALS.has(key)) ensureCharactersNow([key as CharacterKey]);
     const p = this.marker(at);
-    this.checkSpot(p, `${name}'s place`, SPOT_ROOM);
+    this.checkSpot(p, `${name}'s place`, STORY.SPOT_ROOM);
     this.removeActor(name);
     const a = new Actor(name, key, p.x, p.y);
     if (behavior) a.setBehavior(behavior);
@@ -163,7 +158,10 @@ export class StoryStage {
    * Reports a spot a script places a character on or sends one to when it lies inside a wall or
    * a solid prop, with less than `room` of free ground around it: the character stands in the
    * thing, or never arrives and the step waits out its time limit (6.1's table, 2026-12). Only a
-   * console error, so the smoke and the playtest fail on it while a player's game goes on.
+   * console error, so the smoke and the playtest fail on it while a player's game goes on. The
+   * room is the player's measure (his radius less a move's arrival distance), not a wider body's:
+   * the 120 px men (0.45) slide off solid props, and no scripted spot comes nearer a wall square
+   * than their radius.
    */
   checkSpot(p: Point, what: string, room: number): void {
     const map = this.world?.map;

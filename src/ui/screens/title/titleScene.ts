@@ -1,6 +1,7 @@
 import { TITLE } from '../../../config';
 import type { Game } from '../../../core/app/game';
 import { isLandscape } from '../../../core/app/display';
+import { destroyBlur } from '../../../core/render/filters/blur';
 import type { TitleGlitchFilter } from '../../../core/render/filters/titleGlitchFilter';
 import { pixelFont } from '../../../core/render/text/pixelFont';
 import { PixelText } from '../../../core/render/text/pixelText';
@@ -248,11 +249,12 @@ export class TitleScene extends Overlay {
   }
 
   /**
-   * Off the stack: the footer's blur goes with the title (PIXI leaves a container's filters alone
-   * when it is destroyed). The backdrop's glitch is the park's (WalkFlow.showTitle).
+   * Off the stack: the footer's blur (and its two passes) goes with the title (PIXI leaves a
+   * container's filters alone when it is destroyed). The backdrop's glitch is the park's
+   * (WalkFlow.showTitle).
    */
   exit(): void {
-    this.footerBlur.destroy();
+    destroyBlur(this.footerBlur);
   }
 
   override update(dt: number): void {
