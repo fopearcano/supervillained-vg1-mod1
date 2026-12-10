@@ -6,11 +6,11 @@ import { pixelFont } from '../../../core/render/text/pixelFont';
 import { layoutLines, PixelText, type Span } from '../../../core/render/text/pixelText';
 import type { Scene } from '../../../core/scene/scene';
 import { C } from '../../widgets/retro';
-import { leftWishOf, planSidewaysCard, type CardBlock, type CardPlan } from './storyCardLayout';
+import { leftWishOf, planSidewaysCard, planUprightCard, type CardBlock, type CardPlan } from './storyCardLayout';
 import { Container, Graphics, Sprite } from 'pixi.js';
 
 /** One block of a card: a text (or the Professor's picture). */
-interface CardLine {
+export interface CardLine {
   text: string | Span[];
   color?: string;
   scale?: number;
@@ -21,6 +21,8 @@ interface CardLine {
 
 /** A text this long (or justified) is the card's body: sideways it goes on the right, over pages if it must. */
 const LONG_TEXT = 60;
+/** Between two lines of a text (upright; sideways, of a short one only). */
+const LINE_GAP = 4;
 /** Sideways, the body's lines a little closer (more of it on a page). */
 const SIDEWAYS_LINE_GAP = 3;
 /** Sideways, the left column's texts at most this scale (LEVEL 5 is 3x upright). */
@@ -99,10 +101,31 @@ function sliceSpans(spans: readonly Span[], maxChars: number, from: number, coun
 }
 
 /**
+ * A card's blocks measured as they are drawn upright (planUprightCard): each text at its own scale
+ * with LINE_GAP between its lines, as its PixelText wraps it; `advance` and `cellH` are the pixel
+ * font's, `faceH` the height of the Professor's picture as drawn.
+ */
+export function uprightBlocks(lines: readonly CardLine[], advance: number, cellH: number, faceH: number): CardBlock[] {
+  return lines.map((l) => {
+    const gap = l.gap ?? 8;
+    if (l.portrait) return { height: () => faceH, gap };
+    const scale = l.scale ?? 1;
+    const lineH = cellH * scale;
+    const count = (width: number): number => wrapSpans(spansOf(l.text), Math.max(1, Math.floor(width / (advance * scale)))).length;
+    const height = (width: number): number => {
+      const n = count(width);
+      return n * lineH + (n - 1) * LINE_GAP;
+    };
+    return isLong(l) ? { height, gap, long: { lines: count, lineH, lineGap: LINE_GAP } } : { height, gap };
+  });
+}
+
+/**
  * Full-screen card with stacked texts; tap to continue. Sideways (a view wider than tall) the short
  * blocks go in a column on the left and the long texts on the right, or all of them across the
  * width, whichever needs fewer pages (storyCardLayout.ts); a long text that does not fit goes on over
- * pages, each turned by a tap.
+ * pages, each turned by a tap. Upright a card that would end under TAP TO CONTINUE goes on over
+ * pages the same way (planUprightCard); one that fits is drawn as it always was.
  */
 export class StoryCardScene implements Scene {
   readonly root = new Container();
@@ -112,9 +135,13 @@ export class StoryCardScene implements Scene {
   private readonly tap = new PixelText('TAP TO CONTINUE', { color: C.yellow, shadow: '#000000' }).setOrigin(0.5);
   private time = 0;
   private readonly lines: CardLine[];
-  /** Sideways: the page shown (its texts rebuilt per page), and the plan of the pages. */
-  private readonly sideRoot = new Container();
+  /**
+   * A card over pages (sideways, or upright when it does not fit): the page shown (its texts
+   * rebuilt per page), the plan of the pages and whether they are laid out sideways.
+   */
+  private readonly pageRoot = new Container();
   private plan: CardPlan | null = null;
+  private sideways = false;
   private page = 0;
   private turnedAt = 0;
 
@@ -143,32 +170,32 @@ export class StoryCardScene implements Scene {
         glow: (l.scale ?? 1) > 1 ? 'self' : null,
         glowAlpha: 0.3,
         align: l.align ?? 'center',
-        lineGap: 4,
+        lineGap: LINE_GAP,
       }).setOrigin(0.5, 0);
       this.items.push({ t, gap: l.gap ?? 8 });
       this.root.addChild(t);
     }
-    this.root.addChild(this.sideRoot, this.tap);
+    this.root.addChild(this.pageRoot, this.tap);
   }
 
   resize(w: number, h: number): void {
     this.bg.clear().rect(0, 0, w, h).fill(this.bgColor);
-    if (isLandscape(w, h)) return this.layoutSideways(w, h);
-    this.leaveSideways();
-    let total = 0;
-    for (const it of this.items) {
-      if (it.t instanceof PixelText) it.t.setStyle({ maxWidth: w - 20 });
-      total += (it.t instanceof PixelText ? it.t.textHeight : it.t.height) + it.gap;
+    if (isLandscape(w, h)) return this.showPages(planSidewaysCard(this.blocks(), w, h), true);
+    const font = pixelFont();
+    const faceH = textures.get(spriteName('professorFace')).height * 2;
+    const plan = planUprightCard(uprightBlocks(this.lines, font.advance, font.cellH, faceH), w, h);
+    if (plan.pages.length > 1) return this.showPages(plan, false);
+    // It fits: the card's own texts, where they have always been.
+    this.leavePages();
+    for (const p of plan.pages[0]!) {
+      const t = this.items[p.block]!.t;
+      if (t instanceof PixelText) t.setStyle({ maxWidth: p.width });
+      t.position.set(Math.round(p.x + p.width / 2), p.y);
     }
-    let y = Math.max(16, Math.round(h * 0.45 - total / 2));
-    for (const it of this.items) {
-      it.t.position.set(Math.round(w / 2), y);
-      y += (it.t instanceof PixelText ? it.t.textHeight : it.t.height) + it.gap;
-    }
-    this.tap.position.set(Math.round(w / 2), h - 24);
+    this.tap.position.set(plan.tapX, plan.tapY);
   }
 
-  /** The card's blocks measured as storyCardLayout.ts needs them. */
+  /** The card's blocks measured as storyCardLayout.ts needs them sideways. */
   private blocks(): CardBlock[] {
     const font = pixelFont();
     const chars = (width: number, scale: number): number => Math.max(1, Math.floor(width / (font.advance * scale)));
@@ -180,7 +207,7 @@ export class StoryCardScene implements Scene {
       }
       const scale = l.scale ?? 1;
       const long = isLong(l);
-      const lineGap = long ? SIDEWAYS_LINE_GAP : 4;
+      const lineGap = long ? SIDEWAYS_LINE_GAP : LINE_GAP;
       const count = (width: number, s: number): number => wrapSpans(sidewaysSpans(l, chars(width, s)), chars(width, s)).length;
       const height = (width: number, left: boolean): number => {
         const s = sidewaysScale(l, width, left, font.advance);
@@ -203,27 +230,36 @@ export class StoryCardScene implements Scene {
     });
   }
 
-  private layoutSideways(w: number, h: number): void {
+  /** The card over pages: its own texts hidden, the page shown built from the plan. */
+  private showPages(plan: CardPlan, sideways: boolean): void {
     for (const it of this.items) it.t.visible = false;
-    this.plan = planSidewaysCard(this.blocks(), w, h);
-    this.page = Math.min(this.page, this.plan.pages.length - 1);
+    // Turned between upright and sideways, the pages hold other lines: back to the first page (as
+    // the card always did when it was turned upright), never past lines not yet read.
+    const turned = !!this.plan && sideways !== this.sideways;
+    this.plan = plan;
+    this.sideways = sideways;
+    this.page = turned ? 0 : Math.min(this.page, plan.pages.length - 1);
     this.showPage();
   }
 
-  /** Upright again: the card's own texts, as they always were. */
-  private leaveSideways(): void {
+  /** On one page again (upright): the card's own texts, as they always were. */
+  private leavePages(): void {
     if (!this.plan) return;
     this.plan = null;
     this.page = 0;
-    for (const c of this.sideRoot.removeChildren()) c.destroy();
+    for (const c of this.pageRoot.removeChildren()) c.destroy();
     for (const it of this.items) it.t.visible = true;
     this.tap.setText('TAP TO CONTINUE');
   }
 
-  /** Builds the sideways page shown. */
+  /**
+   * Builds the page shown. Sideways a short block may be drawn smaller (sidewaysScale) and kept in
+   * groups (sidewaysSpans), and a long text's lines are closer; upright every text is drawn as on
+   * the card's one page, a long one cut between its lines.
+   */
   private showPage(): void {
     const plan = this.plan!;
-    for (const c of this.sideRoot.removeChildren()) c.destroy();
+    for (const c of this.pageRoot.removeChildren()) c.destroy();
     const font = pixelFont();
     for (const p of plan.pages[this.page] ?? []) {
       const l = this.lines[p.block]!;
@@ -232,14 +268,15 @@ export class StoryCardScene implements Scene {
         s.scale.set(2);
         s.anchor.set(0.5, 0);
         s.position.set(Math.round(p.x + p.width / 2), p.y);
-        this.sideRoot.addChild(s);
+        this.pageRoot.addChild(s);
         continue;
       }
-      const scale = p.lines ? (l.scale ?? 1) : sidewaysScale(l, p.width, p.left, font.advance);
-      let content: string | Span[] = isLong(l) ? l.text : sidewaysSpans(l, Math.max(1, Math.floor(p.width / (font.advance * scale))));
+      const scale = p.lines || !this.sideways ? (l.scale ?? 1) : sidewaysScale(l, p.width, p.left, font.advance);
+      const maxChars = Math.max(1, Math.floor(p.width / (font.advance * scale)));
+      let content: string | Span[] = isLong(l) || !this.sideways ? l.text : sidewaysSpans(l, maxChars);
       let justifyLast = false;
       if (p.lines) {
-        const cut = sliceSpans(spansOf(l.text), Math.max(1, Math.floor(p.width / (font.advance * scale))), p.lines.from, p.lines.count);
+        const cut = sliceSpans(spansOf(l.text), maxChars, p.lines.from, p.lines.count);
         content = cut.spans;
         justifyLast = cut.endsMid;
       }
@@ -251,12 +288,12 @@ export class StoryCardScene implements Scene {
         glow: scale > 1 ? 'self' : null,
         glowAlpha: 0.3,
         align: l.align ?? 'center',
-        lineGap: isLong(l) ? SIDEWAYS_LINE_GAP : 4,
+        lineGap: isLong(l) && this.sideways ? SIDEWAYS_LINE_GAP : LINE_GAP,
         maxWidth: p.width,
         justifyLast,
       }).setOrigin(0.5, 0);
       t.position.set(Math.round(p.x + p.width / 2), p.y);
-      this.sideRoot.addChild(t);
+      this.pageRoot.addChild(t);
     }
     const n = plan.pages.length;
     this.tap.setText(n > 1 ? `TAP TO CONTINUE ${this.page + 1}/${n}` : 'TAP TO CONTINUE');
@@ -269,8 +306,8 @@ export class StoryCardScene implements Scene {
     const input = this.game.input;
     const taps = input.consumeTaps().length > 0;
     if (this.time > 0.6 && (taps || input.consumeContinue())) {
-      // Sideways, a long text over pages: a tap turns the page first. The second tap of a double tap
-      // does nothing, so it cannot close the card on a last page just turned to.
+      // A card over pages: a tap turns the page first. The second tap of a double tap does
+      // nothing, so it cannot close the card on a last page just turned to.
       if (this.plan && this.page > 0 && this.time - this.turnedAt < 0.25) return;
       if (this.plan && this.page < this.plan.pages.length - 1) {
         this.turnedAt = this.time;

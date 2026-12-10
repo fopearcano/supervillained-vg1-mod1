@@ -43,7 +43,7 @@ export class Flow extends WalkFlow {
     this.showTitle(() => ({
       newGame: () => this.newGame(),
       // No saved story yet: CONTINUE starts it from the beginning.
-      cont: () => this.glitch(() => (this.story.hasProgress() ? this.story.continueGame() : this.story.newGame())),
+      cont: () => this.toStory(() => (this.story.hasProgress() ? this.story.continueGame() : this.story.newGame())),
       couch: () => {
         this.game.audio.play('click');
         this.game.scenes.push(new CouchScene(this.game, () => this.game.scenes.pop()));
@@ -56,9 +56,21 @@ export class Flow extends WalkFlow {
     }));
   }
 
+  /**
+   * Into the story (from the title, or from the walk played as its 1.0) at the glitch's midpoint.
+   * The story replaces the whole stack there or at a glitch of its own, the walk's scene with it:
+   * the flow lets go of that scene first (releaseWalk).
+   */
+  private toStory(run: () => void): void {
+    this.glitch(() => {
+      this.releaseWalk();
+      run();
+    });
+  }
+
   /** NEW GAME: over a saved story, ask first. */
   private newGame(): void {
-    const start = () => this.glitch(() => this.story.newGame());
+    const start = () => this.toStory(() => this.story.newGame());
     if (!this.story.hasProgress()) return start();
     this.overTitle(
       new ConfirmScene(this.game, 'NEW GAME?', 'THE SAVED STORY WILL BE LOST.', {
@@ -75,7 +87,7 @@ export class Flow extends WalkFlow {
       difficulty: () => this.game.difficulty,
       cycleTextSpeed: () => this.game.updateSettings((st) => (st.textSpeed = nextTextSpeed(st.textSpeed))),
       textSpeed: () => this.game.settings.textSpeed.toUpperCase(),
-      levels: () => this.glitch(() => this.story.openMenu()),
+      levels: () => this.toStory(() => this.story.openMenu()),
       book: () => this.game.scenes.push(new BookScene(this.game, this.story.state, () => this.game.scenes.pop())),
     });
   }
@@ -107,7 +119,7 @@ export class Flow extends WalkFlow {
     this.game.audio.stopAllLoops();
     this.story.addWalk(scene.rules.stats.coins, scene.rules.stats.time);
     this.game.audio.play('click');
-    this.glitch(() => done());
+    this.toStory(done);
   }
 
   /** At the exit of the story's 1.0, Level End's CONTINUE: the run's coins and time go to the story, on into 1.1. */
@@ -117,7 +129,7 @@ export class Flow extends WalkFlow {
     return (st) => {
       this.storyDone = null;
       this.story.addWalk(st.coins, st.time);
-      this.glitch(() => done());
+      this.toStory(done);
     };
   }
 

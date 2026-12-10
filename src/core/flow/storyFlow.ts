@@ -1,7 +1,6 @@
 import { CHAPTERS } from '../../content/campaign/chapters';
 import { applyEffects, ending, isComplete, markComplete } from '../../systems/campaign/rules';
 import { beginAttempt, keepAttemptTime, loadCampaign, resetCampaign, saveCampaign } from '../state/campaignSave';
-import { endingNotes } from '../../content/campaign/endings';
 import { type CampaignState } from '../../systems/campaign/model';
 import { nextUnfinished } from '../../systems/campaign/progression';
 import { mergeBand } from '../../systems/campaign/band';
@@ -10,7 +9,6 @@ import type { ChapterDef, SubLevelDef } from '../../content/campaign/types';
 import type { PlayAs } from '../assets/manifest';
 import type { Game } from '../app/game';
 import { nextTextSpeed } from '../state/settings';
-import { C } from '../../ui/widgets/retro';
 import { BookScene } from '../../ui/screens/story/bookScene';
 import { StoryCardScene } from '../../ui/screens/story/storyCardScene';
 import { StoryChapterScene } from '../../ui/screens/story/storyChapterScene';
@@ -18,12 +16,12 @@ import { StoryMenuScene } from '../../ui/screens/story/storyMenuScene';
 import { StoryPauseScene } from '../../ui/screens/story/storyPauseScene';
 import { Autopilot, type PilotPolicy } from '../../story/pilot/autopilot';
 import { StoryScene } from '../../story/engine/storyScene';
-import { withNames } from '../../story/names';
 import { SupervillainedScene } from '../../ui/screens/supervillainedScene';
 import { ControlsScene } from '../../ui/screens/controlsScene';
 import { DEV } from '../../config';
 import { STORY_MUSIC_FILES } from '../audio/storyMusic';
 import { confirmOver, type Question } from './confirmOver';
+import { endingCard, levelCard, noticeCard, professorCard, subLevelCard } from './storyCards';
 
 /** The story's pause asks before these (confirmOver). */
 const RESTART_SCENE: Question = { title: 'RESTART SCENE?', text: 'THE SCENE STARTS OVER. WHAT YOU DID IN IT IS LOST.' };
@@ -113,28 +111,7 @@ export class StoryFlow {
     this.state.notice = null;
     saveCampaign(this.state);
     this.game.audio.playTrack('intro');
-    const text =
-      notice === 'dream-rewritten'
-        ? {
-            title: 'THE DREAM HAS BEEN REWRITTEN',
-            body: 'ZAMPANO NOW DREAMS ONE STORY: THE FOURTH CRUSADE, FROM VENICE TO CONSTANTINOPLE, AS A SMALL KNIGHT SEES IT. YOUR WALK IN THE GREEN ZONE AND THE BOWL (1.3) ARE KEPT, WITH YOUR COINS AND PLAY TIME; THE REST OF LEVEL 1 IS NEW. THE STORY STARTS AGAIN FROM 1.1, WITH FRESH METERS, BOOK AND COSTUMES.',
-          }
-        : {
-            title: 'LEVEL 1 HAS BEEN REWRITTEN',
-            body: "THREE SCENES OF LEVEL 1 ARE NEW: THE KNIGHT'S LESSONS UNDER THE DESK (1.2), SANTINA'S BALL (1.4) AND HIS OWN BED (1.5). PLAY THEM FIRST; EVERYTHING ELSE YOU PLAYED IS KEPT. COMMOZIONE IS NOW SENTIMENT, SUPERVILLAIN IS SUPERVILLAINED, AND THE MERAVIGLIA BOOK IS THE WONDERS BOOK.",
-          };
-    this.game.scenes.replaceAll(
-      new StoryCardScene(
-        this.game,
-        0x0a0a14,
-        [
-          { text: text.title, color: C.yellow, scale: 1, gap: 14 },
-          { text: text.body, color: C.white, align: 'justify', gap: 12 },
-          { text: 'YOUR OLD SAVE IS KEPT ASIDE, UNTOUCHED.', color: '#9aa4c0' },
-        ],
-        () => this.glitch(next),
-      ),
-    );
+    this.game.scenes.replaceAll(new StoryCardScene(this.game, 0x0a0a14, noticeCard(notice), () => this.glitch(next)));
     return true;
   }
 
@@ -210,53 +187,15 @@ export class StoryFlow {
     // Intro music while the player reads the cards; the level's own music plays in the scene.
     this.game.audio.playTrack('intro');
     const start = () => this.glitch(() => this.startSub(ch, sub));
-    const replayNote = this.replaying ? [{ text: 'REPLAY: THE CAMPAIGN WILL NOT CHANGE', color: C.cyan }] : [];
+    const card = subLevelCard(ch, sub, this.replaying);
     // The Green Zone walk (1.0): one page, the level and what the walk is.
     if (sub.greenZone) {
-      this.game.scenes.replaceAll(
-        new StoryCardScene(
-          this.game,
-          0x140a24,
-          [
-            { text: `LEVEL ${ch.number}`, color: C.hotPink, scale: 3, gap: 6 },
-            { text: ch.title, color: C.green, scale: 2, gap: 16 },
-            { text: withNames(sub.happens, C.white), color: C.white, gap: 12 },
-            ...replayNote,
-          ],
-          start,
-        ),
-      );
+      this.game.scenes.replaceAll(new StoryCardScene(this.game, 0x140a24, card, start));
       return;
     }
-    const subCard = () =>
-      this.game.scenes.replaceAll(
-        new StoryCardScene(
-          this.game,
-          0x0a0a14,
-          [
-            { text: `LEVEL ${ch.number}`, color: '#9aa4c0' },
-            { text: `${sub.id} ${sub.title.toUpperCase()}`, color: C.yellow, scale: 1, gap: 14 },
-            { text: withNames(sub.happens, C.white), color: C.white, gap: 14 },
-            ...replayNote,
-          ],
-          start,
-        ),
-      );
+    const subCard = () => this.game.scenes.replaceAll(new StoryCardScene(this.game, 0x0a0a14, card, start));
     if (!withChapterCard) return subCard();
-    // The level card (the cast list and the scenes' sources in the chapter data are design
-    // information, not shown).
-    this.game.scenes.replaceAll(
-      new StoryCardScene(
-        this.game,
-        0x140a24,
-        [
-          { text: `LEVEL ${ch.number}`, color: C.hotPink, scale: 3, gap: 6 },
-          { text: ch.title, color: C.green, scale: 2, gap: 16 },
-          { text: withNames(ch.intro, C.white), color: C.white },
-        ],
-        () => this.glitch(subCard),
-      ),
-    );
+    this.game.scenes.replaceAll(new StoryCardScene(this.game, 0x140a24, levelCard(ch), () => this.glitch(subCard)));
   }
 
   private startSub(ch: ChapterDef, sub: SubLevelDef, restart = false): void {
@@ -307,20 +246,7 @@ export class StoryFlow {
     if (this.autopilot) return this.glitch(goOn);
     // End of the level: "You've been supervillained" snaps in, then the Professor's aside.
     this.game.audio.playTrack('intro');
-    this.supervillained(() =>
-      this.game.scenes.replaceAll(
-        new StoryCardScene(
-          this.game,
-          0x1a1206,
-          [
-            { text: '', portrait: true, gap: 10 },
-            { text: ch.professor.after ? `PROFESSOR BEARDER (AFTER ${ch.professor.after})` : 'PROFESSOR BEARDER', color: '#f0d8a0', gap: 12 },
-            { text: withNames(ch.professor.text, C.white), color: C.white, align: 'justify' },
-          ],
-          () => this.glitch(goOn),
-        ),
-      ),
-    );
+    this.supervillained(() => this.game.scenes.replaceAll(new StoryCardScene(this.game, 0x1a1206, professorCard(ch), () => this.glitch(goOn))));
   }
 
   /**
@@ -337,25 +263,7 @@ export class StoryFlow {
     this.game.audio.playTrack('intro');
     const e = ending(this.state);
     if (this.autopilot) this.log.push({ id: 'ending', time: 0, metrics: null, meters: { ...this.state.meters }, ending: e });
-    const lines =
-      e === 'knight'
-        ? 'IN A LULL IN THE LOOTING HE CALLED THE PILGRIMS TO THEIR OATH, IN HIS OWN WORDS, AND UNDER THE DESK HE TOLD IT THAT WAY. ON THE LAWN BAGNASKIZ STEPPED ASIDE AND THE LANE STAYED OPEN. ZAMPANO DID NOT BECOME A HERO. HE WAS A SMALL KNIGHT WHO SAID ONE TRUE THING AT THE RIGHT MOMENT, AND HE IS A SMALL DOG WHO CAN SAY IT AGAIN TOMORROW.'
-        : 'HE STOOD SILENT WHILE NIKETAS CALLED THE PILGRIMS TO THEIR OATH, AND UNDER THE DESK HE GAVE THE LINE BACK TO ITS OWNER. ON THE LAWN BAGNASKIZ STEPPED ASIDE ANYWAY, AND THE LANE STAYED OPEN. THE GIRL IS WITH HER FAMILY EITHER WAY; WHAT DIFFERS IS THE STORY HE CAN HONESTLY TELL. HE TOLD THAT ONE.';
-    this.game.scenes.replaceAll(
-      new StoryCardScene(
-        this.game,
-        0x000000,
-        [
-          { text: e === 'knight' ? 'THE KNIGHT' : 'THE WITNESS', color: e === 'knight' ? C.cyan : '#c8a0ff', scale: 2, gap: 14 },
-          { text: withNames(lines, C.white), color: C.white, align: 'justify', gap: 10 },
-          { text: withNames(endingNotes(this.state).join(' '), '#c8c0e0'), color: '#c8c0e0', align: 'justify', gap: 14 },
-          { text: `VALUES: ${this.state.book.values.length}  MARVELS: ${this.state.book.marvels.length}`, color: C.yellow, gap: 6 },
-          { text: `SUPERVILLAINED ${this.state.meters.supervillained}  GRACE ${this.state.meters.grace}`, color: C.pink, gap: 16 },
-          { text: 'THE END', color: C.green, scale: 2 },
-        ],
-        () => this.glitch(() => this.openMenu()),
-      ),
-    );
+    this.game.scenes.replaceAll(new StoryCardScene(this.game, 0x000000, endingCard(this.state), () => this.glitch(() => this.openMenu())));
   }
 
   private pause(ch: ChapterDef, sub: SubLevelDef): void {

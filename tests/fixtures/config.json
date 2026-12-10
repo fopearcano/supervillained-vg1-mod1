@@ -363,6 +363,7 @@
   "GROUP_SPACING": 0.9,
   "S_SPACING": 1.2,
   "BOB": 3,
+  "MIN_SCREEN_GAP": 11,
   "ARC_RADIUS": 2.2,
   "GROUP_GAP": 4,
   "CENTRE_SLACK": 0.85,

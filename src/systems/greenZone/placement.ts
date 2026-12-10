@@ -1,4 +1,5 @@
 import { TREAT } from '../../config';
+import { gridVecToScreen } from '../../core/math/projection';
 import { Rng } from '../../core/util/rng';
 import type { SpawnSettings } from '../world/level';
 import type { GameMap } from '../world/map';
@@ -69,7 +70,8 @@ export function groupShape(shape: TreatShape, n: number, angle: number, mirror =
  * its swing across is doubled and its length halved, the proportions of the letter, and
  * TREAT.S_SPACING keeps its bones apart. Laid along a grid axis it would lean like a lying S, and
  * along the screen's horizontal it would be a shallow wave, squashed to half its height. Turned
- * half round an S is the same S, so turn 5 lays its mirror image: both ways round show.
+ * half round an S is the same S, so turn 5 lays its mirror image: both ways round show. Arcs,
+ * circles and the diamond of 5 can still stack two bones at some of these turns: `clearTurns`.
  */
 export function groupTurns(shape: TreatShape, k0: number): Array<{ k: number; mirror: boolean }> {
   // Every turn in `ks`, in the order they come round from k0.
@@ -81,6 +83,32 @@ export function groupTurns(shape: TreatShape, k0: number): Array<{ k: number; mi
   else if (shape === 's') ks = from([1, 5]);
   else ks = from(all);
   return ks.map((k) => ({ k, mirror: shape === 's' && k >= 4 }));
+}
+
+/**
+ * The turns of `groupTurns` where no two of a group of `n` treats are less than
+ * TREAT.MIN_SCREEN_GAP apart on screen, bones one above the other bobbing into each other. Rows
+ * and S trails keep every turn; an arc or a circle keeps those where none of its steps runs
+ * nearly up the screen (a circle of 7 has none: one of its 7 steps always does). A diamond may
+ * also lie an eighth round (a quarter turn lays the same diamond), and the diamond of 5, whose
+ * middle sits straight under a corner square to the grid, only lies that way: the five of a die,
+ * flat on the lawn.
+ */
+export function clearTurns(shape: TreatShape, n: number, k0: number): Array<{ k: number; mirror: boolean }> {
+  const turns = shape === 'diamond' ? [0, 1].map((k) => ({ k, mirror: false })) : groupTurns(shape, k0);
+  return turns.filter(({ k, mirror }) => screenGap(groupShape(shape, n, (k * Math.PI) / 4, mirror)) >= TREAT.MIN_SCREEN_GAP);
+}
+
+/** The shortest distance on screen (px) between two of these points (grid space); Infinity for one. */
+function screenGap(points: ReadonlyArray<{ x: number; y: number }>): number {
+  let best = Infinity;
+  for (let a = 0; a < points.length; a++) {
+    for (let b = a + 1; b < points.length; b++) {
+      const d = gridVecToScreen(points[b]!.x - points[a]!.x, points[b]!.y - points[a]!.y);
+      best = Math.min(best, Math.hypot(d.x, d.y));
+    }
+  }
+  return best;
 }
 
 /** The S trails worked out so far, by size (see `sTrail`). */
@@ -147,8 +175,31 @@ export function placeTreats(map: GameMap, settings: TreatSettings, seed: number)
  * never left empty. The last TREAT.LONE treats go alone into the widest gaps. Treats stay off
  * water and props, clear of hedges and trunks, away from the start and the exit, and at least
  * TREAT.GROUP_GAP from any other group.
+ *
+ * No group has two bones stacked up the screen (TREAT.MIN_SCREEN_GAP). The park is laid at the
+ * turns of `groupTurns` (never a shape without a clear turn, a circle of 7), then a group that
+ * stacks two is turned where it lies, at its first turn of `clearTurns` that fits there. Turned
+ * as it is laid, it would move every spot drawn after it, and so the rest of the park: this way
+ * the rest stays where it was. A park where one has no room to turn (3 of seeds 1 to 40, not the
+ * Green Zone's) is laid again at the turns of `clearTurns` alone.
  */
 export function treatGroups(map: GameMap, settings: TreatSettings, seed: number): TreatGroup[] {
+  // At the clear turns alone no group stacks two bones: that park is never null.
+  const groups = layGroups(map, settings, seed, false) ?? layGroups(map, settings, seed, true)!;
+  return groups.map(({ shape, points }) => ({ shape, points }));
+}
+
+/** A group as `layGroups` lays it, with the spot and the turn drawn for it (to turn it again). */
+interface LaidGroup extends TreatGroup {
+  at: { x: number; y: number };
+  turn0: number;
+}
+
+/**
+ * The park of `treatGroups`, laid at the turns of `groupTurns` (or, `clearOnly`, of `clearTurns`);
+ * null if a group with two bones stacked up the screen has no room to turn where it lies.
+ */
+function layGroups(map: GameMap, settings: TreatSettings, seed: number, clearOnly: boolean): LaidGroup[] | null {
   const rng = new Rng(seed);
   const { width, height } = map;
   const reach = map.bfs(map.startTile.i, map.startTile.j);
@@ -175,7 +226,7 @@ export function treatGroups(map: GameMap, settings: TreatSettings, seed: number)
     return !map.circleBlocked(x, y, c);
   };
 
-  const groups: TreatGroup[] = [];
+  const groups: LaidGroup[] = [];
   // Every treat placed so far, flat (x, y, x, y...), for the distance to the other groups.
   const placedXY: number[] = [];
   const gap2 = TREAT.GROUP_GAP * TREAT.GROUP_GAP;
@@ -215,7 +266,27 @@ export function treatGroups(map: GameMap, settings: TreatSettings, seed: number)
     for (let k = 0; k < 8; k++) shifts.push([Math.cos((k * Math.PI) / 4) * d, Math.sin((k * Math.PI) / 4) * d]);
   }
 
-  const fit = (at: { x: number; y: number }, left: number): TreatGroup => {
+  // A group's points round `at`: its first turn in `turns` where, at one of the shifts, every
+  // treat is on open ground and `clear` of the other groups; null if none fits.
+  const placeAt = (
+    shape: TreatShape,
+    n: number,
+    at: { x: number; y: number },
+    turns: Array<{ k: number; mirror: boolean }>,
+    clear: (x: number, y: number) => boolean,
+  ) => {
+    for (const { k, mirror } of turns) {
+      const pts = groupShape(shape, n, (k * Math.PI) / 4, mirror);
+      for (const [dx, dy] of shifts) {
+        if (pts.every((p) => pointOk(at.x + p.x + dx, at.y + p.y + dy) && clear(at.x + p.x + dx, at.y + p.y + dy))) {
+          return pts.map((p) => ({ x: at.x + p.x + dx, y: at.y + p.y + dy }));
+        }
+      }
+    }
+    return null;
+  };
+
+  const fit = (at: { x: number; y: number }, left: number): LaidGroup => {
     const kind = drawKind();
     const size = rng.pick(kind.sizes);
     // The drawn shape at its size, then smaller; then a short row; then one treat alone.
@@ -225,17 +296,15 @@ export function treatGroups(map: GameMap, settings: TreatSettings, seed: number)
     tries.push(['lone', 1]);
     const turn0 = rng.int(0, 7);
     for (const [shape, n] of tries) {
-      // Never a row straight up the screen, where its bones would stack; an S only upright.
-      for (const { k, mirror } of groupTurns(shape, turn0)) {
-        const pts = groupShape(shape, n, (k * Math.PI) / 4, mirror);
-        for (const [dx, dy] of shifts) {
-          const fits = pts.every((p) => pointOk(at.x + p.x + dx, at.y + p.y + dy) && farFromGroups(at.x + p.x + dx, at.y + p.y + dy));
-          if (fits) return { shape, points: pts.map((p) => ({ x: at.x + p.x + dx, y: at.y + p.y + dy })) };
-        }
-      }
+      // Never a row straight up the screen, where its bones would stack; an S only upright; never
+      // a shape that stacks two bones at every turn (a circle of 7).
+      const clearOnes = clearTurns(shape, n, turn0);
+      if (!clearOnes.length) continue;
+      const points = placeAt(shape, n, at, clearOnly ? clearOnes : groupTurns(shape, turn0), farFromGroups);
+      if (points) return { shape, points, at, turn0 };
     }
     // Not reached: the spot itself holds a treat and is far enough from every group.
-    return { shape: 'lone', points: [{ x: at.x, y: at.y }] };
+    return { shape: 'lone', points: [{ x: at.x, y: at.y }], at, turn0 };
   };
 
   let total = 0;
@@ -251,13 +320,23 @@ export function treatGroups(map: GameMap, settings: TreatSettings, seed: number)
     for (let k = 0; k < sx.length; k++) if (near2[k]! >= bar2) pool.push(k);
     const pick = rng.pick(pool);
     const at = { x: sx[pick]!, y: sy[pick]! };
-    const group: TreatGroup = budget > 0 ? fit(at, budget) : { shape: 'lone', points: [at] };
+    const group: LaidGroup = budget > 0 ? fit(at, budget) : { shape: 'lone', points: [at], at, turn0: 0 };
     groups.push(group);
     total += group.points.length;
     for (const p of group.points) {
       placedXY.push(p.x, p.y);
       for (let k = 0; k < sx.length; k++) near2[k] = Math.min(near2[k]!, (p.x - sx[k]!) ** 2 + (p.y - sy[k]!) ** 2);
     }
+  }
+
+  // Then a group with two bones stacked up the screen turns where it lies, clear of every other.
+  for (const g of groups) {
+    if (screenGap(g.points) >= TREAT.MIN_SCREEN_GAP) continue;
+    const others = groups.filter((h) => h !== g).flatMap((h) => h.points);
+    const clear = (x: number, y: number) => others.every((p) => (p.x - x) ** 2 + (p.y - y) ** 2 >= gap2);
+    const points = placeAt(g.shape, g.points.length, g.at, clearTurns(g.shape, g.points.length, g.turn0), clear);
+    if (!points) return null;
+    g.points = points;
   }
   return groups;
 }

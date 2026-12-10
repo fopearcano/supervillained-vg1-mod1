@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { CAMERA, DISPLAY } from '../src/config';
+import { CAMERA, DISPLAY, LOOP } from '../src/config';
 import { computeViewport } from '../src/core/app/display';
-import { FixedStep } from '../src/core/app/loop';
+import { FixedStep, GameLoop } from '../src/core/app/loop';
 import { Rng, hash2 } from '../src/core/util/rng';
 import { Camera, clampAxis } from '../src/core/stage/camera';
 
@@ -23,6 +23,24 @@ describe('fixed timestep', () => {
   it('ignores negative elapsed time', () => {
     const f = new FixedStep(1 / 60, 0.25, 5);
     expect(f.advance(-1).steps).toBe(0);
+  });
+
+  it('stepNow(0) draws without moving any clock (a screenshot changes nothing that follows)', () => {
+    const updates: number[] = [];
+    const renders: [number, number][] = [];
+    const loop = new GameLoop(
+      (dt) => updates.push(dt),
+      (alpha, frameDt) => renders.push([alpha, frameDt]),
+    );
+    loop.stepNow(3);
+    expect(updates).toEqual([LOOP.STEP, LOOP.STEP, LOOP.STEP]);
+    expect(renders).toEqual([[1, LOOP.STEP]]);
+    loop.stepNow(0);
+    expect(updates).toHaveLength(3);
+    expect(renders).toEqual([
+      [1, LOOP.STEP],
+      [1, 0],
+    ]);
   });
 });
 

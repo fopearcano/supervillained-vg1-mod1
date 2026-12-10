@@ -1,10 +1,11 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { BLADDER, DIGESTION, ENERGY, HUNGER, ISO, SCORE, TREAT, ZONE } from '../src/config';
 import { GREEN_ZONE_ROAD, LEVEL_1 } from '../src/content/levels/level1';
 import { SPRITES } from '../src/core/assets/manifest';
-import { gridToScreen } from '../src/core/math/projection';
+import { gridToScreen, gridVecToScreen } from '../src/core/math/projection';
 import { Bladder, Digestion, Energy, Hunger, isHungry, type Activity } from '../src/systems/player/needs';
-import { groupShape, groupTurns, placeTreats, treatGroups } from '../src/systems/greenZone/placement';
+import { clearTurns, groupShape, groupTurns, placeTreats, treatGroups, type TreatGroup, type TreatShape } from '../src/systems/greenZone/placement';
 import { finalHealth, formatScore, formatTime, starBonus, starsFromHealth, timeBonus } from '../src/systems/greenZone/scoring';
 import { loadLevel } from '../src/systems/world/level';
 import { GameMap } from '../src/systems/world/map';
@@ -347,7 +348,67 @@ describe('treat group shapes', () => {
       expect(Math.max(...one.map((p) => Math.min(...five.map((q) => Math.hypot(q.x - p.x, q.y - p.y)))))).toBeGreaterThan(0.5);
     }
   });
+
+  it('keeps two bones of a group TREAT.MIN_SCREEN_GAP apart on screen at its clear turns (BACKLOG §1b.5)', () => {
+    // The gap is a bone's height and its bob: two bones one above the other never touch. It is
+    // more than a GROUP_SPACING step straight up the screen (10.2 px), and no more than an S
+    // trail's step that way (13.6) or a row's shortest (16.1): rows and S trails keep every turn.
+    expect(TREAT.MIN_SCREEN_GAP).toBe(SPRITES.treat.h + TREAT.BOB);
+    const upScreen = (d: number) => gridToScreen(d * Math.SQRT1_2, d * Math.SQRT1_2).y;
+    expect(upScreen(TREAT.GROUP_SPACING)).toBeLessThan(TREAT.MIN_SCREEN_GAP);
+    expect(upScreen(TREAT.S_SPACING)).toBeGreaterThanOrEqual(TREAT.MIN_SCREEN_GAP);
+    const turned = (shape: TreatShape, n: number, k: number) => groupShape(shape, n, (k * Math.PI) / 4, shape === 's' && k >= 4);
+    // The clear turns of each shape and size, from turn 0; groupTurns gives rows every turn but 1
+    // and 5, S trails 1 and 5, diamonds 0, arcs and circles every turn.
+    const sizes: Array<[TreatShape, number]> = [...TREAT.GROUPS.flatMap((g) => g.sizes.map((n): [TreatShape, number] => [g.shape, n])), ['lone', 1]];
+    const now = Object.fromEntries(sizes.map(([shape, n]) => [`${shape} ${n}`, clearTurns(shape, n, 0).map((t) => t.k).sort()]));
+    expect(now).toEqual({
+      'row 3': [0, 2, 3, 4, 6, 7],
+      'row 4': [0, 2, 3, 4, 6, 7],
+      'row 5': [0, 2, 3, 4, 6, 7],
+      // A step runs nearly up the screen: an arc of 4's middle one at turns 3 and 7 (10.2 px); for
+      // 5 and 6, an end step at 0, 2, 4, 6 (10.6, 10.2 px) and the middle ones at 3, 7 (10.8, 10.2).
+      'arc 4': [0, 1, 2, 4, 5, 6],
+      'arc 5': [1, 5],
+      'arc 6': [1, 5],
+      'circle 6': [0, 2, 3, 4, 6, 7],
+      // Its steps lie every 26 degrees on the ground: one is always within 13 of the grid's
+      // diagonal, nearly straight up the screen (10.9 px at the best turn). A 7 drawn lays a 6.
+      'circle 7': [],
+      'circle 8': [0, 1, 2, 3, 4, 5, 6, 7],
+      // Square to the grid its middle sits 10.2 px under a corner: an eighth round, a die's five.
+      'diamond 5': [1],
+      'diamond 8': [0],
+      's 9': [1, 5],
+      's 11': [1, 5],
+      'lone 1': [0],
+    });
+    // From any drawn turn: the turns of groupTurns in the same order, less the ones that put two
+    // bones closer than the gap (the diamond of 5, never clear square to the grid, an eighth round).
+    for (const [shape, n] of sizes) {
+      for (let k0 = 0; k0 < 8; k0++) {
+        const at = `${shape} ${n} from ${k0}`;
+        const turns = clearTurns(shape, n, k0);
+        for (const { k } of turns) expect(screenGapPx(turned(shape, n, k)), `${at} turn ${k}`).toBeGreaterThanOrEqual(TREAT.MIN_SCREEN_GAP);
+        const clear = groupTurns(shape, k0).filter(({ k }) => screenGapPx(turned(shape, n, k)) >= TREAT.MIN_SCREEN_GAP);
+        expect(turns, at).toEqual(shape === 'diamond' && n === 5 ? [{ k: 1, mirror: false }] : clear);
+        if (shape === 'row' || shape === 's' || (shape === 'diamond' && n === 8) || shape === 'lone') expect(clear, at).toEqual(groupTurns(shape, k0));
+      }
+    }
+  });
 });
+
+/** The shortest distance on screen (px) between two of these points (grid space). */
+function screenGapPx(points: ReadonlyArray<{ x: number; y: number }>): number {
+  let best = Infinity;
+  for (const [a, p] of points.entries()) {
+    for (const q of points.slice(a + 1)) {
+      const d = gridVecToScreen(q.x - p.x, q.y - p.y);
+      best = Math.min(best, Math.hypot(d.x, d.y));
+    }
+  }
+  return best;
+}
 
 describe('treat placement', () => {
   const map = new GameMap(loadLevel(LEVEL_1));
@@ -418,7 +479,8 @@ describe('treat placement', () => {
   it('stands a few S trails upright in the park, along the walk', () => {
     // A few: 2 to 4 trails a park, a regular sight but not most of the treats. Measured: 3 of
     // the 34 groups, 31 of the 160 treats (two of 11 and one of 9, at 0.45, 0.49 and 0.83 of the
-    // walk); over seeds 1 to 20, 3.8 a park (1 to 6).
+    // walk); over seeds 1 to 20, 3.65 a park (1 to 6; 3.8 before TREAT.MIN_SCREEN_GAP changed
+    // the parks with a circle of 7, laid as a 6, or an arc with no room to turn where it lay).
     const trails = groups.filter((g) => g.shape === 's');
     expect(trails.length).toBeGreaterThanOrEqual(2);
     expect(trails.length).toBeLessThanOrEqual(4);
@@ -435,6 +497,39 @@ describe('treat placement', () => {
     }
   });
 
+  it('keeps two bones of a group TREAT.MIN_SCREEN_GAP apart on screen (BACKLOG §1b.5)', () => {
+    // Measured: the closest are 11.2 px apart (a circle of 6, 5 px across and 10 up). Over seeds
+    // 1 to 40 too, where 3 parks have an arc of 6 with no room to turn where it lies, and are laid
+    // again at the clear turns alone.
+    for (const [k, g] of groups.entries()) expect(screenGapPx(g.points), `group ${k}: ${g.shape} ${g.points.length}`).toBeGreaterThanOrEqual(TREAT.MIN_SCREEN_GAP);
+    for (let seed = 1; seed <= 40; seed++) {
+      for (const g of treatGroups(map, LEVEL_1.spawns.treats, seed)) expect(screenGapPx(g.points), `seed ${seed}: ${g.shape} ${g.points.length}`).toBeGreaterThanOrEqual(TREAT.MIN_SCREEN_GAP);
+    }
+  });
+
+  it('turns only the groups that stacked two bones, where they lay: the rest of the park is as it was (BACKLOG §1b.5)', () => {
+    // tests/fixtures/greenZoneTreats.json: the groups as laid before TREAT.MIN_SCREEN_GAP (at
+    // 081d71e). 7 of them had two bones 10.2 to 10.6 px apart nearly straight up the screen: the
+    // arcs of 5 and 6 and both diamonds of 5. Each keeps its shape and size, turned round its spot
+    // (its middle moves 0.3 to 1.1 tiles); every other group keeps its exact points.
+    const before = JSON.parse(readFileSync('tests/fixtures/greenZoneTreats.json', 'utf8')) as TreatGroup[];
+    const stacked = before.flatMap((g, k) => (screenGapPx(g.points) < TREAT.MIN_SCREEN_GAP ? [k] : []));
+    expect(stacked).toEqual([10, 11, 14, 19, 20, 21, 22]);
+    expect(stacked.map((k) => `${before[k]!.shape} ${before[k]!.points.length}`)).toEqual(['arc 5', 'arc 6', 'arc 6', 'arc 5', 'diamond 5', 'diamond 5', 'arc 6']);
+    expect(groups.length).toBe(before.length);
+    const middle = (g: TreatGroup) => ({ x: g.points.reduce((s, p) => s + p.x, 0) / g.points.length, y: g.points.reduce((s, p) => s + p.y, 0) / g.points.length });
+    for (const [k, g] of groups.entries()) {
+      const was = before[k]!;
+      if (!stacked.includes(k)) {
+        expect(g, `group ${k}`).toEqual(was);
+        continue;
+      }
+      expect([g.shape, g.points.length], `group ${k}`).toEqual([was.shape, was.points.length]);
+      expect(g.points, `group ${k}`).not.toEqual(was.points);
+      expect(Math.hypot(middle(g).x - middle(was).x, middle(g).y - middle(was).y), `group ${k}`).toBeLessThan(1.2);
+    }
+  });
+
   it('is not a trail to follow', () => {
     // Treats each within 1.6 tiles of the next chain no further than one group (an S trail of
     // 11 at most: the trails are short, and lead nowhere).
@@ -444,9 +539,10 @@ describe('treat placement', () => {
   });
 
   it('covers the whole park: no reachable ground far from a treat', () => {
-    // Measured: no dry reachable tile more than 9.7 tiles from a treat, 92 % within 6 (9.5 and 90
-    // % before the S trails; the 88 single treats before the groups: 10.1 and 96 %, grouping
-    // them leaves wider gaps between groups).
+    // Measured: no dry reachable tile more than 10.1 tiles from a treat, 92 % within 6 (9.7
+    // before TREAT.MIN_SCREEN_GAP turned 7 groups where they lay; 9.5 and 90 % before the S
+    // trails; the 88 single treats before the groups: 10.1 and 96 %, grouping them leaves wider
+    // gaps between groups).
     const gaps: number[] = [];
     for (let j = 0; j < map.height; j++) {
       for (let i = 0; i < map.width; i++) {
@@ -455,7 +551,7 @@ describe('treat placement', () => {
         gaps.push(Math.min(...treats.map((p) => Math.hypot(p.x - i - 0.5, p.y - j - 0.5))));
       }
     }
-    expect(Math.max(...gaps)).toBeLessThanOrEqual(10);
+    expect(Math.max(...gaps)).toBeLessThanOrEqual(10.5);
     expect(gaps.filter((g) => g <= 6).length / gaps.length).toBeGreaterThanOrEqual(0.88);
   });
 

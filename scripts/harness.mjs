@@ -9,7 +9,8 @@
  *   starts without a gesture, and the harness never makes one);
  * - stops requestAnimationFrame from calling back, so the game's own loop (core/loop.ts) never
  *   runs on wall-clock time: time moves only through `__sv.step(n)` (n fixed 1/60 s updates, then
- *   one render; `step(0)` renders without updating);
+ *   one render, whose own clocks move 1/60 s whatever n is; `step(0)` renders without moving any
+ *   clock);
  * - counts the asynchronous work the game starts (fetch and response bodies, image loads and
  *   decodes, createImageBitmap, ImageDecoder, fonts, audio decoding, worker round trips), so the
  *   harness can wait for it to finish between batches of steps (`settle`). A texture that arrives
@@ -292,6 +293,8 @@ export async function stepUntil(page, pred, { arg, max = 3600, batch = 10, what 
 /**
  * Waits for loads, renders without stepping (`step(0)`), and returns the canvas as PNG, its hash
  * and the Math.random draws so far (a change in how the game uses chance shows there too).
+ * `step(0)` moves no clock, not even the ones that run in render (GameLoop.stepNow), so a shot
+ * changes nothing the recipe's next shots see: `--only` gives the images of the whole list.
  */
 export async function capture(page) {
   await settle(page);

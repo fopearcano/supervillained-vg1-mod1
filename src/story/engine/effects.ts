@@ -93,4 +93,12 @@ export class StoryEffects {
   shake(amount: number): void {
     this.scene.world?.camera.shake(amount);
   }
+
+  /**
+   * The scene is torn down, its stage first (StoryScene.exit): the bleach filter goes too (PIXI
+   * leaves a container's filters alone when it is destroyed). Every stage of the scene shares it.
+   */
+  destroy(): void {
+    this.bleachFilter.destroy();
+  }
 }

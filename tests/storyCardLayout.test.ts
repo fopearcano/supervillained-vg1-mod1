@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { leftWishOf, paginate, planSidewaysCard, SIDEWAYS_CARD, type CardBlock, type CardPlan } from '../src/ui/screens/story/storyCardLayout';
+import { leftWishOf, paginate, planSidewaysCard, planUprightCard, SIDEWAYS_CARD, UPRIGHT_CARD, type CardBlock, type CardPlan } from '../src/ui/screens/story/storyCardLayout';
+import { uprightBlocks } from '../src/ui/screens/story/storyCardScene';
+import { endingCard, subLevelCard } from '../src/core/flow/storyCards';
+import { findSubLevel } from '../src/content/campaign/chapters';
+import { newCampaign } from '../src/systems/campaign/rules';
+import { SPRITES } from '../src/core/assets/manifest';
 
 /** Lines of `n` characters wrapped `width` px wide (8-px glyphs, about 0.85 of a line filled). */
 const linesOf = (n: number, width: number, scale = 1): number => Math.max(1, Math.ceil(n / Math.max(1, Math.floor((width / (8 * scale)) * 0.85))));
@@ -187,5 +192,156 @@ describe('a story card held sideways', () => {
     const pages = paginate(blocks, [0, 1], 160, 96);
     expect(pages[0]!.items).toHaveLength(1);
     for (const p of pages) expect(p.height).toBeLessThanOrEqual(96);
+  });
+});
+
+/** The pixel font (Press Start 2P at 8 px: 8 px a glyph, lines 8 px high) and the Professor's picture at 2x. */
+const realBlocks = (lines: Parameters<typeof uprightBlocks>[0]): CardBlock[] => uprightBlocks(lines, 8, 8, SPRITES.professorFace.h * 2);
+
+/** Where the last piece of each page ends. */
+const pageBottoms = (blocks: CardBlock[], plan: CardPlan): number[] => plan.pages.map((page) => Math.max(...page.map((p) => p.y + pieceH(blocks, p))));
+
+/**
+ * Every page inside the view and above TAP TO CONTINUE, its pieces one under the other, and every
+ * block shown once: whole, or its lines once each and in order over the pages.
+ */
+function expectUpright(blocks: CardBlock[], plan: CardPlan, w: number, h: number): void {
+  const U = UPRIGHT_CARD;
+  expect(plan.tapX).toBe(Math.round(w / 2));
+  expect(plan.tapY).toBe(h - U.TAP);
+  for (const page of plan.pages) {
+    for (const p of page) {
+      expect(p.x).toBe(U.MARGIN);
+      expect(p.width).toBe(w - U.MARGIN * 2);
+      expect(p.y).toBeGreaterThanOrEqual(U.TOP);
+    }
+    for (let k = 1; k < page.length; k++) expect(page[k]!.y).toBeGreaterThanOrEqual(page[k - 1]!.y + pieceH(blocks, page[k - 1]!));
+  }
+  for (const bottom of pageBottoms(blocks, plan)) expect(bottom).toBeLessThanOrEqual(h - U.BOTTOM);
+  const shown = plan.pages.flat();
+  blocks.forEach((b, k) => {
+    const pieces = shown.filter((p) => p.block === k);
+    if (!pieces.some((p) => p.lines)) return expect(pieces).toHaveLength(1);
+    let next = 0;
+    for (const p of pieces) {
+      expect(p.lines!.from).toBe(next);
+      next += p.lines!.count;
+    }
+    expect(next).toBe(b.long!.lines(w - U.MARGIN * 2));
+  });
+}
+
+/** Phone views held upright (logical px): 16:9 (1080 x 1920), the screenshots' 400 x 860 at 2x, 18:9, 19:9. */
+const UPRIGHT_VIEWS = [
+  [216, 384],
+  [200, 430],
+  [216, 432],
+  [216, 456],
+] as const;
+
+describe('a story card held upright', () => {
+  it('a card that fits is one page, drawn where it has always been', () => {
+    const cards = [
+      [short(7), short(28, 1, 14), long(340, 14)],
+      [short(7, 3, 6), short(14, 2, 16), long(300)],
+      [{ gap: 10, height: () => 80 }, short(30, 1, 12), long(300)],
+    ];
+    for (const blocks of cards)
+      for (const [w, h] of [...UPRIGHT_VIEWS, [270, 436]] as const) {
+        const plan = planUprightCard(blocks, w, h);
+        expect(plan.pages, `${w}x${h}`).toHaveLength(1);
+        expectUpright(blocks, plan, w, h);
+        // StoryCardScene's layout before pages: the blocks and gaps centred on 45% of the height,
+        // 16 px down at the least, each text centred across the width.
+        const heights = blocks.map((b) => b.height(w - 20, false));
+        const total = blocks.reduce((sum, b, k) => sum + heights[k]! + b.gap, 0);
+        let y = Math.max(16, Math.round(h * 0.45 - total / 2));
+        plan.pages[0]!.forEach((p, k) => {
+          expect(p.block).toBe(k);
+          expect(p.lines).toBeUndefined();
+          expect(Math.round(p.x + p.width / 2)).toBe(Math.round(w / 2));
+          expect(p.y).toBe(y);
+          y += heights[k]! + blocks[k]!.gap;
+        });
+        expect(plan.tapY).toBe(h - 24);
+      }
+  });
+
+  it('goes on over pages exactly when its one page would end under TAP TO CONTINUE', () => {
+    /** A long text of `n` lines whatever its width (8 px high, 4 apart, as upright). */
+    const lines = (n: number, gap: number): CardBlock => ({ gap, height: () => n * 12 - 4, long: { lines: () => n, lineH: 8, lineGap: 4 } });
+    // 40 + gap + 320 px from TOP (too tall to be centred): with a gap of 26 the text's last line
+    // ends at 402, TAP TO CONTINUE's top on a 430 px high view.
+    const card = (gap: number): CardBlock[] => [{ gap, height: () => 40 }, lines(27, 0)];
+    const fits = planUprightCard(card(26), 200, 430);
+    expect(fits.pages).toHaveLength(1);
+    expect(pageBottoms(card(26), fits)).toEqual([430 - UPRIGHT_CARD.BOTTOM]);
+    expectUpright(card(26), fits, 200, 430);
+    // One pixel more: the text is cut between two lines, its last on the next page, from the top.
+    const over = planUprightCard(card(27), 200, 430);
+    expect(over.pages).toHaveLength(2);
+    expectUpright(card(27), over, 200, 430);
+    for (const page of over.pages) expect(page[0]!.y).toBe(UPRIGHT_CARD.TOP);
+    expect(over.pages.map((page) => page.map((p) => [p.block, p.lines?.count]))).toEqual([[[0, undefined], [1, 26]], [[1, 1]]]);
+  });
+
+  it("the longest scenes' cards (7.7, 7.9) fit on one page on every phone; replayed, 7.7 goes on over pages where it would reach the prompt", () => {
+    for (const id of ['7.7', '7.9']) {
+      const { chapter, index } = findSubLevel(id)!;
+      const sub = chapter.subLevels[index]!;
+      for (const replaying of [false, true])
+        for (const [w, h] of UPRIGHT_VIEWS) {
+          const blocks = realBlocks(subLevelCard(chapter, sub, replaying));
+          const plan = planUprightCard(blocks, w, h);
+          expectUpright(blocks, plan, w, h);
+          // Replayed (the REPLAY note under it), 7.7 reached the prompt on the 16:9 phone and at 200 x 430.
+          const over = replaying && id === '7.7' && (h === 384 || w === 200);
+          expect(plan.pages.length, `${id}${replaying ? ' replayed' : ''} at ${w}x${h}`).toBe(over ? 2 : 1);
+        }
+    }
+  });
+
+  it('both endings, at the extremes of Grace and Standing, end above TAP TO CONTINUE on a short phone, over pages', () => {
+    const counts: Record<string, number> = {};
+    for (const oath of ['enforced', 'silent'])
+      for (const grace of [0, 100])
+        for (const standing of [0, 100]) {
+          const s = newCampaign();
+          s.flags.oath = oath;
+          s.meters.grace = grace;
+          s.meters.standing = standing;
+          s.meters.supervillained = 99;
+          const lines = endingCard(s);
+          expect(lines[0]!.text).toBe(oath === 'enforced' ? 'THE KNIGHT' : 'THE WITNESS');
+          for (const [w, h] of [
+            [216, 384],
+            [200, 430],
+          ] as const) {
+            const blocks = realBlocks(lines);
+            const plan = planUprightCard(blocks, w, h);
+            expectUpright(blocks, plan, w, h);
+            counts[`${lines[0]!.text} G${grace} S${standing} ${w}x${h}`] = plan.pages.length;
+          }
+        }
+    // THE KNIGHT ran under the prompt on both views at every extreme: it goes on over two pages.
+    // THE WITNESS is shorter: with high Grace and low Standing it fits on one page.
+    expect(counts).toEqual({
+      'THE KNIGHT G0 S0 216x384': 2,
+      'THE KNIGHT G0 S0 200x430': 2,
+      'THE KNIGHT G0 S100 216x384': 2,
+      'THE KNIGHT G0 S100 200x430': 2,
+      'THE KNIGHT G100 S0 216x384': 2,
+      'THE KNIGHT G100 S0 200x430': 2,
+      'THE KNIGHT G100 S100 216x384': 2,
+      'THE KNIGHT G100 S100 200x430': 2,
+      'THE WITNESS G0 S0 216x384': 2,
+      'THE WITNESS G0 S0 200x430': 2,
+      'THE WITNESS G0 S100 216x384': 2,
+      'THE WITNESS G0 S100 200x430': 2,
+      'THE WITNESS G100 S0 216x384': 1,
+      'THE WITNESS G100 S0 200x430': 1,
+      'THE WITNESS G100 S100 216x384': 2,
+      'THE WITNESS G100 S100 200x430': 2,
+    });
   });
 });

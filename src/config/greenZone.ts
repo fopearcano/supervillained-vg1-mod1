@@ -55,10 +55,12 @@ export const TREAT = {
   /**
    * Treats lie in groups, like the rings of a Sonic level (systems/greenZone/placement.ts): a shape is
    * drawn by weight, at one of its sizes (treats). A diamond is a square on the grid: 8 round
-   * its outline, or 5 (corners and middle). An S is a trail standing upright on screen, along the
-   * walk (S_SLOPE, S_SPACING): 57 × 90 px at 9, 66 × 112 px at 11. It needs a long open stretch
-   * that way and does not always fit (then a smaller S, then a row): at weight 1.75 the Green
-   * Zone has 3 of its 34 groups (31 of its 160 treats), a few trails, not a third of the park.
+   * its outline, or 5 (corners and middle, turned an eighth for MIN_SCREEN_GAP). A circle of 7
+   * never clears MIN_SCREEN_GAP: a 7 drawn is laid as a 6. An S is a trail standing upright on
+   * screen, along the walk (S_SLOPE, S_SPACING): 57 × 90 px at 9, 66 × 112 px at 11. It needs a
+   * long open stretch that way and does not always fit (then a smaller S, then a row): at weight
+   * 1.75 the Green Zone has 3 of its 34 groups (31 of its 160 treats), a few trails, not a third
+   * of the park.
    */
   GROUPS: [
     { shape: 'row', weight: 5, sizes: [3, 4, 5] },
@@ -87,6 +89,15 @@ export const TREAT = {
   S_SPACING: 1.2,
   /** Pixels a treat's bone bobs up and down over the ground (entities/items.ts). */
   BOB: 3,
+  /**
+   * Pixels on screen at least between two treats of a group (systems/greenZone/placement.ts
+   * `clearTurns`): a bone's height (8) and its bob, so no bone of a group sits nearly straight
+   * above another (two at an angle may still overlap a pixel or two at the bob's extremes). At
+   * GROUP_SPACING a step straight up the screen is only 10.2 px:
+   * a shape is not laid at a turn that puts two of its bones that way. Rows (16.1 px at least) and
+   * S trails (13.6) always clear it; arcs, circles and the diamond of 5 do not at every turn.
+   */
+  MIN_SCREEN_GAP: 11,
   /** Radius (tiles) of the circle an arc's treats sit on. */
   ARC_RADIUS: 2.2,
   /** Every treat of a group is at least this far (tiles) from every treat of another group. */

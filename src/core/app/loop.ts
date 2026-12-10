@@ -64,9 +64,14 @@ export class GameLoop {
     cancelAnimationFrame(this.raf);
   }
 
-  /** Runs `n` logic steps synchronously (used by automated tests/screenshots). */
+  /**
+   * Runs `n` logic steps synchronously, then one render (used by automated tests/screenshots).
+   * `stepNow(0)` only draws: the render gets no frame time either, so the clocks that run in
+   * render (the radar's sweep, the HUD's blinks, the wind in the tall grass, the water) stand
+   * still and a screenshot taken with it changes nothing the next steps show.
+   */
   stepNow(n: number): void {
     for (let k = 0; k < n; k++) this.update(this.fixed.step);
-    this.render(1, this.fixed.step);
+    this.render(1, n > 0 ? this.fixed.step : 0);
   }
 }

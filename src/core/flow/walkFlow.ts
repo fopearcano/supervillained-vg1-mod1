@@ -49,8 +49,15 @@ export interface AskedRow {
  * What the story adds comes through the protected hooks below (none of them does anything here).
  */
 export abstract class WalkFlow {
+  /**
+   * The walk's scene (the title's frozen park too); null once the story has taken over through the
+   * flow's own menus (releaseWalk). Automation that opens the story straight from the title
+   * (`__sv.flow.story.newGame()` and the like) leaves the destroyed park named, as before: every
+   * use is guarded.
+   */
   private gameScene: GameScene | null = null;
   private level: LevelDef = LEVELS[0]!;
+  /** The title's blur: one for every title's backdrop, kept as long as the flow (never destroyed). */
   private readonly blur = new BlurFilter({ strength: 3, quality: 2, resolution: 1 });
 
   constructor(protected readonly game: Game) {
@@ -62,6 +69,14 @@ export abstract class WalkFlow {
 
   get current(): GameScene | null {
     return this.gameScene;
+  }
+
+  /**
+   * The story takes over (Flow, at a glitch's midpoint): it replaces the whole stack, the walk's
+   * scene with it, so the flow lets go of that scene first (the walk's uses of it are guarded).
+   */
+  protected releaseWalk(): void {
+    this.gameScene = null;
   }
 
   /** The title card over the (blurred, frozen) Green Zone. */
@@ -113,6 +128,9 @@ export abstract class WalkFlow {
     scene.active = false;
     const glitch = new TitleGlitchFilter();
     scene.worldRoot.filters = [this.blur, glitch];
+    // The glitch is this backdrop's alone: destroyed with the park (PIXI leaves a container's
+    // filters alone), whoever replaces the stack, after the TitleScene that animates it. The blur stays.
+    scene.worldRoot.once('destroyed', () => glitch.destroy());
     scene.hud.root.visible = false;
     this.game.scenes.replaceAll(scene);
     scene.setControlsEnabled(false);

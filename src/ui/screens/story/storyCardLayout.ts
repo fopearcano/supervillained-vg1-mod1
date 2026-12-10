@@ -1,6 +1,7 @@
 /**
- * A story card held sideways (StoryCardScene on a view wider than tall, OPTIONS > LANDSCAPE): where
- * its blocks go. Pure (tests/storyCardLayout.test.ts).
+ * A story card (StoryCardScene): where its blocks go, held sideways (a view wider than tall,
+ * OPTIONS > LANDSCAPE: planSidewaysCard) or upright (planUprightCard). Pure
+ * (tests/storyCardLayout.test.ts).
  *
  * A card is a list of blocks: short ones (LEVEL 5, a title, the Professor's picture, a footnote) and
  * long texts (what happens, the Professor's aside). Sideways there are two layouts:
@@ -8,7 +9,8 @@
  *   long ones on the right;
  * - STACKED: every block in order, the whole width.
  * When the long texts do not fit the view's height they go on over pages (a tap turns them), cut
- * between two lines. The layout with fewer pages wins; side by side on a tie.
+ * between two lines. The layout with fewer pages wins; side by side on a tie. Upright the card is
+ * always stacked, and goes on over pages the same way when it would end under TAP TO CONTINUE.
  */
 
 /** One block of a card. */
@@ -69,6 +71,19 @@ export const SIDEWAYS_CARD = {
   LEFT_GROW: 0.4,
   /** Between the short blocks before the long ones and those after, in the left column. */
   LEFT_BREAK: 12,
+} as const;
+
+/** Margins of an upright card (px): the layout it has always had. */
+export const UPRIGHT_CARD = {
+  /** On each side: the texts are the view's width less two margins. */
+  MARGIN: 10,
+  /** A card on one page is centred on this share of the view's height, its top TOP px down at the least. */
+  CENTRE: 0.45,
+  TOP: 16,
+  /** TAP TO CONTINUE's centre, this far above the bottom. */
+  TAP: 24,
+  /** Kept free at the bottom for TAP TO CONTINUE: its line (8 px high) starts this far above the bottom. */
+  BOTTOM: 28,
 } as const;
 
 /**
@@ -193,4 +208,31 @@ export function planSidewaysCard(blocks: readonly CardBlock[], w: number, h: num
   const left: CardPiece[] = leftItems.map((it) => ({ block: it.block, x: S.MARGIN, y: leftTop + it.y, width: leftW, left: true }));
   const pages = place(bodyPages, bodyX, bodyW).map((p) => [...left, ...p]);
   return { side: true, pages, tapX: Math.round(bodyX + bodyW / 2), tapY };
+}
+
+/**
+ * The card's plan in a `w` x `h` view held upright: every block the whole width, one under the
+ * other. When the last one ends above TAP TO CONTINUE (h - BOTTOM) they are one page, centred on
+ * CENTRE of the height (TOP at the least), as the card has always been drawn; else they go on over
+ * pages from TOP, cut as sideways (paginate: a long text between two lines, a short block whole).
+ */
+export function planUprightCard(blocks: readonly CardBlock[], w: number, h: number): CardPlan {
+  const U = UPRIGHT_CARD;
+  const width = w - U.MARGIN * 2;
+  const piece = (block: number, y: number, lines?: { from: number; count: number }): CardPiece => ({ block, x: U.MARGIN, y, width, left: false, ...(lines ? { lines } : {}) });
+  const tap = { tapX: Math.round(w / 2), tapY: h - U.TAP };
+  // One page: the blocks and their gaps (the last one's too) centred on CENTRE.
+  const heights = blocks.map((b) => b.height(width, false));
+  const total = blocks.reduce((sum, b, k) => sum + heights[k]! + b.gap, 0);
+  let y = Math.max(U.TOP, Math.round(h * U.CENTRE - total / 2));
+  let bottom = y;
+  const one = blocks.map((b, k) => {
+    const p = piece(k, y);
+    bottom = y + heights[k]!;
+    y = bottom + b.gap;
+    return p;
+  });
+  if (bottom <= h - U.BOTTOM) return { side: false, pages: [one], ...tap };
+  const pages = paginate(blocks, blocks.map((_, k) => k), width, h - U.BOTTOM - U.TOP);
+  return { side: false, pages: pages.map((p) => p.items.map((it) => piece(it.block, U.TOP + it.y, it.lines))), ...tap };
 }

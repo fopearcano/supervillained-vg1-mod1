@@ -66,8 +66,13 @@ export class GameScene implements Scene {
   private readonly magnetRings = new MagnetRings();
   private time = 0;
   private endNotified = false;
-  /** The one-time tips already shown in this walk (a restart is a new scene: they show again). */
-  private readonly tipsShown = new Set<string>();
+  /**
+   * The one-time tips already given in this walk: queued on the banner, which shows each in turn
+   * once no attack has its line. One that comes during an attack lasting to the exit is not seen
+   * in this walk; every walk is a new scene, so it is given again the next time its moment comes
+   * in a later walk (tests/tipQueue.test.ts).
+   */
+  private readonly tipsGiven = new Set<string>();
   /** Held sideways: what the kept popups keep out of (view px: the thumbs' corners...), and for which view, RUN and hand. */
   private keepOut: { w: number; h: number; run: boolean; left: boolean; boxes: Box[] } | null = null;
 
@@ -139,8 +144,8 @@ export class GameScene implements Scene {
 
   /** Queues a tip for the banner's hint line, once per walk for each `id`. */
   private tip(id: string, text: string): void {
-    if (this.tipsShown.has(id)) return;
-    this.tipsShown.add(id);
+    if (this.tipsGiven.has(id)) return;
+    this.tipsGiven.add(id);
     this.banner.tip(text);
   }
 
@@ -358,6 +363,10 @@ export class GameScene implements Scene {
     // Pooled popup texts are out of the display tree: root.destroy does not reach them.
     this.fx.popups.destroy();
     this.fx.voices.destroy();
+    // PIXI leaves a container's filters alone when it is destroyed: the world frees its curved
+    // ground's filter (World.destroy, as a story stage's world does), the scene its attack glitch.
+    this.world.destroy();
+    this.attackFilter.destroy();
   }
 
   /** Debug/test summary. */

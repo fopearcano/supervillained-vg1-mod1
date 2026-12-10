@@ -139,6 +139,8 @@ export class StoryScene implements Scene {
     this.worldFx.destroy({ children: true });
     if (this.pilot) this.game.input.override = null;
     this.stage.destroy();
+    // After the stage: the world that carried the bleach is gone (`set bleach` returns early now).
+    this.effects.destroy();
   }
 
   resize(w: number, h: number): void {

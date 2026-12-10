@@ -83,6 +83,8 @@ export class TitleScene extends Overlay {
     outlineWidth: 2,
     letterSpacing: 1,
   }).setOrigin(0.5, 1);
+  /** The glow's blur (destroyed in exit). */
+  private readonly footerBlur: BlurFilter;
   /** Seconds left of the footer's flash after a tap. */
   private footerFlash = 0;
   /** Where the lettering is centred (the middle; sideways, the middle of the left side). */
@@ -113,7 +115,8 @@ export class TitleScene extends Overlay {
     if (canContinue && cont >= 0) this.menu.selected = cont;
     const tag = actions.tag?.[0];
     this.tag = tag ? new PixelText(tag, { color: C.yellow, outline: '#000000', letterSpacing: TitleScene.TAG_SPACING }).setOrigin(0.5, 0) : null;
-    this.footerGlow.filters = [new BlurFilter({ strength: TITLE.FOOTER_GLOW_BLUR, quality: 3, resolution: 1 })];
+    this.footerBlur = new BlurFilter({ strength: TITLE.FOOTER_GLOW_BLUR, quality: 3, resolution: 1 });
+    this.footerGlow.filters = [this.footerBlur];
     this.best.setOrigin(0, 0);
     this.root.addChild(
       this.logo,
@@ -242,6 +245,14 @@ export class TitleScene extends Overlay {
   /** Android Back on the title: QUIT (closes the app on Android). */
   back(): void {
     this.actions.quit();
+  }
+
+  /**
+   * Off the stack: the footer's blur goes with the title (PIXI leaves a container's filters alone
+   * when it is destroyed). The backdrop's glitch is the park's (WalkFlow.showTitle).
+   */
+  exit(): void {
+    this.footerBlur.destroy();
   }
 
   override update(dt: number): void {

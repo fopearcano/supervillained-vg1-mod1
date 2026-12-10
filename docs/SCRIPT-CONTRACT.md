@@ -25,7 +25,7 @@ Then follow every variable bound to a scene or step through its uses (`const s =
 | `__sv.scene()` | `game.scenes.top` when the URL has `?story=`, otherwise `flow.current ?? game.scenes.top` | screens:51, 516, 526, 539, 552, 568, 574, 604, 626, 645, 663, 667, 684, 687, 691, 693, 699, 702, 707, 717, 719, 722, 727, 745, 766, 775, 786, 796, 816, 823; smoke:503, 524, 532, 537, 543, 551, 559, 579, 588, 599, 608, 616, 622, 632, 639, 651, 756; captures:30, 150, 174, 186, 215, 235, 252, 257, 273, 279, 285, 288, 312 | main.ts:85 |
 | `__sv.top()` | `game.scenes.top` | harness:239; playtest:69, 76; envshots:77, 84, 87, 97; captures:18, 39, 42, 51, 59, 100, 116, 127, 317, 323, 346, 348, 352, 366, 382, 402, 432, 438; screens:71-493, 610-634, 809 (32 sites); smoke:59-477, 684-814, 896, 914, 930 (38 sites) | main.ts:86 |
 | `__sv.storyIds()` | the scripted sub-level ids (all but the Green Zone) | smoke:898 | main.ts:88 |
-| `__sv.step(n)` | `game.loop.stepNow(n)`: n updates of LOOP.STEP (1/60 s), then one render; `step(0)` only renders | harness:273, 299; playtest:68; smoke:545, 590, 679 | main.ts:89; core/loop.ts:68-71 |
+| `__sv.step(n)` | `game.loop.stepNow(n)`: n updates of LOOP.STEP (1/60 s), then one render; `step(0)` only renders, and moves no clock (not even the render's own) | harness:273, 299; playtest:68; smoke:545, 590, 679 | main.ts:57; core/app/loop.ts:73-76 |
 | `__sv.art()` | `{ bank, loadedZones, warnings }` | smoke:242-245, 283; envshots:79-81 | main.ts:91; assets/environment.ts:110-112 |
 | `__sv.world()` (added with OPTIONS > WORLD) | `{ look, curved }`: the WORLD look of this visit and whether the stage on screen (the topmost scene with a `world`) was drawn curved at the last frame (`World.curve.on`) | smoke:471, 504; screens:530 | main.ts:61-64; mainGreenZone.ts:31 (the edition's `__sv` has it too) |
 | `__sv.faceToward(x, y)` | turns `flow.current`'s player | screens:677; captures:245 | main.ts:92-95 |
@@ -37,7 +37,7 @@ Then follow every variable bound to a scene or step through its uses (`const s =
 |---|---|---|
 | `game.loop.stop()` | harness:240; playtest:54; smoke:714 | core/loop.ts:62-65 |
 | `game.loop.start()` | smoke:775 | core/loop.ts:45-60 (main.ts:59 starts it at boot; under the harness its requestAnimationFrame never calls back) |
-| `game.loop.stepNow(n)` (through `__sv.step`) | see 1 | core/loop.ts:68-71 |
+| `game.loop.stepNow(n)` (through `__sv.step`) | see 1 | core/app/loop.ts:73-76 |
 | `game.time` (must still be 0 after the boot, so the boot runs no step) | harness:243-244; smoke:145, 147 | core/game.ts:26, 75 |
 | `game.input` | see 3 | core/game.ts:14 |
 | `game.audio` | see 10 | core/game.ts:24 |

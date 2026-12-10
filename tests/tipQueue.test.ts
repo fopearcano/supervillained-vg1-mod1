@@ -84,4 +84,28 @@ describe('the Green Zone tips queue (one at a time, in order, never during the a
     expect(run(q, 30, () => true)).toEqual([]);
     expect(q.pending).toBe(1);
   });
+
+  // BACKLOG §1b.1. The scene (core/flow/greenZone/greenZoneScene.ts `tip`) counts a one-time tip
+  // as given when it queues it, and remembers that only for the walk: its set and the banner's
+  // queue belong to the GameScene, and every walk (the title's park, PLAY, RETRY, RESTART) is a
+  // new GameScene (walkFlow.ts `newGameScene`); nothing is saved. Reaching the exit stops the
+  // threats, so an attack on at the exit never sends attackEnd: the banner holds its line to the
+  // end of the walk.
+  it('never shows a tip queued during an attack that lasts to the exit, and never spends it either', () => {
+    const q = new TipQueue(FX.TIP_TIME, FX.TIP_GAP);
+    const walkEnds = 20;
+    // The attack from 2 s to the end of the walk; the tip comes at 5 s.
+    const held = (t: number) => t >= 2;
+    run(q, 5, held);
+    q.push('PEE TO CLEAN IT!');
+    expect(run(q, walkEnds - 5, held, 5)).toEqual([]);
+    expect(q.pending).toBe(1);
+    // The next walk is a new scene, with a new queue and none of its tips given yet: the tip is
+    // queued again when its moment comes, and shows whole.
+    const next = new TipQueue(FX.TIP_TIME, FX.TIP_GAP);
+    next.push('PEE TO CLEAN IT!');
+    const spans = run(next, FX.TIP_TIME + 1);
+    expect(spans.map((s) => s.text)).toEqual(['PEE TO CLEAN IT!']);
+    expect(secs(spans[0]!)).toBeCloseTo(FX.TIP_TIME, 1);
+  });
 });

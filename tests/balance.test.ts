@@ -97,7 +97,7 @@ describe('level 1 balance (bot)', () => {
     // (it was 19.4 s from 70, and not eating at all lost a life even on the road). Measured,
     // eating nothing: the spine (155 tiles, 35.3 s) ends at 12 hunger, hungry (LOW_WARNING 50); the
     // road a player walks straight (122 tiles, 27.8 s) at 31, hungry too. A dog going for the groups
-    // he sees (the road bot at 5 tiles of greed: 253 tiles, 57.6 s) would starve on the way without
+    // he sees (the road bot at 5 tiles of greed: 254 tiles, 57.7 s) would starve on the way without
     // the food he eats there.
     const end = HUNGER.START - HUNGER.DRAIN_WALK * r.time;
     expect(end).toBeLessThan(HUNGER.LOW_WARNING);
@@ -110,11 +110,12 @@ describe('level 1 balance (bot)', () => {
 
   it('eating treats along the way keeps Zampanò out of the hungry band, with few poops to clean', () => {
     // "Alive" is too easy a bound on walks this short: the bound is the hungry line (LOW_WARNING,
-    // 50). Measured with the 160 treats in groups, S trails among them: at 2.5 tiles of greed the
-    // spine bot eats 26 (41.5 s, 0 poops, hunger never below 64), the road bot 65 (35.6 s, 2
-    // poops: 65 × 3.5 / 100; never below 86). Without the food the spine walk would starve him and
-    // the road one end at 11. With the old 88 treats and 26 digestion it was 21 and 48 eaten, 5
-    // and 12 poops.
+    // 50). Measured with the 160 treats in groups, S trails among them, none stacked up the
+    // screen (TREAT.MIN_SCREEN_GAP): at 2.5 tiles of greed the spine bot eats 31 (43.0 s, 1 poop,
+    // hunger never below 65), the road bot 70 (38.0 s, 2 poops: 70 × 3.5 / 100; never below 89);
+    // before 7 groups turned where they lay for the gap, 26 and 65 (0 and 2 poops, never below 64
+    // and 86). Without the food the spine walk would starve him and the road one end at 11. With
+    // the old 88 treats and 26 digestion it was 21 and 48 eaten, 5 and 12 poops.
     for (const walker of ['spine', 'road'] as const) {
       const r = simulate(2.5, walker);
       expect(r.minHunger, walker).toBeGreaterThan(HUNGER.LOW_WARNING);
@@ -127,17 +128,20 @@ describe('level 1 balance (bot)', () => {
   });
 
   it('a dog meets a group every so often, never a long stretch without food', () => {
-    // `fast`, the longest walk between two treats eaten. Measured: the road bot 24.9 tiles at 2.5
+    // `fast`, the longest walk between two treats eaten. Measured: the road bot 18.9 tiles at 2.5
     // tiles of greed; a dog going for any group within 5 tiles (on screen) 29.9 on the spine and
-    // 34.1 on the road, eating 71 and 88 of the 160 (2 and 3 poops): the road bot's 34 are 14
-    // tiles back to a bend of the road the S trail at 0.83 drew it past, and the way on again,
-    // not a gap between groups (no player walks back). The spine bot at 2.5 tiles goes 61 tiles
-    // without food along the hedges (the groups keep to the open) and is still never below 64
-    // hunger. Before the S trails: 25.7; 32.3 and 18.5, eating 49 and 89; 82 tiles.
+    // 35.2 on the road, eating 77 and 88 of the 160 (2 and 3 poops): the road bot's 35 go from a
+    // treat at 0.91 of the walk back to a bend of the road the S trail at 0.83 drew it past, and
+    // on again to the arc of 5 at 0.97, 6.4 tiles from that treat (just beyond its 5): not a gap
+    // between groups (no player walks back). The spine bot at 2.5 tiles goes 61 tiles without
+    // food along the hedges (the groups keep to the open) and is still never below 65 hunger.
+    // Before 7 groups turned where they lay for TREAT.MIN_SCREEN_GAP (that arc among them, then
+    // 5.4 tiles from the treat): 24.9; 29.9 and 34.1, eating 71 and 88. Before the S trails: 25.7;
+    // 32.3 and 18.5, eating 49 and 89; 82 tiles.
     expect(simulate(2.5, 'road').fast).toBeLessThanOrEqual(30);
     for (const walker of ['spine', 'road'] as const) {
       const r = simulate(5, walker);
-      expect(r.fast, walker).toBeLessThanOrEqual(35);
+      expect(r.fast, walker).toBeLessThanOrEqual(36);
       expect(r.eaten, walker).toBeGreaterThanOrEqual(40);
       expect(r.poops, walker).toBeLessThanOrEqual(3);
     }

@@ -1,4 +1,4 @@
-import { Container, Sprite } from 'pixi.js';
+import { Container, Sprite, type DestroyOptions } from 'pixi.js';
 import { TITLE } from '../../../config';
 import { TextGlitchFilter } from '../../../core/render/filters/textGlitchFilter';
 import { PixelText } from '../../../core/render/text/pixelText';
@@ -84,5 +84,11 @@ export class TitleLogo extends Container {
     this.textBurstLeft -= dt;
     f.burst = this.textBurstLeft > 0 ? rnd(TITLE.TEXT_GLITCH_BURST) : 0;
     f.idle = TITLE.TEXT_GLITCH_IDLE;
+  }
+
+  /** The lettering's glitch goes with it (PIXI leaves a container's filters alone when it is destroyed). */
+  override destroy(options?: DestroyOptions): void {
+    this.titleGlitch.destroy();
+    super.destroy(options);
   }
 }

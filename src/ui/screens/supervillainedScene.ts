@@ -70,6 +70,8 @@ export class SupervillainedScene implements Scene {
   private readonly stage = new Container();
   private readonly logo = new Sprite();
   private readonly glow = new Sprite();
+  /** The halo's blur (destroyed in exit). */
+  private readonly glowBlur: BlurFilter;
   private readonly sparks = new SnapSparks();
   private art: TitleArt | null | undefined;
   private w = 216;
@@ -88,7 +90,8 @@ export class SupervillainedScene implements Scene {
     this.glow.anchor.set(0.5);
     // A pale halo (normal blending: an additive glow vanishes on bright backgrounds).
     this.glow.tint = 0xfff3a0;
-    this.glow.filters = [new BlurFilter({ strength: SV.GLOW_BLUR, quality: 3, resolution: 1 })];
+    this.glowBlur = new BlurFilter({ strength: SV.GLOW_BLUR, quality: 3, resolution: 1 });
+    this.glow.filters = [this.glowBlur];
     this.stage.addChild(this.glow, this.sparks, this.logo);
     this.root.addChild(this.dim, this.stage, this.flash);
     this.stage.visible = false;
@@ -171,5 +174,10 @@ export class SupervillainedScene implements Scene {
     if (this.finished) return;
     this.finished = true;
     this.onDone();
+  }
+
+  /** Off the stack: the halo's blur goes with it (PIXI leaves a container's filters alone when it is destroyed). */
+  exit(): void {
+    this.glowBlur.destroy();
   }
 }

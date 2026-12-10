@@ -12,6 +12,10 @@ import { optionView } from '../src/story/steps/dialogue';
 import { CHAPTER_TITLES } from '../src/content/campaign/titles';
 import { STORY_MAPS, THEMES } from '../src/content/maps/storyMaps';
 import { parseAsciiMap } from '../src/systems/world/level';
+import { endingCard, levelCard, noticeCard, professorCard, subLevelCard } from '../src/core/flow/storyCards';
+import { uprightBlocks, type CardLine } from '../src/ui/screens/story/storyCardScene';
+import { planUprightCard, UPRIGHT_CARD } from '../src/ui/screens/story/storyCardLayout';
+import { SPRITES } from '../src/core/assets/manifest';
 
 describe('campaign state rules', () => {
   it('clamps meters and reports real changes only', () => {
@@ -142,22 +146,63 @@ describe('VG1 campaign data', () => {
     expect(CHAPTER_TITLES[7]).toBe('Back to the Greenzone');
   });
 
-  it("no scene's card is longer than the longest the layout is checked with: 32 lines of 24 letters (216 px wide)", () => {
-    // (Upright, a card that long still runs under TAP TO CONTINUE on a short phone: docs/BACKLOG.md.)
-    // The card's own greedy word wrap (core/render/text/pixelText.ts, layoutLines) at w - 20 px.
-    const lines = (text: string, max: number): number => {
-      let n = 1;
-      let len = 0;
-      for (const word of text.split(' ').filter(Boolean)) {
-        const needed = len === 0 ? word.length : len + 1 + word.length;
-        if (needed > max && len > 0) {
-          n++;
-          len = word.length;
-        } else len = needed;
+  it('no story card ends under TAP TO CONTINUE held upright: it fits on one page or goes on over pages', () => {
+    // Every card StoryCardScene shows: the notices, each level's card and the Professor's aside,
+    // every scene's card (first played and replayed) and both endings at the extremes of the meters.
+    const cards: Array<[string, CardLine[]]> = [
+      ['the dream notice', noticeCard('dream-rewritten')],
+      ['the Level 1 notice', noticeCard('level1-rewritten')],
+    ];
+    for (const ch of CHAPTERS) {
+      cards.push([`level ${ch.number}`, levelCard(ch)], [`level ${ch.number}'s Professor`, professorCard(ch)]);
+      for (const sub of ch.subLevels) cards.push([sub.id, subLevelCard(ch, sub, false)], [`${sub.id} replayed`, subLevelCard(ch, sub, true)]);
+    }
+    for (const oath of ['enforced', 'silent'])
+      for (const grace of [0, 100])
+        for (const standing of [0, 100]) {
+          const s = newCampaign();
+          s.flags.oath = oath;
+          Object.assign(s.meters, { grace, standing, supervillained: 100 });
+          s.book.values = ['COMRADESHIP', 'PHYSICAL COURAGE', 'KEPT OATHS', 'AN HONEST SHARE', 'RESISTANCE'];
+          s.book.marvels = [...KNOWN_MARVELS];
+          cards.push([`${ending(s)} ending, grace ${grace}, standing ${standing}`, endingCard(s)]);
+        }
+    // Upright views (computeViewport): the narrowest and the widest at their shortest, the 4:3
+    // tablet, the phones (16:9, the screenshots' 400 x 860 at 2x, 18:9, 19:9) and the tallest.
+    const views = [
+      [192, 310],
+      [270, 436],
+      [211, 341],
+      [216, 384],
+      [200, 430],
+      [216, 432],
+      [216, 456],
+      [192, 457],
+    ] as const;
+    const U = UPRIGHT_CARD;
+    const wrong: string[] = [];
+    for (const [name, lines] of cards) {
+      // The pixel font (8 px a glyph, lines 8 px high) and the Professor's picture at 2x.
+      const blocks = uprightBlocks(lines, 8, 8, SPRITES.professorFace.h * 2);
+      for (const [w, h] of views) {
+        const plan = planUprightCard(blocks, w, h);
+        for (const page of plan.pages)
+          for (const p of page) {
+            const b = blocks[p.block]!;
+            const bottom = p.y + (p.lines ? p.lines.count * (b.long!.lineH + b.long!.lineGap) - b.long!.lineGap : b.height(p.width, false));
+            if (p.y < U.TOP || bottom > h - U.BOTTOM) wrong.push(`${name} at ${w}x${h}: block ${p.block} from y ${p.y} to ${bottom}`);
+          }
+        // Over pages, nothing is lost: each block shown whole once, or each of its lines once.
+        const shown = plan.pages.flat();
+        blocks.forEach((b, k) => {
+          const pieces = shown.filter((p) => p.block === k);
+          const count = pieces.some((p) => p.lines) ? pieces.reduce((n, p) => n + p.lines!.count, 0) : pieces.length;
+          const want = pieces.some((p) => p.lines) ? b.long!.lines(w - U.MARGIN * 2) : 1;
+          if (count !== want) wrong.push(`${name} at ${w}x${h}: block ${k} shows ${count} of ${want}`);
+        });
       }
-      return n;
-    };
-    for (const c of CHAPTERS) for (const s of c.subLevels) expect(lines(s.happens, 24), s.id).toBeLessThanOrEqual(32);
+    }
+    expect(wrong).toEqual([]);
   });
 
   it('numbers sub-levels n.1, n.2 ... with unique ids (36, plus the 1.0 Green Zone walk)', () => {
