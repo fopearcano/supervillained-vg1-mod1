@@ -6,6 +6,27 @@ import { hex } from '../../core/util/color';
 export { C };
 
 
+/**
+ * A button's box (a menu row, a dialogue choice): a dark fill, purple on the keyboard's selection
+ * (`sel`), with its alpha (`selAlpha` when selected, if given); a red frame and a yellow one just
+ * inside it, white on the selection's `blink`; both frames grey when `locked`. Clears `g` first.
+ */
+export function paintButton(
+  g: Graphics,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  sel: boolean,
+  blink: boolean,
+  look: { alpha: number; selAlpha?: number; locked?: boolean },
+): void {
+  g.clear();
+  g.rect(x, y, w, h).fill({ color: sel ? 0x3a1050 : 0x000000, alpha: sel ? (look.selAlpha ?? look.alpha) : look.alpha });
+  frameRect(g, x, y, w, h, hex(look.locked ? '#4a4a5a' : C.red));
+  frameRect(g, x + 1, y + 1, w - 1, h - 1, hex(look.locked ? '#5a5a6a' : sel && blink ? C.white : C.yellow), 0.9);
+}
+
 /** 1px rectangle outline drawn with filled rects (always crisp). */
 export function frameRect(g: Graphics, x: number, y: number, w: number, h: number, color: number, alpha = 1): void {
   g.rect(x, y, w, 1).fill({ color, alpha });

@@ -178,8 +178,9 @@ the mini-game controllers and `ButtonPicker` are plain classes holding a `root`.
   bucket and the great helm), `carriedLabel.ts` (what he carries, over his head), `effects/`
   (particles, popups, the Green Zone's rings, bark waves, digestion bubble, magnet rings, exit
   marker), `markers/` (the walks' sight cones, goal rings, flames, combat rings and marks).
-- `ui/` — `widgets/` (`menu.ts`, `menuButton.ts`, `overlay.ts` the overlay scene base, `paperCard.ts`,
-  `retro.ts` paint helpers, `logo.ts`), `hud/` (`greenZoneHud.ts`, `radar.ts`, `hungerBar.ts`,
+- `ui/` — `widgets/` (`menu.ts`, `menuButton.ts`, `pickList.ts`: a list of buttons picked by keys
+  or taps, the menus' and the dialogue's choices, and `tapHit`, the tap rule they share (`INPUT.TAP_MARGIN`),
+  `overlay.ts` the overlay scene base, `paperCard.ts`, `retro.ts` paint helpers, `logo.ts`), `hud/` (`greenZoneHud.ts`, `radar.ts`, `hungerBar.ts`,
   `attackBanner.ts` (also the Green Zone's one-time tips), `noticeStack.ts`, `offscreenArrow.ts`: the
   walk's goal pointer, arrow + goal name), `touch/` (`touchControls.ts`: the action
   button's modes, the switcher, gesture hints, left-hand mirror), `effects/` (`discoLights.ts` the
@@ -267,7 +268,8 @@ server, which reloads the page on every change and breaks the run.
   container, `update(dt)`, `resize(w, h)`, and `back()` if the Android Back button should do
   something on it (usually what Escape does). Push it from `core/flow/walkFlow.ts` (the walk's
   screens, in both editions), `core/flow/flow.ts` or `core/flow/storyFlow.ts`; menus use `ui/widgets/menu.ts`; continue / confirm with
-  `input.consumeContinue()`; Escape is `input.consume('back')`. Change scenes inside `game.transition.play(mid)`
+  `input.consumeContinue()`; Escape is `input.consume('back')`; buttons of its own picked by keys
+  and taps: a `PickList` (`ui/widgets/pickList.ts`), so its taps land as a menu's do. Change scenes inside `game.transition.play(mid)`
   (the flows' `glitch()`): presses during the first half are dropped, so a double tap cannot run an
   action twice.
 - **Green Zone walk (1.0) rules**: `systems/` (pure, tested: needs, scoring, threats, lives,

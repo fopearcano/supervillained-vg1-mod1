@@ -65,6 +65,10 @@
   },
   "ACTION_TTL": 0.25,
   "TAP_SLOP": 10,
+  "TAP_MARGIN": {
+   "X": 4,
+   "Y": 3
+  },
   "KEYBOARD_WALK_MAG": 0.8,
   "SWIPE_MIN": 16,
   "SWIPE_MAX_TIME": 0.45,

@@ -40,7 +40,7 @@ describe('rule 1: PixiJS v8 syntax only', () => {
 
 describe('rule 3: game objects extend Container', () => {
   /** Stateless paint helpers that draw into the caller's own Graphics (rule 3, point 2). */
-  const PAINT_HELPERS = new Set(['frameRect', 'retroBox', 'drawPaperCard', 'drawHighlight', 'drawSword', 'drawShield', 'drawButton']);
+  const PAINT_HELPERS = new Set(['frameRect', 'retroBox', 'drawPaperCard', 'drawHighlight', 'drawSword', 'drawShield', 'drawButton', 'paintButton']);
 
   it('no exported function takes or returns a raw Sprite, Graphics or PixelText (but the paint helpers)', () => {
     const bad: string[] = [];

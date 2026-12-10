@@ -33,6 +33,12 @@ export const INPUT = {
   /** Max movement (px) for a pointer press/release to count as a tap. */
   TAP_SLOP: 10,
   /**
+   * How far beside (X) and above or below (Y) a button a tap still lands on it (px): a menu's
+   * rows and the dialogue's choices alike (ui/widgets/pickList.ts, tapHit). Where two buttons
+   * are closer than twice that, their margins overlap: the tap goes to the nearer one.
+   */
+  TAP_MARGIN: { X: 4, Y: 3 },
+  /**
    * Stick magnitude of keyboard walking: full walking speed, but below the story's "charging"
    * threshold (STORY.PACE.CHARGE_MAG). Holding Shift pushes it to 1 (and runs).
    */

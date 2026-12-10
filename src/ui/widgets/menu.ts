@@ -1,5 +1,6 @@
 import { Container } from 'pixi.js';
 import type { Input } from '../../core/input';
+import { type ArrowDir, PickList, columnStep, type ListNav } from './pickList';
 import { MenuButton } from './menuButton';
 
 export interface MenuItem {
@@ -29,8 +30,24 @@ export function rowsPerColumn(n: number, itemH: number, maxHeight: number): numb
 }
 
 /**
+ * Where an arrow takes a menu's selection, `k` of `n` buttons in columns of `per` (filled top to
+ * bottom): up / down through them all, wrapping round; left / right across the columns on the same
+ * row (the last column may be shorter: then its last button). Pure (tested).
+ */
+export function menuStep(k: number, n: number, per: number, dir: ArrowDir): number {
+  if (dir === 'up' || dir === 'down') return columnStep(k, n, dir);
+  const cols = Math.ceil(n / per);
+  const col = (Math.floor(k / per) + (dir === 'left' ? -1 : 1) + cols) % cols;
+  return Math.min(n - 1, col * per + (k % per));
+}
+
+const UP_DOWN: readonly ArrowDir[] = ['up', 'down'];
+const ARROWS: readonly ArrowDir[] = ['up', 'down', 'left', 'right'];
+
+/**
  * Vertical list of retro buttons. Works with taps (hit test on release) and with the keyboard
- * (up/down + Enter/Space/J/X: Input.consumeContinue). On a screen too short for one column even
+ * (up/down + Enter/Space/J/X: Input.consumeContinue), through a PickList (pickList.ts: the
+ * dialogue's choices are picked the same way). On a screen too short for one column even
  * with its gaps closed up (a phone held sideways, OPTIONS > LANDSCAPE), the buttons go in columns
  * side by side, filled top to bottom; left/right then step across the columns.
  */
@@ -40,12 +57,16 @@ export class Menu extends Container {
     return this;
   }
   private readonly rows: MenuButton[] = [];
-  selected = 0;
+  /** Selection, keys and taps (it holds `rows` itself). */
+  private readonly list = new PickList(this.rows);
   private time = 0;
-  /** Keyboard navigation is active (shows the selection marker). */
-  private keyboard = false;
   /** Rows per column at the last layout (all of them: one column). */
   private perColumn = Infinity;
+  /** The arrows: up / down; left / right too while the buttons are in columns (set by layout). */
+  private readonly nav: { dirs: readonly ArrowDir[] } & ListNav = {
+    dirs: UP_DOWN,
+    step: (k, n, dir) => menuStep(k, n, this.perColumn, dir),
+  };
 
   constructor(
     items: MenuItem[],
@@ -59,6 +80,14 @@ export class Menu extends Container {
       this.root.addChild(row);
       this.rows.push(row);
     }
+  }
+
+  /** The selected button (the keyboard's; a tap selects the button it picks). */
+  get selected(): number {
+    return this.list.selected;
+  }
+  set selected(k: number) {
+    this.list.selected = k;
   }
 
   /** Number of buttons. */
@@ -106,6 +135,7 @@ export class Menu extends Container {
   layout(cx: number, top: number, maxHeight = Infinity): void {
     const per = this.rowsPerColumn(maxHeight);
     this.perColumn = per < this.rows.length ? per : Infinity;
+    this.nav.dirs = this.columns ? ARROWS : UP_DOWN;
     const step = this.itemH + this.gapWithin(maxHeight, per);
     const left = cx - this.widthWithin(maxHeight) / 2 + this.itemWidth / 2;
     this.rows.forEach((r, k) => {
@@ -129,47 +159,11 @@ export class Menu extends Container {
 
   update(dt: number, input: Input): void {
     this.time += dt;
-    if (input.consume('up')) {
-      this.keyboard = true;
-      this.selected = (this.selected + this.rows.length - 1) % this.rows.length;
-    }
-    if (input.consume('down')) {
-      this.keyboard = true;
-      this.selected = (this.selected + 1) % this.rows.length;
-    }
-    if (this.columns) {
-      // Across the columns, keeping the row; the last column may be shorter (its last button).
-      const per = this.perColumn;
-      const across = (dir: number): void => {
-        this.keyboard = true;
-        const cols = Math.ceil(this.rows.length / per);
-        const col = (Math.floor(this.selected / per) + dir + cols) % cols;
-        this.selected = Math.min(this.rows.length - 1, col * per + (this.selected % per));
-      };
-      if (input.consume('left')) across(-1);
-      if (input.consume('right')) across(1);
-    }
-    if (input.consumeContinue()) {
-      this.rows[this.selected]?.item.action();
-      return;
-    }
-    for (const tap of input.consumeTaps()) {
-      const hit = this.rows.findIndex((r) => tap.x >= r.boxX - 4 && tap.x <= r.boxX + r.boxW + 4 && tap.y >= r.boxY - 3 && tap.y <= r.boxY + r.boxH + 3);
-      if (hit >= 0) {
-        this.selected = hit;
-        this.redraw();
-        this.rows[hit]!.item.action();
-        return;
-      }
-    }
-    this.redraw();
+    const k = this.list.pick(input, this.nav, this.time);
+    if (k >= 0) this.rows[k]?.item.action();
   }
 
   private redraw(): void {
-    const blink = Math.floor(this.time * 4) % 2 === 0;
-    this.rows.forEach((r, k) => {
-      const sel = this.keyboard && k === this.selected;
-      r.draw(sel, blink);
-    });
+    this.list.draw(this.time);
   }
 }

@@ -3085,3 +3085,46 @@ lifecycle and engine), each finding checked by an independent refuter. Left open
   the tips given are the walk's own, and every walk is a new scene, so it is given again the next
   time its moment comes. A test pins it (`tests/tipQueue.test.ts`); the scene's set is now named
   `tipsGiven`.
+
+## The dialogue's choices take taps as the menus do (the owner)
+
+It was `BACKLOG.md` 2.1: the choice wheel (`ui/story/dialogueBox.ts`) re-implemented the menu
+(`ui/widgets/menu.ts`) with a smaller tap area. A tap counted on a choice only inside its box
+across and up to 2 px above or below it, where a menu row takes 4 px either side and 3 above or
+below. The owner asked for the structural fix.
+
+- **One list for both: `PickList`** (`ui/widgets/pickList.ts`). It holds the buttons' selection
+  and the keyboard's marker, reads the arrows a list answers (the others stay for the screen), a
+  continue key (`Input.consumeContinue`) and the taps. It paints the selection blinking four times
+  a second. A Menu and the dialogue's choices each own one. They keep their own buttons
+  (`MenuButton`, `ChoiceButton`), their layouts and their arrows (`menuStep`: up / down through
+  the menu, left / right across its columns; the choices: up / down in a column, `gridStep`
+  sideways).
+- **One tap rule: `tapHit`**, with the margin in `INPUT.TAP_MARGIN` (4 px beside, 3 above or below,
+  the menus' old numbers). Where two buttons are closer than twice the margin, their margins
+  overlap and a tap there goes to the nearer one; half way, to the first. The old tests took the
+  first button whose margin held the tap: the upper row got all of the overlap.
+- **What changed for a player.**
+  - The choices take a tap up to 4 px beside them and 3 px above or below them. Between two
+    choices 4 px apart (upright, and side by side sideways) the tap goes to the nearer one.
+  - A tap selects the choice it picks, as it selects a menu row. A locked choice tapped shows why
+    it is locked; a continue key then picks it again (the same notice), never the choice selected
+    before.
+  - Menus whose rows are under 6 px apart: a tap between two rows goes to the nearer one, where
+    the upper row took every tap up to 3 px under it. What changes hands runs from half way down
+    the gap to 3 px under the upper row. In the story menu and a level's scenes (3 px gaps) that is
+    from 1.5 px under a row, the next row's top edge included: a tap on the top edge of LEVEL 3
+    opened LEVEL 2. In the story pause and CONTROLS (4 px), from 2 to 3 px under a row. In LEVEL
+    END (5 px), from 2.5 to 3 px. In a menu squeezed onto a short screen (down to 2 px gaps:
+    OPTIONS held sideways), from 1 px under a row, the next row's top line included. Where rows
+    are at least 6 px apart (the title, OPTIONS, the walk's pause, GAME OVER, the confirmations)
+    and columns 8 px apart, the two rules agree on every point. `tests/pickList.test.ts` sweeps
+    both cases.
+  - The keys and the drawing (`paintButton` in `retro.ts`, the same fills and frames as before)
+    are unchanged. `npm run lock -- check` holds: no playtest or capture taps a menu row or a
+    choice. `tests/choiceTaps.test.ts` taps the real `DialogueBox` and `Menu` (Pixi stubbed) over
+    a grid of points on four views and in the five tighter menus. In Chromium, real touch taps
+    3 px left of a choice, 2.6 px under the last one and in the gap between two sideways choices
+    picked the expected choice; the old list took none of the first two.
+- **Not changed:** the word games' `ButtonPicker` (`story/minigames/words.ts`) still takes a tap
+  inside a button only. The mini-games are deferred by the owner (`BACKLOG.md`, Deferred 2).

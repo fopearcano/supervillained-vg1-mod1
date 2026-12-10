@@ -379,7 +379,7 @@ Rules:
 1. **Records become classes.** A record that pairs a display object with state becomes a Container class. Today's examples: `{ sprite, ... }`, `{ t: PixelText, life }`, `Map<number, Sprite>`, `{ g, t, x, y, w, h }`, and Menu's `Row`. Outside code calls the class's methods and reads its state, never its children.
 2. **Raw display objects that are allowed:**
    - children private to one class: the pools inside Particles and Popups, MapRenderer's chunked ground, a scene's private texts and boxes, a mini-game view's sprites;
-   - stateless paint helpers that draw into the caller's own Graphics: frameRect, retroBox, drawPaperCard, drawButton, drawSword, drawShield.
+   - stateless paint helpers that draw into the caller's own Graphics: frameRect, retroBox, paintButton, drawPaperCard, drawButton, drawSword, drawShield.
 3. **Plain layer Containers stay plain.** World.decalLayer, objectLayer and fxLayer; StoryScene stageLayer, gameLayer, uiLayer and worldFx; GreenZoneFx.below and above.
 4. **Not game objects, so they stay plain classes holding `root`:**
    - scenes (SceneManager and `__sv.top().root` need `root`);

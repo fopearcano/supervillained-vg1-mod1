@@ -65,10 +65,11 @@ the spot against walls, the facing flicker, the sideways view.
 
 None blocks work; fix each when the code around it is next changed.
 
-1. **The choice wheel (`ui/story/dialogueBox.ts`) re-implements `ui/widgets/menu.ts`** with a
-   different tap margin (2 px above and below a choice; a menu row takes 4 across and 3 up and
-   down), and the GLOSSARY / COUCH cards copy their close logic. (Their keys now agree:
-   `Input.consumeContinue`.)
+1. **The GLOSSARY and COUCH cards copy their close logic** (Escape / Back, the guard, a continue
+   key, a tap outside the card or within 6 x 5 px of CLOSE). The choice wheel now picks with the
+   menus' `PickList` and tap rule (`DECISIONS.md`, "The dialogue's choices take taps as the
+   menus do"). The word games' `ButtonPicker` still takes a tap inside a button only (mini-games:
+   Deferred 2).
 2. **The art deliveries are committed as zips at the repository root (~300 MB)**, as delivered
    (`DECISIONS.md`, sprite updates). Every clone pays for them; Git LFS or release attachments
    would keep the history smaller. Owner's decision.

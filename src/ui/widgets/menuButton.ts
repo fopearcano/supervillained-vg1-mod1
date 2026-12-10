@@ -1,12 +1,12 @@
 import { Container, Graphics } from 'pixi.js';
 import { PixelText } from '../../core/render/text/pixelText';
 import type { MenuItem } from './menu';
-import { C, frameRect } from './retro';
-import { hex } from '../../core/util/color';
+import { C, paintButton } from './retro';
 
 /**
  * One retro button of a Menu: its box and its label, [box, text]. It stays at 0, 0; its
- * rectangle (boxX, boxY, boxW, boxH) is in the menu's coordinates, set by the menu's layout.
+ * rectangle (boxX, boxY, boxW, boxH) is in the menu's coordinates, set by the menu's layout. The
+ * menu picks it with keys and taps through a PickList (pickList.ts).
  * Scripts read `item` and `text` (scripts/story-smoke.mjs, scripts/screenshot.mjs).
  */
 export class MenuButton extends Container {
@@ -41,11 +41,7 @@ export class MenuButton extends Container {
 
   /** Repaints the box: `sel` is the keyboard selection, `blink` its frame's blink. */
   draw(sel: boolean, blink: boolean): void {
-    const g = this.box;
-    g.clear();
-    g.rect(this.boxX, this.boxY, this.boxW, this.boxH).fill({ color: sel ? 0x3a1050 : 0x000000, alpha: sel ? 0.75 : 0.55 });
-    frameRect(g, this.boxX, this.boxY, this.boxW, this.boxH, hex(C.red));
-    frameRect(g, this.boxX + 1, this.boxY + 1, this.boxW - 1, this.boxH - 1, hex(sel && blink ? C.white : C.yellow), 0.9);
+    paintButton(this.box, this.boxX, this.boxY, this.boxW, this.boxH, sel, blink, { alpha: 0.55, selAlpha: 0.75 });
   }
 }
 

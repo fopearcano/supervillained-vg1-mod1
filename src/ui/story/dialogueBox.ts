@@ -5,12 +5,16 @@ import { ensureCharacters } from '../../core/assets/build';
 import { type CharacterKey, CHARACTERS, spriteName, textureName } from '../../core/assets/manifest';
 import type { Input } from '../../core/input';
 import { PixelText } from '../../core/render/text/pixelText';
-import { hex } from '../../core/util/color';
 import { withOldWords } from '../../story/names';
-import { C, frameRect, retroBox } from '../widgets/retro';
+import { type ArrowDir, PickList, columnStep, type ListNav } from '../widgets/pickList';
+import { C, paintButton, retroBox } from '../widgets/retro';
 import { speakerOf } from './speakers';
 import { choiceCells, gridStep, SIDEWAYS_DIALOGUE, sidewaysBox, sidewaysBoxHeight } from './storyLayout';
 import { Container, type DestroyOptions, Graphics, Sprite, Texture } from 'pixi.js';
+
+/** The arrows the choices answer: up / down in one column (upright), all four in the grid (sideways). */
+const COLUMN_ARROWS: readonly ArrowDir[] = ['up', 'down'];
+const GRID_ARROWS: readonly ArrowDir[] = ['up', 'down', 'left', 'right'];
 
 export interface ChoiceView {
   label: string;
@@ -21,7 +25,8 @@ export interface ChoiceView {
  * One option of the dialogue's choice list: [box, text]. It stays at 0, 0; its rectangle
  * (boxX, boxY, boxW, boxH) is in the dialogue's coordinates. The text is made with the button
  * (its height sizes the row); the box when the row is placed, as the list makes them: every
- * text first, then the boxes.
+ * text first, then the boxes. The list picks it with keys and taps as a menu picks its rows
+ * (PickList, ui/widgets/pickList.ts: the same tap margin).
  */
 export class ChoiceButton extends Container {
   private box!: Graphics;
@@ -59,11 +64,7 @@ export class ChoiceButton extends Container {
 
   /** Repaints the box: `sel` is the keyboard selection, `blink` its frame's blink. */
   draw(sel: boolean, blink: boolean): void {
-    const g = this.box;
-    g.clear();
-    g.rect(this.boxX, this.boxY, this.boxW, this.boxH).fill({ color: sel ? 0x3a1050 : 0x000000, alpha: 0.7 });
-    frameRect(g, this.boxX, this.boxY, this.boxW, this.boxH, hex(this.locked ? '#4a4a5a' : C.red));
-    frameRect(g, this.boxX + 1, this.boxY + 1, this.boxW - 1, this.boxH - 1, hex(this.locked ? '#5a5a6a' : sel && blink ? C.white : C.yellow), 0.9);
+    paintButton(this.box, this.boxX, this.boxY, this.boxW, this.boxH, sel, blink, { alpha: 0.7, locked: this.locked });
   }
 
   /** Destroys the box, then the text, with the options they had as the dialogue's children; then the button. */
@@ -95,7 +96,8 @@ export class DialogueBox extends Container {
   /** Box height: at least the classic four lines, taller (upwards) for a longer line. */
   private boxH: number = STORY.DIALOGUE_BOX.MIN_H;
   private readonly choices = new Container();
-  private choiceRows: ChoiceButton[] = [];
+  /** The choices' buttons, their selection, keys and taps. */
+  private readonly choiceList = new PickList<ChoiceButton>();
   /** The choices shown (kept so a turn of the screen can lay them out again). */
   private choiceViews: ChoiceView[] = [];
   /** Columns of the choice list: 1 upright, side by side sideways (the arrows then move in a grid). */
@@ -108,8 +110,6 @@ export class DialogueBox extends Container {
   private w = 216;
   private h = 400;
   private time = 0;
-  selected = 0;
-  private keyboard = false;
   /** Typewriter speed in characters per second (text-speed setting). */
   cps: number = STORY.TEXT_CPS.normal;
   /** The sprite a speaker's portrait shows (the story scene dresses the cast for the dream). */
@@ -131,7 +131,7 @@ export class DialogueBox extends Container {
     this.h = h;
     this.redrawBox();
     // The screen turned (or resized) while the choices showed: lay them out for the new view.
-    if (this.choiceRows.length) this.placeChoices(this.choiceViews, this.selected, this.keyboard);
+    if (this.choiceList.buttons.length) this.placeChoices(this.choiceViews, this.choiceList.selected, this.choiceList.keyboard);
   }
 
   private get sideways(): boolean {
@@ -245,13 +245,13 @@ export class DialogueBox extends Container {
   private placeChoices(options: ChoiceView[], selected: number, keyboard: boolean): void {
     this.clearChoices();
     this.choiceViews = options;
-    this.selected = selected;
-    this.keyboard = keyboard;
+    this.choiceList.selected = selected;
+    this.choiceList.keyboard = keyboard;
     if (this.sideways) {
       this.placeSideways(options);
       return;
     }
-    this.choiceCols = 1;
+    this.setColumns(1);
     const gap = 4;
     const bw = this.w - 16;
     const x = 8;
@@ -264,10 +264,10 @@ export class DialogueBox extends Container {
       const h = heights[k]!;
       b.place(x, y, bw, h);
       this.choices.addChild(b);
-      this.choiceRows.push(b);
+      this.choiceList.buttons.push(b);
       y += h + gap;
     });
-    this.drawChoices();
+    this.choiceList.draw(this.time);
   }
 
   /**
@@ -277,7 +277,7 @@ export class DialogueBox extends Container {
   private placeSideways(options: ChoiceView[]): void {
     const S = SIDEWAYS_DIALOGUE;
     const cells = choiceCells(options.length, S.CHOICE_COLUMNS, this.boxX, this.boxW, S.CHOICE_GAP);
-    this.choiceCols = Math.max(1, Math.min(S.CHOICE_COLUMNS, options.length));
+    this.setColumns(Math.max(1, Math.min(S.CHOICE_COLUMNS, options.length)));
     const buttons = options.map((o, k) => new ChoiceButton(o, cells[k]!.w));
     const rows = cells.length ? cells[cells.length - 1]!.row + 1 : 0;
     const rowH: number[] = new Array<number>(rows).fill(16);
@@ -296,58 +296,41 @@ export class DialogueBox extends Container {
       const c = cells[k]!;
       b.place(c.x, rowY[c.row]!, c.w, rowH[c.row]!);
       this.choices.addChild(b);
-      this.choiceRows.push(b);
+      this.choiceList.buttons.push(b);
     });
-    this.drawChoices();
+    this.choiceList.draw(this.time);
+  }
+
+  private setColumns(cols: number): void {
+    this.choiceCols = cols;
+    this.choiceNav.dirs = cols > 1 ? GRID_ARROWS : COLUMN_ARROWS;
   }
 
   get hasChoices(): boolean {
-    return this.choiceRows.length > 0;
+    return this.choiceList.buttons.length > 0;
   }
 
   private clearChoices(): void {
-    for (const r of this.choiceRows) r.destroy();
-    this.choiceRows = [];
+    for (const r of this.choiceList.buttons) r.destroy();
+    this.choiceList.buttons = [];
     this.choiceViews = [];
     this.choices.removeChildren();
   }
 
-  private drawChoices(): void {
-    const blink = Math.floor(this.time * 4) % 2 === 0;
-    this.choiceRows.forEach((r, k) => {
-      const sel = this.keyboard && k === this.selected;
-      r.draw(sel, blink);
-    });
-  }
+  /** The arrows: up / down in one column, wrapping round (upright); all four in the grid sideways (gridStep). Set with the columns. */
+  private readonly choiceNav: { dirs: readonly ArrowDir[] } & ListNav = {
+    dirs: COLUMN_ARROWS,
+    step: (k, n, dir) => (this.choiceCols > 1 ? gridStep(k, n, this.choiceCols, dir) : columnStep(k, n, dir)),
+  };
 
   /**
-   * Handles input for the choice list. Returns the picked index (or a locked index, so the
-   * caller can say why it doesn't work), else -1.
+   * Handles input for the choice list, as a menu does (PickList: arrows, a continue key, a tap
+   * on a choice or within the menus' tap margin of it). Returns the picked index (or a locked
+   * index, so the caller can say why it doesn't work), else -1.
    */
   updateChoices(input: Input): number {
-    if (!this.choiceRows.length) return -1;
-    if (this.choiceCols > 1) {
-      // Side by side (sideways): the arrows move in the grid.
-      for (const dir of ['up', 'down', 'left', 'right'] as const) {
-        if (!input.consume(dir)) continue;
-        this.keyboard = true;
-        this.selected = gridStep(this.selected, this.choiceRows.length, this.choiceCols, dir);
-      }
-    } else if (input.consume('up')) {
-      this.keyboard = true;
-      this.selected = (this.selected + this.choiceRows.length - 1) % this.choiceRows.length;
-    }
-    if (input.consume('down')) {
-      this.keyboard = true;
-      this.selected = (this.selected + 1) % this.choiceRows.length;
-    }
-    if (input.consumeContinue()) return this.selected;
-    for (const tap of input.consumeTaps()) {
-      const hit = this.choiceRows.findIndex((r) => tap.x >= r.boxX && tap.x <= r.boxX + r.boxW && tap.y >= r.boxY - 2 && tap.y <= r.boxY + r.boxH + 2);
-      if (hit >= 0) return hit;
-    }
-    this.drawChoices();
-    return -1;
+    if (!this.choiceList.buttons.length) return -1;
+    return this.choiceList.pick(input, this.choiceNav, this.time);
   }
 
   update(dt: number): void {
@@ -356,7 +339,7 @@ export class DialogueBox extends Container {
       this.shown = Math.min(this.full.length, this.shown + dt * this.cps);
       this.text.setText(withOldWords(this.full, Math.floor(this.shown), C.white));
     }
-    this.more.visible = !this.typing && !this.choiceRows.length && Math.floor(this.time * 3) % 2 === 0;
-    if (this.choiceRows.length) this.drawChoices();
+    this.more.visible = !this.typing && !this.choiceList.buttons.length && Math.floor(this.time * 3) % 2 === 0;
+    if (this.choiceList.buttons.length) this.choiceList.draw(this.time);
   }
 }
