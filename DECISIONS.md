@@ -3168,13 +3168,20 @@ structure. `docs/STORY.md`, Systems, says what a player meets; here is how and w
   walk), so real players and the playtest see the same layout. 8.4's errand gathers treats as its
   things already: they now feed the digestion, and nothing more is laid there; 7.3's ride lays
   none (on horseback he could not eat them).
-- **The belly goes on between scenes** (`CampaignState.belly.digestion`), and counts treats,
-  poops and bullies barked off for the Book. Only the meter is kept: a meter carried full to the
-  next stage or scene starts its warning again there (`Digestion.resume`), so a poop owed is never
-  lost. A stage the scene comes back to (3.2 and 3.4 return to the Lido) is as he left it: the
-  treats still lying, his piles, nothing laid again. Like everything a scene does it is saved with the
-  attempt. Added inside save version 3 with defaults, as the band was: no new version
-  (`loadCampaign` cleans it, `cleanBelly`, `cleanKit`).
+- **The belly goes on between scenes** (`CampaignState.belly.digestion`), and counts treats, poops
+  and bullies barked off for the Book. Only the meter is kept: a meter carried full to the next
+  stage or scene starts its warning again there as soon as he can squat (`Digestion.resume`; not on
+  horseback, nor while a walk holds his nerve), so a poop owed is never lost. A stage the scene
+  comes back to (3.2 and 3.4 return to the Lido) is as he left it: the treats still lying, his piles
+  (their stains spreading on from where they had got to), nothing laid again. A kit piece found is
+  shown close up as the plunder is (`ui/story/showcase.ts`: a small drawing at a whole multiple of
+  its size, `STORY.SHOWCASE.MIN_SIDE`), its count in the caption. Upright the close-up now hangs
+  under the HUD's lowest line when that is below `TOP` (an errand's objective and its bar would
+  cover it), as far as it ends `HEAD` px above the view's middle (Zampanò; a tall one, the
+  plunder, stays at `TOP` as before), and the notices go under it while it shows rather than
+  print over it. Like everything a scene does it is saved with the attempt.
+  Added inside save version 3 with defaults, as the band was: no new version (`loadCampaign` cleans
+  it, `cleanBelly`, `cleanKit`).
 - **The bullies** are the lawn's bully pug's job in the dream. One at a time, ten seconds into a
   free walk, from 9 to 13 tiles off (where a straight line takes him to the treats by Zampanò); he
   goes for the treats nearest Zampanò that he can walk to in a straight line (scripted characters

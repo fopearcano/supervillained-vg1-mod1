@@ -62,7 +62,7 @@ const layers = new WeakMap<StoryScene, Forage>();
 interface LeftStage {
   laid: boolean;
   treats: Array<{ x: number; y: number; phase: number }>;
-  piles: Point[];
+  piles: Array<{ x: number; y: number; age: number }>;
 }
 const left = new WeakMap<StoryScene, Map<string, LeftStage>>();
 /** Scenes where the hiding tip has been shown (once a scene). */
@@ -143,7 +143,12 @@ export class Forage {
     if (was) {
       this.laid = was.laid;
       for (const q of was.treats) this.addTreat(q.x, q.y, q.phase);
-      for (const q of was.piles) this.piles.push(dropPile(world, q.x, q.y));
+      for (const q of was.piles) {
+        // Its stain spreads on from where it had got to (the next tick stamps it at that size).
+        const pile = dropPile(world, q.x, q.y);
+        pile.age = q.age;
+        this.piles.push(pile);
+      }
     }
     this.bubble.ground = world.curve;
     this.hideMarker.ground = world.curve;
@@ -167,8 +172,6 @@ export class Forage {
     if (walk.kit) this.hideKit(ctx, walk);
     this.raidIn = walk.raiders && this.raiderDefs(ctx).length ? STORY.RAIDER.AFTER : Infinity;
     this.fx.visible = true;
-    // A warning the last stage or scene left running (only the meter is kept) starts again.
-    if (this.digestion.resume() === 'warning') this.warned(ctx);
   }
 
   /** The walk is over: the bully goes, the bubble and the rings with him; the treats and piles stay. */
@@ -201,6 +204,9 @@ export class Forage {
     }
     // As in the Green Zone: the warning waits while he cannot move, and the poop comes when he is free.
     const can = squat && !busy;
+    // A warning the last stage or scene left running (only the meter is kept) starts again, once
+    // he can squat (not on horseback, nor in a walk that holds his nerve).
+    if (can && p.controllable && this.digestion.resume() === 'warning') this.warned(ctx);
     this.digestion.update(can && p.controllable ? dt : 0);
     if (this.digestion.due && can && p.state === 'free') this.poop(ctx);
     for (let k = this.piles.length - 1; k >= 0; k--) {
@@ -262,7 +268,8 @@ export class Forage {
       if (d <= F.BARK_REACH) return { target: null, bark: true };
       if (d <= F.BARK_REACH * 3 && straight(at)) return { target: at, bark: false };
     }
-    if (this.warning > 0 && this.hideSpot && straight(this.hideSpot)) return { target: this.hideSpot, bark: false };
+    const busy = p.mounted || mouthFull(ctx);
+    if (this.warning > 0 && this.hideSpot && !busy && straight(this.hideSpot)) return { target: this.hideSpot, bark: false };
     const k = this.kit;
     if (k && k.scented) {
       if (k.follow === null) {
@@ -272,7 +279,7 @@ export class Forage {
       }
       if (k.follow && k.chase < F.GIVE_UP) return { target: { x: k.item.gx, y: k.item.gy }, bark: false };
     }
-    if (p.mounted || mouthFull(ctx)) return { target: null, bark: false };
+    if (busy) return { target: null, bark: false };
     let best: Treat | null = null;
     let bd: number = F.TREAT_REACH;
     for (const t of this.treats) {
@@ -427,7 +434,6 @@ export class Forage {
     }
   }
 
-  /** Off to the nearest treat he can walk to straight (none: target null). */
   /** His next treat: one of those nearest Zampano he can walk to straight, or else his own nearest. */
   private aim(r: Raider, ctx: StoryScene): void {
     const map = this.world.map;
@@ -541,15 +547,14 @@ export class Forage {
     this.kit = null;
     if (!findPiece(ctx.state, k.id)) return;
     ctx.game.audio.play('star');
-    ctx.showcase.show(piece.sprite, piece.name);
+    // Close up, the count in its caption (a notice would print over it).
     const n = ctx.state.kit.found.length;
-    ctx.notice(`THE KNIGHT'S KIT: ${piece.name} (${n}/${KIT_IDS.length})`, C.yellow);
+    ctx.showcase.show(piece.sprite, `THE KNIGHT'S KIT: ${piece.name} (${n}/${KIT_IDS.length})`);
     if (kitComplete(ctx.state.kit)) ctx.notice("THE KNIGHT'S KIT IS WHOLE", C.green, 0.5);
     const s = gridToScreen(it.gx, it.gy);
     ctx.particles.burst(s.x, s.y - 10, { count: 12, textures: ['sparkle', 'pixel'], colors: [0xffffff, 0xffe23a, 0xe8c040], speed: [30, 70], life: [0.4, 0.8], drag: 3 });
   }
 
-  /** The stage changed: the fx go (the treats and piles went with the old stage). */
   /** The scene moves to another stage: what is left here is kept for a visit again, the fx go. */
   private leave(ctx: StoryScene): void {
     let stages = left.get(ctx);
@@ -557,7 +562,7 @@ export class Forage {
     stages.set(this.mapKey, {
       laid: this.laid,
       treats: this.treats.map((t) => ({ x: t.gx, y: t.gy, phase: t.phase })),
-      piles: this.piles.map((q) => ({ x: q.gx, y: q.gy })),
+      piles: this.piles.map((q) => ({ x: q.gx, y: q.gy, age: q.age })),
     });
     if (!this.fx.destroyed) this.fx.destroy({ children: true });
   }

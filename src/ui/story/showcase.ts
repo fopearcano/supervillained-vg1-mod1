@@ -15,17 +15,21 @@ export interface ShowcaseView {
   playerX(): number | null;
   /** The dialogue box's top edge while a line shows, or null. */
   dialogueTop(): number | null;
+  /** Upright: the HUD's lowest line (the objective, or the mode bar under it); it hangs below. */
+  hudBottom(): number;
 }
 
-const NO_VIEW: ShowcaseView = { leftHanded: () => false, playerX: () => null, dialogueTop: () => null };
+const NO_VIEW: ShowcaseView = { leftHanded: () => false, playerX: () => null, dialogueTop: () => null, hudBottom: () => 0 };
 
 /**
  * A thing seen close up (the plunder of 7.9: its detail drawing at its own size, in a gilt frame,
- * its name under it), over the walk, which goes on: for STORY.SHOWCASE.SECONDS after a pickup, or
+ * its name under it; a small drawing, a piece of the knight's kit, at a whole multiple of its size,
+ * STORY.SHOWCASE.MIN_SIDE px on its long side at least), over the walk, which goes on: for STORY.SHOWCASE.SECONDS after a pickup, or
  * held through a line until `hide()` (the pile's horses and kings). It is drawn under the HUD and
  * the touch controls (the story scene's layers), which stay readable over it. Upright it hangs
- * under the HUD in the middle; sideways it stands at one side: the side away from Zampanò, or,
- * with him in the middle, away from the action button. Either way it keeps above the dialogue box.
+ * under the HUD in the middle (above Zampanò's head), and the notices go under it while it shows;
+ * sideways it stands at one side: the side away from Zampanò, or, with him in the middle, away
+ * from the action button. Either way it keeps above the dialogue box.
  */
 export class Showcase extends Container {
   private readonly frame = new Graphics();
@@ -35,7 +39,7 @@ export class Showcase extends Container {
   private hold = false;
   /** Sideways: whether it stands at the left (chosen when it is shown). */
   private atLeft = true;
-  private placed = { cx: NaN, top: NaN };
+  private placed = { cx: NaN, top: NaN, bottom: 0 };
   private w = 216;
   private h = 400;
 
@@ -66,8 +70,13 @@ export class Showcase extends Container {
     const x = this.view.playerX();
     const middle = x === null || Math.abs(x - this.w / 2) < STORY.SHOWCASE.MIDDLE;
     this.atLeft = middle ? !this.view.leftHanded() : x > this.w / 2;
-    this.placed = { cx: NaN, top: NaN };
+    this.placed = { cx: NaN, top: NaN, bottom: 0 };
     this.place();
+  }
+
+  /** Upright, while it shows: its frame's lower edge (the story's notices go below it); else 0. */
+  get lowerEdge(): number {
+    return this.visible && !isLandscape(this.w, this.h) ? this.placed.bottom : 0;
   }
 
   /** Lets it go: a held one fades out now, a timed one as soon as it may. */
@@ -82,25 +91,32 @@ export class Showcase extends Container {
     this.w = w;
     this.h = h;
     this.caption.setStyle({ maxWidth: Math.min(w - 16, 150) });
-    this.placed = { cx: NaN, top: NaN };
+    this.placed = { cx: NaN, top: NaN, bottom: 0 };
     if (this.visible) this.place();
   }
 
   private place(): void {
     const S = STORY.SHOWCASE;
-    const pw = this.picture.texture.width;
-    const ph = this.picture.texture.height;
+    const tex = this.picture.texture;
+    const k = Math.max(1, Math.floor(S.MIN_SIDE / Math.max(tex.width, tex.height, 1)));
+    this.picture.scale.set(k);
+    const pw = tex.width * k;
+    const ph = tex.height * k;
     const boxW = Math.max(pw, this.caption.textWidth) + S.PAD * 2;
     const boxH = ph + S.PAD * 3 + this.caption.textHeight;
     const half = Math.ceil(boxW / 2);
     const sideways = isLandscape(this.w, this.h);
     const cx = !sideways ? Math.round(this.w / 2) : this.atLeft ? S.MARGIN + half : this.w - S.MARGIN - half;
-    let top = sideways ? SIDEWAYS_TOP : S.TOP;
+    // Upright under the HUD's lowest line (an errand's objective and its bar reach further down
+    // than TOP), as far as it stays above Zampanò's head; a tall one there stays at TOP, the HUD
+    // reading over it.
+    const headroom = Math.round(this.h / 2) - S.HEAD - boxH;
+    let top = sideways ? SIDEWAYS_TOP : Math.max(S.TOP, Math.min(Math.round(this.view.hudBottom()) + S.PAD, headroom));
     // Clear of the dialogue box while a line shows (it is drawn over the showcase).
     const under = this.view.dialogueTop();
     if (under !== null) top = Math.max(S.PAD, Math.min(top, under - S.PAD - boxH));
     if (cx === this.placed.cx && top === this.placed.top) return;
-    this.placed = { cx, top };
+    this.placed = { cx, top, bottom: top + boxH };
     const left = cx - half;
     this.frame.clear();
     this.frame.rect(left, top, boxW, boxH).fill({ color: 0x120818, alpha: 0.85 });

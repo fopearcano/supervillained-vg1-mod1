@@ -107,9 +107,19 @@ export class StoryScene implements Scene {
         return p && this.world ? gridToScreen(p.gx, p.gy).x - (this.world.camera.x - this.w / 2) : null;
       },
       dialogueTop: () => this.dialogue.openTop,
+      hudBottom: () => this.hud.bottom,
     });
     this.controls = new TouchControls(game.input);
-    this.notices = new NoticeStack(this.uiLayer, this.hud);
+    const { hud, showcase } = this;
+    // Upright, the notices go under a close-up while it shows (they would print over it).
+    this.notices = new NoticeStack(this.uiLayer, {
+      get bottom() {
+        return Math.max(hud.bottom, showcase.lowerEdge);
+      },
+      get textBandBottom() {
+        return hud.textBandBottom;
+      },
+    });
     this.root.addChild(this.stageLayer, this.gameLayer, this.uiLayer);
     this.uiLayer.addChild(this.screenOverlay, this.showcase, this.controls.root, this.hud.root, this.dialogue.root, this.cards.root);
     this.hud.setTitle(sub.id, sub.title);
