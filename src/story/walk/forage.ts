@@ -550,7 +550,8 @@ export class Forage {
     // Close up, the count in its caption (a notice would print over it).
     const n = ctx.state.kit.found.length;
     ctx.showcase.show(piece.sprite, `THE KNIGHT'S KIT: ${piece.name} (${n}/${KIT_IDS.length})`);
-    if (kitComplete(ctx.state.kit)) ctx.notice("THE KNIGHT'S KIT IS WHOLE", C.green, 0.5);
+    // Whole: said as the close-up ends.
+    if (kitComplete(ctx.state.kit)) ctx.notice("THE KNIGHT'S KIT IS WHOLE", C.green, STORY.SHOWCASE.SECONDS);
     const s = gridToScreen(it.gx, it.gy);
     ctx.particles.burst(s.x, s.y - 10, { count: 12, textures: ['sparkle', 'pixel'], colors: [0xffffff, 0xffe23a, 0xe8c040], speed: [30, 70], life: [0.4, 0.8], drag: 3 });
   }

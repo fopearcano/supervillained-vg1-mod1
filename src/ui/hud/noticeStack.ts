@@ -138,6 +138,8 @@ export class NoticeStack {
   private h = 400;
   /** Sideways: speech keeps under this line (the notices' lower edge, coming back up gently). */
   private clear = 0;
+  /** Upright: below the notices showing (where the next would go), 0 with none. */
+  private shownBottom = 0;
   /**
    * A mini-game's board is up under the HUD (StoryScene, every step): sideways nothing goes under
    * the HUD over it; what does not fit beside the meters waits for room.
@@ -190,6 +192,14 @@ export class NoticeStack {
     return Math.round(this.clear);
   }
 
+  /**
+   * Upright: below the notices showing (where the next would go), 0 with none or sideways. A
+   * close-up shown now hangs below them (ui/story/showcase.ts).
+   */
+  get uprightBottom(): number {
+    return this.shownBottom;
+  }
+
   update(dt: number): void {
     for (let k = this.notices.length - 1; k >= 0; k--) {
       const n = this.notices[k]!;
@@ -202,15 +212,20 @@ export class NoticeStack {
     if (!this.sideways) {
       // As always: rising under the HUD, as wide as the view allows (also after a turn upright).
       let y = Math.max(84, Math.round(this.hud.bottom + 6));
+      let shown = 0;
       for (const n of this.notices) {
         n.held = false;
         n.band = null;
         n.fit(Math.round(this.w / 2), this.w - 16);
-        y = n.place(y, false);
+        const next = n.place(y, false);
+        if (next !== y) shown++;
+        y = next;
       }
+      this.shownBottom = shown ? y : 0;
       this.clear = 0;
       return;
     }
+    this.shownBottom = 0;
     this.placeSideways(dt);
   }
 

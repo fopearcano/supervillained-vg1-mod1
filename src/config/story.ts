@@ -275,14 +275,14 @@ export const STORY = {
    * A thing seen close up over a walk (ui/story/showcase.ts: the plunder of 7.9): shown SECONDS
    * after a pickup (or held through a line), fading in and out over FADE s, PAD px inside its
    * frame and above the dialogue box; upright its top is TOP px down (under the HUD's title), or
-   * PAD px under the HUD's lowest line when that is lower (an errand's objective and its bar), as
-   * far as its frame ends HEAD px above the view's middle (Zampanò's head; the notices go under
-   * it); sideways it keeps MARGIN px from the edge it stands at: the one away from Zampanò, or,
-   * when he is within MIDDLE px of the middle, the one away from the action button. A small
-   * drawing (a piece of the knight's kit) is drawn at a whole multiple of its size, MIN_SIDE px
-   * long at least.
+   * PAD px under the HUD's lowest line, or the notices showing when it comes, when that is lower
+   * (an errand's objective and its bar), as far as its frame ends HEAD px above the view's middle
+   * (Zampanò's head); sideways it keeps MARGIN px from the edge it stands at: the one away from
+   * Zampanò, or, when he is within MIDDLE px of the middle, the one away from the action button.
+   * A small drawing (a piece of the knight's kit) is drawn at a whole multiple of its size,
+   * MIN_SIDE px long at least.
    */
-  SHOWCASE: { SECONDS: 2.6, FADE: 0.25, PAD: 4, TOP: 66, MARGIN: 6, MIDDLE: 24, MIN_SIDE: 48, HEAD: 32 },
+  SHOWCASE: { SECONDS: 2.6, FADE: 0.25, PAD: 4, TOP: 66, MARGIN: 6, MIDDLE: 24, MIN_SIDE: 48, HEAD: 20 },
   /** 7.4: how thick the smoke gets on the sightseeing route (0..1). */
   SMOKE: 0.82,
   /**

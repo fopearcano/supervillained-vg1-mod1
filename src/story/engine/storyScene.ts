@@ -108,18 +108,10 @@ export class StoryScene implements Scene {
       },
       dialogueTop: () => this.dialogue.openTop,
       hudBottom: () => this.hud.bottom,
+      noticesBottom: () => this.notices.uprightBottom,
     });
     this.controls = new TouchControls(game.input);
-    const { hud, showcase } = this;
-    // Upright, the notices go under a close-up while it shows (they would print over it).
-    this.notices = new NoticeStack(this.uiLayer, {
-      get bottom() {
-        return Math.max(hud.bottom, showcase.lowerEdge);
-      },
-      get textBandBottom() {
-        return hud.textBandBottom;
-      },
-    });
+    this.notices = new NoticeStack(this.uiLayer, this.hud);
     this.root.addChild(this.stageLayer, this.gameLayer, this.uiLayer);
     this.uiLayer.addChild(this.screenOverlay, this.showcase, this.controls.root, this.hud.root, this.dialogue.root, this.cards.root);
     this.hud.setTitle(sub.id, sub.title);

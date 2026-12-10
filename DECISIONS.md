@@ -3176,10 +3176,15 @@ structure. `docs/STORY.md`, Systems, says what a player meets; here is how and w
   (their stains spreading on from where they had got to), nothing laid again. A kit piece found is
   shown close up as the plunder is (`ui/story/showcase.ts`: a small drawing at a whole multiple of
   its size, `STORY.SHOWCASE.MIN_SIDE`), its count in the caption. Upright the close-up now hangs
-  under the HUD's lowest line when that is below `TOP` (an errand's objective and its bar would
-  cover it), as far as it ends `HEAD` px above the view's middle (Zampanò; a tall one, the
-  plunder, stays at `TOP` as before), and the notices go under it while it shows rather than
-  print over it. Like everything a scene does it is saved with the attempt.
+  under the HUD's lowest line, and under the notices showing when it comes ("A SCENT..."), when
+  that is below `TOP` (an errand's objective and its bar would cover it), as far as its frame ends
+  `HEAD` px above the view's middle (Zampanò's head): on a shorter phone the plunder's tall
+  drawings stay at `TOP`, as before. The notices stay where they were (made to go under a
+  close-up, they jumped and, on a shorter phone, printed over him). A pickup's close-up asked
+  for while another pickup's shows now waits for it to end (the latest one waiting), so a kit
+  piece found by a plunder thing in 7.9 is not cut short; the script's held ones (the pile's
+  horses and kings) show at once. THE KNIGHT'S KIT IS WHOLE comes as the twelfth piece's
+  close-up ends. Like everything a scene does it is saved with the attempt.
   Added inside save version 3 with defaults, as the band was: no new version (`loadCampaign` cleans
   it, `cleanBelly`, `cleanKit`).
 - **The bullies** are the lawn's bully pug's job in the dream. One at a time, ten seconds into a

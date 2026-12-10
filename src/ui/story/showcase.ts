@@ -17,9 +17,11 @@ export interface ShowcaseView {
   dialogueTop(): number | null;
   /** Upright: the HUD's lowest line (the objective, or the mode bar under it); it hangs below. */
   hudBottom(): number;
+  /** Upright: below the notices showing (where the next would go), or 0 with none. */
+  noticesBottom(): number;
 }
 
-const NO_VIEW: ShowcaseView = { leftHanded: () => false, playerX: () => null, dialogueTop: () => null, hudBottom: () => 0 };
+const NO_VIEW: ShowcaseView = { leftHanded: () => false, playerX: () => null, dialogueTop: () => null, hudBottom: () => 0, noticesBottom: () => 0 };
 
 /**
  * A thing seen close up (the plunder of 7.9: its detail drawing at its own size, in a gilt frame,
@@ -27,9 +29,11 @@ const NO_VIEW: ShowcaseView = { leftHanded: () => false, playerX: () => null, di
  * STORY.SHOWCASE.MIN_SIDE px on its long side at least), over the walk, which goes on: for STORY.SHOWCASE.SECONDS after a pickup, or
  * held through a line until `hide()` (the pile's horses and kings). It is drawn under the HUD and
  * the touch controls (the story scene's layers), which stay readable over it. Upright it hangs
- * under the HUD in the middle (above Zampanò's head), and the notices go under it while it shows;
- * sideways it stands at one side: the side away from Zampanò, or, with him in the middle, away
- * from the action button. Either way it keeps above the dialogue box.
+ * under the HUD in the middle, and under the notices showing when it comes, as far as it stays
+ * above Zampanò's head; sideways it stands at one side: the side away from Zampanò, or, with him
+ * in the middle, away from the action button. Either way it keeps above the dialogue box. A
+ * pickup's close-up asked for while another pickup's shows waits for it to end (the latest one
+ * waiting); a held one, the script's, shows at once.
  */
 export class Showcase extends Container {
   private readonly frame = new Graphics();
@@ -39,7 +43,11 @@ export class Showcase extends Container {
   private hold = false;
   /** Sideways: whether it stands at the left (chosen when it is shown). */
   private atLeft = true;
-  private placed = { cx: NaN, top: NaN, bottom: 0 };
+  private placed = { cx: NaN, top: NaN };
+  /** Upright: the notices' lower edge when it was shown (it hangs below them). */
+  private noticeFloor = 0;
+  /** A pickup's close-up asked for while another showed: shown when that one ends. */
+  private next: { texture: Texture; caption: string } | null = null;
   private w = 216;
   private h = 400;
 
@@ -61,6 +69,12 @@ export class Showcase extends Container {
 
   /** The same for a drawing made outside the sprite manifest (the One-Dog Band's close-ups). */
   showTexture(texture: Texture, caption: string, opts: { hold?: boolean } = {}): void {
+    if (opts.hold) this.next = null;
+    else if (this.visible && !this.hold) {
+      // A pickup's close-up is not cut short by the next one: that one waits (the latest only).
+      this.next = { texture, caption };
+      return;
+    }
     this.picture.texture = texture;
     this.caption.setText(caption);
     this.t = 0;
@@ -70,13 +84,9 @@ export class Showcase extends Container {
     const x = this.view.playerX();
     const middle = x === null || Math.abs(x - this.w / 2) < STORY.SHOWCASE.MIDDLE;
     this.atLeft = middle ? !this.view.leftHanded() : x > this.w / 2;
-    this.placed = { cx: NaN, top: NaN, bottom: 0 };
+    this.noticeFloor = this.view.noticesBottom();
+    this.placed = { cx: NaN, top: NaN };
     this.place();
-  }
-
-  /** Upright, while it shows: its frame's lower edge (the story's notices go below it); else 0. */
-  get lowerEdge(): number {
-    return this.visible && !isLandscape(this.w, this.h) ? this.placed.bottom : 0;
   }
 
   /** Lets it go: a held one fades out now, a timed one as soon as it may. */
@@ -91,7 +101,7 @@ export class Showcase extends Container {
     this.w = w;
     this.h = h;
     this.caption.setStyle({ maxWidth: Math.min(w - 16, 150) });
-    this.placed = { cx: NaN, top: NaN, bottom: 0 };
+    this.placed = { cx: NaN, top: NaN };
     if (this.visible) this.place();
   }
 
@@ -108,15 +118,16 @@ export class Showcase extends Container {
     const sideways = isLandscape(this.w, this.h);
     const cx = !sideways ? Math.round(this.w / 2) : this.atLeft ? S.MARGIN + half : this.w - S.MARGIN - half;
     // Upright under the HUD's lowest line (an errand's objective and its bar reach further down
-    // than TOP), as far as it stays above Zampanò's head; a tall one there stays at TOP, the HUD
-    // reading over it.
+    // than TOP) and the notices it came under, as far as it stays above Zampanò's head; a tall
+    // one there stays at TOP, the HUD reading over it.
     const headroom = Math.round(this.h / 2) - S.HEAD - boxH;
-    let top = sideways ? SIDEWAYS_TOP : Math.max(S.TOP, Math.min(Math.round(this.view.hudBottom()) + S.PAD, headroom));
+    const below = Math.max(Math.round(this.view.hudBottom()), this.noticeFloor) + S.PAD;
+    let top = sideways ? SIDEWAYS_TOP : Math.max(S.TOP, Math.min(below, headroom));
     // Clear of the dialogue box while a line shows (it is drawn over the showcase).
     const under = this.view.dialogueTop();
     if (under !== null) top = Math.max(S.PAD, Math.min(top, under - S.PAD - boxH));
     if (cx === this.placed.cx && top === this.placed.top) return;
-    this.placed = { cx, top, bottom: top + boxH };
+    this.placed = { cx, top };
     const left = cx - half;
     this.frame.clear();
     this.frame.rect(left, top, boxW, boxH).fill({ color: 0x120818, alpha: 0.85 });
@@ -132,6 +143,9 @@ export class Showcase extends Container {
     if (this.hold) this.t = Math.min(this.t, S.FADE);
     if (this.t >= S.SECONDS) {
       this.visible = false;
+      const next = this.next;
+      this.next = null;
+      if (next) this.showTexture(next.texture, next.caption);
       return;
     }
     this.alpha = Math.min(1, this.t / S.FADE, (S.SECONDS - this.t) / S.FADE);
