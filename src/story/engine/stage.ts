@@ -23,6 +23,12 @@ import type { StoryScene } from './storyScene';
 const SPECIALS = new Set(['fortune', 'falcon', 'stag']);
 
 /**
+ * The free ground a spot where a character is placed or sent needs around it (`checkSpot`): little
+ * more than the point itself, so a character set against a wall on purpose is not reported.
+ */
+export const SPOT_ROOM = 0.06;
+
+/**
  * The scene's isometric stage: the World built from a story map, its markers, and the script's
  * characters on it (StoryScene delegates to it).
  */
@@ -32,6 +38,8 @@ export class StoryStage {
   readonly actors = new Map<string, Actor>();
   /** Scene-specific walk-through thresholds, retained until the stage changes. */
   private readonly exitLandmarks = new Map<string, readonly [PropEntity, PropEntity]>();
+  /** Spots already reported on this stage by `checkSpot` (one line each). */
+  private readonly badSpots = new Set<string>();
   /** Who the player controls (`?as=`): Zampanò by default. */
   playAs: PlayAs = 'zampano';
 
@@ -48,6 +56,7 @@ export class StoryStage {
     this.world?.destroy();
     this.actors.clear();
     this.exitLandmarks.clear();
+    this.badSpots.clear();
     const def: StoryMap = STORY_MAPS[key];
     const level = parseAsciiMap(def.rows, { base: def.base, requireExit: false });
     const skin = this.costume(opts.skinKey ?? (opts.skin === 'plain' ? 'zampano' : dreamSkin()));
@@ -73,6 +82,7 @@ export class StoryStage {
     world.camera.setView(this.scene.w, this.scene.h);
     if (opts.at) {
       const p = this.marker(opts.at);
+      this.checkSpot(p, 'the stage start', SPOT_ROOM);
       world.player.setPosition(p.x, p.y);
     }
     if (opts.face) world.player.face(opts.face);
@@ -139,6 +149,7 @@ export class StoryStage {
     const key = this.dress(who);
     if (!SPECIALS.has(key)) ensureCharactersNow([key as CharacterKey]);
     const p = this.marker(at);
+    this.checkSpot(p, `${name}'s place`, SPOT_ROOM);
     this.removeActor(name);
     const a = new Actor(name, key, p.x, p.y);
     if (behavior) a.setBehavior(behavior);
@@ -146,6 +157,21 @@ export class StoryStage {
     this.actors.set(name, a);
     this.world.addEntity(a);
     return a;
+  }
+
+  /**
+   * Reports a spot a script places a character on or sends one to when it lies inside a wall or
+   * a solid prop, with less than `room` of free ground around it: the character stands in the
+   * thing, or never arrives and the step waits out its time limit (6.1's table, 2026-12). Only a
+   * console error, so the smoke and the playtest fail on it while a player's game goes on.
+   */
+  checkSpot(p: Point, what: string, room: number): void {
+    const map = this.world?.map;
+    if (!map || !map.circleBlocked(p.x, p.y, room)) return;
+    const key = `${what}|${p.x},${p.y}`;
+    if (this.badSpots.has(key)) return;
+    this.badSpots.add(key);
+    console.error(`[story] ${this.scene.sub.id}: ${what} (${p.x}, ${p.y}) is inside a wall or a solid prop on map ${this.mapKey}`);
   }
 
   actor(name: string): Actor {

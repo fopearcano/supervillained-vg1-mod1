@@ -28,7 +28,7 @@ import { StoryHud } from '../../ui/story/storyHud';
 import type { VisorStyle } from '../../systems/story/visorSlit';
 import type { StageOptions, StoryHooks } from './context';
 import { StoryRunner } from './runner';
-import { StoryStage } from './stage';
+import { SPOT_ROOM, StoryStage } from './stage';
 import { StoryControls } from './controls';
 import { SAY_TOP, StoryEffects } from './effects';
 
@@ -198,6 +198,14 @@ export class StoryScene implements Scene {
   /** Grid center of a marker digit, 'S', 'E', or an explicit [x, y]. */
   marker(m: string | Point): Point {
     return this.stage.marker(m);
+  }
+
+  /**
+   * Reports (console error) a spot a script places a character on or sends one to that lies inside
+   * a wall or a solid prop, with less than `room` of free ground around it (`StoryStage.checkSpot`).
+   */
+  checkSpot(p: Point, what: string, room = SPOT_ROOM): void {
+    this.stage.checkSpot(p, what, room);
   }
 
   /** Adds or reuses a visual threshold at a walk's existing goal; gameplay stays marker-driven. */

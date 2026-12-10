@@ -41,6 +41,7 @@ export function move(name: string, to: string | Point, speed = 2.4, run = false)
     start(ctx) {
       t = 0;
       target = ctx.marker(to);
+      ctx.checkSpot(target, `${name}'s move`);
       if (name === 'zampano') return;
       a = ctx.actor(name);
       a.setBehavior({ kind: 'goto', to: target, speed, run });
@@ -70,7 +71,11 @@ export function move(name: string, to: string | Point, speed = 2.4, run = false)
 
 /** Moves without waiting (fire and forget). */
 export function moveAsync(name: string, to: string | Point, speed = 2.4, run = false): Step {
-  return call((ctx) => ctx.actor(name).setBehavior({ kind: 'goto', to: ctx.marker(to), speed, run }));
+  return call((ctx) => {
+    const target = ctx.marker(to);
+    ctx.checkSpot(target, `${name}'s move`);
+    ctx.actor(name).setBehavior({ kind: 'goto', to: target, speed, run });
+  });
 }
 
 export function face(name: string, dir: Dir8): Step {

@@ -112,7 +112,8 @@ export const CH6: ChapterDef = {
             cost: STORY.COST.SHARE,
             effects: { supervillained: 8, flags: { comradeship: true }, value: 'Comradeship' },
             then: [
-              move('zampano', { x: 7.9, y: 12.6 }, 1.6),
+              // Beside Aleaume, clear of the table at (7, 12): the old (7.9, 12.6) was inside it.
+              move('zampano', { x: 8.2, y: 12.85 }, 1.6),
               say('voice', 'THEY EAT SITTING BACK TO BACK, FOR THE WARMTH. NOBODY SAYS ANYTHING.'),
               say('confusione', 'YOU WILL REGRET THIS AT ABOUT MIDNIGHT, BROTHER.'),
             ],

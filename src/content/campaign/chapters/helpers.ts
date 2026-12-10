@@ -103,6 +103,7 @@ export function followLeader(o: FollowOptions): Step {
           waiting = false;
           if (current !== idx) {
             current = idx;
+            ctx.checkSpot(to, `${o.leader}'s path, point ${idx + 1}`);
             a.setBehavior({ kind: 'goto', to, speed: o.speed ?? L.SPEED });
           } else if (a.arrived || Math.hypot(a.gx - to.x, a.gy - to.y) < 0.5) {
             o.onReach?.(ctx, idx);
