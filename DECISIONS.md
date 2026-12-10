@@ -3011,7 +3011,9 @@ lifecycle and engine), each finding checked by an independent refuter. Left open
   (`DOGE_BESIDE`: the old one first) where his body fits and nothing tall drawn in front of him
   covers a quarter of him or more (`World.hidesSpot`, `STORY.SPOT_HIDDEN`: a house, a gate, a tree
   or a wall block fades for the player only), else the nearest such tile; `tests/clearNear.test.ts`
-  checks every place Zampanò can stand as he picks up each chest. `clearNear` keeps a place when
+  checks every place Zampanò can stand as he picks up each chest. Composited with the city's art
+  (both banks, every facing and idle frame of the Doge), those 965 places leave at most a fifth of
+  him covered, and 0.5% on average. `clearNear` keeps a place when
   someone fits there, else takes the nearest walkable tile.
 - **Wanderers no longer walk on the spot against a house** (found by the review). A character
   wandering or flailing in a disk (1.4's bullies, 5.3's brawlers, 7.8's pilgrims) drew the next
