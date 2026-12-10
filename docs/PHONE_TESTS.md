@@ -125,8 +125,8 @@ Or install the debug APK (see README → Android).
   or too short somewhere? Note the scene.
 
 ## Treats in the dream, the bullies at the treats, the knight's kit
-- Every dream walk has treats in the Green Zone's little groups along the ways (none on 7.3's ride;
-  in 8.4 the treats are the errand's own things). Eating one: the treat sound and the hop, no
+- Every story walk has treats in the Green Zone's little groups along the ways, the lawn and the
+  study included (none on 7.3's ride; in 8.4 the treats are the errand's own things). Eating one: the treat sound and the hop, no
   hunger bar, no score. After about 29 a poop bubble, POOP IN A BUSH! (once a scene), the
   hiding rings round the nearest bush, then the squat and the pile, as in the park. The digestion
   carries over from one scene to the next. Carrying a sack in 7.9 he eats nothing.
