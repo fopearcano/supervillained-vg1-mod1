@@ -3205,5 +3205,6 @@ structure. `docs/STORY.md`, Systems, says what a player meets; here is how and w
   by a hash of the pilot's seed and skill, so the fights' dice are untouched; given up after 12 s)
   only when nothing presses: no dodge, no target of the scene's or the fight's (it routs the foes
   first), no nerve to hold, nobody watching it. The playtest report gains a Forage column and a
-  Foraging line. The playtest, save and story pixel locks change with it (re-recorded,
-  `docs/baselines/README.md`).
+  Foraging line. The playtest, save and story pixel locks change with it, and `gz-snap` and
+  `gz-supervillained` by a pixel or two at a sprite's edge (the boot atlas gained the kit pieces):
+  re-recorded, `docs/baselines/README.md`.
