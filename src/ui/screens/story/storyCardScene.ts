@@ -6,7 +6,7 @@ import { pixelFont } from '../../../core/render/text/pixelFont';
 import { layoutLines, PixelText, type Span } from '../../../core/render/text/pixelText';
 import type { Scene } from '../../../core/scene/scene';
 import { C } from '../../widgets/retro';
-import { leftWishOf, planSidewaysCard, planUprightCard, type CardBlock, type CardPlan } from './storyCardLayout';
+import { leftWishOf, pageAfterReplan, planSidewaysCard, planUprightCard, type CardBlock, type CardPlan } from './storyCardLayout';
 import { Container, Graphics, Sprite } from 'pixi.js';
 
 /** One block of a card: a text (or the Professor's picture). */
@@ -121,6 +121,42 @@ export function uprightBlocks(lines: readonly CardLine[], advance: number, cellH
 }
 
 /**
+ * A card's blocks measured as they are drawn sideways (planSidewaysCard): a short block at the
+ * scale it is given in the left column or across (sidewaysScale), kept in groups, asking for the
+ * column it shows whole in; a long text at its own scale, its lines closer. `advance` and `cellH`
+ * are the pixel font's, `faceH` the height of the Professor's picture as drawn.
+ */
+export function sidewaysBlocks(lines: readonly CardLine[], advance: number, cellH: number, faceH: number): CardBlock[] {
+  const chars = (width: number, scale: number): number => Math.max(1, Math.floor(width / (advance * scale)));
+  return lines.map((l, k) => {
+    const gap = l.gap ?? 8;
+    if (l.portrait) return { height: () => faceH, gap };
+    const scale = l.scale ?? 1;
+    const long = isLong(l);
+    const lineGap = long ? SIDEWAYS_LINE_GAP : LINE_GAP;
+    const count = (width: number, s: number): number => wrapSpans(sidewaysSpans(l, chars(width, s)), chars(width, s)).length;
+    const height = (width: number, left: boolean): number => {
+      const s = sidewaysScale(l, width, left, advance);
+      const n = count(width, s);
+      return n * cellH * s + (n - 1) * lineGap;
+    };
+    // A long text keeps its scale (they are all 1x): its lines are cut over pages at that height.
+    if (long) return { height, gap, long: { lines: (width: number) => count(width, scale), lineH: cellH * scale, lineGap } };
+    // A short one asks for the narrowest left column it shows whole in: the card's heading (its
+    // first block) at its best size there, any other at a readable one.
+    const groups = groupsOf(spansOf(l.text));
+    const leftWish = (cap: number): number =>
+      leftWishOf(
+        cap,
+        k === 0,
+        (width) => sidewaysScale(l, width, true, advance),
+        (width, s) => groups.every((g) => g.length <= chars(width, s)),
+      );
+    return { height, gap, leftWish };
+  });
+}
+
+/**
  * Full-screen card with stacked texts; tap to continue. Sideways (a view wider than tall) the short
  * blocks go in a column on the left and the long texts on the right, or all of them across the
  * width, whichever needs fewer pages (storyCardLayout.ts); a long text that does not fit goes on over
@@ -198,47 +234,16 @@ export class StoryCardScene implements Scene {
   /** The card's blocks measured as storyCardLayout.ts needs them sideways. */
   private blocks(): CardBlock[] {
     const font = pixelFont();
-    const chars = (width: number, scale: number): number => Math.max(1, Math.floor(width / (font.advance * scale)));
-    return this.lines.map((l, k) => {
-      const gap = l.gap ?? 8;
-      if (l.portrait) {
-        const faceH = textures.get(spriteName('professorFace')).height * 2;
-        return { height: () => faceH, gap };
-      }
-      const scale = l.scale ?? 1;
-      const long = isLong(l);
-      const lineGap = long ? SIDEWAYS_LINE_GAP : LINE_GAP;
-      const count = (width: number, s: number): number => wrapSpans(sidewaysSpans(l, chars(width, s)), chars(width, s)).length;
-      const height = (width: number, left: boolean): number => {
-        const s = sidewaysScale(l, width, left, font.advance);
-        const n = count(width, s);
-        return n * font.cellH * s + (n - 1) * lineGap;
-      };
-      // A long text keeps its scale (they are all 1x): its lines are cut over pages at that height.
-      if (long) return { height, gap, long: { lines: (width: number) => count(width, scale), lineH: font.cellH * scale, lineGap } };
-      // A short one asks for the narrowest left column it shows whole in: the card's heading (its
-      // first block) at its best size there, any other at a readable one.
-      const groups = groupsOf(spansOf(l.text));
-      const leftWish = (cap: number): number =>
-        leftWishOf(
-          cap,
-          k === 0,
-          (width) => sidewaysScale(l, width, true, font.advance),
-          (width, s) => groups.every((g) => g.length <= chars(width, s)),
-        );
-      return { height, gap, leftWish };
-    });
+    return sidewaysBlocks(this.lines, font.advance, font.cellH, textures.get(spriteName('professorFace')).height * 2);
   }
 
   /** The card over pages: its own texts hidden, the page shown built from the plan. */
   private showPages(plan: CardPlan, sideways: boolean): void {
     for (const it of this.items) it.t.visible = false;
-    // Turned between upright and sideways, the pages hold other lines: back to the first page (as
-    // the card always did when it was turned upright), never past lines not yet read.
-    const turned = !!this.plan && sideways !== this.sideways;
+    // Laid out again (a resize, the phone turned): never past lines not yet read.
+    this.page = pageAfterReplan(this.plan, this.page, plan);
     this.plan = plan;
     this.sideways = sideways;
-    this.page = turned ? 0 : Math.min(this.page, plan.pages.length - 1);
     this.showPage();
   }
 

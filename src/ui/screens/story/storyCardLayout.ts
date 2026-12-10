@@ -236,3 +236,21 @@ export function planUprightCard(blocks: readonly CardBlock[], w: number, h: numb
   const pages = paginate(blocks, blocks.map((_, k) => k), width, h - U.BOTTOM - U.TOP);
   return { side: false, pages: pages.map((p) => p.items.map((it) => piece(it.block, U.TOP + it.y, it.lines))), ...tap };
 }
+
+/**
+ * The page to show when a card on page `page` of `old` is laid out again as `plan` (a resize, the
+ * phone turned): the same page while the card is cut into the same pages, else the first page
+ * that holds the first block the shown page had (not counting a sideways left column, which is on
+ * every page), so no line goes unread (a few may be read twice).
+ */
+export function pageAfterReplan(old: CardPlan | null, page: number, plan: CardPlan): number {
+  if (!old) return 0;
+  const cuts = (p: CardPlan): string =>
+    p.pages.map((pg) => pg.map((c) => `${c.block}:${c.lines?.from ?? ''}:${c.lines?.count ?? ''}`).join(',')).join('|');
+  if (cuts(old) === cuts(plan)) return Math.min(page, plan.pages.length - 1);
+  const shown = old.pages[page] ?? [];
+  if (!shown.length) return 0;
+  const own = shown.filter((c) => !c.left);
+  const first = Math.min(...(own.length ? own : shown).map((c) => c.block));
+  return Math.max(0, plan.pages.findIndex((pg) => pg.some((c) => c.block === first)));
+}

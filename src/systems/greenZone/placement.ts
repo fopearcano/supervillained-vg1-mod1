@@ -180,8 +180,9 @@ export function placeTreats(map: GameMap, settings: TreatSettings, seed: number)
  * turns of `groupTurns` (never a shape without a clear turn, a circle of 7), then a group that
  * stacks two is turned where it lies, at its first turn of `clearTurns` that fits there. Turned
  * as it is laid, it would move every spot drawn after it, and so the rest of the park: this way
- * the rest stays where it was. A park where one has no room to turn (3 of seeds 1 to 40, not the
- * Green Zone's) is laid again at the turns of `clearTurns` alone.
+ * the rest stays where it was (a circle of 7 drawn is laid as a 6 at once, which does move the
+ * spots after it in some parks: not in the Green Zone's). A park where one has no room to turn
+ * (3 of seeds 1 to 40, not the Green Zone's) is laid again at the turns of `clearTurns` alone.
  */
 export function treatGroups(map: GameMap, settings: TreatSettings, seed: number): TreatGroup[] {
   // At the clear turns alone no group stacks two bones: that park is never null.

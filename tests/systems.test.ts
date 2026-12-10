@@ -350,7 +350,7 @@ describe('treat group shapes', () => {
   });
 
   it('keeps two bones of a group TREAT.MIN_SCREEN_GAP apart on screen at its clear turns (DECISIONS.md, the open bugs fixed)', () => {
-    // The gap is a bone's height and its bob: two bones one above the other never touch. It is
+    // The gap is a bone's height and its bob: no two bones straight one above the other. It is
     // more than a GROUP_SPACING step straight up the screen (10.2 px), and no more than an S
     // trail's step that way (13.6) or a row's shortest (16.1): rows and S trails keep every turn.
     expect(TREAT.MIN_SCREEN_GAP).toBe(SPRITES.treat.h + TREAT.BOB);

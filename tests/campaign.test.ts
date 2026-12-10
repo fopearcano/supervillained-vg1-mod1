@@ -13,8 +13,8 @@ import { CHAPTER_TITLES } from '../src/content/campaign/titles';
 import { STORY_MAPS, THEMES } from '../src/content/maps/storyMaps';
 import { parseAsciiMap } from '../src/systems/world/level';
 import { endingCard, levelCard, noticeCard, professorCard, subLevelCard } from '../src/core/flow/storyCards';
-import { uprightBlocks, type CardLine } from '../src/ui/screens/story/storyCardScene';
-import { planUprightCard, UPRIGHT_CARD } from '../src/ui/screens/story/storyCardLayout';
+import { sidewaysBlocks, uprightBlocks, type CardLine } from '../src/ui/screens/story/storyCardScene';
+import { planSidewaysCard, planUprightCard, SIDEWAYS_CARD, UPRIGHT_CARD } from '../src/ui/screens/story/storyCardLayout';
 import { SPRITES } from '../src/core/assets/manifest';
 
 describe('campaign state rules', () => {
@@ -146,7 +146,7 @@ describe('VG1 campaign data', () => {
     expect(CHAPTER_TITLES[7]).toBe('Back to the Greenzone');
   });
 
-  it('no story card ends under TAP TO CONTINUE held upright: it fits on one page or goes on over pages', () => {
+  it('no story card ends under TAP TO CONTINUE, upright or sideways: it fits on one page or goes on over two', () => {
     // Every card StoryCardScene shows: the notices, each level's card and the Professor's aside,
     // every scene's card (first played and replayed) and both endings at the extremes of the meters.
     const cards: Array<[string, CardLine[]]> = [
@@ -186,6 +186,9 @@ describe('VG1 campaign data', () => {
       const blocks = uprightBlocks(lines, 8, 8, SPRITES.professorFace.h * 2);
       for (const [w, h] of views) {
         const plan = planUprightCard(blocks, w, h);
+        // Two pages at the most (today: 1.0 on the smallest view, 7.7 replayed, the endings): a
+        // card that needs more has a text to shorten.
+        if (plan.pages.length > 2) wrong.push(`${name} at ${w}x${h}: ${plan.pages.length} pages`);
         for (const page of plan.pages)
           for (const p of page) {
             const b = blocks[p.block]!;
@@ -199,6 +202,43 @@ describe('VG1 campaign data', () => {
           const count = pieces.some((p) => p.lines) ? pieces.reduce((n, p) => n + p.lines!.count, 0) : pieces.length;
           const want = pieces.some((p) => p.lines) ? b.long!.lines(w - U.MARGIN * 2) : 1;
           if (count !== want) wrong.push(`${name} at ${w}x${h}: block ${k} shows ${count} of ${want}`);
+        });
+      }
+    }
+    expect(wrong).toEqual([]);
+
+    // Sideways (OPTIONS > LANDSCAPE: phones and the 4:3 tablet, computeViewport): every page within
+    // the margins and above TAP TO CONTINUE, every block shown, a long text line by line once (the
+    // left column of a side-by-side card is on every page).
+    const sideways = [
+      [430, 200],
+      [457, 206],
+      [480, 216],
+      [523, 235],
+      [341, 211],
+      [320, 198],
+    ] as const;
+    const S = SIDEWAYS_CARD;
+    for (const [name, lines] of cards) {
+      const blocks = sidewaysBlocks(lines, 8, 8, SPRITES.professorFace.h * 2);
+      for (const [w, h] of sideways) {
+        const plan = planSidewaysCard(blocks, w, h);
+        // Two pages at the most here too (today 69 of the 600 cards and views take two).
+        if (plan.pages.length > 2) wrong.push(`${name} at ${w}x${h} sideways: ${plan.pages.length} pages`);
+        for (const page of plan.pages)
+          for (const p of page) {
+            const b = blocks[p.block]!;
+            const bottom = p.y + (p.lines ? p.lines.count * (b.long!.lineH + b.long!.lineGap) - b.long!.lineGap : b.height(p.width, p.left));
+            if (p.y < S.TOP || bottom > h - S.BOTTOM) wrong.push(`${name} at ${w}x${h} sideways: block ${p.block} from y ${p.y} to ${bottom}`);
+            if (p.x < S.MARGIN || p.x + p.width > w - S.MARGIN) wrong.push(`${name} at ${w}x${h} sideways: block ${p.block} from x ${p.x} to ${p.x + p.width}`);
+          }
+        const shown = plan.pages.flat();
+        blocks.forEach((b, k) => {
+          const pieces = shown.filter((p) => p.block === k);
+          const cut = pieces.some((p) => p.lines);
+          const count = cut ? pieces.reduce((n, p) => n + p.lines!.count, 0) : pieces.length;
+          const want = cut ? b.long!.lines(pieces[0]!.width) : pieces.some((p) => p.left) ? plan.pages.length : 1;
+          if (count !== want) wrong.push(`${name} at ${w}x${h} sideways: block ${k} shows ${count} of ${want}`);
         });
       }
     }

@@ -3014,8 +3014,11 @@ lifecycle and engine), each finding checked by an independent refuter. Left open
   every card of the campaign (notices, levels, the Professor, every scene first played and
   replayed, both endings at the meters' extremes with a full book) on eight upright views from
   192 x 310 to 270 x 436: it fits or it pages, never under the prompt (the old rule of at most 32
-  lines could not see this). Turning the phone between upright and sideways goes back to the
-  card's first page, as turning it upright always did.
+  lines could not see this), and on the six sideways views of the layout tests (320 x 198 to
+  523 x 235, the measures sideways cards are drawn with: `sidewaysBlocks`); two pages at the most
+  either way (a card that needs a third has a text to shorten). Turning the phone (a card laid
+  out again, `pageAfterReplan`) keeps the page when the cuts are the same and otherwise goes to the
+  page that holds the first block of the one shown, never past lines not yet read.
 - **A screenshot no longer moves the clocks** (it was `BACKLOG.md` 1.2). The backlog's guess (a
   late texture decode) was wrong: `__sv.step(0)`, which every lock capture and screenshot runs to
   draw a fresh frame, rendered with a whole 1/60 s of frame time, and some clocks run in render

@@ -91,8 +91,10 @@ export const TREAT = {
   BOB: 3,
   /**
    * Pixels on screen at least between two treats of a group (systems/greenZone/placement.ts
-   * `clearTurns`): a bone's height (8) and its bob, so no bone of a group sits nearly straight
-   * above another (two at an angle may still overlap a pixel or two at the bob's extremes). At
+   * `clearTurns`), a straight line: a bone's height (8) and its bob, so no bone of a group sits
+   * within about 25 degrees of straight above another. Further round, two may still overlap a
+   * pixel or two at the bob's extremes (a circle of 6: 9.8 px up and 5.3 across, 1.2 px at worst;
+   * the bones' boxes, 13 px across or 11 up, would rule out almost every circle). At
    * GROUP_SPACING a step straight up the screen is only 10.2 px:
    * a shape is not laid at a turn that puts two of its bones that way. Rows (16.1 px at least) and
    * S trails (13.6) always clear it; arcs, circles and the diamond of 5 do not at every turn.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { leftWishOf, paginate, planSidewaysCard, planUprightCard, SIDEWAYS_CARD, UPRIGHT_CARD, type CardBlock, type CardPlan } from '../src/ui/screens/story/storyCardLayout';
+import { leftWishOf, pageAfterReplan, paginate, planSidewaysCard, planUprightCard, SIDEWAYS_CARD, UPRIGHT_CARD, type CardBlock, type CardPiece, type CardPlan } from '../src/ui/screens/story/storyCardLayout';
 import { uprightBlocks } from '../src/ui/screens/story/storyCardScene';
 import { endingCard, subLevelCard } from '../src/core/flow/storyCards';
 import { findSubLevel } from '../src/content/campaign/chapters';
@@ -343,5 +343,40 @@ describe('a story card held upright', () => {
       'THE WITNESS G100 S100 216x384': 2,
       'THE WITNESS G100 S100 200x430': 2,
     });
+  });
+});
+
+describe('a card laid out again (a resize, the phone turned)', () => {
+  const piece = (block: number, from?: number, count?: number): CardPiece => ({
+    block,
+    x: 10,
+    y: 16,
+    width: 180,
+    left: false,
+    ...(from === undefined ? {} : { lines: { from, count: count! } }),
+  });
+  const plan = (...pages: CardPiece[][]): CardPlan => ({ side: false, pages, tapX: 100, tapY: 400 });
+
+  it('stays on its page while the card is cut into the same pages (a resize that changes nothing)', () => {
+    const a = plan([piece(0), piece(1, 0, 20)], [piece(1, 20, 6), piece(2), piece(3)]);
+    const b = plan([{ ...piece(0), width: 200 }, piece(1, 0, 20)], [piece(1, 20, 6), piece(2), piece(3)]);
+    expect(pageAfterReplan(a, 1, b)).toBe(1);
+  });
+
+  it('cut otherwise, goes back to the page holding the first block shown: nothing unread is skipped', () => {
+    // On page 2, from line 20 of the long text; the new view cuts it at line 24, then later.
+    const old = plan([piece(0), piece(1, 0, 20)], [piece(1, 20, 6), piece(2), piece(3)]);
+    expect(pageAfterReplan(old, 1, plan([piece(0), piece(1, 0, 24)], [piece(1, 24, 2), piece(2), piece(3)]))).toBe(0);
+    // Page 2 began with the notes (block 2): the new plan holds them on its own page 2.
+    const notes = plan([piece(0), piece(1)], [piece(2), piece(3), piece(4)]);
+    expect(pageAfterReplan(notes, 1, plan([piece(0), piece(1), piece(2)], [piece(3), piece(4)]))).toBe(0);
+    expect(pageAfterReplan(notes, 1, plan([piece(0)], [piece(1)], [piece(2), piece(3), piece(4)]))).toBe(2);
+    // From a sideways page: its left column (the heading, on every page) does not count.
+    const left = { ...piece(0), left: true };
+    const side: CardPlan = { side: true, pages: [[left, piece(1), piece(2)], [left, piece(3), piece(4)]], tapX: 300, tapY: 190 };
+    expect(pageAfterReplan(side, 1, plan([piece(0), piece(1), piece(2)], [piece(3), piece(4)]))).toBe(1);
+    // On one page now, or a page from no plan: the first.
+    expect(pageAfterReplan(notes, 1, plan([piece(0), piece(1), piece(2), piece(3), piece(4)]))).toBe(0);
+    expect(pageAfterReplan(null, 3, notes)).toBe(0);
   });
 });
