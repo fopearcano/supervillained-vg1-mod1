@@ -88,12 +88,13 @@ export function kitHideout(map: GameMap, from: { i: number; j: number }, avoid: 
 }
 
 /**
- * The treat a bully standing at `at` goes for: the nearest one he can walk to in a straight line
- * (scripted characters do not find their way round things), trying the nearest `tries` only;
- * -1 when none of them is in a straight line.
+ * The treat a bully standing at `at` goes for: of the `tries` treats nearest to `near` (Zampano:
+ * the bully steals the treats under his nose; without it, the nearest to the bully himself), the
+ * first he can walk to in a straight line (scripted characters do not find their way round
+ * things); -1 when none of them is.
  */
-export function raiderTarget(map: GameMap, at: Point, treats: readonly Point[], tries = 12): number {
-  const order = treats.map((t, k) => ({ k, d: (t.x - at.x) ** 2 + (t.y - at.y) ** 2 })).sort((a, b) => a.d - b.d);
+export function raiderTarget(map: GameMap, at: Point, treats: readonly Point[], near: Point = at, tries = 12): number {
+  const order = treats.map((t, k) => ({ k, d: (t.x - near.x) ** 2 + (t.y - near.y) ** 2 })).sort((a, b) => a.d - b.d);
   for (const { k } of order.slice(0, tries)) if (clearWay(map, at, treats[k]!)) return k;
   return -1;
 }

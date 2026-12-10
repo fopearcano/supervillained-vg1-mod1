@@ -132,7 +132,7 @@ Or install the debug APK (see README → Android).
   carries over from one scene to the next. Carrying a sack in 7.9 he eats nothing.
 - In a quiet walk (no sight cones, no chasers, no nerve), about ten seconds in, a bully in his
   dream costume (Jack, Watson; the Emperor in level 7) comes in from 9-13 tiles off: "... IS AT
-  YOUR TREATS: BARK!". He eats the treats nearest to him and jeers. Two barks near him: YELP!, he
+  YOUR TREATS: BARK!". He goes for the treats nearest you, eats them and jeers. Two barks near him: YELP!, he
   runs off and fades. Is he easy to find? Does he come too often, or too rarely?
 - Each errand from 2.2 to 8.1 hides one piece of the knight's kit, far off the errand's path,
   beside a wall or a thing. Within about 7 tiles: "A SCENT... SOMETHING OF A KNIGHT" and wisps;

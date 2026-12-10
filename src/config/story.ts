@@ -329,10 +329,11 @@ export const STORY = {
   /**
    * In the dream the cast's bullies in costume go for the treats, as the lawn's bully did
    * (story/walk/forage.ts): AFTER s into a walk one comes in SPAWN tiles away (between the two) and
-   * eats them, the nearest he can walk to straight (REACH: near enough to eat, EAT_TIME s each;
-   * STUCK s without getting nearer and he picks another), a jeer every JEER_EVERY. BARKS barks
-   * within BARK_RADIUS tiles send him running (FLEE_SPEED, FLEE_TIME s, fading out over the last
-   * FADE s) and he is back AGAIN s later. None while fewer than MIN_TREATS are left on the stage.
+   * eats them, those nearest Zampano he can walk to straight, else his own nearest (REACH: near
+   * enough to eat, EAT_TIME s each; STUCK s without getting nearer and he picks another), a jeer
+   * every JEER_EVERY. BARKS barks within BARK_RADIUS tiles send him running (FLEE_SPEED,
+   * FLEE_TIME s, fading out over the last FADE s) and he is back AGAIN s later. None while fewer
+   * than MIN_TREATS are left on the stage.
    */
   RAIDER: {
     AFTER: 10,

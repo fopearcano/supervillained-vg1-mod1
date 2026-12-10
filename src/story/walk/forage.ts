@@ -174,7 +174,7 @@ export class Forage {
   /** The walk is over: the bully goes, the bubble and the rings with him; the treats and piles stay. */
   end(ctx: StoryScene): void {
     this.walk = null;
-    if (this.raider) ctx.removeActor(this.raider.actor.name);
+    if (this.raider) ctx.removeActor(RAIDER_NAME);
     this.raider = null;
     this.raidIn = Infinity;
     this.fx.visible = false;
@@ -377,7 +377,7 @@ export class Forage {
   /** The level's bullies, without any whose figure is already on the stage (one Jack at a time). */
   private raiderDefs(ctx: StoryScene): RaiderDef[] {
     const on = new Set<string>();
-    for (const a of ctx.actors.values()) if (a.name !== RAIDER_NAME && a.animator) on.add(a.animator.key);
+    for (const [name, a] of ctx.actors) if (name !== RAIDER_NAME && a.animator) on.add(a.animator.key);
     return (ctx.chapter.raiders ?? []).filter((d) => !on.has(String(ctx.dress(d.who))));
   }
 
@@ -400,7 +400,7 @@ export class Forage {
       if (r.fled >= R.FLEE_TIME) this.dismiss(ctx);
       return;
     }
-    if (!r.target || !this.treats.includes(r.target)) this.aim(r);
+    if (!r.target || !this.treats.includes(r.target)) this.aim(r, ctx);
     if (!r.target || this.treats.length < R.MIN_TREATS) {
       // Nothing left he can get at: he goes, and comes back later.
       r.fled = 0;
@@ -428,11 +428,16 @@ export class Forage {
   }
 
   /** Off to the nearest treat he can walk to straight (none: target null). */
-  private aim(r: Raider): void {
+  /** His next treat: one of those nearest Zampano he can walk to straight, or else his own nearest. */
+  private aim(r: Raider, ctx: StoryScene): void {
     const map = this.world.map;
     const a = r.actor;
+    const p = ctx.player;
     const open = this.treats.filter((t) => !r.skip.has(t));
-    const k = raiderTarget(map, { x: a.gx, y: a.gy }, open.map((t) => ({ x: t.gx, y: t.gy })));
+    const here = { x: a.gx, y: a.gy };
+    const lying = open.map((t) => ({ x: t.gx, y: t.gy }));
+    let k = raiderTarget(map, here, lying, { x: p.gx, y: p.gy });
+    if (k < 0) k = raiderTarget(map, here, lying);
     r.target = k >= 0 ? open[k]! : null;
     r.best = Infinity;
     r.held = 0;
@@ -459,24 +464,31 @@ export class Forage {
         spots.push({ x, y });
       }
     }
+    // He comes in where a straight line takes him to the treats under Zampano's nose (else to any).
     const lying = this.treats.map((t) => ({ x: t.gx, y: t.gy }));
-    for (let tries = 0; tries < 12 && spots.length; tries++) {
-      const at = spots.splice(this.rng.int(0, spots.length - 1), 1)[0]!;
-      if (raiderTarget(map, at, lying) < 0) continue;
+    const here = { x: p.gx, y: p.gy };
+    let at: Point | null = null;
+    let fallback: Point | null = null;
+    for (let tries = 0; tries < 12 && spots.length && !at; tries++) {
+      const q = spots.splice(this.rng.int(0, spots.length - 1), 1)[0]!;
+      if (raiderTarget(map, q, lying, here) >= 0) at = q;
+      else if (!fallback && raiderTarget(map, q, lying) >= 0) fallback = q;
+    }
+    at ??= fallback;
+    if (at) {
       this.raids++;
       const actor = ctx.addActor(RAIDER_NAME, def.who, at);
       const r: Raider = { def, actor, home: at, target: null, best: Infinity, held: 0, skip: new Set(), barks: 0, jeer: 0, line: 0, fled: null };
       this.raider = r;
-      this.aim(r);
+      this.aim(r, ctx);
       const s = gridToScreen(at.x, at.y);
       ctx.particles.burst(s.x, s.y - 8, { count: 8, textures: ['pixel'], colors: [0xd8d4c8, 0xa8a49a], speed: [15, 35], life: [0.3, 0.6], drag: 2 });
       ctx.notice(`${speakerOf(def.speaker).name} IS AT YOUR TREATS: BARK!`, C.orange);
-      return;
     }
   }
 
   private dismiss(ctx: StoryScene): void {
-    if (this.raider) ctx.removeActor(this.raider.actor.name);
+    if (this.raider) ctx.removeActor(RAIDER_NAME);
     this.raider = null;
     this.raidIn = STORY.RAIDER.AGAIN;
   }

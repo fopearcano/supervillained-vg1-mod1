@@ -265,6 +265,9 @@ const SCENARIOS = {
       playTime: 0,
       savedAt: null,
       notice: null,
+      // The knight's kit found in the errands so far (one missed, 3.2's surcoat) and the treats.
+      kit: { found: ['pennon', 'spurs', 'lance', 'saddle', 'coif'] },
+      belly: { treats: 212, poops: 7, shooed: 3, digestion: 40 },
     };
     const page = await openGame(browser, '');
     await page.evaluate((st) => localStorage.setItem('supervillained:story', JSON.stringify(st)), state);

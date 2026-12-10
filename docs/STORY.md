@@ -177,8 +177,8 @@ strangled January 1204) and Alexios V Mourtzouphlos (who takes the throne in 120
   him to catch him, no nerve to hold, no action of the scene's own, not on horseback), ten
   seconds in: Jack (from level 2), Watson (from level 3), Bagnaskiz in the Emperor's face (level 7),
   in turn, never one whose figure already stands on the stage (Jack cutting across, Watson's trick,
-  the toll). He comes in a few tiles off ("JACK IS AT YOUR TREATS: BARK!"), eats the nearest
-  bones he can walk to straight, jeering in his own voice ("TOO SLOW, LITTLE KNIGHT!",
+  the toll). He comes in a few tiles off ("JACK IS AT YOUR TREATS: BARK!"), eats the bones
+  nearest Zampanò that he can walk to straight (under his nose; else his own nearest), jeering in his own voice ("TOO SLOW, LITTLE KNIGHT!",
   "FINDERS KEEPERS, MAN.", "TRIBUTE, LITTLE DOG."), and two barks near him send him running
   ("YELP!"); he is back later while treats are left. Never hostile, never a fight's foe: no
   heart, no flag, meter or book line beyond the count of bullies barked off

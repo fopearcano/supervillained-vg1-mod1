@@ -3176,8 +3176,10 @@ structure. `docs/STORY.md`, Systems, says what a player meets; here is how and w
   attempt. Added inside save version 3 with defaults, as the band was: no new version
   (`loadCampaign` cleans it, `cleanBelly`, `cleanKit`).
 - **The bullies** are the lawn's bully pug's job in the dream. One at a time, ten seconds into a
-  free walk, from 9 to 13 tiles off; he goes for the nearest treat he can walk to in a straight
-  line (scripted characters do not find their way round things), eats it, and jeers; two barks
+  free walk, from 9 to 13 tiles off (where a straight line takes him to the treats by Zampanò); he
+  goes for the treats nearest Zampanò that he can walk to in a straight line (scripted characters
+  do not find their way round things; else his own nearest), so he steals them under the player's
+  nose, on screen, where a bark reaches him; he eats, and jeers; two barks
   within 3 tiles send him back where he came from (`STORY.RAIDER`). He is a scene actor
   (`ctx.addActor`, so his costume's atlas is loaded), never `hostile` (a hostile touching him is
   "caught" in some walks) and never a fight's foe, so no heart, no ROUTED count. Not in walks with

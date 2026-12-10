@@ -298,7 +298,7 @@ describe('foraging on the story stages (pure)', () => {
     expect(kitHideout(map, map.startTile, [{ x: 7.5, y: 3.5 }, { x: 7.5, y: 2.5 }, { x: 6.5, y: 3.5 }, { x: 7.5, y: 1.5 }, { x: 5.5, y: 3.5 }], 7)).not.toEqual(at);
   });
 
-  it('a bully goes for the nearest treat he can walk to straight', () => {
+  it('a bully goes for the treat nearest Zampano that he can walk to straight, else his own nearest', () => {
     const map = new GameMap(
       parseAsciiMap(
         [
@@ -318,6 +318,19 @@ describe('foraging on the story stages (pure)', () => {
     expect(raiderTarget(map, at, [behindWall, open])).toBe(1);
     expect(raiderTarget(map, at, [behindWall])).toBe(-1);
     expect(raiderTarget(map, at, [])).toBe(-1);
+    // A bully on the open top row, Zampano at its far end: the treat by Zampano wins over the
+    // bully's own nearest...
+    const bully = { x: 2.5, y: 1.5 };
+    const zampano = { x: 9.5, y: 1.5 };
+    const byHim = { x: 8.5, y: 1.5 };
+    expect(raiderTarget(map, bully, [open, byHim])).toBe(0);
+    expect(raiderTarget(map, bully, [open, byHim], zampano)).toBe(1);
+    // ...but only one he can walk to straight: behind the wall it is not his.
+    const byHimBehind = { x: 8.5, y: 3.5 };
+    expect(clearWay(map, bully, byHimBehind)).toBe(false);
+    expect(raiderTarget(map, bully, [open, byHimBehind], zampano)).toBe(0);
+    // Of the `tries` nearest Zampano only: none of them straight, none at all.
+    expect(raiderTarget(map, bully, [open, byHimBehind], zampano, 1)).toBe(-1);
   });
 
   it('a poop lands just behind him, as in the Green Zone', () => {
