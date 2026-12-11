@@ -120,10 +120,11 @@ already wears his own.
    to `art-archive/`), the ART row, `Settings.newArt`, `?art=`, `SV_ART` and the second bank in
    `environment.ts` go, and `docs/screens/environments/` keeps one set. A saved `newArt` is then
    simply ignored (`loadSettings` keeps only known fields), so no migration is needed. One thing
-   to look at when choosing, now that VIBRANT is what most players see: on the Champagne road
-   (`ch02_road`, 2.1 to 2.3) the vibrant bank's tall grass (`tallGrass_0..2`) is olive on the
-   purple meadow, so each tall-grass tile shows as a diamond of its own (the current bank's is the
-   meadow's purple; the atlas frames are the vibrant recolour's, unchanged by the pack).
+   to look at when choosing, now that VIBRANT is what most players see: in Champagne the vibrant
+   bank's tall grass (`tallGrass_0..2`) is not the meadow's purple, so each tall-grass tile shows as
+   a diamond of its own: olive in `ch02_road` (2.3's `road` and `farms`), dark teal in
+   `ch02_darkwood` (2.2's `fair` and `tourney`, 78 tiles on the tourney field). The current bank's
+   is the meadow's purple; the atlas frames are the vibrant recolour's, unchanged by the pack.
 2. **Watson's art**: his four diagonal views are drawn now (the Vibrant art and 8 directions
    pack; before, the diagonal rows reused the side profiles). Still to check on a device: the pack
    kept his delivered straight and side frames, and armoured Watson's clips were not drawn at one

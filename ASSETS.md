@@ -394,7 +394,7 @@ Green Zone's `treat`, `ball`, `poop` and `coin`; the story's `fortune`, `falcon`
 `belt`, `lamp`, `horse` (`transport-horses.png`, three) and `steed` (`war-horses.png`, the 25
 frames below), the errands' things above, `sandBucket` (`sand-bucket.png`) and `bigHelm`
 (`great-helm.png`). `scripts/draw_world_art.py` made them. The strips for `mask` and `halo` are
-delivered too, but the story HUD's three meter icons are `hudTear`, `hudMask` and `hudHalo`:
+delivered and still wired (loaded at boot), but nothing shows them now: the story HUD's three meter icons are `hudTear`, `hudMask` and `hudHalo`:
 drawn in code (the `tear`, `mask` and `halo` cases of `placeholders/storyArt.ts`), bright and in
 their bars' colours, as in the pack's own previews, over any ground; the delivered `tear` stays the
 walk's pickup, the rhythm game's and the Book's. The knight's kit has no delivered art.

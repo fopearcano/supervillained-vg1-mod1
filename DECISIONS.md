@@ -3219,8 +3219,9 @@ structure. `docs/STORY.md`, Systems, says what a player meets; here is how and w
 The owner delivered `zips/Supervillained_Mod1_Vibrant_Art_and_8_Directions.zip` on the default
 branch (merged in from there, as delivered) and asked for it in the game. What the pack holds is in
 its own `START_HERE.md` and `ART_AUDIT.md` (inside the zip) and in ASSETS.md: the terrain atlases of
-fifteen zones in both banks, the gate and wicket frames repainted in their zone atlases, the eleven
-exit looks drawn by `environmentLandmarks.ts`, thirty-three world-prop strips, Watson's four
+fifteen zones in both banks, the gate and wicket frames repainted in their zone atlases, the ten
+exit looks drawn by `environmentLandmarks.ts` (eleven thresholds: the camp's serves the campaign
+entrance and the winter camp), thirty-three world-prop strips, Watson's four
 diagonals in both costumes, the Green Zone cat and sixteen supporting roles
 (`sprites/supporting-cast/`), the armoured costumes' eight-direction slash and guard, and painted
 layers for four mini-games (`public/minigame-art/`).
