@@ -32,7 +32,7 @@ export const EDITION_ZONES: readonly string[] = ['ch01_greenzone'];
 
 /**
  * The other public/ files the edition ships: the page's icons (index.html), the RUN button's
- * icon, and the walk cast's delivered sheets (the cat is drawn in code).
+ * icon, and the walk cast's delivered sheets.
  */
 export const EDITION_FILES: readonly string[] = [
   'favicon-32.png',
@@ -40,6 +40,10 @@ export const EDITION_FILES: readonly string[] = [
   'icon-192.png',
   'apple-touch-icon.png',
   'sprites/runIcon.png',
+  'sprites/world-props/treat.png',
+  'sprites/world-props/ball.png',
+  'sprites/world-props/poop.png',
+  'sprites/world-props/coin.png',
   'sprites/zampano.png',
   'sprites/zampano-tired.png',
   'sprites/bagnaskiz.png',
@@ -48,4 +52,5 @@ export const EDITION_FILES: readonly string[] = [
   'sprites/jack-tired.png',
   'sprites/watson.png',
   'sprites/watson-tired.png',
+  'sprites/supporting-cast/cat.png',
 ];

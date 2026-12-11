@@ -76,14 +76,15 @@ describe('the Green Zone test edition', () => {
     expect(new Set(WALK_CHARACTERS)).toEqual(new Set(['zampano', 'cat', 'bagnaskiz', ...band]));
   });
 
-  it("ships exactly the walk cast's sheets and the RUN icon among the sprites, and every file exists", () => {
+  it("ships exactly the walk cast, pickups and RUN icon among the sprites, and every file exists", () => {
     const sheets = WALK_CHARACTERS.flatMap((key) => {
       const def = (CHARACTERS as Record<string, CharacterDef>)[key]!;
       expect(def, key).toBeDefined();
       return [def.sheet, ...Object.values(def.animSheets ?? {})].filter((p): p is string => !!p);
     });
     const sprites = EDITION_FILES.filter((f) => f.startsWith('sprites/'));
-    expect(new Set(sprites)).toEqual(new Set([RUN_ICON, ...sheets]));
+    const pickups = [SPRITES.treat.file, SPRITES.ball.file, SPRITES.poop.file, SPRITES.coin.file];
+    expect(new Set(sprites)).toEqual(new Set([RUN_ICON, ...sheets, ...pickups]));
     for (const file of EDITION_FILES) expect(existsSync(`public/${file}`), file).toBe(true);
   });
 

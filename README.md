@@ -31,10 +31,10 @@ pilgrims to their oath himself at the sack. The story, scene by scene, is in
 migrated (the walk and the unchanged Level 1 scenes are kept; the old save is kept aside). Progress is saved after every scene; OPTIONS has
 sound on/off, separate MUSIC and SOUNDS (sound effects) levels (OFF, 25, 50, 70, 100 %), the
 DIFFICULTY (SQUIRE: easy, KNIGHT: medium, the default, CRUSADER: hard; it changes the fights, the
-sight cones and the rhythm, ladders and boat games, never the story), text speed, the controls, level replays, the book, and ART: CURRENT / NEW (TEST), a temporary testing
-option that shows the vibrant recolour of the environment art instead of the current one, and
-WORLD: FLAT / CURVED / GLOBE, a trial that draws the ground as a dome under the screen (flat in the
-middle, sinking towards the edges) for a sense of depth.
+sight cones and the rhythm, ladders and boat games, never the story), text speed, the controls, level replays, the book, and ART: CURRENT / NEW (TEST).
+Vibrant Color Ink is the default for fresh settings. Both art banks include the terrain edges,
+regional ground details and parallax backdrops. WORLD: FLAT / CURVED / GLOBE draws the ground as a dome under the screen
+(flat in the middle, sinking towards the edges) for a sense of depth.
 
 ## Run it
 

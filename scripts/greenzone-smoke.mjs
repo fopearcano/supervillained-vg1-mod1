@@ -227,7 +227,7 @@ try {
   check((await top()) === 'OptionsScene', 'OPTIONS opens');
   const optionRows = await rows();
   check(
-    JSON.stringify(optionRows) === JSON.stringify(['SOUND: ON', 'MUSIC: 70%', 'SOUNDS: 70%', 'CONTROLS', 'ART: CURRENT', 'WORLD: FLAT', 'LANDSCAPE: ON', 'BACK']),
+    JSON.stringify(optionRows) === JSON.stringify(['SOUND: ON', 'MUSIC: 70%', 'SOUNDS: 70%', 'CONTROLS', 'ART: NEW (TEST)', 'WORLD: FLAT', 'LANDSCAPE: ON', 'BACK']),
     `OPTIONS rows: ${optionRows.join(' / ')}`,
   );
   await shot('options');
@@ -242,23 +242,24 @@ try {
   await press('ArrowDown');
   await press('Enter');
   await wait(300);
-  check((await rows()).includes('ART: NEW (TEST)'), 'ART toggles to NEW (TEST)');
+  check((await rows()).includes('ART: CURRENT'), 'ART toggles to CURRENT');
   await press('Escape');
-  check(await until('TitleScene', 15000, () => window.__sv.art().bank === 'new'), 'leaving OPTIONS: the title in the vibrant art');
+  check(await until('TitleScene', 15000, () => window.__sv.art().bank === 'current'), 'leaving OPTIONS: the title in the classic art');
   await wait(1500);
-  const artNew = await page.evaluate(() => window.__sv.art());
-  check(artNew.loadedZones.join(',') === 'ch01_greenzone' && artNew.warnings.length === 0, `vibrant bank: the Green Zone zone alone (${JSON.stringify(artNew)})`);
-  await shot('title-art-new');
+  const artCurrent = await page.evaluate(() => window.__sv.art());
+  check(artCurrent.loadedZones.join(',') === 'ch01_greenzone' && artCurrent.warnings.length === 0, `current bank: the Green Zone zone alone (${JSON.stringify(artCurrent)})`);
+  await shot('title-art-current');
   await page.evaluate(() => window.__sv.top().actions.options());
   await wait(500);
   await press('ArrowDown', 4);
   await press('Enter');
   await wait(200);
   await press('Escape');
-  check(await until('TitleScene', 15000, () => window.__sv.art().bank === 'current'), 'ART back to CURRENT, the title again');
+  check(await until('TitleScene', 15000, () => window.__sv.art().bank === 'new'), 'ART back to vibrant, the title again');
   await wait(1500);
-  const artCurrent = await page.evaluate(() => window.__sv.art());
-  check(artCurrent.loadedZones.join(',') === 'ch01_greenzone' && artCurrent.warnings.length === 0, `current bank: the Green Zone zone alone (${JSON.stringify(artCurrent)})`);
+  const artNew = await page.evaluate(() => window.__sv.art());
+  check(artNew.loadedZones.join(',') === 'ch01_greenzone' && artNew.warnings.length === 0, `vibrant bank: the Green Zone zone alone (${JSON.stringify(artNew)})`);
+  await shot('title-art-new');
 
   // PLAY (selected first) → the briefing → the walk.
   await press('Enter');

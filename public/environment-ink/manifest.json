@@ -15003,7 +15003,8 @@
           "#e14f5a"
         ],
         "background": "#042c23"
-      }
+      },
+      "terrain": "ch01_greenzone-terrain.png"
     },
     "ch01_study": {
       "image": "ch01_study.png",
@@ -16669,7 +16670,8 @@
           "#e14f5a"
         ],
         "background": "#042c23"
-      }
+      },
+      "terrain": "ch01_study-terrain.png"
     },
     "ch02_jerusalem": {
       "image": "ch02_jerusalem.png",
@@ -18511,7 +18513,8 @@
           "#e4ad53"
         ],
         "background": "#1b0938"
-      }
+      },
+      "terrain": "ch02_jerusalem-terrain.png"
     },
     "ch02_darkwood": {
       "image": "ch02_darkwood.png",
@@ -20505,7 +20508,8 @@
           "#e4ad53"
         ],
         "background": "#1b0938"
-      }
+      },
+      "terrain": "ch02_darkwood-terrain.png"
     },
     "ch02_road": {
       "image": "ch02_road.png",
@@ -22651,7 +22655,8 @@
           "#e4ad53"
         ],
         "background": "#1b0938"
-      }
+      },
+      "terrain": "ch02_road-terrain.png"
     },
     "ch03_venice": {
       "image": "ch03_venice.png",
@@ -25373,7 +25378,8 @@
           "#c67c51"
         ],
         "background": "#063f43"
-      }
+      },
+      "terrain": "ch03_venice-terrain.png"
     },
     "ch04_sea": {
       "image": "ch04_sea.png",
@@ -27135,7 +27141,8 @@
           "#cfad69"
         ],
         "background": "#080f39"
-      }
+      },
+      "terrain": "ch04_sea-terrain.png"
     },
     "ch05_zara": {
       "image": "ch05_zara.png",
@@ -29233,7 +29240,8 @@
           "#929368"
         ],
         "background": "#3b1418"
-      }
+      },
+      "terrain": "ch05_zara-terrain.png"
     },
     "ch06_winter": {
       "image": "ch06_winter.png",
@@ -31363,7 +31371,8 @@
           "#d6a45b"
         ],
         "background": "#103d51"
-      }
+      },
+      "terrain": "ch06_winter-terrain.png"
     },
     "ch06_island": {
       "image": "ch06_island.png",
@@ -33365,7 +33374,8 @@
           "#d6a45b"
         ],
         "background": "#103d51"
-      }
+      },
+      "terrain": "ch06_island-terrain.png"
     },
     "ch07_constantinople": {
       "image": "ch07_constantinople.png",
@@ -36343,7 +36353,8 @@
           "#3156bc"
         ],
         "background": "#392513"
-      }
+      },
+      "terrain": "ch07_constantinople-terrain.png"
     },
     "ch07_palace": {
       "image": "ch07_palace.png",
@@ -38065,7 +38076,8 @@
           "#3156bc"
         ],
         "background": "#392513"
-      }
+      },
+      "terrain": "ch07_palace-terrain.png"
     },
     "ch08_shattered": {
       "image": "ch08_shattered.png",
@@ -40523,7 +40535,8 @@
           "#d34e48"
         ],
         "background": "#243b25"
-      }
+      },
+      "terrain": "ch08_shattered-terrain.png"
     },
     "ch08_study": {
       "image": "ch08_study.png",
@@ -42189,7 +42202,8 @@
           "#d34e48"
         ],
         "background": "#243b25"
-      }
+      },
+      "terrain": "ch08_study-terrain.png"
     },
     "ch08_greenzone": {
       "image": "ch08_greenzone.png",
@@ -44303,7 +44317,8 @@
           "#d34e48"
         ],
         "background": "#243b25"
-      }
+      },
+      "terrain": "ch08_greenzone-terrain.png"
     }
   }
 }

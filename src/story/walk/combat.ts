@@ -337,7 +337,7 @@ export class Combat {
     const p = ctx.player;
     this.strikeCD = S.COOLDOWN;
     this.faceNearest(ctx, S.RANGE + 0.6);
-    p.startAction('bark', S.ACTION_TIME);
+    p.startAction('bark', S.ACTION_TIME, 'slash');
     p.bump(0.25);
     ctx.game.audio.play('swish');
     const f = dirToGridVector(p.facing);
@@ -934,7 +934,7 @@ export class Combat {
       g.drawBarkRing(ps, this.barkRing);
     }
     // The raised shield: a kite in front of him.
-    if (this.guarding) g.drawShield(p, ps.y - feet.y);
+    if (this.guarding && p.animator?.anim !== 'guard') g.drawShield(p, ps.y - feet.y);
     // Under each foe: the swing's ring filling (red), stagger stars (yellow).
     const r = this.markers.rings;
     r.clear();

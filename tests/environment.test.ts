@@ -68,6 +68,32 @@ function entry(): AtlasEntry {
 afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); vi.resetModules(); });
 
 describe('Color Ink environment loader', () => {
+  it('loads the terrain supplement in the same bank as the base zone', async () => {
+    const manifest = fixture();
+    Object.assign(manifest.zones.opening, { terrain: 'opening-terrain.png' });
+    const mock = browser(manifest, false, 406);
+    const m = await import('../src/core/assets/environment');
+    await m.preloadEnvironmentArt();
+    const palette = m.paletteForChapter(1, 'greenzone', fallback);
+    expect(mock.decoded).toContain('https://example.test/supervillained/environment-ink/opening-terrain.png');
+    expect(m.environmentTerrain(palette)).toHaveLength(65);
+    expect(m.environmentTerrain(palette).at(-1)?.name).toBe('terrainBackdrop');
+    expect(m.environmentTerrain(m.paletteForChapter(8, 'greenzone', fallback))).toEqual([]);
+    expect(m.environmentDiagnostics().warnings).toEqual([]);
+  });
+
+  it('keeps the zone atlas if a terrain supplement cannot supply its declared frames', async () => {
+    const manifest = fixture();
+    Object.assign(manifest.zones.opening, { terrain: 'opening-terrain.png' });
+    browser(manifest);
+    const m = await import('../src/core/assets/environment');
+    await m.preloadEnvironmentArt();
+    const palette = m.paletteForChapter(1, 'greenzone', fallback);
+    expect(m.hasEnvironmentArt(palette.environment)).toBe(true);
+    expect(m.environmentTerrain(palette)).toEqual([]);
+    expect(m.environmentDiagnostics().warnings[0]).toContain('using its base environment art');
+  });
+
   it('preloads once under a deployment subpath and reuses decoded pixels on chapter revisits', async () => {
     const mock = browser(fixture());
     const m = await import('../src/core/assets/environment');

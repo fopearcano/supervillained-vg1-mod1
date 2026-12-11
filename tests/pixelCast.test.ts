@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CHARACTERS, PLAYABLE_CHARACTER_KEYS, SPRITES, type CharacterKey } from '../src/core/assets/manifest';
+import { ANIMS, CHARACTERS, COMBAT_ANIMS, PLAYABLE_CHARACTER_KEYS, SPRITES, type CharacterKey } from '../src/core/assets/manifest';
 import { HUMAN_CAST_KEYS } from '../src/core/assets/nativeCast';
 import { CAST_SPECS } from '../src/core/assets/placeholders/cast';
 import { SPEAKERS } from '../src/ui/story/speakers';
@@ -60,9 +60,7 @@ describe('additional player-ready dogs', () => {
 
   it.each(['bagnaskiz', 'bagnaskizEmperor'] as const)('%s supplies every controller action with a native ground anchor', (key) => {
     const def = CHARACTERS[key];
-    expect(Object.keys(def.anims)).toEqual([
-      'idle', 'walk', 'run', 'sniff', 'pee', 'poop', 'eat', 'bark', 'fetch', 'hurt', 'sit', 'tired',
-    ]);
+    expect(Object.keys(def.anims)).toEqual(key === 'bagnaskiz' ? ANIMS : [...ANIMS, ...COMBAT_ANIMS]);
     expect([def.frameW, def.frameH, def.anchorX, def.anchorY]).toEqual([40, 40, 20, 36]);
     // The full-colour 8-directions delivery (see bagnaskizAnimations.test.ts).
     expect(def.animSheets?.tired).toBe(key === 'bagnaskiz' ? 'sprites/bagnaskiz-tired.png' : 'sprites/bagnaskizArmoured-tired.png');

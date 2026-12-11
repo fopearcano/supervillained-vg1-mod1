@@ -29,6 +29,7 @@ import { loadLevel, type LevelDef } from '../../../systems/world/level';
 import type { GameMap } from '../../../systems/world/map';
 import { Ground } from '../../../systems/world/tiles';
 import { World } from '../../stage/world';
+import { paletteForChapter } from '../../assets/environment';
 
 /** Callbacks the scene flow (title → briefing → game → end) plugs in. */
 export interface GameSceneHooks {
@@ -81,10 +82,9 @@ export class GameScene implements Scene {
     readonly levelDef: LevelDef,
   ) {
     const level = loadLevel(levelDef);
-    // The delivered 1:arcade floor composition targets the former single-corridor map. The
-    // redesigned park uses the complete native Color Ink ground/prop bank without that stale
-    // cell overlay; its generated routes, ponds and districts remain authoritative.
-    this.world = new World(level, levelDef.palette, { curve: () => game.worldCurve() });
+    const palette = paletteForChapter(levelDef.number, 'greenzone', levelDef.palette);
+    // The redesigned park uses its own ground layout, with Color Ink materials selected per tile.
+    this.world = new World(level, palette, { curve: () => game.worldCurve() });
     this.root.addChild(this.world.root, this.uiLayer);
 
     // Exit: flag + glowing ring + label.

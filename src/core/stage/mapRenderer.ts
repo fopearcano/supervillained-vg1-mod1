@@ -8,6 +8,7 @@ import type { Rect } from '../math/depth';
 import type { GameMap } from '../../systems/world/map';
 import { Ground } from '../../systems/world/tiles';
 import { floorFrameForGround, type FloorDesign } from '../assets/environment';
+import { materialFloorFrame, terrainEdgeFrames, terrainSurfaceFrame } from '../assets/terrainArt';
 import { lerpColor } from '../util/color';
 import { apronGround, tilesInRect } from '../../systems/world/apron';
 
@@ -72,6 +73,10 @@ export class MapRenderer {
     private readonly floorDesign?: FloorDesign,
     /** The apron's ground where the map's edge is open (systems/world/apron.ts). */
     private readonly apronFill: Ground = Ground.Forest,
+    /** The Color Ink zone whose floor materials and terrain details it draws (core/assets/terrainArt.ts). */
+    private readonly environment?: string,
+    /** The zone's terrain atlas is loaded: shore, quay, masonry and woodland edges, local details. */
+    private readonly terrain = false,
   ) {
     this.root.addChild(this.apronLayer);
     const n = map.width * map.height;
@@ -103,6 +108,7 @@ export class MapRenderer {
         const sprite = this.makeTile(i, j);
         if (!sprite) continue;
         container.addChild(sprite);
+        this.addTerrain(container, sprite, i, j);
         const k = map.index(i, j);
         this.base[k] = sprite;
         this.chunkOf[k] = this.chunks.length;
@@ -126,6 +132,27 @@ export class MapRenderer {
       }
     }
     this.bounds = { x: minX, y: minY, w: maxX - minX, h: maxY - minY };
+  }
+
+  /** The ground drawn at (i, j): the map's, or the apron's beyond its edge. */
+  private readonly groundAround = (i: number, j: number): Ground =>
+    this.map.inBounds(i, j) ? this.map.groundAt(i, j) : apronGround(this.map, i, j, this.apronFill);
+
+  /**
+   * The zone's terrain details over a tile (core/assets/terrainArt.ts): its shore, quay, masonry
+   * and woodland edges and a local detail, read from the ground drawn around it, the apron's
+   * included, so they carry on past the map's edge.
+   */
+  private addTerrain(container: Container, sprite: Sprite, i: number, j: number): void {
+    if (!this.terrain) return;
+    const names = terrainEdgeFrames(this.map, i, j, this.groundAround);
+    const surface = terrainSurfaceFrame(this.map, i, j, this.environment, this.groundAround);
+    if (surface) names.push(surface);
+    for (const name of names) {
+      const detail = new Sprite(textures.get(name));
+      detail.position.copyFrom(sprite.position);
+      container.addChild(detail);
+    }
   }
 
   private makeTile(i: number, j: number): Sprite | null {
@@ -184,7 +211,9 @@ export class MapRenderer {
       default:
         return null;
     }
-    const authored = inMap ? floorFrameForGround(this.floorDesign, this.map.index(i, j), g) : undefined;
+    // The floor design's frame (the map's own tiles), else the zone's material for the ground.
+    const authored = (inMap ? floorFrameForGround(this.floorDesign, this.map.index(i, j), g) : undefined)
+      ?? materialFloorFrame(this.map, i, j, this.environment, this.groundAround);
     if (authored && textures.has(authored)) name = authored;
     const s = new Sprite(textures.get(name));
     const p = gridToScreen(i, j);
@@ -224,6 +253,7 @@ export class MapRenderer {
             const sprite = this.tileSprite(i, j, g, false);
             if (!sprite) continue;
             container.addChild(sprite);
+            this.addTerrain(container, sprite, i, j);
             added.push({ i, j, ground: g });
             const top = gridToScreen(i, j);
             bx0 = Math.min(bx0, top.x - TW / 2);

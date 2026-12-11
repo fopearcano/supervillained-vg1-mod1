@@ -3,7 +3,7 @@ import { mixHex, rgba } from '../util/color';
 import { PixelBuffer } from './pixelBuffer';
 
 /** Semantic walk-through thresholds. They are scenery only: never map props or collision. */
-export const EXIT_LANDMARK_STYLES = ['park', 'ivy', 'gangplank', 'camp', 'courtyard', 'palace', 'breach', 'shattered'] as const;
+export const EXIT_LANDMARK_STYLES = ['park', 'ivy', 'gangplank', 'camp', 'courtyard', 'palace', 'breach', 'shattered', 'storehouse', 'brokenGate'] as const;
 export type ExitLandmarkStyle = (typeof EXIT_LANDMARK_STYLES)[number];
 export type ExitLandmarkOrientation = 'NE' | 'NW';
 export type ExitLandmarkPart = 'back' | 'front';
@@ -27,7 +27,7 @@ const DEFAULTS = {
 } satisfies Record<string, Swatch>;
 
 function landmarkSwatch(pal: Palette, key: keyof typeof DEFAULTS): Swatch {
-  return (pal as unknown as Record<string, Swatch | undefined>)[key] ?? DEFAULTS[key];
+  return pal[key] ?? DEFAULTS[key];
 }
 
 /** Stable atlas variant: style-major, then orientation, then back/front. */
@@ -49,27 +49,108 @@ function outline(pb: PixelBuffer, color: string): PixelBuffer {
   return pb;
 }
 
-function isoPost(pb: PixelBuffer, x: number, footY: number, height: number, width: number, light: string, mid: string, dark: string): void {
-  const left = Math.max(1, Math.floor(width / 2));
-  pb.rect(x - left, footY - height, width, height, rgba(mid));
-  pb.rect(x - left, footY - height, Math.max(1, Math.floor(width / 3)), height, rgba(light));
-  pb.line(x + left - 1, footY - height + 1, x + left - 1, footY - 1, rgba(dark));
-  pb.rect(x - left - 1, footY - height - 2, width + 2, 3, rgba(light));
-  pb.line(x - left, footY, x + left, footY, rgba(dark));
+interface Point { x: number; y: number }
+
+const INK = '#211b2b';
+const BRASS: Swatch = ['#d29a42', '#8e552b', '#ffe8a6'];
+const IRON: Swatch = ['#57818c', '#2a4958', '#9bced1'];
+const VERDIGRIS: Swatch = ['#318d8f', '#224a5e', '#81e2d0'];
+
+/** Dark ink joints, staggered blocks and a warm-lit face at the native pixel grid. */
+function pier(pb: PixelBuffer, { x, y }: Point, height: number, width: number, swatch: Swatch, capped = true): void {
+  const [stone, shade, light] = swatch;
+  const left = x - Math.floor(width / 2);
+  const top = y - height;
+  const edge = x + Math.floor(width / 5);
+  pb.rect(left, top, width, height + 1, rgba(stone));
+  pb.rect(edge, top, left + width - edge, height + 1, rgba(shade));
+  pb.rect(left, top, 2, height, rgba(light));
+  for (let row = top + 5, course = 0; row < y - 3; row += 6, course++) {
+    pb.line(left, row, edge, row + 1, rgba(mixHex(shade, INK, 0.18)));
+    pb.line(edge, row + 1, left + width - 1, row - 1, rgba(mixHex(shade, INK, 0.38)));
+    pb.set(left + (course % 2 ? 2 : 4), row - 2, rgba(shade));
+    pb.line(left + 1, row + 1, left + 3, row + 1, rgba(light));
+  }
+  pb.rect(left - 1, y - 3, width + 2, 3, rgba(shade));
+  pb.line(left - 1, y - 4, edge, y - 4, rgba(light));
+  if (capped) {
+    pb.rect(left - 1, top - 1, width + 2, 3, rgba(shade));
+    pb.line(left, top - 2, left + width, top - 2, rgba(light));
+    pb.line(left, top - 1, edge, top - 1, rgba(light));
+  }
 }
 
-function thickLine(pb: PixelBuffer, x0: number, y0: number, x1: number, y1: number, color: string, width = 2): void {
-  for (let k = 0; k < width; k++) pb.line(x0, y0 + k, x1, y1 + k, rgba(color));
+function timber(pb: PixelBuffer, { x, y }: Point, height: number, width: number, swatch: Swatch): void {
+  const [wood, shade, light] = swatch;
+  const left = x - Math.floor(width / 2);
+  const top = y - height;
+  pb.rect(left, top, width, height + 1, rgba(wood));
+  pb.line(left, top, left, y - 2, rgba(light));
+  pb.line(left + width - 1, top + 1, left + width - 1, y, rgba(shade));
+  for (let row = top + 5, n = 0; row < y - 2; row += 6, n++) {
+    const grain = left + 1 + n % (width - 2);
+    pb.line(grain, row, grain, row + 2, rgba(n % 2 ? shade : light));
+  }
+  pb.rect(left - 1, y - 3, width + 2, 2, rgba(shade));
+  pb.line(left, top, left + width - 1, top, rgba(light));
 }
 
-function leaves(pb: PixelBuffer, x: number, y: number, dark: string, mid: string, light: string, radius = 4): void {
-  pb.disc(x, y + 1, radius, rgba(dark));
-  pb.disc(x - 1, y, Math.max(1, radius - 1), rgba(mid));
-  pb.set(x - 2, y - 2, rgba(light));
+function beam(pb: PixelBuffer, a: Point, b: Point, drop: number, height: number, [base, dark, light]: Swatch): void {
+  for (let i = 0; i < height; i++) {
+    const color = i === 0 ? light : i === height - 1 ? dark : base;
+    pb.line(a.x, a.y - drop + i, b.x, b.y - drop + i, rgba(color));
+  }
 }
 
-function triangle(pb: PixelBuffer, x: number, y: number, side: 1 | -1, color: string): void {
-  for (let row = 0; row < 7; row++) pb.rect(side > 0 ? x : x - row - 1, y + row, row + 1, 1, rgba(color));
+function sprig(pb: PixelBuffer, x: number, y: number, [dark, mid, light]: Swatch, radius = 3): void {
+  pb.disc(x, y + 1, radius + 1, rgba(dark));
+  pb.disc(x - radius / 2, y - 1, radius, rgba(mid));
+  pb.disc(x + radius / 2, y - 1, Math.max(1, radius - 1), rgba(mid));
+  pb.line(x - 2, y - 2, x - 1, y - 3, rgba(light));
+  pb.set(x + 1, y - 1, rgba(light));
+}
+
+function lantern(pb: PixelBuffer, { x, y }: Point, height: number): void {
+  const top = y - height;
+  pb.rect(x - 2, top + 1, 5, 6, rgba(BRASS[1]));
+  pb.rect(x - 1, top + 2, 3, 4, rgba('#f5bb54'));
+  pb.rect(x - 1, top + 2, 2, 2, rgba(BRASS[2]));
+  pb.line(x - 3, top + 1, x + 3, top + 1, rgba(IRON[1]));
+  pb.disc(x + 0.5, top, 2, rgba(IRON[0]));
+  pb.set(x, top - 2, rgba(BRASS[2]));
+  pb.line(x - 2, top + 7, x + 2, top + 7, rgba(IRON[1]));
+}
+
+function plaque(pb: PixelBuffer, x: number, y: number, enamel: Swatch): void {
+  pb.rect(x - 5, y - 2, 11, 5, rgba(BRASS[1]));
+  pb.rect(x - 4, y - 3, 9, 7, rgba(BRASS[1]));
+  pb.line(x - 4, y - 2, x + 3, y - 2, rgba(BRASS[2]));
+  pb.rect(x - 4, y - 1, 9, 4, rgba(enamel[1]));
+  pb.line(x - 2, y + 1, x + 2, y + 1, rgba(enamel[0]));
+  pb.set(x - 2, y, rgba(enamel[2]));
+  pb.set(x, y, rgba(enamel[2]));
+  pb.set(x + 2, y, rgba(enamel[2]));
+}
+
+function ropeLashing(pb: PixelBuffer, x: number, y: number, side: number): void {
+  for (let wrap = 0; wrap < 3; wrap++) {
+    pb.line(x - 3, y + wrap * 2, x + 3, y + 1 + wrap * 2, rgba('#674b32'));
+    pb.line(x - 2, y + wrap * 2, x + 1, y + wrap * 2, rgba('#d3aa70'));
+  }
+  pb.line(x + side * 2, y + 5, x + side * 5, y + 8, rgba('#aa805d'));
+}
+
+function pennant(pb: PixelBuffer, { x, y }: Point, height: number, direction: number, [base, dark, light]: Swatch): void {
+  const top = y - height;
+  for (let dx = 1; dx <= 9; dx++) {
+    const column = x + direction * dx;
+    const ripple = Math.floor(dx / 4);
+    const length = 9 - Math.floor(dx / 2);
+    pb.rect(column, top - ripple, 1, length + 1, rgba(dark));
+    pb.rect(column, top + 1 - ripple, 1, length - 1, rgba(base));
+    pb.set(column, top + 1 - ripple, rgba(light));
+    if (dx === 3 || dx === 4) pb.set(column, top + 4, rgba(BRASS[2]));
+  }
 }
 
 function colors(pal: Palette) {
@@ -80,169 +161,295 @@ function colors(pal: Palette) {
   const carpet = landmarkSwatch(pal, 'carpet');
   const foliage = pal.foliage;
   const flower = pal.flowers[pal.flowers.length - 1] ?? cloth[2];
-  const metal: Swatch = ['#8295a3', '#3d4c58', '#dce7ec'];
-  return { stone, wall, wood, cloth, carpet, foliage, flower, metal };
+  return { stone, wall, wood, cloth, carpet, foliage, flower };
 }
 
-interface Points {
-  back: { x: number; y: number };
-  front: { x: number; y: number };
-}
+interface Points { back: Point; front: Point }
 
 function posts(orientation: ExitLandmarkOrientation): Points {
   return orientation === 'NE'
-    ? { back: { x: 21, y: 51 }, front: { x: 51, y: 65 } }
-    : { back: { x: 51, y: 51 }, front: { x: 21, y: 65 } };
+    ? { back: { x: 18, y: 51 }, front: { x: 54, y: 65 } }
+    : { back: { x: 54, y: 51 }, front: { x: 18, y: 65 } };
 }
 
-function archY(back: Points['back'], front: Points['front'], x: number, rise = 12): number {
-  const min = Math.min(back.x, front.x);
-  const max = Math.max(back.x, front.x);
-  const t = Math.max(0, Math.min(1, (x - min) / (max - min)));
-  const b = back.x < front.x ? back : front;
-  const f = back.x < front.x ? front : back;
-  return b.y - 34 + (f.y - b.y) * t - rise * Math.sin(Math.PI * t);
+function archY({ back, front }: Points, x: number, height: number, rise: number): number {
+  const t = (x - back.x) / (front.x - back.x);
+  return Math.round(back.y - height + (front.y - back.y) * t - rise * Math.sin(Math.PI * t));
 }
 
-function stoneArch(pb: PixelBuffer, p: Points, palette: Swatch, broken = false): void {
-  const [mid, dark, light] = palette;
+function arch(pb: PixelBuffer, p: Points, [base, shade, light]: Swatch, height: number, rise: number, width: number, broken = false): void {
   const min = Math.min(p.back.x, p.front.x);
   const max = Math.max(p.back.x, p.front.x);
   for (let x = min; x <= max; x++) {
-    if (broken && x > min + 11 && x < min + 17) continue;
-    const y = Math.round(archY(p.back, p.front, x, broken ? 9 : 12));
-    pb.rect(x, y, 1, broken && x % 4 === 0 ? 2 : 3, rgba(x % 5 === 0 ? dark : light));
-    if (x % 6 === 2) pb.set(x, y + 2, rgba(mid));
+    const step = x - min;
+    if (broken && step > 11 && step < 29) continue;
+    const y = archY(p, x, height, rise);
+    pb.rect(x, y + 1, 1, width - 1, rgba(step % 5 === 0 ? shade : base));
+    pb.set(x, y, rgba(light));
+    pb.set(x, y + width, rgba(shade));
+    if (step % 5 === 2 && width > 4) pb.set(x, y + 2, rgba(light));
   }
 }
 
-/**
- * Final code-authored exit art. Back and front are separately depth sorted around the same open
- * centre; nothing is drawn at foot height in the passage itself.
- */
+/** Native frames in the live Color Ink palette; foreground foot space remains open. */
 export function drawExitLandmark(pal: Palette, variant: number): PixelBuffer {
   const { style, orientation, part } = exitLandmarkVariantInfo(variant);
   const pb = new PixelBuffer(EXIT_LANDMARK_FRAME.w, EXIT_LANDMARK_FRAME.h);
   const p = posts(orientation);
   const c = colors(pal);
-  const here = part === 'back' ? p.back : p.front;
-  const ink = mixHex(c.wall[1], '#000000', 0.62);
+  const front = part === 'front';
+  const here = front ? p.front : p.back;
+  const side = here.x < EXIT_LANDMARK_FRAME.anchorX ? -1 : 1;
 
-  if (style === 'park') {
-    isoPost(pb, here.x, here.y, 31, 7, '#fff3d4', '#d8c99a', '#8d815f');
-    leaves(pb, here.x + (orientation === 'NE' ? (part === 'back' ? -7 : 7) : (part === 'back' ? 7 : -7)), here.y - 10, c.foliage[0], c.foliage[1], c.foliage[2], 6);
-    // Painted iron over the open passage, a warm lamp on the front post.
-    if (part === 'front') {
-      const blue = '#4f87b8';
-      thickLine(pb, p.back.x, p.back.y - 28, p.front.x, p.front.y - 28, blue, 2);
-      for (let k = 1; k < 5; k++) {
-        const t = k / 5;
-        const x = Math.round(p.back.x + (p.front.x - p.back.x) * t);
-        const y = Math.round(p.back.y - 28 + (p.front.y - p.back.y) * t);
-        pb.line(x, y, x, y + 8, rgba(blue));
+  switch (style) {
+    case 'park': {
+      pier(pb, here, 30, 8, c.stone);
+      if (front) {
+        arch(pb, p, VERDIGRIS, 28, 8, 3);
+        for (let t = 0.125; t < 1; t += 0.125) {
+          const x = Math.round(p.back.x + (p.front.x - p.back.x) * t);
+          const y = archY(p, x, 28, 8);
+          pb.line(x, y + 1, x, y + 6, rgba(VERDIGRIS[1]));
+          pb.set(x, y + 3, rgba(VERDIGRIS[2]));
+          pb.set(x + (x < 36 ? -1 : 1), y + 6, rgba(VERDIGRIS[0]));
+        }
+        plaque(pb, 36, archY(p, 36, 28, 8) + 2, VERDIGRIS);
       }
-      pb.disc(here.x, here.y - 37, 3, rgba('#ffd85a'));
-      pb.set(here.x - 1, here.y - 38, rgba('#fff4b0'));
+      lantern(pb, here, 40);
+      sprig(pb, here.x + side * 7, here.y - 7, c.foliage, 6);
+      sprig(pb, here.x + side * 5, here.y - 3, c.foliage);
+      pb.set(here.x + side * 8, here.y - 11, rgba(c.flower));
+      pb.set(here.x + side * 4, here.y - 5, rgba(c.flower));
+      break;
     }
-    return outline(pb, '#24343a');
-  }
-
-  if (style === 'ivy') {
-    isoPost(pb, here.x, here.y, 32, 7, c.stone[2], c.stone[0], c.stone[1]);
-    for (let y = 0; y < 25; y += 4) leaves(pb, here.x + (y % 8 ? 3 : -3), here.y - y - 2, c.foliage[0], c.foliage[1], c.foliage[2], 2);
-    if (part === 'front') {
-      stoneArch(pb, p, c.stone);
-      const min = Math.min(p.back.x, p.front.x);
-      const max = Math.max(p.back.x, p.front.x);
-      for (let x = min; x <= max; x += 4) {
-        const y = Math.round(archY(p.back, p.front, x)) - 1;
-        leaves(pb, x, y, c.foliage[0], c.foliage[1], c.foliage[2], 2);
-        if (x % 8 === 0) pb.set(x, y - 2, rgba(c.flower));
+    case 'ivy': {
+      pier(pb, here, 32, 9, c.stone);
+      for (let y = here.y - 26; y <= here.y - 3; y += 5) {
+        const x = here.x + side * (y % 2 ? 3 : 5);
+        sprig(pb, x, y, c.foliage, 2);
+        if (y % 3 === 0) pb.set(x - 1, y - 1, rgba(c.flower));
       }
+      if (front) {
+        arch(pb, p, c.stone, 31, 11, 6);
+        for (let x = 20; x < 53; x += 5) {
+          const y = archY(p, x, 31, 11);
+          sprig(pb, x, y - 1, c.foliage, 2);
+          if (x % 2 === 0) pb.set(x - 1, y - 3, rgba(c.flower));
+          if (x % 3 === 0) pb.line(x, y + 2, x - 1, y + 6, rgba(c.foliage[0]));
+        }
+        const crown = archY(p, 36, 31, 11);
+        pb.line(34, crown + 3, 36, crown + 6, rgba(c.stone[1]));
+        pb.line(37, crown + 3, 36, crown + 6, rgba(c.stone[2]));
+      }
+      break;
     }
-    return outline(pb, mixHex(c.foliage[0], '#000000', 0.55));
-  }
-
-  if (style === 'gangplank') {
-    isoPost(pb, here.x, here.y, 27, 6, c.wood[2], c.wood[0], c.wood[1]);
-    pb.disc(here.x, here.y - 28, 4, rgba(c.wood[1]));
-    pb.disc(here.x - 1, here.y - 29, 2, rgba(c.wood[2]));
-    if (part === 'front') {
-      thickLine(pb, p.back.x, p.back.y - 25, p.front.x, p.front.y - 25, c.wood[1], 1);
-      thickLine(pb, p.back.x, p.back.y - 22, p.front.x, p.front.y - 22, c.wood[2], 1);
-      triangle(pb, here.x + (orientation === 'NE' ? -2 : 2), here.y - 35, orientation === 'NE' ? 1 : -1, '#d85a42');
-    } else {
-      // Short planks on the ground through the passage: on the back piece, so they are drawn under
-      // whoever stands in it, never over his feet.
-      for (let k = 0; k < 4; k++) pb.line(27 + k * 5, 58 + Math.abs(1 - k), 30 + k * 5, 60 + Math.abs(1 - k), rgba(c.wood[k % 2 ? 0 : 2]));
+    case 'gangplank': {
+      timber(pb, here, 29, 7, c.wood);
+      ropeLashing(pb, here.x, here.y - 13, side);
+      pb.disc(here.x, here.y - 29, 4, rgba(c.wood[1]));
+      pb.disc(here.x - 1, here.y - 30, 2, rgba(c.wood[2]));
+      pennant(pb, here, 28, side, c.cloth);
+      if (front) {
+        arch(pb, p, ['#ab7445', '#684531', '#efd39a'], 26, -4, 2);
+      } else {
+        // Threshold boards sit on the back piece so feet can cover them.
+        for (let k = 0; k < 4; k++) {
+          const x = 23 + k * 7;
+          const y = Math.round(56 + (orientation === 'NE' ? k : 3 - k) * 2.5);
+          pb.line(x, y, x + 5, y + 2, rgba(c.wood[2]));
+          pb.line(x, y + 1, x + 5, y + 3, rgba(c.wood[1]));
+        }
+      }
+      break;
     }
-    return outline(pb, mixHex(c.wood[1], '#000000', 0.55));
-  }
-
-  if (style === 'camp') {
-    // Spears and standards: deliberately no masonry at the landward camp.
-    pb.line(here.x, here.y, here.x, here.y - 40, rgba('#55351f'));
-    pb.set(here.x, here.y - 43, rgba(c.metal[2]));
-    pb.line(here.x - 1, here.y - 42, here.x, here.y - 45, rgba(c.metal[1]));
-    triangle(pb, here.x + (orientation === 'NE' ? 1 : -1), here.y - 38, orientation === 'NE' ? 1 : -1, part === 'front' ? c.cloth[0] : c.cloth[2]);
-    pb.disc(here.x, here.y, 3, rgba(c.wood[1]));
-    if (part === 'front') thickLine(pb, p.back.x, p.back.y - 18, p.front.x, p.front.y - 18, c.wood[2], 1);
-    return outline(pb, '#2b2118');
-  }
-
-  if (style === 'courtyard') {
-    isoPost(pb, here.x, here.y, 33, 8, c.wall[2], c.wall[0], c.wall[1]);
-    for (let y = here.y - 27; y < here.y - 4; y += 7) pb.line(here.x - 3, y, here.x + 3, y + 2, rgba(mixHex(c.wall[1], '#17100d', 0.65)));
-    if (part === 'front') {
-      stoneArch(pb, p, c.wall, true);
-      thickLine(pb, Math.min(p.back.x, p.front.x) + 6, 26, Math.max(p.back.x, p.front.x) - 4, 33, '#34201a', 2);
-    } else {
-      // A fallen block beside the front post, on the ground: drawn under whoever passes.
-      pb.disc(p.front.x + (orientation === 'NE' ? -8 : 8), p.front.y - 2, 3, rgba(c.wall[1]));
+    case 'camp': {
+      timber(pb, here, 39, 3, c.wood);
+      pb.line(here.x, here.y - 43, here.x, here.y - 38, rgba(IRON[1]));
+      pb.line(here.x, here.y - 44, here.x + side, here.y - 41, rgba(IRON[2]));
+      pennant(pb, here, 36, side, c.cloth);
+      pb.disc(here.x, here.y, 3, rgba(c.wood[1]));
+      lantern(pb, { x: here.x + side * 4, y: here.y }, 22);
+      if (front) {
+        arch(pb, p, c.wood, 31, -3, 2);
+        const y = archY(p, 36, 31, -3) + 1;
+        pb.rect(32, y, 9, 9, rgba(c.cloth[1]));
+        pb.rect(33, y + 1, 7, 7, rgba(c.cloth[0]));
+        pb.line(34, y + 2, 38, y + 6, rgba(BRASS[2]));
+        pb.line(38, y + 2, 34, y + 6, rgba(BRASS[2]));
+      }
+      break;
     }
-    return outline(pb, '#2d1b18');
-  }
-
-  if (style === 'palace') {
-    isoPost(pb, here.x, here.y, 35, 9, '#fff4da', c.stone[0], c.stone[1]);
-    pb.rect(here.x - 5, here.y - 37, 10, 3, rgba('#e5b847'));
-    pb.rect(here.x - 4, here.y - 30, 2, 24, rgba('#d7b85c'));
-    if (part === 'front') {
-      stoneArch(pb, p, ['#f1dba3', '#956423', '#fff4d8']);
-      const min = Math.min(p.back.x, p.front.x);
-      const max = Math.max(p.back.x, p.front.x);
-      thickLine(pb, min + 1, 25, max - 1, 39, '#315db0', 2);
-      // Curtains stay at the sides: the centre is visibly open.
-      pb.rect(min + 3, 30, 5, 15, rgba(c.carpet[0]));
-      pb.rect(max - 7, 42, 5, 13, rgba(c.carpet[1]));
+    case 'courtyard': {
+      const soot: Swatch = [mixHex(c.wall[0], INK, 0.22), mixHex(c.wall[1], INK, 0.4), c.wall[2]];
+      pier(pb, here, 33, 11, soot, false);
+      pb.line(here.x - 2, here.y - 31, here.x + 2, here.y - 25, rgba(INK));
+      pb.line(here.x + 2, here.y - 25, here.x, here.y - 20, rgba(INK));
+      if (front) {
+        arch(pb, p, soot, 32, 10, 5, true);
+      } else {
+        pb.disc(p.front.x - side * 7, p.front.y - 2, 4, rgba(soot[1]));
+        pb.line(p.front.x - side * 8, p.front.y - 4, p.front.x - side * 5, p.front.y - 3, rgba(soot[2]));
+      }
+      const tileX = here.x + side * 2;
+      pb.rect(tileX - 2, here.y - 17, 5, 6, rgba(IRON[1]));
+      pb.rect(tileX - 1, here.y - 16, 3, 4, rgba(VERDIGRIS[0]));
+      pb.set(tileX, here.y - 15, rgba(VERDIGRIS[2]));
+      break;
     }
-    return outline(pb, '#3a2948');
-  }
-
-  if (style === 'breach') {
-    const h = part === 'back' ? 23 : 29;
-    isoPost(pb, here.x, here.y, h, 10, c.wall[2], c.wall[0], c.wall[1]);
-    // Broken crown and rubble are kept to either side of the open centre.
-    pb.rect(here.x - 5, here.y - h - 4, 4, 5, rgba(c.wall[0]));
-    pb.rect(here.x + 1, here.y - h - 1, 5, 3, rgba(c.wall[2]));
-    for (let k = 0; k < 4; k++) pb.disc(here.x + (k - 2) * 3, here.y + (k % 2), 2 + (k % 2), rgba(k % 2 ? c.wall[1] : c.wall[0]));
-    if (part === 'front') {
-      const min = Math.min(p.back.x, p.front.x);
-      thickLine(pb, min + 3, 30, min + 13, 35, '#2c1b15', 2);
-      thickLine(pb, min + 19, 38, min + 28, 43, '#2c1b15', 2);
+    case 'palace': {
+      pier(pb, here, 38, 11, c.stone);
+      pb.rect(here.x - 4, here.y - 31, 2, 21, rgba(BRASS[0]));
+      pb.rect(here.x - 5, here.y - 38, 11, 2, rgba(BRASS[2]));
+      pb.rect(here.x - 4, here.y - 9, 9, 2, rgba(BRASS[1]));
+      pb.rect(here.x + side * 5 - 2, here.y - 29, 5, 14, rgba(c.carpet[0]));
+      pb.line(here.x + side * 5 - 2, here.y - 16, here.x + side * 5 + 2, here.y - 16, rgba(BRASS[0]));
+      lantern(pb, { x: here.x + side * 6, y: here.y }, 24);
+      if (front) {
+        arch(pb, p, c.stone, 37, 10, 8);
+        arch(pb, p, BRASS, 37, 10, 2);
+        for (let x = 22; x < 53; x += 4) {
+          const y = archY(p, x, 37, 10) + 4;
+          pb.set(x, y, rgba('#4c709e'));
+          pb.set(x - 1, y + 1, rgba(IRON[1]));
+        }
+        const lion = archY(p, 36, 37, 10) + 4;
+        pb.disc(36, lion, 5, rgba(BRASS[1]));
+        pb.disc(36, lion - 1, 4, rgba(BRASS[0]));
+        pb.rect(33, lion - 1, 2, 1, rgba(BRASS[2]));
+        pb.rect(37, lion - 1, 2, 1, rgba(BRASS[2]));
+        pb.rect(35, lion + 1, 3, 2, rgba(INK));
+      }
+      break;
     }
-    return outline(pb, '#281812');
+    case 'breach': {
+      const height = front ? 30 : 23;
+      pier(pb, here, height, 12, c.wall, false);
+      pb.rect(here.x - 5, here.y - height - 4, 4, 5, rgba(c.wall[0]));
+      pb.rect(here.x + 2, here.y - height - 2, 4, 3, rgba(c.wall[2]));
+      pb.line(here.x - 2, here.y - height + 5, here.x + 3, here.y - height + 12, rgba(INK));
+      for (let k = 1; k <= 3; k++) {
+        const x = here.x + side * (3 + k * 3);
+        const y = here.y - k % 2;
+        pb.disc(x, y, 2 + k % 2, rgba(c.wall[1]));
+        pb.line(x - 1, y - 1, x + 1, y - 1, rgba(c.wall[2]));
+      }
+      pb.line(here.x - side * 2, here.y - 15, here.x + side * 2, here.y - 17, rgba(c.stone[2]));
+      if (front) pb.line(here.x + side * 4, here.y - 16, here.x + side * 8, here.y - 20, rgba(IRON[0]));
+      break;
+    }
+    case 'shattered': {
+      pier(pb, here, front ? 33 : 25, 9, c.stone, false);
+      timber(pb, { x: here.x + side * 7, y: here.y - 1 }, 24, 4, c.wood);
+      sprig(pb, here.x + side * 5, here.y - 12, c.foliage, 4);
+      for (let k = 0; k < 6; k++) {
+        const x = here.x - side * (2 + k * 2);
+        const y = here.y - 30 - k * 2 + (k % 3) * 4;
+        const color = [c.carpet[0], '#66bfc4', c.stone[2]][k % 3]!;
+        pb.disc(x, y, 3 - k % 2, rgba(color));
+        pb.set(x - 1, y - 1, rgba(k % 2 ? c.flower : c.stone[2]));
+      }
+      pb.line(here.x + side * 5, here.y - 12, here.x + side * 8, here.y - 15, rgba(c.wood[2]));
+      pb.set(here.x + side * 8, here.y - 16, rgba(BRASS[2]));
+      break;
+    }
+    case 'storehouse': {
+      pier(pb, here, 28, 10, c.wall);
+      timber(pb, { x: here.x + side * 4, y: here.y - 1 }, 29, 5, c.wood);
+      lantern(pb, { x: here.x + side * 6, y: here.y }, 23);
+      if (front) {
+        beam(pb, p.back, p.front, 29, 8, c.wood);
+        beam(pb, p.back, p.front, 33, 4, c.wall);
+        for (let t = 0.125; t < 1; t += 0.125) {
+          const x = Math.round(p.back.x + (p.front.x - p.back.x) * t);
+          const y = Math.round(p.back.y + (p.front.y - p.back.y) * t - 27);
+          pb.set(x, y, rgba(BRASS[0]));
+        }
+        plaque(pb, 36, 29, c.wood);
+      }
+      break;
+    }
+    case 'brokenGate': {
+      pier(pb, here, 36, 11, c.wall, false);
+      pb.line(here.x - 2, here.y - 34, here.x + 3, here.y - 26, rgba(INK));
+      pb.line(here.x + 3, here.y - 26, here.x + 1, here.y - 21, rgba(INK));
+      const lostLeaf = { x: here.x + 7 * side, y: here.y + (front ? -1 : 1) };
+      for (let board = -2; board <= 2; board++) {
+        const x = lostLeaf.x + board * 2;
+        pb.line(x - side * 6, lostLeaf.y, x, lostLeaf.y - 23 + Math.abs(board * 2), rgba(board % 2 ? c.wood[2] : c.wood[0]));
+      }
+      pb.line(lostLeaf.x - 6, lostLeaf.y - 10, lostLeaf.x + 3, lostLeaf.y - 13, rgba(IRON[1]));
+      pb.set(lostLeaf.x, lostLeaf.y - 12, rgba(IRON[2]));
+      if (front) arch(pb, p, c.wall, 35, 10, 6, true);
+      break;
+    }
   }
+  return outline(pb, INK);
+}
 
-  // Shattered: pieces of the dream's stone, hedge, cloth and the study's chair leg.
-  isoPost(pb, here.x, here.y, part === 'back' ? 25 : 34, 7, c.stone[2], c.stone[0], c.stone[1]);
-  pb.rect(here.x + (orientation === 'NE' ? -8 : 5), here.y - 23, 4, 16, rgba(c.wood[0]));
-  leaves(pb, here.x + (orientation === 'NE' ? 6 : -6), here.y - 14, c.foliage[0], c.foliage[1], c.foliage[2], 4);
-  if (part === 'front') {
-    const min = Math.min(p.back.x, p.front.x);
-    thickLine(pb, min + 2, 29, min + 13, 22, c.carpet[0], 2);
-    thickLine(pb, min + 19, 20, min + 29, 33, '#58c0c0', 2);
-    for (let k = 0; k < 7; k++) pb.set(min + 4 + k * 4, 17 + (k % 3) * 5, rgba(k % 2 ? c.flower : '#7b54c0'));
+/** A solid map gate, painted in the same materials as the adjacent city wall. */
+export function drawCityGate(pal: Palette): PixelBuffer {
+  const pb = new PixelBuffer(64, 66);
+  const c = colors(pal);
+  const [stone, shade, light] = c.wall;
+  const [wood, woodShade, woodLight] = c.wood;
+  const a = { x: 13, y: 58 };
+  const b = { x: 51, y: 60 };
+  pb.rect(13, 16, 39, 44, rgba(stone));
+  for (let y = 19; y < 57; y += 6) {
+    pb.line(14, y, 50, y + 2, rgba(shade));
+    pb.line(14, y + 1, 50, y + 3, rgba(light));
   }
-  return outline(pb, ink);
+  for (let y = 27; y < 61; y++) {
+    const offset = Math.max(0, 37 - y);
+    const span = Math.floor(Math.sqrt(121 - offset * offset));
+    for (let x = 32 - span; x <= 32 + span; x++) {
+      const border = Math.abs(x - 32) >= span - 1 || y < 29;
+      const board = x % 4 === 0 ? woodShade : wood;
+      pb.set(x, y, rgba(border ? INK : board));
+      if (y === 46 || y === 54) pb.set(x, y, rgba(border ? INK : IRON[1]));
+      if (x % 8 === 5 && y > 32 && y % 5 === 0) pb.set(x, y, rgba(woodLight));
+    }
+  }
+  pb.line(32, 37, 32, 59, rgba(INK));
+  pb.rect(29, 48, 2, 2, rgba(BRASS[0]));
+  pb.rect(34, 48, 2, 2, rgba(BRASS[2]));
+  const portal = { back: { x: 19, y: 59 }, front: { x: 45, y: 59 } };
+  arch(pb, portal, c.wall, 22, 12, 4);
+  for (const [n, post] of [a, b].entries()) {
+    pier(pb, post, 46, 14, c.wall);
+    for (let x = post.x - 6; x <= post.x + 6; x += 5) {
+      pb.rect(x, post.y - 53, 4, 7, rgba(stone));
+      pb.line(x, post.y - 54, x + 3, post.y - 54, rgba(light));
+    }
+    pb.rect(post.x - 1, post.y - 39, 3, 10, rgba(INK));
+    pb.line(post.x + 1, post.y - 30, post.x + 2, post.y - 30, rgba(light));
+    pennant(pb, { x: post.x, y: post.y - 20 }, 8, n === 0 ? 1 : -1, c.cloth);
+    lantern(pb, { x: post.x + (n === 0 ? 7 : -7), y: post.y }, 15);
+  }
+  plaque(pb, 32, 20, c.cloth);
+  return outline(pb, INK);
+}
+
+/** The neighborhood wicket still shows the bars used by Santina's ball puzzle. */
+export function drawGardenWicket(pal: Palette): PixelBuffer {
+  const pb = new PixelBuffer(30, 24);
+  const { stone, foliage } = colors(pal);
+  const a = { x: 4, y: 20 };
+  const b = { x: 25, y: 22 };
+  beam(pb, a, b, 13, 2, VERDIGRIS);
+  beam(pb, a, b, 4, 2, VERDIGRIS);
+  for (const x of [8, 12, 17, 21]) {
+    const y = Math.round(a.y + (b.y - a.y) * (x - a.x) / (b.x - a.x));
+    pb.line(x, y - 13, x, y - 3, rgba(VERDIGRIS[0]));
+    pb.set(x, y - 13, rgba(VERDIGRIS[2]));
+  }
+  for (const post of [a, b]) {
+    pier(pb, post, 16, 4, stone);
+    pb.set(post.x, post.y - 18, rgba(BRASS[0]));
+    pb.set(post.x, post.y - 19, rgba(BRASS[2]));
+  }
+  pb.set(17, 12, rgba(BRASS[2]));
+  sprig(pb, 3, 17, foliage, 1);
+  sprig(pb, 26, 19, foliage, 1);
+  return outline(pb, INK);
 }

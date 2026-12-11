@@ -4,14 +4,13 @@ import type { Palette } from '../../systems/world/level';
 import type { Texture, TextureSource } from 'pixi.js';
 import { drawCritter, drawShadow, poseFor } from './placeholders/critters';
 import { CAST_SPECS } from './placeholders/cast';
-import { drawBigHelm, drawSandBucket } from './placeholders/headGear';
 import { drawSpecial, drawStoryProp, drawStoryTile } from './placeholders/storyArt';
 import { drawExitLandmark } from './environmentLandmarks';
 import * as items from './placeholders/items';
 import * as props from './placeholders/props';
 import * as tiles from './placeholders/tiles';
 import type { PixelBuffer } from './pixelBuffer';
-import { environmentArtBank, preloadEnvironmentArt, withEnvironmentArt, type ArtBank } from './environment';
+import { environmentArtBank, environmentTerrain, preloadEnvironmentArt, withEnvironmentArt, type ArtBank } from './environment';
 import {
   CHARACTERS,
   SHEET_DIRS,
@@ -149,12 +148,11 @@ export async function buildGlobalTextures(art: ArtBank = 'current', boot: BootAr
     [S.pole, () => props.drawPole()],
     [S.fountain, () => props.drawFountain()],
     [S.exitFlag, () => props.drawExitFlag()],
-    [S.sandBucket, () => drawSandBucket()],
-    [S.bigHelm, () => drawBigHelm()],
   ];
   const skipStrips = boot.storyStrips === false ? new Set<SpriteDef>(STORY_ITEM_KEYS.map((k) => S[k])) : null;
-  for (const [def, draw] of gen) {
-    if (def.file && !skipStrips?.has(def) && (await loadSpriteStrip(def))) continue;
+  const strips = await Promise.all(gen.map(([def]) => def.file && !skipStrips?.has(def) ? loadSpriteStrip(def) : false));
+  for (const [i, [def, draw]] of gen.entries()) {
+    if (strips[i]) continue;
     for (let v = 0; v < def.variants; v++) entries.push(sprite(def, v, draw(v)));
   }
   packAtlas(entries, textures, 'global');
@@ -219,7 +217,7 @@ export function buildLevelTextures(pal: Palette): void {
   entries.push(sprite(S.pole, 0, props.drawPole()));
   entries.push(sprite(S.fountain, 0, props.drawFountain()));
   entries.push(sprite(S.exitFlag, 0, props.drawExitFlag()));
-  const level = packAtlas(withEnvironmentArt(pal, entries), textures, 'level');
+  const level = packAtlas([...withEnvironmentArt(pal, entries), ...environmentTerrain(pal)], textures, 'level');
   // Final code-authored threshold landmarks live on a page of their own. They follow the active
   // palette without making the delivered environment banks report optional frames as missing.
   const extra: AtlasEntry[] = [];

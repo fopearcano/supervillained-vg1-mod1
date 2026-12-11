@@ -19,13 +19,15 @@ describe('story exit landmark content', () => {
   it('annotates only direct walks whose destination is a physical threshold', () => {
     expect(directLandmarks('1.1')).toEqual(['ivy']);
     expect(directLandmarks('3.4')).toEqual(['gangplank']);
+    expect(directLandmarks('5.5')).toEqual(['storehouse', 'camp']);
     expect(directLandmarks('7.2')).toEqual(['camp']);
     expect(directLandmarks('7.5')).toEqual(['courtyard']);
     // 7.6: one door at the foot of the carpet, placed with the stage, reached by the walk out.
     expect(directLandmarks('7.6')).toEqual(['palace']);
+    expect(directLandmarks('7.7')).toEqual(['brokenGate']);
     expect(directLandmarks('8.1')).toEqual(['shattered']);
 
-    for (const id of ['1.2', '1.3', '1.4', '1.5', '2.1', '3.1', '3.2', '3.3', '7.3', '7.4', '7.8', '7.9', '8.2', '8.3']) {
+    for (const id of ['1.2', '1.3', '1.4', '1.5', '2.1', '3.1', '3.2', '3.3', '7.3', '7.4', '7.8', '7.9', '8.2', '8.3', '8.4']) {
       expect(directLandmarks(id), id).toEqual([]);
     }
   });

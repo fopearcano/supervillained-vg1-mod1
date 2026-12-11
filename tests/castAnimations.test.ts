@@ -1,16 +1,14 @@
 import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import { ANIMS, CHARACTERS, SHEET_DIRS, type AnimName, type CharacterKey } from '../src/core/assets/manifest';
+import { ANIMS, CHARACTERS, SHEET_DIRS, type CharacterKey } from '../src/core/assets/manifest';
 import { decodePng, lowestRow, visibleCell } from './pngPixels';
 
 /** The Jack, Watson, Santina and Confusione animation deliveries, plain and armoured. */
 const CAST = ['jack', 'watson', 'santina', 'confusione'] as const;
 const KEYS: CharacterKey[] = CAST.flatMap((k) => [k, `${k}Knight` as CharacterKey]);
-/** Watson's delivery draws four views: his diagonal rows reuse the side profiles (its README). */
-const FOUR_VIEWS: ReadonlySet<string> = new Set(['watson', 'watsonKnight']);
 
 /** Where an action's frames are: its own sheet (tired) or its rows in the main sheet. */
-function framesOf(key: CharacterKey, action: AnimName) {
+function framesOf(key: CharacterKey, action: (typeof ANIMS)[number]) {
   const def = CHARACTERS[key];
   const own = def.animSheets?.[action];
   const main = ANIMS.filter((a) => !def.animSheets?.[a]);
@@ -70,19 +68,13 @@ for (const key of KEYS) {
       }
     });
 
-    const views = FOUR_VIEWS.has(key) ? 'four views (N, E, S, W), the diagonals reusing the profiles' : 'eight distinct views';
-    it(`shows ${views} in every frame`, () => {
+    it('shows eight distinct views in every frame', () => {
       for (const action of ANIMS) {
         const { image, firstRow, frames } = framesOf(key, action);
         for (let f = 0; f < frames; f++) {
           const hash = (d: number) => createHash('sha256').update(visibleCell(image, firstRow + d, f)).digest('hex');
           const all = SHEET_DIRS.map((_, d) => hash(d));
-          if (FOUR_VIEWS.has(key)) {
-            const [n, e, s, w] = (['N', 'E', 'S', 'W'] as const).map((dir) => all[SHEET_DIRS.indexOf(dir)]);
-            expect(new Set([n, e, s, w]).size, `${action} frame ${f}`).toBe(4);
-          } else {
-            expect(new Set(all).size, `${action} frame ${f}: a direction repeats another`).toBe(8);
-          }
+          expect(new Set(all).size, `${action} frame ${f}: a direction repeats another`).toBe(8);
         }
       }
     });

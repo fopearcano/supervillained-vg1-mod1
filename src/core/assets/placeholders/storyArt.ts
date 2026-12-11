@@ -4,6 +4,8 @@ import type { Palette, Swatch } from '../../../systems/world/level';
 import { PixelBuffer } from '../pixelBuffer';
 import { mixHex, rgba } from '../../util/color';
 import { drawSteed } from './steedArt';
+import { drawBigHelm, drawSandBucket } from './headGear';
+import { drawCityGate, drawGardenWicket } from '../environmentLandmarks';
 
 /**
  * Placeholder art for the story campaign: extra ground tiles, story props (colored by the zone
@@ -357,36 +359,8 @@ export function drawStoryProp(pal: Palette, kind: string, variant: number): Pixe
       for (let k = 0; k < 6; k++) pb.disc(6 + k * 3, 14 + (k % 2) * 3, 1.4, rgba(k % 2 ? '#6a2a8a' : '#8a4aa8'));
       return outline(pb, '#0c2a0c');
     }
-    case 'gate': {
-      const pb = new PixelBuffer(64, 66);
-      for (const tx of [10, 54]) {
-        pb.rect(tx - 8, 12, 16, 50, rgba(wb));
-        pb.rect(tx - 8, 12, 5, 50, rgba(wl));
-        for (let k = 0; k < 3; k++) pb.rect(tx - 8 + k * 6, 8, 4, 4, rgba(wb));
-      }
-      pb.rect(18, 22, 28, 40, rgba(wd));
-      pb.rect(18, 22, 28, 4, rgba(wl));
-      for (let y = 0; y < 30; y++) {
-        const half = y < 10 ? Math.round(Math.sqrt(100 - (10 - y) * (10 - y)) * 1.1) : 11;
-        for (let x = -half; x <= half; x++) pb.set(32 + x, 32 + y, rgba('#2a1e14'));
-      }
-      pb.rect(26, 52, 12, 10, rgba(variant ? '#f0e090' : '#3a2a18'));
-      return outline(pb);
-    }
-    case 'wicket': {
-      // A painted garden gate: two posts and bars (a ball fits between them).
-      const pb = new PixelBuffer(30, 24);
-      const post = rgba('#f4f0e8');
-      const bar = rgba('#7aa8d8');
-      for (const x of [2, 25]) {
-        pb.rect(x, 4, 3, 18, post);
-        pb.rect(x, 3, 3, 1, rgba('#c8c0b0'));
-      }
-      pb.rect(5, 8, 20, 2, bar);
-      pb.rect(5, 17, 20, 2, bar);
-      for (let x = 7; x < 25; x += 4) pb.rect(x, 8, 2, 11, bar);
-      return outline(pb, '#2a3040');
-    }
+    case 'gate': return drawCityGate(pal);
+    case 'wicket': return drawGardenWicket(pal);
     case 'bones': {
       const pb = new PixelBuffer(22, 10);
       const W = rgba('#f0ece0');
@@ -450,6 +424,10 @@ export function drawSpecial(kind: string, variant: number): PixelBuffer {
   const plunder = PLUNDER_SIZES[kind];
   if (plunder) return drawPlunder(plunder[0], plunder[1]);
   switch (kind) {
+    case 'sandBucket':
+      return drawSandBucket();
+    case 'bigHelm':
+      return drawBigHelm();
     case 'fortune': {
       const pb = new PixelBuffer(26, 66);
       const R = rgba('#e8c048');
@@ -598,6 +576,15 @@ export function drawSpecial(kind: string, variant: number): PixelBuffer {
       pb.rect(1, 1, 8, 5, rgba('#d8b070'));
       pb.rect(1, 1, 8, 1, rgba('#ecd098'));
       for (const [x, y] of [[3, 3], [6, 3], [4, 5], [7, 5]] as const) pb.set(x, y, rgba('#8a6030'));
+      return outline(pb, '#3a2810');
+    }
+    case 'biscuitSack': {
+      const pb = new PixelBuffer(13, 11);
+      pb.ellipse(6, 6, 5, 4, rgba('#a66f42'));
+      pb.ellipse(6, 7, 4, 2, rgba('#c18b53'));
+      pb.rect(4, 1, 5, 3, rgba('#ca9b69'));
+      pb.rect(3, 3, 7, 1, rgba('#ead19a'));
+      pb.rect(8, 6, 2, 1, rgba('#e0b573'));
       return outline(pb, '#3a2810');
     }
     case 'rope': {

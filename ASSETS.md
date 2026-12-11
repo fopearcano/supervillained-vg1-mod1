@@ -181,13 +181,33 @@ whose timing modules (`gomonaAnimationTiming.ts`, `menomaleAnimationTiming.ts`, 
 | `sbrimbrulon.png`, `sbrimbrulon-tired.png` | 320 × 3520, 80 × 320 | Sbrimbrulòn, long-haired rust, dark and white Shih-tzu: the same 12 actions as Zampanò (Sbrimbrulòn animations) |
 | `sbrimbrulonKnight.png`, `sbrimbrulonKnight-tired.png` | 320 × 3520, 80 × 320 | Sbrimbrulòn armoured (helm with nose guard, shoulder plates, mail, red cross on the back), throughout the dream (Pierre d'Amiens: 2.3, 3.1, 5.2, 6.3, 7.3) |
 | `jack.png`, `jack-tired.png` | 320 × 3520, 80 × 320 | Jack, black chihuahua, pink-lined ears: the same 12 actions as Sbrimbrulòn, eight real directions (Jack animations; the pixel cast's sheet is archived) |
-| `watson.png`, `watson-tired.png` | 320 × 3520, 80 × 320 | Watson, cream-and-orange terrier, teal-and-red cap, cigar: 12 actions in four views (his diagonal rows reuse the side profiles, as delivered) |
+| `watson.png`, `watson-tired.png` | 320 × 3520, 80 × 320 | Watson, cream-and-orange terrier, teal-and-red cap, cigar. All twelve actions have eight views. The quarter views combine his archived turned drawings with the current poses. |
 | `santina.png`, `santina-tired.png` | 320 × 3520, 80 × 320 | Santina, white Maltese with a red bow: 12 actions, eight directions |
 | `gomona.png`, `gomona-tired.png` | 320 × 3520, 80 × 320 | Gomona, fat rich Pomeranian with a crimson bow: 12 actions, eight directions, her own frame holds |
 | `menomale.png`, `menomale-tired.png` | 320 × 3520, 80 × 320 | Menomale, slim Chinese crested (pink spotted skin, cream crest and plume): 12 actions, eight directions, her own frame holds |
 | `confusione.png`, `confusione-tired.png` | 320 × 3520, 80 × 320 | Confusione, grumpy orange tabby cat: 12 actions, eight directions; his `bark` is a meow or a hiss, his `pee` a feline crouch |
 | `jackKnight.png`, `watsonKnight.png`, `santinaKnight.png`, `confusioneKnight.png` (each with its `-tired.png`) | 320 × 3520, 80 × 320 | the same four in armour (helm, mail, shoulder plates, red cross on the back), worn throughout the dream (levels 2-7); armoured Watson's clips are not drawn at one scale (walk a little taller than plain Watson, idle, run, sniff, eat, fetch, bark and sit 10-15 % smaller) |
 | `runIcon.png` | 13 × 11 | the RUN button's double chevron (update 1) |
+
+### Supporting cast and combat poses
+
+The straight-facing and profile frames for both Watson costumes retain the delivered art. The four
+quarter views have matching paws, tilted body axes, and turned cap or helmet silhouettes in every
+action, including panting. The runtime keeps the same frame counts and timing in both costumes.
+
+`sprites/supporting-cast/` contains sheets for the former procedural roles. The ambient cat has
+three clips in 28 × 28 cells with anchor (14, 25). The other sixteen sheets have idle, walk, run,
+gesture and hurt in 40 × 40 cells with anchor (20, 36). The artwork uses existing project drawing
+and gait references, with a different scale and material palette for each role.
+
+`sprites/combat/` adds a five-frame sword stroke and a four-frame shield brace for armoured
+Zampanò, Sbrimbrulòn and Bagnaskiz. Both clips have eight directions, 40 × 40 cells and feet at
+(20, 36). The sword strokes use the existing action timer. While the hero moves behind the shield,
+the game keeps the walking pose and the visible shield. A stationary guard uses the brace sheet.
+The props for Fortune, the falcon and the stag remain on their authored static-frame paths.
+
+`python scripts/paint_character_completion.py` reproduces these sheets from the artwork in this
+checkout using Pillow.
 
 Update 2's own QA notes (the zip's `reports/QA.md`): NE reads more like a side view, the S idle is
 seated, S run/fetch is a bobbing cycle rather than a gallop, the helm is blocky.
@@ -231,11 +251,9 @@ painting an obsolete route over the new ponds, plazas and optional circuits.
 **Two banks, on trial.** `public/environment-ink-vibrant/` holds the vibrant v2 recolour of the
 same 15 atlases (delivered as `Supervillained_Complete_Vibrant_Level_Gameplay_Implementation.zip`):
 one dominant hue per chapter, with separate ramps for water, ground, vegetation, earth, masonry,
-wood, textiles, snow, pollution and metal. Frame rectangles, anchors, names, floor compositions,
-themes and every alpha byte are those of the current bank; only colours differ. OPTIONS > ART
-chooses between them (CURRENT, the default, or NEW (TEST)); `?art=new|current` in the address
-starts one visit with that bank, without saving it. This is a temporary testing option: when the owner picks one,
-the other folder moves to `art-archive/` and the option goes (see `docs/BACKLOG.md`).
+wood, textiles, snow, pollution and metal. Each bank now has regional terrain overlays and a backdrop.
+OPTIONS > ART chooses between Classic (CURRENT) and Vibrant (NEW (TEST), selected for fresh settings).
+`?art=new|current` in the address starts one visit with that bank, without saving it.
 `scripts/recolor_environment_atlases.py` (Python 3 + Pillow) rebuilds the vibrant bank from the
 current one, pixel for pixel; the art direction is in `docs/art-direction/`. Compare the two with
 `npm run screens:environments` (`docs/screens/environments/current/` and `new/`) and
@@ -377,14 +395,12 @@ mini-game views: the tower in the stage's wall palette, the ship, the bridge and
 axe-man, and the crowned Bagnaskiz's half-size portrait on his hillock (his `bagnaskizEmperor`
 art); it has no sprite of its own to replace.
 
-`exitLandmark` is the final palette-aware threshold family used only when a walk genuinely leaves
-a place: park, ivy, gangplank, campaign entrance, scorched courtyard, palace portal, breach and
-shattered-dream threshold. Each style has NE/NW orientations and separate back/front pieces in a
-72 × 68 frame, anchor (36, 60). The central passage is non-solid; the pieces sort either side of
-the player, while the ordinary goal ring and HUD pointer remain. `environmentLandmarks.ts` draws
-the art from the active chapter palette, so CURRENT and NEW (TEST) stay in their own style without
-duplicating atlas files. The ivy style replaces the old 1.1 `ivyGate` placeholder and retains its
-walk-under depth behavior (`tests/ivyGate.test.ts`, `tests/exitLandmarkArt.test.ts`).
+`exitLandmark` is the palette-aware threshold family for physical exits. It covers the park, ivy lane,
+gangplank, campaign entrance, scorched courtyard, palace, breach, shattered dream, Zara storehouse,
+winter camp and Constantinople's broken gate. Each style has NE/NW orientations and separate back and
+front pieces in a 72 × 68 frame with a (36, 60) anchor. The central passage is non-solid and the player
+sorts between the pieces. `environmentLandmarks.ts` draws the threshold with the active chapter palette.
+`scripts/export_gate_art.py` exports the transparent frames, including city gates and garden wickets.
 
 What Zampanò wears on his head (story/headGear.ts; procedural placeholders in
 `src/core/assets/placeholders/headGear.ts`, one variant each, palette-independent):

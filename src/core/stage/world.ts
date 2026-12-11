@@ -1,4 +1,4 @@
-import { Container } from 'pixi.js';
+import { Container, TilingSprite } from 'pixi.js';
 import { buildLevelTextures } from '../assets/build';
 import type { PlayableCharacterKey, SpriteKey } from '../assets/manifest';
 import { OCCLUSION, STORY } from '../../config';
@@ -13,7 +13,9 @@ import type { LevelData, Palette } from '../../systems/world/level';
 import { GameMap } from '../../systems/world/map';
 import { MapRenderer } from './mapRenderer';
 import { Ground, PROP_SPRITE, type PropKind } from '../../systems/world/tiles';
-import type { FloorDesign } from '../assets/environment';
+import { textures } from '../assets';
+import { environmentTerrain, hasEnvironmentArt, type FloorDesign } from '../assets/environment';
+import { TERRAIN_BACKDROP } from '../assets/terrainArt';
 import type { CurveShape, Standing } from '../math/curve';
 import { WorldCurve } from './worldCurve';
 import { apronDecor } from '../../systems/world/apron';
@@ -43,6 +45,7 @@ export interface WorldOptions {
  */
 export class World {
   readonly root = new Container();
+  private readonly backdrop: TilingSprite | null;
   /** The ground: the map's tiles and the decal layer (what the curved world bends). */
   readonly groundLayer = new Container();
   readonly decalLayer = new Container();
@@ -76,8 +79,14 @@ export class World {
   ) {
     buildLevelTextures(palette);
     this.map = new GameMap(level);
-    this.mapRenderer = new MapRenderer(this.map, opts.floorDesign, opts.apron ?? Ground.Forest);
+    const terrain = environmentTerrain(palette).length > 0;
+    const environment = hasEnvironmentArt(palette.environment) ? palette.environment : undefined;
+    this.mapRenderer = new MapRenderer(this.map, opts.floorDesign, opts.apron ?? Ground.Forest, environment, terrain);
     this.forest = opts.forest !== false;
+    // The zone's backdrop, behind everything: it shows only where neither the map nor its apron
+    // draws ground (the holes of the shattered dream).
+    this.backdrop = terrain ? new TilingSprite({ texture: textures.get(TERRAIN_BACKDROP) }) : null;
+    if (this.backdrop) this.root.addChild(this.backdrop);
     this.objectLayer.sortableChildren = true;
     this.curve = new WorldCurve(opts.curve ?? (() => null));
     this.groundLayer.addChild(this.mapRenderer.root, this.decalLayer);
@@ -253,6 +262,12 @@ export class World {
     const origin = this.camera.viewOrigin(alpha, anchor);
     this.root.position.set(-origin.x, -origin.y);
     const view: Rect = { x: origin.x, y: origin.y, w: this.camera.viewW, h: this.camera.viewH };
+    if (this.backdrop) {
+      this.backdrop.position.set(view.x, view.y);
+      this.backdrop.width = view.w;
+      this.backdrop.height = view.h;
+      this.backdrop.tilePosition.set(-Math.round(view.x / 5), -Math.round(view.y / 5));
+    }
     // The curved world pulls the ground into view from `reach` px above it (0 while flat). Held
     // at his feet as `sync` will place them, so he stays put.
     const reach = this.curve.begin(view, { x: Math.round(anchor.x), y: Math.round(anchor.y) + target.z });

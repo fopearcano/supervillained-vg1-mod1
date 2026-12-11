@@ -2,8 +2,9 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { animationDuration, animationFrame } from '../src/core/assets/animationTiming';
-import { CHARACTERS, PLUNDER_KEYS, RUN_ICON, SHEET_DIRS, SPRITES, type AnimName, type CharacterDef } from '../src/core/assets/manifest';
+import { ARMOURED_SKINS, CHARACTERS, COMBAT_ANIMS, PLUNDER_KEYS, RUN_ICON, SHEET_DIRS, SPRITES, type AnimName, type CharacterDef } from '../src/core/assets/manifest';
 import { HUMAN_CAST_KEYS } from '../src/core/assets/nativeCast';
+import { decodePng, lowestRow, visibleCell } from './pngPixels';
 
 /** Width and height from a PNG's IHDR. */
 function pngSize(path: string): { w: number; h: number } {
@@ -16,16 +17,29 @@ const defs = Object.values(CHARACTERS as Record<string, CharacterDef>);
 const withSheet = defs.filter((d) => d.sheet);
 
 describe('sprite sheets match the manifest layout', () => {
-  it('the characters with delivered art', () => {
-    expect(withSheet.map((d) => d.key).sort()).toEqual(
-      [
-        'bagnaskiz', 'bagnaskizMarshal', 'bagnaskizEmperor', 'confusione', 'jack',
-        'sbrimbrulon', 'sbrimbrulonKnight', 'watson', 'zampano', 'zampanoCross', 'zampanoKnight',
-        'santina', 'professor', 'doge', 'niketas', 'abbot', 'varangian', 'marquis',
-        'jackKnight', 'watsonKnight', 'santinaKnight', 'confusioneKnight',
-        'gomona', 'menomale',
-      ].sort(),
-    );
+  it('uses a PNG sheet or packed atlas for every character', () => {
+    expect(defs.filter((def) => !(def.sheet || def.atlas)).map((def) => def.key)).toEqual([]);
+  });
+
+  it('supplies eight nonempty, distinct views in every active support and combat frame', () => {
+    const directions = SHEET_DIRS.length;
+    for (const def of withSheet.filter((def) => def.sheet!.includes('/supporting-cast/'))) {
+      const sheet = decodePng(def.sheet!);
+      Object.entries(def.anims).forEach(([anim, clip], index) => {
+        for (let frame = 0; frame < clip.frames; frame++) {
+          expectDistinct(def, sheet, index * directions, frame, anim);
+        }
+      });
+    }
+    for (const key of ARMOURED_SKINS) {
+      const def = CHARACTERS[key];
+      for (const anim of COMBAT_ANIMS) {
+        const sheet = decodePng(def.animSheets![anim]!);
+        for (let frame = 0; frame < def.anims[anim]!.frames; frame++) {
+          expectDistinct(def, sheet, 0, frame, anim);
+        }
+      }
+    }
   });
 
   it('one row per (anim, direction), anims with a sheet of their own left out', () => {
@@ -120,10 +134,21 @@ describe('authored Zampanò timing', () => {
   });
 
   it('uses the complete authored layout for the knight costume', () => {
-    expect(CHARACTERS.zampanoKnight.anims).toEqual(CHARACTERS.zampano.anims);
+    expect(CHARACTERS.zampanoKnight.anims).toMatchObject(CHARACTERS.zampano.anims);
+    expect(CHARACTERS.zampanoKnight.anims.slash!.loop).toBe(false);
+    expect(CHARACTERS.zampanoKnight.anims.guard!.loop).toBe(true);
     expect(CHARACTERS.zampanoKnight.anims.sit!.frames).toBe(8);
     // The old rag-cross sheet is retired: the crusader costume is the armour.
     expect(CHARACTERS.zampanoCross.sheet).toBe(CHARACTERS.zampanoKnight.sheet);
     expect(CHARACTERS.zampanoCross.anims).toEqual(CHARACTERS.zampanoKnight.anims);
   });
 });
+
+function expectDistinct(def: CharacterDef, sheet: ReturnType<typeof decodePng>, row: number, frame: number, anim: string): void {
+  const views = SHEET_DIRS.map((dir, index) => {
+    const cell = visibleCell(sheet, row + index, frame, def.frameW);
+    expect(lowestRow(cell, def.frameW), `${def.key} ${anim} ${dir} frame ${frame}`).toBeGreaterThanOrEqual(0);
+    return cell.toString('base64');
+  });
+  expect(new Set(views).size, `${def.key} ${anim} frame ${frame}`).toBe(SHEET_DIRS.length);
+}

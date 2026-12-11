@@ -343,7 +343,7 @@ export const CH5: ChapterDef = {
         stage('zara', [{ name: 'sailmaker', who: 'sailmaker', at: { x: 26.3, y: 28.9 }, face: 'E', behavior: { kind: 'idle', face: 'player' } }], { at: 'S' }),
         say('sailmaker', 'THE LAST SAIL. NOBODY SAILS IN WINTER. TAKE IT TO THE STOREHOUSE.'),
         carry('THE LAST ROLLED SAIL'),
-        walk({ objective: 'CARRY THE LAST SAIL INTO THE STOREHOUSE', goal: { reach: '3', label: 'STOREHOUSE' } }),
+        walk({ objective: 'CARRY THE LAST SAIL INTO THE STOREHOUSE', goal: { reach: '3', label: 'STOREHOUSE', landmark: { style: 'storehouse', orientation: 'NE' } } }),
         dropCarried(),
         card('THE WINTER CAMP', 'THE STREET WHERE THE GOODS WERE COUNTED', { color: '#9aa4c0', seconds: 2 }),
         call((ctx) => {
@@ -365,7 +365,7 @@ export const CH5: ChapterDef = {
         call((ctx) => {
           stub = placeThing(ctx, 'stub', STUB);
         }),
-        bandWalk(scrape, { objective: 'LOOK AT THE CHALK STUB, OR GO ON TO THE CAMP', goal: { reach: '4', label: 'THE CAMP' } }),
+        bandWalk(scrape, { objective: 'LOOK AT THE CHALK STUB, OR GO ON TO THE CAMP', goal: { reach: '4', label: 'THE CAMP', landmark: { style: 'camp', orientation: 'NW' } } }),
         say('zampano', 'THERE WAS A BOARD, AND JERUSALEM WAS AT THE TOP OF IT.', { remembered: true }),
         ];
       },

@@ -520,6 +520,8 @@ async function menuChecks(page) {
     }));
     return { ...state, ...after };
   };
+  check(await page.evaluate(() => window.__sv.art().bank === 'new'), 'Vibrant Color Ink is the default');
+  await toggleArtAndLeave('current');
   const artNew = await toggleArtAndLeave('new');
   check(
     artNew.row === 'ART: NEW (TEST)' && artNew.saved === true && artNew.bank === 'new' && artNew.zones === 15,

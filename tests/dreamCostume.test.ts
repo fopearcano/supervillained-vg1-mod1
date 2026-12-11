@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CHARACTERS, DREAM_ARMOUR, PLAY_AS, type CharacterKey } from '../src/core/assets/manifest';
+import { CHARACTERS, COMBAT_ANIMS, DREAM_ARMOUR, PLAY_AS, type CharacterKey } from '../src/core/assets/manifest';
 import { dreamCostume } from '../src/systems/campaign/costumes';
 import { isDreamChapter } from '../src/systems/campaign/rules';
 
@@ -54,12 +54,13 @@ describe('dreamCostume', () => {
     }
   });
 
-  it('maps exactly the delivered armoured sheets, with the same actions as the plain ones', () => {
+  it('maps the delivered armoured sheets and preserves the plain animation clips', () => {
     expect(Object.entries(DREAM_ARMOUR).sort()).toEqual([...ARMOUR].sort());
     for (const [plain, armoured] of ARMOUR) {
       expect(CHARACTERS[armoured].sheet).toBe(`sprites/${armoured}.png`);
       // An actor keeps doing what the script asks (sit after 3 s, fetch, hurt...) in his armour.
-      expect(Object.keys(CHARACTERS[armoured].anims)).toEqual(Object.keys(CHARACTERS[plain].anims));
+      const extra = armoured === 'sbrimbrulonKnight' ? COMBAT_ANIMS : [];
+      expect(Object.keys(CHARACTERS[armoured].anims)).toEqual([...Object.keys(CHARACTERS[plain].anims), ...extra]);
       expect(CHARACTERS[armoured].frameW).toBe(CHARACTERS[plain].frameW);
       expect(CHARACTERS[armoured].anchorY).toBe(CHARACTERS[plain].anchorY);
     }

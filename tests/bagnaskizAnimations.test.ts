@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { inflateSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import { animationDuration, animationFrame } from '../src/core/assets/animationTiming';
-import { ANIMS, CHARACTERS, SHEET_DIRS, type AnimName } from '../src/core/assets/manifest';
+import { ANIMS, CHARACTERS, COMBAT_ANIMS, SHEET_DIRS, type AnimName } from '../src/core/assets/manifest';
 
 interface Pixels { w: number; h: number; rgba: Buffer }
 const decoded = new Map<string, Pixels>();
@@ -67,7 +67,7 @@ describe('Bagnaskiz normal and Byzantine armoured integration', () => {
     expect(CHARACTERS.bagnaskizMarshal.sheet).toBe('sprites/pixel-cast/bagnaskizMarshal.png');
     for (const key of ['bagnaskiz', 'bagnaskizEmperor'] as const) {
       const def = CHARACTERS[key];
-      expect(Object.keys(def.anims)).toEqual(ANIMS);
+      expect(Object.keys(def.anims)).toEqual(key === 'bagnaskiz' ? ANIMS : [...ANIMS, ...COMBAT_ANIMS]);
       expect([def.frameW, def.frameH, def.anchorX, def.anchorY]).toEqual([40, 40, 20, 36]);
     }
   });

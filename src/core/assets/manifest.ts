@@ -18,7 +18,8 @@ import { EXIT_LANDMARK_FRAME, EXIT_LANDMARK_VARIANTS } from './environmentLandma
  */
 
 export const ANIMS = ['idle', 'walk', 'run', 'sniff', 'pee', 'poop', 'eat', 'bark', 'fetch', 'hurt', 'sit', 'tired'] as const;
-export type AnimName = (typeof ANIMS)[number];
+export const COMBAT_ANIMS = ['slash', 'guard'] as const;
+export type AnimName = (typeof ANIMS)[number] | (typeof COMBAT_ANIMS)[number];
 
 /** Row order of directions inside a sprite sheet. */
 export const SHEET_DIRS: readonly Dir8[] = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
@@ -184,10 +185,28 @@ export const DREAM_ARMOUR: Readonly<Partial<Record<CharacterKey, CastKey>>> = {
 
 const tired = (path: string) => ({ tired: path });
 
+const BATTLE_ANIMS = {
+  slash: timedAnimation([38, 40, 56, 46, 40], false),
+  guard: timedAnimation([160, 120, 160, 190]),
+} satisfies Record<(typeof COMBAT_ANIMS)[number], AnimDef>;
+
+const BATTLE_COSTUMES: Partial<Record<string, string>> = {
+  zampanoCross: 'zampanoKnight',
+  zampanoKnight: 'zampanoKnight',
+  sbrimbrulonKnight: 'sbrimbrulonKnight',
+  bagnaskizEmperor: 'bagnaskizEmperor',
+};
+
 /**
- * Delivered sheets (sprite updates 1 and 2): the latest art only. The rest of the cast stays
- * procedural (src/assets/placeholders). Replaced art is archived in art-archive/, not shipped.
+ * Smaller characters without a dedicated delivery. Their repainted eight-direction sheets use
+ * the same frame and anchor as the older cast art; the ambient cat keeps its 28 px cell.
  */
+const SUPPORTING_CAST = [
+  'king', 'emir', 'legate', 'cellarer', 'clerkA', 'clerkB', 'preacher', 'stranger', 'lady',
+  'burgher', 'crowdA', 'crowdB', 'crowdC', 'bear', 'leopard', 'hound',
+] as const satisfies readonly CastKey[];
+
+/** Replaced art is archived in art-archive/. The software drawings are emergency fallbacks. */
 const DELIVERED: Partial<Record<string, Pick<CharacterDef, 'sheet' | 'animSheets'>>> = {
   zampano: { sheet: 'sprites/zampano.png', animSheets: tired('sprites/zampano-tired.png') },
   // The crusader costume is the armour: the old rag-cross sheet (sprite update 2) is archived.
@@ -213,6 +232,7 @@ const DELIVERED: Partial<Record<string, Pick<CharacterDef, 'sheet' | 'animSheets
   // The rest of the pixel cast; the humans with native deliveries and the Doge are nativeCast.ts
   // (their pixel-cast sheets archived in art-archive/pixel-cast-replaced/).
   ...Object.fromEntries(['niketas', 'abbot'].map((key) => [key, { sheet: `sprites/pixel-cast/${key}.png` }])),
+  ...Object.fromEntries(SUPPORTING_CAST.map((key) => [key, { sheet: `sprites/supporting-cast/${key}.png` }])),
 };
 
 /** RUN button icon (sprite update 1; without it the button draws chevrons in code). */
@@ -256,25 +276,28 @@ const FULL_SET_KEYS: ReadonlySet<string> = new Set([
 function castDefs<K extends string>(keys: readonly K[]): Record<K, CharacterDef> {
   const out = {} as Record<K, CharacterDef>;
   for (const key of keys) {
+    const costume = DELIVERED[key];
+    const combat = BATTLE_COSTUMES[key];
+    const anims = key === 'zampanoKnight' || key === 'zampanoCross' ? ZAMPANO_ANIMS : FULL_SET_KEYS.has(key) ? CAST_ANIMS : {
+      idle: { frames: 2, fps: 3, loop: true },
+      walk: { frames: 4, fps: 9, loop: true },
+      run: { frames: 4, fps: 13, loop: true },
+      bark: { frames: 2, fps: 8, loop: true },
+      hurt: { frames: 2, fps: 10, loop: true },
+    };
     out[key] = {
       key,
       frameW: 40,
       frameH: 40,
       anchorX: 20,
       anchorY: 36,
-      ...(DELIVERED[key] ?? {}),
-      anims:
-        key === 'zampanoKnight' || key === 'zampanoCross'
-          ? ZAMPANO_ANIMS
-          : FULL_SET_KEYS.has(key)
-          ? CAST_ANIMS
-          : {
-              idle: { frames: 2, fps: 3, loop: true },
-              walk: { frames: 4, fps: 9, loop: true },
-              run: { frames: 4, fps: 13, loop: true },
-              bark: { frames: 2, fps: 8, loop: true },
-              hurt: { frames: 2, fps: 10, loop: true },
-            },
+      ...costume,
+      anims: combat ? { ...anims, ...BATTLE_ANIMS } : anims,
+      animSheets: combat ? {
+        ...costume?.animSheets,
+        slash: `sprites/combat/${combat}-slash.png`,
+        guard: `sprites/combat/${combat}-guard.png`,
+      } : costume?.animSheets,
     };
   }
   return out;
@@ -309,6 +332,7 @@ export const CHARACTERS = {
     frameH: 28,
     anchorX: 14,
     anchorY: 25,
+    sheet: 'sprites/supporting-cast/cat.png',
     anims: {
       idle: { frames: 2, fps: 3, loop: true },
       walk: { frames: 4, fps: 9, loop: true },
@@ -335,10 +359,10 @@ export const SPRITES = {
   fountain: { key: 'fountain', w: 18, h: 26, anchorX: 9, anchorY: 22, variants: 1 },
   exitFlag: { key: 'exitFlag', w: 26, h: 40, anchorX: 6, anchorY: 38, variants: 1 },
   // Items
-  treat: { key: 'treat', w: 13, h: 8, anchorX: 6, anchorY: 7, variants: 1 },
-  ball: { key: 'ball', w: 9, h: 9, anchorX: 4, anchorY: 8, variants: 1 },
-  poop: { key: 'poop', w: 10, h: 9, anchorX: 5, anchorY: 8, variants: 1 },
-  coin: { key: 'coin', w: 7, h: 7, anchorX: 3, anchorY: 3, variants: 1 },
+  treat: { key: 'treat', w: 13, h: 8, anchorX: 6, anchorY: 7, variants: 1, file: 'sprites/world-props/treat.png' },
+  ball: { key: 'ball', w: 9, h: 9, anchorX: 4, anchorY: 8, variants: 1, file: 'sprites/world-props/ball.png' },
+  poop: { key: 'poop', w: 10, h: 9, anchorX: 5, anchorY: 8, variants: 1, file: 'sprites/world-props/poop.png' },
+  coin: { key: 'coin', w: 7, h: 7, anchorX: 3, anchorY: 3, variants: 1, file: 'sprites/world-props/coin.png' },
   // Shadows
   shadow: { key: 'shadow', w: 20, h: 7, anchorX: 10, anchorY: 3, variants: 1 },
   shadowSmall: { key: 'shadowSmall', w: 10, h: 4, anchorX: 5, anchorY: 2, variants: 1 },
@@ -382,43 +406,44 @@ export const SPRITES = {
   table: { key: 'table', w: 40, h: 24, anchorX: 20, anchorY: 16, variants: 1 },
   wallBlock: { key: 'wallBlock', w: 32, h: 40, anchorX: 16, anchorY: 32, variants: 2 },
   // Story specials (palette-independent)
-  fortune: { key: 'fortune', w: 26, h: 66, anchorX: 13, anchorY: 63, variants: 2 },
-  falcon: { key: 'falcon', w: 18, h: 12, anchorX: 9, anchorY: 6, variants: 2 },
-  stag: { key: 'stag', w: 48, h: 46, anchorX: 24, anchorY: 42, variants: 1 },
-  shard: { key: 'shard', w: 9, h: 13, anchorX: 4, anchorY: 12, variants: 1 },
-  relic: { key: 'relic', w: 12, h: 12, anchorX: 6, anchorY: 11, variants: 1 },
+  fortune: { key: 'fortune', w: 26, h: 66, anchorX: 13, anchorY: 63, variants: 2, file: 'sprites/world-props/fortune.png' },
+  falcon: { key: 'falcon', w: 18, h: 12, anchorX: 9, anchorY: 6, variants: 2, file: 'sprites/world-props/falcon.png' },
+  stag: { key: 'stag', w: 48, h: 46, anchorX: 24, anchorY: 42, variants: 1, file: 'sprites/world-props/stag.png' },
+  shard: { key: 'shard', w: 9, h: 13, anchorX: 4, anchorY: 12, variants: 1, file: 'sprites/world-props/shard.png' },
+  relic: { key: 'relic', w: 12, h: 12, anchorX: 6, anchorY: 11, variants: 1, file: 'sprites/world-props/relic.png' },
   /** The water bowl on the common lawn (1.3, 8.3). */
-  bowl: { key: 'bowl', w: 14, h: 8, anchorX: 7, anchorY: 6, variants: 1 },
-  banner: { key: 'banner', w: 12, h: 26, anchorX: 2, anchorY: 25, variants: 2 },
-  flame: { key: 'flame', w: 16, h: 22, anchorX: 8, anchorY: 20, variants: 3 },
+  bowl: { key: 'bowl', w: 14, h: 8, anchorX: 7, anchorY: 6, variants: 1, file: 'sprites/world-props/bowl.png' },
+  banner: { key: 'banner', w: 12, h: 26, anchorX: 2, anchorY: 25, variants: 2, file: 'sprites/world-props/banner.png' },
+  flame: { key: 'flame', w: 16, h: 22, anchorX: 8, anchorY: 20, variants: 3, file: 'sprites/world-props/flame.png' },
   /** The Professor's face (dialogue box and aside cards): cut from his delivered front idle frame. */
   professorFace: { key: 'professorFace', w: 40, h: 40, anchorX: 0, anchorY: 0, variants: 1, file: 'sprites/professor/professorFace.png' },
-  bee: { key: 'bee', w: 5, h: 4, anchorX: 2, anchorY: 2, variants: 1 },
-  tear: { key: 'tear', w: 5, h: 7, anchorX: 2, anchorY: 3, variants: 1 },
-  mask: { key: 'mask', w: 9, h: 7, anchorX: 4, anchorY: 3, variants: 1 },
-  halo: { key: 'halo', w: 9, h: 7, anchorX: 4, anchorY: 3, variants: 1 },
+  bee: { key: 'bee', w: 5, h: 4, anchorX: 2, anchorY: 2, variants: 1, file: 'sprites/world-props/bee.png' },
+  tear: { key: 'tear', w: 5, h: 7, anchorX: 2, anchorY: 3, variants: 1, file: 'sprites/world-props/tear.png' },
+  mask: { key: 'mask', w: 9, h: 7, anchorX: 4, anchorY: 3, variants: 1, file: 'sprites/world-props/mask.png' },
+  halo: { key: 'halo', w: 9, h: 7, anchorX: 4, anchorY: 3, variants: 1, file: 'sprites/world-props/halo.png' },
   // Things to pick up or tend in the story walks (code-drawn): the arms of 2.3, the horses of 4.2,
   // the lamp of 7.5 and 7.9. His purple dog bed under the desk (1.5, 8.2) is the owner's art.
   dogBed: { key: 'dogBed', w: 40, h: 24, anchorX: 20, anchorY: 16, variants: 1, file: 'sprites/dogBed.png' },
-  sword: { key: 'sword', w: 20, h: 12, anchorX: 10, anchorY: 10, variants: 1 },
-  shieldItem: { key: 'shieldItem', w: 14, h: 17, anchorX: 7, anchorY: 16, variants: 1 },
-  belt: { key: 'belt', w: 16, h: 9, anchorX: 8, anchorY: 7, variants: 1 },
-  lamp: { key: 'lamp', w: 14, h: 13, anchorX: 7, anchorY: 11, variants: 1 },
-  horse: { key: 'horse', w: 40, h: 34, anchorX: 20, anchorY: 31, variants: 3 },
-  /** The war horses of 7.3, ridden (entities/steed.ts): five housings x five frames (placeholders/steedArt.ts). */
-  steed: { key: 'steed', w: 48, h: 40, anchorX: 24, anchorY: 38, variants: 25 },
+  sword: { key: 'sword', w: 20, h: 12, anchorX: 10, anchorY: 10, variants: 1, file: 'sprites/world-props/sword.png' },
+  shieldItem: { key: 'shieldItem', w: 14, h: 17, anchorX: 7, anchorY: 16, variants: 1, file: 'sprites/world-props/shield.png' },
+  belt: { key: 'belt', w: 16, h: 9, anchorX: 8, anchorY: 7, variants: 1, file: 'sprites/world-props/belt.png' },
+  lamp: { key: 'lamp', w: 14, h: 13, anchorX: 7, anchorY: 11, variants: 1, file: 'sprites/world-props/lamp.png' },
+  horse: { key: 'horse', w: 40, h: 34, anchorX: 20, anchorY: 31, variants: 3, file: 'sprites/world-props/transport-horses.png' },
+  /** The war horses of 7.3, ridden (entities/steed.ts): five housings, with a stand and four canter frames each. */
+  steed: { key: 'steed', w: 48, h: 40, anchorX: 24, anchorY: 38, variants: 25, file: 'sprites/world-props/war-horses.png' },
   // The errands' things to gather (content/campaign/chapters/errand.ts): bread and water on the
   // road, ship's biscuit and rope at sea, cloth crosses and crossbow bolts at Zara, firewood in the
   // winter camp (the city's are relics and lamps; Venice's are coins).
-  loaf: { key: 'loaf', w: 13, h: 8, anchorX: 6, anchorY: 7, variants: 1 },
-  waterskin: { key: 'waterskin', w: 11, h: 11, anchorX: 5, anchorY: 10, variants: 1 },
-  biscuit: { key: 'biscuit', w: 10, h: 7, anchorX: 5, anchorY: 6, variants: 1 },
-  rope: { key: 'rope', w: 14, h: 8, anchorX: 7, anchorY: 6, variants: 1 },
-  clothCross: { key: 'clothCross', w: 11, h: 11, anchorX: 5, anchorY: 9, variants: 1 },
-  bolt: { key: 'bolt', w: 14, h: 6, anchorX: 7, anchorY: 4, variants: 1 },
-  firewood: { key: 'firewood', w: 16, h: 9, anchorX: 8, anchorY: 7, variants: 1 },
+  loaf: { key: 'loaf', w: 13, h: 8, anchorX: 6, anchorY: 7, variants: 1, file: 'sprites/world-props/loaf.png' },
+  waterskin: { key: 'waterskin', w: 11, h: 11, anchorX: 5, anchorY: 10, variants: 1, file: 'sprites/world-props/waterskin.png' },
+  biscuit: { key: 'biscuit', w: 10, h: 7, anchorX: 5, anchorY: 6, variants: 1, file: 'sprites/world-props/biscuit.png' },
+  biscuitSack: { key: 'biscuitSack', w: 13, h: 11, anchorX: 6, anchorY: 10, variants: 1, file: 'sprites/world-props/biscuit-sack.png' },
+  rope: { key: 'rope', w: 14, h: 8, anchorX: 7, anchorY: 6, variants: 1, file: 'sprites/world-props/rope.png' },
+  clothCross: { key: 'clothCross', w: 11, h: 11, anchorX: 5, anchorY: 9, variants: 1, file: 'sprites/world-props/cloth-cross.png' },
+  bolt: { key: 'bolt', w: 14, h: 6, anchorX: 7, anchorY: 4, variants: 1, file: 'sprites/world-props/bolt.png' },
+  firewood: { key: 'firewood', w: 16, h: 9, anchorX: 8, anchorY: 7, variants: 1, file: 'sprites/world-props/firewood.png' },
   /** A looter's sack (7.9): over a runner's head, lying in the street, heaped at a post. */
-  sack: { key: 'sack', w: 12, h: 12, anchorX: 6, anchorY: 11, variants: 1 },
+  sack: { key: 'sack', w: 12, h: 12, anchorX: 6, anchorY: 11, variants: 1, file: 'sprites/world-props/looters-sack.png' },
   // The knight's kit (systems/campaign/kit.ts): twelve pieces of harness, one hidden on each dream
   // errand's stage and found by the nose (story/walk/forage.ts); drawn in code (placeholders/storyArt.ts).
   kitPennon: { key: 'kitPennon', w: 15, h: 10, anchorX: 7, anchorY: 8, variants: 1 },
@@ -450,8 +475,8 @@ export const SPRITES = {
   bronzeHorsesDetail: { key: 'bronzeHorsesDetail', w: 128, h: 96, anchorX: 64, anchorY: 48, variants: 1, file: 'sprites/plunder/detail/hippodrome_horses.png' },
   // Worn on his head (entities/headGear.ts), anchored at their middle so they can spin: the child's
   // sand bucket of 1.1 (upside down, its handle hanging) and the far-too-big great helm of 2.1.
-  sandBucket: { key: 'sandBucket', w: 20, h: 17, anchorX: 10, anchorY: 8, variants: 1 },
-  bigHelm: { key: 'bigHelm', w: 26, h: 20, anchorX: 13, anchorY: 10, variants: 1 },
+  sandBucket: { key: 'sandBucket', w: 20, h: 17, anchorX: 10, anchorY: 8, variants: 1, file: 'sprites/world-props/sand-bucket.png' },
+  bigHelm: { key: 'bigHelm', w: 26, h: 20, anchorX: 13, anchorY: 10, variants: 1, file: 'sprites/world-props/great-helm.png' },
 } satisfies Record<string, SpriteDef>;
 
 /**
@@ -512,7 +537,8 @@ export const PLUNDER_KEYS = [
 export const STORY_ITEM_KEYS = [
   'fortune', 'falcon', 'stag', 'shard', 'relic', 'bowl', 'banner', 'flame', 'professorFace',
   'bee', 'tear', 'mask', 'halo', 'dogBed', 'sword', 'shieldItem', 'belt', 'lamp', 'horse', 'steed',
-  'loaf', 'waterskin', 'biscuit', 'rope', 'clothCross', 'bolt', 'firewood', 'sack',
+  'loaf', 'waterskin', 'biscuit', 'biscuitSack', 'rope', 'clothCross', 'bolt', 'firewood', 'sack',
+  'sandBucket', 'bigHelm',
   'kitPennon', 'kitSpurs', 'kitSurcoat', 'kitLance', 'kitSaddle', 'kitCoif',
   'kitMittens', 'kitBridle', 'kitWhetstone', 'kitSeal', 'kitHorseshoe', 'kitHorn',
   ...PLUNDER_KEYS,

@@ -163,9 +163,8 @@ export interface Settings {
   /** Buttons and gestures (OPTIONS > CONTROLS). */
   controls: ControlSettings;
   /**
-   * OPTIONS > ART, a temporary testing option: the new (vibrant v2) environment art instead of
-   * the current Color Ink banks (core/assets/environment.ts). Off unless chosen. Read at boot; the
-   * OPTIONS row (Flow.toggleArt) saves it and loads the other bank at once.
+   * OPTIONS > ART: Vibrant Color Ink by default. The OPTIONS row (Flow.toggleArt) saves
+   * the player's preference and loads the other bank at once.
    */
   newArt: boolean;
   /** OPTIONS > WORLD, a trial: FLAT unless chosen. A running stage reads it at every frame. */
@@ -202,8 +201,7 @@ export function loadSettings(): Settings {
     difficulty: DIFFICULTIES.includes(s.difficulty as Difficulty) ? (s.difficulty as Difficulty) : 'knight',
     lives: clampLives(typeof s.lives === 'number' ? s.lives : LIVES.START),
     controls,
-    // Only `true` counts (an old save's `art: 'new'`, from the removed art versions, does not).
-    newArt: s.newArt === true,
+    newArt: s.newArt !== false,
     world: WORLD_LOOKS.includes(s.world as WorldLook) ? (s.world as WorldLook) : 'flat',
     landscape: typeof s.landscape === 'boolean' ? s.landscape : true,
     runDefaultV2: true,

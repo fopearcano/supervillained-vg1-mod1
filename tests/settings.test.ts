@@ -83,10 +83,11 @@ describe('settings, records and coins', () => {
     expect(loadSettings().landscape).toBe(false);
   });
 
-  it('keeps the current art unless the new one was chosen (OPTIONS > ART, a test option)', () => {
-    expect(loadSettings().newArt).toBe(false);
-    // An old save's art version from the removed OPTIONS > ART ('new' / 'old' / 'v1') is not a choice.
+  it('defaults to Vibrant Color Ink when there is no valid saved art preference', () => {
+    expect(loadSettings().newArt).toBe(true);
     storage.set('settings', { art: 'new', newArt: 'yes' });
+    expect(loadSettings().newArt).toBe(true);
+    storage.set('settings', { newArt: false });
     expect(loadSettings().newArt).toBe(false);
     storage.set('settings', { newArt: true });
     expect(loadSettings().newArt).toBe(true);
@@ -141,7 +142,7 @@ describe('settings, records and coins', () => {
     const old = { muted: false, volume: 0.5, textSpeed: 'slow', lives: 3, controls: { ...DEFAULT_CONTROLS, run: 'hold', hand: 'left' } };
     localStorage.setItem('supervillained:settings', JSON.stringify(old));
     const s = loadSettings();
-    expect(s).toEqual({ muted: false, music: 0.5, sounds: 0.5, textSpeed: 'slow', difficulty: 'knight', lives: 3, controls: { ...DEFAULT_CONTROLS, hand: 'left' }, newArt: false, world: 'flat', landscape: true, runDefaultV2: true });
+    expect(s).toEqual({ muted: false, music: 0.5, sounds: 0.5, textSpeed: 'slow', difficulty: 'knight', lives: 3, controls: { ...DEFAULT_CONTROLS, hand: 'left' }, newArt: true, world: 'flat', landscape: true, runDefaultV2: true });
     saveSettings(s);
     const saved = JSON.parse(localStorage.getItem('supervillained:settings')!);
     expect(saved).not.toHaveProperty('volume');

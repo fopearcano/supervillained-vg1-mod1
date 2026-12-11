@@ -91,7 +91,7 @@ export const CH4: ChapterDef = {
           things: [
             // Biscuit from the bakers' ovens (west), water skins from the wells of the square
             // (middle), rope from the ropewalk (east) and at three pier heads, by the galleys.
-            { sprite: 'biscuit', label: 'A SACK OF BISCUIT', count: 11, area: { x: 1, y: 13, w: 17, h: 42 } },
+            { sprite: 'biscuitSack', label: 'A SACK OF BISCUIT', count: 11, area: { x: 1, y: 13, w: 17, h: 42 } },
             { sprite: 'waterskin', label: 'A WATER SKIN', count: 7, area: { x: 20, y: 17, w: 17, h: 38 } },
             { sprite: 'rope', label: 'A COIL OF ROPE', count: 5, area: { x: 39, y: 13, w: 16, h: 42 } },
             { sprite: 'rope', label: 'A COIL OF ROPE', at: [{ x: 13.5, y: 3.5 }, { x: 31.5, y: 3.5 }, { x: 48.5, y: 3.5 }] },
@@ -237,7 +237,7 @@ export const CH4: ChapterDef = {
           seed: 43,
           kit: 'coif',
           things: [
-            { sprite: 'biscuit', label: 'A SACK OF BISCUIT', count: 8 },
+            { sprite: 'biscuitSack', label: 'A SACK OF BISCUIT', count: 8 },
             { sprite: 'rope', label: 'A COIL OF ROPE', count: 6 },
             { sprite: 'waterskin', label: 'A WATER SKIN', count: 5 },
           ],

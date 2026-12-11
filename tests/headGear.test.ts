@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CHARACTERS, GEAR_FIT, SHEET_DIRS, SPRITES, headFit, type CharacterKey } from '../src/core/assets/manifest';
 import { alphaOf } from '../src/core/util/color';
-import { type PixelBuffer } from '../src/core/assets/pixelBuffer';
+import { PixelBuffer } from '../src/core/assets/pixelBuffer';
 import { drawBigHelm, drawSandBucket } from '../src/core/assets/placeholders/headGear';
 import { STORY } from '../src/config';
 import { TIP, wornPose, type WornInput } from '../src/systems/story/headGearPose';
@@ -13,6 +13,13 @@ const GEAR = [
   { key: 'bigHelm', draw: drawBigHelm, skin: 'zampanoKnight' },
   { key: 'bigHelm', draw: drawBigHelm, skin: 'zampano' },
 ] as const;
+
+function deliveredGear(key: typeof GEAR[number]['key']): PixelBuffer {
+  const { w, h, rgba } = decodePng(SPRITES[key].file);
+  const gear = new PixelBuffer(w, h);
+  new Uint8Array(gear.data.buffer).set(rgba);
+  return gear;
+}
 
 /**
  * Opaque rows of a drawn sprite: the top one, the rim (the lowest row nearly as wide as the
@@ -52,6 +59,8 @@ describe('head gear sprites', () => {
       const e = extents(pb);
       expect(e.top, g.key).toBeLessThanOrEqual(1);
       expect(e.rim, g.key).toBeGreaterThan(def.anchorY);
+      const art = deliveredGear(g.key);
+      expect([art.w, art.h], g.key).toEqual([def.w, def.h]);
     }
   });
 });
@@ -61,7 +70,7 @@ describe('the gear sits on his head and slides over his eyes', () => {
     const def = SPRITES[g.key];
     const char = CHARACTERS[g.skin];
     const sheet = decodePng(char.sheet!);
-    const { top, rim, bottom } = extents(g.draw());
+    const { top, rim, bottom } = extents(deliveredGear(g.key));
     const rest = GEAR_FIT[g.key].rest;
     const fit = headFit(g.skin);
 

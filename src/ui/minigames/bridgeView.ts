@@ -1,6 +1,6 @@
 import { Container, Graphics, Sprite } from 'pixi.js';
 import { isLandscape } from '../../core/app/display';
-import { textures } from '../../core/assets';
+import { textures, tryLoadTexture } from '../../core/assets';
 import { ensureCharacters } from '../../core/assets/build';
 import { CHARACTERS, textureName, type CharacterKey } from '../../core/assets/manifest';
 import { PixelText } from '../../core/render/text/pixelText';
@@ -64,17 +64,17 @@ export interface BridgeFrame {
   shoutT: number;
 }
 
-const WOOD = 0x6a4a2a;
-const HIDE = 0xa08060;
-const HIDE_INK = 0x4a3018;
-const SEA = 0x1a3a5a;
-const SEA_LIGHT = 0x4a7aa0;
-const SKY = 0x5a6a8a;
-const SKY_LOW = 0x8a90a0;
-const PLANK = 0x8a6438;
-const PLANK_INK = 0x3a2410;
-const ROPE = 0xc8b088;
-const SCARLET = 0xc02828;
+const WOOD = 0x724934;
+const HIDE = 0xb9895d;
+const HIDE_INK = 0x422832;
+const SEA = 0x194462;
+const SEA_LIGHT = 0x3b8890;
+const SKY = 0x4d557e;
+const SKY_LOW = 0x827993;
+const PLANK = 0xaf7541;
+const PLANK_INK = 0x482c34;
+const ROPE = 0xd8bc80;
+const SCARLET = 0xb63846;
 
 /**
  * 7.7's flying bridge: the tower (a wooden storey hung with hides over the masonry, its openings),
@@ -84,6 +84,7 @@ const SCARLET = 0xc02828;
  * of the game's update.
  */
 export class BridgeView extends Container {
+  private readonly sky = new Sprite({ visible: false });
   private readonly g = new Graphics();
   private readonly front = new Graphics();
   private readonly hero: Sprite;
@@ -108,7 +109,13 @@ export class BridgeView extends Container {
     this.emperor.scale.set(0.5);
     const label = () => new PixelText('', { color: C.white, shadow: '#000000' }).setOrigin(0.5);
     this.labels = [label(), label(), label()];
-    this.addChild(this.g, this.emperor, this.axeman, this.front, this.crosser, this.hero, this.shout, ...this.labels);
+    this.addChild(this.sky, this.g, this.emperor, this.axeman, this.front, this.crosser, this.hero, this.shout, ...this.labels);
+    void tryLoadTexture('minigame-art/flying-bridge-dawn.png').then((art) => {
+      if (!art || this.destroyed) return;
+      art.source.scaleMode = 'nearest';
+      this.sky.texture = art;
+      this.sky.visible = true;
+    });
   }
 
   draw(s: BridgeFrame): void {
@@ -119,14 +126,23 @@ export class BridgeView extends Container {
     f.clear();
     const { w, h } = s;
     // The sky, and Mourtzouphlos's hillock behind the tower with his scarlet tents.
-    g.rect(0, 0, w, L.seaY).fill(SKY);
-    g.rect(0, Math.round(L.storeyTop * 0.6), w, L.seaY).fill(SKY_LOW);
+    if (this.sky.visible) {
+      const { width, height } = this.sky.texture;
+      const scale = Math.max(w / width, L.seaY / height);
+      this.sky.scale.set(scale);
+      this.sky.y = L.seaY - this.sky.height;
+    } else {
+      g.rect(0, 0, w, L.seaY).fill(SKY);
+      const horizon = Math.round(L.storeyTop * 0.6);
+      g.rect(0, horizon, w, L.seaY - horizon).fill(SKY_LOW);
+    }
     const hillX = Math.round(L.faceX1 - (L.faceX1 - L.faceX0) * 0.12);
     g.ellipse(hillX, L.storeyTop + 4, Math.round(w * 0.2), 12).fill(0x4a5a30);
     for (const dx of [-14, 8]) {
       const x = hillX + dx;
       const y = L.storeyTop - 4;
       g.poly([x - 7, y, x, y - 10, x + 7, y]).fill(SCARLET);
+      g.poly([x, y - 10, x + 7, y, x + 2, y]).fill(0x682d49);
       g.rect(x - 1, y - 12, 1, 3).fill(0xe8c040);
     }
     this.emperor.position.set(hillX - 2, L.storeyTop - 3);
@@ -146,28 +162,43 @@ export class BridgeView extends Container {
     for (let x = L.faceX0 + 2; x < L.faceX1 - 8; x += 14) {
       g.rect(x, L.storeyTop + 3, 11, 6).fill(HIDE);
       g.rect(x, L.storeyTop + 9, 11, 1).fill(HIDE_INK);
+      g.rect(x + 1, L.storeyTop + 4, 9, 1).fill(0xd8ac75);
+      g.rect(x + 2, L.storeyTop + 7, 1, 1).fill(0xeee0a1);
+      g.rect(x + 8, L.storeyTop + 7, 1, 1).fill(0xeee0a1);
     }
     g.rect(L.faceX0, L.storeyTop, fw, 2).fill(HIDE_INK);
     for (let x = L.faceX0; x < L.faceX1; x += 10) g.rect(x, L.storeyTop - 5, 6, 5).fill(WOOD);
     g.rect(L.faceX0, L.openY + 12, fw, L.seaY - L.openY - 12).fill(wallBase!);
     for (let y = L.openY + 12, row = 0; y < L.seaY; y += 8, row++) {
       g.rect(L.faceX0, y, fw, 1).fill(wallInk!);
-      for (let x = L.faceX0 + (row & 1) * 8; x < L.faceX1; x += 16) g.rect(x, y + 1, 1, 7).fill(wallInk!);
+      for (let x = L.faceX0 + (row & 1) * 8; x < L.faceX1; x += 16) {
+        g.rect(x, y + 1, 1, 7).fill(wallInk!);
+        if (x + 13 < L.faceX1) g.rect(x + 4, y + 5, 6 + (row % 4), 1).fill({ color: wallInk!, alpha: 0.25 });
+      }
       g.rect(L.faceX0, y + 1, fw, 1).fill({ color: wallLight!, alpha: 0.35 });
     }
     const ox = (o: number) => Math.round(L.cx + o * (fw / 2));
     s.openings.forEach((o, k) => {
       const x = ox(o);
-      g.rect(x - 8, L.openY - 9, 16, 18).fill(0x0e0a08);
-      frameRect(g, x - 9, L.openY - 10, 18, 20, k === s.bit ? hex(C.yellow) : HIDE_INK);
+      const y = L.openY;
+      g.poly([x - 10, y + 10, x - 10, y - 6, x - 5, y - 11, x + 5, y - 11, x + 10, y - 6, x + 10, y + 10])
+        .fill(k === s.bit ? 0xe9c361 : 0x9a6d4e).stroke({ width: 1, color: HIDE_INK });
+      g.poly([x - 8, y + 8, x - 8, y - 5, x - 4, y - 9, x + 4, y - 9, x + 8, y - 5, x + 8, y + 8])
+        .fill(0x1a1424);
+      g.rect(x - 9, y + 8, 18, 2).fill(k === s.bit ? 0xfcdd79 : 0xc49863);
     });
     this.axeman.visible = s.phase === 'drop';
     this.axeman.position.set(ox(s.openings[s.axe] ?? 0), L.openY + 9);
     // The sea, never quiet.
     g.rect(0, L.seaY, w, h - L.seaY).fill(SEA);
+    g.rect(0, L.seaY, w, 2).fill(0x376b81);
     for (let y = L.seaY + 6, k = 0; y < h; y += 9, k++) {
       const shift = Math.round(Math.sin(s.t * 1.3 + k) * 6);
-      for (let x = (k % 2) * 12 - 24 + shift; x < w; x += 24) g.rect(x, y, 10, 1).fill(SEA_LIGHT);
+      for (let x = (k % 2) * 12 - 24 + shift; x < w; x += 24) {
+        g.rect(x, y, 10, 1).fill(SEA_LIGHT);
+        g.rect(x + 3, y + 1, 12, 1).fill(0x235975);
+        if (((Math.floor(x / 24) + k) & 3) === 0) g.rect(x + 1, y - 1, 4, 1).fill(0x6ea5a2);
+      }
     }
     // The bridge's end: across the face, from the trough up to the openings.
     let tx: number;
@@ -183,9 +214,12 @@ export class BridgeView extends Container {
     // The ship: the hull covered with timber and vine-cuttings, the mast, the bridge, its ropes.
     const hullW = Math.round(w * 0.5);
     f.poly([L.cx - hullW / 2, L.deckY, L.cx + hullW / 2, L.deckY, L.cx + hullW / 2 - 10, L.deckY + 16, L.cx - hullW / 2 + 10, L.deckY + 16]).fill(0x4a2e18);
-    f.rect(L.cx - hullW / 2, L.deckY - 3, hullW, 4).fill(0x5a6a2a);
-    for (let x = L.cx - hullW / 2 + 2; x < L.cx + hullW / 2 - 2; x += 5) f.rect(x, L.deckY - 4 + ((x >> 2) & 1), 3, 1).fill(0x3a4a1a);
-    f.rect(L.cx - 2, L.mastTopY - 14, 4, L.deckY - L.mastTopY + 14).fill(0x5a3a1c);
+    f.rect(L.cx - hullW / 2 + 4, L.deckY + 3, hullW - 8, 2).fill(0xc0864e);
+    f.rect(L.cx - hullW / 2 + 7, L.deckY + 8, hullW - 14, 2).fill(0x855239);
+    f.rect(L.cx - hullW / 2, L.deckY - 3, hullW, 4).fill(0x48664a);
+    for (let x = L.cx - hullW / 2 + 2; x < L.cx + hullW / 2 - 2; x += 5) f.rect(x, L.deckY - 4 + ((x >> 2) & 1), 3, 1).fill(0x83935b);
+    f.rect(L.cx - 2, L.mastTopY - 14, 4, L.deckY - L.mastTopY + 14).fill(0x70412d);
+    f.rect(L.cx - 1, L.mastTopY - 14, 1, L.deckY - L.mastTopY + 14).fill(0xbe845a);
     const bx = L.cx;
     const by = L.mastTopY;
     f.poly([bx - 6, by, bx + 6, by, tx + 4, ty, tx - 4, ty]).fill(PLANK).stroke({ width: 1, color: PLANK_INK });

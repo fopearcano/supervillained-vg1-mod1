@@ -209,9 +209,11 @@ export class TugGame extends MiniGame {
   /** The board, the two of them, the rope, the bar and the caption: ui/minigames/tugView.ts. */
   private readonly view: TugView;
   private pos = 0;
+  private lastPull = -1;
 
   constructor(o: TugOptions = { objective: 'HOLD ALEAUME BACK BY THE FOOT', label: 'MASH TO HOLD HIM BACK!', friend: 'confusioneKnight' }) {
     super();
+    this.hidesStage = true;
     this.objective = o.objective;
     this.view = new TugView(o.label, o.friend);
     this.root.addChild(this.view);
@@ -230,8 +232,11 @@ export class TugGame extends MiniGame {
     const force = T.BASE + this.time * T.GROW;
     this.pos += force * dt - pulls * T.PULL;
     this.pos = Math.max(-0.3, Math.min(1, this.pos));
-    if (pulls) ctx.game.audio.play('click', { volume: 0.4 });
-    this.view.draw(w, h, this.pos, this.time);
+    if (pulls) {
+      this.lastPull = this.time;
+      ctx.game.audio.play('click', { volume: 0.4 });
+    }
+    this.view.draw(w, h, this.pos, this.time, this.time - this.lastPull);
     return this.pos >= 1 ? 'lost' : 'running';
   }
 

@@ -3,7 +3,9 @@ import {
   EXIT_LANDMARK_FRAME,
   EXIT_LANDMARK_STYLES,
   EXIT_LANDMARK_VARIANTS,
+  drawCityGate,
   drawExitLandmark,
+  drawGardenWicket,
   exitLandmarkVariant,
   exitLandmarkVariantInfo,
   type ExitLandmarkOrientation,
@@ -77,6 +79,16 @@ describe('semantic exit landmark art', () => {
         }
         expect(opaque, `${style}/${orientation}`).toBe(0);
       }
+    }
+  });
+
+  it('paints map gates at the same native size and leaves transparent gaps between wicket bars', () => {
+    const city = drawCityGate(LEVEL_1.palette);
+    const wicket = drawGardenWicket(LEVEL_1.palette);
+    expect([city.w, city.h]).toEqual([64, 66]);
+    expect([wicket.w, wicket.h]).toEqual([30, 24]);
+    for (const gap of [10, 14, 19]) {
+      expect(alphaOf(wicket.get(gap, 13)), `space beside bar at ${gap}`).toBe(0);
     }
   });
 });

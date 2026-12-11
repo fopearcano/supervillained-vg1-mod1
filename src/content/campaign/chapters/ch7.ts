@@ -824,7 +824,7 @@ export const CH7: ChapterDef = {
           say('confusione', 'HALF THE WALL IS IN MY SLEEVE.'),
           bandWalk(rings, {
             objective: "LOOK AT ALEAUME'S SLEEVE, OR GO TO THE GATE",
-            goal: { reach: '1', label: 'THE GATE' },
+            goal: { reach: '1', label: 'THE GATE', landmark: { style: 'brokenGate', orientation: 'NE' } },
             noRun: true,
             onUpdate: (ctx) => {
               const c = ctx.actor('conf');

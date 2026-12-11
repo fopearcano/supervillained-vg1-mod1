@@ -60,7 +60,7 @@ function greenZonePublicDir(): string {
   for (const bank of EDITION_BANKS) {
     const manifest = JSON.parse(readFileSync(join(from, bank, 'manifest.json'), 'utf8')) as {
       version: number;
-      zones: Record<string, { image: string }>;
+      zones: Record<string, { image: string; terrain?: string }>;
       chapterThemes?: Record<string, Record<string, string>>;
       themeFallbacks?: Record<string, string>;
     };
@@ -82,7 +82,10 @@ function greenZonePublicDir(): string {
       `${bank}/manifest.json`,
       Buffer.from(JSON.stringify({ version: manifest.version, chapterThemes, themeFallbacks: kept(manifest.themeFallbacks), zones })),
     );
-    for (const zone of Object.values(zones)) copy(`${bank}/${zone.image}`);
+    for (const zone of Object.values(zones)) {
+      copy(`${bank}/${zone.image}`);
+      if (zone.terrain) copy(`${bank}/${zone.terrain}`);
+    }
   }
   for (const [path, data] of want) {
     const dest = join(out, path);

@@ -1,6 +1,6 @@
-import { Container, Graphics, Sprite } from 'pixi.js';
+import { Container, Graphics, Sprite, TilingSprite } from 'pixi.js';
 import { isLandscape } from '../../core/app/display';
-import { textures } from '../../core/assets';
+import { textures, tryLoadTexture } from '../../core/assets';
 import { ensureCharacters } from '../../core/assets/build';
 import { CHARACTERS, textureName, type AnimName, type CharacterKey } from '../../core/assets/manifest';
 import { PixelText } from '../../core/render/text/pixelText';
@@ -49,6 +49,7 @@ export interface LaddersFrame {
  * end of the game's update.
  */
 export class LaddersView extends Container {
+  private readonly masonry = new TilingSprite({ visible: false });
   private readonly g = new Graphics();
   private readonly hero: Sprite;
   private readonly info = new PixelText('', { color: C.white, shadow: '#000000', align: 'center' }).setOrigin(0.5, 0);
@@ -66,7 +67,13 @@ export class LaddersView extends Container {
     void ensureCharacters([skin, 'varangian']);
     this.hero = new Sprite(textures.get(textureName(skin as 'zampano', 'walk', 'N', 0)));
     this.hero.anchor.set(0.5, 0.9);
-    this.addChild(this.g, this.hero, this.info);
+    this.addChild(this.masonry, this.g, this.hero, this.info);
+    void tryLoadTexture('minigame-art/zara-masonry.png').then((art) => {
+      if (!art || this.destroyed) return;
+      art.source.scaleMode = 'nearest';
+      this.masonry.texture = art;
+      this.masonry.visible = true;
+    });
     if (hard) {
       for (let k = 0; k < 2; k++) {
         const s = new Sprite(textures.get(textureName('varangian', 'idle', 'S', 0)));
@@ -93,39 +100,47 @@ export class LaddersView extends Container {
     const g = this.g;
     g.clear();
     const [wallBase, wallInk, wallLight] = s.wall.map(hex);
-    g.rect(0, 0, w, h).fill(wallInk!);
-    // Bricks scroll down as he climbs.
     const scroll = s.scroll ?? Math.max(0, s.rung - 6) * 22;
-    const off = scroll % 10;
-    const base = Math.floor(scroll / 10);
-    for (let row = -2; row < h / 10 + 2; row++) {
-      const y = Math.round(row * 10 + off);
-      const shift = ((row - base) & 1) * 10;
-      for (let x = -shift; x < w; x += 20) {
-        const tone = ((Math.floor(x / 20) * 7 + row - base) & 3) === 0 ? wallInk! : wallBase!;
-        g.rect(x, y, 19, 9).fill(tone);
-        g.rect(x + 1, y, 17, 1).fill(wallLight!);
-        g.rect(x, y + 1, 1, 7).fill(wallLight!);
-        if (((Math.floor(x / 20) + row - base) & 1) === 0) {
-          for (let k = 0; k < 3; k++) g.rect(x + 10 + k * 2, y + 5 - k, 3, 1).fill(wallInk!);
+    if (this.masonry.visible) {
+      this.masonry.setSize(w, h);
+      this.masonry.tilePosition.y = Math.round(scroll);
+    } else {
+      g.rect(0, 0, w, h).fill(wallInk!);
+      const off = scroll % 10;
+      for (let y = off - 10, row = Math.floor(scroll / 10); y < h; y += 10, row++) {
+        for (let x = -(row & 1) * 10; x < w; x += 20) {
+          g.rect(x, y, 19, 9).fill(wallBase!);
+          g.rect(x + 1, y, 17, 1).fill(wallLight!);
         }
       }
     }
     if (top > -10) {
       g.rect(0, top - 30, w, 26).fill(wallBase!);
       g.rect(0, top - 30, w, 2).fill(wallLight!);
+      g.rect(0, top - 16, w, 3).fill(wallInk!);
+      g.rect(0, top - 13, w, 1).fill(wallLight!);
       for (let x = 0; x < w; x += 24) {
         g.rect(x, top - 40, 14, 12).fill(wallBase!);
         g.rect(x + 1, top - 40, 12, 1).fill(wallLight!);
+        g.rect(x + 4, top - 37, 5, 8).fill(wallInk!);
+        g.rect(x + 5, top - 29, 4, 1).fill(wallLight!);
       }
     }
     for (let l = 0; l < 3; l++) {
       const x = s.laneX(l);
-      g.rect(x - 10, Math.max(top - 6, 0), 2, h).fill(0x5a3a1c);
-      g.rect(x + 8, Math.max(top - 6, 0), 2, h).fill(0x5a3a1c);
+      const start = Math.max(top - 6, 0);
+      for (const rail of [x - 11, x + 7]) {
+        g.rect(rail, start, 4, h - start).fill(0x3d292b);
+        g.rect(rail + 1, start, 2, h - start).fill(0xa67247);
+        g.rect(rail + 1, start, 1, h - start).fill(0xd0975c);
+      }
       for (let r = 0; r <= s.rungs; r++) {
         const y = s.rungY(r);
-        if (y > -5 && y < h + 5) g.rect(x - 10, y, 20, 2).fill(0x7a5430);
+        if (y < -5 || y > h + 5) continue;
+        g.rect(x - 10, y, 20, 4).fill(0x38252b);
+        g.rect(x - 9, y, 18, 2).fill(0xc08a53);
+        g.rect(x - 9, y, 2, 2).fill(0xead095);
+        g.rect(x + 7, y, 2, 2).fill(0xead095);
       }
     }
     // Sideways the warning shows in the foot of the band the wall comes down from under, under the
@@ -137,8 +152,17 @@ export class LaddersView extends Container {
         if (!sideways && Math.floor(f.warn * 10) % 2) g.rect(x - 6, 2, 12, LADDER_WARN_H).fill(0xff3030);
         continue;
       }
-      if (f.kind === 'stone') g.circle(x, f.y, 6).fill(0x9a9a9a).stroke({ width: 1, color: 0x3a3a3a });
-      else g.ellipse(x, f.y, 5, 9).fill(0x1a1410);
+      const y = Math.round(f.y);
+      if (f.kind === 'stone') {
+        g.poly([x - 5, y - 2, x - 2, y - 6, x + 4, y - 5, x + 6, y, x + 3, y + 5, x - 3, y + 5])
+          .fill(0xa39683).stroke({ width: 1, color: 0x3a2932 });
+        g.rect(x - 2, y - 4, 4, 2).fill(0xdfcca8);
+        g.rect(x, y + 2, 4, 2).fill(0x6a5560);
+      } else {
+        g.poly([x, y - 9, x + 2, y - 3, x + 5, y + 2, x + 3, y + 7, x - 3, y + 8, x - 5, y + 2])
+          .fill(0x20172a).stroke({ width: 1, color: 0x4c2933 });
+        g.rect(x - 3, y + 1, 2, 4).fill(0x985446);
+      }
     }
     this.hero.position.set(s.laneX(s.lane), heroY);
     // One walk cycle every four rungs, whatever the sheet's frame count.

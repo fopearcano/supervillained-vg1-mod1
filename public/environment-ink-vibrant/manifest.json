@@ -15009,7 +15009,8 @@
         "name": "Emerald park",
         "dominant": "emerald",
         "strategy": "dominant-plus-semantic-material-ramps"
-      }
+      },
+      "terrain": "ch01_greenzone-terrain.png"
     },
     "ch01_study": {
       "image": "ch01_study.png",
@@ -16681,7 +16682,8 @@
         "name": "Warm oak study",
         "dominant": "warm oak",
         "strategy": "dominant-plus-semantic-material-ramps"
-      }
+      },
+      "terrain": "ch01_study-terrain.png"
     },
     "ch02_jerusalem": {
       "image": "ch02_jerusalem.png",
@@ -18529,7 +18531,8 @@
         "name": "Pastel Jerusalem",
         "dominant": "lavender",
         "strategy": "dominant-plus-semantic-material-ramps"
-      }
+      },
+      "terrain": "ch02_jerusalem-terrain.png"
     },
     "ch02_darkwood": {
       "image": "ch02_darkwood.png",
@@ -20529,7 +20532,8 @@
         "name": "Violet and teal fair",
         "dominant": "violet",
         "strategy": "dominant-plus-semantic-material-ramps"
-      }
+      },
+      "terrain": "ch02_darkwood-terrain.png"
     },
     "ch02_road": {
       "image": "ch02_road.png",
@@ -22681,7 +22685,8 @@
         "name": "Plum departure road",
         "dominant": "plum",
         "strategy": "dominant-plus-semantic-material-ramps"
-      }
+      },
+      "terrain": "ch02_road-terrain.png"
     },
     "ch03_venice": {
       "image": "ch03_venice.png",
@@ -25409,7 +25414,8 @@
         "name": "Lagoon and terracotta",
         "dominant": "lagoon turquoise",
         "strategy": "dominant-plus-semantic-material-ramps"
-      }
+      },
+      "terrain": "ch03_venice-terrain.png"
     },
     "ch04_sea": {
       "image": "ch04_sea.png",
@@ -27177,7 +27183,8 @@
         "name": "Cobalt sea and warm deck",
         "dominant": "cobalt",
         "strategy": "dominant-plus-semantic-material-ramps"
-      }
+      },
+      "terrain": "ch04_sea-terrain.png"
     },
     "ch05_zara": {
       "image": "ch05_zara.png",
@@ -29281,7 +29288,8 @@
         "name": "Rust city and Adriatic blue",
         "dominant": "rust red",
         "strategy": "dominant-plus-semantic-material-ramps"
-      }
+      },
+      "terrain": "ch05_zara-terrain.png"
     },
     "ch06_winter": {
       "image": "ch06_winter.png",
@@ -31417,7 +31425,8 @@
         "name": "Ice, pine and ember",
         "dominant": "ice cyan",
         "strategy": "dominant-plus-semantic-material-ramps"
-      }
+      },
+      "terrain": "ch06_winter-terrain.png"
     },
     "ch06_island": {
       "image": "ch06_island.png",
@@ -33425,7 +33434,8 @@
         "name": "Aqua spring island",
         "dominant": "aqua",
         "strategy": "dominant-plus-semantic-material-ramps"
-      }
+      },
+      "terrain": "ch06_island-terrain.png"
     },
     "ch07_constantinople": {
       "image": "ch07_constantinople.png",
@@ -36409,7 +36419,8 @@
         "name": "Imperial gold and lapis",
         "dominant": "imperial gold",
         "strategy": "dominant-plus-semantic-material-ramps"
-      }
+      },
+      "terrain": "ch07_constantinople-terrain.png"
     },
     "ch07_palace": {
       "image": "ch07_palace.png",
@@ -38137,7 +38148,8 @@
         "name": "Gold, purple and marble",
         "dominant": "gold",
         "strategy": "dominant-plus-semantic-material-ramps"
-      }
+      },
+      "terrain": "ch07_palace-terrain.png"
     },
     "ch08_shattered": {
       "image": "ch08_shattered.png",
@@ -40601,7 +40613,8 @@
         "name": "Sage fracture",
         "dominant": "warm sage",
         "strategy": "dominant-plus-semantic-material-ramps"
-      }
+      },
+      "terrain": "ch08_shattered-terrain.png"
     },
     "ch08_study": {
       "image": "ch08_study.png",
@@ -42273,7 +42286,8 @@
         "name": "Sage and walnut return",
         "dominant": "sage",
         "strategy": "dominant-plus-semantic-material-ramps"
-      }
+      },
+      "terrain": "ch08_study-terrain.png"
     },
     "ch08_greenzone": {
       "image": "ch08_greenzone.png",
@@ -44393,7 +44407,8 @@
         "name": "Mature sage homecoming",
         "dominant": "mature sage",
         "strategy": "dominant-plus-semantic-material-ramps"
-      }
+      },
+      "terrain": "ch08_greenzone-terrain.png"
     }
   },
   "artDirection": {

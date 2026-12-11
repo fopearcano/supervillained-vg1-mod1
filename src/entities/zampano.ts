@@ -96,6 +96,7 @@ export class Zampano extends Entity {
   private analogIntent = false;
   /** Seconds at rest (for seated idle and sniffing). */
   private idleTime = 0;
+  private actionClip: AnimName | undefined;
   /** What the step last wrote to his body: its squash scale and its tremble offset (px). */
   private bodyScaleX = 1;
   private bodyScaleY = 1;
@@ -203,11 +204,12 @@ export class Zampano extends Entity {
     return !this.noRun && (this.steed !== null || this.energy.canRun);
   }
 
-  startAction(state: ZState, duration: number): void {
+  startAction(state: ZState, duration: number, clip?: AnimName): void {
     this.state = state;
     this.stateTime = 0;
     this.stateDuration = duration;
-    const anim = STATE_ANIM[state];
+    this.actionClip = clip && CHARACTERS[this.animator.key].anims[clip] ? clip : undefined;
+    const anim = this.actionClip ?? STATE_ANIM[state];
     if (anim) this.animator.play(anim, this.facing, true);
     if (state === 'fetch') {
       const g = dirToGridVector(this.facing);
@@ -250,7 +252,10 @@ export class Zampano extends Entity {
   updateMovement(dt: number, map: GameMap): void {
     this.stateTime += dt;
     if (this.invulnerable > 0) this.invulnerable -= dt;
-    if (this.state !== 'free' && this.stateTime >= this.stateDuration) this.state = 'free';
+    if (this.state !== 'free' && this.stateTime >= this.stateDuration) {
+      this.state = 'free';
+      this.actionClip = undefined;
+    }
 
     // Desired velocity
     let tx = 0;
@@ -331,15 +336,17 @@ export class Zampano extends Entity {
   private updateAnimation(dt: number): void {
     // The legs follow where he goes: pushed into a hedge he stands, sliding along it they slow down.
     const speed = this.strideSpeed;
-    const hasSeatedIdle = CHARACTERS[this.animator.key].anims.sit !== undefined;
+    const clips = CHARACTERS[this.animator.key].anims;
+    const hasSeatedIdle = clips.sit !== undefined;
     let anim: AnimName;
-    const stateAnim = STATE_ANIM[this.state];
+    const stateAnim = this.actionClip ?? STATE_ANIM[this.state];
     if (stateAnim && this.state !== 'free') {
       anim = stateAnim;
       // Eating/barking while walking keeps the legs moving.
-      if ((this.state === 'eat' || this.state === 'bark' || this.state === 'sniff') && speed > PLAYER.ACTION_LEGS_SPEED && this.stateTime > PLAYER.ACTION_LEGS_AFTER) anim = this.running ? 'run' : 'walk';
+      if (anim !== 'slash' && (this.state === 'eat' || this.state === 'bark' || this.state === 'sniff') && speed > PLAYER.ACTION_LEGS_SPEED && this.stateTime > PLAYER.ACTION_LEGS_AFTER) anim = this.running ? 'run' : 'walk';
     } else if (speed > PLAYER.WALK_SPEED * PLAYER.RUN_ANIM_RATIO) anim = 'run';
     else if (speed > PLAYER.MOVING_SPEED) anim = 'walk';
+    else if (this.guarding && clips.guard) anim = 'guard';
     // Standing still while out of breath (energy emptied): panting.
     else if (this.energy.exhausted) anim = 'tired';
     else {

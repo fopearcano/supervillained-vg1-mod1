@@ -2,6 +2,7 @@ import type { AtlasEntry } from '.';
 import type { Palette } from '../../systems/world/level';
 import { PixelBuffer } from './pixelBuffer';
 import { Ground } from '../../systems/world/tiles';
+import { terrainArtworkFrames } from './terrainArt';
 
 /** Visual-only tile choices; ground types, props and collision stay in LevelData. */
 export interface FloorDesign {
@@ -23,6 +24,7 @@ interface FrameDef {
 
 interface ZoneDef {
   image: string;
+  terrain?: string;
   frames: Record<string, FrameDef>;
   palette?: Partial<Palette>;
 }
@@ -53,6 +55,7 @@ interface BankState {
   /** Which bank (also tags its warnings: each bank reports its own problems). */
   readonly name: ArtBank;
   readonly framesByZone: Map<string, Map<string, DeliveredFrame>>;
+  readonly terrainByZone: Map<string, AtlasEntry[]>;
   readonly palettesByZone: Map<string, Partial<Palette>>;
   readonly floorDesigns: Map<string, FloorDesign>;
   chapterThemes: Record<string, Record<string, string>>;
@@ -71,7 +74,7 @@ const warnings: string[] = [];
 function bankState(which: ArtBank): BankState {
   let b = banks.get(which);
   if (!b) {
-    b = { name: which, framesByZone: new Map(), palettesByZone: new Map(), floorDesigns: new Map(), chapterThemes: {}, themeFallbacks: {} };
+    b = { name: which, framesByZone: new Map(), terrainByZone: new Map(), palettesByZone: new Map(), floorDesigns: new Map(), chapterThemes: {}, themeFallbacks: {} };
     banks.set(which, b);
   }
   return b;
@@ -80,6 +83,14 @@ function bankState(which: ArtBank): BankState {
 /** The bank in use: also part of the level texture cache key (core/assets/build.ts). */
 export function environmentArtBank(): ArtBank {
   return active;
+}
+
+export function hasEnvironmentArt(id: string | undefined): id is string {
+  return id !== undefined && bankState(active).framesByZone.has(id);
+}
+
+export function environmentTerrain(palette: Palette): AtlasEntry[] {
+  return palette.environment ? bankState(active).terrainByZone.get(palette.environment) ?? [] : [];
 }
 
 /**
@@ -221,10 +232,10 @@ export function paletteForChapter(chapter: number, theme: string, fallback: Pale
   return clonePalette({ ...fallback, ...(bank.palettesByZone.get(id) ?? {}), environment: id });
 }
 
-async function decodeZone(id: string, def: ZoneDef, manifestUrl: URL, bank: BankState): Promise<void> {
+async function decodeFrames(file: string, frames: Iterable<[string, FrameDef]>, manifestUrl: URL): Promise<Map<string, DeliveredFrame>> {
   const image = new Image();
   image.decoding = 'async';
-  image.src = new URL(def.image, manifestUrl).href;
+  image.src = new URL(file, manifestUrl).href;
   await image.decode();
   const canvas = document.createElement('canvas');
   canvas.width = image.naturalWidth;
@@ -235,17 +246,27 @@ async function decodeZone(id: string, def: ZoneDef, manifestUrl: URL, bank: Bank
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(image, 0, 0);
     const decoded = new Map<string, DeliveredFrame>();
-    for (const [name, frame] of Object.entries(def.frames)) {
-      if (frame.x + frame.w > canvas.width || frame.y + frame.h > canvas.height) throw new Error(`frame '${name}' exceeds ${def.image}`);
+    for (const [name, frame] of frames) {
+      if (frame.x + frame.w > canvas.width || frame.y + frame.h > canvas.height) throw new Error(`frame '${name}' exceeds ${file}`);
       const rgba = ctx.getImageData(frame.x, frame.y, frame.w, frame.h);
       const buffer = new PixelBuffer(frame.w, frame.h);
       new Uint8ClampedArray(buffer.data.buffer).set(rgba.data);
       decoded.set(name, { ...frame, image: buffer });
     }
-    bank.framesByZone.set(id, decoded);
+    return decoded;
   } finally {
     canvas.width = 0;
     canvas.height = 0;
+  }
+}
+
+async function decodeTerrain(id: string, file: string, manifestUrl: URL, bank: BankState): Promise<void> {
+  try {
+    if (typeof file !== 'string' || !/^[a-zA-Z0-9][a-zA-Z0-9_.-]*\.png$/.test(file)) throw new Error('invalid terrain image');
+    const frames = await decodeFrames(file, Object.entries(terrainArtworkFrames), manifestUrl);
+    bank.terrainByZone.set(id, [...frames].map(([name, { image, anchorX, anchorY }]) => ({ name, image, anchorX, anchorY })));
+  } catch (error) {
+    warnOnce(`${bank.name}:terrain:${id}`, `${bank.name} art, ${id}: ${String(error)}; using its base environment art`);
   }
 }
 
@@ -275,8 +296,10 @@ async function loadBank(which: ArtBank, bank: BankState): Promise<void> {
     readFloorDesigns(manifest.floorDesigns, manifest, bank);
     for (const [id, zone] of Object.entries(manifest.zones)) bank.palettesByZone.set(id, zone.palette ?? {});
     await Promise.all(Object.entries(manifest.zones).map(async ([id, zone]) => {
-      try { await decodeZone(id, zone, url, bank); }
+      const terrain = zone.terrain === undefined ? undefined : decodeTerrain(id, zone.terrain, url, bank);
+      try { bank.framesByZone.set(id, await decodeFrames(zone.image, Object.entries(zone.frames), url)); }
       catch (error) { warnOnce(`${which}:load:${id}`, `${which} art, ${id}: ${String(error)}; using generated art for this zone`); }
+      await terrain;
     }));
     console.info(`[environment-ink] ${which} art: loaded ${bank.framesByZone.size}/${Object.keys(manifest.zones).length} delivered zones`);
   } catch (error) {
