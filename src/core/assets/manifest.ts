@@ -424,7 +424,8 @@ export const SPRITES = {
   /**
    * The story HUD's meter icons, drawn in code (the `tear`, `mask` and `halo` cases of
    * placeholders/storyArt.ts): bright, in their bars' colours, over any ground. The three keys above
-   * are the delivered world props, a quieter ink (the walk's tear, the rhythm game, the Book).
+   * are the delivered world props, a quieter ink: `tear` is the walk's pickup, the rhythm game's and
+   * the Book's; `mask` and `halo` are delivered and loaded but shown nowhere now.
    */
   hudTear: { key: 'hudTear', w: 5, h: 7, anchorX: 2, anchorY: 3, variants: 1 },
   hudMask: { key: 'hudMask', w: 9, h: 7, anchorX: 4, anchorY: 3, variants: 1 },
