@@ -563,8 +563,9 @@ below).
 
 ## Two art banks
 
-\`tilesets/\` is the game's art (OPTIONS > ART: CURRENT). \`tilesets-vibrant/\` is the vibrant bank on
-trial (OPTIONS > ART: NEW), with the same tiles in the same order. To see the maps in the vibrant
+\`tilesets/\` is the current bank (OPTIONS > ART: CURRENT). \`tilesets-vibrant/\` is the vibrant bank
+(OPTIONS > ART: NEW), the one a new player sees, with the same tiles in the same order: a tile means
+the same in both, and the floor art you paint is used by both. To see the maps in the vibrant
 art: close Tiled, rename \`tilesets\` to \`tilesets-current\` and \`tilesets-vibrant\` to \`tilesets\`.
 Rename them back before sending the folder (if you forget, the import still reads each tileset as
 the bank it says it is).
