@@ -115,8 +115,8 @@ the mini-game controllers and `ButtonPicker` are plain classes holding a `root`.
   continue / confirm / pick (Space, Enter, J, X, taps aside). `Input.buttons`' order is the hit order.
 - `core/state/` — `storage.ts` (guarded localStorage), `settings.ts` (sound, the `music` and `sounds`
   levels, text speed, `difficulty`: OPTIONS > DIFFICULTY, the story's, KNIGHT by default
-  (`game.difficulty` is this visit's: `?difficulty=` or the saved one), lives, `controls`, `newArt`: OPTIONS > ART, a temporary test option for the
-  environment art bank, `world`: OPTIONS > WORLD, flat / curved / globe, a trial, `landscape`:
+  (`game.difficulty` is this visit's: `?difficulty=` or the saved one), lives, `controls`, `newArt`: OPTIONS > ART, the environment art bank,
+  VIBRANT unless the player chose CURRENT, `world`: OPTIONS > WORLD, flat / curved / globe, a trial, `landscape`:
   OPTIONS > LANDSCAPE, on by default: a touch screen held sideways lays the game out sideways), `records.ts` (Green Zone bests, coins), `campaignSave.ts` (the campaign in
   localStorage, `migrateV1`, `migrateV2`, attempts).
 - `core/scene/` — `scene.ts` (the scene stack; a scene's optional `back()` is what the Android Back
@@ -133,17 +133,20 @@ the mini-game controllers and `ButtonPicker` are plain classes holding a `root`.
   `nativeCast.ts` (the twelve 120 px men, packed atlases `public/sprites/cast/<key>.json` + `.png` made by
   `scripts/pack_cast_atlas.py`, `CharacterDef.atlas`; the blind Doge's 40 px sheets),
   `environment.ts` (the Color Ink environment atlases in `public/environment-ink/`, procedural
-  fallback; the vibrant bank `public/environment-ink-vibrant/` on trial, switched by OPTIONS > ART),
+  fallback; the vibrant bank `public/environment-ink-vibrant/`, the default, switched by OPTIONS > ART),
+  `terrainArt.ts` (each zone's terrain atlas, `<zone>-terrain.png`: material floors for ground
+  with no floor design, shore / quay / masonry / woodland edges, local details and the backdrop;
+  drawn on the apron too, from the ground drawn around a tile),
   `environmentLandmarks.ts` (palette-aware, non-solid two-piece exit thresholds),
   `placeholders/` (procedural pixel art), `pixelBuffer.ts` (their rasteriser), `titleArt.ts` /
   `titleAnim.ts` (the title portrait: the animated GIF decoded with `ImageDecoder`), `fonts/`.
 - `core/stage/` — `world.ts` (the shared isometric stage: map + renderer + layers (`groundLayer`:
   tiles and decals; `standLayer`; `objectLayer`; `fxLayer`) + camera + entities, used by the Green Zone and by
-  story stages), `worldCurve.ts` (OPTIONS > WORLD: bends the ground layer with the `CurveFilter`,
+  story stages; the zone's parallax backdrop behind them), `worldCurve.ts` (OPTIONS > WORLD: bends the ground layer with the `CurveFilter`,
   moves the upright things and the effects (`CurvedGround.dropAt`) down with it, stands the
   ground's upright sprites (`Standing`: the flames) in `standLayer`; drawing only,
   the game stays flat; WebGL only), `mapRenderer.ts` (chunked ground sprites +
-  pollution overlays; `cover(view)`: the ground beyond the map, the apron), `camera.ts` (the view is rounded relative to the character it follows).
+  the zone's terrain details + pollution overlays; `cover(view)`: the ground beyond the map, the apron), `camera.ts` (the view is rounded relative to the character it follows).
 - `core/math/` — `projection.ts` (grid↔screen, 8 directions), `depth.ts` (painter's sort,
   occlusion), `curve.ts` (the curved world's dome and its inverse, pure). `core/util/` — `rng.ts`, `emitter.ts` (typed events), `color.ts`.
 - `core/flow/` — `walkFlow.ts` (`WalkFlow`: the walk and its screens, shared by both entries: the

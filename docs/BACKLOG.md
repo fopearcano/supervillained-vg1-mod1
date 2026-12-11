@@ -114,16 +114,19 @@ already wears his own.
 
 1. **OPTIONS > ART is a temporary testing option**: the owner chooses between the current
    environment art and the vibrant recolour (`DECISIONS.md`, "Vibrant environment art on
-   trial"), on a device. Then: the chosen bank becomes `public/environment-ink/` (the other moves
+   trial"), on a device. Since the Vibrant art and 8 directions pack, VIBRANT (NEW) is what fresh
+   settings start with, and both banks carry the pack's terrain art; CURRENT stays one press
+   away. Once the owner settles it: the chosen bank becomes `public/environment-ink/` (the other moves
    to `art-archive/`), the ART row, `Settings.newArt`, `?art=`, `SV_ART` and the second bank in
    `environment.ts` go, and `docs/screens/environments/` keeps one set. A saved `newArt` is then
    simply ignored (`loadSettings` keeps only known fields), so no migration is needed.
-2. **Watson's art, for a later delivery**: his sheets (plain and armoured) draw four views, the
-   diagonal rows reusing the side profiles, where the other dogs have eight; and armoured Watson's
-   clips are not drawn at one scale (walk 27 px tall against plain Watson's 25, idle 22 against
+2. **Watson's art**: his four diagonal views are drawn now (the Vibrant art and 8 directions
+   pack; before, the diagonal rows reused the side profiles). Still to check on a device: the pack
+   kept his delivered straight and side frames, and armoured Watson's clips were not drawn at one
+   scale (walk 27 px tall against plain Watson's 25, idle 22 against
    26, run, sniff, eat, fetch, bark and sit likewise 10-15 % smaller), so he would grow when he
    starts walking. Visible now that he wears it in the dream (4.1, 4.2, 7.4: he follows Zampanò
-   in 4.1 and 7.4); the next delivery should draw every armoured clip at plain Watson's scale. `tests/castAnimations.test.ts` records the four views.
+   in 4.1 and 7.4); the next delivery should draw every armoured clip at plain Watson's scale.
 3. **The Green Zone ambush needs playing by a person**: its numbers were set by eye and checked
    by scripts, not by play. Timings in `AMBUSH` (`config/greenZone.ts`: how often the voices come, the
    fright's length, six poop piles, the grace before Bagnaskiz comes back, where they rush in

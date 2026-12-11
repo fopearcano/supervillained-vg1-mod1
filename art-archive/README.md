@@ -1,6 +1,6 @@
 # Art archive
 
-Character art the game no longer ships: it only uses the latest delivery (see `ASSETS.md`).
+Art the game no longer ships: it only uses the latest delivery (see `ASSETS.md`).
 Kept here for reference, outside `public/`, so it is not bundled.
 
 - `sprites-old/` — the original procedural art (drawn by `src/assets/placeholders/`), frozen as
@@ -17,7 +17,9 @@ Kept here for reference, outside `public/`, so it is not bundled.
 - `directions-before-8way/` — the four-view sheets of plain and armoured Zampanò and Sbrimbrulòn
   (`zampano`, `zampanoKnight`, `sbrimbrulon`, `sbrimbrulonKnight`, each with its `-tired.png`),
   whose NE/SE rows repeated E and NW/SW repeated W; replaced by the 8-directions update, which
-  keeps their N, E, S and W frames pixel for pixel.
+  keeps their N, E, S and W frames pixel for pixel. Watson's four-view sheets (`watson`,
+  `watsonKnight`, each with its `-tired.png`) joined them when the Vibrant art and 8 directions
+  pack (`zips/Supervillained_Mod1_Vibrant_Art_and_8_Directions.zip`) drew his four diagonals.
 - `sprites-update-1-cast/` — update 1's Bagnaskiz (`bagnaskiz.png`, 5 animations, four views),
   Jack, Watson and Confusione, replaced by the Bagnaskiz 8-directions delivery and the pixel cast.
 - `pixel-cast-replaced/` — the pixel cast's Jack, Watson, Santina and Confusione (160 × 1600:
@@ -30,5 +32,9 @@ Kept here for reference, outside `public/`, so it is not bundled.
   animations (the `*_Native_120px_Animations*.zip` in `zips/`, packed into
   `public/sprites/cast/`), and its Doge (`doge.png`), replaced by the Blind Doge's 40 px
   animations (`Blind_Doge_Dandolo_Native_40px_Animations.zip`, `public/sprites/blind-doge/`).
+- `environment-gates-before-vibrant-pack/` — both environment banks' 15 zone atlases
+  (`environment-ink/`, `environment-ink-vibrant/`) as they were before the Vibrant art and 8
+  directions pack repainted their city gate and garden wicket frames (the rest of each atlas is
+  unchanged; the pack's terrain atlases, `*-terrain.png`, are new and replace nothing).
 - `branding/` — `app-icon.png`, the first 1024 × 1024 app icon (the blue shape on white),
   replaced by the owner's purple logo (`branding/app-icon-source.png`, see `ASSETS.md`).

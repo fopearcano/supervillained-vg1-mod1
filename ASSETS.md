@@ -231,8 +231,9 @@ it) shows the idle frames for it. `tests/sprites.test.ts` checks every sheet's s
 manifest. **The next update**: move the files it replaces into `art-archive/`, put the new ones in
 `public/sprites/`, update `sheet`/`animSheets`.
 
-Legacy roles without a delivered sheet and the Green Zone `cat` remain procedural
-(`src/core/assets/placeholders/`). The dedicated pixel cast and all Bagnaskiz masks now load their PNGs.
+The Green Zone `cat` and the sixteen supporting roles load `sprites/supporting-cast/` (above); the
+roles still without a sheet remain procedural (`src/core/assets/placeholders/`), as do the pieces
+of the knight's kit. The dedicated pixel cast and all Bagnaskiz masks now load their PNGs.
 
 ### Color Ink environments
 
