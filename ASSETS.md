@@ -367,11 +367,11 @@ icons. Story props: `column`, `desk`, `shelf`, `house`, `tent`, `galley`, `rock`
 purple bed, `dogBed.png`, 40 × 24, anchor (20, 16); the code-drawn fallback in
 `placeholders/storyArt.ts` has the same size and colours. It took the place of the `rag` of the old
 1.5. It is **purple**: the dream makes it the purple cushion of Niketas's courtyard, 7.4 and 8.1). The
-errands' things to gather (`content/campaign/chapters/errand.ts`), code-drawn placeholders to
-replace with delivered art: `loaf` (13 × 8) and `waterskin` (11 × 11) on the road and in the camp,
+errands' things to gather (`content/campaign/chapters/errand.ts`), delivered strips now (the
+world props below; their code-drawn fallbacks keep the sizes): `loaf` (13 × 8) and `waterskin` (11 × 11) on the road and in the camp,
 `biscuit` (ship's biscuit, 10 × 7) and `rope` (a coil, 14 × 8) at sea, `clothCross` (a red cloth
 cross, 11 × 11) and `bolt` (a crossbow bolt, 14 × 6) at Zara, `firewood` (a tied bundle, 16 × 9) in
-the winter camp, `sack` (a looter's tied sack, 12 × 12) in the burned quarter (7.9: over a runner's
+the winter camp, `biscuitSack` (13 × 11, the sack of biscuit some scenes ask for), `sack` (a looter's tied sack, 12 × 12) in the burned quarter (7.9: over a runner's
 head, lying in the street, heaped at the pile and the posts; `story/walk/sackRace.ts`); anchored at
 their foot, one variant each, palette-independent like the other
 story items. They bob over the ground like tokens (easier to spot on the big errand stages). The
@@ -386,15 +386,33 @@ they lie still and unseen until he is near (`HiddenItem`), with a glint. Story p
 an anchor and a number of `variants`. To replace one, add
 `file: 'sprites/tree.png'` — a horizontal strip with the variants side by side.
 
+**World props** (the Vibrant art and 8 directions pack,
+`zips/Supervillained_Mod1_Vibrant_Art_and_8_Directions.zip`): `public/sprites/world-props/`, one
+strip per key at the manifest's size, palette-independent (`tests/worldPropArt.test.ts`): the
+Green Zone's `treat`, `ball`, `poop` and `coin`; the story's `fortune`, `falcon`, `stag`,
+`shard`, `relic`, `bowl`, `banner`, `flame` (three frames), `bee`, `tear`, `sword`, `shieldItem`,
+`belt`, `lamp`, `horse` (`transport-horses.png`, three) and `steed` (`war-horses.png`, the 25
+frames below), the errands' things above, `sandBucket` (`sand-bucket.png`) and `bigHelm`
+(`great-helm.png`). `scripts/draw_world_art.py` made them. The strips for `mask` and `halo` are
+delivered too, but the story HUD's three meter icons are `hudTear`, `hudMask` and `hudHalo`:
+drawn in code (the `tear`, `mask` and `halo` cases of `placeholders/storyArt.ts`), bright and in
+their bars' colours, as in the pack's own previews, over any ground; the delivered `tear` stays the
+walk's pickup, the rhythm game's and the Book's. The knight's kit has no delivered art.
+
 The siege of Constantinople (7.3, 7.7) adds two code-drawn pieces. `steed` (48 × 40, anchor
 (24, 38), 25 variants) is the war horse of the charge, ridden by Zampanò and the battalions
-(`entities/steed.ts`; drawn in `placeholders/steedArt.ts`): five housings (who rides it) times
-five frames (stand, then four of the canter), seen from the side and mirrored for the left. A
-delivered strip replaces it as any other sprite (`file:`), in that variant order. The flying
-bridge (7.7, `ui/minigames/bridgeView.ts`) is drawn with Graphics each frame, like the other
-mini-game views: the tower in the stage's wall palette, the ship, the bridge and its ropes, the
-axe-man, and the crowned Bagnaskiz's half-size portrait on his hillock (his `bagnaskizEmperor`
-art); it has no sprite of its own to replace.
+(`entities/steed.ts`): five housings (who rides it) times five frames (stand, then four of the
+canter), seen from the side and mirrored for the left; the delivered `war-horses.png` in that
+variant order (the code-drawn fallback is `placeholders/steedArt.ts`). The flying bridge (7.7,
+`ui/minigames/bridgeView.ts`) is drawn with Graphics each frame, like the other mini-game views:
+the tower in the stage's wall palette, the ship, the bridge and its ropes, the axe-man, and the
+crowned Bagnaskiz's half-size portrait on his hillock (his `bagnaskizEmperor` art).
+
+**Mini-game layers** (the same pack), `public/minigame-art/`, loaded when their mini-game starts
+(`tryLoadTexture`; the drawn scene stays if one is missing): `flying-bridge-dawn.png` (2172 × 724,
+the dawn sky and the far shore behind the tower, 7.7), `golden-horn.png` (360 × 120) and
+`golden-horn-skiff.png` (104 × 24) for 7.1's rowing tug, `breach.png` (360 × 120, the rubble
+ledge of 7.7's tug) and `zara-masonry.png` (96 × 48, the wall the ladders game scrolls over).
 
 `exitLandmark` is the palette-aware threshold family for physical exits. It covers the park, ivy lane,
 gangplank, campaign entrance, scorched courtyard, palace, breach, shattered dream, Zara storehouse,
@@ -403,8 +421,9 @@ front pieces in a 72 × 68 frame with a (36, 60) anchor. The central passage is 
 sorts between the pieces. `environmentLandmarks.ts` draws the threshold with the active chapter palette.
 `scripts/export_gate_art.py` exports the transparent frames, including city gates and garden wickets.
 
-What Zampanò wears on his head (story/headGear.ts; procedural placeholders in
-`src/core/assets/placeholders/headGear.ts`, one variant each, palette-independent):
+What Zampanò wears on his head (story/headGear.ts; the delivered world props `sand-bucket.png` and
+`great-helm.png`, the code-drawn fallbacks in `src/core/assets/placeholders/headGear.ts`; one variant
+each, palette-independent):
 
 | key | size (px) | anchor (px) | what it is |
 |-----|----------:|------------:|------------|

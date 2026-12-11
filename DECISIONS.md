@@ -3213,3 +3213,57 @@ structure. `docs/STORY.md`, Systems, says what a player meets; here is how and w
   Foraging line. The playtest, save and story pixel locks change with it, and `gz-snap` and
   `gz-supervillained` by a pixel or two at a sprite's edge (the boot atlas gained the kit pieces):
   re-recorded, `docs/baselines/README.md`.
+
+## The Vibrant art and 8 directions pack (the owner)
+
+The owner delivered `zips/Supervillained_Mod1_Vibrant_Art_and_8_Directions.zip` on the default
+branch (merged in from there, as delivered) and asked for it in the game. What the pack holds is in
+its own `START_HERE.md` and `ART_AUDIT.md` (inside the zip) and in ASSETS.md: the terrain atlases of
+fifteen zones in both banks, the gate and wicket frames repainted in their zone atlases, the eleven
+exit looks drawn by `environmentLandmarks.ts`, thirty-three world-prop strips, Watson's four
+diagonals in both costumes, the Green Zone cat and sixteen supporting roles
+(`sprites/supporting-cast/`), the armoured costumes' eight-direction slash and guard, and painted
+layers for four mini-games (`public/minigame-art/`).
+
+- **Merged by hand, not installed.** The pack was made against 47164cc and its installer refuses
+  any file that has changed since; this branch had moved on (the enlarged maps and their apron,
+  the fixes, the treats and the kit). Each of its 172 files was compared with 47164cc and with this
+  branch: 99 are new and 62 were unchanged here, written as delivered; 11 changed on both sides and
+  were merged three-way against 47164cc (`git merge-file`). The installer itself was not run.
+- **The two environment manifests** were merged as data: this branch's floor designs (the enlarged
+  maps') kept, the pack's `terrain` key added to each zone in its order. The classic manifest keeps
+  its CRLF line ends (the pack rewrote the whole file with LF; nothing else in it changed).
+- **The terrain beyond the map.** The pack draws a zone's material floors, its shore, quay, masonry
+  and woodland edges and its details from the ground of the map; this branch draws ground beyond
+  the map's edge (the apron, `systems/world/apron.ts`). The terrain rules
+  (`core/assets/terrainArt.ts`) now take the ground to read as an argument (`GroundLookup`, by
+  default the map's), and `MapRenderer` gives them the map's ground inside the map and the apron's
+  outside: an edge is drawn where it really is (no shore along the map's edge where the apron's
+  water goes on), and the apron's tiles get the same materials and edges. The zone's backdrop
+  (`TERRAIN_BACKDROP`) stays behind everything and shows only where neither draws ground: the
+  holes of the shattered dream.
+- **Vibrant by default** (the pack's choice, kept): a fresh install starts on VIBRANT; OPTIONS > ART
+  still switches to CURRENT, and a player whose settings were saved before keeps the bank they had
+  (the settings are saved whole, so an old save holds `newArt: false`).
+- **Kept from this branch.** The knight's kit pieces stay drawn in code (the pack has none); the
+  looters' sack now uses the pack's strip (`sprites/world-props/looters-sack.png`) with the kit's
+  entries after it in the manifest.
+- **The story HUD keeps its own meter icons.** The pack drew `tear`, `mask` and `halo` as world
+  props in its quieter ink, and the HUD used those keys: its three icons turned small and muted
+  (a purple mask beside the red bar, a hollow ring that vanished on sand and masonry), unlike the
+  pack's own previews, which show the bright HUD icons. The HUD now has keys of its own, drawn in
+  code as before (`hudTear`, `hudMask`, `hudHalo`); the delivered `tear` is still the walk's
+  pickup, the rhythm game's and the Book's.
+- **A regional accent only on its own kind of floor.** The pack's accents (`terrainAccent_*`:
+  flowers on the lawn, plank scratches in the study, ripples on sand, drifts on snow, cracks on
+  paving, the palace's inlay) were placed by the logical ground alone, so where a floor design
+  paints that ground as something else they lay on the wrong thing: scratches on the study's rug
+  (the script markers under it are boards), flowers on cobbles, drifts on mud, cracks on sand. Each
+  floor material now has a kind of surface (`SURFACE` in `terrainArt.ts`: meadow, soil, paving,
+  wood, sand, snow, rug), and a tile whose floor-design frame is of another kind than the zone's
+  own material for that ground gets no accent (`terrainSurfaceFrame`'s `floorFrame`; tiles with no
+  design, the apron's among them, are as the pack placed them). Found by the visual review of every
+  capture against the pre-merge ones and the pack's previews, with `tests/terrainArt.test.ts`.
+- **Replaced art archived**: the thirty zone atlases as they were before the gate frames were
+  repainted (`art-archive/environment-gates-before-vibrant-pack/`) and Watson's four-direction
+  sheets (`art-archive/directions-before-8way/`).

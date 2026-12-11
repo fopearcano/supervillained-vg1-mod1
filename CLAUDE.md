@@ -135,7 +135,7 @@ the mini-game controllers and `ButtonPicker` are plain classes holding a `root`.
   `environment.ts` (the Color Ink environment atlases in `public/environment-ink/`, procedural
   fallback; the vibrant bank `public/environment-ink-vibrant/`, the default, switched by OPTIONS > ART),
   `terrainArt.ts` (each zone's terrain atlas, `<zone>-terrain.png`: material floors for ground
-  with no floor design, shore / quay / masonry / woodland edges, local details and the backdrop;
+  with no floor design, shore / quay / masonry / woodland edges, local details (only on their own kind of floor) and the backdrop;
   drawn on the apron too, from the ground drawn around a tile),
   `environmentLandmarks.ts` (palette-aware, non-solid two-piece exit thresholds),
   `placeholders/` (procedural pixel art), `pixelBuffer.ts` (their rasteriser), `titleArt.ts` /
