@@ -146,7 +146,9 @@ export class MapRenderer {
   private addTerrain(container: Container, sprite: Sprite, i: number, j: number): void {
     if (!this.terrain) return;
     const names = terrainEdgeFrames(this.map, i, j, this.groundAround);
-    const surface = terrainSurfaceFrame(this.map, i, j, this.environment, this.groundAround);
+    // The floor design's frame drawn here (as tileSprite draws it): a detail only on its own kind of floor.
+    const designed = this.map.inBounds(i, j) ? floorFrameForGround(this.floorDesign, this.map.index(i, j), this.map.groundAt(i, j)) : undefined;
+    const surface = terrainSurfaceFrame(this.map, i, j, this.environment, this.groundAround, designed && textures.has(designed) ? designed : undefined);
     if (surface) names.push(surface);
     for (const name of names) {
       const detail = new Sprite(textures.get(name));

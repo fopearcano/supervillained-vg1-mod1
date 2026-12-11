@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { animationDuration, animationFrame } from '../src/core/assets/animationTiming';
-import { ARMOURED_SKINS, CHARACTERS, COMBAT_ANIMS, PLUNDER_KEYS, RUN_ICON, SHEET_DIRS, SPRITES, type AnimName, type CharacterDef } from '../src/core/assets/manifest';
+import { ARMOURED_SKINS, CHARACTERS, COMBAT_ANIMS, PLUNDER_KEYS, RUN_ICON, SHEET_DIRS, SPRITES, type AnimName, type CharacterDef, type SpriteDef } from '../src/core/assets/manifest';
 import { HUMAN_CAST_KEYS } from '../src/core/assets/nativeCast';
 import { decodePng, lowestRow, visibleCell } from './pngPixels';
 
@@ -152,3 +152,12 @@ function expectDistinct(def: CharacterDef, sheet: ReturnType<typeof decodePng>, 
   });
   expect(new Set(views).size, `${def.key} ${anim} frame ${frame}`).toBe(SHEET_DIRS.length);
 }
+
+describe('the story HUD meter icons', () => {
+  it('are drawn in code, apart from the delivered world props of the same things', () => {
+    for (const key of ['hudTear', 'hudMask', 'hudHalo'] as const) expect((SPRITES[key] as SpriteDef).file, key).toBeUndefined();
+    expect([SPRITES.hudTear.w, SPRITES.hudTear.h]).toEqual([SPRITES.tear.w, SPRITES.tear.h]);
+    expect([SPRITES.hudMask.w, SPRITES.hudMask.h]).toEqual([SPRITES.mask.w, SPRITES.mask.h]);
+    expect([SPRITES.hudHalo.w, SPRITES.hudHalo.h]).toEqual([SPRITES.halo.w, SPRITES.halo.h]);
+  });
+});

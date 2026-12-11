@@ -421,6 +421,14 @@ export const SPRITES = {
   tear: { key: 'tear', w: 5, h: 7, anchorX: 2, anchorY: 3, variants: 1, file: 'sprites/world-props/tear.png' },
   mask: { key: 'mask', w: 9, h: 7, anchorX: 4, anchorY: 3, variants: 1, file: 'sprites/world-props/mask.png' },
   halo: { key: 'halo', w: 9, h: 7, anchorX: 4, anchorY: 3, variants: 1, file: 'sprites/world-props/halo.png' },
+  /**
+   * The story HUD's meter icons, drawn in code (the `tear`, `mask` and `halo` cases of
+   * placeholders/storyArt.ts): bright, in their bars' colours, over any ground. The three keys above
+   * are the delivered world props, a quieter ink (the walk's tear, the rhythm game, the Book).
+   */
+  hudTear: { key: 'hudTear', w: 5, h: 7, anchorX: 2, anchorY: 3, variants: 1 },
+  hudMask: { key: 'hudMask', w: 9, h: 7, anchorX: 4, anchorY: 3, variants: 1 },
+  hudHalo: { key: 'hudHalo', w: 9, h: 7, anchorX: 4, anchorY: 3, variants: 1 },
   // Things to pick up or tend in the story walks (code-drawn): the arms of 2.3, the horses of 4.2,
   // the lamp of 7.5 and 7.9. His purple dog bed under the desk (1.5, 8.2) is the owner's art.
   dogBed: { key: 'dogBed', w: 40, h: 24, anchorX: 20, anchorY: 16, variants: 1, file: 'sprites/dogBed.png' },

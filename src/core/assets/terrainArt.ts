@@ -42,41 +42,55 @@ export function materialFloorFrame(
 ): string | undefined {
   if (!zone) return undefined;
   const ground = groundAt(x, y);
-  let material: string;
-  switch (ground) {
-    case Ground.Grass:
-      // Keep native wildflowers while giving the lawn distinct seed and clover patches.
-      if (hash2(Math.floor(x / 4), Math.floor(y / 4), 646) > 0.6 || hash2(x, y, 1) < 0.1) return undefined;
-      material = 'meadow';
-      break;
-    case Ground.Path:
-      if (!ADJACENT.every(([dx, dy]) => groundAt(x + dx, y + dy) === Ground.Path)) return undefined;
-      material = zone === 'ch08_shattered' ? 'marble' : zone === 'ch02_road' || zone === 'ch02_darkwood' ? 'earth' : 'gravel';
-      break;
-    case Ground.Floor:
-      material = zone === 'ch04_sea' ? 'deck' : 'planks';
-      break;
-    case Ground.Stone:
-      material = STONE[zone] ?? 'cobble';
-      break;
-    case Ground.Sand:
-      material = 'sand';
-      break;
-    case Ground.Snow:
-      material = 'snow';
-      break;
-    case Ground.Dock:
-      material = 'quay';
-      break;
-    case Ground.Carpet:
-      material = 'rug';
-      break;
-    default:
-      return undefined;
-  }
+  // Keep native wildflowers while giving the lawn distinct seed and clover patches.
+  if (ground === Ground.Grass && (hash2(Math.floor(x / 4), Math.floor(y / 4), 646) > 0.6 || hash2(x, y, 1) < 0.1)) return undefined;
+  if (ground === Ground.Path && !ADJACENT.every(([dx, dy]) => groundAt(x + dx, y + dy) === Ground.Path)) return undefined;
+  const material = zoneMaterial(ground, zone);
+  if (!material) return undefined;
   const variant = Math.floor(hash2(x, y, 649) * 4);
   return `floorArt_${material}_${variant}_0`;
 }
+
+/** The floor material a zone gives a ground (materialFloorFrame's, before its exceptions). */
+function zoneMaterial(ground: GroundType, zone: string): string | undefined {
+  switch (ground) {
+    case Ground.Grass:
+      return 'meadow';
+    case Ground.Path:
+      return zone === 'ch08_shattered' ? 'marble' : zone === 'ch02_road' || zone === 'ch02_darkwood' ? 'earth' : 'gravel';
+    case Ground.Floor:
+      return zone === 'ch04_sea' ? 'deck' : 'planks';
+    case Ground.Stone:
+      return STONE[zone] ?? 'cobble';
+    case Ground.Sand:
+      return 'sand';
+    case Ground.Snow:
+      return 'snow';
+    case Ground.Dock:
+      return 'quay';
+    case Ground.Carpet:
+      return 'rug';
+    default:
+      return undefined;
+  }
+}
+
+/**
+ * The kind of surface each floor material is. A zone's accents are drawn for its own material of
+ * the accent ground (plank scratches for the study's boards, flowers for the meadow, drifts for
+ * snow): where a floor design paints that ground as another kind of surface (a rug on the boards,
+ * cobbles on the lawn, mud in the snow), the accent would lie on the wrong thing.
+ */
+const SURFACE: Readonly<Record<string, string>> = {
+  meadow: 'meadow',
+  earth: 'soil', gravel: 'soil', mud: 'soil',
+  cobble: 'paving', flagstone: 'paving', brick: 'paving', marble: 'paving', mosaic: 'paving', quay: 'paving',
+  planks: 'wood', deck: 'wood', hatch: 'wood',
+  sand: 'sand',
+  snow: 'snow',
+  rug: 'rug',
+};
+const surfaceOf = (material: string | undefined): string | undefined => (material ? SURFACE[material] : undefined);
 
 const EDGES = ['shore', 'quay', 'masonry', 'verge'] as const;
 type EdgeKind = (typeof EDGES)[number];
@@ -149,14 +163,22 @@ export function terrainEdgeFrames(map: GameMap, x: number, y: number, groundAt: 
   return result;
 }
 
-/** Small regional details on compatible ground, with stable placement across visits. */
+/**
+ * Small regional details on compatible ground, with stable placement across visits. `floorFrame`:
+ * the floor design's frame drawn on the tile, if any; a design that paints it as another kind of
+ * surface than the zone's own (`SURFACE`) gets no accent there.
+ */
 export function terrainSurfaceFrame(
   map: GameMap,
   x: number,
   y: number,
   zone: string | undefined,
   groundAt: GroundLookup = (a, b) => map.groundAt(a, b),
+  floorFrame?: string,
 ): string | undefined {
-  if (!zone || map.propAt(x, y) || groundAt(x, y) !== ACCENTS[zone] || hash2(x, y, 812) >= 0.21) return undefined;
+  const ground = zone ? ACCENTS[zone] : undefined;
+  if (!zone || ground === undefined || map.propAt(x, y) || groundAt(x, y) !== ground || hash2(x, y, 812) >= 0.21) return undefined;
+  const drawn = surfaceOf(floorFrame ? /^floorArt_([a-z]+)_/.exec(floorFrame)?.[1] : undefined);
+  if (drawn && drawn !== surfaceOf(zoneMaterial(ground, zone))) return undefined;
   return accentName(Math.floor(hash2(x, y, 813) * 4));
 }

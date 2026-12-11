@@ -83,4 +83,41 @@ describe('Color Ink ground composition', () => {
     }
     expect([...accents].sort()).toEqual(['terrainAccent_0', 'terrainAccent_1', 'terrainAccent_2', 'terrainAccent_3']);
   });
+
+  it('puts no accent where a floor design paints another kind of surface (the study rug, cobbles on the lawn)', () => {
+    const material = (frame: string) => /^floorArt_([a-z]+)_/.exec(frame)![1]!;
+    for (const dir of ['environment-ink', 'environment-ink-vibrant']) {
+      const bank = JSON.parse(readFileSync(new URL(`../public/${dir}/manifest.json`, import.meta.url), 'utf8')) as {
+        floorDesigns: Record<string, { environment: string; tiles: Record<string, string> }>;
+      };
+      const kept: Record<string, number> = {};
+      const dropped: Record<string, number> = {};
+      for (const [key, design] of Object.entries(bank.floorDesigns)) {
+        const source = STORY_MAPS[key.split(':')[1] as keyof typeof STORY_MAPS];
+        if (!source) continue;
+        const level = map(source.rows, source.base);
+        for (let y = 0; y < level.height; y++) {
+          for (let x = 0; x < level.width; x++) {
+            const frame = design.tiles[String(level.index(x, y))];
+            if (!frame || !terrainSurfaceFrame(level, x, y, design.environment)) continue;
+            const tally = terrainSurfaceFrame(level, x, y, design.environment, undefined, frame) ? kept : dropped;
+            const k = `${design.environment}:${material(frame)}`;
+            tally[k] = (tally[k] ?? 0) + 1;
+          }
+        }
+      }
+      // The study's rug (markers 1 and 6 are boards under it) and the palace's carpet keep no scratches or inlay.
+      expect(dropped['ch01_study:rug'], dir).toBe(2);
+      expect(dropped['ch08_study:rug'], dir).toBe(2);
+      expect(dropped['ch07_palace:rug'], dir).toBe(2);
+      // Flowers stay on the meadow, scratches on the boards, cracks on the paving (the quay is paving too).
+      for (const k of ['ch01_greenzone:meadow', 'ch01_study:planks', 'ch03_venice:quay', 'ch06_winter:snow', 'ch07_constantinople:cobble']) {
+        expect(kept[k], `${dir} ${k}`).toBeGreaterThan(0);
+      }
+      for (const k of Object.keys(dropped)) expect(kept[k], `${dir} ${k}`).toBeUndefined();
+      for (const k of ['ch01_greenzone:cobble', 'ch06_winter:mud', 'ch07_constantinople:sand']) {
+        expect(dropped[k], `${dir} ${k}`).toBeGreaterThan(0);
+      }
+    }
+  });
 });

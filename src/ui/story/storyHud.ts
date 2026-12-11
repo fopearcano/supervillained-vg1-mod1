@@ -47,7 +47,7 @@ export class StoryHud extends Container {
 
   constructor(private readonly input: Input) {
     super();
-    for (const key of ['tear', 'mask', 'halo'] as const) {
+    for (const key of ['hudTear', 'hudMask', 'hudHalo'] as const) {
       const s = new Sprite(textures.get(spriteName(key)));
       this.icons.push(s);
     }
