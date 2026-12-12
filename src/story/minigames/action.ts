@@ -16,6 +16,7 @@ import {
 import { newTug, stepTug, tugLost, type TugState } from '../../systems/story/tug';
 import { BoatView } from '../../ui/minigames/boatView';
 import { LaddersView } from '../../ui/minigames/laddersView';
+import { SIDEWAYS_HUD } from '../../ui/story/storyHudLayout';
 import { TugView } from '../../ui/minigames/tugView';
 import { LADDER_SIDE, LADDER_STEP, laddersSideways, laddersUpright, laddersViewTop, type LaddersLayout } from '../../ui/minigames/sideways';
 import { C } from '../../ui/widgets/retro';
@@ -84,7 +85,9 @@ export class LaddersGame extends MiniGame {
   /** What it reads from the scene: it hides the world, so it carries the chapter's masonry palette into it. */
   private read(ctx: StoryScene): void {
     this.wall = ctx.world?.palette.wall ?? ctx.world?.palette.stone ?? PLAIN_WALL;
-    this.hudBottom = ctx.hud.bottom;
+    // The HUD's lowest line, or the meters' column on the right if it reaches lower (upright at 216 wide
+    // the objective ends above the third meter, and the right ladder's warning would touch it).
+    this.hudBottom = Math.max(ctx.hud.bottom, SIDEWAYS_HUD.METERS_BOTTOM);
   }
 
   private layoutNow(): LaddersLayout {
@@ -273,7 +276,7 @@ export class BoatGame extends MiniGame {
         ctx.notice(BOAT_NOTICES.splash, C.orange);
         break;
       case 'swamped':
-        ctx.shake(4);
+        // (No ctx.shake: the boat hides the stage, whose camera it would shake.)
         ctx.notice(BOAT_NOTICES.swamped, C.red);
         audio.play('hurt');
         break;

@@ -92,10 +92,10 @@ export const STORY = {
    * systems/story/rhythm.ts). A press within WINDOW s of a beat (times OPTIONS > DIFFICULTY's
    * RHYTHM_WINDOW) strikes it; a press out of every window loses the beat it is nearest, unless that
    * beat is already struck or lost (then it costs nothing), so mashing loses beats.
-   *  - WINDOW 0.175 (it was 0.18): at SQUIRE (x 1.4 = 0.245 s) the early zone of a 72-BPM beat,
-   *    half a beat less the window (0.417 - 0.245 = 0.172 s), stays longer than two thirds of a
-   *    quarter-second (0.167 s), so a mash at four presses a second loses at least two beats in
-   *    three (at 0.18 x 1.4 = 0.252 s, 0.165 s: one in three, 8 of 12 struck, a win).
+   *  - The early zone of a beat, half a beat less the window, must stay longer than two thirds of
+   *    a quarter-second (0.167 s), so a mash at four presses a second loses at least two beats in
+   *    three: at SQUIRE (0.18 x 1.36 = 0.245 s) a 72-BPM beat's is 0.417 - 0.245 = 0.172 s (at the
+   *    old x 1.4, 0.252 s, it was 0.165 s: one in three, 8 of 12 struck, a win).
    *  - The cues come CUE_SPEED px/s down a track at most TRACK px long (shorter where the screen
    *    is: ui/minigames/sideways.ts, rhythmUpright and rhythmSideways), 168 / 70 = 2.4 s of lead.
    *  - START_DELAY, from the start to beat 0, is 2.6 s, whichever way the phone is held: more than
@@ -108,7 +108,7 @@ export const STORY = {
    *    the box (the track sideways) and faded out over LIFE s.
    */
   RHYTHM: {
-    WINDOW: 0.175,
+    WINDOW: 0.18,
     CUE_SPEED: 70,
     TRACK: 168,
     START_DELAY: 2.6,

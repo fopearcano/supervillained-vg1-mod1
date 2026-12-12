@@ -45,7 +45,7 @@ export const DIFFICULTY: {
       FOE_WINDUP: 1.45,
       FOE_SPEED: 0.85,
       FORGIVE_KNOCKDOWN: true,
-      RHYTHM_WINDOW: 1.4,
+      RHYTHM_WINDOW: 1.36,
       LADDERS_SPAWN: 1.3,
       BRIDGE_WINDOW: 1.35,
       BOAT_SPLASH: 0.6,

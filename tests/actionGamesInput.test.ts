@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { SIDEWAYS_HUD } from '../src/ui/story/storyHudLayout';
 import { DIFFICULTIES, STORY, type Difficulty } from '../src/config';
 import { Input } from '../src/core/input';
 import type { StoryScene } from '../src/story/engine/storyScene';
@@ -193,8 +194,10 @@ describe('the ladders by touch and by keys', () => {
     expect(seen.ladders).toHaveLength(1);
     const first = last<LaddersFrame>(seen.ladders);
     expect(first.touch).toBe(false);
-    expect(first.layout.cover).toBe(40 + 8);
-    expect(first.layout.warnY).toBe(40 + 2);
+    // The HUD ends at 40 here, above the meters' column on the right: the band clears the meters.
+    const under = Math.max(40, SIDEWAYS_HUD.METERS_BOTTOM);
+    expect(first.layout.cover).toBe(under + 8);
+    expect(first.layout.warnY).toBe(under + 2);
     g.touch = true;
     g.redraw();
     g.redraw();

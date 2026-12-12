@@ -27,6 +27,18 @@
   "SWAY_SPEED": 0.7,
   "BOUNDS_MARGIN": 8
  },
+ "WORLD_CURVE": {
+  "TILT": 0.866,
+  "CURVED": {
+   "RADIUS_X": 520,
+   "RADIUS_Y": 2600
+  },
+  "GLOBE": {
+   "RADIUS_X": 220,
+   "RADIUS_Y": 1500
+  },
+  "HORIZON_LIMIT": 0.8
+ },
  "OCCLUSION": {
   "FADED_ALPHA": 0.42,
   "FADE_RATE": 10
@@ -637,36 +649,49 @@
    "KNOCKBACK": 6,
    "HURT_TIME": 0.4
   },
+  "MINI": {
+   "OUTRO": 1.5,
+   "HUSH_HOLD": 0.4
+  },
   "RHYTHM": {
    "WINDOW": 0.18,
    "CUE_SPEED": 70,
-   "START_DELAY": 1.2
-  },
-  "WEEPING": {
-   "BEATS": 10,
-   "BPM_ROUND1": 46,
-   "BPM_ROUND2": 58,
-   "NEED": 6
+   "TRACK": 168,
+   "START_DELAY": 2.6,
+   "COUNT_IN": 2,
+   "END_HOLD": 0.8,
+   "FEEDBACK": 0.6,
+   "FEEDBACK_SHORT": 0.4,
+   "BANNER": {
+    "LIFE": 1,
+    "FALL": 20
+   }
   },
   "PARADE": {
    "BEATS": 12,
    "BPM": 72,
    "NEED": 8
   },
+  "ROWING": {
+   "BEATS": 12,
+   "BPM": 64,
+   "NEED": 8
+  },
   "LADDERS": {
+   "FIRST_SPAWN": 1,
    "SPAWN": 1.2,
-   "SPAWN_HARD": 0.55,
+   "SPAWN_LO": 0.7,
+   "SPAWN_SPAN": 0.6,
    "CLIMB_GAP": 0.12,
-   "PITCH_CHANCE": 0.35,
-   "STONE_SPEED": 190,
-   "PITCH_SPEED": 150,
    "WARN": 0.6,
+   "FALL_FROM": 10,
+   "CLEAR": 1,
+   "STONE_SPEED": 8.6,
+   "HIT_ABOVE": 0.64,
+   "HIT_REACH": 0.55,
    "HIT_TIME": 0.8,
    "SLIDE_TIME": 0.35,
-   "SLIDE_RATE": 10,
-   "AXE_EVERY": 1.6,
-   "AXE_HIT_TIME": 1,
-   "AXE_SLIDE_TIME": 0.5
+   "SLIDE_RUNGS": 4
   },
   "BRIDGE": {
    "OPENINGS": [
@@ -688,13 +713,17 @@
    "GUST_EVERY": 3.2,
    "GUST_TIME": 1.1,
    "GUST_KICK": 0.55,
+   "FIRST_GUST": 0.6,
+   "GUST_JITTER": 0.4,
    "NUDGE": 0.11,
+   "NEEDLE_MAX": 1.2,
    "BAND": 0.38,
    "TEAR": 0.9,
    "TEAR_TIME": 0.8,
    "CROSS_EACH": 1.7,
    "CROSSERS": 6,
-   "SHOUT_TIME": 1.1
+   "SHOUT_TIME": 1.1,
+   "HAUL_LEAN": 0.25
   },
   "SACKS": {
    "RUNS": 8,
@@ -720,7 +749,8 @@
   "TUG": {
    "BASE": 0.08,
    "GROW": 0.05,
-   "PULL": 0.035
+   "PULL": 0.035,
+   "MIN": -0.3
   },
   "VISOR": {
    "STILL_AFTER": 0.7,
@@ -789,7 +819,9 @@
    "STROKE": 0.11,
    "MIN_GAP": 0.42,
    "SPLASH": 0.3,
-   "DRAIN": 0.12
+   "DRAIN": 0.12,
+   "SWAMP_LOSS": 0.5,
+   "SWAMP_TIME": 1.2
   },
   "CHARGE": {
    "MOUNT": 0.5,
@@ -847,7 +879,8 @@
   },
   "HEAR_EVERY": 1.6,
   "RUMOUR": {
-   "ARRIVE_EVERY": 1.2
+   "ARRIVE_EVERY": 1.2,
+   "MISTAKE": 1.2
   },
   "SENTIMENT_FADE": 2,
   "SUPERVILLAINED": {
@@ -903,7 +936,6 @@
    "FADE": 0.4,
    "GLINT": 1.6
   },
-  "WEEP_HIT": 1,
   "COST": {
    "SPEAK_UP": 10,
    "SHARE": 8,
@@ -951,10 +983,31 @@
    "JITTER_TIME": 0.6,
    "REPATH": 0.25,
    "LADDER_TAPS": 6,
+   "LADDER_PACE": 0.6,
+   "LADDER_PACE_SKILL": 0.4,
    "LADDER_LOOKAHEAD": 150,
+   "LADDER_MOVE": 0.12,
+   "LADDER_MOVE_SLOW": 0.25,
    "TUG_TAPS": 8,
+   "RHYTHM_SIGMA": 0.025,
+   "RHYTHM_SIGMA_UNSKILLED": 0.12,
+   "BOAT_PACE": 1.05,
+   "BOAT_PACE_SKILL": 0.4,
+   "BOAT_EAGER": 0.08,
+   "BOAT_EAGER_GAP": 0.6,
+   "BRIDGE_LOOK": 0.03333333333333333,
    "BRIDGE_AIM": 0.45,
+   "BRIDGE_AIM_UNSKILLED": 0.4,
+   "BRIDGE_RASH": 0.015,
+   "BRIDGE_HOLD": 0.35,
+   "BRIDGE_HOLD_UNSKILLED": 0.25,
    "BRIDGE_HAUL": 0.16,
+   "BRIDGE_HAUL_UNSKILLED": 1,
+   "LETTER_EVERY": 0.8,
+   "RUMOUR_READ": 0.9,
+   "RUMOUR_READ_SKILL": 0.4,
+   "RUMOUR_RIGHT": 0.75,
+   "RUMOUR_RIGHT_SKILL": 0.25,
    "DANGER": {
     "HOSTILE_RADIUS": 2.2,
     "HOSTILE_COST": 25,
@@ -1105,21 +1158,6 @@
    "GUARD_REACT": 0.9
   }
  },
- "DEV": {
-  "SKIP_SCENE": true
- },
- "WORLD_CURVE": {
-  "TILT": 0.866,
-  "CURVED": {
-   "RADIUS_X": 520,
-   "RADIUS_Y": 2600
-  },
-  "GLOBE": {
-   "RADIUS_X": 220,
-   "RADIUS_Y": 1500
-  },
-  "HORIZON_LIMIT": 0.8
- },
  "DIFFICULTIES": [
   "squire",
   "knight",
@@ -1133,7 +1171,7 @@
     "FOE_WINDUP": 1.45,
     "FOE_SPEED": 0.85,
     "FORGIVE_KNOCKDOWN": true,
-    "RHYTHM_WINDOW": 1.4,
+    "RHYTHM_WINDOW": 1.36,
     "LADDERS_SPAWN": 1.3,
     "BRIDGE_WINDOW": 1.35,
     "BOAT_SPLASH": 0.6,
@@ -1162,5 +1200,8 @@
     "ALERT_GAIN": 1.5
    }
   }
+ },
+ "DEV": {
+  "SKIP_SCENE": true
  }
 }
