@@ -9,16 +9,22 @@ import { SIDEWAYS_TOP, type Rect } from './sideways';
 const PAD = 6;
 const MARGIN = 12;
 
+/** The banner's height for a line `textH` tall (what a game's bannerTop is asked to make room for). */
+export function bannerHeight(textH: number): number {
+  return textH + PAD * 2;
+}
+
 /**
  * Where the end of a mini-game shows its line (pure: tests/minigameFrame.test.ts): a plate across
- * the board's middle, under the HUD's band sideways. `textW` / `textH` are the line's measured size.
+ * the board's middle, under the HUD's band sideways, or with its top at `at` when the game asks
+ * (MiniGame.bannerTop), kept on the screen. `textW` / `textH` are the line's measured size.
  */
-export function bannerRect(w: number, h: number, textW: number, textH: number): Rect {
+export function bannerRect(w: number, h: number, textW: number, textH: number, at: number | null = null): Rect {
   const bw = Math.min(w - MARGIN * 2, textW + PAD * 2);
-  const bh = textH + PAD * 2;
+  const bh = bannerHeight(textH);
   const top = isLandscape(w, h) ? SIDEWAYS_TOP : 0;
-  const cy = Math.round(top + (h - top) * 0.45);
-  return { x: Math.round((w - bw) / 2), y: Math.round(cy - bh / 2), w: bw, h: bh };
+  const y = at === null ? Math.round(top + (h - top) * 0.45 - bh / 2) : Math.round(Math.max(top, Math.min(at, h - bh)));
+  return { x: Math.round((w - bw) / 2), y, w: bw, h: bh };
 }
 
 /** The widest a banner's line may run (px), so the plate keeps MARGIN either side of it. */
@@ -35,6 +41,8 @@ export class ResultBanner extends Container {
   private readonly line: PixelText;
   private won = true;
   private shownW = -1;
+  /** Where the game wants the plate's top for a banner `bh` tall (null: the board's middle), asked at every layout. */
+  private place: (bh: number) => number | null = () => null;
 
   constructor() {
     super();
@@ -42,8 +50,9 @@ export class ResultBanner extends Container {
     this.addChild(this.plate, this.line);
   }
 
-  show(text: string, won: boolean, w: number, h: number): void {
+  show(text: string, won: boolean, w: number, h: number, place?: (bh: number) => number | null): void {
     this.won = won;
+    if (place) this.place = place;
     this.line.setText(text);
     this.shownW = -1;
     this.layout(w, h);
@@ -54,7 +63,7 @@ export class ResultBanner extends Container {
       this.shownW = w;
       this.line.setStyle({ maxWidth: bannerTextWidth(w) });
     }
-    const r = bannerRect(w, h, this.line.textWidth, this.line.textHeight);
+    const r = bannerRect(w, h, this.line.textWidth, this.line.textHeight, this.place(bannerHeight(this.line.textHeight)));
     this.plate.clear();
     this.plate.rect(r.x, r.y, r.w, r.h).fill({ color: 0x000000, alpha: 0.82 });
     frameRect(this.plate, r.x, r.y, r.w, r.h, hex(this.won ? C.green : C.orange));

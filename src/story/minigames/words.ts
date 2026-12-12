@@ -312,6 +312,8 @@ const GARBLE: Record<number, string> = {
 const HEADING = "ALEXIOS'S PROMISE, AS IT REACHED HIM";
 /** In the heading's place while a piece picked out of turn blinks red. */
 const OUT_OF_TURN = 'GARBLED: THAT CAME LATER';
+/** The end's banner: this far under the paper, and at least this far off the screen's foot (px). */
+const BANNER_GAP = 6;
 
 /** 6.2: piece together young Alexios's offer (Villehardouin pp. 23-24), garbled on its way from the council tent. */
 export class RumourGame extends WordGame<RumourView> {
@@ -391,6 +393,12 @@ export class RumourGame extends WordGame<RumourView> {
 
   override redraw(): void {
     this.view.draw(this.picker.cursor, this.time, this.wrong?.id ?? null);
+  }
+
+  /** Its end's banner under the paper with the whole offer, where the screen has room; else over the board's middle. */
+  override bannerTop(bannerH: number): number | null {
+    const y = this.view.paper.y + this.view.paper.h + BANNER_GAP;
+    return y + bannerH <= this.h - BANNER_GAP ? y : null;
   }
 
   /** Autopilot: read for a moment, then tap the piece that comes next (sometimes the wrong one below full skill). */

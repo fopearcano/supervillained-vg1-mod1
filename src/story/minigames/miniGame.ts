@@ -27,6 +27,14 @@ export abstract class MiniGame {
   keyObjective = '';
   /** The line its end shows on the board for each result it can reach ('': the board is held without one). */
   readonly ending: { won: string; lost: string } = { won: '', lost: '' };
+  /**
+   * Where its end's banner stands, a banner `bannerH` tall: the plate's top (px), or null for across
+   * the board's middle (the default). A game whose board is what its end shows puts it beside that
+   * (the rumour: under the paper with the whole offer). Asked again when the screen turns.
+   */
+  bannerTop(_bannerH: number): number | null {
+    return null;
+  }
   /** Seconds its end is held on the board (0: the scene goes on at once, as after the letter's answer). */
   outro: number = STORY.MINI.OUTRO;
   /** Hide the iso stage behind the game. */
@@ -156,7 +164,7 @@ class MiniGameStep implements Step {
     const line = g.ending[r];
     if (line) {
       this.banner = new ResultBanner();
-      this.banner.show(line, r === 'won', ctx.w, ctx.h);
+      this.banner.show(line, r === 'won', ctx.w, ctx.h, (bh) => g.bannerTop(bh));
       ctx.gameLayer.addChild(this.banner);
     }
     return 'running';

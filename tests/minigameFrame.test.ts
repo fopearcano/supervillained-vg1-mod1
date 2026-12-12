@@ -3,7 +3,7 @@ import { STORY } from '../src/config';
 import { Input } from '../src/core/input';
 import type { StoryScene } from '../src/story/engine/storyScene';
 import { MiniGame, mini, objectiveFor, type MiniResult } from '../src/story/minigames/miniGame';
-import { bannerRect, bannerTextWidth } from '../src/ui/minigames/resultBanner';
+import { bannerHeight, bannerRect, bannerTextWidth } from '../src/ui/minigames/resultBanner';
 import { SIDEWAYS_TOP } from '../src/ui/minigames/sideways';
 
 // The frame draws with Pixi and bakes its banner text on a canvas; what it does needs neither.
@@ -256,5 +256,38 @@ describe('the end banner', () => {
       expect(r.y + r.h).toBeLessThanOrEqual(h);
       expect(r.y).toBeGreaterThanOrEqual(w > h ? SIDEWAYS_TOP : 60);
     }
+  });
+
+  it('stands where the game asks, kept on the screen (and under the HUD band sideways)', () => {
+    const textH = 8;
+    const bh = bannerHeight(textH);
+    expect(bannerRect(216, 400, 100, textH, 300).y).toBe(300);
+    expect(bannerRect(216, 400, 100, textH, 398).y).toBe(400 - bh);
+    expect(bannerRect(216, 400, 100, textH, -5).y).toBe(0);
+    expect(bannerRect(430, 200, 100, textH, 10).y).toBe(SIDEWAYS_TOP);
+    expect(bannerRect(216, 400, 100, textH, null)).toEqual(bannerRect(216, 400, 100, textH));
+  });
+
+  it("asks the game where its end stands, with the banner's height, when it shows and when the screen turns", () => {
+    const s = scene();
+    const asked: number[] = [];
+    class Placed extends Probe {
+      override bannerTop(bannerH: number): number | null {
+        asked.push(bannerH);
+        return 250;
+      }
+    }
+    const g = new Placed();
+    const step = mini(() => g);
+    step.start(s.ctx);
+    step.update(DT, s.ctx);
+    expect(asked).toEqual([]);
+    g.result = 'won';
+    step.update(DT, s.ctx);
+    // PixelText is mocked 8 px tall: the banner is that plus its padding.
+    expect(asked).toEqual([bannerHeight(8)]);
+    step.resize!(430, 200, s.ctx);
+    expect(asked).toEqual([bannerHeight(8), bannerHeight(8)]);
+    expect(new Probe().bannerTop(20)).toBeNull();
   });
 });

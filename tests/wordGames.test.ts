@@ -519,6 +519,23 @@ describe('6.2 the rumour', () => {
     expect(peek(game).notes.split('\n')).toHaveLength(6);
     expect(game.ending.won).toBe('THE WHOLE OFFER, IN ORDER');
     expect(game.outro).toBe(STORY.MINI.OUTRO);
+    // The end's banner stands under the paper, not over the offer, wherever the screen has room.
+    const paper = () => (game as unknown as { view: { paper: { y: number; h: number } } }).view.paper;
+    for (const [w, h] of [
+      [216, 400],
+      [430, 200],
+      [523, 235],
+      [192, 310],
+      [180, 291],
+    ] as const) {
+      game.layout(w, h);
+      const at = game.bannerTop(20);
+      if (w >= 216 || w > h) expect(at).not.toBeNull();
+      if (at !== null) {
+        expect(at).toBeGreaterThanOrEqual(paper().y + paper().h);
+        expect(at + 20).toBeLessThanOrEqual(h);
+      }
+    }
   });
 
   it("draws its order from the game's own random numbers once mini() has seeded them, never from Math.random", () => {
