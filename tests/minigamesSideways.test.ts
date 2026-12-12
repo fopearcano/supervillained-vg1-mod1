@@ -12,8 +12,11 @@ import {
   laddersSideways,
   letterSideways,
   rhythmSideways,
+  laddersViewTop,
   rumourSideways,
   SIDEWAYS_TOP,
+  SKIFF_W,
+  TUG_ART_TOP,
   tugSideways,
   type Rect,
 } from '../src/ui/minigames/sideways';
@@ -141,9 +144,11 @@ describe('mini-games sideways: geometry', () => {
         expect(r.leftX).toBeLessThan(w / 2);
         expect(r.rightX).toBeGreaterThan(w / 2);
       }
+      // The tug: the caption (one line) between the HUD and the painted layer, the layer and the bar under the HUD.
       const t = tugSideways(w, h);
-      expect(t.captionY - 4).toBeGreaterThanOrEqual(t.cy - 40);
-      expect(t.cy - 40).toBeGreaterThanOrEqual(SIDEWAYS_TOP);
+      expect(t.captionY - 4).toBeGreaterThanOrEqual(SIDEWAYS_TOP);
+      expect(t.captionY + 4).toBeLessThanOrEqual(t.cy + Math.min(TUG_ART_TOP.breach, TUG_ART_TOP['golden-horn']));
+      expect(t.cy + Math.min(TUG_ART_TOP.breach, TUG_ART_TOP['golden-horn'])).toBeGreaterThanOrEqual(SIDEWAYS_TOP);
       expect(t.cy + 46).toBeLessThanOrEqual(h);
 
       const b = boatSideways(w, h);
@@ -152,6 +157,17 @@ describe('mini-games sideways: geometry', () => {
       expect(overlap(b.bars[0], b.bars[1])).toBe(false);
       expect(b.captionY + 4).toBeLessThan(b.labelY);
       expect(b.labelY + 8).toBeLessThanOrEqual(b.bars[0].y);
+      // The scene between the HUD and the box: the transport's rail (and its posts, 7 px over it)
+      // under the HUD, the two aboard the skiff (sitting 12 px down its 24-px art, about 32 px tall
+      // with their heads) under it too, the sea's line in front (6 px) above the box; the skiff
+      // closes from the left edge to the hull.
+      const sc = b.scene;
+      expect(sc.hullTop - 7).toBeGreaterThanOrEqual(SIDEWAYS_TOP);
+      expect(sc.seaY - 19 + 12 - 32).toBeGreaterThanOrEqual(SIDEWAYS_TOP);
+      expect(sc.seaY + 6).toBeLessThanOrEqual(b.panel.y);
+      expect(sc.fromX - SKIFF_W).toBeLessThanOrEqual(0);
+      expect(sc.toX).toBeLessThanOrEqual(sc.hullX);
+      expect(sc.toX - sc.fromX).toBeGreaterThan(w / 2);
 
       const l = letterSideways(w, h);
       expect(inside(l.paper, w, h)).toBe(true);
@@ -181,19 +197,21 @@ describe('mini-games sideways: geometry', () => {
       }
       expect(laddersRungY(L, 16, 16)).toBe(L.base);
       expect(laddersRungY(L, 0, 16)).toBeLessThan(0);
-      // The wall shows under the HUD only: the band hides the parapet until it comes down. Once
-      // the axe-men can strike (past rung 14 of 16) they stand whole under it: 4 px over the top
-      // rung, 36 px of their 40-px frame over their feet.
+      // The wall shows under the HUD only: the band hides the parapet until it comes down. Two
+      // rungs from the top (14 of 16) its battlements, 40 px over the top rung, stand whole under it.
       expect(L.cover).toBeGreaterThanOrEqual(SIDEWAYS_TOP);
-      expect(laddersRungY(L, 14, 16) - 4 - 36).toBeGreaterThanOrEqual(L.cover);
+      expect(laddersRungY(L, 14, 16) - 40).toBeGreaterThanOrEqual(L.cover);
+      // The highest height the board shows is at the band's foot.
+      expect(laddersRungY(L, 5, laddersViewTop(L, 5))).toBeCloseTo(L.cover, 6);
       // The warning of a stone shows in the band's foot: under SIDEWAYS_TOP, where no notice goes
       // over a game (the notices beside the meters end above it: tests/storyHudSideways.test.ts),
       // above the band's light edge and the wall, and well above him.
       expect(L.warnY).toBeGreaterThan(SIDEWAYS_TOP);
       expect(L.warnY + LADDER_WARN_H).toBeLessThan(L.cover - 2);
       expect(L.warnY + LADDER_WARN_H).toBeLessThan(L.base - 30);
-      // What falls (from y -20) meets him no sooner than a second after its warning starts.
-      expect(STORY.LADDERS.WARN + (L.base - 14 + 20) / STORY.LADDERS.STONE_SPEED).toBeGreaterThan(1.2);
+      // What falls (in rungs: the same whatever the layout) meets him no sooner than a second after its warning starts.
+      const Lc = STORY.LADDERS;
+      expect(Lc.WARN + (Lc.FALL_FROM - Lc.HIT_ABOVE - Lc.HIT_REACH) / Lc.STONE_SPEED).toBeGreaterThan(1.2);
     });
     it(`keeps the flying bridge under the HUD, the sea under the tower and its tap zones on what they name at ${w} x ${h}`, () => {
       const L = bridgeSideways(w, h);

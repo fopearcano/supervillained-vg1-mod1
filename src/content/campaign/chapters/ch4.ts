@@ -163,7 +163,7 @@ export const CH4: ChapterDef = {
       script: () => [
         stage('ship', [{ name: 'watson', who: 'watson', at: '5', face: 'W' }], { at: '1' }),
         say('watson', 'THE HORSES ARE IN THE UISSIERS, MAN, AND THEY ARE THIRSTY. THE SKIFF IS ALREADY LOADED. GENTLY.'),
-        mini(() => new BoatGame({ objective: 'EASE THE SKIFF ALONGSIDE THE TRANSPORT WITHOUT SWAMPING IT', bob: 'watson' }), { won: { sentiment: 4 } }),
+        mini(() => new BoatGame({ objective: 'EASE THE SKIFF ALONGSIDE THE TRANSPORT WITHOUT SWAMPING IT', won: 'ALONGSIDE!', mate: 'watson' }), { won: { sentiment: 4 } }),
         carry('HAY AND WATER'),
         call((ctx) => {
           // The horses stand where he feeds them: grey, bay, and Pierre's tall chestnut.

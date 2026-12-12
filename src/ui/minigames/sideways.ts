@@ -1,8 +1,9 @@
 /**
  * The mini-games laid out sideways (OPTIONS > LANDSCAPE: a view wider than tall, about 430 x 200,
  * 341 x 211 on a 4:3 tablet, up to about 523 x 235): pure geometry, read by the views in
- * ui/minigames and the games in story/minigames (tests/minigamesSideways.test.ts). The upright
- * layouts are not here: they stay in the views as they were.
+ * ui/minigames and the games in story/minigames (tests/minigamesSideways.test.ts). Most upright
+ * layouts stay in their views; the ladders' and the boat's are here beside their sideways ones,
+ * whose parts they share.
  */
 
 /**
@@ -75,33 +76,70 @@ export function rhythmSideways(w: number, h: number, mode: 'choice' | 'single'):
 /** Fraction of the width that changes ladder on either side (LaddersGame reads taps this way). */
 export const LADDER_SIDE = 0.3;
 
+/** The ladders' rungs this many px apart, upright and sideways (the rules count in rungs: systems/story/ladders.ts). */
+export const LADDER_STEP = 22;
+
 /** The ladders' warning of what is about to fall: a bar this high (laddersView.ts). */
 export const LADDER_WARN_H = 3;
 /**
- * Sideways, the ladders' band reaches this far below SIDEWAYS_TOP: a strip for the warnings (2 px
- * under SIDEWAYS_TOP, LADDER_WARN_H high), then the band's 2-px light edge, then the wall.
+ * The ladders' band reaches this far below the HUD (SIDEWAYS_TOP sideways, the HUD's lowest line
+ * upright): a strip for the warnings (2 px under it, LADDER_WARN_H high), then the band's 2-px light
+ * edge, then the wall.
  */
 const LADDER_WARN_STRIP = 8;
+/** Upright, rungs climbed before the wall starts to scroll at most (on a shorter screen fewer, so he stays in its lower half). */
+const LADDER_KEEP = 6;
+
+/** Screen x of ladder `lane` (0..2, left to right). */
+export function ladderX(w: number, lane: number): number {
+  return Math.round(w * (0.25 + lane * 0.25));
+}
 
 /**
- * The siege ladders sideways: the rungs keep their spacing, but Zampano climbs low on the screen
- * (the wall scrolls from the first rung) so what falls on him shows as early as it can; the bar at
- * the bottom is cut into the three tap zones it names (ladder left, climb, ladder right). The wall
- * shows under the HUD only: the parapet and its axe-men come down from under a band behind it,
- * whose foot, under SIDEWAYS_TOP, is a strip of its own for the warnings of what is about to fall
- * (the story's notices keep above SIDEWAYS_TOP over a game: ui/story/storyHudLayout.ts).
+ * The siege ladders (5.2), upright or sideways: where rung 0 is before the wall scrolls, the rungs'
+ * spacing, how many rungs he climbs before it scrolls, the band the wall comes down from under (the
+ * parapet and the stones show under the HUD only, never behind the title, the objective or the
+ * meters), the strip in its foot where the warnings of what is about to fall blink, and the bar at
+ * the bottom.
  */
-export interface LaddersSideways {
+export interface LaddersLayout {
   /** Screen y of rung 0 before any scroll. */
   base: number;
   step: number;
   /** Rungs climbed before the wall starts to scroll. */
   keep: number;
-  /** The band's foot: above it, the HUD (title, objective, meters, notices) and the warnings' strip over a plain band, no wall. */
+  /** The band's foot: above it the HUD and the warnings' strip over a plain band, no wall. */
   cover: number;
-  /** Where the warning of something about to fall shows (LADDER_WARN_H high): in the band's foot, under the notices, above the wall. */
+  /** Where the warning of something about to fall shows (LADDER_WARN_H high): in the band's foot, under the HUD and the notices, above the wall. */
   warnY: number;
+  /** The bar at the bottom (upright: the count and the hint; sideways: the three tap zones). */
   bar: Rect;
+}
+
+/**
+ * Upright: Zampanò climbs from near the bottom and the wall scrolls once he is LADDER_KEEP rungs up
+ * (fewer on a short screen), so he climbs in the lower half; the band comes down to just under the
+ * HUD's lowest line (`hudBottom`: StoryHud.bottom), which the game passes.
+ */
+export function laddersUpright(w: number, h: number, hudBottom: number): LaddersLayout {
+  return {
+    base: h - 70,
+    step: LADDER_STEP,
+    keep: Math.min(LADDER_KEEP, Math.max(0, Math.round((h / 2 - 70) / LADDER_STEP))),
+    cover: Math.round(hudBottom) + LADDER_WARN_STRIP,
+    warnY: Math.round(hudBottom) + 2,
+    bar: { x: 4, y: h - 32, w: w - 8, h: 22 },
+  };
+}
+
+/**
+ * The siege ladders sideways: the rungs keep their spacing, but Zampano climbs low on the screen
+ * (the wall scrolls from the first rung) so what falls on him shows as early as it can; the bar at
+ * the bottom is cut into the three tap zones it names (ladder left, climb, ladder right). The band's
+ * foot, under SIDEWAYS_TOP, is the warnings' strip (the story's notices keep above SIDEWAYS_TOP over
+ * a game: ui/story/storyHudLayout.ts).
+ */
+export interface LaddersSideways extends LaddersLayout {
   /** The three zones of the bar: left (ladder left), middle (climb), right (ladder right). */
   zones: [Rect, Rect, Rect];
 }
@@ -112,7 +150,7 @@ export function laddersSideways(w: number, h: number): LaddersSideways {
   const b = Math.round(w * (1 - LADDER_SIDE));
   return {
     base: h - 46,
-    step: 22,
+    step: LADDER_STEP,
     keep: 0,
     cover: SIDEWAYS_TOP + LADDER_WARN_STRIP,
     warnY: SIDEWAYS_TOP + 2,
@@ -125,14 +163,19 @@ export function laddersSideways(w: number, h: number): LaddersSideways {
   };
 }
 
-/** How far the wall has scrolled sideways (px) once he is on rung `rung`. */
-export function laddersScroll(L: LaddersSideways, rung: number): number {
-  return Math.max(0, rung - L.keep) * L.step;
+/** How far the wall has scrolled (px) while he is at height `height` (rungs). */
+export function laddersScroll(L: LaddersLayout, height: number): number {
+  return Math.max(0, height - L.keep) * L.step;
 }
 
-/** Screen y of rung `r` sideways, while he is on rung `rung`. */
-export function laddersRungY(L: LaddersSideways, rung: number, r: number): number {
-  return L.base - r * L.step + laddersScroll(L, rung);
+/** Screen y of height `r` (rungs: a rung, a stone), while he is at height `height`. */
+export function laddersRungY(L: LaddersLayout, height: number, r: number): number {
+  return L.base - r * L.step + laddersScroll(L, height);
+}
+
+/** The highest height (rungs) the board shows while he is at `height`: the band's foot. */
+export function laddersViewTop(L: LaddersLayout, height: number): number {
+  return (L.base + laddersScroll(L, height) - L.cover) / L.step;
 }
 
 /**
@@ -195,11 +238,59 @@ export function bridgeSideways(w: number, h: number): BridgeLayout {
   };
 }
 
+/** The skiff's length (px): public/minigame-art/golden-horn-skiff.png, or the one drawn in its place. */
+export const SKIFF_W = 104;
+
 /**
- * The boat sideways: the caption and the two bars side by side at the bottom (distance on the
- * left, water on the right, each named over it), in a box, under the stage and the notices.
+ * The boat's scene (4.2), upright or sideways: the sea's top line; the horse transport's hull from
+ * `hullX` to the right edge, its rail at `hullTop`; the skiff's bow at `fromX` when it starts and at
+ * `toX` alongside (ui/minigames/boatView.ts).
+ */
+export interface BoatScene {
+  seaY: number;
+  hullX: number;
+  hullTop: number;
+  fromX: number;
+  toX: number;
+}
+
+function boatScene(w: number, seaY: number, hullTop: number, hullGap: number): BoatScene {
+  const hullX = w - hullGap;
+  // He rows in the stern, 22 px from its end: at the start the stern is just off the left edge.
+  return { seaY, hullX, hullTop, fromX: SKIFF_W - 8, toX: hullX - 2 };
+}
+
+/**
+ * The boat upright: the scene across the middle (the HUD over its sky), then under the sea's top
+ * line the caption and the two bars, each named over it (the distance, the water in the boat).
+ */
+export interface BoatUpright {
+  scene: BoatScene;
+  captionY: number;
+  /** Each bar's name sits this far over it. */
+  labelUp: number;
+  bars: [Rect, Rect];
+}
+
+export function boatUpright(w: number, h: number): BoatUpright {
+  const seaY = Math.round(h * 0.5);
+  return {
+    scene: boatScene(w, seaY, seaY - 64, 30),
+    captionY: seaY + 30,
+    labelUp: 11,
+    bars: [
+      { x: 30, y: seaY + 56, w: w - 60, h: 8 },
+      { x: 30, y: seaY + 82, w: w - 60, h: 8 },
+    ],
+  };
+}
+
+/**
+ * The boat sideways: the scene between the HUD and a box at the bottom, which holds the caption and
+ * the two bars side by side (distance on the left, water on the right, each named over it).
  */
 export interface BoatSideways {
+  scene: BoatScene;
   panel: Rect;
   captionY: number;
   labelY: number;
@@ -210,7 +301,9 @@ export function boatSideways(w: number, h: number): BoatSideways {
   const panel = { x: 6, y: h - 52, w: w - 12, h: 46 };
   const bw = Math.floor((w - 28 - 12) / 2);
   const by = panel.y + 32;
+  const seaY = Math.round(SIDEWAYS_TOP + (panel.y - SIDEWAYS_TOP) * 0.62);
   return {
+    scene: boatScene(w, seaY, Math.max(SIDEWAYS_TOP + 8, seaY - 64), 64),
     panel,
     captionY: panel.y + 9,
     labelY: panel.y + 18,
@@ -221,7 +314,17 @@ export function boatSideways(w: number, h: number): BoatSideways {
   };
 }
 
-/** The tug of war sideways: its board in the middle of the room under the HUD, the caption inside it. */
+/**
+ * The tug's painted layers (public/minigame-art/breach.png, golden-horn.png: 360 x 120, painted at
+ * twice the logical resolution) drawn at half size, TUG_ART_W x TUG_ART_H, from TUG_ART_TOP over
+ * the board's middle line: the breach's battlements at cy - 40, the golden horn's waterline (36 px
+ * down it) at cy + 8, where the skiff and the rowing seat are laid out (ui/minigames/tugView.ts).
+ */
+export const TUG_ART_W = 180;
+export const TUG_ART_H = 60;
+export const TUG_ART_TOP = { breach: -40, 'golden-horn': -28 } as const;
+
+/** The tug of war sideways: its board in the middle of the room under the HUD, the caption over its painted layer. */
 export interface TugSideways {
   /** The board's middle line (the portrait board's h / 2). */
   cy: number;
@@ -230,7 +333,7 @@ export interface TugSideways {
 
 export function tugSideways(_w: number, h: number): TugSideways {
   const cy = Math.round((SIDEWAYS_TOP + h) / 2);
-  return { cy, captionY: cy - 30 };
+  return { cy, captionY: cy - 48 };
 }
 
 /**

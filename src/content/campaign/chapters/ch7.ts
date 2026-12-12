@@ -217,7 +217,16 @@ export const CH7: ChapterDef = {
         say('niketas', 'THE BEGINNING OF JULY, IN THE YEAR 6711 SINCE THE CREATION OF THE WORLD. FROM OUR ROOFS THEY LOOK LIKE A FAIR THAT HAS LOST ITS WAY.'),
         say('niketas', 'THOSE OF THE WEST. LATINS. BARBARIANS WITH SHAVEN CHEEKS, SO THEY ALL LOOK YOUNG. WHO ARE THEY BRINGING US?'),
         say('voice', 'ROW THE YOUNG ALEXIOS ALONG THE WALLS. HIS SUBJECTS WILL RECOGNISE HIM.'),
-        mini(() => new TugGame({ objective: 'ROW THE YOUNG ALEXIOS ALONG THE WALLS', label: 'ROW! (TAP)', friend: 'prince' }), { lost: { sentiment: 3 } }),
+        mini(
+          () =>
+            new TugGame({
+              objective: 'ROW THE YOUNG ALEXIOS ALONG THE WALLS',
+              label: { touch: 'ROW! (TAP)', keys: 'ROW! (SPACE)' },
+              lost: 'THE SHOUTS SEND THE BOAT BACK',
+              friend: 'prince',
+            }),
+          { lost: { sentiment: 3 } },
+        ),
         say('niketas', 'WHO IS THAT BOY? WE ROMANS HAVE AN EMPEROR.'),
         card('NOBODY KNOWS HIM', 'NO AMOUNT OF ROWING WILL MAKE HIM WELCOME', { color: C.red, seconds: 2.4 }),
         say('zampano', 'THERE WAS A PRINCE, AND NOBODY HAD EVER SEEN HIM.', { remembered: true }),
@@ -796,7 +805,16 @@ export const CH7: ChapterDef = {
           card('THE TOWER IS TAKEN', 'WHEN THE SEA BEARS THE SHIP BACK, THE TOWER QUAKES SO THAT THEY CUT HER ADRIFT. THE GREEKS FORSAKE THE WHOLE TOWER.', { color: C.cyan, seconds: 2.8 }),
           card('BELOW THE WALL', "PIERRE COMES DOWN TO THE STRIP OF GROUND BETWEEN THE SEA AND THE WALL. HIS MEN HACK A HOLE IN A WALLED-UP GATE. ON THE OTHER SIDE, A CROWD. NOBODY DARES GO IN.", { color: C.yellow, seconds: 2.8 }),
           say('confusione', 'I DARE. ON HANDS AND FEET.'),
-          mini(() => new TugGame(), { lost: { sentiment: 6 } }),
+          mini(
+            () =>
+              new TugGame({
+                objective: 'HOLD ALEAUME BACK BY THE FOOT',
+                label: { touch: 'MASH TO HOLD HIM BACK!', keys: 'SPACE! HOLD HIM BACK!' },
+                lost: 'HE WRIGGLES FREE',
+                friend: 'confusioneKnight',
+              }),
+            { lost: { sentiment: 6 } },
+          ),
           call((ctx) => ctx.actor('conf').setBehavior({ kind: 'goto', to: ctx.marker('2'), speed: 2.6 })),
           say('zampano', 'I HAD HIS FOOT. I HAD IT.'),
           branch(

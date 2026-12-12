@@ -90,21 +90,33 @@ export const STORY = {
   RHYTHM: { WINDOW: 0.18, CUE_SPEED: 70, START_DELAY: 1.2 },
   WEEPING: { BEATS: 10, BPM_ROUND1: 46, BPM_ROUND2: 58, NEED: 6 },
   PARADE: { BEATS: 12, BPM: 72, NEED: 8 },
+  /**
+   * 5.2, the siege ladders (story/minigames/action.ts LaddersGame, the rules in
+   * systems/story/ladders.ts). He climbs one rung per press, at most one every CLIMB_GAP s. The first
+   * stone comes after FIRST_SPAWN s, then one every SPAWN s x (SPAWN_LO + a random share of
+   * SPAWN_SPAN), both times x OPTIONS > DIFFICULTY (LADDERS_SPAWN). What falls lives in rungs, not
+   * screen px, so a phone held sideways shows it as long as upright: it blinks over its ladder WARN s,
+   * then falls from FALL_FROM rungs above him (and at least CLEAR rungs over the top of the board)
+   * at STONE_SPEED rungs/s; it hits him when it is within HIT_REACH of HIT_ABOVE rungs over his own
+   * rung. Hit, he slides SLIDE_RUNGS whole rungs down in SLIDE_TIME s and cannot be hit again for
+   * HIT_TIME s.
+   */
   LADDERS: {
+    FIRST_SPAWN: 1,
     SPAWN: 1.2,
-    SPAWN_HARD: 0.55,
+    SPAWN_LO: 0.7,
+    SPAWN_SPAN: 0.6,
     /** Fastest climbing: one rung per this many seconds, however fast he taps. */
     CLIMB_GAP: 0.12,
-    PITCH_CHANCE: 0.35,
-    STONE_SPEED: 190,
-    PITCH_SPEED: 150,
     WARN: 0.6,
+    FALL_FROM: 10,
+    CLEAR: 1,
+    STONE_SPEED: 8.6,
+    HIT_ABOVE: 0.64,
+    HIT_REACH: 0.55,
     HIT_TIME: 0.8,
     SLIDE_TIME: 0.35,
-    SLIDE_RATE: 10,
-    AXE_EVERY: 1.6,
-    AXE_HIT_TIME: 1,
-    AXE_SLIDE_TIME: 0.5,
+    SLIDE_RUNGS: 4,
   },
   /**
    * 7.7, the flying bridge of the Bishop of Soissons' ship (story/minigames/bridge.ts, the rules in
@@ -176,7 +188,12 @@ export const STORY = {
     PILOT_CHASE: 14,
     PILOT_LEAD: 0.8,
   },
-  TUG: { BASE: 0.08, GROW: 0.05, PULL: 0.035 },
+  /**
+   * 7.1 rowing the prince, 7.7 Aleaume's foot (story/minigames/action.ts TugGame, the rules in
+   * systems/story/tug.ts): the pull against him grows, BASE + GROW a second, and each press pulls
+   * back PULL; he is held no further back than MIN. Meant to be lost.
+   */
+  TUG: { BASE: 0.08, GROW: 0.05, PULL: 0.035, MIN: -0.3 },
   /** 1.1's bucket, 2.1's great helm: it slips over his eyes when he lowers his head (stands still, barks). */
   VISOR: { STILL_AFTER: 0.7, DOWN_RATE: 2.4, UP_RATE: 1.5, MAX: 0.86 },
   /**
@@ -235,8 +252,14 @@ export const STORY = {
    * pauses. Seconds of talk and of quiet (random in [min, max]); range of the action in tiles.
    */
   LULL: { TALK: [2.4, 3.4], QUIET: [1.4, 2.1], RANGE: 3.4, PHRASE_EVERY: 0.85 },
-  /** 4.2: easing the boat alongside. Strokes closer together than MIN_GAP slosh water in. */
-  BOAT: { STROKE: 0.11, MIN_GAP: 0.42, SPLASH: 0.3, DRAIN: 0.12 },
+  /**
+   * 4.2: easing the skiff alongside (story/minigames/action.ts BoatGame, the rules in
+   * systems/story/boat.ts). A stroke brings it STROKE of the way; strokes closer together than
+   * MIN_GAP slosh SPLASH of a boatful in instead (x OPTIONS > DIFFICULTY, BOAT_SPLASH), and the water
+   * drains DRAIN a second. A full boat swamps: SWAMP_LOSS of the way lost, and SWAMP_TIME s of
+   * bailing before a stroke counts again.
+   */
+  BOAT: { STROKE: 0.11, MIN_GAP: 0.42, SPLASH: 0.3, DRAIN: 0.12, SWAMP_LOSS: 0.5, SWAMP_TIME: 1.2 },
   /**
    * 7.3, the charge (systems/story/charge.ts). Ridden, Zampanò goes MOUNT x his own speeds (a walk
    * of 2.2 tiles/s, a run of 3.75). Pierre rides at WALK or GALLOP tiles/s as he calls it, and
@@ -421,10 +444,24 @@ export const STORY = {
     STUCK_DIST: 0.3,
     JITTER_TIME: 0.6,
     REPATH: 0.25,
+    /** The ladders: climbing presses a second, at full skill (LADDER_PACE of it at none, LADDER_PACE_SKILL more with skill). */
     LADDER_TAPS: 6,
-    /** Falling things within this many px above him count as a threat. */
+    LADDER_PACE: 0.6,
+    LADDER_PACE_SKILL: 0.4,
+    /** Falling things within this many px above him (upright, 22 px a rung) count as a threat. */
     LADDER_LOOKAHEAD: 150,
+    /** At most one change of ladder every LADDER_MOVE s at full skill (LADDER_MOVE_SLOW more at none). */
+    LADDER_MOVE: 0.12,
+    LADDER_MOVE_SLOW: 0.25,
     TUG_TAPS: 8,
+    /**
+     * The boat: a stroke every MIN_GAP x (BOAT_PACE + BOAT_PACE_SKILL x skill) s; below full skill,
+     * now and then (BOAT_EAGER x the skill missing) one too soon, BOAT_EAGER_GAP of that.
+     */
+    BOAT_PACE: 1.05,
+    BOAT_PACE_SKILL: 0.4,
+    BOAT_EAGER: 0.08,
+    BOAT_EAGER_GAP: 0.6,
     /** The bridge: he drops it this close to an opening's middle (a share of BITE_X, at full skill; wider below it). */
     BRIDGE_AIM: 0.45,
     /** The bridge held: at most one haul every this many seconds (more below full skill). */

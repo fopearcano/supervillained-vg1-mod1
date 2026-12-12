@@ -23,7 +23,7 @@ export interface DifficultyLevel {
   FORGIVE_KNOCKDOWN: boolean;
   /** The rhythm game's hit window (STORY.RHYTHM.WINDOW). */
   RHYTHM_WINDOW: number;
-  /** The time between falling stones on the ladders (STORY.LADDERS.SPAWN, SPAWN_HARD). */
+  /** The time to the first falling stone on the ladders and between the next ones (STORY.LADDERS.FIRST_SPAWN, SPAWN). */
   LADDERS_SPAWN: number;
   /** The flying bridge's openings and the band its ropes must hold (STORY.BRIDGE.BITE_X, BAND). */
   BRIDGE_WINDOW: number;

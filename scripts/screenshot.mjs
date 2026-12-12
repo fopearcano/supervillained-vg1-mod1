@@ -1354,8 +1354,8 @@ const SCENARIOS = {
   /**
    * The mini-games, each reached by skipping its scene's steps: 4.1 the parade, 4.2 the boat,
    * 4.3 the rowing, 5.2 the ladders, 5.4 the letter (and the answer from Rome), 6.2 the rumour,
-   * 7.1 and 7.7 the tug, 7.7 the flying bridge (and the bridge let fall); and two no scene plays now, started from the dev server's modules: the
-   * weeping (a choice round, in 3.3) and the hard ladders (axe-men, in 5.2). mg-<name>.png.
+   * 7.1 and 7.7 the tug, 7.7 the flying bridge (and the bridge let fall); and one no scene plays now, started from the dev server's modules: the
+   * weeping (a choice round, in 3.3). mg-<name>.png.
    */
   async minigames(browser) {
     /** Taps a point of the game's screen (logical px), wherever the canvas sits in the window. */
@@ -1429,16 +1429,6 @@ const SCENARIOS = {
       }
       await wait(900);
       await shot(page, 'ladders');
-      await page.close();
-    }
-    {
-      const page = await openExtra('5.2', "new m.LaddersGame(16, true, 'zampanoKnight')");
-      for (let k = 0; k < 15; k++) {
-        await page.keyboard.press('ArrowUp');
-        await wait(160);
-      }
-      await wait(300);
-      await shot(page, 'ladders-hard');
       await page.close();
     }
     {
