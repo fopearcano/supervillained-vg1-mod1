@@ -1353,10 +1353,10 @@ const SCENARIOS = {
 
   /**
    * The mini-games, each reached by skipping its scene's steps: 4.1 the parade, 4.2 the boat,
-   * 4.3 the rowing, 5.2 the ladders, 5.4 the letter (and the answer from Rome), 6.2 the rumour,
-   * 7.1 and 7.7 the tug, 7.7 the flying bridge (swinging, bitten, then held while the men go over).
-   * mg-<name>.png. The beat games are caught on their fourth beat, the first three struck from the
-   * keyboard on the game's own clock (its `time`, from beat 0).
+   * 4.3 the rowing, 5.2 the ladders, 5.4 the letter (and the answer from Rome), 6.2 the rumour (and
+   * its whole offer), 7.1 and 7.7 the tug, 7.7 the flying bridge (swinging, bitten, then held while
+   * the men go over). mg-<name>.png. The beat games are caught on their fourth beat, the first three
+   * struck from the keyboard on the game's own clock (its `time`, from beat 0).
    */
   async minigames(browser) {
     /** Taps a point of the game's screen (logical px), wherever the canvas sits in the window. */
@@ -1438,7 +1438,7 @@ const SCENARIOS = {
     {
       const page = await openMini('6.2');
       await wait(7800);
-      // The first two pieces placed with taps, then a wrong one.
+      // The first two pieces placed with taps, then a wrong one (it blinks red, a red line in the heading's place).
       for (const id of ['0', '1', '3']) {
         const b = (await buttons(page)).find((q) => q.id === id);
         if (b) await tapGame(page, b.x + b.w / 2, b.y + b.h / 2);
@@ -1448,6 +1448,13 @@ const SCENARIOS = {
       await wait(300);
       await shot(page, 'rumour');
       console.log('rumour', JSON.stringify(await page.evaluate(() => window.__sv.top().current.game.placed)));
+      // The rest in order: the whole offer held on the board under its line (STORY.MINI.OUTRO s).
+      for (const id of ['2', '3', '4', '5']) {
+        const b = (await buttons(page)).find((q) => q.id === id);
+        if (b) await tapGame(page, b.x + b.w / 2, b.y + b.h / 2);
+        await wait(250);
+      }
+      await shot(page, 'rumour-won');
       await page.close();
     }
     // 7.7's tug comes after the flying bridge, its second mini-game.

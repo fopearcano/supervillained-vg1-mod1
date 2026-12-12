@@ -2129,7 +2129,11 @@ async function keyChecks(page) {
   const errors = [];
   const onError = (e) => errors.push(e.message);
   page.on('pageerror', onError);
-  /** The scene, and the mini-game it is running (its buttons and the highlighted one). */
+  /**
+   * The scene, and the mini-game it is running: its buttons, the highlighted one, the letter's
+   * words, the rumour's pieces placed, and whether its guard is over (`ready`: the word games drop
+   * taps and confirm keys for STORY.CHOICE_GUARD after they start and after a change of phase).
+   */
   const state = () =>
     page.evaluate(() => {
       const top = window.__sv.top();
@@ -2144,9 +2148,28 @@ async function keyChecks(page) {
         step: d.step,
         minis: [...d.metrics.minis],
         flags: { ...top.state.flags },
-        game: g ? { name: g.constructor.name, ids, lit: k >= 0 ? ids[k] : null, picks: g.picks ? [...g.picks] : null, placed: g.placed?.length ?? null } : null,
+        game: g
+          ? {
+              name: g.constructor.name,
+              ids,
+              lit: k >= 0 ? ids[k] : null,
+              picks: g.picks ? [...g.picks] : null,
+              placed: g.placed?.length ?? null,
+              ready: !(g.guardT > 0),
+            }
+          : null,
       };
     });
+  /** Polls the state until `done` holds or `ms` have passed (a mini-game's end is held on the board STORY.MINI.OUTRO s). */
+  const waitFor = async (done, ms = 4000) => {
+    const until = Date.now() + ms;
+    let s = await state();
+    while (!done(s) && Date.now() < until) {
+      await wait(50);
+      s = await state();
+    }
+    return s;
+  };
   /** Starts a sub-level and skips its steps until a mini-game runs. */
   const toMini = async (id) => {
     await page.evaluate((s) => window.__sv.flow.story.debugPlay(s), id);
@@ -2162,40 +2185,46 @@ async function keyChecks(page) {
   /** Presses a key, then waits (a little) for what it should do. */
   const press = async (key, done) => {
     await page.keyboard.press(key);
-    for (let k = 0; k < 30; k++) {
-      await wait(50);
-      const s = await state();
-      if (done(s)) return s;
-    }
-    return state();
+    await wait(50);
+    return waitFor(done, 1450);
   };
+  /** Waits out a word game's guard (after it starts, after a change of phase): the next confirm key counts. */
+  const settle = () => waitFor((q) => !q.game || q.game.ready !== false, 2000);
   const ended = (name) => (s) => s.minis.includes(`${name}:won`) && s.step !== 'MiniGameStep';
 
   // 5.4: write, send, write it again with the debt named, send, hear the answer out.
   let s = await toMini('5.4');
   check(s.game?.name === 'LetterGame', `5.4 reaches the letter (${s.step})`);
   if (s.game?.name === 'LetterGame') {
-    await wait(300);
-    s = await state();
-    check(s.game.lit === null, 'no highlight before a direction key (touch players see nothing new)');
+    s = await settle();
+    check(s.game.lit === null, 'no highlight before a key (touch players see nothing new)');
+    s = await press('Enter', (q) => q.game?.lit === 'send');
+    check(s.game?.lit === 'send' && s.game.ids.includes('slot0'), `with no highlight, Enter only lights READ IT ALOUD AND SEND IT (${s.game?.lit}; ${s.game?.ids})`);
     s = await press('ArrowDown', (q) => q.game?.lit === 'slot0');
-    check(s.game?.lit === 'slot0', `the first arrow shows the highlight on the first word (${s.game?.lit})`);
+    check(s.game?.lit === 'slot0', `down from the last button wraps to the first word (${s.game?.lit})`);
     s = await press('ArrowUp', (q) => q.game?.lit === 'send');
     check(s.game?.lit === 'send', `up from the first button wraps to READ IT ALOUD AND SEND IT (${s.game?.lit})`);
     s = await press('Enter', (q) => q.game?.ids.includes('again'));
     check(s.game?.ids.join() === 'again,accept', `Enter sends the letter (${s.game?.ids})`);
+    s = await settle();
     s = await press('ArrowUp', (q) => q.game?.lit === 'again');
     s = await press('KeyJ', (q) => q.game?.ids.includes('send'));
     check(s.game?.ids.includes('slot1'), 'J on WRITE IT AGAIN goes back to the writing table');
-    s = await press('ArrowRight', (q) => q.game?.lit === 'slot1');
+    s = await settle();
+    s = await press('ArrowDown', (q) => q.game?.lit === 'slot1');
+    s = await press('ArrowRight', (q) => q.game?.picks?.[1] === 1);
+    check(s.game?.picks?.[1] === 1 && s.game.lit === 'slot1', `right on the second word steps it on to the debt (${s.game?.picks}; ${s.game?.lit})`);
+    s = await press('ArrowLeft', (q) => q.game?.picks?.[1] === 0);
+    check(s.game?.picks?.[1] === 0, `left steps it back (${s.game?.picks})`);
     s = await press('Space', (q) => q.game?.picks?.[1] === 1);
     check(s.game?.picks?.[1] === 1, `Space on the second word changes it to the debt (${s.game?.picks})`);
     s = await press('ArrowDown', (q) => q.game?.lit === 'slot2');
     s = await press('ArrowDown', (q) => q.game?.lit === 'send');
     s = await press('KeyX', (q) => q.game?.ids.includes('accept'));
+    s = await settle();
     s = await press('Enter', ended('LetterGame'));
     check(s.flags.letter === 'named', `the debt is named (letter: ${s.flags.letter})`);
-    check(ended('LetterGame')(s), `the scene moves on past the mini-game (${s.step}; ${s.minis})`);
+    check(ended('LetterGame')(s), `the scene moves on past the mini-game at once (${s.step}; ${s.minis})`);
   }
 
   // 6.2: put the pieces in order as they arrive, with the arrows and the confirm keys.
@@ -2203,8 +2232,9 @@ async function keyChecks(page) {
   check(s.game?.name === 'RumourGame', `6.2 reaches the rumour (${s.step})`);
   if (s.game?.name === 'RumourGame') {
     check(s.game.lit === null, 'no highlight before a direction key');
+    s = await settle();
     const confirms = ['Enter', 'Space', 'KeyJ', 'KeyX'];
-    for (let k = 0; k < 120 && s.game?.name === 'RumourGame'; k++) {
+    for (let k = 0; k < 120 && s.game?.name === 'RumourGame' && s.game.placed < 6; k++) {
       const { ids, lit, placed } = s.game;
       const target = ids.indexOf(String(placed));
       if (target < 0) {
@@ -2216,6 +2246,8 @@ async function keyChecks(page) {
         s = await press(key, (q) => q.game?.lit !== lit || q.game?.ids.join() !== ids.join());
       } else s = await press(confirms[placed % confirms.length], (q) => !q.game || q.game.placed !== placed);
     }
+    check(s.step === 'MiniGameStep' && s.game?.placed === 6, `the whole offer held on the board before the scene goes on (${s.step}; ${s.game?.placed})`);
+    s = await waitFor(ended('RumourGame'));
     check(ended('RumourGame')(s), `the pieces in order with the keyboard only, and the scene moves on (${s.step}; ${s.minis})`);
   }
   // 7.7: the flying bridge, from the keyboard only: drop it on a free opening (Space, Enter, J, X,

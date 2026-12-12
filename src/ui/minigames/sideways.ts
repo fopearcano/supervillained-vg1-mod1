@@ -5,7 +5,8 @@ import { STORY } from '../../config';
  * 341 x 211 on a 4:3 tablet, up to about 523 x 235): pure geometry, read by the views in
  * ui/minigames and the games in story/minigames (tests/minigamesSideways.test.ts). Most upright
  * layouts stay in their views; the beat games' (rhythmUpright), the ladders' and the boat's are
- * here beside their sideways ones, whose parts they share.
+ * here beside their sideways ones, whose parts they share, and the word games' are in
+ * wordsLayout.ts.
  */
 
 /**
@@ -414,7 +415,7 @@ export function tugSideways(_w: number, h: number): TugSideways {
 
 /**
  * The barons' letter sideways: the paper on the left; on the right, the word buttons and the
- * send button (writing), or the answer from Rome over its two buttons.
+ * send button (writing), or the answer from Rome, on a paper of its own, over its two buttons.
  */
 export interface LetterSideways {
   paper: Rect;

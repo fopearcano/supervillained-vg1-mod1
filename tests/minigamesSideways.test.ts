@@ -274,14 +274,17 @@ function scene() {
   const input = new Input();
   const ctx = {
     game: { input, audio: { play: () => {} } },
-    setControls: () => {},
     apply: () => {},
     notice: () => {},
   } as unknown as StoryScene;
   return { ctx, input };
 }
 
-type Peek = { buttons: Array<{ id: string; x: number; y: number; w: number; h: number }>; view: { body: { textHeight: number } } };
+type Peek = {
+  buttons: Array<{ id: string; x: number; y: number; w: number; h: number }>;
+  guardT: number;
+  view: { paper: Rect; papers: Rect[]; text: { textHeight: number; visible: boolean }; answer: { textHeight: number; visible: boolean } };
+};
 const peek = (game: MiniGame) => game as unknown as Peek;
 
 function step(game: MiniGame, ctx: StoryScene): void {
@@ -289,69 +292,96 @@ function step(game: MiniGame, ctx: StoryScene): void {
   game.update(DT, ctx);
 }
 
+/** Lays the game out at w x h, starts it and waits out the guard after its start (STORY.CHOICE_GUARD). */
+function begin<G extends MiniGame>(game: G, ctx: StoryScene, w: number, h: number): G {
+  game.layout(w, h);
+  game.start(ctx);
+  settle(game, ctx);
+  return game;
+}
+
+/** Steps until taps count again (the guard after a start or a change of phase). */
+function settle(game: MiniGame, ctx: StoryScene): void {
+  for (let k = 0; k < 60 && peek(game).guardT > 0; k++) step(game, ctx);
+}
+
 function tap(game: MiniGame, ctx: StoryScene, input: Input, id: string): void {
   const b = peek(game).buttons.find((q) => q.id === id)!;
   input.pushTap(b.x + b.w / 2, b.y + b.h / 2);
   step(game, ctx);
+  settle(game, ctx);
 }
 
-/** Every button on the screen under the HUD, none on another. */
-function expectFit(game: MiniGame, w: number, h: number, what: string): void {
+/** Every button on the screen under `top` (the HUD sideways, the paper upright) and 4 px above the bottom, none on another. */
+function expectFit(game: MiniGame, w: number, h: number, what: string, top = SIDEWAYS_TOP): void {
   const bs = peek(game).buttons;
-  for (const b of bs) expect(inside(b, w, h - 4), `${what}: ${b.id} at ${b.y}+${b.h}`).toBe(true);
+  for (const b of bs) expect(inside(b, w, h - 4, top), `${what}: ${b.id} at ${b.y}+${b.h}`).toBe(true);
   for (let i = 0; i < bs.length; i++) for (let j = i + 1; j < bs.length; j++) expect(overlap(bs[i]!, bs[j]!), `${what}: ${bs[i]!.id} / ${bs[j]!.id}`).toBe(false);
+}
+
+/** Every word in every slot together (4 x 4 x 4 letters), by taps: `each` sees each one. */
+function everyLetter(game: MiniGame, ctx: StoryScene, input: Input, each: (what: string) => void): void {
+  for (let a = 0; a < 4; a++) {
+    for (let b = 0; b < 4; b++) {
+      for (let c = 0; c < 4; c++) {
+        each(`words ${a}${b}${c}`);
+        tap(game, ctx, input, 'slot2');
+      }
+      tap(game, ctx, input, 'slot1');
+    }
+    tap(game, ctx, input, 'slot0');
+  }
 }
 
 describe('mini-games sideways: the word games fit the short screen', () => {
   for (const [w, h] of SIZES) {
-    it(`the letter at ${w} x ${h}: every wording, then the answer from Rome`, () => {
+    it(`the letter at ${w} x ${h}: every wording, then the answer from Rome on its paper`, () => {
       const { ctx, input } = scene();
-      const game = new LetterGame();
-      game.layout(w, h);
-      game.start(ctx);
-      step(game, ctx);
+      const game = begin(new LetterGame(), ctx, w, h);
       const col = letterSideways(w, h).col;
-      for (const b of peek(game).buttons) expect(b.x).toBeGreaterThanOrEqual(col.x);
-      // Each slot through all of its words.
-      for (let k = 0; k < 3; k++) {
-        for (let n = 0; n < 4; n++) {
-          tap(game, ctx, input, `slot${k}`);
-          expectFit(game, w, h, `slot${k} word ${n}`);
-        }
-      }
+      everyLetter(game, ctx, input, (what) => {
+        for (const b of peek(game).buttons) expect(b.x).toBeGreaterThanOrEqual(col.x);
+        expectFit(game, w, h, what);
+      });
       tap(game, ctx, input, 'send');
       expect(peek(game).buttons.map((b) => b.id)).toEqual(['again', 'accept']);
       expectFit(game, w, h, 'answer');
+      // The answer on a paper of its own in the column, over its buttons; the letter stays on the left.
+      const [letter, answer] = peek(game).view.papers;
+      expect(letter).toEqual(letterSideways(w, h).paper);
+      expect(inside(answer!, w, h)).toBe(true);
+      expect(answer!.x).toBe(col.x);
+      expect(answer!.h).toBe(peek(game).view.answer.textHeight + 8);
+      for (const b of peek(game).buttons) expect(b.y).toBeGreaterThan(answer!.y + answer!.h);
+      expect(peek(game).view.text.visible).toBe(true);
     });
 
-    it(`the rumour at ${w} x ${h}: all the pieces, then placed one by one`, () => {
-      const { ctx, input } = scene();
-      const game = new RumourGame();
-      game.layout(w, h);
-      game.start(ctx);
-      for (let k = 0; k < Math.ceil((6 * STORY.RUMOUR.ARRIVE_EVERY) / DT) + 5; k++) step(game, ctx);
-      expect(peek(game).buttons).toHaveLength(6);
-      expectFit(game, w, h, 'all arrived');
-      const r = rumourSideways(w, h);
-      for (let k = 0; k < 5; k++) {
-        tap(game, ctx, input, String(k));
-        const bs = peek(game).buttons;
-        expect(bs).toHaveLength(5 - k);
-        expectFit(game, w, h, `${k + 1} placed`);
-        // The paper (as tall as the notes) ends above the pieces still to place, and on the screen.
-        const paperBottom = r.paperTop + peek(game).view.body.textHeight + r.pad * 2;
-        expect(paperBottom).toBeLessThanOrEqual(h - 4);
-        for (const b of bs) expect(b.y).toBeGreaterThan(paperBottom);
-      }
-    });
+    for (const touch of [false, true]) {
+      it(`the rumour at ${w} x ${h} (${touch ? 'touch' : 'keys'}): all the pieces, then placed one by one`, () => {
+        const { ctx, input } = scene();
+        const game = new RumourGame();
+        game.touch = touch;
+        begin(game, ctx, w, h);
+        for (let k = 0; k < Math.ceil((6 * STORY.RUMOUR.ARRIVE_EVERY) / DT) + 5; k++) step(game, ctx);
+        expect(peek(game).buttons).toHaveLength(6);
+        expectFit(game, w, h, 'all arrived');
+        for (let k = 0; k < 6; k++) {
+          tap(game, ctx, input, String(k));
+          const bs = peek(game).buttons;
+          expect(bs).toHaveLength(5 - k);
+          expectFit(game, w, h, `${k + 1} placed`);
+          // The paper (as tall as the notes) ends above the pieces still to place, and on the screen.
+          const paper = peek(game).view.paper;
+          expect(paper.y + paper.h).toBeLessThanOrEqual(h - 4);
+          for (const b of bs) expect(b.y).toBeGreaterThan(paper.y + paper.h);
+        }
+      });
+    }
   }
 
   it('a turned screen lays the buttons out again, and back as they were upright', () => {
     const { ctx, input } = scene();
-    const game = new LetterGame();
-    game.layout(216, 400);
-    game.start(ctx);
-    step(game, ctx);
+    const game = begin(new LetterGame(), ctx, 216, 400);
     const upright = peek(game).buttons.map(({ id, x, y, w, h }) => ({ id, x, y, w, h }));
     game.fit(430, 200);
     expectFit(game, 430, 200, 'turned');
@@ -361,5 +391,88 @@ describe('mini-games sideways: the word games fit the short screen', () => {
     tap(game, ctx, input, 'slot0');
     tap(game, ctx, input, 'slot0');
     expect(peek(game).buttons.map(({ id, x, y, w, h }) => ({ id, x, y, w, h }))).toEqual(upright);
+  });
+});
+
+/**
+ * The upright views a short screen gives (core/app/display.ts computeViewport): a 550 x 900
+ * desktop window (183 x 300: two times 275 px is wider than DISPLAY.MAX_WIDTH, so three times
+ * 183), the narrowest at DISPLAY.MIN_WIDTH, a 1080 x 1752 phone, a 1200 x 1920 tablet, a desktop
+ * browser's window (about 200 x 323), an upright iPad, and two more phones.
+ */
+const UPRIGHT: Array<[number, number]> = [
+  [183, 300],
+  [192, 310],
+  [194, 313],
+  [198, 320],
+  [200, 323],
+  [211, 341],
+  [216, 348],
+  [223, 360],
+];
+
+/** Upright the paper starts under the HUD at y 76; the buttons under it. */
+const PAPER_TOP = 76;
+
+describe('mini-games upright: the word games fit a short screen', () => {
+  for (const [w, h] of UPRIGHT) {
+    it(`the letter at ${w} x ${h}: every wording on the paper over its buttons, then the answer in its place`, () => {
+      const { ctx, input } = scene();
+      const game = begin(new LetterGame(), ctx, w, h);
+      const v = () => peek(game).view;
+      everyLetter(game, ctx, input, (what) => {
+        expectFit(game, w, h, what, PAPER_TOP);
+        const [paper] = v().papers;
+        // The letter inside its paper (8 px of margin), the paper above the buttons.
+        expect(paper!.y).toBe(PAPER_TOP);
+        expect(PAPER_TOP + 8 + v().text.textHeight, what).toBeLessThanOrEqual(paper!.y + paper!.h - 8);
+        expect(paper!.y + paper!.h, what).toBeLessThan(peek(game).buttons[0]!.y);
+      });
+      tap(game, ctx, input, 'send');
+      expect(peek(game).buttons.map((b) => b.id)).toEqual(['again', 'accept']);
+      expectFit(game, w, h, 'answer', PAPER_TOP);
+      // The answer from Rome on the paper, in place of the letter; its buttons right under it.
+      expect(v().answer.visible).toBe(true);
+      expect(v().text.visible).toBe(false);
+      const [paper] = v().papers;
+      expect(paper!.h).toBeGreaterThanOrEqual(v().answer.textHeight + 16);
+      expect(peek(game).buttons[0]!.y).toBe(paper!.y + paper!.h + 8);
+      tap(game, ctx, input, 'again');
+      expect(v().text.visible).toBe(true);
+      expect(v().answer.visible).toBe(false);
+    });
+
+    for (const touch of [false, true]) {
+      it(`the rumour at ${w} x ${h} (${touch ? 'touch' : 'keys'}): all six pieces under the paper, then placed one by one, then the whole offer`, () => {
+        const { ctx, input } = scene();
+        const game = new RumourGame();
+        game.touch = touch;
+        begin(game, ctx, w, h);
+        for (let k = 0; k < Math.ceil((6 * STORY.RUMOUR.ARRIVE_EVERY) / DT) + 5; k++) step(game, ctx);
+        expect(peek(game).buttons).toHaveLength(6);
+        for (let k = 0; k <= 6; k++) {
+          if (k > 0) tap(game, ctx, input, String(k - 1));
+          const bs = peek(game).buttons;
+          expect(bs).toHaveLength(6 - k);
+          expectFit(game, w, h, `${k} placed`, PAPER_TOP);
+          const paper = peek(game).view.paper;
+          expect(paper.y).toBe(PAPER_TOP);
+          expect(paper.y + paper.h, `${k} placed`).toBeLessThanOrEqual(h - 4);
+          for (const b of bs) expect(b.y, `${k} placed: ${b.id}`).toBeGreaterThan(paper.y + paper.h);
+        }
+      });
+    }
+  }
+
+  it("keeps the letter where it always was on a tall screen (the pixel lock story-5.4: the harness's 200 x 430)", () => {
+    const { ctx } = scene();
+    const game = begin(new LetterGame(), ctx, 200, 430);
+    expect(peek(game).view.papers).toEqual([{ x: 8, y: 76, w: 184, h: 116 }]);
+    expect(peek(game).buttons.map(({ id, x, y, w, h }) => ({ id, x, y, w, h }))).toEqual([
+      { id: 'slot0', x: 16, y: 200, w: 168, h: 16 },
+      { id: 'slot1', x: 16, y: 220, w: 168, h: 16 },
+      { id: 'slot2', x: 16, y: 240, w: 168, h: 16 },
+      { id: 'send', x: 16, y: 266, w: 168, h: 26 },
+    ]);
   });
 });
