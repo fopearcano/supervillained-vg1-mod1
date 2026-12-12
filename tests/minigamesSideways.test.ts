@@ -346,11 +346,14 @@ describe('mini-games sideways: the word games fit the short screen', () => {
 });
 
 /**
- * The upright views a short screen gives (core/app/display.ts computeViewport): a 1080 x 1752
- * phone, a 1200 x 1920 tablet, a desktop browser's window (about 200 x 323), an upright iPad, and
- * two more phones.
+ * The upright views a short screen gives (core/app/display.ts computeViewport): a 550 x 900
+ * desktop window (183 x 300: two times 275 px is wider than DISPLAY.MAX_WIDTH, so three times
+ * 183), the narrowest at DISPLAY.MIN_WIDTH, a 1080 x 1752 phone, a 1200 x 1920 tablet, a desktop
+ * browser's window (about 200 x 323), an upright iPad, and two more phones.
  */
 const UPRIGHT: Array<[number, number]> = [
+  [183, 300],
+  [192, 310],
   [194, 313],
   [198, 320],
   [200, 323],

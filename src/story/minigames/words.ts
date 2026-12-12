@@ -344,10 +344,15 @@ export class RumourGame extends WordGame<RumourView> {
     return isLandscape(this.w, this.h) ? (k, n, dir) => gridStep(k, n, 2, dir) : columnStep;
   }
 
-  /** The pieces placed so far, numbered, or how to start (by touch, or with the keys). */
+  /**
+   * The pieces placed so far, numbered, or how to start (by touch, or with the keys). The keys'
+   * line wraps to no more lines than the touch one at any width (tests/wordGames.test.ts): the
+   * paper is as tall as it, and on the narrowest upright screens (180 x 291) one more line pushes
+   * the last of six pieces off the bottom.
+   */
   private get notes(): string {
     if (this.s.placed.length > 0) return this.s.placed.map((k, n) => `${n + 1}. ${RUMOUR[k]}`).join('\n');
-    return this.touch ? 'TAP THE PIECES IN THE ORDER THEY HAPPENED...' : 'ARROWS, SPACE: THE PIECES IN THE ORDER THEY HAPPENED...';
+    return this.touch ? 'TAP THE PIECES IN THE ORDER THEY HAPPENED...' : 'ARROWS, SPACE: IN THE ORDER THEY HAPPENED...';
   }
 
   protected rebuild(): void {

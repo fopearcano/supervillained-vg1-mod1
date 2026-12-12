@@ -564,6 +564,24 @@ describe('the word games word their objective for the input in use', () => {
     return n;
   };
 
+  it("the rumour's empty paper: the keys' line takes no more lines than the touch one at any width (the paper is as tall as it)", () => {
+    const notes = (touch: boolean): string => {
+      const game = new RumourGame();
+      game.touch = touch;
+      return peek(game).notes;
+    };
+    const [keys, touch] = [notes(false), notes(true)];
+    expect(keys).toMatch(/^ARROWS, SPACE/);
+    expect(touch).toMatch(/^TAP /);
+    // The paper's text wraps at w - 32 (ui/minigames/wordsView.ts), 8 px a letter: every upright
+    // width computeViewport gives (180 to 270) and the sideways ones.
+    const widths = [...Array.from({ length: 91 }, (_, k) => 180 + k), 341, 430, 480, 523];
+    for (const w of widths) {
+      const max = Math.floor((w - 32) / 8);
+      expect(lines(keys, max), `${keys} at ${w}`).toBeLessThanOrEqual(lines(touch, max));
+    }
+  });
+
   it("the keyboard's wording takes no more lines than the touch one in the HUD, upright and sideways", () => {
     // The HUD wraps the objective at w - 78 (ui/story/storyHud.ts), 8 px a letter.
     const widths = [192, 194, 198, 200, 211, 216, 223, 341, 430, 480, 523];
