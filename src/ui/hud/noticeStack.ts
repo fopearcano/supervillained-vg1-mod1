@@ -43,7 +43,7 @@ export class Notice extends Container {
     this.plate.visible = false;
     this.addChild(this.plate);
     const t = new PixelText(message, { color, outline: '#000000', align: 'center', maxWidth }).setOrigin(0.5, 0);
-    t.position.set(Math.round(w / 2), 84);
+    t.position.set(Math.round(w / 2), UPRIGHT_NOTICE_TOP);
     t.visible = false;
     this.text = t;
     this.addChild(t);

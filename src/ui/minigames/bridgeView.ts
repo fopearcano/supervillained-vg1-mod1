@@ -44,14 +44,39 @@ export function bridgeLayout(w: number, h: number): BridgeLayout {
   return isLandscape(w, h) ? bridgeSideways(w, h) : bridgeUpright(w, h);
 }
 
+/** The shout's lower edge over his hillock: this many px over the storey's top (3 px into his head). */
+const SHOUT_OVER = 18;
+/**
+ * Mourtzouphlos's hillock from its middle (bridgeHillX): the left tent's skirt 21 px left of it
+ * (the tent 14 px left, 7 px wide either way); he stands 2 px left of it, 10 px wide either way.
+ */
+const HILL_LEFT = 21;
+
+/** The middle of Mourtzouphlos's hillock across (his tents 14 px left and 8 px right of it). */
+export function bridgeHillX(L: Pick<BridgeLayout, 'faceX0' | 'faceX1'>): number {
+  return Math.round(L.faceX1 - (L.faceX1 - L.faceX0) * 0.12);
+}
+
 /**
  * Where Mourtzouphlos's shout stands (its lower edge: the text hangs over it, `textH` high): over
  * his hillock; upright, under the story's notices showing (`clearTop`: below them, 0 with none);
  * held sideways, under the HUD's band (SIDEWAYS_TOP), where the notices and the meters would cover it.
  */
 export function bridgeShoutY(L: BridgeLayout, w: number, h: number, clearTop: number, textH: number): number {
-  const over = L.storeyTop - 18;
+  const over = L.storeyTop - SHOUT_OVER;
   return isLandscape(w, h) ? Math.max(over, SIDEWAYS_TOP + 2 + textH) : Math.max(over, clearTop + textH);
+}
+
+/**
+ * The shout's middle across, its lower edge at `y` (bridgeShoutY), `textW` wide, inside the view:
+ * over his hillock while it stands over it; pushed down onto him (under the notices, or under the
+ * HUD's band held sideways), beside it on the left instead, clear of his tents and his face.
+ */
+export function bridgeShoutX(L: BridgeLayout, w: number, y: number, textW: number): number {
+  const half = Math.ceil(textW / 2) + 2;
+  const hillX = bridgeHillX(L);
+  const x = y <= L.storeyTop - SHOUT_OVER ? hillX : hillX - HILL_LEFT - 2 - half;
+  return Math.max(half, Math.min(w - half, x));
 }
 
 /** The pixel font's advance (px a letter). */
@@ -206,7 +231,7 @@ export class BridgeView extends Container {
       g.rect(0, horizon, w, L.seaY - horizon).fill(SKY_LOW);
     }
     // Over the storey's top: the tents' finials 16 px, his head 21 (BRIDGE_HILL_TOP: keep in step).
-    const hillX = Math.round(L.faceX1 - (L.faceX1 - L.faceX0) * 0.12);
+    const hillX = bridgeHillX(L);
     g.ellipse(hillX, L.storeyTop + 4, Math.round(w * 0.2), 12).fill(0x4a5a30);
     for (const dx of [-14, 8]) {
       const x = hillX + dx;
@@ -219,10 +244,9 @@ export class BridgeView extends Container {
     this.shout.visible = s.shoutT > 0;
     if (this.shout.visible) {
       this.shout.setText(s.shout);
-      // Over his hillock, inside the view, clear of the notices and the HUD (bridgeShoutY).
-      const half = Math.ceil(this.shout.textWidth / 2) + 2;
-      const x = Math.max(half, Math.min(w - half, hillX));
-      this.shout.position.set(x, bridgeShoutY(L, w, h, s.clearTop, this.shout.textHeight));
+      // Over his hillock (or beside it), inside the view, clear of the notices and the HUD.
+      const y = bridgeShoutY(L, w, h, s.clearTop, this.shout.textHeight);
+      this.shout.position.set(bridgeShoutX(L, w, y, this.shout.textWidth), y);
     }
     // The tower: the wooden storey hung with hides, its openings, the masonry down to the sea.
     const [wallBase, wallInk, wallLight] = s.wall.map(hex);

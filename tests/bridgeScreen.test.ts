@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { STORY } from '../src/config';
 import { UPRIGHT_NOTICE_TOP } from '../src/ui/hud/noticeStack';
-import { barRoom, bridgeBarLabels, bridgeLayout, bridgeShoutY, bridgeUpright } from '../src/ui/minigames/bridgeView';
+import { barRoom, bridgeBarLabels, bridgeHillX, bridgeLayout, bridgeShoutX, bridgeShoutY, bridgeUpright } from '../src/ui/minigames/bridgeView';
 import { BRIDGE_HILL_TOP, bridgeSideways, LADDER_SIDE, SIDEWAYS_TOP, type Rect } from '../src/ui/minigames/sideways';
 
 /**
@@ -78,6 +78,36 @@ describe("Mourtzouphlos's shout", () => {
     for (const [w, h] of SIDEWAYS) {
       const L = bridgeSideways(w, h);
       for (const clearTop of [0, 120]) expect(bridgeShoutY(L, w, h, clearTop, SHOUT_H) - SHOUT_H).toBeGreaterThanOrEqual(SIDEWAYS_TOP);
+    }
+  });
+
+  it('over his hillock while there is room; pushed down onto him, beside it on the left, never over his face or his tents', () => {
+    // 'COME HITHER!' (12 letters), the longer of his two shouts.
+    const textW = 12 * 8;
+    for (const [w, h] of [...UPRIGHT, ...SIDEWAYS]) {
+      const L = bridgeLayout(w, h);
+      const hillX = bridgeHillX(L);
+      for (const clearTop of [0, FIRST_NOTICE_BOTTOM, FIRST_NOTICE_BOTTOM + 22]) {
+        const y = bridgeShoutY(L, w, h, clearTop, SHOUT_H);
+        const x = bridgeShoutX(L, w, y, textW);
+        const where = `${w} x ${h} under notices to ${clearTop}`;
+        // Inside the view.
+        expect(x - textW / 2, where).toBeGreaterThanOrEqual(0);
+        expect(x + textW / 2, where).toBeLessThanOrEqual(w);
+        if (y <= L.storeyTop - 18) {
+          expect(x, where).toBe(Math.max(textW / 2 + 2, Math.min(w - textW / 2 - 2, hillX)));
+          continue;
+        }
+        // Its text reaches down past his head's top: it stands clear of the left tent's skirt (21 px left of the hill's middle).
+        expect(y - SHOUT_H, where).toBeLessThan(L.storeyTop + 16);
+        expect(x + textW / 2, where).toBeLessThan(hillX - 21);
+      }
+    }
+    // Held sideways it is always beside him: under the HUD's band it cannot stand over his head.
+    for (const [w, h] of SIDEWAYS) {
+      const L = bridgeSideways(w, h);
+      expect(bridgeShoutY(L, w, h, 0, SHOUT_H)).toBeGreaterThan(L.storeyTop - BRIDGE_HILL_TOP.EMPEROR);
+      expect(bridgeShoutX(L, w, bridgeShoutY(L, w, h, 0, SHOUT_H), textW) + textW / 2).toBeLessThan(bridgeHillX(L) - 21);
     }
   });
 });
