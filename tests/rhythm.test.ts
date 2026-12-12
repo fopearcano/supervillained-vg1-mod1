@@ -9,7 +9,7 @@ import { Autopilot, DEFAULT_POLICY } from '../src/story/pilot/autopilot';
 import { beatAt, beatInterval, newRhythm, rhythmConfig, rhythmWon, stepRhythm, type RhythmConfig, type RhythmEvent, type RhythmState } from '../src/systems/story/rhythm';
 import { bannerTextWidth } from '../src/ui/minigames/resultBanner';
 import { RHYTHM_HINT, rhythmScore } from '../src/ui/minigames/rhythmView';
-import { RHYTHM_BANNER, RHYTHM_CUE_HALF, RHYTHM_FRAME_HALF, RHYTHM_RAIL, rhythmUpright } from '../src/ui/minigames/sideways';
+import { RHYTHM_BANNER, RHYTHM_CUE_HALF, RHYTHM_FRAME_HALF, RHYTHM_RAIL, rhythmUpright, type RhythmLayout } from '../src/ui/minigames/sideways';
 
 // The view draws with Pixi and bakes its text on a canvas; the game needs neither. Its texts keep
 // what they were last set to (the hint is read back).
@@ -17,7 +17,14 @@ vi.mock('pixi.js', () => {
   class Container {
     visible = true;
     alpha = 1;
-    readonly position = { set: () => {} };
+    readonly position = {
+      x: 0,
+      y: 0,
+      set(x: number, y: number): void {
+        this.x = x;
+        this.y = y;
+      },
+    };
     addChild(): void {}
     destroy(): void {}
   }
@@ -32,7 +39,17 @@ vi.mock('pixi.js', () => {
       return this;
     }
   }
-  class Sprite extends Container {}
+  /** Anchored as the delivered banner's texture is (core/assets/manifest.ts: its foot, 2, 25 of 12 x 26) until set. */
+  class Sprite extends Container {
+    readonly anchor = {
+      x: 2 / 12,
+      y: 25 / 26,
+      set(x: number, y = x): void {
+        this.x = x;
+        this.y = y;
+      },
+    };
+  }
   return { Container, Graphics, Sprite };
 });
 vi.mock('../src/core/assets', () => ({ textures: { get: () => ({}) } }));
@@ -327,7 +344,13 @@ function scene(difficulty: Difficulty = 'knight') {
   return { ctx, input, sounds };
 }
 
-type Peek = { s: RhythmState; cfg: RhythmConfig; feedbackText: string; view: { hint: { text: string }; status: { text: string } } };
+type Shown = { visible: boolean; alpha: number; position: { x: number; y: number }; anchor: { x: number; y: number } };
+type Peek = {
+  s: RhythmState;
+  cfg: RhythmConfig;
+  feedbackText: string;
+  view: { hint: { text: string }; status: { text: string }; banners: Shown[]; L: RhythmLayout };
+};
 const peek = (g: RhythmGame) => g as unknown as Peek;
 
 function step(g: RhythmGame, ctx: StoryScene, p?: Autopilot): ReturnType<RhythmGame['update']> {
@@ -404,6 +427,41 @@ describe('the beat games: the game (story/minigames/rhythm.ts)', () => {
     expect(JSON.stringify(peek(g).s)).toBe(before);
     stepTo(g, ctx, g.time + STORY.RHYTHM.FEEDBACK + 2 * DT);
     expect(peek(g).view.status.text).toBe('');
+  });
+
+  it('draws each banner, top-left, inside its zone: under the title, above the box upright and the track sideways, fading', () => {
+    for (const [w, h] of [[192, 310], [216, 400], [341, 211], [430, 200], [523, 235]] as const) {
+      const { ctx, input } = scene();
+      const g = new RhythmGame(PARADE_RHYTHM);
+      g.layout(w, h);
+      g.start(ctx);
+      const { cfg, view } = peek(g);
+      let shown = 0;
+      let next = 0;
+      // Every beat struck on time, every frame looked at.
+      while (step(g, ctx) === 'running') {
+        if (next < cfg.beats && g.time + DT >= beatAt(cfg, next)) {
+          input.trigger('confirm');
+          next++;
+        }
+        for (const b of view.banners) {
+          if (!b.visible) continue;
+          shown++;
+          const L = view.L;
+          const left = b.position.x - b.anchor.x * RHYTHM_BANNER.W;
+          const top = b.position.y - b.anchor.y * RHYTHM_BANNER.H;
+          const where = `${w} x ${h} at ${g.time.toFixed(2)} s`;
+          expect(L.tearZones.some((z) => left >= z.x && left <= z.x + z.w), where).toBe(true);
+          expect(top, where).toBeGreaterThanOrEqual(L.tearTop);
+          expect(top + RHYTHM_BANNER.H, where).toBeLessThanOrEqual(L.tearFloor);
+          expect(b.alpha, where).toBeGreaterThan(0);
+          expect(b.alpha, where).toBeLessThanOrEqual(1);
+        }
+      }
+      expect(peek(g).s.hits).toBe(cfg.beats);
+      // Each banner shows about STORY.RHYTHM.BANNER.LIFE s.
+      expect(shown).toBeGreaterThan(cfg.beats * STORY.RHYTHM.BANNER.LIFE * 50);
+    }
   });
 
   for (const [name, o] of LEVELS) {

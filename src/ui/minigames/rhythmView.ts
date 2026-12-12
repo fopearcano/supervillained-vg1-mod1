@@ -70,6 +70,8 @@ export class RhythmView extends Container {
     for (let k = 0; k < beats; k++) this.cues.push(new PixelText(cue, { color: C.white, outline: '#000000' }).setOrigin(0.5));
     for (let k = 0; k < BANNER_POOL; k++) {
       const s = new Sprite(textures.get(spriteName('banner', (k >> 1) % 2)));
+      // Placed by its top-left corner, as the layout's zones are, not by the world prop's foot (its texture's anchor).
+      s.anchor.set(0);
       s.visible = false;
       this.banners.push(s);
     }
