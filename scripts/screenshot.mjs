@@ -1354,9 +1354,9 @@ const SCENARIOS = {
   /**
    * The mini-games, each reached by skipping its scene's steps: 4.1 the parade, 4.2 the boat,
    * 4.3 the rowing, 5.2 the ladders, 5.4 the letter (and the answer from Rome), 6.2 the rumour,
-   * 7.1 and 7.7 the tug, 7.7 the flying bridge (and the bridge let fall); and one no scene plays now, started from the dev server's modules:
-   * the hard ladders (axe-men, in 5.2). mg-<name>.png. The beat games are caught on their fourth
-   * beat, the first three struck from the keyboard on the game's own clock (its `time`, from beat 0).
+   * 7.1 and 7.7 the tug, 7.7 the flying bridge (and the bridge let fall). mg-<name>.png. The beat
+   * games are caught on their fourth beat, the first three struck from the keyboard on the game's own
+   * clock (its `time`, from beat 0).
    */
   async minigames(browser) {
     /** Taps a point of the game's screen (logical px), wherever the canvas sits in the window. */
@@ -1376,19 +1376,6 @@ const SCENARIOS = {
       await page.evaluate(() => localStorage.clear());
       const st = await skipTo(page, 'MiniGameStep', nth);
       if (!st) console.log(`[minigames] ${id}: no mini-game reached`);
-      return page;
-    };
-    /** Opens sub-level `id` at its first line and runs `make` (an expression over the minigames module `m`) next. */
-    const openExtra = async (id, make) => {
-      const page = await openGame(browser, `?story=${id}`);
-      await page.evaluate(() => localStorage.clear());
-      await skipTo(page, 'SayStep');
-      await page.evaluate(async (src) => {
-        const m = await import('/src/story/minigames/index.ts');
-        const s = window.__sv.top();
-        s.insert([m.mini(() => new Function('m', `return ${src}`)(m))]);
-        s.debugSkip();
-      }, make);
       return page;
     };
     const shot = (page, name) => page.screenshot({ path: `${OUT}/mg-${name}.png` });
@@ -1430,16 +1417,6 @@ const SCENARIOS = {
       }
       await wait(900);
       await shot(page, 'ladders');
-      await page.close();
-    }
-    {
-      const page = await openExtra('5.2', "new m.LaddersGame(16, true, 'zampanoKnight')");
-      for (let k = 0; k < 15; k++) {
-        await page.keyboard.press('ArrowUp');
-        await wait(160);
-      }
-      await wait(300);
-      await shot(page, 'ladders-hard');
       await page.close();
     }
     {

@@ -9,7 +9,6 @@ import { bandSpot, bandWalk, placeThing, playInstrument } from '../../../story/b
 import type { BandThing } from '../../../story/bandThing';
 import { walk } from '../../../story/walk/walkStep';
 import { C } from '../../../ui/widgets/retro';
-import { dreamSkin } from '../../../systems/campaign/costumes';
 import { CHAPTER_TITLES } from '../titles';
 import type { ChapterDef } from '../types';
 import { errand, type ErrandDef } from './errand';
@@ -115,13 +114,11 @@ export const CH5: ChapterDef = {
       source:
         'VILLEHARDOUIN PP. 21-22: THE SIEGE, THE SURRENDER, THE CITY DIVIDED BETWEEN VENETIANS AND FRANKS. THE LADDER, THE STONES AND THE BOLT OF CLOTH ARE ADAPTATION; THE CLOTH PREPARES THE COMMON PILE OF 1204. THE QUARRELS BELOW THE WALLS AND THE STRAY DOGS (AN ERRAND) ARE ADAPTATION. BAGNASKIZ AND HIS TOLL IN THE ERRAND ARE ADAPTATION.',
       script: () => {
-        let skin = 'zampano';
         let clothT = 0;
         return [
           stage('zara', [], { at: '4' }),
-          call(() => (skin = dreamSkin())),
           card('HIS CROSS CATCHES ON THE LADDER', '"GET A MOVE ON!"', { color: C.yellow, seconds: 1.8 }),
-          mini(() => new LaddersGame(16, false, skin), { won: { supervillained: 4 } }),
+          mini(() => new LaddersGame({ rungs: 16, objective: 'CLIMB THE LADDER, AVOID THE STONES', won: 'UP AND OVER!' }), { won: { supervillained: 4 } }),
           call((ctx) => {
             ctx.setStage('zara', { at: { x: 9.5, y: 5.5 } });
             ctx.addActor('sbrim', 'sbrimbrulonKnight', { x: 10.5, y: 5.5 }, { kind: 'idle', face: 'W' });

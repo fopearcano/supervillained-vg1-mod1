@@ -1,192 +1,155 @@
+import { DIFFICULTY, STORY } from '../../config';
 import { isLandscape } from '../../core/app/display';
 import type { CharacterKey } from '../../core/assets/manifest';
 import { dreamSkin } from '../../systems/campaign/costumes';
-import { C } from '../../ui/widgets/retro';
+import { boatConfig, boatReady, boatWaterShown, boatWon, newBoat, stepBoat, type BoatConfig, type BoatEvent, type BoatState } from '../../systems/story/boat';
+import {
+  LADDER_LANES,
+  laddersConfig,
+  laddersHeight,
+  laddersWon,
+  newLadders,
+  stepLadders,
+  type LaddersConfig,
+  type LaddersState,
+} from '../../systems/story/ladders';
+import { newTug, stepTug, tugLost, type TugState } from '../../systems/story/tug';
 import { BoatView } from '../../ui/minigames/boatView';
 import { LaddersView } from '../../ui/minigames/laddersView';
 import { TugView } from '../../ui/minigames/tugView';
-import { LADDER_SIDE, laddersRungY, laddersScroll, laddersSideways } from '../../ui/minigames/sideways';
-import { DIFFICULTY, STORY } from '../../config';
+import { LADDER_SIDE, LADDER_STEP, laddersSideways, laddersUpright, laddersViewTop, type LaddersLayout } from '../../ui/minigames/sideways';
+import { C } from '../../ui/widgets/retro';
 import type { Autopilot } from '../pilot/autopilot';
 import type { StoryScene } from '../engine/storyScene';
 import { MiniGame, type MiniResult } from './miniGame';
 
-/** Reads "pressed this step" for the common actions. */
-function act(ctx: StoryScene): boolean {
-  const i = ctx.game.input;
-  return i.consumeAny(['action', 'pee', 'confirm']);
+/**
+ * The action games' main press, from the keys: Space / Enter, J / X, UP / W (one call, so a key
+ * that queues two of them, or two keys in the same step, count once). Taps are read by each game as
+ * presses (Input.consumePresses: the finger going down, like a game button).
+ */
+function pressed(ctx: StoryScene): boolean {
+  return ctx.game.input.consumeAny(['action', 'pee', 'confirm', 'up']);
 }
+
+/** The masonry the ladders' wall takes when the stage has no palette of its own (base, ink, light). */
+const PLAIN_WALL = ['#8a7660', '#4b3630', '#c8ad88'] as const;
 
 // ---------------------------------------------------------------------------- ladders
 
-interface Falling {
-  lane: number;
-  y: number;
-  kind: 'stone' | 'pitch';
-  warn: number;
+export interface LaddersOptions {
+  /** The rungs to the top of the wall. */
+  rungs: number;
+  /** The HUD objective (it names no input: the board's own line does, for touch or the keys). */
+  objective: string;
+  /** The line on the board when he is up. */
+  won: string;
 }
 
+/** The ladders' notices (one line beside the meters held sideways: at most 32 letters). */
+export const LADDERS_NOTICES = { stone: 'STONE!' } as const;
+
 /**
- * Siege ladders (5.2 rehearsal, 7.2 the real thing): three ladders against the wall. Tap / UP to
- * climb a rung, LEFT / RIGHT (or tap the sides) to change ladder. Stones and pitch come down;
- * axe-men hold the parapet.
+ * 5.2, the siege ladders (the rules: systems/story/ladders.ts; the screen:
+ * ui/minigames/laddersView.ts): three ladders against Zara's wall. A press (a tap in the middle,
+ * Space / Enter, UP) climbs a rung; LEFT / RIGHT, or a tap on either side, changes ladder. Stones
+ * come down; a hit slides him down whole rungs. It cannot be lost.
  */
 export class LaddersGame extends MiniGame {
-  /** Wall, ladders, falling things, Zampanò and the axe-men: ui/minigames/laddersView.ts. */
-  private readonly view: LaddersView;
-  private lane = 1;
-  private rung = 0;
-  private slide = 0;
-  private falling: Falling[] = [];
-  private spawnT = 1;
-  /** OPTIONS > DIFFICULTY: the time between falling things (DifficultyLevel.LADDERS_SPAWN). */
-  private spawnScale = 1;
-  private hitT = 0;
-  private axeLane = 0;
-  private axeT = 0;
-  private climbT = 0;
+  /** Made in start(), dressed as the dog played (ctx.costume). */
+  private view: LaddersView | null = null;
+  private cfg: LaddersConfig = STORY.LADDERS;
+  private s: LaddersState;
+  /** What the board takes from the scene, kept for redraw(): the chapter's masonry and the HUD's lowest line (upright the band comes down to it). */
+  private wall: readonly string[] = PLAIN_WALL;
+  private hudBottom = 0;
 
-  constructor(
-    private readonly rungs: number,
-    private readonly hard: boolean,
-    skin: string,
-  ) {
+  constructor(private readonly o: LaddersOptions) {
     super();
     this.hidesStage = true;
-    this.objective = hard ? 'CLIMB! AVOID STONES, PITCH AND THE AXE-MEN' : 'REHEARSAL: CLIMB THE LADDER, AVOID THE STONES';
-    this.view = new LaddersView(skin, hard);
-    this.root.addChild(this.view);
-  }
-
-  private laneX(l: number): number {
-    return Math.round(this.w * (0.25 + l * 0.25));
-  }
-
-  /** Screen y of a rung, scrolling so Zampanò stays in the lower part of the screen. */
-  private rungY(r: number): number {
-    // Sideways he climbs low on the short screen, so what falls shows early (ui/minigames/sideways.ts).
-    if (isLandscape(this.w, this.h)) return laddersRungY(laddersSideways(this.w, this.h), this.rung, r);
-    const step = 22;
-    const base = this.h - 70;
-    const scroll = Math.max(0, this.rung - 6) * step;
-    return base - r * step + scroll;
+    this.objective = o.objective;
+    this.ending.won = o.won;
+    this.s = newLadders(o.rungs, this.cfg);
   }
 
   start(ctx: StoryScene): void {
-    ctx.setControls(false);
-    this.spawnScale = DIFFICULTY.LEVELS[ctx.game.difficulty].LADDERS_SPAWN;
+    // OPTIONS > DIFFICULTY: the time to the first stone and between the next ones.
+    this.cfg = laddersConfig(STORY.LADDERS, DIFFICULTY.LEVELS[ctx.game.difficulty].LADDERS_SPAWN);
+    this.s = newLadders(this.o.rungs, this.cfg);
+    this.view = new LaddersView(ctx.costume(dreamSkin()) as CharacterKey);
+    this.root.addChild(this.view);
+    this.read(ctx);
+  }
+
+  /** What it reads from the scene: it hides the world, so it carries the chapter's masonry palette into it. */
+  private read(ctx: StoryScene): void {
+    this.wall = ctx.world?.palette.wall ?? ctx.world?.palette.stone ?? PLAIN_WALL;
+    this.hudBottom = ctx.hud.bottom;
+  }
+
+  private layoutNow(): LaddersLayout {
+    return isLandscape(this.w, this.h) ? laddersSideways(this.w, this.h) : laddersUpright(this.w, this.h, this.hudBottom);
   }
 
   update(dt: number, ctx: StoryScene): MiniResult {
     const input = ctx.game.input;
-    const { w, h } = this;
-    // Input: taps on the sides change ladder, in the middle climb.
-    let climb = act(ctx) || input.consume('up');
-    for (const t of input.consumeTaps()) {
-      if (t.x < w * LADDER_SIDE) this.lane = Math.max(0, this.lane - 1);
-      else if (t.x > w * (1 - LADDER_SIDE)) this.lane = Math.min(2, this.lane + 1);
+    this.read(ctx);
+    // A press in the middle climbs; on either side it changes ladder.
+    let climb = pressed(ctx);
+    let moves = 0;
+    for (const t of input.consumePresses()) {
+      if (t.x < this.w * LADDER_SIDE) moves--;
+      else if (t.x > this.w * (1 - LADDER_SIDE)) moves++;
       else climb = true;
     }
-    if (input.consume('left')) this.lane = Math.max(0, this.lane - 1);
-    if (input.consume('right')) this.lane = Math.min(2, this.lane + 1);
-    this.climbT -= dt;
-    if (climb && this.hitT <= 0 && this.slide <= 0 && this.climbT <= 0) {
-      this.climbT = STORY.LADDERS.CLIMB_GAP;
-      this.rung++;
-      ctx.game.audio.play('click', { volume: 0.4, rate: 1 + (this.rung % 4) * 0.1 });
-    }
-    if (this.slide > 0) {
-      this.slide -= dt;
-      this.rung = Math.max(0, this.rung - dt * STORY.LADDERS.SLIDE_RATE);
-    }
-    this.hitT -= dt;
-
-    // Falling things
-    this.spawnT -= dt;
-    if (this.spawnT <= 0) {
-      const Lc = STORY.LADDERS;
-      this.spawnT = (this.hard ? Lc.SPAWN_HARD : Lc.SPAWN) * this.spawnScale * (0.7 + Math.random() * 0.6);
-      this.falling.push({ lane: Math.floor(Math.random() * 3), y: -20, kind: this.hard && Math.random() < Lc.PITCH_CHANCE ? 'pitch' : 'stone', warn: Lc.WARN });
-    }
-    const heroY = this.rungY(this.rung);
-    for (let k = this.falling.length - 1; k >= 0; k--) {
-      const f = this.falling[k]!;
-      if (f.warn > 0) {
-        f.warn -= dt;
-        continue;
-      }
-      f.y += dt * (f.kind === 'pitch' ? STORY.LADDERS.PITCH_SPEED : STORY.LADDERS.STONE_SPEED);
-      if (f.lane === this.lane && Math.abs(f.y - (heroY - 14)) < 12 && this.hitT <= 0) {
-        this.hitT = STORY.LADDERS.HIT_TIME;
-        this.slide = STORY.LADDERS.SLIDE_TIME;
+    if (input.consume('left')) moves--;
+    if (input.consume('right')) moves++;
+    const viewTop = laddersViewTop(this.layoutNow(), laddersHeight(this.s, this.cfg));
+    for (const e of stepLadders(this.s, { climb, moves, viewTop }, dt, this.rng, this.cfg)) {
+      if (e === 'climb') {
+        ctx.game.audio.play('click', { volume: 0.4, rate: 1 + (this.s.rung % 4) * 0.1 });
+      } else {
         ctx.game.audio.play('hurt');
-        ctx.notice(f.kind === 'pitch' ? 'PITCH!' : 'STONE!', C.red);
-        this.falling.splice(k, 1);
-        continue;
-      }
-      if (f.y > h + 20) this.falling.splice(k, 1);
-    }
-    // Axe-men hold the parapet: move between ladders near the top.
-    const top = this.rungY(this.rungs);
-    if (this.hard) {
-      this.axeT -= dt;
-      if (this.axeT <= 0) {
-        this.axeT = STORY.LADDERS.AXE_EVERY;
-        this.axeLane = Math.floor(Math.random() * 3);
-      }
-      for (let k = 0; k < this.view.axemanCount; k++) {
-        const l = k === 0 ? this.axeLane : (this.axeLane + 2) % 3;
-        this.view.placeAxeman(k, this.laneX(l), top - 4);
-        if (l === this.lane && this.rung > this.rungs - 2 && this.hitT <= 0) {
-          this.hitT = STORY.LADDERS.AXE_HIT_TIME;
-          this.slide = STORY.LADDERS.AXE_SLIDE_TIME;
-          ctx.game.audio.play('hit');
-          ctx.notice('AXE-MEN HOLD THE PARAPET', C.red);
-        }
+        ctx.notice(LADDERS_NOTICES.stone, C.red);
       }
     }
+    this.redraw();
+    return laddersWon(this.s) ? 'won' : 'running';
+  }
 
-    // Draw: wall, ladders, falling things.
-    // This mini-game hides the world, so carry the active chapter's masonry palette into it.
-    const wall = ctx.world?.palette.wall ?? ctx.world?.palette.stone ?? ['#8a7660', '#4b3630', '#c8ad88'];
-    this.view.draw({
-      w,
-      h,
-      wall,
-      rung: this.rung,
-      rungs: this.rungs,
-      lane: this.lane,
-      hitT: this.hitT,
-      top,
-      heroY,
-      falling: this.falling,
-      skin: this.heroSkin(ctx) as CharacterKey,
-      laneX: (l) => this.laneX(l),
-      rungY: (r) => this.rungY(r),
-      ...(isLandscape(w, h) ? { scroll: laddersScroll(laddersSideways(w, h), this.rung) } : {}),
+  override redraw(): void {
+    const s = this.s;
+    this.view?.draw({
+      w: this.w,
+      h: this.h,
+      layout: this.layoutNow(),
+      wall: this.wall,
+      rung: s.rung,
+      rungs: s.rungs,
+      height: laddersHeight(s, this.cfg),
+      lane: s.lane,
+      hitT: s.hitT,
+      stones: s.stones,
+      touch: this.touch,
+      time: this.time,
     });
-    return this.rung >= this.rungs ? 'won' : 'running';
   }
 
-  private heroSkin(_ctx: StoryScene): string {
-    return dreamSkin();
-  }
-
-  /** Autopilot: climb at a human tapping rate, dodge to a clear ladder, wait out the axe-men. */
+  /** Autopilot: climb at a human tapping rate, dodge to a clear ladder. */
   override pilot(_dt: number, ctx: StoryScene, p: Autopilot): void {
-    const heroY = this.rungY(this.rung);
-    const threat = (lane: number) =>
-      this.falling.some((f) => f.lane === lane && (f.warn > 0 || (f.y < heroY && f.y > heroY - STORY.PILOT.LADDER_LOOKAHEAD)));
-    const axeLanes = this.hard && this.rung > this.rungs - 3 ? [this.axeLane, (this.axeLane + 2) % 3] : [];
-    const bad = (lane: number) => threat(lane) || axeLanes.includes(lane);
-    if (bad(this.lane)) {
-      const options = [this.lane - 1, this.lane + 1].filter((l) => l >= 0 && l <= 2 && !bad(l));
-      const far = [0, 1, 2].filter((l) => !bad(l));
+    const P = STORY.PILOT;
+    const s = this.s;
+    const height = laddersHeight(s, this.cfg);
+    // LADDER_LOOKAHEAD is in upright px: the same reach in rungs whatever the layout.
+    const look = P.LADDER_LOOKAHEAD / LADDER_STEP;
+    const threat = (lane: number) => s.stones.some((f) => f.lane === lane && (f.warn > 0 || (f.r > height && f.r < height + look)));
+    if (threat(s.lane)) {
+      const options = [s.lane - 1, s.lane + 1].filter((l) => l >= 0 && l < LADDER_LANES && !threat(l));
+      const far = [0, 1, 2].filter((l) => !threat(l));
       const goal = options[0] ?? far[0];
-      if (goal !== undefined && p.tick('ladder-move', 0.12 + (1 - p.policy.skill) * 0.25)) p.press(ctx, goal < this.lane ? 'left' : 'right');
-      if (axeLanes.includes(this.lane)) return; // never climb into an axe
+      if (goal !== undefined && p.tick('ladder-move', P.LADDER_MOVE + (1 - p.policy.skill) * P.LADDER_MOVE_SLOW)) p.press(ctx, goal < s.lane ? 'left' : 'right');
     }
-    const rate = STORY.PILOT.LADDER_TAPS * (0.6 + 0.4 * p.policy.skill);
+    const rate = P.LADDER_TAPS * (P.LADDER_PACE + P.LADDER_PACE_SKILL * p.policy.skill);
     if (p.tick('ladder-climb', 1 / rate)) p.press(ctx, 'up');
   }
 }
@@ -195,49 +158,50 @@ export class LaddersGame extends MiniGame {
 
 export interface TugOptions {
   objective: string;
-  label: string;
+  /** The caption over the board, for a touch player and for the keys (the keys' no wider than 22 letters: the narrowest view upright). */
+  label: { touch: string; keys: string };
+  /** The line on the board when he gets away (the game is meant to be lost). */
+  lost: string;
   /** Who is pulled ahead of Zampanò (Confusione into the breach, in his mail as on the stage; the prince's boat). */
   friend: 'confusioneKnight' | 'prince';
 }
 
 /**
- * Mash against a force that keeps growing; meant to be lost. 7.7: Zampanò holds Aleaume (Confusione)
- * by the foot and he wriggles free. 7.1: rowing the prince along the walls while the shouting
- * sends the boat back.
+ * Press against a pull that keeps growing; meant to be lost (the rules: systems/story/tug.ts; the
+ * board: ui/minigames/tugView.ts). Every press (a tap anywhere, Space / Enter, UP) pulls back.
+ * 7.7: Zampanò holds Aleaume (Confusione) by the foot and he wriggles free. 7.1: rowing the prince
+ * along the walls while the shouting sends the boat back.
  */
 export class TugGame extends MiniGame {
-  /** The board, the two of them, the rope, the bar and the caption: ui/minigames/tugView.ts. */
-  private readonly view: TugView;
-  private pos = 0;
-  private lastPull = -1;
+  /** Made in start(), dressed as the dog played (ctx.costume). */
+  private view: TugView | null = null;
+  private s: TugState = newTug();
 
-  constructor(o: TugOptions = { objective: 'HOLD ALEAUME BACK BY THE FOOT', label: 'MASH TO HOLD HIM BACK!', friend: 'confusioneKnight' }) {
+  constructor(private readonly o: TugOptions) {
     super();
     this.hidesStage = true;
     this.objective = o.objective;
-    this.view = new TugView(o.label, o.friend);
-    this.root.addChild(this.view);
+    this.ending.lost = o.lost;
   }
 
   start(ctx: StoryScene): void {
-    ctx.setControls(false);
+    this.s = newTug();
+    this.view = new TugView(ctx.costume(dreamSkin()) as CharacterKey, this.o.label, this.o.friend);
+    this.root.addChild(this.view);
   }
 
   update(dt: number, ctx: StoryScene): MiniResult {
-    const { w, h } = this;
-    let pulls = ctx.game.input.consumeTaps().length;
-    if (act(ctx)) pulls++;
-    // He pulls harder and harder: the player cannot win.
-    const T = STORY.TUG;
-    const force = T.BASE + this.time * T.GROW;
-    this.pos += force * dt - pulls * T.PULL;
-    this.pos = Math.max(-0.3, Math.min(1, this.pos));
-    if (pulls) {
-      this.lastPull = this.time;
-      ctx.game.audio.play('click', { volume: 0.4 });
-    }
-    this.view.draw(w, h, this.pos, this.time, this.time - this.lastPull);
-    return this.pos >= 1 ? 'lost' : 'running';
+    let pulls = ctx.game.input.consumePresses().length;
+    if (pressed(ctx)) pulls++;
+    stepTug(this.s, pulls, dt, STORY.TUG);
+    if (pulls) ctx.game.audio.play('click', { volume: 0.4 });
+    this.redraw();
+    return tugLost(this.s) ? 'lost' : 'running';
+  }
+
+  override redraw(): void {
+    const s = this.s;
+    this.view?.draw(this.w, this.h, s.pos, s.t, s.t - s.lastPull, this.touch);
   }
 
   /** Autopilot: mash as fast as a person can (it is still meant to be lost). */
@@ -248,67 +212,97 @@ export class TugGame extends MiniGame {
 
 // ---------------------------------------------------------------------------- the boat
 
+export interface BoatOptions {
+  objective: string;
+  /** The line on the board when the skiff is alongside. */
+  won: string;
+  /** Who rides in the bow minding the bucket, as the script names him (dressed for the dream as on the stage). */
+  mate?: CharacterKey;
+}
+
+/** The boat's notices (one line beside the meters held sideways: at most 32 letters). */
+export const BOAT_NOTICES = { splash: 'TOO FAST: WATER IN THE BOAT', swamped: 'SWAMPED! HALF THE WAY LOST' } as const;
+
 /**
- * 4.2: ease a skiff alongside a ship (the horse transport, with hay and water for the horses).
- * Each stroke brings the boat closer; strokes too close together slosh water in, and a full boat
- * swamps. `bob` names an actor that rocks on the swell while the game runs.
+ * 4.2: ease a skiff alongside a ship (the horse transport, with hay and water for the horses; the
+ * rules: systems/story/boat.ts; the scene, drawn in place of the stage: ui/minigames/boatView.ts).
+ * Each stroke (a tap anywhere, Space / Enter, UP) brings the skiff closer; strokes too close
+ * together slosh water in, and a full boat swamps: half the way lost while the mate bails it out.
+ * It cannot be lost.
  */
 export class BoatGame extends MiniGame {
-  /** The distance and water bars and their caption: ui/minigames/boatView.ts. */
-  private readonly view = new BoatView();
-  private progress = 0;
-  private water = 0;
-  private lastStroke = -9;
-  private swampedT = 0;
-  /** OPTIONS > DIFFICULTY: the water a stroke too soon puts in (DifficultyLevel.BOAT_SPLASH). */
-  private splashScale = 1;
+  /** Made in start(), dressed as the dog played (ctx.costume). */
+  private view: BoatView | null = null;
+  private cfg: BoatConfig = STORY.BOAT;
+  private s: BoatState = newBoat();
 
-  constructor(private readonly o: { objective: string; bob?: string } = { objective: 'EASE ALONGSIDE WITHOUT SWAMPING THE BOAT' }) {
+  constructor(private readonly o: BoatOptions) {
     super();
+    this.hidesStage = true;
     this.objective = o.objective;
+    this.ending.won = o.won;
   }
 
   start(ctx: StoryScene): void {
-    ctx.setControls(false);
+    // OPTIONS > DIFFICULTY: the water a stroke too soon puts in.
+    this.cfg = boatConfig(STORY.BOAT, DIFFICULTY.LEVELS[ctx.game.difficulty].BOAT_SPLASH);
+    this.s = newBoat();
+    // Dressed as the stage dresses him, so the sheet the stage loaded for his figure is the one drawn.
+    const mate = this.o.mate ? (ctx.dress(this.o.mate) as CharacterKey) : null;
+    this.view = new BoatView(ctx.costume(dreamSkin()) as CharacterKey, mate);
     this.root.addChild(this.view);
-    this.splashScale = DIFFICULTY.LEVELS[ctx.game.difficulty].BOAT_SPLASH;
   }
 
   update(dt: number, ctx: StoryScene): MiniResult {
-    const B = STORY.BOAT;
-    let strokes = ctx.game.input.consumeTaps().length;
-    if (act(ctx)) strokes++;
-    this.swampedT -= dt;
-    if (strokes && this.swampedT <= 0) {
-      if (this.time - this.lastStroke < B.MIN_GAP) {
-        this.water += B.SPLASH * this.splashScale;
-        ctx.game.audio.play('splash', { volume: 0.5 });
-        ctx.notice('TOO HARD: WATER IN THE BOAT', C.orange);
-      } else {
-        this.progress = Math.min(1, this.progress + B.STROKE);
-        ctx.game.audio.play('click', { volume: 0.5 });
-      }
-      this.lastStroke = this.time;
+    let strokes = ctx.game.input.consumePresses().length;
+    if (pressed(ctx)) strokes++;
+    for (const e of stepBoat(this.s, strokes, dt, this.cfg)) this.tell(e, ctx);
+    this.redraw();
+    return boatWon(this.s) ? 'won' : 'running';
+  }
+
+  /** Sounds and notices for what happened this step. */
+  private tell(e: BoatEvent, ctx: StoryScene): void {
+    const audio = ctx.game.audio;
+    switch (e) {
+      case 'stroke':
+        audio.play('click', { volume: 0.5 });
+        break;
+      case 'splash':
+        audio.play('splash', { volume: 0.5 });
+        ctx.notice(BOAT_NOTICES.splash, C.orange);
+        break;
+      case 'swamped':
+        ctx.shake(4);
+        ctx.notice(BOAT_NOTICES.swamped, C.red);
+        audio.play('hurt');
+        break;
+      case 'afloat':
+        // Bailed out: strokes count again.
+        audio.play('click', { volume: 0.4, rate: 1.3 });
+        break;
     }
-    this.water = Math.max(0, this.water - B.DRAIN * dt);
-    if (this.water >= 1) {
-      this.water = 0;
-      this.progress = Math.max(0, this.progress - 0.5);
-      this.swampedT = 1.2;
-      ctx.shake(4);
-      ctx.notice('SWAMPED! BAIL OUT AND TRY AGAIN', C.red);
-      ctx.game.audio.play('hurt');
-    }
-    const rocking = this.o.bob ? ctx.actors.get(this.o.bob) : undefined;
-    if (rocking) rocking.z = Math.sin(this.time * 2) * 1.5;
-    const { w, h } = this;
-    this.view.draw(w, h, this.progress, this.water, this.swampedT);
-    return this.progress >= 1 ? 'won' : 'running';
+  }
+
+  override redraw(): void {
+    const s = this.s;
+    this.view?.draw({
+      w: this.w,
+      h: this.h,
+      progress: s.progress,
+      water: boatWaterShown(s, this.cfg),
+      bailing: s.swampedT > 0,
+      ready: boatReady(s, this.cfg),
+      sinceStroke: s.t - s.lastStroke,
+      time: s.t,
+      touch: this.touch,
+    });
   }
 
   /** Autopilot: steady strokes, a little too eager when unskilled. */
   override pilot(_dt: number, ctx: StoryScene, p: Autopilot): void {
-    const gap = STORY.BOAT.MIN_GAP * (1.05 + p.policy.skill * 0.4);
-    p.every(ctx, 'boat', p.random() < 0.08 * (1 - p.policy.skill) ? gap * 0.6 : gap, 'confirm');
+    const P = STORY.PILOT;
+    const gap = STORY.BOAT.MIN_GAP * (P.BOAT_PACE + p.policy.skill * P.BOAT_PACE_SKILL);
+    p.every(ctx, 'boat', p.random() < P.BOAT_EAGER * (1 - p.policy.skill) ? gap * P.BOAT_EAGER_GAP : gap, 'confirm');
   }
 }

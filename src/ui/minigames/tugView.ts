@@ -1,13 +1,13 @@
-import { Container, Graphics, Sprite } from 'pixi.js';
+import { Container, Graphics, Rectangle, Sprite, Texture } from 'pixi.js';
 import { isLandscape } from '../../core/app/display';
 import { textures, tryLoadTexture } from '../../core/assets';
 import { ensureCharacters } from '../../core/assets/build';
 import { animationFrame } from '../../core/assets/animationTiming';
-import { CHARACTERS, textureName } from '../../core/assets/manifest';
+import { CHARACTERS, textureName, type CharacterKey } from '../../core/assets/manifest';
 import { PixelText } from '../../core/render/text/pixelText';
 import { C, frameRect } from '../widgets/retro';
 import { hex } from '../../core/util/color';
-import { tugSideways } from './sideways';
+import { TUG_ART_TOP, TUG_ART_W, tugSideways } from './sideways';
 
 /**
  * Under the board's middle line, the caption's place when the friend is a man of the 120 px cast
@@ -16,15 +16,35 @@ import { tugSideways } from './sideways';
 const MAN_CAPTION = 28;
 /** How much further back Zampanò holds on behind a man (px: the prince's run reaches 44 px behind his feet). */
 const MAN_BACK = 30;
+/** Upright, the caption's place over the board's middle line for a dog (above the painted layer). */
+const DOG_CAPTION = -52;
+/** The painted layers are painted at twice the logical resolution: drawn at half size, every pixel kept whole. */
+const ART_SCALE = TUG_ART_W / 360;
+/**
+ * The plain run of each layer (x and width in the art's px) repeated to its left, where the view is
+ * wider than the layer: the breach's battlements, wall and rubble; the golden horn's tower, wall
+ * and roofs. Cut where the run joins itself without a seam (the hole and the moon stay single).
+ */
+const FILL = { breach: { x: 58, w: 142 }, 'golden-horn': { x: 13, w: 122 } } as const;
+/** Seconds an oar stroke lasts on the board (drawing only). */
+const OAR_STROKE = 0.34;
+
+export type TugScene = keyof typeof FILL;
 
 /**
- * The tug of war's board (story/minigames/action.ts TugGame): the band, the hole, Zampanò in his
- * mail holding on behind the friend he pulls, the rope, the bar and the caption. Drawn at the end
- * of the game's update.
+ * The tug of war's board (story/minigames/action.ts TugGame): the band, the hole or the walls,
+ * Zampanò (or the dog played) in his mail holding on behind the friend he pulls, or rowing him, the
+ * rope or the oar, the bar and the caption. The painted layer is anchored on the right (the hole
+ * lines up with where the friend goes in) at a uniform half scale, and a seamless run of it fills
+ * the rest to the left. Drawn from the game's state at the end of each update and when the screen turns.
  */
 export class TugView extends Container {
   private readonly backing = new Graphics();
+  /** The painted layer, and the run of it repeated to its left (rebuilt when the width changes). */
   private readonly scenery = new Sprite();
+  private readonly fill = new Container();
+  /** The layer's plain run (FILL), cut from it once it has loaded. */
+  private piece: Texture | null = null;
   private readonly skiff = new Sprite({ visible: false });
   private readonly seat = new Graphics();
   private readonly g = new Graphics();
@@ -33,30 +53,43 @@ export class TugView extends Container {
   private readonly friend: Sprite;
   private surroundW = 0;
   private surroundH = 0;
+  /** The caption's wrap width, set when the width changes (setStyle redraws the text). */
+  private captionW = -1;
   /** The friend is one of the 120 px men (the caption goes under the board). */
   private readonly man: boolean;
+  private readonly scene: TugScene;
 
-  /** `text`: the caption over the board; `friendKey`: who is pulled ahead of Zampanò. */
+  /**
+   * `skin`: the dog holding on (ctx.costume(dreamSkin()): Zampanò, or the dog played with `?as=`);
+   * `labels`: the caption over the board for a touch player and for the keys; `friendKey`: who is
+   * pulled ahead of him.
+   */
   constructor(
-    text: string,
+    private readonly skin: CharacterKey,
+    private readonly labels: { touch: string; keys: string },
     private readonly friendKey: 'confusioneKnight' | 'prince',
   ) {
     super();
     this.man = CHARACTERS[friendKey].body !== undefined;
-    this.caption = new PixelText(text, { color: C.yellow, shadow: '#000000' }).setOrigin(0.5);
-    void ensureCharacters(['zampanoKnight', friendKey]);
-    this.hero = new Sprite(textures.get(textureName('zampanoKnight', 'run', 'E', 0)));
+    this.caption = new PixelText(labels.touch, { color: C.yellow, shadow: '#000000', align: 'center' }).setOrigin(0.5);
+    void ensureCharacters([skin, friendKey]);
+    this.hero = new Sprite(textures.get(textureName(skin, 'run', 'E', 0)));
     this.friend = new Sprite(textures.get(textureName(friendKey, 'run', 'E', 0)));
     this.hero.anchor.set(0.5, 0.9);
     this.friend.anchor.set(0.5, 0.9);
     this.scenery.visible = false;
-    this.addChild(this.backing, this.scenery, this.skiff, this.g, this.hero, this.friend, this.caption);
-    const scene = friendKey === 'prince' ? 'golden-horn' : 'breach';
-    void tryLoadTexture(`minigame-art/${scene}.png`).then((art) => {
+    this.scenery.scale.set(ART_SCALE);
+    this.addChild(this.backing, this.fill, this.scenery, this.skiff, this.g, this.hero, this.friend, this.caption);
+    this.scene = friendKey === 'prince' ? 'golden-horn' : 'breach';
+    void tryLoadTexture(`minigame-art/${this.scene}.png`).then((art) => {
       if (!art || this.destroyed) return;
       art.source.scaleMode = 'nearest';
+      const run = FILL[this.scene];
+      this.piece = new Texture({ source: art.source, frame: new Rectangle(run.x, 0, run.w, art.height) });
       this.scenery.texture = art;
       this.scenery.visible = true;
+      // Laid out again with the art at the next frame (drawSurround builds the fill once it has it).
+      this.surroundW = 0;
     });
     if (friendKey === 'prince') {
       this.addChild(this.seat);
@@ -71,16 +104,22 @@ export class TugView extends Container {
     }
   }
 
-  /** `pos`: how far the friend has pulled toward the hole (1: free). */
-  draw(w: number, h: number, pos: number, time: number, sincePull: number): void {
+  /** `pos`: how far the friend has pulled toward the hole (1: free); `touch`: the caption for a touch player, else for the keys. */
+  draw(w: number, h: number, pos: number, time: number, sincePull: number, touch: boolean): void {
+    this.caption.setText(touch ? this.labels.touch : this.labels.keys);
+    if (this.captionW !== w - 16) {
+      this.captionW = w - 16;
+      this.caption.setStyle({ maxWidth: this.captionW });
+    }
     if (isLandscape(w, h)) {
       const s = tugSideways(w, h);
       this.drawBoard(w, h, s.cy, pos, time, sincePull);
       this.caption.position.set(Math.round(w / 2), this.man ? s.cy + MAN_CAPTION : s.captionY);
       return;
     }
-    this.drawBoard(w, h, h * 0.5, pos, time, sincePull);
-    this.caption.position.set(Math.round(w / 2), Math.round(h * 0.5 + (this.man ? MAN_CAPTION : -52)));
+    const cy = Math.round(h * 0.5);
+    this.drawBoard(w, h, cy, pos, time, sincePull);
+    this.caption.position.set(Math.round(w / 2), cy + (this.man ? MAN_CAPTION : DOG_CAPTION));
   }
 
   private drawBoard(w: number, h: number, cy: number, pos: number, time: number, sincePull: number): void {
@@ -88,12 +127,8 @@ export class TugView extends Container {
     g.clear();
     const rowing = this.friendKey === 'prince';
     this.drawSurround(w, h, cy, rowing);
-    const art = this.scenery;
-    art.position.set(0, cy - 40);
-    art.width = w;
-    art.height = rowing ? 80 : 59;
     const holeX = w - 20;
-    if (!art.visible && !rowing) g.rect(holeX - 6, cy - 30, 26, 50).fill(0x0a0606);
+    if (!this.scenery.visible && !rowing) g.rect(holeX - 6, cy - 30, 26, 50).fill(0x0a0606);
     const fx = Math.round(w * 0.5 + pos * (holeX - w * 0.5 - 10));
     // Behind a man (the prince) Zampanò holds on further back, clear of his cloak and trailing leg.
     const back = this.man ? MAN_BACK : 0;
@@ -101,9 +136,9 @@ export class TugView extends Container {
     this.friend.position.set(fx, cy + (rowing ? 26 + bob : 10));
     this.hero.position.set(fx - 34 - back, cy + 12 + bob);
     if (this.skiff.visible) {
-      this.skiff.position.set(fx - 85, Math.round(cy) + bob);
+      this.skiff.position.set(fx - 85, cy + bob);
     } else if (rowing) {
-      const y = Math.round(cy + 11);
+      const y = cy + 11;
       g.rect(fx - 87, y + 9, 94, 1).fill(0x174d61);
       g.rect(fx - 71, y + 12, 72, 1).fill(0x226578);
       g.poly([fx - 83, y - 2, fx + 16, y - 2, fx + 8, y + 8, fx - 74, y + 8])
@@ -121,7 +156,7 @@ export class TugView extends Container {
     frameRect(g, 20, cy + 40, bw, 6, hex(C.yellow));
     if (rowing) {
       this.seat.clear().rect(0, 0, w, cy + 13 + bob).fill(0xffffff);
-      const stroke = Math.sin(Math.PI * Math.min(1, sincePull / 0.34));
+      const stroke = Math.sin(Math.PI * Math.min(1, sincePull / OAR_STROKE));
       const tipX = Math.round(fx - 43 + stroke * 23);
       const tipY = Math.round(cy + 22 + bob - stroke * 3);
       g.moveTo(fx - 53, cy + 3 + bob).lineTo(tipX, tipY).stroke({ width: 3, color: 0x442d37 });
@@ -130,19 +165,26 @@ export class TugView extends Container {
     }
     const heroAnim = rowing ? 'sit' : 'run';
     const friendAnim = rowing ? 'idle' : 'run';
-    this.hero.texture = textures.get(textureName('zampanoKnight', heroAnim, 'E', animationFrame(CHARACTERS.zampanoKnight.anims[heroAnim]!, time)));
+    // The played dogs' armoured sheets have Zampanò's twelve actions, 'sit' and 'run' among them.
+    this.hero.texture = textures.get(textureName(this.skin, heroAnim, 'E', animationFrame(CHARACTERS[this.skin].anims[heroAnim]!, time)));
     this.friend.texture = textures.get(textureName(this.friendKey, friendAnim, 'E', animationFrame(CHARACTERS[this.friendKey].anims[friendAnim]!, time)));
   }
 
+  /** The sky and the ground or the sea, the painted layer and its run to the left: laid out when the screen changes. */
   private drawSurround(w: number, h: number, cy: number, rowing: boolean): void {
     if (w === this.surroundW && h === this.surroundH) return;
     this.surroundW = w;
     this.surroundH = h;
+    const artX = w - TUG_ART_W;
+    const artY = cy + TUG_ART_TOP[this.scene];
+    this.scenery.position.set(artX, artY);
+    this.layFill(artX, artY);
     const g = this.backing;
     g.clear();
-    const bottom = cy + (rowing ? 40 : 18);
-    g.rect(0, 0, w, h).fill(rowing ? 0x12102e : 0x1a122b);
-    g.rect(0, bottom, w, h - bottom).fill(rowing ? 0x031a29 : 0x251729);
+    // The ground under the breach's rubble; the sea from the golden horn's waterline.
+    const bottom = cy + (rowing ? 8 : 18);
+    g.rect(0, 0, w, h).fill(rowing ? 0x110d2f : 0x1a122b);
+    g.rect(0, bottom, w, h - bottom).fill(rowing ? 0x001a2d : 0x251729);
     for (let row = 0, y = bottom + 7; y < h; row++, y += 14) {
       for (let x = (row & 1) * 29 - 24; x < w; x += 59) {
         const n = (Math.floor(x / 59) * 7 + row * 5) & 7;
@@ -152,9 +194,23 @@ export class TugView extends Container {
     }
     if (!rowing) return;
     for (let x = 26, k = 0; x < w; x += 67, k++) {
-      const y = Math.round((cy - 40) * (0.33 + ((k * 7) % 9) * 0.05));
+      const y = Math.round(artY * (0.33 + ((k * 7) % 9) * 0.05));
       g.rect(x, y, 17, 1).fill(0x19183a);
       g.rect(x + 8, y - 2, 21, 1).fill(0x19183a);
+    }
+  }
+
+  /** The layer's plain run, repeated from its left edge to the screen's (whole pixels at half scale). */
+  private layFill(artX: number, artY: number): void {
+    for (const c of this.fill.removeChildren()) c.destroy();
+    const piece = this.piece;
+    if (!piece) return;
+    const step = FILL[this.scene].w * ART_SCALE;
+    for (let x = artX - step; x > -step; x -= step) {
+      const s = new Sprite(piece);
+      s.scale.set(ART_SCALE);
+      s.position.set(x, artY);
+      this.fill.addChild(s);
     }
   }
 }
