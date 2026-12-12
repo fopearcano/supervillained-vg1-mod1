@@ -2,7 +2,7 @@
  * The mini-games laid out sideways (OPTIONS > LANDSCAPE: a view wider than tall, about 430 x 200,
  * 341 x 211 on a 4:3 tablet, up to about 523 x 235): pure geometry, read by the views in
  * ui/minigames and the games in story/minigames (tests/minigamesSideways.test.ts). The upright
- * layouts are not here: they stay in the views as they were.
+ * layouts are not here: they stay in the views as they were (the word games': wordsLayout.ts).
  */
 
 /**
@@ -235,7 +235,7 @@ export function tugSideways(_w: number, h: number): TugSideways {
 
 /**
  * The barons' letter sideways: the paper on the left; on the right, the word buttons and the
- * send button (writing), or the answer from Rome over its two buttons.
+ * send button (writing), or the answer from Rome, on a paper of its own, over its two buttons.
  */
 export interface LetterSideways {
   paper: Rect;

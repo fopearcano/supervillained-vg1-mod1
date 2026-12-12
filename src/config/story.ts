@@ -306,7 +306,11 @@ export const STORY = {
   SAY_INSET: { SIDE: 4, TOP: 76, LANDSCAPE_NOTICE_GAP: 2, LANDSCAPE_CLEAR_RETURN: 30 },
   /** Hidden goals heard rather than seen (7.5 the previous room, 7.7 the rattle of mail): seconds between sounds. */
   HEAR_EVERY: 1.6,
-  RUMOUR: { ARRIVE_EVERY: 1.2 },
+  /**
+   * The rumour (6.2, story/minigames/words.ts RumourGame): a piece arrives every ARRIVE_EVERY s; one
+   * picked out of turn blinks red for MISTAKE s, a red line in the heading's place.
+   */
+  RUMOUR: { ARRIVE_EVERY: 1.2, MISTAKE: 1.2 },
   /** The feeling fades: Sentiment lost at the start of every dream sub-level (levels 2-7). */
   SENTIMENT_FADE: 2,
   /**
@@ -429,6 +433,16 @@ export const STORY = {
     BRIDGE_AIM: 0.45,
     /** The bridge held: at most one haul every this many seconds (more below full skill). */
     BRIDGE_HAUL: 0.16,
+    /** The letter (5.4): a button every LETTER_EVERY s (a word changed, the letter sent, the answer heard out). */
+    LETTER_EVERY: 0.8,
+    /**
+     * The rumour (6.2): a piece picked every RUMOUR_READ s, RUMOUR_READ_SKILL s less at full skill;
+     * the right one, unless a draw beats RUMOUR_RIGHT + RUMOUR_RIGHT_SKILL x skill (then another).
+     */
+    RUMOUR_READ: 0.9,
+    RUMOUR_READ_SKILL: 0.4,
+    RUMOUR_RIGHT: 0.75,
+    RUMOUR_RIGHT_SKILL: 0.25,
     /** Path costs: near a hostile, seen by a guard, next to fire. */
     DANGER: { HOSTILE_RADIUS: 2.2, HOSTILE_COST: 25, SEEN: 40, NEAR_FIRE: 6 },
     /**
