@@ -82,18 +82,19 @@ then (`DECISIONS.md`, "The mini-games finished"). The ids in brackets are the mi
 10. **Is a game's objective cleared when it ends?** (W11). Today it is not: the HUD keeps it until
     the next step sets one (`MiniGameStep.stop` does not touch it).
 11. **What the reviews left as it is:**
-    - A press rate close to the beat's (every 0.4 s at 72 BPM: about two presses a beat,
-      drifting 0.033 s a beat) can win at SQUIRE and KNIGHT for a good phase; only presses every
-      0.2, 0.25 and 0.3 s are tested to lose.
     - `?story=7.7&as=bagnaskiz` shows two `bagnaskizEmperor` figures on the bridge: the dog at the
       ropes and Mourtzouphlos.
-    - On tall upright phones (taller than about 470 px) the ladders' stones start higher: up to
-      about 2 s to reach him.
+    - On tall upright phones (taller than about 455 px) the ladders' stones start higher: up to
+      about 2 s to reach him; on any upright screen, on the lowest rungs before the wall scrolls
+      (0 to 3 at 216 x 400), up to 0.4 s more.
     - The bridge's last man over plays `coin`, and the frame's win `star`, in the same step.
     - The rumour's won banner stands under its paper (`RumourGame.bannerTop`); where a short
       upright screen has no room under it, it goes back across the middle, over the paper.
     - The smallest upright view is 180 x 291 (`computeViewport`, when twice the width passes
-      `DISPLAY.MAX_WIDTH`), not 192 wide.
+      `DISPLAY.MAX_WIDTH`), not 192 wide. The beat games fit it (tested at 180 x 291 and
+      187 x 302); there the boat's keyboard caption (SPACE, SLOWLY, TO ROW) wraps to two lines,
+      the flying bridge's < HAUL overflows its zone and its tower fails the test that keeps it
+      under a first notice (those tests stop at 192 x 310).
     - On the shortest phones a notice left from the step before can print over a beat game's
       board title for its last second.
 

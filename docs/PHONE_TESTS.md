@@ -95,8 +95,10 @@ Play each one upright, then again with the phone held sideways (OPTIONS > LANDSC
 - **4.1 and 4.3, the beat games**: the level's music drops low while they run and comes back
   after. The first cue slides in from the far end of the track, then two count-in clicks (the
   frame pulses on them) before it reaches the frame. A tap anywhere on the screen counts. The score reads "n/12  NEED 8" and turns
-  green at 8. Tapping all the time loses beats (TOO EARLY) and cannot win; a tap late for a beat
-  already judged says TOO LATE and costs nothing. A banner rises beside the track for each beat
+  green at 8. Tapping all the time loses beats (TOO EARLY) and cannot win, even at about two
+  taps a beat; a second tap well after a beat struck says TOO EARLY and loses the next beat
+  (a double tap on the beat itself costs nothing); a tap late for a beat missed says TOO LATE
+  and costs nothing more. A banner rises beside the track for each beat
   struck and fades, never over the box or the track. The hint reads TAP ON THE BEAT (SPACE ON THE
   BEAT on a keyboard). The endings: THE BANNERS RISE AS ONE or THE FLEET SAILS ALL THE SAME (4.1);
   IN STROKE, INTO THE HARBOUR or INTO THE HARBOUR, OUT OF TIME (4.3).
@@ -106,7 +108,8 @@ Play each one upright, then again with the phone held sideways (OPTIONS > LANDSC
   THE WAY LOST, and Watson bails (BAILING OUT...) before a stroke counts again. ALONGSIDE! at the
   end. Does the caption stay on screen?
 - **5.2, the ladders**: tap the middle to climb, a side to change ladder (keys: UP or Space, and
-  < >). A stone that hits him (STONE!) slides him down 4 whole rungs. Upright the warnings blink
+  < >). Upright the bar's two lines are the climb (with the count) and the sides, never split
+  in the middle of one. A stone that hits him (STONE!) slides him down 4 whole rungs. Upright the warnings blink
   just under the HUD, clear of the meters; sideways the three tap zones are named along the
   bottom. UP AND OVER! at the top.
 - **5.4, the letter**: tap a word to change it (its left third steps it back), then READ IT ALOUD

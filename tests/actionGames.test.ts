@@ -9,7 +9,7 @@ import { LADDER_LANES, laddersConfig, laddersHeight, laddersWon, newLadders, ste
 import { newTug, stepTug, tugLost } from '../src/systems/story/tug';
 import { BOAT_BAR_NAMES, boatCaption, LADDER_ZONE_NAMES, laddersClimbZone, laddersInfo } from '../src/ui/minigames/actionHints';
 import { bannerTextWidth } from '../src/ui/minigames/resultBanner';
-import { boatSideways, boatUpright, laddersSideways } from '../src/ui/minigames/sideways';
+import { boatSideways, boatUpright, laddersSideways, laddersUpright, laddersViewTop, type LaddersLayout } from '../src/ui/minigames/sideways';
 
 const DT = 1 / 60;
 /** The views upright (the narrowest, the default, a tall phone) and sideways (as tests/minigamesSideways.test.ts). */
@@ -88,13 +88,14 @@ describe('the siege ladders (systems/story/ladders.ts)', () => {
     return -1;
   }
 
-  it('a stone falls in rungs: it takes as long to reach him on any board, and slides him down whole rungs', () => {
+  it('a stone falls in rungs: from where it starts, its fall takes as long on any board, and slides him down whole rungs', () => {
     const cfg = noStones(STORY.LADDERS);
     const a = ladders(cfg);
     const b = ladders(cfg);
-    // Upright the board shows more of the wall above him than sideways: the fall is the same.
-    const upright = hitBy(a, cfg, 9, 9 + 6.5);
-    const sideways = hitBy(b, cfg, 9, 9 + 4.3);
+    // Upright the board shows more of the wall above him than sideways (its view's top, from the real
+    // layouts): from the same start the fall itself takes as long.
+    const upright = hitBy(a, cfg, 9, laddersViewTop(laddersUpright(216, 400, 50), 9));
+    const sideways = hitBy(b, cfg, 9, laddersViewTop(laddersSideways(430, 200), 9));
     expect(upright).toBeGreaterThan(0);
     expect(sideways).toBe(upright);
     expect((upright * DT - cfg.WARN) * cfg.STONE_SPEED).toBeCloseTo(cfg.FALL_FROM - cfg.HIT_ABOVE - cfg.HIT_REACH, 0);
@@ -110,6 +111,24 @@ describe('the siege ladders (systems/story/ladders.ts)', () => {
     expect(a.rung).toBe(10 - cfg.SLIDE_RUNGS);
   });
 
+
+  it('a stone starts FALL_FROM rungs over him, upright as sideways, once the upright wall scrolls; before that, upright, higher', () => {
+    const cfg = STORY.LADDERS;
+    // Where stepLadders spawns a stone while he is at `height` on a board.
+    const start = (L: LaddersLayout, height: number) => Math.max(height + cfg.FALL_FROM, laddersViewTop(L, height) + cfg.CLEAR);
+    const up = laddersUpright(216, 400, 50);
+    const side = laddersSideways(430, 200);
+    for (let height = 0; height <= 16; height++) expect(start(side, height), `sideways at ${height}`).toBe(height + cfg.FALL_FROM);
+    // Upright the wall stands still for the first `keep` rungs: on the lowest ones the top of the board
+    // is more than FALL_FROM over him, and a stone starts there (DECISIONS.md, the ladders).
+    let higher = 0;
+    for (let height = 0; height <= 16; height++) {
+      if (start(up, height) > height + cfg.FALL_FROM) higher++;
+      else expect(start(up, height), `upright at ${height}`).toBe(height + cfg.FALL_FROM);
+    }
+    expect(higher).toBeGreaterThan(0);
+    expect(higher).toBeLessThanOrEqual(up.keep);
+  });
   it('he never climbs through a stone: a rung up is more than its reach, so the whole way of the step counts', () => {
     const cfg = noStones(STORY.LADDERS);
     const fall = cfg.STONE_SPEED * DT;
@@ -279,14 +298,29 @@ describe('the boat (systems/story/boat.ts)', () => {
 
 describe('what the action boards say fits them', () => {
   it('the ladders: the count and the hint in two lines of the bar upright, the zones named sideways', () => {
-    for (const [w] of UPRIGHT) {
+    // Two lines at every width a phone held upright gives (180 to 270 logical px), broken between
+    // the two instructions and never inside one, the count at the head or the tail, and in the
+    // same place from 0/16 to 16/16 (it does not jump line as the count gains a digit).
+    for (let w = 180; w <= 270; w++) {
+      const max = chars(w - 16);
       for (const touch of [true, false]) {
-        for (const n of [0, 9, 16]) expect(wrap(laddersInfo(touch, n, 16), chars(w - 16)).length, `${w} ${touch}`).toBeLessThanOrEqual(2);
+        const [climb, side] = touch ? ['TAP MIDDLE: CLIMB', 'SIDES: LADDER'] : ['UP / SPACE: CLIMB', '< >: LADDER'];
+        const heads = new Set<boolean>();
+        for (let n = 0; n <= 16; n++) {
+          const count = `${n}/16`;
+          const lines = wrap(laddersInfo(touch, n, 16, max), max);
+          expect(lines, `${w} ${touch} ${n}`).toHaveLength(2);
+          expect([[`${count} ${climb}`, side], [climb, `${side} ${count}`]], `${w} ${touch} ${n}`).toContainEqual(lines);
+          heads.add(lines[0]!.startsWith(count));
+        }
+        expect(heads.size, `${w} ${touch}`).toBe(1);
       }
     }
-    expect(laddersInfo(true, 3, 16)).toContain('TAP');
-    expect(laddersInfo(false, 3, 16)).toContain('SPACE');
-    expect(laddersInfo(false, 3, 16)).not.toContain('TAP');
+    // The default capture (216 px) has the count first.
+    expect(laddersInfo(true, 3, 16, chars(216 - 16))).toBe('3/16 TAP MIDDLE: CLIMB\nSIDES: LADDER');
+    expect(laddersInfo(true, 3, 16, 25)).toContain('TAP');
+    expect(laddersInfo(false, 3, 16, 25)).toContain('SPACE');
+    expect(laddersInfo(false, 3, 16, 25)).not.toContain('TAP');
     for (const [w, h] of SIDEWAYS) {
       const [left, mid, right] = laddersSideways(w, h).zones;
       for (const touch of [true, false]) expect(laddersClimbZone(touch, 16, 16).length * 8, `${w} x ${h}`).toBeLessThanOrEqual(mid.w - 4);

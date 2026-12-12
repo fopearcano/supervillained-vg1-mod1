@@ -427,15 +427,23 @@ export interface LetterSideways {
   col: Rect;
 }
 
+/** The letter's longest word in glyphs, with its stop ('MISUNDERSTANDING.'), and the least split that holds it. */
+const LETTER_WORD_MAX = 17;
+const LETTER_SPLIT_MIN = 152;
+
 export function letterSideways(w: number, h: number): LetterSideways {
   const top = SIDEWAYS_TOP;
-  const split = Math.round(w * 0.42);
+  // The paper holds the longest word of the letter (17 glyphs, 136 px: 'MISUNDERSTANDING.')
+  // on a line of its own: 152 px wide at least, its margins narrowed under 8 px when it is that
+  // narrow (a 4:3 tablet, 341 px).
+  const split = Math.max(Math.round(w * 0.42), LETTER_SPLIT_MIN);
   const paper = { x: 8, y: top, w: split - 12, h: h - top - 8 };
+  const m = Math.min(8, Math.floor((paper.w - LETTER_WORD_MAX * 8) / 2));
   return {
     paper,
-    textX: paper.x + 8,
+    textX: paper.x + m,
     textY: paper.y + 8,
-    textW: paper.w - 16,
+    textW: paper.w - 2 * m,
     col: { x: split + 4, y: top, w: w - 8 - (split + 4), h: h - top - 8 },
   };
 }

@@ -5,10 +5,17 @@
  * The views: ui/minigames/laddersView.ts, boatView.ts (the tug's captions are level data, TugOptions).
  */
 
-/** The ladders upright: the count and the hint in the bar at the bottom (it wraps to two lines). */
-export function laddersInfo(touch: boolean, rung: number, rungs: number): string {
+/**
+ * The ladders upright: the count and the hint in two lines of the bar at the bottom, broken
+ * between the two instructions, never inside one. The count leads the first line where its
+ * widest (16/16) fits there in `maxChars` (the bar's width in glyphs), else it ends the second:
+ * one arrangement for the whole climb.
+ */
+export function laddersInfo(touch: boolean, rung: number, rungs: number, maxChars: number): string {
   const n = `${Math.min(rungs, rung)}/${rungs}`;
-  return touch ? `${n}  TAP MIDDLE: CLIMB  SIDES: LADDER` : `${n}  UP / SPACE: CLIMB  < >: LADDER`;
+  const [climb, side] = touch ? ['TAP MIDDLE: CLIMB', 'SIDES: LADDER'] : ['UP / SPACE: CLIMB', '< >: LADDER'];
+  const widest = `${rungs}/${rungs} ${climb}`;
+  return widest.length <= maxChars ? `${n} ${climb}\n${side}` : `${climb}\n${side} ${n}`;
 }
 
 /** The ladders sideways: the middle tap zone's name and the count (its sides read '< LADDER' and 'LADDER >' for both). */

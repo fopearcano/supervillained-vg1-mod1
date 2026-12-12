@@ -151,7 +151,7 @@ export const PARADE_RHYTHM: RhythmOptions = {
   need: STORY.PARADE.NEED,
   title: 'VENI CREATOR',
   objective: 'RAISE SHIELDS AND BANNERS ON THE BEAT',
-  miss: 'SET RIGHT BY A SAILOR',
+  miss: 'RIGHTED BY A SAILOR',
   won: 'THE BANNERS RISE AS ONE',
   lost: 'THE FLEET SAILS ALL THE SAME',
 };

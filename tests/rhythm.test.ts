@@ -157,13 +157,25 @@ describe('the beat games: the rules (systems/story/rhythm.ts)', () => {
     expect(kinds(pressAt(s, cfg, beatAt(cfg, 3)), 'hit')).toEqual([3]);
   });
 
-  it('a second press on a beat struck costs nothing: within its window unseen, after it TOO LATE', () => {
+  it('a second press on a beat struck: within its window unseen and free, after it early for the next beat, which it loses', () => {
     const s = newRhythm(cfg);
     pressAt(s, cfg, beatAt(cfg, 1));
     expect(pressAt(s, cfg, beatAt(cfg, 1) + 0.05).filter((e) => e.kind !== 'click')).toEqual([]);
-    expect(kinds(pressAt(s, cfg, beatAt(cfg, 1) + 0.3), 'late')).toEqual([1]);
-    expect(s.hits).toBe(1);
     expect(s.marks[2]).toBe(null);
+    const ev = pressAt(s, cfg, beatAt(cfg, 1) + 0.3);
+    expect(kinds(ev, 'early')).toEqual([2]);
+    expect(kinds(ev, 'late')).toEqual([]);
+    expect(s.hits).toBe(1);
+    expect(s.marks[2]).toBe('miss');
+    // Another press there: the next beat is judged already, so it is only late, and beat 3 is untouched.
+    expect(kinds(pressAt(s, cfg, beatAt(cfg, 1) + 0.35), 'late')).toEqual([1]);
+    expect(s.marks[3]).toBe(null);
+    // After the last beat struck there is no next beat: TOO LATE, nothing lost.
+    const t = newRhythm(cfg);
+    const last = cfg.beats - 1;
+    pressAt(t, cfg, beatAt(cfg, last));
+    expect(kinds(pressAt(t, cfg, beatAt(cfg, last) + 0.3), 'late')).toEqual([last]);
+    expect(t.marks[last]).toBe('hit');
   });
 
   it('a press in the count-in or after the last beat says and costs nothing', () => {
@@ -254,11 +266,57 @@ describe('the beat games: the rules (systems/story/rhythm.ts)', () => {
         expect(rhythmWon(s, c)).toBe(true);
       }
     });
+
+    it(`${name}: a mash at any rate, its gaps uneven as a hand's, never wins at any difficulty; one press a beat off by a hand's error still does`, () => {
+      const rng = new Rng(11);
+      for (const d of DIFFICULTIES) {
+        const c = cfgFor(o, d);
+        // From five presses a second to two and a half, each gap drawn anew, from every start.
+        for (const [lo, hi] of [
+          [0.18, 0.25],
+          [0.25, 0.31],
+          [0.27, 0.29],
+          [0.3, 0.4],
+          [0.18, 0.4],
+        ] as const) {
+          for (let run = 0; run < 150; run++) {
+            const times: number[] = [];
+            for (let t = -c.startDelay + rng.next() * hi; t < beatAt(c, c.beats) + 1; t += lo + rng.next() * (hi - lo)) times.push(t);
+            const { s } = play(c, times);
+            expect(s.hits, `${d}, gaps ${lo} to ${hi} s, run ${run}`).toBeLessThan(c.need);
+          }
+        }
+        // A steady rate near three presses a beat (the phase hardly drifts), from every start.
+        for (const rate of [0.27, 0.278, 0.28, 0.29, 0.4]) {
+          for (let ph = 0; ph < 60; ph++) {
+            const times: number[] = [];
+            for (let t = -c.startDelay + (ph / 60) * rate; t < beatAt(c, c.beats) + 1; t += rate) times.push(t);
+            expect(play(c, times).s.hits, `${d}, every ${rate} s, phase ${ph}`).toBeLessThan(c.need);
+          }
+        }
+      }
+      // One press a beat, each off by up to 0.12 s either way (inside KNIGHT's window): every beat struck.
+      const c = cfgFor(o, 'knight');
+      for (let run = 0; run < 50; run++) {
+        const { s } = play(
+          c,
+          Array.from({ length: c.beats }, (_, k) => beatAt(c, k) + (rng.next() * 2 - 1) * 0.12),
+        );
+        expect(s.hits).toBe(c.beats);
+      }
+    });
   }
 });
 
-/** The upright views: the smallest phone (MIN_WIDTH, MAX_ASPECT) up to the default capture, and a tall one. */
+/**
+ * The upright views: two under DISPLAY.MIN_WIDTH, at MAX_ASPECT (a usable width of 542 to 575
+ * device px, where half passes DISPLAY.MAX_WIDTH and computeViewport takes a third: 180 to 191
+ * px; the beat games still fit, the parade's miss line included), the smallest phone otherwise
+ * (MIN_WIDTH, MAX_ASPECT) up to the default capture, and a tall one.
+ */
 const UPRIGHT: Array<[number, number]> = [
+  [180, 291],
+  [187, 302],
   [192, 310],
   [200, 323],
   [211, 341],
@@ -375,9 +433,12 @@ describe('the beat games: the game (story/minigames/rhythm.ts)', () => {
     input.pushPress(108, 10);
     step(g, ctx);
     expect(peek(g).s.hits).toBe(1);
+    // The finger lifts just before beat 1, inside its window: were a lift a press, it would strike it.
+    stepTo(g, ctx, beatAt(peek(g).cfg, 1) - 0.05);
     input.pushRelease(108, 10);
     step(g, ctx);
     expect(peek(g).s.marks[1]).toBe(null);
+    expect(peek(g).s.hits).toBe(1);
     // Held sideways too.
     g.fit(430, 200);
     stepTo(g, ctx, beatAt(peek(g).cfg, 1));
@@ -397,6 +458,8 @@ describe('the beat games: the game (story/minigames/rhythm.ts)', () => {
       input.trigger(a);
       if (k === 0) input.trigger('pee');
       step(g, ctx);
+      // Nothing left queued for a later step.
+      for (const left of ['confirm', 'up', 'right', 'pee'] as const) expect(input.consume(left), `${a}: ${left}`).toBe(false);
     }
     expect(peek(g).s.hits).toBe(3);
     expect(peek(g).s.marks[3]).toBe(null);

@@ -283,7 +283,7 @@ function scene() {
 type Peek = {
   buttons: Array<{ id: string; x: number; y: number; w: number; h: number }>;
   guardT: number;
-  view: { paper: Rect; papers: Rect[]; text: { textHeight: number; visible: boolean }; answer: { textHeight: number; visible: boolean } };
+  view: { paper: Rect; papers: Rect[]; text: { textWidth: number; textHeight: number; visible: boolean }; answer: { textHeight: number; visible: boolean } };
 };
 const peek = (game: MiniGame) => game as unknown as Peek;
 
@@ -342,6 +342,8 @@ describe('mini-games sideways: the word games fit the short screen', () => {
       everyLetter(game, ctx, input, (what) => {
         for (const b of peek(game).buttons) expect(b.x).toBeGreaterThanOrEqual(col.x);
         expectFit(game, w, h, what);
+        // No word runs out of the paper (a word longer than the line is not broken).
+        expect(peek(game).view.text.textWidth, what).toBeLessThanOrEqual(letterSideways(w, h).textW);
       });
       tap(game, ctx, input, 'send');
       expect(peek(game).buttons.map((b) => b.id)).toEqual(['again', 'accept']);

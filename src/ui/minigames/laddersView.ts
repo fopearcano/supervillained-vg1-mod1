@@ -152,7 +152,7 @@ export class LaddersView extends Container {
       return;
     }
     if (this.sides) for (const t of this.sides) t.visible = false;
-    this.info.setText(laddersInfo(s.touch, s.rung, s.rungs));
+    this.info.setText(laddersInfo(s.touch, s.rung, s.rungs, Math.floor((w - 16) / 8)));
     if (this.infoW !== w - 16) {
       this.infoW = w - 16;
       this.info.setStyle({ maxWidth: this.infoW });

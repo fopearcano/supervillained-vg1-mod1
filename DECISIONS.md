@@ -3361,17 +3361,29 @@ what the review found. What is left for the owner to decide is at the end of thi
     went by first, then the press. It is the nearest beat, not the next unjudged one: that would
     punish a late player twice. Pressing every 0.2, 0.25 or 0.3 s never reaches NEED, on both
     games and at every difficulty (tested); one press per beat on time strikes 12 of 12.
+    The final review then found a mash close to the beat's rate (about two presses a beat, every
+    0.27 to 0.4 s) winning at SQUIRE about one game in four: its second press of a beat fell past
+    that beat's window, nearest it, and cost nothing. So a press past the window of a beat
+    **struck** is a second press for it and early for the next: it loses the next beat (TOO EARLY)
+    if that beat is still to come. Past the window of a beat **lost** it is only TOO LATE, so a
+    late player still pays once. A second press inside the window of a beat struck still costs
+    nothing. Tested on both games at every difficulty: a mash with gaps as uneven as a hand's
+    (0.18-0.25, 0.25-0.31, 0.27-0.29, 0.3-0.4 and 0.18-0.4 s, 150 games each) and steady rates
+    from 0.27 to 0.4 s over 60 phases never reach NEED; one press a beat off by up to 0.12 s still
+    strikes every beat at KNIGHT.
   - **The window.** `STORY.RHYTHM.WINDOW` stays 0.18 s (KNIGHT, the game as tuned). For the mash
     rule to hold, a beat's early zone (half a beat less the window) must stay longer than two
     thirds of a quarter-second (0.167 s). At SQUIRE's ×1.4 (0.252 s) a 72-BPM beat's zone was
     0.165 s, and a press every 0.25 s could keep 8 of 12: a win. So SQUIRE's `RHYTHM_WINDOW` goes
     from 1.4 to 1.36 (0.245 s, a zone of 0.172 s); KNIGHT and CRUSADER keep their windows. The
     beat group first narrowed `WINDOW` itself to 0.175 s, which moved KNIGHT and CRUSADER too: that
-    was reverted. The arithmetic is in the comment above `STORY.RHYTHM`.
-  - **Its limit, said plainly**: a press rate close to the beat's (for example every 0.4 s at
-    72 BPM, about two presses a beat, drifting 0.033 s a beat) can still win at SQUIRE or KNIGHT
-    for a good phase. Judging by the nearest beat cannot tell it from playing; only 0.2, 0.25 and
-    0.3 s are guarded.
+    was reverted. The arithmetic is in the comment above `STORY.RHYTHM`. With the second-press
+    rule SQUIRE at ×1.4 was tried again: an uneven mash still won there, so ×1.36 stays.
+  - **Its limit, said plainly** (superseded 2026-12-12 by the second-press rule above): a press
+    rate close to the beat's (every 0.4 s at 72 BPM, about two presses a beat) could still win at
+    SQUIRE or KNIGHT for a good phase; only 0.2, 0.25 and 0.3 s were guarded. What still wins is
+    one press a beat near the beat: playing. The price of the rule: a nervous double tap whose
+    second tap comes more than the window after a beat struck (0.18 s at KNIGHT) loses the next.
   - **The count-in.** Two clicks on beats −2 and −1, the hit frame pulsing on them. The cues come
     down a track at most `TRACK` 168 px long (shorter only on a short upright screen), so the
     first cue enters at its far end (on the longest track 0.2 s in, before the clicks).
@@ -3384,8 +3396,11 @@ what the review found. What is left for the owner to decide is at the end of thi
     5/12  NEED 8 and turns green at NEED. Upright (`rhythmUpright`, pure, beside `rhythmSideways`
     in `ui/minigames/sideways.ts`) the status, the score and the hint sit under the hit frame, off
     the track and past the furthest an unjudged cue goes, and the title over the track's far end:
-    tested at six upright sizes. The parade's miss line is SET RIGHT BY A SAILOR (THE SAILOR SETS
-    HIM RIGHT did not fit one line of the box at 192 px). Each beat struck raises a `banner`
+    tested at eight upright sizes, two of them under `DISPLAY.MIN_WIDTH` (180 x 291 and
+    187 x 302: where half the usable width passes `DISPLAY.MAX_WIDTH`, `computeViewport` takes a
+    third). The parade's miss line is RIGHTED BY A
+    SAILOR (THE SAILOR SETS HIM RIGHT did not fit one line of the box at 192 px, and SET RIGHT BY
+    A SAILOR wrapped under 188 px). Each beat struck raises a `banner`
     beside the track: it falls `BANNER.FALL` 20 px/s, stops above the box (above the track
     sideways) and fades over `BANNER.LIFE` 1 s (the banners used to fall for the rest of the game,
     over the box, the track and the labels). The review found the banners
@@ -3404,8 +3419,12 @@ what the review found. What is left for the owner to decide is at the end of thi
   - **One press, read once.** Each step reads one `consumeAny(['action', 'pee', 'confirm', 'up'])`
     and the presses: Space and UP in the same step climb, row or pull once (the ladders climbed
     twice), and UP now rows and pulls too.
-  - **Hints by input.** The ladders upright: n/16  TAP MIDDLE: CLIMB  SIDES: LADDER, or n/16  UP /
-    SPACE: CLIMB  < >: LADDER; sideways the middle zone reads CLIMB n/16 or UP: CLIMB n/16. The
+  - **Hints by input.** The ladders upright, in two lines broken between the instructions (the
+    pixel font used to wrap them mid-instruction): n/16 TAP MIDDLE: CLIMB over SIDES: LADDER, or
+    n/16 UP / SPACE: CLIMB over < >: LADDER; where 16/16 does not fit before the first (under
+    200 px wide) the count ends the second line instead, for the whole climb
+    (`laddersInfo`, tested at every width from 180 to 270 px). Sideways the middle zone reads
+    CLIMB n/16 or UP: CLIMB n/16. The
     boat: TAP SLOWLY TO ROW or SPACE, SLOWLY, TO ROW (sideways, ...: ONE STROKE AT A TIME). The
     tug's caption is level data for each input (`TugOptions.label`): ROW! (TAP) or ROW! (SPACE) in
     7.1, MASH TO HOLD HIM BACK! or SPACE! HOLD HIM BACK! in 7.7. Each line is checked against the
@@ -3414,8 +3433,11 @@ what the review found. What is left for the owner to decide is at the end of thi
     8.6 rungs/s (the old 190 px/s at 22 px a rung, rounded: 189 px/s now), `FALL_FROM` 10 rungs
     over him and at least `CLEAR` 1 over the board's top, a hit within `HIT_REACH` of
     `HIT_ABOVE`. A stone takes as long to reach him held sideways as upright (on a phone up to
-    about 470 px tall; on a taller one it starts higher, below), and turning the phone mid-climb
-    moves nothing. The game and the view share one geometry (`laddersUpright`, `laddersSideways`
+    about 455 px tall; at 216 x 464 it starts a quarter of a rung higher, on a taller one higher
+    still, below), and turning the phone mid-climb moves nothing. Upright, on the lowest rungs,
+    before the wall starts to scroll (0 to 3 at 216 x 400), the board's top is more than
+    `FALL_FROM` over him and a stone starts there, up to 3.4 rungs (0.4 s) higher (the final
+    review found the test comparing the two layouts with themselves; it now compares them). The game and the view share one geometry (`laddersUpright`, `laddersSideways`
     and their helpers in `ui/minigames/sideways.ts`). A climb lifts him a whole rung in one step,
     more than a stone's reach, so a hit is checked over the whole step (the stone's offset before
     and after): he never climbs through a stone (found by the review, tested).
@@ -3532,6 +3554,11 @@ what the review found. What is left for the owner to decide is at the end of thi
     rumour's last pieces could be below a short screen (an upright iPad, a desktop window), and a
     touch player could not finish 5.4 or 6.2. Tested at eight upright sizes down to 183 × 300,
     every wording of the letter and every placement of the rumour, by keys and by touch.
+    Sideways the letter's paper is 42% of the width but never under 152 px (`letterSideways`),
+    its margins under 8 px where it is that narrow: at 341 × 211 (a 4:3 tablet) the letter's
+    longest word, MISUNDERSTANDING. (136 px, one word the font cannot break), ran 21 px out of
+    the paper (found by the final review; every wording is now checked against the text's width
+    at every sideways size).
   - **A wrong rumour pick shows inside the game**: the piece blinks red, and GARBLED: THAT CAME
     LATER replaces the heading for `STORY.RUMOUR.MISTAKE` (1.2 s). It was a notice, which upright
     printed over the paper and could outlive the game, over the next card.

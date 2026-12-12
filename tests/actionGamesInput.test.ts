@@ -176,6 +176,7 @@ describe('the ladders by touch and by keys', () => {
     input.trigger('up');
     step(g, ctx, input);
     expect(peek(g).rung).toBe(1);
+    for (const left of ['confirm', 'pee', 'up', 'action'] as const) expect(input.consume(left), left).toBe(false);
     for (let k = 0; k < Math.ceil(STORY.LADDERS.CLIMB_GAP / DT) + 4; k++) step(g, ctx, input);
     expect(peek(g).rung).toBe(1);
     input.trigger('left');

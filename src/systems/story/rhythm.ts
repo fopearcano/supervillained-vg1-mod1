@@ -102,7 +102,8 @@ function mark(s: RhythmState, k: number, m: BeatMark): void {
 /**
  * One step of `dt` s, with a press in it or not. The beats gone by are judged before the press,
  * so the press meets each beat as it now stands: a beat still to come is either within its window
- * (struck) or ahead of it (lost: TOO EARLY).
+ * (struck) or ahead of it (lost: TOO EARLY); a press past the window of a beat already struck is
+ * early for the next beat and loses it; one past a beat already lost is TOO LATE and free.
  */
 export function stepRhythm(s: RhythmState, cfg: RhythmConfig, pressed: boolean, dt: number): RhythmEvent[] {
   const out: RhythmEvent[] = [];
@@ -132,7 +133,16 @@ export function stepRhythm(s: RhythmState, cfg: RhythmConfig, pressed: boolean, 
         const struck = Math.abs(off) <= cfg.window;
         mark(s, near, struck ? 'hit' : 'miss');
         out.push({ kind: struck ? 'hit' : 'early', beat: near });
-      } else if (off > cfg.window) out.push({ kind: 'late', beat: near });
+      } else if (off > cfg.window) {
+        // Past the window of a beat already judged. After a beat struck it is a second press for
+        // it, early for the next one: it loses that beat, if it is still to come, so a mash keeps
+        // losing beats at any rate. After a beat lost it is only late (a late player pays once).
+        const next = near + 1;
+        if (s.marks[near] === 'hit' && next < cfg.beats && s.marks[next] === null) {
+          mark(s, next, 'miss');
+          out.push({ kind: 'early', beat: next });
+        } else out.push({ kind: 'late', beat: near });
+      }
     }
   }
   if (s.time > beatAt(cfg, cfg.beats - 1) + cfg.endHold) s.ended = true;
