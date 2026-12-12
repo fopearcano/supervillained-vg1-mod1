@@ -200,6 +200,8 @@ itself that it "is not a playable build"; this phase turns it into one, on the s
 - **Mini-games** (`story/minigames/`): rhythm (3.3 weeping, 4.1 parade), ladders (5.2 rehearsal,
   7.2 real assault), calm rescue (4.2), toy catapult (6.1), tug of war meant to be lost (7.7),
   euphemism letter (5.4), rumour ordering (6.2). They hide the stage and draw their own screen.
+  (Superseded 2026-12-12: the games as they are now are in "The mini-games finished"; the
+  weeping and the 7.2 ladders are gone, and the beat games draw over the stage.)
 - **Systems as rules** (`campaign/state.ts`, unit-tested): meters Commozione 20, Supervillain 10,
   Grace 70, Standing 50 (max 100). "An unmoved Zampanò cannot act": the preacher's sermon (2.3)
   spends Commozione. Forms: breaking a rule (dice, Friday meat) costs Grace even when absolved.
@@ -261,7 +263,8 @@ itself that it "is not a playable build"; this phase turns it into one, on the s
   and stayed there, ladders took 4-5 s, and 2.1 (the beasts) was the only walk that kept
   restarting. Fixes:
   - **The feeling fades**: every dream sub-level (levels 2-7) starts with 2 less Commozione;
-    weeping gives 1 per correct beat, the weeping rounds 6, marvels 3 (5 in 7.8).
+    weeping gives 1 per correct beat, the weeping rounds 6, marvels 3 (5 in 7.8). (Superseded
+    2026-12-12: the weeping game is gone, and `STORY.WEEPING` and `WEEP_HIT` with it.)
   - **An unmoved Zampanò cannot act**: the big actions cost Commozione and are locked without it
     ("TOO UNMOVED: NEEDS 10 COMMOZIONE"): atoning at the emir's table (8), speaking up at Zara
     (10), serving the saint unpaid (10), the vigil at the wake (8), defying the emperors (10),
@@ -274,7 +277,8 @@ itself that it "is not a playable build"; this phase turns it into one, on the s
   - **Grace shows**: the 8.2 altar glows (≥70), is crooked (≥40) or is made of chew toys, and
     the ending card adds a Grace line and a Standing line.
   - **Ladders**: 18 rungs (5.2) and 30 (7.2), stones every 0.55 s in the real assault, at most one
-    rung per 0.12 s however fast he taps.
+    rung per 0.12 s however fast he taps. (Superseded 2026-12-12: 5.2 alone, 16 rungs; the 7.2
+    assault, its axe-men and `SPAWN_HARD` are gone.)
   - **2.1**: checkpoints after the first stretch and near the end; the bear and the hound are a
     little slower.
   - Result: two full runs (skill 0.7 / knight / first choices, and skill 0.4 / alpha / random
@@ -283,7 +287,9 @@ itself that it "is not a playable build"; this phase turns it into one, on the s
 - **Tuning moved to `config.ts`** (`STORY`): sight cones, pace, thirst, scramble, fire, rhythm,
   weeping and parade, ladders, tug of war, calm, catapult, rumour, costs, companion thresholds,
   Grace tiers, text speeds, autopilot. Per-scene numbers (a walk's pressure, a ladder's rungs)
-  stay in the chapter scripts, which are level data like the maps.
+  stay in the chapter scripts, which are level data like the maps. (Superseded 2026-12-12: the
+  weeping values went with the weeping game; the calm and catapult ones were already gone, so none
+  of the three is left in `STORY`.)
 - **Quality of life**: text speed (slow / normal / fast / instant) in the story pause menu, saved
   with the settings; a level's sub-level list from the story menu, where any finished scene can
   be replayed on a copy of the campaign (nothing is saved, the card says so); the Meraviglia book
@@ -1036,7 +1042,10 @@ reviewers before merging.
   shared by both); confirm picks it. The highlight shows only after a key, so touch players see
   nothing new; with nothing highlighted, a first confirm press in the rumour shows it, and in the
   letter it sends and accepts as before (how the autopilot plays it). The other mini-games were
-  checked: every outcome was already reachable with keys.
+  checked: every outcome was already reachable with keys. (Superseded 2026-12-12: in the letter
+  too, an unlit confirm only lights the default button, READ IT ALOUD AND SEND IT, then HEAR THE
+  ANSWER OUT, and taps and confirm keys wait out `STORY.CHOICE_GUARD` after each phase; the
+  autopilot taps the buttons. See "The mini-games finished".)
 - **The rumour's heading fits the screen.** "ALEXIOS'S PROMISE, AS IT REACHED HIM" was wider than
   a phone (cut off on both sides); it now wraps above the paper. Its text widths are set on
   layout instead of every frame (each `setStyle` redrew the text).
@@ -1407,7 +1416,9 @@ The owner: "When in Dream part of the game characters must show their armored ve
   move actors already placed); the BoatGame rocks an actor placed that way; the TugGame already
   pulls `confusioneKnight`; the LaddersGame shows only Zampanò. Every armoured sheet is loaded at
   boot with the other delivered sheets (`BOOT_CHARACTERS`), and `addActor` still asks for the key
-  it shows.
+  it shows. (Superseded 2026-12-12: the boat draws its own scene and rocks no actor, its mate
+  dressed as on the stage by `ctx.dress`; the tug's friend is level data; every board shows the
+  dog played in his dream costume, `ctx.costume`.)
 - **Portraits** (`DialogueBox.portraitFor`, set by `StoryScene.portraitOf`): in the dream a
   speaker's portrait is his armoured sheet, as his figure is, and Zampanò's is the skin he wears on
   the stage (the knight; the other dog's armour with `?as=`). Plain in levels 1 and 8, except where
@@ -2202,6 +2213,8 @@ auto-rotate on, with an on/off option.
 - **Turning the phone keeps the place**: the Wonders Book reopens on the page (or spread) that
   holds the first line shown; a paged card drops the second tap of a double tap, so it cannot
   close the card on a last page just turned to; a mini-game re-fits at its next step.
+  (Superseded 2026-12-12: a mini-game is laid out and drawn again at once, under the pause too:
+  `Step.resize`, `MiniGame.redraw`.)
 - **The Green Zone HUD lays out again when the hand changes mid-walk** (CONTROLS from the pause),
   upright too: the radar used to stay under the mirrored BARK until the next resize (an old bug,
   found by the review; `npm run smoke -- controls` checks it).
@@ -2218,7 +2231,8 @@ auto-rotate on, with an on/off option.
   (`SIDEWAYS_TOP` 52). The beat games run their cues along one track (in a choice each gesture
   comes from its own side, for its own thumb); the ladders climb low on the screen with the bar
   cut into its three tap zones; the other boards are laid out across the width. A game re-fits
-  when the view changes (`MiniGame.fit(w, h)`).
+  when the view changes (`MiniGame.fit(w, h)`). (Superseded 2026-12-12: the choice mode, the
+  weeping, is gone; the beat games' upright layout is pure too, `rhythmUpright`.)
 - **The joystick's energy ring** started its arc from the pen's last point, which drew a stray
   line across the screen (upright too, while the stick was held): it now moves to the ring's top
   first. No pixel lock shows the held stick.
@@ -2606,10 +2620,11 @@ CRUSADER for hard.
   | A foe's raised arm (`COMBAT.FOE.WINDUP`, 0.5 s; now per foe, `Foe.windupTime`, and the ring fills over it) | ×1.45 | ×0.75 |
   | Foes' chase speed | ×0.85 | ×1.15 |
   | Knocked down | up where he fell; the foes he routed stay routed | as at KNIGHT |
-  | The rhythm game's window | ×1.4 | ×0.7 |
-  | The time between falling things on the ladders | ×1.3 | ×0.8 |
+  | The rhythm game's window | ×1.4 (Superseded 2026-12-12: ×1.36, so mashing loses at SQUIRE too) | ×0.7 |
+  | The time between falling things on the ladders (since 2026-12-12 the time to the first one too, `FIRST_SPAWN`) | ×1.3 | ×0.8 |
   | The water a stroke too soon puts in the boat | ×0.6 | ×1.5 |
   | How fast a sight cone that sees him fills | ×0.6 | ×1.5 |
+  | The flying bridge's openings and the band its ropes must hold (`BRIDGE_WINDOW`, 7.7, KNIGHT ×1; row added 2026-12-12: the bridge came after this table) | ×1.35 | ×0.75 |
 
 - **What does not change**:
   - The story: scenes, choices, Sentiment costs, Grace, Supervillained, endings, flags.
@@ -2759,8 +2774,10 @@ blind Doge, and `Constantinople_1204_Objects.zip`, to be used as the plunder of 
   three times the size (`STORY.RIDE.MAN_STEED`), his hips on the saddle (`MAN_HIP`) with a mask hiding his
   legs under the saddle (`MAN_THIGH`); the dogs keep their horse.
 - **The flying bridge** (7.7): its crosser is the knight; he goes over at half size, the bridge and
-  the tower being drawn for 40 px men. **The sacks** (7.9): a man's sack rides on his head
-  ("a sack over their heads": near the top of his body box), a dog's on his back as before.
+  the tower being drawn for 40 px men (Corrected 2026-12-12: a third of his size, 40 / 120,
+  shrinking to about a fifth as he goes over, `bridgeView.ts`). **The sacks** (7.9): a man's sack
+  rides on his head ("a sack over their heads": near the top of his body box), a dog's on his
+  back as before.
 - **The blind Doge** stays a hound at the dogs' scale (his delivery is 40 px): his sheets as
   delivered, with their holds.
 - **Not installed: the Wild-Haired Professor** pack, an alternate look: the game keeps Alex
@@ -2989,6 +3006,8 @@ The owner's request: fix the bugs left open. Each fix was made by one agent, che
 adversarial reviewer, corrected, then the whole change was reviewed again by area (cards, treats,
 lifecycle and engine), each finding checked by an independent refuter. Left open on purpose:
 `docs/BACKLOG.md` 1.1 (the mini-games' TAP hints: mini-games are deferred by the owner).
+(Superseded 2026-12-12: 1.1 is closed, every mini-game words its hints for the input in use; see
+"The mini-games finished".)
 
 - **Scripted spots inside solid things.** In 6.1 (the shared bread) Zampanò was sent to
   (7.9, 12.6), inside the table at (7, 12): he never arrived and the step waited out its 8 s limit.
@@ -3128,6 +3147,8 @@ below. The owner asked for the structural fix.
     picked the expected choice; the old list took none of the first two.
 - **Not changed:** the word games' `ButtonPicker` (`story/minigames/words.ts`) still takes a tap
   inside a button only. The mini-games are deferred by the owner (`BACKLOG.md`, Deferred 2).
+  (Superseded 2026-12-12: `ButtonPicker` now picks with `tapHit` too, `INPUT.TAP_MARGIN` and the
+  nearer button; see "The mini-games finished".)
 
 ## Treats everywhere, the bullies at the treats and the knight's kit (the owner)
 
@@ -3254,7 +3275,9 @@ layers for four mini-games (`public/minigame-art/`).
   (a purple mask beside the red bar, a hollow ring that vanished on sand and masonry), unlike the
   pack's own previews, which show the bright HUD icons. The HUD now has keys of its own, drawn in
   code as before (`hudTear`, `hudMask`, `hudHalo`); the delivered `tear` is still the walk's
-  pickup, the rhythm game's and the Book's.
+  pickup, the rhythm game's and the Book's. (Superseded 2026-12-12: the weeping that drew it is
+  gone and the beat games raise the `banner` world prop, so the `tear` is the walk's pickup and the
+  Book's.)
 - **A regional accent only on its own kind of floor.** The pack's accents (`terrainAccent_*`:
   flowers on the lawn, plank scratches in the study, ripples on sand, drifts on snow, cracks on
   paving, the palace's inlay) were placed by the logical ground alone, so where a floor design
@@ -3268,3 +3291,281 @@ layers for four mini-games (`public/minigame-art/`).
 - **Replaced art archived**: the thirty zone atlases as they were before the gate frames were
   repainted (`art-archive/environment-gates-before-vibrant-pack/`) and Watson's four-direction
   sheets (`art-archive/directions-before-8way/`).
+
+## The mini-games finished (2026-12-12)
+
+The mini-games were deferred by the owner (`docs/BACKLOG.md`, Deferred 2 until today; that list
+is renumbered). They are finished now.
+A survey listed what was missing, each finding checked by a second reader. Then one frame shared
+by every game, and four groups of games on it: the beat games (4.1, 4.3), the action games (the
+boat 4.2, the ladders 5.2, the tug 7.1 and 7.7), the flying bridge (7.7) and the word games (the
+letter 5.4, the rumour 6.2). Each group was made by one agent and checked by a reviewer, who fixed
+what the review found. What is left for the owner to decide is at the end of this entry, and in
+`docs/BACKLOG.md` ("Mini-games: the owner's calls").
+
+- **The frame** (`story/minigames/miniGame.ts`, `MiniGameStep`; `tests/minigameFrame.test.ts`).
+  What every game now gets from `mini()`:
+  - **Presses where the finger goes down.** `Input.consumePresses()` gives where fingers went
+    down, in the step they went down, and drops the taps those fingers make when they lift. The
+    games read it for their beats, strokes, pulls, climbs, drops and hauls, so a touch is no
+    longer judged later than a key. Menus, the dialogue and the word games still pick on the lift
+    (`consumeTaps`). A press is a finger on no button, stick or gesture zone: MENU never reaches
+    a game. An automation tap (`pushTap`: the autopilot, the scripts) is a press and a tap.
+  - **The end held on the board.** On a result the step applies the won or lost effects at once
+    (their notices show), plays `star` or `empty`, and holds the board `STORY.MINI.OUTRO` (1.5 s)
+    with the game's line on a `ResultBanner` (`ui/minigames/resultBanner.ts`: a plate across the
+    board's middle, under the HUD's band sideways, bordered green when won and orange when lost).
+    A game may place the plate itself (`MiniGame.bannerTop`, asked again when the screen turns):
+    the rumour's stands under its paper, so it does not hide the whole offer, and goes back across
+    the middle only where there is no room under the paper. Nothing plays meanwhile: no update,
+    no autopilot, and what is pressed is dropped with the step. A game with no line for its result is held without a banner. A game whose `outro` is 0
+    (the letter) goes on at once, with no sound. The outro counts as mini-game time in the
+    playtest.
+  - **Hints and objectives by input.** `MiniGame.touch` (`Input.usingTouch`) is set before every
+    step, and the boards word their hints from it: where to tap, or which keys. The HUD objective
+    is `objective` for touch and `keyObjective` for keys (`objectiveFor`; `keyObjective` is ''
+    when the objective names no input). It is worded again when the input in use changes (a
+    keyboard player touches the screen), not every frame: `setObjective` redraws the plates.
+  - **Laid out again under the pause.** `Step.resize` (forwarded by `ResumeStep`): when the phone
+    turns or the window changes, `StoryScene.resize` has the running game `fit` and `redraw()` at
+    once, and lays its banner out again. A board under the pause no longer keeps the old layout
+    until RESUME. `redraw()` draws the game as it stands and changes nothing in it; it also runs
+    when the game starts (no empty first frame) and at the end of every update.
+  - **Random numbers of its own.** Each game gets an `Rng` seeded by one draw of `Math.random`
+    when it starts (`MiniGame.seed`; read from `start()` on, never in a constructor). What a game
+    draws no longer moves the rest of the scene, or the rest of the seeded playtest.
+  - **The walk's controls off** for every game: `ctx.setControls(false)` is in the step, and the
+    seven copies in the games are gone.
+  - **The level's music held down for the beat games** (`MiniGame.hushMusic`), re-armed every
+    step for `STORY.MINI.HUSH_HOLD` (0.4 s), so it comes back that long after the game. The beat
+    is the game's own click, not the track.
+  - **Removed, unused.** `mini()`'s `retryOnLoss` and `onEnd` (no scene passed them) and the
+    playtest's `miniRetries` count (and its flag), which nothing could raise. The beat game's
+    weeping choice mode (3.3 is a lull walk): `weeping()`, `WEEPING`, `STORY.WEEPING`,
+    `STORY.WEEP_HIT`, its view, its test and the `mg-weeping` captures; the `tear` sprite stays (the walk's pickup, the
+    Book's). The ladders' hard mode (7.2's assault is a fight): the axe-men, the pitch,
+    `SPAWN_HARD` and its `AXE_*` and `PITCH_*` values, and the `ladders-hard` capture.
+    `scripts/screenshot.mjs` no longer builds a game from a string in the page (`openExtra` is
+    gone): every capture reaches its game through its scene. A game that must undo something off
+    its board when it ends or is torn down has `MiniGame.end(ctx)`; none needs it now.
+  - **The baselines move with it**: every game but the letter ends 1.5 s later, the beat games
+    start 1.4 s later (the count-in, below), and each game draws once from the scene's random
+    numbers, so the playtest, save and pixel baselines change (`npm run lock -- record`).
+- **The beat games** (4.1 the parade, 4.3 the rowing: `story/minigames/rhythm.ts`; the rules,
+  pure, in `systems/story/rhythm.ts`; `tests/rhythm.test.ts`).
+  - **Mashing loses.** A press out of every window loses the beat it is nearest (TOO EARLY), if
+    that beat is in range and not yet judged. A press on a beat already judged costs nothing: TOO
+    LATE past its window, nothing inside it. A press more than half a beat before beat 0 (in the
+    count-in), or more than half a beat after the last beat, says nothing and costs nothing (half
+    a beat before beat 0 it is nearest beat 0, and loses it). Each step judges the beats that
+    went by first, then the press. It is the nearest beat, not the next unjudged one: that would
+    punish a late player twice. Pressing every 0.2, 0.25 or 0.3 s never reaches NEED, on both
+    games and at every difficulty (tested); one press per beat on time strikes 12 of 12.
+  - **The window.** `STORY.RHYTHM.WINDOW` stays 0.18 s (KNIGHT, the game as tuned). For the mash
+    rule to hold, a beat's early zone (half a beat less the window) must stay longer than two
+    thirds of a quarter-second (0.167 s). At SQUIRE's ×1.4 (0.252 s) a 72-BPM beat's zone was
+    0.165 s, and a press every 0.25 s could keep 8 of 12: a win. So SQUIRE's `RHYTHM_WINDOW` goes
+    from 1.4 to 1.36 (0.245 s, a zone of 0.172 s); KNIGHT and CRUSADER keep their windows. The
+    beat group first narrowed `WINDOW` itself to 0.175 s, which moved KNIGHT and CRUSADER too: that
+    was reverted. The arithmetic is in the comment above `STORY.RHYTHM`.
+  - **Its limit, said plainly**: a press rate close to the beat's (for example every 0.4 s at
+    72 BPM, about two presses a beat, drifting 0.033 s a beat) can still win at SQUIRE or KNIGHT
+    for a good phase. Judging by the nearest beat cannot tell it from playing; only 0.2, 0.25 and
+    0.3 s are guarded.
+  - **The count-in.** Two clicks on beats −2 and −1, the hit frame pulsing on them. The cues come
+    down a track at most `TRACK` 168 px long (shorter only on a short upright screen), so the
+    first cue enters at its far end (on the longest track 0.2 s in, before the clicks).
+    `START_DELAY` goes from 1.2 to 2.6 s whichever way the phone is held: at least 168 / 70 =
+    2.4 s, and at least two beats of the slower game (1.875 s).
+    `END_HOLD` (0.8 s) is longer than any window, so the last beat is judged before the end.
+  - **A finger anywhere counts**, upright and sideways (the upright limit at h − 120 is gone),
+    judged where it goes down; Space, Enter, J, X, UP, LEFT and RIGHT still count.
+  - **What it shows.** The hint is TAP ON THE BEAT or SPACE ON THE BEAT, centred. The score reads
+    5/12  NEED 8 and turns green at NEED. Upright (`rhythmUpright`, pure, beside `rhythmSideways`
+    in `ui/minigames/sideways.ts`) the status, the score and the hint sit under the hit frame, off
+    the track and past the furthest an unjudged cue goes, and the title over the track's far end:
+    tested at six upright sizes. The parade's miss line is SET RIGHT BY A SAILOR (THE SAILOR SETS
+    HIM RIGHT did not fit one line of the box at 192 px). Each beat struck raises a `banner`
+    beside the track: it falls `BANNER.FALL` 20 px/s, stops above the box (above the track
+    sideways) and fades over `BANNER.LIFE` 1 s (the banners used to fall for the rest of the game,
+    over the box, the track and the labels). The review found the banners
+    drawn 25 px too high (the sprite kept its texture's anchor at its foot), inside the HUD band
+    sideways: fixed, with a test over every frame of a game at five sizes.
+  - **Its ends**: the parade THE BANNERS RISE AS ONE or THE FLEET SAILS ALL THE SAME; the rowing IN
+    STROKE, INTO THE HARBOUR or INTO THE HARBOUR, OUT OF TIME. The parade's marvel still comes
+    either way.
+  - **Numbers in config**: `STORY.ROWING` (12 beats, 64 BPM, 8 needed: the parade's values less
+    8 BPM, as before), `RHYTHM.END_HOLD`, `FEEDBACK`, `FEEDBACK_SHORT`, `BANNER`,
+    `PILOT.RHYTHM_SIGMA` and `RHYTHM_SIGMA_UNSKILLED`, values and arithmetic unchanged. The
+    autopilot's draw per beat for the weeping's side is gone.
+- **The action games** (`story/minigames/action.ts`, the glue; the rules, pure, in
+  `systems/story/ladders.ts`, `tug.ts` and `boat.ts`; the hints in `ui/minigames/actionHints.ts`;
+  `tests/actionGames.test.ts`, `actionGamesInput.test.ts`).
+  - **One press, read once.** Each step reads one `consumeAny(['action', 'pee', 'confirm', 'up'])`
+    and the presses: Space and UP in the same step climb, row or pull once (the ladders climbed
+    twice), and UP now rows and pulls too.
+  - **Hints by input.** The ladders upright: n/16  TAP MIDDLE: CLIMB  SIDES: LADDER, or n/16  UP /
+    SPACE: CLIMB  < >: LADDER; sideways the middle zone reads CLIMB n/16 or UP: CLIMB n/16. The
+    boat: TAP SLOWLY TO ROW or SPACE, SLOWLY, TO ROW (sideways, ...: ONE STROKE AT A TIME). The
+    tug's caption is level data for each input (`TugOptions.label`): ROW! (TAP) or ROW! (SPACE) in
+    7.1, MASH TO HOLD HIM BACK! or SPACE! HOLD HIM BACK! in 7.7. Each line is checked against the
+    narrowest view it is drawn on.
+  - **The ladders count in rungs.** What falls lives in rungs, not screen px: `STONE_SPEED`
+    8.6 rungs/s (the old 190 px/s at 22 px a rung, rounded: 189 px/s now), `FALL_FROM` 10 rungs
+    over him and at least `CLEAR` 1 over the board's top, a hit within `HIT_REACH` of
+    `HIT_ABOVE`. A stone takes as long to reach him held sideways as upright (on a phone up to
+    about 470 px tall; on a taller one it starts higher, below), and turning the phone mid-climb
+    moves nothing. The game and the view share one geometry (`laddersUpright`, `laddersSideways`
+    and their helpers in `ui/minigames/sideways.ts`). A climb lifts him a whole rung in one step,
+    more than a stone's reach, so a hit is checked over the whole step (the stone's offset before
+    and after): he never climbs through a stone (found by the review, tested).
+  - **A hit drops him `SLIDE_RUNGS` (4) whole rungs**, drawn as a slide over `SLIDE_TIME`, so he
+    always lands on a rung (he used to hang between rungs for the rest of the climb, and won from
+    what read 15/16). The first stone (`FIRST_SPAWN` 1 s) is scaled by `DIFFICULTY.LADDERS_SPAWN`,
+    as the later ones were.
+  - **Upright, the stones' band and their warnings sit just under the HUD**: under its lowest
+    line, or under the meters' column where that ends lower (`SIDEWAYS_HUD.METERS_BOTTOM`: at
+    216 px wide the objective ends above the third meter, which the right ladder's warning
+    touched). A warning blinks while its stone waits or is still under the band, so a threat shows
+    as long upright as sideways. On a short upright screen (a 4:3 tablet) fewer rungs are kept
+    under him, down to none: a partial fix, with no layout of its own for a tablet.
+  - **5.2's text is level data** (`LaddersOptions`): CLIMB THE LADDER, AVOID THE STONES (no
+    REHEARSAL: there is no later assault) and UP AND OVER! when won.
+  - **The boat (4.2) has a scene of its own** (`hidesStage`). `ui/minigames/boatView.ts` draws a
+    dusk sky, the fleet, the sea and the horse transport's hull, and the delivered skiff
+    (`golden-horn-skiff.png`, a drawn one if it is missing) with hay and a cask, closing on the
+    hull as the strokes add up and riding lower as water comes in. Zampanò rows; the mate
+    (`BoatOptions.mate`: Watson, dressed as on the stage by `ctx.dress`) bails after a swamp. The
+    rocking of a stage actor (`bob`) is gone, and with it the offset it left on Watson for the
+    rest of 4.2. The distance bar's frame is yellow when a stroke would count (`boatReady`) and
+    dim while it is too soon. The notices say what happened: TOO FAST: WATER IN THE BOAT (it said
+    TOO HARD) and SWAMPED! HALF THE WAY LOST (it said BAIL OUT AND TRY AGAIN, with no way to
+    bail). While strokes do not count (`SWAMP_TIME` 1.2 s) the caption says BAILING OUT... and the
+    water drains, and a click says when they count again; past three quarters it says ALMOST
+    ALONGSIDE...; won, the banner reads ALONGSIDE!. The swamp no longer shakes the camera of the
+    hidden stage.
+    Upright the captions are one short line at 192 px, and each bar has its own name.
+  - **The tug** (7.1 rowing the prince, 7.7 Aleaume's foot) takes its text as level data
+    (`TugOptions`, required: the objective, a label for each input, the lost line, the friend),
+    so 7.7's no longer lives in the engine. Its painted layers are drawn at a uniform half scale
+    (the art is twice the logical resolution), anchored on the right with the breach's hole where
+    the game puts it; the rest of the width is filled with a plain run cut from the art (breach
+    from x 58, 142 wide; the golden horn from x 13, 122 wide), laid again on a resize. The golden
+    horn sits on its own waterline. Sideways the caption at the breach (7.7) is above the art; in
+    7.1, whose friend is a 120 px man (the prince), it stays under the board's middle line, as
+    upright. Its ends: THE SHOUTS SEND THE BOAT BACK (7.1), HE WRIGGLES FREE (7.7); it is still
+    meant to be lost.
+  - **Every board shows the dog played**, in his dream costume (`ctx.costume(dreamSkin())`, so
+    `?as=` too): the tug was always Zampanò, and the ladders' skin argument is gone.
+  - **Numbers in config**, values and arithmetic unchanged apart from the rungs:
+    `LADDERS.FIRST_SPAWN`, `SPAWN_LO`, `SPAWN_SPAN`, `FALL_FROM`, `CLEAR`, `HIT_ABOVE`, `HIT_REACH`
+    and `SLIDE_RUNGS` (in place of `SLIDE_RATE`); `TUG.MIN`; `BOAT.SWAMP_LOSS` and `SWAMP_TIME`;
+    the autopilot's `LADDER_PACE`, `LADDER_MOVE`, `BOAT_PACE`, `BOAT_EAGER` and their companions
+    in `STORY.PILOT`.
+- **The flying bridge** (7.7: `story/minigames/bridge.ts`; the rules in
+  `systems/story/flyingBridge.ts`; `tests/bridgeGame.test.ts`, `bridgeScreen.test.ts`,
+  `flyingBridge.test.ts`).
+  - **The drop and the hauls are judged where the finger goes down**, as the keys are. Judged on
+    the lift, a touch player dropped late, and the end crosses an opening fast enough for that to
+    miss a bite. The drop keys are read in one call, so UP pressed with Space is not left queued.
+  - **Before the drop the ropes do nothing**: the arrows and the side presses are read and
+    dropped, with no click (they played the haul's click for nothing).
+  - **The bar names the input** (`bridgeBarLabels`, pure). By keyboard before the drop the sides
+    are empty (their keys do not drop) and the middle reads SPACE n/6, or SPACE alone where the
+    count does not fit (192 px wide). By touch: DROP, DROP n/6, DROP (one space now). Held, both:
+    < HAUL, OVER n/6, HAUL >. Every label is checked against its zone at every upright and
+    sideways size.
+  - **Upright, the tower stands under the notices**: `openY` = max(0.33 h, 149) (`bridgeUpright`),
+    so Mourtzouphlos's hillock and tents stand under a first notice of two lines. Only views under
+    about 452 px tall change. His shout keeps under the notices showing (`StoryScene.noticesBottom`,
+    read every step; `UPRIGHT_NOTICE_TOP` 84 is exported by `ui/hud/noticeStack.ts`).
+  - **Sideways, the tower is 13 px lower** (`storeyTop` = `SIDEWAYS_TOP` + 21), so the tents'
+    finials and his head stay under the HUD's band; the test said so but checked only the
+    battlements. Trade-off: at 430 × 200 the swell lifts the end 17 px instead of 30. The yellow
+    frame (the end against the tower) is the cue that matters.
+  - **The shout stands over the hillock while there is room**, else beside it on the left, clear
+    of his tents and his face (`bridgeShoutX`). Found by the review: pushed under the band or the
+    notices, it printed over his face.
+  - **The sky is centred on the tower**, its edges kept outside the view: upright, the painted
+    towns no longer peek in at the left edge. The image itself is unchanged.
+  - **Zampanò plays his idle**, and turns NW or NE toward the rope he hauled for `HAUL_LEAN`
+    0.25 s, from his own eight directions. Whoever is played stands at the ropes (`ctx.costume`).
+    With `?as=bagnaskiz` that is `bagnaskizEmperor`, the sprite Mourtzouphlos is drawn with: two
+    emperors (left to the owner, below).
+  - **Its end**: THE BRIDGE HOLDS, held 1.5 s by the frame, then the card THE TOWER IS TAKEN. The
+    board used to vanish in the step the last man went over.
+  - **Numbers in config**, same values and arithmetic: `BRIDGE.FIRST_GUST`, `GUST_JITTER` (the
+    gust's 0.8 + 0.4 × a draw is now 1 − J / 2 + J × a draw, the same number), `NEEDLE_MAX` 1.2
+    (the needle was documented as −1..1 and clamped to ±1.2; the view reads it now), and the
+    autopilot's `BRIDGE_*` in `STORY.PILOT`. `HAUL_LEAN` is new (the screen only).
+    `config/difficulty.ts` names `bridge.ts` among its readers, and `tests/combat.test.ts` checks
+    `BRIDGE_WINDOW` at every level (row added to the difficulty table above).
+  - `npm run smoke -- keys` stops pressing once the bridge is won, during its outro.
+- **The word games** (the letter 5.4 and the rumour 6.2: `story/minigames/words.ts`; the rules,
+  pure, in `systems/story/letter.ts` and `rumour.ts`; the upright layouts in
+  `ui/minigames/wordsLayout.ts`; `tests/wordGames.test.ts`, `wordRules.test.ts`,
+  `minigamesSideways.test.ts`).
+  - **Taps by the menus' rule.** `ButtonPicker` (exported now, with `KeyCursor`) picks with
+    `tapHit`: `INPUT.TAP_MARGIN` round each button, the nearer of two. The 4 px gaps between the
+    letter's rows and the 6 px between the rumour's columns sideways are no longer dead.
+  - **A key never picks a button not seen lit.** With no highlight shown, a confirm key only
+    lights the default button: READ IT ALOUD AND SEND IT, then HEAR THE ANSWER OUT (in the rumour,
+    the highlight where it is). Taps and confirm keys are also dropped for `STORY.CHOICE_GUARD`
+    (0.25 s) after the game starts and after each change of phase (sent, written again), as a
+    question drops them; the arrows stay live. Dropping taps too was the implementer's addition,
+    kept by the review: a double tap on SEND or WRITE IT AGAIN could land its second half on the
+    next phase's buttons, which now sit just under the paper. The autopilot taps the word, then
+    SEND and HEAR THE ANSWER OUT, and waits out the guard.
+  - **The letter's words step both ways.** On a lit word, < and > step it back and on; UP and DOWN
+    move between the buttons. A tap on a word's left third steps it back, anywhere else on.
+    Upright the arrows go down a column; sideways the rumour's follow its two-column grid
+    (`gridStep`), as the dialogue's choices do (`KeyCursor.move` takes the step).
+  - **Any upright screen** (`letterUpright`, `rumourUpright`, pure). The letter keeps its old
+    places where there is room (at 200 × 430, the harness's view, `story-5.4` keeps its geometry;
+    its HUD objective is now the keyboard's, since the harness never touches the screen). On a
+    short screen the buttons come up under the text, closing the gaps if they must, so READ IT
+    ALOUD AND SEND IT ends at least 4 px above the bottom. The answer from Rome is shown on the
+    paper in place of the letter, in red ink, left aligned (it was dark red on the near-black table,
+    justified), with its two buttons 8 px under it; sideways it has its own paper in the right-hand
+    column. The rumour's paper is as tall as its notes (`lineGap` 2 both ways), with the pieces
+    under it 4 px apart, or 2 on a short screen. Before, the letter's answer buttons and the
+    rumour's last pieces could be below a short screen (an upright iPad, a desktop window), and a
+    touch player could not finish 5.4 or 6.2. Tested at eight upright sizes down to 183 × 300,
+    every wording of the letter and every placement of the rumour, by keys and by touch.
+  - **A wrong rumour pick shows inside the game**: the piece blinks red, and GARBLED: THAT CAME
+    LATER replaces the heading for `STORY.RUMOUR.MISTAKE` (1.2 s). It was a notice, which upright
+    printed over the paper and could outlive the game, over the next card.
+  - **Objectives by input.** The letter: ASSEMBLE THE BARONS' ACCOUNT (TAP A WORD TO CHANGE IT),
+    or (< > CHANGE A WORD) by keys, never more HUD lines than the touch wording (tested at upright
+    and sideways widths). The rumour's objective names no input; its empty paper says TAP THE
+    PIECES IN THE ORDER THEY HAPPENED... or, by keys, ARROWS, SPACE: IN THE ORDER THEY HAPPENED...
+    That is the review's shorter line: the first keys wording took one line more than the touch
+    one under 184 px wide, and pushed the sixth piece off the screen.
+  - **Its end.** The rumour's last frame was never drawn: it now holds its six-line paper, with
+    THE WHOLE OFFER, IN ORDER on a banner under it (`RumourGame.bannerTop`; across the middle, over
+    the paper, only where the screen has no room under it). The letter has no outro (the notice
+    after it says what he wrote).
+  - **One base for both games** (`WordGame`), keeping the names the scripts read: `buttons`,
+    `picker.cursor`, `picks`, `placed`. The rumour's order is shuffled in `start()` from the
+    game's own seeded numbers (it was five draws of `Math.random` in the constructor).
+  - **The autopilot names the debt under `--choice last`** (the second word stepped once, to OUR
+    DEBT TO VENICE), so a playtest can reach the 'named' letter; `first` and `random` still plead
+    necessity. Its timings are `STORY.PILOT.LETTER_EVERY`, `RUMOUR_READ` and `RUMOUR_RIGHT` with
+    their skill parts (values unchanged).
+- **Owner calls** (open, not implemented; what each game does today is in `docs/BACKLOG.md`,
+  "Mini-games: the owner's calls"; the ids are the survey's):
+  - Which games can be lost, and whether a lost game offers a retry (MG-07).
+  - Whether 5.2's ladders (16 rungs, about 2 s at the fastest climb) should be a longer climb.
+  - The rewards of the games that cannot be lost, which every player gets.
+  - The word games' fail states and difficulty, and what the letter's words mean (W12, W13).
+  - A penalty for mashing the bridge's drop (B2).
+  - The bridge's sky at the game's pixel scale (A1).
+  - The beat games and the level's music: a hymn cue, the beat synced to the track (MG-08, M1).
+  - Painted art for the beat games' and the boat's boards (MG-09).
+  - Zampanò's poses in the games (O1, X5).
+  - Whether a game's objective is cleared when it ends (W11).
+  - What the reviews left as it is: a press rate close to the beat's can win; two emperors with
+    `?story=7.7&as=bagnaskiz`; the ladders' longer fall on tall upright phones; `coin` and `star`
+    in one step on the bridge's last man; the rumour's banner over its paper where a short
+    upright screen has no room under it; the smallest upright view (180 × 291, not 192 wide); a
+    notice left from the step before a beat game over its title on the shortest phones.

@@ -4,6 +4,8 @@ This is the list that BLUEPRINT.md, Rule 2, lock 13 ("Script contract") refers t
 
 **Generated at** HEAD `699e37c`. `scripts/` and `src/` there are byte-identical to `abc7662`. Since `ee9756d`, src differs in one place: `src/story/walk.ts:492-494`, the flame-frame fix of `abc7662`. That moves `WalkStep.stop` from line 652 to line 654. No other src line listed here moved. Scripts covered: `playtest.mjs`, `story-smoke.mjs`, `screenshot.mjs`, `capture_environment_screens.mjs`, plus `harness.mjs`, `lock.mjs` and `lockCaptures.mjs`, which were added by Step 0. `gen-android-assets.mjs` reaches no game name: it only reads `branding/app-icon-source.png` and `branding/logo.png` and writes icon files.
 
+**Mini-game rows regenerated** at HEAD `a58f583` (12 December 2026), after the mini-game frame (`9669f87`) and the four groups that finished the games on it; their src lines in `miniGame.ts` and `words.ts` brought to `bed6047` (the end's banner placed by the game: the scripts did not change). The rows that name a mini-game, `MiniGameStep`, the word games, the flying bridge or the logical `game.width` and `game.height` (sections 2, 5, 6, 7, 15, 17 and 18) give today's script lines and today's src lines under `src/`; script lines are those of the `minigames` scenario of screens and the `keys` group of smoke. No script builds a mini-game itself any more: the screenshot's `openExtra` helper, its import of `/src/story/minigames/index.ts` and its captures built from strings (the weeping mode, the hard ladders) are gone, so the minigames module's exports and constructor signatures are not part of the contract. The other rows are as generated.
+
 **Aliases.** `playtest` = scripts/playtest.mjs, `smoke` = scripts/story-smoke.mjs, `screens` = scripts/screenshot.mjs, `envshots` = scripts/capture_environment_screens.mjs, `harness` = scripts/harness.mjs, `lock` = scripts/lock.mjs, `captures` = scripts/lockCaptures.mjs. Src paths are relative to `src/` unless stated otherwise.
 
 **private** marks a TypeScript `private` or `protected` member, or a class the module does not export, that a script reads or writes at runtime. TypeScript privacy disappears at compile time, so these work today. Turning one into a `#private` field, a closure variable or a renamed member breaks the script without a type error. Most reads are optional-chained, so they turn into `undefined`, and a check can then pass with nothing tested or a loop can run to its limit.
@@ -41,8 +43,8 @@ Then follow every variable bound to a scene or step through its uses (`const s =
 | `game.time` (must still be 0 after the boot, so the boot runs no step) | harness:243-244; smoke:145, 147 | core/game.ts:26, 75 |
 | `game.input` | see 3 | core/game.ts:14 |
 | `game.audio` | see 10 | core/game.ts:24 |
-| `game.canvas` (`getBoundingClientRect`) | smoke:340; screens:350 | core/game.ts:30 |
-| `game.width`, `game.height` (logical px, 216 wide) | smoke:341; screens:351, 474, 809 | core/game.ts:51-57; main.ts:25 |
+| `game.canvas` (`getBoundingClientRect`) | smoke:340; screens:350; screens `minigames` 1365 | core/game.ts:30; today core/app/game.ts:37 |
+| `game.width`, `game.height` (logical px, 216 wide) | smoke:341; screens:351, 474, 809; screens `minigames` 1366 (a tap at a logical point), 1487 (the flying bridge's bar) | core/game.ts:51-57; main.ts:25; today core/app/game.ts:70-72, 87-89 (getters over `view`) |
 | `game.view.scale` | screens:809 | core/game.ts:25; core/display.ts:8 |
 | `game.updateSettings(fn)` | smoke:195, 232, 437, 467; screens:387 | core/game.ts:63-67 |
 | `game.transition.busy` and `.swapping` (only the proposed controls guard uses them) | none yet | fx/transition.ts:19-26 |
@@ -121,11 +123,11 @@ The dev server serves unminified ES modules, so `constructor.name` is the class 
 | SayStep **private** (module-private) | screens:411, 412, 415 | story/steps.ts:28 |
 | AskStep **private** (module-private) | smoke:43, 448, 465; captures:80; screens:144, 201 | story/steps.ts:91 |
 | CardStep **private** (module-private) | screens:131 | story/steps.ts:175 |
-| MiniGameStep **private** (module-private) | smoke:43, 813, 829; captures:80 | story/minigames/miniGame.ts:41 |
-| LetterGame | smoke:804, 829, 833-855 | story/minigames/words.ts:173 |
-| RumourGame (extends the module-private WordGame, words.ts:115) | smoke:860-876 | words.ts:294 |
-| BridgeGame (added with the flying bridge, 7.7), by `constructor.name` and as the `metrics.minis` entry `BridgeGame:won` | smoke:2219-2256 (`keys`) | story/minigames/bridge.ts:46 |
-| all seven mini-games, through `metrics.minis` entries `<ClassName>:<won or lost>`, printed in the playtest report with `Game` removed: RhythmGame, LetterGame, RumourGame, LaddersGame, TugGame, BoatGame, BridgeGame | playtest:116; smoke:829 | miniGame.ts:61; rhythm.ts:34; words.ts:173, 294; action.ts:40, 262, 328 |
+| MiniGameStep **private** (module-private), as `debugState().step` | smoke:50 (`INTERESTING`, the shots); smoke `keys` 2179 (`toMini`), 2193 (`ended`), 2249; screens `minigames` 1377 (`openMini`: `skipTo(page, 'MiniGameStep', nth)`); captures:80, 484 | story/minigames/miniGame.ts:104 |
+| LetterGame, by `constructor.name` (the smoke's `game.name`) and as `LetterGame:won` | smoke `keys` 2153, 2197-2198, 2225, 2227 | story/minigames/words.ts:222 |
+| RumourGame (extends the module-private WordGame, words.ts:135), by `constructor.name` and as `RumourGame:won` | smoke `keys` 2153, 2232-2233, 2237, 2250-2251 | words.ts:319 |
+| BridgeGame (the flying bridge, 7.7), by `constructor.name` and as the `metrics.minis` entry `BridgeGame:won` | smoke `keys` 2257-2258, 2264, 2278, 2294; screens `minigames` 1478 | story/minigames/bridge.ts:47 |
+| all seven mini-games, through `metrics.minis` entries `<ClassName>:<won or lost>` (pushed by MiniGameStep as the game ends, before its end is held on the board), printed in the playtest report with `Game` removed: RhythmGame, LetterGame, RumourGame, LaddersGame, TugGame, BoatGame, BridgeGame | playtest:138; smoke `keys` 2149, 2193, 2264, 2271, 2278, 2294 | miniGame.ts:158; rhythm.ts:38; words.ts:222, 319; action.ts:59, 178, 236; bridge.ts:47 (all under story/minigames/) |
 
 Notes. Scripts read a step's kind as `debugState().step`, which is `current.constructor.name` (storyScene.ts:524). For a walk resumed after a cut-in it is the wrapper's name, `ResumeStep`. The scripts that need the walk itself unwrap `.inner` (playtest:70-71, smoke:707-708, captures:51-52). Renaming any of the seven mini-game classes changes the playtest report, so the playtest lock fails. For each sub-level, the smoke also prints every step kind it saw (smoke:922, 937-941), including `Object` for literal steps such as `call` (steps.ts:218-225). That is output only.
 
@@ -133,7 +135,7 @@ Notes. Scripts read a step's kind as `debugState().step`, which is `current.cons
 
 | Member | Scripts | Defined |
 |---|---|---|
-| `current` **private** (the running step, null between steps) | playtest:70, 73; smoke:440, 707, 795; captures:51; screens:372, 391; screens `cutoff` | 65 |
+| `current` **private** (the running step, null between steps) | playtest:70, 73; smoke:440, 707, 795; captures:51; screens:372, 391; screens `cutoff`; smoke `keys` 2142, 2262; screens `minigames` 1372, 1389, 1450, 1477 | 65; today a private getter over the step runner's, story/engine/storyScene.ts:168 |
 | `controlsWanted` **private** | playtest:72; captures:402 | 316; written only by `setControls` (297) |
 | `debugState()`: `sub`, `finished`, `time`, `metrics` (`choices`, `minis`), `step`, `queue`, `player` (`gx`, `gy`), `meters` | playtest:72-80; smoke:447, 461-466, 698, 793-802, 914-931; captures:39, 346; screens:71, 79, 96, 130-131 | 517-529 |
 | `debugSkip()` | smoke:449, 700, 814, 931; captures:42, 348, 432; screens:82, 132, 321, 488; envshots:87-89 | 512-514 |
@@ -165,14 +167,18 @@ Notes. Scripts read a step's kind as `debugState().step`, which is `current.cons
 | `ResumeStep.inner` | playtest:71; smoke:708; captures:52 | story/step.ts:29 |
 | `AskStep.t` **private** (seconds since the question started) | smoke:440 | story/steps.ts:93 |
 | `WalkStep.combat` **private**: `Combat.foes` (story/combat.ts:52), each foe's `.foe` (entities/actor.ts:52) with `.windup` and `.hp` (systems/combat.ts:17, 10; `.hp` written in smoke `toll`: routing him mid-take), and `.rush` with `.phase`, `.t` and `.lane` (systems/combat/cutOff.ts: the `cutoff` scenario; `.phase` and `.t` written in smoke `toll`: Jack's run-up held, then over), `.trick` with `.phase`, `.t`, `.spot`, `.target` and `.left` (systems/combat/dirtyTrick.ts), `.toll` with `.phase`, `.t` (written: set off now), `.target` and `.stand` (systems/combat/toll.ts), `.cooldown` (written: no more swings), `.routed`; each foe's `label`, `animator.key`, `animator.anim` and `animator.speed` (the squat's and the take's clip and rate, smoke `trick`, `toll`); `Combat.health` (53); `Combat.routed` (55); `Combat.pileSpots`, `Combat.pickupSpots()`, `Combat.onKnockedDown()`; `Combat.tollStores.spare()`, `Combat.tollsTaken`; `Combat.snapshots` **private** (`.actor`, `.at`: a foe's home; smoke `toll`, 7.9); `Combat.yuck` **private** (wrapped to count the yucks); `WalkStep.w.collected`, `WalkStep.need`, `WalkStep.pickups` **private** | screens:372, 391-392; screens `cutoff`, `trick`, `toll`; smoke `trick`, `toll` | story/walk.ts:193 |
-| `MiniGameStep.game` **private** | smoke:795 | story/minigames/miniGame.ts:42 |
-| `LetterGame.buttons`, `.picker`, `.picks` **private** | smoke:796-797, 804 | words.ts:180, 181, 177 |
-| `RumourGame.buttons`, `.picker` **private** (protected, in WordGame); `RumourGame.placed` **private** | smoke:796-797, 804 | words.ts:117, 118, 296 |
-| `BridgeGame.s` **private** (`.t`, `.axe`, `.phase`, `.lock`, `.needle`, `.crossed`: systems/story/flyingBridge.ts `BridgeState`) and `BridgeGame.cfg` **private** (`.SWING_RATE`, `.SWING`, `.SWELL_RATE`, `.CREST`, `.OPENINGS`, `.BITE_X`: `BridgeConfig`); the smoke recomputes `tipAt` from them, so the sea's formula there must follow `tipAt` | smoke:2221-2233 (`keys`) | bridge.ts:48-49; systems/story/flyingBridge.ts:15, 46, 97 |
-| `Button.id`; `ButtonPicker.cursor` (module-private class); `KeyCursor.current(count)` | smoke:796-797 | words.ts:16, 76-77, 30-32 |
-| LetterGame button ids: `slot0`, `slot1`, `slot2`, `send`, `again`, `accept` | smoke:838-853 | words.ts:210-216 |
-| RumourGame button ids: each piece's index as a string | smoke:866 | words.ts:321 |
-| the letter's outcome flag, `letter`: `'named'` or `'necessity'` | smoke:854 | words.ts:238 |
+| `MiniGameStep.game` **private** (the running game, read as `top.current.game`; still the game while its end is held on the board, `STORY.MINI.OUTRO` s; null once the step stops) | smoke `keys` 2142, 2262; screens `minigames` 1372, 1389, 1450, 1477 | story/minigames/miniGame.ts:107 |
+| `MiniGame.time` (seconds since the game started, added by MiniGameStep each step; RhythmGame sets it to its beat clock: seconds from beat 0, negative during the count-in) | screens `minigames` 1389 (the beat games' first three beats struck on it) | miniGame.ts:23; story/minigames/rhythm.ts:59, 70, 93 (systems/story/rhythm.ts:78, `time: -startDelay`) |
+| the word games' `buttons` **private** (a protected getter of the module-private WordGame: the view's buttons, in reading order) | smoke `keys` 2143; screens `minigames` 1372 | words.ts:148 |
+| the word games' `picker` **private** (protected in WordGame), its `.cursor` and `KeyCursor.current(count)` | smoke `keys` 2144 | words.ts:136; `ButtonPicker.cursor` 91 (the class is exported now); `KeyCursor.current` 29 |
+| the word games' `guardT` **private** (protected in WordGame: seconds left of the guard, `STORY.CHOICE_GUARD` after a start or a change of phase; the smoke's `ready`, waited out by `settle`) | smoke `keys` 2158, 2192 | words.ts:138 |
+| `LetterGame.picks` (a public getter: each slot's word) | smoke `keys` 2156, 2215-2220 | words.ts:234 |
+| `RumourGame.placed` (a public getter: the pieces placed; the smoke reads its `length`) | smoke `keys` 2157; screens `minigames` 1450 | words.ts:334 |
+| `BridgeGame.s` **private** (`.t`, `.axe`, `.phase`, `.lock`, `.needle`, `.crossed`, and in screens `.crossT`: systems/story/flyingBridge.ts `BridgeState`) and `BridgeGame.cfg` **private** (`.SWING_RATE`, `.SWING`, `.SWELL_RATE`, `.CREST`, `.OPENINGS`, `.BITE_X`, and in screens `.CROSS_EACH`: `BridgeConfig`). Both scripts recompute where the bridge's end is from them, so their sea formula must follow `tipAt` | smoke `keys` 2265-2271; screens `minigames` 1479-1484 | bridge.ts:50-51; systems/story/flyingBridge.ts:15, 49, 100 |
+| `Button.id` (smoke); `Button.id`, `.x`, `.y`, `.w`, `.h` (screens taps a button's middle) | smoke `keys` 2143; screens `minigames` 1372, 1426-1433, 1442-1455 | ui/minigames/buttonList.ts:9-15 |
+| LetterGame button ids: `slot0`, `slot1`, `slot2`, `send`, `again`, `accept` | smoke `keys` 2201-2223; screens `minigames` 1426 (`slot1`), 1432 (`send`) | systems/story/letter.ts:38-39 (`slotId`), 48-49 (`letterButtons`); their labels words.ts:210-214 |
+| RumourGame button ids: each piece's index as a string | smoke `keys` 2239; screens `minigames` 1442, 1452 | words.ts:362 |
+| the letter's outcome flag, `letter`: `'named'` or `'necessity'` (read through `top.state.flags`) | smoke `keys` 2150, 2226 | words.ts:261; systems/story/letter.ts:93-94 (`letterOutcome`) |
 
 ## 8. GameScene: the Green Zone walk, 1.0 (scenes/gameScene.ts)
 
@@ -309,6 +315,9 @@ Scripts reach it through `__sv.scene()` or `__sv.flow.current`.
 |---|---|---|
 | sub-level ids played: 1.1, 1.2, 1.3, 1.5, 2.1, 2.2, 2.3, 3.1, 3.2, 3.4, 4.1, 5.1, 5.4, 6.1, 6.2, 6.3, 7.1, 7.3, 7.5, 7.6, 7.7, 7.8, 8.1, 8.2, 8.3, plus every id of `storyIds()`, plus any `--from` and `--to`. The Green Zone is 1.0, with `greenZone: 1` | smoke:84, 330, 444, 716, 731, 809, 898; captures:328-337, 341-427; screens:111-484; envshots:24-41; playtest:33-34 | campaign/chapters/ch1.ts to ch8.ts (1.0 at ch1.ts:40, 45) |
 | the order of steps inside those scenes: 2.3's second WalkStep is the pickups and its fourth is the sparring; 7.8's second WalkStep; 2.2's first SayStep; the second SayStep of 7.3 and of 7.7; 8.3's CardStep with one step left in the queue; 1.3's first AskStep; 5.4 is LetterGame and 6.2 is RumourGame; 7.5 has a WalkStep with fog above 0; the first WalkStep of 1.1 and of 2.1 has the visor; 6.1 fades Sentiment on entry | smoke:91, 444-448, 733, 808-818; captures:341-354, 364, 380, 394; screens:113-131, 339, 410-416, 426 | the chapter scripts (2.3 at campaign/chapters/ch2.ts:181-204) |
+| the mini-games each scene runs, in order (the `nth` of `openMini` and the first one `toMini` stops at): 4.1 and 4.3 RhythmGame (parade, rowing), 4.2 BoatGame, 5.2 LaddersGame, 5.4 LetterGame, 6.2 RumourGame, 7.1 TugGame, 7.7 BridgeGame then TugGame (`nth` 2). Each is reached by skipping the steps before it (`debugSkip`) | screens `minigames` 1374-1379, 1386, 1400, 1413, 1423, 1439, 1461-1462, 1486; smoke `keys` 2174-2184, 2196, 2231, 2256 | content/campaign/chapters/ch4.ts:131, 166, 263; ch5.ts:121, 305; ch6.ts:160; ch7.ts:220, 804, 808 |
+| `STORY.PARADE.BPM` 72 and `STORY.ROWING.BPM` 64, written as literals: the beat games' first beats are struck on `MiniGame.time` at `k * 60 / bpm` | screens `minigames` 1383-1389 | config/story.ts:122, 124 |
+| the flying bridge's bar: 22 px high, its top at `h - 30`, so a tap at `h - 19` is on it; a tap anywhere drops the bridge, and once she is held a tap in the left or the right `LADDER_SIDE` (0.3) of the width hauls that way (screens taps the middle, x 16 and x `w - 16`) | screens `minigames` 1492, 1501 | ui/minigames/sideways.ts:141, 271-283 (`bridgeBar`); story/minigames/bridge.ts:88-91 |
 | markers: in 2.3, `'2'` and `'3'` (the sword and the belt, ch2.ts:192-193); `'6'` in 1.1; `'1'` in 7.3; `'4'` in 8.3 | smoke:734-739; captures:396-397; screens:114-116, 124, 232-234 | the rows of `STORY_MAPS`, story/maps.ts:150 |
 | map keys (`mapKey`): neighborhood, study, jerusalem, fair, road, venice, lido, ship, zara, winter, island, city, field, palace, breach, shattered | envshots:24-41, 84 | story/maps.ts:150-709 (jerusalem 151, study 179, fair 267, venice 291, lido 319, ship 345, island 389, zara 413, winter 439, road 465, palace 501, city 559, breach 589, shattered 611, neighborhood 654, field 674) |
 | character keys in `?char=`: zampano, zampanoCross, zampanoKnight, bagnaskiz, bagnaskizEmperor, bagnaskizMarshal, niketas, sbrimbrulon, jack, jackKnight, watson, watsonKnight, santina, santinaKnight, confusione, confusioneKnight, cat | screens:403-404, 501 | assets/manifest.ts:66 (`CAST_KEYS`), 265 (`CHARACTERS`), 288 (cat) |
@@ -331,7 +340,7 @@ Scripts reach it through `__sv.scene()` or `__sv.flow.current`.
 | 15 decoded zones in each art bank | smoke:271, 294; envshots:81 | public/environment-ink/manifest.json; public/environment-ink-vibrant/manifest.json |
 | `AUDIO.MUSIC_FILE_VOLUME` 0.55 (the music bus reads above 0.5 at 100 %) | smoke:216, 226 | config.ts:591 |
 | Green Zone teleport targets (71.5, 71.5), (58.9, 57.5), (51.1, 48.6), (27.5, 29.5), (53.5, 51.5), (38.5, 58.5), (20.5, 22.5) and 2.3's sparring spot (8.5, 10.5) | smoke:532-651; captures:272, 275; screens:344, 429, 719, 727 | levels/level1.ts (the park map); story/maps.ts:465 (road) |
-| the playtest report's columns: `restarts`, `caught`, `nerveBroken`, `ran`, `minis` | playtest:107-118 | storyScene.ts:80 |
+| the playtest report's columns: `restarts`, `caught`, `nerveBroken`, `ran`, `minis`, and the walk and mini-game time, `walkTime` and `miniTime` (seconds of `play` `'walk'` and `'mini'`; a mini-game's held end counts as mini-game time) | playtest:122-143 | story/engine/storyScene.ts:87, 464-465 |
 
 ## 16. Names the scripts add to the page
 
@@ -356,17 +365,17 @@ These must not collide with anything the game defines.
 
 | Member | Kind | Scripts | Defined |
 |---|---|---|---|
-| StoryScene.current | private field | playtest, smoke, captures, screens | story/storyScene.ts:65 |
+| StoryScene.current | private field (today a private getter) | playtest, smoke, captures, screens | story/storyScene.ts:65; today story/engine/storyScene.ts:168 |
 | StoryScene.controlsWanted | private field | playtest, captures | storyScene.ts:316 |
 | WalkStep (the class) and WalkStep.combat | module-private class; private field | all (by name); screens; smoke `trick`, `toll` | story/walk.ts:174, 193 |
 | WalkStep.w (`.collected`), WalkStep.need, WalkStep.pickups, Combat.yuck (wrapped), Combat.snapshots | private fields / method | smoke `trick` (yuck), `toll` (need, pickups, snapshots) | story/walk/walkStep.ts; story/walk/combat.ts |
-| MiniGameStep (the class) and MiniGameStep.game | module-private class; private field | smoke, captures (by name); smoke | story/minigames/miniGame.ts:41-42 |
+| MiniGameStep (the class) and MiniGameStep.game | module-private class; private field | smoke, captures, screens (by name); smoke, screens | story/minigames/miniGame.ts:104, 107 |
 | AskStep (the class) and AskStep.t | module-private class; private field | smoke, captures, screens; smoke | story/steps.ts:91, 93 |
 | SayStep, CardStep (the classes) | module-private classes, read by name | screens | steps.ts:28, 175 |
-| LetterGame.buttons, .picker, .picks | private fields | smoke | words.ts:180, 181, 177 |
-| WordGame.buttons, .picker (read on RumourGame) | protected fields | smoke | words.ts:117-118 |
-| RumourGame.placed | private field | smoke | words.ts:296 |
-| ButtonPicker (the class) | module-private class | smoke | words.ts:76 |
+| WordGame.buttons, .picker, .guardT (read on LetterGame and RumourGame; WordGame is module-private) | protected getter; protected fields | smoke (all three); screens (`buttons`) | story/minigames/words.ts:148, 136, 138 (WordGame 135) |
+| LetterGame.picks, RumourGame.placed | public getters now (not private) | smoke; screens (`placed`) | words.ts:234, 334 |
+| ButtonPicker.cursor | exported class now; its `cursor` is public | smoke | words.ts:90-91 |
+| BridgeGame.s, BridgeGame.cfg | private fields | smoke, screens | story/minigames/bridge.ts:50-51 |
 | TitleScene.actions | private constructor parameter | smoke, captures, screens | overlays.ts:131 |
 | TitleScene.footer | private field | screens | overlays.ts:118 |
 | OptionsScene.menu | private field | smoke, screens | overlays.ts:712 |
@@ -386,7 +395,7 @@ These must not collide with anything the game defines.
 - Missing from lock 13:
   - the seven mini-game class names reach the playtest report through `metrics.minis`;
   - `__sv.scene()` depends on `?story=`;
-  - these private members: WalkStep.combat, MiniGameStep.game, AskStep.t, the word games' `buttons`, `picker`, `picks` and `placed`, TitleScene.footer, OptionsScene.menu with Menu.rows and PixelText.content, BriefingScene.prompt, DialogueBox.full, Threats.catTimer and ballTimer (written), AudioEngine's `music`, `sfx` and `master`, and StoryFlow.showEnding;
+  - these private members: WalkStep.combat, MiniGameStep.game, AskStep.t, the word games' `buttons`, `picker` and `guardT` (`picks` and `placed`, listed here before, are public getters now), BridgeGame's `s` and `cfg`, TitleScene.footer, OptionsScene.menu with Menu.rows and PixelText.content, BriefingScene.prompt, DialogueBox.full, Threats.catTimer and ballTimer (written), AudioEngine's `music`, `sfx` and `master`, and StoryFlow.showEnding;
   - the GameMap members and the literal 2 for `Ground.Path`;
   - the menu orders that the keyboard presses count on, and the texts the scripts match;
   - the harness's dependencies: the boot runs no step (`game.time` is 0), the title's ImageDecoder is closed, the audio unlocks only through `getAutoplayPolicy` or a DOM event, focus and visibility events, `requestAnimationFrame` is the only frame driver, and the counted load APIs;

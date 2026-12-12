@@ -386,7 +386,7 @@ Rules:
    - World, the stage host (its destroy also clashes);
    - MapRenderer and Camera;
    - MiniGame, the controller (its view is the Container);
-   - ButtonPicker, which handles input only;
+   - ButtonPicker, which handles input only; (Corrected 2026-12-12: it holds no `root`, and never did. Since 2026-12-12 it is exported from story/minigames/words.ts and finds taps with `tapHit`, ui/widgets/pickList.ts.)
    - the controllers CombatMarkers, ExitMarker and NoticeStack.
 5. **One class per layer.** A thing shown in two layers is two Container classes, one per layer, held by a plain controller.
 6. **Wrapping keeps the order.**
@@ -7107,6 +7107,7 @@ Entries (2):
 - `MiniGameStep` (class) from `src/story/minigames/miniGame.ts:41-82`: **move** · _corrected by verifier_
   Keeps the class name: scripts/story-smoke.mjs:42/685/701 checks debugState().step === 'MiniGameStep'. It keeps the private field `game` (story-smoke.mjs:667 reads top.current.game) and the metrics.minis and miniRetries names (playtest.mjs). It uses ctx.gameLayer, stageLayer and hud through StoryContext, and adds render(alpha) -> game.render?.(alpha).
   Verifier: Same render caveat as i=67. The story-smoke cross-references have drifted: now 42/698/714 (step name) and 680 (current.game).
+  (Superseded 2026-12-12: `metrics.miniRetries` is gone, a mini-game is played once; MiniGameStep is at story/minigames/miniGame.ts:104 (at `bed6047`) and still keeps `game`, now also through its end held on the board. Script lines: docs/SCRIPT-CONTRACT.md.)
 - `mini` (function) from `src/story/minigames/miniGame.ts:84-89`: **move** · _verified_
   The options object type duplicated at 45 and 86 becomes one MiniOptions type.
 
@@ -7148,6 +7149,7 @@ Entries (1):
 - `LaddersGame` (class) from `src/story/minigames/action.ts:40, 55-62, 89-104, 222-246`: **move** · _corrected by verifier_
   The glue keeps the class name: metrics.minis records 'LaddersGame:won' through constructor.name (miniGame.ts:61), and playtest.mjs strips 'Game'. It keeps rungs, hard, hidesStage, the objective strings, start and the input read (94-104, through miniInput.act). It then calls sim.step(dt, cmd), routes the sim's events to audio and notices (109, 135-136, 156-157), and does view.render(sim) in render(alpha). heroSkin (225-227) also stays here, which deviates from the target's line list: it reads ctx.state through dreamSkin (systems/campaign/costumes), and the sim should stay free of ctx. The pilot (229-245) reads sim state. Only ch5.ts:89 uses it (hard = false), so the axe-men and pitch are not reached at HEAD.
   Verifier: No view.render in render(alpha). The glue calls view.draw(sim, wall, skin) at the end of update, where 162-221 run today, so the first frame after start or retry stays undrawn as now. The pilot reads the sim in px (233).
+  (Superseded 2026-12-12: the `hard` mode, its axe-men and the pitch are removed. LaddersGame takes `{ rungs, objective, won }`, its rules are systems/story/ladders.ts and it cannot be lost.)
 
 #### `src/story/minigames/tug/tugGame.ts`
 
@@ -7199,6 +7201,7 @@ Entries (2):
 - `RhythmGame` (class) from `src/story/minigames/rhythm.ts:34, 53-55, 57, 87-108, 119, 123, 126, 140, 147-152`: **move** · _corrected by verifier_
   Keeps the class name (metrics.minis). The glue holds the default objective (57), start (time = -START_DELAY), the pilot and its plan (the p.random/p.gauss order is unchanged), the input read (147-152) turned into a pressed side, and the audio (119, 126, 140). It also keeps ctx.apply({commozione: WEEP_HIT}) (123); STORY.WEEP_HIT moves to config/minigames WEEPING.HIT. render(alpha) calls view.render(sim).
   Verifier: The glue calls view.draw(sim, time) at the end of update (today's 165-192 point), not from render(alpha).
+  (Superseded 2026-12-12: the weeping mode, the choice between two sides, WEEP_HIT and the pilot's p.random draw are removed: every beat takes one press. The rules are systems/story/rhythm.ts.)
 
 #### `src/story/minigames/words/wordGame.ts`
 
@@ -7742,6 +7745,7 @@ Entries (4):
   Unused at HEAD: grep finds it only in minigames/index.ts:2. The target keeps it.
 - `weeping` (function) from `src/story/minigames/rhythm.ts:201-204`: **move** · _verified_
   Unused at HEAD (only re-exported by minigames/index.ts:2). It reads config/minigames WEEPING, the former STORY.WEEPING.
+  (Superseded 2026-12-12: `weeping` and `WEEPING` are removed; of the presets, minigames/index.ts re-exports parade and rowing only.)
 - `parade` (function) from `src/story/minigames/rhythm.ts:207-218`: **move** · _corrected by verifier_
   ch4.ts:2 imports it from here, not through the story barrel. It reads config/minigames PARADE.
   Verifier: The note is wrong: ch4.ts:2 imports parade and rowing THROUGH the story/minigames barrel (index.ts:2). In the same commit, ch4 must import them from content/minigames/rhythmPresets (see i=65).

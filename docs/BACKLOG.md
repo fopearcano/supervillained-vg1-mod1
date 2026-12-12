@@ -8,17 +8,24 @@ code, a structural cost, something a design document asks for, or release work.
 Last passes: the foundations cleanup (attempts, settings, transitions, Back button), the
 backlog fixes (one confirm rule, Escape, keyboard mini-games, unknown saves, music helper) and the
 open bugs fixed (long upright cards, the locks' frame clock, stacked bones, scripted spots inside
-solid things, scene cleanup); see `DECISIONS.md`.
+solid things, scene cleanup), then the mini-games finished; see `DECISIONS.md`.
+
+Closed on 2026-12-12 by the mini-game pass (`DECISIONS.md`, "The mini-games finished"):
+
+- 1.1, the mini-game hints that said TAP to everyone: every game words its hints and its
+  objective for the input in use (`MiniGame.touch`, `keyObjective`), again when that changes.
+- 2.1, its word-games part: `ButtonPicker` picks with `tapHit`, the menus' rule
+  (`INPUT.TAP_MARGIN`).
+- Deferred 2 (as the list was numbered then), the mini-games: finished. What is left is the
+  owner's, in "Mini-games: the owner's calls" below.
+- 5.11, its mini-game part: `StoryScene.resize` lays a running game out again at once
+  (`Step.resize`: `fit`, then `redraw`), under the pause too.
 
 ## 1. Confirmed bugs (not fixed yet)
 
 Found by reading the code; each one is reproducible as described.
 
-1. **Mini-game hints say TAP to everyone.** The keyboard now reaches every outcome of every
-   mini-game, but the on-screen hints still speak to touch only: the letter's "(TAP A WORD TO
-   CHANGE IT)", the rumour's "TAP THE PIECES IN THE ORDER THEY HAPPENED...", the ladders' "TAP
-   MIDDLE: CLIMB SIDES: LADDER", "ROW! (TAP)", "TAP ON THE BEAT" (`story/minigames/`). Choose the
-   wording with `input.usingTouch`, as the Briefing and the walk do. Matters for a desktop build.
+None open (1.1 was closed on 2026-12-12, above).
 
 ## Deferred by the owner
 
@@ -26,11 +33,69 @@ Found by reading the code; each one is reproducible as described.
    owner has not played yet: no balancing or rework until then. Open question kept for that
    pass: shield by gesture is a pulse (one blow), shield by key a hold (`walk.ts` →
    `combat.raiseShield`).
-2. **Mini-games** are a side problem for now (item 1.1 above included).
-3. **The Professor in the dream?** The owner has not decided whether the Professor (Alex Bearder)
+2. **The Professor in the dream?** The owner has not decided whether the Professor (Alex Bearder)
    appears in the dream. If he does, `Barbero_Medieval_8_Directions_Game.zip` (in `zips/`: him in
    medieval dress, eight directions, seven actions: idle, walk, run, sit, talk, eat, drink) is ready to integrate like his modern delivery
    (`professorCharacter.ts`, `ASSETS.md`); until then it stays out of the game.
+
+## Mini-games: the owner's calls
+
+Open, not implemented: the owner decides. Each says what the game does today, which stays until
+then (`DECISIONS.md`, "The mini-games finished"). The ids in brackets are the mini-game survey's.
+
+1. **Which games can be lost, and a retry** (MG-07). Today the parade (4.1) and the rowing (4.3)
+   are won or lost at 8 of 12 beats; the two tugs (7.1, 7.7) are always lost, as the story has
+   it; the boat (4.2), the ladders (5.2), the letter (5.4), the rumour (6.2) and the flying bridge
+   (7.7) cannot be lost. A lost game is not offered again: the pause's RESTART SCENE replays the
+   whole scene. What a game is worth is the chapter's (`mini(..., { won, lost })`).
+2. **5.2's ladders are a short climb.** A longer one? Today: 16 rungs (`ch5.ts`), one a press,
+   at most one every `LADDERS.CLIMB_GAP` 0.12 s (about 2 s at the fastest); a stone costs four
+   rungs.
+3. **The rewards of the games that cannot be lost**, which every player gets. Today: the boat
+   Sentiment +4, the ladders Supervillained +4, the letter Grace +4 whichever way it is written,
+   the rumour Supervillained +3, the bridge Supervillained +3.
+4. **The word games' fail states and difficulty, and what the letter means** (W12, W13). Today a
+   wrong rumour piece only blinks red (`RUMOUR.MISTAKE` 1.2 s) and the game goes on; the letter
+   cannot fail; neither reads OPTIONS > DIFFICULTY. The letter's flag (`named` or `necessity`) is
+   decided by its second word alone (OUR DEBT TO VENICE: named), and only the notice after it in
+   `ch5.ts` reads it; the answer from Rome is the same either way.
+5. **A penalty for mashing the bridge's drop** (B2). Today a drop short of the tower or on the
+   stone waits `BRIDGE.RECOIL` 0.7 s before the next, on the axe-man `AXE_RECOIL` 1.3 s, and each
+   says so in a notice. Upright, a masher's three notices push Mourtzouphlos's shout down to the
+   openings' row.
+6. **The bridge's sky at the game's pixel scale** (A1). Today the delivered
+   `minigame-art/flying-bridge-dawn.png` (2172 x 724) is shrunk to cover the view down to the sea,
+   with nearest sampling, centred on the tower; only its crop changed.
+7. **The beat games and the level's music** (MG-08, M1): a hymn cue, the beat synced to the track.
+   Today the music is held down while a beat game runs (`hushMusic`, to `STORY.BAND.HUSH`); the
+   count-in is two clicks and the beat is the game's own clock and click, not the track's.
+8. **Painted art for the beat games' and the boat's boards** (MG-09). Today the beat games draw
+   plain boxes over the stage (the track, the hit frame, the `banner` prop); the boat's scene is
+   drawn in code round the delivered `golden-horn-skiff.png`, and upright the horse transport is a
+   30 px sliver of hull, its door cut by the screen's edge.
+9. **Zampanò's poses in the games** (O1, X5). Today the beat games have no figure of their own
+   (the stage stands behind the board); the boat sits him rowing (`sit`, E) with an oar drawn in
+   code; the ladders use his walk facing up (N); the tug in the boat (7.1) sits him rowing too
+   (`sit`, E, an oar drawn in code), the tug at the breach (7.7) uses his run (E); the bridge his
+   idle, turned NW or NE for `HAUL_LEAN` 0.25 s after a haul. None is an animation made for its
+   game.
+10. **Is a game's objective cleared when it ends?** (W11). Today it is not: the HUD keeps it until
+    the next step sets one (`MiniGameStep.stop` does not touch it).
+11. **What the reviews left as it is:**
+    - A press rate close to the beat's (every 0.4 s at 72 BPM: about two presses a beat,
+      drifting 0.033 s a beat) can win at SQUIRE and KNIGHT for a good phase; only presses every
+      0.2, 0.25 and 0.3 s are tested to lose.
+    - `?story=7.7&as=bagnaskiz` shows two `bagnaskizEmperor` figures on the bridge: the dog at the
+      ropes and Mourtzouphlos.
+    - On tall upright phones (taller than about 470 px) the ladders' stones start higher: up to
+      about 2 s to reach him.
+    - The bridge's last man over plays `coin`, and the frame's win `star`, in the same step.
+    - The rumour's won banner stands under its paper (`RumourGame.bannerTop`); where a short
+      upright screen has no room under it, it goes back across the middle, over the paper.
+    - The smallest upright view is 180 x 291 (`computeViewport`, when twice the width passes
+      `DISPLAY.MAX_WIDTH`), not 192 wide.
+    - On the shortest phones a notice left from the step before can print over a beat game's
+      board title for its last second.
 
 ## 1b. Next gameplay pass (found or deferred in gameplay passes 1 and 2)
 
@@ -68,8 +133,7 @@ None blocks work; fix each when the code around it is next changed.
 1. **The GLOSSARY and COUCH cards copy their close logic** (Escape / Back, the guard, a continue
    key, a tap outside the card or within 6 x 5 px of CLOSE). The choice wheel now picks with the
    menus' `PickList` and tap rule (`DECISIONS.md`, "The dialogue's choices take taps as the
-   menus do"). The word games' `ButtonPicker` still takes a tap inside a button only (mini-games:
-   Deferred 2).
+   menus do"), and so do the word games' buttons (closed 2026-12-12, above).
 2. **The art deliveries are committed as zips at the repository root (~300 MB)**, as delivered
    (`DECISIONS.md`, sprite updates). Every clone pays for them; Git LFS or release attachments
    would keep the history smaller. Owner's decision.
@@ -174,14 +238,14 @@ already wears his own.
     Chromium with a touch viewport held sideways (`SV_LANDSCAPE=1 npm run screens` at 860 x 400,
     915 x 412 and 1024 x 768), not on a device. Turn a phone with auto-rotate on and off, with the
     row ON and OFF, during a walk, a dialogue, a mini-game and a pause; and with CONTROLS > HAND:
-    LEFT. Known rough edges, small, seen in the sideways captures and left as they are:
-    `StoryScene.resize` does not lay out a running mini-game again (the game re-fits itself at its
-    next step, `MiniGame.fit`); on the 4:3 tablet (341 x 211) the Green Zone's Level box goes to the
-    bottom middle and can cover a dog walking there (`g-ambush-rush`, `m4-attack-title`), and the
-    world can put the goal under a round button (1.1's ivy gate under BARK, `c1-walk`); pickups
-    can pass under the objective's lines at the top (3.4, `world-3.4-*`); two in-world shouts can
-    land on each other (`c7-doorway`: GOLD!); in a costly choice the two choices and the dialogue
-    take the bottom half, so the speakers stand in the top strip under the HUD (`p-costly-choice`).
+    LEFT. Known rough edges, small, seen in the sideways captures and left as they are (a running
+    mini-game is now laid out again at once, closed 2026-12-12, above): on the 4:3 tablet
+    (341 x 211) the Green Zone's Level box goes to the bottom middle and can cover a dog walking
+    there (`g-ambush-rush`, `m4-attack-title`), and the world can put the goal under a round
+    button (1.1's ivy gate under BARK, `c1-walk`); pickups can pass under the objective's lines at
+    the top (3.4, `world-3.4-*`); two in-world shouts can land on each other (`c7-doorway`: GOLD!);
+    in a costly choice the two choices and the dialogue take the bottom half, so the speakers stand
+    in the top strip under the HUD (`p-costly-choice`).
     The `m6` capture taps the card and the briefing after fixed waits: once in five sideways runs a
     tap was lost and `m6-phone-back-pause` showed the briefing (Back is ignored there); it should
     wait for the scene it needs (`scripts/screenshot.mjs`).

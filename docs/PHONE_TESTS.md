@@ -60,18 +60,19 @@ Or install the debug APK (see README → Android).
   or pay the toll. **1.4** bark Gomona and Menomale away, bring the ball back, and he runs off with it. **1.5** find the dog bed under the desk.
 - **2.x** dark wood (evade the beasts), falcon chase + flying stag, the preacher (BARK = preach,
   spends Sentiment), Fortune's wheel.
-- **3.1** wonder hunt (LOOK at sparkles; MARVEL popups fill the book). **3.3** weeping rhythm.
-  **3.4** stealth: listen at the barons' tent for 6 s without being seen.
-- **4.1** parade rhythm, **4.2** calm rescue, **4.3–4.5** black holes (purple cards, one value each).
-- **5.2** ladders rehearsal, **5.4** the letter (pick euphemisms), **6.1** catapult (tap at the right
-  power), **6.2** put the rumour in order, **6.4** thirst march: the lake moves away when you get
-  close.
+- **3.1** wonder hunt (LOOK at sparkles; MARVEL popups fill the book). **3.3** kneel at the front
+  and WEEP when the trumpets stop. **3.4** stealth: listen at the barons' tent for 6 s without
+  being seen.
+- The mini-games: **4.1** and **4.3** the beat games, **4.2** the boat, **5.2** the ladders, **5.4**
+  the letter, **6.2** the rumour, **7.1** the rowing tug, **7.7** the flying bridge and then the tug
+  at the breach (see Mini-games below).
 - **7.3 the vanguard (key test)**: walk at the usurper with the joystick at *walking* tilt. Full
   tilt = "DO NOT CHARGE", pulling back = "DO NOT TURN BACK", standing still also drains the NERVE
   bar; if it empties the line breaks and you restart. Sbrimbrulon and the count walk beside you.
 - **7.4** sightseeing, then a fire spreads: run to the far corner. **7.5** sneak past a flailing
-  emperor (no running). **7.6** walk in, speak, walk out — running restarts you. **7.7** mash to hold
-  Confusione back (you are meant to lose), then follow him through the hole.
+  emperor (no running). **7.6** walk in, speak, walk out — running restarts you. **7.7** the
+  flying bridge, then mash to hold Aleaume (Confusione) back by the foot (you are meant to lose),
+  then follow him through the hole.
 - **7.8 decides the ending**: BARK three times at Jack to make him let go (THE KNIGHT ending), or
   walk on to the pile (THE ALPHA-DOG). Then JERUSALEM / LOADING… never loads.
 - **8.1** scrambled controls in a shattered dream with a hound behind you; they settle near the
@@ -82,9 +83,56 @@ Or install the debug APK (see README → Android).
 - Music: the intro on the reading screens, the Green Zone track in the 1.0 walk and level 1, each
   level's own recorded track in levels 2 to 8 (ASSETS.md, Sounds and music).
 
+## Mini-games
+Play each one upright, then again with the phone held sideways (OPTIONS > LANDSCAPE).
+- Every game: the joystick and the walk's buttons are gone while it runs; MENU still opens the
+  pause, and a press on it plays nothing. A finger counts when it goes down, not when it lifts.
+  A line that names an input says where to tap on a touch screen and names the keys on a keyboard.
+  At the end a banner holds its line on the board for 1.5 s (the `star` sound when won, the
+  `empty` one when lost: the tugs, a beat game short of 8), then the scene goes on; the letter
+  goes on at once, with no banner. Turn the phone during a game, and
+  again under the pause: the board is laid out again and nothing is lost.
+- **4.1 and 4.3, the beat games**: the level's music drops low while they run and comes back
+  after. The first cue slides in from the far end of the track, then two count-in clicks (the
+  frame pulses on them) before it reaches the frame. A tap anywhere on the screen counts. The score reads "n/12  NEED 8" and turns
+  green at 8. Tapping all the time loses beats (TOO EARLY) and cannot win; a tap late for a beat
+  already judged says TOO LATE and costs nothing. A banner rises beside the track for each beat
+  struck and fades, never over the box or the track. The hint reads TAP ON THE BEAT (SPACE ON THE
+  BEAT on a keyboard). The endings: THE BANNERS RISE AS ONE or THE FLEET SAILS ALL THE SAME (4.1);
+  IN STROKE, INTO THE HARBOUR or INTO THE HARBOUR, OUT OF TIME (4.3).
+- **4.2, the boat**: a drawn dusk scene in place of the stage: the skiff with Zampanò rowing and
+  Watson in the bow, the transport's hull on the right. Tap slowly: the DISTANCE bar's frame is
+  yellow when a stroke is safe. Too fast: TOO FAST: WATER IN THE BOAT; a full boat: SWAMPED! HALF
+  THE WAY LOST, and Watson bails (BAILING OUT...) before a stroke counts again. ALONGSIDE! at the
+  end. Does the caption stay on screen?
+- **5.2, the ladders**: tap the middle to climb, a side to change ladder (keys: UP or Space, and
+  < >). A stone that hits him (STONE!) slides him down 4 whole rungs. Upright the warnings blink
+  just under the HUD, clear of the meters; sideways the three tap zones are named along the
+  bottom. UP AND OVER! at the top.
+- **5.4, the letter**: tap a word to change it (its left third steps it back), then READ IT ALOUD
+  AND SEND IT. The answer from Rome comes on the paper in red ink (sideways, on a paper of its
+  own), with WRITE IT AGAIN and HEAR THE ANSWER OUT under it. A double tap on SEND does not also
+  press the next button. With the keys: the first arrow or Enter only lights a button; on a lit
+  word < > step it. Every button is on screen, even on a short phone.
+- **6.2, the rumour**: the pieces arrive one at a time; tap them in the order they happened. A
+  piece out of turn blinks red and GARBLED: THAT CAME LATER takes the heading's place, with no
+  notice over the paper. The whole offer stays on the board with THE WHOLE OFFER, IN ORDER on a
+  banner under the paper: does it cover any of the six lines on a short phone?
+- **7.1 and 7.7, the tug**: tap anywhere (or Space) to row the prince, then to hold Aleaume back;
+  the caption over the board is worded for taps or for SPACE. Both are lost by design: THE
+  SHOUTS SEND THE BOAT BACK, HE WRIGGLES FREE. The painted Golden Horn and breach are not
+  stretched, and the wall repeated to their left joins with no seam; sideways the caption at the
+  breach sits above the art (in 7.1 it sits under the prince, as upright).
+- **7.7, the flying bridge**: before the drop a tap anywhere drops the bridge (the bar reads DROP
+  in all three places), and the arrow keys do nothing (no click); once it bites, taps on the sides
+  haul her ropes (< HAUL, OVER n/6, HAUL >).
+  On a keyboard the bar names SPACE. Sideways, Mourtzouphlos's tents and his head stay under the
+  HUD, clear of the meters and MENU, and his shout never covers his face. The board holds THE
+  BRIDGE HOLDS for 1.5 s, then the card.
+
 ## Playability and systems pass
 - At the start of each dream scene a grey notice says "-2 SENTIMENT: THE FEELING FADES". Looking
-  at marvels and weeping on the beat fill it again.
+  at marvels (and 3.3's weeping in the lulls) fills it again.
 - Big actions show their cost ("(-10 SENTIMENT)"). With too little the option is grey with
   "TOO UNMOVED: NEEDS 10 SENTIMENT" — try 4.4 (atone), 5.1 (speak up), 6.5, 6.6, 7.6. At 7.8 each
   bark at Jack costs 5.
@@ -93,7 +141,7 @@ Or install the debug APK (see README → Android).
   you only with Standing 60+.
 - 8.2: the altar card depends on Grace (glows / crooked / chew toys); the ending card has a Grace
   line and a Standing line.
-- Ladders (5.2, 7.2) are longer now: tapping faster than about 8 per second does not help.
+- The ladders (5.2): tapping faster than about 8 a second does not help.
 - 2.1: CHECKPOINT notices; being caught sends you back to the last one.
 - Pause → TEXT: NORMAL/FAST/INSTANT/SLOW changes the dialogue speed (kept after restarting the app).
 - Story menu → a level → its scene list: finished scenes in cyan can be replayed; the card says

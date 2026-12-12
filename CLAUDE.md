@@ -82,8 +82,9 @@ a `StoryScene` has `debugState()`, `debugSkip()`, `marker(m)`). The Green Zone t
 Layers, top to bottom (an import points down, or sideways inside its folder): `main.ts` and
 `core/flow/` → `content/` → `story/` → `ui/` → `entities/` → `core/` services → `systems/` →
 `core/math`, `core/util` → `config/`. Game objects (entities, effects, HUD pieces, widgets, mini-game
-views) extend PIXI `Container` and own their sprites; scenes, `World`, `MapRenderer`, `Camera`,
-the mini-game controllers and `ButtonPicker` are plain classes holding a `root`.
+views) extend PIXI `Container` and own their sprites; scenes, `World`, `MapRenderer`, `Camera`
+and the mini-game controllers are plain classes holding a `root` (`ButtonPicker`, the word games'
+input helper, is a plain class with none).
 
 - Entries: `main.ts` (the full game) and `mainGreenZone.ts` (the Green Zone test edition: Vite's
   mode `greenzone`, where `vite.config.ts` makes index.html load it and serves a public dir cut
@@ -170,7 +171,9 @@ the mini-game controllers and `ButtonPicker` are plain classes holding a `root`.
   `headGearPose.ts`, `goalPointer.ts`: where the walk's goal pointer and name go; the siege of 7.3-7.9:
   `charge.ts` the ride level with Pierre (line, nerve, calls, the herd's pull), `flyingBridge.ts`
   the Bishop of Soissons' bridge (the sea's swing, the axe-man, the hold), `sackRace.ts` the sacks
-  running for the ships; `forage.ts`: the story's treats, how many and the stage's seed, where a
+  running for the ships; the other mini-games' pure rules: `rhythm.ts` the beat games (4.1, 4.3),
+  `ladders.ts` (5.2), `tug.ts` (7.1, 7.7), `boat.ts` (4.2), `letter.ts` (5.4), `rumour.ts` (6.2);
+  `forage.ts`: the story's treats, how many and the stage's seed, where a
   kit piece hides (`kitHideout`), which treat a bully goes for), `campaign/` (`model.ts` the campaign state, version 3; `rules.ts` meters,
   costs, `fadeSentiment`, `graceTier`, the ending; `costumes.ts`; `progression.ts` the saved story
   at a glance for COUCH; `band.ts` the One-Dog Band: its instruments, finds, the radiator, `mergeBand`,
@@ -185,7 +188,7 @@ the mini-game controllers and `ButtonPicker` are plain classes holding a `root`.
   (particles, popups, the Green Zone's rings, bark waves, digestion bubble, magnet rings, exit
   marker; `forageFx.ts`: a treat eaten and a poop, shared by the Green Zone and the dream), `markers/` (the walks' sight cones, goal rings, flames, combat rings and marks).
 - `ui/` — `widgets/` (`menu.ts`, `menuButton.ts`, `pickList.ts`: a list of buttons picked by keys
-  or taps, the menus' and the dialogue's choices, and `tapHit`, the tap rule they share (`INPUT.TAP_MARGIN`),
+  or taps, the menus' and the dialogue's choices, and `tapHit`, the tap rule they share with the word games (`INPUT.TAP_MARGIN`),
   `overlay.ts` the overlay scene base, `paperCard.ts`, `retro.ts` paint helpers, `logo.ts`), `hud/` (`greenZoneHud.ts`, `radar.ts`, `hungerBar.ts`,
   `attackBanner.ts` (also the Green Zone's one-time tips), `noticeStack.ts`, `offscreenArrow.ts`: the
   walk's goal pointer, arrow + goal name), `touch/` (`touchControls.ts`: the action
@@ -194,7 +197,9 @@ the mini-game controllers and `ButtonPicker` are plain classes holding a `root`.
   `story/` (`speakers.ts`, `dialogueBox.ts` + choice wheel, `cardLayer.ts`, `storyHud.ts`, `showcase.ts`: a
   picked-up treasure shown close up over the walk, `Pickup.detail`; `band/`: the One-Dog Band's drawings (the Book's
   `bandArt.ts`, the stage's `bandWorldArt.ts`), the Book's band page and pads, `loopPlayer.ts`),
-  `minigames/` (the mini-game views), `screens/` (one file per scene: title/, options, controls,
+  `minigames/` (the mini-game views; their pure layouts, `sideways.ts` and the word games' upright
+  `wordsLayout.ts`; `actionHints.ts` the action games' lines for touch or keys; `resultBanner.ts`
+  the line a game's end holds on the board), `screens/` (one file per scene: title/, options, controls,
   pause, briefing, level end, game over, confirm, goodbye, couch, glossary (+ `glossaryEntries.ts`:
   its pages and pure layout), the "You've been supervillained" snap, the sprite viewer; `story/`: the
   story menu, a level's sub-levels, cards, pause, the Wonders Book, `storyOptions.ts` the story's
@@ -211,8 +216,13 @@ the mini-game controllers and `ButtonPicker` are plain classes holding a `root`.
   `forage.ts`: the treats laid on every story stage a walk runs on (the lawn and the study too), the
   Green Zone's digestion and poop, the dream's bullies in costume at the treats (`ChapterDef.raiders`) and the kit piece an errand hides
   (`walk({ kit })`); `walk({ forage: false })` lays none),
-  `minigames/` (the games' rules and glue, `bridge.ts` the flying bridge of 7.7; their views are in
-  ui/minigames, `bridgeView.ts`), `band.ts` + `bandThing.ts` (the One-Dog Band in the scenes: `bandSpot`, a
+  `minigames/` (the games' glue, their rules pure in systems/story, their views in ui/minigames;
+  `bridge.ts` the flying bridge of 7.7; `miniGame.ts`: `MiniGame` and `mini()`'s `MiniGameStep`, the
+  frame every game runs in: the walk's controls off, so a finger anywhere is the game's (the beat,
+  action and bridge games read it as a press as it goes down, `Input.consumePresses`; the word games
+  pick on the lift), the objective worded for touch or keys, the game's own `rng` seeded at its
+  start, a turned screen laid out and redrawn under the pause, and its end held `STORY.MINI.OUTRO` s
+  on the board with a `ResultBanner` (where `bannerTop()` puts it) and the star or empty sound), `band.ts` + `bandThing.ts` (the One-Dog Band in the scenes: `bandSpot`, a
   thing played by a deliberate press beside it, `bandWalk`, the calm walk around it; never a pickup), `pilot/autopilot.ts` (automated player: steps and mini-games
   implement an optional `pilot()` that drives the real inputs), `names.ts` (names in yellow in the
   card texts; the period words, `OLD_WORDS`, coloured in the dialogue box).
@@ -271,11 +281,18 @@ server, which reloads the page on every change and breaks the run.
   Numbers go in `config/` (`STORY`, config/story.ts), not in the script. Rules that can be pure (meters, costs,
   endings) go in `systems/campaign/rules.ts` with a test.
 - **A mini-game**: a `MiniGame` subclass in `story/minigames/` (`start`, `update` returning
-  `'running' | 'won' | 'lost'`, and a `pilot()` strategy), used with `mini(() => new X(), { won,
-  lost })`. Read input as actions and taps, never raw keys; every outcome a tap can reach must be
-  reachable from the keys too (a list of buttons: `ButtonPicker` in `story/minigames/words.ts`,
-  arrows + `consumeContinue()`). Set text widths in `onLayout()`, not every frame (`setStyle`
-  redraws the text). `npm run smoke -- keys` plays the letter, the rumour and the flying bridge from the keyboard.
+  `'running' | 'won' | 'lost'`, `redraw()` drawing the board from its state alone, and a `pilot()`
+  strategy), its rules pure in `systems/story/` with a test, its view in `ui/minigames/`; used with
+  `mini(() => new X(), { won, lost })`. It sets `objective` (and `keyObjective` when the objective
+  names an input) and `ending.won` / `ending.lost`, the line its end holds on the board; it may set
+  `outro` (0: the scene goes on at once), `hidesStage` and `hushMusic`, and place its end's banner
+  (`bannerTop()`; across the middle by default). Random numbers come from
+  `this.rng`, from `start()` on. Read input as actions, presses and taps, never raw keys: a press to
+  act is `input.consumePresses()` (the finger going down) plus one `consumeAny([...])` for the keys;
+  a list of buttons is a `ButtonPicker` (`story/minigames/words.ts`: taps by `tapHit`, as a
+  `PickList`; arrows + `consumeContinue()`). Every outcome a tap can reach must be reachable from the
+  keys too. Set text widths in `onLayout()`, not every frame (`setStyle` redraws the text).
+  `npm run smoke -- keys` plays the letter, the rumour and the flying bridge from the keyboard.
 - **A screen (menu, card, overlay)**: a class implementing `Scene` (`core/scene/scene.ts`): a `root`
   container, `update(dt)`, `resize(w, h)`, and `back()` if the Android Back button should do
   something on it (usually what Escape does). Push it from `core/flow/walkFlow.ts` (the walk's

@@ -397,7 +397,10 @@ frames below), the errands' things above, `sandBucket` (`sand-bucket.png`) and `
 delivered and still wired (loaded at boot), but nothing shows them now: the story HUD's three meter icons are `hudTear`, `hudMask` and `hudHalo`:
 drawn in code (the `tear`, `mask` and `halo` cases of `placeholders/storyArt.ts`), bright and in
 their bars' colours, as in the pack's own previews, over any ground; the delivered `tear` stays the
-walk's pickup, the rhythm game's and the Book's. The knight's kit has no delivered art.
+walk's pickup and the Book's (the beat games no longer show it). The beat games (4.1, 4.3,
+`ui/minigames/rhythmView.ts`) raise the delivered `banner` (both variants) beside the track for
+each beat struck, placed by its top-left corner, not by its anchor at the foot. The
+knight's kit has no delivered art.
 
 The siege of Constantinople (7.3, 7.7) adds two code-drawn pieces. `steed` (48 × 40, anchor
 (24, 38), 25 variants) is the war horse of the charge, ridden by Zampanò and the battalions
@@ -413,6 +416,17 @@ crowned Bagnaskiz's half-size portrait on his hillock (his `bagnaskizEmperor` ar
 the dawn sky and the far shore behind the tower, 7.7), `golden-horn.png` (360 × 120) and
 `golden-horn-skiff.png` (104 × 24) for 7.1's rowing tug, `breach.png` (360 × 120, the rubble
 ledge of 7.7's tug) and `zara-masonry.png` (96 × 48, the wall the ladders game scrolls over).
+`golden-horn-skiff.png` is also the skiff of 4.2's boat, drawn at its own size (its waterline is
+its row 18) in a scene otherwise drawn in code (`ui/minigames/boatView.ts`: the dusk sea and the
+fleet far off, the horse transport's hull and door, the hay and the cask aboard; Zampanò rowing
+and Watson bailing are their own sheets); a drawn skiff stands in until it loads. The tug's two
+layers are painted at twice the logical resolution and drawn at a uniform half scale (180 × 60:
+`TUG_ART_W`, `TUG_ART_H` in `ui/minigames/sideways.ts`), anchored on the right (the breach's hole
+where Aleaume goes in). Where the view is wider, a plain run cut from the layer is repeated to its
+left (`FILL` in `ui/minigames/tugView.ts`, in the art's px: `breach.png` x 58, 142 wide;
+`golden-horn.png` x 13, 122 wide). A repainted layer must keep those columns plain, joining
+themselves without a seam: the breach's battlements, wall and rubble; the golden horn's tower, wall
+and roofs over the sea. The hole and the moon stay outside them.
 
 `exitLandmark` is the palette-aware threshold family for physical exits. It covers the park, ivy lane,
 gangplank, campaign entrance, scorched courtyard, palace, breach, shattered dream, Zara storehouse,
