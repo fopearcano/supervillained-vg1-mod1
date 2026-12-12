@@ -250,7 +250,7 @@ export function laddersViewTop(L: LaddersLayout, height: number): number {
 export interface BridgeLayout {
   /** The openings' row (their middle). */
   openY: number;
-  /** The wooden storey's top: the tents on the hillock show over it. */
+  /** The wooden storey's top: Mourtzouphlos's hillock shows over it (BRIDGE_HILL_TOP). */
   storeyTop: number;
   /** The tower's face, left and right. */
   faceX0: number;
@@ -281,15 +281,28 @@ export function bridgeBar(w: number, h: number): { bar: Rect; zones: [Rect, Rect
   };
 }
 
+/**
+ * How far over the storey's top (BridgeLayout.storeyTop) Mourtzouphlos's hillock reaches
+ * (bridgeView.ts draws it): his tents' finials, and his head (he stands 3 px over it at half the
+ * men's 40-px size, anchored 36 px under the frame's top: 18 px tall). The storey's battlements
+ * stand 5 px over it, the axe-man in an opening as high. Nothing else of the board goes higher
+ * (his shout aside, which keeps under the HUD and the notices: bridgeView.ts bridgeShoutY).
+ */
+export const BRIDGE_HILL_TOP = { TENTS: 16, EMPEROR: 21 } as const;
+/** The wooden storey: from its top down to the openings' row (their arches 11 px over it). */
+export const BRIDGE_STOREY = 22;
+
 export function bridgeSideways(w: number, h: number): BridgeLayout {
-  const openY = SIDEWAYS_TOP + 30;
+  // Mourtzouphlos and his tents stand under the HUD's band, where the notices and the meters are.
+  const storeyTop = SIDEWAYS_TOP + BRIDGE_HILL_TOP.EMPEROR;
+  const openY = storeyTop + BRIDGE_STOREY;
   const faceX0 = Math.round(w * 0.22);
   // The hull (16 px under the deck) ends over the bar.
   const deckY = h - 44;
   const mastTopY = deckY - 30;
   return {
     openY,
-    storeyTop: openY - 22,
+    storeyTop,
     faceX0,
     faceX1: w - faceX0,
     seaY: openY + 34,

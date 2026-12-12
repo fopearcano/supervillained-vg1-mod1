@@ -121,6 +121,7 @@ describe('difficulty (config/difficulty.ts)', () => {
     expect(k.HEARTS).toBe(0);
     expect(k.FORGIVE_KNOCKDOWN).toBe(false);
     for (const v of [k.FOE_WINDUP, k.FOE_SPEED, k.RHYTHM_WINDOW, k.LADDERS_SPAWN, k.BOAT_SPLASH, k.ALERT_GAIN]) expect(v).toBe(1);
+    expect(k.BRIDGE_WINDOW).toBe(1);
     for (const h of [3, 5, 6, 7]) expect(heartsFor(h, k)).toBe(h);
   });
 
@@ -136,6 +137,9 @@ describe('difficulty (config/difficulty.ts)', () => {
     expect(c.RHYTHM_WINDOW).toBeLessThan(1);
     expect(s.LADDERS_SPAWN).toBeGreaterThan(1);
     expect(c.LADDERS_SPAWN).toBeLessThan(1);
+    // The flying bridge: wider openings and band for the squire, narrower for the crusader.
+    expect(s.BRIDGE_WINDOW).toBeGreaterThan(1);
+    expect(c.BRIDGE_WINDOW).toBeLessThan(1);
     expect(s.BOAT_SPLASH).toBeLessThan(1);
     expect(c.BOAT_SPLASH).toBeGreaterThan(1);
     expect(s.ALERT_GAIN).toBeLessThan(1);

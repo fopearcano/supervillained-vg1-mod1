@@ -83,6 +83,18 @@ describe('the flying bridge: the drop', () => {
     expect(stepBridge(s, { drop: true, haul: 0 }, DT, () => 0.5, CFG)).toEqual([]);
     expect(CFG.AXE_RECOIL).toBeGreaterThan(CFG.RECOIL);
   });
+  it('a drop on the axe-man is pushed off and locks the next drop for AXE_RECOIL', () => {
+    const s = newBridge(CFG);
+    s.axe = 0;
+    s.axeT = 99;
+    s.t = findTime((t) => {
+      const tip = tipAt(t + DT, CFG);
+      return tip.atTower && Math.abs(tip.x - CFG.OPENINGS[0]!) < CFG.BITE_X * 0.5;
+    });
+    expect(stepBridge(s, { drop: true, haul: 0 }, DT, () => 0.5, CFG)).toEqual(['axe']);
+    expect(s.phase).toBe('drop');
+    expect(s.lock).toBeCloseTo(CFG.AXE_RECOIL);
+  });
   it('the axe-man is sent to the opening the end is nearest', () => {
     const s = newBridge(CFG);
     s.t = findTime((t) => tipAt(t + CFG.AXE_FIRST, CFG).x < -0.5) ;
@@ -93,7 +105,7 @@ describe('the flying bridge: the drop', () => {
     expect(moved).toBe(true);
     expect(s.axe).toBe(0);
   });
-  it('a bite holds the bridge at that opening', () => {
+  it('a bite holds the bridge at that opening; the first gust comes FIRST_GUST of GUST_EVERY later', () => {
     const s = newBridge(CFG);
     s.axe = 2;
     s.axeT = 99;
@@ -104,6 +116,8 @@ describe('the flying bridge: the drop', () => {
     expect(stepBridge(s, { drop: true, haul: 0 }, DT, () => 0.5, CFG)).toContain('bite');
     expect(s.phase).toBe('hold');
     expect(s.bit).toBe(0);
+    expect(s.gustT).toBeCloseTo(CFG.GUST_EVERY * CFG.FIRST_GUST);
+    expect(CFG.FIRST_GUST).toBeLessThan(1);
   });
 });
 
@@ -145,6 +159,35 @@ describe('the flying bridge: held', () => {
     stepBridge(s, { drop: false, haul: 2 }, 0, () => 0.5, CFG);
     expect(s.needle).toBeCloseTo(CFG.NUDGE);
   });
+  it('the needle stops at NEEDLE_MAX either way, past the tear marks', () => {
+    const s = held();
+    for (let k = 0; k < 40; k++) stepBridge(s, { drop: false, haul: 1 }, 0, () => 0.5, CFG);
+    expect(s.needle).toBe(CFG.NEEDLE_MAX);
+    for (let k = 0; k < 80; k++) stepBridge(s, { drop: false, haul: -1 }, 0, () => 0.5, CFG);
+    expect(s.needle).toBe(-CFG.NEEDLE_MAX);
+    expect(CFG.NEEDLE_MAX).toBeGreaterThan(CFG.TEAR);
+  });
+  it('a gust comes every GUST_EVERY, GUST_JITTER of it from the soonest to the latest', () => {
+    const next = (r: number): number => {
+      const s = held();
+      s.gustT = DT / 2;
+      expect(stepBridge(s, still, DT, () => r, CFG)).toContain('gust');
+      return s.gustT;
+    };
+    expect(next(0)).toBeCloseTo(CFG.GUST_EVERY * (1 - CFG.GUST_JITTER / 2));
+    expect(next(0.5)).toBeCloseTo(CFG.GUST_EVERY);
+    expect(next(0.999999)).toBeCloseTo(CFG.GUST_EVERY * (1 + CFG.GUST_JITTER / 2));
+    // As tuned: 0.8 to 1.2 of GUST_EVERY.
+    expect(CFG.GUST_EVERY * (1 - CFG.GUST_JITTER / 2 + CFG.GUST_JITTER * 0.25)).toBe(CFG.GUST_EVERY * (0.8 + 0.4 * 0.25));
+  });
+  it('once lashed, a step changes nothing and tells nothing', () => {
+    const s = held();
+    s.crossed = CFG.CROSSERS;
+    s.needle = 0.5;
+    const before = { ...s };
+    expect(stepBridge(s, { drop: true, haul: 3 }, DT, () => 0.5, CFG)).toEqual([]);
+    expect(s).toEqual(before);
+  });
   it('left alone, the roll and a gust carry her out of the band', () => {
     const s = held();
     s.gustT = 1;
@@ -161,9 +204,37 @@ describe('the flying bridge: held', () => {
     const crusader = bridgeConfig(CFG, DIFFICULTY.LEVELS.crusader.BRIDGE_WINDOW);
     expect(knight).toEqual({ ...CFG });
     expect(squire.BITE_X).toBeGreaterThan(CFG.BITE_X);
+    expect(squire.BAND).toBeGreaterThan(CFG.BAND);
+    expect(crusader.BITE_X).toBeLessThan(CFG.BITE_X);
     expect(crusader.BAND).toBeLessThan(CFG.BAND);
     expect(crusader.CROSS_EACH).toBe(CFG.CROSS_EACH);
+    expect(crusader.TEAR).toBe(CFG.TEAR);
     // The openings never touch: a bite is never ambiguous.
     expect(squire.BITE_X * 2).toBeLessThan(CFG.OPENINGS[1]! - CFG.OPENINGS[0]!);
+    // The squire's band stays inside the tear marks: the men go over well before she tears.
+    expect(squire.BAND).toBeLessThan(CFG.TEAR);
+  });
+  it('at CRUSADER every opening is still reached on a crest within a few swells, and a hand on the ropes holds her', () => {
+    const crusader = bridgeConfig(CFG, DIFFICULTY.LEVELS.crusader.BRIDGE_WINDOW);
+    for (const o of crusader.OPENINGS) {
+      const t = findTime((t) => {
+        const tip = tipAt(t, crusader);
+        return tip.atTower && Math.abs(tip.x - o) < crusader.BITE_X * 0.5;
+      });
+      expect(t).toBeLessThan(20);
+    }
+    // One haul every 0.2 s against the needle (slower than the autopilot's) keeps her in the band.
+    const s: BridgeState = { ...newBridge(crusader), phase: 'hold', bit: 1 };
+    let since = 0;
+    for (let k = 0; k < 6000 && !bridgeWon(s, crusader); k++) {
+      since += DT;
+      let haul = 0;
+      if (since >= 0.2 && Math.abs(s.needle) > crusader.BAND * 0.4) {
+        haul = s.needle > 0 ? -1 : 1;
+        since = 0;
+      }
+      expect(stepBridge(s, { drop: false, haul }, DT, () => 0.7, crusader)).not.toContain('tore');
+    }
+    expect(bridgeWon(s, crusader)).toBe(true);
   });
 });

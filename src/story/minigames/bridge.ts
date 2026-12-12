@@ -39,54 +39,84 @@ const N = BRIDGE_NOTICES;
 /**
  * 7.7, Monday 12 April 1204: the flying bridge of the Bishop of Soissons' ship (the rules:
  * systems/story/flyingBridge.ts; the screen: ui/minigames/bridgeView.ts). Drop it on the tower
- * (a tap anywhere, ACTION, Space / Enter, UP) when its end is high against an opening the axe-man
- * does not hold; then hold her there (LEFT / RIGHT, or tap the sides) while the men go over. It
- * cannot be lost: a miss or a bridge torn loose only costs time.
+ * (a finger down anywhere, ACTION, Space / Enter / J / X, UP) when its end is high against an
+ * opening the axe-man does not hold; then hold her there (LEFT / RIGHT, or a finger down on the
+ * sides) while the men go over. Fingers count where they go down, as the keys do (presses). It
+ * cannot be lost: a miss or a bridge torn loose only costs time; its end is held on the board.
  */
 export class BridgeGame extends MiniGame {
-  private readonly view: BridgeView;
+  private readonly view = new BridgeView();
+  /** Read by scripts/story-smoke.mjs (keys) and scripts/screenshot.mjs (minigames) as `cfg` and `s`. */
   private cfg: BridgeConfig = STORY.BRIDGE;
   private s: BridgeState = newBridge(STORY.BRIDGE);
   private shout = '';
   private shoutT = 0;
   private shouts = 0;
+  /** Who is at the ropes: Zampano's dream costume, for whoever is played (start). */
+  private skin: CharacterKey = dreamSkin();
+  /** The masonry palette of the scene's stage (start). */
+  private wall: readonly string[] = ['#8a7660', '#4b3630', '#c8ad88'];
+  /** The rope he hauled last (-1 left, 1 right) and how long he still turns toward it. */
+  private lean = 0;
+  private leanT = 0;
+  /** Upright, the story's notices end above this line (StoryScene.noticesBottom, read every step). */
+  private clearTop = 0;
 
   constructor() {
     super();
     this.hidesStage = true;
     this.objective = 'DROP THE BRIDGE ON THE TOWER, THEN HOLD HER THERE';
-    this.view = new BridgeView(dreamSkin());
+    this.ending.won = 'THE BRIDGE HOLDS';
     this.root.addChild(this.view);
   }
 
   start(ctx: StoryScene): void {
-    ctx.setControls(false);
     this.cfg = bridgeConfig(STORY.BRIDGE, DIFFICULTY.LEVELS[ctx.game.difficulty].BRIDGE_WINDOW);
     this.s = newBridge(this.cfg);
+    this.skin = ctx.costume(dreamSkin());
+    this.view.wear(this.skin);
+    this.wall = ctx.world?.palette.wall ?? ctx.world?.palette.stone ?? this.wall;
   }
 
   update(dt: number, ctx: StoryScene): MiniResult {
     const input = ctx.game.input;
     const s = this.s;
-    let drop = input.consumeAny(['action', 'pee', 'confirm']) || input.consume('up');
+    let drop = input.consumeAny(['action', 'pee', 'confirm', 'up']);
     let haul = 0;
     if (input.consume('left')) haul--;
     if (input.consume('right')) haul++;
-    for (const t of input.consumeTaps()) {
+    for (const t of input.consumePresses()) {
       if (s.phase === 'drop') drop = true;
       else if (t.x < this.w * LADDER_SIDE) haul--;
       else if (t.x > this.w * (1 - LADDER_SIDE)) haul++;
     }
+    // Held, nothing drops; before the drop the ropes have nothing to haul (no click either).
     if (s.phase === 'hold') drop = false;
-    for (const e of stepBridge(s, { drop, haul }, dt, Math.random, this.cfg)) this.tell(e, ctx);
-    if (haul !== 0) ctx.game.audio.play('click', { volume: 0.3, rate: haul < 0 ? 0.9 : 1.1 });
+    else haul = 0;
+    for (const e of stepBridge(s, { drop, haul }, dt, this.rng, this.cfg)) this.tell(e, ctx);
+    if (haul !== 0) {
+      ctx.game.audio.play('click', { volume: 0.3, rate: haul < 0 ? 0.9 : 1.1 });
+      this.lean = Math.sign(haul);
+      this.leanT = STORY.BRIDGE.HAUL_LEAN;
+    } else {
+      this.leanT = Math.max(0, this.leanT - dt);
+      if (this.leanT === 0) this.lean = 0;
+    }
     this.shoutT = Math.max(0, this.shoutT - dt);
+    this.clearTop = ctx.noticesBottom;
+    this.redraw();
+    return bridgeWon(s, this.cfg) ? 'won' : 'running';
+  }
+
+  override redraw(): void {
+    const s = this.s;
     const tip = tipAt(s.t, this.cfg);
     this.view.draw({
       w: this.w,
       h: this.h,
-      wall: ctx.world?.palette.wall ?? ctx.world?.palette.stone ?? ['#8a7660', '#4b3630', '#c8ad88'],
-      skin: dreamSkin() as CharacterKey,
+      wall: this.wall,
+      skin: this.skin,
+      touch: this.touch,
       phase: s.phase,
       t: s.t,
       tipX: tip.x,
@@ -97,15 +127,17 @@ export class BridgeGame extends MiniGame {
       bit: s.bit,
       lock: s.lock,
       needle: s.needle,
+      needleMax: this.cfg.NEEDLE_MAX,
       band: this.cfg.BAND,
       tear: this.cfg.TEAR,
       crossed: s.crossed,
       crossers: this.cfg.CROSSERS,
       crossing: s.crossT / this.cfg.CROSS_EACH,
+      lean: this.lean,
       shout: this.shout,
       shoutT: this.shoutT,
+      clearTop: this.clearTop,
     });
-    return bridgeWon(s, this.cfg) ? 'won' : 'running';
   }
 
   /** Notices and sounds for what happened this step. */
@@ -158,18 +190,19 @@ export class BridgeGame extends MiniGame {
   override pilot(_dt: number, ctx: StoryScene, p: Autopilot): void {
     const s = this.s;
     const skill = p.policy.skill;
+    const P = STORY.PILOT;
     if (s.phase === 'drop') {
-      if (s.lock > 0 || !p.tick('bridge-look', 1 / 30)) return;
+      if (s.lock > 0 || !p.tick('bridge-look', P.BRIDGE_LOOK)) return;
       const tip = tipAt(s.t, this.cfg);
       const k = nearestOpening(tip.x, this.cfg.OPENINGS);
-      const aim = this.cfg.BITE_X * (STORY.PILOT.BRIDGE_AIM + 0.4 * (1 - skill));
+      const aim = this.cfg.BITE_X * (P.BRIDGE_AIM + P.BRIDGE_AIM_UNSKILLED * (1 - skill));
       const good = tip.atTower && k !== s.axe && Math.abs(tip.x - this.cfg.OPENINGS[k]!) < aim;
-      const rash = tip.atTower && p.random() < 0.015 * (1 - skill);
+      const rash = tip.atTower && p.random() < P.BRIDGE_RASH * (1 - skill);
       if ((good && dropAt(s, this.cfg) === 'bite') || rash) p.press(ctx, 'action');
       return;
     }
-    const thr = this.cfg.BAND * (0.35 + 0.25 * (1 - skill));
+    const thr = this.cfg.BAND * (P.BRIDGE_HOLD + P.BRIDGE_HOLD_UNSKILLED * (1 - skill));
     if (Math.abs(s.needle) < thr) return;
-    if (p.tick('bridge-haul', STORY.PILOT.BRIDGE_HAUL * (1 + (1 - skill)))) p.press(ctx, s.needle > 0 ? 'left' : 'right');
+    if (p.tick('bridge-haul', P.BRIDGE_HAUL * (1 + P.BRIDGE_HAUL_UNSKILLED * (1 - skill)))) p.press(ctx, s.needle > 0 ? 'left' : 'right');
   }
 }

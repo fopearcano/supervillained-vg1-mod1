@@ -352,6 +352,14 @@ export class StoryScene implements Scene {
     this.notices.push(text, color, this.w, delay);
   }
 
+  /**
+   * Upright, below the notices showing (where the next would go; 0 with none, or sideways): what a
+   * mini-game's board writes near the top keeps under it (the flying bridge's shout).
+   */
+  get noticesBottom(): number {
+    return this.notices.uprightBottom;
+  }
+
   /** A text popup above a world position (grid). */
   say(text: string, at: Point, color: string = C.white): void {
     this.effects.say(text, at, color, this.headAt(at));

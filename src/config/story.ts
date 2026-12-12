@@ -158,10 +158,11 @@ export const STORY = {
    * within BITE_X of an opening the axe-man does not hold bites; short of the tower or on the stone,
    * RECOIL s before the next drop; on the axe-man, AXE_RECOIL. Every AXE_EVERY s (the first after
    * AXE_FIRST) the axe-man is sent to the opening the end is nearest. Held, the needle (the bridge's
-   * lean on its ropes, -1..1) runs with the roll (ROLL a second at ROLL_RATE rad/s) and the gusts
-   * (GUST_KICK a second for GUST_TIME, about every GUST_EVERY); a haul moves it NUDGE. Inside BAND
-   * the men go over, CROSS_EACH s each, CROSSERS of them; past TEAR for TEAR_TIME it tears loose
-   * (back to the drop; who is over stays over).
+   * lean on its ropes, -NEEDLE_MAX..NEEDLE_MAX) runs with the roll (ROLL a second at ROLL_RATE
+   * rad/s) and the gusts (GUST_KICK a second for GUST_TIME; the first FIRST_GUST of GUST_EVERY after
+   * the bite, then about every GUST_EVERY: from 1 - GUST_JITTER / 2 to 1 + GUST_JITTER / 2 of it);
+   * a haul moves it NUDGE. Inside BAND the men go over, CROSS_EACH s each, CROSSERS of them;
+   * past TEAR for TEAR_TIME it tears loose (back to the drop; who is over stays over).
    */
   BRIDGE: {
     OPENINGS: [-0.6, 0, 0.6],
@@ -179,7 +180,10 @@ export const STORY = {
     GUST_EVERY: 3.2,
     GUST_TIME: 1.1,
     GUST_KICK: 0.55,
+    FIRST_GUST: 0.6,
+    GUST_JITTER: 0.4,
     NUDGE: 0.11,
+    NEEDLE_MAX: 1.2,
     BAND: 0.38,
     TEAR: 0.9,
     TEAR_TIME: 0.8,
@@ -187,6 +191,8 @@ export const STORY = {
     CROSSERS: 6,
     /** How long Mourtzouphlos's shout shows by his tents. */
     SHOUT_TIME: 1.1,
+    /** How long Zampano turns toward the rope he hauled (the screen only). */
+    HAUL_LEAN: 0.25,
   },
   /**
    * 7.9, the sacks (systems/story/sackRace.ts, story/walk/sackRace.ts): RUNS looters run for the
@@ -495,10 +501,24 @@ export const STORY = {
     BOAT_PACE_SKILL: 0.4,
     BOAT_EAGER: 0.08,
     BOAT_EAGER_GAP: 0.6,
-    /** The bridge: he drops it this close to an opening's middle (a share of BITE_X, at full skill; wider below it). */
+    /** The bridge: he looks at the sea every this many seconds while the drop is free. */
+    BRIDGE_LOOK: 1 / 30,
+    /**
+     * The bridge: he drops it this close to an opening's middle (a share of BITE_X, at full skill;
+     * BRIDGE_AIM_UNSKILLED of it wider at none), and a look ends in a rash drop with the chance
+     * BRIDGE_RASH at no skill (never at full).
+     */
     BRIDGE_AIM: 0.45,
-    /** The bridge held: at most one haul every this many seconds (more below full skill). */
+    BRIDGE_AIM_UNSKILLED: 0.4,
+    BRIDGE_RASH: 0.015,
+    /**
+     * The bridge held: he hauls once the needle is past this share of BAND (BRIDGE_HOLD_UNSKILLED
+     * more at no skill), at most one haul every BRIDGE_HAUL s (BRIDGE_HAUL_UNSKILLED of it more at no skill).
+     */
+    BRIDGE_HOLD: 0.35,
+    BRIDGE_HOLD_UNSKILLED: 0.25,
     BRIDGE_HAUL: 0.16,
+    BRIDGE_HAUL_UNSKILLED: 1,
     /** Path costs: near a hostile, seen by a guard, next to fire. */
     DANGER: { HOSTILE_RADIUS: 2.2, HOSTILE_COST: 25, SEEN: 40, NEAR_FIRE: 6 },
     /**
