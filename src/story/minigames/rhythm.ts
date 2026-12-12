@@ -1,202 +1,179 @@
-import { isLandscape } from '../../core/app/display';
-import { RhythmView } from '../../ui/minigames/rhythmView';
 import { DIFFICULTY, STORY } from '../../config';
+import { beatAt, beatInterval, newRhythm, rhythmConfig, rhythmWon, stepRhythm, type RhythmConfig, type RhythmEvent, type RhythmLevel, type RhythmState } from '../../systems/story/rhythm';
+import { RhythmView } from '../../ui/minigames/rhythmView';
 import type { Autopilot } from '../pilot/autopilot';
 import type { StoryScene } from '../engine/storyScene';
 import { MiniGame, type MiniResult } from './miniGame';
 
 /**
- * Beat games. Cues travel toward a hit line; press on the beat.
- *  - choice mode (3.3 the art of weeping): two gestures are offered on every beat; only the next
- *    one in the right order (kneel, weep, honour, shame, vengeance) moves the crowd.
- *  - single mode (4.1 Veni Creator): raise the banners on every beat.
+ * The beat games: 4.1 Veni Creator (raise the banners as the clergy sing) and 4.3 into the
+ * harbour of Zara (row). Cues come down a track to the hit frame; press on the beat. The rules
+ * (count-in, windows, what a press out of time costs, the end) are systems/story/rhythm.ts; this is
+ * the glue: presses (a finger anywhere, judged where it goes down; Space, Enter, J, X or an arrow),
+ * the sounds, the lines, the view (ui/minigames/rhythmView.ts) and the autopilot.
  */
-export interface RhythmOptions {
-  mode: 'choice' | 'single';
-  beats: number;
-  bpm: number;
-  /** Correct sequence (choice mode), cycled. */
-  sequence?: string[];
+export interface RhythmOptions extends RhythmLevel {
   title: string;
-  need: number;
-  /** Single mode: the word on each cue (RAISE, ROW...), the objective and the feedback lines. */
+  /** The HUD objective (it names no input: the same for touch and keys). */
+  objective: string;
+  /** The word on each cue (RAISE when unset). */
   cue?: string;
-  objective?: string;
+  /** The status lines for a beat struck and a beat missed (ON THE BEAT! and OFF BEAT when unset). */
   hit?: string;
   miss?: string;
+  /** The line on the banner at the end, won or lost. */
+  won: string;
+  lost: string;
+}
+
+/** A press too early (it loses the beat it is nearest), and one after a beat already judged (it costs nothing). */
+export const RHYTHM_EARLY = 'TOO EARLY';
+export const RHYTHM_LATE = 'TOO LATE';
+
+/** Every status line a beat game can show (tests/rhythm.test.ts: each fits on one line). */
+export function rhythmStatuses(o: RhythmOptions): string[] {
+  return [o.hit ?? 'ON THE BEAT!', o.miss ?? 'OFF BEAT', RHYTHM_EARLY, RHYTHM_LATE];
 }
 
 export class RhythmGame extends MiniGame {
-  /** Backdrop, lane, cues, labels and tears: ui/minigames/rhythmView.ts. */
+  /** Backdrop, box, track, cues, labels and banners: ui/minigames/rhythmView.ts. */
   private readonly view: RhythmView;
-  private beatTime: number;
-  /** The hit window, either side of a beat (STORY.RHYTHM.WINDOW by OPTIONS > DIFFICULTY; set in start). */
-  private window: number = STORY.RHYTHM.WINDOW;
-  private hits = 0;
-  private judged = new Set<number>();
-  private feedback = 0;
+  private cfg: RhythmConfig;
+  private s: RhythmState;
   private feedbackText = '';
-  private lastBeatSound = -1;
-  /** For each beat (choice mode): which side holds the right gesture, and the decoy. */
-  private readonly layoutBeats: Array<{ correct: string; decoy: string; side: 0 | 1 }> = [];
+  /** The feedback shows until this time (s, the game's clock). */
+  private feedbackUntil = -Infinity;
+  /** Autopilot: one press per beat, each off by its own noise. */
+  private plan: Array<{ at: number; done: boolean }> | null = null;
 
   constructor(private readonly o: RhythmOptions) {
     super();
-    this.beatTime = 60 / o.bpm;
-    this.view = new RhythmView(o.title, o.mode, o.beats, o.cue);
-    this.objective = o.objective ?? (o.mode === 'choice' ? 'PICK THE RIGHT GESTURE ON THE BEAT' : 'RAISE THE BANNERS ON THE BEAT');
-    const seq = o.sequence ?? ['RAISE'];
-    for (let k = 0; k < o.beats; k++) {
-      const correct = seq[k % seq.length]!;
-      let decoy = seq[(k + 2 + Math.floor(Math.random() * (seq.length - 1))) % seq.length]!;
-      if (decoy === correct) decoy = seq[(k + 1) % seq.length]!;
-      this.layoutBeats.push({ correct, decoy, side: Math.random() < 0.5 ? 0 : 1 });
-    }
+    this.view = new RhythmView(o.title, o.beats, o.cue ?? 'RAISE');
+    this.objective = o.objective;
+    this.ending.won = o.won;
+    this.ending.lost = o.lost;
+    this.hushMusic = true;
+    // As tuned until start() reads OPTIONS > DIFFICULTY.
+    this.cfg = rhythmConfig(o, STORY.RHYTHM, 1);
+    this.s = newRhythm(this.cfg);
+    this.time = this.s.time;
     this.root.addChild(this.view);
   }
 
   protected override onLayout(): void {
-    const { w, h } = this;
-    this.view.layout(w, h);
+    this.view.layout(this.w, this.h);
   }
 
   start(ctx: StoryScene): void {
-    ctx.setControls(false);
-    this.time = -STORY.RHYTHM.START_DELAY;
-    this.window = STORY.RHYTHM.WINDOW * DIFFICULTY.LEVELS[ctx.game.difficulty].RHYTHM_WINDOW;
+    this.cfg = rhythmConfig(this.o, STORY.RHYTHM, DIFFICULTY.LEVELS[ctx.game.difficulty].RHYTHM_WINDOW);
+    this.s = newRhythm(this.cfg);
+    this.time = this.s.time;
   }
 
-  /** Autopilot: one press per beat, with timing noise and the odd wrong gesture. */
-  private plan: Array<{ at: number; side: 0 | 1; done: boolean }> | null = null;
   override pilot(_dt: number, ctx: StoryScene, p: Autopilot): void {
     if (!this.plan) {
-      const sigma = 0.025 + (1 - p.policy.skill) * 0.12;
-      this.plan = this.layoutBeats.map((b, k) => {
-        const right = p.random() < 0.7 + 0.3 * p.policy.skill;
-        return { at: this.beatAt(k) + p.gauss(sigma), side: (right ? b.side : 1 - b.side) as 0 | 1, done: false };
-      });
+      const P = STORY.PILOT;
+      const sigma = P.RHYTHM_SIGMA + (1 - p.policy.skill) * P.RHYTHM_SIGMA_UNSKILLED;
+      this.plan = Array.from({ length: this.cfg.beats }, (_, k) => ({ at: beatAt(this.cfg, k) + p.gauss(sigma), done: false }));
     }
     for (const q of this.plan) {
       if (q.done || this.time < q.at) continue;
       q.done = true;
-      p.press(ctx, this.o.mode === 'single' ? 'confirm' : q.side === 0 ? 'left' : 'right');
+      p.press(ctx, 'confirm');
       break;
     }
   }
 
-  private beatAt(k: number): number {
-    return k * this.beatTime;
-  }
-
-  private judge(k: number, ok: boolean, ctx: StoryScene): void {
-    this.judged.add(k);
-    if (ok) {
-      this.hits++;
-      this.feedbackText = this.o.mode === 'choice' ? 'THEY WEEP BACK!' : (this.o.hit ?? 'ON THE BEAT!');
-      ctx.game.audio.play(this.o.mode === 'choice' ? 'star' : 'treat');
-      this.view.showTear(this.hits);
-      if (this.o.mode === 'choice') ctx.apply({ sentiment: STORY.WEEP_HIT });
-    } else {
-      this.feedbackText = this.o.mode === 'choice' ? 'TOO DRY' : (this.o.miss ?? 'OFF BEAT');
-      ctx.game.audio.play('empty');
-    }
-    this.feedback = 0.6;
-  }
-
   update(dt: number, ctx: StoryScene): MiniResult {
     const input = ctx.game.input;
-    const { w, h } = this;
-    const lineY = h - 70;
-    const speed = STORY.RHYTHM.CUE_SPEED;
-    // Metronome
-    const beatIdx = Math.floor(this.time / this.beatTime);
-    if (beatIdx >= 0 && beatIdx !== this.lastBeatSound && beatIdx < this.o.beats) {
-      this.lastBeatSound = beatIdx;
-      ctx.game.audio.play('click', { volume: 0.5 });
-    }
-    // Which beat is closest now?
-    const near = Math.round(this.time / this.beatTime);
-    const dtBeat = this.time - this.beatAt(near);
-    const inWindow = near >= 0 && near < this.o.beats && Math.abs(dtBeat) <= this.window && !this.judged.has(near);
-    // Input
-    let pressed: 0 | 1 | -1 = -1;
-    const taps = input.consumeTaps();
-    // Sideways the box (and so the place to tap) starts higher: the view knows where.
-    const tapTop = isLandscape(w, h) ? this.view.tapTop : h - 120;
-    for (const t of taps) if (t.y > tapTop) pressed = this.o.mode === 'single' ? 0 : t.x < w / 2 ? 0 : 1;
-    if (input.consume('left')) pressed = 0;
-    if (input.consume('right')) pressed = 1;
-    if (input.consumeAny(['confirm', 'action', 'pee', 'up'])) pressed = this.o.mode === 'single' ? 0 : pressed;
-    if (pressed >= 0) {
-      if (inWindow) {
-        const b = this.layoutBeats[near]!;
-        this.judge(near, this.o.mode === 'single' || pressed === b.side, ctx);
-      } else {
-        this.feedbackText = 'TOO EARLY';
-        this.feedback = 0.4;
-      }
-    }
-    // Missed beats
-    for (let k = 0; k < this.o.beats; k++) if (!this.judged.has(k) && this.time - this.beatAt(k) > this.window) this.judge(k, false, ctx);
-
-    this.feedback -= dt;
-    // Draw lane + cues, labels, score, status; the shown tears fall.
-    this.view.draw({
-      w,
-      h,
-      dt,
-      time: this.time,
-      lineY,
-      speed,
-      dtBeat,
-      near,
-      mode: this.o.mode,
-      beats: this.o.beats,
-      hits: this.hits,
-      beatAt: (k) => this.beatAt(k),
-      judged: this.judged,
-      layoutBeats: this.layoutBeats,
-      status: this.feedback > 0 ? this.feedbackText : this.o.mode === 'choice' ? `ORDER: ${(this.o.sequence ?? []).join(' > ')}` : '',
-    });
-
-    if (this.time > this.beatAt(this.o.beats - 1) + 0.8) return this.hits >= this.o.need ? 'won' : 'lost';
-    return 'running';
+    // A finger anywhere (MENU is a button of its own: it never comes here), or a key; both queues drained.
+    const finger = input.consumePresses().length > 0;
+    const key = input.consumeAny(['confirm', 'action', 'pee', 'up', 'left', 'right']);
+    const events = stepRhythm(this.s, this.cfg, finger || key, dt);
+    this.time = this.s.time;
+    for (const e of events) this.sound(e, ctx);
+    this.redraw();
+    if (!this.s.ended) return 'running';
+    return rhythmWon(this.s, this.cfg) ? 'won' : 'lost';
   }
-}
 
-export const WEEPING = ['KNEEL', 'WEEP', 'HONOUR', 'SHAME', 'VENGEANCE'];
+  /** What a step did, heard and read. */
+  private sound(e: RhythmEvent, ctx: StoryScene): void {
+    const R = STORY.RHYTHM;
+    const audio = ctx.game.audio;
+    switch (e.kind) {
+      case 'click':
+        audio.play('click', { volume: 0.5 });
+        return;
+      case 'hit':
+        audio.play('treat');
+        this.feedback(this.o.hit ?? 'ON THE BEAT!', R.FEEDBACK);
+        return;
+      case 'miss':
+        audio.play('empty');
+        this.feedback(this.o.miss ?? 'OFF BEAT', R.FEEDBACK);
+        return;
+      case 'early':
+        audio.play('empty');
+        this.feedback(RHYTHM_EARLY, R.FEEDBACK);
+        return;
+      case 'late':
+        this.feedback(RHYTHM_LATE, R.FEEDBACK_SHORT);
+        return;
+    }
+  }
 
-export function weeping(round: number): RhythmGame {
-  const W = STORY.WEEPING;
-  return new RhythmGame({ mode: 'choice', beats: W.BEATS, bpm: round === 1 ? W.BPM_ROUND1 : W.BPM_ROUND2, sequence: WEEPING, title: round === 1 ? 'THE ENVOYS WEEP' : 'THE DOGE TAKES THE CROSS', need: W.NEED });
+  private feedback(text: string, seconds: number): void {
+    this.feedbackText = text;
+    this.feedbackUntil = this.s.time + seconds;
+  }
+
+  override redraw(): void {
+    const s = this.s;
+    this.view.draw({
+      time: s.time,
+      interval: beatInterval(this.cfg),
+      countIn: this.cfg.countIn,
+      need: this.cfg.need,
+      hits: s.hits,
+      marks: s.marks,
+      hitAt: s.hitAt,
+      status: s.time < this.feedbackUntil ? this.feedbackText : '',
+      touch: this.touch,
+    });
+  }
 }
 
 /** 4.1: raise shields and banners as the clergy sing; a sailor quietly sets him right. */
+export const PARADE_RHYTHM: RhythmOptions = {
+  beats: STORY.PARADE.BEATS,
+  bpm: STORY.PARADE.BPM,
+  need: STORY.PARADE.NEED,
+  title: 'VENI CREATOR',
+  objective: 'RAISE SHIELDS AND BANNERS ON THE BEAT',
+  miss: 'SET RIGHT BY A SAILOR',
+  won: 'THE BANNERS RISE AS ONE',
+  lost: 'THE FLEET SAILS ALL THE SAME',
+};
+
+/** 4.3: rowing the galleys into the harbour of Zara, on the eve of Saint Martin. */
+export const ROWING_RHYTHM: RhythmOptions = {
+  beats: STORY.ROWING.BEATS,
+  bpm: STORY.ROWING.BPM,
+  need: STORY.ROWING.NEED,
+  title: 'INTO THE HARBOUR',
+  objective: 'ROW ON THE BEAT',
+  cue: 'ROW',
+  hit: 'STROKE!',
+  miss: 'OUT OF TIME',
+  won: 'IN STROKE, INTO THE HARBOUR',
+  lost: 'INTO THE HARBOUR, OUT OF TIME',
+};
+
 export function parade(): RhythmGame {
-  const P = STORY.PARADE;
-  return new RhythmGame({
-    mode: 'single',
-    beats: P.BEATS,
-    bpm: P.BPM,
-    title: 'VENI CREATOR',
-    need: P.NEED,
-    objective: 'RAISE SHIELDS AND BANNERS ON THE BEAT',
-    miss: 'THE SAILOR SETS HIM RIGHT',
-  });
+  return new RhythmGame(PARADE_RHYTHM);
 }
 
-/** 4.3: rowing the galleys into the harbor of Zara, on the eve of Saint Martin. */
 export function rowing(): RhythmGame {
-  const P = STORY.PARADE;
-  return new RhythmGame({
-    mode: 'single',
-    beats: P.BEATS,
-    bpm: P.BPM - 8,
-    title: 'INTO THE HARBOUR',
-    need: P.NEED,
-    cue: 'ROW',
-    objective: 'ROW ON THE BEAT',
-    hit: 'STROKE!',
-    miss: 'OUT OF TIME',
-  });
+  return new RhythmGame(ROWING_RHYTHM);
 }

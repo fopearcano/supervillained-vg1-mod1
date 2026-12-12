@@ -1354,8 +1354,9 @@ const SCENARIOS = {
   /**
    * The mini-games, each reached by skipping its scene's steps: 4.1 the parade, 4.2 the boat,
    * 4.3 the rowing, 5.2 the ladders, 5.4 the letter (and the answer from Rome), 6.2 the rumour,
-   * 7.1 and 7.7 the tug, 7.7 the flying bridge (and the bridge let fall); and two no scene plays now, started from the dev server's modules: the
-   * weeping (a choice round, in 3.3) and the hard ladders (axe-men, in 5.2). mg-<name>.png.
+   * 7.1 and 7.7 the tug, 7.7 the flying bridge (and the bridge let fall); and one no scene plays now, started from the dev server's modules:
+   * the hard ladders (axe-men, in 5.2). mg-<name>.png. The beat games are caught on their fourth
+   * beat, the first three struck from the keyboard on the game's own clock (its `time`, from beat 0).
    */
   async minigames(browser) {
     /** Taps a point of the game's screen (logical px), wherever the canvas sits in the window. */
@@ -1392,20 +1393,20 @@ const SCENARIOS = {
     };
     const shot = (page, name) => page.screenshot({ path: `${OUT}/mg-${name}.png` });
 
-    for (const [id, name, ms] of [['4.1', 'parade', 3200], ['4.3', 'rowing', 3200]]) {
+    // The beat games (STORY.PARADE.BPM 72, STORY.ROWING.BPM 64): beats 0 to 2 struck with Space a
+    // hair before each beat, then the shot as the fourth comes down (a banner, 3/12, the cues).
+    for (const [id, name, bpm] of [['4.1', 'parade', 72], ['4.3', 'rowing', 64]]) {
       const page = await openMini(id);
-      await wait(ms);
-      await page.keyboard.press('Space');
-      await wait(120);
+      try {
+        for (let k = 0; k < 3; k++) {
+          await page.waitForFunction((at) => (window.__sv.top().current?.game?.time ?? -99) >= at, (k * 60) / bpm - 0.02, { timeout: 15000 });
+          await page.keyboard.press('Space');
+        }
+      } catch {
+        console.log(`[minigames] ${id}: the beat game's clock never came round`);
+      }
+      await wait(150);
       await shot(page, name);
-      await page.close();
-    }
-    {
-      const page = await openExtra('3.3', 'm.weeping(1)');
-      await wait(3600);
-      await page.keyboard.press('ArrowLeft');
-      await wait(120);
-      await shot(page, 'weeping');
       await page.close();
     }
     {

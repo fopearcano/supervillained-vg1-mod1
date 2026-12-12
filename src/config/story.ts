@@ -87,9 +87,41 @@ export const STORY = {
    * comes back that long after the game).
    */
   MINI: { OUTRO: 1.5, HUSH_HOLD: 0.4 },
-  RHYTHM: { WINDOW: 0.18, CUE_SPEED: 70, START_DELAY: 1.2 },
-  WEEPING: { BEATS: 10, BPM_ROUND1: 46, BPM_ROUND2: 58, NEED: 6 },
+  /**
+   * The beat games (4.1 the parade, 4.3 the rowing: story/minigames/rhythm.ts, their rules in
+   * systems/story/rhythm.ts). A press within WINDOW s of a beat (times OPTIONS > DIFFICULTY's
+   * RHYTHM_WINDOW) strikes it; a press out of every window loses the beat it is nearest, unless that
+   * beat is already struck or lost (then it costs nothing), so mashing loses beats.
+   *  - WINDOW 0.175 (it was 0.18): at SQUIRE (x 1.4 = 0.245 s) the early zone of a 72-BPM beat,
+   *    half a beat less the window (0.417 - 0.245 = 0.172 s), stays longer than two thirds of a
+   *    quarter-second (0.167 s), so a mash at four presses a second loses at least two beats in
+   *    three (at 0.18 x 1.4 = 0.252 s, 0.165 s: one in three, 8 of 12 struck, a win).
+   *  - The cues come CUE_SPEED px/s down a track at most TRACK px long (shorter where the screen
+   *    is: ui/minigames/sideways.ts, rhythmUpright and rhythmSideways), 168 / 70 = 2.4 s of lead.
+   *  - START_DELAY, from the start to beat 0, is 2.6 s, whichever way the phone is held: more than
+   *    that 2.4 s (the first cue enters at the far end of the longest track 0.2 s in) and than
+   *    COUNT_IN beats of the slower game (2 x 60 / 64 = 1.875 s: both count-in clicks sound).
+   *  - END_HOLD: the game ends that long after the last beat (longer than any window: the last
+   *    beat is judged first). FEEDBACK: seconds a beat's line shows (struck, missed, lost to an
+   *    early press); FEEDBACK_SHORT: TOO LATE (it costs nothing).
+   *  - BANNER: each beat struck raises a banner beside the track, falling FALL px/s, stopped above
+   *    the box (the track sideways) and faded out over LIFE s.
+   */
+  RHYTHM: {
+    WINDOW: 0.175,
+    CUE_SPEED: 70,
+    TRACK: 168,
+    START_DELAY: 2.6,
+    COUNT_IN: 2,
+    END_HOLD: 0.8,
+    FEEDBACK: 0.6,
+    FEEDBACK_SHORT: 0.4,
+    BANNER: { LIFE: 1, FALL: 20 },
+  },
+  /** 4.1 Veni Creator: raise the banners on BEATS beats at BPM, NEED of them struck to win. */
   PARADE: { BEATS: 12, BPM: 72, NEED: 8 },
+  /** 4.3 into the harbour of Zara: row on BEATS beats at BPM, NEED of them struck to win. */
+  ROWING: { BEATS: 12, BPM: 64, NEED: 8 },
   LADDERS: {
     SPAWN: 1.2,
     SPAWN_HARD: 0.55,
@@ -371,8 +403,6 @@ export const STORY = {
    * is his within RADIUS.
    */
   KIT: { FAR_SHARE: 0.15, CLEAR: 2, SCENT: 7, SHOW: 2.6, RADIUS: 0.7, WISP_EVERY: 0.35, FADE: 0.4, GLINT: 1.6 },
-  /** Sentiment per correct weeping beat. */
-  WEEP_HIT: 1,
   /**
    * Sentiment spent by the big actions ("an unmoved Zampanò cannot act"): 5.1 speaking up at
    * Zara, 6.1 sharing the last ration, 7.8 calling the pilgrims to their oath.
@@ -425,6 +455,9 @@ export const STORY = {
     /** Falling things within this many px above him count as a threat. */
     LADDER_LOOKAHEAD: 150,
     TUG_TAPS: 8,
+    /** The beat games: one press per beat, off by Gaussian noise of RHYTHM_SIGMA s at full skill, RHYTHM_SIGMA_UNSKILLED more at none. */
+    RHYTHM_SIGMA: 0.025,
+    RHYTHM_SIGMA_UNSKILLED: 0.12,
     /** The bridge: he drops it this close to an opening's middle (a share of BITE_X, at full skill; wider below it). */
     BRIDGE_AIM: 0.45,
     /** The bridge held: at most one haul every this many seconds (more below full skill). */

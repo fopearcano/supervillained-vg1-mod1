@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { Input } from '../src/core/input';
-import { STORY } from '../src/config';
+import { DIFFICULTY, STORY } from '../src/config';
 import {
   boatSideways,
   bridgeSideways,
@@ -11,6 +11,9 @@ import {
   laddersRungY,
   laddersSideways,
   letterSideways,
+  RHYTHM_BANNER,
+  RHYTHM_CUE_HALF,
+  RHYTHM_FRAME_HALF,
   rhythmSideways,
   rumourSideways,
   SIDEWAYS_TOP,
@@ -104,6 +107,9 @@ const SIZES: Array<[number, number]> = [
   [341, 211],
 ];
 
+/** The farthest a beat game's cue goes past the hit frame unjudged: its widest window (SQUIRE) at CUE_SPEED. */
+const MAX_PAST = STORY.RHYTHM.WINDOW * Math.max(...Object.values(DIFFICULTY.LEVELS).map((l) => l.RHYTHM_WINDOW)) * STORY.RHYTHM.CUE_SPEED;
+
 const inside = (r: Rect, w: number, h: number, top = SIDEWAYS_TOP) => r.x >= 0 && r.y >= top && r.x + r.w <= w && r.y + r.h <= h;
 const overlap = (a: Rect, b: Rect) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 
@@ -126,20 +132,38 @@ describe('mini-games sideways: geometry', () => {
 
   for (const [w, h] of SIZES) {
     it(`fits every board under the HUD at ${w} x ${h}`, () => {
-      for (const mode of ['choice', 'single'] as const) {
-        const r = rhythmSideways(w, h, mode);
-        expect(inside(r.box, w, h)).toBe(true);
-        // The hit frame (24 px, 3 more when it pulses) and the track stay inside the box.
-        expect(r.laneY - 15).toBeGreaterThan(r.scoreY + 8);
-        expect(r.hitX - 15).toBeGreaterThanOrEqual(r.minX);
-        expect(r.hitX + 15).toBeLessThanOrEqual(r.maxX);
-        expect(r.statusY - 10).toBeGreaterThan(r.laneY + 15);
-        expect(r.labelY - 4).toBeGreaterThan(r.statusY + 10);
-        expect(r.labelY + 4).toBeLessThan(r.box.y + r.box.h);
-        // Taps count over the whole box; each gesture's label sits in its half.
-        expect(r.tapTop).toBeLessThanOrEqual(r.box.y);
-        expect(r.leftX).toBeLessThan(w / 2);
-        expect(r.rightX).toBeGreaterThan(w / 2);
+      {
+        const r = rhythmSideways(w, h);
+        const box = r.box;
+        expect(inside(box, w, h)).toBe(true);
+        expect([r.dx, r.dy]).toEqual([1, 0]);
+        // The track as long as the longest one (the first cue enters at its far end whichever way
+        // the phone is held: STORY.RHYTHM.START_DELAY), hit frame (24 px, 3 more when it pulses)
+        // and cues inside the box; a cue missed goes past the frame no farther than its widest window.
+        expect(r.track).toBe(STORY.RHYTHM.TRACK);
+        expect(r.hitX - RHYTHM_FRAME_HALF).toBeGreaterThanOrEqual(box.x + 8);
+        expect(r.hitX + r.track + RHYTHM_CUE_HALF).toBeLessThanOrEqual(box.x + box.w - 8);
+        expect(r.hitX - MAX_PAST - RHYTHM_CUE_HALF).toBeGreaterThanOrEqual(box.x + 2);
+        // Title, score, the frame's bar (18 px over the track), the status and the hint, top to bottom inside the box.
+        expect(r.titleY).toBeGreaterThanOrEqual(box.y + 2);
+        expect(r.scoreY).toBeGreaterThanOrEqual(r.titleY + 10);
+        expect(r.hitY - 18).toBeGreaterThan(r.scoreY + 8);
+        expect(r.statusY - 4).toBeGreaterThan(r.hitY + 18);
+        expect(r.hintY - 4).toBeGreaterThan(r.statusY + 4);
+        expect(r.hintY + 4).toBeLessThan(box.y + box.h - 2);
+        expect(r.statusW).toBeLessThanOrEqual(box.w - 8);
+        // The banners: beside the title and the score, above the frame's bar, inside the box.
+        expect(r.tearBand).toBeGreaterThanOrEqual(0);
+        expect(r.tearTop).toBeGreaterThanOrEqual(box.y + 2);
+        expect(r.tearTop + RHYTHM_BANNER.H).toBeLessThanOrEqual(r.tearFloor);
+        expect(r.tearFloor).toBeLessThan(r.hitY - 18);
+        const [left, right] = r.tearZones;
+        expect(left.w).toBeGreaterThanOrEqual(0);
+        expect(right.w).toBeGreaterThanOrEqual(0);
+        expect(left.x).toBeGreaterThanOrEqual(box.x + 2);
+        expect(left.x + left.w + RHYTHM_BANNER.W).toBeLessThanOrEqual(w / 2 - 64);
+        expect(right.x).toBeGreaterThanOrEqual(w / 2 + 64);
+        expect(right.x + right.w + RHYTHM_BANNER.W).toBeLessThanOrEqual(box.x + box.w - 2);
       }
       const t = tugSideways(w, h);
       expect(t.captionY - 4).toBeGreaterThanOrEqual(t.cy - 40);

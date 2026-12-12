@@ -1,8 +1,10 @@
+import { STORY } from '../../config';
+
 /**
  * The mini-games laid out sideways (OPTIONS > LANDSCAPE: a view wider than tall, about 430 x 200,
  * 341 x 211 on a 4:3 tablet, up to about 523 x 235): pure geometry, read by the views in
  * ui/minigames and the games in story/minigames (tests/minigamesSideways.test.ts). The upright
- * layouts are not here: they stay in the views as they were.
+ * layouts are not here: they stay in the views as they were (but the beat games', rhythmUpright).
  */
 
 /**
@@ -19,56 +21,117 @@ export interface Rect {
 }
 
 /**
- * The beat games sideways: one box under the HUD; the cues slide along a track to the hit frame
- * (from the right in single mode; in a choice, each gesture from its own side, so the left thumb
- * answers what comes from the left and the right thumb what comes from the right).
+ * The beat games (4.1, 4.3: ui/minigames/rhythmView.ts), upright and sideways alike: a box holding
+ * the hit frame, the status, the score and the hint; the cues come down a track to the hit frame
+ * (upright from above, down the middle of the screen; sideways from the right, along the box); the
+ * banners of the beats struck show beside the track, never on it.
  */
-export interface RhythmSideways {
+export interface RhythmLayout {
   box: Rect;
+  /** The game's title (its top; centred, as every text of the board). */
   titleY: number;
-  scoreY: number;
-  /** The track's middle line and the hit frame's centre. */
-  laneY: number;
+  /** The hit frame's centre. */
   hitX: number;
-  /** In a choice, each word stops this far from the hit frame's centre, either side of it. */
-  gap: number;
-  /** The cues show inside these x. */
-  minX: number;
-  maxX: number;
+  hitY: number;
+  /** The way the track runs from the hit frame to where the cues come from (a unit step), and its length (px). */
+  dx: number;
+  dy: number;
+  track: number;
+  /** The status (its middle) and the widest it runs on one line; the score (its top); the hint (its middle). */
   statusY: number;
-  /** The two gesture labels (a choice), or the single hint at the middle. */
-  labelY: number;
-  leftX: number;
-  rightX: number;
-  /** A tap below this line is a press (left / right half of the screen in a choice). */
-  tapTop: number;
-  /** Where the tears (or banners) start: a band at the top of the box. */
+  statusW: number;
+  scoreY: number;
+  hintY: number;
+  /** Where a banner may start: its left x in one of the zones (x to x + w), its top from tearTop to tearTop + tearBand. */
+  tearZones: [{ x: number; w: number }, { x: number; w: number }];
   tearTop: number;
   tearBand: number;
+  /** The line a banner's foot never goes below, above the box upright and above the track sideways. */
+  tearFloor: number;
 }
 
-export function rhythmSideways(w: number, h: number, mode: 'choice' | 'single'): RhythmSideways {
+/** Half the widest cue word (RAISE: 5 letters of the 8-px font), and half the hit frame with its pulse. */
+export const RHYTHM_CUE_HALF = 20;
+export const RHYTHM_FRAME_HALF = 15;
+/** Upright, the rails either side of the track, this far from its middle (the banners keep outside them). */
+export const RHYTHM_RAIL = 24;
+/** The banner a beat struck raises (the `banner` sprite: core/assets/manifest.ts). */
+export const RHYTHM_BANNER = { W: 12, H: 26 } as const;
+/** Sideways, the banners keep this far either side of the middle, clear of the title and the score (16 letters). */
+const RHYTHM_TEXT_HALF = 68;
+
+/**
+ * Upright (the upright twin of rhythmSideways, below; the other games' upright layouts stay in
+ * their views): at the bottom the box, with the hit frame, then the status, the score and the hint
+ * under it, so nothing written sits on the track; the track down the middle of the screen to the
+ * frame, the title over its far end (never higher than under the HUD: there a short screen
+ * shortens the track) and the banners beside it.
+ */
+export function rhythmUpright(w: number, h: number): RhythmLayout {
+  const hitY = h - 80;
+  const box = { x: 6, y: hitY - 19, w: w - 12, h: 79 };
+  const hitX = Math.round(w / 2);
+  // A cue at the track's far end (8 px high) keeps 4 px under the title.
+  const titleY = Math.max(74, hitY - STORY.RHYTHM.TRACK - 16);
+  const top = titleY + 8 + 4 + 4;
+  const B = RHYTHM_BANNER;
+  return {
+    box,
+    titleY,
+    hitX,
+    hitY,
+    dx: 0,
+    dy: -1,
+    track: Math.max(0, Math.min(STORY.RHYTHM.TRACK, hitY - top)),
+    statusY: hitY + 26,
+    statusW: box.w - 8,
+    scoreY: hitY + 34,
+    hintY: hitY + 50,
+    tearZones: [
+      { x: box.x + 4, w: hitX - RHYTHM_RAIL - 4 - B.W - (box.x + 4) },
+      { x: hitX + RHYTHM_RAIL + 4, w: box.x + box.w - 4 - B.W - (hitX + RHYTHM_RAIL + 4) },
+    ],
+    tearTop: top,
+    tearBand: Math.max(0, box.y - 2 - B.H - top),
+    tearFloor: box.y - 2,
+  };
+}
+
+/**
+ * Sideways: one box under the HUD, the title and the score at its top, the track across it with
+ * the hit frame on its left (track and frame centred in the box), the status under the track and
+ * the hint at the bottom.
+ */
+export function rhythmSideways(w: number, h: number): RhythmLayout {
   const top = SIDEWAYS_TOP;
   const box = { x: 6, y: top, w: w - 12, h: h - top - 6 };
-  const laneY = Math.round(top + (h - top) * 0.45);
+  const hitY = Math.round(top + (h - top) * 0.45);
+  const inner = box.w - 16;
+  const track = Math.max(0, Math.min(STORY.RHYTHM.TRACK, inner - RHYTHM_FRAME_HALF - RHYTHM_CUE_HALF));
+  const hitX = Math.round(box.x + 8 + RHYTHM_FRAME_HALF + (inner - (RHYTHM_FRAME_HALF + track + RHYTHM_CUE_HALF)) / 2);
+  const cx = Math.round(w / 2);
+  const B = RHYTHM_BANNER;
+  // Above the hit frame's bar (18 px over the track).
+  const floor = hitY - 20;
   return {
     box,
     titleY: top + 6,
+    hitX,
+    hitY,
+    dx: 1,
+    dy: 0,
+    track,
+    statusY: hitY + 26,
+    statusW: w - 24,
     scoreY: top + 18,
-    laneY,
-    // A choice meets in the middle; single cues come from the right to a frame on the left third,
-    // so they show about as early as they do upright.
-    hitX: Math.round(mode === 'choice' ? w / 2 : w * 0.3),
-    gap: 16,
-    minX: box.x + 8,
-    maxX: box.x + box.w - 8,
-    statusY: laneY + 26,
-    labelY: h - 18,
-    leftX: Math.round(w * 0.25),
-    rightX: Math.round(w * 0.75),
-    tapTop: top,
+    hintY: h - 18,
+    tearZones: [
+      { x: box.x + 8, w: cx - RHYTHM_TEXT_HALF - B.W - (box.x + 8) },
+      { x: cx + RHYTHM_TEXT_HALF, w: box.x + box.w - 8 - B.W - (cx + RHYTHM_TEXT_HALF) },
+    ],
     tearTop: top + 4,
-    tearBand: 40,
+    tearBand: Math.max(0, floor - B.H - (top + 4)),
+    tearFloor: floor,
   };
 }
 
