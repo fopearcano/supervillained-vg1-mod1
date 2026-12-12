@@ -160,7 +160,8 @@ describe('a thumb held through a cut-in drives him again (PointerDevice.resumeHe
       trigger: () => {},
       pressRunButton: () => {},
       fireGesture: () => {},
-      pushTap: () => {},
+      pushPress: () => {},
+      pushRelease: () => {},
     };
     const pointer = new PointerDevice(host);
     let t = 1000;
@@ -387,5 +388,67 @@ describe('RUN by the stick (CONTROLS > RUN: PUSH STICK, the default)', () => {
     withRun(input, 'stick');
     expect(input.runOn).toBe(false);
     expect(input.runHeld).toBe(false);
+  });
+});
+
+describe('presses: a finger is read where it goes down, a tap where it lifts (Input.consumePresses)', () => {
+  /** A PointerDevice over a stub host with nothing on screen: every finger is a plain tap pointer. */
+  function device(): { presses: Array<[number, number]>; releases: Array<[number, number]>; ev: (type: 'down' | 'move' | 'up', x: number, y: number) => void } {
+    const presses: Array<[number, number]> = [];
+    const releases: Array<[number, number]> = [];
+    const host = {
+      usingTouch: false,
+      buttons: new Map<string, VirtualButton>(),
+      joystick: { active: false, baseX: 0, baseY: 0, knobX: 0, knobY: 0 },
+      joystickZone: { x: 0, y: 0, w: 0, h: 0 },
+      joystickEnabled: false,
+      gestureZone: { x: 0, y: 0, w: 0, h: 0 },
+      gesturesEnabled: false,
+      trigger: () => {},
+      pressRunButton: () => {},
+      fireGesture: () => {},
+      pushPress: (x: number, y: number) => void presses.push([x, y]),
+      pushRelease: (x: number, y: number) => void releases.push([x, y]),
+    };
+    const pointer = new PointerDevice(host);
+    let t = 1000;
+    const ev = (type: 'down' | 'move' | 'up', x: number, y: number) => {
+      t += 16;
+      const e = { pointerId: 3, pointerType: 'touch', clientX: x, clientY: y, timeStamp: t, preventDefault: () => {}, target: { setPointerCapture: () => {} } } as unknown as PointerEvent;
+      if (type === 'down') pointer.onPointerDown(e);
+      else if (type === 'move') pointer.onPointerMove(e);
+      else pointer.onPointerUp(e, false);
+    };
+    return { presses, releases, ev };
+  }
+
+  it('a finger is a press when it goes down, and a tap only when it lifts', () => {
+    const { presses, releases, ev } = device();
+    ev('down', 40, 60);
+    expect(presses).toEqual([[40, 60]]);
+    expect(releases).toEqual([]);
+    ev('up', 40, 60);
+    expect(releases).toEqual([[40, 60]]);
+  });
+
+  it('a finger that slides away is still a press, but no tap', () => {
+    const { presses, releases, ev } = device();
+    ev('down', 40, 60);
+    ev('move', 90, 60);
+    ev('up', 90, 60);
+    expect(presses).toEqual([[40, 60]]);
+    expect(releases).toEqual([]);
+  });
+
+  it('Input: automation taps are a press and a tap; reading the presses drops the taps of the same fingers', () => {
+    const input = new Input();
+    input.pushTap(10, 20);
+    expect(input.peekTaps()).toEqual([{ x: 10, y: 20 }]);
+    expect(input.consumePresses()).toEqual([{ x: 10, y: 20 }]);
+    expect(input.consumeTaps()).toEqual([]);
+    expect(input.consumePresses()).toEqual([]);
+    input.pushPress(5, 6);
+    input.clearPending();
+    expect(input.consumePresses()).toEqual([]);
   });
 });

@@ -52,6 +52,8 @@ export class Input implements KeySink, PointerHost {
   private readonly keyboard = new KeyboardDevice(this);
   private readonly pending = new Map<Action, number>();
   private taps: Tap[] = [];
+  /** Fingers that went down (on no button, stick or gesture zone), queued until read: the action mini-games act on them. */
+  private presses: Tap[] = [];
   /** The pointers down (buttons, gestures, the joystick, taps) and the last tap. */
   private readonly pointer = new PointerDevice(this);
   private now = 0;
@@ -165,10 +167,24 @@ export class Input implements KeySink, PointerHost {
     return t;
   }
 
+  /**
+   * Returns and clears the presses: where fingers went down, at the step they went down (the
+   * action mini-games: a beat, a stroke, a pull, a drop is played on the press, like a game
+   * button, not when the finger lifts). The taps those fingers make on lifting are dropped too, so
+   * a screen that reads presses never sees them a second time.
+   */
+  consumePresses(): Tap[] {
+    const p = this.presses;
+    this.presses = [];
+    this.taps = [];
+    return p;
+  }
+
   /** Forget queued actions/taps (call on scene changes so a key press doesn't leak). */
   clearPending(): void {
     this.pending.clear();
     this.taps = [];
+    this.presses = [];
     this.pointer.forgetTap();
   }
 
@@ -217,8 +233,22 @@ export class Input implements KeySink, PointerHost {
     this.pending.set(action, this.now);
   }
 
-  /** A tap at a logical position, as if a finger pressed and released there (the pointer device; automation). */
+  /**
+   * A tap at a logical position, as if a finger pressed and released there in the same step
+   * (automation: the autopilot, the scripts): a press and a tap.
+   */
   pushTap(x: number, y: number): void {
+    this.presses.push({ x, y });
+    this.taps.push({ x, y });
+  }
+
+  /** The pointer device: a finger went down (see consumePresses). */
+  pushPress(x: number, y: number): void {
+    this.presses.push({ x, y });
+  }
+
+  /** The pointer device: a finger lifted without much movement (see consumeTaps). */
+  pushRelease(x: number, y: number): void {
     this.taps.push({ x, y });
   }
 

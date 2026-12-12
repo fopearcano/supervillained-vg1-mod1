@@ -80,6 +80,13 @@ export const STORY = {
   THIRST: { MIN_SPEED: 0.55, MIRAGE_NEAR: 3.5, MIRAGE_JUMP: 3.5 },
   SCRAMBLE: { EVERY: 2.6, SETTLE_AT: 0.3 },
   FIRE: { PER_TICK: 3, KNOCKBACK: 6, HURT_TIME: 0.4 },
+  /**
+   * Every mini-game (story/minigames/miniGame.ts, MiniGameStep): its end is held on the board
+   * OUTRO s with its line (input ignored, the autopilot idle) before the scene goes on. A beat game
+   * holds the level's music down while it runs, re-armed every step for HUSH_HOLD s (so the music
+   * comes back that long after the game).
+   */
+  MINI: { OUTRO: 1.5, HUSH_HOLD: 0.4 },
   RHYTHM: { WINDOW: 0.18, CUE_SPEED: 70, START_DELAY: 1.2 },
   WEEPING: { BEATS: 10, BPM_ROUND1: 46, BPM_ROUND2: 58, NEED: 6 },
   PARADE: { BEATS: 12, BPM: 72, NEED: 8 },

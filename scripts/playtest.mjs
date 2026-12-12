@@ -119,7 +119,7 @@ try {
       rows.push(`| ${e.id} | - | - | - | - | - | - | - | - | - | the Green Zone walk: not autoplayed (npm run screens covers it) |`);
       continue;
     }
-    const m = e.metrics ?? { restarts: 0, caught: 0, nerveBroken: 0, ran: 0, miniRetries: 0, minis: [], walkTime: 0, miniTime: 0 };
+    const m = e.metrics ?? { restarts: 0, caught: 0, nerveBroken: 0, ran: 0, minis: [], walkTime: 0, miniTime: 0 };
     const lv = e.id.split('.')[0];
     const L = levels.get(lv) ?? { ids: [], skipped: 0, time: 0, walk: 0, mini: 0 };
     L.ids.push(e.id);
@@ -131,7 +131,6 @@ try {
     const flags = [];
     if (e.skipped) flags.push('FAIL: not finished');
     if (m.restarts >= 3) flags.push(`${m.restarts} restarts`);
-    if (m.miniRetries >= 2) flags.push(`${m.miniRetries} mini-game retries`);
     if (e.time > 240) flags.push('long');
     if (e.skipped) fails++;
     else if (flags.length) warns++;

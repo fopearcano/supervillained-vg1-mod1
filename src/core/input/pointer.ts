@@ -20,7 +20,10 @@ export interface PointerHost {
   /** The RUN button went down. */
   pressRunButton(): void;
   fireGesture(kind: Gesture, x: number, y: number): void;
-  pushTap(x: number, y: number): void;
+  /** A finger went down on no button, stick or gesture zone: a press (the action mini-games act on it). */
+  pushPress(x: number, y: number): void;
+  /** That finger came up without much movement: a tap (menus, dialogue, the word games pick on it). */
+  pushRelease(x: number, y: number): void;
 }
 
 interface PointerTrack {
@@ -112,6 +115,7 @@ export class PointerDevice {
       return;
     }
     this.pointers.set(e.pointerId, { kind: 'tap', startX: p.x, startY: p.y, x: p.x, y: p.y, startAt: at });
+    this.host.pushPress(p.x, p.y);
   }
 
   onPointerMove(e: PointerEvent): void {
@@ -161,11 +165,11 @@ export class PointerDevice {
       const at = e.timeStamp / 1000;
       if (Math.hypot(t.x - t.startX, t.y - t.startY) <= INPUT.TAP_SLOP) {
         // A plain tap: still a tap (dialogue, menus), and maybe the first of a double tap.
-        this.host.pushTap(t.x, t.y);
+        this.host.pushRelease(t.x, t.y);
         this.lastTap = at - t.startAt <= INPUT.TAP_MAX_TIME ? { x: t.x, y: t.y, at } : null;
       }
     } else if (!cancelled && Math.hypot(t.x - t.startX, t.y - t.startY) <= INPUT.TAP_SLOP) {
-      this.host.pushTap(t.x, t.y);
+      this.host.pushRelease(t.x, t.y);
     }
   }
 

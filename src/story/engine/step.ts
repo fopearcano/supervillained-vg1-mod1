@@ -14,6 +14,11 @@ export interface Step {
   stop?(ctx: StoryScene): void;
   /** Called when the step resumes after an interruption (see StoryScene.interrupt). */
   resume?(ctx: StoryScene): void;
+  /**
+   * The screen changed size while the step runs (the phone turned: OPTIONS > LANDSCAPE), maybe
+   * under the pause, where the step is not updated: a mini-game lays its board out again.
+   */
+  resize?(w: number, h: number, ctx: StoryScene): void;
   /** Automated playtests: play this step through the inputs (see story/pilot/autopilot.ts). */
   pilot?(dt: number, ctx: StoryScene, p: Autopilot): void;
   /**
@@ -46,6 +51,9 @@ export class ResumeStep implements Step {
   }
   stop(ctx: StoryScene): void {
     this.inner.stop?.(ctx);
+  }
+  resize(w: number, h: number, ctx: StoryScene): void {
+    this.inner.resize?.(w, h, ctx);
   }
   pilot(dt: number, ctx: StoryScene, p: Autopilot): void {
     this.inner.pilot?.(dt, ctx, p);

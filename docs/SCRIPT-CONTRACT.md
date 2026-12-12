@@ -331,7 +331,7 @@ Scripts reach it through `__sv.scene()` or `__sv.flow.current`.
 | 15 decoded zones in each art bank | smoke:271, 294; envshots:81 | public/environment-ink/manifest.json; public/environment-ink-vibrant/manifest.json |
 | `AUDIO.MUSIC_FILE_VOLUME` 0.55 (the music bus reads above 0.5 at 100 %) | smoke:216, 226 | config.ts:591 |
 | Green Zone teleport targets (71.5, 71.5), (58.9, 57.5), (51.1, 48.6), (27.5, 29.5), (53.5, 51.5), (38.5, 58.5), (20.5, 22.5) and 2.3's sparring spot (8.5, 10.5) | smoke:532-651; captures:272, 275; screens:344, 429, 719, 727 | levels/level1.ts (the park map); story/maps.ts:465 (road) |
-| the playtest report's columns: `restarts`, `caught`, `nerveBroken`, `ran`, `miniRetries`, `minis` | playtest:107-118 | storyScene.ts:80 |
+| the playtest report's columns: `restarts`, `caught`, `nerveBroken`, `ran`, `minis` | playtest:107-118 | storyScene.ts:80 |
 
 ## 16. Names the scripts add to the page
 

@@ -84,7 +84,7 @@ export class StoryScene implements Scene {
    * Playtest counters: how often the player had to start a walk or mini-game again, and the
    * seconds spent playing (in walks, in mini-games: the action time, lines and cards apart).
    */
-  readonly metrics = { restarts: 0, caught: 0, nerveBroken: 0, ran: 0, miniRetries: 0, minis: [] as string[], choices: [] as string[], walkTime: 0, miniTime: 0 };
+  readonly metrics = { restarts: 0, caught: 0, nerveBroken: 0, ran: 0, minis: [] as string[], choices: [] as string[], walkTime: 0, miniTime: 0 };
   /** What the joystick and the buttons do now, and what the step wanted (kept through a pause). */
   private readonly controlModes = new StoryControls(this);
   /** Flash, visor, fog, bleach, shake: built last, so its bleach filter is made when it was. */
@@ -158,6 +158,8 @@ export class StoryScene implements Scene {
     const touch = storyTouchLayout(w, h);
     this.controls.setLayout(touch.buttons, touch.view);
     this.notices.layout(w, h);
+    // A running mini-game's board, laid out again at once (it is not updated under the pause).
+    this.current?.resize?.(w, h, this);
   }
 
   // ------------------------------------------------------------------ steps (engine/runner)
