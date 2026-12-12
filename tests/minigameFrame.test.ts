@@ -248,6 +248,7 @@ describe('the end banner', () => {
       [216, 400],
       [430, 200],
       [341, 211],
+      [320, 198],
       [523, 235],
     ] as const) {
       const r = bannerRect(w, h, bannerTextWidth(w), 20);

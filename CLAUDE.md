@@ -364,7 +364,7 @@ server, which reloads the page on every change and breaks the run.
   items). Ground decals live in the map renderer / decal layer.
 - No new runtime dependencies without a note in `DECISIONS.md`. No CDN resources (offline).
 - Sideways (OPTIONS > LANDSCAPE): every screen and HUD must fit a view wider than tall (about
-  430 x 200 to 523 x 235 logical, 341 x 211 on a 4:3 tablet). A layout's sideways arrangement is a
+  430 x 200 to 523 x 235 logical, 341 x 211 on a 4:3 tablet, 320 x 198 on a 16:10 one). A layout's sideways arrangement is a
   branch on `isLandscape(w, h)`; the upright layout stays as it is (the pixel locks are upright).
   Menus pass their real room to `Menu.layout` (they go in columns when it is short). Check with
   `SV_LANDSCAPE=1 npm run screens`.

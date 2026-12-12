@@ -82,19 +82,31 @@ then (`DECISIONS.md`, "The mini-games finished"). The ids in brackets are the mi
 10. **Is a game's objective cleared when it ends?** (W11). Today it is not: the HUD keeps it until
     the next step sets one (`MiniGameStep.stop` does not touch it).
 11. **What the reviews left as it is:**
+    - At SQUIRE a hand tapping steadily at about three quarters of the beat can win the parade
+      (gaps of 0.55-0.7 s win about 4 games in 100, 0.6-0.66 s about 9), and so can one tapping
+      every beat and a half (1.22-1.27 s, about 7 in 100); at KNIGHT the first wins about 1 game in
+      10,000, CRUSADER and the rowing nothing. Both come from SQUIRE's window being wider than a
+      quarter beat: closing them means a narrower SQUIRE window or NEED 9 (`DECISIONS.md`, the
+      beat games).
     - `?story=7.7&as=bagnaskiz` shows two `bagnaskizEmperor` figures on the bridge: the dog at the
       ropes and Mourtzouphlos.
     - On tall upright phones (taller than about 455 px) the ladders' stones start higher: up to
-      about 2 s to reach him; on any upright screen, on the lowest rungs before the wall scrolls
-      (0 to 3 at 216 x 400), up to 0.4 s more.
+      about 2 s to reach him. On the lowest rungs, before the wall scrolls, higher still: 3.4
+      rungs (0.4 s) over `FALL_FROM` at 216 x 400, 7 (0.8 s) at 216 x 480, 14.4 (1.7 s) at
+      270 x 643.
     - The bridge's last man over plays `coin`, and the frame's win `star`, in the same step.
     - The rumour's won banner stands under its paper (`RumourGame.bannerTop`); where a short
       upright screen has no room under it, it goes back across the middle, over the paper.
-    - The smallest upright view is 180 x 291 (`computeViewport`, when twice the width passes
-      `DISPLAY.MAX_WIDTH`), not 192 wide. The beat games fit it (tested at 180 x 291 and
-      187 x 302); there the boat's keyboard caption (SPACE, SLOWLY, TO ROW) wraps to two lines,
-      the flying bridge's < HAUL overflows its zone and its tower fails the test that keeps it
-      under a first notice (those tests stop at 192 x 310).
+    - Views under 192 px wide upright: `computeViewport` gives 180 to 191 at `MAX_ASPECT` (a
+      usable width of 542 to 575 device px, where half passes `DISPLAY.MAX_WIDTH` and it takes a
+      third), and 135 to 191 for a window 437 to 617 px tall at a pixel ratio of 1. The beat
+      games fit 180 x 291 and 187 x 302 (tested); there the boat's keyboard caption (SPACE,
+      SLOWLY, TO ROW) wraps to two lines, the flying bridge's < HAUL overflows its zone and its
+      tower fails the test that keeps it under a first notice (those tests stop at 192 x 310).
+    - Sideways the mini-games are tested down to 320 x 198 (a 16:10 tablet). A short side of 542
+      to 575 device px would give 180 to 191 px tall (333 x 187, say): there the flying bridge's
+      tower and the ladders' tap zones fail their checks, and the rumour's pieces end off the
+      screen.
     - On the shortest phones a notice left from the step before can print over a beat game's
       board title for its last second.
 

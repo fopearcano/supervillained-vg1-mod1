@@ -26,13 +26,17 @@ export interface RhythmOptions extends RhythmLevel {
   lost: string;
 }
 
-/** A press too early (it loses the beat it is nearest), and one after a beat already judged (it costs nothing). */
+/**
+ * A beat's first press too early (it loses that beat), a press after a beat already judged that
+ * costs nothing, and one press too many for a beat (it loses the next): systems/story/rhythm.ts.
+ */
 export const RHYTHM_EARLY = 'TOO EARLY';
 export const RHYTHM_LATE = 'TOO LATE';
+export const RHYTHM_EXTRA = 'ONE PRESS A BEAT';
 
 /** Every status line a beat game can show (tests/rhythm.test.ts: each fits on one line). */
 export function rhythmStatuses(o: RhythmOptions): string[] {
-  return [o.hit ?? 'ON THE BEAT!', o.miss ?? 'OFF BEAT', RHYTHM_EARLY, RHYTHM_LATE];
+  return [o.hit ?? 'ON THE BEAT!', o.miss ?? 'OFF BEAT', RHYTHM_EARLY, RHYTHM_LATE, RHYTHM_EXTRA];
 }
 
 export class RhythmGame extends MiniGame {
@@ -116,6 +120,10 @@ export class RhythmGame extends MiniGame {
       case 'early':
         audio.play('empty');
         this.feedback(RHYTHM_EARLY, R.FEEDBACK);
+        return;
+      case 'extra':
+        audio.play('empty');
+        this.feedback(RHYTHM_EXTRA, R.FEEDBACK);
         return;
       case 'late':
         this.feedback(RHYTHM_LATE, R.FEEDBACK_SHORT);

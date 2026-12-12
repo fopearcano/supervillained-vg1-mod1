@@ -34,8 +34,10 @@ export interface LetterRow {
  * the buttons. Upright the paper takes the letter as it stands, or the answer from Rome in its
  * place, with the buttons in a column under it (wordsLayout.ts letterUpright); sideways the letter
  * stays on its paper on the left, and the buttons, or the answer on a paper of its own over its
- * two buttons, go in the right-hand column (sideways.ts letterSideways). Laid out by `build`
- * (when the letter or the phase changes, or the screen turns), painted by `draw`.
+ * two buttons, go in the right-hand column (sideways.ts letterSideways), or, where the answer and
+ * its buttons would run off a short screen (a 16:10 tablet, 320 x 198), across the table in the
+ * letter's place, as upright. Laid out by `build` (when the letter or the phase changes, or the
+ * screen turns), painted by `draw`.
  */
 export class LetterView extends Container {
   private readonly g = new Graphics();
@@ -63,8 +65,9 @@ export class LetterView extends Container {
     this.h = h;
     this.side = isLandscape(w, h) ? letterSideways(w, h) : null;
     this.text.setStyle({ maxWidth: this.side ? this.side.textW : w - 32 });
-    // Sideways the answer stands in the column, on its own paper: closer lines keep its buttons on the short screen.
-    this.answer.setStyle(this.side ? { maxWidth: this.side.col.w - ANSWER_PAD * 2, lineGap: 2 } : { maxWidth: w - 32, lineGap: 4 });
+    // Sideways the answer is set to its width by `build` (in the column, or across a short screen),
+    // in closer lines that keep its buttons on the screen.
+    if (!this.side) this.answer.setStyle({ maxWidth: w - 32, lineGap: 4 });
   }
 
   /**
@@ -94,24 +97,46 @@ export class LetterView extends Container {
     this.answer.position.set(L.textX, L.textY);
   }
 
-  /** Sideways: the buttons down the right-hand column, under the answer once it came. */
+  /**
+   * Sideways: the buttons down the right-hand column; once the answer came, the answer on a paper
+   * of its own there over its buttons, or across the table in the letter's place where the last
+   * button would end off the screen (the answer is set to each width here: `build` runs only when
+   * the phase changes or the screen turns).
+   */
   private buildSideways(s: LetterSideways, rows: readonly LetterRow[], answered: boolean): void {
     const col = s.col;
     this.text.visible = true;
     this.text.position.set(s.textX, s.textY);
     this.papers = [s.paper];
-    let y = col.y;
     if (answered) {
-      const paper = { x: col.x, y, w: col.w, h: this.answer.textHeight + ANSWER_PAD * 2 };
-      this.papers.push(paper);
-      this.answer.position.set(col.x + ANSWER_PAD, y + ANSWER_PAD);
-      y += paper.h + 8;
+      this.answer.setStyle({ maxWidth: col.w - ANSWER_PAD * 2, lineGap: 2 });
+      if (this.placeAnswer(rows, col.x, col.y, col.w)) return;
+      this.list.clear();
+      this.text.visible = false;
+      this.papers = [];
+      this.answer.setStyle({ maxWidth: this.w - 16 - ANSWER_PAD * 2, lineGap: 2 });
+      this.placeAnswer(rows, 8, col.y, this.w - 16);
+      return;
     }
+    let y = col.y;
     rows.forEach((r, k) => {
-      if (!answered && k === rows.length - 1) y += 6;
+      if (k === rows.length - 1) y += 6;
       this.list.add(r.id, r.label, col.x, y, col.w, r.color, true);
       y += this.list.buttons[this.list.buttons.length - 1]!.h + 4;
     });
+  }
+
+  /** The answer on a paper `w` wide at x, y, its buttons 8 px under it: whether the last ends 4 px above the bottom or higher. */
+  private placeAnswer(rows: readonly LetterRow[], x: number, y: number, w: number): boolean {
+    const paper = { x, y, w, h: this.answer.textHeight + ANSWER_PAD * 2 };
+    this.papers.push(paper);
+    this.answer.position.set(x + ANSWER_PAD, y + ANSWER_PAD);
+    let by = y + paper.h + 8;
+    for (const r of rows) {
+      this.list.add(r.id, r.label, x, by, w, r.color, true);
+      by += this.list.buttons[this.list.buttons.length - 1]!.h + 4;
+    }
+    return by - 4 <= this.h - 4;
   }
 
   /** Paints the table, the papers, the buttons and the keyboard's highlight (texts and places come from `build`). */
@@ -197,22 +222,40 @@ export class RumourView extends Container {
    * side in reading order (a row as tall as its taller piece).
    */
   private placeSideways(s: RumourSideways, pieces: ReadonlyArray<{ id: string; label: string }>): void {
+    this.paper = { x: 8, y: s.paperTop, w: this.w - 16, h: this.body.textHeight + s.pad * 2 };
+    this.body.position.set(16, s.paperTop + s.pad);
+    this.head.position.set(Math.round(this.w / 2), s.headY);
+    this.wrongLine.position.set(Math.round(this.w / 2), s.headY);
+    // A piece alone that would end off the screen in its column takes the whole width, in one
+    // line: the last piece, under the five notes, on a 16:10 tablet (320 x 198), where its label
+    // wraps to two in a column. Never a piece that more can join (the first, or one the player
+    // keeps up with): it would jump to a column under the finger when the next arrives.
+    if (!this.placePieces(s, pieces, s.cols) && pieces.length === 1) {
+      this.list.clear();
+      this.placePieces(s, pieces, [{ x: 8, w: this.w - 16 }]);
+    }
+  }
+
+  /** The pieces in `cols`, in reading order, under the paper; whether the last ends on the screen. */
+  private placePieces(
+    s: RumourSideways,
+    pieces: ReadonlyArray<{ id: string; label: string }>,
+    cols: ReadonlyArray<{ x: number; w: number }>,
+  ): boolean {
     const made = pieces.map((p, k) => {
-      const c = s.cols[k % s.cols.length]!;
+      const c = cols[k % cols.length]!;
       this.list.add(p.id, p.label, c.x, 0, c.w);
       return this.list.buttons[this.list.buttons.length - 1]!;
     });
-    this.paper = { x: 8, y: s.paperTop, w: this.w - 16, h: this.body.textHeight + s.pad * 2 };
     const rows = gridRows(
       made.map((b) => b.h),
-      s.cols.length,
+      cols.length,
       s.paperTop + this.body.textHeight + s.pad * 2 + s.gap + 2,
       s.gap,
     );
     made.forEach((b, k) => this.list.place(b, rows[k]!.y, rows[k]!.h));
-    this.body.position.set(16, s.paperTop + s.pad);
-    this.head.position.set(Math.round(this.w / 2), s.headY);
-    this.wrongLine.position.set(Math.round(this.w / 2), s.headY);
+    const last = made[made.length - 1];
+    return !last || last.y + last.h <= this.h - 4;
   }
 
   /** Paints the board, the paper, the pieces and the keyboard's highlight; `wrong`: the piece picked out of turn, blinking red. */

@@ -660,6 +660,7 @@
    "START_DELAY": 2.6,
    "COUNT_IN": 2,
    "END_HOLD": 0.8,
+   "BOUNCE": 0.1,
    "FEEDBACK": 0.6,
    "FEEDBACK_SHORT": 0.4,
    "BANNER": {

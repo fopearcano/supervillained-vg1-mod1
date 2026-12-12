@@ -103,12 +103,13 @@ vi.mock('../src/core/render/text/pixelText', () => {
   };
 });
 
-/** The sideways views: the default capture, a Pixel 7, the widest phone, a 4:3 tablet. */
+/** The sideways views: the default capture, a Pixel 7, the widest phone, a 4:3 tablet, a 16:10 one (the smallest tablet). */
 const SIZES: Array<[number, number]> = [
   [430, 200],
   [480, 216],
   [523, 235],
   [341, 211],
+  [320, 198],
 ];
 
 /** The farthest a beat game's cue goes past the hit frame unjudged: its widest window (SQUIRE) at CUE_SPEED. */
@@ -348,14 +349,29 @@ describe('mini-games sideways: the word games fit the short screen', () => {
       tap(game, ctx, input, 'send');
       expect(peek(game).buttons.map((b) => b.id)).toEqual(['again', 'accept']);
       expectFit(game, w, h, 'answer');
-      // The answer on a paper of its own in the column, over its buttons; the letter stays on the left.
-      const [letter, answer] = peek(game).view.papers;
-      expect(letter).toEqual(letterSideways(w, h).paper);
-      expect(inside(answer!, w, h)).toBe(true);
-      expect(answer!.x).toBe(col.x);
-      expect(answer!.h).toBe(peek(game).view.answer.textHeight + 8);
-      for (const b of peek(game).buttons) expect(b.y).toBeGreaterThan(answer!.y + answer!.h);
+      // The answer on a paper of its own in the column, over its buttons, the letter staying on the
+      // left; on the smallest tablet, where they would run off the screen, across the table in the
+      // letter's place (its text hidden), as upright.
+      const papers = peek(game).view.papers;
+      const across = w === 320;
+      expect(papers).toHaveLength(across ? 1 : 2);
+      const answer = papers[papers.length - 1]!;
+      expect(inside(answer, w, h)).toBe(true);
+      expect(answer.h).toBe(peek(game).view.answer.textHeight + 8);
+      for (const b of peek(game).buttons) expect(b.y).toBeGreaterThan(answer.y + answer.h);
+      if (across) {
+        expect([answer.x, answer.w]).toEqual([8, w - 16]);
+        expect(peek(game).view.text.visible).toBe(false);
+      } else {
+        expect(papers[0]).toEqual(letterSideways(w, h).paper);
+        expect(answer.x).toBe(col.x);
+        expect(peek(game).view.text.visible).toBe(true);
+      }
+      // WRITE IT AGAIN: the letter back on its paper, the buttons in the column.
+      tap(game, ctx, input, 'again');
+      expect(peek(game).view.papers).toEqual([letterSideways(w, h).paper]);
       expect(peek(game).view.text.visible).toBe(true);
+      for (const b of peek(game).buttons) expect(b.x).toBeGreaterThanOrEqual(col.x);
     });
 
     for (const touch of [false, true]) {
@@ -379,6 +395,48 @@ describe('mini-games sideways: the word games fit the short screen', () => {
         }
       });
     }
+
+    it(`the rumour at ${w} x ${h}: a piece waiting alone keeps its place when the next arrives (the player keeping up)`, () => {
+      const { ctx, input } = scene();
+      const game = new RumourGame();
+      game.touch = true;
+      begin(game, ctx, w, h);
+      const col = rumourSideways(w, h).cols[0]!;
+      const arrived = new Set<string>();
+      let placed = 0;
+      let lone = 0;
+      const rects = () => new Map(peek(game).buttons.map((b) => [b.id, { x: b.x, y: b.y, w: b.w, h: b.h }]));
+      for (let k = 0; k < Math.ceil((12 * STORY.RUMOUR.ARRIVE_EVERY) / DT) && placed < 6; k++) {
+        const next = peek(game).buttons.find((b) => b.id === String(placed));
+        if (next) {
+          tap(game, ctx, input, next.id);
+          placed++;
+        } else {
+          const before = rects();
+          step(game, ctx);
+          const after = rects();
+          // An arrival moves none of the pieces already waiting: each keeps its place and width (its
+          // row may grow to a taller newcomer), so a tap on it as it was drawn still finds it.
+          if (after.size > before.size) {
+            for (const [id, r] of before) {
+              const now = after.get(id)!;
+              expect([now.x, now.y, now.w], `${id} as ${after.size} wait`).toEqual([r.x, r.y, r.w]);
+              expect(now.h).toBeGreaterThanOrEqual(r.h);
+            }
+          }
+        }
+        const bs = peek(game).buttons;
+        for (const b of bs) arrived.add(b.id);
+        expectFit(game, w, h, `${placed} placed, ${bs.length} waiting`);
+        // Alone with more to come: in its column, where the next will find it.
+        if (bs.length === 1 && arrived.size < 6) {
+          lone++;
+          expect([bs[0]!.x, bs[0]!.w]).toEqual([col.x, col.w]);
+        }
+      }
+      expect(placed).toBe(6);
+      expect(lone).toBeGreaterThan(0);
+    });
   }
 
   it('a turned screen lays the buttons out again, and back as they were upright', () => {

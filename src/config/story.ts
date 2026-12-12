@@ -90,12 +90,13 @@ export const STORY = {
   /**
    * The beat games (4.1 the parade, 4.3 the rowing: story/minigames/rhythm.ts, their rules in
    * systems/story/rhythm.ts). A press within WINDOW s of a beat (times OPTIONS > DIFFICULTY's
-   * RHYTHM_WINDOW) strikes it; a press out of every window loses the beat it is nearest, unless that
-   * beat is already struck or lost (then it costs nothing), so mashing loses beats.
-   *  - The early zone of a beat, half a beat less the window, must stay longer than two thirds of
-   *    a quarter-second (0.167 s), so a mash at four presses a second loses at least two beats in
-   *    three: at SQUIRE (0.18 x 1.36 = 0.245 s) a 72-BPM beat's is 0.417 - 0.245 = 0.172 s (at the
-   *    old x 1.4, 0.252 s, it was 0.165 s: one in three, 8 of 12 struck, a win).
+   * RHYTHM_WINDOW) strikes it. One press a beat: a beat's first press decides it (struck, or lost
+   * before its window); any other press for it loses the next beat, save a bounce (within BOUNCE s
+   * of the first press: a finger or a key that comes down twice) and a correction (in the window of
+   * a beat lost to an early press); a press after a beat gone by unpressed costs nothing more. So
+   * mashing loses beats at any rate (DECISIONS.md, the beat games: the rates measured).
+   *  - SQUIRE's window, 0.18 x 1.36 = 0.245 s, was narrowed from x 1.4 for the rule before this one
+   *    (a beat's early zone, half a beat less the window, had to stay over 0.167 s); it stays.
    *  - The cues come CUE_SPEED px/s down a track at most TRACK px long (shorter where the screen
    *    is: ui/minigames/sideways.ts, rhythmUpright and rhythmSideways), 168 / 70 = 2.4 s of lead.
    *  - START_DELAY, from the start to beat 0, is 2.6 s, whichever way the phone is held: more than
@@ -103,7 +104,7 @@ export const STORY = {
    *    COUNT_IN beats of the slower game (2 x 60 / 64 = 1.875 s: both count-in clicks sound).
    *  - END_HOLD: the game ends that long after the last beat (longer than any window: the last
    *    beat is judged first). FEEDBACK: seconds a beat's line shows (struck, missed, lost to an
-   *    early press); FEEDBACK_SHORT: TOO LATE (it costs nothing).
+   *    early press or to one press too many); FEEDBACK_SHORT: TOO LATE (it costs nothing).
    *  - BANNER: each beat struck raises a banner beside the track, falling FALL px/s, stopped above
    *    the box (the track sideways) and faded out over LIFE s.
    */
@@ -114,6 +115,7 @@ export const STORY = {
     START_DELAY: 2.6,
     COUNT_IN: 2,
     END_HOLD: 0.8,
+    BOUNCE: 0.1,
     FEEDBACK: 0.6,
     FEEDBACK_SHORT: 0.4,
     BANNER: { LIFE: 1, FALL: 20 },

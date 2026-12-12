@@ -138,6 +138,7 @@ describe('the ladders by touch and by keys', () => {
     [216, 400],
     [430, 200],
     [341, 211],
+    [320, 198],
   ] as const) {
     it(`a press in the middle climbs, on either side it changes ladder, at ${w} x ${h}`, () => {
       const { ctx, input } = scene();

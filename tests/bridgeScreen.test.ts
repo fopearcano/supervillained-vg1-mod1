@@ -21,6 +21,7 @@ const SIDEWAYS: Array<[number, number]> = [
   [480, 216],
   [523, 235],
   [341, 211],
+  [320, 198],
 ];
 /** The first notice under the HUD upright, two lines long, and the 4 px under it (NoticeStack). */
 const FIRST_NOTICE_BOTTOM = UPRIGHT_NOTICE_TOP + 2 * 8 + 2 + 4;
@@ -114,7 +115,7 @@ describe("Mourtzouphlos's shout", () => {
 
 describe("the flying bridge's bar", () => {
   it('says where to tap, or names the keys, and every label fits its zone, the smallest views included', () => {
-    // 192 x 310 is the narrowest upright view, 341 x 211 the narrowest sideways (a 4:3 tablet).
+    // 192 x 310 is the narrowest upright phone view (DISPLAY.MIN_WIDTH), 320 x 198 the smallest sideways (a 16:10 tablet).
     for (const [w, h] of [...UPRIGHT, ...SIDEWAYS]) {
       const L = bridgeLayout(w, h);
       for (const hold of [false, true]) {

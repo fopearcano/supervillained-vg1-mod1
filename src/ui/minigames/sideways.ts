@@ -310,7 +310,9 @@ export function bridgeSideways(w: number, h: number): BridgeLayout {
     cx: Math.round(w / 2),
     deckY,
     mastTopY,
-    lowY: mastTopY - 8,
+    // The swell lifts the end at least 16 px from the trough to the openings, on the shortest
+    // screen too (a 16:10 tablet, 198 px: there the end starts a pixel lower than the mast top less 8).
+    lowY: Math.max(mastTopY - 8, openY + 6 + 16),
     ...bridgeBar(w, h),
   };
 }
@@ -380,7 +382,9 @@ export function boatSideways(w: number, h: number): BoatSideways {
   const by = panel.y + 32;
   const seaY = Math.round(SIDEWAYS_TOP + (panel.y - SIDEWAYS_TOP) * 0.62);
   return {
-    scene: boatScene(w, seaY, Math.max(SIDEWAYS_TOP + 8, seaY - 64), 64),
+    // The transport's hull 64 px in from the right, 60 on a 16:10 tablet (320 px): the skiff still
+    // crosses more than half the screen to it.
+    scene: boatScene(w, seaY, Math.max(SIDEWAYS_TOP + 8, seaY - 64), Math.min(64, w - 260)),
     panel,
     captionY: panel.y + 9,
     labelY: panel.y + 18,
@@ -434,8 +438,8 @@ const LETTER_SPLIT_MIN = 152;
 export function letterSideways(w: number, h: number): LetterSideways {
   const top = SIDEWAYS_TOP;
   // The paper holds the longest word of the letter (17 glyphs, 136 px: 'MISUNDERSTANDING.')
-  // on a line of its own: 152 px wide at least, its margins narrowed under 8 px when it is that
-  // narrow (a 4:3 tablet, 341 px).
+  // on a line of its own: the split 152 px at least (the paper 140), its margins narrowed under
+  // 8 px when it is that narrow (a 4:3 tablet, 341 px; a 16:10 one, 320).
   const split = Math.max(Math.round(w * 0.42), LETTER_SPLIT_MIN);
   const paper = { x: 8, y: top, w: split - 12, h: h - top - 8 };
   const m = Math.min(8, Math.floor((paper.w - LETTER_WORD_MAX * 8) / 2));

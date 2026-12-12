@@ -23,6 +23,7 @@ const SIDEWAYS: Array<[number, number]> = [
   [480, 216],
   [523, 235],
   [341, 211],
+  [320, 198],
 ];
 
 /** Lines of `text` wrapped at `maxChars` letters, as the pixel font does (ui core/render/text/pixelText.ts layoutLines: runs of spaces collapse). */

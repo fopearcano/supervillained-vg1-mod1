@@ -118,6 +118,38 @@ function play(cfg: RhythmConfig, times: readonly number[]): { s: RhythmState; ev
 
 const kinds = (ev: RhythmEvent[], kind: RhythmEvent['kind']) => ev.filter((e) => e.kind === kind).map((e) => e.beat);
 
+/**
+ * `play`'s hits, stepping from one press's frame to the next (the rules read only the time gone
+ * by, so a long step judges what the steps between would have): quick enough to sweep every rate.
+ */
+function playFast(cfg: RhythmConfig, times: readonly number[]): number {
+  const s = newRhythm(cfg);
+  let frame = 0;
+  for (const t of times) {
+    const f = Math.max(1, Math.ceil((t + cfg.startDelay) / DT - 1e-9));
+    if (f <= frame) continue;
+    stepRhythm(s, cfg, true, (f - frame) * DT);
+    frame = f;
+    if (s.ended) return s.hits;
+  }
+  stepRhythm(s, cfg, false, 60);
+  return s.hits;
+}
+
+/** Presses every `rate` s, the first `phase` s into the game, to its end. */
+function steadyPresses(cfg: RhythmConfig, rate: number, phase: number): number[] {
+  const times: number[] = [];
+  for (let t = -cfg.startDelay + phase; t < beatAt(cfg, cfg.beats) + 1; t += rate) times.push(t);
+  return times;
+}
+
+/** Presses with gaps drawn from `lo` to `hi` s, from a random start, to the game's end. */
+function unevenPresses(cfg: RhythmConfig, lo: number, hi: number, rng: Rng): number[] {
+  const times: number[] = [];
+  for (let t = -cfg.startDelay + rng.next() * hi; t < beatAt(cfg, cfg.beats) + 1; t += lo + rng.next() * (hi - lo)) times.push(t);
+  return times;
+}
+
 describe('the beat games: the rules (systems/story/rhythm.ts)', () => {
   const cfg = cfgFor(PARADE_RHYTHM);
   const T = beatInterval(cfg);
@@ -132,22 +164,28 @@ describe('the beat games: the rules (systems/story/rhythm.ts)', () => {
     }
   });
 
-  it('a press before the window loses the beat it is nearest, and that beat only', () => {
+  it('a press before the window loses the beat it is nearest, and that beat only; a correction in its window is free', () => {
     const s = newRhythm(cfg);
     let ev = pressAt(s, cfg, beatAt(cfg, 3) - cfg.window * 1.01);
     expect(kinds(ev, 'early')).toEqual([3]);
     expect(s.marks[3]).toBe('miss');
     expect(s.hits).toBe(0);
-    // On the beat now: that beat is lost already, and the press costs nothing more.
+    // On the beat now (a correction): that beat is lost already, and the press costs nothing more.
     ev = pressAt(s, cfg, beatAt(cfg, 3));
     expect(ev.filter((e) => e.kind !== 'click')).toEqual([]);
     // The next beat is untouched.
     expect(s.marks[4]).toBe(null);
     ev = pressAt(s, cfg, beatAt(cfg, 4));
     expect(kinds(ev, 'hit')).toEqual([4]);
+    // Early, then past the window: not a correction but one press too many, so the next beat goes.
+    const t = newRhythm(cfg);
+    pressAt(t, cfg, beatAt(cfg, 3) - cfg.window * 1.01);
+    ev = pressAt(t, cfg, beatAt(cfg, 3) + cfg.window * 1.2);
+    expect(kinds(ev, 'extra')).toEqual([4]);
+    expect(t.marks[4]).toBe('miss');
   });
 
-  it('a press after a beat already gone by is TOO LATE and costs nothing', () => {
+  it('a press after a beat already gone by is TOO LATE and costs nothing; a second one there is one too many', () => {
     const s = newRhythm(cfg);
     const ev = pressAt(s, cfg, beatAt(cfg, 2) + 0.3);
     expect(kinds(ev, 'miss')).toEqual([0, 1, 2]);
@@ -155,27 +193,68 @@ describe('the beat games: the rules (systems/story/rhythm.ts)', () => {
     expect(kinds(ev, 'early')).toEqual([]);
     expect(s.marks[3]).toBe(null);
     expect(kinds(pressAt(s, cfg, beatAt(cfg, 3)), 'hit')).toEqual([3]);
+    // A late player pays once a beat: every press 0.25 s late, nothing but TOO LATE.
+    const late = play(cfg, Array.from({ length: cfg.beats }, (_, k) => beatAt(cfg, k) + 0.25));
+    expect(late.s.hits).toBe(0);
+    expect(kinds(late.events, 'late')).toEqual(Array.from({ length: cfg.beats }, (_, k) => k));
+    expect(kinds(late.events, 'extra')).toEqual([]);
+    // The same press twice, past the bounce: the second loses the next beat.
+    const t = newRhythm(cfg);
+    pressAt(t, cfg, beatAt(cfg, 2) + 0.25);
+    expect(kinds(pressAt(t, cfg, beatAt(cfg, 2) + 0.25 + STORY.RHYTHM.BOUNCE + 0.02), 'extra')).toEqual([3]);
   });
 
-  it('a second press on a beat struck: within its window unseen and free, after it early for the next beat, which it loses', () => {
+  it('one press a beat: a second press for a beat struck loses the next beat, in its window or after it, unless it is a bounce', () => {
+    const B = STORY.RHYTHM.BOUNCE;
     const s = newRhythm(cfg);
     pressAt(s, cfg, beatAt(cfg, 1));
-    expect(pressAt(s, cfg, beatAt(cfg, 1) + 0.05).filter((e) => e.kind !== 'click')).toEqual([]);
+    // A bounce (the same finger or key down again within BOUNCE s): unseen and free.
+    expect(pressAt(s, cfg, beatAt(cfg, 1) + B - 0.02).filter((e) => e.kind !== 'click')).toEqual([]);
     expect(s.marks[2]).toBe(null);
-    const ev = pressAt(s, cfg, beatAt(cfg, 1) + 0.3);
-    expect(kinds(ev, 'early')).toEqual([2]);
+    // Past the bounce, still in beat 1's window: one press too many, beat 2 is lost.
+    let ev = pressAt(s, cfg, beatAt(cfg, 1) + B + 0.02);
+    expect(B + 0.02).toBeLessThan(cfg.window);
+    expect(kinds(ev, 'extra')).toEqual([2]);
     expect(kinds(ev, 'late')).toEqual([]);
     expect(s.hits).toBe(1);
     expect(s.marks[2]).toBe('miss');
-    // Another press there: the next beat is judged already, so it is only late, and beat 3 is untouched.
+    // Another, past the window: beat 2 is judged already, so it is only late, and beat 3 is untouched.
     expect(kinds(pressAt(s, cfg, beatAt(cfg, 1) + 0.35), 'late')).toEqual([1]);
     expect(s.marks[3]).toBe(null);
-    // After the last beat struck there is no next beat: TOO LATE, nothing lost.
+    // Beat 2's own press costs nothing more (a late player of a beat lost pays once), and beat 3 strikes.
+    expect(pressAt(s, cfg, beatAt(cfg, 2)).filter((e) => e.kind !== 'click')).toEqual([]);
+    expect(kinds(pressAt(s, cfg, beatAt(cfg, 3)), 'hit')).toEqual([3]);
+    // Two presses straddling a beat, both inside the window (SQUIRE's is wider than a quarter beat):
+    // the first strikes it, the second loses the next.
+    const sq = cfgFor(PARADE_RHYTHM, 'squire');
+    const half = beatInterval(sq) / 4;
+    expect(half).toBeLessThan(sq.window);
+    const q = newRhythm(sq);
+    expect(kinds(pressAt(q, sq, beatAt(sq, 4) - half), 'hit')).toEqual([4]);
+    expect(kinds(pressAt(q, sq, beatAt(sq, 4) + half), 'extra')).toEqual([5]);
+    // After the last beat struck there is no next beat: nothing in its window, TOO LATE after it.
     const t = newRhythm(cfg);
     const last = cfg.beats - 1;
     pressAt(t, cfg, beatAt(cfg, last));
+    expect(pressAt(t, cfg, beatAt(cfg, last) + B + 0.02).filter((e) => e.kind !== 'click')).toEqual([]);
     expect(kinds(pressAt(t, cfg, beatAt(cfg, last) + 0.3), 'late')).toEqual([last]);
     expect(t.marks[last]).toBe('hit');
+  });
+
+  it('a press exactly half way between two beats belongs to the earlier, however the steps summed the time', () => {
+    // The parade's half beat is 25 frames: a press can land on it exactly.
+    expect((beatInterval(cfg) / 2 / DT) % 1).toBeCloseTo(0, 9);
+    for (const late of [false, true]) {
+      // Beat 2 struck (or gone by), then a press on the frame half way to beat 3, by steps of one frame.
+      const s = newRhythm(cfg);
+      if (!late) pressAt(s, cfg, beatAt(cfg, 2));
+      const mid = beatAt(cfg, 2) + beatInterval(cfg) / 2;
+      const ev = pressAt(s, cfg, mid);
+      expect(Math.abs(s.time - mid)).toBeLessThan(1e-9);
+      // Struck: one too many for beat 2 (it costs beat 3); gone by: late for beat 2, free.
+      expect(kinds(ev, late ? 'late' : 'extra'), `late ${late}`).toEqual(late ? [2] : [3]);
+      expect(kinds(ev, 'early')).toEqual([]);
+    }
   });
 
   it('a press in the count-in or after the last beat says and costs nothing', () => {
@@ -195,7 +274,7 @@ describe('the beat games: the rules (systems/story/rhythm.ts)', () => {
       const times: number[] = [];
       for (let t = -2; t < beatAt(cfg, cfg.beats); t += 0.05 + rng.next() * 0.6) times.push(t);
       const { s, events } = play(cfg, times);
-      const judged = events.filter((e) => e.kind === 'hit' || e.kind === 'miss' || e.kind === 'early').map((e) => e.beat);
+      const judged = events.filter((e) => e.kind === 'hit' || e.kind === 'miss' || e.kind === 'early' || e.kind === 'extra').map((e) => e.beat);
       expect([...judged].sort((a, b) => a - b)).toEqual(Array.from({ length: cfg.beats }, (_, k) => k));
       expect(s.marks.every((m) => m !== null)).toBe(true);
       expect(s.hits).toBe(kinds(events, 'hit').length);
@@ -245,17 +324,37 @@ describe('the beat games: the rules (systems/story/rhythm.ts)', () => {
     expect(STORY.RHYTHM.END_HOLD).toBeGreaterThan(STORY.RHYTHM.WINDOW * MAX_FACTOR);
   });
 
-  for (const [name, o] of LEVELS) {
-    it(`${name}: pressing all the time cannot win at any difficulty, one press a beat on time does`, () => {
+  /**
+   * The slowest steady rate, as a share of the beat, that the sweep below finds no win under at
+   * each difficulty (DECISIONS.md, the beat games: the first wins come at about 0.74, 0.83 and 0.96
+   * of the beat; they need a steady hand at a rhythm of its own, a little slower than the beat).
+   */
+  const STEADY_BOUND: Record<Difficulty, number> = { squire: 0.72, knight: 0.8, crusader: 0.93 };
+
+  it('playFast gives the hits of a game played at 60 steps a second', () => {
+    const rng = new Rng(4);
+    for (const [, o] of LEVELS) {
       for (const d of DIFFICULTIES) {
         const c = cfgFor(o, d);
-        for (const rate of [0.2, 0.25, 0.3]) {
-          // Every phase of the presses against the beats.
+        for (let run = 0; run < 40; run++) {
+          const times = unevenPresses(c, 0.1, 0.9, rng);
+          expect(playFast(c, times), `${d} ${run}`).toBe(play(c, times).s.hits);
+        }
+      }
+    }
+  });
+
+  for (const [name, o] of LEVELS) {
+    it(`${name}: no steady rate of pressing under STEADY_BOUND of the beat wins, from any start, at any difficulty; one press a beat on time does`, () => {
+      for (const d of DIFFICULTIES) {
+        const c = cfgFor(o, d);
+        const top = Math.floor(STEADY_BOUND[d] * beatInterval(c) * 1000);
+        // Every rate from 0.15 s up, in 1 ms steps, each from 60 starts across its gap.
+        for (let ms = 150; ms <= top; ms++) {
+          const rate = ms / 1000;
           for (let ph = 0; ph < 60; ph++) {
-            const times: number[] = [];
-            for (let t = -c.startDelay + (ph / 60) * rate; t < beatAt(c, c.beats) + 1; t += rate) times.push(t);
-            const { s } = play(c, times);
-            expect(s.hits, `${d}, every ${rate} s, phase ${ph}`).toBeLessThan(c.need);
+            const hits = playFast(c, steadyPresses(c, rate, (ph / 60) * rate));
+            if (hits >= c.need) expect(hits, `${d}, every ${rate} s, phase ${ph}`).toBeLessThan(c.need);
           }
         }
         const { s } = play(
@@ -267,42 +366,42 @@ describe('the beat games: the rules (systems/story/rhythm.ts)', () => {
       }
     });
 
-    it(`${name}: a mash at any rate, its gaps uneven as a hand's, never wins at any difficulty; one press a beat off by a hand's error still does`, () => {
-      const rng = new Rng(11);
+    it(`${name}: a mash with gaps as uneven as a hand's never wins at any difficulty, whatever the seed; a hand's error and its bounces still strike every beat`, () => {
       for (const d of DIFFICULTIES) {
         const c = cfgFor(o, d);
-        // From five presses a second to two and a half, each gap drawn anew, from every start.
-        for (const [lo, hi] of [
-          [0.18, 0.25],
-          [0.25, 0.31],
-          [0.27, 0.29],
-          [0.3, 0.4],
-          [0.18, 0.4],
-        ] as const) {
-          for (let run = 0; run < 150; run++) {
-            const times: number[] = [];
-            for (let t = -c.startDelay + rng.next() * hi; t < beatAt(c, c.beats) + 1; t += lo + rng.next() * (hi - lo)) times.push(t);
-            const { s } = play(c, times);
-            expect(s.hits, `${d}, gaps ${lo} to ${hi} s, run ${run}`).toBeLessThan(c.need);
-          }
-        }
-        // A steady rate near three presses a beat (the phase hardly drifts), from every start.
-        for (const rate of [0.27, 0.278, 0.28, 0.29, 0.4]) {
-          for (let ph = 0; ph < 60; ph++) {
-            const times: number[] = [];
-            for (let t = -c.startDelay + (ph / 60) * rate; t < beatAt(c, c.beats) + 1; t += rate) times.push(t);
-            expect(play(c, times).s.hits, `${d}, every ${rate} s, phase ${ph}`).toBeLessThan(c.need);
+        // From six presses a second to under two, each gap drawn anew, from a random start, on
+        // three seeds (100 seeds x 300 games found no win either: DECISIONS.md).
+        for (const seed of [1, 2, 3]) {
+          const rng = new Rng(seed);
+          for (const [lo, hi] of [
+            [0.15, 0.4],
+            [0.3, 0.5],
+            [0.4, 0.55],
+            [0.5, 0.6],
+            [0.15, 0.6],
+          ] as const) {
+            for (let run = 0; run < 200; run++) {
+              const hits = playFast(c, unevenPresses(c, lo, hi, rng));
+              if (hits >= c.need) expect(hits, `${d}, seed ${seed}, gaps ${lo} to ${hi} s, run ${run}`).toBeLessThan(c.need);
+            }
           }
         }
       }
-      // One press a beat, each off by up to 0.12 s either way (inside KNIGHT's window): every beat struck.
+      // One press a beat, each off by up to 0.12 s either way (inside KNIGHT's window), half of
+      // them with a bounce 0.02 to 0.08 s after (judged on the frames, at most BOUNCE after): every
+      // beat struck.
+      const rng = new Rng(11);
       const c = cfgFor(o, 'knight');
       for (let run = 0; run < 50; run++) {
-        const { s } = play(
-          c,
-          Array.from({ length: c.beats }, (_, k) => beatAt(c, k) + (rng.next() * 2 - 1) * 0.12),
-        );
+        const times: number[] = [];
+        for (let k = 0; k < c.beats; k++) {
+          const t = beatAt(c, k) + (rng.next() * 2 - 1) * 0.12;
+          times.push(t);
+          if (rng.next() < 0.5) times.push(t + 0.02 + rng.next() * 0.06);
+        }
+        const { s, events } = play(c, times);
         expect(s.hits).toBe(c.beats);
+        expect(kinds(events, 'extra')).toEqual([]);
       }
     });
   }
@@ -493,7 +592,7 @@ describe('the beat games: the game (story/minigames/rhythm.ts)', () => {
   });
 
   it('draws each banner, top-left, inside its zone: under the title, above the box upright and the track sideways, fading', () => {
-    for (const [w, h] of [[192, 310], [216, 400], [341, 211], [430, 200], [523, 235]] as const) {
+    for (const [w, h] of [[192, 310], [216, 400], [341, 211], [320, 198], [430, 200], [523, 235]] as const) {
       const { ctx, input } = scene();
       const g = new RhythmGame(PARADE_RHYTHM);
       g.layout(w, h);

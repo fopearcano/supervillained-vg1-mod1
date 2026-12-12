@@ -3353,37 +3353,63 @@ what the review found. What is left for the owner to decide is at the end of thi
     numbers, so the playtest, save and pixel baselines change (`npm run lock -- record`).
 - **The beat games** (4.1 the parade, 4.3 the rowing: `story/minigames/rhythm.ts`; the rules,
   pure, in `systems/story/rhythm.ts`; `tests/rhythm.test.ts`).
-  - **Mashing loses.** A press out of every window loses the beat it is nearest (TOO EARLY), if
-    that beat is in range and not yet judged. A press on a beat already judged costs nothing: TOO
-    LATE past its window, nothing inside it. A press more than half a beat before beat 0 (in the
-    count-in), or more than half a beat after the last beat, says nothing and costs nothing (half
-    a beat before beat 0 it is nearest beat 0, and loses it). Each step judges the beats that
-    went by first, then the press. It is the nearest beat, not the next unjudged one: that would
-    punish a late player twice. Pressing every 0.2, 0.25 or 0.3 s never reaches NEED, on both
-    games and at every difficulty (tested); one press per beat on time strikes 12 of 12.
-    The final review then found a mash close to the beat's rate (about two presses a beat, every
-    0.27 to 0.4 s) winning at SQUIRE about one game in four: its second press of a beat fell past
-    that beat's window, nearest it, and cost nothing. So a press past the window of a beat
-    **struck** is a second press for it and early for the next: it loses the next beat (TOO EARLY)
-    if that beat is still to come. Past the window of a beat **lost** it is only TOO LATE, so a
-    late player still pays once. A second press inside the window of a beat struck still costs
-    nothing. Tested on both games at every difficulty: a mash with gaps as uneven as a hand's
-    (0.18-0.25, 0.25-0.31, 0.27-0.29, 0.3-0.4 and 0.18-0.4 s, 150 games each) and steady rates
-    from 0.27 to 0.4 s over 60 phases never reach NEED; one press a beat off by up to 0.12 s still
-    strikes every beat at KNIGHT.
-  - **The window.** `STORY.RHYTHM.WINDOW` stays 0.18 s (KNIGHT, the game as tuned). For the mash
-    rule to hold, a beat's early zone (half a beat less the window) must stay longer than two
-    thirds of a quarter-second (0.167 s). At SQUIRE's ×1.4 (0.252 s) a 72-BPM beat's zone was
-    0.165 s, and a press every 0.25 s could keep 8 of 12: a win. So SQUIRE's `RHYTHM_WINDOW` goes
-    from 1.4 to 1.36 (0.245 s, a zone of 0.172 s); KNIGHT and CRUSADER keep their windows. The
-    beat group first narrowed `WINDOW` itself to 0.175 s, which moved KNIGHT and CRUSADER too: that
-    was reverted. The arithmetic is in the comment above `STORY.RHYTHM`. With the second-press
-    rule SQUIRE at ×1.4 was tried again: an uneven mash still won there, so ×1.36 stays.
-  - **Its limit, said plainly** (superseded 2026-12-12 by the second-press rule above): a press
-    rate close to the beat's (every 0.4 s at 72 BPM, about two presses a beat) could still win at
-    SQUIRE or KNIGHT for a good phase; only 0.2, 0.25 and 0.3 s were guarded. What still wins is
-    one press a beat near the beat: playing. The price of the rule: a nervous double tap whose
-    second tap comes more than the window after a beat struck (0.18 s at KNIGHT) loses the next.
+  - **One press a beat: mashing loses.** A press belongs to the beat it is nearest (a press more
+    than half a beat before beat 0, in the count-in, or more than half a beat after the last beat,
+    to none: it says and costs nothing). That beat's first press decides it: inside the window it
+    strikes it, before the window it loses it (TOO EARLY). A press after a beat gone by unpressed
+    is TOO LATE and costs nothing more: it is the nearest beat, not the next unjudged one, so a
+    late player pays once. Any other press for a beat already pressed is one too many: it loses
+    the next beat if that is still to come (ONE PRESS A BEAT, the `empty` sound; past the last
+    beat it is TOO LATE and free). Two presses are free all the same: a **bounce**, within
+    `STORY.RHYTHM.BOUNCE` (0.1 s) of the beat's first press (a finger or a key that comes down
+    twice), and a **correction**, inside the window of a beat whose first press came before it.
+    The beat lost to one press too many takes its own press free, so a mistake costs one beat,
+    not a chain of them. Each step judges the beats that went by first, then the press. Ties are
+    broken alike however the steps summed the time (the parade's half beat is 25 frames, BOUNCE
+    6): a press exactly half way belongs to the earlier beat, one exactly BOUNCE after the first
+    press is a bounce.
+  - **How the rule came.** Mashing first lost by the nearest-beat rule alone (a press out of every
+    window loses the beat it is nearest, a press on a beat already judged costs nothing); the
+    final review found a mash near two presses a beat winning at SQUIRE, and a first fix charged a
+    press past the window of a beat struck to the next beat. The review of that fix (2026-12-12)
+    found the mash still winning: SQUIRE's window (0.245 s) is wider than a quarter beat (0.208 s
+    at 72 BPM), so two presses straddling a beat both fell inside its window, the second free (a
+    press every 0.4167 s struck 12 of 12); a steady tap at about three quarters of the beat
+    (0.625 s: H.HH.HH.HH.H, exactly 8 of 12) won at every difficulty, KNIGHT included, with the
+    first rule as with the second; and a test passed by the luck of its seed. One press a beat
+    closes all three without touching the windows.
+  - **What it was measured against** (the real rule, each game played from every start):
+    - Steady rates in 1 ms steps, 60 starts each: the slowest rate under which none wins is 0.743
+      of the beat at SQUIRE (the parade's first win at 0.619 s, the rowing's at 0.702 s), 0.824 at
+      KNIGHT (0.687 s, 0.777 s) and 0.959 at CRUSADER (0.799 s, 0.901 s). Under the rules before,
+      the parade at SQUIRE won from 0.41 s up (4,246 of 17,040 rate and start pairs from 0.15 s
+      to 1 s, in 2 ms steps from 40 starts; 3,513 of 13,680 up to its beat, 0.833 s), and at
+      KNIGHT from 0.59 s up (the review of the rule measured the KNIGHT bound again: 0.828, as
+      first written, was the rowing's).
+      `tests/rhythm.test.ts` sweeps every rate from 0.15 s to 0.72, 0.8 and 0.93 of the beat.
+    - Gaps as uneven as a hand's (0.15-0.4, 0.3-0.5, 0.4-0.55, 0.5-0.6 and 0.15-0.6 s): no win in
+      30,000 games each (100 seeds x 300), at every difficulty, on both games; the test plays 600
+      a range on three seeds.
+    - **Its limit, said plainly**: at SQUIRE a hand tapping steadily at about three quarters of the
+      beat can win the parade: gaps of 0.55-0.7 s win about 4 games in 100, 0.6-0.66 s about 9.
+      So can one tapping every beat and a half (1.22-1.27 s: about 7 in 100; 1.0-1.1 s: between
+      2 and 3), which no rule about presses can see: it never presses twice for a beat, and it
+      won the same under the rules before. Both need a steady rhythm of its own, on the easy
+      level, and both come from SQUIRE's window being wider than a quarter beat (0.294 of it):
+      a narrower SQUIRE window would close them. At KNIGHT the 0.55-0.7 s gaps win about 1 game
+      in 10,000; CRUSADER and the rowing's slower beat give them nothing.
+    - Players who play (3,000 games each, before and after): one press a beat off by 0.06-0.12 s
+      wins and scores as before at every difficulty (within 4 games); with a bounce on three presses in ten it wins
+      more (CRUSADER 2,614 to 2,737: the rule before charged a bounce past the window); a late
+      player as before. What it costs: a player who presses early and presses again on the beat
+      (always), when that second press misses the window too: at KNIGHT 2,769 wins to 2,741, at
+      CRUSADER 1,486 to 1,370.
+  - **The window.** `STORY.RHYTHM.WINDOW` stays 0.18 s (KNIGHT, the game as tuned). SQUIRE's
+    `RHYTHM_WINDOW` went from 1.4 to 1.36 (0.245 s) for the nearest-beat rule, whose mash guard
+    needed a beat's early zone (half a beat less the window) over 0.167 s; it stays at 1.36 (at
+    1.4 the three-quarter-beat mash above wins about twice as often). KNIGHT and CRUSADER keep their
+    windows; the beat group's first narrowing of `WINDOW` itself to 0.175 s, which moved them too,
+    was reverted.
   - **The count-in.** Two clicks on beats −2 and −1, the hit frame pulsing on them. The cues come
     down a track at most `TRACK` 168 px long (shorter only on a short upright screen), so the
     first cue enters at its far end (on the longest track 0.2 s in, before the clicks).
@@ -3435,9 +3461,11 @@ what the review found. What is left for the owner to decide is at the end of thi
     `HIT_ABOVE`. A stone takes as long to reach him held sideways as upright (on a phone up to
     about 455 px tall; at 216 x 464 it starts a quarter of a rung higher, on a taller one higher
     still, below), and turning the phone mid-climb moves nothing. Upright, on the lowest rungs,
-    before the wall starts to scroll (0 to 3 at 216 x 400), the board's top is more than
-    `FALL_FROM` over him and a stone starts there, up to 3.4 rungs (0.4 s) higher (the final
-    review found the test comparing the two layouts with themselves; it now compares them). The game and the view share one geometry (`laddersUpright`, `laddersSideways`
+    before the wall starts to scroll (0 to 3 at 216 x 400, 0 to 5 at 216 x 480), the board's top
+    is more than `FALL_FROM` over him and a stone starts there: 3.4 rungs (0.4 s) higher at
+    216 x 400, 7 (0.8 s) at 216 x 480, 14.4 (1.7 s) at 270 x 643, the tall view's own surplus
+    included (the final review found the test comparing the two layouts with themselves; it now
+    compares them). The game and the view share one geometry (`laddersUpright`, `laddersSideways`
     and their helpers in `ui/minigames/sideways.ts`). A climb lifts him a whole rung in one step,
     more than a stone's reach, so a hit is checked over the whole step (the stone's offset before
     and after): he never climbs through a stone (found by the review, tested).
@@ -3554,11 +3582,23 @@ what the review found. What is left for the owner to decide is at the end of thi
     rumour's last pieces could be below a short screen (an upright iPad, a desktop window), and a
     touch player could not finish 5.4 or 6.2. Tested at eight upright sizes down to 183 × 300,
     every wording of the letter and every placement of the rumour, by keys and by touch.
-    Sideways the letter's paper is 42% of the width but never under 152 px (`letterSideways`),
-    its margins under 8 px where it is that narrow: at 341 × 211 (a 4:3 tablet) the letter's
-    longest word, MISUNDERSTANDING. (136 px, one word the font cannot break), ran 21 px out of
-    the paper (found by the final review; every wording is now checked against the text's width
-    at every sideways size).
+    Sideways the letter's split is 42% of the width but never under 152 px, so its paper is at
+    least 140 px (`letterSideways`), its margins under 8 px where it is that narrow: at 341 × 211
+    (a 4:3 tablet) the letter's longest word, MISUNDERSTANDING. (136 px, one word the font cannot
+    break), ran 13 px out of the paper, 21 px past its line (found by the final review; every
+    wording is now checked against the text's width at every sideways size). On a 16:10 tablet
+    (320 × 198, the smallest sideways view the game is tested at) that floor left the column too
+    narrow for the answer and its buttons: HEAR THE ANSWER OUT ended off the screen, so 5.4 could
+    not be finished by touch there (found by the review of the fix). There the answer and its two
+    buttons go across the table in the letter's place, as upright, wherever the last button would
+    end off the screen; the rumour's last piece, alone under the five notes, takes the whole width
+    in one line wherever its column would end off the screen (it wrapped to two there, 2 px off
+    the screen). Only a piece no other can join: the first take of that rule widened every lone
+    piece, at every size, and the first or a kept-up-with piece then jumped to its column under
+    the finger as the next arrived, a tap on its right half picking the newcomer (found by the
+    review of the fix). The mini-games' sideways tests now cover 320 × 198 too (the boat's hull
+    shows 60 px there, the flying bridge's end starts a pixel lower: each failed a check by a
+    pixel or two).
   - **A wrong rumour pick shows inside the game**: the piece blinks red, and GARBLED: THAT CAME
     LATER replaces the heading for `STORY.RUMOUR.MISTAKE` (1.2 s). It was a notice, which upright
     printed over the paper and could outlive the game, over the next card.
@@ -3591,8 +3631,10 @@ what the review found. What is left for the owner to decide is at the end of thi
   - Painted art for the beat games' and the boat's boards (MG-09).
   - Zampanò's poses in the games (O1, X5).
   - Whether a game's objective is cleared when it ends (W11).
-  - What the reviews left as it is: a press rate close to the beat's can win; two emperors with
-    `?story=7.7&as=bagnaskiz`; the ladders' longer fall on tall upright phones; `coin` and `star`
-    in one step on the bridge's last man; the rumour's banner over its paper where a short
-    upright screen has no room under it; the smallest upright view (180 × 291, not 192 wide); a
-    notice left from the step before a beat game over its title on the shortest phones.
+  - What the reviews left as it is: at SQUIRE a steady tap at about three quarters of the beat
+    can win the parade; two emperors with `?story=7.7&as=bagnaskiz`; the ladders' longer fall on
+    tall upright phones; `coin` and `star` in one step on the bridge's last man; the rumour's
+    banner over its paper where a short upright screen has no room under it; views under 192 px
+    wide upright (180 to 191 at MAX_ASPECT; 135 to 191 for a window 437 to 617 px tall at a
+    pixel ratio of 1) and under 198 px tall sideways; a notice left from the step before a beat
+    game over its title on the shortest phones.

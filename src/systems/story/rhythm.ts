@@ -1,10 +1,13 @@
 /**
  * The beat games (4.1 Veni Creator, 4.3 into the harbour of Zara), pure. A count-in of clicks,
  * then a beat every 60 / BPM s: a press within the window of a beat strikes it, a beat that goes
- * by unpressed is missed. A press out of every window loses the beat it is nearest (TOO EARLY)
- * unless that beat is already struck or lost: then it costs nothing (TOO LATE once that beat's
- * window is past), so pressing all the time loses beats instead of striking them all, and a late
- * player is not charged twice. Won with NEED beats struck, judged END_HOLD s after the last beat.
+ * by unpressed is missed. One press a beat: a press belongs to the beat it is nearest, and that
+ * beat's first press decides it, struck in its window or lost before it (TOO EARLY). A press
+ * after a beat gone by unpressed is TOO LATE and costs nothing more, so a late player pays once.
+ * Any other press for a beat already pressed is one too many and loses the next beat (ONE PRESS
+ * A BEAT), save a bounce (within BOUNCE s of the beat's first press) and a correction (in the
+ * window of a beat lost to an early press), so tapping faster than the beat loses beats instead
+ * of striking them. Won with NEED beats struck, judged END_HOLD s after the last beat.
  * The game glue and the view: story/minigames/rhythm.ts, ui/minigames/rhythmView.ts.
  */
 
@@ -25,6 +28,8 @@ export interface RhythmConfig extends RhythmLevel {
   readonly countIn: number;
   /** The game ends this long after the last beat (s). */
   readonly endHold: number;
+  /** A second press this soon after a beat's first press is the same press (a bounce, s). */
+  readonly bounce: number;
 }
 
 /** The tuned numbers STORY.RHYTHM holds. */
@@ -33,6 +38,7 @@ export interface RhythmTuning {
   readonly START_DELAY: number;
   readonly COUNT_IN: number;
   readonly END_HOLD: number;
+  readonly BOUNCE: number;
 }
 
 /** A level played with the tuned numbers, its window times a difficulty's RHYTHM_WINDOW. */
@@ -45,6 +51,7 @@ export function rhythmConfig(level: RhythmLevel, tuning: RhythmTuning, windowFac
     startDelay: tuning.START_DELAY,
     countIn: tuning.COUNT_IN,
     endHold: tuning.END_HOLD,
+    bounce: tuning.BOUNCE,
   };
 }
 
@@ -60,6 +67,14 @@ export function beatAt(cfg: RhythmLevel, k: number): number {
 
 export type BeatMark = 'hit' | 'miss';
 
+/**
+ * Ties broken alike however the time was summed (s, or beats for the midpoint): the parade's
+ * half beat is 25 frames and BOUNCE 6, so a press can land exactly on either, where the sum of
+ * the steps' float errors would otherwise decide. A press exactly half way belongs to the earlier
+ * beat; one exactly BOUNCE s after a beat's first press is a bounce.
+ */
+const TIE = 1e-6;
+
 export interface RhythmState {
   /** Seconds from beat 0: negative before it (the first cue coming, the count-in). */
   time: number;
@@ -68,6 +83,8 @@ export interface RhythmState {
   readonly marks: Array<BeatMark | null>;
   /** When each beat struck was struck (s), in order (the view raises a banner for each). */
   readonly hitAt: number[];
+  /** When each beat's first press came (s), null while it has had none. */
+  readonly firstAt: Array<number | null>;
   /** The last beat clicked (the count-in's are negative). */
   clicked: number;
   ended: boolean;
@@ -79,6 +96,7 @@ export function newRhythm(cfg: RhythmConfig): RhythmState {
     hits: 0,
     marks: Array.from({ length: cfg.beats }, () => null),
     hitAt: [],
+    firstAt: Array.from({ length: cfg.beats }, () => null),
     clicked: -cfg.countIn - 1,
     ended: false,
   };
@@ -86,10 +104,12 @@ export function newRhythm(cfg: RhythmConfig): RhythmState {
 
 /**
  * What a step did: `click` a beat (or a count-in beat) sounds; `hit` a beat struck; `miss` a beat
- * gone by unpressed; `early` a press before a beat's window, which loses it; `late` a press after
- * the window of a beat already judged (it costs nothing).
+ * gone by unpressed; `early` a beat's first press, before its window, which loses it; `late` a
+ * press after the window of a beat already judged that costs nothing (the first after a beat gone
+ * by unpressed, or past the last beat struck); `extra` a press one too many for its beat, which
+ * loses the next (`beat` is the beat lost).
  */
-export type RhythmEvent = { kind: 'click' | 'hit' | 'miss' | 'early' | 'late'; beat: number };
+export type RhythmEvent = { kind: 'click' | 'hit' | 'miss' | 'early' | 'late' | 'extra'; beat: number };
 
 function mark(s: RhythmState, k: number, m: BeatMark): void {
   s.marks[k] = m;
@@ -101,9 +121,10 @@ function mark(s: RhythmState, k: number, m: BeatMark): void {
 
 /**
  * One step of `dt` s, with a press in it or not. The beats gone by are judged before the press,
- * so the press meets each beat as it now stands: a beat still to come is either within its window
- * (struck) or ahead of it (lost: TOO EARLY); a press past the window of a beat already struck is
- * early for the next beat and loses it; one past a beat already lost is TOO LATE and free.
+ * so the press meets its beat (the nearest) as it now stands. Its first press: struck within the
+ * window, lost before it (TOO EARLY), TOO LATE and free after a beat gone by unpressed. A further
+ * press: free as a bounce or a correction, otherwise one too many, losing the next beat if that is
+ * still to come (TOO LATE and free past the last beat).
  */
 export function stepRhythm(s: RhythmState, cfg: RhythmConfig, pressed: boolean, dt: number): RhythmEvent[] {
   const out: RhythmEvent[] = [];
@@ -126,27 +147,38 @@ export function stepRhythm(s: RhythmState, cfg: RhythmConfig, pressed: boolean, 
   if (pressed) {
     // The press belongs to the beat it is nearest; before beat 0 (the count-in) or after the last
     // beat's half, to none.
-    const near = Math.round(s.time / interval) || 0; // (not -0, a press just before beat 0)
-    const off = s.time - beatAt(cfg, near);
-    if (near >= 0 && near < cfg.beats) {
-      if (s.marks[near] === null) {
-        const struck = Math.abs(off) <= cfg.window;
-        mark(s, near, struck ? 'hit' : 'miss');
-        out.push({ kind: struck ? 'hit' : 'early', beat: near });
-      } else if (off > cfg.window) {
-        // Past the window of a beat already judged. After a beat struck it is a second press for
-        // it, early for the next one: it loses that beat, if it is still to come, so a mash keeps
-        // losing beats at any rate. After a beat lost it is only late (a late player pays once).
-        const next = near + 1;
-        if (s.marks[near] === 'hit' && next < cfg.beats && s.marks[next] === null) {
-          mark(s, next, 'miss');
-          out.push({ kind: 'early', beat: next });
-        } else out.push({ kind: 'late', beat: near });
-      }
-    }
+    const near = Math.round(s.time / interval - TIE) || 0; // (not -0, a press just before beat 0)
+    if (near >= 0 && near < cfg.beats) pressBeat(s, cfg, near, out);
   }
   if (s.time > beatAt(cfg, cfg.beats - 1) + cfg.endHold) s.ended = true;
   return out;
+}
+
+/** A press for beat `near` (stepRhythm). */
+function pressBeat(s: RhythmState, cfg: RhythmConfig, near: number, out: RhythmEvent[]): void {
+  const off = s.time - beatAt(cfg, near);
+  const first = s.firstAt[near];
+  if (first === null) {
+    s.firstAt[near] = s.time;
+    if (s.marks[near] === null) {
+      const struck = Math.abs(off) <= cfg.window;
+      mark(s, near, struck ? 'hit' : 'miss');
+      out.push({ kind: struck ? 'hit' : 'early', beat: near });
+    } else if (off > cfg.window) out.push({ kind: 'late', beat: near });
+    // (In the window of a beat already lost to one press too many: nothing more.)
+    return;
+  }
+  // A bounce of the first press, or a correction (a press in the window of a beat its first press
+  // lost by coming too early): the same press, free and silent.
+  if (s.time - first <= cfg.bounce + TIE) return;
+  const lostEarly = s.marks[near] === 'miss' && first - beatAt(cfg, near) < -cfg.window;
+  if (lostEarly && Math.abs(off) <= cfg.window) return;
+  // One too many for its beat: it loses the next, if that is still to come.
+  const next = near + 1;
+  if (next < cfg.beats && s.marks[next] === null) {
+    mark(s, next, 'miss');
+    out.push({ kind: 'extra', beat: next });
+  } else if (off > cfg.window) out.push({ kind: 'late', beat: near });
 }
 
 /** Enough beats struck. */
