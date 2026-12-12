@@ -2,9 +2,9 @@
  * OPTIONS > DIFFICULTY (the story's row; the saved setting `difficulty`, `?difficulty=` for one
  * visit): SQUIRE (easy), KNIGHT (medium: the game as tuned, every factor 1 and nothing added) and
  * CRUSADER (hard). It is read when a fight, a sight-cone walk or a mini-game starts
- * (story/walk/combat.ts, story/walk/walkStep.ts, story/minigames/rhythm.ts and action.ts). The
- * Green Zone walk (1.0) keeps its own LIVES and ignores it; the story itself (scenes, choices,
- * meters, quotas) is the same at every level.
+ * (story/walk/combat.ts, story/walk/walkStep.ts, story/minigames/rhythm.ts, action.ts and
+ * bridge.ts). The Green Zone walk (1.0) keeps its own LIVES and ignores it; the story itself
+ * (scenes, choices, meters, quotas) is the same at every level.
  */
 export type Difficulty = 'squire' | 'knight' | 'crusader';
 

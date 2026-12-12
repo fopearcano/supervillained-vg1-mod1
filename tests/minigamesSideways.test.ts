@@ -3,6 +3,7 @@ import { Input } from '../src/core/input';
 import { STORY } from '../src/config';
 import {
   boatSideways,
+  BRIDGE_HILL_TOP,
   bridgeSideways,
   columns,
   gridRows,
@@ -204,15 +205,21 @@ describe('mini-games sideways: geometry', () => {
       expect(mid.x + mid.w).toBeLessThanOrEqual(w * (1 - LADDER_SIDE));
       expect(right.x).toBeGreaterThan(w * (1 - LADDER_SIDE));
       for (const z of L.zones) expect(inside(z, w, h, 0)).toBe(true);
-      // The tower's battlements (5 px over the storey) and its tents (14 px over it) show under the HUD.
+      // Mourtzouphlos's hillock over the storey shows under the HUD, where the notices and the
+      // meters are: his tents' finials, his head; the battlements and the axe-man (5 px over it) too.
+      expect(L.storeyTop - BRIDGE_HILL_TOP.TENTS).toBeGreaterThanOrEqual(SIDEWAYS_TOP);
+      expect(L.storeyTop - BRIDGE_HILL_TOP.EMPEROR).toBeGreaterThanOrEqual(SIDEWAYS_TOP);
       expect(L.storeyTop - 5).toBeGreaterThanOrEqual(SIDEWAYS_TOP);
       // Openings (18 px high) in the storey, the masonry to the sea, the deck over the bar.
       expect(L.openY - 10).toBeGreaterThan(L.storeyTop);
       expect(L.seaY).toBeGreaterThan(L.openY + 12);
       expect(L.deckY + 16).toBeLessThanOrEqual(L.bar.y + 4);
-      // The bridge rises from the mast top: its end in the trough is under the openings, above the deck.
+      // The bridge rises from the mast top: its end in the trough is under the openings (the swell
+      // lifts it 16 px at least), above Zampano's head at the ropes (36 px of his 40-px frame over
+      // his feet, 2 px under the deck).
       expect(L.lowY).toBeGreaterThan(L.openY + 6);
-      expect(L.lowY).toBeLessThan(L.deckY);
+      expect(L.lowY - (L.openY + 6)).toBeGreaterThanOrEqual(16);
+      expect(L.lowY).toBeLessThan(L.deckY + 2 - 36);
       expect(L.faceX0).toBeGreaterThan(0);
       expect(L.faceX1).toBeLessThan(w);
     });

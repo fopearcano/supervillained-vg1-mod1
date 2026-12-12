@@ -1,22 +1,34 @@
 import { Container, Graphics, Sprite } from 'pixi.js';
 import { isLandscape } from '../../core/app/display';
 import { textures, tryLoadTexture } from '../../core/assets';
+import { animationFrame } from '../../core/assets/animationTiming';
 import { ensureCharacters } from '../../core/assets/build';
 import { CHARACTERS, textureName, type CharacterKey } from '../../core/assets/manifest';
 import { PixelText } from '../../core/render/text/pixelText';
 import { hex } from '../../core/util/color';
+import { UPRIGHT_NOTICE_TOP } from '../hud/noticeStack';
 import { C, frameRect } from '../widgets/retro';
-import { bridgeBar, bridgeSideways, SIDEWAYS_TOP, type BridgeLayout, type Rect } from './sideways';
+import { BRIDGE_HILL_TOP, BRIDGE_STOREY, bridgeBar, bridgeSideways, SIDEWAYS_TOP, type BridgeLayout, type Rect } from './sideways';
 
-/** The upright layout: the tower in the upper middle, the sea under it, the ship at the bottom. */
+/**
+ * Upright, the room the story's first notice takes under UPRIGHT_NOTICE_TOP: two 8-px lines 2 px
+ * apart and the 4 px the next keeps under it (NoticeStack). Mourtzouphlos's hillock stands under it.
+ */
+const UPRIGHT_NOTICE_ROOM = 22;
+
+/**
+ * The upright layout: the tower in the upper middle (never so high that the first notice under
+ * the HUD covers Mourtzouphlos and his tents), the sea under it, the ship at the bottom.
+ */
 export function bridgeUpright(w: number, h: number): BridgeLayout {
-  const openY = Math.round(h * 0.33);
+  const lowest = UPRIGHT_NOTICE_TOP + UPRIGHT_NOTICE_ROOM + BRIDGE_HILL_TOP.EMPEROR + BRIDGE_STOREY;
+  const openY = Math.max(Math.round(h * 0.33), lowest);
   const faceX0 = Math.round(w * 0.1);
   const deckY = h - 62;
   const mastTopY = deckY - 46;
   return {
     openY,
-    storeyTop: openY - 22,
+    storeyTop: openY - BRIDGE_STOREY,
     faceX0,
     faceX1: w - faceX0,
     seaY: Math.round(h * 0.58),
@@ -32,15 +44,56 @@ export function bridgeLayout(w: number, h: number): BridgeLayout {
   return isLandscape(w, h) ? bridgeSideways(w, h) : bridgeUpright(w, h);
 }
 
-/** What the view reads at the end of the game's update (story/minigames/bridge.ts BridgeGame). */
+/**
+ * Where Mourtzouphlos's shout stands (its lower edge: the text hangs over it, `textH` high): over
+ * his hillock; upright, under the story's notices showing (`clearTop`: below them, 0 with none);
+ * held sideways, under the HUD's band (SIDEWAYS_TOP), where the notices and the meters would cover it.
+ */
+export function bridgeShoutY(L: BridgeLayout, w: number, h: number, clearTop: number, textH: number): number {
+  const over = L.storeyTop - 18;
+  return isLandscape(w, h) ? Math.max(over, SIDEWAYS_TOP + 2 + textH) : Math.max(over, clearTop + textH);
+}
+
+/** The pixel font's advance (px a letter). */
+const GLYPH = 8;
+
+/** The most a label of the bar may run in its zone: a pixel of frame and one of air either side. */
+export function barRoom(z: Rect): number {
+  return z.w - 4;
+}
+
+/**
+ * The bar's three labels (haul left, the middle, haul right) for the phase and the input in use.
+ * Held, the sides haul (their arrows name the keys too) and the middle counts the men over. Before
+ * the drop, a touch player taps anywhere (DROP on all three); a keyboard player reads the key in
+ * the middle (with the count where it fits) and nothing on the sides, whose keys do not drop.
+ */
+export function bridgeBarLabels(
+  L: Pick<BridgeLayout, 'zones'>,
+  hold: boolean,
+  touch: boolean,
+  crossed: number,
+  crossers: number,
+): [string, string, string] {
+  const count = `${crossed}/${crossers}`;
+  if (hold) return ['< HAUL', `OVER ${count}`, 'HAUL >'];
+  if (touch) return ['DROP', `DROP ${count}`, 'DROP'];
+  const key = `SPACE ${count}`;
+  return ['', key.length * GLYPH <= barRoom(L.zones[1]) ? key : 'SPACE', ''];
+}
+
+/** What the view reads (story/minigames/bridge.ts BridgeGame, at the end of its update and in redraw). */
 export interface BridgeFrame {
   w: number;
   h: number;
   /** The masonry palette: base, ink, light. */
   wall: readonly string[];
+  /** Who is at the ropes (Zampano's dream costume, for whoever is played). */
   skin: CharacterKey;
+  /** The player plays by touch: the bar says where to tap; otherwise it names the keys. */
+  touch: boolean;
   phase: 'drop' | 'hold';
-  /** The sea's clock (the waves). */
+  /** The sea's clock (the waves, his idle). */
   t: number;
   /** The bridge's end: across the face (-1..1) and up with the swell (0..1). */
   tipX: number;
@@ -52,16 +105,22 @@ export interface BridgeFrame {
   bit: number;
   /** Seconds before the next drop (a miss shakes the bridge). */
   lock: number;
+  /** The ropes' needle (-needleMax..needleMax), the band the men go over in, the tear marks. */
   needle: number;
+  needleMax: number;
   band: number;
   tear: number;
   crossed: number;
   crossers: number;
   /** The man going over now, 0..1 of the way. */
   crossing: number;
+  /** He turns toward the rope he hauled a moment ago: -1 the left, 1 the right, 0 none. */
+  lean: number;
   /** Mourtzouphlos's shout by his tents, and how long it still shows. */
   shout: string;
   shoutT: number;
+  /** Upright, the story's notices end above this line (0: none showing): the shout keeps under it. */
+  clearTop: number;
 }
 
 const WOOD = 0x724934;
@@ -80,8 +139,8 @@ const SCARLET = 0xb63846;
  * 7.7's flying bridge: the tower (a wooden storey hung with hides over the masonry, its openings),
  * the sea, the Bishop of Soissons' ship covered with timber and vine-cuttings, its bridge from the
  * masthead to the tower, Zampanò at the ropes, the axe-man, the man going over, Mourtzouphlos's
- * scarlet tents on his hillock behind, and the bar of three tap zones. Redrawn in full at the end
- * of the game's update.
+ * scarlet tents on his hillock behind, and the bar of three tap zones. Redrawn in full from a
+ * BridgeFrame (BridgeGame.redraw: at the end of its update, and after a turn under the pause).
  */
 export class BridgeView extends Container {
   private readonly sky = new Sprite({ visible: false });
@@ -94,15 +153,17 @@ export class BridgeView extends Container {
   private readonly shout = new PixelText('', { color: '#c070f0', shadow: '#000000', align: 'center' }).setOrigin(0.5, 1);
   private readonly labels: [PixelText, PixelText, PixelText];
 
-  constructor(skin: string) {
+  constructor() {
     super();
-    void ensureCharacters([skin, 'varangian', 'knight', 'bagnaskizEmperor']);
+    void ensureCharacters(['varangian', 'knight', 'bagnaskizEmperor']);
     const sprite = (key: string, dir: 'N' | 'S') => {
       const s = new Sprite(textures.get(textureName(key as 'zampano', 'idle', dir, 0)));
       s.anchor.set(0.5, 0.9);
       return s;
     };
-    this.hero = sprite(skin, 'N');
+    // Dressed when the game starts (wear): his texture is set at every draw.
+    this.hero = new Sprite();
+    this.hero.anchor.set(0.5, 0.9);
     this.axeman = sprite('varangian', 'S');
     this.crosser = sprite('knight', 'N');
     this.emperor = sprite('bagnaskizEmperor', 'S');
@@ -118,6 +179,11 @@ export class BridgeView extends Container {
     });
   }
 
+  /** Who is at the ropes (his sheets loaded if they are not yet). */
+  wear(skin: CharacterKey): void {
+    void ensureCharacters([skin]);
+  }
+
   draw(s: BridgeFrame): void {
     const L = bridgeLayout(s.w, s.h);
     const g = this.g;
@@ -125,17 +191,21 @@ export class BridgeView extends Container {
     g.clear();
     f.clear();
     const { w, h } = s;
-    // The sky, and Mourtzouphlos's hillock behind the tower with his scarlet tents.
+    // The sky (at least as wide as the view and down to the sea, its middle behind the tower's,
+    // both edges covered), and Mourtzouphlos's hillock behind the tower with his scarlet tents.
     if (this.sky.visible) {
       const { width, height } = this.sky.texture;
       const scale = Math.max(w / width, L.seaY / height);
       this.sky.scale.set(scale);
+      const spare = w - this.sky.width;
+      this.sky.x = Math.min(0, Math.max(spare, Math.round(spare / 2)));
       this.sky.y = L.seaY - this.sky.height;
     } else {
       g.rect(0, 0, w, L.seaY).fill(SKY);
       const horizon = Math.round(L.storeyTop * 0.6);
       g.rect(0, horizon, w, L.seaY - horizon).fill(SKY_LOW);
     }
+    // Over the storey's top: the tents' finials 16 px, his head 21 (BRIDGE_HILL_TOP: keep in step).
     const hillX = Math.round(L.faceX1 - (L.faceX1 - L.faceX0) * 0.12);
     g.ellipse(hillX, L.storeyTop + 4, Math.round(w * 0.2), 12).fill(0x4a5a30);
     for (const dx of [-14, 8]) {
@@ -149,11 +219,10 @@ export class BridgeView extends Container {
     this.shout.visible = s.shoutT > 0;
     if (this.shout.visible) {
       this.shout.setText(s.shout);
-      // Over his hillock, inside the view; held sideways, under the HUD's band (SIDEWAYS_TOP),
-      // where the notices and the meters would cover it.
+      // Over his hillock, inside the view, clear of the notices and the HUD (bridgeShoutY).
       const half = Math.ceil(this.shout.textWidth / 2) + 2;
       const x = Math.max(half, Math.min(w - half, hillX));
-      this.shout.position.set(x, isLandscape(w, h) ? Math.max(L.storeyTop - 18, SIDEWAYS_TOP + 10) : L.storeyTop - 18);
+      this.shout.position.set(x, bridgeShoutY(L, w, h, s.clearTop, this.shout.textHeight));
     }
     // The tower: the wooden storey hung with hides, its openings, the masonry down to the sea.
     const [wallBase, wallInk, wallLight] = s.wall.map(hex);
@@ -234,9 +303,11 @@ export class BridgeView extends Container {
     f.moveTo(L.cx, L.mastTopY - 14).lineTo(tx + 4, ty - 6).stroke({ width: 1, color: ROPE });
     f.moveTo(tx, ty).lineTo(L.cx - 10, L.deckY - 10).stroke({ width: 1, color: ROPE, alpha: 0.8 });
     if (s.phase === 'drop' && s.atTower) frameRect(f, tx - 6, ty - 3, 12, 6, hex(s.lock > 0 ? C.red : C.yellow));
-    // Zampanò at the ropes; the man going over.
+    // Zampanò at the ropes (idle, turned a moment toward the rope he hauled); the man going over.
     this.hero.position.set(L.cx - 12, L.deckY + 2);
-    this.hero.texture = textures.get(textureName(s.skin, 'idle', 'N', 0));
+    const idle = CHARACTERS[s.skin].anims.idle;
+    const dir = s.lean < 0 ? 'NW' : s.lean > 0 ? 'NE' : 'N';
+    this.hero.texture = textures.get(textureName(s.skin, 'idle', dir, idle ? animationFrame(idle, s.t) : 0));
     this.crosser.visible = s.phase === 'hold';
     if (this.crosser.visible) {
       const k = Math.min(1, s.crossing);
@@ -260,23 +331,21 @@ export class BridgeView extends Container {
     const mid = (z: Rect) => [Math.round(z.x + z.w / 2), Math.round(z.y + z.h / 2)] as const;
     const [left, middle, right] = L.zones;
     const hold = s.phase === 'hold';
-    this.labels[0].setText(hold ? '< HAUL' : 'DROP');
-    this.labels[2].setText(hold ? 'HAUL >' : 'DROP');
+    const texts = bridgeBarLabels(L, hold, s.touch, s.crossed, s.crossers);
+    this.labels.forEach((label, k) => label.setText(texts[k]!));
     this.labels[0].position.set(...mid(left));
     this.labels[2].position.set(...mid(right));
     const [mx, my] = mid(middle);
     if (!hold) {
-      this.labels[1].setText(`DROP  ${s.crossed}/${s.crossers}`);
       this.labels[1].position.set(mx, my);
       return;
     }
-    this.labels[1].setText(`OVER ${s.crossed}/${s.crossers}`);
     this.labels[1].position.set(mx, my - 4);
     // The ropes' needle: the band the men go over in, the tear marks, the needle.
     const gx = middle.x + 6;
     const gw = middle.w - 12;
     const gy = middle.y + middle.h - 7;
-    const at = (v: number) => Math.round(gx + gw / 2 + (v / 1.2) * (gw / 2));
+    const at = (v: number) => Math.round(gx + gw / 2 + (v / s.needleMax) * (gw / 2));
     f.rect(gx, gy, gw, 4).fill(0x3a1a1a);
     f.rect(at(-s.band), gy, at(s.band) - at(-s.band), 4).fill(0x2a7a3a);
     f.rect(at(-s.tear), gy - 1, 1, 6).fill(hex(C.red));

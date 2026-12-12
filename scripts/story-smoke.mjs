@@ -2219,7 +2219,8 @@ async function keyChecks(page) {
     check(ended('RumourGame')(s), `the pieces in order with the keyboard only, and the scene moves on (${s.step}; ${s.minis})`);
   }
   // 7.7: the flying bridge, from the keyboard only: drop it on a free opening (Space, Enter, J, X,
-  // Up in turn), then hold her with the arrows until everyone is over.
+  // Up in turn), then hold her with the arrows until everyone is over. Won, its end is held on the
+  // board (STORY.MINI.OUTRO) with the game still there: the loop stops at the result.
   s = await toMini('7.7');
   check(s.game?.name === 'BridgeGame', `7.7 reaches the flying bridge (${s.step})`);
   if (s.game?.name === 'BridgeGame') {
@@ -2242,7 +2243,7 @@ async function keyChecks(page) {
     let bit = false;
     let hauled = 0;
     let b = await bridge();
-    for (let k = 0; k < 1500 && !b.done; k++) {
+    for (let k = 0; k < 1500 && !b.done && !b.minis.includes('BridgeGame:won'); k++) {
       if (b.phase === 'drop' && b.good && b.lock <= 0) {
         await page.keyboard.press(drops[dropped++ % drops.length]);
       } else if (b.phase === 'hold') {

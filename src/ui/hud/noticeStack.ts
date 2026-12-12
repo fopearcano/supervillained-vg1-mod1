@@ -7,6 +7,9 @@ import { mergeNoticeText, NOTICE_LANDSCAPE, SIDEWAYS_HUD, sidewaysNoticeBands, t
 /** The notices' sideways numbers live with the HUD's (ui/story/storyHudLayout.ts). */
 export { NOTICE_LANDSCAPE };
 
+/** Upright, the first notice's top: under the HUD (6 px under its lowest line), never higher than this. */
+export const UPRIGHT_NOTICE_TOP = 84;
+
 /**
  * One screen-space change notice (+5 SENTIMENT...): hidden while its delay lasts, then it rises
  * and fades for 2 s under the HUD. It stays at (0, 0); its text keeps the uiLayer coordinates.
@@ -211,7 +214,7 @@ export class NoticeStack {
     }
     if (!this.sideways) {
       // As always: rising under the HUD, as wide as the view allows (also after a turn upright).
-      let y = Math.max(84, Math.round(this.hud.bottom + 6));
+      let y = Math.max(UPRIGHT_NOTICE_TOP, Math.round(this.hud.bottom + 6));
       let shown = 0;
       for (const n of this.notices) {
         n.held = false;

@@ -1354,7 +1354,7 @@ const SCENARIOS = {
   /**
    * The mini-games, each reached by skipping its scene's steps: 4.1 the parade, 4.2 the boat,
    * 4.3 the rowing, 5.2 the ladders, 5.4 the letter (and the answer from Rome), 6.2 the rumour,
-   * 7.1 and 7.7 the tug, 7.7 the flying bridge (and the bridge let fall); and two no scene plays now, started from the dev server's modules: the
+   * 7.1 and 7.7 the tug, 7.7 the flying bridge (swinging, bitten, then held while the men go over); and two no scene plays now, started from the dev server's modules: the
    * weeping (a choice round, in 3.3) and the hard ladders (axe-men, in 5.2). mg-<name>.png.
    */
   async minigames(browser) {
@@ -1482,14 +1482,43 @@ const SCENARIOS = {
       await shot(page, name);
       await page.close();
     }
-    // 7.7 the flying bridge: the ship swinging under the tower, then the bridge let fall.
+    // 7.7 the flying bridge: the ship swinging under the tower (no input yet: the keys' wording);
+    // then a finger down in the middle when a drop bites (as story-smoke.mjs's keys check aims it),
+    // the bridge bitten; then held with fingers on the sides while the men go over.
     {
+      /** The bridge's state, and whether a drop now bites (a little early: the tap lands a step or two later). */
+      const bridge = (page) =>
+        page.evaluate(() => {
+          const g = window.__sv.top().current?.game;
+          if (!g || g.constructor.name !== 'BridgeGame') return null;
+          const { s: b, cfg } = g;
+          const x = Math.sin(cfg.SWING_RATE * b.t) * cfg.SWING;
+          const lift = (1 + Math.sin(cfg.SWELL_RATE * b.t - Math.PI / 2)) / 2;
+          const near = cfg.OPENINGS.map((o, k) => ({ o, k })).sort((p, q) => Math.abs(p.o - x) - Math.abs(q.o - x))[0];
+          const good = lift >= cfg.CREST + 0.02 && near.k !== b.axe && Math.abs(x - near.o) < cfg.BITE_X * 0.5;
+          return { phase: b.phase, lock: b.lock, needle: b.needle, crossed: b.crossed, crossing: b.crossT / cfg.CROSS_EACH, good };
+        });
       const page = await openMini('7.7');
+      const [w, h] = await page.evaluate(() => [window.__sv.game.width, window.__sv.game.height]);
       await wait(1500);
       await shot(page, 'bridge');
-      await page.keyboard.press('Space');
-      await wait(900);
+      let b = await bridge(page);
+      for (let k = 0; k < 800 && b?.phase === 'drop'; k++) {
+        if (b.good && b.lock <= 0) await tapGame(page, w / 2, h - 19);
+        await wait(20);
+        b = await bridge(page);
+      }
+      await wait(250);
       await shot(page, 'bridge-drop');
+      // Held: a finger on the side the needle must go to, until a man is halfway over (the second).
+      b = await bridge(page);
+      for (let k = 0; k < 400 && b?.phase === 'hold' && !(b.crossed >= 1 && b.crossing >= 0.45); k++) {
+        if (Math.abs(b.needle) > 0.12) await tapGame(page, b.needle > 0 ? 16 : w - 16, h - 19);
+        await wait(20);
+        b = await bridge(page);
+      }
+      console.log('bridge', JSON.stringify(b));
+      await shot(page, 'bridge-hold');
       await page.close();
     }
   },

@@ -28,7 +28,10 @@ export interface BridgeConfig {
   readonly GUST_EVERY: number;
   readonly GUST_TIME: number;
   readonly GUST_KICK: number;
+  readonly FIRST_GUST: number;
+  readonly GUST_JITTER: number;
   readonly NUDGE: number;
+  readonly NEEDLE_MAX: number;
   readonly BAND: number;
   readonly TEAR: number;
   readonly TEAR_TIME: number;
@@ -54,7 +57,7 @@ export interface BridgeState {
   axeT: number;
   /** The opening the bridge bit (held). */
   bit: number;
-  /** The bridge's lean on its ropes (held): -1..1, out past TEAR it tears loose. */
+  /** The bridge's lean on its ropes (held): -NEEDLE_MAX..NEEDLE_MAX; out past TEAR it tears loose. */
   needle: number;
   tearT: number;
   /** The man going over now: seconds he has gone (inside the band only). */
@@ -158,7 +161,7 @@ export function stepBridge(s: BridgeState, input: BridgeInput, dt: number, rnd: 
         s.crossT = 0;
         s.gust = 0;
         s.gustLeft = 0;
-        s.gustT = cfg.GUST_EVERY * 0.6;
+        s.gustT = cfg.GUST_EVERY * cfg.FIRST_GUST;
       } else s.lock = r === 'axe' ? cfg.AXE_RECOIL : cfg.RECOIL;
     }
     return ev;
@@ -170,13 +173,13 @@ export function stepBridge(s: BridgeState, input: BridgeInput, dt: number, rnd: 
   }
   s.gustT -= dt;
   if (s.gustT <= 0) {
-    s.gustT = cfg.GUST_EVERY * (0.8 + 0.4 * rnd());
+    s.gustT = cfg.GUST_EVERY * (1 - cfg.GUST_JITTER / 2 + cfg.GUST_JITTER * rnd());
     s.gust = (rnd() < 0.5 ? -1 : 1) * cfg.GUST_KICK;
     s.gustLeft = cfg.GUST_TIME;
     ev.push('gust');
   }
   s.needle += (cfg.ROLL * Math.sin(cfg.ROLL_RATE * s.t) + s.gust) * dt + input.haul * cfg.NUDGE;
-  s.needle = Math.max(-1.2, Math.min(1.2, s.needle));
+  s.needle = Math.max(-cfg.NEEDLE_MAX, Math.min(cfg.NEEDLE_MAX, s.needle));
   const lean = Math.abs(s.needle);
   if (lean < cfg.BAND) {
     s.crossT += dt;
