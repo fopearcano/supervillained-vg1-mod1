@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
-import { STORY } from '../src/config';
+import { DIFFICULTIES, STORY, type Difficulty } from '../src/config';
 import { Input } from '../src/core/input';
 import type { StoryScene } from '../src/story/engine/storyScene';
+import { Autopilot } from '../src/story/pilot/autopilot';
 import { dreamCostume } from '../src/systems/campaign/costumes';
 import { BoatGame, LaddersGame, TugGame, type BoatOptions } from '../src/story/minigames/action';
 import type { MiniGame } from '../src/story/minigames/miniGame';
@@ -90,12 +91,12 @@ vi.mock('../src/ui/minigames/boatView', () => ({
 const DT = 1 / 60;
 
 /** The little of a StoryScene the action games use; `played`: the dog played (`?as=`). */
-function scene(played = 'zampanoKnight') {
+function scene(played = 'zampanoKnight', difficulty: Difficulty = 'knight') {
   const input = new Input();
   const notices: string[] = [];
   const sounds: string[] = [];
   const ctx = {
-    game: { input, audio: { play: (s: string) => sounds.push(s) }, difficulty: 'knight' },
+    game: { input, audio: { play: (s: string) => sounds.push(s) }, difficulty },
     hud: { bottom: 40 },
     world: null,
     chapter: { number: 4 },
@@ -257,5 +258,43 @@ describe('the tug and the boat by touch and by keys', () => {
       ['boat', 'sbrimbrulonKnight'],
     ]);
     expect(seen.made[2]!.args[1]).toBe('watsonKnight');
+  });
+});
+
+describe('the autopilot plays them as the playtest needs', () => {
+  /** Plays `game` with the autopilot (as StoryScene: the pilot presses, then the step runs): the result and the seconds it took. */
+  function autoplay(game: MiniGame, w: number, h: number, skill: number, difficulty: Difficulty): [string, number] {
+    const { ctx, input } = scene('zampanoKnight', difficulty);
+    play(game, w, h, ctx);
+    const p = new Autopilot({ choice: 'first', skill, ending: 'knight', seed: 3 });
+    for (let k = 1; k < 60 * 60; k++) {
+      p.beginStep(DT, ctx);
+      game.pilot!(DT, ctx, p);
+      input.update(DT);
+      game.time += DT;
+      const r = game.update(DT, ctx);
+      if (r !== 'running') return [r, k * DT];
+    }
+    return ['running', 60];
+  }
+
+  it('wins the ladders and the boat and loses the tug, upright and sideways, at every difficulty and skill', () => {
+    for (const d of DIFFICULTIES) {
+      for (const skill of [0, 1]) {
+        for (const [w, h] of [
+          [200, 430],
+          [430, 200],
+        ] as const) {
+          const at = `${d} ${skill} ${w} x ${h}`;
+          const ladders = autoplay(new LaddersGame(LADDERS), w, h, skill, d);
+          expect(ladders[0], at).toBe('won');
+          expect(ladders[1], at).toBeLessThan(10);
+          expect(autoplay(new BoatGame(BOAT), w, h, skill, d)[0], at).toBe('won');
+          const tug = autoplay(new TugGame(TUG), w, h, skill, d);
+          expect(tug[0], at).toBe('lost');
+          expect(tug[1], at).toBeLessThan(20);
+        }
+      }
+    }
   });
 });

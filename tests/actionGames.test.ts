@@ -110,6 +110,21 @@ describe('the siege ladders (systems/story/ladders.ts)', () => {
     expect(a.rung).toBe(10 - cfg.SLIDE_RUNGS);
   });
 
+  it('he never climbs through a stone: a rung up is more than its reach, so the whole way of the step counts', () => {
+    const cfg = noStones(STORY.LADDERS);
+    const fall = cfg.STONE_SPEED * DT;
+    // Just over its reach before the step, wherever in the step's fall (plus his rung) it lands.
+    for (let k = 0; k <= 20; k++) {
+      const s = ladders(cfg);
+      s.rung = 5;
+      const over = cfg.HIT_REACH + 1e-6 + (k / 20) * (fall + 1);
+      s.stones.push({ lane: s.lane, r: s.rung + cfg.HIT_ABOVE + over, warn: 0 });
+      const ev = stepLadders(s, climbing, DT, Math.random, cfg);
+      const hits = over - fall - 1 < cfg.HIT_REACH;
+      expect(ev.includes('hit'), `${over}`).toBe(hits);
+    }
+  });
+
   it('a stone starts over the top of the board, never in the middle of the wall it shows', () => {
     const cfg: LaddersConfig = { ...STORY.LADDERS, FIRST_SPAWN: DT / 2 };
     const s = ladders(cfg);

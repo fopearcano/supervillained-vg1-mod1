@@ -87,6 +87,9 @@ export type LaddersEvent = 'climb' | 'hit';
 /** One step: his presses, the stones that come and fall, a hit. Returns what happened (for sounds and notices). */
 export function stepLadders(s: LaddersState, input: LaddersInput, dt: number, rnd: () => number, cfg: LaddersConfig): LaddersEvent[] {
   const events: LaddersEvent[] = [];
+  // Where he was before this step: a climb lifts him a whole rung, more than a stone's reach, so a
+  // stone is checked over the whole way it and he went this step (he never climbs through one).
+  const was = laddersHeight(s, cfg);
   if (input.moves) s.lane = Math.max(0, Math.min(LADDER_LANES - 1, s.lane + input.moves));
   s.climbT -= dt;
   if (input.climb && s.hitT <= 0 && s.slide <= 0 && s.climbT <= 0) {
@@ -109,8 +112,11 @@ export function stepLadders(s: LaddersState, input: LaddersInput, dt: number, rn
       f.warn -= dt;
       continue;
     }
+    // How far it is over the place it hits him (HIT_ABOVE over his rung), before and after this step.
+    const before = f.r - was - cfg.HIT_ABOVE;
     f.r -= dt * cfg.STONE_SPEED;
-    if (f.lane === s.lane && s.hitT <= 0 && Math.abs(f.r - height - cfg.HIT_ABOVE) < cfg.HIT_REACH) {
+    const after = f.r - height - cfg.HIT_ABOVE;
+    if (f.lane === s.lane && s.hitT <= 0 && Math.min(before, after) < cfg.HIT_REACH && Math.max(before, after) > -cfg.HIT_REACH) {
       // Hit: down SLIDE_RUNGS whole rungs (drawn sliding over SLIDE_TIME), so he stands on a rung again.
       s.hitT = cfg.HIT_TIME;
       s.slideFrom = height;
