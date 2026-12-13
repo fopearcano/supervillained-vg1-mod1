@@ -4600,8 +4600,11 @@ that entry for the `city` stage of 7.1, 7.4, 7.5, 7.8 and 7.9; the other stages 
   ground shows where he cannot walk and no margin looks walkable (the generator refuses to write
   otherwise; `tests/cityPlan.test.ts` checks the cover in both banks); a door is a closed door, an
   arch a dark vault, never a void that reads as a way through. The landmarks stand above the
-  houses round them (the Great Church's dome and the Boukoleon highest), except the palace halls,
-  held to a 100 px frame: taller, they hide the places 7.5's Doge is put by `inSightNear`.
+  houses round them (the Great Church a broad, low cascade of half-domes under its great dome, the
+  most massive building of the city; the columns, the Pharos and the obelisks the tall marks to
+  steer by), except the palace halls, held to a 100 px frame: taller, they hide the places 7.5's
+  Doge is put by `inSightNear`. Each landmark's height is the generator's `LANDMARK_TOPS`; the
+  catalogue's own height is only the placeholder's.
 - **The plan** (96 x 72, `content/maps/storyMaps.ts` and `content/maps/cityPlan.ts`, written by
   `scripts/city/` (development only: the seeded layout, its writer into the sources and the floor
   design's writer into both manifests; docs/CITY.md says how to run them)): the Marmara at the top of the screen,
