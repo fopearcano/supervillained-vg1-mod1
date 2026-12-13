@@ -399,8 +399,11 @@ drawn in code (the `tear`, `mask` and `halo` cases of `placeholders/storyArt.ts`
 their bars' colours, as in the pack's own previews, over any ground; the delivered `tear` stays the
 walk's pickup and the Book's (the beat games no longer show it). The beat games (4.1, 4.3,
 `ui/minigames/rhythmView.ts`) raise the delivered `banner` (both variants) beside the track for
-each beat struck, placed by its top-left corner, not by its anchor at the foot. The
-knight's kit has no delivered art.
+each beat struck, placed by its top-left corner, not by its anchor at the foot, and show Zampanò
+at the board's left in his dream costume's own sheet (`ui/minigames/beatFigure.ts`: in 4.1 his
+`walk` frames, a step for each beat struck; in 4.3 his `sit` frames, with an oar, a plank and a
+strip of sea drawn in code); a delivered pose would replace them ("Wanted: the mini-games' painted
+art", below). The knight's kit has no delivered art.
 
 The siege of Constantinople (7.3, 7.7) adds two code-drawn pieces. `steed` (48 × 40, anchor
 (24, 38), 25 variants) is the war horse of the charge, ridden by Zampanò and the battalions
@@ -409,7 +412,9 @@ canter), seen from the side and mirrored for the left; the delivered `war-horses
 variant order (the code-drawn fallback is `placeholders/steedArt.ts`). The flying bridge (7.7,
 `ui/minigames/bridgeView.ts`) is drawn with Graphics each frame, like the other mini-game views:
 the tower in the stage's wall palette, the ship, the bridge and its ropes, the axe-man, and the
-crowned Bagnaskiz's half-size portrait on his hillock (his `bagnaskizEmperor` art).
+crowned Bagnaskiz's half-size portrait on his hillock (his `bagnaskizEmperor` art; with
+`?as=bagnaskiz`, who wears that armour at the ropes, the crowned king's `king` sheet, in the same
+40-px cell and anchor: `bridgeEmperor`).
 
 **Mini-game layers** (the same pack), `public/minigame-art/`, loaded when their mini-game starts
 (`tryLoadTexture`; the drawn scene stays if one is missing): `flying-bridge-dawn.png` (2172 × 724,
@@ -421,12 +426,63 @@ its row 18) in a scene otherwise drawn in code (`ui/minigames/boatView.ts`: the 
 fleet far off, the horse transport's hull and door, the hay and the cask aboard; Zampanò rowing
 and Watson bailing are their own sheets); a drawn skiff stands in until it loads. The tug's two
 layers are painted at twice the logical resolution and drawn at a uniform half scale (180 × 60:
-`TUG_ART_W`, `TUG_ART_H` in `ui/minigames/sideways.ts`), anchored on the right (the breach's hole
+`TUG_ART_W`, `TUG_ART_H` in `ui/minigames/sideways.ts`), reduced to it once when the tug starts
+(each pixel the mean of the four it covers, `core/util/resample.ts`; the run below cut first with
+`cropRGBA`, then reduced the same way) and drawn 1:1; where the image cannot be read back they are
+drawn at half scale with nearest sampling, as before. Anchored on the right (the breach's hole
 where Aleaume goes in). Where the view is wider, a plain run cut from the layer is repeated to its
 left (`FILL` in `ui/minigames/tugView.ts`, in the art's px: `breach.png` x 58, 142 wide;
 `golden-horn.png` x 13, 122 wide). A repainted layer must keep those columns plain, joining
 themselves without a seam: the breach's battlements, wall and rubble; the golden horn's tower, wall
-and roofs over the sea. The hole and the moon stay outside them.
+and roofs over the sea. The hole and the moon stay outside them. `flying-bridge-dawn.png` is
+reduced in the game to the size it is drawn at (387 to 1119 px wide, as wide as the view and down
+to the sea), when the bridge starts and again when the screen turns: each pixel the area-weighted
+mean of the pixels it covers, over the part the view shows only (`core/util/resample.ts`,
+`core/assets/downscale.ts`; `bridgeSky` in `ui/minigames/bridgeView.ts`), drawn 1:1. So a
+replaced sky of any size or proportion needs no other step. The delivered file stays in
+`public/minigame-art/` and still ships; nothing was replaced, so nothing moved to `art-archive/`.
+
+**Wanted: the mini-games' painted art** (the owner's Pixel Lab pass; nothing delivered yet: the
+boards stay drawn in code, and a missing file keeps today's drawing, `tryLoadTexture` as for
+`golden-horn-skiff.png`; `docs/BACKLOG.md`, "Mini-games: the owner's calls", 1 and 2). Nothing is
+wired yet: each file below says where it plugs in. Every file goes in `public/minigame-art/`,
+drawn at the game's own scale (1 art px = 1 logical px, nearest sampling, never scaled), on a
+transparent background, with no drop shadow, lit from the top left.
+
+The boards:
+
+| File | Size (px) | What it is | Placed | Plugs in |
+|---|---|---|---|---|
+| `boat-transport.png` | 80 × 76, 1 frame | 4.2's horse transport, its stern end seen from the side. Cap rail on rows 0-1; posts 2 px wide every 14 px from x 6, rows 1-6; the rail on row 7; the hull curving in 8 px from the rail to the waterline (row 71); a dark wale on rows 21-23; the horses' door at x 20-41 (`BOAT_DOOR`), rows 29-60, framed, with two iron hinges; the rope at x 12 (`BOAT_ROPE_X`), rows 7-69; rows 72-75 sit under the sea's front strip. Columns 46-79 plain planking: the screen's edge cuts it anywhere from x 52 (upright at 192 px) to x 64. Palette: planks #4a3026 #5f3f30 #7a5236, rail #c49356, door #2a1a16 framed #8a6040, outline #1d1216, rope #d6ac74 (the browns of `golden-horn-skiff.png`) | anchor (0, 7), the rail's left end, at (`hullX`, `hullTop`). Upright the sea's line is row 71; sideways it is 50 to 64 px under the rail (rows 57 to 71), so the art is cut at the sea's line + 4 there and the door's top must read alone | `boatView.ts` `drawHull` |
+| `boat-load.png` | 30 × 10 | the bale of hay (17 × 8, at its left, from row 2) and the water cask (10 × 10, at its right). Hay #c9a548 #f0d37a #8a6a2a, cask #7a4c2e #a06a40 #3a2a24 | top-left at (skiff x + 38, skiff y + 2) | `boatView.ts` `drawSkiff` |
+| `boat-fleet.png` | 40 × 16, two 20 × 16 variants | a far ship: hull, one mast and a lateen sail, nearly black against the dusk (#0e1428, sail #3a4a6a) | anchor (0, 16) on the horizon, at (round(0.12 w) or round(0.42 w), `seaY`) | `boatView.ts` `drawBackdrop` |
+| `beat-board.png` | 48 × 24, two 24 × 24 cells | the beat games' box: 0 the parade (4.1), crimson cloth with a gold border (#ff2a3a #ffe23a); 1 the rowing (4.3), dark oak with iron corners. A nine-slice with 8-px borders: the edges plain along their length (they are stretched), the centre flat at about 60 % opacity | over `RhythmLayout.box` | `rhythmView.ts`, a `NineSliceSprite` in place of `retroBox` |
+| `beat-frame.png` | 60 × 30, two 30 × 30 frames | the hit frame: at rest a 24 × 24 ring with 3 px clear round it; on the beat the whole 30 × 30 ring, brighter | anchor (15, 15) at (`hitX`, `hitY`) | `rhythmView.ts` `draw`, in place of `frameRect` |
+| `beat-cue.png` | 88 × 14, two 44 × 14 plates | 0 a pennant for RAISE (4.1), 1 an oar blade for ROW (4.3). The cue word (white with a black outline, up to 40 × 8) is drawn over it, so the plate's middle 40 × 8 is flat and dark | anchor (22, 7) at each cue's middle | `rhythmView.ts`, under each cue's word |
+
+Zampanò's poses: `public/minigame-art/poses/<skin>-<pose>.png`, a strip of 40 × 40 cells, the
+anchor (20, 36) in every cell (the feet or the seat, as in the sheets: the sprites' anchor 0.5,
+0.9). The figure is as big as in his sheet (`zampanoKnight` sit E: 24 × 30 px, feet on row 35) and
+uses only that sheet's colours (17 in sit E: steel greys #2c2f33 to #c9cbcf, cream fur #eedec5
+#fdf1e0, teal #03282b #3d5c5d #a6c0bf). Skins: `zampanoKnight` is required (the dream's costume);
+`sbrimbrulonKnight` and `bagnaskizEmperor` are optional (`?as=`), and a missing one keeps today's
+anim. Generate each from the named frame of his sheet as reference.
+
+| Pose | Size (px) | Frames | Used by, in place of | Reference |
+|---|---|---|---|---|
+| `row` | 160 × 40 | catch, drive, finish, recover; facing E, seated. The oar stays drawn in code from his paws, so keep them, within 1 px, at (33, 27), (31, 27), (27, 26) and (30, 27) in the four cells: (13, −9), (11, −9), (7, −10) and (10, −9) from the anchor (today a fixed point: the boat's (11, −9), the beat board's `OAR_FROM` (10, −9) in `beatFigure.ts`, which then reads the frame's point from a table) | 4.2 and 7.1 in place of `sit` E; 4.3's figure on the beat board too, in place of its `sit` frames, under the oar it draws. A frame by the stroke's phase: `sinceStroke` / 0.34 (`OAR_STROKE`) under 0.33 drive, under 0.66 finish, under 1 recover, else catch | sit E |
+| `raise` | 160 × 40 | the banner held low, the same swaying, lifting, raised high (the pole's top no higher than row 5, 31 px over the anchor, `RHYTHM_FIGURE`'s room: upright the box's top is 34 px over his foot; the cloth like the `banner` prop's); facing E, standing | 4.1's figure on the beat board, in place of `BeatFigure`'s march: frames 0 and 1 alternate on the beat; each beat struck plays 2 for 0.1 s, then 3 for 0.25 s | idle E |
+| `climb` | 200 × 40 | four climb frames (left paw up, both, right paw up, both) and one struck frame; facing N, on the rungs (the ladder stays drawn in code) | 5.2 in place of walk N: one cycle every 4 rungs, the struck frame while `hitT` > 0 | walk N |
+| `pull` | 160 × 40 | brace, heave, heave deeper, dragged a step forward; facing E, leaning back, paws forward, nothing held drawn | 7.7's tug in place of run E | run E |
+| `haul` | 120 × 40 | both ropes held, hauling the left (turned NW), hauling the right (NE); facing N | 7.7's bridge in place of idle N / NW / NE (frame 2 or 3 for `HAUL_LEAN` 0.25 s after a haul) | idle N |
+| `watsonKnight-bail` | 160 × 40 | the bucket in his lap, scooping over the side, lifting, throwing (the water's arc inside the cell); facing W, seated | 4.2's mate in place of sit W and the bucket drawn in code; the last three frames at about 9 a second while BAILING OUT | `watsonKnight` sit W |
+
+Where the beat games' figure stands (`RhythmLayout.figureX`, `figureY` in
+`ui/minigames/sideways.ts`: the anchor's point, his foot): upright at (box x + 4 + 16, hit line's y
++ 15), sideways at (box x + 8 + 16, hit line's y + 14), the box's left, facing the hit frame. The
+layouts keep `RHYTHM_FIGURE` clear round that point for him: 16 px to his left, 31 above, 33 to his
+right (the oar, its tip and its splash) and 5 below (the plank and the sea), checked at every
+upright and sideways size the tests know; a delivered `raise` or `row` must stay inside it.
 
 `exitLandmark` is the palette-aware threshold family for physical exits. It covers the park, ivy lane,
 gangplank, campaign entrance, scorched courtyard, palace, breach, shattered dream, Zara storehouse,
@@ -532,6 +588,22 @@ use and only in the full game (the Green Zone test edition has no story and ship
   the radiator, the pink note over a thing not yet played), placed by `story/bandThing.ts`. Each
   drawing's feet are its `WORLD_ANCHOR`; a delivered PNG would replace a `drawWorld…` function with
   the same size and anchor.
+
+### The beat games' music (story only)
+
+The beat games (4.1, 4.3) play their own accompaniment on their own beats, under the level's track,
+which is held down while they run: `src/core/audio/beatSounds.ts` (`BEAT_SOUNDS`: `beatChant` a
+plainchant voice on G3, `beatDrone` a G-D drone, `beatDrum` a galley drum, `beatCall` a horn on D4),
+synthesized, handed to the AudioEngine by StoryFlow (`addSounds`, beside the One-Dog Band's;
+`AddedSoundName` in `patches.ts`), so the Green Zone test edition ships none of it. The notes are
+scores in `src/systems/story/beatScore.ts`: 4.1 the hymn *Veni Creator*'s plainchant melody, without
+words (public-domain chant: the Liber Usualis, 1961, p. 885, as transcribed at GregoBase, chant
+2923; `docs/STORY-SOURCES.md`), measured to the game's beats; 4.3 a horn call on the count-in and a
+drum on every beat (invented). They play on the SOUNDS level, not MUSIC (they are the game's beat),
+and are silent at SOUNDS 0. A recorded replacement: a file in `assets/sounds/` wired in `files.ts`,
+then the sound's entry in `BEAT_SOUNDS` made a `DerivedSound` that reads it (`addSounds` takes
+either), as the band's bucket is; every note is played at the score's pitch by its playback rate
+(`pitchRate`, from the sound's own pitch), so a recorded chant note must be a G3.
 
 ## Title page art
 

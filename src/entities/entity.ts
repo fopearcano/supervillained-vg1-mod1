@@ -30,6 +30,11 @@ export abstract class Entity extends Container implements Sortable {
   fadeTarget = 1;
   /** Approx. sprite box relative to the anchor (for culling and occlusion), in px. */
   cullBox = { x: -16, y: -32, w: 32, h: 32 };
+  /**
+   * Kept off the stage's drawing (a mini-game draws him on its board: MiniGame.hidesPlayer).
+   * Drawing only: he still moves, collides and is followed by the camera.
+   */
+  offStage = false;
 
 
   setPosition(gx: number, gy: number): void {

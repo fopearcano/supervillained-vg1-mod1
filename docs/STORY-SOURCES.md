@@ -37,6 +37,12 @@ each scene is history, and what happened to old saves.
 Clari chapters 49–60 and 82–90 of the De Re Militari text were not read closely; no scene
 relies on them.
 
+One piece of music is taken from a source, not a text: 4.1's beat game plays the plainchant
+melody of the hymn *Veni Creator Spiritus*, mode 8, as transcribed at GregoBase (chant 2923,
+`gregobase.selapa.net`, the Solesmes version; its sources: The Liber Usualis, Solesmes, 1961,
+p. 885; the Graduale Romanum, 1961, p. 150*; the Liber antiphonarius, 1960, p. 500). The melody
+only: no word of the hymn is shown or sung (`src/systems/story/beatScore.ts`, `VENI_CREATOR`).
+
 ## How true is each part
 
 Categories used below and in the `source` fields:
@@ -188,16 +194,16 @@ contrast and any "code of chivalry" list are not used: neither is in the transcr
 | 3.2 | The treaty terms and sums (Villehardouin pp. 6–7, 15–16; Clari XI–XII) | The collecting bowl round; the fares across the camp on Saint Nicholas (errand); Bagnaskiz's toll in the errand (ADAPTATION; no source). |
 | 3.3 | The envoys weep before the people, 1201 (Villehardouin pp. 7–8) | Playing it as a recollection. |
 | 3.4 | The island, the food threat, Zara, secrecy (Clari 10–13 / XI–XIII); the Doge takes the cross (Villehardouin pp. 16–17) | The bread seller; the eavesdropping; the food at the landing (errand). |
-| 4.1 | *Veni Creator* from the ships' castles (Clari 13); sailing October 1202 (Villehardouin p. 19) | The beat game; Watson; the stores carried to the galleys (errand). |
+| 4.1 | *Veni Creator* from the ships' castles (Clari 13); sailing October 1202 (Villehardouin p. 19); the hymn's plainchant melody, mode 8 (Liber Usualis, 1961, p. 885; transcribed at GregoBase, chant 2923): melody only, no text quoted | The beat game; the melody measured to the beat game's beats, lines 1, 2 and 4 of the first strophe (ADAPTATION); Watson; the stores carried to the galleys (errand). |
 | 4.2 | Horse transports exist (Clari 10, 13) | The whole task. |
-| 4.3 | Zara and the arrival on the eve of Saint Martin (Villehardouin pp. 16, 19–20; Clari 13–14) | The rumours; the squall and the stores from deck to deck (errand); Watson's dirty trick in the errand (ADAPTATION; no source). |
+| 4.3 | Zara and the arrival on the eve of Saint Martin (Villehardouin pp. 16, 19–20; Clari 13–14) | The rumours; the squall and the stores from deck to deck (errand); Watson's dirty trick in the errand (ADAPTATION; no source); the rowing's horn and drum (ADAPTATION; no source). |
 | 5.1 | The abbot's prohibition; the divided host (Villehardouin pp. 20–21); Zara's papal letter (Clari 14) | Carrying the messages; the choice. |
 | 5.2 | Siege, surrender, division of the city (Villehardouin pp. 21–22) | The ladder, the bolt of cloth; the spent quarrels below the wall (errand); Bagnaskiz's toll in the errand (ADAPTATION; no source). |
 | 5.3 | The fray between Venetians and pilgrims (Villehardouin p. 22; Clari 15) | The three speeches; the choice; the crosses torn off in the night (errand). |
-| 5.4 | Envoys to Rome; the absolution (Villehardouin pp. 26–27; Clari 15) | The writing table (LetterGame). |
+| 5.4 | Envoys to Rome; the absolution (Villehardouin pp. 26–27; Clari 15) | The writing table (LetterGame): which words own or excuse what was done and what the letter is worth; the envoy's lines on how the barons took it. |
 | 5.5 | Wintering at Zara; no money for Egypt (Clari 13, 16 / XVI) | The sail, the board. |
 | 6.1 | Desertions; a ship to Syria (Villehardouin pp. 25–26); hardship (Clari XVI) | Rations, dice, the shared loaf; the stores and firewood of the winter camp (errand); Bagnaskiz's toll in the errand (ADAPTATION; no source). |
-| 6.2 | The young Alexios's offer; only twelve swear (Villehardouin pp. 23–25); Boniface knew him (Clari XVII) | The trail of talk. |
+| 6.2 | The young Alexios's offer; only twelve swear (Villehardouin pp. 23–25); Boniface knew him (Clari XVII) | The trail of talk; the garbled pieces and the slips. |
 | 6.3 | Corfu; Pierre's camp wants to stay; the chiefs kneel; Michaelmas; Pentecost sailing (Villehardouin pp. 27–30; Clari 31–33, 39) | Zampanò's advice; the ships' stores before Pentecost (errand); Watson's dirty trick in the errand (ADAPTATION; no source). |
 | 7.1 | The city watching; the prince shown and not recognised (Clari 40–41; Villehardouin pp. 35–36) | Niketas on the walls; the rowing. |
 | 7.2 | 17 July 1203; the Doge and the standard (Villehardouin pp. 41–45); Arras-sized fire (Clari 46) | Following the banner; carrying word. |

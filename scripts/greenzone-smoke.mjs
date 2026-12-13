@@ -196,9 +196,9 @@ try {
   const tag = await tagOn(page);
   check(tag.tag === 'TEST: THE GREEN ZONE' && tag.visible && tag.lives && tag.width <= tag.w - 4, `the test tag and the lives counter: ${JSON.stringify(tag)}`);
   await shot('title');
-  // A narrow screen (160 px wide): the shorter tag, inside the screen.
+  // A window 160 px wide (under DISPLAY.MIN_WIDTH, so the view is 160 px wide): the shorter tag, inside the screen.
   {
-    const narrow = await browser.newPage({ viewport: { width: 320, height: 568 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true });
+    const narrow = await browser.newPage({ viewport: { width: 160, height: 568 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true });
     watch(narrow);
     await narrow.goto(url);
     await narrow.waitForFunction(() => window.__sv?.top()?.livesCounter, null, { timeout: 30000 });

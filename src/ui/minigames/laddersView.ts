@@ -10,6 +10,9 @@ import { hex } from '../../core/util/color';
 import { LADDER_ZONE_NAMES, laddersClimbZone, laddersInfo } from './actionHints';
 import { LADDER_WARN_H, ladderX, laddersRungY, type LaddersLayout, type LaddersSideways } from './sideways';
 
+/** The ground at the wall's foot, under rung 0: earth, and its lit edge. */
+const GROUND = [0x5a4632, 0x7a6244] as const;
+
 /** Frame `k` of a looping cycle, wrapped to the frames this character's sheet has for `anim`. */
 function cycleFrame(key: CharacterKey, anim: AnimName, k: number): number {
   const n = CHARACTERS[key].anims[anim]?.frames ?? 1;
@@ -39,11 +42,11 @@ export interface LaddersFrame {
 }
 
 /**
- * The siege ladders' screen (5.2): the wall (in the chapter's masonry), three ladders, the stones
- * coming down them, Zampanò climbing (in the costume of the dog played), the band under the HUD the
- * parapet and the stones come down from under (a stone still under it, or still on the parapet,
- * blinks over its ladder in the band's foot) and the count with its hint. Drawn from the game's
- * state at the end of each update, and again when the screen turns.
+ * The siege ladders' screen (5.2): the wall (in the chapter's masonry) on the ground at its foot,
+ * three ladders, the stones coming down them, Zampanò climbing (in the costume of the dog played),
+ * the band under the HUD the parapet and the stones come down from under (a stone still under it,
+ * or still on the parapet, blinks over its ladder in the band's foot) and the count with its hint.
+ * Drawn from the game's state at the end of each update, and again when the screen turns.
  */
 export class LaddersView extends Container {
   private readonly masonry = new TilingSprite({ visible: false });
@@ -106,13 +109,23 @@ export class LaddersView extends Container {
         g.rect(x + 5, top - 29, 4, 1).fill(wallLight!);
       }
     }
+    // The ground at the wall's foot, under rung 0: just under him at the start, then scrolled down
+    // and off as he climbs. The ladders stand on it.
+    const foot = y(0) + 6;
+    if (foot < h) {
+      g.rect(0, foot, w, h - foot).fill(GROUND[0]);
+      g.rect(0, foot, w, 2).fill(GROUND[1]);
+    }
     for (let l = 0; l < LADDER_LANES; l++) {
       const x = ladderX(w, l);
       const start = Math.max(top - 6, 0);
-      for (const rail of [x - 11, x + 7]) {
-        g.rect(rail, start, 4, h - start).fill(0x3d292b);
-        g.rect(rail + 1, start, 2, h - start).fill(0xa67247);
-        g.rect(rail + 1, start, 1, h - start).fill(0xd0975c);
+      const end = Math.min(h, foot);
+      if (end > start) {
+        for (const rail of [x - 11, x + 7]) {
+          g.rect(rail, start, 4, end - start).fill(0x3d292b);
+          g.rect(rail + 1, start, 2, end - start).fill(0xa67247);
+          g.rect(rail + 1, start, 1, end - start).fill(0xd0975c);
+        }
       }
       for (let r = 0; r <= s.rungs; r++) {
         const ry = y(r);

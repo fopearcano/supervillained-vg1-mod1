@@ -5,7 +5,7 @@ import { balancedChars } from '../text/format';
 import { C, frameRect } from '../widgets/retro';
 import { hex } from '../../core/util/color';
 
-/** A word game's button: its hit rect, its label and the id the game reads (scripts read `id`). */
+/** A word game's button (or a lost beat game's TRY AGAIN / GO ON): its hit rect, its label and the id the game reads (scripts read `id`). */
 export interface Button {
   x: number;
   y: number;
@@ -15,7 +15,7 @@ export interface Button {
   id: string;
 }
 
-/** The keyboard highlight's state (the game's KeyCursor, story/minigames/words.ts). */
+/** The keyboard highlight's state (KeyCursor, story/minigames/buttonPicker.ts). */
 export interface ButtonCursor {
   /** The highlighted button among `count`, or -1 while hidden. */
   current(count: number): number;

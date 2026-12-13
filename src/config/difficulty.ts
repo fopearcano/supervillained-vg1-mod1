@@ -3,8 +3,11 @@
  * visit): SQUIRE (easy), KNIGHT (medium: the game as tuned, every factor 1 and nothing added) and
  * CRUSADER (hard). It is read when a fight, a sight-cone walk or a mini-game starts
  * (story/walk/combat.ts, story/walk/walkStep.ts, story/minigames/rhythm.ts, action.ts and
- * bridge.ts). The Green Zone walk (1.0) keeps its own LIVES and ignores it; the story itself
- * (scenes, choices, meters, quotas) is the same at every level.
+ * bridge.ts; never the word games, 5.4 and 6.2: difficulty scales timing and fights, never
+ * reading. Neither has a clock to scale, since the rumour's pieces arrive every
+ * STORY.RUMOUR.ARRIVE_EVERY s and wait for him, and what they pay is the story's). The Green Zone
+ * walk (1.0) keeps its own LIVES and ignores it; the story itself (scenes, choices, meters,
+ * quotas) is the same at every level.
  */
 export type Difficulty = 'squire' | 'knight' | 'crusader';
 
@@ -23,7 +26,16 @@ export interface DifficultyLevel {
   FORGIVE_KNOCKDOWN: boolean;
   /** The rhythm game's hit window (STORY.RHYTHM.WINDOW). */
   RHYTHM_WINDOW: number;
-  /** The time to the first falling stone on the ladders and between the next ones (STORY.LADDERS.FIRST_SPAWN, SPAWN). */
+  /**
+   * The beat games' tempo, times STORY.PARADE.BPM and STORY.ROWING.BPM: SQUIRE plays them slower,
+   * so its wider window stays under a quarter beat (DECISIONS.md, the beat games' SQUIRE).
+   */
+  RHYTHM_TEMPO: number;
+  /**
+   * The time to the first falling stone on the ladders and between the next ones, at the foot and at
+   * the top (STORY.LADDERS.FIRST_SPAWN, SPAWN, SPAWN_TOP); never their speed, so a stone's warning is
+   * the same at every level.
+   */
   LADDERS_SPAWN: number;
   /** The flying bridge's openings and the band its ropes must hold (STORY.BRIDGE.BITE_X, BAND). */
   BRIDGE_WINDOW: number;
@@ -45,7 +57,8 @@ export const DIFFICULTY: {
       FOE_WINDUP: 1.45,
       FOE_SPEED: 0.85,
       FORGIVE_KNOCKDOWN: true,
-      RHYTHM_WINDOW: 1.36,
+      RHYTHM_WINDOW: 1.25,
+      RHYTHM_TEMPO: 0.85,
       LADDERS_SPAWN: 1.3,
       BRIDGE_WINDOW: 1.35,
       BOAT_SPLASH: 0.6,
@@ -57,6 +70,7 @@ export const DIFFICULTY: {
       FOE_SPEED: 1,
       FORGIVE_KNOCKDOWN: false,
       RHYTHM_WINDOW: 1,
+      RHYTHM_TEMPO: 1,
       LADDERS_SPAWN: 1,
       BRIDGE_WINDOW: 1,
       BOAT_SPLASH: 1,
@@ -68,6 +82,7 @@ export const DIFFICULTY: {
       FOE_SPEED: 1.15,
       FORGIVE_KNOCKDOWN: false,
       RHYTHM_WINDOW: 0.7,
+      RHYTHM_TEMPO: 1,
       LADDERS_SPAWN: 0.8,
       BRIDGE_WINDOW: 0.75,
       BOAT_SPLASH: 1.5,

@@ -12,6 +12,12 @@ export interface Step {
   update(dt: number, ctx: StoryScene): StepStatus;
   /** Called when the step ends (or the scene is torn down while it runs). */
   stop?(ctx: StoryScene): void;
+  /**
+   * The scene is committed as it stands (SKIP SCENE: StoryScene.settle), before it is torn down:
+   * what the step holds back for later is applied now (a mini-game's result, held through its end
+   * on the board).
+   */
+  settle?(ctx: StoryScene): void;
   /** Called when the step resumes after an interruption (see StoryScene.interrupt). */
   resume?(ctx: StoryScene): void;
   /**
@@ -51,6 +57,9 @@ export class ResumeStep implements Step {
   }
   stop(ctx: StoryScene): void {
     this.inner.stop?.(ctx);
+  }
+  settle(ctx: StoryScene): void {
+    this.inner.settle?.(ctx);
   }
   resize(w: number, h: number, ctx: StoryScene): void {
     this.inner.resize?.(w, h, ctx);

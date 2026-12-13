@@ -6,7 +6,8 @@
  * save's CONTINUE through the rewritten Level 1 scenes and on), `menus`
  * (double presses during a transition, Escape and the Android Back button on each kind of
  * screen, the MENU button after a resize, the continue / confirm keys, OPTIONS' MUSIC and SOUNDS
- * levels and ART), `keys` (the letter, the rumour and the flying bridge played from the keyboard), `walk`
+ * levels and ART), `keys` (the parade's TRY AGAIN / GO ON, the letter, the rumour and the flying bridge
+ * played from the keyboard), `walk`
  * (the Green Zone: Bagnaskiz's band rushing in from off-screen half way, at a big NOW!),
  * `controls` (the joystick and buttons come back after the pause menu, two cut-ins in one walk,
  * the Green Zone's briefing, pause and its CONTROLS) and `trick` (Watson's dirty trick in the 4.3
@@ -2132,7 +2133,9 @@ async function keyChecks(page) {
   /**
    * The scene, and the mini-game it is running: its buttons, the highlighted one, the letter's
    * words, the rumour's pieces placed, and whether its guard is over (`ready`: the word games drop
-   * taps and confirm keys for STORY.CHOICE_GUARD after they start and after a change of phase).
+   * taps and confirm keys for STORY.CHOICE_GUARD after they start and after a change of phase); a
+   * lost beat game's TRY AGAIN / GO ON (`choice`: whether they take a pick yet, their ids, the
+   * highlighted one), the game's clock (`gameTime`: under 0 in the count-in) and the meters.
    */
   const state = () =>
     page.evaluate(() => {
@@ -2142,12 +2145,18 @@ async function keyChecks(page) {
       const g = top.current?.game;
       const ids = g?.buttons?.map((b) => b.id) ?? [];
       const k = g?.picker ? g.picker.cursor.current(ids.length) : -1;
+      const c = top.current?.choice;
+      const cids = c ? c.buttons.map((b) => b.id) : [];
+      const ck = c ? c.picker.cursor.current(cids.length) : -1;
       return {
         scene: top.constructor.name,
         sub: d.sub,
         step: d.step,
         minis: [...d.metrics.minis],
         flags: { ...top.state.flags },
+        meters: { ...top.state.meters },
+        gameTime: g ? g.time : null,
+        choice: c ? { live: c.live, ids: cids, lit: ck >= 0 ? cids[ck] : null } : null,
         game: g
           ? {
               name: g.constructor.name,
@@ -2190,10 +2199,37 @@ async function keyChecks(page) {
   };
   /** Waits out a word game's guard (after it starts, after a change of phase): the next confirm key counts. */
   const settle = () => waitFor((q) => !q.game || q.game.ready !== false, 2000);
-  const ended = (name) => (s) => s.minis.includes(`${name}:won`) && s.step !== 'MiniGameStep';
+  /** Won (cleanly or roughly: `<Class>:won(rough)`), and the scene has moved on. */
+  const ended = (name) => (s) => s.minis.some((m) => m.startsWith(`${name}:won`)) && s.step !== 'MiniGameStep';
+
+  // 4.1: the parade lost (nothing pressed): TRY AGAIN and GO ON under its banner, from the keys
+  // only. Nothing is applied before GO ON; TRY AGAIN plays it again from the count-in; GO ON lets
+  // the scene go on with the loss, its reward (Sentiment +2) applied once.
+  let s = await toMini('4.1');
+  check(s.game?.name === 'RhythmGame', `4.1 reaches the parade (${s.step})`);
+  if (s.game?.name === 'RhythmGame') {
+    const before = s.meters.sentiment;
+    s = await waitFor((q) => q.choice?.live, 20000);
+    check(s.choice?.ids.join() === 'retry,on' && s.minis.join() === 'RhythmGame:lost', `lost, TRY AGAIN and GO ON show under its banner (${s.choice?.ids}; ${s.minis})`);
+    check(s.meters.sentiment === before, `nothing applied before GO ON (Sentiment ${before}, now ${s.meters.sentiment})`);
+    check(s.choice?.lit === null, `no highlight before a key (${s.choice?.lit})`);
+    s = await press('Enter', (q) => q.choice?.lit === 'retry');
+    check(s.choice?.lit === 'retry' && s.step === 'MiniGameStep', `with no highlight, Enter only lights TRY AGAIN (${s.choice?.lit}; ${s.step})`);
+    s = await press('Space', (q) => !q.choice);
+    check(!s.choice && s.game?.name === 'RhythmGame' && s.gameTime < 0, `Space on TRY AGAIN plays it again from the count-in (${s.game?.name}, time ${s.gameTime})`);
+    s = await waitFor((q) => q.choice?.live, 20000);
+    check(!!s.choice?.live && s.minis.join() === 'RhythmGame:lost,RhythmGame:lost', `lost again: both buttons again (${s.choice?.ids}; ${s.minis})`);
+    s = await press('ArrowRight', (q) => q.choice?.lit === 'retry');
+    check(s.choice?.lit === 'retry', `an arrow shows the highlight where it is, on TRY AGAIN (${s.choice?.lit})`);
+    s = await press('ArrowRight', (q) => q.choice?.lit === 'on');
+    check(s.choice?.lit === 'on', `the next arrow moves it to GO ON (${s.choice?.lit})`);
+    s = await press('KeyX', (q) => q.step !== 'MiniGameStep');
+    check(s.step !== 'MiniGameStep' && s.minis.join() === 'RhythmGame:lost,RhythmGame:lost', `X on GO ON: the scene goes on with the loss (${s.step}; ${s.minis})`);
+    check(s.meters.sentiment === Math.min(100, before + 2), `the loss's reward, once: Sentiment +2 (${before}, now ${s.meters.sentiment})`);
+  }
 
   // 5.4: write, send, write it again with the debt named, send, hear the answer out.
-  let s = await toMini('5.4');
+  s = await toMini('5.4');
   check(s.game?.name === 'LetterGame', `5.4 reaches the letter (${s.step})`);
   if (s.game?.name === 'LetterGame') {
     s = await settle();
@@ -2224,6 +2260,8 @@ async function keyChecks(page) {
     s = await settle();
     s = await press('Enter', ended('LetterGame'));
     check(s.flags.letter === 'named', `the debt is named (letter: ${s.flags.letter})`);
+    // WERE COMPELLED, OUR DEBT TO VENICE, PENITENT: half-honest; ch5 passes LetterGame its rewards.
+    check(s.flags.letterTone === 'mixed', `the letter reads half-honest (letterTone: ${s.flags.letterTone})`);
     check(ended('LetterGame')(s), `the scene moves on past the mini-game at once (${s.step}; ${s.minis})`);
   }
 
@@ -2235,9 +2273,11 @@ async function keyChecks(page) {
     s = await settle();
     const confirms = ['Enter', 'Space', 'KeyJ', 'KeyX'];
     for (let k = 0; k < 120 && s.game?.name === 'RumourGame' && s.game.placed < 6; k++) {
-      const { ids, lit, placed } = s.game;
+      const { ids, lit, placed, ready } = s.game;
       const target = ids.indexOf(String(placed));
-      if (target < 0) {
+      // A placement holds the confirm keys for CHOICE_GUARD while the list reflows.
+      if (!ready) s = await waitFor((q) => q.game?.ready !== false, 1000);
+      else if (target < 0) {
         await wait(200);
         s = await state();
       } else if (lit === null) s = await press('ArrowDown', (q) => q.game?.lit != null);
@@ -2247,8 +2287,14 @@ async function keyChecks(page) {
       } else s = await press(confirms[placed % confirms.length], (q) => !q.game || q.game.placed !== placed);
     }
     check(s.step === 'MiniGameStep' && s.game?.placed === 6, `the whole offer held on the board before the scene goes on (${s.step}; ${s.game?.placed})`);
+    // No piece was picked out of turn: a clean win, THE WHOLE OFFER on a green plate over the heading's place.
+    const plate = await page.evaluate(() => {
+      const b = window.__sv.top().current?.banner;
+      return b ? { tone: b.tone, sub: b.subText, y: b.rect.y, h: b.rect.h } : null;
+    });
+    check(plate?.tone === 'won' && plate.sub === '' && plate.h === 20, `the clean end's one-line plate (${JSON.stringify(plate)})`);
     s = await waitFor(ended('RumourGame'));
-    check(ended('RumourGame')(s), `the pieces in order with the keyboard only, and the scene moves on (${s.step}; ${s.minis})`);
+    check(ended('RumourGame')(s) && s.minis.includes('RumourGame:won'), `the pieces in order with the keyboard only, cleanly, and the scene moves on (${s.step}; ${s.minis})`);
   }
   // 7.7: the flying bridge, from the keyboard only: drop it on a free opening (Space, Enter, J, X,
   // Up in turn), then hold her with the arrows until everyone is over. Won, its end is held on the
@@ -2275,7 +2321,7 @@ async function keyChecks(page) {
     let bit = false;
     let hauled = 0;
     let b = await bridge();
-    for (let k = 0; k < 1500 && !b.done && !b.minis.includes('BridgeGame:won'); k++) {
+    for (let k = 0; k < 1500 && !b.done && !b.minis.some((m) => m.startsWith('BridgeGame:won')); k++) {
       if (b.phase === 'drop' && b.good && b.lock <= 0) {
         await page.keyboard.press(drops[dropped++ % drops.length]);
       } else if (b.phase === 'hold') {
@@ -2291,7 +2337,7 @@ async function keyChecks(page) {
     check(bit, `a drop key lays the bridge on the tower (${dropped} drops)`);
     check(hauled > 0, `the arrows haul her ropes (${hauled} hauls)`);
     s = await state();
-    check(s.minis.includes('BridgeGame:won'), `everyone over with the keyboard only (${s.minis})`);
+    check(s.minis.some((m) => m.startsWith('BridgeGame:won')), `everyone over with the keyboard only (${s.minis})`);
   }
   check(errors.length === 0, `no page errors (${errors.join(' | ') || 'none'})`);
   page.off('pageerror', onError);

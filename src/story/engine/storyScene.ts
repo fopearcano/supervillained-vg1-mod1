@@ -500,6 +500,15 @@ export class StoryScene implements Scene {
     this.screenOverlay.draw(this.w, this.h, this.world ? this.player : null);
   }
 
+  /**
+   * SKIP SCENE (and the playtest's give-up): the attempt is about to be committed as it stands, so
+   * what the running step holds back is applied to it first (a mini-game's result, held while its
+   * end shows on the board). The step is stopped later, with the scene.
+   */
+  settle(): void {
+    this.current?.settle?.(this);
+  }
+
   /** Automation (story smoke test): ends the current step at once and starts the next. */
   debugSkip(): void {
     this.runner.debugSkip();

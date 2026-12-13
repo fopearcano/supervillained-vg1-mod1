@@ -42,7 +42,7 @@
     "meters": {
       "sentiment": 59,
       "supervillained": 100,
-      "grace": 73,
+      "grace": 71,
       "standing": 48
     },
     "flags": {
@@ -58,6 +58,7 @@
       "clothRoute": true,
       "zaraOwe": "debt",
       "letter": "necessity",
+      "letterTone": "mixed",
       "comradeship": true,
       "corfu": "syria",
       "vanguard": true,
@@ -178,7 +179,7 @@
       "knight"
     ],
     "coins": 10,
-    "playTime": 2081.899999998898,
+    "playTime": 2105.9833333325378,
     "savedAt": 1767268800000,
     "notice": null
   }

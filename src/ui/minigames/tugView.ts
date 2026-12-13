@@ -1,7 +1,9 @@
-import { Container, Graphics, Rectangle, Sprite, Texture } from 'pixi.js';
+import { Container, Graphics, Rectangle, Sprite, Texture, type DestroyOptions } from 'pixi.js';
 import { isLandscape } from '../../core/app/display';
 import { textures, tryLoadTexture } from '../../core/assets';
 import { ensureCharacters } from '../../core/assets/build';
+import { readPixels, reducedTexture } from '../../core/assets/downscale';
+import { cropRGBA } from '../../core/util/resample';
 import { animationFrame } from '../../core/assets/animationTiming';
 import { CHARACTERS, textureName, type CharacterKey } from '../../core/assets/manifest';
 import { PixelText } from '../../core/render/text/pixelText';
@@ -18,7 +20,11 @@ const MAN_CAPTION = 28;
 const MAN_BACK = 30;
 /** Upright, the caption's place over the board's middle line for a dog (above the painted layer). */
 const DOG_CAPTION = -52;
-/** The painted layers are painted at twice the logical resolution: drawn at half size, every pixel kept whole. */
+/**
+ * The painted layers are painted at twice the logical resolution and drawn at half size: reduced
+ * once by area to that size and drawn 1:1 (core/assets/downscale.ts, as the bridge's sky), or,
+ * where the image cannot be read back, drawn at ART_SCALE with nearest sampling (one pixel of four).
+ */
 const ART_SCALE = TUG_ART_W / 360;
 /**
  * The plain run of each layer (x and width in the art's px) repeated to its left, where the view is
@@ -45,6 +51,10 @@ export class TugView extends Container {
   private readonly fill = new Container();
   /** The layer's plain run (FILL), cut from it once it has loaded. */
   private piece: Texture | null = null;
+  /** The scale the layer and its run are drawn at: 1 once reduced, ART_SCALE where they could not be. */
+  private artScale = ART_SCALE;
+  /** The reduced layer and run (their own canvases, freed with the view); null where not reduced. */
+  private reduced: Texture[] = [];
   private readonly skiff = new Sprite({ visible: false });
   private readonly seat = new Graphics();
   private readonly g = new Graphics();
@@ -78,15 +88,17 @@ export class TugView extends Container {
     this.hero.anchor.set(0.5, 0.9);
     this.friend.anchor.set(0.5, 0.9);
     this.scenery.visible = false;
-    this.scenery.scale.set(ART_SCALE);
     this.addChild(this.backing, this.fill, this.scenery, this.skiff, this.g, this.hero, this.friend, this.caption);
     this.scene = friendKey === 'prince' ? 'golden-horn' : 'breach';
     void tryLoadTexture(`minigame-art/${this.scene}.png`).then((art) => {
       if (!art || this.destroyed) return;
-      art.source.scaleMode = 'nearest';
       const run = FILL[this.scene];
-      this.piece = new Texture({ source: art.source, frame: new Rectangle(run.x, 0, run.w, art.height) });
-      this.scenery.texture = art;
+      if (!this.reduce(art, run)) {
+        art.source.scaleMode = 'nearest';
+        this.piece = new Texture({ source: art.source, frame: new Rectangle(run.x, 0, run.w, art.height) });
+        this.scenery.texture = art;
+      }
+      this.scenery.scale.set(this.artScale);
       this.scenery.visible = true;
       // Laid out again with the art at the next frame (drawSurround builds the fill once it has it).
       this.surroundW = 0;
@@ -102,6 +114,39 @@ export class TugView extends Container {
         this.skiff.visible = true;
       });
     }
+  }
+
+  /**
+   * The layer and its plain run reduced by area to the size they are drawn at (half), drawn 1:1;
+   * false where the image cannot be read back (no 2D canvas).
+   */
+  private reduce(art: Texture, run: { x: number; w: number }): boolean {
+    const px = readPixels(art);
+    if (!px) return false;
+    const dh = Math.round(px.height * ART_SCALE);
+    const layer = reducedTexture(px, TUG_ART_W, dh, { x: 0, y: 0, w: TUG_ART_W, h: dh });
+    const cut = { data: cropRGBA(px.data, px.width, { x: run.x, y: 0, w: run.w, h: px.height }), width: run.w, height: px.height };
+    const rw = Math.round(run.w * ART_SCALE);
+    const piece = reducedTexture(cut, rw, dh, { x: 0, y: 0, w: rw, h: dh });
+    if (!layer || !piece) {
+      layer?.destroy(true);
+      piece?.destroy(true);
+      return false;
+    }
+    this.reduced = [layer, piece];
+    this.scenery.texture = layer;
+    this.piece = piece;
+    this.artScale = 1;
+    return true;
+  }
+
+  override destroy(options?: DestroyOptions): void {
+    this.scenery.texture = Texture.EMPTY;
+    for (const c of this.fill.removeChildren()) c.destroy();
+    for (const t of this.reduced) t.destroy(true);
+    this.reduced = [];
+    this.piece = null;
+    super.destroy(options);
   }
 
   /** `pos`: how far the friend has pulled toward the hole (1: free); `touch`: the caption for a touch player, else for the keys. */
@@ -208,7 +253,7 @@ export class TugView extends Container {
     const step = FILL[this.scene].w * ART_SCALE;
     for (let x = artX - step; x > -step; x -= step) {
       const s = new Sprite(piece);
-      s.scale.set(ART_SCALE);
+      s.scale.set(this.artScale);
       s.position.set(x, artY);
       this.fill.addChild(s);
     }

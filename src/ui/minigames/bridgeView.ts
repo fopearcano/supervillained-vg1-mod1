@@ -1,11 +1,14 @@
-import { Container, Graphics, Sprite } from 'pixi.js';
+import { Container, Graphics, Sprite, Texture, type DestroyOptions } from 'pixi.js';
 import { isLandscape } from '../../core/app/display';
 import { textures, tryLoadTexture } from '../../core/assets';
 import { animationFrame } from '../../core/assets/animationTiming';
 import { ensureCharacters } from '../../core/assets/build';
+import { readPixels, reducedTexture, type Pixels } from '../../core/assets/downscale';
 import { CHARACTERS, textureName, type CharacterKey } from '../../core/assets/manifest';
 import { PixelText } from '../../core/render/text/pixelText';
 import { hex } from '../../core/util/color';
+import type { PixelWindow } from '../../core/util/resample';
+import type { BridgeCause } from '../../systems/story/flyingBridge';
 import { UPRIGHT_NOTICE_TOP } from '../hud/noticeStack';
 import { C, frameRect } from '../widgets/retro';
 import { BRIDGE_HILL_TOP, BRIDGE_STOREY, bridgeBar, bridgeSideways, SIDEWAYS_TOP, type BridgeLayout, type Rect } from './sideways';
@@ -88,10 +91,26 @@ export function barRoom(z: Rect): number {
 }
 
 /**
+ * What the bar's middle says while a missed drop waits (BridgeFrame.cause): short of the tower, on
+ * the stone, on the axe-man, torn loose; a miss in a row (the drop mashed) says STEADY! instead.
+ * Each at most 8 letters: the middle zone has 64 px at its narrowest (180 x 291; a test checks).
+ */
+export const BRIDGE_WAIT = { air: 'TOO LOW', stone: 'ON STONE', axe: 'AXES!', tore: 'TORN!', mash: 'STEADY!' } as const;
+
+/** The wait's word and colour (orange: the sea's timing; red: the axe-man, a tear or a mashed drop); null with none. */
+export function bridgeWaitLabel(cause: BridgeCause, streak: number): { text: string; color: string } | null {
+  if (!cause) return null;
+  if (cause !== 'tore' && streak >= 2) return { text: BRIDGE_WAIT.mash, color: C.red };
+  return { text: BRIDGE_WAIT[cause], color: cause === 'air' || cause === 'stone' ? C.orange : C.red };
+}
+
+/**
  * The bar's three labels (haul left, the middle, haul right) for the phase and the input in use.
  * Held, the sides haul (their arrows name the keys too) and the middle counts the men over. Before
  * the drop, a touch player taps anywhere (DROP on all three); a keyboard player reads the key in
  * the middle (with the count where it fits) and nothing on the sides, whose keys do not drop.
+ * While a missed drop waits (`wait`: bridgeWaitLabel's word), the middle says why and the sides
+ * nothing: a press drops nothing then.
  */
 export function bridgeBarLabels(
   L: Pick<BridgeLayout, 'zones'>,
@@ -99,12 +118,42 @@ export function bridgeBarLabels(
   touch: boolean,
   crossed: number,
   crossers: number,
+  wait = '',
 ): [string, string, string] {
   const count = `${crossed}/${crossers}`;
   if (hold) return ['< HAUL', `OVER ${count}`, 'HAUL >'];
+  if (wait) return ['', wait, ''];
   if (touch) return ['DROP', `DROP ${count}`, 'DROP'];
   const key = `SPACE ${count}`;
   return ['', key.length * GLYPH <= barRoom(L.zones[1]) ? key : 'SPACE', ''];
+}
+
+/** Mourtzouphlos's face: Bagnaskiz in the Byzantine armour (he is the emperors' face). */
+export const BRIDGE_EMPEROR: CharacterKey = 'bagnaskizEmperor';
+
+/**
+ * Mourtzouphlos's face for the dog at the ropes (`skin`): Bagnaskiz's crowned one; when the dog at
+ * the ropes already wears it (?as=bagnaskiz), the crowned king's, so he is never a second copy of
+ * the player (the same 40-px cell and anchor: his head as high over the hillock).
+ */
+export function bridgeEmperor(skin: CharacterKey): CharacterKey {
+  return skin === BRIDGE_EMPEROR ? 'king' : BRIDGE_EMPEROR;
+}
+
+/** The delivered dawn sky (its size and proportion are read from the file). */
+const SKY_ART = 'minigame-art/flying-bridge-dawn.png';
+
+/**
+ * The sky painting (artW x artH) as drawn on a board `w` wide with the sea at `seaY`: reduced to
+ * dw x dh (at least as wide as the view and down to the sea, the art's proportions kept), and the
+ * window of it the view shows, from the left edge (its middle behind the board's) down to the sea.
+ */
+export function bridgeSky(w: number, seaY: number, artW: number, artH: number): { dw: number; dh: number; win: PixelWindow } {
+  const scale = Math.max(w / artW, seaY / artH);
+  const dw = Math.max(w, Math.round(artW * scale));
+  const dh = Math.max(seaY, Math.round(artH * scale));
+  // Where the scaled sprite stood before (its left at round(spare / 2)); `|| 0`: never -0.
+  return { dw, dh, win: { x: -Math.round((w - dw) / 2) || 0, y: dh - seaY, w, h: seaY } };
 }
 
 /** What the view reads (story/minigames/bridge.ts BridgeGame, at the end of its update and in redraw). */
@@ -130,6 +179,10 @@ export interface BridgeFrame {
   bit: number;
   /** Seconds before the next drop (a miss shakes the bridge). */
   lock: number;
+  /** What the wait is for (the bar's middle says it while `lock` runs), the misses in a row, and the longest wait (its strip's full length). */
+  cause: BridgeCause;
+  streak: number;
+  lockMax: number;
   /** The ropes' needle (-needleMax..needleMax), the band the men go over in, the tear marks. */
   needle: number;
   needleMax: number;
@@ -168,7 +221,11 @@ const SCARLET = 0xb63846;
  * BridgeFrame (BridgeGame.redraw: at the end of its update, and after a turn under the pause).
  */
 export class BridgeView extends Container {
+  /** The dawn sky, reduced to the size it is drawn at (bridgeSky) for the view's width and sea: `skyFor`. */
   private readonly sky = new Sprite({ visible: false });
+  private skyArt: Pixels | null = null;
+  private skyFor = '';
+  private skyTex: Texture | null = null;
   private readonly g = new Graphics();
   private readonly front = new Graphics();
   private readonly hero: Sprite;
@@ -180,7 +237,7 @@ export class BridgeView extends Container {
 
   constructor() {
     super();
-    void ensureCharacters(['varangian', 'knight', 'bagnaskizEmperor']);
+    void ensureCharacters(['varangian', 'knight', BRIDGE_EMPEROR]);
     const sprite = (key: string, dir: 'N' | 'S') => {
       const s = new Sprite(textures.get(textureName(key as 'zampano', 'idle', dir, 0)));
       s.anchor.set(0.5, 0.9);
@@ -191,22 +248,48 @@ export class BridgeView extends Container {
     this.hero.anchor.set(0.5, 0.9);
     this.axeman = sprite('varangian', 'S');
     this.crosser = sprite('knight', 'N');
-    this.emperor = sprite('bagnaskizEmperor', 'S');
+    // His face is set at every draw (bridgeEmperor: never the one at the ropes).
+    this.emperor = new Sprite();
+    this.emperor.anchor.set(0.5, 0.9);
     this.emperor.scale.set(0.5);
     const label = () => new PixelText('', { color: C.white, shadow: '#000000' }).setOrigin(0.5);
     this.labels = [label(), label(), label()];
     this.addChild(this.sky, this.g, this.emperor, this.axeman, this.front, this.crosser, this.hero, this.shout, ...this.labels);
-    void tryLoadTexture('minigame-art/flying-bridge-dawn.png').then((art) => {
+    // Read back once: draw reduces it to the size it is shown at (the code-drawn sky until then,
+    // and where it cannot be read).
+    void tryLoadTexture(SKY_ART).then((art) => {
       if (!art || this.destroyed) return;
-      art.source.scaleMode = 'nearest';
-      this.sky.texture = art;
-      this.sky.visible = true;
+      this.skyArt = readPixels(art);
     });
   }
 
-  /** Who is at the ropes (his sheets loaded if they are not yet). */
+  /** Who is at the ropes, and Mourtzouphlos's face for him (their sheets loaded if they are not yet). */
   wear(skin: CharacterKey): void {
-    void ensureCharacters([skin]);
+    void ensureCharacters([skin, bridgeEmperor(skin)]);
+  }
+
+  /** The sky for a board `w` wide with the sea at `seaY`: reduced again only when either changed (a turn). */
+  private fitSky(w: number, seaY: number): void {
+    const art = this.skyArt;
+    if (!art) return;
+    const key = `${w}x${seaY}`;
+    if (key === this.skyFor) return;
+    const S = bridgeSky(w, seaY, art.width, art.height);
+    const tex = reducedTexture(art, S.dw, S.dh, S.win);
+    this.sky.texture = tex ?? Texture.EMPTY;
+    this.sky.position.set(0, 0);
+    this.sky.visible = tex !== null;
+    this.skyTex?.destroy(true);
+    this.skyTex = tex;
+    this.skyFor = key;
+  }
+
+  override destroy(options?: DestroyOptions): void {
+    this.sky.texture = Texture.EMPTY;
+    this.skyTex?.destroy(true);
+    this.skyTex = null;
+    this.skyArt = null;
+    super.destroy(options);
   }
 
   draw(s: BridgeFrame): void {
@@ -217,15 +300,10 @@ export class BridgeView extends Container {
     f.clear();
     const { w, h } = s;
     // The sky (at least as wide as the view and down to the sea, its middle behind the tower's,
-    // both edges covered), and Mourtzouphlos's hillock behind the tower with his scarlet tents.
-    if (this.sky.visible) {
-      const { width, height } = this.sky.texture;
-      const scale = Math.max(w / width, L.seaY / height);
-      this.sky.scale.set(scale);
-      const spare = w - this.sky.width;
-      this.sky.x = Math.min(0, Math.max(spare, Math.round(spare / 2)));
-      this.sky.y = L.seaY - this.sky.height;
-    } else {
+    // both edges covered: bridgeSky, drawn 1:1), and Mourtzouphlos's hillock behind the tower with
+    // his scarlet tents.
+    this.fitSky(w, L.seaY);
+    if (!this.sky.visible) {
       g.rect(0, 0, w, L.seaY).fill(SKY);
       const horizon = Math.round(L.storeyTop * 0.6);
       g.rect(0, horizon, w, L.seaY - horizon).fill(SKY_LOW);
@@ -240,6 +318,10 @@ export class BridgeView extends Container {
       g.poly([x, y - 10, x + 7, y, x + 2, y]).fill(0x682d49);
       g.rect(x - 1, y - 12, 1, 3).fill(0xe8c040);
     }
+    // Never a second copy of the one at the ropes; shown once his sheet is in (no 'missing texture').
+    const face = textureName(bridgeEmperor(s.skin), 'idle', 'S', 0);
+    this.emperor.visible = textures.has(face);
+    if (this.emperor.visible) this.emperor.texture = textures.get(face);
     this.emperor.position.set(hillX - 2, L.storeyTop - 3);
     this.shout.visible = s.shoutT > 0;
     if (this.shout.visible) {
@@ -355,20 +437,28 @@ export class BridgeView extends Container {
     const mid = (z: Rect) => [Math.round(z.x + z.w / 2), Math.round(z.y + z.h / 2)] as const;
     const [left, middle, right] = L.zones;
     const hold = s.phase === 'hold';
-    const texts = bridgeBarLabels(L, hold, s.touch, s.crossed, s.crossers);
-    this.labels.forEach((label, k) => label.setText(texts[k]!));
+    // A missed drop's wait: why, in the middle, over a strip that empties as it runs out.
+    const wait = !hold && s.lock > 0 ? bridgeWaitLabel(s.cause, s.streak) : null;
+    const texts = bridgeBarLabels(L, hold, s.touch, s.crossed, s.crossers, wait?.text ?? '');
+    this.labels.forEach((label, k) => label.setText(k === 1 && wait ? [{ text: wait.text, color: wait.color }] : texts[k]!));
     this.labels[0].position.set(...mid(left));
     this.labels[2].position.set(...mid(right));
     const [mx, my] = mid(middle);
-    if (!hold) {
+    if (!hold && !wait) {
       this.labels[1].position.set(mx, my);
       return;
     }
     this.labels[1].position.set(mx, my - 4);
-    // The ropes' needle: the band the men go over in, the tear marks, the needle.
     const gx = middle.x + 6;
     const gw = middle.w - 12;
     const gy = middle.y + middle.h - 7;
+    if (wait) {
+      // The longer the wait (a mashed drop), the longer the strip; it shrinks to the middle.
+      const len = Math.max(1, Math.round(gw * Math.min(1, s.lock / s.lockMax)));
+      f.rect(gx + Math.floor((gw - len) / 2), gy, len, 4).fill(hex(wait.color));
+      return;
+    }
+    // The ropes' needle: the band the men go over in, the tear marks, the needle.
     const at = (v: number) => Math.round(gx + gw / 2 + (v / s.needleMax) * (gw / 2));
     f.rect(gx, gy, gw, 4).fill(0x3a1a1a);
     f.rect(at(-s.band), gy, at(s.band) - at(-s.band), 4).fill(0x2a7a3a);

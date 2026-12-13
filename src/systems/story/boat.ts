@@ -2,7 +2,8 @@
  * 4.2, easing a skiff of hay and water alongside a horse transport (an invented connective scene),
  * pure: every stroke brings it closer, strokes too close together slosh water in, and a full boat
  * swamps (part of the way lost, and a while bailing before a stroke counts again). It cannot be
- * lost. The game glue: story/minigames/action.ts (BoatGame); the screen: ui/minigames/boatView.ts.
+ * lost; a crossing that swamped earns less (its tally: `swamps`). The game glue:
+ * story/minigames/action.ts (BoatGame); the screen: ui/minigames/boatView.ts.
  */
 
 /** The numbers (STORY.BOAT, with OPTIONS > DIFFICULTY applied: boatConfig). */
@@ -31,10 +32,12 @@ export interface BoatState {
   lastStroke: number;
   /** Seconds of bailing left after a swamp (strokes do not count meanwhile). */
   swampedT: number;
+  /** Times it swamped: the crossing's tally (more than STORY.BOAT.CLEAN is a rough crossing: BoatGame.tally). */
+  swamps: number;
 }
 
 export function newBoat(): BoatState {
-  return { t: 0, progress: 0, water: 0, lastStroke: -9, swampedT: 0 };
+  return { t: 0, progress: 0, water: 0, lastStroke: -9, swampedT: 0, swamps: 0 };
 }
 
 /** stroke: closer; splash: too soon, water in; swamped: a full boat; afloat: bailed out, strokes count again. */
@@ -62,6 +65,7 @@ export function stepBoat(s: BoatState, strokes: number, dt: number, cfg: BoatCon
     s.water = 0;
     s.progress = Math.max(0, s.progress - cfg.SWAMP_LOSS);
     s.swampedT = cfg.SWAMP_TIME;
+    s.swamps++;
     events.push('swamped');
   }
   return events;

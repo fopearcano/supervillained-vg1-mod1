@@ -90,10 +90,20 @@ Play each one upright, then again with the phone held sideways (OPTIONS > LANDSC
   A line that names an input says where to tap on a touch screen and names the keys on a keyboard.
   At the end a banner holds its line on the board for 1.5 s (the `star` sound when won, the
   `empty` one when lost: the tugs, a beat game short of 8), then the scene goes on; the letter
-  goes on at once, with no banner. Turn the phone during a game, and
+  goes on at once, with no banner. A won game played roughly (the boat, the ladders, the rumour,
+  the bridge) ends on a yellow-framed banner with what went wrong and A SMALLER REWARD (the
+  rumour words its own: IN ORDER, AT LAST). The HUD's objective goes when the game ends; the meter
+  notices come after the board's hold, never over it. SKIP SCENE during a game's end keeps its
+  reward. Turn the phone during a game, and
   again under the pause: the board is laid out again and nothing is lost.
 - **4.1 and 4.3, the beat games**: the level's music drops low while they run and comes back
-  after. The first cue slides in from the far end of the track, then two count-in clicks (the
+  after, and each game plays its own: 4.1 a drone and a chanted *Veni Creator* from just before
+  the first beat to the last; 4.3 a two-note horn on the count-in, then a drum every beat. The
+  clicks are softer after the count-in. All of it is on the SOUNDS level: silent at SOUNDS 0. A
+  small Zampanò (or the `?as=` dog) at the board's left marches (4.1) or pulls an oar (4.3) for
+  each beat struck; the stage's dog is hidden during the game and back after it. At SQUIRE they
+  are slower: 61 and 54 BPM (72 and 64 at KNIGHT). On the shortest phones (192 x 310 to 216 x 348)
+  the board's title disappears under a notice and comes back when it goes. The first cue slides in from the far end of the track, then two count-in clicks (the
   frame pulses on them) before it reaches the frame. A tap anywhere on the screen counts. The score reads "n/12  NEED 8" and turns
   green at 8. One tap a beat: tapping all the time loses beats and cannot win. A second tap for
   a beat already tapped says ONE PRESS A BEAT and loses the next beat, except a quick double tap
@@ -101,27 +111,50 @@ Play each one upright, then again with the phone held sideways (OPTIONS > LANDSC
   tap late for a beat missed says TOO LATE and costs nothing more. A banner rises beside the track for each beat
   struck and fades, never over the box or the track. The hint reads TAP ON THE BEAT (SPACE ON THE
   BEAT on a keyboard). The endings: THE BANNERS RISE AS ONE or THE FLEET SAILS ALL THE SAME (4.1);
-  IN STROKE, INTO THE HARBOUR or INTO THE HARBOUR, OUT OF TIME (4.3).
+  IN STROKE, INTO THE HARBOUR or INTO THE HARBOUR, OUT OF TIME (4.3). Lose one (tap nothing):
+  after a moment TRY AGAIN and GO ON appear under the banner. Taps during that moment do nothing,
+  and a finger already down then picks nothing when lifted. TRY AGAIN starts it again from the
+  count-in; GO ON goes on with the small reward. With keys the first Enter only lights TRY AGAIN;
+  the arrows move between them. Lose twice: both buttons are still there. Upright and sideways,
+  nothing is off the screen.
 - **4.2, the boat**: a drawn dusk scene in place of the stage: the skiff with Zampanò rowing and
   Watson in the bow, the transport's hull on the right. Tap slowly: the DISTANCE bar's frame is
   yellow when a stroke is safe. Too fast: TOO FAST: WATER IN THE BOAT; a full boat: SWAMPED! HALF
   THE WAY LOST, and Watson bails (BAILING OUT...) before a stroke counts again. ALONGSIDE! at the
-  end. Does the caption stay on screen?
+  end. Does the caption stay on screen? Upright, the transport's end stands on the right with its
+  door whole and some hull past it; at ALONGSIDE! the skiff's bow is at its rope. Mash until it
+  swamps, then finish: SWAMPED ONCE / A SMALLER REWARD under ALONGSIDE!, +2 SENTIMENT (+4 with no
+  swamp).
 - **5.2, the ladders**: tap the middle to climb, a side to change ladder (keys: UP or Space, and
   < >). Upright the bar's two lines are the climb and the sides, never split in the middle of
   one; the count leads the climb (on a view under 200 px wide it ends the sides instead). A stone that hits him (STONE!) slides him down 4 whole rungs. Upright the warnings blink
   just under the HUD, clear of the meters; sideways the three tap zones are named along the
-  bottom. UP AND OVER! at the top.
+  bottom. UP AND OVER! at the top. 99 rungs: about 20 s for a quick thumb, about 35 s for a slow
+  one. A press climbs at most five rungs a second; a tap too soon waits its turn and is not lost.
+  The stones come faster near the top. Upright he stands in the lower middle and the wall scrolls
+  from the first rung; on a tall phone the climbed ladder shows below him, with the ground (earth)
+  at the wall's foot at the start. A stone blinks over its ladder and reaches him equally late on
+  every phone, upright or sideways, low or high on the wall. Take two stones or more: UP AND OVER!
+  over 'N STONES TAKEN' and A SMALLER REWARD on a yellow frame, +2 SUPERVILLAINED instead of +4.
+  Does the climb feel too long, or the pace sluggish?
 - **5.4, the letter**: tap a word to change it (its left third steps it back), then READ IT ALOUD
   AND SEND IT. The answer from Rome comes on the paper in red ink (sideways, on a paper of its
   own; on a 16:10 tablet across the table in the letter's place), with WRITE IT AGAIN and HEAR
   THE ANSWER OUT under it. A double tap on SEND does not also
   press the next button. With the keys: the first arrow or Enter only lights a button; on a lit
-  word < > step it. Every button is on screen, even on a short phone.
+  word < > step it. Every button is on screen, even on a short phone. The whole letter counts:
+  after it, +4 GRACE −2 STANDING and AN HONEST LETTER (TOOK THE CITY, OUR DEBT TO VENICE, PENITENT
+  or DEEPLY SORRY), +1 GRACE +2 STANDING and A LETTER OF EXCUSES (none of those), else +2 GRACE and
+  A HALF-HONEST LETTER; the envoy says how the barons took it; the answer from Rome is the same.
 - **6.2, the rumour**: the pieces arrive one at a time; tap them in the order they happened. A
   piece out of turn blinks red and GARBLED: THAT CAME LATER takes the heading's place, with no
-  notice over the paper. The whole offer stays on the board with THE WHOLE OFFER, IN ORDER on a
-  banner under the paper: does it cover any of the six lines on a short phone?
+  notice over the paper. A piece out of turn is a slip (tapping it again is not another; double-tapping the right piece
+  is none: the pieces wait a moment after each one is placed). With one
+  slip at most: THE WHOLE OFFER on a green plate, +3 SUPERVILLAINED; more: IN ORDER, AT LAST on a
+  yellow plate, +2. The plate stands above the paper in the heading's place (the heading goes),
+  one line; the meter notice comes only after the board goes. On the shortest phone (192 x 310)
+  and a 16:10 tablet sideways (320 x 198), does it touch the HUD's objective or any of the six
+  lines?
 - **7.1 and 7.7, the tug**: tap anywhere (or Space) to row the prince, then to hold Aleaume back;
   the caption over the board is worded for taps or for SPACE. Both are lost by design: THE
   SHOUTS SEND THE BOAT BACK, HE WRIGGLES FREE. The painted Golden Horn and breach are not
@@ -132,7 +165,15 @@ Play each one upright, then again with the phone held sideways (OPTIONS > LANDSC
   haul her ropes (< HAUL, OVER n/6, HAUL >).
   On a keyboard the bar names SPACE. Sideways, Mourtzouphlos's tents and his head stay under the
   HUD, clear of the meters and MENU, and his shout never covers his face. The board holds THE
-  BRIDGE HOLDS for 1.5 s, then the card.
+  BRIDGE HOLDS for 1.5 s, then the card. Tap again and again while the end is low: no notice
+  appears; the bar's middle reads TOO LOW (orange) with a strip that empties, then STEADY! (red)
+  with a longer strip and a dull sound, and the sides go blank during the wait. A well-timed drop
+  shows only THE BRIDGE BITES. A torn bridge reads TORN! on the bar, with no notice. Double-tap
+  the card before the game: the first moment's taps do not count as a miss. The dawn sky reads
+  smooth, with no speckle, upright, sideways and after turning the phone. The last man over makes
+  one sound (the star). With `?story=7.7&as=bagnaskiz`, the crowned Bagnaskiz is at the ropes and
+  a crowned king on the hillock. Miss twice or more (or tear and miss), then finish: THE BRIDGE
+  HOLDS over 'MISSED TWICE' and A SMALLER REWARD on a yellow frame, +2 SUPERVILLAINED.
 
 ## Playability and systems pass
 - At the start of each dream scene a grey notice says "-2 SENTIMENT: THE FEELING FADES". Looking
@@ -145,7 +186,8 @@ Play each one upright, then again with the phone held sideways (OPTIONS > LANDSC
   you only with Standing 60+.
 - 8.2: the altar card depends on Grace (glows / crooked / chew toys); the ending card has a Grace
   line and a Standing line.
-- The ladders (5.2): tapping faster than about 8 a second does not help.
+- The ladders (5.2): tapping faster than about 5 a second does not help (a tap too soon waits its
+  turn, it is not lost).
 - 2.1: CHECKPOINT notices; being caught sends you back to the last one.
 - Pause → TEXT: NORMAL/FAST/INSTANT/SLOW changes the dialogue speed (kept after restarting the app).
 - Story menu → a level → its scene list: finished scenes in cyan can be replayed; the card says
@@ -204,3 +246,7 @@ Play each one upright, then again with the phone held sideways (OPTIONS > LANDSC
   Anything cut off, overlapping or hard to reach with the thumbs? Note the screen.
 - Turn the phone in the middle of a walk, a dialogue and a mini-game: nothing is lost, the
   controls still answer.
+- On a 320-px phone at a pixel ratio of 1.75 the game is 270 px wide at 2x with thin bars at the
+  sides, and 270 tall held sideways. On an old 384-px Android at 1.5 it is unchanged upright (192
+  wide at 3x) and 270 tall at 2x held sideways, with thin bars above and below. Where the view
+  changed, the joystick and buttons are a third smaller than before.

@@ -1,7 +1,22 @@
 import { describe, expect, it } from 'vitest';
-import { STORY } from '../src/config';
+import { C, STORY } from '../src/config';
+import { CHARACTERS, costumeFor, PLAY_AS } from '../src/core/assets/manifest';
+import { dreamSkin } from '../src/systems/campaign/costumes';
 import { UPRIGHT_NOTICE_TOP } from '../src/ui/hud/noticeStack';
-import { barRoom, bridgeBarLabels, bridgeHillX, bridgeLayout, bridgeShoutX, bridgeShoutY, bridgeUpright } from '../src/ui/minigames/bridgeView';
+import {
+  barRoom,
+  BRIDGE_EMPEROR,
+  BRIDGE_WAIT,
+  bridgeBarLabels,
+  bridgeEmperor,
+  bridgeHillX,
+  bridgeLayout,
+  bridgeShoutX,
+  bridgeShoutY,
+  bridgeSky,
+  bridgeUpright,
+  bridgeWaitLabel,
+} from '../src/ui/minigames/bridgeView';
 import { BRIDGE_HILL_TOP, bridgeSideways, LADDER_SIDE, SIDEWAYS_TOP, type Rect } from '../src/ui/minigames/sideways';
 
 /**
@@ -14,6 +29,7 @@ const UPRIGHT: Array<[number, number]> = [
   [216, 348],
   [216, 464],
   [270, 435],
+  [270, 437],
   [270, 643],
 ];
 const SIDEWAYS: Array<[number, number]> = [
@@ -22,6 +38,7 @@ const SIDEWAYS: Array<[number, number]> = [
   [523, 235],
   [341, 211],
   [320, 198],
+  [642, 270],
 ];
 /** The first notice under the HUD upright, two lines long, and the 4 px under it (NoticeStack). */
 const FIRST_NOTICE_BOTTOM = UPRIGHT_NOTICE_TOP + 2 * 8 + 2 + 4;
@@ -139,5 +156,63 @@ describe("the flying bridge's bar", () => {
 
   it('held: the sides haul (their arrows read as the keys too), the middle counts the men over', () => {
     for (const touch of [false, true]) expect(bridgeBarLabels(bridgeLayout(192, 310), true, touch, 3, 6)).toEqual(['< HAUL', 'OVER 3/6', 'HAUL >']);
+  });
+
+  it("a missed drop's wait: every word fits the middle zone, the sides say nothing, the colour says whose fault", () => {
+    // 180 x 291 and 187 x 302: narrower and shorter than any screen gives (DISPLAY.MIN_WIDTH), the narrowest known to fit.
+    for (const [w, h] of [...UPRIGHT, ...SIDEWAYS, [180, 291], [187, 302]] as Array<[number, number]>) {
+      const room = barRoom(bridgeLayout(w, h).zones[1]);
+      for (const word of Object.values(BRIDGE_WAIT)) expect(word.length * 8, `${word} at ${w} x ${h}`).toBeLessThanOrEqual(room);
+    }
+    const L = bridgeLayout(216, 464);
+    for (const touch of [false, true]) expect(bridgeBarLabels(L, false, touch, 0, 6, 'STEADY!')).toEqual(['', 'STEADY!', '']);
+    // Held, the wait has no say (a tear's wait begins back at the drop).
+    expect(bridgeBarLabels(L, true, true, 2, 6, 'TORN!')).toEqual(['< HAUL', 'OVER 2/6', 'HAUL >']);
+    expect(bridgeWaitLabel('', 0)).toBeNull();
+    expect(bridgeWaitLabel('air', 1)).toEqual({ text: 'TOO LOW', color: C.orange });
+    expect(bridgeWaitLabel('stone', 1)).toEqual({ text: 'ON STONE', color: C.orange });
+    expect(bridgeWaitLabel('axe', 1)).toEqual({ text: 'AXES!', color: C.red });
+    expect(bridgeWaitLabel('tore', 0)).toEqual({ text: 'TORN!', color: C.red });
+    for (const cause of ['air', 'stone', 'axe'] as const) expect(bridgeWaitLabel(cause, 2)).toEqual({ text: 'STEADY!', color: C.red });
+    expect(bridgeWaitLabel('tore', 3)).toEqual({ text: 'TORN!', color: C.red });
+  });
+});
+
+describe('Mourtzouphlos on his hillock', () => {
+  it('is never the dog at the ropes: the crowned Bagnaskiz, or the crowned king when Bagnaskiz is played', () => {
+    for (const as of PLAY_AS) {
+      const skin = costumeFor(as, dreamSkin());
+      const face = bridgeEmperor(skin);
+      expect(face, as).not.toBe(skin);
+      expect(face, as).toBe(as === 'bagnaskiz' ? 'king' : BRIDGE_EMPEROR);
+      // The same cell and anchor: his head as high over the hillock (BRIDGE_HILL_TOP.EMPEROR).
+      const def = CHARACTERS[face];
+      const emperor = CHARACTERS[BRIDGE_EMPEROR];
+      expect([def.frameW, def.frameH, def.anchorY], as).toEqual([emperor.frameW, emperor.frameH, emperor.anchorY]);
+      expect(def.anims.idle, as).toBeDefined();
+    }
+  });
+});
+
+describe('the dawn sky', () => {
+  it('reduced to the size it is drawn at: it covers the view down to the sea, centred as before', () => {
+    const [artW, artH] = [2172, 724];
+    for (const [w, h] of [...UPRIGHT, ...SIDEWAYS, [180, 291]] as Array<[number, number]>) {
+      const { seaY } = bridgeLayout(w, h);
+      const { dw, dh, win } = bridgeSky(w, seaY, artW, artH);
+      const at = `${w} x ${h}`;
+      expect([win.w, win.h], at).toEqual([w, seaY]);
+      expect(win.x, at).toBeGreaterThanOrEqual(0);
+      expect(win.x, at).toBeLessThanOrEqual(dw - w);
+      expect(win.y, at).toBe(dh - seaY);
+      expect(win.y, at).toBeGreaterThanOrEqual(0);
+      // As the scaled sprite stood before: x = round(spare / 2), its bottom at the sea.
+      expect(win.x, at).toBe(-Math.round((w - dw) / 2) || 0);
+      // The painting's proportions kept (to a pixel).
+      expect(Math.abs(dw / artW - dh / artH), at).toBeLessThan(1 / artH);
+    }
+    // As measured: the sizes it is reduced to.
+    expect(bridgeSky(216, bridgeLayout(216, 464).seaY, artW, artH)).toMatchObject({ dw: 807, dh: 269, win: { x: 295 } });
+    expect(bridgeSky(430, bridgeLayout(430, 200).seaY, artW, artH)).toMatchObject({ dw: 430, dh: 143, win: { x: 0, y: 14 } });
   });
 });

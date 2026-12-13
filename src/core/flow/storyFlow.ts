@@ -6,6 +6,7 @@ import { nextUnfinished } from '../../systems/campaign/progression';
 import { mergeBand } from '../../systems/campaign/band';
 import { mergeKit } from '../../systems/campaign/kit';
 import { BAND_SOUNDS } from '../audio/bandSounds';
+import { BEAT_SOUNDS } from '../audio/beatSounds';
 import type { ChapterDef, SubLevelDef } from '../../content/campaign/types';
 import type { PlayAs } from '../assets/manifest';
 import type { Game } from '../app/game';
@@ -72,6 +73,8 @@ export class StoryFlow {
     game.audio.addMusic(STORY_MUSIC_FILES);
     // The One-Dog Band's sounds (the story's alone, like its music).
     game.audio.addSounds(BAND_SOUNDS);
+    // The beat games' accompaniment (4.1, 4.3): RhythmGame plays them, so they must be here first.
+    game.audio.addSounds(BEAT_SOUNDS);
   }
 
   /** A saved story to continue (at least one sub-level finished). */
@@ -300,7 +303,13 @@ export class StoryFlow {
       // SKIP SCENE keeps what was done in it so far. A development aid the owner removes for the
       // final release: DEV.SKIP_SCENE (config/dev.ts) false takes it out of every pause menu.
       skip: DEV.SKIP_SCENE
-        ? () => confirmOver(this.game, pause, SKIP_SCENE, () => this.glitch(() => this.finishSub(ch, sub, { attempt: scene.state })))
+        ? () =>
+            confirmOver(this.game, pause, SKIP_SCENE, () =>
+              this.glitch(() => {
+                scene.settle();
+                this.finishSub(ch, sub, { attempt: scene.state });
+              }),
+            )
         : undefined,
       // The book as this attempt has it (what he found in this scene included).
       book: () => this.game.scenes.push(new BookScene(this.game, scene.state, () => this.game.scenes.pop())),
@@ -332,7 +341,9 @@ export class StoryFlow {
   /** Automation: give up on the running sub-level (counted as skipped) and move on. */
   debugSkipCurrent(): void {
     const s = this.active;
-    if (s) this.finishSub(s.chapter, s.sub, { attempt: s.state, skipped: true });
+    if (!s) return;
+    s.settle();
+    this.finishSub(s.chapter, s.sub, { attempt: s.state, skipped: true });
   }
 
   /** Automation: a fresh campaign. */

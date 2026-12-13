@@ -9,7 +9,7 @@ import { BoatGame, LaddersGame, TugGame, type BoatOptions } from '../src/story/m
 import type { MiniGame } from '../src/story/minigames/miniGame';
 import type { BoatFrame } from '../src/ui/minigames/boatView';
 import type { LaddersFrame } from '../src/ui/minigames/laddersView';
-import { LADDER_SIDE, laddersSideways } from '../src/ui/minigames/sideways';
+import { LADDER_ROOM, LADDER_SIDE, LADDER_STEP, laddersSideways } from '../src/ui/minigames/sideways';
 
 /**
  * The action games read a finger where it goes down (Input.consumePresses) and the keys, and draw
@@ -129,7 +129,7 @@ type Peek = { s: { lane: number; rung: number; pos: number; progress: number; wa
 const peek = (g: MiniGame) => (g as unknown as Peek).s;
 const last = <T>(list: unknown[]) => list[list.length - 1] as T;
 
-const LADDERS = { rungs: 16, objective: 'CLIMB THE LADDER, AVOID THE STONES', won: 'UP AND OVER!' };
+const LADDERS = { rungs: 99, objective: 'CLIMB THE LADDER, AVOID THE STONES', won: 'UP AND OVER!' };
 const TUG = { objective: 'HOLD HIM', label: { touch: 'MASH!', keys: 'SPACE!' }, lost: 'HE WRIGGLES FREE', friend: 'confusioneKnight' as const };
 const BOAT: BoatOptions = { objective: 'EASE THE SKIFF ALONGSIDE', won: 'ALONGSIDE!', mate: 'watson' };
 
@@ -200,6 +200,9 @@ describe('the ladders by touch and by keys', () => {
     const under = Math.max(40, SIDEWAYS_HUD.METERS_BOTTOM);
     expect(first.layout.cover).toBe(under + 8);
     expect(first.layout.warnY).toBe(under + 2);
+    // He stands at most LADDER_ROOM rungs under the band (256 here, not h - 70).
+    expect(first.layout.base).toBe(Math.min(400 - 70, under + 8 + LADDER_ROOM * LADDER_STEP));
+    expect(first.layout.base).toBe(256);
     g.touch = true;
     g.redraw();
     g.redraw();
@@ -272,7 +275,7 @@ describe('the autopilot plays them as the playtest needs', () => {
     const { ctx, input } = scene('zampanoKnight', difficulty);
     play(game, w, h, ctx);
     const p = new Autopilot({ choice: 'first', skill, ending: 'knight', seed: 3 });
-    for (let k = 1; k < 60 * 60; k++) {
+    for (let k = 1; k < 60 * 90; k++) {
       p.beginStep(DT, ctx);
       game.pilot!(DT, ctx, p);
       input.update(DT);
@@ -280,7 +283,7 @@ describe('the autopilot plays them as the playtest needs', () => {
       const r = game.update(DT, ctx);
       if (r !== 'running') return [r, k * DT];
     }
-    return ['running', 60];
+    return ['running', 90];
   }
 
   it('wins the ladders and the boat and loses the tug, upright and sideways, at every difficulty and skill', () => {
@@ -293,13 +296,24 @@ describe('the autopilot plays them as the playtest needs', () => {
           const at = `${d} ${skill} ${w} x ${h}`;
           const ladders = autoplay(new LaddersGame(LADDERS), w, h, skill, d);
           expect(ladders[0], at).toBe('won');
-          expect(ladders[1], at).toBeLessThan(10);
+          expect(ladders[1], at).toBeLessThan(60);
           expect(autoplay(new BoatGame(BOAT), w, h, skill, d)[0], at).toBe('won');
           const tug = autoplay(new TugGame(TUG), w, h, skill, d);
           expect(tug[0], at).toBe('lost');
           expect(tug[1], at).toBeLessThan(20);
         }
       }
+    }
+  });
+
+  it('5.2 is a real climb: 99 rungs at five a second at the most, about 20 to 35 s', () => {
+    for (const skill of [0.4, 0.7, 1]) {
+      const [result, seconds] = autoplay(new LaddersGame(LADDERS), 200, 430, skill, 'knight');
+      expect(result, `${skill}`).toBe('won');
+      // Never under 98 gaps of CLIMB_GAP (whole steps) and the first press.
+      expect(seconds, `${skill}`).toBeGreaterThanOrEqual((98 * Math.ceil(STORY.LADDERS.CLIMB_GAP / DT - 1e-9) + 1) * DT - 1e-9);
+      expect(seconds, `${skill}`).toBeGreaterThan(15);
+      expect(seconds, `${skill}`).toBeLessThan(35);
     }
   });
 });

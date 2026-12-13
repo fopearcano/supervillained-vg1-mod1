@@ -82,11 +82,20 @@ export const STORY = {
   FIRE: { PER_TICK: 3, KNOCKBACK: 6, HURT_TIME: 0.4 },
   /**
    * Every mini-game (story/minigames/miniGame.ts, MiniGameStep): its end is held on the board
-   * OUTRO s with its line (input ignored, the autopilot idle) before the scene goes on. A beat game
+   * OUTRO s with its line (input ignored, the autopilot idle) before the scene goes on; what the
+   * result earns is applied as the hold ends, so its notices never print over the board. A beat game
    * holds the level's music down while it runs, re-armed every step for HUSH_HOLD s (so the music
    * comes back that long after the game).
+   *  - RETRY_DELAY: a lost game that offers TRY AGAIN / GO ON (the beat games) holds its banner
+   *    alone this long, dropping every press, tap and key, before the two buttons show and take
+   *    one. With RHYTHM.END_HOLD 0.8 they go live 2.5 s after the last beat: a player still tapping
+   *    on the beat reaches them at the earliest with the third tap after it (at KNIGHT the
+   *    parade's 2.50 s, the rowing's 2.81 s; at SQUIRE's slower tempo 2.94 and 3.31 s). Every second
+   *    tap is dropped, the latest SQUIRE's rowing's at 2.21 s, more than its window (0.225 s) before
+   *    they show. A finger put down before they show picks nothing when it lifts
+   *    (story/minigames/retryChoice.ts).
    */
-  MINI: { OUTRO: 1.5, HUSH_HOLD: 0.4 },
+  MINI: { OUTRO: 1.5, HUSH_HOLD: 0.4, RETRY_DELAY: 1.7 },
   /**
    * The beat games (4.1 the parade, 4.3 the rowing: story/minigames/rhythm.ts, their rules in
    * systems/story/rhythm.ts). A press within WINDOW s of a beat (times OPTIONS > DIFFICULTY's
@@ -95,13 +104,17 @@ export const STORY = {
    * of the first press: a finger or a key that comes down twice) and a correction (in the window of
    * a beat lost to an early press); a press after a beat gone by unpressed costs nothing more. So
    * mashing loses beats at any rate (DECISIONS.md, the beat games: the rates measured).
-   *  - SQUIRE's window, 0.18 x 1.36 = 0.245 s, was narrowed from x 1.4 for the rule before this one
-   *    (a beat's early zone, half a beat less the window, had to stay over 0.167 s); it stays.
+   *  - SQUIRE's window, 0.18 x 1.25 = 0.225 s, at 0.85 of the tempo (DIFFICULTY RHYTHM_TEMPO),
+   *    keeps every difficulty's window under a quarter beat of either game, so a steady or an
+   *    uneven tapper at a rhythm of his own wins nothing (DECISIONS.md, the beat games' SQUIRE).
    *  - The cues come CUE_SPEED px/s down a track at most TRACK px long (shorter where the screen
    *    is: ui/minigames/sideways.ts, rhythmUpright and rhythmSideways), 168 / 70 = 2.4 s of lead.
    *  - START_DELAY, from the start to beat 0, is 2.6 s, whichever way the phone is held: more than
    *    that 2.4 s (the first cue enters at the far end of the longest track 0.2 s in) and than
-   *    COUNT_IN beats of the slower game (2 x 60 / 64 = 1.875 s: both count-in clicks sound).
+   *    COUNT_IN beats of the slowest game (SQUIRE's rowing, 2 x 60 / (64 x 0.85) = 2.21 s: both
+   *    count-in clicks sound).
+   *  - CLICK: the metronome's volume on the count-in, and on the beats, softer under the game's
+   *    own music (4.1 the chant, 4.3 the drum: systems/story/beatScore.ts), which carries them.
    *  - END_HOLD: the game ends that long after the last beat (longer than any window: the last
    *    beat is judged first). FEEDBACK: seconds a beat's line shows (struck, missed, lost to an
    *    early press or to one press too many); FEEDBACK_SHORT: TOO LATE (it costs nothing).
@@ -119,6 +132,7 @@ export const STORY = {
     FEEDBACK: 0.6,
     FEEDBACK_SHORT: 0.4,
     BANNER: { LIFE: 1, FALL: 20 },
+    CLICK: { COUNT_IN: 0.5, BEAT: 0.3 },
   },
   /** 4.1 Veni Creator: raise the banners on BEATS beats at BPM, NEED of them struck to win. */
   PARADE: { BEATS: 12, BPM: 72, NEED: 8 },
@@ -126,22 +140,29 @@ export const STORY = {
   ROWING: { BEATS: 12, BPM: 64, NEED: 8 },
   /**
    * 5.2, the siege ladders (story/minigames/action.ts LaddersGame, the rules in
-   * systems/story/ladders.ts). He climbs one rung per press, at most one every CLIMB_GAP s. The first
-   * stone comes after FIRST_SPAWN s, then one every SPAWN s x (SPAWN_LO + a random share of
-   * SPAWN_SPAN), both times x OPTIONS > DIFFICULTY (LADDERS_SPAWN). What falls lives in rungs, not
-   * screen px, so a phone held sideways shows it as long as upright: it blinks over its ladder WARN s,
-   * then falls from FALL_FROM rungs above him (and at least CLEAR rungs over the top of the board)
-   * at STONE_SPEED rungs/s; it hits him when it is within HIT_REACH of HIT_ABOVE rungs over his own
-   * rung. Hit, he slides SLIDE_RUNGS whole rungs down in SLIDE_TIME s and cannot be hit again for
-   * HIT_TIME s.
+   * systems/story/ladders.ts). He climbs one rung per press, at most one every CLIMB_GAP s; a press
+   * made sooner is kept and climbs when the gap ends (one at most, none during a hit). The first
+   * stone comes after FIRST_SPAWN s, then one every SPAWN s at the ladder's foot down to SPAWN_TOP s
+   * at the top (in step with the rungs climbed), times (SPAWN_LO + a random share of SPAWN_SPAN), all
+   * times OPTIONS > DIFFICULTY (LADDERS_SPAWN). What falls lives in rungs, not screen px: it blinks
+   * over its ladder WARN s, then falls from FALL_FROM rungs over him at STONE_SPEED rungs/s on every
+   * screen and rung (no board shows more than FALL_FROM - CLEAR rungs over him:
+   * ui/minigames/sideways.ts LADDER_ROOM); it hits him when it is within HIT_REACH of HIT_ABOVE
+   * rungs over his own rung. Hit, he slides SLIDE_RUNGS whole rungs down in SLIDE_TIME s and cannot
+   * be hit again for HIT_TIME s. A climb that took at most CLEAN stones is clean (the rewards'
+   * measure: MiniGame.tally).
    */
   LADDERS: {
     FIRST_SPAWN: 1,
     SPAWN: 1.2,
+    SPAWN_TOP: 0.6,
     SPAWN_LO: 0.7,
     SPAWN_SPAN: 0.6,
-    /** Fastest climbing: one rung per this many seconds, however fast he taps. */
-    CLIMB_GAP: 0.12,
+    /**
+     * Fastest climbing: one rung per this many seconds, however fast he taps (0.19: 12 steps at
+     * 60 Hz, five rungs a second; 0.2 could take 13, as twelve 1/60 s subtracted can leave a crumb).
+     */
+    CLIMB_GAP: 0.19,
     WARN: 0.6,
     FALL_FROM: 10,
     CLEAR: 1,
@@ -151,6 +172,7 @@ export const STORY = {
     HIT_TIME: 0.8,
     SLIDE_TIME: 0.35,
     SLIDE_RUNGS: 4,
+    CLEAN: 1,
   },
   /**
    * 7.7, the flying bridge of the Bishop of Soissons' ship (story/minigames/bridge.ts, the rules in
@@ -158,7 +180,12 @@ export const STORY = {
    * The sea swings the bridge's end across it (SWING_RATE rad/s, SWING of the half face) and lifts
    * it with the swell (SWELL_RATE): it is against the tower while its lift is CREST or more. A drop
    * within BITE_X of an opening the axe-man does not hold bites; short of the tower or on the stone,
-   * RECOIL s before the next drop; on the axe-man, AXE_RECOIL. Every AXE_EVERY s (the first after
+   * RECOIL s before the next drop; on the axe-man, AXE_RECOIL. A miss made less than MASH_GAP s
+   * after the last wait ran out is one more in a row: it waits MASH_STEP s longer than the one
+   * before, MASH_MAX s more at most (air and stone 0.7, 1.3, 1.9, 2.5, then 3.1 s; the axe-man
+   * 1.3 up to 3.7 s); a bite, or a drop at MASH_GAP or later, starts the count again. The same at
+   * every difficulty. A bridge with at most CLEAN mistakes (misses and tears) is clean (the
+   * rewards' measure: MiniGame.tally). Every AXE_EVERY s (the first after
    * AXE_FIRST) the axe-man is sent to the opening the end is nearest. Held, the needle (the bridge's
    * lean on its ropes, -NEEDLE_MAX..NEEDLE_MAX) runs with the roll (ROLL a second at ROLL_RATE
    * rad/s) and the gusts (GUST_KICK a second for GUST_TIME; the first FIRST_GUST of GUST_EVERY after
@@ -175,6 +202,10 @@ export const STORY = {
     BITE_X: 0.17,
     RECOIL: 0.7,
     AXE_RECOIL: 1.3,
+    MASH_STEP: 0.6,
+    MASH_MAX: 2.4,
+    MASH_GAP: 0.5,
+    CLEAN: 1,
     AXE_EVERY: 2.2,
     AXE_FIRST: 1.5,
     ROLL: 0.5,
@@ -297,9 +328,12 @@ export const STORY = {
    * systems/story/boat.ts). A stroke brings it STROKE of the way; strokes closer together than
    * MIN_GAP slosh SPLASH of a boatful in instead (x OPTIONS > DIFFICULTY, BOAT_SPLASH), and the water
    * drains DRAIN a second. A full boat swamps: SWAMP_LOSS of the way lost, and SWAMP_TIME s of
-   * bailing before a stroke counts again.
+   * bailing before a stroke counts again. CLEAN: the most times it may swamp and still earn the
+   * scene's whole reward (mini()'s `won`); more is a rough crossing (`rough`: SWAMPED ONCE, A
+   * SMALLER REWARD). The same at every difficulty: OPTIONS > DIFFICULTY already scales the water a
+   * stroke too soon brings (BOAT_SPLASH).
    */
-  BOAT: { STROKE: 0.11, MIN_GAP: 0.42, SPLASH: 0.3, DRAIN: 0.12, SWAMP_LOSS: 0.5, SWAMP_TIME: 1.2 },
+  BOAT: { STROKE: 0.11, MIN_GAP: 0.42, SPLASH: 0.3, DRAIN: 0.12, SWAMP_LOSS: 0.5, SWAMP_TIME: 1.2, CLEAN: 0 },
   /**
    * 7.3, the charge (systems/story/charge.ts). Ridden, Zampanò goes MOUNT x his own speeds (a walk
    * of 2.2 tiles/s, a run of 3.75). Pierre rides at WALK or GALLOP tiles/s as he calls it, and
@@ -371,9 +405,12 @@ export const STORY = {
   HEAR_EVERY: 1.6,
   /**
    * The rumour (6.2, story/minigames/words.ts RumourGame): a piece arrives every ARRIVE_EVERY s; one
-   * picked out of turn blinks red for MISTAKE s, a red line in the heading's place.
+   * picked out of turn blinks red for MISTAKE s, a red line in the heading's place, and is a slip,
+   * counted once while the same piece is the next to place. CLEAN: the most slips of a clean win
+   * (THE WHOLE OFFER, mini()'s `won`); more is a rough one (IN ORDER, AT LAST, mini()'s `rough`).
+   * The same at every difficulty: the word games have no clock to scale.
    */
-  RUMOUR: { ARRIVE_EVERY: 1.2, MISTAKE: 1.2 },
+  RUMOUR: { ARRIVE_EVERY: 1.2, MISTAKE: 1.2, CLEAN: 1 },
   /** The feeling fades: Sentiment lost at the start of every dream sub-level (levels 2-7). */
   SENTIMENT_FADE: 2,
   /**
@@ -499,6 +536,12 @@ export const STORY = {
     /** The beat games: one press per beat, off by Gaussian noise of RHYTHM_SIGMA s at full skill, RHYTHM_SIGMA_UNSKILLED more at none. */
     RHYTHM_SIGMA: 0.025,
     RHYTHM_SIGMA_UNSKILLED: 0.12,
+    /**
+     * A game it lost that offers TRY AGAIN / GO ON (the beat games): it tries again MINI_RETRIES
+     * times, then goes on (so it never loops), tapping the button RETRY_READ s after it shows.
+     */
+    MINI_RETRIES: 1,
+    RETRY_READ: 0.5,
     /**
      * The boat: a stroke every MIN_GAP x (BOAT_PACE + BOAT_PACE_SKILL x skill) s; below full skill,
      * now and then (BOAT_EAGER x the skill missing) one too soon, BOAT_EAGER_GAP of that.

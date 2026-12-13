@@ -1804,7 +1804,8 @@ scene 1.0). `npm run build:greenzone` builds it into dist/ (the web build iPhone
 `main.ts` (`core/app/boot.ts`, shared) and runs `GreenZoneFlow`: the title with PLAY, OPTIONS, QUIT,
 the lives counter and the line TEST: THE GREEN ZONE under CRUSADER (TEST: GREEN ZONE, or without
 its letter spacing, where the screen is too narrow: the logical width goes down to 135 px, since
-DISPLAY.MIN_WIDTH is not a floor; `fitLine`, tested over every width); PLAY → the briefing → the walk
+DISPLAY.MIN_WIDTH is not a floor; `fitLine`, tested over every width; superseded 2026-12-13: it is a
+floor where the screen has the room, "The mini-games: the owner's calls decided for him", 1); PLAY → the briefing → the walk
 outside the story, as `?skip=game` plays it (pause: RESUME, RESTART, SOUND, MUSIC, SOUNDS, CONTROLS,
 QUIT TO TITLE; Level End: RETRY, TITLE, and the run's coins without a total, since nothing keeps
 coins there; Game Over), every RESTART, RETRY and QUIT asking first as in the full game (Level End's
@@ -2620,7 +2621,7 @@ CRUSADER for hard.
   | A foe's raised arm (`COMBAT.FOE.WINDUP`, 0.5 s; now per foe, `Foe.windupTime`, and the ring fills over it) | ×1.45 | ×0.75 |
   | Foes' chase speed | ×0.85 | ×1.15 |
   | Knocked down | up where he fell; the foes he routed stay routed | as at KNIGHT |
-  | The rhythm game's window | ×1.4 (Superseded 2026-12-12: ×1.36, so mashing loses at SQUIRE too) | ×0.7 |
+  | The rhythm game's window | ×1.4 (Superseded 2026-12-12: ×1.36, so mashing loses at SQUIRE too; superseded 2026-12-13: ×1.25, and the beat games' tempo ×0.85, `RHYTHM_TEMPO`: "The mini-games: the owner's calls decided for him", 3) | ×0.7 |
   | The time between falling things on the ladders (since 2026-12-12 the time to the first one too, `FIRST_SPAWN`) | ×1.3 | ×0.8 |
   | The water a stroke too soon puts in the boat | ×0.6 | ×1.5 |
   | How fast a sight cone that sees him fills | ×0.6 | ×1.5 |
@@ -2636,6 +2637,8 @@ CRUSADER for hard.
   - The sight cones' range: a wider cone could catch a waiting leader in `followLeader` and loop
     the autopilot.
   - The autopilot's own constants.
+  - The word games, 5.4 and 6.2: no clock, and their rewards are the story's (line added
+    2026-12-13: "The mini-games: the owner's calls decided for him", 6).
 - **Measured** (`npm run playtest`, seed 1, choices "first"; restarts / hits taken over the
   campaign):
 
@@ -3300,8 +3303,8 @@ A survey listed what was missing, each finding checked by a second reader. Then 
 by every game, and four groups of games on it: the beat games (4.1, 4.3), the action games (the
 boat 4.2, the ladders 5.2, the tug 7.1 and 7.7), the flying bridge (7.7) and the word games (the
 letter 5.4, the rumour 6.2). Each group was made by one agent and checked by a reviewer, who fixed
-what the review found. What is left for the owner to decide is at the end of this entry, and in
-`docs/BACKLOG.md` ("Mini-games: the owner's calls").
+what the review found. What was left for the owner to decide is at the end of this entry; it was
+decided for him the next day ("The mini-games: the owner's calls decided for him").
 
 - **The frame** (`story/minigames/miniGame.ts`, `MiniGameStep`; `tests/minigameFrame.test.ts`).
   What every game now gets from `mini()`:
@@ -3312,12 +3315,13 @@ what the review found. What is left for the owner to decide is at the end of thi
     (`consumeTaps`). A press is a finger on no button, stick or gesture zone: MENU never reaches
     a game. An automation tap (`pushTap`: the autopilot, the scripts) is a press and a tap.
   - **The end held on the board.** On a result the step applies the won or lost effects at once
-    (their notices show), plays `star` or `empty`, and holds the board `STORY.MINI.OUTRO` (1.5 s)
+    (their notices show; (Superseded 2026-12-13: applied as the hold is over, "The mini-games: the owner's calls decided for him", 2), plays `star` or `empty`, and holds the board `STORY.MINI.OUTRO` (1.5 s)
     with the game's line on a `ResultBanner` (`ui/minigames/resultBanner.ts`: a plate across the
     board's middle, under the HUD's band sideways, bordered green when won and orange when lost).
     A game may place the plate itself (`MiniGame.bannerTop`, asked again when the screen turns):
     the rumour's stands under its paper, so it does not hide the whole offer, and goes back across
-    the middle only where there is no room under the paper. Nothing plays meanwhile: no update,
+    the middle only where there is no room under the paper (Superseded 2026-12-13: it stands above its paper, in
+    the heading's place: "The mini-games: the owner's calls decided for him", 6). Nothing plays meanwhile: no update,
     no autopilot, and what is pressed is dropped with the step. A game with no line for its result is held without a banner. A game whose `outro` is 0
     (the letter) goes on at once, with no sound. The outro counts as mini-game time in the
     playtest.
@@ -3390,7 +3394,8 @@ what the review found. What is left for the owner to decide is at the end of thi
     - Gaps as uneven as a hand's (0.15-0.4, 0.3-0.5, 0.4-0.55, 0.5-0.6 and 0.15-0.6 s): no win in
       30,000 games each (100 seeds x 300), at every difficulty, on both games; the test plays 600
       a range on three seeds.
-    - **Its limit, said plainly**: at SQUIRE a hand tapping steadily at about three quarters of the
+    - **Its limit, said plainly** (Superseded 2026-12-13: closed by SQUIRE's narrower window and slower
+      tempo, "The mini-games: the owner's calls decided for him", 3): at SQUIRE a hand tapping steadily at about three quarters of the
       beat can win the parade: gaps of 0.55-0.7 s win about 4 games in 100, 0.6-0.66 s about 9.
       So can one tapping every beat and a half (1.22-1.27 s: about 7 in 100; 1.0-1.1 s: between
       2 and 3), which no rule about presses can see: it never presses twice for a beat, and it
@@ -3407,7 +3412,8 @@ what the review found. What is left for the owner to decide is at the end of thi
   - **The window.** `STORY.RHYTHM.WINDOW` stays 0.18 s (KNIGHT, the game as tuned). SQUIRE's
     `RHYTHM_WINDOW` went from 1.4 to 1.36 (0.245 s) for the nearest-beat rule, whose mash guard
     needed a beat's early zone (half a beat less the window) over 0.167 s; it stays at 1.36 (at
-    1.4 the three-quarter-beat mash above wins about twice as often). KNIGHT and CRUSADER keep their
+    1.4 the three-quarter-beat mash above wins about twice as often). (Superseded 2026-12-13: ×1.25, with the
+    tempo ×0.85 at SQUIRE, "The mini-games: the owner's calls decided for him", 3.) KNIGHT and CRUSADER keep their
     windows; the beat group's first narrowing of `WINDOW` itself to 0.175 s, which moved them too,
     was reverted.
   - **The count-in.** Two clicks on beats −2 and −1, the hit frame pulsing on them. The cues come
@@ -3424,7 +3430,7 @@ what the review found. What is left for the owner to decide is at the end of thi
     the track and past the furthest an unjudged cue goes, and the title over the track's far end:
     tested at eight upright sizes, two of them under `DISPLAY.MIN_WIDTH` (180 x 291 and
     187 x 302: where half the usable width passes `DISPLAY.MAX_WIDTH`, `computeViewport` takes a
-    third). The parade's miss line is RIGHTED BY A
+    third; (Superseded 2026-12-13: no view is under 192 wide where the screen has the room, "The mini-games: the owner's calls decided for him", 1). The parade's miss line is RIGHTED BY A
     SAILOR (THE SAILOR SETS HIM RIGHT did not fit one line of the box at 192 px, and SET RIGHT BY
     A SAILOR wrapped under 188 px). Each beat struck raises a `banner`
     beside the track: it falls `BANNER.FALL` 20 px/s, stops above the box (above the track
@@ -3466,7 +3472,8 @@ what the review found. What is left for the owner to decide is at the end of thi
     216 x 400, 7 (0.8 s) at 216 x 480, 14.4 (1.7 s) at 270 x 643, the tall view's own surplus
     included (the final review found the test comparing the two layouts with themselves; it now
     compares them). The game and the view share one geometry (`laddersUpright`, `laddersSideways`
-    and their helpers in `ui/minigames/sideways.ts`). A climb lifts him a whole rung in one step,
+    and their helpers in `ui/minigames/sideways.ts`). (Superseded 2026-12-13: the upright surplus is gone: no
+    board shows more than `LADDER_ROOM`, 9 rungs, over him, "The mini-games: the owner's calls decided for him", 4.) A climb lifts him a whole rung in one step,
     more than a stone's reach, so a hit is checked over the whole step (the stone's offset before
     and after): he never climbs through a stone (found by the review, tested).
   - **A hit drops him `SLIDE_RUNGS` (4) whole rungs**, drawn as a slide over `SLIDE_TIME`, so he
@@ -3478,7 +3485,8 @@ what the review found. What is left for the owner to decide is at the end of thi
     216 px wide the objective ends above the third meter, which the right ladder's warning
     touched). A warning blinks while its stone waits or is still under the band, so a threat shows
     as long upright as sideways. On a short upright screen (a 4:3 tablet) fewer rungs are kept
-    under him, down to none: a partial fix, with no layout of its own for a tablet.
+    under him, down to none: a partial fix, with no layout of its own for a tablet. (Superseded 2026-12-13: he
+    stands at min(h - 70, the band's foot + 198 px), `LADDER_KEEP` is gone, "The mini-games: the owner's calls decided for him", 4.)
   - **5.2's text is level data** (`LaddersOptions`): CLIMB THE LADDER, AVOID THE STONES (no
     REHEARSAL: there is no later assault) and UP AND OVER! when won.
   - **The boat (4.2) has a scene of its own** (`hidesStage`). `ui/minigames/boatView.ts` draws a
@@ -3537,11 +3545,13 @@ what the review found. What is left for the owner to decide is at the end of thi
     of his tents and his face (`bridgeShoutX`). Found by the review: pushed under the band or the
     notices, it printed over his face.
   - **The sky is centred on the tower**, its edges kept outside the view: upright, the painted
-    towns no longer peek in at the left edge. The image itself is unchanged.
+    towns no longer peek in at the left edge. The image itself is unchanged. (Superseded 2026-12-13: it is
+    reduced by area to the size it is drawn at, the same framing, "The mini-games: the owner's calls decided for him", 5.)
   - **Zampanò plays his idle**, and turns NW or NE toward the rope he hauled for `HAUL_LEAN`
     0.25 s, from his own eight directions. Whoever is played stands at the ropes (`ctx.costume`).
     With `?as=bagnaskiz` that is `bagnaskizEmperor`, the sprite Mourtzouphlos is drawn with: two
-    emperors (left to the owner, below).
+    emperors (left to the owner, below; (Superseded 2026-12-13: Mourtzouphlos then wears the crowned `king`,
+    "The mini-games: the owner's calls decided for him", 5).
   - **Its end**: THE BRIDGE HOLDS, held 1.5 s by the frame, then the card THE TOWER IS TAKEN. The
     board used to vanish in the step the last man went over.
   - **Numbers in config**, same values and arithmetic: `BRIDGE.FIRST_GUST`, `GUST_JITTER` (the
@@ -3611,30 +3621,893 @@ what the review found. What is left for the owner to decide is at the end of thi
   - **Its end.** The rumour's last frame was never drawn: it now holds its six-line paper, with
     THE WHOLE OFFER, IN ORDER on a banner under it (`RumourGame.bannerTop`; across the middle, over
     the paper, only where the screen has no room under it). The letter has no outro (the notice
-    after it says what he wrote).
+    after it says what he wrote). (Superseded 2026-12-13: the rumour's end is THE WHOLE OFFER or IN ORDER, AT
+    LAST on one line above the paper, and the notice after the letter names how the whole of it
+    reads, "The mini-games: the owner's calls decided for him", 6.)
   - **One base for both games** (`WordGame`), keeping the names the scripts read: `buttons`,
     `picker.cursor`, `picks`, `placed`. The rumour's order is shuffled in `start()` from the
     game's own seeded numbers (it was five draws of `Math.random` in the constructor).
   - **The autopilot names the debt under `--choice last`** (the second word stepped once, to OUR
     DEBT TO VENICE), so a playtest can reach the 'named' letter; `first` and `random` still plead
-    necessity. Its timings are `STORY.PILOT.LETTER_EVERY`, `RUMOUR_READ` and `RUMOUR_RIGHT` with
+    necessity. (Superseded 2026-12-13: one letter per choice, `first` the honest one, `named`, "The mini-games: the owner's calls decided for him", 6.) Its timings are `STORY.PILOT.LETTER_EVERY`, `RUMOUR_READ` and `RUMOUR_RIGHT` with
     their skill parts (values unchanged).
-- **Owner calls** (open, not implemented; what each game does today is in `docs/BACKLOG.md`,
-  "Mini-games: the owner's calls"; the ids are the survey's):
-  - Which games can be lost, and whether a lost game offers a retry (MG-07).
+- **Owner calls** (open when this entry was written; all decided for the owner on 2026-12-13, in
+  "The mini-games: the owner's calls decided for him", whose subsection is named after each; the ids are the survey's):
+  - Which games can be lost, and whether a lost game offers a retry (MG-07). Decided: 2 (the beat
+    games offer TRY AGAIN / GO ON; the others as before).
   - Whether 5.2's ladders (16 rungs, about 2 s at the fastest climb) should be a longer climb.
-  - The rewards of the games that cannot be lost, which every player gets.
+    Decided: 4 (99 rungs).
+  - The rewards of the games that cannot be lost, which every player gets. Decided: 2 (a rough
+    win pays less), with each game's measure in 2 (the boat), 4 (the ladders), 5 (the bridge) and
+    6 (the rumour; the letter pays by how it reads).
   - The word games' fail states and difficulty, and what the letter's words mean (W12, W13).
-  - A penalty for mashing the bridge's drop (B2).
-  - The bridge's sky at the game's pixel scale (A1).
+    Decided: 6.
+  - A penalty for mashing the bridge's drop (B2). Decided: 5.
+  - The bridge's sky at the game's pixel scale (A1). Decided: 5.
   - The beat games and the level's music: a hymn cue, the beat synced to the track (MG-08, M1).
-  - Painted art for the beat games' and the boat's boards (MG-09).
-  - Zampanò's poses in the games (O1, X5).
-  - Whether a game's objective is cleared when it ends (W11).
-  - What the reviews left as it is: at SQUIRE a steady tap at about three quarters of the beat
-    can win the parade; two emperors with `?story=7.7&as=bagnaskiz`; the ladders' longer fall on
-    tall upright phones; `coin` and `star` in one step on the bridge's last man; the rumour's
-    banner over its paper where a short upright screen has no room under it; views under 192 px
-    wide upright (180 to 191 at MAX_ASPECT; 135 to 191 for a window 437 to 617 px tall at a
-    pixel ratio of 1) and under 198 px tall sideways; a notice left from the step before a beat
-    game over its title on the shortest phones.
+    Decided: 3 (each game plays its own music on its own beats).
+  - Painted art for the beat games' and the boat's boards (MG-09). Decided: 1 (the upright
+    transport's layout fixed; the art specified in `ASSETS.md`, waiting for the owner's Pixel Lab
+    pass).
+  - Zampanò's poses in the games (O1, X5). Decided: 3 (the beat games' figure) and 1 (the other
+    poses specified in `ASSETS.md`, waiting for the art).
+  - Whether a game's objective is cleared when it ends (W11). Decided: 2 (it is).
+  - What the reviews left as it is, each decided: at SQUIRE a steady tap at about three quarters
+    of the beat can win the parade (3); two emperors with `?story=7.7&as=bagnaskiz` (5); the
+    ladders' longer fall on tall upright phones (4); `coin` and `star` in one step on the bridge's
+    last man (5); the rumour's banner over its paper where a short upright screen has no room
+    under it (6); views under 192 px wide upright (180 to 191 at MAX_ASPECT; 135 to 191 for a
+    window 437 to 617 px tall at a pixel ratio of 1) and under 198 px tall sideways (1); a notice
+    left from the step before a beat game over its title on the shortest phones (3).
+
+## The mini-games: the owner's calls decided for him (2026-12-13)
+
+The owner, on the calls left open at the end of "The mini-games finished": "fix what left in
+mini-games. decide you for me". Each call was designed by one agent, the designs were checked
+together by a critic, and they were made in the order below; each subsection says what was decided,
+what changed and what was measured. The old list of calls, at the end of "The mini-games finished",
+names the subsection that decides each; what is still open (the art, and a few notes) is in
+`docs/BACKLOG.md` ("Mini-games: the owner's calls").
+
+### 1. Small screens and the boat
+
+The calls: views under 192 px wide upright and under 198 px tall sideways (the reviews' last
+bullet), and the boat's board upright, where the horse transport was a 30-px sliver with its door
+cut (MG-09's layout part). The painted art itself (MG-09) and Zampanò's poses (O1, X5; his figure
+on the beat games' board, drawn from his own sheet, is subsection 3's) are not made: no art was
+delivered, and the boards stay drawn in code until each file arrives.
+
+- **The view keeps to the sizes the layouts are made for** (`core/app/display.ts`
+  `computeViewport`, the portrait rules now in `portraitView`; `tests/core.test.ts`). Upright it
+  never gives a view narrower than `DISPLAY.MIN_WIDTH` (192) where the usable area is at least 192
+  device px wide; held sideways it never gives one shorter than the new
+  `DISPLAY.SIDEWAYS_MIN_HEIGHT` (198) where the screen's usable short side is at least 198. Where no
+  integer scale puts the width between the floor and `MAX_WIDTH` (270), the view takes one scale
+  less, is exactly 270 wide, and the rest is black bars, as a wide desktop window already had. That
+  happens only for a usable width of 271-383 device px (135-191 at 2x before, 270 at 1x now) or
+  542-575 (180-191 at 3x before, 270 at 2x now). Sideways, with the 198 floor, the short sides
+  271-395 and 542-593 become 270 tall (at 1x and 2x), 768-791 drop to 3x (256-263 tall, 192-197
+  at 4x before) and 972-989 to 4x (243-247 tall, 194-197 at 5x before). Over every width from 1 to
+  3000 device px nothing else changes.
+  - **What changes**: a 320 x 640 phone at a pixel ratio of 1.75 (186 x 373 at 3x before, 270 x 560
+    at 2x now); old phones at a pixel ratio of 1 (320 x 480: 148 x 240 at 2x to 270 x 480 at 1x;
+    320 x 568: 160 x 284 to 270 x 568) and windows 271-383 px wide; sideways, an old 384-px Android
+    at 1.5 (320 x 192 to 480 x 270) and a Nexus 7 of 2013 (318 x 197 to 424 x 262). Desktop
+    browser windows too: an inner height of 438-619 px (1280 x 600 or 1024 x 600: 186 x 300 at 2x
+    to 270 x 600 at 1x) and of 875-929 px, or 700-743 at 125 % zoom (1920 x 900: 186 x 300 at 3x
+    to 270 x 450 at 2x).
+  - **What does not change**: the usual iPhones, Pixels, Galaxies, iPads, Fire tablets and 16:10
+    tablets at 1.5 (29 devices measured, only the five above change); 1280 x 720 and 1366 x 768
+    desktop windows; and every size a check runs at: the harness's 400 x 860 at a pixel ratio of 1
+    and the screenshots' at 2 (200 x 430), sideways 860 x 400 at 2 (430 x 200), 1024 x 768 at 2
+    (341 x 211), a Pixel 7 sideways (480 x 216). So the playtest, the saves and the pixel locks
+    should come out as they were.
+  - **The cost**: where the scale drops by one (the few phones above), the game and its touch
+    controls are a third smaller on the glass (the joystick's 22-px radius goes from about 38 to 25
+    CSS px on the 320 x 640 phone at 1.75); on those desktop windows the 8-px font is 8 CSS px.
+    The alternative kept views of 135-191 x 218-309 upright, under the tested range both ways.
+  - **Why in the viewport, not in the games.** The views of 135-191 px wide were also under 310
+    tall and failed the mini-games' own checks (the boat's caption, the bridge's < HAUL, its
+    tower, the ladders' zones, the rumour). Sideways the floor is 198, not 192, because every
+    sideways layout in the game is built and tested down to 320 x 198 (a 16:10 tablet): at 192-197
+    tall 20 checks failed, 4 in the mini-games (the rumour's pieces 2 px off the bottom, the
+    bridge's trough under his head line, the ladders' UP: CLIMB 16/16, the boat's WATER IN THE BOAT)
+    and 16 elsewhere (the walk's thumbs, the attack banner, Level End, the story card, the notices,
+    the glossary). The 198 floor fixes them all without touching a layout. At the views the new
+    rule gives (upright up to 270 x 643; sideways 424 x 262, 480 x 270, 512 x 256, 527 x 263,
+    560 x 270, 642 x 270) the mini-game checks pass (186 measured), and so do the other sideways
+    suites at 270 tall (248 of 249 checks; the one left is `tests/storyCardLayout.test.ts`'s own
+    premise that the card runs over pages, which at 480 x 270 it rightly does not, so no 270-tall
+    size was added there).
+  - **This supersedes** the Green Zone edition's "DISPLAY.MIN_WIDTH is not a floor (down to
+    135 px)" ("A Green Zone test edition"): the short tag, TEST: GREEN ZONE, now shows only on a
+    window under 192 px wide, and `npm run smoke:greenzone` checks it on a page 160 x 568 at a
+    pixel ratio of 1 (it was 320 x 568, which now gives 270). Windows under 192 x 310 device px
+    upright, or with a short side under 198 sideways, still give smaller views; nothing is made
+    to fit there (the boat's keyboard caption wraps under 184 px wide, < HAUL overflows its zone
+    under about 186).
+- **The boat upright** (`ui/minigames/sideways.ts` `boatUpright`, `BOAT_DOOR`, `BOAT_ROPE_X`;
+  `ui/minigames/boatView.ts` `drawHull`). The transport's end takes 52 px of the screen at 192
+  wide, 64 from 204 up (as sideways: `min(64, w - 140)`). Its door (20 px in from the hull's end,
+  22 wide) is whole, with 10 to 22 px of hull past it, and the skiff ties up at the rope (12 px in):
+  its bow ends over the hull's end, which is drawn behind it, so the run from its start is at least
+  56 px. The vertical layout is as it was; the transport's posts stay under the HUD's title and
+  4.2's objective at every upright size (84 against 76 at 192 x 310, 147 against 46 at 270 x 436).
+  Sideways nothing changes (the skiff still stops 2 px short of the hull). Per upright size, hull
+  on screen / door / hull past it / the run (before: 30 px of hull, 10 of the door's 22 px shown):
+
+  | View | Hull | Door x | Past the door | Run (before) |
+  |---|---|---|---|---|
+  | 192 x 310 | 52 | 160-182 | 10 | 56 (64) |
+  | 194 x 313 | 54 | 160-182 | 12 | 56 |
+  | 198 x 320 | 58 | 160-182 | 16 | 56 |
+  | 200 x 323, 200 x 430 | 60 | 160-182 | 18 | 56 (72) |
+  | 211 x 341 | 64 | 167-189 | 22 | 63 (83) |
+  | 216 x 348 to 216 x 480 | 64 | 172-194 | 22 | 68 (88) |
+  | 234 x 506 | 64 | 190-212 | 22 | 86 (106) |
+  | 270 x 436, 270 x 643 | 64 | 226-248 | 22 | 122 (142) |
+
+  The upright boat capture of `npm run screens` (`boat`) changes; it is not locked.
+- **The painted art for the boards and the poses** (MG-09, O1, X5) is specified for the owner's
+  Pixel Lab pass in ASSETS.md ("Wanted: the mini-games' painted art"): file names, sizes, frames,
+  anchors, palettes and where each plugs in. Nothing is wired yet; a missing file keeps today's
+  drawing.
+- **A flaky test fixed** (`tests/minigamesSideways.test.ts`, "a piece waiting alone keeps its
+  place"). It failed about once in 30 runs. The cause was the test's bookkeeping, not the game: a
+  piece already waiting when the loop starts, and tapped on its first pass, was never counted as
+  arrived, so with five placed the last piece (rightly given the full width) was taken for a lone
+  piece with more to come. The test now counts the pieces already waiting, and runs seeded
+  (`game.seed`, seeds 1, 2, 3 and 55433) so the arrival orders are the same every run. With the
+  old bookkeeping seeds 2 and 55433 fail at 320 x 198; with the new one none do. The sideways
+  suites now also run at 480 x 270 and 642 x 270, and the upright ones at 270 x 437 (and the boat's
+  at 234 x 506 and 270 x 643); the letter's sideways test lets the game decide whether its answer
+  goes across the table.
+
+### 2. Losing, retrying, rewards, the objective
+
+The calls: which games can be lost and whether a lost one can be played again (MG-07), what the
+games that cannot be lost pay (the rewards), and whether a game's objective stays on the HUD after
+it (W11).
+
+- **Which games can be lost: as before.** History decides the boat (4.2), the ladders (5.2), the
+  letter (5.4), the rumour (6.2) and the flying bridge (7.7): the skiff gets alongside, Zara is
+  climbed, the letter goes, the offer is pieced together, the tower is taken. They still cannot be
+  lost. The two tugs (7.1, 7.7) are still lost by design (the shouts send the boat back; Aleaume
+  wriggles free). Only the beat games (4.1 the parade, 4.3 the rowing) are won or lost by the
+  player, and they now offer a retry.
+- **The beat games, lost: TRY AGAIN or GO ON** (`MiniGame.retry`, set by `RhythmGame`;
+  `story/minigames/retryChoice.ts`, `ui/minigames/retryView.ts`, the layout
+  `ui/minigames/sideways.ts` `retryLayout`). The lost banner stands alone on the board for
+  `STORY.MINI.RETRY_DELAY` (1.7 s), dropping every press, tap and key; then two buttons show under
+  it, TRY AGAIN (yellow) and GO ON (cyan), one over the other upright, side by side sideways (112 px
+  wide at most, 16 tall, 6 px under the plate, never under the HUD's band). TRY AGAIN builds a fresh
+  game from the scene's factory and plays it from its count-in (one more draw of `Math.random`: the
+  new game's seed); GO ON lets the scene go on with the lost result exactly as before (4.1:
+  THE FLEET SAILS ALL THE SAME, Sentiment +2; 4.3: Sentiment +1). As many tries as the player likes;
+  GO ON is always there. Nothing is applied before GO ON, so a lost game's reward is never added
+  twice. The playtest's Mini-games column shows every attempt (`Rhythm:lost Rhythm:won`).
+  - **Taps and keys** go through the word games' `ButtonPicker` (moved from `words.ts` to
+    `story/minigames/buttonPicker.ts`, which `words.ts` re-exports: the frame could not import it
+    from `words.ts`, whose word games extend `MiniGame`, without an import cycle). A tap picks the
+    button under it (`tapHit`, `INPUT.TAP_MARGIN`); with nothing lit, the first Space / Enter / J /
+    X only lights TRY AGAIN; an arrow shows the highlight, the next one moves it to the other
+    button; a confirm picks the lit one. Escape, Back and MENU open the pause as anywhere in a
+    scene.
+  - **A finger down before the buttons show picks nothing.** Dropping the taps during the delay was
+    not enough: a finger put down in the delay and lifted after it still made a tap
+    (`PointerDevice` reports the lift, and `forgetTap` only forgets the double tap). The choice now
+    takes taps only once a finger has gone down after the buttons showed (`Input.peekPresses`, new);
+    the autopilot's tap is a press and a tap in the same step, so it counts at once.
+  - **The arithmetic** (a player still tapping on the beat after the last one): the game ends
+    `RHYTHM.END_HOLD` 0.8 s after its last beat, so the buttons take a pick 2.5 s after it; the
+    first tap that can reach one is the third after the last beat (at KNIGHT the parade's at
+    2.50 s, the rowing's at 2.81 s; at SQUIRE's slower tempo, "3. The beat games", 2.94 and
+    3.31 s). Every second tap is dropped: at KNIGHT 1.67 and 1.875 s, at SQUIRE 1.96 and 2.21 s,
+    the last more than its window (0.225 s) before the buttons show. TRY AGAIN is first and is the
+    harmless one; a GO ON picked by mistake is undone by RESTART SCENE. (The delay was 1.2 s as
+    first written, the buttons live 2.0 s after the last beat; the review raised it to 1.7 s,
+    because SQUIRE's rowing's second tap, at 2.21 s, could still reach them.)
+  - **The autopilot** tries again once, then goes on (`STORY.PILOT.MINI_RETRIES` 1: the second loss
+    of the same game gets GO ON, so it never loops), tapping the button's middle
+    `STORY.PILOT.RETRY_READ` (0.5 s) after the buttons show; it draws nothing from its own random
+    numbers for it. How often it loses, per game, 2000 games a cell (the beat rules and
+    `RhythmGame.pilot`'s plan emulated exactly; checked again with the real `RhythmGame` and
+    `Autopilot`, 600 seeds a cell: within 1.5 points of every cell), win %:
+
+    | Game, difficulty | skill 1 | 0.7 | 0.5 | 0.4 | 0.3 | 0.2 | 0 |
+    |---|---|---|---|---|---|---|---|
+    | Parade, KNIGHT | 100 | 100 | 100 | 99.9 | 99.2 | 97.5 | 86.9 |
+    | Parade, CRUSADER | 100 | 100 | 97.4 | 91.6 | 81.5 | 69.2 | 45.1 |
+    | Rowing, KNIGHT | 100 | 100 | 100 | 100 | 99.6 | 98.4 | 89.9 |
+    | Rowing, CRUSADER | 100 | 100 | 97.9 | 92.8 | 83.1 | 71.0 | 47.1 |
+
+    So the lock runs (skill 0.7) never take the retry; a run at `--difficulty crusader --skill 0`
+    loses at least one of the two in about 79 % of seeds. A retry adds the game again (the parade
+    lasts 12.57 s from its start to its result, the rowing 13.72 s) and about 2.2 s of choice, all
+    counted as mini-game time: a level's action time only grows. The path is covered by
+    `tests/minigameFrame.test.ts` (keys, taps, the delay, the finger already down, unlimited tries,
+    the autopilot's once-then-go-on) and by `npm run smoke -- keys`, which loses the parade twice
+    from the keyboard, tries again and goes on.
+- **A game that cannot be lost pays according to how it was played** (`systems/story/miniGrade.ts`,
+  pure: `miniGrade`, `miniReward`, `retryPick`). Such a game reports `tally()`: its mistakes, its
+  clean count (`STORY.<GAME>.CLEAN`) and a line of at most 18 letters saying what went wrong (one
+  line of the banner at 180 px: `bannerTextWidth(180)` / 8). More mistakes than the clean count is
+  a rough win, which earns `mini()`'s `rough`: half of `won`, rounded up, never nothing (level data
+  in the chapters; `tests/campaign.test.ts` checks every such game has it, and that it is exactly
+  4.2, 5.2, 6.2 and 7.7). A game with no tally is always clean. The playtest's Mini-games column
+  reads `Boat:won(rough)` for one (`scripts/story-smoke.mjs` now takes any entry that starts with
+  `<Class>:won` as won).
+
+  | Game | Clean (the reward as before) | Rough |
+  |---|---|---|
+  | The boat, 4.2 | Sentiment +4 | Sentiment +2 |
+  | The ladders, 5.2 | Supervillained +4 | Supervillained +2 |
+  | The rumour, 6.2 | Supervillained +3 | Supervillained +2 |
+  | The flying bridge, 7.7 | Supervillained +3 | Supervillained +2 |
+
+  The ladders', the bridge's and the rumour's counts are in their own subsections: the stones taken
+  (4), the misses and tears (5), the slips (6). The letter (5.4) is not graded: it pays by the tone
+  of what was read aloud ("6. The word games"). A rough player still finishes the game and
+  reaches the same scene; the worst case costs 4 Supervillained (enough for one more
+  trial at most in 7.9's hold) and 2 Sentiment. In the lock runs, with every one of the four played
+  roughly, 'first' would read Supervillained 42 at 5.2, 52 at 6.2, 79 at 7.7 and 94 at 7.8 (44, 55,
+  83 and 98 today): still 90 or more, so 7.9 holds nobody; 'random' 82 at 7.7 (86), still over 90
+  at 7.8. A player who would reach 7.9 at exactly 90 reaches it at 86 and plays one hold trial (+10).
+  The boat's 2 Sentiment locks no costed choice in either run. Which ending is never touched (7.8's
+  oath decides it).
+  - **The rough end's banner** (`ui/minigames/resultBanner.ts`, `bannerBlock`): a yellow frame
+    (green won, orange lost) and, under the won line in yellow, what went wrong and
+    `A SMALLER REWARD` (`ROUGH_NOTE`): 8 + 3 + 18 px of text, a plate of 41 px. A game may word its
+    rough end itself (`ending.rough`): then that line stands alone on the yellow plate, with no
+    sub-lines (meant for the rumour, whose plate stands above its paper with no room for three
+    lines: "6. The word games"). There is no rough notice for a game with no end banner: none of the
+    graded games lacks one.
+- **The boat's measure: swamps** (`BoatState.swamps`, `BoatGame.tally`, `boatRoughLine`;
+  `STORY.BOAT.CLEAN` 0, the same at every difficulty, which already scales the splash). A crossing
+  that swamped is rough: SWAMPED ONCE / SWAMPED TWICE / SWAMPED n TIMES, A SMALLER REWARD,
+  Sentiment +2. It is what the objective already asks (EASE THE SKIFF ALONGSIDE THE TRANSPORT
+  WITHOUT SWAMPING IT). Measured on the pure rules at KNIGHT, 2000 crossings a row, by the gaps
+  between presses:
+
+  | Press gaps (s) | Clean (no swamp) | Swamps (mean) | Splashes (mean) | Time |
+  |---|---|---|---|---|
+  | steady 0.45 | 100 % | 0 | 0 | 4.2 s |
+  | steady 0.60 | 100 % | 0 | 0 | 5.5 s |
+  | uneven 0.4-0.8 | 100 % | 0 | 0.38 | |
+  | uneven 0.35-0.6 | 81 % | 0.22 | 3.47 | |
+  | uneven 0.3-0.7 | 75 % | 0.29 | | |
+  | uneven 0.25-0.6 | 23 % | 2.31 | | 16.1 s |
+  | a masher who slows after a swamp | 0 % | 1 | | 6.7 s |
+
+  The same careful 0.35-0.6 s hand is 99 % clean at SQUIRE and 51 % at CRUSADER. Splashes were
+  rejected as the measure: careful hands at 0.35-0.6 s average 3.5 of them, and only 41 % keep to
+  two or fewer. The autopilot never swamps at SQUIRE or KNIGHT at any skill (2000 crossings at
+  skills 0, 0.4, 0.7 and 1; `tests/actionGames.test.ts` plays the real `BoatGame.pilot` over 300
+  seeds at skills 0 and 0.7: no swamp), 99 % clean at CRUSADER skill 0.4 and 96 % at skill 0; so
+  4.2 stays `Boat:won`, Sentiment +4, in the lock runs.
+- **What a result earns is applied as its end's hold is over**, not when the banner shows
+  (`MiniGameStep`): the meter notices never print over the board during the 1.5 s (the rumour's
+  first note line upright was covered by +3 SUPERVILLAINED). A game with no hold (the letter)
+  applies at once; a lost beat game applies at GO ON. If the step is stopped sooner, what it held
+  back is applied first, once: by RESTART SCENE and QUIT TO TITLE (whose attempt is dropped
+  anyway), and by SKIP SCENE, which now settles the scene before committing it
+  (`StoryScene.settle`, the optional `Step.settle`; `StoryFlow` calls it, and so does the
+  playtest's give-up, `debugSkipCurrent`): without it the scene was committed and saved first and
+  the step stopped later. A lost beat game waiting on TRY AGAIN / GO ON is taken as GO ON there.
+  The meters at the end of a scene are the same as before.
+- **A game's objective goes from the HUD when it ends** (W11: `MiniGameStep.stop` sets it to '').
+  The next step's own objective replaces it (a walk, `objective()`, another game); a step with none
+  (a line, a card) shows the scene's title alone. As every walk's change of objective already did,
+  upright notices showing may move up a few px when a long objective ended below 78 px.
+- **Expected lock changes from this alone: none.** The playtest and saves: 4.1 and 4.3 stay won at
+  skill 0.7, 4.2 stays clean, the other graded games' tallies came later (4 to 6 give their own lock
+  changes), and neither the objective nor the timing of the notices is in the report (the meters at
+  a scene's end are unchanged; grades draw no random numbers). The pixel captures show no game's end, no choice and no HUD after a
+  game. `tests/fixtures/config.json` was recorded again for `MINI.RETRY_DELAY`, `BOAT.CLEAN`,
+  `PILOT.MINI_RETRIES` and `PILOT.RETRY_READ`. `npm run screens -- minigames` has two new captures,
+  `mg-parade-retry` and `mg-boat-rough`.
+
+### 3. The beat games
+
+The calls: the beat games' own music (MG-08, M1: "a hymn"), Zampanò on their board (O1, the beat
+games' part; the boat, the ladders, the tugs and the bridge keep their boards until their poses are
+delivered), and two bullets of the reviews' list: at SQUIRE a steady or uneven tapper could win the
+parade, and on the shortest phones a notice from the step before printed over the board's title.
+
+- **SQUIRE plays the beat games slower, with a narrower window** (`config/difficulty.ts`:
+  `RHYTHM_WINDOW` 1.36 → 1.25, and a new factor `RHYTHM_TEMPO`, 0.85 at SQUIRE and 1 at KNIGHT and
+  CRUSADER; `systems/story/rhythm.ts` `rhythmConfig(level, tuning, windowFactor, tempoFactor = 1)`,
+  read by `RhythmGame.start`). KNIGHT and CRUSADER do not change; `NEED` stays 8 of 12.
+
+  | At SQUIRE | BPM | Beat | Quarter beat | Window |
+  |---|---|---|---|---|
+  | The parade, before | 72 | 0.833 s | 0.208 s | 0.245 s |
+  | The parade, now | 61.2 | 0.980 s | 0.245 s | 0.225 s |
+  | The rowing, before | 64 | 0.938 s | 0.234 s | 0.245 s |
+  | The rowing, now | 54.4 | 1.103 s | 0.276 s | 0.225 s |
+
+  - **Why.** SQUIRE's window was wider than a quarter beat of the parade (0.294 of the beat), so a
+    hand tapping at a rhythm of its own, about three quarters of the beat or a beat and a half,
+    struck enough beats with presses that were a quarter beat off ("The mini-games finished": "its
+    limit, said plainly"). Every difficulty's window is now under a quarter beat of either game
+    (`tests/rhythm.test.ts`). The design rejected two other cures: NEED 9 (it hurts honest players
+    at every difficulty) and a narrower window alone (60 Hz frames quantize it: factors 1.05 to
+    1.10 play as KNIGHT plus a frame, and an honest hand with 0.18 s of error went only from 60 % to
+    71 % of wins).
+  - **Measured** (the pure rules at 60 Hz, as the tests play them, `playFast`; throwaway probes,
+    deleted). Steady tapping, every rate in 1 ms steps from 0.15 s to two beats, from 60 starts
+    each: **no steady rate under 0.82 of the beat, nor from 1.2 to 2 beats, wins**, at any
+    difficulty, in either game. The steady wins left are a hand pressing about once a beat, which
+    is playing: at SQUIRE the parade's 3,177 of 108,660 rate-and-start pairs lie between 0.823 and
+    1.144 of the beat, the rowing's 2,451 of 123,360 between 0.825 and 1.058 (KNIGHT 0.824-1.058 and
+    0.829-1.055; CRUSADER 0.959-1.042 and 0.961-1.038). Before, at SQUIRE, the first steady win came
+    at 0.743 of the beat, and 274 pairs under 0.82 and 198 from 1.2 to 2 beats won (the rowing 22
+    and 9). Uneven gaps, 100,000 games a range (four seeds):
+
+    | Gaps | Parade SQUIRE before | Parade SQUIRE | Rowing SQUIRE before | Rowing SQUIRE | Parade KNIGHT |
+    |---|---|---|---|---|---|
+    | 0.66-0.84 beat | 4,414 | 35 | 627 | 1 | 4 |
+    | 0.6-0.66 s | 9,289 | 0 | 0 | 0 | 0 |
+    | 1.2-1.32 beat | 2,595 | 2 | 331 | 0 | 0 |
+    | 1.22-1.27 s | 6,053 | 0 | 0 | 2 | 0 |
+    | 1.4-1.6 beat | 595 | 0 | 24 | 0 | 0 |
+
+    The rowing at KNIGHT and both games at CRUSADER: 0 in every range. KNIGHT's 4 in 100,000 is
+    the game as tuned, unchanged. The tests' own uneven ranges (0.15-0.6 s, 3 seeds x 200 a range)
+    win nothing at any difficulty, as before. `tests/rhythm.test.ts` now sweeps the steady rates
+    from 1.2 to 2 beats too, and `STEADY_BOUND` at SQUIRE goes from 0.72 to 0.8 of the beat.
+  - **Honest players** (one press a beat off by a Gaussian error, three presses in ten bounced
+    0.02-0.08 s after; 2000 games a cell, one seed), win %:
+
+    | Game, difficulty | σ 0.12 s | σ 0.145 s | σ 0.15 s | σ 0.18 s |
+    |---|---|---|---|---|
+    | Parade, SQUIRE before | 100 | 99.2 | 98.8 | 92.3 |
+    | Parade, SQUIRE | 100 | 99.0 | 98.3 | 89.3 |
+    | Parade, KNIGHT | 97.9 | 87.0 | 83.3 | 60.9 |
+    | Parade, CRUSADER | 72.0 | 46.6 | 42.0 | 21.6 |
+    | Rowing, SQUIRE before | 100 | 99.5 | 99.2 | 93.8 |
+    | Rowing, SQUIRE | 100 | 99.0 | 98.5 | 90.2 |
+    | Rowing, KNIGHT | 98.5 | 89.9 | 87.8 | 66.5 |
+    | Rowing, CRUSADER | 73.5 | 49.0 | 44.3 | 23.7 |
+
+    SQUIRE stays far kinder than KNIGHT; the clumsiest hand loses 3 points. The autopilot at
+    SQUIRE (its plan emulated, 2000 games a cell) wins 100 % down to skill 0.3, 99.8 % at 0.2 and
+    99.0 % (the parade) and 99.1 % (the rowing) at skill 0; emulated the same way, KNIGHT's skill 0
+    gives 86.4 % and 89.4 %, within 0.5 of the table in "2.".
+  - **What it costs.** At SQUIRE the parade lasts 14.18 s from its start to its result (12.57 s at
+    KNIGHT) and the rowing 15.53 s (13.71 s): level 4's action time only grows. The count-in stays
+    two clicks: two of the slowest beats, 2.21 s, are still under `START_DELAY` 2.6 s. The TRY
+    AGAIN / GO ON arithmetic of "2." at SQUIRE: the buttons take a pick 2.5 s after the last beat;
+    the parade's second tap after it, at 1.96 s, and the rowing's, at 2.21 s, are dropped (with the
+    first delay, 1.2 s, the buttons took a pick from 2.0 s and the rowing's second tap could reach
+    them: the review's fix, `STORY.MINI.RETRY_DELAY` 1.7, is in "2.").
+- **The music: each beat game plays its own, on its own beats** (`systems/story/beatScore.ts`, the
+  scores, pure; `core/audio/beatSounds.ts`, the sounds, synthesized; `RhythmGame.note`). The level's
+  track stays held down as before (`hushMusic`).
+  - **4.1, Veni Creator.** The clergy's hymn, its plainchant melody without words: GregoBase chant
+    2923, "Veni Creator Spiritus" (Solesmes; its sources: The Liber Usualis, 1961, p. 885; the
+    Graduale Romanum, 1961, p. 150*; the Liber antiphonarius, 1960, p. 500), mode 8, clef c3. The
+    first strophe as transcribed there: VE-NI CRE-A-TOR SPI-RI-TUS G A G-F G A-G C D C; MEN-TES
+    TU-O-RUM VI-SI-TA C G A C D-C D E D; IM-PLE SU-PER-NA GRA-TI-A C D-E C-B A-G C-D G A C; QUAE TU
+    CRE-A-STI PEC-TO-RA B-C A G-F A A-B-A G F G. ADAPTATION: plainchant has no beat, and the game
+    measures it to its twelve beats: lines 1, 2 and 4 (line 3 left out so the final, G, falls on
+    the last beat), the strong syllables on the beats, the others on the half beats, a neume's
+    notes split into quarter (and sixth) beats, the first syllable half a beat before beat 0. A
+    voice on G3 (a triangle with a soft square and an octave, a slight vibrato) sings it, each note
+    cut at the next (legato), over a G-D drone on the count-in's first click and every four beats
+    (it dies away within 2.6 s, before the next). No text is shown or sung.
+  - **4.3, into the harbour.** ADAPTATION, invented: a horn calls the stroke on the count-in (D4,
+    then G3) over two soft drum strokes, then the galley drum keeps every beat, heavier on the first
+    of each four.
+  - **On the game's clock.** A note's place is a beat position, so it follows the tempo at every
+    difficulty; it is played in the step where the game's clock reaches it, the same step as its
+    beat's click (no scheduling on the audio clock). Nothing is random. The click stays, at 0.5 on
+    the count-in and 0.3 once the beats start (`STORY.RHYTHM.CLICK`; it was 0.5 throughout).
+  - **On the sound-effects bus** (OPTIONS > SOUNDS, not MUSIC): this music is the game's beat, and
+    the level's music is held down under it. With SOUNDS at 0 the beat games are silent. Without
+    an AudioContext (before the first tap, the harness) `AudioEngine.play` gives null and nothing
+    sounds; the game plays the same (`tests/rhythm.test.ts`). The notes bypass the engine's 45 ms
+    throttle (`always`; the closest two are a sixth of a beat apart, 0.139 s at KNIGHT).
+  - **Stopped with the game** (`RhythmGame.end`): TRY AGAIN, the pause's RESTART, SKIP and QUIT
+    stop the note and the drone still sounding; during the end's hold they ring out (the final G
+    lasts 1.6 s).
+  - **The story's alone.** `StoryFlow` hands the sounds to the engine (`addSounds`, beside the
+    One-Dog Band's; `patches.ts` `AddedSoundName`); the Green Zone test edition never reaches
+    `beatSounds.ts` or `beatScore.ts` (`tests/greenZoneEdition.test.ts`).
+- **Zampanò on the board** (`ui/minigames/beatFigure.ts`, `RhythmView.setFigure`), dressed as the
+  scene dresses him (`ctx.costume(dreamSkin())`: `?as=` shows the dog played), at the box's left,
+  facing the track: in the parade he marches a step for each beat struck (half his walk cycle at
+  its own holds, a left step then a right one: Zampanò's 0.37 s, inside the fastest beat), standing
+  between; in the rowing he sits (his `sit` frames) with an oar drawn in code, and pulls a stroke
+  for each beat struck (0.34 s, as the boat's oar), over a plank and a strip of sea. His room is
+  `RHYTHM_FIGURE` (`ui/minigames/sideways.ts`: 16 px left of his foot, 31 above, 33 right for the
+  oar, 5 below; the three armoured sheets measure -15 to +16 and -31). Upright his foot is 15 px
+  under the hit line, his head inside the box's top and his feet over the status; the hit line now
+  starts right of him (x 61 instead of 10). Sideways the hit frame keeps clear of him and of a cue
+  gone past it unjudged (`RHYTHM_PAST`, 16 px at SQUIRE's window): at least x 101, which moves only
+  320 x 198 (from 74) and 341 x 211 (from 84); the track stays 168 px. Checked at every upright and
+  sideways size the tests know (`tests/rhythm.test.ts`, `tests/minigamesSideways.test.ts`). The
+  oar's blade reaches 10 px past its rest at the stroke's middle (the design said 11; 10 keeps its
+  splash inside his room).
+  - **The stage's Zampanò is kept off while a beat game runs**, so there are never two of him on
+    the screen (`MiniGame.hidesPlayer`, set by `RhythmGame`; `Entity.offStage`, read by
+    `World.render`: he is not drawn and nothing fades in front of him; his logic, the camera and
+    collisions are untouched). `MiniGameStep` sets it when a game starts (again on TRY AGAIN) and
+    clears it when the step stops, however it stops (its end, RESTART, SKIP, QUIT). Nothing he
+    wears or carries is on him at 4.1's or 4.3's game.
+- **The board's title steps aside under a notice** (upright; `rhythmTitleClear`,
+  `MiniGame.noticesBottom`). `MiniGameStep` gives the game the bottom of the story's notices
+  (`StoryScene.noticesBottom`, where the next would go; 0 with none, and always sideways, where the
+  notices keep beside the meters) before every step, and during the end's hold, when the board is
+  drawn again only if it changed. The title hides while the notices reach past its top and shows
+  again when they go. Upright the notices start at y 84 or lower and the title stands at
+  max(74, h - 264), so one notice covers it on views under about 360 px tall (the notice's bottom, 84 + its line + 4, past the title's top + 2): the shortest phones,
+  192 x 310 to 216 x 348. The notice is never cut short and nothing moves. Rejected: clearing the
+  notices when a game starts (their information is lost) and moving the title (it would move the
+  track mid-game).
+- **Expected lock changes: the number lock only.** `tests/fixtures/config.json` was recorded again
+  (`DIFFICULTY.LEVELS.*.RHYTHM_TEMPO`, `squire.RHYTHM_WINDOW` 1.25, `STORY.RHYTHM.CLICK`). The
+  playtest and save locks run at KNIGHT, where nothing in the rules changes; the music draws no
+  random number and is silent in the harness; the figure and `offStage` are drawing only. No pixel
+  capture shows a beat game's board (`story-4.1` is the errand, with Zampanò on the stage). The
+  screens `mg-parade`, `mg-rowing` and `mg-parade-retry` change (the figure; the shorter upright
+  hit line; sideways at 320 x 198 and 341 x 211 the frame moved right). A playtest at
+  `--difficulty squire` plays both games longer, as above.
+
+### 4. The ladders
+
+The calls: whether 5.2's ladders (16 rungs, about 2 s at the fastest climb) should be a longer
+climb, and a bullet of the reviews' list: on tall upright phones, and on the lowest rungs before the
+upright wall scrolled, a stone started higher over him than `FALL_FROM`, so it warned him later than
+anywhere else ("The mini-games finished", "The ladders count in rungs": that paragraph's upright
+surplus and `keep` are superseded here). Also the ladders' measure for the rewards of subsection 2.
+The ladder and the stones stay ADAPTATION, as before; nothing in the story changes.
+
+- **A real climb: 99 rungs** (`ch5.ts` 5.2, `LaddersOptions.rungs`, edited in place; it was 16).
+  The most the count's two digits allow: n/99 is the widest the hints fit (upright at 180 px
+  'SIDES: LADDER 99/99' is 19 of 20 letters; sideways at 320 x 198 'UP: CLIMB 99/99' is 120 of
+  120 px); 100/100 breaks both (21 letters, 136 px). `tests/actionGames.test.ts` checks the hints at
+  every count to 99/99, and that 5.2 has 60 to 99 rungs.
+- **Five rungs a second, and a press made too soon is kept** (`STORY.LADDERS.CLIMB_GAP` 0.12 →
+  0.19 s: 12 logic steps, one rung every 0.2 s; 0.12 was 8 steps, 7.5 a second; 0.2 itself could
+  take 13 steps, as twelve 1/60 s subtracted can leave a crumb). A press made before the gap ends
+  waits for it and climbs then (`LaddersState.queued`: one at most; a press in the step a stone hits
+  him, or while it reels him, is dropped, as before). Before, a press inside the gap was lost, so a
+  faster thumb could climb slower. 99 rungs with no stones, by tap rate (the pure rules, an even
+  cadence; a throwaway probe, deleted):
+
+  | Taps a second | 3.5 | 4.5 | 5 | 6 | 7 | 8 | 9 | 10 | 12 |
+  |---|---|---|---|---|---|---|---|---|---|
+  | Before (gap 0.12, a press too soon lost) | 28.0 s | 21.8 | 19.6 | 16.3 | 14.0 | 24.4 | 21.8 | 19.6 | 16.3 |
+  | Now (gap 0.19, kept) | 28.0 s | 21.8 | 19.6 | 19.6 | 19.6 | 19.6 | 19.6 | 19.6 | 19.6 |
+
+  (The design's model, with 12 % jitter on the taps, gave 15.7 s at 7, 19.5 at 9 and 20.4 at 10
+  before.) 19.62 s is the fastest climb now: 98 gaps of 12 steps and the first press. Without the
+  kept press the slower gap would lose every other tap of a thumb at 6 a second. Rejected: 0.12
+  with the kept press (a masher climbs 99 rungs in 13.1 s, a good player in 16 to 19: short of the
+  20 to 30 s aimed at) and three-digit counts (they do not fit, above).
+- **The stones come faster higher up** (`STORY.LADDERS.SPAWN_TOP` 0.6 s, new; `SPAWN` 1.2 s is now
+  the foot's; `laddersSpawnGap` in `systems/story/ladders.ts`): the time between stones runs from
+  `SPAWN` at rung 0 to `SPAWN_TOP` at the top, in step with the whole rungs climbed (a stone that
+  drops him slows them a little again), times the random share as before, all times
+  `DIFFICULTY.LADDERS_SPAWN` (values unchanged; at the top 0.78 s at SQUIRE, 0.48 s at CRUSADER).
+  The two random draws a stone takes are in the same order (its gap, then its ladder). Held still
+  for 30 s high on the wall, he sees more than 1.8 times the stones he sees at the foot (tested).
+- **The same warning on every screen and rung** (`LADDER_ROOM` in `ui/minigames/sideways.ts`:
+  `FALL_FROM` - `CLEAR` = 9 rungs). No board shows more than 9 rungs of wall over him, so a stone,
+  which now always starts `FALL_FROM` (10) rungs over him, is at least `CLEAR` (1) over the band's
+  foot. The rules read nothing of the board (`LaddersInput.viewTop` is gone): a stone blinks `WARN`
+  0.6 s and falls 8.81 rungs to him, 1.62 s from its first blink to him standing still and 1.25 s
+  while he climbs at the pace, on every phone, upright or sideways, low or high on the wall, at
+  every difficulty (OPTIONS > DIFFICULTY changes when stones come, never `STONE_SPEED`). Upright he
+  now stands at min(h - 70, the band's foot + 198 px) for the whole climb and the wall scrolls from
+  the first rung (`LaddersLayout.keep` and `LADDER_KEEP` are gone); sideways nothing moves (the cap
+  binds only on a view taller than 304 px). Before, on the lowest rungs before the upright wall
+  scrolled, a stone started 3.4 rungs (0.4 s) higher at 216 x 400, 7 (0.8 s) at 216 x 480 and
+  14.4 (1.7 s) at 270 x 643, and on phones taller than about 455 px it kept part of that surplus
+  after the scroll (1 rung at 216 x 480, 8.4 at 270 x 643).
+
+  | Upright, with 5.2's HUD | He stood (rung 0, then once the wall scrolled) | He stands | Rungs shown over him |
+  |---|---|---|---|
+  | 192 x 310 | 240, then 152 | 240 | 8 |
+  | 216 x 400 | 330, then 198 | 256 | 9 |
+  | 200 x 430 | 360, then 228 | 262 | 9 |
+  | 216 x 480 | 410, then 278 | 256 | 9 |
+  | 270 x 643 | 573, then 441 | 256 | 9 |
+
+  On a tall phone the climbed ladder shows below him (136 px down to the bar at 200 x 430, 355 at
+  270 x 643); on a short one he stands lower than he did once the wall scrolled (240 instead of 152
+  at 192 x 310), so more of each fall shows. `tests/actionGames.test.ts` checks seven upright sizes
+  (180 x 291 to 270 x 643) times five HUD heights (40 to 95) and the sideways sizes, at every height
+  from 0 to 99: at most 9 rungs over him and the same on every rung, at least 4 rungs of room (the
+  least, 4.18, at 320 x 198), him above the bar, and two rungs from the top the battlements whole
+  under the band. Seen in the running game (a scratch capture, not the screens): he stands at 262 at
+  200 x 430, 256 at 216 x 400 and 216 x 514, 240 at 192 x 310 and 154 at 430 x 200.
+- **The ground at the wall's foot** (`ui/minigames/laddersView.ts`, `GROUND`): earth with a lit edge
+  under rung 0, the ladders standing on it instead of hanging over bare wall. It is under him at the
+  start and scrolls away as he climbs (on a tall phone it fills the screen under him for the first
+  rungs). Drawn in code; no art is asked for.
+- **The rewards' measure: the stones taken** (`LaddersState.hits`; `LaddersGame.tally()` reports
+  `{ mistakes: hits, clean: STORY.LADDERS.CLEAN, line: laddersRoughLine(hits) }`, read by the
+  frame's `miniGrade`, subsection 2; `laddersRoughLine` is 'N STONES TAKEN', at most 15 letters). A
+  climb that took at most `CLEAN` (1) stone is clean, Supervillained +4; two or more is rough,
+  Supervillained +2, its end's banner reading UP AND OVER! over '2 STONES TAKEN' and A SMALLER
+  REWARD. Why one: modelled players (the design's pure-rules probes, 300 seeds: a tap rate with
+  12 % jitter, a reaction time to the blink and a chance of missing it) take no stone at all in
+  only 32 to 46 % of climbs when good, too harsh, while at most two would pass 80 % of average
+  players, too generous. Share of clean climbs (at most one stone); the autopilot's measured with
+  the real game:
+
+  | | Good player | Average | Slow | Autopilot skill 0 / 0.4 / 0.7 / 1 |
+  |---|---|---|---|---|
+  | KNIGHT | 68-82 % | 56 % | 22 % | 34 / 53 / 75 / 85 % |
+  | SQUIRE | 93-95 % | 82 % | 45 % | 54 / 71 / 88 / 92 % |
+  | CRUSADER | 51-62 % | 30 % | 6 % | 23 / 45 / 71 / 81 % |
+
+- **Measured** (the real `LaddersGame` and `Autopilot`, the views stood in for as in
+  `tests/actionGamesInput.test.ts`, 300 seeds a cell, upright 200 x 430 and sideways 430 x 200
+  identical; a throwaway probe, deleted): seconds to the top, median / 90th percentile / worst, and
+  the mean stones taken.
+
+  | Autopilot skill | KNIGHT | SQUIRE | CRUSADER |
+  |---|---|---|---|
+  | 0 | 31.8 / 37.1 / 43.4, 2.34 | 29.8 / 33.7 / 41.4, 1.58 | 33.5 / 39.4 / 53.3, 3.09 |
+  | 0.4 | 24.5 / 28.0 / 32.9, 1.61 | 24.5 / 26.4 / 31.3, 1.02 | 26.1 / 29.6 / 36.9, 1.95 |
+  | 0.7 | 21.2 / 22.8 / 26.0, 0.95 | 19.6 / 22.8 / 27.6, 0.60 | 21.2 / 24.4 / 35.6, 1.09 |
+  | 1 | 19.6 / 22.9 / 24.6, 0.65 | 19.6 / 21.3 / 27.7, 0.48 | 19.6 / 22.9 / 34.0, 0.82 |
+
+  The design's modelled players at KNIGHT: a good one about 21 s (0.8 to 1.2 stones), an average
+  one 25 s (1.5), a slow one 35 s (3.0). A stone taken costs about 1.6 s (`HIT_TIME` 0.8 s and 4
+  rungs at 0.2 s). The autopilot's code does not change: it taps 3.6 to 6 times a second with
+  skill, and at skill 1 the kept press holds it to the pace. `tests/actionGamesInput.test.ts`: every
+  difficulty and skill wins under 60 s, and skills 0.4, 0.7 and 1 at KNIGHT take 15 to 35 s and
+  never less than the fastest climb.
+- **Numbers in config**: `CLIMB_GAP` 0.19 (was 0.12), `SPAWN_TOP` 0.6 and `CLEAN` 1 (new);
+  `CLEAR` 1 stays, read now by the layout (`LADDER_ROOM`), no longer by the rules;
+  `DIFFICULTY.LADDERS_SPAWN` scales `SPAWN_TOP` too (its doc says so). `tests/fixtures/config.json`
+  was recorded again: exactly those three keys.
+- **Kept as it was**: near the top, a stone can still start above the parapet, over drawn masonry,
+  as with 16 rungs; the hit, its slide of 4 rungs and its reel, the three ladders, the notices, the
+  hints and the autopilot.
+- **Expected lock changes.** The number lock (above). The playtest (skill 0.7, KNIGHT) plays 5.2's
+  game for about 20 to 24 s instead of about 3.5: the report's 5.2 Mini s from 5 to about 21 to 24
+  and its s from 101 to about 117 to 120, level 5's Mini s from 6 to about 22 to 25 and its Action
+  s from 271 to about 287 to 290 (the level only gains), game time about +0.3 min. In about one
+  climb in four at skill 0.7 he takes two stones or more: then the report reads
+  `Ladders:won(rough)` and 5.2 pays Supervillained +2 instead of +4, which shows in the meters from
+  5.2 on and in the save. The game draws only its own seeded numbers (one `Math.random` for its seed
+  as it starts, as before), its pilot none, and 5.2's stage has no actors while it runs, so the
+  seeded stream after it is expected unchanged; the final check confirms. No pixel capture shows the
+  ladders. The screens' `mg-ladders` changes: the count reads n/99, and upright he stands at 262 of
+  430.
+
+### 5. The flying bridge
+
+The calls: the bridge's drop could be mashed at no cost (item 5), its dawn sky was drawn at the
+game's pixel scale by the GPU's nearest sampling and speckled (item 6), and two bullets of the
+reviews' list: with `?story=7.7&as=bagnaskiz` two crowned Bagnaskiz stood on the board (the dog at
+the ropes and Mourtzouphlos on his hillock), and the last man over played the coin in the same step
+as the end's star. Also the bridge's measure for the rewards of subsection 2. The game stays
+ADAPTATION, as before (Clari 74 for the ship, the bridge, the axe-man and Andrew of Dureboise);
+nothing in the story changes, and no line of the chronicle is added.
+
+- **A miss shows on the board, not as a notice** (`ui/minigames/bridgeView.ts`, `BRIDGE_WAIT`,
+  `bridgeWaitLabel`; `BridgeFrame.cause`, `streak`, `lockMax`). While a missed drop's wait runs,
+  the bar's middle says why: TOO LOW (dropped in the trough) and ON STONE in orange, AXES! and
+  TORN! (after a tear) in red, with a strip under the word that empties toward its middle as the
+  wait runs out (its length: the wait left over `AXE_RECOIL` + `MASH_MAX`, 3.7 s, so a mashed wait
+  shows a longer strip). The sides go blank (a press drops nothing then). The four notices that
+  said it (`BRIDGE_NOTICES.air`, `stone`, `axe`, `tore`) are gone: upright they stacked under the
+  HUD and pushed Mourtzouphlos's shout down to the openings. THE BRIDGE BITES!, the men going over
+  and THEY LASH THE SHIP TO THE TOWER stay. Every word is 8 letters at most (64 px): the middle
+  zone has 64 px at 180 x 291, 68 at 192 x 310, 78 at 216 wide, 100 at 270, 120 to 201 sideways
+  (`tests/bridgeScreen.test.ts` checks every size). Sounds as before (the stone's click, the axe's
+  hurt, the trough silent; a tear's hurt).
+- **Mashing the drop costs time** (`missRecoil` in `systems/story/flyingBridge.ts`;
+  `STORY.BRIDGE.MASH_STEP` 0.6 s, `MASH_MAX` 2.4 s, `MASH_GAP` 0.5 s, new). A miss made less than
+  `MASH_GAP` after the last wait ran out is one more in a row, and each in a row waits `MASH_STEP`
+  longer than the one before, `MASH_MAX` more at most: in the trough or on the stone 0.7, 1.3, 1.9,
+  2.5, then 3.1 s; on the axe-man 1.3, 1.9, 2.5, 3.1, then 3.7 s. From the second in a row the bar
+  reads STEADY! (red) and the beat games' dull `empty` sound plays (volume 0.5). A bite, or a drop
+  made `MASH_GAP` or more after the wait, starts the count again (`BridgeState.streak`, `freeAt`).
+  The same at every difficulty (`bridgeConfig` still scales only `BITE_X` and `BAND`; tested).
+  Measured on the pure rules (`stepBridge`; a throwaway probe, deleted; the same as the test's
+  model in `tests/flyingBridge.test.ts`, 600 starts a cell, seeded): the mean time to the first
+  bite, before the rule (`MASH_STEP` 0) and with it, for a masher pressing 15, 6 and 3 times a
+  second (from 0 to 2.5 s in, each gap 0.65 to 1.35 of it), an honest hand (from 0.5 to 2.5 s in,
+  once the wait is over he looks 0.2 s ahead and, the end then due high against a free opening
+  within 0.8 of `BITE_X`, presses then, off by N(0, 0.1 s), never sooner than 0.08 s) and a "crest
+  masher" (6 a second, only while the end is against the tower):
+
+  | First bite (s), before → now | Masher 15 / 6 / 3 a second | Honest | Crest masher |
+  |---|---|---|---|
+  | KNIGHT | 3.6 / 5.3 / 5.5 → 9.0 / 10.9 / 11.4 | 3.23 → 3.23 | 2.75 → 2.83 |
+  | CRUSADER | 4.4 / 6.8 / 8.1 → 17.6 / 19.9 / 19.1 | 3.56 → 3.57 | 3.15 → 4.21 |
+  | SQUIRE | 2.7 / 3.4 / 2.8 → 4.4 / 4.3 / 5.3 | 2.34 → 2.34 | 2.31 → 2.33 |
+
+  A sharper honest hand (N(0, 0.05 s), within 0.5 of `BITE_X`) is unchanged (2.13, 2.20, 2.36 s);
+  a clumsier one (N(0, 0.15 s), the whole `BITE_X`) moves by 0.06 s at most (KNIGHT 4.14 → 4.20).
+  `tests/flyingBridge.test.ts` asserts on 200 starts: a masher waits at least 1.8 times longer at
+  KNIGHT and CRUSADER, 1.2 at SQUIRE, an honest hand within 0.15 s. Rejected (the design's
+  probes): a gap of 0.4 s (the same results), doubling the wait each time (cap x4: mashers 3 to 5
+  times slower), 0.7 s a miss (cap 2.8: 3.5 times), and a wait that grows until a bite with no gap
+  (it charged honest players for two misses seconds apart, 4.1 → 4.5 s for the clumsy hand, and
+  jumped with the masher's timing, the sea being the same every game).
+  Its limits, said plainly: a player who taps only while the end is against the tower is barely
+  slowed (2.75 → 2.83 s at KNIGHT; 3.15 → 4.21 at CRUSADER): the measure below catches him
+  instead. At SQUIRE a masher is slowed only 1.3 to 1.9 times (its wider openings make blind drops
+  bite). And a blind masher's worst starts are long: the 90th percentile is 20 to 35 s at KNIGHT
+  and 51 to 56 s at CRUSADER, the worst of 600 starts 117 to 140 s and 216 to 287 s (before: 18 to
+  41 s and 19 to 47 s). That is what mashing costs; STEADY! and the longer strip say why.
+- **The rewards' measure: misses and tears** (`BridgeState.misses`, `tears`; `bridgeMistakes`;
+  `BridgeGame.tally()` reports `{ mistakes, clean: STORY.BRIDGE.CLEAN, line: bridgeRoughLine(n) }`,
+  read by the frame's `miniGrade`, subsection 2; `bridgeRoughLine` is MISSED TWICE or 'MISSED N
+  TIMES', at most 15 letters). A bridge with at most `CLEAN` (1, new) mistakes is clean,
+  Supervillained +3; more is rough, Supervillained +2 (`ch7.ts`, set in subsection 2), its end's
+  banner reading THE BRIDGE HOLDS over the line and A SMALLER REWARD. Share of starts with at most
+  one miss before the bite (the pure-rules players above; tears are not in that model; the same as
+  the design's probe): honest
+  99 / 92 / 88 % (SQUIRE / KNIGHT / CRUSADER), the sharper hand 100 %, the clumsier 95 / 82 / 72 %,
+  the crest masher 97 / 90 / 68 %, a blind masher 51-58 / 39-43 / 29-34 %. One mistake is allowed
+  because a single early drop is ordinary play; none at all would fail the clumsier honest hand in
+  45 % of games at KNIGHT and the ordinary one in 33 % (the design's probe: 55 % and 67 % with no
+  miss).
+- **The autopilot never mashes and plays clean** (the real `BridgeGame` and `Autopilot`, the view
+  stood in for, 200 seeds x skills 0.4 / 0.7 / 1 x the three difficulties; a throwaway probe,
+  deleted): misses 0 to 0.03 a game, no tear, at most one miss in a row, at most one mistake in
+  every game (none in 97 to 100 %), the first bite at 1.89 to 1.96 s, the game 12.2 to 14.7 s.
+  Its code does not change: it already waits out `lock` and drops only when a drop bites (now and
+  then rashly at low skill). `tests/bridgeGame.test.ts` checks 180 games: never two misses in a
+  row, clean in at least 95 %.
+- **Presses in the game's first 0.25 s drop nothing** (`STORY.CHOICE_GUARD`, reused; no new key):
+  read and dropped, as the dialogue's choices do, so a double tap that dismissed the card before it
+  does not cost a miss. The end is still in the trough then, so no well-timed drop is lost.
+- **The sky reduced to the game's pixel scale** (`core/util/resample.ts` `areaDownscale`, pure;
+  `core/assets/downscale.ts` `readPixels`, `reducedTexture`; `bridgeSky` and `BridgeView.fitSky`
+  in `ui/minigames/bridgeView.ts`). The delivered painting (`public/minigame-art/flying-bridge-dawn.png`,
+  2172 x 724, RGB, 78,560 colours, not block-upscaled pixel art: 59 % of its pixels differ from a
+  2 x 2 block copy) is read back once when the bridge starts, then reduced on the CPU to exactly
+  the size it is shown at (each pixel the coverage-weighted mean of the pixels it covers, alpha-
+  weighted) and drawn 1:1, only the part the view shows: 807 x 269 at 216 x 464 (the window from
+  x 295), 1119 x 373 at 270 x 643, 430 x 143 at 430 x 200 (from y 14), 387 x 129 at 320 x 198. It
+  is reduced again only when the board's width or its sea line changes (a turn). The framing is
+  exactly the old one (as wide as the view and down to the sea, its middle behind the board's:
+  tested). Before, the GPU's nearest sampling with no mipmaps picked one pixel of every 2.7 to
+  5.6, and the grain (the mean change from one pixel to the next; the design's measure, with PIL on
+  the delivered file, nearest against area) goes from 6.24 to 5.33 at 192 x 310, 4.61 to 4.12 at 216 x 464, 3.63 to 3.24 at
+  270 x 643, 7.47 to 6.11 at 430 x 200 and 8.06 to 6.44 at 320 x 198. Cost: 5 to 9 ms in Node
+  (the design's probe), and in headless Chromium with the canvas and the texture 7 to 9 ms upright,
+  14 to 16 ms sideways (a scratch capture), so perhaps 30 to 60 ms on a slow phone, once as the
+  sky first shows and once a turn (a turn under the pause pays it in `StoryScene.resize`; the sea
+  does not move then). The read-back image (6.3 MB) is held while the board lives and freed with
+  it; the reduced texture is its own `CanvasSource` (not `Texture.from`, which would keep every
+  canvas in Pixi's cache) and is destroyed on the next reduction and with the view. Where the image
+  cannot be read (no 2D context), the code-drawn sky shows, as when the file is missing.
+  Pre-reduced copies were rejected: the drawn size changes with the screen (387 to 1119 px wide),
+  so every copy would be resampled again. The delivered file stays as it is and still ships; it is
+  not replaced, so nothing moves to `art-archive/`, and a replaced sky of any size or proportion
+  needs no other step.
+- **The tug's painted layers reduced the same way** (added after the review; it was left optional):
+  `breach.png` and `golden-horn.png`, 360 x 120, are drawn at exactly half size (180 x 60), and with
+  nearest sampling showed one pixel of every four. `TugView` now reduces each once when the tug
+  starts (`readPixels`, `reducedTexture`; the size never changes with the screen, so once is
+  enough) and draws it 1:1; the plain run repeated to its left (`FILL`, cut at odd columns for the
+  golden horn, x 13) is cut first (`cropRGBA`, new in `core/util/resample.ts`, tested) and reduced
+  the same way, so its edges match. Where the image cannot be read back, the old half-scale
+  nearest drawing stays. The reduced textures are the view's own canvases and are freed with it.
+- **No coin on the last man over**: `lashed` makes only its notice; the end's star (MiniGameStep,
+  the same step) is his sound. The men before him keep their coin.
+- **Mourtzouphlos is never the dog at the ropes** (`BRIDGE_EMPEROR`, `bridgeEmperor`): Bagnaskiz
+  in the Byzantine armour (`bagnaskizEmperor`), as before; when that is who stands at the ropes
+  (`?as=bagnaskiz`), the crowned king's sheet (`king`, supporting cast), the same 40-px cell and
+  anchor, his head as high over the hillock (both sheets' highest pixel is row 6). His texture is
+  set at every draw, and only once his sheet is in (`textures.has`: a sheet not yet loaded would
+  warn 'missing texture', which fails the smoke). Without `?as` nothing changes. The stage's
+  emperors in 7.3, 7.6 and 7.9 still wear the player's sheet under `?as=bagnaskiz` (the toll needs
+  an `eat` clip that `king` lacks): left open.
+- **Numbers in config**: `STORY.BRIDGE.MASH_STEP` 0.6, `MASH_MAX` 2.4, `MASH_GAP` 0.5 and `CLEAN`
+  1 (new, after `AXE_RECOIL`); `RECOIL` 0.7, `AXE_RECOIL` 1.3 and `DIFFICULTY.BRIDGE_WINDOW`
+  unchanged. `tests/fixtures/config.json` was recorded again: exactly those four keys.
+- **Expected lock changes.** The number lock (above). The playtest and the save: none expected. The
+  autopilot never misses twice in a row, so no wait of its is longer; the game's random draws are
+  the same; and it is clean in every measured game, so 7.7 still pays Supervillained +3 (were a
+  seed's bridge rough, the report would read `Bridge:won(rough)` and +2). No pixel capture
+  shows the bridge. The screens' `mg-bridge`, `mg-bridge-drop` and `mg-bridge-hold` show the
+  smoother sky; their bar is unchanged (they never miss).
+
+### 6. The word games
+
+The calls: the word games' fail states and difficulty, and what the letter's words mean (item 4:
+W12, W13); what the letter (5.4) and the rumour (6.2) pay (item 3, for these two); and the bullet
+of the reviews' list on the rumour's win banner, which sat over its paper where a short upright
+screen had no room under it (item 11). Neither game becomes losable: the letter goes to Rome and the
+offer is pieced together, as history has it (subsection 2).
+
+- **The word games ignore OPTIONS > DIFFICULTY.** Difficulty scales timing and fights, never
+  reading. Neither game has a clock to scale (the rumour's pieces arrive every
+  `STORY.RUMOUR.ARRIVE_EVERY` s, 1.2, and then wait for him), and what they pay is the story's,
+  which is the same at every level. The rumour's clean count is the same at every level too. Only
+  comments changed (`config/difficulty.ts` names them among what does not read it; "What does not
+  change" of the DIFFICULTY section has a line for them). `tests/wordGames.test.ts` reads the
+  sources of `words.ts`, `systems/story/letter.ts` and `systems/story/rumour.ts` and fails if one
+  names `DIFFICULTY`, `.difficulty` or `config/difficulty`.
+- **The rumour counts its slips** (`systems/story/rumour.ts`: `RumourState.mistakes`, `tried`;
+  `rumourPlace` keeps its result). A slip is a piece picked out of turn: one that has arrived and
+  waits, but is not the next of the offer. It is counted once for as long as the same piece is the
+  next to place, so a double tap, or a second tap on the piece blinking red, costs nothing more; a
+  piece that has not arrived, or is placed already, is no slip. The refusal itself is as before (it
+  blinks red, GARBLED: THAT CAME LATER in the heading's place, the `empty` sound, no notice). A
+  right piece placed holds taps and confirm keys for `STORY.CHOICE_GUARD` (0.25 s; the arrows stay
+  live), as the letter does after a change of phase: the list reflows at once, and the second tap of
+  a double tap on the right piece landed on the piece that moved under it, a slip the player never
+  aimed (the review measured 18 rough games in 30 for a player who double-taps every right piece and
+  never picks a wrong one; `tests/wordGames.test.ts` now plays that player clean). The autopilot taps
+  at least 0.5 s apart, so its runs are unchanged. `RumourGame.tally()` reports `{ mistakes, clean: STORY.RUMOUR.CLEAN, line: 'n SLIPS' }` to the
+  frame's `miniGrade` (subsection 2); `STORY.RUMOUR.CLEAN` is 1 (new). With one slip at most the
+  rumour is clean: THE WHOLE OFFER, Supervillained +3, as before. With more it is rough: IN ORDER,
+  AT LAST, Supervillained +2 (half of +3, rounded up: the rule of subsection 2, set in `ch6.ts` by
+  it; the design proposed +1, and the frame's rule won). One slip is allowed because one wrong tap
+  among six pieces arriving shuffled is ordinary play. The rumour words its rough end itself
+  (`ending.rough`), so its yellow plate holds that one line alone, with no sub-lines (`n SLIPS` is
+  never shown); both its lines are set in the constructor and never change. The 6.2 source line
+  now ends THE SLIPS ARE ADAPTATION. Its autopilot does not change (counting is passive: no draw,
+  no time). Measured with the real `RumourGame` and `Autopilot` (2000 seeded games a skill, 216 x
+  400; a throwaway probe, deleted; the same as the design's):
+
+  | Skill | Slips (mean) | At most 1 (clean) | At most 2 | Time (mean / max) |
+  |---|---|---|---|---|
+  | 0 | 1.75 | 42.8 % | 78.4 % | 10.7 / 18.0 s |
+  | 0.4 | 1.28 | 63.6 % | 91.5 % | 9.5 / 15.0 s |
+  | 0.7 (the playtest's) | 0.75 | 86.0 % | 98.6 % | 8.4 / 12.1 s |
+  | 1 | 0 | 100 % | 100 % | 7.7 / 8.8 s |
+
+  It always wins. Counting every refused pick instead (each tap on a wrong piece) would make the
+  playtest's skill rough in 23 % of games and punish a double tap; that was rejected.
+- **The letter is read as a whole** (`systems/story/letter.ts`: `LetterSlot.owns`, `LetterTone`,
+  `letterOwned`, `letterTone`; the table `LETTER_SLOTS` in `words.ts`, exported). Each of its three
+  words either owns what was done at Zara or excuses it:
+
+  | Slot | Owns it | Excuses it |
+  |---|---|---|
+  | The deed (HOLY FATHER, AT ZARA WE ...) | TOOK THE CITY | WERE COMPELLED (compulsion), CORRECTED THE CITY (a euphemism), STAYED A WHILE (evasion) |
+  | Its cause (, BY ...) | OUR DEBT TO VENICE | NECESSITY, THE WINTER, A MISUNDERSTANDING (a necessity, the season, a mistake) |
+  | The penance (. WE ARE ...) | PENITENT, DEEPLY SORRY | AVAILABLE FOR PENANCE (a penance offered as a service), STILL PILGRIMS (a claim in place of a confession) |
+
+  What each letter is worth (`LetterGame({ rewards })`, applied by the game as the answer is heard
+  out; the values are level data in `ch5.ts`, `LETTER_REWARDS`; its `mini()` gives no `won`, and
+  `tests/campaign.test.ts` checks that 5.4's options are empty):
+
+  | The letter | Its words | Pays | Of the 64 letters |
+  |---|---|---|---|
+  | AN HONEST LETTER | all three own it | Grace +4 (the old value), Standing -2 | 2 |
+  | A HALF-HONEST LETTER | one or two own it (the barons' own draft as it lies on the table, WERE COMPELLED, BY NECESSITY. WE ARE PENITENT., is one) | Grace +2 | 44 |
+  | A LETTER OF EXCUSES | none owns it | Grace +1, Standing +2 | 18 |
+
+  Standing, not Supervillained, pays for the excuse: Standing is what the camp and its leaders
+  think of him, and the barons like a letter in which nobody did anything; Supervillained rises
+  with nerve, comradeship and kept oaths, and an excuse is none of them. The honest letter costs
+  Standing because the barons did not want it read. The excusing one keeps a point of Grace: it
+  still asks forgiveness. The answer from Rome stays historical and the same for every letter (the
+  marshal's version, the pilgrims absolved; the camp's, everyone, the Venetians too), which is
+  Grace's own rule: breaking a form costs Grace even when every authority forgives. Against the old
+  +4 for any letter, the worst case is Grace -3 and Standing moves by 2 either way.
+  After the game, as before, the meters' notices (at 0 and 0.25 s), then a yellow notice naming the
+  letter (0.5 s: AN HONEST LETTER, A HALF-HONEST LETTER, A LETTER OF EXCUSES; it replaces HE NAMED
+  THE CITY AND THE DEBT / HE SAID "NECESSITY"), then the envoy on how the barons took it, inserted
+  before the marshal's line (invented dialogue, ADAPTATION; no chronicle is quoted):
+  THE BARONS WINCED AT EVERY WORD. ROME WILL KNOW WHAT WE DID, AND WHY. (honest);
+  THE BARONS NODDED AT HALF OF IT. ROME WILL READ ALL OF IT. (half-honest);
+  THE BARONS NODDED AT EVERY WORD. IN THIS LETTER, NOBODY DID ANYTHING. (excuses). The scene's
+  card now says IT CAN OWN WHAT WAS DONE AT ZARA, OR EXCUSE IT (in place of IT CAN PLEAD
+  NECESSITY, OR IT CAN NAME THE DEBT), and its source line ends THE WRITING TABLE, WHICH WORDS OWN
+  OR EXCUSE WHAT WAS DONE, WHAT THE LETTER IS WORTH AND THE ENVOY'S WORDS ARE ADAPTATION. The
+  letter's start, its buttons, objective and answer are unchanged.
+  - **Saves: no new version.** The flag `letter` keeps its values and meaning (`named` when the
+    second word is OUR DEBT TO VENICE, else `necessity`). A new flag `letterTone` (`honest`,
+    `mixed`, `excusing`) is set beside it; nothing outside 5.4 reads it, and a save from before
+    simply lacks it. (The notice after the game reads a missing one as half-honest: only a debug
+    skip of the game itself leaves it unset.)
+  - **The autopilot writes one letter per `--choice`** (`LETTER_PILOT`; no random draw: tested),
+    each word stepped the shorter way round (a tap on its left third steps back): `first` the
+    honest letter (TOOK THE CITY, OUR DEBT TO VENICE, PENITENT: `named`, four taps, 2.68 s);
+    `random` today's taps, the first word stepped once (TOOK THE CITY, NECESSITY, PENITENT:
+    half-honest, `necessity`, 1.88 s); `last` a letter of excuses (WERE COMPELLED, NECESSITY, STILL
+    PILGRIMS: one tap back on the third word, `necessity`, 1.88 s). Under `--choice random` it is
+    the same letter every run, not a random one, so that run's stream is unchanged. This
+    supersedes "The autopilot names the debt under `--choice last`" in "The mini-games finished":
+    `first` now reaches `named`.
+- **The rumour's end stands in the heading's place, above the paper** (`RumourGame.bannerTop`:
+  6 px above the notes' first line, `RumourView.notesTop`; `RumourView.draw(..., done)` hides the
+  heading and the red line once the offer is whole, so nothing shows through the 82 %-opaque
+  plate). Its plate is one line, 20 px, in both outcomes: THE WHOLE OFFER is 15 letters (120 px)
+  and IN ORDER, AT LAST 17 (136 px), both within the narrowest board's 144 (`bannerTextWidth(180)`);
+  the old THE WHOLE OFFER, IN ORDER wrapped to two lines under 236 px. Upright, at every width,
+  the plate is at y 58 to 78: the notes start at 84, a story notice rising from 84 ends 6 px above
+  it, and the HUD's lowest line (6.2's title and the rumour's objective) ends at y 56 at widths
+  180 to 199, 46 at 200 to 245, 36 from 246. Sideways the frame keeps it under the HUD's band, y
+  52 to 72; the paper starts 2 px lower than before (`rumourSideways.paperTop`, `SIDEWAYS_TOP` + 14,
+  66), so the notes start at 74. Across, the clean plate (132 px) runs 24 to 156 at 180 wide, 42 to
+  174 at 216, 69 to 201 at 270; sideways 149 to 281 at 430 x 200 (the meters' column from 364), 94
+  to 226 at 320 x 198 (from 254); the rough one is 8 px wider each side. Before, the two-line
+  banner went under the paper where there was room and over the notes elsewhere: y 116 to 146 over
+  notes at 84 to 262 at 180 x 291, 125 to 155 at 192 x 310, 108 to 128 over 72 to 180 at 320 x 198.
+  This supersedes "the rumour's stands under its paper ... and goes back across the middle only
+  where there is no room under the paper" in "The mini-games finished". The paper 2 px lower was
+  measured over all 720 orders of arrival, waiting for all six or keeping up, by touch and by keys
+  (a throwaway probe, deleted): the least room left above the screen's last 4 px goes from 4 to 2
+  at 320 x 198, 6 to 4 at 430 x 200, 7 to 5 at 341 x 211, 32 to 30 at 480 x 216, 71 to 69 at
+  523 x 235 (84 at 480 x 270, 114 at 642 x 270); no piece runs off, and no lone piece with more to
+  come takes the whole width. `tests/minigamesSideways.test.ts` plays the end in the frame at every
+  upright and sideways size the other tests use (and 180 x 291, 187 x 302, 200 x 430, 216 x 400,
+  270 x 643), clean and with two slips: one line, above the notes, clear of the HUD and the
+  notices' line upright, at `SIDEWAYS_TOP` sideways, the heading hidden, and turned during the hold.
+  - **The meter notice no longer covers the notes.** The frame now applies a game's result when
+    its end's hold is over (subsection 2), so +3 (or +2) SUPERVILLAINED, which printed at y 84 over
+    the notes' first line for the whole 1.5 s upright, comes after the board is gone. Checked: the
+    same test plays the rumour in the real `mini()` step and finds nothing applied during the
+    hold, then the reward once.
+- **The rumour's order follows the source** (decided after the review). The game's order put THE
+  GREEK CHURCH WILL OBEY ROME last, as STORY.md's 6.2 row listed it; the scene's own source
+  (Villehardouin pp. 23-25) has the envoys put obedience to Rome first, then the 200,000 marks, the
+  food, the men for Babylon and the five hundred knights. Now that a piece out of turn is a slip,
+  a player who knew the chronicle was counted a slip for it, and nothing in the scene signals
+  another order. So the pieces are now in the chronicle's order: who asks, what for, obedience to
+  Rome, the marks, the food, the men (`RUMOUR` and `GARBLE` in `words.ts`; the piece that was
+  "AND THE GREEK CHURCH..." lost its AND, the last term now being the men). STORY.md's 6.2 row
+  says so. The pieces are still ADAPTATION (paraphrases, garbled), and their indices are the
+  order, so the autopilot, the slips and the playtest are unchanged. The upright and sideways fit
+  tests were run again at every size (`tests/minigamesSideways.test.ts`, `tests/wordGames.test.ts`),
+  and `npm run smoke -- 6.2 keys` and the rumour captures.
+- **Numbers in config**: `STORY.RUMOUR.CLEAN` 1 (new); nothing else. `tests/fixtures/config.json`
+  was recorded again: exactly that key. The letter's rewards and notices are level data in
+  `ch5.ts`; the banner's 6 px (`BANNER_CLEAR`) and its two lines are local to `words.ts`.
+- **Expected lock changes.** The number lock (above). The playtest and the saves change on purpose
+  at 5.4: 'first' writes the honest letter (`named` where it was `necessity`, Standing 2 lower from
+  5.4 on, 33 to 31 in the recorded baseline, still under FAIR 35 as before; its Mini time 1 s
+  longer: four taps); 'random' writes the half-honest one (Grace 2 lower from 5.4 on, 69 to 67,
+  the final 73 to 71, still at or over HIGH 70); in both the envoy's new line adds a few seconds of
+  dialogue, which shifts the seeded stream of later scenes a little. 6.2 now pays +2 in a run
+  whose rumour took two slips or more (about one run in seven at skill 0.7): the report then reads
+  `Rumour:won(rough)` and Supervillained is 1 lower from 6.2 on (the 99 cap of the dream and 8.3's
+  +25 absorb it; 90 at the exit is never in doubt in the baselines). The saves gain
+  `flags.letterTone`. No pixel capture changes (`story-5.4` is the letter's start, unchanged;
+  `story-6.2` is the walk). The screens' `mg-rumour` (the paper 2 px lower sideways) and
+  `mg-rumour-won` (THE WHOLE OFFER over the heading's place after one slip) change, and
+  `mg-rumour-rough` is new (two slips: IN ORDER, AT LAST on the yellow plate); the letter's captures
+  do not change. `npm run smoke -- keys` also checks that the keys' letter (WERE COMPELLED, OUR DEBT
+  TO VENICE, PENITENT) reads half-honest and that the keys' rumour ends clean on a one-line plate.
+
+### 7. The review, and the checks
+
+An adversarial review of the whole change (three reviewers by area: the frame and the beat games;
+the action games, the layouts and the view; the word games, the scripts and the docs), each finding
+then checked by a second reader who tried to refute it. Four were confirmed and are fixed:
+
+- **A double tap in the rumour was a slip** (subsection 6): a placement now holds taps and confirm
+  keys for `STORY.CHOICE_GUARD` while the list reflows; `tests/wordGames.test.ts` plays a player who
+  double-taps every right piece and finds no slip (and fails without the fix).
+- **The beat figure stood still through the count-in** (subsection 3): its standing poses read the
+  beat clock, negative until the first beat, where a looped animation holds its first frame. They
+  now loop on the seconds since the game started (`poseClock` in `ui/minigames/beatFigure.ts`,
+  tested for the three armoured sheets).
+- **The phone-test line on the view's floors** named the old 384-px Android at 1.5 as changed
+  upright; it is changed only held sideways (`docs/PHONE_TESTS.md`).
+- **4.1's `source` did not name the melody**: it now names the plainchant (mode 8, the Liber
+  Usualis, 1961, p. 885, as transcribed at GregoBase, chant 2923; melody only) and marks its
+  measuring to the beats ADAPTATION; 4.3's names the rowing's horn and drum with the rowing.
+
+Also done after the review, from the notes it left open: SQUIRE's rowing's second tap after its
+last beat could reach TRY AGAIN / GO ON (subsection 2: `STORY.MINI.RETRY_DELAY` 1.2 to 1.7; the
+buttons' `live` takes a hair's slack, its clock being a sum of fixed steps), the tug's painted
+layers are reduced as the bridge's sky is (subsection 5), and 6.2's pieces follow the chronicle's
+order (subsection 6). 6.2's `source` says ADAPTATION once.
+
+The checks, on the finished tree: `npm run build`; `npm test` (102 files, 1667 tests); `npm run
+smoke -- keys progress menus controls` and `-- 4.1 4.2 4.3 5.2 5.4 6.2 7.1 7.7` (then 6.2 and keys
+again after the rumour's order); `npm run smoke:greenzone` (its narrow page is now 160 x 568);
+`npm run playtest` (every sub-level finished, no page error, every level from 2 to 8 over 150 s of
+action, level 5 at 290 s), and level 4 at `--difficulty crusader --skill 0` (4.1 lost, TRY AGAIN,
+won; 4.3 lost twice, then GO ON) and at `--difficulty squire` (both won); `npm run screens --
+minigames` upright, sideways and on a 16:10 tablet sideways (320 x 198), looked at; `npm run lock
+-- check`: the 51 captures identical, the playtests and the saves changed exactly as subsections 4
+and 6 expected (`docs/baselines/README.md` lists each difference), then recorded again.

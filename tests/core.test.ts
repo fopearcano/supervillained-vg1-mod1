@@ -86,6 +86,78 @@ describe('viewport', () => {
     expect(computeViewport(412, 915, 2.625, true)).toEqual(computeViewport(412, 915, 2.625));
     expect(computeViewport(915, 412, 2.625).width).toBeLessThan(computeViewport(915, 412, 2.625).height);
   });
+
+  it('is never narrower than MIN_WIDTH where the usable area is that wide', () => {
+    const fits = (v: ReturnType<typeof computeViewport>, cssW: number, cssH: number, at: string) => {
+      expect(Number.isInteger(v.scale), at).toBe(true);
+      expect(v.width, at).toBeGreaterThanOrEqual(DISPLAY.MIN_WIDTH);
+      expect(v.width, at).toBeLessThanOrEqual(DISPLAY.MAX_WIDTH);
+      expect(v.width / v.height, at).toBeLessThanOrEqual(DISPLAY.MAX_ASPECT + 0.01);
+      expect(v.height / v.width, at).toBeLessThanOrEqual(1 / DISPLAY.MIN_ASPECT + 0.01);
+      expect(v.cssLeft, at).toBeGreaterThanOrEqual(0);
+      expect(v.cssTop, at).toBeGreaterThanOrEqual(0);
+      expect(v.cssWidth, at).toBeLessThanOrEqual(cssW + 0.001);
+      expect(v.cssHeight, at).toBeLessThanOrEqual(cssH + 0.001);
+    };
+    for (let w = DISPLAY.MIN_WIDTH; w <= 3000; w++) {
+      // A tall window w device px wide, and a wide one whose usable width (MAX_ASPECT) is w.
+      const tallH = Math.ceil(w / 0.5);
+      fits(computeViewport(w, tallH, 1), w, tallH, `${w} x ${tallH}`);
+      const wideH = Math.ceil(w / DISPLAY.MAX_ASPECT);
+      fits(computeViewport(4000, wideH, 1), 4000, wideH, `4000 x ${wideH}`);
+    }
+  });
+
+  it('takes one scale less where no scale lands the width in range: MAX_WIDTH wide, with bars', () => {
+    const tall = (w: number) => computeViewport(w, w * 2, 1);
+    for (let w = 271; w <= 383; w++) expect(tall(w), `${w}`).toMatchObject({ width: DISPLAY.MAX_WIDTH, scale: 1 });
+    for (let w = 542; w <= 575; w++) {
+      const v = tall(w);
+      expect(v, `${w}`).toMatchObject({ width: DISPLAY.MAX_WIDTH, scale: 2 });
+      expect(v.cssLeft, `${w}`).toBeGreaterThan(0);
+    }
+    // The neighbours as they were.
+    expect(tall(270)).toMatchObject({ width: 270, scale: 1 });
+    expect(tall(384)).toMatchObject({ width: 192, scale: 2 });
+    expect(tall(540)).toMatchObject({ width: 270, scale: 2 });
+    expect(tall(541)).toMatchObject({ width: 270, scale: 2 });
+    expect(tall(576)).toMatchObject({ width: 192, scale: 3 });
+    // A 320 x 640 phone at a pixel ratio of 1.75 (560 device px): 270 wide at 2x, not 186 at 3x.
+    expect(computeViewport(320, 640, 1.75)).toMatchObject({ width: 270, height: 560, scale: 2 });
+  });
+
+  it('held sideways, is never shorter than SIDEWAYS_MIN_HEIGHT where the short side is that long', () => {
+    for (const ratio of [1.6, 1.78, 2.17, 3]) {
+      for (let s = DISPLAY.SIDEWAYS_MIN_HEIGHT; s <= 2500; s++) {
+        const long = Math.ceil(s * ratio);
+        const v = computeViewport(long, s, 1, true);
+        const at = `${long} x ${s}`;
+        // The usable short side: a 16:10 screen is a little wider than MAX_ASPECT allows turned.
+        const usable = Math.min(s, Math.floor(long * DISPLAY.MAX_ASPECT));
+        expect(Number.isInteger(v.scale), at).toBe(true);
+        expect(v.height, at).toBeGreaterThanOrEqual(Math.min(DISPLAY.SIDEWAYS_MIN_HEIGHT, usable));
+        expect(v.height, at).toBeLessThanOrEqual(DISPLAY.MAX_WIDTH);
+        expect(v.width, at).toBeGreaterThan(v.height);
+        if (usable >= DISPLAY.SIDEWAYS_MIN_HEIGHT) expect(v.width, at).toBeGreaterThanOrEqual(Math.floor(DISPLAY.SIDEWAYS_MIN_HEIGHT / DISPLAY.MAX_ASPECT));
+        expect(v.cssWidth, at).toBeLessThanOrEqual(long + 0.001);
+        expect(v.cssHeight, at).toBeLessThanOrEqual(s + 0.001);
+      }
+    }
+    // An old 384-px Android at 1.5, and a Nexus 7 (2013): no longer under 198 tall.
+    expect(computeViewport(640, 384, 1.5, true)).toMatchObject({ width: 480, height: 270, scale: 2 });
+    expect(computeViewport(960, 600, 1.325, true)).toMatchObject({ width: 424, height: 262, scale: 3 });
+    // A 16:10 tablet at a pixel ratio of 1: the shortest sideways view, 320 x 198.
+    expect(computeViewport(1280, 800, 1, true)).toMatchObject({ width: 320, height: 198, scale: 4 });
+  });
+
+  it('keeps the sizes the checks run at', () => {
+    // The harness and the screenshots (scripts/harness.mjs, scripts/screenshot.mjs), a Pixel 7 sideways.
+    expect(computeViewport(400, 860, 1)).toMatchObject({ width: 200, height: 430, scale: 2 });
+    expect(computeViewport(400, 860, 2)).toMatchObject({ width: 200, height: 430, scale: 4 });
+    expect(computeViewport(860, 400, 2, true)).toMatchObject({ width: 430, height: 200, scale: 4 });
+    expect(computeViewport(1024, 768, 2, true)).toMatchObject({ width: 341, height: 211, scale: 6 });
+    expect(computeViewport(915, 412, 2.625, true)).toMatchObject({ width: 480, height: 216, scale: 5 });
+  });
 });
 
 describe('camera', () => {

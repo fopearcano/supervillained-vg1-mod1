@@ -3,14 +3,19 @@
  * tests/wordRules.test.ts). The letter is written from the words on the writing table: each slot
  * holds one of its words, stepped on or back and wrapping round. READ IT ALOUD AND SEND IT sends
  * it and the answer comes back from Rome; WRITE IT AGAIN goes back to the table; HEAR THE ANSWER
- * OUT ends it. The letter named the debt if one slot holds one word (the script's DEBT), else it
- * pleaded necessity. It cannot be lost.
+ * OUT ends it. It cannot be lost. The whole letter reads honest, mixed or excusing (`letterTone`):
+ * each slot's word either owns what was done (`LetterSlot.owns`) or excuses it, and the letter is
+ * honest when every word owns it, excusing when none does. `named` / `necessity` (letterOutcome)
+ * stays the second word's alone: the letter named the debt if one slot holds one word (the
+ * script's DEBT), else it pleaded necessity.
  */
 
 /** One slot of the letter: the text before it, then the words it can hold. */
 export interface LetterSlot {
   readonly before: string;
   readonly options: readonly string[];
+  /** The words that own what was done (the deed, its cause, the penance); the others excuse it. None: no word owns it. */
+  readonly owns?: readonly number[];
 }
 
 /** Writing at the table, or the answer from Rome come back. */
@@ -29,6 +34,9 @@ export type LetterEvent = 'word' | 'sent' | 'again' | 'accepted' | null;
 
 /** How the letter ended: the debt named outright, or necessity pleaded. */
 export type LetterOutcome = 'named' | 'necessity';
+
+/** How the whole letter reads: every word owns what was done, some do, or none (it excuses it). */
+export type LetterTone = 'honest' | 'mixed' | 'excusing';
 
 export function newLetter(slots: number): LetterState {
   return { picks: Array.from({ length: slots }, () => 0), phase: 'write', sent: 0 };
@@ -92,4 +100,15 @@ export function letterText(slots: readonly LetterSlot[], picks: readonly number[
 /** Named if slot `debt.slot` holds word `debt.word`, else necessity. */
 export function letterOutcome(picks: readonly number[], debt: { readonly slot: number; readonly word: number }): LetterOutcome {
   return picks[debt.slot] === debt.word ? 'named' : 'necessity';
+}
+
+/** How many of the letter's words own what was done (a slot without `owns` never does). */
+export function letterOwned(slots: readonly LetterSlot[], picks: readonly number[]): number {
+  return slots.filter((s, k) => s.owns?.includes(picks[k]!) ?? false).length;
+}
+
+/** The whole letter: honest if every word owns what was done, excusing if none does, else mixed. */
+export function letterTone(slots: readonly LetterSlot[], picks: readonly number[]): LetterTone {
+  const n = letterOwned(slots, picks);
+  return n === slots.length ? 'honest' : n === 0 ? 'excusing' : 'mixed';
 }

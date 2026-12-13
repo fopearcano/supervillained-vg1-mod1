@@ -1,6 +1,6 @@
 import { STORY } from '../../../config';
 import { carry, dropCarried } from '../../../story/steps/carry';
-import { LaddersGame, LetterGame, mini } from '../../../story/minigames';
+import { LaddersGame, LetterGame, mini, type LetterOptions } from '../../../story/minigames';
 import { ask, say } from '../../../story/steps/dialogue';
 import { call, fx } from '../../../story/steps/control';
 import { card } from '../../../story/steps/card';
@@ -8,6 +8,7 @@ import { stage } from '../../../story/steps/stage';
 import { bandSpot, bandWalk, placeThing, playInstrument } from '../../../story/band';
 import type { BandThing } from '../../../story/bandThing';
 import { walk } from '../../../story/walk/walkStep';
+import type { LetterTone } from '../../../systems/story/letter';
 import { C } from '../../../ui/widgets/retro';
 import { CHAPTER_TITLES } from '../titles';
 import type { ChapterDef } from '../types';
@@ -38,6 +39,30 @@ export const QUARRELS_ERRAND: ErrandDef = {
   ],
   // Hungry, not fierce: two barks or one blow send a stray running.
   fight: { hp: 1, speed: 1.5, routLines: ['YIP! YIP!', 'GRRR... YIP!', '(IT RUNS FOR THE WOODS)'] },
+};
+
+/**
+ * 5.4: what the barons' letter is worth, by how the whole of it reads (LetterGame: each word owns
+ * what was done at Zara or excuses it; ADAPTATION). Honest, Grace as before and Standing lost: the
+ * barons did not want it read. Excusing, the barons like it; it still asks forgiveness. Between, the
+ * barons' own draft among them, half of it.
+ */
+const LETTER_REWARDS: NonNullable<LetterOptions['rewards']> = {
+  honest: { grace: 4, standing: -2 },
+  mixed: { grace: 2 },
+  excusing: { grace: 1, standing: 2 },
+};
+/** 5.4: the letter named after it is read, in yellow. */
+const LETTER_NOTICE: Record<LetterTone, string> = {
+  honest: 'AN HONEST LETTER',
+  mixed: 'A HALF-HONEST LETTER',
+  excusing: 'A LETTER OF EXCUSES',
+};
+/** 5.4: the envoy on how the barons took it (invented dialogue, ADAPTATION). */
+const LETTER_BARONS: Record<LetterTone, string> = {
+  honest: 'THE BARONS WINCED AT EVERY WORD. ROME WILL KNOW WHAT WE DID, AND WHY.',
+  mixed: 'THE BARONS NODDED AT HALF OF IT. ROME WILL READ ALL OF IT.',
+  excusing: 'THE BARONS NODDED AT EVERY WORD. IN THIS LETTER, NOBODY DID ANYTHING.',
 };
 
 /**
@@ -118,7 +143,7 @@ export const CH5: ChapterDef = {
         return [
           stage('zara', [], { at: '4' }),
           card('HIS CROSS CATCHES ON THE LADDER', '"GET A MOVE ON!"', { color: C.yellow, seconds: 1.8 }),
-          mini(() => new LaddersGame({ rungs: 16, objective: 'CLIMB THE LADDER, AVOID THE STONES', won: 'UP AND OVER!' }), { won: { supervillained: 4 } }),
+          mini(() => new LaddersGame({ rungs: 99, objective: 'CLIMB THE LADDER, AVOID THE STONES', won: 'UP AND OVER!' }), { won: { supervillained: 4 }, rough: { supervillained: 2 } }),
           call((ctx) => {
             ctx.setStage('zara', { at: { x: 9.5, y: 5.5 } });
             ctx.addActor('sbrim', 'sbrimbrulonKnight', { x: 10.5, y: 5.5 }, { kind: 'idle', face: 'W' });
@@ -296,14 +321,20 @@ export const CH5: ChapterDef = {
       id: '5.4',
       title: 'A letter for Rome',
       happens:
-        'THE BARONS ARE SENDING ENVOYS TO ROME TO ASK FORGIVENESS, AND THE LETTER IS NOT WRITTEN YET. ASSEMBLE THEIR ACCOUNT FROM THE WORDS ON THE WRITING TABLE AND READ IT ALOUD: IT CAN PLEAD NECESSITY, OR IT CAN NAME THE DEBT. THEN WAIT FOR THE ANSWER. THERE WILL BE MORE THAN ONE.',
+        'THE BARONS ARE SENDING ENVOYS TO ROME TO ASK FORGIVENESS, AND THE LETTER IS NOT WRITTEN YET. ASSEMBLE THEIR ACCOUNT FROM THE WORDS ON THE WRITING TABLE AND READ IT ALOUD: IT CAN OWN WHAT WAS DONE AT ZARA, OR EXCUSE IT. THEN WAIT FOR THE ANSWER. THERE WILL BE MORE THAN ONE.',
       source:
-        "VILLEHARDOUIN PP. 26-27: ENVOYS TO ROME; THE POPE ABSOLVES THE PILGRIMS. THE ENVOYS NAMED BY VILLEHARDOUIN: NEVELON BISHOP OF SOISSONS, JOHN OF NOYON, JOHN OF FRIAIZE AND ROBERT OF BOVES (WHO DOES NOT COME BACK). CLARI 15: LETTERS 'WHEREBY ALL THE PILGRIMS AND ALL THE VENETIANS WERE ABSOLVED'. THE TWO ACCOUNTS DIFFER AND THE SCENE KEEPS BOTH. NO PAPAL WORDS ARE QUOTED. THE WRITING TABLE IS ADAPTATION.",
+        "VILLEHARDOUIN PP. 26-27: ENVOYS TO ROME; THE POPE ABSOLVES THE PILGRIMS. THE ENVOYS NAMED BY VILLEHARDOUIN: NEVELON BISHOP OF SOISSONS, JOHN OF NOYON, JOHN OF FRIAIZE AND ROBERT OF BOVES (WHO DOES NOT COME BACK). CLARI 15: LETTERS 'WHEREBY ALL THE PILGRIMS AND ALL THE VENETIANS WERE ABSOLVED'. THE TWO ACCOUNTS DIFFER AND THE SCENE KEEPS BOTH. NO PAPAL WORDS ARE QUOTED. THE WRITING TABLE, WHICH WORDS OWN OR EXCUSE WHAT WAS DONE, WHAT THE LETTER IS WORTH AND THE ENVOY'S WORDS ARE ADAPTATION.",
       script: () => [
         stage('zara', [{ name: 'envoy', who: 'envoy', at: '7', face: 'SE' }], { at: '1' }),
         say('envoy', "THE BARONS' WRITING TABLE. THE WORDS ARE ALL THERE. YOU READ IT ALOUD, LITTLE ONE; YOUR VOICE IS THE BIGGEST THING ABOUT YOU."),
-        mini(() => new LetterGame(), { won: { grace: 4 } }),
-        call((ctx) => ctx.notice(ctx.state.flags.letter === 'named' ? 'HE NAMED THE CITY AND THE DEBT' : 'HE SAID "NECESSITY"', C.yellow)),
+        // The letter pays by how it reads, inside the game (LETTER_REWARDS): no `won` here.
+        mini(() => new LetterGame({ rewards: LETTER_REWARDS })),
+        call((ctx) => {
+          const tone = (ctx.state.flags.letterTone as LetterTone | undefined) ?? 'mixed';
+          // After the meters' notices (at 0 and 0.25 s).
+          ctx.notice(LETTER_NOTICE[tone], C.yellow, 0.5);
+          ctx.insert([say('envoy', LETTER_BARONS[tone])]);
+        }),
         say('marshal', 'THE POPE HAS ABSOLVED THE PILGRIMS. THAT IS WHAT MATTERS.'),
         say('voice', '(THE CAMP) EVERYONE IS ABSOLVED. THE VENETIANS TOO, THEY SAY.'),
         say('doge', '(FROM THE QUAY) WE CAN WAIT.'),

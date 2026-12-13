@@ -9,6 +9,7 @@ import { endingNotes } from '../src/content/campaign/endings';
 import { STORY_VERSION } from '../src/systems/campaign/model';
 import { STORY } from '../src/config';
 import { optionView } from '../src/story/steps/dialogue';
+import { miniOptionsOf } from '../src/story/minigames/miniGame';
 import { CHAPTER_TITLES } from '../src/content/campaign/titles';
 import { STORY_MAPS, THEMES } from '../src/content/maps/storyMaps';
 import { parseAsciiMap } from '../src/systems/world/level';
@@ -272,6 +273,45 @@ describe('VG1 campaign data', () => {
         expect(s.script()).not.toBe(steps);
       }
     }
+  });
+
+  it("a game that cannot be lost earns less when played roughly, never nothing (mini()'s `rough`)", () => {
+    const METERS = ['sentiment', 'supervillained', 'grace', 'standing'] as const;
+    const found: string[] = [];
+    let letters = 0;
+    for (const c of CHAPTERS) {
+      for (const s of c.subLevels) {
+        if (s.greenZone) continue;
+        for (const step of s.script()) {
+          const o = miniOptionsOf(step);
+          if (s.id === '5.4' && o) {
+            // The letter pays by how the whole of it reads, inside LetterGame (its rewards: ch5.ts
+            // LETTER_REWARDS; tested in tests/wordGames.test.ts), not by mini()'s won / rough.
+            expect(o, '5.4').toEqual({});
+            letters++;
+            continue;
+          }
+          if (!o || !o.won || o.lost) continue;
+          found.push(s.id);
+          const won = o.won as Record<string, unknown>;
+          expect(o.rough, s.id).toBeDefined();
+          const rough = o.rough as Record<string, unknown>;
+          const meters = (fx: Record<string, unknown>) => METERS.filter((k) => fx[k] !== undefined);
+          expect(meters(rough), s.id).toEqual(meters(won));
+          expect(meters(won).length, s.id).toBeGreaterThan(0);
+          for (const k of meters(won)) {
+            expect(rough[k] as number, `${s.id} ${k}`).toBeGreaterThan(0);
+            expect(rough[k] as number, `${s.id} ${k}`).toBeLessThan(won[k] as number);
+            // Half, rounded up.
+            expect(rough[k], `${s.id} ${k}`).toBe(Math.ceil((won[k] as number) / 2));
+          }
+          const rest = (fx: Record<string, unknown>) => Object.fromEntries(Object.entries(fx).filter(([k]) => !(METERS as readonly string[]).includes(k)));
+          expect(rest(rough), s.id).toEqual(rest(won));
+        }
+      }
+    }
+    expect(found).toEqual(['4.2', '5.2', '6.2', '7.7']);
+    expect(letters).toBe(1);
   });
 
   it('parses every story map and its theme', () => {

@@ -51,8 +51,8 @@ describe('the Green Zone test edition', () => {
       /^src\/ui\/screens\/story\//,
       /^src\/core\/flow\/(flow|storyFlow)\.ts$/,
       /^src\/core\/state\/campaignSave\.ts$/,
-      /^src\/core\/audio\/(storyMusic|bandSounds)\.ts$/,
-      /^src\/systems\/story\/funkLoop\.ts$/,
+      /^src\/core\/audio\/(storyMusic|bandSounds|beatSounds)\.ts$/,
+      /^src\/systems\/story\/(funkLoop|beatScore)\.ts$/,
       /^src\/ui\/screens\/(glossaryScene|glossaryEntries|couchScene)\.ts$/,
       /^src\/main\.ts$/,
     ];
@@ -104,23 +104,24 @@ describe('the Green Zone test edition', () => {
 
   it('fits its tag under the title on every screen width the display gives (2 px to spare each side)', () => {
     // Press Start 2P at 8 px (core/render/text/pixelFont.ts), the tag's letter spacing 1 (TitleScene).
-    // Every window 271 px wide and up (portrait, or landscape 360 px high and up): down to 135 px
-    // (271 device px at scale 2), well under DISPLAY.MIN_WIDTH, which is not a floor.
+    // Every window 271 px wide and up (portrait, or landscape 360 px high and up): windows 271 px
+    // and up now give DISPLAY.MIN_WIDTH at the least (core/app/display.ts); a window under 192 px
+    // still gives less, down to the 135 px the short tag is checked at below.
     const widths = new Set<number>();
     for (let css = 271; css <= 1400; css++) {
       for (const dpr of [1, 1.5, 2, 2.625, 3]) for (const h of [css * 2, 360, 640]) widths.add(computeViewport(css, h, dpr).width);
     }
     const narrowest = Math.min(...widths);
-    expect(narrowest).toBe(135);
+    expect(narrowest).toBe(192);
     for (const w of widths) {
       const fit = fitLine(EDITION_TAGS, w - 4, 8, 1);
       expect(fit.text.length * (8 + fit.letterSpacing) - fit.letterSpacing, `width ${w}: ${fit.text}`).toBeLessThanOrEqual(w - 4);
     }
-    // The whole tag, with its spacing, on the usual phones (216 px and up); the short one on the narrowest.
+    // The whole tag, with its spacing, on the usual phones (216 px and up); the short one under 170 px.
     expect(fitLine(EDITION_TAGS, 216 - 4, 8, 1)).toEqual({ text: 'TEST: THE GREEN ZONE', letterSpacing: 1 });
     expect(fitLine(EDITION_TAGS, 170 - 4, 8, 1)).toEqual({ text: 'TEST: THE GREEN ZONE', letterSpacing: 0 });
     expect(fitLine(EDITION_TAGS, 160 - 4, 8, 1)).toEqual({ text: 'TEST: GREEN ZONE', letterSpacing: 1 });
-    expect(fitLine(EDITION_TAGS, narrowest - 4, 8, 1)).toEqual({ text: 'TEST: GREEN ZONE', letterSpacing: 0 });
+    expect(fitLine(EDITION_TAGS, 135 - 4, 8, 1)).toEqual({ text: 'TEST: GREEN ZONE', letterSpacing: 0 });
   });
 
   it("draws the walk (and the title's backdrop) from the zones it ships, in both art banks", () => {

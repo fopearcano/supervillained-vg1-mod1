@@ -3,7 +3,13 @@
 export const DISPLAY = {
   /** Preferred logical width; the integer upscale factor is picked to land near it. */
   TARGET_WIDTH: 216,
+  /** The view is never narrower where the usable area is at least this wide in device px (core/app/display.ts). */
   MIN_WIDTH: 192,
+  /**
+   * Held sideways (OPTIONS > LANDSCAPE): the view is never shorter where the screen's short side has
+   * the room; the shortest the sideways layouts are built and tested for (a 16:10 tablet, 320 x 198).
+   */
+  SIDEWAYS_MIN_HEIGHT: 198,
   MAX_WIDTH: 270,
   /** Widest allowed aspect (w/h). Wider windows (desktop) get pillarboxed. */
   MAX_ASPECT: 0.62,

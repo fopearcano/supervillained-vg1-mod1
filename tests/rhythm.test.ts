@@ -4,12 +4,27 @@ import { Input } from '../src/core/input';
 import { SPRITES } from '../src/core/assets/manifest';
 import { Rng } from '../src/core/util/rng';
 import type { StoryScene } from '../src/story/engine/storyScene';
-import { PARADE_RHYTHM, RhythmGame, ROWING_RHYTHM, rhythmStatuses, type RhythmOptions } from '../src/story/minigames/rhythm';
+import { PARADE_RHYTHM, parade, RhythmGame, ROWING_RHYTHM, rhythmStatuses, rowing, type RhythmOptions } from '../src/story/minigames/rhythm';
 import { Autopilot, DEFAULT_POLICY } from '../src/story/pilot/autopilot';
+import { pitchRate, ROWING_CALL, VENI_CREATOR } from '../src/systems/story/beatScore';
 import { beatAt, beatInterval, newRhythm, rhythmConfig, rhythmWon, stepRhythm, type RhythmConfig, type RhythmEvent, type RhythmState } from '../src/systems/story/rhythm';
+import { CHARACTERS } from '../src/core/assets/manifest';
+import { animationFrame } from '../src/core/assets/animationTiming';
+import { marchFrame, OAR_STROKE, oarStroke, poseClock } from '../src/ui/minigames/beatFigure';
 import { bannerTextWidth } from '../src/ui/minigames/resultBanner';
-import { RHYTHM_HINT, rhythmScore } from '../src/ui/minigames/rhythmView';
-import { RHYTHM_BANNER, RHYTHM_CUE_HALF, RHYTHM_FRAME_HALF, RHYTHM_RAIL, rhythmUpright, type RhythmLayout } from '../src/ui/minigames/sideways';
+import { RHYTHM_HINT, rhythmScore, type RhythmView } from '../src/ui/minigames/rhythmView';
+import {
+  RHYTHM_BANNER,
+  RHYTHM_CUE_HALF,
+  RHYTHM_FIGURE,
+  RHYTHM_FRAME_HALF,
+  RHYTHM_PAST,
+  RHYTHM_RAIL,
+  rhythmSideways,
+  rhythmTitleClear,
+  rhythmUpright,
+  type RhythmLayout,
+} from '../src/ui/minigames/sideways';
 
 // The view draws with Pixi and bakes its text on a canvas; the game needs neither. Its texts keep
 // what they were last set to (the hint is read back).
@@ -26,6 +41,7 @@ vi.mock('pixi.js', () => {
       },
     };
     addChild(): void {}
+    addChildAt(): void {}
     destroy(): void {}
   }
   class Graphics extends Container {
@@ -38,9 +54,23 @@ vi.mock('pixi.js', () => {
     fill(): this {
       return this;
     }
+    moveTo(): this {
+      return this;
+    }
+    lineTo(): this {
+      return this;
+    }
+    stroke(): this {
+      return this;
+    }
   }
   /** Anchored as the delivered banner's texture is (core/assets/manifest.ts: its foot, 2, 25 of 12 x 26) until set. */
   class Sprite extends Container {
+    texture: unknown;
+    constructor(texture?: unknown) {
+      super();
+      this.texture = texture;
+    }
     readonly anchor = {
       x: 2 / 12,
       y: 25 / 26,
@@ -53,6 +83,8 @@ vi.mock('pixi.js', () => {
   return { Container, Graphics, Sprite };
 });
 vi.mock('../src/core/assets', () => ({ textures: { get: () => ({}) } }));
+// Zampanò on the board loads his sheet if it is not built yet: here it never needs to be.
+vi.mock('../src/core/assets/build', () => ({ ensureCharacters: async () => {} }));
 vi.mock('../src/core/render/text/pixelText', () => ({
   PixelText: class {
     text: string;
@@ -84,7 +116,8 @@ const LEVELS: Array<[string, RhythmOptions]> = [
 ];
 const MAX_FACTOR = Math.max(...DIFFICULTIES.map((d) => DIFFICULTY.LEVELS[d].RHYTHM_WINDOW));
 
-const cfgFor = (o: RhythmOptions, d: Difficulty = 'knight'): RhythmConfig => rhythmConfig(o, STORY.RHYTHM, DIFFICULTY.LEVELS[d].RHYTHM_WINDOW);
+const cfgFor = (o: RhythmOptions, d: Difficulty = 'knight'): RhythmConfig =>
+  rhythmConfig(o, STORY.RHYTHM, DIFFICULTY.LEVELS[d].RHYTHM_WINDOW, DIFFICULTY.LEVELS[d].RHYTHM_TEMPO);
 
 /** Steps without a press until the next step would pass `t`. */
 function until(s: RhythmState, cfg: RhythmConfig, t: number): RhythmEvent[] {
@@ -224,14 +257,14 @@ describe('the beat games: the rules (systems/story/rhythm.ts)', () => {
     // Beat 2's own press costs nothing more (a late player of a beat lost pays once), and beat 3 strikes.
     expect(pressAt(s, cfg, beatAt(cfg, 2)).filter((e) => e.kind !== 'click')).toEqual([]);
     expect(kinds(pressAt(s, cfg, beatAt(cfg, 3)), 'hit')).toEqual([3]);
-    // Two presses straddling a beat, both inside the window (SQUIRE's is wider than a quarter beat):
-    // the first strikes it, the second loses the next.
+    // Two presses straddling a beat, both inside SQUIRE's window and more than a bounce apart: the
+    // first strikes it, the second loses the next.
     const sq = cfgFor(PARADE_RHYTHM, 'squire');
-    const half = beatInterval(sq) / 4;
-    expect(half).toBeLessThan(sq.window);
+    expect(0.11).toBeLessThan(sq.window);
+    expect(0.22).toBeGreaterThan(sq.bounce);
     const q = newRhythm(sq);
-    expect(kinds(pressAt(q, sq, beatAt(sq, 4) - half), 'hit')).toEqual([4]);
-    expect(kinds(pressAt(q, sq, beatAt(sq, 4) + half), 'extra')).toEqual([5]);
+    expect(kinds(pressAt(q, sq, beatAt(sq, 4) - 0.11), 'hit')).toEqual([4]);
+    expect(kinds(pressAt(q, sq, beatAt(sq, 4) + 0.11), 'extra')).toEqual([5]);
     // After the last beat struck there is no next beat: nothing in its window, TOO LATE after it.
     const t = newRhythm(cfg);
     const last = cfg.beats - 1;
@@ -304,20 +337,26 @@ describe('the beat games: the rules (systems/story/rhythm.ts)', () => {
     expect(rhythmWon({ ...s, hits: cfg.need }, cfg)).toBe(true);
   });
 
-  it('OPTIONS > DIFFICULTY scales the window: a press 0.2 s early strikes at SQUIRE only', () => {
+  it('OPTIONS > DIFFICULTY scales the window and the tempo: a press 0.2 s early strikes at SQUIRE only', () => {
     for (const d of DIFFICULTIES) {
       const c = cfgFor(PARADE_RHYTHM, d);
       expect(c.window).toBe(STORY.RHYTHM.WINDOW * DIFFICULTY.LEVELS[d].RHYTHM_WINDOW);
+      expect(c.bpm).toBe(PARADE_RHYTHM.bpm * DIFFICULTY.LEVELS[d].RHYTHM_TEMPO);
+      // Without a tempo factor, the level's own.
+      expect(rhythmConfig(PARADE_RHYTHM, STORY.RHYTHM, 1).bpm).toBe(PARADE_RHYTHM.bpm);
       const s = newRhythm(c);
       const ev = pressAt(s, c, beatAt(c, 2) - 0.2);
       expect(kinds(ev, d === 'squire' ? 'hit' : 'early'), d).toEqual([2]);
     }
   });
 
-  it('keeps every window under half the shortest beat, and the timing in step with the tracks and the count-in', () => {
-    const slowest = Math.min(...LEVELS.map(([, o]) => o.bpm));
-    for (const [, o] of LEVELS) expect(STORY.RHYTHM.WINDOW * MAX_FACTOR).toBeLessThan(beatInterval(o) / 2);
-    // The first cue enters at the far end of the longest track; both count-in clicks sound.
+  it("keeps every difficulty's window under a quarter beat of either game, and the timing in step with the tracks and the count-in", () => {
+    // Two presses straddling a beat can never both be inside its window, nor a tapper at a rhythm
+    // of his own strike beats with presses a quarter beat off (DECISIONS.md, the beat games' SQUIRE).
+    for (const [, o] of LEVELS) for (const d of DIFFICULTIES) expect(cfgFor(o, d).window, d).toBeLessThan(beatInterval(cfgFor(o, d)) / 4);
+    const slowest = Math.min(...LEVELS.flatMap(([, o]) => DIFFICULTIES.map((d) => cfgFor(o, d).bpm)));
+    expect(slowest).toBe(Math.min(...LEVELS.map(([, o]) => o.bpm)) * DIFFICULTY.LEVELS.squire.RHYTHM_TEMPO);
+    // The first cue enters at the far end of the longest track; both count-in clicks sound, at the slowest tempo too.
     expect(STORY.RHYTHM.START_DELAY).toBeGreaterThanOrEqual(STORY.RHYTHM.TRACK / STORY.RHYTHM.CUE_SPEED);
     expect(STORY.RHYTHM.START_DELAY).toBeGreaterThan((STORY.RHYTHM.COUNT_IN * 60) / slowest);
     // The last beat is judged before the end.
@@ -326,10 +365,11 @@ describe('the beat games: the rules (systems/story/rhythm.ts)', () => {
 
   /**
    * The slowest steady rate, as a share of the beat, that the sweep below finds no win under at
-   * each difficulty (DECISIONS.md, the beat games: the first wins come at about 0.74, 0.83 and 0.96
-   * of the beat; they need a steady hand at a rhythm of its own, a little slower than the beat).
+   * each difficulty (DECISIONS.md, the beat games: the first wins come at about 0.82, 0.82 and 0.96
+   * of the beat, a hand pressing about once a beat, which is playing; SQUIRE's at 0.74 before its
+   * tempo and window changed on 2026-12-13).
    */
-  const STEADY_BOUND: Record<Difficulty, number> = { squire: 0.72, knight: 0.8, crusader: 0.93 };
+  const STEADY_BOUND: Record<Difficulty, number> = { squire: 0.8, knight: 0.8, crusader: 0.93 };
 
   it('playFast gives the hits of a game played at 60 steps a second', () => {
     const rng = new Rng(4);
@@ -345,12 +385,18 @@ describe('the beat games: the rules (systems/story/rhythm.ts)', () => {
   });
 
   for (const [name, o] of LEVELS) {
-    it(`${name}: no steady rate of pressing under STEADY_BOUND of the beat wins, from any start, at any difficulty; one press a beat on time does`, () => {
+    it(`${name}: no steady rate of pressing under STEADY_BOUND of the beat, nor from 1.2 to 2 beats, wins, from any start, at any difficulty; one press a beat on time does`, () => {
       for (const d of DIFFICULTIES) {
         const c = cfgFor(o, d);
-        const top = Math.floor(STEADY_BOUND[d] * beatInterval(c) * 1000);
-        // Every rate from 0.15 s up, in 1 ms steps, each from 60 starts across its gap.
-        for (let ms = 150; ms <= top; ms++) {
+        const T = beatInterval(c);
+        const top = Math.floor(STEADY_BOUND[d] * T * 1000);
+        // Every rate from 0.15 s up, and from 1.2 to 2 beats (a press every beat and a bit, every
+        // other beat), in 1 ms steps, each from 60 starts across its gap.
+        const rates = [
+          ...Array.from({ length: top - 150 + 1 }, (_, k) => 150 + k),
+          ...Array.from({ length: Math.floor(2 * T * 1000) - Math.ceil(1.2 * T * 1000) + 1 }, (_, k) => Math.ceil(1.2 * T * 1000) + k),
+        ];
+        for (const ms of rates) {
           const rate = ms / 1000;
           for (let ph = 0; ph < 60; ph++) {
             const hits = playFast(c, steadyPresses(c, rate, (ph / 60) * rate));
@@ -408,10 +454,11 @@ describe('the beat games: the rules (systems/story/rhythm.ts)', () => {
 });
 
 /**
- * The upright views: two under DISPLAY.MIN_WIDTH, at MAX_ASPECT (a usable width of 542 to 575
- * device px, where half passes DISPLAY.MAX_WIDTH and computeViewport takes a third: 180 to 191
- * px; the beat games still fit, the parade's miss line included), the smallest phone otherwise
- * (MIN_WIDTH, MAX_ASPECT) up to the default capture, and a tall one.
+ * The upright views: two under DISPLAY.MIN_WIDTH, at MAX_ASPECT (180 x 291 and 187 x 302:
+ * narrower than any screen of 192 x 310 device px gives now, computeViewport's floor; kept as the
+ * narrowest the boards are known to fit, the parade's miss line included), the smallest phone
+ * otherwise (MIN_WIDTH, MAX_ASPECT) up to the default capture, a tall one, the harness's (200 x
+ * 430), and the widest (270: a window under the 2x gap, core/app/display.ts), short and tall.
  */
 const UPRIGHT: Array<[number, number]> = [
   [180, 291],
@@ -422,6 +469,9 @@ const UPRIGHT: Array<[number, number]> = [
   [216, 348],
   [216, 400],
   [216, 514],
+  [200, 430],
+  [270, 437],
+  [270, 643],
 ];
 /** The farthest a cue goes past the hit frame unjudged: the widest window at CUE_SPEED. */
 const MAX_PAST = STORY.RHYTHM.WINDOW * MAX_FACTOR * STORY.RHYTHM.CUE_SPEED;
@@ -469,6 +519,22 @@ describe('the beat games upright (ui/minigames/sideways.ts rhythmUpright)', () =
       expect(r.tearTop).toBeGreaterThanOrEqual(r.titleY + 8 + 2);
       expect(r.tearTop + r.tearBand + RHYTHM_BANNER.H).toBeLessThanOrEqual(r.tearFloor);
       expect(r.tearFloor).toBeLessThan(box.y);
+      // Zampanò at the box's left: inside it, over the status, under the banners, left of the hit
+      // line, which starts clear of the rails and of a cue at the hit frame.
+      const F = RHYTHM_FIGURE;
+      const fig = { x: r.figureX - F.LEFT, y: r.figureY - F.UP, w: F.LEFT + F.REACH, h: F.UP + F.DIP };
+      expect(fig.x).toBeGreaterThanOrEqual(box.x + 2);
+      expect(fig.y).toBeGreaterThanOrEqual(box.y + 2);
+      expect(fig.x + fig.w).toBeLessThanOrEqual(box.x + box.w - 2);
+      expect(r.figureY + F.DIP).toBeLessThanOrEqual(r.statusY - 4);
+      expect(fig.x + fig.w + 2).toBeLessThanOrEqual(r.lineX0);
+      expect(r.lineX0).toBeLessThan(r.hitX - RHYTHM_RAIL);
+      expect(r.lineX0).toBeLessThan(r.hitX - RHYTHM_CUE_HALF - 2);
+      expect(fig.y).toBeGreaterThan(r.tearFloor);
+      // The title shows with no notice over it, and one reaching past its top hides it.
+      expect(rhythmTitleClear(r, 0)).toBe(true);
+      expect(rhythmTitleClear(r, r.titleY + 2)).toBe(true);
+      expect(rhythmTitleClear(r, r.titleY + 3)).toBe(false);
     });
   }
 
@@ -493,11 +559,24 @@ describe('the beat games upright (ui/minigames/sideways.ts rhythmUpright)', () =
   });
 });
 
-/** The little of a StoryScene the game uses. */
-function scene(difficulty: Difficulty = 'knight') {
+type PlayOpts = { volume?: number; rate?: number; always?: boolean };
+/** What AudioEngine.play gives: a voice, or null (no AudioContext: the headless harness, before the first tap). */
+type Player = (s: string, o?: PlayOpts) => { stop(): void } | null;
+
+/**
+ * The little of a StoryScene the game uses. `costume`: who the dream's Zampanò is (`?as=`; the
+ * same key by default); `play`: the audio engine's answer (null: no sound, as in the harness).
+ */
+function scene(difficulty: Difficulty = 'knight', play: Player = () => null, costume: (k: string) => string = (k) => k) {
   const input = new Input();
   const sounds: string[] = [];
-  const ctx = { game: { input, difficulty, audio: { play: (s: string) => sounds.push(s) } } } as unknown as StoryScene;
+  const audio = {
+    play: (s: string, o?: PlayOpts) => {
+      sounds.push(s);
+      return play(s, o);
+    },
+  };
+  const ctx = { game: { input, difficulty, audio }, costume } as unknown as StoryScene;
   return { ctx, input, sounds };
 }
 
@@ -506,7 +585,7 @@ type Peek = {
   s: RhythmState;
   cfg: RhythmConfig;
   feedbackText: string;
-  view: { hint: { text: string }; status: { text: string }; banners: Shown[]; L: RhythmLayout };
+  view: { hint: { text: string }; status: { text: string }; title: { visible: boolean }; banners: Shown[]; L: RhythmLayout };
 };
 const peek = (g: RhythmGame) => g as unknown as Peek;
 
@@ -522,6 +601,16 @@ function stepTo(g: RhythmGame, ctx: StoryScene, t: number): void {
 }
 
 describe('the beat games: the game (story/minigames/rhythm.ts)', () => {
+  it('lost, each offers TRY AGAIN (a fresh game from its factory) or GO ON', () => {
+    const a = parade();
+    const b = parade();
+    expect(a.retry).toBe(true);
+    expect(rowing().retry).toBe(true);
+    // A fresh game each time: TRY AGAIN starts from the count-in.
+    expect(a).not.toBe(b);
+    expect(a.time).toBeLessThan(0);
+  });
+
   it('takes a finger anywhere on the screen where it goes down, and its lifting no more', () => {
     const { ctx, input } = scene();
     const g = new RhythmGame(PARADE_RHYTHM);
@@ -648,4 +737,206 @@ describe('the beat games: the game (story/minigames/rhythm.ts)', () => {
       expect(clumsy).toContain('won');
     });
   }
+
+  /** A whole game played at 60 steps a second, pressing on `beats`: what was played and stopped, step by step (beat positions). */
+  function listen(o: RhythmOptions, d: Difficulty, beats: readonly number[]) {
+    const log: Array<{ what: 'play' | 'stop'; s: string; volume?: number; rate?: number; from: number; to: number }> = [];
+    let from = 0;
+    let to = 0;
+    const { ctx, input } = scene(d, (name, opts) => {
+      log.push({ what: 'play', s: name, volume: opts?.volume, rate: opts?.rate, from, to });
+      return { stop: () => log.push({ what: 'stop', s: name, from, to }) };
+    });
+    const g = new RhythmGame(o);
+    g.layout(216, 400);
+    g.start(ctx);
+    const { cfg } = peek(g);
+    const T = beatInterval(cfg);
+    let next = 0;
+    let r: ReturnType<RhythmGame['update']> = 'running';
+    while (r === 'running') {
+      if (next < beats.length && g.time + DT >= beatAt(cfg, beats[next]!)) {
+        input.trigger('confirm');
+        next++;
+      }
+      from = peek(g).s.time / T;
+      to = (peek(g).s.time + DT) / T;
+      r = step(g, ctx);
+    }
+    return { g, ctx, log, r };
+  }
+
+  it("plays the parade's Veni Creator on its own beats: each note in the step its beat position reaches, the clicks softer once the beats start", () => {
+    for (const d of DIFFICULTIES) {
+      const { g, log } = listen(PARADE_RHYTHM, d, []);
+      const chants = VENI_CREATOR.filter((n) => n.voice === 'chant');
+      const sung = log.filter((e) => e.what === 'play' && e.s === 'beatChant');
+      expect(sung.map((e) => e.rate), d).toEqual(chants.map((n) => pitchRate(n.pitch)));
+      expect(sung.map((e) => e.volume), d).toEqual(chants.map((n) => n.volume));
+      // In the step where the game's clock first reaches the note's beat position (the same step as its beat's click).
+      const clickSteps = new Set(log.filter((e) => e.what === 'play' && e.s === 'click').map((e) => e.from));
+      sung.forEach((e, k) => {
+        const at = chants[k]!.at;
+        expect(at, `${d} note ${k}`).toBeGreaterThan(e.from - 1e-9);
+        expect(at, `${d} note ${k}`).toBeLessThanOrEqual(e.to + 1e-9);
+        if (Number.isInteger(at)) expect(clickSteps.has(e.from), `${d} note ${k} with its beat's click`).toBe(true);
+      });
+      expect(log.filter((e) => e.what === 'play' && e.s === 'beatDrone')).toHaveLength(4);
+      const clicks = log.filter((e) => e.what === 'play' && e.s === 'click').map((e) => e.volume);
+      expect(clicks).toEqual([...Array(STORY.RHYTHM.COUNT_IN).fill(STORY.RHYTHM.CLICK.COUNT_IN), ...Array(12).fill(STORY.RHYTHM.CLICK.BEAT)]);
+      expect(STORY.RHYTHM.CLICK.BEAT).toBeLessThan(STORY.RHYTHM.CLICK.COUNT_IN);
+      // Legato: each chant note but the last stopped once, just before the next one starts; the drones likewise.
+      for (const voice of ['beatChant', 'beatDrone']) {
+        const seq = log.filter((e) => e.s === voice).map((e) => e.what);
+        const plays = seq.filter((w) => w === 'play').length;
+        expect(seq, `${d} ${voice}`).toEqual(Array.from({ length: plays * 2 - 1 }, (_, k) => (k % 2 === 0 ? 'play' : 'stop')));
+      }
+      // Over or torn down (TRY AGAIN, RESTART, SKIP, QUIT, the end of the hold): the last of each stops.
+      g.end();
+      expect(log.slice(-2).map((e) => `${e.what} ${e.s}`).sort(), d).toEqual(['stop beatChant', 'stop beatDrone']);
+      g.end();
+      expect(log.filter((e) => e.what === 'stop')).toHaveLength(chants.length + 4);
+    }
+  });
+
+  it("plays the rowing's horn on the count-in, a fifth down on its second click, and the drum on every beat; no chant", () => {
+    const { log } = listen(ROWING_RHYTHM, 'knight', []);
+    const calls = log.filter((e) => e.what === 'play' && e.s === 'beatCall');
+    expect(calls.map((e) => e.rate)).toEqual([1, pitchRate(-7)]);
+    expect(ROWING_CALL.filter((n) => n.voice === 'call').map((n) => n.at)).toEqual([-2, -1]);
+    expect(log.filter((e) => e.what === 'play' && e.s === 'beatDrum')).toHaveLength(14);
+    expect(log.some((e) => e.s === 'beatChant' || e.s === 'beatDrone')).toBe(false);
+    // The drum and the horn ring out by themselves: nothing is stopped.
+    expect(log.filter((e) => e.what === 'stop')).toEqual([]);
+  });
+
+  it('without sound (no AudioContext: play gives null) a whole game runs and ends exactly as with it', () => {
+    for (const [, o] of LEVELS) {
+      const beats = [0, 1, 2, 4, 5, 7, 8, 9, 11];
+      const heard = listen(o, 'knight', beats);
+      const { ctx, input } = scene('knight');
+      const g = new RhythmGame(o);
+      g.layout(216, 400);
+      g.start(ctx);
+      const { cfg } = peek(g);
+      let next = 0;
+      let r: ReturnType<RhythmGame['update']> = 'running';
+      while (r === 'running') {
+        if (next < beats.length && g.time + DT >= beatAt(cfg, beats[next]!)) {
+          input.trigger('confirm');
+          next++;
+        }
+        r = step(g, ctx);
+      }
+      expect(r).toBe(heard.r);
+      expect(peek(g).s.marks).toEqual(peek(heard.g).s.marks);
+      expect(peek(g).s.hitAt).toEqual(peek(heard.g).s.hitAt);
+      expect(() => g.end()).not.toThrow();
+    }
+  });
+
+  it('puts Zampanò on the board in the costume the scene gives him (?as=): marching in the parade, rowing in the rowing; the stage keeps its own off', () => {
+    for (const [o, pose] of [
+      [PARADE_RHYTHM, 'march'],
+      [ROWING_RHYTHM, 'row'],
+    ] as const) {
+      // Played as Sbrimbrulòn: his own armour.
+      const { ctx, input } = scene('knight', () => null, (k) => (k === 'zampanoKnight' ? 'sbrimbrulonKnight' : k));
+      const g = new RhythmGame(o);
+      expect(g.hidesPlayer).toBe(true);
+      g.layout(216, 400);
+      const view = peek(g).view as unknown as RhythmView;
+      const set = vi.spyOn(view, 'setFigure');
+      g.start(ctx);
+      expect(set).toHaveBeenCalledWith('sbrimbrulonKnight', pose);
+      // He is drawn every step, struck beats and all, without a hitch.
+      const { cfg } = peek(g);
+      let r: ReturnType<RhythmGame['update']> = 'running';
+      let next = 0;
+      while (r === 'running') {
+        if (next < cfg.beats && g.time + DT >= beatAt(cfg, next)) {
+          input.trigger('confirm');
+          next++;
+        }
+        r = step(g, ctx);
+      }
+      expect(r).toBe('won');
+    }
+  });
+
+  it('steps its title aside while a notice is over it upright, and shows it again when the notice goes; nothing else moves', () => {
+    const { ctx } = scene();
+    const g = new RhythmGame(PARADE_RHYTHM);
+    g.layout(180, 291);
+    g.start(ctx);
+    const { view } = peek(g);
+    const L = view.L;
+    const before = JSON.stringify(L);
+    g.redraw();
+    expect(view.title.visible).toBe(true);
+    g.noticesBottom = L.titleY + 3;
+    g.redraw();
+    expect(view.title.visible).toBe(false);
+    expect(JSON.stringify(view.L)).toBe(before);
+    g.noticesBottom = 0;
+    g.redraw();
+    expect(view.title.visible).toBe(true);
+    // Sideways the notices keep beside the meters (noticesBottom 0): the title always shows.
+    g.fit(430, 200);
+    g.redraw();
+    expect(view.title.visible).toBe(true);
+  });
+});
+
+describe("the beat games: Zampanò's poses on the board (ui/minigames/beatFigure.ts)", () => {
+  it('stands and breathes through the count-in: the standing poses loop on the seconds since the start, never a negative clock', () => {
+    expect(poseClock(-STORY.RHYTHM.START_DELAY)).toBe(0);
+    expect(poseClock(0)).toBeCloseTo(STORY.RHYTHM.START_DELAY, 9);
+    for (const key of ['zampanoKnight', 'sbrimbrulonKnight', 'bagnaskizEmperor'] as const) {
+      for (const anim of ['idle', 'sit'] as const) {
+        const a = CHARACTERS[key].anims[anim]!;
+        const frames = new Set<number>();
+        for (let t = -STORY.RHYTHM.START_DELAY; t < 0; t += 0.05) frames.add(animationFrame(a, poseClock(t)));
+        expect(frames.size, `${key} ${anim}`).toBeGreaterThan(1);
+      }
+    }
+  });
+  it('marches half a walk cycle for each beat struck, a left step then a right step, at its own holds, then stands', () => {
+    const walk = CHARACTERS.zampano.anims.walk!;
+    expect([0, 0.1, 0.18, 0.3].map((t) => marchFrame(walk, t, 1))).toEqual([0, 1, 2, 3]);
+    expect(marchFrame(walk, 0.37, 1)).toBeNull();
+    expect([0, 0.1, 0.18, 0.3].map((t) => marchFrame(walk, t, 2))).toEqual([4, 5, 6, 7]);
+    expect(marchFrame(walk, 0.1, 3)).toBe(1);
+    expect(marchFrame(walk, 0, 0)).toBeNull();
+    expect(marchFrame(walk, -0.01, 1)).toBeNull();
+    // A sheet with no holds of its own (4 frames at 9 fps): 2 frames a step, 1/9 s each.
+    expect(marchFrame({ frames: 4, fps: 9, loop: true }, 0.12, 2)).toBe(3);
+    // A step is over before the next beat at the fastest tempo.
+    expect(marchFrame(walk, 60 / STORY.PARADE.BPM - 0.01, 1)).toBeNull();
+  });
+
+  it('pulls the oar through a stroke and holds it ready after', () => {
+    expect(oarStroke(-0.1)).toBe(0);
+    expect(oarStroke(0)).toBe(0);
+    expect(oarStroke(OAR_STROKE)).toBe(0);
+    expect(oarStroke(OAR_STROKE + 0.1)).toBe(0);
+    expect(oarStroke(OAR_STROKE / 2)).toBeCloseTo(1, 9);
+    for (let t = 0; t < OAR_STROKE; t += 0.01) {
+      expect(oarStroke(t)).toBeGreaterThanOrEqual(0);
+      expect(oarStroke(t)).toBeLessThanOrEqual(1);
+    }
+    // A stroke is over before the next beat at the rowing's tempo.
+    expect(OAR_STROKE).toBeLessThan(60 / STORY.ROWING.BPM);
+  });
+
+  it('keeps room for him sideways too: the hit frame and the track never come near him', () => {
+    for (const [w, h] of [
+      [430, 200],
+      [320, 198],
+    ] as const) {
+      const r = rhythmSideways(w, h);
+      expect(r.figureX + RHYTHM_FIGURE.REACH + 2 + RHYTHM_PAST + RHYTHM_CUE_HALF).toBeLessThanOrEqual(r.hitX);
+      expect(RHYTHM_PAST).toBeGreaterThanOrEqual(MAX_PAST);
+    }
+  });
 });

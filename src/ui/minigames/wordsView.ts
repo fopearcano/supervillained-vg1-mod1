@@ -158,6 +158,7 @@ export class LetterView extends Container {
  * placed so far (as tall as its notes) and, under it, the pieces still to place: in a column
  * upright (wordsLayout.ts rumourUpright), two side by side sideways (sideways.ts rumourSideways).
  * A piece picked out of turn blinks red, and a red line takes the heading's place while it does.
+ * Once the offer is whole the heading goes: the end's banner stands in its place.
  */
 export class RumourView extends Container {
   private readonly g = new Graphics();
@@ -172,6 +173,8 @@ export class RumourView extends Container {
   private h = 400;
   /** The paper, as tall as its notes (the tests read it). */
   paper: Rect = { x: 8, y: WORDS_PAPER_TOP, w: 200, h: 16 };
+  /** Where the notes' first line starts (the end's banner stands above it: RumourGame.bannerTop). */
+  notesTop = WORDS_PAPER_TOP + 8;
 
   constructor() {
     super();
@@ -212,6 +215,7 @@ export class RumourView extends Container {
     made.forEach((b, k) => this.list.place(b, L.pieces[k]!, b.h));
     this.paper = L.paper;
     this.body.position.set(L.bodyX, L.bodyY);
+    this.notesTop = L.bodyY;
     // Just above the paper.
     this.head.position.set(Math.round(this.w / 2), WORDS_PAPER_TOP - 2 - this.head.textHeight);
     this.wrongLine.position.set(Math.round(this.w / 2), WORDS_PAPER_TOP - 2 - this.wrongLine.textHeight);
@@ -224,6 +228,7 @@ export class RumourView extends Container {
   private placeSideways(s: RumourSideways, pieces: ReadonlyArray<{ id: string; label: string }>): void {
     this.paper = { x: 8, y: s.paperTop, w: this.w - 16, h: this.body.textHeight + s.pad * 2 };
     this.body.position.set(16, s.paperTop + s.pad);
+    this.notesTop = s.paperTop + s.pad;
     this.head.position.set(Math.round(this.w / 2), s.headY);
     this.wrongLine.position.set(Math.round(this.w / 2), s.headY);
     // A piece alone that would end off the screen in its column takes the whole width, in one
@@ -258,8 +263,12 @@ export class RumourView extends Container {
     return !last || last.y + last.h <= this.h - 4;
   }
 
-  /** Paints the board, the paper, the pieces and the keyboard's highlight; `wrong`: the piece picked out of turn, blinking red. */
-  draw(cursor: ButtonCursor, time: number, wrong: string | null): void {
+  /**
+   * Paints the board, the paper, the pieces and the keyboard's highlight; `wrong`: the piece picked
+   * out of turn, blinking red; `done`: the offer is whole, the heading gone (the end's banner, 82%
+   * opaque, stands in its place: nothing shows through it).
+   */
+  draw(cursor: ButtonCursor, time: number, wrong: string | null, done = false): void {
     const g = this.g;
     g.clear();
     g.rect(0, 0, this.w, this.h).fill(0x0e1420);
@@ -273,7 +282,7 @@ export class RumourView extends Container {
       frameRect(g, b.x + 1, b.y + 1, b.w - 1, b.h - 1, hex(out && blink ? C.red : C.yellow), 0.9);
     }
     drawHighlight(g, this.buttons, cursor, time);
-    this.head.visible = wrong === null;
-    this.wrongLine.visible = wrong !== null;
+    this.head.visible = !done && wrong === null;
+    this.wrongLine.visible = !done && wrong !== null;
   }
 }

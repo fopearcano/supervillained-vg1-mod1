@@ -3,6 +3,7 @@ import { isLandscape } from '../../core/app/display';
 import type { CharacterKey } from '../../core/assets/manifest';
 import { dreamSkin } from '../../systems/campaign/costumes';
 import { boatConfig, boatReady, boatWaterShown, boatWon, newBoat, stepBoat, type BoatConfig, type BoatEvent, type BoatState } from '../../systems/story/boat';
+import type { MiniTally } from '../../systems/story/miniGrade';
 import {
   LADDER_LANES,
   laddersConfig,
@@ -18,7 +19,7 @@ import { BoatView } from '../../ui/minigames/boatView';
 import { LaddersView } from '../../ui/minigames/laddersView';
 import { SIDEWAYS_HUD } from '../../ui/story/storyHudLayout';
 import { TugView } from '../../ui/minigames/tugView';
-import { LADDER_SIDE, LADDER_STEP, laddersSideways, laddersUpright, laddersViewTop, type LaddersLayout } from '../../ui/minigames/sideways';
+import { LADDER_SIDE, LADDER_STEP, laddersSideways, laddersUpright, type LaddersLayout } from '../../ui/minigames/sideways';
 import { C } from '../../ui/widgets/retro';
 import type { Autopilot } from '../pilot/autopilot';
 import type { StoryScene } from '../engine/storyScene';
@@ -50,11 +51,18 @@ export interface LaddersOptions {
 /** The ladders' notices (one line beside the meters held sideways: at most 32 letters). */
 export const LADDERS_NOTICES = { stone: 'STONE!' } as const;
 
+/** What made a climb rough, under the end's line (at most 18 letters: MiniTally.line; rough is 2 or more). */
+export function laddersRoughLine(hits: number): string {
+  return `${hits} STONES TAKEN`;
+}
+
 /**
  * 5.2, the siege ladders (the rules: systems/story/ladders.ts; the screen:
  * ui/minigames/laddersView.ts): three ladders against Zara's wall. A press (a tap in the middle,
- * Space / Enter, UP) climbs a rung; LEFT / RIGHT, or a tap on either side, changes ladder. Stones
- * come down; a hit slides him down whole rungs. It cannot be lost.
+ * Space / Enter, UP) climbs a rung, at most one every CLIMB_GAP (a quicker one waits its turn);
+ * LEFT / RIGHT, or a tap on either side, changes ladder. Stones come down, faster near the top; a
+ * hit slides him down whole rungs. It cannot be lost; a climb that took more than
+ * STORY.LADDERS.CLEAN stones is rough (tally).
  */
 export class LaddersGame extends MiniGame {
   /** Made in start(), dressed as the dog played (ctx.costume). */
@@ -107,8 +115,7 @@ export class LaddersGame extends MiniGame {
     }
     if (input.consume('left')) moves--;
     if (input.consume('right')) moves++;
-    const viewTop = laddersViewTop(this.layoutNow(), laddersHeight(this.s, this.cfg));
-    for (const e of stepLadders(this.s, { climb, moves, viewTop }, dt, this.rng, this.cfg)) {
+    for (const e of stepLadders(this.s, { climb, moves }, dt, this.rng, this.cfg)) {
       if (e === 'climb') {
         ctx.game.audio.play('click', { volume: 0.4, rate: 1 + (this.s.rung % 4) * 0.1 });
       } else {
@@ -118,6 +125,11 @@ export class LaddersGame extends MiniGame {
     }
     this.redraw();
     return laddersWon(this.s) ? 'won' : 'running';
+  }
+
+  /** Its measure, the one its objective names (AVOID THE STONES): the stones taken. */
+  override tally(): MiniTally {
+    return { mistakes: this.s.hits, clean: STORY.LADDERS.CLEAN, line: laddersRoughLine(this.s.hits) };
   }
 
   override redraw(): void {
@@ -138,7 +150,11 @@ export class LaddersGame extends MiniGame {
     });
   }
 
-  /** Autopilot: climb at a human tapping rate, dodge to a clear ladder. */
+  /**
+   * Autopilot: climb at a human tapping rate, dodge to a clear ladder. At skill 1 it taps faster
+   * than the climb's pace (LADDER_TAPS 6 a second, CLIMB_GAP five rungs): the kept press holds it
+   * to the pace.
+   */
   override pilot(_dt: number, ctx: StoryScene, p: Autopilot): void {
     const P = STORY.PILOT;
     const s = this.s;
@@ -226,12 +242,17 @@ export interface BoatOptions {
 /** The boat's notices (one line beside the meters held sideways: at most 32 letters). */
 export const BOAT_NOTICES = { splash: 'TOO FAST: WATER IN THE BOAT', swamped: 'SWAMPED! HALF THE WAY LOST' } as const;
 
+/** What made a crossing rough, under the end's line (at most 18 letters: MiniTally.line). */
+export function boatRoughLine(swamps: number): string {
+  return swamps === 1 ? 'SWAMPED ONCE' : swamps === 2 ? 'SWAMPED TWICE' : `SWAMPED ${swamps} TIMES`;
+}
+
 /**
  * 4.2: ease a skiff alongside a ship (the horse transport, with hay and water for the horses; the
  * rules: systems/story/boat.ts; the scene, drawn in place of the stage: ui/minigames/boatView.ts).
  * Each stroke (a tap anywhere, Space / Enter, UP) brings the skiff closer; strokes too close
  * together slosh water in, and a full boat swamps: half the way lost while the mate bails it out.
- * It cannot be lost.
+ * It cannot be lost; a crossing that swamped more than STORY.BOAT.CLEAN times is rough (tally).
  */
 export class BoatGame extends MiniGame {
   /** Made in start(), dressed as the dog played (ctx.costume). */
@@ -262,6 +283,11 @@ export class BoatGame extends MiniGame {
     for (const e of stepBoat(this.s, strokes, dt, this.cfg)) this.tell(e, ctx);
     this.redraw();
     return boatWon(this.s) ? 'won' : 'running';
+  }
+
+  /** Its measure, the one its objective names (WITHOUT SWAMPING IT): the times it swamped. */
+  override tally(): MiniTally {
+    return { mistakes: this.s.swamps, clean: STORY.BOAT.CLEAN, line: boatRoughLine(this.s.swamps) };
   }
 
   /** Sounds and notices for what happened this step. */

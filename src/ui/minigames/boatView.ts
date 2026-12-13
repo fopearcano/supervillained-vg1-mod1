@@ -8,7 +8,7 @@ import { PixelText } from '../../core/render/text/pixelText';
 import { C, frameRect, retroBox } from '../widgets/retro';
 import { hex } from '../../core/util/color';
 import { BOAT_BAR_NAMES, boatCaption } from './actionHints';
-import { boatSideways, boatUpright, SKIFF_W, type BoatScene, type Rect } from './sideways';
+import { BOAT_DOOR, BOAT_ROPE_X, boatSideways, boatUpright, SKIFF_W, type BoatScene, type Rect } from './sideways';
 
 /** How much lower (px) the skiff rides with a boatful of water in it. */
 const SINK = 5;
@@ -230,14 +230,14 @@ export class BoatView extends Container {
     for (let x = hullX + 6; x < w; x += 14) g.rect(x, hullTop - 6, 2, 6).fill(0x5f3f30);
     g.rect(hullX + 2, hullTop - 7, w - hullX - 2, 2).fill(0x7a5236);
     // The door in the hull the horses go in and out by.
-    const doorX = hullX + 20;
+    const doorX = hullX + BOAT_DOOR.X;
     const doorY = hullTop + 22;
     const doorH = Math.max(10, seaY - 10 - doorY);
-    g.rect(doorX, doorY, 22, doorH).fill(0x2a1a16);
-    frameRect(g, doorX, doorY, 22, doorH, 0x8a6040);
+    g.rect(doorX, doorY, BOAT_DOOR.W, doorH).fill(0x2a1a16);
+    frameRect(g, doorX, doorY, BOAT_DOOR.W, doorH, 0x8a6040);
     g.rect(doorX + 3, doorY + 3, 3, 2).fill(0x2e2e34);
     g.rect(doorX + 3, doorY + doorH - 5, 3, 2).fill(0x2e2e34);
-    // The rope down to the water, where the skiff comes alongside.
-    for (let y = hullTop; y < seaY - 2; y += 3) g.rect(hullX + 12, y, 1, 2).fill(0xd6ac74);
+    // The rope down to the water, where the skiff comes alongside (upright its bow ties up here).
+    for (let y = hullTop; y < seaY - 2; y += 3) g.rect(hullX + BOAT_ROPE_X, y, 1, 2).fill(0xd6ac74);
   }
 }

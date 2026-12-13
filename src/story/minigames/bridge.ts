@@ -1,8 +1,10 @@
 import { DIFFICULTY, STORY } from '../../config';
 import type { CharacterKey } from '../../core/assets/manifest';
 import { dreamSkin } from '../../systems/campaign/costumes';
+import type { MiniTally } from '../../systems/story/miniGrade';
 import {
   bridgeConfig,
+  bridgeMistakes,
   bridgeWon,
   dropAt,
   nearestOpening,
@@ -24,25 +26,31 @@ import { MiniGame, type MiniResult } from './miniGame';
  * Its notices. Over the board, held sideways, a notice shows only on one line beside the meters,
  * so each keeps to 32 letters (the 341-wide tablet under a two-line objective; a test checks).
  * `over`: what the men going over do, one line each (Clari 74); the rest are "folk a plenty".
+ * A missed drop and a tear make none: the bar's middle says why while its wait runs
+ * (ui/minigames/bridgeView.ts BRIDGE_WAIT).
  */
 export const BRIDGE_NOTICES = {
   bite: 'THE BRIDGE BITES! HOLD HER THERE',
-  air: 'SHORT: LET THE SEA BEAR HER ON',
-  stone: 'ON THE STONE: IT SCRAPES OFF',
-  axe: 'THE AXES PUSH IT OFF',
   over: ['ANDREW OF DUREBOISE IS IN', 'THE OTHER KNIGHT COMES IN', 'AND AFTER HIM, FOLK A PLENTY'],
-  tore: 'TORN LOOSE: DROP IT AGAIN',
   lashed: 'THEY LASH THE SHIP TO THE TOWER',
 } as const;
 const N = BRIDGE_NOTICES;
+
+/** What made a bridge rough, under the end's line (more than STORY.BRIDGE.CLEAN mistakes; at most 18 letters: MiniTally.line). */
+export function bridgeRoughLine(n: number): string {
+  return n === 2 ? 'MISSED TWICE' : `MISSED ${n} TIMES`;
+}
 
 /**
  * 7.7, Monday 12 April 1204: the flying bridge of the Bishop of Soissons' ship (the rules:
  * systems/story/flyingBridge.ts; the screen: ui/minigames/bridgeView.ts). Drop it on the tower
  * (a finger down anywhere, ACTION, Space / Enter / J / X, UP) when its end is high against an
  * opening the axe-man does not hold; then hold her there (LEFT / RIGHT, or a finger down on the
- * sides) while the men go over. Fingers count where they go down, as the keys do (presses). It
- * cannot be lost: a miss or a bridge torn loose only costs time; its end is held on the board.
+ * sides) while the men go over. Fingers count where they go down, as the keys do (presses);
+ * those in its first STORY.CHOICE_GUARD s were meant for the card before it and drop nothing. A
+ * miss shows on the bar (why, and its wait running out), and misses in a row wait longer: mashing
+ * the drop costs time. It cannot be lost: a miss or a bridge torn loose only costs time; more than
+ * STORY.BRIDGE.CLEAN of them make it rough (tally). Its end is held on the board.
  */
 export class BridgeGame extends MiniGame {
   private readonly view = new BridgeView();
@@ -90,6 +98,8 @@ export class BridgeGame extends MiniGame {
       else if (t.x < this.w * LADDER_SIDE) haul--;
       else if (t.x > this.w * (1 - LADDER_SIDE)) haul++;
     }
+    // A press in its first moment was meant for the card before it (a double tap): read, dropped.
+    if (s.t < STORY.CHOICE_GUARD) drop = false;
     // Held, nothing drops; before the drop the ropes have nothing to haul (no click either).
     if (s.phase === 'hold') drop = false;
     else haul = 0;
@@ -126,6 +136,9 @@ export class BridgeGame extends MiniGame {
       axe: s.axe,
       bit: s.bit,
       lock: s.lock,
+      cause: s.cause,
+      streak: s.streak,
+      lockMax: this.cfg.AXE_RECOIL + this.cfg.MASH_MAX,
       needle: s.needle,
       needleMax: this.cfg.NEEDLE_MAX,
       band: this.cfg.BAND,
@@ -140,7 +153,13 @@ export class BridgeGame extends MiniGame {
     });
   }
 
-  /** Notices and sounds for what happened this step. */
+  /** Its measure: the drops that missed and the tears (bridgeMistakes), against STORY.BRIDGE.CLEAN. */
+  override tally(): MiniTally {
+    const n = bridgeMistakes(this.s);
+    return { mistakes: n, clean: STORY.BRIDGE.CLEAN, line: bridgeRoughLine(n) };
+  }
+
+  /** Notices and sounds for what happened this step (a miss and a tear: sounds only, the bar says why). */
   private tell(e: BridgeEvent, ctx: StoryScene): void {
     const audio = ctx.game.audio;
     switch (e) {
@@ -154,15 +173,12 @@ export class BridgeGame extends MiniGame {
         ctx.notice(N.bite, C.cyan);
         break;
       case 'air':
-        ctx.notice(N.air, C.orange);
-        break;
       case 'stone':
-        audio.play('click', { volume: 0.5, rate: 0.6 });
-        ctx.notice(N.stone, C.orange);
-        break;
       case 'axe':
-        audio.play('hurt');
-        ctx.notice(N.axe, C.red);
+        // A miss in a row (mashed): the beat games' dull sound, as STEADY! shows on the bar.
+        if (this.s.streak >= 2) audio.play('empty', { volume: 0.5 });
+        else if (e === 'stone') audio.play('click', { volume: 0.5, rate: 0.6 });
+        else if (e === 'axe') audio.play('hurt');
         break;
       case 'gust':
         audio.play('click', { volume: 0.25, rate: 0.5 });
@@ -174,10 +190,9 @@ export class BridgeGame extends MiniGame {
         break;
       case 'tore':
         audio.play('hurt');
-        ctx.notice(N.tore, C.red);
         break;
       case 'lashed':
-        audio.play('coin');
+        // No coin: the end's star (MiniGameStep, the same step) is the last man's sound.
         ctx.notice(N.lashed, C.cyan);
         break;
     }

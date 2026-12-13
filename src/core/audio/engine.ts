@@ -1,10 +1,10 @@
 import { AUDIO } from '../../config';
 import { MUSIC_FILES, SOUND_FILES, type FileMusicTrack, type FileSoundName } from './files';
-import { SOUNDS, type SoundName, type SynthSoundName } from './patches';
+import { SOUNDS, type AddedSoundName, type SoundName, type SynthSoundName } from './patches';
 import { renderMedievalMusic } from './medievalMusic';
 import type { Settings } from '../state/settings';
 import { renderSound } from './synth';
-import type { AddedSound, BandSoundName } from './bandSounds';
+import type { AddedSound } from './bandSounds';
 
 const SFX_RATE = 22050;
 const MUSIC_RATE = 22050;
@@ -58,8 +58,8 @@ export class AudioEngine {
   private music: GainNode | null = null;
   private readonly synth = new Map<SynthSoundName, AudioBuffer>();
   /** Sounds the story adds (the One-Dog Band) and their rendered buffers. */
-  private readonly added = new Map<BandSoundName, AddedSound>();
-  private readonly addedBuffers = new Map<BandSoundName, AudioBuffer>();
+  private readonly added = new Map<AddedSoundName, AddedSound>();
+  private readonly addedBuffers = new Map<AddedSoundName, AudioBuffer>();
   private readonly files = new Map<FileSoundName, Clip>();
   private readonly lastPlayed = new Map<SoundName, number>();
   private readonly loops = new Map<SoundName, { src: AudioBufferSourceNode; gain: GainNode } | 'pending'>();
@@ -157,9 +157,9 @@ export class AudioEngine {
     return busGains(this.settings, this.track, this.duck);
   }
 
-  /** Adds sounds to the game's (StoryFlow: the One-Dog Band's, core/audio/bandSounds.ts). */
-  addSounds(defs: Partial<Record<BandSoundName, AddedSound>>): void {
-    for (const [name, def] of Object.entries(defs) as Array<[BandSoundName, AddedSound]>) this.added.set(name, def);
+  /** Adds sounds to the game's (StoryFlow: the One-Dog Band's, core/audio/bandSounds.ts; the beat games', beatSounds.ts). */
+  addSounds(defs: Partial<Record<AddedSoundName, AddedSound>>): void {
+    for (const [name, def] of Object.entries(defs) as Array<[AddedSoundName, AddedSound]>) this.added.set(name, def);
   }
 
   /**
@@ -171,7 +171,7 @@ export class AudioEngine {
   }
 
   /** An added sound's buffer: rendered once; one made from a recorded sound once that is decoded. */
-  private addedBuffer(name: BandSoundName): AudioBuffer | null {
+  private addedBuffer(name: AddedSoundName): AudioBuffer | null {
     const ctx = this.ctx;
     const def = this.added.get(name);
     if (!ctx || !def) return null;
@@ -180,7 +180,7 @@ export class AudioEngine {
     let data: Float32Array;
     let rate = SFX_RATE;
     let final = true;
-    // (A type-only import of the band's module: the Green Zone test edition never loads it.)
+    // (Type-only imports of the story's sound modules: the Green Zone test edition never loads them.)
     if (!Array.isArray(def) && 'from' in def) {
       const clip = this.files.get(def.from);
       if (clip) {
@@ -199,8 +199,8 @@ export class AudioEngine {
   }
 
   private buffer(name: SoundName): Clip | null {
-    if (this.added.has(name as BandSoundName)) {
-      const buffer = this.addedBuffer(name as BandSoundName);
+    if (this.added.has(name as AddedSoundName)) {
+      const buffer = this.addedBuffer(name as AddedSoundName);
       return buffer ? { buffer, offset: 0 } : null;
     }
     if (name in SOUND_FILES) return this.files.get(name as FileSoundName) ?? null;

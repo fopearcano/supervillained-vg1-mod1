@@ -99,13 +99,16 @@ input helper, is a plain class with none).
   elsewhere (per-scene values in chapter scripts are level data). The palette `C` is config/colors.ts.
   `config/dev.ts`: development aids to switch off for the release (`DEV.SKIP_SCENE`).
   `config/difficulty.ts`: OPTIONS > DIFFICULTY (SQUIRE / KNIGHT / CRUSADER), the factors a fight,
-  a sight cone and the rhythm, ladders, boat and flying-bridge games read when they start; KNIGHT is every factor
+  a sight cone and the rhythm (its window and tempo), ladders, boat and flying-bridge games read when they start (never the word games); KNIGHT is every factor
   1 (the game as tuned, the baselines), and the story (scenes, choices, meters, quotas) is the
   same at every level.
 - `core/app/` — `game.ts` (services: renderer, input, scenes, loop, resize; `updateSettings` is the
   one way to change a setting: applies, saves, tells audio and input), `loop.ts` (fixed 60 Hz step +
   interpolation), `display.ts` (logical resolution + integer scale; `safeAreaInsets`; sideways:
-  `computeViewport(..., landscape)` turns the portrait rules a quarter, `isLandscape(w, h)`), `native.ts`
+  `computeViewport(..., landscape)` turns the portrait rules a quarter, `isLandscape(w, h)`; floors:
+  never narrower than `DISPLAY.MIN_WIDTH` (192) upright nor shorter than `DISPLAY.SIDEWAYS_MIN_HEIGHT`
+  (198) sideways where the screen has the room, a gap between integer scales taken one scale lower
+  at `MAX_WIDTH` (270) with black bars), `native.ts`
   (QUIT closes the app on Android, SUPERVOID.CODE opens the publisher's site, `setAutoRotate`:
   OPTIONS > LANDSCAPE lets the app turn with the phone's auto-rotate: `QuitPlugin.java`),
   `boot.ts` (the boot both entries share: PIXI, font, textures (`BootArt`: what to build), Game).
@@ -127,7 +130,8 @@ input helper, is a plain class with none).
   `patches.ts` (the synthesized sounds), `medievalMusic.ts`, `files.ts` (the recorded audio in the
   repo-root `assets/music` and `assets/sounds`; table in `ASSETS.md`), `storyMusic.ts` (the story's
   own tracks, levels 2-8, added by `StoryFlow` with `AudioEngine.addMusic`: the edition ships without them),
-  `bandSounds.ts` (the One-Dog Band's sounds, added by `StoryFlow` with `AudioEngine.addSounds`; story only).
+  `bandSounds.ts` (the One-Dog Band's sounds, added by `StoryFlow` with `AudioEngine.addSounds`; story only),
+  `beatSounds.ts` (the beat games' music: a chant voice, a drone, a drum, a horn; added the same way; story only).
 - `core/assets/` — `index.ts` (texture registry + atlas packer), `manifest.ts` (all sprites: sizes,
   anchors, anims, delivered `sheet`/`animSheets`; `PLAYABLE_CHARACTER_KEYS`, `costumeFor`,
   `ARMOURED_SKINS`), `build.ts` (load the delivered PNGs or generate placeholders),
@@ -140,7 +144,9 @@ input helper, is a plain class with none).
   drawn on the apron too, from the ground drawn around a tile),
   `environmentLandmarks.ts` (palette-aware, non-solid two-piece exit thresholds),
   `placeholders/` (procedural pixel art), `pixelBuffer.ts` (their rasteriser), `titleArt.ts` /
-  `titleAnim.ts` (the title portrait: the animated GIF decoded with `ImageDecoder`), `fonts/`.
+  `titleAnim.ts` (the title portrait: the animated GIF decoded with `ImageDecoder`), `fonts/`,
+  `downscale.ts` (a loaded texture read back and reduced to a nearest texture drawn 1:1: the
+  bridge's sky, the tug's painted layers).
 - `core/stage/` — `world.ts` (the shared isometric stage: map + renderer + layers (`groundLayer`:
   tiles and decals; `standLayer`; `objectLayer`; `fxLayer`) + camera + entities, used by the Green Zone and by
   story stages; the zone's parallax backdrop behind them), `worldCurve.ts` (OPTIONS > WORLD: bends the ground layer with the `CurveFilter`,
@@ -149,7 +155,7 @@ input helper, is a plain class with none).
   the game stays flat; WebGL only), `mapRenderer.ts` (chunked ground sprites +
   the zone's terrain details + pollution overlays; `cover(view)`: the ground beyond the map, the apron), `camera.ts` (the view is rounded relative to the character it follows).
 - `core/math/` — `projection.ts` (grid↔screen, 8 directions), `depth.ts` (painter's sort,
-  occlusion), `curve.ts` (the curved world's dome and its inverse, pure). `core/util/` — `rng.ts`, `emitter.ts` (typed events), `color.ts`.
+  occlusion), `curve.ts` (the curved world's dome and its inverse, pure). `core/util/` — `rng.ts`, `emitter.ts` (typed events), `color.ts`, `resample.ts` (a painting reduced by area to the size it is drawn at, and `cropRGBA`, pure).
 - `core/flow/` — `walkFlow.ts` (`WalkFlow`: the walk and its screens, shared by both entries: the
   title over the frozen park, OPTIONS, QUIT, briefing, walk ⇄ pause, Level End, Game Over, glitch
   transitions, Back, the pause in the background; protected hooks for the story), `flow.ts` (`Flow
@@ -170,9 +176,14 @@ input helper, is a plain class with none).
   actual motion), `story/` (`dialogueGestures.ts`, `visorSlit.ts`,
   `headGearPose.ts`, `goalPointer.ts`: where the walk's goal pointer and name go; the siege of 7.3-7.9:
   `charge.ts` the ride level with Pierre (line, nerve, calls, the herd's pull), `flyingBridge.ts`
-  the Bishop of Soissons' bridge (the sea's swing, the axe-man, the hold), `sackRace.ts` the sacks
+  the Bishop of Soissons' bridge (the sea's swing, the axe-man, the hold; a miss waits, misses in a
+  row longer: `MASH_*`; misses and tears its measure), `sackRace.ts` the sacks
   running for the ships; the other mini-games' pure rules: `rhythm.ts` the beat games (4.1, 4.3),
-  `ladders.ts` (5.2), `tug.ts` (7.1, 7.7), `boat.ts` (4.2), `letter.ts` (5.4), `rumour.ts` (6.2);
+  `beatScore.ts` their scores (Veni Creator, the rowing's call), `ladders.ts` (5.2: a kept press,
+  stones faster near the top, `hits` its measure), `tug.ts` (7.1, 7.7), `boat.ts` (4.2: `swamps` its
+  measure), `letter.ts` (5.4: the whole letter read honest / mixed / excusing, `letterTone`),
+  `rumour.ts` (6.2: slips counted once per piece while the same piece is next); `miniGrade.ts` how a
+  result pays (`miniGrade`, `miniReward`, `retryPick`);
   `forage.ts`: the story's treats, how many and the stage's seed, where a
   kit piece hides (`kitHideout`), which treat a bully goes for), `campaign/` (`model.ts` the campaign state, version 3; `rules.ts` meters,
   costs, `fadeSentiment`, `graceTier`, the ending; `costumes.ts`; `progression.ts` the saved story
@@ -180,7 +191,7 @@ input helper, is a plain class with none).
   `finaleUnlocked`; `kit.ts` the knight's kit, twelve pieces found in the errands, `mergeKit`;
   `belly.ts` the story's digestion between scenes and the treats eaten), `story/funkLoop.ts` (the band's funk loop, pure).
 - `entities/` — `entity.ts` (`Entity extends Container`: grid position, interpolation, `cullBox`,
-  `sync(alpha)`; `CharacterAnimator`), `zampano.ts`, `actor.ts` (scripted characters:
+  `sync(alpha)`, `offStage`: not drawn, a mini-game's `hidesPlayer`; `CharacterAnimator`), `zampano.ts`, `actor.ts` (scripted characters:
   idle/patrol/chase/flee/follow/wander/flail/goto/fly, sight cones, hostile contact; sits after 3 s
   still; `playAction(anim, seconds?)`; mounted on a `steed.ts`, the war horses of 7.3), `prop.ts`, `items.ts` (treats, piles; `HiddenItem`: a kit piece, unseen until he is near),
   `critters.ts`, `headGear.ts` (the
@@ -197,9 +208,12 @@ input helper, is a plain class with none).
   `story/` (`speakers.ts`, `dialogueBox.ts` + choice wheel, `cardLayer.ts`, `storyHud.ts`, `showcase.ts`: a
   picked-up treasure shown close up over the walk, `Pickup.detail`; `band/`: the One-Dog Band's drawings (the Book's
   `bandArt.ts`, the stage's `bandWorldArt.ts`), the Book's band page and pads, `loopPlayer.ts`),
-  `minigames/` (the mini-game views; their pure layouts, `sideways.ts` and the word games' upright
-  `wordsLayout.ts`; `actionHints.ts` the action games' lines for touch or keys; `resultBanner.ts`
-  the line a game's end holds on the board), `screens/` (one file per scene: title/, options, controls,
+  `minigames/` (the mini-game views; their pure layouts, `sideways.ts` (`LADDER_ROOM`: no ladders
+  board shows more than `FALL_FROM` − `CLEAR` rungs over him, so a stone warns as long everywhere)
+  and the word games' upright `wordsLayout.ts`; `actionHints.ts` the action games' lines for touch or
+  keys; `resultBanner.ts` the line a game's end holds on the board (green won, yellow rough, orange
+  lost); `retryView.ts` a lost beat game's TRY AGAIN / GO ON; `beatFigure.ts` Zampanò on the beat
+  board), `screens/` (one file per scene: title/, options, controls,
   pause, briefing, level end, game over, confirm, goodbye, couch, glossary (+ `glossaryEntries.ts`:
   its pages and pure layout), the "You've been supervillained" snap, the sprite viewer; `story/`: the
   story menu, a level's sub-levels, cards, pause, the Wonders Book, `storyOptions.ts` the story's
@@ -217,12 +231,15 @@ input helper, is a plain class with none).
   Green Zone's digestion and poop, the dream's bullies in costume at the treats (`ChapterDef.raiders`) and the kit piece an errand hides
   (`walk({ kit })`); `walk({ forage: false })` lays none),
   `minigames/` (the games' glue, their rules pure in systems/story, their views in ui/minigames;
-  `bridge.ts` the flying bridge of 7.7; `miniGame.ts`: `MiniGame` and `mini()`'s `MiniGameStep`, the
+  `bridge.ts` the flying bridge of 7.7; `buttonPicker.ts` the word games' and the retry's
+  `ButtonPicker`; `retryChoice.ts` TRY AGAIN / GO ON; `miniGame.ts`: `MiniGame` and `mini()`'s `MiniGameStep`, the
   frame every game runs in: the walk's controls off, so a finger anywhere is the game's (the beat,
   action and bridge games read it as a press as it goes down, `Input.consumePresses`; the word games
   pick on the lift), the objective worded for touch or keys, the game's own `rng` seeded at its
   start, a turned screen laid out and redrawn under the pause, and its end held `STORY.MINI.OUTRO` s
-  on the board with a `ResultBanner` (where `bannerTop()` puts it) and the star or empty sound), `band.ts` + `bandThing.ts` (the One-Dog Band in the scenes: `bandSpot`, a
+  on the board with a `ResultBanner` (where `bannerTop()` puts it) and the star or empty sound, what
+  the result earned applied as that hold is over (`StoryScene.settle` applies it first on SKIP
+  SCENE), a lost game with `retry` offering TRY AGAIN / GO ON, the objective cleared at the end), `band.ts` + `bandThing.ts` (the One-Dog Band in the scenes: `bandSpot`, a
   thing played by a deliberate press beside it, `bandWalk`, the calm walk around it; never a pickup), `pilot/autopilot.ts` (automated player: steps and mini-games
   implement an optional `pilot()` that drives the real inputs), `names.ts` (names in yellow in the
   card texts; the period words, `OLD_WORDS`, coloured in the dialogue box).
@@ -285,14 +302,23 @@ server, which reloads the page on every change and breaks the run.
   strategy), its rules pure in `systems/story/` with a test, its view in `ui/minigames/`; used with
   `mini(() => new X(), { won, lost })`. It sets `objective` (and `keyObjective` when the objective
   names an input) and `ending.won` / `ending.lost`, the line its end holds on the board; it may set
-  `outro` (0: the scene goes on at once), `hidesStage` and `hushMusic`, and place its end's banner
-  (`bannerTop()`; across the middle by default). Random numbers come from
+  `outro` (0: the scene goes on at once), `hidesStage`, `hidesPlayer` and `hushMusic`, and place its
+  end's banner (`bannerTop()`; across the middle by default). A game that cannot be lost reports
+  `tally()`: its mistakes, its clean count (`STORY.<GAME>.CLEAN`) and a line of at most 18 letters
+  saying what went wrong (the boat's swamps, the ladders' stones taken, the rumour's slips, the
+  bridge's misses and tears); its scene gives `mini(..., { won, rough })`, `rough` half of `won`
+  rounded up (`tests/campaign.test.ts` checks it), and the end shows the line and A SMALLER REWARD on
+  a yellow plate, or the game's own `ending.rough` alone. A game that can be lost may set `retry`
+  (TRY AGAIN / GO ON under its banner: the beat games). What a result earns is applied as its end's
+  hold is over, never during it; the letter is not graded (it pays by how it reads, in the game:
+  `LetterGame({ rewards })`, and its `mini()` takes no options). Random numbers come from
   `this.rng`, from `start()` on. Read input as actions, presses and taps, never raw keys: a press to
   act is `input.consumePresses()` (the finger going down) plus one `consumeAny([...])` for the keys;
-  a list of buttons is a `ButtonPicker` (`story/minigames/words.ts`: taps by `tapHit`, as a
+  a list of buttons is a `ButtonPicker` (`story/minigames/buttonPicker.ts`: taps by `tapHit`, as a
   `PickList`; arrows + `consumeContinue()`). Every outcome a tap can reach must be reachable from the
   keys too. Set text widths in `onLayout()`, not every frame (`setStyle` redraws the text).
-  `npm run smoke -- keys` plays the letter, the rumour and the flying bridge from the keyboard.
+  `npm run smoke -- keys` plays the parade's TRY AGAIN / GO ON, the letter, the rumour and the
+  flying bridge from the keyboard.
 - **A screen (menu, card, overlay)**: a class implementing `Scene` (`core/scene/scene.ts`): a `root`
   container, `update(dt)`, `resize(w, h)`, and `back()` if the Android Back button should do
   something on it (usually what Escape does). Push it from `core/flow/walkFlow.ts` (the walk's
@@ -342,9 +368,11 @@ server, which reloads the page on every change and breaks the run.
   game from Android Studio.
 - **Which checks**: every change: `npm run build` and `npm test`. Story or maps: `npm run smoke`
   for the touched sub-levels. Gameplay, walks, mini-games: `npm run playtest` (whole campaign,
-  about 10 minutes) and read the report. Menus, flow, saving, Back, keys: `npm run smoke --
-  progress menus keys controls`; the walk, its screens or the edition's files: also `npm run
-  smoke:greenzone`. Anything visible: `npm run screens` and look at the PNGs.
+  about 10 minutes) and read the report; the beat games' TRY AGAIN path is played only by a
+  losing autopilot (`npm run playtest -- --from 4.1 --to 4.3 --difficulty crusader --skill 0`).
+  Menus, flow, saving, Back, keys: `npm run smoke -- progress menus keys controls` (`keys` also
+  loses the parade twice, tries again and goes on); the walk, its screens, the edition's files or
+  the viewport (`computeViewport`): also `npm run smoke:greenzone`. Anything visible: `npm run screens` and look at the PNGs.
   A change that must not change behaviour (the BLUEPRINT.md restructure): `npm run lock -- check`
   (scripts/harness.mjs, docs/baselines/README.md); the names scripts reach are in docs/SCRIPT-CONTRACT.md. Android code or config:
   `npm run android:apk`. Known gaps and open bugs: `docs/BACKLOG.md`.
@@ -364,7 +392,8 @@ server, which reloads the page on every change and breaks the run.
   items). Ground decals live in the map renderer / decal layer.
 - No new runtime dependencies without a note in `DECISIONS.md`. No CDN resources (offline).
 - Sideways (OPTIONS > LANDSCAPE): every screen and HUD must fit a view wider than tall (about
-  430 x 200 to 523 x 235 logical, 341 x 211 on a 4:3 tablet, 320 x 198 on a 16:10 one). A layout's sideways arrangement is a
+  430 x 200 to 523 x 235 logical, 341 x 211 on a 4:3 tablet, 320 x 198 on a 16:10 one, up to 642 x 270; the view is never
+  under 198 tall sideways, nor under 192 wide upright, where the screen has the room). A layout's sideways arrangement is a
   branch on `isLandscape(w, h)`; the upright layout stays as it is (the pixel locks are upright).
   Menus pass their real room to `Menu.layout` (they go in columns when it is short). Check with
   `SV_LANDSCAPE=1 npm run screens`.

@@ -8,6 +8,10 @@
  * end is nearest). Then he holds her there against the roll while Andrew of Dureboise lays hold
  * "with feet and hands", "the other knight came in after the first, and after him came in folk a
  * plenty"; and they lash her to the tower. Torn loose, he drops it again; who is over stays over.
+ * A drop that misses waits RECOIL (AXE_RECOIL on the axe-man) before the next; misses in a row
+ * (each less than MASH_GAP after the last wait ran out) wait MASH_STEP longer each, MASH_MAX more
+ * at most: mashing the drop costs time, a calm hand does not. Its misses and tears are its
+ * mistakes (bridgeMistakes: the rewards' measure).
  * The game glue and the view: story/minigames/bridge.ts, ui/minigames/bridgeView.ts.
  */
 
@@ -21,6 +25,9 @@ export interface BridgeConfig {
   readonly BITE_X: number;
   readonly RECOIL: number;
   readonly AXE_RECOIL: number;
+  readonly MASH_STEP: number;
+  readonly MASH_MAX: number;
+  readonly MASH_GAP: number;
   readonly AXE_EVERY: number;
   readonly AXE_FIRST: number;
   readonly ROLL: number;
@@ -39,12 +46,18 @@ export interface BridgeConfig {
   readonly CROSSERS: number;
 }
 
-/** The tuned numbers with a difficulty's window: wider openings and a wider band (squire), narrower (crusader). */
+/**
+ * The tuned numbers with a difficulty's window: wider openings and a wider band (squire), narrower
+ * (crusader). The waits after a miss (RECOIL, the MASH_* rule) are the same at every level.
+ */
 export function bridgeConfig(base: BridgeConfig, window: number): BridgeConfig {
   return { ...base, BITE_X: base.BITE_X * window, BAND: base.BAND * window };
 }
 
 export type BridgePhase = 'drop' | 'hold';
+
+/** What the wait before the next drop is for: a drop short of the tower, on the stone, on the axe-man, or a tear ('': none). */
+export type BridgeCause = '' | 'air' | 'stone' | 'axe' | 'tore';
 
 export interface BridgeState {
   phase: BridgePhase;
@@ -67,6 +80,15 @@ export interface BridgeState {
   gust: number;
   gustLeft: number;
   gustT: number;
+  /** Drops that missed (short, on the stone, on the axe-man) and times she tore loose: the mistakes. */
+  misses: number;
+  tears: number;
+  /** Misses in a row (each less than MASH_GAP after the last wait ran out); 0 after a bite. */
+  streak: number;
+  /** The sea time the last wait runs out (s). */
+  freeAt: number;
+  /** What the wait now is for (the board shows it while `lock` runs). */
+  cause: BridgeCause;
 }
 
 export function newBridge(cfg: BridgeConfig): BridgeState {
@@ -84,6 +106,11 @@ export function newBridge(cfg: BridgeConfig): BridgeState {
     gust: 0,
     gustLeft: 0,
     gustT: cfg.GUST_EVERY,
+    misses: 0,
+    tears: 0,
+    streak: 0,
+    freeAt: 0,
+    cause: '',
   };
 }
 
@@ -127,6 +154,19 @@ export interface BridgeInput {
   haul: number;
 }
 
+/**
+ * The wait after a drop that missed (`r`), the `streak`-th miss in a row: RECOIL (AXE_RECOIL on
+ * the axe-man), MASH_STEP more for each miss in a row before it, MASH_MAX more at most.
+ */
+export function missRecoil(r: 'air' | 'stone' | 'axe', streak: number, cfg: BridgeConfig): number {
+  return (r === 'axe' ? cfg.AXE_RECOIL : cfg.RECOIL) + Math.min(cfg.MASH_MAX, cfg.MASH_STEP * Math.max(0, streak - 1));
+}
+
+/** Its mistakes, the rewards' measure (STORY.BRIDGE.CLEAN): the drops that missed and the tears. */
+export function bridgeMistakes(s: Pick<BridgeState, 'misses' | 'tears'>): number {
+  return s.misses + s.tears;
+}
+
 export type BridgeEvent = 'axe-moved' | 'bite' | 'air' | 'stone' | 'axe' | 'gust' | 'crossed' | 'tore' | 'lashed';
 
 /** Lashed to the tower: everyone is over. */
@@ -162,7 +202,16 @@ export function stepBridge(s: BridgeState, input: BridgeInput, dt: number, rnd: 
         s.gust = 0;
         s.gustLeft = 0;
         s.gustT = cfg.GUST_EVERY * cfg.FIRST_GUST;
-      } else s.lock = r === 'axe' ? cfg.AXE_RECOIL : cfg.RECOIL;
+        s.streak = 0;
+        s.cause = '';
+      } else {
+        s.misses++;
+        // In a row: less than MASH_GAP after the last wait ran out (s.t is this step's).
+        s.streak = s.streak > 0 && s.t - s.freeAt <= cfg.MASH_GAP ? s.streak + 1 : 1;
+        s.lock = missRecoil(r, s.streak, cfg);
+        s.freeAt = s.t + s.lock;
+        s.cause = r;
+      }
     }
     return ev;
   }
@@ -194,6 +243,9 @@ export function stepBridge(s: BridgeState, input: BridgeInput, dt: number, rnd: 
   if (s.tearT >= cfg.TEAR_TIME) {
     s.phase = 'drop';
     s.lock = cfg.RECOIL;
+    s.tears++;
+    s.cause = 'tore';
+    s.freeAt = s.t + s.lock;
     s.crossT = 0;
     s.tearT = 0;
     s.needle = 0;

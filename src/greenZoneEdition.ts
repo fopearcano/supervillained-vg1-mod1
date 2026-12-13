@@ -13,8 +13,8 @@ import type { BootArt } from './core/assets/build';
 
 /**
  * The test edition's line under the title, longest first: the title shows the first that fits the
- * screen (TitleScene: with its letter spacing, else without; the shorter text on the narrowest,
- * 135 px and up).
+ * screen (TitleScene: with its letter spacing, else without; the shorter text on a window under
+ * 192 px wide: the narrowest the display gives elsewhere is DISPLAY.MIN_WIDTH).
  */
 export const EDITION_TAGS: readonly string[] = ['TEST: THE GREEN ZONE', 'TEST: GREEN ZONE'];
 

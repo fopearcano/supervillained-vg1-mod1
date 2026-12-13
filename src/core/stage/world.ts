@@ -279,12 +279,12 @@ export class World {
     const playerRect = this.player.screenRect();
     for (const e of this.entities) {
       const r = e.screenRect();
-      const on = rectsOverlap(r, cullView);
-      e.visible = on;
-      if (!on) continue;
+      e.visible = !e.offStage && rectsOverlap(r, cullView);
+      if (!e.visible) continue;
       visible.push(e);
       if (e.fadeable) {
-        e.fadeTarget = occludes(e, r, this.player, playerRect) ? OCCLUSION.FADED_ALPHA : 1;
+        // Nothing fades for a player kept off the stage (a mini-game's board draws him).
+        e.fadeTarget = !this.player.offStage && occludes(e, r, this.player, playerRect) ? OCCLUSION.FADED_ALPHA : 1;
         e.fade += (e.fadeTarget - e.fade) * Math.min(1, frameDt * OCCLUSION.FADE_RATE);
       }
       e.sync(alpha);

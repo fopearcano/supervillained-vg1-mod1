@@ -6,8 +6,10 @@ import { spriteName } from '../../core/assets/manifest';
 import { PixelText } from '../../core/render/text/pixelText';
 import { hex } from '../../core/util/color';
 import type { BeatMark } from '../../systems/story/rhythm';
+import type { CharacterKey } from '../../core/assets/manifest';
 import { C, frameRect, retroBox } from '../widgets/retro';
-import { RHYTHM_BANNER, RHYTHM_CUE_HALF, RHYTHM_FRAME_HALF, RHYTHM_RAIL, rhythmSideways, rhythmUpright, type RhythmLayout } from './sideways';
+import { BeatFigure, type BeatPose } from './beatFigure';
+import { RHYTHM_BANNER, RHYTHM_CUE_HALF, RHYTHM_FRAME_HALF, RHYTHM_RAIL, rhythmSideways, rhythmTitleClear, rhythmUpright, type RhythmLayout } from './sideways';
 
 /** What the view draws (story/minigames/rhythm.ts RhythmGame, from its state: RhythmGame.redraw). */
 export interface RhythmFrame {
@@ -27,6 +29,8 @@ export interface RhythmFrame {
   status: string;
   /** The player plays by touch: the hint says where to tap, else it names the key. */
   touch: boolean;
+  /** Upright, the bottom of the story's notices over the board (0: none): the title steps aside under them. */
+  noticesBottom: number;
 }
 
 /** The hint under the track: by touch, by keys. */
@@ -47,8 +51,9 @@ export function rhythmScore(hits: number, beats: number, need: number): string {
 /**
  * The beat games' screen (ui/minigames/sideways.ts lays it out: rhythmUpright, rhythmSideways):
  * a dark veil over the stage, the box, the title, the hit frame and the track the cues come down,
- * the status, the score with what it needs, the hint, and a banner rising beside the track on
- * every beat struck, falling a little and fading.
+ * Zampanò at the box's left (setFigure: ui/minigames/beatFigure.ts), the status, the score with
+ * what it needs, the hint, and a banner rising beside the track on every beat struck, falling a
+ * little and fading. Upright, the title steps aside while a notice is over it.
  */
 export class RhythmView extends Container {
   private readonly bg = new Graphics();
@@ -62,6 +67,8 @@ export class RhythmView extends Container {
   private L: RhythmLayout = rhythmUpright(216, 400);
   /** The score is drawn in the colour of a win (enough beats struck). */
   private scoreWon = false;
+  /** Zampanò on the board (null until the game sets him: setFigure). */
+  private figure: BeatFigure | null = null;
 
   /** `cue`: the word on each cue (RAISE, ROW). */
   constructor(title: string, beats: number, cue: string) {
@@ -78,10 +85,20 @@ export class RhythmView extends Container {
     this.addChild(this.bg, this.lane, ...this.banners, ...this.cues, this.title, this.score, this.status, this.hint);
   }
 
+  /** Zampanò on the board, dressed as `skin`, marching or rowing (RhythmGame.start). */
+  setFigure(skin: CharacterKey, pose: BeatPose): void {
+    this.figure?.destroy({ children: true });
+    this.figure = new BeatFigure(skin, pose);
+    // Over the veil, the box and the lane; under the banners, the cues and the texts.
+    this.addChildAt(this.figure, 2);
+    this.figure.position.set(this.L.figureX, this.L.figureY);
+  }
+
   /** Places everything for a `w` x `h` screen (the track, the box and the texts; the moving parts are drawn by draw). */
   layout(w: number, h: number): void {
     const L = isLandscape(w, h) ? rhythmSideways(w, h) : rhythmUpright(w, h);
     this.L = L;
+    this.figure?.position.set(L.figureX, L.figureY);
     this.bg.clear().rect(0, 0, w, h).fill({ color: 0x000000, alpha: 0.35 });
     retroBox(this.bg, L.box.x, L.box.y, L.box.w, L.box.h, C.red, C.yellow, 0.6);
     const cx = Math.round(w / 2);
@@ -99,8 +116,8 @@ export class RhythmView extends Container {
     const y = L.hitY;
     const x = L.hitX;
     if (L.dy) {
-      // Upright: the hit line across the box, the rails up the track.
-      g.rect(L.box.x + 4, y - 1, L.box.w - 8, 2).fill(hex(C.yellow));
+      // Upright: the hit line across the box from right of Zampanò, the rails up the track.
+      g.rect(L.lineX0, y - 1, L.box.x + L.box.w - 4 - L.lineX0, 2).fill(hex(C.yellow));
       const far = y - L.track - 4;
       for (const rx of [x - RHYTHM_RAIL, x + RHYTHM_RAIL]) g.rect(rx, far, 1, Math.max(0, y - RHYTHM_FRAME_HALF - 2 - far)).fill({ color: hex(C.yellow), alpha: 0.3 });
     } else {
@@ -130,6 +147,8 @@ export class RhythmView extends Container {
       this.score.setStyle({ color: won ? C.green : C.yellow });
     }
     this.status.setText(f.status);
+    this.title.visible = rhythmTitleClear(L, f.noticesBottom);
+    this.figure?.draw(f.time, f.hitAt[f.hitAt.length - 1] ?? -Infinity, f.hits);
     this.drawBanners(f);
   }
 

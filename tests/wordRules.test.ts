@@ -3,8 +3,10 @@ import {
   letterButtons,
   letterDefault,
   letterOutcome,
+  letterOwned,
   letterPick,
   letterText,
+  letterTone,
   newLetter,
   slotId,
   slotOf,
@@ -75,6 +77,31 @@ describe("5.4 the letter's rules", () => {
     expect(letterOutcome([1, 0], debt)).toBe('necessity');
     expect(letterOutcome([0, 3], debt)).toBe('necessity');
   });
+
+  it('reads the whole letter: honest when every word owns what was done, excusing when none does, else mixed', () => {
+    // The table's shape: the deed and its cause own it by one word each, the penance by two.
+    const OWNS: LetterSlot[] = [
+      { before: '', options: ['A', 'B', 'C', 'D'], owns: [1] },
+      { before: '', options: ['A', 'B', 'C', 'D'], owns: [1] },
+      { before: '', options: ['A', 'B', 'C', 'D'], owns: [0, 1] },
+    ];
+    expect(letterOwned(OWNS, [1, 1, 0])).toBe(3);
+    expect(letterOwned(OWNS, [1, 0, 0])).toBe(2);
+    expect(letterOwned(OWNS, [0, 0, 0])).toBe(1);
+    expect(letterOwned(OWNS, [0, 0, 3])).toBe(0);
+    expect(letterTone(OWNS, [1, 1, 0])).toBe('honest');
+    expect(letterTone(OWNS, [1, 1, 1])).toBe('honest');
+    expect(letterTone(OWNS, [0, 0, 3])).toBe('excusing');
+    expect(letterTone(OWNS, [2, 3, 2])).toBe('excusing');
+    expect(letterTone(OWNS, [0, 0, 0])).toBe('mixed');
+    expect(letterTone(OWNS, [0, 1, 3])).toBe('mixed');
+    // A slot without `owns` never owns: the test table above has none.
+    expect(letterOwned(SLOTS, [1, 1])).toBe(0);
+    expect(letterTone(SLOTS, [1, 1])).toBe('excusing');
+    // `named` stays the second word's alone: this letter names the debt and is mixed.
+    expect(letterOutcome([0, 1, 3], { slot: 1, word: 1 })).toBe('named');
+    expect(letterTone(OWNS, [0, 1, 3])).toBe('mixed');
+  });
 });
 
 describe("6.2 the rumour's rules", () => {
@@ -123,5 +150,39 @@ describe("6.2 the rumour's rules", () => {
     expect(s.placed).toEqual([0, 1, 2]);
     expect(rumourDone(s)).toBe(true);
     expect(rumourWaiting(s)).toEqual([]);
+  });
+
+  it('counts a piece picked out of turn once while the same piece is next; none for a piece not arrived or already placed', () => {
+    const s = newRumour(3, seq(0)); // they arrive 1, 2, 0
+    expect(s).toMatchObject({ mistakes: 0, tried: [] });
+    rumourTick(s, 0, 1);
+    // Piece 0 has not arrived: refused, no slip.
+    expect(rumourPlace(s, 0)).toBe(false);
+    expect(s.mistakes).toBe(0);
+    rumourTick(s, 1, 1);
+    rumourTick(s, 1, 1);
+    expect(rumourWaiting(s)).toEqual([1, 2, 0]);
+    // Piece 1 came later: a slip; again (a double tap, the blinking piece tapped again): no more.
+    expect(rumourPlace(s, 1)).toBe(false);
+    expect(s.mistakes).toBe(1);
+    expect(rumourPlace(s, 1)).toBe(false);
+    expect(s.mistakes).toBe(1);
+    // Another piece that came later: a second slip.
+    expect(rumourPlace(s, 2)).toBe(false);
+    expect(s.mistakes).toBe(2);
+    expect(s.tried).toEqual([1, 2]);
+    // The right piece: placed, and the slips counted for it are forgotten (not the count).
+    expect(rumourPlace(s, 0)).toBe(true);
+    expect(s.tried).toEqual([]);
+    expect(s.mistakes).toBe(2);
+    // 1 is next now: 2 out of turn again is a new slip; 0, placed already, is none.
+    expect(rumourPlace(s, 2)).toBe(false);
+    expect(s.mistakes).toBe(3);
+    expect(rumourPlace(s, 0)).toBe(false);
+    expect(s.mistakes).toBe(3);
+    expect(rumourPlace(s, 1)).toBe(true);
+    expect(rumourPlace(s, 2)).toBe(true);
+    expect(rumourDone(s)).toBe(true);
+    expect(s.mistakes).toBe(3);
   });
 });

@@ -1352,9 +1352,10 @@ const SCENARIOS = {
   },
 
   /**
-   * The mini-games, each reached by skipping its scene's steps: 4.1 the parade, 4.2 the boat,
+   * The mini-games, each reached by skipping its scene's steps: 4.1 the parade (and lost: TRY AGAIN
+   * and GO ON under its banner, parade-retry), 4.2 the boat (and a rough crossing's end, boat-rough),
    * 4.3 the rowing, 5.2 the ladders, 5.4 the letter (and the answer from Rome), 6.2 the rumour (and
-   * its whole offer), 7.1 and 7.7 the tug, 7.7 the flying bridge (swinging, bitten, then held while
+   * its whole offer after one slip, rumour-won; after two, rumour-rough), 7.1 and 7.7 the tug, 7.7 the flying bridge (swinging, bitten, then held while
    * the men go over). mg-<name>.png. The beat games are caught on their fourth beat, the first three
    * struck from the keyboard on the game's own clock (its `time`, from beat 0).
    */
@@ -1394,6 +1395,37 @@ const SCENARIOS = {
       }
       await wait(150);
       await shot(page, name);
+      await page.close();
+    }
+    // 4.1 lost (nothing pressed): its banner, then TRY AGAIN and GO ON under it, the highlight shown.
+    {
+      const page = await openMini('4.1');
+      try {
+        await page.waitForFunction(() => window.__sv.top().current?.choice?.live, null, { timeout: 25000 });
+        await page.keyboard.press('ArrowDown');
+      } catch {
+        console.log('[minigames] 4.1: the parade never offered TRY AGAIN');
+      }
+      await wait(150);
+      await shot(page, 'parade-retry');
+      await page.close();
+    }
+    // 4.2 mashed until the skiff swamps, then rowed alongside: the rough end's yellow banner.
+    {
+      const page = await openMini('4.2');
+      for (let k = 0; k < 12; k++) {
+        await page.keyboard.press('Space');
+        await wait(100);
+      }
+      await wait(1300);
+      const rough = () => page.evaluate(() => window.__sv.top().debugState?.().metrics.minis.includes('BoatGame:won(rough)') ?? false);
+      for (let k = 0; k < 25 && !(await rough()); k++) {
+        await page.keyboard.press('Space');
+        await wait(520);
+      }
+      if (!(await rough())) console.log('[minigames] 4.2: no rough crossing');
+      await wait(300);
+      await shot(page, 'boat-rough');
       await page.close();
     }
     {
@@ -1448,13 +1480,27 @@ const SCENARIOS = {
       await wait(300);
       await shot(page, 'rumour');
       console.log('rumour', JSON.stringify(await page.evaluate(() => window.__sv.top().current.game.placed)));
-      // The rest in order: the whole offer held on the board under its line (STORY.MINI.OUTRO s).
+      // The rest in order: the whole offer held on the board (STORY.MINI.OUTRO s), its line over the
+      // heading's place: one slip, still clean (THE WHOLE OFFER, a green plate).
       for (const id of ['2', '3', '4', '5']) {
         const b = (await buttons(page)).find((q) => q.id === id);
         if (b) await tapGame(page, b.x + b.w / 2, b.y + b.h / 2);
         await wait(250);
       }
       await shot(page, 'rumour-won');
+      await page.close();
+    }
+    {
+      // Two slips (two pieces out of turn), then all six in order: a rough end, IN ORDER, AT LAST on
+      // a yellow plate in the same place.
+      const page = await openMini('6.2');
+      await wait(7800);
+      for (const id of ['4', '5', '0', '1', '2', '3', '4', '5']) {
+        const b = (await buttons(page)).find((q) => q.id === id);
+        if (b) await tapGame(page, b.x + b.w / 2, b.y + b.h / 2);
+        await wait(250);
+      }
+      await shot(page, 'rumour-rough');
       await page.close();
     }
     // 7.7's tug comes after the flying bridge, its second mini-game.

@@ -167,6 +167,11 @@ export class Input implements KeySink, PointerHost {
     return t;
   }
 
+  /** The queued presses, left in the queue (a lost game's TRY AGAIN / GO ON: a finger went down since they showed). */
+  peekPresses(): readonly Tap[] {
+    return this.presses;
+  }
+
   /**
    * Returns and clears the presses: where fingers went down, at the step they went down (the
    * action mini-games: a beat, a stroke, a pull, a drop is played on the press, like a game

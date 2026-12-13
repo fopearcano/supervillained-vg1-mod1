@@ -32,14 +32,33 @@ export function bannerTextWidth(w: number): number {
   return w - MARGIN * 2 - PAD * 2;
 }
 
+/** The gap between the banner's line and its sub-lines (px). */
+const SUB_GAP = 3;
+
+/** How the game ended: won (a green frame), won roughly (yellow: a smaller reward) or lost (orange). */
+export type BannerTone = 'won' | 'rough' | 'lost';
+
+/** The size of the banner's text: its line, and under it SUB_GAP apart its sub-lines if any (pure). */
+export function bannerBlock(line: { w: number; h: number }, sub: { w: number; h: number } | null): { w: number; h: number } {
+  return { w: Math.max(line.w, sub?.w ?? 0), h: line.h + (sub ? SUB_GAP + sub.h : 0) };
+}
+
 /**
- * The end of a mini-game held on its board (story/minigames/miniGame.ts, MiniGameStep): one line
- * on a plate, bordered green when it was won and orange when it was lost.
+ * The end of a mini-game held on its board (story/minigames/miniGame.ts, MiniGameStep): its line
+ * on a plate, bordered green when it was won, yellow when it was won roughly (with what went wrong
+ * and A SMALLER REWARD under the line, in yellow, unless the game words its rough end itself) and
+ * orange when it was lost.
  */
 export class ResultBanner extends Container {
   private readonly plate = new Graphics();
   private readonly line: PixelText;
-  private won = true;
+  private readonly sub: PixelText;
+  /** How it ended (the frame's colour). */
+  tone: BannerTone = 'won';
+  /** The lines under the main one ('': none). */
+  subText = '';
+  /** The plate as last laid out (the retry buttons stand under it; the tests read it). */
+  rect: Rect = { x: 0, y: 0, w: 0, h: 0 };
   private shownW = -1;
   /** Where the game wants the plate's top for a banner `bh` tall (null: the board's middle), asked at every layout. */
   private place: (bh: number) => number | null = () => null;
@@ -47,13 +66,17 @@ export class ResultBanner extends Container {
   constructor() {
     super();
     this.line = new PixelText('', { color: C.white, shadow: '#000000', align: 'center' }).setOrigin(0.5);
-    this.addChild(this.plate, this.line);
+    this.sub = new PixelText('', { color: C.yellow, shadow: '#000000', align: 'center' }).setOrigin(0.5);
+    this.addChild(this.plate, this.line, this.sub);
   }
 
-  show(text: string, won: boolean, w: number, h: number, place?: (bh: number) => number | null): void {
-    this.won = won;
+  show(text: string, tone: BannerTone, w: number, h: number, place?: (bh: number) => number | null, sub = ''): void {
+    this.tone = tone;
+    this.subText = sub;
     if (place) this.place = place;
     this.line.setText(text);
+    this.sub.setText(sub);
+    this.sub.visible = sub !== '';
     this.shownW = -1;
     this.layout(w, h);
   }
@@ -62,11 +85,17 @@ export class ResultBanner extends Container {
     if (w !== this.shownW) {
       this.shownW = w;
       this.line.setStyle({ maxWidth: bannerTextWidth(w) });
+      this.sub.setStyle({ maxWidth: bannerTextWidth(w) });
     }
-    const r = bannerRect(w, h, this.line.textWidth, this.line.textHeight, this.place(bannerHeight(this.line.textHeight)));
+    const line = { w: this.line.textWidth, h: this.line.textHeight };
+    const block = bannerBlock(line, this.subText ? { w: this.sub.textWidth, h: this.sub.textHeight } : null);
+    const r = bannerRect(w, h, block.w, block.h, this.place(bannerHeight(block.h)));
+    this.rect = r;
     this.plate.clear();
     this.plate.rect(r.x, r.y, r.w, r.h).fill({ color: 0x000000, alpha: 0.82 });
-    frameRect(this.plate, r.x, r.y, r.w, r.h, hex(this.won ? C.green : C.orange));
-    this.line.position.set(Math.round(r.x + r.w / 2), Math.round(r.y + r.h / 2));
+    frameRect(this.plate, r.x, r.y, r.w, r.h, hex(this.tone === 'won' ? C.green : this.tone === 'rough' ? C.yellow : C.orange));
+    const cx = Math.round(r.x + r.w / 2);
+    this.line.position.set(cx, Math.round(r.y + PAD + line.h / 2));
+    if (this.subText) this.sub.position.set(cx, Math.round(r.y + PAD + line.h + SUB_GAP + this.sub.textHeight / 2));
   }
 }

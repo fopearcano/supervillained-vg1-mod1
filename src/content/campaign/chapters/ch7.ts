@@ -801,7 +801,7 @@ export const CH7: ChapterDef = {
           card('MONDAY, 12 APRIL 1204', 'THE SHIPS GO IN AGAIN SIDE BY SIDE, THEIR BRIDGES MENDED. ONLY FOUR OR FIVE OF THEM CAN REACH THE TOWERS, SO HIGH ARE THEY.', { color: C.yellow, seconds: 2.8 }),
           say('emperor', '(ON HIS HILLOCK, UNDER HIS SCARLET TENTS, HIS TRUMPETS SOUNDING) GO THITHER! COME HITHER! AND YOU, LITTLE DOG, AT THE ROPES: SIT.'),
           card("THE BISHOP OF SOISSONS' SHIP", 'ZAMPANO AT THE ROPES OF HER FLYING BRIDGE. THE SEA, WHICH IS NEVER QUIET, BEARS HER ON TOWARD A TOWER.', { color: C.cyan, seconds: 2.6 }),
-          mini(() => new BridgeGame(), { won: { supervillained: 3 } }),
+          mini(() => new BridgeGame(), { won: { supervillained: 3 }, rough: { supervillained: 2 } }),
           card('THE TOWER IS TAKEN', 'WHEN THE SEA BEARS THE SHIP BACK, THE TOWER QUAKES SO THAT THEY CUT HER ADRIFT. THE GREEKS FORSAKE THE WHOLE TOWER.', { color: C.cyan, seconds: 2.8 }),
           card('BELOW THE WALL', "PIERRE COMES DOWN TO THE STRIP OF GROUND BETWEEN THE SEA AND THE WALL. HIS MEN HACK A HOLE IN A WALLED-UP GATE. ON THE OTHER SIDE, A CROWD. NOBODY DARES GO IN.", { color: C.yellow, seconds: 2.8 }),
           say('confusione', 'I DARE. ON HANDS AND FEET.'),

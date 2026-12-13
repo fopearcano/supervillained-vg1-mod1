@@ -43,7 +43,7 @@
       "sentiment": 44,
       "supervillained": 100,
       "grace": 99,
-      "standing": 33
+      "standing": 31
     },
     "flags": {
       "pawOffered": true,
@@ -59,7 +59,8 @@
       "dissent": true,
       "clothRoute": true,
       "zaraOwe": "pope",
-      "letter": "necessity",
+      "letter": "named",
+      "letterTone": "honest",
       "comradeship": true,
       "corfu": "stay",
       "vanguard": true,
@@ -171,17 +172,17 @@
       ]
     },
     "belly": {
-      "treats": 750,
+      "treats": 753,
       "poops": 26,
       "shooed": 13,
-      "digestion": 25
+      "digestion": 35.5
     },
     "abilities": [
       "sermon",
       "knight"
     ],
     "coins": 7,
-    "playTime": 2087.099999998964,
+    "playTime": 2108.1999999992327,
     "savedAt": 1767268800000,
     "notice": null
   }

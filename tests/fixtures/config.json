@@ -2,6 +2,7 @@
  "DISPLAY": {
   "TARGET_WIDTH": 216,
   "MIN_WIDTH": 192,
+  "SIDEWAYS_MIN_HEIGHT": 198,
   "MAX_WIDTH": 270,
   "MAX_ASPECT": 0.62,
   "MIN_ASPECT": 0.42
@@ -651,7 +652,8 @@
   },
   "MINI": {
    "OUTRO": 1.5,
-   "HUSH_HOLD": 0.4
+   "HUSH_HOLD": 0.4,
+   "RETRY_DELAY": 1.7
   },
   "RHYTHM": {
    "WINDOW": 0.18,
@@ -666,6 +668,10 @@
    "BANNER": {
     "LIFE": 1,
     "FALL": 20
+   },
+   "CLICK": {
+    "COUNT_IN": 0.5,
+    "BEAT": 0.3
    }
   },
   "PARADE": {
@@ -681,9 +687,10 @@
   "LADDERS": {
    "FIRST_SPAWN": 1,
    "SPAWN": 1.2,
+   "SPAWN_TOP": 0.6,
    "SPAWN_LO": 0.7,
    "SPAWN_SPAN": 0.6,
-   "CLIMB_GAP": 0.12,
+   "CLIMB_GAP": 0.19,
    "WARN": 0.6,
    "FALL_FROM": 10,
    "CLEAR": 1,
@@ -692,7 +699,8 @@
    "HIT_REACH": 0.55,
    "HIT_TIME": 0.8,
    "SLIDE_TIME": 0.35,
-   "SLIDE_RUNGS": 4
+   "SLIDE_RUNGS": 4,
+   "CLEAN": 1
   },
   "BRIDGE": {
    "OPENINGS": [
@@ -707,6 +715,10 @@
    "BITE_X": 0.17,
    "RECOIL": 0.7,
    "AXE_RECOIL": 1.3,
+   "MASH_STEP": 0.6,
+   "MASH_MAX": 2.4,
+   "MASH_GAP": 0.5,
+   "CLEAN": 1,
    "AXE_EVERY": 2.2,
    "AXE_FIRST": 1.5,
    "ROLL": 0.5,
@@ -822,7 +834,8 @@
    "SPLASH": 0.3,
    "DRAIN": 0.12,
    "SWAMP_LOSS": 0.5,
-   "SWAMP_TIME": 1.2
+   "SWAMP_TIME": 1.2,
+   "CLEAN": 0
   },
   "CHARGE": {
    "MOUNT": 0.5,
@@ -881,7 +894,8 @@
   "HEAR_EVERY": 1.6,
   "RUMOUR": {
    "ARRIVE_EVERY": 1.2,
-   "MISTAKE": 1.2
+   "MISTAKE": 1.2,
+   "CLEAN": 1
   },
   "SENTIMENT_FADE": 2,
   "SUPERVILLAINED": {
@@ -992,6 +1006,8 @@
    "TUG_TAPS": 8,
    "RHYTHM_SIGMA": 0.025,
    "RHYTHM_SIGMA_UNSKILLED": 0.12,
+   "MINI_RETRIES": 1,
+   "RETRY_READ": 0.5,
    "BOAT_PACE": 1.05,
    "BOAT_PACE_SKILL": 0.4,
    "BOAT_EAGER": 0.08,
@@ -1172,7 +1188,8 @@
     "FOE_WINDUP": 1.45,
     "FOE_SPEED": 0.85,
     "FORGIVE_KNOCKDOWN": true,
-    "RHYTHM_WINDOW": 1.36,
+    "RHYTHM_WINDOW": 1.25,
+    "RHYTHM_TEMPO": 0.85,
     "LADDERS_SPAWN": 1.3,
     "BRIDGE_WINDOW": 1.35,
     "BOAT_SPLASH": 0.6,
@@ -1184,6 +1201,7 @@
     "FOE_SPEED": 1,
     "FORGIVE_KNOCKDOWN": false,
     "RHYTHM_WINDOW": 1,
+    "RHYTHM_TEMPO": 1,
     "LADDERS_SPAWN": 1,
     "BRIDGE_WINDOW": 1,
     "BOAT_SPLASH": 1,
@@ -1195,6 +1213,7 @@
     "FOE_SPEED": 1.15,
     "FORGIVE_KNOCKDOWN": false,
     "RHYTHM_WINDOW": 0.7,
+    "RHYTHM_TEMPO": 1,
     "LADDERS_SPAWN": 0.8,
     "BRIDGE_WINDOW": 0.75,
     "BOAT_SPLASH": 1.5,

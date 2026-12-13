@@ -1,12 +1,13 @@
-import { STORY } from '../../config';
+import { DIFFICULTY, STORY } from '../../config';
+import { isLandscape } from '../../core/app/display';
 
 /**
  * The mini-games laid out sideways (OPTIONS > LANDSCAPE: a view wider than tall, about 430 x 200,
  * 341 x 211 on a 4:3 tablet, up to about 523 x 235): pure geometry, read by the views in
  * ui/minigames and the games in story/minigames (tests/minigamesSideways.test.ts). Most upright
  * layouts stay in their views; the beat games' (rhythmUpright), the ladders' and the boat's are
- * here beside their sideways ones, whose parts they share, and the word games' are in
- * wordsLayout.ts.
+ * here beside their sideways ones, whose parts they share, as is a lost beat game's TRY AGAIN /
+ * GO ON (retryLayout, tests/minigameFrame.test.ts); the word games' are in wordsLayout.ts.
  */
 
 /**
@@ -50,6 +51,11 @@ export interface RhythmLayout {
   tearBand: number;
   /** The line a banner's foot never goes below, above the box upright and above the track sideways. */
   tearFloor: number;
+  /** Zampanò on the board (ui/minigames/beatFigure.ts): his foot, at the box's left (RHYTHM_FIGURE his extent around it). */
+  figureX: number;
+  figureY: number;
+  /** Upright, where the hit line starts: right of the figure, so he never stands on it. */
+  lineX0: number;
 }
 
 /** Half the widest cue word (RAISE: 5 letters of the 8-px font), and half the hit frame with its pulse. */
@@ -61,6 +67,28 @@ export const RHYTHM_RAIL = 24;
 export const RHYTHM_BANNER = { W: 12, H: 26 } as const;
 /** Sideways, the banners keep this far either side of the middle, clear of the title and the score (16 letters). */
 const RHYTHM_TEXT_HALF = 68;
+/**
+ * Zampanò on a beat game's board (ui/minigames/beatFigure.ts), around his foot: px to his left,
+ * above it, to his right (the rowing's oar, its tip and its splash) and below it (the plank and the
+ * sea under the oar, rows y to y + DIP - 1). Measured on the 40-px sheets of the three dogs who can
+ * be played in armour (zampanoKnight, sbrimbrulonKnight, bagnaskizEmperor: -15 to +16, top -31).
+ */
+export const RHYTHM_FIGURE = { LEFT: 16, UP: 31, REACH: 33, DIP: 5 } as const;
+/** The farthest a cue goes past the hit frame unjudged (px): the widest window (SQUIRE's) at CUE_SPEED. */
+export const RHYTHM_PAST = Math.ceil(
+  STORY.RHYTHM.WINDOW * Math.max(...Object.values(DIFFICULTY.LEVELS).map((l) => l.RHYTHM_WINDOW)) * STORY.RHYTHM.CUE_SPEED,
+);
+
+/**
+ * The board's title shows: upright, while no notice (StoryScene.noticesBottom, the bottom of those
+ * showing; 0 with none, and always sideways, where the notices keep beside the meters) reaches past
+ * its top. The notices start at UPRIGHT_NOTICE_TOP (84) or lower, so any that reaches past the
+ * title's top lies over it (a short screen puts the title at 74): the title steps aside until it
+ * goes, and nothing moves.
+ */
+export function rhythmTitleClear(L: RhythmLayout, noticesBottom: number): boolean {
+  return noticesBottom <= 0 || noticesBottom <= L.titleY + 2;
+}
 
 /**
  * Upright (the upright twin of rhythmSideways, below; the other games' upright layouts stay in
@@ -77,6 +105,8 @@ export function rhythmUpright(w: number, h: number): RhythmLayout {
   const titleY = Math.max(74, hitY - STORY.RHYTHM.TRACK - 16);
   const top = titleY + 8 + 4 + 4;
   const B = RHYTHM_BANNER;
+  // Zampanò at the box's left, his foot just under the hit line (his head under the box's top).
+  const figureX = box.x + 4 + RHYTHM_FIGURE.LEFT;
   return {
     box,
     titleY,
@@ -96,12 +126,16 @@ export function rhythmUpright(w: number, h: number): RhythmLayout {
     tearTop: top,
     tearBand: Math.max(0, box.y - 2 - B.H - top),
     tearFloor: box.y - 2,
+    figureX,
+    figureY: hitY + 15,
+    lineX0: figureX + RHYTHM_FIGURE.REACH + 2,
   };
 }
 
 /**
  * Sideways: one box under the HUD, the title and the score at its top, the track across it with
- * the hit frame on its left (track and frame centred in the box), the status under the track and
+ * the hit frame on its left (track and frame centred in the box, but never so far left that a cue
+ * gone past the frame unjudged reaches Zampanò, at the box's left), the status under the track and
  * the hint at the bottom.
  */
 export function rhythmSideways(w: number, h: number): RhythmLayout {
@@ -109,8 +143,12 @@ export function rhythmSideways(w: number, h: number): RhythmLayout {
   const box = { x: 6, y: top, w: w - 12, h: h - top - 6 };
   const hitY = Math.round(top + (h - top) * 0.45);
   const inner = box.w - 16;
-  const track = Math.max(0, Math.min(STORY.RHYTHM.TRACK, inner - RHYTHM_FRAME_HALF - RHYTHM_CUE_HALF));
-  const hitX = Math.round(box.x + 8 + RHYTHM_FRAME_HALF + (inner - (RHYTHM_FRAME_HALF + track + RHYTHM_CUE_HALF)) / 2);
+  const fit = Math.max(0, Math.min(STORY.RHYTHM.TRACK, inner - RHYTHM_FRAME_HALF - RHYTHM_CUE_HALF));
+  const centred = Math.round(box.x + 8 + RHYTHM_FRAME_HALF + (inner - (RHYTHM_FRAME_HALF + fit + RHYTHM_CUE_HALF)) / 2);
+  const figureX = box.x + 8 + RHYTHM_FIGURE.LEFT;
+  const clear = figureX + RHYTHM_FIGURE.REACH + 2 + RHYTHM_PAST + RHYTHM_CUE_HALF;
+  const hitX = Math.max(centred, clear);
+  const track = Math.max(0, Math.min(fit, box.x + box.w - 8 - RHYTHM_CUE_HALF - hitX));
   const cx = Math.round(w / 2);
   const B = RHYTHM_BANNER;
   // Above the hit frame's bar (18 px over the track).
@@ -134,6 +172,9 @@ export function rhythmSideways(w: number, h: number): RhythmLayout {
     tearTop: top + 4,
     tearBand: Math.max(0, floor - B.H - (top + 4)),
     tearFloor: floor,
+    figureX,
+    figureY: hitY + 14,
+    lineX0: figureX + RHYTHM_FIGURE.REACH + 2,
   };
 }
 
@@ -151,8 +192,12 @@ export const LADDER_WARN_H = 3;
  * edge, then the wall.
  */
 const LADDER_WARN_STRIP = 8;
-/** Upright, rungs climbed before the wall starts to scroll at most (on a shorter screen fewer, so he stays in its lower half). */
-const LADDER_KEEP = 6;
+/**
+ * The most rungs of wall the ladders' board shows over him (FALL_FROM - CLEAR = 9): a stone, which
+ * starts FALL_FROM over him (systems/story/ladders.ts), is always at least CLEAR over the band's
+ * foot, so its warning takes as long on every screen and rung.
+ */
+export const LADDER_ROOM = STORY.LADDERS.FALL_FROM - STORY.LADDERS.CLEAR;
 
 /** Screen x of ladder `lane` (0..2, left to right). */
 export function ladderX(w: number, lane: number): number {
@@ -160,18 +205,16 @@ export function ladderX(w: number, lane: number): number {
 }
 
 /**
- * The siege ladders (5.2), upright or sideways: where rung 0 is before the wall scrolls, the rungs'
- * spacing, how many rungs he climbs before it scrolls, the band the wall comes down from under (the
+ * The siege ladders (5.2), upright or sideways: where he stands (the wall scrolls from the first
+ * rung, so he stays there), the rungs' spacing, the band the wall comes down from under (the
  * parapet and the stones show under the HUD only, never behind the title, the objective or the
- * meters), the strip in its foot where the warnings of what is about to fall blink, and the bar at
- * the bottom.
+ * meters; at most LADDER_ROOM rungs over him), the strip in its foot where the warnings of what is
+ * about to fall blink, and the bar at the bottom.
  */
 export interface LaddersLayout {
-  /** Screen y of rung 0 before any scroll. */
+  /** Screen y of his rung, the whole climb (rung 0 at the start). */
   base: number;
   step: number;
-  /** Rungs climbed before the wall starts to scroll. */
-  keep: number;
   /** The band's foot: above it the HUD and the warnings' strip over a plain band, no wall. */
   cover: number;
   /** Where the warning of something about to fall shows (LADDER_WARN_H high): in the band's foot, under the HUD and the notices, above the wall. */
@@ -181,16 +224,17 @@ export interface LaddersLayout {
 }
 
 /**
- * Upright: Zampanò climbs from near the bottom and the wall scrolls once he is LADDER_KEEP rungs up
- * (fewer on a short screen), so he climbs in the lower half; the band comes down to just under the
- * HUD's lowest line (`hudBottom`: StoryHud.bottom), which the game passes.
+ * Upright: the band comes down to just under the HUD's lowest line (`hudBottom`: StoryHud.bottom,
+ * which the game passes) and Zampanò stands near the bottom, at most LADDER_ROOM rungs (198 px)
+ * under the band's foot: on a tall phone in its upper middle, with the climbed ladder below him and,
+ * at the start, the ground at the wall's foot. The wall scrolls from the first rung.
  */
 export function laddersUpright(w: number, h: number, hudBottom: number): LaddersLayout {
+  const cover = Math.round(hudBottom) + LADDER_WARN_STRIP;
   return {
-    base: h - 70,
+    base: Math.min(h - 70, cover + LADDER_ROOM * LADDER_STEP),
     step: LADDER_STEP,
-    keep: Math.min(LADDER_KEEP, Math.max(0, Math.round((h / 2 - 70) / LADDER_STEP))),
-    cover: Math.round(hudBottom) + LADDER_WARN_STRIP,
+    cover,
     warnY: Math.round(hudBottom) + 2,
     bar: { x: 4, y: h - 32, w: w - 8, h: 22 },
   };
@@ -212,11 +256,12 @@ export function laddersSideways(w: number, h: number): LaddersSideways {
   const bar = { x: 4, y: h - 30, w: w - 8, h: 22 };
   const a = Math.round(w * LADDER_SIDE);
   const b = Math.round(w * (1 - LADDER_SIDE));
+  const cover = SIDEWAYS_TOP + LADDER_WARN_STRIP;
   return {
-    base: h - 46,
+    // (LADDER_ROOM binds only on a view over 304 px tall.)
+    base: Math.min(h - 46, cover + LADDER_ROOM * LADDER_STEP),
     step: LADDER_STEP,
-    keep: 0,
-    cover: SIDEWAYS_TOP + LADDER_WARN_STRIP,
+    cover,
     warnY: SIDEWAYS_TOP + 2,
     bar,
     zones: [
@@ -227,9 +272,9 @@ export function laddersSideways(w: number, h: number): LaddersSideways {
   };
 }
 
-/** How far the wall has scrolled (px) while he is at height `height` (rungs). */
+/** How far the wall has scrolled (px) while he is at height `height` (rungs): from the first rung. */
 export function laddersScroll(L: LaddersLayout, height: number): number {
-  return Math.max(0, height - L.keep) * L.step;
+  return height * L.step;
 }
 
 /** Screen y of height `r` (rungs: a rung, a stone), while he is at height `height`. */
@@ -237,7 +282,7 @@ export function laddersRungY(L: LaddersLayout, height: number, r: number): numbe
   return L.base - r * L.step + laddersScroll(L, height);
 }
 
-/** The highest height (rungs) the board shows while he is at `height`: the band's foot. */
+/** The highest height (rungs) the board shows while he is at `height`: the band's foot, at most `height + LADDER_ROOM`. */
 export function laddersViewTop(L: LaddersLayout, height: number): number {
   return (L.base + laddersScroll(L, height) - L.cover) / L.step;
 }
@@ -319,6 +364,14 @@ export function bridgeSideways(w: number, h: number): BridgeLayout {
 
 /** The skiff's length (px): public/minigame-art/golden-horn-skiff.png, or the one drawn in its place. */
 export const SKIFF_W = 104;
+/** The horses' door in the transport's hull: its left edge this far in from the hull's end, and its width (px). */
+export const BOAT_DOOR = { X: 20, W: 22 } as const;
+/** The rope the skiff ties up to, this far in from the hull's end (px). */
+export const BOAT_ROPE_X = 12;
+/** The transport at most this wide on screen (px), upright as sideways. */
+const BOAT_HULL_MAX = 64;
+/** Upright: the skiff's run from its start to the rope, at least (px). */
+const BOAT_RUN_MIN = 56;
 
 /**
  * The boat's scene (4.2), upright or sideways: the sea's top line; the horse transport's hull from
@@ -333,15 +386,18 @@ export interface BoatScene {
   toX: number;
 }
 
-function boatScene(w: number, seaY: number, hullTop: number, hullGap: number): BoatScene {
+/** `moor`: where the skiff's bow stops alongside, from the hull's end (negative: short of it). */
+function boatScene(w: number, seaY: number, hullTop: number, hullGap: number, moor = -2): BoatScene {
   const hullX = w - hullGap;
   // He rows in the stern, 22 px from its end: at the start the stern is just off the left edge.
-  return { seaY, hullX, hullTop, fromX: SKIFF_W - 8, toX: hullX - 2 };
+  return { seaY, hullX, hullTop, fromX: SKIFF_W - 8, toX: hullX + moor };
 }
 
 /**
  * The boat upright: the scene across the middle (the HUD over its sky), then under the sea's top
- * line the caption and the two bars, each named over it (the distance, the water in the boat).
+ * line the caption and the two bars, each named over it (the distance, the water in the boat). The
+ * transport's end on the right, its door whole with hull past it; the skiff's bow ties up at its
+ * rope (over the hull's end, which is drawn behind it).
  */
 export interface BoatUpright {
   scene: BoatScene;
@@ -353,8 +409,10 @@ export interface BoatUpright {
 
 export function boatUpright(w: number, h: number): BoatUpright {
   const seaY = Math.round(h * 0.5);
+  // 52 px of transport at 192 wide, 64 from 204 up: the skiff still runs BOAT_RUN_MIN to the rope.
+  const hullGap = Math.min(BOAT_HULL_MAX, w - (SKIFF_W - 8) - BOAT_RUN_MIN + BOAT_ROPE_X);
   return {
-    scene: boatScene(w, seaY, seaY - 64, 30),
+    scene: boatScene(w, seaY, seaY - 64, hullGap, BOAT_ROPE_X),
     captionY: seaY + 30,
     labelUp: 11,
     bars: [
@@ -384,7 +442,7 @@ export function boatSideways(w: number, h: number): BoatSideways {
   return {
     // The transport's hull 64 px in from the right, 60 on a 16:10 tablet (320 px): the skiff still
     // crosses more than half the screen to it.
-    scene: boatScene(w, seaY, Math.max(SIDEWAYS_TOP + 8, seaY - 64), Math.min(64, w - 260)),
+    scene: boatScene(w, seaY, Math.max(SIDEWAYS_TOP + 8, seaY - 64), Math.min(BOAT_HULL_MAX, w - 260)),
     panel,
     captionY: panel.y + 9,
     labelY: panel.y + 18,
@@ -454,7 +512,8 @@ export function letterSideways(w: number, h: number): LetterSideways {
 
 /**
  * The rumour sideways: the heading, the paper across the screen (as tall as the pieces placed on
- * it) and, under it, the pieces still to place in two columns.
+ * it) and, under it, the pieces still to place in two columns. The paper starts 14 px under the
+ * HUD's band: the end's banner, in the heading's place (52 to 72), keeps 2 px off the notes (74).
  */
 export interface RumourSideways {
   headY: number;
@@ -467,7 +526,41 @@ export interface RumourSideways {
 }
 
 export function rumourSideways(w: number, _h: number): RumourSideways {
-  return { headY: SIDEWAYS_TOP, paperTop: SIDEWAYS_TOP + 12, pad: 8, gap: 4, cols: columns(8, w - 16, 2, 6) };
+  return { headY: SIDEWAYS_TOP, paperTop: SIDEWAYS_TOP + 14, pad: 8, gap: 4, cols: columns(8, w - 16, 2, 6) };
+}
+
+/**
+ * A lost beat game's TRY AGAIN and GO ON (story/minigames/retryChoice.ts, ui/minigames/retryView.ts):
+ * GAP under the end's banner (or above it, where the screen has no room under it), W wide at most
+ * and SIDE clear of the screen's sides, H tall (a one-line label: ButtonList.add's least), EDGE
+ * clear of the screen's foot.
+ */
+export const RETRY = { GAP: 6, W: 112, H: 16, EDGE: 4, SIDE: 12 } as const;
+
+/**
+ * Where the two buttons stand, TRY AGAIN first, for a `banner` (the end's plate, as laid out):
+ * upright one over the other, sideways side by side (never under the HUD's band).
+ */
+export function retryLayout(w: number, h: number, banner: Rect): [Rect, Rect] {
+  const R = RETRY;
+  if (isLandscape(w, h)) {
+    const bw = Math.min(R.W, Math.floor((w - 2 * R.SIDE - R.GAP) / 2));
+    const x0 = Math.round((w - (2 * bw + R.GAP)) / 2);
+    let y = banner.y + banner.h + R.GAP;
+    if (y + R.H > h - R.EDGE) y = Math.max(SIDEWAYS_TOP, banner.y - R.GAP - R.H);
+    return [
+      { x: x0, y, w: bw, h: R.H },
+      { x: x0 + bw + R.GAP, y, w: bw, h: R.H },
+    ];
+  }
+  const bw = Math.min(R.W, w - 2 * R.SIDE);
+  const x = Math.round((w - bw) / 2);
+  let y = banner.y + banner.h + R.GAP;
+  if (y + 2 * R.H + R.GAP > h - R.EDGE) y = Math.max(0, banner.y - R.GAP - 2 * R.H - R.GAP);
+  return [
+    { x, y, w: bw, h: R.H },
+    { x, y: y + R.H + R.GAP, w: bw, h: R.H },
+  ];
 }
 
 /** `n` columns side by side across `width` from `x`, `gap` apart (whole pixels; the last takes the rest). */

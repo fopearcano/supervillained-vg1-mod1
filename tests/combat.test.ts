@@ -120,7 +120,7 @@ describe('difficulty (config/difficulty.ts)', () => {
     const k = L.knight;
     expect(k.HEARTS).toBe(0);
     expect(k.FORGIVE_KNOCKDOWN).toBe(false);
-    for (const v of [k.FOE_WINDUP, k.FOE_SPEED, k.RHYTHM_WINDOW, k.LADDERS_SPAWN, k.BOAT_SPLASH, k.ALERT_GAIN]) expect(v).toBe(1);
+    for (const v of [k.FOE_WINDUP, k.FOE_SPEED, k.RHYTHM_WINDOW, k.RHYTHM_TEMPO, k.LADDERS_SPAWN, k.BOAT_SPLASH, k.ALERT_GAIN]) expect(v).toBe(1);
     expect(k.BRIDGE_WINDOW).toBe(1);
     for (const h of [3, 5, 6, 7]) expect(heartsFor(h, k)).toBe(h);
   });
@@ -135,6 +135,9 @@ describe('difficulty (config/difficulty.ts)', () => {
     expect(c.FOE_SPEED).toBeGreaterThan(1);
     expect(s.RHYTHM_WINDOW).toBeGreaterThan(1);
     expect(c.RHYTHM_WINDOW).toBeLessThan(1);
+    // The beat games slower for the squire; the crusader keeps the tempo: his narrower window is his difficulty.
+    expect(s.RHYTHM_TEMPO).toBeLessThan(1);
+    expect(c.RHYTHM_TEMPO).toBe(1);
     expect(s.LADDERS_SPAWN).toBeGreaterThan(1);
     expect(c.LADDERS_SPAWN).toBeLessThan(1);
     // The flying bridge: wider openings and band for the squire, narrower for the crusader.

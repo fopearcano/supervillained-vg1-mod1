@@ -41,11 +41,14 @@ export interface RhythmTuning {
   readonly BOUNCE: number;
 }
 
-/** A level played with the tuned numbers, its window times a difficulty's RHYTHM_WINDOW. */
-export function rhythmConfig(level: RhythmLevel, tuning: RhythmTuning, windowFactor: number): RhythmConfig {
+/**
+ * A level played with the tuned numbers: its window times a difficulty's RHYTHM_WINDOW, its tempo
+ * times RHYTHM_TEMPO (1 when unset: the level's own BPM).
+ */
+export function rhythmConfig(level: RhythmLevel, tuning: RhythmTuning, windowFactor: number, tempoFactor = 1): RhythmConfig {
   return {
     beats: level.beats,
-    bpm: level.bpm,
+    bpm: level.bpm * tempoFactor,
     need: level.need,
     window: tuning.WINDOW * windowFactor,
     startDelay: tuning.START_DELAY,

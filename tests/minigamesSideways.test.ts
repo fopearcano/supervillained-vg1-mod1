@@ -7,6 +7,7 @@ import {
   bridgeSideways,
   columns,
   gridRows,
+  LADDER_ROOM,
   LADDER_SIDE,
   LADDER_WARN_H,
   laddersRungY,
@@ -14,8 +15,10 @@ import {
   letterSideways,
   RHYTHM_BANNER,
   RHYTHM_CUE_HALF,
+  RHYTHM_FIGURE,
   RHYTHM_FRAME_HALF,
   rhythmSideways,
+  rhythmTitleClear,
   laddersViewTop,
   rumourSideways,
   SIDEWAYS_TOP,
@@ -25,8 +28,12 @@ import {
   type Rect,
 } from '../src/ui/minigames/sideways';
 import { LetterGame, RumourGame } from '../src/story/minigames/words';
-import type { MiniGame } from '../src/story/minigames/miniGame';
+import { mini, type MiniGame } from '../src/story/minigames/miniGame';
+import type { StepStatus } from '../src/story/engine/step';
 import type { StoryScene } from '../src/story/engine/storyScene';
+import { bannerHeight, bannerTextWidth, type ResultBanner } from '../src/ui/minigames/resultBanner';
+import { UPRIGHT_NOTICE_TOP } from '../src/ui/hud/noticeStack';
+import { SIDEWAYS_HUD } from '../src/ui/story/storyHudLayout';
 
 // The word games draw with Pixi and bake their labels on a canvas; the layout needs neither, only
 // how tall a wrapped label stands (8 px glyphs, as the pixel font's).
@@ -103,13 +110,19 @@ vi.mock('../src/core/render/text/pixelText', () => {
   };
 });
 
-/** The sideways views: the default capture, a Pixel 7, the widest phone, a 4:3 tablet, a 16:10 one (the smallest tablet). */
+/**
+ * The sideways views: the default capture, a Pixel 7, the widest phone, a 4:3 tablet, a 16:10 one
+ * (the smallest tablet), then the tallest (270: an old 384-px Android at 1.5, 480 x 270, and the
+ * widest a turned screen gives at that height, 642 x 270; core/app/display.ts).
+ */
 const SIZES: Array<[number, number]> = [
   [430, 200],
   [480, 216],
   [523, 235],
   [341, 211],
   [320, 198],
+  [480, 270],
+  [642, 270],
 ];
 
 /** The farthest a beat game's cue goes past the hit frame unjudged: its widest window (SQUIRE) at CUE_SPEED. */
@@ -169,6 +182,18 @@ describe('mini-games sideways: geometry', () => {
         expect(left.x + left.w + RHYTHM_BANNER.W).toBeLessThanOrEqual(w / 2 - 64);
         expect(right.x).toBeGreaterThanOrEqual(w / 2 + 64);
         expect(right.x + right.w + RHYTHM_BANNER.W).toBeLessThanOrEqual(box.x + box.w - 2);
+        // Zampanò at the box's left: inside it, under the banners, over the status, and never
+        // reached by a cue gone past the frame unjudged; the track as long as ever after it.
+        const F = RHYTHM_FIGURE;
+        expect(r.figureX - F.LEFT).toBeGreaterThanOrEqual(box.x + 2);
+        expect(r.figureY - F.UP).toBeGreaterThanOrEqual(box.y + 2);
+        expect(r.figureY - F.UP).toBeGreaterThanOrEqual(r.tearFloor);
+        expect(r.figureY + F.DIP).toBeLessThanOrEqual(r.statusY - 4);
+        expect(r.figureX + F.REACH + 2 + MAX_PAST + RHYTHM_CUE_HALF).toBeLessThanOrEqual(r.hitX);
+        expect(r.hitX + r.track + RHYTHM_CUE_HALF).toBeLessThanOrEqual(box.x + box.w - 8);
+        expect(r.track).toBe(STORY.RHYTHM.TRACK);
+        // Sideways the notices keep beside the meters: the title always shows.
+        expect(rhythmTitleClear(r, 0)).toBe(true);
       }
       // The tug: the caption (one line) between the HUD and the painted layer, the layer and the bar under the HUD.
       const t = tugSideways(w, h);
@@ -227,8 +252,10 @@ describe('mini-games sideways: geometry', () => {
       // rungs from the top (14 of 16) its battlements, 40 px over the top rung, stand whole under it.
       expect(L.cover).toBeGreaterThanOrEqual(SIDEWAYS_TOP);
       expect(laddersRungY(L, 14, 16) - 40).toBeGreaterThanOrEqual(L.cover);
-      // The highest height the board shows is at the band's foot.
+      // The highest height the board shows is at the band's foot, never more than LADDER_ROOM over
+      // him (a stone starts FALL_FROM over him, at least CLEAR over the band's foot).
       expect(laddersRungY(L, 5, laddersViewTop(L, 5))).toBeCloseTo(L.cover, 6);
+      expect(laddersViewTop(L, 50) - 50).toBeLessThanOrEqual(LADDER_ROOM + 1e-9);
       // The warning of a stone shows in the band's foot: under SIDEWAYS_TOP, where no notice goes
       // over a game (the notices beside the meters end above it: tests/storyHudSideways.test.ts),
       // above the band's light edge and the wall, and well above him.
@@ -351,9 +378,10 @@ describe('mini-games sideways: the word games fit the short screen', () => {
       expectFit(game, w, h, 'answer');
       // The answer on a paper of its own in the column, over its buttons, the letter staying on the
       // left; on the smallest tablet, where they would run off the screen, across the table in the
-      // letter's place (its text hidden), as upright.
+      // letter's place (its text hidden), as upright. The game decides which.
       const papers = peek(game).view.papers;
-      const across = w === 320;
+      const across = papers.length === 1;
+      if (w === 320) expect(across).toBe(true);
       expect(papers).toHaveLength(across ? 1 : 2);
       const answer = papers[papers.length - 1]!;
       expect(inside(answer, w, h)).toBe(true);
@@ -396,13 +424,19 @@ describe('mini-games sideways: the word games fit the short screen', () => {
       });
     }
 
-    it(`the rumour at ${w} x ${h}: a piece waiting alone keeps its place when the next arrives (the player keeping up)`, () => {
+    // Seeded: the pieces' order of arrival is the game's own (its rng), the same at every run. 55433
+    // is an order that once broke the test's own bookkeeping (a piece tapped before it was counted).
+    it.each([1, 2, 3, 55433])(`the rumour at ${w} x ${h}, seed %i: a piece waiting alone keeps its place when the next arrives (the player keeping up)`, (seed) => {
       const { ctx, input } = scene();
       const game = new RumourGame();
       game.touch = true;
-      begin(game, ctx, w, h);
+      game.layout(w, h);
+      game.seed(seed);
+      game.start(ctx);
+      settle(game, ctx);
       const col = rumourSideways(w, h).cols[0]!;
-      const arrived = new Set<string>();
+      // Every piece seen: those already waiting too (one may be tapped before the loop records it).
+      const arrived = new Set<string>(peek(game).buttons.map((b) => b.id));
       let placed = 0;
       let lone = 0;
       const rects = () => new Map(peek(game).buttons.map((b) => [b.id, { x: b.x, y: b.y, w: b.w, h: b.h }]));
@@ -455,10 +489,11 @@ describe('mini-games sideways: the word games fit the short screen', () => {
 });
 
 /**
- * The upright views a short screen gives (core/app/display.ts computeViewport): a 550 x 900
- * desktop window (183 x 300: two times 275 px is wider than DISPLAY.MAX_WIDTH, so three times
- * 183), the narrowest at DISPLAY.MIN_WIDTH, a 1080 x 1752 phone, a 1200 x 1920 tablet, a desktop
- * browser's window (about 200 x 323), an upright iPad, and two more phones.
+ * The upright views a short screen gives (core/app/display.ts computeViewport): 183 x 300 (a
+ * 550 x 900 window gave it before the floor; it now gives 270 x 450, and no screen gives 183 any
+ * more: kept as the narrowest the boards are known to fit), the narrowest at DISPLAY.MIN_WIDTH, a
+ * 1080 x 1752 phone, a 1200 x 1920 tablet, a desktop browser's window (about 200 x 323), an upright
+ * iPad, two more phones, and the widest (270: a window under the 2x gap, core/app/display.ts).
  */
 const UPRIGHT: Array<[number, number]> = [
   [183, 300],
@@ -469,6 +504,7 @@ const UPRIGHT: Array<[number, number]> = [
   [211, 341],
   [216, 348],
   [223, 360],
+  [270, 437],
 ];
 
 /** Upright the paper starts under the HUD at y 76; the buttons under it. */
@@ -534,5 +570,141 @@ describe('mini-games upright: the word games fit a short screen', () => {
       { id: 'slot2', x: 16, y: 240, w: 168, h: 16 },
       { id: 'send', x: 16, y: 266, w: 168, h: 26 },
     ]);
+  });
+});
+
+/** The little of a StoryScene the frame (mini(), MiniGameStep) uses, at w x h; `applied`: the effects it applied. */
+function frameScene(w: number, h: number) {
+  const input = new Input();
+  const applied: unknown[] = [];
+  const ctx = {
+    w,
+    h,
+    noticesBottom: 0,
+    world: null,
+    game: { input, audio: { play: () => {} } },
+    gameLayer: { addChild: () => {} },
+    stageLayer: { visible: true },
+    hud: { setObjective: () => {} },
+    metrics: { minis: [] as string[] },
+    setControls: () => {},
+    apply: (fx: unknown) => applied.push(fx),
+    notice: () => {},
+    hushMusic: () => {},
+  } as unknown as StoryScene;
+  return { ctx, input, applied };
+}
+
+/** How many lines `text` takes wrapped at `maxW` px, 8 px a letter (the pixel font's word wrap). */
+function linesAt(text: string, maxW: number): number {
+  const max = Math.floor(maxW / 8);
+  let n = 1;
+  let line = '';
+  for (const word of text.split(' ')) {
+    const next = line ? `${line} ${word}` : word;
+    if (next.length > max && line) {
+      n++;
+      line = word;
+    } else line = next;
+  }
+  return n;
+}
+
+/**
+ * Upright, the foot of 6.2's HUD as StoryHud lays it out: its title at y 4, wrapped at w - 70; the
+ * objective 4 px under it (from y 6 + the title), wrapped at w - 78; 8-px lines 2 px apart.
+ */
+function rumourHudFoot(w: number): number {
+  const block = (n: number) => n * 8 + (n - 1) * 2;
+  return 6 + block(linesAt('6.2 A PRINCE ON CREDIT', w - 70)) + 4 + block(linesAt(new RumourGame().objective, w - 78));
+}
+
+describe("6.2's end: the banner in the heading's place, above the paper, never over the offer", () => {
+  /** What 6.2 pays (ch6.ts): +3 clean, +2 rough. */
+  const OPTS = { won: { supervillained: 3 }, rough: { supervillained: 2 } };
+  type Running = { game: RumourGame | null; banner: ResultBanner | null };
+  type View = { notesTop: number; paper: Rect; head: { visible: boolean }; wrongLine: { visible: boolean } };
+  const view = (g: RumourGame) => (g as unknown as { view: View }).view;
+
+  /**
+   * The rumour played in the frame at w x h: every piece waited for, `slips` pieces tapped out of
+   * turn, then all six in order. Returns the step at the start of its end's hold.
+   */
+  function playToTheEnd(w: number, h: number, slips: number) {
+    const { ctx, input, applied } = frameScene(w, h);
+    const st = mini(() => new RumourGame(), OPTS);
+    const run = st as unknown as Running;
+    st.start(ctx);
+    let status: StepStatus = 'running';
+    const buttons = () => peek(run.game!).buttons;
+    for (let k = 0; k < 60 * 12 && buttons().length < 6; k++) status = st.update(DT, ctx);
+    expect(buttons()).toHaveLength(6);
+    const tapOn = (id: string) => {
+      // A placement holds taps for CHOICE_GUARD while the list reflows: wait it out.
+      for (let k = 0; k < 60 && (run.game as unknown as { guardT: number }).guardT > 0; k++) status = st.update(DT, ctx);
+      const b = buttons().find((q) => q.id === id)!;
+      input.pushTap(b.x + b.w / 2, b.y + b.h / 2);
+      status = st.update(DT, ctx);
+    };
+    // 0 is next: any other piece is out of turn.
+    for (let k = 1; k <= slips; k++) tapOn(String(k));
+    for (let k = 0; k < 6; k++) tapOn(String(k));
+    expect(status).toBe('running');
+    expect(run.banner).not.toBeNull();
+    return { st, run, ctx, applied, status: () => status };
+  }
+
+  const sizes: Array<[number, number]> = [...SIZES, ...UPRIGHT, [180, 291], [187, 302], [200, 430], [216, 400], [270, 643]];
+  for (const [w, h] of sizes) {
+    for (const slips of [0, 2]) {
+      it(`at ${w} x ${h}, ${slips} slips: ${slips ? 'IN ORDER, AT LAST' : 'THE WHOLE OFFER'} on one line over the heading's place; paid when the hold is over`, () => {
+        const { st, run, ctx, applied } = playToTheEnd(w, h, slips);
+        const game = run.game!;
+        const b = run.banner!;
+        // Its own line alone, on one line: no sub-lines, a 20-px plate (bannerHeight of one 8-px line).
+        const line = slips ? game.ending.rough! : game.ending.won;
+        expect(line).toBe(slips ? 'IN ORDER, AT LAST' : 'THE WHOLE OFFER');
+        expect(line.length * 8).toBeLessThanOrEqual(bannerTextWidth(w));
+        expect(b.tone).toBe(slips ? 'rough' : 'won');
+        expect(b.subText).toBe('');
+        const r = b.rect;
+        expect(r.h).toBe(bannerHeight(8));
+        expect(r.x).toBeGreaterThanOrEqual(0);
+        expect(r.x + r.w).toBeLessThanOrEqual(w);
+        // Above the notes, never over them.
+        const v = view(game);
+        expect(v.notesTop).toBe(v.paper.y + 8);
+        expect(r.y + r.h).toBeLessThanOrEqual(v.notesTop - 2);
+        if (h > w) {
+          // Clear of a story notice rising from the notes' first line, and under the HUD's title,
+          // objective (its shadow) and meters.
+          expect(r.y + r.h).toBeLessThanOrEqual(UPRIGHT_NOTICE_TOP - 6);
+          expect(r.y).toBeGreaterThan(rumourHudFoot(w));
+          expect(r.y).toBeGreaterThan(SIDEWAYS_HUD.METERS_BOTTOM);
+        } else expect(r.y).toBe(SIDEWAYS_TOP);
+        // The heading (and the red line) gone: nothing shows through the plate.
+        expect(v.head.visible).toBe(false);
+        expect(v.wrongLine.visible).toBe(false);
+        // Nothing applied during the hold (no meter notice over the paper), then the reward once.
+        expect(applied).toEqual([]);
+        let status: StepStatus = 'running';
+        for (let k = 0; k < Math.ceil(STORY.MINI.OUTRO / DT) + 2 && status === 'running'; k++) status = st.update(DT, ctx);
+        expect(status).toBe('done');
+        expect(applied).toEqual([slips ? OPTS.rough : OPTS.won]);
+        st.stop?.(ctx);
+        expect(applied).toHaveLength(1);
+      });
+    }
+  }
+
+  it('turned during the hold, the banner follows the paper: upright 58 to 78, sideways 52 to 72', () => {
+    const { st, run, ctx } = playToTheEnd(216, 400, 0);
+    expect([run.banner!.rect.y, run.banner!.rect.h]).toEqual([58, 20]);
+    st.resize?.(430, 200, ctx);
+    expect([run.banner!.rect.y, run.banner!.rect.h]).toEqual([SIDEWAYS_TOP, 20]);
+    expect(view(run.game!).notesTop).toBe(SIDEWAYS_TOP + 22);
+    expect(view(run.game!).head.visible).toBe(false);
+    st.resize?.(216, 400, ctx);
+    expect(run.banner!.rect.y).toBe(58);
   });
 });

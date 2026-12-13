@@ -1,9 +1,12 @@
+import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { INPUT, STORY } from '../src/config';
 import { Input, type Action } from '../src/core/input';
 import { Autopilot, DEFAULT_POLICY, type PilotPolicy } from '../src/story/pilot/autopilot';
-import { ButtonPicker, KeyCursor, LetterGame, RumourGame } from '../src/story/minigames/words';
+import { ButtonPicker, KeyCursor, LETTER_SLOTS, LetterGame, RumourGame, type LetterOptions } from '../src/story/minigames/words';
 import type { MiniGame, MiniResult } from '../src/story/minigames/miniGame';
+import { letterTone, type LetterTone } from '../src/systems/story/letter';
+import { miniGrade } from '../src/systems/story/miniGrade';
 import type { StoryScene } from '../src/story/engine/storyScene';
 import type { Button } from '../src/ui/minigames/buttonList';
 import { gridStep } from '../src/ui/story/storyLayout';
@@ -48,17 +51,21 @@ vi.mock('../src/core/render/text/pixelText', () => ({
 
 const DT = 1 / 60;
 
-/** The little of a StoryScene the word games use: input, sounds, effects, notices. */
+/** The little of a StoryScene the word games use: input, sounds, effects (each one kept, and the flags they set), notices. */
 function scene() {
   const input = new Input();
   const flags: Record<string, unknown> = {};
   const notices: string[] = [];
+  const applied: Array<Record<string, unknown>> = [];
   const ctx = {
     game: { input, audio: { play: () => {} } },
-    apply: (fx: { flags?: Record<string, unknown> }) => Object.assign(flags, fx.flags),
+    apply: (fx: { flags?: Record<string, unknown> }) => {
+      applied.push(fx);
+      Object.assign(flags, fx.flags);
+    },
     notice: (text: string) => notices.push(text),
   } as unknown as StoryScene;
-  return { ctx, input, flags, notices };
+  return { ctx, input, flags, notices, applied };
 }
 
 function begin(game: MiniGame, ctx: StoryScene, w = 216, h = 400): MiniGame {
@@ -93,7 +100,7 @@ type Peek = {
   picks: readonly number[];
   placed: readonly number[];
   wrong: { id: string; t: number } | null;
-  s: { arriveT: number; phase?: string };
+  s: { arriveT: number; phase?: string; mistakes?: number };
   notes: string;
   wordedFor: boolean | null;
 };
@@ -288,6 +295,8 @@ describe('5.4 the letter', () => {
     settle(game, ctx);
     expect(press(game, ctx, input, 'confirm')).toBe('won');
     expect(flags.letter).toBe('named');
+    // WERE COMPELLED, OUR DEBT TO VENICE, PENITENT: the cause and the penance owned, the deed excused.
+    expect(flags.letterTone).toBe('mixed');
   });
 
   it('with no highlight, a confirm key only lights the default button: READ IT ALOUD AND SEND IT, then HEAR THE ANSWER OUT', () => {
@@ -362,16 +371,78 @@ describe('5.4 the letter', () => {
     expect(game.keyObjective).toContain('< >');
   });
 
-  const policies: Array<[PilotPolicy['choice'], string]> = [
-    ['first', 'necessity'],
-    ['random', 'necessity'],
-    ['last', 'named'],
+  /** ch5.ts's LETTER_REWARDS (the scene's level data), as the tests pay them. */
+  const REWARDS: NonNullable<LetterOptions['rewards']> = {
+    honest: { grace: 4, standing: -2 },
+    mixed: { grace: 2 },
+    excusing: { grace: 1, standing: 2 },
+  };
+
+  it('pays what the letter as written is worth and sets both flags (letter: the second word; letterTone: the whole)', () => {
+    /** Writes `picks` by taps (a word's left third steps it back), sends it and hears the answer out. */
+    const write = (taps: Array<[string, boolean]>, opts?: LetterOptions) => {
+      const o = scene();
+      const game = begin(new LetterGame(opts), o.ctx);
+      settle(game, o.ctx);
+      for (const [id, back] of taps) tapOn(game, o.ctx, o.input, id, back ? 4 : undefined);
+      const picks = [...peek(game).picks];
+      tapOn(game, o.ctx, o.input, 'send');
+      settle(game, o.ctx);
+      expect(tapOn(game, o.ctx, o.input, 'accept')).toBe('won');
+      expect(o.applied).toHaveLength(1);
+      return { picks, fx: o.applied[0]!, flags: o.flags };
+    };
+    // TOOK THE CITY, BY OUR DEBT TO VENICE. WE ARE PENITENT: honest.
+    let w = write([['slot0', false], ['slot1', false]], { rewards: REWARDS });
+    expect(w.picks).toEqual([1, 1, 0]);
+    expect(w.fx).toMatchObject({ grace: 4, standing: -2 });
+    expect(w.flags).toEqual({ letter: 'named', letterTone: 'honest' });
+    // The barons' own draft, sent as it lies on the table: half-honest.
+    w = write([], { rewards: REWARDS });
+    expect(w.picks).toEqual([0, 0, 0]);
+    expect(w.fx).toMatchObject({ grace: 2 });
+    expect(w.fx.standing).toBeUndefined();
+    expect(w.flags).toEqual({ letter: 'necessity', letterTone: 'mixed' });
+    // The debt named, but STILL PILGRIMS: half-honest too.
+    w = write([['slot1', false], ['slot2', true]], { rewards: REWARDS });
+    expect(w.picks).toEqual([0, 1, 3]);
+    expect(w.fx).toMatchObject({ grace: 2 });
+    expect(w.flags).toEqual({ letter: 'named', letterTone: 'mixed' });
+    // WERE COMPELLED, BY NECESSITY. WE ARE STILL PILGRIMS: a letter of excuses.
+    w = write([['slot2', true]], { rewards: REWARDS });
+    expect(w.picks).toEqual([0, 0, 3]);
+    expect(w.fx).toMatchObject({ grace: 1, standing: 2 });
+    expect(w.flags).toEqual({ letter: 'necessity', letterTone: 'excusing' });
+    // With no rewards given (a bare LetterGame), only the flags.
+    w = write([['slot0', false], ['slot1', false]]);
+    expect(w.fx).toEqual({ flags: { letter: 'named', letterTone: 'honest' } });
+  });
+
+  it('of the 64 letters the table can write, 2 are honest, 44 half-honest and 18 excuses; the draft on the table is half-honest', () => {
+    const counts: Record<LetterTone, number> = { honest: 0, mixed: 0, excusing: 0 };
+    const [a, b, c] = LETTER_SLOTS.map((sl) => sl.options.length);
+    for (let i = 0; i < a!; i++) for (let j = 0; j < b!; j++) for (let k = 0; k < c!; k++) counts[letterTone(LETTER_SLOTS, [i, j, k])]++;
+    expect(counts).toEqual({ honest: 2, mixed: 44, excusing: 18 });
+    expect(letterTone(LETTER_SLOTS, [0, 0, 0])).toBe('mixed');
+    // Every slot owns by at least one word and excuses by at least one.
+    for (const sl of LETTER_SLOTS) {
+      expect(sl.owns?.length).toBeGreaterThan(0);
+      expect(sl.owns!.length).toBeLessThan(sl.options.length);
+    }
+  });
+
+  // The autopilot's letter for each --choice: honest, half-honest (today's taps), excuses.
+  const policies: Array<[PilotPolicy['choice'], number[], string, LetterTone, number]> = [
+    ['first', [1, 1, 0], 'named', 'honest', 4],
+    ['random', [1, 0, 0], 'necessity', 'mixed', 3],
+    ['last', [0, 0, 3], 'necessity', 'excusing', 3],
   ];
-  for (const [choice, outcome] of policies) {
-    it(`the autopilot wins it with taps, ${outcome === 'named' ? 'naming the debt' : 'pleading necessity'} under --choice ${choice}`, () => {
-      const { ctx, flags } = scene();
-      const game = begin(new LetterGame(), ctx);
+  for (const [choice, picks, outcome, tone, taps] of policies) {
+    it(`the autopilot writes the ${tone} letter with taps under --choice ${choice}, with no random draw`, () => {
+      const { ctx, flags, applied } = scene();
+      const game = begin(new LetterGame({ rewards: REWARDS }), ctx);
       const p = new Autopilot({ ...DEFAULT_POLICY, choice });
+      const random = vi.spyOn(p, 'random');
       let r: MiniResult = 'running';
       let k = 0;
       for (; k < 60 * 20 && r === 'running'; k++) {
@@ -380,9 +451,12 @@ describe('5.4 the letter', () => {
         r = step(game, ctx);
       }
       expect(r).toBe('won');
-      expect(flags.letter).toBe(outcome);
-      // A word, the letter sent, the answer heard out: three buttons, STORY.PILOT.LETTER_EVERY apart, after the guard.
-      expect(k * DT).toBeLessThan(STORY.CHOICE_GUARD + 2 * STORY.PILOT.LETTER_EVERY + 0.1);
+      expect([...peek(game).picks]).toEqual(picks);
+      expect(flags).toEqual({ letter: outcome, letterTone: tone });
+      expect(applied[0]).toMatchObject(REWARDS[tone]);
+      expect(random).not.toHaveBeenCalled();
+      // Its words, the letter sent, the answer heard out: `taps` buttons, STORY.PILOT.LETTER_EVERY apart, after the guard.
+      expect(k * DT).toBeLessThan(STORY.CHOICE_GUARD + (taps - 1) * STORY.PILOT.LETTER_EVERY + 0.1);
     });
   }
 });
@@ -514,13 +588,18 @@ describe('6.2 the rumour', () => {
     const game = begin(new RumourGame(), ctx);
     for (let k = 0; k < 60 * 10 && ids(game).length < 6; k++) step(game, ctx);
     let r: MiniResult = 'running';
-    for (let k = 0; k < 6; k++) r = tapOn(game, ctx, input, String(k));
+    for (let k = 0; k < 6; k++) {
+      settle(game, ctx); // each placement holds taps for CHOICE_GUARD while the list reflows
+      r = tapOn(game, ctx, input, String(k));
+    }
     expect(r).toBe('won');
     expect(peek(game).notes.split('\n')).toHaveLength(6);
-    expect(game.ending.won).toBe('THE WHOLE OFFER, IN ORDER');
+    expect(game.ending.won).toBe('THE WHOLE OFFER');
     expect(game.outro).toBe(STORY.MINI.OUTRO);
-    // The end's banner stands under the paper, not over the offer, wherever the screen has room.
-    const paper = () => (game as unknown as { view: { paper: { y: number; h: number } } }).view.paper;
+    // The end's banner stands in the heading's place, 6 px above the notes' first line, never over
+    // the offer: upright y 58 (the notes at 84); sideways the frame keeps it under the HUD's band
+    // (tests/minigamesSideways.test.ts plays the end in the frame at every size).
+    const view = () => (game as unknown as { view: { notesTop: number; paper: { y: number } } }).view;
     for (const [w, h] of [
       [216, 400],
       [430, 200],
@@ -531,13 +610,77 @@ describe('6.2 the rumour', () => {
       [180, 291],
     ] as const) {
       game.layout(w, h);
-      const at = game.bannerTop(20);
-      if (w >= 216 || w > h) expect(at).not.toBeNull();
-      if (at !== null) {
-        expect(at).toBeGreaterThanOrEqual(paper().y + paper().h);
-        expect(at + 20).toBeLessThanOrEqual(h);
-      }
+      game.redraw();
+      expect(view().notesTop).toBe(view().paper.y + 8);
+      expect(game.bannerTop(20)).toBe(view().notesTop - 26);
+      if (h > w) expect(game.bannerTop(20)).toBe(58);
     }
+  });
+
+  it("counts its slips (a piece out of turn, once while the same piece is next); its end says whether it was clean", () => {
+    /** A rumour with its pieces arriving 1, 2, 3, 4, 5, 0; `slips`: the pieces tapped out of turn while 0 is next. */
+    const play = (slips: string[]) => {
+      order(0);
+      const { ctx, input } = scene();
+      const game = begin(new RumourGame(), ctx);
+      for (let k = 0; k < 60 * 10 && ids(game).length < 6; k++) step(game, ctx);
+      for (const id of slips) {
+        tapOn(game, ctx, input, id);
+        tapOn(game, ctx, input, id); // again, as it blinks: no second slip
+      }
+      let r: MiniResult = 'running';
+      for (let k = 0; k < 6; k++) {
+        settle(game, ctx);
+        r = tapOn(game, ctx, input, String(k));
+      }
+      expect(r).toBe('won');
+      vi.restoreAllMocks();
+      return game;
+    };
+    const clean = play(['1']);
+    expect(peek(clean).s.mistakes).toBe(1);
+    expect(clean.tally()).toEqual({ mistakes: 1, clean: STORY.RUMOUR.CLEAN, line: '1 SLIPS' });
+    expect(miniGrade(clean.tally())).toBe('clean');
+    const rough = play(['1', '2']);
+    expect(peek(rough).s.mistakes).toBe(2);
+    expect(miniGrade(rough.tally())).toBe('rough');
+    // Its lines never change: the frame shows `rough` alone on a rough win (one line, as `won`).
+    for (const g of [clean, rough]) {
+      expect(g.ending.won).toBe('THE WHOLE OFFER');
+      expect(g.ending.rough).toBe('IN ORDER, AT LAST');
+    }
+    // The boundary is STORY.RUMOUR.CLEAN itself.
+    expect(STORY.RUMOUR.CLEAN).toBe(1);
+    const at = (n: number) => miniGrade({ mistakes: n, clean: STORY.RUMOUR.CLEAN, line: '' });
+    expect(at(STORY.RUMOUR.CLEAN)).toBe('clean');
+    expect(at(STORY.RUMOUR.CLEAN + 1)).toBe('rough');
+    // Its tally's line fits one line of the banner (18 letters) for any count a game reaches.
+    expect(`${99} SLIPS`.length).toBeLessThanOrEqual(18);
+  });
+
+  it('a double tap on the right piece is no slip: the list reflows under the finger, and taps wait CHOICE_GUARD', () => {
+    order(0); // arriving 1, 2, 3, 4, 5, 0
+    const { ctx, input } = scene();
+    const game = begin(new RumourGame(), ctx);
+    for (let k = 0; k < 60 * 10 && ids(game).length < 6; k++) step(game, ctx);
+    let r: MiniResult = 'running';
+    for (let k = 0; k < 6; k++) {
+      settle(game, ctx);
+      const b = peek(game).buttons.find((q) => q.id === String(k))!;
+      const x = b.x + b.w / 2;
+      const y = b.y + b.h / 2;
+      input.pushTap(x, y);
+      r = step(game, ctx);
+      // Its second tap, 8 steps (about 0.13 s) later at the same point: over another piece now, or none.
+      for (let j = 0; j < 7; j++) step(game, ctx);
+      input.pushTap(x, y);
+      if (r !== 'won') r = step(game, ctx);
+      expect(peek(game).placed).toHaveLength(k + 1);
+      expect(peek(game).wrong).toBeNull();
+    }
+    expect(r).toBe('won');
+    expect(peek(game).s.mistakes).toBe(0);
+    expect(miniGrade(game.tally())).toBe('clean');
   });
 
   it("draws its order from the game's own random numbers once mini() has seeded them, never from Math.random", () => {
@@ -554,17 +697,30 @@ describe('6.2 the rumour', () => {
     expect(spy).not.toHaveBeenCalled();
   });
 
-  it('the autopilot still wins it', () => {
-    const { ctx } = scene();
-    const game = begin(new RumourGame(), ctx);
-    const p = new Autopilot();
-    let r: MiniResult = 'running';
-    for (let k = 0; k < 60 * 60 && r === 'running'; k++) {
-      p.beginStep(DT, ctx);
-      game.pilot?.(DT, ctx, p);
-      r = step(game, ctx);
+  it('the autopilot still wins it, at the playtest skill and at skill 0 (within a minute)', () => {
+    for (const skill of [DEFAULT_POLICY.skill, 0]) {
+      const { ctx } = scene();
+      const game = new RumourGame();
+      game.seed(1);
+      begin(game, ctx);
+      const p = new Autopilot({ ...DEFAULT_POLICY, skill, seed: 1 });
+      let r: MiniResult = 'running';
+      for (let k = 0; k < 60 * 60 && r === 'running'; k++) {
+        p.beginStep(DT, ctx);
+        game.pilot?.(DT, ctx, p);
+        r = step(game, ctx);
+      }
+      expect(r, `skill ${skill}`).toBe('won');
     }
-    expect(r).toBe('won');
+  });
+});
+
+describe('the word games ignore OPTIONS > DIFFICULTY (difficulty scales timing and fights, never reading)', () => {
+  it('neither the letter nor the rumour, nor their rules, reads it', () => {
+    for (const f of ['src/story/minigames/words.ts', 'src/systems/story/letter.ts', 'src/systems/story/rumour.ts']) {
+      const src = readFileSync(f, 'utf8');
+      expect(src, f).not.toMatch(/\bDIFFICULTY\b|\.difficulty\b|config\/difficulty/);
+    }
   });
 });
 
@@ -593,7 +749,7 @@ describe('the word games word their objective for the input in use', () => {
     expect(keys).toMatch(/^ARROWS, SPACE/);
     expect(touch).toMatch(/^TAP /);
     // The paper's text wraps at w - 32 (ui/minigames/wordsView.ts), 8 px a letter: every upright
-    // width computeViewport gives (180 to 270) and the sideways ones.
+    // width computeViewport gives (192 to 270; from 180, narrower than any screen gives) and the sideways ones.
     const widths = [...Array.from({ length: 91 }, (_, k) => 180 + k), 341, 430, 480, 523];
     for (const w of widths) {
       const max = Math.floor((w - 32) / 8);
