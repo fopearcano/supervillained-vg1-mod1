@@ -447,11 +447,13 @@ def ground():
     plinth(21, 33, 22, 34)
     for j in (39, 40):
         paint_at(27, j, 'o'); paint_at(30, j, 'o')
-    # The Mese: hatch between flagstone porticoes, from the Milion to the west edge, broken by the fora.
+    # The Mese: a band of hatch three tiles wide down its middle, flagstone either side of it and under
+    # the porticoes, from the Milion to the west edge, broken by the fora (five tiles of hatch read as
+    # a field, not a road).
     for j in range(37, 44):
         for i in range(30, W - 1):
             if walkable(i, j) and not in_fora(i, j) and paint[j][i] != 'o':
-                paint_at(i, j, 'f' if j in (37, 43) else 'h')
+                paint_at(i, j, 'h' if 39 <= j <= 41 else 'f')
     # The Forum of Constantine: a marble oval rimmed with quay, quay bands out from the column along
     # its two axes, the porphyry column in a ring of hatch with mosaic along its sides.
     for (i, j) in OVAL:
