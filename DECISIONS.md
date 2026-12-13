@@ -4585,16 +4585,23 @@ that entry for the `city` stage of 7.1, 7.4, 7.5, 7.8 and 7.9; the other stages 
   (`level-buildings`) only for a stage that has buildings. 7.9 swaps the bronze Hercules for its
   empty pedestal (`World.replaceBuilding`, same footprint). The Green Zone edition ships only its own
   zone, so it never builds or ships the city's atlas.
-- **The catalogue** (74 kinds): 32 landmarks, each drawn once and outlined in ink so it reads
+- **The catalogue** (93 kinds): 32 landmarks, each drawn once and outlined in ink so it reads
   against the houses (the Great Church 6 x 6, Hagia Eirene, the Boukoleon palace on the sea wall,
   the palace halls and the octagon, the Pharos, the Chalke gate, Justinian's horseman, the Milion,
   the Senate, the porphyry column of the Forum of Constantine, the carved column of the Forum of
   Theodosius and its basilica, the Hippodrome's tiers, curved end, imperial box, the gate under the
   four bronze horses and the spina's monuments (the walled obelisk, the serpent column, the obelisk
   of Theodosius, the seated Hercules and his empty pedestal), the sea walls' towers and curtains,
-  the mosque at Perama, Niketas's house, the aqueduct of Valens, three churches) and 42 houses (1 x 1
+  the mosque at Perama, Niketas's house, the aqueduct of Valens, three churches) and 61 houses (1 x 1
   to 3 x 2, tall and low: walls of brick, of banded stone, of plaster; tile roofs, terraces, domes,
-  balconies, yards), drawn by `scripts/city_art.py` (development only) in both banks.
+  balconies, loggias, shops, a market hall, warehouses, sheds, a cart shed, yards), drawn by
+  `scripts/city_art.py` (development only) in both banks. Every drawing stands on its whole
+  footprint and rises at least 4 px at every edge of it (a plinth, a step, a wall, a fence), so no
+  ground shows where he cannot walk and no margin looks walkable (the generator refuses to write
+  otherwise; `tests/cityPlan.test.ts` checks the cover in both banks); a door is a closed door, an
+  arch a dark vault, never a void that reads as a way through. The landmarks stand above the
+  houses round them (the Great Church's dome and the Boukoleon highest), except the palace halls,
+  held to a 100 px frame: taller, they hide the places 7.5's Doge is put by `inSightNear`.
 - **The plan** (96 x 72, `content/maps/storyMaps.ts` and `content/maps/cityPlan.ts`, written by
   `scripts/city/` (development only: the seeded layout, its writer into the sources and the floor
   design's writer into both manifests; docs/CITY.md says how to run them)): the Marmara at the top of the screen,
@@ -4602,17 +4609,28 @@ that entry for the `city` stage of 7.1, 7.4, 7.5, 7.8 and 7.9; the other stages 
   Boukoleon and its harbour, the Pharos, the halls on their terraces round a garden, the
   processional way down to the Chalke); the Augustaion, a marble square, before the Great Church
   and Justinian's column; Hagia Eirene in the Acropolis garden; the Hippodrome, a sand arena 9
-  tiles wide and 24 long round its spina; the Mese, 7 tiles wide between brick porticoes, from the
+  tiles wide and 24 long round its spina; the Mese, 7 tiles wide between flagstone porticoes, from the
   Milion west through the oval Forum of Constantine (the porphyry column, the Senate) and the bread
   market to the Forum of Theodosius (the carved column, the basilica); the Marmara quarter south of
   it (streets 3 to 4 wide, the Myrelaion, a fountain court, the harbour of Sophia); north of it the
   Sphorakion with Niketas's courtyard and gate ('9'), the Makros Embolos (a colonnaded market street
   down to Perama), the Italians' lanes and the aqueduct; the Golden Horn's wall, two deep with
   towers, seven gates and the quay outside it with its piers, galleys and stores, and the mosque.
-  581 buildings; every open tile (3,533) is reachable from the start; the streets are 3 wide or
+  671 buildings; every open tile (3,662) is reachable from the start; the streets are 3 wide or
   more, so no one snags in a one-tile lane. The houses fill every block by a seeded packer that
   puts low houses and yards where the street is behind them and tall ones on the street fronts,
-  and seldom the same kind beside its neighbour. ADAPTATION: the plan follows the city's districts
+  shops on the market streets, draws every kind of a size about as often as the others and never
+  puts the same kind beside its neighbour (the houses the scenes stand by are kept where they were
+  staged, a few of them beside their own kind). The landmarks are set off: a forecourt before the face each shows the street (the
+  Great Church's narthex, the Senate's portico, the Chalke's doors, the Milion's arch, the
+  churches, the aqueduct's arcade, the Hippodrome's outer arcade), except St Theodore at the 7.8
+  crossroads, whose front is the house Jack drags the girl to. The ground says where to go: the
+  processional way and the Mese are a herringbone band between flagstone porticoes, the squares
+  marble ruled into panels by bands of quay slabs, a mosaic medallion before the Great Church,
+  rings round the columns, gravel walks in the gardens. 105 props dress the squares, the Mese,
+  the markets, the gardens and the quay (colonnades, stalls, crates, statues, fountains, palms,
+  trees), set by hand in the plan where they frame a way, never in one (`dress_problems` checks
+  the scenes' places and lines stay clear). ADAPTATION: the plan follows the city's districts
   and monuments in their real order, squeezed; the Senate on the forum's south rim, the stores
   outside the Horn wall and the mosque on the shore are placed for play.
 - **The scenes on it** (`content/campaign/chapters/ch7.ts`): 7.1 starts on the Horn's quay, the
@@ -4640,8 +4658,11 @@ that entry for the `city` stage of 7.1, 7.4, 7.5, 7.8 and 7.9; the other stages 
   keep up in the smoke. On the long Mese a running dog would otherwise arrive alone and the scene
   go on without her.
 - **The floor design** (`floorDesigns["7:city"]`, both banks, made again from the plan): cobble for
-  the streets, flagstone for the Mese and the fora's edges, marble for the palace's forecourt, the
-  processional way, the Augustaion and the fora, sand for the arena, brick under the porticoes, quay
-  stone outside the Horn wall and on the harbours, planks on the piers, earth for the alleys and the
-  wall street, meadow in the gardens; where the zone's atlas has no frame for a tile's edges
-  (quay and meadow have only the plain frame; one-tile strips of brick) the nearest frame stands in.
+  the streets, herringbone (the zone's hatch) down the middle of the Mese and the processional way
+  with flagstone porticoes either side, marble for the palace's forecourt, the Augustaion and the
+  fora, ruled by bands of quay slabs, mosaic round the Milion and the porphyry column and in the
+  medallion before the Great Church, flagstone forecourts before the landmarks, sand for the arena,
+  brick under the Embolos's porticoes, quay stone outside the Horn wall and on the harbours, planks
+  on the piers, earth for the alleys and the wall street, meadow and gravel walks in the gardens;
+  where the zone's atlas has no frame for a tile's edges (hatch, quay and meadow have only the
+  plain frame; one-tile strips of brick) the nearest frame stands in, with a hard edge.

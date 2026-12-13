@@ -263,7 +263,7 @@ current one, pixel for pixel; the art direction is in `docs/art-direction/`. Com
 **The big city's buildings** (the `city` stage of level 7: DECISIONS.md, "The big Constantinople";
 docs/CITY.md). Each bank has `ch07_constantinople-buildings.png`, named by the `buildings` entry of
 the zone `ch07_constantinople` in its manifest (`image` and `frames`: one frame per kind of
-`BUILDINGS` in `src/systems/world/buildings.ts`, the Great Church to the smallest house, 74 in
+`BUILDINGS` in `src/systems/world/buildings.ts`, the Great Church to the smallest house, 93 in
 all). A frame of a footprint a x b (tiles along gx and gy) is exactly `(a + b) * 16` px wide,
 anchored at the footprint's front vertex at the bottom of the image (`anchorX = 16a`,
 `anchorY = h`), as tall as the building; the engine cuts it into 16 px columns sorted on their own.

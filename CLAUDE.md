@@ -345,7 +345,7 @@ server, which reloads the page on every change and breaks the run.
   (`npm test` checks the list), then `npm run smoke:greenzone` (it serves the built edition with a
   server that answers 404 for a missing file: Vite's own dev and preview servers answer index.html
   with a 200, so a missing file goes unseen there).
-- **The big city** (the `city` stage of 7.1, 7.4, 7.5, 7.8, 7.9: 96 x 72, 581 buildings): laid out
+- **The big city** (the `city` stage of 7.1, 7.4, 7.5, 7.8, 7.9: 96 x 72, 671 buildings): laid out
   by `scripts/city/plan.py` and written into the sources by `scripts/city/write.py` and
   `scripts/city/floor.mjs`, its buildings drawn by `scripts/city_art.py` (docs/CITY.md); not by hand
   and not in Tiled (its buildings are not in the Tiled package). Then `npm test`
