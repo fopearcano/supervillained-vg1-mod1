@@ -651,7 +651,7 @@ export const STORY_MAPS = {
   city: {
     theme: 'constantinople',
     base: ':',
-    // Laid out as a city (DECISIONS.md, "The city redressed"): the palace and its forecourt behind
+    // Laid out as a city (DECISIONS.md, "The city laid out as a city"): the palace and its forecourt behind
     // the precinct wall (north-west), the forum of the column, the hippodrome's sand track round its
     // spina, the old walls with a gatehouse, the square of Hercules, the Great Church's domes, the
     // Mese ('-': from the east sea gate north, then west), Niketas's quarter, the warehouses and the
@@ -678,7 +678,7 @@ export const STORY_MAPS = {
       '%HH:::::H::2::::::::::::--:HHTHH:%',
       '%HH::--------HH:HH:HHHH:--:HH:HH:%',
       '%HH9:::::::::HHYHH:HHHH:--::::::T%',
-      '%HH:::T:::::::::::Y:::::--:::::::%',
+      '%HH:::::::::::::::Y:::::--:::::::%',
       '%HHHHHHH::HHTHHH::::::::--:HHYHH:%',
       '%-------------------------:HH:HH:%',
       '%:C:A:C---HHHH:H:HHH:HH:--:::::::%',

@@ -3035,7 +3035,9 @@ lifecycle and engine), each finding checked by an independent refuter. Left open
   or a wall block fades for the player only), else the nearest such tile; `tests/clearNear.test.ts`
   checks every place Zampanò can stand as he picks up each chest. Composited with the city's art
   (both banks, every facing and idle frame of the Doge), those 965 places leave at most a fifth of
-  him covered, and 0.5% on average. `clearNear` keeps a place when
+  him covered, and 0.5% on average (measured on the city as it was then; on the city laid out
+  again, "The city laid out as a city", the test checks 893 places, which leave at most 11% of him
+  covered and 0.3% on average, where the old fixed place would hide all of him at some). `clearNear` keeps a place when
   someone fits there, else takes the nearest walkable tile.
 - **Wanderers no longer walk on the spot against a house** (found by the review). A character
   wandering or flailing in a disk (1.4's bullies, 5.3's brawlers, 7.8's pilgrims) drew the next
@@ -4530,7 +4532,7 @@ sprite, frame or rule.
   the old walls, two thick, with a gatehouse; the square of the Hercules ('1'), marble with a
   colonnade on two sides; the Great Church's domes west of it ('0'); the Mese, a sand street from
   the east sea gate (the start) north, then west past the market's stalls ('3'); Niketas's
-  quarter (his doorway '9', the courtyard with a fig tree, the house at (8, 18)); blocks of houses
+  quarter (his doorway '9', a flagstone courtyard, the house at (8, 18)); blocks of houses
   with yards and lanes south of the Mese; the warehouses, the stalls and a small church by the sea
   on the harbour street; the quay inside the sea wall, its two gates and two piers; an east
   quarter of houses round a fountain court. The rows are written out (no `structureStoryRows`), so
@@ -4543,15 +4545,19 @@ sprite, frame or rule.
   chests, the woman at the stall, the 7.8 family, Jack's straight walk from (4.5, 19.5) to
   (7.5, 16.5), the girl's way home, 7.9's start and the lamp at (4.5, 20.5)), the open ground round
   the Hercules, and 7.5's fire: Zampanò's way from '3' to '2' to '9' (16.6 tiles) stays at least
-  four tiles from the fire's start at '1'.
+  four tiles from the fire's start at '1'. The 7.5 Doge, placed by `inSightNear` from wherever
+  the last chest leaves Zampanò, was measured again on the art (both banks, every facing and idle
+  frame): of the 893 places the test checks, none leaves more than 11% of him covered (0.3% on
+  average). No tree stands in Niketas's courtyard, though 7.4 names a fig tree there: 7.5's woman
+  finds it gone after the fire, and the stage is the same before and after it (as on the old map).
 - **The floor design** (`floorDesigns["7:city"]`, the same in both banks) was made again from the
   plan, not carried (`npm run floors` keeps a tile's old material where its ground did not change):
   cobble for the streets (490 tiles), sand for the Mese, the Hippodrome and the harbour street
-  (195), flagstone for the forum, the church's court, the courtyard and the quay (103), marble for
+  (195), flagstone for the forum, the church's court, the courtyard and the quay (104), marble for
   the forecourt, the square and the church by the sea (93), brick under the market's stalls, planks
   on the piers and grass under the trees; no mosaic and no rug. Edges and frames follow the
-  delivered rule (`scripts/floors/carry.ts`); 42 tiles take fewer edge lines than the rule asks,
+  delivered rule (`scripts/floors/carry.ts`); 41 tiles take fewer edge lines than the rule asks,
   where the zone's atlas has no such frame (grass and planks have none, one-tile strips of brick).
   A later `npm run floors` finds it matching its map.
-- **What it changes in play**: fewer open tiles (657 reachable, from 861), so the stage lays 31
+- **What it changes in play**: fewer open tiles (658 reachable, from 861), so the stage lays 31
   treats where it laid 40; the scenes' lengths move with the new streets (see the baselines).

@@ -166,6 +166,18 @@ announced redesign. For the story rewrite: the armour carries a crusader's red c
 Watson the Venetian and Santina the Greek woman; and in 2.3 Jack, who wants the armourer's things,
 already wears his own.
 
+**The city is the same stage before and after the fire and the sack** (`city`, laid out as a city:
+`DECISIONS.md`, "The city laid out as a city"). Two lines point at things the stage still
+shows, or does not: 7.9's LOOK at '1', "AN EMPTY PEDESTAL" (the bronze Hercules thrown down), with
+the statue still standing at (13, 13); and 7.4's LOOK at '8', "A PALACE BY THE SEA", in the
+palace's forecourt at the north end, as far from the harbour as the map goes. Both were so on the
+old map too ('8', '1', the statue and the gate at (9, 7) are where they were: the scripts and
+`tests/clearNear.test.ts` need them there); the new layout only draws the palace and the square. Either the
+script changes what the stage shows (a hook taking a prop off the map for 7.9, its collision with
+it, or an empty pedestal to draw), or the lines are worded for the stage; the owner's call. The
+fig tree 7.4 names in Niketas's courtyard is left out of the map on purpose (7.5's woman finds it
+gone).
+
 ## 5. Polish and release
 
 0. **Before the final release: switch off SKIP SCENE** (`DEV.SKIP_SCENE = false` in
