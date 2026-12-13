@@ -2,7 +2,7 @@
 // the same in both art manifests (each file keeps its line ends). Development only (docs/CITY.md).
 // From the repository root: node scripts/city/floor.mjs OUT_DIR/paint.txt [--write] [--verbose]
 // Paint letters: s sand, e earth, f flagstone, m marble, o mosaic, b brick, c cobble, r rug,
-// p planks, g meadow, q quay, v gravel. The plan paints stone and sand (and quay on the piers);
+// p planks, g meadow, q quay, v gravel, h hatch. The plan paints stone and sand (and quay on the piers);
 // carpet and grass keep their ground's material. Edges and frames follow scripts/floors/carry.ts.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { runnerImport } from 'vite';
@@ -13,7 +13,7 @@ const { module: level } = await runnerImport('/src/systems/world/level.ts', opts
 const def = story.STORY_MAPS.city;
 const grid = level.parseAsciiMap(def.rows, { base: def.base, requireExit: false });
 const W = grid.width, H = grid.height;
-const LEG = { s: 'sand', e: 'earth', f: 'flagstone', m: 'marble', o: 'mosaic', b: 'brick', c: 'cobble', r: 'rug', p: 'planks', g: 'meadow', q: 'quay', v: 'gravel' };
+const LEG = { s: 'sand', e: 'earth', f: 'flagstone', m: 'marble', o: 'mosaic', b: 'brick', c: 'cobble', r: 'rug', p: 'planks', g: 'meadow', q: 'quay', v: 'gravel', h: 'hatch' };
 const paint = readFileSync(process.argv[2], 'utf8').split('\n');
 const write = process.argv.includes('--write');
 for (const file of ['public/environment-ink/manifest.json', 'public/environment-ink-vibrant/manifest.json']) {

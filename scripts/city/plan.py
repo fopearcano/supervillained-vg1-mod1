@@ -10,7 +10,8 @@ of the screen), south = -j (the Marmara, top-right), east = -i (the Bosphorus, t
 (the land walls, bottom-right). A building shows its +i (west) and +j (north) faces.
 
 Paint letters (floor materials): c cobble, f flagstone, m marble, s sand, e earth, b brick,
-g meadow, q quay, p planks, r rug, o mosaic, v gravel.
+g meadow, q quay, p planks, r rug, o mosaic, v gravel, h hatch (the herringbone of the Mese and
+the processional way).
 """
 import json
 import os
@@ -107,8 +108,6 @@ for i0, i1 in ((21, 23), (37, 39), (66, 68), (78, 80), (89, 91)):   # piers (the
     rect(i0, 65, i1, 68, '^', 'p')
 for (i, j) in ((19, 66), (25, 67), (35, 66), (41, 67), (64, 67), (70, 66), (76, 66), (82, 67), (87, 67), (93, 66)):
     put(i, j, 'G')
-for (i, j) in ((13, 63), (24, 63), (36, 62), (40, 63), (52, 62), (63, 62), (71, 63), (79, 62), (86, 63), (92, 62)):
-    put(i, j, 'X')                        # crates on the quay
 # Gates through the Horn wall (3 wide), at the streets inside.
 GATES = (15, 25, 33, 46, 56, 66, 81)
 for i0 in GATES:
@@ -143,7 +142,6 @@ bld('h32a', 16, 4); bld('h21f', 19, 4)    # its wings
 rect(21, 3, 25, 6, '~')                   # the Boukoleon's harbour, open to the sea
 rect(21, 7, 25, 8, '^', 'q')              # its quay
 put(23, 4, 'G')                           # the Doge's galley (7.5)
-put(22, 9, 'U'); put(19, 7, 'U')          # the lion seizing a bull (the stone that named the place)
 bld('pharos', 4, 5)                       # the lighthouse on the point
 bld('church2', 6, 7)                      # the Virgin of the Pharos
 spots['chests'] = [[12.5, 9.5], [15.5, 10.5], [19.5, 9.5]]
@@ -152,16 +150,8 @@ bld('palaceHall', 3, 12)
 bld('octagon', 4, 16)
 bld('palaceHall', 3, 20)
 rect(7, 12, 12, 24, '.', 'g')             # the palace garden
-for (i, j) in ((8, 13), (11, 15), (8, 19), (11, 22), (8, 24)):
-    put(i, j, 'T')
-put(10, 18, 'F')
 rect(13, 12, 17, 27, ':', 'm')            # the processional way, down to the sea
-for j in range(13, 27, 3):
-    put(13, j, 'C'); put(17, j, 'C')
 rect(18, 12, 23, 24, '.', 'g')            # cypress gardens between the way and the Hippodrome
-for (i, j) in ((19, 13), (22, 14), (20, 17), (22, 20), (19, 22), (21, 24)):
-    put(i, j, 'T')
-put(20, 15, 'Y')
 rect(24, 7, 29, 27, '%')                  # the palace's west range, against the Hippodrome
 bld('palaceHall', 24, 12)
 bld('h32b', 24, 16); bld('h22c', 27, 16); bld('h23a', 24, 19); bld('h23b', 26, 19)
@@ -177,17 +167,11 @@ rect(3, 28, 10, 31, '%')
 bld('hagiaSophia', 4, 32)                 # the Great Church: its west front (+i) on the square
 bld('justinianColumn', 21, 33)            # the bronze horseman (Clari's "Heraclius")
 bld('milion', 28, 39)                     # where the Mese begins
-for (i, j) in ((14, 31), (14, 40), (25, 31)):
-    put(i, j, 'U')
-put(18, 37, 'F')
 rect(3, 38, 10, 43, ':', 'f')             # the terrace along the church's north side
 
 # ================================================================ the Acropolis garden, Hagia Eirene
 rect(3, 44, 22, 58, '.', 'g')
 bld('hagiaEirene', 4, 46)
-for (i, j) in ((10, 45), (14, 47), (18, 45), (16, 51), (11, 53), (19, 55), (6, 56), (13, 57), (21, 49)):
-    put(i, j, 'T')
-put(9, 51, 'Y'); put(15, 54, 'F')
 rect(14, 56, 22, 58, ':', 'c')            # the gate lane out to the quay
 
 # ================================================================ the Hippodrome (its axis along j)
@@ -218,11 +202,6 @@ plain.update((37, j) for j in range(11, 25))
 # ================================================================ the Mese and its fora
 rect(30, 33, 44, 36, ':', 'f')            # before the carceres
 rect(30, 37, W - 2, 43, ':', 'f')         # the Mese: roadway j38-42, porticoes j37 and j43
-mat(30, 37, W - 2, 37, 'b'); mat(30, 43, W - 2, 43, 'b')
-for i in range(31, W - 2, 3):
-    for j in (37, 43):
-        if g[j][i] == ':':
-            put(i, j, 'C')
 # The Forum of Constantine: an oval of marble, a ring of columns, the porphyry column.
 for j in range(H):
     for i in range(W):
@@ -230,23 +209,12 @@ for j in range(H):
         if e <= 1:
             g[j][i] = ':'
             paint[j][i] = 'm'
-for j in range(H):
-    for i in range(W):
-        e = ((i + 0.5 - 56.5) / 8.5) ** 2 + ((j + 0.5 - 40.5) / 7.2) ** 2
-        if 0.74 < e <= 1 and (i + j) % 3 == 0 and not (37 <= j <= 43) and not (53 <= i <= 57):
-            g[j][i] = 'C'
 bld('porphyryColumn', 55, 39)
 bld('senate', 53, 30)                     # the forum's Senate (ADAPTATION: on its south rim)
-put(50, 36, 'U'); put(62, 36, 'U'); put(51, 45, 'U'); put(61, 45, 'F')
-# The bread market (Artopoleia) in the porticoes west of the Embolos.
-for i in range(70, 79, 2):
-    for j in (37, 43):
-        put(i, j, 'M')
 # The Forum of Theodosius (the Tauri): the carved column, the basilica.
 rect(76, 33, 91, 45, ':', 'm')
 bld('basilica', 80, 31)
 bld('carvedColumn', 82, 37)
-put(78, 35, 'U'); put(89, 35, 'U'); put(79, 44, 'F'); put(89, 44, 'T')
 
 # ================================================================ south of the Mese: the Marmara quarter
 rect(45, 4, 48, 36, ':', 'c')             # the street along the Hippodrome
@@ -259,7 +227,7 @@ rect(92, 7, 94, 36, ':', 'c')
 rect(49, 19, W - 2, 22, ':', 'c')         # lane B (east-west)
 rect(59, 7, 61, 18, ':', 'e')             # an alley to the harbour
 rect(73, 23, 76, 32, ':', 'e')            # an alley from lane B to the Mese's fore
-rect(62, 24, 65, 28, ':', 'f'); put(63, 26, 'F')   # a fountain court off the street
+rect(62, 24, 65, 28, ':', 'f')            # a fountain court off the street
 bld('church3', 70, 15)                    # the Myrelaion, on lane B
 bld('church', 85, 16)
 bld('church2', 50, 15)
@@ -268,11 +236,7 @@ bld('church2', 50, 15)
 rect(14, 56, W - 2, 58, ':', 'e')         # the wall street, inside the Horn wall
 for i0, i1, m in ((24, 26, 'c'), (31, 34, 'c'), (45, 48, 'c'), (54, 57, 'c'), (81, 83, 'c')):
     rect(i0, 44, i1, 58, ':', m)
-rect(65, 44, 69, 58, ':', 'b')            # the Makros Embolos: a colonnaded market street to Perama
-for j in range(46, 57, 3):
-    put(65, j, 'C'); put(69, j, 'C')
-for j in (48, 54):
-    put(66, j, 'M'); put(68, j, 'M')
+rect(65, 44, 69, 58, ':', 'f')            # the Makros Embolos: a colonnaded market street to Perama
 rect(49, 49, 64, 51, ':', 'c')            # lane A: the Sphorakion to the Embolos
 rect(70, 49, 94, 51, ':', 'c')            # the Venetian lane
 rect(27, 49, 30, 51, ':', 'c')            # a lane in the Genoese quarter
@@ -396,6 +360,360 @@ spots.update({
     'lamp': {'start': [49.5, 50.5], 'conf': [50.5, 51.4], 'lamp': [46.5, 49.5]},
 })
 
+# ================================================================ the ground: a structure you can see
+# In the VIBRANT bank cobble, flagstone, marble and sand are one pale beige; what reads is the dark
+# herringbone 'hatch', the purple mosaic, the quay's big slabs, earth, meadow and gravel. So: the
+# avenues (the processional way, the Mese) are hatch between flagstone porticoes; the squares marble,
+# ruled into panels by bands of quay slabs, with a medallion (a mosaic cross in a ring of hatch) before
+# the Great Church, mosaic round the Milion and the porphyry column, a hatch ring round the carved
+# column and the columns on plinths of quay; the streets cobble, the alleys earth, the arena sand, the
+# gardens meadow with a gravel walk. (A material whose frames lack an edge is drawn without that edge
+# line, scripts/city/floor.mjs: hatch, quay and meadow have only the plain frame, so their bands are
+# drawn by their neighbours' edges; marble pieces are kept 2 tiles wide or more where it can be.)
+def paint_at(i, j, m):
+    if walkable(i, j):
+        paint[j][i] = m
+
+
+def cheb(i, j, i0, j0, i1, j1):
+    """Chebyshev distance from tile (i, j) to the block [i0..i1] x [j0..j1] (0 inside it)."""
+    return max(i0 - i, i - i1, j0 - j, j - j1, 0)
+
+
+def medallion(i0, j0, i1, j1, r, inner='m'):
+    """Round a centre (one tile, or a monument's footprint): `inner` out to r - 1, a ring of hatch at r;
+    mosaic on a centre tile and its four neighbours (a cross), or along a monument's four sides."""
+    for j in range(j0 - r, j1 + r + 1):
+        for i in range(i0 - r, i1 + r + 1):
+            d = cheb(i, j, i0, j0, i1, j1)
+            if 0 < d < r or (d == 0 and walkable(i, j)):
+                paint_at(i, j, inner)
+            elif d == r:
+                paint_at(i, j, 'h')
+    if (i0, j0) == (i1, j1):
+        for (di, dj) in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)):
+            paint_at(i0 + di, j0 + dj, 'o')
+    else:
+        for i in range(i0, i1 + 1):
+            paint_at(i, j0 - 1, 'o'); paint_at(i, j1 + 1, 'o')
+        for j in range(j0, j1 + 1):
+            paint_at(i0 - 1, j, 'o'); paint_at(i1 + 1, j, 'o')
+
+
+def plinth(i0, j0, i1, j1):
+    """A column's plinth: a ring of quay slabs round its footprint."""
+    for j in range(j0 - 1, j1 + 2):
+        for i in range(i0 - 1, i1 + 2):
+            if cheb(i, j, i0, j0, i1, j1) == 1:
+                paint_at(i, j, 'q')
+
+
+OVAL = {(i, j) for j in range(H) for i in range(W)
+        if ((i + 0.5 - 56.5) / 8.5) ** 2 + ((j + 0.5 - 40.5) / 7.2) ** 2 <= 1}
+THEODOSIUS = (76, 33, 91, 45)
+
+
+def in_fora(i, j):
+    return (i, j) in OVAL or (THEODOSIUS[0] <= i <= THEODOSIUS[2] and THEODOSIUS[1] <= j <= THEODOSIUS[3])
+
+
+def ground():
+    # The Boukoleon's forecourt (marble): the processional way runs up it to the palace door, where a
+    # mosaic cross is set in the hatch.
+    for j in range(7, 32):                       # the processional way, hatch from the door to the square
+        for i in (14, 15, 16):
+            if g[j][i] != '^':
+                paint_at(i, j, 'h')
+    for j in range(12, 28):                      # its porticoes, flagstone (the columns stand on them)
+        paint_at(13, j, 'f'); paint_at(17, j, 'f')
+    for (di, dj) in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)):
+        paint_at(15 + di, 8 + dj, 'o')
+    # The palace gardens: a gravel walk down the middle of each (the fountains stand on them).
+    for j in range(12, 25):
+        for i in (10, 20):
+            g[j][i] = ':'
+            paint[j][i] = 'v'
+    # The Augustaion: marble panels between bands of quay every 4 tiles; the medallion before the Great
+    # Church on the bands (its ring of hatch, '0' inside it); Justinian's horseman on a plinth of quay in
+    # its panel; mosaic before the Milion's two faces, on the square and on the Mese.
+    for j in range(28, 44):
+        for i in range(11, 28):
+            if walkable(i, j) and paint[j][i] == 'm':
+                paint_at(i, j, 'q' if (i - 15) % 4 == 0 or (j - 36) % 4 == 0 else 'm')
+    for j in range(28, 32):                      # the way comes in over the bands
+        for i in (14, 15, 16):
+            paint_at(i, j, 'h')
+    medallion(15, 36, 15, 36, 4)
+    plinth(21, 33, 22, 34)
+    for j in (39, 40):
+        paint_at(27, j, 'o'); paint_at(30, j, 'o')
+    # The Mese: hatch between flagstone porticoes, from the Milion to the west edge, broken by the fora.
+    for j in range(37, 44):
+        for i in range(30, W - 1):
+            if walkable(i, j) and not in_fora(i, j) and paint[j][i] != 'o':
+                paint_at(i, j, 'f' if j in (37, 43) else 'h')
+    # The Forum of Constantine: a marble oval rimmed with quay, quay bands out from the column along
+    # its two axes, the porphyry column in a ring of hatch with mosaic along its sides.
+    for (i, j) in OVAL:
+        if walkable(i, j):
+            rim = any((a, b) not in OVAL for (a, b) in ((i + 1, j), (i - 1, j), (i, j + 1), (i, j - 1)))
+            axis = (i in (55, 56) and not 36 <= j <= 43) or (j in (39, 40) and not 52 <= i <= 59)
+            paint_at(i, j, 'q' if rim or axis else 'm')
+    medallion(55, 39, 56, 40, 3)
+    # The Forum of Theodosius: marble panels between quay bands every 5 tiles (the basilica's steps
+    # quay too), the carved column on a quay plinth in a ring of hatch ('5' on the ring).
+    i0, j0, i1, j1 = THEODOSIUS
+    for j in range(j0, j1 + 1):
+        for i in range(i0, i1 + 1):
+            band = i in (i0, i1) or i % 5 == 0 or j in (j0, j0 + 1, j1) or j % 5 == 0
+            paint_at(i, j, 'q' if band else 'm')
+    for j in range(35, 41):
+        for i in range(80, 86):
+            if cheb(i, j, 82, 37, 83, 38) == 2:
+                paint_at(i, j, 'h')
+    plinth(82, 37, 83, 38)
+    # The Makros Embolos: flagstone between brick porticoes (one tile wide along j: the brick frames).
+    for j in range(44, 59):
+        paint_at(65, j, 'b'); paint_at(69, j, 'b')
+    # The Acropolis garden: a gravel walk from the square to the wall street, '4' on it under the domes.
+    for j in range(44, 59):
+        if g[j][12] == '.':
+            g[j][12] = ':'
+        paint[j][12] = 'v'
+    # Where the north street leaves the Forum of Constantine, the rim's last slab (a cobble tile there
+    # would want an edge frame the art does not have).
+    paint_at(54, 47, 'q')
+    # Marble has no frame for a strip one tile wide: flagstone there (it has them all).
+    def floor_at(i, j):
+        return paint[j][i] if walkable(i, j) else None
+    slim = True
+    while slim:
+        slim = [(i, j) for j in range(H) for i in range(W) if floor_at(i, j) == 'm' and (
+            (floor_at(i, j - 1) != 'm' and floor_at(i, j + 1) != 'm') or (floor_at(i - 1, j) != 'm' and floor_at(i + 1, j) != 'm'))]
+        for (i, j) in slim:
+            paint[j][i] = 'f'
+
+
+ground()
+
+# ================================================================ dressing the open places
+# Each place its props, arranged (symmetric about its landmark, lining its way, framing it), not
+# scattered: checked below against the scenes' places and lines and for room (`dress_problems`).
+SOLID = set('CFUMXYTLAQ')                     # props that block a body (systems/world/tiles.ts PROP_INFO)
+RADIUS = {'C': 0.25, 'F': 0.36, 'U': 0.3, 'M': 0.45, 'X': 0.35, 'Y': 0.25, 'T': 0.32, 'L': 0.42, 'A': 0.4, 'Q': 0.5}
+dressed = []                                  # (ch, i, j, place)
+
+
+def prop(ch, i, j, place):
+    assert walkable(i, j) and g[j][i] in ':.^-', (ch, i, j, g[j][i])
+    assert ch != 'T' or g[j][i] == '.', ('a tree stands on grass', i, j)
+    g[j][i] = ch
+    dressed.append((ch, i, j, place))
+
+
+def dress():
+    # The Boukoleon: the lion seizing a bull, the stone that named the place, on the harbour quay.
+    prop('U', 23, 7, 'boukoleon')
+    # Its forecourt: a statue at either corner on the garden side (the middle is the chests' of 7.5).
+    prop('U', 8, 11, 'boukoleon'); prop('U', 23, 11, 'boukoleon')
+    # The processional way: a column on either portico every 4 tiles.
+    for j in (13, 17, 21):
+        prop('C', 13, j, 'processional way'); prop('C', 17, j, 'processional way')
+    # The palace gardens, mirrored about the way: a fountain on each walk, cypresses against the walls.
+    for (i, j) in ((10, 18), (20, 18)):
+        prop('F', i, j, 'palace gardens')
+    for j in (12, 16, 20, 24):
+        prop('T', 7, j, 'palace gardens'); prop('T', 23, j, 'palace gardens')
+    # The Hippodrome: the turning posts at the spina's two ends.
+    prop('C', 37, 10, 'hippodrome'); prop('C', 37, 25, 'hippodrome')
+    # The Augustaion: two statues where the way from the palace narrows into the square; the phiale
+    # on the medallion's cross before the Great Church; two statues flanking the Milion; palms along
+    # the square's edge on the garden.
+    prop('U', 13, 27, 'augustaion'); prop('U', 17, 27, 'augustaion')
+    prop('F', 15, 36, 'augustaion')
+    prop('U', 27, 36, 'augustaion'); prop('U', 27, 43, 'augustaion')
+    for i in (15, 19, 23):
+        prop('Y', i, 43, 'augustaion')
+    prop('Y', 19, 37, 'augustaion'); prop('Y', 24, 37, 'augustaion')   # framing Justinian's horseman
+    # The palace gardens again: a tree on the garden side of the last columns, and at the gardens' foot.
+    for (i, j) in ((12, 24), (18, 24)):
+        prop('T', i, j, 'palace gardens')
+    # The Acropolis garden: the walk to the domes lined with trees from the wall street up to '4', an
+    # orchard between it and the street to the square.
+    for j in (50, 54):
+        prop('T', 10, j, 'acropolis garden'); prop('T', 14, j, 'acropolis garden')
+    for j in (47, 51, 55):
+        prop('T', 18, j, 'acropolis garden')
+    for j in (45, 49, 53):
+        prop('T', 22, j, 'acropolis garden')
+    for (i, j) in ((6, 52), (6, 58), (10, 58), (3, 47)):
+        prop('T', i, j, 'acropolis garden')
+    # The Mese: a column every 4 tiles on both porticoes where it has room (not across a street's mouth).
+    for j in (37, 43):
+        for i in (35, 39, 43):
+            prop('C', i, j, 'mese')
+    # The Forum of Constantine: statues and columns on the south rim, either side of the column's axis;
+    # the rim market's stalls by the Embolos.
+    prop('U', 50, 35, 'forum of constantine'); prop('U', 62, 35, 'forum of constantine')
+    prop('C', 52, 34, 'forum of constantine'); prop('C', 60, 34, 'forum of constantine')
+    prop('C', 49, 36, 'forum of constantine'); prop('C', 63, 36, 'forum of constantine')
+    for (i, j) in ((60, 46), (61, 45), (62, 45)):
+        prop('M', i, j, 'forum of constantine')
+    # The bread market (Artopoleia): stalls and crates filling both porticoes west of the Embolos.
+    for i, ch in zip(range(70, 76), 'MMXMMX'):
+        prop(ch, i, 37, 'bread market')
+    for i, ch in zip(range(72, 76), 'MMXM'):
+        prop(ch, i, 43, 'bread market')
+    # The Forum of Theodosius: palms flanking the basilica's steps, statues either side of the carved
+    # column, palms on the north edge, mirrored about the column.
+    prop('Y', 79, 33, 'forum of theodosius'); prop('Y', 85, 33, 'forum of theodosius')
+    prop('U', 78, 38, 'forum of theodosius'); prop('U', 87, 38, 'forum of theodosius')
+    prop('Y', 79, 45, 'forum of theodosius'); prop('Y', 86, 45, 'forum of theodosius')
+    # The Makros Embolos: on both porticoes a column, three stalls and a column, then a column and a
+    # stall down towards Perama (the fire's start, '6', kept clear).
+    for i in (65, 69):
+        for j, ch in zip(range(44, 49), 'CMMMC'):
+            prop(ch, i, j, 'embolos')
+        prop('C', i, 54, 'embolos'); prop('M', i, 55, 'embolos')
+    # The fountain court off the street: a fountain in each back corner, the court's floor flagstone.
+    prop('F', 62, 24, 'fountain court'); prop('F', 62, 28, 'fountain court')
+    # The Golden Horn quay (outside the 7.1 landing and the Perama landing): crates stacked against
+    # the stores, a fish market of stalls along the water.
+    for (i, j) in ((45, 61), (76, 61), (77, 61), (87, 61), (88, 61), (72, 61), (61, 61)):
+        prop('X', i, j, 'quay')
+    for i in range(50, 54):
+        prop('M', i, 64, 'quay')
+
+
+dress()
+
+
+def solid(i, j):
+    return not inside(i, j) or g[j][i] not in WALK or g[j][i] in SOLID
+
+
+# What the dressing keeps clear. Points: the markers and CITY_SPOTS (no prop within 2 tiles). Discs:
+# the open garden of tests/wanderActor.test.ts and tests/clearNear.test.ts. Lines: every straight line
+# a scene makes someone walk (ch7.ts: 7.8's Jack and the girl) or the tests walk (tests/cityPlan.test.ts,
+# tests/followTrail.test.ts), and the ways the scenes' walks take (7.1 on the quay and through the gate
+# to the garden, 7.4 up the Embolos with Watson, 7.5 the woman along the Mese and up to the gate): no
+# prop within 1.5 tiles. Zones: the 7.8 tableau round the crossroads, Niketas's courtyard and gate,
+# the quay of 7.1.
+def keep_points():
+    pts = [(f'marker {k}', i + 0.5, j + 0.5) for k, (i, j) in MARK.items()]
+    for k, v in spots.items():
+        if isinstance(v, dict):
+            pts += [(f'{k}.{kk}', x, y) for kk, (x, y) in v.items()]
+        elif isinstance(v[0], list):
+            pts += [(f'{k}.{n}', x, y) for n, (x, y) in enumerate(v)]
+        else:
+            pts.append((k, v[0], v[1]))
+    return pts
+
+
+o = spots['oath']
+KEEP_LINES = [
+    ('7.8 jack to the house', o['jack'], o['jackTo']), ('7.8 the girl behind him', o['girl'], o['jackTo']),
+    ('7.8 the girl back', o['jackTo'], o['girlBack']), ('7.8 the girl back, from where she was', o['girl'], o['girlBack']),
+    ('trail: up the Sphorakion street', [47.2, 57.5], [46.5, 56.5]), ('trail: the street', [46.5, 56.5], [46.5, 49.5]),
+    ('trail: to the gate', [46.5, 49.5], [42.5, 49.5]), ('trail: into the courtyard', [42.5, 49.5], [40.6, 47.6]),
+    ('trail: the Mese', [60.5, 40.5], [75.5, 40.5]), ('trail: beside the portico', [46.5, 56.5], [47.5, 55.5]),
+    ('trail: up to the Mese', [47.5, 55.5], [47.5, 41.5]), ('trail: west along the Mese', [47.5, 41.5], [90.5, 41.5]),
+    ('7.1 the quay', [12.5, 62.5], [42.5, 62.5]), ('7.1 the quay, the landing', [12.5, 63.5], [42.5, 63.5]),
+    ('7.1 through the gate', [16.5, 61.5], [16.5, 56.5]), ('7.1 to the garden walk', [16.5, 56.5], [12.5, 56.5]),
+    ('7.1 up the walk to the domes', [12.5, 56.5], [12.5, 44.5]),
+    ('7.4 up the Embolos', [67.5, 63.5], [67.5, 44.5]),
+    ('7.5 the woman: the Mese to the forum', [73.5, 41.3], [58.5, 43.5]),
+    ('7.5 the woman: across the forum', [58.5, 43.5], [47.5, 44.5]),
+    ('7.5 the woman: up the north street', [58.5, 43.5], [55.5, 47.5]), ('7.5 the woman: the north street', [55.5, 47.5], [55.5, 50.5]),
+    ('7.5 the woman: lane A', [55.5, 50.5], [47.5, 50.5]),
+]
+KEEP_DISCS = [('tests: the open garden', 11.5, 13.5, 1.6), ('tests: the Doge clear of the Pharos church', 7.6, 8.4, 1.5)]
+KEEP_ZONES = [('7.8 tableau and the courtyard', 38, 44, 58, 58), ('7.1 quay', 12, 61, 42, 64), ('7.4 landing', 63, 59, 71, 64)]
+
+
+def seg_dist(px, py, a, b):
+    (ax, ay), (bx, by) = a, b
+    dx, dy = bx - ax, by - ay
+    t = 0 if dx == dy == 0 else max(0, min(1, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy)))
+    return ((px - ax - t * dx) ** 2 + (py - ay - t * dy) ** 2) ** 0.5
+
+
+def dress_problems(start):
+    probs = []
+    pts = keep_points()
+    for (ch, i, j, place) in dressed:
+        r = RADIUS.get(ch, 0)
+        x, y = i + 0.5, j + 0.5
+        at = f'{ch} ({i},{j}) {place}'
+        for (k, px, py) in pts:
+            if ((x - px) ** 2 + (y - py) ** 2) ** 0.5 < 2 + r:
+                probs.append(f'{at}: within 2 of {k}')
+        for (k, a, b) in KEEP_LINES:
+            if seg_dist(x, y, a, b) < 1.5 + r:
+                probs.append(f'{at}: within 1.5 of the line {k}')
+        for (k, px, py, rr) in KEEP_DISCS:
+            if ((x - px) ** 2 + (y - py) ** 2) ** 0.5 < rr + r + 0.05:
+                probs.append(f'{at}: in {k}')
+        for (k, a0, b0, a1, b1) in KEEP_ZONES:
+            if a0 <= i <= a1 and b0 <= j <= b1:
+                probs.append(f'{at}: in {k}')
+        if ch not in SOLID:
+            continue
+        # Room: along a row or a column, 0 open tiles to the next solid or 3 and more; along a
+        # diagonal 0 (with a solid beside it too: no pinch) or 2 and more.
+        for (di, dj) in ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (1, -1), (-1, 1), (-1, -1)):
+            n = 0
+            while n < 4 and not solid(i + di * (n + 1), j + dj * (n + 1)):
+                n += 1
+            if di and dj:
+                if n == 0 and not solid(i + di, j) and not solid(i, j + dj):
+                    probs.append(f'{at}: a pinch at its corner ({di},{dj})')
+                elif n == 1:
+                    probs.append(f'{at}: one tile to a solid at ({di},{dj})')
+            elif 1 <= n <= 2:
+                probs.append(f'{at}: {n} tiles to a solid at ({di},{dj})')
+        # Room off the axes: a solid that is not part of the same cluster (joined to it through solid
+        # tiles within 4 steps) leaves at least 2.5 tiles clear.
+        near = {}
+        q = deque([(i, j)])
+        near[(i, j)] = 0
+        while q:
+            a, b = q.popleft()
+            if near[(a, b)] == 4:
+                continue
+            for da in (-1, 0, 1):
+                for db in (-1, 0, 1):
+                    t = (a + da, b + db)
+                    if t not in near and solid(*t):
+                        near[t] = near[(a, b)] + 1
+                        q.append(t)
+        for b in range(j - 4, j + 5):
+            for a in range(i - 4, i + 5):
+                if (a, b) == (i, j) or not solid(a, b) or (a, b) in near:
+                    continue
+                if inside(a, b) and g[b][a] in SOLID:
+                    gap = ((a - i) ** 2 + (b - j) ** 2) ** 0.5 - r - RADIUS.get(g[b][a], 0.5)
+                else:
+                    nx, ny = min(max(x, a), a + 1), min(max(y, b), b + 1)
+                    gap = ((x - nx) ** 2 + (y - ny) ** 2) ** 0.5 - r
+                if gap < 2.5:
+                    probs.append(f'{at}: {gap:.2f} tiles from the solid at ({a},{b})')
+    # Every open tile still reachable from the start with the props in the way.
+    d = [[-1] * W for _ in range(H)]
+    d[start[1]][start[0]] = 0
+    q = deque([start])
+    while q:
+        i, j = q.popleft()
+        for (a, b) in ((i + 1, j), (i - 1, j), (i, j + 1), (i, j - 1)):
+            if not solid(a, b) and d[b][a] < 0:
+                d[b][a] = 0
+                q.append((a, b))
+    cut = [(i, j) for j in range(H) for i in range(W) if not solid(i, j) and d[j][i] < 0]
+    if cut:
+        probs.append(f'open tiles cut off by props: {cut[:20]}')
+    return probs
+
 
 def bfs(si, sj):
     d = [[-1] * W for _ in range(H)]
@@ -425,10 +743,20 @@ start = MARK['S']
 d = bfs(*start)
 walk = [(i, j) for j in range(H) for i in range(W) if walkable(i, j)]
 unreach = [(i, j) for (i, j) in walk if d[j][i] < 0]
+problems = dress_problems(start)
+places = {}
+for (ch, i, j, place) in dressed:
+    places.setdefault(place, {})
+    places[place][ch] = places[place].get(ch, 0) + 1
 report = {
     'walkable': len(walk),
     'reachable': len(walk) - len(unreach),
     'unreachable': unreach[:40],
+    'open': sum(1 for (i, j) in walk if not solid(i, j)),
+    'props': len(dressed),
+    'dressing': places,
+    'dressProblems': problems,
+    'paint': {m: sum(1 for (i, j) in walk if paint[j][i] == m) for m in sorted(set(paint[j][i] for (i, j) in walk))},
     'buildings': len(buildings),
     'kinds': {k: sum(1 for b in buildings if b['kind'] == k) for k in sorted(set(b['kind'] for b in buildings))},
     'markers': {k: d[j][i] for k, (i, j) in MARK.items()},
@@ -443,3 +771,5 @@ with open(out + '/rows.txt', 'w') as f:
     for j, r in enumerate(rows):
         f.write(f'{j:3d} {r}\n')
 print(json.dumps(report, indent=1))
+if unreach or problems:
+    sys.exit('the plan has unreachable tiles or misplaced props (the report above)')
