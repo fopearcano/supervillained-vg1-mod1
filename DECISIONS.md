@@ -2973,7 +2973,7 @@ enough" that the view never shows the void.
   | zara | 20x20 → 32x32 | the walls go on east, a sutlers' camp, a palisade | moved |
   | winter | 20x20 → 32x34 | zig-zag palisades, an east camp | moved |
   | island | 18x18 → 30x30 | a cove, an olive grove, Corfu's square, a harbour pier and galleys | moved |
-  | city | 24x24 → 34x36 | the old wall becomes an inner wall with gates; an east forum, a south quarter, the sea wall and quays | moved to the sea gate |
+  | city | 24x24 → 34x36 | the old wall becomes an inner wall with gates; an east forum, a south quarter, the sea wall and quays (laid out again since: "The city laid out as a city") | moved to the sea gate |
   | field | 16x28 → 26x40 | the Venetian camp east, the strand and the transports' ramps: the Doge comes ashore at the start | moved to the ramp |
   | palace | 16x16 → 24x30 | the aisle runs south to the great door between columns; an east wing with a court | moved to the door |
   | shattered | 16x36 → 24x48 | two more scraps below (the sea, the tourney's meadow) and four floating east, on white bridges | moved down |
@@ -4511,3 +4511,47 @@ won; 4.3 lost twice, then GO ON) and at `--difficulty squire` (both won); `npm r
 minigames` upright, sideways and on a 16:10 tablet sideways (320 x 198), looked at; `npm run lock
 -- check`: the 51 captures identical, the playtests and the saves changed exactly as subsections 4
 and 6 expected (`docs/baselines/README.md` lists each difference), then recorded again.
+
+## The city laid out as a city (the owner)
+
+The owner, on the environments: the art (made with ChatGPT) works, the weak part is where things
+are placed on the maps. The city of 7.1, 7.4, 7.5, 7.8 and 7.9 (`city` in
+`content/maps/storyMaps.ts`) was the first stage laid out again with the art it already had: no new
+sprite, frame or rule.
+
+- **What was wrong**: houses one by one on an empty square of paving, stalls in rows like fences,
+  stubs of wall in the middle of the streets, and a paving motif (`structureStoryRows`) that the
+  floor design covered anyway. The floor design itself had loud squares of mosaic and rug, which the
+  vibrant bank draws dark magenta.
+- **The new plan** (same size, 34 x 36; north-west to south-east): the palace's halls in a range
+  with a court garden, a portico of columns before them and a marble forecourt with a fountain,
+  behind its precinct wall with the gate (Q at (9, 7), as before); the forum of the carved column
+  ('5'); the Hippodrome, a sand track round a spina of columns and bronzes ('7'), its east tiers
+  the old walls, two thick, with a gatehouse; the square of the Hercules ('1'), marble with a
+  colonnade on two sides; the Great Church's domes west of it ('0'); the Mese, a sand street from
+  the east sea gate (the start) north, then west past the market's stalls ('3'); Niketas's
+  quarter (his doorway '9', the courtyard with a fig tree, the house at (8, 18)); blocks of houses
+  with yards and lanes south of the Mese; the warehouses, the stalls and a small church by the sea
+  on the harbour street; the quay inside the sea wall, its two gates and two piers; an east
+  quarter of houses round a fountain court. The rows are written out (no `structureStoryRows`), so
+  the Tiled import can write them back too.
+- **What was kept** (each checked before the map went in, then by the tests, the smoke run and the
+  playtest): every marker where it was (S, 0, 1, 2, 3, 4, 5, 7, 8, 9; the unused '6' is gone), the
+  gate at (9, 7) that hides 7.5's Doge's old spot (`tests/clearNear.test.ts`, where he is placed for
+  each chest), the house at (8, 18) the 7.8 pilgrims wander against (`tests/wanderActor.test.ts`),
+  the stall at (18, 15) beside '3', every literal spot of the scripts (Watson by the sea gate, the
+  chests, the woman at the stall, the 7.8 family, Jack's straight walk from (4.5, 19.5) to
+  (7.5, 16.5), the girl's way home, 7.9's start and the lamp at (4.5, 20.5)), the open ground round
+  the Hercules, and 7.5's fire: Zampanò's way from '3' to '2' to '9' (16.6 tiles) stays at least
+  four tiles from the fire's start at '1'.
+- **The floor design** (`floorDesigns["7:city"]`, the same in both banks) was made again from the
+  plan, not carried (`npm run floors` keeps a tile's old material where its ground did not change):
+  cobble for the streets (490 tiles), sand for the Mese, the Hippodrome and the harbour street
+  (195), flagstone for the forum, the church's court, the courtyard and the quay (103), marble for
+  the forecourt, the square and the church by the sea (93), brick under the market's stalls, planks
+  on the piers and grass under the trees; no mosaic and no rug. Edges and frames follow the
+  delivered rule (`scripts/floors/carry.ts`); 42 tiles take fewer edge lines than the rule asks,
+  where the zone's atlas has no such frame (grass and planks have none, one-tile strips of brick).
+  A later `npm run floors` finds it matching its map.
+- **What it changes in play**: fewer open tiles (657 reachable, from 861), so the stage lays 31
+  treats where it laid 40; the scenes' lengths move with the new streets (see the baselines).
