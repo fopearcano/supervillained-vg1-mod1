@@ -1637,6 +1637,50 @@ def drum_windows(n, v0, v1, width=0.22):
     return lambda ang, v: np.where((v > v0) & (v < v1) & (np.abs(((ang / (2 * np.pi) * n) % 1) - 0.5) < width), 1, 0)
 
 
+def closed_door(d, face, uc, w, h, *, v0=0, step=2, arch=True, rim_mat='stone', step_mat='stone'):
+    """A closed wooden door on its step (a solid footprint: no opening to the ground): the step `step` px
+    high, a px wider than the door either side (its tread a lit line), the leaves above it (planks, the
+    dark slot between them), framed by rim_mat."""
+    d.add(face, 'archdoor' if arch else 'door', uc=uc, v0=v0 + step, w=w, h=h, fill='wood', rim_mat=rim_mat)
+    if step:
+        d.add(face, 'paint', fn=lambda u, v: in_rect(u, v, uc, v0, w + 2, step), mat=step_mat,
+              light=lambda f: np.where(f == 1, 0.6, 0.3), steps=0)
+        d.add(face, 'paint', fn=lambda u, v: in_rect(u, v, uc, v0 + step - 1, w + 2, 1), add=1)
+    return d
+
+
+def alcoves(d, face, ucs, *, sill=5, w=5, h=18, stairs=()):
+    """Arched openings in a wall's foot that are not passages (the Hippodrome's outer arcade: its shops and
+    stairs): the wall closed `sill` px up under each (a lit line on its top), the inside dark brown (the
+    back wall), a step darker in the shadow of the head and of the left jamb, ink under the head; in the
+    bays listed in `stairs` (indices) a stair rising inside from the left foot (lit treads), in the others
+    a shop's shelf and its jars."""
+    v0 = sill
+    spring = v0 + h - w / 2.0
+    for n_, uc in enumerate(ucs):
+        x0 = uc - w / 2.0
+
+        def ins(u, v, uc=uc):
+            return in_arch(u, v, uc, v0, w, h) & (v < spring - 1)
+        d.add(face, 'arch', uc=uc, v0=v0, w=w, h=h, fill='void')
+        d.add(face, 'paint', fn=ins, mat='void', light=1.0, steps=0)
+        d.add(face, 'paint', fn=lambda u, v, ins=ins, x0=x0: ins(u, v) & ((u - x0 < 1) | (v >= spring - 3)), mat='void',
+              light=0.5, steps=0)
+        if n_ in stairs:
+            def stair(u, v, ins=ins, x0=x0):
+                return ins(u, v) & (v - v0 < 2 * np.floor(u - x0) + 2)
+
+            def tread(u, v, ins=ins, x0=x0):
+                return stair(u, v) & (v - v0 >= 2 * np.floor(u - x0) + 1)
+            d.add(face, 'paint', fn=stair, mat='wood', light=0.55, steps=0)
+            d.add(face, 'paint', fn=tread, mat='stone', light=0.55, steps=0)
+        else:
+            d.add(face, 'paint', fn=lambda u, v, ins=ins: ins(u, v) & (np.floor(v) == v0 + 6), mat='wood', light=0.6, steps=0)
+            d.add(face, 'paint', fn=lambda u, v, ins=ins, x0=x0: ins(u, v) & ((np.floor(v) == v0 + 7) | (np.floor(v) == v0 + 8))
+                  & ((np.floor(u - x0) == 1) | (np.floor(u - x0) == 3)), mat='terracotta', light=0.85, steps=0)
+    return d
+
+
 def socle(sc, oi, oj, a, b, h, mat='marble', top=None, seed=105, lit=0.8, shade=0.44, courses=0, paving=True,
           top_light=0.72, inset=E):
     """A raised base the size of the footprint, flush with its edges (E in, for the ink outline): lit and
@@ -1751,6 +1795,9 @@ def pediment(sc, i0, j0, w, d, z0, rise, mat='marble', roof='lead', overhang=0.0
     return prim
 
 
+HS_DOME_RISE = 20.6      # Hagia Sophia's great dome: its rise over the ring of windows (px)
+
+
 def hagia_sophia(sc, oi, oj, primary):
     """6 x 6: the Great Church as it stood in 1204 (no minarets: they are Ottoman), on its paved precinct.
     The long axis runs along i; its west front faces +i (the low outer narthex with nine doors, the Imperial
@@ -1766,19 +1813,23 @@ def hagia_sophia(sc, oi, oj, primary):
     BH = 64                                             # its walls
     si0, si1, sj0, sj1 = 0.9, 4.4, 1.25, 4.75           # the central square under the dome
     ci, cj = (si0 + si1) / 2, (sj0 + sj1) / 2
-    HS = 143                                            # the square's walls (the tympana's top)
+    HS = 152                                            # the square's walls (the tympana's top)
     # the outer narthex: one storey, nine doors, the Imperial Door (gilt frame, bronze leaves) in the middle
     L = (bj1 - bj0) * 16
     nd = Deco()
     nd.add(2, 'archdoor', uc=L / 2, v0=0, w=13, h=29, fill='gilt', rim_mat='gilt')
     nd.add(2, 'archdoor', uc=L / 2, v0=0, w=11, h=27, fill='bronze', rim_mat='gilt')
     side = [L / 2 + s_ * (10.5 + 6.5 * k) for s_ in (-1, 1) for k in range(4)]
-    nd.add(2, 'archdoor', uc=side, v0=0, w=4, h=17)
     nd.add(2, 'arch', uc=side, v0=23, w=3, h=7)
-    nd.add(1, 'archdoor', uc=4.4, v0=0, w=4, h=17)
     nd.add(0, 'line', v=32, light=1, shadow=1)
     for it in bands(0, 38, every=12, thick=2, start=11):
         nd.add(it[0], it[1], **it[2])
+    # the narthex's eight other doors and its north door: closed bronze leaves (dark bronze, a gilt rail),
+    # drawn over the brick courses
+    for f_, ucs in ((2, side), (1, [4.4])):
+        nd.add(f_, 'archdoor', uc=ucs, v0=0, w=4, h=17, fill='bronze', fill_lit=0.42, fill_shade=0.3)
+        nd.add(f_, 'paint', fn=lambda u, v, ucs=ucs: np.any([in_arch(u, v, c, 0, 4, 17) for c in ucs], axis=0) & (np.floor(v) == 8),
+               mat='gilt', light=0.8, steps=0)
     box(sc, oi + bi1, oj + bj0, 6 - E - bi1, bj1 - bj0, 38, mat=wall, top=roofm, deco=nd, seed=31, courses=4, lit=0.74,
         shade=0.42, grain_amt=0.05)
     shed_roof(sc, oi + bi1 - 0.02, oj + bj0 - 0.02, 6 - E - bi1 + 0.02, bj1 - bj0 + 0.04, 38, 7, toward='+i', mat=roofm)
@@ -1831,9 +1882,9 @@ def hagia_sophia(sc, oi, oj, primary):
     cd.add(2, 'paint', fn=lambda u, v: shell_arch(u, v, 1.0, 3.2), add=2)
     cd.add(2, 'paint', fn=lambda u, v: shell_arch(u, v, 3.2, 4.4), add=-1)
     for uc in centres(cw, 7, 8):
-        cd.add(1, 'arch', uc=uc, v0=96, w=3, h=9)
+        cd.add(1, 'arch', uc=uc, v0=HS - 47, w=3, h=9)
     for uc in centres(cw, 5, 15):
-        cd.add(1, 'arch', uc=uc, v0=112, w=4, h=12)
+        cd.add(1, 'arch', uc=uc, v0=HS - 31, w=4, h=12)
     for it in bands(BH, HS, every=12, thick=2, start=BH + 6):
         cd.add(it[0], it[1], **it[2])
     box(sc, oi + si0, oj + sj0, si1 - si0, sj1 - sj0, HS, mat=wall, top=roofm, deco=cd, seed=37, courses=4, lit=0.74,
@@ -1853,7 +1904,8 @@ def hagia_sophia(sc, oi, oj, primary):
             half_drum(sc, oi + ex, oj + ey, er, er, BH - 4, 12, eth, mat=wall, windows=3, win=(4, 10), win_w=0.18,
                       bands=((10, 12, 'light'),), seed=40, lo=0.3, hi=0.95, top_mat=roofm)
             half_shell(sc, oi + ex, oj + ey, er, er, BH + 8, 13, eth, mat=roofm, ribs=4, rib_px=1.0, lo=0.15)
-    # the ring of forty windows between their buttresses, and the great dome: huge and shallow
+    # the ring of forty windows between their buttresses, and the great dome: huge and shallow, its crown
+    # HS_DOME_RISE px over the ring (the square's walls stand as much higher: the frame keeps its height)
     r = (si1 - si0) / 2
     RH = 21
     cylinder(sc, oi + ci, oj + cj, r - 0.06, HS, RH, mat=wall, windows=drum_windows(40, 9, RH - 2, 0.2),
@@ -1864,7 +1916,7 @@ def hagia_sophia(sc, oi, oj, primary):
         bx, by = ci + (r - 0.04) * math.cos(a_), cj + (r - 0.04) * math.sin(a_)
         box(sc, oi + bx - 0.07, oj + by - 0.07, 0.14, 0.14, RH - 3, z0=HS, mat=wall, top=wall, cornice=False,
             plinth=False, corner=False, seed=42, lit=0.84, shade=0.44)
-    sq = 0.88
+    sq = HS_DOME_RISE / (ZT * (r - 0.04))
     dome(sc, oi + ci, oj + cj, r - 0.04, HS + RH, mat=roofm, squash=sq, ribs=20, rib_px=1.0, cap='gilt',
          grain_amt=0.02, lo=0.12, hi=1.0)
     if primary:
@@ -2146,8 +2198,40 @@ def milion(sc, oi, oj, primary):
     sc.zoff = z
     d = deco_of(bands(0, 52, every=12, thick=2, start=7, mat='brick'))
     d.add(0, 'line', v=46, light=1, shadow=1, mat='gilt')
-    vaulted_block(sc, oi + 0.24, oj + 0.24, 1.52, 1.52, 52, w_i=0.78, w_j=0.78, spring=20, mat='marble', seed=121, deco=d,
-                  lit=0.8, shade=0.42, quoins='brick')
+    b0, bw, pw, spr = 0.24, 1.52, 0.78, 20
+    prim = vaulted_block(sc, oi + b0, oj + b0, bw, bw, 52, w_i=pw, w_j=pw, spring=spr, mat='marble', seed=121, deco=d,
+                         lit=0.8, shade=0.42, quoins='brick')
+    # the vaults' insides in deep shade: dark brown walls going to ink under the crowns, a dark floor, and the
+    # crossing closed by a dark mass (the arches are deep, nothing beyond them shows through)
+    ci_, cj_, ri = oi + 1.0, oj + 1.0, pw / 2
+    crown = spr + ZT * ri * 0.9
+
+    def vault_paint(cv, sel, z_top=crown):
+        ctx = cv.ctx
+        lt = np.clip(1.0 - (ctx['z'] - 2) / max(1.0, z_top - 4), 0.0, 1.0)
+        cv.mat[sel] = MID['void']
+        cv.light[sel] = np.where(lt > 0.66, 1.0, np.where(lt > 0.25, 0.5, 0.0))[sel]
+        cv.steps[sel] = 0
+    rp = prim['paint']
+
+    def block_paint(cv, sel):
+        rp(cv, sel)
+        ctx = cv.ctx
+        gx, gy = ctx['gx'], ctx['gy']
+        inner = np.minimum.reduce([gx - (oi + b0), oi + b0 + bw - gx, gy - (oj + b0), oj + b0 + bw - gy]) > 4.0 / R
+        hollow = sel & inner & ((np.abs(gy - cj_) < ri + 1.5 / R) | (np.abs(gx - ci_) < ri + 1.5 / R)) & (ctx['z'] < crown + 1)
+        if hollow.any():
+            vault_paint(cv, hollow)
+    prim['paint'] = block_paint
+    core = (np.abs(sc.GX - ci_) < ri) & (np.abs(sc.GY - cj_) < ri)
+    sc.add(np.where(core, crown + 1.0, -1.0), vault_paint, bot=0.0)
+    passages = rect_mask(sc, oi + b0, oj + b0, bw, bw) & ((np.abs(sc.GX - ci_) < ri) | (np.abs(sc.GY - cj_) < ri)) & ~core
+
+    def floor_paint(cv, sel):
+        cv.mat[sel] = MID['void']
+        cv.light[sel] = 1.0
+        cv.steps[sel] = 0
+    sc.add(np.where(passages, 1.5, -1.0), floor_paint, bot=0.0)
     parapet(sc, oi + 0.24, oj + 0.24, 1.52, 1.52, 52, 3, mat='marble', t=0.06)
     cylinder(sc, oi + 1.0, oj + 1.0, 0.48, 52, 11, mat='marble', top_mat='lead', windows=drum_windows(8, 2, 9, 0.2), seed=122)
     dome(sc, oi + 1.0, oj + 1.0, 0.52, 63, mat='lead', squash=0.95, ribs=8, rib_px=1.0, cap='gilt', lo=0.12)
@@ -2279,7 +2363,13 @@ def quadriga_gate(sc, oi, oj, primary):
           & (np.mod(np.floor(v), 5) == 3) & (np.abs(u - w * 8) > 1.0), mat='gilt', light=0.8, steps=0)
     for uc in (7, w * 16 - 7):
         d.add(1, 'arch', uc=uc, v0=28, w=6, h=18, rim_mat='marble')
-    d.add(2, 'arch', uc=centres(1.6 * 16, 2, 4), v0=8, w=8, h=32, rim_mat='marble')
+    # the side gate on +i, closed by bronze doors like the great arch's (a slot, a rail, gilt studs)
+    sc_, sw, shh = 1.6 * 8, 12, 34
+    d.add(2, 'archdoor', uc=sc_, v0=0, w=sw, h=shh, fill='bronze', fill_shade=0.3, rim_mat='marble')
+    d.add(2, 'paint', fn=lambda u, v: in_arch(u, v, sc_, 0, sw, shh) & (np.abs(u - sc_) < 0.6), mat='void', light=0.0, steps=0)
+    d.add(2, 'paint', fn=lambda u, v: in_arch(u, v, sc_, 0, sw, shh) & (np.floor(v) == 15), add=-1)
+    d.add(2, 'paint', fn=lambda u, v: in_arch(u, v, sc_, 1, sw - 4, shh - 4) & (np.mod(np.floor(u - sc_ + 64), 4) == 1)
+          & (np.mod(np.floor(v), 5) == 3) & (np.abs(u - sc_) > 1.0), mat='gilt', light=0.6, steps=0)
     d.add(0, 'arch', uc=centres(w * 16, 7, 3), v0=63, w=3, h=10)
     d.add(0, 'line', v=58, light=1, shadow=1)
     box(sc, oi + E, oj + 0.2, w, 1.6, H, mat='stone', top='marble', deco=d, seed=161, lit=0.76, shade=0.4, quoins='marble')
@@ -2308,12 +2398,13 @@ def stand_seats(sc, oi, oj, primary):
 
 def stand_arcade(sc, oi, oj, primary):
     """2 x 4: the stand seen from outside: a two-storey arcaded outer wall on its +i face, the tiers' top
-    behind it. Joins end to end along j."""
+    behind it. Joins end to end along j. The ground storey's arches are the outer arcade's shops and
+    stairs (a sill, a dark-brown inside with its shelf or its stair), not passages: the stand is solid."""
     tiers(sc, oi + 0.0, oj + 0.0, 1.5, 4.0, rise_toward='+i', steps_n=9, z_lo=10, z_hi=64, mat='marble', seed=181)
     box(sc, oi + E, oj + 0.0, 1.5 - E, 4.0, 6, mat='stone', top='marble', seed=184, corner=False, cornice=False, lit=0.7, shade=0.4)
     d = deco_of(bands(0, 68, every=17, thick=2, start=15, mat='brick'))
+    alcoves(d, 2, [(k + 0.5) * 8 for k in range(8)], sill=5, w=5, h=18, stairs=(1, 4, 6))
     for k in range(8):
-        d.add(2, 'archdoor', uc=(k + 0.5) * 8, v0=0, w=5, h=22)
         d.add(2, 'arch', uc=(k + 0.5) * 8, v0=38, w=4, h=18)
     d.add(0, 'line', v=34, light=1, shadow=1)
     box(sc, oi + 1.5, oj + 0.0, 2 - E - 1.5, 4.0, 68, mat='stone', top='marble', deco=d, seed=182, lit=0.76, shade=0.4,
@@ -2626,7 +2717,7 @@ def niketas_house(sc, oi, oj, primary):
     socle(sc, oi, oj, 3, 2, T, mat='stone', seed=280, lit=0.74, shade=0.38, courses=0)
     sc.zoff = T
     d = Deco()
-    d.add(1, 'archdoor', uc=1.3 * 16, v0=0, w=8, h=20, fill='void', rim_mat='stone')
+    closed_door(d, 1, 1.3 * 16, 8, 18, step=2, rim_mat='stone')
     d.add(1, 'shutter', uc=[7, 2.62 * 16 - 7], v0=10, w=4, h=8, shutter_mat='blue')
     d.add(2, 'shutter', uc=centres(1.4 * 16, 2, 3), v0=10, w=4, h=8, shutter_mat='blue')
     box(sc, oi + 0.24, oj + 0.18, 2.62, 1.4, 28, mat='stone', top='stone', deco=d, seed=281, courses=4, lit=0.74, shade=0.4)
@@ -3551,9 +3642,11 @@ def canopy(sc, i0, j0, w, d, z0, h, mat='foliage', seed=941, gaps=0.2, cell=8):
     return sc.add(top, leaf_painter(ci, cj, z0 + h / 2, max(w, d) / 2, h, mat, seed + 2, lo=0.2, hi=0.95), bot=z0)
 
 
-def wheel(sc, ci, cj, r, zc, half=0.03, axis='j', seed=951):
-    """A cart wheel: a vertical disc of radius r tiles (its axle along `axis`), a dark rim, spokes, a hub."""
-    if axis == 'j':                          # the disc in the i-z plane: its face is the lit +j face
+def wheel(sc, ci, cj, r, zc, half=0.03, axis='j', spokes=6, seed=951):
+    """A cart wheel that reads at 1x: a vertical disc of radius r tiles (its axle along `axis`: along j its face
+    is the lit +j face), a rim 1 px wide catching the light (brightest on its upper left), `spokes` spokes
+    1 px wide on the screen, lit, the dark of the wheel between them, a lit hub."""
+    if axis == 'j':                          # the disc in the i-z plane
         dd = sc.GX - ci
         m = np.abs(sc.GY - cj) < half
     else:
@@ -3562,19 +3655,34 @@ def wheel(sc, ci, cj, r, zc, half=0.03, axis='j', seed=951):
     hh = ZT * np.sqrt(np.clip(r * r - dd * dd, 0, None))
     inside = m & (np.abs(dd) < r)
     top = np.where(inside, zc + hh, -1.0)
+    RZ = r * ZT                              # the radius in px of height
+    zo = sc.zoff
+    if axis == 'j':                          # the hub on the screen (on the face seen) and a spoke's direction there
+        hx, hy = (ci - cj - half) * 16, (ci + cj + half) * 8 - (zc + zo)
+        sdir = lambda c, s_: (c * 16 / ZT, c * 8 / ZT - s_)
+    else:
+        hx, hy = (ci + half - cj) * 16, (ci + half + cj) * 8 - (zc + zo)
+        sdir = lambda c, s_: (-c * 16 / ZT, c * 8 / ZT - s_)
 
     def paint(cv, sel):
         ctx = cv.ctx
         f = ctx['face']
         a_ = (ctx['gx'] - ci) if axis == 'j' else (ctx['gy'] - cj)
-        q = np.hypot(a_ / r, (ctx['z'] - zc) / (r * ZT))
-        ang = np.arctan2((ctx['z'] - zc) / ZT, a_)
-        spoke = (np.abs(((ang / (2 * np.pi) * 4) % 1) - 0.5) > 0.34) & (q < 0.72)
+        q = ctx['z'] - zc
+        rho = np.hypot(a_ * ZT, q) / RZ
+        ox, oy = ctx['sx'] - hx, ctx['sy'] - hy
+        spoke = np.zeros(ox.shape, bool)
+        for k in range(max(1, spokes // 2)):
+            th = math.pi / 2 + math.pi * k / max(1, spokes // 2)
+            vx, vy = sdir(math.cos(th), math.sin(th))
+            spoke |= np.abs(ox * vy - oy * vx) / math.hypot(vx, vy) < 0.5
+        rim = (rho > 1 - 1.2 / RZ) | (f != (1 if axis == 'j' else 2))
+        hub = rho < 0.26
+        upper_left = q - a_ * ZT > 0
+        light = np.where(rim, np.where(upper_left, 1.0, 0.72), np.where(hub, 0.8, np.where(spoke, 0.7, 0.0)))
         cv.mat[sel] = MID['wood']
-        light = np.where(f == 0, 0.7, np.where(f == 1, 0.8, 0.4))
-        steps = np.where(q > 0.72, -1.0, np.where(spoke | (q < 0.28), 0.0, -4.0))
         cv.light[sel] = light[sel]
-        cv.steps[sel] = steps[sel]
+        cv.steps[sel] = 0
     sc.add(top, paint, bot=np.where(inside, np.maximum(zc - hh, 0.0), 0.0))
 
 
@@ -3612,28 +3720,67 @@ def oculi(prim, ci, cj, z0, r, squash, n=6, rings=(0.45,), size=0.12):
 
 # ---- the low pieces (at most LOW_TOP px), each fenced on every edge ------------------------------
 def cart_shed(sc, oi, oj, seed=1001):
-    """1 x 1, low: a yard in a board fence (low on +j, so the wheel shows), a lean-to on two posts at its
-    back, and a two-wheeled cart drawn half out from under it, its shafts resting on the ground toward +i."""
-    fence(sc, oi, oj, 1, 1, 6, 'boards', sides=('-j', '-i', '+i'), seed=seed)
-    fence(sc, oi, oj, 1, 1, 4.5, 'boards', sides=('+j',), seed=seed + 20)
-    bd = Deco().add(0, 'paint', fn=lambda u, v: np.mod(np.floor(u + 64), 3) == 0, add=-1)
-    slab(sc, oi + 0.06, oj + 0.06, 0.88, 0.07, 18, seed=seed + 1, deco=bd)
-    slab(sc, oi + 0.06, oj + 0.13, 0.07, 0.32, 16, seed=seed + 2, deco=bd)
-    for pi in (0.12, 0.88):
-        post(sc, oi + pi, oj + 0.44, 15, seed=seed + 3)
-    shed_roof(sc, oi + 0.04, oj + 0.04, 0.92, 0.44, 15, 6, toward='+j', mat='terracotta', seed=seed + 4)
-    # the cart: its bed of planks between two wheels, side boards, the shafts
-    slab(sc, oi + 0.18, oj + 0.43, 0.54, 0.26, 2, z0=4.6, seed=seed + 5, lit=0.66, shade=0.34)
-    sb = Deco().add(0, 'paint', fn=lambda u, v: np.mod(np.floor(u + 64), 4) == 0, add=-1)
-    for pj in (0.43, 0.65):
-        slab(sc, oi + 0.18, oj + pj, 0.54, 0.04, 3, z0=6.6, seed=seed + 6, deco=sb, lit=0.72, shade=0.36)
-    slab(sc, oi + 0.18, oj + 0.47, 0.04, 0.18, 3, z0=6.6, seed=seed + 7)
-    for pj in (0.4, 0.72):
-        wheel(sc, oi + 0.44, oj + pj, 0.26, 5.2, half=0.025, axis='j', seed=seed + 8)
-    for pj in (0.5, 0.6):
-        slab(sc, oi + 0.72, oj + pj, 0.12, 0.03, 1.5, z0=3.5, seed=seed + 9)
-        slab(sc, oi + 0.84, oj + pj, 0.1, 0.03, 1.5, z0=1.5, seed=seed + 9)
-    cylinder(sc, oi + 0.82, oj + 0.22, 0.08, 0, 7, mat='wood', top_mat='wood', bands=((1, 2, 'dark'), (5, 6, 'dark')), seed=seed + 11)
+    """1 x 1, low: an open cart shed, no walls: a stone platform flush with the footprint (its kerb along every
+    edge), a lean-to of tiles on four posts over its back, the floor in its shade; under the eaves, drawn half
+    out toward the street (+j), a two-wheeled cart heaped with hay, its big wheel on the lit side (a lit rim,
+    four spokes, a hub), its tailboard toward -i and its shafts resting on the platform toward +i."""
+    P, JE = 4.5, 0.62                    # the platform's height, the roof's eave (j)
+    ZE, ZB = 12.0, 16.3                  # the roof at its eave and at its back (on the platform)
+    plat = socle(sc, oi, oj, 1, 1, P, mat='stone', seed=seed, lit=0.74, shade=0.38)
+    rp = plat['paint']
+
+    def plat_paint(cv, sel):
+        rp(cv, sel)
+        ctx = cv.ctx
+        shade = sel & (ctx['face'] == 0) & (ctx['gy'] < oj + JE + 0.03)
+        cv.steps[shade] -= 2
+    plat['paint'] = plat_paint
+    sc.zoff = P
+    # the lean-to: a thin roof of tiles falling toward +j on four posts
+    a0, a1, b0, b1 = oi + 0.04, oi + 0.96, oj + 0.04, oj + JE
+    inside = (sc.GX >= a0) & (sc.GX < a1) & (sc.GY >= b0) & (sc.GY < b1)
+    rtop = np.where(inside, ZE + (ZB - ZE) * np.clip((b1 - sc.GY) / (b1 - b0), 0, 1), -1.0)
+    sc.add(rtop, roof_painter('terracotta', ZE, 'rows', seed + 2), bot=np.where(inside, rtop - 1.5, 0.0))
+    for (pi, pj) in ((0.09, 0.09), (0.91, 0.09), (0.09, JE - 0.05), (0.91, JE - 0.05)):
+        zr = ZE + (ZB - ZE) * (b1 - (oj + pj)) / (b1 - b0) - 1.5
+        post(sc, oi + pi, oj + pj, zr, t=0.06, seed=seed + 3)
+    # under the roof at the back: a yoke hung on the beam
+    slab(sc, oi + 0.3, oj + 0.1, 0.4, 0.04, 1.5, z0=9, seed=seed + 4, lit=0.7, shade=0.36)
+    # the cart: its axle along j, the bed of planks between the wheels, side and end boards, the hay, the shafts
+    ci, cjb, cjf, r = 0.46, 0.52, 0.9, 0.32
+    zc = r * ZT
+    slab(sc, oi + ci - 0.03, oj + cjb, 0.06, cjf - cjb, 1.2, z0=zc - 0.6, seed=seed + 6, lit=0.5, shade=0.3)
+    i0, i1, j0, j1 = 0.14, 0.8, cjb + 0.03, cjf - 0.03
+    pl = Deco().add(0, 'paint', fn=lambda u, v: np.mod(np.floor(u + 64), 3) == 0, add=-1)
+    slab(sc, oi + i0, oj + j0, i1 - i0, j1 - j0, 1.5, z0=zc + 0.6, seed=seed + 7, deco=pl, lit=0.66, shade=0.34)
+    zb = zc + 2.1
+    for (bi, bj, bw, bd) in ((i0, j0, i1 - i0, 0.03), (i0, j1 - 0.03, i1 - i0, 0.03), (i0, j0, 0.03, j1 - j0),
+                             (i1 - 0.03, j0, 0.03, j1 - j0)):
+        slab(sc, oi + bi, oj + bj, bw, bd, 2.2, z0=zb, seed=seed + 8, deco=pl, lit=0.72, shade=0.36)
+    hci, hcj, hri, hrj, hz = 0.45, 0.73, 0.31, 0.16, 7.4
+    d2 = ((sc.GX - (oi + hci)) / hri) ** 2 + ((sc.GY - (oj + hcj)) / hrj) ** 2
+    hay = d2 < 1
+    htop = np.where(hay, zb + hz * np.sqrt(np.clip(1 - d2, 0, None)) ** 0.8, -1.0)
+
+    def hay_paint(cv, sel):
+        ctx = cv.ctx
+        L = lambert(ctx)
+        x = np.floor(ctx['sx']).astype(np.int64) + 4096
+        y = np.floor(ctx['sy']).astype(np.int64) + 4096
+        straw = hash2((x + y) // 2, y, seed + 9)             # short strands slanting down to the right
+        steps = np.where(straw < 0.22, -1.0, np.where(straw > 0.8, 1.0, 0.0))
+        steps = steps - (hash2(x, y, seed + 10) < 0.06) * 1.0
+        cv.mat[sel] = MID['goods']
+        cv.light[sel] = np.clip(0.35 + 0.6 * L, 0, 1)[sel]
+        cv.steps[sel] = steps[sel]
+    sc.add(htop, hay_paint, bot=np.where(hay, zb, 0.0))
+    for pj in (0.62, 0.78):
+        slab(sc, oi + i1, oj + pj, 0.08, 0.03, 1.2, z0=zc - 0.2, seed=seed + 11, lit=0.7, shade=0.36)
+        slab(sc, oi + i1 + 0.08, oj + pj, 0.07, 0.03, 1.2, z0=zc - 2.4, seed=seed + 11, lit=0.7, shade=0.36)
+        slab(sc, oi + i1 + 0.15, oj + pj, 0.05, 0.03, 1.2, z0=0, seed=seed + 11, lit=0.7, shade=0.36)
+    for cj_ in (cjb, cjf):
+        wheel(sc, oi + ci, oj + cj_, r, zc, half=0.025, axis='j', spokes=4, seed=seed + 12)
+    sc.zoff = 0
 
 
 def woodpile_corner(sc, oi, oj, seed=1011):
@@ -3936,6 +4083,49 @@ def stoa(sc, oi, oj, along='i', seed=1121):
               mat='houselead', seed=seed + 4)
 
 
+def market_hall(sc, oi, oj, seed=1131):
+    """1 x 3: a covered market hall along j, its gable end to the street (+j): the hall's whitewashed nave
+    under a tiled gable roof, a clerestory of small arched windows under its eaves on +i, its big door
+    closed on a step in the gable end and an oculus in the gable; along +i a lower aisle of coursed stone
+    under a lean-to, three booths in its wall, each a dark window over the long counter (planks on a stone
+    base) with its goods, a striped awning over each."""
+    e, NI, AI = 0.06, 0.58, 0.76         # the nave from e to NI, the aisle to AI, the counter to the edge
+    NH, AH, CH = 28, 15, 5               # the nave's walls, the aisle's, the counter
+    J, L = 3 - 2 * e, (3 - 2 * e) * 16
+    nw = (NI - e) * 16
+    nd = Deco()
+    closed_door(nd, 1, nw / 2, 5, 11, step=2, rim_mat='stone')
+    nd.add(1, 'arch', uc=nw / 2, v0=18, w=2, h=5, rim_mat='stone')
+    nd.add(2, 'arch', uc=centres(L, 6, 3), v0=22.5, w=2, h=4)
+    nd.add(0, 'line', v=21, light=1, shadow=1)
+    box(sc, oi + e, oj + e, NI - e, J, NH, mat='plaster', top='plaster', deco=nd, seed=seed, quoins='stone', lit=0.78,
+        shade=0.42)
+    gr = gable_roof(sc, oi + e - 0.03, oj + e - 0.03, NI - e + 0.06, J + 0.03, NH, 7.6, along='j', mat='terracotta',
+                    overhang=0.0, seed=seed + 1, gable_mat='plaster')
+    decorate(gr, oi + e - 0.03, oj + e - 0.03, NI - e + 0.06, J + 0.03, NH,
+             Deco().add(1, 'oculus', uc=(NI - e + 0.06) * 8, v0=1.5, w=3, rim_mat='stone'))
+    # the aisle: its wall with the booths' windows, its lean-to up to the clerestory's foot
+    booths = centres(L, 3, 2)
+    ad = Deco()
+    ad.add(2, 'rect', uc=booths, v0=CH + 1, w=9, h=6, fill='void', rim_mat='wood')
+    box(sc, oi + NI, oj + e, AI - NI, J, AH, mat='stone', top='stone', deco=ad, seed=seed + 2, courses=3, lit=0.74, shade=0.38)
+    shed_roof(sc, oi + NI - 0.02, oj + e - 0.02, AI - NI + 0.02, J + 0.04, AH, 6, toward='+i', mat='terracotta', seed=seed + 3)
+    # the counter along the street, the awnings over it, the goods on it
+    cd = Deco().add(0, 'line', v=CH - 1.5, light=1, shadow=1)
+    box(sc, oi + AI, oj + e, 1 - e - AI, J, CH, mat='stone', top='wood', deco=cd, seed=seed + 4, lit=0.7, shade=0.36,
+        top_light=0.66)
+    gk = (('jar', 'basket'), ('bolts', 'jar'), ('basket', 'crate'))
+    cols = (('cloth', 'red'), ('cloth', 'green'), ('cloth', 'blue'))
+    for q, uc in enumerate(booths):
+        jc = 3 - e - uc / 16
+        awning(sc, oi + AI, oj + jc - 0.36, 1 - e - AI - 0.02, 0.72, AH - 1.5, AH - 6, '+i', cols=cols[q], seed=seed + 10 + q,
+               posts=False)
+        sc.zoff = CH
+        for n_, s_ in enumerate((-1, 1)):
+            goods(sc, oi + AI + 0.09, oj + jc + s_ * 0.18, gk[q][n_], seed + 20 + 2 * q + n_)
+        sc.zoff = 0
+
+
 def gable_house(sc, oi, oj, seed=1201):
     """3 x 2: a house with its broad gable to the street (+j): a stone ground floor (a wide arched portal,
     grilled windows), two plastered storeys set back above it, a wooden balcony on corbels across the
@@ -3987,8 +4177,9 @@ def tower_house(sc, oi, oj, seed=1211):
             if k == 0:
                 if q == 0:
                     dd.add(1, 'archdoor', uc=8, v0=0, w=6, h=13, fill='wood', rim_mat='stone')
-                    dd.add(1, 'rect', uc=21, v0=0, w=8, h=12, fill='void')
-                    dd.add(1, 'paint', fn=lambda u, v: (np.abs(u - 21) < 4.5) & (v > 12) & (v < 13.5), mat='wood', light=0.6, steps=0)
+                    # the wide door of the store under its wooden lintel: closed, on its step
+                    closed_door(dd, 1, 21, 8, 11, step=2, arch=False, rim_mat='stone')
+                    dd.add(1, 'paint', fn=lambda u, v: (np.abs(u - 21) < 4.5) & (v > 13) & (v < 14.5), mat='wood', light=0.6, steps=0)
                 else:
                     dd.add(1, 'shutter', uc=8.5, v0=6, w=3, h=6, shutter_mat='green')
                     dd.add(2, 'archdoor', uc=7, v0=0, w=5, h=13, fill='wood', rim_mat='stone')
@@ -4110,7 +4301,7 @@ def stepped_house(sc, oi, oj, seed=1241):
     flat roof the upper house's terrace; an outside stair along +i climbs to it, a stepped parapet beside."""
     e, js, ist, sh = 0.06, 1.42, 1.54, 18
     base = 18
-    bd = Deco().add(2, 'archdoor', uc=centres((js - e) * 16, 1), v0=0, w=6, h=11, fill='void', rim_mat='stone')
+    bd = closed_door(Deco(), 2, centres((js - e) * 16, 1)[0], 6, 11, step=2, rim_mat='stone')
     box(sc, oi + e, oj + e, 2 - 2 * e, js - e, base, mat='stone', top='stone', deco=bd, courses=3, seed=seed, lit=0.7, shade=0.36)
     for k in range(3):
         d = Deco()
@@ -4369,7 +4560,7 @@ def HOUSES():
         K('h22e', 2, 2, lambda sc, oi, oj, p: bath_house(sc, oi, oj)),
         K('h22f', 2, 2, lambda sc, oi, oj, p: pigeon_house(sc, oi, oj)),
         K('h31d', 3, 1, lambda sc, oi, oj, p: stoa(sc, oi, oj, 'i')),
-        K('h13d', 1, 3, lambda sc, oi, oj, p: stoa(sc, oi, oj, 'j', seed=1131)),
+        K('h13d', 1, 3, lambda sc, oi, oj, p: market_hall(sc, oi, oj)),
         K('h32c', 3, 2, lambda sc, oi, oj, p: gable_house(sc, oi, oj)),
         K('h32d', 3, 2, lambda sc, oi, oj, p: tower_house(sc, oi, oj)),
         K('h32e', 3, 2, lambda sc, oi, oj, p: court_house(sc, oi, oj)),
