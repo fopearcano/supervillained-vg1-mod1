@@ -1856,31 +1856,33 @@ def boukoleon(sc, oi, oj, primary):
 
 
 def palace_hall(sc, oi, oj, primary):
-    """4 x 3: a terraced palace hall on its marble terrace: the hall (two storeys of 36, porphyry bands,
-    a lead roof) and two tiers of arcades stepping down toward +i, standing on the terrace."""
-    T = 8
+    """4 x 3: a palace hall on its marble terrace, long and low: one tall storey of arched windows
+    (gilt rims, a porphyry band), a lead hip roof, and an arcaded portico toward +i on the terrace.
+    Kept low (PALACE_HALL_TOP): the hall at (24, 12) stands in front of the 7.5 Doge's places by the
+    last chest, and a frame taller than 100 px hides them (tests/clearNear.test.ts)."""
+    T = 5
     socle(sc, oi, oj, 4, 3, T, mat='marble', seed=60, lit=0.82, shade=0.46)
     sc.zoff = T
     mar = 'marble'
-    H = 72
+    H = 29
     jw = 3 - 2 * E
     d = Deco()
-    for uc in centres(2.95 * 16, 5, 3):
-        d.add(1, 'arch', uc=uc, v0=42, w=6, h=22, rim_mat='gilt')
-        d.add(1, 'arch', uc=uc, v0=6, w=6, h=22, rim_mat='marble')
+    for uc in centres(2.95 * 16, 6, 3):
+        d.add(1, 'arch', uc=uc, v0=6, w=5, h=17, rim_mat='gilt')
     for uc in centres(jw * 16, 5, 3):
-        d.add(2, 'arch', uc=uc, v0=42, w=6, h=22, rim_mat='gilt')
-    for it in bands(0, H, every=36, thick=2, start=34, mat='porphyry'):
-        d.add(it[0], it[1], **it[2])
+        d.add(2, 'arch', uc=uc, v0=6, w=5, h=17, rim_mat='gilt')
+    d.add(0, 'band', v0=2, v1=4, mat='porphyry', mortar=False)
+    d.add(0, 'line', v=H - 3, light=1, shadow=1)
     box(sc, oi + E, oj + E, 3.0 - E, jw, H, mat=mar, top='lead', deco=d, seed=61, lit=0.8, shade=0.44)
-    hip_roof(sc, oi + E - 0.02, oj + E - 0.02, 3.04 - E, jw + 0.04, H, 14, mat='lead', overhang=0.0)
-    # the two tiers of arcades stepping down toward +i
-    arcade_slab(sc, oi + 3.42, oj + E, 4 - E - 3.42, jw, 34, along='j', bays=5, margin=2, arch_w=8, arch_h=27, mat=mar, seed=62,
-                lit=0.84, shade=0.46, sill=6)
-    parapet(sc, oi + 3.42, oj + E, 4 - E - 3.42, jw, 34, 4, mat=mar, t=0.06, sides=('+i', '-j', '+j'))
-    arcade_slab(sc, oi + 3.0, oj + E, 0.42, jw, 32, z0=34, along='j', bays=5, margin=2, arch_w=7, arch_h=24, mat=mar,
-                seed=63, lit=0.84, shade=0.46, sill=5)
+    hip_roof(sc, oi + E - 0.02, oj + E - 0.02, 3.04 - E, jw + 0.04, H, PALACE_HALL_TOP - T - H, mat='lead', overhang=0.0)
+    # the portico toward +i: an arcade on the terrace, its roof a parapeted walk
+    arcade_slab(sc, oi + 3.0, oj + E, 4 - E - 3.0, jw, 21, along='j', bays=5, margin=2, arch_w=8, arch_h=16, mat=mar, seed=62,
+                lit=0.84, shade=0.46, sill=5)
+    parapet(sc, oi + 3.0, oj + E, 4 - E - 3.0, jw, 21, 4, mat=mar, t=0.06, sides=('+i', '-j', '+j'))
     sc.zoff = 0
+
+
+PALACE_HALL_TOP = 42     # z px: the frame's h at most 100 (see palace_hall)
 
 
 def octagon(sc, oi, oj, primary):
@@ -2620,8 +2622,10 @@ def church3(sc, oi, oj, primary):
         ov_cross(sc, oi + 1.5, oj + 1.5, H + 48 + ZT * 0.55 * 0.96 - 1)
 
 
-LANDMARK_TOPS = {   # the catalogue's targets for the top above the ground: z px (as LOW_TOP and the houses read heights)
-    'hagiaSophia': (200, 220), 'hagiaEirene': (120, 140), 'boukoleon': (110, 130), 'palaceHall': (90, 100),
+# the catalogue's targets for the top above the ground: z px (as LOW_TOP and the houses read heights); the
+# palace hall is the exception, kept low (PALACE_HALL_TOP: its frame must not hide the 7.5 Doge's places)
+LANDMARK_TOPS = {
+    'hagiaSophia': (200, 220), 'hagiaEirene': (120, 140), 'boukoleon': (110, 130), 'palaceHall': (36, 42),
     'octagon': (110, 120), 'pharos': (160, 180), 'chalke': (90, 100), 'justinianColumn': (180, 195),
     'milion': (85, 95), 'senate': (75, 85), 'porphyryColumn': (165, 175), 'carvedColumn': (160, 170),
     'basilica': (85, 95), 'quadrigaGate': (115, 125), 'standSeats': (70, 80), 'standArcade': (70, 80),
