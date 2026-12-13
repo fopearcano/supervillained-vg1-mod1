@@ -1649,6 +1649,50 @@ def closed_door(d, face, uc, w, h, *, v0=0, step=2, arch=True, rim_mat='stone', 
     return d
 
 
+def shop_window_items(face, uc, w, h, *, v0=0, sill=5, rim_mat='wood', goods_mats=('terracotta', 'goods', 'blue', 'red'),
+                      seed=0):
+    """A shop's open front that is not a way in, as Deco items: a counter `sill` px high across its foot (wood
+    planks, its top edge lit, jars standing on it), above it the shallow shop and its back wall close behind
+    (dark wood panelling, lit, never the void), a lit shelf with its goods on it, the void only as the lintel's
+    shadow along the head (2 px). With sill=0 the counter is in front of it (a street counter)."""
+    lt = lambda a, b: (lambda f: np.where(f == 1, a, b))
+    items = [(face, 'rect', dict(uc=uc, v0=v0, w=w, h=h, fill='wood', fill_lit=0.36, fill_shade=0.2, rim_mat=rim_mat,
+                                 sill=False))]
+    top = v0 + h
+    items.append((face, 'paint', dict(fn=lambda u, v: in_rect(u, v, uc, v0 + sill, w, h - sill) & (np.mod(np.floor(u - uc + 64), 3) == 0),
+                                      add=-1)))
+    shelf = v0 + sill + max(3, (h - sill) // 2)
+    if shelf < top - 3:
+        items.append((face, 'paint', dict(fn=lambda u, v: in_rect(u, v, uc, shelf, w, 1), mat='wood', light=lt(0.72, 0.42), steps=0)))
+        n_ = len(goods_mats)
+
+        def on_shelf(k):
+            def fn(u, v):
+                ui = np.floor(u - uc + w / 2.0 + 64).astype(np.int64) - 64
+                return in_rect(u, v, uc, shelf + 1, w - 1, 2) & (ui % 3 != 2) & (((ui // 3) + seed) % n_ == k)
+            return fn
+        for k, m in enumerate(goods_mats):
+            items.append((face, 'paint', dict(fn=on_shelf(k), mat=m, light=lt(0.78, 0.5), steps=0)))
+    items.append((face, 'paint', dict(fn=lambda u, v: in_rect(u, v, uc, top - 2, w, 2), mat='void', light=0.5, steps=0)))
+    if sill:
+        items.append((face, 'paint', dict(fn=lambda u, v: in_rect(u, v, uc, v0, w + 2, sill), mat='wood', light=lt(0.6, 0.32),
+                                          steps=0)))
+        items.append((face, 'paint', dict(fn=lambda u, v: in_rect(u, v, uc, v0, w + 2, sill) & (np.mod(np.floor(u - uc + 64), 4) == 0),
+                                          add=-1)))
+        items.append((face, 'paint', dict(fn=lambda u, v: in_rect(u, v, uc, v0 + sill - 1, w + 2, 1), add=2)))
+        items.append((face, 'paint', dict(fn=lambda u, v: in_rect(u, v, uc, v0 + sill, w - 2, 2)
+                                          & (np.mod(np.floor(u - uc + w / 2.0 + 64) + seed, 4) == 1), mat='terracotta',
+                                          light=lt(0.82, 0.5), steps=0)))
+    return items
+
+
+def shop_window(d, face, uc, w, h, **kw):
+    for ucc in (uc if isinstance(uc, (list, tuple)) else [uc]):
+        for it in shop_window_items(face, ucc, w, h, **kw):
+            d.add(it[0], it[1], **it[2])
+    return d
+
+
 def alcoves(d, face, ucs, *, sill=5, w=5, h=18, stairs=()):
     """Arched openings in a wall's foot that are not passages (the Hippodrome's outer arcade: its shops and
     stairs): the wall closed `sill` px up under each (a lit line on its top), the inside dark brown (the
@@ -1795,74 +1839,82 @@ def pediment(sc, i0, j0, w, d, z0, rise, mat='marble', roof='lead', overhang=0.0
     return prim
 
 
-HS_DOME_RISE = 20.6      # Hagia Sophia's great dome: its rise over the ring of windows (px)
+HS_DOME_RISE = 22.0      # Hagia Sophia's great dome: its rise over the ring of windows (px), huge and shallow
 
 
 def hagia_sophia(sc, oi, oj, primary):
-    """6 x 6: the Great Church as it stood in 1204 (no minarets: they are Ottoman), on its paved precinct.
-    The long axis runs along i; its west front faces +i (the low outer narthex with nine doors, the Imperial
-    Door in the middle), the east is behind at -i. A broad mass stepping up to the dome: the aisles and
-    galleries over the whole plan, the four buttress towers on the long sides, the exedrae, the two great
-    half-domes leaning on the central square west and east, the square's tympana (the great arches), and
-    the huge shallow dome on its ring of forty windows."""
+    """6 x 6: the Great Church as it stood in 1204 (no minarets: they are Ottoman), on its paved precinct,
+    seen from the south-west: a broad, low cascade of lead roofs under the great dome. The long axis runs
+    along i; its west front faces +i (the low outer narthex, its nine doors closed bronze, the Imperial Door
+    in the middle), the east is behind at -i. The aisles and galleries are one massive block over the whole
+    plan; the four great buttress piers stand out from its long sides at the square's corners, rising to
+    about the dome's foot with their tops sloping outward; the central square rises only a little over them
+    (on +j and -j its tympana under the great arches); the two great half-domes lean on it west (+i, the one
+    on the west face) and east, each with its two smaller exedrae, stepping down to the galleries' roofs; the
+    great dome, the widest thing on the roof, sits on its ring of forty windows almost on the mass."""
     T = 7
     socle(sc, oi, oj, 6, 6, T, mat='stone', top='marble', seed=29, lit=0.76, shade=0.4)
     sc.zoff = T
     wall, roofm = 'ochre', 'lead'
-    bi0, bi1, bj0, bj1 = 0.12, 5.4, 0.7, 5.3          # the body: aisles below, galleries above
-    BH = 64                                             # its walls
-    si0, si1, sj0, sj1 = 0.9, 4.4, 1.25, 4.75           # the central square under the dome
+    bi0, bi1, bj0, bj1 = 0.15, 5.25, 0.55, 5.45         # the body: aisles below, galleries above
+    BH = 56                                             # its walls
+    si0, si1, sj0, sj1 = 1.05, 4.45, 1.3, 4.7           # the central square under the dome
     ci, cj = (si0 + si1) / 2, (sj0 + sj1) / 2
-    HS = 152                                            # the square's walls (the tympana's top)
-    # the outer narthex: one storey, nine doors, the Imperial Door (gilt frame, bronze leaves) in the middle
+    RH = 13                                             # the ring of forty windows
+    HS = 111                                            # the square's walls (the tympana's top, the dome's foot)
+    HD0, RU, RW = 82, 0.75, 1.4                          # the half-domes: spring (their crowns at HS - 2), depth, half-width
+    NH = 34                                             # the narthex
+    # the outer narthex: one storey, nine doors closed in bronze, the Imperial Door (gilt frame) in the middle
     L = (bj1 - bj0) * 16
     nd = Deco()
-    nd.add(2, 'archdoor', uc=L / 2, v0=0, w=13, h=29, fill='gilt', rim_mat='gilt')
-    nd.add(2, 'archdoor', uc=L / 2, v0=0, w=11, h=27, fill='bronze', rim_mat='gilt')
-    side = [L / 2 + s_ * (10.5 + 6.5 * k) for s_ in (-1, 1) for k in range(4)]
-    nd.add(2, 'arch', uc=side, v0=23, w=3, h=7)
-    nd.add(0, 'line', v=32, light=1, shadow=1)
-    for it in bands(0, 38, every=12, thick=2, start=11):
+    for it in bands(0, NH, every=12, thick=2, start=11):
         nd.add(it[0], it[1], **it[2])
-    # the narthex's eight other doors and its north door: closed bronze leaves (dark bronze, a gilt rail),
-    # drawn over the brick courses
+    nd.add(2, 'archdoor', uc=L / 2, v0=0, w=13, h=27, fill='gilt', rim_mat='gilt')
+    nd.add(2, 'archdoor', uc=L / 2, v0=0, w=11, h=25, fill='bronze', rim_mat='gilt')
+    side = [L / 2 + s_ * (10.5 + 6.5 * k) for s_ in (-1, 1) for k in range(4)]
+    nd.add(2, 'arch', uc=side, v0=21, w=3, h=7)
+    nd.add(0, 'line', v=30, light=1, shadow=1)
     for f_, ucs in ((2, side), (1, [4.4])):
-        nd.add(f_, 'archdoor', uc=ucs, v0=0, w=4, h=17, fill='bronze', fill_lit=0.42, fill_shade=0.3)
-        nd.add(f_, 'paint', fn=lambda u, v, ucs=ucs: np.any([in_arch(u, v, c, 0, 4, 17) for c in ucs], axis=0) & (np.floor(v) == 8),
+        nd.add(f_, 'archdoor', uc=ucs, v0=0, w=4, h=16, fill='bronze', fill_lit=0.42, fill_shade=0.3)
+        nd.add(f_, 'paint', fn=lambda u, v, ucs=ucs: np.any([in_arch(u, v, c, 0, 4, 16) for c in ucs], axis=0) & (np.floor(v) == 7),
                mat='gilt', light=0.8, steps=0)
-    box(sc, oi + bi1, oj + bj0, 6 - E - bi1, bj1 - bj0, 38, mat=wall, top=roofm, deco=nd, seed=31, courses=4, lit=0.74,
+    box(sc, oi + bi1, oj + bj0, 6 - E - bi1, bj1 - bj0, NH, mat=wall, top=roofm, deco=nd, seed=31, courses=4, lit=0.74,
         shade=0.42, grain_amt=0.05)
-    shed_roof(sc, oi + bi1 - 0.02, oj + bj0 - 0.02, 6 - E - bi1 + 0.02, bj1 - bj0 + 0.04, 38, 7, toward='+i', mat=roofm)
-    # the body: arched aisle windows, the galleries' paired windows, the west gallery over the narthex
+    shed_roof(sc, oi + bi1 - 0.02, oj + bj0 - 0.02, 6 - E - bi1 + 0.02, bj1 - bj0 + 0.04, NH, 7, toward='+i', mat=roofm)
+    # the body: arched aisle windows, the galleries' paired windows, the west gallery's over the narthex
     bd = Deco()
     for uc in centres((bi1 - bi0) * 16, 9, 3):
-        bd.add(1, 'arch', uc=uc, v0=7, w=5, h=16)
-        bd.add(1, 'bifora', uc=uc, v0=38, w=7, h=16)
+        bd.add(1, 'arch', uc=uc, v0=8, w=5, h=15)
+        bd.add(1, 'bifora', uc=uc, v0=36, w=7, h=15)
     for uc in centres((bj1 - bj0) * 16, 7, 4):
-        bd.add(2, 'arch', uc=uc, v0=42, w=4, h=14)
+        bd.add(2, 'arch', uc=uc, v0=NH + 9, w=4, h=12)
     bd.add(0, 'line', v=32, light=1, shadow=1)
     for it in bands(0, BH, every=12, thick=2, start=3):
         bd.add(it[0], it[1], **it[2])
     box(sc, oi + bi0, oj + bj0, bi1 - bi0, bj1 - bj0, BH, mat=wall, top=roofm, deco=bd, seed=33, courses=4, lit=0.74,
         shade=0.42, grain_amt=0.05)
-    hip_roof(sc, oi + bi0, oj + bj0, bi1 - bi0, bj1 - bj0, BH, 56, mat=roofm, overhang=0.04)   # lean-to's up to the square
-    # the four great buttresses on the long sides at the square's corners: deep piers from the square out
-    # past the walls, their tops sloping outward (lower than the dome's foot)
-    TH = 92
-    for pi in (si0 - 0.45, si1 - 0.45):
-        for (pj0, pj1, sd) in [(E, sj0, '-j'), (sj1, 6 - E, '+j')]:
-            pd = deco_of(bands(0, TH, every=12, thick=2, start=3))
-            pd.add(2, 'slit', uc=[(pj1 - pj0) * 16 - 6], v0=74, w=1, h=8)
-            pd.add(1, 'arch', uc=7.2, v0=50, w=4, h=12)
-            pd.add(1, 'arch', uc=[5.6, 8.8], v0=18, w=3, h=11)
-            pd.add(2, 'arch', uc=[(pj1 - pj0) * 16 - 6], v0=18, w=3, h=11)
-            box(sc, oi + pi, oj + pj0, 0.9, pj1 - pj0, TH, mat=wall, top=roofm, deco=pd, seed=35, courses=4, lit=0.76,
-                shade=0.4, grain_amt=0.05)
-            shed_roof(sc, oi + pi - 0.02, oj + pj0 - 0.02, 0.94, pj1 - pj0 + 0.04, TH, 24, toward=sd, mat=roofm)
-    # the central square: on +j and -j the tympana under the great arches (the arch in relief, two rows
-    # of windows in it); on +i and -i the great arches round the half-domes
+    # the galleries' lead roofs: low lean-to's from the outer walls up to the square (12 px over the walls there)
+    hb = min(bi1 - bi0, bj1 - bj0) / 2 + 0.04
+    hip_roof(sc, oi + bi0, oj + bj0, bi1 - bi0, bj1 - bj0, BH, 14 * hb / (sj0 - bj0 + 0.04), mat=roofm, overhang=0.04)
+    # the four great buttress piers at the square's corners, out from the long sides to the footprint's edges,
+    # stepping down outward in three stages, each under a lead cap sloping outward: from about the dome's foot
+    # by the square, to just over the galleries' walls where they stand out from them
+    PW = 0.7
+    stages = ((0.0, 0.42, HS - 9), (0.42, sj0 - bj0, BH + 20), (sj0 - bj0, sj0 - E, BH + 6))   # (from, to the square, top)
+    for pi in (si0 - PW / 2, si1 - PW / 2):
+        for sd in ('-j', '+j'):
+            for n_, (d0, d1, zt) in enumerate(stages):
+                pj0, pj1 = (sj0 - d1, sj0 - d0) if sd == '-j' else (sj1 + d0, sj1 + d1)
+                pd = deco_of(bands(0, zt, every=12, thick=2, start=3))
+                if n_ == 2:
+                    pd.add(1, 'slit', uc=PW * 8, v0=zt - 18, w=1, h=8)
+                    pd.add(1, 'arch', uc=PW * 8, v0=18, w=3, h=11)
+                box(sc, oi + pi, oj + pj0, PW, pj1 - pj0, zt - 4, mat=wall, top=roofm, deco=pd, seed=35 + n_, courses=4,
+                    lit=0.76, shade=0.4, grain_amt=0.05)
+                shed_roof(sc, oi + pi - 0.02, oj + pj0 - 0.02, PW + 0.04, pj1 - pj0 + 0.04, zt - 4, 5, toward=sd, mat=roofm)
+    # the central square: on +j and -j the tympana under the great arches (the arch in relief, two rows of
+    # windows in it); on +i and -i the great arches round the half-domes
     cw = (si1 - si0) * 16
-
     r_ = cw / 2 - 2.5
     vc = HS - 3 - r_
 
@@ -1870,10 +1922,9 @@ def hagia_sophia(sc, oi, oj, primary):
         du = np.abs(u - cw / 2)
         rr = np.where(v > vc, np.hypot(du, v - vc), du)
         return (v > vc - 8) & (rr > r_ - b) & (rr <= r_ - a)
-    HD0, HDR, RW = 78, 34, 1.56                         # the half-domes' spring, rise, half-width
 
     def shell_arch(u, v, a=0.0, b=2.2):        # on +i, the arch round the half-dome (its outline + a..b px)
-        q = np.hypot((u - cw / 2) / (RW * 16 + 0.5), (v - HD0) / (HDR + 0.5))
+        q = np.hypot((u - cw / 2) / (RW * 16 + 0.5), (v - HD0) / (HS - 2 - HD0 + 0.5))
         return (v > HD0) & (q > 1 + a / 26) & (q <= 1 + b / 26)
     cd = Deco()
     cd.add(1, 'paint', fn=lambda u, v: great_arch(u, v, 0.0, 2.6), mat='brick', light=0.62, steps=0)
@@ -1882,33 +1933,33 @@ def hagia_sophia(sc, oi, oj, primary):
     cd.add(2, 'paint', fn=lambda u, v: shell_arch(u, v, 1.0, 3.2), add=2)
     cd.add(2, 'paint', fn=lambda u, v: shell_arch(u, v, 3.2, 4.4), add=-1)
     for uc in centres(cw, 7, 8):
-        cd.add(1, 'arch', uc=uc, v0=HS - 47, w=3, h=9)
+        cd.add(1, 'arch', uc=uc, v0=HS - 34, w=3, h=9)
     for uc in centres(cw, 5, 15):
-        cd.add(1, 'arch', uc=uc, v0=HS - 31, w=4, h=12)
+        cd.add(1, 'arch', uc=uc, v0=HS - 22, w=4, h=11)
     for it in bands(BH, HS, every=12, thick=2, start=BH + 6):
         cd.add(it[0], it[1], **it[2])
     box(sc, oi + si0, oj + sj0, si1 - si0, sj1 - sj0, HS, mat=wall, top=roofm, deco=cd, seed=37, courses=4, lit=0.74,
         shade=0.42, grain_amt=0.05)
-    hip_roof(sc, oi + si0, oj + sj0, si1 - si0, sj1 - sj0, HS, 30, mat=roofm, overhang=0.03)
+    hip_roof(sc, oi + si0, oj + sj0, si1 - si0, sj1 - sj0, HS, 12, mat=roofm, overhang=0.03)
     # the half-domes, west (+i) and east (-i): quarter-ellipsoids leaning on the square, springing over the
-    # gallery roofs from a band of five windows; the exedrae, smaller, on their diagonals
-    for (x0, ru, th, er) in [(si1, 1.0, 0.0, 0.5), (si0, 0.78, math.pi, 0.44)]:
-        half_drum(sc, oi + x0, oj + cj, ru, RW, BH, HD0 - BH, th, mat=wall, windows=5, win=(HD0 - BH - 11, HD0 - BH - 3),
+    # galleries' roofs from a band of five windows, their crowns at the square's top; the exedrae, smaller and
+    # lower, on their diagonals
+    for (x0, th) in [(si1, 0.0), (si0, math.pi)]:
+        half_drum(sc, oi + x0, oj + cj, RU, RW, BH, HD0 - BH, th, mat=wall, windows=5, win=(HD0 - BH - 11, HD0 - BH - 3),
                   win_w=0.17, bands=((HD0 - BH - 2, HD0 - BH, 'light'),), seed=39, lo=0.3, hi=0.95, top_mat=roofm)
-        half_shell(sc, oi + x0, oj + cj, ru, RW, HD0, HDR, th, mat=roofm, ribs=8, rib_px=1.1, lo=0.12)
+        half_shell(sc, oi + x0, oj + cj, RU, RW, HD0, HS - 2 - HD0, th, mat=roofm, ribs=8, rib_px=1.1, lo=0.12)
         for sg in (-1, 1):
             phi = sg * math.radians(56)
-            ex = x0 + math.cos(th) * ru * math.cos(phi)
+            ex = x0 + math.cos(th) * RU * math.cos(phi)
             ey = cj + RW * math.sin(phi)
             eth = th + (-sg if th else sg) * math.radians(45)
-            half_drum(sc, oi + ex, oj + ey, er, er, BH - 4, 12, eth, mat=wall, windows=3, win=(4, 10), win_w=0.18,
-                      bands=((10, 12, 'light'),), seed=40, lo=0.3, hi=0.95, top_mat=roofm)
-            half_shell(sc, oi + ex, oj + ey, er, er, BH + 8, 13, eth, mat=roofm, ribs=4, rib_px=1.0, lo=0.15)
-    # the ring of forty windows between their buttresses, and the great dome: huge and shallow, its crown
-    # HS_DOME_RISE px over the ring (the square's walls stand as much higher: the frame keeps its height)
+            er = 0.42
+            half_drum(sc, oi + ex, oj + ey, er, er, BH - 4, 14, eth, mat=wall, windows=3, win=(5, 11), win_w=0.18,
+                      bands=((12, 14, 'light'),), seed=40, lo=0.3, hi=0.95, top_mat=roofm)
+            half_shell(sc, oi + ex, oj + ey, er, er, BH + 10, 12, eth, mat=roofm, ribs=4, rib_px=1.0, lo=0.15)
+    # the ring of forty windows between their buttresses, and the great dome, huge and shallow on it
     r = (si1 - si0) / 2
-    RH = 21
-    cylinder(sc, oi + ci, oj + cj, r - 0.06, HS, RH, mat=wall, windows=drum_windows(40, 9, RH - 2, 0.2),
+    cylinder(sc, oi + ci, oj + cj, r - 0.06, HS, RH, mat=wall, windows=drum_windows(40, 3, RH - 2, 0.2),
              bands=((RH - 2, RH, 'light'),), seed=41, lo=0.3, hi=0.96)
     nb = 20
     for k in range(nb):
@@ -1971,10 +2022,10 @@ def boukoleon(sc, oi, oj, primary):
     mar = 'marble'
     for (i0, w) in [(E, 1.62 - E), (5.38, 1.62 - E)]:
         d = deco_of(bands(0, 96, every=16, thick=2, start=14, mat='brick'))
-        d.add(1, 'arch', uc=centres(w * 16, 2, 3), v0=4, w=8, h=20, rim_mat='marble')
+        d.add(1, 'arch', uc=centres(w * 16, 2, 3), v0=10, w=8, h=15, rim_mat='marble')
         d.add(1, 'arch', uc=centres(w * 16, 2, 3), v0=36, w=8, h=20, rim_mat='marble')
         d.add(1, 'bifora', uc=centres(w * 16, 2, 3), v0=68, w=9, h=18, rim_mat='marble')
-        d.add(2, 'arch', uc=centres(2.5 * 16, 3, 3), v0=4, w=7, h=19, rim_mat='marble')
+        d.add(2, 'arch', uc=centres(2.5 * 16, 3, 3), v0=10, w=7, h=14, rim_mat='marble')
         d.add(2, 'arch', uc=centres(2.5 * 16, 3, 3), v0=36, w=7, h=19, rim_mat='marble')
         d.add(2, 'bifora', uc=centres(2.5 * 16, 3, 3), v0=68, w=8, h=17, rim_mat='marble')
         d.add(0, 'line', v=31, light=1, shadow=1, t=2)
@@ -1983,16 +2034,28 @@ def boukoleon(sc, oi, oj, primary):
         hip_roof(sc, oi + i0 - 0.03, oj + 0.17, w + 0.06, 2.56, 96, 12, mat='lead', overhang=0.0)
     # the central range: the hall behind, an open arcade below (the forecourt's portico), the loggia above
     i0, w = 1.62, 3.76
+    SB = 5                                              # the arcade's stylobate: the porch floor a step up
     d = deco_of(bands(0, 62, every=15, thick=2, start=14, mat='brick'))
     d.add(0, 'line', v=30, light=1, shadow=1, t=2)
     box(sc, oi + i0, oj + 0.25, w, 1.6, 62, mat=mar, top='stone', deco=d, seed=52, lit=0.8, shade=0.44)
+    sty = Deco().add(0, 'paint', fn=lambda u, v: v >= SB - 1, add=2)
+    sp = box(sc, oi + i0, oj + 1.85, w, 0.42, SB, mat=mar, top='marble', deco=sty, seed=59, corner=False, cornice=False,
+             lit=0.56, shade=0.32, top_light=0.42)
+    sp_paint = sp['paint']
+
+    def sty_paint(cv, sel):
+        sp_paint(cv, sel)
+        nose = sel & (cv.ctx['face'] == 0) & (cv.ctx['gy'] > oj + 2.27 - 1.3 / 16)
+        cv.light[nose] = 0.95
+    sp['paint'] = sty_paint
     arcade_slab(sc, oi + i0, oj + 1.85, w, 0.42, 30, along='i', bays=6, margin=1, arch_w=8, arch_h=24, mat=mar, seed=53,
                 deco=deco_of(bands(0, 30, every=15, thick=2, start=14, mat='brick')), lit=0.82, shade=0.45, corner=False,
-                sill=5)
+                sill=SB)
     ld = Deco()
     for uc in centres(w * 16, 3, 4):
         ld.add(1, 'arch', uc=[uc - 7, uc + 7], v0=6, w=5, h=16, rim_mat='marble')
-        ld.add(1, 'archdoor', uc=uc, v0=0, w=7, h=22, rim_mat='gilt')
+        ld.add(1, 'archdoor', uc=uc, v0=0, w=7, h=22, fill='wood', rim_mat='gilt')
+        ld.add(1, 'paint', fn=lambda u, v, uc=uc: in_arch(u, v, uc, 0, 7, 22) & (v >= 17), mat='glass', light=0.5, steps=0)
     ld.add(0, 'line', v=30, light=1, shadow=1)
     box(sc, oi + i0, oj + 1.85, w, 0.42, 32, z0=30, mat=mar, top='stone', deco=ld, seed=54, lit=0.8, shade=0.44, corner=False)
     # the balcony: one marble slab along the loggia on corbels, a balustrade of little posts
@@ -2191,9 +2254,57 @@ def justinian_column(sc, oi, oj, primary):
     sc.zoff = 0
 
 
+# The Milion's statues: Constantine and Helena, gilt bronze, each holding the tall cross (hand-pixelled to read
+# at 1x against the dark vault: the crowned head, the chlamys or the veiled robe, the staff of the cross).
+# 1..4: the gilt ramp from dark to light; on the shaded (+i) face every tone a step darker.
+CONSTANTINE_ROWS = [
+    '.4.....',
+    '.3..4.4',
+    '343.443',
+    '.3..432',
+    '.3..322',
+    '.3443322',
+    '.3.4432',
+    '.3.4332',
+    '.3.4321',
+    '.3.4321',
+    '.3.4321',
+    '.3.4321',
+    '.344321',
+    '.343321',
+    '.2.2.21',
+]
+HELENA_ROWS = [
+    '.....4.',
+    '4.4..3.',
+    '344.343',
+    '3432.3.',
+    '3322.3.',
+    '233443.',
+    '23443.3',
+    '.3433.3',
+    '.3432.3',
+    '.3432.3',
+    '.3432.3',
+    '34432.3',
+    '34432.3',
+    '34332.3',
+    '.2.21.2',
+]
+
+
+def statue_sprite(rows, shade, bank):
+    k = -1 if shade else 0
+    pal = {c: ('gilt', max(0, int(c) - 1 + k) if c != '4' else (-1 if not shade else 3)) for c in '1234'}
+    return pixels_sprite([r.replace('.', ' ') for r in rows], pal, bank)
+
+
 def milion(sc, oi, oj, primary):
     """2 x 2: the Milion, the mile-stone of the Empire, on its stepped podium: a four-way arch under a
-    small dome; its vaults open onto the podium's top, in deep shade."""
+    small dome. Its two arches on the street are not ways in: each is closed at its foot by a marble dais
+    (a raised block, its top edge lit) bearing a gilt statue, Constantine under the +j arch, Helena under the
+    +i one, each holding the cross; the vault dark above them, the dais's top in the vault's shade (never
+    lighter than it), the crossing behind a dark mass: no light and no ground show through."""
     z = podium(sc, oi, oj, 2, 2, MONUMENT_STEPS, seed=120, dark_rect=(oi + 0.24, oj + 0.24, 1.52, 1.52))
     sc.zoff = z
     d = deco_of(bands(0, 52, every=12, thick=2, start=7, mat='brick'))
@@ -2201,14 +2312,15 @@ def milion(sc, oi, oj, primary):
     b0, bw, pw, spr = 0.24, 1.52, 0.78, 20
     prim = vaulted_block(sc, oi + b0, oj + b0, bw, bw, 52, w_i=pw, w_j=pw, spring=spr, mat='marble', seed=121, deco=d,
                          lit=0.8, shade=0.42, quoins='brick')
-    # the vaults' insides in deep shade: dark brown walls going to ink under the crowns, a dark floor, and the
-    # crossing closed by a dark mass (the arches are deep, nothing beyond them shows through)
+    # the vaults' insides in deep shade: dark brown walls going to ink under the crowns, and the crossing
+    # closed by a dark mass (the arches are deep, nothing beyond them shows through)
     ci_, cj_, ri = oi + 1.0, oj + 1.0, pw / 2
     crown = spr + ZT * ri * 0.9
+    DH = 5                                   # the daises
 
     def vault_paint(cv, sel, z_top=crown):
         ctx = cv.ctx
-        lt = np.clip(1.0 - (ctx['z'] - 2) / max(1.0, z_top - 4), 0.0, 1.0)
+        lt = np.clip(1.0 - (ctx['z'] - DH) / max(1.0, z_top - DH - 2), 0.0, 1.0)
         cv.mat[sel] = MID['void']
         cv.light[sel] = np.where(lt > 0.66, 1.0, np.where(lt > 0.25, 0.5, 0.0))[sel]
         cv.steps[sel] = 0
@@ -2222,16 +2334,47 @@ def milion(sc, oi, oj, primary):
         hollow = sel & inner & ((np.abs(gy - cj_) < ri + 1.5 / R) | (np.abs(gx - ci_) < ri + 1.5 / R)) & (ctx['z'] < crown + 1)
         if hollow.any():
             vault_paint(cv, hollow)
+        # the reveals of the two street arches: the jambs and the soffit 2 px in from the face, shaded marble
+        f = ctx['face']
+        rev = hollow & (((gy > oj + b0 + bw - 2.2 / 16) & (np.abs(gx - ci_) < ri + 1.5 / R)) |
+                        ((gx > oi + b0 + bw - 2.2 / 16) & (np.abs(gy - cj_) < ri + 1.5 / R))) & (ctx['z'] > DH)
+        cv.mat[rev] = MID['marble']
+        cv.light[rev] = np.where(f[rev] == 1, 0.42, 0.24)
+        cv.steps[rev] = 0
     prim['paint'] = block_paint
     core = (np.abs(sc.GX - ci_) < ri) & (np.abs(sc.GY - cj_) < ri)
     sc.add(np.where(core, crown + 1.0, -1.0), vault_paint, bot=0.0)
-    passages = rect_mask(sc, oi + b0, oj + b0, bw, bw) & ((np.abs(sc.GX - ci_) < ri) | (np.abs(sc.GY - cj_) < ri)) & ~core
+    # the back passages' floors (hidden), in the vault's shade
+    back = rect_mask(sc, oi + b0, oj + b0, bw, bw) & (((np.abs(sc.GX - ci_) < ri) & (sc.GY < cj_)) |
+                                                      ((np.abs(sc.GY - cj_) < ri) & (sc.GX < ci_))) & ~core
 
     def floor_paint(cv, sel):
         cv.mat[sel] = MID['void']
-        cv.light[sel] = 1.0
+        cv.light[sel] = 0.5
         cv.steps[sel] = 0
-    sc.add(np.where(passages, 1.5, -1.0), floor_paint, bot=0.0)
+    sc.add(np.where(back, 1.5, -1.0), floor_paint, bot=0.0)
+    # the daises in the two street arches: from the crossing to the arch's face, DH px high; the riser
+    # marble (lit on +j, in shade on +i) with a lit top edge and a dark foot, the top in the vault's shade
+    def dais_paint(cv, sel):
+        ctx = cv.ctx
+        f = ctx['face']
+        zz = ctx['z']
+        front = (ctx['gy'] > oj + b0 + bw - 1.3 / 16) | (ctx['gx'] > oi + b0 + bw - 1.3 / 16)
+        lip = (f == 0) & front                         # the top's front edge: lit
+        mm = np.where((f == 0) & ~lip, MID['void'], MID['marble'])
+        light = np.where(f == 1, 0.36, np.where(f == 2, 0.2, np.where(lip, 1.0, 0.5)))
+        steps = np.where((f > 0) & (zz > DH - 1.2), 2.0, 0.0) - np.where((f > 0) & (zz < 1.0), 1.0, 0.0)
+        steps = np.where(f == 0, 0.0, steps)
+        cv.mat[sel] = mm[sel]
+        cv.light[sel] = light[sel]
+        cv.steps[sel] = steps[sel]
+    edge = oj + b0 + bw
+    sc.add(np.where((np.abs(sc.GX - ci_) < ri) & (sc.GY >= cj_ + ri) & (sc.GY < edge), float(DH), -1.0), dais_paint, bot=0.0)
+    edge = oi + b0 + bw
+    sc.add(np.where((np.abs(sc.GY - cj_) < ri) & (sc.GX >= ci_ + ri) & (sc.GX < edge), float(DH), -1.0), dais_paint, bot=0.0)
+    if primary:
+        sc.overlay(lambda bank: statue_sprite(CONSTANTINE_ROWS, False, bank), ci_ - 0.04, oj + b0 + bw - 0.16, DH, (4, 14))
+        sc.overlay(lambda bank: statue_sprite(HELENA_ROWS, True, bank), oi + b0 + bw - 0.16, cj_ - 0.04, DH, (3, 14))
     parapet(sc, oi + 0.24, oj + 0.24, 1.52, 1.52, 52, 3, mat='marble', t=0.06)
     cylinder(sc, oi + 1.0, oj + 1.0, 0.48, 52, 11, mat='marble', top_mat='lead', windows=drum_windows(8, 2, 9, 0.2), seed=122)
     dome(sc, oi + 1.0, oj + 1.0, 0.52, 63, mat='lead', squash=0.95, ribs=8, rib_px=1.0, cap='gilt', lo=0.12)
@@ -2856,7 +2999,7 @@ def church3(sc, oi, oj, primary):
 # the catalogue's targets for the top above the ground: z px (as LOW_TOP and the houses read heights); the
 # palace hall is the exception, kept low (PALACE_HALL_TOP: its frame must not hide the 7.5 Doge's places)
 LANDMARK_TOPS = {
-    'hagiaSophia': (200, 220), 'hagiaEirene': (120, 140), 'boukoleon': (110, 130), 'palaceHall': (36, 42),
+    'hagiaSophia': (150, 170), 'hagiaEirene': (120, 140), 'boukoleon': (110, 130), 'palaceHall': (36, 42),
     'octagon': (110, 120), 'pharos': (160, 180), 'chalke': (90, 100), 'justinianColumn': (180, 195),
     'milion': (85, 95), 'senate': (75, 85), 'porphyryColumn': (165, 175), 'carvedColumn': (160, 170),
     'basilica': (85, 95), 'quadrigaGate': (115, 125), 'standSeats': (70, 80), 'standArcade': (70, 80),
@@ -2909,9 +3052,12 @@ def LANDMARKS():
 # Houses: no ink outline (the delivered houses have none), the bank's grain, dark-brown edges.
 # Each frame is a spec (storeys, materials, roof, features) and its own seeded details.
 # ================================================================================================
-def awning(sc, i0, j0, w, d, z_hi, z_lo, toward, cols=('cloth', 'red'), seed=401, posts=True):
+def awning(sc, i0, j0, w, d, z_hi, z_lo, toward, cols=('cloth', 'red'), seed=401, posts=True, stripe=3, deep=False):
     """A striped cloth awning sloping from a wall (z_hi) down to its hem (z_lo) toward `toward`
-    ('+j' or '+i'), inside the footprint; two thin posts under the hem."""
+    ('+j' or '+i'), inside the footprint; two thin posts under the hem. `stripe`: the stripes' width
+    (px); `deep`: the coloured stripes two steps darker than the cloth's (they read in both banks: the
+    CURRENT bank's pale greens and browns do not part from the pale cloth at the same light) and the
+    hem (the cloth's edge) dark in the stripes' colour."""
     inside = rect_mask(sc, i0, j0, w, d)
     t = (sc.GY - j0) / d if toward == '+j' else (sc.GX - i0) / w
     top = np.where(inside, z_hi + (z_lo - z_hi) * np.clip(t, 0, 1), -1.0)
@@ -2920,11 +3066,16 @@ def awning(sc, i0, j0, w, d, z_hi, z_lo, toward, cols=('cloth', 'red'), seed=401
         ctx = cv.ctx
         f = ctx['face']
         rr = (ctx['gx'] if toward == '+j' else ctx['gy']) * 16 + 64
-        k = np.floor(rr / 3).astype(np.int64) % len(cols)
+        k = np.floor(rr / stripe).astype(np.int64) % len(cols)
         mm = np.zeros(ctx['sx'].shape, np.int32)
         for n_, c in enumerate(cols):
             mm = np.where(k == n_, MID[c], mm)
         light = np.where(f == 0, 0.62, np.where(f == 1, 0.5, 0.3))
+        if deep:
+            plain = mm == MID['cloth']
+            light = np.where(plain, np.where(f == 0, 0.62, 0.34), np.where(f == 0, 0.3, 0.0))
+            mm = np.where(f != 0, MID[cols[-1]], mm)
+            light = np.where(f != 0, 0.0, light)
         steps = grain(ctx, 0.02, seed, pits=0.0)
         cv.mat[sel] = mm[sel]
         cv.light[sel] = light[sel]
@@ -3076,7 +3227,8 @@ def storey_openings(face, L, H, k, R, S, door=False):
             elif style == 'grille':
                 items.append((face, 'grille', dict(uc=uc, v0=5, w=4, h=6, grille_mat='wood')))
             elif style == 'shop':
-                items.append((face, 'rect', dict(uc=uc, v0=0, w=min(pitch - 2, 7), h=min(H - 5, 11), fill='void')))
+                items += shop_window_items(face, uc, min(pitch - 2, 7), min(H - 5, 11), sill=5, rim_mat=S.get('trim') or 'wood',
+                                           seed=n_)
             continue
         if R.chance(S.get('blank', 0.08)) and nb > 1:
             continue
@@ -3644,8 +3796,9 @@ def canopy(sc, i0, j0, w, d, z0, h, mat='foliage', seed=941, gaps=0.2, cell=8):
 
 def wheel(sc, ci, cj, r, zc, half=0.03, axis='j', spokes=6, seed=951):
     """A cart wheel that reads at 1x: a vertical disc of radius r tiles (its axle along `axis`: along j its face
-    is the lit +j face), a rim 1 px wide catching the light (brightest on its upper left), `spokes` spokes
-    1 px wide on the screen, lit, the dark of the wheel between them, a lit hub."""
+    is the lit +j face), a rim 1 px wide catching the light all round (brightest on its upper left), `spokes`
+    spokes 1 px wide on the screen, a mid wood darker than the rim, the shadow behind the wheel between them
+    (the darkest), a lit hub."""
     if axis == 'j':                          # the disc in the i-z plane
         dd = sc.GX - ci
         m = np.abs(sc.GY - cj) < half
@@ -3671,16 +3824,26 @@ def wheel(sc, ci, cj, r, zc, half=0.03, axis='j', spokes=6, seed=951):
         q = ctx['z'] - zc
         rho = np.hypot(a_ * ZT, q) / RZ
         ox, oy = ctx['sx'] - hx, ctx['sy'] - hy
+        # the rim: the wheel's pixels with a screen neighbour off the wheel, or one down or up to the left (a closed
+        # 1 px ring on the screen, even where the silhouette steps out by a pixel)
+        seen = sel & (f == (1 if axis == 'j' else 2))
+        pad = np.pad(seen, 1)
+        edge = seen & ~(pad[1:-1, 2:] & pad[1:-1, :-2] & pad[2:, 1:-1] & pad[:-2, 1:-1] & pad[2:, :-2] & pad[:-2, :-2])
         spoke = np.zeros(ox.shape, bool)
         for k in range(max(1, spokes // 2)):
             th = math.pi / 2 + math.pi * k / max(1, spokes // 2)
             vx, vy = sdir(math.cos(th), math.sin(th))
             spoke |= np.abs(ox * vy - oy * vx) / math.hypot(vx, vy) < 0.5
-        rim = (rho > 1 - 1.2 / RZ) | (f != (1 if axis == 'j' else 2))
-        hub = rho < 0.26
+        tread = sel & ~seen                  # the felloe's thickness: a mid wood behind the rim
+        rim = (edge | (rho > 1 - 1.2 / RZ)) & ~tread
+        hub = (rho < 0.17) & ~tread
         upper_left = q - a_ * ZT > 0
-        light = np.where(rim, np.where(upper_left, 1.0, 0.72), np.where(hub, 0.8, np.where(spoke, 0.7, 0.0)))
-        cv.mat[sel] = MID['wood']
+        light = np.where(tread, 0.55, np.where(spoke, 0.8, 0.0))
+        # the rim and the hub in the pale ash of a worn felloe (the wood's ramp tops out at a mid tone in CURRENT,
+        # no lighter than the cart and the platform around it)
+        mm = np.where(rim | hub, MID['goods'], MID['wood'])
+        light = np.where(rim | hub, np.where(upper_left | hub, 1.0, 0.84), light)
+        cv.mat[sel] = mm[sel]
         cv.light[sel] = light[sel]
         cv.steps[sel] = 0
     sc.add(top, paint, bot=np.where(inside, np.maximum(zc - hh, 0.0), 0.0))
@@ -3734,6 +3897,9 @@ def cart_shed(sc, oi, oj, seed=1001):
         ctx = cv.ctx
         shade = sel & (ctx['face'] == 0) & (ctx['gy'] < oj + JE + 0.03)
         cv.steps[shade] -= 2
+        # the front wheel's foot on the platform: its shadow where the rim stands (it stands on the floor)
+        foot = sel & (ctx['face'] == 0) & (np.abs(ctx['gx'] - (oi + 0.46)) < 0.13) & (ctx['gy'] > oj + 0.84) & (ctx['gy'] < oj + 0.92)
+        cv.steps[foot] -= 2
     plat['paint'] = plat_paint
     sc.zoff = P
     # the lean-to: a thin roof of tiles falling toward +j on four posts
@@ -3747,7 +3913,7 @@ def cart_shed(sc, oi, oj, seed=1001):
     # under the roof at the back: a yoke hung on the beam
     slab(sc, oi + 0.3, oj + 0.1, 0.4, 0.04, 1.5, z0=9, seed=seed + 4, lit=0.7, shade=0.36)
     # the cart: its axle along j, the bed of planks between the wheels, side and end boards, the hay, the shafts
-    ci, cjb, cjf, r = 0.46, 0.52, 0.9, 0.32
+    ci, cjb, cjf, r = 0.46, 0.5, 0.84, 0.32       # the front wheel back from the kerb: it stands on the platform's floor
     zc = r * ZT
     slab(sc, oi + ci - 0.03, oj + cjb, 0.06, cjf - cjb, 1.2, z0=zc - 0.6, seed=seed + 6, lit=0.5, shade=0.3)
     i0, i1, j0, j1 = 0.14, 0.8, cjb + 0.03, cjf - 0.03
@@ -3757,7 +3923,7 @@ def cart_shed(sc, oi, oj, seed=1001):
     for (bi, bj, bw, bd) in ((i0, j0, i1 - i0, 0.03), (i0, j1 - 0.03, i1 - i0, 0.03), (i0, j0, 0.03, j1 - j0),
                              (i1 - 0.03, j0, 0.03, j1 - j0)):
         slab(sc, oi + bi, oj + bj, bw, bd, 2.2, z0=zb, seed=seed + 8, deco=pl, lit=0.72, shade=0.36)
-    hci, hcj, hri, hrj, hz = 0.45, 0.73, 0.31, 0.16, 7.4
+    hci, hcj, hri, hrj, hz = 0.45, 0.67, 0.31, 0.15, 7.4
     d2 = ((sc.GX - (oi + hci)) / hri) ** 2 + ((sc.GY - (oj + hcj)) / hrj) ** 2
     hay = d2 < 1
     htop = np.where(hay, zb + hz * np.sqrt(np.clip(1 - d2, 0, None)) ** 0.8, -1.0)
@@ -3774,12 +3940,12 @@ def cart_shed(sc, oi, oj, seed=1001):
         cv.light[sel] = np.clip(0.35 + 0.6 * L, 0, 1)[sel]
         cv.steps[sel] = steps[sel]
     sc.add(htop, hay_paint, bot=np.where(hay, zb, 0.0))
-    for pj in (0.62, 0.78):
+    for pj in (0.58, 0.76):
         slab(sc, oi + i1, oj + pj, 0.08, 0.03, 1.2, z0=zc - 0.2, seed=seed + 11, lit=0.7, shade=0.36)
         slab(sc, oi + i1 + 0.08, oj + pj, 0.07, 0.03, 1.2, z0=zc - 2.4, seed=seed + 11, lit=0.7, shade=0.36)
         slab(sc, oi + i1 + 0.15, oj + pj, 0.05, 0.03, 1.2, z0=0, seed=seed + 11, lit=0.7, shade=0.36)
     for cj_ in (cjb, cjf):
-        wheel(sc, oi + ci, oj + cj_, r, zc, half=0.025, axis='j', spokes=4, seed=seed + 12)
+        wheel(sc, oi + ci, oj + cj_, r, zc, half=0.025, axis='j', spokes=6, seed=seed + 12)
     sc.zoff = 0
 
 
@@ -4004,7 +4170,12 @@ def icon_shop(sc, oi, oj, seed=1111):
     the painted sign hanging from the jetty; a tiled gable to +j."""
     e, ir, sh = 0.06, 0.6, 18
     g = Deco()
-    g.add(2, 'rect', uc=16, v0=0, w=24, h=14, fill='void')
+    # the shop's back wall close behind the counter (not a way in): dark wood panelling, lit, a shelf along it,
+    # the jetty's shadow along its head
+    g.add(2, 'rect', uc=16, v0=0, w=24, h=14, fill='wood', fill_lit=0.5, fill_shade=0.36, sill=False)
+    g.add(2, 'paint', fn=lambda u, v: in_rect(u, v, 16, 0, 24, 12) & (np.mod(np.floor(u + 64), 4) == 0), add=-1)
+    g.add(2, 'paint', fn=lambda u, v: in_rect(u, v, 16, 5, 24, 1), mat='wood', light=0.6, steps=0)
+    g.add(2, 'paint', fn=lambda u, v: in_rect(u, v, 16, 12, 24, 2), mat='void', light=0.5, steps=0)
     g.add(1, 'archdoor', uc=4.5, v0=0, w=5, h=13, fill='wood', rim_mat='stone')
 
     def icons(u, v):
@@ -4044,11 +4215,14 @@ def icon_shop(sc, oi, oj, seed=1111):
 
 
 def stoa(sc, oi, oj, along='i', seed=1121):
-    """3 x 1 (1 x 3): a stoa of shops along an avenue: three wide arches on marble piers (a low counter
-    in each), the portico behind them with the goods, the shops' doors in the brick back wall, a lead
-    lean-to roof over it all, a plain end wall with a window."""
+    """3 x 1 (1 x 3): a stoa of shops along an avenue: three wide arches on marble piers, a porch you cannot
+    walk on through: its floor raised a step (a marble stylobate, its nosing lit) from the arches back to the
+    shops' brick wall close behind, lit, the shops' doors in it closed (wooden leaves on the floor), a small
+    window over each, the goods standing on the porch floor; a lead lean-to roof over it all, a plain end
+    wall with a window."""
     e = 0.06
     L = 3 - 2 * e
+    SF = 4                          # the porch floor: a step up from the street (the arcade's sill)
 
     def R_(p0, q0, pl, ql):         # (along, across from the back) -> (i0, j0, w, d)
         return (oi + p0, oj + q0, pl, ql) if along == 'i' else (oi + q0, oj + p0, ql, pl)
@@ -4056,15 +4230,33 @@ def stoa(sc, oi, oj, along='i', seed=1121):
     back = Deco()
     for it in bands(0, 28, every=8, thick=2, start=4, mat='stone'):
         back.add(it[0], it[1], **it[2])
-    back.add(f_front, 'archdoor', uc=centres(L * 16, 3), v0=0, w=7, h=14, fill='void', rim_mat='stone')
+    for uc in centres(L * 16, 3):
+        closed_door(back, f_front, uc, 6, 11, v0=SF, step=0, rim_mat='stone')
     back.add(f_front, 'rect', uc=centres(L * 16, 3), v0=19, w=3, h=3)
-    box(sc, *R_(e, e, L, 0.4), 28, mat='brick', top='brick', deco=back, seed=seed, lit=0.5, shade=0.28)
-    # the goods in the portico, before the shop doors
+    BW = 0.6                        # the back wall's face: the porch is shallow (from BW to the arcade)
+    box(sc, *R_(e, e, L, BW - e), 28, mat='brick', top='brick', deco=back, seed=seed, lit=0.62, shade=0.34)
+    # the porch floor: a marble stylobate from the back wall to the arcade (under it too), its riser in shade
+    # under a lit nosing, the floor in the porch's shade behind the arches
+    sty = Deco().add(0, 'paint', fn=lambda u, v: v >= SF - 1, add=2)
+    sp = box(sc, *R_(e, BW, L, 1 - e - BW), SF, mat='marble', top='marble', deco=sty, seed=seed + 5, corner=False,
+             cornice=False, lit=0.5, shade=0.3, top_light=0.36)
+    sp_paint = sp['paint']
+
+    def sty_paint(cv, sel):
+        sp_paint(cv, sel)
+        ctx = cv.ctx
+        q = ctx['gy'] - oj if along == 'i' else ctx['gx'] - oi
+        nose = sel & (ctx['face'] == 0) & (q > 1 - e - 1.3 / 16)
+        cv.light[nose] = 0.9
+    sp['paint'] = sty_paint
+    # the goods on the porch floor, before the shop doors
     gk = ('jar', 'bolts', 'sack', 'basket', 'crate', 'jar')
+    sc.zoff = SF
     for q, t_ in enumerate(np.arange(0.3, L, 0.42)):
-        p, qq = (e + t_, 0.56)
+        p, qq = (e + t_, 0.71)
         gi, gj = (oi + p, oj + qq) if along == 'i' else (oi + qq, oj + p)
         goods(sc, gi, gj, gk[q % len(gk)], seed + 10 + q)
+    sc.zoff = 0
     arc = Deco()
     arc.add(0, 'line', v=21, light=1, shadow=1)
     arcade_slab(sc, *R_(e, 1 - e - 0.12, L, 0.12), 26, along=along, bays=3, margin=2.5, arch_w=11, arch_h=19, mat='marble',
@@ -4072,13 +4264,13 @@ def stoa(sc, oi, oj, along='i', seed=1121):
     # the end wall (+i, or +j) closing the portico, a small window in it
     ew = Deco().add(3 - f_front, 'arch', uc=4, v0=10, w=3, h=6, rim_mat='marble')
     if along == 'i':
-        box(sc, oi + 3 - e - 0.1, oj + 0.46, 0.1, 1 - e - 0.12 - 0.46, 26, mat='marble', top='marble', deco=ew, seed=seed + 2,
+        box(sc, oi + 3 - e - 0.1, oj + BW, 0.1, 1 - e - 0.12 - BW, 26, mat='marble', top='marble', deco=ew, seed=seed + 2,
             corner=False, lit=0.84, shade=0.44)
-        box(sc, oi + e, oj + 0.46, 0.1, 1 - e - 0.12 - 0.46, 26, mat='marble', top='marble', seed=seed + 3, corner=False)
+        box(sc, oi + e, oj + BW, 0.1, 1 - e - 0.12 - BW, 26, mat='marble', top='marble', seed=seed + 3, corner=False)
     else:
-        box(sc, oi + 0.46, oj + 3 - e - 0.1, 1 - e - 0.12 - 0.46, 0.1, 26, mat='marble', top='marble', deco=ew, seed=seed + 2,
+        box(sc, oi + BW, oj + 3 - e - 0.1, 1 - e - 0.12 - BW, 0.1, 26, mat='marble', top='marble', deco=ew, seed=seed + 2,
             corner=False, lit=0.84, shade=0.44)
-        box(sc, oi + 0.46, oj + e, 1 - e - 0.12 - 0.46, 0.1, 26, mat='marble', top='marble', seed=seed + 3, corner=False)
+        box(sc, oi + BW, oj + e, 1 - e - 0.12 - BW, 0.1, 26, mat='marble', top='marble', seed=seed + 3, corner=False)
     shed_roof(sc, *R_(e - 0.02, e - 0.02, L + 0.04, 1 - 2 * e + 0.04), 26, 10, toward='+j' if along == 'i' else '+i',
               mat='houselead', seed=seed + 4)
 
@@ -4107,7 +4299,8 @@ def market_hall(sc, oi, oj, seed=1131):
     # the aisle: its wall with the booths' windows, its lean-to up to the clerestory's foot
     booths = centres(L, 3, 2)
     ad = Deco()
-    ad.add(2, 'rect', uc=booths, v0=CH + 1, w=9, h=6, fill='void', rim_mat='wood')
+    for q, uc in enumerate(booths):
+        shop_window(ad, 2, uc, 9, 7, v0=CH + 1, sill=0, seed=q)
     box(sc, oi + NI, oj + e, AI - NI, J, AH, mat='stone', top='stone', deco=ad, seed=seed + 2, courses=3, lit=0.74, shade=0.38)
     shed_roof(sc, oi + NI - 0.02, oj + e - 0.02, AI - NI + 0.02, J + 0.04, AH, 6, toward='+i', mat='terracotta', seed=seed + 3)
     # the counter along the street, the awnings over it, the goods on it
@@ -4119,7 +4312,7 @@ def market_hall(sc, oi, oj, seed=1131):
     for q, uc in enumerate(booths):
         jc = 3 - e - uc / 16
         awning(sc, oi + AI, oj + jc - 0.36, 1 - e - AI - 0.02, 0.72, AH - 1.5, AH - 6, '+i', cols=cols[q], seed=seed + 10 + q,
-               posts=False)
+               posts=False, stripe=2, deep=True)
         sc.zoff = CH
         for n_, s_ in enumerate((-1, 1)):
             goods(sc, oi + AI + 0.09, oj + jc + s_ * 0.18, gk[q][n_], seed + 20 + 2 * q + n_)
