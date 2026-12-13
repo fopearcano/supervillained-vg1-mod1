@@ -1,0 +1,59 @@
+# The big Constantinople: how the city stage is made
+
+The `city` stage (7.1, 7.4, 7.5, 7.8, 7.9) is a 96 x 72 map with 581 buildings bigger than a tile
+(DECISIONS.md, "The big Constantinople"). It is laid out by a seeded script rather than by hand,
+and its buildings are drawn by another. All of it is development only: nothing here ships or runs
+in the game.
+
+| Tool | What it makes |
+| --- | --- |
+| `scripts/city/plan.py` | the plan: the rows, the buildings, the places the scenes use and the floor paint, into a folder of your choice (`city.json`, `rows.txt`, `paint.txt`) |
+| `scripts/city/write.py` | the plan written into the sources: the `city` entry of `src/content/maps/storyMaps.ts` and `src/content/maps/cityPlan.ts` |
+| `scripts/city/floor.mjs` | the floor design (`floorDesigns["7:city"]`) from the paint, in both art manifests |
+| `scripts/city_art.py` | the drawings of every building kind, in both art banks (`public/environment-ink*/ch07_constantinople-buildings.png` and the zone's `buildings` entry in each manifest) |
+
+## Changing the plan
+
+From the repository root (`OUT` is any scratch folder):
+
+```bash
+python3 -I scripts/city/plan.py OUT
+```
+
+```bash
+python3 -I scripts/city/write.py OUT/city.json
+```
+
+```bash
+node scripts/city/floor.mjs OUT/paint.txt --write
+```
+
+Then `npm test` (`tests/cityPlan.test.ts` checks the buildings against the rows, the markers and
+the scenes' places, the 7.8 tableau and the atlas of both banks), `npm run smoke -- 7.1 7.4 7.5 7.8
+7.9` and `npm run playtest -- --from 7.1 --to 7.9`.
+
+- The plan is deterministic (`random.Random(1204)`): the same script gives the same city. Its
+  report (printed) counts the walkable tiles, what the start cannot reach (it must be nothing), the
+  buildings of each kind and each marker's distance from the start.
+- Markers ('S', '0' to '9') and the scenes' places (`spots` in the plan, `CITY_SPOTS` in
+  `cityPlan.ts`) are what the scripts in `content/campaign/chapters/ch7.ts` name: move one and the
+  scenes move with it. Niketas's gate ('9') must stay in a wall that runs along j, the courtyard at
+  -i and the street at +i (the 7.5 courtyard landmark's posts).
+- A landmark is placed by name (`bld('hagiaSophia', 4, 32)`); the houses fill every block left
+  (`fill_blocks`). A footprint is a rectangle of '%' tiles with (i, j) its back corner; the drawing
+  shows its +i face (right, in shade) and its +j face (left, lit).
+- Buildings are not edited in Tiled: the Tiled export shows their footprints as wall, and an
+  import keeps `cityPlan.ts` as it is (a footprint changed in Tiled must be changed in the plan too;
+  `tests/cityPlan.test.ts` fails on a building that no longer stands on its own '%' tiles).
+
+## Changing the drawings
+
+```bash
+python3 -I scripts/city_art.py
+```
+
+It draws each kind in `BUILDINGS` (`src/systems/world/buildings.ts`) at the size the catalogue
+gives (the frame `(a + b) * 16` wide, anchored at the footprint's front vertex at its bottom) in
+both banks' colours, and writes the atlas and the `buildings` entry of each manifest. A kind the
+bank does not draw, or draws at another size, is drawn as a placeholder box (with a warning).
+`tests/cityPlan.test.ts` checks both banks draw every kind at the catalogue's size.

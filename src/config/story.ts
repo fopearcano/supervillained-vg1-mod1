@@ -319,6 +319,19 @@ export const STORY = {
    */
   WANDER: { TRIES: 8, STUCK: 0.6, SLOW: 0.5 },
   /**
+   * A follower that walks his trail (`follow` with `trail`: the big city's Watson in 7.4, the woman
+   * in 7.5): his last positions, one every STEP tiles, KEEP of them; where the way straight to him
+   * is not clear it heads for the newest of them it can reach straight, chosen again every LOOK
+   * seconds, at CATCH_UP times its speed.
+   */
+  TRAIL: { STEP: 0.5, KEEP: 96, LOOK: 0.15, CATCH_UP: 1.6 },
+  /**
+   * 7.5: leading the woman home through the smoke. The walk ends only with her WITH tiles of him at
+   * the gate; farther than BEHIND, the goal pointer shows her instead and he is told, once, to slow
+   * down (he runs faster than she can follow).
+   */
+  LEAD_HOME: { WITH: 2.2, BEHIND: 6 },
+  /**
    * Acting in a lull (2.3 the preacher, 3.3 the square, 7.8 the oath): a voice talks, then
    * pauses. Seconds of talk and of quiet (random in [min, max]); range of the action in tiles.
    */

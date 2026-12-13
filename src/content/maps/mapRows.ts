@@ -1,3 +1,5 @@
+import type { BuildingPlacement } from '../../systems/world/buildings';
+
 /**
  * What a story stage is made of (the maps themselves: storyMaps.ts, and each level's errand stages
  * in errands/). Kept apart so the errand files can use it without importing storyMaps.ts.
@@ -30,6 +32,11 @@ export interface StoryMap {
    * '#', '%' or '~'); default `APRON_BY_THEME`. Drawing only (systems/world/apron.ts).
    */
   apron?: string;
+  /**
+   * Buildings bigger than a tile (systems/world/buildings.ts): each on a rectangle of '%' tiles of
+   * the rows, (i, j) its back (top) corner. Drawing only: the rows stay the collision.
+   */
+  buildings?: readonly BuildingPlacement[];
 }
 
 /**

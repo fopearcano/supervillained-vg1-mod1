@@ -24,7 +24,11 @@ export type Behavior =
   | { kind: 'patrol'; points: Point[]; speed: number; pause?: number }
   | { kind: 'chase'; speed: number; radius: number; home?: Point; leash?: number; stopAt?: number }
   | { kind: 'flee'; speed: number; radius: number }
-  | { kind: 'follow'; target?: Entity; distance: number; speed: number; side?: number }
+  /**
+   * `trail`: where the way straight to the target is not clear (a house, a corner), walk its own
+   * trail instead of pressing against the wall (STORY.TRAIL).
+   */
+  | { kind: 'follow'; target?: Entity; distance: number; speed: number; side?: number; trail?: boolean }
   | { kind: 'wander'; speed: number; center: Point; radius: number }
   | { kind: 'flail'; speed: number; center: Point; radius: number }
   | { kind: 'goto'; to: Point; speed: number; run?: boolean }
@@ -70,6 +74,10 @@ export class Actor extends Entity {
   private wanderHeld = 0;
   private think = 0;
   private fleeDir: Point = { x: 0, y: 0 };
+  /** A trail follower's record of its target's last positions, oldest first, and where it heads. */
+  private trail: Point[] = [];
+  private trailVia: Point | null = null;
+  private trailLook = 0;
   private time = Math.random() * 10;
   private readonly special: SpecialFigure | null;
   private radius = CAST_RADIUS;
@@ -205,6 +213,9 @@ export class Actor extends Entity {
     this.patrolIndex = 0;
     this.pauseLeft = 0;
     this.wanderHeld = 0;
+    this.trail = [];
+    this.trailVia = null;
+    this.trailLook = 0;
   }
 
   /** A blow or a bark pushes them away (tiles/s along vx, vy, decaying). */
@@ -304,7 +315,11 @@ export class Actor extends Entity {
         const dx = t.gx - this.gx;
         const dy = t.gy - this.gy;
         const d = Math.hypot(dx, dy);
-        if (d > b.distance) {
+        const via = b.trail ? this.followTrail(map, t, dt) : null;
+        if (via && d > b.distance) {
+          toward(via, b.speed * STORY.TRAIL.CATCH_UP, 0.1);
+          running = true;
+        } else if (d > b.distance) {
           // Fall in beside the target (side offset perpendicular to the way to it).
           const side = b.side ?? 0;
           const px = d > 0 ? -dy / d : 0;
@@ -420,6 +435,40 @@ export class Actor extends Entity {
     // Mirror figures that face left on screen.
     const sx = this.facing.x - this.facing.y;
     if (Math.abs(sx) > 0.2) this.sprite.scale.x = sx < 0 ? -1 : 1;
+  }
+
+  /**
+   * A trail follower: lays the target's trail (a point every STORY.TRAIL.STEP tiles) and, where the
+   * way straight to the target is not clear, returns the newest point of it reachable straight,
+   * chosen again every STORY.TRAIL.LOOK seconds or once reached; null where the way is clear or no
+   * point is reachable (it follows as any follower).
+   */
+  private followTrail(map: GameMap, t: Entity, dt: number): Point | null {
+    const T = STORY.TRAIL;
+    const last = this.trail[this.trail.length - 1];
+    if (!last || Math.hypot(t.gx - last.x, t.gy - last.y) >= T.STEP) {
+      this.trail.push({ x: t.gx, y: t.gy });
+      if (this.trail.length > T.KEEP) this.trail.shift();
+    }
+    this.trailLook -= dt;
+    const reached = this.trailVia && Math.hypot(this.trailVia.x - this.gx, this.trailVia.y - this.gy) < 0.2;
+    if (this.trailLook > 0 && !reached) return this.trailVia;
+    this.trailLook = T.LOOK;
+    this.trailVia = null;
+    if (map.lineClear(this.gx, this.gy, t.gx, t.gy, this.radius)) return null;
+    for (let k = this.trail.length - 1; k >= 0; k--) {
+      const p = this.trail[k]!;
+      if (Math.hypot(p.x - this.gx, p.y - this.gy) < 0.2) continue;
+      if (map.lineClear(this.gx, this.gy, p.x, p.y, this.radius)) {
+        // What is behind the point it heads for is behind it too.
+        this.trail.splice(0, k);
+        this.trailVia = p;
+        return p;
+      }
+    }
+    // None reachable straight (it was knocked aside, or a point lies in a column he brushed past):
+    // it follows as any follower, sliding round what is in the way.
+    return null;
   }
 
   /**

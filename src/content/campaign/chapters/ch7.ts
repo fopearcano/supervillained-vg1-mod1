@@ -18,6 +18,7 @@ import { SackRace, type SackRaceDef } from '../../../story/walk/sackRace';
 import { C } from '../../../ui/widgets/retro';
 import { canLeaveDream, dreamShortfall, spend } from '../../../systems/campaign/rules';
 import type { Step } from '../../../story/engine/step';
+import { CITY_SPOTS } from '../../maps/cityPlan';
 import { CHAPTER_TITLES } from '../titles';
 import type { ChapterDef } from '../types';
 import { errand, TOLL_LINES, type ErrandDef, type ErrandThing } from './errand';
@@ -28,7 +29,21 @@ import { followLeader, inSightNear, lullWalk, placeObject, sounder, walkableNear
 /** The city's places that come back changed (7.4 → 7.9). */
 const COLUMN = '5';
 const HERCULES = '1';
+/** Niketas's gate: in the courtyard's low wall, onto the Sphorakion street (the street at +i). */
 const DOORWAY = '9';
+/**
+ * 7.8: the oath at the Sphorakion crossroads outside Niketas's gate, where his street meets the
+ * lane to the Embolos; 7.9: the lamp in the street there the morning after (cityPlan.ts: everyone
+ * within 5 of the player's gx - gy, so the narrowest view shows them all; tests/cityPlan.test.ts
+ * checks where they stand and the straight lines they walk).
+ */
+const OATH_STREET = CITY_SPOTS.oath;
+const LAMP_STREET = CITY_SPOTS.lamp;
+/** 7.5: how far the woman he leads is from him (tiles). */
+const womanAway = (ctx: StoryScene): number => {
+  const w = ctx.actor('woman');
+  return Math.hypot(w.gx - ctx.player.gx, w.gy - ctx.player.gy);
+};
 /**
  * 7.5: where the Doge stands to speak, from wherever the last chest left Zampanò: up the screen a
  * little to his left (where he has always stood), else up a little to his right, to his left, to
@@ -199,7 +214,8 @@ export const CH7: ChapterDef = {
         "CLARI 40-41 (DEREMILITARI): THE PEOPLE WATCH FROM THE WALLS AND THE ROOFTOPS, AND THE CREWS LOOK ON THE CITY WITH WONDER; TEN GALLEYS SHOW THE YOUNG MAN AND THE CITY WILL NOT KNOW HIM. VILLEHARDOUIN PP. 35-36: THE SAME SHOWING. NIKETAS CHONIATES APPEARS AS HIMSELF; HIS LINES ARE ORIGINAL.",
       script: () => [
         call((ctx) => {
-          ctx.setStage('city', { at: 'S' });
+          // On the Golden Horn's quay, outside the sea wall (the camp's side of the water).
+          ctx.setStage('city', { at: CITY_SPOTS.start71 });
           ctx.bleach = -0.6;
         }),
         card('CONSTANTINOPLE', 'THE CITY FILLS THE SCREEN, AND LOOKS BACK', { color: C.yellow, seconds: 2.2 }),
@@ -207,8 +223,8 @@ export const CH7: ChapterDef = {
           objective: 'LOOK FROM THE CAMP TOWARDS THE DOMES',
           action: 'LOOK',
           pickups: [
-            { at: '7', kind: 'marvel', label: 'THE GREAT WALLS', text: 'TOWER AFTER TOWER, AS FAR AS THE SEA', effects: { marvel: 'THE GREAT WALLS', sentiment: 3 } },
-            { at: '3', kind: 'marvel', label: 'THE CITY OF ROOFS', text: 'EVERY ROOF IS FULL OF PEOPLE STARING BACK', effects: { marvel: 'THE CITY OF ROOFS', sentiment: 3 } },
+            { at: CITY_SPOTS.walls71, kind: 'marvel', label: 'THE GREAT WALLS', text: 'TOWER AFTER TOWER, AS FAR AS THE SEA', effects: { marvel: 'THE GREAT WALLS', sentiment: 3 } },
+            { at: CITY_SPOTS.roofs71, kind: 'marvel', label: 'THE CITY OF ROOFS', text: 'EVERY ROOF IS FULL OF PEOPLE STARING BACK', effects: { marvel: 'THE CITY OF ROOFS', sentiment: 3 } },
             { at: '4', kind: 'marvel', label: 'THE GOLDEN DOMES', text: 'THEY SHINE EVEN WHEN THE SUN DOES NOT', effects: { marvel: 'THE GOLDEN DOMES', sentiment: 3 } },
           ],
           onAction: (ctx) => ctx.say('OOOH.', { x: ctx.player.gx, y: ctx.player.gy }, C.yellow),
@@ -636,12 +652,14 @@ export const CH7: ChapterDef = {
         "VILLEHARDOUIN PP. 45-48: ALEXIOS III FLEES; ISAAC IS ENTHRONED; THE YOUNG ALEXIUS IS CROWNED (1 AUGUST 1203). CLARI 80 NAMES THE PALACE OF THE LION'S MOUTH; CLARI 92: PILLARS ON WHICH THINGS TO COME WERE 'PORTRAYED AND WRITTEN', READABLE ONLY AFTERWARDS (THE STARTING POINT OF THE COLUMN). CHONIATES (DESTROYED MONUMENTS, PARA. 3): THE GREAT HERCULES. NIKETAS'S COURTYARD, THE LAMP AND THE VISIT ARE ADAPTATION.",
       script: () => [
         stage('city', [
-          // Beside the start, by the sea gate.
-          { name: 'watson', who: 'watson', at: { x: 24.5, y: 27.5 }, face: 'NW' },
-          { name: 'niketas', who: 'niketas', at: DOORWAY, face: 'E' },
+          // Beside him at the Perama landing, outside the gate to the Embolos.
+          { name: 'watson', who: 'watson', at: CITY_SPOTS.watson, face: 'S' },
+          // In his gateway, looking out at the street.
+          { name: 'niketas', who: 'niketas', at: DOORWAY, face: 'SE' },
         ], { at: 'S' }),
         card('ALEXIOS III FLEES', 'ISAAC II IS BROUGHT OUT OF PRISON. HIS SON IS CROWNED ALEXIOS IV.', { color: C.yellow, seconds: 2.4 }),
-        call((ctx) => ctx.actor('watson').setBehavior({ kind: 'follow', target: ctx.player, distance: 1.4, speed: 3, side: -0.8 })),
+        // Round the city's corners by his trail (a big city: STORY.TRAIL).
+        call((ctx) => ctx.actor('watson').setBehavior({ kind: 'follow', target: ctx.player, distance: 1.4, speed: 3, side: -0.8, trail: true })),
         say('watson', 'MAN, IT IS PEACE. WE ARE VISITORS NOW. DO NOT TOUCH ANYTHING.'),
         walk({
           objective: 'VISIT THE CITY. LOOK AT EVERYTHING',
@@ -650,7 +668,7 @@ export const CH7: ChapterDef = {
             { at: '8', kind: 'marvel', label: "THE PALACE OF THE LION'S MOUTH", text: 'A PALACE BY THE SEA, WITH MORE ROOMS THAN THE CAMP HAS TENTS', effects: { marvel: "THE PALACE OF THE LION'S MOUTH", sentiment: 3 } },
             { at: HERCULES, kind: 'marvel', label: 'THE BRONZE HERCULES', text: 'A BRONZE GIANT IN A LION SKIN, TIRED, LEANING ON NOTHING', effects: { marvel: 'THE BRONZE HERCULES', sentiment: 3 } },
             { at: COLUMN, kind: 'marvel', label: 'THE CARVED COLUMN', text: 'SHIPS, LADDERS, LITTLE MEN CLIMBING. NOBODY CAN SAY WHAT IT MEANS', effects: { marvel: 'THE CARVED COLUMN', sentiment: 3 } },
-            { at: { x: 4.5, y: 20.5 }, kind: 'marvel', label: "NIKETAS'S COURTYARD", text: 'A LAMP, A FIG TREE, AND A PURPLE CUSHION EXACTLY LIKE THE ONE AT HOME', effects: { marvel: 'A LAMP IN A COURTYARD', sentiment: 4 } },
+            { at: CITY_SPOTS.courtyard, kind: 'marvel', label: "NIKETAS'S COURTYARD", text: 'A LAMP, A FIG TREE, AND A PURPLE CUSHION EXACTLY LIKE THE ONE AT HOME', effects: { marvel: 'A LAMP IN A COURTYARD', sentiment: 4 } },
           ],
           onAction: (ctx) => ctx.say('OOOH.', { x: ctx.player.gx, y: ctx.player.gy }, C.yellow),
         }),
@@ -667,7 +685,7 @@ export const CH7: ChapterDef = {
       happens:
         "THE NEW EMPEROR STARTS TO PAY WHAT HE PROMISED. CARRY THE CHESTS OUT OF THE PALACE, AND FEEL THE WEIGHT OF EACH ONE. THE DOGE HAS SOMETHING TO SAY ABOUT IT, FROM A GALLEY. THEN SOME PILGRIMS GO TO BURN THE MOSQUE OF THE CITY'S MUSLIMS, THEIR GREEK NEIGHBOURS COME OUT TO DEFEND IT, AND A FIRE STARTS THAT BURNS FOR TWO DAYS. IN THE SMOKE, A WOMAN OF NIKETAS'S HOUSEHOLD CANNOT FIND HER STREET. ZAMPANO KNOWS IT: LEAD HER HOME.",
       source:
-        "CLARI LVI AND LIX (MUNRO): A FIRST PAYMENT, THEN NO MORE; THE DOGE REBUKES THE YOUNG EMPEROR FROM HIS GALLEYS. VILLEHARDOUIN PP. 48-53: ALEXIUS CANNOT PAY; A RIOT BETWEEN GREEKS AND LATINS, A FIRE THAT BURNS TWO DAYS, THE LATINS OF THE CITY FLEE TO THE CAMP, 'THUS WAS THERE DIVISION BETWEEN THE GREEKS AND THE FRANKS'. BARBERO'S LECTURE ON THE FOURTH CRUSADE: CRUSADERS SET OUT TO BURN THE MOSQUE, THE GREEKS DEFEND THEIR MUSLIM NEIGHBOURS, THE FIRE BURNS THE FORUM OF CONSTANTINE AND PART OF THE HIPPODROME; NIKETAS LOSES HIS PALACE IN IT. REPLACES THE OLD CLIGES EPISODE. THE CHESTS AND THE WOMAN ARE ADAPTATION.",
+        "CLARI LVI AND LIX (MUNRO): A FIRST PAYMENT, THEN NO MORE; THE DOGE REBUKES THE YOUNG EMPEROR FROM HIS GALLEYS. VILLEHARDOUIN PP. 48-53: ALEXIUS CANNOT PAY; A RIOT BETWEEN GREEKS AND LATINS, A FIRE THAT BURNS TWO DAYS, THE LATINS OF THE CITY FLEE TO THE CAMP, 'THUS WAS THERE DIVISION BETWEEN THE GREEKS AND THE FRANKS'. BARBERO'S LECTURE ON THE FOURTH CRUSADE: CRUSADERS SET OUT TO BURN THE MOSQUE, THE GREEKS DEFEND THEIR MUSLIM NEIGHBOURS, THE FIRE BURNS THE FORUM OF CONSTANTINE AND PART OF THE HIPPODROME; NIKETAS LOSES HIS PALACE IN IT. REPLACES THE OLD CLIGES EPISODE. THE CHESTS, THE WOMAN AND WHERE THE FIRE STARTS ON THE STAGE (THE EMBOLOS, UP FROM PERAMA BY THE MOSQUE) ARE ADAPTATION.",
       script: () => [
         stage('city', [], { at: '8' }),
         say('voice', 'THE FIRST PAYMENT. ALEXIOS IV SENDS IT OUT OF THE PALACE IN CHESTS.'),
@@ -675,9 +693,10 @@ export const CH7: ChapterDef = {
         walk({
           objective: 'CARRY THE CHESTS OUT OF THE PALACE',
           pickups: [
-            { at: { x: 11.5, y: 6.5 }, kind: 'coin', label: 'A CHEST', text: 'FULL. HALF OF IT IS ALREADY THE VENETIANS\'.' },
-            { at: { x: 9.5, y: 8.5 }, kind: 'coin', label: 'ANOTHER CHEST', text: 'HALF FULL. "THE REST AFTER THE HARVEST."' },
-            { at: { x: 12.5, y: 9.5 }, kind: 'coin', label: 'THE LAST CHEST', text: 'EMPTY, WITH AN APOLOGY IN IT.' },
+            // In the Boukoleon's forecourt, the last by its harbour (the Doge's galley).
+            { at: CITY_SPOTS.chests[0], kind: 'coin', label: 'A CHEST', text: 'FULL. HALF OF IT IS ALREADY THE VENETIANS\'.' },
+            { at: CITY_SPOTS.chests[1], kind: 'coin', label: 'ANOTHER CHEST', text: 'HALF FULL. "THE REST AFTER THE HARVEST."' },
+            { at: CITY_SPOTS.chests[2], kind: 'coin', label: 'THE LAST CHEST', text: 'EMPTY, WITH AN APOLOGY IN IT.' },
           ],
         }),
         dropCarried(),
@@ -689,15 +708,27 @@ export const CH7: ChapterDef = {
           ctx.player.setPosition(ctx.marker('3').x, ctx.marker('3').y);
           ctx.world!.snapCamera();
           ctx.fog = STORY.SMOKE;
-          // In front of him on his left: on his right, at '3', is the stall at (18, 15).
-          ctx.addActor('woman', 'householdWoman', { x: ctx.player.gx - 0.4, y: ctx.player.gy + 0.8 }, { kind: 'follow', target: ctx.player, distance: 1, speed: 3, side: 0.5 });
+          // In front of him on his left, in the Mese's roadway between the bread stalls; round the
+          // corners by his trail (STORY.TRAIL).
+          ctx.addActor('woman', 'householdWoman', { x: ctx.player.gx - 0.4, y: ctx.player.gy + 0.8 }, { kind: 'follow', target: ctx.player, distance: 1, speed: 3, side: 0.5, trail: true });
         }),
         say('householdWoman', "(A WOMAN OF NIKETAS'S HOUSEHOLD) I CANNOT SEE MY OWN STREET. YOU WALKED IT WITH YOUR SAILOR. TAKE ME BACK TO THE COURTYARD."),
         walk({
           objective: 'LEAD HER BACK TO THE COURTYARD ALONG THE STREET YOU LEARNED',
           goal: { reach: DOORWAY, label: 'THE COURTYARD', landmark: { style: 'courtyard', orientation: 'NW' } },
           checkpoints: ['2'],
-          fire: { from: '1', spread: 0.35, startAfter: (w) => w.time > 0.6 },
+          // From the Embolos, down from Perama where the mosque was (the Horn side): it comes up
+          // towards the Mese as he goes along it.
+          fire: { from: '6', spread: 0.35, startAfter: (w) => w.time > 0.6 },
+          // He leads her: done only with her beside him at the gate. He runs faster than she can
+          // follow; far behind, the pointer shows her, and he is told once (STORY.LEAD_HOME).
+          doneWhen: (ctx) => womanAway(ctx) < STORY.LEAD_HOME.WITH,
+          pointer: (ctx) => (womanAway(ctx) > STORY.LEAD_HOME.BEHIND ? { at: { x: ctx.actor('woman').gx, y: ctx.actor('woman').gy }, label: 'SHE IS BEHIND' } : null),
+          onUpdate: (ctx, w) => {
+            if (w.data.leadHint || womanAway(ctx) <= STORY.LEAD_HOME.BEHIND) return;
+            w.data.leadHint = true;
+            ctx.notice('SHE CANNOT KEEP UP IN THE SMOKE. SLOW DOWN', C.orange);
+          },
         }),
         call((ctx) => (ctx.fog = 0)),
         say('householdWoman', 'THE HOUSE HAS BURNED. THE FIG TREE IS GONE. THE LAMP IS STILL HERE.'),
@@ -880,16 +911,17 @@ export const CH7: ChapterDef = {
           call((ctx) => ctx.game.transition.play(null, 0.6, 1)),
           card('TURN THE PAGE', "THE SAME STREETS, AS NIKETAS WILL WRITE THEM: MULES LED INTO THE GREAT CHURCH, ITS ALTAR BROKEN UP AND SHARED OUT, NO ONE WITHOUT A SHARE IN THE GRIEF.", { color: '#c8a0ff', seconds: 3.4 }),
           call((ctx) => {
-            ctx.addActor('niketas', 'niketas', DOORWAY, { kind: 'idle', face: 'E' });
-            ctx.addActor('venetian', 'venetian', { x: 4.5, y: 20.5 }, { kind: 'idle', face: 'E' });
-            ctx.addActor('family', 'greek', { x: 3.5, y: 21.5 }, { kind: 'idle', face: 'E' });
+            const o = OATH_STREET;
+            ctx.addActor('niketas', 'niketas', DOORWAY, { kind: 'idle', face: 'SE' });
+            ctx.addActor('venetian', 'venetian', o.venetian, { kind: 'idle', face: 'SE' });
+            ctx.addActor('family', 'greek', o.family, { kind: 'idle', face: 'SE' });
             // In arms, as at the breach (7.7).
-            const jack = ctx.addActor('jack', 'jackKnight', { x: 4.5, y: 19.5 }, { kind: 'goto', to: { x: 7.5, y: 16.5 }, speed: 0.45 });
-            ctx.addActor('girl', 'householdWoman', { x: 5, y: 19.8 }, { kind: 'follow', target: jack, distance: 0.7, speed: 0.6 });
-            // In the street below the house at (8, 18), not in it.
-            ctx.addActor('p1', 'pilgrim', { x: 8.5, y: 19.3 }, { kind: 'wander', center: { x: 8.5, y: 19.3 }, radius: 1, speed: 0.8 });
-            ctx.addActor('p2', 'knight', { x: 9.5, y: 19.5 }, { kind: 'wander', center: { x: 9.5, y: 19.5 }, radius: 1, speed: 0.8 });
-            ctx.player.setPosition(10.5, 17.5);
+            const jack = ctx.addActor('jack', 'jackKnight', o.jack, { kind: 'goto', to: o.jackTo, speed: 0.45 });
+            ctx.addActor('girl', 'householdWoman', o.girl, { kind: 'follow', target: jack, distance: 0.7, speed: 0.6 });
+            // In the street and the lane, by the houses, not in them.
+            ctx.addActor('p1', 'pilgrim', o.p1, { kind: 'wander', center: o.p1, radius: 1, speed: 0.8 });
+            ctx.addActor('p2', 'knight', o.p2, { kind: 'wander', center: o.p2, radius: 1, speed: 0.8 });
+            ctx.player.setPosition(o.player.x, o.player.y);
             ctx.world!.snapCamera();
           }),
           say('voice', "NIKETAS'S HOUSE BURNED IN THE FIRE; HE AND HIS FRIENDS HAVE SHELTERED IN ONE WITH A DARK ENTRANCE, AND THE LAMP CAME WITH THEM. NOW THE HOUSEHOLD IS LEAVING ON FOOT, A VENETIAN FRIEND IN FRONT, THE GIRLS IN THE MIDDLE WITH MUD ON THEIR FACES. JACK DRAGS ONE OF THEM OUT OF THE GROUP."),
@@ -897,7 +929,7 @@ export const CH7: ChapterDef = {
             objective: 'WAIT FOR A LULL AND CALL THE PILGRIMS TO THEIR OATH, OR STAND SILENT',
             action: 'CALL',
             source: 'p1',
-            stand: { x: 7.5, y: 18 },
+            stand: OATH_STREET.stand,
             range: 3.6,
             noise: ['LOOT!', 'THIS WAY!', 'GOLD!', 'WHO HAS A SACK?'],
             noiseLabel: 'THE STREET IS LOUD',
@@ -922,7 +954,7 @@ export const CH7: ChapterDef = {
           }),
           call((ctx) => {
             ctx.actor('jack').setBehavior({ kind: 'flee', speed: 3, radius: 6 });
-            ctx.actor('girl').setBehavior({ kind: 'goto', to: { x: 3.5, y: 20.8 }, speed: 1.6 });
+            ctx.actor('girl').setBehavior({ kind: 'goto', to: OATH_STREET.girlBack, speed: 1.6 });
           }),
           branch(
             (s) => s.flags.oath === 'enforced',
@@ -946,10 +978,12 @@ export const CH7: ChapterDef = {
         const race = new SackRace(ASHES_SACKS);
         return [
           // Aleaume still in the mail of the breach (7.7): he claims a knight's share at the pile.
-          stage('city', [{ name: 'conf', who: 'confusioneKnight', at: { x: 6.5, y: 19.5 }, face: 'W' }], { at: { x: 5.5, y: 18.5 } }),
+          stage('city', [{ name: 'conf', who: 'confusioneKnight', at: LAMP_STREET.conf, face: 'N' }], { at: LAMP_STREET.start }),
+          // The bronze Hercules has been thrown down in the night: an empty pedestal in the Hippodrome.
+          call((ctx) => ctx.world!.replaceBuilding('hercules', 'pedestal')),
           walk({
             objective: 'THE LAMP IS LYING IN THE STREET. PICK IT UP',
-            pickups: [{ at: { x: 4.5, y: 20.5 }, kind: 'spot', label: "THE LAMP FROM NIKETAS'S COURTYARD", text: 'STILL WARM FROM LAST NIGHT', sprite: 'lamp' }],
+            pickups: [{ at: LAMP_STREET.lamp, kind: 'spot', label: "THE LAMP FROM NIKETAS'S COURTYARD", text: 'STILL WARM FROM LAST NIGHT', sprite: 'lamp' }],
           }),
           carry('A LAMP'),
           ask('confusione', 'WE SWORE TO BRING EVERYTHING IN, BROTHER. EVERYTHING. EVEN LAMPS.', [

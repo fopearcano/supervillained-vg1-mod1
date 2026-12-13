@@ -137,6 +137,19 @@ export class GameMap {
   }
 
   /**
+   * A circle of radius r can go straight from (x0, y0) to (x1, y1): clear at every `step` tiles
+   * along the way (the start itself is not checked).
+   */
+  lineClear(x0: number, y0: number, x1: number, y1: number, r: number, step = 0.25): boolean {
+    const n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / step));
+    for (let k = 1; k <= n; k++) {
+      const t = k / n;
+      if (this.circleBlocked(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, r)) return false;
+    }
+    return true;
+  }
+
+  /**
    * Moves a circle by (dx, dy) with sliding: blocked tile squares stop the motion per axis and
    * solid props (trunks, poles) push the circle out radially so it slides around them.
    */

@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { STORY } from '../src/config';
+import { CITY_SPOTS } from '../src/content/maps/cityPlan';
 import { STORY_MAPS } from '../src/content/maps/storyMaps';
 import { Actor } from '../src/entities/actor';
 import type { Entity } from '../src/entities/entity';
@@ -82,13 +83,13 @@ function wander(map: GameMap, who: 'pilgrim' | 'knight' | 'venetian', kind: 'wan
 describe('wandering characters (Actor wander and flail) never walk on the spot against a house', () => {
   afterEach(() => vi.restoreAllMocks());
 
-  // 7.8's pilgrims by the houses on row 18 of the city map: part of each one's disk is where a
-  // 120 px man (0.45) cannot stand (a third of the pilgrim's, a sixth of the knight's), and he
-  // used to walk at such a spot until the scene ended. 5.3's brawlers flail round (11, 11.5) on
+  // 7.8's pilgrims by the houses at the Sphorakion crossroads (CITY_SPOTS.oath): part of each one's
+  // disk is where a 120 px man (0.45) cannot stand, and he used to walk at such a spot until the
+  // scene ended. 5.3's brawlers flail round (11, 11.5) on
   // Zara, half a tile from a tent: they spent almost half the time pressed against it.
   it.each([
-    ['7.8: the pilgrim', 'city', 'pilgrim', 'wander', { x: 8.5, y: 19.3 }, { x: 8.5, y: 19.3 }, 1, 0.8],
-    ['7.8: the knight', 'city', 'knight', 'wander', { x: 9.5, y: 19.5 }, { x: 9.5, y: 19.5 }, 1, 0.8],
+    ['7.8: the pilgrim', 'city', 'pilgrim', 'wander', CITY_SPOTS.oath.p1, CITY_SPOTS.oath.p1, 1, 0.8],
+    ['7.8: the knight', 'city', 'knight', 'wander', CITY_SPOTS.oath.p2, CITY_SPOTS.oath.p2, 1, 0.8],
     ['5.3: the Venetian brawler', 'zara', 'venetian', 'flail', { x: 10.6, y: 12.4 }, { x: 11, y: 11.5 }, 1.2, 1.4],
     ['5.3: the knight brawler', 'zara', 'knight', 'flail', { x: 11.5, y: 11.5 }, { x: 11, y: 11.5 }, 1.2, 1.4],
   ] as const)('%s keeps moving for a minute (seeds 1 to 40)', (_, mapKey, who, kind, at, center, radius, speed) => {

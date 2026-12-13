@@ -21,3 +21,6 @@ android/app/src/main/assets/public/
 # The Tiled package (npm run tiled:export) and the importer's output
 /tiled-export/
 /tiled-import/
+
+# Python caches of the development scripts
+__pycache__/

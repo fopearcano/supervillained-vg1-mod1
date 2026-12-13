@@ -142,14 +142,18 @@ input helper, is a plain class with none).
   `terrainArt.ts` (each zone's terrain atlas, `<zone>-terrain.png`: material floors for ground
   with no floor design, shore / quay / masonry / woodland edges, local details (only on their own kind of floor) and the backdrop;
   drawn on the apron too, from the ground drawn around a tile),
-  `environmentLandmarks.ts` (palette-aware, non-solid two-piece exit thresholds),
+  `environmentLandmarks.ts` (palette-aware, non-solid two-piece exit thresholds), the zone's
+  `buildings` supplement in each bank's manifest (the city atlas, `ch07_constantinople-buildings.png`,
+  drawn by `scripts/city_art.py`; `buildBuildingTextures` in build.ts packs it on its own page, a
+  placeholder box, `placeholders/buildingArt.ts`, for a kind the bank does not draw),
   `placeholders/` (procedural pixel art), `pixelBuffer.ts` (their rasteriser), `titleArt.ts` /
   `titleAnim.ts` (the title portrait: the animated GIF decoded with `ImageDecoder`), `fonts/`,
   `downscale.ts` (a loaded texture read back and reduced to a nearest texture drawn 1:1: the
   bridge's sky, the tug's painted layers).
 - `core/stage/` — `world.ts` (the shared isometric stage: map + renderer + layers (`groundLayer`:
   tiles and decals; `standLayer`; `objectLayer`; `fxLayer`) + camera + entities, used by the Green Zone and by
-  story stages; the zone's parallax backdrop behind them), `worldCurve.ts` (OPTIONS > WORLD: bends the ground layer with the `CurveFilter`,
+  story stages; the zone's parallax backdrop behind them; a stage's buildings bigger than a tile,
+  `StoryMap.buildings`: `spawnBuildings`, a building faded whole, `replaceBuilding`), `worldCurve.ts` (OPTIONS > WORLD: bends the ground layer with the `CurveFilter`,
   moves the upright things and the effects (`CurvedGround.dropAt`) down with it, stands the
   ground's upright sprites (`Standing`: the flames) in `standLayer`; drawing only,
   the game stays flat; WebGL only), `mapRenderer.ts` (chunked ground sprites +
@@ -167,7 +171,9 @@ input helper, is a plain class with none).
   (`greenZoneScene.ts`: the Green Zone walk, class `GameScene`; `greenZoneFx.ts`, `greenZoneAudio.ts`).
 - `systems/` — gameplay rules as small, mostly pure classes (unit-tested): `world/` (`tiles.ts`,
   `level.ts` level types + ASCII parser + `loadLevel`, `map.ts` collision (`moveCircle` per axis for
-  scripted characters, `slideCircle` push-out for Zampanò), pollution, zone health, BFS distances; `apron.ts`: the ground and decor drawn beyond a map's edge), `greenZone/` (the walk's `rules.ts`, `threats.ts`, `scoring.ts`, `lives.ts`,
+  scripted characters, `slideCircle` push-out for Zampanò, `lineClear`), pollution, zone health, BFS distances; `apron.ts`: the ground and decor drawn beyond a map's edge;
+  `buildings.ts`: buildings bigger than a tile, on '%' footprints (the catalogue `BUILDINGS`, the
+  checks, one drawing cut into 16 px columns each sorted at its own front edge, `buildingPieces`)), `greenZone/` (the walk's `rules.ts`, `threats.ts`, `scoring.ts`, `lives.ts`,
   `placement.ts`, `events.ts`, `hideSpot.ts`, `tipQueue.ts`; the band's ambush: `ambushLogic.ts` (a pure sequence),
   `ambushEntry.ts` (where they rush in from) and `ambush.ts` (Bagnaskiz, Jack and Watson as
   `Actor`s: voices from off-screen, a big NOW!, the rush, the fright, their poop); who and the lines
@@ -193,7 +199,9 @@ input helper, is a plain class with none).
 - `entities/` — `entity.ts` (`Entity extends Container`: grid position, interpolation, `cullBox`,
   `sync(alpha)`, `offStage`: not drawn, a mini-game's `hidesPlayer`; `CharacterAnimator`), `zampano.ts`, `actor.ts` (scripted characters:
   idle/patrol/chase/flee/follow/wander/flail/goto/fly, sight cones, hostile contact; sits after 3 s
-  still; `playAction(anim, seconds?)`; mounted on a `steed.ts`, the war horses of 7.3), `prop.ts`, `items.ts` (treats, piles; `HiddenItem`: a kit piece, unseen until he is near),
+  still; `playAction(anim, seconds?)`; mounted on a `steed.ts`, the war horses of 7.3; `follow` with
+  `trail`: walks its target's trail round corners, `STORY.TRAIL`), `prop.ts`, `building.ts` (a
+  building's columns, `BuildingGroup`), `items.ts` (treats, piles; `HiddenItem`: a kit piece, unseen until he is near),
   `critters.ts`, `headGear.ts` (the
   bucket and the great helm), `carriedLabel.ts` (what he carries, over his head), `effects/`
   (particles, popups, the Green Zone's rings, bark waves, digestion bubble, magnet rings, exit
@@ -253,7 +261,8 @@ input helper, is a plain class with none).
   level's `raiders`),
   `campaign/{titles, home, types, endings}.ts`, `maps/storyMaps.ts` (story stages +
   palettes/themes; `maps/mapRows.ts` what a stage is made of; `maps/errands/levelN.ts` each level's
-  errand stages, spread into `STORY_MAPS`), `levels/` (the Green Zone level data, `level1.ts`, and the registry).
+  errand stages, spread into `STORY_MAPS`; `maps/cityPlan.ts` the big Constantinople's buildings
+  and the places its scenes use, written with its rows by `scripts/city/`, docs/CITY.md), `levels/` (the Green Zone level data, `level1.ts`, and the registry).
 - `ios/` — Capacitor iOS project (committed; Swift Package Manager). Custom bits:
   `MainViewController.swift` (registers the plugin, screen kept on, no status bar, portrait),
   `AppQuitPlugin.swift` (`openUrl` → Safari; `quit` unavailable, iOS apps do not close),
@@ -336,6 +345,11 @@ server, which reloads the page on every change and breaks the run.
   (`npm test` checks the list), then `npm run smoke:greenzone` (it serves the built edition with a
   server that answers 404 for a missing file: Vite's own dev and preview servers answer index.html
   with a 200, so a missing file goes unseen there).
+- **The big city** (the `city` stage of 7.1, 7.4, 7.5, 7.8, 7.9: 96 x 72, 581 buildings): laid out
+  by `scripts/city/plan.py` and written into the sources by `scripts/city/write.py` and
+  `scripts/city/floor.mjs`, its buildings drawn by `scripts/city_art.py` (docs/CITY.md); not by hand
+  and not in Tiled (its buildings are not in the Tiled package). Then `npm test`
+  (`tests/cityPlan.test.ts`), smoke and playtest its scenes.
 - **Maps edited in Tiled** (the owner's or an artist's edits): `npm run tiled:import -- <zip> --dry-run`,
   read `tiled-import/REPORT.md`, then without `--dry-run`; it writes the rows into the map sources and
   the floor designs into both art manifests, refuses a broken map (start, markers, unknown tiles),

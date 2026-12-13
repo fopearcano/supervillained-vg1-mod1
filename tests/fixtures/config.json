@@ -816,6 +816,16 @@
    "STUCK": 0.6,
    "SLOW": 0.5
   },
+  "TRAIL": {
+   "STEP": 0.5,
+   "KEEP": 96,
+   "LOOK": 0.15,
+   "CATCH_UP": 1.6
+  },
+  "LEAD_HOME": {
+   "WITH": 2.2,
+   "BEHIND": 6
+  },
   "LULL": {
    "TALK": [
     2.4,

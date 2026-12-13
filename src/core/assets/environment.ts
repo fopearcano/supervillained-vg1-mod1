@@ -25,6 +25,12 @@ interface FrameDef {
 interface ZoneDef {
   image: string;
   terrain?: string;
+  /**
+   * The zone's buildings bigger than a tile (systems/world/buildings.ts), on an atlas of their own:
+   * frames named by building kind, (a + b) * 16 px wide, anchored at the footprint's front vertex
+   * at the bottom (anchorX = 16a, anchorY = h). Only the ch07 city has them (scripts/city_art.py).
+   */
+  buildings?: { image: string; frames: Record<string, FrameDef> };
   frames: Record<string, FrameDef>;
   palette?: Partial<Palette>;
 }
@@ -37,7 +43,7 @@ interface EnvironmentManifest {
   floorDesigns?: Record<string, FloorDesign>;
 }
 
-interface DeliveredFrame extends FrameDef {
+export interface DeliveredFrame extends FrameDef {
   image: PixelBuffer;
 }
 
@@ -56,6 +62,7 @@ interface BankState {
   readonly name: ArtBank;
   readonly framesByZone: Map<string, Map<string, DeliveredFrame>>;
   readonly terrainByZone: Map<string, AtlasEntry[]>;
+  readonly buildingsByZone: Map<string, ReadonlyMap<string, DeliveredFrame>>;
   readonly palettesByZone: Map<string, Partial<Palette>>;
   readonly floorDesigns: Map<string, FloorDesign>;
   chapterThemes: Record<string, Record<string, string>>;
@@ -74,7 +81,7 @@ const warnings: string[] = [];
 function bankState(which: ArtBank): BankState {
   let b = banks.get(which);
   if (!b) {
-    b = { name: which, framesByZone: new Map(), terrainByZone: new Map(), palettesByZone: new Map(), floorDesigns: new Map(), chapterThemes: {}, themeFallbacks: {} };
+    b = { name: which, framesByZone: new Map(), terrainByZone: new Map(), buildingsByZone: new Map(), palettesByZone: new Map(), floorDesigns: new Map(), chapterThemes: {}, themeFallbacks: {} };
     banks.set(which, b);
   }
   return b;
@@ -91,6 +98,19 @@ export function hasEnvironmentArt(id: string | undefined): id is string {
 
 export function environmentTerrain(palette: Palette): AtlasEntry[] {
   return palette.environment ? bankState(active).terrainByZone.get(palette.environment) ?? [] : [];
+}
+
+const NO_BUILDINGS: ReadonlyMap<string, DeliveredFrame> = new Map();
+
+/** The drawings of the zone's buildings bigger than a tile (by kind), in the bank in use. */
+export function environmentBuildings(palette: Palette): ReadonlyMap<string, DeliveredFrame> {
+  return (palette.environment && bankState(active).buildingsByZone.get(palette.environment)) || NO_BUILDINGS;
+}
+
+/** Reports once (per bank) that the zone's buildings atlas lacks a building or draws it out of shape. */
+export function warnBuildingShape(kind: string, missing: boolean): void {
+  const why = missing ? 'not in the buildings atlas' : 'size or anchor differ from its footprint';
+  warnOnce(`${active}:building:${kind}`, `${active} art, building '${kind}': ${why}; using a stand-in`);
 }
 
 /**
@@ -270,6 +290,24 @@ async function decodeTerrain(id: string, file: string, manifestUrl: URL, bank: B
   }
 }
 
+async function decodeBuildings(id: string, def: unknown, manifestUrl: URL, bank: BankState): Promise<void> {
+  try {
+    if (!isRecord(def) || typeof def.image !== 'string' || !/^[a-zA-Z0-9][a-zA-Z0-9_.-]*\.png$/.test(def.image) || !isRecord(def.frames)) throw new Error('invalid buildings atlas');
+    const frames: [string, FrameDef][] = [];
+    for (const [name, frame] of Object.entries(def.frames)) {
+      if (!/^[a-zA-Z][a-zA-Z0-9]*$/.test(name) || !isRecord(frame)) throw new Error(`bad building frame '${name}'`);
+      for (const k of ['x', 'y', 'w', 'h', 'anchorX', 'anchorY'] as const) {
+        const v = frame[k];
+        if (typeof v !== 'number' || !Number.isInteger(v) || v < 0) throw new Error(`bad ${k} in building '${name}'`);
+      }
+      frames.push([name, frame as unknown as FrameDef]);
+    }
+    bank.buildingsByZone.set(id, await decodeFrames(def.image, frames, manifestUrl));
+  } catch (error) {
+    warnOnce(`${bank.name}:buildings:${id}`, `${bank.name} art, ${id}: ${String(error)}; using stand-ins for its buildings`);
+  }
+}
+
 /**
  * Decode a bank once (at asynchronous boot, or when OPTIONS > ART changes) and make it the one new
  * stages are built from; World and level texture construction stay synchronous. Without an
@@ -297,9 +335,11 @@ async function loadBank(which: ArtBank, bank: BankState): Promise<void> {
     for (const [id, zone] of Object.entries(manifest.zones)) bank.palettesByZone.set(id, zone.palette ?? {});
     await Promise.all(Object.entries(manifest.zones).map(async ([id, zone]) => {
       const terrain = zone.terrain === undefined ? undefined : decodeTerrain(id, zone.terrain, url, bank);
+      const buildings = zone.buildings === undefined ? undefined : decodeBuildings(id, zone.buildings, url, bank);
       try { bank.framesByZone.set(id, await decodeFrames(zone.image, Object.entries(zone.frames), url)); }
       catch (error) { warnOnce(`${which}:load:${id}`, `${which} art, ${id}: ${String(error)}; using generated art for this zone`); }
       await terrain;
+      await buildings;
     }));
     console.info(`[environment-ink] ${which} art: loaded ${bank.framesByZone.size}/${Object.keys(manifest.zones).length} delivered zones`);
   } catch (error) {

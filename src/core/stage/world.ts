@@ -1,10 +1,12 @@
 import { Container, TilingSprite } from 'pixi.js';
-import { buildLevelTextures } from '../assets/build';
+import { buildBuildingTextures, buildLevelTextures } from '../assets/build';
 import type { PlayableCharacterKey, SpriteKey } from '../assets/manifest';
 import { OCCLUSION, STORY } from '../../config';
 import { hash2 } from '../util/rng';
 import type { Entity } from '../../entities/entity';
 import { PropEntity } from '../../entities/prop';
+import { BuildingColumn, buildingColumns, type BuildingGroup } from '../../entities/building';
+import { BUILDINGS, buildingProblems, footprintTiles, type BuildingKind, type BuildingPlacement } from '../../systems/world/buildings';
 import { Zampano } from '../../entities/zampano';
 import { Camera } from './camera';
 import { compareDepth, occludes, rectsOverlap, type Rect } from '../math/depth';
@@ -37,6 +39,11 @@ export interface WorldOptions {
    * what is drawn outside the map, so the view never shows the empty space beyond it.
    */
   apron?: Ground;
+  /**
+   * Buildings bigger than a tile, each on a rectangle of '%' tiles of the map (StoryMap.buildings,
+   * systems/world/buildings.ts): drawn in depth-sorted columns, with no wall blocks under them.
+   */
+  buildings?: readonly BuildingPlacement[];
 }
 
 /**
@@ -71,6 +78,10 @@ export class World {
   cameraLift = 10;
   /** Forest trees on the forest (the map's border and the apron's). */
   private readonly forest: boolean;
+  /** The map's buildings bigger than a tile (each a group of columns that fade together). */
+  readonly buildings: BuildingGroup[] = [];
+  /** The tiles under a building ("i,j"): no wall block is drawn there. */
+  private readonly footprints = new Set<string>();
 
   constructor(
     readonly level: LevelData,
@@ -99,6 +110,7 @@ export class World {
       if (p.kind === 'bush' || p.kind === 'vine') e.depthBias = 0.1;
       this.addEntity(e);
     }
+    if (opts.buildings?.length) this.spawnBuildings(opts.buildings);
     this.spawnWallBlocks();
     if (this.forest) this.spawnForest();
 
@@ -213,12 +225,55 @@ export class World {
     }
   }
 
-  /** Wall tiles are drawn as depth-sorted blocks (only those next to walkable ground). */
+  /** The map's buildings, column by column (their footprints are '%' tiles: checked here). */
+  private spawnBuildings(placements: readonly BuildingPlacement[]): void {
+    const rows: string[] = [];
+    for (let j = 0; j < this.map.height; j++) {
+      let row = '';
+      for (let i = 0; i < this.map.width; i++) row += this.map.groundAt(i, j) === Ground.Wall ? '%' : '.';
+      rows.push(row);
+    }
+    const problems = buildingProblems(rows, placements);
+    if (problems.length) throw new Error(`buildings: ${problems.join('; ')}`);
+    buildBuildingTextures(this.palette, placements.map((p) => p.kind));
+    for (const p of placements) {
+      for (const t of footprintTiles(p)) this.footprints.add(`${t.i},${t.j}`);
+      this.placeBuilding(p);
+    }
+  }
+
+  private placeBuilding(p: BuildingPlacement): BuildingGroup {
+    const columns = buildingColumns(p);
+    for (const c of columns) this.addEntity(c);
+    const group = columns[0]!.group;
+    this.buildings.push(group);
+    return group;
+  }
+
+  /**
+   * Draws every building of kind `from` as `to` (same footprint): the Hercules gone from his
+   * pedestal (7.9). Drawing only; the footprint stays a wall.
+   */
+  replaceBuilding(from: BuildingKind, to: BuildingKind): void {
+    const a = BUILDINGS[from];
+    const b = BUILDINGS[to];
+    if (a.a !== b.a || a.b !== b.b) throw new Error(`replaceBuilding: ${from} and ${to} differ in footprint`);
+    const old = this.buildings.filter((g) => g.kind === from);
+    if (!old.length) return;
+    buildBuildingTextures(this.palette, [...this.buildings.map((g) => g.kind).filter((k) => k !== from), to]);
+    for (const g of old) {
+      this.buildings.splice(this.buildings.indexOf(g), 1);
+      for (const c of g.pieces) this.removeEntity(c);
+      this.placeBuilding({ ...g.placement, kind: to });
+    }
+  }
+
+  /** Wall tiles are drawn as depth-sorted blocks (only those next to walkable ground, none under a building). */
   private spawnWallBlocks(): void {
     const m = this.map;
     for (let j = 0; j < m.height; j++) {
       for (let i = 0; i < m.width; i++) {
-        if (m.groundAt(i, j) !== Ground.Wall) continue;
+        if (m.groundAt(i, j) !== Ground.Wall || this.footprints.has(`${i},${j}`)) continue;
         let near = false;
         for (let b = -2; b <= 2 && !near; b++) for (let a = -2; a <= 2 && !near; a++) if (m.isWalkable(i + a, j + b)) near = true;
         if (!near) continue;
@@ -277,6 +332,7 @@ export class World {
     const cullView: Rect = { x: view.x - 24, y: view.y - 24 - reach, w: view.w + 48, h: view.h + 72 + reach };
     const visible: Entity[] = [];
     const playerRect = this.player.screenRect();
+    for (const g of this.buildings) g.hides = false;
     for (const e of this.entities) {
       const r = e.screenRect();
       e.visible = !e.offStage && rectsOverlap(r, cullView);
@@ -285,6 +341,13 @@ export class World {
       if (e.fadeable) {
         // Nothing fades for a player kept off the stage (a mini-game's board draws him).
         e.fadeTarget = !this.player.offStage && occludes(e, r, this.player, playerRect) ? OCCLUSION.FADED_ALPHA : 1;
+        if (e instanceof BuildingColumn && e.fadeTarget < 1) e.group.hides = true;
+      }
+    }
+    for (const e of visible) {
+      if (e.fadeable) {
+        // A building fades whole when any of its columns hides him (no clear stripe through it).
+        if (e instanceof BuildingColumn && e.group.hides) e.fadeTarget = OCCLUSION.FADED_ALPHA;
         e.fade += (e.fadeTarget - e.fade) * Math.min(1, frameDt * OCCLUSION.FADE_RATE);
       }
       e.sync(alpha);

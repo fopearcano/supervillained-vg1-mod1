@@ -32,6 +32,10 @@ npm run tiled:export -- --dir <folder> --zip <file>
   markers, drawn by the exporter.
 - What the tiles mean is in their properties (`ground`, `prop`, `marker`, `auto`, `frame`), not in
   their order or layer: the importer reads tiles by property.
+- The buildings bigger than a tile (the big city's, `StoryMap.buildings`) are not in the package:
+  their footprints show as wall, with the wall blocks marked `auto` on them. An import keeps the
+  buildings list as it is, so a footprint changed in Tiled must be changed in the city's plan too
+  (docs/CITY.md; `tests/cityPlan.test.ts` fails on a building no longer on its own wall tiles).
 - The ground shows the frame the renderer picks (variant by `hash2`, a path's edges from its
   neighbours, the first frame of tall grass, water and deep water's loops), so the export looks
   like the game (checked with Tiled's `tmxrasterizer`).

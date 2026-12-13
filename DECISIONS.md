@@ -4561,3 +4561,87 @@ sprite, frame or rule.
   A later `npm run floors` finds it matching its map.
 - **What it changes in play**: fewer open tiles (658 reachable, from 861), so the stage lays 31
   treats where it laid 40; the scenes' lengths move with the new streets (see the baselines).
+
+## The big Constantinople (the owner)
+
+The owner, on the city laid out again at 34 x 36 ("The city laid out as a city"): poorly designed,
+repetitive (more variations, better images), small ("a city like Constantinople should be huge,
+important elements should be better designed and highlighted"), and less playable. This supersedes
+that entry for the `city` stage of 7.1, 7.4, 7.5, 7.8 and 7.9; the other stages are unchanged.
+
+- **Buildings bigger than a tile** (`systems/world/buildings.ts`, `entities/building.ts`,
+  `World.spawnBuildings`): a stage may list `buildings` (`StoryMap.buildings`: a kind and the back
+  corner of its footprint). The footprint stays '%' (Ground.Wall) in the rows, so collision, BFS,
+  the autopilot, the apron, the masonry edges and the Tiled round trip see a wall and need nothing
+  new; no wall block is drawn on it. What it looks like is one drawing (`building_<kind>`), cut into
+  16 px columns, each an entity sorted at its own stretch of the footprint's front edge (pulled back
+  `BUILDING_BACKOFF`, 0.75 of gx + gy, never past the column's middle; sort points on whole screen
+  px), so the dog walking round a building of any shape is drawn in front of it or behind it rightly
+  (`tests/buildings.test.ts` sweeps the shapes 1x1 to 7x3 and finds no clear case drawn wrong). A
+  building fades whole when any of its columns hides him (no clear stripe through it). The drawings
+  come from the art bank's city atlas (`ch07_constantinople-buildings.png`, the zone's `buildings`
+  supplement in both manifests: not a zone frame, so the 104-frame contract of the zone atlases is
+  untouched) or, where a bank has none, a placeholder box; they are packed on their own page
+  (`level-buildings`) only for a stage that has buildings. 7.9 swaps the bronze Hercules for its
+  empty pedestal (`World.replaceBuilding`, same footprint). The Green Zone edition ships only its own
+  zone, so it never builds or ships the city's atlas.
+- **The catalogue** (74 kinds): 32 landmarks, each drawn once and outlined in ink so it reads
+  against the houses (the Great Church 6 x 6, Hagia Eirene, the Boukoleon palace on the sea wall,
+  the palace halls and the octagon, the Pharos, the Chalke gate, Justinian's horseman, the Milion,
+  the Senate, the porphyry column of the Forum of Constantine, the carved column of the Forum of
+  Theodosius and its basilica, the Hippodrome's tiers, curved end, imperial box, the gate under the
+  four bronze horses and the spina's monuments (the walled obelisk, the serpent column, the obelisk
+  of Theodosius, the seated Hercules and his empty pedestal), the sea walls' towers and curtains,
+  the mosque at Perama, Niketas's house, the aqueduct of Valens, three churches) and 42 houses (1 x 1
+  to 3 x 2, tall and low: walls of brick, of banded stone, of plaster; tile roofs, terraces, domes,
+  balconies, yards), drawn by `scripts/city_art.py` (development only) in both banks.
+- **The plan** (96 x 72, `content/maps/storyMaps.ts` and `content/maps/cityPlan.ts`, written by
+  `scripts/city/` (development only: the seeded layout, its writer into the sources and the floor
+  design's writer into both manifests; docs/CITY.md says how to run them)): the Marmara at the top of the screen,
+  the Golden Horn at the bottom left, the Bosphorus at the left. The Great Palace by the sea (the
+  Boukoleon and its harbour, the Pharos, the halls on their terraces round a garden, the
+  processional way down to the Chalke); the Augustaion, a marble square, before the Great Church
+  and Justinian's column; Hagia Eirene in the Acropolis garden; the Hippodrome, a sand arena 9
+  tiles wide and 24 long round its spina; the Mese, 7 tiles wide between brick porticoes, from the
+  Milion west through the oval Forum of Constantine (the porphyry column, the Senate) and the bread
+  market to the Forum of Theodosius (the carved column, the basilica); the Marmara quarter south of
+  it (streets 3 to 4 wide, the Myrelaion, a fountain court, the harbour of Sophia); north of it the
+  Sphorakion with Niketas's courtyard and gate ('9'), the Makros Embolos (a colonnaded market street
+  down to Perama), the Italians' lanes and the aqueduct; the Golden Horn's wall, two deep with
+  towers, seven gates and the quay outside it with its piers, galleys and stores, and the mosque.
+  581 buildings; every open tile (3,533) is reachable from the start; the streets are 3 wide or
+  more, so no one snags in a one-tile lane. The houses fill every block by a seeded packer that
+  puts low houses and yards where the street is behind them and tall ones on the street fronts,
+  and seldom the same kind beside its neighbour. ADAPTATION: the plan follows the city's districts
+  and monuments in their real order, squeezed; the Senate on the forum's south rim, the stores
+  outside the Horn wall and the mosque on the shore are placed for play.
+- **The scenes on it** (`content/campaign/chapters/ch7.ts`): 7.1 starts on the Horn's quay, the
+  three looks the walls before the towers, the roofs from the quay, the domes from the Acropolis
+  garden; 7.4 starts at the Perama landing ('S') with Watson, Niketas in his gateway; its looks are
+  the Boukoleon's forecourt ('8'), the Hercules ('1'), the carved column ('5') and the courtyard
+  inside the gate; 7.5 carries the chests across the Boukoleon's forecourt, the last by its harbour,
+  where the Doge's galley lies (the Doge placed by `inSightNear`, as before), then from the bread
+  market ('3') leads the woman along the Mese, past the porphyry column ('2'), up the Sphorakion
+  street to the gate, while the fire comes up the Embolos from Perama ('6', where the mosque is):
+  the August 1203 fire, which began there; 7.8 looks at the Great Church ('0') and the Hippodrome
+  ('7'), then plays the oath at the crossroads outside Niketas's gate (everyone within 5 of the
+  player's gx - gy, so the narrowest screen shows them all; `CITY_SPOTS.oath`); 7.9 starts at the
+  same crossroads the morning after, the lamp in the street, and the Hercules is an empty pedestal.
+  This answers the two lines the old stage could not show (docs/BACKLOG.md): the empty pedestal,
+  and the palace by the sea.
+- **Followers on a big map** (`Actor` `follow` with `trail`, `STORY.TRAIL`): 7.4's Watson and 7.5's
+  woman walk the player's own trail (a point every 0.5 tiles, the last 96) where the way straight to
+  him is not clear, so they come round corners and through the courtyard gate after him instead of
+  pressing against a wall (`tests/followTrail.test.ts`); where the way is clear, or none of the trail
+  is reachable straight, they follow as any follower. Followers elsewhere are unchanged.
+- **Leading the woman home** (7.5, `STORY.LEAD_HOME`): the walk to the gate is done when she is
+  with him there (within 2.2 tiles), not when he alone reaches it; when she falls more than 6
+  tiles behind, the goal pointer shows her (SHE IS BEHIND) and he is told once that she cannot
+  keep up in the smoke. On the long Mese a running dog would otherwise arrive alone and the scene
+  go on without her.
+- **The floor design** (`floorDesigns["7:city"]`, both banks, made again from the plan): cobble for
+  the streets, flagstone for the Mese and the fora's edges, marble for the palace's forecourt, the
+  processional way, the Augustaion and the fora, sand for the arena, brick under the porticoes, quay
+  stone outside the Horn wall and on the harbours, planks on the piers, earth for the alleys and the
+  wall street, meadow in the gardens; where the zone's atlas has no frame for a tile's edges
+  (quay and meadow have only the plain frame; one-tile strips of brick) the nearest frame stands in.

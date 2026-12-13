@@ -260,6 +260,18 @@ current one, pixel for pixel; the art direction is in `docs/art-direction/`. Com
 `npm run screens:environments` (`docs/screens/environments/current/` and `new/`) and
 `SV_ART=new npm run screens -- m1` (`docs/screens/art-new/`).
 
+**The big city's buildings** (the `city` stage of level 7: DECISIONS.md, "The big Constantinople";
+docs/CITY.md). Each bank has `ch07_constantinople-buildings.png`, named by the `buildings` entry of
+the zone `ch07_constantinople` in its manifest (`image` and `frames`: one frame per kind of
+`BUILDINGS` in `src/systems/world/buildings.ts`, the Great Church to the smallest house, 74 in
+all). A frame of a footprint a x b (tiles along gx and gy) is exactly `(a + b) * 16` px wide,
+anchored at the footprint's front vertex at the bottom of the image (`anchorX = 16a`,
+`anchorY = h`), as tall as the building; the engine cuts it into 16 px columns sorted on their own.
+Both banks have the same frames (only the colours differ). They are drawn by
+`scripts/city_art.py` (development only: Python 3 with Pillow and NumPy, deterministic, in each
+bank's own colours); a kind a bank lacks, or draws at another size, is drawn as a placeholder box
+with a warning. The Green Zone edition does not ship them.
+
 ## Directions
 
 Eight facing directions, named as seen by the camera (screen space, **N = up/away from the camera**):

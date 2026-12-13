@@ -10,7 +10,9 @@ import * as items from './placeholders/items';
 import * as props from './placeholders/props';
 import * as tiles from './placeholders/tiles';
 import type { PixelBuffer } from './pixelBuffer';
-import { environmentArtBank, environmentTerrain, preloadEnvironmentArt, withEnvironmentArt, type ArtBank } from './environment';
+import { environmentArtBank, environmentBuildings, environmentTerrain, preloadEnvironmentArt, warnBuildingShape, withEnvironmentArt, type ArtBank } from './environment';
+import { drawBuildingPlaceholder } from './placeholders/buildingArt';
+import { BUILDINGS, buildingTexture, type BuildingKind } from '../../systems/world/buildings';
 import {
   CHARACTERS,
   SHEET_DIRS,
@@ -227,6 +229,35 @@ export function buildLevelTextures(pal: Palette): void {
   for (let v = 0; v < S.exitLandmark.variants; v++) extra.push(sprite(S.exitLandmark, v, drawExitLandmark(pal, v)));
   paletteAtlases.push([...level, ...packAtlas(extra, textures, 'level-landmarks')]);
   while (paletteAtlases.length > 2) for (const src of paletteAtlases.shift()!) src.destroy();
+}
+
+let builtBuildings = '';
+/** The building pages of the last two stages that had buildings (older ones are destroyed). */
+const buildingAtlases: TextureSource[][] = [];
+
+/**
+ * The drawings of the buildings a stage places (`building_<kind>`, systems/world/buildings.ts):
+ * the art bank's (the zone's buildings atlas), or a stand-in where it has none, on a page of their
+ * own. Built only for the stages that have buildings (the Green Zone edition never builds them).
+ */
+export function buildBuildingTextures(pal: Palette, kinds: Iterable<BuildingKind>): void {
+  const wanted = [...new Set(kinds)].sort();
+  const key = `${environmentArtBank()}|${JSON.stringify(pal)}|${wanted.join(',')}`;
+  if (key === builtBuildings) return;
+  builtBuildings = key;
+  const delivered = environmentBuildings(pal);
+  const entries: AtlasEntry[] = wanted.map((kind) => {
+    const def = BUILDINGS[kind];
+    const frame = delivered.get(kind);
+    if (frame && frame.w === (def.a + def.b) * 16 && frame.anchorX === def.a * 16 && frame.anchorY === frame.h) {
+      return { name: buildingTexture(kind), image: frame.image, anchorX: frame.anchorX, anchorY: frame.anchorY };
+    }
+    if (frame || delivered.size > 0) warnBuildingShape(kind, !frame);
+    const image = drawBuildingPlaceholder(pal, def);
+    return { name: buildingTexture(kind), image, anchorX: def.a * 16, anchorY: image.h };
+  });
+  buildingAtlases.push(packAtlas(entries, textures, 'level-buildings'));
+  while (buildingAtlases.length > 2) for (const src of buildingAtlases.shift()!) src.destroy();
 }
 
 /** A packed atlas (scripts/pack_cast_atlas.py): what its .json says. */

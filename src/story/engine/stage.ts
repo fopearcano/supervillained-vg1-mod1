@@ -63,6 +63,7 @@ export class StoryStage {
       floorDesign: floorDesignForMap(this.scene.chapter.number, key, palette, level),
       curve: () => this.scene.game.worldCurve(),
       apron: apronFill(def.apron ?? APRON_BY_THEME[def.theme]),
+      buildings: def.buildings,
     });
     this.world = world;
     this.mapKey = key;

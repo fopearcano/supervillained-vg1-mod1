@@ -1,7 +1,9 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { PLAYER, STORY } from '../src/config';
 import { DOGE_BESIDE } from '../src/content/campaign/chapters/ch7';
 import { clearNear, inSightNear } from '../src/content/campaign/chapters/helpers';
+import { CITY_BUILDINGS, CITY_SPOTS } from '../src/content/maps/cityPlan';
 import { STORY_MAPS } from '../src/content/maps/storyMaps';
 import { SPRITES, type SpriteKey } from '../src/core/assets/manifest';
 import { World } from '../src/core/stage/world';
@@ -11,13 +13,26 @@ import type { StoryScene } from '../src/story/engine/storyScene';
 import { parseAsciiMap } from '../src/systems/world/level';
 import { GameMap } from '../src/systems/world/map';
 import { Ground, PROP_SPRITE } from '../src/systems/world/tiles';
+import { BUILDINGS, buildingPieces, footprintTiles, type BuildingKind } from '../src/systems/world/buildings';
 
 const def = STORY_MAPS.city;
 const map = new GameMap(parseAsciiMap(def.rows, { base: def.base, requireExit: false }));
 
 /**
- * The city's tall things as World builds them (its map props that are tall, and the wall blocks
- * next to walkable ground), for World.hidesSpot without a renderer.
+ * The size of a building's drawing as the game starts (the vibrant bank's city atlas; the
+ * placeholder's, core/assets/placeholders/buildingArt.ts, where the bank has none).
+ */
+const cityFrames: Record<string, { w: number; h: number }> =
+  JSON.parse(readFileSync(new URL('../public/environment-ink-vibrant/manifest.json', import.meta.url), 'utf8')).zones.ch07_constantinople.buildings?.frames ?? {};
+const drawing = (kind: BuildingKind) => {
+  const d = BUILDINGS[kind];
+  return cityFrames[kind] ?? { w: (d.a + d.b) * 16, h: Math.max(8, Math.round(d.height * 0.6)) + (d.a + d.b) * 8 };
+};
+
+/**
+ * The city's tall things as World builds them (its map props that are tall, the columns of its
+ * buildings, and the wall blocks next to walkable ground off them), for World.hidesSpot without a
+ * renderer.
  */
 function cityTallThings() {
   const things: Array<{ gx: number; gy: number; depthBias: number; id: number; fadeable: boolean; alive: boolean; screenRect(): { x: number; y: number; w: number; h: number } }> = [];
@@ -27,9 +42,18 @@ function cityTallThings() {
     things.push({ gx, gy, depthBias: 0, id: things.length, fadeable: true, alive: true, screenRect: () => ({ x: at.x - s.anchorX, y: at.y - s.anchorY, w: s.w, h: s.h }) });
   };
   for (const p of map.props) if (p.info.tall) add(PROP_SPRITE[p.kind].key as SpriteKey, p.x, p.y);
+  const footprints = new Set(CITY_BUILDINGS.flatMap((b) => footprintTiles(b).map((t) => `${t.i},${t.j}`)));
+  for (const b of CITY_BUILDINGS) {
+    const { w, h } = drawing(b.kind);
+    for (const piece of buildingPieces(b.i, b.j, BUILDINGS[b.kind], w, h)) {
+      const at = gridToScreen(piece.gx, piece.gy);
+      const rect = { x: at.x - piece.anchorX, y: at.y - piece.anchorY, w: piece.x1 - piece.x0, h };
+      things.push({ gx: piece.gx, gy: piece.gy, depthBias: 0, id: things.length, fadeable: true, alive: true, screenRect: () => rect });
+    }
+  }
   for (let j = 0; j < map.height; j++)
     for (let i = 0; i < map.width; i++) {
-      if (map.groundAt(i, j) !== Ground.Wall) continue;
+      if (map.groundAt(i, j) !== Ground.Wall || footprints.has(`${i},${j}`)) continue;
       let near = false;
       for (let b = -2; b <= 2; b++) for (let a = -2; a <= 2; a++) if (map.isWalkable(i + a, j + b)) near = true;
       if (near) add('wallBlock', i + 0.5, j + 0.5);
@@ -47,10 +71,10 @@ describe('a place worked out from where the player stands (clearNear)', () => {
     expect(clearNear(ctx(12.4, 14.5), p)).toBe(p);
   });
 
-  it('is the nearest walkable tile when the place is inside something (the city gate at (9, 7))', () => {
-    const want = { x: 8.96, y: 7.48 };
+  it('is the nearest walkable tile when the place is inside something (the Virgin of the Pharos at (6, 7))', () => {
+    const want = { x: 7.6, y: 8.4 };
     expect(map.circleBlocked(want.x, want.y, STORY.SPOT_ROOM)).toBe(true);
-    const p = clearNear(ctx(10.16, 8.28), want);
+    const p = clearNear(ctx(8.8, 8.6), want);
     expect(map.circleBlocked(p.x, p.y, STORY.SPOT_ROOM)).toBe(false);
     expect(Math.hypot(p.x - want.x, p.y - want.y)).toBeLessThan(1.5);
   });
@@ -59,11 +83,7 @@ describe('a place worked out from where the player stands (clearNear)', () => {
 describe('7.5: the Doge beside Zampanò, wherever the last chest left him (inSightNear)', () => {
   // Every place Zampanò can stand as he picks up a chest (the pickup radius, 0.7, and a little
   // slide past it), from every side.
-  const chests = [
-    { x: 11.5, y: 6.5 },
-    { x: 9.5, y: 8.5 },
-    { x: 12.5, y: 9.5 },
-  ];
+  const chests = CITY_SPOTS.chests;
   const ends = chests.flatMap((c) =>
     Array.from({ length: 72 }, (_, k) => k * 5).flatMap((deg) =>
       [0.45, 0.55, 0.65, 0.75, 0.9].map((d) => ({ chest: c, x: c.x + Math.cos((deg * Math.PI) / 180) * d, y: c.y + Math.sin((deg * Math.PI) / 180) * d })),
@@ -82,15 +102,18 @@ describe('7.5: the Doge beside Zampanò, wherever the last chest left him (inSig
     expect(wrong).toEqual([]);
   });
 
-  it("the gate hid him where the reviewer found it: the middle chest taken from the east", () => {
-    // The old place, up and to the left of Zampanò at (10.16, 8.72), is behind the gate.
-    expect(hidesSpot(10.16 - 1.2, 8.72 - 0.8)).toBe(true);
-    const p = inSightNear(ctx(10.16, 8.72), { x: 10.16, y: 8.72 }, DOGE_BESIDE);
+  it('takes another place where his first is behind a building (the Marmara quay street, under the houses)', () => {
+    // Up and to the left of Zampanò at (62.5, 5.5) is the street's edge, behind the houses south of it.
+    expect(map.circleBlocked(62.5 - 1.2, 5.5 - 0.8, CAST_RADIUS)).toBe(false);
+    expect(hidesSpot(62.5 - 1.2, 5.5 - 0.8)).toBe(true);
+    const p = inSightNear(ctx(62.5, 5.5), { x: 62.5, y: 5.5 }, DOGE_BESIDE);
+    expect(map.circleBlocked(p.x, p.y, CAST_RADIUS)).toBe(false);
     expect(hidesSpot(p.x, p.y)).toBe(false);
   });
 
-  it('keeps the place he has always had where it was clear (the last chest at (12.5, 9.5) from the west)', () => {
-    const z = { x: 11.85, y: 9.5 };
+  it('keeps the place he has always had where it is clear (the last chest, from the west)', () => {
+    const last = CITY_SPOTS.chests[2];
+    const z = { x: last.x - 0.65, y: last.y };
     expect(inSightNear(ctx(z.x, z.y), z, DOGE_BESIDE)).toEqual({ x: z.x - 1.2, y: z.y - 0.8 });
   });
 });
