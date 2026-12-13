@@ -54,6 +54,25 @@ python3 -I scripts/city_art.py
 
 It draws each kind in `BUILDINGS` (`src/systems/world/buildings.ts`) at the size the catalogue
 gives (the frame `(a + b) * 16` wide, anchored at the footprint's front vertex at its bottom) in
-both banks' colours, and writes the atlas and the `buildings` entry of each manifest. A kind the
-bank does not draw, or draws at another size, is drawn as a placeholder box (with a warning).
-`tests/cityPlan.test.ts` checks both banks draw every kind at the catalogue's size.
+both banks' colours, checks what it drew, and writes the atlas and the `buildings` entry of each
+manifest only when every check passes (every other byte of the manifests is kept). Its checks: the
+names and footprints against `BUILDINGS`, nothing below the front edges, every footprint's ground
+covered and something rising at least 4 px at every edge of it (no flat margin that looks walkable
+and blocks), the colours of each bank only, the joined pieces (tiers, curtains, aqueduct) meeting
+their neighbours. Other modes:
+
+```bash
+python3 -I scripts/city_art.py --check
+```
+
+builds twice and compares with the repository (writes nothing; exits 1 on a difference: run it
+after a change to prove the committed art is what the script draws);
+
+```bash
+python3 -I scripts/city_art.py --preview OUT
+```
+
+also writes contact sheets and street composites of both banks to `OUT`; `--dry-run` builds and
+reports, writing nothing. A kind the bank does not draw, or draws at another size, is drawn in the
+game as a placeholder box (with a warning). `tests/cityPlan.test.ts` checks both banks draw every
+kind at the catalogue's size and that every building covers its footprint's ground.

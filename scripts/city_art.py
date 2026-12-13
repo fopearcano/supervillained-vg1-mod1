@@ -19,7 +19,13 @@ drums, arcades with real openings...), ray-cast in the game's projection sx = (g
 sy = (gx + gy) * 8 - z, then painted with the bank's own colour ramps (every colour snapped to a colour
 the bank already has: the CURRENT bank to the delivered Constantinople atlas, the VIBRANT bank to the
 vibrant bank's atlases), the bank's 1-2 px grain, dark brown edges on houses and the gate's ink outline
-on landmarks. Delivered sprites are reused where a figure is needed (the Hippodrome horses, the statue).
+on landmarks. The Hippodrome's delivered horses are reused (the quadriga, Justinian's horseman); the
+seated Hercules is modelled (the delivered statue frame, enlarged, reads as a blob). Every frame stands
+on a 1 px footing over its whole footprint (no ground that looks walkable shows inside it).
+
+Heights: a landmark's catalogue height is read as the frame's height h (its top above the anchor:
+LANDMARK_TOPS); a house's wall tops (18 px a storey) and the low pieces' 24 px are heights above the
+ground (z), roofs on top.
 Deterministic: no clock, no unseeded randomness; two runs write byte-identical PNGs.
 
 Usage (from the repository root):
@@ -128,7 +134,7 @@ RAMPS = {
         'vibrant': ['#392513', '#6b421e', '#7a6240', '#a28857', '#c5a96b', '#d6b975', '#e6cc8a', '#edd79f', '#f2e0b0']},
     'plaster': {  # whitewash
         'current': ['#6b421e', '#895424', '#c39950', '#dbb15b', '#f4d787', '#f9e093', '#fbe59f', '#fdeaab', '#fff0ba'],
-        'vibrant': ['#5d4930', '#8a7663', '#a8a297', '#cecdc4', '#ddd9c5', '#ebe3bf', '#efe7cb', '#f1e8ce', '#f0f7f4']},
+        'vibrant': ['#5d4930', '#8a7663', '#a8a297', '#cecdc4', '#ded9c5', '#ebe3bf', '#efe7cb', '#f1e8ce', '#f0f7f4']},
     'ochre': {   # yellow-ochre render
         'current': ['#392513', '#6b421e', '#895424', '#b48035', '#cb973d', '#d9a643', '#e2b453', '#edc667', '#f3d37b'],
         'vibrant': ['#392513', '#6b421e', '#9a623b', '#ac7946', '#c49842', '#d2a44e', '#dab265', '#e3c583', '#f0ddaa']},
@@ -148,11 +154,11 @@ RAMPS = {
         'current': ['#17354c', '#224a5e', '#2a647a', '#318d8f', '#57818c', '#81e2d0', '#b7caba'],
         'vibrant': ['#042c23', '#2a6a56', '#3b7a63', '#3b8970', '#5d9c7e', '#6ba282', '#9bb8b1', '#b6c59c']},
     'marble': {  # white marble
-        'current': ['#6b421e', '#895424', '#c39950', '#e5c77f', '#f4d787', '#f9e296', '#fdeaab', '#fff0ba', '#fff5ba'],
+        'current': ['#6b421e', '#895424', '#c39950', '#e5c77f', '#f4d787', '#f9e296', '#fdeaab', '#fff0ba', '#fff0ba'],
         'vibrant': ['#6d7a85', '#8a7663', '#a89b8d', '#c6c1b6', '#d7d6ce', '#ebe3bf', '#efe7cb', '#f1e8ce', '#f0f7f4']},
     'porphyry': {
         'current': ['#211b2b', '#502345', '#502345', '#9d4879', '#9d4879', '#dd9bb8'],
-        'vibrant': ['#211b2b', '#3e2838', '#633246', '#79395e', '#8d3f73', '#b86f95', '#d69eba']},
+        'vibrant': ['#211b2b', '#3a2634', '#633246', '#79395e', '#8d3f73', '#b86f95', '#d69eba']},
     'granite': {  # the obelisk's pink granite
         'current': ['#392513', '#6b421e', '#895424', '#b48035', '#d0a85a', '#e5c77f', '#f3d682'],
         'vibrant': ['#3d2521', '#6a3f31', '#a05d47', '#b86f49', '#d1a29a', '#d8aea4', '#ecb5a0']},
@@ -161,13 +167,13 @@ RAMPS = {
         'vibrant': ['#6b421e', '#8e552b', '#c3833e', '#d29a42', '#f5bb54', '#ffe8a6']},
     'bronze': {
         'current': ['#392513', '#5d3a1b', '#6b421e', '#8e552b', '#b48035', '#d29a42', '#f5bb54'],
-        'vibrant': ['#2f241f', '#4c3222', '#6c482b', '#865633', '#9b6634', '#c3833e', '#d29a42', '#f5bb54']},
+        'vibrant': ['#2f241f', '#473324', '#6c482b', '#865633', '#9b6634', '#c3833e', '#d29a42', '#f5bb54']},
     'patina': {  # bronze gone green (the Serpent Column)
         'current': ['#17354c', '#224a5e', '#2a647a', '#318d8f', '#81e2d0'],
         'vibrant': ['#073a2b', '#2a6a56', '#3b8970', '#6ba282', '#b6c59c']},
     'wood': {
         'current': ['#392513', '#613e27', '#764a25', '#8e552b', '#b48035', '#c6923c'],
-        'vibrant': ['#392513', '#4c3222', '#5a3925', '#865633', '#a77d55', '#d1b588']},
+        'vibrant': ['#392513', '#473324', '#5a3925', '#865633', '#a77d55', '#d1b588']},
     'purple': {  # imperial cloth
         'current': ['#211b2b', '#502345', '#9d4879', '#dd9bb8'],
         'vibrant': ['#211b2b', '#7c3a61', '#a4478c', '#d1a0a1']},
@@ -179,22 +185,22 @@ RAMPS = {
         'vibrant': ['#13354d', '#2f5289', '#3f6ea5', '#8ca6b8']},
     'green': {   # cloth greens
         'current': ['#3a431c', '#8f9a41', '#c7bd63', '#c7bd63'],
-        'vibrant': ['#2a4229', '#3b6551', '#3b8c72', '#a5bd96']},
+        'vibrant': ['#2a4229', '#3b6652', '#3b8c72', '#a5bd96']},
     'cloth': {   # the pale stripes of awnings
         'current': ['#c39950', '#f4d787', '#fdeaab', '#fff0ba'],
         'vibrant': ['#c5a96b', '#e6cc8a', '#f0e1b8', '#f2e0b0']},
     'foliage': {
         'current': ['#392513', '#3a431c', '#8f9a41', '#c7bd63'],
-        'vibrant': ['#2a4229', '#3a4435', '#3b6551', '#3b8c72', '#6ba282', '#a5bd96']},
+        'vibrant': ['#2a4229', '#3a4435', '#3b6652', '#3b8c72', '#6ba282', '#a5bd96']},
     'cypress': {
         'current': ['#392513', '#3a431c', '#8f9a41', '#c7bd63'],
-        'vibrant': ['#243526', '#2b4329', '#3a4d3c', '#3b6551', '#3b8970']},
+        'vibrant': ['#243526', '#2b4329', '#3a4d3c', '#3b6652', '#3b8970']},
     'fire': {
-        'current': ['#895424', '#d29a42', '#f5bb54', '#fff0a0', '#fff5ba'],
+        'current': ['#895424', '#d29a42', '#f5bb54', '#f9e296', '#fff0ba'],
         'vibrant': ['#8f3d32', '#d36743', '#f5bb54', '#ffe8a6', '#f2f1c4']},
     'void': {    # inside an opening: ink at the head, dark brown below
         'current': ['#211b2b', '#392513', '#5d3a1b'],
-        'vibrant': ['#211b2b', '#392513', '#4c3222']},
+        'vibrant': ['#211b2b', '#392513', '#473324']},
     'glass': {   # the ring of windows of a dome, seen from outside by day
         'current': ['#211b2b', '#17354c', '#2a4958'],
         'vibrant': ['#211b2b', '#233643', '#35454f']},
@@ -1161,8 +1167,56 @@ def compose_overlays(arr, sc, bank):
 # Frames: a building drawn for both banks, cut to the engine's frame, checked
 # ================================================================================================
 class Kind:
-    def __init__(self, name, a, b, build, landmark=False, join=None, note=''):
+    def __init__(self, name, a, b, build, landmark=False, join=None, note='', plate=None):
         self.name, self.a, self.b, self.build, self.landmark, self.join, self.note = name, a, b, build, landmark, join, note
+        # the ground the building stands on, over its whole footprint where nothing else stands
+        # (the footprint blocks whole tiles: no ground that looks walkable may show)
+        self.plate = plate or ('stone', 'stone', 'flags')
+
+
+def ground_plate(sc, plate, seed=991, h=1.0):
+    """A paved (or grassed) footing 1 px high over the scene's whole grid, where no other solid
+    stands on the ground."""
+    side, top_mat, pattern = plate
+    occupied = np.zeros(sc.GX.shape, bool)
+    for p in sc.prims:
+        occupied |= (p['bot'] <= 0.5) & (p['top'] >= 0.5)
+    top = np.where(~occupied, h, -1.0)
+
+    def paint(cv, sel):
+        ctx = cv.ctx
+        f = ctx['face']
+        mm = np.where(f == 0, MID[top_mat], MID[side]).astype(np.int32)
+        light = np.where(f == 0, 0.6, np.where(f == 1, 0.48, 0.28))
+        steps = grain(ctx, 0.05, seed)
+        if pattern == 'flags':
+            g3 = ctx['gx'] * 3 + 64
+            h3 = ctx['gy'] * 3 + 64 + 0.5 * np.floor(g3)
+            line = (f == 0) & ((np.mod(g3, 1) < 0.07) | (np.mod(h3, 1) < 0.07))
+            steps = steps - line * 1.0
+        elif pattern == 'grass':
+            x = np.floor(ctx['sx']).astype(np.int64) + 4096
+            y = np.floor(ctx['sy']).astype(np.int64) + 4096
+            cl = hash2(x // 2, y, seed + 1)
+            steps = np.where(f == 0, np.where(cl < 0.3, -1.0, np.where(cl > 0.85, 1.0, 0.0)), steps)
+            light = np.where(f == 0, 0.45, light)
+        cv.mat[sel] = mm[sel]
+        cv.light[sel] = light[sel]
+        cv.steps[sel] = steps[sel]
+    sc.add(top, paint, bot=0.0)
+
+
+def footprint_cover(a, b, arr):
+    """The share of the footprint's ground diamond the frame hides (the engine's test wants 0.97)."""
+    h, w = arr.shape[:2]
+    P = [(16 * b, h - 8 * (a + b)), (16 * (a + b), h - 8 * b), (16 * a, h), (0, h - 8 * a)]
+    ys, xs = np.mgrid[0:h, 0:w]
+    X, Y = xs + 0.5, ys + 0.5
+    inside = np.ones((h, w), bool)
+    for n in range(4):
+        (x1, y1), (x2, y2) = P[n], P[(n + 1) % 4]
+        inside &= (x2 - x1) * (Y - y1) - (y2 - y1) * (X - x1) >= 0
+    return float((arr[..., 3][inside] > 0).mean())
 
 
 def render_kind(kind):
@@ -1179,6 +1233,7 @@ def render_kind(kind):
     else:
         sc = Scene(a, b, landmark=kind.landmark)
         kind.build(sc, 0, 0, True)
+    ground_plate(sc, kind.plate)
     g = sc.trace()
     own = None
     if kind.join:
@@ -1675,20 +1730,26 @@ def plinth_steps(sc, oi, oj, a, steps=((0.1, 3), (0.26, 6), (0.42, 9)), mat='mar
 
 
 def horseman_sprite(bank):
-    """Justinian's bronze horseman: the leftmost delivered Hippodrome horse, gilt, a small rider."""
+    """Justinian's bronze horseman: the leftmost delivered Hippodrome horse, gilt, and a small rider
+    on its back in darker bronze: his plumed helmet (the toupha), his right arm raised to the east."""
     hs = horses_sprite().crop((4, 1, 21, 40))
-    a = np.array(hs)
-    g = 'gilt'
-    # the rider: torso, head with the plumed helmet (the toupha), the right arm raised toward the east
-    rider = [(8, 9, 2), (9, 9, 3), (8, 10, 2), (9, 10, 3), (10, 10, 2), (8, 11, 1), (9, 11, 2), (10, 11, 2),
-             (8, 8, 3), (9, 8, 4), (9, 7, 4), (8, 7, 3), (9, 6, 4), (8, 6, 3), (9, 5, 4), (10, 5, 3), (8, 5, 2),
-             (11, 9, 3), (12, 8, 4), (13, 7, 4), (7, 9, 1), (7, 10, 1)]
-    out = np.array(recolour(Image.fromarray(a, 'RGBA'), bank, g))
-    rr = ramp(bank, g)
-    for (x, y, k) in rider:
-        if 0 <= x < out.shape[1] and 0 <= y < out.shape[0]:
-            out[y, x, :3] = rr[min(k, len(rr) - 1)]
-            out[y, x, 3] = 255
+    out = np.array(recolour(hs, bank, 'gilt'))
+    br, gl = ramp(bank, 'bronze'), ramp(bank, 'gilt')
+    px = {}
+    for y in range(8, 15):                      # the body, lit on the left
+        px[(1, y)], px[(2, y)], px[(3, y)] = ('b', 4), ('b', 3), ('b', 1)
+    for (x, y) in [(2, 5), (1, 6), (2, 6), (3, 6), (1, 7), (2, 7), (3, 7)]:   # the head
+        px[(x, y)] = ('b', 4 if x < 3 else 2)
+    for (x, y) in [(1, 4), (2, 4), (3, 4), (2, 3), (3, 2)]:                    # the helmet and its plume
+        px[(x, y)] = ('g', 3 if y > 3 else 4)
+    for (x, y) in [(4, 8), (5, 7), (6, 6), (7, 5)]:                            # the raised right arm
+        px[(x, y)] = ('b', 3)
+    for (x, y) in [(3, 15), (3, 16), (4, 17), (4, 18)]:                        # the leg along the flank
+        px[(x, y)] = ('b', 2)
+    for (x, y), (m, k) in px.items():
+        rr = br if m == 'b' else gl
+        out[y, x, :3] = rr[min(k, len(rr) - 1)]
+        out[y, x, 3] = 255
     return Image.fromarray(out, 'RGBA')
 
 
@@ -2022,7 +2083,7 @@ def seated_hercules(sc, oi, oj, z0=HERCULES_TOP, facing=125.0, hs=0.92, vs=1.07)
 
 def pedestal(sc, oi, oj, primary):
     """2 x 2: the marble pedestal of the Hercules (empty in 7.9): a low plinth, a moulded block."""
-    box(sc, oi + 0.08, oj + 0.08, 1.84, 1.84, 2, mat='marble', top='marble', cornice=False, plinth=False, seed=241,
+    box(sc, oi, oj, 2.0, 2.0, 2, mat='marble', top='marble', cornice=False, plinth=False, seed=241,
         lit=0.85, shade=0.46)
     d = Deco().add(0, 'dash', v=1, p=5, n=2, mat='gilt')
     box(sc, oi + 0.16, oj + 0.16, 1.68, 1.68, HERCULES_TOP - 2, z0=2, mat='marble', top='marble', deco=d, cornice=False,
@@ -2226,5 +2287,924 @@ def LANDMARKS():
     ]
 
 
+# ================================================================================================
+# Houses: no ink outline (the delivered houses have none), the bank's grain, dark-brown edges.
+# Each frame is a spec (storeys, materials, roof, features) and its own seeded details.
+# ================================================================================================
+def awning(sc, i0, j0, w, d, z_hi, z_lo, toward, cols=('cloth', 'red'), seed=401, posts=True):
+    """A striped cloth awning sloping from a wall (z_hi) down to its hem (z_lo) toward `toward`
+    ('+j' or '+i'), inside the footprint; two thin posts under the hem."""
+    inside = rect_mask(sc, i0, j0, w, d)
+    t = (sc.GY - j0) / d if toward == '+j' else (sc.GX - i0) / w
+    top = np.where(inside, z_hi + (z_lo - z_hi) * np.clip(t, 0, 1), -1.0)
+
+    def paint(cv, sel):
+        ctx = cv.ctx
+        f = ctx['face']
+        rr = (ctx['gx'] if toward == '+j' else ctx['gy']) * 16 + 64
+        k = np.floor(rr / 3).astype(np.int64) % len(cols)
+        mm = np.zeros(ctx['sx'].shape, np.int32)
+        for n_, c in enumerate(cols):
+            mm = np.where(k == n_, MID[c], mm)
+        light = np.where(f == 0, 0.62, np.where(f == 1, 0.5, 0.3))
+        steps = grain(ctx, 0.02, seed, pits=0.0)
+        cv.mat[sel] = mm[sel]
+        cv.light[sel] = light[sel]
+        cv.steps[sel] = steps[sel]
+    sc.add(top, paint, bot=np.where(inside, top - 1.6, 0.0))
+    if posts:
+        if toward == '+j':
+            pts = [(i0 + 0.05, j0 + d - 0.07), (i0 + w - 0.09, j0 + d - 0.07)]
+        else:
+            pts = [(i0 + w - 0.07, j0 + 0.05), (i0 + w - 0.07, j0 + d - 0.09)]
+        for (pi, pj) in pts:
+            box(sc, pi, pj, 0.05, 0.05, z_lo, mat='wood', top='wood', cornice=False, plinth=False, corner=False,
+                seed=seed + 1, lit=0.6, shade=0.3)
+
+
+def leaf_painter(ci, cj, zc, r, rz, mat, seed, lo=0.1, hi=0.95):
+    """Leaves: a lit left side, a dark right side, clumps of 2 px a step lighter or darker."""
+    def paint(cv, sel):
+        ctx = cv.ctx
+        dx = (ctx['gx'] - ci) / r
+        dy = (ctx['gy'] - cj) / r
+        dz = (ctx['z'] - zc) / max(rz, 1e-6)
+        n = np.stack([dx, dy, dz * 0.9 + 0.25], -1)
+        n = n / (np.linalg.norm(n, axis=-1, keepdims=True) + 1e-9)
+        L = np.clip(n @ LIGHT, -1, 1)
+        light = lo + (hi - lo) * np.clip(L * 0.5 + 0.5, 0, 1) ** 1.3
+        x = np.floor(ctx['sx']).astype(np.int64) + 4096
+        y = np.floor(ctx['sy']).astype(np.int64) + 4096
+        cl = hash2(x // 2, (y + (x // 2) % 2) // 2, seed)
+        steps = np.where(cl < 0.28, -1.0, np.where(cl > 0.82, 1.0, 0.0))
+        steps = steps - (hash2(x, y, seed + 1) < 0.07) * 1.0
+        cv.mat[sel] = MID[mat]
+        cv.light[sel] = light[sel]
+        cv.steps[sel] = steps[sel]
+    return paint
+
+
+def leafy(sc, ci, cj, r, zc, rz, mat='foliage', seed=411, bot=None):
+    """An ellipsoid of leaves (a bush, a tree's crown); bot: a flat underside (a bush on the ground)."""
+    rho2 = ((sc.GX - ci) ** 2 + (sc.GY - cj) ** 2) / (r * r)
+    inside = rho2 < 1
+    hh = rz * np.sqrt(np.clip(1 - rho2, 0, None))
+    top = np.where(inside, zc + hh, -1.0)
+    b = np.where(inside, np.maximum(zc - hh if bot is None else bot, 0.0), 0.0)
+    return sc.add(top, leaf_painter(ci, cj, zc, r, rz, mat, seed), bot=b)
+
+
+def tree(sc, ci, cj, r, trunk, rz=None, seed=415, mat='foliage'):
+    """A small tree: a trunk and a round crown."""
+    cylinder(sc, ci, cj, 0.035, 0, trunk + 2, mat='wood', seed=seed, lo=0.2, hi=0.6, rim=False)
+    rz = rz or r * ZT * 0.8
+    leafy(sc, ci, cj, r, trunk + rz * 0.75, rz, mat=mat, seed=seed + 1)
+
+
+def cypress(sc, ci, cj, r, z0, h, seed=421):
+    """A cypress: a dark green flame, widest a third of the way up, a pointed top."""
+    rho = np.hypot(sc.GX - ci, sc.GY - cj) / r
+    inside = rho < 1
+    top = np.where(inside, z0 + h * (1 - 0.74 * rho ** 1.15), -1.0)
+    bot = np.where(inside, z0 + h * 0.26 * rho ** 2, 0.0)
+
+    def paint(cv, sel):
+        ctx = cv.ctx
+        dx = ctx['gx'] - ci
+        dy = ctx['gy'] - cj
+        nl = np.hypot(dx, dy) + 1e-9
+        Ls = (dx * LIGHT[0] + dy * LIGHT[1]) / nl / np.hypot(LIGHT[0], LIGHT[1])
+        light = 0.12 + 0.75 * np.clip(Ls * 0.5 + 0.5, 0, 1) ** 1.2
+        x = np.floor(ctx['sx']).astype(np.int64) + 4096
+        y = np.floor(ctx['sy']).astype(np.int64) + 4096
+        cl = hash2(x // 2, (y + x // 2) // 3, seed)
+        steps = np.where(cl < 0.3, -1.0, np.where(cl > 0.8, 1.0, 0.0))
+        cv.mat[sel] = MID['cypress']
+        cv.light[sel] = light[sel]
+        cv.steps[sel] = steps[sel]
+    sc.add(top, paint, bot=bot)
+    cylinder(sc, ci, cj, 0.04, 0, 3, mat='wood', seed=seed + 2, rim=False, lo=0.2, hi=0.5)
+
+
+def goods(sc, i, j, kind, seed):
+    """A shop's goods on the street: a crate, a jar, a basket of fruit, a sack, bolts of cloth."""
+    if kind == 'crate':
+        box(sc, i - 0.09, j - 0.09, 0.18, 0.18, 5, mat='wood', top='wood', cornice=False, plinth=False, corner=False,
+            seed=seed, lit=0.66, shade=0.34, deco=Deco().add(0, 'line', v=2, light=0, shadow=1))
+    elif kind == 'jar':
+        cylinder(sc, i, j, 0.07, 0, 5, mat='terracotta', top_mat='terracotta', seed=seed, rim=False, lo=0.25, hi=0.85)
+        dome(sc, i, j, 0.07, 5, mat='terracotta', squash=0.8, lo=0.25, hi=0.9)
+    elif kind == 'basket':
+        cylinder(sc, i, j, 0.1, 0, 3, mat='wood', top_mat='goods', seed=seed, lo=0.3, hi=0.8)
+        dome(sc, i, j, 0.09, 3, mat='goods', squash=0.6, lo=0.3, hi=0.95, grain_amt=0.2)
+    elif kind == 'sack':
+        leafy(sc, i, j, 0.1, 2.5, 3.5, mat='cloth', seed=seed, bot=0.0)
+    elif kind == 'bolts':
+        col = ['red', 'blue', 'green'][seed % 3]
+        box(sc, i - 0.1, j - 0.08, 0.2, 0.16, 3, mat=col, top=col, cornice=False, plinth=False, corner=False, seed=seed,
+            lit=0.66, shade=0.36, deco=Deco().add(0, 'line', v=1, light=1, shadow=0))
+        box(sc, i - 0.08, j - 0.06, 0.16, 0.12, 2, z0=3, mat='cloth', top='cloth', cornice=False, plinth=False, corner=False,
+            seed=seed + 1, lit=0.7, shade=0.4)
+
+
+def vine_fn(uc, half, vtop, seed):
+    """A vine climbing a wall from the ground: a ragged triangle of leaves (u, v of the storey)."""
+    def fn(u, v):
+        ui = np.floor(u + 64).astype(np.int64)
+        vi = np.floor(v + 64).astype(np.int64)
+        reach = vtop - np.abs(u - uc) * vtop / max(half, 1e-6) * 0.8
+        return (np.abs(u - uc) < half) & (v < reach) & (hash2(ui // 2, vi // 2, seed) < 0.64)
+    return fn
+
+
+def timber_fn(H, pitch, seed):
+    """A timber frame on plaster: posts, a sill beam and a plate, a brace in some bays."""
+    def fn(u, v):
+        uu = u + 64
+        post = np.mod(np.floor(uu), pitch) == 0
+        beam = (v < 1) | (v >= H - 2)
+        k = np.floor(uu / pitch).astype(np.int64)
+        flip = hash2(k, k * 0 + 3, seed) < 0.5
+        t = np.mod(uu, pitch) / pitch
+        diag = np.where(flip, t, 1 - t)
+        brace = (hash2(k, k * 0 + 7, seed) < 0.6) & (np.abs(diag - v / H) < 0.8 / pitch)
+        return post | beam | brace
+    return fn
+
+
+def storey_openings(face, L, H, k, R, S, door=False):
+    """The openings of one face of one storey: doors on the ground floor, windows above."""
+    items = []
+    pitch = R.pick(S.get('pitch', (9, 10, 12)))
+    nb = max(1, int(L // pitch))
+    cs = centres(L, nb, 1.0)
+    pitch = (L - 2) / nb
+    door_bay = None
+    if door:
+        door_bay = nb // 2 if nb % 2 else R.int(0, nb - 1)
+    style = S['win'] if k > 0 else S.get('ground_win', 'small')
+    for n_, uc in enumerate(cs):
+        uc = uc + (R.int(-1, 1) if pitch > 9 else 0)
+        if n_ == door_bay:
+            kind = S.get('door_kind', 'archdoor')
+            dh = min(H - 4, 13)
+            dw = 5 if pitch < 9 else 6
+            items.append((face, kind, dict(uc=uc, v0=0, w=dw, h=dh, fill=S.get('door_fill', 'wood'),
+                                           rim_mat=S.get('trim'))))
+            continue
+        if k == 0:
+            if style == 'small' and R.chance(0.8):
+                items.append((face, 'rect', dict(uc=uc, v0=H - 9, w=2 if pitch < 8 else 3, h=3)))
+            elif style == 'grille':
+                items.append((face, 'grille', dict(uc=uc, v0=5, w=4, h=6, grille_mat='wood')))
+            elif style == 'shop':
+                items.append((face, 'rect', dict(uc=uc, v0=0, w=min(pitch - 2, 7), h=min(H - 5, 11), fill='void')))
+            continue
+        if R.chance(S.get('blank', 0.08)) and nb > 1:
+            continue
+        st = style if not isinstance(style, (list, tuple)) else R.pick(style)
+        if st == 'shutter' and pitch >= 8:
+            items.append((face, 'shutter', dict(uc=uc, v0=5, w=3, h=min(7, H - 8), shutter_mat=S['shutter'])))
+        elif st == 'bifora' and pitch >= 8:
+            items.append((face, 'bifora', dict(uc=uc, v0=5, w=6, h=min(8, H - 7), rim_mat=S.get('trim'))))
+        elif st in ('arch', 'shutter', 'bifora'):
+            items.append((face, 'arch', dict(uc=uc, v0=5, w=3 if pitch >= 6 else 2, h=min(8, H - 7), rim_mat=S.get('trim'))))
+        elif st == 'square':
+            items.append((face, 'rect', dict(uc=uc, v0=7, w=3, h=4)))
+        elif st == 'grille':
+            items.append((face, 'grille', dict(uc=uc, v0=5, w=4, h=min(7, H - 8), grille_mat=S['shutter'])))
+    return items
+
+
+HOUSE_DEFAULTS = dict(storeys=2, sh=18, wall='ochre', ground=None, top_wall=None, bands=False, quoins=None,
+                      roof='hip', roof_mat='terracotta', rise=None, jetty=False, timber=False, win='shutter',
+                      shutter='blue', doors=(1,), door_kind='archdoor', shop=None, awning=('cloth', 'red'),
+                      goods=('crate', 'jar', 'basket'), arcade=None, balcony=None, loggia=None, vine=None,
+                      tower=False, plants=True, trim=None, ground_win='small', frieze=None, pergola=False,
+                      grain=0.07, courses=0)
+
+
+def house(sc, oi, oj, a, b, spec, seed):
+    """A town house on a x b tiles from a spec; seeded details (window bays, plants, goods)."""
+    S = dict(HOUSE_DEFAULTS)
+    S.update(spec)
+    R = Rand(seed)
+    n, sh = S['storeys'], S['sh']
+    e = 0.06
+    shop = S['shop']
+    rec = {1: 0.0, 2: 0.0}            # recess of the body on +j (1) and +i (2) for a shop's stall
+    if shop:
+        for f in (shop if isinstance(shop, tuple) else (shop,)):
+            rec[f] = 0.36
+    arc = S['arcade'] if isinstance(S['arcade'], tuple) else ((S['arcade'],) if S['arcade'] else ())
+    log = S['loggia'] if isinstance(S['loggia'], tuple) else ((S['loggia'],) if S['loggia'] else ())
+    bal = S['balcony']                 # (face, storey)
+    i0, j0 = oi + e, oj + e
+    i1, j1 = oi + a - e - rec[2], oj + b - e - rec[1]
+    ztop = n * sh
+    rect_k = []
+    for k in range(n):
+        z0 = k * sh
+        bi0, bj0, bi1, bj1 = i0, j0, i1, j1
+        if S['jetty'] and k == 0:
+            bi1 -= 0.12
+            bj1 -= 0.12
+        if k == 0:
+            if 1 in arc:
+                bj1 -= 0.3
+            if 2 in arc:
+                bi1 -= 0.3
+        if bal and k >= bal[1]:
+            if bal[0] == 1:
+                bj1 -= 0.2
+            else:
+                bi1 -= 0.2
+        if k == n - 1:
+            if 1 in log:
+                bj1 -= 0.28
+            if 2 in log:
+                bi1 -= 0.28
+        if S['tower'] and k == n - 1:
+            bi0 += 0.2
+            bj0 += 0.2
+            bi1 -= 0.2
+            bj1 -= 0.2
+        rect_k.append((bi0, bj0, bi1, bj1))
+        wall = S['ground'] if (k == 0 and S['ground']) else (S['top_wall'] if (k == n - 1 and S['top_wall']) else S['wall'])
+        L1, L2 = (bi1 - bi0) * 16, (bj1 - bj0) * 16
+        d = Deco()
+        if S['timber'] and k > 0:
+            d.add(0, 'paint', fn=timber_fn(sh, R.pick((5, 6, 7)), seed + k), mat='wood', light=lambda f: np.where(f == 1, 0.5, 0.26), steps=0)
+        if S['bands']:
+            for it in bands(0, sh, every=7, thick=2, start=R.int(2, 4), mat='brick' if wall != 'brick' else 'stone'):
+                d.add(it[0], it[1], **it[2])
+        if S['vine'] and k * sh < 40:
+            vf, vu = S['vine']
+            Lf = L1 if vf == 1 else L2
+            uc = Lf * vu
+            d.add(vf, 'paint', fn=vine_fn(uc, 5.5, 40 - z0, seed + 31), mat='foliage',
+                  light=lambda f: np.where(f == 1, 0.62, 0.3), steps=0)
+        if S['frieze'] and k < n - 1:
+            d.add(0, 'dash', v=sh - 3, p=4, n=2, mat=S['frieze'])
+        for f, L in ((1, L1), (2, L2)):
+            if L < 4:
+                continue
+            for it in storey_openings(f, L, sh, k, R, S, door=(k == 0 and f in S['doors'] and f not in arc)):
+                d.add(it[0], it[1], **it[2])
+        lit_, shade_ = (0.5, 0.26) if (k == 0 and arc) else (0.74, 0.38)
+        if k == n - 1 and log:      # the wall behind a loggia is in its shade
+            lit_ = 0.4 if 1 in log else lit_
+            shade_ = 0.22 if 2 in log else shade_
+        box(sc, bi0, bj0, bi1 - bi0, bj1 - bj0, sh, z0=z0, mat=wall, top=wall, deco=d, seed=seed + 3 * k,
+            courses=S['courses'] if wall == 'stone' else 0, quoins=S['quoins'], grain_amt=S['grain'],
+            cornice=(k < n - 1 or S['roof'] == 'terrace'), plinth=(k == 0), lit=lit_, shade=shade_)
+        # the jetty's joists under the upper floor
+        if S['jetty'] and k == 1:
+            for t_ in np.arange(0.12, bi1 - bi0, 0.3):
+                box(sc, bi0 + t_, bj1 - 0.14, 0.06, 0.14, 2, z0=z0 - 2, mat='wood', top='wood', cornice=False,
+                    plinth=False, corner=False, seed=seed + 9, lit=0.5, shade=0.28)
+            for t_ in np.arange(0.12, bj1 - bj0, 0.3):
+                box(sc, bi1 - 0.14, bj0 + t_, 0.14, 0.06, 2, z0=z0 - 2, mat='wood', top='wood', cornice=False,
+                    plinth=False, corner=False, seed=seed + 10, lit=0.5, shade=0.28)
+    # the ground floor's arcade (a portico before the shops)
+    for f in arc:
+        L = ((i1 - i0) if f == 1 else (j1 - j0)) * 16
+        bays = max(1, int(round(L / 15)))
+        ad = Deco()
+        if S['bands']:
+            for it in bands(0, sh, every=7, thick=2, start=3, mat='brick'):
+                ad.add(it[0], it[1], **it[2])
+        if f == 1:
+            arcade_slab(sc, i0, j1 - 0.14, i1 - i0, 0.14, sh, along='i', bays=bays, margin=1.5, arch_w=min(9, L / bays - 4),
+                        arch_h=sh - 5, mat=S['ground'] or S['wall'], seed=seed + 41, deco=ad, corner=False)
+        else:
+            arcade_slab(sc, i1 - 0.14, j0, 0.14, j1 - j0, sh, along='j', bays=bays, margin=1.5, arch_w=min(9, L / bays - 4),
+                        arch_h=sh - 5, mat=S['ground'] or S['wall'], seed=seed + 41, deco=ad, corner=False)
+        # stalls in the portico: goods by the back wall
+        for t_ in np.arange(0.25, (L / 16) - 0.1, 0.45):
+            kind = R.pick(S['goods'])
+            if f == 1:
+                goods(sc, i0 + t_, j1 - 0.34, kind, seed + int(t_ * 10))
+            else:
+                goods(sc, i1 - 0.34, j1 - t_, kind, seed + int(t_ * 10))
+    # a hanging balcony: the ledge, its rail of posts, brackets below
+    if bal:
+        f, kb = bal
+        zb = kb * sh
+        bi0, bj0, bi1, bj1 = rect_k[kb]
+        rail = Deco().add(0, 'paint', fn=lambda u, v: (np.mod(np.floor(u + 64), 3) != 0) & (v < 3.5), add=-3)
+        if f == 1:
+            box(sc, bi0 + 0.1, bj1, bi1 - bi0 - 0.2, 0.2, 1.5, z0=zb - 1.5, mat='wood', top='wood', cornice=False, plinth=False,
+                corner=False, seed=seed + 51, lit=0.55, shade=0.3)
+            box(sc, bi0 + 0.1, bj1 + 0.15, bi1 - bi0 - 0.2, 0.05, 5, z0=zb, mat='wood', top='wood', cornice=False, plinth=False,
+                corner=False, seed=seed + 52, deco=rail, lit=0.6, shade=0.3)
+        else:
+            box(sc, bi1, bj0 + 0.1, 0.2, bj1 - bj0 - 0.2, 1.5, z0=zb - 1.5, mat='wood', top='wood', cornice=False, plinth=False,
+                corner=False, seed=seed + 51, lit=0.55, shade=0.3)
+            box(sc, bi1 + 0.15, bj0 + 0.1, 0.05, bj1 - bj0 - 0.2, 5, z0=zb, mat='wood', top='wood', cornice=False, plinth=False,
+                corner=False, seed=seed + 52, deco=rail, lit=0.6, shade=0.3)
+    # a loggia on the top floor: an arcade with a balustrade before the recessed wall
+    zl = (n - 1) * sh
+    for f in log:
+        bi0, bj0, bi1, bj1 = rect_k[n - 1]
+        L = ((bi1 - bi0) if f == 1 else (bj1 - bj0)) * 16
+        bays = max(2, int(round(L / 9)))
+        if f == 1:
+            arcade_slab(sc, bi0, bj1 + 0.16, bi1 - bi0, 0.12, sh, z0=zl, along='i', bays=bays, margin=1, arch_w=min(6, L / bays - 2),
+                        arch_h=sh - 5, mat=S['trim'] or 'marble', seed=seed + 61, corner=False, sill=4, lit=0.8, shade=0.42)
+        else:
+            arcade_slab(sc, bi1 + 0.16, bj0, 0.12, bj1 - bj0, sh, z0=zl, along='j', bays=bays, margin=1, arch_w=min(6, L / bays - 2),
+                        arch_h=sh - 5, mat=S['trim'] or 'marble', seed=seed + 61, corner=False, sill=4, lit=0.8, shade=0.42)
+    # the roof over the top floor (a loggia or a balcony under the eaves)
+    ri0, rj0, ri1, rj1 = rect_k[-1]
+    if not S['tower']:
+        if 1 in log or (bal and bal[0] == 1):
+            rj1 = j1 + (0.0 if 1 in log else 0.0)
+        if 2 in log or (bal and bal[0] == 2):
+            ri1 = i1
+    rw, rd = ri1 - ri0, rj1 - rj0
+    rise = S['rise'] or max(6, min(14, round(min(rw, rd) * 16 * 0.5)))
+    o = min(0.05, ri0 - oi, rj0 - oj)
+    roof = S['roof']
+    pat = 'rows' if S['roof_mat'] == 'terracotta' else 'sheet'
+    if roof == 'hip':
+        hip_roof(sc, ri0, rj0, rw, rd, ztop, rise, mat=S['roof_mat'], overhang=o, pattern=pat, seed=seed + 71)
+    elif roof in ('gable_i', 'gable_j'):
+        gable_roof(sc, ri0, rj0, rw, rd, ztop, rise, along=roof[-1], mat=S['roof_mat'], overhang=o, pattern=pat,
+                   seed=seed + 71, gable_mat=S['top_wall'] or S['wall'])
+    elif roof in ('shed_i', 'shed_j'):
+        shed_roof(sc, ri0 - o, rj0 - o, rw + 2 * o, rd + 2 * o, ztop, max(4, rise * 0.6),
+                  toward='+' + roof[-1], mat=S['roof_mat'], pattern=pat, seed=seed + 71)
+        # the high back wall under the shed's top
+    elif roof == 'terrace':
+        parapet(sc, ri0, rj0, rw, rd, ztop, 3, mat=S['top_wall'] or S['wall'], t=0.06, merlon=S.get('merlon', 0), seed=seed + 72)
+        if S['plants']:
+            spots = [(ri0 + 0.22, rj0 + 0.22), (ri0 + rw - 0.24, rj0 + 0.24), (ri0 + 0.24, rj0 + rd - 0.26)]
+            for q, (pi, pj) in enumerate(spots):
+                if q and not R.chance(0.6):
+                    continue
+                cylinder(sc, pi, pj, 0.07, ztop, 3, mat='terracotta', seed=seed + 73 + q, rim=False)
+                leafy(sc, pi, pj, 0.12, ztop + 5, 3.5, seed=seed + 74 + q)
+        if S['pergola']:
+            for (pi, pj) in [(ri0 + rw - 0.16, rj0 + rd - 0.16), (ri0 + rw - 0.16, rj0 + rd * 0.5), (ri0 + rw * 0.5, rj0 + rd - 0.16)]:
+                box(sc, pi, pj, 0.05, 0.05, 11, z0=ztop, mat='wood', top='wood', cornice=False, plinth=False, corner=False, seed=seed + 75)
+            leafy(sc, ri0 + rw * 0.7, rj0 + rd * 0.7, min(rw, rd) * 0.26, ztop + 12, 2.0, seed=seed + 76, bot=ztop + 10)
+        # the stair hut onto the terrace
+        if S.get('hut', True) and min(rw, rd) > 0.7:
+            hd = Deco().add(1, 'door', uc=5, v0=0, w=4, h=7, fill='wood')
+            box(sc, ri0 + 0.12, rj0 + 0.12, 0.42, 0.42, 9, z0=ztop, mat=S['top_wall'] or S['wall'], top=S['top_wall'] or S['wall'],
+                deco=hd, seed=seed + 77, cornice=False)
+    if S['tower']:
+        pass
+    # the shop's stall: the awning and the goods before the recessed wall
+    if shop:
+        for f in (shop if isinstance(shop, tuple) else (shop,)):
+            zh = min(sh - 3, 15)
+            if f == 1:
+                awning(sc, i0 + 0.04, j1, i1 - i0 - 0.08, rec[1] - 0.03, zh, zh - 5, '+j', cols=S['awning'], seed=seed + 81)
+                for t_ in np.arange(0.18, i1 - i0 - 0.12, 0.26):
+                    goods(sc, i0 + t_, j1 + 0.17, R.pick(S['goods']), seed + 82 + int(t_ * 10))
+            else:
+                awning(sc, i1, j0 + 0.04, rec[2] - 0.03, j1 - j0 - 0.08, zh, zh - 5, '+i', cols=S['awning'], seed=seed + 81)
+                for t_ in np.arange(0.18, j1 - j0 - 0.12, 0.26):
+                    goods(sc, i1 + 0.17, j0 + t_, R.pick(S['goods']), seed + 82 + int(t_ * 10))
+    if S['tower'] and n >= 2:
+        bi0, bj0, bi1, bj1 = rect_k[n - 2]
+        parapet(sc, bi0, bj0, bi1 - bi0, bj1 - bj0, (n - 1) * sh, 3, mat=S['wall'], t=0.07, merlon=2, seed=seed + 91)
+
+
+def courtyard_mansion(sc, oi, oj, seed=601):
+    """2 x 2: a mansion around a courtyard: two wings (along -j and -i) of two storeys under one
+    tiled roof, the courtyard in the front corner behind a low wall and its gate, a tree, a well."""
+    R = Rand(seed)
+    e, sh = 0.06, 18
+    wa = (oi + e, oj + e, 2 - 2 * e, 0.84)          # the back wing along i
+    wb = (oi + e, oj + e + 0.84, 0.84, 2 - 2 * e - 0.84)   # the wing along j
+    S = dict(HOUSE_DEFAULTS, win='shutter', shutter='green', trim='marble')
+    for (k, (i0, j0, w, d)) in enumerate((wa, wb)):
+        for st in range(2):
+            dd = Deco()
+            for it in bands(0, sh, every=9, thick=2, start=7, mat='brick'):
+                dd.add(it[0], it[1], **it[2])
+            for f, L in ((1, w * 16), (2, d * 16)):
+                for it in storey_openings(f, L, sh, st, R, S, door=(st == 0 and ((k == 0 and f == 1) or (k == 1 and f == 2)))):
+                    dd.add(it[0], it[1], **it[2])
+            box(sc, i0, j0, w, d, sh, z0=st * sh, mat='ochre', top='ochre', deco=dd, seed=seed + 3 * st + k,
+                cornice=(st == 0), plinth=(st == 0), lit=0.74, shade=0.38)
+    # one hipped roof over the L: two hips meeting
+    hip_roof(sc, wa[0], wa[1], wa[2], wa[3], 2 * sh, 9, mat='terracotta', overhang=0.04, seed=seed + 11)
+    hip_roof(sc, wb[0], wb[1] - 0.3, wb[2], wb[3] + 0.3, 2 * sh, 9, mat='terracotta', overhang=0.04, seed=seed + 12)
+    # the courtyard: paving, the low wall with its gate on +j, a tree, a well
+    ci0, cj0 = oi + e + 0.84, oj + e + 0.84
+    cw = oi + 2 - e - ci0
+    pv = Deco().add(0, 'paint', fn=lambda u, v: v < 0, add=0)
+    box(sc, ci0, cj0, cw, cw, 1, mat='stone', top='marble', cornice=False, plinth=False, corner=False, seed=seed + 21,
+        deco=pv, top_light=0.7)
+    gate = Deco().add(1, 'archdoor', uc=cw * 8, v0=0, w=6, h=9, fill='wood', rim_mat='marble')
+    box(sc, ci0, oj + 2 - e - 0.1, cw, 0.1, 11, mat='ochre', top='terracotta', deco=gate, seed=seed + 22, plinth=True)
+    box(sc, oi + 2 - e - 0.1, cj0, 0.1, cw - 0.1, 11, mat='ochre', top='terracotta', seed=seed + 23, plinth=True)
+    tree(sc, ci0 + 0.3, cj0 + 0.32, 0.26, 14, seed=seed + 24)
+    cylinder(sc, ci0 + 0.68, cj0 + 0.52, 0.13, 1, 4, mat='marble', top_mat='void', seed=seed + 25, lo=0.4, hi=0.95)
+
+
+def warehouse(sc, oi, oj, along='i', seed=701):
+    """3 x 2 (or 2 x 3): a warehouse by the quay: stone with brick bands, wide doors on the long
+    face, a hoist gable with a loft door and its crane beam, a rope and a hook."""
+    sh = 20
+    e = 0.06
+    if along == 'i':
+        i0, j0, w, d, face = oi + e, oj + e, 3 - 2 * e, 2 - 2 * e - 0.28, 1
+    else:
+        i0, j0, w, d, face = oi + e, oj + e, 2 - 2 * e - 0.28, 3 - 2 * e, 2
+    L = (w if face == 1 else d) * 16
+    for st in range(2):
+        dd = Deco()
+        for it in bands(0, sh, every=10, thick=2, start=8 if st == 0 else 4, mat='brick'):
+            dd.add(it[0], it[1], **it[2])
+        if st == 0:
+            dd.add(face, 'archdoor', uc=[L * 0.27, L * 0.73], v0=0, w=12, h=16, fill='wood', rim_mat='brick')
+            dd.add(3 - face, 'rect', uc=centres((d if face == 1 else w) * 16, 2, 4), v0=11, w=2, h=3)
+        else:
+            dd.add(face, 'grille', uc=[L * 0.12, L * 0.88], v0=6, w=4, h=6, grille_mat='wood')
+            dd.add(3 - face, 'slit', uc=centres((d if face == 1 else w) * 16, 2, 4), v0=6, w=1, h=7)
+        box(sc, i0, j0, w, d, sh, z0=st * sh, mat='stone', top='stone', deco=dd, seed=seed + st, courses=4, quoins='brick',
+            cornice=(st == 0), lit=0.74, shade=0.38)
+    roof_along = 'i' if along == 'i' else 'j'
+    gable_roof(sc, i0, j0, w, d, 2 * sh, 11, along=roof_along, mat='lead', overhang=0.04, pattern='sheet', seed=seed + 5,
+               gable_mat='stone')
+    # the hoist gable over the middle of the long face, the loft door, the beam, the rope and the hook
+    hd = Deco().add(face, 'door', uc=9, v0=2, w=7, h=11, fill='wood').add(0, 'line', v=0, light=1, shadow=0)
+    if face == 1:
+        hi0, hj0, hw, hd_ = i0 + w / 2 - 0.55, j0 + d - 0.5, 1.1, 0.5
+    else:
+        hi0, hj0, hw, hd_ = i0 + w - 0.5, j0 + d / 2 - 0.55, 0.5, 1.1
+    box(sc, hi0, hj0, hw, hd_, 14, z0=2 * sh - 2, mat='stone', top='stone', deco=hd, seed=seed + 6, courses=4, cornice=False)
+    gable_roof(sc, hi0, hj0, hw, hd_, 2 * sh + 12, 7, along='j' if face == 1 else 'i', mat='lead', overhang=0.03,
+               pattern='sheet', seed=seed + 7, gable_mat='stone')
+    if face == 1:
+        bx, by = i0 + w / 2 - 0.04, j0 + d
+        box(sc, bx - 0.01, by - 0.05, 0.1, 0.3, 2, z0=2 * sh + 11, mat='wood', top='wood', cornice=False, plinth=False, corner=False,
+            seed=seed + 8, lit=0.62, shade=0.3)
+        box(sc, bx + 0.01, by + 0.17, 0.06, 0.06, 20, z0=2 * sh - 9, mat='dark', top='dark', cornice=False, plinth=False, corner=False, seed=seed + 9)
+        box(sc, bx, by + 0.16, 0.08, 0.08, 3, z0=2 * sh - 12, mat='bronze', top='bronze', cornice=False, plinth=False, corner=False, seed=seed + 10)
+        crates = [(i0 + 0.3, j0 + d + 0.14), (i0 + 0.52, j0 + d + 0.16), (i0 + w - 0.3, j0 + d + 0.14)]
+    else:
+        bx, by = i0 + w, j0 + d / 2 - 0.04
+        box(sc, bx - 0.05, by - 0.01, 0.3, 0.1, 2, z0=2 * sh + 11, mat='wood', top='wood', cornice=False, plinth=False, corner=False,
+            seed=seed + 8, lit=0.62, shade=0.3)
+        box(sc, bx + 0.17, by + 0.01, 0.06, 0.06, 20, z0=2 * sh - 9, mat='dark', top='dark', cornice=False, plinth=False, corner=False, seed=seed + 9)
+        box(sc, bx + 0.16, by, 0.08, 0.08, 3, z0=2 * sh - 12, mat='bronze', top='bronze', cornice=False, plinth=False, corner=False, seed=seed + 10)
+        crates = [(i0 + w + 0.14, j0 + 0.3), (i0 + w + 0.16, j0 + 0.52), (i0 + w + 0.14, j0 + d - 0.3)]
+    for q, (ci, cj) in enumerate(crates):
+        goods(sc, ci, cj, ('crate', 'sack', 'jar')[q], seed + 11 + q)
+
+
+def low_shed(sc, oi, oj, seed=801):
+    """1 x 1, low: a wooden shed under a lean-to roof, a barrel and a stack of firewood."""
+    d = Deco().add(1, 'door', uc=6, v0=0, w=5, h=10, fill='wood').add(0, 'paint', fn=lambda u, v: np.mod(np.floor(u + 64), 3) == 0, add=-1)
+    box(sc, oi + 0.08, oj + 0.08, 0.62, 0.55, 13, mat='wood', top='wood', deco=d, seed=seed, cornice=False, lit=0.62, shade=0.32)
+    shed_roof(sc, oi + 0.05, oj + 0.05, 0.68, 0.62, 13, 6, toward='+j', mat='terracotta', seed=seed + 1)
+    cylinder(sc, oi + 0.82, oj + 0.3, 0.09, 0, 6, mat='wood', top_mat='wood', bands=((1, 2, 'dark'), (4, 5, 'dark')), seed=seed + 2)
+    for k in range(3):
+        for q in range(3 - k):
+            cylinder(sc, oi + 0.25 + q * 0.13 + k * 0.065, oj + 0.82, 0.055, k * 2.2, 2.2, mat='wood', top_mat='ochre', seed=seed + 3 + q)
+
+
+def low_corner(sc, oi, oj, seed=811):
+    """1 x 1, low: the corner of a garden wall (along the two front edges), a small tree inside."""
+    t = 0.12
+    cap = Deco().add(0, 'line', v=10, light=1, shadow=1)
+    box(sc, oi + 0.04, oj + 1 - 0.04 - t, 0.92, t, 11, mat='plaster', top='terracotta', deco=cap, seed=seed, lit=0.74, shade=0.38)
+    box(sc, oi + 1 - 0.04 - t, oj + 0.04, t, 0.92 - t, 11, mat='plaster', top='terracotta', deco=cap, seed=seed + 1, lit=0.74, shade=0.38)
+    tree(sc, oi + 0.42, oj + 0.42, 0.3, 9, rz=6.5, seed=seed + 2)
+    leafy(sc, oi + 0.7, oj + 0.2, 0.14, 2, 4, seed=seed + 3, bot=0.0)
+
+
+def low_well(sc, oi, oj, seed=821):
+    """1 x 1, low: a paved yard with a well: the stone curb, two posts, the beam, a bucket."""
+    box(sc, oi + 0.06, oj + 0.06, 0.88, 0.88, 1, mat='stone', top='marble', cornice=False, plinth=False, corner=False, seed=seed,
+        top_light=0.66, deco=Deco())
+    box(sc, oi + 0.04, oj + 0.04, 0.9, 0.1, 8, mat='stone', top='stone', seed=seed + 1, courses=3)
+    box(sc, oi + 0.04, oj + 0.14, 0.1, 0.8, 8, mat='stone', top='stone', seed=seed + 2, courses=3)
+    cylinder(sc, oi + 0.55, oj + 0.55, 0.22, 0, 6, mat='stone', top_mat='void', bands=((5, 6, 'light'),), seed=seed + 3, lo=0.25, hi=0.9)
+    cylinder(sc, oi + 0.55, oj + 0.55, 0.15, 5, 1, mat='void', top_mat='void', seed=seed + 4, lo=0.0, hi=0.1)
+    for (pi, pj) in [(0.3, 0.55), (0.8, 0.55)]:
+        box(sc, oi + pi - 0.03, oj + pj - 0.03, 0.06, 0.06, 15, mat='wood', top='wood', cornice=False, plinth=False, corner=False, seed=seed + 5)
+    box(sc, oi + 0.27, oj + 0.53, 0.56, 0.04, 2, z0=15, mat='wood', top='wood', cornice=False, plinth=False, corner=False, seed=seed + 6)
+    cylinder(sc, oi + 0.55, oj + 0.55, 0.06, 11, 3, mat='wood', top_mat='wood', seed=seed + 7)
+    cylinder(sc, oi + 0.82, oj + 0.84, 0.07, 0, 4, mat='wood', top_mat='blue', bands=((1, 2, 'dark'),), seed=seed + 8)
+
+
+def low_wall(sc, oi, oj, along='i', seed=831):
+    """2 x 1 (1 x 2), low: a garden wall along the front edge, greenery and a small tree behind it."""
+    R = Rand(seed)
+    t = 0.12
+    cap = Deco().add(0, 'line', v=9, light=1, shadow=1)
+    if along == 'i':
+        box(sc, oi + 0.04, oj + 1 - 0.04 - t, 1.92, t, 10, mat='stone', top='terracotta', deco=cap, seed=seed, courses=3)
+        spots = [(oi + 0.3, oj + 0.5), (oi + 0.75, oj + 0.62), (oi + 1.2, oj + 0.48), (oi + 1.65, oj + 0.6)]
+        tree_at = (oi + 1.3, oj + 0.35)
+    else:
+        box(sc, oi + 1 - 0.04 - t, oj + 0.04, t, 1.92, 10, mat='stone', top='terracotta', deco=cap, seed=seed, courses=3)
+        spots = [(oi + 0.5, oj + 0.3), (oi + 0.62, oj + 0.75), (oi + 0.48, oj + 1.2), (oi + 0.6, oj + 1.65)]
+        tree_at = (oi + 0.35, oj + 1.3)
+    for q, (pi, pj) in enumerate(spots):
+        leafy(sc, pi, pj, 0.2 + 0.04 * R.next(), 4, 9 + 3 * R.next(), seed=seed + 1 + q, bot=0.0)
+    tree(sc, tree_at[0], tree_at[1], 0.28, 9, rz=6.0, seed=seed + 9)
+
+
+def walled_garden(sc, oi, oj, seed=841):
+    """2 x 2: a walled garden: low walls on every side, a gate on +j, a cypress, a stone bench,
+    beds of flowers."""
+    t = 0.1
+    cap = Deco().add(0, 'line', v=13, light=1, shadow=1)
+    gate = Deco().add(1, 'archdoor', uc=1.4 * 8, v0=0, w=6, h=10, fill='wood').add(0, 'line', v=13, light=1, shadow=1)
+    box(sc, oi + 0.04, oj + 0.04, 1.92, t, 14, mat='plaster', top='terracotta', deco=cap, seed=seed, lit=0.74, shade=0.38)
+    box(sc, oi + 0.04, oj + 0.04 + t, t, 1.92 - t, 14, mat='plaster', top='terracotta', deco=cap, seed=seed + 1, lit=0.74, shade=0.38)
+    box(sc, oi + 0.04, oj + 1.96 - t, 1.92, t, 14, mat='plaster', top='terracotta', deco=gate, seed=seed + 2, lit=0.74, shade=0.38)
+    box(sc, oi + 1.96 - t, oj + 0.04 + t, t, 1.92 - 2 * t, 14, mat='plaster', top='terracotta', deco=cap, seed=seed + 3, lit=0.74, shade=0.38)
+    # the path, the beds, the bench, the cypress
+    box(sc, oi + 0.75, oj + 0.2, 0.5, 1.66, 0.6, mat='stone', top='marble', cornice=False, plinth=False, corner=False, seed=seed + 4, top_light=0.7)
+    for q, (pi, pj) in enumerate([(0.42, 0.45), (0.42, 1.2), (1.58, 1.4), (1.6, 0.9)]):
+        leafy(sc, oi + pi, oj + pj, 0.2, 2, 6, seed=seed + 5 + q, bot=0.0)
+        if q % 2 == 0:
+            leafy(sc, oi + pi + 0.08, oj + pj + 0.08, 0.07, 6.5, 2, mat='red', seed=seed + 15 + q, bot=4.5)
+    box(sc, oi + 1.35, oj + 0.25, 0.45, 0.14, 3, mat='marble', top='marble', cornice=False, plinth=False, corner=False, seed=seed + 9, lit=0.8, shade=0.45)
+    box(sc, oi + 1.35, oj + 0.2, 0.45, 0.06, 6, mat='marble', top='marble', cornice=False, plinth=False, corner=False, seed=seed + 10, lit=0.8, shade=0.45)
+    cypress(sc, oi + 0.5, oj + 0.62, 0.24, 0, 58, seed=seed + 11)
+
+
+HOUSE_SPECS = {
+    # 1 x 1
+    'h11a': (1, 1, dict(storeys=2, wall='ochre', roof='hip', shutter='blue', doors=(1,), vine=(1, 0.75))),
+    'h11b': (1, 1, dict(storeys=3, wall='plaster', ground='stone', roof='gable_j', roof_mat='lead', win='arch',
+                        doors=(2,), balcony=(1, 2), courses=4)),
+    'h11c': (1, 1, dict(storeys=4, wall='stone', bands=True, tower=True, roof='hip', roof_mat='lead', win=('arch', 'square'),
+                        doors=(1,), quoins='brick', courses=4)),
+    'h11d': (1, 1, dict(storeys=2, wall='pink', roof='hip', shop=1, awning=('cloth', 'red'), shutter='green',
+                        goods=('jar', 'basket', 'crate'), doors=(2,))),
+    'h11e': (1, 1, dict(storeys=3, wall='stone', bands=True, roof='terrace', win='arch', doors=(2,), trim='marble', courses=4)),
+    'h11f': (1, 1, dict(storeys=3, wall='plaster', ground='stone', jetty=True, timber=True, roof='gable_i', shutter='green',
+                        doors=(1,), courses=4)),
+    'h11g': (1, 1, dict(storeys=2, wall='ochre', ground='brick', roof='hip', roof_mat='copper', win='bifora', doors=(1, 2),
+                        trim='marble', pitch=(16,))),
+    'h11h': (1, 1, dict(storeys=3, wall='plaster', roof='shed_j', win='grille', shutter='red', doors=(1,), vine=(2, 0.3),
+                        balcony=(2, 1))),
+    # 2 x 1
+    'h21a': (2, 1, dict(storeys=2, wall='ochre', roof='gable_i', shutter='blue', doors=(1,), vine=(1, 0.2))),
+    'h21b': (2, 1, dict(storeys=3, wall='plaster', ground='stone', roof='hip', roof_mat='lead', balcony=(1, 1),
+                        shutter='green', doors=(1,), courses=4)),
+    'h21c': (2, 1, dict(storeys=2, wall='ochre', roof='hip', shop=1, awning=('cloth', 'blue'), goods=('bolts', 'crate', 'basket'),
+                        doors=(2,), shutter='red')),
+    'h21d': (2, 1, dict(storeys=3, wall='brick', bands=True, roof='terrace', pergola=True, win='arch', trim='stone',
+                        doors=(1,))),
+    'h21e': (2, 1, dict(storeys=2, wall='plaster', ground='stone', jetty=True, timber=True, roof='gable_j', doors=(1,),
+                        shutter='blue', courses=4)),
+    'h21f': (2, 1, dict(storeys=3, wall='pink', arcade=1, roof='hip', win='bifora', trim='marble', goods=('jar', 'sack'),
+                        doors=(2,), pitch=(14,))),
+    # 1 x 2
+    'h12a': (1, 2, dict(storeys=2, wall='plaster', roof='gable_j', shutter='green', doors=(2,), vine=(2, 0.7))),
+    'h12b': (1, 2, dict(storeys=3, wall='ochre', ground='stone', roof='hip', balcony=(2, 1), shutter='blue', doors=(2,),
+                        courses=4)),
+    'h12c': (1, 2, dict(storeys=2, wall='plaster', roof='hip', shop=2, awning=('cloth', 'green'), goods=('basket', 'jar', 'sack'),
+                        doors=(1,), shutter='blue')),
+    'h12d': (1, 2, dict(storeys=3, wall='stone', bands=True, roof='terrace', merlon=2, win='arch', doors=(2,), courses=4,
+                        trim='marble')),
+    'h12e': (1, 2, dict(storeys=2, wall='ochre', ground='stone', jetty=True, timber=True, roof='gable_i', roof_mat='lead',
+                        doors=(2,), shutter='red', courses=4)),
+    'h12f': (1, 2, dict(storeys=3, wall='pink', roof='hip', roof_mat='copper', loggia=2, trim='marble', win='bifora',
+                        doors=(2,), pitch=(14,))),
+    # 2 x 2
+    'h22b': (2, 2, dict(storeys=3, wall='ochre', ground='stone', roof='hip', loggia=1, trim='marble', win=('shutter', 'arch'),
+                        shutter='blue', doors=(1, 2), courses=4)),
+    'h22c': (2, 2, dict(storeys=3, wall='brick', bands=True, roof='terrace', pergola=True, arcade=2, trim='stone', win='arch',
+                        goods=('jar', 'crate', 'basket'), doors=(1,))),
+    'h22d': (2, 2, dict(storeys=4, wall='plaster', ground='stone', jetty=True, timber=True, roof='gable_i', roof_mat='lead',
+                        balcony=(1, 2), shutter='green', doors=(1, 2), courses=4)),
+    # 3 x 1 and 1 x 3: shop rows
+    'h31a': (3, 1, dict(storeys=2, wall='ochre', roof='hip', arcade=1, goods=('jar', 'basket', 'crate', 'sack'), doors=(2,),
+                        shutter='blue')),
+    'h31b': (3, 1, dict(storeys=2, wall='plaster', roof='gable_i', shop=1, awning=('cloth', 'red'), shutter='green',
+                        goods=('bolts', 'basket', 'jar', 'crate'), doors=(2,), ground_win='shop')),
+    'h31c': (3, 1, dict(storeys=3, wall='stone', bands=True, roof='terrace', arcade=1, win='arch', trim='marble',
+                        goods=('sack', 'jar', 'crate'), courses=4, doors=(2,))),
+    'h13a': (1, 3, dict(storeys=2, wall='ochre', roof='hip', arcade=2, goods=('jar', 'basket', 'crate', 'sack'), doors=(1,),
+                        shutter='red')),
+    'h13b': (1, 3, dict(storeys=2, wall='pink', roof='gable_j', shop=2, awning=('cloth', 'blue'), shutter='blue',
+                        goods=('basket', 'bolts', 'jar', 'crate'), doors=(1,), ground_win='shop')),
+    'h13c': (1, 3, dict(storeys=3, wall='stone', bands=True, roof='terrace', arcade=2, win='arch', trim='marble',
+                        goods=('crate', 'sack', 'jar'), courses=4, doors=(1,))),
+    # Italian merchant houses
+    'h32a': (3, 2, dict(storeys=4, wall='pink', ground='stone', arcade=1, loggia=1, roof='terrace', merlon=2, trim='marble',
+                        win='bifora', doors=(2,), pitch=(14,), goods=('bolts', 'crate', 'sack'), courses=4, hut=False)),
+    'h32b': (3, 2, dict(storeys=3, wall='ochre', ground='stone', loggia=1, balcony=(2, 1), roof='hip', trim='marble',
+                        win=('bifora', 'shutter'), shutter='green', doors=(1, 2), pitch=(13,), courses=4)),
+    'h23a': (2, 3, dict(storeys=4, wall='pink', ground='stone', arcade=2, loggia=2, roof='terrace', merlon=2, trim='marble',
+                        win='bifora', doors=(1,), pitch=(14,), goods=('bolts', 'jar', 'sack'), courses=4, hut=False)),
+    'h23b': (2, 3, dict(storeys=3, wall='plaster', ground='stone', loggia=2, balcony=(1, 1), roof='hip', roof_mat='lead',
+                        trim='marble', win=('bifora', 'shutter'), shutter='red', doors=(1, 2), pitch=(13,), courses=4)),
+}
+
+
+def HOUSES():
+    K = Kind
+    out = []
+    for n_, (name, (a, b, spec)) in enumerate(HOUSE_SPECS.items()):
+        out.append(K(name, a, b, (lambda a_, b_, s_, sd: lambda sc, oi, oj, p: house(sc, oi, oj, a_, b_, s_, sd))(a, b, spec, 500 + 37 * n_)))
+    out.append(K('h22a', 2, 2, lambda sc, oi, oj, p: courtyard_mansion(sc, oi, oj)))
+    out += [
+        K('warehouse', 3, 2, lambda sc, oi, oj, p: warehouse(sc, oi, oj, 'i')),
+        K('warehouseJ', 2, 3, lambda sc, oi, oj, p: warehouse(sc, oi, oj, 'j', seed=731)),
+        K('low11a', 1, 1, lambda sc, oi, oj, p: low_shed(sc, oi, oj)),
+        K('low11b', 1, 1, lambda sc, oi, oj, p: low_corner(sc, oi, oj), plate=('stone', 'foliage', 'grass')),
+        K('low11c', 1, 1, lambda sc, oi, oj, p: low_well(sc, oi, oj)),
+        K('low21', 2, 1, lambda sc, oi, oj, p: low_wall(sc, oi, oj, 'i'), plate=('stone', 'foliage', 'grass')),
+        K('low12', 1, 2, lambda sc, oi, oj, p: low_wall(sc, oi, oj, 'j', seed=851), plate=('stone', 'foliage', 'grass')),
+        K('yard22', 2, 2, lambda sc, oi, oj, p: walled_garden(sc, oi, oj), plate=('stone', 'foliage', 'grass')),
+    ]
+    order = ['h11a', 'h11b', 'h11c', 'h11d', 'h11e', 'h11f', 'h11g', 'h11h', 'h21a', 'h21b', 'h21c', 'h21d', 'h21e', 'h21f',
+             'h12a', 'h12b', 'h12c', 'h12d', 'h12e', 'h12f', 'h22a', 'h22b', 'h22c', 'h22d', 'h31a', 'h31b', 'h31c',
+             'h13a', 'h13b', 'h13c', 'h32a', 'h32b', 'h23a', 'h23b', 'warehouse', 'warehouseJ', 'low11a', 'low11b',
+             'low11c', 'low21', 'low12', 'yard22']
+    by = {k.name: k for k in out}
+    assert sorted(by) == sorted(order) and len(order) == 42
+    return [by[n_] for n_ in order]
+
+
 def CATALOGUE():
-    return LANDMARKS()
+    return LANDMARKS() + HOUSES()
+
+
+# ================================================================================================
+# Building, checking, writing
+# ================================================================================================
+LOW_TOP = 24          # the low pieces: the whole sprite at most this high above the ground (px)
+
+
+def build(kinds):
+    """Every kind in both banks: {bank: {name: RGBA array}}, the problems found, per-kind facts."""
+    frames = {b: {} for b in BANKS}
+    problems, facts = [], {}
+    for k in kinds:
+        fr = render_kind(k)
+        shapes = {fr[b].shape for b in BANKS}
+        if len(shapes) != 1:
+            problems.append(f'{k.name}: the banks differ in size {shapes}')
+        worst = -99.0
+        cover = 1.0
+        for b in BANKS:
+            frames[b][k.name] = fr[b]
+            pr, w = check_frame(k.name, k.a, k.b, fr[b])
+            problems += [f'{b} {p}' for p in pr]
+            worst = max(worst, w)
+            cover = min(cover, footprint_cover(k.a, k.b, fr[b]))
+        h = fr['current'].shape[0]
+        if cover < 0.97:
+            problems.append(f'{k.name}: hides only {cover:.1%} of its footprint')
+        tgt = LANDMARK_TOPS.get(k.name)
+        if tgt and not (tgt[0] <= h <= tgt[1]):
+            problems.append(f'{k.name}: h {h} outside the target {tgt}')
+        if k.name.startswith('low') and h - 8 * (k.a + k.b) - 2 > LOW_TOP:
+            problems.append(f'{k.name}: higher than {LOW_TOP} px')
+        facts[k.name] = dict(a=k.a, b=k.b, w=fr['current'].shape[1], h=h, overhang=worst, cover=cover)
+    return frames, problems, facts
+
+
+def palette_audit(atlas, bank):
+    """The atlas's opaque pixels against the bank's colours: the share outside (must be 0), alpha
+    other than 0 / 255, and for VIBRANT the share drawn in colours of its own Constantinople atlas."""
+    cols = bank_colours(bank)[0]
+    px = atlas.reshape(-1, 4)
+    op = px[px[:, 3] > 0]
+    partial = int(((px[:, 3] > 0) & (px[:, 3] < 255)).sum())
+    uniq, inv, counts = np.unique(op[:, :3], axis=0, return_inverse=True, return_counts=True)
+    outside = [(rgbhex(tuple(int(v) for v in u)), int(c)) for u, c in zip(uniq, counts) if tuple(int(v) for v in u) not in cols]
+    out = dict(pixels=int(len(op)), colours=int(len(uniq)), outside_px=sum(c for _, c in outside), outside=outside[:8],
+               partial_alpha=partial)
+    zone = manifest(bank)['zones'][ZONE]
+    own = set(_opaque_colours(PUBLIC / BANKS[bank] / zone['image']))
+    in_own = np.array([tuple(int(v) for v in u) in own for u in uniq])
+    out['in_zone_atlas'] = float(counts[in_own].sum() / max(1, len(op)))
+    return out
+
+
+def atlases(frames):
+    """Both banks' atlases on the same rects (packed on the CURRENT frames' sizes)."""
+    rects, W, H = pack(frames['current'])
+    return rects, W, H, {b: atlas_image(frames[b], rects, W, H) for b in BANKS}
+
+
+def md5(data):
+    return hashlib.md5(data).hexdigest()
+
+
+# ================================================================================================
+# Previews (scratch, outside the repository): contact sheets and a street of the city
+# ================================================================================================
+def label_font():
+    from PIL import ImageFont
+    return ImageFont.load_default()
+
+
+def contact_sheet(frames, kinds, scale, max_w=2600):
+    font = label_font()
+    cells = []
+    for k in kinds:
+        im = Image.fromarray(frames[k.name], 'RGBA')
+        im = im.resize((im.width * scale, im.height * scale), Image.NEAREST)
+        cells.append((im, f'{k.name} {k.a}x{k.b} {frames[k.name].shape[1]}x{frames[k.name].shape[0]}'))
+    rows, row, x = [], [], 8
+    for im, lab in cells:
+        wcell = max(im.width, 6 * len(lab)) + 10
+        if row and x + wcell > max_w:
+            rows.append(row)
+            row, x = [], 8
+        row.append((im, lab, wcell))
+        x += wcell
+    rows.append(row)
+    W = max(sum(c[2] for c in r) + 16 for r in rows)
+    Hs = [max(c[0].height for c in r) + 22 for r in rows]
+    sheet = Image.new('RGBA', (W, sum(Hs) + 8), (52, 44, 40, 255))
+    d = ImageDraw.Draw(sheet)
+    y = 4
+    for r, H in zip(rows, Hs):
+        x = 8
+        for im, lab, wcell in r:
+            sheet.alpha_composite(im, (x, y + H - 18 - im.height))
+            d.text((x, y + H - 14), lab, fill=(255, 236, 200, 255), font=font)
+            x += wcell
+        y += H
+    return sheet
+
+
+def floor_frame(bank, fam, v):
+    z = manifest(bank)['zones'][ZONE]['frames']
+    names = sorted(n for n in z if n.startswith(f'floorArt_{fam}_') and n.endswith('_0'))
+    return zone_frame(bank, names[v % len(names)])
+
+
+def zampano_sprite():
+    im = load_rgba(PUBLIC / 'sprites' / 'zampano.png')
+    return im.crop((0, 0, 40, 40)), (20, 36)
+
+
+def man_sprite(key='pilgrim'):
+    j = json.loads((PUBLIC / 'sprites' / 'cast' / f'{key}.json').read_text(encoding='utf-8'))
+    im = load_rgba(PUBLIC / 'sprites' / 'cast' / j['image'])
+    x, y, w, h, ox, oy = j['frames']['idle'][0][0]
+    return im.crop((x, y, x + w, y + h)), (j['anchor'][0] - ox, j['anchor'][1] - oy)
+
+
+STREET = dict(       # a 4-tile street (j 11 to 14) along a plaza, its houses on both sides
+    size=(24, 17),
+    marble=lambda i, j: (i < 12 and j < 9) or (12 <= i < 16 and j < 3),
+    buildings=[('hagiaSophia', 0, 0), ('justinianColumn', 8, 1), ('milion', 8, 5), ('church', 13, 0),
+               ('curtainI', 15, 3), ('curtainI', 17, 3), ('tower', 19, 2), ('curtainJ', 20, 4), ('curtainJ', 20, 6),
+               ('h21a', 0, 10), ('h32a', 2, 9), ('h11d', 5, 10), ('h22b', 6, 9), ('h31b', 8, 10), ('h11c', 11, 10),
+               ('h12c', 12, 9), ('h21f', 13, 10), ('h11a', 15, 10), ('h11g', 16, 10), ('warehouse', 17, 9),
+               ('h13b', 22, 8), ('h11f', 23, 10),
+               ('h12a', 0, 15), ('h21c', 1, 15), ('h22d', 3, 15), ('low21', 5, 15), ('low11c', 7, 15), ('low12', 8, 15),
+               ('low11a', 9, 15), ('yard22', 10, 15), ('h11h', 12, 15), ('h11b', 13, 15), ('h21d', 14, 15),
+               ('h12f', 16, 15), ('h21e', 17, 15), ('h31a', 19, 15), ('h12b', 22, 15), ('h11e', 23, 15)],
+    figures=[('man', 6.6, 12.4), ('zampano', 8.4, 12.2), ('zampano', 11.2, 4.2)],
+)
+
+
+def street(frames, kinds, bank):
+    """A patch of the city as the engine draws it: the floor, then every building cut into 16 px
+    columns and every figure, sorted by depth (BUILDING_BACKOFF as src/systems/world/buildings.ts)."""
+    N, M = STREET['size']
+    by = {k.name: k for k in kinds}
+    top = 232
+    W, H = (N + M) * 16, top + (N + M) * 8 + 8
+    img = Image.new('RGBA', (W, H), (26, 22, 30, 255))
+    ox = M * 16
+
+    def scr(gx, gy):
+        return ox + (gx - gy) * 16, top + (gx + gy) * 8
+    for j in range(M):
+        for i in range(N):
+            fam = 'marble' if STREET['marble'](i, j) else 'cobble'
+            t, _ = floor_frame(bank, fam, (i * 7 + j * 3) % 4)
+            x, y = scr(i, j)
+            img.alpha_composite(t, (int(x) - 16, int(y)))
+    items = []
+    for (name, i0, j0) in STREET['buildings']:
+        k = by[name]
+        arr = frames[name]
+        h, w = arr.shape[:2]
+        fx, fy = i0 + k.a, j0 + k.b
+        n = k.a + k.b
+        for c in range(n):
+            x0 = 0 if c == 0 else 16 * c
+            x1 = w if c == n - 1 else 16 * (c + 1)
+            cm = 16 * (c - k.a) + 8
+            front = (fx + cm / 16, fy) if cm < 0 else (fx, fy - cm / 16)
+            t = (cm + 16 * k.a) / 16
+            back = (i0, fy - t) if t < k.b else (i0 + (t - k.b), j0)
+            depth = front[0] + front[1] - (back[0] + back[1])
+            off = math.floor((min(0.75, depth / 2) / 2) * 16) / 16
+            key = (front[0] - off) + (front[1] - off)
+            ax, ay = scr(fx, fy)
+            piece = Image.fromarray(np.ascontiguousarray(arr[:, x0:x1]), 'RGBA')
+            items.append((key, 0, piece, (int(ax - 16 * k.a + x0), int(ay - h))))
+    zs, za = zampano_sprite()
+    ms, ma = man_sprite()
+    for (who, gx, gy) in STREET['figures']:
+        sp, an = (zs, za) if who == 'zampano' else (ms, ma)
+        x, y = scr(gx, gy)
+        items.append((gx + gy, 1, sp, (int(round(x - an[0])), int(round(y - an[1])))))
+    for _, _, sp, pos in sorted(items, key=lambda t: (t[0], t[1])):
+        img.alpha_composite(sp, pos)
+    return img
+
+
+def previews(frames, kinds, out_dir):
+    out = Path(out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    written = []
+    for bank in BANKS:
+        for s in (2, 3):
+            p = out / f'contact_{bank}_x{s}.png'
+            contact_sheet(frames[bank], kinds, s).save(p)
+            written.append(p)
+        st = street(frames[bank], kinds, bank)
+        for s in (1, 3):
+            p = out / f'street_{bank}_x{s}.png'
+            st.resize((st.width * s, st.height * s), Image.NEAREST).save(p)
+            written.append(p)
+    return written
+
+
+# ================================================================================================
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.split('\n')[1])
+    ap.add_argument('--check', action='store_true', help='build twice, compare with the repository, write nothing')
+    ap.add_argument('--dry-run', action='store_true', help='build and report, write nothing in the repository')
+    ap.add_argument('--preview', metavar='DIR', help='also write contact sheets and a street to DIR')
+    args = ap.parse_args(argv)
+
+    bad = ramp_report()
+    if bad:
+        print('ramp colours outside the banks (snapped):', bad)
+    kinds = CATALOGUE()
+    frames, problems, facts = build(kinds)
+    rects, W, H, imgs = atlases(frames)
+    order = [k.name for k in kinds]
+    by = {k.name: k for k in kinds}
+    entry = buildings_entry(order, rects, by)
+    pngs = {b: png_bytes(imgs[b]) for b in BANKS}
+
+    print(f'{len(kinds)} kinds, atlas {W} x {H} (both banks, the same rects)')
+    for n in order:
+        f = facts[n]
+        print(f"  {n:16s} {f['a']}x{f['b']}  {f['w']:3d} x {f['h']:3d}  overhang {f['overhang']:+.2f}  cover {f['cover']:.3f}")
+    for b in BANKS:
+        au = palette_audit(imgs[b], b)
+        share = au['outside_px'] / max(1, au['pixels'])
+        print(f"palette {b}: {au['pixels']} opaque px, {au['colours']} colours, outside the bank {au['outside_px']} px "
+              f"({share:.4%}), partial alpha {au['partial_alpha']} px, in the zone's own atlas colours {au['in_zone_atlas']:.1%}")
+        if au['outside_px'] or au['partial_alpha']:
+            problems.append(f'{b}: {au["outside_px"]} px outside the bank, {au["partial_alpha"]} px of partial alpha {au["outside"]}')
+        print(f'  {BANKS[b]}/{ATLAS_NAME} md5 {md5(pngs[b])}')
+    for p in problems:
+        print('PROBLEM', p)
+
+    if args.check:
+        frames2, _, _ = build(CATALOGUE())
+        _, _, _, imgs2 = atlases(frames2)
+        same = all(png_bytes(imgs2[b]) == pngs[b] for b in BANKS)
+        print('determinism (two builds):', 'byte-identical' if same else 'DIFFERENT')
+        repo_same = True
+        for b in BANKS:
+            path = PUBLIC / BANKS[b] / ATLAS_NAME
+            on_disk = path.read_bytes() if path.exists() else b''
+            raw = (PUBLIC / BANKS[b] / 'manifest.json').read_bytes().decode('utf-8')
+            m_ok = manifest_with_buildings(raw, entry) == raw
+            print(f'  {b}: atlas {"= repository" if on_disk == pngs[b] else "DIFFERS from the repository"}, '
+                  f'manifest entry {"= repository" if m_ok else "DIFFERS from the repository"}')
+            repo_same &= (on_disk == pngs[b]) and m_ok
+        if args.preview:
+            for p in previews(frames, kinds, args.preview):
+                print('preview', p)
+        return 0 if (same and repo_same and not problems) else 1
+
+    if args.preview:
+        for p in previews(frames, kinds, args.preview):
+            print('preview', p)
+    if problems:
+        print('not written: fix the problems first')
+        return 1
+    if args.dry_run:
+        return 0
+    for b in BANKS:
+        (PUBLIC / BANKS[b] / ATLAS_NAME).write_bytes(pngs[b])
+        mp = PUBLIC / BANKS[b] / 'manifest.json'
+        raw = mp.read_bytes().decode('utf-8')
+        mp.write_bytes(manifest_with_buildings(raw, entry).encode('utf-8'))
+        print('wrote', PUBLIC / BANKS[b] / ATLAS_NAME, 'and the "buildings" entry of', mp)
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
