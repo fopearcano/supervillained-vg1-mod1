@@ -41,8 +41,9 @@ Usage (from the repository root):
   python3 -I scripts/city_art.py                  write the two atlases and the two manifest entries
   python3 -I scripts/city_art.py --check          build twice (determinism) and compare with the repo;
                                                   writes nothing, exits 1 on a difference
-  python3 -I scripts/city_art.py --preview DIR    also write contact sheets, a sheet of the landmarks and a
-                                                  street composite (both banks) to DIR
+  python3 -I scripts/city_art.py --preview DIR    also write contact sheets, a sheet of the landmarks, one of
+                                                  the newest house kinds and a street of every house kind
+                                                  (both banks) to DIR
   python3 -I scripts/city_art.py --dry-run        build and report, write nothing in the repository
 """
 import argparse
@@ -151,11 +152,11 @@ RAMPS = {
     'pink': {    # rose render (vibrant), a warmer gold (current)
         'current': ['#392513', '#6b421e', '#895424', '#b48035', '#c49d59', '#d0a85a', '#dab462', '#e5c77f', '#f3d682'],
         'vibrant': ['#3d2521', '#6a3f31', '#a05d47', '#c0a49d', '#d1a29a', '#d8aea4', '#e4cabd', '#ecb5a0', '#e6cec3']},
-    'brick': {   # the red brick courses of the walls and churches
-        'current': ['#392513', '#5d3a1b', '#6f451f', '#764a25', '#895424', '#b48035', '#c6923c'],
+    'brick': {   # the red brick courses of the walls and churches (CURRENT: the gold ink's darkest browns)
+        'current': ['#392513', '#5d3a1b', '#613e27', '#6f451f', '#764a25', '#895424', '#8e552b'],
         'vibrant': ['#3b201f', '#5b332b', '#83382f', '#954033', '#a54e41', '#bf6345', '#d36743']},
-    'terracotta': {  # roof tiles
-        'current': ['#392513', '#5d3a1b', '#764a25', '#895424', '#b48035', '#c6923c', '#d4a041', '#e2b453'],
+    'terracotta': {  # roof tiles (CURRENT: a step darker than the walls they cover)
+        'current': ['#392513', '#5d3a1b', '#6f451f', '#764a25', '#895424', '#b48035', '#c18d3a', '#c6923c'],
         'vibrant': ['#392513', '#7d362e', '#954033', '#b14c39', '#bf6345', '#d36743', '#db7650', '#e6ae92']},
     'lead': {    # lead sheet roofs and domes
         'current': ['#17354c', '#224a5e', '#2a4958', '#2a647a', '#57818c', '#8bb3ba', '#b7caba'],
@@ -163,6 +164,13 @@ RAMPS = {
     'leadroof': {  # lead sheet on pitched roofs: two steps darker than the domes' lead, greyed (not glass or water)
         'current': ['#17354c', '#224a5e', '#2a4958', '#2a647a', '#57818c', '#8bb3ba'],
         'vibrant': ['#233643', '#3b4145', '#455158', '#596677', '#6d7a85', '#778283', '#868c8f', '#95a1a8']},
+    'houselead': {  # a house's lead roof: CURRENT keeps its one distinct hue (the blues) for the landmarks, so a
+                    # house's lead is the gold ink's dark brown-greys there; VIBRANT as the pitched lead
+        'current': ['#392513', '#5d3a1b', '#613e27', '#764a25', '#8e552b', '#af8141', '#c49d59'],
+        'vibrant': ['#233643', '#3b4145', '#455158', '#596677', '#6d7a85', '#778283', '#868c8f', '#95a1a8']},
+    'housecopper': {  # a house's verdigris roof: CURRENT the olive greens (the teal is the landmarks' domes)
+        'current': ['#392513', '#3a431c', '#613e27', '#8f9a41', '#af8141', '#c7bd63'],
+        'vibrant': ['#042c23', '#2a6a56', '#3b7a63', '#3b8970', '#5d9c7e', '#6ba282', '#9bb8b1', '#b6c59c']},
     'copper': {  # verdigris domes
         'current': ['#17354c', '#224a5e', '#2a647a', '#318d8f', '#57818c', '#81e2d0', '#b7caba'],
         'vibrant': ['#042c23', '#2a6a56', '#3b7a63', '#3b8970', '#5d9c7e', '#6ba282', '#9bb8b1', '#b6c59c']},
@@ -181,8 +189,8 @@ RAMPS = {
     'bronze': {
         'current': ['#392513', '#5d3a1b', '#6b421e', '#8e552b', '#b48035', '#d29a42', '#f5bb54'],
         'vibrant': ['#2f241f', '#473324', '#6c482b', '#865633', '#9b6634', '#c3833e', '#d29a42', '#f5bb54']},
-    'patina': {  # bronze gone green (the Serpent Column)
-        'current': ['#17354c', '#224a5e', '#2a647a', '#318d8f', '#81e2d0'],
+    'patina': {  # bronze gone green (the Serpent Column; CURRENT: dark bronze with olive lights, not the cyan)
+        'current': ['#211b2b', '#3a431c', '#5d3a1b', '#8e552b', '#8f9a41', '#c7bd63'],
         'vibrant': ['#073a2b', '#2a6a56', '#3b8970', '#6ba282', '#b6c59c']},
     'wood': {
         'current': ['#392513', '#613e27', '#764a25', '#8e552b', '#b48035', '#c6923c'],
@@ -746,6 +754,8 @@ def roof_painter(mat, z0, pattern='rows', seed=5, eave=True, lit_bias=0.0, ridge
                  gable_mat=None):
     if mat == 'lead':          # pitched lead roofs: the darker grey lead with standing seams (domes keep 'lead')
         mat, pattern = 'leadroof', 'seams'
+    elif mat == 'houselead':   # a house's lead roof: the same seams in the house lead's ramp
+        pattern = 'seams'
     def paint(cv, sel):
         ctx = cv.ctx
         L = lambert(ctx)
@@ -921,6 +931,73 @@ def half_dome(sc, ci, cj, r, z0, facing, mat='lead', squash=1.0, **kw):
     side = {'+i': dx >= 0, '-i': dx < 0, '+j': dy >= 0, '-j': dy < 0}[facing]
     top = np.where((rho < r) & side, z0 + ZT * squash * np.sqrt(np.clip(r * r - rho * rho, 0, None)), -1.0)
     return sc.add(top, dome_painter(ci, cj, r, z0, squash, mat, **kw), bot=z0 - 0.5)
+
+
+def half_shell(sc, ci, cj, ru, rw, z0, rise, theta, mat='lead', ribs=0, rib_px=1.0, windows=0,
+               win_band=(0.0, 0.2), lo=0.12, hi=0.98, grain_amt=0.02, seed=17):
+    """A semi-dome on an ellipse: the quarter of an ellipsoid (ru out from its wall, rw along it, `rise`
+    z px high) whose flat side is the wall through (ci, cj), opening toward the angle theta (radians in
+    the grid: 0 = +i, pi/2 = +j). Banded Lambert shading, ribs from the crown, windows at its foot."""
+    ct, st = math.cos(theta), math.sin(theta)
+    dx = sc.GX - ci
+    dy = sc.GY - cj
+    u = dx * ct + dy * st
+    w = -dx * st + dy * ct
+    q2 = (u / ru) ** 2 + (w / rw) ** 2
+    top = np.where((u >= 0) & (q2 < 1), z0 + rise * np.sqrt(np.clip(1 - q2, 0, None)), -1.0)
+    Hz = rise / ZT
+
+    def paint(cv, sel):
+        ctx = cv.ctx
+        ex = ctx['gx'] - ci
+        ey = ctx['gy'] - cj
+        uu = ex * ct + ey * st
+        ww = -ex * st + ey * ct
+        zz = np.clip((ctx['z'] - z0) / ZT, 0, None)
+        nu, nw, nz = uu / ru ** 2, ww / rw ** 2, zz / Hz ** 2
+        ngx, ngy = nu * ct - nw * st, nu * st + nw * ct
+        nl = np.sqrt(ngx * ngx + ngy * ngy + nz * nz) + 1e-9
+        L = np.clip((ngx * LIGHT[0] + ngy * LIGHT[1] + nz * LIGHT[2]) / nl, 0, 1)
+        light = lo + (hi - lo) * L
+        mm = np.full(ctx['sx'].shape, MID[mat], np.int32)
+        steps = grain(ctx, grain_amt, seed, pits=0.005)
+        elev = np.clip(zz / Hz, 0, 1)
+        ang = np.arctan2(ww / rw, np.maximum(uu, 0) / ru)          # -pi/2 .. pi/2 across the shell
+        if ribs:
+            dphi = (((ang / np.pi * ribs) + 0.5) % 1.0 - 0.5) * np.pi / ribs
+            rib = (np.abs(dphi) * np.hypot(uu, ww) * 16 < rib_px) & (elev < 0.86) & (elev > win_band[1] + 0.05)
+            steps = steps - rib * 1.0
+        if windows:
+            band = (elev > win_band[0]) & (elev < win_band[1])
+            ph = ((ang + np.pi / 2) / np.pi * windows) % 1.0
+            win = band & (np.abs(ph - 0.5) < 0.25)
+            mm = np.where(win, MID['glass'], mm)
+            light = np.where(win, np.where(L > 0.5, 0.5, 0.0), light)
+            steps = np.where(win, 0, steps)
+            steps = steps + (band & ~win) * 1.0
+            rim = (elev >= win_band[1]) & (elev < win_band[1] + 0.06)
+            steps = steps + rim * 1.0
+        cv.mat[sel] = mm[sel]
+        cv.light[sel] = light[sel]
+        cv.steps[sel] = steps[sel]
+    return sc.add(top, paint, bot=z0 - 0.5)
+
+
+def half_drum(sc, ci, cj, ru, rw, z0, h, theta, mat='ochre', windows=0, win=(2, 8), win_w=0.2, **kw):
+    """The curved wall under a half_shell: half an elliptic cylinder from z0, h px high, opening toward
+    theta; `windows` arched lights across it between the heights win (v0, v1)."""
+    ct, st = math.cos(theta), math.sin(theta)
+    dx = sc.GX - ci
+    dy = sc.GY - cj
+    u = dx * ct + dy * st
+    w = -dx * st + dy * ct
+    m = (u >= 0) & ((u / ru) ** 2 + (w / rw) ** 2 < 1)
+    top = np.where(m, float(z0 + h), -1.0)
+    wfn = None
+    if windows:
+        full = drum_windows(2 * windows, win[0], win[1], win_w)
+        wfn = lambda ang, v: full(ang - theta + np.pi / 2, v)
+    return sc.add(top, cyl_painter(ci, cj, z0, h, mat, windows=wfn, **kw), bot=z0)
 
 
 def cyl_painter(ci, cj, z0, h, mat, top_mat=None, flutes=0, bands=(), windows=None, seed=19, rim=True,
@@ -1564,8 +1641,12 @@ def socle(sc, oi, oj, a, b, h, mat='marble', top=None, seed=105, lit=0.8, shade=
           top_light=0.72, inset=E):
     """A raised base the size of the footprint, flush with its edges (E in, for the ink outline): lit and
     shaded risers, a 1 px cornice line at its top and a dark line at its foot, its top paved. A building
-    on it is built with sc.zoff = h. The footprint blocks whole tiles: no ground that looks walkable shows."""
+    on it is built with sc.zoff = h. The footprint blocks whole tiles: no ground that looks walkable shows.
+    Its risers are always clearly darker than its top (the lit one two ramp steps or more, the shaded darker
+    still), so a step up reads in both banks."""
     i0, j0, w, d = oi + inset, oj + inset, a - 2 * inset, b - 2 * inset
+    lit = min(lit, top_light - 0.24)
+    shade = min(shade, lit - 0.18)
     wp = wall_painter(i0, j0, w, d, mat=mat, top=top or mat, z0=0.0, H=h, seed=seed, lit=lit, shade=shade,
                       courses=courses, cornice=True, plinth=True, top_light=top_light, grain_amt=0.04)
 
@@ -1583,14 +1664,15 @@ def socle(sc, oi, oj, a, b, h, mat='marble', top=None, seed=105, lit=0.8, shade=
 
 def podium(sc, oi, oj, a, b, steps, mat='marble', seed=110, dark_rect=None):
     """A stepped podium the size of the footprint: steps (inset tiles, top z px), the lowest flush with the
-    edges (E in). Lit treads, risers lit and shaded, a dark line at the foot of each riser (the tread's back
-    edge) so the steps read in the gold bank too. dark_rect (i0, j0, w, d): the top tread in deep shade
+    edges (E in). Lit treads at the ramp's top, the lit risers three steps under them (their nosing one
+    lighter), the shaded risers darker still, a dark line at the foot of each riser (the tread's back
+    edge) so the steps read in both banks. dark_rect (i0, j0, w, d): the top tread in deep shade
     there (the floor under a vault). Returns the top's height."""
     z = 0.0
     for k, (ins, h) in enumerate(steps):
         e = max(ins, E)
         i0, j0, w, d = oi + e, oj + e, a - 2 * e, b - 2 * e
-        wp = wall_painter(i0, j0, w, d, mat=mat, top=mat, z0=z, H=h - z, seed=seed + k, lit=0.84, shade=0.48,
+        wp = wall_painter(i0, j0, w, d, mat=mat, top=mat, z0=z, H=h - z, seed=seed + k, lit=0.56, shade=0.3,
                           top_light=0.97, cornice=False, plinth=True, corner=False, grain_amt=0.04)
         last = k == len(steps) - 1
 
@@ -1671,95 +1753,122 @@ def pediment(sc, i0, j0, w, d, z0, rise, mat='marble', roof='lead', overhang=0.0
 
 def hagia_sophia(sc, oi, oj, primary):
     """6 x 6: the Great Church as it stood in 1204 (no minarets: they are Ottoman), on its paved precinct.
-    The long axis runs along i; its west front (the narthex, nine doors) faces +i, the apse is behind at
-    -i. The cascade: the huge shallow dome on its ring of forty windows, the half-domes, the exedrae,
-    the four buttress towers, the aisles and galleries."""
+    The long axis runs along i; its west front faces +i (the low outer narthex with nine doors, the Imperial
+    Door in the middle), the east is behind at -i. A broad mass stepping up to the dome: the aisles and
+    galleries over the whole plan, the four buttress towers on the long sides, the exedrae, the two great
+    half-domes leaning on the central square west and east, the square's tympana (the great arches), and
+    the huge shallow dome on its ring of forty windows."""
     T = 7
     socle(sc, oi, oj, 6, 6, T, mat='stone', top='marble', seed=29, lit=0.76, shade=0.4)
     sc.zoff = T
     wall, roofm = 'ochre', 'lead'
-    # the narthex: two storeys (34 + 26), nine doors, the Imperial Door (31 px, gilt frame) in the middle
-    nj0, nj1 = 0.85, 5.15
-    L = (nj1 - nj0) * 16
+    bi0, bi1, bj0, bj1 = 0.12, 5.4, 0.7, 5.3          # the body: aisles below, galleries above
+    BH = 64                                             # its walls
+    si0, si1, sj0, sj1 = 0.9, 4.4, 1.25, 4.75           # the central square under the dome
+    ci, cj = (si0 + si1) / 2, (sj0 + sj1) / 2
+    HS = 143                                            # the square's walls (the tympana's top)
+    # the outer narthex: one storey, nine doors, the Imperial Door (gilt frame, bronze leaves) in the middle
+    L = (bj1 - bj0) * 16
     nd = Deco()
-    nd.add(2, 'archdoor', uc=L / 2, v0=0, w=13, h=33, fill='gilt', rim_mat='gilt')
-    nd.add(2, 'archdoor', uc=L / 2, v0=0, w=11, h=31, fill='bronze', rim_mat='gilt')
+    nd.add(2, 'archdoor', uc=L / 2, v0=0, w=13, h=29, fill='gilt', rim_mat='gilt')
+    nd.add(2, 'archdoor', uc=L / 2, v0=0, w=11, h=27, fill='bronze', rim_mat='gilt')
     side = [L / 2 + s_ * (10.5 + 6.5 * k) for s_ in (-1, 1) for k in range(4)]
-    nd.add(2, 'archdoor', uc=side, v0=0, w=4, h=19)
-    nd.add(2, 'arch', uc=side + [L / 2], v0=40, w=3, h=12)
-    nd.add(1, 'arch', uc=6.5, v0=40, w=4, h=12)
-    nd.add(1, 'archdoor', uc=6.5, v0=0, w=5, h=19)
-    nd.add(0, 'line', v=35, light=1, shadow=1)
-    for it in bands(0, 60, every=12, thick=2, start=12):
+    nd.add(2, 'archdoor', uc=side, v0=0, w=4, h=17)
+    nd.add(2, 'arch', uc=side, v0=23, w=3, h=7)
+    nd.add(1, 'archdoor', uc=4.4, v0=0, w=4, h=17)
+    nd.add(0, 'line', v=32, light=1, shadow=1)
+    for it in bands(0, 38, every=12, thick=2, start=11):
         nd.add(it[0], it[1], **it[2])
-    box(sc, oi + 5.1, oj + nj0, 0.84, nj1 - nj0, 60, mat=wall, top=roofm, deco=nd, seed=31, courses=4, lit=0.74, shade=0.42,
-        grain_amt=0.05)
-    shed_roof(sc, oi + 5.06, oj + nj0 - 0.03, 0.9, nj1 - nj0 + 0.06, 60, 8, toward='+i', mat=roofm)
-    # the body: the aisles below, the galleries above (two storeys of 38)
+    box(sc, oi + bi1, oj + bj0, 6 - E - bi1, bj1 - bj0, 38, mat=wall, top=roofm, deco=nd, seed=31, courses=4, lit=0.74,
+        shade=0.42, grain_amt=0.05)
+    shed_roof(sc, oi + bi1 - 0.02, oj + bj0 - 0.02, 6 - E - bi1 + 0.02, bj1 - bj0 + 0.04, 38, 7, toward='+i', mat=roofm)
+    # the body: arched aisle windows, the galleries' paired windows, the west gallery over the narthex
     bd = Deco()
-    for uc in centres(4.6 * 16, 9, 3):
-        bd.add(1, 'arch', uc=uc, v0=9, w=5, h=17)
-        bd.add(1, 'bifora', uc=uc, v0=46, w=7, h=17)
-    bd.add(0, 'line', v=38, light=1, shadow=1)
-    for it in bands(0, 76, every=12, thick=2, start=3):
+    for uc in centres((bi1 - bi0) * 16, 9, 3):
+        bd.add(1, 'arch', uc=uc, v0=7, w=5, h=16)
+        bd.add(1, 'bifora', uc=uc, v0=38, w=7, h=16)
+    for uc in centres((bj1 - bj0) * 16, 7, 4):
+        bd.add(2, 'arch', uc=uc, v0=42, w=4, h=14)
+    bd.add(0, 'line', v=32, light=1, shadow=1)
+    for it in bands(0, BH, every=12, thick=2, start=3):
         bd.add(it[0], it[1], **it[2])
-    box(sc, oi + 0.5, oj + 0.62, 4.6, 4.76, 76, mat=wall, top=roofm, deco=bd, seed=33, courses=4, lit=0.74, shade=0.42,
-        grain_amt=0.05)
-    hip_roof(sc, oi + 0.5, oj + 0.62, 4.6, 4.76, 76, 12, mat=roofm, overhang=0.04)
-    # the four great buttress towers on the long sides, their tops sloping outward
-    for (pi, pj, sd) in [(1.0, E, '-j'), (3.85, E, '-j'), (1.0, 5.2, '+j'), (3.85, 5.2, '+j')]:
-        dd = 6 - E - 5.2 if sd == '+j' else 0.8 - E
-        pd = deco_of(bands(0, 132, every=12, thick=2, start=3))
-        pd.add(0, 'slit', uc=[5.5, 12], v0=96, w=1, h=9)
-        pd.add(0, 'arch', uc=8.5, v0=58, w=4, h=12)
-        pd.add(0, 'arch', uc=8.5, v0=20, w=4, h=12)
-        box(sc, oi + pi, oj + pj, 0.82, dd, 132, mat=wall, top=roofm, deco=pd, seed=35, courses=4, lit=0.76, shade=0.4,
-            grain_amt=0.05)
-        shed_roof(sc, oi + pi - 0.02, oj + pj - 0.02, 0.86, dd + 0.04, 132, 10, toward=sd, mat=roofm)
-    # the central square: on +j and -j the great tympanum walls (a huge relief arch, two rows of windows in
-    # it), on +i and -i the half-domes nest in the great arches, up to the dome's foot
-    H = 174
-    cw = 3.1 * 16
+    box(sc, oi + bi0, oj + bj0, bi1 - bi0, bj1 - bj0, BH, mat=wall, top=roofm, deco=bd, seed=33, courses=4, lit=0.74,
+        shade=0.42, grain_amt=0.05)
+    hip_roof(sc, oi + bi0, oj + bj0, bi1 - bi0, bj1 - bj0, BH, 56, mat=roofm, overhang=0.04)   # lean-to's up to the square
+    # the four great buttresses on the long sides at the square's corners: deep piers from the square out
+    # past the walls, their tops sloping outward (lower than the dome's foot)
+    TH = 92
+    for pi in (si0 - 0.45, si1 - 0.45):
+        for (pj0, pj1, sd) in [(E, sj0, '-j'), (sj1, 6 - E, '+j')]:
+            pd = deco_of(bands(0, TH, every=12, thick=2, start=3))
+            pd.add(2, 'slit', uc=[(pj1 - pj0) * 16 - 6], v0=74, w=1, h=8)
+            pd.add(1, 'arch', uc=7.2, v0=50, w=4, h=12)
+            pd.add(1, 'arch', uc=[5.6, 8.8], v0=18, w=3, h=11)
+            pd.add(2, 'arch', uc=[(pj1 - pj0) * 16 - 6], v0=18, w=3, h=11)
+            box(sc, oi + pi, oj + pj0, 0.9, pj1 - pj0, TH, mat=wall, top=roofm, deco=pd, seed=35, courses=4, lit=0.76,
+                shade=0.4, grain_amt=0.05)
+            shed_roof(sc, oi + pi - 0.02, oj + pj0 - 0.02, 0.94, pj1 - pj0 + 0.04, TH, 24, toward=sd, mat=roofm)
+    # the central square: on +j and -j the tympana under the great arches (the arch in relief, two rows
+    # of windows in it); on +i and -i the great arches round the half-domes
+    cw = (si1 - si0) * 16
 
-    def great_arch(u, v):
-        r_ = cw / 2 - 2.0
-        rr = np.hypot(u - cw / 2, v - (H - 6 - r_))
-        return (v > H - 6 - r_) & (rr > r_ - 2) & (rr < r_)
+    r_ = cw / 2 - 2.5
+    vc = HS - 3 - r_
+
+    def great_arch(u, v, a=0.0, b=2.2):        # the arch's ring and its jambs, a..b px in from its outer edge
+        du = np.abs(u - cw / 2)
+        rr = np.where(v > vc, np.hypot(du, v - vc), du)
+        return (v > vc - 8) & (rr > r_ - b) & (rr <= r_ - a)
+    HD0, HDR, RW = 78, 34, 1.56                         # the half-domes' spring, rise, half-width
+
+    def shell_arch(u, v, a=0.0, b=2.2):        # on +i, the arch round the half-dome (its outline + a..b px)
+        q = np.hypot((u - cw / 2) / (RW * 16 + 0.5), (v - HD0) / (HDR + 0.5))
+        return (v > HD0) & (q > 1 + a / 26) & (q <= 1 + b / 26)
     cd = Deco()
-    cd.add(0, 'paint', fn=great_arch, add=2)
-    for uc in centres(cw, 7, 6):
-        cd.add(0, 'arch', uc=uc, v0=126, w=3, h=10)
-    for uc in centres(cw, 5, 12):
-        cd.add(0, 'arch', uc=uc, v0=142, w=4, h=12)
-    cd.add(0, 'line', v=104, light=1, shadow=1)
-    cd.add(0, 'line', v=H - 4, light=1, shadow=1)
-    for it in bands(80, H, every=12, thick=2, start=86):
+    cd.add(1, 'paint', fn=lambda u, v: great_arch(u, v, 0.0, 2.6), mat='brick', light=0.62, steps=0)
+    cd.add(1, 'paint', fn=lambda u, v: great_arch(u, v, 2.6, 3.6), add=2)
+    cd.add(1, 'paint', fn=lambda u, v: great_arch(u, v, -1.0, 0.0), add=-1)
+    cd.add(2, 'paint', fn=lambda u, v: shell_arch(u, v, 1.0, 3.2), add=2)
+    cd.add(2, 'paint', fn=lambda u, v: shell_arch(u, v, 3.2, 4.4), add=-1)
+    for uc in centres(cw, 7, 8):
+        cd.add(1, 'arch', uc=uc, v0=96, w=3, h=9)
+    for uc in centres(cw, 5, 15):
+        cd.add(1, 'arch', uc=uc, v0=112, w=4, h=12)
+    for it in bands(BH, HS, every=12, thick=2, start=BH + 6):
         cd.add(it[0], it[1], **it[2])
-    box(sc, oi + 1.25, oj + 1.45, 3.1, 3.1, H, mat=wall, top=roofm, deco=cd, seed=37, courses=4, lit=0.74, shade=0.42,
-        grain_amt=0.05)
-    # the half-domes (west +i a little lower than east -i, so the cascade reads) on their curved walls,
-    # and the west exedrae lower still on the diagonals
-    for (ci, z_b, facing) in [(4.35, 134, '+i'), (1.25, 138, '-i')]:
-        cylinder(sc, oi + ci, oj + 3.0, 1.5, 76, z_b - 76, mat=wall, top_mat=roofm, windows=drum_windows(14, z_b - 92, z_b - 80, 0.16),
-                 bands=((10, 12, 'brick', 0), (34, 36, 'brick', 0), (z_b - 78, z_b - 76, 'light')), seed=39, lo=0.3, hi=0.95)
-        half_dome(sc, oi + ci, oj + 3.0, 1.5, z_b, facing, mat=roofm, squash=0.98, ribs=10, rib_px=1.1,
-                  windows=10, win_band=(0.02, 0.2), lo=0.12)
-    for (ci, cj) in [(4.92, 1.7), (4.92, 4.3)]:
-        cylinder(sc, oi + ci, oj + cj, 0.66, 60, 50, mat=wall, windows=drum_windows(9, 30, 42, 0.18),
-                 bands=((22, 24, 'brick', 0), (48, 50, 'light')), seed=40, lo=0.3, hi=0.95)
-        dome(sc, oi + ci, oj + cj, 0.66, 110, mat=roofm, squash=1.1, ribs=6, rib_px=1.0, lo=0.15)
-    # the great dome: huge and shallow, its ring of forty windows at its foot, small buttresses between
-    r = 1.62
-    nw = 24
-    for k in range(nw):
-        a_ = 2 * np.pi * k / nw
-        bi, bj = 2.8 + (r - 0.02) * math.cos(a_), 3.0 + (r - 0.02) * math.sin(a_)
-        box(sc, oi + bi - 0.07, oj + bj - 0.07, 0.14, 0.14, 6, z0=H, mat=wall, top=wall, cornice=False, plinth=False,
-            corner=False, seed=42, lit=0.8, shade=0.4)
-    dome(sc, oi + 2.8, oj + 3.0, r, H, mat=roofm, squash=0.6, ribs=12, rib_px=1.0, windows=nw, win_band=(0.0, 0.3),
-         cap='gilt', grain_amt=0.02, lo=0.12, hi=1.0)
+    box(sc, oi + si0, oj + sj0, si1 - si0, sj1 - sj0, HS, mat=wall, top=roofm, deco=cd, seed=37, courses=4, lit=0.74,
+        shade=0.42, grain_amt=0.05)
+    hip_roof(sc, oi + si0, oj + sj0, si1 - si0, sj1 - sj0, HS, 30, mat=roofm, overhang=0.03)
+    # the half-domes, west (+i) and east (-i): quarter-ellipsoids leaning on the square, springing over the
+    # gallery roofs from a band of five windows; the exedrae, smaller, on their diagonals
+    for (x0, ru, th, er) in [(si1, 1.0, 0.0, 0.5), (si0, 0.78, math.pi, 0.44)]:
+        half_drum(sc, oi + x0, oj + cj, ru, RW, BH, HD0 - BH, th, mat=wall, windows=5, win=(HD0 - BH - 11, HD0 - BH - 3),
+                  win_w=0.17, bands=((HD0 - BH - 2, HD0 - BH, 'light'),), seed=39, lo=0.3, hi=0.95, top_mat=roofm)
+        half_shell(sc, oi + x0, oj + cj, ru, RW, HD0, HDR, th, mat=roofm, ribs=8, rib_px=1.1, lo=0.12)
+        for sg in (-1, 1):
+            phi = sg * math.radians(56)
+            ex = x0 + math.cos(th) * ru * math.cos(phi)
+            ey = cj + RW * math.sin(phi)
+            eth = th + (-sg if th else sg) * math.radians(45)
+            half_drum(sc, oi + ex, oj + ey, er, er, BH - 4, 12, eth, mat=wall, windows=3, win=(4, 10), win_w=0.18,
+                      bands=((10, 12, 'light'),), seed=40, lo=0.3, hi=0.95, top_mat=roofm)
+            half_shell(sc, oi + ex, oj + ey, er, er, BH + 8, 13, eth, mat=roofm, ribs=4, rib_px=1.0, lo=0.15)
+    # the ring of forty windows between their buttresses, and the great dome: huge and shallow
+    r = (si1 - si0) / 2
+    RH = 21
+    cylinder(sc, oi + ci, oj + cj, r - 0.06, HS, RH, mat=wall, windows=drum_windows(40, 9, RH - 2, 0.2),
+             bands=((RH - 2, RH, 'light'),), seed=41, lo=0.3, hi=0.96)
+    nb = 20
+    for k in range(nb):
+        a_ = 2 * np.pi * (k + 0.5) / nb
+        bx, by = ci + (r - 0.04) * math.cos(a_), cj + (r - 0.04) * math.sin(a_)
+        box(sc, oi + bx - 0.07, oj + by - 0.07, 0.14, 0.14, RH - 3, z0=HS, mat=wall, top=wall, cornice=False,
+            plinth=False, corner=False, seed=42, lit=0.84, shade=0.44)
+    sq = 0.88
+    dome(sc, oi + ci, oj + cj, r - 0.04, HS + RH, mat=roofm, squash=sq, ribs=20, rib_px=1.0, cap='gilt',
+         grain_amt=0.02, lo=0.12, hi=1.0)
     if primary:
-        ov_cross(sc, oi + 2.8, oj + 3.0, H + ZT * 0.6 * r - 1, big=True)
+        ov_cross(sc, oi + ci, oj + cj, HS + RH + ZT * sq * (r - 0.04) - 1, big=True)
     sc.zoff = 0
 
 
@@ -1886,23 +1995,29 @@ PALACE_HALL_TOP = 42     # z px: the frame's h at most 100 (see palace_hall)
 
 
 def octagon(sc, oi, oj, primary):
-    """3 x 3: the Chrysotriklinos, the golden hall, on its marble terrace: an octagon with eight apses,
-    a drum, a golden dome."""
+    """3 x 3: the Chrysotriklinos, the golden hall, on its marble terrace: an octagon, a deep round-headed
+    niche in each of its eight faces below (the apses inside), a porphyry string course, tall windows
+    above, a drum, a golden dome."""
     T = 8
     socle(sc, oi, oj, 3, 3, T, mat='marble', seed=70, lit=0.82, shade=0.46)
     sc.zoff = T
     mar = 'marble'
     c = 1.5
+    sector = math.pi / 4
+
+    def niches(ang, v, side):       # one niche per face: a recess with a dark head and a lit sill
+        a_ = np.mod(ang - math.pi / 8 + sector / 2, sector) - sector / 2
+        uu = a_ * 1.3 * 16                                  # px across the face from its middle
+        hw = 4.5
+        head = 22 + np.sqrt(np.clip(hw * hw - uu * uu, 0, None))
+        inn = side & (np.abs(uu) < hw) & (v >= 5) & (v < head)
+        rim = side & (np.abs(uu) < hw + 1) & (v >= 4) & (v < head + 1) & ~inn
+        sill = side & (np.abs(uu) < hw + 1) & (v >= 4) & (v < 5)
+        s2 = inn * -3.0 - (inn & (v > head - 3)) * 1.0 + rim * 1.0 + sill * 1.0
+        return np.full(v.shape, -1), s2
     polygon_prism(sc, oi + c, oj + c, 1.3, 0, 60, n=8, rot=math.pi / 8, mat=mar,
                   windows=lambda ang, v: np.where((v > 36) & (v < 54) & (np.abs(((ang / (2 * np.pi) * 16) % 1) - 0.5) < 0.18), 1, 0),
-                  bands=((30, 32, 'porphyry', 0), (57, 60, 'light')), lo=0.3, hi=0.95, seed=71)
-    for k in range(8):
-        a_ = k * math.pi / 4
-        ci, cj = c + 1.18 * math.cos(a_), c + 1.18 * math.sin(a_)
-        cylinder(sc, oi + ci, oj + cj, 0.32, 0, 30, mat=mar, top_mat='lead', windows=drum_windows(6, 8, 24, 0.16), seed=72 + k,
-                 lo=0.3, hi=0.95)
-        half_dome(sc, oi + ci, oj + cj, 0.32, 30, '+i' if math.cos(a_) > 0.3 else '-i' if math.cos(a_) < -0.3 else ('+j' if math.sin(a_) > 0 else '-j'),
-                  mat='lead', squash=0.9, lo=0.15)
+                  bands=((30, 32, 'porphyry', 0), (57, 60, 'light')), lo=0.3, hi=0.95, seed=71, spiral=niches)
     polygon_prism(sc, oi + c, oj + c, 0.9, 60, 23, n=8, rot=math.pi / 8, mat=mar,
                   windows=lambda ang, v: np.where((v > 4) & (v < 18) & (np.abs(((ang / (2 * np.pi) * 8) % 1) - 0.5) < 0.22), 1, 0),
                   bands=((21, 23, 'light'),), lo=0.3, hi=0.95, seed=80)
@@ -2097,8 +2212,9 @@ def porphyry_column(sc, oi, oj, primary):
 
 
 def carved_column(sc, oi, oj, primary):
-    """2 x 2: the column of Theodosius: white marble, a spiral band of reliefs climbing it (a 3 px band
-    of darker stone edged in shadow, its ships, ladders and men as light and dark specks), a capital."""
+    """2 x 2: the column of Theodosius: its shaft a weathered marble darker than its white die, a spiral
+    band of reliefs climbing it (a 4 px band of warm stone a step darker, a deep shadow under its upper
+    edge and a lit fillet below it, its ships, ladders and men as light and dark specks), a capital."""
     z0 = honorific(sc, oi, oj, primary)
     H = 120
     turns = 8.0
@@ -2108,16 +2224,16 @@ def carved_column(sc, oi, oj, primary):
         pitch = H / turns                                   # px of height per turn
         t = ph * pitch                                      # px up from the band's lower edge
         live = side & (v > 3) & (v < H - 4)
-        band = live & (t < 3.0)
-        under = live & (t >= 3.0) & (t < 4.0)               # the shadow under the band's upper edge
+        band = live & (t < 4.0)
+        under = live & (t >= 4.0) & (t < 5.0)               # the shadow under the band's upper edge
         over = live & (t >= pitch - 1.0)                    # the lit fillet below the band
         m2 = np.where(band, MID['stone'], -1)
-        s2 = under * -2.0 + over * 1.0
+        s2 = band * -1.0 + under * -3.0 + over * 2.0
         x = np.floor(ang * 30).astype(np.int64)
-        fig = band & (hash2(x, np.floor(v).astype(np.int64), 7) < 0.34)
+        fig = band & (hash2(x, np.floor(v).astype(np.int64), 7) < 0.36)
         s2 = s2 + np.where(fig, np.where(hash2(x, np.floor(v).astype(np.int64), 9) < 0.5, 2.0, -2.0), 0.0)
         return m2, s2
-    cylinder(sc, oi + 1.0, oj + 1.0, 0.27, z0, H, mat='marble', spiral=spiral, seed=145, lo=0.25, hi=0.98)
+    cylinder(sc, oi + 1.0, oj + 1.0, 0.27, z0, H, mat='marble', spiral=spiral, seed=145, lo=0.15, hi=0.66)
     box(sc, oi + 0.64, oj + 0.64, 0.72, 0.72, 5, z0=z0 + H, mat='marble', top='marble', seed=146, lit=0.92, shade=0.5,
         deco=Deco().add(0, 'paint', fn=lambda u, v: v < 2, add=-1))
     box(sc, oi + 0.78, oj + 0.78, 0.44, 0.44, 5, z0=z0 + H + 5, mat='marble', top='gilt', seed=147, lit=0.92, shade=0.5)
@@ -2153,7 +2269,14 @@ def quadriga_gate(sc, oi, oj, primary):
     H = 81
     w = 3 - 2 * E
     d = deco_of(bands(0, H, every=13, thick=2, start=5, mat='brick'))
-    d.add(1, 'archdoor', uc=w * 8, v0=0, w=20, h=50, fill='void', rim_mat='marble')
+    # the great arch closed by its bronze doors: two dark leaves, a slot between them, gilt studs in rows
+    d.add(1, 'archdoor', uc=w * 8, v0=0, w=20, h=50, fill='bronze', fill_lit=0.3, rim_mat='marble')
+    d.add(1, 'paint', fn=lambda u, v: in_arch(u, v, w * 8, 0, 20, 50) & (np.abs(u - w * 8) < 0.6), mat='void', light=0.0,
+          steps=0)
+    d.add(1, 'paint', fn=lambda u, v: in_arch(u, v, w * 8, 0, 20, 50) & ((np.floor(v) == 22) | (np.floor(v) == 23)),
+          add=-1)
+    d.add(1, 'paint', fn=lambda u, v: in_arch(u, v, w * 8, 1, 16, 46) & (np.mod(np.floor(u - w * 8 + 64), 4) == 1)
+          & (np.mod(np.floor(v), 5) == 3) & (np.abs(u - w * 8) > 1.0), mat='gilt', light=0.8, steps=0)
     for uc in (7, w * 16 - 7):
         d.add(1, 'arch', uc=uc, v0=28, w=6, h=18, rim_mat='marble')
     d.add(2, 'arch', uc=centres(1.6 * 16, 2, 4), v0=8, w=8, h=32, rim_mat='marble')
@@ -2178,7 +2301,7 @@ def stand_seats(sc, oi, oj, primary):
     d = Deco().add(0, 'arch', uc=[(k + 0.5) * 8 for k in range(8)], v0=64, w=3, h=6)
     box(sc, oi + E, oj + 0.0, 0.3 - E, 4.0, STAND_TOP, mat='stone', top='marble', deco=d, seed=172, lit=0.76, shade=0.42,
         corner=False, cornice=True, courses=4)
-    wd = Deco().add(0, 'dash', v=4, p=8, n=4, mat='porphyry')
+    wd = Deco().add(0, 'band', v0=3, v1=5, mat='porphyry', mortar=False)
     box(sc, oi + 1.86, oj + 0.0, 2 - E - 1.86, 4.0, 8, mat='marble', top='marble', seed=173, corner=False, cornice=True,
         lit=0.85, shade=0.5, deco=wd)
 
@@ -2205,7 +2328,7 @@ def stand_end(sc, oi, oj, primary):
     d = Deco().add(0, 'arch', uc=[(k + 0.5) * 8 for k in range(8)], v0=64, w=3, h=6)
     box(sc, oi + 0.0, oj + E, 4.0, 0.3 - E, STAND_TOP, mat='stone', top='marble', deco=d, seed=192, lit=0.76, shade=0.42,
         corner=False, courses=4)
-    wd = Deco().add(0, 'dash', v=4, p=8, n=4, mat='porphyry')
+    wd = Deco().add(0, 'band', v0=3, v1=5, mat='porphyry', mortar=False)
     box(sc, oi + 0.0, oj + 1.86, 4.0, 2 - E - 1.86, 8, mat='marble', top='marble', seed=193, corner=False, cornice=True,
         lit=0.85, shade=0.5, deco=wd)
 
@@ -2532,29 +2655,46 @@ def niketas_house(sc, oi, oj, primary):
 
 def aqueduct(sc, oi, oj, primary):
     """3 x 1: the Aqueduct of Valens: two tiers as deep as the footprint, along i, brick and stone; the
-    lower arches blind (a dark recess 3 px deep, nothing to walk through), the upper ones open; segments
-    join end to end."""
+    lower arches blind (walled up with coursed masonry 3 px in from each face, in shade: nothing to walk
+    through), the upper ones the open arches under the water channel (dark, well above head height);
+    segments join end to end."""
     j0, dd = E, 1 - 2 * E
     d1 = deco_of(bands(0, 54, every=11, thick=2, start=4))
     arcade_slab(sc, oi + 0.0, oj + j0, 3.0, dd, 54, along='i', bays=3, arch_w=12, arch_h=42, mat='stone', seed=291,
                 deco=d1, courses=3, corner=False, lit=0.74, shade=0.38, sill=5)
-    # the blind arches' backs, 3 px in from each face, in deep shade
     rec = 3.0 / 16
 
-    def back(cv, sel):
+    def infill(cv, sel):          # the blind arches' walling: coursed stone in the recess's shade
         ctx = cv.ctx
-        cv.mat[sel] = MID['void']
-        hh = (ctx['z'][sel]) / 42.0
-        cv.light[sel] = np.where(hh > 0.6, 0.0, 0.5)
-        cv.steps[sel] = 0
+        f = ctx['face']
+        vi = np.floor(ctx['z']).astype(np.int64)
+        ui = np.floor((ctx['gx'] - oi) * 16).astype(np.int64)
+        course = vi // 4
+        steps = grain(ctx, 0.05, 294)
+        steps = steps - ((vi % 4 == 0) & (f > 0)) * 1.0
+        steps = steps - (((ui + (course % 2) * 3) % 6 == 0) & (vi % 4 != 0) & (f > 0)) * 1.0
+        brick = (f > 0) & (vi >= 26) & (vi < 28)
+        cv.mat[sel] = np.where(brick, MID['brick'], MID['stone'])[sel]
+        cv.light[sel] = np.where(f == 0, 0.5, np.where(f == 1, 0.4, 0.26))[sel]
+        cv.steps[sel] = steps[sel]
     u = (sc.GX - oi) * 16
     k = np.floor(u / 16.0)
     du = np.abs(u - (k + 0.5) * 16.0)
     inside = (sc.GX >= oi) & (sc.GX < oi + 3.0) & (sc.GY >= oj + j0 + rec) & (sc.GY < oj + j0 + dd - rec) & (du < 6.5)
-    sc.add(np.where(inside, 43.0, -1.0), back, bot=0.0)
+    sc.add(np.where(inside, 43.0, -1.0), infill, bot=0.0)
     d2 = deco_of(bands(0, 34, every=11, thick=2, start=4))
     arcade_slab(sc, oi + 0.0, oj + j0, 3.0, dd, 34, z0=54, along='i', bays=6, arch_w=6, arch_h=24, mat='stone', seed=292,
                 deco=d2, courses=3, corner=False, lit=0.74, shade=0.38)
+
+    def dark(cv, sel):            # the upper arches open: what shows through them is the dark under the channel
+        ctx = cv.ctx
+        cv.mat[sel] = MID['void']
+        cv.light[sel] = np.where(ctx['face'][sel] == 0, 0.5, 0.0)
+        cv.steps[sel] = 0
+    k2 = np.floor(u / 8.0)
+    du2 = np.abs(u - (k2 + 0.5) * 8.0)
+    inside2 = (sc.GX >= oi) & (sc.GX < oi + 3.0) & (sc.GY >= oj + j0 + rec) & (sc.GY < oj + j0 + dd - rec) & (du2 < 3.2)
+    sc.add(np.where(inside2, 54.0 + 25.0, -1.0), dark, bot=54.0)
     box(sc, oi + 0.0, oj + j0, 3.0, dd, 5, z0=88, mat='stone', top='stone', seed=293, corner=False, lit=0.8, shade=0.42)
 
 
@@ -2893,7 +3033,7 @@ def terrace_furniture(sc, i0, j0, w, d, z, items, seed):
                     seed=seed + 7, lit=0.84, shade=0.46)
             box(sc, ki - 0.02, kj - 0.02, kw + 0.04, kw + 0.04, 2, z0=z + 7, mat='marble', top='marble', cornice=False,
                 plinth=False, corner=False, seed=seed + 8, lit=0.86, shade=0.48)
-            pyramid(sc, ki - 0.02, kj - 0.02, kw + 0.04, kw + 0.04, z + 9, 4, mat='copper', pattern='rows', seed=seed + 9)
+            pyramid(sc, ki - 0.02, kj - 0.02, kw + 0.04, kw + 0.04, z + 9, 4, mat='housecopper', pattern='rows', seed=seed + 9)
 
 
 HOUSE_DEFAULTS = dict(storeys=2, sh=18, wall='ochre', ground=None, top_wall=None, bands=False, quoins=None,
@@ -2904,10 +3044,14 @@ HOUSE_DEFAULTS = dict(storeys=2, sh=18, wall='ochre', ground=None, top_wall=None
                       grain=0.07, courses=0)
 
 
+HOUSE_ROOF = {'lead': 'houselead', 'copper': 'housecopper'}   # a house's lead and copper: the house ramps
+
+
 def house(sc, oi, oj, a, b, spec, seed):
     """A town house on a x b tiles from a spec; seeded details (window bays, plants, goods)."""
     S = dict(HOUSE_DEFAULTS)
     S.update(spec)
+    S['roof_mat'] = HOUSE_ROOF.get(S['roof_mat'], S['roof_mat'])
     R = Rand(seed)
     n, sh = S['storeys'], S['sh']
     e = 0.06
@@ -3184,7 +3328,7 @@ def warehouse(sc, oi, oj, along='i', seed=701):
         box(sc, i0, j0, w, d, sh, z0=st * sh, mat='stone', top='stone', deco=dd, seed=seed + st, courses=4, quoins='brick',
             cornice=(st == 0), lit=0.74, shade=0.38)
     roof_along = 'i' if along == 'i' else 'j'
-    gable_roof(sc, i0, j0, w, d, 2 * sh, 11, along=roof_along, mat='lead', overhang=0.04, pattern='sheet', seed=seed + 5,
+    gable_roof(sc, i0, j0, w, d, 2 * sh, 11, along=roof_along, mat='houselead', overhang=0.04, pattern='sheet', seed=seed + 5,
                gable_mat='stone')
     # the hoist gable over the middle of the long face, the loft door, the beam, the rope and the hook
     hd = Deco().add(face, 'door', uc=9, v0=2, w=7, h=11, fill='wood').add(0, 'line', v=0, light=1, shadow=0)
@@ -3193,7 +3337,7 @@ def warehouse(sc, oi, oj, along='i', seed=701):
     else:
         hi0, hj0, hw, hd_ = i0 + w - 0.5, j0 + d / 2 - 0.55, 0.5, 1.1
     box(sc, hi0, hj0, hw, hd_, 14, z0=2 * sh - 2, mat='stone', top='stone', deco=hd, seed=seed + 6, courses=4, cornice=False)
-    gable_roof(sc, hi0, hj0, hw, hd_, 2 * sh + 12, 7, along='j' if face == 1 else 'i', mat='lead', overhang=0.03,
+    gable_roof(sc, hi0, hj0, hw, hd_, 2 * sh + 12, 7, along='j' if face == 1 else 'i', mat='houselead', overhang=0.03,
                pattern='sheet', seed=seed + 7, gable_mat='stone')
     if face == 1:
         bx, by = i0 + w / 2 - 0.04, j0 + d
@@ -3327,6 +3471,805 @@ def walled_garden(sc, oi, oj, seed=841):
     cypress(sc, oi + 0.5, oj + 0.62, 0.24, 0, 58, seed=seed + 11)
 
 
+# ================================================================================================
+# The variety round: nineteen more houses and yards, each its own design (not a spec of house()), so
+# that a street of them never repeats: their own shapes, materials and details.
+# ================================================================================================
+def post(sc, i, j, h, z0=0.0, t=0.05, mat='wood', seed=901, lit=0.6, shade=0.3):
+    """A square post t tiles thick centred on (i, j), from z0 up h px."""
+    box(sc, i - t / 2, j - t / 2, t, t, h, z0=z0, mat=mat, top=mat, cornice=False, plinth=False, corner=False, seed=seed,
+        lit=lit, shade=shade)
+
+
+def slab(sc, i0, j0, w, d, h, z0=0.0, mat='wood', top=None, seed=903, lit=0.62, shade=0.32, deco=None, **kw):
+    """A plain block without cornice or plinth lines: beams, benches, tables, ledges, steps."""
+    return box(sc, i0, j0, w, d, h, z0=z0, mat=mat, top=top or mat, cornice=False, plinth=False, corner=False, seed=seed,
+               lit=lit, shade=shade, deco=deco, **kw)
+
+
+def decorate(prim, i0, j0, w, d, z0, deco, wall_mat='plaster', lit=0.7):
+    """Openings and details on the walls a primitive paints (a gable end): its faces' u from the given
+    rectangle, v from z0."""
+    rp = prim['paint']
+
+    def paint(cv, sel):
+        rp(cv, sel)
+        ctx = cv.ctx
+        f = ctx['face']
+        u, v = face_uv(ctx, i0, j0, w, d)
+        deco.apply(cv, sel & (f > 0), u, v - z0, f, wall_mat, lit)
+    prim['paint'] = paint
+    return prim
+
+
+def wattle_fn(u, v):
+    """Woven withies on stakes: rows 2 px high, over and under every 3 px, a dark stake every 6 px."""
+    ui = np.floor(u + 64).astype(np.int64)
+    vi = np.floor(v + 64).astype(np.int64)
+    row = vi // 2
+    return ((ui + 3 * (row % 2)) // 3) % 2 == 0
+
+
+def fence(sc, oi, oj, a, b, h, kind='boards', sides=('-j', '-i', '+j', '+i'), t=0.07, inset=0.04, seed=931, gate=None,
+          mat=None, cap=None):
+    """A fence or a low wall along the footprint's edges (inset tiles in, t thick): 'boards' (planks),
+    'wattle' (woven withies on stakes), 'stone' (a rough dry-stone wall), 'plaster' (a whitewashed wall,
+    its tile cap). gate: (face 1 or 2, u px) a gate in the +j or +i side."""
+    if kind == 'boards':
+        d = Deco().add(0, 'paint', fn=lambda u, v: np.mod(np.floor(u + 64), 3) == 0, add=-1).add(0, 'line', v=h - 1, light=1, shadow=0)
+        m, top, lit, shade, kw = mat or 'wood', mat or 'wood', 0.62, 0.32, dict(cornice=False)
+    elif kind == 'wattle':
+        d = Deco().add(0, 'paint', fn=wattle_fn, add=1).add(0, 'paint', fn=lambda u, v: np.mod(np.floor(u + 64), 6) == 0, add=-2)
+        d.add(0, 'paint', fn=lambda u, v: np.mod(np.floor(v + 64), 2) == 0, add=-1)
+        m, top, lit, shade, kw = 'wood', 'wood', 0.66, 0.34, dict(cornice=False, plinth=False)
+    elif kind == 'stone':
+        d = Deco().add(0, 'line', v=h - 1, light=1, shadow=0)
+        m, top, lit, shade, kw = mat or 'stone', cap or 'stone', 0.74, 0.38, dict(courses=3)
+    else:
+        d = Deco().add(0, 'line', v=h - 1, light=1, shadow=1)
+        m, top, lit, shade, kw = mat or 'plaster', cap or 'terracotta', 0.74, 0.38, {}
+    if gate:
+        gf, gu = gate
+        d.add(gf, 'archdoor', uc=gu, v0=0, w=6, h=min(h - 2, 10), fill='wood', rim_mat='stone' if kind != 'stone' else 'marble')
+    rects = {'-j': (oi + inset, oj + inset, a - 2 * inset, t), '+j': (oi + inset, oj + b - inset - t, a - 2 * inset, t),
+             '-i': (oi + inset, oj + inset, t, b - 2 * inset), '+i': (oi + a - inset - t, oj + inset, t, b - 2 * inset)}
+    for q, s_ in enumerate(sides):
+        i0, j0, w, dd = rects[s_]
+        box(sc, i0, j0, w, dd, h, mat=m, top=top, deco=d, seed=seed + q, corner=False, lit=lit, shade=shade, **kw)
+
+
+def canopy(sc, i0, j0, w, d, z0, h, mat='foliage', seed=941, gaps=0.2, cell=8):
+    """A canopy of vine leaves on a pergola: a patchy layer of leaves from z0 up about h px, gaps where
+    the light comes through."""
+    m = rect_mask(sc, i0, j0, w, d)
+    hx = np.floor(sc.GX * cell + 512).astype(np.int64)
+    hy = np.floor(sc.GY * cell + 512).astype(np.int64)
+    n = hash2(hx, hy, seed)
+    m &= n > gaps
+    top = np.where(m, z0 + h * (0.45 + 0.55 * hash2(hx, hy, seed + 1)), -1.0)
+    ci, cj = i0 + w / 2, j0 + d / 2
+    return sc.add(top, leaf_painter(ci, cj, z0 + h / 2, max(w, d) / 2, h, mat, seed + 2, lo=0.2, hi=0.95), bot=z0)
+
+
+def wheel(sc, ci, cj, r, zc, half=0.03, axis='j', seed=951):
+    """A cart wheel: a vertical disc of radius r tiles (its axle along `axis`), a dark rim, spokes, a hub."""
+    if axis == 'j':                          # the disc in the i-z plane: its face is the lit +j face
+        dd = sc.GX - ci
+        m = np.abs(sc.GY - cj) < half
+    else:
+        dd = sc.GY - cj
+        m = np.abs(sc.GX - ci) < half
+    hh = ZT * np.sqrt(np.clip(r * r - dd * dd, 0, None))
+    inside = m & (np.abs(dd) < r)
+    top = np.where(inside, zc + hh, -1.0)
+
+    def paint(cv, sel):
+        ctx = cv.ctx
+        f = ctx['face']
+        a_ = (ctx['gx'] - ci) if axis == 'j' else (ctx['gy'] - cj)
+        q = np.hypot(a_ / r, (ctx['z'] - zc) / (r * ZT))
+        ang = np.arctan2((ctx['z'] - zc) / ZT, a_)
+        spoke = (np.abs(((ang / (2 * np.pi) * 4) % 1) - 0.5) > 0.34) & (q < 0.72)
+        cv.mat[sel] = MID['wood']
+        light = np.where(f == 0, 0.7, np.where(f == 1, 0.8, 0.4))
+        steps = np.where(q > 0.72, -1.0, np.where(spoke | (q < 0.28), 0.0, -4.0))
+        cv.light[sel] = light[sel]
+        cv.steps[sel] = steps[sel]
+    sc.add(top, paint, bot=np.where(inside, np.maximum(zc - hh, 0.0), 0.0))
+
+
+def bird_sprite(bank):
+    """A pigeon, 3 x 2 px: pale grey back, a darker head."""
+    return pixels_sprite([' 1 ', '232'], {'1': ('plaster', 2), '2': ('plaster', 5), '3': ('plaster', 7)}, bank)
+
+
+def birds(sc, spots):
+    for (gx, gy, z) in spots:
+        sc.overlay(bird_sprite, gx, gy, z, (1, 1))
+
+
+def oculi(prim, ci, cj, z0, r, squash, n=6, rings=(0.45,), size=0.12):
+    """Small round skylights (glass) set in a dome's shell: n a ring, at the given elevations (0 foot, 1 crown)."""
+    rp = prim['paint']
+
+    def paint(cv, sel):
+        rp(cv, sel)
+        ctx = cv.ctx
+        dx, dy = ctx['gx'] - ci, ctx['gy'] - cj
+        elev = np.clip((ctx['z'] - z0) / max(ZT * squash * r, 1e-6), 0, 1)
+        ang = np.arctan2(dy, dx)
+        hole = np.zeros(dx.shape, bool)
+        for k, e_ in enumerate(rings):
+            ph = (ang / (2 * np.pi) * n + 0.5 * k) % 1.0
+            hole |= (np.abs(elev - e_) < size * 1.1) & (np.abs(ph - 0.5) < size * n / 6)
+        hole &= sel
+        cv.mat[hole] = MID['glass']
+        cv.light[hole] = 0.5
+        cv.steps[hole] = 0
+    prim['paint'] = paint
+    return prim
+
+
+# ---- the low pieces (at most LOW_TOP px), each fenced on every edge ------------------------------
+def cart_shed(sc, oi, oj, seed=1001):
+    """1 x 1, low: a yard in a board fence (low on +j, so the wheel shows), a lean-to on two posts at its
+    back, and a two-wheeled cart drawn half out from under it, its shafts resting on the ground toward +i."""
+    fence(sc, oi, oj, 1, 1, 6, 'boards', sides=('-j', '-i', '+i'), seed=seed)
+    fence(sc, oi, oj, 1, 1, 4.5, 'boards', sides=('+j',), seed=seed + 20)
+    bd = Deco().add(0, 'paint', fn=lambda u, v: np.mod(np.floor(u + 64), 3) == 0, add=-1)
+    slab(sc, oi + 0.06, oj + 0.06, 0.88, 0.07, 18, seed=seed + 1, deco=bd)
+    slab(sc, oi + 0.06, oj + 0.13, 0.07, 0.32, 16, seed=seed + 2, deco=bd)
+    for pi in (0.12, 0.88):
+        post(sc, oi + pi, oj + 0.44, 15, seed=seed + 3)
+    shed_roof(sc, oi + 0.04, oj + 0.04, 0.92, 0.44, 15, 6, toward='+j', mat='terracotta', seed=seed + 4)
+    # the cart: its bed of planks between two wheels, side boards, the shafts
+    slab(sc, oi + 0.18, oj + 0.43, 0.54, 0.26, 2, z0=4.6, seed=seed + 5, lit=0.66, shade=0.34)
+    sb = Deco().add(0, 'paint', fn=lambda u, v: np.mod(np.floor(u + 64), 4) == 0, add=-1)
+    for pj in (0.43, 0.65):
+        slab(sc, oi + 0.18, oj + pj, 0.54, 0.04, 3, z0=6.6, seed=seed + 6, deco=sb, lit=0.72, shade=0.36)
+    slab(sc, oi + 0.18, oj + 0.47, 0.04, 0.18, 3, z0=6.6, seed=seed + 7)
+    for pj in (0.4, 0.72):
+        wheel(sc, oi + 0.44, oj + pj, 0.26, 5.2, half=0.025, axis='j', seed=seed + 8)
+    for pj in (0.5, 0.6):
+        slab(sc, oi + 0.72, oj + pj, 0.12, 0.03, 1.5, z0=3.5, seed=seed + 9)
+        slab(sc, oi + 0.84, oj + pj, 0.1, 0.03, 1.5, z0=1.5, seed=seed + 9)
+    cylinder(sc, oi + 0.82, oj + 0.22, 0.08, 0, 7, mat='wood', top_mat='wood', bands=((1, 2, 'dark'), (5, 6, 'dark')), seed=seed + 11)
+
+
+def woodpile_corner(sc, oi, oj, seed=1011):
+    """1 x 1, low: a corner of a yard: a high board fence on the back edges, a wattle fence on the front
+    ones, the winter's wood stacked against the back (the cut ends of the logs, light rings, on its faces),
+    a chopping block with its axe, split logs on the ground."""
+    fence(sc, oi, oj, 1, 1, 15, 'boards', sides=('-j', '-i'), seed=seed)
+    fence(sc, oi, oj, 1, 1, 6, 'wattle', sides=('+j', '+i'), seed=seed + 1)
+
+    def logs(i0, j0, w, d):
+        def paint(cv, sel):
+            ctx = cv.ctx
+            f = ctx['face']
+            u, v = face_uv(ctx, i0, j0, w, d)
+            row = np.floor(v / 4)
+            off = 2 * (row % 2)
+            cx = (np.floor((u + off) / 4) + 0.5) * 4 - off
+            cy = (row + 0.5) * 4
+            d2 = (u - cx) ** 2 + (v - cy) ** 2
+            end = f > 0
+            mm = np.where(end & (d2 < 2.2), MID['ochre'], MID['wood'])
+            light = np.where(end, np.where(d2 < 2.2, np.where(f == 1, 0.8, 0.5), np.where(d2 < 4.2, np.where(f == 1, 0.5, 0.3), 0.0)),
+                             0.55)
+            steps = np.where(end & (d2 < 0.6), -1.0, 0.0)
+            bark = (f == 0) & (np.mod(np.floor((ctx['gy'] - j0) * 16 + 64), 4) == 0)
+            steps = steps - bark * 1.0 + grain(ctx, 0.04, seed + 3, pits=0.0)
+            cv.mat[sel] = mm[sel]
+            cv.light[sel] = light[sel]
+            cv.steps[sel] = steps[sel]
+        return paint
+    box(sc, oi + 0.12, oj + 0.12, 0.8, 0.28, 12, paint=logs(oi + 0.12, oj + 0.12, 0.8, 0.28))
+    box(sc, oi + 0.12, oj + 0.4, 0.28, 0.26, 8, paint=logs(oi + 0.12, oj + 0.4, 0.28, 0.26))
+    # the chopping block, the axe in it, split logs
+    cylinder(sc, oi + 0.64, oj + 0.66, 0.12, 0, 5, mat='wood', top_mat='ochre', seed=seed + 5, lo=0.25, hi=0.8)
+    slab(sc, oi + 0.58, oj + 0.645, 0.1, 0.03, 2.5, z0=5, mat='lead', seed=seed + 6, lit=0.85, shade=0.45)
+    for k in range(4):
+        slab(sc, oi + 0.67 + 0.04 * k, oj + 0.65, 0.04, 0.02, 1.2, z0=6 + 1.5 * k, mat='ochre', seed=seed + 7, lit=0.8, shade=0.45)
+    for (pi, pj) in ((0.44, 0.8), (0.8, 0.44)):
+        slab(sc, oi + pi, oj + pj, 0.14, 0.06, 1.8, mat='ochre', seed=seed + 8, lit=0.82, shade=0.45)
+
+
+def dovecote_yard(sc, oi, oj, seed=1021):
+    """1 x 1, low: a grassy yard in a dry-stone wall, a dovecote on a post: a little whitewashed house with
+    rows of holes over their ledges, a tiled pyramid roof; pigeons on the ground and the roof, a trough."""
+    fence(sc, oi, oj, 1, 1, 5, 'stone', seed=seed)
+    post(sc, oi + 0.5, oj + 0.5, 12, t=0.08, seed=seed + 1)
+    for (pi, pj, w, d) in ((0.34, 0.46, 0.32, 0.08), (0.46, 0.34, 0.08, 0.32)):
+        slab(sc, oi + pi, oj + pj, w, d, 1.5, z0=10.5, seed=seed + 2)
+    holes = Deco()
+    for f in (1, 2):
+        holes.add(f, 'paint', fn=lambda u, v: (np.mod(np.floor(u + 64), 2) == 1) & (np.mod(np.floor(v + 64), 3) == 2)
+                  & (u > 0.9) & (u < 6.6) & (v > 0.5) & (v < 7), mat='void', light=0.1, steps=0)
+        holes.add(f, 'paint', fn=lambda u, v: (np.mod(np.floor(v + 64), 3) == 1) & (v > 0.5) & (v < 7), add=1)
+    box(sc, oi + 0.27, oj + 0.27, 0.46, 0.46, 8.5, z0=12, mat='plaster', top='plaster', deco=holes, seed=seed + 3, cornice=False,
+        plinth=False, lit=0.82, shade=0.42)
+    hip_roof(sc, oi + 0.24, oj + 0.24, 0.52, 0.52, 20.5, 3.5, mat='terracotta', overhang=0.0, seed=seed + 4)
+    slab(sc, oi + 0.6, oj + 0.76, 0.26, 0.07, 2, mat='wood', seed=seed + 5)
+    birds(sc, [(oi + 0.26, oj + 0.8, 1), (oi + 0.78, oj + 0.6, 1), (oi + 0.22, oj + 0.5, 1)])
+
+
+def oven_yard(sc, oi, oj, seed=1031):
+    """1 x 1, low: the bread oven of a yard: a domed clay oven on a stone base, its dark mouth to +j, a short
+    chimney, loaves cooling on a board, a heap of brushwood; a whitewashed wall round."""
+    fence(sc, oi, oj, 1, 1, 6, 'plaster', seed=seed)
+    box(sc, oi + 0.12, oj + 0.12, 0.62, 0.62, 5, mat='stone', top='stone', courses=3, seed=seed + 1, lit=0.74, shade=0.38)
+    dome(sc, oi + 0.43, oj + 0.43, 0.3, 5, mat='ochre', squash=1.45, lo=0.12, hi=0.95, grain_amt=0.06)
+    mouth = Deco().add(1, 'archdoor', uc=3.4, v0=0, w=3.6, h=5, rim_mat='brick').add(0, 'line', v=6, light=1, shadow=0)
+    box(sc, oi + 0.32, oj + 0.62, 0.22, 0.12, 7, z0=5, mat='ochre', top='ochre', deco=mouth, seed=seed + 2, cornice=False,
+        plinth=False, lit=0.74, shade=0.4)
+    box(sc, oi + 0.48, oj + 0.24, 0.12, 0.12, 9, z0=10, mat='brick', top='dark', seed=seed + 3, cornice=True, plinth=False)
+    # the board of loaves on +i, the brushwood
+    slab(sc, oi + 0.76, oj + 0.16, 0.16, 0.6, 1.5, z0=4.5, seed=seed + 4)
+    for (pi, pj) in ((0.77, 0.17), (0.88, 0.17), (0.77, 0.72), (0.88, 0.72)):
+        post(sc, oi + pi + 0.015, oj + pj + 0.015, 4.5, t=0.03, seed=seed + 5)
+    for pj in (0.25, 0.39, 0.53, 0.67):
+        dome(sc, oi + 0.84, oj + pj, 0.065, 6, mat='goods', squash=1.0, lo=0.35, hi=1.0, grain_amt=0.0)
+    for q in range(5):
+        cylinder(sc, oi + 0.18 + 0.05 * q, oj + 0.84 - 0.02 * (q % 2), 0.035, 0, 2 + q % 3, mat='wood', top_mat='ochre',
+                 seed=seed + 7 + q)
+
+
+def vegetable_plot(sc, oi, oj, seed=1041):
+    """2 x 1, low: a vegetable plot in a wattle fence: dark furrowed earth, a row of cabbages, a row of leeks,
+    a row of lettuces, beans climbing their canes, a scarecrow in a red coat and a straw hat."""
+    fence(sc, oi, oj, 2, 1, 6, 'wattle', seed=seed)
+
+    def earth(cv, sel):
+        ctx = cv.ctx
+        furrow = np.mod(np.floor(ctx['gy'] * 16 + 64), 3) == 0
+        cv.mat[sel] = MID['wood']
+        cv.light[sel] = np.where(ctx['face'][sel] == 0, 0.3, 0.22)
+        cv.steps[sel] = (grain(ctx, 0.08, seed + 1, pits=0.0) - furrow * 1.0)[sel]
+    box(sc, oi + 0.11, oj + 0.11, 1.78, 0.78, 1.2, paint=earth)
+    for t_ in np.arange(0.24, 1.4, 0.19):                       # cabbages: round, pale green
+        leafy(sc, oi + t_, oj + 0.3, 0.075, 3.2, 3.2, mat='green', seed=seed + 10 + int(t_ * 20), bot=1.2)
+    for t_ in np.arange(0.2, 1.42, 0.09):                       # leeks: thin and tall
+        leafy(sc, oi + t_, oj + 0.52, 0.03, 4.2, 4.0, mat='foliage', seed=seed + 40 + int(t_ * 30), bot=1.2)
+    for t_ in np.arange(0.26, 1.4, 0.16):                       # lettuces: low, dark
+        leafy(sc, oi + t_, oj + 0.74, 0.065, 2.4, 2.2, mat='cypress', seed=seed + 80 + int(t_ * 20), bot=1.2)
+    for (pi, pj) in ((1.62, 0.3), (1.62, 0.7), (1.82, 0.5)):
+        post(sc, oi + pi, oj + pj, 18, t=0.025, seed=seed + 30)
+        leafy(sc, oi + pi, oj + pj, 0.08, 9, 8, mat='green', seed=seed + 31 + int(pi * 10 + pj * 10), bot=2)
+    post(sc, oi + 1.45, oj + 0.52, 15, t=0.04, seed=seed + 40)
+    slab(sc, oi + 1.33, oj + 0.51, 0.24, 0.03, 1.2, z0=12.5, seed=seed + 41)
+    slab(sc, oi + 1.39, oj + 0.48, 0.12, 0.08, 6, z0=7.5, mat='red', seed=seed + 42, lit=0.7, shade=0.4)
+    dome(sc, oi + 1.45, oj + 0.52, 0.055, 14.5, mat='cloth', squash=0.8, lo=0.3, hi=1.0)
+    cone(sc, oi + 1.45, oj + 0.52, 0.13, 16, 3, mat='goods', seed=seed + 43)
+
+
+def vine_pergola(sc, oi, oj, seed=1051):
+    """1 x 2, low: a paved yard under a vine pergola: a stone kerb round it, posts and beams, the vine's
+    leaves overhead with bunches of grapes hanging, a table and two benches in the shade."""
+    fence(sc, oi, oj, 1, 2, 5, 'stone', seed=seed)
+    box(sc, oi + 0.11, oj + 0.11, 0.78, 1.78, 1, mat='stone', top='marble', cornice=False, plinth=False, corner=False,
+        seed=seed + 1, top_light=0.62, top_grain=0.05)
+    pts = [(0.13, 0.13), (0.87, 0.13), (0.13, 1.0), (0.87, 1.0), (0.13, 1.87), (0.87, 1.87)]
+    for q, (pi, pj) in enumerate(pts):
+        post(sc, oi + pi, oj + pj, 17, t=0.06, seed=seed + 2)
+    for pi in (0.13, 0.87):
+        slab(sc, oi + pi - 0.03, oj + 0.1, 0.06, 1.8, 1.5, z0=17, seed=seed + 3)
+    for pj in np.arange(0.2, 1.85, 0.28):
+        slab(sc, oi + 0.1, oj + pj, 0.8, 0.04, 1, z0=18.5, seed=seed + 4)
+    canopy(sc, oi + 0.06, oj + 0.06, 0.88, 1.88, 19, 4.5, seed=seed + 5, gaps=0.24)
+    for (pi, pj) in ((0.3, 0.45), (0.7, 0.8), (0.35, 1.3), (0.72, 1.62), (0.5, 1.05)):
+        leafy(sc, oi + pi, oj + pj, 0.045, 16.5, 2.2, mat='purple', seed=seed + 6 + int(pj * 10))
+    # the vine's trunk round the front post, the table, the benches, a jug
+    cylinder(sc, oi + 0.83, oj + 1.83, 0.035, 0, 18, mat='wood', seed=seed + 7, lo=0.15, hi=0.5, rim=False)
+    slab(sc, oi + 0.36, oj + 0.7, 0.3, 0.62, 1.2, z0=5, seed=seed + 8)
+    for (pi, pj) in ((0.38, 0.72), (0.62, 0.72), (0.38, 1.28), (0.62, 1.28)):
+        post(sc, oi + pi, oj + pj, 5, t=0.03, seed=seed + 9)
+    for pi in (0.2, 0.74):
+        slab(sc, oi + pi, oj + 0.74, 0.08, 0.56, 1, z0=3, seed=seed + 10)
+        post(sc, oi + pi + 0.04, oj + 0.8, 3, t=0.03, seed=seed + 11)
+        post(sc, oi + pi + 0.04, oj + 1.24, 3, t=0.03, seed=seed + 11)
+    cylinder(sc, oi + 0.5, oj + 0.95, 0.04, 6.2, 3, mat='terracotta', seed=seed + 12, rim=False)
+
+
+def cloister(sc, oi, oj, seed=1061):
+    """2 x 2: a small cloister court: on the back sides (-j, -i) walks under lean-to roofs, their arcades
+    opening onto the court over a low parapet (the walks in shade behind); the front sides a low wall with
+    the gate; in the paved court a well with its iron arch, a cypress, a fig tree."""
+    e = 0.06
+    wl, ar = 28, 20                 # the back walls' top, the arcades' top
+    d = deco_of(bands(0, wl, every=8, thick=2, start=5, mat='brick'))
+    box(sc, oi + e, oj + e, 2 - 2 * e, 0.08, wl, mat='stone', top='stone', deco=d, seed=seed, lit=0.36, shade=0.22)
+    box(sc, oi + e, oj + e + 0.08, 0.08, 2 - 2 * e - 0.08, wl, mat='stone', top='stone', deco=d, seed=seed + 1, lit=0.36,
+        shade=0.22)
+    arcade_slab(sc, oi + 0.52, oj + 0.52, 2 - e - 0.52, 0.08, ar, along='i', bays=4, margin=1, arch_w=6, arch_h=15, mat='marble',
+                seed=seed + 2, corner=False, sill=3, lit=0.86, shade=0.46)
+    arcade_slab(sc, oi + 0.52, oj + 0.6, 0.08, 2 - e - 0.6, ar, along='j', bays=4, margin=1, arch_w=6, arch_h=15, mat='marble',
+                seed=seed + 3, corner=False, sill=3, lit=0.86, shade=0.46)
+    shed_roof(sc, oi + e, oj + e, 2 - 2 * e, 0.56, ar, wl - ar + 2, toward='+j', mat='terracotta', seed=seed + 4)
+    shed_roof(sc, oi + e, oj + 0.62, 0.56, 2 - e - 0.62, ar, wl - ar + 2, toward='+i', mat='terracotta', seed=seed + 5)
+    # the walks' ends, closed on the front edges
+    box(sc, oi + e, oj + 2 - e - 0.1, 0.54, 0.1, ar, mat='plaster', top='plaster', seed=seed + 14, lit=0.78, shade=0.4)
+    box(sc, oi + 2 - e - 0.1, oj + e, 0.1, 0.54, ar, mat='plaster', top='plaster', seed=seed + 15, lit=0.78, shade=0.4)
+    # the front: a low wall with its gate on +j
+    gate = Deco().add(1, 'archdoor', uc=(1.2 - 0.6) * 16, v0=0, w=6, h=9, fill='wood', rim_mat='marble').add(0, 'line', v=10, light=1, shadow=1)
+    box(sc, oi + 0.6, oj + 2 - e - 0.1, 2 - e - 0.6, 0.1, 11, mat='plaster', top='terracotta', deco=gate, seed=seed + 6)
+    box(sc, oi + 2 - e - 0.1, oj + 0.6, 0.1, 2 - e - 0.1 - 0.6, 11, mat='plaster', top='terracotta',
+        deco=Deco().add(0, 'line', v=10, light=1, shadow=1), seed=seed + 7)
+    # the court: paving, the well, the cypress, the fig
+    box(sc, oi + 0.6, oj + 0.6, 1.3, 1.3, 1, mat='stone', top='marble', cornice=False, plinth=False, corner=False, seed=seed + 8,
+        top_light=0.66, top_grain=0.05)
+    cylinder(sc, oi + 1.22, oj + 1.22, 0.16, 1, 6, mat='marble', top_mat='void', bands=((5, 6, 'light'),), seed=seed + 9, lo=0.3,
+             hi=0.95)
+    for pj in (1.08, 1.36):
+        post(sc, oi + 1.22, oj + pj, 9, z0=6, t=0.03, mat='dark', seed=seed + 10)
+    slab(sc, oi + 1.205, oj + 1.07, 0.03, 0.32, 1, z0=15, mat='dark', seed=seed + 11)
+    cypress(sc, oi + 1.68, oj + 0.84, 0.17, 0, 58, seed=seed + 12)
+    tree(sc, oi + 0.88, oj + 1.6, 0.28, 11, rz=7.5, seed=seed + 13)
+
+
+def tavern(sc, oi, oj, seed=1101):
+    """2 x 1: a tavern: two storeys under a tiled gable roof, before it a raised stone terrace under a vine
+    pergola, a bench along the wall, a table with its jugs, a barrel; the bush of greenery hanging from a
+    bracket at the corner (the wine-seller's sign)."""
+    e, jf = 0.06, 0.56
+    g = Deco()
+    g.add(1, 'archdoor', uc=13, v0=0, w=6, h=13, fill='wood', rim_mat='stone')
+    g.add(1, 'grille', uc=[4.5, 22], v0=5, w=4, h=5, grille_mat='wood')
+    g.add(2, 'rect', uc=4, v0=8, w=3, h=4)
+    box(sc, oi + e, oj + e, 2 - 2 * e, jf - e, 18, mat='stone', top='stone', deco=g, seed=seed, courses=4, lit=0.74, shade=0.38)
+    u = Deco()
+    u.add(1, 'shutter', uc=[6, 15.5, 25], v0=5, w=3, h=7, shutter_mat='red')
+    u.add(2, 'shutter', uc=4, v0=5, w=3, h=7, shutter_mat='red')
+    u.add(0, 'paint', fn=lambda u_, v: v < 1.2, add=-1)
+    box(sc, oi + e, oj + e, 2 - 2 * e, jf - e, 17, z0=18, mat='ochre', top='ochre', deco=u, seed=seed + 1, lit=0.76, shade=0.4)
+    gable_roof(sc, oi + e - 0.02, oj + e - 0.02, 2 - 2 * e + 0.04, jf - e + 0.05, 35, 8, along='i', mat='terracotta',
+               overhang=0.0, seed=seed + 2, gable_mat='ochre')
+    # the terrace: a stone platform to the footprint's front edge, three steps' height
+    box(sc, oi + e, oj + jf, 2 - 2 * e, 1 - e - jf, 4, mat='stone', top='stone', deco=Deco().add(0, 'line', v=3, light=1, shadow=0),
+        seed=seed + 3, corner=False, courses=2, lit=0.66, shade=0.34)
+    sc.zoff = 4
+    for pi in (0.12, 1.0, 1.88):
+        post(sc, oi + pi, oj + 0.88, 15, seed=seed + 4)
+    slab(sc, oi + 0.08, oj + 0.86, 1.84, 0.04, 1.5, z0=15, seed=seed + 5)
+    for pi in np.arange(0.12, 1.9, 0.29):
+        slab(sc, oi + pi, oj + jf, 0.04, 0.34, 1, z0=16.5, seed=seed + 6)
+    canopy(sc, oi + 0.07, oj + jf, 1.86, 0.37, 17, 4.5, seed=seed + 7, gaps=0.22)
+    for (pi, pj) in ((0.4, 0.8), (1.3, 0.76), (1.7, 0.82)):
+        leafy(sc, oi + pi, oj + pj, 0.045, 14.5, 2.2, mat='purple', seed=seed + 8 + int(pi * 10))
+    slab(sc, oi + 0.2, oj + jf, 0.8, 0.09, 3, seed=seed + 9)                  # the bench along the wall
+    slab(sc, oi + 0.36, oj + 0.7, 0.4, 0.14, 1, z0=4, seed=seed + 10)       # the table
+    for pi in (0.38, 0.72):
+        post(sc, oi + pi, oj + 0.77, 4, t=0.03, seed=seed + 11)
+    for pi in (0.45, 0.62):
+        cylinder(sc, oi + pi, oj + 0.76, 0.03, 5, 2.5, mat='terracotta', seed=seed + 12, rim=False)
+    cylinder(sc, oi + 1.58, oj + 0.74, 0.1, 0, 8, mat='wood', top_mat='wood', bands=((1, 2, 'dark'), (6, 7, 'dark')),
+             seed=seed + 13)
+    cylinder(sc, oi + 1.38, oj + 0.78, 0.06, 0, 6, mat='terracotta', top_mat='terracotta', seed=seed + 14, rim=False)
+    sc.zoff = 0
+    # the bush on its bracket at the +i corner
+    slab(sc, oi + 1.86, oj + jf - 0.02, 0.06, 0.24, 1.2, z0=27, mat='dark', seed=seed + 15)
+    leafy(sc, oi + 1.89, oj + jf + 0.18, 0.08, 23.5, 3.5, mat='foliage', seed=seed + 16)
+
+
+def icon_shop(sc, oi, oj, seed=1111):
+    """1 x 2: an icon-painter's shop on a lane: the shop open toward +i under its upper storey, which
+    stands out over it on wooden brackets; the icons on the counter and on the back wall (gilt and lapis);
+    the painted sign hanging from the jetty; a tiled gable to +j."""
+    e, ir, sh = 0.06, 0.6, 18
+    g = Deco()
+    g.add(2, 'rect', uc=16, v0=0, w=24, h=14, fill='void')
+    g.add(1, 'archdoor', uc=4.5, v0=0, w=5, h=13, fill='wood', rim_mat='stone')
+
+    def icons(u, v):
+        k = np.floor((u - 5) / 5.5)
+        uc = 5 + (k + 0.5) * 5.5
+        return (k >= 0) & (k < 4) & (np.abs(u - uc) < 1.6) & (v >= 6) & (v < 11)
+    g.add(2, 'paint', fn=icons, mat='gilt', light=0.6, steps=0)
+    g.add(2, 'paint', fn=lambda u, v: icons(u, v) & (v >= 7) & (v < 10) & (np.abs(np.mod(u - 5, 5.5) - 2.75) < 0.8),
+          mat='blue', light=0.5, steps=0)
+    box(sc, oi + e, oj + e, ir - e, 2 - 2 * e, sh, mat='stone', top='stone', deco=g, seed=seed, courses=4, lit=0.74, shade=0.4)
+    # the counter along the +i edge, its cheek walls, the icons standing on it
+    pl = Deco().add(0, 'paint', fn=lambda u, v: np.mod(np.floor(u + 64), 4) == 0, add=-1).add(0, 'line', v=5, light=1, shadow=0)
+    box(sc, oi + 1 - e - 0.18, oj + 0.3, 0.18, 1.4, 6, mat='wood', top='wood', deco=pl, seed=seed + 1, corner=False, lit=0.62, shade=0.32)
+    for pj in (e, 1.7):
+        box(sc, oi + ir, oj + pj, 1 - e - ir, 2 - e - 1.7 if pj > 1 else 0.24, sh - 1, mat='stone', top='stone', seed=seed + 2,
+            corner=False, lit=0.74, shade=0.4, courses=4)
+    for k, pj in enumerate(np.arange(0.42, 1.62, 0.27)):
+        slab(sc, oi + 0.86, oj + pj, 0.04, 0.13, 5, z0=6, mat='gilt', seed=seed + 3, lit=0.8, shade=0.5)
+        slab(sc, oi + 0.86, oj + pj + 0.03, 0.045, 0.07, 3, z0=7, mat=('blue', 'red', 'green', 'purple', 'blue')[k], seed=seed + 4,
+             lit=0.6, shade=0.45)
+    # the upper storey on its brackets, out to the edge
+    u = Deco()
+    u.add(2, 'shutter', uc=centres(1.88 * 16, 3, 2), v0=5, w=3, h=7, shutter_mat='green')
+    u.add(1, 'shutter', uc=6, v0=5, w=3, h=7, shutter_mat='green')
+    u.add(0, 'paint', fn=lambda u_, v: v < 1.2, add=-2)
+    box(sc, oi + e, oj + e, 1 - 2 * e, 2 - 2 * e, sh, z0=sh, mat='pink', top='pink', deco=u, seed=seed + 5, lit=0.76, shade=0.4)
+    for pj in np.arange(0.3, 1.8, 0.3):
+        box(sc, oi + ir, oj + pj, 1 - e - ir - 0.02, 0.05, 3, z0=sh - 3, mat='wood', top='wood', cornice=False, plinth=False,
+            corner=False, seed=seed + 6, lit=0.5, shade=0.28)
+    gable_roof(sc, oi + e - 0.02, oj + e - 0.02, 1 - 2 * e + 0.04, 2 - 2 * e + 0.04, 2 * sh, 8, along='j', mat='terracotta',
+               overhang=0.0, seed=seed + 7, gable_mat='pink')
+    # the sign: a board in the i-z plane hanging under the jetty near the +j end, its painted saint
+    slab(sc, oi + 0.66, oj + 1.62, 0.26, 0.03, 0.8, z0=sh - 3.6, mat='dark', seed=seed + 8)
+    sign = Deco().add(1, 'paint', fn=lambda u, v: (u < 1) | (u > 2.9) | (v < 1) | (v > 4), mat='gilt', light=0.75, steps=0)
+    sign.add(1, 'paint', fn=lambda u, v: (u - 2.0) ** 2 + (v - 3.0) ** 2 < 1.1, mat='gilt', light=0.95, steps=0)
+    slab(sc, oi + 0.68, oj + 1.6, 0.24, 0.035, 5, z0=sh - 9.5, mat='blue', seed=seed + 9, deco=sign, lit=0.62, shade=0.4)
+
+
+def stoa(sc, oi, oj, along='i', seed=1121):
+    """3 x 1 (1 x 3): a stoa of shops along an avenue: three wide arches on marble piers (a low counter
+    in each), the portico behind them with the goods, the shops' doors in the brick back wall, a lead
+    lean-to roof over it all, a plain end wall with a window."""
+    e = 0.06
+    L = 3 - 2 * e
+
+    def R_(p0, q0, pl, ql):         # (along, across from the back) -> (i0, j0, w, d)
+        return (oi + p0, oj + q0, pl, ql) if along == 'i' else (oi + q0, oj + p0, ql, pl)
+    f_front = 1 if along == 'i' else 2
+    back = Deco()
+    for it in bands(0, 28, every=8, thick=2, start=4, mat='stone'):
+        back.add(it[0], it[1], **it[2])
+    back.add(f_front, 'archdoor', uc=centres(L * 16, 3), v0=0, w=7, h=14, fill='void', rim_mat='stone')
+    back.add(f_front, 'rect', uc=centres(L * 16, 3), v0=19, w=3, h=3)
+    box(sc, *R_(e, e, L, 0.4), 28, mat='brick', top='brick', deco=back, seed=seed, lit=0.5, shade=0.28)
+    # the goods in the portico, before the shop doors
+    gk = ('jar', 'bolts', 'sack', 'basket', 'crate', 'jar')
+    for q, t_ in enumerate(np.arange(0.3, L, 0.42)):
+        p, qq = (e + t_, 0.56)
+        gi, gj = (oi + p, oj + qq) if along == 'i' else (oi + qq, oj + p)
+        goods(sc, gi, gj, gk[q % len(gk)], seed + 10 + q)
+    arc = Deco()
+    arc.add(0, 'line', v=21, light=1, shadow=1)
+    arcade_slab(sc, *R_(e, 1 - e - 0.12, L, 0.12), 26, along=along, bays=3, margin=2.5, arch_w=11, arch_h=19, mat='marble',
+                seed=seed + 1, deco=arc, corner=False, sill=4, lit=0.86, shade=0.46)
+    # the end wall (+i, or +j) closing the portico, a small window in it
+    ew = Deco().add(3 - f_front, 'arch', uc=4, v0=10, w=3, h=6, rim_mat='marble')
+    if along == 'i':
+        box(sc, oi + 3 - e - 0.1, oj + 0.46, 0.1, 1 - e - 0.12 - 0.46, 26, mat='marble', top='marble', deco=ew, seed=seed + 2,
+            corner=False, lit=0.84, shade=0.44)
+        box(sc, oi + e, oj + 0.46, 0.1, 1 - e - 0.12 - 0.46, 26, mat='marble', top='marble', seed=seed + 3, corner=False)
+    else:
+        box(sc, oi + 0.46, oj + 3 - e - 0.1, 1 - e - 0.12 - 0.46, 0.1, 26, mat='marble', top='marble', deco=ew, seed=seed + 2,
+            corner=False, lit=0.84, shade=0.44)
+        box(sc, oi + 0.46, oj + e, 1 - e - 0.12 - 0.46, 0.1, 26, mat='marble', top='marble', seed=seed + 3, corner=False)
+    shed_roof(sc, *R_(e - 0.02, e - 0.02, L + 0.04, 1 - 2 * e + 0.04), 26, 10, toward='+j' if along == 'i' else '+i',
+              mat='houselead', seed=seed + 4)
+
+
+def gable_house(sc, oi, oj, seed=1201):
+    """3 x 2: a house with its broad gable to the street (+j): a stone ground floor (a wide arched portal,
+    grilled windows), two plastered storeys set back above it, a wooden balcony on corbels across the
+    gable front, a green-copper roof, an oculus in the gable."""
+    e, jb, sh = 0.06, 1.7, 18
+    g = Deco()
+    g.add(1, 'archdoor', uc=23.5, v0=0, w=11, h=15, fill='wood', rim_mat='marble')
+    g.add(1, 'grille', uc=[8, 39], v0=6, w=5, h=6, grille_mat='dark')
+    g.add(2, 'archdoor', uc=8, v0=0, w=5, h=13, fill='wood')
+    g.add(2, 'grille', uc=22, v0=6, w=4, h=6, grille_mat='dark')
+    box(sc, oi + e, oj + e, 3 - 2 * e, 2 - 2 * e, 20, mat='stone', top='stone', deco=g, seed=seed, courses=4, lit=0.74, shade=0.38)
+    up = Deco()
+    up.add(1, 'shutter', uc=[9, 23.5, 38], v0=5, w=3, h=8, shutter_mat='red')
+    up.add(1, 'rect', uc=23.5, v0=19, w=5, h=13, fill='wood')
+    up.add(1, 'shutter', uc=[9, 38], v0=23, w=3, h=8, shutter_mat='red')
+    up.add(2, 'shutter', uc=centres((jb - e) * 16, 2, 3), v0=5, w=3, h=8, shutter_mat='red')
+    up.add(2, 'shutter', uc=centres((jb - e) * 16, 2, 3), v0=23, w=3, h=8, shutter_mat='red')
+    up.add(0, 'line', v=sh, light=1, shadow=1)
+    box(sc, oi + e, oj + e, 3 - 2 * e, jb - e, 2 * sh, z0=20, mat='plaster', top='plaster', deco=up, seed=seed + 1, lit=0.76,
+        shade=0.4)
+    # the balcony on the third storey's floor: its floor of planks on corbels, its rail of posts
+    zb = 20 + sh
+    slab(sc, oi + 0.32, oj + jb, 2.36, 2 - e - jb, 1.5, z0=zb - 1.5, seed=seed + 2, lit=0.6, shade=0.3)
+    for pi in np.linspace(0.42, 2.52, 6):
+        box(sc, oi + pi, oj + jb, 0.06, 0.18, 3.5, z0=zb - 5, mat='wood', top='wood', cornice=False, plinth=False, corner=False,
+            seed=seed + 3, lit=0.5, shade=0.28)
+    rail = Deco().add(0, 'paint', fn=lambda u, v: (np.mod(np.floor(u + 64), 3) != 0) & (v < 4), add=-3)
+    slab(sc, oi + 0.32, oj + 2 - e - 0.05, 2.36, 0.05, 5.5, z0=zb, seed=seed + 4, deco=rail, lit=0.66, shade=0.32)
+    for pi in (0.32, 2.63):
+        slab(sc, oi + pi, oj + jb, 0.05, 2 - e - jb, 5.5, z0=zb, seed=seed + 4, deco=rail, lit=0.66, shade=0.32)
+    # the roof: its ridge along j, the gable on +j with its oculus and a little window
+    zr = 20 + 2 * sh
+    pr = gable_roof(sc, oi + e - 0.03, oj + e - 0.03, 3 - 2 * e + 0.06, jb - e + 0.03, zr, 21, along='j', mat='housecopper',
+                    overhang=0.0, pattern='sheet', seed=seed + 5, gable_mat='plaster')
+    gd = Deco().add(1, 'oculus', uc=1.5 * 16, v0=7, w=6, rim_mat='marble').add(1, 'line', v=0.5, light=1, shadow=1)
+    decorate(pr, oi + e - 0.03, oj + e - 0.03, 3 - 2 * e + 0.06, jb - e + 0.03, zr, gd)
+
+
+def tower_house(sc, oi, oj, seed=1211):
+    """3 x 2: a corner tower-house: a brick tower of four storeys at the back corner (+i, -j), stone string
+    courses, an open belvedere under its pyramid roof; before and beside it a two-storey wing in rose
+    render whose roof is a terrace with a pergola of vines and potted plants."""
+    e, ti, tj, sh = 0.06, 1.88, 1.1, 18
+    A = (oi + e, oj + e, ti - e, 2 - 2 * e)
+    B = (oi + ti, oj + tj, 3 - e - ti, 2 - e - tj)
+    for k in range(2):
+        for (q, (i0, j0, w, d)) in enumerate((A, B)):
+            dd = Deco()
+            if k == 0:
+                if q == 0:
+                    dd.add(1, 'archdoor', uc=8, v0=0, w=6, h=13, fill='wood', rim_mat='stone')
+                    dd.add(1, 'rect', uc=21, v0=0, w=8, h=12, fill='void')
+                    dd.add(1, 'paint', fn=lambda u, v: (np.abs(u - 21) < 4.5) & (v > 12) & (v < 13.5), mat='wood', light=0.6, steps=0)
+                else:
+                    dd.add(1, 'shutter', uc=8.5, v0=6, w=3, h=6, shutter_mat='green')
+                    dd.add(2, 'archdoor', uc=7, v0=0, w=5, h=13, fill='wood', rim_mat='stone')
+            else:
+                dd.add(1, 'shutter', uc=centres(w * 16, max(1, int(w * 16 // 10)), 1), v0=5, w=3, h=7, shutter_mat='green')
+                dd.add(2, 'shutter', uc=centres(d * 16, max(1, int(d * 16 // 10)), 1), v0=5, w=3, h=7, shutter_mat='green')
+            box(sc, i0, j0, w, d, sh, z0=k * sh, mat='pink', top='stone', deco=dd, seed=seed + 2 * k + q, lit=0.76, shade=0.4,
+                cornice=True, plinth=(k == 0), top_light=0.62, top_grain=0.04)
+    zt = 2 * sh
+    parapet(sc, *A, zt, 3, mat='pink', t=0.06, sides=('-j', '-i', '+j'), cap='marble', seed=seed + 5)
+    parapet(sc, *B, zt, 3, mat='pink', t=0.06, sides=('+j', '+i'), cap='marble', seed=seed + 6)
+    # the pergola over the front of the terrace, potted plants, a bench
+    for (pi, pj) in ((0.2, 1.8), (1.0, 1.8), (1.75, 1.8), (0.2, 1.05), (1.75, 1.05)):
+        post(sc, oi + pi, oj + pj, 13, z0=zt, seed=seed + 7)
+    canopy(sc, oi + 0.14, oj + 1.0, 1.66, 0.86, zt + 13, 3.5, seed=seed + 8, gaps=0.26)
+    for (pi, pj) in ((0.3, 0.3), (1.1, 0.25), (2.75, 1.32)):
+        cylinder(sc, oi + pi, oj + pj, 0.08, zt, 4, mat='terracotta', seed=seed + 9, rim=False)
+        leafy(sc, oi + pi, oj + pj, 0.13, zt + 6.5, 3.5, seed=seed + 10 + int(pi * 10))
+    slab(sc, oi + 0.5, oj + 1.3, 0.8, 0.12, 3, z0=zt, mat='marble', seed=seed + 11, lit=0.82, shade=0.45)
+    # the tower
+    T = (oi + ti, oj + e, 3 - e - ti, tj - e)
+    td = deco_of(bands(0, 4 * sh, every=sh, thick=2, start=sh - 2, mat='stone'))
+    for k in range(4):
+        if k >= 2:
+            td.add(1, 'arch', uc=T[2] * 8, v0=k * sh + 5, w=3, h=8, rim_mat='stone')
+        td.add(2, 'arch', uc=centres(T[3] * 16, 2, 2), v0=k * sh + 5, w=3, h=8, rim_mat='stone')
+    box(sc, *T, 4 * sh, mat='brick', top='stone', deco=td, seed=seed + 12, quoins='stone', lit=0.74, shade=0.38)
+    zb = 4 * sh
+    for (pi, pj) in ((0, 0), (1, 0), (0, 1), (1, 1)):
+        pc = (T[0] + pi * (T[2] - 0.14), T[1] + pj * (T[3] - 0.14))
+        box(sc, pc[0], pc[1], 0.14, 0.14, 12, z0=zb, mat='marble', top='marble', cornice=False, plinth=False, corner=False,
+            seed=seed + 13, lit=0.84, shade=0.46)
+    bal = Deco().add(0, 'paint', fn=lambda u, v: (np.mod(np.floor(u + 64), 3) == 0) & (v < 4), add=-3)
+    parapet(sc, *T, zb, 5, mat='marble', t=0.05, seed=seed + 14, lit=0.84, shade=0.46)
+    box(sc, T[0] + 0.14, T[1] + 0.14, T[2] - 0.28, T[3] - 0.28, 12, z0=zb, mat='stone', top='stone', seed=seed + 15, lit=0.4,
+        shade=0.22, cornice=False, plinth=False)
+    hip_roof(sc, T[0] - 0.05, T[1] - 0.05, T[2] + 0.1, T[3] + 0.1, zb + 12, 12, mat='terracotta', overhang=0.0, seed=seed + 16)
+
+
+def court_house(sc, oi, oj, seed=1221):
+    """3 x 2: a whitewashed courtyard house: the house at the back under a lean-to of tiles toward the court,
+    a stair up its front to the upper door, the paved court behind a low wall with the gate on +j, a fig
+    tree's crown over the wall, a stone basin and pots."""
+    e, jh, sh = 0.06, 0.96, 18
+    g = Deco()
+    g.add(1, 'archdoor', uc=[29, 38], v0=0, w=5, h=12, fill='blue', rim_mat='stone')
+    g.add(1, 'rect', uc=[6, 19], v0=8, w=3, h=4)
+    g.add(2, 'rect', uc=7, v0=9, w=3, h=4)
+    box(sc, oi + e, oj + e, 3 - 2 * e, jh - e, sh, mat='plaster', top='plaster', deco=g, seed=seed, lit=0.78, shade=0.42)
+    u = Deco()
+    u.add(1, 'rect', uc=19.5, v0=0, w=5, h=12, fill='blue')
+    u.add(1, 'shutter', uc=[6, 31, 41], v0=5, w=3, h=7, shutter_mat='blue')
+    u.add(2, 'shutter', uc=7, v0=5, w=3, h=7, shutter_mat='blue')
+    box(sc, oi + e, oj + e, 3 - 2 * e, jh - e, sh, z0=sh, mat='plaster', top='plaster', deco=u, seed=seed + 1, lit=0.78, shade=0.42)
+    shed_roof(sc, oi + e - 0.03, oj + e - 0.03, 3 - 2 * e + 0.06, jh - e + 0.08, 2 * sh, 7, toward='+j', mat='terracotta',
+              seed=seed + 2)
+    # the court and its walls
+    box(sc, oi + e, oj + jh, 3 - 2 * e, 2 - e - jh, 1, mat='stone', top='marble', cornice=False, plinth=False, corner=False,
+        seed=seed + 3, top_light=0.62, top_grain=0.05)
+    wd = Deco().add(1, 'archdoor', uc=34, v0=0, w=7, h=11, fill='blue', rim_mat='stone').add(0, 'line', v=13, light=1, shadow=1)
+    box(sc, oi + e, oj + 2 - e - 0.1, 3 - 2 * e, 0.1, 14, mat='plaster', top='terracotta', deco=wd, seed=seed + 4, lit=0.78, shade=0.42)
+    for pi in (e, 3 - e - 0.1):
+        box(sc, oi + pi, oj + jh, 0.1, 2 - e - 0.1 - jh, 14, mat='plaster', top='terracotta',
+            deco=Deco().add(0, 'line', v=13, light=1, shadow=1), seed=seed + 5, lit=0.78, shade=0.42)
+    # the stair up the house's front to the upper door, its landing
+    for k in range(7):
+        slab(sc, oi + 0.32 + 0.1 * k, oj + jh, 0.1, 0.22, 2.4 * (k + 1), mat='plaster', seed=seed + 6, lit=0.74, shade=0.38,
+             top_light=0.95)
+    slab(sc, oi + 1.02, oj + jh, 0.46, 0.22, sh, mat='plaster', seed=seed + 7, lit=0.7, shade=0.36, top_light=0.95)
+    slab(sc, oi + 1.02, oj + jh + 0.19, 0.46, 0.03, 4, z0=sh, mat='plaster', seed=seed + 8, lit=0.8, shade=0.4)
+    # the fig, the basin, the pots
+    tree(sc, oi + 2.28, oj + 1.42, 0.44, 13, rz=8, seed=seed + 9)
+    box(sc, oi + 1.5, oj + 1.5, 0.34, 0.24, 4, mat='marble', top='marble', seed=seed + 10, cornice=False, lit=0.82, shade=0.44)
+    slab(sc, oi + 1.53, oj + 1.53, 0.28, 0.18, 0.5, z0=3.6, mat='glass', seed=seed + 11, lit=0.6)
+    for (pi, pj) in ((0.3, 1.3), (0.5, 1.75), (2.75, 1.15)):
+        cylinder(sc, oi + pi, oj + pj, 0.07, 0, 4, mat='terracotta', seed=seed + 12, rim=False)
+        leafy(sc, oi + pi, oj + pj, 0.11, 6, 3.2, seed=seed + 13 + int(pj * 10))
+
+
+def chapel_house(sc, oi, oj, seed=1231):
+    """2 x 3: a house in an old chapel: cloisonne brick (stone courses), its nave under a tiled gable roof
+    along j, the apse toward +j with its half-dome and three slits, a bell-cote with its bell on the gable
+    above it, a little garden round the apse behind a low wall."""
+    e, jn = 0.06, 2.24
+    d = deco_of(bands(0, 34, every=7, thick=2, start=4, mat='stone'))
+    d.add(2, 'archdoor', uc=8, v0=0, w=6, h=15, fill='wood', rim_mat='marble')
+    d.add(2, 'arch', uc=[19, 27.5], v0=17, w=3.5, h=9, rim_mat='stone')
+    d.add(2, 'rect', uc=[19, 27.5], v0=6, w=2, h=4)
+    d.add(1, 'rect', uc=[6, 25], v0=9, w=2, h=4)
+    d.add(1, 'bifora', uc=15.7, v0=24, w=7, h=8, rim_mat='stone')
+    box(sc, oi + e, oj + e, 2 - 2 * e, jn - e, 34, mat='brick', top='terracotta', deco=d, seed=seed, quoins='stone', lit=0.74,
+        shade=0.4)
+    gable_roof(sc, oi + e - 0.03, oj + e - 0.03, 2 - 2 * e + 0.06, jn - e + 0.03, 34, 12, along='j', mat='terracotta',
+               overhang=0.0, seed=seed + 1, gable_mat='brick')
+    # the apse
+    cylinder(sc, oi + 1.0, oj + jn, 0.58, 0, 24, mat='brick', top_mat='terracotta', seed=seed + 2,
+             windows=lambda ang, v: np.where((v > 9) & (v < 18) & (np.abs(((ang / (2 * np.pi) * 10) % 1) - 0.5) < 0.12)
+                                             & (np.cos(ang - math.pi / 2) > 0.3), 1, 0),
+             bands=((4, 6, 'stone', 0), (12, 14, 'stone', 0), (21, 23, 'stone', 0)), lo=0.28, hi=0.9)
+    half_dome(sc, oi + 1.0, oj + jn, 0.58, 24, '+j', mat='terracotta', squash=0.85, lo=0.18, hi=0.95)
+    # the bell-cote on the gable's apex: a pierced brick slab, its bell, a little tiled cap
+    arcade_slab(sc, oi + 0.82, oj + jn - 0.14, 0.36, 0.12, 14, z0=43, along='i', bays=1, arch_w=3.4, arch_h=9, mat='brick',
+                seed=seed + 3, corner=False, cornice=True, plinth=False, lit=0.74, shade=0.4)
+    cylinder(sc, oi + 1.0, oj + jn - 0.08, 0.045, 48, 2.5, mat='bronze', top_mat='bronze', seed=seed + 4, rim=False)
+    dome(sc, oi + 1.0, oj + jn - 0.08, 0.045, 50.5, mat='bronze', squash=0.8, lo=0.3)
+    gable_roof(sc, oi + 0.8, oj + jn - 0.16, 0.4, 0.16, 57, 3, along='j', mat='terracotta', overhang=0.0, seed=seed + 5,
+               gable_mat='brick')
+    cross = lambda bank: pixels_sprite([' 1 ', '121', ' 1 ', ' 1 '], {'1': ('gilt', 2), '2': ('gilt', -1)}, bank)
+    sc.overlay(cross, oi + 1.0, oj + jn - 0.08, 59.5, (1, 3))
+    # the garden round the apse: a low wall on the edges
+    fence(sc, oi, oj + jn, 2, 3 - jn, 6, 'stone', sides=('+j', '-i', '+i'), seed=seed + 6, inset=0.05, t=0.09)
+    for (pi, pj) in ((0.28, 2.66), (1.72, 2.68), (0.3, 2.4)):
+        leafy(sc, oi + pi, oj + pj, 0.13, 3, 5, seed=seed + 7 + int(pi * 10), bot=0.0)
+
+
+def stepped_house(sc, oi, oj, seed=1241):
+    """2 x 3: a house stepping down a slope: the upper block at the back on its rough stone terrace, three
+    storeys of ochre under a tiled gable roof; the lower block in front, two storeys of rose render, its
+    flat roof the upper house's terrace; an outside stair along +i climbs to it, a stepped parapet beside."""
+    e, js, ist, sh = 0.06, 1.42, 1.54, 18
+    base = 18
+    bd = Deco().add(2, 'archdoor', uc=centres((js - e) * 16, 1), v0=0, w=6, h=11, fill='void', rim_mat='stone')
+    box(sc, oi + e, oj + e, 2 - 2 * e, js - e, base, mat='stone', top='stone', deco=bd, courses=3, seed=seed, lit=0.7, shade=0.36)
+    for k in range(3):
+        d = Deco()
+        d.add(1, 'shutter', uc=centres((2 - 2 * e) * 16, 3, 2), v0=5, w=3, h=7, shutter_mat='green')
+        d.add(2, 'shutter', uc=centres((js - e) * 16, 2, 2), v0=5, w=3, h=7, shutter_mat='green')
+        if k == 0:
+            d = Deco()
+            d.add(1, 'archdoor', uc=9, v0=0, w=6, h=13, fill='wood', rim_mat='stone')
+            d.add(1, 'shutter', uc=24, v0=5, w=3, h=7, shutter_mat='green')
+            d.add(2, 'shutter', uc=centres((js - e) * 16, 2, 2), v0=5, w=3, h=7, shutter_mat='green')
+        box(sc, oi + e, oj + e, 2 - 2 * e, js - e, sh, z0=base + k * sh, mat='ochre', top='ochre', deco=d, seed=seed + 1 + k,
+            lit=0.76, shade=0.4, plinth=(k == 0))
+    zA = base + 3 * sh
+    gable_roof(sc, oi + e - 0.03, oj + e - 0.03, 2 - 2 * e + 0.06, js - e + 0.06, zA, 10, along='i', mat='terracotta',
+               overhang=0.0, seed=seed + 5, gable_mat='ochre')
+    # the lower block
+    for k in range(2):
+        d = Deco()
+        if k == 0:
+            d.add(1, 'archdoor', uc=centres((ist - e) * 16, 1), v0=0, w=6, h=13, fill='wood', rim_mat='stone')
+            d.add(2, 'rect', uc=[6, 16], v0=9, w=2, h=4)
+        else:
+            d.add(1, 'shutter', uc=centres((ist - e) * 16, 2, 2), v0=5, w=3, h=7, shutter_mat='blue')
+            d.add(2, 'shutter', uc=centres((2 - e - js) * 16, 2, 3), v0=5, w=3, h=7, shutter_mat='blue')
+        box(sc, oi + e, oj + js, ist - e, 2 - e - js + 1, sh, z0=k * sh, mat='pink', top='stone', deco=d, seed=seed + 6 + k,
+            lit=0.76, shade=0.4, plinth=(k == 0), top_light=0.62, top_grain=0.04)
+    zB = 2 * sh
+    parapet(sc, oi + e, oj + js, ist - e, 3 - e - js, zB, 3, mat='pink', t=0.06, sides=('-i', '+j', '+i'), cap='marble',
+            seed=seed + 8)
+    for (pi, pj) in ((0.3, 2.6), (1.2, 2.7)):
+        cylinder(sc, oi + pi, oj + pj, 0.08, zB, 4, mat='terracotta', seed=seed + 9, rim=False)
+        leafy(sc, oi + pi, oj + pj, 0.13, zB + 6.5, 3.5, seed=seed + 10 + int(pi * 10))
+    # the stair along +i: nine steps up to the terrace, solid masonry under them, a stepped parapet
+    n_, top_ = 9, zB
+    j_hi = 3 - e
+    dj = (j_hi - (js + 0.12)) / n_
+    for k in range(n_):
+        hk = top_ * (k + 1) / n_
+        slab(sc, oi + ist, oj + j_hi - (k + 1) * dj, 2 - e - ist - 0.06, dj, hk, mat='stone', seed=seed + 11, lit=0.56,
+             shade=0.32, top_light=0.92, courses=0)
+        slab(sc, oi + 2 - e - 0.06, oj + j_hi - (k + 1) * dj, 0.06, dj, hk + 5, mat='pink', seed=seed + 12, lit=0.78, shade=0.4)
+    slab(sc, oi + ist, oj + js, 2 - e - ist, j_hi - n_ * dj - js, top_, mat='stone', seed=seed + 13, lit=0.56, shade=0.32,
+         top_light=0.92)
+    slab(sc, oi + 2 - e - 0.06, oj + js, 0.06, j_hi - n_ * dj - js, top_ + 5, mat='pink', seed=seed + 12, lit=0.78, shade=0.4)
+
+
+def fondaco(sc, oi, oj, seed=1251):
+    """2 x 3: a Venetian fondaco on its quay: two brick corner towers (marble quoins, merlons) at the ends of
+    the long face (+i); between them, set back behind the quay, an arcade of warehouse arches (bales and
+    sacks in the shade) and above it a loggia of small marble arches; a crane beam over the quay with its
+    rope, hook and bale; a lead roof over the hall."""
+    e, sh = 0.06, 18
+    t0, t1 = 0.62, 2.38          # the towers: j < t0 and j > t1
+    ib = 1.5                     # the arcade's front (the quay before it to the +i edge)
+    # the hall: two storeys of white plaster, the arcade and the loggia at its +i face
+    box(sc, oi + e, oj + t0, ib - 0.12 - e, t1 - t0, 2 * sh, mat='plaster', top='plaster', seed=seed, lit=0.5, shade=0.26,
+        deco=Deco().add(2, 'archdoor', uc=centres((t1 - t0) * 16, 4, 1), v0=0, w=6, h=12, fill='wood'))
+    arcade_slab(sc, oi + ib - 0.12, oj + t0, 0.12, t1 - t0, sh, along='j', bays=4, margin=1, arch_w=6, arch_h=14, mat='marble',
+                seed=seed + 1, corner=False, lit=0.84, shade=0.46,
+                deco=Deco().add(0, 'line', v=sh - 2, light=1, shadow=1))
+    arcade_slab(sc, oi + ib - 0.12, oj + t0, 0.12, t1 - t0, sh, z0=sh, along='j', bays=7, margin=1, arch_w=3.2, arch_h=11,
+                mat='marble', seed=seed + 2, corner=False, sill=5, lit=0.86, shade=0.46,
+                deco=Deco().add(0, 'paint', fn=lambda u, v: (np.mod(np.floor(u + 64), 2) == 0) & (v < 5) & (v > 1), add=-2))
+    hip_roof(sc, oi + e - 0.02, oj + t0 - 0.02, ib - e + 0.04, t1 - t0 + 0.04, 2 * sh, 9, mat='houselead', overhang=0.0,
+             seed=seed + 3)
+    # the towers
+    for (j0, j1) in ((e, t0), (t1, 3 - e)):
+        td = deco_of(bands(0, 3 * sh, every=sh, thick=2, start=sh - 2, mat='marble'))
+        for k in range(3):
+            td.add(2, 'bifora' if k else 'archdoor', uc=centres((j1 - j0) * 16, 1), v0=(k * sh + 5) if k else 0, w=6 if k else 6,
+                   h=8 if k else 12, rim_mat='marble', fill='void' if k else 'wood')
+            td.add(1, 'arch', uc=centres((2 - 2 * e) * 16, 2, 4), v0=k * sh + 5, w=3, h=8, rim_mat='marble')
+        box(sc, oi + e, oj + j0, 2 - 2 * e, j1 - j0, 3 * sh, mat='brick', top='stone', deco=td, seed=seed + 4, quoins='marble',
+            lit=0.74, shade=0.38)
+        parapet(sc, oi + e, oj + j0, 2 - 2 * e, j1 - j0, 3 * sh, 5, mat='marble', merlon=2, t=0.07, seed=seed + 5, lit=0.84,
+                shade=0.46)
+    # the quay: its paving, its kerb with mooring posts at the +i edge
+    box(sc, oi + ib, oj + t0, 2 - e - ib, t1 - t0, 1, mat='stone', top='stone', cornice=False, plinth=False, corner=False,
+        seed=seed + 6, top_light=0.6, top_grain=0.05)
+    box(sc, oi + 2 - e - 0.09, oj + t0, 0.09, t1 - t0, 5, mat='marble', top='marble', seed=seed + 7, corner=False, lit=0.84,
+        shade=0.46, deco=Deco().add(0, 'line', v=4, light=1, shadow=0))
+    for pj in (t0 + 0.3, t1 - 0.3):
+        cylinder(sc, oi + 1.86, oj + pj, 0.05, 5, 4, mat='wood', top_mat='wood', seed=seed + 8)
+    for q, (pi, pj) in enumerate(((1.62, 0.9), (1.66, 1.12), (1.62, 2.1), (1.7, 1.9))):
+        goods(sc, oi + pi, oj + pj, ('sack', 'crate', 'bolts', 'sack')[q], seed + 20 + q)
+    # the crane beam out of the loggia's top, its rope, the hook and a bale
+    slab(sc, oi + ib - 0.2, oj + 1.48, 0.62, 0.06, 2, z0=2 * sh - 1, seed=seed + 9, lit=0.6, shade=0.3)
+    slab(sc, oi + 1.68, oj + 1.495, 0.03, 0.03, 15, z0=2 * sh - 16, mat='dark', seed=seed + 10)
+    slab(sc, oi + 1.6, oj + 1.44, 0.18, 0.14, 5, z0=14, mat='cloth', seed=seed + 11, lit=0.7, shade=0.36,
+         deco=Deco().add(0, 'line', v=2.5, light=0, shadow=1))
+
+
+def bath_house(sc, oi, oj, seed=1261):
+    """2 x 2: a bath-house: a low whitewashed block with small round windows, a big dome and three small
+    ones on its flat roof, their shells pierced with glazed oculi, the furnace's brick chimney at the back,
+    a stone bench and water jars by the door."""
+    e, H = 0.06, 24
+    d = Deco()
+    d.add(1, 'archdoor', uc=19, v0=0, w=7, h=14, fill='wood', rim_mat='marble')
+    d.add(1, 'oculus', uc=[6, 30], v0=14, w=3)
+    d.add(2, 'oculus', uc=centres((2 - 2 * e) * 16, 3, 3), v0=14, w=3)
+    d.add(0, 'line', v=H - 3, light=1, shadow=1)
+    box(sc, oi + e, oj + e, 2 - 2 * e, 2 - 2 * e, H, mat='plaster', top='plaster', deco=d, seed=seed, lit=0.8, shade=0.42,
+        top_light=0.7)
+    parapet(sc, oi + e, oj + e, 2 - 2 * e, 2 - 2 * e, H, 2, mat='plaster', t=0.05, seed=seed + 1)
+    cylinder(sc, oi + 1.08, oj + 0.98, 0.5, H, 5, mat='plaster', top_mat='plaster', seed=seed + 2, lo=0.3, hi=0.95,
+             bands=((4, 5, 'light'),))
+    pr = dome(sc, oi + 1.08, oj + 0.98, 0.52, H + 5, mat='plaster', squash=1.15, lo=0.06, hi=0.95, grain_amt=0.02)
+    oculi(pr, oi + 1.08, oj + 0.98, H + 5, 0.52, 1.15, n=6, rings=(0.3, 0.62), size=0.09)
+    for q, (pi, pj, r) in enumerate(((0.42, 0.44, 0.28), (0.4, 1.56, 0.27), (1.6, 1.62, 0.28))):
+        cylinder(sc, oi + pi, oj + pj, r - 0.02, H, 3, mat='plaster', top_mat='plaster', seed=seed + 20 + q, lo=0.3, hi=0.95)
+        pr = dome(sc, oi + pi, oj + pj, r, H + 3, mat='plaster', squash=1.15, lo=0.06, hi=0.95, grain_amt=0.02)
+        oculi(pr, oi + pi, oj + pj, H + 3, r, 1.15, n=5, rings=(0.42,), size=0.12)
+    box(sc, oi + 1.62, oj + 0.18, 0.2, 0.2, 22, z0=H, mat='brick', top='dark', seed=seed + 3, lit=0.74, shade=0.38)
+    slab(sc, oi + 0.2, oj + 1.84, 0.42, 0.1, 3, mat='marble', seed=seed + 4, lit=0.84, shade=0.46)
+    for pi in (1.68, 1.82):
+        cylinder(sc, oi + pi, oj + 1.86, 0.06, 0, 6, mat='terracotta', top_mat='terracotta', seed=seed + 5, rim=False)
+
+
+def pigeon_house(sc, oi, oj, seed=1271):
+    """2 x 2: a tall narrow brick house: three storeys of brick with stone string courses and quoins, a
+    timber-framed top storey, a lead gable roof to +j, a pigeon loft on its ridge (rows of holes and
+    perches, a little tiled roof, pigeons); a stone lean-to beside it on -i."""
+    e, ia, sh = 0.06, 0.62, 18
+    ad = Deco().add(1, 'archdoor', uc=centres((ia - e) * 16, 1), v0=0, w=5, h=12, fill='wood')
+    box(sc, oi + e, oj + e, ia - e, 2 - 2 * e, 16, mat='stone', top='stone', deco=ad, seed=seed, courses=3, lit=0.72, shade=0.36)
+    shed_roof(sc, oi + e - 0.02, oj + e - 0.02, ia - e + 0.02, 2 - 2 * e + 0.04, 16, 6, toward='-i', mat='terracotta',
+              seed=seed + 1)
+    W, D = 2 - e - ia, 2 - 2 * e
+    for k in range(3):
+        d = deco_of([(0, 'band', dict(v0=sh - 2, v1=sh, mat='stone', mortar=False))])
+        if k == 0:
+            d.add(1, 'archdoor', uc=W * 8, v0=0, w=6, h=13, fill='wood', rim_mat='stone')
+            d.add(2, 'grille', uc=centres(D * 16, 2, 4), v0=6, w=3, h=5, grille_mat='dark')
+        else:
+            d.add(1, 'arch', uc=centres(W * 16, 2, 3), v0=5, w=3, h=8, rim_mat='stone')
+            d.add(2, 'arch', uc=centres(D * 16, 3, 3), v0=5, w=3, h=8, rim_mat='stone')
+        box(sc, oi + ia, oj + e, W, D, sh, z0=k * sh, mat='brick', top='brick', deco=d, seed=seed + 2 + k, quoins='stone',
+            lit=0.74, shade=0.38, plinth=(k == 0))
+    t = Deco()
+    t.add(0, 'paint', fn=timber_fn(sh, 6, seed + 9), mat='wood', light=lambda f: np.where(f == 1, 0.5, 0.26), steps=0)
+    t.add(1, 'shutter', uc=W * 8, v0=6, w=3, h=7, shutter_mat='red')
+    t.add(2, 'shutter', uc=centres(D * 16, 2, 4), v0=6, w=3, h=7, shutter_mat='red')
+    box(sc, oi + ia, oj + e, W, D, sh, z0=3 * sh, mat='plaster', top='plaster', deco=t, seed=seed + 6, lit=0.78, shade=0.4)
+    zr = 4 * sh
+    gable_roof(sc, oi + ia - 0.03, oj + e - 0.03, W + 0.06, D + 0.06, zr, 9, along='j', mat='houselead', overhang=0.0,
+               pattern='sheet', seed=seed + 7, gable_mat='plaster')
+    # the pigeon loft astride the ridge near the back
+    ci = ia + W / 2
+    holes = Deco()
+    for f in (1, 2):
+        holes.add(f, 'arch', uc=[1.8, 4.2, 6.6], v0=2, w=1.6, h=2.4, sill=False, rim=0)
+        holes.add(f, 'line', v=1.2, light=2, shadow=0)
+    box(sc, oi + ci - 0.25, oj + 0.36, 0.5, 0.5, 7, z0=zr + 4, mat='wood', top='wood', deco=holes, seed=seed + 8,
+        cornice=False, plinth=False, lit=0.7, shade=0.36)
+    hip_roof(sc, oi + ci - 0.28, oj + 0.33, 0.56, 0.56, zr + 11, 4, mat='terracotta', overhang=0.0, seed=seed + 10)
+    birds(sc, [(oi + ci, oj + 1.2, zr + 9), (oi + ci, oj + 1.55, zr + 7.5), (oi + ci + 0.1, oj + 0.9, zr + 15.5)])
+
+
 HOUSE_SPECS = {
     # 1 x 1
     'h11a': (1, 1, dict(storeys=2, wall='ochre', roof='hip', shutter='blue', doors=(1,), vine=(1, 0.75))),
@@ -3419,13 +4362,49 @@ def HOUSES():
         K('low12', 1, 2, lambda sc, oi, oj, p: low_wall(sc, oi, oj, 'j', seed=851), plate=('stone', 'foliage', 'grass')),
         K('yard22', 2, 2, lambda sc, oi, oj, p: walled_garden(sc, oi, oj), plate=('stone', 'foliage', 'grass')),
     ]
+    # the variety round: each its own design
+    out += [
+        K('h21g', 2, 1, lambda sc, oi, oj, p: tavern(sc, oi, oj)),
+        K('h12g', 1, 2, lambda sc, oi, oj, p: icon_shop(sc, oi, oj)),
+        K('h22e', 2, 2, lambda sc, oi, oj, p: bath_house(sc, oi, oj)),
+        K('h22f', 2, 2, lambda sc, oi, oj, p: pigeon_house(sc, oi, oj)),
+        K('h31d', 3, 1, lambda sc, oi, oj, p: stoa(sc, oi, oj, 'i')),
+        K('h13d', 1, 3, lambda sc, oi, oj, p: stoa(sc, oi, oj, 'j', seed=1131)),
+        K('h32c', 3, 2, lambda sc, oi, oj, p: gable_house(sc, oi, oj)),
+        K('h32d', 3, 2, lambda sc, oi, oj, p: tower_house(sc, oi, oj)),
+        K('h32e', 3, 2, lambda sc, oi, oj, p: court_house(sc, oi, oj)),
+        K('h23c', 2, 3, lambda sc, oi, oj, p: chapel_house(sc, oi, oj), plate=('stone', 'foliage', 'grass')),
+        K('h23d', 2, 3, lambda sc, oi, oj, p: stepped_house(sc, oi, oj)),
+        K('h23e', 2, 3, lambda sc, oi, oj, p: fondaco(sc, oi, oj)),
+        K('low11d', 1, 1, lambda sc, oi, oj, p: cart_shed(sc, oi, oj)),
+        K('low11e', 1, 1, lambda sc, oi, oj, p: woodpile_corner(sc, oi, oj)),
+        K('low11f', 1, 1, lambda sc, oi, oj, p: dovecote_yard(sc, oi, oj), plate=('stone', 'foliage', 'grass')),
+        K('low11g', 1, 1, lambda sc, oi, oj, p: oven_yard(sc, oi, oj)),
+        K('low21b', 2, 1, lambda sc, oi, oj, p: vegetable_plot(sc, oi, oj), plate=('stone', 'foliage', 'grass')),
+        K('low12b', 1, 2, lambda sc, oi, oj, p: vine_pergola(sc, oi, oj)),
+        K('yard22b', 2, 2, lambda sc, oi, oj, p: cloister(sc, oi, oj)),
+    ]
     order = ['h11a', 'h11b', 'h11c', 'h11d', 'h11e', 'h11f', 'h11g', 'h11h', 'h21a', 'h21b', 'h21c', 'h21d', 'h21e', 'h21f',
-             'h12a', 'h12b', 'h12c', 'h12d', 'h12e', 'h12f', 'h22a', 'h22b', 'h22c', 'h22d', 'h31a', 'h31b', 'h31c',
-             'h13a', 'h13b', 'h13c', 'h32a', 'h32b', 'h23a', 'h23b', 'warehouse', 'warehouseJ', 'low11a', 'low11b',
-             'low11c', 'low21', 'low12', 'yard22']
+             'h21g', 'h12a', 'h12b', 'h12c', 'h12d', 'h12e', 'h12f', 'h12g', 'h22a', 'h22b', 'h22c', 'h22d', 'h22e', 'h22f',
+             'h31a', 'h31b', 'h31c', 'h31d', 'h13a', 'h13b', 'h13c', 'h13d', 'h32a', 'h32b', 'h32c', 'h32d', 'h32e',
+             'h23a', 'h23b', 'h23c', 'h23d', 'h23e', 'warehouse', 'warehouseJ', 'low11a', 'low11b', 'low11c', 'low11d',
+             'low11e', 'low11f', 'low11g', 'low21', 'low21b', 'low12', 'low12b', 'yard22', 'yard22b']
     by = {k.name: k for k in out}
-    assert sorted(by) == sorted(order) and len(order) == 42
+    assert sorted(by) == sorted(order) and len(order) == 61
     return [by[n_] for n_ in order]
+
+
+NEW_KINDS = ('h32c', 'h32d', 'h32e', 'h23c', 'h23d', 'h23e', 'h22e', 'h22f', 'h21g', 'h12g', 'h31d', 'h13d', 'low11d', 'low11e',
+             'low11f', 'low11g', 'low21b', 'low12b', 'yard22b')   # the variety round's kinds (their own preview sheet)
+
+
+def catalogue_names():
+    """The kinds of the engine's catalogue (BUILDINGS in src/systems/world/buildings.ts), with their footprints."""
+    import re
+    src = (ROOT / 'src' / 'systems' / 'world' / 'buildings.ts').read_text(encoding='utf-8')
+    body = src[src.index('export const BUILDINGS = {'):]
+    body = body[:body.index('} as const')]
+    return {m.group(1): (int(m.group(2)), int(m.group(3))) for m in re.finditer(r'^\s+(\w+): [LH]\((\d+), (\d+),', body, re.M)}
 
 
 def CATALOGUE():
@@ -3601,24 +4580,42 @@ def man_sprite(key='pilgrim'):
     return im.crop((x, y, x + w, y + h)), (j['anchor'][0] - ox, j['anchor'][1] - oy)
 
 
-STREET = dict(       # a 4-tile street (j 11 to 14) along a plaza, its houses on both sides
-    size=(24, 17),
-    marble=lambda i, j: (i < 12 and j < 9) or (12 <= i < 16 and j < 3),
-    buildings=[('hagiaSophia', 0, 0), ('justinianColumn', 8, 1), ('milion', 8, 5), ('church', 13, 0),
-               ('curtainI', 15, 3), ('curtainI', 17, 3), ('tower', 19, 2), ('curtainJ', 20, 4), ('curtainJ', 20, 6),
-               ('h21a', 0, 10), ('h32a', 2, 9), ('h11d', 5, 10), ('h22b', 6, 9), ('h31b', 8, 10), ('h11c', 11, 10),
-               ('h12c', 12, 9), ('h21f', 13, 10), ('h11a', 15, 10), ('h11g', 16, 10), ('warehouse', 17, 9),
-               ('h13b', 22, 8), ('h11f', 23, 10),
-               ('h12a', 0, 15), ('h21c', 1, 15), ('h22d', 3, 15), ('low21', 5, 15), ('low11c', 7, 15), ('low12', 8, 15),
-               ('low11a', 9, 15), ('yard22', 10, 15), ('h11h', 12, 15), ('h11b', 13, 15), ('h21d', 14, 15),
-               ('h12f', 16, 15), ('h21e', 17, 15), ('h31a', 19, 15), ('h12b', 22, 15), ('h11e', 23, 15)],
-    figures=[('man', 6.6, 12.4), ('zampano', 8.4, 12.2), ('zampano', 11.2, 4.2)],
-)
+def street_layout(kinds):
+    """A patch of the city for the previews: the great landmarks on a marble plaza at the back, then every
+    house kind in rows along three cobbled streets (each row's fronts on its street, the kinds mixed in a
+    fixed order), figures in the streets for scale."""
+    N = 30
+    houses = sorted((k for k in kinds if not k.landmark and not k.join),
+                    key=lambda k: hashlib.md5(k.name.encode()).hexdigest())
+    buildings = [('hagiaSophia', 0, 0), ('justinianColumn', 7, 1), ('milion', 7, 4), ('hagiaEirene', 10, 0),
+                 ('church', 15, 1), ('church3', 18, 0), ('octagon', 22, 0), ('quadrigaGate', 26, 1)]
+    j = 8
+    left = list(houses)
+    figures = []
+    while left:
+        row, x = [], 0
+        for k in list(left):
+            if x + k.a <= N:
+                row.append(k)
+                left.remove(k)
+                x += k.a
+        bmax = max(k.b for k in row)
+        jf = j + bmax
+        x = 0
+        for k in row:
+            buildings.append((k.name, x, jf - k.b))
+            x += k.a
+        figures += [('man' if not figures else 'zampano', 4.6 + 9 * (len(figures) % 3), jf + 1.2),
+                    ('zampano', 9.4 + 11 * (len(figures) % 2), jf + 0.9)]
+        j = jf + 2
+    return dict(size=(N, j), marble=lambda i, jj: (i < 10 and jj < 7) or (i >= 10 and jj < 3),
+                buildings=buildings, figures=figures + [('zampano', 8.4, 6.6)])
 
 
 def street(frames, kinds, bank):
     """A patch of the city as the engine draws it: the floor, then every building cut into 16 px
     columns and every figure, sorted by depth (BUILDING_BACKOFF as src/systems/world/buildings.ts)."""
+    STREET = street_layout(kinds)
     N, M = STREET['size']
     by = {k.name: k for k in kinds}
     top = 232
@@ -3677,6 +4674,9 @@ def previews(frames, kinds, out_dir):
         p = out / f'landmarks_{bank}_x3.png'
         contact_sheet(frames[bank], [k for k in kinds if k.landmark], 3, max_w=2400).save(p)
         written.append(p)
+        p = out / f'new_kinds_{bank}_x3.png'
+        contact_sheet(frames[bank], [k for k in kinds if k.name in NEW_KINDS], 3, max_w=2400).save(p)
+        written.append(p)
         st = street(frames[bank], kinds, bank)
         for s in (1, 3):
             p = out / f'street_{bank}_x{s}.png'
@@ -3698,6 +4698,16 @@ def main(argv=None):
         print('ramp colours outside the banks (snapped):', bad)
     kinds = CATALOGUE()
     frames, problems, facts, warnings = build(kinds)
+    # the frame names are the engine catalogue's kinds, with the same footprints
+    cat = catalogue_names()
+    mine = {k.name: (k.a, k.b) for k in kinds}
+    for n_ in sorted(set(cat) ^ set(mine)):
+        problems.append(f'{n_}: {"in BUILDINGS but not drawn" if n_ in cat else "drawn but not in BUILDINGS"}')
+    for n_ in sorted(set(cat) & set(mine)):
+        if cat[n_] != mine[n_]:
+            problems.append(f'{n_}: footprint {mine[n_]} but BUILDINGS says {cat[n_]}')
+    print(f'names = BUILDINGS (src/systems/world/buildings.ts): {"yes" if set(cat) == set(mine) else "NO"}, '
+          f'{len(cat)} kinds')
     rects, W, H, imgs = atlases(frames)
     order = [k.name for k in kinds]
     by = {k.name: k for k in kinds}
