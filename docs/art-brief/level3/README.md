@@ -27,7 +27,20 @@ tear / mask / halo props and their HUD icons belong to other briefs).
      front corner, on the frame's bottom row. The footprint's diamond is the ground under it: the
      walls rise from its two lower edges and **nothing is drawn below them** (that ground is the
      stage's). `height` = `wall + roof`, the building's highest point above the diamond, reaches the
-     frame's top. Ships and boats stand on water: their waterline sits on the two lower edges.
+     frame's top. The diamond is at **2:1**: each lower edge rises 1 px for 2 px across (26.57
+     degrees; true isometric's 30 degrees rises 0.58 and misses the tiles, 3.7 px at a 3 x 3's
+     corners). A door step, steps, a plinth, an outside stair, a porch stand **inside** the diamond:
+     what stands out below its lower edges is cut, and a plinth wider than the footprint makes the
+     building come in too small (its corners are read on it).
+   - **Kinds that are not a box** (the catalogue's `shape`, or `onWater`; each page draws its own
+     guide): a **ship or boat** (`onWater`) is the hull alone, its stern and bow reaching the
+     frame's two sides (the spur included), its long axis as the footprint's (`...I` along i,
+     `...J` along j), its keel on the two lower edges: no sea, ripples or reflection under it (the
+     stage draws the water). A **pole** (`shape: "pole"`, the banners) has its foot on the
+     footprint's centre and rises `height` px to the frame's top band; a base under it, if any, is
+     narrower than 3/4 of the tile, and there is no ground plate. A **round tent** (`shape:
+     "round"`) stands on the circle inscribed in its footprint, its wall as wide as that circle;
+     its ropes and pegs stay inside the diamond.
    - A **floor frame** and a **terrain cell** are 32 x 16, anchored at (16, 0), the tile's top corner.
    - Everything else has the frame and the anchor its page shows (the anchor is where it touches
      the ground).
@@ -36,7 +49,9 @@ tear / mask / halo props and their HUD icons belong to other briefs).
    map turned 28 degrees along the island) WNW and SSW. Each building's page names its two faces.
 3. **Inks.** Outlines in the three inks `#0a5a5b`, `#063f43`, `#211b2b`; never black.
 4. **1-bit alpha.** A pixel is opaque or transparent: no soft edges, no drop shadows on the ground,
-   no glow. The one exception is `terrainBackdrop`, opaque all over.
+   no glow. Openings the eye sees through (a belfry's arches, a gate's arch, the gap between a sail
+   and its mast) are **transparent**, not white or grey. The one exception is `terrainBackdrop`,
+   opaque all over.
 5. **The time is 1201-1202.** Brick, timber and curved tiles; little marble outside San Marco; the
    Doge's palace is Ziani's, not the Gothic one; San Marco's domes are low and brick. Every key's
    `avoid` lists what came later (the bronze horses arrive after 1204, the clock tower in 1499, the
@@ -95,37 +110,68 @@ tear / mask / halo props and their HUD icons belong to other briefs).
   3. **later** (253): the other phases of the floors (they only vary the pattern), the masonry and
      verge edges, the four accents, and the six `...Dressed` ships (for level 4.1).
 
-What the importer forgives: a JPEG, WebP, GIF, BMP or TIFF (converted); a flat background (cleared,
-above); another size (a big square canvas, soft edges, a gradient) is cropped to the drawing and
-scaled to the frame: a building so that its footprint's corners land on the frame's diamond (one
-on posts or a pole, whose lowest pixels show no diamond, by its width); a zone
-frame into the box its current drawing fills; a floor, terrain cell or the backdrop in the middle of
-its frame; anything else with its base on its anchor's row (only a canvas exactly k times the frame
-keeps the drawing where it was drawn on it, but for a building whose diamond is not the frame's
-width there: a 1024 square for a 128 x 128 frame, filled at will); its alpha cut at 50 %, its colours reduced to 64; an
-anchor more than 1 px off is moved onto the anchor; what spills a little above the frame or below
-the footprint's edges is clipped. A x4 drawing exactly 4 times its frame is taken as it is (reduced
-by area); a building that, once scaled, is lower than its frame stands on its anchor with empty rows
-over it. Each fix is reported, with its size, and each frame's palette (its colours, the share near
-the brief's ramps and inks, any black). It holds, without importing it, a building drawn too tall
-for its footprint (more than 3 % of it would be cut above its frame): IMPORT.md's "Redraw: too
-tall" gives the height to aim for; and a building whose footprint is not its key's:
-IMPORT.md's "Redraw: wrong footprint" gives the footprint to draw, its diamond's corners at 1:1 and
-at x4. That is, in this order (each hides the next: nothing is read from corners that are not the
-footprint's): no wall rising from a side corner of the diamond found on its lowest pixels (a ground
-plate or a shadow drawn under it: half its walls' height at least within 3 px of the corner); its
-diamond drawn off 2:1 (an edge of two tiles or more rising more than 0.06 off 0.5, as true
-isometric's 30 degrees does, 0.58, or a side corner more than 4 px off 2:1 at 1:1); a corner of its
-footprint more than 4 px off the frame's diamond at 1:1 (one on posts, fitted by its width: its
-front corner off the anchor), or more than 5 % of it cut at the frame's sides or under the
-footprint's lower edges. A building on another footprint and too tall gets both reasons. Less than
-that (a corner a pixel or two off, edges rising 0.53, a sliver cut) is taken, with a warning in the
-fixes. It refuses only: a file that is not an image (a PSD or an SVG:
-export it as PNG), a name that is not a key (with the nearest keys it could be), a key of another
-brief (`target: "other"`), a key delivered twice (the first file is used), a drawing with nothing
-opaque, a drawing on a busy ground, and an exit threshold that would close the passage his feet
-walk through (the game's rule for every threshold, `tests/landmarkArt.test.ts`). It never repaints:
-the pixels are the artist's.
+### A prompt to start from
+
+Paste it to the image model with the key's numbers (its page and `catalogue.json` give them), then
+its `depicts` and `avoid`:
+
+```text
+Pixel art at 1:1, enlarged 4x (each art pixel a 4 x 4 block), on a transparent background (PNG with alpha), canvas exactly {size_x4} px.
+Isometric at 2:1 (every ground edge rises 1 px for 2 px across: 26.57 degrees, NOT 30-degree isometric).
+One {kind} on a {a} x {b} tile diamond as wide as the canvas, its lower corner on the canvas's bottom row at the page's x4 anchor.
+Walls rise straight up from the diamond's corners; nothing below its two lower edges: no ground, no shadow, no plinth, steps or stair outside it.
+Light from the left: the lower-left face lit, the lower-right face shaded. Outlines in #0a5a5b, #063f43, #211b2b, never black; no soft edges, no glow.
+Openings seen through (arches, windows, gaps in the rigging) transparent. Colours: the page's VIBRANT ramps. The time is 1201-1202.
+```
+
+For a ship, replace the third and fourth lines with: *the hull alone, stern to bow across the
+canvas's width, its keel on the diamond's two lower edges, no sea*; for a banner: *a pole whose
+foot is at the diamond's centre, no ground plate*; for a round tent: *a round tent on the circle
+inscribed in the diamond*.
+
+### What the importer does with a delivery
+
+It **forgives** (and reports each fix, with its size, and each frame's palette: its colours, the
+share near the brief's ramps and inks, any black):
+
+- a JPEG, WebP, GIF, BMP or TIFF (converted);
+- a flat background, white or a painted grey checkerboard (cleared from the border inwards; where
+  the drawing encloses it, a checkerboard is cleared too, but a white one is kept, as it cannot be
+  told from a white drawn on purpose, with a warning: deliver openings transparent);
+- another size (a big square canvas, soft edges, a gradient): cropped to the drawing and scaled to
+  the frame by its kind's shape: a box so that its footprint's corners land on the frame's diamond
+  (an awning or a ciborium, open below, by its posts' feet; a step or an outside stair standing out
+  of a wall is passed over); a hull across the frame, set down on the lower edges; a pole by its
+  height, its foot on the footprint's centre; a round tent by its wall. A zone frame goes into the
+  box its current drawing fills; a floor, terrain cell or the backdrop in the middle of its frame;
+  anything else with its base on its anchor's row. A canvas exactly 4 (or k) times the frame is
+  taken as drawn (reduced by area) when the drawing fills its frame there; a 1024 square for a
+  128 x 128 frame, the drawing small in it, is fitted like any other size;
+- an anchor more than 1 px off (moved onto it); a little cut above the frame or below the
+  footprint's lower edges (clipped); alpha cut at 50 %, colours reduced to 64; a building lower
+  than its frame stands on its anchor with empty rows over it;
+- a drawing an image model's precision off: corners up to 4 px off the diamond at 1:1, a 2 x 2
+  drawn at 30 degrees (2.5 px off: in, with a warning naming 30 degrees), a building 5 to 15 %
+  short of its height (a warning).
+
+It **holds** a building for a redraw, without importing it, and IMPORT.md says what to draw (each
+reason hides the next: nothing is read from corners that are not the footprint's):
+
+| held | why | what IMPORT.md asks |
+|---|---|---|
+| **wrong footprint**: a ground plate or a shadow | no wall rises from a side corner of the diamond found on its lowest pixels (half its walls' height within 3 px of the corner) | the footprint's diamond at 1:1 and x4, nothing below its lower edges |
+| **wrong footprint**: another angle | both side corners off 2:1 the same way by 3 px or more on average at 1:1 (a 3 x 3 or bigger at 30 degrees; true isometric is named) | the diamond at 2:1, 26.57 degrees |
+| **wrong footprint**: another footprint | a corner more than 4 px off the frame's diamond at 1:1, whatever the edge's length (fitted by its width: its front corner more than 4 px off the anchor), or more than 5 % of it cut at the sides or under the lower edges; the footprint as drawn is named | the footprint to draw |
+| **wrong footprint**: a ship | drawn on water (a sea or a patch of water under the hull) or turned (its long axis along the other one: its mirror kind is named, deliver it under that name) | the hull alone, stern to bow across the frame |
+| **wrong footprint**: a pole, a round tent | on a ground plate (a pole's base 3/4 of the tile or wider; a tent's lowest pixels a diamond's straight edges) | the pole's foot, the tent's circle |
+| **too tall** | more than 3 % would be cut above the frame (also given with a wrong footprint) | the height to aim for, at 1:1 and x4 |
+| **too low** | a box more than 15 % short of its kind's height over its footprint's middle: drawn on a bigger footprint (a 4 x 4 house for a 2 x 2 comes in at half its height) or on a plinth wider than its footprint | the frame to fill, everything it stands on inside the diamond |
+
+It **refuses** only: a file that is not an image (a PSD or an SVG: export it as PNG), a name that is
+not a key (with the nearest keys it could be), a key of another brief (`target: "other"`), a key
+delivered twice (the first file is used), a drawing with nothing opaque, a drawing on a busy
+ground, and an exit threshold that would close the passage his feet walk through (the game's rule
+for every threshold, `tests/landmarkArt.test.ts`). It never repaints: the pixels are the artist's.
 
 New floor frames (a name the atlas did not have) are used once a floor design names them: after
 importing any, the importer makes level 3's floor designs again (`scripts/venice/plan.py`, then

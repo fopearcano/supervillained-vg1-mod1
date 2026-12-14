@@ -7,7 +7,9 @@ Writes <brief>/pages/ again (its old PNGs removed):
   band, the terrain backdrop): the frame at x4, the size to deliver, on a checkerboard (keep it
   transparent), with its guides: the anchor (red cross); for a building the footprint's diamond, its
   lit (+j) and shaded (+i) lower edges named with their compass side, the walls' prism up to the
-  wall top with a tick a storey (18 px), the roof's room above to the frame's top; for an exit
+  wall top with a tick a storey (18 px), the roof's room above to the frame's top (a pole: the pole
+  from the footprint's centre; a round tent: the circle inscribed in the footprint; the catalogue's
+  `shape`), and a line of the rules for its kind (a box, a hull, a pole, a round tent); for an exit
   threshold its posts and the passage the feet need; for a ground tile its diamond; for a prop the
   tile it stands on. Beside it the scale strip at the same x4 (Zampano 30 px, a man 93 px, a storey
   18 px), a close-up of a small frame, and below the numbers, the certainty, what it depicts and
@@ -23,6 +25,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import textwrap
 from pathlib import Path
 
@@ -98,9 +101,9 @@ def dashed(d, p, q, fill, dash=6, width=1):
         d.line([(x0 + (x1 - x0) * a, y0 + (y1 - y0) * a), (x0 + (x1 - x0) * b, y0 + (y1 - y0) * b)], fill=fill, width=width)
 
 
-def cross(d, x, y, size=12):
-    d.line([x - size, y, x + size, y], fill=RED, width=3)
-    d.line([x, y - size, x, y + size], fill=RED, width=3)
+def cross(d, x, y, size=12, fill=RED):
+    d.line([x - size, y, x + size, y], fill=fill, width=3)
+    d.line([x, y - size, x, y + size], fill=fill, width=3)
 
 
 def scale_strip(d, x0, floor_y):
@@ -177,7 +180,9 @@ def notes(e):
 
 
 def building_guides(d, e, P, k):
-    """The footprint, its lit and shaded lower edges, the walls' prism and a tick a storey (k: the view's scale)."""
+    """The footprint, its lit and shaded lower edges, then by the kind's shape (the importer's
+    `shape`): the walls' prism and a tick a storey; a pole from the footprint's centre to the frame's
+    top band; a round tent's wall on the circle inscribed in the footprint (k: the view's scale)."""
     w, h = e["size"]
     a, b = e["footprint"]
     base = h - 8 * (a + b)
@@ -186,6 +191,19 @@ def building_guides(d, e, P, k):
     d.line([P(*bottom), P(*left)], fill=LIT, width=5)
     d.line([P(*right), P(*bottom)], fill=SHADED, width=5)
     wall = e["wall"]
+    cx, cy = w / 2, h - 4 * (a + b)  # the footprint's centre
+    if e.get("shape") == "pole":
+        d.line([P(cx, cy), P(cx, cy - e["height"])], fill=VIOLET, width=3)
+        cross(d, *P(cx, cy), min(2 * k, 10), VIOLET)
+        return
+    if e.get("shape") == "round":
+        rx, ry = 16 * math.sqrt(2) * min(a, b) / 2, 8 * math.sqrt(2) * min(a, b) / 2
+        for y, colour in ((cy, VIOLET), (cy - wall, GREEN)):
+            d.ellipse([P(cx - rx, y - ry), P(cx + rx, y + ry)], outline=colour, width=2)
+        for x in (cx - rx, cx + rx):
+            d.line([P(x, cy), P(x, cy - wall)], fill=GREY, width=2)
+        cross(d, *P(cx, cy + ry), min(2 * k, 10), VIOLET)
+        return
     for x, y in (left, bottom, right):
         d.line([P(x, y), P(x, y - wall)], fill=GREY, width=2)
     d.line([P(left[0], left[1] - wall), P(bottom[0], bottom[1] - wall), P(right[0], right[1] - wall)], fill=GREEN, width=2)
@@ -208,8 +226,11 @@ def building_labels(d, e, P, ox, oy, W):
     label = shaded + " (brown) ->"
     d.text((max(ox, ox + W - d.textlength(label, font=F)), floor + 24), label, font=F, fill=SHADED)
     wall = e["wall"]
+    if e.get("shape") == "pole":  # no walls: the pole's guide says it all
+        d.text((ox, oy - 18), f"the pole's top: {e['height']} px over its foot", font=FS, fill=VIOLET)
+        return
     for n in range(1, 40):
-        if 18 * n > wall:
+        if 18 * n > wall or e.get("shape") == "round":
             break
         x, y = P(16 * a, h - 18 * n)
         d.text((x + 10, y - 8), f"{n}", font=FS, fill=INK)
@@ -264,8 +285,16 @@ def legend(e):
         a, b = e["footprint"]
         numbers = f"footprint {a} tiles along i x {b} along j; height above the diamond {e['wall']} (walls) + {e['roof']} (roof) = {e['height']} px; w = 16(a+b), h = 8(a+b) + height, anchor (16a, h)."
         if e.get("onWater"):
-            return numbers, "ON WATER: the waterline sits on the two lower edges (the water is the stage's, not the drawing's); green: the hull's top; amber / brown: the lit / shaded sides."
-        return numbers, "blue: the footprint (the ground under it); amber: the lit +j lower edge; brown: the shaded +i lower edge; green: the wall top, a tick a storey; nothing below the two lower edges."
+            return (numbers, "ON WATER: the waterline sits on the two lower edges (the water is the stage's, not the drawing's); green: the hull's top; amber / brown: the lit / shaded sides.",
+                    "THE HULL ALONE: stern to bow across the frame's width (the spur included); no sea, ripples or reflection; gaps in the rigging transparent.")
+        if e.get("shape") == "pole":
+            return (numbers, "blue: the footprint; violet: the pole, its foot on the footprint's centre (the violet cross), its top at the frame's top band.",
+                    "A POLE: the flag within the frame; a base, if any, under 3/4 of the tile's width; no ground plate, no shadow (the red cross is the tile's front corner).")
+        if e.get("shape") == "round":
+            return (numbers, "blue: the footprint; violet: the circle inscribed in it, where the tent's wall stands (its front point the violet cross); green: the wall's top.",
+                    "A ROUND TENT: its wall as wide as that circle; ropes and pegs inside the diamond; no ground plate, no shadow.")
+        return (numbers, "blue: the footprint (the ground under it); amber: the lit +j lower edge; brown: the shaded +i lower edge; green: the wall top, a tick a storey; nothing below the two lower edges.",
+                "A door step, steps, a plinth, an outside stair: inside the diamond, not below its edges. Openings (arches, windows seen through): transparent, not white.")
     if group == "landmark":
         return ("A non-solid threshold in two pieces: the back piece is drawn behind him, the front piece over him.",
                 "violet: the posts; amber: the passage his feet walk through (under 45% opaque, both pieces together); red: the feet's box, EMPTY in the front piece.")
@@ -288,7 +317,7 @@ def page(e, palette, path):
     ax, ay = e["anchor"]
     W, H = w * S, h * S
     zoom = next((z for z in (12, 8) if w * z <= 576 and h * z <= 576), 0) if w <= 40 or e["group"] == "landmark" else 0
-    M, T = 40, 144
+    M, T = 40, 162 if e["group"] == "building" else 144  # a building's page has a third line of rules
     body_h = max(H, STRIP_H, h * zoom + 40)
     text_w = 1240 - 2 * M
     chars = 150
@@ -323,9 +352,11 @@ def page(e, palette, path):
     ground = "every pixel opaque (it fills its square)" if e["key"] == "terrainBackdrop" else "transparent around the drawing, 1-bit alpha"
     d.text((ox, 38), f"DELIVER {e['file']}: {W} x {H} px (x4), {ground}.", font=F, fill=INK)
     d.text((ox, 58), f"The frame at 1:1: {w} x {h} px, anchor ({ax}, {ay}): ({ax * S}, {ay * S}) at x4, the red cross.", font=F, fill=INK)
-    numbers, colours = legend(e)
+    numbers, colours, *rule = legend(e)
     d.text((ox, 78), numbers, font=F, fill=INK)
     d.text((ox, 98), colours, font=FS, fill=GREY)
+    if rule:
+        d.text((ox, 116), rule[0], font=FS, fill=VIOLET)
     y = T + body_h + (50 if group == "building" else 30)
     for line in lines:
         d.text((ox, y), line, font=F, fill=INK)

@@ -5219,7 +5219,7 @@ all five were real (the third and the fourth with more to them than reported, be
   (`edge_slope`, a least-squares line over the outer 80 % of each edge); an edge of two tiles or more
   rising more than `SLOPE_OFF` (0.06) off 0.5, or a side corner more than 4 px off 2:1 at 1:1, is
   held for its angle, a reason of its own ("Draw the diamond at 2:1"), with no height or footprint
-  read from it. These checks now come before "too tall", and a drawing both on another footprint
+  read from it (too strict: replaced in the next section by corners judged by their distance). These checks now come before "too tall", and a drawing both on another footprint
   and too tall gets both reasons ("It is also too tall").
 - **A shadow or a ground plate** under a building had its corners taken for the walls': a wall must
   now rise from each side corner (half the walls' height, `WALL_RISE`, within `CORNER_IN` 3 px, and
@@ -5234,7 +5234,10 @@ all five were real (the third and the fourth with more to them than reported, be
   tall, the booth's posts, the shed's posts, the gate on its 1024 square). On the verifier's five
   deliveries: every drawing on another footprint, off 2:1 or on a shadow or a plate (`smWallE`, San
   Zaccaria, the apse, San Geminiano, San Nicolo among them) is held with its own reason; the right
-  ones come in, with a warning where an edge rises 0.53 to 0.55 or a corner is 1 to 4 px off.
+  ones come in, with a warning where an edge rises 0.53 to 0.55 or a corner is 1 to 4 px off. (That
+  held for those five deliveries only. The third verifier, next section, found right drawings held
+  by the slope rule, ships, banners and a round tent held or misplaced as boxes, and a galley on
+  water held with a box's reason.)
 - **Labels where they can be read.** The labels test counted a label as shown wherever its own
   block was drawn last, but the camera stops at `World.walkableBounds(4)` grown by
   `CAMERA.BOUNDS_MARGIN`, and the HUD's band covers the view's top 70 px upright
@@ -5264,3 +5267,75 @@ screens:environments` and `npm run screens -- world`: the two new placed capture
 banks); every other change was the water's or the characters' animation caught at another frame
 (the city's blocks among the unchanged) and was put back. `npm run lock -- check`, alone: the locks
 hold, identical to the baselines (no capture shows the apse), so nothing was recorded.
+
+## Level 3's importer after its third verifier: kinds that are not a box, corners by their distance (2026-12-14)
+
+A verifier made 43 realistic deliveries (an image model's habits: soft edges, JPEG, white and
+checkerboard canvases, wobbly corners, 30 degrees, shadows, plates, ships, banners, tents, belfries)
+and a sweep of sloppy drawings, and found eight problems. Each was checked against
+`scripts/art/import_brief.py` and its self-test: all eight were real. What changed (the thresholds
+are named constants at the top of the importer, each with why):
+
+- **Kinds that are not a box** (major). The catalogue says how a kind stands: `shape: "pole"` (the
+  three banners), `shape: "round"` (`vPavilionA`), and a kind `onWater` is a hull. A hull is fitted
+  across the frame (stern to bow) and set down onto the footprint's lower edges; it is held when
+  drawn on water (`WATER_SHARE` of its lowest `WATER_DEPTH` px water-coloured: "drawn on water: the
+  hull alone, nothing of the sea") or turned (its lowest point on the wrong side, `TURNED`: its
+  mirror kind named, `vGalleyI` for a `vGalleyJ`), never told about posts. A pole is fitted by its
+  height, its foot (its base's centre) on the footprint's centre; held on a base wider than
+  `POLE_BASE` of the tile. A round tent is fitted by its wall on the inscribed circle; held on a
+  plate. A door step or an outside stair standing out of a wall no longer bends the lower edges:
+  columns lower than an edge are passed over (`PROTRUDE`), each edge is measured with a line of its
+  own, and a corner a stair hides is put by the other edge and where the wall ends.
+- **Too strict** (major). `SLOPE_OFF` and the "lopsided" reason (which blamed a shadow or a plate)
+  are gone: a corner is judged by its distance from the diamond at 1:1, 4 px whatever the edge's
+  length (`FOOTPRINT_OFF`); a shadow or a plate is named only when no wall rises from a corner
+  (`WALL_RISE`). Another angle is held only when both side corners miss 2:1 the same way by
+  `ANGLE_PX` (3 px) on average: a 3 x 3 or larger at 30 degrees; true isometric is named only when
+  both edges rise like it (`ISO_BAND`).
+- **The exact path's trap** (major): a canvas exactly k times the frame is taken at xk only when the
+  drawing fills its frame there (`CANVAS_OFF`, `EXACT_WIDTH`, by the kind's shape); a ciborium
+  drawn small on a 1024 x 1536 canvas (its frame x16) is fitted by its posts' feet.
+- **The canvas inside a drawing** (major): where a drawing encloses a checkerboard (a belfry's
+  arches, the gap under a sail) the region is cleared when it follows the board's squares
+  (`CHECKER_FIT`); a white one is kept and reported (`ENCLOSED_MIN`), as it cannot be told from a
+  white drawn on purpose. The brief asks openings transparent.
+- **Too low** (major): a box more than `TOO_LOW` (15 %) short of its kind's height over its
+  footprint's middle is held ("Redraw: too low", a new column and section of IMPORT.md: a 4 x 4
+  house for a 2 x 2, a 3 x 3 tower for the campanile); from `LOW_NOTE` (5 %) a warning.
+- **The by-width fit** (minor) reads what lower edges it shows: an angle held, a scale its edges
+  disagree with by `WIDTH_SCALE_OFF` (5 %) reported; posts' feet are tried before it.
+- **The brief** (minor): rule 1 says 2:1 is 26.57 degrees, not 30, and that steps, a plinth or an
+  outside stair stand inside the diamond; the kinds that are not a box are described; rule 4 asks
+  openings transparent; a six-line prompt to paste; what the importer forgives, holds (a table: why,
+  and what IMPORT.md asks) and refuses. Each building's page has a third line of rules for its kind,
+  and the poles' and the round tent's pages draw their own guide (`brief_pages.py`: the 72 building
+  pages redrawn, the others unchanged). The section above overstated (corrected there).
+- **The galley on water** (minor): held as above, not with a box's reason.
+
+Where the importer departs from the verifier's expectations, on purpose:
+
+- **A 2 x 2 drawn at 30 degrees comes in** (W01, expected held), with a warning naming 30 degrees:
+  its corners are 2.5 px off 2:1 at 1:1, as near as a sloppy 2:1 drawing that comes in; holding it
+  would hold those. A 3 x 3 or larger at 30 degrees is held (3.7 px and more).
+- **Corners 4 to 5 px off are held** (G03, G13, G20, expected in): the 4 px rule the verifier asked
+  for. On the verifier's own truths at 1:1, G03's right corner is 5.0 px off a 2:1 diamond, G13's two
+  4.0 and 4.1 (both tilted the same way, 4.4 and 4.2); in the sweep, 2:1 drawings with corners
+  wobbling 1 or 2 px all come in (64 of 64), 3 px: 17 of 32.
+- **A round hull fills the frame's width** (G12, G23): the brief's convention (stern and bow reach
+  the frame's sides), so a round ship drawn inscribed in its footprint comes in 20 to 25 % bigger
+  than the verifier's truth.
+- **A round tent for a square kind is held** (G16, `vPavilionB`, a box): its corners are not found.
+
+On the 43 cases: every one expected held is held with its reason but W01 (above), W06 and W15
+(faint shadows on transparency and on a checkerboard: in, nothing of the shadow left in the frame);
+every one expected in comes in but G03, G13, G20 and G16 (above), with an IoU against the truth of
+0.54 to 0.99 (the round hulls 0.54 and 0.59 by the convention above, the poles 0.77 and 0.78, as
+thin as they are, the galleys 0.81 and 0.88, the rest 0.84 and more). `--self-test` makes the verifier's realistic cases itself (no committed PNG): a
+galley on a checkerboard with the gap under its sail, the same galley under its mirror's name, a
+transport on water, banners on a base, on none, exactly x4 and on a plate, a round tent and one on a
+plate, belfry openings on a checkerboard and on white, an outside stair, a door step on a JPEG, a
+ciborium small on a canvas x16 of its frame, a 3 x 3 tower for the campanile, a 3 x 3 at 30 degrees,
+a house stretched too tall; the game's loader takes every frame it imports. `tests/artBrief.test.ts`
+checks the catalogue's shapes. src/ is unchanged.
+

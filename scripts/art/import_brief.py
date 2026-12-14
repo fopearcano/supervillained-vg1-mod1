@@ -14,24 +14,36 @@ where the catalogue's `target` says, identically into both art banks (README.md 
    the nearest keys; a key of another brief is refused. JPEG, WebP, GIF, BMP, TIFF are converted.
 2. Background: a drawing with no transparent ground (no pixel under 50 % alpha, or its border 90 %
    opaque) has it cleared from the border inwards when the border is mostly one flat colour or the
-   two greys of a checkerboard (within 24 a channel), reported; any other ground is refused.
+   two greys of a checkerboard (within 24 a channel), reported; any other ground is refused. Where
+   the drawing encloses the canvas (a belfry's arches, the gap between a sail and its mast) a
+   checkerboard is cleared too when the region follows the board's squares (CHECKER_FIT); a flat
+   colour cannot be told from a white drawn on purpose, so it is kept and reported (ENCLOSED_MIN).
 3. Crop to the drawing (alpha 50 % and up).
 4. Scale: a canvas exactly k times the frame (x4 asked) is reduced by area k:1, the rule of
-   src/core/util/resample.ts (`areaDownscale`, ported exactly), its placement kept. Any other size:
-   a building is scaled so its footprint's corners (left, bottom, right, found on its lowest
-   opaque pixels, its lower edges followed at their own slope) land on the frame's diamond, its
-   bottom corner on the anchor; when they are not found (posts, a pole), by its width. It is held
-   for a redraw, "too tall", when more than 3 % of it would be cut above the frame, and "wrong
-   footprint" when no wall rises from a side corner (a ground plate or a shadow under it: WALL_RISE),
-   its diamond is off 2:1 (SLOPE_OFF), a corner lies more than 4 px off the diamond (fitted by its
-   width: its front corner off the anchor) or more than 5 % of it would be cut at the sides, below or
-   under the footprint's lower edges (FOOTPRINT_OFF, FOOTPRINT_CUT; less is a warning); both
-   reasons when it is both. A canvas k times a building's frame whose diamond is not the frame's
-   width at 1:k is a big canvas filled at will: fitted too (CANVAS_OFF). Anything else is the drawing
-   alone fitted where the frame wants it: a zone frame into its current drawing's box, a floor,
-   terrain cell or the backdrop in the middle, the rest with its base on the anchor's row.
-5. Anchor: a building's bottom corner within 1 px of the anchor is accepted, further it is moved
-   onto it; a floor or ground tile is centred on its diamond.
+   src/core/util/resample.ts (`areaDownscale`, ported exactly), its placement kept, when the
+   drawing fills its frame there (a building: its foot and width at 1:k, CANVAS_OFF, EXACT_WIDTH);
+   otherwise it is a canvas filled at will (a 1024 square for a 128 x 128 frame) and fitted. Any
+   other size: a building by its kind's shape (the catalogue's `shape`, SHAPES): a box so its
+   footprint's corners (found on its lowest opaque pixels, each lower edge followed with a line of
+   its own, a step or an outside stair passed over) land on the frame's diamond, by its posts' feet
+   when it is open below (an awning), by its width when neither shows; a hull across the frame, set
+   down onto the footprint's lower edges; a pole by its height, its foot on the footprint's centre;
+   a round tent by its wall, on the circle inscribed in its footprint. Held for a redraw, with what
+   to draw: "too tall" (more than 3 % cut above the frame), "too low" (a box short of its kind's
+   height by more than 15 %: drawn on a bigger footprint, or on a plinth wider than its footprint)
+   and "wrong footprint": no wall rising from a side corner (a ground plate or a shadow:
+   WALL_RISE), both side corners off 2:1 the same way by 3 px on average at 1:1 (drawn at another
+   angle: ANGLE_PX; true isometric's 30 degrees is named), a corner more than 4 px off the diamond
+   whatever the edge's length (FOOTPRINT_OFF; fitted by its width: its front corner off the anchor),
+   more than 5 % cut at the sides, below or under the lower edges (FOOTPRINT_CUT); a hull drawn on
+   water or turned (its mirror kind named); a pole's base or a round tent's foot on a ground plate.
+   Less is a warning: corners 1.5 px off, a scale by width that its lower edges disagree with by 5 %,
+   a box 5 % short. Anything else is the drawing alone fitted where the frame wants it: a zone frame
+   into its current drawing's box, a floor, terrain cell or the backdrop in the middle, the rest
+   with its base on the anchor's row.
+5. Anchor: a building's foot (a box's or a hull's bottom corner, a pole's foot, a round tent's
+   front point) within 1 px of where its shape stands is accepted, further it is moved onto it; a
+   floor or ground tile is centred on its diamond.
 6. Clip what lies outside the frame or more than 1 px below a building's lower edges, and a front
    threshold piece's feet box; pad the top (a drawing shorter than its frame).
 7. Alpha to 1 bit at 50 %, the colours to 64 at most (median cut, no dithering).
@@ -40,21 +52,27 @@ where the catalogue's `target` says, identically into both art banks (README.md 
    supplement; the kit and band strips into `public/sprites/` and `src/core/assets/briefArt.ts`.
    The zone lists its delivered frames (`delivered`); the vibrancy report marks it. New floor names:
    level 3's floor designs made again (scripts/venice/plan.py + write.py --floors-only).
-9. Report: docs/art-brief/level3/IMPORT.md (imported as is, with fixes, too tall, wrong footprint, refused, waiting,
-   each frame's palette, the floor designs, still missing by priority). `--dry-run` writes only
-   the report.
+9. Report: docs/art-brief/level3/IMPORT.md (imported as is, with fixes, too tall, too low, wrong
+   footprint, refused, waiting, each frame's palette, the floor designs, still missing by
+   priority). `--dry-run` writes only the report.
 
 It never repaints: every pixel kept is the artist's (moved, scaled, cut or reduced only; a flat
 background cleared). `--root DIR` reads and writes DIR/public, DIR/src and DIR/docs instead of the
-repository's (a copy). `--self-test` builds made-up deliveries (exact x4 drawings, a 1024 x 1024
-soft-edged building with a gradient, a shifted anchor, drawings on white, on a painted checkerboard,
-a JPEG, one on a busy ground, short and download names, a 2:3 canvas filled at will, a building too
-tall, one a little off its diamond, one drawn on another footprint, a tall wall a tile off with a
-shadow on white, a house on a ground plate, one at 30 degrees, one on another footprint and too tall,
-an awning on posts on its own footprint and on another, a 1024 square for a 128 px frame, a whole strip, an unknown name, an empty PNG, a file that is not a PNG, then the essential
-pitch frames), imports them into a copy of the banks, checks the result, checks it with the game's
-own loader (scripts/art/check_import.mts, when npx is there) and that a second import changes
-nothing.
+repository's (a copy). `--self-test` builds made-up deliveries (generated, none committed: exact x4
+drawings, a 1024 x 1024 soft-edged building with a gradient, a shifted anchor, drawings on white,
+on a painted checkerboard, a JPEG, one on a busy ground, short and download names, a 2:3 canvas
+filled at will, a building too tall, one a little off its diamond, one drawn on another footprint,
+a tall wall a tile off with a shadow on white, a house on a ground plate, a 2 x 2 at 30 degrees
+(in, named) and a 3 x 3 (held), one stretched too tall at another angle, one on another footprint
+and too tall, an awning on posts on its own footprint and on another, a 1024 square for a 128 px
+frame, a ciborium small on a canvas x16 of its frame, a galley on a checkerboard with the gap
+under its sail, the same galley under its mirror's name, a transport on water, banners on a base,
+on none, exactly x4 and on a plate, a round tent and one on a plate, belfry openings on a
+checkerboard and on white, an outside stair hiding a corner, a door step on a JPEG, a tower drawn on
+3 x 3 for a 2 x 2 (too low), a whole strip, an unknown name, an empty PNG, a file that is not a
+PNG, then the essential pitch frames), imports them into a copy of the banks, checks the result,
+checks it with the game's own loader (scripts/art/check_import.mts, when npx is there) and that a
+second import changes nothing.
 """
 
 from __future__ import annotations
@@ -73,7 +91,7 @@ import sys
 import tempfile
 import zipfile
 from array import array
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
@@ -104,40 +122,96 @@ BG_TOLERANCE = 24
 BG_SHARE = 0.9
 BG_MIN = 0.6
 BG_SECOND = 0.15  # a checkerboard's second grey covers this much of the border at least
+# A drawing on a canvas also shows the canvas where the drawing encloses it (an arch's opening, the
+# gap between a sail and its mast): the flood from the border cannot reach it. On a checkerboard
+# such a region is the canvas beyond doubt when its pixels follow the board's squares (CHECKER_FIT
+# of them the grey the board has there, the board read on the border): cleared, and reported. On a
+# flat colour (white) it cannot be told from a white drawn on purpose (a cross, a highlight), so it
+# is kept and reported when it is ENCLOSED_MIN px at 1:1 or more (a smaller one is a highlight).
+CHECKER_FIT = 0.85
+ENCLOSED_MIN = 6
 TOO_TALL = 0.03  # a building whose fit loses more than this share of its pixels above the frame: redraw it
+# A building whose fit rises over its footprint's middle (where a hipped roof's top, a spire, a
+# pole's top stand; a gable's or a flat roof's back corner stands higher) less than its kind's
+# height (walls and roof) by more than TOO_LOW of it is held, "too low": drawn on a bigger footprint
+# than its kind's (a 4 x 4 house for a 2 x 2 one comes in at half its height) or on a plinth or a
+# base wider than its footprint (its corners found on them). Short by LOW_NOTE or more: a warning
+# (an image model's drawing comes in a few per cent off; a plinth 0.08 tile wider all round costs
+# 8 to 10 %).
+TOO_LOW = 0.15
+LOW_NOTE = 0.05
 # A building drawn on another footprint than its kind's is held for a redraw ("Redraw: wrong
 # footprint"), not imported squeezed or cut: when a corner of its footprint (found on its lowest
-# opaque pixels, scaled to 1:1) lies more than FOOTPRINT_OFF px from the frame's diamond (a tile is
-# 32 x 16: a footprint one tile longer on one side and shorter on the other puts it 18 px off), or
+# opaque pixels, scaled to 1:1) lies more than FOOTPRINT_OFF px from the frame's diamond, along the
+# edge (a tile is 32 x 16: a footprint one tile longer on one side and shorter on the other puts it
+# 18 px off) or across it (its lower edge rising at another slope), whatever the edge's length, or
 # when more than FOOTPRINT_CUT of its pixels would be cut at the frame's sides, below it or under
 # the footprint's lower edges (a ground plate, a wing on another footprint). Below them the fix is
-# reported as a warning: an image model's drawing is rarely exact to the pixel.
+# reported as a warning (from TILT_NOTE px across): an image model's drawing is rarely exact to the
+# pixel (its corners 2 or 3 px off are common).
 FOOTPRINT_OFF = 4.0
 FOOTPRINT_CUT = 0.05
+TILT_NOTE = 1.5
 # The footprint read on a drawing's lowest pixels (judge_corners) is trusted only when it is one:
 # a wall rises from each side corner, WALL_RISE of its kind's walls at least (WALL_RISE_MIN px at
 # 1:1), within CORNER_IN px of it (a ground plate's or a shadow's corners have nothing over them: a
-# blurred shadow's far corner stands about 11 px); and its two lower edges rise at 2:1, with their
-# side corners no more than FOOTPRINT_OFF px off 2:1 at 1:1 and, on an edge SLOPE_SIDE px long at
-# least at 1:1 (two tiles: on a shorter one a pixel is a slope of 0.06), within SLOPE_OFF (true
-# isometric, 30 degrees, rises 0.58: a diamond at another angle tells neither the drawing's size
-# nor its footprint; an image model's 0.53 comes in, with a warning). An edge is measured over
-# SLOPE_SPAN columns at least (fewer are a staircase too short to read), followed at slopes within
-# SLOPE_RANGE; two long edges that rise differently by more than SLOPE_OFF are not one projection:
-# something is drawn under one side. Otherwise the drawing is held ("Redraw: wrong footprint"), and
-# no height or footprint is worked out from those corners. A drawing whose corners are not found at
-# all is fitted by its width, and held when its front corner (its lowest point) then lands more
-# than FOOTPRINT_OFF off the anchor. A canvas exactly k times a building's frame whose footprint's
-# diamond, read at 1:k, is more than CANVAS_OFF px narrower or wider than the frame is a big canvas
-# filled at will (a 1024 square for a 128 x 128 frame), not a drawing at xk: it is fitted.
+# blurred shadow's far corner stands about 11 px). Its two lower edges are each measured (over
+# SLOPE_SPAN columns at least: fewer are a staircase too short to read; followed at slopes within
+# SLOPE_RANGE) with a line of their own, so a door step or a blunt front corner does not bend them,
+# and the front corner is where the two lines meet. Both side corners on the same side of 2:1 by
+# ANGLE_PX px on average at 1:1 (each by half of it at least) is a diamond drawn at another angle:
+# held, nothing read from it. Why 3: at true isometric's 30 degrees (each edge rising 0.58) a 2 x 2
+# misses 2:1 by 2.5 px at each corner, as much as an image model's 2:1 drawing with a corner a pixel
+# or two off (taken, with a warning that names 30 degrees when both edges rise within ISO_BAND); a 3 x 3 misses by
+# 3.7, a 4 x 2 by 4.9 and 2.5, a 6 x 6 by 7.4: held. Columns lower than an edge (a door step, an
+# outside stair standing out of a wall) are passed over, PROTRUDE of the drawing's width at most,
+# the edge followed on beyond them; an edge is trusted when ONLINE_MIN of the columns it spans
+# follow it (a round tent's foot follows neither). A drawing whose corners are not found is fitted
+# by its posts' feet (posts at the footprint's corners: an awning, a booth), and when it has none by
+# its width: its front corner (its lowest point) then held more than FOOTPRINT_OFF off the anchor,
+# and its scale compared with what a lower edge it shows says (WIDTH_SCALE_OFF: a warning).
 WALL_RISE = 0.5
 WALL_RISE_MIN = 3
 CORNER_IN = 3
-SLOPE_OFF = 0.06
-SLOPE_SIDE = 32
+ANGLE_PX = 3.0
+ISO_BAND = (0.55, 0.62)
 SLOPE_SPAN = 24
 SLOPE_RANGE = (0.3, 0.8)
+PROTRUDE = 0.5
+ONLINE_MIN = 0.3
+WIDTH_SCALE_OFF = 0.05
+# A canvas exactly k times a building's frame is a drawing at xk only when the drawing fills its
+# frame there: its foot within CANVAS_OFF px of the frame's foot at 1:k and EXACT_WIDTH of the
+# frame's width at least (a pole's foot, a round tent's foot within CANVAS_OFF of theirs), and the
+# footprint's diamond read on it within CANVAS_OFF px of the frame's width. Otherwise it is a canvas
+# filled at will (a 1024 square for a 128 x 128 frame, a 1024 x 1536 portrait for a 64 x 96 one,
+# the drawing small in its middle): fitted.
 CANVAS_OFF = 8
+EXACT_WIDTH = 0.7
+# The kinds that are not a box on their footprint (the catalogue's `shape`; a kind on water is a
+# hull): each is fitted by what it has instead of a box's corners (fit_building).
+#   hull: a ship or a boat. Its hull spans the frame's width (stern to bow, the spur included) and
+#     is set down until its lowest pixels meet the footprint's two lower edges (its waterline on
+#     them; the water is the stage's). A hull is pointed or round, and nothing rises from its
+#     corners, so no corner is looked for. Held when the lowest WATER_DEPTH px (at 1:1) of its
+#     columns are more than WATER_SHARE water-coloured (drawn on a sea or a water patch: its rim of
+#     water shows there, under a 1 px outline; a hull shows its planks), or when its lowest point
+#     lies on the wrong side, TURNED of the width past the middle (drawn along the other axis: its
+#     mirror kind's drawing).
+#   pole: a pole (a banner) at the footprint's centre: scaled so it rises its kind's height over its
+#     foot, its foot on the diamond's centre (a base under it measured on its lowest pixels, its
+#     diamond's centre the foot); held when that base is wider than POLE_BASE of the tile (a ground
+#     plate).
+#   round: a round tent on the circle inscribed in its footprint: scaled so its wall is the circle's
+#     width (2 RX, measured over ROUND_BAND of its wall's height, under the eaves), its lowest pixel
+#     on the circle's front point; held when its lowest pixels are a diamond's straight edges (a
+#     ground plate).
+SHAPES = ("box", "hull", "pole", "round")
+WATER_DEPTH = 4
+WATER_SHARE = 0.5
+TURNED = 0.125
+POLE_BASE = 0.75
+ROUND_BAND = (0.1, 0.5)
 BLACK = 16  # a "black" pixel: every channel at most this (the brief: outlines in the inks, never black)
 # The exit thresholds' feet (tests/landmarkArt.test.ts): the passage under 45 % opaque in both
 # pieces together, nothing in the front piece's feet box.
@@ -295,20 +369,133 @@ def clear_background(image: Image.Image, item: dict) -> tuple[Image.Image | None
     # The pixels of a background colour, as a mask; those joined to the border (4-connected) go.
     w, h = image.size
     rgb = image.convert("RGB")
-    is_bg = Image.new("L", (w, h), 0)
+    near_pick = []
     for c in picks:
         bands = [band.point(lambda v, c=c[k]: 255 if abs(v - c) <= BG_TOLERANCE else 0) for k, band in enumerate(rgb.split())]
-        both = ImageChops.multiply(ImageChops.multiply(bands[0], bands[1]), bands[2])
-        is_bg = ImageChops.lighter(is_bg, both)
-    is_bg = ImageChops.lighter(is_bg, alpha.point(lambda a: 255 if a < ALPHA_CUT else 0))  # clear pixels join it too
+        near_pick.append(ImageChops.multiply(ImageChops.multiply(bands[0], bands[1]), bands[2]))
+    coloured = near_pick[0] if len(near_pick) == 1 else ImageChops.lighter(near_pick[0], near_pick[1])
+    opaque = alpha.point(lambda a: 255 if a >= ALPHA_CUT else 0)
+    is_bg = ImageChops.lighter(coloured, ImageChops.invert(opaque))  # clear pixels join it too
     framed = Image.new("L", (w + 2, h + 2), 255)
     framed.paste(is_bg, (1, 1))
     ImageDraw.floodfill(framed, (0, 0), 128, thresh=0)
     gone = framed.crop((1, 1, w + 1, h + 1)).point(lambda v: 255 if v == 128 else 0)
-    removed = ImageChops.multiply(gone, alpha.point(lambda a: 255 if a >= ALPHA_CUT else 0)).histogram()[255]
+    removed = ImageChops.multiply(gone, opaque).histogram()[255]
+    note = f"background removed: {removed} px ({', '.join(hexcolour(c) for c in picks)})"
+    # What the flood could not reach: the canvas's colours enclosed by the drawing.
+    inside = ImageChops.multiply(ImageChops.multiply(coloured, opaque), ImageChops.invert(gone))
+    if inside.getbbox():
+        rest = ImageChops.multiply(opaque, ImageChops.invert(gone)).getbbox()
+        px1 = max(1.0, (rest[2] - rest[0]) / item["size"][0]) if rest else 1.0  # canvas px per px of the frame, by the drawing's width
+        board = checker_board(rgb, picks, gone) if len(picks) == 2 else None
+        cleared, kept = enclosed_regions(inside, near_pick, board)
+        if cleared:
+            n = sum(size for size, _, _ in cleared)
+            gone = ImageChops.lighter(gone, enclosed_mask(inside.size, cleared))
+            note += f"; and inside the drawing where the checkerboard shows through: {n} px in {len(cleared)} place{'s' if len(cleared) > 1 else ''} (its openings)"
+        big = [(size, box) for size, box in kept if size >= ENCLOSED_MIN * px1 * px1]
+        if big:
+            size, (x0, y0, x1, y1) = max(big, key=lambda r: r[0])
+            note += (f"; the canvas's colour kept where the drawing encloses it: {sum(s for s, _ in big)} px in {len(big)} place{'s' if len(big) > 1 else ''} "
+                     f"(the largest about {(x1 - x0) / px1:.0f} x {(y1 - y0) / px1:.0f} px at 1:1, at ({x0}, {y0}) on the canvas): if those are openings "
+                     "(an arch, the gap under a sail), they stay that colour in the game: deliver the drawing on transparency, its openings transparent")
     out = image.copy()
     out.putalpha(ImageChops.subtract(alpha, gone))
-    return out, f"background removed: {removed} px ({', '.join(hexcolour(c) for c in picks)})", None
+    return out, note, None
+
+
+def checker_board(rgb: Image.Image, picks: list, gone: Image.Image):
+    """The checkerboard a canvas is painted with, read on its border: (square, x phase, y phase, the
+    pick at the board's even squares), or None when its squares cannot be read. On each border line,
+    where the two greys change (on the canvas's pixels only) gives the square's size and phase."""
+    w, h = rgb.size
+    px, gn = rgb.load(), gone.load()
+
+    def which(x, y):
+        if not gn[x, y]:
+            return None
+        c = px[x, y]
+        d = [max(abs(c[k] - p[k]) for k in range(3)) for p in picks]
+        return 0 if d[0] <= d[1] else 1
+
+    def changes(points):
+        seen, out = None, []
+        for t, (x, y) in enumerate(points):
+            v = which(x, y)
+            if v is None:
+                seen = None
+                continue
+            if seen is not None and v != seen[1] and t == seen[0] + 1:
+                out.append(t)
+            seen = (t, v)
+        return out
+
+    found = {}
+    for axis, lines in (("x", [[(x, 0) for x in range(w)], [(x, h - 1) for x in range(w)]]), ("y", [[(0, y) for y in range(h)], [(w - 1, y) for y in range(h)]])):
+        best = max((changes(line) for line in lines), key=len)
+        gaps = sorted(b - a for a, b in zip(best, best[1:]))
+        if len(gaps) < 2:
+            return None
+        found[axis] = (gaps[len(gaps) // 2], best[0])
+    (sx, phx), (sy, phy) = found["x"], found["y"]
+    if abs(sx - sy) > 1 or sx < 2:
+        return None
+    square = (sx + sy) / 2
+    ox, oy = phx % square, phy % square
+    for x, y in ((0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1), (w // 2, 0), (0, h // 2)):
+        v = which(x, y)
+        if v is not None:
+            parity = (math.floor((x - ox) / square) + math.floor((y - oy) / square)) % 2
+            return square, ox, oy, v if parity == 0 else 1 - v
+    return None
+
+
+def enclosed_regions(inside: Image.Image, near_pick: list, board) -> tuple[list, list]:
+    """The regions (4-connected) of the canvas's colours the drawing encloses: those that follow the
+    checkerboard's squares (CHECKER_FIT of their pixels the board's grey there) to clear, as (size,
+    box, pixels), and the others kept, as (size, box)."""
+    w, h = inside.size
+    todo = bytearray(inside.tobytes())
+    near0 = near_pick[0].tobytes()
+    near1 = near_pick[1].tobytes() if len(near_pick) > 1 else None
+    cleared, kept = [], []
+    start = todo.find(255)
+    while start >= 0:
+        todo[start] = 0
+        stack, pixels = [start], []
+        while stack:
+            p = stack.pop()
+            pixels.append(p)
+            x, y = p % w, p // w
+            for q, ok in ((p - 1, x > 0), (p + 1, x < w - 1), (p - w, y > 0), (p + w, y < h - 1)):
+                if ok and todo[q]:
+                    todo[q] = 0
+                    stack.append(q)
+        xs = [p % w for p in pixels]
+        ys = [p // w for p in pixels]
+        box = (min(xs), min(ys), max(xs) + 1, max(ys) + 1)
+        if board is not None and near1 is not None:
+            square, ox, oy, even = board
+            fit = 0
+            for p, x, y in zip(pixels, xs, ys):
+                want = even if (math.floor((x - ox) / square) + math.floor((y - oy) / square)) % 2 == 0 else 1 - even
+                fit += bool((near0 if want == 0 else near1)[p])
+            if fit >= CHECKER_FIT * len(pixels):
+                cleared.append((len(pixels), box, pixels))
+                start = todo.find(255, start)
+                continue
+        kept.append((len(pixels), box))
+        start = todo.find(255, start)
+    return cleared, kept
+
+
+def enclosed_mask(size: tuple[int, int], regions: list) -> Image.Image:
+    """The regions' pixels as a mask (255)."""
+    out = bytearray(size[0] * size[1])
+    for _, _, pixels in regions:
+        for p in pixels:
+            out[p] = 255
+    return Image.frombytes("L", size, bytes(out))
 
 
 def cut_alpha(image: Image.Image) -> int:
@@ -383,6 +570,16 @@ def clear_box(image: Image.Image, box) -> int:
 # Buildings: the footprint's corners on a drawing.
 
 
+def shape_of(item: dict) -> str:
+    """How a building's kind stands on its footprint (SHAPES): the catalogue's `shape`; a kind on
+    water is a hull; any other is a box (walls rising from its footprint's corners). A shape the
+    importer does not know is the catalogue's mistake: it stops (tests/artBrief.test.ts checks them)."""
+    shape = item.get("shape") or ("hull" if item.get("onWater") else "box")
+    if shape not in SHAPES:
+        raise ValueError(f"{item['key']}: shape {shape!r} is none of {', '.join(SHAPES)} (catalogue.json)")
+    return shape
+
+
 def column_bottoms(m: Image.Image) -> list[int | None]:
     """For each column, the row under its lowest opaque pixel (None: an empty column)."""
     out = []
@@ -392,76 +589,197 @@ def column_bottoms(m: Image.Image) -> list[int | None]:
     return out
 
 
+def lowest_middle(m: Image.Image) -> tuple[float, int]:
+    """The middle of a mask's lowest opaque row, and the row under it."""
+    box = m.getbbox()
+    row = m.crop((0, box[3] - 1, m.width, box[3])).getbbox()
+    return (row[0] + row[2]) / 2, box[3]
+
+
 @dataclass
 class Corners:
     """A drawing's footprint as found on its lowest opaque pixels (continuous coordinates): its left,
-    bottom (front) and right corners, each side corner on a 2:1 line from the bottom one (so their
-    distance from the frame's diamond is the footprint's proportion alone), the slopes its two lower
-    edges were measured at (rise per px across: 0.5 is 2:1), how many columns each was measured
-    over, and its opaque box."""
+    bottom (front) and right corners, each side corner on a 2:1 line from the front one (so their
+    distance from the frame's diamond along its edges is the footprint's proportion alone), the
+    slopes its two lower edges were measured at (rise per px across: 0.5 is 2:1), how many columns
+    each was measured over, its opaque box, the share of the columns each edge spans that follow it,
+    and whether they are posts' feet."""
     left: tuple[float, float]
     bottom: tuple[float, float]
     right: tuple[float, float]
     slopes: tuple[float, float]
     spans: tuple[int, int]
     box: tuple[int, int, int, int]
+    online: tuple[float, float] = (1.0, 1.0)
+    posts: bool = False
+    hidden: tuple[list[int], list[int]] = ([], [])
+    guessed: str = ""
+
+    def usable(self) -> bool:
+        """Corners to fit a drawing by: 0.6 of its width apart at least, each lower edge followed over
+        ONLINE_MIN of the columns it spans (a side guessed from the other: that one only)."""
+        online = [v for v, side in zip(self.online, ("left", "right")) if side != self.guessed]
+        return self.right[0] - self.left[0] >= 0.6 * (self.box[2] - self.box[0]) and min(online) >= ONLINE_MIN
 
 
 def footprint_corners(image: Image.Image) -> Corners | None:
-    """The drawing's footprint corners, or None. From the lowest row's middle (the front corner) each
-    lower edge is followed outward column by column while a column's lowest opaque pixel stays on the
-    line fitted so far (2:1 at first, then the edge's own slope within SLOPE_RANGE: a diamond drawn
-    at another angle is followed to its corners and its angle measured, not mistaken for another
-    footprint); an edge ends where columns stop following it (the wall's vertical edge rises there)."""
+    """The drawing's footprint corners, or None. From the lowest row's middle each lower edge is
+    followed outward column by column while a column's lowest opaque pixel stays on the line fitted
+    so far (2:1 at first, then the edge's own slope within SLOPE_RANGE: a diamond drawn at another
+    angle is followed to its corners and its angle measured, not mistaken for another footprint);
+    columns lower than the line (a door step, an outside stair standing out of the wall) are passed
+    over, PROTRUDE of the drawing's width at most; an edge ends where columns stop following it (the
+    wall's vertical edge rises there). Each edge is then measured with a line of its own (edge_line);
+    the front corner is the lowest row's middle, or where the two lines meet when that is more than
+    half the tolerance above it (a step under the corner does not lower it; on a drawn corner the
+    lowest row is the surer: two lines read on staircases meet a pixel off)."""
     m = mask(image)
     box = m.getbbox()
     if not box:
         return None
     x0, y0, x1, y1 = box
-    row = m.crop((0, y1 - 1, m.width, y1)).getbbox()
-    xb, yb = (row[0] + row[2]) / 2, y1
+    xb, yb = lowest_middle(m)
     bottoms = column_bottoms(m)
     unit = max(1.0, (x1 - x0) / 64)
     tol = max(2.5, 1.5 * unit)
     patience = max(3, int(2 * unit))
+    reach = PROTRUDE * (x1 - x0)
 
     def walk(step):
-        last, misses, x = None, 0, int(math.floor(xb)) if step < 0 else int(math.ceil(xb)) - 1
-        slope, sxy, sxx, seen = 0.5, 0.0, 0.0, []
+        last, misses, under, x = None, 0, [], int(math.floor(xb)) if step < 0 else int(math.ceil(xb)) - 1
+        slope, lift, sums, seen = 0.5, 0.0, [0.0] * 5, []
         while 0 <= x < m.width:
             bottom = bottoms[x]
             d = abs((x + 0.5) - xb)
-            if bottom is not None and abs(bottom - (yb - slope * d)) <= tol:
-                last, misses = x, 0
-                seen.append((d, yb - bottom))
-                sxy, sxx = sxy + d * (yb - bottom), sxx + d * d
-                if d >= 4 * unit:  # the edge's own slope, once there is enough of it to read
-                    slope = min(SLOPE_RANGE[1], max(SLOPE_RANGE[0], sxy / sxx))
+            line = yb - lift - slope * d
+            if bottom is not None and abs(bottom - line) <= tol:
+                last, misses, under = x, 0, []
+                if bottom - line <= tol / 2:  # read on the edge (a protrusion's sloping start is not)
+                    r = yb - bottom
+                    seen.append((d, r))
+                    sums = [v + u for v, u in zip(sums, (1, d, r, d * d, d * r))]
+                    n, sd, sr, sdd, sdr = sums
+                    if d >= 4 * unit and n * sdd - sd * sd > 0:  # the edge's own line (a staircase's steps do not tilt it), once there is enough of it
+                        fitted = (n * sdr - sd * sr) / (n * sdd - sd * sd)
+                        slope = min(SLOPE_RANGE[1], max(SLOPE_RANGE[0], fitted))
+                        lift = (sr - slope * sd) / n
+            elif bottom is not None and bottom > line + tol and len(under) < reach:
+                under.append(x)  # lower than the edge: something standing out of the wall, passed over
             else:
                 misses += 1
                 if misses > patience:
                     break
             x += step
-        return last, edge_slope(seen), len(seen)
+        return last, seen, under  # under: the columns passed over after the last on the edge
 
-    (left, sl, nl), (right, sr, nr) = walk(-1), walk(1)
+    (left, seen_l, under_l), (right, seen_r, under_r) = walk(-1), walk(1)
     if left is None or right is None:
         return None
     xl, xr = left, right + 1
-    return Corners((xl, yb - (xb - xl) / 2), (xb, yb), (xr, yb - (xr - xb) / 2), (sl, sr), (nl, nr), box)
+    (cl, ml), (cr, mr) = edge_line(seen_l, tol), edge_line(seen_r, tol)
+    xf, yf = xb, yb
+    if len(seen_l) >= SLOPE_SPAN and len(seen_r) >= SLOPE_SPAN and ml + mr > 0:
+        t = (cl - cr) / (ml + mr)  # where the two edges' lines meet, across from the lowest row's middle
+        y = yb - cl + ml * t
+        if abs(t) <= 2 * tol and yb - 2 * tol <= y < yb - tol / 2:  # they meet above the lowest row: something under the corner
+            xf, yf = xb + t, y
+    online = (len(seen_l) / max(1.0, xf - xl), len(seen_r) / max(1.0, xr - xf))
+    return Corners((xl, yf - (xf - xl) / 2), (xf, yf), (xr, yf - (xr - xf) / 2), (ml, mr), (len(seen_l), len(seen_r)), box, online,
+                   hidden=(under_l, under_r))
 
 
-def edge_slope(seen: list[tuple[float, float]]) -> float:
-    """A lower edge's slope: least squares (with an intercept, so a blunt front corner does not bend
-    it) over its outer four fifths."""
+def guess_hidden(found: Corners, image: Image.Image, item: dict) -> Corners:
+    """A side whose lower edge ends in something standing out of its wall (an outside stair, steps, a
+    shadow: columns under the edge with the wall standing over them, to the edge's end) hides its
+    corner: put where the other side, read whole, says by the footprint's proportion when the wall
+    ends there (its last column rising WALL_RISE of the kind's walls within FOOTPRINT_OFF px at 1:1
+    of it), else where the wall ends (a drawing on another footprint: judge_corners measures that
+    corner's distance from the diamond), and marked guessed (its slope and its wall not judged)."""
+    a, b = item["footprint"]
+    m = mask(image)
+    x0, _, x1, _ = found.box
+    unit = max(1.0, (x1 - x0) / 64)
+    need = max(WALL_RISE_MIN, WALL_RISE * item["wall"]) * (x1 - x0) / item["size"][0]
+
+    def walled(cols):
+        if len(cols) < 4 * unit:
+            return False
+        rises = sorted(wall_rise(m, x, x + 1) for x in cols)
+        return rises[len(rises) // 2] >= need
+
+    def wall_end(xs) -> int | None:
+        return next((x for x in xs if wall_rise(m, x, x + 1) >= need), None)
+
+    (xl, _), (xf, yf), (xr, _) = found.left, found.bottom, found.right
+    left, right = walled(found.hidden[0]), walled(found.hidden[1])
+    if left and not right and found.spans[1] >= SLOPE_SPAN:
+        px1 = (xr - xf) / (16 * b)
+        guess, end = xf - (xr - xf) * a / b, wall_end(range(x0, int(xf)))
+        if end is not None and abs(end - guess) > FOOTPRINT_OFF * px1:
+            guess = end
+        return replace(found, left=(guess, yf - (xf - guess) / 2), guessed="left")
+    if right and not left and found.spans[0] >= SLOPE_SPAN:
+        px1 = (xf - xl) / (16 * a)
+        guess, end = xf + (xf - xl) * b / a, wall_end(range(x1 - 1, int(xf), -1))
+        if end is not None and abs(end + 1 - guess) > FOOTPRINT_OFF * px1:
+            guess = end + 1
+        return replace(found, right=(guess, yf - (guess - xf) / 2), guessed="right")
+    return found
+
+
+def edge_line(seen: list[tuple[float, float]], tol: float) -> tuple[float, float]:
+    """A lower edge's line, r = c + m d (r: px up from the lowest row, d: px across from its middle):
+    least squares over its outer four fifths (a blunt front corner does not bend it), fitted again
+    without the columns more than half the tolerance under it (a step's or a stair's foot)."""
     if not seen:
-        return 0.5
+        return 0.0, 0.5
     far = max(d for d, _ in seen)
     pts = [(d, r) for d, r in seen if d >= 0.2 * far] or seen
-    n = len(pts)
-    md, mr = sum(d for d, _ in pts) / n, sum(r for _, r in pts) / n
-    var = sum((d - md) ** 2 for d, _ in pts)
-    return sum((d - md) * (r - mr) for d, r in pts) / var if var else 0.5
+    c, m = 0.0, 0.5
+    for _ in range(2):
+        n = len(pts)
+        md, mr = sum(d for d, _ in pts) / n, sum(r for _, r in pts) / n
+        var = sum((d - md) ** 2 for d, _ in pts)
+        if not var:
+            return 0.0, 0.5
+        m = sum((d - md) * (r - mr) for d, r in pts) / var
+        c = mr - m * md
+        keep = [(d, r) for d, r in pts if r >= c + m * d - tol / 2]
+        if len(keep) == len(pts) or len(keep) < 2:
+            break
+        pts = keep
+    return c, m
+
+
+def post_corners(image: Image.Image, item: dict) -> Corners | None:
+    """Posts' feet as the footprint's corners (an awning, a booth: open below, no lower edge drawn):
+    on each side the outermost column whose lowest pixel lies within FOOTPRINT_OFF px (at 1:1, by
+    the drawing's width) of a 2:1 line from the lowest point (the front post's foot), with a post
+    rising from it (WALL_RISE of its kind's walls); its lower edges' slopes are the feet's. None when
+    a side has none."""
+    m = mask(image)
+    box = m.getbbox()
+    if not box:
+        return None
+    x0, y0, x1, y1 = box
+    xb, yb = lowest_middle(m)
+    px1 = (x1 - x0) / item["size"][0]
+    tol = max(2.5, FOOTPRINT_OFF * px1)
+    need = max(WALL_RISE_MIN, WALL_RISE * item["wall"]) * px1
+    bottoms = column_bottoms(m)
+    feet = {}
+    for side, xs in (("left", range(x0, int(xb))), ("right", range(x1 - 1, int(math.ceil(xb)) - 1, -1))):
+        for x in xs:  # from the outside in: the outermost foot
+            bottom = bottoms[x]
+            if bottom is not None and abs(bottom - (yb - abs(x + 0.5 - xb) / 2)) <= tol and wall_rise(m, x, x + 1) >= need:
+                feet[side] = (x, bottom)
+                break
+    if len(feet) < 2:
+        return None
+    (xl, bl), (xr, br) = feet["left"], feet["right"]
+    xr += 1
+    slopes = ((yb - bl) / max(1.0, xb - xl), (yb - br) / max(1.0, xr - xb))
+    return Corners((xl, yb - (xb - xl) / 2), (xb, yb), (xr, yb - (xr - xb) / 2), slopes, (SLOPE_SPAN, SLOPE_SPAN), box, posts=True)
 
 
 def wall_rise(m: Image.Image, x_from: int, x_to: int) -> int:
@@ -477,170 +795,434 @@ def wall_rise(m: Image.Image, x_from: int, x_to: int) -> int:
     return best
 
 
+def round_radii(item: dict) -> tuple[float, float]:
+    """The circle inscribed in a footprint, as it shows at 1:1: its ellipse's half-width and half-height."""
+    r = min(item["footprint"]) / 2
+    return 16 * math.sqrt(2) * r, 8 * math.sqrt(2) * r
+
+
+def round_fit(image: Image.Image, item: dict) -> tuple[float, float]:
+    """A round tent's scale (frame px a px of the drawing) and its wall's middle across the drawing:
+    its wall is as wide as the circle inscribed in its footprint, measured where nothing else is as
+    wide (ROUND_BAND of its height over the circle's front point: under the eaves, over the circle's
+    front), its narrowest row there."""
+    RX, RY = round_radii(item)
+    wall = item["wall"]
+    m = mask(image)
+    x0, y0, x1, y1 = m.getbbox()
+    s = (RY + item["height"]) / max(1, y1 - y0)  # a first guess: from its foot to its top
+    xm = (x0 + x1) / 2
+    for _ in range(4):
+        lo, hi = y1 - (RY + ROUND_BAND[1] * wall) / s, y1 - (RY + ROUND_BAND[0] * wall) / s
+        rows = []
+        for y in range(max(y0, math.floor(lo)), min(y1, math.ceil(hi) + 1)):
+            row = m.crop((0, y, m.width, y + 1)).getbbox()
+            if row:
+                rows.append((row[2] - row[0], (row[0] + row[2]) / 2))
+        if not rows:
+            break
+        width = min(r[0] for r in rows)
+        middles = sorted(r[1] for r in rows if r[0] <= width * 1.02)
+        xm = middles[len(middles) // 2]
+        s = 2 * RX / width
+    return s, xm
+
+
+def pole_foot(image: Image.Image) -> tuple[float, float, float]:
+    """A pole's foot on a drawing: under its lowest pixels, raised to the centre of the base it stands
+    in (the base's diamond read on its lowest pixels; a pole with none, its own foot), and that
+    base's width (px across on the drawing)."""
+    m = mask(image)
+    found = footprint_corners(image)
+    if found is None:
+        xb, yb = lowest_middle(m)
+        return xb, yb, 0.0
+    (xl, _), (xf, yf), (xr, _) = found.left, found.bottom, found.right
+    return (xl + xr) / 2, yf - (xr - xl) / 4, xr - xl
+
+
+def set_down(drawing: Image.Image, item: dict, x: int) -> int:
+    """The row a hull's drawing goes at, x px from the frame's left: as low as it goes with nothing
+    below the footprint's two lower edges (its lowest pixels on them)."""
+    h = item["size"][1]
+    a = item["footprint"][0]
+    room = [h - abs(x + i + 0.5 - 16 * a) / 2 + 1 - bottom for i, bottom in enumerate(column_bottoms(mask(drawing)))
+            if bottom is not None and 0 <= x + i < item["size"][0]]
+    return math.floor(min(room)) if room else h - drawing.height
+
+
+def watery(r: int, g: int, b: int) -> bool:
+    """A water colour: blue-green and not dark (an ink is dark)."""
+    return b >= r + 40 and g >= r + 20 and max(g, b) >= 110
+
+
 @dataclass
 class Fit:
-    """How a building's drawing met its frame (wrong_footprint() judges it): its footprint corners'
-    distance from the diamond (px at 1:1, by corner; fitted by its width: its front corner's from the
-    anchor), the shape it was drawn on (a x b, when found), its lower edges' slopes when off 2:1
-    (`angle`; `lopsided` when its two long edges rise differently: something under one side), the
-    corners with no wall rising from them (`bare`: px at 1:1, a ground plate or a shadow), the
-    opaque pixels it had at 1:1 and those cut at the frame's sides or below it."""
+    """How a building's drawing met its frame (wrong_footprint() judges it): its shape (SHAPES); its
+    footprint corners' distance from the diamond (px at 1:1, by corner; fitted by its width: its
+    front corner's from the anchor) and the part of it along the edge (`along`: the footprint's
+    proportion); the shape it was drawn on (a x b, when found); its lower edges' slopes and their
+    side corners' distance from 2:1 at 1:1 by them (`tilts`, + above); `angle` when that is a
+    diamond drawn at another angle (ANGLE_PX); the corners with no wall rising from them (`bare`:
+    px at 1:1, a ground plate or a shadow); a ground plate under a pole or a round tent (`plate`, its
+    width at 1:1); a hull drawn on water (`water`, its share) or turned (`turned`: the axis it lies
+    along); the opaque pixels it had at 1:1 and those cut at the frame's sides or below it."""
+    shape: str = "box"
     total: int = 0
     off: dict[str, float] = field(default_factory=dict)
+    along: dict[str, float] = field(default_factory=dict)
     drawn: tuple[int, int] | None = None
     cut: dict[str, int] = field(default_factory=dict)
     corners: bool = True
+    slopes: tuple[float, float] | None = None
+    tilts: tuple[float, float] | None = None
     angle: tuple[float, float] | None = None
-    lopsided: bool = False
     bare: dict[str, float] = field(default_factory=dict)
+    plate: float = 0.0
+    water: float = 0.0
+    turned: str = ""
+    how: str = ""
+
+
+def angled(tilts: tuple[float, float]) -> bool:
+    """Two side corners off 2:1 on the same side, ANGLE_PX px on average at 1:1 and each half of it at
+    least: a diamond drawn at another angle."""
+    tl, tr = tilts
+    return tl * tr > 0 and (abs(tl) + abs(tr)) / 2 >= ANGLE_PX and min(abs(tl), abs(tr)) >= ANGLE_PX / 2
+
+
+def thirty(slopes) -> bool:
+    """Both lower edges rising as true isometric's 30 degrees does (0.58), within ISO_BAND."""
+    return all(ISO_BAND[0] <= v <= ISO_BAND[1] for v in slopes)
+
+
+def iso_note(slopes) -> str:
+    return " (true isometric's 30 degrees rises 0.58: draw at 2:1, 26.57 degrees, for an exact fit)" if thirty(slopes) else ""
 
 
 def judge_corners(image: Image.Image, found: Corners, item: dict, s: float, fit: Fit, fixes: list[str]) -> None:
     """What the corners found on a drawing (at s px of the frame a px of it) say: whether a wall rises
     from each side corner (WALL_RISE: a ground plate's or a shadow's corners have none), whether its
-    lower edges are at 2:1 (an edge read over SLOPE_SPAN columns at least: its side corner within
-    FOOTPRINT_OFF of 2:1 at 1:1 and, SLOPE_SIDE px long or more, its slope within SLOPE_OFF), and how
-    far each side corner is from the frame's diamond at 1:1 (the footprint's proportion: the bottom
-    corner's place between them)."""
+    lower edges are at 2:1 (each read over SLOPE_SPAN columns at least: its side corner's distance
+    from 2:1 at 1:1, and the two together drawn at another angle: ANGLE_PX), and how far each side
+    corner is from the frame's diamond at 1:1, along the edge (the footprint's proportion: the front
+    corner's place between them) and across it (its edge's slope)."""
     a, b = item["footprint"]
-    (xl, _), (xb, _), (xr, _) = found.left, found.bottom, found.right
+    (xl, _), (xf, _), (xr, _) = found.left, found.bottom, found.right
     m = mask(image)
     inside = max(1, round(CORNER_IN / s))
     need = max(WALL_RISE_MIN, WALL_RISE * item["wall"])
     for name, cols in (("left corner", (int(xl), int(xl) + inside)), ("right corner", (int(xr) - inside, int(xr)))):
         rise = wall_rise(m, *cols) * s
-        if rise < need:
+        if rise < need and not name.startswith(found.guessed or "-"):
             fit.bare[name] = rise
-    sl, sr = found.slopes
-    sides = (s * (xb - xl), s * (xr - xb))  # each lower edge's length across, at 1:1
-    read = [(abs(v - 0.5), side) for v, n, side in zip(found.slopes, found.spans, sides) if n >= SLOPE_SPAN]
-    miss = max((t * side for t, side in read), default=0.0)  # a side corner's distance from 2:1, at 1:1
-    tilt = max((t for t, side in read if side >= SLOPE_SIDE), default=0.0)
-    if tilt > SLOPE_OFF or miss > FOOTPRINT_OFF:
-        fit.angle = (sl, sr)
-        fit.lopsided = all(n >= SLOPE_SPAN and side >= SLOPE_SIDE for n, side in zip(found.spans, sides)) and abs(sl - sr) > SLOPE_OFF
-    elif miss > 1.5:  # a pixel is not reported
-        fixes.append(f"its lower edges rise {sl:.2f} and {sr:.2f} px per px across (2:1 is 0.50): its side corners up to {miss:.1f} px off 2:1")
-    el, er = 16 * a - sides[0], 16 * b - sides[1]
-    for name, e in (("left corner", el), ("right corner", er)):
-        off = math.hypot(e, e / 2)
-        fit.off[name] = off
+    sides = (s * (xf - xl), s * (xr - xf))  # each lower edge's length across, at 1:1
+    read = [n >= SLOPE_SPAN and side != found.guessed for n, side in zip(found.spans, ("left", "right"))]
+    if found.guessed:
+        hidden = found.hidden[0 if found.guessed == "left" else 1]
+        fixes.append(f"its {found.guessed} corner hidden by something standing out of its wall below the footprint's lower edge ({len(hidden) * s:.0f} px "
+                     f"across at 1:1: an outside stair, steps, a shadow?): taken by its {'right' if found.guessed == 'left' else 'left'} edge and where its wall "
+                     "ends; what stands out below the lower edges is cut (draw it inside the diamond)")
+    slopes = tuple(v if r else 0.5 for v, r in zip(found.slopes, read))
+    tilts = tuple((v - 0.5) * side for v, side in zip(slopes, sides))
+    fit.slopes, fit.tilts = slopes, tilts
+    if all(read) and angled(tilts):
+        fit.angle = slopes
+    elif max(abs(t) for t in tilts) > TILT_NOTE:
+        fixes.append(f"its lower edges rise {slopes[0]:.2f} and {slopes[1]:.2f} px per px across (2:1 is 0.50): its side corners "
+                     f"{abs(tilts[0]):.1f} and {abs(tilts[1]):.1f} px off 2:1 at 1:1" + iso_note(slopes))
+    for name, side, slope, want in (("left corner", sides[0], slopes[0], 16 * a), ("right corner", sides[1], slopes[1], 16 * b)):
+        along, across = want - side, want / 2 - slope * side
+        off = math.hypot(along, across)
+        fit.off[name], fit.along[name] = off, along
         if off > 1:
-            fixes.append(f"its {name} is {off:.1f} px off the diamond (the drawing's footprint is not {a} x {b} as drawn)")
-    drawn_a = min(a + b - 1, max(1, round((xb - xl) / (xr - xl) * (a + b))))
+            fixes.append(f"its {name} is {off:.1f} px off the diamond" + (f" (the drawing's footprint is not {a} x {b} as drawn)" if abs(along) >= abs(across)
+                                                                         else " (its lower edge is not at 2:1)"))
+    drawn_a = min(a + b - 1, max(1, round((xf - xl) / (xr - xl) * (a + b))))
     fit.drawn = (drawn_a, a + b - drawn_a)
 
 
+def width_checks(image: Image.Image, found: Corners | None, item: dict, s: float, fit: Fit, fixes: list[str]) -> None:
+    """A box fitted by its width: what its lower edges, where they show, say against that. Both read
+    and drawn at another angle (ANGLE_PX over its footprint's own edges): held; an edge reaching a
+    wall that says another scale than the width's by more than WIDTH_SCALE_OFF: a warning (something
+    wider than its footprint set the width)."""
+    if found is None:
+        return
+    a, b = item["footprint"]
+    if min(found.spans) >= SLOPE_SPAN:
+        tilts = tuple((v - 0.5) * side for v, side in zip(found.slopes, (16 * a, 16 * b)))
+        fit.slopes, fit.tilts = found.slopes, tilts
+        if angled(tilts):
+            fit.angle = found.slopes
+    m = mask(image)
+    inside = max(1, round(CORNER_IN / s))
+    need = max(WALL_RISE_MIN, WALL_RISE * item["wall"])
+    (xl, _), (xf, _), (xr, _) = found.left, found.bottom, found.right
+    for name, length, want, cols, n in (("left", xf - xl, 16 * a, (int(xl), int(xl) + inside), found.spans[0]),
+                                        ("right", xr - xf, 16 * b, (int(xr) - inside, int(xr)), found.spans[1])):
+        if n >= SLOPE_SPAN and length > 0 and wall_rise(m, *cols) * s >= need:
+            ratio = want / (length * s)
+            if abs(ratio - 1) > WIDTH_SCALE_OFF:
+                fixes.append(f"fitted by its width it comes in {abs(ratio - 1):.0%} {'smaller' if ratio > 1 else 'larger'} than its {name} lower edge says "
+                             f"(that edge {length * s:.0f} px across at 1:1, its footprint's {want}): something wider than its footprint set its width "
+                             "(eaves, an awning, steps, a quay?): check it against its page")
+
+
 def fit_building(image: Image.Image, item: dict, fixes: list[str], fit: Fit) -> tuple[Image.Image, str | None]:
-    """A delivery of another size: scaled so its footprint's corners land on the frame's diamond (or,
-    when they are not found, by its width: its front corner, its lowest point, then judged against
-    the anchor). With it, a reason to hold it for a redraw when that cuts more than TOO_TALL of it
-    above the frame (a roof clipped is not a fix: the drawing's proportions are not the frame's);
-    bring() gives it with wrong_footprint()'s, when there is one. `fit` gets what wrong_footprint()
-    judges."""
+    """A delivery of another size, scaled and placed by its shape (SHAPES): a box so its footprint's
+    corners land on the frame's diamond (or its posts' feet; when neither is found, by its width: its
+    front corner, its lowest point, then judged against the anchor); a hull across the frame, set
+    down onto the footprint's lower edges; a pole by its height, its foot on the footprint's centre;
+    a round tent by its wall, its foot on its circle's front point. With it, a reason to hold it for
+    a redraw when that cuts more than TOO_TALL of it above the frame (a roof clipped is not a fix:
+    the drawing's proportions are not the frame's); bring() gives it with wrong_footprint()'s, when
+    there is one. `fit` gets what wrong_footprint() judges."""
     w, h = item["size"]
     a, b = item["footprint"]
-    found = footprint_corners(image)
     box = opaque_box(image)
     x0, y0, x1, y1 = box
-    if found and (found.right[0] - found.left[0]) >= 0.6 * (x1 - x0):
-        xl, xr = found.left[0], found.right[0]
-        xb, yb = found.bottom
-        s = w / (xr - xl)
-        dx, dy = 16 * a - xb * s, h - yb * s
-        how = "by its footprint's corners"
-        judge_corners(image, found, item, s, fit, fixes)
-    else:
+    cy = h - 4 * (a + b)  # the footprint's centre's row, at 1:1
+    ref = None  # a point of the drawing and where it goes in the frame
+    if fit.shape == "hull":
         s = w / (x1 - x0)
-        dx, dy = -x0 * s, h - y1 * s
-        how = "by its width (its footprint's corners not found: check the drawing against the page)"
-        fit.corners = False
-        row = mask(image).crop((0, y1 - 1, image.width, y1)).getbbox()
-        front = ((row[0] + row[2]) / 2 - x0) * s  # its lowest point, the front corner, where the width puts it
-        fit.off["front corner"] = abs(front - 16 * a)
-        if fit.off["front corner"] > 1:
-            fixes.append(f"its front corner (its lowest point) is {fit.off['front corner']:.1f} px off the anchor (fitted by its width)")
+        how = "by its hull's length (stern to bow across the frame), set down onto the footprint's lower edges"
+    elif fit.shape == "pole":
+        xf, yf, base = pole_foot(image)
+        s = item["height"] / max(1.0, yf - y0)
+        how = "by its height over its foot, its foot on the footprint's centre"
+        ref = (xf, yf, w / 2, cy)
+        fit.plate = base * s if base * s > POLE_BASE * w else 0.0
+    elif fit.shape == "round":
+        s, xm = round_fit(image, item)
+        how = "by its wall's width (the circle inscribed in its footprint), its foot on the circle's front point"
+        ref = (xm, y1, w / 2, cy + round_radii(item)[1])
+        found = footprint_corners(image)
+        if found and found.usable() and min(found.spans) >= SLOPE_SPAN and all(0.4 <= v <= 0.65 for v in found.slopes):
+            fit.plate = (found.right[0] - found.left[0]) * s
+    else:
+        found = footprint_corners(image)
+        if found is not None:
+            found = guess_hidden(found, image, item)
+        if found is None or not found.usable():
+            posts = post_corners(image, item)
+            if posts is not None and posts.usable():
+                found = posts
+        if found is not None and found.usable():
+            s = w / (found.right[0] - found.left[0])
+            how = "by its posts' feet" if found.posts else "by its footprint's corners"
+            ref = (*found.bottom, 16 * a, h)
+            judge_corners(image, found, item, s, fit, fixes)
+        else:
+            s = w / (x1 - x0)
+            how = "by its width (its footprint's corners not found: check the drawing against the page)"
+            ref = (x0, y1, 0, h)
+            fit.corners = False
+            front = (lowest_middle(mask(image))[0] - x0) * s  # its lowest point, the front corner, where the width puts it
+            fit.off["front corner"] = abs(front - 16 * a)
+            if fit.off["front corner"] > 1:
+                fixes.append(f"its front corner (its lowest point) is {fit.off['front corner']:.1f} px off the anchor (fitted by its width)")
+            width_checks(image, found, item, s, fit, fixes)
+    fit.how = how.split(" (")[0].split(",")[0]
     crop = image.crop(box)
     sw, sh = max(1, round(crop.width * s)), max(1, round(crop.height * s))
     scaled = scale(crop, sw, sh)
     fixes.append(f"scaled from {image.width} x {image.height} {how}, x{s:.3f}")
-    frame, lost = place(scaled, w, h, round(x0 * s + dx), round(y0 * s + dy))
+    if ref is None:
+        x = (w - sw) // 2
+        y = set_down(scaled, item, x)
+    else:
+        ix, iy, fx, fy = ref
+        x, y = round(fx - (ix - x0) * s), round(fy - (iy - y0) * s)
+    frame, lost = place(scaled, w, h, x, y)
     total = opaque_count(scaled)
     fit.total = total
     fit.cut.update({k: v for k, v in lost.items() if k != "above" and v})
     if lost["above"] > TOO_TALL * total:
-        top = h - round(y0 * s + dy)  # how tall it stands over the frame's foot, at 1:1
-        return frame, (f"too tall for its footprint: fitted by {how.split(' (')[0].removeprefix('by ')}, it stands {top} px over the frame's foot where "
+        top = h - y  # how tall it stands over the frame's foot, at 1:1
+        return frame, (f"too tall for its footprint: fitted {fit.how}, it stands {top} px over the frame's foot where "
                        f"the frame has {h} px, and {lost['above']} px ({lost['above'] / total:.0%}) of it would be cut above the frame. Redraw it at most "
                        f"{h} px tall over its {w} px width at 1:1 ({4 * w} x {4 * h} at x4: height / width {h / w:.2f}, this drawing {top / w:.2f}): "
                        f"walls {item['wall']} px and roof {item['roof']} px over the footprint's diamond (its page)")
     report_lost(lost, fixes)
     box = opaque_box(frame)
-    if box and box[1] > 0:
+    if fit.shape == "box" and box and box[1] > 0:
         fixes.append(f"padded: {box[1]} empty rows over it (the drawing is lower than its frame's {item['height']} px)")
     return frame, None
 
 
 def anchor_building(frame: Image.Image, item: dict, fixes: list[str], fit: Fit) -> Image.Image:
-    """A drawing at the frame's size: its bottom corner within 1 px of the anchor, or moved onto it."""
+    """A drawing at the frame's size put where its shape stands, or left within 1 px of it: a box's
+    bottom corner on the anchor; a hull set down onto the footprint's lower edges; a pole's foot on
+    the footprint's centre; a round tent's foot on its circle's front point, its wall in the middle."""
     w, h = item["size"]
-    a = item["footprint"][0]
+    a, b = item["footprint"]
     m = mask(frame)
-    box = m.getbbox()
-    row = m.crop((0, box[3] - 1, w, box[3])).getbbox()
-    xb, yb = (row[0] + row[2]) / 2, box[3]
-    dx, dy = round(16 * a - xb), h - yb
-    if abs(16 * a - xb) <= 1 and dy <= 1:
+    if fit.shape == "hull":
+        dx, dy = 0, set_down(frame, item, 0)
+        what = "its hull set down onto the footprint's lower edges"
+    elif fit.shape == "pole":
+        xf, yf, _ = pole_foot(frame)
+        dx, dy = round(w / 2 - xf), round(h - 4 * (a + b) - yf)
+        what = f"its foot was at ({xf:g}, {yf:g}), put on the footprint's centre ({w / 2:g}, {h - 4 * (a + b)})"
+    elif fit.shape == "round":
+        _, xm = round_fit(frame, item)
+        y1 = m.getbbox()[3]
+        foot = h - 4 * (a + b) + round_radii(item)[1]
+        dx, dy = round(w / 2 - xm), round(foot - y1)
+        what = f"its foot was at ({xm:g}, {y1}), put on its circle's front point ({w / 2:g}, {foot:.0f})"
+    else:
+        xb, yb = lowest_middle(m)
+        dx, dy = round(16 * a - xb), h - yb
+        if abs(16 * a - xb) <= 1 and dy <= 1:
+            return frame
+        what = f"its bottom corner was at ({xb:g}, {yb}), put on ({16 * a}, {h})"
+    if abs(dx) <= 1 and abs(dy) <= 1:
         return frame
     moved, lost = place(frame, w, h, dx, dy)
-    fixes.append(f"anchor: its bottom corner was at ({xb:g}, {yb}), moved by ({dx}, {dy}) onto ({16 * a}, {h})")
+    fixes.append(f"anchor: {what}, moved by ({dx}, {dy})")
     report_lost(lost, fixes)
     fit.cut.update({k: v for k, v in lost.items() if v})
     return moved
 
 
-def wrong_footprint(item: dict, fit: Fit) -> str | None:
-    """Why a building's drawing is held for a redraw on its own footprint, with the footprint to draw;
-    None when it is not. In order, each one hiding the next (what follows it cannot be read from it):
-    a side corner with no wall rising from it (a ground plate or a shadow under the drawing:
-    WALL_RISE), its diamond drawn off 2:1 (SLOPE_OFF), then a corner more than FOOTPRINT_OFF off the
-    frame's diamond (fitted by its width: its front corner off the anchor) and more than
-    FOOTPRINT_CUT of it cut where the footprint ends."""
+def judge_hull(frame: Image.Image, item: dict, fit: Fit) -> None:
+    """A hull at 1:1: drawn on water (the lowest WATER_DEPTH px of its columns more than WATER_SHARE
+    water-coloured), or turned (its lowest point, the end nearest the viewer, TURNED of the width on
+    the wrong side)."""
     w, h = item["size"]
     a, b = item["footprint"]
+    m = mask(frame)
+    box = m.getbbox()
+    if not box:
+        return
+    px = frame.load()
+    seen = wet = 0
+    for x, bottom in enumerate(column_bottoms(m)):
+        for y in range(max(0, (bottom or 0) - WATER_DEPTH), bottom or 0):
+            r, g, bl, al = px[x, y]
+            if al >= ALPHA_CUT:
+                seen += 1
+                wet += watery(r, g, bl)
+    if seen and wet > WATER_SHARE * seen:
+        fit.water = wet / seen
+    if a != b and (lowest_middle(m)[0] - w / 2) * (1 if a > b else -1) < -TURNED * w:
+        fit.turned = "j" if a > b else "i"
+
+
+def too_low(frame: Image.Image, item: dict, fit: Fit, fixes: list[str], fitted: bool, how: str) -> str | None:
+    """How high the drawing rises over its footprint's centre at 1:1 against its kind's height: a
+    fitted box short by more than TOO_LOW is held (the reason), any drawing but a pole short by
+    LOW_NOTE or more is reported."""
+    w, h = item["size"]
+    a, b = item["footprint"]
+    box = opaque_box(frame)
+    if not box or fit.shape == "pole":
+        return None
+    rise = h - 4 * (a + b) - box[1]
+    height = item["height"]
+    short = 1 - rise / height
+    if fitted and fit.shape == "box" and short > TOO_LOW:
+        return (f"too low for its footprint: fitted {how}, it rises {rise} px over its footprint's middle where its kind rises {height} "
+                f"(walls {item['wall']} and roof {item['roof']} over the diamond): {rise / height:.0%} of its height, its frame's top {box[1]} rows empty. "
+                f"Drawn on a bigger footprint than its {a} x {b}, or on a plinth, a base or steps wider than its footprint (its corners found on them)? "
+                f"Redraw it on a {a} x {b} footprint filling its frame, {w} x {h} px at 1:1 ({4 * w} x {4 * h} at x4: height / width {h / w:.2f}), "
+                "everything it stands on inside the diamond")
+    if short >= LOW_NOTE:
+        fixes.append(f"LOW: it rises {rise} px over its footprint's middle where its kind rises {height} ({rise / height:.0%}): "
+                     "drawn on a bigger footprint, or something under it wider than its footprint (a plinth, a base)? Check it against its page")
+    return None
+
+
+def wrong_footprint(item: dict, fit: Fit, mirror: str | None = None) -> str | None:
+    """Why a building's drawing is held for a redraw on its own footprint, with what to draw; None
+    when it is not. A box, in order, each one hiding the next (what follows it cannot be read from
+    it): a side corner with no wall rising from it (a ground plate or a shadow under the drawing:
+    WALL_RISE), its diamond drawn at another angle (ANGLE_PX), then a corner more than FOOTPRINT_OFF
+    off the frame's diamond (fitted by its width: its front corner off the anchor) and more than
+    FOOTPRINT_CUT of it cut where the footprint ends. A hull: drawn on water, turned, cut; a pole and
+    a round tent: on a ground plate, cut."""
+    w, h = item["size"]
+    a, b = item["footprint"]
+    cut = sum(fit.cut.values())
+    cut_why = None
+    if fit.total and cut > FOOTPRINT_CUT * fit.total:
+        where = ", ".join(f"{v} px {k}" for k, v in fit.cut.items() if v)
+        cut_why = f"{cut} px of its {fit.total} ({cut / fit.total:.0%}, more than {FOOTPRINT_CUT:.0%}) cut where its frame or its footprint ends: {where}"
+    if fit.shape == "hull":
+        why = []
+        if fit.water:
+            why.append(f"drawn on water: its lowest pixels are {fit.water:.0%} the colour of water (a sea, ripples or a patch of water round the hull), so "
+                       "its size and its waterline cannot be read from it; the stage draws the water")
+        if fit.turned:
+            why.append(f"drawn turned: its lowest point (the end nearest the viewer) is on the {'left' if a > b else 'right'} where a {a} x {b} hull's is on "
+                       f"the {'right' if a > b else 'left'}: its long axis is drawn along {fit.turned}, its kind's along {'i' if a > b else 'j'}"
+                       + (f" (drawn so, it is {mirror}: deliver it under that name)" if mirror else ""))
+        if cut_why:
+            why.append(cut_why)
+        if not why:
+            return None
+        return ("; ".join(why) + f". Redraw it as the hull alone on transparency, its long axis along {'i' if a > b else 'j'} as on its page: at 1:1 it spans the "
+                f"frame's {w} px from stern to bow (the spur included), its waterline on the footprint's two lower edges (its bottom corner {16 * a} px from the "
+                f"left, on the frame's foot), oars and yards above them, nothing of the sea ({4 * w} x {4 * h} at x4)")
+    if fit.shape in ("pole", "round"):
+        why = []
+        if fit.plate and fit.shape == "pole":
+            why.append(f"drawn on a ground plate: the base under its pole is {fit.plate:.0f} px wide at 1:1, where a pole's base is at most {POLE_BASE * w:.0f} "
+                       f"(its tile {w})")
+        elif fit.plate:
+            why.append(f"drawn on a ground plate: its lowest pixels are a diamond's two straight edges ({fit.plate:.0f} px across at 1:1), not a round "
+                       "tent's foot, so its size cannot be read from it")
+        if cut_why:
+            why.append(cut_why)
+        if not why:
+            return None
+        if fit.shape == "pole":
+            return ("; ".join(why) + f". Redraw it as a pole at its footprint's centre: at 1:1 its foot at ({w // 2}, {h - 4 * (a + b)}), rising "
+                    f"{item['height']} px to the frame's row {4 * (a + b)}, its pennant within the frame's {w} px, a base (if any) narrower than "
+                    f"{POLE_BASE * w:.0f} px, no ground plate, no shadow ({4 * w} x {4 * h} at x4)")
+        RX, RY = round_radii(item)
+        return ("; ".join(why) + f". Redraw it as a round tent on the circle inscribed in its {a} x {b} footprint: at 1:1 its wall {2 * RX:.0f} px wide, "
+                f"its foot's front point at ({w // 2}, {h - 4 * (a + b) + RY:.0f}), its wall rising {item['wall']} and its roof {item['roof']} px, nothing "
+                f"drawn below the footprint's lower edges (no ground plate, no ropes or pegs outside them) ({4 * w} x {4 * h} at x4)")
     if fit.bare:
         need = max(WALL_RISE_MIN, WALL_RISE * item["wall"])
         what = (" and ".join(f"its {k} ({v:.0f} px)" for k, v in fit.bare.items()))
         head = (f"drawn on a ground plate or with a shadow under it: no wall rises from {what} at 1:1, where its walls rise {item['wall']} px "
                 f"(at least {need:g} asked), so the corners found on its lowest pixels are not its walls'")
-    elif fit.angle and fit.lopsided:
-        head = (f"its two lower edges rise {fit.angle[0]:.2f} and {fit.angle[1]:.2f} px per px across, where a 2:1 diamond's both rise 0.50: "
-                "they are not one projection, so one of them is not its footprint's (a shadow or a ground plate drawn under that side?), and "
-                "its size and footprint cannot be read from them")
     elif fit.angle:
+        tl, tr = fit.tilts
+        named = ("true isometric's 30 degrees, each edge rising 0.58" if thirty(fit.angle)
+                 else "steeper than 2:1" if tl > 0 else "flatter than 2:1")
         head = (f"its footprint's diamond is drawn off the game's 2:1 angle: its lower edges rise {fit.angle[0]:.2f} and {fit.angle[1]:.2f} px per px "
-                f"across, where the game's rise 0.50 (more than {SLOPE_OFF:g} off, or a side corner more than {FOOTPRINT_OFF:g} px off 2:1 at "
-                "1:1), so its size and footprint cannot be read from it. Draw the diamond at 2:1, each lower edge rising 1 px for 2 px across")
+                f"across ({named}) where the game's rise 0.50, its side corners {abs(tl):.1f} and {abs(tr):.1f} px {'above' if tl > 0 else 'below'} a 2:1 "
+                f"diamond's at 1:1 (both the same way, {ANGLE_PX:g} px or more on average: another angle, not a slip), so its size and footprint cannot be read from it. Draw the diamond "
+                "at 2:1 (26.57 degrees, not 30), each lower edge rising 1 px for 2 px across")
     else:
         why = []
         off = {k: v for k, v in fit.off.items() if v > FOOTPRINT_OFF}
         if off and not fit.corners:
-            why.append(f"its footprint's corners were not found on its lowest pixels (a shadow or a ground plate under it, or posts?), and fitted by "
-                       f"its width its front corner (its lowest point) lands {off['front corner']:.1f} px off the anchor (more than {FOOTPRINT_OFF:g})")
+            why.append(f"its footprint's corners were not found on its lowest pixels (no lower edge and no posts' feet show: a shadow, a ground plate or "
+                       f"something drawn below its lower edges?), and fitted by its width its front corner (its lowest point) lands "
+                       f"{off['front corner']:.1f} px off the anchor (more than {FOOTPRINT_OFF:g})")
         elif off:
-            drawn = f", as drawn about {fit.drawn[0]} x {fit.drawn[1]}" if fit.drawn and fit.drawn != (a, b) else ""
-            why.append(" and ".join(f"its {k} {v:.1f} px" for k, v in off.items()) + f" off the frame's diamond (more than {FOOTPRINT_OFF:g}{drawn})")
-        cut = sum(fit.cut.values())
-        if fit.total and cut > FOOTPRINT_CUT * fit.total:
-            where = ", ".join(f"{v} px {k}" for k, v in fit.cut.items() if v)
-            why.append(f"{cut} px of its {fit.total} ({cut / fit.total:.0%}, more than {FOOTPRINT_CUT:.0%}) cut where the footprint ends: {where}"
-                       + ("; its footprint's corners not found, fitted by its width" if not fit.corners and not off else ""))
+            worst = max(off, key=off.get)
+            if abs(fit.along.get(worst, 0.0)) * 2 >= off[worst]:
+                drawn = f", as drawn about {fit.drawn[0]} x {fit.drawn[1]}" if fit.drawn and fit.drawn != (a, b) else ""
+                why.append(" and ".join(f"its {k} {v:.1f} px" for k, v in off.items()) + f" off the frame's diamond (more than {FOOTPRINT_OFF:g}{drawn})")
+            else:
+                why.append(" and ".join(f"its {k} {v:.1f} px" for k, v in off.items()) + f" off the frame's diamond (more than {FOOTPRINT_OFF:g}): its lower "
+                           f"edges rise {fit.slopes[0]:.2f} and {fit.slopes[1]:.2f} px per px across where 2:1 rises 0.50, so its corners are not where "
+                           f"a {a} x {b} diamond has them")
+        if cut_why:
+            why.append(cut_why + ("; its footprint's corners not found, fitted by its width" if not fit.corners and not off else ""))
         if not why:
             return None
         head = f"drawn on another footprint than its {a} x {b}: " + "; ".join(why)
     return (head + f". Redraw it on a {a} x {b} footprint: at 1:1 the footprint's diamond is {w} px wide on the frame's foot, its bottom corner "
             f"{16 * a} px from the left, its left corner {8 * a} px and its right corner {8 * b} px above the bottom ({4 * w} x {4 * h} at x4, the "
-            "diamond as on its page), walls rising from its corners, nothing drawn below its two lower edges (no ground plate, no shadow)")
+            "diamond as on its page), walls rising from its corners, nothing drawn below its two lower edges (no ground plate, no shadow, the "
+            "steps and an outside stair inside the diamond)")
 
 
 def clip_below_footprint(frame: Image.Image, item: dict) -> int:
@@ -682,6 +1264,35 @@ def exact_factor(image: Image.Image, w: int, h: int) -> int | None:
     return None
 
 
+def exact_misfit(image: Image.Image, item: dict, k: int) -> str | None:
+    """Why a canvas exactly k times a building's frame is not a drawing at xk but a canvas filled at
+    will (CANVAS_OFF, EXACT_WIDTH: the drawing does not fill its frame there), or None."""
+    w, h = item["size"]
+    a, b = item["footprint"]
+    shape = shape_of(item)
+    x0, y0, x1, y1 = (v / k for v in opaque_box(image))
+    centre = h - 4 * (a + b)
+    if shape == "pole":
+        xf, yf, _ = pole_foot(image)
+        off = math.hypot(xf / k - w / 2, yf / k - centre)
+        return f"its pole's foot is {off:.0f} px from its footprint's centre at 1:{k}" if off > CANVAS_OFF else None
+    if shape == "round":
+        RX, RY = round_radii(item)
+        s, xm = round_fit(image, item)
+        wide = 2 * RX / (s * k)
+        if max(abs(wide - 2 * RX), abs(xm / k - w / 2), abs(y1 - (centre + RY))) > CANVAS_OFF:
+            return (f"its tent's wall is {wide:.0f} px wide at 1:{k} (the circle's {2 * RX:.0f}), its foot at ({xm / k:.0f}, {y1:.0f}) "
+                    f"(the circle's front point ({w / 2:g}, {centre + RY:.0f}))")
+        return None
+    if h - y1 > CANVAS_OFF or x1 - x0 < EXACT_WIDTH * w:
+        return f"its drawing is {x1 - x0:.0f} x {y1 - y0:.0f} px at 1:{k} in its {w} x {h} frame, its foot {h - y1:.0f} px over the frame's"
+    if shape == "box":
+        found = footprint_corners(image)
+        if found and found.usable() and abs((found.right[0] - found.left[0]) / k - w) > CANVAS_OFF:
+            return f"its footprint's diamond is {(found.right[0] - found.left[0]) / k:.0f} px wide at 1:{k}, not {w}"
+    return None
+
+
 def ground_tile(item: dict) -> bool:
     w, h = item["size"]
     return item["group"] in ("floor", "zone frame") and [w, *item["anchor"]] == [32, 16, h - 16]
@@ -689,6 +1300,10 @@ def ground_tile(item: dict) -> bool:
 
 class TooTall(str):
     """bring()'s answer for a building drawn too tall for its frame: held for a redraw (IMPORT.md)."""
+
+
+class TooLow(str):
+    """bring()'s answer for a building drawn too low for its footprint (TOO_LOW): held for a redraw (IMPORT.md)."""
 
 
 class WrongFootprint(str):
@@ -733,10 +1348,11 @@ def fit_thing(image: Image.Image, item: dict, fixes: list[str], current: Image.I
     return frame
 
 
-def bring(image: Image.Image, item: dict, current: Image.Image | None = None) -> tuple[Image.Image | None, list[str], str | None]:
-    """The delivery at its 1:1 frame, the fixes made; or a reason to refuse it (a `TooTall` or a
-    `WrongFootprint`: to hold it for a redraw). `current`: the frame the zone atlas has now (a zone
-    frame's), for a fit."""
+def bring(image: Image.Image, item: dict, current: Image.Image | None = None, mirror: str | None = None) -> tuple[Image.Image | None, list[str], str | None]:
+    """The delivery at its 1:1 frame, the fixes made; or a reason to refuse it (a `TooTall`, a
+    `TooLow` or a `WrongFootprint`: to hold it for a redraw). `current`: the frame the zone atlas
+    has now (a zone frame's), for a fit; `mirror`: a hull kind's mirror key (its other axis), named
+    when the drawing lies along that one."""
     w, h = item["size"]
     fixes: list[str] = []
     image = image.convert("RGBA")
@@ -748,44 +1364,52 @@ def bring(image: Image.Image, item: dict, current: Image.Image | None = None) ->
     if not opaque_box(image):
         return None, fixes, "nothing opaque (alpha under 50 % everywhere)" + (" once its background was removed" if cleared else "")
     k = exact_factor(image, w, h)
-    fit = Fit()
+    building = item["group"] == "building"
+    fit = Fit(shape=shape_of(item) if building else "box")
     tall = None
-    if k and item["group"] == "building":
-        found = footprint_corners(image)
-        if found and (found.right[0] - found.left[0]) >= 0.6 * (found.box[2] - found.box[0]) and abs((found.right[0] - found.left[0]) / k - w) > CANVAS_OFF:
-            fixes.append(f"a canvas x{k} ({image.width} x {image.height}), but its footprint's diamond is {(found.right[0] - found.left[0]) / k:.0f} px wide "
-                         f"at 1:{k}, not {w}: a canvas filled at will, fitted")
+    if k and building:
+        misfit = exact_misfit(image, item, k)
+        if misfit:
+            fixes.append(f"a canvas x{k} ({image.width} x {image.height}), but {misfit}: a canvas filled at will, fitted")
             k = None
     if k:
         frame = scale(image, w, h)
         fit.total = opaque_count(frame)
         if k != 4:
             fixes.append(f"drawn at x{k} ({image.width} x {image.height}), reduced to {w} x {h} (x4 asked)")
-        if item["group"] == "building":
+        if building and fit.shape == "box":
             found = footprint_corners(image)
-            if found and (found.right[0] - found.left[0]) >= 0.6 * (found.box[2] - found.box[0]):
+            if found and found.usable():
                 judge_corners(image, found, item, 1 / k, fit, fixes)
-    elif item["group"] == "building":
+    elif building:
         frame, tall = fit_building(image, item, fixes, fit)
     else:
         frame = fit_thing(image, item, fixes, current)
     if fit.bare or fit.angle:  # the corners found are not the footprint's: nothing more is read from them
-        return None, fixes, WrongFootprint(wrong_footprint(item, fit))
+        why = wrong_footprint(item, fit)
+        if tall and not fit.corners:  # fitted by its width: its height was read without them
+            why += f". It is also {tall}"
+        return None, fixes, WrongFootprint(why)
     soft = cut_alpha(frame)
     if soft:
         fixes.append(f"soft edges cut at 50 % alpha: {soft} px")
-    if item["group"] == "building":
+    if building:
         if k:
             frame = anchor_building(frame, item, fixes, fit)
         n = clip_below_footprint(frame, item)
         if n:
             fixes.append(f"clipped {n} px below the footprint's lower edges (the stage's ground)")
             fit.cut["under the footprint's lower edges"] = n
-        wrong = wrong_footprint(item, fit)
+        if fit.shape == "hull":
+            judge_hull(frame, item, fit)
+        low = too_low(frame, item, fit, fixes, not k, fit.how)
+        wrong = wrong_footprint(item, fit, mirror)
         if wrong:
-            return None, fixes, WrongFootprint(wrong + (f". It is also {tall}" if tall else ""))
+            return None, fixes, WrongFootprint(wrong + (f". It is also {tall}" if tall else f". It is also {low}" if low else ""))
         if tall:
             return None, fixes, TooTall(tall)
+        if low:
+            return None, fixes, TooLow(low)
     elif ground_tile(item) and k:
         box = opaque_box(frame)
         if box and box[2] - box[0] >= w - 2 and box[3] - box[1] >= 14:
@@ -1031,10 +1655,21 @@ class Run:
     notes: list[str] = field(default_factory=list)
     missing: dict[str, list[str]] = field(default_factory=dict)
     too_tall: list[tuple[str, str, str]] = field(default_factory=list)
+    too_low: list[tuple[str, str, str]] = field(default_factory=list)
     wrong_footprint: list[tuple[str, str, str]] = field(default_factory=list)
     palette: dict[str, str] = field(default_factory=dict)
     new_floors: list[str] = field(default_factory=list)
     floors: str = ""
+
+
+def mirror_of(item: dict, index: dict[str, dict]) -> str | None:
+    """A hull kind's mirror: the same kind with its long axis along the other side (vGalleyI and
+    vGalleyJ, vRoundShipIDressed and vRoundShipJDressed), when the catalogue has it."""
+    found = re.match(r"^(.*[a-z])([IJ])(Dressed)?$", item["key"])
+    if not found or shape_of(item) != "hull":
+        return None
+    other = index.get((found.group(1) + {"I": "J", "J": "I"}[found.group(2)] + (found.group(3) or "")).lower())
+    return other["key"] if other and other["footprint"] == item["footprint"][::-1] else None
 
 
 def import_delivery(delivery: Path, root: Path, catalogue_path: Path, report: Path, dry_run: bool) -> Run:
@@ -1087,11 +1722,14 @@ def import_delivery(delivery: Path, root: Path, catalogue_path: Path, report: Pa
             if key in seen:
                 run.refused.append((source, f"'{key}' delivered twice: {seen[key]} is used"))
                 continue
-            frame, fixes, why = bring(image, item, current.get(key) if item["target"] == "zone" else None)
+            frame, fixes, why = bring(image, item, current.get(key) if item["target"] == "zone" else None, mirror_of(item, index))
             if converted:
                 fixes.insert(0, converted)
             if isinstance(why, TooTall):
                 run.too_tall.append((source, key, str(why)))
+                continue
+            if isinstance(why, TooLow):
+                run.too_low.append((source, key, str(why)))
                 continue
             if isinstance(why, WrongFootprint):
                 run.wrong_footprint.append((source, key, str(why)))
@@ -1348,10 +1986,10 @@ def write_report(run: Run, delivery: Path, root: Path, report: Path, dry_run: bo
     into = "nothing (a dry run)" if dry_run else "the repository" if root.resolve() == ROOT else f"`{root}` (a copy)"
     out.append(f"Delivery `{shown(delivery, root)}`; written into {into}. "
                "Made by `scripts/art/import_brief.py` (docs/art-brief/level3/README.md: what it forgives, what it refuses).")
-    out += ["", "| imported as is | imported with fixes | redraw: too tall | redraw: wrong footprint | refused | waiting | ignored | still missing |",
-            "|---|---|---|---|---|---|---|---|",
-            f"| {len(as_is)} | {len(fixed)} | {len(run.too_tall)} | {len(run.wrong_footprint)} | {len(run.refused)} | {len(run.waiting)} | {len(run.ignored)} "
-            f"| {missing} of {total} |", ""]
+    out += ["", "| imported as is | imported with fixes | redraw: too tall | redraw: too low | redraw: wrong footprint | refused | waiting | ignored | still missing |",
+            "|---|---|---|---|---|---|---|---|---|",
+            f"| {len(as_is)} | {len(fixed)} | {len(run.too_tall)} | {len(run.too_low)} | {len(run.wrong_footprint)} | {len(run.refused)} | {len(run.waiting)} "
+            f"| {len(run.ignored)} | {missing} of {total} |", ""]
     for note in run.notes:
         out.append(f"- note: {note}")
     if run.notes:
@@ -1368,6 +2006,12 @@ def write_report(run: Run, delivery: Path, root: Path, report: Path, dry_run: bo
     if run.too_tall:
         out += ["| file | key | why, and the proportion to aim for |", "|---|---|---|"]
         out += [f"| `{name}` | `{key}` | {why} |" for name, key, why in run.too_tall]
+    else:
+        out.append("(none)")
+    out += ["", "## Redraw: too low (held, not imported)", ""]
+    if run.too_low:
+        out += ["| file | key | why, and the proportion to aim for |", "|---|---|---|"]
+        out += [f"| `{name}` | `{key}` | {why} |" for name, key, why in run.too_low]
     else:
         out.append("(none)")
     out += ["", "## Redraw: wrong footprint (held, not imported)", ""]
@@ -1464,6 +2108,99 @@ def made_up_posts(a: int, b: int, post: int, k: int, wood=(120, 80, 50), cloth=(
     return img.crop(img.getbbox())
 
 
+def made_up_hull(item: dict, k: int, water: bool = False, wood=(120, 80, 50), deck=(170, 130, 80), cloth=(200, 60, 50)) -> Image.Image:
+    """A test fixture (not art): a hull at 1:1 on its frame, its keel on the footprint's two lower
+    edges, its sides its kind's wall deep, a mast at the footprint's centre and a sail beside it hung
+    from a yard and a boom, the gap between the sail and the mast enclosed (the canvas shows through
+    it); on a patch of water round its foot when `water`; enlarged k times (nearest), cropped."""
+    w, h = item["size"]
+    a, b = item["footprint"]
+    wall, m = item["wall"], 12
+    img = Image.new("RGBA", (w + 2 * m, h + 2 * m))
+    d = ImageDraw.Draw(img)
+    at = lambda x, y: (x + m, y + m)
+    left, bottom, right, top = (0, h - 8 * a), (16 * a - 0.5, h - 1), (w - 1, h - 8 * b), (16 * b, h - 8 * (a + b))
+    up = lambda p: at(p[0], p[1] - wall)
+    if water:
+        d.ellipse([at(-8, h - 8 * max(a, b) - 4), at(w + 8, h + 10)], fill=(40, 96, 170, 255))
+    d.polygon([at(*left), at(*bottom), up(bottom), up(left)], fill=wood + (255,))
+    d.polygon([at(*bottom), at(*right), up(right), up(bottom)], fill=(90, 60, 40, 255))
+    d.polygon([up(left), up(bottom), up(right), up(top)], fill=deck + (255,))
+    cx, cy = w // 2, h - 4 * (a + b) - wall  # the mast's foot on the deck
+    d.rectangle([at(cx - 1, 2), at(cx, cy)], fill=wood + (255,))
+    d.rectangle([at(cx + 1, 2), at(cx + 24, 3)], fill=wood + (255,))           # the yard
+    d.rectangle([at(cx + 1, cy - 9), at(cx + 24, cy - 8)], fill=wood + (255,))  # the boom
+    d.rectangle([at(cx + 5, 4), at(cx + 24, cy - 10)], fill=cloth + (255,))     # the sail, 4 px from the mast
+    img = img.resize((img.width * k, img.height * k), Image.Resampling.NEAREST)
+    return img.crop(img.getbbox())
+
+
+def made_up_pole(item: dict, k: int, base: int = 0, wood=(110, 80, 50), flag=(60, 90, 170)) -> Image.Image:
+    """A test fixture (not art): a banner drawn k times on its frame: its pole's foot on the
+    footprint's centre, rising its kind's height, its flag to the right; on a stone base `base` px
+    wide at 1:1 (a diamond centred on the foot)."""
+    w, h = item["size"]
+    a, b = item["footprint"]
+    fx, fy, top = w // 2, h - 4 * (a + b), 4 * (a + b)
+    img = Image.new("RGBA", (w * k, h * k))
+    d = ImageDraw.Draw(img)
+    box = lambda x0, y0, x1, y1: [x0 * k, y0 * k, (x1 + 1) * k - 1, (y1 + 1) * k - 1]  # the 1:1 pixels x0..x1, y0..y1
+    if base:
+        d.polygon([(k * (fx - base / 2), k * fy), (k * fx, k * (fy - base / 4)), (k * (fx + base / 2), k * fy), (k * fx, k * (fy + base / 4))],
+                  fill=(150, 150, 150, 255))
+    d.rectangle(box(fx - 1, top, fx, fy - 1), fill=wood + (255,))
+    d.rectangle(box(fx + 1, top + 2, w - 3, top + 16), fill=flag + (255,))
+    return img
+
+
+def made_up_round(item: dict, k: int, plate: bool = False, cloth=(220, 200, 160), roof=(200, 60, 50)) -> Image.Image:
+    """A test fixture (not art): a round tent drawn k times on its frame, its wall on the circle
+    inscribed in its footprint, its roof a cone to its kind's height; on a ground plate (the frame's
+    diamond, grass) when `plate`."""
+    w, h = item["size"]
+    a, b = item["footprint"]
+    rx, ry = round_radii(item)
+    cx, cy = w / 2, h - 4 * (a + b)
+    img = Image.new("RGBA", (w * k, h * k))
+    d = ImageDraw.Draw(img)
+    at = lambda x, y: (x * k, y * k)
+    if plate:
+        d.polygon([at(0, h - 8 * a), at(16 * a, h), at(w, h - 8 * b), at(16 * b, h - 8 * (a + b))], fill=(110, 150, 80, 255))
+    eave = cy - item["wall"]
+    d.rectangle([at(cx - rx, eave), at(cx + rx, cy)], fill=cloth + (255,))
+    d.ellipse([at(cx - rx, cy - ry), at(cx + rx, cy + ry)], fill=cloth + (255,))
+    d.polygon([at(cx - rx - 2, eave), at(cx + rx + 2, eave), at(cx, cy - item["height"])], fill=roof + (255,))
+    return img
+
+
+def made_up_openings(item: dict, k: int) -> Image.Image:
+    """A test fixture (not art): a tower's prism (made_up_building) with an opening through each face
+    under its roof (a belfry's arches: transparent, so a flattened canvas shows through them), k
+    times (nearest)."""
+    w, h = item["size"]
+    a, b = item["footprint"]
+    img = made_up_building(item, 1)
+    d = ImageDraw.Draw(img)
+    wall = item["wall"]
+    y_left = lambda x: h - 8 * a + x / 2 - wall    # the top of the lit face's wall at x
+    y_right = lambda x: h - (x - 16 * a) / 2 - wall
+    for x0, x1, y in ((4 + 0, 16 * a - 6, y_left), (16 * a + 6, w - 4, y_right)):
+        d.polygon([(x0, y(x0) + 8), (x1, y(x1) + 8), (x1, y(x1) + 26), (x0, y(x0) + 26)], fill=(0, 0, 0, 0))
+    return img.resize((w * k, h * k), Image.Resampling.NEAREST)
+
+
+def made_up_standout(item: dict, k: int, x0: float, x1: float, below: int, rise: int, stone=(150, 150, 140)) -> Image.Image:
+    """A test fixture (not art): a box (made_up_building) with something standing out of its lit
+    face between x0 and x1 at 1:1 (a door step, an outside stair): its foot `below` px under the
+    face's lower edge, rising `rise` px at x0 and 5 at x1; k times (nearest)."""
+    w, h = item["size"]
+    a, _ = item["footprint"]
+    img = made_up_building(item, 1)
+    edge = lambda x: h - 8 * a + x / 2
+    ImageDraw.Draw(img).polygon([(x0, edge(x0) + below), (x1, edge(x1) + below), (x1, edge(x1) - 5), (x0, edge(x0) - rise)], fill=stone + (255,))
+    return img.resize((w * k, h * k), Image.Resampling.NEAREST)
+
+
 def made_up_tile(k: int, colour=(176, 150, 96)) -> Image.Image:
     img = Image.new("RGBA", (32, 16))
     ImageDraw.Draw(img).polygon([(15.5, 0), (31, 7.5), (15.5, 15), (0, 7.5)], fill=colour + (255,))
@@ -1542,10 +2279,11 @@ def self_test(work: Path) -> int:
     tall_canvas = Image.new("RGBA", (1024, 1536))
     ImageDraw.Draw(tall_canvas).rectangle([400, 200, 640, 700], fill=(40, 110, 50, 255))
     save(tall_canvas, "tree_0.png")
-    # A building drawn far too tall for its footprint (not x4): held for a redraw.
-    lanky = made_up_building(item["vh2x4b"], 1)
-    stretched = lanky.resize((lanky.width * 6, lanky.height * 12), Image.Resampling.NEAREST)
-    save(stretched, "vh2x4b.png")
+    # A building drawn far too tall for its footprint (on its diamond, its walls 120 px for 36; not
+    # x4): held for a redraw.
+    canvas = Image.new("RGBA", (1024, 1024))
+    canvas.paste(made_up_prism(2, 4, 120, 4), (200, 60))
+    save(canvas, "vh2x4b.png")
     # Footprints. A drawing slightly off its diamond, as an image model draws one: its bottom corner
     # 2 px right at 1:1 (the left face 66 px wide, the right one 30), soft, on a 1024 canvas: in, with
     # a warning. A 4 x 2 house delivered for a 2 x 3 kind: held for a redraw on its footprint.
@@ -1586,6 +2324,50 @@ def self_test(work: Path) -> int:
     canvas = Image.new("RGBA", (1024, 1024))
     canvas.paste(made_up_posts(2, 3, item["vLandingShed"]["wall"], 9), (90, 200))
     save(canvas, "vLandingShed.png")
+    # The kinds that are not a box (the catalogue's `shape`; a kind on water is a hull), and what an
+    # image model draws round a building. A galley on a 1536 x 1024 canvas painted with a
+    # checkerboard, the gap between its sail and its mast enclosed: fitted by its hull, set down, the
+    # gap cleared. The same galley named vGalleyJ (drawn along i, its mirror's axis): held, turned,
+    # its mirror named. A transport on a patch of water: held. Banners: on a small base on a 1024
+    # canvas, with none on white, exactly x4 (its foot left where it is drawn). A round tent. A
+    # belfry's openings on a checkerboard: cleared. A house whose outside stair hides its left corner;
+    # a church with a door step, on white as a JPEG. A ciborium on posts drawn small on a 1024 x 1536
+    # canvas (its frame x16 exactly: not a drawing at x16). A tower drawn on 3 x 3 for the
+    # campanile's 2 x 2: held, too low.
+    canvas = Image.new("RGBA", (1536, 1024))
+    canvas.paste(made_up_hull(item["vGalleyI"], 6), (200, 150))
+    save(on_canvas(canvas, "checker"), "vGalleyI.png")
+    canvas = Image.new("RGBA", (1024, 1024))
+    canvas.paste(made_up_hull(item["vGalleyI"], 7), (60, 120))
+    save(canvas, "vGalleyJ.png")
+    canvas = Image.new("RGBA", (1024, 1024))
+    canvas.paste(made_up_hull(item["vTransportI"], 7, water=True), (80, 20))
+    save(canvas, "vTransportI.png")
+    canvas = Image.new("RGBA", (1024, 1024))
+    canvas.paste(made_up_pole(item["vBannerBlue"], 11, base=10), (380, 70))
+    save(canvas, "vBannerBlue.png")
+    canvas = Image.new("RGBA", (1024, 1024))
+    canvas.paste(made_up_pole(item["vBannerGreen"], 9), (420, 160))
+    save(on_canvas(canvas, "white").convert("RGB"), "vBannerGreen.png")
+    save(made_up_pole(item["vBannerRed"], 4), "vBannerRed.png")
+    canvas = Image.new("RGBA", (1024, 1024))
+    canvas.paste(made_up_round(item["vPavilionA"], 9), (200, 180))
+    save(canvas, "vPavilionA.png")
+    canvas = Image.new("RGBA", (1024, 1024))
+    canvas.paste(made_up_openings(item["sanNicoloCampanile"], 5), (352, 130))
+    save(on_canvas(canvas, "checker"), "sanNicoloCampanile.png")
+    canvas = Image.new("RGBA", (1024, 1024))
+    canvas.paste(made_up_standout(item["vh2x4c"], 8, 0, 20, 3, 24), (120, 140))
+    save(canvas, "vh2x4c.png")
+    canvas = Image.new("RGBA", (1024, 1024))
+    canvas.paste(made_up_standout(item["sanGeminiano"], 7, 36, 48, 3, 8), (130, 200))
+    on_canvas(canvas, "white").convert("RGB").save(delivery / "sanGeminiano.jpg", quality=88)
+    canvas = Image.new("RGBA", (1024, 1536))
+    canvas.paste(made_up_posts(2, 2, item["smCiborium"]["wall"], 6), (290, 500))
+    save(canvas, "smCiborium.png")
+    canvas = Image.new("RGBA", (1024, 1024))
+    canvas.paste(made_up_prism(3, 3, item["sanMarcoCampanile"]["wall"], 3), (300, 60))
+    save(canvas, "sanMarcoCampanile.png")
     # A 1024 square for a 128 x 128 frame (x8 exactly), the drawing at 80 % in its middle, as an image
     # model saves one: not a drawing at x8 (its diamond is 100 px wide at 1:8), fitted by its corners.
     canvas = Image.new("RGBA", (1024, 1024))
@@ -1641,7 +2423,9 @@ def self_test(work: Path) -> int:
     check(set(imported) == {"vl2x2a", "sanZaccaria", "floorArt_brick_0_0", "floorArt_pitch_1_9", "fountain_0", "terrainEdge_quay_9", "terrainBackdrop",
                             "exit_gangplank_NW_back", "exit_gangplank_NW_front", "kitSurcoat", "kitLance", "bandNote_0", "bandNote_1", "vl3x3a", "vh2x4a",
                             "bookPulley_0", "bookPulley_1", "bookPulley_2", "bookPulley_3", "vh4x2a", "crate_0", "tent_0",
-                            "terrainEdge_shore_3", "floorArt_pitch_0_0", "vine_0", "tree_0", "vh4x2c", "vMarketBooth", "arsenaleGate"},
+                            "terrainEdge_shore_3", "floorArt_pitch_0_0", "vine_0", "tree_0", "vh4x2c", "vMarketBooth", "arsenaleGate", "vh2x2b",
+                            "vGalleyI", "vBannerBlue", "vBannerGreen", "vBannerRed", "vPavilionA", "sanNicoloCampanile", "vh2x4c", "sanGeminiano",
+                            "smCiborium"},
           "imports every good delivery: " + ", ".join(sorted(imported)))
     # No transparency.
     white = imported["vh4x2a"]
@@ -1672,31 +2456,107 @@ def self_test(work: Path) -> int:
     check("footprint's corners" in lean_fixes and re.search(r"off the diamond", lean_fixes) is not None and not any("vh4x2c" == k for _, k, _ in run.wrong_footprint),
           "takes a drawing a little off its diamond (2 px at 1:1), with a warning: " + lean_fixes)
     wrong = {key: why for _, key, why in run.wrong_footprint}
-    check(set(wrong) == {"vh2x3b", "smWallE", "procuratia", "vh2x2b", "smWallN", "vLandingShed"} and not set(wrong) & set(imported) and not set(wrong) & set(tall)
-          and all(f"Redraw it on a {item[k]['footprint'][0]} x {item[k]['footprint'][1]} footprint" in why for k, why in wrong.items())
+    check(set(wrong) == {"vh2x3b", "smWallE", "procuratia", "smWallN", "vLandingShed", "vGalleyJ", "vTransportI"} and not set(wrong) & set(imported)
+          and not set(wrong) & set(tall)
+          and all(f"Redraw it on a {item[k]['footprint'][0]} x {item[k]['footprint'][1]} footprint" in why or "Redraw it as the hull alone" in why
+                  for k, why in wrong.items())
           and "## Redraw: wrong footprint" in text, "holds every building drawn on another footprint, with the footprint to draw: " + ", ".join(sorted(wrong)))
     check(wrong.get("vh2x3b", "").startswith("drawn on another footprint than its 2 x 3: its left corner"),
           "a 4 x 2 house for a 2 x 3 kind: its corners off the diamond: " + wrong.get("vh2x3b", "-"))
-    check(re.match(r"drawn on a ground plate or with a shadow under it|its two lower edges rise .* not one projection", wrong.get("smWallE", "")) is not None,
-          "a tall wall drawn a tile off with a shadow on white: the shadow named, nothing fitted: " + wrong.get("smWallE", "-"))
+    check(wrong.get("smWallE", "").startswith("drawn on another footprint than its 4 x 2: its left corner") and "as drawn about 3 x 3" in wrong.get("smWallE", ""),
+          "a tall wall drawn a tile off (3 x 3) with a shadow on white: its corner under the shadow taken where its wall ends, the footprint as drawn named: "
+          + wrong.get("smWallE", "-"))
     check(wrong.get("procuratia", "").startswith("drawn on a ground plate or with a shadow under it: no wall rises from its left corner"),
           "a house on a ground plate: no wall at the plate's corners: " + wrong.get("procuratia", "-"))
-    check(wrong.get("vh2x2b", "").startswith("its footprint's diamond is drawn off the game's 2:1 angle: its lower edges rise 0.58 and 0.58")
-          and "too tall" not in wrong.get("vh2x2b", "x"), "a house at 30 degrees: held for its angle, not called too tall: " + wrong.get("vh2x2b", "-"))
+    thirty = "; ".join(imported["vh2x2b"].fixes)
+    row = mask(imported["vh2x2b"].image).crop((0, 79, 64, 80)).getbbox()
+    check("true isometric's 30 degrees" in thirty and "draw at 2:1" in thirty and row is not None and abs((row[0] + row[2]) / 2 - 32) <= 1,
+          "a 2 x 2 house at 30 degrees (its corners 2.5 px off 2:1, as near as an image model's 2:1): in, its front corner on the anchor, "
+          "with a warning naming 30 degrees: " + thirty)
     check(wrong.get("smWallN", "").startswith("drawn on another footprint than its 2 x 4: its left corner") and "It is also too tall for its footprint" in wrong.get("smWallN", ""),
           "a wall on another footprint and too tall: both reasons: " + wrong.get("smWallN", "-"))
-    check(wrong.get("vLandingShed", "").startswith("drawn on another footprint than its 3 x 2: its footprint's corners were not found")
-          and "front corner (its lowest point) lands 16" in wrong.get("vLandingShed", ""),
-          "an awning on posts on another footprint, fitted by its width: its front post off the anchor: " + wrong.get("vLandingShed", "-"))
+    check(wrong.get("vLandingShed", "").startswith("drawn on another footprint than its 3 x 2: its left corner") and "as drawn about 2 x 3" in wrong.get("vLandingShed", ""),
+          "an awning on posts on another footprint, fitted by its posts' feet: its corners off the diamond: " + wrong.get("vLandingShed", "-"))
     booth = imported["vMarketBooth"]
     row = mask(booth.image).crop((0, booth.image.height - 1, booth.image.width, booth.image.height)).getbbox()
-    check("by its width" in "; ".join(booth.fixes) and row is not None and abs((row[0] + row[2]) / 2 - 48) <= 1,
-          "an awning on posts on its own footprint: fitted by its width, its front post on the anchor (48, 66): " + "; ".join(booth.fixes))
+    check("by its posts' feet" in "; ".join(booth.fixes) and row is not None and abs((row[0] + row[2]) / 2 - 48) <= 1,
+          "an awning on posts on its own footprint: fitted by its posts' feet, its front post on the anchor (48, 66): " + "; ".join(booth.fixes))
     gate = imported["arsenaleGate"]
     row = mask(gate.image).crop((0, 127, 128, 128)).getbbox()
     check("a canvas filled at will, fitted" in "; ".join(gate.fixes) and "by its footprint's corners" in "; ".join(gate.fixes)
           and opaque_box(gate.image)[0::2] == (0, 128) and row is not None and abs((row[0] + row[2]) / 2 - 64) <= 1,
           "a 1024 square for a 128 x 128 frame, drawn at 80 %: fitted by its corners, not taken as x8: " + "; ".join(gate.fixes))
+    # The kinds that are not a box.
+    galley = imported["vGalleyI"]
+    row = mask(galley.image).crop((0, 111, 112, 112)).getbbox()
+    check("by its hull's length" in "; ".join(galley.fixes) and "where the checkerboard shows through" in "; ".join(galley.fixes)
+          and opaque_box(galley.image)[0::2] == (0, 112) and row is not None and abs((row[0] + row[2]) / 2 - 96) <= 1 and galley.image.getpixel((58, 40))[3] == 0,
+          "a galley on a checkerboard: across the frame, set down, its keel's lowest point on the anchor (96, 112), the gap between its sail and its "
+          "mast cleared: " + "; ".join(galley.fixes))
+    check(wrong.get("vGalleyJ", "").startswith("drawn turned") and "it is vGalleyI: deliver it under that name" in wrong.get("vGalleyJ", ""),
+          "a galley drawn along i, named vGalleyJ: held, turned, its mirror named: " + wrong.get("vGalleyJ", "-"))
+    check(wrong.get("vTransportI", "").startswith("drawn on water:") and "nothing of the sea" in wrong.get("vTransportI", ""),
+          "a transport on a patch of water: held, the hull alone asked: " + wrong.get("vTransportI", "-"))
+    for key, bottom in (("vBannerBlue", 75), ("vBannerGreen", 72)):
+        pole = imported[key].image
+        box, row = opaque_box(pole), mask(pole).crop((0, 40, 32, 41)).getbbox()
+        check(box is not None and abs(box[3] - bottom) <= 1 and abs(box[1] - 8) <= 1 and row is not None and abs((row[0] + row[2]) / 2 - 16) <= 1
+              and "by its height over its foot" in "; ".join(imported[key].fixes),
+              f"{key}: fitted by its height, its pole's foot on the footprint's centre (16, 72), its top on row 8: {box}; " + "; ".join(imported[key].fixes))
+    check(not imported["vBannerRed"].fixes and imported["vBannerRed"].image.tobytes() == made_up_pole(item["vBannerRed"], 1).tobytes(),
+          "a banner exactly x4, its pole's foot on the footprint's centre: taken as drawn, not moved")
+    tent_now = imported["vPavilionA"]
+    box, row = opaque_box(tent_now.image), mask(tent_now.image).crop((0, 54, 64, 55)).getbbox()
+    check(box is not None and abs(box[3] - 72) <= 1 and row is not None and abs((row[0] + row[2]) / 2 - 32) <= 1 and abs(row[2] - row[0] - 45) <= 2
+          and "by its wall's width" in "; ".join(tent_now.fixes),
+          f"a round tent: its wall the inscribed circle's width (45 px), its foot's front point at (32, 71): {box}, {row}; " + "; ".join(tent_now.fixes))
+    bell = imported["sanNicoloCampanile"]
+    check("where the checkerboard shows through" in "; ".join(bell.fixes) and bell.image.getpixel((15, 64))[3] == 0 and bell.image.getpixel((15, 90))[3] == 255,
+          "a belfry on a checkerboard: its openings cleared, its wall kept: " + "; ".join(bell.fixes))
+    stair = imported["vh2x4c"]
+    row = mask(stair.image).crop((0, 95, 96, 96)).getbbox()
+    check("its left corner hidden by something standing out of its wall" in "; ".join(stair.fixes) and row is not None and abs((row[0] + row[2]) / 2 - 32) <= 1
+          and opaque_box(stair.image)[0] <= 1, "a house whose outside stair hides its left corner: in, the corner taken by its right edge: " + "; ".join(stair.fixes))
+    church = imported["sanGeminiano"]
+    row = mask(church.image).crop((0, 95, 112, 96)).getbbox()
+    check(any(f.startswith("converted from JPEG") for f in church.fixes) and "by its footprint's corners" in "; ".join(church.fixes)
+          and row is not None and abs((row[0] + row[2]) / 2 - 64) <= 1, "a church with a door step, on white as a JPEG: in, on the anchor (64, 96): " + "; ".join(church.fixes))
+    cib = "; ".join(imported["smCiborium"].fixes)
+    row = mask(imported["smCiborium"].image).crop((0, 95, 64, 96)).getbbox()
+    check("a canvas x16 (1024 x 1536)" in cib and "a canvas filled at will, fitted" in cib and "by its posts' feet" in cib and row is not None
+          and abs((row[0] + row[2]) / 2 - 32) <= 1, "a ciborium on posts small on its frame x16: fitted by its posts' feet, not taken as x16: " + cib)
+    low = {key: why for _, key, why in run.too_low}
+    check(set(low) == {"sanMarcoCampanile"} and low["sanMarcoCampanile"].startswith("too low for its footprint: fitted by its footprint's corners")
+          and "## Redraw: too low" in text, "holds a tower drawn on 3 x 3 for a 2 x 2 campanile, too low: " + low.get("sanMarcoCampanile", "-"))
+    # bring() alone, on the same kinds drawn otherwise.
+    index = {e["key"].lower(): e for e in catalogue["items"]}
+
+    def held(image: Image.Image, key: str) -> tuple[str, list[str]]:
+        _, fixes, why = bring(image, item[key], None, mirror_of(item[key], index))
+        return why or "", fixes
+
+    canvas = Image.new("RGBA", (1024, 1024))
+    canvas.paste(made_up_openings(item["sanMarcoCampanile"], 4), (380, 40))
+    why, fixes = held(on_canvas(canvas, "white").convert("RGB"), "sanMarcoCampanile")
+    check(not why and any("the canvas's colour kept where the drawing encloses it" in f and "its openings transparent" in f for f in fixes),
+          "a belfry on white: in, its openings kept white with a warning: " + "; ".join(fixes))
+    canvas = Image.new("RGBA", (1024, 1024))
+    canvas.paste(made_up_prism(3, 3, item["vl3x3a"]["wall"], 6, slope=0.577), (60, 200))
+    why, _ = held(canvas, "vl3x3a")
+    check(isinstance(why, WrongFootprint) and why.startswith("its footprint's diamond is drawn off the game's 2:1 angle") and "true isometric's 30 degrees" in why
+          and "too tall" not in why, "a 3 x 3 at 30 degrees (its corners 3.7 px off 2:1): held for its angle: " + why)
+    lanky = made_up_building(item["vh2x4b"], 1)
+    why, _ = held(lanky.resize((lanky.width * 6, lanky.height * 12), Image.Resampling.NEAREST), "vh2x4b")
+    check(why.startswith("its footprint's diamond is drawn off the game's 2:1 angle") and "steeper than 2:1" in why and "It is also too tall" in why,
+          "a house stretched twice as tall (its diamond rising 1 px a px): held for its angle, too tall too: " + why)
+    canvas = Image.new("RGBA", (1024, 1024))
+    canvas.paste(made_up_round(item["vPavilionA"], 9, plate=True), (200, 180))
+    why, _ = held(canvas, "vPavilionA")
+    check(why.startswith("drawn on a ground plate: its lowest pixels are a diamond's two straight edges"), "a round tent on a ground plate: held: " + why)
+    canvas = Image.new("RGBA", (1024, 1024))
+    canvas.paste(made_up_pole(item["vBannerBlue"], 11, base=30), (380, 70))
+    why, _ = held(canvas, "vBannerBlue")
+    check(why.startswith("drawn on a ground plate: the base under its pole"), "a banner on a base as wide as its tile: held: " + why)
     check("## Palette" in text and "`vh2x4a`:" in text and "near the brief's palette" in run.palette["vh2x4a"], "reports each frame's palette: " + run.palette["vh2x4a"])
     check(run.new_floors == ["floorArt_pitch_0_0", "floorArt_pitch_1_9"] and run.floors.startswith("floor designs unchanged") and "drawn as sand" in run.floors,
           "makes the floor designs again after new floor frames (the pitches still sand): " + run.floors)
@@ -1726,8 +2586,10 @@ def self_test(work: Path) -> int:
 
     manifests = [json.loads((root / "public" / b / "manifest.json").read_text(encoding="utf-8")) for b in BANKS]
     zones = [m["zones"]["ch03_venice"] for m in manifests]
-    check(zones[0]["buildings"] == zones[1]["buildings"] and sorted(zones[0]["buildings"]["frames"]) == ["arsenaleGate", "sanZaccaria", "vMarketBooth", "vh2x4a", "vh4x2a", "vh4x2c", "vl2x2a", "vl3x3a"],
-          "both banks list the same buildings")
+    buildings = sorted(["arsenaleGate", "sanZaccaria", "vMarketBooth", "vh2x4a", "vh4x2a", "vh4x2c", "vl2x2a", "vl3x3a", "vh2x2b", "vGalleyI", "vBannerBlue",
+                        "vBannerGreen", "vBannerRed", "vPavilionA", "sanNicoloCampanile", "vh2x4c", "sanGeminiano", "smCiborium"])
+    check(zones[0]["buildings"] == zones[1]["buildings"] and sorted(zones[0]["buildings"]["frames"]) == buildings,
+          "both banks list the same buildings: " + ", ".join(sorted(zones[0]["buildings"]["frames"])))
     for name, f in zones[0]["buildings"]["frames"].items():
         a, b = item[name]["footprint"]
         check(f["w"] == 16 * (a + b) and f["anchorX"] == 16 * a and f["anchorY"] == f["h"] == item[name]["size"][1], f"{name}: the frame build.ts accepts")

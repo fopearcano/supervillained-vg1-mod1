@@ -45,6 +45,8 @@ interface Item {
   edges?: number;
   exists_now?: boolean;
   onWater?: boolean;
+  /** How a building that is not a box stands (scripts/art/import_brief.py fits it so): a pole on its footprint's centre, a round tent on its inscribed circle. */
+  shape?: 'pole' | 'round';
   essential?: boolean;
   cell?: [number, number];
   strip?: string;
@@ -97,7 +99,12 @@ describe('the level 3 art brief', () => {
       // Once the game has the kind (systems/world/buildings.ts), its footprint and height are the brief's.
       const def = known[e.key];
       if (def) expect([def.a, def.b, def.height], e.key).toEqual([a, b, e.height]);
+      if (e.shape) expect(e.onWater, e.key).toBe(false); // a kind on water is a hull
     }
+    // The kinds that are not a box (the importer fits them by their shape; their pages draw its guide).
+    expect(buildings.filter((e) => e.shape === 'pole').map((e) => e.key)).toEqual(['vBannerBlue', 'vBannerGreen', 'vBannerRed']);
+    expect(buildings.filter((e) => e.shape === 'round').map((e) => e.key)).toEqual(['vPavilionA']);
+    expect(buildings.filter((e) => e.shape && !['pole', 'round'].includes(e.shape))).toEqual([]);
   });
 
   it('asks exactly the game\'s buildings of its zone, at their block\'s frame, and says where each one stands', () => {
