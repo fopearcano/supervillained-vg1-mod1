@@ -5,12 +5,12 @@ import type { Texture, TextureSource } from 'pixi.js';
 import { drawCritter, drawShadow, poseFor } from './placeholders/critters';
 import { CAST_SPECS } from './placeholders/cast';
 import { drawSpecial, drawStoryProp, drawStoryTile } from './placeholders/storyArt';
-import { drawExitLandmark } from './environmentLandmarks';
+import { exitLandmarkArt } from './environmentLandmarks';
 import * as items from './placeholders/items';
 import * as props from './placeholders/props';
 import * as tiles from './placeholders/tiles';
 import type { PixelBuffer } from './pixelBuffer';
-import { environmentArtBank, environmentBuildings, environmentTerrain, preloadEnvironmentArt, warnBuildingShape, withEnvironmentArt, type ArtBank } from './environment';
+import { environmentArtBank, environmentBuildings, environmentLandmarks, environmentTerrain, preloadEnvironmentArt, warnBuildingShape, withEnvironmentArt, type ArtBank } from './environment';
 import { drawBuildingPlaceholder } from './placeholders/buildingArt';
 import { pixelFont } from '../render/text/pixelFont';
 import { BUILDINGS, buildingTexture, type BuildingKind } from '../../systems/world/buildings';
@@ -22,6 +22,7 @@ import {
   spriteName,
   textureName,
   RUN_ICON,
+  BAND_STRIP_KEYS,
   STORY_ITEM_KEYS,
   type AnimName,
   type CharacterDef,
@@ -156,7 +157,12 @@ export async function buildGlobalTextures(art: ArtBank = 'current', boot: BootAr
     [S.exitFlag, () => props.drawExitFlag()],
   ];
   const skipStrips = boot.storyStrips === false ? new Set<SpriteDef>(STORY_ITEM_KEYS.map((k) => S[k])) : null;
-  const strips = await Promise.all(gen.map(([def]) => def.file && !skipStrips?.has(def) ? loadSpriteStrip(def) : false));
+  // The band's delivered strips with the story's (nothing drawn for them here: the band draws its own).
+  const band = boot.storyStrips === false ? [] : BAND_STRIP_KEYS.map((k): SpriteDef => S[k]).filter((def) => def.file);
+  const [strips] = await Promise.all([
+    Promise.all(gen.map(([def]) => def.file && !skipStrips?.has(def) ? loadSpriteStrip(def) : false)),
+    Promise.all(band.map((def) => loadSpriteStrip(def))),
+  ]);
   for (const [i, [def, draw]] of gen.entries()) {
     if (strips[i]) continue;
     for (let v = 0; v < def.variants; v++) entries.push(sprite(def, v, draw(v)));
@@ -224,10 +230,12 @@ export function buildLevelTextures(pal: Palette): void {
   entries.push(sprite(S.fountain, 0, props.drawFountain()));
   entries.push(sprite(S.exitFlag, 0, props.drawExitFlag()));
   const level = packAtlas([...withEnvironmentArt(pal, entries), ...environmentTerrain(pal)], textures, 'level');
-  // Final code-authored threshold landmarks live on a page of their own. They follow the active
-  // palette without making the delivered environment banks report optional frames as missing.
+  // The threshold landmarks live on a page of their own: the bank's delivered drawings (its
+  // `landmarks` supplement), or, for a piece it does not list, the drawing in code in the active
+  // palette (the zone atlases never report them as missing frames).
   const extra: AtlasEntry[] = [];
-  for (let v = 0; v < S.exitLandmark.variants; v++) extra.push(sprite(S.exitLandmark, v, drawExitLandmark(pal, v)));
+  const delivered = environmentLandmarks();
+  for (let v = 0; v < S.exitLandmark.variants; v++) extra.push(sprite(S.exitLandmark, v, exitLandmarkArt(pal, v, delivered)));
   paletteAtlases.push([...level, ...packAtlas(extra, textures, 'level-landmarks')]);
   while (paletteAtlases.length > 2) for (const src of paletteAtlases.shift()!) src.destroy();
 }

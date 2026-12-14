@@ -1,0 +1,128 @@
+# Level 3 (Venice, 1201-1202): the art brief
+
+Level 3 plays on three stages: `venice` (the Castello shore, the Arsenale's rio and San Marco),
+`stMarks` (inside the Basilica) and `lido` (San Nicolo and the crusaders' camp on the Lido). The maps
+are made; their art is asked here, one key at a time. **No art is drawn by code**: until a key is
+delivered, a building shows as a plain labelled block of its exact size and everything else keeps
+the frame it has today. A delivery replaces them without any change to the code.
+
+| file | what it is |
+|---|---|
+| `catalogue.json` | every key: its file name, where it goes (`target`, `out`), its frame at 1:1 (`size`, `anchor`) and at x4 (`size_x4`, the size to deliver), its certainty, what it `depicts` and what to `avoid`, its `priority`, its page; on top the palette, the scale and the changes made to the design's catalogue (`changes`) |
+| `pages/` | one page per key (`<key>.png`), one sheet per floor material (`floor_<material>.png`) and terrain kind (`terrain_<kind>.png`): the frame at x4 with its guides, the scale strip, the palette. Made by `scripts/art/brief_pages.py` from `catalogue.json` alone |
+| `overview/` | each stage seen as in the game, twice its size (`venice.png`, `stMarks.png`, `lido.png`): every building a plain block at its footprint and height, labelled with its key, the ground by kind, the props, the scenes' markers, the compass. Where each drawing stands and what stands in front of it. `stages.json`: the stages drawn. Made by `scripts/art/brief_overview.py` |
+| `delivery/` | where the delivered PNGs go (or give the importer a zip) |
+| `IMPORT.md` | the importer's last report |
+
+506 keys: 72 buildings, 25 zone frames, 321 floor frames, 65 terrain cells, 4 exit-threshold
+pieces, 2 kit pieces, 10 band frames; 7 more are listed only (`target: "other"`: the hound, the
+tear / mask / halo props and their HUD icons belong to other briefs).
+
+## The common rules
+
+1. **Geometry.** Pixel art at 1:1 for an isometric tile of 32 x 16 px (a grid point (gx, gy) is on
+   screen at `sx = (gx - gy) * 16`, `sy = (gx + gy) * 8`: i runs down-right, j down-left).
+   - A **building** stands on a footprint of a x b tiles (a along i, b along j). Its frame is
+     `w = 16(a + b)` wide and `h = 8(a + b) + height` tall, its anchor `(16a, h)`: the footprint's
+     front corner, on the frame's bottom row. The footprint's diamond is the ground under it: the
+     walls rise from its two lower edges and **nothing is drawn below them** (that ground is the
+     stage's). `height` = `wall + roof`, the building's highest point above the diamond, reaches the
+     frame's top. Ships and boats stand on water: their waterline sits on the two lower edges.
+   - A **floor frame** and a **terrain cell** are 32 x 16, anchored at (16, 0), the tile's top corner.
+   - Everything else has the frame and the anchor its page shows (the anchor is where it touches
+     the ground).
+2. **Light from the left.** The **+j face** (the lower-left one) is **lit**, the **+i face** (the
+   lower-right one) **shaded**. On `venice` and `stMarks` +j looks west and +i south; on `lido` (its
+   map turned 28 degrees along the island) WNW and SSW. Each building's page names its two faces.
+3. **Inks.** Outlines in the three inks `#0a5a5b`, `#063f43`, `#211b2b`; never black.
+4. **1-bit alpha.** A pixel is opaque or transparent: no soft edges, no drop shadows on the ground,
+   no glow. The one exception is `terrainBackdrop`, opaque all over.
+5. **The time is 1201-1202.** Brick, timber and curved tiles; little marble outside San Marco; the
+   Doge's palace is Ziani's, not the Gothic one; San Marco's domes are low and brick. Every key's
+   `avoid` lists what came later (the bronze horses arrive after 1204, the clock tower in 1499, the
+   Procuratie of 1512...). Not drawn in level 3 at all: the clock tower, the Library, the Procuratie
+   Nuove, the Bridge of Sighs, the bronze horses, the Molo's columns.
+6. **Palette (D9).** Draw with the `ch03_venice` **VIBRANT** ramps (`palette.vibrant` in
+   `catalogue.json`; every page shows them) and the inks. The same drawing goes into **both** art
+   banks unchanged (`public/environment-ink/` and `public/environment-ink-vibrant/`): the current
+   bank's teal ramps, also on every page, are for reference only.
+7. **Scale (D11).** A storey is 18 px, a roof about 12 px. The cast is out of scale on purpose and
+   stays so: Zampano is 30 px tall, a man 93 px (about five storeys, about ten times the buildings'
+   scale). Every page draws that strip at its x4.
+8. **Certainty (D12).** Every key says how much is known: **KNOWN** (a source says so), **LIKELY**
+   (inferred from sources or what survives), **CONJECTURE** (a reasoned guess), **ADAPTATION**
+   (invented for the game); a `depicts` that mixes them says which part is which. Draw a conjecture
+   plainly: no invented coats of arms, no inscriptions.
+9. **Attribution (D14).** The maps' shapes (shores, canals, squares) were traced from OpenStreetMap:
+   Map data © OpenStreetMap contributors (ODbL).
+
+## How to deliver
+
+- **One PNG per key, named `<key>.png`**: `sanMarco.png`, `fountain_0.png`,
+  `floorArt_pitch_2_5.png`, `terrainEdge_quay_9.png`, `exit_gangplank_NW_front.png`,
+  `bandPulley_1.png`, `terrainBackdrop.png`. The case does not matter; `_x4`, `-x4` and `@4x` at
+  the end of the name are forgiven.
+- **Drawn at x4**: a 192 x 184 frame is delivered 768 x 736 (`size_x4`), each pixel of the 1:1
+  frame a 4 x 4 block of one colour, the anchor where the page's red cross is.
+- **On a transparent background** (an RGBA PNG), the drawing alone: none of the page's guides.
+- A sheet (floors, terrain) shows a group's cells together, but **each cell comes back as its own
+  PNG**. The band's strips too: one PNG per frame (`bandPulley_0` ... `bandPulley_3`); the importer
+  puts a strip together once all its frames are there.
+- **Partial deliveries are welcome.** Whatever is delivered goes in; the rest keeps its block or its
+  current frame. Deliver in this order (`priority` in `catalogue.json`):
+  1. **first** (159 keys): the landmarks, the church's pieces and the ships the stages place (San
+     Marco, its campanile, the Doge's palace, the Procuratia, San Zaccaria, the Bragora, San
+     Geminiano, the Orseolo hospice, the Arsenale's gate and slips, the squero's hull, San Nicolo, its
+     campanile and monastery, the eleven `sm...` pieces inside the Basilica, the seven ships placed
+     in level 3); the houses placed six times or more (`vh2x4a`, `vh4x2b`, `vl1x1a`, `vl1x1b`,
+     `vl1x2a`, `vl1x2b`, `vl2x1a`, `vl2x1b`, `vl3x3a`); the **108 essential floor frames** (the most
+     used phase of each material and edge set: with them every tile has its exact edges); the lagoon
+     water and the dark masonry (`deep_0`, `deep_1`, `wallBase_0`); `terrainBackdrop`; the gangplank
+     exit 3.4 uses (`exit_gangplank_NW_back`, `_front`); the two kit pieces (`kitSurcoat`,
+     `kitLance`).
+  2. **next** (87): the other houses, boats and camp pieces placed in level 3, the other 22 zone
+     frames (wellhead, mooring post, stall, tents, trees, vine, thicket, precinct wall, dune grass),
+     the shore and quay edges, the band's frames, the NE gangplank.
+  3. **later** (253): the other phases of the floors (they only vary the pattern), the masonry and
+     verge edges, the four accents, and the six `...Dressed` ships (for level 4.1).
+
+What the importer forgives: another size (a big square canvas, soft edges, a gradient) is cropped
+to the drawing and scaled to the frame (a building so that its footprint's corners land on the
+frame's diamond), its alpha cut at 50 %, its colours reduced to 64; an anchor more than 1 px off is
+moved onto the anchor; what rises above the frame or spills below the footprint's edges is clipped.
+A x4 drawing exactly 4 times its frame is taken as it is (reduced by area); a building that,
+once scaled, is lower than its frame stands on its anchor with empty rows over it. Each fix is
+reported, with its size. It refuses only: a file that is not a PNG, a name that is not a key (with the
+nearest keys it could be), a key of another brief (`target: "other"`), a key delivered twice (the
+first file is used), a drawing with nothing opaque, and an exit threshold that would close the
+passage his feet walk through (the game's rule for every threshold, `tests/landmarkArt.test.ts`).
+It never repaints: the pixels are the artist's.
+
+## How to import
+
+```bash
+python3 -I scripts/art/import_brief.py docs/art-brief/level3/delivery --dry-run  # the report only (IMPORT.md)
+python3 -I scripts/art/import_brief.py docs/art-brief/level3/delivery            # into the game
+python3 -I scripts/art/import_brief.py delivery.zip --root /tmp/copy               # into a copy (its public/ and src/)
+python3 -I scripts/art/import_brief.py --self-test                                 # its own checks, on made-up deliveries
+python3 -I scripts/art/brief_pages.py                                              # the pages again, from catalogue.json
+python3 -I scripts/art/brief_overview.py                                           # the overviews again, from the game's stages
+```
+
+Where a delivered key goes, identically in both banks:
+
+| target | file | how |
+|---|---|---|
+| `buildings` | `public/environment-ink*/ch03_venice-buildings.png` | packed with the zone's other delivered buildings; `zones.ch03_venice.buildings` in each bank's `manifest.json` lists its frame |
+| `zone` | `public/environment-ink*/ch03_venice.png` | drawn into the frame's own rectangle (nothing else moves) |
+| `floor` | `public/environment-ink*/ch03_venice.png` | a redraw into its own rectangle; a new name appended below the atlas's frames and listed in the zone's frames |
+| `terrain` | `public/environment-ink*/ch03_venice-terrain.png` | into its cell of the fixed 406 x 146 layout (`cell`) |
+| `landmarks` | `public/environment-ink*/landmarks.png` | packed; the manifest's `landmarks` lists its frame |
+| `world-props` | `public/sprites/world-props/<key>.png` | one file for both banks; `src/core/assets/briefArt.ts` lists it |
+| `band` | `public/sprites/band/<strip>.png` | the strip's frames in a row, once all are delivered; `src/core/assets/briefArt.ts` lists it |
+
+A zone with delivered frames lists them in each bank's manifest (`zones.<zone>.delivered`): the
+vibrant bank's recolour (`scripts/recolor_environment_atlases.py`) leaves them as they are, the
+terrain painter (`scripts/paint_terrain_art.py`) keeps them, and the vibrancy report marks the zone
+`delivered` (`docs/art-direction/vibrant-palette-report.json`). After an import: `npm test`,
+`npm run build`, then look at the stages (`npm run screens`, `npm run smoke -- 3.1 3.2 3.3 3.4`).

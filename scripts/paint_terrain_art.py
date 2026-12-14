@@ -1,4 +1,8 @@
-"""Rasterize the Color Ink terrain supplements into the runtime's fixed 406 × 146 atlas."""
+"""Rasterize the Color Ink terrain supplements into the runtime's fixed 406 × 146 atlas.
+
+A cell the zone lists as `delivered` (a drawing from the art brief, imported by
+scripts/art/import_brief.py) is kept as it is in the atlas: never repainted.
+"""
 
 import json
 import math
@@ -226,11 +230,35 @@ def paint_backdrop(palette, motif, seed):
     return backdrop.convert("RGBA")
 
 
+def terrain_cells():
+    """The atlas's cells by frame name (src/core/assets/terrainArt.ts, terrainArtworkFrames)."""
+    names = [f"terrainEdge_{kind}_{mask}" for kind in EDGES for mask in range(1, 16)]
+    names += [f"terrainAccent_{variant}" for variant in range(4)]
+    cells = {name: (*tile_position(i), TILE_W, TILE_H) for i, name in enumerate(names)}
+    cells["terrainBackdrop"] = (276, 2, BACKDROP_SIZE, BACKDROP_SIZE)
+    return cells
+
+
+def keep_delivered(atlas, zone, path):
+    """Put the zone's delivered cells back from the atlas on disk (one drawing, never repainted)."""
+    cells = terrain_cells()
+    delivered = [name for name in zone.get("delivered", []) if name in cells]
+    if not delivered or not path.is_file():
+        return
+    with Image.open(path) as old:
+        old = old.convert("RGBA")
+        for name in delivered:
+            x, y, w, h = cells[name]
+            atlas.paste(old.crop((x, y, x + w, y + h)), (x, y))
+
+
 def main():
     for bank in BANKS:
         directory = ROOT / "public" / bank
         manifest_path = directory / "manifest.json"
-        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        raw = manifest_path.read_bytes().decode("utf-8")
+        newline = "\r\n" if "\r\n" in raw else "\n"
+        manifest = json.loads(raw)
         for index, (zone_id, zone) in enumerate(manifest["zones"].items()):
             backdrop, accent, material = ZONES[zone_id]
             atlas = Image.new("RGBA", (ATLAS_W, ATLAS_H))
@@ -239,8 +267,9 @@ def main():
                 atlas.paste(paint_accent(zone["palette"], accent, material, variant), tile_position(60 + variant))
             atlas.paste(paint_backdrop(zone["palette"], backdrop, 335 + index * 34), (276, 2))
             zone["terrain"] = name = f"{zone_id}-terrain.png"
+            keep_delivered(atlas, zone, directory / name)
             atlas.save(directory / name, optimize=True)
-        manifest_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        manifest_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline=newline)
 
 
 if __name__ == "__main__":

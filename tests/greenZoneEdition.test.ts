@@ -3,8 +3,8 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { LEVEL_1 } from '../src/content/levels/level1';
 import { computeViewport } from '../src/core/app/display';
-import { CHARACTERS, RUN_ICON, SPRITES, STORY_ITEM_KEYS, type CharacterDef, type SpriteDef } from '../src/core/assets/manifest';
-import { EDITION_BANKS, EDITION_BOOT, EDITION_FILES, EDITION_TAGS, EDITION_ZONES, WALK_CHARACTERS } from '../src/greenZoneEdition';
+import { BAND_STRIP_KEYS, CHARACTERS, RUN_ICON, SPRITES, STORY_ITEM_KEYS, type CharacterDef, type SpriteDef } from '../src/core/assets/manifest';
+import { EDITION_BANKS, EDITION_BOOT, EDITION_FILES, EDITION_TAGS, EDITION_ZONES, WALK_CHARACTERS, editionBank, type BankManifest } from '../src/greenZoneEdition';
 import { fitLine } from '../src/ui/text/format';
 
 /**
@@ -91,9 +91,10 @@ describe('the Green Zone test edition', () => {
   it('requests no sprite strip it does not ship: each one with a file is a story item (drawn in code there) or shipped', () => {
     // The boot loads a delivered strip for every sprite with a `file` (core/assets/build.ts) but
     // the story items' in the edition (BootArt.storyStrips false); a missing file would fall back
-    // to the procedural art without a word, so it must be in EDITION_FILES.
+    // to the procedural art without a word, so it must be in EDITION_FILES. The band's delivered
+    // strips are the story's too (BAND_STRIP_KEYS: not loaded without storyStrips).
     expect(EDITION_BOOT.storyStrips).toBe(false);
-    const story = new Set<string>(STORY_ITEM_KEYS);
+    const story = new Set<string>([...STORY_ITEM_KEYS, ...BAND_STRIP_KEYS]);
     const withFile = (Object.values(SPRITES) as SpriteDef[]).filter((d) => d.file);
     expect(withFile.length).toBeGreaterThan(0);
     const unshipped = withFile.filter((d) => !story.has(d.key) && !EDITION_FILES.includes(d.file!)).map((d) => `${d.key}: ${d.file}`);
@@ -133,5 +134,25 @@ describe('the Green Zone test edition', () => {
         expect(existsSync(`public/${bank}/${manifest.zones[id]!.image}`), `${bank}/${id}`).toBe(true);
       }
     }
+  });
+
+  it('cuts each bank down to its zones and ships every file that cut manifest names (the thresholds\' drawings too)', () => {
+    for (const bank of EDITION_BANKS) {
+      const full = JSON.parse(readFileSync(`public/${bank}/manifest.json`, 'utf8')) as BankManifest & { floorDesigns?: unknown };
+      const { manifest, files } = editionBank(full);
+      const cut = manifest as BankManifest & { floorDesigns?: unknown };
+      expect(Object.keys(cut.zones), bank).toEqual([...EDITION_ZONES]);
+      expect(cut.floorDesigns, bank).toBeUndefined();
+      for (const lookup of Object.values(cut.chapterThemes ?? {})) for (const id of Object.values(lookup)) expect(EDITION_ZONES, bank).toContain(id);
+      // The park gate of the walk is an exit threshold: its delivered drawing, once the bank has one, goes with it.
+      expect(cut.landmarks, bank).toEqual(full.landmarks);
+      if (full.landmarks) expect(files, bank).toContain(full.landmarks.image);
+      for (const file of files) expect(existsSync(`public/${bank}/${file}`), `${bank}/${file}`).toBe(true);
+    }
+    // A bank with delivered thresholds: the edition lists them and ships their atlas.
+    const zone = { image: 'z.png', terrain: 'z-terrain.png' };
+    const withLandmarks = editionBank({ version: 1, zones: { ch01_greenzone: zone, other: { image: 'o.png' } }, landmarks: { image: 'landmarks.png' } });
+    expect(withLandmarks.files).toEqual(['z.png', 'z-terrain.png', 'landmarks.png']);
+    expect(Object.keys(withLandmarks.manifest)).toEqual(['version', 'chapterThemes', 'themeFallbacks', 'zones', 'landmarks']);
   });
 });

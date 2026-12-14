@@ -44,6 +44,39 @@ export function exitLandmarkVariantInfo(variant: number): { style: ExitLandmarkS
   return { style, orientation, part };
 }
 
+/**
+ * The frame a delivered drawing of a threshold piece has in a bank's `landmarks` supplement
+ * (core/assets/environment.ts; the art brief's key: docs/art-brief/): `exit_<style>_<NE|NW>_<back|front>`.
+ */
+export function exitLandmarkFrameName(variant: number): string {
+  const { style, orientation, part } = exitLandmarkVariantInfo(variant);
+  return `exit_${style}_${orientation}_${part}`;
+}
+
+/** Every frame name a landmarks supplement may list, in variant order. */
+export const EXIT_LANDMARK_FRAME_NAMES: readonly string[] = Array.from({ length: EXIT_LANDMARK_VARIANTS }, (_, v) => exitLandmarkFrameName(v));
+
+/** A delivered piece: its drawing and the frame it was cut from. */
+export interface DeliveredLandmark {
+  readonly w: number;
+  readonly h: number;
+  readonly anchorX: number;
+  readonly anchorY: number;
+  readonly image: PixelBuffer;
+}
+
+/**
+ * A threshold piece's picture: the bank's delivered drawing when its `landmarks` supplement lists
+ * the piece at the threshold's exact frame (EXIT_LANDMARK_FRAME), else the drawing in code. Only
+ * the picture changes: the piece stays scenery, never a map prop, so it blocks nothing.
+ */
+export function exitLandmarkArt(pal: Palette, variant: number, delivered: ReadonlyMap<string, DeliveredLandmark>): PixelBuffer {
+  const frame = delivered.get(exitLandmarkFrameName(variant));
+  const { w, h, anchorX, anchorY } = EXIT_LANDMARK_FRAME;
+  if (frame && frame.w === w && frame.h === h && frame.anchorX === anchorX && frame.anchorY === anchorY && frame.image.w === w && frame.image.h === h) return frame.image;
+  return drawExitLandmark(pal, variant);
+}
+
 function outline(pb: PixelBuffer, color: string): PixelBuffer {
   pb.outline(rgba(color), true);
   return pb;
