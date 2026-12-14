@@ -10,6 +10,7 @@ the frame it has today. A delivery replaces them without any change to the code.
 |---|---|
 | `catalogue.json` | every key: its file name, where it goes (`target`, `out`), its frame at 1:1 (`size`, `anchor`) and at x4 (`size_x4`, the size to deliver), its certainty, what it `depicts` and what to `avoid`, its `priority`, its page; on top the palette, the scale and the changes made to the design's catalogue (`changes`) |
 | `pages/` | one page per key (`<key>.png`), one sheet per floor material (`floor_<material>.png`) and terrain kind (`terrain_<kind>.png`): the frame at x4 with its guides, the scale strip, the palette. Made by `scripts/art/brief_pages.py` from `catalogue.json` alone |
+| `overview/` | each stage seen as in the game, twice its size (`venice.png`, `stMarks.png`, `lido.png`): every building a plain block at its footprint and height, labelled with its key, the ground by kind, the props, the scenes' markers, the compass. Where each drawing stands and what stands in front of it. `stages.json`: the stages drawn. Made by `scripts/art/brief_overview.py` |
 | `delivery/` | where the delivered PNGs go (or give the importer a zip) |
 | `IMPORT.md` | the importer's last report |
 
@@ -89,9 +90,13 @@ What the importer forgives: another size (a big square canvas, soft edges, a gra
 to the drawing and scaled to the frame (a building so that its footprint's corners land on the
 frame's diamond), its alpha cut at 50 %, its colours reduced to 64; an anchor more than 1 px off is
 moved onto the anchor; what rises above the frame or spills below the footprint's edges is clipped.
-Each fix is reported, with its size. It refuses only: a file that is not a PNG, a name that is not a
-key (with the nearest keys it could be), a drawing with nothing opaque, and an exit threshold that
-would close the passage his feet walk through. It never repaints: the pixels are the artist's.
+A x4 drawing exactly 4 times its frame is taken as it is (reduced by area); a building that,
+once scaled, is lower than its frame stands on its anchor with empty rows over it. Each fix is
+reported, with its size. It refuses only: a file that is not a PNG, a name that is not a key (with the
+nearest keys it could be), a key of another brief (`target: "other"`), a key delivered twice (the
+first file is used), a drawing with nothing opaque, and an exit threshold that would close the
+passage his feet walk through (the game's rule for every threshold, `tests/landmarkArt.test.ts`).
+It never repaints: the pixels are the artist's.
 
 ## How to import
 
@@ -101,6 +106,7 @@ python3 -I scripts/art/import_brief.py docs/art-brief/level3/delivery           
 python3 -I scripts/art/import_brief.py delivery.zip --root /tmp/copy               # into a copy (its public/ and src/)
 python3 -I scripts/art/import_brief.py --self-test                                 # its own checks, on made-up deliveries
 python3 -I scripts/art/brief_pages.py                                              # the pages again, from catalogue.json
+python3 -I scripts/art/brief_overview.py                                           # the overviews again, from the game's stages
 ```
 
 Where a delivered key goes, identically in both banks:

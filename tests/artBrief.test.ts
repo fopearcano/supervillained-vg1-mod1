@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { EXIT_LANDMARK_FRAME, EXIT_LANDMARK_FRAME_NAMES } from '../src/core/assets/environmentLandmarks';
 import { BAND_STRIP_KEYS, SPRITES, type SpriteDef } from '../src/core/assets/manifest';
 import { terrainArtworkFrames } from '../src/core/assets/terrainArt';
-import { BUILDINGS, type BuildingDef } from '../src/systems/world/buildings';
+import { STORY_MAPS } from '../src/content/maps/storyMaps';
+import { BUILDINGS, type BuildingDef, type BuildingPlacement } from '../src/systems/world/buildings';
 
 /**
  * The level 3 art brief (docs/art-brief/level3/) against the game's contracts: every key the artist
@@ -38,6 +39,7 @@ interface Item {
   anchorX?: number;
   anchorY?: number;
   faces?: string[];
+  uses?: Record<string, number>;
   material?: string;
   phase?: number;
   edges?: number;
@@ -176,6 +178,32 @@ describe('the level 3 art brief', () => {
       }
     }
     expect(band).toHaveLength(BAND_STRIP_KEYS.reduce((n, k) => n + SPRITES[k].variants, 0));
+  });
+
+  it('has an overview of every stage its buildings stand on, of the stages as the game has them', () => {
+    const drawn = JSON.parse(readFileSync(`${DIR}/overview/stages.json`, 'utf8')) as Record<
+      string,
+      { base: string; rows: string[]; buildings: BuildingPlacement[] }
+    >;
+    const stages = new Set(of('building').flatMap((e) => Object.keys(e.uses ?? {})));
+    expect(stages.size).toBeGreaterThan(0);
+    for (const key of stages) {
+      expect(drawn[key], key).toBeDefined();
+      expect(existsSync(`${DIR}/overview/${key}.png`), key).toBe(true);
+    }
+    const keys = new Set(of('building').map((e) => e.key));
+    const maps = STORY_MAPS as Readonly<Record<string, { base: string; rows: readonly string[]; buildings?: readonly BuildingPlacement[] }>>;
+    for (const [key, stage] of Object.entries(drawn)) {
+      for (const p of stage.buildings) expect(keys.has(p.kind), `${key}: ${p.kind}`).toBe(true);
+      // Once the game places the buildings, the overview shows its stage: after a stage changes,
+      // python3 -I scripts/art/brief_overview.py draws it again.
+      const game = maps[key];
+      if (!game?.buildings?.length) continue;
+      const stale = `overview/stages.json differs from the game's ${key}: run python3 -I scripts/art/brief_overview.py`;
+      expect(stage.base, stale).toBe(game.base);
+      expect(stage.rows, stale).toEqual([...game.rows]);
+      expect(stage.buildings, stale).toEqual(game.buildings.map(({ kind, i, j }) => ({ kind, i, j })));
+    }
   });
 
   it('has every page it names, and no other', () => {
