@@ -4,6 +4,7 @@ import { MENOMALE_CHARACTER } from './menomaleCharacter';
 import { PROFESSOR_CHARACTER } from './professorCharacter';
 import { DOGE_CHARACTER, HUMAN_CAST } from './nativeCast';
 import { EXIT_LANDMARK_FRAME, EXIT_LANDMARK_VARIANTS } from './environmentLandmarks';
+import { BRIEF_STRIPS } from './briefArt';
 
 /**
  * Sprite manifest: the single place that describes every sprite the game uses.
@@ -78,6 +79,15 @@ export interface SpriteDef {
   variants: number;
   /** Optional PNG strip (variants side by side, each w x h), path relative to /public. */
   file?: string;
+}
+
+/**
+ * A sprite the art brief asks for (docs/art-brief/): its delivered strip once the importer lists
+ * one (core/assets/briefArt.ts), else none, and it keeps its drawing in code.
+ */
+function brief<D extends SpriteDef>(def: D): D {
+  const file = BRIEF_STRIPS[def.key];
+  return file ? { ...def, file } : def;
 }
 
 /** The story cast (generated on demand; same 40x40 frame and anchor as Zampanò). */
@@ -454,19 +464,20 @@ export const SPRITES = {
   /** A looter's sack (7.9): over a runner's head, lying in the street, heaped at a post. */
   sack: { key: 'sack', w: 12, h: 12, anchorX: 6, anchorY: 11, variants: 1, file: 'sprites/world-props/looters-sack.png' },
   // The knight's kit (systems/campaign/kit.ts): twelve pieces of harness, one hidden on each dream
-  // errand's stage and found by the nose (story/walk/forage.ts); drawn in code (placeholders/storyArt.ts).
-  kitPennon: { key: 'kitPennon', w: 15, h: 10, anchorX: 7, anchorY: 8, variants: 1 },
-  kitSpurs: { key: 'kitSpurs', w: 15, h: 9, anchorX: 7, anchorY: 8, variants: 1 },
-  kitSurcoat: { key: 'kitSurcoat', w: 14, h: 11, anchorX: 7, anchorY: 9, variants: 1 },
-  kitLance: { key: 'kitLance', w: 20, h: 8, anchorX: 9, anchorY: 6, variants: 1 },
-  kitSaddle: { key: 'kitSaddle', w: 17, h: 12, anchorX: 8, anchorY: 10, variants: 1 },
-  kitCoif: { key: 'kitCoif', w: 13, h: 12, anchorX: 6, anchorY: 10, variants: 1 },
-  kitMittens: { key: 'kitMittens', w: 15, h: 9, anchorX: 7, anchorY: 8, variants: 1 },
-  kitBridle: { key: 'kitBridle', w: 15, h: 11, anchorX: 7, anchorY: 9, variants: 1 },
-  kitWhetstone: { key: 'kitWhetstone', w: 13, h: 7, anchorX: 6, anchorY: 5, variants: 1 },
-  kitSeal: { key: 'kitSeal', w: 12, h: 13, anchorX: 6, anchorY: 11, variants: 1 },
-  kitHorseshoe: { key: 'kitHorseshoe', w: 12, h: 11, anchorX: 6, anchorY: 9, variants: 1 },
-  kitHorn: { key: 'kitHorn', w: 16, h: 10, anchorX: 8, anchorY: 8, variants: 1 },
+  // errand's stage and found by the nose (story/walk/forage.ts); drawn in code (placeholders/storyArt.ts)
+  // until the art brief delivers a piece (`brief`: level 3's surcoat and lance are asked).
+  kitPennon: brief({ key: 'kitPennon', w: 15, h: 10, anchorX: 7, anchorY: 8, variants: 1 }),
+  kitSpurs: brief({ key: 'kitSpurs', w: 15, h: 9, anchorX: 7, anchorY: 8, variants: 1 }),
+  kitSurcoat: brief({ key: 'kitSurcoat', w: 14, h: 11, anchorX: 7, anchorY: 9, variants: 1 }),
+  kitLance: brief({ key: 'kitLance', w: 20, h: 8, anchorX: 9, anchorY: 6, variants: 1 }),
+  kitSaddle: brief({ key: 'kitSaddle', w: 17, h: 12, anchorX: 8, anchorY: 10, variants: 1 }),
+  kitCoif: brief({ key: 'kitCoif', w: 13, h: 12, anchorX: 6, anchorY: 10, variants: 1 }),
+  kitMittens: brief({ key: 'kitMittens', w: 15, h: 9, anchorX: 7, anchorY: 8, variants: 1 }),
+  kitBridle: brief({ key: 'kitBridle', w: 15, h: 11, anchorX: 7, anchorY: 9, variants: 1 }),
+  kitWhetstone: brief({ key: 'kitWhetstone', w: 13, h: 7, anchorX: 6, anchorY: 5, variants: 1 }),
+  kitSeal: brief({ key: 'kitSeal', w: 12, h: 13, anchorX: 6, anchorY: 11, variants: 1 }),
+  kitHorseshoe: brief({ key: 'kitHorseshoe', w: 12, h: 11, anchorX: 6, anchorY: 9, variants: 1 }),
+  kitHorn: brief({ key: 'kitHorn', w: 16, h: 10, anchorX: 8, anchorY: 8, variants: 1 }),
   // The plunder of Constantinople (Constantinople_1204_Objects.zip, as delivered in
   // public/sprites/plunder/): in the world, four small treasures to gather in 7.9's ashes and two
   // big ones at the common pile; their detail drawings shown close up (ui/story/showcase.ts).
@@ -486,6 +497,13 @@ export const SPRITES = {
   // sand bucket of 1.1 (upside down, its handle hanging) and the far-too-big great helm of 2.1.
   sandBucket: { key: 'sandBucket', w: 20, h: 17, anchorX: 10, anchorY: 8, variants: 1, file: 'sprites/world-props/sand-bucket.png' },
   bigHelm: { key: 'bigHelm', w: 26, h: 20, anchorX: 13, anchorY: 10, variants: 1, file: 'sprites/world-props/great-helm.png' },
+  // The One-Dog Band's drawings the art brief asks for (ui/story/band/): the pulley's hoist on the
+  // pier (its four turns), the note over a thing not yet played (its two bobs), the Wonders Book's
+  // close-up of the pulley. Each is drawn in code (bandWorldArt.ts, bandArt.ts) until its strip is
+  // delivered; only then is it loaded (BAND_STRIP_KEYS).
+  bandPulley: brief({ key: 'bandPulley', w: 24, h: 36, anchorX: 17, anchorY: 35, variants: 4 }),
+  bandNote: brief({ key: 'bandNote', w: 10, h: 11, anchorX: 5, anchorY: 10, variants: 2 }),
+  bookPulley: brief({ key: 'bookPulley', w: 34, h: 36, anchorX: 0, anchorY: 0, variants: 4 }),
 } satisfies Record<string, SpriteDef>;
 
 /**
@@ -552,6 +570,13 @@ export const STORY_ITEM_KEYS = [
   'kitMittens', 'kitBridle', 'kitWhetstone', 'kitSeal', 'kitHorseshoe', 'kitHorn',
   ...PLUNDER_KEYS,
 ] as const satisfies readonly SpriteKey[];
+
+/**
+ * The band's strips (SPRITES, `brief`): loaded at boot when delivered, never drawn there (their
+ * drawings in code are the band's own, made on first use); the story's, so the Green Zone test edition
+ * does not load them (`BootArt.storyStrips`).
+ */
+export const BAND_STRIP_KEYS = ['bandPulley', 'bandNote', 'bookPulley'] as const satisfies readonly SpriteKey[];
 
 export function textureName(key: string, anim: AnimName, dir: Dir8, frame: number): string {
   return `${key}_${anim}_${dir}_${frame}`;

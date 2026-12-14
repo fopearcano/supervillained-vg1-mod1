@@ -1,3 +1,5 @@
+import { textures } from '../../../core/assets';
+import { spriteName } from '../../../core/assets/manifest';
 import { PixelBuffer } from '../../../core/assets/pixelBuffer';
 import { rgba } from '../../../core/util/color';
 import type { BandId } from '../../../systems/campaign/band';
@@ -8,7 +10,9 @@ import { Texture } from 'pixi.js';
  * same tiny rasterizer, in the game's palette): the six instruments and the Professor's radiator,
  * each a still drawing plus the moving parts its pad animates (the pulley's wheel turning, the
  * pestle, the chalk stub, the rings' two shakes). Made on first use and kept: only the story's
- * Book draws them, so the Green Zone test edition never builds them.
+ * Book draws them, so the Green Zone test edition never builds them. The art brief asks for the
+ * pulley's close-up (docs/art-brief/level3/): once delivered, its strip (SPRITES `bookPulley`,
+ * 34 x 36 a frame) is drawn instead (`deliveredPulley`).
  */
 
 const INK = '#1a1410';
@@ -285,10 +289,16 @@ function texture(key: string, draw: () => PixelBuffer): Texture {
   return t;
 }
 
-/** The band's textures, made once. */
+/** The pulley close-up's delivered frame `frame` (0-3; its strip loaded at boot), or null: drawn in code. */
+export function deliveredPulley(frame: number): Texture | null {
+  const name = spriteName('bookPulley', ((frame % 4) + 4) % 4);
+  return textures.has(name) ? textures.get(name) : null;
+}
+
+/** The band's textures, made once (the pulley's delivered frames when there are). */
 export const BAND_ART = {
   bucket: () => texture('bucket', drawBucket),
-  pulley: (frame: number) => texture(`pulley${frame % 4}`, () => drawPulley(frame)),
+  pulley: (frame: number) => deliveredPulley(frame) ?? texture(`pulley${frame % 4}`, () => drawPulley(frame)),
   trumpet: () => texture('trumpet', drawTrumpet),
   board: () => texture('board', drawBoard),
   stub: () => texture('stub', drawChalkStub),

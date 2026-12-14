@@ -22,6 +22,7 @@ import {
   spriteName,
   textureName,
   RUN_ICON,
+  BAND_STRIP_KEYS,
   STORY_ITEM_KEYS,
   type AnimName,
   type CharacterDef,
@@ -156,7 +157,12 @@ export async function buildGlobalTextures(art: ArtBank = 'current', boot: BootAr
     [S.exitFlag, () => props.drawExitFlag()],
   ];
   const skipStrips = boot.storyStrips === false ? new Set<SpriteDef>(STORY_ITEM_KEYS.map((k) => S[k])) : null;
-  const strips = await Promise.all(gen.map(([def]) => def.file && !skipStrips?.has(def) ? loadSpriteStrip(def) : false));
+  // The band's delivered strips with the story's (nothing drawn for them here: the band draws its own).
+  const band = boot.storyStrips === false ? [] : BAND_STRIP_KEYS.map((k): SpriteDef => S[k]).filter((def) => def.file);
+  const [strips] = await Promise.all([
+    Promise.all(gen.map(([def]) => def.file && !skipStrips?.has(def) ? loadSpriteStrip(def) : false)),
+    Promise.all(band.map((def) => loadSpriteStrip(def))),
+  ]);
   for (const [i, [def, draw]] of gen.entries()) {
     if (strips[i]) continue;
     for (let v = 0; v < def.variants; v++) entries.push(sprite(def, v, draw(v)));

@@ -3,7 +3,7 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { LEVEL_1 } from '../src/content/levels/level1';
 import { computeViewport } from '../src/core/app/display';
-import { CHARACTERS, RUN_ICON, SPRITES, STORY_ITEM_KEYS, type CharacterDef, type SpriteDef } from '../src/core/assets/manifest';
+import { BAND_STRIP_KEYS, CHARACTERS, RUN_ICON, SPRITES, STORY_ITEM_KEYS, type CharacterDef, type SpriteDef } from '../src/core/assets/manifest';
 import { EDITION_BANKS, EDITION_BOOT, EDITION_FILES, EDITION_TAGS, EDITION_ZONES, WALK_CHARACTERS, editionBank, type BankManifest } from '../src/greenZoneEdition';
 import { fitLine } from '../src/ui/text/format';
 
@@ -91,9 +91,10 @@ describe('the Green Zone test edition', () => {
   it('requests no sprite strip it does not ship: each one with a file is a story item (drawn in code there) or shipped', () => {
     // The boot loads a delivered strip for every sprite with a `file` (core/assets/build.ts) but
     // the story items' in the edition (BootArt.storyStrips false); a missing file would fall back
-    // to the procedural art without a word, so it must be in EDITION_FILES.
+    // to the procedural art without a word, so it must be in EDITION_FILES. The band's delivered
+    // strips are the story's too (BAND_STRIP_KEYS: not loaded without storyStrips).
     expect(EDITION_BOOT.storyStrips).toBe(false);
-    const story = new Set<string>(STORY_ITEM_KEYS);
+    const story = new Set<string>([...STORY_ITEM_KEYS, ...BAND_STRIP_KEYS]);
     const withFile = (Object.values(SPRITES) as SpriteDef[]).filter((d) => d.file);
     expect(withFile.length).toBeGreaterThan(0);
     const unshipped = withFile.filter((d) => !story.has(d.key) && !EDITION_FILES.includes(d.file!)).map((d) => `${d.key}: ${d.file}`);

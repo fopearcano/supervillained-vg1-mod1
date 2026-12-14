@@ -1,3 +1,5 @@
+import { textures } from '../../../core/assets';
+import { spriteName, type SpriteKey } from '../../../core/assets/manifest';
 import { PixelBuffer } from '../../../core/assets/pixelBuffer';
 import { rgba } from '../../../core/util/color';
 import { Texture } from 'pixi.js';
@@ -8,7 +10,9 @@ import { Texture } from 'pixi.js';
  * (raised, then its bell lowered), the chalk stub and Zara's account board, the cook's pot and
  * pestle, the Professor's radiator, and the pink note that hangs over one not yet played. Drawn in code on
  * first use, like the Book's: only story scenes place them, so the Green Zone test edition never
- * builds them. Each drawing's feet are at the bottom middle (`WORLD_ANCHOR`).
+ * builds them. Each drawing's feet are at the bottom middle (`WORLD_ANCHOR`). The art brief asks
+ * for the pulley and the note (docs/art-brief/level3/): once delivered, their strips (SPRITES
+ * `bandPulley`, `bandNote`, the same frame sizes) are drawn instead.
  */
 
 const INK = '#1a1410';
@@ -228,9 +232,21 @@ export const WORLD_FRAMES: Readonly<Record<WorldThing | 'note', number>> = { pul
 
 const cache = new Map<string, Texture>();
 
-/** A drawing's frame as a texture (made once). */
+/** The drawings the art brief asks for, and their delivered strips (SPRITES). */
+const DELIVERED: Partial<Record<WorldThing | 'note', SpriteKey>> = { pulley: 'bandPulley', note: 'bandNote' };
+
+/** The delivered frame of a drawing (its strip loaded at boot: core/assets/build.ts), or null: drawn in code. */
+export function deliveredWorldArt(kind: WorldThing | 'note', frame: number): Texture | null {
+  const key = DELIVERED[kind];
+  const name = key ? spriteName(key, frame) : '';
+  return key && textures.has(name) ? textures.get(name) : null;
+}
+
+/** A drawing's frame as a texture (made once), or its delivered frame. */
 export function worldArt(kind: WorldThing | 'note', frame = 0): Texture {
   const f = ((frame % WORLD_FRAMES[kind]) + WORLD_FRAMES[kind]) % WORLD_FRAMES[kind];
+  const delivered = deliveredWorldArt(kind, f);
+  if (delivered) return delivered;
   const key = `${kind}${f}`;
   let t = cache.get(key);
   if (!t) {
