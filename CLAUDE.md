@@ -397,8 +397,11 @@ server, which reloads the page on every change and breaks the run.
   `docs/art-brief/<level>/delivery/` (git ignores them; the delivery as delivered, its zip, goes in
   `zips/`), or give the importer the zip; `python3 -I scripts/art/import_brief.py <delivery> --dry-run`,
   read `IMPORT.md`, then without `--dry-run`. It clears a flat background (white, a painted
-  checkerboard, a JPEG) and refuses a busy one, holds a building drawn too tall ("Redraw: too tall")
-  or on another footprint ("Redraw: wrong footprint"), and after new floor frames makes level 3's floor designs again (plan.py + `write.py --floors-only`:
+  checkerboard, a JPEG; a checker showing through openings too) and refuses a busy one, holds a building
+  drawn too tall ("Redraw: too tall"), too low ("Redraw: too low") or on another footprint or angle
+  ("Redraw: wrong footprint": corners judged by their distance at 1:1, `FOOTPRINT_OFF`), fits the kinds
+  that are not a box by their own rule (a ship's hull, a pole's foot, a round tent's wall: the
+  catalogue's `shape`), and after new floor frames makes level 3's floor designs again (plan.py + `write.py --floors-only`:
   the Lido's pitches turn to pitch once their essential frames are in). Then `npm test`,
   `npm run build`, `npm run smoke -- 3.1 3.2 3.3 3.4` and `npm run screens`, and look at the PNGs.
   A kind changed in `systems/world/buildings.ts` needs `catalogue.json` changed to match (the game
