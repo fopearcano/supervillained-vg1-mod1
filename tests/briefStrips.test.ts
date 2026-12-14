@@ -44,7 +44,7 @@ describe('the art brief\'s delivered strips', () => {
     expect([SPRITES.kitSurcoat.w, SPRITES.kitSurcoat.h, SPRITES.kitSurcoat.anchorX, SPRITES.kitSurcoat.anchorY]).toEqual([14, 11, 7, 9]);
     expect([SPRITES.kitLance.w, SPRITES.kitLance.h, SPRITES.kitLance.anchorX, SPRITES.kitLance.anchorY]).toEqual([20, 8, 9, 6]);
     expect([SPRITES.bandPulley.w, SPRITES.bandPulley.h, SPRITES.bandPulley.variants]).toEqual([24, 36, 4]);
-    expect([SPRITES.bandNote.w, SPRITES.bandNote.h, SPRITES.bandNote.variants]).toEqual([10, 11, 2]);
+    expect([SPRITES.bandNote.w, SPRITES.bandNote.h, SPRITES.bandNote.anchorX, SPRITES.bandNote.anchorY, SPRITES.bandNote.variants]).toEqual([10, 11, 5, 11, 2]);
     expect([SPRITES.bookPulley.w, SPRITES.bookPulley.h, SPRITES.bookPulley.variants]).toEqual([34, 36, 4]);
   });
 

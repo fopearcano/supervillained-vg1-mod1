@@ -500,9 +500,10 @@ export const SPRITES = {
   // The One-Dog Band's drawings the art brief asks for (ui/story/band/): the pulley's hoist on the
   // pier (its four turns), the note over a thing not yet played (its two bobs), the Wonders Book's
   // close-up of the pulley. Each is drawn in code (bandWorldArt.ts, bandArt.ts) until its strip is
-  // delivered; only then is it loaded (BAND_STRIP_KEYS).
+  // delivered; only then is it loaded (BAND_STRIP_KEYS). The anchors are where the scene sets them
+  // (src/story/bandThing.ts: WORLD_ANCHOR 0.7, 0.97 for the pulley; 0.5, 1 for the note).
   bandPulley: brief({ key: 'bandPulley', w: 24, h: 36, anchorX: 17, anchorY: 35, variants: 4 }),
-  bandNote: brief({ key: 'bandNote', w: 10, h: 11, anchorX: 5, anchorY: 10, variants: 2 }),
+  bandNote: brief({ key: 'bandNote', w: 10, h: 11, anchorX: 5, anchorY: 11, variants: 2 }),
   bookPulley: brief({ key: 'bookPulley', w: 34, h: 36, anchorX: 0, anchorY: 0, variants: 4 }),
 } satisfies Record<string, SpriteDef>;
 
