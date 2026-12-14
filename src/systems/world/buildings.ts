@@ -5,113 +5,123 @@
  *
  * A building stands on a rectangle of '%' (Ground.Wall) tiles in the map's rows, so collision,
  * BFS, the autopilot, the apron, the masonry edges and the Tiled round trip see a wall and need
- * nothing new. What it looks like is one drawing (`building_<kind>`: the ch07 city atlas of the
- * art bank, or a placeholder), cut into 16 px columns: each column is its own entity sorted at its
- * front edge, so Zampanò walking round the building is drawn in front of it or behind it rightly
- * (entities/building.ts, World). Wall blocks are not drawn on a footprint.
+ * nothing new. What it looks like is one drawing (`building_<kind>`: the zone's delivered drawing
+ * in the art bank, or, until one is delivered, a plain block labelled with its kind,
+ * core/assets/placeholders/buildingArt.ts), cut into 16 px columns: each column is its own entity
+ * sorted at its front edge, so Zampanò walking round the building is drawn in front of it or behind
+ * it rightly (entities/building.ts, World). Wall blocks are not drawn on a footprint.
  *
  * The drawing of a footprint a x b (a along gx, b along gy) is (a + b) * 16 px wide, anchored at
- * the footprint's front (bottom) vertex at the bottom of the image: anchorX = 16a, anchorY = h.
+ * the footprint's front (bottom) vertex at the bottom of the image: anchorX = 16a, anchorY = h; a
+ * building `height` px tall stands in a frame h = height + 8 (a + b) (the footprint's diamond under
+ * it).
  */
 
 export interface BuildingDef {
   /** Footprint along gx (columns) and gy (rows). */
   readonly a: number;
   readonly b: number;
-  /** The placeholder's height above the ground (px), when the art bank has no drawing. */
+  /**
+   * How tall it stands above its footprint (px): the labelled block is drawn to it (a frame
+   * height + 8 (a + b) tall), and scripts/city/plan.py reads it for the houses (its packer's tall
+   * and low rules, the houses under a landmark's eaves). The heights of the removed code-drawn
+   * drawings (their frame's height less the footprint's diamond, DECISIONS.md "Art from ChatGPT,
+   * maps by Claude"), so each block's frame is the size its drawing's was: the same columns, fades
+   * and places in sight measured on frames (a delivered drawing should stand as tall).
+   */
   readonly height: number;
-  /** A landmark of the city (drawn with the ink outline), not a house. */
+  /** A landmark of the city (its block in the landmarks' warm tint), not a house (the cool one). */
   readonly landmark?: boolean;
 }
 
 const L = (a: number, b: number, height: number): BuildingDef => ({ a, b, height, landmark: true });
 const H = (a: number, b: number, height: number): BuildingDef => ({ a, b, height });
 
-/** Every building a map can place (the ch07 city atlas draws each, scripts/city_art.py). */
+/** Every building a map can place (none is drawn yet: each shows as its labelled block). */
 export const BUILDINGS = {
-  hagiaSophia: L(6, 6, 210),
-  hagiaEirene: L(4, 3, 130),
-  boukoleon: L(7, 3, 120),
-  palaceHall: L(4, 3, 95),
-  octagon: L(3, 3, 115),
-  pharos: L(2, 2, 170),
-  chalke: L(3, 2, 95),
-  justinianColumn: L(2, 2, 188),
-  milion: L(2, 2, 90),
-  senate: L(4, 2, 80),
-  porphyryColumn: L(2, 2, 170),
-  carvedColumn: L(2, 2, 165),
-  basilica: L(5, 2, 90),
-  quadrigaGate: L(3, 2, 120),
-  standSeats: L(2, 4, 75),
-  standArcade: L(2, 4, 75),
-  standEnd: L(4, 2, 75),
-  kathisma: L(2, 3, 105),
-  obelisk: L(1, 1, 110),
-  walledObelisk: L(1, 1, 120),
-  serpentColumn: L(1, 1, 60),
-  hercules: L(2, 2, 95),
-  pedestal: L(2, 2, 35),
-  tower: L(2, 2, 100),
+  hagiaSophia: L(6, 6, 155),
+  hagiaEirene: L(4, 3, 126),
+  boukoleon: L(7, 3, 118),
+  palaceHall: L(4, 3, 44),
+  octagon: L(3, 3, 113),
+  pharos: L(2, 2, 163),
+  chalke: L(3, 2, 93),
+  justinianColumn: L(2, 2, 182),
+  milion: L(2, 2, 88),
+  senate: L(4, 2, 77),
+  porphyryColumn: L(2, 2, 168),
+  carvedColumn: L(2, 2, 168),
+  basilica: L(5, 2, 89),
+  quadrigaGate: L(3, 2, 117),
+  standSeats: L(2, 4, 76),
+  standArcade: L(2, 4, 76),
+  standEnd: L(4, 2, 76),
+  kathisma: L(2, 3, 103),
+  obelisk: L(1, 1, 111),
+  walledObelisk: L(1, 1, 121),
+  serpentColumn: L(1, 1, 57),
+  hercules: L(2, 2, 97),
+  pedestal: L(2, 2, 34),
+  tower: L(2, 2, 99),
   curtainI: L(2, 1, 58),
   curtainJ: L(1, 2, 58),
-  mosque: L(3, 2, 75),
-  niketasHouse: L(3, 2, 80),
+  mosque: L(3, 2, 72),
+  niketasHouse: L(3, 2, 79),
   aqueduct: L(3, 1, 95),
-  church: L(2, 2, 80),
-  church2: L(2, 2, 80),
-  church3: L(3, 3, 100),
-  h11a: H(1, 1, 50),
-  h11b: H(1, 1, 60),
-  h11c: H(1, 1, 70),
-  h11d: H(1, 1, 55),
-  h11e: H(1, 1, 80),
-  h11f: H(1, 1, 50),
-  h11g: H(1, 1, 65),
-  h11h: H(1, 1, 45),
-  h21a: H(2, 1, 60),
-  h21b: H(2, 1, 70),
-  h21c: H(2, 1, 55),
-  h21d: H(2, 1, 75),
-  h21e: H(2, 1, 60),
-  h21f: H(2, 1, 65),
+  church: L(2, 2, 77),
+  church2: L(2, 2, 77),
+  church3: L(3, 3, 99),
+  h11a: H(1, 1, 45),
+  h11b: H(1, 1, 63),
+  h11c: H(1, 1, 80),
+  h11d: H(1, 1, 44),
+  h11e: H(1, 1, 66),
+  h11f: H(1, 1, 63),
+  h11g: H(1, 1, 45),
+  h11h: H(1, 1, 61),
+  h21a: H(2, 1, 45),
+  h21b: H(2, 1, 63),
+  h21c: H(2, 1, 44),
+  h21d: H(2, 1, 70),
+  h21e: H(2, 1, 45),
+  h21f: H(2, 1, 63),
   h21g: H(2, 1, 45),
-  h12a: H(1, 2, 60),
-  h12b: H(1, 2, 70),
-  h12c: H(1, 2, 55),
-  h12d: H(1, 2, 75),
-  h12e: H(1, 2, 60),
-  h12f: H(1, 2, 65),
+  h12a: H(1, 2, 45),
+  h12b: H(1, 2, 63),
+  h12c: H(1, 2, 44),
+  h12d: H(1, 2, 65),
+  h12e: H(1, 2, 45),
+  h12f: H(1, 2, 63),
   h12g: H(1, 2, 46),
-  h22a: H(2, 2, 70),
-  h22b: H(2, 2, 80),
-  h22c: H(2, 2, 65),
-  h22d: H(2, 2, 75),
+  h22a: H(2, 2, 47),
+  h22b: H(2, 2, 70),
+  h22c: H(2, 2, 70),
+  h22d: H(2, 2, 88),
   h22e: H(2, 2, 48),
   h22f: H(2, 2, 89),
-  h31a: H(3, 1, 55),
-  h31b: H(3, 1, 60),
+  h31a: H(3, 1, 45),
+  h31b: H(3, 1, 44),
   h31c: H(3, 1, 65),
   h31d: H(3, 1, 38),
-  h13a: H(1, 3, 55),
-  h13b: H(1, 3, 60),
-  h13c: H(1, 3, 65),
+  h13a: H(1, 3, 45),
+  h13b: H(1, 3, 44),
+  h13c: H(1, 3, 66),
   h13d: H(1, 3, 38),
-  h32a: H(3, 2, 85),
-  h32b: H(3, 2, 80),
+  h32a: H(3, 2, 87),
+  h32b: H(3, 2, 70),
   h32c: H(3, 2, 79),
   h32d: H(3, 2, 98),
   h32e: H(3, 2, 45),
-  h23a: H(2, 3, 85),
-  h23b: H(2, 3, 80),
+  h23a: H(2, 3, 86),
+  h23b: H(2, 3, 69),
   h23c: H(2, 3, 62),
   h23d: H(2, 3, 84),
   h23e: H(2, 3, 61),
-  warehouse: H(3, 2, 65),
-  warehouseJ: H(2, 3, 65),
-  low11a: H(1, 1, 22),
-  low11b: H(1, 1, 24),
-  low11c: H(1, 1, 20),
+  warehouse: H(3, 2, 61),
+  warehouseJ: H(2, 3, 61),
+  low11a: H(1, 1, 21),
+  low11b: H(1, 1, 23),
+  low11c: H(1, 1, 19),
   low11d: H(1, 1, 23),
   low11e: H(1, 1, 17),
   low11f: H(1, 1, 26),
@@ -120,7 +130,7 @@ export const BUILDINGS = {
   low21b: H(2, 1, 21),
   low12: H(1, 2, 22),
   low12b: H(1, 2, 26),
-  yard22: H(2, 2, 60),
+  yard22: H(2, 2, 58),
   yard22b: H(2, 2, 58),
 } as const satisfies Record<string, BuildingDef>;
 
@@ -145,6 +155,11 @@ export interface BuildingPlacement {
 /** The drawing's size and anchor for a footprint and a height (the art contract). */
 export function buildingFrame(def: BuildingDef, h: number): { w: number; h: number; anchorX: number; anchorY: number } {
   return { w: (def.a + def.b) * 16, h, anchorX: def.a * 16, anchorY: h };
+}
+
+/** The frame of a building as tall as the catalogue says (its labelled block's). */
+export function blockFrame(def: BuildingDef): { w: number; h: number; anchorX: number; anchorY: number } {
+  return buildingFrame(def, def.height + 8 * (def.a + def.b));
 }
 
 /** Every tile a placement covers, row-major. */

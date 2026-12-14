@@ -1,16 +1,16 @@
 # The big Constantinople: how the city stage is made
 
 The `city` stage (7.1, 7.4, 7.5, 7.8, 7.9) is a 96 x 72 map with 660 buildings bigger than a tile
-(DECISIONS.md, "The big Constantinople"). It is laid out by a seeded script rather than by hand,
-and its buildings are drawn by another. All of it is development only: nothing here ships or runs
-in the game.
+(DECISIONS.md, "The big Constantinople"). It is laid out by a seeded script rather than by hand.
+Its buildings are not drawn yet: each shows as a plain block labelled with its kind, as tall as the
+catalogue says, until ChatGPT's drawings are delivered (DECISIONS.md, "Art from ChatGPT, maps by
+Claude"). The scripts are development only: nothing here ships or runs in the game.
 
 | Tool | What it makes |
 | --- | --- |
 | `scripts/city/plan.py` | the plan: the rows, the buildings, the places the scenes use and the floor paint, into a folder of your choice (`city.json`, `rows.txt`, `paint.txt`, `report.txt`) |
 | `scripts/city/write.py` | the plan written into the sources: the `city` entry of `src/content/maps/storyMaps.ts` and `src/content/maps/cityPlan.ts` |
 | `scripts/city/floor.mjs` | the floor design (`floorDesigns["7:city"]`) from the paint, in both art manifests |
-| `scripts/city_art.py` | the drawings of every building kind, in both art banks (`public/environment-ink*/ch07_constantinople-buildings.png` and the zone's `buildings` entry in each manifest) |
 
 ## Changing the plan
 
@@ -29,8 +29,9 @@ node scripts/city/floor.mjs OUT/paint.txt --write
 ```
 
 Then `npm test` (`tests/cityPlan.test.ts` checks the buildings against the rows, the markers and
-the scenes' places, the 7.8 tableau and the atlas of both banks), `npm run smoke -- 7.1 7.4 7.5 7.8
-7.9` and `npm run playtest -- --from 7.1 --to 7.9`.
+the scenes' places, the 7.8 tableau and a delivered atlas's frames against the catalogue;
+`tests/clearNear.test.ts` what the buildings drawn in front of the 7.5 Doge, 7.9's Aleaume and the
+lamp cover), `npm run smoke -- 7.1 7.4 7.5 7.8 7.9` and `npm run playtest -- --from 7.1 --to 7.9`.
 
 - The plan is deterministic (`random.Random(1204)`): the same script gives the same city. Its
   report (printed, written to `OUT/report.txt` and kept in `city.json`'s `report`) counts the
@@ -39,7 +40,6 @@ the scenes' places, the 7.8 tableau and the atlas of both banks), `npm run smoke
   the floor paint, the buildings (660) and how many of each kind, `houseClasses` (each size of
   house and how often each kind of it is drawn: `maxOverMean`, the most drawn kind against the
   class's mean, at most 1.5; 1.25 at most now, the twelve 2 x 3 houses with 2 or 3 of each kind),
-  `heightFallback` (the house kinds whose height is not read from the atlas: none),
   `sameKindTouching` (houses beside their own kind, side or corner: none) and `aboveEaves` (houses
   taller than a landmark's eaves within 3 tiles of it, the low pieces aside: none but the eight
   hand-placed houses of the palace's west range beside the palace halls, whose eaves, 40 px, leave
@@ -49,10 +49,12 @@ the scenes' places, the 7.8 tableau and the atlas of both banks), `npm run smoke
   strip between Hagia Eirene and the Acropolis wall; never a street) and each marker's distance
   from the start.
 - The houses' heights (`HEIGHT`: the packer's tall and low rules, the landmarks' eaves, the
-  report's `aboveEaves`) are read from the vibrant bank's city atlas: a frame's height less its
-  footprint's diamond, h - 8 (a + b), the drawn top z + 2. So the plan cannot drift from the
-  drawings; `HEIGHT_TABLE` is only for a kind the bank does not draw at its footprint's width (the
-  game shows a placeholder then, the catalogue's height in `systems/world/buildings.ts`).
+  report's `aboveEaves`) are read from the catalogue, `BUILDINGS` in `src/systems/world/buildings.ts`
+  (its third argument; the plan also checks every kind's footprint there against its own `FOOT`).
+  They are the heights of the drawings the code-drawn atlas had (a frame's height less its
+  footprint's diamond, h - 8 (a + b), the drawn top z + 2), recorded when it was removed: the
+  labelled blocks are drawn to them, and a delivered drawing should stand as tall (the scenes were
+  staged with them). So the plan cannot drift from what the game draws.
 - Markers ('S', '0' to '9') and the scenes' places (`spots` in the plan, `CITY_SPOTS` in
   `cityPlan.ts`) are what the scripts in `content/campaign/chapters/ch7.ts` name: move one and the
   scenes move with it. Niketas's gate ('9') must stay in a wall that runs along j, the courtyard at
@@ -68,9 +70,10 @@ the scenes' places, the 7.8 tableau and the atlas of both banks), `npm run smoke
   balanced with the packer's houses, none touches its own kind and, beside a landmark, one is under
   its eaves where the class has a kind that fits (the house Jack drags the girl to, beside St
   Theodore, is the low 3 x 2); the houses a test measures keep the kind they were staged with (the
-  house over the Marmara street's edge, the lane's tall house and the yard by 7.9's lamp), and the
-  house in front of 7.9's lamp is a low one, so the lamp and its ring show from the scene's start
-  (no test measures that one: look at 7.9's start after changing it). Change one and run
+  house over the Marmara street's edge, the lane's tall house and the yard on 7.9's street); 7.9's
+  lamp lies at the mouth of Niketas's gate and Aleaume stands up the street from it, where no
+  building in front of them reaches (`tests/clearNear.test.ts` measures both on the blocks' pixels:
+  the blocks, flat roofs at the drawings' full height, hid their first places). Change one and run
   `tests/clearNear.test.ts`, `tests/followTrail.test.ts` and `tests/cityPlan.test.ts`. The packer
   itself (`fill_blocks`, a seeded search) draws each size's kinds about equally often, keeps the
   same kind apart, puts shops on the market streets and low houses and yards where the street is
@@ -86,35 +89,19 @@ the scenes' places, the 7.8 tableau and the atlas of both banks), `npm run smoke
   import keeps `cityPlan.ts` as it is (a footprint changed in Tiled must be changed in the plan too;
   `tests/cityPlan.test.ts` fails on a building that no longer stands on its own '%' tiles).
 
-## Changing the drawings
+## The drawings
 
-```bash
-python3 -I scripts/city_art.py
-```
+None is drawn yet. Every kind of `BUILDINGS` shows in the game as its labelled block
+(`src/core/assets/placeholders/buildingArt.ts`): the footprint's diamond extruded to the catalogue's
+height, flat faces (a light top, a mid left face, a darker right face, a dark outline), landmarks in
+a warm tint and houses in a cool one, the kind's name on its front in the pixel font, wrapped, as
+much as fits. The frame is the drawings' contract (`(a + b) * 16` px wide, `h` = height + 8 (a + b),
+anchored at the footprint's front vertex at its bottom), so the columns, the fades and the sight of
+the scenes are those of a drawing as tall; every column stands on the footprint's front edge
+(`tests/buildings.test.ts`).
 
-It draws each kind in `BUILDINGS` (`src/systems/world/buildings.ts`) at the size the catalogue
-gives (the frame `(a + b) * 16` wide, anchored at the footprint's front vertex at its bottom) in
-both banks' colours, checks what it drew, and writes the atlas and the `buildings` entry of each
-manifest only when every check passes (every other byte of the manifests is kept). Its checks: the
-names and footprints against `BUILDINGS`, nothing below the front edges, every footprint's ground
-covered and something rising at least 4 px at every edge of it (no flat margin that looks walkable
-and blocks), the colours of each bank only. The joined pieces (the Hippodrome's tiers and curved
-end, the curtains, the aqueduct) meet their neighbours by construction, not by a check: each is
-drawn in a scene beside a copy of itself (the piece before it along its row), whose pixels are then
-dropped. Other modes:
-
-```bash
-python3 -I scripts/city_art.py --check
-```
-
-builds twice and compares with the repository (writes nothing; exits 1 on a difference: run it
-after a change to prove the committed art is what the script draws);
-
-```bash
-python3 -I scripts/city_art.py --preview OUT
-```
-
-also writes contact sheets and street composites of both banks to `OUT`; `--dry-run` builds and
-reports, writing nothing. A kind the bank does not draw, or draws at another size, is drawn in the
-game as a placeholder box (with a warning). `tests/cityPlan.test.ts` checks both banks draw every
-kind at the catalogue's size and that every building covers its footprint's ground.
+The drawings come from ChatGPT, drawn from the art brief and brought in by the importer, never from a
+script (the code-drawn atlas, `scripts/city_art.py`, was removed on 2026-12-14). A delivery goes in
+each bank as the zone `ch07_constantinople`'s `buildings` entry (an atlas, one frame per kind, in
+the contract above; ASSETS.md); a kind it lacks stays its block. When it comes, measure 7.9's
+Aleaume and the lamp on its pixels (`tests/clearNear.test.ts`) and look at the city's scenes again.

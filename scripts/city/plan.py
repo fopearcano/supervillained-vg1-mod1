@@ -17,6 +17,7 @@ the processional way).
 import json
 import os
 import random
+import re
 import sys
 from collections import deque
 
@@ -63,46 +64,39 @@ HOUSES = {k: SHAPE[c] for k, c in CLASS_OF.items()}
 HOUSES.update({'warehouse': (3, 2), 'warehouseJ': (2, 3)})
 FOOT.update(HOUSES)
 LOW = {k for c in ('low11', 'low21', 'low12', 'yard22') for k in CLASSES[c]}
-# How tall each house stands above its footprint (px): the drawn top z + 2, which is its frame's height
-# less its footprint's diamond, h - 8 (a + b). Read from the vibrant bank's city atlas (scripts/city_art.py
-# draws both banks to the same shapes, tests/cityPlan.test.ts), so the plan cannot drift from the
-# drawings; HEIGHT_TABLE (the drawn heights too) only for a kind the bank does not draw, or draws at
-# another size (the game shows a placeholder then: the catalogue's height, systems/world/buildings.ts).
+# How tall each house stands above its footprint (px): the catalogue's height (systems/world/buildings.ts,
+# BUILDINGS' third argument), which the game draws its labelled block to and a delivered drawing is
+# expected to match (its frame h - 8 (a + b)). Read from the catalogue, so the plan cannot drift from what
+# the game draws; it also checks every kind's footprint there against FOOT.
 # TALL: only on the main streets and squares; LOW_HOUSE: what may stand with a street behind it (its back
 # to the street, it hides the street).
 REPO = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
-ATLAS = REPO + '/public/environment-ink-vibrant/manifest.json'
-HEIGHT_TABLE = {
-    'h11a': 45, 'h11b': 63, 'h11c': 80, 'h11d': 44, 'h11e': 66, 'h11f': 63, 'h11g': 45, 'h11h': 61,
-    'h21a': 45, 'h21b': 63, 'h21c': 44, 'h21d': 70, 'h21e': 45, 'h21f': 63, 'h21g': 45,
-    'h12a': 45, 'h12b': 63, 'h12c': 44, 'h12d': 65, 'h12e': 45, 'h12f': 63, 'h12g': 46,
-    'h22a': 47, 'h22b': 70, 'h22c': 70, 'h22d': 88, 'h22e': 48, 'h22f': 89,
-    'h31a': 45, 'h31b': 44, 'h31c': 65, 'h31d': 38, 'h13a': 45, 'h13b': 44, 'h13c': 66, 'h13d': 38,
-    'h32a': 87, 'h32b': 70, 'h32c': 79, 'h32d': 98, 'h32e': 45, 'h23a': 86, 'h23b': 69, 'h23c': 62, 'h23d': 84, 'h23e': 61,
-    'warehouse': 61, 'warehouseJ': 61,
-    'low11a': 21, 'low11b': 23, 'low11c': 19, 'low11d': 23, 'low11e': 17, 'low11f': 26, 'low11g': 21,
-    'low21': 22, 'low21b': 21, 'low12': 22, 'low12b': 26, 'yard22': 58, 'yard22b': 58,
-}
+CATALOGUE = REPO + '/src/systems/world/buildings.ts'
 
 
-def drawn_heights():
-    """The houses' heights as the bank draws them (frame h - 8 (a + b)); a kind it does not draw at its
-    footprint's width is left out (HEIGHT_TABLE then)."""
-    try:
-        frames = json.load(open(ATLAS, encoding='utf-8'))['zones']['ch07_constantinople']['buildings']['frames']
-    except (OSError, ValueError, KeyError):
-        return {}
+def catalogue():
+    """BUILDINGS in systems/world/buildings.ts: kind -> (a, b, height, landmark)."""
+    src = open(CATALOGUE, encoding='utf-8').read()
+    body = src[src.index('export const BUILDINGS = {'):]
+    body = body[:body.index('} as const')]
     out = {}
-    for k, (a, b) in HOUSES.items():
-        f = frames.get(k)
-        if f and f['w'] == 16 * (a + b) and f['h'] > 8 * (a + b):
-            out[k] = f['h'] - 8 * (a + b)
+    for line in body.splitlines()[1:]:
+        m = re.fullmatch(r'\s*(\w+): ([LH])\((\d+), (\d+), (\d+)\),', line)
+        if not m:
+            sys.exit(f'{CATALOGUE}: cannot read the line {line!r}')
+        out[m[1]] = (int(m[3]), int(m[4]), int(m[5]), m[2] == 'L')
     return out
 
 
-DRAWN = drawn_heights()
-HEIGHT = {k: DRAWN.get(k, HEIGHT_TABLE[k]) for k in HOUSES}
-HEIGHT_FALLBACK = sorted(k for k in HOUSES if k not in DRAWN)   # in the report: none, with the art in place
+CATALOGUED = catalogue()
+for k, (a, b) in FOOT.items():
+    if k not in CATALOGUED or CATALOGUED[k][:2] != (a, b):
+        sys.exit(f'{k}: footprint {(a, b)} here, {CATALOGUED.get(k, ("none",))[:2]} in {CATALOGUE}')
+    if CATALOGUED[k][3] != (k not in HOUSES):
+        sys.exit(f'{k}: a landmark here and a house in {CATALOGUE}, or the other way round')
+if set(CATALOGUED) != set(FOOT):
+    sys.exit(f'kinds in {CATALOGUE} the plan does not know: {sorted(set(CATALOGUED) - set(FOOT))}')
+HEIGHT = {k: CATALOGUED[k][2] for k in HOUSES}
 TALL, LOW_HOUSE = 80, 50
 # Shops: an awning over a stall (on the face named: +j lit, +i shade), the arcaded stoas and the
 # houses with an arcade or goods on the ground floor. They go along the Mese, the Embolos and the bread
@@ -393,11 +387,12 @@ for (kind, (bi, bj), face, rects, m) in FORECOURTS:
 # of a kind touch, and beside a landmark a kind under its eaves where the class has one (the palace
 # halls' 40 px leave none; beside St Theodore, 50 px, the house Jack drags the girl to (49, 47) is the
 # low 3 x 2, h32e). The houses a test measures keep the kind they were staged with: the house over the
-# Marmara street's edge (63, 7), the lane's tall house (51, 52) and the yard (49, 52) by 7.9's lamp.
-# The house in front of the lamp itself (49, 54) is a low one, h32e, so the lamp and its ring show from
-# the scene's start: a taller kind there (h32c, h32d, or h32a as staged) covers it, and no test measures
-# it (look at 7.9's start after changing it). Change one and run tests/clearNear.test.ts (the Doge's
-# places by the harbour stay in sight) and tests/cityPlan.test.ts.
+# Marmara street's edge (63, 7), the lane's tall house (51, 52) and the yard (49, 52) by 7.9's street
+# (the lane's house hides Aleaume's first place). 7.9's lamp lies at the mouth of Niketas's gate and
+# Aleaume stands up the street from it, where no building in front of them reaches (the spots below);
+# the house at (49, 54) stays a low one, h32e, as it was staged for the lamp's first place. Change one
+# and run tests/clearNear.test.ts (the Doge's places by the harbour, Aleaume and the lamp stay in
+# sight) and tests/cityPlan.test.ts.
 KEPT = [
     # the palace's west range, by the Boukoleon harbour
     ('h23a', 26, 4), ('h32b', 28, 4), ('h32e', 28, 6), ('low21', 24, 7), ('h11g', 26, 7), ('low11a', 27, 7), ('low12', 24, 8),
@@ -758,9 +753,13 @@ spots.update({
         'p1': [48.5, 52.3], 'p2': [51.5, 51.4],                     # pilgrims by the houses
         'player': [50.8, 51.3], 'stand': [48.0, 50.6],
     },
-    # 7.9: the morning after at the same crossroads, the lamp in the street outside the gate.
+    # 7.9: the morning after at the same crossroads, the lamp in the street at the mouth of the gate.
     # Aleaume up the street beside the lamp, in the open (behind the lane's houses he would be hidden).
-    'lamp': {'start': [49.5, 50.5], 'conf': [47.3, 48.4], 'lamp': [46.5, 49.5]},
+    # Both stand where no building in front of them reaches: the blocks that stand in for the drawings
+    # until they are delivered (a flat roof at the drawing's full height) hid the lamp's old place
+    # (46.5, 49.5) behind the yard (49, 52) and Aleaume's (47.3, 48.4) to the waist
+    # (tests/clearNear.test.ts measures both on the blocks' pixels).
+    'lamp': {'start': [49.5, 50.5], 'conf': [45.8, 47.6], 'lamp': [45.1, 49.5]},
 })
 
 # ================================================================ the ground: a structure you can see
@@ -1228,7 +1227,6 @@ report = {
     'houseKinds': sum(1 for k in CLASS_OF if any(b['kind'] == k for b in buildings)),
     'kept': FIXED,
     'houseClasses': house_classes,
-    'heightFallback': HEIGHT_FALLBACK,
     'sameKindTouching': twins,
     'aboveEaves': above,
     'forecourts': [{'landmark': k, 'at': list(at), 'face': face, 'tiles': [list(r) for r in rects], 'floor': m}

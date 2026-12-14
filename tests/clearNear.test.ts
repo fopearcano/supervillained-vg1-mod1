@@ -13,22 +13,21 @@ import type { StoryScene } from '../src/story/engine/storyScene';
 import { parseAsciiMap } from '../src/systems/world/level';
 import { GameMap } from '../src/systems/world/map';
 import { Ground, PROP_SPRITE } from '../src/systems/world/tiles';
-import { BUILDINGS, buildingPieces, footprintTiles, type BuildingKind } from '../src/systems/world/buildings';
-import { decodePng } from './pngPixels';
+import { BUILDINGS, blockFrame, buildingPieces, footprintTiles, type BuildingKind } from '../src/systems/world/buildings';
+import { drawBuildingPlaceholder } from '../src/core/assets/placeholders/buildingArt';
+import type { PixelBuffer } from '../src/core/assets/pixelBuffer';
+import { alphaOf } from '../src/core/util/color';
 
 const def = STORY_MAPS.city;
 const map = new GameMap(parseAsciiMap(def.rows, { base: def.base, requireExit: false }));
 
 /**
- * The size of a building's drawing as the game starts (the vibrant bank's city atlas; the
- * placeholder's, core/assets/placeholders/buildingArt.ts, where the bank has none).
+ * A building's drawing as the game starts: its labelled block (core/assets/placeholders/buildingArt.ts,
+ * the catalogue's height), or the vibrant bank's drawing of it once one is delivered.
  */
 const cityFrames: Record<string, { w: number; h: number }> =
   JSON.parse(readFileSync(new URL('../public/environment-ink-vibrant/manifest.json', import.meta.url), 'utf8')).zones.ch07_constantinople.buildings?.frames ?? {};
-const drawing = (kind: BuildingKind) => {
-  const d = BUILDINGS[kind];
-  return cityFrames[kind] ?? { w: (d.a + d.b) * 16, h: Math.max(8, Math.round(d.height * 0.6)) + (d.a + d.b) * 8 };
-};
+const drawing = (kind: BuildingKind) => cityFrames[kind] ?? blockFrame(BUILDINGS[kind]);
 
 /**
  * The city's tall things as World builds them (its map props that are tall, the columns of its
@@ -120,39 +119,44 @@ describe('7.5: the Doge beside Zampanò, wherever the last chest left him (inSig
 });
 
 describe('7.9: Aleaume and the lamp, in sight', () => {
-  it('stands where no building drawn in front of him covers him (the drawings\' own pixels), and the lamp shows from the start', () => {
-    // The vibrant bank's city atlas, as the game starts; his box at his feet (CAST_BOX).
-    const bank = JSON.parse(readFileSync(new URL('../public/environment-ink-vibrant/manifest.json', import.meta.url), 'utf8')).zones.ch07_constantinople.buildings as {
-      image: string;
-      frames: Record<string, { x: number; y: number; w: number; h: number; anchorX: number }>;
-    };
-    const img = decodePng(`environment-ink-vibrant/${bank.image}`);
+  it('stands where no building drawn in front of him covers him (the blocks\' own pixels), and the lamp shows from the start', () => {
+    // Each building's labelled block, as the game draws it (as tall as the city atlas's drawings
+    // stood); his box at his feet (CAST_BOX). When a bank delivers the city's drawings, measure
+    // their pixels instead (the game draws them, not the blocks) and look at 7.9's start again.
+    expect(Object.keys(cityFrames)).toEqual([]);
+    const blocks = new Map<BuildingKind, PixelBuffer>();
+    const block = (kind: BuildingKind) => blocks.get(kind) ?? blocks.set(kind, drawBuildingPlaceholder(kind, BUILDINGS[kind])).get(kind)!;
     const covered = (p: { x: number; y: number }, at: { x: number; y: number; w: number; h: number } = CAST_BOX) => {
       const s = gridToScreen(p.x, p.y);
       const box = { x: Math.floor(s.x + at.x), y: Math.floor(s.y + at.y), w: at.w, h: at.h };
       const hit = new Set<number>();
       for (const b of CITY_BUILDINGS) {
-        const f = bank.frames[b.kind]!;
+        const f = block(b.kind);
+        const anchorX = 16 * BUILDINGS[b.kind].a;
         const front = gridToScreen(b.i + BUILDINGS[b.kind].a, b.j + BUILDINGS[b.kind].b);
         for (const piece of buildingPieces(b.i, b.j, BUILDINGS[b.kind], f.w, f.h)) {
           if (piece.gx + piece.gy <= p.x + p.y) continue;
           for (let y = 0; y < box.h; y++)
             for (let x = 0; x < box.w; x++) {
-              const fx = box.x + x - (front.x - f.anchorX);
+              const fx = box.x + x - (front.x - anchorX);
               const fy = box.y + y - (front.y - f.h);
               if (fx < piece.x0 || fx >= piece.x1 || fy < 0 || fy >= f.h) continue;
-              if (img.rgba[((f.y + fy) * img.w + f.x + fx) * 4 + 3]! > 0) hit.add(y * box.w + x);
+              if (alphaOf(f.get(fx, fy)) > 0) hit.add(y * box.w + x);
             }
         }
       }
       return hit.size / (box.w * box.h);
     };
     expect(covered(CITY_SPOTS.lamp.conf)).toBeLessThan(0.1);
-    // Where he stood before: behind the lane's tall house, wholly covered.
+    // Where he stood first: behind the lane's tall house, wholly covered; and where he stood with the
+    // drawings, the yard's and the 3 x 2 house's blocks up to his waist (their flat roofs).
     expect(covered({ x: 50.5, y: 51.4 })).toBeGreaterThan(0.9);
-    // The lamp the scene opens on, lying in the street: the low house at (49,54) leaves it in sight
-    // (a tower house there hid it whole). Only the yard's tree reaches its corner.
+    expect(covered({ x: 47.3, y: 48.4 })).toBeGreaterThan(0.25);
+    // The lamp the scene opens on, lying in the street at the mouth of Niketas's gate: nothing in front
+    // of it. Where it lay with the drawings, the yard's block (as tall as the yard's tree) hides it whole.
     const lamp = SPRITES.lamp;
-    expect(covered(CITY_SPOTS.lamp.lamp, { x: -lamp.anchorX, y: -lamp.anchorY, w: lamp.w, h: lamp.h })).toBeLessThan(0.2);
+    const lampBox = { x: -lamp.anchorX, y: -lamp.anchorY, w: lamp.w, h: lamp.h };
+    expect(covered(CITY_SPOTS.lamp.lamp, lampBox)).toBeLessThan(0.1);
+    expect(covered({ x: 46.5, y: 49.5 }, lampBox)).toBeGreaterThan(0.9);
   });
 });

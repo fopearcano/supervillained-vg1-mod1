@@ -28,7 +28,9 @@ interface ZoneDef {
   /**
    * The zone's buildings bigger than a tile (systems/world/buildings.ts), on an atlas of their own:
    * frames named by building kind, (a + b) * 16 px wide, anchored at the footprint's front vertex
-   * at the bottom (anchorX = 16a, anchorY = h). Only the ch07 city has them (scripts/city_art.py).
+   * at the bottom (anchorX = 16a, anchorY = h). Only the ch07 city places them, and no bank draws
+   * them yet: until their drawings are delivered, each shows as its labelled block
+   * (placeholders/buildingArt.ts).
    */
   buildings?: { image: string; frames: Record<string, FrameDef> };
   frames: Record<string, FrameDef>;

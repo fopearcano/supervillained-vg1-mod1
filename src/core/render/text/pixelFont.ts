@@ -128,6 +128,24 @@ export class PixelFont {
     return new PixelFont(atlas, advance, cellH, loaded);
   }
 
+  /** The atlas's pixels, 1 where a glyph is inked (read once, for `inked`). */
+  private ink: Uint8Array | null = null;
+
+  /**
+   * Whether a character's glyph inks pixel (x, y) of its cell (advance x cellH): for drawing text
+   * into a software-rasterised texture (the buildings' labelled blocks, core/assets/placeholders/buildingArt.ts).
+   */
+  inked(ch: string, x: number, y: number): boolean {
+    if (x < 0 || y < 0 || x >= this.advance || y >= this.cellH) return false;
+    const w = this.atlas.width;
+    if (!this.ink) {
+      const d = this.atlas.getContext('2d')!.getImageData(0, 0, w, this.cellH).data;
+      this.ink = new Uint8Array(w * this.cellH);
+      for (let k = 0; k < this.ink.length; k++) this.ink[k] = d[k * 4 + 3]! > 0 ? 1 : 0;
+    }
+    return this.ink[y * w + this.glyphX(ch) + x] === 1;
+  }
+
   /** Atlas x of a character (unknown characters map to '?'). */
   glyphX(ch: string): number {
     const extra = EXTRA.indexOf(ch as (typeof EXTRA)[number]);

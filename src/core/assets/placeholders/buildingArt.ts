@@ -1,39 +1,167 @@
-import type { Palette } from '../../../systems/world/level';
-import type { BuildingDef } from '../../../systems/world/buildings';
-import { mixHex, rgba } from '../../util/color';
+import { blockFrame, type BuildingDef } from '../../../systems/world/buildings';
+import { rgba } from '../../util/color';
 import { PixelBuffer } from '../pixelBuffer';
-import { swatch } from './storyArt';
 
 /**
- * A building's stand-in when the art bank has no drawing of it (systems/world/buildings.ts): a
- * block on its whole footprint, its height, the lit +j face on the left, the +i face in shade, the
- * roof the zone's; a landmark gets an ink outline. Drawn to the buildings' contract: (a + b) * 16
- * px wide, the footprint's front vertex at the bottom middle of its two front faces.
+ * A building the art bank does not draw (systems/world/buildings.ts), as a plain labelled block: a
+ * block-out until its drawing is delivered (DECISIONS.md, "Art from ChatGPT, maps by Claude"). The
+ * footprint's diamond extruded to the catalogue's height, in the buildings' frame contract
+ * ((a + b) * 16 px wide, h = height + 8 (a + b), anchored at the footprint's front vertex at the
+ * bottom: anchorX = 16a, anchorY = h), so it hides, fades and leaves in sight what a drawing of that
+ * height would. Flat faces only (a light top, a mid left (+j) face, a darker right (+i) face, a 1 px
+ * dark outline round it and along the top's front edges), landmarks in a warm tint and houses in a
+ * cool one, and the kind's name written on its front in the game's pixel font: no texture, no
+ * windows, no detail. Every column stands on the footprint's front edge (the ground tiles' own
+ * rows), so no ground shows where he cannot walk.
  */
-export function drawBuildingPlaceholder(pal: Palette, def: BuildingDef): PixelBuffer {
-  const { a, b } = def;
-  const w = (a + b) * 16;
-  const wallH = Math.max(8, Math.round(def.height * 0.6));
-  const h = wallH + (a + b) * 8;
+
+/**
+ * The glyphs the label is written in: a monospace 1-bit font, the game's own (`PixelFont`,
+ * core/render/text/pixelFont.ts). `inked` says whether pixel (x, y) of a character's cell is set.
+ */
+export interface LabelFont {
+  /** Px per glyph (the cell's width, its last column the spacing). */
+  readonly advance: number;
+  /** The cell's height. */
+  readonly cellH: number;
+  inked(ch: string, x: number, y: number): boolean;
+}
+
+/** The blocks' flat colours, the same in every zone and bank: a landmark warm, a house cool. */
+export const BLOCK_TINTS = {
+  landmark: { top: '#eadbc0', left: '#c9a982', right: '#9a7a58', ink: '#2a1d14' },
+  house: { top: '#d5dde5', left: '#a3b1bf', right: '#738393', ink: '#1a222b' },
+} as const;
+
+/** One column of a block: its first row, the last row of its top face, its last row (the footprint's front edge). */
+export interface BlockColumn {
+  readonly top: number;
+  readonly eaves: number;
+  readonly foot: number;
+}
+
+/**
+ * Column x of a block, in frame rows. The footprint's edges are drawn as the ground tiles draw
+ * theirs (two px per row, the 32 x 16 diamond's own steps), the top face the same diamond `height`
+ * px higher.
+ */
+export function blockColumn(def: BuildingDef, x: number): BlockColumn {
+  const { a, b, height } = def;
+  const h = blockFrame(def).h;
+  const foot = x < 16 * a ? h - 1 - Math.floor((16 * a - 1 - x) / 2) : h - 1 - Math.floor((x - 16 * a) / 2);
+  const back = h - 8 * (a + b) + (x < 16 * b ? Math.floor((16 * b - 1 - x) / 2) : Math.floor((x - 16 * b) / 2));
+  return { top: back - height, eaves: foot - height, foot };
+}
+
+/** A kind's name as its label reads: its words (a capital starts one), in capitals. */
+export function labelWords(kind: string): string[] {
+  return kind
+    .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+    .toUpperCase()
+    .split(' ');
+}
+
+/** A line of the label: its first row, the columns it may use (x0 to x1, inclusive) and how many glyphs fit. */
+export interface LabelLine {
+  readonly y: number;
+  readonly x0: number;
+  readonly x1: number;
+  readonly fits: number;
+}
+
+/**
+ * The label's lines on a block's front: the walls below the top face, a blank px inside the
+ * outline all round, a blank row between lines. Each line keeps to the columns whose walls hold its
+ * whole height (round the front corner, where the walls stand lowest), as many as there are rows.
+ */
+export function labelLines(def: BuildingDef, font: Pick<LabelFont, 'advance' | 'cellH'>): LabelLine[] {
+  const { w, h } = blockFrame(def);
+  const lines: LabelLine[] = [];
+  for (let y = h - def.height + 1; y + font.cellH - 1 <= h - 3; y += font.cellH + 1) {
+    const last = y + font.cellH - 1;
+    let x0 = -1;
+    let x1 = -1;
+    for (let x = 2; x < w - 2; x++) {
+      const c = blockColumn(def, x);
+      if (c.eaves > y - 2 || c.foot < last + 2) continue;
+      if (x0 < 0) x0 = x;
+      x1 = x;
+    }
+    if (x0 < 0) break;
+    lines.push({ y, x0, x1, fits: Math.floor((x1 - x0 + 2) / font.advance) });
+  }
+  return lines;
+}
+
+/**
+ * The words laid on lines that hold `fits[k]` glyphs each: as many words as fit on a line, a word
+ * longer than a line broken across lines (the rest of it on a line of its own); what does not fit
+ * is left off (a small block shows the start of its name).
+ */
+export function wrapLabel(words: readonly string[], fits: readonly number[]): string[] {
+  const queue = [...words];
+  const out: string[] = [];
+  /** queue[0] is the rest of a word broken at the end of the line before. */
+  let rest = false;
+  for (const cap of fits) {
+    if (!queue.length) break;
+    let line = '';
+    while (queue.length) {
+      const word = queue[0]!;
+      if ((line ? line.length + 1 : 0) + word.length <= cap) {
+        line = line ? `${line} ${word}` : word;
+        queue.shift();
+        if (rest) {
+          rest = false;
+          break;
+        }
+      } else {
+        if (!line && cap > 0) {
+          line = word.slice(0, cap);
+          queue[0] = word.slice(cap);
+          rest = true;
+        }
+        break;
+      }
+    }
+    out.push(line);
+  }
+  while (out.length && !out[out.length - 1]) out.pop();
+  return out;
+}
+
+/** The labelled block of a building kind the bank does not draw (its label left off without a font). */
+export function drawBuildingPlaceholder(kind: string, def: BuildingDef, font?: LabelFont): PixelBuffer {
+  const { w, h } = blockFrame(def);
   const pb = new PixelBuffer(w, h);
-  const [wl, wb, wd] = swatch(pal, 'wall');
-  const [rl, rb] = swatch(pal, 'roof');
-  const lit = rgba(wl);
-  const shade = rgba(wd);
-  const roof = rgba(rb);
-  const roofLit = rgba(rl);
-  const course = rgba(mixHex(wb, '#000000', 0.2));
+  const tint = def.landmark ? BLOCK_TINTS.landmark : BLOCK_TINTS.house;
+  const top = rgba(tint.top);
+  const left = rgba(tint.left);
+  const right = rgba(tint.right);
+  const ink = rgba(tint.ink);
   for (let x = 0; x < w; x++) {
-    const c = x + 0.5;
-    // The footprint's front edge (bottom of the walls) and back edge, in image y.
-    const front = c <= 16 * a ? h - 8 * a + c / 2 : h - (c - 16 * a) / 2;
-    const back = c <= 16 * b ? h - 8 * a - c / 2 : h - 8 * (a + b) + (c - 16 * b) / 2;
-    for (let y = Math.round(back - wallH); y < Math.round(front - wallH); y++) pb.set(x, y, c < 16 * b ? roofLit : roof);
-    for (let y = Math.round(front - wallH); y < Math.round(front); y++) {
-      const banded = (Math.round(front) - y) % 12 === 0;
-      pb.set(x, y, banded ? course : c <= 16 * a ? lit : shade);
+    const c = blockColumn(def, x);
+    const wall = x < 16 * def.a ? left : right;
+    for (let y = c.top; y <= c.foot; y++) {
+      const edge = x === 0 || x === w - 1 || y === c.top || y === c.eaves || y === c.foot;
+      pb.set(x, y, edge ? ink : y < c.eaves ? top : wall);
     }
   }
-  if (def.landmark) pb.outline(rgba('#211b2b'));
+  if (!font) return pb;
+  const lines = labelLines(def, font);
+  const text = wrapLabel(
+    labelWords(kind),
+    lines.map((l) => l.fits),
+  );
+  text.forEach((s, k) => {
+    const line = lines[k]!;
+    const x = line.x0 + Math.floor((line.x1 - line.x0 + 2 - s.length * font.advance) / 2);
+    for (let n = 0; n < s.length; n++)
+      for (let gy = 0; gy < font.cellH; gy++)
+        for (let gx = 0; gx < font.advance; gx++) {
+          const px = x + n * font.advance + gx;
+          if (px >= line.x0 && px <= line.x1 && font.inked(s[n]!, gx, gy)) pb.set(px, line.y + gy, ink);
+        }
+  });
   return pb;
 }

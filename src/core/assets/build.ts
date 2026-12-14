@@ -12,6 +12,7 @@ import * as tiles from './placeholders/tiles';
 import type { PixelBuffer } from './pixelBuffer';
 import { environmentArtBank, environmentBuildings, environmentTerrain, preloadEnvironmentArt, warnBuildingShape, withEnvironmentArt, type ArtBank } from './environment';
 import { drawBuildingPlaceholder } from './placeholders/buildingArt';
+import { pixelFont } from '../render/text/pixelFont';
 import { BUILDINGS, buildingTexture, type BuildingKind } from '../../systems/world/buildings';
 import {
   CHARACTERS,
@@ -237,8 +238,10 @@ const buildingAtlases: TextureSource[][] = [];
 
 /**
  * The drawings of the buildings a stage places (`building_<kind>`, systems/world/buildings.ts):
- * the art bank's (the zone's buildings atlas), or a stand-in where it has none, on a page of their
- * own. Built only for the stages that have buildings (the Green Zone edition never builds them).
+ * the art bank's (the zone's delivered buildings atlas, the manifest's `buildings`), or, for a kind
+ * it does not draw at its footprint's width, a plain block labelled with the kind's name
+ * (placeholders/buildingArt.ts: none is delivered yet), on a page of their own. Built only for the
+ * stages that have buildings (the Green Zone edition never builds them).
  */
 export function buildBuildingTextures(pal: Palette, kinds: Iterable<BuildingKind>): void {
   const wanted = [...new Set(kinds)].sort();
@@ -253,7 +256,7 @@ export function buildBuildingTextures(pal: Palette, kinds: Iterable<BuildingKind
       return { name: buildingTexture(kind), image: frame.image, anchorX: frame.anchorX, anchorY: frame.anchorY };
     }
     if (frame || delivered.size > 0) warnBuildingShape(kind, !frame);
-    const image = drawBuildingPlaceholder(pal, def);
+    const image = drawBuildingPlaceholder(kind, def, pixelFont());
     return { name: buildingTexture(kind), image, anchorX: def.a * 16, anchorY: image.h };
   });
   buildingAtlases.push(packAtlas(entries, textures, 'level-buildings'));

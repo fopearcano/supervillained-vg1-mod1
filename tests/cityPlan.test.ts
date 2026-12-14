@@ -3,15 +3,14 @@ import { describe, expect, it } from 'vitest';
 import { CITY_BUILDINGS, CITY_SPOTS } from '../src/content/maps/cityPlan';
 import { STORY_MAPS } from '../src/content/maps/storyMaps';
 import { CAST_RADIUS, type Point } from '../src/entities/actor';
-import { BUILDINGS, buildingFrame, buildingProblems, footprintTiles, isBuildingKind } from '../src/systems/world/buildings';
+import { BUILDINGS, blockFrame, buildingFrame, buildingProblems, footprintTiles, isBuildingKind } from '../src/systems/world/buildings';
 import { parseAsciiMap } from '../src/systems/world/level';
-import { decodePng } from './pngPixels';
 import { GameMap } from '../src/systems/world/map';
 
 /**
  * The big Constantinople (the `city` stage, DECISIONS.md "The big Constantinople"): its buildings
- * against its rows, the places its scenes name (cityPlan.ts, ch7.ts) and the city atlas of both
- * art banks against the catalogue (systems/world/buildings.ts).
+ * against its rows, the places its scenes name (cityPlan.ts, ch7.ts) and its drawings: labelled
+ * blocks of the catalogue (systems/world/buildings.ts) until a bank delivers them.
  */
 const def = STORY_MAPS.city;
 const level = parseAsciiMap(def.rows, { base: def.base, requireExit: false });
@@ -121,52 +120,32 @@ describe('the big Constantinople: the places its scenes use', () => {
   });
 });
 
-describe('the big Constantinople: the city atlas of both art banks', () => {
+describe('the big Constantinople: its drawings (labelled blocks until the art is delivered)', () => {
   type Frame = { x: number; y: number; w: number; h: number; anchorX: number; anchorY: number };
   const bank = (dir: string) => JSON.parse(readFileSync(new URL(`../public/${dir}/manifest.json`, import.meta.url), 'utf8')).zones.ch07_constantinople.buildings as { image: string; frames: Record<string, Frame> } | undefined;
   const banks = { ink: bank('environment-ink'), vibrant: bank('environment-ink-vibrant') };
 
-  it('draws every building of the catalogue in both banks, on the footprint the catalogue gives', () => {
+  it('draws a delivered atlas (none yet) only on the catalogue footprints, in both banks alike', () => {
+    // A bank's city atlas comes back through the zone's `buildings` entry (DECISIONS.md, "Art from
+    // ChatGPT, maps by Claude"): the frame contract, the same shapes in both banks.
     for (const [name, b] of Object.entries(banks)) {
-      expect(b, name).toBeDefined();
-      expect(Object.keys(b!.frames).sort(), name).toEqual(Object.keys(BUILDINGS).sort());
-      for (const [k, f] of Object.entries(b!.frames)) {
+      if (!b) continue;
+      for (const [k, f] of Object.entries(b.frames)) {
+        expect(isBuildingKind(k), `${name} ${k}`).toBe(true);
         const d = BUILDINGS[k as keyof typeof BUILDINGS];
         expect({ w: f.w, anchorX: f.anchorX, anchorY: f.anchorY }, `${name} ${k}`).toEqual({ w: buildingFrame(d, f.h).w, anchorX: buildingFrame(d, f.h).anchorX, anchorY: f.h });
       }
     }
-  });
-
-  it('gives both banks the same shapes (only the colours differ)', () => {
-    const shape = (b: typeof banks.ink) => Object.fromEntries(Object.entries(b!.frames).map(([k, f]) => [k, [f.w, f.h, f.anchorX, f.anchorY]]));
+    const shape = (b: typeof banks.ink) => b && Object.fromEntries(Object.entries(b.frames).map(([k, f]) => [k, [f.w, f.h, f.anchorX, f.anchorY]]));
     expect(shape(banks.ink)).toEqual(shape(banks.vibrant));
   });
 
-  it('stands every building on its whole footprint, so no ground shows where he cannot walk', () => {
-    // The footprint blocks whole tiles: a drawing inset in it would leave ground that looks walkable
-    // and is not. A solid on its whole footprint hides all of the footprint's ground diamond.
-    for (const [name, dir] of [['ink', 'environment-ink'], ['vibrant', 'environment-ink-vibrant']] as const) {
-      const b = banks[name]!;
-      const img = decodePng(`${dir}/${b.image}`);
-      for (const [k, f] of Object.entries(b.frames)) {
-        const { a, b: bb } = BUILDINGS[k as keyof typeof BUILDINGS];
-        // The diamond's corners in frame px: back, right, front (the anchor), left.
-        const P: Array<[number, number]> = [[16 * bb, f.h - 8 * (a + bb)], [16 * (a + bb), f.h - 8 * bb], [16 * a, f.h], [0, f.h - 8 * a]];
-        const inside = (x: number, y: number) => P.every(([x1, y1], n) => {
-          const [x2, y2] = P[(n + 1) % 4]!;
-          return (x2 - x1) * (y - y1) - (y2 - y1) * (x - x1) >= 0;
-        });
-        let all = 0;
-        let covered = 0;
-        for (let y = f.h - 8 * (a + bb); y < f.h; y++) {
-          for (let x = 0; x < f.w; x++) {
-            if (!inside(x + 0.5, y + 0.5)) continue;
-            all++;
-            if (img.rgba[((f.y + y) * img.w + f.x + x) * 4 + 3]! > 0) covered++;
-          }
-        }
-        expect(covered / all, `${name} ${k}: ${all - covered} px of its footprint's ground show`).toBeGreaterThanOrEqual(0.97);
-      }
-    }
+  it('stands every building as tall as its drawing stood, so the scenes see what they saw', () => {
+    // The heights of the city atlas's drawings (a frame's height less its footprint's diamond), kept
+    // in the catalogue when the atlas went: the blocks hide, fade and leave in sight what they did.
+    const tall = (k: keyof typeof BUILDINGS) => BUILDINGS[k].height;
+    expect([tall('hagiaSophia'), tall('justinianColumn'), tall('palaceHall'), tall('h11c'), tall('low11e'), tall('yard22')]).toEqual([155, 182, 44, 80, 17, 58]);
+    // The frames they stood in: the Great Church 251 px, the palace halls held to 100.
+    expect([blockFrame(BUILDINGS.hagiaSophia).h, blockFrame(BUILDINGS.palaceHall).h]).toEqual([251, 100]);
   });
 });

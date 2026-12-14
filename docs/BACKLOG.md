@@ -143,6 +143,16 @@ From the design documents (`SPEC.md`, the VG1 PDFs as summarised in `DECISIONS.m
    purse) but SPEC.md keeps it out of scope for now.
 3. **Tiled import** for levels: the loader is ready for it (SPEC.md §4), not implemented, out of
    scope.
+4. **The art from ChatGPT** (`DECISIONS.md`, "Art from ChatGPT, maps by Claude"): no art is made by
+   code any more. The big city's 93 kinds of building show as plain labelled blocks
+   (`placeholders/buildingArt.ts`) until their drawings are delivered (the zone
+   `ch07_constantinople`'s `buildings` atlas in both banks; ASSETS.md); then `tests/clearNear.test.ts`
+   measures 7.9's Aleaume and lamp on the drawings (it fails until it is changed to) and 7.9's start
+   is looked at again. The rest of the code-made art (the list in that entry: the exit thresholds,
+   the kit, the band, the mini-game boards, the terrain atlases, the vibrant recolour, the gates,
+   eleven world-prop strips, the supporting cast and combat sheets...) is replaced level by level,
+   starting with level 3 (Venice). The locks' three city captures and 7.9's playtest rows changed
+   with the blocks and the lamp's new place: record them again after a traced `npm run lock -- check`.
 
 ## 4. Story revisions awaiting direction
 

@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { compareDepth, overlapWidth, rectsOverlap, type Rect } from '../src/core/math/depth';
 import { OCCLUSION, PLAYER } from '../src/config';
 import { gridToScreen } from '../src/core/math/projection';
-import { BUILDINGS, buildingFrame, buildingPieces, buildingProblems, footprintTiles, type BuildingDef } from '../src/systems/world/buildings';
+import { BUILDINGS, blockFrame, buildingFrame, buildingPieces, buildingProblems, footprintTiles, type BuildingDef, type BuildingKind } from '../src/systems/world/buildings';
+import { BLOCK_TINTS, blockColumn, drawBuildingPlaceholder, labelLines, labelWords, wrapLabel, type LabelFont } from '../src/core/assets/placeholders/buildingArt';
+import { alphaOf, rgba } from '../src/core/util/color';
 
 /** Zampanò's screen box (entities/zampano.ts) and his body (PLAYER.RADIUS). */
 const DOG: Rect = { x: -15, y: -32, w: 30, h: 35 };
@@ -113,5 +115,118 @@ describe('buildings bigger than a tile', () => {
     expect(buildingProblems(rows, [{ kind: 'h21a', i: 0, j: 0 }, { kind: 'h11a', i: 1, j: 0 }]).join()).toMatch(/overlaps/);
     expect(buildingProblems(rows, [{ kind: 'nope' as never, i: 0, j: 0 }]).join()).toMatch(/unknown/);
     expect(footprintTiles({ kind: 'h23a', i: 4, j: 5 })).toHaveLength(6);
+  });
+});
+
+/**
+ * A stand-in for the game's pixel font (core/render/text/pixelFont.ts: 8 px a glyph, cells 8 high in
+ * Press Start 2P): every glyph a 7 x 7 square with its spacing column and row, the space blank.
+ */
+const SQUARES: LabelFont = { advance: 8, cellH: 8, inked: (ch, x, y) => ch !== ' ' && x < 7 && y < 7 };
+
+describe('a building not yet drawn: its labelled block', () => {
+  const kinds = Object.keys(BUILDINGS) as BuildingKind[];
+
+  it('fills the frame contract at the catalogue height: (a + b) * 16 wide, the footprint diamond under it', () => {
+    for (const kind of kinds) {
+      const def = BUILDINGS[kind];
+      const f = blockFrame(def);
+      expect(f, kind).toEqual(buildingFrame(def, def.height + 8 * (def.a + def.b)));
+      const pb = drawBuildingPlaceholder(kind, def, SQUARES);
+      expect([pb.w, pb.h], kind).toEqual([f.w, f.h]);
+      // Its top reaches the frame's top (the back vertex `height` px up), nothing above the frame.
+      expect(Math.min(...Array.from({ length: f.w }, (_, x) => blockColumn(def, x).top)), kind).toBe(0);
+    }
+  });
+
+  it('rises from the footprint at every column: opaque from its top to the front edge, none below, no gap', () => {
+    for (const kind of kinds) {
+      const def = BUILDINGS[kind];
+      const { a, b } = def;
+      const pb = drawBuildingPlaceholder(kind, def, SQUARES);
+      const h = pb.h;
+      for (let x = 0; x < pb.w; x++) {
+        const c = x + 0.5;
+        // The footprint's front edge under the column's middle (the front vertex at (16a, h)).
+        const edge = c <= 16 * a ? h - 8 * a + c / 2 : h - (c - 16 * a) / 2;
+        const rows = Array.from({ length: h }, (_, y) => alphaOf(pb.get(x, y)) > 0);
+        const first = rows.indexOf(true);
+        const last = rows.lastIndexOf(true);
+        expect(Math.abs(last + 0.5 - edge), `${kind} column ${x}: its foot ${last}, the edge at ${edge}`).toBeLessThanOrEqual(0.25);
+        expect(rows.slice(first, last + 1).every(Boolean), `${kind} column ${x}: a gap`).toBe(true);
+        expect(last - first + 1, `${kind} column ${x}`).toBeGreaterThan(def.height);
+      }
+      // The whole footprint diamond is under it.
+      const P: Array<[number, number]> = [[16 * b, h - 8 * (a + b)], [16 * (a + b), h - 8 * b], [16 * a, h], [0, h - 8 * a]];
+      const inside = (x: number, y: number) =>
+        P.every(([x1, y1], n) => {
+          const [x2, y2] = P[(n + 1) % 4]!;
+          return (x2 - x1) * (y - y1) - (y2 - y1) * (x - x1) >= 0;
+        });
+      for (let y = h - 8 * (a + b); y < h; y++)
+        for (let x = 0; x < pb.w; x++) if (inside(x + 0.5, y + 0.5)) expect(alphaOf(pb.get(x, y)), `${kind} (${x}, ${y})`).toBeGreaterThan(0);
+    }
+  });
+
+  it('is flat: a light top, a mid left face, a darker right face, an outline; a landmark warm, a house cool', () => {
+    for (const kind of ['hagiaSophia', 'h22a'] as const) {
+      const def = BUILDINGS[kind];
+      const tint = def.landmark ? BLOCK_TINTS.landmark : BLOCK_TINTS.house;
+      const pb = drawBuildingPlaceholder(kind, def);
+      const used = new Set<number>();
+      for (let y = 0; y < pb.h; y++) for (let x = 0; x < pb.w; x++) if (alphaOf(pb.get(x, y)) > 0) used.add(pb.get(x, y));
+      expect([...used].sort(), kind).toEqual([tint.top, tint.left, tint.right, tint.ink].map((c) => rgba(c)).sort());
+      // The left face at its middle, the right face at its middle, the top at the back corner.
+      const mid = (x: number) => {
+        const c = blockColumn(def, x);
+        return pb.get(x, Math.round((c.eaves + c.foot) / 2));
+      };
+      expect(mid(8 * def.a)).toBe(rgba(tint.left));
+      expect(mid(16 * def.a + 8 * def.b)).toBe(rgba(tint.right));
+      expect(pb.get(16 * def.b, 2)).toBe(rgba(tint.top));
+      expect(pb.get(0, blockColumn(def, 0).foot)).toBe(rgba(tint.ink));
+    }
+    const lum = (hex: string) => [1, 3, 5].reduce((s, i) => s + parseInt(hex.slice(i, i + 2), 16), 0);
+    for (const t of Object.values(BLOCK_TINTS)) expect(lum(t.top) > lum(t.left) && lum(t.left) > lum(t.right) && lum(t.right) > lum(t.ink)).toBe(true);
+    const warmth = (hex: string) => parseInt(hex.slice(1, 3), 16) - parseInt(hex.slice(5, 7), 16);
+    expect(warmth(BLOCK_TINTS.landmark.left)).toBeGreaterThan(0);
+    expect(warmth(BLOCK_TINTS.house.left)).toBeLessThan(0);
+  });
+
+  it("writes the kind's name on its front, in words, as much as fits", () => {
+    expect(labelWords('hagiaSophia')).toEqual(['HAGIA', 'SOPHIA']);
+    expect(labelWords('curtainI')).toEqual(['CURTAIN', 'I']);
+    expect(labelWords('h11a')).toEqual(['H11A']);
+    expect(labelWords('church2')).toEqual(['CHURCH2']);
+    expect(wrapLabel(['HAGIA', 'SOPHIA'], [23])).toEqual(['HAGIA SOPHIA']);
+    expect(wrapLabel(['JUSTINIAN', 'COLUMN'], [11, 11, 11])).toEqual(['JUSTINIAN', 'COLUMN']);
+    expect(wrapLabel(['H11A'], [3, 3, 3])).toEqual(['H11', 'A']);
+    expect(wrapLabel(['CURTAIN', 'I'], [5, 5, 5])).toEqual(['CURTA', 'IN', 'I']);
+    expect(wrapLabel(['STAND', 'ARCADE'], [4, 4, 4, 4])).toEqual(['STAN', 'D', 'ARCA', 'DE']);
+    expect(wrapLabel(['LOW11E'], [3])).toEqual(['LOW']);
+    expect(wrapLabel(['A', 'B'], [0, 3])).toEqual(['', 'A B']);
+    // In the game's 8 px glyphs: the Great Church's whole name on one line, a 1 x 1 house's in two.
+    expect(wrapLabel(labelWords('hagiaSophia'), labelLines(BUILDINGS.hagiaSophia, SQUARES).map((l) => l.fits))).toEqual(['HAGIA SOPHIA']);
+    expect(wrapLabel(labelWords('h11a'), labelLines(BUILDINGS.h11a, SQUARES).map((l) => l.fits))).toEqual(['H11', 'A']);
+    for (const kind of kinds) {
+      const def = BUILDINGS[kind];
+      const lines = labelLines(def, SQUARES);
+      expect(lines.length, kind).toBeGreaterThan(0);
+      // Every glyph's pixels on the walls, clear of the outline and the top face by a blank px.
+      const bare = drawBuildingPlaceholder(kind, def);
+      const pb = drawBuildingPlaceholder(kind, def, SQUARES);
+      let written = 0;
+      for (let y = 0; y < pb.h; y++)
+        for (let x = 0; x < pb.w; x++) {
+          if (pb.get(x, y) === bare.get(x, y)) continue;
+          written++;
+          const c = blockColumn(def, x);
+          expect(x >= 2 && x <= pb.w - 3 && y >= c.eaves + 2 && y <= c.foot - 2, `${kind}: a glyph at (${x}, ${y})`).toBe(true);
+        }
+      // At least the start of the name (a glyph is 49 px of ink here, its own colour on a face).
+      expect(written, kind).toBeGreaterThanOrEqual(49);
+      const text = wrapLabel(labelWords(kind), lines.map((l) => l.fits)).join('').replace(/ /g, '');
+      expect(labelWords(kind).join('').startsWith(text), kind).toBe(true);
+    }
   });
 });
