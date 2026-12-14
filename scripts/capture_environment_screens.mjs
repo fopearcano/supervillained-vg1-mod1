@@ -45,6 +45,11 @@ const captures = [
   ['3.2', 'lido', 'ch03-lido-sanNicolo', [18.5, 26.5]],
   // The camp: a banner (FLAG, in its pennant's colour), the council's tent, the tents, the landing.
   ['3.2', 'lido', 'ch03-lido-camp', [46.5, 27.5]],
+  // Saint Mark's apse at the top of stMarks: APSE on its walls' lowest rows, below the HUD.
+  ['3.3', 'stMarks', 'ch03-stMarks-apse', [13.5, 4.5]],
+  // The Arsenale's gate at the top of venice, as far up as the camera goes: its label under the
+  // HUD, its lowest rows behind San Giovanni in Bragora (docs/BACKLOG.md, 6.11; read nowhere).
+  ['3.1', 'venice', 'ch03-venice-arsenale', [6.5, 9.5]],
   ['4.1', 'ship', 'ch04-ship'],
   ['5.1', 'zara', 'ch05-zara'],
   ['6.1', 'winter', 'ch06-winter'],
