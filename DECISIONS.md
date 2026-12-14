@@ -4796,8 +4796,9 @@ band, and the BARK button's ring said "ready" all along. Changed in the Green Zo
 story's bark never asked for `controllable`):
 
 - **The rule** (`systems/greenZone/threatLogic.ts`, pure, tested): `barkAllowed(state,
-  controllable, cooldown)`: off the cooldown, and free to act or held only by a bully (`hurt`,
-  `scared`). Peeing, squatting, drinking, fetching and the exit still hold it. The bark replaces
+  controllable, cooldown)`: off the cooldown, and free to act or only flinching or frightened
+  (`hurt`, `scared`: the bully's holds; `hurt` also follows a life lost to hunger alone, and a bark
+  ends that flinch too, harmlessly). Peeing, squatting, drinking, fetching and the exit still hold it. The bark replaces
   the hold (`bark` does not lock), so **a bark frees him at once**: no more trembling, his legs and
   facing back. A dog who never barks is frozen exactly as before (the fright's length is still
   `SCARE_TIME` then: `AmbushDirector.scareLength` with no cut).

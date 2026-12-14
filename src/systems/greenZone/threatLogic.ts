@@ -35,13 +35,16 @@ export function inBarkCone(
  */
 const BULLIED: ReadonlySet<string> = new Set(['hurt', 'scared']);
 
-/** He is held by a bully now (the pug's bump, the band's fright). */
+/**
+ * He is held by a bully now (the pug's bump, the band's fright). `hurt` also follows a life lost to
+ * hunger alone (Rules.loseLife's flinch); barking it off there is harmless, so it is not told apart.
+ */
 export function heldByBully(state: string): boolean {
   return BULLIED.has(state);
 }
 
 /**
- * Can a bark go out now: off its cooldown, and free to act or held only by a bully. `state` and
+ * Can a bark go out now: off its cooldown, and free to act or only flinching or frightened (`hurt`, `scared`). `state` and
  * `controllable` are Zampanò's (Zampano.state, Zampano.controllable).
  */
 export function barkAllowed(state: string, controllable: boolean, cooldown: number): boolean {
