@@ -11,6 +11,7 @@ import {
   type PlaceRef,
 } from '../src/content/maps/venicePlan';
 import { SPRITES, type SpriteKey } from '../src/core/assets/manifest';
+import { drawBuildingPlaceholder, layoutLabel, type LabelFont } from '../src/core/assets/placeholders/buildingArt';
 import { HUMAN_CAST } from '../src/core/assets/nativeCast';
 import { gridToScreen } from '../src/core/math/projection';
 import { World } from '../src/core/stage/world';
@@ -169,6 +170,79 @@ describe("level 3's stages: their buildings (systems/world/buildings.ts)", () =>
       expect(designs[0]).toEqual(designs[1]);
     }
     for (const { manifest } of banks) for (const gone of ['3:lidoCamp', '3:lidoLanding']) expect(manifest.floorDesigns[gone]).toBeUndefined();
+  });
+});
+
+/**
+ * A stand-in for the game's pixel font (8 px a glyph, cells 8 high: core/render/text/pixelFont.ts):
+ * every glyph a 7 x 7 square, so a label's ink covers at least the boxes the real glyphs ink in.
+ */
+const GLYPHS: LabelFont = { advance: 8, cellH: 8, inked: (ch, x, y) => ch !== ' ' && x < 7 && y < 7 };
+
+/**
+ * How much of each labelled block's label shows on a stage: the blocks drawn as the game draws them
+ * (each 16 px column sorted at its own front edge, `buildingPieces`, back to front as
+ * core/math/depth.ts sorts them), and each pixel of a label counted as seen when its own block is
+ * drawn last there. The camera only pans, so what one block hides of another is the same from
+ * everywhere (a block fades whole only while it covers the player, World.render).
+ */
+function labelsSeen(placements: readonly BuildingPlacement[]): Array<{ p: BuildingPlacement; text: string[]; ink: number; seen: number }> {
+  const geo = placements.map((p) => {
+    const def = BUILDINGS[p.kind];
+    const f = blockFrame(def);
+    const s = gridToScreen(p.i + def.a, p.j + def.b);
+    return { p, def, f, x: s.x - f.anchorX, y: s.y - f.anchorY, bare: drawBuildingPlaceholder(p.kind, def), labelled: drawBuildingPlaceholder(p.kind, def, GLYPHS) };
+  });
+  const pieces = geo.flatMap((g, n) => buildingPieces(g.p.i, g.p.j, g.def, g.f.w, g.f.h).map((pc, k) => ({ ...pc, n, id: n * 100 + k })));
+  pieces.sort((a, b) => (Math.abs(a.gx + a.gy - b.gx - b.gy) > 1e-6 ? a.gx + a.gy - b.gx - b.gy : Math.abs(a.gx - b.gx) > 1e-6 ? a.gx - b.gx : a.id - b.id));
+  const x0 = Math.min(...geo.map((g) => g.x));
+  const y0 = Math.min(...geo.map((g) => g.y));
+  const W = Math.max(...geo.map((g) => g.x + g.f.w)) - x0;
+  const H = Math.max(...geo.map((g) => g.y + g.f.h)) - y0;
+  const owner = new Int32Array(W * H).fill(-1);
+  for (const pc of pieces) {
+    const g = geo[pc.n]!;
+    for (let x = pc.x0; x < pc.x1; x++) for (let y = 0; y < g.f.h; y++) if (g.bare.get(x, y) >>> 24) owner[(g.y + y - y0) * W + g.x + x - x0] = pc.n;
+  }
+  return geo.map((g, n) => {
+    let ink = 0;
+    let seen = 0;
+    for (let y = 0; y < g.f.h; y++)
+      for (let x = 0; x < g.f.w; x++) {
+        if (g.labelled.get(x, y) === g.bare.get(x, y)) continue;
+        ink++;
+        if (owner[(g.y + y - y0) * W + g.x + x - x0] === n) seen++;
+      }
+    return { p: g.p, text: layoutLabel(g.p.kind, g.def, GLYPHS).text, ink, seen };
+  });
+}
+
+describe("level 3's stages: their buildings' labels (core/assets/placeholders/buildingArt.ts)", () => {
+  const all = STAGES.flatMap((k) => labelsSeen(built[k].buildings).map((l) => ({ ...l, stage: k })));
+  const named = all.filter((l) => l.ink > 0 && !/^vh\d/.test(l.p.kind));
+  const houses = all.filter((l) => l.ink > 0 && /^vh\d/.test(l.p.kind));
+  const at = (l: (typeof all)[number]) => `${l.stage} ${l.p.kind} at (${l.p.i}, ${l.p.j}) [${l.text.join('/')}]: ${l.seen} of ${l.ink} px`;
+
+  it('shows every name whole where it stands, or hides it whole behind a block in front (never a part of it)', () => {
+    expect(named.length).toBeGreaterThan(50);
+    for (const l of named) expect(l.seen === l.ink || l.seen === 0, at(l)).toBe(true);
+  });
+
+  it('shows every named kind whole at one place at least, but the canons\' house walled in by the Basilica and the palace', () => {
+    // sanMarcoCanonica stands between the Basilica (+j) and the Doge's palace (+i), both taller: no
+    // wall of it shows, and only a strip of its roof.
+    const hidden = new Set(['sanMarcoCanonica']);
+    const kinds = new Set(named.map((l) => l.p.kind));
+    for (const kind of kinds) expect(named.some((l) => l.p.kind === kind && l.seen === l.ink), kind).toBe(!hidden.has(kind));
+    // The two the final review found hidden by their bell towers read whole now.
+    for (const kind of ['sanMarco', 'sanNicolo']) expect(named.filter((l) => l.p.kind === kind).map((l) => l.seen / l.ink), kind).toEqual([1]);
+  });
+
+  it('shows HOUSE whole on most houses (on their roofs: a taller house or a landmark in front hides a corner of a few)', () => {
+    const whole = houses.filter((l) => l.seen === l.ink).length;
+    // 30 of the 36 now.
+    expect(houses.length).toBeGreaterThan(30);
+    expect(whole, houses.filter((l) => l.seen < l.ink).map(at).join('\n')).toBeGreaterThanOrEqual(Math.ceil(houses.length * 0.8));
   });
 });
 

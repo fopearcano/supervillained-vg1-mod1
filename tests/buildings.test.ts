@@ -3,7 +3,7 @@ import { compareDepth, overlapWidth, rectsOverlap, type Rect } from '../src/core
 import { OCCLUSION, PLAYER } from '../src/config';
 import { gridToScreen } from '../src/core/math/projection';
 import { BUILDINGS, CITY_KINDS, CITY_ZONE, VENICE_KINDS, VENICE_ZONE, blockFrame, buildingFrame, buildingPieces, buildingProblems, footprintTiles, type BuildingDef, type BuildingKind } from '../src/systems/world/buildings';
-import { BLOCK_TINTS, blockColumn, blockLabel, blockTint, drawBuildingPlaceholder, labelLines, labelWords, wrapLabel, type LabelFont } from '../src/core/assets/placeholders/buildingArt';
+import { BLOCK_TINTS, blockColumn, blockLabel, blockTint, drawBuildingPlaceholder, labelLines, labelWords, layoutLabel, roofLines, wrapLabel, type LabelFont } from '../src/core/assets/placeholders/buildingArt';
 import { alphaOf, rgba } from '../src/core/util/color';
 
 /** Zampanò's screen box (entities/zampano.ts) and his body (PLAYER.RADIUS). */
@@ -219,8 +219,25 @@ describe('a building not yet drawn: its labelled block', () => {
     expect(warmth(BLOCK_TINTS.landmark.left)).toBeGreaterThan(0);
     expect(warmth(BLOCK_TINTS.house.left)).toBeLessThan(0);
     // Every ship and boat in the ochre, nothing else in it.
-    for (const [kind, def] of Object.entries(BUILDINGS) as Array<[string, BuildingDef]>) expect(blockTint(def) === BLOCK_TINTS.ship, kind).toBe(def.water === true);
-    for (const k of ['top', 'left', 'right'] as const) expect(new Set([BLOCK_TINTS.landmark[k], BLOCK_TINTS.house[k], BLOCK_TINTS.ship[k]]).size).toBe(3);
+    for (const [kind, def] of Object.entries(BUILDINGS) as Array<[string, BuildingDef]>) expect(blockTint(def, kind) === BLOCK_TINTS.ship, kind).toBe(def.water === true);
+    // No two tints share a face's colour.
+    const tints = Object.values(BLOCK_TINTS);
+    for (const k of ['top', 'left', 'right'] as const) expect(new Set(tints.map((t) => t[k])).size).toBe(tints.length);
+  });
+
+  it("draws the Lido camp's banners each in its pennant's colour, every other kind in its class's", () => {
+    const own = { vBannerRed: BLOCK_TINTS.bannerRed, vBannerBlue: BLOCK_TINTS.bannerBlue, vBannerGreen: BLOCK_TINTS.bannerGreen } as const;
+    for (const [kind, tint] of Object.entries(own) as Array<[BuildingKind, (typeof own)[keyof typeof own]]>) {
+      expect(blockTint(BUILDINGS[kind], kind), kind).toBe(tint);
+      const pb = drawBuildingPlaceholder(kind, BUILDINGS[kind]);
+      expect(pb.get(8, blockColumn(BUILDINGS[kind], 8).foot - 4), kind).toBe(rgba(tint.left));
+    }
+    // The hue of each: red, blue, green the strongest channel of its faces.
+    const strongest = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).reduce((m, v, i, a) => (v > a[m]! ? i : m), 0);
+    expect([BLOCK_TINTS.bannerRed, BLOCK_TINTS.bannerBlue, BLOCK_TINTS.bannerGreen].map((t) => strongest(t.left))).toEqual([0, 2, 1]);
+    // The city keeps its classes' tints, whatever its kinds are called.
+    for (const [kind, def] of Object.entries(BUILDINGS) as Array<[BuildingKind, BuildingDef]>)
+      if (!(kind in own)) expect(blockTint(def, kind), kind).toBe(blockTint(def));
   });
 
   it("labels level 3's blocks by name, not code, in whole words", () => {
@@ -229,7 +246,15 @@ describe('a building not yet drawn: its labelled block', () => {
     expect(words('vGalleyIDressed').words).toEqual(['GALLEY', 'DRESSED']);
     expect(words('vDogeGalleyJ').words).toEqual(['DOGE', 'GALLEY']);
     expect(words('vPavilionA').words).toEqual(['TENT']);
-    expect(words('vBannerGreen').words).toEqual([]);
+    expect(words('vBannerGreen')).toEqual({ words: ['FLAG'], whole: true, at: { on: 'wall', stack: true } });
+    expect(words('sanNicolo').words).toEqual(['ABBEY']);
+    expect(words('sanMarco')).toEqual({ words: ['SAN', 'MARCO'], whole: true, at: { on: 'wall', cols: [0, 4] } });
+    expect(words('vh2x4a').at).toEqual({ on: 'roof' });
+    expect(words('vGalleyI').at).toBeUndefined();
+    // A place's lines: on the Basilica's front left of its bell tower (columns 0 to 4), on a house's roof.
+    for (const l of labelLines(BUILDINGS.sanMarco, SQUARES, { on: 'wall', cols: [0, 4] })) expect([l.x0 >= 2, l.x1 <= 62], `${l.y}`).toEqual([true, true]);
+    expect(roofLines(BUILDINGS.vh2x4a, SQUARES, 1)[0]!.fits).toBeGreaterThanOrEqual('HOUSE'.length);
+    expect(roofLines(BUILDINGS.vl1x1a, SQUARES, 2)).toEqual([]);
     expect(words('arsenaleGate').words).toEqual(['ARSENALE', 'GATE']);
     expect(words('vHullOnStocks').words).toEqual(['HULL', 'ON', 'STOCKS']);
     expect(words('sanMarcoCanonica').words).toEqual(['SAN', 'MARCO', 'CANONICA']);
@@ -237,7 +262,7 @@ describe('a building not yet drawn: its labelled block', () => {
     expect(words('smCutW3').words).toEqual([]);
     expect(words('sanMarcoCampanile').words).toEqual(['SAN', 'MARCO', 'BELL', 'TOWER']);
     expect(words('vPavilionB').words).toEqual(['TENT']);
-    expect(words('vh3x3b').words).toEqual(['HOUSE']);
+    expect(words('vh3x3b')).toEqual({ words: ['HOUSE'], whole: true, at: { on: 'roof' } });
     expect(words('vl1x2a').words).toEqual([]);
     // The big city's keep their names as they were.
     expect(words('hagiaSophia')).toEqual({ words: ['HAGIA', 'SOPHIA'], whole: false });
@@ -247,11 +272,17 @@ describe('a building not yet drawn: its labelled block', () => {
     expect(wrapLabel(['CAMPANILE'], [6], true)).toEqual(['CAMPA.']);
     expect(wrapLabel(['BANNER'], [3, 3, 3], true)).toEqual([]);
     expect(wrapLabel(['OSPIZIO', 'ORSEOLO'], [2, 8, 8], true)).toEqual(['', 'OSPIZIO', 'ORSEOLO']);
-    // No Venetian block shows a zone prefix, a variant letter or a word broken in two.
+    // No Venetian block shows a zone prefix, a variant letter or a word broken in two (a banner's
+    // word down its pole one glyph a line, whole).
     for (const [kind, def] of Object.entries(BUILDINGS) as Array<[BuildingKind, BuildingDef]>) {
       if (def.zone !== VENICE_ZONE) continue;
       const label = blockLabel(kind, def);
-      const text = wrapLabel(label.words, labelLines(def, SQUARES).map((l) => l.fits), label.whole);
+      const { text } = layoutLabel(kind, def, SQUARES);
+      if (label.at?.stack) {
+        expect(text.every((t) => t.length === 1), kind).toBe(true);
+        expect(text.join(''), kind).toBe(label.words.join(' '));
+        continue;
+      }
       const tokens = text.join(' ').split(' ').filter(Boolean);
       tokens.forEach((t, n) => {
         const word = label.words[n]!;
@@ -278,9 +309,13 @@ describe('a building not yet drawn: its labelled block', () => {
     expect(wrapLabel(labelWords('h11a'), labelLines(BUILDINGS.h11a, SQUARES).map((l) => l.fits))).toEqual(['H11', 'A']);
     for (const kind of kinds) {
       const def = BUILDINGS[kind];
-      const lines = labelLines(def, SQUARES);
-      expect(lines.length, kind).toBeGreaterThan(0);
-      // Every glyph's pixels on the walls, clear of the outline and the top face by a blank px.
+      const label = blockLabel(kind, def);
+      const roof = label.at?.on === 'roof';
+      const { lines, text: laid } = layoutLabel(kind, def, SQUARES);
+      if (!roof) expect(lines.length, kind).toBeGreaterThan(0);
+      // Every glyph's pixels on the walls (on the roof for a label written there), clear of the
+      // outline and the other faces by a blank px, and inside the columns its place keeps to.
+      const [c0, c1] = label.at?.cols ?? [0, def.a + def.b];
       const bare = drawBuildingPlaceholder(kind, def);
       const pb = drawBuildingPlaceholder(kind, def, SQUARES);
       let written = 0;
@@ -289,13 +324,13 @@ describe('a building not yet drawn: its labelled block', () => {
           if (pb.get(x, y) === bare.get(x, y)) continue;
           written++;
           const c = blockColumn(def, x);
-          expect(x >= 2 && x <= pb.w - 3 && y >= c.eaves + 2 && y <= c.foot - 2, `${kind}: a glyph at (${x}, ${y})`).toBe(true);
+          const onFace = roof ? y >= c.top + 2 && y <= c.eaves - 2 : y >= c.eaves + 2 && y <= c.foot - 2;
+          expect(x >= 2 && x <= pb.w - 3 && x >= 16 * c0 + 1 && x <= 16 * c1 - 2 && onFace, `${kind}: a glyph at (${x}, ${y})`).toBe(true);
         }
       // At least the start of the name (a glyph is 49 px of ink here, its own colour on a face);
       // nothing on a Venetian block whose label is none (a yard wall, a shed) or too small to hold
       // three glyphs of a whole word (a barge).
-      const label = blockLabel(kind, def);
-      const text = wrapLabel(label.words, lines.map((l) => l.fits), label.whole).join('').replace(/[ .]/g, '');
+      const text = laid.join('').replace(/[ .]/g, '');
       if (!label.whole) expect(text.length, kind).toBeGreaterThan(0);
       if (!text) {
         expect(written, kind).toBe(0);

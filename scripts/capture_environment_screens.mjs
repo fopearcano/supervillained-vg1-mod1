@@ -1,9 +1,11 @@
 // The environment art of every chapter, in both banks of OPTIONS > ART (a temporary test option):
 // one screenshot per story stage, dialogue and cards hidden, for comparing the current Color Ink
-// art (v1) with the vibrant recolour (v2) side by side.
+// art (v1) with the vibrant recolour (v2) side by side. A few captures put Zampano at a place first
+// (the camera on it): level 3's landmarks, where their labels must read whole.
 //
 //   npm run screens:environments                 # both banks
 //   npm run screens:environments -- new          # one bank: current | new
+//   npm run screens:environments -- new ch03     # the captures whose file name has "ch03"
 //
 // Output: docs/screens/environments/current/*.png and docs/screens/environments/new/*.png.
 // Uses the Vite dev server: do not edit src/ while it runs.
@@ -16,10 +18,16 @@ const OUT = 'docs/screens/environments';
 const VIEWPORT = { width: 400, height: 860 };
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-const asked = process.argv.slice(2).filter((a) => a === 'current' || a === 'new');
+const args = process.argv.slice(2);
+const asked = args.filter((a) => a === 'current' || a === 'new');
 const BANKS = asked.length ? asked : ['current', 'new'];
+const only = args.filter((a) => a !== 'current' && a !== 'new');
 
-/** [story sub-level, the stage it shows, file name] */
+/**
+ * [story sub-level, the stage it shows, file name, where Zampano stands (optional: grid gx, gy, a
+ * walkable tile of the stage, the camera snapped on him)]. Level 3's places are on its plan
+ * (content/maps/venicePlan.ts, scripts/venice/): move them with it.
+ */
 const captures = [
   ['1.1', 'neighborhood', 'ch01-neighborhood'],
   ['1.2', 'study', 'ch01-study'],
@@ -29,6 +37,14 @@ const captures = [
   ['3.1', 'venice', 'ch03-venice'],
   ['3.2', 'lido', 'ch03-lido'],
   ['3.3', 'stMarks', 'ch03-stMarks'],
+  // The Piazza: the Basilica's front (SAN MARCO), its bell tower, the Ospizio Orseolo.
+  ['3.1', 'venice', 'ch03-venice-piazza', [11.5, 55.5]],
+  // The Molo: the Doge's palace over the quay, the galleys moored in front.
+  ['3.1', 'venice', 'ch03-venice-molo', [20.5, 50.5]],
+  // San Nicolo on the Lido: the abbey's front (ABBEY), its cloister, its bell tower.
+  ['3.2', 'lido', 'ch03-lido-sanNicolo', [18.5, 26.5]],
+  // The camp: a banner (FLAG, in its pennant's colour), the council's tent, the tents, the landing.
+  ['3.2', 'lido', 'ch03-lido-camp', [46.5, 27.5]],
   ['4.1', 'ship', 'ch04-ship'],
   ['5.1', 'zara', 'ch05-zara'],
   ['6.1', 'winter', 'ch06-winter'],
@@ -66,7 +82,8 @@ let failed = false;
 try {
   for (const bank of BANKS) {
     mkdirSync(`${OUT}/${bank}`, { recursive: true });
-    for (const [story, expectedMap, label] of captures) {
+    for (const [story, expectedMap, label, at] of captures) {
+      if (only.length && !only.some((o) => label.includes(o))) continue;
       const page = await browser.newPage({ viewport: VIEWPORT, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
       const errors = [];
       page.on('pageerror', (error) => errors.push(error.message));
@@ -99,6 +116,16 @@ try {
           if (scene.dialogue?.root) scene.dialogue.root.visible = false;
           if (scene.cards?.root) scene.cards.root.visible = false;
         });
+        if (at) {
+          const placed = await page.evaluate(([gx, gy]) => {
+            const scene = window.__sv.top();
+            if (!scene.world.map.isWalkable(Math.floor(gx), Math.floor(gy))) return false;
+            scene.player.setPosition(gx, gy);
+            scene.world.snapCamera();
+            return true;
+          }, at);
+          if (!placed) throw new Error(`(${at.join(', ')}) is not walkable on ${expectedMap}`);
+        }
         await wait(350);
         await page.screenshot({ path: `${OUT}/${bank}/${label}.png` });
         if (errors.length) throw new Error(errors.join('; '));
