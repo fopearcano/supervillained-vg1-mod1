@@ -261,12 +261,14 @@ current one, pixel for pixel; the art direction is in `docs/art-direction/`. Com
 `SV_ART=new npm run screens -- m1` (`docs/screens/art-new/`).
 
 **The big city's buildings** (the `city` stage of level 7: DECISIONS.md, "The big Constantinople"
-and "Art from ChatGPT, maps by Claude"; docs/CITY.md). No bank draws them yet: each of the 93 kinds of
-`BUILDINGS` (`src/systems/world/buildings.ts`, the Great Church to the smallest house) shows as a
-plain labelled block (`src/core/assets/placeholders/buildingArt.ts`): its footprint's diamond
-extruded to the catalogue's height, flat faces (a light top, a mid left face, a darker right face,
-a dark outline), landmarks warm and houses cool, the kind's name written on its front in the pixel
-font (as much as fits). It is temporary: the drawings come from ChatGPT through the art brief and
+and "Art from ChatGPT, maps by Claude"; docs/CITY.md) and **level 3's** (Venice and the Lido:
+docs/VENICE.md). No bank draws them yet: each of the 165 kinds of `BUILDINGS`
+(`src/systems/world/buildings.ts`: the city's 93, the Great Church to the smallest house, and level
+3's 72 of `ch03_venice`) shows as a plain labelled block (`src/core/assets/placeholders/buildingArt.ts`):
+its footprint's diamond extruded to the catalogue's height, flat faces (a light top, a mid left face,
+a darker right face, a dark outline), landmarks warm, houses cool and level 3's ships and boats a
+tint of their own, the kind's name written on its front in the pixel font (as much as fits; level
+3's in whole words: SAN MARCO BELL TOWER, HOUSE, none on its banners and the church's cut pieces). It is temporary: the drawings come from ChatGPT through the art brief and
 the importer. The code-drawn atlas that stood here (`ch07_constantinople-buildings.png` in both
 banks, from `scripts/city_art.py`) was removed on 2026-12-14; its drawings' heights are kept in the
 catalogue, so the blocks stand as tall as they did. A delivery goes in each bank as an atlas named
@@ -277,7 +279,28 @@ wide, anchored at the footprint's front vertex at the bottom of the image (`anch
 under it; the catalogue's height is what the scenes were staged with); the engine cuts it into
 16 px columns sorted on their own. A kind a bank lacks, or draws at another width or anchor, stays
 its labelled block (with a warning once the bank has an atlas). The Green Zone edition does not ship
-them.
+them. Level 3's go the same way into `ch03_venice-buildings.png`, by the art brief's importer (below).
+
+**Delivered from the art brief** (level 3: `docs/art-brief/level3/`, its README, `catalogue.json`
+with the 506 keys, a page per key, the stages' overviews; DECISIONS.md, "Art briefs: maps by code, art
+by the artist"). `python3 -I scripts/art/import_brief.py <delivery>` puts each delivered key here, the
+same drawing in both banks:
+
+| target | file | how |
+|---|---|---|
+| `buildings` | `public/environment-ink*/ch03_venice-buildings.png` | the zone's `buildings` supplement (`zones.ch03_venice.buildings` lists its frames) |
+| `zone` | `public/environment-ink*/ch03_venice.png` | into the frame's own rectangle (nothing else moves) |
+| `floor` | `public/environment-ink*/ch03_venice.png` | a redraw into its rectangle; a new name appended below the atlas's frames, then level 3's floor designs made again (`scripts/venice/plan.py`, `write.py --floors-only`) |
+| `terrain` | `public/environment-ink*/ch03_venice-terrain.png` | into its cell of the fixed 406 x 146 layout |
+| `landmarks` | `public/environment-ink*/landmarks.png` | the bank's `landmarks` supplement: exit-threshold pieces `exit_<style>_<NE\|NW>_<back\|front>`, 72 x 68 anchored (36, 60) |
+| `world-props` | `public/sprites/world-props/<key>.png` | the kit pieces (`kitSurcoat`, `kitLance`); `src/core/assets/briefArt.ts` lists them |
+| `band` | `public/sprites/band/<strip>.png` | a strip's frames in a row, once all are delivered (or delivered whole); `briefArt.ts` lists it |
+
+A zone's delivered frames are listed in its `delivered` (both banks): the vibrant recolour and the
+terrain painter leave them as they are. New sprites, used only once delivered (until then the
+drawing in code): `bandPulley` 24 x 36 anchored (17, 35), 4 frames (the hoist on the Molo's last
+pier); `bandNote` 10 x 11 anchored (5, 11), 2 frames; `bookPulley` 34 x 36 anchored (0, 0), 4
+frames (the Wonders Book's close-up).
 
 ## Directions
 

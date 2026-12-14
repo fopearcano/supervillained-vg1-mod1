@@ -68,8 +68,11 @@ where; `tests/forage.test.ts` the kit pieces of 3.2 and 3.4, `tests/errand.test.
   12 and the height at least 12. Tall buildings stand up-screen of the ground they front; one
   down-screen of a walk is low (yard walls, sheds, boat-houses) or is accepted as a fade.
 - **No bare masonry**: every '%' is under a building or drawn as a wall block beside walkable ground.
-- **Floors**: the designs name only frames the zone `ch03_venice` has today; the Lido's battalion
-  pitches are drawn as sand (`pitch` in the terrain atlas is sand).
+- **Floors**: the designs name only frames the zone `ch03_venice` has; the Lido's battalion
+  pitches are drawn as sand (`pitch` in the terrain atlas is sand) until every essential
+  `floorArt_pitch_*` frame is delivered (`pitch_ready` in plan.py), then as pitch. The art importer
+  (scripts/art/import_brief.py) makes the designs again after a delivery with new floor frames
+  (plan.py `--root`, then write.py `--floors-only --root`).
 
 ## The scale
 
@@ -100,7 +103,7 @@ OpenStreetMap):
 | Rio dei Greci, Rio de la Pieta | E +359, E +453 | j 21-22, j 15-16 | 13 |
 | Campo Bragora, San Giovanni in Bragora | E +534, N +5; E +560, N -23 | i 5-13, j 8-14; `bragora` i 9-11, j 8-10 | 14 |
 | Rio dell'Arsenale | E +770 (its mouth) | j 5-6 | 17 |
-| The Arsenale's gate | E +1056, N +98 | `arsenaleGate` i 4-7, j 4-7 | 24 |
+| The Arsenale (the modern yard's middle, OpenStreetMap; where the 1202 yard's gate stood is not known) | E +1056, N +98 | `arsenaleGate`, at the head of its rio, i 4-7, j 4-7 | 24 |
 | The Molo's edge | N -140 | i 24 | 10 |
 
 **Districts and routes.** The spine is the riva and the Molo (i 19-23, 5 wide), over five rii on
@@ -129,10 +132,15 @@ under the apse; the ambo on the south side before the chancel (its side and form
 S the crossing, '2' THE FRONT before the presbytery (where he kneels in 3.3 and stands in 3.4), '7'
 the marshal at the head of the envoys, off the way from S to '2', '0' the Doge at the ambo's foot.
 The men of 3.3 (each three times a dog's height, faded for Zampano only) stand where none covers a
-dog: the dogs keep a lane down the crossing (h = i - j from 0 to 2), the envoys (`ENVOY1`,
-`ENVOY2`) and the Venetians '8' '6' '9' '5' '1' in the nave beside it (h -3 and -4, toward the
-west door), '3' and the cantor '4' by the ambo (h 6); `tests/venicePlan.test.ts` checks that no man
-stands in front of a dog who speaks in his scene. Every walk there lays no treats (`forage: false`).
+dog or another man: the dogs keep a lane down the crossing (h = i - j from 0 to 2); the envoys
+(`ENVOY1` (11.5, 7), `ENVOY2` (9, 9.5)) behind the marshal; the cantor '4' (17, 11) by the ambo; five
+Venetians round the crossing at places of their own (`CROWD`: (10.5, 14.5) in the nave toward the
+west door, (3.5, 7.5) by the north transept, (6, 4) by the presbytery's north screen, (18.5, 18) and
+(18, 22) in the south aisle), spread so far apart in depth or across the screen that none covers a
+quarter of another (two men at the same depth need about 78 px, five h-units, between them).
+`tests/venicePlan.test.ts` checks that no man stands in front of a dog who speaks in his scene, and
+none in front of another man of his scene (the cantor included). The same five Venetians stand in
+the church when 3.4 ends there. Every walk there lays no treats (`forage: false`).
 
 ## `lido` (3.2, 3.4): San Nicolo and the camp
 
@@ -142,6 +150,9 @@ Adriatic (up-right), +j the lagoon (down-left, lit), +i SSW (shaded). Across the
 (j 4-33 hold about 450 m: the island of 1202; the land on the sea side today came after the jetties
 of 1872-1910); along it 20 m a tile in the camp (i 23-68, about 900 m); north of the church
 compressed about 4 : 1. San Nicolo is placed where `lido_trace.py` puts it, on the lagoon side.
+The island narrows toward its north tip (CONJECTURE, after the traced shore of OpenStreetMap): the
+Adriatic's beach comes in from row 4 in the camp to row 9 at the tip, and the tip itself is rounded
+(rows 12-13 keep their width, so no run there is narrower than the walks need).
 
 **Districts.** The Adriatic, the beach, the dunes and the dune road (j 0-12); San Nicolo's precinct
 (i 9-22): the monastery, the church, its campanile, gardens, pines and vines, the well and the
@@ -163,8 +174,9 @@ Zampano waits and crosses when he turns to the shore.
 **The errands.** 3.2's fares from `NICOLO` (the pilgrims' coins in the camp, the squires' in the
 second battalion where Bagnaskiz takes his toll, the last deniers anywhere); 3.4's food from
 `MARKET` (biscuit along the shore and its jetties, bread at the market, water from the monks' well).
-The surcoat hides at the tip of the market's jetty (59.5, 38.5), the lance on the beach at the
-island's NNE end (6.5, 4.5): 63 tiles apart (`kitHideout`, `tests/forage.test.ts`).
+The surcoat hides at the tip of the market's jetty (59.5, 38.5), the lance where the camp's road
+ends at the island's NNE tip (6.5, 29.5; on the beach at (6.5, 4.5) before the narrowing above): 54
+tiles apart (`kitHideout`, `tests/forage.test.ts`; `npm run smoke -- kit` finds both).
 
 ## The drawings
 

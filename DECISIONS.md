@@ -4882,12 +4882,15 @@ ended up:
   **Re-staged after the screenshots**: the design's crowd and envoys (men three times a dog's
   height, faded for Zampano only) stood in front of the marshal and hid him whole while he spoke.
   The dogs now keep a lane down the crossing (h = i - j from 0 to 2: S, the marshal '7' moved to
-  (12, 10), off S's way to '2', and '2'), the envoys and five Venetians stand in the nave beside it
-  (h -3 and -4, toward the west door), the sixth and the cantor by the ambo (h 6); every one within
-  5 h-units of '2'. A new test holds it: no man stands in front of a dog who speaks in his scene
-  covering a quarter of him (`World.hidesSpot`'s rule; `Level3Spot.scenes` says in which scenes a
-  man stands, so the seller's waypoints and another scene's crowd do not count). It also moved the
-  bread seller's last place (`SELLER_AWAY`) east along the road, out of the council's way.
+  (12, 10), off S's way to '2', and '2'), the envoys and five Venetians stood in the nave beside it
+  (h -3 and -4, toward the west door), the sixth and the cantor by the ambo (h 6). A new test holds
+  it: no man stands in front of a dog who speaks in his scene covering a quarter of him
+  (`World.hidesSpot`'s rule; `Level3Spot.scenes` says in which scenes a man stands, so the seller's
+  waypoints and another scene's crowd do not count). It also moved the bread seller's last place
+  (`SELLER_AWAY`) east along the road, out of the council's way. **Re-staged again after the
+  verifiers** (the section "Level 3 after its verifiers", below): that crowd stood in a pile, seven
+  of nine men covering one another; five Venetians now stand round the crossing at places of
+  their own (`CROWD`), and the test holds men against men too.
 - **D8 Not drawn in level 3**: the clock tower, the Library, the Procuratie Nuove, the Bridge of
   Sighs, the bronze horses (not yet taken), an Arsenale tower (no source), the Molo's columns (left
   to 4.1 and 6.3).
@@ -4902,7 +4905,9 @@ ended up:
 - **D12 Certainty.** Every kind and floor of the brief carries KNOWN (a source states it), LIKELY
   (inferred from sources or survivals), CONJECTURE (a reasoned guess) or ADAPTATION (invented).
 - **D13** Until the art is delivered the floor designs name existing frames only; the Lido's
-  battalion pitches are `sand` (and a `pitch` floor takes the sand's terrain details).
+  battalion pitches are `sand` (and a `pitch` floor takes the sand's terrain details) until every
+  essential `floorArt_pitch_*` frame is delivered: then plan.py draws them as pitch, and the art
+  importer makes the designs again (below).
 - **D14 Attribution.** OpenStreetMap data shaped the Lido's shore and the anchors of the plan:
   "Map data © OpenStreetMap contributors (ODbL)", here, in docs/VENICE.md and in
   `scripts/venice/osm/README.md` (the traced relation kept as `osm/lido.json`). No in-game credits
@@ -4913,8 +4918,9 @@ Other changes from the design, each for a reason found in the game or the source
 - 3.2's source cites Villehardouin **pp. 13-14** for the pilgrims lodged on the island of Saint
   Nicholas (the design had p. 14), and calls the market on the island ADAPTATION (in 3.4's source
   too).
-- 3.1's bell is a config number, `STORY.BELL_EVERY` 1.6 s (a stroke and a CLONG. over him while he
-  follows Pierre through Venice); the berths' walk has no squeak (only the LOOK walk keeps it).
+- 3.1's bell is a config number, `STORY.BELL_EVERY` (1.6 s then; 3.2 s since the verifiers: a
+  stroke and a CLONG. over him while he follows Pierre through Venice); the berths' walk has no
+  squeak (only the LOOK walk keeps it).
 - The tableau lists the marshal's THEN ONE OF US IS WRONG too (the test checks every line said on
   the stage against the script, and found it missing).
 - `tests/tiledImport.test.ts` keeps its structured-map test on `desert` (not `winter`), and gains a
@@ -4931,3 +4937,136 @@ which follows a kit's scent within `STORY.KIT.SCENT` 7 tiles only, found neither
 run; the old Lido gave it the lance in 3.4). **The locks** (`story-3.4`, `story-3.4-new`,
 `story-3.4-globe`, the playtest and save baselines of level 3) differ by design and are to be
 recorded again after a `npm run lock -- check` that traces them (not done with this change).
+
+## Art briefs: maps by code, art by the artist (level 3 pilot, 2026-12-14)
+
+- **No art is drawn by code.** Until a key is delivered, a building shows as its labelled block and
+  everything else keeps the frame it has today. A delivery replaces them with no code change.
+- **The brief** is `docs/art-brief/level3/`: README.md (the rules: geometry, light from the left
+  with the +j face lit and the +i face shaded, the three inks and never black, 1-bit alpha, the
+  period 1201-1202, the scale, the palette, the attribution "Map data © OpenStreetMap contributors
+  (ODbL)"); `catalogue.json` (506 keys); `pages/` (one page per key, by
+  `scripts/art/brief_pages.py`); `overview/` (each stage with its buildings as labelled blocks, by
+  `scripts/art/brief_overview.py`); `delivery/` (where the delivered PNGs go; git ignores them, the
+  delivery as delivered is kept in `zips/`); IMPORT.md (the importer's last report).
+- **The game wins** where it and the design disagreed, and `catalogue.json`'s `changes` records it:
+  the NW gangplank's posts at back (54, 51) and front (18, 65); the pulley turning 22.5 degrees a
+  frame; `bandNote` anchored at (5, 11); the kit and band art in `public/sprites/`, not the banks.
+  The catalogue's building entries are kept equal to the code by `tests/artBrief.test.ts`: exactly
+  the `ch03_venice` kinds of `systems/world/buildings.ts`, each at `blockFrame` (footprint, height,
+  w = 16(a + b), h = height + 8(a + b), anchor (16a, h)), `onWater` = the kind's `water`, `uses` =
+  where `STORY_MAPS` places it; only the six `...Dressed` ships are unplaced, on purpose (for 4.1).
+  A kind added, resized or moved in buildings.ts is fixed in catalogue.json, then
+  `python3 -I scripts/art/brief_pages.py`; a stage changed, `brief_overview.py`.
+  `scripts/art/check_import.mts` judges a delivered building by build.ts's rule (the kind's own
+  zone, its footprint's width and anchor) as well as by the catalogue.
+- **Delivered art is never recoloured or repainted.** A zone's `delivered` list (frame names and
+  terrain cells, sorted, the same in both banks) is copied as it is by
+  `scripts/recolor_environment_atlases.py` and kept by `scripts/paint_terrain_art.py`. The
+  vibrancy report marks a delivered zone (`delivered`, `deliveredFrames`,
+  `undeliveredOpaquePixels`, `undeliveredChangedPixels`); `tests/environmentAssets.test.ts` exempts
+  it from the whole-atlas ratio and checks only its undelivered part. `--report-only` refreshes the
+  report without recolouring.
+- **Exit thresholds** come from a per-bank `landmarks` supplement in manifest.json
+  (`{ image, frames }`): frames `exit_<style>_<NE|NW>_<back|front>`, each 72 x 68 anchored (36, 60),
+  checked when loaded; an unlisted piece keeps its procedural frame. The passage rule: the box
+  x 32-40, y 51-62 under 45 % opaque with both pieces, and the front piece's feet box (x 33-39,
+  y 56-62) empty (`tests/landmarkArt.test.ts`); the importer refuses a delivery that breaks it.
+- **Delivered sprite strips** are listed in `src/core/assets/briefArt.ts` (`BRIEF_STRIPS`, written
+  only by the importer). Only a listed sprite loads a file, so the game never asks for a file that
+  was not delivered.
+- **The importer** (`scripts/art/import_brief.py`) forgives size, soft edges, colours, anchor,
+  padding and clipping, and reports each fix. After the verifiers (2026-12-14) it also:
+  - clears a flat background: a drawing with no pixel under 50 % alpha, or its border 90 % opaque,
+    whose border is mostly (60 %: a drawing may touch its frame's sides) one flat colour, or the two
+    greys of a painted checkerboard, each within 24 a channel, has that background flood-filled from
+    the border to transparency (`background removed: N px (#ffffff)`); any other ground is refused
+    (`no transparent background: deliver the drawing on transparency`). An image model often saves a
+    "transparent" drawing on white or on painted checks: before, those went in as opaque squares;
+  - takes JPEG, WebP, GIF, BMP and TIFF (converted, reported), a download's names (`sanMarco (1).png`,
+    `sanMarco copy.png`, `sanMarco.png.png`), the sheets' short names when they name one key
+    (`quay_0_4`: `floorArt_quay_0_4`; `shore_3`: `terrainEdge_shore_3`), and a band strip whole,
+    its frames side by side in one PNG named after the strip;
+  - keeps a drawing where it was drawn on its canvas only when the canvas is exactly k times the
+    frame; any other canvas (a square or 2:3 one filled at will) gives the drawing alone, fitted into
+    the box the zone frame's current drawing fills, or with its base on the anchor's row (before,
+    a canvas of the frame's proportions was scaled whole and its drawing floated off the anchor);
+  - holds a building drawn too tall for its footprint (more than 3 % of it cut above the frame)
+    under "Redraw: too tall" with the height to aim for, instead of importing it with its roof
+    clipped;
+  - reports each imported frame's palette (its colours, the share near the brief's vibrant ramps
+    and inks, black pixels);
+  - after new floor frames, makes level 3's floor designs again (`scripts/venice/plan.py --root`,
+    `write.py --floors-only --root`): a new frame is used once a design names it, and the Lido's
+    pitches turn from sand to pitch once their essential frames are all in (`pitch_ready`).
+  It refuses: a file that is not an image (or a PSD, an SVG), an unknown name (with the nearest
+  keys), another brief's key, a key delivered twice (the first file is used), nothing opaque, a busy
+  background, and a closed threshold passage. A band strip goes in only when all its frames are
+  delivered. Its `--self-test` delivers made-up drawings of every case into a copy and checks the
+  result with the game's own loader.
+- **The pages** print every cell's whole key under it (the sheets printed `quay_0_4` once, which the
+  importer then refused), say that the first number of a floor key is its phase and the second its
+  edge mask (bits 1 up-right, 2 down-right, 4 down-left, 8 up-left), and show each bank's ramps in a
+  box of their own with their hex values.
+- **The catalogue after the verifiers**: `arsenaleGate` is a plain brick wall across the head of its
+  rio with one round-arched water gate, a timber grille and a crenellated wall-walk, the slips'
+  roofs behind; no towers (D8: no source for any; CONJECTURE); `sanZaccaria`'s low campanile at its
+  back south-east corner, where the shaded flank shows it (CONJECTURE: which corner); the band's
+  pulley stands on the tip of the Molo's last pier (`venice`), not on a landing pier.
+
+## Level 3 after its verifiers (2026-12-14)
+
+Two verifiers played and read level 3 and its art brief. What they found, and what changed:
+
+- **3.3's crowd stood in a pile** (seven of nine men covering one another). The five Venetians now
+  stand round the crossing at places of their own, `CROWD` in `content/maps/venicePlan.ts` (written
+  by `scripts/venice/plan.py`: (10.5, 14.5), (3.5, 7.5), (6, 4), (18.5, 18), (18, 22)), the envoys
+  behind the marshal at `ENVOY1` (11.5, 7) and `ENVOY2` (9, 9.5), the cantor by the ambo ('4' at
+  (17, 11)), the marshal '7' at (12, 10). `tests/venicePlan.test.ts` holds men against men as it held
+  men against dogs: no man of a scene stands in front of another covering a quarter of his box
+  (`World.hidesSpot`'s rule; two men a row apart need about 78 px between them). Played (the
+  autopilot, screenshots): none of the nine is hidden at any line. The church at the end of 3.4 has
+  the same five Venetians round the Doge (`CROWD`): it stood empty.
+- **3.4's follow after A GUARD SAW YOU**: Zampano went back to the market and the bread seller stayed
+  where the catch had left him, waiting off-screen. A walk's new option `onReset(ctx, w)` (called
+  at the end of its restart, `story/walk/walkStep.ts`) lets `followLeader` put its leader back
+  where he stood when the walk began, idle and facing the dog, and start his path again: a caught
+  follow is replayed whole, from the market, past the guard. At KNIGHT (the default) and skill 0.4
+  the autopilot's follow is never restarted; at CRUSADER (the cone fills faster) it is restarted 0
+  to 4 times by seed (seeds 5, 2, 1, 3: 0, 2, 3, 4 restarts; the playtest flags 3 or more), where
+  before it was restarted once (seeds 1, 2, 3, 5) and walked straight on to the waiting seller. Accepted: the follow is now the same
+  task after a catch as before it (docs/BACKLOG.md, section 6).
+- **Objectives lingered** on the HUD after their walk, over the lines and cards that follow. Level
+  3's scripts clear them (`objective('')`, `DONE` in ch3.ts) after every walk that leaves the scene
+  going on.
+- **The blocks' labels** read as names, not codes: the zone's prefix and the variant and
+  orientation letters left off, every house HOUSE, low ones (yard walls, sheds) none, a few named
+  in words that fit (`VENICE_LABELS`: SAN MARCO BELL TOWER, COUNCIL, TENT, ALTAR...), never cut
+  mid-word (a word too long is cut short with a dot). Only level 3's: the city keeps its labels and
+  its locks. Ships and boats are blocks of their own tint (`BLOCK_TINTS.ship`, a muted ochre), so
+  the fleet on the Molo does not stand out as the Basilica does.
+- **The apron's galleys** sailed up two-tile rii run out past the map's edge. They sail now only
+  where every tile within `APRON_OPEN_SEA` (3) of them is deep water (`systems/world/apron.ts`, the
+  ground drawn around a tile, `MapRenderer.groundAround`). The flat plain of wall ground north of
+  `venice` waits for its art (docs/BACKLOG.md).
+- **The Lido was a rectangle.** It narrows toward its north tip (CONJECTURE, after the traced shore
+  of OpenStreetMap): the Adriatic's beach comes in from row 4 in the camp to row 9 at the tip, the
+  tip rounded; rows 12-13 keep their width. The lance moved with the shore: it hides where the
+  camp's road ends at the island's NNE tip (6.5, 29.5), 54 tiles from the surcoat (59.5, 38.5).
+- **3.1's bell** strikes every 3.2 s (`STORY.BELL_EVERY`; it was 1.6).
+- **The knight's kit, proved**: the autopilot finds few pieces (it follows a scent within 7 tiles
+  and then only by chance), so `npm run smoke -- kit` plays 3.2 and 3.4 to the walk that hides
+  their piece, puts Zampano beside it and checks it is found (`kitChecks`, scripts/story-smoke.mjs).
+- **Not changed**: the fares errand (3.2) knocks the autopilot down once (its foes fight back, as
+  designed); at skill 0.4 level 3 plays as at the default (docs/BACKLOG.md, section 6).
+
+**Played after the fixes.** `npm run playtest -- --from 3.1 --to 3.4`: 4 scenes, none unfinished,
+flagged 0, page errors 0; level 3's action time 267 s (3.1 57 s, 3.2 119, 3.3 8, 3.4 83), over the
+150 s floor; 3.2 one restart, caught 7; 3.4 no restart, caught 4. The same at skill 0.4 and at seed
+7 (267 s). At CRUSADER: finished, action 280 s, 3.4 flagged (3 restarts, caught 7). `npm run smoke
+-- 3.1 3.2 3.3 3.4 4.1 kit`: all ok. The locks of level 3 (`story-3.4`, `story-3.4-new`,
+`story-3.4-globe`, the playtest and save baselines) still differ by design and are to be recorded
+again (docs/BACKLOG.md, section 6). `npm run lock -- check pixels`: besides those, `gz-pee`,
+`story-7.1`, `story-7.5` and `story-7.5-fog` differ from their baselines, as they do at the commit
+before these fixes, and their captures are pixel for pixel the same as that commit's: the galleys'
+rule and the labels changed nothing outside level 3.

@@ -43,7 +43,7 @@ npm run screens:exits            # Green Zone + every semantic exit threshold �
 npm run smoke        # plays every story sub-level start to finish (fails on errors / missing textures),
                      # then the flow checks: saving (restart / quit / skip) and menus / Back button
 npm run smoke -- 7.3 8.1         # selected sub-levels
-npm run smoke -- progress menus keys  # only the flow checks (any group alone works too; also walk, controls, trick, toll, band)
+npm run smoke -- progress menus keys  # only the flow checks (any group alone works too; also walk, controls, trick, toll, band, kit: level 3's kit pieces found where they hide)
 npm run smoke:greenzone  # the test edition: built, served with real 404s, played in a browser (fails on a missing file)
 npm run playtest     # the autopilot plays the whole campaign for real → report (fails if a sub-level can't be won)
                      # (seeded and stepped: the same options give the same report; --seed N, --seed off, --save f.json)
@@ -56,6 +56,14 @@ npm run lock -- prove   # the harness itself: two runs byte-identical;  npm run 
 npm run tiled:export # every map as a Tiled isometric map + the environment art as tilesets -> tiled-export/ (folder + zip)
 npm run tiled:import -- <zip or folder> [--dry-run]  # the maps edited in Tiled back into the sources + floor designs (docs/TILED.md)
 npm run floors -- [--base <rev>] [--write]  # floor designs carried to resized story maps (both art banks)
+python3 -I scripts/venice/plan.py OUT [--render]   # level 3's stages (venice, stMarks, lido) planned into OUT (docs/VENICE.md)
+python3 -I scripts/venice/write.py OUT [--check]   # ... written into the sources and both banks' floor designs
+python3 -I scripts/art/import_brief.py docs/art-brief/level3/delivery --dry-run   # an art delivery: the report only (IMPORT.md)
+python3 -I scripts/art/import_brief.py docs/art-brief/level3/delivery             # into both banks and src/core/assets/briefArt.ts
+python3 -I scripts/art/import_brief.py <zip> --root <copy>                          # into a copy
+python3 -I scripts/art/import_brief.py --self-test                                  # made-up deliveries + the game's loader (npx tsx scripts/art/check_import.mts)
+python3 -I scripts/art/brief_pages.py                                               # the brief's pages, from catalogue.json
+python3 -I scripts/art/brief_overview.py                                            # the brief's overviews, from the game's stages
 npm run android:apk  # web build + cap sync + Gradle debug APK (needs JDK 21 + Android SDK 36)
 npm run android:apk:greenzone  # the test edition's debug APK (its own app: id ...supervillained.greenzone)
 npm run android:release:greenzone  # the same shrunk with R8 (apk/release/SUPERVILLAINED-greenzone-release.apk)
@@ -94,7 +102,9 @@ input helper, is a plain class with none).
   down to what the title and the walk use, `.greenzone-public/`); both boot through
   `core/app/boot.ts`. `greenZoneEdition.ts` is the edition's data (plain, read by vite.config.ts):
   the cast built at boot, the public files and environment zones it ships
-  (`tests/greenZoneEdition.test.ts` checks them, and that its entry reaches no story module).
+  (`tests/greenZoneEdition.test.ts` checks them, and that its entry reaches no story module);
+  `editionBank(manifest)` cuts a bank's manifest down to the edition's zones and the files it
+  names, its supplements included.
 - `config/` — **every tuning number**, one file per domain behind `config/index.ts` (import from
   `'../config'`; `tests/configLock.test.ts` keeps every value as it was): speeds, timers, radii,
   scores, thresholds; `STORY` (config/story.ts) for the campaign: walks, mini-games, Sentiment
@@ -145,7 +155,11 @@ input helper, is a plain class with none).
   `terrainArt.ts` (each zone's terrain atlas, `<zone>-terrain.png`: material floors for ground
   with no floor design, shore / quay / masonry / woodland edges, local details (only on their own kind of floor) and the backdrop;
   drawn on the apron too, from the ground drawn around a tile),
-  `environmentLandmarks.ts` (palette-aware, non-solid two-piece exit thresholds), the zone's
+  `environmentLandmarks.ts` (palette-aware, non-solid two-piece exit thresholds; `exitLandmarkArt`
+  uses a delivered piece over the procedural one: the bank's `landmarks` supplement, read by
+  `environment.ts`, with a zone's `delivered` list), `briefArt.ts` (`BRIEF_STRIPS`, the sprite strips
+  the art brief has delivered: the kit pieces, the band's `bandPulley` / `bandNote` / `bookPulley`;
+  manifest.ts `brief()`, `BAND_STRIP_KEYS`; written by the importer, never by hand), the zone's
   `buildings` supplement in each bank's manifest (a delivered atlas of the buildings bigger than a
   tile; none yet: `buildBuildingTextures` in build.ts packs it on its own page, and a kind no bank
   draws is a plain labelled block, `placeholders/buildingArt.ts`: its footprint at the catalogue's
@@ -268,7 +282,10 @@ input helper, is a plain class with none).
   `campaign/{titles, home, types, endings}.ts`, `maps/storyMaps.ts` (story stages +
   palettes/themes; `maps/mapRows.ts` what a stage is made of; `maps/errands/levelN.ts` each level's
   errand stages, spread into `STORY_MAPS`; `maps/cityPlan.ts` the big Constantinople's buildings
-  and the places its scenes use, written with its rows by `scripts/city/`, docs/CITY.md), `levels/` (the Green Zone level data, `level1.ts`, and the registry).
+  and the places its scenes use, written with its rows by `scripts/city/`, docs/CITY.md;
+  `maps/venicePlan.ts` level 3's buildings, the places its scenes name besides the markers, and the
+  spots, lines and lines said that `tests/venicePlan.test.ts` checks, written with the rows by
+  `scripts/venice/`, docs/VENICE.md), `levels/` (the Green Zone level data, `level1.ts`, and the registry).
 - `ios/` — Capacitor iOS project (committed; Swift Package Manager). Custom bits:
   `MainViewController.swift` (registers the plugin, screen kept on, no status bar, portrait),
   `AppQuitPlugin.swift` (`openUrl` → Safari; `quit` unavailable, iOS apps do not close),
@@ -308,7 +325,8 @@ server, which reloads the page on every change and breaks the run.
   `StoryMap.apron` or `APRON_BY_THEME`).
 - **A walk objective or a mechanic inside a walk**: an option of `walk()` (`story/walk/walkStep.ts`:
   `goal`, `pickups`, `need`, `survive`, `pace`, `fight`, `onAction`, `onUpdate`, `onPerform`,
-  `onBlow`, `onKnockedDown`, `doneWhen`, `pointer`, `forage`, `kit`...). If the
+  `onBlow`, `onKnockedDown`, `doneWhen`, `pointer`, `forage`, `kit`, `onReset`: after a caught
+  walk puts him back, `followLeader` puts its leader back too...). If the
   autopilot cannot infer it from `goal`/`pickups`, add a `pilot` hint, or the playtest will fail.
   Numbers go in `config/` (`STORY`, config/story.ts), not in the script. Rules that can be pure (meters, costs,
   endings) go in `systems/campaign/rules.ts` with a test.
@@ -358,6 +376,25 @@ server, which reloads the page on every change and breaks the run.
   (`systems/world/buildings.ts`: footprint and height, which the plan reads) until their drawings
   are delivered. Then `npm test` (`tests/cityPlan.test.ts`, `tests/clearNear.test.ts`), smoke and
   playtest its scenes.
+- **Level 3's stages** (`venice`, `stMarks`, `lido`: 3.1-3.4): laid out on the real Venice and Lido
+  by `scripts/venice/plan.py` and written by `scripts/venice/write.py` (`python3 -I scripts/venice/plan.py
+  OUT`, then `python3 -I scripts/venice/write.py OUT [--check]`: the rows, `maps/venicePlan.ts` and the
+  floor designs of both banks), never by hand or in Tiled; docs/VENICE.md. A crowd stands at places, not
+  markers, so that no man covers another or a speaking dog (`World.hidesSpot`'s rule, tested). Then
+  `npm test` (`tests/venicePlan.test.ts`), smoke and playtest 3.1-3.4, and
+  `python3 -I scripts/art/brief_overview.py` (a stage changed: `tests/artBrief.test.ts` fails on a
+  stale overview).
+- **Art from the brief (a delivery)**: put the PNGs, named by catalogue keys, in
+  `docs/art-brief/<level>/delivery/` (git ignores them; the delivery as delivered, its zip, goes in
+  `zips/`), or give the importer the zip; `python3 -I scripts/art/import_brief.py <delivery> --dry-run`,
+  read `IMPORT.md`, then without `--dry-run`. It clears a flat background (white, a painted
+  checkerboard, a JPEG) and refuses a busy one, holds a building drawn too tall ("Redraw: too tall"),
+  and after new floor frames makes level 3's floor designs again (plan.py + `write.py --floors-only`:
+  the Lido's pitches turn to pitch once their essential frames are in). Then `npm test`,
+  `npm run build`, `npm run smoke -- 3.1 3.2 3.3 3.4` and `npm run screens`, and look at the PNGs.
+  A kind changed in `systems/world/buildings.ts` needs `catalogue.json` changed to match (the game
+  wins; `tests/artBrief.test.ts` fails otherwise), then `brief_pages.py`; a stage changed needs
+  `brief_overview.py`. docs/art-brief/level3/README.md.
 - **Maps edited in Tiled** (the owner's or an artist's edits): `npm run tiled:import -- <zip> --dry-run`,
   read `tiled-import/REPORT.md`, then without `--dry-run`; it writes the rows into the map sources and
   the floor designs into both art manifests, refuses a broken map (start, markers, unknown tiles),

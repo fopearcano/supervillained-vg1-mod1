@@ -265,3 +265,49 @@ out of the map on purpose (7.5's woman finds it gone).
     The `m6` capture taps the card and the briefing after fixed waits: once in five sideways runs a
     tap was lost and `m6-phone-back-pause` showed the briefing (Back is ignored there); it should
     wait for the scene it needs (`scripts/screenshot.mjs`).
+
+## 6. Level 3 (Venice) and the art briefs
+
+1. **Re-record the level 3 lock baselines** (`story-3.4`, `story-3.4-new`, `story-3.4-globe`, and
+   the playtest and save baselines of level 3): they differ by design since level 3 moved to the
+   real Venice (DECISIONS.md, "Level 3 on the real Venice"), its crowd re-staged and the Lido
+   tapered after the verifiers. `npm run lock -- check` traces them, then `npm run lock -- record`
+   with a note. The pixel locks `gz-pee`, `story-7.1`, `story-7.5` and `story-7.5-fog` fail too,
+   from before level 3's fixes (the city's probably by its labelled blocks; `gz-pee`, a Green Zone
+   capture, for a cause not traced here): the same record, once each difference is understood.
+2. **The autopilot leaves most kit pieces where they lie**: it follows a knight's scent only within
+   `STORY.KIT.SCENT` 7 tiles, and then only with the chance `STORY.PILOT.FORAGE.KIT_FOLLOW`, so a
+   playtest finds few (0 of 12 over a whole run). That is the pilot's choice, not a bug: `npm run
+   smoke -- kit` proves level 3's two pieces (3.2's surcoat, 3.4's lance) are hidden by their walks
+   and found where they lie. Other levels' pieces could join its list (`kitChecks` in
+   `scripts/story-smoke.mjs`).
+3. **The `venice` apron north of the stage** is a flat pale plain of wall ground (its fill) until
+   `wallBase_0` (and the zone's other frames) are delivered; the apron's galleys now sail only on
+   open sea (`APRON_OPEN_SEA`), never up a canal run out past the edge.
+4. **Smoke, screens and lock with the landmarks and band supplements** once something is
+   delivered: today nothing is, so the `landmarks` supplement, the `buildings` supplement of
+   `ch03_venice` and `BRIEF_STRIPS` are covered only by unit tests, the importer's `--self-test`
+   (with `scripts/art/check_import.mts`) and the builds.
+5. **Briefs for the other levels** can reuse `scripts/art/` (the catalogue format, `brief_pages.py`,
+   `import_brief.py`, `brief_overview.py`), written for level 3 / `ch03_venice` today: the constants
+   `BRIEF` and the zone in the scripts, and the importer's floor-design step (`FLOOR_PLAN`: level 3's
+   `scripts/venice/plan.py` and `write.py`; the city's would be `scripts/city/`).
+6. **The briefs the catalogue only lists**: `hound`, `tear`, `mask`, `halo` and the HUD icons
+   `hudTear`, `hudMask`, `hudHalo` (`target: "other"` in `docs/art-brief/level3/catalogue.json`)
+   wait for briefs of their own, which do not exist yet; the importer refuses them meanwhile.
+7. **Floors and terrain cells come back one PNG a cell**: a band strip may now be delivered whole,
+   but a floor or terrain sheet may not (a sheet's cells cannot be found reliably in a drawing laid
+   out freely). The sheets print each cell's whole key, and the short names are accepted.
+8. **The main JS chunk** is 1,202.29 kB (1,200.73 kB before level 3's fixes), just over
+   `chunkSizeWarningLimit` 1200 (`vite.config.ts:94`), so `npm run build` warns: raise the limit or
+   split the bundle.
+9. **Accepted in level 3's playtests**: the fares errand (3.2) knocks the autopilot down once; at
+   skill 0.4 level 3 plays exactly like the default (3.4's follow never restarted). At CRUSADER,
+   3.4's follow is restarted 0 to 4 times by seed (flagged at 3 or more: seeds 1 and 3), since a
+   catch now replays it whole from the market (`followLeader`'s `onReset`; before, the seller
+   waited past the guard and the restart was a straight walk to him). If CRUSADER should flag
+   nothing, the pilot could wait at the guard's beat for his turn (its `danger` already avoids the
+   cone, not his turning into it), or the seller could wait while the guard faces the road.
+10. **The city's block labels keep their codes** (level 7's `labelWords`, cut mid-word on a narrow
+    block): only level 3's blocks were given names in whole words, so the city's pixels and its
+    locks do not change; its blocks go as its drawings arrive.
