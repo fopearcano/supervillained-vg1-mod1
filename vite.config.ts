@@ -3,7 +3,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
-import { EDITION_BANKS, EDITION_FILES, EDITION_ZONES } from './src/greenZoneEdition.js';
+import { EDITION_BANKS, EDITION_FILES, editionBank, type BankManifest } from './src/greenZoneEdition.js';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 
@@ -40,8 +40,9 @@ function greenZoneEntry(): Plugin {
 
 /**
  * Writes the edition's public dir: the files EDITION_FILES names, and each environment
- * bank cut down to EDITION_ZONES (their atlases, and a manifest that lists only them, so the game
- * never asks for another). A file the list names but public/ lacks stops the build.
+ * bank cut down to EDITION_ZONES (their atlases, the exit thresholds' delivered drawings if any,
+ * and a manifest that lists only them, so the game never asks for another). A file the list
+ * names but public/ lacks stops the build.
  * The folder is brought up to date in place: only a file that differs is written and only one no
  * longer wanted is removed, so a server already serving it (dev:greenzone while build:greenzone
  * runs) never sees its files disappear.
@@ -58,34 +59,10 @@ function greenZonePublicDir(): string {
   };
   for (const path of EDITION_FILES) copy(path);
   for (const bank of EDITION_BANKS) {
-    const manifest = JSON.parse(readFileSync(join(from, bank, 'manifest.json'), 'utf8')) as {
-      version: number;
-      zones: Record<string, { image: string; terrain?: string }>;
-      chapterThemes?: Record<string, Record<string, string>>;
-      themeFallbacks?: Record<string, string>;
-    };
-    const zones = Object.fromEntries(
-      EDITION_ZONES.map((id) => {
-        const zone = manifest.zones[id];
-        if (!zone) throw new Error(`greenzone edition: ${bank} has no zone ${id}`);
-        return [id, zone];
-      }),
-    );
-    // Theme lookups only to the zones kept; the floor designs are the story stages' (the walk draws none).
-    const kept = (lookup: Record<string, string> = {}) => Object.fromEntries(Object.entries(lookup).filter(([, id]) => id in zones));
-    const chapterThemes = Object.fromEntries(
-      Object.entries(manifest.chapterThemes ?? {})
-        .map(([chapter, lookup]) => [chapter, kept(lookup)] as const)
-        .filter(([, lookup]) => Object.keys(lookup).length > 0),
-    );
-    want.set(
-      `${bank}/manifest.json`,
-      Buffer.from(JSON.stringify({ version: manifest.version, chapterThemes, themeFallbacks: kept(manifest.themeFallbacks), zones })),
-    );
-    for (const zone of Object.values(zones)) {
-      copy(`${bank}/${zone.image}`);
-      if (zone.terrain) copy(`${bank}/${zone.terrain}`);
-    }
+    // The zones kept, their theme lookups and the files they name (src/greenZoneEdition.ts, editionBank).
+    const cut = editionBank(JSON.parse(readFileSync(join(from, bank, 'manifest.json'), 'utf8')) as BankManifest);
+    want.set(`${bank}/manifest.json`, Buffer.from(JSON.stringify(cut.manifest)));
+    for (const file of cut.files) copy(`${bank}/${file}`);
   }
   for (const [path, data] of want) {
     const dest = join(out, path);

@@ -3,6 +3,7 @@ import type { Palette } from '../../systems/world/level';
 import { PixelBuffer } from './pixelBuffer';
 import { Ground } from '../../systems/world/tiles';
 import { terrainArtworkFrames } from './terrainArt';
+import { EXIT_LANDMARK_FRAME, EXIT_LANDMARK_FRAME_NAMES } from './environmentLandmarks';
 
 /** Visual-only tile choices; ground types, props and collision stay in LevelData. */
 export interface FloorDesign {
@@ -28,13 +29,28 @@ interface ZoneDef {
   /**
    * The zone's buildings bigger than a tile (systems/world/buildings.ts), on an atlas of their own:
    * frames named by building kind, (a + b) * 16 px wide, anchored at the footprint's front vertex
-   * at the bottom (anchorX = 16a, anchorY = h). Only the ch07 city places them, and no bank draws
-   * them yet: until their drawings are delivered, each shows as its labelled block
-   * (placeholders/buildingArt.ts).
+   * at the bottom (anchorX = 16a, anchorY = h). Until their drawings are delivered (the art brief,
+   * scripts/art/import_brief.py), each shows as its labelled block (placeholders/buildingArt.ts).
    */
   buildings?: { image: string; frames: Record<string, FrameDef> };
   frames: Record<string, FrameDef>;
   palette?: Partial<Palette>;
+  /**
+   * The frames of this zone (and of its terrain atlas) that are delivered drawings, the same in
+   * both banks (scripts/art/import_brief.py writes it): the vibrant recolour leaves them as they are
+   * (scripts/recolor_environment_atlases.py). The game does not read it.
+   */
+  delivered?: string[];
+}
+
+/**
+ * A bank's delivered drawings of the exit thresholds (environmentLandmarks.ts), on an atlas of
+ * their own: frames named `exit_<style>_<NE|NW>_<back|front>`, each exactly EXIT_LANDMARK_FRAME.
+ * A piece it does not list is drawn in code; the manifest lists it only once its PNG is delivered.
+ */
+export interface LandmarksDef {
+  image: string;
+  frames: Record<string, FrameDef>;
 }
 
 interface EnvironmentManifest {
@@ -43,6 +59,7 @@ interface EnvironmentManifest {
   chapterThemes?: Record<string, Record<string, string>>;
   themeFallbacks?: Record<string, string>;
   floorDesigns?: Record<string, FloorDesign>;
+  landmarks?: LandmarksDef;
 }
 
 export interface DeliveredFrame extends FrameDef {
@@ -65,6 +82,8 @@ interface BankState {
   readonly framesByZone: Map<string, Map<string, DeliveredFrame>>;
   readonly terrainByZone: Map<string, AtlasEntry[]>;
   readonly buildingsByZone: Map<string, ReadonlyMap<string, DeliveredFrame>>;
+  /** The delivered exit-threshold pieces (the bank's `landmarks` supplement), by frame name. */
+  landmarks: ReadonlyMap<string, DeliveredFrame>;
   readonly palettesByZone: Map<string, Partial<Palette>>;
   readonly floorDesigns: Map<string, FloorDesign>;
   chapterThemes: Record<string, Record<string, string>>;
@@ -83,7 +102,7 @@ const warnings: string[] = [];
 function bankState(which: ArtBank): BankState {
   let b = banks.get(which);
   if (!b) {
-    b = { name: which, framesByZone: new Map(), terrainByZone: new Map(), buildingsByZone: new Map(), palettesByZone: new Map(), floorDesigns: new Map(), chapterThemes: {}, themeFallbacks: {} };
+    b = { name: which, framesByZone: new Map(), terrainByZone: new Map(), buildingsByZone: new Map(), landmarks: new Map(), palettesByZone: new Map(), floorDesigns: new Map(), chapterThemes: {}, themeFallbacks: {} };
     banks.set(which, b);
   }
   return b;
@@ -107,6 +126,11 @@ const NO_BUILDINGS: ReadonlyMap<string, DeliveredFrame> = new Map();
 /** The drawings of the zone's buildings bigger than a tile (by kind), in the bank in use. */
 export function environmentBuildings(palette: Palette): ReadonlyMap<string, DeliveredFrame> {
   return (palette.environment && bankState(active).buildingsByZone.get(palette.environment)) || NO_BUILDINGS;
+}
+
+/** The delivered exit-threshold pieces of the bank in use, by frame name (`exit_<style>_<orientation>_<part>`). */
+export function environmentLandmarks(): ReadonlyMap<string, DeliveredFrame> {
+  return bankState(active).landmarks;
 }
 
 /** Reports once (per bank) that the zone's buildings atlas lacks a building or draws it out of shape. */
@@ -292,19 +316,70 @@ async function decodeTerrain(id: string, file: string, manifestUrl: URL, bank: B
   }
 }
 
+const PNG_NAME = /^[a-zA-Z0-9][a-zA-Z0-9_.-]*\.png$/;
+
+/** A frame's rectangle and anchor: non-negative integers (`what` names it in the error). */
+function frameDef(frame: unknown, what: string): FrameDef {
+  if (!isRecord(frame)) throw new Error(`bad ${what}`);
+  for (const k of ['x', 'y', 'w', 'h', 'anchorX', 'anchorY'] as const) {
+    const v = frame[k];
+    if (typeof v !== 'number' || !Number.isInteger(v) || v < 0) throw new Error(`bad ${k} in ${what}`);
+  }
+  return frame as unknown as FrameDef;
+}
+
+/**
+ * A bank's `landmarks` supplement, checked (pure: tests/landmarkArt.test.ts): its image, and the
+ * frames it may use. A frame with an unknown name or out of the threshold's contract (the size and
+ * anchor of EXIT_LANDMARK_FRAME) is left out and named in `problems`; its piece stays drawn in code.
+ */
+export function parseLandmarks(def: unknown): { image: string; frames: [string, FrameDef][]; problems: string[] } {
+  if (!isRecord(def) || typeof def.image !== 'string' || !PNG_NAME.test(def.image) || !isRecord(def.frames)) throw new Error('invalid landmarks atlas');
+  const frames: [string, FrameDef][] = [];
+  const problems: string[] = [];
+  for (const [name, raw] of Object.entries(def.frames)) {
+    try {
+      if (!EXIT_LANDMARK_FRAME_NAMES.includes(name)) throw new Error(`unknown landmark frame '${name}'`);
+      const frame = frameDef(raw, `landmark '${name}'`);
+      const { w, h, anchorX, anchorY } = EXIT_LANDMARK_FRAME;
+      if (frame.w !== w || frame.h !== h || frame.anchorX !== anchorX || frame.anchorY !== anchorY) throw new Error(`landmark '${name}' is not ${w} x ${h} anchored at (${anchorX}, ${anchorY})`);
+      frames.push([name, frame]);
+    } catch (error) {
+      problems.push(error instanceof Error ? error.message : String(error));
+    }
+  }
+  return { image: def.image, frames, problems };
+}
+
+async function decodeLandmarks(def: unknown, manifestUrl: URL, bank: BankState): Promise<void> {
+  try {
+    const { image, frames, problems } = parseLandmarks(def);
+    for (const problem of problems) warnOnce(`${bank.name}:landmarks:${problem}`, `${bank.name} art, landmarks: ${problem}; drawing that piece in code`);
+    bank.landmarks = await decodeFrames(image, frames, manifestUrl);
+  } catch (error) {
+    warnOnce(`${bank.name}:landmarks`, `${bank.name} art, landmarks: ${String(error)}; drawing the thresholds in code`);
+  }
+}
+
+/**
+ * A zone's `buildings` supplement, checked (pure): its image and frames, or an error for the whole
+ * supplement (its buildings then show as their blocks). Each drawing's shape is checked against its
+ * footprint where the stage builds it (core/assets/build.ts, buildBuildingTextures).
+ */
+export function parseBuildings(def: unknown): { image: string; frames: [string, FrameDef][] } {
+  if (!isRecord(def) || typeof def.image !== 'string' || !PNG_NAME.test(def.image) || !isRecord(def.frames)) throw new Error('invalid buildings atlas');
+  const frames: [string, FrameDef][] = [];
+  for (const [name, frame] of Object.entries(def.frames)) {
+    if (!/^[a-zA-Z][a-zA-Z0-9]*$/.test(name) || !isRecord(frame)) throw new Error(`bad building frame '${name}'`);
+    frames.push([name, frameDef(frame, `building '${name}'`)]);
+  }
+  return { image: def.image, frames };
+}
+
 async function decodeBuildings(id: string, def: unknown, manifestUrl: URL, bank: BankState): Promise<void> {
   try {
-    if (!isRecord(def) || typeof def.image !== 'string' || !/^[a-zA-Z0-9][a-zA-Z0-9_.-]*\.png$/.test(def.image) || !isRecord(def.frames)) throw new Error('invalid buildings atlas');
-    const frames: [string, FrameDef][] = [];
-    for (const [name, frame] of Object.entries(def.frames)) {
-      if (!/^[a-zA-Z][a-zA-Z0-9]*$/.test(name) || !isRecord(frame)) throw new Error(`bad building frame '${name}'`);
-      for (const k of ['x', 'y', 'w', 'h', 'anchorX', 'anchorY'] as const) {
-        const v = frame[k];
-        if (typeof v !== 'number' || !Number.isInteger(v) || v < 0) throw new Error(`bad ${k} in building '${name}'`);
-      }
-      frames.push([name, frame as unknown as FrameDef]);
-    }
-    bank.buildingsByZone.set(id, await decodeFrames(def.image, frames, manifestUrl));
+    const { image, frames } = parseBuildings(def);
+    bank.buildingsByZone.set(id, await decodeFrames(image, frames, manifestUrl));
   } catch (error) {
     warnOnce(`${bank.name}:buildings:${id}`, `${bank.name} art, ${id}: ${String(error)}; using stand-ins for its buildings`);
   }
@@ -334,6 +409,8 @@ async function loadBank(which: ArtBank, bank: BankState): Promise<void> {
     bank.chapterThemes = manifest.chapterThemes ?? {};
     bank.themeFallbacks = manifest.themeFallbacks ?? {};
     readFloorDesigns(manifest.floorDesigns, manifest, bank);
+    // Only a supplement the manifest lists is fetched: no request for a file not delivered.
+    const landmarks = manifest.landmarks === undefined ? undefined : decodeLandmarks(manifest.landmarks, url, bank);
     for (const [id, zone] of Object.entries(manifest.zones)) bank.palettesByZone.set(id, zone.palette ?? {});
     await Promise.all(Object.entries(manifest.zones).map(async ([id, zone]) => {
       const terrain = zone.terrain === undefined ? undefined : decodeTerrain(id, zone.terrain, url, bank);
@@ -343,6 +420,7 @@ async function loadBank(which: ArtBank, bank: BankState): Promise<void> {
       await terrain;
       await buildings;
     }));
+    await landmarks;
     console.info(`[environment-ink] ${which} art: loaded ${bank.framesByZone.size}/${Object.keys(manifest.zones).length} delivered zones`);
   } catch (error) {
     warnOnce(`${which}:manifest`, `${which} art: ${String(error)}; using generated environment art`);

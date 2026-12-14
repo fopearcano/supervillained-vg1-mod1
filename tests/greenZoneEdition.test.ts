@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { LEVEL_1 } from '../src/content/levels/level1';
 import { computeViewport } from '../src/core/app/display';
 import { CHARACTERS, RUN_ICON, SPRITES, STORY_ITEM_KEYS, type CharacterDef, type SpriteDef } from '../src/core/assets/manifest';
-import { EDITION_BANKS, EDITION_BOOT, EDITION_FILES, EDITION_TAGS, EDITION_ZONES, WALK_CHARACTERS } from '../src/greenZoneEdition';
+import { EDITION_BANKS, EDITION_BOOT, EDITION_FILES, EDITION_TAGS, EDITION_ZONES, WALK_CHARACTERS, editionBank, type BankManifest } from '../src/greenZoneEdition';
 import { fitLine } from '../src/ui/text/format';
 
 /**
@@ -133,5 +133,25 @@ describe('the Green Zone test edition', () => {
         expect(existsSync(`public/${bank}/${manifest.zones[id]!.image}`), `${bank}/${id}`).toBe(true);
       }
     }
+  });
+
+  it('cuts each bank down to its zones and ships every file that cut manifest names (the thresholds\' drawings too)', () => {
+    for (const bank of EDITION_BANKS) {
+      const full = JSON.parse(readFileSync(`public/${bank}/manifest.json`, 'utf8')) as BankManifest & { floorDesigns?: unknown };
+      const { manifest, files } = editionBank(full);
+      const cut = manifest as BankManifest & { floorDesigns?: unknown };
+      expect(Object.keys(cut.zones), bank).toEqual([...EDITION_ZONES]);
+      expect(cut.floorDesigns, bank).toBeUndefined();
+      for (const lookup of Object.values(cut.chapterThemes ?? {})) for (const id of Object.values(lookup)) expect(EDITION_ZONES, bank).toContain(id);
+      // The park gate of the walk is an exit threshold: its delivered drawing, once the bank has one, goes with it.
+      expect(cut.landmarks, bank).toEqual(full.landmarks);
+      if (full.landmarks) expect(files, bank).toContain(full.landmarks.image);
+      for (const file of files) expect(existsSync(`public/${bank}/${file}`), `${bank}/${file}`).toBe(true);
+    }
+    // A bank with delivered thresholds: the edition lists them and ships their atlas.
+    const zone = { image: 'z.png', terrain: 'z-terrain.png' };
+    const withLandmarks = editionBank({ version: 1, zones: { ch01_greenzone: zone, other: { image: 'o.png' } }, landmarks: { image: 'landmarks.png' } });
+    expect(withLandmarks.files).toEqual(['z.png', 'z-terrain.png', 'landmarks.png']);
+    expect(Object.keys(withLandmarks.manifest)).toEqual(['version', 'chapterThemes', 'themeFallbacks', 'zones', 'landmarks']);
   });
 });
