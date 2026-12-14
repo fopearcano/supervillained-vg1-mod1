@@ -97,21 +97,30 @@ tear / mask / halo props and their HUD icons belong to other briefs).
 
 What the importer forgives: a JPEG, WebP, GIF, BMP or TIFF (converted); a flat background (cleared,
 above); another size (a big square canvas, soft edges, a gradient) is cropped to the drawing and
-scaled to the frame: a building so that its footprint's corners land on the frame's diamond; a zone
+scaled to the frame: a building so that its footprint's corners land on the frame's diamond (one
+on posts or a pole, whose lowest pixels show no diamond, by its width); a zone
 frame into the box its current drawing fills; a floor, terrain cell or the backdrop in the middle of
 its frame; anything else with its base on its anchor's row (only a canvas exactly k times the frame
-keeps the drawing where it was drawn on it); its alpha cut at 50 %, its colours reduced to 64; an
+keeps the drawing where it was drawn on it, but for a building whose diamond is not the frame's
+width there: a 1024 square for a 128 x 128 frame, filled at will); its alpha cut at 50 %, its colours reduced to 64; an
 anchor more than 1 px off is moved onto the anchor; what spills a little above the frame or below
 the footprint's edges is clipped. A x4 drawing exactly 4 times its frame is taken as it is (reduced
 by area); a building that, once scaled, is lower than its frame stands on its anchor with empty rows
 over it. Each fix is reported, with its size, and each frame's palette (its colours, the share near
 the brief's ramps and inks, any black). It holds, without importing it, a building drawn too tall
 for its footprint (more than 3 % of it would be cut above its frame): IMPORT.md's "Redraw: too
-tall" gives the height to aim for; and a building drawn on another footprint than its key's (a
-corner of its footprint more than 4 px off the frame's diamond at 1:1, or more than 5 % of it cut
-at the frame's sides or under the footprint's lower edges): IMPORT.md's "Redraw: wrong footprint"
-gives the footprint to draw, its diamond's corners at 1:1 and at x4. Less than that (a corner a
-pixel or two off, a sliver cut) is taken, with a warning in the fixes. It refuses only: a file that is not an image (a PSD or an SVG:
+tall" gives the height to aim for; and a building whose footprint is not its key's:
+IMPORT.md's "Redraw: wrong footprint" gives the footprint to draw, its diamond's corners at 1:1 and
+at x4. That is, in this order (each hides the next: nothing is read from corners that are not the
+footprint's): no wall rising from a side corner of the diamond found on its lowest pixels (a ground
+plate or a shadow drawn under it: half its walls' height at least within 3 px of the corner); its
+diamond drawn off 2:1 (an edge of two tiles or more rising more than 0.06 off 0.5, as true
+isometric's 30 degrees does, 0.58, or a side corner more than 4 px off 2:1 at 1:1); a corner of its
+footprint more than 4 px off the frame's diamond at 1:1 (one on posts, fitted by its width: its
+front corner off the anchor), or more than 5 % of it cut at the frame's sides or under the
+footprint's lower edges. A building on another footprint and too tall gets both reasons. Less than
+that (a corner a pixel or two off, edges rising 0.53, a sliver cut) is taken, with a warning in the
+fixes. It refuses only: a file that is not an image (a PSD or an SVG:
 export it as PNG), a name that is not a key (with the nearest keys it could be), a key of another
 brief (`target: "other"`), a key delivered twice (the first file is used), a drawing with nothing
 opaque, a drawing on a busy ground, and an exit threshold that would close the passage his feet
