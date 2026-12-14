@@ -2,7 +2,8 @@
 The big Constantinople (the `city` stage, 96 x 72): rows, buildings, spots and the floor paint.
 Development only, deterministic (DECISIONS.md, "The big Constantinople"; docs/CITY.md):
   python3 -I scripts/city/plan.py OUT_DIR  ->  OUT_DIR/city.json, rows.txt (a numbered view of the
-  rows) and paint.txt (the floor materials, for scripts/city/floor.mjs).
+  rows), paint.txt (the floor materials, for scripts/city/floor.mjs) and report.txt (the report it
+  prints, also kept in city.json's "report").
 
 Grid: i = column = gx, j = row = gy; sx = (i - j) * 16, sy = (i + j) * 8: row 0 / column 0 are the
 top of the screen. Compass (as the old map and the plan): north = +j (the Golden Horn, bottom-left
@@ -62,20 +63,46 @@ HOUSES = {k: SHAPE[c] for k, c in CLASS_OF.items()}
 HOUSES.update({'warehouse': (3, 2), 'warehouseJ': (2, 3)})
 FOOT.update(HOUSES)
 LOW = {k for c in ('low11', 'low21', 'low12', 'yard22') for k in CLASSES[c]}
-# How tall each house stands above its footprint (px): the drawings of scripts/city_art.py, and the
-# catalogue's placeholder height for a kind not drawn yet. TALL: only on the main streets and squares;
-# LOW_HOUSE: what may stand with a street behind it (its back to the street, it hides the street).
-HEIGHT = {
+# How tall each house stands above its footprint (px): the drawn top z + 2, which is its frame's height
+# less its footprint's diamond, h - 8 (a + b). Read from the vibrant bank's city atlas (scripts/city_art.py
+# draws both banks to the same shapes, tests/cityPlan.test.ts), so the plan cannot drift from the
+# drawings; HEIGHT_TABLE (the drawn heights too) only for a kind the bank does not draw, or draws at
+# another size (the game shows a placeholder then: the catalogue's height, systems/world/buildings.ts).
+# TALL: only on the main streets and squares; LOW_HOUSE: what may stand with a street behind it (its back
+# to the street, it hides the street).
+REPO = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
+ATLAS = REPO + '/public/environment-ink-vibrant/manifest.json'
+HEIGHT_TABLE = {
     'h11a': 45, 'h11b': 63, 'h11c': 80, 'h11d': 44, 'h11e': 66, 'h11f': 63, 'h11g': 45, 'h11h': 61,
-    'h21a': 45, 'h21b': 63, 'h21c': 44, 'h21d': 70, 'h21e': 45, 'h21f': 63, 'h21g': 65,
-    'h12a': 45, 'h12b': 63, 'h12c': 44, 'h12d': 65, 'h12e': 45, 'h12f': 63, 'h12g': 65,
-    'h22a': 47, 'h22b': 70, 'h22c': 70, 'h22d': 88, 'h22e': 75, 'h22f': 85,
-    'h31a': 45, 'h31b': 44, 'h31c': 65, 'h31d': 60, 'h13a': 45, 'h13b': 44, 'h13c': 66, 'h13d': 60,
-    'h32a': 87, 'h32b': 70, 'h32c': 85, 'h32d': 95, 'h32e': 80, 'h23a': 86, 'h23b': 69, 'h23c': 85, 'h23d': 95, 'h23e': 80,
+    'h21a': 45, 'h21b': 63, 'h21c': 44, 'h21d': 70, 'h21e': 45, 'h21f': 63, 'h21g': 45,
+    'h12a': 45, 'h12b': 63, 'h12c': 44, 'h12d': 65, 'h12e': 45, 'h12f': 63, 'h12g': 46,
+    'h22a': 47, 'h22b': 70, 'h22c': 70, 'h22d': 88, 'h22e': 48, 'h22f': 89,
+    'h31a': 45, 'h31b': 44, 'h31c': 65, 'h31d': 38, 'h13a': 45, 'h13b': 44, 'h13c': 66, 'h13d': 38,
+    'h32a': 87, 'h32b': 70, 'h32c': 79, 'h32d': 98, 'h32e': 45, 'h23a': 86, 'h23b': 69, 'h23c': 62, 'h23d': 84, 'h23e': 61,
     'warehouse': 61, 'warehouseJ': 61,
-    'low11a': 21, 'low11b': 23, 'low11c': 19, 'low11d': 26, 'low11e': 22, 'low11f': 30, 'low11g': 26,
-    'low21': 22, 'low21b': 24, 'low12': 22, 'low12b': 24, 'yard22': 58, 'yard22b': 60,
+    'low11a': 21, 'low11b': 23, 'low11c': 19, 'low11d': 23, 'low11e': 17, 'low11f': 26, 'low11g': 21,
+    'low21': 22, 'low21b': 21, 'low12': 22, 'low12b': 26, 'yard22': 58, 'yard22b': 58,
 }
+
+
+def drawn_heights():
+    """The houses' heights as the bank draws them (frame h - 8 (a + b)); a kind it does not draw at its
+    footprint's width is left out (HEIGHT_TABLE then)."""
+    try:
+        frames = json.load(open(ATLAS, encoding='utf-8'))['zones']['ch07_constantinople']['buildings']['frames']
+    except (OSError, ValueError, KeyError):
+        return {}
+    out = {}
+    for k, (a, b) in HOUSES.items():
+        f = frames.get(k)
+        if f and f['w'] == 16 * (a + b) and f['h'] > 8 * (a + b):
+            out[k] = f['h'] - 8 * (a + b)
+    return out
+
+
+DRAWN = drawn_heights()
+HEIGHT = {k: DRAWN.get(k, HEIGHT_TABLE[k]) for k in HOUSES}
+HEIGHT_FALLBACK = sorted(k for k in HOUSES if k not in DRAWN)   # in the report: none, with the art in place
 TALL, LOW_HOUSE = 80, 50
 # Shops: an awning over a stall (on the face named: +j lit, +i shade), the arcaded stoas and the
 # houses with an arcade or goods on the ground floor. They go along the Mese, the Embolos and the bread
@@ -180,7 +207,7 @@ horn_wall_later = horn_wall
 rect(8, 7, 23, 11, ':', 'm')              # the forecourt of the Boukoleon (marble)
 bld('boukoleon', 9, 4)                    # the palace of the Lion's Mouth on the sea wall
 rect(16, 4, 20, 6, '%')
-bld('h32a', 16, 4); bld('h21f', 19, 4)    # its wings
+bld('h32c', 16, 4); bld('h21f', 19, 4)    # its wings (under its eaves)
 rect(21, 3, 25, 6, '~')                   # the Boukoleon's harbour, open to the sea
 rect(21, 7, 25, 8, '^', 'q')              # its quay
 put(23, 4, 'G')                           # the Doge's galley (7.5)
@@ -196,7 +223,7 @@ rect(13, 12, 17, 27, ':', 'm')            # the processional way, down to the se
 rect(18, 12, 23, 24, '.', 'g')            # cypress gardens between the way and the Hippodrome
 rect(24, 7, 29, 27, '%')                  # the palace's west range, against the Hippodrome
 bld('palaceHall', 24, 12)
-bld('h32b', 24, 16); bld('h22c', 27, 16); bld('h23a', 24, 19); bld('h23b', 26, 19)
+bld('h32b', 24, 16); bld('h22a', 27, 16); bld('h23c', 24, 19); bld('h23d', 26, 19)
 rect(3, 25, 12, 27, '%')
 
 # ================================================================ the Augustaion and the Great Church
@@ -288,7 +315,7 @@ rect(40, 47, 43, 50, ':', 'f')            # the courtyard
 bld('niketasHouse', 40, 45)               # the house, its door on the courtyard
 bld('low12', 44, 47)                      # the low courtyard wall, the gate between
 bld('low11a', 44, 50)
-bld('low21', 40, 51); bld('low21', 42, 51); bld('low11b', 44, 51)
+bld('low21', 40, 51); bld('low21b', 42, 51); bld('low11b', 44, 51)
 put(44, 49, '9')
 bld('church', 49, 45)                     # St Theodore of the Sphorakion
 # The Aqueduct of Valens over the Venetian quarter (west).
@@ -357,23 +384,32 @@ for (kind, (bi, bj), face, rects, m) in FORECOURTS:
                 forecourt_tiles[(i, j)] = m
 
 # ================================================================ the houses kept where the scenes stand
-# Round the places the scenes and the tests use, the houses stand as they did when those were staged:
-# the Doge's places by the Boukoleon harbour (the palace's west range) and on the Marmara quay street
-# (tests/clearNear.test.ts: what is drawn in front of him), the 7.8 tableau at the Sphorakion crossroads,
-# Niketas's courtyard and gate and the followers' trails to them (ch7.ts, tests/cityPlan.test.ts,
-# tests/followTrail.test.ts, tests/wanderActor.test.ts).
+# Round the places the scenes and the tests use, the houses keep the footprints they had when those were
+# staged: the Doge's places by the Boukoleon harbour (the palace's west range) and on the Marmara quay
+# street (tests/clearNear.test.ts: what is drawn in front of him), the 7.8 tableau at the Sphorakion
+# crossroads, Niketas's courtyard and gate and the followers' trails to them (ch7.ts,
+# tests/cityPlan.test.ts, tests/followTrail.test.ts, tests/wanderActor.test.ts). Their kinds are chosen
+# by hand so that each class stays balanced with the packer's houses (the report's houseClasses), no two
+# of a kind touch, and beside a landmark a kind under its eaves where the class has one (the palace
+# halls' 40 px leave none; beside St Theodore, 50 px, the house Jack drags the girl to (49, 47) is the
+# low 3 x 2, h32e). The houses a test measures keep the kind they were staged with: the house over the
+# Marmara street's edge (63, 7), the lane's tall house (51, 52) and the yard (49, 52) by 7.9's lamp.
+# The house in front of the lamp itself (49, 54) is a low one, h32e, so the lamp and its ring show from
+# the scene's start: a taller kind there (h32c, h32d, or h32a as staged) covers it, and no test measures
+# it (look at 7.9's start after changing it). Change one and run tests/clearNear.test.ts (the Doge's
+# places by the harbour stay in sight) and tests/cityPlan.test.ts.
 KEPT = [
     # the palace's west range, by the Boukoleon harbour
-    ('h23a', 26, 4), ('h32b', 28, 4), ('h32a', 28, 6), ('low21', 24, 7), ('h11g', 26, 7), ('low11a', 27, 7), ('low12', 24, 8),
-    ('h32a', 25, 8), ('h23b', 28, 8), ('h12e', 30, 8), ('low11c', 24, 10), ('h32b', 25, 10), ('h12b', 30, 10), ('low11b', 24, 11),
-    ('h23a', 28, 11), ('low12', 30, 12),
+    ('h23a', 26, 4), ('h32b', 28, 4), ('h32e', 28, 6), ('low21', 24, 7), ('h11g', 26, 7), ('low11a', 27, 7), ('low12', 24, 8),
+    ('h32a', 25, 8), ('h23b', 28, 8), ('h12e', 30, 8), ('low11c', 24, 10), ('h32d', 25, 10), ('h12b', 30, 10), ('low11b', 24, 11),
+    ('h23e', 28, 11), ('low12', 30, 12),
     # the Marmara quay street by the harbour of Sophia
-    ('h23b', 57, 7), ('low12', 62, 7), ('h32b', 63, 7), ('low21', 62, 9), ('h21d', 64, 9), ('h32a', 55, 10), ('h12d', 58, 10),
-    ('low11a', 62, 10), ('h32b', 63, 10), ('low11c', 62, 11),
+    ('h23c', 57, 7), ('low12', 62, 7), ('h32b', 63, 7), ('low21', 62, 9), ('h21d', 64, 9), ('h32d', 55, 10), ('h12d', 58, 10),
+    ('low11a', 62, 10), ('h32c', 63, 10), ('low11c', 62, 11),
     # the Sphorakion: Niketas's block, the crossroads of the oath, the street up from the wall
-    ('h23b', 43, 44), ('h32b', 36, 45), ('low11b', 39, 45), ('low11c', 39, 46), ('h31c', 37, 47), ('h32b', 49, 47), ('h22c', 52, 47),
-    ('h31c', 36, 48), ('h11g', 39, 48), ('h32a', 37, 49), ('h32b', 36, 51), ('low11a', 39, 51), ('h23a', 39, 52), ('h32b', 41, 52),
-    ('h13a', 44, 52), ('yard22', 49, 52), ('h32b', 51, 52), ('h23a', 37, 53), ('low11c', 41, 54), ('h22b', 42, 54), ('h32a', 49, 54),
+    ('h23e', 43, 44), ('h32c', 36, 45), ('low11b', 39, 45), ('low11c', 39, 46), ('h31c', 37, 47), ('h32e', 49, 47), ('h22e', 52, 47),
+    ('h31a', 36, 48), ('h11g', 39, 48), ('h32b', 37, 49), ('h32d', 36, 51), ('low11a', 39, 51), ('h23b', 39, 52), ('h32a', 41, 52),
+    ('h13a', 44, 52), ('yard22', 49, 52), ('h32b', 51, 52), ('h23a', 37, 53), ('low11c', 41, 54), ('h22b', 42, 54), ('h32e', 49, 54),
     ('h22b', 52, 54), ('h31b', 39, 55), ('h11d', 44, 55),
 ]
 for (k, i, j) in KEPT:
@@ -458,13 +494,19 @@ TARGET = {'h11': 45, 'h21': 70, 'h12': 65, 'h22': 105, 'h31': 14, 'h13': 12, 'h3
           'low11': 30, 'low21': 25, 'low12': 22, 'yard22': 40}
 
 
+def kinds_for(c, d):
+    """The kinds of a class a footprint may take: within 3 tiles of a landmark, only those under its
+    eaves (the low pieces always)."""
+    if d['eaves'] is None or CLASSES[c][0] in LOW:
+        return CLASSES[c]
+    return [k for k in CLASSES[c] if HEIGHT[k] <= d['eaves']]
+
+
 def shape_weight(c, d, a, b):
     # Beside a landmark, a class as likely as it has kinds under the landmark's eaves (none: never).
-    under = 1
-    if d['eaves'] is not None and CLASSES[c][0] not in LOW:
-        under = sum(1 for k in CLASSES[c] if HEIGHT[k] <= d['eaves']) / len(CLASSES[c])
-        if not under:
-            return 0
+    under = len(kinds_for(c, d)) / len(CLASSES[c])
+    if not under:
+        return 0
     return under * place_weight(c, d, a, b)
 
 
@@ -506,12 +548,13 @@ def gap(n, m):
 def fill_blocks():
     """The houses, in two passes. First the footprints: the street fronts before the backs and the
     insides of the blocks (the main streets first), each tile given a footprint of a class weighted by
-    where it stands (`shape_weight`); a class never touches more of its own than it has kinds, so its
-    kinds can always differ from their neighbours'. Then the kinds: each class's kinds balanced (none
-    more than 1.5 times the class's mean), never the same kind on two footprints that touch (side or
-    corner), seldom within three tiles, the tall ones on the main streets and squares, low ones where a
-    street is behind them or a landmark is near (no house taller than its eaves within 3 tiles), the
-    shops and the stoas along the Mese, the Embolos and the bread market."""
+    where it stands (`shape_weight`); a class never touches more of its own than it has kinds to choose
+    from (beside a landmark, those under its eaves: `kinds_for`), so its kinds can always differ from
+    their neighbours'. Then the kinds: each class's kinds balanced (none more than 1.5 times the
+    class's mean), never the same kind on two footprints that touch (side or corner), seldom within
+    three tiles, the tall ones on the main streets and squares, low ones where a street is behind them,
+    never a house taller than a landmark's eaves within 3 tiles of it (a rule, `kinds_for`), the shops
+    and the stoas along the Mese, the Embolos and the bread market."""
     # The perimeter walls stay walls: the Marmara wall, the Acropolis wall, the west edge, the Horn
     # wall's rows (towers and curtains are placed on them), the Acropolis point.
     for i in range(W):
@@ -548,6 +591,9 @@ def fill_blocks():
                 nbrs[m].add(n)
     info = {}
     placed = {c: 0 for c in CLASSES}
+
+    def choices(m):
+        return len(kinds_for(cls[m], info[m])) if m in info else len(CLASSES[cls[m]])
     for t in sorted(todo, key=rank):
         if t not in todo:
             continue
@@ -563,13 +609,14 @@ def fill_blocks():
                     w = shape_weight(c, d, a, b) * (.15 + 2 * max(0, 1 - placed[c] / TARGET[c]))
                     if w <= 0:
                         continue
-                    # The footprints it would touch: no more of its class than the class has kinds - 1,
-                    # for it and for each of them.
+                    # The footprints it would touch: no more of its class than it has kinds to choose
+                    # from - 1 (all the class's, or beside a landmark those under its eaves), for it and for
+                    # each of them, so every one can take a kind its neighbours do not have.
                     touch = {taken[(ii, jj)] for jj in range(j0 - 1, j0 + b + 1) for ii in range(i0 - 1, i0 + a + 1)
                              if (ii, jj) in taken and buildings[taken[(ii, jj)]]['kind'] in CLASS_OF}
                     same = [m for m in touch if cls[m] == c]
-                    k = len(CLASSES[c])
-                    if len(same) > k - 1 or any(sum(1 for x in nbrs[m] if cls.get(x) == c) + 1 > k - 1 for m in same):
+                    if len(same) > len(kinds_for(c, d)) - 1 or any(
+                            sum(1 for x in nbrs[m] if cls.get(x) == c) + 1 > choices(m) - 1 for m in same):
                         continue
                     cands.append((w, c, i0, j0, d, touch))
         if not cands:
@@ -607,8 +654,6 @@ def kind_cost(k, d):
         c += 4 + (h - TALL) / 4                # the tall ones on the main streets and squares
     if d['main'] and h >= 70:
         c -= .8
-    if d['eaves'] is not None and h > d['eaves'] and k not in LOW:
-        c += 3 + (h - d['eaves']) / 6          # no house above a landmark's eaves beside it
     face = AWNING.get(k) or STOA.get(k)
     if d['shop']:
         if face in d['shop']:
@@ -647,8 +692,11 @@ def assign_kinds(cls, info, nbrs):
         c += REPEAT * sum(1 for m in close[n] if kind.get(m) == k)
         return c
 
+    # Beside a landmark only the kinds under its eaves (kinds_for; fill_blocks left each house enough).
+    allowed = {n: set(kinds_for(cls[n], info[n])) for n in free}
+
     def ok(n, k, skip=None):
-        return all(kind.get(m) != k for m in nbrs[n] if m != skip)
+        return k in allowed[n] and all(kind.get(m) != k for m in nbrs[n] if m != skip)
 
     # A first choice in order, the cheapest kind no neighbour has and the class has room for.
     for n in sorted(free, key=lambda n: (-len(nbrs[n]), buildings[n]['i'] + buildings[n]['j'], buildings[n]['i'])):
@@ -1180,6 +1228,7 @@ report = {
     'houseKinds': sum(1 for k in CLASS_OF if any(b['kind'] == k for b in buildings)),
     'kept': FIXED,
     'houseClasses': house_classes,
+    'heightFallback': HEIGHT_FALLBACK,
     'sameKindTouching': twins,
     'aboveEaves': above,
     'forecourts': [{'landmark': k, 'at': list(at), 'face': face, 'tiles': [list(r) for r in rects], 'floor': m}
@@ -1197,6 +1246,9 @@ with open(out + '/rows.txt', 'w') as f:
     f.write('    ' + ''.join(str(x % 10) for x in range(W)) + '\n')
     for j, r in enumerate(rows):
         f.write(f'{j:3d} {r}\n')
-print(json.dumps(report, indent=1))
+text = json.dumps(report, indent=1)
+with open(out + '/report.txt', 'w') as f:
+    f.write(text + '\n')
+print(text)
 if unreach or problems:
     sys.exit('the plan has unreachable tiles or misplaced props (the report above)')

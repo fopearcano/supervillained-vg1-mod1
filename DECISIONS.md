@@ -4622,15 +4622,28 @@ that entry for the `city` stage of 7.1, 7.4, 7.5, 7.8 and 7.9; the other stages 
   Sphorakion with Niketas's courtyard and gate ('9'), the Makros Embolos (a colonnaded market street
   down to Perama), the Italians' lanes and the aqueduct; the Golden Horn's wall, two deep with
   towers, seven gates and the quay outside it with its piers, galleys and stores, and the mosque.
-  671 buildings; every open tile (3,662) is reachable from the start; the streets are 3 wide or
-  more, so no one snags in a one-tile lane. The houses fill every block by a seeded packer that
-  puts low houses and yards where the street is behind them and tall ones on the street fronts,
-  shops on the market streets, draws every kind of a size about as often as the others and never
-  puts the same kind beside its neighbour (the houses the scenes stand by are kept where they were
-  staged, a few of them beside their own kind). The landmarks are set off: a forecourt before the face each shows the street (the
-  Great Church's narthex, the Senate's portico, the Chalke's doors, the Milion's arch, the
-  churches, the aqueduct's arcade, the Hippodrome's outer arcade), except St Theodore at the 7.8
-  crossroads, whose front is the house Jack drags the girl to. The ground says where to go: the
+  660 buildings; every walkable tile (3,662: 3,557 open, 105 under props) is reachable from the
+  start; the streets are 3 wide or more, so no one snags in a one-tile lane. The houses (573, of 59
+  kinds) fill every block by a seeded packer that puts low houses and yards where the street is
+  behind them and tall ones on the street fronts, shops on the market streets, and within 3 tiles
+  of a landmark only houses under its eaves; it draws every kind of a size about as often as the
+  others (none more than 1.25 times its size's mean: of the 22 houses 3 x 2, 4 or 5 of each kind,
+  of the 12 houses 2 x 3, 2 or 3) and never puts the same kind beside its neighbour. The houses the
+  scenes stand by (the palace's west range by the Boukoleon harbour, the Marmara quay street, the
+  Sphorakion) keep the footprints they were staged on; their kinds are chosen by hand for that
+  balance, none beside its own kind, while the houses a test measures keep the kind they were
+  staged with (the house over the Marmara street's edge, the lane's tall house and the yard by
+  7.9's lamp) and the Doge's places by the harbour stay in sight (`tests/clearNear.test.ts`); the
+  house Jack drags the girl to is the low 3 x 2, under St Theodore's eaves, and the house in front
+  of 7.9's lamp a low one too, so the lamp shows from the scene's start. Only eight houses, all
+  placed by hand, stand above a landmark's eaves: in the palace's west range, beside the palace
+  halls, whose eaves, 40 px, leave no house of their sizes under them. The plan reads the houses'
+  heights from the city atlas (a frame's height less its footprint's diamond), so they cannot
+  drift from the drawings. The landmarks are
+  set off: a forecourt before the face each shows the street (the Great Church's narthex, the
+  Senate's portico, the Chalke's doors, the Milion's arch, the churches, the aqueduct's arcade,
+  the Hippodrome's outer arcade), except St Theodore at the 7.8 crossroads, whose front is the
+  house Jack drags the girl to. The ground says where to go: the
   processional way and the Mese are a herringbone band between flagstone porticoes, the squares
   marble ruled into panels by bands of quay slabs, a mosaic medallion before the Great Church,
   rings round the columns, gravel walks in the gardens. 105 props dress the squares, the Mese,
@@ -4675,5 +4688,6 @@ that entry for the `city` stage of 7.1, 7.4, 7.5, 7.8 and 7.9; the other stages 
   medallion before the Great Church, flagstone forecourts before the landmarks, sand for the arena,
   brick under the Embolos's porticoes, quay stone outside the Horn wall and on the harbours, planks
   on the piers, earth for the alleys and the wall street, meadow and gravel walks in the gardens;
-  where the zone's atlas has no frame for a tile's edges (hatch, quay and meadow have only the
-  plain frame; one-tile strips of brick) the nearest frame stands in, with a hard edge.
+  where the zone's atlas has no frame for a tile's edges (hatch, quay, meadow and planks have only
+  the plain frame: 542 quay, 206 meadow, 198 hatch and 50 planks tiles, 996 of the 3,662, the same
+  in both banks; no brick tile is approximated) the nearest frame stands in, with a hard edge.

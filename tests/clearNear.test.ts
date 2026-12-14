@@ -119,17 +119,17 @@ describe('7.5: the Doge beside Zampanò, wherever the last chest left him (inSig
   });
 });
 
-describe('7.9: Aleaume by the lamp, in sight', () => {
-  it('stands where no building drawn in front of him covers him (the drawings\' own pixels)', () => {
+describe('7.9: Aleaume and the lamp, in sight', () => {
+  it('stands where no building drawn in front of him covers him (the drawings\' own pixels), and the lamp shows from the start', () => {
     // The vibrant bank's city atlas, as the game starts; his box at his feet (CAST_BOX).
     const bank = JSON.parse(readFileSync(new URL('../public/environment-ink-vibrant/manifest.json', import.meta.url), 'utf8')).zones.ch07_constantinople.buildings as {
       image: string;
       frames: Record<string, { x: number; y: number; w: number; h: number; anchorX: number }>;
     };
     const img = decodePng(`environment-ink-vibrant/${bank.image}`);
-    const covered = (p: { x: number; y: number }) => {
+    const covered = (p: { x: number; y: number }, at: { x: number; y: number; w: number; h: number } = CAST_BOX) => {
       const s = gridToScreen(p.x, p.y);
-      const box = { x: Math.floor(s.x + CAST_BOX.x), y: Math.floor(s.y + CAST_BOX.y), w: CAST_BOX.w, h: CAST_BOX.h };
+      const box = { x: Math.floor(s.x + at.x), y: Math.floor(s.y + at.y), w: at.w, h: at.h };
       const hit = new Set<number>();
       for (const b of CITY_BUILDINGS) {
         const f = bank.frames[b.kind]!;
@@ -150,5 +150,9 @@ describe('7.9: Aleaume by the lamp, in sight', () => {
     expect(covered(CITY_SPOTS.lamp.conf)).toBeLessThan(0.1);
     // Where he stood before: behind the lane's tall house, wholly covered.
     expect(covered({ x: 50.5, y: 51.4 })).toBeGreaterThan(0.9);
+    // The lamp the scene opens on, lying in the street: the low house at (49,54) leaves it in sight
+    // (a tower house there hid it whole). Only the yard's tree reaches its corner.
+    const lamp = SPRITES.lamp;
+    expect(covered(CITY_SPOTS.lamp.lamp, { x: -lamp.anchorX, y: -lamp.anchorY, w: lamp.w, h: lamp.h })).toBeLessThan(0.2);
   });
 });
