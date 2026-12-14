@@ -84,6 +84,23 @@ describe('Color Ink ground composition', () => {
     expect([...accents].sort()).toEqual(['terrainAccent_0', 'terrainAccent_1', 'terrainAccent_2', 'terrainAccent_3']);
   });
 
+  it("draws a pitch (the Lido's battalion pitches) as sand: the sand's details, not the paving's", () => {
+    // ch06_island's details lie on sand: a pitch tile keeps them, cobbles there do not.
+    const beach = map(Array.from({ length: 30 }, (_, y) => (y === 0 ? 'S' : '-').padEnd(30, '-')), '-');
+    let sand = 0;
+    for (let y = 0; y < beach.height; y++) {
+      for (let x = 0; x < beach.width; x++) {
+        const plain = terrainSurfaceFrame(beach, x, y, 'ch06_island', undefined, 'floorArt_sand_0_0');
+        expect(terrainSurfaceFrame(beach, x, y, 'ch06_island', undefined, 'floorArt_pitch_0_0'), `${x},${y}`).toBe(plain);
+        if (plain) {
+          sand++;
+          expect(terrainSurfaceFrame(beach, x, y, 'ch06_island', undefined, 'floorArt_cobble_0_0')).toBeUndefined();
+        }
+      }
+    }
+    expect(sand).toBeGreaterThan(0);
+  });
+
   it('puts no accent where a floor design paints another kind of surface (the study rug, cobbles on the lawn)', () => {
     const material = (frame: string) => /^floorArt_([a-z]+)_/.exec(frame)![1]!;
     for (const dir of ['environment-ink', 'environment-ink-vibrant']) {

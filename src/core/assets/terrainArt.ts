@@ -86,7 +86,8 @@ const SURFACE: Readonly<Record<string, string>> = {
   earth: 'soil', gravel: 'soil', mud: 'soil',
   cobble: 'paving', flagstone: 'paving', brick: 'paving', marble: 'paving', mosaic: 'paving', quay: 'paving',
   planks: 'wood', deck: 'wood', hatch: 'wood',
-  sand: 'sand',
+  // The Lido's battalion pitches (level 3's brief): trodden sand, so they take the sand's details.
+  sand: 'sand', pitch: 'sand',
   snow: 'snow',
   rug: 'rug',
 };

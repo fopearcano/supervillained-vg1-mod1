@@ -12,6 +12,7 @@ import { dirname, join, relative, resolve, sep } from 'node:path';
 import { BANK_DIRS, readManifest, sheetCell, type Bank, type EnvManifest, type FloorDesignJson } from './art';
 import { EXPORT_FORMAT, GREEN_ZONE_KEY, MANIFEST_FILE, inventory, type ExportManifest, type MapEntry } from './export';
 import { Ground } from '../../src/systems/world/tiles';
+import { STORY_MAPS, type MapKey, type StoryMap } from '../../src/content/maps/storyMaps';
 import { FLOOR_GROUNDS, GROUNDS, baseGround, checkGrid, groundByName, gridToRows, isMarker, markerCells, propByKind, rowsToGrid, sameGrid, type Cell, type Grid, type Issue } from './maps';
 import { crop, decodePng, encodePng, imageHash, type Rgba } from './png';
 import { lastScenes, replaceRows, type RowsLocator } from './source';
@@ -670,7 +671,8 @@ export function planImport(root: string, pkgDir: string, opts: { force?: boolean
     // How Tiled's Resize Map moved the old cells (to count real edits, not the shift).
     const shift = resizeShift(exportedGrid, target);
     if (rowsChanged) {
-      rep.issues.push(...checkGrid(next, now, { requireExit: key === GREEN_ZONE_KEY }));
+      const buildings = key === GREEN_ZONE_KEY ? undefined : (STORY_MAPS[key as MapKey] as StoryMap | undefined)?.buildings;
+      rep.issues.push(...checkGrid(next, now, { requireExit: key === GREEN_ZONE_KEY, buildings }));
       rep.lines.push(...diffLines(exportedGrid, next, shift));
       rep.rows = written.rows;
       rowWrites.push({ key, source: entry.source, rows: written.rows });

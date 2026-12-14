@@ -1,20 +1,28 @@
 /**
  * Buildings bigger than a tile (the big Constantinople: the Great Church, the columns, the
- * Hippodrome, the sea walls, the houses of many shapes). Pure: the catalogue, where a map places
- * them, the checks, and how one drawing is cut into depth-sorted columns.
+ * Hippodrome, the sea walls, the houses of many shapes; Venice and the Lido of 1202: San Marco, the
+ * palace, the campi's churches, the houses, the moored fleet, the camp's pavilions and the inside of
+ * Saint Mark's). Pure: the catalogue, where a map places them, the checks, and how one drawing is
+ * cut into depth-sorted columns.
  *
  * A building stands on a rectangle of '%' (Ground.Wall) tiles in the map's rows, so collision,
  * BFS, the autopilot, the apron, the masonry edges and the Tiled round trip see a wall and need
- * nothing new. What it looks like is one drawing (`building_<kind>`: the zone's delivered drawing
- * in the art bank, or, until one is delivered, a plain block labelled with its kind,
- * core/assets/placeholders/buildingArt.ts), cut into 16 px columns: each column is its own entity
- * sorted at its front edge, so Zampanò walking round the building is drawn in front of it or behind
- * it rightly (entities/building.ts, World). Wall blocks are not drawn on a footprint.
+ * nothing new; a ship or a boat (`water`) stands on '~' (Ground.Deep) tiles instead, the water it
+ * floats on, which nothing walks on either. What it looks like is one drawing (`building_<kind>`:
+ * its zone's delivered drawing in the art bank, or, until one is delivered, a plain block labelled
+ * with its kind, core/assets/placeholders/buildingArt.ts), cut into 16 px columns: each column is
+ * its own entity sorted at its front edge, so Zampanò walking round the building is drawn in front
+ * of it or behind it rightly (entities/building.ts, World). Wall blocks are not drawn on a
+ * footprint.
  *
  * The drawing of a footprint a x b (a along gx, b along gy) is (a + b) * 16 px wide, anchored at
  * the footprint's front (bottom) vertex at the bottom of the image: anchorX = 16a, anchorY = h; a
  * building `height` px tall stands in a frame h = height + 8 (a + b) (the footprint's diamond under
  * it).
+ *
+ * Each kind belongs to one environment zone (`zone`, the art bank's zone whose `buildings`
+ * supplement draws it, core/assets/environment.ts): a stage places only its own zone's kinds
+ * (`buildingProblems`), and each zone's drawings are packed on a page of their own.
  */
 
 export interface BuildingDef {
@@ -23,22 +31,32 @@ export interface BuildingDef {
   readonly b: number;
   /**
    * How tall it stands above its footprint (px): the labelled block is drawn to it (a frame
-   * height + 8 (a + b) tall), and scripts/city/plan.py reads it for the houses (its packer's tall
-   * and low rules, the houses under a landmark's eaves). The heights of the removed code-drawn
-   * drawings (their frame's height less the footprint's diamond, DECISIONS.md "Art from ChatGPT,
-   * maps by Claude"), so each block's frame is the size its drawing's was: the same columns, fades
-   * and places in sight measured on frames (a delivered drawing should stand as tall).
+   * height + 8 (a + b) tall), and scripts/city/plan.py and scripts/venice/ read it for the houses
+   * (their packers' tall and low rules, the houses under a landmark's eaves). For the city: the
+   * heights of the removed code-drawn drawings (their frame's height less the footprint's diamond,
+   * DECISIONS.md "Art from ChatGPT, maps by Claude"), so each block's frame is the size its
+   * drawing's was. For Venice: the brief's wall + roof (docs/VENICE.md), the frame the drawing is
+   * asked in (a delivered drawing should stand as tall).
    */
   readonly height: number;
-  /** A landmark of the city (its block in the landmarks' warm tint), not a house (the cool one). */
+  /** A landmark (its block in the landmarks' warm tint), not a house (the cool one). */
   readonly landmark?: boolean;
+  /** The environment zone whose buildings supplement draws it (`ch07_constantinople`, `ch03_venice`). */
+  readonly zone: string;
+  /** A ship or a boat: its footprint is water ('~'), not wall ('%'). */
+  readonly water?: boolean;
 }
 
-const L = (a: number, b: number, height: number): BuildingDef => ({ a, b, height, landmark: true });
-const H = (a: number, b: number, height: number): BuildingDef => ({ a, b, height });
+/** The big Constantinople's zone. */
+export const CITY_ZONE = 'ch07_constantinople';
+/** Venice's and the Lido's zone (level 3; 4.1's quays share it). */
+export const VENICE_ZONE = 'ch03_venice';
 
-/** Every building a map can place (none is drawn yet: each shows as its labelled block). */
-export const BUILDINGS = {
+const L = (a: number, b: number, height: number): BuildingDef => ({ a, b, height, landmark: true, zone: CITY_ZONE });
+const H = (a: number, b: number, height: number): BuildingDef => ({ a, b, height, zone: CITY_ZONE });
+
+/** The big Constantinople's kinds (none is drawn yet: each shows as its labelled block). */
+export const CITY_KINDS = {
   hagiaSophia: L(6, 6, 155),
   hagiaEirene: L(4, 3, 126),
   boukoleon: L(7, 3, 118),
@@ -134,6 +152,97 @@ export const BUILDINGS = {
   yard22b: H(2, 2, 58),
 } as const satisfies Record<string, BuildingDef>;
 
+/** A Venetian landmark, house, ship or boat (its height the brief's wall + roof, px). */
+const VL = (a: number, b: number, height: number): BuildingDef => ({ a, b, height, landmark: true, zone: VENICE_ZONE });
+const VH = (a: number, b: number, height: number): BuildingDef => ({ a, b, height, zone: VENICE_ZONE });
+const W = (a: number, b: number, height: number): BuildingDef => ({ a, b, height, landmark: true, zone: VENICE_ZONE, water: true });
+
+/**
+ * Venice and the Lido in 1202 (level 3: the `venice`, `stMarks` and `lido` stages,
+ * content/maps/venicePlan.ts; docs/VENICE.md): the landmarks, the houses (`vh*` two storeys, `vl*`
+ * low: yard walls, sheds and boat-houses where a street lies behind them on screen), the ships and
+ * boats on the water (`...I` with their long axis along i, `...J` along j; the `...Dressed` ships
+ * are the fleet of the departure, 4.1), the camp on the Lido and the inside of Saint Mark's (`sm*`).
+ * None is drawn yet: each shows as its labelled block until the brief's drawings are delivered.
+ */
+export const VENICE_KINDS = {
+  arsenaleGate: VL(4, 4, 64),
+  arsenaleShed: VL(4, 4, 36),
+  bragora: VL(3, 3, 48),
+  ospizioOrseolo: VL(5, 3, 24),
+  palazzoDucale: VL(6, 6, 72),
+  procuratia: VL(4, 4, 48),
+  procuratiaEnd: VL(4, 4, 48),
+  sanGeminiano: VL(4, 3, 40),
+  sanMarco: VL(6, 6, 88),
+  sanMarcoCampanile: VL(2, 2, 200),
+  sanMarcoCanonica: VL(6, 3, 48),
+  sanNicolo: VL(3, 5, 60),
+  sanNicoloCampanile: VL(2, 2, 120),
+  sanNicoloMonastery: VL(4, 4, 38),
+  sanZaccaria: VL(3, 4, 64),
+  vHullOnStocks: VL(4, 2, 36),
+  vh2x2b: VH(2, 2, 48),
+  vh2x3b: VH(2, 3, 48),
+  vh2x4a: VH(2, 4, 48),
+  vh2x4b: VH(2, 4, 48),
+  vh2x4c: VH(2, 4, 48),
+  vh3x3a: VH(3, 3, 56),
+  vh3x3b: VH(3, 3, 56),
+  vh4x2a: VH(4, 2, 48),
+  vh4x2b: VH(4, 2, 48),
+  vh4x2c: VH(4, 2, 48),
+  vl1x1a: VH(1, 1, 14),
+  vl1x1b: VH(1, 1, 22),
+  vl1x2a: VH(1, 2, 14),
+  vl1x2b: VH(1, 2, 22),
+  vl2x1a: VH(2, 1, 14),
+  vl2x1b: VH(2, 1, 22),
+  vl2x2a: VH(2, 2, 22),
+  vl2x2b: VH(2, 2, 14),
+  vl2x3a: VH(2, 3, 22),
+  vl3x2a: VH(3, 2, 22),
+  vl3x2b: VH(3, 2, 22),
+  vl3x3a: VH(3, 3, 22),
+  vDogeGalleyJ: W(1, 6, 60),
+  vGalleyI: W(6, 1, 56),
+  vGalleyIDressed: W(6, 1, 56),
+  vGalleyJ: W(1, 6, 56),
+  vGalleyJDressed: W(1, 6, 56),
+  vRoundShipI: W(5, 2, 92),
+  vRoundShipIDressed: W(5, 2, 92),
+  vRoundShipJ: W(2, 5, 92),
+  vRoundShipJDressed: W(2, 5, 92),
+  vTransportI: W(4, 2, 80),
+  vTransportIDressed: W(4, 2, 80),
+  vTransportJ: W(2, 4, 80),
+  vTransportJDressed: W(2, 4, 80),
+  vBargeI: W(3, 1, 14),
+  vBargeJ: W(1, 3, 14),
+  vBannerBlue: VL(1, 1, 64),
+  vBannerGreen: VL(1, 1, 64),
+  vBannerRed: VL(1, 1, 64),
+  vCouncilAwning: VL(3, 2, 26),
+  vLandingShed: VL(3, 2, 26),
+  vMarketBooth: VL(3, 2, 26),
+  vPavilionA: VL(2, 2, 44),
+  vPavilionB: VL(2, 2, 40),
+  smAmbo: VL(2, 2, 40),
+  smApse: VL(6, 3, 104),
+  smCiborium: VL(2, 2, 64),
+  smCutS: VL(2, 4, 16),
+  smCutW: VL(4, 2, 16),
+  smCutW3: VL(3, 2, 16),
+  smPier: VL(1, 1, 72),
+  smPierCut: VL(1, 1, 16),
+  smScreen: VL(4, 1, 16),
+  smWallE: VL(4, 2, 112),
+  smWallN: VL(2, 4, 112),
+} as const satisfies Record<string, BuildingDef>;
+
+/** Every building a map can place, every zone's (a key is unique across zones: tests/venicePlan.test.ts). */
+export const BUILDINGS = { ...CITY_KINDS, ...VENICE_KINDS } as const satisfies Record<string, BuildingDef>;
+
 export type BuildingKind = keyof typeof BUILDINGS;
 
 export function isBuildingKind(kind: string): kind is BuildingKind {
@@ -171,10 +280,11 @@ export function footprintTiles(p: BuildingPlacement): { i: number; j: number }[]
 }
 
 /**
- * What is wrong with a map's buildings (empty when nothing): each one inside the map, on '%'
- * tiles only (rows[j][i]), and no two on the same tile.
+ * What is wrong with a map's buildings (empty when nothing): each one inside the map, on '%' tiles
+ * only (rows[j][i]), a ship or a boat (`water`) on '~' tiles only, no two on the same tile, and,
+ * given the stage's environment zone, every kind of that zone (a zone's bank draws only its own).
  */
-export function buildingProblems(rows: readonly string[], placements: readonly BuildingPlacement[]): string[] {
+export function buildingProblems(rows: readonly string[], placements: readonly BuildingPlacement[], zone?: string): string[] {
   const problems: string[] = [];
   const taken = new Map<string, number>();
   placements.forEach((p, n) => {
@@ -182,10 +292,13 @@ export function buildingProblems(rows: readonly string[], placements: readonly B
       problems.push(`#${n}: unknown building '${String(p.kind)}'`);
       return;
     }
+    const d: BuildingDef = BUILDINGS[p.kind];
+    if (zone !== undefined && d.zone !== zone) problems.push(`#${n} ${p.kind} at (${p.i}, ${p.j}): a ${d.zone} building on a ${zone} stage`);
+    const ground = d.water ? '~' : '%';
     for (const t of footprintTiles(p)) {
       const ch = rows[t.j]?.[t.i];
       if (ch === undefined) problems.push(`#${n} ${p.kind} at (${p.i}, ${p.j}): tile (${t.i}, ${t.j}) is outside the map`);
-      else if (ch !== '%') problems.push(`#${n} ${p.kind} at (${p.i}, ${p.j}): tile (${t.i}, ${t.j}) is '${ch}', not '%'`);
+      else if (ch !== ground) problems.push(`#${n} ${p.kind} at (${p.i}, ${p.j}): tile (${t.i}, ${t.j}) is '${ch}', not '${ground}'`);
       const key = `${t.i},${t.j}`;
       const other = taken.get(key);
       if (other !== undefined) problems.push(`#${n} ${p.kind} at (${p.i}, ${p.j}) overlaps #${other} on (${t.i}, ${t.j})`);

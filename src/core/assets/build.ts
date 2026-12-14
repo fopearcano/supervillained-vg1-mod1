@@ -238,9 +238,9 @@ const buildingAtlases: TextureSource[][] = [];
 
 /**
  * The drawings of the buildings a stage places (`building_<kind>`, systems/world/buildings.ts):
- * the art bank's (the zone's delivered buildings atlas, the manifest's `buildings`), or, for a kind
- * it does not draw at its footprint's width, a plain block labelled with the kind's name
- * (placeholders/buildingArt.ts: none is delivered yet), on a page of their own. Built only for the
+ * the art bank's (the kind's zone's delivered buildings atlas, the manifest's `buildings` of that
+ * zone), or, for a kind it does not draw at its footprint's width, a plain block labelled with the
+ * kind's name (placeholders/buildingArt.ts), each zone's on a page of its own. Built only for the
  * stages that have buildings (the Green Zone edition never builds them).
  */
 export function buildBuildingTextures(pal: Palette, kinds: Iterable<BuildingKind>): void {
@@ -248,18 +248,27 @@ export function buildBuildingTextures(pal: Palette, kinds: Iterable<BuildingKind
   const key = `${environmentArtBank()}|${JSON.stringify(pal)}|${wanted.join(',')}`;
   if (key === builtBuildings) return;
   builtBuildings = key;
-  const delivered = environmentBuildings(pal);
-  const entries: AtlasEntry[] = wanted.map((kind) => {
-    const def = BUILDINGS[kind];
-    const frame = delivered.get(kind);
-    if (frame && frame.w === (def.a + def.b) * 16 && frame.anchorX === def.a * 16 && frame.anchorY === frame.h) {
-      return { name: buildingTexture(kind), image: frame.image, anchorX: frame.anchorX, anchorY: frame.anchorY };
-    }
-    if (frame || delivered.size > 0) warnBuildingShape(kind, !frame);
-    const image = drawBuildingPlaceholder(kind, def, pixelFont());
-    return { name: buildingTexture(kind), image, anchorX: def.a * 16, anchorY: image.h };
-  });
-  buildingAtlases.push(packAtlas(entries, textures, 'level-buildings'));
+  const byZone = new Map<string, BuildingKind[]>();
+  for (const kind of wanted) {
+    const zone = BUILDINGS[kind].zone;
+    byZone.set(zone, [...(byZone.get(zone) ?? []), kind]);
+  }
+  const pages: TextureSource[] = [];
+  for (const [zone, zoneKinds] of byZone) {
+    const delivered = environmentBuildings({ ...pal, environment: zone });
+    const entries: AtlasEntry[] = zoneKinds.map((kind) => {
+      const def = BUILDINGS[kind];
+      const frame = delivered.get(kind);
+      if (frame && frame.w === (def.a + def.b) * 16 && frame.anchorX === def.a * 16 && frame.anchorY === frame.h) {
+        return { name: buildingTexture(kind), image: frame.image, anchorX: frame.anchorX, anchorY: frame.anchorY };
+      }
+      if (frame || delivered.size > 0) warnBuildingShape(kind, !frame);
+      const image = drawBuildingPlaceholder(kind, def, pixelFont());
+      return { name: buildingTexture(kind), image, anchorX: def.a * 16, anchorY: image.h };
+    });
+    pages.push(...packAtlas(entries, textures, `level-buildings-${zone}`));
+  }
+  buildingAtlases.push(pages);
   while (buildingAtlases.length > 2) for (const src of buildingAtlases.shift()!) src.destroy();
 }
 

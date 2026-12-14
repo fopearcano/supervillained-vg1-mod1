@@ -271,18 +271,18 @@ describe('tiled import', () => {
 
   it('writes a structured map out in full, leaving the other generated maps alone', () => {
     const dir = pkg();
-    const f = file('lido');
+    const f = file('desert');
     const m = readTmj(dir, f);
     const palm = gid(dir, f, m, (p) => p.prop === 'palm');
     const props = layer(m, 'props').data;
-    const grid = rowsToGrid(STORY_MAPS.lido.rows, STORY_MAPS.lido.base);
+    const grid = rowsToGrid(STORY_MAPS.desert.rows, STORY_MAPS.desert.base);
     const at = grid.cells.findIndex((c, k) => k > m.width * 2 && !c.prop && !c.marker && c.ground === groundByName('sand'));
     props[at] = palm;
     writeTmj(dir, f, m);
     const r = planImport(ROOT, dir);
     expect(r.ok, r.report).toBe(true);
     const text = r.writes.get(STORY)!;
-    const rows = literalRows(findRows(STORY, text, { container: 'STORY_MAPS', path: ['lido'] }))!;
+    const rows = literalRows(findRows(STORY, text, { container: 'STORY_MAPS', path: ['desert'] }))!;
     expect(rows[Math.floor(at / m.width)]![at % m.width]).toBe(propByKind('palm')!.symbol);
     expect(findRows(STORY, text, { container: 'STORY_MAPS', path: ['zara'] }).type).not.toBe('ArrayExpression');
   });
@@ -350,6 +350,17 @@ describe('tiled helpers', () => {
   it('refuses an exit cut off from the start; a cut-off marker is a warning', () => {
     const issues = checkGrid(rowsToGrid(['S#1#E'], '.'), rowsToGrid(['S.1.E'], '.'));
     expect(issues.filter((x) => /no longer be reached/.test(x.message)).map((x) => `${x.level} ${x.message.slice(0, 8)}`)).toEqual(['warning marker 1', 'error marker E']);
+  });
+
+  it("refuses a map whose '%' footprints no longer match its buildings, naming the building", () => {
+    const city = STORY_MAPS.city;
+    const old = rowsToGrid(city.rows, city.base);
+    expect(checkGrid(old, old, { buildings: city.buildings }).filter((x) => x.level === 'error')).toEqual([]);
+    // The Great Church's back corner paved over in Tiled.
+    const church = city.buildings.find((b) => b.kind === 'hagiaSophia')!;
+    const next = rowsToGrid(city.rows.map((r, j) => (j === church.j ? r.slice(0, church.i) + ':' + r.slice(church.i + 1) : r)), city.base);
+    const errors = checkGrid(next, old, { buildings: city.buildings }).filter((x) => x.level === 'error');
+    expect(errors.map((x) => x.message).join('\n')).toMatch(new RegExp(`building #\\d+ hagiaSophia at \\(${church.i}, ${church.j}\\): tile \\(${church.i}, ${church.j}\\) is ':', not '%'`));
   });
 
   it('finds the shift of a resize', () => {

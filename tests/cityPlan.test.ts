@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { CITY_BUILDINGS, CITY_SPOTS } from '../src/content/maps/cityPlan';
 import { STORY_MAPS } from '../src/content/maps/storyMaps';
 import { CAST_RADIUS, type Point } from '../src/entities/actor';
-import { BUILDINGS, blockFrame, buildingFrame, buildingProblems, footprintTiles, isBuildingKind } from '../src/systems/world/buildings';
+import { BUILDINGS, CITY_ZONE, blockFrame, buildingFrame, buildingProblems, footprintTiles, isBuildingKind } from '../src/systems/world/buildings';
 import { parseAsciiMap } from '../src/systems/world/level';
 import { GameMap } from '../src/systems/world/map';
 
@@ -36,7 +36,7 @@ function spots(): Array<[string, Point]> {
 describe('the big Constantinople: its buildings', () => {
   it('stands every building on its own rectangle of wall tiles inside the map', () => {
     expect(def.buildings).toBe(CITY_BUILDINGS);
-    expect(buildingProblems(def.rows, CITY_BUILDINGS)).toEqual([]);
+    expect(buildingProblems(def.rows, CITY_BUILDINGS, CITY_ZONE)).toEqual([]);
     for (const b of CITY_BUILDINGS) expect(isBuildingKind(b.kind), b.kind).toBe(true);
   });
 
@@ -131,7 +131,8 @@ describe('the big Constantinople: its drawings (labelled blocks until the art is
     for (const [name, b] of Object.entries(banks)) {
       if (!b) continue;
       for (const [k, f] of Object.entries(b.frames)) {
-        expect(isBuildingKind(k), `${name} ${k}`).toBe(true);
+        // The city's own kinds only (each zone's supplement draws its own: systems/world/buildings.ts).
+        expect(isBuildingKind(k) && BUILDINGS[k].zone === CITY_ZONE, `${name} ${k}`).toBe(true);
         const d = BUILDINGS[k as keyof typeof BUILDINGS];
         expect({ w: f.w, anchorX: f.anchorX, anchorY: f.anchorY }, `${name} ${k}`).toEqual({ w: buildingFrame(d, f.h).w, anchorX: buildingFrame(d, f.h).anchorX, anchorY: f.h });
       }

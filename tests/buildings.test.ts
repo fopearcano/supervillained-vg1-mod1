@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { compareDepth, overlapWidth, rectsOverlap, type Rect } from '../src/core/math/depth';
 import { OCCLUSION, PLAYER } from '../src/config';
 import { gridToScreen } from '../src/core/math/projection';
-import { BUILDINGS, blockFrame, buildingFrame, buildingPieces, buildingProblems, footprintTiles, type BuildingDef, type BuildingKind } from '../src/systems/world/buildings';
+import { BUILDINGS, CITY_KINDS, CITY_ZONE, VENICE_KINDS, VENICE_ZONE, blockFrame, buildingFrame, buildingPieces, buildingProblems, footprintTiles, type BuildingDef, type BuildingKind } from '../src/systems/world/buildings';
 import { BLOCK_TINTS, blockColumn, drawBuildingPlaceholder, labelLines, labelWords, wrapLabel, type LabelFont } from '../src/core/assets/placeholders/buildingArt';
 import { alphaOf, rgba } from '../src/core/util/color';
 
@@ -34,7 +34,7 @@ describe('buildings bigger than a tile', () => {
   it('draws the dog in front of a building or behind it rightly wherever that is clear', () => {
     const shapes: [number, number][] = [[1, 1], [2, 1], [1, 2], [2, 2], [3, 2], [2, 4], [4, 2], [6, 6], [7, 3]];
     for (const [a, b] of shapes) {
-      const def: BuildingDef = { a, b, height: 120 };
+      const def: BuildingDef = { a, b, height: 120, zone: 'test' };
       const i0 = 20;
       const j0 = 20;
       const f = buildingFrame(def, 180);
@@ -93,7 +93,7 @@ describe('buildings bigger than a tile', () => {
       });
     };
     for (const [a, b] of [[6, 6], [3, 2], [2, 3], [7, 3], [2, 2]] as const) {
-      const def: BuildingDef = { a, b, height: 120 };
+      const def: BuildingDef = { a, b, height: 120, zone: 'test' };
       const f = buildingFrame(def, 200);
       const pieces = buildingPieces(20, 20, def, f.w, f.h);
       const front = gridToScreen(20 + a, 20 + b);
@@ -115,6 +115,32 @@ describe('buildings bigger than a tile', () => {
     expect(buildingProblems(rows, [{ kind: 'h21a', i: 0, j: 0 }, { kind: 'h11a', i: 1, j: 0 }]).join()).toMatch(/overlaps/);
     expect(buildingProblems(rows, [{ kind: 'nope' as never, i: 0, j: 0 }]).join()).toMatch(/unknown/);
     expect(footprintTiles({ kind: 'h23a', i: 4, j: 5 })).toHaveLength(6);
+  });
+
+  it("stands a ship or a boat on open water only, and a stage's buildings in its own zone only", () => {
+    // vBargeI: a water kind 3 x 1 (Venice); vl2x1a: a low Venetian house 2 x 1.
+    const rows = ['~~~%%', ':::%%'];
+    expect(BUILDINGS.vBargeI.water).toBe(true);
+    expect(buildingProblems(rows, [{ kind: 'vBargeI', i: 0, j: 0 }, { kind: 'vl2x1a', i: 3, j: 0 }])).toEqual([]);
+    // A ship on walkable ground or on a wall, a house on the water: refused.
+    expect(buildingProblems(rows, [{ kind: 'vBargeI', i: 0, j: 1 }]).join()).toMatch(/is ':', not '~'/);
+    expect(buildingProblems(rows, [{ kind: 'vBargeI', i: 2, j: 0 }]).join()).toMatch(/is '%', not '~'/);
+    expect(buildingProblems(rows, [{ kind: 'vl2x1a', i: 0, j: 0 }]).join()).toMatch(/is '~', not '%'/);
+    // The zone: each kind belongs to one, and a stage of another zone refuses it.
+    expect(buildingProblems(rows, [{ kind: 'vl2x1a', i: 3, j: 0 }], 'ch03_venice')).toEqual([]);
+    expect(buildingProblems(rows, [{ kind: 'vl2x1a', i: 3, j: 0 }], 'ch07_constantinople').join()).toMatch(/a ch03_venice building on a ch07_constantinople stage/);
+    expect(buildingProblems(rows, [{ kind: 'h21a', i: 3, j: 0 }], 'ch03_venice').join()).toMatch(/a ch07_constantinople building/);
+  });
+
+  it('keeps every kind in one zone, its key unique across the zones', () => {
+    const city = Object.keys(CITY_KINDS);
+    const venice = Object.keys(VENICE_KINDS);
+    expect(city.filter((k) => venice.includes(k))).toEqual([]);
+    expect(Object.keys(BUILDINGS).sort()).toEqual([...city, ...venice].sort());
+    for (const k of city) expect(BUILDINGS[k as BuildingKind].zone, k).toBe(CITY_ZONE);
+    for (const k of venice) expect(BUILDINGS[k as BuildingKind].zone, k).toBe(VENICE_ZONE);
+    // Only ships and boats float.
+    expect(city.filter((k) => (BUILDINGS[k as BuildingKind] as BuildingDef).water)).toEqual([]);
   });
 });
 

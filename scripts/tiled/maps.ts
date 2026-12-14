@@ -7,6 +7,7 @@
 import { Ground, LEGEND, PROP_INFO, PROP_SPRITE, isGroundWalkable, type PropKind } from '../../src/systems/world/tiles';
 import { hash2 } from '../../src/core/util/rng';
 import { TILE_VARIANTS } from '../../src/core/assets/manifest';
+import { buildingProblems, type BuildingPlacement } from '../../src/systems/world/buildings';
 
 export type GroundId = (typeof Ground)[keyof typeof Ground];
 
@@ -288,11 +289,22 @@ export function reachable(grid: Grid, i: number, j: number): Uint8Array {
 /**
  * Checks an edited map against the one it replaces: one start; the exit where the old map had one;
  * every marker the old map had (the scripts read them); no new duplicates; every marker the start
- * could reach before still reachable; and a change of size (fixed positions in the scripts and the
- * errands' areas are in tiles).
+ * could reach before still reachable; a change of size (fixed positions in the scripts and the
+ * errands' areas are in tiles); and, for a map with buildings bigger than a tile (`buildings`: the
+ * big Constantinople, Venice, the Lido, Saint Mark's), every building still on its own footprint of
+ * '%' (a ship's of '~'): the buildings are not in the Tiled package, so a footprint edited there
+ * would leave a building on the street or a wall nothing draws.
  */
-export function checkGrid(next: Grid, old: Grid | undefined, opts: { requireExit?: boolean } = {}): Issue[] {
+export function checkGrid(next: Grid, old: Grid | undefined, opts: { requireExit?: boolean; buildings?: readonly BuildingPlacement[] } = {}): Issue[] {
   const issues: Issue[] = [];
+  if (opts.buildings?.length) {
+    for (const problem of buildingProblems(gridToRows(next).rows, opts.buildings)) {
+      issues.push({
+        level: 'error',
+        message: `building ${problem}: the map's buildings stand on its footprints (content/maps/, not in Tiled); keep each footprint as it was, or move the building in its plan`,
+      });
+    }
+  }
   const now = markerCells(next);
   const was = old ? markerCells(old) : new Map<Marker, { i: number; j: number }[]>();
   const starts = now.get('S') ?? [];

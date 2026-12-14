@@ -11,11 +11,12 @@ import { C } from '../../../ui/widgets/retro';
 
 /** Small helpers shared by the chapter scripts. */
 
-export function at(ctx: StoryScene, ...markers: string[]): Point[] {
+export function at(ctx: StoryScene, ...markers: Array<string | Point>): Point[] {
   return markers.map((m) => ctx.marker(m));
 }
 
-export function patrol(ctx: StoryScene, markers: string[], speed = 1.4, pause = 0.8): Behavior {
+/** Up and down between markers or grid points (a guard's beat). */
+export function patrol(ctx: StoryScene, markers: Array<string | Point>, speed = 1.4, pause = 0.8): Behavior {
   return { kind: 'patrol', points: at(ctx, ...markers), speed, pause };
 }
 
@@ -171,6 +172,8 @@ export interface LullOptions {
   /** Whether the autopilot acts at all (7.8: the silent player never does). */
   pilotActs?: (p: Autopilot) => boolean;
   onUpdate?: (ctx: StoryScene, w: WalkState, dt: number) => void;
+  /** The walk's treats (story/walk/forage.ts): `false` lays none (in a church). */
+  forage?: boolean;
 }
 
 /**
@@ -199,6 +202,7 @@ export function lullWalk(o: LullOptions): Step {
     objective: o.objective,
     action: o.action,
     need: 0,
+    ...(o.forage === false ? { forage: false } : {}),
     pilot: (ctx, w, p): PilotHint => {
       const s = standAt(ctx);
       const d = distTo(ctx, s);

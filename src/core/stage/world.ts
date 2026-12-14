@@ -225,12 +225,18 @@ export class World {
     }
   }
 
-  /** The map's buildings, column by column (their footprints are '%' tiles: checked here). */
+  /**
+   * The map's buildings, column by column (their footprints are '%' tiles, a ship's or a boat's
+   * open water, '~': checked here).
+   */
   private spawnBuildings(placements: readonly BuildingPlacement[]): void {
     const rows: string[] = [];
     for (let j = 0; j < this.map.height; j++) {
       let row = '';
-      for (let i = 0; i < this.map.width; i++) row += this.map.groundAt(i, j) === Ground.Wall ? '%' : '.';
+      for (let i = 0; i < this.map.width; i++) {
+        const g = this.map.groundAt(i, j);
+        row += g === Ground.Wall ? '%' : g === Ground.Deep && !this.map.propAt(i, j) ? '~' : '.';
+      }
       rows.push(row);
     }
     const problems = buildingProblems(rows, placements);
