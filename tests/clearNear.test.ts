@@ -14,6 +14,7 @@ import { parseAsciiMap } from '../src/systems/world/level';
 import { GameMap } from '../src/systems/world/map';
 import { Ground, PROP_SPRITE } from '../src/systems/world/tiles';
 import { BUILDINGS, buildingPieces, footprintTiles, type BuildingKind } from '../src/systems/world/buildings';
+import { decodePng } from './pngPixels';
 
 const def = STORY_MAPS.city;
 const map = new GameMap(parseAsciiMap(def.rows, { base: def.base, requireExit: false }));
@@ -115,5 +116,39 @@ describe('7.5: the Doge beside Zampanò, wherever the last chest left him (inSig
     const last = CITY_SPOTS.chests[2];
     const z = { x: last.x - 0.65, y: last.y };
     expect(inSightNear(ctx(z.x, z.y), z, DOGE_BESIDE)).toEqual({ x: z.x - 1.2, y: z.y - 0.8 });
+  });
+});
+
+describe('7.9: Aleaume by the lamp, in sight', () => {
+  it('stands where no building drawn in front of him covers him (the drawings\' own pixels)', () => {
+    // The vibrant bank's city atlas, as the game starts; his box at his feet (CAST_BOX).
+    const bank = JSON.parse(readFileSync(new URL('../public/environment-ink-vibrant/manifest.json', import.meta.url), 'utf8')).zones.ch07_constantinople.buildings as {
+      image: string;
+      frames: Record<string, { x: number; y: number; w: number; h: number; anchorX: number }>;
+    };
+    const img = decodePng(`environment-ink-vibrant/${bank.image}`);
+    const covered = (p: { x: number; y: number }) => {
+      const s = gridToScreen(p.x, p.y);
+      const box = { x: Math.floor(s.x + CAST_BOX.x), y: Math.floor(s.y + CAST_BOX.y), w: CAST_BOX.w, h: CAST_BOX.h };
+      const hit = new Set<number>();
+      for (const b of CITY_BUILDINGS) {
+        const f = bank.frames[b.kind]!;
+        const front = gridToScreen(b.i + BUILDINGS[b.kind].a, b.j + BUILDINGS[b.kind].b);
+        for (const piece of buildingPieces(b.i, b.j, BUILDINGS[b.kind], f.w, f.h)) {
+          if (piece.gx + piece.gy <= p.x + p.y) continue;
+          for (let y = 0; y < box.h; y++)
+            for (let x = 0; x < box.w; x++) {
+              const fx = box.x + x - (front.x - f.anchorX);
+              const fy = box.y + y - (front.y - f.h);
+              if (fx < piece.x0 || fx >= piece.x1 || fy < 0 || fy >= f.h) continue;
+              if (img.rgba[((f.y + fy) * img.w + f.x + fx) * 4 + 3]! > 0) hit.add(y * box.w + x);
+            }
+        }
+      }
+      return hit.size / (box.w * box.h);
+    };
+    expect(covered(CITY_SPOTS.lamp.conf)).toBeLessThan(0.1);
+    // Where he stood before: behind the lane's tall house, wholly covered.
+    expect(covered({ x: 50.5, y: 51.4 })).toBeGreaterThan(0.9);
   });
 });

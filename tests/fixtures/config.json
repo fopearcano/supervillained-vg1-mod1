@@ -42,7 +42,8 @@
  },
  "OCCLUSION": {
   "FADED_ALPHA": 0.42,
-  "FADE_RATE": 10
+  "FADE_RATE": 10,
+  "BUILDING_MIN_COVER": 8
  },
  "C": {
   "yellow": "#ffe23a",
@@ -824,7 +825,8 @@
   },
   "LEAD_HOME": {
    "WITH": 2.2,
-   "BEHIND": 6
+   "BEHIND": 6,
+   "WAIT": 6
   },
   "LULL": {
    "TALK": [

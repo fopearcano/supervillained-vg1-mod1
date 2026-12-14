@@ -83,4 +83,10 @@ export const OCCLUSION = {
   /** Alpha of a tall object hiding Zampanò. */
   FADED_ALPHA: 0.42,
   FADE_RATE: 10,
+  /**
+   * A building bigger than a tile fades (whole) only when one of its columns drawn after him covers
+   * at least this many px of his box's width: a sliver of a column at his edge, as he walks along a
+   * face, would make the whole building pulse.
+   */
+  BUILDING_MIN_COVER: 8,
 } as const;

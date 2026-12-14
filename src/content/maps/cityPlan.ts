@@ -702,7 +702,7 @@ export const CITY_SPOTS = {
   },
   lamp: {
     start: { x: 49.5, y: 50.5 },
-    conf: { x: 50.5, y: 51.4 },
+    conf: { x: 47.3, y: 48.4 },
     lamp: { x: 46.5, y: 49.5 },
   },
 } as const;

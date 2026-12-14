@@ -42,6 +42,13 @@ export class BuildingColumn extends Entity {
     group.pieces.push(this);
     this.sync(1);
   }
+
+  /** Its own frame of the building page goes with it (the page itself stays, shared). */
+  override destroy(): void {
+    const own = this.sprite.texture;
+    super.destroy();
+    own.destroy(false);
+  }
 }
 
 /** The columns of one placed building (as many as its footprint is wide: a + b). */

@@ -9,7 +9,7 @@ import { BuildingColumn, buildingColumns, type BuildingGroup } from '../../entit
 import { BUILDINGS, buildingProblems, footprintTiles, type BuildingKind, type BuildingPlacement } from '../../systems/world/buildings';
 import { Zampano } from '../../entities/zampano';
 import { Camera } from './camera';
-import { compareDepth, occludes, rectsOverlap, type Rect } from '../math/depth';
+import { compareDepth, occludes, overlapWidth, rectsOverlap, type Rect } from '../math/depth';
 import { gridToScreen, gridVecToScreen } from '../math/projection';
 import type { LevelData, Palette } from '../../systems/world/level';
 import { GameMap } from '../../systems/world/map';
@@ -340,8 +340,13 @@ export class World {
       visible.push(e);
       if (e.fadeable) {
         // Nothing fades for a player kept off the stage (a mini-game's board draws him).
-        e.fadeTarget = !this.player.offStage && occludes(e, r, this.player, playerRect) ? OCCLUSION.FADED_ALPHA : 1;
-        if (e instanceof BuildingColumn && e.fadeTarget < 1) e.group.hides = true;
+        const hides = !this.player.offStage && occludes(e, r, this.player, playerRect);
+        if (e instanceof BuildingColumn) {
+          // A column never fades alone (no clear stripe through a building): its building fades
+          // whole when a column covers a good part of him, not a sliver at his edge.
+          e.fadeTarget = 1;
+          if (hides && overlapWidth(r, playerRect) >= OCCLUSION.BUILDING_MIN_COVER) e.group.hides = true;
+        } else e.fadeTarget = hides ? OCCLUSION.FADED_ALPHA : 1;
       }
     }
     for (const e of visible) {

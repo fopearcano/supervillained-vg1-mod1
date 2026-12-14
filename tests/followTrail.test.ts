@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { STORY } from '../src/config';
+import { PLAYER, STORY } from '../src/config';
 import { STORY_MAPS } from '../src/content/maps/storyMaps';
 import { Actor, type Point } from '../src/entities/actor';
 import type { Entity } from '../src/entities/entity';
@@ -20,7 +20,8 @@ vi.mock('pixi.js', () => {
 vi.mock('../src/core/assets', () => ({ textures: { get: (name: string) => name } }));
 
 const def = STORY_MAPS.city;
-const map = new GameMap(parseAsciiMap(def.rows, { base: def.base, requireExit: false }));
+const level = parseAsciiMap(def.rows, { base: def.base, requireExit: false });
+const map = new GameMap(level);
 
 /**
  * Zampanò walks `path` at `speed` (tiles/s), then stands; the follower (7.5's woman: distance 1,
@@ -88,4 +89,44 @@ describe('a follower that walks his trail (follow with trail, STORY.TRAIL)', () 
     expect(follow(from, long, true, 12)).toBeLessThan(1.6);
   });
 
+  it('leads the woman home whatever way he takes to the gate (7.5: never sent back along the trail)', () => {
+    // He slides along walls as the player does (PLAYER.RADIUS); she has a wider body. Each route
+    // used to pin her where no newer point of his trail was reachable straight for her.
+    const three = { x: level.markers['3']!.i + 0.5, y: level.markers['3']!.j + 0.5 };
+    const from = { x: three.x - 0.4, y: three.y + 0.8 };
+    const gate = { x: 44.2, y: 49.45 };
+    const routes: Record<string, Point[]> = {
+      'straight at the gate from the street head': [three, { x: 47.5, y: 42.5 }, gate],
+      'hugging the street\'s west wall': [three, { x: 49.0, y: 43.3 }, { x: 45.26, y: 44.3 }, { x: 45.26, y: 49.4 }, { x: 44.6, y: 49.5 }],
+    };
+    for (const [name, path] of Object.entries(routes))
+      for (const speed of [4.4, 7.5]) {
+        const player = { gx: path[0]!.x, gy: path[0]!.y } as Entity;
+        const a = new Actor('woman', 'householdWoman', from.x, from.y);
+        a.setBehavior({ kind: 'follow', target: player, distance: 1, speed: 3, side: 0.5, trail: true });
+        const dt = 1 / 60;
+        let leg = 1;
+        let stood = 0;
+        while (stood < 12 && Math.hypot(a.gx - player.gx, a.gy - player.gy) >= STORY.LEAD_HOME.WITH || path[leg]) {
+          const to = path[leg];
+          if (to) {
+            const dx = to.x - player.gx;
+            const dy = to.y - player.gy;
+            const d = Math.hypot(dx, dy);
+            const s = speed * dt;
+            if (d <= s) {
+              player.gx = to.x;
+              player.gy = to.y;
+              leg++;
+            } else {
+              const r = map.slideCircle(player.gx, player.gy, (dx / d) * s, (dy / d) * s, PLAYER.RADIUS);
+              player.gx = r.x;
+              player.gy = r.y;
+            }
+          } else stood += dt;
+          a.step(dt, map, player);
+        }
+        expect(Math.hypot(a.gx - player.gx, a.gy - player.gy), `${name} at ${speed}`).toBeLessThan(STORY.LEAD_HOME.WITH);
+      }
+  });
 });

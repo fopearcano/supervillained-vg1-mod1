@@ -44,6 +44,8 @@ const womanAway = (ctx: StoryScene): number => {
   const w = ctx.actor('woman');
   return Math.hypot(w.gx - ctx.player.gx, w.gy - ctx.player.gy);
 };
+/** 7.5: where she comes out of the smoke beside him at the gate (the street side, '9' looks west). */
+const WOMAN_BESIDE: readonly Point[] = [{ x: 1.1, y: 0 }, { x: 1, y: -0.8 }, { x: 1, y: 0.8 }, { x: 0.2, y: -1.1 }, { x: 0.2, y: 1.1 }];
 /**
  * 7.5: where the Doge stands to speak, from wherever the last chest left Zampanò: up the screen a
  * little to his left (where he has always stood), else up a little to his right, to his left, to
@@ -724,7 +726,17 @@ export const CH7: ChapterDef = {
           // follow; far behind, the pointer shows her, and he is told once (STORY.LEAD_HOME).
           doneWhen: (ctx) => womanAway(ctx) < STORY.LEAD_HOME.WITH,
           pointer: (ctx) => (womanAway(ctx) > STORY.LEAD_HOME.BEHIND ? { at: { x: ctx.actor('woman').gx, y: ctx.actor('woman').gy }, label: 'SHE IS BEHIND' } : null),
-          onUpdate: (ctx, w) => {
+          onUpdate: (ctx, w, dt) => {
+            // Never a walk that cannot end: waiting at the gate, should she not come (held in the
+            // smoke by a corner), she comes out of it beside him.
+            const gate = ctx.marker(DOORWAY);
+            const waiting = Math.hypot(gate.x - ctx.player.gx, gate.y - ctx.player.gy) < STORY.GOAL_RADIUS && womanAway(ctx) >= STORY.LEAD_HOME.WITH;
+            w.data.waited = waiting ? ((w.data.waited as number | undefined) ?? 0) + dt : 0;
+            if ((w.data.waited as number) >= STORY.LEAD_HOME.WAIT) {
+              const at = inSightNear(ctx, { x: ctx.player.gx, y: ctx.player.gy }, WOMAN_BESIDE);
+              ctx.actor('woman').setPosition(at.x, at.y);
+              w.data.waited = 0;
+            }
             if (w.data.leadHint || womanAway(ctx) <= STORY.LEAD_HOME.BEHIND) return;
             w.data.leadHint = true;
             ctx.notice('SHE CANNOT KEEP UP IN THE SMOKE. SLOW DOWN', C.orange);
@@ -978,7 +990,7 @@ export const CH7: ChapterDef = {
         const race = new SackRace(ASHES_SACKS);
         return [
           // Aleaume still in the mail of the breach (7.7): he claims a knight's share at the pile.
-          stage('city', [{ name: 'conf', who: 'confusioneKnight', at: LAMP_STREET.conf, face: 'N' }], { at: LAMP_STREET.start }),
+          stage('city', [{ name: 'conf', who: 'confusioneKnight', at: LAMP_STREET.conf, face: 'SW' }], { at: LAMP_STREET.start }),
           // The bronze Hercules has been thrown down in the night: an empty pedestal in the Hippodrome.
           call((ctx) => ctx.world!.replaceBuilding('hercules', 'pedestal')),
           walk({

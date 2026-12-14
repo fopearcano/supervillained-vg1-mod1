@@ -452,6 +452,12 @@ export class Actor extends Entity {
     }
     this.trailLook -= dt;
     const reached = this.trailVia && Math.hypot(this.trailVia.x - this.gx, this.trailVia.y - this.gy) < 0.2;
+    if (reached) {
+      // Behind it now: the point it reached and the older ones (never sent back to them, as it
+      // would be where no newer point is reachable straight for its body).
+      const at = this.trail.indexOf(this.trailVia!);
+      if (at >= 0) this.trail.splice(0, at + 1);
+    }
     if (this.trailLook > 0 && !reached) return this.trailVia;
     this.trailLook = T.LOOK;
     this.trailVia = null;

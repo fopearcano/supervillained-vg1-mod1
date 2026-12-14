@@ -711,7 +711,8 @@ spots.update({
         'player': [50.8, 51.3], 'stand': [48.0, 50.6],
     },
     # 7.9: the morning after at the same crossroads, the lamp in the street outside the gate.
-    'lamp': {'start': [49.5, 50.5], 'conf': [50.5, 51.4], 'lamp': [46.5, 49.5]},
+    # Aleaume up the street beside the lamp, in the open (behind the lane's houses he would be hidden).
+    'lamp': {'start': [49.5, 50.5], 'conf': [47.3, 48.4], 'lamp': [46.5, 49.5]},
 })
 
 # ================================================================ the ground: a structure you can see

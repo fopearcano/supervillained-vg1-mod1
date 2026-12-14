@@ -328,9 +328,10 @@ export const STORY = {
   /**
    * 7.5: leading the woman home through the smoke. The walk ends only with her WITH tiles of him at
    * the gate; farther than BEHIND, the goal pointer shows her instead and he is told, once, to slow
-   * down (he runs faster than she can follow).
+   * down (he runs faster than she can follow). Should she not come while he waits WAIT seconds at
+   * the gate (something holds her in the smoke), she comes out of it beside him: the walk always ends.
    */
-  LEAD_HOME: { WITH: 2.2, BEHIND: 6 },
+  LEAD_HOME: { WITH: 2.2, BEHIND: 6, WAIT: 6 },
   /**
    * Acting in a lull (2.3 the preacher, 3.3 the square, 7.8 the oath): a voice talks, then
    * pauses. Seconds of talk and of quiet (random in [min, max]); range of the action in tiles.

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { compareDepth, rectsOverlap, type Rect } from '../src/core/math/depth';
+import { compareDepth, overlapWidth, rectsOverlap, type Rect } from '../src/core/math/depth';
+import { OCCLUSION, PLAYER } from '../src/config';
 import { gridToScreen } from '../src/core/math/projection';
 import { BUILDINGS, buildingFrame, buildingPieces, buildingProblems, footprintTiles, type BuildingDef } from '../src/systems/world/buildings';
 
@@ -76,6 +77,32 @@ describe('buildings bigger than a tile', () => {
       expect(spots, `${a}x${b}`).toBeGreaterThan(100);
       expect(wrong, `${a}x${b}: ${wrong} of ${spots} spots wrong`).toBe(0);
           }
+  });
+
+  it('does not fade a building he walks along, pressed against its faces (OCCLUSION.BUILDING_MIN_COVER)', () => {
+    // World.render: a building fades whole when a column drawn after him covers enough of his width.
+    const fades = (pieces: ReturnType<typeof buildingPieces>, f: { anchorX: number; anchorY: number; h: number }, front: { x: number; y: number }, gx: number, gy: number) => {
+      const s = gridToScreen(gx, gy);
+      const dogRect = { x: s.x + DOG.x, y: s.y + DOG.y, w: DOG.w, h: DOG.h };
+      const dog = { gx, gy, depthBias: 0, id: 1 };
+      return pieces.some((p) => {
+        const rect = { x: front.x - f.anchorX + p.x0, y: front.y - f.anchorY, w: p.x1 - p.x0, h: f.h };
+        return compareDepth({ gx: p.gx, gy: p.gy, depthBias: 0, id: 2 }, dog) > 0 && overlapWidth(rect, dogRect) >= OCCLUSION.BUILDING_MIN_COVER;
+      });
+    };
+    for (const [a, b] of [[6, 6], [3, 2], [2, 3], [7, 3], [2, 2]] as const) {
+      const def: BuildingDef = { a, b, height: 120 };
+      const f = buildingFrame(def, 200);
+      const pieces = buildingPieces(20, 20, def, f.w, f.h);
+      const front = gridToScreen(20 + a, 20 + b);
+      const r = PLAYER.RADIUS + 1e-4;
+      // Along the lit (+j) face and the shaded (+i) face, as close as his body lets him.
+      for (let t = -r; t <= a + r; t += 0.01) expect(fades(pieces, f, front, 20 + t, 20 + b + r), `${a}x${b} +j at ${t.toFixed(2)}`).toBe(false);
+      for (let t = -r; t <= b + r; t += 0.01) expect(fades(pieces, f, front, 20 + a + r, 20 + t), `${a}x${b} +i at ${t.toFixed(2)}`).toBe(false);
+      // Behind it, he is hidden: it fades.
+      expect(fades(pieces, f, front, 20 + a / 2, 20 - r), `${a}x${b} behind`).toBe(true);
+      expect(fades(pieces, f, front, 20 - r, 20 + b / 2), `${a}x${b} behind, the other side`).toBe(true);
+    }
   });
 
   it('finds buildings off their walls, outside the map, unknown or overlapping', () => {

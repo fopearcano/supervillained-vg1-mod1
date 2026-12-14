@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { compareDepth, occludes, sortByDepth, type Sortable } from '../src/core/math/depth';
+import { compareDepth, occludes, overlapWidth, sortByDepth, type Sortable } from '../src/core/math/depth';
 
 const obj = (id: number, gx: number, gy: number, depthBias = 0): Sortable => ({ id, gx, gy, depthBias });
 
@@ -31,5 +31,12 @@ describe('depth sorting', () => {
     expect(occludes(tree, { ...treeRect, x: 200 }, dog, dogRect)).toBe(false);
     const behindTree = obj(3, 2, 2);
     expect(occludes(behindTree, treeRect, dog, dogRect)).toBe(false);
+  });
+
+  it('measures how much of one rectangle\'s width another covers', () => {
+    const dog = { x: 0, y: 0, w: 30, h: 35 };
+    expect(overlapWidth({ x: 28, y: -100, w: 16, h: 200 }, dog)).toBe(2);
+    expect(overlapWidth({ x: 8, y: -100, w: 16, h: 200 }, dog)).toBe(16);
+    expect(overlapWidth({ x: 40, y: 0, w: 16, h: 200 }, dog)).toBe(0);
   });
 });

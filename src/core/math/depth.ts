@@ -43,6 +43,11 @@ export function rectsOverlap(a: Rect, b: Rect): boolean {
   return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 }
 
+/** How many screen px of `b`'s width `a` overlaps (0 when they do not overlap side by side). */
+export function overlapWidth(a: Rect, b: Rect): number {
+  return Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x));
+}
+
 /**
  * True when `front` (a tall object) should be faded because it hides `subject`:
  * it is drawn after the subject and their screen rectangles overlap.

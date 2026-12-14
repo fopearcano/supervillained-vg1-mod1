@@ -4578,7 +4578,10 @@ that entry for the `city` stage of 7.1, 7.4, 7.5, 7.8 and 7.9; the other stages 
   `BUILDING_BACKOFF`, 0.75 of gx + gy, never past the column's middle; sort points on whole screen
   px), so the dog walking round a building of any shape is drawn in front of it or behind it rightly
   (`tests/buildings.test.ts` sweeps the shapes 1x1 to 7x3 and finds no clear case drawn wrong). A
-  building fades whole when any of its columns hides him (no clear stripe through it). The drawings
+  building fades whole when a column drawn after him covers at least `OCCLUSION.BUILDING_MIN_COVER`
+  (8) px of his box's width; a column never fades alone (no clear stripe through it), and a sliver
+  of one at his edge, as he walks pressed along a face, fades nothing (it made the whole building
+  pulse). The drawings
   come from the art bank's city atlas (`ch07_constantinople-buildings.png`, the zone's `buildings`
   supplement in both manifests: not a zone frame, so the 104-frame contract of the zone atlases is
   untouched) or, where a bank has none, a placeholder box; they are packed on their own page
@@ -4647,19 +4650,24 @@ that entry for the `city` stage of 7.1, 7.4, 7.5, 7.8 and 7.9; the other stages 
   the August 1203 fire, which began there; 7.8 looks at the Great Church ('0') and the Hippodrome
   ('7'), then plays the oath at the crossroads outside Niketas's gate (everyone within 5 of the
   player's gx - gy, so the narrowest screen shows them all; `CITY_SPOTS.oath`); 7.9 starts at the
-  same crossroads the morning after, the lamp in the street, and the Hercules is an empty pedestal.
+  same crossroads the morning after, the lamp in the street, Aleaume up the street beside it (in the
+  open: behind the lane's tall houses he was hidden; `tests/clearNear.test.ts` measures the
+  drawings' pixels over him), and the Hercules is an empty pedestal.
   This answers the two lines the old stage could not show (docs/BACKLOG.md): the empty pedestal,
   and the palace by the sea.
 - **Followers on a big map** (`Actor` `follow` with `trail`, `STORY.TRAIL`): 7.4's Watson and 7.5's
   woman walk the player's own trail (a point every 0.5 tiles, the last 96) where the way straight to
   him is not clear, so they come round corners and through the courtyard gate after him instead of
   pressing against a wall (`tests/followTrail.test.ts`); where the way is clear, or none of the trail
-  is reachable straight, they follow as any follower. Followers elsewhere are unchanged.
+  is reachable straight, they follow as any follower. A point reached is dropped with everything
+  laid before it, so a follower whose body is wider than his (the woman's) is never sent back along
+  the trail where his newer points hug a wall too closely for her. Followers elsewhere are unchanged.
 - **Leading the woman home** (7.5, `STORY.LEAD_HOME`): the walk to the gate is done when she is
   with him there (within 2.2 tiles), not when he alone reaches it; when she falls more than 6
   tiles behind, the goal pointer shows her (SHE IS BEHIND) and he is told once that she cannot
   keep up in the smoke. On the long Mese a running dog would otherwise arrive alone and the scene
-  go on without her.
+  go on without her. Never a walk that cannot end: should she not come while he waits
+  `STORY.LEAD_HOME.WAIT` (6) seconds at the gate, she comes out of the smoke beside him.
 - **The floor design** (`floorDesigns["7:city"]`, both banks, made again from the plan): cobble for
   the streets, herringbone (the zone's hatch) down the middle of the Mese and the processional way
   with flagstone porticoes either side, marble for the palace's forecourt, the Augustaion and the
