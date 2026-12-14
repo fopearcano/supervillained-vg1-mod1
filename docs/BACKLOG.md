@@ -292,8 +292,8 @@ out of the map on purpose (7.5's woman finds it gone).
 6. **Floors and terrain cells come back one PNG a cell**: a band strip may now be delivered whole,
    but a floor or terrain sheet may not (a sheet's cells cannot be found reliably in a drawing laid
    out freely). The sheets print each cell's whole key, and the short names are accepted.
-7. **The main JS chunk** is 1,204.22 kB (1,202.29 kB before level 3's labels where they show,
-   1,200.73 kB before level 3's fixes), just over `chunkSizeWarningLimit` 1200
+7. **The main JS chunk** is 1,204.60 kB (1,204.22 kB before the apse's label on its lowest rows,
+   1,202.29 kB before level 3's labels where they show, 1,200.73 kB before level 3's fixes), just over `chunkSizeWarningLimit` 1200
    (`vite.config.ts:94`), so `npm run build` warns: raise the limit or split the bundle.
 8. **Left as they are in level 3's playtests, the owner's call**: the fares errand (3.2) knocks
    the autopilot down once; at skill 0.4 level 3 plays exactly like the default (3.4's follow
@@ -312,12 +312,24 @@ out of the map on purpose (7.5's woman finds it gone).
     (`scripts/venice/osm/README.md`, `lido_trace.py`, docs/VENICE.md, `venicePlan.ts`'s header);
     the shipped game shows none. Whether it should, as a line in the GLOSSARY or on a credits
     page, is for the owner to decide; none is added until then.
-11. **Level 3's labels a block in front still hides** (`tests/venicePlan.test.ts`, "their
-    buildings' labels"): the canonica's (`sanMarcoCanonica`) is hidden whole, walled in by the
-    Basilica and the palace with only a strip of roof showing; 6 of the 36 HOUSE labels are partly
-    hidden (two houses behind San Zaccaria and the Arsenale's gate at about half, four at about
-    90 %). Every other label reads whole where it stands, or is hidden whole. They go when the
-    drawings arrive.
+11. **Level 3's labels no view reads whole** (`tests/venicePlan.test.ts`, "their buildings'
+    labels": a label's pixel counts where its own block is drawn last and where the camera can bring
+    it below the HUD, `World.walkableBounds(4)` grown by `CAMERA.BOUNDS_MARGIN`, less
+    `STORY.GOAL_POINTER.VISIBLE_TOP` along the top and `VISIBLE_BOTTOM` along the bottom). 45 of the
+    56 named labels read whole; the other 11 are hidden whole, none in part:
+    - behind blocks: the canonica's (`sanMarcoCanonica`, walled in by the Basilica and the palace,
+      a strip of roof showing) and one of the two galleys moored side by side at the Molo;
+    - at the top of what the camera reaches, where only the HUD's band shows them: the Arsenale's
+      shed, wholly (not partly, as this item said before), and its gate (ARSENALE GATE under the
+      band; its walls' lowest rows, tried, are behind San Giovanni in Bragora but for a sliver of
+      the left wall too narrow for a word); Saint Mark's walls along `stMarks`'s top and left edges
+      (3 `smWallE`, 4 `smWallN`).
+    Of the 36 HOUSE labels, 18 lie where no view shows them whole below the HUD: 12 at the top of
+    `venice` (Castello and the Arsenale's quarter) and 6 past its left edge by the Piazza's west
+    end (two of them in part, whole as far as they show). Of the other 18, 15 read whole and 3 are
+    partly hidden (one behind San Zaccaria at about half, two at about 90 %). No placement on the
+    block fixes these: the camera's reach (or the plan moving those blocks in from the stages'
+    edges) would, the owner's call; they go when the drawings arrive.
 
 ## 7. The art to come, the next maps and the park (after the level 3 pilot)
 

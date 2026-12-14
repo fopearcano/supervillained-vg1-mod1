@@ -270,7 +270,7 @@ a darker right face, a dark outline), landmarks warm, houses cool and level 3's 
 tint of their own (its camp's three banners each in its pennant's red, blue or green), the kind's
 name written on its front in the pixel font (as much as fits; level 3's in whole words: SAN MARCO
 BELL TOWER, HOUSE, FLAG stacked down a banner's face, none on the low houses and the church's cut
-pieces; where a block in front would hide it, on the face or the roof that shows, `VENICE_LABEL_AT`). It is temporary: the drawings come from ChatGPT through the art brief and
+pieces; where a block in front would hide it, on the face or the roof that shows, and where the HUD's band would cover it at a stage's top, on its walls' lowest rows, `VENICE_LABEL_AT`). It is temporary: the drawings come from ChatGPT through the art brief and
 the importer. The code-drawn atlas that stood here (`ch07_constantinople-buildings.png` in both
 banks, from `scripts/city_art.py`) was removed on 2026-12-14; its drawings' heights are kept in the
 catalogue, so the blocks stand as tall as they did. A delivery goes in each bank as an atlas named

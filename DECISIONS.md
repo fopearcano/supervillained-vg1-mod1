@@ -5147,8 +5147,9 @@ block (below) found more.
   label whole or hidden whole, every named kind whole at least once (but the canonica), and HOUSE
   whole on 80 % of the houses or more. In the game, Zampano was put before each landmark and named
   building of `venice`, `lido` and `stMarks` (3.1, 3.2, 3.3; 3.4 plays on the same `lido` and
-  `stMarks`) and the screen looked at (the Arsenale's shed, in the stage's corner, stays partly
-  beyond the camera's reach wherever he stands).
+  `stMarks`) and the screen looked at (the Arsenale's shed, in the stage's corner, stays beyond
+  what the camera shows below the HUD wherever he stands: wholly, not partly as first written here;
+  this test did not count where the camera stops until the next section).
   Before: the Basilica's SAN MARCO was hidden by its campanile, standing on its front corner; San
   Nicolo's by its own bell tower; the Arsenale's shed, the Procuratie, San Geminiano, the Ospizio,
   San Giovanni in Bragora, a tent and many houses partly hidden.
@@ -5199,3 +5200,67 @@ put back. `npm run tiled:export`: 34 maps, the old `lidoCamp` and `lidoLanding` 
 `-globe`, by the green banner's block alone (same draws; the playtests, saves and the other 48
 captures identical, the city's among them); recorded again (docs/baselines/README.md, its last note).
 After the record, `npm run lock -- check` holds: identical to the baselines.
+
+## Level 3 after its second verifier: footprints where they are one, labels where they can be read (2026-12-14)
+
+The verifier of the section above found five problems. Each was checked against the code first:
+all five were real (the third and the fourth with more to them than reported, below).
+
+- **A drawing on another footprint came in** (major): `smWallE` (4 x 2) drawn on a 3 x 3 diamond with
+  a shadow on white was imported, fitted by its width with 4.7 % cut: with its corners not found,
+  the by-width fit had nothing to judge but the cut. Fitted by its width now, its front corner (its
+  lowest point) must land within `FOOTPRINT_OFF` (4 px at 1:1) of the anchor, or it is held ("its
+  front corner ... lands N px off the anchor"). Posts and poles, which make no corners, still come in
+  so (a 3 x 2 booth on four posts in the self-test; a 2 x 3 shed whose front post lands 16 px off is
+  held).
+- **A diamond drawn off 2:1** (an image model's habit: the 30 degree isometric, a rise of 0.577) had
+  its corners looked for on the 0.5 line and missed, so a right drawing was called too tall or on
+  another footprint. The lower edges are now followed at their own slope and measured
+  (`edge_slope`, a least-squares line over the outer 80 % of each edge); an edge of two tiles or more
+  rising more than `SLOPE_OFF` (0.06) off 0.5, or a side corner more than 4 px off 2:1 at 1:1, is
+  held for its angle, a reason of its own ("Draw the diamond at 2:1"), with no height or footprint
+  read from it. These checks now come before "too tall", and a drawing both on another footprint
+  and too tall gets both reasons ("It is also too tall").
+- **A shadow or a ground plate** under a building had its corners taken for the walls': a wall must
+  now rise from each side corner (half the walls' height, `WALL_RISE`, within `CORNER_IN` 3 px, and
+  at least `WALL_RISE_MIN` 3 px); where none does, the drawing is held as "drawn on a ground plate or
+  with a shadow under it", and two long lower edges rising differently are named the same way. The
+  exact path (a canvas exactly k times the frame) reads its corners too, and a canvas exactly k
+  times a frame whose diamond is not the frame's width there (a 128 x 128 gate drawn 800 px wide on
+  a 1024 square) is fitted by its corners instead of scaled by k. The thresholds are named
+  constants at the top of `scripts/art/import_brief.py`, each with why; the brief's README says
+  what is held and why. `--self-test` adds the verifier's cases (the wall on a 3 x 3 with a shadow,
+  the Procuratia on a plate, a 2 x 2 house at 0.577, a 4 x 2 wall both on another footprint and too
+  tall, the booth's posts, the shed's posts, the gate on its 1024 square). On the verifier's five
+  deliveries: every drawing on another footprint, off 2:1 or on a shadow or a plate (`smWallE`, San
+  Zaccaria, the apse, San Geminiano, San Nicolo among them) is held with its own reason; the right
+  ones come in, with a warning where an edge rises 0.53 to 0.55 or a corner is 1 to 4 px off.
+- **Labels where they can be read.** The labels test counted a label as shown wherever its own
+  block was drawn last, but the camera stops at `World.walkableBounds(4)` grown by
+  `CAMERA.BOUNDS_MARGIN`, and the HUD's band covers the view's top 70 px upright
+  (`STORY.GOAL_POINTER.VISIBLE_TOP`; its bottom 20 px, `VISIBLE_BOTTOM`). The section above put the
+  Arsenale's shed's SHED on its roof, wholly in that band (not partly beyond the camera's reach, as it
+  said), and half of `venice`'s houses stand where no view shows their roofs below it. The test
+  (`readable` in `tests/venicePlan.test.ts`) now counts a label's pixel only inside that region:
+  every named label whole or hidden whole (45 of the 56 whole), every named kind whole somewhere but
+  the canonica and the Arsenale's gate and shed (none of whose labels any view shows), and HOUSE
+  whole on 80 % or more of the houses whose label lies inside it (15 of 18).
+- **The Arsenale's gate** (ARSENALE GATE under the HUD's meters, at the top of `venice`): its walls'
+  lowest rows were tried (`LabelPlace.low`, `lowLines`: a label laid from the lowest wall rows that
+  hold its words), but San Giovanni in Bragora stands in front of all of them but a sliver of the
+  left wall, too narrow for a word. No placement on the block reads, so the gate keeps its label
+  and is listed (docs/BACKLOG.md, 6.11) with the shed, the canonica, a rafted galley, Saint Mark's
+  walls along `stMarks`'s top and left edges and the houses beyond the camera's reach: what would fix
+  them is the camera's reach or the plan, the owner's call, or their drawings. Saint Mark's apse,
+  whose APSE lay in the band at the top of `stMarks`, reads whole on its lowest rows now. The city's
+  labels are untouched (level 3's zone only). Two placed captures show both: `ch03-stMarks-apse` and
+  `ch03-venice-arsenale` (`npm run screens:environments`, both banks).
+
+**Checked, nothing edited meanwhile**: `python3 -I scripts/art/import_brief.py --self-test`: all
+passed (the importer's commit, `baa2df7`); the committed delivery folder's `--dry-run`: IMPORT.md
+unchanged. On the labels' code: `npm run build` (the main chunk 1,204.60 kB: docs/BACKLOG.md, 6.7);
+`npm test`, 110 files, 1,770 tests; `npm run smoke -- 3.1 3.2 3.3 3.4 kit`: all ok. `npm run
+screens:environments` and `npm run screens -- world`: the two new placed captures kept (both
+banks); every other change was the water's or the characters' animation caught at another frame
+(the city's blocks among the unchanged) and was put back. `npm run lock -- check`, alone: the locks
+hold, identical to the baselines (no capture shows the apse), so nothing was recorded.
