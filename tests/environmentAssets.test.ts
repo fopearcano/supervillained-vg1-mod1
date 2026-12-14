@@ -2,6 +2,8 @@ import { readFileSync, statSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { STORY_MAPS, THEMES } from '../src/content/maps/storyMaps';
 import { parseAsciiMap } from '../src/systems/world/level';
+import { terrainArtworkFrames } from '../src/core/assets/terrainArt';
+import { decodePng, type Pixels } from './pngPixels';
 
 interface FrameDef {
   x: number;
@@ -18,6 +20,10 @@ interface EnvironmentManifest {
   zones: Record<string, {
     image: string;
     frames: Record<string, FrameDef>;
+    terrain?: string;
+    buildings?: { image: string; frames: Record<string, FrameDef> };
+    /** The frames (terrain cells included) delivered by the art brief, one drawing in both banks. */
+    delivered?: string[];
     palette?: Record<string, string | string[]>;
     artDirection?: { version: number; dominant: string; strategy: string };
   }>;
@@ -29,7 +35,16 @@ interface EnvironmentManifest {
 interface VibrancyReport {
   geometryInvariant: boolean;
   alphaInvariant: boolean;
-  zones: Record<string, { changedOpaquePixels: number; opaquePixels: number; alphaSha256: string }>;
+  zones: Record<string, {
+    changedOpaquePixels: number;
+    opaquePixels: number;
+    alphaSha256: string;
+    /** A zone with art delivered by the brief (scripts/art/import_brief.py): its delivered frames are not recoloured. */
+    delivered?: boolean;
+    deliveredFrames?: string[];
+    undeliveredOpaquePixels?: number;
+    undeliveredChangedPixels?: number;
+  }>;
 }
 
 /** The two banks OPTIONS > ART chooses between (src/assets/environment.ts, BANK_DIRS). */
@@ -47,6 +62,13 @@ function load(dir: string): { url: URL; manifest: EnvironmentManifest } {
 function pngSize(url: URL): [number, number] {
   const bytes = readFileSync(url);
   return [bytes.readUInt32BE(16), bytes.readUInt32BE(20)];
+}
+
+/** A rectangle's pixels, row by row. */
+function cut(image: Pixels, f: { x: number; y: number; w: number; h: number }): Buffer {
+  const rows: Buffer[] = [];
+  for (let y = f.y; y < f.y + f.h; y++) rows.push(image.rgba.subarray((y * image.w + f.x) * 4, (y * image.w + f.x + f.w) * 4));
+  return Buffer.concat(rows);
 }
 
 function rgb(hex: string): [number, number, number] {
@@ -150,8 +172,44 @@ describe('the vibrant bank (OPTIONS > ART: NEW (TEST)) is the current one recolo
       expect(colorDistance(grass[0]!, path[0]!), `${id}: grass/path`).toBeGreaterThan(35);
 
       const zoneReport = report.zones[id]!;
-      expect(zoneReport.changedOpaquePixels, id).toBeGreaterThan(zoneReport.opaquePixels * 0.45);
+      // A zone with delivered art is one drawing in both banks where it was delivered: only the rest
+      // of its atlas is held to the recolour (every other zone as before, the whole atlas).
+      const delivered = [...(zone.delivered ?? [])].sort();
+      expect(zoneReport.delivered === true, `${id}: the report marks a delivered zone`).toBe(delivered.length > 0);
+      if (delivered.length > 0) {
+        expect(zoneReport.deliveredFrames, id).toEqual(delivered);
+        const rest = zoneReport.undeliveredOpaquePixels!;
+        expect(zoneReport.undeliveredChangedPixels!, id).toBeGreaterThanOrEqual(rest > 0 ? rest * 0.45 : 0);
+      } else {
+        expect(zoneReport.changedOpaquePixels, id).toBeGreaterThan(zoneReport.opaquePixels * 0.45);
+      }
       expect(zoneReport.alphaSha256, id).toMatch(/^[0-9a-f]{64}$/);
+    }
+  });
+
+  it('keeps delivered art identical in both banks: frames, terrain cells, buildings', () => {
+    for (const [id, zone] of Object.entries(current.manifest.zones)) {
+      const other = vibrant.manifest.zones[id]!;
+      expect(other.delivered ?? [], id).toEqual(zone.delivered ?? []);
+      expect(other.buildings, id).toEqual(zone.buildings);
+      if (zone.buildings) {
+        const a = readFileSync(new URL(zone.buildings.image, current.url));
+        expect(readFileSync(new URL(zone.buildings.image, vibrant.url)).equals(a), `${id}: buildings`).toBe(true);
+      }
+      const names = zone.delivered ?? [];
+      expect(new Set(names).size, id).toBe(names.length);
+      if (names.length === 0) continue;
+      const atlas = [decodePng(`environment-ink/${zone.image}`), decodePng(`environment-ink-vibrant/${zone.image}`)] as const;
+      const terrain = zone.terrain
+        ? [decodePng(`environment-ink/${zone.terrain}`), decodePng(`environment-ink-vibrant/${other.terrain!}`)] as const
+        : undefined;
+      for (const name of names) {
+        const frame = zone.frames[name];
+        const cell = terrainArtworkFrames[name];
+        expect(frame ?? cell, `${id}: delivered '${name}' is a frame or a terrain cell`).toBeDefined();
+        if (frame) expect(cut(atlas[1], frame).equals(cut(atlas[0], frame)), `${id}: ${name}`).toBe(true);
+        else if (terrain) expect(cut(terrain[1], cell!).equals(cut(terrain[0], cell!)), `${id}: ${name}`).toBe(true);
+      }
     }
   });
 });

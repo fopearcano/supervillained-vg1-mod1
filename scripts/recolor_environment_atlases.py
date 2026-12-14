@@ -9,11 +9,19 @@ The operation is deterministic and geometry-safe:
 - manifest frame names, rectangles, anchors and floor-design references are unchanged;
 - every alpha byte is unchanged;
 - recoloring is performed independently inside each declared, non-overlapping frame;
+- a frame the zone lists as `delivered` (a drawing from the art brief, imported identically into
+  both banks by scripts/art/import_brief.py) is copied as it is, never recoloured;
 - the source directory is never modified.
 
 In this repository the source is the current bank (public/environment-ink/, Color Ink v1) and
 the output the vibrant bank (public/environment-ink-vibrant/) that OPTIONS > ART: NEW (TEST)
 shows; run from the repository root: python3 scripts/recolor_environment_atlases.py
+
+The report (docs/art-direction/vibrant-palette-report.json) marks a zone with delivered art
+`delivered: true`, with its delivered frames and the share recoloured among the others
+(tests/environmentAssets.test.ts checks that share instead of the whole atlas's for it).
+`--report-only` recomputes the selected zones' entries from the two banks as they are (no
+recolouring), keeping the others' entries.
 """
 
 from __future__ import annotations
@@ -279,14 +287,88 @@ def update_manifest_palette(zone: dict, direction: Direction) -> None:
     }
 
 
+def delivered_frames(zone: dict) -> list[str]:
+    """The zone's delivered drawings (frame names, its terrain atlas's included), as the manifest lists them."""
+    return sorted(set(zone.get("delivered", [])))
+
+
+def delivered_mask(size: tuple[int, int], zone: dict) -> Image.Image | None:
+    """A mask (255) of the zone atlas's delivered frames, or None when it has none."""
+    names = [name for name in delivered_frames(zone) if name in zone["frames"]]
+    if not names:
+        return None
+    mask = Image.new("L", size, 0)
+    for name in names:
+        f = zone["frames"][name]
+        mask.paste(255, (f["x"], f["y"], f["x"] + f["w"], f["y"] + f["h"]))
+    return mask
+
+
+def delivered_entry(zone: dict, src: Image.Image, dst: Image.Image) -> dict:
+    """The report's fields for a zone with delivered art: which, and the share recoloured among the rest."""
+    mask = delivered_mask(src.size, zone)
+    flags = pixels(mask) if mask else [0] * (src.size[0] * src.size[1])
+    opaque = changed = 0
+    for a, b, m in zip(pixels(src), pixels(dst), flags):
+        if m or not a[3]:
+            continue
+        opaque += 1
+        if a[:3] != b[:3]:
+            changed += 1
+    return {
+        "delivered": True,
+        "deliveredFrames": delivered_frames(zone),
+        "undeliveredOpaquePixels": opaque,
+        "undeliveredChangedPixels": changed,
+    }
+
+
+def zone_report(source_path: Path, output_path: Path, zone: dict) -> dict:
+    """A zone's report entry from the two banks as they are (the importer's, and --report-only)."""
+    src = Image.open(source_path).convert("RGBA")
+    dst = Image.open(output_path).convert("RGBA")
+    if src.size != dst.size:
+        raise ValueError(f"{source_path.name}: the banks' atlases differ in size")
+    if dst.getchannel("A").tobytes() != src.getchannel("A").tobytes():
+        raise ValueError(f"{source_path.name}: the banks' atlases differ in alpha")
+    groups: dict[str, int] = {}
+    for name in zone["frames"]:
+        group = frame_group(name)
+        groups[group] = groups.get(group, 0) + 1
+    opaque = changed = 0
+    for a, b in zip(pixels(src), pixels(dst)):
+        if a[3]:
+            opaque += 1
+            if a[:3] != b[:3]:
+                changed += 1
+    entry = {
+        "image": output_path.name,
+        "size": list(src.size),
+        "changedOpaquePixels": changed,
+        "opaquePixels": opaque,
+        "uniqueOpaqueColors": len({px[:3] for px in pixels(dst) if px[3]}),
+        "groups": groups,
+        "alphaSha256": hashlib.sha256(src.getchannel("A").tobytes()).hexdigest(),
+    }
+    if delivered_frames(zone):
+        entry.update(delivered_entry(zone, src, dst))
+    return entry
+
+
 def recolor_zone(source_path: Path, output_path: Path, zone: dict, direction: Direction) -> dict:
     src = Image.open(source_path).convert("RGBA")
     dst = src.copy()
     src_px = src.load()
     dst_px = dst.load()
     alpha_before = src.getchannel("A").tobytes()
+    delivered = set(delivered_frames(zone))
 
-    opaque_lumas = [luma(px[:3]) for px in pixels(src) if px[3] > 0]
+    # The ink range of what is recoloured (a delivered drawing's pixels are not).
+    mask = delivered_mask(src.size, zone)
+    if mask:
+        opaque_lumas = [luma(px[:3]) for px, m in zip(pixels(src), pixels(mask)) if px[3] > 0 and not m]
+    else:
+        opaque_lumas = [luma(px[:3]) for px in pixels(src) if px[3] > 0]
     low = quantile(opaque_lumas, 0.035)
     high = quantile(opaque_lumas, 0.985)
     if high <= low:
@@ -300,6 +382,8 @@ def recolor_zone(source_path: Path, output_path: Path, zone: dict, direction: Di
     for name, frame in zone["frames"].items():
         group = frame_group(name)
         groups[group] = groups.get(group, 0) + 1
+        if name in delivered:
+            continue  # one drawing in both banks: copied as it is
         base_ramp = ramp(direction, group)
         is_ground = name.startswith("floorArt_") or name.split("_", 1)[0] in GROUND_PREFIXES
         x0, y0, w, h = (frame[k] for k in ("x", "y", "w", "h"))
@@ -344,7 +428,7 @@ def recolor_zone(source_path: Path, output_path: Path, zone: dict, direction: Di
         raise AssertionError(f"{source_path.name}: saved geometry/alpha mismatch")
 
     colors = {px[:3] for px in pixels(verify) if px[3]}
-    return {
+    entry = {
         "image": output_path.name,
         "size": list(src.size),
         "changedOpaquePixels": changed,
@@ -353,6 +437,9 @@ def recolor_zone(source_path: Path, output_path: Path, zone: dict, direction: Di
         "groups": groups,
         "alphaSha256": hashlib.sha256(alpha_before).hexdigest(),
     }
+    if delivered:
+        entry.update(delivered_entry(zone, src, verify))
+    return entry
 
 
 def shown(path: Path) -> str:
@@ -369,6 +456,7 @@ def main() -> None:
     parser.add_argument("--output-dir", type=Path, default=ROOT / "public" / "environment-ink-vibrant")
     parser.add_argument("--report", type=Path, default=ROOT / "docs" / "art-direction" / "vibrant-palette-report.json")
     parser.add_argument("--zones", nargs="*", help="Optional environment ids for a preview build")
+    parser.add_argument("--report-only", action="store_true", help="Recompute the selected zones' report entries from both banks as they are; recolour nothing")
     args = parser.parse_args()
 
     source_dir = args.source_dir.resolve()
@@ -383,6 +471,20 @@ def main() -> None:
     unknown = selected - set(manifest["zones"])
     if unknown:
         raise SystemExit(f"Unknown zones: {sorted(unknown)}")
+
+    if args.report_only:
+        report = json.loads(args.report.read_text(encoding="utf-8")) if args.report.is_file() else {
+            "version": 2, "source": shown(source_dir), "output": shown(output_dir),
+            "geometryInvariant": True, "alphaInvariant": True, "zones": {},
+        }
+        for zone_id in manifest["zones"]:
+            if zone_id in selected:
+                zone = manifest["zones"][zone_id]
+                report["zones"][zone_id] = zone_report(source_dir / zone["image"], output_dir / zone["image"], zone)
+        args.report.parent.mkdir(parents=True, exist_ok=True)
+        args.report.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8", newline="\n")
+        print(json.dumps({"zones": sorted(selected), "report": str(args.report)}, indent=2))
+        return
 
     results: dict[str, dict] = {}
     for zone_id, zone in manifest["zones"].items():
@@ -401,6 +503,15 @@ def main() -> None:
             direction,
         )
         update_manifest_palette(zone, direction)
+
+    # The delivered supplements (a zone's buildings, the exit landmarks) are one drawing in both banks.
+    if source_dir != output_dir:
+        output_dir.mkdir(parents=True, exist_ok=True)
+        supplements = [zone["buildings"]["image"] for zone in manifest["zones"].values() if "buildings" in zone]
+        if "landmarks" in manifest:
+            supplements.append(manifest["landmarks"]["image"])
+        for image in supplements:
+            (output_dir / image).write_bytes((source_dir / image).read_bytes())
 
     manifest["artDirection"] = {
         "version": 2,
