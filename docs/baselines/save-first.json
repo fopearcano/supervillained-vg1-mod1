@@ -83,13 +83,13 @@
         "THE GALLEYS",
         "THE GREAT SHIPS",
         "THE FLEET LEAVING VENICE",
-        "THE CITY OF ROOFS",
         "THE GREAT WALLS",
         "THE GOLDEN DOMES",
-        "THE BRONZE HERCULES",
+        "THE CITY OF ROOFS",
         "THE CARVED COLUMN",
-        "THE PALACE OF THE LION'S MOUTH",
         "A LAMP IN A COURTYARD",
+        "THE BRONZE HERCULES",
+        "THE PALACE OF THE LION'S MOUTH",
         "THE HIPPODROME",
         "THE GREAT CHURCH",
         "AN EMPTY PEDESTAL"
@@ -172,17 +172,17 @@
       ]
     },
     "belly": {
-      "treats": 735,
-      "poops": 25,
+      "treats": 840,
+      "poops": 29,
       "shooed": 13,
-      "digestion": 72.5
+      "digestion": 40
     },
     "abilities": [
       "sermon",
       "knight"
     ],
     "coins": 7,
-    "playTime": 2101.7666666658174,
+    "playTime": 2194.866666667003,
     "savedAt": 1767268800000,
     "notice": null
   }
