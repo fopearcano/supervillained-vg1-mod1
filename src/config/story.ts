@@ -293,8 +293,18 @@ export const STORY = {
     TUMBLE: { DIST: 2.2, FLIGHT: 0.55, HEIGHT: 22, TURNS: 1, SPIN_STEP: Math.PI / 8, ROLL: 0.7, ROLL_TIME: 0.6, ROCK: 0.3, ROCK_RATE: 22, RADIUS: 0.2 },
     LIFT: { HEIGHT: 18, TIME: 0.45 },
   },
-  /** Characters he follows (1.2, 3.1, 3.4, 5.2, 7.2): they wait while he lags this far behind. */
-  LEAD: { WAIT_DISTANCE: 3.2, SPEED: 2.2, ARRIVE: 1.8 },
+  /**
+   * Characters he follows (1.2, 2.3, 3.1, 3.4, 5.2, 6.3, 7.2): they wait while he lags
+   * WAIT_DISTANCE tiles behind. 3.4's follow past the guard (followLeader's `checkpoints` and
+   * `waitForGuards`, systems/story/follow.ts): a checkpoint every CHECKPOINT_EVERY tiles of the
+   * leader's path, the dog put back BEHIND tiles behind the leader along it; a guard overlooks the
+   * path within his sight range plus SIGHT_MARGIN of his beat; the path is tried every STEP tiles.
+   * After a put-back, and before he crosses a stretch a guard overlooks, the leader waits for the
+   * dog to come within CLOSE; he crosses only if the guard turned his back at most FRESH s before,
+   * or once he has waited MAX_WAIT s, whatever the guard does, and crosses at CROSS_PACE times his
+   * pace (the dog walks 4.4 tiles/s: he keeps up).
+   */
+  LEAD: { WAIT_DISTANCE: 3.2, SPEED: 2.2, ARRIVE: 1.8, CHECKPOINT_EVERY: 6, BEHIND: 2.6, SIGHT_MARGIN: 0.5, STEP: 0.25, CLOSE: 2, FRESH: 0.5, MAX_WAIT: 12, CROSS_PACE: 1.4 },
   /**
    * 3.1: a bell heard while he walks through Venice behind Pierre (CLONG. over him): seconds between
    * strokes, a stroke now and then over the half-minute walk (about ten), not a din.

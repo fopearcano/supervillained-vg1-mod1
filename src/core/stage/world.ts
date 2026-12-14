@@ -124,13 +124,14 @@ export class World {
    * True when something tall drawn after a figure standing at (gx, gy) with this screen `box` (px
    * from its feet) covers STORY.SPOT_HIDDEN of it or more: a house, a gate, a tree, a wall block,
    * one of the men. Those fade for the player only, so whoever else stands there is hidden.
+   * `ignore`: things not to count (people who will have moved on by the time anyone stands there).
    */
-  hidesSpot(gx: number, gy: number, box: Rect): boolean {
+  hidesSpot(gx: number, gy: number, box: Rect, ignore: readonly Entity[] = []): boolean {
     const s = gridToScreen(gx, gy);
     const rect = { x: s.x + box.x, y: s.y + box.y, w: box.w, h: box.h };
     const subject = { gx, gy, depthBias: 0, id: Number.MAX_SAFE_INTEGER };
     return this.entities.some((e) => {
-      if (!e.fadeable || !e.alive || e === this.player) return false;
+      if (!e.fadeable || !e.alive || e === this.player || ignore.includes(e)) return false;
       const r = e.screenRect();
       if (!occludes(e, r, subject, rect)) return false;
       const w = Math.min(r.x + r.w, rect.x + rect.w) - Math.max(r.x, rect.x);

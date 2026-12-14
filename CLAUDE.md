@@ -218,7 +218,8 @@ input helper, is a plain class with none).
   stones faster near the top, `hits` its measure), `tug.ts` (7.1, 7.7), `boat.ts` (4.2: `swamps` its
   measure), `letter.ts` (5.4: the whole letter read honest / mixed / excusing, `letterTone`),
   `rumour.ts` (6.2: slips counted once per piece while the same piece is next); `miniGrade.ts` how a
-  result pays (`miniGrade`, `miniReward`, `retryPick`);
+  result pays (`miniGrade`, `miniReward`, `retryPick`); `follow.ts`: following someone past a guard
+  (3.4: the checkpoints along the leader's path, the gate at the edge of a guard's beat, `gateOpen`);
   `forage.ts`: the story's treats, how many and the stage's seed, where a
   kit piece hides (`kitHideout`), which treat a bully goes for), `campaign/` (`model.ts` the campaign state, version 3; `rules.ts` meters,
   costs, `fadeSentiment`, `graceTier`, the ending; `costumes.ts`; `progression.ts` the saved story
@@ -282,7 +283,9 @@ input helper, is a plain class with none).
   card texts; the period words, `OLD_WORDS`, coloured in the dialogue box).
 - `content/` — the game's data: `campaign/chapters/ch1..ch8.ts` (one file per level: sub-levels
   with `happens`, `source` (chronicle references or ADAPTATION) and a `script()` that returns
-  `Step[]`), `campaign/chapters/helpers.ts` (`followLeader`, `lullWalk`, `placeObject`, `sounder`,
+  `Step[]`), `campaign/chapters/helpers.ts` (`followLeader`: with `checkpoints` a catch puts him and
+  the leader back at the last checkpoint the leader passed, with `waitForGuards` the leader waits for a
+  guard to turn his back before crossing his beat; `lullWalk`, `placeObject`, `sounder`,
   `walkableNear`; `clearNear`: a place worked out from where the player stands, moved off anything
   solid; `inSightNear`: one where a cast member also stands in sight, `World.hidesSpot`), `campaign/chapters/errand.ts` (`errand()`: each level's long walks on a big stage
   of their own, period things scattered by a seed and foes to bark off or fight; `kit`: the piece
@@ -335,7 +338,8 @@ server, which reloads the page on every change and breaks the run.
 - **A walk objective or a mechanic inside a walk**: an option of `walk()` (`story/walk/walkStep.ts`:
   `goal`, `pickups`, `need`, `survive`, `pace`, `fight`, `onAction`, `onUpdate`, `onPerform`,
   `onBlow`, `onKnockedDown`, `doneWhen`, `pointer`, `forage`, `kit`, `onReset`: after a caught
-  walk puts him back, `followLeader` puts its leader back too...). If the
+  walk puts him back, `followLeader` puts its leader back too; `caughtBack`: the caught card's second
+  line...). If the
   autopilot cannot infer it from `goal`/`pickups`, add a `pilot` hint, or the playtest will fail.
   Numbers go in `config/` (`STORY`, config/story.ts), not in the script. Rules that can be pure (meters, costs,
   endings) go in `systems/campaign/rules.ts` with a test.

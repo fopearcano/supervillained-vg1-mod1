@@ -120,6 +120,8 @@ export interface WalkDef {
   /** What happens when a sight cone fills or a hostile touches him. */
   caught?: 'restart' | ((ctx: StoryScene, w: WalkState) => Step[]);
   caughtText?: string;
+  /** The caught card's second line with `caught: 'restart'` (default BACK TO WHERE YOU STARTED; followLeader's checkpoints). */
+  caughtBack?: (ctx: StoryScene, w: WalkState) => string;
   onAction?: (ctx: StoryScene, w: WalkState) => void;
   onUpdate?: (ctx: StoryScene, w: WalkState, dt: number) => void;
   onPickup?: (ctx: StoryScene, p: Pickup, w: WalkState) => void;
@@ -537,8 +539,10 @@ class WalkStep implements Step {
       ctx.shake(3);
       for (const a of ctx.actors.values()) a.alert = 0;
       ctx.metrics.caught++;
-      if (this.def.caught === 'restart') ctx.interrupt([card(text, 'BACK TO WHERE YOU STARTED', { color: C.red, seconds: 1.6 }), call(() => this.reset(ctx))]);
-      else ctx.interrupt(this.def.caught(ctx, this.w));
+      if (this.def.caught === 'restart') {
+        const back = this.def.caughtBack?.(ctx, this.w) ?? 'BACK TO WHERE YOU STARTED';
+        ctx.interrupt([card(text, back, { color: C.red, seconds: 1.6 }), call(() => this.reset(ctx))]);
+      } else ctx.interrupt(this.def.caught(ctx, this.w));
     }
   }
 

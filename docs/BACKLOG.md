@@ -292,17 +292,16 @@ out of the map on purpose (7.5's woman finds it gone).
 6. **Floors and terrain cells come back one PNG a cell**: a band strip may now be delivered whole,
    but a floor or terrain sheet may not (a sheet's cells cannot be found reliably in a drawing laid
    out freely). The sheets print each cell's whole key, and the short names are accepted.
-7. **The main JS chunk** is 1,204.60 kB (1,204.22 kB before the apse's label on its lowest rows,
+7. **The main JS chunk** is 1,209.42 kB (1,204.60 kB before 3.4's follow past the guard, 1,204.22 kB before the apse's label on its lowest rows,
    1,202.29 kB before level 3's labels where they show, 1,200.73 kB before level 3's fixes), just over `chunkSizeWarningLimit` 1200
    (`vite.config.ts:94`), so `npm run build` warns: raise the limit or split the bundle.
-8. **Left as they are in level 3's playtests, the owner's call**: the fares errand (3.2) knocks
-   the autopilot down once; at skill 0.4 level 3 plays exactly like the default (3.4's follow
-   never restarted). At CRUSADER, 3.4's follow is restarted 0 to 4 times by seed (flagged at 3 or
-   more: seeds 1 and 3), since a catch now replays it whole from the market (`followLeader`'s
-   `onReset`; before, the seller
-   waited past the guard and the restart was a straight walk to him). If CRUSADER should flag
-   nothing, the pilot could wait at the guard's beat for his turn (its `danger` already avoids the
-   cone, not his turning into it), or the seller could wait while the guard faces the road.
+8. **Closed 2026-12-14, the owner's call: soften 3.4's follow** (`DECISIONS.md`, "3.4's follow
+   softened"). Every CRUSADER catch was the seller walking the dog into the guard's cone as the
+   guard stopped facing the road; the seller now waits at the edge of the guard's beat for his back
+   and hurries across (`followLeader`'s `waitForGuards`), and a catch puts both back at the last
+   checkpoint the seller passed (`checkpoints`, systems/story/follow.ts). 3.4 at CRUSADER, seeds 1-8,
+   alone and with level 3 whole: no restart. Left as it is: the fares errand (3.2) knocks the
+   autopilot down once.
 9. **The city's block labels keep their codes** (level 7's `labelWords`, cut mid-word on a narrow
    block): only level 3's blocks were given names in whole words, so the city's pixels and its
    locks do not change; its blocks go as its drawings arrive.
