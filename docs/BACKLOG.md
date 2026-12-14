@@ -292,19 +292,32 @@ out of the map on purpose (7.5's woman finds it gone).
 6. **Floors and terrain cells come back one PNG a cell**: a band strip may now be delivered whole,
    but a floor or terrain sheet may not (a sheet's cells cannot be found reliably in a drawing laid
    out freely). The sheets print each cell's whole key, and the short names are accepted.
-7. **The main JS chunk** is 1,202.29 kB (1,200.73 kB before level 3's fixes), just over
-   `chunkSizeWarningLimit` 1200 (`vite.config.ts:94`), so `npm run build` warns: raise the limit or
-   split the bundle.
-8. **Accepted in level 3's playtests**: the fares errand (3.2) knocks the autopilot down once; at
-   skill 0.4 level 3 plays exactly like the default (3.4's follow never restarted). At CRUSADER,
-   3.4's follow is restarted 0 to 4 times by seed (flagged at 3 or more: seeds 1 and 3), since a
-   catch now replays it whole from the market (`followLeader`'s `onReset`; before, the seller
+7. **The main JS chunk** is 1,204.22 kB (1,202.29 kB before level 3's labels where they show,
+   1,200.73 kB before level 3's fixes), just over `chunkSizeWarningLimit` 1200
+   (`vite.config.ts:94`), so `npm run build` warns: raise the limit or split the bundle.
+8. **Left as they are in level 3's playtests, the owner's call**: the fares errand (3.2) knocks
+   the autopilot down once; at skill 0.4 level 3 plays exactly like the default (3.4's follow
+   never restarted). At CRUSADER, 3.4's follow is restarted 0 to 4 times by seed (flagged at 3 or
+   more: seeds 1 and 3), since a catch now replays it whole from the market (`followLeader`'s
+   `onReset`; before, the seller
    waited past the guard and the restart was a straight walk to him). If CRUSADER should flag
    nothing, the pilot could wait at the guard's beat for his turn (its `danger` already avoids the
    cone, not his turning into it), or the seller could wait while the guard faces the road.
 9. **The city's block labels keep their codes** (level 7's `labelWords`, cut mid-word on a narrow
    block): only level 3's blocks were given names in whole words, so the city's pixels and its
    locks do not change; its blocks go as its drawings arrive.
+10. **An in-game credit for OpenStreetMap: the owner's call.** Level 3's plan took one coastline
+    (the Lido's outline, `scripts/venice/osm/lido.json`) and a handful of anchors from OpenStreetMap
+    (DECISIONS.md, D14). The repository carries "Map data © OpenStreetMap contributors (ODbL 1.0)"
+    (`scripts/venice/osm/README.md`, `lido_trace.py`, docs/VENICE.md, `venicePlan.ts`'s header);
+    the shipped game shows none. Whether it should, as a line in the GLOSSARY or on a credits
+    page, is for the owner to decide; none is added until then.
+11. **Level 3's labels a block in front still hides** (`tests/venicePlan.test.ts`, "their
+    buildings' labels"): the canonica's (`sanMarcoCanonica`) is hidden whole, walled in by the
+    Basilica and the palace with only a strip of roof showing; 6 of the 36 HOUSE labels are partly
+    hidden (two houses behind San Zaccaria and the Arsenale's gate at about half, four at about
+    90 %). Every other label reads whole where it stands, or is hidden whole. They go when the
+    drawings arrive.
 
 ## 7. The art to come, the next maps and the park (after the level 3 pilot)
 
@@ -345,7 +358,8 @@ by code (`DECISIONS.md`, the sections of 2026-12-14). Level 3 is done that way; 
    lines clear); the level's scenes smoked and played (its action time at least 150 s); then its
    art brief from `scripts/art/` (section 6.4), and the code-made art of that level (`DECISIONS.md`,
    the art's section of 2026-12-14, "What is still made by code") replaced as it is delivered.
-   Every other stage of `STORY_MAPS` (32, with the errands') is still as it was.
+   Every other stage of `STORY_MAPS` (30 of its 33 keys, the errands' included: all but `venice`,
+   `stMarks` and `lido`) is still as it was.
 4. **The Green Zone's park (1.0), redesigned**: the owner asked for it after the pilot. The park of
    `content/levels/level1.ts` coded the same way (its paths, places and props for walking round,
    exploring and the walk's action; its art from a brief), the walk's rules as they are unless the

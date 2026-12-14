@@ -267,8 +267,10 @@ docs/VENICE.md). No bank draws them yet: each of the 165 kinds of `BUILDINGS`
 3's 72 of `ch03_venice`) shows as a plain labelled block (`src/core/assets/placeholders/buildingArt.ts`):
 its footprint's diamond extruded to the catalogue's height, flat faces (a light top, a mid left face,
 a darker right face, a dark outline), landmarks warm, houses cool and level 3's ships and boats a
-tint of their own, the kind's name written on its front in the pixel font (as much as fits; level
-3's in whole words: SAN MARCO BELL TOWER, HOUSE, none on its banners and the church's cut pieces). It is temporary: the drawings come from ChatGPT through the art brief and
+tint of their own (its camp's three banners each in its pennant's red, blue or green), the kind's
+name written on its front in the pixel font (as much as fits; level 3's in whole words: SAN MARCO
+BELL TOWER, HOUSE, FLAG stacked down a banner's face, none on the low houses and the church's cut
+pieces; where a block in front would hide it, on the face or the roof that shows, `VENICE_LABEL_AT`). It is temporary: the drawings come from ChatGPT through the art brief and
 the importer. The code-drawn atlas that stood here (`ch07_constantinople-buildings.png` in both
 banks, from `scripts/city_art.py`) was removed on 2026-12-14; its drawings' heights are kept in the
 catalogue, so the blocks stand as tall as they did. A delivery goes in each bank as an atlas named

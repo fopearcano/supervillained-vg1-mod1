@@ -107,7 +107,11 @@ by area); a building that, once scaled, is lower than its frame stands on its an
 over it. Each fix is reported, with its size, and each frame's palette (its colours, the share near
 the brief's ramps and inks, any black). It holds, without importing it, a building drawn too tall
 for its footprint (more than 3 % of it would be cut above its frame): IMPORT.md's "Redraw: too
-tall" gives the height to aim for. It refuses only: a file that is not an image (a PSD or an SVG:
+tall" gives the height to aim for; and a building drawn on another footprint than its key's (a
+corner of its footprint more than 4 px off the frame's diamond at 1:1, or more than 5 % of it cut
+at the frame's sides or under the footprint's lower edges): IMPORT.md's "Redraw: wrong footprint"
+gives the footprint to draw, its diamond's corners at 1:1 and at x4. Less than that (a corner a
+pixel or two off, a sliver cut) is taken, with a warning in the fixes. It refuses only: a file that is not an image (a PSD or an SVG:
 export it as PNG), a name that is not a key (with the nearest keys it could be), a key of another
 brief (`target: "other"`), a key delivered twice (the first file is used), a drawing with nothing
 opaque, a drawing on a busy ground, and an exit threshold that would close the passage his feet

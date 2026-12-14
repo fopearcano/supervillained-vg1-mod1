@@ -4908,10 +4908,21 @@ ended up:
   battalion pitches are `sand` (and a `pitch` floor takes the sand's terrain details) until every
   essential `floorArt_pitch_*` frame is delivered: then plan.py draws them as pitch, and the art
   importer makes the designs again (below).
-- **D14 Attribution.** OpenStreetMap data shaped the Lido's shore and the anchors of the plan:
-  "Map data © OpenStreetMap contributors (ODbL)", here, in docs/VENICE.md and in
-  `scripts/venice/osm/README.md` (the traced relation kept as `osm/lido.json`). No in-game credits
-  screen: the maps are a produced work, not a database.
+- **D14 Attribution.** Two things were taken from OpenStreetMap, both by hand at planning time;
+  nothing is fetched or loaded by the game:
+  1. one coastline: the outline of the Isola del Lido (relation 2681475, Nominatim's polygon, kept
+     as returned in `scripts/venice/osm/lido.json`), which `scripts/venice/lido_trace.py` traces
+     into the `lido` stage's frame; plan.py narrows the island toward its north tip after it
+     (CONJECTURE) and places San Nicolo on it;
+  2. a handful of anchors: where the Basilica, the Doge's palace, the campanile, the campi, the
+     rii, the Arsenale and San Nicolo stand, in metres from the Basilica's centre (the table in
+     docs/VENICE.md), on which plan.py lays out `venice` and the Lido.
+  No street, building outline or other OpenStreetMap geometry is in the stages: their rows,
+  buildings and floors are plan.py's own. The repository carries the attribution "Map data ©
+  OpenStreetMap contributors (ODbL 1.0)" in `scripts/venice/osm/README.md`, `lido_trace.py`,
+  docs/VENICE.md, this section and the header of `content/maps/venicePlan.ts`. Whether the shipped
+  game also shows a one-line credit (in the GLOSSARY, say) is open: the owner's call (docs/BACKLOG.md,
+  section 6); none is added until then.
 
 Other changes from the design, each for a reason found in the game or the sources:
 
@@ -4927,7 +4938,10 @@ Other changes from the design, each for a reason found in the game or the source
   Venice whose ship's water became quay (refused, naming the ship).
 - `lido_trace.py`'s default anchor is (13, 23).
 
-**Played.** `npm run playtest -- --from 3.1 --to 3.4`: 4 scenes, none unfinished, flagged 0, page
+**Played** (as first played; superseded: the lance's place, the kit's count and the locks are as
+in "Level 3 after its verifiers" and "The level 3 pilot, closed" below: the lance at (6.5, 29.5),
+the playtest's kit 9/12 over the whole run, the locks recorded in `174065f`).
+`npm run playtest -- --from 3.1 --to 3.4`: 4 scenes, none unfinished, flagged 0, page
 errors 0; level 3's action time 281 s (3.1 57 s of walk, 3.2 134, 3.3 7, 3.4 82; it was 244 s:
 3.1 25, 3.2 133, 3.3 8, 3.4 78), over the 150 s floor. 3.4 at skill 0.4: finished, 89 s, 1
 restart, caught 5; at CRUSADER: finished, 92 s, no restart, caught 4 (no caught-and-restart loop at
@@ -5034,8 +5048,9 @@ Two verifiers played and read level 3 and its art brief. What they found, and wh
   follow is replayed whole, from the market, past the guard. At KNIGHT (the default) and skill 0.4
   the autopilot's follow is never restarted; at CRUSADER (the cone fills faster) it is restarted 0
   to 4 times by seed (seeds 5, 2, 1, 3: 0, 2, 3, 4 restarts; the playtest flags 3 or more), where
-  before it was restarted once (seeds 1, 2, 3, 5) and walked straight on to the waiting seller. Accepted: the follow is now the same
-  task after a catch as before it (docs/BACKLOG.md, section 6).
+  before it was restarted once (seeds 1, 2, 3, 5) and walked straight on to the waiting seller. The
+  follow is now the same task after a catch as before it; whether CRUSADER's 3 or 4 restarts are
+  acceptable is the owner's call, not decided here (docs/BACKLOG.md, section 6).
 - **Objectives lingered** on the HUD after their walk, over the lines and cards that follow. Level
   3's scripts clear them (`objective('')`, `DONE` in ch3.ts) after every walk that leaves the scene
   going on.
@@ -5118,3 +5133,69 @@ baselines of `ba987ef` traced to the city's blocks (`7527298`: `story-7.1`, `sto
 ring) or level 3 (`story-3.4`, `-new`, `-globe`, level 3's rows, the belly and the kit's lance),
 by a second check at `2a586e4` and levels 4 to 8 played alone, the same at both commits; recorded
 in `174065f`. After the record, `npm run lock -- check` holds: identical to the baselines.
+
+## Level 3's labels where they show, its banners, the importer's footprints (2026-12-14)
+
+A last review of the pilot found two landmark labels that could not be read, the camp's banners
+blank, and the importer squeezing a drawing made on another footprint into its frame. Each claim
+was checked against the code first; both labels were as reported, and a check of every level 3
+block (below) found more.
+
+- **Every level 3 label checked where it stands.** The camera only pans, so what one block hides of
+  another's label is fixed: `tests/venicePlan.test.ts` ("their buildings' labels") draws each
+  stage's blocks in the game's depth order (`buildingPieces`) with a stand-in font and holds every
+  label whole or hidden whole, every named kind whole at least once (but the canonica), and HOUSE
+  whole on 80 % of the houses or more. In the game, Zampano was put before each landmark and named
+  building of `venice`, `lido` and `stMarks` (3.1, 3.2, 3.3; 3.4 plays on the same `lido` and
+  `stMarks`) and the screen looked at (the Arsenale's shed, in the stage's corner, stays partly
+  beyond the camera's reach wherever he stands).
+  Before: the Basilica's SAN MARCO was hidden by its campanile, standing on its front corner; San
+  Nicolo's by its own bell tower; the Arsenale's shed, the Procuratie, San Geminiano, the Ospizio,
+  San Giovanni in Bragora, a tent and many houses partly hidden.
+- **Where a label goes** (`VENICE_LABEL_AT` in `core/assets/placeholders/buildingArt.ts`): by default
+  round the front corner, as before (the city's labels are drawn exactly as they were: their pixels
+  and locks unchanged); for a level 3 kind a block in front would hide there, on its +j face's
+  front columns (the Basilica: SAN MARCO on its west front, the Piazza's side) or on its roof (the
+  Procuratie, San Geminiano, the Ospizio, Bragora, the shed, a tent, and every HOUSE). San Nicolo's
+  church shows only a 48 px face past its bell tower, five letters a line, where NICOLO needs six:
+  it reads ABBEY, its monastery CLOISTER on its roof, and the tower keeps SAN NICOLO BELL TOWER. San
+  Geminiano's roof cannot hold its name whole: CHURCH. The canonica (`sanMarcoCanonica`) shows no
+  face at all between the Basilica and the palace, only a strip of roof: hidden whole, left so.
+- **The banners** (`vBannerRed`, `vBannerBlue`, `vBannerGreen`, 1 x 1, 64 px tall: unchanged, the
+  catalogue the same): each a tint of its own in `BLOCK_TINTS` (`bannerRed`, `bannerBlue`,
+  `bannerGreen`, its pennant's colour; level 3's zone only, `blockTint(def, kind)`), and FLAG
+  written down its face one letter a line, the whole word or nothing (a 1 x 1 block's face takes
+  three letters across; BANNER, six letters down, was cut by the tent in front of the red one).
+- **The importer holds a building drawn on another footprint** ("Redraw: wrong footprint" in
+  IMPORT.md, a new column and section) when, fitted by its footprint's corners, a corner lies more
+  than `FOOTPRINT_OFF` (4 px at 1:1) off the frame's diamond, or more than `FOOTPRINT_CUT` (5 %) of
+  it would be cut at the frame's sides, below it or under the footprint's lower edges (named
+  constants at the top of `scripts/art/import_brief.py`, with why). The reason gives the footprint
+  to draw: its diamond's width and corners at 1:1 and at x4, nothing below its lower edges. Under
+  the thresholds a drawing comes in with a warning, as before: an image model's drawing is rarely
+  exact to the pixel. `--self-test` adds a 4 x 2 house drawn 2 px off its diamond, soft, on a 1024
+  canvas (imported, warned) and a 4 x 2 house delivered as a 2 x 3 kind (held). On the reviewer's
+  own delivery: 11 imported, 2 held (a house drawn about 2 x 4 for a 4 x 2, a corner 36 px off, and
+  one fitted by its width with 6 % cut).
+- **The stages a script writes are not edited in Tiled**: `npm run tiled:import` refuses an edit of
+  the rows of `city`, `venice`, `stMarks` and `lido` (`GENERATED_STAGES`, `scripts/tiled/maps.ts`;
+  the next run of `scripts/city/` or `scripts/venice/` would undo it), as it refuses a broken
+  footprint; docs/TILED.md and the package's README say so.
+- **D14 said plainly** what was taken from OpenStreetMap (one coastline and a handful of anchors) and
+  that the repository carries the attribution; an in-game credit is the owner's call
+  (docs/BACKLOG.md, section 6).
+
+**Checked, nothing edited meanwhile** (code as at `e63f29d`): `npm run build` (the main chunk
+1,204.22 kB, still over Vite's 1,200 kB warning: docs/BACKLOG.md); `npm test`, 110 files, 1,770
+tests; `npm run smoke -- 3.1 3.2 3.3 3.4 kit`: all ok (the surcoat at (59.5, 38.5), the lance at
+(6.5, 29.5)); `python3 -I scripts/art/import_brief.py --self-test`: all passed; the committed
+delivery folder's `--dry-run`: IMPORT.md as before but for the new column and section. The
+catalogue and the stages did not change (no new brief pages or overviews). `npm run
+screens:environments` and `npm run screens -- world`: kept level 3's three stages in both banks,
+the four new placed captures and `world-3.4-*` (the labels on the roofs, the banner); every other
+change was the water's, the treats' and the characters' animation caught at another frame and was
+put back. `npm run tiled:export`: 34 maps, the old `lidoCamp` and `lidoLanding` gone from the
+(ignored) package. **The locks**: `npm run lock -- check` differed only in `story-3.4`, `-new` and
+`-globe`, by the green banner's block alone (same draws; the playtests, saves and the other 48
+captures identical, the city's among them); recorded again (docs/baselines/README.md, its last note).
+After the record, `npm run lock -- check` holds: identical to the baselines.

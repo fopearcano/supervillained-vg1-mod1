@@ -167,8 +167,10 @@ input helper, is a plain class with none).
   `buildings` supplement in each bank's manifest (a delivered atlas of the buildings bigger than a
   tile; none yet: `buildBuildingTextures` in build.ts packs each zone's on a page of its own, and a
   kind no bank draws is a plain labelled block, `placeholders/buildingArt.ts`: its footprint at the
-  catalogue's height, a warm landmark, a cool house or an ochre ship (`BLOCK_TINTS`), its name in the
-  pixel font, `PixelFont.inked` (level 3's in whole words, `blockLabel`)),
+  catalogue's height, a warm landmark, a cool house or an ochre ship (`BLOCK_TINTS`; level 3's banners
+  in their pennants' colours), its name in the pixel font, `PixelFont.inked` (level 3's in whole
+  words, `blockLabel`, on the face or roof that shows where a block in front would hide it,
+  `VENICE_LABEL_AT`: `tests/venicePlan.test.ts` holds each whole or hidden whole)),
   `placeholders/` (procedural pixel art), `pixelBuffer.ts` (their rasteriser), `titleArt.ts` /
   `titleAnim.ts` (the title portrait: the animated GIF decoded with `ImageDecoder`), `fonts/`,
   `downscale.ts` (a loaded texture read back and reduced to a nearest texture drawn 1:1: the
@@ -395,8 +397,8 @@ server, which reloads the page on every change and breaks the run.
   `docs/art-brief/<level>/delivery/` (git ignores them; the delivery as delivered, its zip, goes in
   `zips/`), or give the importer the zip; `python3 -I scripts/art/import_brief.py <delivery> --dry-run`,
   read `IMPORT.md`, then without `--dry-run`. It clears a flat background (white, a painted
-  checkerboard, a JPEG) and refuses a busy one, holds a building drawn too tall ("Redraw: too tall"),
-  and after new floor frames makes level 3's floor designs again (plan.py + `write.py --floors-only`:
+  checkerboard, a JPEG) and refuses a busy one, holds a building drawn too tall ("Redraw: too tall")
+  or on another footprint ("Redraw: wrong footprint"), and after new floor frames makes level 3's floor designs again (plan.py + `write.py --floors-only`:
   the Lido's pitches turn to pitch once their essential frames are in). Then `npm test`,
   `npm run build`, `npm run smoke -- 3.1 3.2 3.3 3.4` and `npm run screens`, and look at the PNGs.
   A kind changed in `systems/world/buildings.ts` needs `catalogue.json` changed to match (the game

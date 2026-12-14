@@ -5,9 +5,12 @@ than by hand, like the big Constantinople (docs/CITY.md): `venice` (3.1, 40 x 78
 shore and San Marco), `stMarks` (3.3 and the end of 3.4, 22 x 26: inside the Basilica) and `lido`
 (3.2 and 3.4, 72 x 44: the north end of the Lido, the island of Saint Nicholas, also the stage of
 both errands). Their buildings are bigger than a tile (`StoryMap.buildings`), the ships and boats
-are buildings standing on open water; none is drawn yet: each shows as a plain block labelled with
-its kind, as tall as the catalogue says, until the drawings are delivered (DECISIONS.md, "Level 3's
-stages on real Venice"). The scripts are development only: nothing here ships or runs in the game.
+are buildings standing on open water; none is drawn yet: each shows as a plain block as tall as
+the catalogue says, until the drawings are delivered, labelled with its name in words (SAN MARCO,
+PALAZZO DUCALE, HOUSE, GALLEY...: `blockLabel` and `VENICE_LABELS` in
+`core/assets/placeholders/buildingArt.ts`; the low ones, `vl...`, the barges and the Basilica's
+inner pieces but its altar carry none) (DECISIONS.md, "Level 3 on the real Venice: three stages,
+its scenes re-staged"). The scripts are development only: nothing here ships or runs in the game.
 
 Map data © OpenStreetMap contributors (ODbL).
 
