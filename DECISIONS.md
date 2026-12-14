@@ -4838,3 +4838,96 @@ story's bark never asked for `controllable`):
   `gz-ambush` does not press BARK. To be checked (`npm run lock -- check pixels --only
   gz-digestion,gz-attack,gz-ambush`) and recorded with a note in `docs/baselines/README.md`.
   Playtest and saves cannot change (1.0 is not autoplayed; nothing saved changed).
+
+## Level 3 on the real Venice: three stages, its scenes re-staged (2026-12-14, the owner)
+
+The owner: the maps are coded "with good assets placement and map structure as to have a good
+walkaround, exploration, action", shaped on the real places where it is possible (Venice, Zara and
+Constantinople first), and the art is drawn by hand from that structure, never by code. Level 3 is
+the pilot. Its stages are laid out by `scripts/venice/` (`plan.py` the plan, `catalogue.py` the 72
+building kinds, `lido_trace.py` the Lido's shore from OpenStreetMap, `write.py` the sources; run
+with `python3 -I`, never by hand; docs/VENICE.md). Every building is a labelled block until its
+drawing is delivered (no art made by code, the section of 2026-12-14 above). The decisions, as they
+ended up:
+
+- **D1 Three stages for five.** `venice` (40 x 78, rebuilt, same key: the Castello shore and San
+  Marco, the Piazza, the Doge's palace, San Zaccaria, the Arsenale's gate; the ships at the Molo),
+  `stMarks` (22 x 26, new: inside the Basilica) and `lido` (72 x 44, rebuilt, same key, in
+  `content/maps/errands/level3.ts`: San Nicolo, the camp, the landing, the market and the council
+  awning on one island). `lidoCamp` and
+  `lidoLanding` are gone, with their floor designs in both banks. The scenes that used them play on
+  the `lido` from a named place (`setStage('lido', { at: L.NICOLO })`, `L.MARKET`).
+- **D2 Compass.** `venice` and `stMarks`: north = -i (up-left), east = -j (up-right). The `lido` is
+  turned 28 degrees (its axis runs at bearing 28): -i the island's axis to the NNE, -j the
+  Adriatic, +j the lagoon, so its shores run along the grid and the landing faces the camera.
+- **D3 Buildings bigger than a tile** for every landmark, house, pavilion and ship (the city's
+  engine). Each kind names its zone (`BuildingDef.zone`: the city's `ch07_constantinople`,
+  `ch03_venice`); a ship or a boat is a water building, its footprint on '~'
+  (`buildingProblems(rows, placements, zone)` refuses another zone's kind and a ship on land;
+  `tiled:import` refuses a map whose footprints no longer match, naming the building).
+  `buildBuildingTextures` packs each zone's delivered drawings on a page of their own.
+- **D4 No new prop letters, no new native frames.** Level 3's props keep their letters.
+- **D5 The hand-over, changed.** The design put 3.2's hand-over goal on the marshal's own spot
+  (`MARSHAL`, where `addActor` puts him: the old goal was '9' while he stood elsewhere). Played,
+  Zampano coming from the camp (up-screen) reached it from behind and stood hidden behind the
+  marshal for the three lines that follow (the screenshots of 3.2 played by the autopilot). The
+  goal of both THE MARSHAL walks is now the landing's start S, in front of him (30 px below him on
+  screen), radius 0.6, labelled THE MARSHAL: he is reached where the tableau has him for every
+  other line.
+- **D6** 3.4's gangplank is marker '7', a one-tile timber stub off the main jetty beside the Doge's
+  moored galley (`scripts/captureExitLandmarks.mjs` shoots it there).
+- **D7 3.3 in the church**, and the end of 3.4 there too. The church itself is sourced (the envoys
+  ask the people in Saint Mark's, Villehardouin p. 7; they weep, pp. 7-8); the chant, the crowd's
+  noise and the spreading tears are ADAPTATION; where the ambo stands is CONJECTURE.
+  **Re-staged after the screenshots**: the design's crowd and envoys (men three times a dog's
+  height, faded for Zampano only) stood in front of the marshal and hid him whole while he spoke.
+  The dogs now keep a lane down the crossing (h = i - j from 0 to 2: S, the marshal '7' moved to
+  (12, 10), off S's way to '2', and '2'), the envoys and five Venetians stand in the nave beside it
+  (h -3 and -4, toward the west door), the sixth and the cantor by the ambo (h 6); every one within
+  5 h-units of '2'. A new test holds it: no man stands in front of a dog who speaks in his scene
+  covering a quarter of him (`World.hidesSpot`'s rule; `Level3Spot.scenes` says in which scenes a
+  man stands, so the seller's waypoints and another scene's crowd do not count). It also moved the
+  bread seller's last place (`SELLER_AWAY`) east along the road, out of the council's way.
+- **D8 Not drawn in level 3**: the clock tower, the Library, the Procuratie Nuove, the Bridge of
+  Sighs, the bronze horses (not yet taken), an Arsenale tower (no source), the Molo's columns (left
+  to 4.1 and 6.3).
+- **D9 Both banks identically.** The floor designs of the three stages are the same in both banks
+  (tested); the drawings to come go into both banks as one drawing.
+- **D10 Heights.** A kind's height (px above its footprint diamond) is wall + roof; its frame is
+  w = 16 (a + b), h = 8 (a + b) + height, anchored at (16a, h); a + b <= 12 and height >= 12
+  (tested).
+- **D11 Scale.** A storey is 18 px, a roof 12 px. The cast is out of scale and stays so: a man is
+  about 93 px, five storeys, about 10 times the buildings' scale; Zampano 30 px. Raising the
+  buildings tenfold would fill the view with one wall.
+- **D12 Certainty.** Every kind and floor of the brief carries KNOWN (a source states it), LIKELY
+  (inferred from sources or survivals), CONJECTURE (a reasoned guess) or ADAPTATION (invented).
+- **D13** Until the art is delivered the floor designs name existing frames only; the Lido's
+  battalion pitches are `sand` (and a `pitch` floor takes the sand's terrain details).
+- **D14 Attribution.** OpenStreetMap data shaped the Lido's shore and the anchors of the plan:
+  "Map data © OpenStreetMap contributors (ODbL)", here, in docs/VENICE.md and in
+  `scripts/venice/osm/README.md` (the traced relation kept as `osm/lido.json`). No in-game credits
+  screen: the maps are a produced work, not a database.
+
+Other changes from the design, each for a reason found in the game or the sources:
+
+- 3.2's source cites Villehardouin **pp. 13-14** for the pilgrims lodged on the island of Saint
+  Nicholas (the design had p. 14), and calls the market on the island ADAPTATION (in 3.4's source
+  too).
+- 3.1's bell is a config number, `STORY.BELL_EVERY` 1.6 s (a stroke and a CLONG. over him while he
+  follows Pierre through Venice); the berths' walk has no squeak (only the LOOK walk keeps it).
+- The tableau lists the marshal's THEN ONE OF US IS WRONG too (the test checks every line said on
+  the stage against the script, and found it missing).
+- `tests/tiledImport.test.ts` keeps its structured-map test on `desert` (not `winter`), and gains a
+  Venice whose ship's water became quay (refused, naming the ship).
+- `lido_trace.py`'s default anchor is (13, 23).
+
+**Played.** `npm run playtest -- --from 3.1 --to 3.4`: 4 scenes, none unfinished, flagged 0, page
+errors 0; level 3's action time 281 s (3.1 57 s of walk, 3.2 134, 3.3 7, 3.4 82; it was 244 s:
+3.1 25, 3.2 133, 3.3 8, 3.4 78), over the 150 s floor. 3.4 at skill 0.4: finished, 89 s, 1
+restart, caught 5; at CRUSADER: finished, 92 s, no restart, caught 4 (no caught-and-restart loop at
+the follow). The knight's kit: the surcoat hides at the tip of the market's jetty (59.5, 38.5) in
+3.2, the lance on the north beach (6.5, 4.5) in 3.4, at least 20 apart (tested); the autopilot,
+which follows a kit's scent within `STORY.KIT.SCENT` 7 tiles only, found neither (0/12 over the
+run; the old Lido gave it the lance in 3.4). **The locks** (`story-3.4`, `story-3.4-new`,
+`story-3.4-globe`, the playtest and save baselines of level 3) differ by design and are to be
+recorded again after a `npm run lock -- check` that traces them (not done with this change).
