@@ -5488,3 +5488,35 @@ the HUD, `ch03-stMarks-apse` APSE under its eaves, `ch01-study` and `ch08-study`
 below the band; looked at and put back (the screens are recorded with the locks later). The top
 stops above, upright, sideways and on the tablet, flat, curved and globe, before and after: shot by a
 scratch script, not kept. The locks were not run.
+
+## The owner's three calls closed: checks, screens and locks (2026-12-14)
+
+The three calls of 2026-12-14 (no in-game OpenStreetMap credit, D14 and docs/BACKLOG.md 6.10; 3.4's
+follow softened, 6.8; the story camera past a stage's top, 6.11) were checked together on the code
+as at `492c603`. `npm run build` passes (the main chunk 1,209.47 kB, 6.7), `npm test` passes (111
+files, 1,797 tests), `npm run smoke` plays the 36 sub-levels and every group of checks (all ok) and
+`npm run smoke:greenzone` holds (all ok). `npm run playtest` (the whole campaign at KNIGHT, seed 1)
+finishes all 36 sub-levels, none flagged, no page error, the ending KNIGHT, the knight's kit 9 of 12
+as before (6.1); the action time of levels 2 to 8 is 257, 255, 238, 293, 262, 380 and 214 s (at least
+150), and 3.4 takes 85 s with no restart. Level 3 at CRUSADER (`--from 3.1 --to 3.4 --difficulty
+crusader`), seeds 1 to 4: no restart of 3.4's follow (its Caught column, 4, is the errand's fights),
+nothing flagged, no page error, 266 to 267 s of action. Catches forced at CRUSADER (a scratch driver
+steering the dog into the guard) put the dog and the seller back at the gate when the seller was
+waiting there or crossing (the dog at (57.0, 28.5), the seller at (54.5, 28.5) facing him) and at
+x 41.7 when he was past it; the guard's alert stays 0 while the dog stands still, the follow then
+finishes with no other catch, and a dog held 2.6 tiles back for 14 s, then brought close as the guard
+leaves the south end of his beat, is not seen. The screens (`npm run screens:environments`, `npm run
+screens:exits` in both banks, `npm run screens -- world`, the upright story scenes on the stages the
+camera now frames otherwise and the sideways ones of `story1`, `levelend`, `story7`, `cast`, `words`,
+`band`, `storymenu` and `fight`) were compared with those they replace and looked at: 68 kept, each
+the camera's reach (ARSENALE GATE and SHED below the HUD at the top of `venice`, APSE under its
+eaves, the study and the breach centred below the band, the neighbourhood, the Jerusalem gate, the
+winter camp and the shattered dream framed from their tops; sideways also the art and maps changed
+since the last sideways set, 2026-12-04), ground or sea up to the view's top, no void and no seam;
+the rest, changed only by water or a character's frame, put back. The locks: at `115710b` all 51
+captures hold, at `492c603` seven change (`story-1.1-visor`, `story-1.1-walking`,
+`story-2.3-second-pickup`, `story-pause`, `story-pause-resumed`, `story-snap`, `story-7.5`), each the
+camera's reach with the same Math.random draws; the playtests change by 3.4's follow (85 s, from 83)
+and, through the seeded stream, later scenes (levels 4 to 8 played alone give the same reports at
+`115710b` and `492c603`, byte for byte), 5.2's ladders a rough win in "first"; recorded again
+(docs/baselines/README.md says each difference) and checked to hold.

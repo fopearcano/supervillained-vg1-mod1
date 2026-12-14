@@ -300,8 +300,10 @@ out of the map on purpose (7.5's woman finds it gone).
    guard stopped facing the road; the seller now waits at the edge of the guard's beat for his back
    and hurries across (`followLeader`'s `waitForGuards`), and a catch puts both back at the last
    checkpoint the seller passed (`checkpoints`, systems/story/follow.ts). 3.4 at CRUSADER, seeds 1-8,
-   alone and with level 3 whole: no restart. Left as it is: the fares errand (3.2) knocks the
-   autopilot down once.
+   alone and with level 3 whole: no restart. Checked again with the screens and the locks at
+   `492c603` (DECISIONS.md, "The owner's three calls closed"): level 3 at CRUSADER, seeds 1-4, no
+   restart; the whole campaign at KNIGHT, 3.4 85 s (from 83) with no restart; the lock baselines
+   recorded again. Left as it is: the fares errand (3.2) knocks the autopilot down once.
 9. **The city's block labels keep their codes** (level 7's `labelWords`, cut mid-word on a narrow
    block): only level 3's blocks were given names in whole words, so the city's pixels and its
    locks do not change; its blocks go as its drawings arrive.
@@ -337,7 +339,10 @@ out of the map on purpose (7.5's woman finds it gone).
     Piazza's west end, where the sides keep their old stop (two of them in part, whole as far as they
     show). Of the other 27, 22 read whole and 5 are partly hidden by a block in front (one behind San
     Zaccaria at about half, four at about 90 %). What would show the rest: the plan moving those
-    blocks in from the stages' corners and edges, or their drawings.
+    blocks in from the stages' corners and edges, or their drawings. The camera's reach is in the
+    screens (the environments, the exits, the story scenes upright and sideways) and in the lock
+    captures since 2026-12-14 (DECISIONS.md, "The owner's three calls closed"); what stays open here
+    is those 5 named labels and 9 houses.
 
 ## 7. The art to come, the next maps and the park (after the level 3 pilot)
 
