@@ -4,6 +4,7 @@ import { LIDO_PLACES as L } from '../src/content/maps/venicePlan';
 import { HUMAN_CAST } from '../src/core/assets/nativeCast';
 import { CAST_BOX } from '../src/entities/actor';
 import {
+  atGate,
   backTurned,
   distToBeat,
   gateOpen,
@@ -142,6 +143,9 @@ describe('following past a guard: the plan', () => {
     expect(lastCheckpoint(wps, 0)).toBe(-1);
     expect(lastCheckpoint(wps, first)).toBe(-1);
     expect(lastCheckpoint(wps, first + 1)).toBe(first);
+    // The gate counts as soon as he stands at it (reached, announced), before he crosses.
+    const gate = wps.findIndex((w) => w.gate);
+    expect(lastCheckpoint(wps, gate + 1)).toBe(gate);
     const last = wps.map((w, k) => (w.back ? k : -1)).reduce((a, b) => Math.max(a, b), -1);
     expect(lastCheckpoint(wps, wps.length)).toBe(last);
   });
@@ -172,6 +176,17 @@ describe('following past a guard: the gate', () => {
     expect(gateOpen([t], LEAD.MAX_WAIT, LEAD.FRESH, LEAD.MAX_WAIT)).toBe(true);
     expect(gateOpen([{ away: false, awayFor: 0 }], LEAD.MAX_WAIT, LEAD.FRESH, LEAD.MAX_WAIT)).toBe(true);
     expect(gateOpen([], 0, LEAD.FRESH, LEAD.MAX_WAIT)).toBe(true);
+  });
+
+  it('counts the longest wait only while the dog stands close', () => {
+    const shut: Turn = { away: false, awayFor: 0 };
+    const fresh: Turn = { away: true, awayFor: 0 };
+    // Hanging back: never goes, and the wait starts again, however long he has waited.
+    expect(atGate(LEAD.MAX_WAIT + 5, [fresh], false, 1 / 60, LEAD.FRESH, LEAD.MAX_WAIT)).toEqual({ go: false, waited: 0 });
+    // Close: waits on a guard who faces the road, goes on his fresh turn or after the longest wait.
+    expect(atGate(1, [shut], true, 0.5, LEAD.FRESH, LEAD.MAX_WAIT)).toEqual({ go: false, waited: 1.5 });
+    expect(atGate(1, [fresh], true, 0.5, LEAD.FRESH, LEAD.MAX_WAIT)).toEqual({ go: true, waited: 1 });
+    expect(atGate(LEAD.MAX_WAIT, [shut], true, 0.5, LEAD.FRESH, LEAD.MAX_WAIT).go).toBe(true);
   });
 
   /**
@@ -208,43 +223,82 @@ describe('following past a guard: the gate', () => {
     return d <= SIGHT.range && (d < 0.8 || (dx * g.facing.x + dy * g.facing.y) / d >= Math.cos(SIGHT.halfAngle));
   };
 
+  const gate = plan().find((w) => w.gate)!;
+  /** Whether the guard, at `t` s into his beat, has his back to the gate's stretch. */
+  const away = (t: number, swing: number) => {
+    const g = beatAt(t, swing);
+    return backTurned(g.at, g.facing, gate.gate!.stretch, GUARD.reach);
+  };
+  /** His back watched from the follow's start, a beat before `t` (the seller may reach the gate just after a turn, up to FRESH s late). */
+  const watched = (t: number, swing: number, dt: number): Turn | undefined => {
+    let turn: Turn | undefined;
+    for (let u = t - 7; u < t; u += dt) turn = nextTurn(turn, away(u, swing), dt);
+    return turn;
+  };
+  /**
+   * From the gate at `t` s into the guard's beat, across at 3.4's pace (1.8 tiles/s) hurried
+   * (CROSS_PACE) to the end of the stretch, the dog `lag` behind him on the road, until the dog is
+   * past the beat's reach: the longest the dog stays in the guard's cone, seconds.
+   */
+  const crossing = (t: number, swing: number, lag: number, dt: number): number => {
+    const ahead = { x: L.SEL[1]!.x, y: L.SEL[1]!.y };
+    const end = plan().find((w) => w.hurry)!.at.x;
+    let seen = 0;
+    let worst = 0;
+    for (let s = 0; ; s += 1.8 * (gate.at.x - s > end ? LEAD.CROSS_PACE : 1) * dt, t += dt) {
+      const dog = { x: gate.at.x - s + lag, y: ahead.y };
+      if (distToBeat(dog, GUARD.beat) > GUARD.reach && dog.x < L.GUARD_A.x) break;
+      seen = sees(beatAt(t, swing), dog) ? seen + dt : 0;
+      worst = Math.max(worst, seen);
+    }
+    return worst;
+  };
+
   // The dog a step behind (the autopilot), as far as the seller sets off with, and nearly as far as he lets him lag.
   for (const swing of [0, 0.75, -0.75])
     for (const lag of [1.1, LEAD.CLOSE, LEAD.WAIT_DISTANCE - 0.2])
       it(`lets the dog cross unseen whenever the seller comes (look-round ${swing} rad, the dog ${lag} tiles behind)`, () => {
-        const gate = plan().find((w) => w.gate)!;
-        const ahead = { x: L.SEL[1]!.x, y: L.SEL[1]!.y };
         const dt = 1 / 60;
         let worst = 0;
         for (let phase = 0; phase < 6.4; phase += 0.1) {
           let t = phase;
-          let turn: Turn | undefined;
-          // His back watched from the follow's start, a beat before the seller reaches the gate
-          // (so he may reach it just after a turn, up to FRESH s late).
-          for (let u = phase - 7; u < phase; u += dt) {
-            const g = beatAt(u, swing);
-            turn = nextTurn(turn, backTurned(g.at, g.facing, gate.gate!.stretch, GUARD.reach), dt);
-          }
-          // Waiting at the gate.
-          for (let waited = 0; ; waited += dt, t += dt) {
-            const g = beatAt(t, swing);
-            turn = nextTurn(turn, backTurned(g.at, g.facing, gate.gate!.stretch, GUARD.reach), dt);
-            if (gateOpen([turn], waited, LEAD.FRESH, LEAD.MAX_WAIT)) break;
+          let turn = watched(phase, swing, dt);
+          // Waiting at the gate, the dog close.
+          for (let waited = 0; ; t += dt) {
+            turn = nextTurn(turn, away(t, swing), dt);
+            const at = atGate(waited, [turn], true, dt, LEAD.FRESH, LEAD.MAX_WAIT);
+            if (at.go) break;
+            waited = at.waited;
             expect(waited).toBeLessThan(LEAD.MAX_WAIT);
           }
-          // Across, at 3.4's pace (1.8 tiles/s) hurried (CROSS_PACE) to the end of the stretch, the
-          // dog `lag` behind him on the road, until the dog is past the beat's reach.
-          const end = plan().find((w) => w.hurry)!.at.x;
-          let seen = 0;
-          for (let s = 0; ; s += 1.8 * (gate.at.x - s > end ? LEAD.CROSS_PACE : 1) * dt, t += dt) {
-            const dog = { x: gate.at.x - s + lag, y: ahead.y };
-            if (distToBeat(dog, GUARD.beat) > GUARD.reach && dog.x < L.GUARD_A.x) break;
-            seen = sees(beatAt(t, swing), dog) ? seen + dt : 0;
-            worst = Math.max(worst, seen);
-          }
+          worst = Math.max(worst, crossing(t, swing, lag, dt));
         }
         expect(worst).toBe(0);
       });
+
+  // The dog hangs back at the gate, inside WAIT_DISTANCE but further than CLOSE, longer than the
+  // longest wait, then comes close at any moment of the guard's beat (the worst included): the
+  // seller still waits for the guard's fresh turn, and the dog, following closely, is never seen.
+  for (const swing of [0, 0.75, -0.75])
+    it(`lets the dog cross unseen after hanging back longer than the longest wait (look-round ${swing} rad)`, () => {
+      const dt = 1 / 60;
+      let worst = 0;
+      for (let comes = 0; comes < 6.4; comes += 0.1) {
+        let t = 0;
+        let turn = watched(t, swing, dt);
+        let waited = 0;
+        // Hanging back from the seller's arrival until MAX_WAIT + 1 + `comes` s, then close.
+        for (; ; t += dt) {
+          turn = nextTurn(turn, away(t, swing), dt);
+          const at = atGate(waited, [turn], t >= LEAD.MAX_WAIT + 1 + comes, dt, LEAD.FRESH, LEAD.MAX_WAIT);
+          if (at.go) break;
+          waited = at.waited;
+          expect(waited).toBeLessThan(LEAD.MAX_WAIT);
+        }
+        for (const lag of [1.1, 1.3, LEAD.CLOSE]) worst = Math.max(worst, crossing(t, swing, lag, dt));
+      }
+      expect(worst).toBe(0);
+    });
 });
 
 describe('following past a guard: the numbers', () => {

@@ -292,7 +292,7 @@ out of the map on purpose (7.5's woman finds it gone).
 6. **Floors and terrain cells come back one PNG a cell**: a band strip may now be delivered whole,
    but a floor or terrain sheet may not (a sheet's cells cannot be found reliably in a drawing laid
    out freely). The sheets print each cell's whole key, and the short names are accepted.
-7. **The main JS chunk** is 1,209.34 kB (1,209.42 kB before the camera's reach past a stage's top, 1,204.60 kB before 3.4's follow past the guard, 1,204.22 kB before the apse's label on its lowest rows,
+7. **The main JS chunk** is 1,209.47 kB (1,209.34 kB before 3.4's gate waited only with the dog close, 1,209.42 kB before the camera's reach past a stage's top, 1,204.60 kB before 3.4's follow past the guard, 1,204.22 kB before the apse's label on its lowest rows,
    1,202.29 kB before level 3's labels where they show, 1,200.73 kB before level 3's fixes), just over `chunkSizeWarningLimit` 1200
    (`vite.config.ts:94`), so `npm run build` warns: raise the limit or split the bundle.
 8. **Closed 2026-12-14, the owner's call: soften 3.4's follow** (`DECISIONS.md`, "3.4's follow

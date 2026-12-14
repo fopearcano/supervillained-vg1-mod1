@@ -5371,31 +5371,39 @@ replayed whole from the market after every catch): **soften it**.
   (3.4 played alone), at KNIGHT the look-round happened to spare seed 1. A trap, not a test: the
   path crossed the cone at the one moment it was there.
 - **The seller knows the beat** (`followLeader`'s `waitForGuards`, ADAPTATION): before a stretch of
-  his path a guard's beat overlooks (within his sight range plus `STORY.LEAD.SIGHT_MARGIN` 0.5 of any
-  point of the beat), he stops at its edge, looking at the guard, and crosses only when the guard has
-  just turned his back on it (at most `FRESH` 0.5 s before) with the dog within `CLOSE` 2 tiles;
-  then he hurries across to a step past the stretch (`CROSS_PACE` 1.4 times his 1.8 tiles/s). A
-  guard who never turns holds him `MAX_WAIT` 12 s at most. The crossing has the whole of the guard's
-  turned back (3.2 s walking away and waiting at the far end, and 1 s more before the road is in his
-  range again): `tests/follow.test.ts` walks the guard's beat as the actor walks it, the look-round
-  at 0 and at plus or minus 0.75 rad, the seller reaching the gate at every phase of the beat, the
-  dog 1.1, 2 and 3 tiles behind him: the dog is never in the cone (at his own pace, 3 tiles behind,
-  he was).
+  his path a guard's beat overlooks (within his sight range plus `STORY.LEAD.SIGHT_MARGIN` 0.5 of
+  any point of the beat), he stops at its edge, looking at the guard, and crosses only when the
+  guard has just turned his back on it (at most `FRESH` 0.5 s before) with the dog within `CLOSE` 2
+  tiles; then he hurries across to a step past the stretch (`CROSS_PACE` 1.4 times his 1.8 tiles/s).
+  A guard who never turns holds him `MAX_WAIT` 12 s at most, counted only while the dog stands
+  within `CLOSE` (`atGate`): a dog hanging back further starts that wait again, so a wait used up
+  while he stood 2 to 3 tiles back cannot send the seller across the moment he comes, at whatever
+  point of the beat the guard is (a verifier's hold of 14 s, 2.6 tiles back, then coming close just
+  as the guard set off north from the south end, was caught with the dog 1.3 tiles behind the seller
+  at KNIGHT and CRUSADER before this). The crossing has the whole of the guard's turned back (3.2 s
+  walking away and waiting at the far end, and 1 s more before the road is in his range again):
+  `tests/follow.test.ts` walks the guard's beat as the actor walks it, the look-round at 0 and at
+  plus or minus 0.75 rad, the seller reaching the gate at every phase of the beat, the dog 1.1, 2
+  and 3 tiles behind him: the dog is never in the cone (at his own pace, 3 tiles behind, he was);
+  and the dog hanging back longer than `MAX_WAIT`, then coming close at any moment of the beat, is
+  never in the cone either (with the wait counted while he hung back, he was, up to 1.6 s).
 - **Checkpoints** (`followLeader`'s `checkpoints`): one every `CHECKPOINT_EVERY` 6 tiles of the
-  seller's path, and one at every gate, slid to where no beat overlooks the seller there, the dog put
-  back `BEHIND` 2.6 tiles behind him along the path, or the way between, where both fit (room, not
-  hidden by a house or a tree: `World.hidesSpot`, which now takes the people to leave out, and not
-  drawn against a guard standing at either end of his beat). A checkpoint is passed when the seller
-  reaches it (he walks only with the dog within 3.2 tiles), with CHECKPOINT and the star as a walk's
-  own checkpoints. Caught, the card says BACK TO THE LAST CHECKPOINT (a walk's new `caughtBack`) and
-  both are put back there, the seller idle, facing the dog, until the dog comes within `CLOSE`; at a
-  gate he then waits for the guard's back again (the turns seen before the card are forgotten). With
-  none passed, back to the market as before. 3.4's: the gate on the road at x 54.5, east of the beat
-  (the dog at 57), then x 41.7 past it (the dog at 44.2: nearer, the guard's figure at the beat's
-  south end would cover him on screen) and on the way north to the awning, 2.8 tiles past the corner. Pierre stays
-  at the market: he does not follow.
+  seller's path, and one at every gate, slid to where no beat overlooks the seller there, the dog
+  put back `BEHIND` 2.6 tiles behind him along the path, or the way between, where both fit (room,
+  not hidden by a house or a tree: `World.hidesSpot`, which now takes the people to leave out, and
+  not drawn against a guard standing at either end of his beat). A checkpoint is passed when the
+  seller reaches it (he walks only with the dog within 3.2 tiles), with CHECKPOINT and the star as a
+  walk's own checkpoints; a gate he waits at is passed too, so a catch while he waits there (the dog
+  gone ahead into the cone) puts them back at that gate, not at the market. Caught, the card says
+  BACK TO THE LAST CHECKPOINT (a walk's new `caughtBack`) and both are put back there, the seller
+  idle, facing the dog, until the dog comes within `CLOSE`; at a gate he then waits for the guard's
+  back again (the turns seen before the card are forgotten). With none passed, back to the market as
+  before. 3.4's: the gate on the road at x 54.5, east of the beat (the dog at 57), then x 41.7 past
+  it (the dog at 44.2: nearer, the guard's figure at the beat's south end would cover him on screen)
+  and on the way north to the awning, 2.8 tiles past the corner. Pierre stays at the market: he does
+  not follow.
 - **Pure and tested**: `systems/story/follow.ts` (`planFollow`, `backTurned`, `nextTurn`,
-  `gateOpen`, `lastCheckpoint`, `screenOverlap`); the glue in `followLeader`
+  `gateOpen`, `atGate`, `lastCheckpoint`, `screenOverlap`); the glue in `followLeader`
   (content/campaign/chapters/helpers.ts). The other follows (1.2, 2.3, 3.1, 5.2, 6.3, 7.2) set
   neither option and walk their paths exactly as before.
 - **Measured** (`npm run playtest`, restarts of 3.4, before / after): 3.4 alone at CRUSADER, seeds
@@ -5404,7 +5412,11 @@ replayed whole from the market after every catch): **soften it**.
   0 at every seed; KNIGHT seed 1 and skill 0.4: 0 / 0. Level 3's action time at KNIGHT 267 / 269 s
   (CRUSADER 263-286 / 266-267). Forced catches (the dog put in front of the guard): caught during
   the crossing, back to the gate, the seller waiting there facing him, then crossing on the guard's
-  next turn; caught past x 41.7, back there.
+  next turn; caught past x 41.7, back there; caught while the seller waits at the gate, back to the
+  gate (before the gate counted as passed once reached, back to the market). Held 2.6 tiles back at
+  the gate for 14 s, then close as the guard leaves the south end: the seller waits for the guard's
+  turn at the north end and the dog crosses unseen (alert 0, KNIGHT and CRUSADER). With the wait
+  counted only while the dog is close, the playtests are as above (0 restarts, 266-269 s).
 - **What it does not make trivial**: the guard and his cone are the same at every level; a dog
   that runs ahead of the seller or strays off the road into the cone is still seen, and one that
   lags so far that the seller stops for him in the middle of the crossing is caught when the guard

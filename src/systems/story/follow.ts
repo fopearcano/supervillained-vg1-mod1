@@ -7,10 +7,11 @@
  *   leader passed, not at the start;
  * - the gates: before a stretch of the path a guard's beat overlooks (within his sight range plus a
  *   margin of any point of it), the leader waits at its edge;
- * - and goes on across it, to a step past its end (`hurry`: at the crossing's pace), only when
- *   every guard who overlooks it has just turned his back on it (at most `fresh` s ago, so the
- *   crossing has the whole of his turned back), or once he has waited `maxWait` s, whatever the
- *   guards do (a guard who never turns cannot hold him for ever).
+ * - and goes on across it, to a step past its end (`hurry`: at the crossing's pace), only with the
+ *   dog close behind him and every guard who overlooks it having just turned his back on it (at
+ *   most `fresh` s ago, so the crossing has the whole of his turned back), or once the dog has
+ *   stood close `maxWait` s, whatever the guards do (a guard who never turns cannot hold him for
+ *   ever; a dog hanging back further does not use that wait up, `atGate`).
  * Points are grid tiles; the watchers, their beats and facings are given (the glue reads actors).
  */
 import { gridToScreen } from '../../core/math/projection';
@@ -217,7 +218,24 @@ export function gateOpen(turns: readonly Turn[], waited: number, fresh: number, 
   return turns.every((t) => t.away && t.awayFor <= fresh);
 }
 
-/** The last checkpoint the leader has passed (index into the waypoints, -1: none), `reached` waypoints reached so far. */
+/**
+ * The leader at a gate, `dt` s on: whether he goes on now, and the seconds he has waited there with
+ * the dog close behind him (`close`). He goes only with the dog close, when `gateOpen` says so. The
+ * longest wait counts only the time the dog has stood close since he last came: a dog hanging back
+ * further starts it again, else a wait used up while he hung back would send the leader across the
+ * moment he came, whatever the guard was doing.
+ */
+export function atGate(waited: number, turns: readonly Turn[], close: boolean, dt: number, fresh: number, maxWait: number): { go: boolean; waited: number } {
+  if (!close) return { go: false, waited: 0 };
+  if (gateOpen(turns, waited, fresh, maxWait)) return { go: true, waited };
+  return { go: false, waited: waited + dt };
+}
+
+/**
+ * The last checkpoint the leader has passed (index into the waypoints, -1: none), `reached`
+ * waypoints reached so far: the one he stands at counts (a gate he waits at, announced as he
+ * reached it, is where a catch puts him back).
+ */
 export function lastCheckpoint(waypoints: readonly FollowWaypoint[], reached: number): number {
   for (let k = Math.min(reached, waypoints.length) - 1; k >= 0; k--) if (waypoints[k]!.back) return k;
   return -1;

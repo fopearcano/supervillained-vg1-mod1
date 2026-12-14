@@ -301,8 +301,9 @@ export const STORY = {
    * path within his sight range plus SIGHT_MARGIN of his beat; the path is tried every STEP tiles.
    * After a put-back, and before he crosses a stretch a guard overlooks, the leader waits for the
    * dog to come within CLOSE; he crosses only if the guard turned his back at most FRESH s before,
-   * or once he has waited MAX_WAIT s, whatever the guard does, and crosses at CROSS_PACE times his
-   * pace (the dog walks 4.4 tiles/s: he keeps up).
+   * or once the dog has stood within CLOSE MAX_WAIT s, whatever the guard does (a dog hanging back
+   * further starts that wait again), and crosses at CROSS_PACE times his pace (the dog walks 4.4
+   * tiles/s: he keeps up).
    */
   LEAD: { WAIT_DISTANCE: 3.2, SPEED: 2.2, ARRIVE: 1.8, CHECKPOINT_EVERY: 6, BEHIND: 2.6, SIGHT_MARGIN: 0.5, STEP: 0.25, CLOSE: 2, FRESH: 0.5, MAX_WAIT: 12, CROSS_PACE: 1.4 },
   /**

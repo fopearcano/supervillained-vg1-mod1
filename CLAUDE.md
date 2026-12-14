@@ -219,7 +219,7 @@ input helper, is a plain class with none).
   measure), `letter.ts` (5.4: the whole letter read honest / mixed / excusing, `letterTone`),
   `rumour.ts` (6.2: slips counted once per piece while the same piece is next); `miniGrade.ts` how a
   result pays (`miniGrade`, `miniReward`, `retryPick`); `follow.ts`: following someone past a guard
-  (3.4: the checkpoints along the leader's path, the gate at the edge of a guard's beat, `gateOpen`);
+  (3.4: the checkpoints along the leader's path, the gate at the edge of a guard's beat, `gateOpen`, `atGate`);
   `forage.ts`: the story's treats, how many and the stage's seed, where a
   kit piece hides (`kitHideout`), which treat a bully goes for), `campaign/` (`model.ts` the campaign state, version 3; `rules.ts` meters,
   costs, `fadeSentiment`, `graceTier`, the ending; `costumes.ts`; `progression.ts` the saved story

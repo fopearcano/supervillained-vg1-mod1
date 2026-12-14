@@ -8,7 +8,7 @@ import type { Step } from '../../../story/engine/step';
 import type { StoryScene } from '../../../story/engine/storyScene';
 import { walk, type Pickup, type PilotHint, type WalkState } from '../../../story/walk/walkStep';
 import type { Autopilot } from '../../../story/pilot/autopilot';
-import { backTurned, gateOpen, lastCheckpoint, nextTurn, planFollow, screenOverlap, type FollowWaypoint, type Pt, type Turn, type Watcher } from '../../../systems/story/follow';
+import { atGate, backTurned, lastCheckpoint, nextTurn, planFollow, screenOverlap, type FollowWaypoint, type Pt, type Turn, type Watcher } from '../../../systems/story/follow';
 import { C } from '../../../ui/widgets/retro';
 
 /** Small helpers shared by the chapter scripts. */
@@ -65,8 +65,9 @@ export interface FollowOptions {
    * Caught (`caught: 'restart'`), he and the leader are put back at the last checkpoint the leader
    * passed, not at the start: one every STORY.LEAD.CHECKPOINT_EVERY tiles of the path and one at
    * the edge of every stretch a guard's beat overlooks, none where a guard could see either of
-   * them (systems/story/follow.ts). The leader stands there facing him, the dog BEHIND tiles back
-   * along the path, and sets off again once the dog has come within CLOSE.
+   * them (systems/story/follow.ts). A checkpoint is passed (CHECKPOINT) as the leader reaches it,
+   * a gate he waits at too. The leader stands there facing him, the dog BEHIND tiles back along
+   * the path, and sets off again once the dog has come within CLOSE.
    */
   checkpoints?: boolean;
   /**
@@ -74,7 +75,7 @@ export interface FollowOptions {
    * guard's sight range plus STORY.LEAD.SIGHT_MARGIN), looking at the guard, and crosses it only
    * when the guard has just turned his back on it (at most FRESH s before) with the dog close
    * behind him (CLOSE), at CROSS_PACE times his pace: the crossing has the whole of the guard's
-   * turned back.
+   * turned back. A guard who never turns holds him MAX_WAIT s of the dog standing close (`atGate`).
    */
   waitForGuards?: boolean;
 }
@@ -114,10 +115,10 @@ export function followLeader(o: FollowOptions): Step {
   const turns = new Map<string, Turn>();
   /** After a put-back: the leader stands facing him until he comes within CLOSE. */
   let held = false;
-  /** The gate the leader stands at: seconds waited there (-1: not holding at one). */
+  /** The gate the leader stands at: seconds waited there with the dog close (-1: not holding at one). */
   let gateWait = -1;
-  /** Checkpoints announced (waypoint indices). */
-  const announced = new Set<number>();
+  /** Waypoints the leader has reached, the one he stands at included (its checkpoint passed, announced). */
+  let reached = 0;
 
   const plan = (ctx: StoryScene, a: Actor): FollowWaypoint[] => {
     const start = { x: a.gx, y: a.gy };
@@ -145,7 +146,7 @@ export function followLeader(o: FollowOptions): Step {
     need: 0,
     caught: o.caught,
     caughtText: o.caughtText,
-    caughtBack: o.checkpoints ? () => (wps && lastCheckpoint(wps, idx) >= 0 ? 'BACK TO THE LAST CHECKPOINT' : 'BACK TO WHERE YOU STARTED') : undefined,
+    caughtBack: o.checkpoints ? () => (wps && lastCheckpoint(wps, reached) >= 0 ? 'BACK TO THE LAST CHECKPOINT' : 'BACK TO WHERE YOU STARTED') : undefined,
     noRun: o.noRun,
     pilot: (ctx) => {
       // Stay a step behind the leader (never on top of where he is going).
@@ -159,7 +160,7 @@ export function followLeader(o: FollowOptions): Step {
     onReset: (ctx) => {
       const a = ctx.actors.get(o.leader);
       if (!a || !home) return;
-      const k = o.checkpoints && wps ? lastCheckpoint(wps, idx) : -1;
+      const k = o.checkpoints && wps ? lastCheckpoint(wps, reached) : -1;
       if (k >= 0) {
         // At the last checkpoint he passed (where no guard sees them), the dog behind him on his path.
         const cp = wps![k]!;
@@ -168,9 +169,11 @@ export function followLeader(o: FollowOptions): Step {
         ctx.player.face(dirFromGridVector(cp.at.x - cp.back!.x, cp.at.y - cp.back!.y));
         ctx.world!.snapCamera();
         idx = k;
+        reached = k + 1;
       } else {
         a.setPosition(home.x, home.y);
         idx = 0;
+        reached = 0;
       }
       a.setBehavior({ kind: 'idle', face: 'player' });
       current = -1;
@@ -216,10 +219,12 @@ export function followLeader(o: FollowOptions): Step {
             if (wp.src !== null) ctx.checkSpot(to, `${o.leader}'s path, point ${wp.src + 1}`);
             a.setBehavior({ kind: 'goto', to, speed: (o.speed ?? L.SPEED) * (wp.hurry ? L.CROSS_PACE : 1) });
           } else if (a.arrived || Math.hypot(a.gx - to.x, a.gy - to.y) < 0.5) {
-            if (wp.back && !announced.has(idx)) {
-              announced.add(idx);
-              ctx.notice('CHECKPOINT', C.green);
-              ctx.game.audio.play('star');
+            if (idx >= reached) {
+              reached = idx + 1;
+              if (o.checkpoints && wp.back) {
+                ctx.notice('CHECKPOINT', C.green);
+                ctx.game.audio.play('star');
+              }
             }
             const gate = o.waitForGuards ? wp.gate : null;
             if (gate) {
@@ -229,10 +234,11 @@ export function followLeader(o: FollowOptions): Step {
                 a.setBehavior({ kind: 'idle' });
               }
               const ts = gate.watchers.map((i) => turns.get(`${idx}:${i}`)!);
-              if (!gateOpen(ts, gateWait, L.FRESH, L.MAX_WAIT) || d > L.CLOSE) {
+              const at = atGate(gateWait, ts, d <= L.CLOSE, dt, L.FRESH, L.MAX_WAIT);
+              if (!at.go) {
                 const g = guards[gate.watchers[0]!]!;
                 a.faceToward(g.gx, g.gy);
-                gateWait += dt;
+                gateWait = at.waited;
                 o.onUpdate?.(ctx, w, dt);
                 return;
               }
