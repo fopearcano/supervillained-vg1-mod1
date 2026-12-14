@@ -161,7 +161,6 @@
       "found": [
         "pennon",
         "spurs",
-        "lance",
         "saddle",
         "coif",
         "mittens",
@@ -172,17 +171,17 @@
       ]
     },
     "belly": {
-      "treats": 840,
-      "poops": 29,
-      "shooed": 13,
-      "digestion": 40
+      "treats": 821,
+      "poops": 28,
+      "shooed": 11,
+      "digestion": 73.5
     },
     "abilities": [
       "sermon",
       "knight"
     ],
     "coins": 7,
-    "playTime": 2194.866666667003,
+    "playTime": 2165.3499999999603,
     "savedAt": 1767268800000,
     "notice": null
   }
