@@ -4783,3 +4783,57 @@ temporary: a building, as a plain block of its exact size with its name on it.
     `minigame-art/zara-masonry.png` and `golden-horn-skiff.png`) and
     `scripts/paint_character_completion.py` (Watson's diagonals, the 17 supporting-cast sheets, the
     6 combat sheets).
+
+## Bullied, Zampanò barks back (the Green Zone, 2026-12-14, the owner)
+
+The owner: "Zampano shouldn't block when bullied, he should be able trying to bark back." In the
+walk (1.0) a bully's hold froze his bark with his legs: the band's fright (`scared`, 2.4 s) and
+Bagnaskiz's bump (`hurt`, 0.35 s; 0.6 s when its cost empties the hunger bar) both made him
+uncontrollable, and the bark asked for `controllable`. A press then was thrown away, his facing
+stayed where it was (a bump from behind was answered the wrong way), the bark did not touch the
+band, and the BARK button's ring said "ready" all along. Changed in the Green Zone's files only
+(`zampano.ts`, `actor.ts` and the story's fights, `story/walk/combat.ts`, are untouched; the
+story's bark never asked for `controllable`):
+
+- **The rule** (`systems/greenZone/threatLogic.ts`, pure, tested): `barkAllowed(state,
+  controllable, cooldown)`: off the cooldown, and free to act or held only by a bully (`hurt`,
+  `scared`). Peeing, squatting, drinking, fetching and the exit still hold it. The bark replaces
+  the hold (`bark` does not lock), so **a bark frees him at once**: no more trembling, his legs and
+  facing back. A dog who never barks is frozen exactly as before (the fright's length is still
+  `SCARE_TIME` then: `AmbushDirector.scareLength` with no cut).
+- **The aim**: while a bully holds him, or while the band circles him, the bark first turns him to
+  the nearest bully in reach (`barkAims`, `nearestBully`: the pug within `BARK.RANGE`, the band
+  within `AMBUSH.BARK_BACK_RANGE`), as the story's fights help thumbs (`faceNearest`). Free, he
+  barks where he faces, as before. Tested: turned that way (8 facings), the cone always reaches it.
+- **The band hears it** (`Ambush.barkBack`, called by `Threats` through the `BarkedBand` hook):
+  in the rush or the fright, each member within `BARK_BACK_RANGE` 3.6 tiles (their circle widens
+  to 3.4) and `BARK_BACK_HALF_ANGLE` 0.975 rad (the cats' widening of the bark) is pushed off
+  (`BARK_BACK_KNOCK` 3.2 tiles/s, the story's bark knock), flinches `BARK_BACK_FLINCH` 0.3 s (its
+  `hurt` clip, a red flash, no bark meanwhile; a squat is cut short, its pile already down), and
+  its next pile waits `BARK_BACK_HOLD` 0.5 s more. Each bark that reaches one cuts
+  `BARK_BACK_CUT` 0.6 s off the fright (`AmbushDirector.barkBack`; one in the rush counts in the
+  fright, and freezes him that much less), never below `SCARE_MIN` 0.6 s. A "YIP!" in the
+  member's colour and the bark's hit sound at its pitch (`bandFlinch` event; no new file, so the
+  test edition's list is unchanged). Measured (tests/barkBack.test.ts, the smoke): three barks at
+  the cooldown end the fright in about 1 s with 1 or 2 piles instead of 6. Kind, maybe too kind:
+  the numbers are on the list to play by hand (BACKLOG, the Green Zone ambush).
+- **Presses are kept**: the walk takes a BARK press only when the bark can go; one made in the
+  cooldown or a pee stays in `Input` (`INPUT.ACTION_TTL` 0.25 s) and barks as soon as it can,
+  instead of vanishing. Scene changes still clear it.
+- **The BARK button's ring** reads the same rule (`barkReadiness`): empty while a pee, a squat, a
+  drink or a fetch holds the bark, full when frightened or bumped (he can bark).
+- **Checks**: `tests/threats.test.ts` (the rule for every state, the ring, the aim, the nearest
+  bully), `tests/ambush.test.ts` (the cut, in the rush and the fright, the floor, ignored outside),
+  `tests/barkBack.test.ts` (the real Zampano, pug and band: a bump from behind answered and hit, a
+  press kept through a pee and the cooldown, the fright unchanged with no bark, shorter with barks),
+  `npm run smoke -- walk` (frightened, a bark frees him and reaches them; three barks: 1.08 s, 2
+  piles; bumped from behind, the bark in the flinch turns him and hits), `npm run smoke:greenzone`,
+  `npm run screens -- ambush m4` (a new shot, `g-ambush-barkback.png`: WOOF!, his colour back, a
+  YIP! over the one reached). The number lock records the seven new `AMBUSH` keys.
+- **The pixel locks** (not run with this change): the ring now dims while he pees, squats, drinks
+  or fetches, so `gz-pee` (shot mid-pee) changes, and `gz-poop` and `gz-cat-ball` may (if the
+  squat or a fetch is under way at the shot); `gz-attack` should not (its presses come after a
+  `faceToward`, off the cooldown; a press in a bump's flinch, once dropped, would now bark) and
+  `gz-ambush` does not press BARK. To be checked (`npm run lock -- check pixels --only
+  gz-digestion,gz-attack,gz-ambush`) and recorded with a note in `docs/baselines/README.md`.
+  Playtest and saves cannot change (1.0 is not autoplayed; nothing saved changed).

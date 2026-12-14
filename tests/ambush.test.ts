@@ -108,6 +108,92 @@ describe("the band's ambush in the Green Zone (sequence)", () => {
   });
 });
 
+/** A director walked to NOW!: the rush under way (no band arrived), on the first step of 'jump'. */
+function toTheRush(seed = 3): AmbushDirector {
+  const d = new AmbushDirector(TIMING, new Rng(seed));
+  run(d, 2, () => 0.4);
+  d.update(DT, 0.5, false);
+  expect(d.phase).toBe('jump');
+  return d;
+}
+
+/** Steps a director (progress at the middle) until `phase`; the seconds it took. */
+function until(d: AmbushDirector, phase: string, arrived = false): number {
+  let t = 0;
+  while (d.phase !== phase && t < 30) {
+    d.update(DT, 0.5, arrived);
+    t += DT;
+  }
+  return t;
+}
+
+describe('he barks back: the fright runs shorter (the owner)', () => {
+  it('with no bark-back the fright is SCARE_TIME, as it always was', () => {
+    const d = toTheRush();
+    until(d, 'scare');
+    expect(d.cutBy).toBe(0);
+    expect(d.scareLength).toBe(AMBUSH.SCARE_TIME);
+    expect(until(d, 'leave')).toBeCloseTo(AMBUSH.SCARE_TIME, 1);
+  });
+
+  it('each bark-back in the fright brings their leaving forward by BARK_BACK_CUT', () => {
+    const d = toTheRush();
+    until(d, 'scare');
+    run(d, 0.2, () => 0.5);
+    d.barkBack(AMBUSH.BARK_BACK_CUT);
+    run(d, 0.5, () => 0.5);
+    d.barkBack(AMBUSH.BARK_BACK_CUT);
+    expect(d.cutBy).toBeCloseTo(2 * AMBUSH.BARK_BACK_CUT, 9);
+    expect(d.scareLength).toBeCloseTo(AMBUSH.SCARE_TIME - 2 * AMBUSH.BARK_BACK_CUT, 9);
+    expect(0.7 + until(d, 'leave')).toBeCloseTo(AMBUSH.SCARE_TIME - 2 * AMBUSH.BARK_BACK_CUT, 1);
+  });
+
+  it('one taken in the rush counts in the fright', () => {
+    const d = toTheRush();
+    d.barkBack(AMBUSH.BARK_BACK_CUT);
+    until(d, 'scare');
+    expect(d.scareLength).toBeCloseTo(AMBUSH.SCARE_TIME - AMBUSH.BARK_BACK_CUT, 9);
+    expect(until(d, 'leave')).toBeCloseTo(AMBUSH.SCARE_TIME - AMBUSH.BARK_BACK_CUT, 1);
+  });
+
+  it('never shorter than SCARE_MIN; a cut past what is left ends it at once', () => {
+    const d = toTheRush();
+    until(d, 'scare');
+    for (let k = 0; k < 10; k++) d.barkBack(AMBUSH.BARK_BACK_CUT);
+    expect(d.scareLength).toBe(AMBUSH.SCARE_MIN);
+    expect(until(d, 'leave')).toBeCloseTo(AMBUSH.SCARE_MIN, 1);
+    // Half way through a fright, a cut past the time left: they leave on the next step.
+    const e = toTheRush(5);
+    until(e, 'scare');
+    run(e, 1.5, () => 0.5);
+    e.barkBack(AMBUSH.SCARE_TIME);
+    expect(e.update(DT, 0.5, false).map((x) => x.kind)).toEqual(['leave']);
+  });
+
+  it('a bark before the rush, or once they leave, cuts nothing', () => {
+    const d = new AmbushDirector(TIMING, new Rng(4));
+    run(d, 2, () => 0.4);
+    expect(d.phase).toBe('voices');
+    d.barkBack(AMBUSH.BARK_BACK_CUT);
+    expect(d.cutBy).toBe(0);
+    d.update(DT, 0.5, false);
+    until(d, 'leave', true);
+    d.barkBack(AMBUSH.BARK_BACK_CUT);
+    expect(d.cutBy).toBe(0);
+    until(d, 'done');
+    d.barkBack(AMBUSH.BARK_BACK_CUT);
+    expect(d.cutBy).toBe(0);
+  });
+
+  it('the numbers leave room for it: a few barks free him from most of the second round of piles', () => {
+    expect(AMBUSH.SCARE_MIN).toBeGreaterThan(0);
+    expect(AMBUSH.SCARE_MIN).toBeLessThan(AMBUSH.SCARE_TIME);
+    expect(AMBUSH.BARK_BACK_CUT).toBeGreaterThan(0);
+    // The circle at its widest is still in reach of a bark-back.
+    expect(AMBUSH.BARK_BACK_RANGE).toBeGreaterThan(AMBUSH.RING_WIDEN_TO);
+  });
+});
+
 describe("level 1: where the band comes in from, and its lines", () => {
   const map = new GameMap(loadLevel(LEVEL_1));
   const amb = LEVEL_1.events.ambush!;

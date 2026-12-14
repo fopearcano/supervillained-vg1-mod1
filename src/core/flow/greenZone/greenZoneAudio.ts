@@ -46,6 +46,8 @@ export function bindGameAudio(events: Emitter<GameEvents>, audio: AudioEngine): 
   events.on('ambushJump', () => audio.play('swish'));
   events.on('ambushScare', () => audio.play('hurt'));
   events.on('ambushBark', (e) => audio.play('bark', { rate: bandRate(e.who), volume: 0.8 }));
+  // His bark-back lands: a yelp from the one it reached (the bark's hit, at its pitch).
+  events.on('bandFlinch', (e) => audio.play('hit', { rate: bandRate(e.who) * 1.2, volume: 0.8 }));
   events.on('bandPoop', () => audio.play('poop', { volume: 0.6 }));
   events.on('attackStart', () => {
     audio.play('alarm');

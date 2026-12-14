@@ -1269,6 +1269,27 @@ const SCENARIOS = {
       const s = window.__sv.scene();
       return { ...s.debugState(), bandPoops: s.rules.poops.length, ownPoops: s.rules.stats.poops };
     })));
+    // He barks back (the owner): a new walk to the fright, and a bark at once: WOOF!, his colour
+    // back, the one it reached pushed off with a YIP!. Played by steps with the loop stopped.
+    await page.evaluate(() => window.__sv.flow.play(1));
+    await wait(900);
+    console.log('barkback', JSON.stringify(await page.evaluate(() => {
+      const sv = window.__sv;
+      const s = sv.scene();
+      const input = sv.game.input;
+      sv.game.loop.stop();
+      s.teleport(51.1, 48.6);
+      input.override = { x: 0, y: -0.7 };
+      for (let k = 0; k < 600 && s.ambush.director.phase !== 'jump'; k++) sv.step(1);
+      input.override = null;
+      for (let k = 0; k < 300 && s.ambush.director.phase !== 'scare'; k++) sv.step(1);
+      sv.step(20);
+      input.trigger('bark');
+      sv.step(10);
+      return { player: s.player.state, cut: s.ambush.director.cutBy };
+    })));
+    await page.screenshot({ path: `${OUT}/g-ambush-barkback.png` });
+    await page.evaluate(() => window.__sv.game.loop.start());
     await page.close();
   },
 

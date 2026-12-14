@@ -228,6 +228,13 @@ export class GameFx {
       this.particles.burst(g.x, g.y, { count: 8, textures: ['pixel'], colors: [0xaee0ff, 0xffffff], speed: [30, 60], life: [0.4, 0.7], gravity: 160, angle: [-Math.PI * 0.9, -Math.PI * 0.1] });
       this.camera.shake(AMBUSH.SHAKE);
     });
+    // His bark-back reached one of them: a yelp over it and a small burst (it flinches, pushed off).
+    events.on('bandFlinch', (e) => {
+      const g = at(e.x, e.y, 16);
+      this.particles.burst(g.x, g.y, { count: 6, textures: ['sparkle', 'cross'], colors: [0xffffff, 0x3ff0ff], speed: [30, 60], life: [0.25, 0.45], drag: 4 });
+      const p = at(e.x, e.y, 34);
+      this.popups.text('YIP!', p.x, p.y, { color: BAND_COLOR[e.who] ?? C.white, glow: 'self' }, 0.6, -18, false, p.gy);
+    });
     events.on('bandPoop', (e) => {
       const p = at(e.x, e.y, 26);
       this.popups.icon('poop', p.x, p.y, 2, FX.POPUP_TIME, -8, undefined, p.gy);

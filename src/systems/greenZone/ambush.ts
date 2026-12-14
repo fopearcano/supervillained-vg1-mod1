@@ -9,6 +9,8 @@ import { AmbushDirector, type AmbushSignal } from './ambushLogic';
 import { offscreenEntry, standsAt, type Entry, type Point } from './ambushEntry';
 import { randomSpotNear } from './placement';
 import type { Rules, WorldAccess } from './rules';
+import { inBarkCone } from './threatLogic';
+import type { BarkedBand } from './threats';
 
 interface Member {
   readonly key: string;
@@ -35,9 +37,10 @@ export type ViewSize = () => { w: number; h: number };
  * rush in from outside the view, from the sides, frighten him, poop around him and run off. The
  * sequence is AmbushDirector (pure); where they come in from, ambushEntry (pure); this makes the
  * actors, freezes him and drops the piles (Rules.dropPoop: they pollute like his, are cleaned by
- * his pee, and are not counted as his). Effects and sounds react to the events.
+ * his pee, and are not counted as his). Effects and sounds react to the events. He can bark back
+ * (Threats calls barkBack): those in reach are pushed off and flinch, and the fright runs shorter.
  */
-export class Ambush {
+export class Ambush implements BarkedBand {
   readonly director: AmbushDirector;
   readonly band: Member[] = [];
   private readonly rng: Rng;
@@ -59,6 +62,51 @@ export class Ambush {
   /** Bagnaskiz's usual attack must wait (he is with his band, or they have only just left). */
   get holdsAttack(): boolean {
     return this.director.holdsAttack;
+  }
+
+  /** They are circling him, frightening him (his bark aims at the nearest of them). */
+  get frightening(): boolean {
+    return this.director.phase === 'scare';
+  }
+
+  /** Where they stand while a bark can reach them (the rush and the fright), or none. */
+  targets(): Point[] {
+    const phase = this.director.phase;
+    if (phase !== 'jump' && phase !== 'scare') return [];
+    return this.band.map((m) => ({ x: m.actor.gx, y: m.actor.gy }));
+  }
+
+  /**
+   * Zampanò barks back from (x, y) along (fx, fy), in the rush or the fright: each member in reach
+   * (AMBUSH.BARK_BACK_RANGE, BARK_BACK_HALF_ANGLE) is pushed off, flinches (no bark from it
+   * meanwhile) and holds its next pile; if any was reached, the fright runs shorter
+   * (AmbushDirector.barkBack). Returns how many were reached.
+   */
+  barkBack(x: number, y: number, fx: number, fy: number): number {
+    const phase = this.director.phase;
+    if (phase !== 'jump' && phase !== 'scare') return 0;
+    let reached = 0;
+    for (const m of this.band) {
+      const a = m.actor;
+      if (!inBarkCone(x, y, fx, fy, a.gx, a.gy, AMBUSH.BARK_BACK_RANGE, AMBUSH.BARK_BACK_HALF_ANGLE)) continue;
+      const dx = a.gx - x;
+      const dy = a.gy - y;
+      const d = Math.hypot(dx, dy);
+      // Touching (no way out from him): pushed the way he barks.
+      const ux = d > 1e-3 ? dx / d : fx / (Math.hypot(fx, fy) || 1);
+      const uy = d > 1e-3 ? dy / d : fy / (Math.hypot(fx, fy) || 1);
+      a.knock(ux * AMBUSH.BARK_BACK_KNOCK, uy * AMBUSH.BARK_BACK_KNOCK);
+      a.emote('hurt', AMBUSH.BARK_BACK_FLINCH);
+      a.flash(AMBUSH.BARK_BACK_FLINCH * 0.5);
+      // A squat it was in is cut short (its pile already lies there): it goes on round.
+      m.squatLeft = 0;
+      m.barkIn = Math.max(m.barkIn, AMBUSH.BARK_BACK_FLINCH);
+      m.poopIn = Math.max(0, m.poopIn) + AMBUSH.BARK_BACK_HOLD;
+      this.world.events.emit('bandFlinch', { x: a.gx, y: a.gy, who: m.key });
+      reached++;
+    }
+    if (reached > 0) this.director.barkBack(AMBUSH.BARK_BACK_CUT);
+    return reached;
   }
 
   /** They have shown themselves (for the radar). */
@@ -113,7 +161,8 @@ export class Ambush {
         events.emit('ambushJump', { x: player.gx, y: player.gy });
         break;
       case 'scare': {
-        player.startAction('scared', AMBUSH.SCARE_TIME);
+        // SCARE_TIME, less what his bark-backs in the rush have cut (none: as it always was).
+        player.startAction('scared', this.director.scareLength);
         const lead = this.band[0];
         if (lead) player.knockback(player.gx - lead.actor.gx, player.gy - lead.actor.gy, AMBUSH.SCARE_KNOCK);
         const every = (AMBUSH.SCARE_TIME - 0.5) / Math.max(1, AMBUSH.POOPS_EACH);

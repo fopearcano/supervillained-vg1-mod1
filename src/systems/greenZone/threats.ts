@@ -1,13 +1,23 @@
-import { BAGNASKIZ, BALL, BARK, CAT } from '../../config';
+import { AMBUSH, BAGNASKIZ, BALL, BARK, CAT } from '../../config';
 import type { Input } from '../../core/input';
 import { Rng } from '../../core/util/rng';
 import { Bagnaskiz, Ball, Cat } from '../../entities/critters';
-import { dirToGridVector } from '../../core/math/projection';
+import { dirFromGridVector, dirToGridVector } from '../../core/math/projection';
 import type { LevelDef, PollutionWaveSettings } from '../world/level';
 import { POLLUTION } from '../../config';
 import { randomSpotNear } from './placement';
 import type { Rules, WorldAccess } from './rules';
-import { AttackDirector, inBarkCone, magnetPull, PollutionWaveDirector } from './threatLogic';
+import {
+  AttackDirector,
+  barkAims,
+  barkAllowed,
+  barkReadiness,
+  inBarkCone,
+  magnetPull,
+  nearestBully,
+  PollutionWaveDirector,
+  type BullySpot,
+} from './threatLogic';
 
 const CAT_TINTS = [0xffffff, 0xd8d8d8, 0xfff0c0];
 
@@ -15,6 +25,16 @@ interface PendingHit {
   delay: number;
   fromX: number;
   fromY: number;
+}
+
+/** What the bark needs from Bagnaskiz's band (systems/greenZone/ambush.ts, Ambush). */
+export interface BarkedBand {
+  /** They are circling him, frightening him: his bark aims at the nearest of them. */
+  readonly frightening: boolean;
+  /** Where the members stand while a bark can reach them (the rush and the fright), or none. */
+  targets(): readonly { x: number; y: number }[];
+  /** He barked from (x, y) along (fx, fy): those in reach flinch, the fright runs shorter; how many. */
+  barkBack(x: number, y: number, fx: number, fy: number): number;
 }
 
 /**
@@ -37,6 +57,8 @@ export class Threats {
    * systems/greenZone/ambush.ts): his usual attack does not start then.
    */
   attackHeld: () => boolean = () => false;
+  /** Bagnaskiz's band, when the walk has one: a bark reaches them too (he barks back). */
+  band: BarkedBand | null = null;
 
   constructor(
     private readonly world: WorldAccess,
@@ -51,15 +73,19 @@ export class Threats {
     this.rng = new Rng(level.seed ^ 0x5bd1e995);
   }
 
+  /** The BARK button's ring: the cooldown, or nothing while a pee, a squat, a drink or a fetch holds the bark. */
   get barkReadiness(): number {
-    return 1 - Math.max(0, this.barkCooldown) / BARK.COOLDOWN;
+    const p = this.world.player;
+    return barkReadiness(p.state, p.controllable, this.barkCooldown, BARK.COOLDOWN);
   }
 
   update(dt: number, input: Input): void {
     const { player, map, events } = this.world;
     if (this.barkCooldown > 0) this.barkCooldown -= dt;
-    // The action button (labelled BARK here) or a bark gesture / B.
-    if (input.consumeAny(['action', 'bark'])) this.tryBark();
+    // The action button (labelled BARK here) or a bark gesture / B. Held by a bully (the pug's
+    // bump, the band's fright) he still barks; a press he cannot bark with yet (the cooldown, a
+    // pee...) is left in Input, which keeps it INPUT.ACTION_TTL s: it barks as soon as it can.
+    if (barkAllowed(player.state, player.controllable, this.barkCooldown) && input.consumeAny(['action', 'bark'])) this.tryBark();
 
     // Delayed bark hits (the sound wave travels).
     for (let k = this.pendingHits.length - 1; k >= 0; k--) {
@@ -154,10 +180,15 @@ export class Threats {
     }
   }
 
+  /** A bark (update has checked barkAllowed): it replaces a bully's hold, so he can move again at once. */
   private tryBark(): void {
     const { player, events } = this.world;
-    if (this.barkCooldown > 0 || !player.controllable) return;
     this.barkCooldown = BARK.COOLDOWN;
+    // Bumped from behind, or frightened with them all round: he turns to the nearest bully in reach.
+    if (barkAims(player.state, this.band?.frightening ?? false)) {
+      const target = nearestBully(player.gx, player.gy, this.bullies());
+      if (target) player.face(dirFromGridVector(target.x - player.gx, target.y - player.gy, player.facing));
+    }
     player.startAction('bark', BARK.ANIM_TIME);
     player.bump(0.18);
     const f = dirToGridVector(player.facing);
@@ -170,6 +201,16 @@ export class Threats {
     for (const cat of this.cats) {
       if (inBarkCone(player.gx, player.gy, f.x, f.y, cat.gx, cat.gy, BARK.RANGE * 1.3, BARK.HALF_ANGLE * 1.3)) cat.startle();
     }
+    this.band?.barkBack(player.gx, player.gy, f.x, f.y);
+  }
+
+  /** The bullies a bark can answer, each with its reach: the roaming pug, the band in its rush or fright. */
+  private bullies(): BullySpot[] {
+    const out: BullySpot[] = [];
+    const pug = this.pug;
+    if (pug && pug.active) out.push({ x: pug.gx, y: pug.gy, reach: BARK.RANGE });
+    for (const t of this.band?.targets() ?? []) out.push({ x: t.x, y: t.y, reach: AMBUSH.BARK_BACK_RANGE });
+    return out;
   }
 
   private spawn(dt: number): void {

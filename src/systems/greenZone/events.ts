@@ -40,6 +40,8 @@ export interface GameEvents extends Record<string, unknown> {
   /** Zampanò frozen with fright. */
   ambushScare: At;
   ambushBark: At & { who: string };
+  /** His bark-back reached a band member: pushed off, it flinches (systems/greenZone/ambush.ts, barkBack). */
+  bandFlinch: At & { who: string };
   /** A band member's poop pile (not counted as Zampanò's). */
   bandPoop: At & { who: string };
   ambushLeave: At;

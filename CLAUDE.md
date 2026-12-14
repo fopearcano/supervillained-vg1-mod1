@@ -180,8 +180,10 @@ input helper, is a plain class with none).
   checks, one drawing cut into 16 px columns each sorted at its own front edge, `buildingPieces`)), `greenZone/` (the walk's `rules.ts`, `threats.ts`, `scoring.ts`, `lives.ts`,
   `placement.ts`, `events.ts`, `hideSpot.ts`, `tipQueue.ts`; the band's ambush: `ambushLogic.ts` (a pure sequence),
   `ambushEntry.ts` (where they rush in from) and `ambush.ts` (Bagnaskiz, Jack and Watson as
-  `Actor`s: voices from off-screen, a big NOW!, the rush, the fright, their poop); who and the lines
-  are level data (`events.ambush`), timings `AMBUSH`), `player/needs.ts`, `combat/` (`cutOff.ts`: Jack's cut-off, a lane and a dash; `dirtyTrick.ts`: Watson's dirty trick, a squat by a store and a pile; `toll.ts`: Bagnaskiz's toll, a store taken under his paw; BARK / SWORD /
+  `Actor`s: voices from off-screen, a big NOW!, the rush, the fright, their poop, his bark-back:
+  `barkBack`); who and the lines are level data (`events.ambush`), timings `AMBUSH`;
+  `threatLogic.ts`: the bark's pure rules, `barkAllowed` (a bully's hold stops his legs, not his
+  bark), the aim at the nearest bully, the BARK ring), `player/needs.ts`, `combat/` (`cutOff.ts`: Jack's cut-off, a lane and a dash; `dirtyTrick.ts`: Watson's dirty trick, a squat by a store and a pile; `toll.ts`: Bagnaskiz's toll, a store taken under his paw; BARK / SWORD /
   SHIELD rules; numbers in `COMBAT`), `player/stride.ts` (his legs, facing and look-ahead from his
   actual motion), `story/` (`dialogueGestures.ts`, `visorSlit.ts`,
   `headGearPose.ts`, `goalPointer.ts`: where the walk's goal pointer and name go; the siege of 7.3-7.9:

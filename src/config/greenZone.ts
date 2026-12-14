@@ -306,8 +306,25 @@ export const AMBUSH = {
    * him: they poop where they run, so the piles spread out of one pee's reach. */
   RING: 2,
   RING_WIDEN_TO: 3.4,
-  /** Seconds Zampanò stays frozen with fright while they bark around him. */
+  /** Seconds Zampanò stays frozen with fright while they bark around him (if he never barks back). */
   SCARE_TIME: 2.4,
+  /**
+   * He barks back (the owner: bullied, he can still try): a bark in the rush or the fright reaches
+   * the band members within BARK_BACK_RANGE tiles and BARK_BACK_HALF_ANGLE radians of where he
+   * barks (wider than at the pug, as at the cats: the circle widens to RING_WIDEN_TO). Each one
+   * reached is pushed off (BARK_BACK_KNOCK tiles/s, decaying), flinches for BARK_BACK_FLINCH s (no
+   * bark from it meanwhile) and its next pile waits BARK_BACK_HOLD s more. Each bark that reaches
+   * one cuts BARK_BACK_CUT s off the fright (one taken in the rush counts in it), never below
+   * SCARE_MIN s: they leave sooner, with fewer piles. A bark also ends his own freeze at once
+   * (systems/greenZone/threatLogic.ts, barkAllowed).
+   */
+  BARK_BACK_RANGE: 3.6,
+  BARK_BACK_HALF_ANGLE: 0.975,
+  BARK_BACK_KNOCK: 3.2,
+  BARK_BACK_FLINCH: 0.3,
+  BARK_BACK_HOLD: 0.5,
+  BARK_BACK_CUT: 0.6,
+  SCARE_MIN: 0.6,
   /** Push away from the leader when the fright starts (tiles/s). */
   SCARE_KNOCK: 3,
   /** Circling speed around him (tiles/s) and seconds between two barks of each one. */

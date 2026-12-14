@@ -90,6 +90,11 @@ The briefing text in the video summarizes the rules: *"MAKE A WALK. COLLECT ENOU
 - **Bagnaskiz**, the bully pug, arrives: he heads toward green areas and leaves a trail of pollution.
 - **BARK button**: Zampanò barks and fires a short-range sound wave (pixel arcs `)))`) that pushes Bagnaskiz back. After N hits, he flees. The attack ends when he flees and zone health is back above the threshold.
 - This is the "shooter" part of the game: aiming is determined by the direction Zampanò is facing.
+- **Bullied, he can still bark back** (the owner): Bagnaskiz's bump and his band's fright (the
+  ambush half way, `docs/STORY.md`, 1.0) stop his legs, not his bark. A bark then goes out at once and ends the hold; it turns him to the
+  nearest bully in reach (a bump from behind is answered). Peeing, squatting, drinking and fetching
+  still hold the bark (the BARK button's ring shows it empty then), and a press made then waits a
+  moment and barks as soon as he can (`systems/greenZone/threatLogic.ts`, `barkAllowed`).
 
 **Cats = Money**
 - Occasionally, cats appear and run away from Zampanò (simple fleeing AI that navigates around obstacles).

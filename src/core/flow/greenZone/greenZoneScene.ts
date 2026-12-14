@@ -99,6 +99,8 @@ export class GameScene implements Scene {
     this.ambush = ambush ? new Ambush(this, this.rules, ambush, levelDef.seed, () => ({ w: this.game.width, h: this.game.height })) : null;
     // While his band lies in wait (and a little after they leave), Bagnaskiz does not also roam.
     this.threats.attackHeld = () => this.ambush?.holdsAttack ?? false;
+    // Frightened by them, he can bark back: his bark reaches the band too.
+    this.threats.band = this.ambush;
     this.fx = new GameFx(this.events, this.player, this.camera, () => this.rules.poopWarning);
     this.world.decalLayer.addChild(this.fx.below, this.magnetRings);
     this.fx.terrainAt = (x, y) => {

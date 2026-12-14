@@ -8,7 +8,8 @@ import type { Rng } from '../../core/util/rng';
  *  waiting  the band is out of sight, silent
  *  voices   from `warnFrom`: their lines from off-screen, more and more often as he gets closer
  *  jump     he reached `at`: NOW! and, at the same moment, they rush in from outside the view
- *  scare    he is frozen with fright; they bark around him and poop
+ *  scare    he is frozen with fright; they bark around him and poop (SCARE_TIME, less what his
+ *           bark-backs cut: barkBack)
  *  leave    they run off
  *  done     gone (or skipped: he got past `until` without triggering it, e.g. a teleport)
  */
@@ -45,6 +46,8 @@ export class AmbushDirector {
   /** Seconds left of the grace after they leave, before Bagnaskiz's usual attack may start. */
   private grace = 0;
   private skipped = false;
+  /** Seconds his bark-backs have cut off the fright (barkBack). */
+  private cut = 0;
 
   constructor(
     readonly timing: AmbushTiming,
@@ -115,7 +118,7 @@ export class AmbushDirector {
         }
         break;
       case 'scare':
-        if (this.t >= AMBUSH.SCARE_TIME) {
+        if (this.t >= this.scareLength) {
           this.enter('leave');
           out.push({ kind: 'leave' });
         }
@@ -129,6 +132,25 @@ export class AmbushDirector {
         break;
     }
     return out;
+  }
+
+  /**
+   * He barked back at the band (it reached one of them): the fright ends `seconds` sooner, never
+   * shorter than AMBUSH.SCARE_MIN. Taken in the rush, it counts in the fright to come; before the
+   * rush or once they leave, it is ignored.
+   */
+  barkBack(seconds: number): void {
+    if (this.phase === 'jump' || this.phase === 'scare') this.cut += Math.max(0, seconds);
+  }
+
+  /** Seconds cut off the fright so far by his bark-backs. */
+  get cutBy(): number {
+    return this.cut;
+  }
+
+  /** How long the fright lasts: SCARE_TIME with no bark-back (as it always did), less the cuts. */
+  get scareLength(): number {
+    return Math.max(Math.min(AMBUSH.SCARE_MIN, AMBUSH.SCARE_TIME), AMBUSH.SCARE_TIME - this.cut);
   }
 
   /** Seconds since the current phase began (scare: for timing barks and poops). */

@@ -28,6 +28,64 @@ export function inBarkCone(
 }
 
 /**
+ * The holds a bully puts on Zampanò in the Green Zone: the pug's bump (and a life lost to its
+ * cost: `hurt`) and the band's fright (`scared`). They stop his legs, not his bark (the owner:
+ * bullied, he can still try to bark back). Peeing, squatting, drinking, fetching a ball and
+ * leaving by the exit still hold the bark (entities/zampano.ts, ZState).
+ */
+const BULLIED: ReadonlySet<string> = new Set(['hurt', 'scared']);
+
+/** He is held by a bully now (the pug's bump, the band's fright). */
+export function heldByBully(state: string): boolean {
+  return BULLIED.has(state);
+}
+
+/**
+ * Can a bark go out now: off its cooldown, and free to act or held only by a bully. `state` and
+ * `controllable` are Zampanò's (Zampano.state, Zampano.controllable).
+ */
+export function barkAllowed(state: string, controllable: boolean, cooldown: number): boolean {
+  return cooldown <= 0 && (controllable || BULLIED.has(state));
+}
+
+/**
+ * How ready the BARK button shows (0..1): the cooldown run down, or 0 while something other than a
+ * bully holds him (a pee, a squat, a drink, a fetch: a press then would not bark).
+ */
+export function barkReadiness(state: string, controllable: boolean, cooldown: number, fullCooldown: number): number {
+  if (!controllable && !BULLIED.has(state)) return 0;
+  return 1 - Math.max(0, Math.min(fullCooldown, cooldown)) / fullCooldown;
+}
+
+/**
+ * The bark turns him to the nearest bully in reach (aim help for thumbs, as the story's fights
+ * have): while a bully holds him (a bump from behind is answered) or the band's fright is on.
+ */
+export function barkAims(state: string, frightOn: boolean): boolean {
+  return frightOn || BULLIED.has(state);
+}
+
+/** A bully a bark can answer: where it stands and how far a bark reaches it (tiles). */
+export interface BullySpot {
+  x: number;
+  y: number;
+  reach: number;
+}
+
+/** The nearest bully within its reach of (px, py), or null (the first one listed on a tie). */
+export function nearestBully<T extends BullySpot>(px: number, py: number, bullies: readonly T[]): T | null {
+  let best: T | null = null;
+  let bestD = Infinity;
+  for (const b of bullies) {
+    const d = Math.hypot(b.x - px, b.y - py);
+    if (d > b.reach || d >= bestD) continue;
+    best = b;
+    bestD = d;
+  }
+  return best;
+}
+
+/**
  * Ball magnet: pull speed (tiles/s) toward the ball at distance d.
  * Zero outside the radius, strongest at the ball.
  */

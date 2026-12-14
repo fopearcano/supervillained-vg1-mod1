@@ -997,6 +997,84 @@ async function walkChecks(page) {
   });
   check(west.phase === 'scare' && west.stuck === 0 && west.far.every((d) => d < 3.6), `on the west trail too they run in and reach him (${west.phase}, band at ${west.far.join(', ')}, stuck ${west.stuck})`);
 
+  // He barks back (the owner): frightened, a bark goes out at once and frees him; the one it reaches
+  // flinches; barking on, the fright runs shorter and fewer piles are dropped. Played by steps.
+  await page.evaluate(() => window.__sv.flow.play(1));
+  await wait(900);
+  const back = await page.evaluate(() => {
+    const sv = window.__sv;
+    const s = sv.scene();
+    const input = sv.game.input;
+    const log = { scare: -1, leave: -1, flinch: 0, barks: 0 };
+    s.events.on('ambushScare', () => (log.scare = s.rules.stats.time));
+    s.events.on('ambushLeave', () => (log.leave = s.rules.stats.time));
+    s.events.on('bandFlinch', () => log.flinch++);
+    s.events.on('bark', () => log.barks++);
+    s.teleport(51.1, 48.6);
+    input.override = { x: 0, y: -0.7 };
+    for (let k = 0; k < 600 && s.ambush.director.phase !== 'jump'; k++) sv.step(1);
+    input.override = null;
+    for (let k = 0; k < 300 && s.ambush.director.phase !== 'scare'; k++) sv.step(1);
+    const frozen = s.player.state;
+    sv.step(6);
+    input.trigger('bark');
+    sv.step(1);
+    const after = s.player.state;
+    const firstFlinch = log.flinch;
+    // Two more, each as the cooldown runs down (27 steps).
+    for (let k = 0; k < 2; k++) {
+      sv.step(28);
+      input.trigger('bark');
+      sv.step(1);
+    }
+    for (let k = 0; k < 600 && s.ambush.director.phase === 'scare'; k++) sv.step(1);
+    return { frozen, after, firstFlinch, ...log, fright: +(log.leave - log.scare).toFixed(2), piles: s.rules.poops.length, cut: +s.ambush.director.cutBy.toFixed(2) };
+  });
+  check(back.frozen === 'scared' && back.after === 'bark', `frightened, his bark goes out at once and frees him (${back.frozen} -> ${back.after})`);
+  check(back.firstFlinch >= 1, `his bark-back reaches the band: ${back.firstFlinch} flinch at the first bark, ${back.flinch} in all`);
+  check(back.barks === 3 && back.cut > 0 && back.fright > 0 && back.fright < 2.4 - 0.6, `barking back the fright runs shorter (${back.fright} s instead of 2.4, ${back.cut} s cut by ${back.barks} barks)`);
+  check(back.piles < 6, `they drop fewer piles (${back.piles} instead of 6)`);
+
+  // Bagnaskiz bumps him from behind: the bark still goes out in the flinch, turned to him, and hits.
+  await page.evaluate(() => window.__sv.flow.play(1));
+  await wait(900);
+  const bumped = await page.evaluate(() => {
+    const sv = window.__sv;
+    const s = sv.scene();
+    const input = sv.game.input;
+    const log = { bump: 0, barks: 0, hits: 0 };
+    s.events.on('bump', () => log.bump++);
+    s.events.on('bark', () => log.barks++);
+    s.events.on('barkHit', () => log.hits++);
+    s.ambush?.skip();
+    s.teleport(27.5, 29.5); // on the road at 72 %: the scripted attack
+    for (let k = 0; k < 240 && !s.threats.pug?.active; k++) sv.step(1);
+    const pug = s.threats.pug;
+    if (!pug) return { error: 'no pug came' };
+    let flinch = null;
+    for (let tries = 0; tries < 8 && log.bump === 0; tries++) {
+      // Right beside the pug, his back to it.
+      for (const [dx, dy] of [[0.4, 0.2], [-0.4, -0.2], [0.2, -0.4], [-0.2, 0.4]]) {
+        if (s.map.isWalkable(Math.floor(pug.gx + dx), Math.floor(pug.gy + dy)) && !s.map.circleBlocked(pug.gx + dx, pug.gy + dy, 0.22)) {
+          s.teleport(pug.gx + dx, pug.gy + dy);
+          sv.faceToward(s.player.gx + dx, s.player.gy + dy);
+          break;
+        }
+      }
+      for (let k = 0; k < 90 && log.bump === 0; k++) sv.step(1);
+    }
+    flinch = s.player.state;
+    const facedBefore = s.player.facing;
+    input.trigger('bark');
+    sv.step(1);
+    const after = s.player.state;
+    const facedAfter = s.player.facing;
+    sv.step(30);
+    return { ...log, flinch, after, facedBefore, facedAfter, pugHits: pug.hits };
+  });
+  check(!bumped.error && bumped.bump >= 1 && bumped.flinch === 'hurt' && bumped.after === 'bark' && bumped.barks === 1, `bumped by Bagnaskiz, his bark goes out in the flinch (${bumped.error ?? `${bumped.bump} bump, ${bumped.flinch} -> ${bumped.after}, ${bumped.barks} bark`})`);
+  check(bumped.hits >= 1, `turned to the pug behind him (${bumped.facedBefore} -> ${bumped.facedAfter}), the bark hits him (${bumped.hits} hit)`);
+
   // Jumping past the middle (a teleport): no ambush, nothing held.
   await page.evaluate(() => window.__sv.flow.play(1));
   await wait(900);

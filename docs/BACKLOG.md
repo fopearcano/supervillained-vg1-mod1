@@ -213,7 +213,9 @@ out of the map on purpose (7.5's woman finds it gone).
 3. **The Green Zone ambush needs playing by a person**: its numbers were set by eye and checked
    by scripts, not by play. Timings in `AMBUSH` (`config/greenZone.ts`: how often the voices come, the
    fright's length, six poop piles, the grace before Bagnaskiz comes back, where they rush in
-   from and how fast, the big NOW!'s timing); where it starts and springs (25 % / 50 %) and the
+   from and how fast, the big NOW!'s timing, and his bark-back (2026-12-14: `BARK_BACK_*`,
+   `SCARE_MIN`; measured by script, three barks at the cooldown end the fright in about 1 s with 1
+   or 2 piles instead of 6: maybe too kind)); where it starts and springs (25 % / 50 %) and the
    lines in the level data (`LEVEL_1.events.ambush`). The voices are barks until recorded lines
    exist. The doubled treats (88) mean up to about 12 poops for a dog that eats everything on the
    road: worth feeling on a phone.
