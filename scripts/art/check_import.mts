@@ -117,6 +117,7 @@ const items = new Map(catalogue.items.map((e) => [e.key, e]));
 const env = await import(pathToFileURL(`${repo}/src/core/assets/environment.ts`).href);
 const { PixelBuffer } = await import(pathToFileURL(`${repo}/src/core/assets/pixelBuffer.ts`).href);
 const { SPRITES } = await import(pathToFileURL(`${repo}/src/core/assets/manifest.ts`).href);
+const { BUILDINGS, blockFrame } = await import(pathToFileURL(`${repo}/src/systems/world/buildings.ts`).href);
 const palette = { environment: catalogue.zone };
 const manifests = (['environment-ink', 'environment-ink-vibrant'] as const).map((bank) => JSON.parse(readFileSync(`${root}/public/${bank}/manifest.json`, 'utf8')));
 const zone = manifests[0].zones[catalogue.zone];
@@ -129,9 +130,13 @@ for (const bank of ['current', 'new'] as const) {
   const got: Pixels = new Map();
   const buildings = env.environmentBuildings(palette) as Map<string, { w: number; h: number; anchorX: number; anchorY: number; image: { data: Uint32Array } }>;
   for (const [kind, f] of buildings) {
+    // build.ts (buildBuildingTextures) asks a kind's own zone's supplement and takes a drawing whose
+    // width and anchor fit the kind's footprint in systems/world/buildings.ts; the brief asks the block's frame.
     const e = items.get(kind);
-    const [a, b] = e?.footprint ?? [0, 0];
-    check(!!e && f.w === (a + b) * 16 && f.anchorX === a * 16 && f.anchorY === f.h && f.h === e.size[1], `${bank}: building '${kind}' at the frame build.ts accepts (${f.w} x ${f.h}, anchor ${f.anchorX}, ${f.anchorY})`);
+    const def = BUILDINGS[kind] as { a: number; b: number; height: number; zone: string } | undefined;
+    const block = def ? blockFrame(def) : undefined;
+    const accepted = !!def && def.zone === catalogue.zone && f.w === (def.a + def.b) * 16 && f.anchorX === def.a * 16 && f.anchorY === f.h;
+    check(!!e && accepted && f.h === block!.h && f.h === e.size[1], `${bank}: building '${kind}' at the frame build.ts accepts (${f.w} x ${f.h}, anchor ${f.anchorX}, ${f.anchorY})`);
     got.set(`building:${kind}`, new Uint8ClampedArray(f.image.data.buffer.slice(0)));
   }
   for (const [name, f] of env.environmentLandmarks() as Map<string, { image: { data: Uint32Array } }>) got.set(`landmark:${name}`, new Uint8ClampedArray(f.image.data.buffer.slice(0)));

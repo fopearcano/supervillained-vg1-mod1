@@ -4,7 +4,7 @@ import { EXIT_LANDMARK_FRAME, EXIT_LANDMARK_FRAME_NAMES } from '../src/core/asse
 import { BAND_STRIP_KEYS, SPRITES, type SpriteDef } from '../src/core/assets/manifest';
 import { terrainArtworkFrames } from '../src/core/assets/terrainArt';
 import { STORY_MAPS } from '../src/content/maps/storyMaps';
-import { BUILDINGS, type BuildingDef, type BuildingPlacement } from '../src/systems/world/buildings';
+import { BUILDINGS, blockFrame, type BuildingDef, type BuildingPlacement } from '../src/systems/world/buildings';
 
 /**
  * The level 3 art brief (docs/art-brief/level3/) against the game's contracts: every key the artist
@@ -44,6 +44,7 @@ interface Item {
   phase?: number;
   edges?: number;
   exists_now?: boolean;
+  onWater?: boolean;
   essential?: boolean;
   cell?: [number, number];
   strip?: string;
@@ -96,6 +97,43 @@ describe('the level 3 art brief', () => {
       // Once the game has the kind (systems/world/buildings.ts), its footprint and height are the brief's.
       const def = known[e.key];
       if (def) expect([def.a, def.b, def.height], e.key).toEqual([a, b, e.height]);
+    }
+  });
+
+  it('asks exactly the game\'s buildings of its zone, at their block\'s frame, and says where each one stands', () => {
+    // The code is the truth (systems/world/buildings.ts): a kind added, resized or moved there is
+    // fixed in catalogue.json, then python3 -I scripts/art/brief_pages.py redraws the pages.
+    const known = BUILDINGS as Record<string, BuildingDef>;
+    const zoneKinds = Object.keys(known).filter((k) => known[k]!.zone === catalogue.zone).sort();
+    const buildings = of('building');
+    expect(buildings.map((e) => e.key).sort()).toEqual(zoneKinds);
+    const placed = new Map<string, Record<string, number>>();
+    const maps = STORY_MAPS as Readonly<Record<string, { buildings?: readonly BuildingPlacement[] }>>;
+    for (const [stage, map] of Object.entries(maps)) {
+      for (const { kind } of map.buildings ?? []) {
+        if (known[kind]!.zone !== catalogue.zone) continue;
+        const uses = placed.get(kind) ?? {};
+        uses[stage] = (uses[stage] ?? 0) + 1;
+        placed.set(kind, uses);
+      }
+    }
+    for (const e of buildings) {
+      const def = known[e.key]!;
+      const frame = blockFrame(def);
+      expect({ footprint: e.footprint, height: e.height, size: e.size, anchor: e.anchor, w: e.w, h: e.h, anchorX: e.anchorX, anchorY: e.anchorY, onWater: e.onWater }, e.key).toEqual({
+        footprint: [def.a, def.b],
+        height: def.height,
+        size: [frame.w, frame.h],
+        anchor: [frame.anchorX, frame.anchorY],
+        ...frame,
+        onWater: !!def.water,
+      });
+      expect(e.uses ?? {}, `${e.key}: the stages that place it`).toEqual(placed.get(e.key) ?? {});
+      // Unplaced on purpose: the fleet dressed for the departure, asked for 4.1.
+      if (!placed.has(e.key)) {
+        expect(e.key, 'a building no stage places').toMatch(/Dressed$/);
+        expect(e.depicts, e.key).toContain('not placed in level 3: for 4.1');
+      }
     }
   });
 
