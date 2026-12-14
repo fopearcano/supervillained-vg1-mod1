@@ -5339,3 +5339,17 @@ ciborium small on a canvas x16 of its frame, a 3 x 3 tower for the campanile, a 
 a house stretched too tall; the game's loader takes every frame it imports. `tests/artBrief.test.ts`
 checks the catalogue's shapes. src/ is unchanged.
 
+
+A regression check against every verifier's delivery since the first round found the verdicts kept
+and three causes misnamed, fixed in the wording alone. A soft shadow beside a wall, taken for an
+outside stair hiding that corner and then cut past `FOOTPRINT_CUT`, was held as "drawn on another
+footprint" though its corners fit (a 2 x 4 and a 3 x 3 on their own footprints): held now naming a
+shadow, a plate or a stair, as the round before did. The footprint "as drawn" is not named when a
+side corner is more than `FOOTPRINT_OFF` off 2:1 across its edge: a shadow's flatter edge (0.2 to
+0.3 px per px) read 5 x 1 for a 4 x 2 and 7 x 2 for a 5 x 4. The check proposed `TILT_NOTE` (1.5
+px), which would also drop right sizes (a 3 x 4 with an edge 2.9 px off; an edge at 30 degrees, 2.5
+to 3.7 px); the wrong ones it found are 5.3 px off and more. A box whose corners are not found and
+whose cut lies all under its lower edges names a shadow or a plate (a slab drawn down to the
+canvas's foot). `--self-test` draws each, the shadow as the verifiers drew it
+(`made_up_prism(shadow="under")`). Left as they are: a darker shadow, whose far side rises as tall
+as a wall, still gives its corners for the walls' ("another footprint").

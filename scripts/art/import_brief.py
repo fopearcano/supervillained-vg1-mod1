@@ -864,9 +864,11 @@ class Fit:
     proportion); the shape it was drawn on (a x b, when found); its lower edges' slopes and their
     side corners' distance from 2:1 at 1:1 by them (`tilts`, + above); `angle` when that is a
     diamond drawn at another angle (ANGLE_PX); the corners with no wall rising from them (`bare`:
-    px at 1:1, a ground plate or a shadow); a ground plate under a pole or a round tent (`plate`, its
-    width at 1:1); a hull drawn on water (`water`, its share) or turned (`turned`: the axis it lies
-    along); the opaque pixels it had at 1:1 and those cut at the frame's sides or below it."""
+    px at 1:1, a ground plate or a shadow); a corner hidden by something standing out of its wall
+    below its lower edge (`hidden`: how far across that goes at 1:1, guess_hidden); a ground plate
+    under a pole or a round tent (`plate`, its width at 1:1); a hull drawn on water (`water`, its
+    share) or turned (`turned`: the axis it lies along); the opaque pixels it had at 1:1 and those
+    cut at the frame's sides or below it."""
     shape: str = "box"
     total: int = 0
     off: dict[str, float] = field(default_factory=dict)
@@ -878,6 +880,7 @@ class Fit:
     tilts: tuple[float, float] | None = None
     angle: tuple[float, float] | None = None
     bare: dict[str, float] = field(default_factory=dict)
+    hidden: dict[str, float] = field(default_factory=dict)
     plate: float = 0.0
     water: float = 0.0
     turned: str = ""
@@ -920,6 +923,7 @@ def judge_corners(image: Image.Image, found: Corners, item: dict, s: float, fit:
     read = [n >= SLOPE_SPAN and side != found.guessed for n, side in zip(found.spans, ("left", "right"))]
     if found.guessed:
         hidden = found.hidden[0 if found.guessed == "left" else 1]
+        fit.hidden[f"{found.guessed} corner"] = len(hidden) * s
         fixes.append(f"its {found.guessed} corner hidden by something standing out of its wall below the footprint's lower edge ({len(hidden) * s:.0f} px "
                      f"across at 1:1: an outside stair, steps, a shadow?): taken by its {'right' if found.guessed == 'left' else 'left'} edge and where its wall "
                      "ends; what stands out below the lower edges is cut (draw it inside the diamond)")
@@ -938,8 +942,14 @@ def judge_corners(image: Image.Image, found: Corners, item: dict, s: float, fit:
         if off > 1:
             fixes.append(f"its {name} is {off:.1f} px off the diamond" + (f" (the drawing's footprint is not {a} x {b} as drawn)" if abs(along) >= abs(across)
                                                                          else " (its lower edge is not at 2:1)"))
-    drawn_a = min(a + b - 1, max(1, round((xf - xl) / (xr - xl) * (a + b))))
-    fit.drawn = (drawn_a, a + b - drawn_a)
+    # The footprint as drawn, by where the front corner lies between the side corners; none named when
+    # a side corner is more than FOOTPRINT_OFF px off 2:1 across its edge: that edge is not a wall's
+    # foot but something flatter (a soft shadow cast beside the wall, 0.2 to 0.3 px per px), its end
+    # not the wall's corner (a 4 x 2 with a shadow read 5 x 1). A sloppy 2:1 edge or 30 degrees
+    # (2 to 3 px: past TILT_NOTE's warning) still names it.
+    if max(abs(t) for t in tilts) <= FOOTPRINT_OFF:
+        drawn_a = min(a + b - 1, max(1, round((xf - xl) / (xr - xl) * (a + b))))
+        fit.drawn = (drawn_a, a + b - drawn_a)
 
 
 def width_checks(image: Image.Image, found: Corners | None, item: dict, s: float, fit: Fit, fixes: list[str]) -> None:
@@ -1214,11 +1224,24 @@ def wrong_footprint(item: dict, fit: Fit, mirror: str | None = None) -> str | No
                 why.append(" and ".join(f"its {k} {v:.1f} px" for k, v in off.items()) + f" off the frame's diamond (more than {FOOTPRINT_OFF:g}): its lower "
                            f"edges rise {fit.slopes[0]:.2f} and {fit.slopes[1]:.2f} px per px across where 2:1 rises 0.50, so its corners are not where "
                            f"a {a} x {b} diamond has them")
+        if cut_why and not fit.corners and not off:
+            # All of it cut under its lower edges: what hid its corners is likely what was cut there (a ground slab, a shadow).
+            under = {k for k, v in fit.cut.items() if v} <= {"below", "under the footprint's lower edges"}
+            cut_why += ("; its footprint's corners not found" + (" on its lowest pixels (a shadow, a ground plate or something drawn below its "
+                                                                 "lower edges?)" if under else "") + ", fitted by its width")
         if cut_why:
-            why.append(cut_why + ("; its footprint's corners not found, fitted by its width" if not fit.corners and not off else ""))
+            why.append(cut_why)
         if not why:
             return None
-        head = f"drawn on another footprint than its {a} x {b}: " + "; ".join(why)
+        if fit.hidden and fit.corners and not off and cut_why:
+            # Its corners are its footprint's, one of them hidden by something standing out of its wall below its lower edge (guess_hidden):
+            # what is cut is that, not another footprint. A soft shadow cast beside a wall reads so (its columns under the edge, the wall over them).
+            corner, across = next(iter(fit.hidden.items()))
+            head = (f"drawn on a ground plate or with a shadow under it, or with steps or an outside stair standing out of its walls: its walls stand on "
+                    f"its {a} x {b} footprint (its corners within {FOOTPRINT_OFF:g} px of the diamond), but what lies below its lower edges hides its "
+                    f"{corner} ({across:.0f} px across at 1:1); {cut_why}")
+        else:
+            head = f"drawn on another footprint than its {a} x {b}: " + "; ".join(why)
     return (head + f". Redraw it on a {a} x {b} footprint: at 1:1 the footprint's diamond is {w} px wide on the frame's foot, its bottom corner "
             f"{16 * a} px from the left, its left corner {8 * a} px and its right corner {8 * b} px above the bottom ({4 * w} x {4 * h} at x4, the "
             "diamond as on its page), walls rising from its corners, nothing drawn below its two lower edges (no ground plate, no shadow, the "
@@ -2063,12 +2086,13 @@ def made_up_building(item: dict, k: int, lit=(196, 120, 72), shade=(120, 70, 48)
     return img.resize((w * k, h * k), Image.Resampling.NEAREST)
 
 
-def made_up_prism(a: int, b: int, wall: int, k: int, slope: float = 0.5, plate: int = 0, shadow: bool = False,
+def made_up_prism(a: int, b: int, wall: int, k: int, slope: float = 0.5, plate: int = 0, shadow: str = "",
                   lit=(196, 120, 72), shade=(120, 70, 48), roof=(214, 88, 70)) -> Image.Image:
     """A test fixture (not art): the prism of an a x b footprint in flat colours, its walls `wall` px,
     its diamond's lower edges rising `slope` px per px across (0.5: 2:1), drawn k times and cropped;
-    with a ground plate `plate` px wider round it, or a soft shadow cast to its right (half
-    transparent: it shows on a canvas flattened to white)."""
+    with a ground plate `plate` px wider round it, or a soft shadow (half transparent: it shows on a
+    canvas flattened to white): "right", cast to its right, blurred 3 px at 1:1; "under", under it
+    from its left corner to past its right one, blurred 4 px (the verifiers' deliveries)."""
     m = 24
     width, height = 16 * (a + b) + 2 * m, wall + slope * 16 * (a + b) + 2 * m
     img = Image.new("RGBA", (round(width * k), round(height * k)))
@@ -2078,8 +2102,10 @@ def made_up_prism(a: int, b: int, wall: int, k: int, slope: float = 0.5, plate: 
     top = (16 * b - 16 * a, slope * 16 * (a + b))
     if shadow:
         layer = Image.new("RGBA", img.size)
-        ImageDraw.Draw(layer).polygon([at(bottom), at((right[0] + 14, right[1] - 4)), at((top[0] + 14, top[1] + 6)), at(top)], fill=(40, 40, 50, 120))
-        img.alpha_composite(layer.filter(ImageFilter.GaussianBlur(3 * k)))
+        far = [at(bottom), at((right[0] + 14, right[1] - 4)), at((top[0] + 14, top[1] + 6))]
+        under = shadow == "under"
+        ImageDraw.Draw(layer).polygon(far + [at((left[0] + 10, left[1] - 6)) if under else at(top)], fill=(30, 30, 40, 110) if under else (40, 40, 50, 120))
+        img.alpha_composite(layer.filter(ImageFilter.GaussianBlur((4 if under else 3) * k)))
     d = ImageDraw.Draw(img)
     if plate:
         d.polygon([at((left[0] - 2 * plate, left[1])), at((0, -plate)), at((right[0] + 2 * plate, right[1])), at((top[0], top[1] + plate))],
@@ -2307,7 +2333,7 @@ def self_test(work: Path) -> int:
     # by its width, it comes in on its own footprint (vMarketBooth) and is held on another one
     # (vLandingShed, 3 x 2, drawn on 2 x 3: its front post off the anchor).
     canvas = Image.new("RGBA", (1024, 1024))
-    canvas.paste(made_up_prism(3, 3, item["smWallE"]["wall"], 6, shadow=True), (150, 40))
+    canvas.paste(made_up_prism(3, 3, item["smWallE"]["wall"], 6, shadow="right"), (150, 40))
     save(on_canvas(canvas, "white").convert("RGB"), "smWallE.png")
     canvas = Image.new("RGBA", (1024, 1024))
     canvas.paste(made_up_prism(4, 4, item["procuratia"]["wall"], 6, plate=4), (60, 160))
@@ -2557,6 +2583,28 @@ def self_test(work: Path) -> int:
     canvas.paste(made_up_pole(item["vBannerBlue"], 11, base=30), (380, 70))
     why, _ = held(canvas, "vBannerBlue")
     check(why.startswith("drawn on a ground plate: the base under its pole"), "a banner on a base as wide as its tile: held: " + why)
+    # Shadows and plates as the verifiers drew them. A 2 x 4 and a 3 x 3 on their own footprints with a soft shadow under them, on
+    # white: the shadow beside the right wall hides that corner (taken as an outside stair would be) and is cut, more than
+    # FOOTPRINT_CUT: held, the shadow named, not another footprint. A 4 x 2 with the same shadow for a 2 x 4 kind: another
+    # footprint, and no size as drawn (its right edge is the shadow's, 0.2 px per px). A 2 x 4 on a ground slab drawn down to the
+    # canvas's foot (the slab's front cut off by it): its corners not found, fitted by its width, the slab named with the cut.
+    for key, (a, b) in (("vh2x4a", (2, 4)), ("vh3x3b", (3, 3))):
+        canvas = Image.new("RGBA", (1024, 1024))
+        canvas.paste(made_up_prism(a, b, item[key]["wall"], 6, shadow="under"), (60, 120))
+        why, _ = held(on_canvas(canvas, "white").convert("RGB"), key)
+        check(isinstance(why, WrongFootprint) and why.startswith("drawn on a ground plate or with a shadow under it") and "hides its right corner" in why
+              and "another footprint" not in why, f"a {a} x {b} on its own footprint with a soft shadow under it, on white: held, the shadow named: " + why)
+    canvas = Image.new("RGBA", (1024, 1024))
+    canvas.paste(made_up_prism(4, 2, item["vh2x4a"]["wall"], 6, shadow="under"), (60, 120))
+    why, _ = held(on_canvas(canvas, "white").convert("RGB"), "vh2x4a")
+    check(why.startswith("drawn on another footprint than its 2 x 4: its left corner") and "as drawn about" not in why,
+          "a 4 x 2 with a soft shadow for a 2 x 4: another footprint, no size read off the shadow's edge: " + why)
+    slab = made_up_prism(2, 4, item["vh2x4b"]["wall"], 6, plate=6)
+    canvas = Image.new("RGBA", (1024, 1024))
+    canvas.paste(slab, (120, 1024 - slab.height + 6 * 6))
+    why, _ = held(canvas, "vh2x4b")
+    check(why.startswith("drawn on another footprint than its 2 x 4:") and "its footprint's corners not found on its lowest pixels (a shadow, a ground plate" in why
+          and "fitted by its width" in why, "a 2 x 4 on a ground slab drawn down to the canvas's foot: its corners not found, the slab named: " + why)
     check("## Palette" in text and "`vh2x4a`:" in text and "near the brief's palette" in run.palette["vh2x4a"], "reports each frame's palette: " + run.palette["vh2x4a"])
     check(run.new_floors == ["floorArt_pitch_0_0", "floorArt_pitch_1_9"] and run.floors.startswith("floor designs unchanged") and "drawn as sand" in run.floors,
           "makes the floor designs again after new floor frames (the pitches still sand): " + run.floors)
