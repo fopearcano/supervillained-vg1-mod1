@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { CAMERA, DISPLAY, LOOP } from '../src/config';
+import { CAMERA, DISPLAY, LOOP, STORY } from '../src/config';
 import { computeViewport } from '../src/core/app/display';
 import { FixedStep, GameLoop } from '../src/core/app/loop';
 import { Rng, hash2 } from '../src/core/util/rng';
-import { Camera, clampAxis } from '../src/core/stage/camera';
+import { Camera, NO_TOP_REACH, clampAxis } from '../src/core/stage/camera';
 
 describe('fixed timestep', () => {
   it('accumulates partial frames', () => {
@@ -165,6 +165,37 @@ describe('camera', () => {
     expect(clampAxis(0, 0, 1000, 200)).toBe(100);
     expect(clampAxis(990, 0, 1000, 200)).toBe(900);
     expect(clampAxis(500, 0, 100, 200)).toBe(50);
+    // A reach past the low end: the view may start `reach` before min, never past max; a span that
+    // fits with it is centred with it.
+    expect(clampAxis(0, 0, 1000, 200, 50)).toBe(50);
+    expect(clampAxis(990, 0, 1000, 200, 50)).toBe(900);
+    expect(clampAxis(500, 0, 100, 200, 50)).toBe(25);
+    expect(clampAxis(500, 0, 180, 200, 50)).toBe(80);
+  });
+
+  it("goes past the top of its bounds by its reach, upright and sideways, and nowhere else (a story stage's: the HUD's band and a margin)", () => {
+    const bounds = { x: 0, y: 0, w: 2000, h: 2000 };
+    const m = CAMERA.BOUNDS_MARGIN;
+    /** The view's edges at the camera's stops: up-left and down-right. */
+    const stops = (w: number, h: number, reach = NO_TOP_REACH) => {
+      const c = new Camera();
+      c.bounds = bounds;
+      c.topReach = reach;
+      c.setView(w, h);
+      c.snapTo(-1e6, -1e6);
+      const top = c.viewRect();
+      c.snapTo(1e6, 1e6);
+      const bottom = c.viewRect();
+      return { left: top.x, top: top.y, right: bottom.x + bottom.w, bottom: bottom.y + bottom.h };
+    };
+    const story = { upright: CAMERA.STORY_TOP_REACH, sideways: CAMERA.LANDSCAPE_STORY_TOP_REACH };
+    expect(stops(200, 430)).toEqual({ left: -m, top: -m, right: 2000 + m, bottom: 2000 + m });
+    expect(stops(200, 430, story)).toEqual({ left: -m, top: -m - CAMERA.STORY_TOP_REACH, right: 2000 + m, bottom: 2000 + m });
+    expect(stops(430, 200, story)).toEqual({ left: -m, top: -m - CAMERA.LANDSCAPE_STORY_TOP_REACH, right: 2000 + m, bottom: 2000 + m });
+    // The reach is the band the story HUD covers along the top of the view (where the goal pointer
+    // counts a target as under it) and a margin: what the camera stopped at before shows below it.
+    expect(CAMERA.STORY_TOP_REACH).toBe(STORY.GOAL_POINTER.VISIBLE_TOP + m);
+    expect(CAMERA.LANDSCAPE_STORY_TOP_REACH).toBe(STORY.GOAL_POINTER.LANDSCAPE_VISIBLE_TOP + m);
   });
 
   it('follows its target with lag', () => {

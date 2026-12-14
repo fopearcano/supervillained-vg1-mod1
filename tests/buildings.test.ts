@@ -256,14 +256,12 @@ describe('a building not yet drawn: its labelled block', () => {
     expect(roofLines(BUILDINGS.vh2x4a, SQUARES, 1)[0]!.fits).toBeGreaterThanOrEqual('HOUSE'.length);
     expect(roofLines(BUILDINGS.vl1x1a, SQUARES, 2)).toEqual([]);
     expect(words('arsenaleGate').words).toEqual(['ARSENALE', 'GATE']);
-    expect(words('smApse')).toEqual({ words: ['APSE'], whole: true, at: { on: 'wall', low: true } });
-    // Low (the apse, at the top of what the camera reaches): on the lowest wall rows that hold it,
-    // between the default's two last lines (the last one too narrow for its four glyphs).
+    // The apse at the top of stMarks: under its eaves round the front corner, as most blocks (the
+    // camera goes past the stage's top by the HUD's band and a margin, CAMERA.STORY_TOP_REACH).
+    expect(words('smApse')).toEqual({ words: ['APSE'], whole: true });
     const apse = layoutLabel('smApse', BUILDINGS.smApse, SQUARES);
-    const lines = labelLines(BUILDINGS.smApse, SQUARES);
     expect(apse.text).toEqual(['APSE']);
-    expect(apse.lines.map((l) => [l.y, l.fits >= 4])).toEqual([[159, true]]);
-    expect(lines.at(-1)!).toMatchObject({ y: 163, fits: 2 });
+    expect(apse.lines[0]!.y).toBe(labelLines(BUILDINGS.smApse, SQUARES)[0]!.y);
     expect(words('vHullOnStocks').words).toEqual(['HULL', 'ON', 'STOCKS']);
     expect(words('sanMarcoCanonica').words).toEqual(['SAN', 'MARCO', 'CANONICA']);
     expect(words('smWallN').words).toEqual(['WALL']);

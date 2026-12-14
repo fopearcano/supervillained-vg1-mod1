@@ -8,7 +8,7 @@ import { PropEntity } from '../../entities/prop';
 import { BuildingColumn, buildingColumns, type BuildingGroup } from '../../entities/building';
 import { BUILDINGS, buildingProblems, footprintTiles, type BuildingKind, type BuildingPlacement } from '../../systems/world/buildings';
 import { Zampano } from '../../entities/zampano';
-import { Camera } from './camera';
+import { Camera, NO_TOP_REACH, type TopReach } from './camera';
 import { compareDepth, occludes, overlapWidth, rectsOverlap, type Rect } from '../math/depth';
 import { gridToScreen, gridVecToScreen } from '../math/projection';
 import type { LevelData, Palette } from '../../systems/world/level';
@@ -44,6 +44,11 @@ export interface WorldOptions {
    * systems/world/buildings.ts): drawn in depth-sorted columns, with no wall blocks under them.
    */
   buildings?: readonly BuildingPlacement[];
+  /**
+   * How far the camera may go past the top of its bounds (Camera.topReach): a story stage's is its
+   * HUD's band and a margin (CAMERA.STORY_TOP_REACH); none by default (the Green Zone walk).
+   */
+  topReach?: TopReach;
 }
 
 /**
@@ -118,6 +123,7 @@ export class World {
     this.player.face('N');
     this.addEntity(this.player);
     this.camera.bounds = this.walkableBounds(4);
+    this.camera.topReach = opts.topReach ?? NO_TOP_REACH;
   }
 
   /**

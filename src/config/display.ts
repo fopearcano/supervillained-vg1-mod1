@@ -57,6 +57,22 @@ export const CAMERA = {
   SWAY_SPEED: 0.7,
   /** Margin (px) beyond the map's screen bounds the camera may show. */
   BOUNDS_MARGIN: 8,
+  /**
+   * How far (px) a story stage's view may go past the top of its bounds (World.walkableBounds grown
+   * by BOUNDS_MARGIN), upright and held sideways (a view wider than tall): the band the story HUD
+   * covers along the top of the view (the title, the objective, the meters and the mode meter:
+   * STORY.GOAL_POINTER.VISIBLE_TOP 70 upright, LANDSCAPE_VISIBLE_TOP 54 sideways; the mode meter's
+   * lower edge is at 72 upright under up to three lines of objective) and BOUNDS_MARGIN more. So the
+   * view's top stop shows below the band what it stopped at before and a margin above it: what
+   * stands at a stage's top edge (the Arsenale's gate at the top of venice) comes down below the
+   * HUD. The band alone left the Arsenale's shed's SHED and one of Saint Mark's walls' WALL a few px
+   * under it. The room shown up there is the apron's ground and its decoration (MapRenderer.cover),
+   * the zone's backdrop behind. A stage that fits in the view with it is centred with it: below the
+   * band, not behind it. The bottom and the sides keep BOUNDS_MARGIN alone; the Green Zone walk keeps
+   * none (Camera.topReach).
+   */
+  STORY_TOP_REACH: 78,
+  LANDSCAPE_STORY_TOP_REACH: 62,
 } as const;
 
 /**

@@ -292,7 +292,7 @@ out of the map on purpose (7.5's woman finds it gone).
 6. **Floors and terrain cells come back one PNG a cell**: a band strip may now be delivered whole,
    but a floor or terrain sheet may not (a sheet's cells cannot be found reliably in a drawing laid
    out freely). The sheets print each cell's whole key, and the short names are accepted.
-7. **The main JS chunk** is 1,209.42 kB (1,204.60 kB before 3.4's follow past the guard, 1,204.22 kB before the apse's label on its lowest rows,
+7. **The main JS chunk** is 1,209.34 kB (1,209.42 kB before the camera's reach past a stage's top, 1,204.60 kB before 3.4's follow past the guard, 1,204.22 kB before the apse's label on its lowest rows,
    1,202.29 kB before level 3's labels where they show, 1,200.73 kB before level 3's fixes), just over `chunkSizeWarningLimit` 1200
    (`vite.config.ts:94`), so `npm run build` warns: raise the limit or split the bundle.
 8. **Closed 2026-12-14, the owner's call: soften 3.4's follow** (`DECISIONS.md`, "3.4's follow
@@ -305,30 +305,39 @@ out of the map on purpose (7.5's woman finds it gone).
 9. **The city's block labels keep their codes** (level 7's `labelWords`, cut mid-word on a narrow
    block): only level 3's blocks were given names in whole words, so the city's pixels and its
    locks do not change; its blocks go as its drawings arrive.
-10. **An in-game credit for OpenStreetMap: the owner's call.** Level 3's plan took one coastline
-    (the Lido's outline, `scripts/venice/osm/lido.json`) and a handful of anchors from OpenStreetMap
-    (DECISIONS.md, D14). The repository carries "Map data © OpenStreetMap contributors (ODbL 1.0)"
-    (`scripts/venice/osm/README.md`, `lido_trace.py`, docs/VENICE.md, `venicePlan.ts`'s header);
-    the shipped game shows none. Whether it should, as a line in the GLOSSARY or on a credits
-    page, is for the owner to decide; none is added until then.
+10. **Closed 2026-12-14, the owner's call: no in-game credit for OpenStreetMap** (DECISIONS.md, D14).
+    Level 3's plan took one coastline (the Lido's outline, `scripts/venice/osm/lido.json`) and a
+    handful of anchors from OpenStreetMap; nothing of it is fetched or loaded by the game. The
+    repository keeps its attribution, "Map data © OpenStreetMap contributors (ODbL 1.0)"
+    (`scripts/venice/osm/README.md`, `lido_trace.py`, docs/VENICE.md, `venicePlan.ts`'s header), as it
+    is; the shipped game shows none (no line in the GLOSSARY, no credits page).
 11. **Level 3's labels no view reads whole** (`tests/venicePlan.test.ts`, "their buildings'
     labels": a label's pixel counts where its own block is drawn last and where the camera can bring
-    it below the HUD, `World.walkableBounds(4)` grown by `CAMERA.BOUNDS_MARGIN`, less
-    `STORY.GOAL_POINTER.VISIBLE_TOP` along the top and `VISIBLE_BOTTOM` along the bottom). 45 of the
-    56 named labels read whole; the other 11 are hidden whole, none in part:
-    - behind blocks: the canonica's (`sanMarcoCanonica`, walled in by the Basilica and the palace,
-      a strip of roof showing) and one of the two galleys moored side by side at the Molo;
-    - at the top of what the camera reaches, where only the HUD's band shows them: the Arsenale's
-      shed, wholly (not partly, as this item said before), and its gate (ARSENALE GATE under the
-      band; its walls' lowest rows, tried, are behind San Giovanni in Bragora but for a sliver of
-      the left wall too narrow for a word); Saint Mark's walls along `stMarks`'s top and left edges
-      (3 `smWallE`, 4 `smWallN`).
-    Of the 36 HOUSE labels, 18 lie where no view shows them whole below the HUD: 12 at the top of
-    `venice` (Castello and the Arsenale's quarter) and 6 past its left edge by the Piazza's west
-    end (two of them in part, whole as far as they show). Of the other 18, 15 read whole and 3 are
-    partly hidden (one behind San Zaccaria at about half, two at about 90 %). No placement on the
-    block fixes these: the camera's reach (or the plan moving those blocks in from the stages'
-    edges) would, the owner's call; they go when the drawings arrive.
+    it below the HUD: `World.walkableBounds(4)` grown by `CAMERA.BOUNDS_MARGIN` and, at the top, by a
+    story stage's reach past it, `CAMERA.STORY_TOP_REACH`, less `STORY.GOAL_POINTER.VISIBLE_TOP`
+    along the top and `VISIBLE_BOTTOM` along the bottom). Since the owner's call of 2026-12-14 (the
+    camera goes past a stage's top by the HUD's band and a margin, DECISIONS.md, "The story camera
+    past a stage's top"), the Arsenale's gate (ARSENALE GATE) and its shed (SHED, on its roof) read
+    whole, as do four of Saint Mark's walls that did not (one `smWallE`, three `smWallN`), and Saint
+    Mark's apse reads whole back under its eaves (APSE; its walls' lowest rows, the `low` placement
+    the old reach needed, are gone). 51 of the 56 named labels read whole (45 before); the other 5
+    are hidden whole, none in part:
+    - behind blocks (no camera reach changes these): the canonica's (`sanMarcoCanonica`, walled in by
+      the Basilica and the palace, a strip of roof showing: no wall or roof placement on the block
+      reads) and one of the two galleys moored side by side at the Molo (`vGalleyI` at (24, 54),
+      behind the other; its walls' lowest rows, tried, show in part);
+    - at `stMarks`'s back corner, where the stage's top and left edges meet: two `smWallE` (at (0, 0)
+      and (4, 0)) and one `smWallN` (at (0, 2)). Those walls are 112 px tall: their WALL, under the
+      eaves, stands above anything the camera brings below the band. Their lowest rows are behind
+      the next wall in front, and a placement is per kind (the same kind's other walls read whole
+      where they are).
+    Of the 36 HOUSE labels, 9 lie where no view shows them whole below the HUD: 3 at `venice`'s back
+    corner (the Arsenale's quarter, `vh3x3b` (0, 0), `vh4x2b` (3, 0), `vh4x2a` (3, 2): their roofs,
+    where every house has its HOUSE, above what the camera brings below the band) and 6 past its left edge by the
+    Piazza's west end, where the sides keep their old stop (two of them in part, whole as far as they
+    show). Of the other 27, 22 read whole and 5 are partly hidden by a block in front (one behind San
+    Zaccaria at about half, four at about 90 %). What would show the rest: the plan moving those
+    blocks in from the stages' corners and edges, or their drawings.
 
 ## 7. The art to come, the next maps and the park (after the level 3 pilot)
 
@@ -375,4 +384,8 @@ by code (`DECISIONS.md`, the sections of 2026-12-14). Level 3 is done that way; 
    `content/levels/level1.ts` coded the same way (its paths, places and props for walking round,
    exploring and the walk's action; its art from a brief), the walk's rules as they are unless the
    owner says otherwise. It changes every `gz-*` lock capture and the title's park, and the test
-   edition's files (`src/greenZoneEdition.ts`, `npm run smoke:greenzone`). Not started.
+   edition's files (`src/greenZoneEdition.ts`, `npm run smoke:greenzone`). Not started. The redesign
+   may want the story's camera reach past the stage's top (`Camera.topReach`, `CAMERA.STORY_TOP_REACH`,
+   DECISIONS.md, "The story camera past a stage's top"): the walk keeps its camera inside the park's
+   bounds today, its own HUD over the top of the view; giving it a reach is one option of `World`
+   (`topReach`), from its own HUD's band (`ui/hud/greenZoneHud.ts`).

@@ -4920,9 +4920,10 @@ ended up:
   No street, building outline or other OpenStreetMap geometry is in the stages: their rows,
   buildings and floors are plan.py's own. The repository carries the attribution "Map data ©
   OpenStreetMap contributors (ODbL 1.0)" in `scripts/venice/osm/README.md`, `lido_trace.py`,
-  docs/VENICE.md, this section and the header of `content/maps/venicePlan.ts`. Whether the shipped
-  game also shows a one-line credit (in the GLOSSARY, say) is open: the owner's call (docs/BACKLOG.md,
-  section 6); none is added until then.
+  docs/VENICE.md, this section and the header of `content/maps/venicePlan.ts`. The shipped game
+  shows no credit: the owner's call (2026-12-14) on whether it should (a line in the GLOSSARY, a
+  credits page) was no; the repository keeps its attribution as it is (docs/BACKLOG.md, 6.10,
+  closed).
 
 Other changes from the design, each for a reason found in the game or the sources:
 
@@ -5410,3 +5411,68 @@ replayed whole from the market after every catch): **soften it**.
   turns back; CRUSADER still fills the cone 1.5 times as fast. What changed is that following
   closely is enough, as the scene's objective says, and a catch costs the last few tiles, not the
   whole way from the market.
+
+## The story camera past a stage's top (2026-12-14, the owner)
+
+The owner's call on docs/BACKLOG.md 6.11 (at the top of `venice` the Arsenale's gate, its shed and the
+houses by it sat under the HUD's band, the camera held at the stage's top): **let the camera go
+slightly past the top edge**.
+
+- **What held it.** World gives the camera `walkableBounds(4)` (the stage's ground, or 4 tiles and
+  40 px over the highest walkable row where that is lower: `venice`'s top at y 40, the city's at 48,
+  the `lido`'s at 80), and `Camera.clamp` kept the view inside them grown by `BOUNDS_MARGIN` (8 px).
+  The story HUD covers the view's top 70 px upright (`STORY.GOAL_POINTER.VISIBLE_TOP`: the title, the
+  objective, the meters and the mode meter) and 54 sideways (`LANDSCAPE_VISIBLE_TOP`). So whatever
+  stood in the top 70 px of what the camera could show was only ever seen under the HUD: ARSENALE
+  GATE, the shed, the Arsenale quarter's houses, Saint Mark's walls along `stMarks`'s top, and 7.1's
+  churches at the city's top (CHURCH2 and BOUKO under the meters).
+- **The reach.** A story stage's view may go past the top of its bounds by `CAMERA.STORY_TOP_REACH`
+  78 px upright and `LANDSCAPE_STORY_TOP_REACH` 62 sideways (a view wider than tall, the look-ahead's
+  rule): the HUD's band (70, 54) and `BOUNDS_MARGIN`. At its top stop the view shows below the band
+  what it stopped at before and a margin above it. Why not the band alone: that brings the old stop
+  exactly to the band's line, and it left the shed's SHED 2 to 8 px and one of Saint Mark's walls' WALL
+  a glyph row under it; the HUD's real lowest line is the mode meter's, at 72 upright under up to
+  three lines of objective and about 60 sideways under two. It is still slight: 78 px of a 430 px
+  view upright. `tests/core.test.ts` holds both numbers to the band and the margin.
+- **Story stages only.** `StoryStage.setStage` gives World the reach (`WorldOptions.topReach`, which
+  sets `Camera.topReach`); the Green Zone walk keeps none (`NO_TOP_REACH`), so its camera and its
+  `gz-*` lock captures do not change (its redesign may want it: docs/BACKLOG.md, 7.4). The bottom and
+  the sides keep `BOUNDS_MARGIN` alone.
+- **A stage that fits in the view with the reach is centred with it** (`clampAxis(c, min, max, view,
+  reach)`): below the band rather than behind it, half the reach (39 px) lower than before. At the
+  checks' 430 px upright: `study`, `interior` and `breach`. A stage that fitted without the reach but
+  not with it now scrolls by what it lacks (at 430 px: `lawn` 22 px, `darkwood` and `desert` 38,
+  `ship` 40, `stMarks` 54, `neighborhood` 70). The rule is continuous: no stage jumps from centred to
+  held at an edge.
+- **What shows up there** is the apron (`MapRenderer.cover` draws the ground the view shows past the
+  map; `World.coverApron` stands its decoration), with the zone's backdrop behind. Looked at, at the
+  top stops of `venice` (the Arsenale), `stMarks` (the apse, its back corner), `lido`, the city (7.1),
+  `zara` (5.1's gate tower), `palace` (7.6) and `study` (1.2), flat, curved and globe (`?world=`),
+  upright (200 x 430), sideways (430 x 200) and on a 4:3 tablet (341 x 211): ground or sea up to the
+  view's top, no void and no seam (`venice`'s north is the apron's flat pale wall ground of
+  docs/BACKLOG.md 6.2 until `wallBase_0` is delivered; the city's is open sea with a galley).
+  Sideways, standing still on the top row, the camera stops short of the reach by a few px (it keeps
+  him `BIAS_Y` and the lift below the middle); walking up, its look-ahead takes it there.
+- **Level 3's labels** (`tests/venicePlan.test.ts`, its camera model brought to the reach: a label's
+  pixel counts from two margins over the bounds' top down): ARSENALE GATE reads whole where it is
+  written by default; SHED on its roof, where it was (its walls are behind the houses before it);
+  APSE back under its eaves, as most blocks (its walls' lowest rows, `LabelPlace.low` and `lowLines`,
+  were there only for the old reach and are gone: nothing else used them); four of Saint Mark's walls
+  more read whole where they are. 51 of the 56 named labels read whole (45 before), the other 5
+  hidden whole; 27 of the 36 HOUSE labels can be read (18 before), 22 of them whole. The canonica, a
+  rafted galley, three walls at `stMarks`'s back corner and nine houses stay out of sight:
+  docs/BACKLOG.md, 6.11, says why.
+- **The locks**: the `story-*` captures whose camera stood at a stage's top, or on a stage that fits
+  in the view, change; they are recorded again with the screens in a later step (not here).
+- **Gameplay**: the camera's view is read by one rule, Bagnaskiz's toll (`storesInView`: he takes only
+  a store in the view), so a toll near a stage's top may pick another store; the playtest lock shows
+  whether any run changes.
+
+**Checked** (two comments reworded afterwards, then `npm run typecheck` and the four test files
+touched run again): `npm run build` (the main chunk 1,209.34 kB: docs/BACKLOG.md,
+6.7); `npm test`, 111 files, 1,793 tests; `npm run smoke -- 3.1 3.2 3.3 3.4 7.1 walk`: all ok. `npm run
+screens:environments`: all ok in both banks; `ch03-venice-arsenale` shows SHED and ARSENALE GATE below
+the HUD, `ch03-stMarks-apse` APSE under its eaves, `ch01-study` and `ch08-study` the study centred
+below the band; looked at and put back (the screens are recorded with the locks later). The top
+stops above, upright, sideways and on the tablet, flat, curved and globe, before and after: shot by a
+scratch script, not kept. The locks were not run.

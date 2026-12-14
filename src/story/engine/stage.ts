@@ -1,4 +1,4 @@
-import { STORY } from '../../config';
+import { CAMERA, STORY } from '../../config';
 import { ensureCharacters } from '../../core/assets/build';
 import { floorDesignForMap, paletteForChapter } from '../../core/assets/environment';
 import {
@@ -64,6 +64,8 @@ export class StoryStage {
       curve: () => this.scene.game.worldCurve(),
       apron: apronFill(def.apron ?? APRON_BY_THEME[def.theme]),
       buildings: def.buildings,
+      // The camera goes past the stage's top by the HUD's band and a margin: what stands there shows below it.
+      topReach: { upright: CAMERA.STORY_TOP_REACH, sideways: CAMERA.LANDSCAPE_STORY_TOP_REACH },
     });
     this.world = world;
     this.mapKey = key;

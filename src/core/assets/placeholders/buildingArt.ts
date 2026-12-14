@@ -122,11 +122,11 @@ const VENICE_LABELS: Readonly<Record<string, readonly string[]>> = {
 
 /**
  * Level 3's blocks whose label would not show where it is written by default (round the front
- * corner): because a block stands in front of it there, or because it stands at the top of what
- * the camera reaches, where the HUD's band covers its walls' top (STORY_MAPS;
- * tests/venicePlan.test.ts holds every label whole or wholly out of sight where it stands): written
- * on the face, the roof or the lowest rows that show (LabelPlace). Every house's HOUSE is on its
- * roof (`houseAt`).
+ * corner), because a block stands in front of it there (STORY_MAPS; tests/venicePlan.test.ts holds
+ * every label whole or wholly out of sight where it stands, the camera going past a stage's top by
+ * the HUD's band and a margin, CAMERA.STORY_TOP_REACH): written on the face or the roof that shows
+ * (LabelPlace).
+ * Every house's HOUSE is on its roof (`houseAt`).
  */
 const VENICE_LABEL_AT: Readonly<Record<string, LabelPlace>> = {
   // The Basilica's front on the Piazza, left of its bell tower (which stands before its corner).
@@ -135,10 +135,8 @@ const VENICE_LABEL_AT: Readonly<Record<string, LabelPlace>> = {
   sanNicolo: { on: 'wall', cols: [0, 3] },
   // Behind the church: the part of its roof left of the church's.
   sanNicoloMonastery: { on: 'roof', cols: [0, 5] },
-  // Between the Arsenale's gate and the houses before it: the middle of its roof.
+  // Its walls behind the houses before it: the middle of its roof, between them and the gate.
   arsenaleShed: { on: 'roof', cols: [1, 5] },
-  // At the top of the camera's reach, its walls' top under the HUD's band: their lowest rows.
-  smApse: { on: 'wall', low: true },
   // Their walls behind houses, the next arcade, the yards' walls: their roofs.
   sanGeminiano: { on: 'roof' },
   bragora: { on: 'roof' },
@@ -203,8 +201,6 @@ export interface LabelPlace {
   readonly cols?: readonly [number, number];
   /** One glyph a line, down a block too thin for its word across it (a banner's pole). */
   readonly stack?: boolean;
-  /** On the walls, the lowest rows that hold it (`lowLines`): for a block whose top rows only the HUD's band would show. */
-  readonly low?: boolean;
 }
 
 /** The px columns a label may use: a blank px inside the outline (and inside its `cols`). */
@@ -270,28 +266,6 @@ export function roofLines(def: BuildingDef, font: Pick<LabelFont, 'advance' | 'c
 }
 
 /**
- * A label on a block's walls laid from the bottom up (`LabelPlace.low`): its last line on the lowest
- * row where the words above it fit too, a blank row between lines (as `labelLines`); none when no
- * rows hold all its words.
- */
-function lowLines(def: BuildingDef, font: Pick<LabelFont, 'advance' | 'cellH'>, words: readonly string[], at: LabelPlace): { lines: LabelLine[]; text: string[] } | null {
-  const { h } = blockFrame(def);
-  const { lo, hi } = labelSpan(def, at);
-  const top = h - def.height + 1;
-  for (let y = h - 2 - font.cellH; y >= top; y--) {
-    const lines: LabelLine[] = [];
-    for (let row = y; row >= top; row -= font.cellH + 1) {
-      const line = lineAt(def, font, row, lo, hi, false);
-      if (!line) break;
-      lines.unshift(line);
-      const text = wrapLabel(words, lines.map((l) => l.fits), true);
-      if (text.length === lines.length && wordsWritten(text) === words.length) return { lines: [...lines], text };
-    }
-  }
-  return null;
-}
-
-/**
  * The words laid on lines that hold `fits[k]` glyphs each: as many words as fit on a line, a word
  * longer than a line broken across lines (the rest of it on a line of its own); what does not fit
  * is left off (a small block shows the start of its name). `whole`: a word is never broken; one
@@ -347,7 +321,7 @@ function wordsWritten(text: readonly string[]): number {
 
 /**
  * A kind's label laid out on its block: the lines (`labelLines`, on a roof `roofLines`, as few as
- * hold all its words, or the walls' lowest rows `lowLines`) and the text on each (`wrapLabel`).
+ * hold all its words) and the text on each (`wrapLabel`).
  */
 export function layoutLabel(kind: string, def: BuildingDef, font: Pick<LabelFont, 'advance' | 'cellH'>): { lines: LabelLine[]; text: string[] } {
   const label = blockLabel(kind, def);
@@ -356,10 +330,6 @@ export function layoutLabel(kind: string, def: BuildingDef, font: Pick<LabelFont
     const lines = labelLines(def, font, label.at);
     const glyphs = [...label.words.join(' ')];
     return glyphs.length <= lines.length && lines.slice(0, glyphs.length).every((l) => l.fits >= 1) ? { lines, text: glyphs } : { lines, text: [] };
-  }
-  if (label.at?.low) {
-    const low = lowLines(def, font, label.words, label.at);
-    if (low) return low;
   }
   if (label.at?.on !== 'roof') {
     const lines = labelLines(def, font, label.at);

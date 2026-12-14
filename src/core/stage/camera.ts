@@ -1,10 +1,19 @@
 import { CAMERA, FX } from '../../config';
 import type { Rect } from '../math/depth';
 
+/** How far (px) the view may go past the top of the camera's bounds, upright and sideways. */
+export interface TopReach {
+  readonly upright: number;
+  readonly sideways: number;
+}
+
+/** No reach: the view stays inside the bounds (the Green Zone walk). */
+export const NO_TOP_REACH: TopReach = { upright: 0, sideways: 0 };
+
 /**
  * 2D camera in screen space. Follows a target with exponential smoothing (a slight lag, like
  * the handheld camera in the video), adds a gentle sway and a decaying shake, and is clamped
- * to the map's screen bounds.
+ * to the map's screen bounds (past their top by `topReach`: a HUD's band and a margin).
  */
 export class Camera {
   x = 0;
@@ -15,6 +24,13 @@ export class Camera {
   viewH = 400;
   /** World-space screen bounds of the map; null = unbounded. */
   bounds: Rect | null = null;
+  /**
+   * How far the view may go past the top of `bounds` (beyond CAMERA.BOUNDS_MARGIN), on a view
+   * upright or wider than tall: a story stage's is its HUD's band and a margin
+   * (CAMERA.STORY_TOP_REACH), so that what stands at the stage's top edge can be brought down below
+   * the band. The bottom and the sides keep the margin alone.
+   */
+  topReach: TopReach = NO_TOP_REACH;
   private lookX = 0;
   private lookY = 0;
   private time = 0;
@@ -87,9 +103,11 @@ export class Camera {
   clamp(x: number, y: number): { x: number; y: number } {
     const b = this.bounds;
     if (!b) return { x, y };
+    // The same rule as the look-ahead's: a view wider than tall is held sideways.
+    const reach = this.viewW > this.viewH ? this.topReach.sideways : this.topReach.upright;
     return {
       x: clampAxis(x, b.x - CAMERA.BOUNDS_MARGIN, b.x + b.w + CAMERA.BOUNDS_MARGIN, this.viewW),
-      y: clampAxis(y, b.y - CAMERA.BOUNDS_MARGIN, b.y + b.h + CAMERA.BOUNDS_MARGIN, this.viewH),
+      y: clampAxis(y, b.y - CAMERA.BOUNDS_MARGIN, b.y + b.h + CAMERA.BOUNDS_MARGIN, this.viewH, reach),
     };
   }
 
@@ -124,9 +142,14 @@ export class Camera {
   }
 }
 
-/** Clamps a camera center so that a view of size `view` stays within [min, max]. */
-export function clampAxis(c: number, min: number, max: number, view: number): number {
-  const span = max - min;
-  if (span <= view) return min + span / 2;
-  return Math.min(max - view / 2, Math.max(min + view / 2, c));
+/**
+ * Clamps a camera center so that a view of size `view` stays within [min - reach, max] (`reach`:
+ * room past the low end, the top for y: Camera.topReach). A span no longer than the view is
+ * centred, the reach included (a stage that fits shows below a HUD's band, not behind it).
+ */
+export function clampAxis(c: number, min: number, max: number, view: number, reach = 0): number {
+  const lo = min - reach;
+  const span = max - lo;
+  if (span <= view) return lo + span / 2;
+  return Math.min(max - view / 2, Math.max(lo + view / 2, c));
 }

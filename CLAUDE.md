@@ -182,7 +182,7 @@ input helper, is a plain class with none).
   moves the upright things and the effects (`CurvedGround.dropAt`) down with it, stands the
   ground's upright sprites (`Standing`: the flames) in `standLayer`; drawing only,
   the game stays flat; WebGL only), `mapRenderer.ts` (chunked ground sprites +
-  the zone's terrain details + pollution overlays; `cover(view)`: the ground beyond the map, the apron), `camera.ts` (the view is rounded relative to the character it follows).
+  the zone's terrain details + pollution overlays; `cover(view)`: the ground beyond the map, the apron), `camera.ts` (the view is rounded relative to the character it follows; a story stage's goes past the stage's top by the HUD's band and a margin, `topReach`, `CAMERA.STORY_TOP_REACH`).
 - `core/math/` — `projection.ts` (grid↔screen, 8 directions), `depth.ts` (painter's sort,
   occlusion), `curve.ts` (the curved world's dome and its inverse, pure). `core/util/` — `rng.ts`, `emitter.ts` (typed events), `color.ts`, `resample.ts` (a painting reduced by area to the size it is drawn at, and `cropRGBA`, pure).
 - `core/flow/` — `walkFlow.ts` (`WalkFlow`: the walk and its screens, shared by both entries: the

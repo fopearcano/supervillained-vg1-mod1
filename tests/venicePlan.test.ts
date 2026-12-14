@@ -190,9 +190,12 @@ interface Rect {
 /**
  * Where a stage's labels can be read: what the camera can bring into view, World.walkableBounds(4)
  * (its bounds, set by World's constructor; the map's own bounds those of its ground tiles,
- * MapRenderer) grown by CAMERA.BOUNDS_MARGIN (Camera.clamp), less the HUD's band along the top of
- * the view (STORY.GOAL_POINTER.VISIBLE_TOP: the meters and the mode bar, upright, where the band is
- * deepest) and its strip along the bottom (VISIBLE_BOTTOM).
+ * MapRenderer) grown by CAMERA.BOUNDS_MARGIN and, at the top, by a story stage's reach past it
+ * (CAMERA.STORY_TOP_REACH: Camera.clamp), less the HUD's band along the top of the view
+ * (STORY.GOAL_POINTER.VISIBLE_TOP: the meters and the mode bar, upright, where the band is deepest)
+ * and its strip along the bottom (VISIBLE_BOTTOM). The reach is the band and a margin, upright and
+ * sideways alike (LANDSCAPE_STORY_TOP_REACH, LANDSCAPE_VISIBLE_TOP): what the camera reached at the
+ * top before the reach, and a margin above it, comes down below the band.
  */
 function readable(stage: Stage): Rect {
   const { map } = built[stage];
@@ -212,8 +215,10 @@ function readable(stage: Stage): Rect {
   const world = { map, mapRenderer: { bounds: { x: x0, y: y0, w: x1 - x0, h: y1 - y0 } } } as unknown as World;
   const b = World.prototype.walkableBounds.call(world, 4);
   const m = CAMERA.BOUNDS_MARGIN;
+  const reach = CAMERA.STORY_TOP_REACH;
   const { VISIBLE_TOP, VISIBLE_BOTTOM } = STORY.GOAL_POINTER;
-  return { x: b.x - m, y: b.y - m + VISIBLE_TOP, w: b.w + 2 * m, h: b.h + 2 * m - VISIBLE_TOP - VISIBLE_BOTTOM };
+  const top = b.y - m - reach + VISIBLE_TOP;
+  return { x: b.x - m, y: top, w: b.w + 2 * m, h: b.y + b.h + m - VISIBLE_BOTTOM - top };
 }
 
 /**
@@ -274,29 +279,36 @@ describe("level 3's stages: their buildings' labels (core/assets/placeholders/bu
     for (const l of named) expect(l.seen === l.ink || l.seen === 0, at(l)).toBe(true);
   });
 
-  it('shows every named kind whole at one place at least, but the canons\' house and the Arsenale\'s gate and shed', () => {
+  it('shows every named kind whole at one place at least, but the canons\' house', () => {
     // sanMarcoCanonica stands between the Basilica (+j) and the Doge's palace (+i), both taller: no
-    // wall of it shows, and only a strip of its roof. The Arsenale's gate and shed stand at the top
-    // of what the camera reaches on venice: the shed whole and the gate's top under the HUD's band,
-    // the gate's lowest rows behind San Giovanni in Bragora but a sliver of its left wall
-    // (docs/BACKLOG.md, 6.11).
-    const hidden = new Set(['sanMarcoCanonica', 'arsenaleGate', 'arsenaleShed']);
-    for (const kind of ['arsenaleGate', 'arsenaleShed']) expect(named.filter((l) => l.p.kind === kind).map((l) => l.shown), kind).toEqual([0]);
+    // wall of it shows, and only a strip of its roof (docs/BACKLOG.md, 6.11).
+    const hidden = new Set(['sanMarcoCanonica']);
     const kinds = new Set(named.map((l) => l.p.kind));
     for (const kind of kinds) expect(named.some((l) => l.p.kind === kind && l.seen === l.ink), kind).toBe(!hidden.has(kind));
     // The two the final review found hidden by their bell towers read whole now.
     for (const kind of ['sanMarco', 'sanNicolo']) expect(named.filter((l) => l.p.kind === kind).map((l) => l.seen / l.ink), kind).toEqual([1]);
+    // At the top of venice and stMarks, brought down below the HUD's band by the camera's reach past
+    // the stage's top: ARSENALE GATE (on its walls, as most blocks), the shed's SHED (on its roof:
+    // its walls are behind the houses before it) and APSE (under its eaves).
+    for (const kind of ['arsenaleGate', 'arsenaleShed', 'smApse']) expect(named.filter((l) => l.p.kind === kind).map((l) => l.seen / l.ink), kind).toEqual([1]);
+    // Hidden whole, none in part: the canonica, one of the two galleys moored side by side at the
+    // Molo (behind the other), and the three walls at stMarks's back corner, whose labels stand above
+    // anything the camera brings below the band (docs/BACKLOG.md, 6.11).
+    const notWhole = named.filter((l) => l.seen < l.ink).map((l) => `${l.stage} ${l.p.kind} (${l.p.i}, ${l.p.j})`);
+    expect(notWhole.sort()).toEqual(
+      ['stMarks smWallE (0, 0)', 'stMarks smWallE (4, 0)', 'stMarks smWallN (0, 2)', 'venice sanMarcoCanonica (7, 44)', 'venice vGalleyI (24, 54)'].sort(),
+    );
   });
 
   it('shows HOUSE whole on most houses where it can be read (on their roofs: a taller house or a landmark in front hides a corner of a few)', () => {
-    // Half of venice's houses (18 of 36) stand where no view shows their roofs whole below the HUD:
-    // at the top of the stage (Castello and the Arsenale's quarter, by the map's back corner) and
-    // past its left edge, where the camera stops (docs/BACKLOG.md, 6.11). Of the other 18, 15 show
-    // HOUSE whole now.
+    // 9 of venice's 36 houses stand where no view shows their roofs whole below the HUD: 3 at the
+    // map's back corner (the Arsenale's quarter), their roofs above what the camera brings below the
+    // band, and 6 past the stage's left edge, where the camera stops (docs/BACKLOG.md, 6.11). Of the
+    // other 27, 22 show HOUSE whole.
     const inView = houses.filter((l) => l.shown === l.ink);
     const whole = inView.filter((l) => l.seen === l.ink).length;
     expect(houses.length).toBeGreaterThan(30);
-    expect(inView.length).toBeGreaterThanOrEqual(18);
+    expect(inView.length).toBeGreaterThanOrEqual(27);
     expect(whole, inView.filter((l) => l.seen < l.ink).map(at).join('\n')).toBeGreaterThanOrEqual(Math.ceil(inView.length * 0.8));
   });
 });
