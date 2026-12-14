@@ -381,8 +381,8 @@ export const STORY_MAPS = {
   /**
    * 3.3 and the end of 3.4: inside Saint Mark's, 22 x 26 (docs/VENICE.md), seen as a doll's house:
    * the north and east walls whole (gold mosaic), the south and west walls cut down. S the crossing
-   * among the envoys, 2 THE FRONT before the presbytery, 7 the marshal, 8 6 9 5 1 3 the Venetians
-   * round the crossing, 4 the cantor by the ambo, 0 the Doge at its foot.
+   * among the envoys, 2 THE FRONT before the presbytery, 7 the marshal, 4 the cantor by the ambo,
+   * 0 the Doge at its foot; the Venetians and the envoys at places of venicePlan.ts (ST_MARKS_PLACES).
    */
   stMarks: {
     theme: 'venice',
@@ -400,11 +400,11 @@ export const STORY_MAPS = {
       '%%:::::::::::::%%:::%%',
       '%%::::::::2::::%%:::%%',
       '%%::::::::::70::::::%%',
-      '%%:::::68::::::::4::%%',
-      '%%::::::::::::::::3:%%',
-      '%%::::%::9:::::%::::%%',
-      '%%::::::::5:S:::::::%%',
-      '%%:::::::::1::::::::%%',
+      '%%:::::::::::::::4::%%',
+      '%%::::::::::::::::::%%',
+      '%%::::%::::::::%::::%%',
+      '%%::::::::::S:::::::%%',
+      '%%::::::::::::::::::%%',
       '%%::::::::::::::::::%%',
       '%%::::::::::::::::::%%',
       '%%::::::::::::::::::%%',

@@ -1,6 +1,6 @@
 """Level 3's three stages, laid out on real Venice and the Lido of 1202 (docs/VENICE.md).
 
-    python3 -I scripts/venice/plan.py OUT [--render]
+    python3 -I scripts/venice/plan.py OUT [--render] [--root DIR]
 
 writes into the folder OUT (made if missing; never into the repository unless you name it):
 <key>.txt (rows with rulers), <key>.json (rows, buildings, markers, places, and the spots, lines and
@@ -8,7 +8,10 @@ lines spoken that tests/venicePlan.test.ts checks), floor_<key>.json (the floor 
 report.json (every check), and with --render <key>_plan.png and <key>_iso.png (needs PIL). The
 building kinds are in catalogue.py; the stage model and the checks in vplan.py. It reads the
 repository only: the ch03_venice frames of public/environment-ink-vibrant/manifest.json (the floor
-designs name only frames that exist). scripts/venice/write.py puts the result into the sources.
+designs name only frames that exist; `--root DIR` reads DIR/public instead, a copy the art importer
+writes). The Lido's pitches are drawn as sand until every edge mask their design needs has a pitch
+frame (`pitch_ready`: the brief's essential floorArt_pitch_* frames delivered), then as pitch.
+scripts/venice/write.py puts the result into the sources.
 
 Compass (San Marco and the church): north = -i, east = -j (a real map turned 45 degrees
 anticlockwise on screen: north up-left, east up-right, south down-right, west down-left), so the
@@ -269,33 +272,36 @@ def stmarks() -> Stage:
         st.bld('smPierCut', i0, j0)                    # the south ones cut like the south wall
     st.bld('smAmbo', 15, 8)
     # The tableau of 3.3 (tests/venicePlan.test.ts): a man is three times a dog's height and fades
-    # for the player only, so no man stands in front of the marshal ('7') within 4 h-units (64 px)
-    # of him; none in front of '2' or S either. The dogs keep a lane down the crossing (h 0 to 2),
-    # the Venetians stand in the nave beside it (h -3, -4: the people, toward the west door) and
-    # two by the ambo (h 6); every one within 5 h-units of '2'.
+    # for the player only, so no man stands in front of the marshal ('7') or the Doge ('0', 3.4)
+    # covering him; and no man stands in front of another, covering him (World.hidesSpot, the
+    # measured box of a 120 px man: at the same depth two men stand 5 h-units apart, 2.5 when 8
+    # rows of depth part them). So the people stand round the crossing, not in a block: one in the
+    # nave beside the dogs' lane (CROWD0, the first moved, the nearest), one in the north transept,
+    # one by the presbytery's north side, two down the nave toward the west door; the two envoys
+    # kneel either side of THE FRONT ('2'); the cantor below the ambo ('4'). Every one within 5
+    # h-units of '2'. The dogs keep their lane from S up to '2'.
     st.mark('S', 12, 14)                               # the crossing: 3.3's start
     st.mark('2', 10, 9)                                # THE FRONT: he kneels (3.3), stands (3.4)
     st.mark('7', 12, 10)                               # the marshal at the head of the envoys, off S's way to '2'
-    st.mark('8', 8, 11)                                # the crowd (CROWD order 8,6,9,5,1,3), '8' the nearest to '2'
-    st.mark('6', 7, 11)
-    st.mark('9', 9, 13)
-    st.mark('5', 10, 14)
-    st.mark('1', 11, 15)
-    st.mark('3', 18, 12)
     st.mark('4', 17, 11)                               # the cantor (the noise) below the ambo (3.3)
     st.mark('0', 13, 10)                               # the Doge at the ambo's foot (3.4)
-    st.place('ENVOY1', 9.5, 12.5)                      # the two envoys, in the nave's front row
-    st.place('ENVOY2', 10.5, 13.5)
-    for m in 'S7289651340':
+    crowd = [(10.5, 14.5), (3.5, 7.5), (6.0, 4.0), (18.5, 18.0), (18.0, 22.0)]
+    for k, (x, y) in enumerate(crowd):
+        st.place(f'CROWD{k}', x, y)                    # the Venetians (3.3, and 3.4's people)
+    st.place('ENVOY1', 11.5, 7.0)                      # the two envoys, kneeling either side of '2'
+    st.place('ENVOY2', 9.0, 9.5)
+    for m in 'S7240':
         x, y = st.marker(m)
-        man = m in '8965134'
+        man = m == '4'
         st.spots.append(Spot(m, x, y, 'man' if man else 'dog', scenes=('3.3',) if man else ()))
-    st.spots.append(Spot('ENVOY1', 9.5, 12.5, 'man', scenes=('3.3',)))
-    st.spots.append(Spot('ENVOY2', 10.5, 13.5, 'man', scenes=('3.3',)))
+    for k in range(len(crowd)):
+        st.spots.append(Spot(f'CROWD{k}', *st.places[f'CROWD{k}'], 'man', scenes=('3.3', '3.4')))
+    st.spots.append(Spot('ENVOY1', *st.places['ENVOY1'], 'man', scenes=('3.3',)))
+    st.spots.append(Spot('ENVOY2', *st.places['ENVOY2'], 'man', scenes=('3.3',)))
     for k in range(2):
         st.says.append(Say('3.3', 'marshal', '7', 'S' if k == 0 else '2', ['I WAS AT THE FRONT... TAKE MY PLACE.', 'THAT IS HOW IT WAS...'][k]))
-    for m in '896513':
-        st.says.append(Say('3.3', f'crowd {m} (SOB! YES!)', m, '2'))
+    for k in range(len(crowd)):
+        st.says.append(Say('3.3', f'crowd {k} (SOB! YES!)', f'CROWD{k}', '2'))
     st.says.append(Say('3.3', 'cantor (the noise)', '4', '2'))
     st.says.append(Say('3.4', 'doge', '0', '2', 'I AM OLD AND I CANNOT SEE...'))
     return st
@@ -314,13 +320,25 @@ def lido():
     st.region('ADRIATIC', 0, W, 0, 4, '~')
     st.region('LAGOON', 0, W, 34, H, '~')
     st.region('PORTO DI SAN NICOLO', 0, 6, 0, H, '~')
-    for j in range(4, 34):
-        tip = 6 + max(0, (abs(j - 20) - 6) // 3)
-        st.rect(6, tip, j, j + 1, '~')
-    st.region('BEACH', 6, 69, 4, 7, '-')
-    st.region('DUNES', 6, 69, 7, 11, ',')
+    # The island narrows to its tip at the port (OSM: the Lido's Adriatic shore runs NNE-SSW and
+    # bends in toward the lagoon at San Nicolo; its 1202 line is CONJECTURE): the beach's edge runs
+    # obliquely from j 4 (i 40 and beyond) to j 9 at the tip, the dunes behind it down to j 10, the
+    # tip rounded on both shores.
+    shore = {i: 4 + (max(0, 40 - i) * 5 + 17) // 34 for i in range(W)}
+    for i in range(6, 69):
+        st.rect(i, i + 1, 4, shore[i], '~')
+        st.rect(i, i + 1, shore[i], shore[i] + 3, '-')
+        st.rect(i, i + 1, shore[i] + 3, 11, ',')
+    st.region('BEACH', 6, 69, 4, 7)
+    st.region('DUNES', 6, 69, 7, 11)
     for i in range(8, 69, 5):
-        st.set(i, 9, '-'); st.set(i + 1, 8, '-'); st.set(i + 2, 10, '-')
+        for (ii, jj) in ((i, 9), (i + 1, 8), (i + 2, 10)):
+            if st.get(ii, jj) == ',':
+                st.set(ii, jj, '-')
+    for j in range(4, 34):
+        # (not beside the precinct's north-west corner, rows 12-13: three tiles of shore there)
+        tip = 6 if 12 <= j <= 13 else 6 + max(0, (abs(j - 20) - 5) // 2)
+        st.rect(6, tip, j, j + 1, '~')
     st.region('THICKET', 69, W, 4, 34, '#')
     st.region('SAN NICOLO', 9, 23, 13, 34)
     st.rect(9, 23, 13, 31, '.')
@@ -509,19 +527,35 @@ def lido_material(st, pitches, pitch_as):
     return m
 
 
+def pitch_ready(li, pitches, frames):
+    """True once the Lido's pitches can be drawn as pitch: every edge mask their design asks has a
+    floorArt_pitch_<phase>_<edges> frame of some phase (the carry rule's exact match; the brief's
+    essential pitch frames), so no pitch tile is approximated."""
+    allnames = {f'floorArt_pitch_{p}_{e}' for p in range(4) for e in range(16)}
+    d, _, _, _ = floor_design(li, lido_material(li, pitches, 'pitch'), frames | allnames)
+    edges = {int(f.split('_')[3]) for f in d['tiles'].values() if '_pitch_' in f}
+    return bool(edges) and all(any(f'floorArt_pitch_{p}_{e}' in frames for p in range(4)) for e in edges)
+
+
 def plain(v):
     """A spot's, line's or said line's data as JSON (points as [x, y], names as they are)."""
     return [round(v[0], 3), round(v[1], 3)] if isinstance(v, tuple) else v
 
 
 if __name__ == '__main__':
-    args = [a for a in sys.argv[1:] if not a.startswith('--')]
+    argv = sys.argv[1:]
+    root = REPO
+    if '--root' in argv:
+        k = argv.index('--root')
+        root = os.path.abspath(argv[k + 1])
+        del argv[k:k + 2]
+    args = [a for a in argv if not a.startswith('--')]
     if len(args) != 1:
-        sys.exit('usage: python3 -I scripts/venice/plan.py OUT [--render]')
+        sys.exit('usage: python3 -I scripts/venice/plan.py OUT [--render] [--root DIR]')
     OUT = os.path.abspath(args[0])
     os.makedirs(OUT, exist_ok=True)
-    render = '--render' in sys.argv
-    manifest = json.load(open(os.path.join(REPO, 'public', 'environment-ink-vibrant', 'manifest.json')))
+    render = '--render' in argv
+    manifest = json.load(open(os.path.join(root, 'public', 'environment-ink-vibrant', 'manifest.json')))
     frames = set(manifest['zones']['ch03_venice']['frames'])
     stages = []
     v = venice(); stages.append(v)
@@ -544,10 +578,11 @@ if __name__ == '__main__':
         if render:
             render_plan(st, os.path.join(OUT, st.key + '_plan.png'))
             render_iso(st, os.path.join(OUT, st.key + '_iso.png'))
-    # floor designs: existing frames only (pitches drawn as sand); the pitch frames the lido design
-    # will call for once delivered (every name the rule asks, exact)
+    # floor designs: existing frames only (the pitches drawn as sand until pitch_ready); the pitch
+    # frames the lido design calls for once delivered (every name the rule asks, exact)
     floors = {}
-    for st, fn in ((v, venice_material(v)), (s, stmarks_material(s)), (li, lido_material(li, pitches, 'sand'))):
+    pitch_as = 'pitch' if pitch_ready(li, pitches, frames) else 'sand'
+    for st, fn in ((v, venice_material(v)), (s, stmarks_material(s)), (li, lido_material(li, pitches, pitch_as))):
         d, approx, missing, mat = floor_design(st, fn, frames)
         json.dump(d, open(os.path.join(OUT, f'floor_{st.key}.json'), 'w'), indent=0)
         used = sorted(set(d['tiles'].values()))
@@ -557,6 +592,7 @@ if __name__ == '__main__':
     dp, _, _, matp = floor_design(li, lido_material(li, pitches, 'pitch'), frames | allnames)
     floors['pitch_frames'] = sorted({f for f in dp['tiles'].values() if '_pitch_' in f}, key=lambda n: tuple(int(x) for x in n.split('_')[2:]))
     floors['pitch_tiles'] = sum(1 for f in dp['tiles'].values() if '_pitch_' in f)
+    floors['pitch_as'] = pitch_as
     report['floors'] = floors
     # 3.4's guard: the seller's path sampled every 0.5 tile, and what the cone covers at each end
     path = [li.pt(p) for p in ['9', 'SEL0', 'SEL1', 'SEL2', '8']]
@@ -588,5 +624,5 @@ if __name__ == '__main__':
             if not sy['ok']:
                 print('   SAY OFF-SCREEN', sy)
     print('floors', {k: (v['tiles'], v['approximated'], v['materials'], len(v['missing'])) for k, v in floors.items() if isinstance(v, dict)})
-    print('pitch frames', len(floors['pitch_frames']), 'tiles', floors['pitch_tiles'])
+    print('pitch frames', len(floors['pitch_frames']), 'tiles', floors['pitch_tiles'], 'drawn as', pitch_as)
     print('guard', {k: (len(v) if isinstance(v, list) else v) for k, v in cone.items()})

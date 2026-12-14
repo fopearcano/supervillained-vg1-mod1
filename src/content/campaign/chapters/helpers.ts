@@ -64,7 +64,9 @@ export interface FollowOptions {
 /**
  * He follows someone through the stage (his father into the study, Sbrimbrulon along the quay,
  * the bread seller, the bolt of cloth, the Doge's banner). The leader waits whenever Zampanò
- * falls behind; the walk ends when both have arrived.
+ * falls behind; the walk ends when both have arrived. Caught and sent back to the start
+ * (`caught: 'restart'`), the leader goes back to where he started too, so the one to follow is
+ * beside him again, not standing off-screen where he was caught.
  */
 export function followLeader(o: FollowOptions): Step {
   const L = STORY.LEAD;
@@ -72,6 +74,8 @@ export function followLeader(o: FollowOptions): Step {
   /** Path index the leader is walking to (-1: none, re-issue the order). */
   let current = -1;
   let waiting = false;
+  /** Where the leader stood when the walk began. */
+  let home: Point | null = null;
   return walk({
     objective: o.objective,
     action: o.action,
@@ -90,8 +94,18 @@ export function followLeader(o: FollowOptions): Step {
       const l = Math.hypot(dx, dy) || 1;
       return { target: { x: a.gx + (dx / l) * 1.1, y: a.gy + (dy / l) * 1.1 }, hold: l < 1.6 };
     },
+    onReset: (ctx) => {
+      const a = ctx.actors.get(o.leader);
+      if (!a || !home) return;
+      a.setPosition(home.x, home.y);
+      a.setBehavior({ kind: 'idle', face: 'player' });
+      idx = 0;
+      current = -1;
+      waiting = false;
+    },
     onUpdate: (ctx, w, dt) => {
       const a = ctx.actor(o.leader);
+      home ??= { x: a.gx, y: a.gy };
       const d = Math.hypot(a.gx - ctx.player.gx, a.gy - ctx.player.gy);
       if (idx < o.path.length) {
         const to = ctx.marker(o.path[idx]!);

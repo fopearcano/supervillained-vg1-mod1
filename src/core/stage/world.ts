@@ -220,7 +220,7 @@ export class World {
     const m = this.map;
     const walkable = (i: number, j: number) => m.isWalkable(i, j);
     for (const t of this.mapRenderer.cover(view)) {
-      const d = apronDecor(t.ground, t.i, t.j, walkable, hash2, this.forest);
+      const d = apronDecor(t.ground, t.i, t.j, walkable, hash2, this.forest, this.mapRenderer.groundAround);
       if (d) this.addEntity(new PropEntity(d.key, d.variant, t.i + 0.5, t.j + 0.5, null, true));
     }
   }

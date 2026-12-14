@@ -3,7 +3,7 @@ import { compareDepth, overlapWidth, rectsOverlap, type Rect } from '../src/core
 import { OCCLUSION, PLAYER } from '../src/config';
 import { gridToScreen } from '../src/core/math/projection';
 import { BUILDINGS, CITY_KINDS, CITY_ZONE, VENICE_KINDS, VENICE_ZONE, blockFrame, buildingFrame, buildingPieces, buildingProblems, footprintTiles, type BuildingDef, type BuildingKind } from '../src/systems/world/buildings';
-import { BLOCK_TINTS, blockColumn, drawBuildingPlaceholder, labelLines, labelWords, wrapLabel, type LabelFont } from '../src/core/assets/placeholders/buildingArt';
+import { BLOCK_TINTS, blockColumn, blockLabel, blockTint, drawBuildingPlaceholder, labelLines, labelWords, wrapLabel, type LabelFont } from '../src/core/assets/placeholders/buildingArt';
 import { alphaOf, rgba } from '../src/core/util/color';
 
 /** Zampanò's screen box (entities/zampano.ts) and his body (PLAYER.RADIUS). */
@@ -194,10 +194,11 @@ describe('a building not yet drawn: its labelled block', () => {
     }
   });
 
-  it('is flat: a light top, a mid left face, a darker right face, an outline; a landmark warm, a house cool', () => {
-    for (const kind of ['hagiaSophia', 'h22a'] as const) {
-      const def = BUILDINGS[kind];
-      const tint = def.landmark ? BLOCK_TINTS.landmark : BLOCK_TINTS.house;
+  it('is flat: a light top, a mid left face, a darker right face, an outline; a landmark warm, a house cool, a ship ochre', () => {
+    for (const kind of ['hagiaSophia', 'h22a', 'vGalleyI', 'vRoundShipJ'] as const) {
+      const def: BuildingDef = BUILDINGS[kind];
+      const tint = def.water ? BLOCK_TINTS.ship : def.landmark ? BLOCK_TINTS.landmark : BLOCK_TINTS.house;
+      expect(blockTint(def), kind).toBe(tint);
       const pb = drawBuildingPlaceholder(kind, def);
       const used = new Set<number>();
       for (let y = 0; y < pb.h; y++) for (let x = 0; x < pb.w; x++) if (alphaOf(pb.get(x, y)) > 0) used.add(pb.get(x, y));
@@ -217,6 +218,47 @@ describe('a building not yet drawn: its labelled block', () => {
     const warmth = (hex: string) => parseInt(hex.slice(1, 3), 16) - parseInt(hex.slice(5, 7), 16);
     expect(warmth(BLOCK_TINTS.landmark.left)).toBeGreaterThan(0);
     expect(warmth(BLOCK_TINTS.house.left)).toBeLessThan(0);
+    // Every ship and boat in the ochre, nothing else in it.
+    for (const [kind, def] of Object.entries(BUILDINGS) as Array<[string, BuildingDef]>) expect(blockTint(def) === BLOCK_TINTS.ship, kind).toBe(def.water === true);
+    for (const k of ['top', 'left', 'right'] as const) expect(new Set([BLOCK_TINTS.landmark[k], BLOCK_TINTS.house[k], BLOCK_TINTS.ship[k]]).size).toBe(3);
+  });
+
+  it("labels level 3's blocks by name, not code, in whole words", () => {
+    const words = (kind: BuildingKind) => blockLabel(kind, BUILDINGS[kind]);
+    expect(words('vGalleyI')).toEqual({ words: ['GALLEY'], whole: true });
+    expect(words('vGalleyIDressed').words).toEqual(['GALLEY', 'DRESSED']);
+    expect(words('vDogeGalleyJ').words).toEqual(['DOGE', 'GALLEY']);
+    expect(words('vPavilionA').words).toEqual(['TENT']);
+    expect(words('vBannerGreen').words).toEqual([]);
+    expect(words('arsenaleGate').words).toEqual(['ARSENALE', 'GATE']);
+    expect(words('vHullOnStocks').words).toEqual(['HULL', 'ON', 'STOCKS']);
+    expect(words('sanMarcoCanonica').words).toEqual(['SAN', 'MARCO', 'CANONICA']);
+    expect(words('smWallN').words).toEqual(['WALL']);
+    expect(words('smCutW3').words).toEqual([]);
+    expect(words('sanMarcoCampanile').words).toEqual(['SAN', 'MARCO', 'BELL', 'TOWER']);
+    expect(words('vPavilionB').words).toEqual(['TENT']);
+    expect(words('vh3x3b').words).toEqual(['HOUSE']);
+    expect(words('vl1x2a').words).toEqual([]);
+    // The big city's keep their names as they were.
+    expect(words('hagiaSophia')).toEqual({ words: ['HAGIA', 'SOPHIA'], whole: false });
+    expect(words('h11a')).toEqual({ words: ['H11A'], whole: false });
+    expect(wrapLabel(['SAN', 'MARCO', 'CAMPANILE'], [9, 9], true)).toEqual(['SAN MARCO', 'CAMPANILE']);
+    expect(wrapLabel(['SAN', 'MARCO', 'CAMPANILE'], [6, 6], true)).toEqual(['SAN', 'MARCO']);
+    expect(wrapLabel(['CAMPANILE'], [6], true)).toEqual(['CAMPA.']);
+    expect(wrapLabel(['BANNER'], [3, 3, 3], true)).toEqual([]);
+    expect(wrapLabel(['OSPIZIO', 'ORSEOLO'], [2, 8, 8], true)).toEqual(['', 'OSPIZIO', 'ORSEOLO']);
+    // No Venetian block shows a zone prefix, a variant letter or a word broken in two.
+    for (const [kind, def] of Object.entries(BUILDINGS) as Array<[BuildingKind, BuildingDef]>) {
+      if (def.zone !== VENICE_ZONE) continue;
+      const label = blockLabel(kind, def);
+      const text = wrapLabel(label.words, labelLines(def, SQUARES).map((l) => l.fits), label.whole);
+      const tokens = text.join(' ').split(' ').filter(Boolean);
+      tokens.forEach((t, n) => {
+        const word = label.words[n]!;
+        expect(t.endsWith('.') ? word.startsWith(t.slice(0, -1)) && t.length >= 6 : t === word, `${kind}: ${text.join('/')}`).toBe(true);
+      });
+      for (const w of label.words) expect(/^(V|SM)[A-Z]|^[A-Z]\d*$/.test(w), `${kind}: ${w}`).toBe(false);
+    }
   });
 
   it("writes the kind's name on its front, in words, as much as fits", () => {
@@ -249,10 +291,18 @@ describe('a building not yet drawn: its labelled block', () => {
           const c = blockColumn(def, x);
           expect(x >= 2 && x <= pb.w - 3 && y >= c.eaves + 2 && y <= c.foot - 2, `${kind}: a glyph at (${x}, ${y})`).toBe(true);
         }
-      // At least the start of the name (a glyph is 49 px of ink here, its own colour on a face).
+      // At least the start of the name (a glyph is 49 px of ink here, its own colour on a face);
+      // nothing on a Venetian block whose label is none (a yard wall, a shed) or too small to hold
+      // three glyphs of a whole word (a barge).
+      const label = blockLabel(kind, def);
+      const text = wrapLabel(label.words, lines.map((l) => l.fits), label.whole).join('').replace(/[ .]/g, '');
+      if (!label.whole) expect(text.length, kind).toBeGreaterThan(0);
+      if (!text) {
+        expect(written, kind).toBe(0);
+        continue;
+      }
       expect(written, kind).toBeGreaterThanOrEqual(49);
-      const text = wrapLabel(labelWords(kind), lines.map((l) => l.fits)).join('').replace(/ /g, '');
-      expect(labelWords(kind).join('').startsWith(text), kind).toBe(true);
+      if (!label.whole) expect(label.words.join('').startsWith(text), kind).toBe(true);
     }
   });
 });

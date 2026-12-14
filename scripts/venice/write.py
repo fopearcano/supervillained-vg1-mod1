@@ -1,7 +1,7 @@
 """Writes level 3's plan (scripts/venice/plan.py OUT) into the game's sources. Development only
 (docs/VENICE.md):
 
-    python3 -I scripts/venice/write.py OUT [--check]
+    python3 -I scripts/venice/write.py OUT [--check] [--floors-only] [--root DIR]
 
 - the `venice` and `stMarks` entries of src/content/maps/storyMaps.ts (their rows; the buildings
   from venicePlan.ts),
@@ -12,19 +12,27 @@
 - the floor designs `3:venice`, `3:stMarks` and `3:lido` in both art manifests (the same in each;
   public/environment-ink*/manifest.json), every other design and zone left as it is.
 
-With --check nothing is written: it says which files would change (exit 1 if any).
+With --check nothing is written: it says which files would change (exit 1 if any). --floors-only
+writes the floor designs alone, and `--root DIR` reads and writes DIR instead of the repository (a
+copy): the art importer (scripts/art/import_brief.py) runs plan.py and this after new floor frames.
 """
 import json
 import os
 import re
 import sys
 
-args = [a for a in sys.argv[1:] if not a.startswith('--')]
-if len(args) != 1:
-    sys.exit('usage: python3 -I scripts/venice/write.py OUT [--check]')
-OUT = os.path.abspath(args[0])
-CHECK = '--check' in sys.argv
+argv = sys.argv[1:]
 REPO = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
+if '--root' in argv:
+    k = argv.index('--root')
+    REPO = os.path.abspath(argv[k + 1])
+    del argv[k:k + 2]
+args = [a for a in argv if not a.startswith('--')]
+if len(args) != 1:
+    sys.exit('usage: python3 -I scripts/venice/write.py OUT [--check] [--floors-only] [--root DIR]')
+OUT = os.path.abspath(args[0])
+CHECK = '--check' in argv
+FLOORS_ONLY = '--floors-only' in argv
 STAGES = {k: json.load(open(os.path.join(OUT, f'{k}.json'))) for k in ('venice', 'stMarks', 'lido')}
 FLOORS = {k: json.load(open(os.path.join(OUT, f'floor_{k}.json'))) for k in STAGES}
 CONST = {'venice': 'VENICE', 'stMarks': 'ST_MARKS', 'lido': 'LIDO'}
@@ -88,6 +96,40 @@ def remove_entry(text, key):
     return replace_entry(text, key, '') if f'\n  {key}: {{\n' in text else text
 
 
+# --------------------------------------------------------------------------- the floor designs
+def write_floors():
+    """The three designs into both manifests (every other design kept, in its place)."""
+    for bank in ('environment-ink', 'environment-ink-vibrant'):
+        p = f'public/{bank}/manifest.json'
+        text = open(os.path.join(REPO, p), encoding='utf8').read()
+        m = json.loads(text)
+        frames = set(m['zones']['ch03_venice']['frames'])
+        fd = {}
+        for key, design in m['floorDesigns'].items():
+            if key in ('3:venice', '3:lido', '3:stMarks'):
+                if key == '3:venice':
+                    for k in STAGES:
+                        fd[f'3:{k}'] = FLOORS[k]
+                continue
+            fd[key] = design
+        for k in STAGES:
+            fd.setdefault(f'3:{k}', FLOORS[k])
+            missing = sorted({f for f in FLOORS[k]['tiles'].values() if f not in frames})
+            if missing:
+                sys.exit(f'{p}: the {k} design names frames the zone does not have: {missing[:8]}')
+        m['floorDesigns'] = fd
+        put(p, json.dumps(m, indent=2, ensure_ascii=False) + '\n')
+
+
+def done():
+    print(('would change: ' if CHECK else 'written: ') + (', '.join(changed) or 'nothing'))
+    sys.exit(1 if CHECK and changed else 0)
+
+
+if FLOORS_ONLY:
+    write_floors()
+    done()
+
 # ------------------------------------------------------------------ storyMaps.ts: venice, stMarks
 VENICE_DOC = [
     '/**',
@@ -104,8 +146,8 @@ STMARKS_DOC = [
     '/**',
     " * 3.3 and the end of 3.4: inside Saint Mark's, 22 x 26 (docs/VENICE.md), seen as a doll's house:",
     ' * the north and east walls whole (gold mosaic), the south and west walls cut down. S the crossing',
-    ' * among the envoys, 2 THE FRONT before the presbytery, 7 the marshal, 8 6 9 5 1 3 the Venetians',
-    ' * round the crossing, 4 the cantor by the ambo, 0 the Doge at its foot.',
+    ' * among the envoys, 2 THE FRONT before the presbytery, 7 the marshal, 4 the cantor by the ambo,',
+    ' * 0 the Doge at its foot; the Venetians and the envoys at places of venicePlan.ts (ST_MARKS_PLACES).',
     ' */',
 ]
 LIDO_DOC = [
@@ -259,28 +301,5 @@ for name, field, typ in (('SPOTS', 'spots', 'Level3Spot'), ('LINES', 'lines', 'L
     ts.append('')
 put('src/content/maps/venicePlan.ts', '\n'.join(ts))
 
-# --------------------------------------------------------------------------- the floor designs
-for bank in ('environment-ink', 'environment-ink-vibrant'):
-    p = f'public/{bank}/manifest.json'
-    text = open(os.path.join(REPO, p), encoding='utf8').read()
-    m = json.loads(text)
-    frames = set(m['zones']['ch03_venice']['frames'])
-    fd = {}
-    for key, design in m['floorDesigns'].items():
-        if key in ('3:venice', '3:lido', '3:stMarks'):
-            if key == '3:venice':
-                for k in STAGES:
-                    fd[f'3:{k}'] = FLOORS[k]
-            continue
-        fd[key] = design
-    for k in STAGES:
-        fd.setdefault(f'3:{k}', FLOORS[k])
-        missing = sorted({f for f in FLOORS[k]['tiles'].values() if f not in frames})
-        if missing:
-            sys.exit(f'{p}: the {k} design names frames the zone does not have: {missing[:8]}')
-    m['floorDesigns'] = fd
-    put(p, json.dumps(m, indent=2, ensure_ascii=False) + '\n')
-
-print(('would change: ' if CHECK else 'written: ') + (', '.join(changed) or 'nothing'))
-if CHECK and changed:
-    sys.exit(1)
+write_floors()
+done()

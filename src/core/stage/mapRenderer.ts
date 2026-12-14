@@ -135,7 +135,7 @@ export class MapRenderer {
   }
 
   /** The ground drawn at (i, j): the map's, or the apron's beyond its edge. */
-  private readonly groundAround = (i: number, j: number): Ground =>
+  readonly groundAround = (i: number, j: number): Ground =>
     this.map.inBounds(i, j) ? this.map.groundAt(i, j) : apronGround(this.map, i, j, this.apronFill);
 
   /**

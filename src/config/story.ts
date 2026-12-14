@@ -295,8 +295,11 @@ export const STORY = {
   },
   /** Characters he follows (1.2, 3.1, 3.4, 5.2, 7.2): they wait while he lags this far behind. */
   LEAD: { WAIT_DISTANCE: 3.2, SPEED: 2.2, ARRIVE: 1.8 },
-  /** 3.1: a bell heard while he walks through Venice behind Pierre (CLONG. over him): seconds between strokes. */
-  BELL_EVERY: 1.6,
+  /**
+   * 3.1: a bell heard while he walks through Venice behind Pierre (CLONG. over him): seconds between
+   * strokes, a stroke now and then over the half-minute walk (about ten), not a din.
+   */
+  BELL_EVERY: 3.2,
   /**
    * Someone blocking a gap (Jack in a garden gate, 1.2 and 1.3): pushing into him counts as one
    * bump at most every EVERY seconds, however long the player keeps pushing.

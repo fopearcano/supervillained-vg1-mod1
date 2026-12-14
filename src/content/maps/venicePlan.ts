@@ -232,8 +232,9 @@ export const VENICE_PLACES = {
 
 /** 3.3's places in `stMarks` besides its markers: the two envoys behind the marshal. */
 export const ST_MARKS_PLACES = {
-  ENVOY1: { x: 9.5, y: 12.5 },
-  ENVOY2: { x: 10.5, y: 13.5 },
+  CROWD: [{ x: 10.5, y: 14.5 }, { x: 3.5, y: 7.5 }, { x: 6, y: 4 }, { x: 18.5, y: 18 }, { x: 18, y: 22 }],
+  ENVOY1: { x: 11.5, y: 7 },
+  ENVOY2: { x: 9, y: 9.5 },
 } as const;
 
 /**
@@ -305,14 +306,13 @@ export const LEVEL3_SPOTS: Readonly<Record<'venice' | 'stMarks' | 'lido', readon
     { name: 'S', who: 'dog', clear: 1 },
     { name: '7', who: 'dog', clear: 1 },
     { name: '2', who: 'dog', clear: 1 },
-    { name: '8', who: 'man', clear: 1.2, scenes: ['3.3'] },
-    { name: '9', who: 'man', clear: 1.2, scenes: ['3.3'] },
-    { name: '6', who: 'man', clear: 1.2, scenes: ['3.3'] },
-    { name: '5', who: 'man', clear: 1.2, scenes: ['3.3'] },
-    { name: '1', who: 'man', clear: 1.2, scenes: ['3.3'] },
-    { name: '3', who: 'man', clear: 1.2, scenes: ['3.3'] },
     { name: '4', who: 'man', clear: 1.2, scenes: ['3.3'] },
     { name: '0', who: 'dog', clear: 1 },
+    { name: 'CROWD0', who: 'man', clear: 1.2, scenes: ['3.3', '3.4'] },
+    { name: 'CROWD1', who: 'man', clear: 1.2, scenes: ['3.3', '3.4'] },
+    { name: 'CROWD2', who: 'man', clear: 1.2, scenes: ['3.3', '3.4'] },
+    { name: 'CROWD3', who: 'man', clear: 1.2, scenes: ['3.3', '3.4'] },
+    { name: 'CROWD4', who: 'man', clear: 1.2, scenes: ['3.3', '3.4'] },
     { name: 'ENVOY1', who: 'man', clear: 1.2, scenes: ['3.3'] },
     { name: 'ENVOY2', who: 'man', clear: 1.2, scenes: ['3.3'] },
   ],
@@ -370,12 +370,11 @@ export const LEVEL3_SAYS: Readonly<Record<'venice' | 'stMarks' | 'lido', readonl
   stMarks: [
     { scene: '3.3', speaker: "marshal", at: '7', player: 'S', text: "I WAS AT THE FRONT... TAKE MY PLACE." },
     { scene: '3.3', speaker: "marshal", at: '7', player: '2', text: "THAT IS HOW IT WAS..." },
-    { scene: '3.3', speaker: "crowd 8 (SOB! YES!)", at: '8', player: '2', text: "" },
-    { scene: '3.3', speaker: "crowd 9 (SOB! YES!)", at: '9', player: '2', text: "" },
-    { scene: '3.3', speaker: "crowd 6 (SOB! YES!)", at: '6', player: '2', text: "" },
-    { scene: '3.3', speaker: "crowd 5 (SOB! YES!)", at: '5', player: '2', text: "" },
-    { scene: '3.3', speaker: "crowd 1 (SOB! YES!)", at: '1', player: '2', text: "" },
-    { scene: '3.3', speaker: "crowd 3 (SOB! YES!)", at: '3', player: '2', text: "" },
+    { scene: '3.3', speaker: "crowd 0 (SOB! YES!)", at: 'CROWD0', player: '2', text: "" },
+    { scene: '3.3', speaker: "crowd 1 (SOB! YES!)", at: 'CROWD1', player: '2', text: "" },
+    { scene: '3.3', speaker: "crowd 2 (SOB! YES!)", at: 'CROWD2', player: '2', text: "" },
+    { scene: '3.3', speaker: "crowd 3 (SOB! YES!)", at: 'CROWD3', player: '2', text: "" },
+    { scene: '3.3', speaker: "crowd 4 (SOB! YES!)", at: 'CROWD4', player: '2', text: "" },
     { scene: '3.3', speaker: "cantor (the noise)", at: '4', player: '2', text: "" },
     { scene: '3.4', speaker: "doge", at: '0', player: '2', text: "I AM OLD AND I CANNOT SEE..." },
   ],

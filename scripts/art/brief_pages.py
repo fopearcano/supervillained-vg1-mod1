@@ -120,32 +120,34 @@ STRIP_H = 93 * S + 40
 
 
 def swatches(d, x0, y0, palette, width):
+    """Both banks' ramps, one boxed cell a ramp: its name over its colours, each with its hex."""
     y = y0
     d.text((x0, y), "PALETTE (D9): draw with " + palette["draw_with"], font=FS, fill=INK)
-    y += 18
-    for bank, size in (("vibrant", 14), ("current", 8)):
-        x = x0
+    y += 20
+    cell_w, cell_h, size = 252, 44, 14
+    per_row = max(1, (width + 8) // (cell_w + 8))
+    for bank in ("vibrant", "current"):
         label = "VIBRANT (draw with these)" if bank == "vibrant" else "current bank (for reference only)"
-        d.text((x, y), label, font=FS, fill=INK)
-        y += 16
-        for ramp, cols in palette[bank].items():
+        d.text((x0, y), label, font=FS, fill=INK)
+        y += 18
+        ramps = list(palette[bank].items())
+        for n, (ramp, cols) in enumerate(ramps):
             cols = [cols] if isinstance(cols, str) else cols
-            need = 8 + len(cols) * (size + 2) + 82
-            if x + need > x0 + width:
-                x, y = x0, y + size + 22
-            d.text((x, y), ramp, font=FS, fill=GREY)
-            cx = x + 78
+            cx, cy = x0 + (n % per_row) * (cell_w + 8), y + (n // per_row) * (cell_h + 6)
+            d.rectangle([cx, cy, cx + cell_w, cy + cell_h], outline=LIGHT)
+            d.text((cx + 6, cy + 4), ramp, font=FS, fill=INK)
+            sx = cx + 6
             for col in cols:
-                d.rectangle([cx, y + 2, cx + size, y + 2 + size], fill=rgb(col), outline=INK)
-                cx += size + 2
-            x = cx + 10
-        y += size + 26
+                d.rectangle([sx, cy + 23, sx + size, cy + 23 + size], fill=rgb(col), outline=INK)
+                d.text((sx + size + 4, cy + 24), col.lower(), font=FS, fill=GREY)
+                sx += size + 4 + 62
+        y += ((len(ramps) + per_row - 1) // per_row) * (cell_h + 6) + 10
     x = x0
     d.text((x, y + 2), "INKS (outlines, never black)", font=FS, fill=INK)
     x += 200
     for col in palette["inks"]:
         d.rectangle([x, y, x + 16, y + 16], fill=rgb(col), outline=INK)
-        d.text((x + 22, y + 2), col, font=FS, fill=INK)
+        d.text((x + 22, y + 2), col.lower(), font=FS, fill=INK)
         x += 100
     return y + 26
 
@@ -293,7 +295,7 @@ def page(e, palette, path):
     lines, texts = notes(e)
     notes_h = 18 * len(lines) + sum(text_height(t, chars) + 4 for t in texts)
     img_w = max(M + W + 70 + (w * zoom + 50 if zoom else 0) + STRIP_W + M, 1240)
-    img_h = T + body_h + 46 + notes_h + 600
+    img_h = T + body_h + 46 + notes_h + 800
     image = Image.new("RGB", (img_w, img_h), BG)
     d = draw_on(image)
     ox, oy = M, T + body_h - H
@@ -343,20 +345,22 @@ def sheet(items, palette, title, path):
     depicts = first["depicts"].split(". Phase")[0].split("; an edge line")[0]
     if first["group"] == "terrain":
         depicts = first["depicts"].split(", on the side(s)")[0].split("; transparent")[0]
-    head = 110
+    head = 126
     notes_h = text_height("depicts: " + depicts, 150) + 60
-    image = Image.new("RGB", (max(cols * cw + 80, 1240), head + rows * ch + notes_h + 600), BG)
+    image = Image.new("RGB", (max(cols * cw + 80, 1240), head + rows * ch + notes_h + 800), BG)
     d = draw_on(image)
     d.text((40, 10), title, font=FB, fill=INK)
-    d.text((40, 38), "Each cell comes back as its own PNG at x4 (128 x 64), named as written under it (" + first["file"] + "), on a transparent ground.", font=F, fill=INK)
+    d.text((40, 38), "Each cell comes back as its own PNG at x4 (128 x 64), named exactly as written under it (" + first["file"] + "), on a transparent ground.", font=F, fill=INK)
     if first["group"] == "floor":
-        how = ("A floor tile fills its diamond; anchor (16, 0) is the top corner. Red: an edge side (the neighbour is another material: draw its border there). "
-               "The phase (the 2nd number) is the tile's parity: vary the pattern between phases so the floor does not repeat. E: essential (draw first).")
+        how = ("A floor tile fills its diamond; anchor (16, 0) is the top corner. floorArt_<material>_<phase>_<edges>: the FIRST number is the phase, "
+               "the tile's parity (vary the pattern between phases so the floor does not repeat); the SECOND is the edge mask, the sides where the "
+               "neighbour is another material, drawn in red (bits 1 up-right, 2 down-right, 4 down-left, 8 up-left; 9 = up-right + up-left): draw its border there. "
+               "E: essential (draw first).")
     elif first["key"].startswith("terrainEdge"):
         lies = {"shore": "on a WATER tile, along the side(s) where it meets sand, earth or grass", "quay": "on a WATER tile, along the side(s) where it meets paving, a pier, a floor or a wall",
                 "masonry": "on the ground, along the side(s) where it meets a wall", "verge": "on a path or grass, along the side(s) where it meets the thicket"}[first["key"].split("_")[1]]
         how = (f"An overlay drawn {lies} (src/core/assets/terrainArt.ts, terrainEdgeFrames): transparent but along its red side(s) "
-               "(bits 1 up-right, 2 down-right, 4 down-left, 8 up-left). Anchor (16, 0) is the top corner.")
+               "(terrainEdge_<kind>_<edges>: the number is the edge mask, bits 1 up-right, 2 down-right, 4 down-left, 8 up-left). Anchor (16, 0) is the top corner.")
     else:
         how = "A detail laid on paving, inside the tile's diamond; anchor (16, 0) is the top corner."
     paragraph(d, 40, 58, how, 160, font=FS, step=16)
@@ -370,8 +374,7 @@ def sheet(items, palette, title, path):
             if e.get("edges", 0) & bit:
                 d.line([P(*corner[p]), P(*corner[q])], fill=RED, width=5)
         cross(d, *P(16, 0), 6)
-        name = e["key"].replace("floorArt_", "").replace("terrainEdge_", "")
-        d.text((x0, y0 + 16 * S + 4), name, font=FS, fill=INK)
+        d.text((x0, y0 + 16 * S + 4), e["key"], font=FS, fill=INK)  # the file's name, whole
         tags = []
         if "exists_now" in e:
             tags.append(("redraw" if e["exists_now"] else "NEW", GREEN if e["exists_now"] else RED))

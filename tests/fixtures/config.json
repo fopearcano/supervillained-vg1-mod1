@@ -814,7 +814,7 @@
    "SPEED": 2.2,
    "ARRIVE": 1.8
   },
-  "BELL_EVERY": 1.6,
+  "BELL_EVERY": 3.2,
   "BUMP": {
    "EVERY": 0.5
   },

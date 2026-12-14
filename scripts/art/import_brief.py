@@ -7,32 +7,45 @@ DELIVERY is a folder or a zip of PNGs named `<key>.png` after docs/art-brief/lev
 (default: docs/art-brief/level3/delivery). Each drawing is brought to its frame at 1:1 and put
 where the catalogue's `target` says, identically into both art banks (README.md there):
 
-1. Name: matched without case (a trailing `_x4`, `-x4` or `@4x` forgiven); an unknown name is
-   refused with the nearest keys; a key of another brief is refused.
-2. Crop to the drawing (alpha 50 % and up).
-3. Scale: a canvas exactly k times the frame (x4 asked) is reduced by area k:1, the rule of
+1. Name: matched without case (a trailing `_x4`, `-x4` or `@4x`, a download's " (1)" or " copy" and
+   a doubled extension forgiven; the sheets' short names `quay_0_4` / `shore_3` taken for
+   floorArt_quay_0_4 / terrainEdge_shore_3 when they name one key); a band strip's own name
+   (`bandPulley.png`) is the whole strip, its frames side by side; an unknown name is refused with
+   the nearest keys; a key of another brief is refused. JPEG, WebP, GIF, BMP, TIFF are converted.
+2. Background: a drawing with no transparent ground (no pixel under 50 % alpha, or its border 90 %
+   opaque) has it cleared from the border inwards when the border is mostly one flat colour or the
+   two greys of a checkerboard (within 24 a channel), reported; any other ground is refused.
+3. Crop to the drawing (alpha 50 % and up).
+4. Scale: a canvas exactly k times the frame (x4 asked) is reduced by area k:1, the rule of
    src/core/util/resample.ts (`areaDownscale`, ported exactly), its placement kept. Any other size:
    a building is scaled so its footprint's corners (left, bottom, right, found on its lowest
-   opaque pixels) land on the frame's diamond, its bottom corner on the anchor; a canvas with the
-   frame's proportions is scaled whole; anything else is fitted into the frame.
-4. Anchor: a building's bottom corner within 1 px of the anchor is accepted, further it is moved
+   opaque pixels) land on the frame's diamond, its bottom corner on the anchor (held for a redraw,
+   "too tall", when more than 3 % of it would be cut above the frame); anything else is the drawing
+   alone fitted where the frame wants it: a zone frame into its current drawing's box, a floor,
+   terrain cell or the backdrop in the middle, the rest with its base on the anchor's row.
+5. Anchor: a building's bottom corner within 1 px of the anchor is accepted, further it is moved
    onto it; a floor or ground tile is centred on its diamond.
-5. Clip what lies outside the frame or more than 1 px below a building's lower edges, and a front
+6. Clip what lies outside the frame or more than 1 px below a building's lower edges, and a front
    threshold piece's feet box; pad the top (a drawing shorter than its frame).
-6. Alpha to 1 bit at 50 %, the colours to 64 at most (median cut, no dithering).
-7. Pack into both banks (`public/environment-ink*/`): the zone's buildings supplement, its native
+7. Alpha to 1 bit at 50 %, the colours to 64 at most (median cut, no dithering).
+8. Pack into both banks (`public/environment-ink*/`): the zone's buildings supplement, its native
    frames, floors (a new name appended below the atlas's frames), terrain cells, the landmarks
    supplement; the kit and band strips into `public/sprites/` and `src/core/assets/briefArt.ts`.
-   The zone lists its delivered frames (`delivered`); the vibrancy report marks it.
-8. Report: docs/art-brief/level3/IMPORT.md (imported as is, with fixes, refused, waiting, still
-   missing by priority). `--dry-run` writes only the report.
+   The zone lists its delivered frames (`delivered`); the vibrancy report marks it. New floor names:
+   level 3's floor designs made again (scripts/venice/plan.py + write.py --floors-only).
+9. Report: docs/art-brief/level3/IMPORT.md (imported as is, with fixes, too tall, refused, waiting,
+   each frame's palette, the floor designs, still missing by priority). `--dry-run` writes only
+   the report.
 
-It never repaints: every pixel kept is the artist's (moved, scaled, cut or reduced only).
-`--root DIR` reads and writes DIR/public, DIR/src and DIR/docs instead of the repository's (a
-copy). `--self-test` builds made-up deliveries (exact x4 drawings, a 1024 x 1024 soft-edged
-building with a gradient, a shifted anchor, an unknown name, an empty PNG, a file that is not a
-PNG), imports them into a copy of the banks, checks the result, checks it with the game's own
-loader (scripts/art/check_import.mts, when npx is there) and that a second import changes nothing.
+It never repaints: every pixel kept is the artist's (moved, scaled, cut or reduced only; a flat
+background cleared). `--root DIR` reads and writes DIR/public, DIR/src and DIR/docs instead of the
+repository's (a copy). `--self-test` builds made-up deliveries (exact x4 drawings, a 1024 x 1024
+soft-edged building with a gradient, a shifted anchor, drawings on white, on a painted checkerboard,
+a JPEG, one on a busy ground, short and download names, a 2:3 canvas filled at will, a building too
+tall, a whole strip, an unknown name, an empty PNG, a file that is not a PNG, then the essential
+pitch frames), imports them into a copy of the banks, checks the result, checks it with the game's
+own loader (scripts/art/check_import.mts, when npx is there) and that a second import changes
+nothing.
 """
 
 from __future__ import annotations
@@ -54,7 +67,7 @@ from array import array
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 ROOT = Path(__file__).resolve().parents[2]
 BRIEF = Path("docs/art-brief/level3")
@@ -66,8 +79,24 @@ MAX_COLORS = 64
 GAP = 2
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 IMAGE_SUFFIXES = {".jpg", ".jpeg", ".webp", ".gif", ".bmp", ".tif", ".tiff", ".psd", ".svg"}
+UNREADABLE = {".psd", ".svg"}  # images Pillow does not flatten as drawn: export them as PNG
 SKIPPED = re.compile(r"^(\.|__macosx|readme|thumbs\.db|desktop\.ini)", re.I)
 X4_SUFFIX = re.compile(r"([_-]x4|@4x)$", re.I)
+# A browser's or a file manager's additions to a downloaded name: "sanMarco (1)", "sanMarco copy 2".
+COPY_SUFFIX = re.compile(r"(\s*\(\d+\)|\s*[-_ ]copy(\s*\d+)?)$", re.I)
+SHORT_FLOOR = re.compile(r"^([a-z]+)_(\d+)_(\d+)$")   # quay_0_4 -> floorArt_quay_0_4
+SHORT_TERRAIN = re.compile(r"^([a-z]+)_(\d+)$")        # shore_3 -> terrainEdge_shore_3
+# A delivery with no transparent background (no pixel under 50 % alpha, or its border BG_SHARE
+# opaque: a white or a painted checkerboard canvas, a JPEG): when its border is mostly (BG_MIN; a
+# drawing may touch its frame's sides) one flat colour, or the two greys of a checkerboard (each
+# colour within BG_TOLERANCE on every channel), the background is cleared from the border inwards;
+# anything else is refused.
+BG_TOLERANCE = 24
+BG_SHARE = 0.9
+BG_MIN = 0.6
+BG_SECOND = 0.15  # a checkerboard's second grey covers this much of the border at least
+TOO_TALL = 0.03  # a building whose fit loses more than this share of its pixels above the frame: redraw it
+BLACK = 16  # a "black" pixel: every channel at most this (the brief: outlines in the inks, never black)
 # The exit thresholds' feet (tests/landmarkArt.test.ts): the passage under 45 % opaque in both
 # pieces together, nothing in the front piece's feet box.
 PASSAGE = (-4, -9, 4, 2)
@@ -164,6 +193,80 @@ def opaque_box(image: Image.Image):
 
 def opaque_count(image: Image.Image) -> int:
     return mask(image).histogram()[255]
+
+
+def ring(image: Image.Image) -> list[tuple[int, int, int, int]]:
+    """The pixels of the image's outermost row and column on each side."""
+    w, h = image.size
+    px = image.load()
+    spots = {(x, y) for x in range(w) for y in (0, h - 1)} | {(x, y) for x in (0, w - 1) for y in range(h)}
+    return [px[x, y] for x, y in sorted(spots)]
+
+
+def near(a, b, tol: int = BG_TOLERANCE) -> bool:
+    return abs(a[0] - b[0]) <= tol and abs(a[1] - b[1]) <= tol and abs(a[2] - b[2]) <= tol
+
+
+def hexcolour(c) -> str:
+    return "#%02x%02x%02x" % tuple(c[:3])
+
+
+def grey(c) -> bool:
+    return max(c[:3]) - min(c[:3]) <= BG_TOLERANCE
+
+
+def background_colours(border: list) -> tuple[list, float]:
+    """The border's main colour (and, when it is a grey that does not cover the border alone, the
+    checkerboard's other grey), and the share of the border near them."""
+    if not border:
+        return [], 0.0
+    counts: dict[tuple, int] = {}
+    for p in border:
+        counts[p[:3]] = counts.get(p[:3], 0) + 1
+    ranked = sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))
+    share = lambda picks: sum(n for c, n in counts.items() if any(near(c, b) for b in picks)) / len(border)
+    picks = [ranked[0][0]]
+    if share(picks) < BG_SHARE and grey(picks[0]):
+        for c, _ in ranked:
+            if not near(c, picks[0]) and grey(c) and share([c]) >= BG_SECOND:
+                picks.append(c)
+                break
+    return picks, share(picks)
+
+
+def clear_background(image: Image.Image, item: dict) -> tuple[Image.Image | None, str | None, str | None]:
+    """A drawing delivered on a canvas instead of transparency: its background cleared from the border
+    (flood fill over the border's one or two colours), or a reason to refuse it. Untouched when the
+    drawing already stands on transparency, and for the terrain backdrop (it fills its square)."""
+    if item["key"] == "terrainBackdrop":
+        return image, None, None
+    border = ring(image)
+    alpha = image.getchannel("A")
+    clear = sum(alpha.histogram()[:ALPHA_CUT])
+    opaque_border = [p for p in border if p[3] >= ALPHA_CUT]
+    if clear and len(opaque_border) < BG_SHARE * len(border):
+        return image, None, None
+    picks, share = background_colours(opaque_border)
+    if share < BG_MIN:
+        return None, None, ("no transparent background: deliver the drawing on transparency "
+                            f"(its border is not one or two flat colours: {share:.0%} near {', '.join(hexcolour(c) for c in picks)})")
+    # The pixels of a background colour, as a mask; those joined to the border (4-connected) go.
+    w, h = image.size
+    rgb = image.convert("RGB")
+    is_bg = Image.new("L", (w, h), 0)
+    for c in picks:
+        bands = [band.point(lambda v, c=c[k]: 255 if abs(v - c) <= BG_TOLERANCE else 0) for k, band in enumerate(rgb.split())]
+        both = ImageChops.multiply(ImageChops.multiply(bands[0], bands[1]), bands[2])
+        is_bg = ImageChops.lighter(is_bg, both)
+    is_bg = ImageChops.lighter(is_bg, alpha.point(lambda a: 255 if a < ALPHA_CUT else 0))  # clear pixels join it too
+    framed = Image.new("L", (w + 2, h + 2), 255)
+    framed.paste(is_bg, (1, 1))
+    ImageDraw.floodfill(framed, (0, 0), 128, thresh=0)
+    gone = framed.crop((1, 1, w + 1, h + 1)).point(lambda v: 255 if v == 128 else 0)
+    removed = ImageChops.multiply(gone, alpha.point(lambda a: 255 if a >= ALPHA_CUT else 0)).histogram()[255]
+    out = image.copy()
+    out.putalpha(ImageChops.subtract(alpha, gone))
+    return out, f"background removed: {removed} px ({', '.join(hexcolour(c) for c in picks)})", None
 
 
 def cut_alpha(image: Image.Image) -> int:
@@ -282,8 +385,10 @@ def footprint_corners(image: Image.Image):
     return (xl, yb - (xb - xl) / 2), (xb, yb), (xr, yb - (xr - xb) / 2), box
 
 
-def fit_building(image: Image.Image, item: dict, fixes: list[str]) -> Image.Image:
-    """A delivery of another size: scaled so its footprint's corners land on the frame's diamond."""
+def fit_building(image: Image.Image, item: dict, fixes: list[str]) -> tuple[Image.Image, str | None]:
+    """A delivery of another size: scaled so its footprint's corners land on the frame's diamond. With
+    it, a reason to hold it for a redraw when that cuts more than TOO_TALL of it above the frame (a
+    roof clipped is not a fix: the drawing's proportions are not the frame's)."""
     w, h = item["size"]
     a, b = item["footprint"]
     found = footprint_corners(image)
@@ -309,11 +414,18 @@ def fit_building(image: Image.Image, item: dict, fixes: list[str]) -> Image.Imag
         if off > 1:
             fixes.append(f"its {name} is {off:.1f} px off the diamond (the drawing's footprint is not {a} x {b} as drawn)")
     frame, lost = place(scaled, w, h, round(x0 * s + dx), round(y0 * s + dy))
+    total = opaque_count(scaled)
+    if lost["above"] > TOO_TALL * total:
+        top = h - round(y0 * s + dy)  # how tall it stands over the frame's foot, at 1:1
+        return frame, (f"too tall for its footprint: fitted by {how.split(' (')[0].removeprefix('by ')}, it stands {top} px over the frame's foot where "
+                       f"the frame has {h} px, and {lost['above']} px ({lost['above'] / total:.0%}) of it would be cut above the frame. Redraw it at most "
+                       f"{h} px tall over its {w} px width at 1:1 ({4 * w} x {4 * h} at x4: height / width {h / w:.2f}, this drawing {top / w:.2f}): "
+                       f"walls {item['wall']} px and roof {item['roof']} px over the footprint's diamond (its page)")
     report_lost(lost, fixes)
     box = opaque_box(frame)
     if box and box[1] > 0:
         fixes.append(f"padded: {box[1]} empty rows over it (the drawing is lower than its frame's {item['height']} px)")
-    return frame
+    return frame, None
 
 
 def anchor_building(frame: Image.Image, item: dict, fixes: list[str]) -> Image.Image:
@@ -377,36 +489,72 @@ def ground_tile(item: dict) -> bool:
     return item["group"] in ("floor", "zone frame") and [w, *item["anchor"]] == [32, 16, h - 16]
 
 
-def bring(image: Image.Image, item: dict) -> tuple[Image.Image | None, list[str], str | None]:
-    """The delivery at its 1:1 frame, the fixes made; or a reason to refuse it."""
+class TooTall(str):
+    """bring()'s answer for a building drawn too tall for its frame: held for a redraw (IMPORT.md)."""
+
+
+def fit_thing(image: Image.Image, item: dict, fixes: list[str], current: Image.Image | None) -> Image.Image:
+    """A delivery of another size that is not a building: the drawing alone (its canvas dropped, so
+    a square or 2:3 canvas filled at will does not move it) scaled to fit where the frame wants it:
+    a floor, terrain cell or the backdrop in the middle of its frame; a zone frame into the box its
+    current drawing fills (the game's placement of it); a ground frame on the frame's foot; anything
+    else on its anchor's row, centred on the anchor (a frame anchored at its top-left: in its middle)."""
+    w, h = item["size"]
+    ax, ay = item["anchor"]
+    box = opaque_box(image)
+    crop = image.crop(box)
+    middle = False
+    if item["key"] == "terrainBackdrop" or item["group"] in ("floor", "terrain"):
+        room, middle, where = (0, 0, w, h), True, "in the middle of its frame"
+    elif current is not None and opaque_box(current):
+        room = opaque_box(current)
+        where = f"in the box its current drawing fills ({room[2] - room[0]} x {room[3] - room[1]} at ({room[0]}, {room[1]}))"
+    elif ground_tile(item):
+        room, where = (0, 0, w, h), "on the frame's foot"
+    elif ay > 0:
+        room, where = (0, 0, w, min(h, ay + 1)), f"its base on the anchor's row ({min(h, ay + 1) - 1})"
+    else:
+        room, middle, where = (0, 0, w, h), True, "in the middle of its frame"
+    rw, rh = room[2] - room[0], room[3] - room[1]
+    s = min(rw / crop.width, rh / crop.height)
+    sw, sh = max(1, round(crop.width * s)), max(1, round(crop.height * s))
+    fitted = scale(crop, sw, sh)
+    boxed = current is not None and opaque_box(current) is not None and not middle
+    if middle or boxed:
+        x = room[0] + (rw - sw) // 2
+    else:
+        x = min(max(0, ax - sw // 2), w - sw)
+    y = room[1] + (rh - sh) // 2 if middle else room[3] - sh
+    frame, _ = place(fitted, w, h, x, y)
+    fixes.append(f"fitted from {image.width} x {image.height} (not x4): its drawing ({crop.width} x {crop.height}) scaled x{s:.3f} to {sw} x {sh} "
+                 f"at ({x}, {y}), {where}; check it against its page")
+    return frame
+
+
+def bring(image: Image.Image, item: dict, current: Image.Image | None = None) -> tuple[Image.Image | None, list[str], str | None]:
+    """The delivery at its 1:1 frame, the fixes made; or a reason to refuse it (a `TooTall`: to hold
+    it for a redraw). `current`: the frame the zone atlas has now (a zone frame's), for a fit."""
     w, h = item["size"]
     fixes: list[str] = []
     image = image.convert("RGBA")
+    image, cleared, why = clear_background(image, item)
+    if why:
+        return None, fixes, why
+    if cleared:
+        fixes.append(cleared)
     if not opaque_box(image):
-        return None, fixes, "nothing opaque (alpha under 50 % everywhere)"
+        return None, fixes, "nothing opaque (alpha under 50 % everywhere)" + (" once its background was removed" if cleared else "")
     k = exact_factor(image, w, h)
     if k:
         frame = scale(image, w, h)
         if k != 4:
             fixes.append(f"drawn at x{k} ({image.width} x {image.height}), reduced to {w} x {h} (x4 asked)")
     elif item["group"] == "building":
-        frame = fit_building(image, item, fixes)
-    elif abs(image.width / image.height - w / h) <= 0.02 * (w / h):
-        frame = scale(image, w, h)
-        fixes.append(f"scaled from {image.width} x {image.height} (not x4), the drawing kept where it was drawn on its canvas")
+        frame, tall = fit_building(image, item, fixes)
+        if tall:
+            return None, fixes, TooTall(tall)
     else:
-        box = opaque_box(image)
-        crop = image.crop(box)
-        s = min(w / crop.width, h / crop.height)
-        sw, sh = max(1, round(crop.width * s)), max(1, round(crop.height * s))
-        fitted = scale(crop, sw, sh)
-        if item["key"] == "terrainBackdrop" or item["group"] in ("floor", "terrain"):
-            x, y = (w - sw) // 2, (h - sh) // 2
-        else:
-            ax = item["anchor"][0]
-            x, y = min(max(0, ax - sw // 2), w - sw), h - sh
-        frame, _ = place(fitted, w, h, x, y)
-        fixes.append(f"fitted from {image.width} x {image.height}: its drawing ({crop.width} x {crop.height}) scaled x{s:.3f} to {sw} x {sh} at ({x}, {y}); check it against its page")
+        frame = fit_thing(image, item, fixes, current)
     soft = cut_alpha(frame)
     if soft:
         fixes.append(f"soft edges cut at 50 % alpha: {soft} px")
@@ -460,6 +608,65 @@ class Delivered:
     data: bytes
 
 
+def open_image(f: "Delivered") -> tuple[Image.Image | None, str | None, str | None]:
+    """A delivered file as RGBA, a note when it was not a PNG (converted), or why it cannot be read."""
+    suffix = Path(f.name).suffix.lower()
+    is_png = f.data.startswith(PNG_SIGNATURE)
+    if not is_png and suffix in UNREADABLE:
+        return None, None, f"not a PNG (a {suffix} file): export the drawing as PNG"
+    try:
+        with Image.open(io.BytesIO(f.data)) as im:
+            im.load()
+            kind = im.format or "?"
+            image = im.convert("RGBA")
+    except Exception as error:  # a damaged file, or not an image
+        what = "not a PNG that can be read" if suffix == ".png" else f"not an image that can be read (a {suffix} file)"
+        return None, None, f"{what} ({error})"
+    return image, None if is_png else f"converted from {kind} to PNG (a PNG on transparency is asked)", None
+
+
+def palette_line(frame: Image.Image, palette: list[tuple[int, int, int]]) -> str:
+    """What a frame is drawn with: its colours, the share near the brief's vibrant ramps and inks, black pixels."""
+    raw = frame.tobytes()
+    opaque = [raw[i:i + 3] for i in range(0, len(raw), 4) if raw[i + 3]]
+    if not opaque:
+        return "empty"
+    colours = set(opaque)
+    near_brief = sum(1 for c in opaque if any(near(c, q) for q in palette))
+    black = sum(1 for c in opaque if max(c) <= BLACK)
+    counts: dict[bytes, int] = {}
+    for c in opaque:
+        if not any(near(c, q) for q in palette):
+            counts[c] = counts.get(c, 0) + 1
+    off = sorted(counts, key=lambda c: (-counts[c], c))[:3]
+    line = f"{len(colours)} colour{'s' if len(colours) != 1 else ''}; {near_brief / len(opaque):.0%} near the brief's palette"
+    line += f"; {black} black px (outlines in the inks, never black)" if black else "; no black"
+    if off:
+        line += "; most used off the palette: " + ", ".join(hexcolour(c) for c in off)
+    return line
+
+
+def brief_palette(catalogue: dict) -> list[tuple[int, int, int]]:
+    p = catalogue.get("palette", {})
+    out = []
+    for cols in list(p.get("vibrant", {}).values()) + [p.get("inks", [])]:
+        for c in [cols] if isinstance(cols, str) else cols:
+            c = c.lstrip("#")
+            out.append(tuple(int(c[k:k + 2], 16) for k in (0, 2, 4)))
+    return out
+
+
+def split_strip(image: Image.Image, items: list[dict]) -> tuple[list[tuple[dict, Image.Image]], str | None]:
+    """A whole band strip delivered as one PNG: its frames side by side, cut into one image a frame."""
+    w, h = items[0]["size"]
+    n = len(items)
+    W, H = image.size
+    if abs(W / H - n * w / h) > 0.03 * n * w / h:
+        return [], (f"a whole strip is its {n} frames side by side, {n * w * 4} x {h * 4} at x4 ({w * 4} x {h * 4} a frame); "
+                    f"this is {W} x {H}: deliver the frames as {items[0]['strip']}_0.png ... or the strip at that size")
+    return [(e, image.crop((round(i * W / n), 0, round((i + 1) * W / n), H))) for i, e in enumerate(items)], None
+
+
 def read_delivery(path: Path) -> tuple[list[Delivered], list[str]]:
     files: list[Delivered] = []
     ignored: list[str] = []
@@ -486,9 +693,33 @@ def read_delivery(path: Path) -> tuple[list[Delivered], list[str]]:
     return kept, ignored
 
 
-def match(name: str, index: dict[str, dict]) -> str:
-    stem = X4_SUFFIX.sub("", Path(name).stem.strip()).lower()
-    return index[stem]["key"] if stem in index else stem
+def stem_of(name: str) -> str:
+    """The file's name as the artist meant it: no folder, no image extension (doubled ones too:
+    "sanMarco.png.png"), no download copy mark ("sanMarco (1)", "sanMarco copy"), no "_x4"."""
+    stem = Path(name).name.strip()
+    while Path(stem).suffix.lower() in IMAGE_SUFFIXES | {".png"}:
+        stem = stem[: -len(Path(stem).suffix)].strip()
+    for _ in range(2):
+        stem = X4_SUFFIX.sub("", COPY_SUFFIX.sub("", stem).strip()).strip()
+    return stem
+
+
+def match(name: str, index: dict[str, dict], strips: dict[str, list[dict]] | None = None) -> str:
+    """The catalogue key (or a band strip's name) a file stands for, matched without case: its exact
+    key; a short name the brief's sheets once printed (`quay_0_4`: floorArt_quay_0_4, `shore_3`:
+    terrainEdge_shore_3) when it names one key only; else the stem as it is (refused, unknown)."""
+    stem = stem_of(name).lower()
+    if stem in index:
+        return index[stem]["key"]
+    if strips and stem in strips:
+        return strips[stem][0]["strip"]
+    found = []
+    if SHORT_FLOOR.match(stem):
+        found.append("floorart_" + stem)
+    if SHORT_TERRAIN.match(stem):
+        found.append("terrainedge_" + stem)
+    found = [f for f in found if f in index]
+    return index[found[0]]["key"] if len(found) == 1 else stem
 
 
 # ---------------------------------------------------------------------------------------------
@@ -577,6 +808,10 @@ class Run:
     written: list[str] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
     missing: dict[str, list[str]] = field(default_factory=dict)
+    too_tall: list[tuple[str, str, str]] = field(default_factory=list)
+    palette: dict[str, str] = field(default_factory=dict)
+    new_floors: list[str] = field(default_factory=list)
+    floors: str = ""
 
 
 def import_delivery(delivery: Path, root: Path, catalogue_path: Path, report: Path, dry_run: bool) -> Run:
@@ -586,41 +821,62 @@ def import_delivery(delivery: Path, root: Path, catalogue_path: Path, report: Pa
     run = Run()
     files, run.ignored = read_delivery(delivery)
 
-    # 1-6: every file to its frame (or refused).
-    seen: dict[str, str] = {}
-    for f in files:
-        key = match(f.name, index)
-        item = index.get(key.lower())
-        if item is None:
-            close = difflib.get_close_matches(key.lower(), list(index), n=3, cutoff=0.6)
-            hint = f" (nearest: {', '.join(index[c]['key'] for c in close)})" if close else ""
-            run.refused.append((f.name, f"unknown name: not a key of the catalogue{hint}"))
-            continue
-        if item["target"] == "other":
-            run.refused.append((f.name, f"'{key}' belongs to another brief: {item['depicts']}"))
-            continue
-        if key in seen:
-            run.refused.append((f.name, f"'{key}' delivered twice: {seen[key]} is used"))
-            continue
-        if not f.data.startswith(PNG_SIGNATURE):
-            run.refused.append((f.name, "not a PNG" + (f" (a {Path(f.name).suffix} file)" if Path(f.name).suffix.lower() != ".png" else "")))
-            continue
-        try:
-            with Image.open(io.BytesIO(f.data)) as im:
-                im.load()
-                image = im.convert("RGBA")
-        except Exception as error:  # a damaged file
-            run.refused.append((f.name, f"not a PNG that can be read ({error})"))
-            continue
-        frame, fixes, why = bring(image, item)
-        if why:
-            run.refused.append((f.name, why))
-            continue
-        seen[key] = f.name
-        run.imported.append(Imported(key, item, frame, fixes, f.name))
-
+    strips: dict[str, list[dict]] = {}
+    for e in items:
+        if e.get("strip"):
+            strips.setdefault(e["strip"].lower(), []).append(e)
+    for frames in strips.values():
+        frames.sort(key=lambda e: e["frame"])
+    palette = brief_palette(catalogue)
     zone_id = catalogue["zone"]
     paths = {bank: root / "public" / bank for bank in BANKS}
+    first = json.loads((paths[BANKS[0]] / "manifest.json").read_text(encoding="utf-8"))["zones"][zone_id]
+    current = frames_of(paths[BANKS[0]] / first["image"], first["frames"])
+
+    # 1-6: every file to its frame (or refused, or held for a redraw).
+    seen: dict[str, str] = {}
+    for f in files:
+        key = match(f.name, index, strips)
+        if key.lower() in strips:  # a whole band strip in one PNG
+            image, converted, why = open_image(f)
+            pieces, why = split_strip(image, strips[key.lower()]) if image is not None else ([], why)
+            if why:
+                run.refused.append((f.name, why))
+                continue
+            sources = [(e, piece, f"{f.name} (frame {e['frame']})", converted) for e, piece in pieces]
+        else:
+            item = index.get(key.lower())
+            if item is None:
+                close = difflib.get_close_matches(key.lower(), list(index), n=3, cutoff=0.6)
+                hint = f" (nearest: {', '.join(index[c]['key'] for c in close)})" if close else ""
+                run.refused.append((f.name, f"unknown name: not a key of the catalogue{hint}"))
+                continue
+            if item["target"] == "other":
+                run.refused.append((f.name, f"'{key}' belongs to another brief: {item['depicts']}"))
+                continue
+            image, converted, why = open_image(f)
+            if why:
+                run.refused.append((f.name, why))
+                continue
+            sources = [(item, image, f.name, converted)]
+        for item, image, source, converted in sources:
+            key = item["key"]
+            if key in seen:
+                run.refused.append((source, f"'{key}' delivered twice: {seen[key]} is used"))
+                continue
+            frame, fixes, why = bring(image, item, current.get(key) if item["target"] == "zone" else None)
+            if converted:
+                fixes.insert(0, converted)
+            if isinstance(why, TooTall):
+                run.too_tall.append((source, key, str(why)))
+                continue
+            if why:
+                run.refused.append((source, why))
+                continue
+            seen[key] = source
+            run.imported.append(Imported(key, item, frame, fixes, source))
+            run.palette[key] = palette_line(frame, palette)
+
     manifests = {}
     for bank in BANKS:
         path = paths[bank] / "manifest.json"
@@ -694,6 +950,8 @@ def import_delivery(delivery: Path, root: Path, catalogue_path: Path, report: Pa
 
     if not dry_run and run.imported:
         write_banks(run, root, paths, manifests, zone_id, by_target)
+        if run.new_floors:
+            regenerate_floors(run, root)
         if by_target.get("world-props") or band_strips:
             for imp in by_target.get("world-props", []):
                 file = f"sprites/world-props/{imp.key}.png"
@@ -715,6 +973,7 @@ def write_banks(run: Run, root: Path, paths: dict, manifests: dict, zone_id: str
     zone_frames = manifests[BANKS[0]][0]["zones"][zone_id]["frames"]
     redraw = [imp for imp in by_target.get("zone", []) + by_target.get("floor", []) if imp.key in zone_frames]
     new_floors = sorted((imp for imp in by_target.get("floor", []) if imp.key not in zone_frames), key=lambda i: i.key)
+    run.new_floors = [imp.key for imp in new_floors]
     terrain = by_target.get("terrain", [])
     buildings = by_target.get("buildings", [])
     landmarks = by_target.get("landmarks", [])
@@ -817,6 +1076,33 @@ def write_banks(run: Run, root: Path, paths: dict, manifests: dict, zone_id: str
             run.notes.append(f"no {REPORT_JSON} under the root: the vibrancy report was not updated")
 
 
+FLOOR_PLAN = (Path("scripts/venice/plan.py"), Path("scripts/venice/write.py"))
+
+
+def regenerate_floors(run: Run, root: Path) -> None:
+    """New floor frames are used only once a floor design names them: level 3's designs made again
+    from its plan (scripts/venice/plan.py, which draws the Lido's pitches as pitch once their
+    essential frames are there) and written into both banks' manifests (write.py --floors-only)."""
+    with tempfile.TemporaryDirectory(prefix="floors-") as out:
+        plan = subprocess.run([sys.executable, "-I", str(ROOT / FLOOR_PLAN[0]), out, "--root", str(root)], capture_output=True, text=True)
+        if plan.returncode:
+            run.floors = f"NOT updated: {FLOOR_PLAN[0]} failed ({plan.stderr.strip().splitlines()[-1:]}); run it and write.py by hand (README.md)"
+            return
+        pitch = re.search(r"drawn as (\w+)", plan.stdout)
+        write = subprocess.run([sys.executable, "-I", str(ROOT / FLOOR_PLAN[1]), out, "--floors-only", "--root", str(root)], capture_output=True, text=True)
+    if write.returncode:
+        run.floors = f"NOT updated: {FLOOR_PLAN[1]} failed ({(write.stderr or write.stdout).strip().splitlines()[-1:]})"
+        return
+    changed = write.stdout.strip().removeprefix("written: ")
+    as_pitch = f"; the Lido's pitches drawn as {pitch.group(1)}" + (" (their essential frames are all delivered)" if pitch.group(1) == "pitch" else
+                                                                     " until every essential floorArt_pitch_* frame is delivered") if pitch else ""
+    if changed == "nothing":
+        run.floors = "floor designs unchanged: no design asks the new frames yet" + as_pitch
+    else:
+        run.floors = "floor designs updated: " + changed + as_pitch
+        run.written += [p.strip() for p in changed.split(",")]
+
+
 def shown(path: Path, root: Path) -> str:
     try:
         return str(path.resolve().relative_to(root.resolve()))
@@ -836,8 +1122,8 @@ def write_report(run: Run, delivery: Path, root: Path, report: Path, dry_run: bo
     into = "nothing (a dry run)" if dry_run else "the repository" if root.resolve() == ROOT else f"`{root}` (a copy)"
     out.append(f"Delivery `{shown(delivery, root)}`; written into {into}. "
                "Made by `scripts/art/import_brief.py` (docs/art-brief/level3/README.md: what it forgives, what it refuses).")
-    out += ["", "| imported as is | imported with fixes | refused | waiting | ignored | still missing |", "|---|---|---|---|---|---|",
-            f"| {len(as_is)} | {len(fixed)} | {len(run.refused)} | {len(run.waiting)} | {len(run.ignored)} | {missing} of {total} |", ""]
+    out += ["", "| imported as is | imported with fixes | redraw: too tall | refused | waiting | ignored | still missing |", "|---|---|---|---|---|---|---|",
+            f"| {len(as_is)} | {len(fixed)} | {len(run.too_tall)} | {len(run.refused)} | {len(run.waiting)} | {len(run.ignored)} | {missing} of {total} |", ""]
     for note in run.notes:
         out.append(f"- note: {note}")
     if run.notes:
@@ -850,6 +1136,12 @@ def write_report(run: Run, delivery: Path, root: Path, report: Path, dry_run: bo
         out += [f"| `{i.key}` | {i.item['target']} | `{i.source}` | {'; '.join(i.fixes)} |" for i in sorted(fixed, key=lambda i: i.key)]
     else:
         out.append("(none)")
+    out += ["", "## Redraw: too tall (held, not imported)", ""]
+    if run.too_tall:
+        out += ["| file | key | why, and the proportion to aim for |", "|---|---|---|"]
+        out += [f"| `{name}` | `{key}` | {why} |" for name, key, why in run.too_tall]
+    else:
+        out.append("(none)")
     out += ["", "## Refused", ""]
     if run.refused:
         out += ["| file | why |", "|---|---|"] + [f"| `{name}` | {why} |" for name, why in run.refused]
@@ -859,6 +1151,10 @@ def write_report(run: Run, delivery: Path, root: Path, report: Path, dry_run: bo
     out += [f"- `{key}`: {why}" for key, why in run.waiting] or ["(none)"]
     if run.ignored:
         out += ["", "## Ignored (not images)", ""] + [f"- `{name}`" for name in run.ignored]
+    out += ["", "## Palette (each imported frame: README.md, the palette)", ""]
+    out += [f"- `{key}`: {run.palette[key]}" for key in sorted(run.palette)] or ["(none)"]
+    if run.floors or run.new_floors:
+        out += ["", "## Floor designs", "", f"New floor frames: {', '.join(f'`{k}`' for k in run.new_floors)}. " + (run.floors[:1].upper() + run.floors[1:] + "." if run.floors else "Not written (a dry run).")]
     out += ["", "## Written", ""]
     out += [f"- `{p}`" for p in dict.fromkeys(run.written)] or ["(nothing)"]
     out += ["", "## Still missing (by priority: README.md, how to deliver)", ""]
@@ -902,6 +1198,21 @@ def made_up_thing(w: int, h: int, k: int, box, colour=(140, 100, 60)) -> Image.I
     return img
 
 
+def on_canvas(drawing: Image.Image, canvas: str) -> Image.Image:
+    """A test fixture: the drawing flattened onto an opaque canvas, as an image model saves it
+    ("white", or "checker": the grey squares of an editor's transparency, painted in)."""
+    w, h = drawing.size
+    ground = Image.new("RGBA", (w, h), (255, 255, 255, 255))
+    if canvas == "checker":
+        d = ImageDraw.Draw(ground)
+        for y in range(0, h, 8):
+            for x in range(0, w, 8):
+                if (x // 8 + y // 8) % 2:
+                    d.rectangle([x, y, x + 7, y + 7], fill=(204, 204, 204, 255))
+    ground.alpha_composite(drawing)
+    return ground
+
+
 def self_test(work: Path) -> int:
     catalogue_path = ROOT / BRIEF / "catalogue.json"
     catalogue = json.loads(catalogue_path.read_text(encoding="utf-8"))
@@ -931,6 +1242,31 @@ def self_test(work: Path) -> int:
     for i in range(2):
         save(made_up_thing(10, 11, 4, (3, 1 + i, 6, 9), (255, 79, 168)), f"bandNote_{i}.png")
     save(made_up_thing(24, 36, 4, (15, 4, 18, 35)), "bandPulley_0.png")      # a strip of four: waits
+    # A whole strip in one PNG: the book's pulley, four frames of 34 x 36 side by side at x4.
+    strip = Image.new("RGBA", (4 * 34 * 4, 36 * 4))
+    for i in range(4):
+        strip.paste(made_up_thing(34, 36, 4, (8 + i, 4, 25, 30), (90, 60, 40)), (i * 34 * 4, 0))
+    save(strip, "bookPulley.png")
+    # No transparency: an RGB drawing on white, one on a painted checkerboard (a download's name),
+    # a JPEG on white, and one on a busy ground (refused).
+    save(on_canvas(made_up_building(item["vh4x2a"], 4), "white").convert("RGB"), "vh4x2a.png")
+    save(on_canvas(made_up_thing(20, 20, 4, (5, 6, 14, 16), (150, 90, 50)), "checker"), "crate_0 (1).png")
+    on_canvas(made_up_thing(40, 40, 4, (8, 10, 31, 34), (170, 60, 50)), "white").convert("RGB").save(delivery / "tent_0.jpg", quality=92)
+    busy = Image.effect_noise((4 * 96, 4 * 96), 90).convert("RGBA")
+    busy.alpha_composite(made_up_building(item["vh4x2b"], 4))
+    save(busy, "vh4x2b.png")
+    # Short names (the brief's sheets printed them once) and a doubled extension.
+    save(made_up_thing(32, 16, 4, (2, 6, 12, 10), (200, 190, 150)), "shore_3.png")
+    save(made_up_tile(4, (90, 90, 100)), "Pitch_0_0.png")
+    save(made_up_thing(26, 24, 4, (6, 4, 19, 20), (60, 130, 60)), "vine_0.png.png")
+    # A square-ish canvas filled at will (2:3, not x4): the tree drawn small and high on it.
+    tall_canvas = Image.new("RGBA", (1024, 1536))
+    ImageDraw.Draw(tall_canvas).rectangle([400, 200, 640, 700], fill=(40, 110, 50, 255))
+    save(tall_canvas, "tree_0.png")
+    # A building drawn far too tall for its footprint (not x4): held for a redraw.
+    lanky = made_up_building(item["vh2x4b"], 1)
+    stretched = lanky.resize((lanky.width * 6, lanky.height * 12), Image.Resampling.NEAREST)
+    save(stretched, "vh2x4b.png")
     # A shifted anchor: drawn 3 px right and 2 px up at 1:1.
     shifted = made_up_building(item["vl3x3a"], 4)
     moved = Image.new("RGBA", shifted.size)
@@ -958,6 +1294,7 @@ def self_test(work: Path) -> int:
     save(made_up_thing(72, 68, 4, (20, 10, 52, 66)), "exit_gangplank_NE_back.png")
     (delivery / "notes.txt").write_text("a note from the artist")
 
+    zone_tree = json.loads((ROOT / "public" / BANKS[0] / "manifest.json").read_text(encoding="utf-8"))["zones"]["ch03_venice"]["frames"]["tree_0"]
     failures: list[str] = []
 
     def check(ok: bool, what: str) -> None:
@@ -978,8 +1315,38 @@ def self_test(work: Path) -> int:
     refused = dict(run.refused)
     imported = {i.key: i for i in run.imported}
     check(set(imported) == {"vl2x2a", "sanZaccaria", "floorArt_brick_0_0", "floorArt_pitch_1_9", "fountain_0", "terrainEdge_quay_9", "terrainBackdrop",
-                            "exit_gangplank_NW_back", "exit_gangplank_NW_front", "kitSurcoat", "kitLance", "bandNote_0", "bandNote_1", "vl3x3a", "vh2x4a"},
+                            "exit_gangplank_NW_back", "exit_gangplank_NW_front", "kitSurcoat", "kitLance", "bandNote_0", "bandNote_1", "vl3x3a", "vh2x4a",
+                            "bookPulley_0", "bookPulley_1", "bookPulley_2", "bookPulley_3", "vh4x2a", "crate_0", "tent_0",
+                            "terrainEdge_shore_3", "floorArt_pitch_0_0", "vine_0", "tree_0"},
           "imports every good delivery: " + ", ".join(sorted(imported)))
+    # No transparency.
+    white = imported["vh4x2a"]
+    flat = made_up_building(item["vh4x2a"], 1)
+    check(any(f.startswith("background removed") and "#ffffff" in f for f in white.fixes) and white.image.tobytes() == flat.tobytes(),
+          "clears an RGB drawing's white canvas, and the drawing is as drawn: " + "; ".join(white.fixes))
+    crate = imported["crate_0"]
+    check(any(f.startswith("background removed") and "#cccccc" in f and "#ffffff" in f for f in crate.fixes)
+          and crate.image.tobytes() == made_up_thing(20, 20, 1, (5, 6, 14, 16), (150, 90, 50)).tobytes(),
+          "clears a painted checkerboard ('crate_0 (1).png', a download's name): " + "; ".join(crate.fixes))
+    tent = imported["tent_0"]
+    box = opaque_box(tent.image)
+    check(any(f.startswith("converted from JPEG") for f in tent.fixes) and any(f.startswith("background removed") for f in tent.fixes)
+          and box is not None and max(abs(a - b) for a, b in zip(box, (8, 10, 32, 35))) <= 1,
+          f"converts a JPEG and clears its white ground: {box}; " + "; ".join(tent.fixes))
+    check("no transparent background" in refused.get("vh4x2b.png", ""), "refuses a drawing on a busy ground: " + refused.get("vh4x2b.png", "-"))
+    check(imported["terrainEdge_shore_3"].source == "shore_3.png" and imported["floorArt_pitch_0_0"].source == "Pitch_0_0.png"
+          and imported["vine_0"].source == "vine_0.png.png", "takes the sheets' short names and a doubled extension")
+    # A 2:3 canvas filled at will: the drawing alone, into the box the current tree fills.
+    tree_now = frames_of(ROOT / "public" / BANKS[0] / "ch03_venice.png", {"tree_0": zone_tree})["tree_0"]
+    want_box, got_box = opaque_box(tree_now), opaque_box(imported["tree_0"].image)
+    check(got_box is not None and got_box[3] == want_box[3] and abs((got_box[0] + got_box[2]) - (want_box[0] + want_box[2])) <= 2
+          and got_box[1] >= want_box[1], f"fits a 2:3 canvas's drawing into the current tree's box {want_box}: {got_box}")
+    tall = {key: why for _, key, why in run.too_tall}
+    check(set(tall) == {"vh2x4b"} and "Redraw it at most 96 px tall over its 96 px width" in tall["vh2x4b"] and "vh2x4b" not in imported
+          and "## Redraw: too tall" in text and "vh2x4b.png" in text, "holds a building drawn too tall, with the proportion to aim for: " + tall.get("vh2x4b", "-"))
+    check("## Palette" in text and "`vh2x4a`:" in text and "near the brief's palette" in run.palette["vh2x4a"], "reports each frame's palette: " + run.palette["vh2x4a"])
+    check(run.new_floors == ["floorArt_pitch_0_0", "floorArt_pitch_1_9"] and run.floors.startswith("floor designs unchanged") and "drawn as sand" in run.floors,
+          "makes the floor designs again after new floor frames (the pitches still sand): " + run.floors)
     check("nearest: sanMarco" in refused.get("sanMarcoo.png", ""), "refuses an unknown name and names the nearest key")
     check("nothing opaque" in refused.get("vh3x3a.png", ""), "refuses an empty PNG")
     check("not a PNG" in refused.get("vh3x3b.png", ""), "refuses a file that is not a PNG")
@@ -987,6 +1354,7 @@ def self_test(work: Path) -> int:
     check("passage would be closed" in refused.get("exit_gangplank_NE_back.png", ""), "refuses a threshold that closes the passage")
     check(run.ignored == ["notes.txt"], "ignores what is not an image")
     check([k for k, _ in run.waiting] == ["bandPulley_0"], "keeps a partial band strip waiting")
+    check(all(imported[f"bookPulley_{i}"].source == f"bookPulley.png (frame {i})" for i in range(4)), "takes a whole band strip in one PNG")
     check(not imported["vl2x2a"].fixes and not imported["fountain_0"].fixes and not imported["kitSurcoat"].fixes, "takes an exact x4 drawing as it is")
     shifted_img = imported["vl3x3a"].image
     row = mask(shifted_img).crop((0, shifted_img.height - 1, shifted_img.width, shifted_img.height)).getbbox()
@@ -1005,7 +1373,7 @@ def self_test(work: Path) -> int:
 
     manifests = [json.loads((root / "public" / b / "manifest.json").read_text(encoding="utf-8")) for b in BANKS]
     zones = [m["zones"]["ch03_venice"] for m in manifests]
-    check(zones[0]["buildings"] == zones[1]["buildings"] and sorted(zones[0]["buildings"]["frames"]) == ["sanZaccaria", "vh2x4a", "vl2x2a", "vl3x3a"],
+    check(zones[0]["buildings"] == zones[1]["buildings"] and sorted(zones[0]["buildings"]["frames"]) == ["sanZaccaria", "vh2x4a", "vh4x2a", "vl2x2a", "vl3x3a"],
           "both banks list the same buildings")
     for name, f in zones[0]["buildings"]["frames"].items():
         a, b = item[name]["footprint"]
@@ -1014,8 +1382,10 @@ def self_test(work: Path) -> int:
     check(same("ch03_venice-buildings.png") and same("landmarks.png"), "the buildings and landmarks atlases are byte-identical in both banks")
     check(manifests[0]["landmarks"] == manifests[1]["landmarks"] and sorted(manifests[0]["landmarks"]["frames"]) == ["exit_gangplank_NW_back", "exit_gangplank_NW_front"],
           "both banks list the same landmarks")
-    check(zones[0]["frames"] == zones[1]["frames"] and "floorArt_pitch_1_9" in zones[0]["frames"], "the new floor is listed in both banks")
-    want = ["fountain_0", "floorArt_brick_0_0", "floorArt_pitch_1_9", "terrainBackdrop", "terrainEdge_quay_9"]
+    check(zones[0]["frames"] == zones[1]["frames"] and "floorArt_pitch_1_9" in zones[0]["frames"] and "floorArt_pitch_0_0" in zones[0]["frames"],
+          "the new floors are listed in both banks")
+    want = sorted(["fountain_0", "floorArt_brick_0_0", "floorArt_pitch_1_9", "terrainBackdrop", "terrainEdge_quay_9",
+                   "crate_0", "tent_0", "tree_0", "vine_0", "terrainEdge_shore_3", "floorArt_pitch_0_0"])
     check(zones[0]["delivered"] == zones[1]["delivered"] == sorted(want), "the zone lists its delivered frames: " + ", ".join(zones[0].get("delivered", [])))
     atlases = [Image.open(root / "public" / b / "ch03_venice.png").convert("RGBA") for b in BANKS]
     terrains = [Image.open(root / "public" / b / "ch03_venice-terrain.png").convert("RGBA") for b in BANKS]
@@ -1032,7 +1402,8 @@ def self_test(work: Path) -> int:
     report_json = json.loads((root / REPORT_JSON).read_text(encoding="utf-8"))["zones"]["ch03_venice"]
     check(report_json.get("delivered") is True and report_json.get("deliveredFrames") == sorted(want), "the vibrancy report marks the zone delivered")
     strips = read_brief_strips(root / BRIEF_ART)
-    check(strips == {"bandNote": "sprites/band/bandNote.png", "kitLance": "sprites/world-props/kitLance.png", "kitSurcoat": "sprites/world-props/kitSurcoat.png"},
+    check(strips == {"bandNote": "sprites/band/bandNote.png", "bookPulley": "sprites/band/bookPulley.png",
+                     "kitLance": "sprites/world-props/kitLance.png", "kitSurcoat": "sprites/world-props/kitSurcoat.png"},
           "briefArt.ts lists the kit and the whole band strip only: " + json.dumps(strips))
     with Image.open(root / "public" / "sprites" / "band" / "bandNote.png") as im:
         check(im.size == (20, 11) and im.mode == "RGBA", "the note's strip is 2 frames of 10 x 11")
@@ -1041,7 +1412,25 @@ def self_test(work: Path) -> int:
     # Again: nothing changes.
     first = snapshot()
     import_delivery(delivery, root, catalogue_path, report, dry_run=False)
-    check(snapshot() == first, "a second import of the same delivery changes nothing")
+    again = snapshot()
+    the_report = str(BRIEF / "IMPORT.md")  # it tells the last import: no floor frame is new the second time
+    check({k: v for k, v in again.items() if k != the_report} == {k: v for k, v in first.items() if k != the_report},
+          "a second import of the same delivery changes nothing but its report" + "".join(f"; {k} changed" for k in sorted(again) if again[k] != first.get(k) and k != the_report))
+
+    # The rest of the essential pitch frames (short names): the Lido's pitches turn to pitch.
+    more = work / "delivery-pitch"
+    more.mkdir()
+    essential = [e["key"] for e in catalogue["items"] if e.get("material") == "pitch" and e.get("essential")]
+    for key in essential:
+        if key not in imported:
+            made_up_tile(4, (80, 84, 96)).save(more / (key.removeprefix("floorArt_") + ".png"))
+    run2 = import_delivery(more, root, catalogue_path, report, dry_run=False)
+    designs = [json.loads((root / "public" / b / "manifest.json").read_text(encoding="utf-8"))["floorDesigns"]["3:lido"] for b in BANKS]
+    pitched = sorted({f for f in designs[0]["tiles"].values() if "_pitch_" in f})
+    check(designs[0] == designs[1] and pitched and set(pitched) <= set(essential)
+          and run2.floors.startswith("floor designs updated") and "drawn as pitch" in run2.floors,
+          f"once the essential pitch frames are in, the Lido's design draws its pitches with them ({len(pitched)} frames): " + run2.floors)
+    imported.update({i.key: i for i in run2.imported})
 
     # The game's own loader on the result.
     probe = ROOT / "scripts" / "art" / "check_import.mts"

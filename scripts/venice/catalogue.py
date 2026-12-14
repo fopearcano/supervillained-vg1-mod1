@@ -46,14 +46,14 @@ kind('sanGeminiano', 4, 3, 28, ROOF, L,
      "Sansovino's church of 1557, the Ala Napoleonica (1807)", 'LIKELY')
 # ------------------------------------------------------------------------------------- Castello
 kind('sanZaccaria', 3, 4, 44, 20, L,
-     "San Zaccaria, the church of the Benedictine nuns who gave land for the Piazza: Romanesque brick, a tall nave, the FRONT on the WEST (+j, lit) onto its campo with a gable, a round window and one portal, small round-arched windows on the SOUTH flank (+i), a low campanile at its back (north-east) corner.",
+     "San Zaccaria, the church of the Benedictine nuns who gave land for the Piazza: Romanesque brick, a tall nave, the FRONT on the WEST (+j, lit) onto its campo with a gable, a round window and one portal, small round-arched windows on the SOUTH flank (+i), a low campanile at its back SOUTH-EAST corner, where the shaded flank shows it (CONJECTURE: which corner).",
      'the Renaissance white facade (15th c.)', 'LIKELY')
 kind('bragora', 3, 3, 30, 18, L,
      'San Giovanni in Bragora, a small brick parish church: the FRONT on the WEST (+j) onto its campo with a gable and a round window, a bell-cote; the campo also runs along its north side.',
      'the Gothic rebuilding (1475)', 'LIKELY')
 kind('arsenaleGate', 4, 4, 48, 16, L,
-     "the Arsenale's water gate at the head of its rio: two square BRICK towers flanking a round-arched water gate with a timber grille, a crenellated wall-walk; the gate faces SOUTH (+i) down the rio. LIKELY: a walled state yard existed by the early 13th century; CONJECTURE: its gate's form.",
-     'the Porta Magna (c. 1460) and its lions, the great towers of 1574, the Arsenale Nuovo', 'CONJECTURE')
+     "the Arsenale's water gate at the head of its rio: a plain BRICK wall across the head of the rio with ONE round-arched water gate and a timber grille, a crenellated wall-walk along its top, the tiled roofs of the slips showing behind it; NO towers (D8: no source for any); the gate faces SOUTH (+i) down the rio. LIKELY: a walled state yard existed by the early 13th century; CONJECTURE: the wall's and the gate's form.",
+     'towers of any kind (D8), the Porta Magna (c. 1460) and its lions, the great towers of 1574, the Arsenale Nuovo', 'CONJECTURE')
 kind('arsenaleShed', 4, 4, 20, 16, L,
      "the roofs of the Arsenale's covered slips seen over its wall (up-left of the gate): long low tiled gables on timber posts, a hull's stern under one.",
      'the vast 16th-century tese', 'CONJECTURE')

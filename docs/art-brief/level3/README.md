@@ -11,7 +11,7 @@ the frame it has today. A delivery replaces them without any change to the code.
 | `catalogue.json` | every key: its file name, where it goes (`target`, `out`), its frame at 1:1 (`size`, `anchor`) and at x4 (`size_x4`, the size to deliver), its certainty, what it `depicts` and what to `avoid`, its `priority`, its page; on top the palette, the scale and the changes made to the design's catalogue (`changes`) |
 | `pages/` | one page per key (`<key>.png`), one sheet per floor material (`floor_<material>.png`) and terrain kind (`terrain_<kind>.png`): the frame at x4 with its guides, the scale strip, the palette. Made by `scripts/art/brief_pages.py` from `catalogue.json` alone |
 | `overview/` | each stage seen as in the game, twice its size (`venice.png`, `stMarks.png`, `lido.png`): every building a plain block at its footprint and height, labelled with its key, the ground by kind, the props, the scenes' markers, the compass. Where each drawing stands and what stands in front of it. `stages.json`: the stages drawn. Made by `scripts/art/brief_overview.py` |
-| `delivery/` | where the delivered PNGs go (or give the importer a zip) |
+| `delivery/` | where the delivered PNGs go, for an import (or give the importer a zip); git ignores the PNGs there: keep the delivery as delivered, the zip, in the repository's `zips/` |
 | `IMPORT.md` | the importer's last report |
 
 506 keys: 72 buildings, 25 zone frames, 321 floor frames, 65 terrain cells, 4 exit-threshold
@@ -61,13 +61,22 @@ tear / mask / halo props and their HUD icons belong to other briefs).
 - **One PNG per key, named `<key>.png`**: `sanMarco.png`, `fountain_0.png`,
   `floorArt_pitch_2_5.png`, `terrainEdge_quay_9.png`, `exit_gangplank_NW_front.png`,
   `bandPulley_1.png`, `terrainBackdrop.png`. The case does not matter; `_x4`, `-x4` and `@4x` at
-  the end of the name are forgiven.
+  the end of the name are forgiven, and so are a download's additions (`sanMarco (1).png`,
+  `sanMarco copy.png`, `sanMarco.png.png`). A floor or terrain cell may also be named short, as the
+  first sheets printed it: `pitch_2_5.png` is `floorArt_pitch_2_5`, `quay_9.png` is
+  `terrainEdge_quay_9`. In `floorArt_<material>_<phase>_<edges>` the **first** number is the phase
+  (the tile's parity: vary the pattern between phases), the **second** the edge mask (the sides
+  where another material meets it: bits 1 up-right, 2 down-right, 4 down-left, 8 up-left).
 - **Drawn at x4**: a 192 x 184 frame is delivered 768 x 736 (`size_x4`), each pixel of the 1:1
   frame a 4 x 4 block of one colour, the anchor where the page's red cross is.
 - **On a transparent background** (an RGBA PNG), the drawing alone: none of the page's guides.
+  A drawing on a flat canvas instead (white, a painted grey checkerboard, a JPEG) has its
+  background cleared from the border inwards (reported: `background removed: N px (#ffffff)`); a
+  drawing on a busy ground is refused (`no transparent background`): deliver it on transparency.
 - A sheet (floors, terrain) shows a group's cells together, but **each cell comes back as its own
-  PNG**. The band's strips too: one PNG per frame (`bandPulley_0` ... `bandPulley_3`); the importer
-  puts a strip together once all its frames are there.
+  PNG**. A band strip comes back either as one PNG per frame (`bandPulley_0` ... `bandPulley_3`;
+  the importer puts the strip together once all its frames are there) or whole, its frames side by
+  side in one PNG named after the strip (`bandPulley.png`, 384 x 144 at x4).
 - **Partial deliveries are welcome.** Whatever is delivered goes in; the rest keeps its block or its
   current frame. Deliver in this order (`priority` in `catalogue.json`):
   1. **first** (159 keys): the landmarks, the church's pieces and the ships the stages place (San
@@ -86,17 +95,30 @@ tear / mask / halo props and their HUD icons belong to other briefs).
   3. **later** (253): the other phases of the floors (they only vary the pattern), the masonry and
      verge edges, the four accents, and the six `...Dressed` ships (for level 4.1).
 
-What the importer forgives: another size (a big square canvas, soft edges, a gradient) is cropped
-to the drawing and scaled to the frame (a building so that its footprint's corners land on the
-frame's diamond), its alpha cut at 50 %, its colours reduced to 64; an anchor more than 1 px off is
-moved onto the anchor; what rises above the frame or spills below the footprint's edges is clipped.
-A x4 drawing exactly 4 times its frame is taken as it is (reduced by area); a building that,
-once scaled, is lower than its frame stands on its anchor with empty rows over it. Each fix is
-reported, with its size. It refuses only: a file that is not a PNG, a name that is not a key (with the
-nearest keys it could be), a key of another brief (`target: "other"`), a key delivered twice (the
-first file is used), a drawing with nothing opaque, and an exit threshold that would close the
-passage his feet walk through (the game's rule for every threshold, `tests/landmarkArt.test.ts`).
-It never repaints: the pixels are the artist's.
+What the importer forgives: a JPEG, WebP, GIF, BMP or TIFF (converted); a flat background (cleared,
+above); another size (a big square canvas, soft edges, a gradient) is cropped to the drawing and
+scaled to the frame: a building so that its footprint's corners land on the frame's diamond; a zone
+frame into the box its current drawing fills; a floor, terrain cell or the backdrop in the middle of
+its frame; anything else with its base on its anchor's row (only a canvas exactly k times the frame
+keeps the drawing where it was drawn on it); its alpha cut at 50 %, its colours reduced to 64; an
+anchor more than 1 px off is moved onto the anchor; what spills a little above the frame or below
+the footprint's edges is clipped. A x4 drawing exactly 4 times its frame is taken as it is (reduced
+by area); a building that, once scaled, is lower than its frame stands on its anchor with empty rows
+over it. Each fix is reported, with its size, and each frame's palette (its colours, the share near
+the brief's ramps and inks, any black). It holds, without importing it, a building drawn too tall
+for its footprint (more than 3 % of it would be cut above its frame): IMPORT.md's "Redraw: too
+tall" gives the height to aim for. It refuses only: a file that is not an image (a PSD or an SVG:
+export it as PNG), a name that is not a key (with the nearest keys it could be), a key of another
+brief (`target: "other"`), a key delivered twice (the first file is used), a drawing with nothing
+opaque, a drawing on a busy ground, and an exit threshold that would close the passage his feet
+walk through (the game's rule for every threshold, `tests/landmarkArt.test.ts`). It never repaints:
+the pixels are the artist's.
+
+New floor frames (a name the atlas did not have) are used once a floor design names them: after
+importing any, the importer makes level 3's floor designs again (`scripts/venice/plan.py`, then
+`scripts/venice/write.py --floors-only`, into both banks' manifests) and says so in IMPORT.md
+("Floor designs"). The Lido's pitches are drawn as sand until every essential `floorArt_pitch_*`
+frame is delivered, then as pitch.
 
 ## How to import
 

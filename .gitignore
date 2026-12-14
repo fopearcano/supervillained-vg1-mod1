@@ -24,3 +24,7 @@ android/app/src/main/assets/public/
 
 # Python caches of the development scripts
 __pycache__/
+
+# An art brief's delivery, unpacked for an import (the delivery as delivered, its zip, is kept in zips/)
+docs/art-brief/*/delivery/*
+!docs/art-brief/*/delivery/.gitkeep

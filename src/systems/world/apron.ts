@@ -39,11 +39,17 @@ export interface ApronDecor {
 /** How near (tiles) the map's walkable ground must be for the dense border (as `World.spawnForest`). */
 export const APRON_NEAR = 2;
 
+/** How far round a galley the apron must be deep water (tiles): open sea, not a canal run out of the map. */
+export const APRON_OPEN_SEA = 3;
+
 /**
  * The decoration on an apron tile, by the rules the map's own border follows (`World.spawnForest`,
  * `World.spawnWallBlocks`): forest trees, dense near the walkable ground and sparse beyond; wall
- * blocks only next to it; now and then a galley out on deep water, well away from the map. `hash`
- * is `hash2` (pure: the same tile always gets the same thing); `walkable` the map's own test.
+ * blocks only next to it; now and then a galley out on deep water, well away from the map and, given
+ * the ground drawn round it (`groundAt`: the map's, then the apron's), on open sea only: deep water
+ * all round it for APRON_OPEN_SEA tiles, never in a canal or a strait run out past the map's edge
+ * (Venice's rii). `hash` is `hash2` (pure: the same tile always gets the same thing); `walkable`
+ * the map's own test.
  */
 export function apronDecor(
   ground: Ground,
@@ -52,6 +58,7 @@ export function apronDecor(
   walkable: (i: number, j: number) => boolean,
   hash: (i: number, j: number, seed: number) => number,
   forest: boolean,
+  groundAt?: (i: number, j: number) => Ground,
 ): ApronDecor | null {
   const nearWithin = (r: number): boolean => {
     for (let b = -r; b <= r; b++) for (let a = -r; a <= r; a++) if (walkable(i + a, j + b)) return true;
@@ -68,7 +75,12 @@ export function apronDecor(
       return nearWithin(APRON_NEAR) ? { key: 'wallBlock', variant: Math.floor(hash(i, j, 5) * 2) } : null;
     case Ground.Deep:
       // Clear of the map's edge by a galley's length, and few: a sail on the horizon.
-      return hash(i, j, 23) < 0.008 && !nearWithin(4) ? { key: 'galley', variant: hash(i, j, 24) < 0.5 ? 0 : 1 } : null;
+      if (hash(i, j, 23) >= 0.008 || nearWithin(4)) return null;
+      if (groundAt) {
+        const r = APRON_OPEN_SEA;
+        for (let b = -r; b <= r; b++) for (let a = -r; a <= r; a++) if (groundAt(i + a, j + b) !== Ground.Deep) return null;
+      }
+      return { key: 'galley', variant: hash(i, j, 24) < 0.5 ? 0 : 1 };
     default:
       return null;
   }

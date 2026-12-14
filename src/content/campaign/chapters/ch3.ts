@@ -1,5 +1,5 @@
 import { carry, dropCarried } from '../../../story/steps/carry';
-import { call, fx } from '../../../story/steps/control';
+import { call, fx, objective } from '../../../story/steps/control';
 import { card } from '../../../story/steps/card';
 import { say } from '../../../story/steps/dialogue';
 import { bandSpot, placeThing, playInstrument } from '../../../story/band';
@@ -17,8 +17,15 @@ import { JACK_AT_THE_TREATS, WATSON_AT_THE_TREATS } from './raiders';
 
 const tents = (spots: ReadonlyArray<string | Point>, who: string, amount: (k: number) => string): Pickup[] => spots.map((m, k) => ({ at: m, kind: 'coin', label: `${who}: ${amount(k)}` }));
 
-/** The Venetians in Saint Mark's (stMarks), by marker: in the nave beside the dogs' lane, two by the ambo; '8' the nearest to '2'. */
-const CROWD = ['8', '6', '9', '5', '1', '3'];
+/**
+ * The Venetians in Saint Mark's (stMarks), round the crossing, none standing in front of another
+ * (tests/venicePlan.test.ts); the first the nearest to THE FRONT ('2'). In 3.3, and in the church
+ * at the end of 3.4.
+ */
+const CROWD = M.CROWD;
+
+/** A walk's objective done with: off the HUD while the scene goes on without one. */
+const DONE = () => objective('');
 
 /**
  * The marshal at the landing (lido), L.MARSHAL: he and the Doge wait there. Zampano hands him the
@@ -141,6 +148,7 @@ export const CH3: ChapterDef = {
           onAction: (ctx) => ctx.say('OOOH.', { x: ctx.player.gx, y: ctx.player.gy }, C.yellow),
           ...squeak,
         }),
+        DONE(),
         fx({ item: 'THE WONDERS BOOK' }),
         card('WONDERS BOOK', 'HIS BOOK OF MARVELS IS OPEN. EVERYTHING HE LOOKS AT GOES IN.', { color: C.yellow, seconds: 2.2 }),
         say('sbrimbrulon', 'NOW TURN AROUND. COUNT THE EMPTY BERTHS.'),
@@ -153,6 +161,7 @@ export const CH3: ChapterDef = {
             { at: '6', kind: 'spot', label: 'EMPTY, EMPTY, EMPTY' },
           ],
         }),
+        DONE(),
         card('EVERY SHIP', 'AND ALMOST NONE OF THE MEN WHO WERE SUPPOSED TO PAY FOR THEM', { color: C.orange, seconds: 2.6 }),
         say('zampano', 'THERE WERE SHIPS, AND THEY WERE TALLER THAN THE CHURCH.', { remembered: true }),
         ];
@@ -176,6 +185,7 @@ export const CH3: ChapterDef = {
         carry('COLLECTING BOWL'),
         walk({ objective: 'ROUND ONE: THE PILGRIMS PAY THEIR FARES', pickups: tents(['1', '2', '3', '4', '5', '6'], 'A PILGRIM', () => 'WHAT HE HAS') }),
         walk({ objective: 'SHOW THE MARSHAL THE BOWL', goal: THE_MARSHAL }),
+        DONE(),
         say('marshal', 'SIX TENTS. THE WHOLE ISLAND IS CAMP, FROM THE LAGOON TO THE SEA, AND EVERY PILGRIM ON IT OWES HIS FARE. GO ROUND ALL OF IT.'),
         // The fares of the whole camp (an errand, the Green Zone's treats and bully): ADAPTATION.
         card('THE ISLAND OF SAINT NICHOLAS', 'WHAT CAME OF THE ARMY IS CAMPED ON IT, TENT BY TENT. SOME PITCHES STAND EMPTY.', { color: C.yellow, seconds: 2.6 }),
@@ -188,6 +198,7 @@ export const CH3: ChapterDef = {
         say('sbrimbrulon', "THE DOGE HAS MEN ON THE ISLAND, LITTLE ONE. THEY SAY THE FARES ARE VENICE'S ALREADY, AND THEY DO NOT WAIT FOR THE COUNT. AND THE ISLAND DOGS CARRY OFF ANYTHING THAT SHINES."),
         say('voice', 'AMONG THE ISLAND DOGS, THE PUG AGAIN. THIS BOWL IS FOR COINS. HE DOES NOT MIND WHAT IS IN A BOWL.'),
         errand(FARES_ERRAND),
+        DONE(),
         card('50,000 STILL OWED', "BY CLARI'S COUNT", { color: C.red, seconds: 2.2 }),
         call((ctx) => {
           ctx.setStage('lido');
@@ -200,6 +211,7 @@ export const CH3: ChapterDef = {
         walk({ objective: 'ROUND TWO: THE GREAT LORDS GIVE UP THEIR PLATE', pickups: tents(L.LORD, 'A LORD', (k) => `${['HIS CUPS', 'HIS PLATE', 'HIS SPURS', 'HIS BELT', 'HIS RINGS'][k]}`) }),
         card('36,000 STILL OWED', "BY CLARI'S COUNT", { color: C.red, seconds: 2.2 }),
         walk({ objective: 'HAND THE BOWL TO THE MARSHAL', goal: THE_MARSHAL }),
+        DONE(),
         dropCarried(),
         say('marshal', 'THIRTY-FOUR THOUSAND STILL OWED.'),
         say('zampano', 'I COUNTED THIRTY-SIX.'),
@@ -263,6 +275,7 @@ export const CH3: ChapterDef = {
             },
             forage: false,
           }),
+          DONE(),
           card('YES! YES!', 'THE WHOLE CHURCH ANSWERS', { color: C.cyan, seconds: 2.2 }),
           fx({ flags: { weptWell: true } }),
           say('marshal', 'THAT IS HOW IT WAS. THE SHIPS WERE PROMISED THAT DAY. SO WAS THE MONEY.'),
@@ -318,6 +331,7 @@ export const CH3: ChapterDef = {
             ],
             fight: { hp: 1, speed: 1.3, health: 6, routLines: ['NO MONEY, NO BREAD!', 'TAKE IT, THEN, AND PAY!', 'MAD DOG OF THE PILGRIMS!', 'YIP! YIP!'] },
           }),
+          DONE(),
           call((ctx) => {
             ctx.setStage('lido', { at: L.MARKET });
             ctx.addActor('seller', 'venetian', '9', { kind: 'idle', face: 'player' });
@@ -336,6 +350,7 @@ export const CH3: ChapterDef = {
             caught: 'restart',
             caughtText: 'A GUARD SAW YOU',
           }),
+          DONE(),
           call((ctx) => {
             ctx.actor('seller').setBehavior({ kind: 'goto', to: L.SELLER_AWAY, speed: 2 });
             ctx.addActor('council1', 'doge', L.COUNCIL_DOGE, { kind: 'idle', face: 'SW' });
@@ -352,16 +367,20 @@ export const CH3: ChapterDef = {
               if (listen >= 5) w.complete = true;
             },
           }),
+          DONE(),
           card('ZARA', '"WINTER IS COMING. HELP US TAKE BACK ZARA, AND THE DEBT CAN WAIT."', { color: C.orange }),
           fx({ flags: { zaraDeal: true } }),
           card('', 'NOBODY IN THE ARMY KNOWS THE PLAN, EXCEPT THE LEADERS', { color: '#9aa4c0', seconds: 2.4 }),
           // The plank runs from the jetty over its stub ('7') to the Doge's galley, up-left on screen.
           walk({ objective: 'BACK TO THE GANGPLANK', goal: { reach: '7', label: 'GANGPLANK', landmark: { style: 'gangplank', orientation: 'NW' } } }),
+          DONE(),
           card("SAINT MARK'S", 'ON A SUNDAY THE OLD, BLIND DOGE TAKES THE CROSS, SEWN ON HIS GREAT COTTON HAT', { color: '#f0d8a0', seconds: 2.4 }),
-          // In the church, before the ambo the Doge speaks from (stMarks '0').
+          // In the church, before the ambo the Doge speaks from (stMarks '0'), the people round the
+          // crossing as in 3.3 (none in front of the Doge: tests/venicePlan.test.ts).
           call((ctx) => {
             ctx.setStage('stMarks', { at: '2', face: 'SE' });
             ctx.addActor('doge2', 'doge', '0', { kind: 'idle', face: 'player' });
+            CROWD.forEach((p, k) => ctx.addActor(`v${k}`, 'venetian', p, { kind: 'idle', face: 'player' }));
           }),
           say('doge', 'I AM OLD AND I CANNOT SEE. I WILL COME WITH YOU. SOMEBODY HAS TO STEER.'),
           say('zampano', 'WHERE ARE THE TURKS?'),

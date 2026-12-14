@@ -266,6 +266,40 @@ describe('level 3: who speaks where (the tableau rule)', () => {
     expect(checked).toBeGreaterThan(20);
   });
 
+  // Nor one man in front of another in the same scene: a crowd of 120 px men in a heap reads as one
+  // pile, the one who weeps or chants lost in it (3.3's first Venetian moved, its cantor). Two
+  // spots of one scripted man's lines (his patrol's two ends, the seller's way) are one man.
+  it('stands no man in front of another man of his scene, covering him (the crowd, the cantor)', () => {
+    const wrong: string[] = [];
+    let pairs = 0;
+    for (const k of STAGES) {
+      const men = LEVEL3_SPOTS[k].filter((s) => s.who === 'man' && s.scenes?.length);
+      const same = new Map<string, string>(men.map((m) => [m.name, m.name]));
+      const root = (n: string): string => (same.get(n) === n || !same.has(n) ? n : root(same.get(n)!));
+      for (const line of LEVEL3_LINES[k]) {
+        const names = line.points.filter((p): p is string => typeof p === 'string');
+        for (const n of names) if (!same.has(n)) same.set(n, n);
+        for (const n of names.slice(1)) same.set(root(n), root(names[0]!));
+      }
+      for (const back of men)
+        for (const front of men) {
+          if (back === front || root(back.name) === root(front.name) || !back.scenes!.some((c) => front.scenes!.includes(c))) continue;
+          pairs++;
+          const p = at(k, front.name);
+          const q = at(k, back.name);
+          const s0 = gridToScreen(p.x, p.y);
+          for (const fbox of MAN)
+            for (const bbox of MAN) {
+              const entity = { gx: p.x, gy: p.y, depthBias: 0, id: 0, fadeable: true, alive: true, screenRect: () => ({ x: s0.x + fbox.x, y: s0.y + fbox.y, w: fbox.w, h: fbox.h }) };
+              const world = { entities: [entity], player: null } as unknown as World;
+              if (World.prototype.hidesSpot.call(world, q.x, q.y, bbox)) wrong.push(`${k} the man at ${back.name} hidden by the man at ${front.name}`);
+            }
+        }
+    }
+    expect([...new Set(wrong)]).toEqual([]);
+    expect(pairs).toBeGreaterThan(40);
+  });
+
   it("lists every line said in 3.1-3.4 by somebody on the stage, and only those", () => {
     const src = readFileSync('src/content/campaign/chapters/ch3.ts', 'utf8');
     const scenes = src.split(/\bid: '(3\.\d)'/);

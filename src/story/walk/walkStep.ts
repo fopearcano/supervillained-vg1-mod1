@@ -139,6 +139,11 @@ export interface WalkDef {
    * he still goes back to the start: where he was caught, he would only be caught again.
    */
   restartHere?: boolean;
+  /**
+   * Once he is put back (caught, his nerve broken, knocked down): what else the walk sets back
+   * (followLeader: the leader to where he started, so the one to follow is beside him again).
+   */
+  onReset?: (ctx: StoryScene, w: WalkState) => void;
   /** A count shown after the objective: `LOAVES` gives "... - LOAVES 3/12" (collected / needed). */
   counter?: string;
   /** Autopilot advice for objectives it cannot infer from goal and pickups. */
@@ -426,6 +431,7 @@ class WalkStep implements Step {
     }
     for (const a of ctx.actors.values()) a.alert = 0;
     this.w.nerve = 1;
+    this.def.onReset?.(ctx, this.w);
   }
 
   update(dt: number, ctx: StoryScene): StepStatus {

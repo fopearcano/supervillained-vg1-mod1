@@ -1,7 +1,7 @@
 /**
  * Story smoke test: plays every sub-level script from start to finish, skipping each step after a
  * few frames (`StoryScene.debugSkip`), and fails on any page error (missing marker, unknown actor,
- * bad sprite key...). Then eight groups of checks through the real menus and keys: `progress`
+ * bad sprite key...). Then nine groups of checks through the real menus and keys: `progress`
  * (what a scene saves on restart / quit / skip, the Green Zone's SKIP SCENE into 1.1, a version-2
  * save's CONTINUE through the rewritten Level 1 scenes and on), `menus`
  * (double presses during a transition, Escape and the Android Back button on each kind of
@@ -15,11 +15,12 @@
  * by the walk's end), `toll` (Bagnaskiz's toll in the 6.1 errand) and `band` (the One-Dog Band:
  * each instrument played only beside it, the 4.1 bark where the bell is lowered, the close-up
  * after a walk left at once, the 8.2 radiator, the Book's band page and its funk loop: parts in and
- * out, STOP, Escape, < BACK, a resize, the background, sound off, the save).
+ * out, STOP, Escape, < BACK, a resize, the background, sound off, the save) and `kit` (level 3's
+ * pieces of the knight's kit, 3.2's surcoat and 3.4's lance: hidden by their walks and found there).
  *
- *   npm run smoke                 all sub-levels, then the eight groups of checks
+ *   npm run smoke                 all sub-levels, then the nine groups of checks
  *   npm run smoke -- 7.3 8.1      selected sub-levels
- *   npm run smoke -- progress menus keys walk controls trick toll band   only those checks (any of them)
+ *   npm run smoke -- progress menus keys walk controls trick toll band kit   only those checks (any of them)
  *   SMOKE_SHOTS=dir npm run smoke one screenshot per sub-level (first walk / mini-game / choice)
  */
 import { spawn } from 'node:child_process';
@@ -2431,6 +2432,71 @@ async function keyChecks(page) {
  * with the funk loop: PLAY, a part out and back in on the beat, STOP, leaving the Book or going to
  * the background stops it, never two at once, muted the pads still move; finishing 8.2 saves it.
  */
+/**
+ * The knight's kit: each errand's piece is hidden where the walk can reach it and is his when he
+ * comes to it. For level 3's two (3.2's surcoat in the fares errand, 3.4's lance in the alleys):
+ * the scene skipped until its walk has hidden the piece, Zampano set down beside it (the
+ * autopilot leaves many pieces where they lie, by design: STORY.PILOT.FORAGE.KIT_FOLLOW), and the
+ * piece found and saved in the attempt. Returns the number of failures.
+ */
+async function kitChecks(page) {
+  let fails = 0;
+  const check = (ok, what) => {
+    if (!ok) fails++;
+    console.log(`${ok ? 'ok  ' : 'FAIL'} kit: ${what}`);
+  };
+  const errors = [];
+  const onError = (e) => errors.push(e.message);
+  page.on('pageerror', onError);
+  const ev = (fn, arg) => page.evaluate(fn, arg);
+  const steps = (n) => ev((n) => window.__sv.step(n), n);
+  const PIECES = [
+    ['3.2', 'surcoat'],
+    ['3.4', 'lance'],
+  ];
+  await ev(() => localStorage.clear());
+  for (const [id, piece] of PIECES) {
+    await ev((id) => window.__sv.flow.story.debugPlay(id), id);
+    await steps(30);
+    let kit = null;
+    for (let k = 0; k < 160 && !kit; k++) {
+      kit = await ev((id) => {
+        const d = window.__sv.top().debugState?.();
+        return d && d.sub === id ? (d.forage?.kit ?? null) : null;
+      }, id);
+      if (kit) break;
+      await ev(() => window.__sv.top().debugSkip?.());
+      await steps(6);
+    }
+    check(kit?.id === piece, `${id}: its walk hides the ${piece} (${kit ? `${kit.id} at ${kit.at.x.toFixed(1)}, ${kit.at.y.toFixed(1)}` : 'none'})`);
+    if (!kit) continue;
+    // Beside it, a tile short (on walkable ground), then a few steps: within reach, it is his.
+    const at = await ev((k) => {
+      const w = window.__sv.top().world;
+      for (const [dx, dy] of [[0.6, 0], [-0.6, 0], [0, 0.6], [0, -0.6], [0.4, 0.4], [-0.4, -0.4], [0, 0]]) {
+        const x = k.at.x + dx;
+        const y = k.at.y + dy;
+        if (!w.map.circleBlocked(x, y, 0.3)) {
+          w.teleport(x, y);
+          return { x, y };
+        }
+      }
+      return null;
+    }, kit);
+    check(at !== null, `${id}: walkable ground beside the ${piece}`);
+    await steps(20);
+    const st = await ev(() => {
+      const d = window.__sv.top().debugState?.();
+      return d ? { kit: d.kit, left: d.forage?.kit ?? null } : null;
+    });
+    check(!!st && st.kit.includes(piece) && st.left === null, `${id}: the ${piece} found (${JSON.stringify(st)})`);
+  }
+  check(errors.length === 0, `no page errors (${errors.join(' | ') || 'none'})`);
+  page.off('pageerror', onError);
+  await ev(() => localStorage.clear());
+  return fails;
+}
+
 async function bandChecks(page) {
   let fails = 0;
   const check = (ok, what) => {
@@ -2784,7 +2850,7 @@ try {
   await page.waitForFunction(() => window.__sv && window.__sv.top(), null, { timeout: 30000 });
   await page.evaluate(() => localStorage.clear());
   const all = await page.evaluate(() => window.__sv.storyIds());
-  const GROUPS = ['progress', 'menus', 'keys', 'walk', 'controls', 'trick', 'toll', 'band'];
+  const GROUPS = ['progress', 'menus', 'keys', 'walk', 'controls', 'trick', 'toll', 'band', 'kit'];
   const named = process.argv.slice(2).filter((a) => !GROUPS.includes(a));
   const groups = process.argv.slice(2).length ? GROUPS.filter((g) => process.argv.includes(g)) : GROUPS;
   const ids = named.length ? named : groups.length && process.argv.slice(2).length ? [] : all;
@@ -2838,6 +2904,7 @@ try {
   if (groups.includes('trick')) failures += await trickChecks(page);
   if (groups.includes('toll')) failures += await tollChecks(page);
   if (groups.includes('band')) failures += await bandChecks(page);
+  if (groups.includes('kit')) failures += await kitChecks(page);
   await page.close();
 } catch (err) {
   console.error(err);

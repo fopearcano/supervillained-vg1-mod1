@@ -82,6 +82,36 @@ describe('apron', () => {
     expect(apronDecor(Ground.Forest, -1, 2, walkable, () => 0, false)).toBeNull();
   });
 
+  it('sails a galley on open sea only, never up a canal run out past the edge', () => {
+    // A city edge (row 0) cut by a canal two tiles wide (columns 4-5) down to the sea (rows 6-7).
+    const venice = parseAsciiMap(
+      ['%%%%~~%%%%', '%%%%~~%%%%', '..........', '....S.....', '..........', '..........', '~~~~~~~~~~', '~~~~~~~~~~'],
+      { base: '.', requireExit: false },
+    );
+    const vmap = new GameMap(venice);
+    const walkable = (i: number, j: number) => vmap.isWalkable(i, j);
+    const groundAt = (i: number, j: number) => (vmap.inBounds(i, j) ? vmap.groundAt(i, j) : apronGround(venice, i, j, Ground.Wall));
+    let canal = 0;
+    let sea = 0;
+    for (let j = -60; j < 70; j++)
+      for (let i = -40; i < 50; i++) {
+        if (vmap.inBounds(i, j) || groundAt(i, j) !== Ground.Deep) continue;
+        const d = apronDecor(Ground.Deep, i, j, walkable, hash2, true, groundAt);
+        const without = apronDecor(Ground.Deep, i, j, walkable, hash2, true);
+        if (j < 0 && i >= 4 && i <= 5) {
+          // The canal run north out of the map: galleys without the rule, none with it.
+          if (without) canal++;
+          expect(d, `(${i}, ${j})`).toBeNull();
+        } else if (d) {
+          sea++;
+          for (let b = -3; b <= 3; b++) for (let a = -3; a <= 3; a++) expect(groundAt(i + a, j + b)).toBe(Ground.Deep);
+          expect(without).toEqual(d);
+        }
+      }
+    expect(canal).toBeGreaterThan(0);
+    expect(sea).toBeGreaterThan(0);
+  });
+
   it('finds every tile a screen rectangle shows', () => {
     const view = { x: -120, y: -40, w: 216, h: 400 };
     const r = tilesInRect(view);

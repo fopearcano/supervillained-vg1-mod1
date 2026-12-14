@@ -1,4 +1,4 @@
-import { blockFrame, type BuildingDef } from '../../../systems/world/buildings';
+import { VENICE_ZONE, blockFrame, type BuildingDef } from '../../../systems/world/buildings';
 import { rgba } from '../../util/color';
 import { PixelBuffer } from '../pixelBuffer';
 
@@ -9,9 +9,9 @@ import { PixelBuffer } from '../pixelBuffer';
  * ((a + b) * 16 px wide, h = height + 8 (a + b), anchored at the footprint's front vertex at the
  * bottom: anchorX = 16a, anchorY = h), so it hides, fades and leaves in sight what a drawing of that
  * height would. Flat faces only (a light top, a mid left (+j) face, a darker right (+i) face, a 1 px
- * dark outline round it and along the top's front edges), landmarks in a warm tint and houses in a
- * cool one, and the kind's name written on its front in the game's pixel font: no texture, no
- * windows, no detail. Every column stands on the footprint's front edge (the ground tiles' own
+ * dark outline round it and along the top's front edges), landmarks in a warm tint, houses in a
+ * cool one and ships and boats in an ochre one, and the kind's name written on its front in the
+ * game's pixel font (`blockLabel`): no texture, no windows, no detail. Every column stands on the footprint's front edge (the ground tiles' own
  * rows), so no ground shows where he cannot walk.
  */
 
@@ -27,11 +27,21 @@ export interface LabelFont {
   inked(ch: string, x: number, y: number): boolean;
 }
 
-/** The blocks' flat colours, the same in every zone and bank: a landmark warm, a house cool. */
+/**
+ * The blocks' flat colours, the same in every zone and bank: a landmark warm, a house cool, a ship
+ * or a boat on the water (`BuildingDef.water`) a muted ochre, so the fleet on the Molo does not
+ * stand out as the Basilica does.
+ */
 export const BLOCK_TINTS = {
   landmark: { top: '#eadbc0', left: '#c9a982', right: '#9a7a58', ink: '#2a1d14' },
   house: { top: '#d5dde5', left: '#a3b1bf', right: '#738393', ink: '#1a222b' },
+  ship: { top: '#d6cd94', left: '#aa9f5e', right: '#7b723f', ink: '#24200f' },
 } as const;
+
+/** The tint of a kind's block. */
+export function blockTint(def: BuildingDef): (typeof BLOCK_TINTS)[keyof typeof BLOCK_TINTS] {
+  return def.water ? BLOCK_TINTS.ship : def.landmark ? BLOCK_TINTS.landmark : BLOCK_TINTS.house;
+}
 
 /** One column of a block: its first row, the last row of its top face, its last row (the footprint's front edge). */
 export interface BlockColumn {
@@ -59,6 +69,57 @@ export function labelWords(kind: string): string[] {
     .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
     .toUpperCase()
     .split(' ');
+}
+
+/**
+ * Venetian kinds whose name would not read on its block: said in words that fit it (a campanile's
+ * seven glyphs a line, a tent's), or none on a block too thin or too low for a word (a banner's
+ * pole, a pier, Saint Mark's cut-down walls, a barge).
+ */
+const VENICE_LABELS: Readonly<Record<string, readonly string[]>> = {
+  sanMarcoCampanile: ['SAN', 'MARCO', 'BELL', 'TOWER'],
+  sanNicoloCampanile: ['SAN', 'NICOLO', 'BELL', 'TOWER'],
+  ospizioOrseolo: ['OSPIZIO'],
+  vCouncilAwning: ['COUNCIL'],
+  vLandingShed: ['LANDING'],
+  vMarketBooth: ['MARKET'],
+  vPavilionA: ['TENT'],
+  vPavilionB: ['TENT'],
+  smCiborium: ['ALTAR'],
+  vBannerBlue: [],
+  vBannerGreen: [],
+  vBannerRed: [],
+  vBargeI: [],
+  vBargeJ: [],
+  smPier: [],
+  smPierCut: [],
+  smCutS: [],
+  smCutW: [],
+  smCutW3: [],
+  smScreen: [],
+};
+
+/**
+ * The words on a kind's block. The big city's: its name's (`labelWords`). Level 3's (VENICE_ZONE)
+ * read as names, not codes: the zone's prefix (`v`, `sm`) and the variant and orientation letters
+ * (A, B, C; I, J; N, E, S, W) left off, a two-storey house HOUSE, a low one (a yard wall, a shed, a
+ * boat-house) none, a few in words of their own (VENICE_LABELS); written in whole words
+ * (`wrapLabel`, `whole`).
+ */
+export function blockLabel(kind: string, def: BuildingDef): { words: string[]; whole: boolean } {
+  if (def.zone !== VENICE_ZONE) return { words: labelWords(kind), whole: false };
+  if (/^vh\d/.test(kind)) return { words: ['HOUSE'], whole: true };
+  if (/^vl\d/.test(kind)) return { words: [], whole: true };
+  const named = VENICE_LABELS[kind];
+  if (named) return { words: [...named], whole: true };
+  const words = kind
+    .replace(/^(v|sm)(?=[A-Z])/, '')
+    .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+    .replace(/([A-Z])([A-Z][a-z])/g, '$1 $2')
+    .toUpperCase()
+    .split(' ')
+    .filter((w) => !/^[A-Z]\d*$/.test(w));
+  return { words, whole: true };
 }
 
 /** A line of the label: its first row, the columns it may use (x0 to x1, inclusive) and how many glyphs fit. */
@@ -96,9 +157,11 @@ export function labelLines(def: BuildingDef, font: Pick<LabelFont, 'advance' | '
 /**
  * The words laid on lines that hold `fits[k]` glyphs each: as many words as fit on a line, a word
  * longer than a line broken across lines (the rest of it on a line of its own); what does not fit
- * is left off (a small block shows the start of its name).
+ * is left off (a small block shows the start of its name). `whole`: a word is never broken; one
+ * longer than its line is cut short with a dot ("MONAST."), or, on a line of under six glyphs, left
+ * for the next line.
  */
-export function wrapLabel(words: readonly string[], fits: readonly number[]): string[] {
+export function wrapLabel(words: readonly string[], fits: readonly number[], whole = false): string[] {
   const queue = [...words];
   const out: string[] = [];
   /** queue[0] is the rest of a word broken at the end of the line before. */
@@ -116,6 +179,13 @@ export function wrapLabel(words: readonly string[], fits: readonly number[]): st
           break;
         }
       } else {
+        if (whole) {
+          if (!line && cap >= 6) {
+            line = `${word.slice(0, cap - 1)}.`;
+            queue.shift();
+          }
+          break;
+        }
         if (!line && cap > 0) {
           line = word.slice(0, cap);
           queue[0] = word.slice(cap);
@@ -134,7 +204,7 @@ export function wrapLabel(words: readonly string[], fits: readonly number[]): st
 export function drawBuildingPlaceholder(kind: string, def: BuildingDef, font?: LabelFont): PixelBuffer {
   const { w, h } = blockFrame(def);
   const pb = new PixelBuffer(w, h);
-  const tint = def.landmark ? BLOCK_TINTS.landmark : BLOCK_TINTS.house;
+  const tint = blockTint(def);
   const top = rgba(tint.top);
   const left = rgba(tint.left);
   const right = rgba(tint.right);
@@ -149,9 +219,11 @@ export function drawBuildingPlaceholder(kind: string, def: BuildingDef, font?: L
   }
   if (!font) return pb;
   const lines = labelLines(def, font);
+  const label = blockLabel(kind, def);
   const text = wrapLabel(
-    labelWords(kind),
+    label.words,
     lines.map((l) => l.fits),
+    label.whole,
   );
   text.forEach((s, k) => {
     const line = lines[k]!;
