@@ -5070,3 +5070,51 @@ again (docs/BACKLOG.md, section 6). `npm run lock -- check pixels`: besides thos
 `story-7.1`, `story-7.5` and `story-7.5-fog` differ from their baselines, as they do at the commit
 before these fixes, and their captures are pixel for pixel the same as that commit's: the galleys'
 rule and the labels changed nothing outside level 3.
+
+## The level 3 pilot, closed: screens, checks and locks (2026-12-14)
+
+The pilot of the owner's way of working (maps coded on the real places, art drawn by hand from a
+brief) is complete for level 3. What it decided is in the four sections above: "Level 3 on the
+real Venice" (D1-D14: the three stages, the compass, the buildings, the scale of D11, the
+OpenStreetMap attribution of D14), "Art briefs: maps by code, art by the artist" (the brief, the
+importer, the supplements), "Level 3 after its verifiers" and, for the rule that started it, the
+art's section of 2026-12-14. Where its parts are:
+
+- **The stages**: `venice` and `stMarks` in `content/maps/storyMaps.ts`, `lido` in
+  `content/maps/errands/level3.ts`, the places the scripts use in `content/maps/venicePlan.ts`; all
+  written by `scripts/venice/` (`plan.py` the plan, `write.py` the rows, the buildings and both
+  banks' floor designs, `catalogue.py` the kinds, `lido_trace.py` the shore), never by hand;
+  `tests/venicePlan.test.ts` holds them; docs/VENICE.md.
+- **The buildings**: `VENICE_KINDS` (72, zone `ch03_venice`, ships on '~') beside the city's
+  `CITY_KINDS` (93) in `systems/world/buildings.ts`, shown as labelled blocks until drawn.
+- **The art**: asked for in `docs/art-brief/level3/` (README, `catalogue.json` 506 keys, the pages,
+  the overviews; `IMPORT.md` 499 of 499 missing), written by `scripts/art/` (`brief_pages.py`,
+  `brief_overview.py`); a delivery comes in by `scripts/art/import_brief.py` (CLAUDE.md, "Art from
+  the brief (a delivery)") into both banks: the zone's `buildings` and `delivered`, the `landmarks`
+  supplement, `BRIEF_STRIPS` (`core/assets/briefArt.ts`).
+- **What is left**: docs/BACKLOG.md, sections 6 (level 3's open points, CRUSADER's restarts at
+  3.4 among them, the owner's call) and 7 (the art to come, what 4.1 needs, the next levels' maps,
+  the Green Zone's park).
+
+**Screens.** `npm run screens:environments`, `npm run screens:exits` (and with `SV_ART=new`) and
+`npm run screens -- world words toll sacks cast ambush m4`, every changed PNG looked at: kept level
+3's three stages in both banks, `3.4-gangplank` and `world-3.4-*` (the labels in words, the ships'
+tint, the church's crowd), the city's stage and `7.5-courtyard` (stale since the city's blocks:
+they still showed the removed drawings) and the vibrant exits (stale since before the vibrant
+pack; five thresholds new); every other change was the water's and the characters' animation
+caught at another frame and was put back.
+
+**Checked, nothing edited meanwhile** (code as at `0130f8d`): `npm run build` (the main chunk
+1,202.29 kB, over Vite's 1,200 kB warning: docs/BACKLOG.md); `npm test`, 110 files, 1,765 tests;
+`npm run smoke`, every sub-level and every flow group (`kit` finds the surcoat at (59.5, 38.5) and
+the lance at (6.5, 29.5)); `npm run smoke:greenzone`; `npm run playtest`: 36 scenes, none
+unfinished, flagged 0, page errors 0, ending KNIGHT, 35.9 min of game time; action time level 2
+257 s, 3 252, 4 238, 5 287, 6 260, 7 381, 8 219 (every level over 150 s); level 3: 3.1 57 s of
+walk, 3.2 111, 3.3 8, 3.4 76, no restart.
+
+**The locks recorded again** (docs/baselines/README.md, its last note): every difference from the
+baselines of `ba987ef` traced to the city's blocks (`7527298`: `story-7.1`, `story-7.5`,
+`story-7.5-fog`, 7.9 28 s shorter), the Green Zone's bark-back (`07d357b`: `gz-pee`, the BARK
+ring) or level 3 (`story-3.4`, `-new`, `-globe`, level 3's rows, the belly and the kit's lance),
+by a second check at `2a586e4` and levels 4 to 8 played alone, the same at both commits; recorded
+in `174065f`. After the record, `npm run lock -- check` holds: identical to the baselines.

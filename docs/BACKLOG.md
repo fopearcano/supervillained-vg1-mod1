@@ -151,8 +151,8 @@ From the design documents (`SPEC.md`, the VG1 PDFs as summarised in `DECISIONS.m
    is looked at again. The rest of the code-made art (the list in that entry: the exit thresholds,
    the kit, the band, the mini-game boards, the terrain atlases, the vibrant recolour, the gates,
    eleven world-prop strips, the supporting cast and combat sheets...) is replaced level by level,
-   starting with level 3 (Venice). The locks' three city captures and 7.9's playtest rows changed
-   with the blocks and the lamp's new place: record them again after a traced `npm run lock -- check`.
+   starting with level 3 (Venice), whose brief is ready (section 7: what is still to do, level by
+   level).
 
 ## 4. Story revisions awaiting direction
 
@@ -268,46 +268,86 @@ out of the map on purpose (7.5's woman finds it gone).
 
 ## 6. Level 3 (Venice) and the art briefs
 
-1. **Re-record the level 3 lock baselines** (`story-3.4`, `story-3.4-new`, `story-3.4-globe`, and
-   the playtest and save baselines of level 3): they differ by design since level 3 moved to the
-   real Venice (DECISIONS.md, "Level 3 on the real Venice"), its crowd re-staged and the Lido
-   tapered after the verifiers. `npm run lock -- check` traces them, then `npm run lock -- record`
-   with a note. The pixel locks `gz-pee`, `story-7.1`, `story-7.5` and `story-7.5-fog` fail too,
-   from before level 3's fixes (the city's probably by its labelled blocks; `gz-pee`, a Green Zone
-   capture, for a cause not traced here): the same record, once each difference is understood.
-2. **The autopilot leaves most kit pieces where they lie**: it follows a knight's scent only within
+1. **The autopilot leaves most kit pieces where they lie**: it follows a knight's scent only within
    `STORY.KIT.SCENT` 7 tiles, and then only with the chance `STORY.PILOT.FORAGE.KIT_FOLLOW`, so a
-   playtest finds few (0 of 12 over a whole run). That is the pilot's choice, not a bug: `npm run
+   playtest finds neither of level 3's (9 of 12 over the whole campaign: the new Lido hides the
+   lance where its route does not pass). That is the pilot's choice, not a bug: `npm run
    smoke -- kit` proves level 3's two pieces (3.2's surcoat, 3.4's lance) are hidden by their walks
    and found where they lie. Other levels' pieces could join its list (`kitChecks` in
    `scripts/story-smoke.mjs`).
-3. **The `venice` apron north of the stage** is a flat pale plain of wall ground (its fill) until
+2. **The `venice` apron north of the stage** is a flat pale plain of wall ground (its fill) until
    `wallBase_0` (and the zone's other frames) are delivered; the apron's galleys now sail only on
    open sea (`APRON_OPEN_SEA`), never up a canal run out past the edge.
-4. **Smoke, screens and lock with the landmarks and band supplements** once something is
+3. **Smoke, screens and lock with the landmarks and band supplements** once something is
    delivered: today nothing is, so the `landmarks` supplement, the `buildings` supplement of
    `ch03_venice` and `BRIEF_STRIPS` are covered only by unit tests, the importer's `--self-test`
    (with `scripts/art/check_import.mts`) and the builds.
-5. **Briefs for the other levels** can reuse `scripts/art/` (the catalogue format, `brief_pages.py`,
+4. **Briefs for the other levels** can reuse `scripts/art/` (the catalogue format, `brief_pages.py`,
    `import_brief.py`, `brief_overview.py`), written for level 3 / `ch03_venice` today: the constants
    `BRIEF` and the zone in the scripts, and the importer's floor-design step (`FLOOR_PLAN`: level 3's
    `scripts/venice/plan.py` and `write.py`; the city's would be `scripts/city/`).
-6. **The briefs the catalogue only lists**: `hound`, `tear`, `mask`, `halo` and the HUD icons
+5. **The briefs the catalogue only lists**: `hound`, `tear`, `mask`, `halo` and the HUD icons
    `hudTear`, `hudMask`, `hudHalo` (`target: "other"` in `docs/art-brief/level3/catalogue.json`)
    wait for briefs of their own, which do not exist yet; the importer refuses them meanwhile.
-7. **Floors and terrain cells come back one PNG a cell**: a band strip may now be delivered whole,
+6. **Floors and terrain cells come back one PNG a cell**: a band strip may now be delivered whole,
    but a floor or terrain sheet may not (a sheet's cells cannot be found reliably in a drawing laid
    out freely). The sheets print each cell's whole key, and the short names are accepted.
-8. **The main JS chunk** is 1,202.29 kB (1,200.73 kB before level 3's fixes), just over
+7. **The main JS chunk** is 1,202.29 kB (1,200.73 kB before level 3's fixes), just over
    `chunkSizeWarningLimit` 1200 (`vite.config.ts:94`), so `npm run build` warns: raise the limit or
    split the bundle.
-9. **Accepted in level 3's playtests**: the fares errand (3.2) knocks the autopilot down once; at
+8. **Accepted in level 3's playtests**: the fares errand (3.2) knocks the autopilot down once; at
    skill 0.4 level 3 plays exactly like the default (3.4's follow never restarted). At CRUSADER,
    3.4's follow is restarted 0 to 4 times by seed (flagged at 3 or more: seeds 1 and 3), since a
    catch now replays it whole from the market (`followLeader`'s `onReset`; before, the seller
    waited past the guard and the restart was a straight walk to him). If CRUSADER should flag
    nothing, the pilot could wait at the guard's beat for his turn (its `danger` already avoids the
    cone, not his turning into it), or the seller could wait while the guard faces the road.
-10. **The city's block labels keep their codes** (level 7's `labelWords`, cut mid-word on a narrow
-    block): only level 3's blocks were given names in whole words, so the city's pixels and its
-    locks do not change; its blocks go as its drawings arrive.
+9. **The city's block labels keep their codes** (level 7's `labelWords`, cut mid-word on a narrow
+   block): only level 3's blocks were given names in whole words, so the city's pixels and its
+   locks do not change; its blocks go as its drawings arrive.
+
+## 7. The art to come, the next maps and the park (after the level 3 pilot)
+
+The owner's way of working since the pilot: the maps are coded for walking round, exploring and
+action, on the real places where they are known; the art is drawn by hand from a brief and never
+by code (`DECISIONS.md`, the sections of 2026-12-14). Level 3 is done that way; the rest is not.
+
+1. **Level 3's art brief is ready for its artist**: `docs/art-brief/level3/` (README: the rules, how
+   to deliver and the priorities, **first** 159 keys, **next** 87, **later** 253; `catalogue.json`,
+   506 keys; a page per key; the three stages' overviews). Nothing is delivered yet (`IMPORT.md`:
+   499 of 499 still missing). A delivery goes in by CLAUDE.md's "Art from the brief (a delivery)";
+   after the first one, section 6.3 (smoke, screens and the locks with something delivered) and a
+   look at 4.1's quays (item 2).
+2. **What 4.1 needs** (the level 3 design's "What 4.1 will need"):
+   - `sailingQuays` (`content/maps/errands/level4.ts:17`) is drawn with the `ch03_venice` zone: every
+     frame and floor level 3's delivery redraws (`wallBase_0`'s masonry too) changes its look as well.
+     Look at it after each delivery (`npm run screens:environments`, `npm run screens -- cutoff`, the
+     lock's `story-4.1`).
+   - **The dressed ships**: the six `...Dressed` kinds (`systems/world/buildings.ts:209-219`: shields
+     on the rails, red-cross pennants, the horses aboard, the doors shut; October 1202, the
+     departure) are in the catalogue and placed nowhere, on purpose: 4.1 places them when its stage
+     is planned the level 3 way. Level 3's plain ships are the summer of 1202 (nothing loaded).
+   - **ROPEWALK**: the state ropewalk (the Tana) is of 1303, not yet there in 1202. 4.1's card
+     (`ch4.ts:47`), Watson's line (`ch4.ts:84`) and two comments (`ch4.ts:93`, `level4.ts:14`) name
+     it; the design suggests ROPEMAKERS' YARD (rope was made in private yards), drawn as open-air
+     sheds, not the long Tana. A story text change: the owner's call, then docs/STORY.md.
+   - **The two columns of the Molo**: LIKELY in 1202 (raised under Doge Ziani, 1172-1178, by
+     tradition), as plain shafts without the lion and Saint Theodore (later). Left out of level 3
+     (D8); 4.1 may raise them on the Molo of its own stage.
+   - The fleet sailed from the Lido's port in October 1202: 4.1 could later use the `lido`'s jetties
+     and the ships at anchor.
+3. **The next levels' maps**, each the level 3 way: a plan on the real place where one is known
+   (Zara, `zara`, `zarawalls` and `zarastreets`, and Constantinople first, as the owner asked; the
+   big city is planned on the real one by `scripts/city/`, but its 93 kinds have no brief yet and
+   show as labelled blocks), written by a script, never by hand (`scripts/venice/` is the model:
+   `plan.py`, `write.py`, both banks' floor designs); a test as `tests/venicePlan.test.ts` (every
+   marker and place reachable, no man covering a dog who speaks or another man, the scripted
+   lines clear); the level's scenes smoked and played (its action time at least 150 s); then its
+   art brief from `scripts/art/` (section 6.4), and the code-made art of that level (`DECISIONS.md`,
+   the art's section of 2026-12-14, "What is still made by code") replaced as it is delivered.
+   Every other stage of `STORY_MAPS` (32, with the errands') is still as it was.
+4. **The Green Zone's park (1.0), redesigned**: the owner asked for it after the pilot. The park of
+   `content/levels/level1.ts` coded the same way (its paths, places and props for walking round,
+   exploring and the walk's action; its art from a brief), the walk's rules as they are unless the
+   owner says otherwise. It changes every `gz-*` lock capture and the title's park, and the test
+   edition's files (`src/greenZoneEdition.ts`, `npm run smoke:greenzone`). Not started.
