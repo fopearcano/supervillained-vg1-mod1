@@ -11,7 +11,7 @@ import { STORY_MAPS } from '../../src/content/maps/storyMaps';
 import { LEVEL_1 } from '../../src/content/levels/level1';
 import { PROP_SPRITE } from '../../src/systems/world/tiles';
 import { BANK_DIRS, buildSheet, markerSheet, naturalCompare, readManifest, zoneAtlas, zoneFor, type Bank, type EnvManifest, type Frame, type Props, type Sheet } from './art';
-import { GROUNDS, MARKERS, PROPS, autoDecor, groundFrame, propFrame, rowsToGrid } from './maps';
+import { GENERATED_STAGES, GROUNDS, MARKERS, PROPS, autoDecor, groundFrame, propFrame, rowsToGrid } from './maps';
 import { encodePng } from './png';
 import { mapUsage, objectKeys, rowsForm, sceneCompare, type RowsLocator } from './source';
 import { mapJson, tilesetJson, type LayerIn, type TileLayerIn } from './tiledWrite';
@@ -549,7 +549,12 @@ Each map's custom properties (Map > Map Properties) say its levels, its scenes a
 
 ## What you can change
 
-- Ground, props, markers and floor art: anything.
+- Ground, props, markers and floor art: anything, except on the stages a script writes from its plan
+  (${[...new Set(Object.values(GENERATED_STAGES))]
+    .map((by) => `${Object.keys(GENERATED_STAGES).filter((k) => GENERATED_STAGES[k] === by).map((k) => `\`${k}\``).join(', ')} by ${by}`)
+    .join('; ')}): the import refuses an edit of
+  their ground, props or markers (change their plan instead), and their floor art lasts only until
+  the script writes their floor designs again.
 - The size (Map > Resize Map): allowed, but the scenes give some positions in tiles (an actor at
   "4 tiles right of marker 2", an errand's area): the import warns, and they get checked.
 - New maps: a new \`.tmj\` in \`maps/new/\` (isometric, 32 x 16 tiles, same layers) is read and

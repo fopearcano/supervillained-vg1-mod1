@@ -2,9 +2,9 @@
 
 Delivery `docs/art-brief/level3/delivery`; written into nothing (a dry run). Made by `scripts/art/import_brief.py` (docs/art-brief/level3/README.md: what it forgives, what it refuses).
 
-| imported as is | imported with fixes | redraw: too tall | refused | waiting | ignored | still missing |
-|---|---|---|---|---|---|---|
-| 0 | 0 | 0 | 0 | 0 | 0 | 499 of 499 |
+| imported as is | imported with fixes | redraw: too tall | redraw: wrong footprint | refused | waiting | ignored | still missing |
+|---|---|---|---|---|---|---|---|
+| 0 | 0 | 0 | 0 | 0 | 0 | 0 | 499 of 499 |
 
 ## Imported as is
 
@@ -15,6 +15,10 @@ Delivery `docs/art-brief/level3/delivery`; written into nothing (a dry run). Mad
 (none)
 
 ## Redraw: too tall (held, not imported)
+
+(none)
+
+## Redraw: wrong footprint (held, not imported)
 
 (none)
 

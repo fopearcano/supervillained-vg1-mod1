@@ -13,7 +13,7 @@ import { BANK_DIRS, readManifest, sheetCell, type Bank, type EnvManifest, type F
 import { EXPORT_FORMAT, GREEN_ZONE_KEY, MANIFEST_FILE, inventory, type ExportManifest, type MapEntry } from './export';
 import { Ground } from '../../src/systems/world/tiles';
 import { STORY_MAPS, type MapKey, type StoryMap } from '../../src/content/maps/storyMaps';
-import { FLOOR_GROUNDS, GROUNDS, baseGround, checkGrid, groundByName, gridToRows, isMarker, markerCells, propByKind, rowsToGrid, sameGrid, type Cell, type Grid, type Issue } from './maps';
+import { FLOOR_GROUNDS, GENERATED_STAGES, GROUNDS, baseGround, checkGrid, groundByName, gridToRows, isMarker, markerCells, propByKind, rowsToGrid, sameGrid, type Cell, type Grid, type Issue } from './maps';
 import { crop, decodePng, encodePng, imageHash, type Rgba } from './png';
 import { lastScenes, replaceRows, type RowsLocator } from './source';
 import { readTiledMap, readTiledTileset, resolveGid, walkLayers, type TiledMap, type TiledTileLayer } from './tiledRead';
@@ -672,7 +672,7 @@ export function planImport(root: string, pkgDir: string, opts: { force?: boolean
     const shift = resizeShift(exportedGrid, target);
     if (rowsChanged) {
       const buildings = key === GREEN_ZONE_KEY ? undefined : (STORY_MAPS[key as MapKey] as StoryMap | undefined)?.buildings;
-      rep.issues.push(...checkGrid(next, now, { requireExit: key === GREEN_ZONE_KEY, buildings }));
+      rep.issues.push(...checkGrid(next, now, { requireExit: key === GREEN_ZONE_KEY, buildings, generatedBy: GENERATED_STAGES[key] }));
       rep.lines.push(...diffLines(exportedGrid, next, shift));
       rep.rows = written.rows;
       rowWrites.push({ key, source: entry.source, rows: written.rows });

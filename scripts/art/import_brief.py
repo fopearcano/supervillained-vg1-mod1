@@ -20,7 +20,9 @@ where the catalogue's `target` says, identically into both art banks (README.md 
    src/core/util/resample.ts (`areaDownscale`, ported exactly), its placement kept. Any other size:
    a building is scaled so its footprint's corners (left, bottom, right, found on its lowest
    opaque pixels) land on the frame's diamond, its bottom corner on the anchor (held for a redraw,
-   "too tall", when more than 3 % of it would be cut above the frame); anything else is the drawing
+   "too tall", when more than 3 % of it would be cut above the frame, and "wrong footprint" when a
+   corner lies more than 4 px off the diamond or more than 5 % of it would be cut at the sides, below
+   or under the footprint's lower edges: FOOTPRINT_OFF, FOOTPRINT_CUT; less is a warning); anything else is the drawing
    alone fitted where the frame wants it: a zone frame into its current drawing's box, a floor,
    terrain cell or the backdrop in the middle, the rest with its base on the anchor's row.
 5. Anchor: a building's bottom corner within 1 px of the anchor is accepted, further it is moved
@@ -33,7 +35,7 @@ where the catalogue's `target` says, identically into both art banks (README.md 
    supplement; the kit and band strips into `public/sprites/` and `src/core/assets/briefArt.ts`.
    The zone lists its delivered frames (`delivered`); the vibrancy report marks it. New floor names:
    level 3's floor designs made again (scripts/venice/plan.py + write.py --floors-only).
-9. Report: docs/art-brief/level3/IMPORT.md (imported as is, with fixes, too tall, refused, waiting,
+9. Report: docs/art-brief/level3/IMPORT.md (imported as is, with fixes, too tall, wrong footprint, refused, waiting,
    each frame's palette, the floor designs, still missing by priority). `--dry-run` writes only
    the report.
 
@@ -42,7 +44,7 @@ background cleared). `--root DIR` reads and writes DIR/public, DIR/src and DIR/d
 repository's (a copy). `--self-test` builds made-up deliveries (exact x4 drawings, a 1024 x 1024
 soft-edged building with a gradient, a shifted anchor, drawings on white, on a painted checkerboard,
 a JPEG, one on a busy ground, short and download names, a 2:3 canvas filled at will, a building too
-tall, a whole strip, an unknown name, an empty PNG, a file that is not a PNG, then the essential
+tall, one a little off its diamond and one drawn on another footprint, a whole strip, an unknown name, an empty PNG, a file that is not a PNG, then the essential
 pitch frames), imports them into a copy of the banks, checks the result, checks it with the game's
 own loader (scripts/art/check_import.mts, when npx is there) and that a second import changes
 nothing.
@@ -96,6 +98,15 @@ BG_SHARE = 0.9
 BG_MIN = 0.6
 BG_SECOND = 0.15  # a checkerboard's second grey covers this much of the border at least
 TOO_TALL = 0.03  # a building whose fit loses more than this share of its pixels above the frame: redraw it
+# A building drawn on another footprint than its kind's is held for a redraw ("Redraw: wrong
+# footprint"), not imported squeezed or cut: when a corner of its footprint (found on its lowest
+# opaque pixels, scaled to 1:1) lies more than FOOTPRINT_OFF px from the frame's diamond (a tile is
+# 32 x 16: a footprint one tile longer on one side and shorter on the other puts it 18 px off), or
+# when more than FOOTPRINT_CUT of its pixels would be cut at the frame's sides, below it or under
+# the footprint's lower edges (a ground plate, a wing on another footprint). Below them the fix is
+# reported as a warning: an image model's drawing is rarely exact to the pixel.
+FOOTPRINT_OFF = 4.0
+FOOTPRINT_CUT = 0.05
 BLACK = 16  # a "black" pixel: every channel at most this (the brief: outlines in the inks, never black)
 # The exit thresholds' feet (tests/landmarkArt.test.ts): the passage under 45 % opaque in both
 # pieces together, nothing in the front piece's feet box.
@@ -385,10 +396,23 @@ def footprint_corners(image: Image.Image):
     return (xl, yb - (xb - xl) / 2), (xb, yb), (xr, yb - (xr - xb) / 2), box
 
 
-def fit_building(image: Image.Image, item: dict, fixes: list[str]) -> tuple[Image.Image, str | None]:
+@dataclass
+class Fit:
+    """How a building's drawing met its frame: its footprint corners' distance from the diamond (px at
+    1:1, by corner; none when they were not found), the shape it was drawn on (a x b, when found), the
+    opaque pixels it had at 1:1 and those cut at the frame's sides or below it (wrong_footprint())."""
+    total: int = 0
+    off: dict[str, float] = field(default_factory=dict)
+    drawn: tuple[int, int] | None = None
+    cut: dict[str, int] = field(default_factory=dict)
+    corners: bool = True
+
+
+def fit_building(image: Image.Image, item: dict, fixes: list[str], fit: Fit) -> tuple[Image.Image, str | None]:
     """A delivery of another size: scaled so its footprint's corners land on the frame's diamond. With
     it, a reason to hold it for a redraw when that cuts more than TOO_TALL of it above the frame (a
-    roof clipped is not a fix: the drawing's proportions are not the frame's)."""
+    roof clipped is not a fix: the drawing's proportions are not the frame's). `fit` gets what
+    wrong_footprint() judges."""
     w, h = item["size"]
     a, b = item["footprint"]
     found = footprint_corners(image)
@@ -400,21 +424,27 @@ def fit_building(image: Image.Image, item: dict, fixes: list[str]) -> tuple[Imag
         dx, dy = 16 * a - xb * s, h - yb * s
         how = "by its footprint's corners"
         errors = {"left corner": (xl * s + dx, yl * s + dy, 0, h - 8 * a), "right corner": (xr * s + dx, yr * s + dy, w, h - 8 * b)}
+        drawn_a = min(a + b - 1, max(1, round((xb - xl) / (xr - xl) * (a + b))))
+        fit.drawn = (drawn_a, a + b - drawn_a)
     else:
         s = w / (x1 - x0)
         dx, dy = -x0 * s, h - y1 * s
         how = "by its width (its footprint's corners not found: check the drawing against the page)"
         errors = {}
+        fit.corners = False
     crop = image.crop(box)
     sw, sh = max(1, round(crop.width * s)), max(1, round(crop.height * s))
     scaled = scale(crop, sw, sh)
     fixes.append(f"scaled from {image.width} x {image.height} {how}, x{s:.3f}")
     for name, (x, y, ex, ey) in errors.items():
         off = math.hypot(x - ex, y - ey)
+        fit.off[name] = off
         if off > 1:
             fixes.append(f"its {name} is {off:.1f} px off the diamond (the drawing's footprint is not {a} x {b} as drawn)")
     frame, lost = place(scaled, w, h, round(x0 * s + dx), round(y0 * s + dy))
     total = opaque_count(scaled)
+    fit.total = total
+    fit.cut.update({k: v for k, v in lost.items() if k != "above" and v})
     if lost["above"] > TOO_TALL * total:
         top = h - round(y0 * s + dy)  # how tall it stands over the frame's foot, at 1:1
         return frame, (f"too tall for its footprint: fitted by {how.split(' (')[0].removeprefix('by ')}, it stands {top} px over the frame's foot where "
@@ -428,7 +458,7 @@ def fit_building(image: Image.Image, item: dict, fixes: list[str]) -> tuple[Imag
     return frame, None
 
 
-def anchor_building(frame: Image.Image, item: dict, fixes: list[str]) -> Image.Image:
+def anchor_building(frame: Image.Image, item: dict, fixes: list[str], fit: Fit) -> Image.Image:
     """A drawing at the frame's size: its bottom corner within 1 px of the anchor, or moved onto it."""
     w, h = item["size"]
     a = item["footprint"][0]
@@ -442,7 +472,31 @@ def anchor_building(frame: Image.Image, item: dict, fixes: list[str]) -> Image.I
     moved, lost = place(frame, w, h, dx, dy)
     fixes.append(f"anchor: its bottom corner was at ({xb:g}, {yb}), moved by ({dx}, {dy}) onto ({16 * a}, {h})")
     report_lost(lost, fixes)
+    fit.cut.update({k: v for k, v in lost.items() if v})
     return moved
+
+
+def wrong_footprint(item: dict, fit: Fit) -> str | None:
+    """Why a building's drawing is held for a redraw on its own footprint (FOOTPRINT_OFF, FOOTPRINT_CUT),
+    with the footprint to draw; None when it is not."""
+    w, h = item["size"]
+    a, b = item["footprint"]
+    why = []
+    off = {k: v for k, v in fit.off.items() if v > FOOTPRINT_OFF}
+    if off:
+        drawn = f", as drawn about {fit.drawn[0]} x {fit.drawn[1]}" if fit.drawn and fit.drawn != (a, b) else ""
+        why.append(" and ".join(f"its {k} {v:.1f} px" for k, v in off.items()) + f" off the frame's diamond (more than {FOOTPRINT_OFF:g}{drawn})")
+    cut = sum(fit.cut.values())
+    if fit.total and cut > FOOTPRINT_CUT * fit.total:
+        where = ", ".join(f"{v} px {k}" for k, v in fit.cut.items() if v)
+        why.append(f"{cut} px of its {fit.total} ({cut / fit.total:.0%}, more than {FOOTPRINT_CUT:.0%}) cut where the footprint ends: {where}"
+                   + ("; its footprint's corners not found, fitted by its width" if not fit.corners else ""))
+    if not why:
+        return None
+    return (f"drawn on another footprint than its {a} x {b}: " + "; ".join(why) + f". Redraw it on a {a} x {b} footprint: at 1:1 the footprint's "
+            f"diamond is {w} px wide on the frame's foot, its bottom corner {16 * a} px from the left, its left corner {8 * a} px and its right "
+            f"corner {8 * b} px above the bottom ({4 * w} x {4 * h} at x4, the diamond as on its page), nothing drawn below its two lower edges "
+            "(no ground plate, no shadow)")
 
 
 def clip_below_footprint(frame: Image.Image, item: dict) -> int:
@@ -493,6 +547,10 @@ class TooTall(str):
     """bring()'s answer for a building drawn too tall for its frame: held for a redraw (IMPORT.md)."""
 
 
+class WrongFootprint(str):
+    """bring()'s answer for a building drawn on another footprint than its kind's: held for a redraw (IMPORT.md)."""
+
+
 def fit_thing(image: Image.Image, item: dict, fixes: list[str], current: Image.Image | None) -> Image.Image:
     """A delivery of another size that is not a building: the drawing alone (its canvas dropped, so
     a square or 2:3 canvas filled at will does not move it) scaled to fit where the frame wants it:
@@ -532,8 +590,9 @@ def fit_thing(image: Image.Image, item: dict, fixes: list[str], current: Image.I
 
 
 def bring(image: Image.Image, item: dict, current: Image.Image | None = None) -> tuple[Image.Image | None, list[str], str | None]:
-    """The delivery at its 1:1 frame, the fixes made; or a reason to refuse it (a `TooTall`: to hold
-    it for a redraw). `current`: the frame the zone atlas has now (a zone frame's), for a fit."""
+    """The delivery at its 1:1 frame, the fixes made; or a reason to refuse it (a `TooTall` or a
+    `WrongFootprint`: to hold it for a redraw). `current`: the frame the zone atlas has now (a zone
+    frame's), for a fit."""
     w, h = item["size"]
     fixes: list[str] = []
     image = image.convert("RGBA")
@@ -545,12 +604,14 @@ def bring(image: Image.Image, item: dict, current: Image.Image | None = None) ->
     if not opaque_box(image):
         return None, fixes, "nothing opaque (alpha under 50 % everywhere)" + (" once its background was removed" if cleared else "")
     k = exact_factor(image, w, h)
+    fit = Fit()
     if k:
         frame = scale(image, w, h)
+        fit.total = opaque_count(frame)
         if k != 4:
             fixes.append(f"drawn at x{k} ({image.width} x {image.height}), reduced to {w} x {h} (x4 asked)")
     elif item["group"] == "building":
-        frame, tall = fit_building(image, item, fixes)
+        frame, tall = fit_building(image, item, fixes, fit)
         if tall:
             return None, fixes, TooTall(tall)
     else:
@@ -560,10 +621,14 @@ def bring(image: Image.Image, item: dict, current: Image.Image | None = None) ->
         fixes.append(f"soft edges cut at 50 % alpha: {soft} px")
     if item["group"] == "building":
         if k:
-            frame = anchor_building(frame, item, fixes)
+            frame = anchor_building(frame, item, fixes, fit)
         n = clip_below_footprint(frame, item)
         if n:
             fixes.append(f"clipped {n} px below the footprint's lower edges (the stage's ground)")
+            fit.cut["under the footprint's lower edges"] = n
+        wrong = wrong_footprint(item, fit)
+        if wrong:
+            return None, fixes, WrongFootprint(wrong)
     elif ground_tile(item) and k:
         box = opaque_box(frame)
         if box and box[2] - box[0] >= w - 2 and box[3] - box[1] >= 14:
@@ -809,6 +874,7 @@ class Run:
     notes: list[str] = field(default_factory=list)
     missing: dict[str, list[str]] = field(default_factory=dict)
     too_tall: list[tuple[str, str, str]] = field(default_factory=list)
+    wrong_footprint: list[tuple[str, str, str]] = field(default_factory=list)
     palette: dict[str, str] = field(default_factory=dict)
     new_floors: list[str] = field(default_factory=list)
     floors: str = ""
@@ -869,6 +935,9 @@ def import_delivery(delivery: Path, root: Path, catalogue_path: Path, report: Pa
                 fixes.insert(0, converted)
             if isinstance(why, TooTall):
                 run.too_tall.append((source, key, str(why)))
+                continue
+            if isinstance(why, WrongFootprint):
+                run.wrong_footprint.append((source, key, str(why)))
                 continue
             if why:
                 run.refused.append((source, why))
@@ -1122,8 +1191,10 @@ def write_report(run: Run, delivery: Path, root: Path, report: Path, dry_run: bo
     into = "nothing (a dry run)" if dry_run else "the repository" if root.resolve() == ROOT else f"`{root}` (a copy)"
     out.append(f"Delivery `{shown(delivery, root)}`; written into {into}. "
                "Made by `scripts/art/import_brief.py` (docs/art-brief/level3/README.md: what it forgives, what it refuses).")
-    out += ["", "| imported as is | imported with fixes | redraw: too tall | refused | waiting | ignored | still missing |", "|---|---|---|---|---|---|---|",
-            f"| {len(as_is)} | {len(fixed)} | {len(run.too_tall)} | {len(run.refused)} | {len(run.waiting)} | {len(run.ignored)} | {missing} of {total} |", ""]
+    out += ["", "| imported as is | imported with fixes | redraw: too tall | redraw: wrong footprint | refused | waiting | ignored | still missing |",
+            "|---|---|---|---|---|---|---|---|",
+            f"| {len(as_is)} | {len(fixed)} | {len(run.too_tall)} | {len(run.wrong_footprint)} | {len(run.refused)} | {len(run.waiting)} | {len(run.ignored)} "
+            f"| {missing} of {total} |", ""]
     for note in run.notes:
         out.append(f"- note: {note}")
     if run.notes:
@@ -1140,6 +1211,12 @@ def write_report(run: Run, delivery: Path, root: Path, report: Path, dry_run: bo
     if run.too_tall:
         out += ["| file | key | why, and the proportion to aim for |", "|---|---|---|"]
         out += [f"| `{name}` | `{key}` | {why} |" for name, key, why in run.too_tall]
+    else:
+        out.append("(none)")
+    out += ["", "## Redraw: wrong footprint (held, not imported)", ""]
+    if run.wrong_footprint:
+        out += ["| file | key | why, and the footprint to draw |", "|---|---|---|"]
+        out += [f"| `{name}` | `{key}` | {why} |" for name, key, why in run.wrong_footprint]
     else:
         out.append("(none)")
     out += ["", "## Refused", ""]
@@ -1267,6 +1344,20 @@ def self_test(work: Path) -> int:
     lanky = made_up_building(item["vh2x4b"], 1)
     stretched = lanky.resize((lanky.width * 6, lanky.height * 12), Image.Resampling.NEAREST)
     save(stretched, "vh2x4b.png")
+    # Footprints. A drawing slightly off its diamond, as an image model draws one: its bottom corner
+    # 2 px right at 1:1 (the left face 66 px wide, the right one 30), soft, on a 1024 canvas: in, with
+    # a warning. A 4 x 2 house delivered for a 2 x 3 kind: held for a redraw on its footprint.
+    near = made_up_building(item["vh4x2c"], 1)
+    lean = Image.new("RGBA", near.size)
+    lean.paste(near.crop((0, 0, 64, near.height)).resize((66, near.height), Image.Resampling.NEAREST), (0, 0))
+    lean.paste(near.crop((64, 0, near.width, near.height)).resize((near.width - 66, near.height), Image.Resampling.NEAREST), (66, 0))
+    lean = lean.resize((lean.width * 8, lean.height * 8), Image.Resampling.NEAREST).filter(ImageFilter.GaussianBlur(2))
+    canvas = Image.new("RGBA", (1024, 1024))
+    canvas.paste(lean, (90, 140))
+    save(canvas, "vh4x2c.png")
+    canvas = Image.new("RGBA", (1024, 1024))
+    canvas.paste(made_up_building(item["vh4x2c"], 8), (120, 160))
+    save(canvas, "vh2x3b.png")
     # A shifted anchor: drawn 3 px right and 2 px up at 1:1.
     shifted = made_up_building(item["vl3x3a"], 4)
     moved = Image.new("RGBA", shifted.size)
@@ -1317,7 +1408,7 @@ def self_test(work: Path) -> int:
     check(set(imported) == {"vl2x2a", "sanZaccaria", "floorArt_brick_0_0", "floorArt_pitch_1_9", "fountain_0", "terrainEdge_quay_9", "terrainBackdrop",
                             "exit_gangplank_NW_back", "exit_gangplank_NW_front", "kitSurcoat", "kitLance", "bandNote_0", "bandNote_1", "vl3x3a", "vh2x4a",
                             "bookPulley_0", "bookPulley_1", "bookPulley_2", "bookPulley_3", "vh4x2a", "crate_0", "tent_0",
-                            "terrainEdge_shore_3", "floorArt_pitch_0_0", "vine_0", "tree_0"},
+                            "terrainEdge_shore_3", "floorArt_pitch_0_0", "vine_0", "tree_0", "vh4x2c"},
           "imports every good delivery: " + ", ".join(sorted(imported)))
     # No transparency.
     white = imported["vh4x2a"]
@@ -1344,6 +1435,13 @@ def self_test(work: Path) -> int:
     tall = {key: why for _, key, why in run.too_tall}
     check(set(tall) == {"vh2x4b"} and "Redraw it at most 96 px tall over its 96 px width" in tall["vh2x4b"] and "vh2x4b" not in imported
           and "## Redraw: too tall" in text and "vh2x4b.png" in text, "holds a building drawn too tall, with the proportion to aim for: " + tall.get("vh2x4b", "-"))
+    lean_fixes = "; ".join(imported["vh4x2c"].fixes)
+    check("footprint's corners" in lean_fixes and re.search(r"off the diamond", lean_fixes) is not None and not any("vh4x2c" == k for _, k, _ in run.wrong_footprint),
+          "takes a drawing a little off its diamond (2 px at 1:1), with a warning: " + lean_fixes)
+    wrong = {key: why for _, key, why in run.wrong_footprint}
+    check(set(wrong) == {"vh2x3b"} and "Redraw it on a 2 x 3 footprint" in wrong["vh2x3b"] and "vh2x3b" not in imported
+          and "## Redraw: wrong footprint" in text,
+          "holds a building drawn on another footprint, with the footprint to draw: " + wrong.get("vh2x3b", "-"))
     check("## Palette" in text and "`vh2x4a`:" in text and "near the brief's palette" in run.palette["vh2x4a"], "reports each frame's palette: " + run.palette["vh2x4a"])
     check(run.new_floors == ["floorArt_pitch_0_0", "floorArt_pitch_1_9"] and run.floors.startswith("floor designs unchanged") and "drawn as sand" in run.floors,
           "makes the floor designs again after new floor frames (the pitches still sand): " + run.floors)
@@ -1373,7 +1471,7 @@ def self_test(work: Path) -> int:
 
     manifests = [json.loads((root / "public" / b / "manifest.json").read_text(encoding="utf-8")) for b in BANKS]
     zones = [m["zones"]["ch03_venice"] for m in manifests]
-    check(zones[0]["buildings"] == zones[1]["buildings"] and sorted(zones[0]["buildings"]["frames"]) == ["sanZaccaria", "vh2x4a", "vh4x2a", "vl2x2a", "vl3x3a"],
+    check(zones[0]["buildings"] == zones[1]["buildings"] and sorted(zones[0]["buildings"]["frames"]) == ["sanZaccaria", "vh2x4a", "vh4x2a", "vh4x2c", "vl2x2a", "vl3x3a"],
           "both banks list the same buildings")
     for name, f in zones[0]["buildings"]["frames"].items():
         a, b = item[name]["footprint"]

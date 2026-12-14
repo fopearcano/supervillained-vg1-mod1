@@ -287,16 +287,39 @@ export function reachable(grid: Grid, i: number, j: number): Uint8Array {
 }
 
 /**
+ * The stages a script writes from a plan on the real place (rows, buildings, places, both banks'
+ * floor designs), never by hand or in Tiled: the next run of the script would undo an edit made
+ * here. An edit of their rows is refused, naming where to change them instead.
+ */
+export const GENERATED_STAGES: Readonly<Record<string, string>> = {
+  city: 'scripts/city/ (plan.py, write.py, floor.mjs; docs/CITY.md)',
+  venice: 'scripts/venice/ (plan.py, write.py; docs/VENICE.md)',
+  stMarks: 'scripts/venice/ (plan.py, write.py; docs/VENICE.md)',
+  lido: 'scripts/venice/ (plan.py, write.py; docs/VENICE.md)',
+};
+
+/**
  * Checks an edited map against the one it replaces: one start; the exit where the old map had one;
  * every marker the old map had (the scripts read them); no new duplicates; every marker the start
  * could reach before still reachable; a change of size (fixed positions in the scripts and the
  * errands' areas are in tiles); and, for a map with buildings bigger than a tile (`buildings`: the
  * big Constantinople, Venice, the Lido, Saint Mark's), every building still on its own footprint of
  * '%' (a ship's of '~'): the buildings are not in the Tiled package, so a footprint edited there
- * would leave a building on the street or a wall nothing draws.
+ * would leave a building on the street or a wall nothing draws; and a stage a script writes
+ * (`generatedBy`, GENERATED_STAGES) not edited at all.
  */
-export function checkGrid(next: Grid, old: Grid | undefined, opts: { requireExit?: boolean; buildings?: readonly BuildingPlacement[] } = {}): Issue[] {
+export function checkGrid(
+  next: Grid,
+  old: Grid | undefined,
+  opts: { requireExit?: boolean; buildings?: readonly BuildingPlacement[]; generatedBy?: string } = {},
+): Issue[] {
   const issues: Issue[] = [];
+  if (opts.generatedBy) {
+    issues.push({
+      level: 'error',
+      message: `this stage's rows are written by ${opts.generatedBy} from its plan, not edited in Tiled (the script's next run would undo the edit): change the plan there`,
+    });
+  }
   if (opts.buildings?.length) {
     for (const problem of buildingProblems(gridToRows(next).rows, opts.buildings)) {
       issues.push({

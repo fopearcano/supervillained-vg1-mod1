@@ -7,7 +7,7 @@ import { LEVEL_1 } from '../src/content/levels/level1';
 import { buildExport, writePackage, MANIFEST_FILE, type ExportManifest } from '../scripts/tiled/export';
 import { sheetColumns } from '../scripts/tiled/art';
 import { fixFloorEdges, main, planImport, resizeShift, spliceFloorDesigns } from '../scripts/tiled/import';
-import { checkGrid, gridToRows, groundByName, propByKind, rowsToGrid, sameGrid } from '../scripts/tiled/maps';
+import { GENERATED_STAGES, checkGrid, gridToRows, groundByName, propByKind, rowsToGrid, sameGrid } from '../scripts/tiled/maps';
 import { decodePng, encodePng } from '../scripts/tiled/png';
 import { findRows, literalRows, mapUsage } from '../scripts/tiled/source';
 import { extractZip, readZip } from '../scripts/tiled/zip';
@@ -374,6 +374,26 @@ describe('tiled helpers', () => {
     expect(r.ok).toBe(false);
     expect(r.writes.size).toBe(0);
     expect(r.report).toMatch(new RegExp(`building #\\d+ vTransportI at \\(${ship.i}, ${ship.j}\\): tile \\(${ship.i}, ${ship.j}\\) is ':', not '~'`));
+  });
+
+  it('refuses an edit of the rows of a stage a script writes (the city, Venice, Saint Mark\'s, the Lido)', () => {
+    expect(Object.keys(GENERATED_STAGES).sort()).toEqual(['city', 'lido', 'stMarks', 'venice']);
+    for (const key of Object.keys(GENERATED_STAGES)) expect(STORY_MAPS[key as keyof typeof STORY_MAPS], key).toBeDefined();
+    // A prop set on an open tile of the Lido: harmless anywhere else, refused here, nothing written.
+    const dir = pkg();
+    const f = file('lido');
+    const m = readTmj(dir, f);
+    const grid = rowsToGrid(STORY_MAPS.lido.rows, STORY_MAPS.lido.base);
+    const at = grid.cells.findIndex((c, k) => k > m.width * 2 && !c.prop && !c.marker && c.ground === groundByName('sand'));
+    layer(m, 'props').data[at] = gid(dir, f, m, (p) => p.prop === 'palm');
+    writeTmj(dir, f, m);
+    const r = planImport(ROOT, dir);
+    expect(r.ok).toBe(false);
+    expect(r.writes.size).toBe(0);
+    expect(r.report).toMatch(/this stage's rows are written by scripts\/venice\/ \(plan\.py, write\.py; docs\/VENICE\.md\) from its plan/);
+    // The same edit on a stage made by hand goes in (the desert's, in the test above).
+    const issues = checkGrid(grid, grid, { buildings: STORY_MAPS.lido.buildings });
+    expect(issues.filter((x) => x.level === 'error')).toEqual([]);
   });
 
   it('finds the shift of a resize', () => {
