@@ -6,6 +6,7 @@ import { CHAPTERS } from '../src/content/campaign/chapters';
 import { errandPickups, type ErrandDef } from '../src/content/campaign/chapters/errand';
 import type { StoryScene } from '../src/story/engine/storyScene';
 import { STORY_MAPS, type MapKey } from '../src/content/maps/storyMaps';
+import { LIDO_PLACES } from '../src/content/maps/venicePlan';
 import { cleanBelly, newBelly } from '../src/systems/campaign/belly';
 import { KIT_IDS, KIT_PIECES, cleanKit, findPiece, hasPiece, isKitId, kitComplete, mergeKit, newKit } from '../src/systems/campaign/kit';
 import { newCampaign } from '../src/systems/campaign/rules';
@@ -44,11 +45,11 @@ function errandsByScene(): Map<string, ErrandDef[]> {
 }
 
 /** A scene with only what errandPickups reads (as in tests/errand.test.ts), standing at the stage's start. */
-function sceneOn(key: MapKey): StoryScene {
+function sceneOn(key: MapKey, at?: { x: number; y: number }): StoryScene {
   const def = STORY_MAPS[key];
   const level = parseAsciiMap(def.rows, { base: def.base, requireExit: false });
   const map = new GameMap(level);
-  const start = { gx: level.start.i + 0.5, gy: level.start.j + 0.5 };
+  const start = at ? { gx: at.x, gy: at.y } : { gx: level.start.i + 0.5, gy: level.start.j + 0.5 };
   const marker = (m: string | { x: number; y: number }) => {
     if (typeof m !== 'string') return m;
     if (m === 'S') return { x: start.gx, y: start.gy };
@@ -76,24 +77,38 @@ function storyMap(key: MapKey): GameMap {
 }
 
 /**
- * The stage each piece's errand runs on (the scene's `ctx.setStage` before its errand: kept by
- * hand, since a script sets its stage only when played; the errand's things are placed on it below,
- * so an errand moved to another stage fails on its markers or its ground).
+ * The stage each piece's errand runs on and where he stands as it starts (the scene's
+ * `ctx.setStage` before its errand, `at` when it is not the stage's start: kept by hand, since a
+ * script sets its stage only when played; the errand's things are placed on it below, so an errand
+ * moved to another stage fails on its markers or its ground).
  */
-const ERRAND_STAGE: Record<string, MapKey> = {
-  '2.2': 'tourney',
-  '2.3': 'farms',
-  '3.2': 'lidoCamp',
-  '3.4': 'lidoLanding',
-  '4.1': 'sailingQuays',
-  '4.3': 'deckToDeck',
-  '5.2': 'zarawalls',
-  '5.3': 'zarastreets',
-  '6.1': 'wintercamp',
-  '6.3': 'corfu',
-  '7.9': 'burnedQuarter',
-  '8.1': 'dreamScraps',
+const ERRAND_STAGE: Record<string, { stage: MapKey; at?: { x: number; y: number } }> = {
+  '2.2': { stage: 'tourney' },
+  '2.3': { stage: 'farms' },
+  '3.2': { stage: 'lido', at: LIDO_PLACES.NICOLO },
+  '3.4': { stage: 'lido', at: LIDO_PLACES.MARKET },
+  '4.1': { stage: 'sailingQuays' },
+  '4.3': { stage: 'deckToDeck' },
+  '5.2': { stage: 'zarawalls' },
+  '5.3': { stage: 'zarastreets' },
+  '6.1': { stage: 'wintercamp' },
+  '6.3': { stage: 'corfu' },
+  '7.9': { stage: 'burnedQuarter' },
+  '8.1': { stage: 'dreamScraps' },
 };
+
+/** Where Forage.hideKit hides a piece: from where he stands, clear of him and of the errand's things. */
+function hideoutOf(piece: (typeof KIT_PIECES)[number], k: number, def: ErrandDef) {
+  const { stage, at: start } = ERRAND_STAGE[piece.scene]!;
+  const ctx = sceneOn(stage, start);
+  const map = ctx.world!.map;
+  const from = { i: Math.floor(ctx.player.gx), j: Math.floor(ctx.player.gy) };
+  const here = { x: ctx.player.gx, y: ctx.player.gy };
+  const things = errandPickups(ctx, def).map((q) => ctx.marker(q.at));
+  const avoid = [here, ...things];
+  const seed = forageSeed(piece.scene, stage) ^ (k + 1);
+  return { map, from, things, avoid, seed, at: kitHideout(map, from, avoid, seed) };
+}
 
 describe("the knight's kit", () => {
   it('has twelve pieces with stable ids, one per dream errand, in the order the story meets them', () => {
@@ -245,18 +260,10 @@ describe('foraging on the story stages (pure)', () => {
   it("hides each kit piece on its errand stage, far off, clear of where he starts and of the errand's things", () => {
     const errands = errandsByScene();
     KIT_PIECES.forEach((piece, k) => {
-      const key = ERRAND_STAGE[piece.scene]!;
-      const ctx = sceneOn(key);
-      const map = ctx.world!.map;
-      const from = map.startTile;
-      const here = { x: from.i + 0.5, y: from.j + 0.5 };
       // What Forage.hideKit avoids: where he stands, and the errand's things laid by its seed.
       const def = errands.get(piece.scene)!.find((d) => d.kit === piece.id)!;
-      const things = errandPickups(ctx, def).map((q) => ctx.marker(q.at));
+      const { map, from, things, avoid, seed, at } = hideoutOf(piece, k, def);
       expect(things.length, piece.id).toBeGreaterThan(0);
-      const avoid = [here, ...things];
-      const seed = forageSeed(piece.scene, key) ^ (k + 1);
-      const at = kitHideout(map, from, avoid, seed);
       expect(at, piece.id).not.toBeNull();
       expect(kitHideout(map, from, avoid, seed)).toEqual(at);
       for (const q of avoid) expect(Math.hypot(at!.x - q.x, at!.y - q.y), piece.id).toBeGreaterThanOrEqual(STORY.KIT.CLEAR);
@@ -277,6 +284,16 @@ describe('foraging on the story stages (pure)', () => {
       }
       expect(farther / all, piece.id).toBeLessThanOrEqual(STORY.KIT.FAR_SHARE);
     });
+  });
+
+  it("hides level 3's two pieces far apart on the one island (3.2 from San Nicolo, 3.4 from the market)", () => {
+    const errands = errandsByScene();
+    const [surcoat, lance] = (['surcoat', 'lance'] as const).map((id) => {
+      const k = KIT_PIECES.findIndex((p) => p.id === id);
+      const piece = KIT_PIECES[k]!;
+      return hideoutOf(piece, k, errands.get(piece.scene)!.find((d) => d.kit === id)!).at!;
+    });
+    expect(Math.hypot(surcoat!.x - lance!.x, surcoat!.y - lance!.y)).toBeGreaterThanOrEqual(20);
   });
 
   it('a hideout prefers cover: a wall or a thing beside it', () => {

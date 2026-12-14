@@ -41,7 +41,7 @@ describe('shipped map topology', () => {
   });
 
   it('uses multiple playable materials in maps whose mechanics cross distinct terrain', () => {
-    const layeredMaps = ['lawn', 'darkwood', 'venice', 'island', 'road', 'city', 'shattered', 'neighborhood'] as const;
+    const layeredMaps = ['lawn', 'darkwood', 'venice', 'lido', 'island', 'road', 'city', 'shattered', 'neighborhood'] as const;
     for (const key of layeredMaps) {
       const def = STORY_MAPS[key];
       const level = parseAsciiMap(def.rows, { base: def.base, requireExit: false });

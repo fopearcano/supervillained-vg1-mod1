@@ -1,0 +1,289 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { STORY_MAPS } from '../src/content/maps/storyMaps';
+import {
+  LEVEL3_LINES,
+  LEVEL3_SAYS,
+  LEVEL3_SPOTS,
+  LIDO_PLACES,
+  ST_MARKS_PLACES,
+  VENICE_PLACES,
+  type PlaceRef,
+} from '../src/content/maps/venicePlan';
+import { SPRITES, type SpriteKey } from '../src/core/assets/manifest';
+import { HUMAN_CAST } from '../src/core/assets/nativeCast';
+import { gridToScreen } from '../src/core/math/projection';
+import { World } from '../src/core/stage/world';
+import { CAST_BOX, CAST_RADIUS } from '../src/entities/actor';
+import { parseAsciiMap, type LevelData } from '../src/systems/world/level';
+import { GameMap } from '../src/systems/world/map';
+import { Ground, PROP_SPRITE } from '../src/systems/world/tiles';
+import {
+  BUILDINGS,
+  VENICE_ZONE,
+  blockFrame,
+  buildingPieces,
+  buildingProblems,
+  footprintTiles,
+  type BuildingKind,
+  type BuildingPlacement,
+} from '../src/systems/world/buildings';
+
+/**
+ * Level 3's stages (docs/VENICE.md, written by scripts/venice/): their buildings, the places the
+ * scenes of content/campaign/chapters/ch3.ts use, the lines scripted characters walk and who
+ * speaks where (content/maps/venicePlan.ts).
+ */
+const STAGES = ['venice', 'stMarks', 'lido'] as const;
+type Stage = (typeof STAGES)[number];
+const PLACES: Record<Stage, Record<string, unknown>> = { venice: VENICE_PLACES, stMarks: ST_MARKS_PLACES, lido: LIDO_PLACES };
+
+const banks = ['environment-ink', 'environment-ink-vibrant'].map((bank) => ({
+  bank,
+  manifest: JSON.parse(readFileSync(`public/${bank}/manifest.json`, 'utf8')) as {
+    zones: Record<string, { frames: Record<string, unknown>; buildings?: { frames: Record<string, { w: number; h: number }> } }>;
+    floorDesigns: Record<string, { width: number; height: number; environment: string; tiles: Record<string, string> }>;
+  },
+}));
+/** A building's drawing as the game draws it: the vibrant bank's, once delivered, else its labelled block. */
+const delivered = banks[1]!.manifest.zones[VENICE_ZONE]!.buildings?.frames ?? {};
+const drawing = (kind: BuildingKind) => delivered[kind] ?? blockFrame(BUILDINGS[kind]);
+
+interface Built {
+  level: LevelData;
+  map: GameMap;
+  buildings: readonly BuildingPlacement[];
+  reach: Int32Array;
+  hidesSpot: (x: number, y: number, box: { x: number; y: number; w: number; h: number }) => boolean;
+}
+
+/** A stage as World builds it, without a renderer: its map, and its tall things for World.hidesSpot. */
+function build(key: Stage): Built {
+  const def = STORY_MAPS[key];
+  const level = parseAsciiMap(def.rows, { base: def.base, requireExit: false });
+  const map = new GameMap(level);
+  const buildings = def.buildings ?? [];
+  const things: Array<{ gx: number; gy: number; depthBias: number; id: number; fadeable: boolean; alive: boolean; screenRect(): { x: number; y: number; w: number; h: number } }> = [];
+  const add = (key: SpriteKey, gx: number, gy: number) => {
+    const s = SPRITES[key];
+    const at = gridToScreen(gx, gy);
+    things.push({ gx, gy, depthBias: 0, id: things.length, fadeable: true, alive: true, screenRect: () => ({ x: at.x - s.anchorX, y: at.y - s.anchorY, w: s.w, h: s.h }) });
+  };
+  for (const p of map.props) if (p.info.tall) add(PROP_SPRITE[p.kind].key as SpriteKey, p.x, p.y);
+  const footprints = new Set(buildings.flatMap((b) => footprintTiles(b).map((t) => `${t.i},${t.j}`)));
+  for (const b of buildings) {
+    const { w, h } = drawing(b.kind);
+    for (const piece of buildingPieces(b.i, b.j, BUILDINGS[b.kind], w, h)) {
+      const at = gridToScreen(piece.gx, piece.gy);
+      const rect = { x: at.x - piece.anchorX, y: at.y - piece.anchorY, w: piece.x1 - piece.x0, h };
+      things.push({ gx: piece.gx, gy: piece.gy, depthBias: 0, id: things.length, fadeable: true, alive: true, screenRect: () => rect });
+    }
+  }
+  for (let j = 0; j < map.height; j++)
+    for (let i = 0; i < map.width; i++) {
+      if (map.groundAt(i, j) !== Ground.Wall || footprints.has(`${i},${j}`)) continue;
+      if (nearWalkable(map, i, j)) add('wallBlock', i + 0.5, j + 0.5);
+    }
+  const world = { map, entities: things, player: null } as unknown as World;
+  return {
+    level,
+    map,
+    buildings,
+    reach: map.bfs(level.start.i, level.start.j),
+    hidesSpot: (x, y, box) => World.prototype.hidesSpot.call(world, x, y, box),
+  };
+}
+
+/** World.spawnWallBlocks: a wall tile within two of walkable ground is drawn as a block. */
+function nearWalkable(map: GameMap, i: number, j: number): boolean {
+  for (let b = -2; b <= 2; b++) for (let a = -2; a <= 2; a++) if (map.isWalkable(i + a, j + b)) return true;
+  return false;
+}
+
+const built = Object.fromEntries(STAGES.map((k) => [k, build(k)])) as Record<Stage, Built>;
+
+/** A marker ('S' the start), a named place (NAME, or NAMEk of an array), or a point. */
+function at(stage: Stage, ref: PlaceRef): { x: number; y: number } {
+  if (typeof ref !== 'string') return ref;
+  const { level } = built[stage];
+  if (ref === 'S') return { x: level.start.i + 0.5, y: level.start.j + 0.5 };
+  const m = level.markers[ref];
+  if (m) return { x: m.i + 0.5, y: m.j + 0.5 };
+  const places = PLACES[stage];
+  if (ref in places) return places[ref] as { x: number; y: number };
+  const k = /^([A-Z_]+?)(\d+)$/.exec(ref);
+  const list = k ? (places[k[1]!] as Array<{ x: number; y: number }> | undefined) : undefined;
+  if (!list?.[Number(k![2])]) throw new Error(`${stage}: no place ${ref}`);
+  return list[Number(k![2])]!;
+}
+
+/** Every named place of a stage, arrays spread (NAME0, NAME1...). */
+function placesOf(stage: Stage): Array<[string, { x: number; y: number }]> {
+  return Object.entries(PLACES[stage]).flatMap(([name, v]) =>
+    Array.isArray(v) ? v.map((p, k) => [`${name}${k}`, p] as [string, { x: number; y: number }]) : [[name, v as { x: number; y: number }]],
+  );
+}
+
+const MAN = [HUMAN_CAST.venetian!.body!.box, HUMAN_CAST.knight!.body!.box];
+const MAN_RADIUS = HUMAN_CAST.venetian!.body!.radius;
+
+describe("level 3's stages: their buildings (systems/world/buildings.ts)", () => {
+  it('stands every building on its own footprint, in the zone the stages are drawn with: houses on walls, ships and boats on open water', () => {
+    for (const k of STAGES) expect(buildingProblems(STORY_MAPS[k].rows, built[k].buildings, VENICE_ZONE), k).toEqual([]);
+    for (const k of STAGES) for (const b of built[k].buildings) expect(BUILDINGS[b.kind].zone, `${k} ${b.kind}`).toBe(VENICE_ZONE);
+    expect(built.venice.buildings.filter((b) => BUILDINGS[b.kind].water).length).toBeGreaterThanOrEqual(10);
+  });
+
+  it("leaves no bare masonry: every '%' is under a building, or drawn as a wall block beside walkable ground", () => {
+    for (const k of STAGES) {
+      const { map, buildings } = built[k];
+      const under = new Set(buildings.flatMap((b) => footprintTiles(b).map((t) => `${t.i},${t.j}`)));
+      const bare: string[] = [];
+      for (let j = 0; j < map.height; j++)
+        for (let i = 0; i < map.width; i++)
+          if (map.groundAt(i, j) === Ground.Wall && !under.has(`${i},${j}`) && !nearWalkable(map, i, j)) bare.push(`(${i}, ${j})`);
+      expect(bare, k).toEqual([]);
+    }
+  });
+
+  it('keeps every kind of the zone small enough to draw and tall enough to read (a + b <= 12, height >= 12)', () => {
+    const kinds = Object.entries(BUILDINGS).filter(([, d]) => d.zone === VENICE_ZONE);
+    expect(kinds.length).toBeGreaterThan(40);
+    for (const [kind, d] of kinds) {
+      expect(d.a + d.b, kind).toBeLessThanOrEqual(12);
+      expect(d.height, kind).toBeGreaterThanOrEqual(12);
+    }
+  });
+
+  it('gives each stage one floor design, the same in both banks, naming only frames the zone has', () => {
+    for (const k of STAGES) {
+      const designs = banks.map(({ bank, manifest }) => {
+        const d = manifest.floorDesigns[`3:${k}`];
+        expect(d, `${bank} 3:${k}`).toBeDefined();
+        expect(d!.environment).toBe(VENICE_ZONE);
+        expect([d!.width, d!.height]).toEqual([built[k].map.width, built[k].map.height]);
+        const frames = manifest.zones[VENICE_ZONE]!.frames;
+        for (const f of new Set(Object.values(d!.tiles))) expect(frames[f], `${bank} 3:${k} ${f}`).toBeDefined();
+        return d;
+      });
+      expect(designs[0]).toEqual(designs[1]);
+    }
+    for (const { manifest } of banks) for (const gone of ['3:lidoCamp', '3:lidoLanding']) expect(manifest.floorDesigns[gone]).toBeUndefined();
+  });
+});
+
+describe("level 3's stages: the places its scenes use (content/campaign/chapters/ch3.ts)", () => {
+  it('has every marker and named place on walkable ground the start reaches', () => {
+    for (const k of STAGES) {
+      const { level, map, reach } = built[k];
+      const all: Array<[string, { x: number; y: number }]> = [
+        ['S', at(k, 'S')],
+        ...Object.keys(level.markers).map((m) => [m, at(k, m)] as [string, { x: number; y: number }]),
+        ...placesOf(k),
+      ];
+      for (const [name, p] of all) {
+        const i = Math.floor(p.x);
+        const j = Math.floor(p.y);
+        expect(map.isWalkable(i, j), `${k} ${name}`).toBe(true);
+        expect(reach[map.index(i, j)], `${k} ${name}`).toBeGreaterThanOrEqual(0);
+      }
+    }
+  });
+
+  it('lists every named place among the spots it checks', () => {
+    for (const k of STAGES) {
+      const names = new Set(LEVEL3_SPOTS[k].map((s) => s.name));
+      for (const [name] of placesOf(k)) expect(names.has(name) || /^LEAD\d+$/.test(name), `${k} ${name}`).toBe(true);
+    }
+  });
+
+  it('stands everyone where his body has room, and no building, wall or tall thing drawn in front of him covers him', () => {
+    const wrong: string[] = [];
+    for (const k of STAGES) {
+      const { map, hidesSpot } = built[k];
+      for (const s of LEVEL3_SPOTS[k]) {
+        const p = at(k, s.name);
+        if (map.circleBlocked(p.x, p.y, s.clear - 0.05)) wrong.push(`${k} ${s.name} (${s.who}): less than ${s.clear} tiles of room`);
+        const boxes = s.who === 'man' ? MAN : s.who === 'dog' ? [CAST_BOX] : [];
+        for (const box of boxes) if (hidesSpot(p.x, p.y, box)) wrong.push(`${k} ${s.name} (${s.who}): hidden`);
+      }
+    }
+    expect(wrong).toEqual([]);
+  });
+
+  it('walks every scripted straight line on open ground (a man at 0.45, a dog at 0.25)', () => {
+    for (const k of STAGES)
+      for (const line of LEVEL3_LINES[k]) {
+        const r = line.who === 'man' ? MAN_RADIUS : CAST_RADIUS;
+        const pts = line.points.map((p) => at(k, p));
+        for (let n = 1; n < pts.length; n++) {
+          const [a, b] = [pts[n - 1]!, pts[n]!];
+          expect(built[k].map.lineClear(a.x, a.y, b.x, b.y, r), `${k} ${line.name}: ${line.points[n - 1]} -> ${line.points[n]}`).toBe(true);
+        }
+      }
+  });
+});
+
+describe('level 3: who speaks where (the tableau rule)', () => {
+  // Zampano is in the middle of the view: a speaker within 5 tiles across (gx - gy, 80 px) and
+  // 192 px up or down of him is on the narrowest screen with him.
+  it('keeps every speaker on the screen with Zampano where the script has him', () => {
+    for (const k of STAGES)
+      for (const s of LEVEL3_SAYS[k]) {
+        const a = at(k, s.at);
+        const p = at(k, s.player);
+        const dh = a.x - a.y - (p.x - p.y);
+        const dsy = (a.x + a.y - (p.x + p.y)) * 8;
+        expect(Math.abs(dh), `${s.scene} ${s.speaker}: ${s.text}`).toBeLessThanOrEqual(5);
+        expect(Math.abs(dsy), `${s.scene} ${s.speaker}: ${s.text}`).toBeLessThanOrEqual(192);
+      }
+  });
+
+  // A man (120 px, three times a dog's height) fades for Zampano only, like a house: one stood in
+  // front of a dog who speaks would hide him while he talks. Every man who stands on the stage in
+  // the scene (Level3Spot.scenes; not a point he only passes) counts, as a venetian and as a knight.
+  it('stands no man in front of a dog who speaks in his scene, covering him', () => {
+    const wrong: string[] = [];
+    let checked = 0;
+    for (const k of STAGES) {
+      const dogs = new Set(LEVEL3_SPOTS[k].filter((s) => s.who === 'dog').map((s) => s.name));
+      for (const man of LEVEL3_SPOTS[k].filter((s) => s.who === 'man' && s.scenes?.length)) {
+        const p = at(k, man.name);
+        const s0 = gridToScreen(p.x, p.y);
+        for (const box of MAN) {
+          const entity = { gx: p.x, gy: p.y, depthBias: 0, id: 0, fadeable: true, alive: true, screenRect: () => ({ x: s0.x + box.x, y: s0.y + box.y, w: box.w, h: box.h }) };
+          const world = { entities: [entity], player: null } as unknown as World;
+          for (const say of LEVEL3_SAYS[k]) {
+            if (!man.scenes!.includes(say.scene) || typeof say.at !== 'string' || !dogs.has(say.at)) continue;
+            const d = at(k, say.at);
+            checked++;
+            if (World.prototype.hidesSpot.call(world, d.x, d.y, CAST_BOX)) wrong.push(`${say.scene} ${say.speaker} at ${say.at}: hidden by the man at ${man.name}`);
+          }
+        }
+      }
+    }
+    expect([...new Set(wrong)]).toEqual([]);
+    expect(checked).toBeGreaterThan(20);
+  });
+
+  it("lists every line said in 3.1-3.4 by somebody on the stage, and only those", () => {
+    const src = readFileSync('src/content/campaign/chapters/ch3.ts', 'utf8');
+    const scenes = src.split(/\bid: '(3\.\d)'/);
+    // Pierre follows him at 1.6 from the end of his walk in 3.1 (the call after it): said beside him.
+    const beside = new Set(['3.1 sbrimbrulon NOW TURN AROUND']);
+    const said: string[] = [];
+    for (let n = 1; n < scenes.length; n += 2) {
+      for (const m of scenes[n + 1]!.matchAll(/(?<![.\w])say\('(\w+)',\s*(['"])(.*?)\2/g)) {
+        if (m[1] === 'zampano' || m[1] === 'voice') continue;
+        said.push(`${scenes[n]} ${m[1]} ${m[3]}`);
+      }
+    }
+    const listed = STAGES.flatMap((k) => LEVEL3_SAYS[k])
+      .filter((s) => s.text && !/^(crowd|cantor|council)/.test(s.speaker))
+      .map((s) => `${s.scene} ${s.speaker} ${s.text.split('...')[0]!.trim()}`);
+    const unlisted = said.filter((l) => ![...listed, ...beside].some((p) => l.startsWith(p)));
+    expect(unlisted).toEqual([]);
+    for (const p of listed) expect(said.filter((l) => l.startsWith(p)).length, p).toBeGreaterThanOrEqual(1);
+    expect(said.length).toBe(listed.length + beside.size);
+  });
+});

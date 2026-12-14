@@ -28,6 +28,7 @@ const captures = [
   ['2.3', 'road', 'ch02-road'],
   ['3.1', 'venice', 'ch03-venice'],
   ['3.2', 'lido', 'ch03-lido'],
+  ['3.3', 'stMarks', 'ch03-stMarks'],
   ['4.1', 'ship', 'ch04-ship'],
   ['5.1', 'zara', 'ch05-zara'],
   ['6.1', 'winter', 'ch06-winter'],

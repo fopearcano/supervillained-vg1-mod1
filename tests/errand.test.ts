@@ -11,17 +11,18 @@ import { tollTarget } from '../src/systems/combat/toll';
 import type { Step } from '../src/story/engine/step';
 import { STORY_MAPS } from '../src/content/maps/storyMaps';
 import { ERRAND_MAPS } from '../src/content/maps/errands';
+import { LIDO_PLACES } from '../src/content/maps/venicePlan';
 import { COMBAT, STORY } from '../src/config';
 import type { StoryScene } from '../src/story/engine/storyScene';
 import { parseAsciiMap } from '../src/systems/world/level';
 import { GameMap } from '../src/systems/world/map';
 
-/** A scene with only what errandPickups reads: the stage's map, where he stands, the markers. */
-function sceneOn(key: keyof typeof STORY_MAPS): { ctx: StoryScene; map: GameMap } {
+/** A scene with only what errandPickups reads: the stage's map, where he stands (`at`, else its start), the markers. */
+function sceneOn(key: keyof typeof STORY_MAPS, at?: { x: number; y: number }): { ctx: StoryScene; map: GameMap } {
   const def = STORY_MAPS[key];
   const level = parseAsciiMap(def.rows, { base: def.base, requireExit: false });
   const map = new GameMap(level);
-  const start = { gx: level.start.i + 0.5, gy: level.start.j + 0.5 };
+  const start = at ? { gx: at.x, gy: at.y } : { gx: level.start.i + 0.5, gy: level.start.j + 0.5 };
   const marker = (m: string | { x: number; y: number }) => {
     if (typeof m !== 'string') return m;
     if (m === 'S') return { x: start.gx, y: start.gy };
@@ -221,9 +222,10 @@ describe("an errand's foe who takes a toll (Bagnaskiz)", () => {
     expect(() => walkOf({ ...BREAD, need: 40, foes: [{ who: 'bagnaskiz', at, toll: true }, { who: 'bagnaskizEmperor', at: { x: 24.5, y: 20.5 }, toll: true }] })).toThrow(/one foe/);
   });
 
-  const REAL: Array<{ name: string; def: ErrandDef; stage: keyof typeof STORY_MAPS; who: string; index: number; home: { x: number; y: number }; foes: number }> = [
+  /** `at`: where he stands as the errand starts, when it is not the stage's start. */
+  const REAL: Array<{ name: string; def: ErrandDef; stage: keyof typeof STORY_MAPS; at?: { x: number; y: number }; who: string; index: number; home: { x: number; y: number }; foes: number }> = [
     { name: '2.2 ALMS', def: ALMS_ERRAND, stage: 'tourney', who: 'bagnaskiz', index: 1, home: { x: 21.5, y: 17.5 }, foes: 4 },
-    { name: '3.2 FARES', def: FARES_ERRAND, stage: 'lidoCamp', who: 'bagnaskiz', index: 1, home: { x: 21.5, y: 34.5 }, foes: 6 },
+    { name: '3.2 FARES', def: FARES_ERRAND, stage: 'lido', at: LIDO_PLACES.NICOLO, who: 'bagnaskiz', index: 1, home: { x: 59.5, y: 16.5 }, foes: 6 },
     { name: '5.2 QUARRELS', def: QUARRELS_ERRAND, stage: 'zarawalls', who: 'bagnaskiz', index: 2, home: { x: 23.5, y: 18.5 }, foes: 6 },
     { name: '6.1 RATIONS', def: RATIONS_ERRAND, stage: 'wintercamp', who: 'bagnaskiz', index: 0, home: { x: 11.5, y: 14.5 }, foes: 6 },
     { name: '7.9 ASHES', def: ASHES_ERRAND, stage: 'burnedQuarter', who: 'bagnaskizEmperor', index: 5, home: { x: 21.5, y: 34.5 }, foes: 7 },
@@ -238,8 +240,8 @@ describe("an errand's foe who takes a toll (Bagnaskiz)", () => {
     expect(def.foes).toHaveLength(foes);
   });
 
-  it.each(REAL)('$name: stores to take near his home, all plain, spare over KEEP, and one he can set off for', ({ def, stage, home }) => {
-    const { ctx, map } = sceneOn(stage);
+  it.each(REAL)('$name: stores to take near his home, all plain, spare over KEEP, and one he can set off for', ({ def, stage, at, home }) => {
+    const { ctx, map } = sceneOn(stage, at);
     const pickups = errandPickups(ctx, def);
     const stores = pickups.map((p) => p.at as { x: number; y: number });
     for (const p of pickups) {

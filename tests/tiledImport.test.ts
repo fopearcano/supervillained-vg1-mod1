@@ -363,6 +363,19 @@ describe('tiled helpers', () => {
     expect(errors.map((x) => x.message).join('\n')).toMatch(new RegExp(`building #\\d+ hagiaSophia at \\(${church.i}, ${church.j}\\): tile \\(${church.i}, ${church.j}\\) is ':', not '%'`));
   });
 
+  it("refuses a Venice edited in Tiled where a ship's water became quay", () => {
+    const dir = pkg();
+    const f = file('venice');
+    const m = readTmj(dir, f);
+    const ship = STORY_MAPS.venice.buildings.find((b) => b.kind === 'vTransportI')!;
+    layer(m, 'ground').data[ship.j * m.width + ship.i] = gid(dir, f, m, (p) => p.ground === 'stone');
+    writeTmj(dir, f, m);
+    const r = planImport(ROOT, dir);
+    expect(r.ok).toBe(false);
+    expect(r.writes.size).toBe(0);
+    expect(r.report).toMatch(new RegExp(`building #\\d+ vTransportI at \\(${ship.i}, ${ship.j}\\): tile \\(${ship.i}, ${ship.j}\\) is ':', not '~'`));
+  });
+
   it('finds the shift of a resize', () => {
     const before = rowsToGrid(['S.#', '.%E'], '.');
     const after = rowsToGrid(['    ', ' S.#', ' .%E'], '.');

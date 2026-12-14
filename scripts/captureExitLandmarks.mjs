@@ -22,7 +22,7 @@ const scenes = [
   ['1.1', 'ivy', '6'],
   ['1.4', 'garden-wicket', '8', 'wicket'],
   ['2.1', 'jerusalem-gate', '1', 'gate'],
-  ['3.4', 'gangplank', '3'],
+  ['3.4', 'gangplank', '7'],
   ['5.5', 'storehouse', '3'],
   ['5.5', 'winter-camp', '4'],
   ['7.2', 'camp', '2'],
