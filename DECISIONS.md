@@ -5004,8 +5004,9 @@ recorded again after a `npm run lock -- check` that traces them (not done with t
     its frames side by side in one PNG named after the strip;
   - keeps a drawing where it was drawn on its canvas only when the canvas is exactly k times the
     frame; any other canvas (a square or 2:3 one filled at will) gives the drawing alone, fitted into
-    the box the zone frame's current drawing fills, or with its base on the anchor's row (before,
-    a canvas of the frame's proportions was scaled whole and its drawing floated off the anchor);
+    the box the zone frame's current drawing fills (now its recorded `room`: "Level 3's rooms"), or
+    with its base on the anchor's row (before, a canvas of the frame's proportions was scaled whole
+    and its drawing floated off the anchor);
   - holds a building drawn too tall for its footprint (more than 3 % of it cut above the frame)
     under "Redraw: too tall" with the height to aim for, instead of importing it with its roof
     clipped;
@@ -5015,8 +5016,8 @@ recorded again after a `npm run lock -- check` that traces them (not done with t
     `write.py --floors-only --root`): a new frame is used once a design names it, and the Lido's
     pitches turn from sand to pitch once their essential frames are all in (`pitch_ready`).
   It refuses: a file that is not an image (or a PSD, an SVG), an unknown name (with the nearest
-  keys), another brief's key, a key delivered twice (the first file is used), nothing opaque, a busy
-  background, and a closed threshold passage. A band strip goes in only when all its frames are
+  keys), another brief's key, a key delivered twice (the file nearest the delivery's root is used),
+  nothing opaque, a busy background, and a closed threshold passage. A band strip goes in only when all its frames are
   delivered. Its `--self-test` delivers made-up drawings of every case into a copy and checks the
   result with the game's own loader.
 - **The pages** print every cell's whole key under it (the sheets printed `quay_0_4` once, which the
@@ -5534,11 +5535,13 @@ drawing fills its frame there: its foot within `CANVAS_OFF` (2 px) at 1:k, its f
 (its posts' feet, else its width) within `EXACT_SCALE` (2 %) of the frame's width, a side corner
 cut by the canvas's edge put by the other side. On the reviewers' sweep (five frames, fills 75 to
 95 %) the drawings on the 1024/1536 canvases come in as on 1008/1520 ones, 25 of 25 (10 before);
-drawings really at x4 to x32, and x4 ones shifted up to 4 px across or 2 px up, are still taken as
-drawn; 70 earlier verifier deliveries keep every verdict (four lines worded otherwise, one held
-drawing's numbers). **The kit zipped back** (minor): files under `pages/`, `style/`, `overview/`,
-`attach/` or a folder ending in `_Kit` are ignored, listed (a spec sheet named after its key was
-imported and the drawing refused as delivered twice). **The backdrop** (nit) covers its frame, its
+drawings really at x4 to x32 are still taken as drawn, and x4 ones shifted on their canvas up to
+12 px across or 8 px up (3 and 2 px at 1:1; the 1 x 1 and 1 x 2 frames since the next review's
+tolerance, "Level 3's rooms" below); 70 earlier verifier deliveries keep every verdict (four lines
+worded otherwise, one held drawing's numbers). **The kit zipped back** (minor): files under `pages/`,
+`style/`, `overview/` or `attach/` are ignored, listed (a spec sheet named after its key was imported
+and the drawing refused as delivered twice; at first a whole folder ending in `_Kit` was too:
+"Level 3's rooms" below). **The backdrop** (nit) covers its frame, its
 middle kept (a 1536 x 1024 one was letterboxed: a third of it transparent, tiled as stripes).
 `fit_room()` names the room a drawing that is not a building is fitted into (`current_drawings`,
 `current_of`), so the kit can quote it. The catalogue's words (`scripts/venice/catalogue.py`, then
@@ -5562,7 +5565,8 @@ the wall blocks (they must join to the pixel), the One-Dog Band's frames (an ani
 pixel, a strip taken whole only at its exact proportions), the gangplank exits (the feet's passage
 exact to the pixel) and the `later` keys (other floor phases, edges, accents, the dressed ships).
 **Props are asked at the importer's box** (the two reviewers' blocker): the importer fits a zone
-frame into the box its current drawing fills, not its frame, so a prop drawn at its frame came in at
+frame into the box its current drawing fills (since recorded as its `room`: "Level 3's rooms" below),
+not its frame, so a prop drawn at its frame came in at
 a third to 85 % of it (`pole_0` 4 x 18 of 12 x 52). The kit loads the importer as a module and states
 `fit_room()`'s room for every prop, kit piece and the backdrop (`pole_0` 10 x 18, `kitSurcoat`
 14 x 10: its frame down to the anchor's row), with its ratio and canvas words from it;
@@ -5579,9 +5583,61 @@ background only plain white with closed outlines and nothing lighter than `#e6d7
 encloses stays in the game; the surcoat off-white); props and kit pieces checked by ChatGPT itself
 (the importer holds nothing for them); the sheets' DELIVER size ignored; the file name in the chat,
 not the image; the style images' subjects named as not to copy, and the St Mark's interior attached
-as the game's look (31 % flat placeholder area, the Piazza 51 %); START-HERE opens `zips/` on the
+as the game's look (31 % flat placeholder area, the Piazza 51 %; since cut below the HUD's band); START-HERE opens `zips/` on the
 working branch by its URL (GitHub opens on another branch), checks the commit box, names the branch
 in the import, splits a zip over 24 MB, attaches two or three approved drawings, and closes the
 redraw loop (the held sentence into its batch's chat, `Venice_Art_NN_redo1.zip`, the delivered zips
 kept as delivered); RULES says what the importer holds (30 degrees from a 2 x 3 or a 4 x 1 up, 3 % of
 the drawing above the frame) and refuses (a name that is no key).
+
+## Level 3's rooms, and the kit's fourth review (2026-12-15)
+
+A review of the kit and the importer found one major problem and six small ones; each was reproduced
+first. **A prop's room was a ratchet** (major): the importer fitted a zone frame into the box its
+*current* drawing fills (`fit_room()`, read from the first bank's atlas), so a prop delivered with a
+margin (a tree drawn small on a 2:3 canvas: 18 x 37 of its 38 x 37) became the box the next delivery
+was fitted into, a redraw at the kit's size came in smaller, and the kit went stale. Each zone frame's
+room is now recorded once in `catalogue.json` (`"room": [x0, y0, x1, y1]`, after `anchor`) by
+`import_brief.py --rooms`: the box its drawing filled before any delivery (a frame already delivered is
+skipped, its room recorded by hand from the atlas before; a second run records nothing). `fit_room()`
+uses it, the current box only without one. The 25 zone frames have theirs (`pole_0` 10 x 18 at (1, 33)
+of its 12 x 52, `tree_0` 38 x 37 at (1, 21)); the pages draw it (a green box, its size, the DELIVER
+line at the room's x4: only the 25 zone frames' pages changed); the kit quotes it, and fails on a prop
+of the kit without one; `tests/artBrief.test.ts` holds it (only zone frames have one, inside the frame,
+its x4 no exact multiple of the frame unless it is the whole frame, an undelivered frame's equal to
+the atlas's box). The self-test delivers `tree_0` with a margin, then a drawing at its room's x4: it
+fills the room in both banks (the old rule gave the narrower box). A report's "fitted from W x H (not
+x4)" now says "(no multiple of its w x h frame)": a drawing at its room's x4 is x4 of its room.
+**The kit's folders** (minor): only files under `pages/`, `style/`, `overview/` or `attach/` are
+ignored, wherever they are (a whole folder ending in `_Kit` was, so a drawing saved beside them,
+`Venice_Art_Kit/<key>.png`, was dropped); a key delivered twice is read from the file nearest the
+delivery's root (the fewest folders), the other reported as delivered twice (the first in the zip's
+order was, and a key counted as delivered only once imported). **Small frames at x4** (minor):
+`exact_misfit` read a 1 x 1 or a 1 x 2 drawn at x4 and shifted 1 px on its canvas as 1 to 2 px off its
+width and fitted it, resampled: a front corner's lowest row is 1 to 3 px wide (half a pixel uncertain),
+and a width read through a side corner cut by the canvas's edge multiplies that by the lever
+`(a + b) / side`. The tolerance is now 2 % of the width, at least `EXACT_PX` (1 px), or `CORNER_PX`
+(half a pixel) times one more than the lever when a side corner is cut (1.5 px for a 1 x 1, 2 for a
+1 x 2 cut on its long side, 3 for a 4 x 1); on made-up x4 drawings of eight frames (the 1 x 1s, 1 x 2,
+2 x 1, 4 x 1, 2 x 4) shifted 1 to 12 px across and up to 8 px up all come in as drawn (16 px across, 4 px
+at 1:1, is held as another footprint, as before: its cut corner reads 4 px off), and ChatGPT's canvases
+(`smPierCut` at 75 and 85 % of 1024 x 1024, `smCiborium` at 75 % of 1024 x 1536, `smCutS` and `smCutW` at
+93 % of 1536 x 1024, `arsenaleGate` at 95 %) are still fitted (both in the self-test). **No key in an
+image prompt** (minor): five What lines named another entry (`procuratiaEnd` "as procuratia",
+`smCutW` "as smCutS", `smCutW3` "as smCutW, 3 tiles long", `smApse` "drawn by smCiborium", `vBargeJ`
+"the barge of vBargeI") and four Avoid lines ("as procuratia", "as smWallN", "as vBargeI", "as
+vPavilionA"): the description is put in, in the entry's own footprint and axis (`PROMPT_WORDS`), an
+"as <key>" avoid is that key's (`avoid_of()`), and `check_texts()` fails on any key of the catalogue in
+an image prompt but the other briefs' (`hound`, `tear`, `mask`, `halo` are words too). **The backdrop**
+(nit) asks for 1024 x 1024 alone, reduced by the script to its 128 x 128 (it said "no other size" and
+"drawn 4x it is 512 x 512"). **The game's style image** (nit): `attach/style-game.png` is built at kit
+time, the St Mark's shot cut below the story HUD's band (its top 280 px: the 70 px of
+`STORY.GOAL_POINTER.VISIBLE_TOP` at the shots' x4); looked at among the nine level 3 shots, it has the
+most real art below the band (its characters, the mosaic floor, two small blocks; the Lido's landing is
+as flat but five blocks). **The branch** (nit) stays a constant, `BRANCH`: derived from git, the
+committed texts would be stale (`--check` failing) on every other checkout, and the branch the owner
+uploads to is a decision, not the checkout's; a build on another branch says so, and the README says to
+change it and make the kit again. Checks: the self-test (271 ok, the game's loader), `npm test`, the
+kit's `--check`; the 70 earlier deliveries in dry runs keep every verdict (the Ignored heading and
+wording, the room's words); made-up props at their rooms' x4 and on ChatGPT's canvases come in at the
+whole room, 14 of 14 each, and the last round's sweep 48 of 48.

@@ -2,6 +2,11 @@
 
     python3 -I scripts/art/import_brief.py [DELIVERY] [--dry-run] [--root DIR] [--catalogue FILE] [--report FILE]
     python3 -I scripts/art/import_brief.py --self-test [--work DIR]
+    python3 -I scripts/art/import_brief.py --rooms [--catalogue FILE] [--root DIR]
+
+`--rooms` records each zone frame's room in the catalogue once, before the first delivery
+(record_rooms: `room`, the box its drawing fills in the first bank's atlas; a recorded room is kept):
+a prop that is not delivered at an exact multiple of its frame is fitted into it (step 4).
 
 DELIVERY is a folder or a zip of PNGs named `<key>.png` after docs/art-brief/level3/catalogue.json
 (default: docs/art-brief/level3/delivery). Each drawing is brought to its frame at 1:1 and put
@@ -12,8 +17,10 @@ where the catalogue's `target` says, identically into both art banks (README.md 
    floorArt_quay_0_4 / terrainEdge_shore_3 when they name one key); a band strip's own name
    (`bandPulley.png`) is the whole strip, its frames side by side; an unknown name is refused with
    the nearest keys; a key of another brief is refused. JPEG, WebP, GIF, BMP, TIFF are converted.
-   Files under the art kit's own folders (pages/, style/, overview/, attach/, a folder ending in
-   _Kit: KIT_FOLDER, the kit zipped back with the drawings) are ignored and reported.
+   Files under the art kit's image folders (pages/, style/, overview/, attach/: KIT_FOLDER, the kit
+   zipped back with the drawings) are ignored and reported; drawings saved anywhere else in it (its
+   own Venice_Art_Kit/ folder) are taken. A key delivered twice is taken from the file nearest the
+   delivery's root (the fewest folders), the other refused as delivered twice.
 2. Background: a drawing with no transparent ground (no pixel under 50 % alpha, or its border 90 %
    opaque) has it cleared from the border inwards when the border is mostly one flat colour or the
    two greys of a checkerboard (within 24 a channel), reported; any other ground is refused. Where
@@ -43,7 +50,8 @@ where the catalogue's `target` says, identically into both art banks (README.md 
    water or turned (its mirror kind named); a pole's base or a round tent's foot on a ground plate.
    Less is a warning: corners 1.5 px off, a scale by width that its lower edges disagree with by 5 %,
    a box 5 % short. Anything else is the drawing alone fitted into the room fit_room() gives it: a
-   zone frame into its current drawing's box, a floor or terrain cell in the middle, the backdrop
+   zone frame into its room (the catalogue's `room`, recorded once by --rooms: the box its drawing
+   filled before any delivery), a floor or terrain cell in the middle, the backdrop
    covering its frame (its middle kept: the engine tiles it), the rest with its base on the
    anchor's row.
 5. Anchor: a building's foot (a box's or a hull's bottom corner, a pole's foot, a round tent's
@@ -116,11 +124,15 @@ PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 IMAGE_SUFFIXES = {".jpg", ".jpeg", ".webp", ".gif", ".bmp", ".tif", ".tiff", ".psd", ".svg"}
 UNREADABLE = {".psd", ".svg"}  # images Pillow does not flatten as drawn: export them as PNG
 SKIPPED = re.compile(r"^(\.|__macosx|readme|thumbs\.db|desktop\.ini)", re.I)
-# The art kit's own folders (scripts/art/chatgpt_kit.py's Venice_Art_Kit/: pages/<key>.png, a spec
-# sheet named after its key, style/, overview/, attach/): an image model that zips its whole sandbox
-# brings them back with the drawings, and a sheet sorts before the drawing of the same key. Files
-# under them are ignored (reported), never taken for drawings.
-KIT_FOLDER = re.compile(r"^(pages|style|overview|attach)$|_kit$", re.I)
+# The art kit's own image folders (scripts/art/chatgpt_kit.py's Venice_Art_Kit/: pages/<key>.png, a
+# spec sheet named after its key, style/, overview/, attach/): an image model that zips its whole
+# sandbox brings them back with the drawings, and a sheet sorts before the drawing of the same key.
+# Files under them are ignored (reported), never taken for drawings; the kit's texts are not images
+# (ignored anyway). Anything else under the kit's own folder is a drawing: ChatGPT may save its
+# drawings into Venice_Art_Kit/ and zip that. A key delivered twice is taken from the file nearest
+# the delivery's root (the fewest folders, then by name), the other refused as delivered twice.
+KIT_FOLDER = re.compile(r"^(pages|style|overview|attach)$", re.I)
+KIT_FOLDER_WORDS = {"pages": "a spec sheet", "style": "a style reference", "overview": "an overview", "attach": "an image attached to the chat"}
 X4_SUFFIX = re.compile(r"([_-]x4|@4x)$", re.I)
 # A browser's or a file manager's additions to a downloaded name: "sanMarco (1)", "sanMarco copy 2".
 COPY_SUFFIX = re.compile(r"(\s*\(\d+\)|\s*[-_ ]copy(\s*\d+)?)$", re.I)
@@ -206,9 +218,17 @@ WIDTH_SCALE_OFF = 0.05
 # and the posts' feet 3 to 16 px. Taken at xk, such a drawing came in that much smaller, or was held
 # as another footprint (its corners more than FOOTPRINT_OFF off). A drawing really at xk (an artist's,
 # on the page's diamond; one shifted a few px, cut at the canvas's side) is within a pixel of it:
-# 2 % is 0.64 px of a 32 px frame, 1.9 of a 96 px one, 2.6 of a 128 px one.
+# 2 % is 1.9 px of a 96 px frame, 2.6 of a 128 px one, and never under EXACT_PX (a pixel at 1:1: a
+# 32 px frame's 2 % is 0.64). Through a side corner cut by the canvas's edge (within a pixel of the
+# drawing of it) the width is read from the other side, its half-diamond times (a + b) / that side:
+# its front corner is placed to CORNER_PX (a pixel-art corner's lowest row is 1 to 3 px wide, its
+# middle half a pixel off), and its side corner to CORNER_PX, so the tolerance is CORNER_PX times
+# (factor + 1) when that is more than 2 %: 1.5 px for a 1 x 1, 2 for a 1 x 2 cut on its long side,
+# 3 for a 4 x 1 (a true x4 drawing shifted 1 to 4 px reads 1, 1.5 and 2.5 px off).
 CANVAS_OFF = 2
 EXACT_SCALE = 0.02
+EXACT_PX = 1.0
+CORNER_PX = 0.5
 # The kinds that are not a box on their footprint (the catalogue's `shape`; a kind on water is a
 # hull): each is fitted by what it has instead of a box's corners (fit_building).
 #   hull: a ship or a boat. Its hull spans the frame's width (stern to bow, the spur included) and
@@ -1308,23 +1328,25 @@ def exact_factor(image: Image.Image, w: int, h: int) -> int | None:
     return None
 
 
-def diamond_width(found: Corners, width: int, a: int, b: int) -> float:
+def diamond_width(found: Corners, width: int, a: int, b: int, edge: int = 1) -> tuple[float, float]:
     """The width of a footprint's diamond found on a canvas `width` px wide (its side corners', or its
-    posts' feet's, distance across); a side corner on the canvas's edge (the drawing cut there: one
-    shifted on its canvas) put by the other side at the footprint's proportion a : b; both on it, the
-    canvas's width."""
+    posts' feet's, distance across), and the factor its reading error is multiplied by: a side corner
+    within `edge` px of the canvas's edge (the drawing cut there: one shifted on its canvas; `edge`, a
+    pixel of the drawing at xk) put by the other side at the footprint's proportion a : b, the half
+    read times (a + b) / that side (the factor); both on it, the canvas's width (1)."""
     (xl, _), (xf, _), (xr, _) = found.left, found.bottom, found.right
-    cut_left, cut_right = xl <= 0, xr >= width
+    cut_left, cut_right = xl < edge, xr > width - edge
     if cut_left and not cut_right:
-        return (xr - xf) * (a + b) / b
+        return (xr - xf) * (a + b) / b, (a + b) / b
     if cut_right and not cut_left:
-        return (xf - xl) * (a + b) / a
-    return xr - xl
+        return (xf - xl) * (a + b) / a, (a + b) / a
+    return xr - xl, 1.0
 
 
 def exact_misfit(image: Image.Image, item: dict, k: int) -> str | None:
     """Why a canvas exactly k times a building's frame is not a drawing at xk but a canvas filled at
-    will (CANVAS_OFF, EXACT_SCALE: the drawing does not fill its frame there), or None."""
+    will (CANVAS_OFF, EXACT_SCALE, EXACT_PX, CORNER_PX: the drawing does not fill its frame there), or
+    None."""
     w, h = item["size"]
     a, b = item["footprint"]
     shape = shape_of(item)
@@ -1344,16 +1366,20 @@ def exact_misfit(image: Image.Image, item: dict, k: int) -> str | None:
         return None
     if h - y1 > CANVAS_OFF:
         return f"its foot is {h - y1:.1f} px over the frame's foot at 1:{k} (its drawing {x1 - x0:.0f} x {y1 - y0:.0f} px in its {w} x {h} frame)"
-    wide, what = x1 - x0, "its hull is" if shape == "hull" else "its drawing is"
+    wide, what, factor = x1 - x0, "its hull is" if shape == "hull" else "its drawing is", 1.0
     if shape == "box":
         found = footprint_corners(image)
         posts = None if found and found.usable() else post_corners(image, item)
         if found and found.usable():
-            wide, what = diamond_width(found, image.width, a, b) / k, "its footprint's diamond is"
+            wide, factor = diamond_width(found, image.width, a, b, k)
+            wide, what = wide / k, "its footprint's diamond is"
         elif posts:
-            wide, what = diamond_width(posts, image.width, a, b) / k, "its posts' feet are"
-    if abs(wide - w) > EXACT_SCALE * w:
-        return f"{what} {wide:.1f} px wide at 1:{k}, not {w} (within {EXACT_SCALE * w:.1f})"
+            wide, factor = diamond_width(posts, image.width, a, b, k)
+            wide, what = wide / k, "its posts' feet are"
+    tol = max(EXACT_SCALE * w, EXACT_PX) if factor == 1 else max(EXACT_SCALE * w, CORNER_PX * (factor + 1))
+    if abs(wide - w) > tol:
+        cut = "" if factor == 1 else f", read through its side corner cut by the canvas's edge (x{factor:.2f})"
+        return f"{what} {wide:.1f} px wide at 1:{k}, not {w} (within {tol:.1f}{cut})"
     return None
 
 
@@ -1400,17 +1426,23 @@ def fit_room(item: dict, current: Image.Image | None) -> Room:
     """The room a delivery that is not a building fills, when it is not taken as drawn (pure: the
     catalogue's item and the drawing `current_of()` gives for it): the backdrop, its whole frame,
     covered (its middle kept); a floor or terrain cell, its whole frame, in its middle; a zone
-    frame, the box its current drawing fills (the game's placement of it: alpha 50 % and up),
-    standing on that box's bottom row; a ground frame, its whole frame on the frame's foot; anything
-    else with an anchor below its top (a kit piece), the frame down to the anchor's row, standing on
-    it, centred on the anchor; a frame anchored at its top-left, its whole frame, in its middle."""
+    frame, its `room` in the catalogue (record_rooms: the box its drawing filled before any
+    delivery, the game's placement of it), standing on that box's bottom row, or without one the
+    box its current drawing fills (alpha 50 % and up: a delivery in other proportions would shrink
+    it for good, so the catalogue records it once); a ground frame, its whole frame on the frame's
+    foot; anything else with an anchor below its top (a kit piece), the frame down to the anchor's
+    row, standing on it, centred on the anchor; a frame anchored at its top-left, its whole frame, in
+    its middle."""
     w, h = item["size"]
     ax, ay = item["anchor"]
-    box = opaque_box(current) if current is not None else None
     if item["key"] == "terrainBackdrop":
         return Room(0, 0, w, h, "covering its frame (the engine tiles it: no transparent band)", True, False, True)
     if item["group"] in ("floor", "terrain"):
         return Room(0, 0, w, h, "in the middle of its frame", True, False)
+    if item.get("room"):
+        x0, y0, x1, y1 = item["room"]
+        return Room(x0, y0, x1, y1, f"in its room ({x1 - x0} x {y1 - y0} at ({x0}, {y0}), the catalogue's `room`)", False, False)
+    box = opaque_box(current) if current is not None else None
     if box:
         x0, y0, x1, y1 = box
         return Room(x0, y0, x1, y1, f"in the box its current drawing fills ({x1 - x0} x {y1 - y0} at ({x0}, {y0}))", False, False)
@@ -1435,14 +1467,63 @@ def current_of(item: dict, drawings: dict[str, Image.Image]) -> Image.Image | No
     return drawings.get(item["key"]) if item["target"] == "zone" else None
 
 
+CATALOGUE_ITEM = re.compile(r'^  \{"key": ')
+
+
+def record_rooms(catalogue_path: Path, root: Path = ROOT) -> tuple[dict[str, list[int]], list[str]]:
+    """Each zone frame's room, recorded once in the catalogue (`room`: [x0, y0, x1, y1], x1 and y1
+    excluded, written after its `anchor`): the box fit_room() gives it now, from the first bank's
+    atlas (the box its drawing fills). A frame that has a room keeps it, and one already delivered
+    (the zone's `delivered`) gets none: its drawing is a delivery's, whose proportions may not be the
+    room's (record it from the atlas as it was before, by hand). Only those items' lines change (one
+    item a line, as the catalogue is written); returns the rooms recorded and the frames skipped,
+    each with why. A level's brief records its rooms before its first delivery."""
+    text = catalogue_path.read_text(encoding="utf-8")
+    catalogue = json.loads(text)
+    zone_id = catalogue["zone"]
+    bank = root / "public" / BANKS[0]
+    delivered = set(json.loads((bank / "manifest.json").read_text(encoding="utf-8"))["zones"][zone_id].get("delivered", []))
+    drawings = current_drawings(zone_id, root)
+    recorded: dict[str, list[int]] = {}
+    skipped: list[str] = []
+    lines = text.split("\n")
+    for n, line in enumerate(lines):
+        if not CATALOGUE_ITEM.match(line):
+            continue
+        body = line.strip().rstrip(",")
+        item = json.loads(body)
+        if item["group"] != "zone frame":
+            continue
+        if item.get("room"):
+            skipped.append(f"{item['key']}: has its room {item['room']}, kept")
+            continue
+        if item["key"] in delivered:
+            skipped.append(f"{item['key']}: delivered already (its drawing a delivery's): record its room by hand, from the atlas before")
+            continue
+        room = fit_room(item, current_of(item, drawings))
+        box = [room.x0, room.y0, room.x1, room.y1]
+        out = {}
+        for name, value in item.items():
+            out[name] = value
+            if name == "anchor":
+                out["room"] = box
+        out.setdefault("room", box)
+        plain = json.dumps(item) == body  # written with its non-ASCII escaped, or not: kept so
+        lines[n] = line[: len(line) - len(line.lstrip())] + json.dumps(out, ensure_ascii=plain) + ("," if line.rstrip().endswith(",") else "")
+        recorded[item["key"]] = box
+    if recorded:
+        catalogue_path.write_text("\n".join(lines), encoding="utf-8", newline="\n")
+    return recorded, skipped
+
+
 def fit_thing(image: Image.Image, item: dict, fixes: list[str], current: Image.Image | None) -> Image.Image:
     """A delivery of another size that is not a building: the drawing alone (its canvas dropped, so
     a square or 2:3 canvas filled at will does not move it) scaled to fit the room fit_room() gives
     it: a floor or terrain cell in the middle of its frame; the backdrop covering its frame, its
     middle kept (cut to the frame's proportions first: a 1536 x 1024 canvas loses its sides); a zone
-    frame into the box its current drawing fills (the game's placement of it); a ground frame on the
-    frame's foot; anything else on its anchor's row, centred on the anchor (a frame anchored at its
-    top-left: in its middle)."""
+    frame into its room (the catalogue's `room`: the box its drawing filled before any delivery, the
+    game's placement of it); a ground frame on the frame's foot; anything else on its anchor's row,
+    centred on the anchor (a frame anchored at its top-left: in its middle)."""
     w, h = item["size"]
     ax, _ = item["anchor"]
     crop = image.crop(opaque_box(image))
@@ -1454,7 +1535,7 @@ def fit_thing(image: Image.Image, item: dict, fixes: list[str], current: Image.I
         middle = crop.crop(((cw - kw) // 2, (ch - kh) // 2, (cw - kw) // 2 + kw, (ch - kh) // 2 + kh))
         frame, _ = place(scale(middle, rw, rh), w, h, room.x0, room.y0)
         cut = f" cut to its middle {kw} x {kh} and" if (kw, kh) != (cw, ch) else ""
-        fixes.append(f"fitted from {image.width} x {image.height} (not x4): its drawing ({cw} x {ch}){cut} scaled x{rw / kw:.3f} to {rw} x {rh}, "
+        fixes.append(f"fitted from {image.width} x {image.height} (no multiple of its {w} x {h} frame): its drawing ({cw} x {ch}){cut} scaled x{rw / kw:.3f} to {rw} x {rh}, "
                      f"{room.words}; check it against its page")
         return frame
     s = min(rw / crop.width, rh / crop.height)
@@ -1463,7 +1544,7 @@ def fit_thing(image: Image.Image, item: dict, fixes: list[str], current: Image.I
     x = min(max(0, ax - sw // 2), w - sw) if room.on_anchor else room.x0 + (rw - sw) // 2
     y = room.y0 + (rh - sh) // 2 if room.centred else room.y1 - sh
     frame, _ = place(fitted, w, h, x, y)
-    fixes.append(f"fitted from {image.width} x {image.height} (not x4): its drawing ({crop.width} x {crop.height}) scaled x{s:.3f} to {sw} x {sh} "
+    fixes.append(f"fitted from {image.width} x {image.height} (no multiple of its {w} x {h} frame): its drawing ({crop.width} x {crop.height}) scaled x{s:.3f} to {sw} x {sh} "
                  f"at ({x}, {y}), {room.words}; check it against its page")
     return frame
 
@@ -1634,14 +1715,21 @@ def split_strip(image: Image.Image, items: list[dict]) -> tuple[list[tuple[dict,
 
 
 def kit_folder(name: str) -> str | None:
-    """The art kit's folder a delivered file lies under (KIT_FOLDER: pages/, style/, overview/,
-    attach/, a folder ending in _Kit), or None."""
+    """The art kit's image folder a delivered file lies under (KIT_FOLDER: pages/, style/, overview/,
+    attach/), or None."""
     return next((part for part in Path(name).parts[:-1] if KIT_FOLDER.search(part)), None)
 
 
+def depth(name: str) -> tuple[int, str]:
+    """A delivered file's order: the fewest folders first (the file nearest the delivery's root wins a
+    key delivered twice), then by name."""
+    return len(Path(name).parts), name
+
+
 def read_delivery(path: Path) -> tuple[list[Delivered], list[str]]:
-    """The delivery's files that may be drawings (images, by name), and the names of those ignored:
-    not images, or the art kit's own files (kit_folder)."""
+    """The delivery's files that may be drawings (images, by name; nearest the delivery's root first:
+    depth), and the names of those ignored: not images, or under the art kit's image folders
+    (kit_folder)."""
     files: list[Delivered] = []
     ignored: list[str] = []
     if path.is_file() and zipfile.is_zipfile(path):
@@ -1670,7 +1758,7 @@ def read_delivery(path: Path) -> tuple[list[Delivered], list[str]]:
             kept.append(f)
         else:
             ignored.append(f.name)
-    return kept, ignored
+    return sorted(kept, key=lambda f: depth(f.name)), ignored
 
 
 def stem_of(name: str) -> str:
@@ -1852,9 +1940,10 @@ def import_delivery(delivery: Path, root: Path, catalogue_path: Path, report: Pa
             sources = [(item, image, f.name, converted)]
         for item, image, source, converted in sources:
             key = item["key"]
-            if key in seen:
-                run.refused.append((source, f"'{key}' delivered twice: {seen[key]} is used"))
+            if key in seen:  # the files come nearest the delivery's root first (read_delivery)
+                run.refused.append((source, f"'{key}' delivered twice: `{seen[key]}` is the one read (the nearest the delivery's root)"))
                 continue
+            seen[key] = source
             frame, fixes, why = bring(image, item, current_of(item, current), mirror_of(item, index))
             if converted:
                 fixes.insert(0, converted)
@@ -1870,7 +1959,6 @@ def import_delivery(delivery: Path, root: Path, catalogue_path: Path, report: Pa
             if why:
                 run.refused.append((source, why))
                 continue
-            seen[key] = source
             run.imported.append(Imported(key, item, frame, fixes, source))
             run.palette[key] = palette_line(frame, palette)
 
@@ -2161,9 +2249,9 @@ def write_report(run: Run, delivery: Path, root: Path, report: Path, dry_run: bo
     out += ["", "## Waiting (a band strip goes in whole)", ""]
     out += [f"- `{key}`: {why}" for key, why in run.waiting] or ["(none)"]
     if run.ignored:
-        out += ["", "## Ignored (not images, or the art kit's own files)", ""]
-        out += [f"- `{name}`" + (f" (under `{kit_folder(name)}/`: the kit's own, a sheet or a reference, not a drawing)" if kit_folder(name) else "")
-                for name in run.ignored]
+        out += ["", "## Ignored (not images, or under the art kit's pages/, style/, overview/ or attach/)", ""]
+        out += [f"- `{name}`" + (f" (under `{kit_folder(name)}/`: the kit's own, {KIT_FOLDER_WORDS[kit_folder(name).lower()]}, not a drawing)"
+                                 if kit_folder(name) else "") for name in run.ignored]
     out += ["", "## Palette (each imported frame: README.md, the palette)", ""]
     out += [f"- `{key}`: {run.palette[key]}" for key in sorted(run.palette)] or ["(none)"]
     if run.floors or run.new_floors:
@@ -2740,6 +2828,34 @@ def self_test(work: Path) -> int:
         check(not why and fixes == [f"drawn at x{k} (1024 x 1024), reduced to {item[key]['size'][0]} x {item[key]['size'][1]} (x4 asked)"]
               and frame.tobytes() == made_up_building(item[key], 1).tobytes(),
               f"{key} drawn exactly x{k} on a 1024 square: taken as drawn, every pixel the drawing's: " + "; ".join(fixes))
+    # ChatGPT's canvases filled at will, as the reviewers drew them (the diamond spanning that share of
+    # the canvas's width, in its middle, its foot 2 % over the canvas's foot): fitted to the whole
+    # frame, not taken as drawn at xk.
+    for key, size, fill in (("smPierCut", (1024, 1024), 0.75), ("smPierCut", (1024, 1024), 0.85), ("smCutS", (1536, 1024), 0.93),
+                            ("smCutW", (1536, 1024), 0.93), ("arsenaleGate", (1024, 1024), 0.95)):
+        a, b = item[key]["footprint"]
+        drawn = made_up_prism(a, b, item[key]["height"], fill * size[0] / (16 * (a + b)))
+        canvas = Image.new("RGBA", size)
+        canvas.alpha_composite(drawn, ((size[0] - drawn.width) // 2, size[1] - drawn.height - round(0.02 * size[1])))
+        frame, fixes, why = bring(canvas, item[key])
+        check(not why and "a canvas filled at will, fitted" in "; ".join(fixes) and opaque_box(frame)[0::2] == (0, item[key]["size"][0]),
+              f"{key} filling {fill:.0%} of a {size[0]} x {size[1]} canvas (an exact multiple of its frame): fitted to its whole width: " + "; ".join(fixes))
+    # A true x4 drawing of a small frame shifted on its canvas, cut at its side: its width is read
+    # from the other side, the front corner's half pixel times (a + b) / that side (CORNER_PX): taken
+    # as drawn, not refitted (resampled by another factor). Shifted 1 px right at 1:1, the frame is
+    # the 1:1 drawing 1 px right, every pixel the drawing's; a quarter of a pixel (1 px at x4) too.
+    for key in ("vl1x1a", "vl1x2a"):
+        w, h = item[key]["size"]
+        whole = made_up_building(item[key], 4)
+        for dx in (4, 1):
+            moved = Image.new("RGBA", whole.size)
+            moved.paste(whole.crop((0, 0, whole.width - dx, whole.height)), (dx, 0))
+            frame, fixes, why = bring(moved, item[key])
+            one = Image.new("RGBA", (w, h))
+            one.paste(made_up_building(item[key], 1).crop((0, 0, w - 1, h)), (1, 0))
+            check(not why and not any("canvas filled at will" in f or "scaled" in f for f in fixes) and (dx != 4 or frame.tobytes() == one.tobytes()),
+                  f"{key} drawn x4, shifted {dx} px right at x4 (its right corner cut): taken as drawn" + (", the 1:1 drawing 1 px right" if dx == 4 else "")
+                  + ": " + ("; ".join(fixes) or "no fixes") + (f" ({why})" if why else ""))
     # The backdrop on a 1536 x 1024 canvas: cut to its middle and scaled to cover its frame (the
     # engine tiles it: a transparent band would be a stripe); its sides (other colours) are gone.
     sea = Image.new("RGBA", (1536, 1024), (40, 150, 60, 255))
@@ -2768,11 +2884,36 @@ def self_test(work: Path) -> int:
         z.writestr("Venice_Art_Kit/RULES.md", "the rules")
     kit_report = work / "kit-IMPORT.md"
     kit_run = import_delivery(kit_zip, root, catalogue_path, kit_report, dry_run=True)
+    kit_text = kit_report.read_text(encoding="utf-8")
     check([(i.key, i.source) for i in kit_run.imported] == [("fountain_0", "fountain_0.png")] and not kit_run.refused
-          and kit_run.ignored == ["Venice_Art_Kit/RULES.md", "Venice_Art_Kit/pages/fountain_0.png", "Venice_Art_Kit/style/venice.png"]
-          and "under `Venice_Art_Kit/`: the kit's own" in kit_report.read_text(encoding="utf-8"),
+          and sorted(kit_run.ignored) == ["Venice_Art_Kit/RULES.md", "Venice_Art_Kit/pages/fountain_0.png", "Venice_Art_Kit/style/venice.png"]
+          and "under `pages/`: the kit's own, a spec sheet, not a drawing" in kit_text and "`Venice_Art_Kit/RULES.md`\n" in kit_text,
           "a zip with the kit's pages/fountain_0.png beside fountain_0.png: the kit's files ignored, the drawing taken: "
           + ", ".join(f"{i.key} from {i.source}" for i in kit_run.imported) + "; ignored " + ", ".join(kit_run.ignored))
+    # ChatGPT saving its drawings into the kit's own folder and zipping that: the drawing beside the
+    # kit's sheet of the same key is taken, the sheet under pages/ ignored. A key delivered twice is
+    # taken from the file nearest the zip's root (sub/ sorts before vine_0.png by name), the other
+    # refused as delivered twice.
+    for name, files in (("Venice_Art_98.zip", (("Venice_Art_Kit/fountain_0.png", made_up_thing(18, 26, 4, (4, 6, 13, 22))),
+                                               ("Venice_Art_Kit/pages/fountain_0.png", on_canvas(made_up_thing(18, 26, 16, (0, 0, 17, 25), (90, 90, 90)), "white")))),
+                        ("Venice_Art_97.zip", (("sub/vine_0.png", made_up_thing(26, 24, 4, (2, 2, 23, 21), (90, 60, 40))),
+                                               ("vine_0.png", made_up_thing(26, 24, 4, (6, 4, 19, 20), (60, 130, 60)))))):
+        with zipfile.ZipFile(work / name, "w") as z:
+            for inside, image in files:
+                data = io.BytesIO()
+                image.save(data, "PNG")
+                z.writestr(inside, data.getvalue())
+    nested = import_delivery(work / "Venice_Art_98.zip", root, catalogue_path, work / "nested-IMPORT.md", dry_run=True)
+    check([(i.key, i.source) for i in nested.imported] == [("fountain_0", "Venice_Art_Kit/fountain_0.png")] and not nested.refused
+          and nested.ignored == ["Venice_Art_Kit/pages/fountain_0.png"],
+          "a drawing saved in the kit's own folder (Venice_Art_Kit/fountain_0.png) beside its sheet (Venice_Art_Kit/pages/fountain_0.png): the "
+          "drawing taken, the sheet ignored: " + ", ".join(f"{i.key} from {i.source}" for i in nested.imported) + "; ignored " + ", ".join(nested.ignored))
+    twice = import_delivery(work / "Venice_Art_97.zip", root, catalogue_path, work / "twice-IMPORT.md", dry_run=True)
+    check([(i.key, i.source) for i in twice.imported] == [("vine_0", "vine_0.png")]
+          and twice.imported[0].image.tobytes() == made_up_thing(26, 24, 1, (6, 4, 19, 20), (60, 130, 60)).tobytes()
+          and twice.refused == [("sub/vine_0.png", "'vine_0' delivered twice: `vine_0.png` is the one read (the nearest the delivery's root)")],
+          "a key delivered twice, at the zip's root and in sub/: the root's taken, the other refused as delivered twice: "
+          + ", ".join(f"{i.key} from {i.source}" for i in twice.imported) + "; " + "; ".join(f"{n}: {w}" for n, w in twice.refused))
     check([k for k, _ in run.waiting] == ["bandPulley_0"], "keeps a partial band strip waiting")
     check(all(imported[f"bookPulley_{i}"].source == f"bookPulley.png (frame {i})" for i in range(4)), "takes a whole band strip in one PNG")
     check(not imported["vl2x2a"].fixes and not imported["fountain_0"].fixes and not imported["kitSurcoat"].fixes, "takes an exact x4 drawing as it is")
@@ -2854,6 +2995,40 @@ def self_test(work: Path) -> int:
           f"once the essential pitch frames are in, the Lido's design draws its pitches with them ({len(pitched)} frames): " + run2.floors)
     imported.update({i.key: i for i in run2.imported})
 
+    # A prop's room is recorded once (the catalogue's `room`): tree_0 came in above from a 2:3 canvas
+    # in other proportions, so its atlas drawing now fills a narrower box; a redraw at its room's x4
+    # still fills the whole recorded room, not that box (the room never shrinks).
+    tree = item["tree_0"]
+    x0, y0, x1, y1 = tree["room"]
+    narrower = opaque_box(imported["tree_0"].image)
+    shrunk = fit_room({k: v for k, v in tree.items() if k != "room"}, current_drawings("ch03_venice", root)["tree_0"])
+    more = work / "delivery-room"
+    more.mkdir()
+    crown = Image.new("RGBA", (x1 - x0, y1 - y0))  # a diamond touching the four sides (the canvas's border transparent)
+    ImageDraw.Draw(crown).polygon([((x1 - x0) // 2, 0), (x1 - x0 - 1, (y1 - y0) // 2), ((x1 - x0) // 2, y1 - y0 - 1), (0, (y1 - y0) // 2)], fill=(40, 110, 50, 255))
+    crown.resize((crown.width * 4, crown.height * 4), Image.Resampling.NEAREST).save(more / "tree_0.png")
+    run3 = import_delivery(more, root, catalogue_path, work / "room-IMPORT.md", dry_run=False)
+    again = {i.key: i for i in run3.imported}.get("tree_0")
+    frames = json.loads((root / "public" / BANKS[1] / "manifest.json").read_text(encoding="utf-8"))["zones"]["ch03_venice"]["frames"]["tree_0"]
+    vibrant = frames_of(root / "public" / BANKS[1] / "ch03_venice.png", {"tree_0": frames})["tree_0"]
+    check(again is not None and narrower != (x0, y0, x1, y1) and opaque_box(again.image) == (x0, y0, x1, y1) == opaque_box(vibrant)
+          and (shrunk.x0, shrunk.y0, shrunk.x1, shrunk.y1) == narrower,
+          f"a prop redrawn at its room's x4 after one in other proportions (its atlas box {narrower}): it fills its recorded room {tuple(tree['room'])} "
+          f"({'; '.join(again.fixes) if again else '-'}), where the current box alone would have shrunk it")
+    imported["tree_0"] = again or imported["tree_0"]
+    # --rooms on the catalogue without its rooms gives them back, from the repository's atlas: every
+    # zone frame not delivered there, and only those lines changed.
+    bare = work / "catalogue-bare.json"
+    bare.write_text("\n".join(re.sub(r', "room": \[[^\]]*\]', "", line) if '"group": "zone frame"' in line else line
+                              for line in catalogue_path.read_text(encoding="utf-8").split("\n")), encoding="utf-8", newline="\n")
+    recorded, skipped = record_rooms(bare, ROOT)
+    delivered_now = set(json.loads((ROOT / "public" / BANKS[0] / "manifest.json").read_text(encoding="utf-8"))["zones"]["ch03_venice"].get("delivered", []))
+    frames_all = [e for e in catalogue["items"] if e["group"] == "zone frame"]
+    check(len(frames_all) == len(recorded) + len(skipped) and all(recorded[e["key"]] == e["room"] for e in frames_all if e["key"] not in delivered_now)
+          and (delivered_now or bare.read_text(encoding="utf-8") == catalogue_path.read_text(encoding="utf-8"))
+          and record_rooms(bare, ROOT)[0] == {},
+          f"--rooms records each zone frame's room from the atlas, the catalogue's own ({len(recorded)} recorded, {len(skipped)} skipped), once")
+
     # The game's own loader on the result.
     probe = ROOT / "scripts" / "art" / "check_import.mts"
     npx = shutil.which("npx")
@@ -2879,11 +3054,20 @@ def main() -> int:
     parser.add_argument("--report", type=Path, help="default: <root>/docs/art-brief/level3/IMPORT.md")
     parser.add_argument("--self-test", action="store_true", help="import made-up deliveries into a copy and check the result")
     parser.add_argument("--work", type=Path, help="the self-test's folder (default: a temporary one)")
+    parser.add_argument("--rooms", action="store_true", help="record each zone frame's room in the catalogue (before the first delivery)")
     args = parser.parse_args()
     if args.self_test:
         work = args.work or Path(tempfile.mkdtemp(prefix="import-brief-"))
         return self_test(work.resolve())
     root = args.root.resolve()
+    if args.rooms:
+        recorded, skipped = record_rooms(args.catalogue, root)
+        for key, box in recorded.items():
+            print(f"room   {key}: {box[2] - box[0]} x {box[3] - box[1]} at ({box[0]}, {box[1]})")
+        for why in skipped:
+            print(f"kept   {why}")
+        print(f"{len(recorded)} rooms recorded in {args.catalogue}" if recorded else f"nothing recorded: {args.catalogue} unchanged")
+        return 0
     report = args.report or root / BRIEF / "IMPORT.md"
     run = import_delivery(args.delivery, root, args.catalogue, report, args.dry_run)
     print(f"imported {len(run.imported)} ({sum(1 for i in run.imported if i.fixes)} with fixes), refused {len(run.refused)}, waiting {len(run.waiting)}; report: {report}")

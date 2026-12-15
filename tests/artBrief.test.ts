@@ -5,6 +5,7 @@ import { BAND_STRIP_KEYS, SPRITES, type SpriteDef } from '../src/core/assets/man
 import { terrainArtworkFrames } from '../src/core/assets/terrainArt';
 import { STORY_MAPS } from '../src/content/maps/storyMaps';
 import { BUILDINGS, blockFrame, type BuildingDef, type BuildingPlacement } from '../src/systems/world/buildings';
+import { decodePng } from './pngPixels';
 
 /**
  * The level 3 art brief (docs/art-brief/level3/) against the game's contracts: every key the artist
@@ -26,6 +27,8 @@ interface Item {
   size: [number, number];
   size_x4: [number, number];
   anchor: [number, number];
+  /** A zone frame's room, [x0, y0, x1, y1] (x1, y1 excluded): the box the importer fits a drawing into, recorded once (import_brief.py --rooms). */
+  room?: [number, number, number, number];
   certainty: string;
   depicts: string;
   page: string | null;
@@ -55,7 +58,7 @@ interface Item {
 }
 
 interface Frame { x: number; y: number; w: number; h: number; anchorX: number; anchorY: number }
-interface Manifest { zones: Record<string, { frames: Record<string, Frame>; delivered?: string[] }> }
+interface Manifest { zones: Record<string, { image: string; frames: Record<string, Frame>; delivered?: string[] }> }
 
 const catalogue = JSON.parse(readFileSync(`${DIR}/catalogue.json`, 'utf8')) as { zone: string; palette: { vibrant: object; current: object; inks: string[] }; items: Item[] };
 const items = catalogue.items;
@@ -155,6 +158,35 @@ describe('the level 3 art brief', () => {
         expect([f!.w, f!.h], e.key).toEqual(e.size);
         expect([f!.anchorX, f!.anchorY], e.key).toEqual(e.anchor);
       }
+    }
+  });
+
+  it('gives every zone frame its room, the box its drawing fills in the atlas until one is delivered', () => {
+    // The importer fits a zone frame drawn on any canvas but its exact multiples into its `room`
+    // (scripts/art/import_brief.py, fit_room); the room is recorded once (--rooms), so a delivery in
+    // other proportions does not shrink it for the next one.
+    for (const e of items) expect(e.room === undefined || e.group === 'zone frame', `${e.key}: a room on a ${e.group}`).toBe(true);
+    const zone = manifests[0]!.zones[catalogue.zone]!;
+    const atlas = decodePng(`${BANKS[0]}/${zone.image}`);
+    for (const e of of('zone frame')) {
+      const [x0, y0, x1, y1] = e.room!;
+      const [w, h] = e.size;
+      expect(e.room, e.key).toHaveLength(4);
+      expect(0 <= x0 && x0 < x1 && x1 <= w && 0 <= y0 && y0 < y1 && y1 <= h, `${e.key}: its room ${e.room} inside its ${w} x ${h} frame`).toBe(true);
+      // Drawn at the room's x4, a canvas that is an exact multiple of the frame would be taken as drawn, not fitted.
+      const [cw, ch] = [4 * (x1 - x0), 4 * (y1 - y0)];
+      const whole = x0 === 0 && y0 === 0 && x1 === w && y1 === h;
+      if (!whole) expect(cw % w === 0 && ch % h === 0 && cw / w === ch / h, `${e.key}: ${cw} x ${ch} is a multiple of its frame`).toBe(false);
+      if ((zone.delivered ?? []).includes(e.key)) continue;
+      const f = zone.frames[e.key]!;
+      let box = [w, h, 0, 0];
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          if (atlas.rgba[((f.y + y) * atlas.w + f.x + x) * 4 + 3]! < 128) continue;
+          box = [Math.min(box[0]!, x), Math.min(box[1]!, y), Math.max(box[2]!, x + 1), Math.max(box[3]!, y + 1)];
+        }
+      }
+      expect(e.room, `${e.key}: the box its drawing fills in ${BANKS[0]} (python3 -I scripts/art/import_brief.py --rooms)`).toEqual(box);
     }
   });
 

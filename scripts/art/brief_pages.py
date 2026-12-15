@@ -11,7 +11,9 @@ Writes <brief>/pages/ again (its old PNGs removed):
   from the footprint's centre; a round tent: the circle inscribed in the footprint; the catalogue's
   `shape`), and a line of the rules for its kind (a box, a hull, a pole, a round tent); for an exit
   threshold its posts and the passage the feet need; for a ground tile its diamond; for a prop the
-  tile it stands on. Beside it the scale strip at the same x4 (Zampano 30 px, a man 93 px, a storey
+  tile it stands on; for a zone frame its room (the catalogue's `room`, the green box: the importer
+  fits a drawing on any canvas but the frame's exact x4 into it, so the size to deliver is the
+  room's x4). Beside it the scale strip at the same x4 (Zampano 30 px, a man 93 px, a storey
   18 px), a close-up of a small frame, and below the numbers, the certainty, what it depicts and
   avoids, and both banks' swatches with the outline inks.
 - floor_<material>.png and terrain_<kind>.png: a template sheet, every cell of the group at x4,
@@ -267,8 +269,18 @@ def tile_guide(d, e, P, k):
     d.polygon([P(*p) for p in pts], outline=DIAMOND_LINE, width=2)
 
 
+def room_guide(d, e, P, k):
+    """A zone frame's room (the catalogue's `room`, x1 and y1 excluded): the box the importer fits a
+    drawing into (scripts/art/import_brief.py, fit_room)."""
+    x0, y0, x1, y1 = e["room"]
+    (ax, ay), (bx, by) = P(x0, y0), P(x1, y1)
+    d.rectangle([ax, ay, bx - 1, by - 1], outline=GREEN, width=2 if k < 8 else 3)
+
+
 def guides(d, e, P, k):
     group = e["group"]
+    if e.get("room"):
+        room_guide(d, e, P, k)
     if group == "building":
         building_guides(d, e, P, k)
     elif group == "landmark":
@@ -350,9 +362,19 @@ def page(e, palette, path):
     title = f"{e['key']}   ({group}{', ' + e['kind'] if e.get('kind') else ''}{', on water' if e.get('onWater') else ''})"
     d.text((ox, 10), title, font=FB, fill=INK)
     ground = "every pixel opaque (it fills its square)" if e["key"] == "terrainBackdrop" else "transparent around the drawing, 1-bit alpha"
-    d.text((ox, 38), f"DELIVER {e['file']}: {W} x {H} px (x4), {ground}.", font=F, fill=INK)
-    d.text((ox, 58), f"The frame at 1:1: {w} x {h} px, anchor ({ax}, {ay}): ({ax * S}, {ay * S}) at x4, the red cross.", font=F, fill=INK)
     numbers, colours, *rule = legend(e)
+    if e.get("room"):  # the importer fits it into its room: the size to deliver is the room's x4
+        x0, y0, x1, y1 = e["room"]
+        rw, rh = x1 - x0, y1 - y0
+        d.text((ox, 38), f"DELIVER {e['file']}: {rw * S} x {rh * S} px (its room at x4), {ground}.", font=F, fill=INK)
+        d.text((ox, 58), f"The frame at 1:1: {w} x {h} px, anchor ({ax}, {ay}): ({ax * S}, {ay * S}) at x4, the red cross. "
+                         f"Its room: {rw} x {rh} px at ({x0}, {y0}), the green box.", font=F, fill=INK)
+        colours = "green: its room (the catalogue's `room`, where the game draws it); " + colours[:1].lower() + colours[1:]
+        rule = [f"The drawing is fitted into its room, its proportions kept, standing on the room's bottom row; only a canvas exactly x4 "
+                f"of the whole frame ({W} x {H} px) is taken as drawn, where it is drawn."]
+    else:
+        d.text((ox, 38), f"DELIVER {e['file']}: {W} x {H} px (x4), {ground}.", font=F, fill=INK)
+        d.text((ox, 58), f"The frame at 1:1: {w} x {h} px, anchor ({ax}, {ay}): ({ax * S}, {ay * S}) at x4, the red cross.", font=F, fill=INK)
     d.text((ox, 78), numbers, font=F, fill=INK)
     d.text((ox, 98), colours, font=FS, fill=GREY)
     if rule:

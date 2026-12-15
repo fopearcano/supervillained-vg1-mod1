@@ -16,9 +16,15 @@ ignored). Nothing here draws: the images are copied, the atlas's props only cut 
 The kit asks for what the importer (scripts/art/import_brief.py, loaded as a module) does: a building
 at its frame, by its shape (a box by its footprint's corners, open below by its posts' feet, a hull, a
 pole, a round tent: round_radii()); anything else at the room fit_room() fits it into, which for a
-prop (a zone frame) is the box its current drawing fills in the game, not its sheet's frame, and for
-a kit piece its frame down to the anchor's row. check_texts() holds the stated sizes to those rooms,
-and the image prompts free of the map's axes (+i, +j: screen words instead).
+prop (a zone frame) is its room, recorded once in the catalogue (`room`: the box its drawing filled in
+the game before any delivery, import_brief.py --rooms), not its sheet's frame, and for a kit piece its
+frame down to the anchor's row. check_texts() holds the stated sizes to those rooms, and the image
+prompts free of the map's axes (+i, +j: screen words instead) and of the catalogue's keys (an entry
+that says "as <key>" has that entry's description put in, in its own footprint and axis: PROMPT_WORDS,
+avoid_of()).
+
+The kit names the branch the owner uploads the batches to (BRANCH): when the working branch changes,
+change BRANCH and make the kit again (a build on another branch says so).
 
 Left out of the kit, each for a later one (kit_leaves_out): the ground tiles (floors, terrain cells,
 the tile-like zone frames, and the precinct wall's blocks wallBlock_0/1: the game draws one on every
@@ -34,6 +40,7 @@ import importlib.util
 import io
 import json
 import re
+import subprocess
 import sys
 import zipfile
 from pathlib import Path
@@ -47,7 +54,7 @@ TEXTS = BRIEF / "chatgpt"
 KIT_DIR = BRIEF / "kit"
 KIT_NAME = "Venice_Art_Kit"
 REPO_URL = "https://github.com/fopearcano/supervillained-vg1-mod1"
-BRANCH = "claude/gifted-lovelace-ftvgq0"
+BRANCH = "claude/gifted-lovelace-ftvgq0"  # where the owner uploads the batches (a build on another branch says so)
 DEFAULT_BRANCH = "claude/relaxed-wright-e0mdk7"  # what GitHub opens on: not the Venice work's branch
 ZIP_LIMIT_MB = 24  # GitHub takes 25 MB a file in a browser
 
@@ -93,10 +100,15 @@ TILE_FRAMES = {"deep_0", "deep_1", "wallBase_0", "forest_0", "forest_1", "forest
 # a drawing filling it taken as drawn by the importer, not fitted (check_texts).
 CANVASES = [(1024, 1024), (1536, 1024), (1024, 1536)]
 
-# The style shot attached to every chat: the one with the most real art and the fewest placeholder
-# blocks (the share of flat 9 x 9 areas: stMarks 31 %, the camp 35 %, the Piazza, the Arsenale and
-# the Molo 51 to 56 %).
+# The style shot attached to every chat (attach/style-game.png), cut below the story HUD's band: the
+# title, the objective and the meters, the top 70 px of the game's view (STORY.GOAL_POINTER.VISIBLE_TOP),
+# 280 px of the shots, which show a view 200 px wide at x4 (scripts/capture_environment_screens.mjs: 400
+# CSS px at 2 device px each, 800 px wide). The shot with the most real art below the band: St Mark's
+# interior, its characters, mosaic floor and marble, two small placeholder blocks (flat 3 x 3 art-pixel
+# areas below the band: stMarks 25 %, the Lido's landing 23 % but five blocks over its water and sand,
+# the camp 34 %, the Piazza, the Arsenale, the Molo and the apse 51 to 56 %).
 GAME_SHOT = "ch03-stMarks"
+HUD_BAND, SHOT_WIDTH = 280, 800
 STYLE_SHOTS = ["ch03-stMarks", "ch03-lido-camp", "ch03-venice-piazza", "ch03-venice-arsenale", "ch03-venice-molo"]
 
 
@@ -169,9 +181,33 @@ SCREEN_WORDS = [
 ]
 JARGON = re.compile(r"(?<![\w#])[+-][ij]\b|\balong [ij]\b|\bon screen\b|in front of a street")
 
-# A key's own words changed for the image model (each `old` must be in its depicts: checked).
+# A key's own words changed for the image model (each `old` must be in its depicts: checked). An image
+# prompt never names another entry by its key (check_texts: the model knows no keys): an entry that says
+# "as <key>" has that entry's description put in, in this entry's own footprint and axis, and one that
+# names a key for what it means has the thing named in words. An avoid that is "as <key>" is that key's
+# (avoid_of()).
+SM_CUT_W = ("the west (narthex) wall cut away{} (a doll's-house cut, ADAPTATION): a marble base course and the "
+            "bases of the wall arcading, 16 px high, inside the footprint. The +j face (outside, lit) plain brick and "
+            "stone footing; the -j face cannot be seen; the top is the cut, drawn as the wall's section (brick core, "
+            "marble skin both sides).")
 PROMPT_WORDS = {
     "kitSurcoat": [("a folded white surcoat", "a folded off-white (#e6d7ab, never pure white) surcoat")],
+    "procuratiaEnd": [("the west end of the same range: as procuratia, its +j (west) face a finished gable with a "
+                       "corner pier and one arched door.",
+                       "the west end of Ziani's long building on the north side of the Piazza (the later Procuratie "
+                       "Vecchie's ancestor): two storeys, a continuous ground-floor arcade of Veneto-Byzantine stilted "
+                       "round arches with shops, dwellings above with paired arched windows, tiled roof. The arcade is "
+                       "on the SOUTH face (+i, shaded) toward the square; the +j (west) face is a finished gable with a "
+                       "corner pier and one arched door.")],
+    "smCutW": [("the west (narthex) wall cut away, as smCutS: the +j face (outside, lit) brick footing; the top drawn "
+                "as the wall's section.", SM_CUT_W.format(""))],
+    "smCutW3": [("as smCutW, 3 tiles long (beside the west door).", SM_CUT_W.format(" beside the west door, 3 tiles long"))],
+    "smApse": [("the altar under it is drawn by smCiborium, so the apse shows no Pala d'Oro.",
+                "the altar under it is another drawing (the ciborium over the high altar), so the apse shows no altar "
+                "and no Pala d'Oro.")],
+    "vBargeJ": [("the barge of vBargeI with its long axis along j.",
+                 "a flat lagoon barge loaded with sacks of biscuit, casks of water and bread baskets, a pole and an "
+                 "oar; long axis along j.")],
 }
 
 # The kinds the importer fits by their posts' feet when no footprint shows under them (post_corners:
@@ -234,6 +270,13 @@ def depicts(item: dict) -> str:
     for pattern, words in SCREEN_WORDS:
         text = pattern.sub(words, text)
     return text
+
+
+def avoid_of(item: dict, index: dict[str, dict]) -> str:
+    """The catalogue's avoid as an image prompt says it: "as <key>" is that key's avoid."""
+    text = item.get("avoid") or ""
+    same = re.fullmatch(r"as (\w+)", text)
+    return avoid_of(index[same.group(1)], index) if same and same.group(1) in index else text
 
 
 def ramps_of(item: dict) -> tuple[str, ...] | None:
@@ -339,13 +382,13 @@ def object_prompt(item: dict, palette: dict, room) -> list[str]:
 
 def backdrop_prompt(item: dict, palette: dict, room) -> list[str]:
     rw, rh = room.size
-    return ["A seamless tileable pixel-art texture, OPAQUE edge to edge (no transparency), a square canvas of "
-            "1024 x 1024 px, no other size: it repeats left-right and top-bottom with no visible seam.",
+    return ["A seamless tileable pixel-art texture, OPAQUE edge to edge (no transparency), on a square canvas of "
+            "1024 x 1024 px: it repeats left-right and top-bottom with no visible seam.",
             f"What: {depicts(item)}",
             "Deep green-grey lagoon water, small ripple strokes lying flat as on the game's isometric water; hard pixel "
             "edges, no gradient.",
             colour_line(item, palette, inks=False),
-            f"Size: {rw} x {rh} px at 1:1; drawn 4x it is {4 * rw} x {4 * rh}.",
+            f"Size: {rw} x {rh} px in the game; the import script reduces the 1024 x 1024 canvas to it.",
             f"Avoid: {item['avoid']}; tropical blue."]
 
 
@@ -362,8 +405,10 @@ def entry(item: dict, number: str, palette: dict, rooms: dict, ib) -> str:
         w, h = item["size"]
         kind = {"zone frame": "prop", "kit": "a piece of the knight's kit"}.get(item["group"], item["group"])
         prompt = object_prompt(item, palette, room)
+        which = ("its room: the catalogue's `room`, the green box on its sheet" if item["target"] == "zone" else
+                 "its base on the anchor row")
         facts.insert(2, f"fitted into {room.size[0]} x {room.size[1]} at ({room.x0}, {room.y0}) of its {w} x {h} frame "
-                        f"({'the box its current drawing fills' if item['target'] == 'zone' else 'its base on the anchor row'})")
+                        f"({which})")
     where = where_words(item)
     if where:
         facts.insert(2, f"stands in: {where} (the overview's block labelled {key})")
@@ -387,8 +432,8 @@ def worklist(index: dict[str, dict], palette: dict, rooms: dict, ib) -> str:
            f"most), {FIRST_BATCHES + 1}-{len(BATCHES)} the next. Each entry gives the file name to save the drawing under "
            f"(`<name>.png`), its spec sheet, where it stands, and the image prompt to use. RULES.md holds for every one.",
            "", "A building's size is its sheet's frame. A prop's and a kit piece's Size is the box the import script fits it "
-           "into (for a prop, the box its drawing fills in the game today), not its sheet's frame: draw it in that box's "
-           "proportions.",
+           "into, not its sheet's frame: draw it in that box's proportions. For a prop it is its room (the box its drawing "
+           "filled in the game before any drawing was delivered, kept in the catalogue), the green box on its sheet.",
            "", "Not in this kit (later kits): the ground tiles (floors, shores, quays, the lagoon and masonry tiles, the "
            "dune grass), the precinct wall's blocks (wallBlock_0 and wallBlock_1: the game draws one on every wall tile, "
            "so they must join like tiles), the One-Dog Band's animation frames, the gangplank exits and the six dressed "
@@ -404,7 +449,7 @@ def worklist(index: dict[str, dict], palette: dict, rooms: dict, ib) -> str:
                 f"{len(keys)} drawings, {priority}. Deliver as **{batch_zip(n)}**: the PNGs below, each named as given, "
                 f"at the zip's root.", ""]
         for m, key in enumerate(keys, 1):
-            out.append(entry(index[key], f"{n}.{m}", palette, rooms, ib))
+            out.append(entry({**index[key], "avoid": avoid_of(index[key], index)}, f"{n}.{m}", palette, rooms, ib))
     return "\n".join(out).rstrip() + "\n"
 
 
@@ -470,7 +515,8 @@ def rules_text(palette: dict) -> str:
     Draw at 4x (each art pixel a 4 x 4 block) or larger: the import script reduces it.
 13. **A prop or a piece of the knight's kit** is fitted into the box its worklist entry gives (its
     Size): its proportions kept, scaled to fit inside, standing at the box's bottom. Drawn in other
-    proportions it comes in smaller. Its spec sheet shows its whole frame: the worklist's Size wins.
+    proportions it comes in smaller. A prop's spec sheet shows that box in green inside its whole frame
+    (its room); a kit piece's shows its whole frame: the worklist's Size wins.
 
 ## What the import script does with a drawing
 
@@ -496,7 +542,7 @@ def prompt_text() -> str:
 The zip I attach ({KIT_NAME}.zip) holds:
 - RULES.md: the rules every drawing follows.
 - WORKLIST.md: every drawing, in numbered batches; for each, the file name to save it under and a ready-made image prompt.
-- pages/<name>.png: a spec sheet per drawing (its footprint with the lit and shaded faces, its height, the scale, the palette). For reading only: never copy or edit a sheet. Ignore a sheet's DELIVER size: it is for an artist drawing by hand (your images keep their canvas: the script resizes them). For a prop or a piece of the knight's kit, the worklist's Size wins over the frame its sheet shows.
+- pages/<name>.png: a spec sheet per drawing (its footprint with the lit and shaded faces, its height, the scale, the palette). For reading only: never copy or edit a sheet. Ignore a sheet's DELIVER size: it is for an artist drawing by hand (your images keep their canvas: the script resizes them). For a prop, the worklist's Size is the green box on its sheet; for a piece of the knight's kit, the worklist's Size wins over the frame its sheet shows.
 - overview/: the three stages as they are now, each building a plain block labelled with its name, standing where your drawing will stand.
 - style/: the game as it looks now.
 The two images attached next to the zip show the game as it is now (its characters drawn about ten times the buildings' scale on purpose) and props drawn for it before. Match their pixel style (pixel size, outlines, shading, colours), not their viewpoint or subjects: several of those props are drawn front-on, while yours follow the 2:1 isometric rules exactly. Copy none of their subjects: no crenellations, no set sails and no crosses on sails, no square sails, no chequered flag, no HUD text or bars, and no plain blocks with names (those blocks are placeholders your drawings replace).
@@ -621,6 +667,9 @@ def check_batches(items: list[dict]) -> list[str]:
             problems.append(f"{item['key']} is first priority but in batch {seen[item['key']]}")
         if item["key"] in seen and item["group"] != "building" and not ramps_of(item):
             problems.append(f"{item['key']}: no colour ramps for its image prompt (OBJECT_RAMPS)")
+        if item["key"] in seen and item["target"] == "zone" and not item.get("room"):
+            problems.append(f"{item['key']}: a prop with no `room` in the catalogue (the importer would fit it into the box "
+                            f"its current drawing fills): python3 -I scripts/art/import_brief.py --rooms")
         for old, _ in PROMPT_WORDS.get(item["key"], []):
             if old not in item["depicts"]:
                 problems.append(f"{item['key']}: PROMPT_WORDS's {old!r} is no longer in its depicts")
@@ -628,15 +677,24 @@ def check_batches(items: list[dict]) -> list[str]:
 
 
 def check_texts(index: dict[str, dict], rooms: dict, body: dict[str, str], ib) -> list[str]:
-    """What the texts state against what the importer does: every prop's, kit piece's and the
-    backdrop's Size (at 1:1 and x4) is the room fit_room() fits it into; none of ChatGPT's canvases,
-    nor that x4 size, is an exact multiple of its frame where the room is not the whole frame (the
-    importer would take such a canvas as drawn, not fit it); no image prompt names the map's axes."""
+    """What the texts state against what the importer does: every prop's and kit piece's Size (at 1:1
+    and x4) is the room fit_room() fits it into, the backdrop's its frame, reduced from 1024 x 1024; none
+    of ChatGPT's canvases, nor that x4 size, is an exact multiple of its frame where the room is not the
+    whole frame (the importer would take such a canvas as drawn, not fit it); no image prompt names the
+    map's axes, nor any key of the catalogue but those of the other briefs (`other`: hound, tear, mask
+    and halo are words too); an entry's own key is its Save-as name, outside its prompt."""
     problems = []
     entries = dict(re.findall(r"^### \S+  (\S+)  .*?\n(.*?)(?=^### |^## |\Z)", body["WORKLIST.md"], re.M | re.S))
     for key, room in rooms.items():
         item, text = index[key], entries.get(key, "")
         rw, rh = room.size
+        if key == "terrainBackdrop":
+            k = ib.exact_factor(SimpleNamespace(width=1024, height=1024), *item["size"])
+            if (f"Size: {rw} x {rh} px in the game; the import script reduces the 1024 x 1024 canvas to it" not in text
+                    or "drawn 4x" in text or not k):
+                problems.append(f"{key}: its prompt must ask for 1024 x 1024 alone, reduced to its {rw} x {rh} by the "
+                                f"import script (x{k or '?'} of its frame)")
+            continue
         size = re.search(r"Size: (\d+) x (\d+) px at 1:1.*?drawn 4x it is (\d+) x (\d+)", text)
         stated = tuple(int(v) for v in size.groups()) if size else None
         if stated != (rw, rh, 4 * rw, 4 * rh):
@@ -649,11 +707,17 @@ def check_texts(index: dict[str, dict], rooms: dict, body: dict[str, str], ib) -
                 if k:
                     problems.append(f"{key}: a {cw} x {ch} canvas is x{k} of its {w} x {h} frame: the importer would "
                                     f"take it as drawn, not fit it into its {rw} x {rh} box")
-    for block in re.findall(r"```text\n(.*?)```", body["WORKLIST.md"], re.S):
-        for line in block.splitlines():
-            if JARGON.search(line):
-                key = next((k for k, t in entries.items() if line in t), "?")
-                problems.append(f"{key}: the map's axes or an artist's note in its image prompt ({JARGON.search(line).group(0)!r}): SCREEN_WORDS")
+    keys = re.compile(r"(?<![\w])(" + "|".join(sorted((re.escape(k) for k, i in index.items() if i.get("target") != "other"),
+                                                       key=len, reverse=True)) + r")(?![\w])")
+    for key, text in entries.items():
+        for block in re.findall(r"```text\n(.*?)```", text, re.S):
+            for line in block.splitlines():
+                if JARGON.search(line):
+                    problems.append(f"{key}: the map's axes or an artist's note in its image prompt ({JARGON.search(line).group(0)!r}): SCREEN_WORDS")
+            named = sorted({m for m in keys.findall(block) if m != key})
+            if named:
+                problems.append(f"{key}: its image prompt names {', '.join(named)} by key (the model knows no keys): "
+                                f"the thing in words (PROMPT_WORDS, avoid_of)")
     return problems
 
 
@@ -661,6 +725,15 @@ def png_bytes(image: Image.Image) -> bytes:
     buf = io.BytesIO()
     image.save(buf, "PNG", optimize=True)
     return buf.getvalue()
+
+
+def style_game() -> bytes:
+    """The game shot attached to every chat, below the story HUD's band (GAME_SHOT)."""
+    shot = Image.open(ROOT / "docs/screens/environments/new" / f"{GAME_SHOT}.png")
+    if shot.width != SHOT_WIDTH:
+        raise SystemExit(f"{GAME_SHOT}.png is {shot.width} px wide, not {SHOT_WIDTH}: HUD_BAND is measured on the "
+                         f"shots of scripts/capture_environment_screens.mjs")
+    return png_bytes(shot.crop((0, HUD_BAND, shot.width, shot.height)))
 
 
 def style_props() -> bytes:
@@ -673,7 +746,7 @@ def style_props() -> bytes:
 def build_zip(index: dict[str, dict], body: dict[str, str], out: Path) -> tuple[int, int]:
     shots = ROOT / "docs/screens/environments/new"
     files: list[tuple[str, bytes]] = [(name, text.encode()) for name, text in body.items()]
-    files.append(("attach/style-game.png", (shots / f"{GAME_SHOT}.png").read_bytes()))
+    files.append(("attach/style-game.png", style_game()))
     files.append(("attach/style-props.png", style_props()))
     for shot in STYLE_SHOTS:
         files.append((f"style/{shot}.png", (shots / f"{shot}.png").read_bytes()))
@@ -689,6 +762,16 @@ def build_zip(index: dict[str, dict], body: dict[str, str], out: Path) -> tuple[
             info.external_attr = 0o644 << 16
             z.writestr(info, data)
     return len(files), out.stat().st_size
+
+
+def git_branch() -> str | None:
+    """The branch this checkout is on (None: no git, or no branch)."""
+    try:
+        out = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "--abbrev-ref", "HEAD"],
+                             capture_output=True, text=True, check=True).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        return None
+    return out if out and out != "HEAD" else None
 
 
 def main() -> int:
@@ -726,6 +809,10 @@ def main() -> int:
     print(f"ok     {(KIT_DIR / (KIT_NAME + '.zip')).relative_to(ROOT)}: {count} files, {size / 1e6:.1f} MB")
     for why in left:
         print(f"left   {sum(1 for i in items if kit_leaves_out(i) == why)} keys: {why}")
+    branch = git_branch()
+    if branch and branch != BRANCH:
+        print(f"note   the kit sends the owner's zips to {BRANCH}, this checkout is on {branch}: if the batches "
+              f"go to {branch} now, change BRANCH in {Path(__file__).relative_to(ROOT)} and make the kit again")
     return 0
 
 

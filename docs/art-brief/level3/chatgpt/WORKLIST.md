@@ -2,7 +2,7 @@
 
 83 drawings in 12 batches. Batches 1-7 are the first priority (what the player sees most), 8-12 the next. Each entry gives the file name to save the drawing under (`<name>.png`), its spec sheet, where it stands, and the image prompt to use. RULES.md holds for every one.
 
-A building's size is its sheet's frame. A prop's and a kit piece's Size is the box the import script fits it into (for a prop, the box its drawing fills in the game today), not its sheet's frame: draw it in that box's proportions.
+A building's size is its sheet's frame. A prop's and a kit piece's Size is the box the import script fits it into, not its sheet's frame: draw it in that box's proportions. For a prop it is its room (the box its drawing filled in the game before any drawing was delivered, kept in the catalogue), the green box on its sheet.
 
 Not in this kit (later kits): the ground tiles (floors, shores, quays, the lagoon and masonry tiles, the dune grass), the precinct wall's blocks (wallBlock_0 and wallBlock_1: the game draws one on every wall tile, so they must join like tiles), the One-Dog Band's animation frames, the gangplank exits and the six dressed ships of level 4.1. Until a drawing is delivered the game shows a plain block labelled with its name, so any drawing can be skipped.
 
@@ -125,13 +125,13 @@ Save as: **procuratiaEnd.png** · spec sheet: pages/procuratiaEnd.png · stands 
 
 ```text
 Isometric pixel art at 2:1 (ground edges rise 1 px for every 2 px across, 26.57 degrees, NOT 30), one object alone on a transparent background, a square canvas.
-What: the west end of the same range: as procuratia, its lower-left (west) face a finished gable with a corner pier and one arched door.
+What: the west end of Ziani's long building on the north side of the Piazza (the later Procuratie Vecchie's ancestor): two storeys, a continuous ground-floor arcade of Veneto-Byzantine stilted round arches with shops, dwellings above with paired arched windows, tiled roof. The arcade is on the SOUTH face (lower-right, shaded) toward the square; the lower-left (west) face is a finished gable with a corner pier and one arched door.
 Footprint: 4 x 4 tiles, a diamond 128 x 64 px at 1:1. The lower-left face (WEST, lit) runs along 4 tiles, the lower-right face (SOUTH, shaded) along 4 tiles. The walls rise straight up from the diamond's edges; nothing below its two lower edges (no ground, shadow, plinth, steps or stair outside it).
 The diamond's left and right corners are the drawing's left and right edges: eaves, a roof or an awning never stand out beyond them (what does is cut), and the height is measured over the walls' diamond.
 Height: walls 36 px (about 2 storeys) + roof 12 px = 48 px above the diamond. The whole drawing at 1:1 is 128 x 112 px, 1.1 times as wide as it is tall: keep exactly that outline; drawn 4x it is 512 x 448.
 Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent, never white. No text, letters or signature. Venice, 1201-1202.
 Colours (each ramp base, shade, light): roof #f06456 #975554 #f0ac8e; walls and stone #d8c99b #89947f #e6d7ab; timber #8e5b3b #5b5044 #c7a983; cloth #d86843 #895849 #e6ae86; outlines in the inks.
-Avoid: as procuratia.
+Avoid: the Procuratie Vecchie of 1512 (three storeys, 50 arches), the clock tower (1496-99), cafe arcades.
 ```
 
 ### 2.5  sanGeminiano  (landmark, 4 x 3 tiles)
@@ -580,7 +580,7 @@ The diamond's left and right corners are the drawing's left and right edges: eav
 Height: walls 100 px (about 5.5 storeys) + roof 12 px = 112 px above the diamond. The whole drawing at 1:1 is 96 x 160 px, 1.7 times as tall as it is wide: keep exactly that outline; drawn 4x it is 384 x 640.
 Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent, never white. No text, letters or signature. Venice, 1201-1202.
 Colours (each ramp base, shade, light): roof #f06456 #975554 #f0ac8e; walls and stone #d8c99b #89947f #e6d7ab; timber #8e5b3b #5b5044 #c7a983; cloth #d86843 #895849 #e6ae86; outlines in the inks.
-Avoid: as smWallN.
+Avoid: Gothic tracery, Renaissance altars.
 ```
 
 ### 6.3  smCutS  (interior, 2 x 4 tiles)
@@ -604,7 +604,7 @@ Save as: **smCutW.png** · spec sheet: pages/smCutW.png · stands in: stMarks x3
 
 ```text
 Isometric pixel art at 2:1 (ground edges rise 1 px for every 2 px across, 26.57 degrees, NOT 30), one object alone on a transparent background, a landscape canvas.
-What: the west (narthex) wall cut away, as smCutS: the lower-left face (outside, lit) brick footing; the top drawn as the wall's section.
+What: the west (narthex) wall cut away (a doll's-house cut, ADAPTATION): a marble base course and the bases of the wall arcading, 16 px high, inside the footprint. The lower-left face (outside, lit) plain brick and stone footing; the upper-right face cannot be seen; the top is the cut, drawn as the wall's section (brick core, marble skin both sides).
 Footprint: 4 x 2 tiles, a diamond 96 x 48 px at 1:1. The lower-left face (WEST, lit) runs along 4 tiles, the lower-right face (SOUTH, shaded) along 2 tiles. The walls rise straight up from the diamond's edges; nothing below its two lower edges (no ground, shadow, plinth, steps or stair outside it).
 The diamond's left and right corners are the drawing's left and right edges: eaves, a roof or an awning never stand out beyond them (what does is cut), and the height is measured over the walls' diamond.
 Height: walls 14 px (lower than one storey) + roof 2 px = 16 px above the diamond. The whole drawing at 1:1 is 96 x 64 px, 1.5 times as wide as it is tall: keep exactly that outline; drawn 4x it is 384 x 256.
@@ -619,7 +619,7 @@ Save as: **smCutW3.png** · spec sheet: pages/smCutW3.png · stands in: stMarks 
 
 ```text
 Isometric pixel art at 2:1 (ground edges rise 1 px for every 2 px across, 26.57 degrees, NOT 30), one object alone on a transparent background, a landscape canvas.
-What: as smCutW, 3 tiles long (beside the west door).
+What: the west (narthex) wall cut away beside the west door, 3 tiles long (a doll's-house cut, ADAPTATION): a marble base course and the bases of the wall arcading, 16 px high, inside the footprint. The lower-left face (outside, lit) plain brick and stone footing; the upper-right face cannot be seen; the top is the cut, drawn as the wall's section (brick core, marble skin both sides).
 Footprint: 3 x 2 tiles, a diamond 80 x 40 px at 1:1. The lower-left face (WEST, lit) runs along 3 tiles, the lower-right face (SOUTH, shaded) along 2 tiles. The walls rise straight up from the diamond's edges; nothing below its two lower edges (no ground, shadow, plinth, steps or stair outside it).
 The diamond's left and right corners are the drawing's left and right edges: eaves, a roof or an awning never stand out beyond them (what does is cut), and the height is measured over the walls' diamond.
 Height: walls 14 px (lower than one storey) + roof 2 px = 16 px above the diamond. The whole drawing at 1:1 is 80 x 56 px, 1.4 times as wide as it is tall: keep exactly that outline; drawn 4x it is 320 x 224.
@@ -698,7 +698,7 @@ Save as: **smApse.png** · spec sheet: pages/smApse.png · stands in: stMarks (t
 
 ```text
 Isometric pixel art at 2:1 (ground edges rise 1 px for every 2 px across, 26.57 degrees, NOT 30), one object alone on a transparent background, a square canvas.
-What: the apse (its lower-left face toward the nave): a GOLD half-dome with Christ enthroned in mosaic over a marble wall; the altar under it is drawn by smCiborium, so the apse shows no Pala d'Oro.
+What: the apse (its lower-left face toward the nave): a GOLD half-dome with Christ enthroned in mosaic over a marble wall; the altar under it is another drawing (the ciborium over the high altar), so the apse shows no altar and no Pala d'Oro.
 Footprint: 6 x 3 tiles, a diamond 144 x 72 px at 1:1. The lower-left face (WEST, lit) runs along 6 tiles, the lower-right face (SOUTH, shaded) along 3 tiles. The walls rise straight up from the diamond's edges; nothing below its two lower edges (no ground, shadow, plinth, steps or stair outside it).
 The diamond's left and right corners are the drawing's left and right edges: eaves, a roof or an awning never stand out beyond them (what does is cut), and the height is measured over the walls' diamond.
 Height: walls 88 px (about 5 storeys) + roof 16 px = 104 px above the diamond. The whole drawing at 1:1 is 144 x 176 px, 1.2 times as tall as it is wide: keep exactly that outline; drawn 4x it is 576 x 704.
@@ -727,11 +727,11 @@ Avoid: the Baroque altars, the Pala as enlarged in 1209 and 1345.
 Save as: **terrainBackdrop.png** · spec sheet: pages/terrainBackdrop.png · certainty: LIKELY
 
 ```text
-A seamless tileable pixel-art texture, OPAQUE edge to edge (no transparency), a square canvas of 1024 x 1024 px, no other size: it repeats left-right and top-bottom with no visible seam.
+A seamless tileable pixel-art texture, OPAQUE edge to edge (no transparency), on a square canvas of 1024 x 1024 px: it repeats left-right and top-bottom with no visible seam.
 What: the lagoon seen past the map: water only, NO HORIZON and no islands (the engine tiles it in BOTH axes as a TilingSprite): it must tile seamlessly left-right and top-bottom
 Deep green-grey lagoon water, small ripple strokes lying flat as on the game's isometric water; hard pixel edges, no gradient.
 Colours (each ramp base, shade, light): deep water #107087 #0c566c #168fa8.
-Size: 128 x 128 px at 1:1; drawn 4x it is 512 x 512.
+Size: 128 x 128 px in the game; the import script reduces the 1024 x 1024 canvas to it.
 Avoid: a horizon line, islands, sky; tropical blue.
 ```
 
@@ -959,13 +959,13 @@ Save as: **vBargeJ.png** · spec sheet: pages/vBargeJ.png · stands in: lido x2 
 
 ```text
 Isometric pixel art at 2:1 (ground edges rise 1 px for every 2 px across, 26.57 degrees, NOT 30), one object alone on a transparent background, a landscape canvas.
-What: the barge of vBargeI with its long axis running down to the left.
+What: a flat lagoon barge loaded with sacks of biscuit, casks of water and bread baskets, a pole and an oar; long axis running down to the left.
 Footprint: 1 x 3 tiles, a diamond 64 x 32 px at 1:1. The hull alone, its length running from the upper right down to the lower left, its broadside the lower-right face, stern to bow (the spur included) reaching both sides of the frame; its keel sits on the diamond's two lower edges. No sea, water, ripples, reflection or shadow: the game draws the water.
 Faces: the lower-left (WNW, lit), the lower-right (SSW, shaded).
 Height: the hull and its masts reach 14 px above the diamond. The whole drawing at 1:1 is 64 x 46 px, 1.4 times as wide as it is tall: keep exactly that outline; drawn 4x it is 256 x 184.
 Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent, never white. No text, letters or signature. Venice, 1201-1202.
 Colours (each ramp base, shade, light): roof #f06456 #975554 #f0ac8e; walls and stone #d8c99b #89947f #e6d7ab; timber #8e5b3b #5b5044 #c7a983; cloth #d86843 #895849 #e6ae86; outlines in the inks.
-Avoid: as vBargeI.
+Avoid: a gondola, motor boats.
 ```
 
 ## Batch 10: the crusaders' camp on the Lido
@@ -1085,7 +1085,7 @@ The diamond's left and right corners are the drawing's left and right edges: eav
 Height: walls 16 px (lower than one storey) + roof 24 px = 40 px above the diamond. The whole drawing at 1:1 is 64 x 72 px, 1.1 times as tall as it is wide: keep exactly that outline; drawn 4x it is 256 x 288.
 Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent, never white. No text, letters or signature. Venice, 1201-1202.
 Colours (each ramp base, shade, light): roof #f06456 #975554 #f0ac8e; walls and stone #d8c99b #89947f #e6d7ab; timber #8e5b3b #5b5044 #c7a983; cloth #d86843 #895849 #e6ae86; outlines in the inks.
-Avoid: as vPavilionA.
+Avoid: modern marquees.
 ```
 
 ## Batch 11: props: the well, the post, the stall, the tents, the far ships
@@ -1094,7 +1094,7 @@ Avoid: as vPavilionA.
 
 ### 11.1  fountain_0  (prop)
 
-Save as: **fountain_0.png** · spec sheet: pages/fountain_0.png · fitted into 15 x 15 at (2, 9) of its 18 x 26 frame (the box its current drawing fills) · certainty: LIKELY
+Save as: **fountain_0.png** · spec sheet: pages/fountain_0.png · fitted into 15 x 15 at (2, 9) of its 18 x 26 frame (its room: the catalogue's `room`, the green box on its sheet) · certainty: LIKELY
 
 ```text
 Pixel art seen from the game's isometric viewpoint (2:1, 26.57 degrees), one object alone on a transparent background, a square canvas.
@@ -1108,7 +1108,7 @@ Avoid: a fountain with a jet.
 
 ### 11.2  pole_0  (prop)
 
-Save as: **pole_0.png** · spec sheet: pages/pole_0.png · fitted into 10 x 18 at (1, 33) of its 12 x 52 frame (the box its current drawing fills) · certainty: LIKELY
+Save as: **pole_0.png** · spec sheet: pages/pole_0.png · fitted into 10 x 18 at (1, 33) of its 12 x 52 frame (its room: the catalogue's `room`, the green box on its sheet) · certainty: LIKELY
 
 ```text
 Pixel art seen from the game's isometric viewpoint (2:1, 26.57 degrees), one object alone on a transparent background, a portrait canvas.
@@ -1122,7 +1122,7 @@ Avoid: a lamp post.
 
 ### 11.3  stall_0  (prop)
 
-Save as: **stall_0.png** · spec sheet: pages/stall_0.png · fitted into 34 x 25 at (1, 12) of its 36 x 40 frame (the box its current drawing fills) · certainty: LIKELY
+Save as: **stall_0.png** · spec sheet: pages/stall_0.png · fitted into 34 x 25 at (1, 12) of its 36 x 40 frame (its room: the catalogue's `room`, the green box on its sheet) · certainty: LIKELY
 
 ```text
 Pixel art seen from the game's isometric viewpoint (2:1, 26.57 degrees), one object alone on a transparent background, a landscape canvas.
@@ -1136,7 +1136,7 @@ Avoid: modern umbrellas.
 
 ### 11.4  crate_0  (prop)
 
-Save as: **crate_0.png** · spec sheet: pages/crate_0.png · fitted into 18 x 17 at (1, 1) of its 20 x 20 frame (the box its current drawing fills) · certainty: LIKELY
+Save as: **crate_0.png** · spec sheet: pages/crate_0.png · fitted into 18 x 17 at (1, 1) of its 20 x 20 frame (its room: the catalogue's `room`, the green box on its sheet) · certainty: LIKELY
 
 ```text
 Pixel art seen from the game's isometric viewpoint (2:1, 26.57 degrees), one object alone on a transparent background, a square canvas.
@@ -1150,7 +1150,7 @@ Avoid: a nailed modern crate.
 
 ### 11.5  tent_0  (prop)
 
-Save as: **tent_0.png** · spec sheet: pages/tent_0.png · fitted into 38 x 26 at (1, 12) of its 40 x 40 frame (the box its current drawing fills) · certainty: CONJECTURE
+Save as: **tent_0.png** · spec sheet: pages/tent_0.png · fitted into 38 x 26 at (1, 12) of its 40 x 40 frame (its room: the catalogue's `room`, the green box on its sheet) · certainty: CONJECTURE
 
 ```text
 Pixel art seen from the game's isometric viewpoint (2:1, 26.57 degrees), one object alone on a transparent background, a landscape canvas.
@@ -1164,7 +1164,7 @@ Avoid: invented heraldry.
 
 ### 11.6  tent_1  (prop)
 
-Save as: **tent_1.png** · spec sheet: pages/tent_1.png · fitted into 38 x 28 at (1, 10) of its 40 x 40 frame (the box its current drawing fills) · certainty: CONJECTURE
+Save as: **tent_1.png** · spec sheet: pages/tent_1.png · fitted into 38 x 28 at (1, 10) of its 40 x 40 frame (its room: the catalogue's `room`, the green box on its sheet) · certainty: CONJECTURE
 
 ```text
 Pixel art seen from the game's isometric viewpoint (2:1, 26.57 degrees), one object alone on a transparent background, a landscape canvas.
@@ -1178,7 +1178,7 @@ Avoid: invented heraldry.
 
 ### 11.7  galley_0  (prop)
 
-Save as: **galley_0.png** · spec sheet: pages/galley_0.png · fitted into 70 x 41 at (1, 12) of its 72 x 60 frame (the box its current drawing fills) · certainty: LIKELY
+Save as: **galley_0.png** · spec sheet: pages/galley_0.png · fitted into 70 x 41 at (1, 12) of its 72 x 60 frame (its room: the catalogue's `room`, the green box on its sheet) · certainty: LIKELY
 
 ```text
 Pixel art seen from the game's isometric viewpoint (2:1, 26.57 degrees), one object alone on a transparent background, a landscape canvas.
@@ -1192,7 +1192,7 @@ Avoid: square sails, carracks.
 
 ### 11.8  galley_1  (prop)
 
-Save as: **galley_1.png** · spec sheet: pages/galley_1.png · fitted into 70 x 45 at (1, 8) of its 72 x 60 frame (the box its current drawing fills) · certainty: LIKELY
+Save as: **galley_1.png** · spec sheet: pages/galley_1.png · fitted into 70 x 45 at (1, 8) of its 72 x 60 frame (its room: the catalogue's `room`, the green box on its sheet) · certainty: LIKELY
 
 ```text
 Pixel art seen from the game's isometric viewpoint (2:1, 26.57 degrees), one object alone on a transparent background, a landscape canvas.
@@ -1210,7 +1210,7 @@ Avoid: square sails, carracks.
 
 ### 12.1  tree_0  (prop)
 
-Save as: **tree_0.png** · spec sheet: pages/tree_0.png · fitted into 38 x 37 at (1, 21) of its 40 x 60 frame (the box its current drawing fills) · certainty: LIKELY
+Save as: **tree_0.png** · spec sheet: pages/tree_0.png · fitted into 38 x 37 at (1, 21) of its 40 x 60 frame (its room: the catalogue's `room`, the green box on its sheet) · certainty: LIKELY
 
 ```text
 Pixel art seen from the game's isometric viewpoint (2:1, 26.57 degrees), one object alone on a transparent background, a square canvas.
@@ -1224,7 +1224,7 @@ Avoid: palms, oaks.
 
 ### 12.2  tree_1  (prop)
 
-Save as: **tree_1.png** · spec sheet: pages/tree_1.png · fitted into 24 x 56 at (9, 2) of its 40 x 60 frame (the box its current drawing fills) · certainty: LIKELY
+Save as: **tree_1.png** · spec sheet: pages/tree_1.png · fitted into 24 x 56 at (9, 2) of its 40 x 60 frame (its room: the catalogue's `room`, the green box on its sheet) · certainty: LIKELY
 
 ```text
 Pixel art seen from the game's isometric viewpoint (2:1, 26.57 degrees), one object alone on a transparent background, a portrait canvas.
@@ -1238,7 +1238,7 @@ Avoid: palms, oaks.
 
 ### 12.3  tree_2  (prop)
 
-Save as: **tree_2.png** · spec sheet: pages/tree_2.png · fitted into 38 x 31 at (1, 27) of its 40 x 60 frame (the box its current drawing fills) · certainty: LIKELY
+Save as: **tree_2.png** · spec sheet: pages/tree_2.png · fitted into 38 x 31 at (1, 27) of its 40 x 60 frame (its room: the catalogue's `room`, the green box on its sheet) · certainty: LIKELY
 
 ```text
 Pixel art seen from the game's isometric viewpoint (2:1, 26.57 degrees), one object alone on a transparent background, a square canvas.
@@ -1252,7 +1252,7 @@ Avoid: palms, oaks.
 
 ### 12.4  vine_0  (prop)
 
-Save as: **vine_0.png** · spec sheet: pages/vine_0.png · fitted into 24 x 13 at (1, 9) of its 26 x 24 frame (the box its current drawing fills) · certainty: LIKELY
+Save as: **vine_0.png** · spec sheet: pages/vine_0.png · fitted into 24 x 13 at (1, 9) of its 26 x 24 frame (its room: the catalogue's `room`, the green box on its sheet) · certainty: LIKELY
 
 ```text
 Pixel art seen from the game's isometric viewpoint (2:1, 26.57 degrees), one object alone on a transparent background, a landscape canvas.
@@ -1265,7 +1265,7 @@ Colours (each ramp base, shade, light): foliage #205a57 #5c9c63 #b2c494; timber 
 
 ### 12.5  forestTree_0  (prop)
 
-Save as: **forestTree_0.png** · spec sheet: pages/forestTree_0.png · fitted into 34 x 34 at (1, 20) of its 36 x 56 frame (the box its current drawing fills) · certainty: LIKELY
+Save as: **forestTree_0.png** · spec sheet: pages/forestTree_0.png · fitted into 34 x 34 at (1, 20) of its 36 x 56 frame (its room: the catalogue's `room`, the green box on its sheet) · certainty: LIKELY
 
 ```text
 Pixel art seen from the game's isometric viewpoint (2:1, 26.57 degrees), one object alone on a transparent background, a square canvas.
@@ -1278,7 +1278,7 @@ Colours (each ramp base, shade, light): foliage #205a57 #5c9c63 #b2c494; timber 
 
 ### 12.6  forestTree_1  (prop)
 
-Save as: **forestTree_1.png** · spec sheet: pages/forestTree_1.png · fitted into 34 x 36 at (1, 18) of its 36 x 56 frame (the box its current drawing fills) · certainty: LIKELY
+Save as: **forestTree_1.png** · spec sheet: pages/forestTree_1.png · fitted into 34 x 36 at (1, 18) of its 36 x 56 frame (its room: the catalogue's `room`, the green box on its sheet) · certainty: LIKELY
 
 ```text
 Pixel art seen from the game's isometric viewpoint (2:1, 26.57 degrees), one object alone on a transparent background, a square canvas.

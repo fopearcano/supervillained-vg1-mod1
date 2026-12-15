@@ -58,7 +58,8 @@
     Draw at 4x (each art pixel a 4 x 4 block) or larger: the import script reduces it.
 13. **A prop or a piece of the knight's kit** is fitted into the box its worklist entry gives (its
     Size): its proportions kept, scaled to fit inside, standing at the box's bottom. Drawn in other
-    proportions it comes in smaller. Its spec sheet shows its whole frame: the worklist's Size wins.
+    proportions it comes in smaller. A prop's spec sheet shows that box in green inside its whole frame
+    (its room); a kit piece's shows its whole frame: the worklist's Size wins.
 
 ## What the import script does with a drawing
 

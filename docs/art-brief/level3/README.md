@@ -8,8 +8,8 @@ the frame it has today. A delivery replaces them without any change to the code.
 
 | file | what it is |
 |---|---|
-| `catalogue.json` | every key: its file name, where it goes (`target`, `out`), its frame at 1:1 (`size`, `anchor`) and at x4 (`size_x4`, the size to deliver), its certainty, what it `depicts` and what to `avoid`, its `priority`, its page; on top the palette, the scale and the changes made to the design's catalogue (`changes`) |
-| `pages/` | one page per key (`<key>.png`), one sheet per floor material (`floor_<material>.png`) and terrain kind (`terrain_<kind>.png`): the frame at x4 with its guides, the scale strip, the palette. Made by `scripts/art/brief_pages.py` from `catalogue.json` alone |
+| `catalogue.json` | every key: its file name, where it goes (`target`, `out`), its frame at 1:1 (`size`, `anchor`) and at x4 (`size_x4`, the size to deliver), a zone frame's `room` (the box its drawing is fitted into, `[x0, y0, x1, y1]`: below), its certainty, what it `depicts` and what to `avoid`, its `priority`, its page; on top the palette, the scale and the changes made to the design's catalogue (`changes`) |
+| `pages/` | one page per key (`<key>.png`), one sheet per floor material (`floor_<material>.png`) and terrain kind (`terrain_<kind>.png`): the frame at x4 with its guides, the scale strip, the palette; a zone frame's page draws its room (the green box, its size; its DELIVER size is the room's x4). Made by `scripts/art/brief_pages.py` from `catalogue.json` alone |
 | `overview/` | each stage seen as in the game, twice its size (`venice.png`, `stMarks.png`, `lido.png`): every building a plain block at its footprint and height, labelled with its key, the ground by kind, the props, the scenes' markers, the compass. Where each drawing stands and what stands in front of it. `stages.json`: the stages drawn. Made by `scripts/art/brief_overview.py` |
 | `delivery/` | where the delivered PNGs go, for an import (or give the importer a zip); git ignores the PNGs there: keep the delivery as delivered, the zip, in the repository's `zips/` |
 | `IMPORT.md` | the importer's last report |
@@ -142,21 +142,26 @@ share near the brief's ramps and inks, any black):
   the frame by its kind's shape: a box so that its footprint's corners land on the frame's diamond
   (an awning or a ciborium, open below, by its posts' feet; a step or an outside stair standing out
   of a wall is passed over); a hull across the frame, set down on the lower edges; a pole by its
-  height, its foot on the footprint's centre; a round tent by its wall. A zone frame goes into the
-  box its current drawing fills; a floor or terrain cell in the middle of its frame; the backdrop
+  height, its foot on the footprint's centre; a round tent by its wall. A zone frame goes into its
+  room, standing on its bottom row (the catalogue's `room`: the box its drawing filled before any
+  delivery, recorded once by `--rooms`, below; without one, the box its current drawing fills, which
+  a delivery drawn with a margin would shrink for the next); a floor or terrain cell in the middle of its frame; the backdrop
   covers its frame, its middle kept (a 1536 x 1024 canvas loses its sides: the engine tiles the
   backdrop, so a transparent band would show as a stripe); anything else with its base on its
   anchor's row. A canvas exactly 4 (or k) times the frame is taken as drawn (reduced by area) only
   when the drawing fills its frame there: its foot within 2 px of the frame's foot at 1:k and its
   footprint's diamond (its posts' feet when it is open below, else its width) within 2 % of the
-  frame's width; a side corner cut by the canvas's edge (a drawing shifted on its canvas) is put
-  by the other side. An image model's canvases (1024 x 1024, 1536 x 1024, 1024 x 1536) are
+  frame's width, at least 1 px (a front corner's lowest row is half a pixel uncertain); a side
+  corner cut by the canvas's edge (a drawing shifted on its canvas) is put by the other side, the
+  width then within half a pixel times one more than that corner's lever `(a + b) / side` (1.5 px
+  for a 1 x 1, 3 for a 4 x 1), so a 1 x 1 or a 1 x 2 at x4 shifted a few pixels is still taken as
+  drawn. An image model's canvases (1024 x 1024, 1536 x 1024, 1024 x 1536) are
   exactly x8, x16 or x32 of five frames (`arsenaleGate`, `smCutS`, `smCutW`, `smPierCut`,
   `smCiborium`): a drawing filling 75 to 96 % of one, or small in it, is fitted like any other
   size, exactly as on a canvas that is no multiple;
-- the art kit zipped back with the drawings: files under `pages/`, `style/`, `overview/`,
-  `attach/` or a folder ending in `_Kit` are ignored (listed in IMPORT.md), so a spec sheet named
-  after its key never stands in for the drawing;
+- the art kit zipped back with the drawings: files under `pages/`, `style/`, `overview/` or
+  `attach/` are ignored (listed in IMPORT.md), so a spec sheet named after its key never stands in
+  for the drawing; a drawing beside them (`Venice_Art_Kit/<key>.png`) is read;
 - an anchor more than 1 px off (moved onto it); a little cut above the frame or below the
   footprint's lower edges (clipped); alpha cut at 50 %, colours reduced to 64; a building lower
   than its frame stands on its anchor with empty rows over it;
@@ -179,7 +184,7 @@ reason hides the next: nothing is read from corners that are not the footprint's
 
 It **refuses** only: a file that is not an image (a PSD or an SVG: export it as PNG), a name that is
 not a key (with the nearest keys it could be), a key of another brief (`target: "other"`), a key
-delivered twice (the first file is used), a drawing with nothing opaque, a drawing on a busy
+delivered twice (the file nearest the delivery's root, in the fewest folders, is used), a drawing with nothing opaque, a drawing on a busy
 ground, and an exit threshold that would close the passage his feet walk through (the game's rule
 for every threshold, `tests/landmarkArt.test.ts`). It never repaints: the pixels are the artist's.
 
@@ -207,23 +212,47 @@ python3 -I scripts/art/chatgpt_kit.py --check  # fails if chatgpt/ is stale
   the first priority in batches 1-7, each with its file name, its page and an image prompt.
 - `kit/Venice_Art_Kit.zip` (rebuilt, ignored by git): the four texts, the batches' pages, the
   overviews, five screenshots of the game (`style/`) and the two images attached to every chat
-  (`attach/`: the St Mark's interior, the shot with the least placeholder area, and the props an
-  earlier ChatGPT pack drew, enlarged; the prompt names what not to copy from them).
+  (`attach/`: the St Mark's interior cut below the HUD's band, the shot with the most real art
+  under it, and the props an earlier ChatGPT pack drew, enlarged; the prompt names what not to copy
+  from them).
+- The branch: `START-HERE.md` sends the owner's zips to `zips/` on `BRANCH` (in
+  `chatgpt_kit.py`). When the working branch changes, change `BRANCH` and make the kit again (and
+  commit the texts); a build on another branch says so. It is not read from git: the committed texts
+  would be stale on every other checkout.
 - It asks for what the importer does, read from it as a module: a building at its frame (the eaves
   never beyond the diamond's side corners; a kind open below on posts at the diamond's corners; a
   pole's top its height over its foot; a round tent's wall and peak from `round_radii()`); a prop and
-  a kit piece at the room `fit_room()` fits it into: a prop's is the box its current drawing fills in
-  the game, not its page's frame (`pole_0` 10 x 18 of its 12 x 52), so after a prop is imported the
-  kit is made again (`--check` fails until then). `check_texts()` holds every stated size to that
-  room, no canvas of ChatGPT's an exact multiple of such a frame, and the image prompts free of the
-  map's axes (the catalogue's `+j face`, `along i` are put in screen words: the lower-left face,
-  running down to the right). The prompts carry the VIBRANT ramps each drawing needs, and ask for
+  a kit piece at the room `fit_room()` fits it into: a prop's is its recorded `room`, not its page's
+  frame (`pole_0` 10 x 18 of its 12 x 52), so it stays as it is when props are delivered (a prop of
+  the kit without one fails the kit); the backdrop on 1024 x 1024, reduced by the script to its
+  128 x 128. `check_texts()` holds every stated size to that room, no canvas of ChatGPT's an exact
+  multiple of such a frame, and the image prompts free of the map's axes (the catalogue's `+j face`,
+  `along i` are put in screen words: the lower-left face, running down to the right) and of the
+  catalogue's keys (an image model knows none: an entry that says "as procuratia" has that
+  description put in, in its own footprint and axis, `PROMPT_WORDS`; an avoid "as vBargeI" is that
+  key's, `avoid_of()`; the other briefs' keys are words, `hound`, `tear`, and not checked). The prompts carry the VIBRANT ramps each drawing needs, and ask for
   transparency (an opaque background only plain white, the outlines closed, nothing lighter than
   `#e6d7ab`, openings drawn dark: white the drawing encloses stays white).
 - Left out, for later kits: the ground tiles, floors and terrain cells, and the precinct wall's blocks
   (`wallBlock_0/1`: the game draws one on every wall tile, so they join like tiles), the band's frames
   (an animation exact to the pixel), the gangplank exits (the feet's passage is exact to the pixel) and
   the `later` keys.
+
+## A prop's room
+
+A zone frame (a prop: the well, the post, the trees, the far ships...) is fitted into its room, the
+catalogue's `room`, `[x0, y0, x1, y1]` in its frame: the box its drawing filled in the game before any
+delivery, not its whole frame (`pole_0` 10 x 18 at (1, 33) of its 12 x 52). It is recorded once, before
+the first delivery of a zone frame, and then kept, so a delivery drawn with a margin does not shrink
+the next one's room:
+
+```bash
+python3 -I scripts/art/import_brief.py --rooms   # records the room of every zone frame without one
+```
+
+It reads the first bank's atlas, skips a frame already delivered (record its room by hand, from the
+atlas before) and writes only what it adds; a second run records nothing. `tests/artBrief.test.ts`
+checks every room against the atlas while its frame is undelivered.
 
 ## How to import
 

@@ -343,6 +343,13 @@ out of the map on purpose (7.5's woman finds it gone).
     screens (the environments, the exits, the story scenes upright and sideways) and in the lock
     captures since 2026-12-14 (DECISIONS.md, "The owner's three calls closed"); what stays open here
     is those 5 named labels and 9 houses.
+12. **A building at x4 shifted far on its canvas is called another footprint**: a drawing at x4
+    shifted 16 px or more (4 px at 1:1) so that a side corner is cut by the canvas's edge is taken
+    at x4 by `exact_misfit`, then held by the corner check as "Redraw: wrong footprint" (its cut
+    corner reads 4 px or more off the diamond): the drawing is right and its canvas is not. Up to
+    12 px across and 8 px up it comes in as drawn (DECISIONS.md, "Level 3's rooms"). The report could
+    name the cut canvas, or the drawing be put back by its other corner. A ChatGPT canvas is an exact
+    multiple of five frames only, so it is mostly a hand-drawn delivery's case.
 
 ## 7. The art to come, the next maps and the park (after the level 3 pilot)
 

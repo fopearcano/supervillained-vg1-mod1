@@ -67,6 +67,7 @@ python3 -I scripts/art/import_brief.py docs/art-brief/level3/delivery --dry-run 
 python3 -I scripts/art/import_brief.py docs/art-brief/level3/delivery             # into both banks and src/core/assets/briefArt.ts
 python3 -I scripts/art/import_brief.py <zip> --root <copy>                          # into a copy
 python3 -I scripts/art/import_brief.py --self-test                                  # made-up deliveries + the game's loader (npx tsx scripts/art/check_import.mts)
+python3 -I scripts/art/import_brief.py --rooms                                      # each zone frame's room recorded in catalogue.json (once, before its first delivery)
 python3 -I scripts/art/brief_pages.py                                               # the brief's pages, from catalogue.json
 python3 -I scripts/art/brief_overview.py                                            # the brief's overviews, from the game's stages
 python3 -I scripts/art/chatgpt_kit.py                                               # the brief packed for ChatGPT: chatgpt/ texts + kit/Venice_Art_Kit.zip
@@ -404,11 +405,15 @@ server, which reloads the page on every change and breaks the run.
   (`docs/art-brief/level3/chatgpt/`: START-HERE.md the owner's steps, PROMPT.txt, RULES.md, WORKLIST.md
   the batches and their image prompts; the zip in `kit/`, rebuilt, not committed), a batch a chat; its
   zips come back on the working branch as `zips/Venice_Art_NN.zip` (`_a` / `_b` halves, `_redoN`
-  redraws). Rerun the kit (and `--check`) after changing the catalogue, the importer's fitting or a
-  prop's current drawing: it states each prop's size as the importer's `fit_room()` box. Put the
+  redraws; `BRANCH` in it names the branch the zips go to: change it, and rebuild, when the working
+  branch changes). Rerun the kit (and `--check`) after changing the catalogue or the importer's
+  fitting: it states each prop's size as its room, the box the importer's `fit_room()` fits it into
+  (the catalogue's `room`, recorded once by `--rooms`: the box its drawing filled before any delivery),
+  and no image prompt may name a catalogue key. Put the
   PNGs, named by catalogue keys, in
   `docs/art-brief/<level>/delivery/` (git ignores them; the delivery as delivered, its zip, goes in
-  `zips/`), or give the importer the zip; `python3 -I scripts/art/import_brief.py <delivery> --dry-run`,
+  `zips/`), or give the importer the zip (the kit's own `pages/`, `style/`, `overview/` and `attach/`
+  in it are ignored; a key delivered twice is read nearest the zip's root); `python3 -I scripts/art/import_brief.py <delivery> --dry-run`,
   read `IMPORT.md`, then without `--dry-run`. It clears a flat background (white, a painted
   checkerboard, a JPEG; a checker showing through openings too) and refuses a busy one, holds a building
   drawn too tall ("Redraw: too tall"), too low ("Redraw: too low") or on another footprint or angle
