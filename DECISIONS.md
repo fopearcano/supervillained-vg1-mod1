@@ -5546,3 +5546,42 @@ middle kept (a 1536 x 1024 one was letterboxed: a third of it transparent, tiled
 ramp raised against the hull)" (the lit face is a ...J hull's short end, and a ramp down reached
 below the keel); `smCutS` has "a marble base course" and `smPierCut` "the clustered pier's base",
 inside the footprint (a "plinth" read against "no plinth outside the diamond").
+
+## Level 3's kit for ChatGPT (2026-12-15)
+
+`scripts/art/chatgpt_kit.py` packs level 3's brief for ChatGPT, the owner's tool: four committed texts
+in `docs/art-brief/level3/chatgpt/` (START-HERE.md, PROMPT.txt, RULES.md, WORKLIST.md: what ChatGPT
+was asked) and `kit/Venice_Art_Kit.zip` (rebuilt, ignored: the texts, the batches' pages, the
+overviews, the style images). **83 drawings in 12 batches**: the 85 first and next keys an image model
+draws well, less the precinct wall's blocks (`wallBlock_0/1`), which the game draws on every wall tile
+next to walkable ground (`World.spawnWallBlocks`, the apron beyond the map): they join like tiles and
+go with them. A batch is a family (one chat keeps one look), at most 9 drawings (a zip under the
+25 MB GitHub takes in a browser); batch 1 is a three-drawing style test, batches 1-7 hold every
+first-priority key (checked). **Left for later kits**: the ground tiles, floors and terrain cells and
+the wall blocks (they must join to the pixel), the One-Dog Band's frames (an animation exact to the
+pixel, a strip taken whole only at its exact proportions), the gangplank exits (the feet's passage
+exact to the pixel) and the `later` keys (other floor phases, edges, accents, the dressed ships).
+**Props are asked at the importer's box** (the two reviewers' blocker): the importer fits a zone
+frame into the box its current drawing fills, not its frame, so a prop drawn at its frame came in at
+a third to 85 % of it (`pole_0` 4 x 18 of 12 x 52). The kit loads the importer as a module and states
+`fit_room()`'s room for every prop, kit piece and the backdrop (`pole_0` 10 x 18, `kitSurcoat`
+14 x 10: its frame down to the anchor's row), with its ratio and canvas words from it;
+`check_texts()` fails on a stated size that is not the room, on a canvas of ChatGPT's (or the stated
+x4) that is an exact multiple of such a frame (the importer would take it as drawn), and on the
+map's axes left in an image prompt. Made-up shapes drawn at the stated boxes (75, 85 and 95 % of
+their canvases) come in at their whole room, 48 of 48. The reviewers' other findings on the kit: a
+galley prop floats (no water); a kind open below (an awning, a canopy on columns, a shed on posts or
+piers) stands its posts on the diamond's corners; eaves never beyond the diamond's side corners; a
+pole's top its height over its foot, a round tent's wall (45 px for 2 x 2) and peak from
+`round_radii()`; the catalogue's `+j face`, `along i` and the LOW houses' "in front of a street" put
+in screen words; the VIBRANT ramps each drawing needs in its prompt; transparency asked, an opaque
+background only plain white with closed outlines and nothing lighter than `#e6d7ab` (white the drawing
+encloses stays in the game; the surcoat off-white); props and kit pieces checked by ChatGPT itself
+(the importer holds nothing for them); the sheets' DELIVER size ignored; the file name in the chat,
+not the image; the style images' subjects named as not to copy, and the St Mark's interior attached
+as the game's look (31 % flat placeholder area, the Piazza 51 %); START-HERE opens `zips/` on the
+working branch by its URL (GitHub opens on another branch), checks the commit box, names the branch
+in the import, splits a zip over 24 MB, attaches two or three approved drawings, and closes the
+redraw loop (the held sentence into its batch's chat, `Venice_Art_NN_redo1.zip`, the delivered zips
+kept as delivered); RULES says what the importer holds (30 degrees from a 2 x 3 or a 4 x 1 up, 3 % of
+the drawing above the frame) and refuses (a name that is no key).

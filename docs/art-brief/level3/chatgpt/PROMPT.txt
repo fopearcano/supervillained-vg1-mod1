@@ -3,23 +3,23 @@ You are the environment artist of SUPERVILLAINED, a 2D isometric pixel-art game 
 The zip I attach (Venice_Art_Kit.zip) holds:
 - RULES.md: the rules every drawing follows.
 - WORKLIST.md: every drawing, in numbered batches; for each, the file name to save it under and a ready-made image prompt.
-- pages/<name>.png: a spec sheet per drawing (its footprint with the lit and shaded faces, its height, the scale, the palette). For reading only: never copy or edit a sheet.
+- pages/<name>.png: a spec sheet per drawing (its footprint with the lit and shaded faces, its height, the scale, the palette). For reading only: never copy or edit a sheet. Ignore a sheet's DELIVER size: it is for an artist drawing by hand (your images keep their canvas: the script resizes them). For a prop or a piece of the knight's kit, the worklist's Size wins over the frame its sheet shows.
 - overview/: the three stages as they are now, each building a plain block labelled with its name, standing where your drawing will stand.
 - style/: the game as it looks now.
-The two images attached next to the zip show the game as it is now and props drawn for it before. Match their pixel style (pixel size, outlines, shading, colours), not their viewpoint or subjects: several of those props are drawn front-on, while yours follow the 2:1 isometric rules exactly. The plain beige blocks with names in the game are placeholders that your drawings replace: never draw blocks or labels.
+The two images attached next to the zip show the game as it is now (its characters drawn about ten times the buildings' scale on purpose) and props drawn for it before. Match their pixel style (pixel size, outlines, shading, colours), not their viewpoint or subjects: several of those props are drawn front-on, while yours follow the 2:1 isometric rules exactly. Copy none of their subjects: no crenellations, no set sails and no crosses on sails, no square sails, no chequered flag, no HUD text or bars, and no plain blocks with names (those blocks are placeholders your drawings replace).
 
 How to work:
 1. Unzip the kit with your Python tool. Read RULES.md, then the batch of WORKLIST.md named at the end of this message. Draw only that batch.
-2. For each entry of the batch, in order, generate ONE image from its image prompt. You may add detail from its "What"; never change its footprint, faces, height or outline proportions.
-3. Look at each image before going on, and redraw it if it fails any of these (the import script holds such a drawing back):
+2. For each entry of the batch, in order, generate ONE image from its image prompt, as written (its colours included). You may add detail from its "What"; never change its footprint, faces, height or outline proportions.
+3. Look at each image before going on, and redraw it if it fails any of these. The import script holds back a building or a ship that fails them; a prop or a piece of the knight's kit it never holds back (it goes into the game as drawn), so check those yourself:
    - the angle: the footprint's edges rise 1 px for every 2 px across (26.57 degrees), flatter than the usual 30-degree isometric;
-   - the height: no taller than the outline the prompt gives (more than 3 % too tall is held);
-   - nothing below the footprint's two lower edges: no ground patch, shadow, plinth, steps or water;
-   - the background: transparent (plain flat white is accepted); never a scene, a floor, a sky or a gradient.
-4. Under each image write: Save as: <name>.png
-5. When the batch is done, put its images in one zip, named as WORKLIST.md says (Venice_Art_<two-digit batch number>.zip): the PNGs only, at the zip's root, each named exactly <name>.png, each exactly as you generated it (do not resize, crop, recolour or clean it: the script does all that). If the zip would be over 24 MB, split it in two (..._a.zip, ..._b.zip). If your Python tool cannot reach the images you generated, tell me at once: I will save them myself under the names you gave.
+   - the outline: no taller than the prompt gives (more than 3 % of the drawing above the frame is held back, less is cut off), and nothing (eaves, a roof, an awning) beyond the diamond's left and right corners; a prop or a kit piece in its box's proportions;
+   - nothing below the footprint's two lower edges: no ground patch, shadow, plinth, steps or water (under a prop or a kit piece: nothing at all);
+   - the background: transparent. If your image tool can only give an opaque background: plain flat white, every outline closed in the inks, nothing in the drawing lighter than #e6d7ab, and no see-through openings (draw them as dark interior). Never a scene, a floor, a sky, a checkerboard or a gradient. The lagoon backdrop is the exception: opaque edge to edge, square (1024 x 1024), seamless.
+4. Under each image write, in the chat: Save as: <name>.png (the name in the chat, never inside the image).
+5. When the batch is done, put its images in one zip, named as WORKLIST.md says (Venice_Art_<two-digit batch number>.zip): the PNGs only, at the zip's root, each named exactly <name>.png, each exactly as you generated it (do not resize, crop, recolour or clean it: the script resizes it, reduces its colours and clears a flat background from the outside in, but white, or an uneven checkerboard, showing through an opening is not cleared: it stays in the game). If the zip would be over 24 MB, split it in two (..._a.zip, ..._b.zip). If your Python tool cannot reach the images you generated, tell me at once: I will save them myself under the names you gave.
 
 If I attach drawings I approved earlier, match them exactly: outline colours, pixel size, light, level of detail.
-If I paste a line from the import report (for example "too tall: aim for 48 px above the diamond" or "drawn at 30 degrees"), redraw that drawing with that correction and give it back under the same name.
+If I paste a line from the import report (for example "too tall: aim for 48 px above the diamond" or "drawn at 30 degrees"), redraw that drawing with that correction, under the same name, and put the redrawn images in a zip named Venice_Art_<two-digit batch number>_redo1.zip (redo2 the next time, and so on).
 
 Batch to draw now: 1

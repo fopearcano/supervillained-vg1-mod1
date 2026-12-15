@@ -189,6 +189,42 @@ importing any, the importer makes level 3's floor designs again (`scripts/venice
 ("Floor designs"). The Lido's pitches are drawn as sand until every essential `floorArt_pitch_*`
 frame is delivered, then as pitch.
 
+## A kit for ChatGPT
+
+`scripts/art/chatgpt_kit.py` packs the part of this brief an image model draws well into a job for
+ChatGPT, a batch a chat:
+
+```bash
+python3 -I scripts/art/chatgpt_kit.py          # chatgpt/ (the four texts) + kit/Venice_Art_Kit.zip
+python3 -I scripts/art/chatgpt_kit.py --check  # fails if chatgpt/ is stale
+```
+
+- `chatgpt/` (committed, so an import knows what ChatGPT was asked): `START-HERE.md`, the owner's
+  steps (a new chat a batch; the zip, split in `_a` / `_b` over 24 MB; the upload to `zips/` on the
+  working branch, by its URL; the import; a held drawing's sentence pasted into its batch's chat, the
+  redraws zipped as `Venice_Art_NN_redo1.zip`); `PROMPT.txt`, pasted into each chat; `RULES.md`;
+  `WORKLIST.md`, 83 drawings in 12 batches of at most 9 (a zip under GitHub's 25 MB in a browser),
+  the first priority in batches 1-7, each with its file name, its page and an image prompt.
+- `kit/Venice_Art_Kit.zip` (rebuilt, ignored by git): the four texts, the batches' pages, the
+  overviews, five screenshots of the game (`style/`) and the two images attached to every chat
+  (`attach/`: the St Mark's interior, the shot with the least placeholder area, and the props an
+  earlier ChatGPT pack drew, enlarged; the prompt names what not to copy from them).
+- It asks for what the importer does, read from it as a module: a building at its frame (the eaves
+  never beyond the diamond's side corners; a kind open below on posts at the diamond's corners; a
+  pole's top its height over its foot; a round tent's wall and peak from `round_radii()`); a prop and
+  a kit piece at the room `fit_room()` fits it into: a prop's is the box its current drawing fills in
+  the game, not its page's frame (`pole_0` 10 x 18 of its 12 x 52), so after a prop is imported the
+  kit is made again (`--check` fails until then). `check_texts()` holds every stated size to that
+  room, no canvas of ChatGPT's an exact multiple of such a frame, and the image prompts free of the
+  map's axes (the catalogue's `+j face`, `along i` are put in screen words: the lower-left face,
+  running down to the right). The prompts carry the VIBRANT ramps each drawing needs, and ask for
+  transparency (an opaque background only plain white, the outlines closed, nothing lighter than
+  `#e6d7ab`, openings drawn dark: white the drawing encloses stays white).
+- Left out, for later kits: the ground tiles, floors and terrain cells, and the precinct wall's blocks
+  (`wallBlock_0/1`: the game draws one on every wall tile, so they join like tiles), the band's frames
+  (an animation exact to the pixel), the gangplank exits (the feet's passage is exact to the pixel) and
+  the `later` keys.
+
 ## How to import
 
 ```bash

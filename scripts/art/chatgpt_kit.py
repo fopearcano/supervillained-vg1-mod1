@@ -13,20 +13,31 @@ of the drawings in the kit, the overviews and the style references (the game as 
 props an earlier ChatGPT pack drew for the game, enlarged); it is rebuilt, never committed (kit/ is
 ignored). Nothing here draws: the images are copied, the atlas's props only cut out and enlarged.
 
-Left out of the kit, each for a later one (KIT_LEAVES_OUT): the ground tiles (floors, terrain cells,
-the tile-like zone frames), the One-Dog Band's frames (an animation exact to the pixel, and a whole
-strip is taken only at its exact proportions), the gangplank exits (a gap exact to the pixel where the
-feet pass) and the dressed ships of 4.1. Every other key of priority first or next is in exactly one
-batch (checked).
+The kit asks for what the importer (scripts/art/import_brief.py, loaded as a module) does: a building
+at its frame, by its shape (a box by its footprint's corners, open below by its posts' feet, a hull, a
+pole, a round tent: round_radii()); anything else at the room fit_room() fits it into, which for a
+prop (a zone frame) is the box its current drawing fills in the game, not its sheet's frame, and for
+a kit piece its frame down to the anchor's row. check_texts() holds the stated sizes to those rooms,
+and the image prompts free of the map's axes (+i, +j: screen words instead).
+
+Left out of the kit, each for a later one (kit_leaves_out): the ground tiles (floors, terrain cells,
+the tile-like zone frames, and the precinct wall's blocks wallBlock_0/1: the game draws one on every
+wall tile, so they must join like tiles), the One-Dog Band's frames (an animation exact to the pixel,
+and a whole strip is taken only at its exact proportions), the gangplank exits (a gap exact to the
+pixel where the feet pass) and the dressed ships of 4.1. Every other key of priority first or next is
+in exactly one batch (checked).
 """
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import io
 import json
+import re
 import sys
 import zipfile
 from pathlib import Path
+from types import SimpleNamespace
 
 from PIL import Image
 
@@ -35,7 +46,10 @@ BRIEF = ROOT / "docs/art-brief/level3"
 TEXTS = BRIEF / "chatgpt"
 KIT_DIR = BRIEF / "kit"
 KIT_NAME = "Venice_Art_Kit"
+REPO_URL = "https://github.com/fopearcano/supervillained-vg1-mod1"
 BRANCH = "claude/gifted-lovelace-ftvgq0"
+DEFAULT_BRANCH = "claude/relaxed-wright-e0mdk7"  # what GitHub opens on: not the Venice work's branch
+ZIP_LIMIT_MB = 24  # GitHub takes 25 MB a file in a browser
 
 # The batches, in the order to draw them: what the player sees most first (the catalogue's `first`),
 # a family to a batch so a chat keeps one look, at most 9 drawings so a batch's zip stays under the
@@ -63,14 +77,27 @@ BATCHES: list[tuple[str, list[str]]] = [
                                          "vLandingShed", "vMarketBooth", "vPavilionA", "vPavilionB"]),
     ("props: the well, the post, the stall, the tents, the far ships", ["fountain_0", "pole_0", "stall_0", "crate_0",
                                                                         "tent_0", "tent_1", "galley_0", "galley_1"]),
-    ("props: the trees, the vine, the scrub, the precinct wall", ["tree_0", "tree_1", "tree_2", "vine_0",
-                                                                  "forestTree_0", "forestTree_1",
-                                                                  "wallBlock_0", "wallBlock_1"]),
+    ("props: the trees, the vine, the scrub", ["tree_0", "tree_1", "tree_2", "vine_0",
+                                               "forestTree_0", "forestTree_1"]),
 ]
 FIRST_BATCHES = 7  # batches 1-7 hold every `first` key of the kit
 
+# The zone frames that are ground, left for a kit of tiles: the importer's ground tiles (a 32 px
+# tile's diamond, ground_tile()) and the precinct wall's blocks, which the game draws on every wall
+# tile next to walkable ground (World.spawnWallBlocks, the apron beyond the map): they join their
+# neighbours as tiles do.
 TILE_FRAMES = {"deep_0", "deep_1", "wallBase_0", "forest_0", "forest_1", "forest_2",
-               "tallGrass_0", "tallGrass_1", "tallGrass_2"}
+               "tallGrass_0", "tallGrass_1", "tallGrass_2", "wallBlock_0", "wallBlock_1"}
+
+# The canvases ChatGPT's image tool draws on: a frame one of them is an exact multiple of would have
+# a drawing filling it taken as drawn by the importer, not fitted (check_texts).
+CANVASES = [(1024, 1024), (1536, 1024), (1024, 1536)]
+
+# The style shot attached to every chat: the one with the most real art and the fewest placeholder
+# blocks (the share of flat 9 x 9 areas: stMarks 31 %, the camp 35 %, the Piazza, the Arsenale and
+# the Molo 51 to 56 %).
+GAME_SHOT = "ch03-stMarks"
+STYLE_SHOTS = ["ch03-stMarks", "ch03-lido-camp", "ch03-venice-piazza", "ch03-venice-arsenale", "ch03-venice-molo"]
 
 
 def kit_leaves_out(item: dict) -> str | None:
@@ -80,6 +107,8 @@ def kit_leaves_out(item: dict) -> str | None:
         return "another brief's"
     if item.get("priority") == "later":
         return "later (the other floor phases, the edges, the accents, the dressed ships of 4.1)"
+    if key.startswith("wallBlock_") and key in TILE_FRAMES:
+        return "a wall block (a later kit, with the tiles: the game draws one on every wall tile, so they must join)"
     if group == "floor" or (group == "terrain" and key != "terrainBackdrop") or key in TILE_FRAMES:
         return "a ground tile (a later kit: tiles that must join exactly)"
     if group == "band":
@@ -89,11 +118,66 @@ def kit_leaves_out(item: dict) -> str | None:
     return None
 
 
+def load_importer():
+    """scripts/art/import_brief.py as a module (registered before it runs: its dataclasses look their
+    module up), for the rooms it fits a drawing into and its round tents' circle."""
+    sys.dont_write_bytecode = True  # no __pycache__ left in scripts/art/
+    spec = importlib.util.spec_from_file_location("import_brief", Path(__file__).with_name("import_brief.py"))
+    ib = importlib.util.module_from_spec(spec)
+    sys.modules["import_brief"] = ib
+    spec.loader.exec_module(ib)
+    return ib
+
+
 # --- the per-drawing text -------------------------------------------------------------------------
 
 STYLE_LINE = ("Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: "
-              "no anti-aliasing, glow or drop shadow. Openings you see through are transparent. "
+              "no anti-aliasing, glow or drop shadow. Openings you see through are transparent, never white. "
               "No text, letters or signature. Venice, 1201-1202.")
+
+# The VIBRANT ramps an image prompt names (catalogue.json palette.vibrant): a building's four, a prop's
+# by what it is (its key, or its key's stem before "_").
+RAMPS = {"roof": "roof", "walls and stone": "wall", "timber": "floor", "cloth": "cloth",
+         "foliage": "foliage", "deep water": "deep"}
+BUILDING_RAMPS = ("roof", "walls and stone", "timber", "cloth")
+OBJECT_RAMPS = {
+    "fountain": ("walls and stone",), "pole": ("timber",), "stall": ("timber", "cloth"),
+    "crate": ("timber", "cloth"), "tent": ("cloth", "timber"), "galley": ("timber", "cloth"),
+    "tree": ("foliage", "timber"), "forestTree": ("foliage", "timber"), "vine": ("foliage", "timber"),
+    "kitSurcoat": ("walls and stone", "cloth"), "kitLance": ("timber", "walls and stone"),
+    "terrainBackdrop": ("deep water",),
+}
+
+# The catalogue's words an image model would draw wrong, put in screen words (check_texts: none of
+# the map's axes is left in an image prompt). The faces: +j the lower-left (lit), +i the lower-right
+# (shaded), -i the upper-left and -j the upper-right (hidden); along i runs down to the right on
+# screen, along j down to the left. A LOW house's note on what stands behind it is the artist's, not
+# the image's (a model draws the street).
+SCREEN_WORDS = [
+    (re.compile(r"(LOW \(\d+ px above the ground): [^)]*\)"), r"\1)"),
+    (re.compile(r"LOW \([^)]*on screen\)"), "LOW"),
+    (re.compile(r"\+j \((\w+)\) face"), r"lower-left (\1) face"),
+    (re.compile(r"\+i \((\w+)\) face"), r"lower-right (\1) face"),
+    (re.compile(r"\+j face"), "lower-left face"),
+    (re.compile(r"\+i face"), "lower-right face"),
+    (re.compile(r"-i face"), "upper-left face"),
+    (re.compile(r"-j face"), "upper-right face"),
+    (re.compile(r"\(\+j(?=[,)])"), "(lower-left"),
+    (re.compile(r"\(\+i(?=[,)])"), "(lower-right"),
+    (re.compile(r"\balong i\b"), "running down to the right"),
+    (re.compile(r"\balong j\b"), "running down to the left"),
+]
+JARGON = re.compile(r"(?<![\w#])[+-][ij]\b|\balong [ij]\b|\bon screen\b|in front of a street")
+
+# A key's own words changed for the image model (each `old` must be in its depicts: checked).
+PROMPT_WORDS = {
+    "kitSurcoat": [("a folded white surcoat", "a folded off-white (#e6d7ab, never pure white) surcoat")],
+}
+
+# The kinds the importer fits by their posts' feet when no footprint shows under them (post_corners:
+# an awning, a canopy on columns, a shed on posts, a roof on piers): their posts stand on the
+# diamond's corners.
+OPEN_BELOW = re.compile(r"\bon (four |small |timber |brick )?(poles|posts|columns|piers)\b|\btimber posts\b|\ban awning\b")
 
 
 def ratio_words(w: int, h: int) -> str:
@@ -105,7 +189,7 @@ def ratio_words(w: int, h: int) -> str:
     return f"{1 / r:.1f} times as tall as it is wide"
 
 
-def canvas_words(w: int, h: int) -> str:
+def canvas_words(w: float, h: float) -> str:
     r = w / h
     if r > 1.25:
         return "a landscape canvas"
@@ -142,20 +226,51 @@ def where_words(item: dict) -> str:
     return ", ".join(f"{stage} x{n}" if n > 1 else stage for stage, n in uses.items())
 
 
-def building_prompt(item: dict) -> list[str]:
+def depicts(item: dict) -> str:
+    """The catalogue's depicts as the image prompt says it: in screen words, with the key's own changes."""
+    text = item["depicts"]
+    for old, new in PROMPT_WORDS.get(item["key"], []):
+        text = text.replace(old, new)
+    for pattern, words in SCREEN_WORDS:
+        text = pattern.sub(words, text)
+    return text
+
+
+def ramps_of(item: dict) -> tuple[str, ...] | None:
+    if item["group"] == "building":
+        return BUILDING_RAMPS
+    return OBJECT_RAMPS.get(item["key"]) or OBJECT_RAMPS.get(item["key"].split("_")[0])
+
+
+def colour_line(item: dict, palette: dict, inks: bool = True) -> str:
+    names = ramps_of(item) or ()
+    ramps = "; ".join(f"{name} {' '.join(palette[RAMPS[name]])}" for name in names)
+    return f"Colours (each ramp base, shade, light): {ramps}" + ("; outlines in the inks." if inks else ".")
+
+
+def open_below(item: dict) -> bool:
+    return bool(OPEN_BELOW.search(item["depicts"]))
+
+
+def building_prompt(item: dict, palette: dict, ib) -> list[str]:
     a, b = item["footprint"]
     w, h = item["size"]
     w4, h4 = item["size_x4"]
     dw, dh = 16 * (a + b), 8 * (a + b)
+    band = 4 * (a + b)  # the frame's rows over a pole's top or a round tent's peak
     lit, shaded = faces(item)
     height, wall, roof = item["height"], item["wall"], item["roof"]
     whole = (f"The whole drawing at 1:1 is {w} x {h} px, {ratio_words(w, h)}: keep exactly that outline; "
              f"drawn 4x it is {w4} x {h4}.")
+    sides = ("The diamond's left and right corners are the drawing's left and right edges: eaves, a roof or an "
+             "awning never stand out beyond them (what does is cut), and the height is measured over the "
+             f"{'posts' if open_below(item) else 'walls'}' diamond.")
     tile = "tile" if a * b == 1 else "tiles"
     lines = [f"Isometric pixel art at 2:1 (ground edges rise 1 px for every 2 px across, 26.57 degrees, NOT 30), "
              f"one object alone on a transparent background, {canvas_words(w, h)}.",
-             f"What: {item['depicts']}"]
-    if item.get("onWater"):
+             f"What: {depicts(item)}"]
+    shape = ib.shape_of(item)
+    if shape == "hull":
         along = ("from the upper left down to the lower right, its broadside the lower-left face" if a > b else
                  "from the upper right down to the lower left, its broadside the lower-right face")
         lines.append(f"Footprint: {a} x {b} {tile}, a diamond {dw} x {dh} px at 1:1. The hull alone, its length running "
@@ -163,65 +278,92 @@ def building_prompt(item: dict) -> list[str]:
                      f"diamond's two lower edges. No sea, water, ripples, reflection or shadow: the game draws the water.")
         lines.append(f"Faces: the lower-left ({lit}), the lower-right ({shaded}).")
         lines.append(f"Height: the hull and its masts reach {height} px above the diamond. {whole}")
-    elif item.get("shape") == "pole":
+    elif shape == "pole":
         lines.append(f"Footprint: one tile, a diamond {dw} x {dh} px at 1:1. A pole whose foot stands at the diamond's "
-                     f"centre, rising {height} px to the top of the frame; no ground plate, at most a small base "
-                     f"narrower than 3/4 of the tile.")
-        lines.append(f"Height: {height} px. {whole}")
-    elif item.get("shape") == "round":
+                     f"centre, its top {height} px above its foot (the frame's top {band} px stay empty); no ground plate, "
+                     f"at most a small base narrower than 3/4 of the tile ({round(0.75 * w)} px). The import script scales "
+                     f"it by that height.")
+        lines.append(f"Height: {height} px from its foot to its top, the pennant included; at most {w} px wide at 1:1. "
+                     f"Drawn 4x: {4 * height} px from its foot to its top, at most {w4} px wide.")
+    elif shape == "round":
+        rx, ry = ib.round_radii(item)
         lines.append(f"Footprint: {a} x {b} {tile}, a diamond {dw} x {dh} px at 1:1. A ROUND tent standing on the circle "
-                     f"inscribed in the diamond, its wall as wide as that circle; ropes and pegs inside the diamond, "
-                     f"nothing below its two lower edges.")
-        lines.append(f"Height: {height} px above the ground at its peak. {whole}")
+                     f"inscribed in the diamond: its wall {2 * rx:.0f} px wide at 1:1 (the circle's width), its peak {height} px "
+                     f"above the footprint's centre (the frame's top {band} px stay empty). Its lowest pixel is the wall's front "
+                     f"foot: ropes and pegs, if any, inside the diamond and no lower than that foot. The import script scales it "
+                     f"by its wall's width.")
+        lines.append(f"Height: {height} px from the footprint's centre to the peak, {ry + height:.0f} px from the wall's front "
+                     f"foot. Drawn 4x: the wall {8 * rx:.0f} px wide, {4 * (ry + height):.0f} px from its front foot to the peak.")
+    elif open_below(item):
+        lines.append(f"Footprint: {a} x {b} {tile}, a diamond {dw} x {dh} px at 1:1, the lower-left side ({lit}) along "
+                     f"{a} {'tile' if a == 1 else 'tiles'}, the lower-right side ({shaded}) along {b} {'tile' if b == 1 else 'tiles'}. "
+                     f"Open below: its posts (or columns, or piers) stand on the diamond's four corners (left, front, right and "
+                     f"back). Nothing below its two lower edges (no ground, shadow, plinth, steps or stair outside it).")
+        lines.append(sides)
+        lines.append(f"Height: posts {wall} px + roof {roof} px = {height} px above the diamond. {whole}")
     else:
         lines.append(f"Footprint: {a} x {b} {tile}, a diamond {dw} x {dh} px at 1:1. The lower-left face ({lit}) runs "
                      f"along {a} {'tile' if a == 1 else 'tiles'}, the lower-right face ({shaded}) along {b} "
                      f"{'tile' if b == 1 else 'tiles'}. The walls rise straight up from the diamond's edges; nothing "
                      f"below its two lower edges (no ground, shadow, plinth, steps or stair outside it).")
+        lines.append(sides)
         lines.append(f"Height: walls {wall} px ({storeys(wall)}) + roof {roof} px = {height} px above the diamond. {whole}")
-    lines.append(STYLE_LINE)
+    lines += [STYLE_LINE, colour_line(item, palette)]
     if item.get("avoid"):
         lines.append(f"Avoid: {item['avoid']}.")
     return lines
 
 
-def object_prompt(item: dict) -> list[str]:
-    w, h = item["size"]
-    w4, h4 = item["size_x4"]
-    on_ground = "lying on the ground" if item["group"] == "kit" else "standing on the ground"
+def object_prompt(item: dict, palette: dict, room) -> list[str]:
+    """A prop or a kit piece, at the room the importer fits it into (fit_room): its proportions kept,
+    scaled to fit inside, standing on the room's bottom row."""
+    rw, rh = room.size
+    galley = item["key"].startswith("galley_")
+    on_ground = ("lying on the ground at its bottom" if item["group"] == "kit" else
+                 "floating, its waterline at its bottom" if galley else "standing on the ground at its bottom")
     lines = [f"Pixel art seen from the game's isometric viewpoint (2:1, 26.57 degrees), one object alone on a "
-             f"transparent background, {canvas_words(w, h)}.",
-             f"What: {item['depicts']}",
-             f"Size: {w} x {h} px at 1:1, {ratio_words(w, h)}, {on_ground} at the bottom of the drawing; drawn 4x it is "
-             f"{w4} x {h4}. No ground patch and no shadow under it.",
-             STYLE_LINE]
+             f"transparent background, {canvas_words(rw, rh)}.",
+             f"What: {depicts(item)}",
+             f"Size: {rw} x {rh} px at 1:1, {ratio_words(rw, rh)}; drawn 4x it is {4 * rw} x {4 * rh}. The import script "
+             f"scales the whole drawing to fit that box, {on_ground}: drawn in other proportions it comes in smaller."]
+    if galley:
+        lines.append("The ship alone, floating: no sea, water, ripples or reflection under or around it (the game "
+                     "draws the water).")
+    else:
+        lines.append("No ground patch and no shadow under it.")
+    lines += [STYLE_LINE, colour_line(item, palette)]
     if item.get("avoid"):
         lines.append(f"Avoid: {item['avoid']}.")
     return lines
 
 
-def backdrop_prompt(item: dict) -> list[str]:
-    w, h = item["size"]
-    w4, h4 = item["size_x4"]
-    return ["A seamless tileable pixel-art texture, OPAQUE edge to edge (no transparency), a square canvas: "
-            "it repeats left-right and top-bottom with no visible seam.",
-            f"What: {item['depicts']}",
-            "Deep green-grey lagoon water in the deep-water ramp #107087, #0c566c, #168fa8, small ripple strokes "
-            "lying flat as on the game's isometric water; hard pixel edges, no gradient.",
-            f"Size: {w} x {h} px at 1:1; drawn 4x it is {w4} x {h4}.",
+def backdrop_prompt(item: dict, palette: dict, room) -> list[str]:
+    rw, rh = room.size
+    return ["A seamless tileable pixel-art texture, OPAQUE edge to edge (no transparency), a square canvas of "
+            "1024 x 1024 px, no other size: it repeats left-right and top-bottom with no visible seam.",
+            f"What: {depicts(item)}",
+            "Deep green-grey lagoon water, small ripple strokes lying flat as on the game's isometric water; hard pixel "
+            "edges, no gradient.",
+            colour_line(item, palette, inks=False),
+            f"Size: {rw} x {rh} px at 1:1; drawn 4x it is {4 * rw} x {4 * rh}.",
             f"Avoid: {item['avoid']}; tropical blue."]
 
 
-def entry(item: dict, number: str) -> str:
+def entry(item: dict, number: str, palette: dict, rooms: dict, ib) -> str:
     key = item["key"]
+    facts = [f"Save as: **{key}.png**", f"spec sheet: pages/{key}.png", f"certainty: {item['certainty']}"]
     if key == "terrainBackdrop":
-        kind, prompt = "the backdrop (opaque, seamless)", backdrop_prompt(item)
+        kind, prompt = "the backdrop (opaque, seamless)", backdrop_prompt(item, palette, rooms[key])
     elif item["group"] == "building":
         a, b = item["footprint"]
-        kind, prompt = f"{item['kind']}, {a} x {b} tiles", building_prompt(item)
+        kind, prompt = f"{item['kind']}, {a} x {b} tiles", building_prompt(item, palette, ib)
     else:
-        kind, prompt = {"zone frame": "prop", "kit": "a piece of the knight's kit"}.get(item["group"], item["group"]), object_prompt(item)
-    facts = [f"Save as: **{key}.png**", f"spec sheet: pages/{key}.png", f"certainty: {item['certainty']}"]
+        room = rooms[key]
+        w, h = item["size"]
+        kind = {"zone frame": "prop", "kit": "a piece of the knight's kit"}.get(item["group"], item["group"])
+        prompt = object_prompt(item, palette, room)
+        facts.insert(2, f"fitted into {room.size[0]} x {room.size[1]} at ({room.x0}, {room.y0}) of its {w} x {h} frame "
+                        f"({'the box its current drawing fills' if item['target'] == 'zone' else 'its base on the anchor row'})")
     where = where_words(item)
     if where:
         facts.insert(2, f"stands in: {where} (the overview's block labelled {key})")
@@ -235,15 +377,23 @@ def batch_zip(n: int) -> str:
     return f"Venice_Art_{n:02d}.zip"
 
 
-def worklist(index: dict[str, dict]) -> str:
-    total = sum(len(keys) for _, keys in BATCHES)
+def total() -> int:
+    return sum(len(keys) for _, keys in BATCHES)
+
+
+def worklist(index: dict[str, dict], palette: dict, rooms: dict, ib) -> str:
     out = ["# The worklist: level 3, Venice 1201-1202", "",
-           f"{total} drawings in {len(BATCHES)} batches. Batches 1-{FIRST_BATCHES} are the first priority (what the player sees "
+           f"{total()} drawings in {len(BATCHES)} batches. Batches 1-{FIRST_BATCHES} are the first priority (what the player sees "
            f"most), {FIRST_BATCHES + 1}-{len(BATCHES)} the next. Each entry gives the file name to save the drawing under "
            f"(`<name>.png`), its spec sheet, where it stands, and the image prompt to use. RULES.md holds for every one.",
+           "", "A building's size is its sheet's frame. A prop's and a kit piece's Size is the box the import script fits it "
+           "into (for a prop, the box its drawing fills in the game today), not its sheet's frame: draw it in that box's "
+           "proportions.",
            "", "Not in this kit (later kits): the ground tiles (floors, shores, quays, the lagoon and masonry tiles, the "
-           "dune grass), the One-Dog Band's animation frames, the gangplank exits and the six dressed ships of level 4.1. "
-           "Until a drawing is delivered the game shows a plain block labelled with its name, so any drawing can be skipped.",
+           "dune grass), the precinct wall's blocks (wallBlock_0 and wallBlock_1: the game draws one on every wall tile, "
+           "so they must join like tiles), the One-Dog Band's animation frames, the gangplank exits and the six dressed "
+           "ships of level 4.1. Until a drawing is delivered the game shows a plain block labelled with its name, so any "
+           "drawing can be skipped.",
            "", "| batch | what | drawings | deliver as |", "|---|---|---|---|"]
     for n, (title, keys) in enumerate(BATCHES, 1):
         out.append(f"| {n} | {title} | {len(keys)} | {batch_zip(n)} |")
@@ -254,11 +404,13 @@ def worklist(index: dict[str, dict]) -> str:
                 f"{len(keys)} drawings, {priority}. Deliver as **{batch_zip(n)}**: the PNGs below, each named as given, "
                 f"at the zip's root.", ""]
         for m, key in enumerate(keys, 1):
-            out.append(entry(index[key], f"{n}.{m}"))
+            out.append(entry(index[key], f"{n}.{m}", palette, rooms, ib))
     return "\n".join(out).rstrip() + "\n"
 
 
-RULES = """# The rules for every drawing (level 3, Venice 1201-1202)
+def rules_text(palette: dict) -> str:
+    ramp = lambda name: " ".join(palette[name])
+    return f"""# The rules for every drawing (level 3, Venice 1201-1202)
 
 1. **Pixel art, isometric at 2:1.** A tile is a diamond 32 px wide and 16 px tall at the game's size
    (1:1): its edges rise 1 px for every 2 px across (26.57 degrees). Not true isometric (30 degrees):
@@ -267,33 +419,44 @@ RULES = """# The rules for every drawing (level 3, Venice 1201-1202)
    1:1. Its walls rise straight up from the diamond; you see two faces, the lower-left one and the
    lower-right one. **Nothing is drawn below the diamond's two lower edges**: no ground, no shadow, no
    plinth, steps or stair outside it (a door step or an outside stair stands inside the diamond).
+   **The diamond's left and right corners are the drawing's left and right edges**: eaves, a roof or
+   an awning never stand out beyond them (what does is cut), and the height is measured over the
+   walls' diamond. A building **open below** (an awning, a canopy, a booth or a shed on posts,
+   columns or piers) stands its posts on the diamond's four corners, its roof no wider than the diamond.
    A **ship** is the hull alone, from one side of the frame to the other, its keel on the two lower
    edges, with no water under it (the game draws the water). A **banner** is a pole whose foot stands at
-   the tile's centre. A **round tent** stands on the circle inscribed in its diamond.
+   the tile's centre, its top its height above that foot (the frame's top band stays empty). A **round
+   tent** stands on the circle inscribed in its diamond, its wall as wide as that circle; its lowest
+   pixel is the wall's front foot (no peg lower).
 3. **The height** above the diamond is given for each drawing (walls + roof). A storey is about 18 px, a
    roof about 12 px. **Never taller**: the whole drawing keeps the outline the worklist gives (its width
-   and height at 1:1).
+   and height at 1:1); more than 3 % of the drawing above the frame is held back, less is cut off.
 4. **Light from the left**: the lower-left face is lit, the lower-right face shaded. The worklist names
-   each face's compass direction (the Lido's map is turned, so there they are WNW and SSW). Some
-   descriptions use the map's axes: the **+j face** is the lower-left (lit) one, the **+i face** the
+   each face's compass direction (the Lido's map is turned, so there they are WNW and SSW). The spec
+   sheets use the map's axes: the **+j face** is the lower-left (lit) one, the **+i face** the
    lower-right (shaded) one; **along i** runs down to the right on screen, **along j** down to the left.
 5. **Outlines** in the three inks #0a5a5b, #063f43, #211b2b, never black.
 6. **Hard pixel edges**: every pixel opaque or transparent. No anti-aliasing, soft edges, drop shadows,
    glow or gradients.
 7. **A transparent background** (a PNG with alpha). Openings you see through (arches, belfries, the gap
-   between a sail and its mast, a gate's arch) are transparent too, not white. The one exception is the
-   lagoon backdrop, opaque all over.
-8. **Colours**: the VIBRANT ramps below (every spec sheet shows them; ignore the sheets' "current bank"
-   teal ramps, they are for reference only).
-   - roof #f06456 #975554 #f0ac8e
-   - wall and stone #d8c99b #89947f #e6d7ab
-   - floor and dock (timber) #8e5b3b #5b5044 #c7a983
-   - cloth and carpet #d86843 #895849 #e6ae86
-   - sand and path #d2b06d #858463 #e3cc98
-   - water #168fa8 #107087 #94bfb1; deep water #107087 #0c566c #168fa8
-   - grass #5c9c63 #3c785d #b2c494; foliage #205a57 #5c9c63 #b2c494; flowers #f06456 #9cb7b4 #f0e1b7
-9. **The time is 1201-1202**: brick, timber, curved roof tiles (coppi); little marble outside San Marco;
-   the Doge's palace is Ziani's, not the Gothic one; San Marco's domes are low and of brick. Never: the
+   between a sail and its mast, a gate's arch) are transparent too, not white. If your image tool can
+   only give an opaque background: plain flat white, every outline closed in the inks, nothing in the
+   drawing lighter than #e6d7ab, and no see-through openings (draw them as dark interior): white the
+   drawing encloses stays white in the game, and a white part of the drawing that a gap in its outline
+   joins to the background is erased with it. The one exception is the lagoon backdrop: opaque all
+   over, square (1024 x 1024), seamless.
+8. **Colours**: the VIBRANT ramps below (each: base, shade, light; every spec sheet shows them; ignore
+   the sheets' "current bank" teal ramps, they are for reference only). Each image prompt names the
+   ramps its drawing needs.
+   - roof {ramp('roof')}
+   - wall and stone {ramp('wall')}
+   - floor and dock (timber) {ramp('floor')}
+   - cloth and carpet {ramp('cloth')}
+   - sand and path {ramp('sand')}
+   - water {ramp('water')}; deep water {ramp('deep')}
+   - grass {ramp('grass')}; foliage {ramp('foliage')}; flowers {ramp('flowers')}
+9. **The time is 1201-1202**: brick, timber, curved roof tiles (coppi); little marble outside San Marco; the
+   Doge's palace is Ziani's, not the Gothic one; San Marco's domes are low and of brick. Never: the
    clock tower, the Library, the Procuratie Nuove, the Bridge of Sighs, the bronze horses (they arrive
    after 1204), the Molo's two columns, Gothic tracery, anything Renaissance. Each drawing's "Avoid"
    lists more.
@@ -305,17 +468,25 @@ RULES = """# The rules for every drawing (level 3, Venice 1201-1202)
     storeys big enough for the characters.
 12. **Big, simple shapes.** In the game the drawings are small (a shed is 48 px wide, San Marco 192 px).
     Draw at 4x (each art pixel a 4 x 4 block) or larger: the import script reduces it.
+13. **A prop or a piece of the knight's kit** is fitted into the box its worklist entry gives (its
+    Size): its proportions kept, scaled to fit inside, standing at the box's bottom. Drawn in other
+    proportions it comes in smaller. Its spec sheet shows its whole frame: the worklist's Size wins.
 
 ## What the import script does with a drawing
 
 - **It fixes, so you need not**: the canvas size and the cropping; the exact pixel grid and the number
-  of colours; a plain white or painted checkerboard background (real transparency is better); a corner
-  up to 4 px off at 1:1; a building up to 15 % lower than asked.
-- **It holds back, for a redraw**: another angle (30 degrees); a ground plate or a shadow under a
-  building; another footprint; more than 3 % too tall; more than 15 % too low; a ship drawn on water or
-  turned the other way.
-- **It refuses**: a file that is not an image, a name that is not in the worklist, a drawing on a busy
-  background (a scene, a floor, a sky).
+  of colours; a plain white or painted checkerboard background around the drawing, cleared from the
+  outside in (not where the drawing encloses it: white there stays white in the game; real
+  transparency is better); a corner up to 4 px off at 1:1; a building up to 15 % lower than asked.
+- **It holds back a building or a ship, for a redraw**: another angle (true isometric's 30 degrees on
+  a footprint bigger than 2 x 2: a 2 x 3, a 4 x 1 and up; a smaller one comes in with a warning); a
+  ground plate or a shadow under it; another footprint; more than 5 % of it cut at the sides or below
+  (eaves, an awning or steps beyond the diamond); more than 3 % of it above the frame (less is cut off);
+  more than 15 % too low; a ship drawn on water or turned the other way.
+- **It holds nothing back for a prop or a kit piece**: those go into the game as they are drawn,
+  fitted into their box (a ground patch, water or two objects on one canvas come in with them).
+- **It refuses**: a file that is not an image, a name that is not one of the brief's keys (every name
+  in the worklist is one), a drawing on a busy background (a scene, a floor, a sky).
 """
 
 
@@ -325,34 +496,35 @@ def prompt_text() -> str:
 The zip I attach ({KIT_NAME}.zip) holds:
 - RULES.md: the rules every drawing follows.
 - WORKLIST.md: every drawing, in numbered batches; for each, the file name to save it under and a ready-made image prompt.
-- pages/<name>.png: a spec sheet per drawing (its footprint with the lit and shaded faces, its height, the scale, the palette). For reading only: never copy or edit a sheet.
+- pages/<name>.png: a spec sheet per drawing (its footprint with the lit and shaded faces, its height, the scale, the palette). For reading only: never copy or edit a sheet. Ignore a sheet's DELIVER size: it is for an artist drawing by hand (your images keep their canvas: the script resizes them). For a prop or a piece of the knight's kit, the worklist's Size wins over the frame its sheet shows.
 - overview/: the three stages as they are now, each building a plain block labelled with its name, standing where your drawing will stand.
 - style/: the game as it looks now.
-The two images attached next to the zip show the game as it is now and props drawn for it before. Match their pixel style (pixel size, outlines, shading, colours), not their viewpoint or subjects: several of those props are drawn front-on, while yours follow the 2:1 isometric rules exactly. The plain beige blocks with names in the game are placeholders that your drawings replace: never draw blocks or labels.
+The two images attached next to the zip show the game as it is now (its characters drawn about ten times the buildings' scale on purpose) and props drawn for it before. Match their pixel style (pixel size, outlines, shading, colours), not their viewpoint or subjects: several of those props are drawn front-on, while yours follow the 2:1 isometric rules exactly. Copy none of their subjects: no crenellations, no set sails and no crosses on sails, no square sails, no chequered flag, no HUD text or bars, and no plain blocks with names (those blocks are placeholders your drawings replace).
 
 How to work:
 1. Unzip the kit with your Python tool. Read RULES.md, then the batch of WORKLIST.md named at the end of this message. Draw only that batch.
-2. For each entry of the batch, in order, generate ONE image from its image prompt. You may add detail from its "What"; never change its footprint, faces, height or outline proportions.
-3. Look at each image before going on, and redraw it if it fails any of these (the import script holds such a drawing back):
+2. For each entry of the batch, in order, generate ONE image from its image prompt, as written (its colours included). You may add detail from its "What"; never change its footprint, faces, height or outline proportions.
+3. Look at each image before going on, and redraw it if it fails any of these. The import script holds back a building or a ship that fails them; a prop or a piece of the knight's kit it never holds back (it goes into the game as drawn), so check those yourself:
    - the angle: the footprint's edges rise 1 px for every 2 px across (26.57 degrees), flatter than the usual 30-degree isometric;
-   - the height: no taller than the outline the prompt gives (more than 3 % too tall is held);
-   - nothing below the footprint's two lower edges: no ground patch, shadow, plinth, steps or water;
-   - the background: transparent (plain flat white is accepted); never a scene, a floor, a sky or a gradient.
-4. Under each image write: Save as: <name>.png
-5. When the batch is done, put its images in one zip, named as WORKLIST.md says (Venice_Art_<two-digit batch number>.zip): the PNGs only, at the zip's root, each named exactly <name>.png, each exactly as you generated it (do not resize, crop, recolour or clean it: the script does all that). If the zip would be over 24 MB, split it in two (..._a.zip, ..._b.zip). If your Python tool cannot reach the images you generated, tell me at once: I will save them myself under the names you gave.
+   - the outline: no taller than the prompt gives (more than 3 % of the drawing above the frame is held back, less is cut off), and nothing (eaves, a roof, an awning) beyond the diamond's left and right corners; a prop or a kit piece in its box's proportions;
+   - nothing below the footprint's two lower edges: no ground patch, shadow, plinth, steps or water (under a prop or a kit piece: nothing at all);
+   - the background: transparent. If your image tool can only give an opaque background: plain flat white, every outline closed in the inks, nothing in the drawing lighter than #e6d7ab, and no see-through openings (draw them as dark interior). Never a scene, a floor, a sky, a checkerboard or a gradient. The lagoon backdrop is the exception: opaque edge to edge, square (1024 x 1024), seamless.
+4. Under each image write, in the chat: Save as: <name>.png (the name in the chat, never inside the image).
+5. When the batch is done, put its images in one zip, named as WORKLIST.md says (Venice_Art_<two-digit batch number>.zip): the PNGs only, at the zip's root, each named exactly <name>.png, each exactly as you generated it (do not resize, crop, recolour or clean it: the script resizes it, reduces its colours and clears a flat background from the outside in, but white, or an uneven checkerboard, showing through an opening is not cleared: it stays in the game). If the zip would be over {ZIP_LIMIT_MB} MB, split it in two (..._a.zip, ..._b.zip). If your Python tool cannot reach the images you generated, tell me at once: I will save them myself under the names you gave.
 
 If I attach drawings I approved earlier, match them exactly: outline colours, pixel size, light, level of detail.
-If I paste a line from the import report (for example "too tall: aim for 48 px above the diamond" or "drawn at 30 degrees"), redraw that drawing with that correction and give it back under the same name.
+If I paste a line from the import report (for example "too tall: aim for 48 px above the diamond" or "drawn at 30 degrees"), redraw that drawing with that correction, under the same name, and put the redrawn images in a zip named Venice_Art_<two-digit batch number>_redo1.zip (redo2 the next time, and so on).
 
 Batch to draw now: 1
 """
 
 
 def start_here() -> str:
+    upload = f"{REPO_URL}/tree/{BRANCH}/zips"
     return f"""# Venice art with ChatGPT: start here
 
 The game's level 3 (Venice, 1201-1202) shows its buildings as plain labelled blocks until their drawings
-arrive. This kit asks ChatGPT for {sum(len(k) for _, k in BATCHES)} drawings in {len(BATCHES)} batches; each batch comes back as a zip
+arrive. This kit asks ChatGPT for {total()} drawings in {len(BATCHES)} batches; each batch comes back as a zip
 you put on GitHub, and Claude Code brings it into the game.
 
 ## Once
@@ -362,23 +534,36 @@ you put on GitHub, and Claude Code brings it into the game.
 ## Each batch
 
 2. In ChatGPT, start a **new chat**. Attach `{KIT_NAME}.zip` and the two images in `attach/`
-   (`style-game.png`, `style-props.png`). From batch 2 on, also attach the drawings you approved, as
-   the style to match. Paste `PROMPT.txt`, with its last line set to the batch's number. Send.
-3. ChatGPT draws the batch and gives back `Venice_Art_NN.zip`. If it stops after an image, write
-   `next`. If it cannot make the zip, it gives you each image's name: save each image under that name
-   (for example `vl1x2b.png`), select them all, and make the zip yourself (right click, Send to,
-   Compressed (zipped) folder), named as WORKLIST.md says. If it cannot open the kit's zip at all,
-   attach `RULES.md` and `WORKLIST.md` instead of it.
-4. On GitHub, open the repository on the branch `{BRANCH}`, go into the `zips/` folder,
-   **Add file > Upload files**, drop the zip, choose **Commit directly to the `{BRANCH}`
-   branch** and **Commit changes**. The browser takes files up to 25 MB.
-5. In Claude Code, write: `Import zips/Venice_Art_NN.zip`. Claude runs the importer's dry run, imports
-   what passes, and tells you which drawings were held back, with the sentence to paste to ChatGPT for
-   each, and shows you the game with the new art.
+   (`style-game.png`, `style-props.png`). From batch 2 on, also attach two or three of the drawings
+   you approved, the closest in kind to this batch (houses for houses, ships for ships), as the style
+   to match. Paste `PROMPT.txt`, with its last line set to the batch's number. Send.
+3. ChatGPT draws the batch and gives back `Venice_Art_NN.zip` (or two halves, `Venice_Art_NN_a.zip`
+   and `Venice_Art_NN_b.zip`). If it stops after an image, write `next`. If it cannot make the zip, it
+   gives you each image's name: save each image under that name (for example `vl1x2b.png`), select
+   them all, and make the zip yourself (Windows 11: right click, **Compress to ZIP file**), named as
+   WORKLIST.md says. Check its size (right click, Properties): over {ZIP_LIMIT_MB} MB, make two zips instead,
+   `Venice_Art_NN_a.zip` and `Venice_Art_NN_b.zip`, each with about half the images. If ChatGPT
+   cannot open the kit's zip at all, attach `RULES.md` and `WORKLIST.md` instead of it.
+4. On GitHub, open {upload}
+   (or open the repository, click the branch button at the top left, which shows the default branch
+   `{DEFAULT_BRANCH}`, pick `{BRANCH}`, then open the `zips/` folder). There,
+   **Add file > Upload files** and drop the zip (both halves, if it was split). Before **Commit
+   changes**, check that the box reads **Commit directly to the `{BRANCH}` branch**, then
+   **Commit changes**. The browser takes files up to 25 MB.
+5. In Claude Code, write: `Import zips/Venice_Art_NN.zip from the branch {BRANCH}` (a split batch:
+   `Import zips/Venice_Art_NN_a.zip and zips/Venice_Art_NN_b.zip from the branch {BRANCH}`).
+   Claude runs the importer's dry run, imports what passes, tells you which drawings were held back,
+   with the sentence to paste to ChatGPT for each, and shows you the game with the new art.
+6. For a drawing held back: paste its sentence into **that batch's chat**. ChatGPT redraws it under the
+   same name and zips the redraws as `Venice_Art_NN_redo1.zip` (the next time `_redo2`, and so on; if it
+   cannot, make that zip yourself as in step 3). Upload it as in step 4 and import it as in step 5
+   (`Import zips/Venice_Art_NN_redo1.zip from the branch {BRANCH}`). The zips already uploaded stay as
+   they were delivered: never upload a redraw under a batch's first name.
 
 Batch 1 is a test of three drawings (a shed, a house and San Marco): see them in the game before
 going on. Batches 1-{FIRST_BATCHES} are the first priority, {FIRST_BATCHES + 1}-{len(BATCHES)} the next. Any drawing can be skipped:
-what is not delivered keeps its block.
+what is not delivered keeps its block. Props and the knight's kit are never held back by the import
+script: look at them in the game.
 
 ## What is in the kit
 
@@ -391,16 +576,28 @@ what is not delivered keeps its block.
 """
 
 
-TEXT_FILES = {"START-HERE.md": start_here, "PROMPT.txt": prompt_text, "RULES.md": lambda: RULES}
+TEXT_FILES = {"START-HERE.md": start_here, "PROMPT.txt": prompt_text}
 
 
-def texts(index: dict[str, dict]) -> dict[str, str]:
+def texts(index: dict[str, dict], palette: dict, rooms: dict, ib) -> dict[str, str]:
     out = {name: make() for name, make in TEXT_FILES.items()}
-    out["WORKLIST.md"] = worklist(index)
+    out["RULES.md"] = rules_text(palette)
+    out["WORKLIST.md"] = worklist(index, palette, rooms, ib)
     return out
 
 
 # --- checks and the zip ---------------------------------------------------------------------------
+
+def kit_keys() -> list[str]:
+    return [key for _, keys in BATCHES for key in keys]
+
+
+def rooms_of(index: dict[str, dict], catalogue: dict, ib) -> dict:
+    """The importer's room (fit_room) for every key of the kit that is not a building."""
+    drawings = ib.current_drawings(catalogue["zone"])
+    return {key: ib.fit_room(index[key], ib.current_of(index[key], drawings))
+            for key in kit_keys() if key in index and index[key]["group"] != "building"}
+
 
 def check_batches(items: list[dict]) -> list[str]:
     index = {i["key"]: i for i in items}
@@ -422,6 +619,41 @@ def check_batches(items: list[dict]) -> list[str]:
             problems.append(f"{item['key']} ({item['priority']}) is in no batch")
         if item.get("priority") == "first" and item["key"] in seen and seen[item["key"]] > FIRST_BATCHES:
             problems.append(f"{item['key']} is first priority but in batch {seen[item['key']]}")
+        if item["key"] in seen and item["group"] != "building" and not ramps_of(item):
+            problems.append(f"{item['key']}: no colour ramps for its image prompt (OBJECT_RAMPS)")
+        for old, _ in PROMPT_WORDS.get(item["key"], []):
+            if old not in item["depicts"]:
+                problems.append(f"{item['key']}: PROMPT_WORDS's {old!r} is no longer in its depicts")
+    return problems
+
+
+def check_texts(index: dict[str, dict], rooms: dict, body: dict[str, str], ib) -> list[str]:
+    """What the texts state against what the importer does: every prop's, kit piece's and the
+    backdrop's Size (at 1:1 and x4) is the room fit_room() fits it into; none of ChatGPT's canvases,
+    nor that x4 size, is an exact multiple of its frame where the room is not the whole frame (the
+    importer would take such a canvas as drawn, not fit it); no image prompt names the map's axes."""
+    problems = []
+    entries = dict(re.findall(r"^### \S+  (\S+)  .*?\n(.*?)(?=^### |^## |\Z)", body["WORKLIST.md"], re.M | re.S))
+    for key, room in rooms.items():
+        item, text = index[key], entries.get(key, "")
+        rw, rh = room.size
+        size = re.search(r"Size: (\d+) x (\d+) px at 1:1.*?drawn 4x it is (\d+) x (\d+)", text)
+        stated = tuple(int(v) for v in size.groups()) if size else None
+        if stated != (rw, rh, 4 * rw, 4 * rh):
+            problems.append(f"{key}: the worklist states {stated}, the importer fits it into {rw} x {rh} "
+                            f"({room.words}): ({rw}, {rh}, {4 * rw}, {4 * rh}) expected")
+        w, h = item["size"]
+        if (room.x0, room.y0, rw, rh) != (0, 0, w, h):
+            for cw, ch in [*CANVASES, (4 * rw, 4 * rh)]:
+                k = ib.exact_factor(SimpleNamespace(width=cw, height=ch), w, h)
+                if k:
+                    problems.append(f"{key}: a {cw} x {ch} canvas is x{k} of its {w} x {h} frame: the importer would "
+                                    f"take it as drawn, not fit it into its {rw} x {rh} box")
+    for block in re.findall(r"```text\n(.*?)```", body["WORKLIST.md"], re.S):
+        for line in block.splitlines():
+            if JARGON.search(line):
+                key = next((k for k, t in entries.items() if line in t), "?")
+                problems.append(f"{key}: the map's axes or an artist's note in its image prompt ({JARGON.search(line).group(0)!r}): SCREEN_WORDS")
     return problems
 
 
@@ -438,21 +670,17 @@ def style_props() -> bytes:
     return png_bytes(band.resize((band.width * 3, band.height * 3), Image.NEAREST))
 
 
-STYLE_SHOTS = ["ch03-venice-piazza", "ch03-venice-arsenale", "ch03-venice-molo", "ch03-lido-camp", "ch03-stMarks"]
-
-
 def build_zip(index: dict[str, dict], body: dict[str, str], out: Path) -> tuple[int, int]:
     shots = ROOT / "docs/screens/environments/new"
     files: list[tuple[str, bytes]] = [(name, text.encode()) for name, text in body.items()]
-    files.append(("attach/style-game.png", (shots / f"{STYLE_SHOTS[0]}.png").read_bytes()))
+    files.append(("attach/style-game.png", (shots / f"{GAME_SHOT}.png").read_bytes()))
     files.append(("attach/style-props.png", style_props()))
     for shot in STYLE_SHOTS:
         files.append((f"style/{shot}.png", (shots / f"{shot}.png").read_bytes()))
     for stage in ("venice", "stMarks", "lido"):
         files.append((f"overview/{stage}.png", (BRIEF / "overview" / f"{stage}.png").read_bytes()))
-    for _, keys in BATCHES:
-        for key in keys:
-            files.append((f"pages/{key}.png", (BRIEF / index[key]["page"]).read_bytes()))
+    for key in kit_keys():
+        files.append((f"pages/{key}.png", (BRIEF / index[key]["page"]).read_bytes()))
     out.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
         for name, data in files:
@@ -470,11 +698,18 @@ def main() -> int:
     catalogue = json.loads((BRIEF / "catalogue.json").read_text())
     items = catalogue["items"]
     index = {i["key"]: i for i in items}
+    palette = catalogue["palette"]["vibrant"]
     problems = check_batches(items)
     if problems:
         print("\n".join(f"error  {p}" for p in problems))
         return 1
-    body = texts(index)
+    ib = load_importer()
+    rooms = rooms_of(index, catalogue, ib)
+    body = texts(index, palette, rooms, ib)
+    problems = check_texts(index, rooms, body, ib)
+    if problems:
+        print("\n".join(f"error  {p}" for p in problems))
+        return 1
     if args.check:
         stale = [name for name, text in body.items()
                  if not (TEXTS / name).exists() or (TEXTS / name).read_text() != text]
@@ -486,7 +721,7 @@ def main() -> int:
         (TEXTS / name).write_text(text, newline="\n")
     count, size = build_zip(index, body, KIT_DIR / f"{KIT_NAME}.zip")
     left = sorted({kit_leaves_out(i) for i in items if kit_leaves_out(i)})
-    print(f"ok     {sum(len(k) for _, k in BATCHES)} drawings in {len(BATCHES)} batches")
+    print(f"ok     {total()} drawings in {len(BATCHES)} batches; {len(rooms)} at the importer's room (props, kit, backdrop)")
     print(f"ok     {TEXTS.relative_to(ROOT)}/: {', '.join(body)}")
     print(f"ok     {(KIT_DIR / (KIT_NAME + '.zip')).relative_to(ROOT)}: {count} files, {size / 1e6:.1f} MB")
     for why in left:

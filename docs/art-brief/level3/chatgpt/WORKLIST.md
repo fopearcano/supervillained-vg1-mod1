@@ -1,8 +1,10 @@
 # The worklist: level 3, Venice 1201-1202
 
-85 drawings in 12 batches. Batches 1-7 are the first priority (what the player sees most), 8-12 the next. Each entry gives the file name to save the drawing under (`<name>.png`), its spec sheet, where it stands, and the image prompt to use. RULES.md holds for every one.
+83 drawings in 12 batches. Batches 1-7 are the first priority (what the player sees most), 8-12 the next. Each entry gives the file name to save the drawing under (`<name>.png`), its spec sheet, where it stands, and the image prompt to use. RULES.md holds for every one.
 
-Not in this kit (later kits): the ground tiles (floors, shores, quays, the lagoon and masonry tiles, the dune grass), the One-Dog Band's animation frames, the gangplank exits and the six dressed ships of level 4.1. Until a drawing is delivered the game shows a plain block labelled with its name, so any drawing can be skipped.
+A building's size is its sheet's frame. A prop's and a kit piece's Size is the box the import script fits it into (for a prop, the box its drawing fills in the game today), not its sheet's frame: draw it in that box's proportions.
+
+Not in this kit (later kits): the ground tiles (floors, shores, quays, the lagoon and masonry tiles, the dune grass), the precinct wall's blocks (wallBlock_0 and wallBlock_1: the game draws one on every wall tile, so they must join like tiles), the One-Dog Band's animation frames, the gangplank exits and the six dressed ships of level 4.1. Until a drawing is delivered the game shows a plain block labelled with its name, so any drawing can be skipped.
 
 | batch | what | drawings | deliver as |
 |---|---|---|---|
@@ -17,7 +19,7 @@ Not in this kit (later kits): the ground tiles (floors, shores, quays, the lagoo
 | 9 | the other low buildings and the barges | 7 | Venice_Art_09.zip |
 | 10 | the crusaders' camp on the Lido | 8 | Venice_Art_10.zip |
 | 11 | props: the well, the post, the stall, the tents, the far ships | 8 | Venice_Art_11.zip |
-| 12 | props: the trees, the vine, the scrub, the precinct wall | 8 | Venice_Art_12.zip |
+| 12 | props: the trees, the vine, the scrub | 6 | Venice_Art_12.zip |
 
 ## Batch 1: the style test: a shed, a house, the basilica
 
@@ -29,10 +31,12 @@ Save as: **vl1x2b.png** · spec sheet: pages/vl1x2b.png · stands in: venice x17
 
 ```text
 Isometric pixel art at 2:1 (ground edges rise 1 px for every 2 px across, 26.57 degrees, NOT 30), one object alone on a transparent background, a square canvas.
-What: LOW (22 px above the ground: it stands in front of a street or a square on screen), 1 x 2 tiles: a lean-to shed: timber posts, a tiled roof, sacks.
-Footprint: 1 x 2 tiles, a diamond 48 x 24 px at 1:1. The lower-left face (WEST, lit) runs along 1 tile, the lower-right face (SOUTH, shaded) along 2 tiles. The walls rise straight up from the diamond's edges; nothing below its two lower edges (no ground, shadow, plinth, steps or stair outside it).
-Height: walls 14 px (lower than one storey) + roof 8 px = 22 px above the diamond. The whole drawing at 1:1 is 48 x 46 px, about as tall as it is wide: keep exactly that outline; drawn 4x it is 192 x 184.
-Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent. No text, letters or signature. Venice, 1201-1202.
+What: LOW (22 px above the ground), 1 x 2 tiles: a lean-to shed: timber posts, a tiled roof, sacks.
+Footprint: 1 x 2 tiles, a diamond 48 x 24 px at 1:1, the lower-left side (WEST, lit) along 1 tile, the lower-right side (SOUTH, shaded) along 2 tiles. Open below: its posts (or columns, or piers) stand on the diamond's four corners (left, front, right and back). Nothing below its two lower edges (no ground, shadow, plinth, steps or stair outside it).
+The diamond's left and right corners are the drawing's left and right edges: eaves, a roof or an awning never stand out beyond them (what does is cut), and the height is measured over the posts' diamond.
+Height: posts 14 px + roof 8 px = 22 px above the diamond. The whole drawing at 1:1 is 48 x 46 px, about as tall as it is wide: keep exactly that outline; drawn 4x it is 192 x 184.
+Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent, never white. No text, letters or signature. Venice, 1201-1202.
+Colours (each ramp base, shade, light): roof #f06456 #975554 #f0ac8e; walls and stone #d8c99b #89947f #e6d7ab; timber #8e5b3b #5b5044 #c7a983; cloth #d86843 #895849 #e6ae86; outlines in the inks.
 Avoid: anything taller than the frame; a house front; funnel chimneys.
 ```
 
@@ -44,8 +48,10 @@ Save as: **vh2x4a.png** · spec sheet: pages/vh2x4a.png · stands in: venice x7 
 Isometric pixel art at 2:1 (ground edges rise 1 px for every 2 px across, 26.57 degrees, NOT 30), one object alone on a transparent background, a square canvas.
 What: a Venetian house of about 1200, 2 x 4 tiles: two storeys of brick with stone sills, a shop on the ground floor with timber shutters, an arched door, a roof of curved tiles (coppi).
 Footprint: 2 x 4 tiles, a diamond 96 x 48 px at 1:1. The lower-left face (WEST, lit) runs along 2 tiles, the lower-right face (SOUTH, shaded) along 4 tiles. The walls rise straight up from the diamond's edges; nothing below its two lower edges (no ground, shadow, plinth, steps or stair outside it).
+The diamond's left and right corners are the drawing's left and right edges: eaves, a roof or an awning never stand out beyond them (what does is cut), and the height is measured over the walls' diamond.
 Height: walls 36 px (about 2 storeys) + roof 12 px = 48 px above the diamond. The whole drawing at 1:1 is 96 x 96 px, about as tall as it is wide: keep exactly that outline; drawn 4x it is 384 x 384.
-Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent. No text, letters or signature. Venice, 1201-1202.
+Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent, never white. No text, letters or signature. Venice, 1201-1202.
+Colours (each ramp base, shade, light): roof #f06456 #975554 #f0ac8e; walls and stone #d8c99b #89947f #e6d7ab; timber #8e5b3b #5b5044 #c7a983; cloth #d86843 #895849 #e6ae86; outlines in the inks.
 Avoid: Gothic ogee windows, funnel chimneys and altane (15th-century paintings), uniform tall facades, plaster in modern colours.
 ```
 
@@ -55,10 +61,12 @@ Save as: **sanMarco.png** · spec sheet: pages/sanMarco.png · stands in: venice
 
 ```text
 Isometric pixel art at 2:1 (ground edges rise 1 px for every 2 px across, 26.57 degrees, NOT 30), one object alone on a transparent background, a square canvas.
-What: San Marco as the Contarini church dedicated in 1094: a severe BRICK Greek-cross church; five LOW brick domes on short drums (lead sheathing at most; no lanterns); the WEST front (+j face, lit) a brick narthex of round arches and deep niches, three portals, little marble, a mosaic lunette over the middle portal at most; the SOUTH flank (+i face, shaded) brick with blind arcading, the narthex's south end walled as an entry hall. KNOWN: the plan, the five domes, the narthex; LIKELY: the low brick domes before the 13th-century timber shells; CONJECTURE: the facade's detail.
+What: San Marco as the Contarini church dedicated in 1094: a severe BRICK Greek-cross church; five LOW brick domes on short drums (lead sheathing at most; no lanterns); the WEST front (lower-left face, lit) a brick narthex of round arches and deep niches, three portals, little marble, a mosaic lunette over the middle portal at most; the SOUTH flank (lower-right face, shaded) brick with blind arcading, the narthex's south end walled as an entry hall. KNOWN: the plan, the five domes, the narthex; LIKELY: the low brick domes before the 13th-century timber shells; CONJECTURE: the facade's detail.
 Footprint: 6 x 6 tiles, a diamond 192 x 96 px at 1:1. The lower-left face (WEST, lit) runs along 6 tiles, the lower-right face (SOUTH, shaded) along 6 tiles. The walls rise straight up from the diamond's edges; nothing below its two lower edges (no ground, shadow, plinth, steps or stair outside it).
+The diamond's left and right corners are the drawing's left and right edges: eaves, a roof or an awning never stand out beyond them (what does is cut), and the height is measured over the walls' diamond.
 Height: walls 40 px (about 2 storeys) + roof 48 px = 88 px above the diamond. The whole drawing at 1:1 is 192 x 184 px, about as tall as it is wide: keep exactly that outline; drawn 4x it is 768 x 736.
-Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent. No text, letters or signature. Venice, 1201-1202.
+Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent, never white. No text, letters or signature. Venice, 1201-1202.
+Colours (each ramp base, shade, light): roof #f06456 #975554 #f0ac8e; walls and stone #d8c99b #89947f #e6d7ab; timber #8e5b3b #5b5044 #c7a983; cloth #d86843 #895849 #e6ae86; outlines in the inks.
 Avoid: the 13th-century high timber domes with lanterns, the marble skin and two tiers of columns, the four bronze horses (after 1204), the Gothic crown of pinnacles and statues (15th c.), the Tetrarchs and the Pilastri Acritani (spoils of 1204 and 1258).
 ```
 
@@ -72,10 +80,12 @@ Save as: **sanMarcoCampanile.png** · spec sheet: pages/sanMarcoCampanile.png ·
 
 ```text
 Isometric pixel art at 2:1 (ground edges rise 1 px for every 2 px across, 26.57 degrees, NOT 30), one object alone on a transparent background, a portrait canvas.
-What: St Mark's campanile as Vitale II Michiel left it (1156-1172): a plain BRICK square shaft with shallow pilaster strips, a belfry of round arches, a PYRAMIDAL spire; the city's tallest thing and the ships' landmark. It stands at the corner where the Piazza meets the Piazzetta, a low house against its west (+j) face (the square's south side built up to it: LIKELY). Height compressed: the real tower is about 12 storeys of a house.
+What: St Mark's campanile as Vitale II Michiel left it (1156-1172): a plain BRICK square shaft with shallow pilaster strips, a belfry of round arches, a PYRAMIDAL spire; the city's tallest thing and the ships' landmark. It stands at the corner where the Piazza meets the Piazzetta, a low house against its west (lower-left) face (the square's south side built up to it: LIKELY). Height compressed: the real tower is about 12 storeys of a house.
 Footprint: 2 x 2 tiles, a diamond 64 x 32 px at 1:1. The lower-left face (WEST, lit) runs along 2 tiles, the lower-right face (SOUTH, shaded) along 2 tiles. The walls rise straight up from the diamond's edges; nothing below its two lower edges (no ground, shadow, plinth, steps or stair outside it).
+The diamond's left and right corners are the drawing's left and right edges: eaves, a roof or an awning never stand out beyond them (what does is cut), and the height is measured over the walls' diamond.
 Height: walls 160 px (about 9 storeys) + roof 40 px = 200 px above the diamond. The whole drawing at 1:1 is 64 x 232 px, 3.6 times as tall as it is wide: keep exactly that outline; drawn 4x it is 256 x 928.
-Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent. No text, letters or signature. Venice, 1201-1202.
+Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent, never white. No text, letters or signature. Venice, 1201-1202.
+Colours (each ramp base, shade, light): roof #f06456 #975554 #f0ac8e; walls and stone #d8c99b #89947f #e6d7ab; timber #8e5b3b #5b5044 #c7a983; cloth #d86843 #895849 #e6ae86; outlines in the inks.
 Avoid: the gilded angel (1513), the masonry spire of 1512-1514, the Loggetta at its foot (1540s), a free-standing tower in an open square.
 ```
 
@@ -85,10 +95,12 @@ Save as: **palazzoDucale.png** · spec sheet: pages/palazzoDucale.png · stands 
 
 ```text
 Isometric pixel art at 2:1 (ground edges rise 1 px for every 2 px across, 26.57 degrees, NOT 30), one object alone on a transparent background, a square canvas.
-What: Ziani's Doge's palace (rebuilt 1173-1177): Veneto-Byzantine ranges round a court. WEST front (+j, lit, on the Piazzetta): a ground-floor portico of round arches and an open loggia above. SOUTH front (+i, shaded, on the Molo and the lagoon): a range over a portico with a square corner TOWER at each end of this front (kept from the old castle). Brick and Istrian stone, tiled roofs; the court's arcades glimpsed over the roof line. KNOWN: Ziani's rebuilding; CONJECTURE: every detail of its form.
+What: Ziani's Doge's palace (rebuilt 1173-1177): Veneto-Byzantine ranges round a court. WEST front (lower-left, lit, on the Piazzetta): a ground-floor portico of round arches and an open loggia above. SOUTH front (lower-right, shaded, on the Molo and the lagoon): a range over a portico with a square corner TOWER at each end of this front (kept from the old castle). Brick and Istrian stone, tiled roofs; the court's arcades glimpsed over the roof line. KNOWN: Ziani's rebuilding; CONJECTURE: every detail of its form.
 Footprint: 6 x 6 tiles, a diamond 192 x 96 px at 1:1. The lower-left face (WEST, lit) runs along 6 tiles, the lower-right face (SOUTH, shaded) along 6 tiles. The walls rise straight up from the diamond's edges; nothing below its two lower edges (no ground, shadow, plinth, steps or stair outside it).
+The diamond's left and right corners are the drawing's left and right edges: eaves, a roof or an awning never stand out beyond them (what does is cut), and the height is measured over the walls' diamond.
 Height: walls 52 px (about 3 storeys) + roof 20 px = 72 px above the diamond. The whole drawing at 1:1 is 192 x 168 px, 1.1 times as wide as it is tall: keep exactly that outline; drawn 4x it is 768 x 672.
-Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent. No text, letters or signature. Venice, 1201-1202.
+Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent, never white. No text, letters or signature. Venice, 1201-1202.
+Colours (each ramp base, shade, light): roof #f06456 #975554 #f0ac8e; walls and stone #d8c99b #89947f #e6d7ab; timber #8e5b3b #5b5044 #c7a983; cloth #d86843 #895849 #e6ae86; outlines in the inks.
 Avoid: the pink Gothic palace of 1340 onward, the Porta della Carta (1438), the Bridge of Sighs (1600), the Scala dei Giganti.
 ```
 
@@ -98,10 +110,12 @@ Save as: **procuratia.png** · spec sheet: pages/procuratia.png · stands in: ve
 
 ```text
 Isometric pixel art at 2:1 (ground edges rise 1 px for every 2 px across, 26.57 degrees, NOT 30), one object alone on a transparent background, a square canvas.
-What: a segment of Ziani's long building on the north side of the Piazza (the later Procuratie Vecchie's ancestor): two storeys, a continuous ground-floor arcade of Veneto-Byzantine stilted round arches with shops, dwellings above with paired arched windows, tiled roof. The arcade is on the SOUTH face (+i, shaded) toward the square; the +j face is a plain party wall (the next segment stands against it).
+What: a segment of Ziani's long building on the north side of the Piazza (the later Procuratie Vecchie's ancestor): two storeys, a continuous ground-floor arcade of Veneto-Byzantine stilted round arches with shops, dwellings above with paired arched windows, tiled roof. The arcade is on the SOUTH face (lower-right, shaded) toward the square; the lower-left face is a plain party wall (the next segment stands against it).
 Footprint: 4 x 4 tiles, a diamond 128 x 64 px at 1:1. The lower-left face (WEST, lit) runs along 4 tiles, the lower-right face (SOUTH, shaded) along 4 tiles. The walls rise straight up from the diamond's edges; nothing below its two lower edges (no ground, shadow, plinth, steps or stair outside it).
+The diamond's left and right corners are the drawing's left and right edges: eaves, a roof or an awning never stand out beyond them (what does is cut), and the height is measured over the walls' diamond.
 Height: walls 36 px (about 2 storeys) + roof 12 px = 48 px above the diamond. The whole drawing at 1:1 is 128 x 112 px, 1.1 times as wide as it is tall: keep exactly that outline; drawn 4x it is 512 x 448.
-Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent. No text, letters or signature. Venice, 1201-1202.
+Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent, never white. No text, letters or signature. Venice, 1201-1202.
+Colours (each ramp base, shade, light): roof #f06456 #975554 #f0ac8e; walls and stone #d8c99b #89947f #e6d7ab; timber #8e5b3b #5b5044 #c7a983; cloth #d86843 #895849 #e6ae86; outlines in the inks.
 Avoid: the Procuratie Vecchie of 1512 (three storeys, 50 arches), the clock tower (1496-99), cafe arcades.
 ```
 
@@ -111,10 +125,12 @@ Save as: **procuratiaEnd.png** · spec sheet: pages/procuratiaEnd.png · stands 
 
 ```text
 Isometric pixel art at 2:1 (ground edges rise 1 px for every 2 px across, 26.57 degrees, NOT 30), one object alone on a transparent background, a square canvas.
-What: the west end of the same range: as procuratia, its +j (west) face a finished gable with a corner pier and one arched door.
+What: the west end of the same range: as procuratia, its lower-left (west) face a finished gable with a corner pier and one arched door.
 Footprint: 4 x 4 tiles, a diamond 128 x 64 px at 1:1. The lower-left face (WEST, lit) runs along 4 tiles, the lower-right face (SOUTH, shaded) along 4 tiles. The walls rise straight up from the diamond's edges; nothing below its two lower edges (no ground, shadow, plinth, steps or stair outside it).
+The diamond's left and right corners are the drawing's left and right edges: eaves, a roof or an awning never stand out beyond them (what does is cut), and the height is measured over the walls' diamond.
 Height: walls 36 px (about 2 storeys) + roof 12 px = 48 px above the diamond. The whole drawing at 1:1 is 128 x 112 px, 1.1 times as wide as it is tall: keep exactly that outline; drawn 4x it is 512 x 448.
-Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent. No text, letters or signature. Venice, 1201-1202.
+Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent, never white. No text, letters or signature. Venice, 1201-1202.
+Colours (each ramp base, shade, light): roof #f06456 #975554 #f0ac8e; walls and stone #d8c99b #89947f #e6d7ab; timber #8e5b3b #5b5044 #c7a983; cloth #d86843 #895849 #e6ae86; outlines in the inks.
 Avoid: as procuratia.
 ```
 
@@ -124,10 +140,12 @@ Save as: **sanGeminiano.png** · spec sheet: pages/sanGeminiano.png · stands in
 
 ```text
 Isometric pixel art at 2:1 (ground edges rise 1 px for every 2 px across, 26.57 degrees, NOT 30), one object alone on a transparent background, a square canvas.
-What: San Geminiano, the small church Ziani rebuilt at the Piazza's west end: brick, a low bell-gable, its SOUTH flank (+i) with a side portal and its WEST end (+j) with the apse; its east front faces the square and is not seen from this side.
+What: San Geminiano, the small church Ziani rebuilt at the Piazza's west end: brick, a low bell-gable, its SOUTH flank (lower-right) with a side portal and its WEST end (lower-left) with the apse; its east front faces the square and is not seen from this side.
 Footprint: 4 x 3 tiles, a diamond 112 x 56 px at 1:1. The lower-left face (WEST, lit) runs along 4 tiles, the lower-right face (SOUTH, shaded) along 3 tiles. The walls rise straight up from the diamond's edges; nothing below its two lower edges (no ground, shadow, plinth, steps or stair outside it).
+The diamond's left and right corners are the drawing's left and right edges: eaves, a roof or an awning never stand out beyond them (what does is cut), and the height is measured over the walls' diamond.
 Height: walls 28 px (about 1.5 storeys) + roof 12 px = 40 px above the diamond. The whole drawing at 1:1 is 112 x 96 px, 1.2 times as wide as it is tall: keep exactly that outline; drawn 4x it is 448 x 384.
-Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent. No text, letters or signature. Venice, 1201-1202.
+Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent, never white. No text, letters or signature. Venice, 1201-1202.
+Colours (each ramp base, shade, light): roof #f06456 #975554 #f0ac8e; walls and stone #d8c99b #89947f #e6d7ab; timber #8e5b3b #5b5044 #c7a983; cloth #d86843 #895849 #e6ae86; outlines in the inks.
 Avoid: Sansovino's church of 1557, the Ala Napoleonica (1807).
 ```
 
@@ -137,10 +155,12 @@ Save as: **ospizioOrseolo.png** · spec sheet: pages/ospizioOrseolo.png · stand
 
 ```text
 Isometric pixel art at 2:1 (ground edges rise 1 px for every 2 px across, 26.57 degrees, NOT 30), one object alone on a transparent background, a landscape canvas.
-What: the Orseolo pilgrims' hospice and its row on the Piazza's south side: LOW (the square lies behind it on screen): one storey and a loft, brick, a timber gallery and shop shutters on the SOUTH face (+i) toward the Molo, tiled roof. KNOWN: the hospice stood on the square's south side by the campanile; LIKELY: the line of its front (the square's 1202 south edge); CONJECTURE: its form.
+What: the Orseolo pilgrims' hospice and its row on the Piazza's south side: LOW: one storey and a loft, brick, a timber gallery and shop shutters on the SOUTH face (lower-right) toward the Molo, tiled roof. KNOWN: the hospice stood on the square's south side by the campanile; LIKELY: the line of its front (the square's 1202 south edge); CONJECTURE: its form.
 Footprint: 5 x 3 tiles, a diamond 128 x 64 px at 1:1. The lower-left face (WEST, lit) runs along 5 tiles, the lower-right face (SOUTH, shaded) along 3 tiles. The walls rise straight up from the diamond's edges; nothing below its two lower edges (no ground, shadow, plinth, steps or stair outside it).
+The diamond's left and right corners are the drawing's left and right edges: eaves, a roof or an awning never stand out beyond them (what does is cut), and the height is measured over the walls' diamond.
 Height: walls 14 px (lower than one storey) + roof 10 px = 24 px above the diamond. The whole drawing at 1:1 is 128 x 88 px, 1.5 times as wide as it is tall: keep exactly that outline; drawn 4x it is 512 x 352.
-Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent. No text, letters or signature. Venice, 1201-1202.
+Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent, never white. No text, letters or signature. Venice, 1201-1202.
+Colours (each ramp base, shade, light): roof #f06456 #975554 #f0ac8e; walls and stone #d8c99b #89947f #e6d7ab; timber #8e5b3b #5b5044 #c7a983; cloth #d86843 #895849 #e6ae86; outlines in the inks.
 Avoid: the Procuratie Nuove (from 1581), the Library (1537).
 ```
 
@@ -150,10 +170,12 @@ Save as: **sanMarcoCanonica.png** · spec sheet: pages/sanMarcoCanonica.png · s
 
 ```text
 Isometric pixel art at 2:1 (ground edges rise 1 px for every 2 px across, 26.57 degrees, NOT 30), one object alone on a transparent background, a square canvas.
-What: the canons' houses and the palace's north wing behind the church's apse (between the Rio di Palazzo and the Basilica's east end): plain brick, two storeys, tiled roof; only its roof and its west (+j) face toward the canons' yard show.
+What: the canons' houses and the palace's north wing behind the church's apse (between the Rio di Palazzo and the Basilica's east end): plain brick, two storeys, tiled roof; only its roof and its west (lower-left) face toward the canons' yard show.
 Footprint: 6 x 3 tiles, a diamond 144 x 72 px at 1:1. The lower-left face (WEST, lit) runs along 6 tiles, the lower-right face (SOUTH, shaded) along 3 tiles. The walls rise straight up from the diamond's edges; nothing below its two lower edges (no ground, shadow, plinth, steps or stair outside it).
+The diamond's left and right corners are the drawing's left and right edges: eaves, a roof or an awning never stand out beyond them (what does is cut), and the height is measured over the walls' diamond.
 Height: walls 36 px (about 2 storeys) + roof 12 px = 48 px above the diamond. The whole drawing at 1:1 is 144 x 120 px, 1.2 times as wide as it is tall: keep exactly that outline; drawn 4x it is 576 x 480.
-Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent. No text, letters or signature. Venice, 1201-1202.
+Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent, never white. No text, letters or signature. Venice, 1201-1202.
+Colours (each ramp base, shade, light): roof #f06456 #975554 #f0ac8e; walls and stone #d8c99b #89947f #e6d7ab; timber #8e5b3b #5b5044 #c7a983; cloth #d86843 #895849 #e6ae86; outlines in the inks.
 Avoid: anything Gothic or Renaissance.
 ```
 
@@ -167,10 +189,12 @@ Save as: **sanZaccaria.png** · spec sheet: pages/sanZaccaria.png · stands in: 
 
 ```text
 Isometric pixel art at 2:1 (ground edges rise 1 px for every 2 px across, 26.57 degrees, NOT 30), one object alone on a transparent background, a square canvas.
-What: San Zaccaria, the church of the Benedictine nuns who gave land for the Piazza: Romanesque brick, a tall nave, the FRONT on the WEST (+j, lit) onto its campo with a gable, a round window and one portal, small round-arched windows on the SOUTH flank (+i), a low campanile at its back SOUTH-EAST corner, where the shaded flank shows it (CONJECTURE: which corner).
+What: San Zaccaria, the church of the Benedictine nuns who gave land for the Piazza: Romanesque brick, a tall nave, the FRONT on the WEST (lower-left, lit) onto its campo with a gable, a round window and one portal, small round-arched windows on the SOUTH flank (lower-right), a low campanile at its back SOUTH-EAST corner, where the shaded flank shows it (CONJECTURE: which corner).
 Footprint: 3 x 4 tiles, a diamond 112 x 56 px at 1:1. The lower-left face (WEST, lit) runs along 3 tiles, the lower-right face (SOUTH, shaded) along 4 tiles. The walls rise straight up from the diamond's edges; nothing below its two lower edges (no ground, shadow, plinth, steps or stair outside it).
+The diamond's left and right corners are the drawing's left and right edges: eaves, a roof or an awning never stand out beyond them (what does is cut), and the height is measured over the walls' diamond.
 Height: walls 44 px (about 2.5 storeys) + roof 20 px = 64 px above the diamond. The whole drawing at 1:1 is 112 x 120 px, about as tall as it is wide: keep exactly that outline; drawn 4x it is 448 x 480.
-Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent. No text, letters or signature. Venice, 1201-1202.
+Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent, never white. No text, letters or signature. Venice, 1201-1202.
+Colours (each ramp base, shade, light): roof #f06456 #975554 #f0ac8e; walls and stone #d8c99b #89947f #e6d7ab; timber #8e5b3b #5b5044 #c7a983; cloth #d86843 #895849 #e6ae86; outlines in the inks.
 Avoid: the Renaissance white facade (15th c.).
 ```
 
@@ -180,10 +204,12 @@ Save as: **bragora.png** · spec sheet: pages/bragora.png · stands in: venice (
 
 ```text
 Isometric pixel art at 2:1 (ground edges rise 1 px for every 2 px across, 26.57 degrees, NOT 30), one object alone on a transparent background, a square canvas.
-What: San Giovanni in Bragora, a small brick parish church: the FRONT on the WEST (+j) onto its campo with a gable and a round window, a bell-cote; the campo also runs along its north side.
+What: San Giovanni in Bragora, a small brick parish church: the FRONT on the WEST (lower-left) onto its campo with a gable and a round window, a bell-cote; the campo also runs along its north side.
 Footprint: 3 x 3 tiles, a diamond 96 x 48 px at 1:1. The lower-left face (WEST, lit) runs along 3 tiles, the lower-right face (SOUTH, shaded) along 3 tiles. The walls rise straight up from the diamond's edges; nothing below its two lower edges (no ground, shadow, plinth, steps or stair outside it).
+The diamond's left and right corners are the drawing's left and right edges: eaves, a roof or an awning never stand out beyond them (what does is cut), and the height is measured over the walls' diamond.
 Height: walls 30 px (about 1.5 storeys) + roof 18 px = 48 px above the diamond. The whole drawing at 1:1 is 96 x 96 px, about as tall as it is wide: keep exactly that outline; drawn 4x it is 384 x 384.
-Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent. No text, letters or signature. Venice, 1201-1202.
+Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent, never white. No text, letters or signature. Venice, 1201-1202.
+Colours (each ramp base, shade, light): roof #f06456 #975554 #f0ac8e; walls and stone #d8c99b #89947f #e6d7ab; timber #8e5b3b #5b5044 #c7a983; cloth #d86843 #895849 #e6ae86; outlines in the inks.
 Avoid: the Gothic rebuilding (1475).
 ```
 
@@ -193,10 +219,12 @@ Save as: **arsenaleGate.png** · spec sheet: pages/arsenaleGate.png · stands in
 
 ```text
 Isometric pixel art at 2:1 (ground edges rise 1 px for every 2 px across, 26.57 degrees, NOT 30), one object alone on a transparent background, a square canvas.
-What: the Arsenale's water gate at the head of its rio: a plain BRICK wall across the head of the rio with ONE round-arched water gate and a timber grille, a crenellated wall-walk along its top, the tiled roofs of the slips showing behind it; NO towers (D8: no source for any); the gate faces SOUTH (+i) down the rio. LIKELY: a walled state yard existed by the early 13th century; CONJECTURE: the wall's and the gate's form.
+What: the Arsenale's water gate at the head of its rio: a plain BRICK wall across the head of the rio with ONE round-arched water gate and a timber grille, a crenellated wall-walk along its top, the tiled roofs of the slips showing behind it; NO towers (D8: no source for any); the gate faces SOUTH (lower-right) down the rio. LIKELY: a walled state yard existed by the early 13th century; CONJECTURE: the wall's and the gate's form.
 Footprint: 4 x 4 tiles, a diamond 128 x 64 px at 1:1. The lower-left face (WEST, lit) runs along 4 tiles, the lower-right face (SOUTH, shaded) along 4 tiles. The walls rise straight up from the diamond's edges; nothing below its two lower edges (no ground, shadow, plinth, steps or stair outside it).
+The diamond's left and right corners are the drawing's left and right edges: eaves, a roof or an awning never stand out beyond them (what does is cut), and the height is measured over the walls' diamond.
 Height: walls 48 px (about 2.5 storeys) + roof 16 px = 64 px above the diamond. The whole drawing at 1:1 is 128 x 128 px, about as tall as it is wide: keep exactly that outline; drawn 4x it is 512 x 512.
-Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent. No text, letters or signature. Venice, 1201-1202.
+Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent, never white. No text, letters or signature. Venice, 1201-1202.
+Colours (each ramp base, shade, light): roof #f06456 #975554 #f0ac8e; walls and stone #d8c99b #89947f #e6d7ab; timber #8e5b3b #5b5044 #c7a983; cloth #d86843 #895849 #e6ae86; outlines in the inks.
 Avoid: towers of any kind (D8), the Porta Magna (c. 1460) and its lions, the great towers of 1574, the Arsenale Nuovo.
 ```
 
@@ -207,9 +235,11 @@ Save as: **arsenaleShed.png** · spec sheet: pages/arsenaleShed.png · stands in
 ```text
 Isometric pixel art at 2:1 (ground edges rise 1 px for every 2 px across, 26.57 degrees, NOT 30), one object alone on a transparent background, a landscape canvas.
 What: the roofs of the Arsenale's covered slips seen over its wall (up-left of the gate): long low tiled gables on timber posts, a hull's stern under one.
-Footprint: 4 x 4 tiles, a diamond 128 x 64 px at 1:1. The lower-left face (WEST, lit) runs along 4 tiles, the lower-right face (SOUTH, shaded) along 4 tiles. The walls rise straight up from the diamond's edges; nothing below its two lower edges (no ground, shadow, plinth, steps or stair outside it).
-Height: walls 20 px (about 1 storey) + roof 16 px = 36 px above the diamond. The whole drawing at 1:1 is 128 x 100 px, 1.3 times as wide as it is tall: keep exactly that outline; drawn 4x it is 512 x 400.
-Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent. No text, letters or signature. Venice, 1201-1202.
+Footprint: 4 x 4 tiles, a diamond 128 x 64 px at 1:1, the lower-left side (WEST, lit) along 4 tiles, the lower-right side (SOUTH, shaded) along 4 tiles. Open below: its posts (or columns, or piers) stand on the diamond's four corners (left, front, right and back). Nothing below its two lower edges (no ground, shadow, plinth, steps or stair outside it).
+The diamond's left and right corners are the drawing's left and right edges: eaves, a roof or an awning never stand out beyond them (what does is cut), and the height is measured over the posts' diamond.
+Height: posts 20 px + roof 16 px = 36 px above the diamond. The whole drawing at 1:1 is 128 x 100 px, 1.3 times as wide as it is tall: keep exactly that outline; drawn 4x it is 512 x 400.
+Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent, never white. No text, letters or signature. Venice, 1201-1202.
+Colours (each ramp base, shade, light): roof #f06456 #975554 #f0ac8e; walls and stone #d8c99b #89947f #e6d7ab; timber #8e5b3b #5b5044 #c7a983; cloth #d86843 #895849 #e6ae86; outlines in the inks.
 Avoid: the vast 16th-century tese.
 ```
 
@@ -219,10 +249,12 @@ Save as: **vHullOnStocks.png** · spec sheet: pages/vHullOnStocks.png · stands 
 
 ```text
 Isometric pixel art at 2:1 (ground edges rise 1 px for every 2 px across, 26.57 degrees, NOT 30), one object alone on a transparent background, a square canvas.
-What: a ship's hull on the stocks in a squero (boatyard) on the Rio dell'Arsenale: keel on blocks, ribs half planked, a timber scaffold and props, a ladder; long axis along i (beside the rio).
+What: a ship's hull on the stocks in a squero (boatyard) on the Rio dell'Arsenale: keel on blocks, ribs half planked, a timber scaffold and props, a ladder; long axis running down to the right (beside the rio).
 Footprint: 4 x 2 tiles, a diamond 96 x 48 px at 1:1. The lower-left face (WEST, lit) runs along 4 tiles, the lower-right face (SOUTH, shaded) along 2 tiles. The walls rise straight up from the diamond's edges; nothing below its two lower edges (no ground, shadow, plinth, steps or stair outside it).
+The diamond's left and right corners are the drawing's left and right edges: eaves, a roof or an awning never stand out beyond them (what does is cut), and the height is measured over the walls' diamond.
 Height: walls 20 px (about 1 storey) + roof 16 px = 36 px above the diamond. The whole drawing at 1:1 is 96 x 84 px, 1.1 times as wide as it is tall: keep exactly that outline; drawn 4x it is 384 x 336.
-Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent. No text, letters or signature. Venice, 1201-1202.
+Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent, never white. No text, letters or signature. Venice, 1201-1202.
+Colours (each ramp base, shade, light): roof #f06456 #975554 #f0ac8e; walls and stone #d8c99b #89947f #e6d7ab; timber #8e5b3b #5b5044 #c7a983; cloth #d86843 #895849 #e6ae86; outlines in the inks.
 Avoid: a modern squero shed, a gondola.
 ```
 
@@ -232,10 +264,12 @@ Save as: **sanNicolo.png** · spec sheet: pages/sanNicolo.png · stands in: lido
 
 ```text
 Isometric pixel art at 2:1 (ground edges rise 1 px for every 2 px across, 26.57 degrees, NOT 30), one object alone on a transparent background, a square canvas.
-What: San Nicolo al Lido, the monastery church that held the relics of St Nicholas (since 1100), protector of the fleet: Romanesque BRICK, long axis along j, the FRONT on the WNW (+j, lit) toward the lagoon with a gabled portal and a round window, the long SSW flank (+i, shaded) with small round-arched windows and buttress strips, the apse to the sea side (not seen).
+What: San Nicolo al Lido, the monastery church that held the relics of St Nicholas (since 1100), protector of the fleet: Romanesque BRICK, long axis running down to the left, the FRONT on the WNW (lower-left, lit) toward the lagoon with a gabled portal and a round window, the long SSW flank (lower-right, shaded) with small round-arched windows and buttress strips, the apse to the sea side (not seen).
 Footprint: 3 x 5 tiles, a diamond 128 x 64 px at 1:1. The lower-left face (WNW, lit) runs along 3 tiles, the lower-right face (SSW, shaded) along 5 tiles. The walls rise straight up from the diamond's edges; nothing below its two lower edges (no ground, shadow, plinth, steps or stair outside it).
+The diamond's left and right corners are the drawing's left and right edges: eaves, a roof or an awning never stand out beyond them (what does is cut), and the height is measured over the walls' diamond.
 Height: walls 40 px (about 2 storeys) + roof 20 px = 60 px above the diamond. The whole drawing at 1:1 is 128 x 124 px, about as tall as it is wide: keep exactly that outline; drawn 4x it is 512 x 496.
-Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent. No text, letters or signature. Venice, 1201-1202.
+Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent, never white. No text, letters or signature. Venice, 1201-1202.
+Colours (each ramp base, shade, light): roof #f06456 #975554 #f0ac8e; walls and stone #d8c99b #89947f #e6d7ab; timber #8e5b3b #5b5044 #c7a983; cloth #d86843 #895849 #e6ae86; outlines in the inks.
 Avoid: the 16th-century church and cloister, the Baroque campanile (1626-29).
 ```
 
@@ -247,8 +281,10 @@ Save as: **sanNicoloCampanile.png** · spec sheet: pages/sanNicoloCampanile.png 
 Isometric pixel art at 2:1 (ground edges rise 1 px for every 2 px across, 26.57 degrees, NOT 30), one object alone on a transparent background, a portrait canvas.
 What: the monastery campanile: a plain brick shaft, a round-arched belfry, a low pyramid roof.
 Footprint: 2 x 2 tiles, a diamond 64 x 32 px at 1:1. The lower-left face (WNW, lit) runs along 2 tiles, the lower-right face (SSW, shaded) along 2 tiles. The walls rise straight up from the diamond's edges; nothing below its two lower edges (no ground, shadow, plinth, steps or stair outside it).
+The diamond's left and right corners are the drawing's left and right edges: eaves, a roof or an awning never stand out beyond them (what does is cut), and the height is measured over the walls' diamond.
 Height: walls 96 px (about 5.5 storeys) + roof 24 px = 120 px above the diamond. The whole drawing at 1:1 is 64 x 152 px, 2.4 times as tall as it is wide: keep exactly that outline; drawn 4x it is 256 x 608.
-Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent. No text, letters or signature. Venice, 1201-1202.
+Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent, never white. No text, letters or signature. Venice, 1201-1202.
+Colours (each ramp base, shade, light): roof #f06456 #975554 #f0ac8e; walls and stone #d8c99b #89947f #e6d7ab; timber #8e5b3b #5b5044 #c7a983; cloth #d86843 #895849 #e6ae86; outlines in the inks.
 Avoid: the Baroque campanile.
 ```
 
@@ -258,10 +294,12 @@ Save as: **sanNicoloMonastery.png** · spec sheet: pages/sanNicoloMonastery.png 
 
 ```text
 Isometric pixel art at 2:1 (ground edges rise 1 px for every 2 px across, 26.57 degrees, NOT 30), one object alone on a transparent background, a landscape canvas.
-What: the Benedictine monastery round a cloister: brick ranges with small windows and tiled roofs, seen from outside; a gate on the SSW (+i) face.
+What: the Benedictine monastery round a cloister: brick ranges with small windows and tiled roofs, seen from outside; a gate on the SSW (lower-right) face.
 Footprint: 4 x 4 tiles, a diamond 128 x 64 px at 1:1. The lower-left face (WNW, lit) runs along 4 tiles, the lower-right face (SSW, shaded) along 4 tiles. The walls rise straight up from the diamond's edges; nothing below its two lower edges (no ground, shadow, plinth, steps or stair outside it).
+The diamond's left and right corners are the drawing's left and right edges: eaves, a roof or an awning never stand out beyond them (what does is cut), and the height is measured over the walls' diamond.
 Height: walls 26 px (about 1.5 storeys) + roof 12 px = 38 px above the diamond. The whole drawing at 1:1 is 128 x 102 px, 1.3 times as wide as it is tall: keep exactly that outline; drawn 4x it is 512 x 408.
-Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent. No text, letters or signature. Venice, 1201-1202.
+Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent, never white. No text, letters or signature. Venice, 1201-1202.
+Colours (each ramp base, shade, light): roof #f06456 #975554 #f0ac8e; walls and stone #d8c99b #89947f #e6d7ab; timber #8e5b3b #5b5044 #c7a983; cloth #d86843 #895849 #e6ae86; outlines in the inks.
 Avoid: the 16th-century cloister.
 ```
 
@@ -275,10 +313,12 @@ Save as: **vl1x1a.png** · spec sheet: pages/vl1x1a.png · stands in: venice x8 
 
 ```text
 Isometric pixel art at 2:1 (ground edges rise 1 px for every 2 px across, 26.57 degrees, NOT 30), one object alone on a transparent background, a square canvas.
-What: LOW (14 px above the ground: it stands in front of a street or a square on screen), 1 x 1 tiles: a brick pier of a yard wall with a coping and a mooring ring.
+What: LOW (14 px above the ground), 1 x 1 tiles: a brick pier of a yard wall with a coping and a mooring ring.
 Footprint: 1 x 1 tile, a diamond 32 x 16 px at 1:1. The lower-left face (WEST, lit) runs along 1 tile, the lower-right face (SOUTH, shaded) along 1 tile. The walls rise straight up from the diamond's edges; nothing below its two lower edges (no ground, shadow, plinth, steps or stair outside it).
+The diamond's left and right corners are the drawing's left and right edges: eaves, a roof or an awning never stand out beyond them (what does is cut), and the height is measured over the walls' diamond.
 Height: walls 14 px (lower than one storey) + roof 0 px = 14 px above the diamond. The whole drawing at 1:1 is 32 x 30 px, about as tall as it is wide: keep exactly that outline; drawn 4x it is 128 x 120.
-Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent. No text, letters or signature. Venice, 1201-1202.
+Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent, never white. No text, letters or signature. Venice, 1201-1202.
+Colours (each ramp base, shade, light): roof #f06456 #975554 #f0ac8e; walls and stone #d8c99b #89947f #e6d7ab; timber #8e5b3b #5b5044 #c7a983; cloth #d86843 #895849 #e6ae86; outlines in the inks.
 Avoid: anything taller than the frame; a house front; funnel chimneys.
 ```
 
@@ -288,10 +328,12 @@ Save as: **vl1x1b.png** · spec sheet: pages/vl1x1b.png · stands in: venice x6 
 
 ```text
 Isometric pixel art at 2:1 (ground edges rise 1 px for every 2 px across, 26.57 degrees, NOT 30), one object alone on a transparent background, a square canvas.
-What: LOW (22 px above the ground: it stands in front of a street or a square on screen), 1 x 1 tiles: a privy or a wood store: a tiny timber hut with a tiled roof.
+What: LOW (22 px above the ground), 1 x 1 tiles: a privy or a wood store: a tiny timber hut with a tiled roof.
 Footprint: 1 x 1 tile, a diamond 32 x 16 px at 1:1. The lower-left face (WEST, lit) runs along 1 tile, the lower-right face (SOUTH, shaded) along 1 tile. The walls rise straight up from the diamond's edges; nothing below its two lower edges (no ground, shadow, plinth, steps or stair outside it).
+The diamond's left and right corners are the drawing's left and right edges: eaves, a roof or an awning never stand out beyond them (what does is cut), and the height is measured over the walls' diamond.
 Height: walls 14 px (lower than one storey) + roof 8 px = 22 px above the diamond. The whole drawing at 1:1 is 32 x 38 px, 1.2 times as tall as it is wide: keep exactly that outline; drawn 4x it is 128 x 152.
-Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent. No text, letters or signature. Venice, 1201-1202.
+Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent, never white. No text, letters or signature. Venice, 1201-1202.
+Colours (each ramp base, shade, light): roof #f06456 #975554 #f0ac8e; walls and stone #d8c99b #89947f #e6d7ab; timber #8e5b3b #5b5044 #c7a983; cloth #d86843 #895849 #e6ae86; outlines in the inks.
 Avoid: anything taller than the frame; a house front; funnel chimneys.
 ```
 
@@ -301,10 +343,12 @@ Save as: **vl1x2a.png** · spec sheet: pages/vl1x2a.png · stands in: venice x12
 
 ```text
 Isometric pixel art at 2:1 (ground edges rise 1 px for every 2 px across, 26.57 degrees, NOT 30), one object alone on a transparent background, a landscape canvas.
-What: LOW (14 px above the ground: it stands in front of a street or a square on screen), 1 x 2 tiles: a yard wall with a small door, a brick coping.
+What: LOW (14 px above the ground), 1 x 2 tiles: a yard wall with a small door, a brick coping.
 Footprint: 1 x 2 tiles, a diamond 48 x 24 px at 1:1. The lower-left face (WEST, lit) runs along 1 tile, the lower-right face (SOUTH, shaded) along 2 tiles. The walls rise straight up from the diamond's edges; nothing below its two lower edges (no ground, shadow, plinth, steps or stair outside it).
+The diamond's left and right corners are the drawing's left and right edges: eaves, a roof or an awning never stand out beyond them (what does is cut), and the height is measured over the walls' diamond.
 Height: walls 14 px (lower than one storey) + roof 0 px = 14 px above the diamond. The whole drawing at 1:1 is 48 x 38 px, 1.3 times as wide as it is tall: keep exactly that outline; drawn 4x it is 192 x 152.
-Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent. No text, letters or signature. Venice, 1201-1202.
+Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent, never white. No text, letters or signature. Venice, 1201-1202.
+Colours (each ramp base, shade, light): roof #f06456 #975554 #f0ac8e; walls and stone #d8c99b #89947f #e6d7ab; timber #8e5b3b #5b5044 #c7a983; cloth #d86843 #895849 #e6ae86; outlines in the inks.
 Avoid: anything taller than the frame; a house front; funnel chimneys.
 ```
 
@@ -314,10 +358,12 @@ Save as: **vl2x1a.png** · spec sheet: pages/vl2x1a.png · stands in: venice x14
 
 ```text
 Isometric pixel art at 2:1 (ground edges rise 1 px for every 2 px across, 26.57 degrees, NOT 30), one object alone on a transparent background, a landscape canvas.
-What: LOW (14 px above the ground: it stands in front of a street or a square on screen), 2 x 1 tiles: a yard wall with an arched gate, a brick coping, a vine over it.
+What: LOW (14 px above the ground), 2 x 1 tiles: a yard wall with an arched gate, a brick coping, a vine over it.
 Footprint: 2 x 1 tiles, a diamond 48 x 24 px at 1:1. The lower-left face (WEST, lit) runs along 2 tiles, the lower-right face (SOUTH, shaded) along 1 tile. The walls rise straight up from the diamond's edges; nothing below its two lower edges (no ground, shadow, plinth, steps or stair outside it).
+The diamond's left and right corners are the drawing's left and right edges: eaves, a roof or an awning never stand out beyond them (what does is cut), and the height is measured over the walls' diamond.
 Height: walls 14 px (lower than one storey) + roof 0 px = 14 px above the diamond. The whole drawing at 1:1 is 48 x 38 px, 1.3 times as wide as it is tall: keep exactly that outline; drawn 4x it is 192 x 152.
-Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent. No text, letters or signature. Venice, 1201-1202.
+Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent, never white. No text, letters or signature. Venice, 1201-1202.
+Colours (each ramp base, shade, light): roof #f06456 #975554 #f0ac8e; walls and stone #d8c99b #89947f #e6d7ab; timber #8e5b3b #5b5044 #c7a983; cloth #d86843 #895849 #e6ae86; outlines in the inks.
 Avoid: anything taller than the frame; a house front; funnel chimneys.
 ```
 
@@ -327,10 +373,12 @@ Save as: **vl2x1b.png** · spec sheet: pages/vl2x1b.png · stands in: venice x11
 
 ```text
 Isometric pixel art at 2:1 (ground edges rise 1 px for every 2 px across, 26.57 degrees, NOT 30), one object alone on a transparent background, a square canvas.
-What: LOW (22 px above the ground: it stands in front of a street or a square on screen), 2 x 1 tiles: a lean-to shed against a wall: timber posts, a tiled roof.
-Footprint: 2 x 1 tiles, a diamond 48 x 24 px at 1:1. The lower-left face (WEST, lit) runs along 2 tiles, the lower-right face (SOUTH, shaded) along 1 tile. The walls rise straight up from the diamond's edges; nothing below its two lower edges (no ground, shadow, plinth, steps or stair outside it).
-Height: walls 14 px (lower than one storey) + roof 8 px = 22 px above the diamond. The whole drawing at 1:1 is 48 x 46 px, about as tall as it is wide: keep exactly that outline; drawn 4x it is 192 x 184.
-Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent. No text, letters or signature. Venice, 1201-1202.
+What: LOW (22 px above the ground), 2 x 1 tiles: a lean-to shed against a wall: timber posts, a tiled roof.
+Footprint: 2 x 1 tiles, a diamond 48 x 24 px at 1:1, the lower-left side (WEST, lit) along 2 tiles, the lower-right side (SOUTH, shaded) along 1 tile. Open below: its posts (or columns, or piers) stand on the diamond's four corners (left, front, right and back). Nothing below its two lower edges (no ground, shadow, plinth, steps or stair outside it).
+The diamond's left and right corners are the drawing's left and right edges: eaves, a roof or an awning never stand out beyond them (what does is cut), and the height is measured over the posts' diamond.
+Height: posts 14 px + roof 8 px = 22 px above the diamond. The whole drawing at 1:1 is 48 x 46 px, about as tall as it is wide: keep exactly that outline; drawn 4x it is 192 x 184.
+Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent, never white. No text, letters or signature. Venice, 1201-1202.
+Colours (each ramp base, shade, light): roof #f06456 #975554 #f0ac8e; walls and stone #d8c99b #89947f #e6d7ab; timber #8e5b3b #5b5044 #c7a983; cloth #d86843 #895849 #e6ae86; outlines in the inks.
 Avoid: anything taller than the frame; a house front; funnel chimneys.
 ```
 
@@ -340,10 +388,12 @@ Save as: **vl3x3a.png** · spec sheet: pages/vl3x3a.png · stands in: venice x15
 
 ```text
 Isometric pixel art at 2:1 (ground edges rise 1 px for every 2 px across, 26.57 degrees, NOT 30), one object alone on a transparent background, a landscape canvas.
-What: LOW (22 px above the ground: it stands in front of a street or a square on screen), 3 x 3 tiles: a walled yard: a brick wall with a tiled coping round a yard, a lean-to shed in one corner, a woodpile.
+What: LOW (22 px above the ground), 3 x 3 tiles: a walled yard: a brick wall with a tiled coping round a yard, a lean-to shed in one corner, a woodpile.
 Footprint: 3 x 3 tiles, a diamond 96 x 48 px at 1:1. The lower-left face (WEST, lit) runs along 3 tiles, the lower-right face (SOUTH, shaded) along 3 tiles. The walls rise straight up from the diamond's edges; nothing below its two lower edges (no ground, shadow, plinth, steps or stair outside it).
+The diamond's left and right corners are the drawing's left and right edges: eaves, a roof or an awning never stand out beyond them (what does is cut), and the height is measured over the walls' diamond.
 Height: walls 14 px (lower than one storey) + roof 8 px = 22 px above the diamond. The whole drawing at 1:1 is 96 x 70 px, 1.4 times as wide as it is tall: keep exactly that outline; drawn 4x it is 384 x 280.
-Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent. No text, letters or signature. Venice, 1201-1202.
+Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent, never white. No text, letters or signature. Venice, 1201-1202.
+Colours (each ramp base, shade, light): roof #f06456 #975554 #f0ac8e; walls and stone #d8c99b #89947f #e6d7ab; timber #8e5b3b #5b5044 #c7a983; cloth #d86843 #895849 #e6ae86; outlines in the inks.
 Avoid: anything taller than the frame; a house front; funnel chimneys.
 ```
 
@@ -355,32 +405,38 @@ Save as: **vh4x2b.png** · spec sheet: pages/vh4x2b.png · stands in: venice x6 
 Isometric pixel art at 2:1 (ground edges rise 1 px for every 2 px across, 26.57 degrees, NOT 30), one object alone on a transparent background, a square canvas.
 What: a Venetian house of about 1200, 4 x 2 tiles: two storeys, the upper one with a timber gallery (a liago) on one face, an outside stair, a roof of curved tiles.
 Footprint: 4 x 2 tiles, a diamond 96 x 48 px at 1:1. The lower-left face (WEST, lit) runs along 4 tiles, the lower-right face (SOUTH, shaded) along 2 tiles. The walls rise straight up from the diamond's edges; nothing below its two lower edges (no ground, shadow, plinth, steps or stair outside it).
+The diamond's left and right corners are the drawing's left and right edges: eaves, a roof or an awning never stand out beyond them (what does is cut), and the height is measured over the walls' diamond.
 Height: walls 36 px (about 2 storeys) + roof 12 px = 48 px above the diamond. The whole drawing at 1:1 is 96 x 96 px, about as tall as it is wide: keep exactly that outline; drawn 4x it is 384 x 384.
-Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent. No text, letters or signature. Venice, 1201-1202.
+Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent, never white. No text, letters or signature. Venice, 1201-1202.
+Colours (each ramp base, shade, light): roof #f06456 #975554 #f0ac8e; walls and stone #d8c99b #89947f #e6d7ab; timber #8e5b3b #5b5044 #c7a983; cloth #d86843 #895849 #e6ae86; outlines in the inks.
 Avoid: Gothic ogee windows, funnel chimneys and altane (15th-century paintings), uniform tall facades, plaster in modern colours.
 ```
 
 ### 4.8  kitSurcoat  (a piece of the knight's kit)
 
-Save as: **kitSurcoat.png** · spec sheet: pages/kitSurcoat.png · certainty: LIKELY
+Save as: **kitSurcoat.png** · spec sheet: pages/kitSurcoat.png · fitted into 14 x 10 at (0, 0) of its 14 x 11 frame (its base on the anchor row) · certainty: LIKELY
 
 ```text
 Pixel art seen from the game's isometric viewpoint (2:1, 26.57 degrees), one object alone on a transparent background, a landscape canvas.
-What: a folded white surcoat with a red cross, lying on the ground
-Size: 14 x 11 px at 1:1, 1.3 times as wide as it is tall, lying on the ground at the bottom of the drawing; drawn 4x it is 56 x 44. No ground patch and no shadow under it.
-Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent. No text, letters or signature. Venice, 1201-1202.
+What: a folded off-white (#e6d7ab, never pure white) surcoat with a red cross, lying on the ground
+Size: 14 x 10 px at 1:1, 1.4 times as wide as it is tall; drawn 4x it is 56 x 40. The import script scales the whole drawing to fit that box, lying on the ground at its bottom: drawn in other proportions it comes in smaller.
+No ground patch and no shadow under it.
+Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent, never white. No text, letters or signature. Venice, 1201-1202.
+Colours (each ramp base, shade, light): walls and stone #d8c99b #89947f #e6d7ab; cloth #d86843 #895849 #e6ae86; outlines in the inks.
 Avoid: a modern T-shirt.
 ```
 
 ### 4.9  kitLance  (a piece of the knight's kit)
 
-Save as: **kitLance.png** · spec sheet: pages/kitLance.png · certainty: LIKELY
+Save as: **kitLance.png** · spec sheet: pages/kitLance.png · fitted into 20 x 7 at (0, 0) of its 20 x 8 frame (its base on the anchor row) · certainty: LIKELY
 
 ```text
 Pixel art seen from the game's isometric viewpoint (2:1, 26.57 degrees), one object alone on a transparent background, a landscape canvas.
 What: an ash lance with a pennon, lying on the ground
-Size: 20 x 8 px at 1:1, 2.5 times as wide as it is tall, lying on the ground at the bottom of the drawing; drawn 4x it is 80 x 32. No ground patch and no shadow under it.
-Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent. No text, letters or signature. Venice, 1201-1202.
+Size: 20 x 7 px at 1:1, 2.9 times as wide as it is tall; drawn 4x it is 80 x 28. The import script scales the whole drawing to fit that box, lying on the ground at its bottom: drawn in other proportions it comes in smaller.
+No ground patch and no shadow under it.
+Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent, never white. No text, letters or signature. Venice, 1201-1202.
+Colours (each ramp base, shade, light): timber #8e5b3b #5b5044 #c7a983; walls and stone #d8c99b #89947f #e6d7ab; outlines in the inks.
 Avoid: a tournament lance with a vamplate.
 ```
 
@@ -394,11 +450,12 @@ Save as: **vGalleyI.png** · spec sheet: pages/vGalleyI.png · stands in: venice
 
 ```text
 Isometric pixel art at 2:1 (ground edges rise 1 px for every 2 px across, 26.57 degrees, NOT 30), one object alone on a transparent background, a square canvas.
-What: a war galley of 1202: long, low, many oars raised in a row, one mast with a lateen yard lowered, a spur at the bow, a raised fighting castle aft; long axis along i (moored stern-to a pier). PLAIN (summer 1202, nothing loaded): no horses aboard, no shields on the rails, no pennants, sails furled on lowered yards.
+What: a war galley of 1202: long, low, many oars raised in a row, one mast with a lateen yard lowered, a spur at the bow, a raised fighting castle aft; long axis running down to the right (moored stern-to a pier). PLAIN (summer 1202, nothing loaded): no horses aboard, no shields on the rails, no pennants, sails furled on lowered yards.
 Footprint: 6 x 1 tiles, a diamond 112 x 56 px at 1:1. The hull alone, its length running from the upper left down to the lower right, its broadside the lower-left face, stern to bow (the spur included) reaching both sides of the frame; its keel sits on the diamond's two lower edges. No sea, water, ripples, reflection or shadow: the game draws the water.
 Faces: the lower-left (WEST, lit), the lower-right (SOUTH, shaded).
 Height: the hull and its masts reach 56 px above the diamond. The whole drawing at 1:1 is 112 x 112 px, about as tall as it is wide: keep exactly that outline; drawn 4x it is 448 x 448.
-Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent. No text, letters or signature. Venice, 1201-1202.
+Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent, never white. No text, letters or signature. Venice, 1201-1202.
+Colours (each ramp base, shade, light): roof #f06456 #975554 #f0ac8e; walls and stone #d8c99b #89947f #e6d7ab; timber #8e5b3b #5b5044 #c7a983; cloth #d86843 #895849 #e6ae86; outlines in the inks.
 Avoid: Renaissance galleasses, the Bucintoro, cannon.
 ```
 
@@ -408,11 +465,12 @@ Save as: **vGalleyJ.png** · spec sheet: pages/vGalleyJ.png · stands in: lido (
 
 ```text
 Isometric pixel art at 2:1 (ground edges rise 1 px for every 2 px across, 26.57 degrees, NOT 30), one object alone on a transparent background, a square canvas.
-What: a war galley of 1202: long, low, many oars raised in a row, one mast with a lateen yard lowered, a spur at the bow, a raised fighting castle aft; long axis along j (moored along a jetty). PLAIN (summer 1202, nothing loaded): no horses aboard, no shields on the rails, no pennants, sails furled on lowered yards.
+What: a war galley of 1202: long, low, many oars raised in a row, one mast with a lateen yard lowered, a spur at the bow, a raised fighting castle aft; long axis running down to the left (moored along a jetty). PLAIN (summer 1202, nothing loaded): no horses aboard, no shields on the rails, no pennants, sails furled on lowered yards.
 Footprint: 1 x 6 tiles, a diamond 112 x 56 px at 1:1. The hull alone, its length running from the upper right down to the lower left, its broadside the lower-right face, stern to bow (the spur included) reaching both sides of the frame; its keel sits on the diamond's two lower edges. No sea, water, ripples, reflection or shadow: the game draws the water.
 Faces: the lower-left (WNW, lit), the lower-right (SSW, shaded).
 Height: the hull and its masts reach 56 px above the diamond. The whole drawing at 1:1 is 112 x 112 px, about as tall as it is wide: keep exactly that outline; drawn 4x it is 448 x 448.
-Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent. No text, letters or signature. Venice, 1201-1202.
+Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent, never white. No text, letters or signature. Venice, 1201-1202.
+Colours (each ramp base, shade, light): roof #f06456 #975554 #f0ac8e; walls and stone #d8c99b #89947f #e6d7ab; timber #8e5b3b #5b5044 #c7a983; cloth #d86843 #895849 #e6ae86; outlines in the inks.
 Avoid: Renaissance galleasses, the Bucintoro, cannon.
 ```
 
@@ -422,11 +480,12 @@ Save as: **vDogeGalleyJ.png** · spec sheet: pages/vDogeGalleyJ.png · stands in
 
 ```text
 Isometric pixel art at 2:1 (ground edges rise 1 px for every 2 px across, 26.57 degrees, NOT 30), one object alone on a transparent background, a square canvas.
-What: the Doge's galley (Clari 13: all vermilion, a pavilion of vermilion samite spread over him): VERMILION hull and oars (raised), a vermilion pavilion at the stern, one mast with its yard lowered; long axis along j, moored along the jetty. The cross is on nothing yet (he takes it in 3.4).
+What: the Doge's galley (Clari 13: all vermilion, a pavilion of vermilion samite spread over him): VERMILION hull and oars (raised), a vermilion pavilion at the stern, one mast with its yard lowered; long axis running down to the left, moored along the jetty. The cross is on nothing yet (he takes it in 3.4).
 Footprint: 1 x 6 tiles, a diamond 112 x 56 px at 1:1. The hull alone, its length running from the upper right down to the lower left, its broadside the lower-right face, stern to bow (the spur included) reaching both sides of the frame; its keel sits on the diamond's two lower edges. No sea, water, ripples, reflection or shadow: the game draws the water.
 Faces: the lower-left (WNW, lit), the lower-right (SSW, shaded).
 Height: the hull and its masts reach 60 px above the diamond. The whole drawing at 1:1 is 112 x 116 px, about as tall as it is wide: keep exactly that outline; drawn 4x it is 448 x 464.
-Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent. No text, letters or signature. Venice, 1201-1202.
+Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent, never white. No text, letters or signature. Venice, 1201-1202.
+Colours (each ramp base, shade, light): roof #f06456 #975554 #f0ac8e; walls and stone #d8c99b #89947f #e6d7ab; timber #8e5b3b #5b5044 #c7a983; cloth #d86843 #895849 #e6ae86; outlines in the inks.
 Avoid: the Bucintoro (13th-14th c.), gold leaf everywhere.
 ```
 
@@ -436,11 +495,12 @@ Save as: **vTransportI.png** · spec sheet: pages/vTransportI.png · stands in: 
 
 ```text
 Isometric pixel art at 2:1 (ground edges rise 1 px for every 2 px across, 26.57 degrees, NOT 30), one object alone on a transparent background, a portrait canvas.
-What: a Venetian horse transport (uissier) of 1202: broad round hull, TWO decks, a DOOR in the hull side low on the lit face (open, its ramp down, on the plain kind), two masts with lateen yards lowered; long axis along i (moored stern-to a pier). PLAIN (summer 1202, nothing loaded): no horses aboard, no shields on the rails, no pennants, sails furled on lowered yards.
+What: a Venetian horse transport (uissier) of 1202: broad round hull, TWO decks, a DOOR low in the hull's broadside (its ramp raised against the hull), two masts with lateen yards lowered; long axis running down to the right (moored stern-to a pier). PLAIN (summer 1202, nothing loaded): no horses aboard, no shields on the rails, no pennants, sails furled on lowered yards.
 Footprint: 4 x 2 tiles, a diamond 96 x 48 px at 1:1. The hull alone, its length running from the upper left down to the lower right, its broadside the lower-left face, stern to bow (the spur included) reaching both sides of the frame; its keel sits on the diamond's two lower edges. No sea, water, ripples, reflection or shadow: the game draws the water.
 Faces: the lower-left (WEST, lit), the lower-right (SOUTH, shaded).
 Height: the hull and its masts reach 80 px above the diamond. The whole drawing at 1:1 is 96 x 128 px, 1.3 times as tall as it is wide: keep exactly that outline; drawn 4x it is 384 x 512.
-Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent. No text, letters or signature. Venice, 1201-1202.
+Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent, never white. No text, letters or signature. Venice, 1201-1202.
+Colours (each ramp base, shade, light): roof #f06456 #975554 #f0ac8e; walls and stone #d8c99b #89947f #e6d7ab; timber #8e5b3b #5b5044 #c7a983; cloth #d86843 #895849 #e6ae86; outlines in the inks.
 Avoid: three-masted carracks, square sails, cannon ports, any later ship.
 ```
 
@@ -450,11 +510,12 @@ Save as: **vTransportJ.png** · spec sheet: pages/vTransportJ.png · stands in: 
 
 ```text
 Isometric pixel art at 2:1 (ground edges rise 1 px for every 2 px across, 26.57 degrees, NOT 30), one object alone on a transparent background, a portrait canvas.
-What: a Venetian horse transport (uissier) of 1202: broad round hull, TWO decks, a DOOR in the hull side low on the lit face (open, its ramp down, on the plain kind), two masts with lateen yards lowered; long axis along j (moored along a jetty). PLAIN (summer 1202, nothing loaded): no horses aboard, no shields on the rails, no pennants, sails furled on lowered yards.
+What: a Venetian horse transport (uissier) of 1202: broad round hull, TWO decks, a DOOR low in the hull's broadside (its ramp raised against the hull), two masts with lateen yards lowered; long axis running down to the left (moored along a jetty). PLAIN (summer 1202, nothing loaded): no horses aboard, no shields on the rails, no pennants, sails furled on lowered yards.
 Footprint: 2 x 4 tiles, a diamond 96 x 48 px at 1:1. The hull alone, its length running from the upper right down to the lower left, its broadside the lower-right face, stern to bow (the spur included) reaching both sides of the frame; its keel sits on the diamond's two lower edges. No sea, water, ripples, reflection or shadow: the game draws the water.
 Faces: the lower-left (WNW, lit), the lower-right (SSW, shaded).
 Height: the hull and its masts reach 80 px above the diamond. The whole drawing at 1:1 is 96 x 128 px, 1.3 times as tall as it is wide: keep exactly that outline; drawn 4x it is 384 x 512.
-Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent. No text, letters or signature. Venice, 1201-1202.
+Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent, never white. No text, letters or signature. Venice, 1201-1202.
+Colours (each ramp base, shade, light): roof #f06456 #975554 #f0ac8e; walls and stone #d8c99b #89947f #e6d7ab; timber #8e5b3b #5b5044 #c7a983; cloth #d86843 #895849 #e6ae86; outlines in the inks.
 Avoid: three-masted carracks, square sails, cannon ports, any later ship.
 ```
 
@@ -464,11 +525,12 @@ Save as: **vRoundShipI.png** · spec sheet: pages/vRoundShipI.png · stands in: 
 
 ```text
 Isometric pixel art at 2:1 (ground edges rise 1 px for every 2 px across, 26.57 degrees, NOT 30), one object alone on a transparent background, a portrait canvas.
-What: a great ship (nave), the bishops' kind: round hull, castles fore and aft, TWO masts with lateen yards lowered, two quarter rudders at the stern; long axis along i (moored stern-to a pier). PLAIN (summer 1202, nothing loaded): no horses aboard, no shields on the rails, no pennants, sails furled on lowered yards.
+What: a great ship (nave), the bishops' kind: round hull, castles fore and aft, TWO masts with lateen yards lowered, two quarter rudders at the stern; long axis running down to the right (moored stern-to a pier). PLAIN (summer 1202, nothing loaded): no horses aboard, no shields on the rails, no pennants, sails furled on lowered yards.
 Footprint: 5 x 2 tiles, a diamond 112 x 56 px at 1:1. The hull alone, its length running from the upper left down to the lower right, its broadside the lower-left face, stern to bow (the spur included) reaching both sides of the frame; its keel sits on the diamond's two lower edges. No sea, water, ripples, reflection or shadow: the game draws the water.
 Faces: the lower-left (WEST, lit), the lower-right (SOUTH, shaded).
 Height: the hull and its masts reach 92 px above the diamond. The whole drawing at 1:1 is 112 x 148 px, 1.3 times as tall as it is wide: keep exactly that outline; drawn 4x it is 448 x 592.
-Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent. No text, letters or signature. Venice, 1201-1202.
+Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent, never white. No text, letters or signature. Venice, 1201-1202.
+Colours (each ramp base, shade, light): roof #f06456 #975554 #f0ac8e; walls and stone #d8c99b #89947f #e6d7ab; timber #8e5b3b #5b5044 #c7a983; cloth #d86843 #895849 #e6ae86; outlines in the inks.
 Avoid: square-rigged cogs, carracks, gun decks.
 ```
 
@@ -478,11 +540,12 @@ Save as: **vRoundShipJ.png** · spec sheet: pages/vRoundShipJ.png · stands in: 
 
 ```text
 Isometric pixel art at 2:1 (ground edges rise 1 px for every 2 px across, 26.57 degrees, NOT 30), one object alone on a transparent background, a portrait canvas.
-What: a great ship (nave), the bishops' kind: round hull, castles fore and aft, TWO masts with lateen yards lowered, two quarter rudders at the stern; long axis along j (moored along a jetty). PLAIN (summer 1202, nothing loaded): no horses aboard, no shields on the rails, no pennants, sails furled on lowered yards.
+What: a great ship (nave), the bishops' kind: round hull, castles fore and aft, TWO masts with lateen yards lowered, two quarter rudders at the stern; long axis running down to the left (moored along a jetty). PLAIN (summer 1202, nothing loaded): no horses aboard, no shields on the rails, no pennants, sails furled on lowered yards.
 Footprint: 2 x 5 tiles, a diamond 112 x 56 px at 1:1. The hull alone, its length running from the upper right down to the lower left, its broadside the lower-right face, stern to bow (the spur included) reaching both sides of the frame; its keel sits on the diamond's two lower edges. No sea, water, ripples, reflection or shadow: the game draws the water.
 Faces: the lower-left (WNW, lit), the lower-right (SSW, shaded).
 Height: the hull and its masts reach 92 px above the diamond. The whole drawing at 1:1 is 112 x 148 px, 1.3 times as tall as it is wide: keep exactly that outline; drawn 4x it is 448 x 592.
-Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent. No text, letters or signature. Venice, 1201-1202.
+Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent, never white. No text, letters or signature. Venice, 1201-1202.
+Colours (each ramp base, shade, light): roof #f06456 #975554 #f0ac8e; walls and stone #d8c99b #89947f #e6d7ab; timber #8e5b3b #5b5044 #c7a983; cloth #d86843 #895849 #e6ae86; outlines in the inks.
 Avoid: square-rigged cogs, carracks, gun decks.
 ```
 
@@ -496,10 +559,12 @@ Save as: **smWallN.png** · spec sheet: pages/smWallN.png · stands in: stMarks 
 
 ```text
 Isometric pixel art at 2:1 (ground edges rise 1 px for every 2 px across, 26.57 degrees, NOT 30), one object alone on a transparent background, a portrait canvas.
-What: the north wall inside the Basilica, seen from the nave (its +i face): marble revetment to head height, above it a GOLD-ground mosaic band of standing saints, round arches toward the north aisle. Its +j face is the end of the wall piece (marble, plain).
+What: the north wall inside the Basilica, seen from the nave (its lower-right face): marble revetment to head height, above it a GOLD-ground mosaic band of standing saints, round arches toward the north aisle. Its lower-left face is the end of the wall piece (marble, plain).
 Footprint: 2 x 4 tiles, a diamond 96 x 48 px at 1:1. The lower-left face (WEST, lit) runs along 2 tiles, the lower-right face (SOUTH, shaded) along 4 tiles. The walls rise straight up from the diamond's edges; nothing below its two lower edges (no ground, shadow, plinth, steps or stair outside it).
+The diamond's left and right corners are the drawing's left and right edges: eaves, a roof or an awning never stand out beyond them (what does is cut), and the height is measured over the walls' diamond.
 Height: walls 100 px (about 5.5 storeys) + roof 12 px = 112 px above the diamond. The whole drawing at 1:1 is 96 x 160 px, 1.7 times as tall as it is wide: keep exactly that outline; drawn 4x it is 384 x 640.
-Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent. No text, letters or signature. Venice, 1201-1202.
+Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent, never white. No text, letters or signature. Venice, 1201-1202.
+Colours (each ramp base, shade, light): roof #f06456 #975554 #f0ac8e; walls and stone #d8c99b #89947f #e6d7ab; timber #8e5b3b #5b5044 #c7a983; cloth #d86843 #895849 #e6ae86; outlines in the inks.
 Avoid: Gothic tracery, Renaissance altars.
 ```
 
@@ -509,10 +574,12 @@ Save as: **smWallE.png** · spec sheet: pages/smWallE.png · stands in: stMarks 
 
 ```text
 Isometric pixel art at 2:1 (ground edges rise 1 px for every 2 px across, 26.57 degrees, NOT 30), one object alone on a transparent background, a portrait canvas.
-What: the east wall beside the apse, seen from the nave (its +j face): marble revetment, gold mosaic above. Its +i face is the end of the wall piece.
+What: the east wall beside the apse, seen from the nave (its lower-left face): marble revetment, gold mosaic above. Its lower-right face is the end of the wall piece.
 Footprint: 4 x 2 tiles, a diamond 96 x 48 px at 1:1. The lower-left face (WEST, lit) runs along 4 tiles, the lower-right face (SOUTH, shaded) along 2 tiles. The walls rise straight up from the diamond's edges; nothing below its two lower edges (no ground, shadow, plinth, steps or stair outside it).
+The diamond's left and right corners are the drawing's left and right edges: eaves, a roof or an awning never stand out beyond them (what does is cut), and the height is measured over the walls' diamond.
 Height: walls 100 px (about 5.5 storeys) + roof 12 px = 112 px above the diamond. The whole drawing at 1:1 is 96 x 160 px, 1.7 times as tall as it is wide: keep exactly that outline; drawn 4x it is 384 x 640.
-Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent. No text, letters or signature. Venice, 1201-1202.
+Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent, never white. No text, letters or signature. Venice, 1201-1202.
+Colours (each ramp base, shade, light): roof #f06456 #975554 #f0ac8e; walls and stone #d8c99b #89947f #e6d7ab; timber #8e5b3b #5b5044 #c7a983; cloth #d86843 #895849 #e6ae86; outlines in the inks.
 Avoid: as smWallN.
 ```
 
@@ -522,10 +589,12 @@ Save as: **smCutS.png** · spec sheet: pages/smCutS.png · stands in: stMarks x6
 
 ```text
 Isometric pixel art at 2:1 (ground edges rise 1 px for every 2 px across, 26.57 degrees, NOT 30), one object alone on a transparent background, a landscape canvas.
-What: the south wall cut away (a doll's-house cut, ADAPTATION): a marble plinth and the bases of the wall arcading, 16 px high. Both faces show: the +i face (outside, shaded) plain brick and stone footing; the -i face cannot be seen; the top is the cut, drawn as the wall's section (brick core, marble skin both sides).
+What: the south wall cut away (a doll's-house cut, ADAPTATION): a marble base course and the bases of the wall arcading, 16 px high, inside the footprint. Both faces show: the lower-right face (outside, shaded) plain brick and stone footing; the upper-left face cannot be seen; the top is the cut, drawn as the wall's section (brick core, marble skin both sides).
 Footprint: 2 x 4 tiles, a diamond 96 x 48 px at 1:1. The lower-left face (WEST, lit) runs along 2 tiles, the lower-right face (SOUTH, shaded) along 4 tiles. The walls rise straight up from the diamond's edges; nothing below its two lower edges (no ground, shadow, plinth, steps or stair outside it).
+The diamond's left and right corners are the drawing's left and right edges: eaves, a roof or an awning never stand out beyond them (what does is cut), and the height is measured over the walls' diamond.
 Height: walls 14 px (lower than one storey) + roof 2 px = 16 px above the diamond. The whole drawing at 1:1 is 96 x 64 px, 1.5 times as wide as it is tall: keep exactly that outline; drawn 4x it is 384 x 256.
-Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent. No text, letters or signature. Venice, 1201-1202.
+Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent, never white. No text, letters or signature. Venice, 1201-1202.
+Colours (each ramp base, shade, light): roof #f06456 #975554 #f0ac8e; walls and stone #d8c99b #89947f #e6d7ab; timber #8e5b3b #5b5044 #c7a983; cloth #d86843 #895849 #e6ae86; outlines in the inks.
 Avoid: a full wall.
 ```
 
@@ -535,10 +604,12 @@ Save as: **smCutW.png** · spec sheet: pages/smCutW.png · stands in: stMarks x3
 
 ```text
 Isometric pixel art at 2:1 (ground edges rise 1 px for every 2 px across, 26.57 degrees, NOT 30), one object alone on a transparent background, a landscape canvas.
-What: the west (narthex) wall cut away, as smCutS: the +j face (outside, lit) brick footing; the top drawn as the wall's section.
+What: the west (narthex) wall cut away, as smCutS: the lower-left face (outside, lit) brick footing; the top drawn as the wall's section.
 Footprint: 4 x 2 tiles, a diamond 96 x 48 px at 1:1. The lower-left face (WEST, lit) runs along 4 tiles, the lower-right face (SOUTH, shaded) along 2 tiles. The walls rise straight up from the diamond's edges; nothing below its two lower edges (no ground, shadow, plinth, steps or stair outside it).
+The diamond's left and right corners are the drawing's left and right edges: eaves, a roof or an awning never stand out beyond them (what does is cut), and the height is measured over the walls' diamond.
 Height: walls 14 px (lower than one storey) + roof 2 px = 16 px above the diamond. The whole drawing at 1:1 is 96 x 64 px, 1.5 times as wide as it is tall: keep exactly that outline; drawn 4x it is 384 x 256.
-Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent. No text, letters or signature. Venice, 1201-1202.
+Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent, never white. No text, letters or signature. Venice, 1201-1202.
+Colours (each ramp base, shade, light): roof #f06456 #975554 #f0ac8e; walls and stone #d8c99b #89947f #e6d7ab; timber #8e5b3b #5b5044 #c7a983; cloth #d86843 #895849 #e6ae86; outlines in the inks.
 Avoid: a full wall.
 ```
 
@@ -550,8 +621,10 @@ Save as: **smCutW3.png** · spec sheet: pages/smCutW3.png · stands in: stMarks 
 Isometric pixel art at 2:1 (ground edges rise 1 px for every 2 px across, 26.57 degrees, NOT 30), one object alone on a transparent background, a landscape canvas.
 What: as smCutW, 3 tiles long (beside the west door).
 Footprint: 3 x 2 tiles, a diamond 80 x 40 px at 1:1. The lower-left face (WEST, lit) runs along 3 tiles, the lower-right face (SOUTH, shaded) along 2 tiles. The walls rise straight up from the diamond's edges; nothing below its two lower edges (no ground, shadow, plinth, steps or stair outside it).
+The diamond's left and right corners are the drawing's left and right edges: eaves, a roof or an awning never stand out beyond them (what does is cut), and the height is measured over the walls' diamond.
 Height: walls 14 px (lower than one storey) + roof 2 px = 16 px above the diamond. The whole drawing at 1:1 is 80 x 56 px, 1.4 times as wide as it is tall: keep exactly that outline; drawn 4x it is 320 x 224.
-Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent. No text, letters or signature. Venice, 1201-1202.
+Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent, never white. No text, letters or signature. Venice, 1201-1202.
+Colours (each ramp base, shade, light): roof #f06456 #975554 #f0ac8e; walls and stone #d8c99b #89947f #e6d7ab; timber #8e5b3b #5b5044 #c7a983; cloth #d86843 #895849 #e6ae86; outlines in the inks.
 Avoid: a full wall.
 ```
 
@@ -563,8 +636,10 @@ Save as: **smPier.png** · spec sheet: pages/smPier.png · stands in: stMarks x2
 Isometric pixel art at 2:1 (ground edges rise 1 px for every 2 px across, 26.57 degrees, NOT 30), one object alone on a transparent background, a portrait canvas.
 What: one of the four great piers of the central dome, drawn slim (a clustered marble pier with an arch springing from it and a hanging lamp) so it hides little of the crowd.
 Footprint: 1 x 1 tile, a diamond 32 x 16 px at 1:1. The lower-left face (WEST, lit) runs along 1 tile, the lower-right face (SOUTH, shaded) along 1 tile. The walls rise straight up from the diamond's edges; nothing below its two lower edges (no ground, shadow, plinth, steps or stair outside it).
+The diamond's left and right corners are the drawing's left and right edges: eaves, a roof or an awning never stand out beyond them (what does is cut), and the height is measured over the walls' diamond.
 Height: walls 64 px (about 3.5 storeys) + roof 8 px = 72 px above the diamond. The whole drawing at 1:1 is 32 x 88 px, 2.8 times as tall as it is wide: keep exactly that outline; drawn 4x it is 128 x 352.
-Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent. No text, letters or signature. Venice, 1201-1202.
+Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent, never white. No text, letters or signature. Venice, 1201-1202.
+Colours (each ramp base, shade, light): roof #f06456 #975554 #f0ac8e; walls and stone #d8c99b #89947f #e6d7ab; timber #8e5b3b #5b5044 #c7a983; cloth #d86843 #895849 #e6ae86; outlines in the inks.
 Avoid: a single round column.
 ```
 
@@ -574,10 +649,12 @@ Save as: **smPierCut.png** · spec sheet: pages/smPierCut.png · stands in: stMa
 
 ```text
 Isometric pixel art at 2:1 (ground edges rise 1 px for every 2 px across, 26.57 degrees, NOT 30), one object alone on a transparent background, a square canvas.
-What: one of the two SOUTH piers of the crossing, cut away at the base like the south wall (a doll's-house cut, ADAPTATION): the clustered pier's base and plinth, the top drawn as its section, so it hides nobody in the nave.
+What: one of the two SOUTH piers of the crossing, cut away at the base like the south wall (a doll's-house cut, ADAPTATION): the clustered pier's base, inside the footprint, the top drawn as its section, so it hides nobody in the nave.
 Footprint: 1 x 1 tile, a diamond 32 x 16 px at 1:1. The lower-left face (WEST, lit) runs along 1 tile, the lower-right face (SOUTH, shaded) along 1 tile. The walls rise straight up from the diamond's edges; nothing below its two lower edges (no ground, shadow, plinth, steps or stair outside it).
+The diamond's left and right corners are the drawing's left and right edges: eaves, a roof or an awning never stand out beyond them (what does is cut), and the height is measured over the walls' diamond.
 Height: walls 14 px (lower than one storey) + roof 2 px = 16 px above the diamond. The whole drawing at 1:1 is 32 x 32 px, about as tall as it is wide: keep exactly that outline; drawn 4x it is 128 x 128.
-Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent. No text, letters or signature. Venice, 1201-1202.
+Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent, never white. No text, letters or signature. Venice, 1201-1202.
+Colours (each ramp base, shade, light): roof #f06456 #975554 #f0ac8e; walls and stone #d8c99b #89947f #e6d7ab; timber #8e5b3b #5b5044 #c7a983; cloth #d86843 #895849 #e6ae86; outlines in the inks.
 Avoid: a whole pier.
 ```
 
@@ -593,8 +670,10 @@ Save as: **smScreen.png** · spec sheet: pages/smScreen.png · stands in: stMark
 Isometric pixel art at 2:1 (ground edges rise 1 px for every 2 px across, 26.57 degrees, NOT 30), one object alone on a transparent background, a landscape canvas.
 What: a low marble chancel screen: carved slabs between small columns.
 Footprint: 4 x 1 tiles, a diamond 80 x 40 px at 1:1. The lower-left face (WEST, lit) runs along 4 tiles, the lower-right face (SOUTH, shaded) along 1 tile. The walls rise straight up from the diamond's edges; nothing below its two lower edges (no ground, shadow, plinth, steps or stair outside it).
+The diamond's left and right corners are the drawing's left and right edges: eaves, a roof or an awning never stand out beyond them (what does is cut), and the height is measured over the walls' diamond.
 Height: walls 16 px (lower than one storey) + roof 0 px = 16 px above the diamond. The whole drawing at 1:1 is 80 x 56 px, 1.4 times as wide as it is tall: keep exactly that outline; drawn 4x it is 320 x 224.
-Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent. No text, letters or signature. Venice, 1201-1202.
+Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent, never white. No text, letters or signature. Venice, 1201-1202.
+Colours (each ramp base, shade, light): roof #f06456 #975554 #f0ac8e; walls and stone #d8c99b #89947f #e6d7ab; timber #8e5b3b #5b5044 #c7a983; cloth #d86843 #895849 #e6ae86; outlines in the inks.
 Avoid: the 1394 iconostasis with its statues.
 ```
 
@@ -605,9 +684,11 @@ Save as: **smAmbo.png** · spec sheet: pages/smAmbo.png · stands in: stMarks (t
 ```text
 Isometric pixel art at 2:1 (ground edges rise 1 px for every 2 px across, 26.57 degrees, NOT 30), one object alone on a transparent background, a square canvas.
 What: the raised ambo (a pulpit on small columns with a short stair) on the south side before the chancel, from which the Doge spoke to the people (Villehardouin p. 17 names no place; the form and the side are CONJECTURE).
-Footprint: 2 x 2 tiles, a diamond 64 x 32 px at 1:1. The lower-left face (WEST, lit) runs along 2 tiles, the lower-right face (SOUTH, shaded) along 2 tiles. The walls rise straight up from the diamond's edges; nothing below its two lower edges (no ground, shadow, plinth, steps or stair outside it).
-Height: walls 32 px (about 2 storeys) + roof 8 px = 40 px above the diamond. The whole drawing at 1:1 is 64 x 72 px, 1.1 times as tall as it is wide: keep exactly that outline; drawn 4x it is 256 x 288.
-Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent. No text, letters or signature. Venice, 1201-1202.
+Footprint: 2 x 2 tiles, a diamond 64 x 32 px at 1:1, the lower-left side (WEST, lit) along 2 tiles, the lower-right side (SOUTH, shaded) along 2 tiles. Open below: its posts (or columns, or piers) stand on the diamond's four corners (left, front, right and back). Nothing below its two lower edges (no ground, shadow, plinth, steps or stair outside it).
+The diamond's left and right corners are the drawing's left and right edges: eaves, a roof or an awning never stand out beyond them (what does is cut), and the height is measured over the posts' diamond.
+Height: posts 32 px + roof 8 px = 40 px above the diamond. The whole drawing at 1:1 is 64 x 72 px, 1.1 times as tall as it is wide: keep exactly that outline; drawn 4x it is 256 x 288.
+Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent, never white. No text, letters or signature. Venice, 1201-1202.
+Colours (each ramp base, shade, light): roof #f06456 #975554 #f0ac8e; walls and stone #d8c99b #89947f #e6d7ab; timber #8e5b3b #5b5044 #c7a983; cloth #d86843 #895849 #e6ae86; outlines in the inks.
 Avoid: the 14th-century double pulpits as they are now.
 ```
 
@@ -617,10 +698,12 @@ Save as: **smApse.png** · spec sheet: pages/smApse.png · stands in: stMarks (t
 
 ```text
 Isometric pixel art at 2:1 (ground edges rise 1 px for every 2 px across, 26.57 degrees, NOT 30), one object alone on a transparent background, a square canvas.
-What: the apse (its +j face toward the nave): a GOLD half-dome with Christ enthroned in mosaic over a marble wall; the altar under it is drawn by smCiborium, so the apse shows no Pala d'Oro.
+What: the apse (its lower-left face toward the nave): a GOLD half-dome with Christ enthroned in mosaic over a marble wall; the altar under it is drawn by smCiborium, so the apse shows no Pala d'Oro.
 Footprint: 6 x 3 tiles, a diamond 144 x 72 px at 1:1. The lower-left face (WEST, lit) runs along 6 tiles, the lower-right face (SOUTH, shaded) along 3 tiles. The walls rise straight up from the diamond's edges; nothing below its two lower edges (no ground, shadow, plinth, steps or stair outside it).
+The diamond's left and right corners are the drawing's left and right edges: eaves, a roof or an awning never stand out beyond them (what does is cut), and the height is measured over the walls' diamond.
 Height: walls 88 px (about 5 storeys) + roof 16 px = 104 px above the diamond. The whole drawing at 1:1 is 144 x 176 px, 1.2 times as tall as it is wide: keep exactly that outline; drawn 4x it is 576 x 704.
-Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent. No text, letters or signature. Venice, 1201-1202.
+Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent, never white. No text, letters or signature. Venice, 1201-1202.
+Colours (each ramp base, shade, light): roof #f06456 #975554 #f0ac8e; walls and stone #d8c99b #89947f #e6d7ab; timber #8e5b3b #5b5044 #c7a983; cloth #d86843 #895849 #e6ae86; outlines in the inks.
 Avoid: the 1506 remake as it is now, later altars.
 ```
 
@@ -631,9 +714,11 @@ Save as: **smCiborium.png** · spec sheet: pages/smCiborium.png · stands in: st
 ```text
 Isometric pixel art at 2:1 (ground edges rise 1 px for every 2 px across, 26.57 degrees, NOT 30), one object alone on a transparent background, a portrait canvas.
 What: the ciborium over the high altar: a canopy on four columns; on the altar under it the PALA D'ORO (the 1105 enamel altarpiece, the only place it is drawn), a low golden panel.
-Footprint: 2 x 2 tiles, a diamond 64 x 32 px at 1:1. The lower-left face (WEST, lit) runs along 2 tiles, the lower-right face (SOUTH, shaded) along 2 tiles. The walls rise straight up from the diamond's edges; nothing below its two lower edges (no ground, shadow, plinth, steps or stair outside it).
-Height: walls 48 px (about 2.5 storeys) + roof 16 px = 64 px above the diamond. The whole drawing at 1:1 is 64 x 96 px, 1.5 times as tall as it is wide: keep exactly that outline; drawn 4x it is 256 x 384.
-Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent. No text, letters or signature. Venice, 1201-1202.
+Footprint: 2 x 2 tiles, a diamond 64 x 32 px at 1:1, the lower-left side (WEST, lit) along 2 tiles, the lower-right side (SOUTH, shaded) along 2 tiles. Open below: its posts (or columns, or piers) stand on the diamond's four corners (left, front, right and back). Nothing below its two lower edges (no ground, shadow, plinth, steps or stair outside it).
+The diamond's left and right corners are the drawing's left and right edges: eaves, a roof or an awning never stand out beyond them (what does is cut), and the height is measured over the posts' diamond.
+Height: posts 48 px + roof 16 px = 64 px above the diamond. The whole drawing at 1:1 is 64 x 96 px, 1.5 times as tall as it is wide: keep exactly that outline; drawn 4x it is 256 x 384.
+Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent, never white. No text, letters or signature. Venice, 1201-1202.
+Colours (each ramp base, shade, light): roof #f06456 #975554 #f0ac8e; walls and stone #d8c99b #89947f #e6d7ab; timber #8e5b3b #5b5044 #c7a983; cloth #d86843 #895849 #e6ae86; outlines in the inks.
 Avoid: the Baroque altars, the Pala as enlarged in 1209 and 1345.
 ```
 
@@ -642,9 +727,10 @@ Avoid: the Baroque altars, the Pala as enlarged in 1209 and 1345.
 Save as: **terrainBackdrop.png** · spec sheet: pages/terrainBackdrop.png · certainty: LIKELY
 
 ```text
-A seamless tileable pixel-art texture, OPAQUE edge to edge (no transparency), a square canvas: it repeats left-right and top-bottom with no visible seam.
+A seamless tileable pixel-art texture, OPAQUE edge to edge (no transparency), a square canvas of 1024 x 1024 px, no other size: it repeats left-right and top-bottom with no visible seam.
 What: the lagoon seen past the map: water only, NO HORIZON and no islands (the engine tiles it in BOTH axes as a TilingSprite): it must tile seamlessly left-right and top-bottom
-Deep green-grey lagoon water in the deep-water ramp #107087, #0c566c, #168fa8, small ripple strokes lying flat as on the game's isometric water; hard pixel edges, no gradient.
+Deep green-grey lagoon water, small ripple strokes lying flat as on the game's isometric water; hard pixel edges, no gradient.
+Colours (each ramp base, shade, light): deep water #107087 #0c566c #168fa8.
 Size: 128 x 128 px at 1:1; drawn 4x it is 512 x 512.
 Avoid: a horizon line, islands, sky; tropical blue.
 ```
@@ -661,8 +747,10 @@ Save as: **vh2x2b.png** · spec sheet: pages/vh2x2b.png · stands in: venice (th
 Isometric pixel art at 2:1 (ground edges rise 1 px for every 2 px across, 26.57 degrees, NOT 30), one object alone on a transparent background, a square canvas.
 What: a Venetian house of about 1200, 2 x 2 tiles: two storeys, the upper one with a timber gallery (a liago) on one face, an outside stair, a roof of curved tiles.
 Footprint: 2 x 2 tiles, a diamond 64 x 32 px at 1:1. The lower-left face (WEST, lit) runs along 2 tiles, the lower-right face (SOUTH, shaded) along 2 tiles. The walls rise straight up from the diamond's edges; nothing below its two lower edges (no ground, shadow, plinth, steps or stair outside it).
+The diamond's left and right corners are the drawing's left and right edges: eaves, a roof or an awning never stand out beyond them (what does is cut), and the height is measured over the walls' diamond.
 Height: walls 36 px (about 2 storeys) + roof 12 px = 48 px above the diamond. The whole drawing at 1:1 is 64 x 80 px, 1.2 times as tall as it is wide: keep exactly that outline; drawn 4x it is 256 x 320.
-Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent. No text, letters or signature. Venice, 1201-1202.
+Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent, never white. No text, letters or signature. Venice, 1201-1202.
+Colours (each ramp base, shade, light): roof #f06456 #975554 #f0ac8e; walls and stone #d8c99b #89947f #e6d7ab; timber #8e5b3b #5b5044 #c7a983; cloth #d86843 #895849 #e6ae86; outlines in the inks.
 Avoid: Gothic ogee windows, funnel chimneys and altane (15th-century paintings), uniform tall facades, plaster in modern colours.
 ```
 
@@ -674,8 +762,10 @@ Save as: **vh2x3b.png** · spec sheet: pages/vh2x3b.png · stands in: venice (th
 Isometric pixel art at 2:1 (ground edges rise 1 px for every 2 px across, 26.57 degrees, NOT 30), one object alone on a transparent background, a square canvas.
 What: a Venetian house of about 1200, 2 x 3 tiles: two storeys, the upper one with a timber gallery (a liago) on one face, an outside stair, a roof of curved tiles.
 Footprint: 2 x 3 tiles, a diamond 80 x 40 px at 1:1. The lower-left face (WEST, lit) runs along 2 tiles, the lower-right face (SOUTH, shaded) along 3 tiles. The walls rise straight up from the diamond's edges; nothing below its two lower edges (no ground, shadow, plinth, steps or stair outside it).
+The diamond's left and right corners are the drawing's left and right edges: eaves, a roof or an awning never stand out beyond them (what does is cut), and the height is measured over the walls' diamond.
 Height: walls 36 px (about 2 storeys) + roof 12 px = 48 px above the diamond. The whole drawing at 1:1 is 80 x 88 px, about as tall as it is wide: keep exactly that outline; drawn 4x it is 320 x 352.
-Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent. No text, letters or signature. Venice, 1201-1202.
+Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent, never white. No text, letters or signature. Venice, 1201-1202.
+Colours (each ramp base, shade, light): roof #f06456 #975554 #f0ac8e; walls and stone #d8c99b #89947f #e6d7ab; timber #8e5b3b #5b5044 #c7a983; cloth #d86843 #895849 #e6ae86; outlines in the inks.
 Avoid: Gothic ogee windows, funnel chimneys and altane (15th-century paintings), uniform tall facades, plaster in modern colours.
 ```
 
@@ -687,8 +777,10 @@ Save as: **vh2x4b.png** · spec sheet: pages/vh2x4b.png · stands in: venice x3 
 Isometric pixel art at 2:1 (ground edges rise 1 px for every 2 px across, 26.57 degrees, NOT 30), one object alone on a transparent background, a square canvas.
 What: a Venetian house of about 1200, 2 x 4 tiles: two storeys, the upper one with a timber gallery (a liago) on one face, an outside stair, a roof of curved tiles.
 Footprint: 2 x 4 tiles, a diamond 96 x 48 px at 1:1. The lower-left face (WEST, lit) runs along 2 tiles, the lower-right face (SOUTH, shaded) along 4 tiles. The walls rise straight up from the diamond's edges; nothing below its two lower edges (no ground, shadow, plinth, steps or stair outside it).
+The diamond's left and right corners are the drawing's left and right edges: eaves, a roof or an awning never stand out beyond them (what does is cut), and the height is measured over the walls' diamond.
 Height: walls 36 px (about 2 storeys) + roof 12 px = 48 px above the diamond. The whole drawing at 1:1 is 96 x 96 px, about as tall as it is wide: keep exactly that outline; drawn 4x it is 384 x 384.
-Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent. No text, letters or signature. Venice, 1201-1202.
+Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent, never white. No text, letters or signature. Venice, 1201-1202.
+Colours (each ramp base, shade, light): roof #f06456 #975554 #f0ac8e; walls and stone #d8c99b #89947f #e6d7ab; timber #8e5b3b #5b5044 #c7a983; cloth #d86843 #895849 #e6ae86; outlines in the inks.
 Avoid: Gothic ogee windows, funnel chimneys and altane (15th-century paintings), uniform tall facades, plaster in modern colours.
 ```
 
@@ -700,8 +792,10 @@ Save as: **vh2x4c.png** · spec sheet: pages/vh2x4c.png · stands in: venice x4 
 Isometric pixel art at 2:1 (ground edges rise 1 px for every 2 px across, 26.57 degrees, NOT 30), one object alone on a transparent background, a square canvas.
 What: a Venetian house of about 1200, 2 x 4 tiles: two storeys, a water door and a narrow arched loggia over it, a chimney pot of the plain early kind, a roof of curved tiles.
 Footprint: 2 x 4 tiles, a diamond 96 x 48 px at 1:1. The lower-left face (WEST, lit) runs along 2 tiles, the lower-right face (SOUTH, shaded) along 4 tiles. The walls rise straight up from the diamond's edges; nothing below its two lower edges (no ground, shadow, plinth, steps or stair outside it).
+The diamond's left and right corners are the drawing's left and right edges: eaves, a roof or an awning never stand out beyond them (what does is cut), and the height is measured over the walls' diamond.
 Height: walls 36 px (about 2 storeys) + roof 12 px = 48 px above the diamond. The whole drawing at 1:1 is 96 x 96 px, about as tall as it is wide: keep exactly that outline; drawn 4x it is 384 x 384.
-Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent. No text, letters or signature. Venice, 1201-1202.
+Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent, never white. No text, letters or signature. Venice, 1201-1202.
+Colours (each ramp base, shade, light): roof #f06456 #975554 #f0ac8e; walls and stone #d8c99b #89947f #e6d7ab; timber #8e5b3b #5b5044 #c7a983; cloth #d86843 #895849 #e6ae86; outlines in the inks.
 Avoid: Gothic ogee windows, funnel chimneys and altane (15th-century paintings), uniform tall facades, plaster in modern colours.
 ```
 
@@ -713,8 +807,10 @@ Save as: **vh3x3a.png** · spec sheet: pages/vh3x3a.png · stands in: venice x4 
 Isometric pixel art at 2:1 (ground edges rise 1 px for every 2 px across, 26.57 degrees, NOT 30), one object alone on a transparent background, a square canvas.
 What: a Venetian house of about 1200, 3 x 3 tiles: a casa-fondaco (merchant house and store): a ground-floor portico of narrow stilted round arches, a loggia above, two storeys, a roof of curved tiles.
 Footprint: 3 x 3 tiles, a diamond 96 x 48 px at 1:1. The lower-left face (WEST, lit) runs along 3 tiles, the lower-right face (SOUTH, shaded) along 3 tiles. The walls rise straight up from the diamond's edges; nothing below its two lower edges (no ground, shadow, plinth, steps or stair outside it).
+The diamond's left and right corners are the drawing's left and right edges: eaves, a roof or an awning never stand out beyond them (what does is cut), and the height is measured over the walls' diamond.
 Height: walls 40 px (about 2 storeys) + roof 16 px = 56 px above the diamond. The whole drawing at 1:1 is 96 x 104 px, about as tall as it is wide: keep exactly that outline; drawn 4x it is 384 x 416.
-Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent. No text, letters or signature. Venice, 1201-1202.
+Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent, never white. No text, letters or signature. Venice, 1201-1202.
+Colours (each ramp base, shade, light): roof #f06456 #975554 #f0ac8e; walls and stone #d8c99b #89947f #e6d7ab; timber #8e5b3b #5b5044 #c7a983; cloth #d86843 #895849 #e6ae86; outlines in the inks.
 Avoid: Gothic ogee windows, funnel chimneys and altane (15th-century paintings), uniform tall facades, plaster in modern colours.
 ```
 
@@ -726,8 +822,10 @@ Save as: **vh3x3b.png** · spec sheet: pages/vh3x3b.png · stands in: venice x4 
 Isometric pixel art at 2:1 (ground edges rise 1 px for every 2 px across, 26.57 degrees, NOT 30), one object alone on a transparent background, a square canvas.
 What: a Venetian house of about 1200, 3 x 3 tiles: a courtyard house: two storeys round a small court with a wellhead, the court glimpsed over the front range, a roof of curved tiles.
 Footprint: 3 x 3 tiles, a diamond 96 x 48 px at 1:1. The lower-left face (WEST, lit) runs along 3 tiles, the lower-right face (SOUTH, shaded) along 3 tiles. The walls rise straight up from the diamond's edges; nothing below its two lower edges (no ground, shadow, plinth, steps or stair outside it).
+The diamond's left and right corners are the drawing's left and right edges: eaves, a roof or an awning never stand out beyond them (what does is cut), and the height is measured over the walls' diamond.
 Height: walls 40 px (about 2 storeys) + roof 16 px = 56 px above the diamond. The whole drawing at 1:1 is 96 x 104 px, about as tall as it is wide: keep exactly that outline; drawn 4x it is 384 x 416.
-Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent. No text, letters or signature. Venice, 1201-1202.
+Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent, never white. No text, letters or signature. Venice, 1201-1202.
+Colours (each ramp base, shade, light): roof #f06456 #975554 #f0ac8e; walls and stone #d8c99b #89947f #e6d7ab; timber #8e5b3b #5b5044 #c7a983; cloth #d86843 #895849 #e6ae86; outlines in the inks.
 Avoid: Gothic ogee windows, funnel chimneys and altane (15th-century paintings), uniform tall facades, plaster in modern colours.
 ```
 
@@ -739,8 +837,10 @@ Save as: **vh4x2a.png** · spec sheet: pages/vh4x2a.png · stands in: venice x3 
 Isometric pixel art at 2:1 (ground edges rise 1 px for every 2 px across, 26.57 degrees, NOT 30), one object alone on a transparent background, a square canvas.
 What: a Venetian house of about 1200, 4 x 2 tiles: two storeys of brick with stone sills, a shop on the ground floor with timber shutters, an arched door, a roof of curved tiles (coppi).
 Footprint: 4 x 2 tiles, a diamond 96 x 48 px at 1:1. The lower-left face (WEST, lit) runs along 4 tiles, the lower-right face (SOUTH, shaded) along 2 tiles. The walls rise straight up from the diamond's edges; nothing below its two lower edges (no ground, shadow, plinth, steps or stair outside it).
+The diamond's left and right corners are the drawing's left and right edges: eaves, a roof or an awning never stand out beyond them (what does is cut), and the height is measured over the walls' diamond.
 Height: walls 36 px (about 2 storeys) + roof 12 px = 48 px above the diamond. The whole drawing at 1:1 is 96 x 96 px, about as tall as it is wide: keep exactly that outline; drawn 4x it is 384 x 384.
-Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent. No text, letters or signature. Venice, 1201-1202.
+Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent, never white. No text, letters or signature. Venice, 1201-1202.
+Colours (each ramp base, shade, light): roof #f06456 #975554 #f0ac8e; walls and stone #d8c99b #89947f #e6d7ab; timber #8e5b3b #5b5044 #c7a983; cloth #d86843 #895849 #e6ae86; outlines in the inks.
 Avoid: Gothic ogee windows, funnel chimneys and altane (15th-century paintings), uniform tall facades, plaster in modern colours.
 ```
 
@@ -752,8 +852,10 @@ Save as: **vh4x2c.png** · spec sheet: pages/vh4x2c.png · stands in: venice x3 
 Isometric pixel art at 2:1 (ground edges rise 1 px for every 2 px across, 26.57 degrees, NOT 30), one object alone on a transparent background, a square canvas.
 What: a Venetian house of about 1200, 4 x 2 tiles: two storeys, a water door and a narrow arched loggia over it, a chimney pot of the plain early kind, a roof of curved tiles.
 Footprint: 4 x 2 tiles, a diamond 96 x 48 px at 1:1. The lower-left face (WEST, lit) runs along 4 tiles, the lower-right face (SOUTH, shaded) along 2 tiles. The walls rise straight up from the diamond's edges; nothing below its two lower edges (no ground, shadow, plinth, steps or stair outside it).
+The diamond's left and right corners are the drawing's left and right edges: eaves, a roof or an awning never stand out beyond them (what does is cut), and the height is measured over the walls' diamond.
 Height: walls 36 px (about 2 storeys) + roof 12 px = 48 px above the diamond. The whole drawing at 1:1 is 96 x 96 px, about as tall as it is wide: keep exactly that outline; drawn 4x it is 384 x 384.
-Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent. No text, letters or signature. Venice, 1201-1202.
+Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent, never white. No text, letters or signature. Venice, 1201-1202.
+Colours (each ramp base, shade, light): roof #f06456 #975554 #f0ac8e; walls and stone #d8c99b #89947f #e6d7ab; timber #8e5b3b #5b5044 #c7a983; cloth #d86843 #895849 #e6ae86; outlines in the inks.
 Avoid: Gothic ogee windows, funnel chimneys and altane (15th-century paintings), uniform tall facades, plaster in modern colours.
 ```
 
@@ -767,10 +869,12 @@ Save as: **vl2x2a.png** · spec sheet: pages/vl2x2a.png · stands in: venice (th
 
 ```text
 Isometric pixel art at 2:1 (ground edges rise 1 px for every 2 px across, 26.57 degrees, NOT 30), one object alone on a transparent background, a square canvas.
-What: LOW (22 px above the ground: it stands in front of a street or a square on screen), 2 x 2 tiles: a brick store with one door and a tiled roof.
+What: LOW (22 px above the ground), 2 x 2 tiles: a brick store with one door and a tiled roof.
 Footprint: 2 x 2 tiles, a diamond 64 x 32 px at 1:1. The lower-left face (WEST, lit) runs along 2 tiles, the lower-right face (SOUTH, shaded) along 2 tiles. The walls rise straight up from the diamond's edges; nothing below its two lower edges (no ground, shadow, plinth, steps or stair outside it).
+The diamond's left and right corners are the drawing's left and right edges: eaves, a roof or an awning never stand out beyond them (what does is cut), and the height is measured over the walls' diamond.
 Height: walls 14 px (lower than one storey) + roof 8 px = 22 px above the diamond. The whole drawing at 1:1 is 64 x 54 px, 1.2 times as wide as it is tall: keep exactly that outline; drawn 4x it is 256 x 216.
-Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent. No text, letters or signature. Venice, 1201-1202.
+Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent, never white. No text, letters or signature. Venice, 1201-1202.
+Colours (each ramp base, shade, light): roof #f06456 #975554 #f0ac8e; walls and stone #d8c99b #89947f #e6d7ab; timber #8e5b3b #5b5044 #c7a983; cloth #d86843 #895849 #e6ae86; outlines in the inks.
 Avoid: anything taller than the frame; a house front; funnel chimneys.
 ```
 
@@ -780,10 +884,12 @@ Save as: **vl2x2b.png** · spec sheet: pages/vl2x2b.png · stands in: venice (th
 
 ```text
 Isometric pixel art at 2:1 (ground edges rise 1 px for every 2 px across, 26.57 degrees, NOT 30), one object alone on a transparent background, a landscape canvas.
-What: LOW (14 px above the ground: it stands in front of a street or a square on screen), 2 x 2 tiles: a yard wall round a cistern: brick wall with a coping, the wellhead seen over it.
+What: LOW (14 px above the ground), 2 x 2 tiles: a yard wall round a cistern: brick wall with a coping, the wellhead seen over it.
 Footprint: 2 x 2 tiles, a diamond 64 x 32 px at 1:1. The lower-left face (WEST, lit) runs along 2 tiles, the lower-right face (SOUTH, shaded) along 2 tiles. The walls rise straight up from the diamond's edges; nothing below its two lower edges (no ground, shadow, plinth, steps or stair outside it).
+The diamond's left and right corners are the drawing's left and right edges: eaves, a roof or an awning never stand out beyond them (what does is cut), and the height is measured over the walls' diamond.
 Height: walls 14 px (lower than one storey) + roof 0 px = 14 px above the diamond. The whole drawing at 1:1 is 64 x 46 px, 1.4 times as wide as it is tall: keep exactly that outline; drawn 4x it is 256 x 184.
-Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent. No text, letters or signature. Venice, 1201-1202.
+Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent, never white. No text, letters or signature. Venice, 1201-1202.
+Colours (each ramp base, shade, light): roof #f06456 #975554 #f0ac8e; walls and stone #d8c99b #89947f #e6d7ab; timber #8e5b3b #5b5044 #c7a983; cloth #d86843 #895849 #e6ae86; outlines in the inks.
 Avoid: anything taller than the frame; a house front; funnel chimneys.
 ```
 
@@ -793,10 +899,12 @@ Save as: **vl2x3a.png** · spec sheet: pages/vl2x3a.png · stands in: venice x3 
 
 ```text
 Isometric pixel art at 2:1 (ground edges rise 1 px for every 2 px across, 26.57 degrees, NOT 30), one object alone on a transparent background, a landscape canvas.
-What: LOW (22 px above the ground: it stands in front of a street or a square on screen), 2 x 3 tiles: a timber shed along a yard wall, a tiled lean-to roof.
+What: LOW (22 px above the ground), 2 x 3 tiles: a timber shed along a yard wall, a tiled lean-to roof.
 Footprint: 2 x 3 tiles, a diamond 80 x 40 px at 1:1. The lower-left face (WEST, lit) runs along 2 tiles, the lower-right face (SOUTH, shaded) along 3 tiles. The walls rise straight up from the diamond's edges; nothing below its two lower edges (no ground, shadow, plinth, steps or stair outside it).
+The diamond's left and right corners are the drawing's left and right edges: eaves, a roof or an awning never stand out beyond them (what does is cut), and the height is measured over the walls' diamond.
 Height: walls 14 px (lower than one storey) + roof 8 px = 22 px above the diamond. The whole drawing at 1:1 is 80 x 62 px, 1.3 times as wide as it is tall: keep exactly that outline; drawn 4x it is 320 x 248.
-Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent. No text, letters or signature. Venice, 1201-1202.
+Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent, never white. No text, letters or signature. Venice, 1201-1202.
+Colours (each ramp base, shade, light): roof #f06456 #975554 #f0ac8e; walls and stone #d8c99b #89947f #e6d7ab; timber #8e5b3b #5b5044 #c7a983; cloth #d86843 #895849 #e6ae86; outlines in the inks.
 Avoid: anything taller than the frame; a house front; funnel chimneys.
 ```
 
@@ -806,10 +914,12 @@ Save as: **vl3x2a.png** · spec sheet: pages/vl3x2a.png · stands in: venice x5 
 
 ```text
 Isometric pixel art at 2:1 (ground edges rise 1 px for every 2 px across, 26.57 degrees, NOT 30), one object alone on a transparent background, a landscape canvas.
-What: LOW (22 px above the ground: it stands in front of a street or a square on screen), 3 x 2 tiles: a timber shed with a tiled lean-to roof, a door and a stack of barrels.
+What: LOW (22 px above the ground), 3 x 2 tiles: a timber shed with a tiled lean-to roof, a door and a stack of barrels.
 Footprint: 3 x 2 tiles, a diamond 80 x 40 px at 1:1. The lower-left face (WEST, lit) runs along 3 tiles, the lower-right face (SOUTH, shaded) along 2 tiles. The walls rise straight up from the diamond's edges; nothing below its two lower edges (no ground, shadow, plinth, steps or stair outside it).
+The diamond's left and right corners are the drawing's left and right edges: eaves, a roof or an awning never stand out beyond them (what does is cut), and the height is measured over the walls' diamond.
 Height: walls 14 px (lower than one storey) + roof 8 px = 22 px above the diamond. The whole drawing at 1:1 is 80 x 62 px, 1.3 times as wide as it is tall: keep exactly that outline; drawn 4x it is 320 x 248.
-Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent. No text, letters or signature. Venice, 1201-1202.
+Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent, never white. No text, letters or signature. Venice, 1201-1202.
+Colours (each ramp base, shade, light): roof #f06456 #975554 #f0ac8e; walls and stone #d8c99b #89947f #e6d7ab; timber #8e5b3b #5b5044 #c7a983; cloth #d86843 #895849 #e6ae86; outlines in the inks.
 Avoid: anything taller than the frame; a house front; funnel chimneys.
 ```
 
@@ -819,10 +929,12 @@ Save as: **vl3x2b.png** · spec sheet: pages/vl3x2b.png · stands in: venice (th
 
 ```text
 Isometric pixel art at 2:1 (ground edges rise 1 px for every 2 px across, 26.57 degrees, NOT 30), one object alone on a transparent background, a landscape canvas.
-What: LOW (22 px above the ground: it stands in front of a street or a square on screen), 3 x 2 tiles: a boat-house: a low tiled roof on brick piers over a slip, a sandolo inside.
-Footprint: 3 x 2 tiles, a diamond 80 x 40 px at 1:1. The lower-left face (WEST, lit) runs along 3 tiles, the lower-right face (SOUTH, shaded) along 2 tiles. The walls rise straight up from the diamond's edges; nothing below its two lower edges (no ground, shadow, plinth, steps or stair outside it).
-Height: walls 12 px (lower than one storey) + roof 10 px = 22 px above the diamond. The whole drawing at 1:1 is 80 x 62 px, 1.3 times as wide as it is tall: keep exactly that outline; drawn 4x it is 320 x 248.
-Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent. No text, letters or signature. Venice, 1201-1202.
+What: LOW (22 px above the ground), 3 x 2 tiles: a boat-house: a low tiled roof on brick piers over a slip, a sandolo inside.
+Footprint: 3 x 2 tiles, a diamond 80 x 40 px at 1:1, the lower-left side (WEST, lit) along 3 tiles, the lower-right side (SOUTH, shaded) along 2 tiles. Open below: its posts (or columns, or piers) stand on the diamond's four corners (left, front, right and back). Nothing below its two lower edges (no ground, shadow, plinth, steps or stair outside it).
+The diamond's left and right corners are the drawing's left and right edges: eaves, a roof or an awning never stand out beyond them (what does is cut), and the height is measured over the posts' diamond.
+Height: posts 12 px + roof 10 px = 22 px above the diamond. The whole drawing at 1:1 is 80 x 62 px, 1.3 times as wide as it is tall: keep exactly that outline; drawn 4x it is 320 x 248.
+Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent, never white. No text, letters or signature. Venice, 1201-1202.
+Colours (each ramp base, shade, light): roof #f06456 #975554 #f0ac8e; walls and stone #d8c99b #89947f #e6d7ab; timber #8e5b3b #5b5044 #c7a983; cloth #d86843 #895849 #e6ae86; outlines in the inks.
 Avoid: anything taller than the frame; a house front; funnel chimneys.
 ```
 
@@ -832,11 +944,12 @@ Save as: **vBargeI.png** · spec sheet: pages/vBargeI.png · stands in: venice (
 
 ```text
 Isometric pixel art at 2:1 (ground edges rise 1 px for every 2 px across, 26.57 degrees, NOT 30), one object alone on a transparent background, a landscape canvas.
-What: a flat lagoon barge loaded with sacks of biscuit, casks of water and bread baskets, a pole and an oar; long axis along i.
+What: a flat lagoon barge loaded with sacks of biscuit, casks of water and bread baskets, a pole and an oar; long axis running down to the right.
 Footprint: 3 x 1 tiles, a diamond 64 x 32 px at 1:1. The hull alone, its length running from the upper left down to the lower right, its broadside the lower-left face, stern to bow (the spur included) reaching both sides of the frame; its keel sits on the diamond's two lower edges. No sea, water, ripples, reflection or shadow: the game draws the water.
 Faces: the lower-left (WEST, lit), the lower-right (SOUTH, shaded).
 Height: the hull and its masts reach 14 px above the diamond. The whole drawing at 1:1 is 64 x 46 px, 1.4 times as wide as it is tall: keep exactly that outline; drawn 4x it is 256 x 184.
-Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent. No text, letters or signature. Venice, 1201-1202.
+Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent, never white. No text, letters or signature. Venice, 1201-1202.
+Colours (each ramp base, shade, light): roof #f06456 #975554 #f0ac8e; walls and stone #d8c99b #89947f #e6d7ab; timber #8e5b3b #5b5044 #c7a983; cloth #d86843 #895849 #e6ae86; outlines in the inks.
 Avoid: a gondola, motor boats.
 ```
 
@@ -846,11 +959,12 @@ Save as: **vBargeJ.png** · spec sheet: pages/vBargeJ.png · stands in: lido x2 
 
 ```text
 Isometric pixel art at 2:1 (ground edges rise 1 px for every 2 px across, 26.57 degrees, NOT 30), one object alone on a transparent background, a landscape canvas.
-What: the barge of vBargeI with its long axis along j.
+What: the barge of vBargeI with its long axis running down to the left.
 Footprint: 1 x 3 tiles, a diamond 64 x 32 px at 1:1. The hull alone, its length running from the upper right down to the lower left, its broadside the lower-right face, stern to bow (the spur included) reaching both sides of the frame; its keel sits on the diamond's two lower edges. No sea, water, ripples, reflection or shadow: the game draws the water.
 Faces: the lower-left (WNW, lit), the lower-right (SSW, shaded).
 Height: the hull and its masts reach 14 px above the diamond. The whole drawing at 1:1 is 64 x 46 px, 1.4 times as wide as it is tall: keep exactly that outline; drawn 4x it is 256 x 184.
-Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent. No text, letters or signature. Venice, 1201-1202.
+Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent, never white. No text, letters or signature. Venice, 1201-1202.
+Colours (each ramp base, shade, light): roof #f06456 #975554 #f0ac8e; walls and stone #d8c99b #89947f #e6d7ab; timber #8e5b3b #5b5044 #c7a983; cloth #d86843 #895849 #e6ae86; outlines in the inks.
 Avoid: as vBargeI.
 ```
 
@@ -865,9 +979,10 @@ Save as: **vBannerBlue.png** · spec sheet: pages/vBannerBlue.png · stands in: 
 ```text
 Isometric pixel art at 2:1 (ground edges rise 1 px for every 2 px across, 26.57 degrees, NOT 30), one object alone on a transparent background, a portrait canvas.
 What: a tall pole with a blue pennant bearing a cross, a battalion's mark in the camp (no invented coats of arms).
-Footprint: one tile, a diamond 32 x 16 px at 1:1. A pole whose foot stands at the diamond's centre, rising 64 px to the top of the frame; no ground plate, at most a small base narrower than 3/4 of the tile.
-Height: 64 px. The whole drawing at 1:1 is 32 x 80 px, 2.5 times as tall as it is wide: keep exactly that outline; drawn 4x it is 128 x 320.
-Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent. No text, letters or signature. Venice, 1201-1202.
+Footprint: one tile, a diamond 32 x 16 px at 1:1. A pole whose foot stands at the diamond's centre, its top 64 px above its foot (the frame's top 8 px stay empty); no ground plate, at most a small base narrower than 3/4 of the tile (24 px). The import script scales it by that height.
+Height: 64 px from its foot to its top, the pennant included; at most 32 px wide at 1:1. Drawn 4x: 256 px from its foot to its top, at most 128 px wide.
+Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent, never white. No text, letters or signature. Venice, 1201-1202.
+Colours (each ramp base, shade, light): roof #f06456 #975554 #f0ac8e; walls and stone #d8c99b #89947f #e6d7ab; timber #8e5b3b #5b5044 #c7a983; cloth #d86843 #895849 #e6ae86; outlines in the inks.
 Avoid: heraldry we cannot source.
 ```
 
@@ -878,9 +993,10 @@ Save as: **vBannerGreen.png** · spec sheet: pages/vBannerGreen.png · stands in
 ```text
 Isometric pixel art at 2:1 (ground edges rise 1 px for every 2 px across, 26.57 degrees, NOT 30), one object alone on a transparent background, a portrait canvas.
 What: a tall pole with a green pennant bearing a cross, a battalion's mark in the camp (no invented coats of arms).
-Footprint: one tile, a diamond 32 x 16 px at 1:1. A pole whose foot stands at the diamond's centre, rising 64 px to the top of the frame; no ground plate, at most a small base narrower than 3/4 of the tile.
-Height: 64 px. The whole drawing at 1:1 is 32 x 80 px, 2.5 times as tall as it is wide: keep exactly that outline; drawn 4x it is 128 x 320.
-Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent. No text, letters or signature. Venice, 1201-1202.
+Footprint: one tile, a diamond 32 x 16 px at 1:1. A pole whose foot stands at the diamond's centre, its top 64 px above its foot (the frame's top 8 px stay empty); no ground plate, at most a small base narrower than 3/4 of the tile (24 px). The import script scales it by that height.
+Height: 64 px from its foot to its top, the pennant included; at most 32 px wide at 1:1. Drawn 4x: 256 px from its foot to its top, at most 128 px wide.
+Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent, never white. No text, letters or signature. Venice, 1201-1202.
+Colours (each ramp base, shade, light): roof #f06456 #975554 #f0ac8e; walls and stone #d8c99b #89947f #e6d7ab; timber #8e5b3b #5b5044 #c7a983; cloth #d86843 #895849 #e6ae86; outlines in the inks.
 Avoid: heraldry we cannot source.
 ```
 
@@ -891,9 +1007,10 @@ Save as: **vBannerRed.png** · spec sheet: pages/vBannerRed.png · stands in: li
 ```text
 Isometric pixel art at 2:1 (ground edges rise 1 px for every 2 px across, 26.57 degrees, NOT 30), one object alone on a transparent background, a portrait canvas.
 What: a tall pole with a red pennant bearing a cross, a battalion's mark in the camp (no invented coats of arms).
-Footprint: one tile, a diamond 32 x 16 px at 1:1. A pole whose foot stands at the diamond's centre, rising 64 px to the top of the frame; no ground plate, at most a small base narrower than 3/4 of the tile.
-Height: 64 px. The whole drawing at 1:1 is 32 x 80 px, 2.5 times as tall as it is wide: keep exactly that outline; drawn 4x it is 128 x 320.
-Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent. No text, letters or signature. Venice, 1201-1202.
+Footprint: one tile, a diamond 32 x 16 px at 1:1. A pole whose foot stands at the diamond's centre, its top 64 px above its foot (the frame's top 8 px stay empty); no ground plate, at most a small base narrower than 3/4 of the tile (24 px). The import script scales it by that height.
+Height: 64 px from its foot to its top, the pennant included; at most 32 px wide at 1:1. Drawn 4x: 256 px from its foot to its top, at most 128 px wide.
+Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent, never white. No text, letters or signature. Venice, 1201-1202.
+Colours (each ramp base, shade, light): roof #f06456 #975554 #f0ac8e; walls and stone #d8c99b #89947f #e6d7ab; timber #8e5b3b #5b5044 #c7a983; cloth #d86843 #895849 #e6ae86; outlines in the inks.
 Avoid: heraldry we cannot source.
 ```
 
@@ -903,10 +1020,12 @@ Save as: **vCouncilAwning.png** · spec sheet: pages/vCouncilAwning.png · stand
 
 ```text
 Isometric pixel art at 2:1 (ground edges rise 1 px for every 2 px across, 26.57 degrees, NOT 30), one object alone on a transparent background, a square canvas.
-What: the council awning: a sailcloth awning on four poles over a trestle table, two benches, a chest; open on the SSW (+i) and WNW (+j) sides.
-Footprint: 3 x 2 tiles, a diamond 80 x 40 px at 1:1. The lower-left face (WNW, lit) runs along 3 tiles, the lower-right face (SSW, shaded) along 2 tiles. The walls rise straight up from the diamond's edges; nothing below its two lower edges (no ground, shadow, plinth, steps or stair outside it).
-Height: walls 18 px (about 1 storey) + roof 8 px = 26 px above the diamond. The whole drawing at 1:1 is 80 x 66 px, 1.2 times as wide as it is tall: keep exactly that outline; drawn 4x it is 320 x 264.
-Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent. No text, letters or signature. Venice, 1201-1202.
+What: the council awning: a sailcloth awning on four poles over a trestle table, two benches, a chest; open on the SSW (lower-right) and WNW (lower-left) sides.
+Footprint: 3 x 2 tiles, a diamond 80 x 40 px at 1:1, the lower-left side (WNW, lit) along 3 tiles, the lower-right side (SSW, shaded) along 2 tiles. Open below: its posts (or columns, or piers) stand on the diamond's four corners (left, front, right and back). Nothing below its two lower edges (no ground, shadow, plinth, steps or stair outside it).
+The diamond's left and right corners are the drawing's left and right edges: eaves, a roof or an awning never stand out beyond them (what does is cut), and the height is measured over the posts' diamond.
+Height: posts 18 px + roof 8 px = 26 px above the diamond. The whole drawing at 1:1 is 80 x 66 px, 1.2 times as wide as it is tall: keep exactly that outline; drawn 4x it is 320 x 264.
+Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent, never white. No text, letters or signature. Venice, 1201-1202.
+Colours (each ramp base, shade, light): roof #f06456 #975554 #f0ac8e; walls and stone #d8c99b #89947f #e6d7ab; timber #8e5b3b #5b5044 #c7a983; cloth #d86843 #895849 #e6ae86; outlines in the inks.
 Avoid: a tent closed on all sides.
 ```
 
@@ -918,8 +1037,10 @@ Save as: **vLandingShed.png** · spec sheet: pages/vLandingShed.png · stands in
 Isometric pixel art at 2:1 (ground edges rise 1 px for every 2 px across, 26.57 degrees, NOT 30), one object alone on a transparent background, a square canvas.
 What: a timber shed at the landing where the boats' biscuit is stacked: plank walls, a tiled roof, sacks at the door.
 Footprint: 3 x 2 tiles, a diamond 80 x 40 px at 1:1. The lower-left face (WNW, lit) runs along 3 tiles, the lower-right face (SSW, shaded) along 2 tiles. The walls rise straight up from the diamond's edges; nothing below its two lower edges (no ground, shadow, plinth, steps or stair outside it).
+The diamond's left and right corners are the drawing's left and right edges: eaves, a roof or an awning never stand out beyond them (what does is cut), and the height is measured over the walls' diamond.
 Height: walls 18 px (about 1 storey) + roof 8 px = 26 px above the diamond. The whole drawing at 1:1 is 80 x 66 px, 1.2 times as wide as it is tall: keep exactly that outline; drawn 4x it is 320 x 264.
-Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent. No text, letters or signature. Venice, 1201-1202.
+Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent, never white. No text, letters or signature. Venice, 1201-1202.
+Colours (each ramp base, shade, light): roof #f06456 #975554 #f0ac8e; walls and stone #d8c99b #89947f #e6d7ab; timber #8e5b3b #5b5044 #c7a983; cloth #d86843 #895849 #e6ae86; outlines in the inks.
 Avoid: stone warehouses.
 ```
 
@@ -930,9 +1051,11 @@ Save as: **vMarketBooth.png** · spec sheet: pages/vMarketBooth.png · stands in
 ```text
 Isometric pixel art at 2:1 (ground edges rise 1 px for every 2 px across, 26.57 degrees, NOT 30), one object alone on a transparent background, a square canvas.
 What: the Venetian bread market by the boats' jetty: a timber booth with an awning, sacks of grain, bread on boards, casks, a balance.
-Footprint: 3 x 2 tiles, a diamond 80 x 40 px at 1:1. The lower-left face (WNW, lit) runs along 3 tiles, the lower-right face (SSW, shaded) along 2 tiles. The walls rise straight up from the diamond's edges; nothing below its two lower edges (no ground, shadow, plinth, steps or stair outside it).
-Height: walls 18 px (about 1 storey) + roof 8 px = 26 px above the diamond. The whole drawing at 1:1 is 80 x 66 px, 1.2 times as wide as it is tall: keep exactly that outline; drawn 4x it is 320 x 264.
-Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent. No text, letters or signature. Venice, 1201-1202.
+Footprint: 3 x 2 tiles, a diamond 80 x 40 px at 1:1, the lower-left side (WNW, lit) along 3 tiles, the lower-right side (SSW, shaded) along 2 tiles. Open below: its posts (or columns, or piers) stand on the diamond's four corners (left, front, right and back). Nothing below its two lower edges (no ground, shadow, plinth, steps or stair outside it).
+The diamond's left and right corners are the drawing's left and right edges: eaves, a roof or an awning never stand out beyond them (what does is cut), and the height is measured over the posts' diamond.
+Height: posts 18 px + roof 8 px = 26 px above the diamond. The whole drawing at 1:1 is 80 x 66 px, 1.2 times as wide as it is tall: keep exactly that outline; drawn 4x it is 320 x 264.
+Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent, never white. No text, letters or signature. Venice, 1201-1202.
+Colours (each ramp base, shade, light): roof #f06456 #975554 #f0ac8e; walls and stone #d8c99b #89947f #e6d7ab; timber #8e5b3b #5b5044 #c7a983; cloth #d86843 #895849 #e6ae86; outlines in the inks.
 Avoid: modern stalls.
 ```
 
@@ -943,9 +1066,10 @@ Save as: **vPavilionA.png** · spec sheet: pages/vPavilionA.png · stands in: li
 ```text
 Isometric pixel art at 2:1 (ground edges rise 1 px for every 2 px across, 26.57 degrees, NOT 30), one object alone on a transparent background, a square canvas.
 What: a great lord's pavilion: a round tent with a striped canvas wall, a conical roof and a pennant (plain colours and a red cross; no invented heraldry).
-Footprint: 2 x 2 tiles, a diamond 64 x 32 px at 1:1. A ROUND tent standing on the circle inscribed in the diamond, its wall as wide as that circle; ropes and pegs inside the diamond, nothing below its two lower edges.
-Height: 44 px above the ground at its peak. The whole drawing at 1:1 is 64 x 76 px, 1.2 times as tall as it is wide: keep exactly that outline; drawn 4x it is 256 x 304.
-Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent. No text, letters or signature. Venice, 1201-1202.
+Footprint: 2 x 2 tiles, a diamond 64 x 32 px at 1:1. A ROUND tent standing on the circle inscribed in the diamond: its wall 45 px wide at 1:1 (the circle's width), its peak 44 px above the footprint's centre (the frame's top 16 px stay empty). Its lowest pixel is the wall's front foot: ropes and pegs, if any, inside the diamond and no lower than that foot. The import script scales it by its wall's width.
+Height: 44 px from the footprint's centre to the peak, 55 px from the wall's front foot. Drawn 4x: the wall 181 px wide, 221 px from its front foot to the peak.
+Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent, never white. No text, letters or signature. Venice, 1201-1202.
+Colours (each ramp base, shade, light): roof #f06456 #975554 #f0ac8e; walls and stone #d8c99b #89947f #e6d7ab; timber #8e5b3b #5b5044 #c7a983; cloth #d86843 #895849 #e6ae86; outlines in the inks.
 Avoid: modern marquees.
 ```
 
@@ -957,8 +1081,10 @@ Save as: **vPavilionB.png** · spec sheet: pages/vPavilionB.png · stands in: li
 Isometric pixel art at 2:1 (ground edges rise 1 px for every 2 px across, 26.57 degrees, NOT 30), one object alone on a transparent background, a square canvas.
 What: a second lord's pavilion: square, ridge-roofed, a scalloped valance, a pennant.
 Footprint: 2 x 2 tiles, a diamond 64 x 32 px at 1:1. The lower-left face (WNW, lit) runs along 2 tiles, the lower-right face (SSW, shaded) along 2 tiles. The walls rise straight up from the diamond's edges; nothing below its two lower edges (no ground, shadow, plinth, steps or stair outside it).
+The diamond's left and right corners are the drawing's left and right edges: eaves, a roof or an awning never stand out beyond them (what does is cut), and the height is measured over the walls' diamond.
 Height: walls 16 px (lower than one storey) + roof 24 px = 40 px above the diamond. The whole drawing at 1:1 is 64 x 72 px, 1.1 times as tall as it is wide: keep exactly that outline; drawn 4x it is 256 x 288.
-Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent. No text, letters or signature. Venice, 1201-1202.
+Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent, never white. No text, letters or signature. Venice, 1201-1202.
+Colours (each ramp base, shade, light): roof #f06456 #975554 #f0ac8e; walls and stone #d8c99b #89947f #e6d7ab; timber #8e5b3b #5b5044 #c7a983; cloth #d86843 #895849 #e6ae86; outlines in the inks.
 Avoid: as vPavilionA.
 ```
 
@@ -968,193 +1094,197 @@ Avoid: as vPavilionA.
 
 ### 11.1  fountain_0  (prop)
 
-Save as: **fountain_0.png** · spec sheet: pages/fountain_0.png · certainty: LIKELY
+Save as: **fountain_0.png** · spec sheet: pages/fountain_0.png · fitted into 15 x 15 at (2, 9) of its 18 x 26 frame (the box its current drawing fills) · certainty: LIKELY
 
 ```text
-Pixel art seen from the game's isometric viewpoint (2:1, 26.57 degrees), one object alone on a transparent background, a portrait canvas.
+Pixel art seen from the game's isometric viewpoint (2:1, 26.57 degrees), one object alone on a transparent background, a square canvas.
 What: a VERA DA POZZO: a carved stone wellhead (often a reused Roman block) on a step, a bucket. Where: campi, the canons' yard, the Piazza, the monks' well.
-Size: 18 x 26 px at 1:1, 1.4 times as tall as it is wide, standing on the ground at the bottom of the drawing; drawn 4x it is 72 x 104. No ground patch and no shadow under it.
-Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent. No text, letters or signature. Venice, 1201-1202.
+Size: 15 x 15 px at 1:1, about as tall as it is wide; drawn 4x it is 60 x 60. The import script scales the whole drawing to fit that box, standing on the ground at its bottom: drawn in other proportions it comes in smaller.
+No ground patch and no shadow under it.
+Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent, never white. No text, letters or signature. Venice, 1201-1202.
+Colours (each ramp base, shade, light): walls and stone #d8c99b #89947f #e6d7ab; outlines in the inks.
 Avoid: a fountain with a jet.
 ```
 
 ### 11.2  pole_0  (prop)
 
-Save as: **pole_0.png** · spec sheet: pages/pole_0.png · certainty: LIKELY
+Save as: **pole_0.png** · spec sheet: pages/pole_0.png · fitted into 10 x 18 at (1, 33) of its 12 x 52 frame (the box its current drawing fills) · certainty: LIKELY
 
 ```text
 Pixel art seen from the game's isometric viewpoint (2:1, 26.57 degrees), one object alone on a transparent background, a portrait canvas.
 What: a MOORING POST: a single timber pile with a rope ring. Where: the riva at the empty berths.
-Size: 12 x 52 px at 1:1, 4.3 times as tall as it is wide, standing on the ground at the bottom of the drawing; drawn 4x it is 48 x 208. No ground patch and no shadow under it.
-Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent. No text, letters or signature. Venice, 1201-1202.
+Size: 10 x 18 px at 1:1, 1.8 times as tall as it is wide; drawn 4x it is 40 x 72. The import script scales the whole drawing to fit that box, standing on the ground at its bottom: drawn in other proportions it comes in smaller.
+No ground patch and no shadow under it.
+Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent, never white. No text, letters or signature. Venice, 1201-1202.
+Colours (each ramp base, shade, light): timber #8e5b3b #5b5044 #c7a983; outlines in the inks.
 Avoid: a lamp post.
 ```
 
 ### 11.3  stall_0  (prop)
 
-Save as: **stall_0.png** · spec sheet: pages/stall_0.png · certainty: LIKELY
+Save as: **stall_0.png** · spec sheet: pages/stall_0.png · fitted into 34 x 25 at (1, 12) of its 36 x 40 frame (the box its current drawing fills) · certainty: LIKELY
 
 ```text
-Pixel art seen from the game's isometric viewpoint (2:1, 26.57 degrees), one object alone on a transparent background, a square canvas.
+Pixel art seen from the game's isometric viewpoint (2:1, 26.57 degrees), one object alone on a transparent background, a landscape canvas.
 What: a timber market stall with a cloth awning, bread and fish on boards. Where: the Piazza, the Molo, the Lido market.
-Size: 36 x 40 px at 1:1, about as tall as it is wide, standing on the ground at the bottom of the drawing; drawn 4x it is 144 x 160. No ground patch and no shadow under it.
-Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent. No text, letters or signature. Venice, 1201-1202.
+Size: 34 x 25 px at 1:1, 1.4 times as wide as it is tall; drawn 4x it is 136 x 100. The import script scales the whole drawing to fit that box, standing on the ground at its bottom: drawn in other proportions it comes in smaller.
+No ground patch and no shadow under it.
+Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent, never white. No text, letters or signature. Venice, 1201-1202.
+Colours (each ramp base, shade, light): timber #8e5b3b #5b5044 #c7a983; cloth #d86843 #895849 #e6ae86; outlines in the inks.
 Avoid: modern umbrellas.
 ```
 
 ### 11.4  crate_0  (prop)
 
-Save as: **crate_0.png** · spec sheet: pages/crate_0.png · certainty: LIKELY
+Save as: **crate_0.png** · spec sheet: pages/crate_0.png · fitted into 18 x 17 at (1, 1) of its 20 x 20 frame (the box its current drawing fills) · certainty: LIKELY
 
 ```text
 Pixel art seen from the game's isometric viewpoint (2:1, 26.57 degrees), one object alone on a transparent background, a square canvas.
 What: bales and a cask. Where: the squero, the landing.
-Size: 20 x 20 px at 1:1, about as tall as it is wide, standing on the ground at the bottom of the drawing; drawn 4x it is 80 x 80. No ground patch and no shadow under it.
-Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent. No text, letters or signature. Venice, 1201-1202.
+Size: 18 x 17 px at 1:1, about as tall as it is wide; drawn 4x it is 72 x 68. The import script scales the whole drawing to fit that box, standing on the ground at its bottom: drawn in other proportions it comes in smaller.
+No ground patch and no shadow under it.
+Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent, never white. No text, letters or signature. Venice, 1201-1202.
+Colours (each ramp base, shade, light): timber #8e5b3b #5b5044 #c7a983; cloth #d86843 #895849 #e6ae86; outlines in the inks.
 Avoid: a nailed modern crate.
 ```
 
 ### 11.5  tent_0  (prop)
 
-Save as: **tent_0.png** · spec sheet: pages/tent_0.png · certainty: CONJECTURE
+Save as: **tent_0.png** · spec sheet: pages/tent_0.png · fitted into 38 x 26 at (1, 12) of its 40 x 40 frame (the box its current drawing fills) · certainty: CONJECTURE
 
 ```text
-Pixel art seen from the game's isometric viewpoint (2:1, 26.57 degrees), one object alone on a transparent background, a square canvas.
+Pixel art seen from the game's isometric viewpoint (2:1, 26.57 degrees), one object alone on a transparent background, a landscape canvas.
 What: a pilgrim's ridge tent of plain canvas, a cross on the door flap. Where: the camp.
-Size: 40 x 40 px at 1:1, about as tall as it is wide, standing on the ground at the bottom of the drawing; drawn 4x it is 160 x 160. No ground patch and no shadow under it.
-Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent. No text, letters or signature. Venice, 1201-1202.
+Size: 38 x 26 px at 1:1, 1.5 times as wide as it is tall; drawn 4x it is 152 x 104. The import script scales the whole drawing to fit that box, standing on the ground at its bottom: drawn in other proportions it comes in smaller.
+No ground patch and no shadow under it.
+Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent, never white. No text, letters or signature. Venice, 1201-1202.
+Colours (each ramp base, shade, light): cloth #d86843 #895849 #e6ae86; timber #8e5b3b #5b5044 #c7a983; outlines in the inks.
 Avoid: invented heraldry.
 ```
 
 ### 11.6  tent_1  (prop)
 
-Save as: **tent_1.png** · spec sheet: pages/tent_1.png · certainty: CONJECTURE
+Save as: **tent_1.png** · spec sheet: pages/tent_1.png · fitted into 38 x 28 at (1, 10) of its 40 x 40 frame (the box its current drawing fills) · certainty: CONJECTURE
 
 ```text
-Pixel art seen from the game's isometric viewpoint (2:1, 26.57 degrees), one object alone on a transparent background, a square canvas.
+Pixel art seen from the game's isometric viewpoint (2:1, 26.57 degrees), one object alone on a transparent background, a landscape canvas.
 What: a soldier's round tent of striped canvas. Where: the camp.
-Size: 40 x 40 px at 1:1, about as tall as it is wide, standing on the ground at the bottom of the drawing; drawn 4x it is 160 x 160. No ground patch and no shadow under it.
-Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent. No text, letters or signature. Venice, 1201-1202.
+Size: 38 x 28 px at 1:1, 1.4 times as wide as it is tall; drawn 4x it is 152 x 112. The import script scales the whole drawing to fit that box, standing on the ground at its bottom: drawn in other proportions it comes in smaller.
+No ground patch and no shadow under it.
+Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent, never white. No text, letters or signature. Venice, 1201-1202.
+Colours (each ramp base, shade, light): cloth #d86843 #895849 #e6ae86; timber #8e5b3b #5b5044 #c7a983; outlines in the inks.
 Avoid: invented heraldry.
 ```
 
 ### 11.7  galley_0  (prop)
 
-Save as: **galley_0.png** · spec sheet: pages/galley_0.png · certainty: LIKELY
+Save as: **galley_0.png** · spec sheet: pages/galley_0.png · fitted into 70 x 41 at (1, 12) of its 72 x 60 frame (the box its current drawing fills) · certainty: LIKELY
 
 ```text
-Pixel art seen from the game's isometric viewpoint (2:1, 26.57 degrees), one object alone on a transparent background, a square canvas.
+Pixel art seen from the game's isometric viewpoint (2:1, 26.57 degrees), one object alone on a transparent background, a landscape canvas.
 What: a galley at anchor far out, oars raised (a small plain ship, PLAIN as the 3.x buildings). Where: far out on the water.
-Size: 72 x 60 px at 1:1, 1.2 times as wide as it is tall, standing on the ground at the bottom of the drawing; drawn 4x it is 288 x 240. No ground patch and no shadow under it.
-Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent. No text, letters or signature. Venice, 1201-1202.
+Size: 70 x 41 px at 1:1, 1.7 times as wide as it is tall; drawn 4x it is 280 x 164. The import script scales the whole drawing to fit that box, floating, its waterline at its bottom: drawn in other proportions it comes in smaller.
+The ship alone, floating: no sea, water, ripples or reflection under or around it (the game draws the water).
+Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent, never white. No text, letters or signature. Venice, 1201-1202.
+Colours (each ramp base, shade, light): timber #8e5b3b #5b5044 #c7a983; cloth #d86843 #895849 #e6ae86; outlines in the inks.
 Avoid: square sails, carracks.
 ```
 
 ### 11.8  galley_1  (prop)
 
-Save as: **galley_1.png** · spec sheet: pages/galley_1.png · certainty: LIKELY
+Save as: **galley_1.png** · spec sheet: pages/galley_1.png · fitted into 70 x 45 at (1, 8) of its 72 x 60 frame (the box its current drawing fills) · certainty: LIKELY
 
 ```text
-Pixel art seen from the game's isometric viewpoint (2:1, 26.57 degrees), one object alone on a transparent background, a square canvas.
+Pixel art seen from the game's isometric viewpoint (2:1, 26.57 degrees), one object alone on a transparent background, a landscape canvas.
 What: a round ship at anchor far out, lateen yards lowered. Where: far out on the water.
-Size: 72 x 60 px at 1:1, 1.2 times as wide as it is tall, standing on the ground at the bottom of the drawing; drawn 4x it is 288 x 240. No ground patch and no shadow under it.
-Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent. No text, letters or signature. Venice, 1201-1202.
+Size: 70 x 45 px at 1:1, 1.6 times as wide as it is tall; drawn 4x it is 280 x 180. The import script scales the whole drawing to fit that box, floating, its waterline at its bottom: drawn in other proportions it comes in smaller.
+The ship alone, floating: no sea, water, ripples or reflection under or around it (the game draws the water).
+Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent, never white. No text, letters or signature. Venice, 1201-1202.
+Colours (each ramp base, shade, light): timber #8e5b3b #5b5044 #c7a983; cloth #d86843 #895849 #e6ae86; outlines in the inks.
 Avoid: square sails, carracks.
 ```
 
-## Batch 12: props: the trees, the vine, the scrub, the precinct wall
+## Batch 12: props: the trees, the vine, the scrub
 
-8 drawings, next priority. Deliver as **Venice_Art_12.zip**: the PNGs below, each named as given, at the zip's root.
+6 drawings, next priority. Deliver as **Venice_Art_12.zip**: the PNGs below, each named as given, at the zip's root.
 
 ### 12.1  tree_0  (prop)
 
-Save as: **tree_0.png** · spec sheet: pages/tree_0.png · certainty: LIKELY
+Save as: **tree_0.png** · spec sheet: pages/tree_0.png · fitted into 38 x 37 at (1, 21) of its 40 x 60 frame (the box its current drawing fills) · certainty: LIKELY
 
 ```text
-Pixel art seen from the game's isometric viewpoint (2:1, 26.57 degrees), one object alone on a transparent background, a portrait canvas.
+Pixel art seen from the game's isometric viewpoint (2:1, 26.57 degrees), one object alone on a transparent background, a square canvas.
 What: a stone pine. Where: San Nicolo's garden.
-Size: 40 x 60 px at 1:1, 1.5 times as tall as it is wide, standing on the ground at the bottom of the drawing; drawn 4x it is 160 x 240. No ground patch and no shadow under it.
-Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent. No text, letters or signature. Venice, 1201-1202.
+Size: 38 x 37 px at 1:1, about as tall as it is wide; drawn 4x it is 152 x 148. The import script scales the whole drawing to fit that box, standing on the ground at its bottom: drawn in other proportions it comes in smaller.
+No ground patch and no shadow under it.
+Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent, never white. No text, letters or signature. Venice, 1201-1202.
+Colours (each ramp base, shade, light): foliage #205a57 #5c9c63 #b2c494; timber #8e5b3b #5b5044 #c7a983; outlines in the inks.
 Avoid: palms, oaks.
 ```
 
 ### 12.2  tree_1  (prop)
 
-Save as: **tree_1.png** · spec sheet: pages/tree_1.png · certainty: LIKELY
+Save as: **tree_1.png** · spec sheet: pages/tree_1.png · fitted into 24 x 56 at (9, 2) of its 40 x 60 frame (the box its current drawing fills) · certainty: LIKELY
 
 ```text
 Pixel art seen from the game's isometric viewpoint (2:1, 26.57 degrees), one object alone on a transparent background, a portrait canvas.
 What: a poplar. Where: San Nicolo's garden.
-Size: 40 x 60 px at 1:1, 1.5 times as tall as it is wide, standing on the ground at the bottom of the drawing; drawn 4x it is 160 x 240. No ground patch and no shadow under it.
-Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent. No text, letters or signature. Venice, 1201-1202.
+Size: 24 x 56 px at 1:1, 2.3 times as tall as it is wide; drawn 4x it is 96 x 224. The import script scales the whole drawing to fit that box, standing on the ground at its bottom: drawn in other proportions it comes in smaller.
+No ground patch and no shadow under it.
+Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent, never white. No text, letters or signature. Venice, 1201-1202.
+Colours (each ramp base, shade, light): foliage #205a57 #5c9c63 #b2c494; timber #8e5b3b #5b5044 #c7a983; outlines in the inks.
 Avoid: palms, oaks.
 ```
 
 ### 12.3  tree_2  (prop)
 
-Save as: **tree_2.png** · spec sheet: pages/tree_2.png · certainty: LIKELY
+Save as: **tree_2.png** · spec sheet: pages/tree_2.png · fitted into 38 x 31 at (1, 27) of its 40 x 60 frame (the box its current drawing fills) · certainty: LIKELY
 
 ```text
-Pixel art seen from the game's isometric viewpoint (2:1, 26.57 degrees), one object alone on a transparent background, a portrait canvas.
+Pixel art seen from the game's isometric viewpoint (2:1, 26.57 degrees), one object alone on a transparent background, a square canvas.
 What: a tamarisk. Where: San Nicolo's garden.
-Size: 40 x 60 px at 1:1, 1.5 times as tall as it is wide, standing on the ground at the bottom of the drawing; drawn 4x it is 160 x 240. No ground patch and no shadow under it.
-Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent. No text, letters or signature. Venice, 1201-1202.
+Size: 38 x 31 px at 1:1, 1.2 times as wide as it is tall; drawn 4x it is 152 x 124. The import script scales the whole drawing to fit that box, standing on the ground at its bottom: drawn in other proportions it comes in smaller.
+No ground patch and no shadow under it.
+Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent, never white. No text, letters or signature. Venice, 1201-1202.
+Colours (each ramp base, shade, light): foliage #205a57 #5c9c63 #b2c494; timber #8e5b3b #5b5044 #c7a983; outlines in the inks.
 Avoid: palms, oaks.
 ```
 
 ### 12.4  vine_0  (prop)
 
-Save as: **vine_0.png** · spec sheet: pages/vine_0.png · certainty: LIKELY
+Save as: **vine_0.png** · spec sheet: pages/vine_0.png · fitted into 24 x 13 at (1, 9) of its 26 x 24 frame (the box its current drawing fills) · certainty: LIKELY
 
 ```text
-Pixel art seen from the game's isometric viewpoint (2:1, 26.57 degrees), one object alone on a transparent background, a square canvas.
+Pixel art seen from the game's isometric viewpoint (2:1, 26.57 degrees), one object alone on a transparent background, a landscape canvas.
 What: a vine on a low trellis. Where: the monks' vines.
-Size: 26 x 24 px at 1:1, about as tall as it is wide, standing on the ground at the bottom of the drawing; drawn 4x it is 104 x 96. No ground patch and no shadow under it.
-Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent. No text, letters or signature. Venice, 1201-1202.
+Size: 24 x 13 px at 1:1, 1.8 times as wide as it is tall; drawn 4x it is 96 x 52. The import script scales the whole drawing to fit that box, standing on the ground at its bottom: drawn in other proportions it comes in smaller.
+No ground patch and no shadow under it.
+Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent, never white. No text, letters or signature. Venice, 1201-1202.
+Colours (each ramp base, shade, light): foliage #205a57 #5c9c63 #b2c494; timber #8e5b3b #5b5044 #c7a983; outlines in the inks.
 ```
 
 ### 12.5  forestTree_0  (prop)
 
-Save as: **forestTree_0.png** · spec sheet: pages/forestTree_0.png · certainty: LIKELY
+Save as: **forestTree_0.png** · spec sheet: pages/forestTree_0.png · fitted into 34 x 34 at (1, 20) of its 36 x 56 frame (the box its current drawing fills) · certainty: LIKELY
 
 ```text
-Pixel art seen from the game's isometric viewpoint (2:1, 26.57 degrees), one object alone on a transparent background, a portrait canvas.
+Pixel art seen from the game's isometric viewpoint (2:1, 26.57 degrees), one object alone on a transparent background, a square canvas.
 What: tamarisk scrub. Where: the thicket at the Lido's south end, the apron.
-Size: 36 x 56 px at 1:1, 1.6 times as tall as it is wide, standing on the ground at the bottom of the drawing; drawn 4x it is 144 x 224. No ground patch and no shadow under it.
-Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent. No text, letters or signature. Venice, 1201-1202.
+Size: 34 x 34 px at 1:1, about as tall as it is wide; drawn 4x it is 136 x 136. The import script scales the whole drawing to fit that box, standing on the ground at its bottom: drawn in other proportions it comes in smaller.
+No ground patch and no shadow under it.
+Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent, never white. No text, letters or signature. Venice, 1201-1202.
+Colours (each ramp base, shade, light): foliage #205a57 #5c9c63 #b2c494; timber #8e5b3b #5b5044 #c7a983; outlines in the inks.
 ```
 
 ### 12.6  forestTree_1  (prop)
 
-Save as: **forestTree_1.png** · spec sheet: pages/forestTree_1.png · certainty: LIKELY
+Save as: **forestTree_1.png** · spec sheet: pages/forestTree_1.png · fitted into 34 x 36 at (1, 18) of its 36 x 56 frame (the box its current drawing fills) · certainty: LIKELY
 
 ```text
-Pixel art seen from the game's isometric viewpoint (2:1, 26.57 degrees), one object alone on a transparent background, a portrait canvas.
+Pixel art seen from the game's isometric viewpoint (2:1, 26.57 degrees), one object alone on a transparent background, a square canvas.
 What: tamarisk and reeds. Where: the thicket.
-Size: 36 x 56 px at 1:1, 1.6 times as tall as it is wide, standing on the ground at the bottom of the drawing; drawn 4x it is 144 x 224. No ground patch and no shadow under it.
-Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent. No text, letters or signature. Venice, 1201-1202.
-```
-
-### 12.7  wallBlock_0  (prop)
-
-Save as: **wallBlock_0.png** · spec sheet: pages/wallBlock_0.png · certainty: LIKELY
-
-```text
-Pixel art seen from the game's isometric viewpoint (2:1, 26.57 degrees), one object alone on a transparent background, a square canvas.
-What: a BRICK precinct wall with a tiled coping, not crenellated. Where: San Nicolo's precinct.
-Size: 32 x 40 px at 1:1, 1.2 times as tall as it is wide, standing on the ground at the bottom of the drawing; drawn 4x it is 128 x 160. No ground patch and no shadow under it.
-Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent. No text, letters or signature. Venice, 1201-1202.
-Avoid: crenellations, stone.
-```
-
-### 12.8  wallBlock_1  (prop)
-
-Save as: **wallBlock_1.png** · spec sheet: pages/wallBlock_1.png · certainty: LIKELY
-
-```text
-Pixel art seen from the game's isometric viewpoint (2:1, 26.57 degrees), one object alone on a transparent background, a square canvas.
-What: the same wall with a small arched door. Where: San Nicolo's precinct.
-Size: 32 x 40 px at 1:1, 1.2 times as tall as it is wide, standing on the ground at the bottom of the drawing; drawn 4x it is 128 x 160. No ground patch and no shadow under it.
-Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent. No text, letters or signature. Venice, 1201-1202.
-Avoid: crenellations, stone.
+Size: 34 x 36 px at 1:1, about as tall as it is wide; drawn 4x it is 136 x 144. The import script scales the whole drawing to fit that box, standing on the ground at its bottom: drawn in other proportions it comes in smaller.
+No ground patch and no shadow under it.
+Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent, never white. No text, letters or signature. Venice, 1201-1202.
+Colours (each ramp base, shade, light): foliage #205a57 #5c9c63 #b2c494; timber #8e5b3b #5b5044 #c7a983; outlines in the inks.
 ```
