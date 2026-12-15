@@ -7,16 +7,16 @@ its work. Plain words: the owner reads it too.
 
 | | |
 |---|---|
-| Current phase | **00 Bootstrap: not started** |
-| Next prompt to run | Phase 00 (`docs/godot-port/PROMPTS.md`) |
-| Integration branch | `godot-port` (not created yet: phase 00 creates it from `origin/claude/gifted-lovelace-ftvgq0`) |
-| TS reference | `claude/gifted-lovelace-ftvgq0` at the commit that added this plan (`src/` as at `42b8657`, 2026-12-15); phase 00 writes the exact commit here |
+| Current phase | **01 Foundations: not started** (00 Bootstrap done on 2026-12-15) |
+| Next prompt to run | Phase 01 (`docs/godot-port/PROMPTS.md`) |
+| Integration branch | `godot-port`, created by phase 00 from `origin/claude/gifted-lovelace-ftvgq0` at `4caf442` |
+| TS reference | `claude/gifted-lovelace-ftvgq0` at `4caf44299027962df7942fdcc708367497424c28` (2026-12-15, the commit that added this plan); its `src/` is identical to `42b8657`'s (checked: no difference) |
 | TS fixtures | computed in the harness's Playwright Chromium by default (where the game boots; a pure dump may run in Node); no version pin: the comparisons allow an ulp or two of difference (README, D8) |
 | TS baselines | not checked yet: phase 01 checks that the TS in today's harness Chromium still reproduces `docs/baselines/playtest-*.md` and `save-*.json` (`npm run lock -- check playtest save`), phases 09 and 14 again; if not, tier 3 compares with the live TS's reports (README, section 6) |
 | Config literals | none yet: how many config leaves `config.gd` writes as exact quotients (phase 01) |
-| Godot | 4.8-stable, standard build (pinned in `scripts/godot/setup.sh` from phase 00) |
-| Port signing key | not made yet (phase 00: `godot/keystores/port-debug.keystore`, its SHA-256 digest here) |
-| Cloud environment | not proposed yet (phase 00) |
+| Godot | 4.8-stable, standard build: `4.8.stable.official.6b1d9928d`, pinned in `scripts/godot/setup.sh` (`GODOT_VER=4.8`); export templates `4.8.stable` (web, Android, Linux); Android SDK platform 36, build-tools 36.1.0; JDK 17 |
+| Port signing key | `godot/keystores/port-debug.keystore` (alias `androiddebugkey`, password `android`), made in phase 00: `CN=SUPERVILLAINED port debug, O=SUPERVILLAINED, C=IT`, SHA-256 `3809f9af991201dd87b4c3b525fe921ca17695efe542462ef82f80e87deaeea3`. Every APK must show this digest (`npm run godot:apk` prints it) |
+| Cloud environment | `supervillained-vg1-mod1`, created on 2026-12-15 with the owner's approval: personal, for this repository, its setup script the text of `scripts/godot/setup.sh` as committed in phase 00, network limited to SETUP.md's hosts plus package registries and MCP servers. Not run by a session yet: the first session in it confirms the toolchain was there (`npm run godot:setup` then says "present" for every step) |
 | Fixtures size | none yet (keep `godot/tests/fixtures/` under about 30 MB) |
 | Last green `npm run godot:verify` | none yet |
 
@@ -66,7 +66,16 @@ half done (files, failing checks), and the exact next action.
 
 ## Open issues
 
-None yet. One line each: what, where, since which phase, who must act (a session or the owner).
+One line each: what, where, since which phase, who must act (a session or the owner).
+
+- The title's animated WebP (`assets/starting-page-images/app/Zampano-Samemala-4.webp`) cannot be decoded by Godot 4.8
+  ("Failed decoding WebP image"): `scripts/godot/sync_art.py` copies it with Godot's "Skip" import beside it (neither
+  imported nor exported), so the import is clean. Phase 03 adds its frames, decoded with Pillow, as planned. Since 00;
+  phase 03.
+- The owner's phone (model, Android version) is not known yet: asked in phase 00's report. Since 00; the owner.
+- The debug APK is 103 MB (arm64 only): it packs all the shipped art `sync_art.py` copies (98 MB, 40 MB of it music)
+  although the hello screen shows one sheet. Expected (every later phase uses the art); phase 17 looks at the release
+  builds' size. Since 00; phase 17.
 
 ## Deviations from the TypeScript game
 
@@ -82,6 +91,9 @@ branch), the TS files it changed whose ports were brought in line (`phases/COMMO
 
 The open questions of `README.md`, section 11, and anything a session asked: the question, the answer, the date.
 Until answered, the defaults of section 11 hold.
+
+- The cloud environment `supervillained-vg1-mod1` (SETUP.md, section 3): approved on 2026-12-15 (phase 00).
+- Section 11, questions 1 to 8: not answered yet; the defaults hold.
 
 ## Session log
 

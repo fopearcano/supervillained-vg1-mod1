@@ -85,8 +85,12 @@ export default defineConfig(({ mode }) => {
     ...(edition ? { publicDir: greenZonePublicDir(), plugins: [greenZoneEntry()] } : {}),
     // Claude Code workflows put temporary git worktrees (full copies, index.html included) under
     // .claude/: changes there must not reload a running game or check. Nor does the Green Zone
-    // edition's public dir, brought up to date by every `--mode greenzone` start.
-    server: { host: true, watch: { ignored: ['**/.claude/**', `**/${EDITION_PUBLIC_DIR}/**`] } },
+    // edition's public dir, brought up to date by every `--mode greenzone` start. Nor the Godot port's project
+    // (its import cache, the art copied in) and its exports (docs/godot-port/): tooling, no game change.
+    server: {
+      host: true,
+      watch: { ignored: ['**/.claude/**', `**/${EDITION_PUBLIC_DIR}/**`, '**/godot/**', '**/build/**'] },
+    },
     preview: { host: true },
     build: {
       target: 'es2020',

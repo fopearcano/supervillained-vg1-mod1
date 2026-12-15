@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# npm run godot:prepare (docs/godot-port/SETUP.md, section 2): the shipped art copied into godot/art/
+# (sync_art.py), Godot's import (the .godot/ cache: class_name globals, imported textures, the .gd.uid files),
+# then every .gd under godot/, tracked or not, parsed with --check-only (the import exits 0 even with broken
+# scripts). Needed after a fresh clone, a new, renamed or deleted class_name, and new art. Exit 1 on a failure.
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+mkdir -p build
+python3 -I scripts/godot/sync_art.py | tail -1
+
+LOG="$PWD/build/godot-import.log"
+if ! timeout 900 godot --headless --path godot --import >"$LOG" 2>&1; then
+  tail -30 "$LOG"; echo "prepare: the import failed (log: build/godot-import.log)"; exit 1
+fi
+grep -E "^(ERROR|SCRIPT ERROR|USER ERROR)" "$LOG" | head -20 || true
+echo "prepare: imported (log: build/godot-import.log)"
+
+# Every script, new ones too: a script is untracked until git add, and a parse error must not slip past the gate.
+mapfile -t SCRIPTS < <(git ls-files --cached --others --exclude-standard -- 'godot/*.gd' | sed 's|^godot/||' | sort -u)
+parse() {  # one script; prints PARSE ERROR and Godot's message on failure
+  local out
+  if ! out=$(timeout 60 godot --headless --path godot --check-only -s "res://$1" 2>&1); then
+    printf 'PARSE ERROR %s\n%s\n' "$1" "$(grep -E 'ERROR|error' <<<"$out" | head -5)"; return 1
+  fi
+}
+export -f parse
+FAILED=0
+if [ ${#SCRIPTS[@]} -gt 0 ]; then
+  printf '%s\0' "${SCRIPTS[@]}" | xargs -0 -n 1 -P 4 bash -c 'parse "$0"' || FAILED=1
+fi
+if [ "$FAILED" != 0 ]; then echo "prepare: parse errors (above)"; exit 1; fi
+echo "prepare: ${#SCRIPTS[@]} scripts parsed, no parse error"

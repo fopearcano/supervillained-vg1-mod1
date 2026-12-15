@@ -453,3 +453,11 @@ by code (`DECISIONS.md`, the sections of 2026-12-14). Level 3 is done that way; 
    DECISIONS.md, "The story camera past a stage's top"): the walk keeps its camera inside the park's
    bounds today, its own HUD over the top of the view; giving it a reach is one option of `World`
    (`topReach`), from its own HUD's band (`ui/hud/greenZoneHud.ts`).
+
+## After the Godot switch-over
+
+Improvements and bugs the Godot port finds (docs/godot-port/): the port keeps the game as it is, bugs included, so
+anything a port session would like to change waits here for the switch-over (phase 18). One line each: what, where
+(the TS file and the Godot file), the phase that found it.
+
+- (none yet)

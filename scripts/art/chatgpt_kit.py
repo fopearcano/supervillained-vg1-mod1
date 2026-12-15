@@ -55,7 +55,7 @@ TEXTS = BRIEF / "chatgpt"
 KIT_DIR = BRIEF / "kit"
 KIT_NAME = "Venice_Art_Kit"
 REPO_URL = "https://github.com/fopearcano/supervillained-vg1-mod1"
-BRANCH = "claude/gifted-lovelace-ftvgq0"  # where the owner uploads the batches (a build on another branch says so)
+BRANCH = "godot-port"  # where the owner uploads the batches during the Godot port (a build on another branch says so)
 DEFAULT_BRANCH = "claude/relaxed-wright-e0mdk7"  # what GitHub opens on: not the Venice work's branch
 ZIP_LIMIT_MB = 24  # GitHub takes 25 MB a file in a browser
 

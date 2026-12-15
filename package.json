@@ -32,7 +32,14 @@
     "android:icons": "node scripts/gen-android-assets.mjs",
     "ios:sync": "npm run build && cap sync ios",
     "ios:open": "cap open ios",
-    "ios:icons": "node scripts/gen-android-assets.mjs"
+    "ios:icons": "node scripts/gen-android-assets.mjs",
+    "godot:setup": "bash scripts/godot/setup.sh",
+    "godot:prepare": "bash scripts/godot/prepare.sh",
+    "godot:test": "bash scripts/godot/test.sh",
+    "godot:web": "bash scripts/godot/export.sh web",
+    "godot:apk": "bash scripts/godot/export.sh apk",
+    "godot:release": "bash scripts/godot/export.sh release",
+    "godot:verify": "bash scripts/godot/verify.sh"
   },
   "dependencies": {
     "@capacitor/android": "^8.6.2",

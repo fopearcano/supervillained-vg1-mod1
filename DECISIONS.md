@@ -5778,3 +5778,36 @@ zone's props on 4.1's quays; the same capture before the fixes), and the two pla
 fixes, so levels 4 to 8 move only by the seeded stream and the belly level 3 leaves behind. The
 baselines were recorded again (docs/baselines/README.md, its note of 2026-12-15), and a check after
 the record holds.
+
+## The port to Godot 4.8 (2026-12-15, the owner)
+
+The game moves from TypeScript + PixiJS + Capacitor to Godot, the same game scene for scene and number for number;
+the plan, its reasons and the alternatives turned down are `docs/godot-port/README.md`, section 2 (D1 to D14), the
+ledger `docs/godot-port/STATUS.md`. In short:
+
+- **D1** Godot 4.8-stable, the standard build, pinned in `scripts/godot/setup.sh` (4.7.2 the fallback). **D2** typed
+  GDScript (untyped declarations, integer division and shadowed globals are errors), no C# or GDExtension. **D3** the
+  Compatibility renderer everywhere (the only web renderer).
+- **D4** the project in `godot/`; the shipped art copied into `godot/art/` by `scripts/godot/sync_art.py` (not in git,
+  never linked) until the switch-over moves it there. **D5** the TypeScript game is the reference and is not edited
+  during the port (tools under `scripts/godot/`, `godot:*` commands, one watcher line in `vite.config.ts`). **D6** a 1:1
+  port by path, the TS architecture kept (one fixed-step loop, own renderer, camera, collision, input, text), typed stubs
+  for forward references.
+- **D7** parity proven by fixtures, traces and the playtest report, pixels by eye then locked. **D8** JS semantics kept
+  exactly where they decide behaviour (`JsMath`, `SvRandom`, `StableSort`, number text), the platform's transcendental
+  maths compared within a few ulps. **D9** the project's own 74-line test runner, no addons.
+- **D10** platforms through Godot's export presets ("Web", "Web Green Zone", "Android", "Android Green Zone", "Android
+  Release", "Android Green Zone Release", "iOS"); during the port the apps are "SV GODOT" and "SV GZ GODOT"
+  (`com.zampano.supervillained.godot[.greenzone]`), all signed with one committed debug key,
+  `godot/keystores/port-debug.keystore` (password `android`: not a secret). **D11** saves: the same JSON; testers on
+  phones start a new game in the Godot builds; the web imports the old keys once (phase 17).
+- **D12** a vertical slice first (a hello APK, then menus, art, a walk, the Green Zone edition, then the story). **D13**
+  a DEBUG menu in debug exports only. **D14** data where tools write it (maps, manifest, edition lists as JSON exported
+  from the TS), code where people write it (logic and the chapter scripts ported by hand), code-drawn placeholders
+  baked once.
+
+Phase 00 (bootstrap) on the way: the title's animated WebP (`assets/starting-page-images/app/`), copied as the plan
+says, cannot be decoded by Godot 4.8 ("Failed decoding WebP image"), so `sync_art.py` writes Godot's "Skip" import
+beside it (not imported, not exported) until phase 03 adds its frames; `scripts/godot/verify.sh` runs each later
+check (dump, bake, edition, tools data, smoke) as soon as its `godot:*` npm script exists; `godot/default_bus_layout.tres`
+holds the Music and SFX buses the audio engine of phase 03 sends to.

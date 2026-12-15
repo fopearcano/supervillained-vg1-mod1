@@ -1,0 +1,150 @@
+# CLAUDE.md: the Godot project (`godot/`)
+
+SUPERVILLAINED is being ported from TypeScript + PixiJS + Capacitor to **Godot 4.8 (standard build), typed
+GDScript, Compatibility renderer**. The TypeScript game in `src/` is the reference and is not edited during the
+port. The ledger (read it first): `docs/godot-port/STATUS.md`; the plan: `docs/godot-port/README.md`; every file's target:
+`docs/godot-port/FILES.md`; the toolchain: `docs/godot-port/SETUP.md`. The game's rules (one story, `docs/STORY.md`
+canonical; art from ChatGPT through the importer; saves versioned; sideways layouts; English uppercase pixel text;
+non-lethal fights; ADAPTATION marks; the autopilot wins every sub-level; every level of 2 to 8 holds 150 s of action)
+are in the root `CLAUDE.md` and hold here unchanged.
+
+**Behaviour first.** Port what the TypeScript does, bugs included: same numbers, same order of updates, same
+random draws, same text. Anything to improve goes into `docs/BACKLOG.md` ("After the Godot switch-over").
+
+## Commands (from the repository root)
+
+```bash
+npm run godot:setup                 # toolchain (scripts/godot/setup.sh), idempotent
+npm run godot:prepare               # copy the art into godot/art/, import, parse every .gd
+npm run godot:test [-- <filter>]    # unit tests, headless (godot/tests/run_tests.gd)
+npm run godot:dump                  # fixtures and data from the TS (the harness's Chromium by default); :check fails if stale
+npm run godot:bake                  # font atlas and placeholder art baked from the TS (godot/art-baked/); :check
+npm run godot:shot -- --scenario=<id>   # one screenshot under Xvfb; godot:screens for the set; godot:compare for TS vs Godot
+npm run godot:smoke -- [ids|groups]     # sub-levels and flow checks, headless
+npm run godot:trace -- --story=3.2      # TS and Godot step by step; the first step that differs
+npm run godot:playtest -- [flags]       # the autopilot, headless; the report in the TS format
+npm run godot:web | godot:web:greenzone | godot:websmoke
+npm run godot:apk | godot:apk:greenzone | godot:release | godot:release:greenzone
+npm run godot:verify                # the gate before every push
+```
+
+Godot itself, when needed: always under `timeout`; `--headless` for logic, `xvfb-run ... --rendering-driver opengl3`
+for pixels; outputs as absolute paths. `docs/godot-port/SETUP.md`, sections 5 and 6, has the verified forms and the
+gotchas (import first; a script error in `_init` hangs; `--headless` draws nothing).
+
+## Layout
+
+`godot/src/` mirrors `src/`: `src/a/bCd/eFg.ts` is `godot/src/a/b_cd/e_fg.gd` (every segment snake_case). Barrels
+are dropped. Also: `src/port/` (JS semantics: `JsMath`, `JsNumber`, `SvRandom`, `StableSort`, `JsJson`), `src/automation/` (the
+`Sv` autoload standing for `window.__sv`, the runners, the debug menu), `shaders/`, `data/` (JSON exported from the
+TS, committed), `art/` (the shipped art copied from `public/` and `assets/`, not in git until the switch-over),
+`art-baked/` (PNG/WAV baked once from the TS code, committed), `tests/`, `tools/`, `keystores/` (the port's one signing
+key, committed: a debug key, not a secret). The `.gd.uid` file Godot writes next to every script is committed with it.
+`scripts/godot/sync_art.py` fills `art/` (`--check`: exit 1 if it is stale); a file Godot cannot decode (the title's
+animated WebP) is copied with an `.import` of Godot's "Skip" written beside it (`SKIP_IMPORT_GLOBS`), so the import
+logs no error and the exports leave it out.
+
+Layers as in the TS (an import points down): `main.gd` and `core/flow` -> `content` -> `story` -> `ui` -> `entities`
+-> `core` services -> `systems` -> `core/math`, `core/util`, `port` -> `config`.
+
+## Porting rules
+
+1. **One TS file, one GDScript file, side by side.** Same classes, functions, members, statement order and comments
+   (translated where they name TS things). The file starts with `## Port of src/<path>.ts`. `class_name` is the TS
+   class the file exports, else the module name; it must be unique and must not be a Godot class (`Input`,
+   `Projection`, `Curve`, `Color`, `Control`, `Environment`, `Engine`, `MenuButton`, `Time`...): `FILES.md`'s notes give
+   the names settled (`SvInput`, `SvCurve`, `ColorUtil`, `CombatRules`, `ForageRules`, ...). Extra exported
+   classes become inner classes. Members clashing with `Node2D`/`CanvasItem` members (`scale`, `position`,
+   `visible`, `name`, `width`, `height`, `rotation`...) are renamed; write the rename in `FILES.md`.
+2. **Typed everything.** `var x: float`, `func f(a: int) -> void`, `Array[Step]`, typed dictionaries where the keys
+   and values have one type. `:=` only where the type is obvious. Warnings `untyped_declaration`, `integer_division`
+   and `shadowed_global_identifier` are errors. A `for` variable is typed too (`for x: float in a`): Godot 4.8 refuses
+   an untyped one unless what it walks is typed (an `Array[T]`, a packed array), whose element type it infers.
+3. **Numbers behave like JavaScript.**
+   - Game numbers are `float`. `int` only for indices, counts and bit operations; cast at the use (`int(Config.X)`).
+   - `Math.round(x)` is `JsMath.round(x)` (halves go up: -2.5 gives -2), never `round()`.
+   - `Math.floor` for an index is `floori`; `%` on floats is `JsMath.rem` (the sign of the dividend; `posmod` differs);
+     `a / b` with two ints never.
+   - `Math.hypot` is `JsMath.hypot` (V8's algorithm, exact). `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2`,
+     `exp`, `log`, `pow`, `**`, `sqrt` (and `tanh`) are `JsMath.*` too, anywhere in `godot/src/` outside `port/`, logic
+     and drawing alike (the lint cannot tell them apart inside a file, and a wrapper costs nothing): thin wrappers of
+     Godot's built-ins, the platform's maths, which may differ from Chromium's by an ulp or two (accepted: README, D8).
+     They stay in one place so an exact version could slot in later; never port a maths library.
+   - `Math.imul`, `>>> 0`, `| 0`, `<<`, `>>>` are `JsMath.imul/u32/i32/shl/ushr`.
+   - `a || b` on numbers is `a if a != 0.0 else b` (and NaN counts as false); `x ?? y` is an explicit null check.
+   - `toFixed(n)` is `JsMath.to_fixed(x, n)` (an exact tie goes to the larger n, as JS does); a non-integer the TS shows
+     as text goes through `JsNumber.to_str(x)` (no `3.0`). Port each formatting call as it is (`toFixed`, `padStart`,
+     `String(x)`) and check its text against a fixture. Settings, records and saves are JSON through `JsJson` (Godot's
+     `JSON` with keys in insertion order and 17 significant digits).
+   - **No `Vector2` in logic** (`systems/`, entity `step`/`update`, story rules, the autopilot): positions are two
+     `float`s. `Vector2` only where a node is placed or drawn.
+4. **Random draws in the TS order.** Every `Math.random()` is `SvRandom.random()`, at the same place, in the same
+   order, cosmetic ones included (a particle's draw moves the next cat's). Every `new Rng(seed)` is `Rng.new(seed)`
+   (mulberry32, bit-exact). Never Godot's `randf()`, `randi()` or `RandomNumberGenerator` in game code.
+5. **Order.** Every TS `.sort` is `StableSort.sort(array, compare)` with the same comparator (a stable merge sort: JS
+   sorts are stable, `sort_custom` is not; for a consistent comparator the order is V8's, and the painter's sort's near
+   ties may come out in another order, which only changes drawing: README, D8).
+   `Map`/`Set` are Dictionaries (insertion order, as in JS); deleting while iterating goes over `keys()` copied first. Iteration order of entities, foes, timers and actors is the TS insertion order.
+6. **No exceptions.** A TS `throw` becomes `push_error(...)` plus an explicit failure return; the callers that relied
+   on the throw check it. The test runner and the game-level runners fail on any logged error (warnings are printed,
+   not counted); a test of a TS `toThrow` wraps the call in `expect_errors(1, func() -> void: ...)`.
+7. **Lambdas capture by value.** A TS closure that reassigns an outer `let` becomes state in a Dictionary or a small
+   `RefCounted` shared by reference (`var sc := {"pulley": null}`). Stateful step factories (`move`, `wait`,
+   `followLeader`, `lullWalk`, `bandSpot`, `bandWalk`) are Step classes.
+8. **One loop.** Logic runs only from the fixed step of `Game` (`update(dt)` / `step(dt)` with dt = 1/60), never in
+   `_process` or `_physics_process` of a game object; visuals in `render(alpha)` / `sync(alpha)`; render clocks fed by
+   `frame_dt` only. Render code runs headless too (only GPU drawing is skipped), so a random draw the TS makes while
+   rendering stays in `render`/`sync`, at the TS cadence; `_draw()` only paints from state and never draws a random
+   number or changes state (Godot calls it when it likes, and never headless).
+9. **Nodes.** Game objects extend `Node2D` and own their children (the TS "extends Container"); a `Graphics` is a
+   `Node2D` drawing in `_draw()` with `queue_redraw()` on change, antialiasing off; a sprite is a `Sprite2D` with
+   `centered = false` and `offset = -anchor`; PIXI `tint` is `self_modulate`, `alpha` is `modulate.a`. A PIXI
+   `destroy()` is `remove_child` now plus `queue_free()`, and the TS `alive` flags stay. No `.tscn` for game objects;
+   no Godot physics, `TileMapLayer`, Y-sort, `Camera2D`, `Control` themes, `Label`, `RichTextLabel`, `InputMap` for game
+   input, `VirtualJoystick`, `AStar2D`, `AnimatedSprite2D` autoplay: the game's own versions are ported (README, D6).
+10. **Art by path.** Textures come from the `Textures` registry by name, loaded by `res://` path at run time; never
+    `preload` art in a script, never a `uid://` reference to art (the `.import` files under `godot/art/` are made on
+    each clone until the switch-over). No art is generated by code (DECISIONS.md, "Art from ChatGPT, maps by Claude"):
+    the placeholders are the baked PNGs of `art-baked/` and the labelled building block (`building_art.gd`).
+11. **Numbers live in `config/`.** `godot/src/config/config.gd` is generated from the TS config
+    (`npm run godot:dump`); never edit it by hand before the switch-over. `Config.STORY.MINI.OUTRO`, `Config.C.<name>`.
+12. **Text.** Every game text is a `PixelText` (the baked Press Start 2P atlas), uppercase as in the TS.
+13. **Kinds.** Scenes, steps and mini-games have `kind: String` equal to the TS class name; automation and reports read
+    it (the TS read `constructor.name`).
+14. **Sideways.** Every screen and HUD keeps its sideways branch (`Display.is_landscape(w, h)`); the upright layout is
+    the one the TS locks show.
+15. **No forward references.** GDScript refuses a type it does not know: a file never names a class of a later phase.
+    Where the TS does, use the stub `FILES.md` lists ("Stubs": the later file's path and `class_name`, only the members
+    used, the TS behaviour for the cases reached so far, `## STUB until phase NN` on top); the later phase replaces it.
+16. **One edition switch.** The Green Zone edition is `Edition.is_greenzone()` (the export feature `greenzone`, or
+    `--edition=greenzone` on the command line, where a preset's feature is not active); never `OS.has_feature` directly.
+
+## Tests
+
+- `godot/tests/unit/test_<ts test name in snake_case>.gd`, one per TS test file (`FILES.md`, tests table), each test a
+  `test_*` method using `check`, `check_eq`, `check_near`, `check_bits`, `check_abs` of `test_case.gd`.
+- Doubles: `check_near` for a value that went through transcendental maths (within 4 ulps, or
+  `abs(a - b) <= 1e-12 * max(1, abs(a))`), `check_bits` for what must be exact (integers, random draws, results of
+  `+ - * /`); in both any NaN equals any NaN and an infinity only the same one. A discrete result that flips only because
+  its input sat on a boundary within that tolerance is listed in the test with the reason (README, section 6).
+- A scripted replay of many steps (a walk, an actor, the camera, a fight, a mini-game run) compares as a trace: discrete
+  fields exactly, continuous ones within 1e-6 absolute; `check_near` is for values computed once.
+- Fixtures: `godot/tests/fixtures/<area>/<name>.json` (or `.bin` when large), written by `scripts/godot/dump/<area>.dump.ts`
+  through `npm run godot:dump` (in the harness's Chromium by default; a pure dump may run in Node); doubles as
+  `"d:<16 hex digits>"`; no commit id inside; read with `Fixtures.load("<area>/<name>")`. Never edit a fixture by hand; a
+  fixture that disagrees with Godot beyond the tolerance means the port is wrong (or, rarely, the dump: fix the dump).
+- A Godot test holds only the cases whose code exists; the cases that need a later phase come with it (`FILES.md`
+  notes).
+- `test_conventions.gd` lints rules 1 (unique `class_name`s, none a Godot class), 3, 4, 5, 9 and 10 over `godot/src/`.
+- A sub-level is at parity when `npm run godot:trace -- --story=X.Y` reports no difference to its end (discrete fields
+  exact, continuous ones within 1e-6). A first discrete difference right after continuous fields within tolerance (float
+  noise at a boundary), or a TS load landing at a batch's end, is recorded in `STATUS.md` with its step, and the
+  sub-level is held to the playtest report (README, section 6); any other difference is a port bug to fix.
+
+## Where things go
+
+- A ported file: its path by rule 1; its row in `docs/godot-port/FILES.md` set to `done (<commit>)`.
+- A Godot-only helper: `src/port/` (JS semantics) or `src/automation/` (tools for checks).
+- A deviation from the TS (anything that behaves or looks different on purpose or by necessity): `STATUS.md`
+  "Deviations" and a `DECISIONS.md` entry; the owner's OK when it is visible.
+- A new runtime dependency (an addon, a GDExtension): a `DECISIONS.md` note first; none are planned.

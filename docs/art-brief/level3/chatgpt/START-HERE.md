@@ -21,20 +21,20 @@ you put on GitHub, and Claude Code brings it into the game.
    WORKLIST.md says. Check its size (right click, Properties): over 24 MB, make two zips instead,
    `Venice_Art_NN_a.zip` and `Venice_Art_NN_b.zip`, each with about half the images. If ChatGPT
    cannot open the kit's zip at all, attach `RULES.md` and `WORKLIST.md` instead of it.
-4. On GitHub, open https://github.com/fopearcano/supervillained-vg1-mod1/tree/claude/gifted-lovelace-ftvgq0/zips
+4. On GitHub, open https://github.com/fopearcano/supervillained-vg1-mod1/tree/godot-port/zips
    (or open the repository, click the branch button at the top left, which shows the default branch
-   `claude/relaxed-wright-e0mdk7`, pick `claude/gifted-lovelace-ftvgq0`, then open the `zips/` folder). There,
+   `claude/relaxed-wright-e0mdk7`, pick `godot-port`, then open the `zips/` folder). There,
    **Add file > Upload files** and drop the zip (both halves, if it was split). Before **Commit
-   changes**, check that the box reads **Commit directly to the `claude/gifted-lovelace-ftvgq0` branch**, then
+   changes**, check that the box reads **Commit directly to the `godot-port` branch**, then
    **Commit changes**. The browser takes files up to 25 MB.
-5. In Claude Code, write: `Import zips/Venice_Art_NN.zip from the branch claude/gifted-lovelace-ftvgq0` (a split batch:
-   `Import zips/Venice_Art_NN_a.zip and zips/Venice_Art_NN_b.zip from the branch claude/gifted-lovelace-ftvgq0`).
+5. In Claude Code, write: `Import zips/Venice_Art_NN.zip from the branch godot-port` (a split batch:
+   `Import zips/Venice_Art_NN_a.zip and zips/Venice_Art_NN_b.zip from the branch godot-port`).
    Claude runs the importer's dry run, imports what passes, tells you which drawings were held back,
    with the sentence to paste to ChatGPT for each, and shows you the game with the new art.
 6. For a drawing held back: paste its sentence into **that batch's chat**. ChatGPT redraws it under the
    same name and zips the redraws as `Venice_Art_NN_redo1.zip` (the next time `_redo2`, and so on; if it
    cannot, make that zip yourself as in step 3). Upload it as in step 4 and import it as in step 5
-   (`Import zips/Venice_Art_NN_redo1.zip from the branch claude/gifted-lovelace-ftvgq0`). The zips already uploaded stay as
+   (`Import zips/Venice_Art_NN_redo1.zip from the branch godot-port`). The zips already uploaded stay as
    they were delivered: never upload a redraw under a batch's first name.
 
 Batch 1 is a test of three drawings (a shed, a house and San Marco): see them in the game before

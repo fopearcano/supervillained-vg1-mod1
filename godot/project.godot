@@ -1,0 +1,53 @@
+; Engine configuration file of the Godot port of SUPERVILLAINED (docs/godot-port/).
+; Written by hand (phase 00); the settings that matter are docs/godot-port/SETUP.md, section 4, and
+; tests/unit/test_project_settings.gd checks them.
+
+config_version=5
+
+[application]
+
+config/name="SUPERVILLAINED"
+run/main_scene="res://main.tscn"
+config/features=PackedStringArray("4.8", "GL Compatibility")
+config/icon="res://icon.png"
+config/quit_on_go_back=false
+
+[debug]
+
+gdscript/warnings/untyped_declaration=2
+gdscript/warnings/integer_division=2
+gdscript/warnings/shadowed_global_identifier=2
+
+[display]
+
+window/size/viewport_width=400
+window/size/viewport_height=860
+window/stretch/mode="disabled"
+window/handheld/orientation=1
+window/energy_saving/keep_screen_on=true
+
+[importer_defaults]
+
+texture={
+"compress/mode": 0,
+"compress/high_quality": false,
+"mipmaps/generate": false,
+"detect_3d/compress_to": 0,
+"process/fix_alpha_border": false,
+"process/premult_alpha": false
+}
+
+[input_devices]
+
+pointing/emulate_touch_from_mouse=false
+pointing/emulate_mouse_from_touch=false
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/vram_compression/import_etc2_astc=true
+textures/canvas_textures/default_texture_filter=0
+2d/snap/snap_2d_transforms_to_pixel=true
+2d/snap/snap_2d_vertices_to_pixel=true
+environment/defaults/default_clear_color=Color(0, 0, 0, 1)

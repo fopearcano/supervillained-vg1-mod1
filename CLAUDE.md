@@ -1,5 +1,10 @@
 # CLAUDE.md — SUPERVILLAINED
 
+**The port to Godot is under way** on the branch `godot-port` (`docs/godot-port/`: the plan `README.md`, the ledger
+`STATUS.md`, read first; every file's target `FILES.md`; the prompts `PROMPTS.md`). The TypeScript game in `src/` is
+the port's reference and is not edited during the port (art deliveries through the importer go on, to `godot-port`);
+work on the Godot project, `godot/`, follows `godot/CLAUDE.md`, and its commands are `npm run godot:*`.
+
 2D isometric game (browser + Android via Capacitor), **no game engine**. **One game, one story**
 (title: NEW GAME / CONTINUE / COUCH / OPTIONS / GLOSSARY / QUIT), from the VG1 design PDFs ("Supervillained — VG1
 implemented", then the level design revision "Supervillained VG1 — Levels implementation 2"),

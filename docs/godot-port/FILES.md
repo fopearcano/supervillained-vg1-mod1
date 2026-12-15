@@ -187,7 +187,7 @@ platforms, switch-over.
 | `src/entities/steed.ts` | 81 | `godot/src/entities/steed.gd` | PORT | 04 | todo | steed art baked in phase 03 |
 | `src/entities/zampano.ts` | 396 | `godot/src/entities/zampano.gd` | PORT | 04 | todo | steed art baked in phase 03 |
 | `src/greenZoneEdition.ts` | 97 | `godot/src/green_zone_edition.gd` | DATA+PORT | 06 | todo | edition lists exported; checked against the export presets |
-| `src/main.ts` | 78 | `godot/src/main.gd` | PORT | 00 | todo | stub in 00; debug args in 02; complete in 09 |
+| `src/main.ts` | 78 | `godot/src/main.gd` | PORT | 00 | in progress (stub, 00) | stub in 00 (the hello screen); debug args in 02; complete in 09 |
 | `src/mainGreenZone.ts` | 39 | `godot/src/main.gd` | PORT | 06 | todo | the same entry, OS.has_feature("greenzone") |
 | `src/story/band.ts` | 201 | `godot/src/story/band.gd` | PORT | 08 | todo | level 1 discovers and plays the first instruments; class_name BandSteps |
 | `src/story/bandThing.ts` | 100 | `godot/src/story/band_thing.gd` | PORT | 08 | todo | level 1 discovers and plays the first instruments |

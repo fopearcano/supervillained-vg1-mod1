@@ -1,0 +1,62 @@
+extends TestCase
+## The project settings the port depends on (docs/godot-port/SETUP.md, section 4): a setting changed by hand
+## or by the editor fails here before it changes what the game draws or how it takes input.
+
+
+func _setting(key: String) -> Variant:
+	return ProjectSettings.get_setting(key)
+
+
+func test_compatibility_renderer() -> void:
+	# The only web renderer (README, D3), on phones too.
+	check_eq(_setting("rendering/renderer/rendering_method"), "gl_compatibility", "rendering_method")
+	check_eq(_setting("rendering/renderer/rendering_method.mobile"), "gl_compatibility", "rendering_method.mobile")
+
+
+func test_etc2_astc_for_android_and_ios() -> void:
+	# Android and iOS exports refuse to run without it.
+	check_eq(_setting("rendering/textures/vram_compression/import_etc2_astc"), true, "import_etc2_astc")
+
+
+func test_pixel_art_drawing() -> void:
+	check_eq(_setting("rendering/textures/canvas_textures/default_texture_filter"), 0, "nearest filter")
+	check_eq(_setting("rendering/2d/snap/snap_2d_transforms_to_pixel"), true, "snap transforms")
+	check_eq(_setting("rendering/2d/snap/snap_2d_vertices_to_pixel"), true, "snap vertices")
+
+
+func test_the_game_scales_its_own_view() -> void:
+	# The game draws in a SubViewport at the size computeViewport picks (README, D6): no stretch mode.
+	check_eq(_setting("display/window/stretch/mode"), "disabled", "stretch mode")
+
+
+func test_phone_window() -> void:
+	check_eq(_setting("display/window/handheld/orientation"), 1, "portrait (LANDSCAPE turns it at run time)")
+	check_eq(_setting("display/window/energy_saving/keep_screen_on"), true, "keep screen on")
+	check_eq(_setting("application/config/quit_on_go_back"), false, "Back goes to the scenes' back()")
+
+
+func test_input_reads_touches_and_the_mouse_itself() -> void:
+	# Otherwise every touch arrives twice.
+	check_eq(_setting("input_devices/pointing/emulate_touch_from_mouse"), false, "emulate touch from mouse")
+	check_eq(_setting("input_devices/pointing/emulate_mouse_from_touch"), false, "emulate mouse from touch")
+
+
+func test_typed_gdscript_warnings_are_errors() -> void:
+	for warning: String in ["untyped_declaration", "integer_division", "shadowed_global_identifier"]:
+		check_eq(_setting("debug/gdscript/warnings/" + warning), 2, warning + " is an error")
+
+
+func test_project_identity() -> void:
+	check_eq(_setting("application/config/name"), "SUPERVILLAINED", "name")
+	check_eq(_setting("application/run/main_scene"), "res://main.tscn", "main scene")
+	check_eq(_setting("application/config/icon"), "res://icon.png", "icon")
+	check(ResourceLoader.exists("res://icon.png"), "res://icon.png is there")
+
+
+func test_art_imports_the_same_everywhere() -> void:
+	# godot/art/ is not in git: its .import files come from these defaults on every clone.
+	var texture: Dictionary = _setting("importer_defaults/texture")
+	check_eq(texture.get("compress/mode"), 0, "lossless")
+	check_eq(texture.get("mipmaps/generate"), false, "no mipmaps")
+	check_eq(texture.get("process/fix_alpha_border"), false, "alpha border kept")
+	check_eq(texture.get("detect_3d/compress_to"), 0, "never VRAM-compressed for 3D")
