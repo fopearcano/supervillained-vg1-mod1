@@ -1,10 +1,100 @@
 {
  "fixtures": {
+  "color/alpha_of": {
+   "area": "color",
+   "name": "alpha_of",
+   "source": "src/core/util/color.ts",
+   "commit": "888db287100e9852c0ab5537e3f7156195bf53e4"
+  },
+  "color/hex": {
+   "area": "color",
+   "name": "hex",
+   "source": "src/core/util/color.ts",
+   "commit": "888db287100e9852c0ab5537e3f7156195bf53e4"
+  },
+  "color/lerp_color": {
+   "area": "color",
+   "name": "lerp_color",
+   "source": "src/core/util/color.ts",
+   "commit": "888db287100e9852c0ab5537e3f7156195bf53e4"
+  },
+  "color/mix_hex": {
+   "area": "color",
+   "name": "mix_hex",
+   "source": "src/core/util/color.ts",
+   "commit": "888db287100e9852c0ab5537e3f7156195bf53e4"
+  },
+  "color/rgba": {
+   "area": "color",
+   "name": "rgba",
+   "source": "src/core/util/color.ts",
+   "commit": "888db287100e9852c0ab5537e3f7156195bf53e4"
+  },
   "config/config": {
    "area": "config",
    "name": "config",
    "source": "tests/fixtures/config.json",
    "commit": "a5734632d082f5449306208d5325f3c8627f798b"
+  },
+  "curve/curve_for": {
+   "area": "curve",
+   "name": "curve_for",
+   "source": "src/core/math/curve.ts",
+   "commit": "888db287100e9852c0ab5537e3f7156195bf53e4"
+  },
+  "curve/drop": {
+   "area": "curve",
+   "name": "drop",
+   "source": "src/core/math/curve.ts",
+   "commit": "888db287100e9852c0ab5537e3f7156195bf53e4"
+  },
+  "curve/grid": {
+   "area": "curve",
+   "name": "grid",
+   "source": "src/core/math/curve.ts",
+   "commit": "888db287100e9852c0ab5537e3f7156195bf53e4"
+  },
+  "curve/reach": {
+   "area": "curve",
+   "name": "reach",
+   "source": "src/core/math/curve.ts",
+   "commit": "888db287100e9852c0ab5537e3f7156195bf53e4"
+  },
+  "depth/compare": {
+   "area": "depth",
+   "name": "compare",
+   "source": "src/core/math/depth.ts",
+   "commit": "888db287100e9852c0ab5537e3f7156195bf53e4"
+  },
+  "depth/occludes": {
+   "area": "depth",
+   "name": "occludes",
+   "source": "src/core/math/depth.ts",
+   "commit": "888db287100e9852c0ab5537e3f7156195bf53e4"
+  },
+  "depth/orders": {
+   "area": "depth",
+   "name": "orders",
+   "source": "src/core/math/depth.ts",
+   "commit": "888db287100e9852c0ab5537e3f7156195bf53e4"
+  },
+  "depth/rects": {
+   "area": "depth",
+   "name": "rects",
+   "source": "src/core/math/depth.ts",
+   "commit": "888db287100e9852c0ab5537e3f7156195bf53e4"
+  },
+  "emitter/random": {
+   "area": "emitter",
+   "name": "random",
+   "source": "src/core/util/emitter.ts",
+   "commit": "888db287100e9852c0ab5537e3f7156195bf53e4"
+  },
+  "emitter/sequences": {
+   "area": "emitter",
+   "name": "sequences",
+   "source": "src/core/util/emitter.ts",
+   "commit": "888db287100e9852c0ab5537e3f7156195bf53e4"
   },
   "jsmath/acos": {
    "area": "jsmath",
@@ -70,19 +160,19 @@
    "area": "jsmath",
    "name": "max_min",
    "source": "Math.max, Math.min",
-   "commit": "000b046a7925146d9e60dbeed05df75530269ef3"
+   "commit": "888db287100e9852c0ab5537e3f7156195bf53e4"
   },
   "jsmath/pow": {
    "area": "jsmath",
    "name": "pow",
    "source": "JavaScript Math (V8, the harness Chromium)",
-   "commit": "000b046a7925146d9e60dbeed05df75530269ef3"
+   "commit": "888db287100e9852c0ab5537e3f7156195bf53e4"
   },
   "jsmath/rem": {
    "area": "jsmath",
    "name": "rem",
    "source": "the % operator",
-   "commit": "000b046a7925146d9e60dbeed05df75530269ef3"
+   "commit": "888db287100e9852c0ab5537e3f7156195bf53e4"
   },
   "jsmath/round": {
    "area": "jsmath",
@@ -100,7 +190,7 @@
    "area": "jsmath",
    "name": "sqrt",
    "source": "JavaScript Math (V8, the harness Chromium)",
-   "commit": "000b046a7925146d9e60dbeed05df75530269ef3"
+   "commit": "888db287100e9852c0ab5537e3f7156195bf53e4"
   },
   "jsmath/tan": {
    "area": "jsmath",
@@ -120,6 +210,12 @@
    "source": "Number.prototype.toFixed",
    "commit": "000b046a7925146d9e60dbeed05df75530269ef3"
   },
+  "jsmath/typed": {
+   "area": "jsmath",
+   "name": "typed",
+   "source": "Uint8ClampedArray and Float32Array stores, Math.fround",
+   "commit": "888db287100e9852c0ab5537e3f7156195bf53e4"
+  },
   "jsnumber/bits": {
    "area": "jsnumber",
    "name": "bits",
@@ -137,6 +233,282 @@
    "name": "to_str",
    "source": "String(x), x.toPrecision(17)",
    "commit": "000b046a7925146d9e60dbeed05df75530269ef3"
+  },
+  "kept_place/calls": {
+   "area": "kept_place",
+   "name": "calls",
+   "source": "src/core/math/keptPlace.ts",
+   "commit": "888db287100e9852c0ab5537e3f7156195bf53e4"
+  },
+  "kept_place/random": {
+   "area": "kept_place",
+   "name": "random",
+   "source": "src/core/math/keptPlace.ts",
+   "commit": "888db287100e9852c0ab5537e3f7156195bf53e4"
+  },
+  "kept_place/sweep": {
+   "area": "kept_place",
+   "name": "sweep",
+   "source": "src/core/math/keptPlace.ts",
+   "commit": "888db287100e9852c0ab5537e3f7156195bf53e4"
+  },
+  "kept_place/views": {
+   "area": "kept_place",
+   "name": "views",
+   "source": "src/ui/hud/greenZoneHudLayout.ts",
+   "commit": "888db287100e9852c0ab5537e3f7156195bf53e4"
+  },
+  "projection/diamond": {
+   "area": "projection",
+   "name": "diamond",
+   "source": "src/core/math/projection.ts",
+   "commit": "888db287100e9852c0ab5537e3f7156195bf53e4"
+  },
+  "projection/dir_grid": {
+   "area": "projection",
+   "name": "dir_grid",
+   "source": "src/core/math/projection.ts",
+   "commit": "888db287100e9852c0ab5537e3f7156195bf53e4"
+  },
+  "projection/dir_screen": {
+   "area": "projection",
+   "name": "dir_screen",
+   "source": "src/core/math/projection.ts",
+   "commit": "888db287100e9852c0ab5537e3f7156195bf53e4"
+  },
+  "projection/grid": {
+   "area": "projection",
+   "name": "grid",
+   "source": "src/core/math/projection.ts",
+   "commit": "888db287100e9852c0ab5537e3f7156195bf53e4"
+  },
+  "projection/screen_dir": {
+   "area": "projection",
+   "name": "screen_dir",
+   "source": "src/core/math/projection.ts",
+   "commit": "888db287100e9852c0ab5537e3f7156195bf53e4"
+  },
+  "projection/sticky": {
+   "area": "projection",
+   "name": "sticky",
+   "source": "src/core/math/projection.ts",
+   "commit": "888db287100e9852c0ab5537e3f7156195bf53e4"
+  },
+  "projection/sticky_bands": {
+   "area": "projection",
+   "name": "sticky_bands",
+   "source": "src/core/math/projection.ts",
+   "commit": "888db287100e9852c0ab5537e3f7156195bf53e4"
+  },
+  "projection/vectors": {
+   "area": "projection",
+   "name": "vectors",
+   "source": "src/core/math/projection.ts",
+   "commit": "888db287100e9852c0ab5537e3f7156195bf53e4"
+  },
+  "resample/area": {
+   "area": "resample",
+   "name": "area",
+   "source": "src/core/util/resample.ts",
+   "commit": "888db287100e9852c0ab5537e3f7156195bf53e4"
+  },
+  "resample/crop": {
+   "area": "resample",
+   "name": "crop",
+   "source": "src/core/util/resample.ts",
+   "commit": "888db287100e9852c0ab5537e3f7156195bf53e4"
+  },
+  "resample/errors": {
+   "area": "resample",
+   "name": "errors",
+   "source": "src/core/util/resample.ts",
+   "commit": "888db287100e9852c0ab5537e3f7156195bf53e4"
+  },
+  "resample/sky": {
+   "area": "resample",
+   "name": "sky",
+   "source": "src/core/util/resample.ts",
+   "commit": "888db287100e9852c0ab5537e3f7156195bf53e4"
+  },
+  "resample/test_inputs": {
+   "area": "resample",
+   "name": "test_inputs",
+   "source": "src/core/util/resample.ts",
+   "commit": "888db287100e9852c0ab5537e3f7156195bf53e4"
+  },
+  "rng/hash2_odd": {
+   "area": "rng",
+   "name": "hash2_odd",
+   "source": "src/core/util/rng.ts",
+   "commit": "888db287100e9852c0ab5537e3f7156195bf53e4"
+  },
+  "rng/hash2_seed_0": {
+   "area": "rng",
+   "name": "hash2_seed_0",
+   "source": "src/core/util/rng.ts",
+   "commit": "888db287100e9852c0ab5537e3f7156195bf53e4"
+  },
+  "rng/hash2_seed_1": {
+   "area": "rng",
+   "name": "hash2_seed_1",
+   "source": "src/core/util/rng.ts",
+   "commit": "888db287100e9852c0ab5537e3f7156195bf53e4"
+  },
+  "rng/hash2_seed_2246822519": {
+   "area": "rng",
+   "name": "hash2_seed_2246822519",
+   "source": "src/core/util/rng.ts",
+   "commit": "888db287100e9852c0ab5537e3f7156195bf53e4"
+  },
+  "rng/hash2_seed_99": {
+   "area": "rng",
+   "name": "hash2_seed_99",
+   "source": "src/core/util/rng.ts",
+   "commit": "888db287100e9852c0ab5537e3f7156195bf53e4"
+  },
+  "rng/next_seed_-12345": {
+   "area": "rng",
+   "name": "next_seed_-12345",
+   "source": "src/core/util/rng.ts",
+   "commit": "888db287100e9852c0ab5537e3f7156195bf53e4"
+  },
+  "rng/next_seed_0": {
+   "area": "rng",
+   "name": "next_seed_0",
+   "source": "src/core/util/rng.ts",
+   "commit": "888db287100e9852c0ab5537e3f7156195bf53e4"
+  },
+  "rng/next_seed_1": {
+   "area": "rng",
+   "name": "next_seed_1",
+   "source": "src/core/util/rng.ts",
+   "commit": "888db287100e9852c0ab5537e3f7156195bf53e4"
+  },
+  "rng/next_seed_20240501": {
+   "area": "rng",
+   "name": "next_seed_20240501",
+   "source": "src/core/util/rng.ts",
+   "commit": "888db287100e9852c0ab5537e3f7156195bf53e4"
+  },
+  "rng/next_seed_2654435769": {
+   "area": "rng",
+   "name": "next_seed_2654435769",
+   "source": "src/core/util/rng.ts",
+   "commit": "888db287100e9852c0ab5537e3f7156195bf53e4"
+  },
+  "rng/next_seed_3.7": {
+   "area": "rng",
+   "name": "next_seed_3.7",
+   "source": "src/core/util/rng.ts",
+   "commit": "888db287100e9852c0ab5537e3f7156195bf53e4"
+  },
+  "rng/next_seed_42": {
+   "area": "rng",
+   "name": "next_seed_42",
+   "source": "src/core/util/rng.ts",
+   "commit": "888db287100e9852c0ab5537e3f7156195bf53e4"
+  },
+  "rng/next_seed_4294967295": {
+   "area": "rng",
+   "name": "next_seed_4294967295",
+   "source": "src/core/util/rng.ts",
+   "commit": "888db287100e9852c0ab5537e3f7156195bf53e4"
+  },
+  "rng/next_seed_7": {
+   "area": "rng",
+   "name": "next_seed_7",
+   "source": "src/core/util/rng.ts",
+   "commit": "888db287100e9852c0ab5537e3f7156195bf53e4"
+  },
+  "rng/next_seeds": {
+   "area": "rng",
+   "name": "next_seeds",
+   "source": "src/core/util/rng.ts",
+   "commit": "888db287100e9852c0ab5537e3f7156195bf53e4"
+  },
+  "rng/ops_seed_-12345": {
+   "area": "rng",
+   "name": "ops_seed_-12345",
+   "source": "src/core/util/rng.ts",
+   "commit": "888db287100e9852c0ab5537e3f7156195bf53e4"
+  },
+  "rng/ops_seed_1": {
+   "area": "rng",
+   "name": "ops_seed_1",
+   "source": "src/core/util/rng.ts",
+   "commit": "888db287100e9852c0ab5537e3f7156195bf53e4"
+  },
+  "rng/ops_seed_42": {
+   "area": "rng",
+   "name": "ops_seed_42",
+   "source": "src/core/util/rng.ts",
+   "commit": "888db287100e9852c0ab5537e3f7156195bf53e4"
+  },
+  "sort/asc": {
+   "area": "sort",
+   "name": "asc",
+   "source": "Array.prototype.sort (V8, the harness Chromium)",
+   "commit": "888db287100e9852c0ab5537e3f7156195bf53e4"
+  },
+  "sort/big": {
+   "area": "sort",
+   "name": "big",
+   "source": "Array.prototype.sort (V8, the harness Chromium)",
+   "commit": "888db287100e9852c0ab5537e3f7156195bf53e4"
+  },
+  "sort/desc": {
+   "area": "sort",
+   "name": "desc",
+   "source": "Array.prototype.sort (V8, the harness Chromium)",
+   "commit": "888db287100e9852c0ab5537e3f7156195bf53e4"
+  },
+  "sort/key": {
+   "area": "sort",
+   "name": "key",
+   "source": "Array.prototype.sort (V8, the harness Chromium)",
+   "commit": "888db287100e9852c0ab5537e3f7156195bf53e4"
+  },
+  "sort/special": {
+   "area": "sort",
+   "name": "special",
+   "source": "Array.prototype.sort (V8, the harness Chromium)",
+   "commit": "888db287100e9852c0ab5537e3f7156195bf53e4"
+  },
+  "sv_random/stream_seed_0": {
+   "area": "sv_random",
+   "name": "stream_seed_0",
+   "source": "scripts/harness.mjs (harnessInit: the seeded Math.random)",
+   "commit": "888db287100e9852c0ab5537e3f7156195bf53e4"
+  },
+  "sv_random/stream_seed_1": {
+   "area": "sv_random",
+   "name": "stream_seed_1",
+   "source": "scripts/harness.mjs (harnessInit: the seeded Math.random)",
+   "commit": "888db287100e9852c0ab5537e3f7156195bf53e4"
+  },
+  "sv_random/stream_seed_42": {
+   "area": "sv_random",
+   "name": "stream_seed_42",
+   "source": "scripts/harness.mjs (harnessInit: the seeded Math.random)",
+   "commit": "888db287100e9852c0ab5537e3f7156195bf53e4"
+  },
+  "sv_random/stream_seed_4294967295": {
+   "area": "sv_random",
+   "name": "stream_seed_4294967295",
+   "source": "scripts/harness.mjs (harnessInit: the seeded Math.random)",
+   "commit": "888db287100e9852c0ab5537e3f7156195bf53e4"
+  },
+  "sv_random/stream_seed_7": {
+   "area": "sv_random",
+   "name": "stream_seed_7",
+   "source": "scripts/harness.mjs (harnessInit: the seeded Math.random)",
+   "commit": "888db287100e9852c0ab5537e3f7156195bf53e4"
+  },
+  "sv_random/stream_seeds": {
+   "area": "sv_random",
+   "name": "stream_seeds",
+   "source": "scripts/harness.mjs (harnessInit: the seeded Math.random)",
+   "commit": "888db287100e9852c0ab5537e3f7156195bf53e4"
   }
  }
 }

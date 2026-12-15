@@ -81,6 +81,13 @@ func test_to_fixed() -> void:
 			continue
 		check_eq(JsMath.to_fixed(x, n), str(c[2]), "(%s).toFixed(%d)" % [JsNumber.bits(x), n])
 
+func test_typed_array_stores() -> void:
+	for c: Array in _rows("typed"):
+		var x: float = _n(c[0])
+		check_eq(JsMath.u8_clamp(x), int(c[1]), "Uint8ClampedArray store of %s" % JsNumber.bits(x))
+		check_bits(JsMath.fround(x), _n(c[2]), "Float32Array store of %s" % JsNumber.bits(x))
+		check_bits(JsMath.fround(x), _n(c[3]), "Math.fround(%s)" % JsNumber.bits(x))
+
 func test_constants() -> void:
 	var c: Dictionary = Fixtures.load("jsmath/consts")
 	check_bits(PI, _n(c["PI"]), "Math.PI is GDScript's PI")

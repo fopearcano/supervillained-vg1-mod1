@@ -17,6 +17,9 @@ extends RefCounted
 ## The d: helpers write a double as its IEEE-754 bits, "d:<16 hex digits>", and read it back, through one reused
 ## byte buffer: the fixtures hold their doubles so (Godot's decimal parser is not correctly rounded).
 
+## 2^53, from an integer literal (exact; a float literal of 16 digits or more may be misread by Godot's parser).
+const TWO53: float = 9007199254740992
+
 ## 10^k for k = 0..22, each exact (built by multiplying by 10).
 static var _pow10: PackedFloat64Array = _powers_of_ten()
 
@@ -55,7 +58,7 @@ static func to_str(x: float) -> String:
 ## read back to it, padded with zeros (2^60 is "1152921504606847000"), else its 17 digits.
 static func _integer_text(ax: float) -> String:
 	var exact: String = String.num(ax, 0)
-	if ax < 9007199254740992.0:
+	if ax < TWO53:
 		return exact
 	# Up to 16 digits a head is below 2^53 (or one carry above), so the fast path reads it back exactly.
 	for k: int in range(1, mini(17, exact.length())):

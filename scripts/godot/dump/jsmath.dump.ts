@@ -111,6 +111,19 @@ function toFixedTable(): unknown[] {
   return out;
 }
 
+function typedTable(): unknown[] {
+  const r = inputs(107);
+  const xs = [-1, -0, 0, 0.5, 1.5, 2.5, 3.5, 126.5, 127.5, 128.5, 254.5, 255.5, 256, 1e9, -1e9, NAN, Infinity, -Infinity, 0.49999999999999994, 254.50000000000003, 3.4028235677973366e38, 3.4028235677973366e38 * 1.0000001, 1e-45, 1.401298464324817e-45, 7e-46, 1e-40, 16777217, 16777219];
+  for (let k = 0; k < 400; k++) xs.push(uni(r, -10, 270), Math.floor(uni(r, 0, 256)) + 0.5, uni(r, -1e6, 1e6), logu(r, -50, 39));
+  const u8 = new Uint8ClampedArray(1);
+  const f32 = new Float32Array(1);
+  return xs.map((x) => {
+    u8[0] = x;
+    f32[0] = x;
+    return [d(x), u8[0], d(f32[0]!), d(Math.fround(x))];
+  });
+}
+
 /** Samples of a one-argument function. */
 function unary(name: string, f: (x: number) => number, xs: number[]): Fixture {
   return fixture('jsmath', name, SRC, xs.map((x) => [d(x), d(f(x))]));
@@ -179,6 +192,7 @@ export function dump(): Fixture[] {
     fixture('jsmath', 'rem', 'the % operator', remTable()),
     fixture('jsmath', 'hypot', 'Math.hypot', hypotTable()),
     fixture('jsmath', 'to_fixed', 'Number.prototype.toFixed', toFixedTable()),
+    fixture('jsmath', 'typed', 'Uint8ClampedArray and Float32Array stores, Math.fround', typedTable()),
     fixture('jsmath', 'consts', SRC, { PI: d(Math.PI), SQRT2: d(Math.SQRT2) }),
     unary('sin', Math.sin, angles(301, N)),
     unary('cos', Math.cos, angles(302, N)),

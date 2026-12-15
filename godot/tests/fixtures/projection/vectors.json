@@ -1,0 +1,5 @@
+{"source":"src/core/math/projection.ts","cases":{
+"tw":32,
+"th":16,
+"dirs":[["N","d:bcaa79394c9e8a0a",-1,"d:bfe6a09e667f3bcd","d:bfe6a09e667f3bcc","N"],["NE","d:3fe6a09e667f3bcb","d:bfe6a09e667f3bce","d:bfd43d1362484911","d:bfee5b9d136c6d95","NW"],["E",1,0,"d:3fe6a09e667f3bcc","d:bfe6a09e667f3bcc","W"],["SE","d:3fe6a09e667f3bcd","d:3fe6a09e667f3bcc","d:3fee5b9d136c6d95","d:3fd43d136248490d","SW"],["S","d:3c91a62633145c07",1,"d:3fe6a09e667f3bcc","d:3fe6a09e667f3bcc","S"],["SW","d:bfe6a09e667f3bcc","d:3fe6a09e667f3bcd","d:3fd43d136248490f","d:3fee5b9d136c6d95","SE"],["W",-1,"d:3ca1a62633145c07","d:bfe6a09e667f3bcc","d:3fe6a09e667f3bcf","E"],["NW","d:bfe6a09e667f3bce","d:bfe6a09e667f3bcc","d:bfee5b9d136c6d97","d:bfd43d136248490c","NE"]]
+}}

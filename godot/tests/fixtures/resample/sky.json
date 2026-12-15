@@ -1,0 +1,8 @@
+{"source":"src/core/util/resample.ts","cases":[
+{"view":[216,269],"op":"area","img":{"name":"formula","w":2172,"h":724,"seed":77,"alpha":0,"extra":0},"dw":807,"dh":269,"win":[295,0,216,269],"len":232416,"hash":3201110942},
+{"view":[320,129],"op":"area","img":{"name":"formula","w":2172,"h":724,"seed":77,"alpha":0,"extra":0},"dw":387,"dh":129,"win":[33,0,320,129],"len":165120,"hash":2593988295},
+{"view":[430,160],"op":"area","img":{"name":"formula","w":2172,"h":724,"seed":77,"alpha":0,"extra":0},"dw":480,"dh":160,"win":[25,0,430,160],"len":275200,"hash":1779910857},
+{"view":[216,373],"op":"area","img":{"name":"formula","w":2172,"h":724,"seed":77,"alpha":0,"extra":0},"dw":1119,"dh":373,"win":[451,0,216,373],"len":322272,"hash":1317913747},
+{"view":[216,269],"op":"area","img":{"name":"formula","w":2172,"h":724,"seed":78,"alpha":1,"extra":0},"dw":807,"dh":269,"win":[295,0,216,269],"len":232416,"hash":3995872026},
+{"view":[320,129],"op":"area","img":{"name":"formula","w":2172,"h":724,"seed":81,"alpha":4,"extra":0},"dw":387,"dh":129,"win":[33,0,320,129],"len":165120,"hash":3923965457}
+]}

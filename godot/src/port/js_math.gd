@@ -6,8 +6,8 @@ extends RefCounted
 ##
 ## Exact, ported (checked bit for bit against fixtures dumped from the TS, godot/tests/unit/test_js_math.gd): `round`
 ## (halves toward +infinity), `trunc`, `sign`, `max`, `min` (NaN wins, +0 above -0), the 32-bit casts and shifts
-## (`i32`, `u32`, `imul`, `shl`, `shr`, `ushr`), `rem` (JS's %), `hypot` (V8's algorithm) and `to_fixed`
-## (ECMAScript toFixed).
+## (`i32`, `u32`, `imul`, `shl`, `shr`, `ushr`), `rem` (JS's %), `hypot` (V8's algorithm), `to_fixed`
+## (ECMAScript toFixed), and the typed arrays' stores: `u8_clamp` (Uint8ClampedArray) and `fround` (Float32Array).
 ##
 ## Wrapped, the platform's maths: `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2`, `exp`, `log`, `sqrt`, `tanh` call
 ## Godot's built-ins and nothing else, but for JS's domain rule where Godot's differ (asin and acos give NaN outside
@@ -27,7 +27,7 @@ extends RefCounted
 const M32: int = 0xFFFFFFFF
 const TWO32: float = 4294967296.0
 ## Math.SQRT2 (1.4142135623730951), as an exact quotient: Godot's float parser misreads some literals.
-const SQRT2: float = 6369051672525773 / 4503599627370496.0
+const SQRT2: float = 6369051672525773 / 1073741824.0 / 4194304.0
 ## Math.PI is GDScript's PI (the same double).
 
 # --- Exact ---------------------------------------------------------------------------------------------------------
@@ -110,6 +110,27 @@ static func shr(a: float, b: float) -> int:
 ## a >>> b: ToUint32(a) shifted right by ToUint32(b) & 31, zeros in.
 static func ushr(a: float, b: float) -> int:
 	return u32(a) >> (u32(b) & 31)
+
+## A store into a Uint8ClampedArray (ToUint8Clamp): NaN gives 0, the rest clamped to [0, 255] and rounded to the
+## nearest integer, a tie to the even one (127.5 gives 128, 126.5 gives 126). A PackedByteArray stores what it gets.
+static func u8_clamp(x: float) -> int:
+	if is_nan(x) or x <= 0.0:
+		return 0
+	if x >= 255.0:
+		return 255
+	var f: float = floorf(x)
+	if f + 0.5 < x:
+		return int(f) + 1
+	if x < f + 0.5:
+		return int(f)
+	return int(f) if int(f) % 2 == 0 else int(f) + 1
+
+## Math.fround, and a store into a Float32Array: the nearest float32 (ties to even), read back as a double.
+static var _f32: PackedFloat32Array = PackedFloat32Array([0.0])
+
+static func fround(x: float) -> float:
+	_f32[0] = x
+	return _f32[0]
 
 ## JS's a % b on doubles: the remainder with the sign of the dividend (C's fmod; Godot's posmod differs).
 static func rem(a: float, b: float) -> float:

@@ -23,8 +23,13 @@ export function fixture(area: string, name: string, source: string, cases: unkno
 
 const view = new DataView(new ArrayBuffer(8));
 
-/** A double's IEEE-754 bits as "d:<16 hex digits>" (the form every fixture uses for a non-integer). */
+/**
+ * A double's IEEE-754 bits as "d:<16 hex digits>" (the form every fixture uses for a non-integer). Every NaN is written
+ * as the canonical quiet NaN, d:7ff8000000000000: V8 does not keep a NaN's sign and payload the same from run to run
+ * (a dump would differ between two runs), and the comparisons take any NaN for any NaN.
+ */
 export function bits(x: number): string {
+  if (Number.isNaN(x)) return 'd:7ff8000000000000';
   view.setFloat64(0, x);
   return 'd:' + view.getUint32(0).toString(16).padStart(8, '0') + view.getUint32(4).toString(16).padStart(8, '0');
 }

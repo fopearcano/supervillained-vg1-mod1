@@ -1,0 +1,9 @@
+{"source":"src/core/math/projection.ts","cases":[
+["d:3fbacee9f37bebd5","d:3f91df46a2529d39"],
+["d:3fbacee9f37bebd6","d:3f91df46a2529d39"],
+["d:3fe0c152382d7365","d:3f91df46a2529d39"],
+["d:3fbacee9f37bebd6",0],
+[0,"d:3f91df46a2529d39"],
+["d:7ff8000000000000","d:3f91df46a2529d39"],
+["d:7ff0000000000000","d:3f91df46a2529d39"]
+]}
