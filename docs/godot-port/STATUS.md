@@ -7,7 +7,7 @@ its work. Plain words: the owner reads it too.
 
 | | |
 |---|---|
-| Current phase | **01 Foundations: not started** (00 Bootstrap done on 2026-12-15) |
+| Current phase | **01 Foundations: in progress (step B done)** (00 Bootstrap done on 2026-12-15) |
 | Next prompt to run | Phase 01 (`docs/godot-port/PROMPTS.md`) |
 | Integration branch | `godot-port`, created by phase 00 from `origin/claude/gifted-lovelace-ftvgq0` at `4caf442` |
 | TS reference | `claude/gifted-lovelace-ftvgq0` at `4caf44299027962df7942fdcc708367497424c28` (2026-12-15, the commit that added this plan); its `src/` is identical to `42b8657`'s (checked: no difference) |
@@ -29,7 +29,7 @@ half way, named in each phase file).
 | # | Phase | State | Sessions | Last commit | Owner test |
 |---|---|---|---|---|---|
 | 00 | Bootstrap | done | 1 | `5666b9b` | sent: the hello APK (`SUPERVILLAINED-godot-debug.apk`, "SV GODOT", 103 MB) and `phase00-hello.png` (2026-12-15); asked: the phone's model and Android version |
-| 01 | Foundations | not started | | | |
+| 01 | Foundations | in progress (step B done) | 1 | | |
 | 02 | Runtime core | not started | | | |
 | 03 | Assets and audio | not started | | | |
 | 04 | World | not started | | | |
@@ -53,8 +53,9 @@ Files ported: 0 of 305 (`FILES.md`; `src/main.ts` in progress: the hello screen 
 
 ## Where the last session stopped
 
-None yet. A session that stops part way writes here: the phase, the last step of its phase file that passed, what is
-half done (files, failing checks), and the exact next action.
+Phase 01, session 1, still running: steps A (dump framework, config.gd, config lock) and B (`JsMath`, `JsNumber`)
+committed and pushed, `npm run godot:verify` green. If this session ends before it says otherwise, the next action is
+step C of `phases/01-foundations.md` (`Rng`, `SvRandom`, `StableSort`, `Emitter`).
 
 ## Parity
 

@@ -1,0 +1,267 @@
+class_name JsMath
+extends RefCounted
+## JavaScript's Math and number operators where GDScript differs (docs/godot-port/README.md, D8; godot/CLAUDE.md,
+## rule 3). GDScript's float is the same IEEE double as a JS number, so + - * / give the same bits; what differs lives
+## here, in one place.
+##
+## Exact, ported (checked bit for bit against fixtures dumped from the TS, godot/tests/unit/test_js_math.gd): `round`
+## (halves toward +infinity), `trunc`, `sign`, `max`, `min` (NaN wins, +0 above -0), the 32-bit casts and shifts
+## (`i32`, `u32`, `imul`, `shl`, `shr`, `ushr`), `rem` (JS's %), `hypot` (V8's algorithm) and `to_fixed`
+## (ECMAScript toFixed).
+##
+## Wrapped, the platform's maths: `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2`, `exp`, `log`, `sqrt`, `tanh` call
+## Godot's built-ins and nothing else, but for JS's domain rule where Godot's differ (asin and acos give NaN outside
+## [-1, 1]: Godot's clamp); `pow` adds JS's NaN rules and the exact cases of V8's pow (fdlibm: y = 2 gives
+## x * x, so `x ** 2` is exact). Chromium's results may differ by an ulp or two (accepted: compared within 4 ulps).
+## Every call of them in godot/src/ goes through here (test_conventions.gd), so an exact version could slot in later.
+##
+## What src/ uses (grep at phase 01, calls): Math.round 599, max 435, floor 344, min 272, hypot 204, PI 102, abs 98,
+## sin 95, cos 51, random 49 (SvRandom), ceil 45, atan2 13, exp 12, imul 10, SQRT2 9, sqrt 7, sign 5, pow 3, tanh 2,
+## tan 1, log 1, asin 1; the operator ** 24 (`x ** 2` in most). Math.floor, ceil and abs are Godot's floorf, ceilf and
+## absf (the same IEEE results, -0 and NaN included); Math.max and min are maxf and minf only where no NaN and no
+## signed zero can reach them (maxf(0.0, -0.0) is -0, JS's Math.max(0, -0) is 0; maxf(NaN, 1.0) is 1): else max/min.
+## Number text: toFixed 13 calls (n = 1 to 4: debug states, `+x.toFixed(2)`, and a cache key, stage.ts), String(x)
+## and padStart on integers, toString(16) once (color.ts): `to_fixed` here, `JsNumber.to_str` and
+## `JsNumber.parse_decimal` (for `+x.toFixed(n)`).
+
+const M32: int = 0xFFFFFFFF
+const TWO32: float = 4294967296.0
+## Math.SQRT2 (1.4142135623730951), as an exact quotient: Godot's float parser misreads some literals.
+const SQRT2: float = 6369051672525773 / 4503599627370496.0
+## Math.PI is GDScript's PI (the same double).
+
+# --- Exact ---------------------------------------------------------------------------------------------------------
+
+## Math.round: the nearest integer, halves toward +infinity (-2.5 gives -2, an x in [-0.5, 0) gives -0).
+## V8's algorithm: ceil(x), less one when it is more than half above x.
+static func round(x: float) -> float:
+	var c: float = ceilf(x)
+	if c - 0.5 <= x:
+		return c
+	return c - 1.0
+
+## Math.trunc: toward zero (-0.5 gives -0).
+static func trunc(x: float) -> float:
+	return ceilf(x) if x < 0.0 else floorf(x)
+
+## Math.sign: 1, -1, or x itself (0, -0, NaN).
+static func sign(x: float) -> float:
+	if x > 0.0:
+		return 1.0
+	if x < 0.0:
+		return -1.0
+	return x
+
+## Math.max of two: NaN if either is NaN; +0 is above -0.
+static func max(a: float, b: float) -> float:
+	if is_nan(a) or is_nan(b):
+		return NAN
+	if a == b:
+		return b if signbit_of(a) else a
+	return a if a > b else b
+
+## Math.min of two: NaN if either is NaN; -0 is below +0.
+static func min(a: float, b: float) -> float:
+	if is_nan(a) or is_nan(b):
+		return NAN
+	if a == b:
+		return a if signbit_of(a) else b
+	return a if a < b else b
+
+## Whether x's sign bit is set (-0 and the negative numbers; a NaN's own bit).
+static func signbit_of(x: float) -> bool:
+	return JsNumber.raw(x) < 0
+
+## ToUint32 (`x >>> 0`): the integer part of x modulo 2^32, in [0, 2^32); NaN and the infinities give 0.
+static func u32(x: float) -> int:
+	if is_nan(x) or is_inf(x):
+		return 0
+	var m: float = fmod(trunc(x), TWO32)
+	if m < 0.0:
+		m += TWO32
+	return int(m)
+
+## ToInt32 (`x | 0`): the integer part of x modulo 2^32, in [-2^31, 2^31).
+static func i32(x: float) -> int:
+	var u: int = u32(x)
+	return u - 0x100000000 if u >= 0x80000000 else u
+
+## An int already in [0, 2^32) as an int32 (the two's complement reading).
+static func _signed(u: int) -> int:
+	return u - 0x100000000 if u >= 0x80000000 else u
+
+## Math.imul: the low 32 bits of the product of ToInt32(a) and ToInt32(b), as an int32.
+static func imul(a: float, b: float) -> int:
+	var x: int = u32(a)
+	var y: int = u32(b)
+	# Split so that no product leaves 64 bits: x < 2^32, each half of y < 2^16.
+	var lo: int = x * (y & 0xFFFF)
+	var hi: int = ((x * (y >> 16)) & 0xFFFF) << 16
+	return _signed((lo + hi) & M32)
+
+## a << b: ToInt32(a) shifted left by ToUint32(b) & 31, as an int32.
+static func shl(a: float, b: float) -> int:
+	return _signed((u32(a) << (u32(b) & 31)) & M32)
+
+## a >> b: ToInt32(a) shifted right by ToUint32(b) & 31, the sign kept.
+static func shr(a: float, b: float) -> int:
+	return i32(a) >> (u32(b) & 31)
+
+## a >>> b: ToUint32(a) shifted right by ToUint32(b) & 31, zeros in.
+static func ushr(a: float, b: float) -> int:
+	return u32(a) >> (u32(b) & 31)
+
+## JS's a % b on doubles: the remainder with the sign of the dividend (C's fmod; Godot's posmod differs).
+static func rem(a: float, b: float) -> float:
+	return fmod(a, b)
+
+## Math.hypot of two (V8's algorithm: the largest magnitude, Infinity before NaN, 0 when all are 0, then a
+## Kahan-compensated sum of the squares of each over it, in argument order; sqrt(sum) * max).
+static func hypot(a: float, b: float) -> float:
+	return hypot_n(PackedFloat64Array([a, b]))
+
+## Math.hypot of three.
+static func hypot3(a: float, b: float, c: float) -> float:
+	return hypot_n(PackedFloat64Array([a, b, c]))
+
+## Math.hypot of any number of values (V8's MathHypot, src/builtins/math.tq).
+static func hypot_n(values: PackedFloat64Array) -> float:
+	var n: int = values.size()
+	if n == 0:
+		return 0.0
+	var abs_values: PackedFloat64Array = PackedFloat64Array()
+	abs_values.resize(n)
+	var one_arg_is_nan: bool = false
+	var max_v: float = 0.0
+	for i: int in n:
+		var value: float = values[i]
+		if is_nan(value):
+			one_arg_is_nan = true
+		else:
+			var abs_value: float = absf(value)
+			abs_values[i] = abs_value
+			if abs_value > max_v:
+				max_v = abs_value
+	if max_v == INF:
+		return INF
+	elif one_arg_is_nan:
+		return NAN
+	elif max_v == 0.0:
+		return 0.0
+	# Kahan summation to avoid rounding errors; the numbers normalised to the largest to avoid overflow.
+	var sum: float = 0.0
+	var compensation: float = 0.0
+	for i: int in n:
+		var m: float = abs_values[i] / max_v
+		var summand: float = m * m - compensation
+		var preliminary: float = sum + summand
+		compensation = (preliminary - sum) - summand
+		sum = preliminary
+	return sqrt(sum) * max_v
+
+## Number.prototype.toFixed(n), n in 0..100: x's exact value rounded to n decimals, an exact tie going to the larger
+## magnitude (where printf, and Godot's String.num, round ties to even); "-" when x < 0 (so -0.4 gives "-0", -0 gives
+## "0"); "NaN"; |x| >= 1e21 gives JsNumber.to_str(x).
+## A tie at n decimals is found without big integers: |x| * 2^(n+1) (exact: a power of two) is then an odd integer,
+## and |x|'s exact decimal has n + 1 decimals, the last a 5.
+static func to_fixed(x: float, n: int) -> String:
+	if is_nan(x):
+		return "NaN"
+	if absf(x) >= 1e21:
+		return JsNumber.to_str(x)
+	var ax: float = absf(x)
+	var text: String
+	var y: float = ax * float(1 << (n + 1)) if n < 61 else INF
+	if n < 61 and y == floorf(y) and fmod(y, 2.0) == 1.0:
+		# |x|'s exact decimal, n + 1 decimals ending in 5: drop the 5 and raise the digit before it.
+		var exact: String = String.num(ax, n + 1)
+		text = _raise_last(exact.substr(0, exact.length() - (2 if n == 0 else 1)))
+	else:
+		text = _pad(String.num(ax, n), n)
+	return "-" + text if x < 0.0 else text
+
+## String.num's text with its decimals padded with zeros to n (it keeps one zero after the point at most).
+static func _pad(s: String, n: int) -> String:
+	if n == 0:
+		return s
+	var dot: int = s.find(".")
+	if dot < 0:
+		return s + "." + "0".repeat(n)
+	return s + "0".repeat(n - (s.length() - dot - 1))
+
+## The decimal text with its last digit raised by one (carried through nines; "9.9" gives "10.0").
+static func _raise_last(s: String) -> String:
+	var chars: PackedStringArray = s.split("")
+	var k: int = chars.size() - 1
+	while k >= 0:
+		if chars[k] == ".":
+			k -= 1
+			continue
+		if chars[k] == "9":
+			chars[k] = "0"
+			k -= 1
+			continue
+		chars[k] = str(int(chars[k]) + 1)
+		return "".join(chars)
+	return "1" + "".join(chars)
+
+# --- Wrapped: the platform's maths --------------------------------------------------------------------------------
+
+static func sin(x: float) -> float:
+	return sin(x)
+
+static func cos(x: float) -> float:
+	return cos(x)
+
+static func tan(x: float) -> float:
+	return tan(x)
+
+## Math.asin: NaN outside [-1, 1] (Godot's asin clamps its argument to [-1, 1] and gives +-PI/2 there).
+static func asin(x: float) -> float:
+	if absf(x) > 1.0:
+		return NAN
+	return asin(x)
+
+## Math.acos: NaN outside [-1, 1] (Godot's acos clamps, giving 0 or PI).
+static func acos(x: float) -> float:
+	if absf(x) > 1.0:
+		return NAN
+	return acos(x)
+
+static func atan(x: float) -> float:
+	return atan(x)
+
+static func atan2(y: float, x: float) -> float:
+	return atan2(y, x)
+
+static func exp(x: float) -> float:
+	return exp(x)
+
+static func log(x: float) -> float:
+	return log(x)
+
+static func sqrt(x: float) -> float:
+	return sqrt(x)
+
+static func tanh(x: float) -> float:
+	return tanh(x)
+
+## Math.pow and x ** y: JS's rules where C's pow differs (a NaN exponent gives NaN; 1 or -1 to an infinite power gives
+## NaN, where C gives 1), V8's exact cases (fdlibm: y = 1 gives x, y = -1 gives 1 / x, y = 2 gives x * x, y = 0.5 gives
+## sqrt(x) for x >= +0), then Godot's pow.
+static func pow(x: float, y: float) -> float:
+	if is_nan(y):
+		return NAN
+	if y == 0.0:
+		return 1.0
+	if is_inf(y) and absf(x) == 1.0:
+		return NAN
+	if y == 1.0:
+		return x
+	if y == -1.0:
+		return 1.0 / x
+	if y == 2.0:
+		return x * x
+	if y == 0.5 and not signbit_of(x) and not is_inf(x):
+		return sqrt(x)
+	return pow(x, y)

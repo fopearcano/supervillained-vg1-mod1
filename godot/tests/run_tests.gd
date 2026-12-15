@@ -68,7 +68,10 @@ func _init() -> void:
 			print(("FAIL " if failures.size() > before else "ok   ") + str(suite.get("current")))
 		failed.append_array(suite.get("failures"))
 	OS.remove_logger(counter)
-	for msg in failed:
+	# The first failures in full; a broken fixture table would otherwise print thousands of lines.
+	for msg: String in failed.slice(0, 60):
 		printerr("  " + msg)
+	if failed.size() > 60:
+		printerr("  ... and %d more" % (failed.size() - 60))
 	print("%d tests, %d failures" % [total, failed.size()])
 	quit(1 if failed.size() > 0 or total == 0 else 0)

@@ -5,6 +5,138 @@
    "name": "config",
    "source": "tests/fixtures/config.json",
    "commit": "a5734632d082f5449306208d5325f3c8627f798b"
+  },
+  "jsmath/acos": {
+   "area": "jsmath",
+   "name": "acos",
+   "source": "JavaScript Math (V8, the harness Chromium)",
+   "commit": "000b046a7925146d9e60dbeed05df75530269ef3"
+  },
+  "jsmath/asin": {
+   "area": "jsmath",
+   "name": "asin",
+   "source": "JavaScript Math (V8, the harness Chromium)",
+   "commit": "000b046a7925146d9e60dbeed05df75530269ef3"
+  },
+  "jsmath/atan": {
+   "area": "jsmath",
+   "name": "atan",
+   "source": "JavaScript Math (V8, the harness Chromium)",
+   "commit": "000b046a7925146d9e60dbeed05df75530269ef3"
+  },
+  "jsmath/atan2": {
+   "area": "jsmath",
+   "name": "atan2",
+   "source": "JavaScript Math (V8, the harness Chromium)",
+   "commit": "000b046a7925146d9e60dbeed05df75530269ef3"
+  },
+  "jsmath/consts": {
+   "area": "jsmath",
+   "name": "consts",
+   "source": "JavaScript Math (V8, the harness Chromium)",
+   "commit": "000b046a7925146d9e60dbeed05df75530269ef3"
+  },
+  "jsmath/cos": {
+   "area": "jsmath",
+   "name": "cos",
+   "source": "JavaScript Math (V8, the harness Chromium)",
+   "commit": "000b046a7925146d9e60dbeed05df75530269ef3"
+  },
+  "jsmath/exp": {
+   "area": "jsmath",
+   "name": "exp",
+   "source": "JavaScript Math (V8, the harness Chromium)",
+   "commit": "000b046a7925146d9e60dbeed05df75530269ef3"
+  },
+  "jsmath/hypot": {
+   "area": "jsmath",
+   "name": "hypot",
+   "source": "Math.hypot",
+   "commit": "000b046a7925146d9e60dbeed05df75530269ef3"
+  },
+  "jsmath/int32": {
+   "area": "jsmath",
+   "name": "int32",
+   "source": "Math.imul, | 0, >>> 0, <<, >>, >>>",
+   "commit": "000b046a7925146d9e60dbeed05df75530269ef3"
+  },
+  "jsmath/log": {
+   "area": "jsmath",
+   "name": "log",
+   "source": "JavaScript Math (V8, the harness Chromium)",
+   "commit": "000b046a7925146d9e60dbeed05df75530269ef3"
+  },
+  "jsmath/max_min": {
+   "area": "jsmath",
+   "name": "max_min",
+   "source": "Math.max, Math.min",
+   "commit": "000b046a7925146d9e60dbeed05df75530269ef3"
+  },
+  "jsmath/pow": {
+   "area": "jsmath",
+   "name": "pow",
+   "source": "JavaScript Math (V8, the harness Chromium)",
+   "commit": "000b046a7925146d9e60dbeed05df75530269ef3"
+  },
+  "jsmath/rem": {
+   "area": "jsmath",
+   "name": "rem",
+   "source": "the % operator",
+   "commit": "000b046a7925146d9e60dbeed05df75530269ef3"
+  },
+  "jsmath/round": {
+   "area": "jsmath",
+   "name": "round",
+   "source": "Math.round, trunc, sign, floor, ceil, abs",
+   "commit": "000b046a7925146d9e60dbeed05df75530269ef3"
+  },
+  "jsmath/sin": {
+   "area": "jsmath",
+   "name": "sin",
+   "source": "JavaScript Math (V8, the harness Chromium)",
+   "commit": "000b046a7925146d9e60dbeed05df75530269ef3"
+  },
+  "jsmath/sqrt": {
+   "area": "jsmath",
+   "name": "sqrt",
+   "source": "JavaScript Math (V8, the harness Chromium)",
+   "commit": "000b046a7925146d9e60dbeed05df75530269ef3"
+  },
+  "jsmath/tan": {
+   "area": "jsmath",
+   "name": "tan",
+   "source": "JavaScript Math (V8, the harness Chromium)",
+   "commit": "000b046a7925146d9e60dbeed05df75530269ef3"
+  },
+  "jsmath/tanh": {
+   "area": "jsmath",
+   "name": "tanh",
+   "source": "JavaScript Math (V8, the harness Chromium)",
+   "commit": "000b046a7925146d9e60dbeed05df75530269ef3"
+  },
+  "jsmath/to_fixed": {
+   "area": "jsmath",
+   "name": "to_fixed",
+   "source": "Number.prototype.toFixed",
+   "commit": "000b046a7925146d9e60dbeed05df75530269ef3"
+  },
+  "jsnumber/bits": {
+   "area": "jsnumber",
+   "name": "bits",
+   "source": "IEEE-754 bit patterns",
+   "commit": "000b046a7925146d9e60dbeed05df75530269ef3"
+  },
+  "jsnumber/parse": {
+   "area": "jsnumber",
+   "name": "parse",
+   "source": "Number(text)",
+   "commit": "000b046a7925146d9e60dbeed05df75530269ef3"
+  },
+  "jsnumber/to_str": {
+   "area": "jsnumber",
+   "name": "to_str",
+   "source": "String(x), x.toPrecision(17)",
+   "commit": "000b046a7925146d9e60dbeed05df75530269ef3"
   }
  }
 }
