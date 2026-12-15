@@ -97,7 +97,9 @@ export class World {
     this.map = new GameMap(level);
     const terrain = environmentTerrain(palette).length > 0;
     const environment = hasEnvironmentArt(palette.environment) ? palette.environment : undefined;
-    this.mapRenderer = new MapRenderer(this.map, opts.floorDesign, opts.apron ?? Ground.Forest, environment, terrain);
+    // The tiles under a building: the floor design may floor them (the ground an open drawing shows).
+    const underBuilding = new Set((opts.buildings ?? []).flatMap((p) => (p.kind in BUILDINGS ? footprintTiles(p) : []).map((t) => this.map.index(t.i, t.j))));
+    this.mapRenderer = new MapRenderer(this.map, opts.floorDesign, opts.apron ?? Ground.Forest, environment, terrain, underBuilding);
     this.forest = opts.forest !== false;
     // The zone's backdrop, behind everything: it shows only where neither the map nor its apron
     // draws ground (the holes of the shattered dream).
@@ -376,8 +378,17 @@ export class World {
       if (v.zIndex !== k) v.zIndex = k;
     }
     if (this.curve.on) {
-      // Upright and crisp: each one moved down by the dome's drop at its feet (its anchor, below z).
-      for (const e of visible) e.position.y += Math.round(this.curve.dropAt(e.position.x, e.position.y + e.z));
+      // Upright and crisp: each one moved down by the dome's drop at its feet (its anchor, below z);
+      // a building's columns all by the drop at its footprint's middle, so it moves down whole (a
+      // drop per column would cut its drawing into steps).
+      const drops = new Map<BuildingGroup, number>();
+      for (const e of visible) {
+        if (e instanceof BuildingColumn) {
+          let drop = drops.get(e.group);
+          if (drop === undefined) drops.set(e.group, (drop = Math.round(this.curve.dropAt(e.group.centre.x, e.group.centre.y))));
+          e.position.y += drop;
+        } else e.position.y += Math.round(this.curve.dropAt(e.position.x, e.position.y + e.z));
+      }
       this.curve.bend(this.groundLayer, view, reach, this.root.toGlobal({ x: view.x + view.w / 2, y: view.y + view.h / 2 }));
     } else this.curve.bend(this.groundLayer, view, 0, view);
     this.standUp();

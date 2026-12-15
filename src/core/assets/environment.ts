@@ -217,13 +217,20 @@ export function floorDesignForMap(chapter: number, mapKey: string, palette: Pale
   return design;
 }
 
-/** Preserve wet, tall, blocked and void ground cues even if authoring data is wrong. */
-export function floorFrameForGround(design: FloorDesign | undefined, index: number, ground: Ground): string | undefined {
+/**
+ * Preserve wet, tall, blocked and void ground cues even if authoring data is wrong. The one wall a
+ * design may floor is a building's footprint (`underBuilding`: StoryMap.buildings): the ground under
+ * it, which shows where its drawing leaves the footprint open (posts, an awning, a round tent, a
+ * pole); a bare wall keeps its masonry.
+ */
+export function floorFrameForGround(design: FloorDesign | undefined, index: number, ground: Ground, underBuilding = false): string | undefined {
   if (!design || !Number.isInteger(index) || index < 0 || index >= design.width * design.height) return undefined;
   switch (ground) {
     case Ground.Grass: case Ground.Path: case Ground.Floor: case Ground.Stone:
     case Ground.Sand: case Ground.Snow: case Ground.Dock: case Ground.Carpet:
       return design.tiles[String(index)];
+    case Ground.Wall:
+      return underBuilding ? design.tiles[String(index)] : undefined;
     default:
       return undefined;
   }

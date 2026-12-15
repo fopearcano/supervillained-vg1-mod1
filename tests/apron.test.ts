@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { gridToScreen } from '../src/core/math/projection';
 import { hash2 } from '../src/core/util/rng';
-import { apronDecor, apronGround, tilesInRect } from '../src/systems/world/apron';
+import { APRON_GALLEY_GAP, apronDecor, apronGround, tilesInRect } from '../src/systems/world/apron';
 import { parseAsciiMap } from '../src/systems/world/level';
 import { GameMap } from '../src/systems/world/map';
 import { Ground } from '../src/systems/world/tiles';
@@ -110,6 +110,17 @@ describe('apron', () => {
       }
     expect(canal).toBeGreaterThan(0);
     expect(sea).toBeGreaterThan(0);
+  });
+
+  it('draws no galley within APRON_GALLEY_GAP tiles of another', () => {
+    const walkable = () => false;
+    const galleys: { i: number; j: number }[] = [];
+    for (let j = 0; j < 160; j++)
+      for (let i = 0; i < 160; i++) if (apronDecor(Ground.Deep, i, j, walkable, hash2, true, () => Ground.Deep)) galleys.push({ i, j });
+    expect(galleys.length).toBeGreaterThan(20);
+    for (const p of galleys)
+      for (const q of galleys)
+        if (p !== q) expect(Math.max(Math.abs(p.i - q.i), Math.abs(p.j - q.j)), `(${p.i}, ${p.j}) (${q.i}, ${q.j})`).toBeGreaterThan(APRON_GALLEY_GAP);
   });
 
   it('finds every tile a screen rectangle shows', () => {

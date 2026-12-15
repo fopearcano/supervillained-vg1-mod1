@@ -42,6 +42,9 @@ export const APRON_NEAR = 2;
 /** How far round a galley the apron must be deep water (tiles): open sea, not a canal run out of the map. */
 export const APRON_OPEN_SEA = 3;
 
+/** How far round a galley no other is drawn (tiles, either axis): closer, two hulls are drawn into each other. */
+export const APRON_GALLEY_GAP = 3;
+
 /**
  * The decoration on an apron tile, by the rules the map's own border follows (`World.spawnForest`,
  * `World.spawnWallBlocks`): forest trees, dense near the walkable ground and sparse beyond; wall
@@ -73,14 +76,24 @@ export function apronDecor(
     }
     case Ground.Wall:
       return nearWithin(APRON_NEAR) ? { key: 'wallBlock', variant: Math.floor(hash(i, j, 5) * 2) } : null;
-    case Ground.Deep:
+    case Ground.Deep: {
       // Clear of the map's edge by a galley's length, and few: a sail on the horizon.
-      if (hash(i, j, 23) >= 0.008 || nearWithin(4)) return null;
+      const h = hash(i, j, 23);
+      if (h >= 0.008 || nearWithin(4)) return null;
+      // One in a stretch of sea: of the tiles drawn within the gap, the one with the least hash.
+      const g = APRON_GALLEY_GAP;
+      for (let b = -g; b <= g; b++)
+        for (let a = -g; a <= g; a++) {
+          if (a === 0 && b === 0) continue;
+          const o = hash(i + a, j + b, 23);
+          if (o < h || (o === h && (b < 0 || (b === 0 && a < 0)))) return null;
+        }
       if (groundAt) {
         const r = APRON_OPEN_SEA;
         for (let b = -r; b <= r; b++) for (let a = -r; a <= r; a++) if (groundAt(i + a, j + b) !== Ground.Deep) return null;
       }
       return { key: 'galley', variant: hash(i, j, 24) < 0.5 ? 0 : 1 };
+    }
     default:
       return null;
   }

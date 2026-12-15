@@ -468,7 +468,28 @@ def check(st: Stage) -> dict:
         says.append({'scene': sy.scene, 'speaker': sy.speaker, 'at': a, 'player': p, 'dh': round(dh, 2), 'dsx_px': round(dh * 16),
                      'dsy_px': round(dsy), 'ok': abs(dh) <= 5 and abs(dsy) <= 192, 'text': sy.text})
     rep['says'] = says
+    rep['ships_touching'] = ships_touching(st)
     return rep
+
+
+# Ships drawn into each other: a drawn hull is wider than its footprint's beam, and a galley at anchor
+# ('G', a 72 px drawing on one tile) about two tiles wide. So two ships' footprints keep a tile of
+# water between them, and a 'G' two tiles from any ship (tests/venicePlan.test.ts, the same rule).
+SHIP_GAP = 2       # least Chebyshev distance (tiles) between two water buildings' footprints
+GALLEY_GAP = 3     # ... between a 'G' prop's tile and a water building's footprint or another 'G'
+
+
+def ships_touching(st: Stage) -> list:
+    ships = [(f'{p.kind}@{p.i},{p.j}', [(i, j) for j in range(p.j, p.j + CAT[p.kind].b) for i in range(p.i, p.i + CAT[p.kind].a)], SHIP_GAP)
+             for p in st.buildings if CAT[p.kind].water]
+    ships += [(f'G@{i},{j}', [(i, j)], GALLEY_GAP) for j in range(st.H) for i in range(st.W) if st.grid[j][i] == 'G']
+    out = []
+    for n, (a, ta, ga) in enumerate(ships):
+        for b, tb, gb in ships[n + 1:]:
+            d = min(max(abs(x - u), abs(y - v)) for x, y in ta for u, v in tb)
+            if d < max(ga, gb):
+                out.append((a, b, d))
+    return out
 
 
 def route_fades(st: Stage, pts, fades=None, step=0.5):
@@ -703,8 +724,9 @@ def floor_frame(material, phase, edges, frames):
 
 def floor_design(st: Stage, material_at, frames, env='ch03_venice'):
     """A design for st: material_at(i, j, ch, ground) -> material or None on every tile whose ground
-    shows floor art (ART_GROUNDS, props and markers included). Frames by the carry rule, so the
-    floorCarry test's 'carried over to its own map, it is as delivered' holds."""
+    shows floor art (ART_GROUNDS, props and markers included), and on every building's footprint
+    (the floor round it). Frames by the carry rule, so the floorCarry test's 'carried over to its
+    own map, it is as delivered' holds."""
     mat = {}
     for j in range(st.H):
         for i in range(st.W):
@@ -714,6 +736,27 @@ def floor_design(st: Stage, material_at, frames, env='ch03_venice'):
                 m = material_at(i, j, ch, g)
                 if m:
                     mat[(i, j)] = m
+    # The ground under a building ('%' footprints): the floor around it, so where a drawing leaves
+    # its footprint open (posts, awnings, round tents, a pole, a hull on its stocks) the street, the
+    # sand or the church floor shows, not masonry (core/assets/environment.ts floorFrameForGround,
+    # Ground.Wall). Its material: the one most used on the ground round its footprint (8 sides; ties
+    # by name), else the stage's material for its base ground at its back corner.
+    for p in st.buildings:
+        k = CAT[p.kind]
+        if k.water:
+            continue
+        foot = {(i, j) for j in range(p.j, p.j + k.b) for i in range(p.i, p.i + k.a)}
+        count = {}
+        for (i, j) in foot:
+            for dj in (-1, 0, 1):
+                for di in (-1, 0, 1):
+                    t = (i + di, j + dj)
+                    if t not in foot and t not in st._under and t in mat:
+                        count[mat[t]] = count.get(mat[t], 0) + 1
+        m = min(count, key=lambda x: (-count[x], x)) if count else material_at(p.i, p.j, st.base, st.ground_of(st.base))
+        if m:
+            for t in foot:
+                mat[t] = m
     tiles, approx, missing = {}, 0, []
     for j in range(st.H):
         for i in range(st.W):

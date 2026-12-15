@@ -191,8 +191,8 @@ def venice() -> Stage:
     for name, j0 in PIERS.items():
         st.rect(24, 28, j0, j0 + 3, '^')
     st.bld('vTransportI', 24, 45)                            # beside M1
-    st.bld('vGalleyI', 24, 54)                               # beside M2, two rafted
-    st.bld('vGalleyI', 24, 55)
+    st.bld('vGalleyI', 24, 52)                               # beside M2, two moored side by side, water
+    st.bld('vGalleyI', 24, 55)                               # between them (a drawn hull is wider than its tile)
     st.bld('vRoundShipI', 24, 62)                            # beside M3
     st.bld('vRoundShipI', 31, 50)                            # at anchor
     st.bld('vTransportI', 31, 38)
@@ -270,7 +270,7 @@ def stmarks() -> Stage:
         st.bld('smPier', i0, j0)                       # the north piers of the crossing, whole
     for (i0, j0) in ((15, 13), (15, 19)):
         st.bld('smPierCut', i0, j0)                    # the south ones cut like the south wall
-    st.bld('smAmbo', 15, 8)
+    st.bld('smAmbo', 18, 8)                            # against the south wall, past the screen's end (not in front of it)
     # The tableau of 3.3 (tests/venicePlan.test.ts): a man is three times a dog's height and fades
     # for the player only, so no man stands in front of the marshal ('7') or the Doge ('0', 3.4)
     # covering him; and no man stands in front of another, covering him (World.hidesSpot, the
@@ -284,7 +284,7 @@ def stmarks() -> Stage:
     st.mark('2', 10, 9)                                # THE FRONT: he kneels (3.3), stands (3.4)
     st.mark('7', 12, 10)                               # the marshal at the head of the envoys, off S's way to '2'
     st.mark('4', 17, 11)                               # the cantor (the noise) below the ambo (3.3)
-    st.mark('0', 13, 10)                               # the Doge at the ambo's foot (3.4)
+    st.mark('0', 15, 10)                               # the Doge at the ambo's foot (3.4)
     crowd = [(10.5, 14.5), (3.5, 7.5), (6.0, 4.0), (18.5, 18.0), (18.0, 22.0)]
     for k, (x, y) in enumerate(crowd):
         st.place(f'CROWD{k}', x, y)                    # the Venetians (3.3, and 3.4's people)
@@ -381,7 +381,9 @@ def lido():
                 if (i * 5 + j * 3) % 7 == 0:
                     continue
                 st.set(i, j, 'N'); tents.append((i, j))
-        st.bld('vBannerBlue' if i0 == 40 else 'vBannerGreen', i0 + 4, 26)
+        # each battalion's banner at the lane's foot, not on the screen column of a tent behind it
+        # (a pole that meets a tent's door reads as a parasol)
+        st.bld('vBannerBlue' if i0 == 40 else 'vBannerGreen', i0 + (4 if i0 == 40 else 6), 26)
     st.region("PILGRIMS' TENTS", 27, 37, 30, 34)
     pitches.append((27, 37, 30, 34))
     for i in (28, 32, 36):
@@ -402,7 +404,7 @@ def lido():
     st.bld('vTransportJ', 49, 38)                  # clear of the gangplank stub's view
     st.bld('vRoundShipJ', 63, 37)
     st.bld('vGalleyJ', 36, 37)
-    for (gi, gj) in ((20, 41), (52, 42), (66, 42), (8, 39)):
+    for (gi, gj) in ((20, 41), (55, 42), (70, 41), (8, 39)):  # ships at anchor, clear of the moored ones
         st.set(gi, gj, 'G')
     for (i, j) in ((40, 33), (41, 33)):
         st.set(i, j, 'X')
@@ -623,6 +625,8 @@ if __name__ == '__main__':
         for sy in rep['says']:
             if not sy['ok']:
                 print('   SAY OFF-SCREEN', sy)
+        for a, b, d in rep['ships_touching']:
+            print('   SHIPS DRAWN INTO EACH OTHER', a, b, 'at', d, 'tiles')
     print('floors', {k: (v['tiles'], v['approximated'], v['materials'], len(v['missing'])) for k, v in floors.items() if isinstance(v, dict)})
     print('pitch frames', len(floors['pitch_frames']), 'tiles', floors['pitch_tiles'], 'drawn as', pitch_as)
     print('guard', {k: (len(v) if isinstance(v, list) else v) for k, v in cone.items()})

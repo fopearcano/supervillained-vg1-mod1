@@ -77,6 +77,8 @@ export class MapRenderer {
     private readonly environment?: string,
     /** The zone's terrain atlas is loaded: shore, quay, masonry and woodland edges, local details. */
     private readonly terrain = false,
+    /** The map's tiles (indexes) under a building bigger than a tile: the design may floor them. */
+    private readonly underBuilding: ReadonlySet<number> = new Set(),
   ) {
     this.root.addChild(this.apronLayer);
     const n = map.width * map.height;
@@ -138,6 +140,24 @@ export class MapRenderer {
   readonly groundAround = (i: number, j: number): Ground =>
     this.map.inBounds(i, j) ? this.map.groundAt(i, j) : apronGround(this.map, i, j, this.apronFill);
 
+  /** The floor design's frame on the map's tile (i, j) of ground `g` (a building's footprint included). */
+  private designed(i: number, j: number, g: Ground): string | undefined {
+    if (!this.map.inBounds(i, j)) return undefined;
+    const k = this.map.index(i, j);
+    return floorFrameForGround(this.floorDesign, k, g, this.underBuilding.has(k));
+  }
+
+  /**
+   * The ground the terrain's edges read: a building's footprint the design floors (with a frame the
+   * atlas has) reads as paving, so no masonry rims the floor showing under an open building.
+   */
+  private readonly edgeGround = (i: number, j: number): Ground => {
+    const g = this.groundAround(i, j);
+    if (g !== Ground.Wall) return g;
+    const f = this.designed(i, j, g);
+    return f && textures.has(f) ? Ground.Stone : g;
+  };
+
   /**
    * The zone's terrain details over a tile (core/assets/terrainArt.ts): its shore, quay, masonry
    * and woodland edges and a local detail, read from the ground drawn around it, the apron's
@@ -145,9 +165,9 @@ export class MapRenderer {
    */
   private addTerrain(container: Container, sprite: Sprite, i: number, j: number): void {
     if (!this.terrain) return;
-    const names = terrainEdgeFrames(this.map, i, j, this.groundAround);
+    const names = terrainEdgeFrames(this.map, i, j, this.edgeGround);
     // The floor design's frame drawn here (as tileSprite draws it): a detail only on its own kind of floor.
-    const designed = this.map.inBounds(i, j) ? floorFrameForGround(this.floorDesign, this.map.index(i, j), this.map.groundAt(i, j)) : undefined;
+    const designed = this.designed(i, j, this.map.inBounds(i, j) ? this.map.groundAt(i, j) : Ground.Void);
     const surface = terrainSurfaceFrame(this.map, i, j, this.environment, this.groundAround, designed && textures.has(designed) ? designed : undefined);
     if (surface) names.push(surface);
     for (const name of names) {
@@ -214,8 +234,7 @@ export class MapRenderer {
         return null;
     }
     // The floor design's frame (the map's own tiles), else the zone's material for the ground.
-    const authored = (inMap ? floorFrameForGround(this.floorDesign, this.map.index(i, j), g) : undefined)
-      ?? materialFloorFrame(this.map, i, j, this.environment, this.groundAround);
+    const authored = (inMap ? this.designed(i, j, g) : undefined) ?? materialFloorFrame(this.map, i, j, this.environment, this.groundAround);
     if (authored && textures.has(authored)) name = authored;
     const s = new Sprite(textures.get(name));
     const p = gridToScreen(i, j);

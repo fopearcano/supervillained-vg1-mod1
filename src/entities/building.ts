@@ -1,5 +1,6 @@
 import { Sprite } from 'pixi.js';
 import { subTexture, textures } from '../core/assets';
+import { gridToScreen } from '../core/math/projection';
 import { BUILDINGS, buildingPieces, buildingTexture, type BuildingKind, type BuildingPlacement } from '../systems/world/buildings';
 import { Entity } from './entity';
 
@@ -11,8 +12,16 @@ export class BuildingGroup {
   /** Any of its pieces hides the player this frame (World.render). */
   hides = false;
   readonly pieces: BuildingColumn[] = [];
+  /**
+   * The middle of its footprint on the ground (world px): where the curved world reads the one drop
+   * all its columns take, so it moves down whole, never in steps (World.render).
+   */
+  readonly centre: { x: number; y: number };
 
-  constructor(readonly placement: BuildingPlacement) {}
+  constructor(readonly placement: BuildingPlacement) {
+    const d = BUILDINGS[placement.kind];
+    this.centre = gridToScreen(placement.i + d.a / 2, placement.j + d.b / 2);
+  }
 
   get kind(): BuildingKind {
     return this.placement.kind;

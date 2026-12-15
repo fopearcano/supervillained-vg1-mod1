@@ -229,6 +229,11 @@ describe('Color Ink environment loader', () => {
     for (const ground of [Ground.Void, Ground.Water, Ground.Deep, Ground.TallGrass, Ground.Forest, Ground.Wall]) {
       expect(m.floorFrameForGround(design, 0, ground)).toBeUndefined();
     }
+    // The ground under a building: the one wall a design floors (where an open drawing shows it).
+    expect(m.floorFrameForGround(design, 0, Ground.Wall, true)).toBe('floorArt_court_0');
+    for (const ground of [Ground.Void, Ground.Water, Ground.Deep, Ground.TallGrass, Ground.Forest]) {
+      expect(m.floorFrameForGround(design, 0, ground, true)).toBeUndefined();
+    }
     expect(m.floorFrameForGround(design, 4, Ground.Floor)).toBeUndefined();
     expect(m.floorFrameForGround(design, -1, Ground.Floor)).toBeUndefined();
     expect(m.floorFrameForGround(design, 1, Ground.Floor)).toBeUndefined();

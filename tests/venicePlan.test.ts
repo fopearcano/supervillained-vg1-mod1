@@ -148,6 +148,26 @@ describe("level 3's stages: their buildings (systems/world/buildings.ts)", () =>
     }
   });
 
+  it("draws no ship into another: a tile of water between two ships' footprints, two between a galley at anchor ('G') and any ship", () => {
+    // A drawn hull is wider than its footprint's beam, and a 'G' (a 72 px galley on one tile) about
+    // two tiles wide (scripts/venice/vplan.py ships_touching, the same rule).
+    for (const k of STAGES) {
+      const { map, buildings } = built[k];
+      const ships = buildings
+        .filter((b) => BUILDINGS[b.kind].water)
+        .map((b) => ({ name: `${b.kind}@${b.i},${b.j}`, tiles: footprintTiles(b), gap: 2 }));
+      for (const p of map.props) if (p.kind === 'galley') ships.push({ name: `G@${p.i},${p.j}`, tiles: [{ i: p.i, j: p.j }], gap: 3 });
+      const touching: string[] = [];
+      ships.forEach((a, n) =>
+        ships.slice(n + 1).forEach((b) => {
+          const d = Math.min(...a.tiles.flatMap((t) => b.tiles.map((u) => Math.max(Math.abs(t.i - u.i), Math.abs(t.j - u.j)))));
+          if (d < Math.max(a.gap, b.gap)) touching.push(`${a.name} ${b.name} (${d})`);
+        }),
+      );
+      expect(touching, k).toEqual([]);
+    }
+  });
+
   it('keeps every kind of the zone small enough to draw and tall enough to read (a + b <= 12, height >= 12)', () => {
     const kinds = Object.entries(BUILDINGS).filter(([, d]) => d.zone === VENICE_ZONE);
     expect(kinds.length).toBeGreaterThan(40);
@@ -166,6 +186,13 @@ describe("level 3's stages: their buildings (systems/world/buildings.ts)", () =>
         expect([d!.width, d!.height]).toEqual([built[k].map.width, built[k].map.height]);
         const frames = manifest.zones[VENICE_ZONE]!.frames;
         for (const f of new Set(Object.values(d!.tiles))) expect(frames[f], `${bank} 3:${k} ${f}`).toBeDefined();
+        // The ground under every building is floored (it shows where a drawing leaves its footprint
+        // open: core/assets/environment.ts floorFrameForGround), the floor round it.
+        const W = built[k].map.width;
+        const bare = built[k].buildings
+          .filter((b) => !BUILDINGS[b.kind].water)
+          .flatMap((b) => footprintTiles(b).filter((t) => !d!.tiles[String(t.j * W + t.i)]).map((t) => `${b.kind} (${t.i}, ${t.j})`));
+        expect(bare, `${bank} 3:${k}`).toEqual([]);
         return d;
       });
       expect(designs[0]).toEqual(designs[1]);
@@ -269,46 +296,38 @@ function labelsSeen(
 }
 
 describe("level 3's stages: their buildings' labels (core/assets/placeholders/buildingArt.ts)", () => {
+  // A label shows only on a block: a kind with no delivered drawing (`delivered`, the vibrant bank's
+  // buildings supplement; both banks hold the same drawings). The first delivery (2026-12-15) drew
+  // every kind level 3 places, so none of its blocks shows today (docs/BACKLOG.md, 6.11): these
+  // checks hold for a kind a later plan places before its drawing comes, each block measured among
+  // all the stage's blocks (a drawing in front taken as its block's box).
   const all = STAGES.flatMap((k) => labelsSeen(built[k].buildings, readable(k)).map((l) => ({ ...l, stage: k })));
-  const named = all.filter((l) => l.ink > 0 && !/^vh\d/.test(l.p.kind));
-  const houses = all.filter((l) => l.ink > 0 && /^vh\d/.test(l.p.kind));
+  const blocks = all.filter((l) => !(l.p.kind in delivered));
+  const named = blocks.filter((l) => l.ink > 0 && !/^vh\d/.test(l.p.kind));
+  const houses = blocks.filter((l) => l.ink > 0 && /^vh\d/.test(l.p.kind));
   const at = (l: (typeof all)[number]) => `${l.stage} ${l.p.kind} at (${l.p.i}, ${l.p.j}) [${l.text.join('/')}]: ${l.seen} of ${l.ink} px`;
 
+  it('labels a block only where no drawing is delivered (both banks the same drawings)', () => {
+    expect(all.filter((l) => l.ink > 0).length).toBeGreaterThan(80);
+    const other = banks[0]!.manifest.zones[VENICE_ZONE]!.buildings?.frames ?? {};
+    expect(Object.keys(other).sort()).toEqual(Object.keys(delivered).sort());
+  });
+
   it('shows every name whole where it can be read, or hides it whole behind a block in front or the HUD (never a part of it)', () => {
-    expect(named.length).toBeGreaterThan(50);
     for (const l of named) expect(l.seen === l.ink || l.seen === 0, at(l)).toBe(true);
   });
 
-  it('shows every named kind whole at one place at least, but the canons\' house', () => {
+  it("shows every named kind whole at one place at least, but the canons' house", () => {
     // sanMarcoCanonica stands between the Basilica (+j) and the Doge's palace (+i), both taller: no
-    // wall of it shows, and only a strip of its roof (docs/BACKLOG.md, 6.11).
+    // wall of it shows, and only a strip of its roof.
     const hidden = new Set(['sanMarcoCanonica']);
     const kinds = new Set(named.map((l) => l.p.kind));
     for (const kind of kinds) expect(named.some((l) => l.p.kind === kind && l.seen === l.ink), kind).toBe(!hidden.has(kind));
-    // The two the final review found hidden by their bell towers read whole now.
-    for (const kind of ['sanMarco', 'sanNicolo']) expect(named.filter((l) => l.p.kind === kind).map((l) => l.seen / l.ink), kind).toEqual([1]);
-    // At the top of venice and stMarks, brought down below the HUD's band by the camera's reach past
-    // the stage's top: ARSENALE GATE (on its walls, as most blocks), the shed's SHED (on its roof:
-    // its walls are behind the houses before it) and APSE (under its eaves).
-    for (const kind of ['arsenaleGate', 'arsenaleShed', 'smApse']) expect(named.filter((l) => l.p.kind === kind).map((l) => l.seen / l.ink), kind).toEqual([1]);
-    // Hidden whole, none in part: the canonica, one of the two galleys moored side by side at the
-    // Molo (behind the other), and the three walls at stMarks's back corner, whose labels stand above
-    // anything the camera brings below the band (docs/BACKLOG.md, 6.11).
-    const notWhole = named.filter((l) => l.seen < l.ink).map((l) => `${l.stage} ${l.p.kind} (${l.p.i}, ${l.p.j})`);
-    expect(notWhole.sort()).toEqual(
-      ['stMarks smWallE (0, 0)', 'stMarks smWallE (4, 0)', 'stMarks smWallN (0, 2)', 'venice sanMarcoCanonica (7, 44)', 'venice vGalleyI (24, 54)'].sort(),
-    );
   });
 
   it('shows HOUSE whole on most houses where it can be read (on their roofs: a taller house or a landmark in front hides a corner of a few)', () => {
-    // 9 of venice's 36 houses stand where no view shows their roofs whole below the HUD: 3 at the
-    // map's back corner (the Arsenale's quarter), their roofs above what the camera brings below the
-    // band, and 6 past the stage's left edge, where the camera stops (docs/BACKLOG.md, 6.11). Of the
-    // other 27, 22 show HOUSE whole.
     const inView = houses.filter((l) => l.shown === l.ink);
     const whole = inView.filter((l) => l.seen === l.ink).length;
-    expect(houses.length).toBeGreaterThan(30);
-    expect(inView.length).toBeGreaterThanOrEqual(27);
     expect(whole, inView.filter((l) => l.seen < l.ink).map(at).join('\n')).toBeGreaterThanOrEqual(Math.ceil(inView.length * 0.8));
   });
 });

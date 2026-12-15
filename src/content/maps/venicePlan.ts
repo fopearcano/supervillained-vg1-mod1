@@ -28,7 +28,7 @@ export const VENICE_BUILDINGS: readonly BuildingPlacement[] = [
   { kind: 'ospizioOrseolo', i: 14, j: 56 },
   { kind: 'ospizioOrseolo', i: 14, j: 61 },
   { kind: 'vTransportI', i: 24, j: 45 },
-  { kind: 'vGalleyI', i: 24, j: 54 },
+  { kind: 'vGalleyI', i: 24, j: 52 },
   { kind: 'vGalleyI', i: 24, j: 55 },
   { kind: 'vRoundShipI', i: 24, j: 62 },
   { kind: 'vRoundShipI', i: 31, j: 50 },
@@ -198,7 +198,7 @@ export const ST_MARKS_BUILDINGS: readonly BuildingPlacement[] = [
   { kind: 'smPier', i: 6, j: 19 },
   { kind: 'smPierCut', i: 15, j: 13 },
   { kind: 'smPierCut', i: 15, j: 19 },
-  { kind: 'smAmbo', i: 15, j: 8 },
+  { kind: 'smAmbo', i: 18, j: 8 },
 ];
 
 export const LIDO_BUILDINGS: readonly BuildingPlacement[] = [
@@ -213,7 +213,7 @@ export const LIDO_BUILDINGS: readonly BuildingPlacement[] = [
   { kind: 'vPavilionA', i: 30, j: 25 },
   { kind: 'vBannerRed', i: 31, j: 13 },
   { kind: 'vBannerBlue', i: 44, j: 26 },
-  { kind: 'vBannerGreen', i: 57, j: 26 },
+  { kind: 'vBannerGreen', i: 59, j: 26 },
   { kind: 'vLandingShed', i: 47, j: 32 },
   { kind: 'vMarketBooth', i: 53, j: 32 },
   { kind: 'vDogeGalleyJ', i: 41, j: 35 },
