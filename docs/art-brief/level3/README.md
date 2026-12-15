@@ -143,10 +143,20 @@ share near the brief's ramps and inks, any black):
   (an awning or a ciborium, open below, by its posts' feet; a step or an outside stair standing out
   of a wall is passed over); a hull across the frame, set down on the lower edges; a pole by its
   height, its foot on the footprint's centre; a round tent by its wall. A zone frame goes into the
-  box its current drawing fills; a floor, terrain cell or the backdrop in the middle of its frame;
-  anything else with its base on its anchor's row. A canvas exactly 4 (or k) times the frame is
-  taken as drawn (reduced by area) when the drawing fills its frame there; a 1024 square for a
-  128 x 128 frame, the drawing small in it, is fitted like any other size;
+  box its current drawing fills; a floor or terrain cell in the middle of its frame; the backdrop
+  covers its frame, its middle kept (a 1536 x 1024 canvas loses its sides: the engine tiles the
+  backdrop, so a transparent band would show as a stripe); anything else with its base on its
+  anchor's row. A canvas exactly 4 (or k) times the frame is taken as drawn (reduced by area) only
+  when the drawing fills its frame there: its foot within 2 px of the frame's foot at 1:k and its
+  footprint's diamond (its posts' feet when it is open below, else its width) within 2 % of the
+  frame's width; a side corner cut by the canvas's edge (a drawing shifted on its canvas) is put
+  by the other side. An image model's canvases (1024 x 1024, 1536 x 1024, 1024 x 1536) are
+  exactly x8, x16 or x32 of five frames (`arsenaleGate`, `smCutS`, `smCutW`, `smPierCut`,
+  `smCiborium`): a drawing filling 75 to 96 % of one, or small in it, is fitted like any other
+  size, exactly as on a canvas that is no multiple;
+- the art kit zipped back with the drawings: files under `pages/`, `style/`, `overview/`,
+  `attach/` or a folder ending in `_Kit` are ignored (listed in IMPORT.md), so a spec sheet named
+  after its key never stands in for the drawing;
 - an anchor more than 1 px off (moved onto it); a little cut above the frame or below the
   footprint's lower edges (clipped); alpha cut at 50 %, colours reduced to 64; a building lower
   than its frame stands on its anchor with empty rows over it;

@@ -12,6 +12,8 @@ where the catalogue's `target` says, identically into both art banks (README.md 
    floorArt_quay_0_4 / terrainEdge_shore_3 when they name one key); a band strip's own name
    (`bandPulley.png`) is the whole strip, its frames side by side; an unknown name is refused with
    the nearest keys; a key of another brief is refused. JPEG, WebP, GIF, BMP, TIFF are converted.
+   Files under the art kit's own folders (pages/, style/, overview/, attach/, a folder ending in
+   _Kit: KIT_FOLDER, the kit zipped back with the drawings) are ignored and reported.
 2. Background: a drawing with no transparent ground (no pixel under 50 % alpha, or its border 90 %
    opaque) has it cleared from the border inwards when the border is mostly one flat colour or the
    two greys of a checkerboard (within 24 a channel), reported; any other ground is refused. Where
@@ -21,8 +23,10 @@ where the catalogue's `target` says, identically into both art banks (README.md 
 3. Crop to the drawing (alpha 50 % and up).
 4. Scale: a canvas exactly k times the frame (x4 asked) is reduced by area k:1, the rule of
    src/core/util/resample.ts (`areaDownscale`, ported exactly), its placement kept, when the
-   drawing fills its frame there (a building: its foot and width at 1:k, CANVAS_OFF, EXACT_WIDTH);
-   otherwise it is a canvas filled at will (a 1024 square for a 128 x 128 frame) and fitted. Any
+   drawing fills its frame there (a building: its foot within CANVAS_OFF px at 1:k, the diamond,
+   its posts' feet or its width within EXACT_SCALE of the frame's); otherwise it is a canvas filled
+   at will (an image model's 1024 x 1024, 1536 x 1024 or 1024 x 1536, exactly x8, x16 or x32 of
+   five frames, the drawing filling 75 to 96 % of it) and fitted. Any
    other size: a building by its kind's shape (the catalogue's `shape`, SHAPES): a box so its
    footprint's corners (found on its lowest opaque pixels, each lower edge followed with a line of
    its own, a step or an outside stair passed over) land on the frame's diamond, by its posts' feet
@@ -38,9 +42,10 @@ where the catalogue's `target` says, identically into both art banks (README.md 
    more than 5 % cut at the sides, below or under the lower edges (FOOTPRINT_CUT); a hull drawn on
    water or turned (its mirror kind named); a pole's base or a round tent's foot on a ground plate.
    Less is a warning: corners 1.5 px off, a scale by width that its lower edges disagree with by 5 %,
-   a box 5 % short. Anything else is the drawing alone fitted where the frame wants it: a zone frame
-   into its current drawing's box, a floor, terrain cell or the backdrop in the middle, the rest
-   with its base on the anchor's row.
+   a box 5 % short. Anything else is the drawing alone fitted into the room fit_room() gives it: a
+   zone frame into its current drawing's box, a floor or terrain cell in the middle, the backdrop
+   covering its frame (its middle kept: the engine tiles it), the rest with its base on the
+   anchor's row.
 5. Anchor: a building's foot (a box's or a hull's bottom corner, a pole's foot, a round tent's
    front point) within 1 px of where its shape stands is accepted, further it is moved onto it; a
    floor or ground tile is centred on its diamond.
@@ -59,20 +64,22 @@ where the catalogue's `target` says, identically into both art banks (README.md 
 It never repaints: every pixel kept is the artist's (moved, scaled, cut or reduced only; a flat
 background cleared). `--root DIR` reads and writes DIR/public, DIR/src and DIR/docs instead of the
 repository's (a copy). `--self-test` builds made-up deliveries (generated, none committed: exact x4
-drawings, a 1024 x 1024 soft-edged building with a gradient, a shifted anchor, drawings on white,
-on a painted checkerboard, a JPEG, one on a busy ground, short and download names, a 2:3 canvas
-filled at will, a building too tall, one a little off its diamond, one drawn on another footprint,
-a tall wall a tile off with a shadow on white, a house on a ground plate, a 2 x 2 at 30 degrees
-(in, named) and a 3 x 3 (held), one stretched too tall at another angle, one on another footprint
-and too tall, an awning on posts on its own footprint and on another, a 1024 square for a 128 px
-frame, a ciborium small on a canvas x16 of its frame, a galley on a checkerboard with the gap
-under its sail, the same galley under its mirror's name, a transport on water, banners on a base,
-on none, exactly x4 and on a plate, a round tent and one on a plate, belfry openings on a
-checkerboard and on white, an outside stair hiding a corner, a door step on a JPEG, a tower drawn on
-3 x 3 for a 2 x 2 (too low), a whole strip, an unknown name, an empty PNG, a file that is not a
-PNG, then the essential pitch frames), imports them into a copy of the banks, checks the result,
-checks it with the game's own loader (scripts/art/check_import.mts, when npx is there) and that a
-second import changes nothing.
+drawings, a 1024 x 1024 soft-edged building with a gradient, a shifted anchor, drawings on white, on
+a painted checkerboard, a JPEG, one on a busy ground, short and download names, a 2:3 canvas filled
+at will, a building too tall, one a little off its diamond, one drawn on another footprint, a tall
+wall a tile off with a shadow on white, a house on a ground plate, a 2 x 2 at 30 degrees (in, named)
+and a 3 x 3 (held), one stretched too tall at another angle, one on another footprint and too tall,
+an awning on posts on its own footprint and on another, a 1024 square for a 128 px frame, a ciborium
+small on a canvas x16 of its frame and one filling 75 % of it (fitted, as on a canvas no multiple),
+drawings exactly x8 and x32 on a 1024 square (taken as drawn), a 1536 x 1024 backdrop (covering its
+frame), the art kit zipped back with a drawing, a galley on a checkerboard with the gap under its
+sail, the same galley under its mirror's name, a transport on water, banners on a base, on none,
+exactly x4 and on a plate, a round tent and one on a plate, belfry openings on a checkerboard and on
+white, an outside stair hiding a corner, a door step on a JPEG, a tower drawn on 3 x 3 for a 2 x 2
+(too low), a whole strip, an unknown name, an empty PNG, a file that is not a PNG, then the
+essential pitch frames), imports them into a copy of the banks, checks the result, checks it with
+the game's own loader (scripts/art/check_import.mts, when npx is there) and that a second import
+changes nothing.
 """
 
 from __future__ import annotations
@@ -93,6 +100,7 @@ import zipfile
 from array import array
 from dataclasses import dataclass, field, replace
 from pathlib import Path
+from typing import NamedTuple
 
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
@@ -108,6 +116,11 @@ PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 IMAGE_SUFFIXES = {".jpg", ".jpeg", ".webp", ".gif", ".bmp", ".tif", ".tiff", ".psd", ".svg"}
 UNREADABLE = {".psd", ".svg"}  # images Pillow does not flatten as drawn: export them as PNG
 SKIPPED = re.compile(r"^(\.|__macosx|readme|thumbs\.db|desktop\.ini)", re.I)
+# The art kit's own folders (scripts/art/chatgpt_kit.py's Venice_Art_Kit/: pages/<key>.png, a spec
+# sheet named after its key, style/, overview/, attach/): an image model that zips its whole sandbox
+# brings them back with the drawings, and a sheet sorts before the drawing of the same key. Files
+# under them are ignored (reported), never taken for drawings.
+KIT_FOLDER = re.compile(r"^(pages|style|overview|attach)$|_kit$", re.I)
 X4_SUFFIX = re.compile(r"([_-]x4|@4x)$", re.I)
 # A browser's or a file manager's additions to a downloaded name: "sanMarco (1)", "sanMarco copy 2".
 COPY_SUFFIX = re.compile(r"(\s*\(\d+\)|\s*[-_ ]copy(\s*\d+)?)$", re.I)
@@ -181,13 +194,21 @@ PROTRUDE = 0.5
 ONLINE_MIN = 0.3
 WIDTH_SCALE_OFF = 0.05
 # A canvas exactly k times a building's frame is a drawing at xk only when the drawing fills its
-# frame there: its foot within CANVAS_OFF px of the frame's foot at 1:k and EXACT_WIDTH of the
-# frame's width at least (a pole's foot, a round tent's foot within CANVAS_OFF of theirs), and the
-# footprint's diamond read on it within CANVAS_OFF px of the frame's width. Otherwise it is a canvas
-# filled at will (a 1024 square for a 128 x 128 frame, a 1024 x 1536 portrait for a 64 x 96 one,
-# the drawing small in its middle): fitted.
-CANVAS_OFF = 8
-EXACT_WIDTH = 0.7
+# frame there: its foot within CANVAS_OFF px of the frame's foot at 1:k (a pole's foot of the
+# footprint's centre, a round tent's wall and foot of its circle's), and the width that sets its
+# scale within EXACT_SCALE of the frame's width: a box's footprint's diamond read on its lowest
+# pixels (a side corner on the canvas's edge, the drawing cut there, put by the other side at the
+# footprint's proportion), its posts' feet when it is open below, else its width; a hull's length.
+# Otherwise it is a canvas filled at will, fitted as any other size. An image model draws on fixed
+# canvases (1024 x 1024, 1536 x 1024, 1024 x 1536) that are exactly x8, x16 or x32 of five frames
+# (arsenaleGate, smCutS, smCutW, smPierCut, smCiborium), its drawing filling 75 to 96 % of them:
+# there the diamond is 8 to 32 px short at 1:k at 75 %, still 1.6 (the 32 px pier) to 6 px at 95 %,
+# and the posts' feet 3 to 16 px. Taken at xk, such a drawing came in that much smaller, or was held
+# as another footprint (its corners more than FOOTPRINT_OFF off). A drawing really at xk (an artist's,
+# on the page's diamond; one shifted a few px, cut at the canvas's side) is within a pixel of it:
+# 2 % is 0.64 px of a 32 px frame, 1.9 of a 96 px one, 2.6 of a 128 px one.
+CANVAS_OFF = 2
+EXACT_SCALE = 0.02
 # The kinds that are not a box on their footprint (the catalogue's `shape`; a kind on water is a
 # hull): each is fitted by what it has instead of a box's corners (fit_building).
 #   hull: a ship or a boat. Its hull spans the frame's width (stern to bow, the spur included) and
@@ -1287,9 +1308,23 @@ def exact_factor(image: Image.Image, w: int, h: int) -> int | None:
     return None
 
 
+def diamond_width(found: Corners, width: int, a: int, b: int) -> float:
+    """The width of a footprint's diamond found on a canvas `width` px wide (its side corners', or its
+    posts' feet's, distance across); a side corner on the canvas's edge (the drawing cut there: one
+    shifted on its canvas) put by the other side at the footprint's proportion a : b; both on it, the
+    canvas's width."""
+    (xl, _), (xf, _), (xr, _) = found.left, found.bottom, found.right
+    cut_left, cut_right = xl <= 0, xr >= width
+    if cut_left and not cut_right:
+        return (xr - xf) * (a + b) / b
+    if cut_right and not cut_left:
+        return (xf - xl) * (a + b) / a
+    return xr - xl
+
+
 def exact_misfit(image: Image.Image, item: dict, k: int) -> str | None:
     """Why a canvas exactly k times a building's frame is not a drawing at xk but a canvas filled at
-    will (CANVAS_OFF, EXACT_WIDTH: the drawing does not fill its frame there), or None."""
+    will (CANVAS_OFF, EXACT_SCALE: the drawing does not fill its frame there), or None."""
     w, h = item["size"]
     a, b = item["footprint"]
     shape = shape_of(item)
@@ -1298,21 +1333,27 @@ def exact_misfit(image: Image.Image, item: dict, k: int) -> str | None:
     if shape == "pole":
         xf, yf, _ = pole_foot(image)
         off = math.hypot(xf / k - w / 2, yf / k - centre)
-        return f"its pole's foot is {off:.0f} px from its footprint's centre at 1:{k}" if off > CANVAS_OFF else None
+        return f"its pole's foot is {off:.1f} px from its footprint's centre at 1:{k}" if off > CANVAS_OFF else None
     if shape == "round":
         RX, RY = round_radii(item)
         s, xm = round_fit(image, item)
         wide = 2 * RX / (s * k)
         if max(abs(wide - 2 * RX), abs(xm / k - w / 2), abs(y1 - (centre + RY))) > CANVAS_OFF:
-            return (f"its tent's wall is {wide:.0f} px wide at 1:{k} (the circle's {2 * RX:.0f}), its foot at ({xm / k:.0f}, {y1:.0f}) "
+            return (f"its tent's wall is {wide:.1f} px wide at 1:{k} (the circle's {2 * RX:.0f}), its foot at ({xm / k:.1f}, {y1:.1f}) "
                     f"(the circle's front point ({w / 2:g}, {centre + RY:.0f}))")
         return None
-    if h - y1 > CANVAS_OFF or x1 - x0 < EXACT_WIDTH * w:
-        return f"its drawing is {x1 - x0:.0f} x {y1 - y0:.0f} px at 1:{k} in its {w} x {h} frame, its foot {h - y1:.0f} px over the frame's"
+    if h - y1 > CANVAS_OFF:
+        return f"its foot is {h - y1:.1f} px over the frame's foot at 1:{k} (its drawing {x1 - x0:.0f} x {y1 - y0:.0f} px in its {w} x {h} frame)"
+    wide, what = x1 - x0, "its hull is" if shape == "hull" else "its drawing is"
     if shape == "box":
         found = footprint_corners(image)
-        if found and found.usable() and abs((found.right[0] - found.left[0]) / k - w) > CANVAS_OFF:
-            return f"its footprint's diamond is {(found.right[0] - found.left[0]) / k:.0f} px wide at 1:{k}, not {w}"
+        posts = None if found and found.usable() else post_corners(image, item)
+        if found and found.usable():
+            wide, what = diamond_width(found, image.width, a, b) / k, "its footprint's diamond is"
+        elif posts:
+            wide, what = diamond_width(posts, image.width, a, b) / k, "its posts' feet are"
+    if abs(wide - w) > EXACT_SCALE * w:
+        return f"{what} {wide:.1f} px wide at 1:{k}, not {w} (within {EXACT_SCALE * w:.1f})"
     return None
 
 
@@ -1333,41 +1374,97 @@ class WrongFootprint(str):
     """bring()'s answer for a building drawn on another footprint than its kind's: held for a redraw (IMPORT.md)."""
 
 
-def fit_thing(image: Image.Image, item: dict, fixes: list[str], current: Image.Image | None) -> Image.Image:
-    """A delivery of another size that is not a building: the drawing alone (its canvas dropped, so
-    a square or 2:3 canvas filled at will does not move it) scaled to fit where the frame wants it:
-    a floor, terrain cell or the backdrop in the middle of its frame; a zone frame into the box its
-    current drawing fills (the game's placement of it); a ground frame on the frame's foot; anything
-    else on its anchor's row, centred on the anchor (a frame anchored at its top-left: in its middle)."""
+class Room(NamedTuple):
+    """Where fit_thing() puts a drawing that is not a building (fit_room): the box x0, y0, x1, y1
+    (x1, y1 excluded) of its frame at 1:1 the drawing is scaled into, its proportions kept (the
+    smaller of the two ratios, so it fits inside); `words`, the report's for it; `centred`: in the
+    box's middle both ways, else standing on its bottom row (y1 - 1); `on_anchor`: across, its
+    middle on the anchor's column (kept inside the frame), else on the box's middle; `cover`: cut to
+    the box's proportions about its middle and scaled to fill the whole box instead (the backdrop,
+    which the engine tiles: a transparent band would show as a stripe)."""
+    x0: int
+    y0: int
+    x1: int
+    y1: int
+    words: str
+    centred: bool
+    on_anchor: bool
+    cover: bool = False
+
+    @property
+    def size(self) -> tuple[int, int]:
+        return self.x1 - self.x0, self.y1 - self.y0
+
+
+def fit_room(item: dict, current: Image.Image | None) -> Room:
+    """The room a delivery that is not a building fills, when it is not taken as drawn (pure: the
+    catalogue's item and the drawing `current_of()` gives for it): the backdrop, its whole frame,
+    covered (its middle kept); a floor or terrain cell, its whole frame, in its middle; a zone
+    frame, the box its current drawing fills (the game's placement of it: alpha 50 % and up),
+    standing on that box's bottom row; a ground frame, its whole frame on the frame's foot; anything
+    else with an anchor below its top (a kit piece), the frame down to the anchor's row, standing on
+    it, centred on the anchor; a frame anchored at its top-left, its whole frame, in its middle."""
     w, h = item["size"]
     ax, ay = item["anchor"]
-    box = opaque_box(image)
-    crop = image.crop(box)
-    middle = False
-    if item["key"] == "terrainBackdrop" or item["group"] in ("floor", "terrain"):
-        room, middle, where = (0, 0, w, h), True, "in the middle of its frame"
-    elif current is not None and opaque_box(current):
-        room = opaque_box(current)
-        where = f"in the box its current drawing fills ({room[2] - room[0]} x {room[3] - room[1]} at ({room[0]}, {room[1]}))"
-    elif ground_tile(item):
-        room, where = (0, 0, w, h), "on the frame's foot"
-    elif ay > 0:
-        room, where = (0, 0, w, min(h, ay + 1)), f"its base on the anchor's row ({min(h, ay + 1) - 1})"
-    else:
-        room, middle, where = (0, 0, w, h), True, "in the middle of its frame"
-    rw, rh = room[2] - room[0], room[3] - room[1]
+    box = opaque_box(current) if current is not None else None
+    if item["key"] == "terrainBackdrop":
+        return Room(0, 0, w, h, "covering its frame (the engine tiles it: no transparent band)", True, False, True)
+    if item["group"] in ("floor", "terrain"):
+        return Room(0, 0, w, h, "in the middle of its frame", True, False)
+    if box:
+        x0, y0, x1, y1 = box
+        return Room(x0, y0, x1, y1, f"in the box its current drawing fills ({x1 - x0} x {y1 - y0} at ({x0}, {y0}))", False, False)
+    if ground_tile(item):
+        return Room(0, 0, w, h, "on the frame's foot", False, True)
+    if ay > 0:
+        return Room(0, 0, w, min(h, ay + 1), f"its base on the anchor's row ({min(h, ay + 1) - 1})", False, True)
+    return Room(0, 0, w, h, "in the middle of its frame", True, False)
+
+
+def current_drawings(zone_id: str, root: Path = ROOT) -> dict[str, Image.Image]:
+    """The zone's frames as the first bank (BANKS[0]) draws them now, by name: what a zone frame's
+    delivery is fitted to (fit_room, through current_of)."""
+    bank = root / "public" / BANKS[0]
+    zone = json.loads((bank / "manifest.json").read_text(encoding="utf-8"))["zones"][zone_id]
+    return frames_of(bank / zone["image"], zone["frames"])
+
+
+def current_of(item: dict, drawings: dict[str, Image.Image]) -> Image.Image | None:
+    """The current drawing bring() and fit_room() take for an item: a zone frame's (target `zone`), from
+    current_drawings(); None for any other target."""
+    return drawings.get(item["key"]) if item["target"] == "zone" else None
+
+
+def fit_thing(image: Image.Image, item: dict, fixes: list[str], current: Image.Image | None) -> Image.Image:
+    """A delivery of another size that is not a building: the drawing alone (its canvas dropped, so
+    a square or 2:3 canvas filled at will does not move it) scaled to fit the room fit_room() gives
+    it: a floor or terrain cell in the middle of its frame; the backdrop covering its frame, its
+    middle kept (cut to the frame's proportions first: a 1536 x 1024 canvas loses its sides); a zone
+    frame into the box its current drawing fills (the game's placement of it); a ground frame on the
+    frame's foot; anything else on its anchor's row, centred on the anchor (a frame anchored at its
+    top-left: in its middle)."""
+    w, h = item["size"]
+    ax, _ = item["anchor"]
+    crop = image.crop(opaque_box(image))
+    room = fit_room(item, current)
+    rw, rh = room.size
+    if room.cover:
+        cw, ch = crop.size
+        kw, kh = (round(ch * rw / rh), ch) if cw * rh > ch * rw else (cw, round(cw * rh / rw))
+        middle = crop.crop(((cw - kw) // 2, (ch - kh) // 2, (cw - kw) // 2 + kw, (ch - kh) // 2 + kh))
+        frame, _ = place(scale(middle, rw, rh), w, h, room.x0, room.y0)
+        cut = f" cut to its middle {kw} x {kh} and" if (kw, kh) != (cw, ch) else ""
+        fixes.append(f"fitted from {image.width} x {image.height} (not x4): its drawing ({cw} x {ch}){cut} scaled x{rw / kw:.3f} to {rw} x {rh}, "
+                     f"{room.words}; check it against its page")
+        return frame
     s = min(rw / crop.width, rh / crop.height)
     sw, sh = max(1, round(crop.width * s)), max(1, round(crop.height * s))
     fitted = scale(crop, sw, sh)
-    boxed = current is not None and opaque_box(current) is not None and not middle
-    if middle or boxed:
-        x = room[0] + (rw - sw) // 2
-    else:
-        x = min(max(0, ax - sw // 2), w - sw)
-    y = room[1] + (rh - sh) // 2 if middle else room[3] - sh
+    x = min(max(0, ax - sw // 2), w - sw) if room.on_anchor else room.x0 + (rw - sw) // 2
+    y = room.y0 + (rh - sh) // 2 if room.centred else room.y1 - sh
     frame, _ = place(fitted, w, h, x, y)
     fixes.append(f"fitted from {image.width} x {image.height} (not x4): its drawing ({crop.width} x {crop.height}) scaled x{s:.3f} to {sw} x {sh} "
-                 f"at ({x}, {y}), {where}; check it against its page")
+                 f"at ({x}, {y}), {room.words}; check it against its page")
     return frame
 
 
@@ -1536,7 +1633,15 @@ def split_strip(image: Image.Image, items: list[dict]) -> tuple[list[tuple[dict,
     return [(e, image.crop((round(i * W / n), 0, round((i + 1) * W / n), H))) for i, e in enumerate(items)], None
 
 
+def kit_folder(name: str) -> str | None:
+    """The art kit's folder a delivered file lies under (KIT_FOLDER: pages/, style/, overview/,
+    attach/, a folder ending in _Kit), or None."""
+    return next((part for part in Path(name).parts[:-1] if KIT_FOLDER.search(part)), None)
+
+
 def read_delivery(path: Path) -> tuple[list[Delivered], list[str]]:
+    """The delivery's files that may be drawings (images, by name), and the names of those ignored:
+    not images, or the art kit's own files (kit_folder)."""
     files: list[Delivered] = []
     ignored: list[str] = []
     if path.is_file() and zipfile.is_zipfile(path):
@@ -1545,10 +1650,16 @@ def read_delivery(path: Path) -> tuple[list[Delivered], list[str]]:
                 name = Path(info.filename).name
                 if info.is_dir() or "__MACOSX" in info.filename or SKIPPED.match(name):
                     continue
+                if kit_folder(info.filename):
+                    ignored.append(info.filename)
+                    continue
                 files.append(Delivered(info.filename, z.read(info)))
     elif path.is_dir():
         for file in sorted(path.rglob("*")):
             if file.is_file() and not SKIPPED.match(file.name) and not any(SKIPPED.match(p) for p in file.relative_to(path).parts[:-1]):
+                if kit_folder(str(file.relative_to(path))):
+                    ignored.append(str(file.relative_to(path)))
+                    continue
                 files.append(Delivered(str(file.relative_to(path)), file.read_bytes()))
     else:
         raise SystemExit(f"no delivery at {path} (a folder or a zip of PNGs)")
@@ -1711,8 +1822,7 @@ def import_delivery(delivery: Path, root: Path, catalogue_path: Path, report: Pa
     palette = brief_palette(catalogue)
     zone_id = catalogue["zone"]
     paths = {bank: root / "public" / bank for bank in BANKS}
-    first = json.loads((paths[BANKS[0]] / "manifest.json").read_text(encoding="utf-8"))["zones"][zone_id]
-    current = frames_of(paths[BANKS[0]] / first["image"], first["frames"])
+    current = current_drawings(zone_id, root)
 
     # 1-6: every file to its frame (or refused, or held for a redraw).
     seen: dict[str, str] = {}
@@ -1745,7 +1855,7 @@ def import_delivery(delivery: Path, root: Path, catalogue_path: Path, report: Pa
             if key in seen:
                 run.refused.append((source, f"'{key}' delivered twice: {seen[key]} is used"))
                 continue
-            frame, fixes, why = bring(image, item, current.get(key) if item["target"] == "zone" else None, mirror_of(item, index))
+            frame, fixes, why = bring(image, item, current_of(item, current), mirror_of(item, index))
             if converted:
                 fixes.insert(0, converted)
             if isinstance(why, TooTall):
@@ -2051,7 +2161,9 @@ def write_report(run: Run, delivery: Path, root: Path, report: Path, dry_run: bo
     out += ["", "## Waiting (a band strip goes in whole)", ""]
     out += [f"- `{key}`: {why}" for key, why in run.waiting] or ["(none)"]
     if run.ignored:
-        out += ["", "## Ignored (not images)", ""] + [f"- `{name}`" for name in run.ignored]
+        out += ["", "## Ignored (not images, or the art kit's own files)", ""]
+        out += [f"- `{name}`" + (f" (under `{kit_folder(name)}/`: the kit's own, a sheet or a reference, not a drawing)" if kit_folder(name) else "")
+                for name in run.ignored]
     out += ["", "## Palette (each imported frame: README.md, the palette)", ""]
     out += [f"- `{key}`: {run.palette[key]}" for key in sorted(run.palette)] or ["(none)"]
     if run.floors or run.new_floors:
@@ -2606,6 +2718,35 @@ def self_test(work: Path) -> int:
     check(why.startswith("drawn on another footprint than its 2 x 4:") and "its footprint's corners not found on its lowest pixels (a shadow, a ground plate" in why
           and "fitted by its width" in why, "a 2 x 4 on a ground slab drawn down to the canvas's foot: its corners not found, the slab named: " + why)
     check("## Palette" in text and "`vh2x4a`:" in text and "near the brief's palette" in run.palette["vh2x4a"], "reports each frame's palette: " + run.palette["vh2x4a"])
+    # ChatGPT's fixed canvases (1024 x 1024, 1536 x 1024, 1024 x 1536) are exactly x8, x16 or x32 of
+    # five frames. A 2 x 2 ciborium on posts filling 75 % of a 1024 x 1536 canvas (its frame x16): not
+    # taken as x16, fitted by its posts' feet, the same frame as the same drawing on a canvas that is
+    # no multiple (1008 x 1520). Drawings really at x8 and x32 on a 1024 square (the Arsenale's gate,
+    # a pier filling their frames): taken as drawn, reduced by area, every pixel the drawing's.
+    posts = made_up_posts(2, 2, item["smCiborium"]["wall"], 12)
+    on = {}
+    for size in ((1024, 1536), (1008, 1520)):
+        canvas = Image.new("RGBA", size)
+        canvas.alpha_composite(posts, ((size[0] - posts.width) // 2, size[1] - posts.height - 30))
+        on[size] = bring(canvas, item["smCiborium"])
+    (frame, fixes, why), (other, _, why2) = on[(1024, 1536)], on[(1008, 1520)]
+    cib = "; ".join(fixes)
+    row = mask(frame).crop((0, 95, 64, 96)).getbbox() if frame else None
+    check(not why and not why2 and "a canvas x16 (1024 x 1536), but its posts' feet are 48.0 px wide at 1:16" in cib and "by its posts' feet" in cib
+          and opaque_box(frame)[0::2] == (0, 64) and row is not None and abs((row[0] + row[2]) / 2 - 32) <= 1 and frame.tobytes() == other.tobytes(),
+          "a ciborium filling 75 % of a 1024 x 1536 canvas (its frame x16): fitted by its posts' feet, not taken as x16, as on a 1008 x 1520 one: " + cib)
+    for key, k in (("arsenaleGate", 8), ("smPierCut", 32)):
+        frame, fixes, why = bring(made_up_building(item[key], k), item[key])
+        check(not why and fixes == [f"drawn at x{k} (1024 x 1024), reduced to {item[key]['size'][0]} x {item[key]['size'][1]} (x4 asked)"]
+              and frame.tobytes() == made_up_building(item[key], 1).tobytes(),
+              f"{key} drawn exactly x{k} on a 1024 square: taken as drawn, every pixel the drawing's: " + "; ".join(fixes))
+    # The backdrop on a 1536 x 1024 canvas: cut to its middle and scaled to cover its frame (the
+    # engine tiles it: a transparent band would be a stripe); its sides (other colours) are gone.
+    sea = Image.new("RGBA", (1536, 1024), (40, 150, 60, 255))
+    ImageDraw.Draw(sea).rectangle([256, 0, 1279, 1023], fill=(16, 112, 135, 255))
+    frame, fixes, why = bring(sea, item["terrainBackdrop"])
+    check(not why and frame.getcolors() == [(128 * 128, (16, 112, 135, 255))] and "cut to its middle 1024 x 1024" in "; ".join(fixes)
+          and "covering its frame" in "; ".join(fixes), "a 1536 x 1024 backdrop: its middle covers its frame, no transparent band: " + "; ".join(fixes))
     check(run.new_floors == ["floorArt_pitch_0_0", "floorArt_pitch_1_9"] and run.floors.startswith("floor designs unchanged") and "drawn as sand" in run.floors,
           "makes the floor designs again after new floor frames (the pitches still sand): " + run.floors)
     check("nearest: sanMarco" in refused.get("sanMarcoo.png", ""), "refuses an unknown name and names the nearest key")
@@ -2614,6 +2755,24 @@ def self_test(work: Path) -> int:
     check("another brief" in refused.get("hound.png", ""), "refuses another brief's key")
     check("passage would be closed" in refused.get("exit_gangplank_NE_back.png", ""), "refuses a threshold that closes the passage")
     check(run.ignored == ["notes.txt"], "ignores what is not an image")
+    # The art kit zipped back with a drawing (an image model zipping its sandbox): the kit's spec
+    # sheet pages/fountain_0.png sorts before fountain_0.png and is named after the same key: ignored,
+    # the drawing at the zip's root taken.
+    kit_zip = work / "Venice_Art_99.zip"
+    with zipfile.ZipFile(kit_zip, "w") as z:
+        for name, image in (("Venice_Art_Kit/pages/fountain_0.png", on_canvas(made_up_thing(18, 26, 16, (0, 0, 17, 25), (90, 90, 90)), "white")),
+                            ("Venice_Art_Kit/style/venice.png", made_up_tile(4)), ("fountain_0.png", made_up_thing(18, 26, 4, (4, 6, 13, 22)))):
+            data = io.BytesIO()
+            image.save(data, "PNG")
+            z.writestr(name, data.getvalue())
+        z.writestr("Venice_Art_Kit/RULES.md", "the rules")
+    kit_report = work / "kit-IMPORT.md"
+    kit_run = import_delivery(kit_zip, root, catalogue_path, kit_report, dry_run=True)
+    check([(i.key, i.source) for i in kit_run.imported] == [("fountain_0", "fountain_0.png")] and not kit_run.refused
+          and kit_run.ignored == ["Venice_Art_Kit/RULES.md", "Venice_Art_Kit/pages/fountain_0.png", "Venice_Art_Kit/style/venice.png"]
+          and "under `Venice_Art_Kit/`: the kit's own" in kit_report.read_text(encoding="utf-8"),
+          "a zip with the kit's pages/fountain_0.png beside fountain_0.png: the kit's files ignored, the drawing taken: "
+          + ", ".join(f"{i.key} from {i.source}" for i in kit_run.imported) + "; ignored " + ", ".join(kit_run.ignored))
     check([k for k, _ in run.waiting] == ["bandPulley_0"], "keeps a partial band strip waiting")
     check(all(imported[f"bookPulley_{i}"].source == f"bookPulley.png (frame {i})" for i in range(4)), "takes a whole band strip in one PNG")
     check(not imported["vl2x2a"].fixes and not imported["fountain_0"].fixes and not imported["kitSurcoat"].fixes, "takes an exact x4 drawing as it is")

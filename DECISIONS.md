@@ -5520,3 +5520,29 @@ camera's reach with the same Math.random draws; the playtests change by 3.4's fo
 and, through the seeded stream, later scenes (levels 4 to 8 played alone give the same reports at
 `115710b` and `492c603`, byte for byte), 5.2's ladders a rough win in "first"; recorded again
 (docs/baselines/README.md says each difference) and checked to hold.
+
+## Level 3's importer and ChatGPT's canvases (2026-12-15)
+
+Two reviewers of the ChatGPT kit (`scripts/art/chatgpt_kit.py`) found four problems on the
+importer's side; each was reproduced on their own made-up drawings before anything changed. **The
+exact canvas was a trap** (major): ChatGPT's 1024 x 1024, 1536 x 1024 and 1024 x 1536 canvases are
+exactly x8, x16 or x32 of `arsenaleGate`, `smCutS`, `smCutW`, `smPierCut` and `smCiborium`, and the
+old tolerances (`CANVAS_OFF` 8 px at 1:1, `EXACT_WIDTH` 0.7) took a drawing filling 75 to 95 % of
+one as drawn at xk: it came in that much smaller (the ciborium 48 px wide of 64) or was held as
+another footprint (the cut walls at 93 %, the pier at 75 %). A canvas is at xk now only when the
+drawing fills its frame there: its foot within `CANVAS_OFF` (2 px) at 1:k, its footprint's diamond
+(its posts' feet, else its width) within `EXACT_SCALE` (2 %) of the frame's width, a side corner
+cut by the canvas's edge put by the other side. On the reviewers' sweep (five frames, fills 75 to
+95 %) the drawings on the 1024/1536 canvases come in as on 1008/1520 ones, 25 of 25 (10 before);
+drawings really at x4 to x32, and x4 ones shifted up to 4 px across or 2 px up, are still taken as
+drawn; 70 earlier verifier deliveries keep every verdict (four lines worded otherwise, one held
+drawing's numbers). **The kit zipped back** (minor): files under `pages/`, `style/`, `overview/`,
+`attach/` or a folder ending in `_Kit` are ignored, listed (a spec sheet named after its key was
+imported and the drawing refused as delivered twice). **The backdrop** (nit) covers its frame, its
+middle kept (a 1536 x 1024 one was letterboxed: a third of it transparent, tiled as stripes).
+`fit_room()` names the room a drawing that is not a building is fitted into (`current_drawings`,
+`current_of`), so the kit can quote it. The catalogue's words (`scripts/venice/catalogue.py`, then
+`catalogue.json` and the six pages): the horse transport's door is "low in the hull's broadside (its
+ramp raised against the hull)" (the lit face is a ...J hull's short end, and a ramp down reached
+below the keel); `smCutS` has "a marble base course" and `smPierCut` "the clustered pier's base",
+inside the footprint (a "plinth" read against "no plinth outside the diamond").
