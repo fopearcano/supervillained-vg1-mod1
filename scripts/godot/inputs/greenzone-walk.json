@@ -1,0 +1,17 @@
+[
+  {"step": 30, "override": {"x": 0, "y": -0.7}},
+  {"step": 150, "override": {"x": 0.7, "y": 0}},
+  {"step": 200, "override": null},
+  {"step": 220, "trigger": "bark"},
+  {"step": 260, "override": {"x": -0.5, "y": 0.5}},
+  {"step": 380, "override": {"x": 1, "y": -1}},
+  {"step": 470, "override": null},
+  {"step": 480, "trigger": "pee"},
+  {"step": 540, "override": {"x": -1, "y": 0}},
+  {"step": 640, "override": {"x": 0, "y": 1}},
+  {"step": 720, "override": null},
+  {"step": 760, "trigger": "bark"},
+  {"step": 800, "override": {"x": 0.3, "y": -0.9}},
+  {"step": 1000, "override": null},
+  {"step": 1010, "trigger": "pee"}
+]
