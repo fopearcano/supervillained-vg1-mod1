@@ -18,7 +18,7 @@ its work. Plain words: the owner reads it too.
 | Port signing key | `godot/keystores/port-debug.keystore` (alias `androiddebugkey`, password `android`), made in phase 00: `CN=SUPERVILLAINED port debug, O=SUPERVILLAINED, C=IT`, SHA-256 `3809f9af991201dd87b4c3b525fe921ca17695efe542462ef82f80e87deaeea3`. Every APK must show this digest (`npm run godot:apk` prints it) |
 | Cloud environment | `supervillained-vg1-mod1`, created on 2026-12-15 with the owner's approval: personal, for this repository, its setup script the text of `scripts/godot/setup.sh` as committed in phase 00, network limited to SETUP.md's hosts plus package registries and MCP servers. Not run by a session yet: the first session in it confirms the toolchain was there (`npm run godot:setup` then says "present" for every step) |
 | Fixtures size | none yet (keep `godot/tests/fixtures/` under about 30 MB) |
-| Last green `npm run godot:verify` | none yet |
+| Last green `npm run godot:verify` | 2026-12-15, phase 00, at `5666b9b` (prepare: 4 scripts parsed; 9 tests, 0 failures) |
 
 ## Phases
 
@@ -28,7 +28,7 @@ half way, named in each phase file).
 
 | # | Phase | State | Sessions | Last commit | Owner test |
 |---|---|---|---|---|---|
-| 00 | Bootstrap | not started | | | |
+| 00 | Bootstrap | done | 1 | `5666b9b` | sent: the hello APK (`SUPERVILLAINED-godot-debug.apk`, "SV GODOT", 103 MB) and `phase00-hello.png` (2026-12-15); asked: the phone's model and Android version |
 | 01 | Foundations | not started | | | |
 | 02 | Runtime core | not started | | | |
 | 03 | Assets and audio | not started | | | |
@@ -48,7 +48,8 @@ half way, named in each phase file).
 | 17 | Platforms and release | not started | | | |
 | 18 | Switch-over | not started | | | |
 
-Files ported: 0 of 305 (`FILES.md`). Tests ported: 0 of 111. Stubs standing: 0 of 6 written (`FILES.md`, "Stubs").
+Files ported: 0 of 305 (`FILES.md`; `src/main.ts` in progress: the hello screen stands at its path). Tests ported: 0 of
+111 (the project's own `test_project_settings.gd`: 9 tests). Stubs standing: 0 of 6 written (`FILES.md`, "Stubs").
 
 ## Where the last session stopped
 
@@ -79,7 +80,7 @@ One line each: what, where, since which phase, who must act (a session or the ow
 
 ## Deviations from the TypeScript game
 
-None yet. Each: what differs, why, the phase, whether the owner agreed, the `DECISIONS.md` entry.
+None yet (phase 00 ports no game code). Each: what differs, why, the phase, whether the owner agreed, the `DECISIONS.md` entry.
 
 ## TS changes since the port began
 
@@ -99,3 +100,4 @@ Until answered, the defaults of section 11 hold.
 
 | Date | Phase | Result | Commits |
 |---|---|---|---|
+| 2026-12-15 | 00 | done in one session: `godot-port` created from `4caf442`; Godot 4.8 toolchain (`scripts/godot/setup.sh`, 1 min 42 s on a fresh container); `godot/` project, runner and settings test (9 tests); art sync (236 files, 98 MB, the animated WebP marked Skip); the port key; presets "Web" and "Android"; `godot:setup/prepare/test/web/apk/release/verify`; the hello screen (upright and sideways shots, byte-identical on repeat); web export loaded in Chromium with no errors; debug APK signed by the port key; the kit's `BRANCH` = `godot-port`; the environment `supervillained-vg1-mod1` approved. An independent review (three reviewers, three verifiers) found 8 points: the gate's names for the edition and tools-data checks, the parse list (deleted and accented files, an empty list), the sync's order (a file turned folder) and its Skip rule's anchoring, an APK signed by another key passing, the hello clock, the adaptive icon; all fixed. `npm test` (1801) and `npm run build` pass; `src/` unchanged | `8679d58`, `4300328`, `5666b9b`, and this ledger |
