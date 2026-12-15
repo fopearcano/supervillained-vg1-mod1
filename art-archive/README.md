@@ -36,5 +36,11 @@ Kept here for reference, outside `public/`, so it is not bundled.
   (`environment-ink/`, `environment-ink-vibrant/`) as they were before the Vibrant art and 8
   directions pack repainted their city gate and garden wicket frames (the rest of each atlas is
   unchanged; the pack's terrain atlases, `*-terrain.png`, are new and replace nothing).
+- `venice-before-first-delivery/` — both environment banks' level 3 atlases (`ch03_venice.png`,
+  `ch03_venice-terrain.png`) as they were before the first ChatGPT delivery of the Venice art brief
+  (`zips/Venice_Art_Complete.zip`, 83 drawings) replaced their props (the fountain, pole, stall,
+  crate, tents, galleys, trees, vine and forest trees) and the lagoon backdrop. Its buildings,
+  ships and the knight's kit pieces replace no drawing (they were plain labelled blocks and code-drawn
+  kit pieces), so nothing else is kept.
 - `branding/` — `app-icon.png`, the first 1024 × 1024 app icon (the blue shape on white),
   replaced by the owner's purple logo (`branding/app-icon-source.png`, see `ASSETS.md`).

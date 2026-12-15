@@ -131,9 +131,9 @@
         512,
         512
       ],
-      "changedOpaquePixels": 87725,
-      "opaquePixels": 93779,
-      "uniqueOpaqueColors": 100,
+      "changedOpaquePixels": 82072,
+      "opaquePixels": 93915,
+      "uniqueOpaqueColors": 123,
       "groups": {
         "stone": 53,
         "wood": 72,
@@ -147,7 +147,27 @@
         "ground": 8,
         "snow": 7
       },
-      "alphaSha256": "97f72f850ac995636c5212fa3b803aba558f7d49bc799d469c82b6b2607be79d"
+      "alphaSha256": "ae857cc584d9c5dd0885103e4944512c54ae1b3e138c42f950a8e82ff50a8be5",
+      "delivered": true,
+      "deliveredFrames": [
+        "crate_0",
+        "forestTree_0",
+        "forestTree_1",
+        "fountain_0",
+        "galley_0",
+        "galley_1",
+        "pole_0",
+        "stall_0",
+        "tent_0",
+        "tent_1",
+        "terrainBackdrop",
+        "tree_0",
+        "tree_1",
+        "tree_2",
+        "vine_0"
+      ],
+      "undeliveredOpaquePixels": 85216,
+      "undeliveredChangedPixels": 82072
     },
     "ch04_sea": {
       "image": "ch04_sea.png",

@@ -6,5 +6,7 @@
  * code, and the game never asks for a file the delivery has not brought.
  */
 export const BRIEF_STRIPS: Readonly<Record<string, string>> = {
-  // import_brief.py: the delivered strips, one per line (none yet).
+  // import_brief.py: the delivered strips, one per line.
+  kitLance: 'sprites/world-props/kitLance.png',
+  kitSurcoat: 'sprites/world-props/kitSurcoat.png',
 };

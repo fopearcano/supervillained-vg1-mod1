@@ -30110,7 +30110,557 @@
         "dominant": "lagoon turquoise",
         "strategy": "dominant-plus-semantic-material-ramps"
       },
-      "terrain": "ch03_venice-terrain.png"
+      "terrain": "ch03_venice-terrain.png",
+      "buildings": {
+        "image": "ch03_venice-buildings.png",
+        "frames": {
+          "arsenaleGate": {
+            "x": 114,
+            "y": 234,
+            "w": 128,
+            "h": 128,
+            "anchorX": 64,
+            "anchorY": 128
+          },
+          "arsenaleShed": {
+            "x": 814,
+            "y": 384,
+            "w": 128,
+            "h": 100,
+            "anchorX": 64,
+            "anchorY": 100
+          },
+          "bragora": {
+            "x": 0,
+            "y": 498,
+            "w": 96,
+            "h": 96,
+            "anchorX": 48,
+            "anchorY": 96
+          },
+          "ospizioOrseolo": {
+            "x": 866,
+            "y": 498,
+            "w": 128,
+            "h": 88,
+            "anchorX": 80,
+            "anchorY": 88
+          },
+          "palazzoDucale": {
+            "x": 406,
+            "y": 0,
+            "w": 192,
+            "h": 168,
+            "anchorX": 96,
+            "anchorY": 168
+          },
+          "procuratia": {
+            "x": 0,
+            "y": 384,
+            "w": 128,
+            "h": 112,
+            "anchorX": 64,
+            "anchorY": 112
+          },
+          "procuratiaEnd": {
+            "x": 130,
+            "y": 384,
+            "w": 128,
+            "h": 112,
+            "anchorX": 64,
+            "anchorY": 112
+          },
+          "sanGeminiano": {
+            "x": 98,
+            "y": 498,
+            "w": 112,
+            "h": 96,
+            "anchorX": 64,
+            "anchorY": 96
+          },
+          "sanMarco": {
+            "x": 66,
+            "y": 0,
+            "w": 192,
+            "h": 184,
+            "anchorX": 96,
+            "anchorY": 184
+          },
+          "sanMarcoCampanile": {
+            "x": 0,
+            "y": 0,
+            "w": 64,
+            "h": 232,
+            "anchorX": 32,
+            "anchorY": 232
+          },
+          "sanMarcoCanonica": {
+            "x": 570,
+            "y": 234,
+            "w": 144,
+            "h": 120,
+            "anchorX": 96,
+            "anchorY": 120
+          },
+          "sanNicolo": {
+            "x": 440,
+            "y": 234,
+            "w": 128,
+            "h": 124,
+            "anchorX": 48,
+            "anchorY": 124
+          },
+          "sanNicoloCampanile": {
+            "x": 796,
+            "y": 0,
+            "w": 64,
+            "h": 152,
+            "anchorX": 32,
+            "anchorY": 152
+          },
+          "sanNicoloMonastery": {
+            "x": 684,
+            "y": 384,
+            "w": 128,
+            "h": 102,
+            "anchorX": 64,
+            "anchorY": 102
+          },
+          "sanZaccaria": {
+            "x": 716,
+            "y": 234,
+            "w": 112,
+            "h": 120,
+            "anchorX": 48,
+            "anchorY": 120
+          },
+          "smAmbo": {
+            "x": 448,
+            "y": 596,
+            "w": 64,
+            "h": 72,
+            "anchorX": 32,
+            "anchorY": 72
+          },
+          "smApse": {
+            "x": 260,
+            "y": 0,
+            "w": 144,
+            "h": 176,
+            "anchorX": 96,
+            "anchorY": 176
+          },
+          "smCiborium": {
+            "x": 212,
+            "y": 498,
+            "w": 64,
+            "h": 96,
+            "anchorX": 32,
+            "anchorY": 96
+          },
+          "smCutS": {
+            "x": 924,
+            "y": 596,
+            "w": 96,
+            "h": 64,
+            "anchorX": 32,
+            "anchorY": 64
+          },
+          "smCutW": {
+            "x": 0,
+            "y": 686,
+            "w": 96,
+            "h": 64,
+            "anchorX": 64,
+            "anchorY": 64
+          },
+          "smCutW3": {
+            "x": 344,
+            "y": 686,
+            "w": 80,
+            "h": 56,
+            "anchorX": 48,
+            "anchorY": 56
+          },
+          "smPier": {
+            "x": 0,
+            "y": 596,
+            "w": 32,
+            "h": 88,
+            "anchorX": 16,
+            "anchorY": 88
+          },
+          "smPierCut": {
+            "x": 0,
+            "y": 752,
+            "w": 32,
+            "h": 32,
+            "anchorX": 16,
+            "anchorY": 32
+          },
+          "smScreen": {
+            "x": 426,
+            "y": 686,
+            "w": 80,
+            "h": 56,
+            "anchorX": 64,
+            "anchorY": 56
+          },
+          "smWallE": {
+            "x": 600,
+            "y": 0,
+            "w": 96,
+            "h": 160,
+            "anchorX": 64,
+            "anchorY": 160
+          },
+          "smWallN": {
+            "x": 698,
+            "y": 0,
+            "w": 96,
+            "h": 160,
+            "anchorX": 32,
+            "anchorY": 160
+          },
+          "vBannerBlue": {
+            "x": 214,
+            "y": 596,
+            "w": 32,
+            "h": 80,
+            "anchorX": 16,
+            "anchorY": 80
+          },
+          "vBannerGreen": {
+            "x": 248,
+            "y": 596,
+            "w": 32,
+            "h": 80,
+            "anchorX": 16,
+            "anchorY": 80
+          },
+          "vBannerRed": {
+            "x": 282,
+            "y": 596,
+            "w": 32,
+            "h": 80,
+            "anchorX": 16,
+            "anchorY": 80
+          },
+          "vBargeI": {
+            "x": 574,
+            "y": 686,
+            "w": 64,
+            "h": 46,
+            "anchorX": 48,
+            "anchorY": 46
+          },
+          "vBargeJ": {
+            "x": 640,
+            "y": 686,
+            "w": 64,
+            "h": 46,
+            "anchorX": 16,
+            "anchorY": 46
+          },
+          "vCouncilAwning": {
+            "x": 678,
+            "y": 596,
+            "w": 80,
+            "h": 66,
+            "anchorX": 48,
+            "anchorY": 66
+          },
+          "vDogeGalleyJ": {
+            "x": 830,
+            "y": 234,
+            "w": 112,
+            "h": 116,
+            "anchorX": 16,
+            "anchorY": 116
+          },
+          "vGalleyI": {
+            "x": 260,
+            "y": 384,
+            "w": 112,
+            "h": 112,
+            "anchorX": 96,
+            "anchorY": 112
+          },
+          "vGalleyJ": {
+            "x": 374,
+            "y": 384,
+            "w": 112,
+            "h": 112,
+            "anchorX": 16,
+            "anchorY": 112
+          },
+          "vHullOnStocks": {
+            "x": 116,
+            "y": 596,
+            "w": 96,
+            "h": 84,
+            "anchorX": 64,
+            "anchorY": 84
+          },
+          "vLandingShed": {
+            "x": 760,
+            "y": 596,
+            "w": 80,
+            "h": 66,
+            "anchorX": 48,
+            "anchorY": 66
+          },
+          "vMarketBooth": {
+            "x": 842,
+            "y": 596,
+            "w": 80,
+            "h": 66,
+            "anchorX": 48,
+            "anchorY": 66
+          },
+          "vPavilionA": {
+            "x": 382,
+            "y": 596,
+            "w": 64,
+            "h": 76,
+            "anchorX": 32,
+            "anchorY": 76
+          },
+          "vPavilionB": {
+            "x": 514,
+            "y": 596,
+            "w": 64,
+            "h": 72,
+            "anchorX": 32,
+            "anchorY": 72
+          },
+          "vRoundShipI": {
+            "x": 862,
+            "y": 0,
+            "w": 112,
+            "h": 148,
+            "anchorX": 80,
+            "anchorY": 148
+          },
+          "vRoundShipJ": {
+            "x": 0,
+            "y": 234,
+            "w": 112,
+            "h": 148,
+            "anchorX": 32,
+            "anchorY": 148
+          },
+          "vTransportI": {
+            "x": 244,
+            "y": 234,
+            "w": 96,
+            "h": 128,
+            "anchorX": 64,
+            "anchorY": 128
+          },
+          "vTransportJ": {
+            "x": 342,
+            "y": 234,
+            "w": 96,
+            "h": 128,
+            "anchorX": 32,
+            "anchorY": 128
+          },
+          "vh2x2b": {
+            "x": 316,
+            "y": 596,
+            "w": 64,
+            "h": 80,
+            "anchorX": 32,
+            "anchorY": 80
+          },
+          "vh2x3b": {
+            "x": 34,
+            "y": 596,
+            "w": 80,
+            "h": 88,
+            "anchorX": 32,
+            "anchorY": 88
+          },
+          "vh2x4a": {
+            "x": 278,
+            "y": 498,
+            "w": 96,
+            "h": 96,
+            "anchorX": 32,
+            "anchorY": 96
+          },
+          "vh2x4b": {
+            "x": 376,
+            "y": 498,
+            "w": 96,
+            "h": 96,
+            "anchorX": 32,
+            "anchorY": 96
+          },
+          "vh2x4c": {
+            "x": 474,
+            "y": 498,
+            "w": 96,
+            "h": 96,
+            "anchorX": 32,
+            "anchorY": 96
+          },
+          "vh3x3a": {
+            "x": 488,
+            "y": 384,
+            "w": 96,
+            "h": 104,
+            "anchorX": 48,
+            "anchorY": 104
+          },
+          "vh3x3b": {
+            "x": 586,
+            "y": 384,
+            "w": 96,
+            "h": 104,
+            "anchorX": 48,
+            "anchorY": 104
+          },
+          "vh4x2a": {
+            "x": 572,
+            "y": 498,
+            "w": 96,
+            "h": 96,
+            "anchorX": 64,
+            "anchorY": 96
+          },
+          "vh4x2b": {
+            "x": 670,
+            "y": 498,
+            "w": 96,
+            "h": 96,
+            "anchorX": 64,
+            "anchorY": 96
+          },
+          "vh4x2c": {
+            "x": 768,
+            "y": 498,
+            "w": 96,
+            "h": 96,
+            "anchorX": 64,
+            "anchorY": 96
+          },
+          "vl1x1a": {
+            "x": 34,
+            "y": 752,
+            "w": 32,
+            "h": 30,
+            "anchorX": 16,
+            "anchorY": 30
+          },
+          "vl1x1b": {
+            "x": 872,
+            "y": 686,
+            "w": 32,
+            "h": 38,
+            "anchorX": 16,
+            "anchorY": 38
+          },
+          "vl1x2a": {
+            "x": 906,
+            "y": 686,
+            "w": 48,
+            "h": 38,
+            "anchorX": 16,
+            "anchorY": 38
+          },
+          "vl1x2b": {
+            "x": 706,
+            "y": 686,
+            "w": 48,
+            "h": 46,
+            "anchorX": 16,
+            "anchorY": 46
+          },
+          "vl2x1a": {
+            "x": 956,
+            "y": 686,
+            "w": 48,
+            "h": 38,
+            "anchorX": 32,
+            "anchorY": 38
+          },
+          "vl2x1b": {
+            "x": 756,
+            "y": 686,
+            "w": 48,
+            "h": 46,
+            "anchorX": 32,
+            "anchorY": 46
+          },
+          "vl2x2a": {
+            "x": 508,
+            "y": 686,
+            "w": 64,
+            "h": 54,
+            "anchorX": 32,
+            "anchorY": 54
+          },
+          "vl2x2b": {
+            "x": 806,
+            "y": 686,
+            "w": 64,
+            "h": 46,
+            "anchorX": 32,
+            "anchorY": 46
+          },
+          "vl2x3a": {
+            "x": 98,
+            "y": 686,
+            "w": 80,
+            "h": 62,
+            "anchorX": 32,
+            "anchorY": 62
+          },
+          "vl3x2a": {
+            "x": 180,
+            "y": 686,
+            "w": 80,
+            "h": 62,
+            "anchorX": 48,
+            "anchorY": 62
+          },
+          "vl3x2b": {
+            "x": 262,
+            "y": 686,
+            "w": 80,
+            "h": 62,
+            "anchorX": 48,
+            "anchorY": 62
+          },
+          "vl3x3a": {
+            "x": 580,
+            "y": 596,
+            "w": 96,
+            "h": 70,
+            "anchorX": 48,
+            "anchorY": 70
+          }
+        }
+      },
+      "delivered": [
+        "crate_0",
+        "forestTree_0",
+        "forestTree_1",
+        "fountain_0",
+        "galley_0",
+        "galley_1",
+        "pole_0",
+        "stall_0",
+        "tent_0",
+        "tent_1",
+        "terrainBackdrop",
+        "tree_0",
+        "tree_1",
+        "tree_2",
+        "vine_0"
+      ]
     },
     "ch04_sea": {
       "image": "ch04_sea.png",
