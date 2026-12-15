@@ -140,7 +140,7 @@ Save as: **sanGeminiano.png** · spec sheet: pages/sanGeminiano.png · stands in
 
 ```text
 Isometric pixel art at 2:1 (ground edges rise 1 px for every 2 px across, 26.57 degrees, NOT 30), one object alone on a transparent background, a square canvas, a clear margin of empty canvas on every side (nothing touches the canvas's edges).
-What: San Geminiano, the small church Ziani rebuilt at the Piazza's west end: brick, a low bell-gable, its SOUTH flank (lower-right) with a side portal and its WEST end (lower-left) with the apse; its east front faces the square and is not seen from this side.
+What: San Geminiano, the small church Ziani rebuilt at the Piazza's west end, drawn BROAD to fit its footprint (ADAPTATION: its true plan is not known): brick, one straight tiled roof whose ridge runs east from the middle of its WEST end (lower-left, lit, the long face here: a broad gable end), a semicircular brick apse standing out from the middle of that west wall under its own half-cone tiled roof; its SOUTH flank (lower-right, shaded, the short face) with one arched side portal and two small round-arched windows; a low bell-gable on the ridge's east end; its east front faces the square and is not seen from this side.
 Footprint: 4 x 3 tiles, a diamond 112 x 56 px at 1:1. The lower-left face (WEST, lit) runs along 4 tiles, the lower-right face (SOUTH, shaded) along 3 tiles. The walls rise straight up from the diamond's edges; nothing below its two lower edges (no ground, shadow, plinth, steps or stair outside it).
 The diamond's left and right corners are the drawing's left and right edges: eaves, a roof or an awning never stand out beyond them (what does is cut), and the height is measured over the walls' diamond.
 Height: walls 28 px (about 1.5 storeys) + roof 12 px = 40 px above the diamond. The whole drawing at 1:1 is 112 x 96 px, 1.2 times as wide as it is tall: keep exactly that outline; drawn 4x it is 448 x 384.
@@ -564,7 +564,7 @@ Footprint: 2 x 4 tiles, a diamond 96 x 48 px at 1:1. The lower-left face (WEST, 
 The diamond's left and right corners are the drawing's left and right edges: eaves, a roof or an awning never stand out beyond them (what does is cut), and the height is measured over the walls' diamond.
 Height: walls 100 px (about 5.5 storeys) + roof 12 px = 112 px above the diamond. The whole drawing at 1:1 is 96 x 160 px, 1.7 times as tall as it is wide: keep exactly that outline; drawn 4x it is 384 x 640.
 Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent, never white. No text, letters or signature. Venice, 1201-1202.
-Colours (each ramp base, shade, light): roof #f06456 #975554 #f0ac8e; walls and stone #d8c99b #89947f #e6d7ab; timber #8e5b3b #5b5044 #c7a983; cloth #d86843 #895849 #e6ae86; outlines in the inks.
+Colours (each ramp base, shade, light): roof #f06456 #975554 #f0ac8e; walls and stone #d8c99b #89947f #e6d7ab; timber #8e5b3b #5b5044 #c7a983; cloth #d86843 #895849 #e6ae86; gold #d2b06d #8e5b3b #e3cc98; outlines in the inks.
 Avoid: Gothic tracery, Renaissance altars.
 ```
 
@@ -579,7 +579,7 @@ Footprint: 4 x 2 tiles, a diamond 96 x 48 px at 1:1. The lower-left face (WEST, 
 The diamond's left and right corners are the drawing's left and right edges: eaves, a roof or an awning never stand out beyond them (what does is cut), and the height is measured over the walls' diamond.
 Height: walls 100 px (about 5.5 storeys) + roof 12 px = 112 px above the diamond. The whole drawing at 1:1 is 96 x 160 px, 1.7 times as tall as it is wide: keep exactly that outline; drawn 4x it is 384 x 640.
 Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent, never white. No text, letters or signature. Venice, 1201-1202.
-Colours (each ramp base, shade, light): roof #f06456 #975554 #f0ac8e; walls and stone #d8c99b #89947f #e6d7ab; timber #8e5b3b #5b5044 #c7a983; cloth #d86843 #895849 #e6ae86; outlines in the inks.
+Colours (each ramp base, shade, light): roof #f06456 #975554 #f0ac8e; walls and stone #d8c99b #89947f #e6d7ab; timber #8e5b3b #5b5044 #c7a983; cloth #d86843 #895849 #e6ae86; gold #d2b06d #8e5b3b #e3cc98; outlines in the inks.
 Avoid: Gothic tracery, Renaissance altars.
 ```
 
@@ -703,7 +703,7 @@ Footprint: 6 x 3 tiles, a diamond 144 x 72 px at 1:1. The lower-left face (WEST,
 The diamond's left and right corners are the drawing's left and right edges: eaves, a roof or an awning never stand out beyond them (what does is cut), and the height is measured over the walls' diamond.
 Height: walls 88 px (about 5 storeys) + roof 16 px = 104 px above the diamond. The whole drawing at 1:1 is 144 x 176 px, 1.2 times as tall as it is wide: keep exactly that outline; drawn 4x it is 576 x 704.
 Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent, never white. No text, letters or signature. Venice, 1201-1202.
-Colours (each ramp base, shade, light): roof #f06456 #975554 #f0ac8e; walls and stone #d8c99b #89947f #e6d7ab; timber #8e5b3b #5b5044 #c7a983; cloth #d86843 #895849 #e6ae86; outlines in the inks.
+Colours (each ramp base, shade, light): roof #f06456 #975554 #f0ac8e; walls and stone #d8c99b #89947f #e6d7ab; timber #8e5b3b #5b5044 #c7a983; cloth #d86843 #895849 #e6ae86; gold #d2b06d #8e5b3b #e3cc98; outlines in the inks.
 Avoid: the 1506 remake as it is now, later altars.
 ```
 
@@ -718,7 +718,7 @@ Footprint: 2 x 2 tiles, a diamond 64 x 32 px at 1:1, the lower-left side (WEST, 
 The diamond's left and right corners are the drawing's left and right edges: eaves, a roof or an awning never stand out beyond them (what does is cut), and the height is measured over the posts' diamond.
 Height: posts 48 px + roof 16 px = 64 px above the diamond. The whole drawing at 1:1 is 64 x 96 px, 1.5 times as tall as it is wide: keep exactly that outline; drawn 4x it is 256 x 384.
 Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never black). Hard pixel edges: no anti-aliasing, glow or drop shadow. Openings you see through are transparent, never white. No text, letters or signature. Venice, 1201-1202.
-Colours (each ramp base, shade, light): roof #f06456 #975554 #f0ac8e; walls and stone #d8c99b #89947f #e6d7ab; timber #8e5b3b #5b5044 #c7a983; cloth #d86843 #895849 #e6ae86; outlines in the inks.
+Colours (each ramp base, shade, light): roof #f06456 #975554 #f0ac8e; walls and stone #d8c99b #89947f #e6d7ab; timber #8e5b3b #5b5044 #c7a983; cloth #d86843 #895849 #e6ae86; gold #d2b06d #8e5b3b #e3cc98; outlines in the inks.
 Avoid: the Baroque altars, the Pala as enlarged in 1209 and 1345.
 ```
 

@@ -150,9 +150,11 @@ STYLE_LINE = ("Light from the left. Outlines #0a5a5b, #063f43, #211b2b (never bl
               "No text, letters or signature. Venice, 1201-1202.")
 
 # The VIBRANT ramps an image prompt names (catalogue.json palette.vibrant): a building's four, a prop's
-# by what it is (its key, or its key's stem before "_").
+# by what it is (its key, or its key's stem before "_"); and the gold accent (palette.accents, colours
+# of the same palette) for what its depicts calls gold (San Marco's mosaics and the Pala d'Oro).
 RAMPS = {"roof": "roof", "walls and stone": "wall", "timber": "floor", "cloth": "cloth",
-         "foliage": "foliage", "deep water": "deep"}
+         "foliage": "foliage", "deep water": "deep", "gold": "gold"}
+GOLD = re.compile(r"\bgold", re.IGNORECASE)
 BUILDING_RAMPS = ("roof", "walls and stone", "timber", "cloth")
 OBJECT_RAMPS = {
     "fountain": ("walls and stone",), "pole": ("timber",), "stall": ("timber", "cloth"),
@@ -283,8 +285,10 @@ def avoid_of(item: dict, index: dict[str, dict]) -> str:
 
 def ramps_of(item: dict) -> tuple[str, ...] | None:
     if item["group"] == "building":
-        return BUILDING_RAMPS
-    return OBJECT_RAMPS.get(item["key"]) or OBJECT_RAMPS.get(item["key"].split("_")[0])
+        ramps = BUILDING_RAMPS
+    else:
+        ramps = OBJECT_RAMPS.get(item["key"]) or OBJECT_RAMPS.get(item["key"].split("_")[0])
+    return ramps + ("gold",) if ramps and GOLD.search(item["depicts"]) else ramps
 
 
 def colour_line(item: dict, palette: dict, inks: bool = True) -> str:
@@ -793,7 +797,7 @@ def main() -> int:
     catalogue = json.loads((BRIEF / "catalogue.json").read_text())
     items = catalogue["items"]
     index = {i["key"]: i for i in items}
-    palette = catalogue["palette"]["vibrant"]
+    palette = {**catalogue["palette"]["vibrant"], **catalogue["palette"].get("accents", {})}
     problems = check_batches(items)
     if problems:
         print("\n".join(f"error  {p}" for p in problems))

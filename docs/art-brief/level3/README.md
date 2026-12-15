@@ -60,7 +60,10 @@ tear / mask / halo props and their HUD icons belong to other briefs).
 6. **Palette (D9).** Draw with the `ch03_venice` **VIBRANT** ramps (`palette.vibrant` in
    `catalogue.json`; every page shows them) and the inks. The same drawing goes into **both** art
    banks unchanged (`public/environment-ink/` and `public/environment-ink-vibrant/`): the current
-   bank's teal ramps, also on every page, are for reference only.
+   bank's teal ramps, also on every page, are for reference only. One accent, **gold**
+   (`palette.accents.gold`: #d2b06d, shaded #8e5b3b, lit #e3cc98, colours of those ramps), is for
+   what a key's words call gold (San Marco's mosaics, the Pala d'Oro); the kit names it in those
+   keys' image prompts.
 7. **Scale (D11).** A storey is 18 px, a roof about 12 px. The cast is out of scale on purpose and
    stays so: Zampano is 30 px tall, a man 93 px (about five storeys, about ten times the buildings'
    scale). Every page draws that strip at its x4.

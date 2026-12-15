@@ -42,7 +42,12 @@ kind('ospizioOrseolo', 5, 3, 14, 10, L,
      "the Orseolo pilgrims' hospice and its row on the Piazza's south side: LOW (the square lies behind it on screen): one storey and a loft, brick, a timber gallery and shop shutters on the SOUTH face (+i) toward the Molo, tiled roof. KNOWN: the hospice stood on the square's south side by the campanile; LIKELY: the line of its front (the square's 1202 south edge); CONJECTURE: its form.",
      'the Procuratie Nuove (from 1581), the Library (1537)', 'LIKELY')
 kind('sanGeminiano', 4, 3, 28, ROOF, L,
-     "San Geminiano, the small church Ziani rebuilt at the Piazza's west end: brick, a low bell-gable, its SOUTH flank (+i) with a side portal and its WEST end (+j) with the apse; its east front faces the square and is not seen from this side.",
+     ("San Geminiano, the small church Ziani rebuilt at the Piazza's west end, drawn BROAD to fit its footprint "
+      "(ADAPTATION: its true plan is not known): brick, one straight tiled roof whose ridge runs east from the middle "
+      "of its WEST end (+j, lit, the long face here: a broad gable end), a semicircular brick apse standing out from "
+      "the middle of that west wall under its own half-cone tiled roof; its SOUTH flank (+i, shaded, the short face) "
+      "with one arched side portal and two small round-arched windows; a low bell-gable on the ridge's east end; its "
+      "east front faces the square and is not seen from this side."),
      "Sansovino's church of 1557, the Ala Napoleonica (1807)", 'LIKELY')
 # ------------------------------------------------------------------------------------- Castello
 kind('sanZaccaria', 3, 4, 44, 20, L,
