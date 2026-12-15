@@ -156,7 +156,13 @@ func _show_frame() -> void:
 
 
 func _process(delta: float) -> void:
+	# The clock stays within one loop of the animation (the screen is kept on: it may run for hours).
+	var period: float = 0.0
+	for hold: float in IDLE_HOLDS_MS:
+		period += hold / 1000.0
 	_time += delta
+	while _time >= period:
+		_time -= period
 	_show_frame()
 	_frames += 1
 	if _shot_path != "" and _frames == SHOT_FRAMES:

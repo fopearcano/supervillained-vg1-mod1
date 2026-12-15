@@ -5812,4 +5812,8 @@ beside it (not imported, not exported) until phase 03 adds its frames; `scripts/
 check (dump, bake, edition filter, tools data, smoke) as soon as the phase that makes it has made it, by the name its
 phase file gives; `scripts/godot/export.sh` fails an APK whose signer is not the port key (the fallback key `setup.sh`
 gives the editor would verify too, and the phone would refuse the update); `godot/default_bus_layout.tres` holds the
-Music and SFX buses the audio engine of phase 03 sends to.
+Music and SFX buses the audio engine of phase 03 sends to. The Android preset's adaptive icon, planned for phase 17, is
+set already from the current app's own layers (`godot/icon_foreground.png`: the Capacitor app's 432 px
+`ic_launcher_foreground.png`, made by `scripts/gen-android-assets.mjs` inside the safe circle; `godot/icon_background.png`:
+its background colour #3E2846), so the test app's icon is not the 192 px icon stretched and cut by the launcher's
+mask; phase 17 makes all of them with that script.
