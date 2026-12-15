@@ -460,4 +460,25 @@ Improvements and bugs the Godot port finds (docs/godot-port/): the port keeps th
 anything a port session would like to change waits here for the switch-over (phase 18). One line each: what, where
 (the TS file and the Godot file), the phase that found it.
 
-- (none yet)
+- `rgba`'s parse cache key is `hex + a` with no separator, so `('#abcde', 1255)` and `('#abcde1', 255)` share an entry;
+  `rgba` does not mask r, g, b with `& 255`, so a negative parse spills into the other channels; `mixHex` clamps neither
+  t nor the channels (t outside [0, 1] gives text that is no colour). Only malformed input or t outside [0, 1] reaches
+  them; the game never does. `src/core/util/color.ts`, `godot/src/core/util/color.gd`; phase 01.
+- `dirFromScreenVector` with a NaN component indexes `DIRS_BY_ANGLE[NaN]` and returns undefined, not a direction (the
+  port would log an out-of-bounds error); `insideDiamond`'s `w` and `h` are typed as the literals 32 and 16 by their
+  `as const` defaults (`w: number = TW` would fix it). Neither is reached. `src/core/math/projection.ts`,
+  `godot/src/core/math/projection.gd`; phase 01.
+- `new Rng(0)`, `new Rng(2 ** 32)`, `new Rng(NaN)` and `new Rng(0x9e3779b9)` draw the same stream
+  (`seed >>> 0 || 0x9e3779b9`); `Rng.pick` on an empty array returns undefined despite its `!` (null in Godot). Harmless
+  for the game's seeds. `src/core/util/rng.ts`, `godot/src/core/util/rng.gd`; phase 01.
+- `Emitter`: one unsubscribe removes every registration of the same function (one added twice included), and a handler
+  unsubscribed during an emit is still called in that emit. Kept and tested. `src/core/util/emitter.ts`,
+  `godot/src/core/util/emitter.gd`; phase 01.
+- `areaDownscale` and `cropRGBA` do not check that sizes and windows are integers (a fraction indexes the typed arrays
+  with fractional indices and quietly gives NaN or 0 pixels); every caller passes integers. `src/core/util/resample.ts`,
+  `godot/src/core/util/resample.gd` (its sizes are ints); phase 01.
+- `compareDepth`'s 1e-6 tolerance is not a strict weak order (a ~ b and b ~ c without a ~ c), so near ties in the
+  painter's sort depend on the sorting algorithm (README, D8: visual only, accepted). `src/core/math/depth.ts`; phase 01.
+- Speed: `SvRandom.random()` takes about 1.4 us a draw and `Rng.hash2` about 3.6 us in headless Godot (both through
+  `JsMath.imul`, which takes doubles); a playtest's 580,000 draws cost about 0.8 s. An int-only imul could halve it if a
+  phone ever needs it (output-neutral). `godot/src/port/sv_random.gd`, `godot/src/core/util/rng.gd`; phase 01.

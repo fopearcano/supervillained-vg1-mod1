@@ -17,11 +17,12 @@ random draws, same text. Anything to improve goes into `docs/BACKLOG.md` ("After
 npm run godot:setup                 # toolchain (scripts/godot/setup.sh), idempotent
 npm run godot:prepare               # copy the art into godot/art/, import, parse every .gd
 npm run godot:test [-- <filter>]    # unit tests, headless (godot/tests/run_tests.gd)
-npm run godot:dump                  # fixtures and data from the TS (the harness's Chromium by default); :check fails if stale
+npm run godot:dump [-- --only=<area,...>]   # fixtures, data and config.gd from the TS (the harness's Chromium); :check fails if stale
 npm run godot:bake                  # font atlas and placeholder art baked from the TS (godot/art-baked/); :check
 npm run godot:shot -- --scenario=<id>   # one screenshot under Xvfb; godot:screens for the set; godot:compare for TS vs Godot
 npm run godot:smoke -- [ids|groups]     # sub-levels and flow checks, headless
-npm run godot:trace -- --story=3.2      # TS and Godot step by step; the first step that differs
+npm run godot:trace -- --story=3.2      # TS and Godot step by step; the first step that differs (01: the TS side only)
+node scripts/godot/trace_diff.mjs a.jsonl b.jsonl   # two traces compared (d: fields within 1e-6, the rest exactly)
 npm run godot:playtest -- [flags]       # the autopilot, headless; the report in the TS format
 npm run godot:web | godot:web:greenzone | godot:websmoke
 npm run godot:apk | godot:apk:greenzone | godot:release | godot:release:greenzone
@@ -65,19 +66,48 @@ Layers as in the TS (an import points down): `main.gd` and `core/flow` -> `conte
    - `Math.round(x)` is `JsMath.round(x)` (halves go up: -2.5 gives -2), never `round()`.
    - `Math.floor` for an index is `floori`; `%` on floats is `JsMath.rem` (the sign of the dividend; `posmod` differs);
      `a / b` with two ints never.
-   - `Math.hypot` is `JsMath.hypot` (V8's algorithm, exact). `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2`,
-     `exp`, `log`, `pow`, `**`, `sqrt` (and `tanh`) are `JsMath.*` too, anywhere in `godot/src/` outside `port/`, logic
-     and drawing alike (the lint cannot tell them apart inside a file, and a wrapper costs nothing): thin wrappers of
-     Godot's built-ins, the platform's maths, which may differ from Chromium's by an ulp or two (accepted: README, D8).
-     They stay in one place so an exact version could slot in later; never port a maths library.
-   - `Math.imul`, `>>> 0`, `| 0`, `<<`, `>>>` are `JsMath.imul/u32/i32/shl/ushr`.
+   - `Math.hypot` is `JsMath.hypot` (V8's algorithm, exact; `hypot3`, `hypot_n` for more arguments). `sin`, `cos`,
+     `tan`, `asin`, `acos`, `atan`, `atan2`, `exp`, `log`, `pow`, `**`, `sqrt` (and `tanh`) are `JsMath.*` too, anywhere
+     in `godot/src/` outside `port/`, logic and drawing alike (the lint cannot tell them apart inside a file, and a
+     wrapper costs nothing): thin wrappers of Godot's built-ins, the platform's maths, which may differ from Chromium's by
+     an ulp or two (accepted: README, D8; measured in phase 01: within 1 ulp, most samples bit-exact). They stay in one
+     place so an exact version could slot in later; never port a maths library. The wrappers keep JS's domain rules where
+     Godot's differ: Godot's `asin`/`acos` clamp their argument to [-1, 1], JS gives NaN outside; `JsMath.pow` gives NaN
+     for a NaN exponent and for 1 or -1 to an infinite power (C gives 1), and V8's exact cases (`x ** 2` is `x * x`,
+     write it so; `** 1`, `** -1`, `** 0.5`).
+   - GDScript resolves a bare call of a global function (`sin`, `round`, `max`, `seed`, `range`, `str`...) to Godot's,
+     even inside a class that defines a static function of that name (inside `JsMath`, `sin(x)` is Godot's; inside
+     `Rng`, `range(...)` is Godot's: call `self.range(...)`): always qualify. A variable or parameter named like one
+     (`sign`, `seed`, `max`, `min`, `range`, `len`, `int`) is a parse error (`shadowed_global_identifier`): rename it
+     (`min_value`, `length`, `int_in`), and a constructor parameter named like the member it sets is `p_x`.
+   - `Math.floor`, `ceil`, `abs` are `floorf`, `ceilf`, `absf` (the same IEEE results). `Math.max`/`min` are `maxf`/`minf`
+     only where no NaN and no signed zero can reach them (`maxf(0.0, -0.0)` is -0, JS's `Math.max(0, -0)` is 0;
+     `maxf(NAN, 1.0)` is 1, JS gives NaN); otherwise `JsMath.max`/`min`. `Math.sign` is `JsMath.sign` (`signf(-0.0)` is
+     +0). `Math.PI` is `PI`, `Math.SQRT2` is `JsMath.SQRT2`.
+   - `Math.imul`, `>>> 0`, `| 0`, `<<`, `>>`, `>>>` are `JsMath.imul/u32/i32/shl/shr/ushr` (ints in, ints out; JS's
+     ToInt32 of any double). A store into a `Uint8ClampedArray` is `JsMath.u8_clamp(x)` into a `PackedByteArray` (ties
+     to even); a `Float32Array` is a `PackedFloat32Array` (its stores round like JS's; `Math.fround` is `JsMath.fround`).
+   - **Float literals Godot reads exactly.** Godot's float parser is not correctly rounded (`0.016666666666666666`,
+     `9007199254740991.0`, `1.0e-300`, `1.0e24` come out an ulp or more off). Measured in phase 01 on 18,179 literals: it
+     reads the written digits (every zero counts, `_` apart) as an integer M times 10^X, the fraction digits moved into
+     X, and is exact only when M has at most 18 digits, M <= 2^53 and -22 <= X <= 22. Keep a literal within that (short
+     decimals like `0.62` or `2.2` are), else write what the TS computes (`1.0 / 60.0`), an integer constant
+     (`const TWO53: float = 9007199254740992`), or an exact quotient as `config.gd` does (`<odd integer> / <power of two
+     up to 2^30>.0 / ...`; a whole number `float(<integer>) * 2^k.0`). The lint applies that rule outside `config/`,
+     which `npm run godot:dump` proves leaf by leaf.
    - `a || b` on numbers is `a if a != 0.0 else b` (and NaN counts as false); `x ?? y` is an explicit null check.
-   - `toFixed(n)` is `JsMath.to_fixed(x, n)` (an exact tie goes to the larger n, as JS does); a non-integer the TS shows
+   - `toFixed(n)` is `JsMath.to_fixed(x, n)` for n = 0..100 (an exact tie goes to the larger magnitude, as JS does;
+     Godot's `String.num(x, n)` is printf's `%.nf`, ties to even, trailing zeros dropped to one, and it writes at most 32
+     decimals, so `to_fixed` builds longer ones from the bits; an n outside 0..100 logs an error, JS's RangeError); `+x.toFixed(n)` (a debug state's number) is
+     `JsNumber.parse_decimal(JsMath.to_fixed(x, n))`, never `snappedf` or a rounding; a non-integer the TS shows
      as text goes through `JsNumber.to_str(x)` (no `3.0`). Port each formatting call as it is (`toFixed`, `padStart`,
      `String(x)`) and check its text against a fixture. Settings, records and saves are JSON through `JsJson` (Godot's
      `JSON` with keys in insertion order and 17 significant digits).
    - **No `Vector2` in logic** (`systems/`, entity `step`/`update`, story rules, the autopilot): positions are two
-     `float`s. `Vector2` only where a node is placed or drawn.
+     `float`s. `Vector2` only where a node is placed or drawn. The TS's `{x, y}` and rectangle objects are the inner
+     classes settled in phase 01: `SvProjection.Vec2` (x, y), `Depth.Rect` (x, y, w, h), `Depth.Sortable` (gx, gy,
+     depth_bias, id: `Depth.compare_depth` reads those members from any object), `SvCurve.Bend` (the TS `Curve`: Godot
+     owns that name); never `Rect2` (float32 too).
 4. **Random draws in the TS order.** Every `Math.random()` is `SvRandom.random()`, at the same place, in the same
    order, cosmetic ones included (a particle's draw moves the next cat's). Every `new Rng(seed)` is `Rng.new(seed)`
    (mulberry32, bit-exact). Never Godot's `randf()`, `randi()` or `RandomNumberGenerator` in game code.
@@ -135,7 +165,36 @@ Layers as in the TS (an import points down): `main.gd` and `core/flow` -> `conte
   fixture that disagrees with Godot beyond the tolerance means the port is wrong (or, rarely, the dump: fix the dump).
 - A Godot test holds only the cases whose code exists; the cases that need a later phase come with it (`FILES.md`
   notes).
-- `test_conventions.gd` lints rules 1 (unique `class_name`s, none a Godot class), 3, 4, 5, 9 and 10 over `godot/src/`.
+- `test_conventions.gd` lints rules 1 (unique `class_name`s, none a Godot class or built-in type; the `## Port of`
+  header naming the file's own `FILES.md` target), 2 (untyped `var`, `for`, parameters, missing return types; a
+  `@warning_ignore` of the three warnings that are errors, outside `port/`), 3 (bare maths, `sinh` and the other
+  hyperbolics, Godot helpers with no TS twin such as `snappedf`, `ease`, `lerp_angle`; `**`; `JSON`; float literals
+  Godot misreads, integer literals past int64; `Vector2`, `Rect2`, `Transform2D`, `PackedVector2Array` in `systems/`),
+  4 (Godot's random numbers, `shuffle`, `pick_random`), 5 and 10 (art preloads in either quote, relative ones, `uid://`;
+  `.tscn` and `.tres` referring to art) over `godot/src/`, with calls split over lines, and proves itself on bad
+  samples. A line that must break a rule ends in `# lint-ok: <reason>`. `@warning_ignore("integer_division")` covers
+  only the statement it precedes (Godot 4.8), and only `port/` may use it (big-integer limbs). It cannot see what needs
+  types: Godot's maths through methods (`Vector2.length()`, `angle()`, `rotated()`, `from_angle()`) and `str()` of a
+  float; the side-by-side review checks those by eye.
+- A fixture over 1 MB is binary: `binary(area, name, source, layout, values)` in `scripts/godot/dump/_lib.ts` writes
+  `<name>.bin` (little-endian float64, NaN canonical) and a small `<name>.json` with the layout; read it with
+  `Fixtures.doubles("<area>/<name>.bin")`. Every NaN a dump writes is the canonical one (V8 does not keep a NaN's bits
+  from run to run).
+- `Fixtures.load` decodes every string starting with `d:`: a fixture whose data is such text stores it without the
+  prefix. Godot's `JSON` reads every number as a float (integers exactly up to 2^53). `get_script_constant_map()`'s
+  keys are StringNames, which sort by identity: convert them to String before sorting.
+- An `Emitter` (or any RefCounted) whose handlers capture it, its owner or an unsubscribe Callable makes a reference
+  cycle Godot's reference counting never frees (JS's collector does): an owner `clear()`s its Emitter when it is done
+  (a test that leaves one logs "ObjectDB instances leaked at exit"). A handler takes 0 or 1 parameter (JS ignores extra
+  arguments, GDScript refuses them).
+- The traces (`scripts/godot/ts_trace.mjs`): `kind` is the running step's TS constructor name exactly: `"Object"` for a
+  step the TS builds as an object literal (call, fx, wait, branch, stage...), `"ResumeStep"` for a step resumed after a
+  cut-in, null when none runs; its Godot twin writes the same. A story line names its sub-level (`sub`: a trace runs on
+  into the next one, as the playtest does); `minis` are written as the report writes them (`Boat:won`); `walk` is there
+  only while the walk (or its ResumeStep) is the current step. Green Zone lines carry `facing` and `playerState` at the
+  top level.
+- Two agents or tools working in one tree at once run every Godot or dump command under one lock
+  (`flock build/godot.lock <command>`): two imports or two dumps at once race on `godot/.godot/` and `INDEX.json`.
 - A sub-level is at parity when `npm run godot:trace -- --story=X.Y` reports no difference to its end (discrete fields
   exact, continuous ones within 1e-6). A first discrete difference right after continuous fields within tolerance (float
   noise at a boundary), or a TS load landing at a batch's end, is recorded in `STATUS.md` with its step, and the

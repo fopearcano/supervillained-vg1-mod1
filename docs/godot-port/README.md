@@ -396,14 +396,16 @@ A Godot test covers every `it()` of its TS twin (`FILES.md`, tests table) and th
 `Math.random`, fixed `Date.now`, stepped time, no `src/` change), booting and stepping exactly as
 `scripts/playtest.mjs` does (saves cleared, the loop stopped, `debugReset`, `debugPlay`, batches of 600 steps with the
 time cap and `settle` at each batch's end, where the TS's asynchronous loads land), and writing one JSON line per step:
-- every trace: `step`, `scene` (the scene's kind), `kind` (the running step's kind), `draws` (`Math.random` draws so
-  far), the player's `gx` and `gy`, `time` (the scene's time);
-- a story scene adds `meters` (the campaign's four: whole numbers), `flags` (the campaign's flags as they stand),
-  `metrics` (`restarts`, `caught`, `nerveBroken`, `ran`, `walkTime`, `miniTime`), and the outcomes so far: `minis` (the
-  mini-game results, as the report writes them) and `finished`; while a walk runs, `walk` (`collected`, and its `time`,
-  `nerve`, `thirst`);
-- the Green Zone adds the fields of its `debugState()`, read unrounded: states, phases and counts, and `hunger`,
-  `health`, `progress` and the stats' `time`.
+- every trace: `step`, `scene` (the scene's kind), `kind` (the running step's kind: the TS constructor's name exactly,
+  `"Object"` for a step built as an object literal, `"ResumeStep"` for one resumed after a cut-in, null when none runs),
+  `draws` (`Math.random` draws so far), the player's `gx` and `gy`, `time` (the scene's time);
+- a story scene adds `sub` (the sub-level's id: a trace runs on into the next sub-level, as the playtest does),
+  `meters` (the campaign's four: whole numbers), `flags` (the campaign's flags as they stand), `metrics` (`restarts`,
+  `caught`, `nerveBroken`, `ran`, `walkTime`, `miniTime`), and the outcomes so far: `minis` (the mini-game results, as
+  the report writes them: `Boat:won`) and `finished`; while a walk (or its ResumeStep) is the current step, `walk`
+  (`collected`, and its `time`, `nerve`, `thirst`);
+- the Green Zone adds the fields of its `debugState()`, read unrounded: states, phases and counts (`facing` and
+  `playerState` at the top level), and `hunger`, `health`, `progress` and the stats' `time` (its `time`).
 The continuous fields (`gx`, `gy`, every time, `walkTime`, `miniTime`, `nerve`, `thirst`, `hunger`, `health`,
 `progress`) are always written as `d:` bits, even when whole; every other field as plain JSON. The Godot runner writes
 the same lines (`--runner=trace`). `scripts/godot/trace_diff.mjs` tells the two kinds apart by that alone: a `d:` value

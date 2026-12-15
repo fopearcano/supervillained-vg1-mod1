@@ -5817,3 +5817,38 @@ set already from the current app's own layers (`godot/icon_foreground.png`: the 
 `ic_launcher_foreground.png`, made by `scripts/gen-android-assets.mjs` inside the safe circle; `godot/icon_background.png`:
 its background colour #3E2846), so the test app's icon is not the 192 px icon stretched and cut by the launcher's
 mask; phase 17 makes all of them with that script.
+
+Phase 01 (foundations) on the way, all tooling or port-side helpers, none changing the game:
+- **config.gd's exact quotients** are written `<odd integer mantissa> / <power of two>.0 [/ ...]`, each power of two at
+  most 2^30, the mantissa an integer literal: the phase file's form `<mantissa>.0 / <power of two>.0` is not safe, since
+  Godot's float parser misreads some 16- and 17-digit literals even when they are whole (`9007199254740991.0` comes out
+  1 ulp low). Godot reads 3 of the config's 947 leaves to other bits (`LOOP.STEP`, `PLAYER.FACING_HYSTERESIS.EXACT_CLEAR`,
+  `ENERGY.IDLE_RECOVERY_RATIO`); `godot/tools/config_readback.gd` finds them and `test_config_lock.gd` proves every leaf.
+  A listed whole number is written `float(<integer>) * 2^k.0 ...` (Godot misreads long whole-number literals too). For
+  the same reason the conventions lint refuses, in `godot/src/` outside the generated config, a float literal Godot does
+  not read exactly: measured on 18,179 literals, Godot reads the written digits as an integer M times 10^X and is exact
+  only when M has at most 18 digits, M <= 2^53 and |X| <= 22 (`1.0e-300` and `1.0e24`, short as they are, come out an
+  ulp off).
+- **`JsMath` holds a little more than the plan listed**, each an exact JS rule: `max`/`min` (NaN and signed zeros, where
+  Godot's `maxf`/`minf` differ), `shr`, `hypot3`/`hypot_n`, the typed arrays' stores (`u8_clamp` for a
+  `Uint8ClampedArray`, `fround` for a `Float32Array`); the wrappers keep JS's domain rules where Godot's built-ins differ
+  (Godot's `asin`/`acos` clamp to [-1, 1] where JS gives NaN; `pow`'s NaN rules) and V8's exact cases of `pow` (fdlibm:
+  `x ** 2` is `x * x`). Checked against the page: every exact table bit for bit; the wrapped functions within 1 ulp
+  (3,000 samples each, most bit-exact). `JsNumber.parse_decimal` reads `+x.toFixed(n)` back exactly.
+- **The fixtures** are written one case to a line; a file over 1 MB is refused (`scripts/godot/dump/run.mjs`), and
+  `binary()` writes one as `.bin` (little-endian float64) with its layout beside it; every NaN is written as the
+  canonical one (V8 does not keep a NaN's sign and payload from run to run, which made a dump differ between runs);
+  `INDEX.json` keeps a fixture's commit until its content changes; `--check` also fails on an area no dump makes any
+  more and on a stray file. `scripts/godot/tsconfig.json` typechecks the port's TS
+  tools (first step of `npm run godot:verify`).
+- **The conventions lint** (`godot/tests/unit/test_conventions.gd`) also refuses `roundf`, `roundi`, `posmod`, the
+  hyperbolic functions and Godot's helpers with no TS twin (`snappedf`, `ease`, `lerp_angle`...), `**`, a bare `.sort()`,
+  `shuffle` and `pick_random`, `JSON` outside `port/`, float32 types in `systems/`, a `@warning_ignore` of the warnings
+  that are errors outside `port/`, a `.tscn` or `.tres` referring to art, and a `## Port of` header naming another file
+  than its `FILES.md` target; a line may opt out with `# lint-ok: <reason>`.
+- **The traces** (`scripts/godot/ts_trace.mjs`): a story line also names its sub-level (`sub`: a trace runs on into
+  the next sub-level, as the playtest does); `minis` as the report writes them; the Green Zone's `time` is its stats'
+  time and its line adds `facing` and `playerState`; a story step built as an object literal has the kind `"Object"`;
+  input events are JSON at step numbers, checked before the run.
+- **Shared inner classes** for the TS's object types: `SvProjection.Vec2`, `Depth.Rect`, `Depth.Sortable`, `SvCurve.Bend`
+  (the TS `Curve`, a Godot class name).
