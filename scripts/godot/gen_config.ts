@@ -11,8 +11,9 @@
  * float parser is not correctly rounded (`0.002735721180215478` comes out 18 ulps off), so those are written as an
  * exact quotient, `<odd integer mantissa> / <power of two>.0 [/ <power of two>.0 ...]`. The mantissa is an integer
  * literal (Godot reads integers exactly; a mantissa written `m.0` can come out 1 ulp off), each power of two is at most
- * 2^30, and IEEE division of exact values by powers of two is exact. The list is found by Godot itself
- * (godot/tools/config_readback.gd), not guessed here.
+ * 2^30, and IEEE division of exact values by powers of two is exact (subnormals included: 5e-324 is `1 / 2^30.0 / ...`).
+ * A listed whole number (Godot reads `9007199254740991.0` as ...990) is the exact product `float(<safe integer>)
+ * [* <power of two>.0 ...]`. The list is found by Godot itself (godot/tools/config_readback.gd), not guessed here.
  *
  * Classes and constants come in the order of the source: the domains in src/config/index.ts's order, the exports of
  * each in the order of its file, an object's keys in their own order.
@@ -96,8 +97,28 @@ function isClassLike(v: unknown): v is Record<string, unknown> {
   return isPlainObject(v) && Object.keys(v).length > 0 && Object.keys(v).every((k) => UPPER.test(k));
 }
 
-/** The exact quotient of a finite non-integer: an odd integer mantissa over powers of two, each at most 2^30. */
+/**
+ * The exact form of a finite number: a non-integer as an odd integer mantissa over powers of two, a whole number as
+ * `float(<safe integer>)` times powers of two (each power at most 2^30; every step is exact in IEEE arithmetic).
+ */
 export function quotient(x: number): string {
+  if (!Number.isFinite(x)) throw new Error(`gen_config: ${x} has no quotient form`);
+  if (Number.isInteger(x)) {
+    let n = x;
+    let p = 0;
+    // A whole number past 2^53 is a multiple of a power of two: halving it is exact until it is a safe integer.
+    while (!Number.isSafeInteger(n)) {
+      n /= 2;
+      p++;
+    }
+    const parts = [`float(${n})`];
+    while (p > 0) {
+      const k = Math.min(p, 30);
+      parts.push(`${2 ** k}.0`);
+      p -= k;
+    }
+    return parts.join(' * ');
+  }
   let m = x;
   let e = 0;
   while (!Number.isInteger(m)) {
@@ -120,9 +141,9 @@ function num(x: number, path: string, quotients: ReadonlySet<string>): string {
   if (x === Infinity) return 'INF';
   if (x === -Infinity) return '-INF';
   if (Object.is(x, -0)) return '-0.0';
-  if (quotients.has(path) && !Number.isInteger(x)) return quotient(x);
+  if (quotients.has(path)) return quotient(x);
   if (Number.isInteger(x) && Math.abs(x) < 1e21) return `${x}.0`;
-  // JS's shortest text; GDScript reads `1e-07` and `1e21`, not the `+` of `1e+21`.
+  // JS's shortest text (`1e-7`, `1.5e+21`: GDScript reads both; the `+` is dropped for the look of it).
   return String(x).replace('e+', 'e');
 }
 
@@ -160,8 +181,8 @@ function typeOf(v: unknown): string {
   return 'Dictionary';
 }
 
-/** The lines of one member (a constant or an inner class) at `indent`. */
-function member(name: string, v: unknown, path: string, quotients: ReadonlySet<string>, indent: string): string[] {
+/** The lines of one member (a constant or an inner class) at `indent` (exported for the generator's own checks). */
+export function member(name: string, v: unknown, path: string, quotients: ReadonlySet<string>, indent: string): string[] {
   if (!IDENT.test(name)) throw new Error(`gen_config: ${path} is no GDScript name`);
   if (isClassLike(v)) {
     const lines = [`${indent}class ${name}:`];

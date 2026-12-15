@@ -11,8 +11,8 @@ extends RefCounted
 ## text, which identifies x (JS would write 16 where 16 suffice: only float noise needs so many, and the game shows such
 ## values nowhere: they live in saves, which go through JSON). Outside 1e-6 <= |x| < 1e21 (JS's exponent forms) it logs
 ## an error and gives the 17-digit text: the game shows no such value.
-## `parse_decimal(text)` is Number(text) for such a text (`+x.toFixed(2)` is
-## `JsNumber.parse_decimal(JsMath.to_fixed(x, 2))`).
+## `parse_decimal(text)` is Number(text) for such a text, and for toFixed's (`+x.toFixed(2)` is
+## `JsNumber.parse_decimal(JsMath.to_fixed(x, 2))`: its padding zeros do not count).
 ##
 ## The d: helpers write a double as its IEEE-754 bits, "d:<16 hex digits>", and read it back, through one reused
 ## byte buffer: the fixtures hold their doubles so (Godot's decimal parser is not correctly rounded).
@@ -64,11 +64,30 @@ static func _integer_text(ax: float) -> String:
 	for k: int in range(1, mini(17, exact.length())):
 		var head: String = _round_head(exact, k)
 		var zeros: int = exact.length() - k
-		if int(head) <= 9007199254740992 and zeros <= 22 and _value(int(head), zeros) == ax:
+		if _integer_reads_back(exact, head, k, ax):
 			return head + "0".repeat(zeros)
 	if exact.length() <= 17:
 		return exact
 	return _round_head(exact, 17) + "0".repeat(exact.length() - 17)
+
+## Whether head + zeros (head: the first k of the digits `exact` of ax, an integer in [2^53, 1e21), rounded) reads back
+## to ax. A head up to 2^53: head * 10^zeros, one IEEE product of exact values, correctly rounded (Clinger's fast path).
+## A larger head (16 digits, so at most 5 zeros): the exact distance d to ax, in integers, against ax's gap to its
+## neighbours: |d| below half the gap, or at half with ax's mantissa even (a tie reads to the even one); below a power of
+## two the gap is half as wide.
+static func _integer_reads_back(exact: String, head: String, k: int, ax: float) -> bool:
+	var zeros: int = exact.length() - k
+	if int(head) <= 9007199254740992:
+		return zeros <= 22 and _value(int(head), zeros) == ax
+	if zeros > 5:
+		return false
+	var d: int = (int(head) - int(exact.substr(0, k))) * int(_pow10[zeros]) - int(exact.substr(k))
+	var r: int = raw(ax)
+	var ulp: int = 1 << (((r >> 52) & 0x7FF) - 1075)
+	var twice: int = 2 * absi(d)
+	if d < 0 and (r & 0xFFFFFFFFFFFFF) == 0:
+		twice *= 2
+	return twice < ulp or (twice == ulp and (r & 1) == 0)
 
 ## An integer's first k digits, rounded (half up) by the digits after them (one more digit when 9s carry over).
 static func _round_head(digits: String, k: int) -> String:
@@ -106,8 +125,10 @@ static func _significant(t: String) -> int:
 			n += 1
 	return n
 
-## Number(text) for a plain decimal text ("-"? digits, "."? digits) of at most 15 significant digits: exact (Clinger's
-## fast path). Logs an error for anything else and gives Godot's own reading.
+## Number(text) for a plain decimal text ("-"? digits, "."? digits) whose digits, leading and trailing zeros apart, are
+## an integer m up to 2^53 (15 significant digits always are) times 10^e with |e| <= 22: exact (Clinger's fast path;
+## the zeros toFixed pads with, as in "123456789012.0000", go into e). Logs an error for anything else and gives
+## Godot's own reading.
 static func parse_decimal(text: String) -> float:
 	var t: String = text
 	var neg: bool = t.begins_with("-")
@@ -115,12 +136,23 @@ static func parse_decimal(text: String) -> float:
 		t = t.substr(1)
 	var dot: int = t.find(".")
 	var digits: String = t if dot < 0 else t.substr(0, dot) + t.substr(dot + 1)
-	var decimals: int = 0 if dot < 0 else t.length() - dot - 1
-	if digits.is_empty() or not digits.is_valid_int() or digits.begins_with("+") or _significant(digits) > 15 or decimals > 22:
-		push_error("JsNumber.parse_decimal: not a plain decimal of up to 15 significant digits: %s" % text)
+	var e: int = 0 if dot < 0 else -(t.length() - dot - 1)
+	var m: String = digits.lstrip("0")
+	while m.ends_with("0"):
+		m = m.substr(0, m.length() - 1)
+		e += 1
+	if digits.is_empty() or not _all_digits(digits) or m.length() > 16 or (m.length() == 16 and int(m) > 9007199254740992) or (not m.is_empty() and absi(e) > 22):
+		push_error("JsNumber.parse_decimal: not a plain decimal of up to 15 significant digits, read exactly: %s" % text)
 		return text.to_float()
-	var v: float = _value(int(digits), -decimals)
+	var v: float = 0.0 if m.is_empty() else _value(int(m), e)
 	return -v if neg else v
+
+## Whether every character of s is a decimal digit.
+static func _all_digits(s: String) -> bool:
+	for c: String in s:
+		if c < "0" or c > "9":
+			return false
+	return true
 
 ## m * 10^e for an integer m below 2^53 and |e| <= 22: one IEEE operation on exact values, correctly rounded.
 static func _value(m: int, e: int) -> float:
@@ -136,12 +168,19 @@ static func bits(x: float) -> String:
 
 ## The double whose bits "d:<16 hex digits>" names; logs an error and gives NAN for anything else.
 static func from_bits(s: String) -> float:
-	if s.length() != 18 or not s.begins_with("d:") or not s.substr(2).is_valid_hex_number(false):
+	if s.length() != 18 or not s.begins_with("d:") or not _all_hex(s.substr(2)):
 		push_error("JsNumber.from_bits: not d:<16 hex digits>: %s" % s)
 		return NAN
 	_buf.encode_u32(4, s.substr(2, 8).hex_to_int())
 	_buf.encode_u32(0, s.substr(10, 8).hex_to_int())
 	return _buf.decode_double(0)
+
+## Whether every character of s is a hex digit (no sign: is_valid_hex_number takes a "-" or "+").
+static func _all_hex(s: String) -> bool:
+	for c: String in s:
+		if not ((c >= "0" and c <= "9") or (c >= "a" and c <= "f") or (c >= "A" and c <= "F")):
+			return false
+	return true
 
 ## x's bits as a signed 64-bit integer.
 static func raw(x: float) -> int:

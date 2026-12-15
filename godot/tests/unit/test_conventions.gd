@@ -2,39 +2,63 @@ extends TestCase
 ## The conventions lint (docs/godot-port/phases/01-foundations.md, step E; godot/CLAUDE.md, "Porting rules"). Over
 ## every .gd under godot/src/ (comments and strings stripped first) it fails on:
 ## - a bare (unqualified: Godot's) call of round, roundf, roundi, sin, cos, tan, asin, acos, atan, atan2, exp, log, pow,
-##   sqrt, tanh, fmod, fposmod or posmod outside port/ (rule 3: JsMath.<name>; in logic and drawing alike);
+##   sqrt, tanh (and its siblings sinh, cosh, asinh, acosh, atanh), fmod, fposmod or posmod outside port/ (rule 3:
+##   JsMath.<name>; in logic and drawing alike), or of a Godot maths helper the TS has no twin of (snapped, snappedf,
+##   snappedi, ease, db_to_linear, linear_to_db, lerp_angle, angle_difference, rotate_toward: Godot's pow, log, fmod or
+##   rounding inside); the operator ** outside port/ (JsMath.pow; `x ** 2` is `x * x`). A call is found across lines
+##   (inside brackets or after a "\") and in any expression;
 ## - Godot's random numbers anywhere (randf, randi, randf_range, randi_range, randfn, randomize, rand_from_seed, seed,
-##   RandomNumberGenerator: rule 4, SvRandom and Rng);
+##   RandomNumberGenerator, Array.shuffle, Array.pick_random: rule 4, SvRandom and Rng);
 ## - sort_custom or a bare .sort() outside port/stable_sort.gd (rule 5: StableSort);
-## - Vector2, Vector2i, Rect2 or Rect2i in systems/ (rule 3: positions are two floats);
+## - Vector2/3/4(i), Rect2(i), Transform2D/3D or PackedVector2/3/4Array in systems/ (rule 3: positions are two floats);
 ## - JSON outside port/ (JsJson, phase 02);
-## - an untyped var, for variable or parameter, or a func without its return type (rule 2);
-## - a preload of art (res://art..., rule 10) or a uid:// reference;
-## - a float literal of more than 15 significant digits outside config/ (Godot's float parser is not correctly
-##   rounded past them: "0.016666666666666666" and "9007199254740991.0" come out an ulp or more off; write what the TS
-##   computes, `1.0 / 60.0`, an integer constant, or an exact quotient as config.gd does);
+## - an untyped var, for variable or parameter, or a func without its return type (rule 2), and a @warning_ignore of
+##   the warnings project.godot makes errors (untyped_declaration, integer_division, shadowed_global_identifier)
+##   outside port/ (JsMath's exact limb arithmetic divides ints on purpose);
+## - a preload of art (res://art..., a relative .../art/ path, rule 10) or a uid:// reference;
+## - outside config/, a float literal Godot's parser may misread: more than 15 significant digits ("0.016666666666666666"
+##   and "9007199254740991.0" come out an ulp or more off), and also, measured in phase 01 against JS, more than 18
+##   digits written in all (leading zeros counted: "0.000000000000000001" reads as 0) or a power of ten past 10^22 once
+##   the fraction digits are moved into the exponent ("1.0e-300", "1.5e23": a few of these come out an ulp off; Godot
+##   reads a literal exactly when its written digits, as an integer, are at most 2^53 and that power is within
+##   10^-22..10^22). Write what the TS computes (`1.0 / 60.0`), an integer constant, or an exact quotient as config.gd
+##   does. An integer literal past 2^63 - 1 (Godot logs an error and misreads it) is caught too;
 ## - a file without its "## Port of src/<path>.ts" header naming its own path (rule 1), or "## STUB until phase NN"
 ##   (FILES.md, "Stubs"), except under port/, automation/ and config/.
-## Over the whole project: a class_name used twice or naming a Godot class (ClassDB), an inner class named like a Godot
-## class, a .tscn referring to art. A line ending in "# lint-ok: <reason>" is skipped (say why).
+## Over the whole project: a class_name used twice or naming a Godot class (ClassDB) or a built-in type (Color,
+## Projection, Vector2...), an inner class named like one, a .tscn or .tres referring to art. A line ending in
+## "# lint-ok: <reason>" is skipped (say why).
 
 const MATHS: PackedStringArray = ["round", "roundf", "roundi", "sin", "cos", "tan", "asin", "acos", "atan", "atan2", "exp",
-	"log", "pow", "sqrt", "tanh", "fmod", "fposmod", "posmod"]
+	"log", "pow", "sqrt", "tanh", "sinh", "cosh", "asinh", "acosh", "atanh", "fmod", "fposmod", "posmod"]
+## Godot's maths helpers with no TS twin: a port that calls one has not ported the TS arithmetic.
+const NO_TWIN: PackedStringArray = ["snapped", "snappedf", "snappedi", "ease", "db_to_linear", "linear_to_db", "lerp_angle",
+	"angle_difference", "rotate_toward"]
 const RANDOM: PackedStringArray = ["randf", "randi", "randf_range", "randi_range", "randfn", "randomize", "rand_from_seed",
 	"seed"]
+## The warnings project.godot raises to errors: a @warning_ignore of one would hide what rule 2 and rule 3 forbid.
+const ERROR_WARNINGS: PackedStringArray = ["untyped_declaration", "integer_division", "shadowed_global_identifier"]
 ## The folders exempt from the header rule and from the maths and JSON rules (port/) or the header rule only.
 const NO_HEADER: PackedStringArray = ["res://src/port/", "res://src/automation/", "res://src/config/"]
 
-var _bare_maths: RegEx = RegEx.create_from_string("(?<![\\w.$@&^])(?<!func )\\b(%s)\\s*\\(" % "|".join(MATHS))
-var _bare_random: RegEx = RegEx.create_from_string("(?<![\\w.$@&^])(?<!func )\\b(%s)\\s*\\(|\\bRandomNumberGenerator\\b" % "|".join(RANDOM))
-var _sort_custom: RegEx = RegEx.create_from_string("\\.sort_custom\\s*\\(|\\.sort\\s*\\(\\s*\\)")
-var _vector: RegEx = RegEx.create_from_string("\\b(Vector2i?|Rect2i?)\\b")
+## What may stand between a function's name and its "(": blanks, line breaks (inside brackets) and "\" continuations.
+const GAP: String = "(?:\\s|\\\\\n)*"
+var _bare_maths: RegEx = RegEx.create_from_string("(?<![\\w.$@&^])\\b(%s)%s\\(" % ["|".join(MATHS + NO_TWIN), GAP])
+var _power: RegEx = RegEx.create_from_string("\\*\\*")
+var _bare_random: RegEx = RegEx.create_from_string("(?<![\\w.$@&^])\\b(%s)%s\\(|\\bRandomNumberGenerator\\b|\\.(shuffle|pick_random)%s\\(" % ["|".join(RANDOM), GAP, GAP])
+var _func_before: RegEx = RegEx.create_from_string("\\bfunc\\s+$")
+var _sort_custom: RegEx = RegEx.create_from_string("\\.sort_custom%s\\(|\\.sort%s\\(\\s*\\)" % [GAP, GAP])
+var _vector: RegEx = RegEx.create_from_string("\\b(Vector[234]i?|Rect2i?|Transform[23]D|PackedVector[234]Array)\\b")
 var _json: RegEx = RegEx.create_from_string("\\bJSON\\b")
 var _untyped_var: RegEx = RegEx.create_from_string("\\bvar\\s+(\\w+)\\b(?!\\s*:)")
 var _untyped_for: RegEx = RegEx.create_from_string("\\bfor\\s+(\\w+)\\s+in\\b")
 var _func: RegEx = RegEx.create_from_string("\\bfunc\\b\\s*(\\w*)\\s*\\(")
-var _art: RegEx = RegEx.create_from_string("preload\\s*\\(\\s*\"res://art|\"uid://")
-var _float_literal: RegEx = RegEx.create_from_string("(?<![\\w.])(\\d+\\.\\d*(?:[eE][+-]?\\d+)?|\\d+[eE][+-]?\\d+)(?![\\w.])")
+var _warning_ignore: RegEx = RegEx.create_from_string("@warning_ignore(?:_start)?\\s*\\(([^)]*)\\)")
+var _art: RegEx = RegEx.create_from_string("preload\\s*\\(\\s*[\"']([^\"'\\n]*/)?art(-baked)?/|[\"']uid://")
+## A float literal as GDScript writes one: digits with "_" separators, a point (a leading or trailing one too), an
+## exponent; not an identifier's digits, a member, hex or binary.
+var _float_literal: RegEx = RegEx.create_from_string("(?<![\\w.])(\\d[\\d_]*\\.[\\d_]*(?:[eE][+-]?\\d[\\d_]*)?|\\.\\d[\\d_]*(?:[eE][+-]?\\d[\\d_]*)?|\\d[\\d_]*[eE][+-]?\\d[\\d_]*)(?![\\w.])")
+var _int_literal: RegEx = RegEx.create_from_string("(?<![\\w.])(\\d[\\d_]*)(?![\\w.])")
 var _class_name: RegEx = RegEx.create_from_string("(?m)^class_name\\s+(\\w+)")
 var _inner_class: RegEx = RegEx.create_from_string("(?m)^\\s*class\\s+(\\w+)")
 
@@ -56,22 +80,14 @@ func test_class_names_are_unique_and_not_godot_classes() -> void:
 	_walk("res://", ".gd", files)
 	var seen: Dictionary = {}
 	for path: String in files:
-		var text: String = FileAccess.get_file_as_string(path)
-		for m: RegExMatch in _class_name.search_all(text):
-			var name_found: String = m.get_string(1)
-			if seen.has(name_found):
-				failures.append("%s: class_name %s in %s and %s" % [current, name_found, seen[name_found], path])
-			seen[name_found] = path
-			if ClassDB.class_exists(name_found):
-				failures.append("%s: class_name %s (%s) is a Godot class" % [current, name_found, path])
-		for m: RegExMatch in _inner_class.search_all(_strip(text)[0]):
-			if ClassDB.class_exists(m.get_string(1)):
-				failures.append("%s: inner class %s (%s) is named like a Godot class" % [current, m.get_string(1), path])
+		for v: String in _class_violations(path, FileAccess.get_file_as_string(path), seen):
+			failures.append("%s: %s" % [current, v])
 	check(seen.size() > 0, "class_names found")
 
 func test_scenes_refer_to_no_art() -> void:
 	var scenes: Array[String] = []
 	_walk("res://", ".tscn", scenes)
+	_walk("res://", ".tres", scenes)
 	for path: String in scenes:
 		check(not FileAccess.get_file_as_string(path).contains("res://art"), "%s refers to art (rule 10: by path at run time)" % path)
 
@@ -99,18 +115,140 @@ func test_the_lint_catches_each_rule() -> void:
 		"\tvar t: Texture2D = preload(\"res://art/sprites/x.png\")": "art",
 		"\tvar step: float = 0.016666666666666666": "significant digits",
 		"\tvar big: float = 9007199254740991.0": "significant digits",
+		# Every form a bare call takes: after an operator, in a default argument, in a lambda, across a "\" or a line
+		# break inside brackets, inside another call, with a blank before "(", a function's own name called bare.
+		"\tvar y: float = 1.0+round(x)": "bare round",
+		"\tvar y: float = -sqrt(x)": "bare sqrt",
+		"static func h(a: float = sqrt(2.0)) -> float:": "bare sqrt",
+		"\tvar fn: Callable = func(v: float) -> float: return cos(v)": "bare cos",
+		"\tvar y: float = 1.0 + \\\n\t\tsin(x)": "bare sin",
+		"\tvar y: float = absf(maxf(1.0, tan(x)))": "bare tan",
+		"\tvar y: float = round (x)": "bare round",
+		"\tvar y: float = minf(1.0, sin\n\t\t(x))": "bare sin",
+		"\tvar y: float = sin \\\n\t\t(x)": "bare sin",
+		"static func round(x: float) -> float:\n\treturn round(x)": "bare round",
+		"\tvar y: float = roundi(x) + posmod(a, b) + fmod(a, b) + exp(x) + log(x) + pow(x, 2.0) + tanh(x)": "bare tanh",
+		"\tvar y: float = sinh(x)": "bare sinh",
+		"\tvar y: float = snappedf(x, 0.01)": "no TS twin",
+		"\tvar y: float = ease(x, 2.0)": "no TS twin",
+		"\tvar y: float = x ** 2.0": "**",
+		"\tvar i: int = randi_range(0, 3)": "Godot's random",
+		"\trandomize()": "Godot's random",
+		"\tarr.shuffle()": "Godot's random",
+		"\tvar e: Variant = arr.pick_random()": "Godot's random",
+		"\tarr.sort ( )": "sort_custom",
+		"\tarr.sort_custom(func(a: int, b: int) -> bool: return a < b)": "sort_custom",
+		"\tvar s: String = JSON.stringify(d)": "JSON",
+		"\tvar j: JSON = JSON.new()": "JSON",
+		"static var u = 3": "untyped var",
+		"@export var u = 3": "untyped var",
+		"\tvar a: int = 1; var b = 2": "untyped var b",
+		"\tfor\tk\tin items:": "untyped for",
+		"static func h(\n\t\ta: int,\n\t\tb) -> void:": "untyped parameter b",
+		"static func h(a = 2) -> void:": "untyped parameter",
+		"static func h(...rest) -> void:": "untyped parameter",
+		"\tvar fn: Callable = func(): return 1": "no return type",
+		"func _init():": "no return type",
+		"@warning_ignore(\"untyped_declaration\")": "@warning_ignore",
+		"\t@warning_ignore(\"integer_division\")": "@warning_ignore",
+		"@warning_ignore_start(\"shadowed_global_identifier\")": "@warning_ignore",
+		"\tvar t: Texture2D = preload('res://art/sprites/x.png')": "art",
+		"\tvar t: Texture2D = preload(\"../../art-baked/x.png\")": "art",
+		"\tvar t: Texture2D = load(\"uid://b1x2y3\")": "art",
+		"\tvar t: Texture2D = load('uid://b1x2y3')": "art",
+		"\tvar w: float = 1.23456789012345678e10": "significant digits",
+		"\tvar w: float = 1_000.123_456_789_012_345": "significant digits",
+		"\tvar w: float = .1234567890123456789": "significant digits",
+		"\tvar w: float = 12345678901234567e3": "significant digits",
+		"\tvar w: float = 0.000_000_000_000_000_001": "18 digits",
+		"\tvar w: float = 0.000394210163124112": "18 digits",
+		"\tvar w: float = 1.0e-300": "10^-301",
+		"\tvar w: float = 3.473239844811e-89": "past 10^22",
+		"\tvar w: float = 1.0e24": "past 10^22",
+		"\tvar w: float = 1.23456789012345e-9": "past 10^22",
+		"\tvar w: float = 0.1e24": "past 10^22",
+		"\tvar n: float = 99999999999999999999": "past 2^63",
 	}
 	for line: String in cases:
 		var text: String = good + line + "\n"
 		var found: Array[String] = _violations("res://src/core/math/fake_thing.gd", text)
 		check(found.size() > 0 and found.any(func(v: String) -> bool: return v.contains(cases[line])),
 			"the lint misses %s in: %s (found %s)" % [cases[line], line.strip_edges(), found])
+	# What the lint must not flag: method calls and definitions named like Godot's maths, longer names, max/min, banned
+	# words in strings (escaped quotes, raw, triple-quoted over lines, &"" and ^"" literals, % formats) and comments,
+	# typed declarations of every kind, art loaded by path, the literals Godot reads exactly (measured: at most 15
+	# digits, their power of ten within 10^-22..10^22), hex and binary.
+	var fine: PackedStringArray = [
+		"\tvar y: float = JsMath.round(x) + JsMath.sqrt(x) + JsMath.pow(x, 2.0)",
+		"\tvar v: Vector2 = Vector2(x, x).round()",
+		"\tvar y: float = super.sin(x) + self.round(x) + Foo.seed(1)",
+		"static func round(x: float) -> float:",
+		"static  func  sin(x: float) -> float:",
+		"\tvar y: float = around(x) + my_round(x) + sinus(x) + rounded(x) + logx(x) + shuffled(arr)",
+		"\tvar y: float = maxf(1.0, x) + minf(1.0, x) + max(1, 2) + min(1, 2) + absf(x) + floorf(x)",
+		"\tvar s: String = \"round(1) sin(2) randf() **\" + 'it\\'s cos(1)' + \"\\\"round(4)\\\" # not a comment\"",
+		"\tvar s: String = \"\"\"cos(\nsqrt(3) var u = 1\nrandf()\"\"\" + '''pow(\n2)'''",
+		"\tvar s: String = \"a\\\nround(1) b\"",
+		"\tvar s: String = r\"\\d+ round(\" + r'\\'' + \"x\"",
+		"\tvar n: StringName = &\"round\"",
+		"\tvar p: NodePath = ^\"sin(x)\"",
+		"\tvar s: String = \"%s round(%d) %.20f\" % [\"x\", 1, 2.0]",
+		"\t# round(x) sort_custom JSON var u = 1 1.0e-300 preload(\"res://art/x.png\")",
+		"\tvar y: float = x # sin(x) **",
+		"## round(x) var u for k in a: 0.016666666666666666",
+		"var u: int = 3",
+		"var u := 3",
+		"static var u: int = 3",
+		"@export var u: float = 3.0",
+		"@onready var u: Node2D = null",
+		"const U = 3",
+		"\tfor k: int in 3:",
+		"static func h(a: int, b := 2, c: Array[int] = [], d: Dictionary = {\"k\": 1}) -> void:",
+		"static func h(a: int,\n\t\tb: int)\\\n\t\t-> void:",
+		"static func h(...rest: Array) -> void:",
+		"@warning_ignore(\"unused_parameter\")",
+		"\tvar t: Texture2D = load(\"res://art/sprites/x.png\")",
+		"\tvar g: GDScript = preload(\"res://src/core/math/curve.gd\")",
+		"\tvar w: float = 0.016666666666666 + 1.0e-5 + 1.5E+10 + 12345678901234.5 + 0.00000000000000001",
+		"\tvar w: float = 1.0e22 + 1.23456789012345e-8 + 1_000.5 + .5 + 5. + 1.e3",
+		"\tvar w: float = 9007199254740992 + 9223372036854775807 + 0x1234567890ABCDEF + 0b1010",
+		"\tvar w: float = Vector2(1.5, 2.5).x + arr[1] + x1234567890123456789",
+		"\tarr.sort_by(1)",
+		"\tStableSort.sort(arr, func(a: int, b: int) -> int: return a - b)",
+		"\tvar y: float = x * x",
+	]
+	for line: String in fine:
+		var found: Array[String] = _violations("res://src/core/math/fake_thing.gd", good + line + "\n")
+		check(found.is_empty(), "the lint flags a fine line: %s (found %s)" % [line.strip_edges(), found])
+	# A string with an escaped line break keeps every later line in place (a call after it is on its own line).
+	var shifted: Array[String] = _violations("res://src/core/math/fake_thing.gd",
+		good + "\tvar s: String = \"a\\\nb\"\n\tvar y: float = round(x)\n\treturn y\n")
+	var last_line: int = good.count("\n") + 3
+	check(shifted.size() == 1 and shifted[0].contains(":%d: bare round" % last_line),
+		"a string's escaped line break keeps the line numbers (found %s)" % [shifted])
+	# An unclosed string ends at its line (Godot refuses it; the lint does not lose its lines).
+	check_eq(_violations("res://src/core/math/fake_thing.gd", good + "\tvar s: String = \"a\n\tvar y: float = round(x)\n").size(), 1,
+		"an unclosed string")
+	# A line break written as \r\n changes nothing.
+	check(_violations("res://src/core/math/fake_thing.gd", good.replace("\n", "\r\n")).is_empty(), "\\r\\n line breaks")
+	# Class names: twice, a Godot class, a built-in type, an inner class named like one.
+	var seen: Dictionary = {}
+	check(_class_violations("res://a.gd", "class_name Good\n", seen).is_empty(), "a fresh class_name")
+	check(not _class_violations("res://b.gd", "class_name Good\n", seen).is_empty(), "a class_name used twice")
+	for bad: String in ["class_name Curve\n", "class_name Projection\n", "class_name Color\n", "class_name Time\n",
+			"class_name Good2\nclass Node:\n\tpass\n", "class_name Good3\n\tclass   Vector2:\n\t\tpass\n"]:
+		check(not _class_violations("res://c.gd", bad, seen).is_empty(), "a Godot name: %s" % bad.c_escape())
+	check(_class_violations("res://d.gd", "class_name Good4\nvar s: String = \"\"\"\nclass_name Good\nclass Node:\n\"\"\"\nclass Bend:\n\tpass\n", seen).is_empty(),
+		"class names in a string and a fresh inner class")
 	# A Vector2 is fine in drawing code, not in systems/.
 	var vec: String = good.replace("fake_thing", "systems_thing") + "\tvar p: Vector2 = Vector2.ZERO\n"
 	check(_violations("res://src/core/math/systems_thing.gd", vec).is_empty(), "Vector2 outside systems/ is allowed")
 	var sys: String = good.replace("core/math/fake_thing", "systems/world/fake_thing") + "\tvar p: Vector2 = Vector2.ZERO\n"
 	check(_violations("res://src/systems/world/fake_thing.gd", sys).any(func(v: String) -> bool: return v.contains("Vector2")),
 		"Vector2 in systems/ is caught")
+	for t: String in ["Rect2", "Vector2i", "Transform2D", "PackedVector2Array", "Vector3"]:
+		check(_violations("res://src/systems/world/fake_thing.gd", sys.replace("Vector2.ZERO", "%s()" % t).replace(": Vector2", ": " + t)).any(
+			func(v: String) -> bool: return v.contains("systems/")), "%s in systems/ is caught" % t)
 	# The header names the file's own path.
 	check(_violations("res://src/core/math/other.gd", good).any(func(v: String) -> bool: return v.contains("header")),
 		"a header naming another file is caught")
@@ -150,13 +288,14 @@ func test_the_lint_catches_each_rule() -> void:
 ## Every violation in one file's text, "path:line: rule: code".
 func _violations(path: String, text: String) -> Array[String]:
 	var out: Array[String] = []
+	text = text.replace("\r\n", "\n")
 	var in_port: bool = path.begins_with("res://src/port/")
 	var stripped: Array = _strip(text)
 	var code: String = stripped[0]
 	var with_strings: String = stripped[1]
 	var lines: PackedStringArray = code.split("\n")
-	var lines_s: PackedStringArray = with_strings.split("\n")
 	var raw: PackedStringArray = text.split("\n")
+	var breaks: PackedInt32Array = _line_breaks(code)
 	var skip: Dictionary = {}
 	for i: int in raw.size():
 		var at: int = raw[i].find("# lint-ok:")
@@ -165,14 +304,32 @@ func _violations(path: String, text: String) -> Array[String]:
 	var add: Callable = func(i: int, rule: String) -> void:
 		if not skip.has(i):
 			out.append("%s:%d: %s: %s" % [path, i + 1, rule, raw[i].strip_edges() if i < raw.size() else ""])
+	# Calls, over the whole text: a call may span lines (inside brackets, or after a "\").
+	if not in_port:
+		for m: RegExMatch in _bare_maths.search_all(code):
+			if _func_before.search(code.substr(maxi(0, m.get_start() - 40), mini(40, m.get_start()))) != null:
+				continue # a definition (static func round), not a call
+			var name_found: String = m.get_string(1)
+			if name_found in NO_TWIN:
+				add.call(_line_at(breaks, m.get_start()), "bare %s: Godot maths with no TS twin (port the TS arithmetic, JsMath)" % name_found)
+			else:
+				add.call(_line_at(breaks, m.get_start()), "bare %s (JsMath.%s)" % [name_found, name_found])
+		for m: RegExMatch in _power.search_all(code):
+			add.call(_line_at(breaks, m.get_start()), "operator ** (JsMath.pow; x ** 2 is x * x)")
+	for m: RegExMatch in _bare_random.search_all(code):
+		if _func_before.search(code.substr(maxi(0, m.get_start() - 40), mini(40, m.get_start()))) == null:
+			add.call(_line_at(breaks, m.get_start()), "Godot's random (SvRandom or Rng)")
+	if path != "res://src/port/stable_sort.gd":
+		for m: RegExMatch in _sort_custom.search_all(code):
+			add.call(_line_at(breaks, m.get_start()), "sort_custom or sort() (StableSort.sort)")
+	if not in_port:
+		var breaks_s: PackedInt32Array = _line_breaks(with_strings)
+		for m: RegExMatch in _warning_ignore.search_all(with_strings):
+			for w: String in ERROR_WARNINGS:
+				if m.get_string(1).contains(w):
+					add.call(_line_at(breaks_s, m.get_start()), "@warning_ignore of %s (an error in project.godot)" % w)
 	for i: int in lines.size():
 		var line: String = lines[i]
-		if not in_port and _bare_maths.search(line) != null:
-			add.call(i, "bare %s (JsMath.%s)" % [_bare_maths.search(line).get_string(1), _bare_maths.search(line).get_string(1)])
-		if _bare_random.search(line) != null:
-			add.call(i, "Godot's random (SvRandom or Rng)")
-		if path != "res://src/port/stable_sort.gd" and _sort_custom.search(line) != null:
-			add.call(i, "sort_custom or sort() (StableSort.sort)")
 		if path.begins_with("res://src/systems/") and _vector.search(line) != null:
 			add.call(i, "Vector2/Rect2 in systems/ (two floats)")
 		if not in_port and _json.search(line) != null:
@@ -181,17 +338,24 @@ func _violations(path: String, text: String) -> Array[String]:
 			add.call(i, "untyped var %s" % m.get_string(1))
 		if _untyped_for.search(line) != null:
 			add.call(i, "untyped for variable %s" % _untyped_for.search(line).get_string(1))
-		if _art.search(lines_s[i]) != null:
-			add.call(i, "art preloaded or by uid (rule 10)")
 		if not path.begins_with("res://src/config/"):
 			for m: RegExMatch in _float_literal.search_all(line):
-				if _significant_digits(m.get_string(1)) > 15:
-					add.call(i, "float literal %s has more than 15 significant digits (Godot may misread it)" % m.get_string(1))
+				var why: String = _misread(m.get_string(1))
+				if why != "":
+					add.call(i, "float literal %s %s (Godot may misread it)" % [m.get_string(1), why])
+			for m: RegExMatch in _int_literal.search_all(line):
+				var digits: String = m.get_string(1).replace("_", "").lstrip("0")
+				if digits.length() > 19 or (digits.length() == 19 and digits > "9223372036854775807"):
+					add.call(i, "integer literal %s is past 2^63 - 1 (Godot misreads it)" % m.get_string(1))
+	var lines_s: PackedStringArray = with_strings.split("\n")
+	for i: int in lines_s.size():
+		if _art.search(lines_s[i]) != null:
+			add.call(i, "art preloaded or by uid (rule 10)")
 	# Parameters and return types: each func's parentheses, which may span lines.
 	for m: RegExMatch in _func.search_all(code):
 		var open_at: int = m.get_end() - 1
 		var close_at: int = _matching(code, open_at)
-		var line_no: int = code.substr(0, m.get_start()).count("\n")
+		var line_no: int = _line_at(breaks, m.get_start())
 		if close_at < 0:
 			add.call(line_no, "unbalanced func parentheses")
 			continue
@@ -203,7 +367,7 @@ func _violations(path: String, text: String) -> Array[String]:
 			var head: String = p if name_end < 0 else p.substr(0, name_end)
 			if not head.contains(":") and not p.contains(":="):
 				add.call(line_no, "untyped parameter %s" % p)
-		var after: String = code.substr(close_at + 1, 64).strip_edges()
+		var after: String = code.substr(close_at + 1, 64).replace("\\\n", " ").strip_edges()
 		if not after.begins_with("->"):
 			add.call(line_no, "no return type for func %s" % m.get_string(1))
 	# The header.
@@ -217,7 +381,7 @@ func _violations(path: String, text: String) -> Array[String]:
 			if raw[k].begins_with("## Port of src/"):
 				port_line = raw[k]
 				break
-		if first.begins_with("## STUB until phase"):
+		if first.begins_with("## STUB until phase ") and first.substr(20, 1).is_valid_int():
 			pass
 		elif not first.begins_with("## Port of src/"):
 			out.append("%s:1: header: the first line must be \"## Port of src/<path>.ts\" or \"## STUB until phase NN\"" % path)
@@ -226,6 +390,63 @@ func _violations(path: String, text: String) -> Array[String]:
 			if _godot_path(ts) != path:
 				out.append("%s:1: header: %s maps to %s, not this file" % [path, ts, _godot_path(ts)])
 	return out
+
+## A file's class names against those seen so far (path by name, filled here): a class_name used twice, a class_name
+## or an inner class named like a Godot class or built-in type (Godot refuses those too, with a parse error).
+func _class_violations(path: String, text: String, seen: Dictionary) -> Array[String]:
+	var out: Array[String] = []
+	var code: String = _strip(text.replace("\r\n", "\n"))[0]
+	for m: RegExMatch in _class_name.search_all(code):
+		var name_found: String = m.get_string(1)
+		if seen.has(name_found):
+			out.append("class_name %s in %s and %s" % [name_found, seen[name_found], path])
+		seen[name_found] = path
+		if _is_godot_type(name_found):
+			out.append("class_name %s (%s) is a Godot class" % [name_found, path])
+	for m: RegExMatch in _inner_class.search_all(code):
+		if _is_godot_type(m.get_string(1)):
+			out.append("inner class %s (%s) is named like a Godot class" % [m.get_string(1), path])
+	return out
+
+## A Godot class (ClassDB: Node, Curve, Input, Time...) or a built-in type (Color, Projection, Vector2...).
+func _is_godot_type(type_name: String) -> bool:
+	if ClassDB.class_exists(type_name):
+		return true
+	for t: int in TYPE_MAX:
+		if type_string(t) == type_name:
+			return true
+	return false
+
+## The positions of the line breaks of a text, for _line_at.
+func _line_breaks(text: String) -> PackedInt32Array:
+	var out: PackedInt32Array = []
+	var at: int = text.find("\n")
+	while at >= 0:
+		out.append(at)
+		at = text.find("\n", at + 1)
+	return out
+
+## The 0-based line of a position, from _line_breaks.
+func _line_at(breaks: PackedInt32Array, pos: int) -> int:
+	return breaks.bsearch(pos)
+
+## Why Godot's parser may misread a float literal ("" when it reads it exactly as JS does). Measured in phase 01 against
+## JS on 18,000 literals: Godot's tokenizer reads the written digits (every zero, "_" apart) as an integer M and moves
+## the fraction digits into the exponent (value = M * 10^X); the result is correctly rounded when M has at most 18
+## digits, M <= 2^53 and -22 <= X <= 22 (one exact multiply or divide), and is often off otherwise.
+func _misread(literal: String) -> String:
+	if _significant_digits(literal) > 15:
+		return "has more than 15 significant digits"
+	var lower: String = literal.to_lower().replace("_", "")
+	var mantissa: String = lower.get_slice("e", 0)
+	var exponent: int = lower.get_slice("e", 1).to_int() if lower.contains("e") else 0
+	var fraction: String = mantissa.get_slice(".", 1) if mantissa.contains(".") else ""
+	if mantissa.replace(".", "").length() > 18:
+		return "has more than 18 digits written (leading zeros count)"
+	var power: int = exponent - fraction.length()
+	if power < -22 or power > 22:
+		return "is its digits times 10^%d, past 10^22" % power
+	return ""
 
 ## The significant digits of a float literal's mantissa (leading zeros apart; trailing zeros count: Godot reads them).
 func _significant_digits(literal: String) -> int:
@@ -293,15 +514,18 @@ func _strip(text: String) -> Array:
 			i += quote.length()
 			while i < n:
 				if text[i] == "\\":
+					# An escape (in a raw string too, as GDScript reads \" there); an escaped line break is still one.
 					keep += text.substr(i, 2)
+					if text.substr(i + 1, 1) == "\n":
+						code += "\n"
 					i += 2
 					continue
 				if text.substr(i, quote.length()) == quote:
 					break
 				if text[i] == "\n":
-					code += "\n"
 					if not triple:
-						break
+						break # an unclosed string ends at its line (the loop below keeps the break in both)
+					code += "\n"
 				keep += text[i]
 				i += 1
 			if i < n and text.substr(i, quote.length()) == quote:

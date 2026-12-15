@@ -17,12 +17,19 @@
  *
  * godot/tests/fixtures/INDEX.json notes each fixture's area, name, source and the commit it was dumped at (kept while
  * the fixture does not change); `--check` ignores the commits. A fixture holds no commit id. A fixture over 1 MB is
- * refused (README, section 6: binary, or regenerated from a seed on both sides).
+ * refused (README, section 6: binary, or regenerated from a seed on both sides); a binary one (`_lib.ts`, `binary`) is
+ * its small .json (the layout) and <name>.bin (little-endian float64s, `Fixtures.doubles("<area>/<name>.bin")`).
+ *
+ * What is stale: a fixture that differs or is missing, a file in an area's folder that no dump made, an INDEX entry
+ * that differs, is missing or names a fixture no dump makes, config.gd, config_quotients.json naming leaves the config
+ * no longer has (or not sorted and unique). A run of every area (no --only) also covers what lies outside the dumps'
+ * areas: a folder of an area with no dump, a file at the fixtures' root other than INDEX.json, their INDEX entries.
+ * `godot:dump` removes what is stale; `--check` lists it and exits 1.
  *
  * SV_DUMP_PORT: the dev server's port (5230 by default; the playtest uses 5196, the locks 5400 on).
  */
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { launchBrowser, openStepped, startServer, stopServer } from '../../harness.mjs';
 
@@ -83,6 +90,11 @@ function readJson(path, fallback) {
   return existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : fallback;
 }
 
+/** A file's bytes as made (text or a binary fixture's Buffer) equal what is on disk. */
+function same(path, data) {
+  return existsSync(path) && statSync(path).isFile() && readFileSync(path).equals(Buffer.isBuffer(data) ? data : Buffer.from(data, 'utf8'));
+}
+
 /** Runs Godot (headless, under timeout); returns its output; throws on a non-zero exit. */
 function godot(args, what) {
   const r = spawnSync('timeout', ['900', 'godot', '--headless', '--path', 'godot', ...args], { encoding: 'utf8', maxBuffer: 64 << 20 });
@@ -111,7 +123,7 @@ if (ONLY) {
 }
 const withConfig = dumps.some((d) => d.area === 'config');
 
-/** Everything made: path -> text. */
+/** Everything made: path -> text (a binary fixture's .bin: a Buffer). */
 const made = new Map();
 /** INDEX entries made: "<area>/<name>" -> { area, name, source }. */
 const entries = new Map();
@@ -133,6 +145,10 @@ function take(area, list, file) {
     const text = serialize(f);
     if (Buffer.byteLength(text) > MAX_BYTES) throw new Error(`dump: ${key} is ${Buffer.byteLength(text)} bytes: over 1 MB, make it binary or seeded (README, section 6)`);
     made.set(join(FIXTURES, f.area, `${f.name}.json`), text);
+    if (f.bin !== undefined) {
+      if (typeof f.bin !== 'string') throw new Error(`dump: ${key}: bin is the base64 of its float64s (_lib.ts, binary)`);
+      made.set(join(FIXTURES, f.area, `${f.name}.bin`), Buffer.from(f.bin, 'base64'));
+    }
     entries.set(key, { area: f.area, name: f.name, source: f.source });
   }
 }
@@ -147,8 +163,8 @@ try {
   const configText = async (list) => page.evaluate(async (q) => (await import('/scripts/godot/gen_config.ts')).configText(q), list);
   if (withConfig) {
     const paths = new Set(await page.evaluate(async () => (await import('/scripts/godot/gen_config.ts')).configPaths()));
-    // Leaves that no longer exist leave the list (a check fails on them: the list is stale).
-    quotients = quotients.filter((p) => paths.has(p)).sort();
+    // Leaves that no longer exist leave the list, which is kept sorted and unique (a check fails otherwise: stale).
+    quotients = [...new Set(quotients.filter((p) => paths.has(p)))].sort();
     made.set(CONFIG_GD, await configText(quotients));
   }
   for (const d of pageDumps) {
@@ -172,29 +188,48 @@ try {
   }
   if (errors.length) throw new Error(`dump: page errors:\n${[...new Set(errors)].slice(0, 20).join('\n')}`);
 
-  // The fixtures of the areas run that no dump made any more.
+  // The fixtures of the areas run that no dump made any more; in a run of every area, also what lies outside them.
   const areas = new Set(dumps.map((d) => d.area));
+  /** An area this run answers for: the areas run, or every area when no --only narrows it (a dump deleted, say). */
+  const inScope = (area) => !ONLY || areas.has(area);
   const stale = [];
   for (const area of areas) {
     const dir = join(FIXTURES, area);
     if (!existsSync(dir)) continue;
     for (const f of readdirSync(dir)) if (!made.has(join(dir, f))) stale.push(join(dir, f));
   }
+  if (!ONLY && existsSync(FIXTURES)) {
+    for (const f of readdirSync(FIXTURES)) {
+      const p = join(FIXTURES, f);
+      if (p === INDEX || areas.has(f)) continue;
+      stale.push(p);
+    }
+  }
 
   const index = readJson(INDEX, { fixtures: {} });
   const nextIndex = { fixtures: {} };
-  for (const [key, e] of Object.entries(index.fixtures)) if (!areas.has(e.area)) nextIndex.fixtures[key] = e;
+  for (const [key, e] of Object.entries(index.fixtures)) if (!inScope(e.area)) nextIndex.fixtures[key] = e;
   const head = git('rev-parse', 'HEAD');
+  /** INDEX.json as a dump writes it: the entries out of this run's scope as they are, the made ones with `commit(key)`. */
+  const indexText = (commit) => {
+    const fixtures = { ...nextIndex.fixtures };
+    for (const [key, e] of entries) fixtures[key] = { ...e, commit: commit(key) };
+    return JSON.stringify({ fixtures: Object.fromEntries(Object.entries(fixtures).sort(([a], [b]) => (a < b ? -1 : 1))) }, null, 1) + '\n';
+  };
 
   if (CHECK) {
     const differ = [];
-    for (const [path, text] of made) if (!existsSync(path) || readFileSync(path, 'utf8') !== text) differ.push(path);
-    if (withConfig && JSON.stringify(quotients) !== quotients0) differ.push(`${QUOTIENTS} (names leaves the config no longer has)`);
+    for (const [path, data] of made) if (!same(path, data)) differ.push(path);
+    if (withConfig && JSON.stringify(quotients) !== quotients0) differ.push(`${QUOTIENTS} (names leaves the config no longer has, or is not sorted and unique)`);
     for (const [key, e] of entries) {
       const old = index.fixtures[key];
       if (!old || old.area !== e.area || old.name !== e.name || old.source !== e.source) differ.push(`${INDEX} (${key})`);
     }
-    for (const [key, e] of Object.entries(index.fixtures)) if (areas.has(e.area) && !entries.has(key)) differ.push(`${INDEX} (${key}: no dump makes it)`);
+    for (const [key, e] of Object.entries(index.fixtures)) if (inScope(e.area) && !entries.has(key)) differ.push(`${INDEX} (${key}: no dump makes it)`);
+    // The rest of INDEX.json as a dump would write it (sorted, every entry with a commit: a merge can leave it otherwise).
+    if (!differ.some((p) => p.startsWith(INDEX)) && !same(INDEX, indexText((key) => index.fixtures[key]?.commit ?? '(none)'))) {
+      differ.push(`${INDEX} (not as a dump writes it: its order, its form or an entry without a commit)`);
+    }
     differ.push(...stale.map((p) => `${p} (no dump makes it)`));
     if (differ.length) {
       console.error(`dump:check: stale (run npm run godot:dump):\n  ${differ.join('\n  ')}`);
@@ -205,21 +240,22 @@ try {
   } else {
     /** The files this run changed (a fixture that did not change keeps the commit it was dumped at). */
     const changed = new Set();
-    for (const [path, text] of made) {
-      if (existsSync(path) && readFileSync(path, 'utf8') === text) continue;
+    for (const [path, data] of made) {
+      if (same(path, data)) continue;
       mkdirSync(dirname(path), { recursive: true });
-      writeFileSync(path, text);
+      writeFileSync(path, data);
       changed.add(path);
     }
     const written = changed.size;
-    for (const p of stale) rmSync(p);
-    for (const [key, e] of entries) {
+    for (const p of stale) rmSync(p, { recursive: true });
+    const text = indexText((key) => {
+      const e = entries.get(key);
       const old = index.fixtures[key];
-      const same = old && old.source === e.source && old.commit && !changed.has(join(FIXTURES, e.area, `${e.name}.json`));
-      nextIndex.fixtures[key] = { ...e, commit: same ? old.commit : head };
-    }
-    nextIndex.fixtures = Object.fromEntries(Object.entries(nextIndex.fixtures).sort(([a], [b]) => (a < b ? -1 : 1)));
-    writeFileSync(INDEX, JSON.stringify(nextIndex, null, 1) + '\n');
+      const base = join(FIXTURES, e.area, e.name);
+      const kept = old && old.source === e.source && old.commit && !changed.has(`${base}.json`) && !changed.has(`${base}.bin`);
+      return kept ? old.commit : head;
+    });
+    if (!same(INDEX, text)) writeFileSync(INDEX, text);
     console.log(`dump: ${entries.size} fixtures (${written} written${stale.length ? `, ${stale.length} stale removed` : ''})`);
 
     if (withConfig && READBACK) {

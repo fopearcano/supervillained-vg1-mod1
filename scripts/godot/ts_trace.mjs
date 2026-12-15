@@ -12,21 +12,27 @@
  * --difficulty knight, --seed 1, --max 420) or --greenzone (?skip=game, as scripts/lockCaptures.mjs opens the walk);
  * --steps=N (3600 by default); --out=<path> (build/traces/ts-<id>.jsonl by default); --inputs=<json>: input events at
  * step numbers, applied just before that step runs: [{"step": 1, "override": {"x": 0, "y": -0.7}}, {"step": 91,
- * "override": null}, {"step": 120, "trigger": "bark"}, {"step": 200, "pushTap": [108, 250]}].
+ * "override": null}, {"step": 120, "trigger": "bark"}, {"step": 200, "pushTap": [108, 250]}] (checked first: a whole step
+ * of 1 or more, only these fields, a trigger among src/core/input/types.ts's `Action`s; events past --steps never come).
  *
  * The run: the dev server, Chromium with Math.random seeded and the clock fixed (scripts/harness.mjs, openStepped);
  * for a story sub-level, as the playtest: localStorage cleared, the loop stopped, debugReset, debugPlay(id), settle;
  * then batches of 600 steps (sv.step(1) each, the lines collected inside the page), and at each batch's end the time
  * cap (debugSkipCurrent past --max game seconds, story only) and settle, where the TS's asynchronous loads land.
  *
- * Each line: step (1, 2, ...), scene (the top scene's class name), kind (the running story step's class name, null in
- * the Green Zone), draws (Math.random draws so far: __harness.draws), gx, gy (the player, unrounded), time (the scene's
- * time; the Green Zone's stats time). A story scene adds meters (the campaign's four), flags, metrics (restarts,
- * caught, nerveBroken, ran, walkTime, miniTime), minis (the mini-game results as the report writes them), finished,
- * and while a walk runs, walk (collected, time, nerve, thirst). The Green Zone adds its debugState() fields unrounded
- * (player facing and state, health, stars, hunger, charges, progress, state, stats, treatsLeft, attack, pug, ambush,
- * cats, balls). The continuous fields (positions, times, nerve, thirst, hunger, health, progress) are always written
- * as "d:<16 hex digits>" bits, even when whole; everything else as plain JSON: trace_diff.mjs tells them apart by that.
+ * Each line: step (1, 2, ...), scene (the top scene's class name), kind (the running story step's class name, as
+ * debugState's `step`: "ResumeStep" for a step resumed after a cut-in, "Object" for the steps made as plain objects
+ * (call, fx, wait, branch, stage...), null in the Green Zone and when no step runs), draws (Math.random draws so far:
+ * __harness.draws), gx, gy (the player, unrounded), time (the scene's time; the Green Zone's stats time). A story scene
+ * adds sub (its sub-level's id: a run goes on into the next sub-level, as the playtest's does, and the scene's class
+ * stays the same), meters (the campaign's four, of this attempt), flags, metrics (restarts, caught, nerveBroken, ran,
+ * walkTime, miniTime), minis (the mini-game results as the report writes them: "Boat:won", "Ladders:won(rough)"),
+ * finished, and while a walk runs (the WalkStep itself or resumed, not while a card or a line cuts in), walk
+ * (collected, time, nerve, thirst). Any other top scene writes only step, scene, kind (null), draws, and gx, gy, time
+ * as null. The Green Zone adds its debugState() fields unrounded, flattened (facing, playerState, health, stars,
+ * hunger, charges, progress, state, stats, treatsLeft, attack, pug, ambush, cats, balls). The continuous fields
+ * (positions, every time, nerve, thirst, hunger, health, progress) are always written as "d:<16 hex digits>" bits, even
+ * when whole; everything else as plain JSON: trace_diff.mjs tells them apart by that.
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
@@ -47,6 +53,10 @@ if (!STORY === !GREENZONE) {
 }
 const ID = STORY ?? 'greenzone';
 const STEPS = Number(argv.steps ?? 3600);
+if (!Number.isInteger(STEPS) || STEPS < 1) {
+  console.error(`ts_trace: --steps must be a whole number of steps, 1 or more (${argv.steps})`);
+  process.exit(2);
+}
 const OUT = argv.out ?? `build/traces/ts-${ID}.jsonl`;
 const SKILL = Number(argv.skill ?? 0.7);
 const ENDING = argv.ending === 'alpha' ? 'alpha' : 'knight';
@@ -57,7 +67,37 @@ const MAX_SUB_SECONDS = Number(argv.max ?? 420);
 const PORT = Number(process.env.SV_PORT ?? 5260);
 const BATCH = 600; // as the playtest: 10 s of game time per call
 const INPUTS = argv.inputs ? JSON.parse(readFileSync(argv.inputs, 'utf8')) : [];
-if (!Array.isArray(INPUTS)) throw new Error('ts_trace: --inputs must hold a JSON array of events');
+if (!Array.isArray(INPUTS)) {
+  console.error('ts_trace: --inputs must hold a JSON array of events');
+  process.exit(2);
+}
+/** The game's actions (the `Action` union of src/core/input/types.ts, read from the source so the list cannot go stale). */
+const ACTIONS = (() => {
+  const m = /export type Action =([^;]*);/.exec(readFileSync('src/core/input/types.ts', 'utf8'));
+  if (!m) throw new Error('ts_trace: no `export type Action` in src/core/input/types.ts');
+  return new Set([...m[1].matchAll(/'([^']+)'/g)].map((x) => x[1]));
+})();
+// Every event checked here: one the page would skip or misread (a fractional step, a misspelt field or trigger) is an
+// error. A step past --steps is not: it never comes, so a shorter run traces the same first steps with the same file.
+const isNum = (x) => typeof x === 'number' && Number.isFinite(x);
+INPUTS.forEach((e, k) => {
+  const bad = (why) => {
+    console.error(`ts_trace: --inputs, event ${k + 1} (${JSON.stringify(e)}): ${why}`);
+    process.exit(2);
+  };
+  if (!e || typeof e !== 'object' || Array.isArray(e)) bad('not an object');
+  const extra = Object.keys(e).filter((key) => !['step', 'override', 'trigger', 'pushTap'].includes(key));
+  if (extra.length) bad(`unknown field ${extra.join(', ')}`);
+  if (!Number.isInteger(e.step) || e.step < 1) bad('step must be a whole number, 1 or more');
+  if (!('override' in e) && !('trigger' in e) && !('pushTap' in e)) bad('nothing to apply (override, trigger or pushTap)');
+  if ('override' in e && e.override !== null) {
+    const o = e.override;
+    if (!o || typeof o !== 'object' || !isNum(o.x) || !isNum(o.y)) bad('override must be null or {x, y[, run, guard]}');
+    if (Object.keys(o).some((key) => !['x', 'y', 'run', 'guard'].includes(key))) bad('override takes only x, y, run, guard');
+  }
+  if ('trigger' in e && !ACTIONS.has(e.trigger)) bad(`trigger must be one of ${[...ACTIONS].join(', ')}`);
+  if ('pushTap' in e && !(Array.isArray(e.pushTap) && e.pushTap.length === 2 && e.pushTap.every(isNum))) bad('pushTap must be [x, y]');
+});
 
 /**
  * Installed in the page: the trace line of the current step, and the input events. A function serialised into the
@@ -79,13 +119,14 @@ function install() {
     const line = {
       ...base,
       kind: s.current ? s.current.constructor.name : null,
+      sub: s.sub.id,
       gx: p ? bits(p.gx) : null,
       gy: p ? bits(p.gy) : null,
       time: bits(s.time),
       meters: { ...s.state.meters },
       flags: { ...s.state.flags },
       metrics: { restarts: m.restarts, caught: m.caught, nerveBroken: m.nerveBroken, ran: m.ran, walkTime: bits(m.walkTime), miniTime: bits(m.miniTime) },
-      minis: [...m.minis],
+      minis: m.minis.map((x) => x.replace('Game', '')), // as the playtest report writes them
       finished: s.runner.finished,
     };
     if (inner && inner.constructor.name === 'WalkStep' && inner.w) {
@@ -132,8 +173,8 @@ function install() {
     apply(e) {
       const input = window.__sv.game.input;
       if ('override' in e) input.override = e.override;
-      if (e.trigger) input.trigger(e.trigger);
-      if (e.pushTap) input.pushTap(e.pushTap[0], e.pushTap[1]);
+      if ('trigger' in e) input.trigger(e.trigger);
+      if ('pushTap' in e) input.pushTap(e.pushTap[0], e.pushTap[1]);
     },
   };
 }

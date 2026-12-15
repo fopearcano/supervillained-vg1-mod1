@@ -21,6 +21,9 @@ function toStrCases(): unknown[] {
   }
   for (let k = 0; k < 2000; k++) xs.push((r() < 0.5 ? -1 : 1) * 10 ** uni(r, -6, 21));
   for (let k = 0; k < 300; k++) xs.push(uni(r, 0, 1), uni(r, 0, 1000) * (1 + Number.EPSILON));
+  // Integers past 2^53 whose shortest text has 16 digits, the first 16 above 2^53 (JS writes 91527435060772860).
+  xs.push(91527435060772860, 9024540621137773000, -928102892152852800000, 9007199254740994e3, 9999999999999998e4);
+  for (let k = 0; k < 300; k++) xs.push(Math.round(uni(r, 9.007199254740993, 10) * 10 ** Math.floor(uni(r, 16, 21))));
   return xs.filter((x) => !(Math.abs(x) >= 1e21) || !Number.isFinite(x)).map((x) => [d(x), String(x), Number.isFinite(x) ? readsBack17(x) : []]);
 }
 
@@ -63,6 +66,8 @@ function plain(t: string): string {
 function parseCases(): unknown[] {
   const r = inputs(402);
   const texts = ['0', '-0', '1', '-1', '0.5', '-0.5', '0.1', '0.000123', '123456789012345', '1234567.8901234', '99.99', '0.07', '1.005', '000.25', '7.000'];
+  // toFixed's padding zeros (`+x.toFixed(n)` of a large or whole x), zeros only, 16 digits up to 2^53, 22 decimals.
+  texts.push('123456789012.0000', '100000000000000000000.00', '-0.000', '0.00', '9007199254740992', '900719925474099.2', '0.0000000000000000000001', '-1234567890123.45000');
   for (let k = 0; k < 1500; k++) {
     texts.push(uni(r, -4000, 4000).toFixed(Math.floor(uni(r, 0, 5))), uni(r, 0, 1).toFixed(Math.floor(uni(r, 1, 15))));
     texts.push((10 ** uni(r, 0, 14)).toFixed(0), String(Math.round(uni(r, -1e7, 1e7)) / 1000));

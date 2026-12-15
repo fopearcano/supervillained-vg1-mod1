@@ -15,6 +15,8 @@ export interface Fixture {
   /** The TS file whose behaviour the cases record (repository-relative), or the tool that made them. */
   source: string;
   cases: unknown;
+  /** A binary fixture's doubles (`binary`): the base64 of their little-endian float64 bytes, written as <name>.bin. */
+  bin?: string;
 }
 
 export function fixture(area: string, name: string, source: string, cases: unknown): Fixture {
@@ -22,6 +24,25 @@ export function fixture(area: string, name: string, source: string, cases: unkno
 }
 
 const view = new DataView(new ArrayBuffer(8));
+
+/**
+ * A binary fixture (README, section 6: a fixture over 1 MB): `values` written as godot/tests/fixtures/<area>/<name>.bin,
+ * little-endian float64s (every NaN as the canonical quiet NaN, as `bits` writes it), read in Godot with
+ * `Fixtures.doubles("<area>/<name>.bin")`; `layout` (plain JSON: what the doubles are, in which order, how many) is the
+ * cases of the small <name>.json beside it, which INDEX.json notes as usual.
+ */
+export function binary(area: string, name: string, source: string, layout: unknown, values: ArrayLike<number>): Fixture {
+  const bytes = new Uint8Array(values.length * 8);
+  const out = new DataView(bytes.buffer);
+  for (let k = 0; k < values.length; k++) {
+    const x = values[k]!;
+    if (Number.isNaN(x)) out.setUint32(k * 8 + 4, 0x7ff80000, true);
+    else out.setFloat64(k * 8, x, true);
+  }
+  let text = '';
+  for (let k = 0; k < bytes.length; k += 0x8000) text += String.fromCharCode(...bytes.subarray(k, k + 0x8000));
+  return { area, name, source, cases: layout, bin: btoa(text) };
+}
 
 /**
  * A double's IEEE-754 bits as "d:<16 hex digits>" (the form every fixture uses for a non-integer). Every NaN is written

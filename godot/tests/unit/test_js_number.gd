@@ -20,7 +20,8 @@ func test_to_str() -> void:
 		var x: float = Fixtures.num(c[0])
 		var js: String = c[1]
 		var got: String = JsNumber.to_str(x)
-		if js in ["NaN", "Infinity", "-Infinity"] or _significant(js) <= 15:
+		# Integers below 1e21 always as JS writes them (the fewest digits that read back, up to 17).
+		if js in ["NaN", "Infinity", "-Infinity"] or _significant(js) <= 15 or (x == floorf(x) and absf(x) < 1e21):
 			short += 1
 			check_eq(got, js, "String(%s)" % JsNumber.bits(x))
 		else:
@@ -45,6 +46,9 @@ func test_parse_decimal() -> void:
 	# toFixed and back, as the debug states do (`+x.toFixed(2)`).
 	check_bits(JsNumber.parse_decimal(JsMath.to_fixed(2.345, 2)), 2.35)
 	expect_errors(1, func() -> void: JsNumber.parse_decimal("1.2345678901234567"))
+	# Not a plain decimal: an error each (Number() gives NaN, or reads a form the port does not).
+	for bad: String in ["--5", "-+5", "+5", "1e5", "", "-", ".", "1.2.3", " 5", "0x10", "9007199254740993"]:
+		expect_errors(1, func() -> void: JsNumber.parse_decimal(bad), "Number(\"%s\")" % bad)
 
 func test_bits_round_trip() -> void:
 	var nans: int = 0
@@ -61,6 +65,10 @@ func test_bits_round_trip() -> void:
 		check_eq(raw & 0xFFFFFFFF, int(c[1]), "low word of " + s)
 	check(nans > 0, "NaN patterns in the table")
 	expect_errors(1, func() -> void: check(is_nan(JsNumber.from_bits("d:12")), "a bad text gives NaN"))
+	# A sign is not a hex digit (is_valid_hex_number would take it).
+	for bad: String in ["d:-123456789abcdef", "d:+123456789abcdef", "d:0x23456789abcdef", "x:0123456789abcdef"]:
+		expect_errors(1, func() -> void: check(is_nan(JsNumber.from_bits(bad)), "%s gives NaN" % bad))
+	check_bits(JsNumber.from_bits("d:3FF0000000000000"), 1.0, "upper-case hex digits")
 
 func test_ulps() -> void:
 	check_eq(JsNumber.ulps(1.0, 1.0), 0)

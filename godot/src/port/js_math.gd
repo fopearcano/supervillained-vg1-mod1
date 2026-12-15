@@ -182,24 +182,81 @@ static func hypot_n(values: PackedFloat64Array) -> float:
 
 ## Number.prototype.toFixed(n), n in 0..100: x's exact value rounded to n decimals, an exact tie going to the larger
 ## magnitude (where printf, and Godot's String.num, round ties to even); "-" when x < 0 (so -0.4 gives "-0", -0 gives
-## "0"); "NaN"; |x| >= 1e21 gives JsNumber.to_str(x).
-## A tie at n decimals is found without big integers: |x| * 2^(n+1) (exact: a power of two) is then an odd integer,
-## and |x|'s exact decimal has n + 1 decimals, the last a 5.
+## "0"); "NaN"; |x| >= 1e21 gives JsNumber.to_str(x). An n outside 0..100 (JS throws a RangeError) logs an error and
+## gives "".
+## Up to 31 decimals, without big integers: a tie at n decimals is found as |x| * 2^(n+1) (exact: a power of two) being
+## an odd integer, and |x|'s exact decimal then has n + 1 decimals, the last a 5; String.num writes at most 32
+## decimals (and zeros after them), so past 31 the text is |x|'s exact decimal from its bits (`_exact_fixed`).
 static func to_fixed(x: float, n: int) -> String:
+	if n < 0 or n > 100:
+		push_error("JsMath.to_fixed: %d digits (JS throws a RangeError outside 0..100)" % n)
+		return ""
 	if is_nan(x):
 		return "NaN"
 	if absf(x) >= 1e21:
 		return JsNumber.to_str(x)
 	var ax: float = absf(x)
 	var text: String
-	var y: float = ax * float(1 << (n + 1)) if n < 61 else INF
-	if n < 61 and y == floorf(y) and fmod(y, 2.0) == 1.0:
-		# |x|'s exact decimal, n + 1 decimals ending in 5: drop the 5 and raise the digit before it.
-		var exact: String = String.num(ax, n + 1)
-		text = _raise_last(exact.substr(0, exact.length() - (2 if n == 0 else 1)))
+	if n > 31:
+		text = _exact_fixed(ax, n)
 	else:
-		text = _pad(String.num(ax, n), n)
+		var y: float = ax * float(1 << (n + 1))
+		if y == floorf(y) and fmod(y, 2.0) == 1.0:
+			# |x|'s exact decimal, n + 1 decimals ending in 5: drop the 5 and raise the digit before it.
+			var exact: String = String.num(ax, n + 1)
+			text = _raise_last(exact.substr(0, exact.length() - (2 if n == 0 else 1)))
+		else:
+			text = _pad(String.num(ax, n), n)
 	return "-" + text if x < 0.0 else text
+
+## toFixed past 31 decimals, for 0 <= ax < 1e21: ax = M * 2^-k has the exact decimal M * 5^k / 10^k, M * 5^k worked out
+## as a big integer in base 10^9 (the low limb first); then cut at n decimals, raised when the next digit is 5 or more
+## (an exact tie to the larger magnitude, as JS).
+static func _exact_fixed(ax: float, n: int) -> String:
+	const BASE: int = 1000000000
+	var raw: int = JsNumber.raw(ax)
+	var biased: int = (raw >> 52) & 0x7FF
+	var mant: int = raw & 0xFFFFFFFFFFFFF
+	var k: int = 1074
+	if biased > 0:
+		mant |= 0x10000000000000
+		k = 1075 - biased
+	if k <= 0:
+		# An integer: printf writes it exactly.
+		return String.num(ax, 0) + "." + "0".repeat(n)
+	@warning_ignore("integer_division")
+	var limbs: PackedInt64Array = PackedInt64Array([mant % BASE, mant / BASE])
+	var left: int = k
+	while left > 0:
+		# 5^13 < 2^31: a limb times it, plus the carry, stays below 2^61.
+		var step: int = mini(left, 13)
+		var f: int = 1
+		for i: int in step:
+			f *= 5
+		var carry: int = 0
+		for i: int in limbs.size():
+			var v: int = limbs[i] * f + carry
+			limbs[i] = v % BASE
+			@warning_ignore("integer_division")
+			carry = v / BASE
+		while carry > 0:
+			limbs.append(carry % BASE)
+			@warning_ignore("integer_division")
+			carry = carry / BASE
+		left -= step
+	var digits: String = ""
+	for i: int in range(limbs.size() - 1, -1, -1):
+		digits += str(limbs[i]).pad_zeros(9)
+	if digits.length() < k + 1:
+		digits = "0".repeat(k + 1 - digits.length()) + digits
+	var whole: String = digits.substr(0, digits.length() - k).lstrip("0")
+	var frac: String = digits.substr(digits.length() - k)
+	if whole.is_empty():
+		whole = "0"
+	if n >= k:
+		return whole + "." + frac + "0".repeat(n - k)
+	var kept: String = whole + "." + frac.substr(0, n)
+	return _raise_last(kept) if frac[n] >= "5" else kept
 
 ## String.num's text with its decimals padded with zeros to n (it keeps one zero after the point at most).
 static func _pad(s: String, n: int) -> String:

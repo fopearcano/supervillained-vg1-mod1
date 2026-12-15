@@ -81,6 +81,16 @@ func test_to_fixed() -> void:
 			continue
 		check_eq(JsMath.to_fixed(x, n), str(c[2]), "(%s).toFixed(%d)" % [JsNumber.bits(x), n])
 
+func test_to_fixed_up_to_100_digits() -> void:
+	# Past 31 decimals String.num stops (at 32 decimals): the port writes the exact decimal from the bits.
+	for c: Array in _rows("to_fixed_far"):
+		var x: float = _n(c[0])
+		var n: int = int(c[1])
+		check_eq(JsMath.to_fixed(x, n), str(c[2]), "(%s).toFixed(%d)" % [JsNumber.bits(x), n])
+	# JS throws a RangeError outside 0..100: an error, and "".
+	expect_errors(1, func() -> void: check_eq(JsMath.to_fixed(1.0, 101), ""))
+	expect_errors(1, func() -> void: check_eq(JsMath.to_fixed(1.0, -1), ""))
+
 func test_typed_array_stores() -> void:
 	for c: Array in _rows("typed"):
 		var x: float = _n(c[0])

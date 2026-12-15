@@ -10,7 +10,7 @@
  * arrays are compared field by field; a field present on one side only is a difference, and so is a trace longer than
  * the other. Prints the first step and field that differ with both values, the largest continuous difference seen
  * before it, and how many steps matched; or "no difference, N steps". Exit 0 when they agree, 1 when they differ,
- * 2 on bad input.
+ * 2 on bad input (a file missing or unreadable, a line that is not a JSON object, a trace with no steps).
  */
 import { readFileSync } from 'node:fs';
 
@@ -22,41 +22,83 @@ if (!fileA || !fileB) {
 }
 
 function read(path) {
-  const text = readFileSync(path, 'utf8');
-  return text.split('\n').filter((l) => l.trim() !== '').map((l, k) => {
+  let text;
+  try {
+    text = readFileSync(path, 'utf8');
+  } catch (err) {
+    console.error(`trace_diff: ${path}: ${err instanceof Error ? err.message : err}`);
+    process.exit(2);
+  }
+  const lines = [];
+  text.split('\n').forEach((l, k) => {
+    if (l.trim() === '') return;
+    let v;
     try {
-      return JSON.parse(l);
+      v = JSON.parse(l);
     } catch {
       console.error(`trace_diff: ${path}, line ${k + 1}: not JSON`);
       process.exit(2);
     }
+    if (!v || typeof v !== 'object' || Array.isArray(v)) {
+      console.error(`trace_diff: ${path}, line ${k + 1}: not a JSON object`);
+      process.exit(2);
+    }
+    lines.push(v);
   });
+  if (!lines.length) {
+    console.error(`trace_diff: ${path}: no steps`);
+    process.exit(2);
+  }
+  return lines;
 }
 
 const view = new DataView(new ArrayBuffer(8));
-const isBits = (v) => typeof v === 'string' && /^d:[0-9a-f]{16}$/.test(v);
+// Either case, as JsNumber.from_bits reads them (both writers write lower case).
+const isBits = (v) => typeof v === 'string' && /^d:[0-9a-f]{16}$/i.test(v);
 function fromBits(s) {
   view.setUint32(0, parseInt(s.slice(2, 10), 16));
   view.setUint32(4, parseInt(s.slice(10, 18), 16));
   return view.getFloat64(0);
 }
 
-/** Every leaf of a line: [path, value], arrays and objects walked (an empty one is a leaf of its own). */
-function leaves(v, path = '', out = new Map()) {
+/** An empty array or object as a leaf: never equal to a string, whatever its text. */
+const EMPTY_ARRAY = Symbol('[]');
+const EMPTY_OBJECT = Symbol('{}');
+
+/** A key as a path segment: `.name` for a plain name, `["a.b"]` for any other, so that no two paths can coincide. */
+const segment = (k) => (/^[A-Za-z_$][\w$]*$/.test(k) ? `.${k}` : `[${JSON.stringify(k)}]`);
+
+/**
+ * Every leaf of a line: [path, value], arrays and objects walked (an empty one is a leaf of its own); `nodes` keeps
+ * each array and object by its path, to show what stands where the other side has a leaf.
+ */
+function leaves(v, path = '', out = new Map(), nodes = new Map()) {
   if (Array.isArray(v)) {
-    if (!v.length) out.set(path, '[]');
-    v.forEach((x, i) => leaves(x, `${path}[${i}]`, out));
+    nodes.set(path, v);
+    if (!v.length) out.set(path, EMPTY_ARRAY);
+    v.forEach((x, i) => leaves(x, `${path}[${i}]`, out, nodes));
   } else if (v && typeof v === 'object') {
+    nodes.set(path, v);
     const keys = Object.keys(v);
-    if (!keys.length) out.set(path, '{}');
-    for (const k of keys) leaves(v[k], path ? `${path}.${k}` : k, out);
+    if (!keys.length) out.set(path, EMPTY_OBJECT);
+    for (const k of keys) leaves(v[k], path === '' && /^[A-Za-z_$][\w$]*$/.test(k) ? k : path + segment(k), out, nodes);
   } else {
     out.set(path, v);
   }
-  return out;
+  return Object.assign(out, { nodes });
 }
 
-const show = (v) => (isBits(v) ? `${fromBits(v)} (${v})` : v === undefined ? '(absent)' : JSON.stringify(v));
+/** A value as the report prints it; an absent leaf shows the array or object that stands at its path, if any. */
+const show = (v, nodes, path) =>
+  isBits(v)
+    ? `${fromBits(v)} (${v})`
+    : v !== undefined
+      ? typeof v === 'symbol'
+        ? v.description
+        : JSON.stringify(v)
+      : nodes.has(path)
+        ? JSON.stringify(nodes.get(path))
+        : '(absent)';
 
 const a = read(fileA);
 const b = read(fileB);
@@ -83,10 +125,12 @@ for (let k = 0; k < Math.min(a.length, b.length) && !first; k++) {
           continue;
         }
       }
-    } else if (JSON.stringify(va) === JSON.stringify(vb)) {
+    } else if (typeof va === 'symbol' || typeof vb === 'symbol') {
+      if (va === vb) continue;
+    } else if (va !== undefined && vb !== undefined && JSON.stringify(va) === JSON.stringify(vb)) {
       continue;
     }
-    first = { line: k + 1, step: a[k].step ?? k + 1, field: f, a: va, b: vb };
+    first = { line: k + 1, step: a[k].step ?? k + 1, field: f, a: show(va, la.nodes, f), b: show(vb, lb.nodes, f) };
     break;
   }
   if (!first) matched++;
@@ -95,8 +139,8 @@ for (let k = 0; k < Math.min(a.length, b.length) && !first; k++) {
 const before = largest.step === null ? 'none' : `${largest.diff} (step ${largest.step}, ${largest.field})`;
 if (first) {
   console.log(`difference at step ${first.step} (line ${first.line}), field ${first.field}:`);
-  console.log(`  ${fileA}: ${show(first.a)}`);
-  console.log(`  ${fileB}: ${show(first.b)}`);
+  console.log(`  ${fileA}: ${first.a}`);
+  console.log(`  ${fileB}: ${first.b}`);
   console.log(`steps matched before it: ${matched}; largest continuous difference before it: ${before}`);
   process.exit(1);
 }

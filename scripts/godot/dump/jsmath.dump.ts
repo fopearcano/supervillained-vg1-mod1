@@ -54,7 +54,7 @@ function maxMinTable(): unknown[] {
 
 function int32Table(): unknown[] {
   const r = inputs(103);
-  const xs = [0, -0, 1, -1, 2, 7, 0x7fffffff, 0x80000000, -0x80000000, -0x80000001, 0xffffffff, 0x100000000, 0x100000005, -0x100000005, 1.5, -1.5, 2.9e9, -2.9e9, 1e20, -1e20, P53, P53 + 2, NAN, Infinity, -Infinity, 0.9, -0.9, 374761393, 668265263, 2246822519, 1274126177, 0x6d2b79f5, 0x9e3779b9];
+  const xs = [0, -0, 1, -1, 2, 7, 0x7fffffff, 0x80000000, -0x80000000, -0x80000001, 0xffffffff, 0x100000000, 0x100000005, -0x100000005, 1.5, -1.5, 2.9e9, -2.9e9, 1e20, -1e20, P53, P53 + 2, NAN, Infinity, -Infinity, 0.9, -0.9, 374761393, 668265263, 2246822519, 1274126177, 0x6d2b79f5, 0x9e3779b9, 2 ** 63, -(2 ** 63), 2 ** 64 + 4096, 1e300, -1e300, P53 + 1e3, -(P53 + 1e3), 2 ** 31 + 0.5, -(2 ** 31) - 0.5, 5e-324];
   for (let k = 0; k < 150; k++) xs.push(Math.floor(uni(r, -(2 ** 33), 2 ** 33)), Math.floor(uni(r, 0, 2 ** 32)), uni(r, -1e6, 1e6));
   const shifts = [0, 1, 5, 13, 15, 16, 31, 32, 33, -1, 1.5, 64, NAN];
   const out: unknown[] = [];
@@ -108,6 +108,17 @@ function toFixedTable(): unknown[] {
   for (let k = 0; k < 500; k++) xs.push(uni(r, -500, 500), uni(r, 0, 1), Math.round(uni(r, -1e5, 1e5)) / 1000, uni(r, 0, 4e5), logu(r, -7, 20));
   const out: unknown[] = [];
   for (const x of xs) for (let n = 0; n <= 4; n++) out.push([d(x), n, x.toFixed(n)]);
+  return out;
+}
+
+function toFixedFarTable(): unknown[] {
+  const r = inputs(108);
+  const out: unknown[] = [];
+  // Up to the 100 digits JS allows: String.num writes at most 32 decimals (the port works out the rest from the bits);
+  // exact ties at 31 and 32 decimals and past them (3 * 2^-32, 2^-33, 2^-62 and odd multiples), subnormals, values near 1e21.
+  const far = [0, -0, 0.1, -0.1, 1 / 3, 2.5, 0.125, 1e-7, 3 * 2 ** -32, 2 ** -33, 2 ** -40, 3 * 2 ** -41, 2 ** -62, -(2 ** -62), 7 * 2 ** -70, 2 ** -100, 5e-324, 2.2250738585072014e-308, 9.999999999999999e20, 123456789.987654321, 2186.4000000002284, 0.9999999999999999, 1e-20, 2 ** 52 + 0.5, 2 ** 53];
+  for (let k = 0; k < 40; k++) far.push(uni(r, -500, 500), logu(r, -30, 20), (Math.floor(uni(r, 1, 2 ** 20)) | 1) * 2 ** -Math.floor(uni(r, 20, 90)));
+  for (const x of far) for (const n of [5, 8, 12, 16, 17, 20, 25, 30, 31, 32, 33, 40, 50, 61, 62, 63, 64, 80, 99, 100]) out.push([d(x), n, x.toFixed(n)]);
   return out;
 }
 
@@ -192,6 +203,7 @@ export function dump(): Fixture[] {
     fixture('jsmath', 'rem', 'the % operator', remTable()),
     fixture('jsmath', 'hypot', 'Math.hypot', hypotTable()),
     fixture('jsmath', 'to_fixed', 'Number.prototype.toFixed', toFixedTable()),
+    fixture('jsmath', 'to_fixed_far', 'Number.prototype.toFixed, 5 to 100 digits', toFixedFarTable()),
     fixture('jsmath', 'typed', 'Uint8ClampedArray and Float32Array stores, Math.fround', typedTable()),
     fixture('jsmath', 'consts', SRC, { PI: d(Math.PI), SQRT2: d(Math.SQRT2) }),
     unary('sin', Math.sin, angles(301, N)),

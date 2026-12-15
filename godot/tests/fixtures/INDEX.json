@@ -148,7 +148,7 @@
    "area": "jsmath",
    "name": "int32",
    "source": "Math.imul, | 0, >>> 0, <<, >>, >>>",
-   "commit": "000b046a7925146d9e60dbeed05df75530269ef3"
+   "commit": "0df98342a653d2a6d0caeb22e664edc2073036b5"
   },
   "jsmath/log": {
    "area": "jsmath",
@@ -210,6 +210,12 @@
    "source": "Number.prototype.toFixed",
    "commit": "000b046a7925146d9e60dbeed05df75530269ef3"
   },
+  "jsmath/to_fixed_far": {
+   "area": "jsmath",
+   "name": "to_fixed_far",
+   "source": "Number.prototype.toFixed, 5 to 100 digits",
+   "commit": "0df98342a653d2a6d0caeb22e664edc2073036b5"
+  },
   "jsmath/typed": {
    "area": "jsmath",
    "name": "typed",
@@ -226,13 +232,13 @@
    "area": "jsnumber",
    "name": "parse",
    "source": "Number(text)",
-   "commit": "000b046a7925146d9e60dbeed05df75530269ef3"
+   "commit": "0df98342a653d2a6d0caeb22e664edc2073036b5"
   },
   "jsnumber/to_str": {
    "area": "jsnumber",
    "name": "to_str",
    "source": "String(x), x.toPrecision(17)",
-   "commit": "000b046a7925146d9e60dbeed05df75530269ef3"
+   "commit": "0df98342a653d2a6d0caeb22e664edc2073036b5"
   },
   "kept_place/calls": {
    "area": "kept_place",
