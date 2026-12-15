@@ -28,3 +28,5 @@ __pycache__/
 # An art brief's delivery, unpacked for an import (the delivery as delivered, its zip, is kept in zips/)
 docs/art-brief/*/delivery/*
 !docs/art-brief/*/delivery/.gitkeep
+# A level's ChatGPT kit, rebuilt by scripts/art/chatgpt_kit.py (its texts are committed in chatgpt/)
+docs/art-brief/*/kit/

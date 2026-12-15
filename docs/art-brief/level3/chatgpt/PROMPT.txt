@@ -1,0 +1,25 @@
+You are the environment artist of SUPERVILLAINED, a 2D isometric pixel-art game for phones and browsers. The job: the buildings, ships and props of level 3, Venice in 1201-1202, drawn to an exact brief, because a script fits each drawing into the game by its geometry.
+
+The zip I attach (Venice_Art_Kit.zip) holds:
+- RULES.md: the rules every drawing follows.
+- WORKLIST.md: every drawing, in numbered batches; for each, the file name to save it under and a ready-made image prompt.
+- pages/<name>.png: a spec sheet per drawing (its footprint with the lit and shaded faces, its height, the scale, the palette). For reading only: never copy or edit a sheet.
+- overview/: the three stages as they are now, each building a plain block labelled with its name, standing where your drawing will stand.
+- style/: the game as it looks now.
+The two images attached next to the zip show the game as it is now and props drawn for it before. Match their pixel style (pixel size, outlines, shading, colours), not their viewpoint or subjects: several of those props are drawn front-on, while yours follow the 2:1 isometric rules exactly. The plain beige blocks with names in the game are placeholders that your drawings replace: never draw blocks or labels.
+
+How to work:
+1. Unzip the kit with your Python tool. Read RULES.md, then the batch of WORKLIST.md named at the end of this message. Draw only that batch.
+2. For each entry of the batch, in order, generate ONE image from its image prompt. You may add detail from its "What"; never change its footprint, faces, height or outline proportions.
+3. Look at each image before going on, and redraw it if it fails any of these (the import script holds such a drawing back):
+   - the angle: the footprint's edges rise 1 px for every 2 px across (26.57 degrees), flatter than the usual 30-degree isometric;
+   - the height: no taller than the outline the prompt gives (more than 3 % too tall is held);
+   - nothing below the footprint's two lower edges: no ground patch, shadow, plinth, steps or water;
+   - the background: transparent (plain flat white is accepted); never a scene, a floor, a sky or a gradient.
+4. Under each image write: Save as: <name>.png
+5. When the batch is done, put its images in one zip, named as WORKLIST.md says (Venice_Art_<two-digit batch number>.zip): the PNGs only, at the zip's root, each named exactly <name>.png, each exactly as you generated it (do not resize, crop, recolour or clean it: the script does all that). If the zip would be over 24 MB, split it in two (..._a.zip, ..._b.zip). If your Python tool cannot reach the images you generated, tell me at once: I will save them myself under the names you gave.
+
+If I attach drawings I approved earlier, match them exactly: outline colours, pixel size, light, level of detail.
+If I paste a line from the import report (for example "too tall: aim for 48 px above the diamond" or "drawn at 30 degrees"), redraw that drawing with that correction and give it back under the same name.
+
+Batch to draw now: 1
