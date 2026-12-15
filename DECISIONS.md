@@ -5016,7 +5016,8 @@ recorded again after a `npm run lock -- check` that traces them (not done with t
     `write.py --floors-only --root`): a new frame is used once a design names it, and the Lido's
     pitches turn from sand to pitch once their essential frames are all in (`pitch_ready`).
   It refuses: a file that is not an image (or a PSD, an SVG), an unknown name (with the nearest
-  keys), another brief's key, a key delivered twice (the file nearest the delivery's root is used),
+  keys), another brief's key, a key delivered twice (the first of its files read, nearest the
+  delivery's root, that comes in is used),
   nothing opaque, a busy background, and a closed threshold passage. A band strip goes in only when all its frames are
   delivered. Its `--self-test` delivers made-up drawings of every case into a copy and checks the
   result with the game's own loader.
@@ -5610,9 +5611,10 @@ fills the room in both banks (the old rule gave the narrower box). A report's "f
 x4)" now says "(no multiple of its w x h frame)": a drawing at its room's x4 is x4 of its room.
 **The kit's folders** (minor): only files under `pages/`, `style/`, `overview/` or `attach/` are
 ignored, wherever they are (a whole folder ending in `_Kit` was, so a drawing saved beside them,
-`Venice_Art_Kit/<key>.png`, was dropped); a key delivered twice is read from the file nearest the
-delivery's root (the fewest folders), the other reported as delivered twice (the first in the zip's
-order was, and a key counted as delivered only once imported). **Small frames at x4** (minor):
+`Venice_Art_Kit/<key>.png`, was dropped); a key delivered twice is read nearest the delivery's root
+first (the fewest folders, then by name; the zip's order was), another good file reported as delivered
+twice (a key is claimed once a file of it comes in: this review had the first file read claim it, held
+or not, until the next, "The kit's fifth review" below). **Small frames at x4** (minor):
 `exact_misfit` read a 1 x 1 or a 1 x 2 drawn at x4 and shifted 1 px on its canvas as 1 to 2 px off its
 width and fitted it, resampled: a front corner's lowest row is 1 to 3 px wide (half a pixel uncertain),
 and a width read through a side corner cut by the canvas's edge multiplies that by the lever
@@ -5622,7 +5624,8 @@ and a width read through a side corner cut by the canvas's edge multiplies that 
 2 x 1, 4 x 1, 2 x 4) shifted 1 to 12 px across and up to 8 px up all come in as drawn (16 px across, 4 px
 at 1:1, is held as another footprint, as before: its cut corner reads 4 px off), and ChatGPT's canvases
 (`smPierCut` at 75 and 85 % of 1024 x 1024, `smCiborium` at 75 % of 1024 x 1536, `smCutS` and `smCutW` at
-93 % of 1536 x 1024, `arsenaleGate` at 95 %) are still fitted (both in the self-test). **No key in an
+93 % of 1536 x 1024, `arsenaleGate` at 95 %) are still fitted (both in the self-test; the allowances
+loosened ChatGPT's canvases pushed against a side until the next review, below). **No key in an
 image prompt** (minor): five What lines named another entry (`procuratiaEnd` "as procuratia",
 `smCutW` "as smCutS", `smCutW3` "as smCutW, 3 tiles long", `smApse` "drawn by smCiborium", `vBargeJ`
 "the barge of vBargeI") and four Avoid lines ("as procuratia", "as smWallN", "as vBargeI", "as
@@ -5641,3 +5644,41 @@ change it and make the kit again. Checks: the self-test (271 ok, the game's load
 kit's `--check`; the 70 earlier deliveries in dry runs keep every verdict (the Ignored heading and
 wording, the room's words); made-up props at their rooms' x4 and on ChatGPT's canvases come in at the
 whole room, 14 of 14 each, and the last round's sweep 48 of 48.
+
+## The kit's fifth review (2026-12-15)
+
+The review of "Level 3's rooms" found one regression and three small points; each was reproduced first
+(the reviewer's made-up zips and sweeps). **A held file claimed its key** (minor, a regression of that
+round): `import_delivery` recorded a key as soon as its first file was read, so an original held as too
+tall and its redo side by side in one delivery (`Venice_Art_01/vl1x2b.png`, `Venice_Art_01_redo1/vl1x2b.png`,
+or a held file at the root and a good one in `Venice_Art_Kit/`) ended with nothing imported, the redo
+refused as "delivered twice ... (the nearest the delivery's root)" though both were at one depth. The
+order stays (nearest the delivery's root, then by name), but a key is claimed only once a file of it
+comes in: one held or refused lets the next try, IMPORT.md names both (the held row "(`...redo1/vl1x2b.png`
+came in instead)", the imported one "from `...redo1/vl1x2b.png` (`Venice_Art_01/vl1x2b.png` held: too
+tall)"), and another good file is refused as "delivered twice: `X` came in (read first: nearest the
+delivery's root, then by name)", true at one depth too. Three self-tests (a held root file and a good
+nested one, a held original and its redo at one depth, two good files at two depths). **A drawing
+pushed against a side of ChatGPT's canvas** (nit): the x4 allowances of the last round (a corner cut
+within a pixel of the drawing of the canvas's edge, 32 px on the pier's x32 canvas; the width to at
+least `EXACT_PX`) took a drawing filling 96-97 % of 1024 x 1024 for `smPierCut`, 2 px from one side, or
+98 % of 1024 x 1536 for the ciborium, as drawn a pixel narrow. On a canvas `MODEL_K` (8) times its frame or
+more, an image model's, a corner is cut only on the canvas's edge column and the width is read to 2 %
+alone, as before that round; x4 keeps the allowances. The sweeps keep every verdict but those: the
+374 x4 drawings shifted on their canvases all taken as drawn, the 50 centred ChatGPT-canvas cases all
+fitted, the off-centre ones fitted to the whole frame again (and the pier at 97 % in the middle); a
+wider sweep (five frames, fills 50 % to all that fits, in the middle and 2 px from either side, the
+foot 4 px or 2 % over the canvas's foot) fits all 726, where the last round took 8 as drawn.
+**`smCutS`'s words** (nit): "Both faces show: the +i face ...; the -i face cannot be seen" now reads as
+`smCutW`'s, "The +i face ...; the -i face cannot be seen" (`scripts/venice/catalogue.py` and
+`catalogue.json`; only its page changed); no other entry says a face shows and cannot be seen. **The
+style shots** (nit): the zip's `style/` held the five level 3 shots whole, with the HUD's band (the
+title, MENU, the meters) an image model may copy; they are cut below it as the kit is built, as
+`attach/style-game.png` is (`below_hud()`), and the texts say `style/` is the game without its HUD; the
+zip is the same byte for byte built twice. **A margin** (asked): the kit did not ask for one, and a
+drawing opaque to its canvas's edges in one colour has that border cleared as background (the
+importer's rule for a flat ground, kept); RULES 7, PROMPT's checks and every image prompt but the
+backdrop's now ask for a clear margin of empty canvas on every side. Checks: the self-test (278 ok, the
+game's loader), the pages (only `smCutS`'s changed), the kit and its `--check`, `npm test`, the build;
+112 earlier deliveries in dry runs through the last commit and this one: only the four made-up
+duplicate zips differ, as intended (two now import the good file).

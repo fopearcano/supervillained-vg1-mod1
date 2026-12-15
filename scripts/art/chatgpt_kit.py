@@ -9,9 +9,10 @@ image model can draw well into a job for ChatGPT: the drawings in numbered batch
 name to save it under and a ready-made image prompt (WORKLIST.md), the rules (RULES.md), the prompt
 the owner pastes (PROMPT.txt) and the owner's steps (START-HERE.md). Those four texts are committed in
 the brief's chatgpt/ folder, so an import knows what ChatGPT was asked. The zip adds the spec sheets
-of the drawings in the kit, the overviews and the style references (the game as it looks now, and the
-props an earlier ChatGPT pack drew for the game, enlarged); it is rebuilt, never committed (kit/ is
-ignored). Nothing here draws: the images are copied, the atlas's props only cut out and enlarged.
+of the drawings in the kit, the overviews and the style references (the game as it looks now, without
+its HUD: the shots cut below the HUD's band, and the props an earlier ChatGPT pack drew for the game,
+enlarged); it is rebuilt, never committed (kit/ is ignored). Nothing here draws: the images are copied,
+the shots only cut, the atlas's props only cut out and enlarged.
 
 The kit asks for what the importer (scripts/art/import_brief.py, loaded as a module) does: a building
 at its frame, by its shape (a box by its footprint's corners, open below by its posts' feet, a hull, a
@@ -100,10 +101,11 @@ TILE_FRAMES = {"deep_0", "deep_1", "wallBase_0", "forest_0", "forest_1", "forest
 # a drawing filling it taken as drawn by the importer, not fitted (check_texts).
 CANVASES = [(1024, 1024), (1536, 1024), (1024, 1536)]
 
-# The style shot attached to every chat (attach/style-game.png), cut below the story HUD's band: the
+# The style shots (style/) and the one attached to every chat (attach/style-game.png), all cut below the
+# story HUD's band (below_hud: an image model copies what it sees, text and bars included): the
 # title, the objective and the meters, the top 70 px of the game's view (STORY.GOAL_POINTER.VISIBLE_TOP),
 # 280 px of the shots, which show a view 200 px wide at x4 (scripts/capture_environment_screens.mjs: 400
-# CSS px at 2 device px each, 800 px wide). The shot with the most real art below the band: St Mark's
+# CSS px at 2 device px each, 800 px wide). The shot attached, with the most real art below the band: St Mark's
 # interior, its characters, mosaic floor and marble, two small placeholder blocks (flat 3 x 3 art-pixel
 # areas below the band: stMarks 25 %, the Lido's landing 23 % but five blocks over its water and sand,
 # the camp 34 %, the Piazza, the Arsenale, the Molo and the apse 51 to 56 %).
@@ -310,7 +312,8 @@ def building_prompt(item: dict, palette: dict, ib) -> list[str]:
              f"{'posts' if open_below(item) else 'walls'}' diamond.")
     tile = "tile" if a * b == 1 else "tiles"
     lines = [f"Isometric pixel art at 2:1 (ground edges rise 1 px for every 2 px across, 26.57 degrees, NOT 30), "
-             f"one object alone on a transparent background, {canvas_words(w, h)}.",
+             f"one object alone on a transparent background, {canvas_words(w, h)}, a clear margin of empty canvas "
+             f"on every side (nothing touches the canvas's edges).",
              f"What: {depicts(item)}"]
     shape = ib.shape_of(item)
     if shape == "hull":
@@ -365,7 +368,8 @@ def object_prompt(item: dict, palette: dict, room) -> list[str]:
     on_ground = ("lying on the ground at its bottom" if item["group"] == "kit" else
                  "floating, its waterline at its bottom" if galley else "standing on the ground at its bottom")
     lines = [f"Pixel art seen from the game's isometric viewpoint (2:1, 26.57 degrees), one object alone on a "
-             f"transparent background, {canvas_words(rw, rh)}.",
+             f"transparent background, {canvas_words(rw, rh)}, a clear margin of empty canvas on every side (nothing "
+             f"touches the canvas's edges).",
              f"What: {depicts(item)}",
              f"Size: {rw} x {rh} px at 1:1, {ratio_words(rw, rh)}; drawn 4x it is {4 * rw} x {4 * rh}. The import script "
              f"scales the whole drawing to fit that box, {on_ground}: drawn in other proportions it comes in smaller."]
@@ -488,8 +492,10 @@ def rules_text(palette: dict) -> str:
    only give an opaque background: plain flat white, every outline closed in the inks, nothing in the
    drawing lighter than #e6d7ab, and no see-through openings (draw them as dark interior): white the
    drawing encloses stays white in the game, and a white part of the drawing that a gap in its outline
-   joins to the background is erased with it. The one exception is the lagoon backdrop: opaque all
-   over, square (1024 x 1024), seamless.
+   joins to the background is erased with it. **Leave a clear margin round the drawing**: empty
+   canvas on every side, nothing touching the canvas's edges (what an edge cuts is lost, and on an
+   opaque background an outline running along the edge is cleared with the background). The one
+   exception is the lagoon backdrop: opaque all over, square (1024 x 1024), seamless.
 8. **Colours**: the VIBRANT ramps below (each: base, shade, light; every spec sheet shows them; ignore
    the sheets' "current bank" teal ramps, they are for reference only). Each image prompt names the
    ramps its drawing needs.
@@ -544,7 +550,7 @@ The zip I attach ({KIT_NAME}.zip) holds:
 - WORKLIST.md: every drawing, in numbered batches; for each, the file name to save it under and a ready-made image prompt.
 - pages/<name>.png: a spec sheet per drawing (its footprint with the lit and shaded faces, its height, the scale, the palette). For reading only: never copy or edit a sheet. Ignore a sheet's DELIVER size: it is for an artist drawing by hand (your images keep their canvas: the script resizes them). For a prop, the worklist's Size is the green box on its sheet; for a piece of the knight's kit, the worklist's Size wins over the frame its sheet shows.
 - overview/: the three stages as they are now, each building a plain block labelled with its name, standing where your drawing will stand.
-- style/: the game as it looks now.
+- style/: the game as it looks now, without its HUD (the screen's top band of text and bars is cut off).
 The two images attached next to the zip show the game as it is now (its characters drawn about ten times the buildings' scale on purpose) and props drawn for it before. Match their pixel style (pixel size, outlines, shading, colours), not their viewpoint or subjects: several of those props are drawn front-on, while yours follow the 2:1 isometric rules exactly. Copy none of their subjects: no crenellations, no set sails and no crosses on sails, no square sails, no chequered flag, no HUD text or bars, and no plain blocks with names (those blocks are placeholders your drawings replace).
 
 How to work:
@@ -554,6 +560,7 @@ How to work:
    - the angle: the footprint's edges rise 1 px for every 2 px across (26.57 degrees), flatter than the usual 30-degree isometric;
    - the outline: no taller than the prompt gives (more than 3 % of the drawing above the frame is held back, less is cut off), and nothing (eaves, a roof, an awning) beyond the diamond's left and right corners; a prop or a kit piece in its box's proportions;
    - nothing below the footprint's two lower edges: no ground patch, shadow, plinth, steps or water (under a prop or a kit piece: nothing at all);
+   - the margin: empty canvas on every side of the drawing, nothing touching the canvas's edges (the lagoon backdrop aside);
    - the background: transparent. If your image tool can only give an opaque background: plain flat white, every outline closed in the inks, nothing in the drawing lighter than #e6d7ab, and no see-through openings (draw them as dark interior). Never a scene, a floor, a sky, a checkerboard or a gradient. The lagoon backdrop is the exception: opaque edge to edge, square (1024 x 1024), seamless.
 4. Under each image write, in the chat: Save as: <name>.png (the name in the chat, never inside the image).
 5. When the batch is done, put its images in one zip, named as WORKLIST.md says (Venice_Art_<two-digit batch number>.zip): the PNGs only, at the zip's root, each named exactly <name>.png, each exactly as you generated it (do not resize, crop, recolour or clean it: the script resizes it, reduces its colours and clears a flat background from the outside in, but white, or an uneven checkerboard, showing through an opening is not cleared: it stays in the game). If the zip would be over {ZIP_LIMIT_MB} MB, split it in two (..._a.zip, ..._b.zip). If your Python tool cannot reach the images you generated, tell me at once: I will save them myself under the names you gave.
@@ -618,7 +625,8 @@ script: look at them in the game.
 - `WORKLIST.md`: the batches, each drawing's file name and its image prompt.
 - `pages/`: one spec sheet per drawing.
 - `overview/`: the three stages as they are now, every building a block labelled with its name.
-- `style/`: the game today; `attach/`: the two style images to attach to every chat.
+- `style/`: the game today, without its HUD (the top band of text and bars cut off); `attach/`: the
+  two style images to attach to every chat.
 """
 
 
@@ -727,13 +735,18 @@ def png_bytes(image: Image.Image) -> bytes:
     return buf.getvalue()
 
 
-def style_game() -> bytes:
-    """The game shot attached to every chat, below the story HUD's band (GAME_SHOT)."""
-    shot = Image.open(ROOT / "docs/screens/environments/new" / f"{GAME_SHOT}.png")
+def below_hud(name: str) -> bytes:
+    """A level 3 shot of the vibrant bank without the story HUD's band (HUD_BAND): the game without its HUD."""
+    shot = Image.open(ROOT / "docs/screens/environments/new" / f"{name}.png")
     if shot.width != SHOT_WIDTH:
-        raise SystemExit(f"{GAME_SHOT}.png is {shot.width} px wide, not {SHOT_WIDTH}: HUD_BAND is measured on the "
+        raise SystemExit(f"{name}.png is {shot.width} px wide, not {SHOT_WIDTH}: HUD_BAND is measured on the "
                          f"shots of scripts/capture_environment_screens.mjs")
     return png_bytes(shot.crop((0, HUD_BAND, shot.width, shot.height)))
+
+
+def style_game() -> bytes:
+    """The game shot attached to every chat, below the story HUD's band (GAME_SHOT)."""
+    return below_hud(GAME_SHOT)
 
 
 def style_props() -> bytes:
@@ -744,12 +757,11 @@ def style_props() -> bytes:
 
 
 def build_zip(index: dict[str, dict], body: dict[str, str], out: Path) -> tuple[int, int]:
-    shots = ROOT / "docs/screens/environments/new"
     files: list[tuple[str, bytes]] = [(name, text.encode()) for name, text in body.items()]
     files.append(("attach/style-game.png", style_game()))
     files.append(("attach/style-props.png", style_props()))
     for shot in STYLE_SHOTS:
-        files.append((f"style/{shot}.png", (shots / f"{shot}.png").read_bytes()))
+        files.append((f"style/{shot}.png", below_hud(shot)))
     for stage in ("venice", "stMarks", "lido"):
         files.append((f"overview/{stage}.png", (BRIEF / "overview" / f"{stage}.png").read_bytes()))
     for key in kit_keys():

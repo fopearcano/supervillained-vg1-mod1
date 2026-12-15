@@ -19,8 +19,10 @@ where the catalogue's `target` says, identically into both art banks (README.md 
    the nearest keys; a key of another brief is refused. JPEG, WebP, GIF, BMP, TIFF are converted.
    Files under the art kit's image folders (pages/, style/, overview/, attach/: KIT_FOLDER, the kit
    zipped back with the drawings) are ignored and reported; drawings saved anywhere else in it (its
-   own Venice_Art_Kit/ folder) are taken. A key delivered twice is taken from the file nearest the
-   delivery's root (the fewest folders), the other refused as delivered twice.
+   own Venice_Art_Kit/ folder) are taken. A key delivered twice comes in from the first of its files
+   read (nearest the delivery's root, the fewest folders, then by name) that is not held or refused:
+   one held lets the next try (an original held beside its redo), the report naming both; another
+   good file is refused as delivered twice.
 2. Background: a drawing with no transparent ground (no pixel under 50 % alpha, or its border 90 %
    opaque) has it cleared from the border inwards when the border is mostly one flat colour or the
    two greys of a checkerboard (within 24 a channel), reported; any other ground is refused. Where
@@ -33,7 +35,8 @@ where the catalogue's `target` says, identically into both art banks (README.md 
    drawing fills its frame there (a building: its foot within CANVAS_OFF px at 1:k, the diamond,
    its posts' feet or its width within EXACT_SCALE of the frame's); otherwise it is a canvas filled
    at will (an image model's 1024 x 1024, 1536 x 1024 or 1024 x 1536, exactly x8, x16 or x32 of
-   five frames, the drawing filling 75 to 96 % of it) and fitted. Any
+   five frames, the drawing filling up to all it fits, 96 to 98 %, in the middle or against a side:
+   on such a canvas, MODEL_K and more, the width is read to 2 % alone) and fitted. Any
    other size: a building by its kind's shape (the catalogue's `shape`, SHAPES): a box so its
    footprint's corners (found on its lowest opaque pixels, each lower edge followed with a line of
    its own, a step or an outside stair passed over) land on the frame's diamond, by its posts' feet
@@ -79,9 +82,11 @@ wall a tile off with a shadow on white, a house on a ground plate, a 2 x 2 at 30
 and a 3 x 3 (held), one stretched too tall at another angle, one on another footprint and too tall,
 an awning on posts on its own footprint and on another, a 1024 square for a 128 px frame, a ciborium
 small on a canvas x16 of its frame and one filling 75 % of it (fitted, as on a canvas no multiple),
-drawings exactly x8 and x32 on a 1024 square (taken as drawn), a 1536 x 1024 backdrop (covering its
-frame), the art kit zipped back with a drawing, a galley on a checkerboard with the gap under its
-sail, the same galley under its mirror's name, a transport on water, banners on a base, on none,
+drawings exactly x8 and x32 on a 1024 square (taken as drawn), drawings filling 96 to 98 % of such
+canvases, in the middle or 2 px from a side (fitted to the whole frame), a 1536 x 1024 backdrop
+(covering its frame), the art kit zipped back with a drawing, a key delivered twice (the file nearer
+the root taken; an original held as too tall beside its good redo: the redo taken), a galley on a
+checkerboard with the gap under its sail, the same galley under its mirror's name, a transport on water, banners on a base, on none,
 exactly x4 and on a plate, a round tent and one on a plate, belfry openings on a checkerboard and on
 white, an outside stair hiding a corner, a door step on a JPEG, a tower drawn on 3 x 3 for a 2 x 2
 (too low), a whole strip, an unknown name, an empty PNG, a file that is not a PNG, then the
@@ -129,8 +134,9 @@ SKIPPED = re.compile(r"^(\.|__macosx|readme|thumbs\.db|desktop\.ini)", re.I)
 # sandbox brings them back with the drawings, and a sheet sorts before the drawing of the same key.
 # Files under them are ignored (reported), never taken for drawings; the kit's texts are not images
 # (ignored anyway). Anything else under the kit's own folder is a drawing: ChatGPT may save its
-# drawings into Venice_Art_Kit/ and zip that. A key delivered twice is taken from the file nearest
-# the delivery's root (the fewest folders, then by name), the other refused as delivered twice.
+# drawings into Venice_Art_Kit/ and zip that. A key delivered twice comes in from the first of its
+# files read (nearest the delivery's root: the fewest folders, then by name) that is not held or
+# refused; another good one is refused as delivered twice (import_delivery).
 KIT_FOLDER = re.compile(r"^(pages|style|overview|attach)$", re.I)
 KIT_FOLDER_WORDS = {"pages": "a spec sheet", "style": "a style reference", "overview": "an overview", "attach": "an image attached to the chat"}
 X4_SUFFIX = re.compile(r"([_-]x4|@4x)$", re.I)
@@ -224,11 +230,17 @@ WIDTH_SCALE_OFF = 0.05
 # its front corner is placed to CORNER_PX (a pixel-art corner's lowest row is 1 to 3 px wide, its
 # middle half a pixel off), and its side corner to CORNER_PX, so the tolerance is CORNER_PX times
 # (factor + 1) when that is more than 2 %: 1.5 px for a 1 x 1, 2 for a 1 x 2 cut on its long side,
-# 3 for a 4 x 1 (a true x4 drawing shifted 1 to 4 px reads 1, 1.5 and 2.5 px off).
+# 3 for a 4 x 1 (a true x4 drawing shifted 1 to 4 px reads 1, 1.5 and 2.5 px off). Those allowances
+# are an x4 drawing's (an artist's, at the x4 asked): on a canvas MODEL_K times its frame or more (an
+# image model's: x8, x16, x32) a side corner is cut only on the canvas's own edge column, and the
+# width is read to 2 % alone, so a drawing filling 96 to 98 % of such a canvas, pushed against one
+# side (2 px from it) or in its middle, is fitted to the whole frame, not taken as drawn a pixel
+# narrow (a pixel of a drawing at x32 is 32 px: the pier 2 px from the side was read as cut).
 CANVAS_OFF = 2
 EXACT_SCALE = 0.02
 EXACT_PX = 1.0
 CORNER_PX = 0.5
+MODEL_K = 8
 # The kinds that are not a box on their footprint (the catalogue's `shape`; a kind on water is a
 # hull): each is fitted by what it has instead of a box's corners (fit_building).
 #   hull: a ship or a boat. Its hull spans the frame's width (stern to bow, the spur included) and
@@ -1320,6 +1332,12 @@ class Imported:
     image: Image.Image
     fixes: list[str] = field(default_factory=list)
     source: str = ""
+    over: list[str] = field(default_factory=list)  # the key's files read before it, held or refused ("`a.png` held: too tall")
+
+    @property
+    def came_from(self) -> str:
+        """The report's "from": its file, and those of its key held or refused before it came in."""
+        return f"`{self.source}`" + (f" ({'; '.join(self.over)})" if self.over else "")
 
 
 def exact_factor(image: Image.Image, w: int, h: int) -> int | None:
@@ -1332,8 +1350,9 @@ def diamond_width(found: Corners, width: int, a: int, b: int, edge: int = 1) -> 
     """The width of a footprint's diamond found on a canvas `width` px wide (its side corners', or its
     posts' feet's, distance across), and the factor its reading error is multiplied by: a side corner
     within `edge` px of the canvas's edge (the drawing cut there: one shifted on its canvas; `edge`, a
-    pixel of the drawing at xk) put by the other side at the footprint's proportion a : b, the half
-    read times (a + b) / that side (the factor); both on it, the canvas's width (1)."""
+    pixel of the drawing at x4, the canvas's edge column alone at MODEL_K and more) put by the other
+    side at the footprint's proportion a : b, the half read times (a + b) / that side (the factor);
+    both on it, the canvas's width (1)."""
     (xl, _), (xf, _), (xr, _) = found.left, found.bottom, found.right
     cut_left, cut_right = xl < edge, xr > width - edge
     if cut_left and not cut_right:
@@ -1346,7 +1365,9 @@ def diamond_width(found: Corners, width: int, a: int, b: int, edge: int = 1) -> 
 def exact_misfit(image: Image.Image, item: dict, k: int) -> str | None:
     """Why a canvas exactly k times a building's frame is not a drawing at xk but a canvas filled at
     will (CANVAS_OFF, EXACT_SCALE, EXACT_PX, CORNER_PX: the drawing does not fill its frame there), or
-    None."""
+    None. EXACT_PX and CORNER_PX, and a corner cut within a pixel of the drawing of the canvas's edge,
+    are a drawing's at x4 (under MODEL_K); on an image model's canvas the width is read to 2 %, a
+    corner cut only on the canvas's edge column."""
     w, h = item["size"]
     a, b = item["footprint"]
     shape = shape_of(item)
@@ -1367,16 +1388,22 @@ def exact_misfit(image: Image.Image, item: dict, k: int) -> str | None:
     if h - y1 > CANVAS_OFF:
         return f"its foot is {h - y1:.1f} px over the frame's foot at 1:{k} (its drawing {x1 - x0:.0f} x {y1 - y0:.0f} px in its {w} x {h} frame)"
     wide, what, factor = x1 - x0, "its hull is" if shape == "hull" else "its drawing is", 1.0
+    art = k < MODEL_K  # an artist's drawing at x4 (a pixel of it k px), not an image model's canvas
     if shape == "box":
         found = footprint_corners(image)
         posts = None if found and found.usable() else post_corners(image, item)
         if found and found.usable():
-            wide, factor = diamond_width(found, image.width, a, b, k)
+            wide, factor = diamond_width(found, image.width, a, b, k if art else 1)
             wide, what = wide / k, "its footprint's diamond is"
         elif posts:
-            wide, factor = diamond_width(posts, image.width, a, b, k)
+            wide, factor = diamond_width(posts, image.width, a, b, k if art else 1)
             wide, what = wide / k, "its posts' feet are"
-    tol = max(EXACT_SCALE * w, EXACT_PX) if factor == 1 else max(EXACT_SCALE * w, CORNER_PX * (factor + 1))
+    if not art:
+        tol = EXACT_SCALE * w
+    elif factor == 1:
+        tol = max(EXACT_SCALE * w, EXACT_PX)
+    else:
+        tol = max(EXACT_SCALE * w, CORNER_PX * (factor + 1))
     if abs(wide - w) > tol:
         cut = "" if factor == 1 else f", read through its side corner cut by the canvas's edge (x{factor:.2f})"
         return f"{what} {wide:.1f} px wide at 1:{k}, not {w} (within {tol:.1f}{cut})"
@@ -1721,8 +1748,8 @@ def kit_folder(name: str) -> str | None:
 
 
 def depth(name: str) -> tuple[int, str]:
-    """A delivered file's order: the fewest folders first (the file nearest the delivery's root wins a
-    key delivered twice), then by name."""
+    """A delivered file's order: the fewest folders first (of a key delivered twice, the file nearest
+    the delivery's root is tried first), then by name."""
     return len(Path(name).parts), name
 
 
@@ -1894,6 +1921,11 @@ def mirror_of(item: dict, index: dict[str, dict]) -> str | None:
     return other["key"] if other and other["footprint"] == item["footprint"][::-1] else None
 
 
+def twice(key: str, first: str) -> str:
+    """The refusal of a file whose key came in from another file of the delivery (import_delivery)."""
+    return f"'{key}' delivered twice: `{first}` came in (read first: nearest the delivery's root, then by name)"
+
+
 def import_delivery(delivery: Path, root: Path, catalogue_path: Path, report: Path, dry_run: bool) -> Run:
     catalogue = json.loads(catalogue_path.read_text(encoding="utf-8"))
     items = catalogue["items"]
@@ -1912,8 +1944,18 @@ def import_delivery(delivery: Path, root: Path, catalogue_path: Path, report: Pa
     paths = {bank: root / "public" / bank for bank in BANKS}
     current = current_drawings(zone_id, root)
 
-    # 1-6: every file to its frame (or refused, or held for a redraw).
-    seen: dict[str, str] = {}
+    # 1-6: every file to its frame (or refused, or held for a redraw). The files come nearest the
+    # delivery's root first, then by name (read_delivery); a key is claimed by the first of its files
+    # that comes in: one held or refused lets the next try (an original held as too tall beside its
+    # redo), and is reported with the file that came in instead (Imported.over); a file of a key that
+    # came in is refused as delivered twice, not judged.
+    came_in: dict[str, str] = {}
+    passed: dict[str, list[tuple[list, int, str]]] = {}  # a key's files held or refused: (list, row, as what)
+
+    def held(rows: list, row: tuple, key: str, what: str) -> None:
+        passed.setdefault(key, []).append((rows, len(rows), what))
+        rows.append(row)
+
     for f in files:
         key = match(f.name, index, strips)
         if key.lower() in strips:  # a whole band strip in one PNG
@@ -1935,31 +1977,36 @@ def import_delivery(delivery: Path, root: Path, catalogue_path: Path, report: Pa
                 continue
             image, converted, why = open_image(f)
             if why:
-                run.refused.append((f.name, why))
+                held(run.refused, (f.name, why), item["key"], "refused")
                 continue
             sources = [(item, image, f.name, converted)]
         for item, image, source, converted in sources:
             key = item["key"]
-            if key in seen:  # the files come nearest the delivery's root first (read_delivery)
-                run.refused.append((source, f"'{key}' delivered twice: `{seen[key]}` is the one read (the nearest the delivery's root)"))
+            if key in came_in:
+                run.refused.append((source, twice(key, came_in[key])))
                 continue
-            seen[key] = source
             frame, fixes, why = bring(image, item, current_of(item, current), mirror_of(item, index))
             if converted:
                 fixes.insert(0, converted)
             if isinstance(why, TooTall):
-                run.too_tall.append((source, key, str(why)))
+                held(run.too_tall, (source, key, str(why)), key, "held: too tall")
                 continue
             if isinstance(why, TooLow):
-                run.too_low.append((source, key, str(why)))
+                held(run.too_low, (source, key, str(why)), key, "held: too low")
                 continue
             if isinstance(why, WrongFootprint):
-                run.wrong_footprint.append((source, key, str(why)))
+                held(run.wrong_footprint, (source, key, str(why)), key, "held: wrong footprint")
                 continue
             if why:
-                run.refused.append((source, why))
+                held(run.refused, (source, why), key, "refused")
                 continue
-            run.imported.append(Imported(key, item, frame, fixes, source))
+            came_in[key] = source
+            over = []
+            for rows, at, what in passed.pop(key, []):
+                row = rows[at]
+                rows[at] = (*row[:-1], f"{row[-1]} (`{source}` came in instead)")
+                over.append(f"`{row[0]}` {what}")
+            run.imported.append(Imported(key, item, frame, fixes, source, over))
             run.palette[key] = palette_line(frame, palette)
 
     manifests = {}
@@ -2216,11 +2263,11 @@ def write_report(run: Run, delivery: Path, root: Path, report: Path, dry_run: bo
     if run.notes:
         out.append("")
     out += ["## Imported as is", ""]
-    out += [f"- `{i.key}` ({i.item['target']}) from `{i.source}`" for i in sorted(as_is, key=lambda i: i.key)] or ["(none)"]
+    out += [f"- `{i.key}` ({i.item['target']}) from {i.came_from}" for i in sorted(as_is, key=lambda i: i.key)] or ["(none)"]
     out += ["", "## Imported with fixes", ""]
     if fixed:
         out += ["| key | target | from | fixes |", "|---|---|---|---|"]
-        out += [f"| `{i.key}` | {i.item['target']} | `{i.source}` | {'; '.join(i.fixes)} |" for i in sorted(fixed, key=lambda i: i.key)]
+        out += [f"| `{i.key}` | {i.item['target']} | {i.came_from} | {'; '.join(i.fixes)} |" for i in sorted(fixed, key=lambda i: i.key)]
     else:
         out.append("(none)")
     out += ["", "## Redraw: too tall (held, not imported)", ""]
@@ -2840,6 +2887,21 @@ def self_test(work: Path) -> int:
         frame, fixes, why = bring(canvas, item[key])
         check(not why and "a canvas filled at will, fitted" in "; ".join(fixes) and opaque_box(frame)[0::2] == (0, item[key]["size"][0]),
               f"{key} filling {fill:.0%} of a {size[0]} x {size[1]} canvas (an exact multiple of its frame): fitted to its whole width: " + "; ".join(fixes))
+    # The same filling nearly all of it, pushed against one side (2 px from it) or in its middle: on an
+    # image model's canvas (MODEL_K and more) a side corner 2 px from the side is not cut, and the
+    # width is read to 2 % alone: fitted to the whole frame, not taken as drawn a pixel narrow.
+    for key, size, fill, side in (("smPierCut", (1024, 1024), 0.96, "left"), ("smPierCut", (1024, 1024), 0.97, "right"),
+                                  ("smPierCut", (1024, 1024), 0.97, "middle"), ("smCiborium", (1024, 1536), 0.98, "left"),
+                                  ("smCiborium", (1024, 1536), 0.98, "right")):
+        a, b = item[key]["footprint"]
+        k = fill * size[0] / (16 * (a + b))
+        drawn = made_up_posts(a, b, item[key]["height"] - 4, k) if key == "smCiborium" else made_up_prism(a, b, item[key]["height"], k)
+        canvas = Image.new("RGBA", size)
+        canvas.alpha_composite(drawn, ({"left": 2, "right": size[0] - drawn.width - 2}.get(side, (size[0] - drawn.width) // 2), size[1] - drawn.height - 4))
+        frame, fixes, why = bring(canvas, item[key])
+        check(not why and "a canvas filled at will, fitted" in "; ".join(fixes) and opaque_box(frame) == (0, 0, *item[key]["size"]),
+              f"{key} filling {fill:.0%} of a {size[0]} x {size[1]} canvas, " + (f"2 px from its {side} side" if side != "middle" else "in its middle")
+              + ": fitted to its whole frame: " + "; ".join(fixes))
     # A true x4 drawing of a small frame shifted on its canvas, cut at its side: its width is read
     # from the other side, the front corner's half pixel times (a + b) / that side (CORNER_PX): taken
     # as drawn, not refitted (resampled by another factor). Shifted 1 px right at 1:1, the frame is
@@ -2891,13 +2953,18 @@ def self_test(work: Path) -> int:
           "a zip with the kit's pages/fountain_0.png beside fountain_0.png: the kit's files ignored, the drawing taken: "
           + ", ".join(f"{i.key} from {i.source}" for i in kit_run.imported) + "; ignored " + ", ".join(kit_run.ignored))
     # ChatGPT saving its drawings into the kit's own folder and zipping that: the drawing beside the
-    # kit's sheet of the same key is taken, the sheet under pages/ ignored. A key delivered twice is
-    # taken from the file nearest the zip's root (sub/ sorts before vine_0.png by name), the other
-    # refused as delivered twice.
+    # kit's sheet of the same key is taken, the sheet under pages/ ignored. A key delivered twice
+    # comes in from the first of its files read that is not held or refused (nearest the zip's root,
+    # then by name: sub/ sorts before vine_0.png by name), the other good one refused as delivered
+    # twice; a file held lets the next try: a root file held as too tall beside a good one in the
+    # kit's folder (Venice_Art_96), an original held beside its redo at the same depth (Venice_Art_95).
+    house, too_tall = made_up_building(item["vl1x2b"], 4), made_up_prism(1, 2, item["vl1x2b"]["wall"] + 30, 4)
     for name, files in (("Venice_Art_98.zip", (("Venice_Art_Kit/fountain_0.png", made_up_thing(18, 26, 4, (4, 6, 13, 22))),
                                                ("Venice_Art_Kit/pages/fountain_0.png", on_canvas(made_up_thing(18, 26, 16, (0, 0, 17, 25), (90, 90, 90)), "white")))),
                         ("Venice_Art_97.zip", (("sub/vine_0.png", made_up_thing(26, 24, 4, (2, 2, 23, 21), (90, 60, 40))),
-                                               ("vine_0.png", made_up_thing(26, 24, 4, (6, 4, 19, 20), (60, 130, 60)))))):
+                                               ("vine_0.png", made_up_thing(26, 24, 4, (6, 4, 19, 20), (60, 130, 60))))),
+                        ("Venice_Art_96.zip", (("vl1x2b.png", too_tall), ("Venice_Art_Kit/vl1x2b.png", house))),
+                        ("Venice_Art_95.zip", (("Venice_Art_01/vl1x2b.png", too_tall), ("Venice_Art_01_redo1/vl1x2b.png", house)))):
         with zipfile.ZipFile(work / name, "w") as z:
             for inside, image in files:
                 data = io.BytesIO()
@@ -2911,9 +2978,19 @@ def self_test(work: Path) -> int:
     twice = import_delivery(work / "Venice_Art_97.zip", root, catalogue_path, work / "twice-IMPORT.md", dry_run=True)
     check([(i.key, i.source) for i in twice.imported] == [("vine_0", "vine_0.png")]
           and twice.imported[0].image.tobytes() == made_up_thing(26, 24, 1, (6, 4, 19, 20), (60, 130, 60)).tobytes()
-          and twice.refused == [("sub/vine_0.png", "'vine_0' delivered twice: `vine_0.png` is the one read (the nearest the delivery's root)")],
+          and twice.refused == [("sub/vine_0.png", "'vine_0' delivered twice: `vine_0.png` came in (read first: nearest the delivery's root, then by name)")],
           "a key delivered twice, at the zip's root and in sub/: the root's taken, the other refused as delivered twice: "
           + ", ".join(f"{i.key} from {i.source}" for i in twice.imported) + "; " + "; ".join(f"{n}: {w}" for n, w in twice.refused))
+    for name, first, then in (("Venice_Art_96", "vl1x2b.png", "Venice_Art_Kit/vl1x2b.png"),
+                              ("Venice_Art_95", "Venice_Art_01/vl1x2b.png", "Venice_Art_01_redo1/vl1x2b.png")):
+        again = import_delivery(work / f"{name}.zip", root, catalogue_path, work / f"{name}-IMPORT.md", dry_run=True)
+        again_text = (work / f"{name}-IMPORT.md").read_text(encoding="utf-8")
+        check([(i.key, i.source, i.over) for i in again.imported] == [("vl1x2b", then, [f"`{first}` held: too tall"])] and not again.refused
+              and [(n, k) for n, k, _ in again.too_tall] == [(first, "vl1x2b")] and again.too_tall[0][2].endswith(f"(`{then}` came in instead)")
+              and f"- `vl1x2b` (buildings) from `{then}` (`{first}` held: too tall)" in again_text,
+              f"{first} held as too tall, {then} good: {then} comes in, the report naming both: "
+              + ", ".join(f"{i.key} from {i.came_from}" for i in again.imported) + "; held " + ", ".join(n for n, _, _ in again.too_tall)
+              + "; refused " + "; ".join(f"{n}: {w}" for n, w in again.refused))
     check([k for k, _ in run.waiting] == ["bandPulley_0"], "keeps a partial band strip waiting")
     check(all(imported[f"bookPulley_{i}"].source == f"bookPulley.png (frame {i})" for i in range(4)), "takes a whole band strip in one PNG")
     check(not imported["vl2x2a"].fixes and not imported["fountain_0"].fixes and not imported["kitSurcoat"].fixes, "takes an exact x4 drawing as it is")

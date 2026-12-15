@@ -49,4 +49,5 @@ script: look at them in the game.
 - `WORKLIST.md`: the batches, each drawing's file name and its image prompt.
 - `pages/`: one spec sheet per drawing.
 - `overview/`: the three stages as they are now, every building a block labelled with its name.
-- `style/`: the game today; `attach/`: the two style images to attach to every chat.
+- `style/`: the game today, without its HUD (the top band of text and bars cut off); `attach/`: the
+  two style images to attach to every chat.

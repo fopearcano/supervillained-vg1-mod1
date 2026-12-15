@@ -409,11 +409,16 @@ server, which reloads the page on every change and breaks the run.
   branch changes). Rerun the kit (and `--check`) after changing the catalogue or the importer's
   fitting: it states each prop's size as its room, the box the importer's `fit_room()` fits it into
   (the catalogue's `room`, recorded once by `--rooms`: the box its drawing filled before any delivery),
-  and no image prompt may name a catalogue key. Put the
+  and no image prompt may name a catalogue key; the zip's `style/` shots are cut below the HUD's band
+  as it is built (`below_hud()`), and every prompt asks for a clear margin round the drawing. A
+  description wrong in the catalogue is fixed in `scripts/venice/catalogue.py` and `catalogue.json`
+  both (no script writes it), then `brief_pages.py` and the kit. Put the
   PNGs, named by catalogue keys, in
   `docs/art-brief/<level>/delivery/` (git ignores them; the delivery as delivered, its zip, goes in
   `zips/`), or give the importer the zip (the kit's own `pages/`, `style/`, `overview/` and `attach/`
-  in it are ignored; a key delivered twice is read nearest the zip's root); `python3 -I scripts/art/import_brief.py <delivery> --dry-run`,
+  in it are ignored; a key delivered twice comes in from the first of its files read, nearest the
+  zip's root then by name, that is not held: an original held beside its redo lets the redo in);
+  `python3 -I scripts/art/import_brief.py <delivery> --dry-run`,
   read `IMPORT.md`, then without `--dry-run`. It clears a flat background (white, a painted
   checkerboard, a JPEG; a checker showing through openings too) and refuses a busy one, holds a building
   drawn too tall ("Redraw: too tall"), too low ("Redraw: too low") or on another footprint or angle

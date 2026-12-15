@@ -31,8 +31,10 @@
    only give an opaque background: plain flat white, every outline closed in the inks, nothing in the
    drawing lighter than #e6d7ab, and no see-through openings (draw them as dark interior): white the
    drawing encloses stays white in the game, and a white part of the drawing that a gap in its outline
-   joins to the background is erased with it. The one exception is the lagoon backdrop: opaque all
-   over, square (1024 x 1024), seamless.
+   joins to the background is erased with it. **Leave a clear margin round the drawing**: empty
+   canvas on every side, nothing touching the canvas's edges (what an edge cuts is lost, and on an
+   opaque background an outline running along the edge is cleared with the background). The one
+   exception is the lagoon backdrop: opaque all over, square (1024 x 1024), seamless.
 8. **Colours**: the VIBRANT ramps below (each: base, shade, light; every spec sheet shows them; ignore
    the sheets' "current bank" teal ramps, they are for reference only). Each image prompt names the
    ramps its drawing needs.

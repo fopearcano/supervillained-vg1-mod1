@@ -155,10 +155,12 @@ share near the brief's ramps and inks, any black):
   corner cut by the canvas's edge (a drawing shifted on its canvas) is put by the other side, the
   width then within half a pixel times one more than that corner's lever `(a + b) / side` (1.5 px
   for a 1 x 1, 3 for a 4 x 1), so a 1 x 1 or a 1 x 2 at x4 shifted a few pixels is still taken as
-  drawn. An image model's canvases (1024 x 1024, 1536 x 1024, 1024 x 1536) are
-  exactly x8, x16 or x32 of five frames (`arsenaleGate`, `smCutS`, `smCutW`, `smPierCut`,
-  `smCiborium`): a drawing filling 75 to 96 % of one, or small in it, is fitted like any other
-  size, exactly as on a canvas that is no multiple;
+  drawn. Those allowances are a drawing's at x4: on a canvas x8 or more (`MODEL_K`) the width is
+  read to 2 % alone, and a corner is cut only on the canvas's edge column. An image model's canvases
+  (1024 x 1024, 1536 x 1024, 1024 x 1536) are exactly x8, x16 or x32 of five frames
+  (`arsenaleGate`, `smCutS`, `smCutW`, `smPierCut`, `smCiborium`): a drawing filling half of one up
+  to all it fits (96 %, the ciborium 98 %), in its middle or pushed 2 px from a side, or small in
+  it, is fitted like any other size, exactly as on a canvas that is no multiple;
 - the art kit zipped back with the drawings: files under `pages/`, `style/`, `overview/` or
   `attach/` are ignored (listed in IMPORT.md), so a spec sheet named after its key never stands in
   for the drawing; a drawing beside them (`Venice_Art_Kit/<key>.png`) is read;
@@ -184,7 +186,10 @@ reason hides the next: nothing is read from corners that are not the footprint's
 
 It **refuses** only: a file that is not an image (a PSD or an SVG: export it as PNG), a name that is
 not a key (with the nearest keys it could be), a key of another brief (`target: "other"`), a key
-delivered twice (the file nearest the delivery's root, in the fewest folders, is used), a drawing with nothing opaque, a drawing on a busy
+delivered twice (its files are read first nearest the delivery's root, in the fewest folders, then by
+name; the first that comes in is used and another one refused as delivered twice, while one held or
+refused lets the next try: an original held as too tall beside its redo, the redo comes in, and
+IMPORT.md names the file held and the one that came in), a drawing with nothing opaque, a drawing on a busy
 ground, and an exit threshold that would close the passage his feet walk through (the game's rule
 for every threshold, `tests/landmarkArt.test.ts`). It never repaints: the pixels are the artist's.
 
@@ -211,10 +216,11 @@ python3 -I scripts/art/chatgpt_kit.py --check  # fails if chatgpt/ is stale
   `WORKLIST.md`, 83 drawings in 12 batches of at most 9 (a zip under GitHub's 25 MB in a browser),
   the first priority in batches 1-7, each with its file name, its page and an image prompt.
 - `kit/Venice_Art_Kit.zip` (rebuilt, ignored by git): the four texts, the batches' pages, the
-  overviews, five screenshots of the game (`style/`) and the two images attached to every chat
-  (`attach/`: the St Mark's interior cut below the HUD's band, the shot with the most real art
-  under it, and the props an earlier ChatGPT pack drew, enlarged; the prompt names what not to copy
-  from them).
+  overviews, five screenshots of the game without its HUD (`style/`: cut below the HUD's band as the
+  kit is built, its top 280 px, `below_hud()`; the texts say so) and the two images attached to
+  every chat (`attach/`: the St Mark's interior cut the same way, the shot with the most real art
+  under the band, and the props an earlier ChatGPT pack drew, enlarged; the prompt names what not to
+  copy from them). The zip is the same, byte for byte, built twice.
 - The branch: `START-HERE.md` sends the owner's zips to `zips/` on `BRANCH` (in
   `chatgpt_kit.py`). When the working branch changes, change `BRANCH` and make the kit again (and
   commit the texts); a build on another branch says so. It is not read from git: the committed texts
@@ -232,7 +238,9 @@ python3 -I scripts/art/chatgpt_kit.py --check  # fails if chatgpt/ is stale
   description put in, in its own footprint and axis, `PROMPT_WORDS`; an avoid "as vBargeI" is that
   key's, `avoid_of()`; the other briefs' keys are words, `hound`, `tear`, and not checked). The prompts carry the VIBRANT ramps each drawing needs, and ask for
   transparency (an opaque background only plain white, the outlines closed, nothing lighter than
-  `#e6d7ab`, openings drawn dark: white the drawing encloses stays white).
+  `#e6d7ab`, openings drawn dark: white the drawing encloses stays white) and a clear margin of empty
+  canvas round every drawing (RULES 7, PROMPT's checks, each image prompt but the backdrop's): a
+  drawing opaque to its canvas's edges in one colour there would lose that border as background.
 - Left out, for later kits: the ground tiles, floors and terrain cells, and the precinct wall's blocks
   (`wallBlock_0/1`: the game draws one on every wall tile, so they join like tiles), the band's frames
   (an animation exact to the pixel), the gangplank exits (the feet's passage is exact to the pixel) and
