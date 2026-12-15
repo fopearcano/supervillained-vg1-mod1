@@ -38,6 +38,17 @@ check_apk() {  # the signature and the badging, as SETUP.md section 5 shows them
     echo "$out" | grep -v "^Picked up"; echo "export: apksigner refuses $apk"; exit 1
   fi
   grep -E "^Verifies|^Verified using v2|Signer #1 certificate (DN|SHA-256)" <<<"$out"
+  # The signer must be the port's key (the fallback key setup.sh gives the editor would verify too, and the phone
+  # would then refuse to update the app): its certificate's digest, read from the committed keystore.
+  local got want java
+  got=$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' <<<"$out")
+  java=$(sed -n 's/^export\/android\/java_sdk_path = "\(.*\)"/\1/p' "$HOME/.config/godot/editor_settings-$GODOT_VER.tres")
+  want=$("${java:-/usr}/bin/keytool" -exportcert -keystore "$KS" -alias androiddebugkey -storepass android 2>/dev/null \
+    | sha256sum | cut -d' ' -f1)
+  if [ -z "$got" ] || [ "$got" != "$want" ]; then
+    echo "export: $apk is not signed with godot/keystores/port-debug.keystore (signer $got, the port key $want)"; exit 1
+  fi
+  echo "Signer is the port key: yes"
   out=$("$sdk/build-tools/36.1.0/aapt2" dump badging "$apk" 2>/dev/null)
   grep -E "^package|SdkVersion|native-code" <<<"$out" | cut -c1-160
 }

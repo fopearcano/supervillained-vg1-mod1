@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # npm run godot:verify: the gate before every push (docs/godot-port/README.md, section 5). Prepare (the art,
 # the import, the parse of every .gd, tracked or not), the unit tests, then the checks later phases add, each
-# run as soon as its npm script exists: the dump and bake checks (01, 02), the edition filter (06), the tools
-# data (16), the smoke (02 on). Exit 1 on the first failure.
+# run as soon as the phase that makes it has made it, by the name its phase file gives: npm run godot:dump:check
+# (01), godot:bake:check (02), python3 -I scripts/godot/edition_filter.py --check (06), npm run godot:tools-data
+# -- --check (16), npm run godot:smoke (02 on). Exit 1 on the first failure.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 step() { printf '\n== verify: %s\n' "$*"; }
@@ -14,7 +15,10 @@ TRACKED=$(git ls-files godot/art godot/.godot build | wc -l)
 
 step "prepare"; bash scripts/godot/prepare.sh
 step "unit tests"; bash scripts/godot/test.sh
-for check in godot:dump:check godot:bake:check godot:edition:check godot:tools-data:check godot:smoke; do
+for check in godot:dump:check godot:bake:check; do
   if has_script "$check"; then step "$check"; npm run --silent "$check"; fi
 done
+if [ -f scripts/godot/edition_filter.py ]; then step "edition filter"; python3 -I scripts/godot/edition_filter.py --check; fi
+if has_script godot:tools-data; then step "godot:tools-data -- --check"; npm run --silent godot:tools-data -- --check; fi
+if has_script godot:smoke; then step "godot:smoke"; npm run --silent godot:smoke; fi
 printf '\nverify: green\n'

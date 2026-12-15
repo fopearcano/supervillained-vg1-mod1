@@ -16,7 +16,16 @@ grep -E "^(ERROR|SCRIPT ERROR|USER ERROR)" "$LOG" | head -20 || true
 echo "prepare: imported (log: build/godot-import.log)"
 
 # Every script, new ones too: a script is untracked until git add, and a parse error must not slip past the gate.
-mapfile -t SCRIPTS < <(git ls-files --cached --others --exclude-standard -- 'godot/*.gd' | sed 's|^godot/||' | sort -u)
+# Read NUL-separated (git quotes a name with an accent otherwise), only what is on disk (a file deleted but still in
+# the index is not a script), and never an empty list: the project has scripts, so none means git failed.
+LIST="$PWD/build/godot-scripts.lst"
+git ls-files -z --cached --others --exclude-standard -- 'godot/*.gd' >"$LIST"
+SCRIPTS=()
+while IFS= read -r -d '' f; do
+  if [ -f "$f" ]; then SCRIPTS+=("${f#godot/}"); fi
+done <"$LIST"
+if [ ${#SCRIPTS[@]} -eq 0 ]; then echo "prepare: no .gd file found under godot/ (did git ls-files fail?)"; exit 1; fi
+mapfile -d '' -t SCRIPTS < <(printf '%s\0' "${SCRIPTS[@]}" | sort -z -u)
 parse() {  # one script; prints PARSE ERROR and Godot's message on failure
   local out
   if ! out=$(timeout 60 godot --headless --path godot --check-only -s "res://$1" 2>&1); then
@@ -25,8 +34,6 @@ parse() {  # one script; prints PARSE ERROR and Godot's message on failure
 }
 export -f parse
 FAILED=0
-if [ ${#SCRIPTS[@]} -gt 0 ]; then
-  printf '%s\0' "${SCRIPTS[@]}" | xargs -0 -n 1 -P 4 bash -c 'parse "$0"' || FAILED=1
-fi
+printf '%s\0' "${SCRIPTS[@]}" | xargs -0 -n 1 -P 4 bash -c 'parse "$0"' || FAILED=1
 if [ "$FAILED" != 0 ]; then echo "prepare: parse errors (above)"; exit 1; fi
 echo "prepare: ${#SCRIPTS[@]} scripts parsed, no parse error"

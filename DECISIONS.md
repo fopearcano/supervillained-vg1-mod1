@@ -5809,5 +5809,7 @@ ledger `docs/godot-port/STATUS.md`. In short:
 Phase 00 (bootstrap) on the way: the title's animated WebP (`assets/starting-page-images/app/`), copied as the plan
 says, cannot be decoded by Godot 4.8 ("Failed decoding WebP image"), so `sync_art.py` writes Godot's "Skip" import
 beside it (not imported, not exported) until phase 03 adds its frames; `scripts/godot/verify.sh` runs each later
-check (dump, bake, edition, tools data, smoke) as soon as its `godot:*` npm script exists; `godot/default_bus_layout.tres`
-holds the Music and SFX buses the audio engine of phase 03 sends to.
+check (dump, bake, edition filter, tools data, smoke) as soon as the phase that makes it has made it, by the name its
+phase file gives; `scripts/godot/export.sh` fails an APK whose signer is not the port key (the fallback key `setup.sh`
+gives the editor would verify too, and the phone would refuse the update); `godot/default_bus_layout.tres` holds the
+Music and SFX buses the audio engine of phase 03 sends to.

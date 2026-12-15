@@ -43,7 +43,7 @@ TABLE: list[tuple[str, str, str]] = [
 SKIP_IMPORT_GLOBS = ["title/*.webp"]
 SKIP_IMPORT_TEXT = '[remap]\n\nimporter="skip"\n'
 
-# Files the sync never copies or removes: Godot's own (import settings beside each asset) and the OS's litter.
+# Source files the sync never copies (the OS's litter, placeholders of empty folders); in godot/art/ they go.
 IGNORED_NAMES = {".DS_Store", "Thumbs.db", ".gitkeep"}
 
 
@@ -81,6 +81,11 @@ def inside_art(path: Path) -> Path:
     return path
 
 
+def skips_import(rel: Path) -> bool:
+    """The file is marked "Skip" for Godot's importer: a SKIP_IMPORT_GLOBS pattern matches its whole path."""
+    return any(len(rel.parts) == len(Path(glob).parts) and rel.match(glob) for glob in SKIP_IMPORT_GLOBS)
+
+
 def main(argv: list[str]) -> int:
     check = "--check" in argv
     unknown = [a for a in argv if a != "--check"]
@@ -91,7 +96,28 @@ def main(argv: list[str]) -> int:
     copied: list[str] = []
     retimed: list[str] = []
     removed: list[str] = []
+    skipped: list[str] = []
 
+    # 1. What no source gives any more goes first, with the .import Godot wrote beside it: a file that became a
+    #    folder (or the other way round) is then copied below into a clear place.
+    if ART.is_dir():
+        for path in sorted(ART.rglob("*")):
+            if path.is_dir() and not path.is_symlink():
+                continue
+            rel = path.relative_to(ART)
+            if path.name.endswith(".import") and rel.with_name(path.name[: -len(".import")]) in files:
+                continue  # Godot's import settings: kept while their asset is there
+            if rel in files and path.is_file():
+                continue
+            removed.append(str(rel))
+            if not check:
+                inside_art(path).unlink()
+        if not check:
+            for d in sorted((p for p in ART.rglob("*") if p.is_dir()), key=lambda p: len(p.parts), reverse=True):
+                if not any(d.iterdir()):
+                    inside_art(d).rmdir()
+
+    # 2. What changed is copied.
     for rel, src in files.items():
         dst = ART / rel
         if dst.is_file():
@@ -107,9 +133,9 @@ def main(argv: list[str]) -> int:
             inside_art(dst).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(src, dst)
 
-    skipped: list[str] = []
+    # 3. What Godot cannot import gets its "Skip".
     for rel in files:
-        if not any(rel.match(glob) for glob in SKIP_IMPORT_GLOBS):
+        if not skips_import(rel):
             continue
         marker = ART / rel.with_name(rel.name + ".import")
         if marker.is_file() and marker.read_text() == SKIP_IMPORT_TEXT:
@@ -119,28 +145,8 @@ def main(argv: list[str]) -> int:
             inside_art(marker).parent.mkdir(parents=True, exist_ok=True)
             marker.write_text(SKIP_IMPORT_TEXT)
 
-    if ART.is_dir():
-        for path in sorted(ART.rglob("*")):
-            if not path.is_file() or path.name in IGNORED_NAMES:
-                continue
-            rel = path.relative_to(ART)
-            if path.name.endswith(".import"):
-                # Godot's import settings: kept while their asset is there, removed with it.
-                asset = rel.with_name(path.name[: -len(".import")])
-                if asset in files:
-                    continue
-            elif rel in files:
-                continue
-            removed.append(str(rel))
-            if not check:
-                inside_art(path).unlink()
-        if not check:
-            for d in sorted((p for p in ART.rglob("*") if p.is_dir()), key=lambda p: len(p.parts), reverse=True):
-                if not any(d.iterdir()):
-                    inside_art(d).rmdir()
-
     verb = "would" if check else ""
-    for label, items in (("copy", copied), ("remove", removed), ("mark skip for the importer", skipped)):
+    for label, items in (("remove", removed), ("copy", copied), ("mark skip for the importer", skipped)):
         for item in items:
             print(f"{(verb + ' ' + label).strip()}: {item}")
     print(
