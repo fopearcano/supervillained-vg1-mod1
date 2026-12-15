@@ -5,9 +5,10 @@ than by hand, like the big Constantinople (docs/CITY.md): `venice` (3.1, 40 x 78
 shore and San Marco), `stMarks` (3.3 and the end of 3.4, 22 x 26: inside the Basilica) and `lido`
 (3.2 and 3.4, 72 x 44: the north end of the Lido, the island of Saint Nicholas, also the stage of
 both errands). Their buildings are bigger than a tile (`StoryMap.buildings`), the ships and boats
-are buildings standing on open water; none is drawn yet: each shows as a plain block as tall as
-the catalogue says, until the drawings are delivered, labelled with its name in words (SAN MARCO,
-PALAZZO DUCALE, HOUSE, GALLEY...: `blockLabel` and `VENICE_LABELS` in
+are buildings standing on open water. Every kind they place is drawn (the first delivery,
+DECISIONS.md, "Level 3's first delivery (2026-12-15)"); a kind with no drawing would show as a
+plain block as tall as the catalogue says, labelled with its name in words (SAN MARCO, PALAZZO
+DUCALE, HOUSE, GALLEY...: `blockLabel` and `VENICE_LABELS` in
 `core/assets/placeholders/buildingArt.ts`; the low ones, `vl...`, the barges and the Basilica's
 inner pieces but its altar carry none) (DECISIONS.md, "Level 3 on the real Venice: three stages,
 its scenes re-staged"). The scripts are development only: nothing here ships or runs in the game.
@@ -75,7 +76,14 @@ where; `tests/forage.test.ts` the kit pieces of 3.2 and 3.4, `tests/errand.test.
   pitches are drawn as sand (`pitch` in the terrain atlas is sand) until every essential
   `floorArt_pitch_*` frame is delivered (`pitch_ready` in plan.py), then as pitch. The art importer
   (scripts/art/import_brief.py) makes the designs again after a delivery with new floor frames
-  (plan.py `--root`, then write.py `--floors-only --root`).
+  (plan.py `--root`, then write.py `--floors-only --root`). Every building on land has its footprint
+  floored too, with the floor most of the ground round it has (the ground an open drawing shows
+  under its roof: a pavilion, an awning, the Basilica's screens; `floor_design` in vplan.py,
+  `floorFrameForGround(..., underBuilding)` in the game), and no masonry edge is drawn against it.
+- **Ships apart**: two ships' footprints keep at least 2 tiles between them, and a ship at anchor
+  (the prop 'G') 3 from any ship or another 'G' (`ships_touching` in vplan.py,
+  `tests/venicePlan.test.ts`): a drawn hull is wider than its tile, and closer ones are drawn into
+  each other.
 
 ## The scale
 
@@ -131,7 +139,8 @@ shadow. Seen as a doll's house: the north wall (i 0-1) and the east wall with th
 tall; the south (i 20-21) and west (j 24-25) walls are cut down so nothing hides the nave, the west
 door the gap i 10-12. The crossing's north piers are full, its south piers cut down (ADAPTATION).
 Two low chancel screens (j 7) leave the opening to the presbytery; the ciborium over the high altar
-under the apse; the ambo on the south side before the chancel (its side and form are CONJECTURE).
+under the apse; the ambo on the south side before the chancel, against the south wall past the
+screens' end, so it hides neither (its side and form are CONJECTURE).
 S the crossing, '2' THE FRONT before the presbytery (where he kneels in 3.3 and stands in 3.4), '7'
 the marshal at the head of the envoys, off the way from S to '2', '0' the Doge at the ambo's foot.
 The men of 3.3 (each three times a dog's height, faded for Zampano only) stand where none covers a
@@ -183,9 +192,10 @@ tiles apart (`kitHideout`, `tests/forage.test.ts`; `npm run smoke -- kit` finds 
 
 ## The drawings
 
-None is drawn yet, and none will be drawn by code. Every level-3 kind of `BUILDINGS`
-(`src/systems/world/buildings.ts`, `VENICE_KINDS`, zone `ch03_venice`; ships and boats `water`)
-shows as its labelled block until a drawing is delivered. A delivery goes into each bank,
+None is drawn by code. The first delivery (`zips/Venice_Art_Complete.zip`, 2026-12-15) drew every
+kind the stages place; a level-3 kind of `BUILDINGS` (`src/systems/world/buildings.ts`,
+`VENICE_KINDS`, zone `ch03_venice`; ships and boats `water`) with no drawing shows as its labelled
+block. The drawings to redraw are listed in docs/BACKLOG.md, section 6. A delivery goes into each bank,
 identically, as the zone `ch03_venice`'s `buildings` entry (an image and one frame per kind,
 `{ x, y, w, h, anchorX, anchorY }`, in the frame contract above); `buildBuildingTextures` packs each
 zone's delivered drawings on its own page, and a kind a bank lacks stays its block. The props keep

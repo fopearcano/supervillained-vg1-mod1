@@ -262,9 +262,12 @@ current one, pixel for pixel; the art direction is in `docs/art-direction/`. Com
 
 **The big city's buildings** (the `city` stage of level 7: DECISIONS.md, "The big Constantinople"
 and "Art from ChatGPT, maps by Claude"; docs/CITY.md) and **level 3's** (Venice and the Lido:
-docs/VENICE.md). No bank draws them yet: each of the 165 kinds of `BUILDINGS`
-(`src/systems/world/buildings.ts`: the city's 93, the Great Church to the smallest house, and level
-3's 72 of `ch03_venice`) shows as a plain labelled block (`src/core/assets/placeholders/buildingArt.ts`):
+docs/VENICE.md). Of the 165 kinds of `BUILDINGS` (`src/systems/world/buildings.ts`: the city's 93,
+the Great Church to the smallest house, and level 3's 72 of `ch03_venice`), level 3's first delivery
+(2026-12-15: DECISIONS.md, "Level 3's first delivery") drew the 66 its stages place, the same drawing
+in both banks' `ch03_venice-buildings.png`; the city's 93 and level 3's 6 dressed ships (for 4.1,
+placed nowhere yet) are drawn by no bank yet. A kind no bank draws shows as a plain labelled block
+(`src/core/assets/placeholders/buildingArt.ts`):
 its footprint's diamond extruded to the catalogue's height, flat faces (a light top, a mid left face,
 a darker right face, a dark outline), landmarks warm, houses cool and level 3's ships and boats a
 tint of their own (its camp's three banners each in its pennant's red, blue or green), the kind's
@@ -281,7 +284,9 @@ wide, anchored at the footprint's front vertex at the bottom of the image (`anch
 under it; the catalogue's height is what the scenes were staged with); the engine cuts it into
 16 px columns sorted on their own. A kind a bank lacks, or draws at another width or anchor, stays
 its labelled block (with a warning once the bank has an atlas). The Green Zone edition does not ship
-them. Level 3's go the same way into `ch03_venice-buildings.png`, by the art brief's importer (below).
+them. Level 3's go the same way into `ch03_venice-buildings.png`, by the art brief's importer (below);
+the open ground under a drawn building (a pavilion's, an awning's) is floored by the stage's floor
+design (`floorFrameForGround(..., underBuilding)`, docs/VENICE.md).
 
 **Delivered from the art brief** (level 3: `docs/art-brief/level3/`, its README, `catalogue.json`
 with the 506 keys, a page per key, the stages' overviews; DECISIONS.md, "Art briefs: maps by code, art

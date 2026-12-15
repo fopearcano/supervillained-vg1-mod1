@@ -276,12 +276,17 @@ out of the map on purpose (7.5's woman finds it gone).
    and found where they lie. Other levels' pieces could join its list (`kitChecks` in
    `scripts/story-smoke.mjs`).
 2. **The `venice` apron north of the stage** is a flat pale plain of wall ground (its fill) until
-   `wallBase_0` (and the zone's other frames) are delivered; the apron's galleys now sail only on
-   open sea (`APRON_OPEN_SEA`), never up a canal run out past the edge.
+   `wallBase_0` (and the zone's other frames) are delivered (the first delivery, 2026-12-15, did not
+   bring it: it is a wall block, a later kit); the khaki of that plain also shows along the edges of
+   the '%' masonry. The apron's galleys sail only on open sea (`APRON_OPEN_SEA`), never up a canal
+   run out past the edge, and no two within `APRON_GALLEY_GAP` (3) tiles of each other (2026-12-15:
+   pairs were drawn into each other).
 3. **Smoke, screens and lock with the landmarks and band supplements** once something is
-   delivered: today nothing is, so the `landmarks` supplement, the `buildings` supplement of
-   `ch03_venice` and `BRIEF_STRIPS` are covered only by unit tests, the importer's `--self-test`
-   (with `scripts/art/check_import.mts`) and the builds.
+   delivered: the `buildings` supplement of `ch03_venice`, the zone's props and backdrop and the two
+   kit pieces of `BRIEF_STRIPS` came with the first delivery (2026-12-15) and are in the smoke, the
+   screens and the locks since; the `landmarks` supplement and the band's strips are not delivered
+   yet, so they are covered only by unit tests, the importer's `--self-test` (with
+   `scripts/art/check_import.mts`) and the builds.
 4. **Briefs for the other levels** can reuse `scripts/art/` (the catalogue format, `brief_pages.py`,
    `import_brief.py`, `brief_overview.py`), written for level 3 / `ch03_venice` today: the constants
    `BRIEF` and the zone in the scripts, and the importer's floor-design step (`FLOOR_PLAN`: level 3's
@@ -292,7 +297,7 @@ out of the map on purpose (7.5's woman finds it gone).
 6. **Floors and terrain cells come back one PNG a cell**: a band strip may now be delivered whole,
    but a floor or terrain sheet may not (a sheet's cells cannot be found reliably in a drawing laid
    out freely). The sheets print each cell's whole key, and the short names are accepted.
-7. **The main JS chunk** is 1,209.47 kB (1,209.34 kB before 3.4's gate waited only with the dog close, 1,209.42 kB before the camera's reach past a stage's top, 1,204.60 kB before 3.4's follow past the guard, 1,204.22 kB before the apse's label on its lowest rows,
+7. **The main JS chunk** is 1,210.39 kB (1,209.47 kB before the first delivery's fixes, 1,209.34 kB before 3.4's gate waited only with the dog close, 1,209.42 kB before the camera's reach past a stage's top, 1,204.60 kB before 3.4's follow past the guard, 1,204.22 kB before the apse's label on its lowest rows,
    1,202.29 kB before level 3's labels where they show, 1,200.73 kB before level 3's fixes), just over `chunkSizeWarningLimit` 1200
    (`vite.config.ts:94`), so `npm run build` warns: raise the limit or split the bundle.
 8. **Closed 2026-12-14, the owner's call: soften 3.4's follow** (`DECISIONS.md`, "3.4's follow
@@ -313,7 +318,10 @@ out of the map on purpose (7.5's woman finds it gone).
     repository keeps its attribution, "Map data © OpenStreetMap contributors (ODbL 1.0)"
     (`scripts/venice/osm/README.md`, `lido_trace.py`, docs/VENICE.md, `venicePlan.ts`'s header), as it
     is; the shipped game shows none (no line in the GLOSSARY, no credits page).
-11. **Level 3's labels no view reads whole** (`tests/venicePlan.test.ts`, "their buildings'
+11. **Closed 2026-12-15 by the first delivery: every kind level 3 places is drawn**, so none of its
+    blocks shows and no label is drawn (`tests/venicePlan.test.ts` now holds the label rules on the
+    blocks still undelivered: none today).
+    What was written here before: **Level 3's labels no view reads whole** (`tests/venicePlan.test.ts`, "their buildings'
     labels": a label's pixel counts where its own block is drawn last and where the camera can bring
     it below the HUD: `World.walkableBounds(4)` grown by `CAMERA.BOUNDS_MARGIN` and, at the top, by a
     story stage's reach past it, `CAMERA.STORY_TOP_REACH`, less `STORY.GOAL_POINTER.VISIBLE_TOP`
@@ -350,6 +358,48 @@ out of the map on purpose (7.5's woman finds it gone).
     12 px across and 8 px up it comes in as drawn (DECISIONS.md, "Level 3's rooms"). The report could
     name the cut canvas, or the drawing be put back by its other corner. A ChatGPT canvas is an exact
     multiple of five frames only, so it is mostly a hand-drawn delivery's case.
+13. **The first delivery's redraws** (`zips/Venice_Art_Complete.zip`, 2026-12-15; DECISIONS.md,
+    "Level 3's first delivery"). Imported, in the game, and wrong in the drawing itself: a chat of
+    the kit gets each key's sentence below with its worklist entry (`chatgpt/WORKLIST.md`), and the
+    zip comes back as `zips/Venice_Art_NN_redo1.zip` (the redo replaces the drawing in the game).
+    - `vHullOnStocks` (major): the hull floats tilted like a banana, the blocks hang under it. Redraw
+      it lying level along the box's long diagonal on squat timber blocks on the ground, the lower
+      strakes planked, the upper ribs bare, a few slanting props and one ladder; nothing in the air.
+    - `smPier` (major): reads as broken (a jagged top, an arch snapped off). Redraw it whole: a
+      clustered pale-marble pier to the top of the box with a clean carved capital, a short smooth
+      arch toward the upper left ending at the box's edge, one lamp on a straight chain.
+    - `sanGeminiano`: a pink smudge where the apse should be, a roof in two planes that do not meet.
+      Redraw it broad (its words were changed to fit its 4 x 3 footprint): one straight roof whose
+      ridge runs from the middle of the wide left wall back to the upper right, a semicircular apse
+      under a half-cone roof on that wall, a side door and two small windows on the short right wall,
+      a bell-gable at the ridge's far end.
+    - `sanMarco`: mushroom-cap domes. Low half-spheres inside the rims of short drums, plain brick red
+      or lead grey, the middle one larger; the two loose sticks on the roofs removed.
+    - `vBannerBlue`, `vBannerGreen`, `vBannerRed`: blotchy crosses, the red pennant reads white. A flat
+      field of the colour, a clean cream cross two game pixels thick, a pennant a fifth of the pole's
+      height, a solid dark outline, no dithering.
+    - `smApse`, `smWallN`, `smWallE`, `smCiborium`: no gold. The apse's half-dome, the saints' band on
+      both walls and the altarpiece in the palette's gold (`palette.accents.gold`, now in their image
+      prompts); on the apse, Christ in a dark robe with a pale face and hands.
+    - `galley_1`: the masts cut to stubs. Two full masts to the top of the box, each with a long yard
+      lowered at a slant.
+    - `vGalleyI`, `vGalleyJ`: read as cargo hulls. A row of oars raised at a slant on the near side, a
+      spur at the bow at the waterline, a fighting platform with a rail at the stern.
+    - `kitSurcoat`, `kitLance`: the cross does not show; the lance reads as a fish bone. A folded white
+      surcoat with one bold red cross; one straight ash shaft with a dark iron tip and a small
+      red-and-white pennon, no side spikes.
+    - `arsenaleGate`: no crenellations, the slip roofs rest on the wall. Square merlons along the top,
+      the slip roofs set back to rise behind the wall.
+    - Cosmetic, only if a redraw round happens anyway: `tent_0` (plain off-white canvas, a small red
+      cross on the door flap), `vh3x3b` (its roofs slope down toward the court and the street, not
+      open like box flaps), `vine_0` (leaves on a low trellis with visible posts), `smPierCut` and
+      `forestTree` (looked at only).
+14. **The first delivery's nits left in the game** (2026-12-15): the transports at anchor have no
+    mooring lines; the backdrop is rarely seen (only through the stages' holes); the lance hides by
+    the water at the Lido's NNE tip (item 1: it is where the camp's road ends); the current bank's
+    teal floors under the drawings are the bank's look, by design; 4.1's `sailingQuays` (zone
+    `ch03_venice`) still shows the zone's older frames that were not in this delivery (`wallBlock_0`
+    / `_1`, `house_0` / `_1`, `column_0`, `statue_0`, `table_0`: a later kit).
 
 ## 7. The art to come, the next maps and the park (after the level 3 pilot)
 
@@ -359,10 +409,12 @@ by code (`DECISIONS.md`, the sections of 2026-12-14). Level 3 is done that way; 
 
 1. **Level 3's art brief is ready for its artist**: `docs/art-brief/level3/` (README: the rules, how
    to deliver and the priorities, **first** 159 keys, **next** 87, **later** 253; `catalogue.json`,
-   506 keys; a page per key; the three stages' overviews). Nothing is delivered yet (`IMPORT.md`:
-   499 of 499 still missing). A delivery goes in by CLAUDE.md's "Art from the brief (a delivery)";
-   after the first one, section 6.3 (smoke, screens and the locks with something delivered) and a
-   look at 4.1's quays (item 2).
+   506 keys; a page per key; the three stages' overviews). The first delivery came on 2026-12-15
+   (`zips/Venice_Art_Complete.zip`: 83 drawings, every building and ship the stages place, the
+   props, the backdrop, the surcoat and the lance; `IMPORT.md`: 416 of 499 still missing, the floor
+   tiles, wall blocks, edges, band strips and 4.1's dressed ships among them); its redraws are
+   section 6.13. A delivery goes in by CLAUDE.md's "Art from the brief (a delivery)", then a look at
+   4.1's quays (item 2).
 2. **What 4.1 needs** (the level 3 design's "What 4.1 will need"):
    - `sailingQuays` (`content/maps/errands/level4.ts:17`) is drawn with the `ch03_venice` zone: every
      frame and floor level 3's delivery redraws (`wallBase_0`'s masonry too) changes its look as well.

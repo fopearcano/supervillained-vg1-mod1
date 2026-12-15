@@ -169,7 +169,9 @@ input helper, is a plain class with none).
   the art brief has delivered: the kit pieces, the band's `bandPulley` / `bandNote` / `bookPulley`;
   manifest.ts `brief()`, `BAND_STRIP_KEYS`; written by the importer, never by hand), the zone's
   `buildings` supplement in each bank's manifest (a delivered atlas of the buildings bigger than a
-  tile; none yet: `buildBuildingTextures` in build.ts packs each zone's on a page of its own, and a
+  tile; level 3's `ch03_venice-buildings.png` since its first delivery, the city's none yet:
+  `buildBuildingTextures` in build.ts packs each zone's on a page of its own, the ground under one
+  floored by the stage's floor design (`floorFrameForGround(..., underBuilding)`), and a
   kind no bank draws is a plain labelled block, `placeholders/buildingArt.ts`: its footprint at the
   catalogue's height, a warm landmark, a cool house or an ochre ship (`BLOCK_TINTS`; level 3's banners
   in their pennants' colours), its name in the pixel font, `PixelFont.inked` (level 3's in whole
@@ -183,7 +185,8 @@ input helper, is a plain class with none).
   tiles and decals; `standLayer`; `objectLayer`; `fxLayer`) + camera + entities, used by the Green Zone and by
   story stages; the zone's parallax backdrop behind them; a stage's buildings bigger than a tile,
   `StoryMap.buildings`: `spawnBuildings`, a building faded whole, `replaceBuilding`), `worldCurve.ts` (OPTIONS > WORLD: bends the ground layer with the `CurveFilter`,
-  moves the upright things and the effects (`CurvedGround.dropAt`) down with it, stands the
+  moves the upright things and the effects (`CurvedGround.dropAt`) down with it (a building whole, by
+  its footprint's middle), stands the
   ground's upright sprites (`Standing`: the flames) in `standLayer`; drawing only,
   the game stays flat; WebGL only), `mapRenderer.ts` (chunked ground sprites +
   the zone's terrain details + pollution overlays; `cover(view)`: the ground beyond the map, the apron), `camera.ts` (the view is rounded relative to the character it follows; a story stage's goes past the stage's top by the HUD's band and a margin, `topReach`, `CAMERA.STORY_TOP_REACH`).

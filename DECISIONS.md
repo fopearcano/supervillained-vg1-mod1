@@ -5701,3 +5701,80 @@ hidden (`scripts/venice/catalogue.py` and `catalogue.json`; its page and the kit
 address is dropped. 129 earlier deliveries in dry runs through the last commit and this one: only the
 two made-up zips of an original and its good redos change verdict (the latest redo comes in), the rest
 only in wording.
+
+## Level 3's first delivery (2026-12-15)
+
+**The zip.** The owner had ChatGPT draw the whole kit and uploaded one zip for all twelve batches,
+`Venice_Art_Complete.zip`, to the default branch, instead of a zip a batch. It was brought onto the
+working branch as delivered (`zips/Venice_Art_Complete.zip`) and imported whole (`import_brief.py`,
+`docs/art-brief/level3/IMPORT.md`): **83 drawings, none held or refused** — the 66 buildings and
+ships the three stages place (every kind they place; the six dressed ships of 4.1 were not asked
+for), 14 props of the zone atlas, the lagoon backdrop, the surcoat and the lance. All came drawn at
+x4 and were scaled x0.25 (by their footprint's corners, their posts' feet or their room), but four:
+the three banners, resampled by their height over the foot (x0.254, their soft edges cut, 75 colours
+reduced to 64), and the round pavilion by its wall (x0.251); the backdrop came at x8 and was reduced.
+The atlases they replace are in `art-archive/venice-before-first-delivery/`. Every block of level 3
+is gone from the game: no label shows.
+
+**The review** (both banks, upright and sideways, flat, curved and globe) found problems of two
+kinds. **Ours, fixed:**
+- **Ships drawn into each other**: a drawn hull is wider than its tile. The Molo's two galleys at
+  (24, 54) and (24, 55) were drawn one into the other; they are moored at (24, 52) and (24, 55). The
+  Lido's ships at anchor (the prop 'G') at (52, 42) and (66, 42) stood in the bows of the transport
+  (49, 38) and the round ship (63, 37); they are at (55, 42) and (70, 41). A new check of the plan,
+  `ships_touching` (scripts/venice/vplan.py; plan.py prints it; `tests/venicePlan.test.ts`), keeps two
+  ships' footprints 2 tiles apart and a 'G' 3 from any ship or another 'G'; run on the old plan it
+  finds exactly those three. The apron's galleys too came in L-shaped pairs: none is drawn within
+  `APRON_GALLEY_GAP` (3) tiles of another now (`systems/world/apron.ts`, of the tiles drawn there the
+  one with the least hash; `tests/apron.test.ts`).
+- **The ground under an open building** (the pavilions, the awnings, the shed, the ciborium, the
+  screens) showed the khaki of the zone's undelivered `wallBase_0` or a grey plate: a '%' tile has no
+  floor. The floor designs now floor every building on land with the floor most of the ground round
+  it has (`floor_design` in vplan.py; both banks' `3:venice`, `3:stMarks`, `3:lido` written again, no
+  other design touched), the game draws a design's frame on a wall tile only under a building
+  (`floorFrameForGround(..., underBuilding)`, `MapRenderer`, `World`; `tests/environment.test.ts`),
+  and no masonry edge rims it.
+- **The curved world and the globe cut a building into steps**: each 16 px column took the drop at its
+  own foot. All of a building's columns take the one drop at its footprint's middle
+  (`BuildingGroup.centre`, `World.render`), so it moves down whole.
+- **The green banner and a tent read as a parasol**: the banner (57, 26) stood on the screen column of
+  the door of the tent behind it. It stands at its lane's foot, (59, 26).
+- **The ambo hid a chancel screen**: at (15, 8) it stood in front of the south screen (13, 7). It
+  stands against the south wall past the screens' end, (18, 8), the Doge's '0' at its foot (15, 10;
+  the tableau rule still met).
+- **San Geminiano's words against its footprint**: they put the apse on the west end (+j) and the
+  portal on the south flank (+i), but its 4 x 3 footprint makes +j the long face, and the drawing
+  muddled an end and a flank. The words now draw it broad, its ridge running east from the middle of
+  the wide west end, the apse on that end, the portal and two windows on the short south flank
+  (`scripts/venice/catalogue.py`, `catalogue.json`, its page, the kit). The footprint stays: as 3 x 4
+  its frame would keep its size but not its anchor, the delivered drawing would be refused by the
+  game and its block would come back.
+- **No gold in the basilica**: the palette had none, so the mosaics and the Pala d'Oro came pink,
+  brown and beige. `palette.accents.gold` (#d2b06d, shaded #8e5b3b, lit #e3cc98: colours of the
+  VIBRANT ramps, so the importer's palette report is unchanged) is named in the colour line of the
+  four keys whose words say gold (`chatgpt_kit.py`); the drawings still need their redraw.
+- The label tests (`tests/venicePlan.test.ts`) now hold their rules on the blocks still undelivered
+  (none today) and check that both banks draw the same kinds.
+
+**The drawings' own, to redraw by ChatGPT** (docs/BACKLOG.md, section 6.13, the correction for each):
+`vHullOnStocks` (the hull floating, tilted) and `smPier` (reads as broken), the majors; then
+`sanGeminiano` (to its new words), `sanMarco` (mushroom-cap domes), `vBannerBlue` / `vBannerGreen` /
+`vBannerRed` (blotchy crosses, the red reads white), `smApse` / `smWallN` / `smWallE` / `smCiborium`
+(in gold), `galley_1` (stub masts), `vGalleyI` / `vGalleyJ` (no oars, spur or castle), `kitSurcoat`
+/ `kitLance` (the cross does not show; a fish bone), `arsenaleGate` (no crenellations); cosmetic, in a
+round that happens anyway, `tent_0`, `vh3x3b`, `vine_0`. Left in the game as nits (section 6.14): the
+transports have no mooring lines, the backdrop is rarely seen, the lance lies by the water, and 4.1's
+quays keep the zone's frames this delivery did not redraw.
+
+**Checks**: `npm test` (1801), `npm run build`, `npm run smoke -- 3.1 3.2 3.3 3.4 4.1 kit`, `npm run
+playtest -- --from 3.1 --to 3.4` (action time 257 s), the kit's `--check`, `npm run
+screens:environments` and `npm run screens -- world` upright and sideways in both banks (looked at:
+the galleys apart, the floor under the pavilions and the ciborium, the ambo by the south wall, the
+banner off the tent, the ships whole on the globe). `npm run lock -- check` failed only on level 3:
+the captures `story-3.4`, `story-3.4-new` and `story-3.4-globe` (the drawings, the moved banner, the
+ship whole on the globe, the Lido's treats laid anew by its changed rows) and `story-4.1` (the
+zone's props on 4.1's quays; the same capture before the fixes), and the two playtests and saves from
+3.2 on. `npm run playtest -- --from 4.1` gives the same reports byte for byte before and after the
+fixes, so levels 4 to 8 move only by the seeded stream and the belly level 3 leaves behind. The
+baselines were recorded again (docs/baselines/README.md, its note of 2026-12-15), and a check after
+the record holds.
