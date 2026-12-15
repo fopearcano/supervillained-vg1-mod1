@@ -186,9 +186,10 @@ reason hides the next: nothing is read from corners that are not the footprint's
 
 It **refuses** only: a file that is not an image (a PSD or an SVG: export it as PNG), a name that is
 not a key (with the nearest keys it could be), a key of another brief (`target: "other"`), a key
-delivered twice (its files are read first nearest the delivery's root, in the fewest folders, then by
-name; the first that comes in is used and another one refused as delivered twice, while one held or
-refused lets the next try: an original held as too tall beside its redo, the redo comes in, and
+delivered twice (its files are read first under the latest `_redoN` folder, then nearest the
+delivery's root, in the fewest folders, then by name; the first that comes in is used and another one
+refused as delivered twice: an original and its redo unzipped together, the redo comes in; one held or
+refused lets the next try: a redo held as too tall beside its original, the original comes in, and
 IMPORT.md names the file held and the one that came in), a drawing with nothing opaque, a drawing on a busy
 ground, and an exit threshold that would close the passage his feet walk through (the game's rule
 for every threshold, `tests/landmarkArt.test.ts`). It never repaints: the pixels are the artist's.

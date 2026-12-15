@@ -170,7 +170,7 @@ Save as: **sanMarcoCanonica.png** · spec sheet: pages/sanMarcoCanonica.png · s
 
 ```text
 Isometric pixel art at 2:1 (ground edges rise 1 px for every 2 px across, 26.57 degrees, NOT 30), one object alone on a transparent background, a square canvas, a clear margin of empty canvas on every side (nothing touches the canvas's edges).
-What: the canons' houses and the palace's north wing behind the church's apse (between the Rio di Palazzo and the Basilica's east end): plain brick, two storeys, tiled roof; only its roof and its west (lower-left) face toward the canons' yard show.
+What: the canons' houses and the palace's north wing behind the church's apse (between the Rio di Palazzo and the Basilica's east end): plain brick, two storeys, tiled roof; its west (lower-left, lit) face toward the canons' yard with small round-arched windows and a door; its south (lower-right, shaded) face plain brick (the Doge's palace stands against it in the game, so mostly its roof and its west face are seen).
 Footprint: 6 x 3 tiles, a diamond 144 x 72 px at 1:1. The lower-left face (WEST, lit) runs along 6 tiles, the lower-right face (SOUTH, shaded) along 3 tiles. The walls rise straight up from the diamond's edges; nothing below its two lower edges (no ground, shadow, plinth, steps or stair outside it).
 The diamond's left and right corners are the drawing's left and right edges: eaves, a roof or an awning never stand out beyond them (what does is cut), and the height is measured over the walls' diamond.
 Height: walls 36 px (about 2 storeys) + roof 12 px = 48 px above the diamond. The whole drawing at 1:1 is 144 x 120 px, 1.2 times as wide as it is tall: keep exactly that outline; drawn 4x it is 576 x 480.

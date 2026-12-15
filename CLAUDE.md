@@ -416,8 +416,9 @@ server, which reloads the page on every change and breaks the run.
   PNGs, named by catalogue keys, in
   `docs/art-brief/<level>/delivery/` (git ignores them; the delivery as delivered, its zip, goes in
   `zips/`), or give the importer the zip (the kit's own `pages/`, `style/`, `overview/` and `attach/`
-  in it are ignored; a key delivered twice comes in from the first of its files read, nearest the
-  zip's root then by name, that is not held: an original held beside its redo lets the redo in);
+  in it are ignored; a key delivered twice comes in from the first of its files read, under the
+  latest `_redoN` folder, then nearest the zip's root, then by name, that is not held: an original
+  and its redo together, the redo comes in; a redo held, the original);
   `python3 -I scripts/art/import_brief.py <delivery> --dry-run`,
   read `IMPORT.md`, then without `--dry-run`. It clears a flat background (white, a painted
   checkerboard, a JPEG; a checker showing through openings too) and refuses a busy one, holds a building

@@ -20,9 +20,9 @@ where the catalogue's `target` says, identically into both art banks (README.md 
    Files under the art kit's image folders (pages/, style/, overview/, attach/: KIT_FOLDER, the kit
    zipped back with the drawings) are ignored and reported; drawings saved anywhere else in it (its
    own Venice_Art_Kit/ folder) are taken. A key delivered twice comes in from the first of its files
-   read (nearest the delivery's root, the fewest folders, then by name) that is not held or refused:
-   one held lets the next try (an original held beside its redo), the report naming both; another
-   good file is refused as delivered twice.
+   read (the latest _redo folder, then nearest the delivery's root, then by name) not held or refused:
+   one held lets the next try (a redo held beside its good original), the report naming both; another
+   good file is refused as delivered twice (an original beside its good redo: the redo comes in).
 2. Background: a drawing with no transparent ground (no pixel under 50 % alpha, or its border 90 %
    opaque) has it cleared from the border inwards when the border is mostly one flat colour or the
    two greys of a checkerboard (within 24 a channel), reported; any other ground is refused. Where
@@ -85,7 +85,8 @@ small on a canvas x16 of its frame and one filling 75 % of it (fitted, as on a c
 drawings exactly x8 and x32 on a 1024 square (taken as drawn), drawings filling 96 to 98 % of such
 canvases, in the middle or 2 px from a side (fitted to the whole frame), a 1536 x 1024 backdrop
 (covering its frame), the art kit zipped back with a drawing, a key delivered twice (the file nearer
-the root taken; an original held as too tall beside its good redo: the redo taken), a galley on a
+the root taken; an original beside its good redos: the latest redo taken; a redo held as too tall
+beside its good original: the original taken), a galley on a
 checkerboard with the gap under its sail, the same galley under its mirror's name, a transport on water, banners on a base, on none,
 exactly x4 and on a plate, a round tent and one on a plate, belfry openings on a checkerboard and on
 white, an outside stair hiding a corner, a door step on a JPEG, a tower drawn on 3 x 3 for a 2 x 2
@@ -135,12 +136,15 @@ SKIPPED = re.compile(r"^(\.|__macosx|readme|thumbs\.db|desktop\.ini)", re.I)
 # Files under them are ignored (reported), never taken for drawings; the kit's texts are not images
 # (ignored anyway). Anything else under the kit's own folder is a drawing: ChatGPT may save its
 # drawings into Venice_Art_Kit/ and zip that. A key delivered twice comes in from the first of its
-# files read (nearest the delivery's root: the fewest folders, then by name) that is not held or
-# refused; another good one is refused as delivered twice (import_delivery).
+# files read (the latest _redo folder, then nearest the root: the fewest folders, then by name) not
+# held or refused; another good one is refused as delivered twice (import_delivery).
 KIT_FOLDER = re.compile(r"^(pages|style|overview|attach)$", re.I)
 KIT_FOLDER_WORDS = {"pages": "a spec sheet", "style": "a style reference", "overview": "an overview", "attach": "an image attached to the chat"}
 X4_SUFFIX = re.compile(r"([_-]x4|@4x)$", re.I)
 # A browser's or a file manager's additions to a downloaded name: "sanMarco (1)", "sanMarco copy 2".
+# A redraw's folder (START-HERE: the redraws zipped as Venice_Art_NN_redo1.zip, then _redo2...): of a
+# key delivered twice, the file under the latest redo is tried first (depth).
+REDO_FOLDER = re.compile(r"_redo(\d+)$", re.I)
 COPY_SUFFIX = re.compile(r"(\s*\(\d+\)|\s*[-_ ]copy(\s*\d+)?)$", re.I)
 SHORT_FLOOR = re.compile(r"^([a-z]+)_(\d+)_(\d+)$")   # quay_0_4 -> floorArt_quay_0_4
 SHORT_TERRAIN = re.compile(r"^([a-z]+)_(\d+)$")        # shore_3 -> terrainEdge_shore_3
@@ -1695,7 +1699,8 @@ def open_image(f: "Delivered") -> tuple[Image.Image | None, str | None, str | No
             image = im.convert("RGBA")
     except Exception as error:  # a damaged file, or not an image
         what = "not a PNG that can be read" if suffix == ".png" else f"not an image that can be read (a {suffix} file)"
-        return None, None, f"{what} ({error})"
+        said = re.sub(r"\s*<[^<>]* object at 0x[0-9a-fA-F]+>", "", str(error)).strip()  # no address: the report the same each run
+        return None, None, f"{what} ({said})" if said else what
     return image, None if is_png else f"converted from {kind} to PNG (a PNG on transparency is asked)", None
 
 
@@ -1747,15 +1752,21 @@ def kit_folder(name: str) -> str | None:
     return next((part for part in Path(name).parts[:-1] if KIT_FOLDER.search(part)), None)
 
 
-def depth(name: str) -> tuple[int, str]:
-    """A delivered file's order: the fewest folders first (of a key delivered twice, the file nearest
-    the delivery's root is tried first), then by name."""
-    return len(Path(name).parts), name
+def redo_of(name: str) -> int:
+    """The redraw a delivered file belongs to: N of the latest `_redoN` folder it lies under, 0 for none."""
+    return max((int(m.group(1)) for part in Path(name).parts[:-1] if (m := REDO_FOLDER.search(part))), default=0)
+
+
+def depth(name: str) -> tuple[int, int, str]:
+    """A delivered file's order: the latest redraw first (redo_of: of an original and its redraw
+    delivered together, the redraw is tried first), then the fewest folders (of a key delivered twice,
+    the file nearest the delivery's root), then by name."""
+    return -redo_of(name), len(Path(name).parts), name
 
 
 def read_delivery(path: Path) -> tuple[list[Delivered], list[str]]:
-    """The delivery's files that may be drawings (images, by name; nearest the delivery's root first:
-    depth), and the names of those ignored: not images, or under the art kit's image folders
+    """The delivery's files that may be drawings (images, by name; in the order depth gives: the latest
+    _redo folder, then nearest the delivery's root), and the names of those ignored: not images, or under the art kit's image folders
     (kit_folder)."""
     files: list[Delivered] = []
     ignored: list[str] = []
@@ -1923,7 +1934,7 @@ def mirror_of(item: dict, index: dict[str, dict]) -> str | None:
 
 def twice(key: str, first: str) -> str:
     """The refusal of a file whose key came in from another file of the delivery (import_delivery)."""
-    return f"'{key}' delivered twice: `{first}` came in (read first: nearest the delivery's root, then by name)"
+    return f"'{key}' delivered twice: `{first}` came in (read first: the latest _redo folder, then nearest the delivery's root, then by name)"
 
 
 def import_delivery(delivery: Path, root: Path, catalogue_path: Path, report: Path, dry_run: bool) -> Run:
@@ -1944,8 +1955,8 @@ def import_delivery(delivery: Path, root: Path, catalogue_path: Path, report: Pa
     paths = {bank: root / "public" / bank for bank in BANKS}
     current = current_drawings(zone_id, root)
 
-    # 1-6: every file to its frame (or refused, or held for a redraw). The files come nearest the
-    # delivery's root first, then by name (read_delivery); a key is claimed by the first of its files
+    # 1-6: every file to its frame (or refused, or held for a redraw). The files come under the latest
+    # _redo folder first, then nearest the delivery's root, then by name (read_delivery, depth); a key is claimed by the first of its files
     # that comes in: one held or refused lets the next try (an original held as too tall beside its
     # redo), and is reported with the file that came in instead (Imported.over); a file of a key that
     # came in is refused as delivered twice, not judged.
@@ -2957,14 +2968,20 @@ def self_test(work: Path) -> int:
     # comes in from the first of its files read that is not held or refused (nearest the zip's root,
     # then by name: sub/ sorts before vine_0.png by name), the other good one refused as delivered
     # twice; a file held lets the next try: a root file held as too tall beside a good one in the
-    # kit's folder (Venice_Art_96), an original held beside its redo at the same depth (Venice_Art_95).
+    # kit's folder (Venice_Art_96), a redo held as too tall beside its good original (Venice_Art_95: the
+    # redo read first, held, the original lets in);
+    # an original and its redo both good (Venice_Art_94): the redo comes in (the latest _redo folder is
+    # read first), the original refused as delivered twice.
     house, too_tall = made_up_building(item["vl1x2b"], 4), made_up_prism(1, 2, item["vl1x2b"]["wall"] + 30, 4)
     for name, files in (("Venice_Art_98.zip", (("Venice_Art_Kit/fountain_0.png", made_up_thing(18, 26, 4, (4, 6, 13, 22))),
                                                ("Venice_Art_Kit/pages/fountain_0.png", on_canvas(made_up_thing(18, 26, 16, (0, 0, 17, 25), (90, 90, 90)), "white")))),
                         ("Venice_Art_97.zip", (("sub/vine_0.png", made_up_thing(26, 24, 4, (2, 2, 23, 21), (90, 60, 40))),
                                                ("vine_0.png", made_up_thing(26, 24, 4, (6, 4, 19, 20), (60, 130, 60))))),
                         ("Venice_Art_96.zip", (("vl1x2b.png", too_tall), ("Venice_Art_Kit/vl1x2b.png", house))),
-                        ("Venice_Art_95.zip", (("Venice_Art_01/vl1x2b.png", too_tall), ("Venice_Art_01_redo1/vl1x2b.png", house)))):
+                        ("Venice_Art_95.zip", (("Venice_Art_01/vl1x2b.png", house), ("Venice_Art_01_redo1/vl1x2b.png", too_tall))),
+                        ("Venice_Art_94.zip", (("Venice_Art_12/vine_0.png", made_up_thing(26, 24, 4, (2, 2, 23, 21), (90, 60, 40))),
+                                               ("Venice_Art_12_redo2/vine_0.png", made_up_thing(26, 24, 4, (4, 3, 21, 20), (40, 90, 60))),
+                                               ("Venice_Art_12_redo1/vine_0.png", made_up_thing(26, 24, 4, (6, 4, 19, 20), (60, 130, 60)))))):
         with zipfile.ZipFile(work / name, "w") as z:
             for inside, image in files:
                 data = io.BytesIO()
@@ -2978,11 +2995,19 @@ def self_test(work: Path) -> int:
     twice = import_delivery(work / "Venice_Art_97.zip", root, catalogue_path, work / "twice-IMPORT.md", dry_run=True)
     check([(i.key, i.source) for i in twice.imported] == [("vine_0", "vine_0.png")]
           and twice.imported[0].image.tobytes() == made_up_thing(26, 24, 1, (6, 4, 19, 20), (60, 130, 60)).tobytes()
-          and twice.refused == [("sub/vine_0.png", "'vine_0' delivered twice: `vine_0.png` came in (read first: nearest the delivery's root, then by name)")],
+          and twice.refused == [("sub/vine_0.png", "'vine_0' delivered twice: `vine_0.png` came in (read first: the latest _redo folder, then nearest the delivery's root, then by name)")],
           "a key delivered twice, at the zip's root and in sub/: the root's taken, the other refused as delivered twice: "
           + ", ".join(f"{i.key} from {i.source}" for i in twice.imported) + "; " + "; ".join(f"{n}: {w}" for n, w in twice.refused))
+    redone = import_delivery(work / "Venice_Art_94.zip", root, catalogue_path, work / "redone-IMPORT.md", dry_run=True)
+    check([(i.key, i.source) for i in redone.imported] == [("vine_0", "Venice_Art_12_redo2/vine_0.png")]
+          and redone.imported[0].image.tobytes() == made_up_thing(26, 24, 1, (4, 3, 21, 20), (40, 90, 60)).tobytes()
+          and redone.refused == [(n, "'vine_0' delivered twice: `Venice_Art_12_redo2/vine_0.png` came in (read first: the latest _redo "
+                                     "folder, then nearest the delivery's root, then by name)")
+                                 for n in ("Venice_Art_12_redo1/vine_0.png", "Venice_Art_12/vine_0.png")],
+          "an original and two redos of it, all good, in one delivery: the latest redo comes in, the others refused as delivered twice: "
+          + ", ".join(f"{i.key} from {i.source}" for i in redone.imported) + "; " + "; ".join(f"{n}: {w}" for n, w in redone.refused))
     for name, first, then in (("Venice_Art_96", "vl1x2b.png", "Venice_Art_Kit/vl1x2b.png"),
-                              ("Venice_Art_95", "Venice_Art_01/vl1x2b.png", "Venice_Art_01_redo1/vl1x2b.png")):
+                              ("Venice_Art_95", "Venice_Art_01_redo1/vl1x2b.png", "Venice_Art_01/vl1x2b.png")):
         again = import_delivery(work / f"{name}.zip", root, catalogue_path, work / f"{name}-IMPORT.md", dry_run=True)
         again_text = (work / f"{name}-IMPORT.md").read_text(encoding="utf-8")
         check([(i.key, i.source, i.over) for i in again.imported] == [("vl1x2b", then, [f"`{first}` held: too tall"])] and not again.refused

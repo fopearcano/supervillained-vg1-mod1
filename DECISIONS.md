@@ -5682,3 +5682,22 @@ backdrop's now ask for a clear margin of empty canvas on every side. Checks: the
 game's loader), the pages (only `smCutS`'s changed), the kit and its `--check`, `npm test`, the build;
 112 earlier deliveries in dry runs through the last commit and this one: only the four made-up
 duplicate zips differ, as intended (two now import the good file).
+
+**After the fifth review's check** (two minors and a nit, 2026-12-15): **a redraw delivered with its original**:
+of a key's files that both pass, the one read first came in, and at one depth that was the original
+(`Venice_Art_12/` sorts before `Venice_Art_12_redo1/`), so a prop redrawn because the owner disliked it
+(props are never held) was refused as delivered twice when both zips were unzipped together. A
+delivered file's order (`depth`) now puts the latest `_redoN` folder first, then the fewest folders,
+then the name; the refusal reads "(read first: the latest _redo folder, then nearest the delivery's
+root, then by name)". The self-test's same-depth case is turned round (a redo held as too tall beside
+its good original: the original comes in, the report naming both), and a new one delivers an original
+and two redos, all good: `_redo2` comes in, the others are refused as delivered twice. **The canons'
+houses** (`sanMarcoCanonica`, batch 2): its words said only its roof and west face show, its footprint
+gave it a south face along 3 tiles (the Doge's palace stands against that face in the game, which the
+words never said); they now describe both faces, the south one plain brick, and say why it is mostly
+hidden (`scripts/venice/catalogue.py` and `catalogue.json`; its page and the kit rebuilt).
+**An unreadable file's refusal** (nit): it quoted Python's error with an object's address
+(`<_io.BytesIO object at 0x...>`), so the same delivery gave a different IMPORT.md each run; the
+address is dropped. 129 earlier deliveries in dry runs through the last commit and this one: only the
+two made-up zips of an original and its good redos change verdict (the latest redo comes in), the rest
+only in wording.
