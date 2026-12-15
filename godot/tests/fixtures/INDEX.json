@@ -1,0 +1,10 @@
+{
+ "fixtures": {
+  "config/config": {
+   "area": "config",
+   "name": "config",
+   "source": "tests/fixtures/config.json",
+   "commit": "a5734632d082f5449306208d5325f3c8627f798b"
+  }
+ }
+}

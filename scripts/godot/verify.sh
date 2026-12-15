@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# npm run godot:verify: the gate before every push (docs/godot-port/README.md, section 5). Prepare (the art,
-# the import, the parse of every .gd, tracked or not), the unit tests, then the checks later phases add, each
+# npm run godot:verify: the gate before every push (docs/godot-port/README.md, section 5). The typecheck of the
+# port's TS tools (scripts/godot/tsconfig.json, 01), prepare (the art, the import, the parse of every .gd, tracked
+# or not), the unit tests, then the checks later phases add, each
 # run as soon as the phase that makes it has made it, by the name its phase file gives: npm run godot:dump:check
 # (01), godot:bake:check (02), python3 -I scripts/godot/edition_filter.py --check (06), npm run godot:tools-data
 # -- --check (16), npm run godot:smoke (02 on). Exit 1 on the first failure.
@@ -13,6 +14,7 @@ step "nothing generated is tracked (godot/art, godot/.godot, build)"
 TRACKED=$(git ls-files godot/art godot/.godot build | wc -l)
 [ "$TRACKED" = 0 ] || { git ls-files godot/art godot/.godot build | head; echo "verify: generated files are tracked"; exit 1; }
 
+if [ -f scripts/godot/tsconfig.json ]; then step "typecheck of the port's TS tools (scripts/godot)"; npx tsc -p scripts/godot; fi
 step "prepare"; bash scripts/godot/prepare.sh
 step "unit tests"; bash scripts/godot/test.sh
 for check in godot:dump:check godot:bake:check; do

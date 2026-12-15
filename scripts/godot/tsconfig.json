@@ -1,0 +1,5 @@
+{
+  "//": "Typechecks the port's TS tools (the dumps, gen_config.ts): npx tsc -p scripts/godot (run by npm run godot:verify).",
+  "extends": "../../tsconfig.json",
+  "include": ["./**/*.ts", "../../src"]
+}
