@@ -341,7 +341,8 @@ All wrap Godot in `timeout`. Run from the repository root.
 | `npm run godot:sounds` / `godot:sounds:check` | the synthesized sounds rendered by the ported synth into `godot/art-baked/audio/*.wav` (`godot/tools/bake_sounds.gd`) / fail if stale | 03 |
 | `npm run godot:shot -- --scenario=<id> [--size=400x860] [--landscape]` | one screenshot under Xvfb (OpenGL 3) into `build/shots/` | 02 |
 | `npm run godot:screens -- [<scenario>...]` | the screenshot scenarios into `docs/screens-godot/` | 02+ |
-| `npm run godot:compare -- <name>` | TS and Godot screenshots side by side (`docs/screens-godot/compare/`) | 02+ |
+| `npm run godot:compare -- [--own] <name>` | TS and Godot screenshots side by side (`docs/screens-godot/compare/`); `--own`: against the port's own TS capture (`docs/screens-godot/ts/`) even where `docs/baselines/` has one (`<name>-own.png`) | 02+, 04 |
+| `godot --headless --path godot --fixed-fps 60 --audio-driver Dummy -- --runner=walk --stage=<key> [--steps=N] [--world=curved]` | a stage of DEBUG > STAGES walked on a scripted joystick and timed (build, first frame, ms per step and per frame, frames over 8 ms); under Xvfb as `godot:shot` runs (`godot/src/automation/walk.gd`) | 04 |
 | `npm run godot:smoke -- [<sub-level or group>...]` | plays sub-levels / flow checks headless; fails on script errors and missing textures | 02+ |
 | `npm run godot:trace -- --story=3.2` / `--greenzone` | the same run in both engines, step by step (discrete fields exact, continuous ones within 1e-6); names the first step that differs | 01 (TS side), 05+ |
 | `npm run godot:playtest -- [the playtest flags]` | the autopilot through the campaign, headless; the report in the TS format | 09+ |

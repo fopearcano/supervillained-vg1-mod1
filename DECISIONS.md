@@ -5936,3 +5936,45 @@ delivered file goes missing):
   the manifest, the brief's strips, the edition lists), written by the `data` dump area and read with `JsData.load`
   (doubles as "d:" bits). A JS object's integer-like keys come first, so the map parser rebuilds its markers in
   ascending digit order.
+
+Phase 04 (world), the deviations from the TS and the plan it took (each in `docs/godot-port/STATUS.md`, "Deviations"; none
+changes a rule of the game; the owner sees them only in DEBUG > STAGES):
+- **The curved world through a SubViewport.** PIXI puts the curve filter on the ground layer; Godot cannot filter a
+  node's subtree, so while OPTIONS > WORLD is curved or globe `CurveFilter` moves the ground layer into a `SubViewport` of
+  the filter's area (view width x view height plus the reach; transparent, nearest, pixel-snapped like the logical view)
+  and shows it through `godot/shaders/curve.gdshader` on a `Sprite2D` standing at the layer's index; flat, the layer goes
+  back and the viewport stops updating. The shader does the TS's maths per pixel in the area's own pixels (the screen
+  offset cancels out; the dome's centre is passed in the ground's px; `blend_premul_alpha` for the viewport's texture).
+  The upright things are moved by `drop_at` as in the TS. Checked by fixtures (every drop, reach and position over 600
+  steps curved and globe on three stages) and by eye (`gz-walk-curved`: a few single pixels differ where SwiftShader and
+  llvmpipe break texel ties otherwise).
+- **The painter's sort is the child order.** `World.render` sorts the visible entities with `StableSort` and
+  `Depth.compare_depth` as the TS does and applies the result as the object layer's child order (`move_child`, only where
+  an index changes), not with `z_index`; hidden entities end up after the visible ones. The cull loop has
+  `Entity.screen_rect` and `Depth.rects_overlap` written out (same doubles and decisions, no allocation per entity: the
+  city's render fell from 7.3-8.0 ms to 3.6 ms headless); it holds while no entity overrides `screenRect` (none does).
+- **Kept doubles.** An entity's position is kept as the TS's doubles (`Entity.pos_x`, `pos_y`, set by `sync`; the curved
+  drop adds to `pos_y`); the node's float32 position is never read back.
+- **The map renderer's chunks draw records.** Each 8 x 8 chunk is a node drawing its tile records in `_draw()` in PIXI's
+  display-list order (tiles with their terrain details, then overlays), redrawn only when a record changes; a record keeps
+  its first texture's anchor fraction across frames, as a PIXI sprite. The animated tiles' frame names of a tick are
+  built once and each texture asked of the registry once (`MapRenderer._animate`: the same textures, decisions and
+  first-need order; the city's deep-water tick fell from about 5 ms to under 3 ms). The backdrop (a PIXI `TilingSprite`)
+  is a grid of region draws.
+- **Graphics strokes and container alpha.** `SvGraphics` (PIXI's Graphics as a recording node) builds PIXI's exact
+  vertices for circles, arcs and polygons and fills them with `draw_colored_polygon`, but strokes them with Godot's
+  `draw_polyline` rather than PIXI's mitred joins (a corner pixel may differ); a container's alpha (the touch hints at
+  0.55, RUN dimmed to 0.6) is `modulate.a`, applied after the fill's alpha is cut to a byte (one level apart at most).
+  The touch controls' layouts, rings and instructions equal the TS's (fixtures); the pixels are tier 4.
+- **The exit landmarks on LEVEL_1's palette** are checked through a fixture of the TS's measures (the port bakes no
+  drawing for that palette) plus a check that every baked drawing has the same alpha in both Green Zone palettes.
+- **Throws and freeing.** `World`'s throws (a building that does not fit, `replaceBuilding` across footprints) are
+  `push_error` with the TS's message and a return; `World.destroy()` and `Entity.destroy()` remove the node now and
+  `queue_free()` it. A building column whose drawing is narrower than its footprint logs one error and stops, as the TS's
+  throw does.
+- **DEBUG > STAGES** (README D13): every story stage and the Green Zone, walked by Zampanò in his plain skin with the
+  touch controls and no HUD, rules or foes, built as `StoryStage.setStage` and the Green Zone build them (the stage's
+  chapter, palette, floor design, apron, buildings, curve, the story's top reach); the walk runner
+  (`--runner=walk --stage=<key>`) times it, the smoke group `stages` walks all 34 in both banks, flat, curved and globe.
+  Its TS twin (`scripts/godot/stage_walk.ts`) gives the walk fixtures and the screenshots' TS side, so the stage sheets
+  compare like for like (the phase file's `docs/screens/environments/` are full story scenes with costumes, HUD and cast).

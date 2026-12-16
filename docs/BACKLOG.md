@@ -537,3 +537,25 @@ anything a port session would like to change waits here for the switch-over (pha
   written as an empty word. PIXI 8's `GraphicsPath.getLastPoint` after an arc gives (undefined, undefined): a `lineTo`
   right after an arc starts from nowhere (the joystick works round it with a `moveTo`). `src/ui/touch/`,
   `godot/src/ui/touch/`, `godot/src/port/sv_graphics.gd`; phase 04.
+- Speed of a frame (output-neutral, both games): the city's 2,565 props and building columns get `savePrev()` and an
+  empty `update()` every step (1.2 to 1.7 ms of its step headless): entities that never move could be skipped;
+  `Entity.sync` sets the position and alpha of every visible entity every frame (under a real renderer each a server
+  call): set them only when they change. `src/core/stage/world.ts`, `src/entities/entity.ts`, their ports; phase 04.
+- The apron's cover is lazy and costly where the view first passes a map's edge (the city: 25 ms for 896 tiles on the
+  first frame, 16 to 32 ms at the step where the view first reaches past the bottom edge; about 35 us a tile through
+  `groundAround`, the terrain edges and the decor): out-of-map ground could be memoized (it depends only on the map and
+  the fill) and, after the switch-over, the cover spread over frames. The deep-water tick still queues a chunk redraw per
+  changed tile (about 2,000 calls in the city): one per chunk would halve the tick (the first tick, step 42, is the
+  slowest: 8 to 12 ms headless). `src/core/stage/mapRenderer.ts`, `godot/src/core/stage/map_renderer.gd`; phase 04.
+- `Camera.update` draws two `Math.random()` every step even when the shake is 0, so the cosmetic shake moves the global
+  random stream every step (kept as the TS does; after the switch-over draw only while shaking).
+  `src/core/stage/camera.ts`, `godot/src/core/stage/camera.gd`; phase 04.
+- `World.render`'s cull loop in the port has `Entity.screen_rect` written out for speed: a check (lint or test) that no
+  entity overrides `screen_rect` would guard it, and a debug-build check that each entity's parent is `object_layer`
+  before `move_child`. `godot/src/core/stage/world.gd`; phase 04.
+- DEBUG > STAGES: a WORLD / ART switch from inside the walk (today: back to the DEBUG menu, OPTIONS, then STAGES again);
+  the dream costume per chapter once the costumes are ported (07); the walk runner could print its numbers as JSON for
+  STATUS.md. `godot/src/automation/stage_walk_scene.gd`, `walk.gd`; phase 04.
+- The Godot unit suite takes about 2.3 min of `scripts/godot/test.sh`'s 300 s timeout and `godot:verify` about 5 min 15 s
+  (the stages smoke 85 s): raise the timeout or split the suite as phases add replays; the gate could walk fewer steps
+  curved and globe. `scripts/godot/test.sh`, `verify.sh`; phase 04.

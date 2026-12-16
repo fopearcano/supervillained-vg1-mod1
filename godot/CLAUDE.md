@@ -210,6 +210,37 @@ Layers as in the TS (an import points down): `main.gd` and `core/flow` -> `conte
 - The title's frames are made by `scripts/godot/sync_art.py` (Pillow) into `godot/art/title/frames/`; Pillow and ffmpeg
   are part of the toolchain (`scripts/godot/setup.sh`).
 
+## The world (phase 04)
+
+- Entities: `Entity extends Node2D` keeps the TS's position as doubles, `pos_x`/`pos_y` (set by `sync`; the curved drop
+  adds to `pos_y`): never read the node's float32 `position` back. Node2D's members clash with the TS's names
+  (`setPosition` is `set_grid_position`); `destroy()` removes the node from its parent now and `queue_free()`s it (the
+  test runner never flushes the queue: a test frees what it queued, `test_world._free_world`). A sprite that changes
+  texture keeps its first texture's anchor fraction (`Entity.CharacterAnimator`, `MapRenderer.TileSprite`).
+- `World` and `MapRenderer` are `RefCounted`s holding a `root` (`Node2D`), as the TS classes hold a container; a scene puts
+  `world.root` in its own root. Entities go into `object_layer` only through `add_entity`: `World.render` applies the
+  painter's sort (`StableSort.sort(visible, Depth.compare_depth)`) as that layer's child order with `move_child`, never
+  `z_index`. Its cull loop has `Entity.screen_rect` written out: an entity class that overrides `screen_rect` must
+  change `world.gd` too.
+- The curved world: `CurveFilter` moves the ground layer into a `SubViewport` (the filter area) shown through
+  `shaders/curve.gdshader` on a `Sprite2D` at the layer's index, only while curved. Its canvas transform and texture
+  exist only inside the scene tree: headless tests check the structure (parent, index, size, uniforms); the pixels are
+  checked by screenshots under Xvfb (`gz-walk-curved`). A curve source is a `Callable` (`World.WorldOptions.curve`,
+  empty for flat); a closure capturing the scene that owns the World is a cycle never freed: pass a bound method of a
+  `Node` (`game.world_curve`) or a `weakref`.
+- `SvGraphics` (`port/sv_graphics.gd`) is PIXI 8's Graphics as a recording node: `clear`, `rect`, `circle`, `poly`,
+  `arc`, `move_to`, `line_to`, `fill`, `stroke`, with PIXI's path rules (a stroke after a fill shares its path; the pen
+  goes on into an arc unless moved). A container's alpha is `modulate.a`, a tint `self_modulate`.
+- Names met in this phase: `hash` is `hash_fn` (a global function), `clamp(x, y)` is `clamp_point`, a filter's
+  `set(...)` is `set_dome`, `Bladder.max` is `max_charges`; `input` members are `_sv_input` (Node has `_input`).
+- DEBUG > STAGES (`automation/stage_walk_scene.gd`) builds a stage as `StoryStage.setStage` and the Green Zone as
+  `GameScene` build them; its `_apron_fill` is a private copy of stage.ts's until phase 07 ports `stage.gd` (then use
+  that). Time a stage with `--runner=walk --stage=<key> [--steps=N] [--world=curved]` (`automation/walk.gd`, headless
+  or under Xvfb); `npm run godot:smoke -- stages` walks every stage in both banks, flat, curved and globe (about 85 s).
+  The stage walk's TS twin is `scripts/godot/stage_walk.ts` (fixtures `walk/`, the TS side of the stage screenshots).
+- Time: the unit suite takes about 2.3 min of `test.sh`'s 300 s timeout and `godot:verify` about 5 min 15 s; a phase that
+  adds long replays watches both.
+
 ## Tests
 
 - `godot/tests/unit/test_<ts test name in snake_case>.gd`, one per TS test file (`FILES.md`, tests table), each test a
