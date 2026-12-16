@@ -1,0 +1,5 @@
+{"source":"src/core/stage/camera.ts","cases":{
+"fields":24,
+"alphas":[0,"d:3fd7ae147ae147ae",1],
+"scenarios":[{"seed":4601,"steps":220,"w":200,"h":430,"bounds":{"x":-600,"y":-300,"w":1200,"h":900},"reach":null,"swap":false},{"seed":4602,"steps":220,"w":200,"h":430,"bounds":{"x":-75,"y":-800,"w":150,"h":1600},"reach":[78,62],"swap":false},{"seed":4603,"steps":220,"w":430,"h":200,"bounds":{"x":-500,"y":-150,"w":1000,"h":300},"reach":[78,62],"swap":false},{"seed":4604,"steps":200,"w":216,"h":400,"bounds":null,"reach":null,"swap":false},{"seed":4605,"steps":240,"w":200,"h":430,"bounds":{"x":-400,"y":-400,"w":800,"h":800},"reach":[78,62],"swap":true}]
+}}

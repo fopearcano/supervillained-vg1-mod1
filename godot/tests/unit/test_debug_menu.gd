@@ -8,7 +8,11 @@ extends TestCase
 ##   error;
 ## - SOUNDS: every effect and track by name, the story's added as StoryFlow adds them; a track starts and stops;
 ## - ART: the bank in use switched (the setting saved, the bank loaded), from the row and from OPTIONS' ART, and OPTIONS'
-##   BACK after a change builds the menu again under the glitch (WalkFlow's BACK builds the title again).
+##   BACK after a change builds the menu again under the glitch (WalkFlow's BACK builds the title again);
+## - STAGES (phase 04): the Green Zone and every story stage in StoryMaps.MAP_KEYS' order; a tap or a pick opens the
+##   stage's walk (StageWalkScene) over the list; Back (Android's or Escape) closes it back to the list, the world
+##   destroyed and the controls off; the walk as `--runner=walk --stage=<key>` opens it (DebugMenuScene.stage_walk), an
+##   unknown key an error; a walk opened alone closes to a new DEBUG menu.
 
 const SCRATCH: String = "user://test-storage/debug-menu/"
 const DT: float = 1.0 / 60.0
@@ -70,12 +74,13 @@ static func _menu_on(game: Game) -> DebugMenuScene:
 	return menu
 
 
-func test_the_menu_has_sprites_sounds_and_art() -> void:
+func test_the_menu_has_sprites_sounds_stages_and_art() -> void:
 	var game: Game = _begin()
 	var menu: DebugMenuScene = _menu_on(game)
-	check_eq(_labels(menu.menu), PackedStringArray(["OPTIONS", "CONTROLS", "CONFIRM", "SPRITES", "SOUNDS", "ART: CURRENT",
-		"QUIT"]), "the rows")
-	check_eq(menu.actions.keys(), ["options", "controls", "confirm", "sprites", "sounds", "art", "quit"], "the actions")
+	check_eq(_labels(menu.menu), PackedStringArray(["OPTIONS", "CONTROLS", "CONFIRM", "SPRITES", "SOUNDS", "STAGES",
+		"ART: CURRENT", "QUIT"]), "the rows")
+	check_eq(menu.actions.keys(), ["options", "controls", "confirm", "sprites", "sounds", "stages", "art", "quit"],
+		"the actions")
 	_end(game)
 
 
@@ -289,4 +294,73 @@ func test_options_art_switches_the_bank_and_back_builds_the_menu_again() -> void
 	game.scenes.top.back()
 	check(game.scenes.top == again and again.root.visible, "BACK closes OPTIONS (%s)" % game.scenes.top.kind)
 	check(not game.transition.busy, "no glitch")
+	_end(game)
+
+
+## A stage walk off the stack: World.destroy and the scene manager queue its nodes (queue_free), which the test runner
+## never flushes: freed here.
+static func _free_walk(walk: StageWalkScene) -> void:
+	if is_instance_valid(walk.world.root):
+		walk.world.root.free()
+	if is_instance_valid(walk.root):
+		walk.root.free()
+
+
+func test_stages_lists_every_stage_and_opens_its_walk() -> void:
+	var game: Game = _begin()
+	if not Textures.textures.has("zampano_idle_S_0"):
+		Build.build_global_textures(EnvironmentArt.environment_art_bank())
+	var menu: DebugMenuScene = _menu_on(game)
+	menu.actions["stages"].call()
+	var list: DebugListScene = game.scenes.top as DebugListScene
+	check(list != null, "STAGES opens the list (%s)" % game.scenes.top.kind)
+	if list == null:
+		_end(game)
+		return
+	check(not menu.root.visible, "the menu's rows hidden under it")
+	var want: PackedStringArray = PackedStringArray(["greenzone"])
+	want.append_array(StoryMaps.MAP_KEYS)
+	check_eq(list.names, want, "the Green Zone, then every story stage in MAP_KEYS' order")
+	check_eq(DebugMenuScene.stage_label("greenzone"), "GREEN ZONE", "the Green Zone's row")
+	check_eq(DebugMenuScene.stage_label("stMarks"), "STMARKS", "a stage's row: its key")
+	list.resize(game.width, game.height)
+	game.loop.step_now(30)
+	var labels: PackedStringArray = _labels(list.menu)
+	check(labels.size() > 2 and labels[0] == "GREEN ZONE" and labels[1] == "JERUSALEM", "the first rows (%s)" % ", ".join(labels))
+	# A tap on GREEN ZONE: its walk over the list.
+	_tap_row(game.input, list.menu, 0)
+	game.loop.step_now(1)
+	var walk: StageWalkScene = game.scenes.top as StageWalkScene
+	check(walk != null and walk.key == "greenzone", "a tap on GREEN ZONE opens its walk (%s)" % game.scenes.top.kind)
+	if walk != null:
+		check(game.input.joystick_enabled and walk.controls.visible, "the walk's controls on")
+		check(not list.root.visible, "the list hidden under the walk")
+		# Android Back (the scene on top decides): the list again, the walk's world destroyed and its controls off.
+		game.scenes.top.back()
+		check(game.scenes.top == list and list.root.visible, "Back closes the walk, the list shown again (%s)"
+			% game.scenes.top.kind)
+		check(not walk.world.player.alive and not game.input.joystick_enabled, "its world destroyed, the controls off")
+		_free_walk(walk)
+	# A pick by name (a later page), then Escape.
+	check(list.pick("city"), "CITY picked")
+	walk = game.scenes.top as StageWalkScene
+	check(walk != null and walk.key == "city" and walk.world.buildings.size() > 0, "the city's walk, with its buildings")
+	game.loop.step_now(5)
+	game.input.trigger("back")
+	game.loop.step_now(1)
+	check(game.scenes.top == list and list.root.visible, "Escape closes the walk (%s)" % game.scenes.top.kind)
+	if walk != null:
+		_free_walk(walk)
+	check(not list.pick("nowhere"), "no such stage")
+	list.back()
+	check(game.scenes.top == menu and menu.root.visible, "BACK closes the list (%s)" % game.scenes.top.kind)
+	# The walk as `--runner=walk --stage=<key>` opens it: not stacked; an unknown key an error.
+	var alone: StageWalkScene = DebugMenuScene.stage_walk(game, "lido")
+	check(alone != null and alone.key == "lido" and alone.kind == "StageWalkScene" and alone.on_back.is_null(), "lido's walk")
+	game.scenes.replace_all(alone)
+	alone.back()
+	check(game.scenes.top is DebugMenuScene, "a walk opened alone closes to a new DEBUG menu (%s)" % game.scenes.top.kind)
+	_free_walk(alone)
+	expect_errors(1, func() -> void:
+		check(DebugMenuScene.stage_walk(game, "nowhere") == null, "no walk for an unknown stage"))
 	_end(game)

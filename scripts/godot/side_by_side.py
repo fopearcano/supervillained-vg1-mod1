@@ -16,6 +16,11 @@ non-zero count means the TS image was not a plain integer upscale, and the compa
 larger than factor x the Godot size (black bars around a canvas) is cropped to the centred box first, as the TS centres
 its canvas.
 
+`--own`: the TS capture is the port's own (docs/screens-godot/ts/<name>.png) even where the locks have a baseline (the
+stage walk's gz-walk-curved, whose baseline is the Green Zone with its HUD and rules), into compare/<name>-own.png.
+A sideways name the screenshot script does not shoot (docs/screens/landscape/p-<base>.png missing) takes the port's own
+TS capture too.
+
 Exit 0 when every pair was compared, 1 when a capture is missing or the two cannot be brought to one size. Run as
 python3 -I (no module is read from the working folder).
 """
@@ -43,12 +48,16 @@ def share(part, total):
     return '%d.%02d%%' % divmod(part * 10000 // total, 100)
 
 
-def ts_path(name):
+def ts_path(name, prefer_own=False):
+    own = os.path.join(GODOT_DIR, 'ts', '%s.png' % name)
+    if prefer_own:
+        return own
     if name.endswith(LANDSCAPE):
         base = name[: -len(LANDSCAPE)]
-        return os.path.join(ROOT, 'docs', 'screens', 'landscape', 'p-%s.png' % base)
+        sideways = os.path.join(ROOT, 'docs', 'screens', 'landscape', 'p-%s.png' % base)
+        # A sideways screen scripts/screenshot.mjs does not shoot (the stage walks): the port's own TS capture.
+        return own if not os.path.isfile(sideways) and os.path.isfile(own) else sideways
     baseline = os.path.join(ROOT, 'docs', 'baselines', '%s.png' % name)
-    own = os.path.join(GODOT_DIR, 'ts', '%s.png' % name)
     # A screen the pixel locks do not capture: the port's own TS capture (scripts/godot/ts_shots.mjs).
     return own if not os.path.isfile(baseline) and os.path.isfile(own) else baseline
 
@@ -128,9 +137,10 @@ def sheet(name, panels, sideways):
     return out, zoom
 
 
-def compare(name):
-    """Compares one name; returns True when it could, False (with the reason printed) otherwise."""
-    ts_file = ts_path(name)
+def compare(name, prefer_own=False):
+    """Compares one name; returns True when it could, False (with the reason printed) otherwise. `prefer_own`: with the
+    port's own TS capture even where the locks have a baseline (written as compare/<name>-own.png)."""
+    ts_file = ts_path(name, prefer_own)
     godot_file = os.path.join(GODOT_DIR, '%s.png' % name)
     missing = [p for p in (ts_file, godot_file) if not os.path.isfile(p)]
     if missing:
@@ -155,7 +165,7 @@ def compare(name):
     ]
     img, zoom = sheet(name, panels, sideways)
     os.makedirs(OUT_DIR, exist_ok=True)
-    out_file = os.path.join(OUT_DIR, '%s.png' % name)
+    out_file = os.path.join(OUT_DIR, '%s%s.png' % (name, '-own' if prefer_own else ''))
     img.save(out_file)
     notes = []
     if cropped:
@@ -170,12 +180,14 @@ def compare(name):
 
 def main(argv):
     names = [a for a in argv if not a.startswith('-')]
-    if not names or len(names) != len(argv):
-        print('usage: npm run godot:compare -- <name>...  (e.g. options controls options-landscape)')
+    flags = [a for a in argv if a.startswith('-')]
+    if not names or any(f != '--own' for f in flags):
+        print('usage: npm run godot:compare -- [--own] <name>...  (e.g. options controls options-landscape; --own: with the'
+              ' port\'s TS capture, docs/screens-godot/ts/<name>.png, even where docs/baselines/ has one)')
         return 1
     ok = True
     for name in names:
-        ok = compare(name) and ok
+        ok = compare(name, '--own' in flags) and ok
     return 0 if ok else 1
 
 

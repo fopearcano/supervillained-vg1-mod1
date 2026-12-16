@@ -18,7 +18,7 @@ extends RefCounted
 ## The query these options were read from ("?runner=screens&scenario=options", or "" for none).
 var search: String = ""
 
-## `--runner=screens|smoke` (later: playtest, trace, captures): the game-level runner to start (Runner.start); ""
+## `--runner=screens|smoke|walk` (later: playtest, trace, captures): the game-level runner to start (Runner.start); ""
 ## for a plain run of the game.
 var runner: String = ""
 ## The screenshot runner's scenario (ScreensRunner.SCENARIOS).
@@ -52,6 +52,10 @@ var level: String = ""
 var edition: String = ""
 ## The smoke runner's group (`--group=menus-basic`); "" runs every group.
 var group: String = ""
+## The walk runner's stage (`--stage=venice`, `--stage=greenzone`: StageWalkScene) and its number of steps
+## (`--steps=600`; "" for the runner's default).
+var stage: String = ""
+var steps: String = ""
 ## A phone held sideways (scripts/screenshot.mjs's SV_LANDSCAPE): shot.sh gives the window wider than tall (860x400
 ## unless --size says), and a runner's display counts as a touch screen (Runner.before_boot), so OPTIONS > LANDSCAPE
 ## lays the view out sideways; the runners read the view itself (`game.landscape`), not this flag.
@@ -93,6 +97,8 @@ static func from_search(p_search: String) -> Args:
 	a.level = a.text("level")
 	a.edition = a.text("edition")
 	a.group = a.text("group")
+	a.stage = a.text("stage")
+	a.steps = a.text("steps")
 	a.landscape = a.flag("landscape")
 	a.list = a.flag("list")
 	var size_text: String = a.text("size")

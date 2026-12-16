@@ -27,7 +27,54 @@ const SCENARIOS: Dictionary[String, String] = {
 	"sprites-cast": "recipe_sprites",
 	"sprites-doge": "recipe_sprites",
 	"sprites-bagnaskiz": "recipe_sprites",
+	"stage-greenzone": "recipe_stage",
+	"stage-venice": "recipe_stage",
+	"stage-city": "recipe_stage",
+	"stage-stmarks": "recipe_stage",
+	"stage-lido": "recipe_stage",
+	"stage-greenzone-current": "recipe_stage",
+	"stage-venice-current": "recipe_stage",
+	"stage-city-current": "recipe_stage",
+	"stage-stmarks-current": "recipe_stage",
+	"stage-lido-current": "recipe_stage",
+	"gz-walk-curved": "recipe_stage",
+	"stage-greenzone-landscape": "recipe_stage",
+	"stage-venice-landscape": "recipe_stage",
+	"stage-city-landscape": "recipe_stage",
+	"stage-stmarks-landscape": "recipe_stage",
+	"stage-lido-landscape": "recipe_stage",
+	"stage-greenzone-current-landscape": "recipe_stage",
+	"stage-venice-current-landscape": "recipe_stage",
+	"stage-city-current-landscape": "recipe_stage",
+	"stage-stmarks-current-landscape": "recipe_stage",
+	"stage-lido-current-landscape": "recipe_stage",
+	"gz-walk-curved-landscape": "recipe_stage",
 }
+
+## The stage walks' scenarios (phase 04, step G; automation/stage_walk_scene.gd): the shot's name (the scenario without
+## `-landscape`) -> [stage, art bank, WORLD look]. The TS's references are its twin's (scripts/godot/stage_walk.ts,
+## scripts/godot/ts_shots.mjs) at `?art=<bank>&world=<look>`; gz-walk-curved also has the lock's baseline (the Green
+## Zone walk with its HUD and rules, docs/baselines/gz-walk-curved.png).
+const STAGE_SHOTS: Dictionary[String, Array] = {
+	"stage-greenzone": ["greenzone", "new", "flat"],
+	"stage-venice": ["venice", "new", "flat"],
+	"stage-city": ["city", "new", "flat"],
+	"stage-stmarks": ["stMarks", "new", "flat"],
+	"stage-lido": ["lido", "new", "flat"],
+	"stage-greenzone-current": ["greenzone", "current", "flat"],
+	"stage-venice-current": ["venice", "current", "flat"],
+	"stage-city-current": ["city", "current", "flat"],
+	"stage-stmarks-current": ["stMarks", "current", "flat"],
+	"stage-lido-current": ["lido", "current", "flat"],
+	"gz-walk-curved": ["greenzone", "new", "curved"],
+}
+
+## A stage walk's recipe, scripts/lockCaptures.mjs's capture `gz-world-curved` step for step: STAGE_SETTLE steps, the
+## stick held at STAGE_HOLD for STAGE_HOLD_STEPS steps (Input.override, the lock's `hold`), STAGE_AFTER steps, the shot.
+const STAGE_SETTLE: int = 18
+const STAGE_HOLD: Array[float] = [0.0, -0.7]
+const STAGE_HOLD_STEPS: int = 90
+const STAGE_AFTER: int = 24
 
 ## The sprite viewer's scenarios: the character each shows (`sprites-cast`: a 120 px man, the first of the human cast,
 ## NativeCast.HUMAN_CAST_KEYS, as sprite_key gives it).
@@ -163,4 +210,32 @@ func recipe_sprites() -> bool:
 	step(SPRITES_STEPS)
 	if top_kind() != "SpriteViewerScene":
 		return fail("the sprite viewer did not open (%s)" % top_kind())
+	return await shot(_wanted)
+
+
+## A stage walk (no TS twin in the game: automation/stage_walk_scene.gd; its twin for the TS's reference is
+## scripts/godot/stage_walk.ts): the shot's bank loaded (as ART loads it: EnvironmentArt.preload_environment_art; the
+## TS's `?art=`) and its WORLD look set for the run (the TS's `?world=`), the walk opened as `--runner=walk` opens it
+## (DebugMenuScene.stage_walk, the stack replaced), then the lock's `gz-world-curved` recipe (STAGE_SETTLE steps, the
+## stick held up STAGE_HOLD_STEPS steps, STAGE_AFTER steps) and the shot. gz-walk-curved is the Green Zone curved: the
+## stage walk until phase 05 ports the Green Zone's scene (no HUD, no rules, no treats or cats).
+func recipe_stage() -> bool:
+	var spec: Array = STAGE_SHOTS.get(_wanted, [])
+	if spec.is_empty():
+		return fail("screens: no stage for \"%s\"" % _wanted)
+	var bank: String = spec[1]
+	if EnvironmentArt.environment_art_bank() != bank:
+		EnvironmentArt.preload_environment_art(bank)
+	game.world_look = spec[2]
+	var walk: StageWalkScene = DebugMenuScene.stage_walk(game, spec[0])
+	if walk == null:
+		return fail("screens: no stage walk for \"%s\"" % spec[0])
+	game.scenes.replace_all(walk)
+	step(STAGE_SETTLE)
+	game.input.override = SvInput.Override.new(STAGE_HOLD[0], STAGE_HOLD[1])
+	step(STAGE_HOLD_STEPS)
+	game.input.override = null
+	step(STAGE_AFTER)
+	if top_kind() != "StageWalkScene":
+		return fail("the stage walk did not open (%s)" % top_kind())
 	return await shot(_wanted)

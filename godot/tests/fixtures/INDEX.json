@@ -678,6 +678,12 @@
    "source": "src/core/assets/placeholders/buildingArt.ts",
    "commit": "957cac47bbb382e655773953bca67b8297744c34"
   },
+  "camera/traces": {
+   "area": "camera",
+   "name": "traces",
+   "source": "src/core/stage/camera.ts",
+   "commit": "622105bfe40e8a458f80716fcf5ef494adffef7c"
+  },
   "color/alpha_of": {
    "area": "color",
    "name": "alpha_of",
@@ -1374,6 +1380,66 @@
    "source": "Array.prototype.sort (V8, the harness Chromium)",
    "commit": "888db287100e9852c0ab5537e3f7156195bf53e4"
   },
+  "stage/animated": {
+   "area": "stage",
+   "name": "animated",
+   "source": "src/core/stage/mapRenderer.ts",
+   "commit": "622105bfe40e8a458f80716fcf5ef494adffef7c"
+  },
+  "stage/pollution": {
+   "area": "stage",
+   "name": "pollution",
+   "source": "src/core/stage/mapRenderer.ts",
+   "commit": "622105bfe40e8a458f80716fcf5ef494adffef7c"
+  },
+  "stage/renderer": {
+   "area": "stage",
+   "name": "renderer",
+   "source": "src/core/stage/mapRenderer.ts",
+   "commit": "622105bfe40e8a458f80716fcf5ef494adffef7c"
+  },
+  "stage/walk_city": {
+   "area": "stage",
+   "name": "walk_city",
+   "source": "src/core/stage/world.ts, src/core/stage/worldCurve.ts, src/core/stage/camera.ts",
+   "commit": "622105bfe40e8a458f80716fcf5ef494adffef7c"
+  },
+  "stage/walk_greenzone": {
+   "area": "stage",
+   "name": "walk_greenzone",
+   "source": "src/core/stage/world.ts, src/core/stage/worldCurve.ts, src/core/stage/camera.ts",
+   "commit": "622105bfe40e8a458f80716fcf5ef494adffef7c"
+  },
+  "stage/walk_venice": {
+   "area": "stage",
+   "name": "walk_venice",
+   "source": "src/core/stage/world.ts, src/core/stage/worldCurve.ts, src/core/stage/camera.ts",
+   "commit": "622105bfe40e8a458f80716fcf5ef494adffef7c"
+  },
+  "stage/world_city": {
+   "area": "stage",
+   "name": "world_city",
+   "source": "src/core/stage/world.ts, src/core/stage/worldCurve.ts, src/core/stage/camera.ts",
+   "commit": "622105bfe40e8a458f80716fcf5ef494adffef7c"
+  },
+  "stage/world_extras": {
+   "area": "stage",
+   "name": "world_extras",
+   "source": "src/core/stage/world.ts, src/core/stage/worldCurve.ts, src/core/stage/camera.ts",
+   "commit": "622105bfe40e8a458f80716fcf5ef494adffef7c"
+  },
+  "stage/world_greenzone": {
+   "area": "stage",
+   "name": "world_greenzone",
+   "source": "src/core/stage/world.ts, src/core/stage/worldCurve.ts, src/core/stage/camera.ts",
+   "commit": "622105bfe40e8a458f80716fcf5ef494adffef7c"
+  },
+  "stage/world_venice": {
+   "area": "stage",
+   "name": "world_venice",
+   "source": "src/core/stage/world.ts, src/core/stage/worldCurve.ts, src/core/stage/camera.ts",
+   "commit": "622105bfe40e8a458f80716fcf5ef494adffef7c"
+  },
   "sv_random/stream_seed_0": {
    "area": "sv_random",
    "name": "stream_seed_0",
@@ -1499,6 +1565,42 @@
    "name": "grid",
    "source": "src/core/app/display.ts",
    "commit": "b29d6262ba57f6b5ec5075dd86d7c22ceb2c75b7"
+  },
+  "walk/walk_city": {
+   "area": "walk",
+   "name": "walk_city",
+   "source": "scripts/godot/stage_walk.ts (src/core/stage/world.ts, src/entities/zampano.ts, src/core/input/input.ts)",
+   "commit": "622105bfe40e8a458f80716fcf5ef494adffef7c"
+  },
+  "walk/walk_city_trace": {
+   "area": "walk",
+   "name": "walk_city_trace",
+   "source": "scripts/godot/stage_walk.ts (src/core/stage/world.ts, src/entities/zampano.ts, src/core/input/input.ts)",
+   "commit": "622105bfe40e8a458f80716fcf5ef494adffef7c"
+  },
+  "walk/walk_greenzone": {
+   "area": "walk",
+   "name": "walk_greenzone",
+   "source": "scripts/godot/stage_walk.ts (src/core/stage/world.ts, src/entities/zampano.ts, src/core/input/input.ts)",
+   "commit": "622105bfe40e8a458f80716fcf5ef494adffef7c"
+  },
+  "walk/walk_greenzone_trace": {
+   "area": "walk",
+   "name": "walk_greenzone_trace",
+   "source": "scripts/godot/stage_walk.ts (src/core/stage/world.ts, src/entities/zampano.ts, src/core/input/input.ts)",
+   "commit": "622105bfe40e8a458f80716fcf5ef494adffef7c"
+  },
+  "walk/walk_venice": {
+   "area": "walk",
+   "name": "walk_venice",
+   "source": "scripts/godot/stage_walk.ts (src/core/stage/world.ts, src/entities/zampano.ts, src/core/input/input.ts)",
+   "commit": "622105bfe40e8a458f80716fcf5ef494adffef7c"
+  },
+  "walk/walk_venice_trace": {
+   "area": "walk",
+   "name": "walk_venice_trace",
+   "source": "scripts/godot/stage_walk.ts (src/core/stage/world.ts, src/entities/zampano.ts, src/core/input/input.ts)",
+   "commit": "622105bfe40e8a458f80716fcf5ef494adffef7c"
   },
   "world/parse_cases": {
    "area": "world",

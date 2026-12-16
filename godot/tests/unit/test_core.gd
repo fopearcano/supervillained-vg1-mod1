@@ -1,13 +1,15 @@
 extends TestCase
 ## Port of tests/core.test.ts: describe('fixed timestep') (Loop.FixedStep and Loop.GameLoop, godot/src/core/app/loop.gd),
-## describe('viewport') (Display.compute_viewport, godot/src/core/app/display.gd) and describe('rng') (Rng and hash2,
-## godot/src/core/util/rng.gd), each it() as a test_* method.
+## describe('viewport') (Display.compute_viewport, godot/src/core/app/display.gd), describe('camera') (Camera,
+## godot/src/core/stage/camera.gd) and describe('rng') (Rng and hash2, godot/src/core/util/rng.gd), each it() as a
+## test_* method.
 ## Fixtures: the viewport grid (scripts/godot/dump/viewport.dump.ts: every field of computeViewport over window sizes,
 ## pixel ratios and LANDSCAPE, exact: check_bits); the rng fixtures (scripts/godot/dump/rng.dump.ts, computed in the
 ## harness's Chromium, all exact): 10,000 draws for each of nine seeds (zero, negative and fractional among them), 100
 ## for more seeds through ToUint32, mixed traces of next, range, int, pick and chance, and hash2 over i, j in -64..64 for
-## four seeds and odd inputs.
-## Coming with its phase: describe('camera') in phase 04 (camera.gd).
+## four seeds and odd inputs; the camera traces (scripts/godot/dump/camera.dump.ts: scripted runs over views upright and
+## sideways, bounds or none, top reaches, shakes and snaps, Math.random the harness's stream seeded per run, SvRandom
+## seeded alike here; compared as a trace: continuous fields within 1e-6, the rounded origins and the clamps exactly).
 
 const NEXT_SEEDS: PackedStringArray = ["0", "1", "7", "42", "20240501", "2654435769", "4294967295", "-12345", "3.7"]
 const OPS_SEEDS: PackedStringArray = ["1", "42", "-12345"]
@@ -234,6 +236,213 @@ func test_is_landscape_and_the_safe_area() -> void:
 	Display.touch_override = 0
 	check(not Display.touch_screen(), "the override says no touch")
 	Display.touch_override = saved
+
+# --- describe('camera') --------------------------------------------------------------------------------------------
+
+func test_clamps_to_bounds_and_centers_small_maps() -> void:
+	check_eq(Camera.clamp_axis(0, 0, 1000, 200), 100.0)
+	check_eq(Camera.clamp_axis(990, 0, 1000, 200), 900.0)
+	check_eq(Camera.clamp_axis(500, 0, 100, 200), 50.0)
+	# A reach past the low end: the view may start `reach` before min, never past max; a span that
+	# fits with it is centred with it.
+	check_eq(Camera.clamp_axis(0, 0, 1000, 200, 50), 50.0)
+	check_eq(Camera.clamp_axis(990, 0, 1000, 200, 50), 900.0)
+	check_eq(Camera.clamp_axis(500, 0, 100, 200, 50), 25.0)
+	check_eq(Camera.clamp_axis(500, 0, 180, 200, 50), 80.0)
+
+## The view's edges at the camera's stops: up-left and down-right ([left, top, right, bottom]).
+func _stops(bounds: Depth.Rect, w: float, h: float, reach: Camera.TopReach = Camera.NO_TOP_REACH) -> Array[float]:
+	var c: Camera = Camera.new()
+	c.bounds = bounds
+	c.top_reach = reach
+	c.set_view(w, h)
+	c.snap_to(-1e6, -1e6)
+	var top: Depth.Rect = c.view_rect()
+	c.snap_to(1e6, 1e6)
+	var bottom: Depth.Rect = c.view_rect()
+	return [top.x, top.y, bottom.x + bottom.w, bottom.y + bottom.h]
+
+func test_goes_past_the_top_of_its_bounds_by_its_reach_upright_and_sideways_and_nowhere_else() -> void:
+	# (a story stage's: the HUD's band and a margin)
+	var bounds: Depth.Rect = Depth.Rect.new(0, 0, 2000, 2000)
+	var m: float = Config.CAMERA.BOUNDS_MARGIN
+	var story: Camera.TopReach = Camera.TopReach.new(Config.CAMERA.STORY_TOP_REACH, Config.CAMERA.LANDSCAPE_STORY_TOP_REACH)
+	check_eq(_stops(bounds, 200, 430), [-m, -m, 2000 + m, 2000 + m] as Array[float])
+	check_eq(_stops(bounds, 200, 430, story), [-m, -m - Config.CAMERA.STORY_TOP_REACH, 2000 + m, 2000 + m] as Array[float])
+	check_eq(_stops(bounds, 430, 200, story), [-m, -m - Config.CAMERA.LANDSCAPE_STORY_TOP_REACH, 2000 + m, 2000 + m] as Array[float])
+	# The reach is the band the story HUD covers along the top of the view (where the goal pointer
+	# counts a target as under it) and a margin: what the camera stopped at before shows below it.
+	check_eq(Config.CAMERA.STORY_TOP_REACH, Config.STORY.GOAL_POINTER.VISIBLE_TOP + m)
+	check_eq(Config.CAMERA.LANDSCAPE_STORY_TOP_REACH, Config.STORY.GOAL_POINTER.LANDSCAPE_VISIBLE_TOP + m)
+
+func test_follows_its_target_with_lag() -> void:
+	SvRandom.seed(1)
+	var c: Camera = Camera.new()
+	c.set_view(200, 400)
+	c.snap_to(0, 0)
+	for k: int in 10:
+		c.update(1.0 / 60.0, 100, 0, 0, 0)
+	check(c.x > 10.0, "x %s > 10" % c.x)
+	check(c.x < 100.0, "x %s < 100" % c.x)
+	for k: int in 600:
+		c.update(1.0 / 60.0, 100, 0, 0, 0)
+	# Within the handheld sway amplitude.
+	check(absf(c.x - 100.0) <= Config.CAMERA.SWAY_AMPLITUDE + 0.01, "x %s settles within the sway" % c.x)
+
+## Where the camera settles relative to a still target, moving one way (sway averaged out).
+func _lead(vx: float, vy: float) -> SvProjection.Vec2:
+	var c: Camera = Camera.new()
+	c.set_view(200, 430)
+	c.snap_to(0, 0)
+	var sx: float = 0.0
+	var sy: float = 0.0
+	for k: int in 1200:
+		c.update(1.0 / 60.0, 0, 0, vx, vy)
+		if k >= 600:
+			sx += c.x
+			sy += c.y - Config.CAMERA.BIAS_Y
+	return SvProjection.Vec2.new(sx / 600.0, sy / 600.0)
+
+## toBeCloseTo(expected, 0): |got - expected| < 0.5.
+func _close0(got: float, expected: float, msg: String) -> void:
+	check(absf(got - expected) < 0.5, "%s: %s is close to %s" % [msg, got, expected])
+
+func test_looks_further_ahead_sideways_than_up_and_down() -> void:
+	# (the portrait view is narrow)
+	SvRandom.seed(1)
+	check(Config.CAMERA.LOOK_AHEAD_X > Config.CAMERA.LOOK_AHEAD_Y, "LOOK_AHEAD_X > LOOK_AHEAD_Y")
+	_close0(_lead(1, 0).x, Config.CAMERA.LOOK_AHEAD_X, "right")
+	_close0(_lead(-1, 0).x, -Config.CAMERA.LOOK_AHEAD_X, "left")
+	_close0(_lead(0, -1).y, -Config.CAMERA.LOOK_AHEAD_Y, "up")
+	check(absf(_lead(0, -1).x) < 0.5, "up keeps x")
+
+## How many times a sequence of whole-pixel positions changes direction.
+func _reversals(xs: Array[float]) -> int:
+	var n: int = 0
+	var last: float = 0.0
+	for k: int in range(1, xs.size()):
+		var d: float = JsMath.sign(xs[k] - xs[k - 1])
+		if d == 0.0:
+			continue
+		if last != 0.0 and d != last:
+			n += 1
+		last = d
+	return n
+
+## A target walking 0.37 px a step (no bounds, no shake): his on-screen x is his rounded
+## sprite position minus the rounded view origin.
+func _on_screen(anchored: bool) -> Array[float]:
+	var c: Camera = Camera.new()
+	c.set_view(216, 400)
+	c.snap_to(0, 0)
+	var xs: Array[float] = []
+	var t: float = 0.0
+	for k: int in 200:
+		t += 0.37
+		c.update(1.0 / 60.0, t, 0, 0.37, 0)
+		xs.append(JsMath.round(t) - c.view_origin(1, SvProjection.Vec2.new(t, 0.0) if anchored else null).x)
+	return xs
+
+func test_rounds_the_view_relative_to_the_followed_character_so_he_stays_still_on_screen() -> void:
+	SvRandom.seed(1)
+	check(_reversals(_on_screen(true)) <= 2, "anchored: %d reversals" % _reversals(_on_screen(true)))
+	check(_reversals(_on_screen(false)) > 10, "unanchored: %d reversals" % _reversals(_on_screen(false)))
+
+func test_rounds_an_axis_held_back_by_the_bounds_on_its_own() -> void:
+	SvRandom.seed(1)
+	var c: Camera = Camera.new()
+	c.set_view(216, 400)
+	# A map narrower than the view: x stays centred, y follows freely.
+	c.bounds = Depth.Rect.new(0, -5000, 100, 10000)
+	c.snap_to(300, 0)
+	c.update(1.0 / 60.0, 300.4, 0.4, 1, 0)
+	check_eq(c.clamped_x, true)
+	check_eq(c.clamped_y, false)
+	var anchor: SvProjection.Vec2 = SvProjection.Vec2.new(300.4, 0.4)
+	var o: SvProjection.Vec2 = c.view_origin(1, anchor)
+	check_bits(o.x, JsMath.round(c.x - 108))
+	check_bits(o.y, JsMath.round(anchor.y) + JsMath.round(c.y - 200 - anchor.y))
+	# Without an anchor, both axes are rounded on their own, as before.
+	var p: SvProjection.Vec2 = c.view_origin(1)
+	check_eq([p.x, p.y], [JsMath.round(c.x - 108), JsMath.round(c.y - 200)])
+
+## The camera traces (camera.dump.ts, `traces`): each scenario replayed with the same Rng-drawn script and SvRandom
+## seeded as the dump seeded Math.random; per step the fields compared as a trace (README, section 6): the clamps and
+## the rounded origins exactly, every other field within 1e-6.
+func test_camera_traces_match_the_ts() -> void:
+	var layout: Variant = Fixtures.load("camera/traces")
+	var values: PackedFloat64Array = Fixtures.doubles("camera/traces.bin")
+	if layout == null or values.is_empty():
+		check(false, "fixture camera/traces")
+		return
+	var fields: int = int(layout["fields"])
+	var alphas: Array = layout["alphas"]
+	var dts: Array[float] = [1.0 / 60.0, 1.0 / 60.0, 1.0 / 60.0, 1.0 / 30.0, 0.25, -1.0]
+	var at: int = 0
+	var worst: float = 0.0
+	var first: String = ""
+	var steps: int = 0
+	for s: Dictionary in layout["scenarios"]:
+		var seed_value: float = s["seed"]
+		var rng: Rng = Rng.new(seed_value)
+		SvRandom.seed(seed_value)
+		var c: Camera = Camera.new()
+		c.set_view(s["w"], s["h"])
+		if s["bounds"] != null:
+			var b: Dictionary = s["bounds"]
+			c.bounds = Depth.Rect.new(b["x"], b["y"], b["w"], b["h"])
+		c.top_reach = Camera.TopReach.new(s["reach"][0], s["reach"][1]) if s["reach"] != null else Camera.NO_TOP_REACH
+		c.snap_to(0, 0)
+		var tx: float = 0.0
+		var ty: float = 0.0
+		var vx: float = 0.0
+		var vy: float = 0.0
+		for k: int in int(s["steps"]):
+			var r: float = rng.next()
+			if r < 0.04:
+				c.snap_to(tx, ty)
+			else:
+				if r < 0.12:
+					c.shake(rng.next() * 6)
+					if s["swap"] and r >= 0.1:
+						c.set_view(c.view_h, c.view_w)
+				var dt: float = dts[floori(rng.next() * dts.size())]
+				if dt < 0.0:
+					dt = rng.next() * 0.1
+				if rng.next() < 0.06:
+					vx = (rng.next() * 2 - 1) * 4
+					vy = (rng.next() * 2 - 1) * 4
+					if rng.next() < 0.1:
+						vy = 0.0
+						vx = 0.0
+				tx += vx * dt * 60
+				ty += vy * dt * 60
+				c.update(dt, tx, ty, vx, vy)
+			var anchor: SvProjection.Vec2 = SvProjection.Vec2.new(tx + rng.next() - 0.5, ty + rng.next() - 0.5)
+			var got: Array[float] = [c.x, c.y, c.prev_x, c.prev_y, 1.0 if c.clamped_x else 0.0, 1.0 if c.clamped_y else 0.0,
+				c.shake_x, c.shake_y]
+			for a: float in alphas:
+				var o: SvProjection.Vec2 = c.view_origin(a)
+				var oa: SvProjection.Vec2 = c.view_origin(a, anchor)
+				got.append_array([o.x, o.y, oa.x, oa.y])
+			var v: Depth.Rect = c.view_rect(24)
+			got.append_array([v.x, v.y, v.w, v.h])
+			check_eq(got.size(), fields, "fields")
+			for f: int in fields:
+				var want: float = values[at + f]
+				# The clamps (4, 5) and the rounded origins (8 .. 8 + 4 * alphas) are discrete.
+				var discrete: bool = f == 4 or f == 5 or (f >= 8 and f < 8 + 4 * alphas.size())
+				var diff: float = absf(got[f] - want)
+				if not discrete:
+					worst = maxf(worst, diff)
+				if (discrete and got[f] != want) or (not discrete and not (diff <= 1e-6)):
+					if first == "":
+						first = "seed %d step %d field %d: got %s, expected %s" % [int(seed_value), k, f, got[f], want]
+			at += fields
+			steps += 1
+	check_eq(at, values.size(), "every value read")
+	check(first == "", "the camera traces differ: %s (largest continuous difference %s)" % [first, worst])
+	check(steps > 1000, "steps %d" % steps)
 
 # --- describe('rng') -------------------------------------------------------------------------------------------------
 

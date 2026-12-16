@@ -1,0 +1,4 @@
+{"source":"src/core/stage/world.ts, src/core/stage/worldCurve.ts, src/core/stage/camera.ts","cases":{
+"fields":["gx","gy","cameraX","cameraY"],
+"steps":600
+}}

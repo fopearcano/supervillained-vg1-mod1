@@ -1,0 +1,4 @@
+{"source":"scripts/godot/stage_walk.ts (src/core/stage/world.ts, src/entities/zampano.ts, src/core/input/input.ts)","cases":{
+"fields":["gx","gy","cameraX","cameraY","energy","moveX","moveY"],
+"steps":600
+}}

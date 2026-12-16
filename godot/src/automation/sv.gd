@@ -59,6 +59,14 @@ func art() -> Dictionary:
 
 
 ## `__sv.world()`: `{ look, curved }`: the WORLD look of this visit and whether the stage on screen (the topmost scene
-## with a `world`) was drawn curved at the last frame. No scene has a stage before phase 04: never curved yet.
+## with a `world`: from phase 04 the stage walk of DEBUG > STAGES) was drawn curved at the last frame.
 func world() -> Dictionary:
-	return {"look": _game.world_look if _game != null else "", "curved": false}
+	var curved: bool = false
+	if _game != null:
+		var stack: Array[SvScene] = _game.scenes.all
+		for i: int in range(stack.size() - 1, -1, -1):
+			var w: Variant = stack[i].get("world")
+			if w is World:
+				curved = (w as World).curve.on
+				break
+	return {"look": _game.world_look if _game != null else "", "curved": curved}

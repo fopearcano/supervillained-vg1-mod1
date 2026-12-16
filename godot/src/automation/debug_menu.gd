@@ -9,9 +9,9 @@
 ## src/core/flow/flow.ts `moreOptions`, the rows of src/ui/screens/story/storyOptions.ts), opened over it as WalkFlow's
 ## `overTitle` opens it over the title (this menu hidden while it is open, shown again by `closeOverTitle`); QUIT is
 ## WalkFlow's `quit`; Android Back is QUIT, as on the title (TitleScene.back), and Escape does nothing here, as there
-## (the title reads no `back` action). WORLD changes the setting only (the stages come in 04); LEVELS (REPLAY) and the
-## WONDERS BOOK do nothing until their screens exist (07 and 09). WalkFlow's and Flow's own ports (06, 09) replace these
-## stand-ins.
+## (the title reads no `back` action). WORLD changes the setting (the walks of STAGES, phase 04, are drawn in it);
+## LEVELS (REPLAY) and the WONDERS BOOK do nothing until their screens exist (07 and 09). WalkFlow's and Flow's own
+## ports (06, 09) replace these stand-ins.
 ##
 ## Phase 03: SPRITES, SOUNDS and ART.
 ## - SPRITES: every character (Manifest.CHARACTERS, in its order) in a list a page at a time (DebugListScene); a pick
@@ -27,8 +27,14 @@
 ##   and OPTIONS' BACK, when the bank changed while it was open, builds this menu again under a glitch, as WalkFlow's
 ##   BACK builds the title again (its backdrop is drawn in the bank of its time; nothing here is yet).
 ##
-## `actions` (a Dictionary of Callables: "options", "controls", "confirm", "sprites", "sounds", "art", "quit") is what
-## scripts call, as the TS lock captures call the title's (`window.__sv.top().actions.options()`):
+## Phase 04: STAGES (between SOUNDS and ART): the Green Zone and every story stage (StoryMaps.MAP_KEYS, in its order) in
+## a list (DebugListScene); a pick opens the stage's walk (automation/stage_walk_scene.gd: Zampanò on the stage, no
+## rules, no foes; built in the bank in use and the WORLD look of OPTIONS), whose Back (Android's, or Escape) comes back
+## to the list; the list's BACK to this menu. `--runner=walk --stage=<key>` opens the same walk
+## (DebugMenuScene.stage_walk).
+##
+## `actions` (a Dictionary of Callables: "options", "controls", "confirm", "sprites", "sounds", "stages", "art", "quit")
+## is what scripts call, as the TS lock captures call the title's (`window.__sv.top().actions.options()`):
 ## `Runner.sv().top().actions["options"].call()`.
 class_name DebugMenuScene
 extends Overlay
@@ -51,7 +57,8 @@ const GUARD: float = 0.25
 
 var heading: PixelText = Overlay.big("DEBUG", Retro.C.yellow, 2)
 var menu: Menu
-## What the rows do, by name (scripts call them): "options", "controls", "confirm", "sprites", "sounds", "art", "quit".
+## What the rows do, by name (scripts call them): "options", "controls", "confirm", "sprites", "sounds", "stages",
+## "art", "quit".
 var actions: Dictionary[String, Callable] = {}
 
 
@@ -65,6 +72,7 @@ func _init(p_game: Game) -> void:
 		"confirm": open_confirm,
 		"sprites": open_sprites,
 		"sounds": open_sounds,
+		"stages": open_stages,
 		"art": toggle_art,
 		"quit": quit,
 	}
@@ -74,6 +82,7 @@ func _init(p_game: Game) -> void:
 		Menu.item("CONFIRM", actions["confirm"], Retro.C.yellow),
 		Menu.item("SPRITES", actions["sprites"], Retro.C.orange),
 		Menu.item("SOUNDS", actions["sounds"], Retro.C.orange),
+		Menu.item("STAGES", actions["stages"], Retro.C.green),
 		Menu.item(func() -> String: return DebugMenuScene.art_label(), actions["art"], Retro.C.cyan),
 		Menu.item("QUIT", actions["quit"], Retro.C.pink),
 	]
@@ -219,6 +228,50 @@ static func sprite_viewer(p_game: Game, key: String) -> SpriteViewerScene:
 	var keys: Array[String] = [key]
 	Build.ensure_characters(keys)
 	return SpriteViewerScene.new(p_game, key)
+
+
+## STAGES: the Green Zone and every story stage in a list (DebugListScene; StageWalkScene.stage_keys: "greenzone",
+## then StoryMaps.MAP_KEYS); a pick opens the stage's walk, whose Back comes back to the list; the list's BACK to this
+## menu.
+func open_stages() -> void:
+	var keys: PackedStringArray = StageWalkScene.stage_keys()
+	over_title(DebugListScene.new(game, "STAGES", Retro.C.yellow, keys,
+		func(i: int) -> String: return DebugMenuScene.stage_label(keys[i]),
+		func(i: int) -> void: open_stage(keys[i]),
+		close_over_title))
+
+
+## A STAGES row: GREEN ZONE, or the stage's key.
+static func stage_label(key: String) -> String:
+	return "GREEN ZONE" if key == StageWalkScene.GREEN_ZONE else key.to_upper()
+
+
+## The walk of the stage `key` over the list (or this menu), the screen under it hidden (where a stage draws no ground,
+## the shattered dream's holes, the game's background shows, as on a story stage); its Back closes it and shows that
+## screen again.
+func open_stage(key: String) -> void:
+	var walk: StageWalkScene = DebugMenuScene.stage_walk(game, key)
+	if walk == null:
+		return
+	var under: SvScene = game.scenes.top
+	# (Not `remove(walk)`: the walk holding a Callable that holds it would be a cycle never freed.)
+	walk.on_back = func() -> void:
+		if game.scenes.top is StageWalkScene:
+			game.scenes.pop()
+		if under != null and game.scenes.top == under:
+			under.root.visible = true
+	if under != null:
+		under.root.visible = false
+	game.scenes.push(walk)
+
+
+## The walk of the stage `key` (StageWalkScene: "greenzone" or a key of StoryMaps.STORY_MAPS), not yet on the stack, as
+## `--runner=walk --stage=<key>` opens it. A key no stage has is an error and gives null.
+static func stage_walk(p_game: Game, key: String) -> StageWalkScene:
+	if not StageWalkScene.has_stage(key):
+		push_error("[stages] no stage '%s'" % key)
+		return null
+	return StageWalkScene.new(p_game, key)
 
 
 ## The entry names of SOUNDS' tracks: "music:<track>" (a track may share an effect's name).

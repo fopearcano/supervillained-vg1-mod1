@@ -45,6 +45,7 @@ class ErrorCounter extends Logger:
 const RUNNERS: Dictionary[String, String] = {
 	"screens": "res://src/automation/screens.gd",
 	"smoke": "res://src/automation/smoke.gd",
+	"walk": "res://src/automation/walk.gd",
 }
 
 ## Engine messages that are the environment's, not the game's: never counted.

@@ -11,6 +11,8 @@ func test_nothing_set() -> void:
 	var a: Args = Args.from_search("")
 	check_eq(a.runner, "", "runner")
 	check_eq(a.scenario, "", "scenario")
+	check_eq(a.stage, "", "stage")
+	check_eq(a.steps, "", "steps")
 	check_eq(a.story, "", "story")
 	check_eq(a.landscape, false, "landscape")
 	check_eq(a.list, false, "list")
@@ -23,7 +25,8 @@ func test_command_line_values_and_flags() -> void:
 	var a: Args = _from_args(["--runner=screens", "--scenario=options-landscape", "--out=/tmp/x y/options.png",
 		"--seed=7", "--story=7.3", "--skip=game", "--auto", "--skill=0.7", "--ending=alpha", "--choice=random",
 		"--art=new", "--world=globe", "--difficulty=crusader", "--debug=sprites", "--char=bagnaskiz", "--level=1",
-		"--edition=greenzone", "--group=menus-basic", "--landscape", "--size=860x400", "--list"])
+		"--edition=greenzone", "--group=menus-basic", "--landscape", "--size=860x400", "--list", "--stage=stMarks",
+		"--steps=1200"])
 	check_eq(a.runner, "screens", "runner")
 	check_eq(a.scenario, "options-landscape", "scenario")
 	check_eq(a.out, "/tmp/x y/options.png", "out keeps its space and slashes")
@@ -42,6 +45,8 @@ func test_command_line_values_and_flags() -> void:
 	check_eq(a.level, "1", "level")
 	check_eq(a.edition, "greenzone", "edition")
 	check_eq(a.group, "menus-basic", "group")
+	check_eq(a.stage, "stMarks", "stage (the key as it is)")
+	check_eq(a.steps, "1200", "steps")
 	check_eq(a.landscape, true, "landscape")
 	check_eq(a.list, true, "list")
 	check_eq(a.size, Vector2i(860, 400), "size")

@@ -4,8 +4,9 @@
 ## a missing texture. `--group` runs one group; without it every group runs, one after the other in one game. Phase 02
 ## has `menus-basic` and `debug-menu`; phase 03 `textures` (every build of the texture registry: both art banks, every
 ## palette and every map's buildings), `sprites` (DEBUG > SPRITES: the sprite viewer of every character) and `sounds`
-## (DEBUG > SOUNDS: every effect and track played, on an unlocked engine of its own: the game's stays locked); later
-## phases add the TS smoke's groups (walk 05, menus and progress 09, trick, toll, band, kit 10, keys 11-12, the rest 15)
+## (DEBUG > SOUNDS: every effect and track played, on an unlocked engine of its own: the game's stays locked); phase 04
+## `stages` (DEBUG > STAGES: every stage walked in both art banks and each WORLD look); later phases add the TS smoke's
+## groups (walk 05, menus and progress 09, trick, toll, band, kit 10, keys 11-12, the rest 15)
 ## and the story's sub-levels.
 class_name Smoke
 extends Runner
@@ -17,7 +18,14 @@ const GROUPS: Dictionary[String, String] = {
 	"textures": "group_textures",
 	"sprites": "group_sprites",
 	"sounds": "group_sounds",
+	"stages": "group_stages",
 }
+
+## The `stages` group: the WORLD looks each stage is walked in, and how many steps (WalkRunner.WALK_INPUT's 600 in each:
+## the 204 walks take about 85 s headless, well under the 3 minutes past which the curved looks would walk fewer).
+const STAGE_LOOKS: Dictionary[String, int] = {"flat": 600, "curved": 600, "globe": 600}
+## The art banks each stage is built in (the default first).
+const STAGE_BANKS: Array[String] = ["new", "current"]
 
 
 func run() -> bool:
@@ -579,6 +587,105 @@ func _play_every_sound() -> bool:
 			unheard.append("%s (not stopped)" % track)
 	check(unheard.is_empty(), "every track plays from its row and stops from it (%d; not: %s)" % [tracks.size(),
 		", ".join(unheard) if not unheard.is_empty() else "none"])
+	press("back", 30)
+	check(debug_menu_shown(), "the list's Back comes back to the debug menu (%s)" % top_kind())
+	return true
+
+
+# --- phase 04: the stages ------------------------------------------------------------------------------------------
+
+## DEBUG > STAGES (phase 04's acceptance check, `--runner=smoke --group=stages`): the list opens from the debug menu with
+## the Green Zone and the 33 story stages (StageWalkScene.stage_keys: StoryMaps.MAP_KEYS' order); in each art bank
+## (STAGE_BANKS, loaded as ART loads it: EnvironmentArt.preload_environment_art) and each WORLD look (STAGE_LOOKS: the
+## look of the run, Game.world_look, set as `--world=` sets it), every stage is picked from the list (its walk built
+## and pushed: the World, its textures, the controls), Zampanò walks on the walk runner's fixed input
+## (WalkRunner.WALK_INPUT: the joystick held, walking and running, let go) for the look's steps, and Escape (the action
+## `back`) closes the walk back to the list. Each walk must open on its stage, be drawn curved exactly when the look
+## is not flat (World.curve.on after a frame, and the automation's `__sv.world().curved`: Sv.world), and see Zampanò
+## move from his start; an error logged (a broken map, a
+## building out of its footprint) or a texture missing fails the group too. The bank and the look in use are put
+## back after; the list's Back comes back to the debug menu. Each walk is freed before the next is built (a frame
+## of the tree between them: Godot frees what queue_free queued at the end of a frame).
+func group_stages() -> bool:
+	step(30)
+	if not check(debug_menu_shown(), "the debug menu is on top (%s)" % top_kind()):
+		return false
+	if not open_row("STAGES"):
+		return false
+	var list: DebugListScene = top() as DebugListScene
+	if not check(list != null, "STAGES opens its list (%s)" % top_kind()):
+		return false
+	var keys: PackedStringArray = StageWalkScene.stage_keys()
+	check(list.names == keys and keys.size() == StoryMaps.MAP_KEYS.size() + 1,
+		"the list holds the Green Zone and every story stage in StoryMaps.MAP_KEYS' order (%d)" % list.names.size())
+	var was_bank: String = EnvironmentArt.wanted_art_bank()
+	var was_look: String = game.world_look
+	var tree: SceneTree = Runner.tree_of()
+	var bridge: Node = Runner.sv()
+	var not_opened: Array[String] = []
+	var wrong_look: Array[String] = []
+	var stuck: Array[String] = []
+	var not_closed: Array[String] = []
+	var walks: int = 0
+	for bank: String in STAGE_BANKS:
+		EnvironmentArt.preload_environment_art(bank)
+		check(EnvironmentArt.environment_art_bank() == bank, "the bank %s is in use (%s)" % [bank,
+			EnvironmentArt.environment_art_bank()])
+		for look: String in STAGE_LOOKS:
+			game.world_look = look
+			var steps: int = STAGE_LOOKS[look]
+			var t0: int = Time.get_ticks_msec()
+			var least: float = INF
+			for key: String in keys:
+				var what: String = "%s %s %s" % [bank, look, key]
+				var walk: StageWalkScene = top() as StageWalkScene if list.pick(key) else null
+				if walk == null or walk.key != key:
+					not_opened.append("%s (%s on top)" % [what, top_kind()])
+					break
+				var w: World = walk.world
+				var start_x: float = w.player.gx
+				var start_y: float = w.player.gy
+				var done: int = 0
+				var seg_index: int = 0
+				while done < steps:
+					var seg: Array = WalkRunner.WALK_INPUT[seg_index % WalkRunner.WALK_INPUT.size()]
+					var n: int = mini(int(seg[2]), steps - done)
+					WalkRunner.hold_stick(game.input, seg, game.width, game.height)
+					step(n)
+					if done == 0:
+						# The world's own flag, and what the automation reads (`__sv.world().curved`).
+						var said: Variant = bridge.call("world").get("curved") if bridge != null else w.curve.on
+						if w.curve.on != (look != "flat") or said != w.curve.on:
+							wrong_look.append("%s (curved: %s, __sv.world(): %s)" % [what, w.curve.on, said])
+					done += n
+					seg_index += 1
+				game.input.joystick.active = false
+				var moved: float = JsMath.hypot(w.player.gx - start_x, w.player.gy - start_y)
+				least = minf(least, moved)
+				if moved < 0.5:
+					stuck.append("%s (%.2f tiles)" % [what, moved])
+				press("back", 1)
+				if top() != list:
+					not_closed.append("%s (%s on top)" % [what, top_kind()])
+					break
+				walks += 1
+				await tree.process_frame
+			print("  %s %s: %d stages, %d steps each, %.1f s (Zampano moved %.2f tiles or more)" % [bank, look,
+				keys.size(), steps, (Time.get_ticks_msec() - t0) / 1000.0, least])
+			if not not_opened.is_empty() or not not_closed.is_empty():
+				break
+		if not not_opened.is_empty() or not not_closed.is_empty():
+			break
+	game.world_look = was_look
+	EnvironmentArt.preload_environment_art(was_bank)
+	check(not_opened.is_empty(), "every stage's walk opens from the list (%s)" %
+		(", ".join(not_opened) if not not_opened.is_empty() else "%d walks" % walks))
+	check(wrong_look.is_empty(), "every walk is curved exactly when the WORLD look is not flat (%s)" %
+		(_first(PackedStringArray(wrong_look)) if not wrong_look.is_empty() else "none wrong"))
+	check(stuck.is_empty(), "Zampano walks on every stage (%s)" %
+		(_first(PackedStringArray(stuck)) if not stuck.is_empty() else "none stuck"))
+	check(not_closed.is_empty(), "Escape closes every walk back to the list (%s)" %
+		(", ".join(not_closed) if not not_closed.is_empty() else "none left open"))
 	press("back", 30)
 	check(debug_menu_shown(), "the list's Back comes back to the debug menu (%s)" % top_kind())
 	return true
