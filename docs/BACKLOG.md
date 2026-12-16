@@ -635,3 +635,51 @@ anything a port session would like to change waits here for the switch-over (pha
   reads `story.state.coins` whether or not the walk is the story's 1.0), and its RETRY question says the run's coins
   are not kept: outside the story nothing keeps them, as the test edition's questions say. `src/core/flow/flow.ts`;
   seen in phase 06.
+- The fog (7.5) shows no clear circle at all whenever the circle's leftmost point is left of the view or above or below
+  it (any 192-px-wide upright view at `STORY.SMOKE` 0.82, every lower fog): PIXI 8 fills the veil with its hole through
+  earcut, which silently drops a hole it cannot bridge, so the veil is uniform; where the circle crosses the view's
+  edge (sideways) earcut veils slivers of it. A veil drawn as the rect minus the circle (or a mask) would always show
+  it. The port keeps the TS's look (DECISIONS, phase 07). `src/ui/effects/screenOverlay.ts`,
+  `godot/src/ui/effects/screen_overlay.gd`; phase 07.
+- `CardLayer`'s `above` line has no `maxWidth`: 5.5's long `above` overflows a 200-px-wide view ("OMEONE HAS ALREADY
+  WRITTE" shows). `src/ui/story/cardLayer.ts`, `godot/src/ui/story/card_layer.gd`; phase 07.
+- `loadCampaign` throws on a damaged version-1 save (flags that are no object, lecture scraps that are no array), after
+  writing its backup and before saving, so StoryFlow's `state = loadCampaign()` throws and the TS game cannot build its
+  story flow; `progressSummary` (COUCH) throws on a completed entry that is no string or on a null book list; the port
+  logs V8's message and goes on. Both should treat the bad value as empty. `src/core/state/campaignSave.ts`,
+  `src/systems/campaign/progression.ts`, `godot/src/core/state/campaign_save.gd`,
+  `godot/src/systems/campaign/progression.gd`; phase 07.
+- The version-3 load cleans the band, the kit and the belly but not the meters, the coins, the book's lists or the
+  completed list: a hand-edited "5" in a meter makes `applyEffects` concatenate (`"5" + 5` is "55"), a book list that is a
+  string is tested for substrings. Clean them as the band is cleaned. `src/core/state/campaignSave.ts`,
+  `src/systems/campaign/rules.ts`, their ports; phase 07.
+- `speakerOf`, the `NAMES` set, `V2_ITEMS`, `HOME_OBJECTS` and `DREAM_ARMOUR` look keys up in plain objects, so a key
+  named like an `Object.prototype` member finds it (`speakerOf('constructor')` gives Object's constructor, not a
+  speaker); Maps (or `Object.hasOwn`) would avoid it. No script uses such a key; the port's Dictionaries find nothing.
+  `src/ui/story/speakers.ts`, `src/story/names.ts`, `src/core/state/campaignSave.ts`, `src/content/campaign/home.ts`,
+  `src/core/assets/manifest.ts` (looked up in `src/systems/campaign/costumes.ts`); phase 07.
+- Steps: an `ask` with an empty option list shows no choices and waits forever (`views.every` is true on `[]`); `move`'s
+  fixed 8 s limit also ends a Zampanò walk still short of its spot (a walk into a wall ends after 481 updates), and an
+  unknown actor makes `move` throw every frame; `SayStep` has no `resume`, so a line cut in on by `interrupt` comes back
+  with its box hidden (the cut-in's `stop` hid it) and still waits for a press. `src/story/steps/dialogue.ts`,
+  `src/story/steps/stage.ts`, `godot/src/story/steps/`; phase 07.
+- `apronFill` sends a symbol it does not know to the forest without a warning; `StoryEffects.bleach` is setter-only, and
+  `clipToViewport` is refreshed only when the bleach is set (OPTIONS > WORLD switched mid-scene while bleached keeps the
+  old clip until the next set). `src/story/engine/stage.ts`, `src/story/engine/effects.ts`, `godot/src/story/engine/`;
+  phase 07.
+- `DialogueBox`'s `this.portrait.texture === null ? 8 : 52` (and `x + 5 : x + 49` sideways) is dead code under PIXI 8
+  (a Sprite's texture is never null), so the speaker's name never moves left for a speaker without a portrait (the
+  sparkle, an empty face). `src/ui/story/dialogueBox.ts`, `godot/src/ui/story/dialogue_box.gd`; phase 07.
+- `scripts/story-smoke.mjs` prints "ok" when its 400 skips run out or when a script never reached its end (the Godot
+  smoke fails there). `scripts/story-smoke.mjs`, `godot/src/automation/smoke.gd`; phase 07.
+- Port side: `JsNumber.to_str` writes at most 15 significant digits exactly as JS (17 where JS's shortest form has 16)
+  and logs an error on the exponent forms (phase 05's entry above), so phase 07's labels and messages built from computed
+  numbers go through `JsJson.number_text` (`CampaignRules._number_string`, `DialogueSteps._num`,
+  `ScreensRunner._js_string`): one `to_str` that is Number::toString in full would leave one rule.
+  `godot/src/port/js_number.gd`, `godot/src/port/js_json.gd`; phase 07.
+- Port side, the drawing: `Showcase.FrameGraphics` (a stroke inside the shape, PIXI's alignment 1) and
+  `ScreenOverlay.CutGraphics` (PIXI's `cut()` with earcut's bridge rule) belong in `SvGraphics` (a stroke alignment, holes
+  per instruction; with earcut's triangulation the fog's crossing case would match too);
+  `ScreenOverlay._player_on_screen` walks the Node2D parents, which a bleach's SubViewport cuts (no scene has a visor or a
+  fog while bleached): the scene could hand it the player's screen point. `godot/src/ui/story/showcase.gd`,
+  `godot/src/ui/effects/screen_overlay.gd`, `godot/src/port/sv_graphics.gd`; phase 07.

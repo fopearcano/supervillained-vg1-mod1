@@ -22,8 +22,8 @@ npm run godot:bake                  # font atlas and placeholder art baked from 
 npm run godot:sounds                # the synthesized sounds baked to WAV (godot/art-baked/audio/); godot:sounds:check
 node scripts/godot/ts_shots.mjs [<name>...]   # TS captures with no baseline (docs/screens-godot/ts/), for godot:compare
 npm run godot:shot -- --scenario=<id>   # one screenshot under Xvfb; godot:screens for the set; godot:compare for TS vs Godot
-npm run godot:smoke -- [ids|groups]     # sub-levels and flow checks, headless
-npm run godot:trace -- --story=3.2      # TS and Godot step by step; the first step that differs (01: the TS side only)
+npm run godot:smoke -- [ids|groups]     # sub-levels (by skips; --auto: the autopilot) and flow checks, headless
+npm run godot:trace -- --story=3.2      # TS and Godot step by step; the first step that differs (07: both sides)
 node scripts/godot/trace_diff.mjs a.jsonl b.jsonl   # two traces compared (d: fields within 1e-6, the rest exactly)
 npm run godot:playtest -- [flags]       # the autopilot, headless; the report in the TS format
 npm run godot:web | godot:web:greenzone | godot:websmoke
@@ -235,9 +235,8 @@ Layers as in the TS (an import points down): `main.gd` and `core/flow` -> `conte
 - Names met in this phase: `hash` is `hash_fn` (a global function), `clamp(x, y)` is `clamp_point`, a filter's
   `set(...)` is `set_dome`, `Bladder.max` is `max_charges`; `input` members are `_sv_input` (Node has `_input`).
 - DEBUG > STAGES (`automation/stage_walk_scene.gd`) builds a stage as `StoryStage.setStage` and the Green Zone as
-  `GameScene` build them; its `_apron_fill` is a private copy of stage.ts's until phase 07 ports `stage.gd` (then use
-  that). Time a stage with `--runner=walk --stage=<key> [--steps=N] [--world=curved]` (`automation/walk.gd`, headless
-  or under Xvfb); `npm run godot:smoke -- stages` walks every stage in both banks, flat, curved and globe (about 85 s).
+  `GameScene` build them (the apron through `StoryStage.apron_fill` since phase 07). Time a stage with `--runner=walk
+  --stage=<key> [--steps=N] [--world=curved]` (`automation/walk.gd`, headless or under Xvfb); `npm run godot:smoke -- stages` walks every stage in both banks, flat, curved and globe (about 85 s).
   The stage walk's TS twin is `scripts/godot/stage_walk.ts` (fixtures `walk/`, the TS side of the stage screenshots).
 - Time (phase 04): the unit suite took about 2.3 min and `godot:verify` about 5 min 15 s (phase 05: below); a phase that
   adds long replays watches both.
@@ -309,6 +308,63 @@ Layers as in the TS (an import points down): `main.gd` and `core/flow` -> `conte
   `_free_dropped`). A lambda whose body goes on to the next line inside call arguments does not parse: make it a local
   first (`var playing: Callable = func() -> bool: ...`).
 
+## The story engine (phase 07)
+
+- The campaign (`systems/campaign/`, `core/state/campaign_save.gd`): `CampaignState`, `Effects`, `Change`, a band, a kit,
+  a belly are Dictionaries with the TS's camelCase keys, a state's in `newCampaign`'s order; every number is a float
+  (write an Effects' numbers and numeric flag values as `5.0`: a loaded state reads floats and `[1] == [1.0]` is false);
+  the lists are untyped Arrays (built by loops: `filter` of a typed Array stays typed). `beginAttempt` is
+  `duplicate(true)`. Key order reaches the save: `Dictionary.merge(o, true)` keeps a key's place as `Object.assign`,
+  `a.merged(b, true)` is `{...a, ...b}`; tests compare with `CampaignCases.diff(got, want, path, true)` or the stored
+  text. `CampaignSave.clock` is the save's clock (main_game.gd sets `Runner.FIXED_NOW` under every runner;
+  `CampaignCases.FIXED_NOW` in tests). Text of a computed number (`${x}`) is `JsJson.number_text` (with NaN and the
+  infinities by name: `CampaignRules._number_string`); `JsNumber.to_str` is exact only to 15 digits and has no exponent
+  form. Read a loaded value as a Variant and test JS truthiness yourself (`var s: String = d.get(k, "")` fails on a key
+  holding null, the port's undefined).
+- Chapters: `CampaignTypes.SubLevelDef.new(id, title, happens, source, script_fn, green_zone)` (`script` is Object's:
+  `script_fn`; `green_zone` 0 when absent; `menu_title`, `raiders` null when absent), the level appended to
+  `Chapters.CHAPTERS` (the ported levels only until 14). A static var can hold objects made with `new` (a const cannot);
+  static vars initialize in declaration order.
+- Steps: `Step` (`story/engine/step.gd`) with no-op optional methods; `kind` is the TS class name, "Object" for a step the
+  TS builds as an object literal; `play` is set in the constructor. A step class is an inner class of the module that
+  makes it, its closure state in the instance (rule 7); `Step.ResumeStep` wraps a resumed step. `interrupt` and `insert`
+  take `Array[Step]` (`[...] as Array[Step]`).
+- Scripts go through `S` (`story/steps/s.gd`): `S.say`, `S.ask`, `S.card`, `S.call_fn` (Object owns `call`), `S.stage`...;
+  run-time helpers called inside a `call_fn` stay on their modules (`HeadGearSteps.put_on_head_gear`,
+  `CarrySteps.set_carried`). Its recording mode is the skeleton check's (`test_chapter_scripts.gd`; the format:
+  `docs/godot-port/reference/skeleton-format.md`): a new factory starts with `if _recorder != null: return
+  record("<TS name>", [every parameter, defaults filled])`; a helper's port (followLeader, lullWalk, errand...) starts with
+  `if S.is_recording(): S.note("<TS name>", [...])`, and one ported as a Step class returns, while recording, the token
+  of the `walk` call the TS returns; random draws made while a script is built are the TS's (2.2, 3.3, 7.8 draw once).
+  Write a chapter's text inline and verbatim, its dictionaries in the TS literal's key order: the literals check reads
+  chN.gd's string literals in order. Before a short `class_name`, grep the tree: a global name shadowing a local is a
+  parse error that breaks every script depending on that file.
+- `StoryScene` (kind "StoryScene") owns `StoryRunner`, `StoryStage`, `StoryControls`, `StoryEffects`; each holds it through
+  a `WeakRef`, and so must anything the scene holds (a lambda reading the scene holds a weakref; hand bound methods:
+  `portrait_of`, `game.world_curve`). The flow, the runners and tests subclass `StoryHooks` (`on_finished`, `on_menu`).
+  `StageOptions` is a Dictionary {skin, skinKey, at (a marker or a Vec2), face}; `metrics` a Dictionary with the TS keys
+  (`ctx.metrics["choices"].append(...)`). A missing marker logs and gives (0, 0): a caller that relied on the throw checks
+  it. A TS WeakMap keyed by the scene is the scene's metadata (`has_meta` first: `get_meta(k, null)` logs an error).
+- The story UI: `DialogueBox.show_line`/`hide_line` (`update_choices` returns PickList's float index; `set_choices` takes
+  {label, locked?}; `open_top` a float or null), `CardLayer.show_card(big, small, color, dim, above)` (above "" when
+  absent)/`hide_card`, `Showcase.show_sprite`/`show_texture`/`hide_showcase` (`Showcase.ShowcaseView.new(...)`, five
+  Callables). PIXI drawings SvGraphics lacks are subclasses: `ScreenOverlay.CutGraphics` (`cut()`, with earcut's rule
+  that drops a hole it cannot bridge), `Showcase.FrameGraphics` (a stroke inside the shape). The bleach is
+  `StoryEffects.BleachLayer` (a transparent SubViewport through `color_matrix.gdshader`; a CanvasGroup in the opaque
+  view keeps 2-bit alpha). A node the TS keeps off the display list (a PixelText that measures) is freed by its owner
+  in `NOTIFICATION_PREDELETE`. `CanvasItem.get_global_transform()` is stale off the tree: multiply the Node2D
+  transforms up the parents (`ScreenOverlay._global_of`).
+- Running the story: `npm run godot:smoke -- 1.1` (by skips, as story-smoke.mjs), `-- 1.1 --auto [--skill= --ending=
+  --choice= --seed= --max=]` (the autopilot), `UI` for DEBUG > STORY UI's sub-level (never in `story_ids()`);
+  `npm run godot:trace -- --story=1.1` (both sides; `UI` runs on the Godot side only: `--runner=trace --story=UI
+  --auto=1`). `StoryPlay` (automation/story_play.gd) stands for StoryFlow's automation part until 09. `Sv` and runner.gd
+  load in the edition: they name no story class (`Sv.story` is untyped, called by name); story-only setup goes in
+  main_game.gd. The test runner runs before the autoloads enter: a test that needs `Sv` makes its own.
+- DEBUG > STORY UI is `automation/story_ui_scene.gd`, ported from its TS twin `scripts/godot/story_ui.ts`: a new moment
+  goes into both, `ts_shots.mjs` and `story_ui_scene.dump.ts`. A dump that needs `vi.mock` is `<area>.vitest.dump.ts`
+  (run.mjs runs it with `scripts/godot/vitest.dump.config.ts`); an area's extra Node producer joins `SCRIPT_DUMPS`;
+  fixture names may hold folders (`campaign/skeleton/1.1`).
+
 ## Tests
 
 - `godot/tests/unit/test_<ts test name in snake_case>.gd`, one per TS test file (`FILES.md`, tests table), each test a
@@ -377,6 +433,37 @@ Layers as in the TS (an import points down): `main.gd` and `core/flow` -> `conte
   half-even).
 - Two agents or tools working in one tree at once run every Godot or dump command under one lock
   (`flock build/godot.lock <command>`): two imports or two dumps at once race on `godot/.godot/` and `INDEX.json`.
+- Gotchas met in phase 07: `Object` owns `script` and `call`, `CanvasItem` `show` and `hide`, and `log` is a global
+  function (no member or variable so named). A typed Array's `has()` with a value of another type, or null, logs an
+  engine error: guard (`x is String and LIST.has(x)`); a freed object put in a typed for-loop variable or parameter logs
+  one too (cleanup helpers take a Variant and check `is_instance_valid`). `_notification` runs at every level of the
+  inheritance chain; a member var cannot be redeclared in a subclass (a TS getter over a field becomes a property whose
+  getter calls an overridable method); an inner class may extend its outer class or a sibling, and its constants may use
+  theirs. `PackedFloat32Array(PackedFloat64Array)` is no constructor (go through `Array(m)`). JS `trim()` is a set of
+  blanks of its own (not `strip_edges()`); a JS regex in PCRE: `\d` is `[0-9]`, `$` is `\z`, `.` is
+  `[^\n\r\x{2028}\x{2029}]`, and `split(/(re)/)` is `search_all` plus the text between the matches, empty pieces kept.
+  JS `Number(text)` is `JsJson.string_to_number` (`is_valid_float` refuses "1E-1" and takes "1e"). A `${x}` of a number
+  is `JsJson.number_text`. An empty `Callable()` is "no function" (the TS's undefined). An interface met by unrelated
+  classes (a Node and a test's object) is typed `Object` or `Variant` and read with `get("prop")` (it runs getters);
+  `Object.get("<member>")` stands for a TS `cur?.member` across classes (null when absent). Godot 4.8's string literals:
+  a raw line break inside a one-line string is accepted, a raw string keeps a backslash before a quote or a backslash,
+  `is_valid_hex_number` accepts a sign, an unpaired lead surrogate is a parse error (and a `\uXXXX` written through a
+  heredoc may reach the file decoded: build the backslash). A script with no class_name is reached with
+  `load(path).call("name")` (test-only samples).
+- Fixtures that bite: a layout fixture catches Godot's `round()` for `JsMath.round` only where a value is a negative half
+  (give layout dumps negative views and arguments); fixtures miss a value exactly at a threshold, a .5 handed to a
+  rounding, an odd size halved, a call while idle, a branch after another branch, and any field the trace does not
+  record, so mutation-check them: one plausible mutation applied, the test run and the file restored inside one hold of
+  `build/godot.lock` (or a sabotaged copy `test_zz_*.gd` deleted with its `.uid` in that hold). A check that returns null
+  in every fixture leaves its messages untested: record it at every step. A dump that keeps an array it still mutates
+  records the later state; a page dump of a long scene stays small writing rows only when they change. Where a dump
+  hands a stand-in and Godot's parameter is typed, the test builds the real object (a StoryScene) and feeds the
+  recorded inputs; Godot cannot patch a method as a dump wraps one (swap in a subclass: `SoundLog extends AudioEngine`).
+  `expect_errors` only counts: compare the TS message in `logged_errors` with `contains` (`_check_errors`). Taps through
+  real widgets are slow (about 56 us a painted button): sweep where the answer can change. The scratchpad is shared by
+  parallel agents (use a folder of your own). Scenes keep updating during a transition: a stand-in that leaves a scene
+  under a glitch pushes a `pauses_below` scene first; `flow.to_title()` starts a glitch, and actions guarded by
+  `game.transition.busy` wait about 60 frames.
 - A sub-level is at parity when `npm run godot:trace -- --story=X.Y` reports no difference to its end (discrete fields
   exact, continuous ones within 1e-6). A first discrete difference right after continuous fields within tolerance (float
   noise at a boundary), or a TS load landing at a batch's end, is recorded in `STATUS.md` with its step, and the

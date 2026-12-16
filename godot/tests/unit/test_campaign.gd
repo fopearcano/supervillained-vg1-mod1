@@ -5,8 +5,6 @@ extends TestCase
 ## scratch folder (CampaignCases.begin / end, godot/tests/campaign_cases.gd) and sets the harness's fixed clock.
 ##
 ## The it()s that wait for later code (each comes with it):
-## - 'locks costly choices when he is unmoved, and shows the cost': optionView, story/steps/dialogue.gd (phase 07,
-##   step C).
 ## - 'has the eight levels in order with their titles': the titles now; CHAPTERS' numbers and titles with the chapters
 ##   (phases 08 to 14).
 ## - 'no story card ends under TAP TO CONTINUE, upright or sideways...': storyCards and the story card's layout
@@ -18,8 +16,7 @@ extends TestCase
 ##   and the chapters (08 to 14).
 ## - 'turns every marvel the dream can award into an object at home (8.2)': homeObject now; the marvels the chapters'
 ##   scripts award with the chapters (08 to 14).
-## - 'colours whole period words only, longest first, as the line is typed' and 'every period word is spoken somewhere
-##   in the dream': story/names.gd (phase 07, step C; the second also needs the chapters).
+## - 'every period word is spoken somewhere in the dream': the chapters' scripts (08 to 14).
 ##
 ## Fixtures (scripts/godot/dump/campaign_rules.dump.ts, the real src/ modules over Chromium's localStorage; compared with
 ## CampaignCases.diff: whole numbers exactly, other numbers within check_near; objects with their keys in the TS's order
@@ -738,3 +735,42 @@ static func _with_meters(meters: Dictionary) -> Dictionary:
 	for k: String in meters:
 		s["meters"][k] = meters[k]
 	return s
+
+
+# --- the choices and the period words (story/steps/dialogue.gd, story/names.gd) ---------------------------------------
+
+func test_locks_costly_choices_when_he_is_unmoved_and_shows_the_cost() -> void:
+	var s: Dictionary = CampaignRules.new_campaign()
+	s["meters"]["sentiment"] = 5.0
+	var o: Dictionary = {"label": "WE DEFY YOU.", "cost": 10.0}
+	check_eq(DialogueSteps.option_view(o, s), {"label": "WE DEFY YOU.", "locked": "TOO UNMOVED: NEEDS 10 SENTIMENT"}, "unmoved")
+	s["meters"]["sentiment"] = 10.0
+	check_eq(DialogueSteps.option_view(o, s), {"label": "WE DEFY YOU.  (-10 SENTIMENT)"}, "moved enough")
+	check_eq(DialogueSteps.option_view({"label": "FREE"}, s), {"label": "FREE"}, "free")
+
+
+func test_colours_whole_period_words_only_longest_first_as_the_line_is_typed() -> void:
+	var line: String = "NOBODY SAYS CRUSADE, BROTHER. IT IS THE HOLY VOYAGE. AND WE ARE PILGRIMS."
+	var words: Array = []
+	for r: Array in Names.old_word_ranges(line):
+		words.push_back(line.substr(int(r[0]), int(r[1]) - int(r[0])))
+	check_eq(words, ["THE HOLY VOYAGE", "PILGRIMS"], "the ranges")
+	# Not inside another word.
+	check_eq(Names.old_word_ranges("UNROMANSLIKE LATINSKI").size(), 0, "inside a word")
+	var all_spans: Array = Names.with_old_words(line, line.length(), "#fff")
+	var joined: String = ""
+	var coloured: Array = []
+	for sp: Dictionary in all_spans:
+		joined += String(sp["text"])
+		if sp["color"] == Names.OLD_WORD_COLOR:
+			coloured.push_back(sp["text"])
+	check_eq(joined, line, "every letter once")
+	check_eq(coloured, ["THE HOLY VOYAGE", "PILGRIMS"], "the coloured spans")
+	# Half typed: the visible part of the word is already coloured.
+	var cut: int = line.find("VOYAGE")
+	var half: Array = Names.with_old_words(line, cut, "#fff")
+	var half_text: String = ""
+	for sp: Dictionary in half:
+		half_text += String(sp["text"])
+	check_eq(half_text, line.substr(0, cut), "half typed")
+	check_eq(half[half.size() - 1], {"text": "THE HOLY ", "color": Names.OLD_WORD_COLOR}, "the word coloured as it is typed")

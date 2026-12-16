@@ -6093,3 +6093,126 @@ Phase 06 (Green Zone edition), the deviations from the TS and the plan it took (
   the same calls (`scripts/godot/ts_shots.mjs`), since the baselines came through the story's card (SKIP SCENE in the
   pause, CONTINUE at Level End); `gz-card` (the story's card) comes with the story in phase 09. The web smoke plays the
   web export by keys with wall-clock waits (the web build has no automation hook).
+
+Phase 07 (story engine), the deviations from the TS and the plan it took (each in `docs/godot-port/STATUS.md`,
+"Deviations"; none changes a rule of the game; the owner sees the last four, in the DEBUG menu):
+- **The campaign is a Dictionary.** `CampaignState`, `Effects`, `Change`, a band, a kit, a belly and COUCH's summary are
+  Dictionaries with the TS's camelCase keys, a state's in `newCampaign`'s order; every number in them is a float (JsJson
+  reads every JSON number as one, and `[1] == [1.0]` is false), the lists untyped Arrays (as JSON gives them;
+  `Array.filter` of a typed Array stays typed, so the lists are built by loops); saved as the TS's JSON text under
+  Storage's item "story", the backups under the TS's keys; `beginAttempt` is `duplicate(true)`. The tests compare key
+  order wherever it reaches a save (`CampaignCases.diff(..., ordered)`, the stored text exactly). The save's clock is
+  injectable (`CampaignSave.clock`, a Callable giving ms; empty: the system clock); main_game.gd sets it to the
+  harness's 1 January 2026 12:00 UTC under every runner (not `Runner.before_boot`: runner.gd is the edition's too and
+  names no story class).
+- **Damaged saves are logged and migrated where V8 throws.** On a version-1 save whose flags are no object or whose
+  lecture scraps are no array, the TS's `migrateV1` (and so `loadCampaign`, and the TS game's story flow) stops with a
+  TypeError, the backup already written; the port logs V8's exact message ("Cannot use 'in' operator to search for
+  'pawOffered' in abc", "((intermediate value) ?? []).filter is not a function"), treats the value as empty, migrates and
+  saves. `progressSummary` on a completed entry that is no string ("id.split is not a function", "Cannot read properties
+  of null (reading 'split')") or a null book list: the message logged, the entry counted as no dream scene, the count
+  null; the cases that do not throw are exact (a string's UTF-16 length, an object's `length`). A loaded version-3 book
+  list that is no array fails with Godot's own error where the TS tests a substring or throws; meters and coins that are
+  no numbers follow JS's `+`, `>=` and `-` exactly. A key of the JS prototype chain (`HOME_OBJECTS['toString']`,
+  `speakerOf('constructor')`) finds nothing; a spread string spreads code points. No save the game wrote reaches any of
+  these (BACKLOG for the TS's throws).
+- **Number text.** The change labels (`${real}`, `${fx.coins}`), the option's cost and the screens' moment messages are
+  JS's `String(x)` in full: `JsJson.number_text`, NaN and the infinities by name (`CampaignRules._number_string`,
+  `ScreensRunner._js_string`), not `JsNumber.to_str` as the design note first said: to_str writes 17 digits for float
+  noise ('+0.19999999999999929' where JS writes '+0.1999999999999993') and logs an error on the exponent forms; the
+  fixtures caught both.
+- **Names Godot owns.** `Object` owns `script` and `call`: a sub-level's `script` is `script_fn`, the factory `call` is
+  `S.call_fn` (recorded as "call"); `CanvasItem` owns `show` and `hide`: `DialogueBox.show_line`/`hide_line`,
+  `CardLayer.show_card`/`hide_card`, `Showcase.show_sprite`/`hide_showcase`. The step factories are `class_name S`, as
+  the plan has the chapters write `S.say(...)`: a global class name shadowing a local is a parse error here
+  (`shadowed_global_identifier`), so the four locals named `S` were renamed (`core/assets/build.gd`'s two, the TS's
+  `const S = SPRITES`, and test_green_zone_edition.gd's to `SPR`; test_visor_slit.gd's `SLIT`, test_showcase.gd's
+  `SHOW`); s.gd is a new file with no TS twin (`## New, no TS twin`, the lint's NEW_FILES).
+- **Steps and their kinds.** `Step` is a RefCounted base whose optional methods are no-ops (what calling an absent
+  optional method does in the TS); `kind` is the TS class name: `SayStep`, `AskStep`, `CardStep`, `ResumeStep`, and
+  "Object" for a step the TS builds as an object literal (call, fx, wait, branch, objective, stage, actor, move, face,
+  sound...: inner classes such as `ControlSteps.CallStep`, `WaitStep`, `StageSteps.MoveStep`, their state in the
+  instance, rule 7). `ResumeStep` is the inner class `Step.ResumeStep`; `play` is a property whose getter calls an
+  overridable `_play_kind()` (a member cannot be redeclared in a subclass, so the TS getter overriding a field becomes
+  that).
+- **No cycles: WeakRefs, and the timers cleared on exit.** The scene owns its helpers (`StoryRunner`, `StoryStage`,
+  `StoryControls`, `StoryEffects`), each holding it through a WeakRef; so do the head gear and the carried label (their
+  host) and the close-up's view lambdas; the dialogue's `portrait_for` is the bound method `portrait_of`, and the stage's
+  curve source `game.world_curve` (phase 04's open item). `exit` also clears the `later` timers (a script's closure may
+  capture the scene: memory only, nothing runs after exit either way), and a scene dropped without a stage or an exit
+  frees its FX nodes. The TS's WeakMaps keyed by the scene (the carried label, the head gear) are the scene's own
+  metadata (`story_carried`, `story_head_gear`). `StoryStage.apron_fill` is public: DEBUG > STAGES builds its stages
+  with it, and its private copy is gone (phase 04's other open item).
+- **Throws.** A TS throw is the logged message and a harmless result (rule 6): a missing marker gives (0, 0) (set_stage
+  returns the world it built and goes no further, add_actor places no one and gives null); `actor()` of an unknown name
+  gives null and the steps skip it (behave, face and emote do nothing, `move` waits out its 8 s where the TS throws every
+  frame); a landmark or an actor without a stage logs the TS's message and gives `EXIT_LANDMARK_TOP` or null.
+- **The bleach through SubViewport holders.** PIXI sets one ColorMatrixFilter as the filter of four layers of the world
+  (7.1; 6.4 resets it). `FilterStack` (06) cannot hold them: it frames a container at the screen's origin, and these lie
+  inside the world's root, which the camera moves every frame, two of them inside the curved world's own SubViewport. So
+  `StoryEffects.BleachLayer` moves each into a transparent SubViewport shown through
+  `godot/shaders/color_matrix.gdshader` (PIXI's frag line for line, premultiplied in and out, `blend_premul_alpha`) by a
+  Sprite2D at the layer's index, the frame the viewport the layer is drawn in, followed after every `World.render`
+  (`follow_bleach`): flat, the logical view, which clips as PIXI's `clipToViewport`; curved, the curve's area, which keeps
+  the strip above the screen (the TS's `clipToViewport = !curve.wanted`). The TS refreshes that clip only when the
+  bleach is set, so switching OPTIONS > WORLD mid-scene while bleached looks otherwise for a while (6.4 and 7.1 only). A
+  CanvasGroup was tried first and dropped: inside the opaque logical view its back buffer keeps 2-bit alpha (RGB10_A2).
+  `bleach` reads back the last value set (the TS's is setter-only; nothing reads it).
+- **The fog's hole by earcut's bridge rule.** PIXI 8.23 fills a shape with holes through earcut 3.2.4, which silently
+  drops a hole it cannot bridge (its leftmost point left of the outer ring, or no edge crossing its y), and attaches
+  holes to the path's last shape only: the TS shows a uniform veil with no clear circle whenever the circle's leftmost
+  point is left of the view or above or below it (any 192-px upright view at 7.5's SMOKE 0.82, every lower fog). The
+  port keeps that bug: `ScreenOverlay.CutGraphics` records `cut()` as PIXI does and paints as PIXI's buildContextBatches
+  does (`hole_bridged`, earcut's rule; the last shape only; a stroke with a hole strokes the hole too); a bridged hole
+  inside its shape is painted as the shape minus the hole (`Geometry2D.clip_polygons`, the piece split through the hole:
+  Godot draws no polygon with a hole), the same region earcut fills (fixtures `story_hud/fog`, `cuts`, from PIXI's own
+  geometry). Not reproduced, the crossing case: a hole earcut keeps that crosses its shape's edge (the circle crossing
+  the view's edge, 7.4 and 7.5 sideways) gives earcut's triangles of a self-crossing ring, which veil slivers the port's
+  view minus the circle leaves clear (story-ui-fog-landscape: 196 pixels); nor several holes bridged to each other
+  (nothing cuts twice). Porting earcut's triangulation (about 900 lines) was weighed and left: the fixture holds PIXI's
+  sampled coverage per row should a later session want it.
+- **The close-up's inside stroke.** PIXI 8's `stroke({ alignment: 1 })` strokes inside the shape; SvGraphics has no
+  alignment, so `Showcase.FrameGraphics` records the stroke through `SvGraphics.stroke` (the instructions compare with
+  the TS's) and paints it as a band `width` deep inside the rect (the TS capture shows the gilt frame on the box's own
+  edge pixels).
+- **The portrait at once.** The TS's `void ensureCharacters([who]).then(setFace)` gives a speaker whose sprites were not
+  made yet an empty face for a frame or more; `Build.ensure_characters` is synchronous, so his face shows at once (the
+  token check kept); the `skin` step the same. PIXI 8's `portrait.texture === null` is never true (the setter makes it
+  `Texture.EMPTY`): kept as the constant `_PORTRAIT_TEXTURE_NULL = false`, so the speaker's name sits where the TS puts
+  it.
+- **JS text rules.** CardTiming's `trim()` is JS's set of blanks (`_js_trim`: `strip_edges` also takes control
+  characters and leaves U+00A0, U+FEFF, U+2028); a JS regex's `\d` is `[0-9]`, `$` is `\z` and `.` is
+  `[^\n\r\x{2028}\x{2029}]` (PCRE's `.` matches \r, U+2028 and U+2029); text positions count code points, which are JS's
+  UTF-16 units for every game text (all in the BMP); `merge_notice_text` reads counts with `JsNumber.parse_decimal`
+  (exact to 15 digits); `Sideways.columns` takes the list length's whole part as `Array.from` does (one `floorf` more).
+- **The story without its flow until 09.** `StoryPlay` (automation/story_play.gd) ports StoryFlow statement for statement
+  where the automation needs it (start, finish, the chain to the next sub-level, the ending's log, the pause's first
+  statements, debugPlay, debugReset, debugSkipCurrent); where StoryFlow shows a screen of phase 09 (the cards, the snap,
+  the Professor's aside, the ending card, the pause, the menu) it goes back to the title, the DEBUG menu over it in a
+  debug build, so MENU in a scene is QUIT TO TITLE (the scene frozen under a stand-in pause first, as under the TS's, so
+  its end cannot commit the attempt during the glitch); no replays; an id no ported chapter has logs an error where the
+  TS opens the story's menu; `debug_play("UI")` plays DEBUG > STORY UI's sub-level. Sv holds it untyped (the edition loads
+  Sv and must name no story class). `--story` is not played at boot under the trace runner (ts_trace.mjs's page has no
+  `story=`); the story smoke is stricter than story-smoke.mjs (it fails when its 400 skips run out or a script leaves
+  before its end, and counts texture misses since the boot). Phase 09 replaces StoryPlay with StoryFlow.
+- **STORY UI, a port of a TS twin.** DEBUG > STORY UI (README D13) shows the story's UI before any chapter exists: a
+  line, period words, the Professor, a choice (a cost, a lock), two cards, a carried label, an objective, notices, the
+  close-up, the bucket's visor and the fog, every line taken from the chapters' texts (no new text). Its script was
+  written first on the TS game (`scripts/godot/story_ui.ts`, shot by ts_shots.mjs at ten moments upright and sideways)
+  and ported 1:1 (`automation/story_ui_scene.gd`), so its sheets compare like for like and its timeline is dumped and
+  replayed step by step (`story_ui_scene`); its recipe reseeds the stream before the mount (the TS page draws nothing
+  before it). Both TS bugs it shows are kept (the fog's veil upright, the card's `above` overflowing a 200-px view).
+- **The vitest dump kind.** The chapters' skeleton and text dump needs `vi.mock` (the factory modules replaced by
+  recorders), which neither the page nor Vite's `ssrLoadModule` gives: `scripts/godot/dump/run.mjs` gained a third
+  kind, `<area>.vitest.dump.ts`, run with `vitest run --config scripts/godot/vitest.dump.config.ts` (its one test writes
+  `{fixtures, log}` into the file `SV_DUMP_OUT` names), and script producers (`SCRIPT_DUMPS`: `chapter_strings.mjs` runs
+  with the area `campaign`); an area may now have several dumps (a fixture made twice is still refused), and fixture
+  names folders (`skeleton/1.1`). The records' format is `docs/godot-port/reference/skeleton-format.md`; the GDScript
+  side is `S`'s recording mode (an object records its class name, an inner class's as its Godot class; an empty Callable
+  as null) and `test_chapter_scripts.gd`, whose literals check finds each TS literal as a substring from a cursor (weak
+  for one- or two-letter literals, which the skeleton compares exactly).
+- **Tests.** The TS tests' PIXI and PixelText mocks are the real nodes and the baked font (every expectation holds
+  unchanged); choiceTaps' sweeps take every coordinate where the tap's answer can change instead of every pixel (45 s to
+  6 s); the autopilot's test builds a real StoryScene where the TS dump hands a stand-in context (the path search's body
+  is the static `Autopilot.find_path_on(map, ...)`); a TS error message is matched in the log (`_check_errors`), not only
+  counted.

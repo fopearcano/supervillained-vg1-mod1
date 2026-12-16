@@ -190,12 +190,17 @@ entry is looked for from the cursor, in the rest of the current literal and then
   `pointer`, `pilot`). Lists spread into lists (`[...VENICE_PLACES.LEAD, '7']`) record their values only.
 - **Numbers**: encode as `_lib.ts` `d` does (`JsNumber`'s bits for a non-integer); compare element by element (`[1] ==
   [1.0]` is false in GDScript), or the encoded strings.
-- **Functions**: any Callable is `"<fn:<key>>"` as a dictionary's value, else `"<fn>"`. So `mini(parade, ...)` and
+- **Functions**: any Callable is `"<fn:<key>>"` as a dictionary's value, else `"<fn>"`; an empty `Callable()` (a port
+  holding an absent hook so) records as null, the TS's undefined, and compares with the fixtures' `"<undefined>"`
+  (found by the phase 07 review of `S`). So `mini(parade, ...)` and
   `mini(rowing, ...)` are both `["<fn>", {...}]`, and the mini-games built in factories (`mini(() => new BoatGame({...}))`)
   show neither the game nor its options: the literals check sees their text, the traces their play.
 - **What the skeleton cannot see**: steps and text built inside closures at run time (ch3's cook, 8.4's drawings with
   their `locked` lines, every `ctx.insert([...])`), the mini-games' options, the helpers' and errands' run-time steps.
   The literals cover the text; the traces cover the rest.
+- **Literals in GDScript**: Godot 4.8 accepts a line break inside a one-line string (measured in phase 07); the
+  tokenizer of `test_chapter_scripts.gd` keeps it and counts its line. Raw strings resolve nothing, but a backslash
+  before the quote or another backslash is kept with it (`tests/samples/literals_sample.gd` proves every kind).
 - **Hard shapes found**: no getter, no symbol key, no class instance, no integer-like key, no `null`, no -0 or NaN in any
   record. The SackRace of 7.9 is built at build time (`new SackRace(ASHES_SACKS)`) but reaches the records only through
   its `walk()` hooks in the errand's note.

@@ -343,8 +343,8 @@ All wrap Godot in `timeout`. Run from the repository root.
 | `npm run godot:screens -- [<scenario>...]` | the screenshot scenarios into `docs/screens-godot/` | 02+ |
 | `npm run godot:compare -- [--own] <name>` | TS and Godot screenshots side by side (`docs/screens-godot/compare/`); `--own`: against the port's own TS capture (`docs/screens-godot/ts/`) even where `docs/baselines/` has one (`<name>-own.png`) | 02+, 04 |
 | `godot --headless --path godot --fixed-fps 60 --audio-driver Dummy -- --runner=walk --stage=<key> [--steps=N] [--world=curved]` | a stage of DEBUG > STAGES walked on a scripted joystick and timed (build, first frame, ms per step and per frame, frames over 8 ms); under Xvfb as `godot:shot` runs (`godot/src/automation/walk.gd`) | 04 |
-| `npm run godot:smoke -- [<sub-level or group>...]` | plays sub-levels / flow checks headless; fails on script errors and missing textures | 02+ |
-| `npm run godot:trace -- --story=3.2` / `--greenzone [--inputs=<json>] [--steps=N] [--skip-ts]` | the same run in both engines, step by step (discrete fields exact, continuous ones within 1e-6); names the first step that differs (`scripts/godot/trace.sh`; with `--inputs` and no `--steps`, to the file's last event plus 50; `scripts/godot/route_inputs.mjs` writes an input file from a pilot played in the TS) | 01 (TS side), 05 (the Green Zone), 07 (the story) |
+| `npm run godot:smoke -- [<sub-level or group>...] [--auto]` | plays sub-levels (by skips as `scripts/story-smoke.mjs` plays them; with `--auto [--skill= --ending= --choice= --seed= --max=]` by the autopilot to their end; `UI`: DEBUG > STORY UI's sub-level) / flow checks headless; fails on script errors and missing textures | 02+, 07 (sub-levels) |
+| `npm run godot:trace -- --story=3.2 [--skill= --ending= --choice= --difficulty= --seed= --max=]` / `--greenzone [--inputs=<json>] [--steps=N] [--skip-ts]` | the same run in both engines, step by step (discrete fields exact, continuous ones within 1e-6); names the first step that differs (`scripts/godot/trace.sh`; with `--inputs` and no `--steps`, to the file's last event plus 50; `scripts/godot/route_inputs.mjs` writes an input file from a pilot played in the TS) | 01 (TS side), 05 (the Green Zone), 07 (the story) |
 | `npm run godot:playtest -- [the playtest flags]` | the autopilot through the campaign, headless; the report in the TS format | 09+ |
 | `npm run godot:compare-playtest -- <report> <baseline> [--only=<ids>] [--noise=<ids>]` | outcome-level comparison with `docs/baselines/playtest-*.md` (section 6, tier 3) | 09+ |
 | `npm run godot:web` / `godot:web:greenzone` | presets "Web" / "Web Green Zone" into `build/web/`, `build/web-greenzone/` | 00, 06 |
@@ -370,7 +370,9 @@ scripted traces of movement, actors, fights and mini-games built in the booted g
 replaced by the harness's seeded stream). Chromium is the default because the booted game is there; a pure dump may
 run in Node instead (named `<area>.node.dump.ts`; `run.mjs` imports it with Vite's `ssrLoadModule`, so the imports
 resolve as in the page and nothing new is installed; D8). The chapters' skeleton and text dump needs `vi.mock` and
-runs under Vitest: it records literals and strings. Format:
+runs under Vitest (named `<area>.vitest.dump.ts`, run with `scripts/godot/vitest.dump.config.ts`; phase 07): it records
+literals and strings (`reference/skeleton-format.md`); a Node module run with its area (`SCRIPT_DUMPS` of `run.mjs`) adds
+the chapters' string literals (`scripts/godot/chapter_strings.mjs`). Format:
 - integers as JSON numbers, except -0; every other double, -0, NaN and the infinities as the string
   `"d:<16 hex digits>"` (its IEEE-754 bits; `JSON.stringify` would write -0 as `0`): reading bits is cheap and avoids
   Godot's decimal parser (`JSON` and `to_float` are not correctly rounded: the spike measured 1-ulp errors, the review
