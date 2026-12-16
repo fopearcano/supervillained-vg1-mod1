@@ -1,5 +1,53 @@
 {
  "fixtures": {
+  "actor/traces": {
+   "area": "actor",
+   "name": "traces",
+   "source": "src/entities/actor.ts, src/entities/steed.ts, src/entities/entity.ts",
+   "commit": "d523ef8fa51514054ea33274b910f95ac1f2ea61"
+  },
+  "actor/traces_discrete": {
+   "area": "actor",
+   "name": "traces_discrete",
+   "source": "src/entities/actor.ts, src/entities/steed.ts, src/entities/entity.ts",
+   "commit": "d523ef8fa51514054ea33274b910f95ac1f2ea61"
+  },
+  "ambush/director": {
+   "area": "ambush",
+   "name": "director",
+   "source": "src/systems/greenZone/ambushLogic.ts",
+   "commit": "d523ef8fa51514054ea33274b910f95ac1f2ea61"
+  },
+  "ambush/director_edges": {
+   "area": "ambush",
+   "name": "director_edges",
+   "source": "src/systems/greenZone/ambushLogic.ts",
+   "commit": "d523ef8fa51514054ea33274b910f95ac1f2ea61"
+  },
+  "ambush/director_random": {
+   "area": "ambush",
+   "name": "director_random",
+   "source": "src/systems/greenZone/ambushLogic.ts",
+   "commit": "d523ef8fa51514054ea33274b910f95ac1f2ea61"
+  },
+  "ambush/entries": {
+   "area": "ambush",
+   "name": "entries",
+   "source": "src/systems/greenZone/ambushEntry.ts",
+   "commit": "d523ef8fa51514054ea33274b910f95ac1f2ea61"
+  },
+  "ambush/runs": {
+   "area": "ambush",
+   "name": "runs",
+   "source": "src/systems/greenZone/ambushEntry.ts",
+   "commit": "d523ef8fa51514054ea33274b910f95ac1f2ea61"
+  },
+  "ambush/stands": {
+   "area": "ambush",
+   "name": "stands",
+   "source": "src/systems/greenZone/ambushEntry.ts",
+   "commit": "d523ef8fa51514054ea33274b910f95ac1f2ea61"
+  },
   "apron/rect": {
    "area": "apron",
    "name": "rect",
@@ -720,6 +768,48 @@
    "source": "tests/fixtures/config.json",
    "commit": "a5734632d082f5449306208d5325f3c8627f798b"
   },
+  "critters/ball": {
+   "area": "critters",
+   "name": "ball",
+   "source": "src/entities/critters.ts, src/entities/entity.ts, src/systems/greenZone/threatLogic.ts",
+   "commit": "d523ef8fa51514054ea33274b910f95ac1f2ea61"
+  },
+  "critters/cat": {
+   "area": "critters",
+   "name": "cat",
+   "source": "src/entities/critters.ts, src/entities/entity.ts, src/systems/greenZone/threatLogic.ts",
+   "commit": "d523ef8fa51514054ea33274b910f95ac1f2ea61"
+  },
+  "critters/hidden": {
+   "area": "critters",
+   "name": "hidden",
+   "source": "src/entities/items.ts, src/entities/entity.ts",
+   "commit": "d523ef8fa51514054ea33274b910f95ac1f2ea61"
+  },
+  "critters/poop": {
+   "area": "critters",
+   "name": "poop",
+   "source": "src/entities/items.ts, src/entities/entity.ts, src/systems/world/map.ts",
+   "commit": "d523ef8fa51514054ea33274b910f95ac1f2ea61"
+  },
+  "critters/pug": {
+   "area": "critters",
+   "name": "pug",
+   "source": "src/entities/critters.ts, src/entities/entity.ts, src/systems/greenZone/threatLogic.ts, src/systems/world/map.ts",
+   "commit": "d523ef8fa51514054ea33274b910f95ac1f2ea61"
+  },
+  "critters/small": {
+   "area": "critters",
+   "name": "small",
+   "source": "scripts/godot/dump/critters.dump.ts",
+   "commit": "d523ef8fa51514054ea33274b910f95ac1f2ea61"
+  },
+  "critters/treat": {
+   "area": "critters",
+   "name": "treat",
+   "source": "src/entities/items.ts, src/entities/entity.ts",
+   "commit": "d523ef8fa51514054ea33274b910f95ac1f2ea61"
+  },
   "curve/curve_for": {
    "area": "curve",
    "name": "curve_for",
@@ -768,6 +858,66 @@
    "source": "src/core/math/depth.ts",
    "commit": "888db287100e9852c0ab5537e3f7156195bf53e4"
   },
+  "effects/bubble": {
+   "area": "effects",
+   "name": "bubble",
+   "source": "src/entities/effects/digestionBubble.ts",
+   "commit": "d523ef8fa51514054ea33274b910f95ac1f2ea61"
+  },
+  "effects/ellipse": {
+   "area": "effects",
+   "name": "ellipse",
+   "source": "pixi.js buildCircle (an Ellipse)",
+   "commit": "d523ef8fa51514054ea33274b910f95ac1f2ea61"
+  },
+  "effects/exit": {
+   "area": "effects",
+   "name": "exit",
+   "source": "src/entities/effects/exitMarker.ts, src/entities/prop.ts",
+   "commit": "d523ef8fa51514054ea33274b910f95ac1f2ea61"
+  },
+  "effects/forage": {
+   "area": "effects",
+   "name": "forage",
+   "source": "src/entities/effects/forageFx.ts",
+   "commit": "d523ef8fa51514054ea33274b910f95ac1f2ea61"
+  },
+  "effects/hide": {
+   "area": "effects",
+   "name": "hide",
+   "source": "src/entities/effects/hideMarker.ts",
+   "commit": "d523ef8fa51514054ea33274b910f95ac1f2ea61"
+  },
+  "effects/magnet": {
+   "area": "effects",
+   "name": "magnet",
+   "source": "src/entities/effects/magnetRings.ts",
+   "commit": "d523ef8fa51514054ea33274b910f95ac1f2ea61"
+  },
+  "effects/particles": {
+   "area": "effects",
+   "name": "particles",
+   "source": "src/entities/effects/particles.ts",
+   "commit": "d523ef8fa51514054ea33274b910f95ac1f2ea61"
+  },
+  "effects/popups": {
+   "area": "effects",
+   "name": "popups",
+   "source": "src/entities/effects/popups.ts, src/core/math/keptPlace.ts",
+   "commit": "d523ef8fa51514054ea33274b910f95ac1f2ea61"
+  },
+  "effects/rings": {
+   "area": "effects",
+   "name": "rings",
+   "source": "src/entities/effects/ringLayer.ts",
+   "commit": "d523ef8fa51514054ea33274b910f95ac1f2ea61"
+  },
+  "effects/waves": {
+   "area": "effects",
+   "name": "waves",
+   "source": "src/entities/effects/barkWaves.ts",
+   "commit": "d523ef8fa51514054ea33274b910f95ac1f2ea61"
+  },
   "emitter/random": {
    "area": "emitter",
    "name": "random",
@@ -815,6 +965,72 @@
    "name": "saved_at",
    "source": "src/ui/text/format.ts",
    "commit": "b29d6262ba57f6b5ec5075dd86d7c22ceb2c75b7"
+  },
+  "hide_spot/edges": {
+   "area": "hide_spot",
+   "name": "edges",
+   "source": "src/systems/greenZone/hideSpot.ts",
+   "commit": "d523ef8fa51514054ea33274b910f95ac1f2ea61"
+  },
+  "hide_spot/spots": {
+   "area": "hide_spot",
+   "name": "spots",
+   "source": "src/systems/greenZone/hideSpot.ts",
+   "commit": "d523ef8fa51514054ea33274b910f95ac1f2ea61"
+  },
+  "hide_spot/tips": {
+   "area": "hide_spot",
+   "name": "tips",
+   "source": "src/systems/greenZone/tipQueue.ts",
+   "commit": "d523ef8fa51514054ea33274b910f95ac1f2ea61"
+  },
+  "hud/banner": {
+   "area": "hud",
+   "name": "banner",
+   "source": "src/ui/hud/attackBanner.ts",
+   "commit": "d523ef8fa51514054ea33274b910f95ac1f2ea61"
+  },
+  "hud/consts": {
+   "area": "hud",
+   "name": "consts",
+   "source": "src/ui/hud/greenZoneHudLayout.ts, src/ui/hud/radar.ts",
+   "commit": "d523ef8fa51514054ea33274b910f95ac1f2ea61"
+  },
+  "hud/hud": {
+   "area": "hud",
+   "name": "hud",
+   "source": "src/ui/hud/greenZoneHud.ts, src/ui/hud/radar.ts, src/ui/hud/hungerBar.ts",
+   "commit": "d523ef8fa51514054ea33274b910f95ac1f2ea61"
+  },
+  "hud/hunger": {
+   "area": "hud",
+   "name": "hunger",
+   "source": "src/ui/hud/hungerBar.ts",
+   "commit": "d523ef8fa51514054ea33274b910f95ac1f2ea61"
+  },
+  "hud/layouts": {
+   "area": "hud",
+   "name": "layouts",
+   "source": "src/ui/hud/greenZoneHudLayout.ts",
+   "commit": "d523ef8fa51514054ea33274b910f95ac1f2ea61"
+  },
+  "hud/level": {
+   "area": "hud",
+   "name": "level",
+   "source": "src/ui/hud/greenZoneHudLayout.ts",
+   "commit": "d523ef8fa51514054ea33274b910f95ac1f2ea61"
+  },
+  "hud/shout": {
+   "area": "hud",
+   "name": "shout",
+   "source": "src/ui/effects/shout.ts",
+   "commit": "d523ef8fa51514054ea33274b910f95ac1f2ea61"
+  },
+  "hud/title": {
+   "area": "hud",
+   "name": "title",
+   "source": "src/ui/hud/greenZoneHudLayout.ts",
+   "commit": "d523ef8fa51514054ea33274b910f95ac1f2ea61"
   },
   "input/double_tap": {
    "area": "input",
@@ -1103,6 +1319,54 @@
    "name": "queries",
    "source": "src/systems/world/map.ts",
    "commit": "6740431b4c5d292b92dc3df4fd13112ddcc97e48"
+  },
+  "placement/before": {
+   "area": "placement",
+   "name": "before",
+   "source": "tests/fixtures/greenZoneTreats.json",
+   "commit": "d523ef8fa51514054ea33274b910f95ac1f2ea61"
+  },
+  "placement/level1": {
+   "area": "placement",
+   "name": "level1",
+   "source": "src/systems/greenZone/placement.ts",
+   "commit": "d523ef8fa51514054ea33274b910f95ac1f2ea61"
+  },
+  "placement/routes": {
+   "area": "placement",
+   "name": "routes",
+   "source": "src/systems/greenZone/placement.ts",
+   "commit": "d523ef8fa51514054ea33274b910f95ac1f2ea61"
+  },
+  "placement/scoring": {
+   "area": "placement",
+   "name": "scoring",
+   "source": "src/systems/greenZone/scoring.ts",
+   "commit": "d523ef8fa51514054ea33274b910f95ac1f2ea61"
+  },
+  "placement/seeds": {
+   "area": "placement",
+   "name": "seeds",
+   "source": "src/systems/greenZone/placement.ts",
+   "commit": "d523ef8fa51514054ea33274b910f95ac1f2ea61"
+  },
+  "placement/shapes": {
+   "area": "placement",
+   "name": "shapes",
+   "source": "src/systems/greenZone/placement.ts",
+   "commit": "d523ef8fa51514054ea33274b910f95ac1f2ea61"
+  },
+  "placement/spots": {
+   "area": "placement",
+   "name": "spots",
+   "source": "src/systems/greenZone/placement.ts",
+   "commit": "d523ef8fa51514054ea33274b910f95ac1f2ea61"
+  },
+  "placement/turns": {
+   "area": "placement",
+   "name": "turns",
+   "source": "src/systems/greenZone/placement.ts",
+   "commit": "d523ef8fa51514054ea33274b910f95ac1f2ea61"
   },
   "player/animator": {
    "area": "player",
@@ -1505,6 +1769,54 @@
    "name": "renders",
    "source": "src/core/render/text/pixelText.ts",
    "commit": "b29d6262ba57f6b5ec5075dd86d7c22ceb2c75b7"
+  },
+  "threats/angles": {
+   "area": "threats",
+   "name": "angles",
+   "source": "src/systems/greenZone/threatLogic.ts",
+   "commit": "d523ef8fa51514054ea33274b910f95ac1f2ea61"
+  },
+  "threats/attack": {
+   "area": "threats",
+   "name": "attack",
+   "source": "src/systems/greenZone/threatLogic.ts",
+   "commit": "d523ef8fa51514054ea33274b910f95ac1f2ea61"
+  },
+  "threats/bark": {
+   "area": "threats",
+   "name": "bark",
+   "source": "src/systems/greenZone/threatLogic.ts",
+   "commit": "d523ef8fa51514054ea33274b910f95ac1f2ea61"
+  },
+  "threats/cone": {
+   "area": "threats",
+   "name": "cone",
+   "source": "src/systems/greenZone/threatLogic.ts",
+   "commit": "d523ef8fa51514054ea33274b910f95ac1f2ea61"
+  },
+  "threats/flee": {
+   "area": "threats",
+   "name": "flee",
+   "source": "src/systems/greenZone/threatLogic.ts",
+   "commit": "d523ef8fa51514054ea33274b910f95ac1f2ea61"
+  },
+  "threats/magnet": {
+   "area": "threats",
+   "name": "magnet",
+   "source": "src/systems/greenZone/threatLogic.ts",
+   "commit": "d523ef8fa51514054ea33274b910f95ac1f2ea61"
+  },
+  "threats/nearest": {
+   "area": "threats",
+   "name": "nearest",
+   "source": "src/systems/greenZone/threatLogic.ts",
+   "commit": "d523ef8fa51514054ea33274b910f95ac1f2ea61"
+  },
+  "threats/waves": {
+   "area": "threats",
+   "name": "waves",
+   "source": "src/systems/greenZone/threatLogic.ts",
+   "commit": "d523ef8fa51514054ea33274b910f95ac1f2ea61"
   },
   "title/frames": {
    "area": "title",

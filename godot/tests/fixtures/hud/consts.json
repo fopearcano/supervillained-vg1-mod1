@@ -1,0 +1,9 @@
+{"source":"src/ui/hud/greenZoneHudLayout.ts, src/ui/hud/radar.ts","cases":{
+"STAR_STEP":13,
+"ZONE_TEXT_W":80,
+"BAND_BOTTOM":60,
+"COVER_INSET":2,
+"BANNER_LANDSCAPE":{"LINE1":50,"LINE2":70,"SMALL":34,"HINT":46,"SAVED":56},
+"BANNER_JITTER":3,
+"RADAR_R":17
+}}
