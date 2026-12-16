@@ -698,6 +698,20 @@ static func _decode_buildings(id: String, def: Variant, dir: String, bank: BankS
 		_warn_once("%s:buildings:%s" % [bank.name, id], "%s art, %s: %s; using stand-ins for its buildings" % [bank.name, id, error])
 
 
+## The text of a bank's manifest.json at `url` (null when there is none: the TS's 404). Godot-only: the Green Zone test
+## edition (Edition.is_greenzone()) ships each bank's manifest cut down to its zones, as the TS's vite.config.ts writes it
+## over the bank's own in the edition's build: the dump's godot/data/edition/<bank folder, '_' for '-'>.json, `manifest`
+## (GreenZoneEdition.edition_bank; the export presets of the edition leave the banks' own manifests out).
+static func _manifest_text(dir: String, url: String) -> Variant:
+	if Edition.is_greenzone():
+		var cut: String = "res://data/edition/%s.json" % dir.trim_suffix("/").get_file().replace("-", "_")
+		if FileAccess.file_exists(cut):
+			return String(JsData.load(cut)["manifest"])
+	if not FileAccess.file_exists(url):
+		return null
+	return FileAccess.get_file_as_string(url)
+
+
 ## Load a bank once (at boot, or when OPTIONS > ART changes) and make it the one new stages are built from; World and
 ## level texture construction stay synchronous. Without an argument: the bank last asked for. (The TS decodes it
 ## asynchronously and switches only once it is decoded, so a stage built meanwhile still has a complete bank; here the
@@ -720,10 +734,11 @@ static func _load_bank(which: String, bank: BankState) -> void:
 	var url: String = dir + "manifest.json"
 	var error: String = ""
 	var raw: Variant = null
-	if not FileAccess.file_exists(url):
+	var text: Variant = _manifest_text(dir, url)
+	if text == null:
 		error = "Error: manifest HTTP 404"
 	else:
-		raw = JsJson.parse(FileAccess.get_file_as_string(url))
+		raw = JsJson.parse(text)
 		if JsJson.failed(raw):
 			error = "SyntaxError: %s is not valid JSON" % url.get_file()
 		else:

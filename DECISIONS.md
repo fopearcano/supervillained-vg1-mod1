@@ -6053,3 +6053,43 @@ until the flow comes in phase 06):
 - **Freeing.** Pooled sprites and texts (particles, popups) and the glitch's viewport are freed with their owner
   (`NOTIFICATION_PREDELETE`; the TS leaves them to the collector); PIXI's `destroy()` of popup icons and bark waves is
   `remove_child` plus `queue_free`; a dismount frees the steed, as Zampanò's does.
+
+Phase 06 (Green Zone edition), the deviations from the TS and the plan it took (each in `docs/godot-port/STATUS.md`,
+"Deviations"; none changes a rule of the game; the owner sees the first two):
+- **The full game's title before the story.** Phase 06 ports the walk's half of `Flow` (core/flow/flow.gd): the title
+  shows NEW GAME, CONTINUE, COUCH, OPTIONS, GLOSSARY, QUIT; until the story (phase 09) the story's four rows click and
+  open the DEBUG menu over the title in a debug build (the test APKs; nothing but the click in a release build, none
+  exported before phase 17), OPTIONS' LEVELS (REPLAY) and WONDERS BOOK do nothing, and Level End counts the story's
+  coins as a new campaign's (0: the TS's `story.state.coins` with no saved story), as the TS's `?skip=game` does on a
+  fresh install.
+- **The DEBUG menu behind the title** (README D13): in a debug build of the full game, a finger held still on the
+  SUPERVILLAINED lettering for two seconds, or F2, opens it over the title (automation/debug_gate.gd, real time, the
+  window's own events); its Back and Escape close it. The edition has none (the TS edition has no debug URLs).
+- **Two entries, one scene.** Godot has one main scene: its script (main.gd) loads `main_green_zone.gd` or
+  `main_game.gd` by its path, so the edition never loads (nor static-initializes) a full-game class; the scan of what
+  the edition reaches stands for the TS test's import walk.
+- **The edition's files.** The TS bundles only what its entry imports; the Godot presets export every resource minus
+  an exclude list written from the edition data (`scripts/godot/edition_filter.py`, checked fresh by verify): the
+  sprites, bank files, music, baked sounds and data the edition never asks for are left out; every script is shipped
+  (unreached ones are never loaded). The banks' cut manifests (vite.config.ts writes them into the TS edition's build)
+  are exported by the data dump into `godot/data/edition/` and read by EnvironmentArt in the edition.
+- **Container filters through SubViewports.** `FilterStack` (the walk's world root: the title's blur and film glitch,
+  the attack's glitch) replaces phase 05's WorldGlitch; the title's lettering draws through a SubViewport of PIXI's
+  filter frame (recomputed at layout and in `enter`, not at every render; its texture the frame's size: the shader works
+  in texels from the frame's top either way), the footer's glow and the snap's halo through `BlurFilter.Chain` (frames
+  fixed per layout, holding the halo at its largest). The lettering's and the glow's viewports keep rendering while the
+  title is hidden under a menu (PIXI draws nothing then): time only.
+- **Loads at once.** The title's portrait frames and the snap's picture are there synchronously: the TS's first layout
+  with a reserved portrait height and its snap waiting for the picture's promise (a microtask after the steps of the
+  frame or the automation batch that pushed it) never happen; a trace that crosses the level end would see the snap
+  start up to a batch earlier (README, section 6: a TS load at a batch's end).
+- **Blend and mask.** PIXI's 'add' blend is Godot's BLEND_MODE_ADD (the same colours; the alpha channel differs, unseen
+  on the opaque view); the title's shine mask is `clip_children` (an opaque mask: the same result).
+- **A scene never pushed frees its root** (SvScene's NOTIFICATION_PREDELETE): Level End is made before the snap and
+  pushed when it finishes; were the snap taken off some other way, its root would otherwise stay an orphan node.
+- **Automation.** The smoke groups and screens recipes start from the title (the DEBUG menu opened over it where they
+  need it); recipes standing for a page at `?skip=game` reseed the stream (`Runner.play_fresh_walk`); the gz-* screens
+  reach the briefing as the story's 1.0 does (`playWithBriefing` under a glitch) and are compared with TS twins made by
+  the same calls (`scripts/godot/ts_shots.mjs`), since the baselines came through the story's card (SKIP SCENE in the
+  pause, CONTINUE at Level End); `gz-card` (the story's card) comes with the story in phase 09. The web smoke plays the
+  web export by keys with wall-clock waits (the web build has no automation hook).

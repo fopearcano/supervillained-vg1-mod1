@@ -1,0 +1,5 @@
+{"source":"src/ui/screens/briefingScene.ts","cases":{
+"n":60,
+"presses":[5,40],
+"steps":[[true,0],[true,0],[true,0],[true,0],[true,0],[true,0],[true,0],[true,0],[true,0],[true,0],[true,0],[true,0],[true,0],[true,0],[true,0],[true,0],[true,0],[true,0],[true,0],[true,0],[true,0],[true,0],[true,0],[true,0],[false,0],[false,0],[false,0],[false,0],[false,0],[false,0],[false,0],[false,0],[false,0],[false,0],[false,0],[false,0],[false,0],[false,0],[false,0],[false,0],[false,1],[false,1],[false,1],[false,1],[false,1],[false,1],[false,1],[true,1],[true,1],[true,1],[true,1],[true,1],[true,1],[true,1],[true,1],[true,1],[true,1],[true,1],[true,1],[true,1]]
+}}

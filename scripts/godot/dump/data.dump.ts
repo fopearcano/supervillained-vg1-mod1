@@ -19,6 +19,11 @@
  *   GOMONA_CHARACTER, MENOMALE_CHARACTER, PROFESSOR_CHARACTER; animationTiming.ts holds functions only), nativeCast.ts
  *   (HUMAN_CAST_KEYS, HUMANS: each human's pack and box, HUMAN_CAST, DOGE_CHARACTER) and steedArt.ts's tables.
  * - `brief_art.json`: BRIEF_STRIPS. `green_zone_edition.json`: every data export of src/greenZoneEdition.ts.
+ * - `edition/<bank>.json` (phase 06; the bank's folder with '_' for '-': `edition/environment_ink.json`), for each of
+ *   EDITION_BANKS: `manifest`, the text of the bank's manifest cut down to
+ *   the edition's zones exactly as vite.config.ts writes it into the edition's build (`JSON.stringify(editionBank(m)
+ *   .manifest)`: EnvironmentArt reads it in the edition in place of the bank's own manifest.json), and `files`, the
+ *   bank's files that cut manifest names (scripts/godot/edition_filter.py keeps them in the edition's export).
  * Each module's exports are checked against the lists below: a new data export fails the dump until it is exported.
  * Two tables the TS keeps private are read where they are written: HEAD_FITS's keys and build.ts's BOOT_CHARACTERS
  * expression come from the sources' text (Vite's `?raw`), so a change there fails the dump instead of going stale.
@@ -272,6 +277,21 @@ async function manifestFile(): Promise<DataFile> {
   );
 }
 
+/** The edition's cut bank manifests (see the header): the bank's manifest as the dev server serves it from public/. */
+async function editionBankFiles(): Promise<DataFile[]> {
+  const out: DataFile[] = [];
+  for (const bank of edition.EDITION_BANKS) {
+    const res = await fetch(`/${bank}/manifest.json`);
+    if (!res.ok) throw new Error(`data dump: public/${bank}/manifest.json: HTTP ${res.status}`);
+    const cut = edition.editionBank((await res.json()) as edition.BankManifest);
+    out.push(dataFile(`edition/${bank.replaceAll('-', '_')}`, `src/greenZoneEdition.ts, public/${bank}/manifest.json`, {
+      manifest: JSON.stringify(cut.manifest),
+      files: cut.files,
+    }));
+  }
+  return out;
+}
+
 export async function dump(): Promise<DataFile[]> {
   return [
     ...mapFiles(),
@@ -283,5 +303,6 @@ export async function dump(): Promise<DataFile[]> {
     dataFile('green_zone_edition', 'src/greenZoneEdition.ts', exportsOf('src/greenZoneEdition.ts', edition as Mod, [
       'EDITION_TAGS', 'WALK_CHARACTERS', 'EDITION_BOOT', 'EDITION_BANKS', 'EDITION_ZONES', 'EDITION_FILES',
     ])),
+    ...(await editionBankFiles()),
   ];
 }

@@ -4,9 +4,8 @@ extends TestCase
 ## strips delivered (scripts/art/import_brief.py writes it; in the port the data file godot/data/brief_art.json); a
 ## listed sprite loads its strip (godot/src/core/assets/manifest.gd's SPRITES hold the `file` after the TS's `brief`),
 ## an absent one keeps its drawing in code and no file is asked for. The strips are read from res://art/ (PngPixels).
-## Cases of later phases:
-## - 'keeps them the story's': its last line, no brief strip among the Green Zone edition's files (EDITION_FILES,
-##   src/greenZoneEdition.ts): phase 06.
+## Cases of later phases (the last line of 'keeps them the story's', no brief strip among the Green Zone edition's
+## files, came in phase 06 with godot/src/green_zone_edition.gd):
 ## - describe('the band's drawings from delivered strips'), both cases (deliveredWorldArt, worldArt, deliveredPulley,
 ##   BAND_ART: src/ui/story/band/): phase 08.
 
@@ -64,7 +63,10 @@ func test_keeps_them_the_storys_kit_pieces_are_story_items_the_bands_strips_not(
 		check(Manifest.STORY_ITEM_KEYS.has(key), key)
 	for key: String in Manifest.BAND_STRIP_KEYS:
 		check(not Manifest.STORY_ITEM_KEYS.has(key), key)
-	# No brief strip among EDITION_FILES (the Green Zone edition's files): phase 06.
+	# No brief strip among EDITION_FILES (the Green Zone edition's files).
+	var strips: Dictionary = JsData.load("res://data/brief_art.json")["BRIEF_STRIPS"]
+	for file: Variant in strips.values():
+		check(not GreenZoneEdition.EDITION_FILES.has(String(file)), "%s not shipped in the edition" % file)
 
 ## The TS checks the text of briefArt.ts, the one format the importer reads and rewrites (`  key: 'path',` lines);
 ## that file stays the TS's until phase 16 retargets the importer at godot/data/brief_art.json. Here, what that format

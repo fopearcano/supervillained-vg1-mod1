@@ -1,8 +1,13 @@
 #!/usr/bin/env bash
-# npm run godot:web | godot:apk | godot:release: the export presets (README, D10) into build/.
-#   web      preset "Web"              -> build/web/index.html (+ .wasm, .pck, .js)
-#   apk      preset "Android" (debug)  -> build/apk/SUPERVILLAINED-godot-debug.apk
-#   release  preset "Android Release"  -> build/apk/SUPERVILLAINED-godot-release.apk (the preset comes in phase 17)
+# npm run godot:web | godot:web:greenzone | godot:apk | godot:apk:greenzone | godot:release: the export presets (README,
+# D10) into build/.
+#   web            preset "Web"                       -> build/web/index.html (+ .wasm, .pck, .js)
+#   web-greenzone  preset "Web Green Zone"            -> build/web-greenzone/index.html (the test edition, phase 06)
+#   apk            preset "Android" (debug)           -> build/apk/SUPERVILLAINED-godot-debug.apk
+#   apk-greenzone  preset "Android Green Zone" (debug) -> build/apk/SUPERVILLAINED-godot-greenzone-debug.apk (phase 06)
+#   release        preset "Android Release"           -> build/apk/SUPERVILLAINED-godot-release.apk (the preset comes in phase 17)
+# The Green Zone presets carry the feature `greenzone` and the filters scripts/godot/edition_filter.py writes (checked
+# fresh first: a stale filter would ship the wrong files).
 # Every APK is signed with the port's one key, godot/keystores/port-debug.keystore (alias androiddebugkey,
 # password android: a debug key, not a secret), passed through Godot's GODOT_ANDROID_KEYSTORE_* variables; no
 # path or password is in export_presets.cfg. The art is synced first, so an export never ships stale art.
@@ -53,19 +58,33 @@ check_apk() {  # the signature and the badging, as SETUP.md section 5 shows them
   grep -E "^package|SdkVersion|native-code" <<<"$out" | cut -c1-160
 }
 
+edition_fresh() { python3 -I scripts/godot/edition_filter.py --check || exit 1; }
+
 case "$TARGET" in
   web)
     export_preset release "Web" "$PWD/build/web/index.html"
     for f in index.html index.wasm index.pck index.js; do [ -s "build/web/$f" ] || { echo "export: no build/web/$f"; exit 1; }; done
     ;;
+  web-greenzone)
+    edition_fresh
+    export_preset release "Web Green Zone" "$PWD/build/web-greenzone/index.html"
+    for f in index.html index.wasm index.pck index.js; do
+      [ -s "build/web-greenzone/$f" ] || { echo "export: no build/web-greenzone/$f"; exit 1; }
+    done
+    ;;
   apk)
     export_preset debug "Android" "$PWD/build/apk/SUPERVILLAINED-godot-debug.apk"
     check_apk "$PWD/build/apk/SUPERVILLAINED-godot-debug.apk"
+    ;;
+  apk-greenzone)
+    edition_fresh
+    export_preset debug "Android Green Zone" "$PWD/build/apk/SUPERVILLAINED-godot-greenzone-debug.apk"
+    check_apk "$PWD/build/apk/SUPERVILLAINED-godot-greenzone-debug.apk"
     ;;
   release)
     preset_exists "Android Release" || { echo "export: the preset \"Android Release\" comes in phase 17"; exit 1; }
     export_preset release "Android Release" "$PWD/build/apk/SUPERVILLAINED-godot-release.apk"
     check_apk "$PWD/build/apk/SUPERVILLAINED-godot-release.apk"
     ;;
-  *) echo "usage: scripts/godot/export.sh web|apk|release"; exit 2 ;;
+  *) echo "usage: scripts/godot/export.sh web|web-greenzone|apk|apk-greenzone|release"; exit 2 ;;
 esac

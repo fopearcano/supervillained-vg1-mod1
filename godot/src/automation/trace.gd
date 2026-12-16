@@ -5,7 +5,7 @@
 ##
 ## Booted and stepped as ts_trace.mjs boots and steps the TS game: the run's storage emptied and SvRandom seeded with 1
 ## (Runner.before_boot, the harness's openStepped), the walk alone as the first scene (trace.sh passes --skip=game: main.gd opens it as the TS's
-## ?skip=game: GameScene.play_alone, standing for WalkFlow.play until phase 06), the real-time loop stopped (Runner);
+## ?skip=game: the flow's `play`, WalkFlow.play), the real-time loop stopped (Runner);
 ## then batches of TRACE_BATCH steps: before each step its input events (applied to the game's SvInput as the page's
 ## `__trace.apply`: `override` null or {x, y[, run, guard]}, `trigger`, `pushTap`), the step (`Sv.step(1)`: one logic step
 ## and one render), the step's line. At a batch's end the TS lets its asynchronous loads land (`settle`); Godot loads

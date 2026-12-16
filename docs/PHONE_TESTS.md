@@ -250,3 +250,30 @@ Play each one upright, then again with the phone held sideways (OPTIONS > LANDSC
   sides, and 270 tall held sideways. On an old 384-px Android at 1.5 it is unchanged upright (192
   wide at 3x) and 270 tall at 2x held sideways, with thin bars above and below. Where the view
   changed, the joystick and buttons are a third smaller than before.
+
+## Godot builds (the port, docs/godot-port/; phase 06)
+
+Two apps that install next to the current ones (they are signed with the port's own key, so each new APK installs over
+the last): **SV GZ GODOT** (`SUPERVILLAINED-godot-greenzone-debug.apk`, the Green Zone test edition) and **SV GODOT**
+(`SUPERVILLAINED-godot-debug.apk`, the full game, the story still to come). The saves start fresh (a Godot app cannot
+read the current apps' saves).
+- **The Green Zone app from its own icon**: the title (a glitch entrance, the music and the disco lights once the music
+  plays, Zampanò's portrait, PLAY / OPTIONS / QUIT, TEST: THE GREEN ZONE under CRUSADER, the lives counter: tap it, and
+  SUPERVOID.CODE at the bottom).
+- OPTIONS: SOUND, MUSIC, SOUNDS, CONTROLS (the walk's alone), ART (the title comes back in the other bank), WORLD,
+  LANDSCAPE, BACK.
+- PLAY → the briefing → tap → the walk to the exit: the "You've been supervillained" snap, then Level End (stars one by
+  one, RETRY and TITLE both ask first). Starve twice: Game Over, RETRY (asks first).
+- MENU in the walk: the pause (RESUME, RESTART and QUIT TO TITLE ask first, the sound rows, CONTROLS).
+- **Back on every screen**: on the title it is QUIT (the app closes); on OPTIONS, CONTROLS, a question, the pause, Level End
+  and Game Over it goes back one step; in the walk it pauses, on the pause it resumes.
+- QUIT closes the app; SUPERVOID.CODE opens the browser.
+- **LANDSCAPE** (OPTIONS, on by default): with the phone's rotation lock off, turn the phone: the title, the briefing, the
+  walk, the pause and Level End lay out sideways; with the lock on, the app stays upright.
+- The notch or the camera hole: nothing of the title or the HUD under it.
+- The screen stays on during the walk; after a swipe from the edge (the system bars), the app goes back to full screen.
+- Send the app to the background during the walk (home button), come back: the walk is paused and the sound comes back.
+- **The full game's app (SV GODOT)**: the same title with NEW GAME / CONTINUE / COUCH / OPTIONS / GLOSSARY / QUIT; the
+  story's rows open the DEBUG menu until the story comes (phase 09). Hold a finger on the SUPERVILLAINED lettering for two
+  seconds (or press F2 on a keyboard): the DEBUG menu (GREEN ZONE, OPTIONS, CONTROLS, CONFIRM, SPRITES, SOUNDS, STAGES,
+  ART, QUIT); Back closes it.

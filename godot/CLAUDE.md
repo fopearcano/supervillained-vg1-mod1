@@ -182,7 +182,8 @@ Layers as in the TS (an import points down): `main.gd` and `core/flow` -> `conte
   `Runner.sv()` (the `/root/Sv` node). Every runner counts as a touch screen (`Display.touch_override`), as the harness's
   pages do, and seeds `SvRandom` (seed 1, `--seed=N`). A new screenshot scenario is a row of `ScreensRunner`'s table, a
   new smoke check a group of `Smoke`'s.
-- Until the title exists (phase 06) every build opens on the DEBUG menu (`DebugMenuScene`), the web export included.
+- Until the title existed (phase 06) every build opened on the DEBUG menu (`DebugMenuScene`); since phase 06 both
+  editions open on their title.
 
 ## Assets and audio (phase 03)
 
@@ -269,6 +270,42 @@ Layers as in the TS (an import points down): `main.gd` and `core/flow` -> `conte
   from a pilot played in the TS (`inputs/greenzone-ambush.json`); a file must end before the TS flow's level end (1.1 s
   after the exit), which the port has no screen for until phase 06.
 - Time: the unit suite takes about 4 min 45 s (`test.sh`'s timeout is 900 s since this phase).
+
+## The flow and the Green Zone edition (phase 06)
+
+- Entries: `godot/src/main.gd` (the main scene's script, both editions) reads the options, sets the runners up, then
+  `load()`s the build's entry by its literal path: `main_green_zone.gd` (`MainGreenZone.boot`, mainGreenZone.ts) when
+  `Edition.is_greenzone()`, else `main_game.gd` (`MainGame.boot`, main.ts). A script loads (and static-initializes) every
+  class it names, so main.gd names neither entry's classes and the edition's entry reaches no story file
+  (`test_green_zone_edition.gd` scans class names and literal loads). The flow lives as long as main.gd's `flow` and Sv's.
+- The flows: `WalkFlow` (walkFlow.ts), `GreenZoneFlow`, `Flow` (the walk half until phase 09: the story's rows open the
+  DEBUG menu in a debug build; `open_debug`). Hooks and actions that only call the flow are its bound methods: a
+  bound-method Callable holds no reference to its object, a lambda that uses `self` holds one, so a lambda stored in an
+  object the flow holds (the walk scene's hooks) would be a cycle never freed. A lambda that needs the scene it is given
+  to (a question's NO, the snap's done) holds it through a `weakref`.
+- A container's PIXI filter list (`container.filters = [a, b]`) is a `FilterStack` (core/render/filters/filter_stack.gd:
+  the frame the view grown by the summed paddings, pooled sizes a power of two or the screen's, a SubViewport per pass);
+  the walk's world root has one (`GameScene.world_filters`: the title's `[blur, glitch]`, the attack's `[glitch]`, `[]`).
+  A SubViewport's canvas (its `canvas_transform`) and texture exist only inside the tree: set them on `tree_entered`.
+  A single filtered sprite or text uses `BlurFilter.Chain` (the title's footer glow, the snap's halo) or a SubViewport of
+  its own (TitleLogo's text glitch, `set_view` gives it the screen to clip its frame to).
+- A scene made and never pushed frees its root with it (SvScene's `NOTIFICATION_PREDELETE`); one taken off the stack is
+  freed by the manager (queued).
+- The DEBUG menu (README D13) opens over the full game's title in a debug build: `Flow.open_debug()`, by the debug gate
+  (automation/debug_gate.gd: a finger held 2 s on the lettering, or F2) and the story's rows; it holds the flow, its Back
+  and Escape close it. Smoke groups and screens recipes that need it open it from the title (`Smoke.open_debug_menu`).
+- The edition: the presets "Web Green Zone" and "Android Green Zone" (feature `greenzone`, their own ids and names)
+  export every resource minus the `exclude_filter` `scripts/godot/edition_filter.py` writes from the edition data
+  (verify runs `--check`: run it after a delivery changes public/); EnvironmentArt reads the banks' cut manifests from
+  `godot/data/edition/<bank, _ for ->.json` in the edition. Runners play it with `--edition=greenzone`:
+  `npm run godot:smoke -- --edition=greenzone [groups]` (Smoke.EDITION_GROUPS: menus-walk, walk), screens named
+  `edition-*`, `npm run godot:websmoke` (the web export in Chromium by keys).
+- Recipes that stand for a page opened at `?skip=game` start the walk on a fresh stream (`Runner.play_fresh_walk`: the
+  run's seed again, then `flow.play(1)`): the boot's title draws numbers the TS's page never drew.
+- GDScript: a `for` loop's variable keeps its last value (and the array it walked) until the function returns: free or
+  drop things in a helper function of their own when a test checks they are gone (`test_walk_flow_lifecycle.gd`,
+  `_free_dropped`). A lambda whose body goes on to the next line inside call arguments does not parse: make it a local
+  first (`var playing: Callable = func() -> bool: ...`).
 
 ## Tests
 

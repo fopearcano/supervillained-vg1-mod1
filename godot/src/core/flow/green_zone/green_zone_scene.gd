@@ -22,11 +22,10 @@
 ##   godot/CLAUDE.md, "Tests"); the closures the TS writes over `this` (`attackHeld`, the ambush's view, the bubble's
 ##   state, the footsteps' terrain) read the same objects through locals for the same reason; the handlers the scene
 ##   adds to its own Emitter hold it until `exit` clears the Emitter, as in the TS;
-## - the attack glitch: the TS puts a GlitchFilter on the world's root (`worldRoot.filters = [f]`); here the world's
-##   root is drawn through the GlitchFilter's material by `GameScene.WorldGlitch` (a SubViewport of the view and a
-##   Sprite2D in the root's place), on and off exactly when the TS adds and removes the filter;
-## - `play_alone`: the walk alone (DEBUG > GREEN ZONE, `--skip=game`) until the flow comes (phase 06), as WalkFlow.play
-##   does it, its hooks returning to the DEBUG menu.)
+## - the world root's filters: the TS sets `worldRoot.filters` (the attack's GlitchFilter here; the title's blur and
+##   film glitch and `[]` in WalkFlow); here `world_filters`, a FilterStack (core/render/filters/filter_stack.gd: the
+##   root drawn through the filters' materials, on and off exactly when the TS sets the list): one holder for all of
+##   them.)
 class_name GameScene
 extends SvScene
 
@@ -78,97 +77,6 @@ class Access extends RefCounted:
 		world.remove_entity(e)
 
 
-## Godot-only (README, D6): the TS's `worldRoot.filters = [attackFilter]`. PIXI draws a filtered container into a texture
-## of its frame (the view: the world covers it) and runs the filter's shader over it; here the world's root moves into
-## `viewport`, a SubViewport of the view's size (transparent, nearest, pixel-snapped like the logical view), and
-## `display`, a Sprite2D showing its texture through the glitch's material, takes the root's place in its parent. The
-## viewport renders only while the world is drawn through it; its texture is shown once it is inside the tree (a
-## viewport's canvas exists there alone), as CurveFilter's (core/render/filters/curve_filter.gd).
-class WorldGlitch extends RefCounted:
-	var viewport: SubViewport = SubViewport.new()
-	var display: Sprite2D = Sprite2D.new()
-	## The node drawn through it (the TS `worldRoot.filters[0] === f`), null when none.
-	var _layer: Node2D = null
-
-	func _init(material: ShaderMaterial) -> void:
-		viewport.disable_3d = true
-		viewport.transparent_bg = true
-		viewport.snap_2d_transforms_to_pixel = true
-		viewport.snap_2d_vertices_to_pixel = true
-		viewport.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST
-		viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
-		viewport.gui_disable_input = true
-		viewport.size = Vector2i(1, 1)
-		display.centered = false
-		display.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		display.material = material
-		display.add_child(viewport)
-		viewport.tree_entered.connect(_follow)
-
-	## The view's size (the filter's frame).
-	func resize(w: float, h: float) -> void:
-		var size: Vector2i = Vector2i(int(w), int(h))
-		if viewport.size != size:
-			viewport.size = size
-
-	func _follow() -> void:
-		if viewport.is_inside_tree() and display.texture == null:
-			display.texture = viewport.get_texture()
-
-	## Whether `layer` is drawn through it (the TS `layer.filters?.length === 1 && layer.filters[0] === f`).
-	func is_on(layer: Node2D) -> bool:
-		return _layer != null and _layer == layer
-
-	## The TS `layer.filters = [f]`: the layer leaves its parent for the viewport, the display takes its place.
-	func apply_to(layer: Node2D) -> void:
-		if _layer != null:
-			remove_from(_layer)
-		var parent: Node = layer.get_parent()
-		var index: int = layer.get_index() if parent != null else 0
-		if parent != null:
-			parent.remove_child(layer)
-			parent.add_child(display)
-			parent.move_child(display, index)
-		viewport.add_child(layer)
-		_layer = layer
-		viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-		_follow()
-
-	## The TS `layer.filters = []`: the layer back in the display's place, the viewport no longer drawn.
-	func remove_from(layer: Node2D) -> void:
-		if _layer != layer:
-			return
-		viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
-		var parent: Node = display.get_parent()
-		var index: int = display.get_index() if parent != null else 0
-		if layer.get_parent() == viewport:
-			viewport.remove_child(layer)
-		if parent != null:
-			parent.remove_child(display)
-			parent.add_child(layer)
-			parent.move_child(layer, index)
-		_layer = null
-
-	## PIXI's `filter.destroy()`: the display and its viewport freed (with the layer, if it is still drawn through them
-	## and its owner has not taken it out: World.destroy does).
-	func destroy() -> void:
-		if not is_instance_valid(display):
-			return
-		var parent: Node = display.get_parent()
-		if parent != null:
-			parent.remove_child(display)
-		display.queue_free()
-		_layer = null
-
-	## The display and its viewport, out of the tree while the glitch is off, go with it when the scene goes without
-	## `exit` (the app quitting on the walk): a node is not reference-counted (inside the scene's root, the root's
-	## freeing takes them).
-	func _notification(what: int) -> void:
-		if what == NOTIFICATION_PREDELETE and is_instance_valid(display) and display.get_parent() == null \
-				and not display.is_queued_for_deletion():
-			display.free()
-
-
 ## readonly
 var game: Game
 ## readonly: the LevelDef.
@@ -217,7 +125,8 @@ var _keep_out: KeepOut = null
 ## Godot-only: the controllers' WorldAccess (see the header).
 var _access: Access
 ## Godot-only: what draws the world through the attack glitch (see the header).
-var _world_glitch: WorldGlitch = WorldGlitch.new(_attack_filter.material)
+## Godot-only: the world root's filters (the TS `worldRoot.filters`): FilterStack.
+var world_filters: FilterStack = FilterStack.new()
 
 
 func _init(p_game: Game, p_level_def: Dictionary) -> void:
@@ -364,9 +273,8 @@ func resize(w: float, h: float) -> void:
 	hud.layout(w, h)
 	banner.layout(w, h)
 	shout.layout(w, h)
-	# Godot-only: the attack glitch's frame is the view (PIXI takes the world's bounds, clipped to the screen).
-	_world_glitch.resize(w, h)
-	_attack_filter.set_input_size(w, h)
+	# Godot-only: the filters' frame is the view (PIXI takes the world's bounds, clipped to the screen).
+	world_filters.resize(w, h)
 
 
 ## Android Back during the walk: the pause menu (Flow.pause decides whether it may open).
@@ -476,12 +384,12 @@ func _update_attack_fx(dt: float) -> void:
 	if not active:
 		return
 	var want: bool = _attack_fx > 0
-	# Godot-only: the TS's `worldRoot.filters` (see WorldGlitch).
-	var has: bool = _world_glitch.is_on(world_root)
+	# Godot-only: the TS's `worldRoot.filters` (FilterStack).
+	var has: bool = world_filters.holds(world_root, [f])
 	if want and not has:
-		_world_glitch.apply_to(world_root)
+		world_filters.set_filters(world_root, [f])
 	elif not want and has:
-		_world_glitch.remove_from(world_root)
+		world_filters.set_filters(world_root, [])
 	var pug: Critters.Bagnaskiz = threats.pug
 	var hint: Variant = null
 	if pug != null and pug.active:
@@ -492,16 +400,9 @@ func _update_attack_fx(dt: float) -> void:
 	shout.update(dt)
 
 
-## Godot-only: whether the world is drawn through the attack glitch (the TS's `worldRoot.filters` holding it).
+## Godot-only: whether the world is drawn through the attack glitch alone (the TS's `worldRoot.filters` being `[f]`).
 func world_glitched() -> bool:
-	return _world_glitch.is_on(world_root)
-
-
-## Godot-only: the TS's `scene.worldRoot.filters = []` (WalkFlow.startPlaying): the world no longer drawn through the
-## attack glitch.
-func clear_world_filters() -> void:
-	if _world_glitch.is_on(world_root):
-		_world_glitch.remove_from(world_root)
+	return world_filters.holds(world_root, [_attack_filter])
 
 
 func render(alpha: float, frame_dt: float) -> void:
@@ -575,7 +476,7 @@ func exit() -> void:
 	# PIXI leaves a container's filters alone when it is destroyed: the world frees its curved
 	# ground's filter (World.destroy, as a story stage's world does), the scene its attack glitch.
 	world.destroy()
-	_world_glitch.destroy()
+	world_filters.destroy()
 
 
 ## Debug/test summary.
@@ -606,57 +507,3 @@ func debug_state() -> Dictionary:
 ## Debug/test helper: teleport Zampanò.
 func teleport(gx: float, gy: float) -> void:
 	world.teleport(gx, gy)
-
-
-# --- Godot-only: the walk alone, until the flow (phase 06) ------------------------------------------------------------
-
-## The walk of `p_level_def` alone, as WalkFlow.play does it (src/core/flow/walkFlow.ts: `newGameScene`, the stack
-## replaced, `startPlaying`): the loops stopped (a new run never inherits the previous run's siren), the scene built, its
-## sounds bound (GreenZoneAudio), its hooks set, the stack replaced by it; then no filter on the world, the HUD shown,
-## the scene active, the controls shown and enabled, the Green Zone's music. Its hooks stand for the flow's until phase
-## 06: the end of the walk (`on_complete` and `on_game_over`, 1.1 s after it, when the TS's level end or game over would
-## open) and the MENU button, Escape or Android Back (`on_menu`, the TS's pause, under its guard: the walk on top,
-## active and playing) go back to the DEBUG menu (`back_to_debug_menu`). DEBUG > GREEN ZONE and `--skip=game` play the
-## walk so. (The hooks take the scene as their parameter and hold nothing of it: no cycle.)
-static func play_alone(p_game: Game, p_level_def: Dictionary) -> GameScene:
-	# A new run (title, retry, restart) never inherits the previous run's siren.
-	p_game.audio.stop_all_loops()
-	var scene: GameScene = GameScene.new(p_game, p_level_def)
-	GreenZoneAudio.bind_game_audio(scene.events, p_game.audio)
-	var leave: Callable = func(s: GameScene) -> void: GameScene.back_to_debug_menu(p_game, s)
-	var pause: Callable = func(s: GameScene) -> void:
-		# WalkFlow.pause's guard.
-		if p_game.scenes.top != s or not s.active or s.rules.state != "playing":
-			return
-		GameScene.back_to_debug_menu(p_game, s)
-	scene.hooks.on_menu = pause
-	scene.hooks.on_complete = leave
-	scene.hooks.on_game_over = leave
-	p_game.scenes.replace_all(scene)
-	# startPlaying (nothing over the walk to pop yet).
-	scene.clear_world_filters()
-	scene.hud.root.visible = true
-	scene.active = true
-	scene.controls.root.visible = true
-	scene.set_controls_enabled(true)
-	p_game.audio.play_track("greenzone")
-	return scene
-
-
-## Godot-only, until the flow (phase 06): the walk `scene` played alone goes back to the DEBUG menu: its controls off at
-## once and the joystick let go (as WalkFlow.pause and gameOver do), then a glitch (WalkFlow's `glitch`: its sound and
-## the transition), the stack replaced by a new DebugMenuScene at its midpoint; the siren and the music stopped and the
-## duck lifted there (the DEBUG menu is silent, as at boot). Nothing while a transition runs (a second press of MENU, or
-## the end coming during it).
-static func back_to_debug_menu(p_game: Game, scene: GameScene) -> void:
-	if p_game.transition.busy:
-		return
-	scene.set_controls_enabled(false)
-	p_game.input.joystick.active = false
-	var mid: Callable = func() -> void:
-		p_game.audio.stop_all_loops()
-		p_game.audio.stop_music()
-		p_game.audio.set_duck(1)
-		p_game.scenes.replace_all(DebugMenuScene.new(p_game))
-	p_game.audio.play("glitch")
-	p_game.transition.play(mid)

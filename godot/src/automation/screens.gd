@@ -17,6 +17,21 @@ extends Runner
 
 ## The scenarios: id -> the method that plays its recipe.
 const SCENARIOS: Dictionary[String, String] = {
+	"title": "recipe_title",
+	"title-landscape": "recipe_title",
+	"art-new-title": "recipe_art_new_title",
+	"edition-title": "recipe_edition_title",
+	"edition-title-landscape": "recipe_edition_title",
+	"gz-briefing": "recipe_gz_flow",
+	"gz-pause": "recipe_gz_flow",
+	"gz-snap": "recipe_gz_flow",
+	"gz-supervillained": "recipe_gz_flow",
+	"gz-level-end": "recipe_gz_flow",
+	"gz-game-over": "recipe_gz_game_over",
+	"gz-briefing-landscape": "recipe_gz_flow",
+	"gz-pause-landscape": "recipe_gz_flow",
+	"gz-level-end-landscape": "recipe_gz_flow",
+	"gz-game-over-landscape": "recipe_gz_game_over",
 	"options": "recipe_options",
 	"controls": "recipe_options",
 	"options-landscape": "recipe_options",
@@ -168,14 +183,12 @@ func shot(shot_name: String) -> bool:
 
 
 ## scripts/lockCaptures.mjs, capture `options` (shots "options" and "controls"), step for step: OPTIONS opened by the
-## boot scene's `actions.options()`, then CONTROLS by its row. The TS opens OPTIONS from the title; until the title
-## exists (phase 06) the boot scene is the debug menu (automation/debug_menu.gd, kind "DebugMenuScene"), whose
-## `actions["options"]` opens the same OptionsScene.
+## title's `actions.options()`, then CONTROLS by its row.
 func recipe_options() -> bool:
 	step(30)
 	var open_options: Callable = top_action("options")
 	if not open_options.is_valid():
-		return fail("the boot scene (%s) has no actions[\"options\"]: the screens start from the debug menu (DebugMenuScene)"
+		return fail("the boot scene (%s) has no actions[\"options\"]: the screens start from the title (TitleScene)"
 			% (top_kind() if top_kind() != "" else "none"))
 	open_options.call()
 	step(60)
@@ -195,12 +208,17 @@ func recipe_options() -> bool:
 	return await shot("controls")
 
 
-## The boot scene itself (no TS twin: the debug menu stands for the title until phase 06): the DEBUG menu after 30
-## steps, as the recipes above find it before they open OPTIONS.
+## The DEBUG menu (no TS twin, README D13): 30 steps of the title, then the menu opened over it (Flow.open_debug, as a
+## finger held on the logo or F2 opens it) and 30 steps more.
 func recipe_debug_menu() -> bool:
 	step(30)
+	var f: Flow = flow() as Flow
+	if f == null or top_kind() != "TitleScene":
+		return fail("the game did not boot on the full game's title (%s)" % top_kind())
+	f.open_debug()
+	step(30)
 	if top_kind() != "DebugMenuScene":
-		return fail("the game did not boot on the debug menu (%s)" % top_kind())
+		return fail("the DEBUG menu did not open (%s)" % top_kind())
 	return await shot("debug-menu")
 
 
@@ -257,18 +275,18 @@ func recipe_stage() -> bool:
 
 # --- phase 05: the Green Zone walk (scripts/lockCaptures.mjs's gz-* recipes that need no title or overlay) ----------
 
-## The walk as `?skip=game` opens it (main.ts's `flow.play(level.number)`, LEVEL_1; main.gd's `--skip=game`):
-## GameScene.play_alone, standing for WalkFlow.play until phase 06, the stack replaced by it. The TS opens it at the
-## boot; here the boot scene is the DEBUG menu, which draws no random number, so the walk starts on the same stream
-## (SvRandom seeded with 1 by Runner.before_boot, the harness's seed). False (and a failure) when it is not on top.
+## The walk as `?skip=game` opens it at boot (main.ts's `flow.play(level.number)`, LEVEL_1; main.gd's `--skip=game`):
+## Runner.play_fresh_walk (the run's stream seeded again: the boot's title drew numbers the TS's `?skip=game` page never
+## drew), so the walk starts on the TS's stream. False (and a failure) when it is not on top.
 func start_walk() -> bool:
-	GameScene.play_alone(game, Levels.LEVEL_1)
+	if not play_fresh_walk():
+		return fail("no flow to play the walk (%s)" % top_kind())
 	if top_kind() != "GameScene":
 		return fail("the walk did not open (%s)" % top_kind())
 	return true
 
 
-## The walk's scene (`__sv.scene()`: Sv.scene, until phase 06 the topmost GameScene).
+## The walk's scene (`__sv.scene()`: Sv.scene, the flow's current).
 func walk_scene() -> GameScene:
 	var bridge: Node = Runner.sv()
 	var s: Variant = bridge.call("scene") if bridge != null else game.scenes.top
@@ -514,3 +532,130 @@ func recipe_gz_world_curved() -> bool:
 	hold(0, -0.7, 90)
 	step(24)
 	return await shot("gz-walk-curved")
+
+
+# --- phase 06: the title and the walk's screens ------------------------------------------------------------------------
+
+## scripts/lockCaptures.mjs, capture `title` (shot "title"): the boot's title, 120 steps, the shot. In the full game.
+func recipe_title() -> bool:
+	if Edition.is_greenzone():
+		return fail("screens: %s is the full game's title (the edition's is edition-title)" % args.scenario)
+	step(120)
+	if top_kind() != "TitleScene":
+		return fail("the game did not boot on the title (%s)" % top_kind())
+	return await shot("title")
+
+
+## scripts/lockCaptures.mjs, capture `art-new` (shot "art-new-title", the TS at `?art=new`): the title drawn in the
+## vibrant bank. The runner's boot drew its title in the bank the run chose; unless that is "new", the bank is loaded and
+## the title built again (WalkFlow.toTitle) on a fresh stream (Runner.play_fresh_walk's reseed: the TS's page boots at
+## `?art=new`), then 120 steps and the shot.
+func recipe_art_new_title() -> bool:
+	if EnvironmentArt.environment_art_bank() != "new":
+		EnvironmentArt.preload_environment_art("new")
+		var seed_args: PackedStringArray = PackedStringArray()
+		if args.seed_value != "":
+			seed_args.append("--seed=" + args.seed_value)
+		SvRandom.seed_from_args(seed_args)
+		flow().to_title()
+	step(120)
+	if top_kind() != "TitleScene":
+		return fail("the title did not open (%s)" % top_kind())
+	return await shot("art-new-title")
+
+
+## The Green Zone test edition's title (no lock capture: its TS twin is scripts/godot/ts_shots.mjs's edition-title, a
+## GreenZoneFlow's title in the TS page): run with --edition=greenzone (screens.sh does for the edition- names), 120
+## steps, the shot.
+func recipe_edition_title() -> bool:
+	if not Edition.is_greenzone():
+		return fail("screens: %s needs --edition=greenzone" % args.scenario)
+	step(120)
+	if top_kind() != "TitleScene":
+		return fail("the edition did not boot on its title (%s)" % top_kind())
+	return await shot("edition-title")
+
+
+## The walk's screens (scripts/lockCaptures.mjs, capture `gz-flow`: shots gz-briefing, gz-pause, gz-snap,
+## gz-supervillained, gz-level-end), with the TS's step counts and inputs where the screens are the same. The TS reaches
+## the briefing through the story (NEW GAME, the level's card, a tap: the story's 1.0, which comes in phase 09); here the
+## full game's flow opens it as the story's 1.0 does (WalkFlow.playWithBriefing under a glitch), with a tap first so the
+## hint is the touch one as there; the TS twin (ts_shots.mjs, the same calls in the TS page) is the reference
+## (`godot:compare -- --own`): the baselines' pause has the story's SKIP SCENE row and their Level End its CONTINUE.
+func recipe_gz_flow() -> bool:
+	step(90)
+	if not _open_briefing():
+		return false
+	step(84)
+	if not await shot("gz-briefing"):
+		return false
+	game.input.push_tap(108, 250)
+	step(30)
+	hold(0, -0.7, 30)
+	press("menu", 24)
+	if top_kind() != "PauseScene":
+		return fail("the pause menu did not open (%s)" % top_kind())
+	if not await shot("gz-pause"):
+		return false
+	press("back", 18)
+	var s: GameScene = walk_scene()
+	s.rules.stats.coins = 10
+	s.teleport(s.map.exit.x + 1.2, s.map.exit.y + 1.2)
+	game.input.override = SvInput.Override.new(0, -0.7)
+	if not until(func() -> bool: return top_kind() == "SupervillainedScene", "the snap", 900, 2):
+		return false
+	game.input.override = null
+	step(4)
+	if not await shot("gz-snap"):
+		return false
+	step(42)
+	if not await shot("gz-supervillained"):
+		return false
+	if not until(func() -> bool: return top_kind() == "LevelEndScene", "the level end", 900):
+		return false
+	step(252)
+	return await shot("gz-level-end")
+
+
+## The walk's Game Over (no lock capture; scripts/screenshot.mjs's `m4` and the TS twin of ts_shots.mjs): the briefing
+## as recipe_gz_flow opens it, the walk started, then starving twice (hunger 0.01, Zampano not invulnerable), Game Over
+## and 90 steps.
+func recipe_gz_game_over() -> bool:
+	step(90)
+	if not _open_briefing():
+		return false
+	step(84)
+	game.input.push_tap(108, 250)
+	step(30)
+	for k: int in 2:
+		var s: GameScene = walk_scene()
+		s.player.invulnerable = 0
+		s.rules.hunger.value = 0.01
+		step(54)
+	if not until(func() -> bool: return top_kind() == "GameOverScene", "the game over", 900):
+		return false
+	step(90)
+	return await shot("gz-game-over")
+
+
+## The briefing over the frozen park: the full game's flow opens it as the story's 1.0 does (playWithBriefing at a
+## glitch's midpoint) after a tap on the title's empty top corner (the TS's page had tapped its card: the touch hint);
+## the edition's PLAY by a tap on its row. False (and a failure) when it did not open.
+func _open_briefing() -> bool:
+	var f: WalkFlow = flow()
+	if f == null or top_kind() != "TitleScene":
+		return fail("the game is not on its title (%s)" % top_kind())
+	var title: TitleScene = top() as TitleScene
+	if Edition.is_greenzone():
+		var r: Depth.Rect = title.menu.row_rect(row_index(title.menu, "PLAY"))
+		game.input.push_tap(r.x + r.w / 2, r.y + r.h / 2)
+	else:
+		game.input.push_tap(4, 4)
+		step(1)
+		f.glitch(func() -> void: f.play_with_briefing(1))
+	step(24)
+	if top_kind() != "BriefingScene":
+		step(30)
+	if top_kind() != "BriefingScene":
+		return fail("the briefing did not open (%s)" % top_kind())
+	return true

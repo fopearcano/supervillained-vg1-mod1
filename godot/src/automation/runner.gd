@@ -184,10 +184,10 @@ static func sv() -> Node:
 
 ## Hands the booted game and the run's options to the autoload Sv (the TS's `window.__sv = {...}` at the end of main.ts's
 ## boot). The entry calls it once its first scene is on.
-static func attach_sv(p_game: Game, p_args: Args) -> void:
+static func attach_sv(p_game: Game, p_args: Args, p_flow: WalkFlow = null) -> void:
 	var bridge: Node = sv()
 	if bridge != null:
-		bridge.call("attach", p_game, p_args)
+		bridge.call("attach", p_game, p_args, p_flow)
 	else:
 		push_error("Runner.attach_sv: no autoload Sv (project.godot, [autoload])")
 
@@ -224,6 +224,29 @@ func step(n: int) -> void:
 		var k: int = mini(BATCH, n - done)
 		sv_step(k)
 		done += k
+
+
+## `__sv.flow` (Sv.flow, phase 06): the full game's Flow or the edition's GreenZoneFlow, or null.
+func flow() -> WalkFlow:
+	var bridge: Node = Runner.sv()
+	return bridge.get("flow") as WalkFlow if bridge != null else null
+
+
+## The walk opened as a fresh page at `?skip=game` opens it (main.ts's `flow.play(level.number)` at boot): unless it is
+## on top already (`--skip=game`), the run's random stream seeded again (the harness's new page; the boot's title drew
+## numbers and built a park the TS's `?skip=game` page never had), then `flow.play(1)`. False when there is no flow.
+func play_fresh_walk() -> bool:
+	var top_scene: SvScene = top()
+	if top_scene is GameScene and (top_scene as GameScene).active and flow() != null and flow().current == top_scene:
+		return true
+	if flow() == null:
+		return false
+	var seed_args: PackedStringArray = PackedStringArray()
+	if args.seed_value != "":
+		seed_args.append("--seed=" + args.seed_value)
+	SvRandom.seed_from_args(seed_args)
+	flow().play(1)
+	return true
 
 
 ## `__sv.top()` (Sv.top): the scene on top of the stack, or null.

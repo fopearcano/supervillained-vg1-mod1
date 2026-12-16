@@ -43,6 +43,15 @@ func back() -> void:
 	pass
 
 
+## Godot-only (phase 06): a scene dropped without its root ever having a parent (made, never pushed: WalkFlow's Level
+## End when its snap leaves the stack some other way than by finishing) frees its root with it; a node is not
+## reference-counted, the TS's collector takes both. A root on a layer, or queued by the manager, is left alone.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE and root != null and is_instance_valid(root) and root.get_parent() == null \
+			and not root.is_queued_for_deletion() and not root.is_inside_tree():
+		root.free()
+
+
 ## Stack of scenes: overlays (pause, level end) are pushed on top of the game.
 class SceneManager:
 	extends RefCounted

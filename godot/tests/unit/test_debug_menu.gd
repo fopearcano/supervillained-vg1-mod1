@@ -13,8 +13,10 @@ extends TestCase
 ##   stage's walk (StageWalkScene) over the list; Back (Android's or Escape) closes it back to the list, the world
 ##   destroyed and the controls off; the walk as `--runner=walk --stage=<key>` opens it (DebugMenuScene.stage_walk), an
 ##   unknown key an error; a walk opened alone closes to a new DEBUG menu.
-## - GREEN ZONE (phase 05): the first row; the walk alone (GameScene.play_alone) at the glitch's midpoint, the menu gone;
-##   its MENU (Escape) comes back to a new DEBUG menu at the next glitch's midpoint.
+## - GREEN ZONE (phase 05): the first row; the walk alone (the flow's `play`, WalkFlow.play) at the glitch's midpoint,
+##   the menu and the title gone; its MENU (Escape) opens the walk's pause (phase 06: the flow's screens);
+## - phase 06: the menu opened over the title (Flow.open_debug): the title hidden underneath; Back and Escape close it
+##   and show the title again; without a flow GREEN ZONE does nothing and Back is QUIT.
 
 const SCRATCH: String = "user://test-storage/debug-menu/"
 const DT: float = 1.0 / 60.0
@@ -31,7 +33,13 @@ func _begin() -> Game:
 
 func _end(game: Game) -> void:
 	while game.scenes.top != null:
+		var s: SvScene = game.scenes.top
 		game.scenes.pop()
+		# The scene manager queues a root's freeing (queue_free), which the test runner never flushes: freed here.
+		if s is GameScene:
+			_free_green_zone(s as GameScene)
+		elif is_instance_valid(s.root):
+			s.root.free()
 	game.free()
 	Game.window_override = Vector2i.ZERO
 	EnvironmentArt.reset_for_tests()
@@ -379,8 +387,6 @@ static func _free_green_zone(walk: GameScene) -> void:
 		walk.world.root.free()
 	if is_instance_valid(walk.root):
 		walk.root.free()
-	if is_instance_valid(walk._world_glitch.display):
-		walk._world_glitch.display.free()
 
 
 func test_green_zone_plays_the_walk_and_its_menu_comes_back() -> void:
@@ -389,7 +395,36 @@ func test_green_zone_plays_the_walk_and_its_menu_comes_back() -> void:
 	EnvironmentArt.preload_environment_art(EnvironmentArt.wanted_art_bank())
 	if not Textures.textures.has("zampano_idle_S_0"):
 		Build.build_global_textures(EnvironmentArt.environment_art_bank())
-	var menu: DebugMenuScene = _menu_on(game)
+	# Without a flow (a test's game): nothing.
+	var alone: DebugMenuScene = _menu_on(game)
+	alone.actions["green_zone"].call()
+	check(not game.transition.busy, "no flow: GREEN ZONE does nothing")
+	game.scenes.pop()
+	# Over the full game's title (Flow.open_debug).
+	var flow: Flow = Flow.new(game)
+	flow.to_title()
+	game.loop.step_now(60)
+	var title: SvScene = game.scenes.top
+	check(title is TitleScene, "the title (%s)" % title.kind)
+	flow.open_debug()
+	var menu: DebugMenuScene = game.scenes.top as DebugMenuScene
+	check(menu != null and not title.root.visible, "the DEBUG menu over the hidden title")
+	if menu == null:
+		_end(game)
+		return
+	check(menu.flow == flow, "it holds the flow")
+	# Back (Android's) and Escape close it: the title shown again.
+	menu.back()
+	check(game.scenes.top == title and title.root.visible, "Back closes it to the title")
+	flow.open_debug()
+	menu = game.scenes.top as DebugMenuScene
+	game.loop.step_now(30)
+	game.input.trigger("back")
+	game.loop.step_now(1)
+	check(game.scenes.top == title and title.root.visible, "Escape closes it to the title")
+	flow.open_debug()
+	menu = game.scenes.top as DebugMenuScene
+	game.loop.step_now(30)
 	menu.actions["green_zone"].call()
 	check(game.transition.busy, "the glitch runs")
 	check(game.scenes.top == menu, "the menu stays until the glitch's midpoint")
@@ -401,18 +436,14 @@ func test_green_zone_plays_the_walk_and_its_menu_comes_back() -> void:
 	if walk == null:
 		_end(game)
 		return
+	check(walk == flow.current, "the flow's walk")
 	check_eq(game.scenes.all.size(), 1, "alone on the stack")
 	check(walk.active and walk.hud.root.visible and walk.controls.root.visible and game.input.joystick_enabled,
 		"playing: active, the HUD and the controls shown and on")
 	check_eq(walk.level_def["number"], Levels.LEVEL_1["number"], "LEVEL_1")
-	# MENU (Escape's `menu`): back to a new DEBUG menu under the glitch.
+	# MENU (Escape's `menu`): the walk's pause (WalkFlow.pause).
 	game.input.trigger("menu")
 	game.loop.step_now(1)
-	check(game.transition.busy, "MENU starts the glitch")
-	game.loop.step_now(60)
-	var again: SvScene = game.scenes.top
-	check(again is DebugMenuScene and again != menu, "a new DEBUG menu (%s)" % again.kind)
-	check_eq(game.scenes.all.size(), 1, "alone on the stack")
-	check(not walk.world.player.alive and not game.input.joystick_enabled, "the walk's world destroyed, its controls off")
-	_free_green_zone(walk)
+	check(game.scenes.top is PauseScene, "MENU pauses the walk (%s)" % game.scenes.top.kind)
+	check(not game.input.joystick_enabled, "the controls off")
 	_end(game)

@@ -1,15 +1,14 @@
 ## Port of tests/touchControls.test.ts
 extends TestCase
-## Every it() of tests/touchControls.test.ts but one, on the real nodes (the TS test mocks PIXI and PixelText; here the
+## Every it() of tests/touchControls.test.ts, on the real nodes (the TS test mocks PIXI and PixelText; here the
 ## controls are built whole, with the registered textures and the baked font), and the fixtures of area `touch`
 ## (scripts/godot/dump/touch.dump.ts, computed in the harness's Chromium with real PIXI): the layouts over a grid of views
 ## (exact), the PEE droplets' places (Math.round of Math.cos / Math.sin values), and a scripted TouchControls run whose
 ## observable state after every call (buttons, the Input's button table and zones, captions, droplets, hints, the streak,
 ## and every Graphics' contents against PIXI's GraphicsContext) is compared call by call; the RUN button's drawn chevrons
 ## (no RUN icon, a branch the run never reaches) and the buttons' sprites (place, drawn offset, size) as PIXI has them.
-##
-## Left for phase 06 (ui/screens/briefing_scene.gd): "the briefing's touch hint says how RUN works now, in lines that fit
-## the narrowest screen" (touchHint is the briefing's).
+## The briefing's touch hint (BriefingScene.touch_hint, godot/src/ui/screens/briefing_scene.gd) came with its screen in
+## phase 06.
 
 ## Views held sideways: the screenshot default, a 412 px phone, a Pixel 7, a wide phone, a 4:3 tablet.
 const LANDSCAPE_VIEWS: Array[Array] = [[430.0, 200.0], [457.0, 206.0], [480.0, 216.0], [523.0, 235.0], [341.0, 211.0]]
@@ -239,8 +238,15 @@ func test_a_walking_pace_walk_keeps_run_hidden_in_every_mode_the_controls_off_ta
 	check_eq(_run_button(input, controls)["live"], false)
 	_free_made()
 
-# (it("the briefing's touch hint says how RUN works now, in lines that fit the narrowest screen"): phase 06, with
-# ui/screens/briefing_scene.gd.)
+func test_the_briefing_s_touch_hint_says_how_run_works_now_in_lines_that_fit_the_narrowest_screen() -> void:
+	check_eq(BriefingScene.touch_hint(false, "stick"), "LEFT: DRAG TO MOVE\nDRAG FAR TO RUN\nBUTTONS: PEE, BARK")
+	check_eq(BriefingScene.touch_hint(true, "stick"), "RIGHT: DRAG TO MOVE\nDRAG FAR TO RUN\nBUTTONS: PEE, BARK")
+	check_eq(BriefingScene.touch_hint(false, "hold"), "LEFT: DRAG TO MOVE\nBUTTONS: PEE, BARK, RUN\nHOLD RUN TO RUN")
+	check_eq(BriefingScene.touch_hint(false, "toggle"), "LEFT: DRAG TO MOVE\nBUTTONS: PEE, BARK, RUN\nTAP RUN: ON / OFF")
+	for hand: bool in [false, true]:
+		for run: String in ["stick", "hold", "toggle"]:
+			for line: String in BriefingScene.touch_hint(hand, run).split("\n"):
+				check(line.length() <= 23, line)
 
 # --- describe("the PEE button's droplets") ---------------------------------------------------------------------------
 

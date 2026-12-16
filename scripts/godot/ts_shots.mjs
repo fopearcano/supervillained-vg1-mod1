@@ -26,6 +26,14 @@
  * sideways) before the walk is mounted. Phase 05: gz-walk-curved and gz-walk-curved-landscape are the Green Zone walk
  * itself (`?skip=game&world=curved`, the same recipe), as screens.gd's twins now are.
  *
+ * The scenarios (phase 06): the title (title-landscape: the boot's title, 120 steps, sideways); the edition's title
+ * (edition-title, -landscape: a GreenZoneFlow mounted over the TS page's boot, its title built: `new GreenZoneFlow(game)
+ * .toTitle()`, 120 steps); the walk's screens as screens.gd's recipe_gz_flow reaches them in the full game (gz-briefing,
+ * gz-pause, gz-snap, gz-supervillained, gz-level-end: a tap on the title's corner, `flow.glitch(() =>
+ * flow.playWithBriefing(1))`, the lock's gz-flow steps from the briefing on; the baselines of those names came through
+ * the story's card and keep its SKIP SCENE and CONTINUE: `godot:compare -- --own` compares with these) and gz-game-over
+ * (starving twice), each with its -landscape twin where screens.gd has one.
+ *
  * SV_SHOTS_PORT: the dev server's port (5270 by default; the dump uses 5230, the bake 5240, the filter cards 5250, the
  * traces 5260).
  */
@@ -123,6 +131,128 @@ async function stageShot(name, sc) {
   for (const e of errors) problems.push(`${name}: ${e}`);
 }
 
+/** The flow's screens (phase 06): the shots a recipe takes, by name (screens.gd's recipe_title, recipe_edition_title,
+ * recipe_gz_flow, recipe_gz_game_over). */
+const FLOW_SHOTS = {
+  title: 'title',
+  'edition-title': 'edition',
+  'gz-briefing': 'flow',
+  'gz-pause': 'flow',
+  'gz-snap': 'flow',
+  'gz-supervillained': 'flow',
+  'gz-level-end': 'flow',
+  'gz-game-over': 'over',
+};
+for (const [name, recipe] of Object.entries(FLOW_SHOTS)) {
+  SCENARIOS[name] = { flow: recipe };
+  if (['title', 'edition-title', 'gz-briefing', 'gz-pause', 'gz-level-end', 'gz-game-over'].includes(name)) {
+    SCENARIOS[`${name}-landscape`] = { flow: recipe, landscape: true };
+  }
+}
+
+/** One flow recipe in the TS page (see the header), taking the shot `name` (and the others of its recipe on the way). */
+async function flowShot(name, sc) {
+  const errors = [];
+  const page = await openStepped(browser, { port: PORT, query: '', seed: 1, onError: (e) => errors.push(e) });
+  if (sc.landscape) {
+    await page.setViewportSize(LANDSCAPE_VIEWPORT);
+    await page.evaluate(() => window.__sv.game.resize());
+    await settle(page);
+  }
+  const top = () => page.evaluate(() => window.__sv.top().constructor.name);
+  const shoot = async (shot) => {
+    if (shot !== name.replace(/-landscape$/, '')) return;
+    const { png } = await capture(page);
+    writeFileSync(`${OUT}/${name}.png`, png);
+    console.log(`ts_shots: ${name} (the flow's ${sc.flow}${sc.landscape ? ', sideways' : ''}) -> ${OUT}/${name}.png`);
+  };
+  const until = async (kind, max = 900, batch = 10) => {
+    for (let done = 0; ; done += batch) {
+      if ((await top()) === kind) return true;
+      if (done >= max) {
+        errors.push(`${kind}: not reached in ${max} steps`);
+        return false;
+      }
+      await step(page, batch, batch);
+    }
+  };
+  /** screens.gd's _open_briefing in the full game. */
+  const openBriefing = async () => {
+    await page.evaluate(() => window.__sv.game.input.pushTap(4, 4));
+    await step(page, 1);
+    await page.evaluate(() => {
+      const f = window.__sv.flow;
+      f.glitch(() => f.playWithBriefing(1));
+    });
+    await step(page, 24);
+    if ((await top()) !== 'BriefingScene') await step(page, 30);
+    if ((await top()) !== 'BriefingScene') errors.push(`the briefing did not open (${await top()})`);
+  };
+  if (sc.flow === 'title') {
+    await step(page, 120);
+    await shoot('title');
+  } else if (sc.flow === 'edition') {
+    await page.evaluate(async () => {
+      const m = await import('/src/core/flow/greenZoneFlow.ts');
+      window.__gzflow = new m.GreenZoneFlow(window.__sv.game);
+      window.__gzflow.toTitle();
+    });
+    await settle(page);
+    await step(page, 120);
+    await shoot('edition-title');
+  } else if (sc.flow === 'flow') {
+    await step(page, 90);
+    await openBriefing();
+    await step(page, 84);
+    await shoot('gz-briefing');
+    await page.evaluate(() => window.__sv.game.input.pushTap(108, 250));
+    await step(page, 30);
+    await page.evaluate(() => (window.__sv.game.input.override = { x: 0, y: -0.7 }));
+    await step(page, 30);
+    await page.evaluate(() => (window.__sv.game.input.override = null));
+    await page.evaluate(() => window.__sv.game.input.trigger('menu'));
+    await step(page, 24);
+    if ((await top()) !== 'PauseScene') errors.push(`the pause menu did not open (${await top()})`);
+    await shoot('gz-pause');
+    await page.evaluate(() => window.__sv.game.input.trigger('back'));
+    await step(page, 18);
+    await page.evaluate(() => {
+      const s = window.__sv.scene();
+      s.rules.stats.coins = 10;
+      s.teleport(s.map.exit.x + 1.2, s.map.exit.y + 1.2);
+      window.__sv.game.input.override = { x: 0, y: -0.7 };
+    });
+    await until('SupervillainedScene', 900, 2);
+    await page.evaluate(() => (window.__sv.game.input.override = null));
+    await step(page, 4);
+    await shoot('gz-snap');
+    await step(page, 42);
+    await shoot('gz-supervillained');
+    await until('LevelEndScene');
+    await step(page, 252);
+    await shoot('gz-level-end');
+  } else if (sc.flow === 'over') {
+    await step(page, 90);
+    await openBriefing();
+    await step(page, 84);
+    await page.evaluate(() => window.__sv.game.input.pushTap(108, 250));
+    await step(page, 30);
+    for (let k = 0; k < 2; k++) {
+      await page.evaluate(() => {
+        const s = window.__sv.scene();
+        s.player.invulnerable = 0;
+        s.rules.hunger.value = 0.01;
+      });
+      await step(page, 54);
+    }
+    await until('GameOverScene');
+    await step(page, 90);
+    await shoot('gz-game-over');
+  }
+  await page.context().close();
+  for (const e of errors) problems.push(`${name}: ${e}`);
+}
+
 /** The real walk's shot (phase 05): ?skip=game&world=<look> (no ?art=: the bank of a fresh game), the same recipe. */
 async function walkShot(name, sc) {
   const errors = [];
@@ -166,6 +296,10 @@ try {
     }
     if (sc.walk) {
       await walkShot(name, sc);
+      continue;
+    }
+    if (sc.flow) {
+      await flowShot(name, sc);
       continue;
     }
     if (sc.char === null && castKey === null) {

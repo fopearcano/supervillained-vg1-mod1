@@ -858,6 +858,36 @@
    "source": "src/core/math/depth.ts",
    "commit": "888db287100e9852c0ab5537e3f7156195bf53e4"
   },
+  "disco/beams": {
+   "area": "disco",
+   "name": "beams",
+   "source": "src/ui/effects/discoLights.ts",
+   "commit": "82d73bbe03230ce4aff688f0dcb408d340b66b3e"
+  },
+  "disco/beat_at": {
+   "area": "disco",
+   "name": "beat_at",
+   "source": "src/ui/effects/discoLights.ts",
+   "commit": "82d73bbe03230ce4aff688f0dcb408d340b66b3e"
+  },
+  "disco/draw": {
+   "area": "disco",
+   "name": "draw",
+   "source": "src/ui/effects/discoLights.ts",
+   "commit": "82d73bbe03230ce4aff688f0dcb408d340b66b3e"
+  },
+  "disco/follow": {
+   "area": "disco",
+   "name": "follow",
+   "source": "src/ui/effects/discoLights.ts",
+   "commit": "82d73bbe03230ce4aff688f0dcb408d340b66b3e"
+  },
+  "disco/levels": {
+   "area": "disco",
+   "name": "levels",
+   "source": "src/ui/effects/discoLights.ts",
+   "commit": "82d73bbe03230ce4aff688f0dcb408d340b66b3e"
+  },
   "effects/bubble": {
    "area": "effects",
    "name": "bubble",
@@ -1896,6 +1926,30 @@
    "source": "src/core/assets/titleAnim.ts, src/core/assets/titleArt.ts",
    "commit": "957cac47bbb382e655773953bca67b8297744c34"
   },
+  "title_scene/layouts": {
+   "area": "title_scene",
+   "name": "layouts",
+   "source": "src/ui/screens/title/titleScene.ts",
+   "commit": "82d73bbe03230ce4aff688f0dcb408d340b66b3e"
+  },
+  "title_scene/logo_clips": {
+   "area": "title_scene",
+   "name": "logo_clips",
+   "source": "src/ui/screens/title/titleLogo.ts",
+   "commit": "82d73bbe03230ce4aff688f0dcb408d340b66b3e"
+  },
+  "title_scene/scale_for": {
+   "area": "title_scene",
+   "name": "scale_for",
+   "source": "src/ui/screens/title/titleLogo.ts",
+   "commit": "82d73bbe03230ce4aff688f0dcb408d340b66b3e"
+  },
+  "title_scene/updates": {
+   "area": "title_scene",
+   "name": "updates",
+   "source": "src/ui/screens/title/titleScene.ts",
+   "commit": "82d73bbe03230ce4aff688f0dcb408d340b66b3e"
+  },
   "touch/chevrons": {
    "area": "touch",
    "name": "chevrons",
@@ -1979,6 +2033,48 @@
    "name": "walk_venice_trace",
    "source": "scripts/godot/stage_walk.ts (src/core/stage/world.ts, src/entities/zampano.ts, src/core/input/input.ts)",
    "commit": "622105bfe40e8a458f80716fcf5ef494adffef7c"
+  },
+  "walk_overlays/briefing_run": {
+   "area": "walk_overlays",
+   "name": "briefing_run",
+   "source": "src/ui/screens/briefingScene.ts",
+   "commit": "82d73bbe03230ce4aff688f0dcb408d340b66b3e"
+  },
+  "walk_overlays/game_over_run": {
+   "area": "walk_overlays",
+   "name": "game_over_run",
+   "source": "src/ui/screens/gameOverScene.ts",
+   "commit": "82d73bbe03230ce4aff688f0dcb408d340b66b3e"
+  },
+  "walk_overlays/input_runs": {
+   "area": "walk_overlays",
+   "name": "input_runs",
+   "source": "src/ui/screens/{briefing,pause,gameOver,levelEnd,supervillained}Scene.ts",
+   "commit": "82d73bbe03230ce4aff688f0dcb408d340b66b3e"
+  },
+  "walk_overlays/level_end_runs": {
+   "area": "walk_overlays",
+   "name": "level_end_runs",
+   "source": "src/ui/screens/levelEndScene.ts",
+   "commit": "82d73bbe03230ce4aff688f0dcb408d340b66b3e"
+  },
+  "walk_overlays/level_end_sideways": {
+   "area": "walk_overlays",
+   "name": "level_end_sideways",
+   "source": "src/ui/screens/levelEndLayout.ts",
+   "commit": "82d73bbe03230ce4aff688f0dcb408d340b66b3e"
+  },
+  "walk_overlays/screens": {
+   "area": "walk_overlays",
+   "name": "screens",
+   "source": "src/ui/screens/{briefing,pause,gameOver,levelEnd}Scene.ts",
+   "commit": "82d73bbe03230ce4aff688f0dcb408d340b66b3e"
+  },
+  "walk_overlays/snap_runs": {
+   "area": "walk_overlays",
+   "name": "snap_runs",
+   "source": "src/ui/screens/supervillainedScene.ts",
+   "commit": "82d73bbe03230ce4aff688f0dcb408d340b66b3e"
   },
   "world/parse_cases": {
    "area": "world",

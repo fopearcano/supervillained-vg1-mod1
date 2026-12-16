@@ -8,7 +8,7 @@
 ## screens of this phase open from: OPTIONS is the full game's (src/core/flow/walkFlow.ts `openOptions` with
 ## src/core/flow/flow.ts `moreOptions`, the rows of src/ui/screens/story/storyOptions.ts), opened over it as WalkFlow's
 ## `overTitle` opens it over the title (this menu hidden while it is open, shown again by `closeOverTitle`); QUIT is
-## WalkFlow's `quit`; Android Back is QUIT, as on the title (TitleScene.back), and Escape does nothing here, as there
+## WalkFlow's `quit`; Android Back was QUIT, as on the title (TitleScene.back), and Escape did nothing, as there
 ## (the title reads no `back` action). WORLD changes the setting (the walks of STAGES, phase 04, are drawn in it);
 ## LEVELS (REPLAY) and the WONDERS BOOK do nothing until their screens exist (07 and 09). WalkFlow's and Flow's own
 ## ports (06, 09) replace these stand-ins.
@@ -33,10 +33,15 @@
 ## to the list; the list's BACK to this menu. `--runner=walk --stage=<key>` opens the same walk
 ## (DebugMenuScene.stage_walk).
 ##
-## Phase 05: GREEN ZONE (the first row): the Green Zone walk alone, as `?skip=game` plays it (WalkFlow.play: GameScene
-## .play_alone, core/flow/green_zone/green_zone_scene.gd), LEVEL_1; the end of the walk (1.1 s after the exit or the last
-## life) and its MENU button, Escape or Android Back (the pause, until phase 06) come back to a new DEBUG menu under a
-## glitch. `--skip=game` opens the same walk at boot (main.gd).
+## Phase 05: GREEN ZONE (the first row): the Green Zone walk alone, as `?skip=game` plays it (WalkFlow.play), LEVEL_1.
+##
+## Phase 06: the title exists; the DEBUG menu opens over it (Flow.open_debug: a finger held on the logo for two
+## seconds, or F2, automation/debug_gate.gd; and the story's rows, NEW GAME, CONTINUE, COUCH and GLOSSARY, until the
+## story comes in phase 09), in debug builds only. It holds the flow it was opened from: Android Back and Escape close it
+## (back to the title, WalkFlow.closeOverTitle; QUIT stays a row), GREEN ZONE plays the walk through the flow (its pause,
+## Level End and Game Over are the flow's: their TITLE goes to the title), and OPTIONS' BACK after an ART change builds
+## the title again (WalkFlow's). Made without a flow (a test's game), Back is QUIT and GREEN ZONE does nothing, as before
+## the title.
 ##
 ## `actions` (a Dictionary of Callables: "green_zone", "options", "controls", "confirm", "sprites", "sounds", "stages",
 ## "art", "quit") is what scripts call, as the TS lock captures call the title's (`window.__sv.top().actions.options()`):
@@ -65,12 +70,15 @@ var menu: Menu
 ## What the rows do, by name (scripts call them): "green_zone", "options", "controls", "confirm", "sprites", "sounds",
 ## "stages", "art", "quit".
 var actions: Dictionary[String, Callable] = {}
+## The flow it was opened from (phase 06: Flow.open_debug), or null.
+var flow: WalkFlow = null
 
 
-func _init(p_game: Game) -> void:
-	# Opaque: nothing is under it (the title's frozen park comes in 06).
+func _init(p_game: Game, p_flow: WalkFlow = null) -> void:
+	# Opaque: the title under it does not show through.
 	super(p_game, 1)
 	kind = "DebugMenuScene"
+	flow = p_flow
 	actions = {
 		"green_zone": play_green_zone,
 		"options": open_options,
@@ -110,8 +118,11 @@ func layout() -> void:
 	menu.layout(w / 2, p.top, p.room)
 
 
-## Android Back: QUIT (TitleScene.back).
+## Android Back: back to the title (WalkFlow.closeOverTitle) when opened over it; QUIT otherwise (TitleScene.back).
 func back() -> void:
+	if flow != null:
+		flow.close_over_title()
+		return
 	quit()
 
 
@@ -119,6 +130,10 @@ func update(dt: float) -> void:
 	super.update(dt)
 	# Covered by another screen: that one has the input (TitleScene.update).
 	if game.scenes.top != self:
+		return
+	# Opened over the title: Escape does what Android Back does (back to the title), as on the other menus.
+	if flow != null and game.input.consume("back"):
+		back()
 		return
 	if time > GUARD:
 		menu.update(dt, game.input)
@@ -140,13 +155,14 @@ func close_over_title() -> void:
 		top.root.visible = true
 
 
-## GREEN ZONE: the walk alone (GameScene.play_alone: WalkFlow.play, as `?skip=game` plays it), LEVEL_1, the stack
-## replaced by it at a glitch's midpoint (WalkFlow's `glitch`, as the edition title's PLAY starts the walk:
-## src/core/flow/greenZoneFlow.ts); its end and its MENU come back to a new DEBUG menu. Nothing while a transition runs.
+## GREEN ZONE: the walk alone (WalkFlow.play, as `?skip=game` plays it), LEVEL_1, the stack replaced by it at a
+## glitch's midpoint (WalkFlow's `glitch`, as the edition title's PLAY starts the walk: src/core/flow/greenZoneFlow.ts);
+## its pause, Level End and Game Over are the flow's. Nothing while a transition runs, or without a flow.
 func play_green_zone() -> void:
-	if game.transition.busy:
+	if game.transition.busy or flow == null:
 		return
-	_glitch(func() -> void: GameScene.play_alone(game, Levels.LEVEL_1))
+	var f: WalkFlow = flow
+	f.glitch(func() -> void: f.play(float(Levels.LEVEL_1["number"])))
 
 
 ## OPTIONS, the full game's (WalkFlow.openOptions with Flow.moreOptions). ART reads and switches the art bank in use
@@ -347,8 +363,12 @@ static func art_label() -> String:
 	return "ART: NEW (TEST)" if EnvironmentArt.wanted_art_bank() == "new" else "ART: CURRENT"
 
 
-## WalkFlow.toTitle's stand-in: this menu built again (the stack replaced by a new DEBUG menu).
+## After an ART change: the title built again (WalkFlow.toTitle); without a flow, this menu (the stack replaced by a new
+## DEBUG menu).
 func to_title() -> void:
+	if flow != null:
+		flow.to_title()
+		return
 	game.scenes.replace_all(DebugMenuScene.new(game))
 
 

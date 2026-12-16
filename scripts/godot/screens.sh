@@ -3,7 +3,8 @@
 # Xvfb run each through scripts/godot/shot.sh (the screens runner, godot/src/automation/screens.gd). Without names,
 # every scenario the runner lists (`--runner=screens --list`, headless). A name ending in -landscape runs sideways
 # (the window 860x400, --landscape). Exit 0 when every shot was saved, else the first failure's exit code (shot.sh).
-# Compare them with the TS's: npm run godot:compare -- <name>... (scripts/godot/side_by_side.py).
+# Compare them with the TS's: npm run godot:compare -- <name>... (scripts/godot/side_by_side.py). A name starting with
+# edition- plays the Green Zone test edition (--edition=greenzone, phase 06).
 set -uo pipefail
 cd "$(dirname "$0")/../.."
 NAMES=("$@")
@@ -22,6 +23,7 @@ FAILED=()
 for name in "${NAMES[@]}"; do
   ARGS=("--scenario=$name" "--out=$OUT_DIR/$name.png")
   case "$name" in *-landscape) ARGS+=(--landscape) ;; esac
+  case "$name" in edition-*) ARGS+=(--edition=greenzone) ;; esac
   bash scripts/godot/shot.sh "${ARGS[@]}"
   CODE=$?
   if [ "$CODE" != 0 ]; then

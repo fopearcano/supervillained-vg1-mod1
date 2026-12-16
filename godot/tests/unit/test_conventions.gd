@@ -26,7 +26,8 @@ extends TestCase
 ## - a literal -0 ("-0.0"): GDScript merges a function's 0.0 and -0.0 literals into one constant (phase 02);
 ## - a file without its "## Port of src/<path>.ts" header naming its own path (rule 1), or "## STUB until phase NN"
 ##   (FILES.md, "Stubs"), except under port/, automation/ and config/ and for the few files elsewhere that FILES.md lists
-##   under "New files with no TS twin" (NEW_FILES: edition.gd), which start with "## New, no TS twin".
+##   under "New files with no TS twin" (NEW_FILES: edition.gd, main.gd, filter_stack.gd), which start with "## New, no
+##   TS twin".
 ## Over the whole project: a class_name used twice or naming a Godot class (ClassDB) or a built-in type (Color,
 ## Projection, Vector2...), an inner class named like one, a .tscn or .tres referring to art. A line ending in
 ## "# lint-ok: <reason>" is skipped (say why).
@@ -44,7 +45,8 @@ const ERROR_WARNINGS: PackedStringArray = ["untyped_declaration", "integer_divis
 const NO_HEADER: PackedStringArray = ["res://src/port/", "res://src/automation/", "res://src/config/"]
 ## The files outside those folders with no TS twin (FILES.md, "New files with no TS twin"): their first line is
 ## NEW_HEADER instead of the "## Port of" header. test_the_lint_catches_each_rule checks that FILES.md lists each.
-const NEW_FILES: PackedStringArray = ["res://src/core/app/edition.gd"]
+const NEW_FILES: PackedStringArray = ["res://src/core/app/edition.gd", "res://src/main.gd",
+	"res://src/core/render/filters/filter_stack.gd"]
 const NEW_HEADER: String = "## New, no TS twin"
 
 ## What may stand between a function's name and its "(": blanks, line breaks (inside brackets) and "\" continuations.

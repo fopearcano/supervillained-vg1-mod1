@@ -3,10 +3,10 @@ extends TestCase
 ## (godot/src/core/flow/green_zone/green_zone_scene.gd, with green_zone_fx.gd and green_zone_audio.gd) on a Game built
 ## headless outside the tree (as test_stage_walk.gd does: Storage in a scratch folder, a 400 x 860 window: the 200 x 430
 ## view, the art bank "new", flat), against the TS's (scripts/godot/dump/green_zone_scene.dump.ts: the walk played as
-## `?skip=game` plays it, WalkFlow.play, in the harness's Chromium, Math.random seeded and counted; here
-## GameScene.play_alone, SvRandom seeded alike):
-## - play_alone's state (WalkFlow.play): alone on the stack, active, the HUD and the controls shown and on, the Green
-##   Zone's track asked, the loops stopped first, the sounds bound;
+## `?skip=game` plays it, WalkFlow.play, in the harness's Chromium, Math.random seeded and counted; here WalkFlow.play
+## too, a GreenZoneFlow's, SvRandom seeded alike; the flow's own screens are test_walk_flow.gd's):
+## - WalkFlow.play's state: alone on the stack, active, the HUD and the controls shown and on, the Green
+##   Zone's track asked, the loops stopped first, the sounds bound, the flow's hooks set;
 ## - construction (green_zone_scene/construction): the draws a new GameScene of LEVEL_1 makes, the World's entities in
 ##   order, the treats and their bob phases, debugState(), no tip, the frame's camera and view;
 ## - a walk of 600 steps of the scripted stick (green_zone_scene/walk: scripts/godot/inputs/greenzone-walk.json, applied
@@ -18,9 +18,10 @@ extends TestCase
 ##   (green_zone_scene/gameover): on_game_over once 1.1 s after the last life;
 ## - the one-time tips (green_zone_scene/tips): each given once, in turn on the banner's hint line, the hide spot;
 ## - the hooks the TS leaves out (an empty Callable) and a hook that takes no parameter;
-## - exit(): the entities dead, the Emitter emptied, the MENU button off, the popups, the world and the attack glitch's
-##   nodes queued for freeing, and the scene itself freed once dropped (no reference cycle), the glitch off or on;
-## - the attack glitch: the world's root drawn through the GlitchFilter's material while the zone is under attack; the
+## - exit(): the entities dead, the Emitter emptied, the MENU button off, the popups and the world queued for freeing,
+##   the attack glitch's nodes freed, and the scene itself freed once dropped (no reference cycle), the glitch off or on;
+## - the attack glitch: the world's root drawn through the GlitchFilter's material (its FilterStack) while the zone is
+##   under attack; the
 ##   attack's effects step by step against the TS's (green_zone_scene/attack: the draws in the TS order, the glitch on
 ##   and off, the banner, the intensity, the burst and the filter's uniforms);
 ## - GreenZoneAudio: its pitch jitter draws through SvRandom even with the engine locked;
@@ -31,6 +32,8 @@ const SCRATCH: String = "user://test-storage/green-zone-scene/"
 const EPS: float = 1e-6
 
 var _bank_was: String = ""
+## The flow that plays the walk (WalkFlow.play), held while the test runs (the scene's hooks are its bound methods).
+var _flow: WalkFlow = null
 
 
 func _init() -> void:
@@ -50,6 +53,7 @@ func _begin() -> Game:
 
 
 func _end(game: Game) -> void:
+	_flow = null
 	while game.scenes.top != null:
 		var s: SvScene = game.scenes.top
 		game.scenes.pop()
@@ -76,8 +80,6 @@ static func _free_walk(walk: GameScene) -> void:
 		walk.world.root.free()
 	if is_instance_valid(walk.root):
 		walk.root.free()
-	if is_instance_valid(walk._world_glitch.display):
-		walk._world_glitch.display.free()
 	for p: Popups in [walk.fx.popups, walk.fx.voices]:
 		if is_instance_valid(p):
 			p.free()
@@ -99,10 +101,17 @@ class Fired extends RefCounted:
 	var step: int = 0
 
 
-## The walk as `?skip=game` plays it (GameScene.play_alone), its hooks replaced by recorders, SvRandom seeded first.
+## The walk as `?skip=game` plays it (WalkFlow.play, a GreenZoneFlow's: the flow held by the test), LEVEL_1.
+func _play_flow(game: Game) -> GameScene:
+	_flow = GreenZoneFlow.new(game)
+	_flow.play(1)
+	return _flow.current
+
+
+## The walk as `?skip=game` plays it (WalkFlow.play), its hooks replaced by recorders, SvRandom seeded first.
 func _play(game: Game, seed_value: int, fired: Fired) -> GameScene:
 	SvRandom.seed(seed_value)
-	var scene: GameScene = GameScene.play_alone(game, Levels.LEVEL_1)
+	var scene: GameScene = _play_flow(game)
 	# (The scene held weakly: its hooks holding it would be a cycle never freed.)
 	var held: WeakRef = weakref(scene)
 	var rec: Callable = func(name: String) -> Callable:
@@ -139,11 +148,11 @@ func _check_json(got: Variant, want: Variant, msg: String) -> void:
 	check_eq(JsJson.stringify(got), JsJson.stringify(want), msg)
 
 
-func test_play_alone_sets_the_walk_playing() -> void:
+func test_play_sets_the_walk_playing() -> void:
 	var game: Game = _begin()
 	game.scenes.push(DebugMenuScene.new(game))
 	game.audio.loop("siren")
-	var scene: GameScene = GameScene.play_alone(game, Levels.LEVEL_1)
+	var scene: GameScene = _play_flow(game)
 	check(game.scenes.top == scene and game.scenes.all.size() == 1, "alone on the stack")
 	check_eq(scene.kind, "GameScene")
 	check(scene.pauses_below, "it pauses what is below it")
@@ -159,41 +168,6 @@ func test_play_alone_sets_the_walk_playing() -> void:
 		"the hooks set")
 	# The sounds bound (GreenZoneAudio), after the effects' and the scene's own handlers.
 	check(scene.events._handlers.has("bark") and scene.events._handlers.has("gameOver"), "the sounds bound")
-	_end(game)
-
-
-## play_alone's hooks, until the flow: the end goes back to a new DEBUG menu 1.1 s after the exit, under a glitch, the
-## controls off at once; MENU and Back during the end do nothing (WalkFlow.pause's guard); MENU while playing goes back.
-func test_play_alone_hooks_go_back_to_the_debug_menu() -> void:
-	var game: Game = _begin()
-	var scene: GameScene = GameScene.play_alone(game, Levels.LEVEL_1)
-	scene.teleport(scene.map.exit.x + 0.5, scene.map.exit.y)
-	game.loop.step_now(1)
-	check_eq(scene.rules.state, "complete", "the exit reached")
-	scene.back()
-	game.input.trigger("menu")
-	game.loop.step_now(1)
-	check(not game.transition.busy and game.scenes.top == scene, "MENU and Back during the end: nothing")
-	var steps: int = 0
-	while not game.transition.busy and steps < 120:
-		game.loop.step_now(1)
-		steps += 1
-	check(game.transition.busy, "the end starts the glitch (%d steps)" % steps)
-	check(steps >= 60 and steps <= 70, "1.1 s after the exit (%d steps)" % steps)
-	check(not game.input.joystick_enabled and not scene.controls.visible, "the controls off at once")
-	game.loop.step_now(60)
-	check(game.scenes.top is DebugMenuScene and game.scenes.all.size() == 1, "a new DEBUG menu (%s)" % game.scenes.top.kind)
-	check(not game.audio.wants_music(), "the music stopped")
-	_free_walk(scene)
-	# MENU while playing: back too.
-	scene = GameScene.play_alone(game, Levels.LEVEL_1)
-	game.loop.step_now(5)
-	scene.back()
-	check(game.transition.busy, "Android Back while playing starts the glitch")
-	check(not game.input.joystick_enabled, "the controls off at once")
-	game.loop.step_now(60)
-	check(game.scenes.top is DebugMenuScene, "a new DEBUG menu (%s)" % game.scenes.top.kind)
-	_free_walk(scene)
 	_end(game)
 
 
@@ -446,12 +420,11 @@ func test_hooks_absent_or_without_the_scene() -> void:
 
 func test_exit_frees_what_it_should() -> void:
 	var game: Game = _begin()
-	var scene: GameScene = GameScene.play_alone(game, Levels.LEVEL_1)
+	var scene: GameScene = _play_flow(game)
 	game.loop.step_now(30)
 	var world_root: Node2D = scene.world.root
 	var popups: Popups = scene.fx.popups
 	var voices: Popups = scene.fx.voices
-	var display: Sprite2D = scene._world_glitch.display
 	var entities: Array[Entity] = scene.entities.duplicate()
 	var watch: WeakRef = weakref(scene)
 	var rules_ref: WeakRef = weakref(scene.rules)
@@ -468,8 +441,10 @@ func test_exit_frees_what_it_should() -> void:
 	# (The joystick is left as it was, as the TS's exit leaves it: the next scene, or the flow, sets the controls.)
 	check(popups.is_queued_for_deletion() and voices.is_queued_for_deletion(), "the popups (and their pools) queued")
 	check(world_root.is_queued_for_deletion() and world_root.get_parent() == null, "the world's root out and queued")
-	check(display.is_queued_for_deletion(), "the attack glitch's drawing queued")
+	check(scene.world_filters.display == null and scene.world_filters.filters.is_empty(), "no filter chain left")
 	_free_walk(scene)
+	# The flow holds the walk it played until it plays another (WalkFlow's gameScene): let it go first.
+	_flow = null
 	scene = null
 	check(watch.get_ref() == null, "the scene freed once dropped (no reference cycle)")
 	check(rules_ref.get_ref() == null and fx_ref.get_ref() == null and map_ref.get_ref() == null,
@@ -479,7 +454,7 @@ func test_exit_frees_what_it_should() -> void:
 
 func test_the_attack_glitch_is_on_while_the_zone_is_under_attack() -> void:
 	var game: Game = _begin()
-	var scene: GameScene = GameScene.play_alone(game, Levels.LEVEL_1)
+	var scene: GameScene = _play_flow(game)
 	var world_root: Node2D = scene.world.root
 	check(world_root.get_parent() == scene.root and world_root.get_index() == 0, "the world first in the scene's root")
 	check(not scene.world_glitched(), "calm: no glitch")
@@ -494,12 +469,14 @@ func test_the_attack_glitch_is_on_while_the_zone_is_under_attack() -> void:
 	var target: float = scene.threats.director.intensity(m.health())
 	check(target > 0, "the zone polluted (intensity %s)" % JsNumber.to_str(target))
 	check(scene.world_glitched(), "the world drawn through the glitch")
-	var g: GameScene.WorldGlitch = scene._world_glitch
-	check(world_root.get_parent() == g.viewport, "the world's root in the glitch's viewport")
-	check(g.display.get_parent() == scene.root and g.display.get_index() == 0, "the glitch's drawing in its place")
-	check(g.display.material == scene._attack_filter.material, "drawn with the GlitchFilter's material")
-	check_eq(g.viewport.size, Vector2i(200, 430), "the view's size")
-	check(g.viewport.render_target_update_mode == SubViewport.UPDATE_ALWAYS, "the viewport rendering")
+	var g: FilterStack = scene.world_filters
+	check(world_root.get_parent() == g.source, "the world's root in the glitch's viewport")
+	var display: Sprite2D = g.display
+	check(display.get_parent() == scene.root and display.get_index() == 0, "the glitch's drawing in its place")
+	check(display.material == scene._attack_filter.material, "drawn with the GlitchFilter's material")
+	check_eq(g.source.size, Vector2i(200, 430), "the view's size (the frame is the screen: no padding)")
+	check(display.region_rect == Rect2(0, 0, 200, 430) and display.position == Vector2.ZERO, "the frame drawn at the view")
+	check(g.source.render_target_update_mode == SubViewport.UPDATE_ALWAYS, "the viewport rendering")
 	check_near(scene._attack_filter.sepia, JsMath.min(0.9, scene._attack_fx * 0.95), "the sepia follows the intensity")
 	# Clean again: the intensity fades, the glitch goes off, the world back in its place.
 	for j: int in m.height:
@@ -511,16 +488,15 @@ func test_the_attack_glitch_is_on_while_the_zone_is_under_attack() -> void:
 		steps += 1
 	check(not scene.world_glitched(), "the glitch off once calm (%d steps)" % steps)
 	check(world_root.get_parent() == scene.root and world_root.get_index() == 0, "the world back first in the root")
-	check(g.display.get_parent() == null, "the drawing out")
-	check(g.viewport.render_target_update_mode == SubViewport.UPDATE_DISABLED, "the viewport idle")
+	check(not is_instance_valid(display) and g.display == null, "the drawing freed")
 	_end(game)
 
 
 ## exit() while the world is drawn through the attack glitch (the walk left during an attack): the world's root out of
-## the glitch's viewport and queued, the glitch's drawing out of the scene's root and queued, the scene freed once dropped.
+## the glitch's viewport and queued, the glitch's drawing freed, the scene freed once dropped.
 func test_exit_during_the_attack_frees_the_glitch() -> void:
 	var game: Game = _begin()
-	var scene: GameScene = GameScene.play_alone(game, Levels.LEVEL_1)
+	var scene: GameScene = _play_flow(game)
 	var m: GameMap = scene.map
 	for j: int in m.height:
 		for i: int in m.width:
@@ -529,12 +505,14 @@ func test_exit_during_the_attack_frees_the_glitch() -> void:
 	game.loop.step_now(5)
 	check(scene.world_glitched(), "the world drawn through the glitch")
 	var world_root: Node2D = scene.world.root
-	var display: Sprite2D = scene._world_glitch.display
+	var display: Sprite2D = scene.world_filters.display
 	var watch: WeakRef = weakref(scene)
 	game.scenes.replace_all(DebugMenuScene.new(game))
 	check(world_root.get_parent() == null and world_root.is_queued_for_deletion(), "the world's root out and queued")
-	check(display.get_parent() == null and display.is_queued_for_deletion(), "the glitch's drawing out and queued")
+	check(not is_instance_valid(display), "the glitch's drawing freed")
 	_free_walk(scene)
+	# The flow holds the walk it played until it plays another (WalkFlow's gameScene): let it go first.
+	_flow = null
 	scene = null
 	check(watch.get_ref() == null, "the scene freed once dropped (no reference cycle)")
 	_end(game)
@@ -633,11 +611,11 @@ func test_audio_jitter_draws_with_the_engine_locked() -> void:
 	_end(game)
 
 
-## The walk as `--skip=game` opens it (main.gd: GameScene.play_alone of LEVEL_1, the first scene), run for a few
+## The walk as `--skip=game` opens it (main.gd: the flow's `play` of LEVEL_1, the first scene), run for a few
 ## thousand steps with the stick turning, barking and peeing: no error logged; Sv.face_toward turns him.
 func test_the_walk_runs_for_thousands_of_steps() -> void:
 	var game: Game = _begin()
-	var scene: GameScene = GameScene.play_alone(game, Levels.LEVEL_1)
+	var scene: GameScene = _play_flow(game)
 	var dirs: Array = [[0.0, -1.0], [1.0, 0.0], [0.0, 1.0], [-1.0, 0.0], [0.7, -0.7], [-0.7, 0.7]]
 	for k: int in 2400:
 		if k % 240 == 0:

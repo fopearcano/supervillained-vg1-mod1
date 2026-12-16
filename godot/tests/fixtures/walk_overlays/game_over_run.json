@@ -1,0 +1,5 @@
+{"source":"src/ui/screens/gameOverScene.ts","cases":{
+"seed":4242,
+"n":75,
+"steps":[[108,false],[111,false],[108,false],[108,false],[107,false],[108,false],[108,false],[108,false],[108,false],[108,false],[108,false],[108,false],[108,false],[108,false],[108,false],[109,false],[106,false],[106,false],[106,false],[108,false],[108,false],[108,false],[108,false],[108,false],[108,false],[110,false],[109,false],[108,false],[108,false],[108,false],[111,false],[108,false],[108,false],[108,false],[108,false],[108,false],[108,false],[108,false],[111,false],[108,false],[107,false],[108,false],[111,false],[108,false],[108,false],[110,false],[108,false],[108,true],[108,true],[110,true],[108,true],[108,true],[108,true],[108,true],[110,true],[108,true],[108,true],[108,true],[108,true],[108,true],[108,true],[108,true],[108,true],[108,true],[108,true],[108,true],[108,true],[108,true],[108,true],[108,true],[108,true],[108,true],[108,true],[108,true],[108,true]]
+}}

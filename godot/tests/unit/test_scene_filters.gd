@@ -6,9 +6,9 @@ extends TestCase
 ## checked here: a scene whose root (and a child) draw with filters' materials, pushed then taken off a SceneManager
 ## (remove, pop, replaceAll), leaves no live material once the scene and its root are gone; a BlurFilter's passes go
 ## with the chain that draws them; the transition takes its material off the stage when it ends.
-## The TS cases come with their scenes in phase 06 (godot/tests/unit/test_scene_filters.gd grows then):
+## The TS cases, ported with their scenes in phase 06:
 ## - "'You've been supervillained': its halo's blur goes when the scene leaves the stack" (SupervillainedScene: the
-##   blur and its horizontal and vertical passes, gone once the scene is removed as WalkFlow does for Level End);
+##   blur and its passes, gone once the scene is removed as WalkFlow does for Level End);
 ## - "the title's lettering: its glitch goes with it" (TitleLogo: its TextGlitchFilter, gone once the logo is
 ##   destroyed).
 ## The TS destroy is queue_free; the test runner never flushes the queue, so the roots are freed here by hand.
@@ -132,3 +132,35 @@ func test_a_blur_s_passes_go_with_the_chain_and_the_filter() -> void:
 	check_eq(_alive(refs), 6, "...which live on while the chain draws with them")
 	chain.free()
 	check_eq(_alive(refs), 0, "and go with it")
+
+
+# --- describe('per-scene filters are destroyed with what owns them') (phase 06) -------------------------------------
+
+func test_the_snap_s_halo_blur_goes_when_the_scene_leaves_the_stack() -> void:
+	Storage.dir = "user://test-storage/scene-filters/"
+	Game.window_override = Vector2i(400, 860)
+	var game: Game = Game.new()
+	var sv: SupervillainedScene = SupervillainedScene.new(game, func() -> void: pass)
+	var refs: Array[WeakRef] = _weak_all(sv.glow_blur.materials)
+	# The blur and its passes (Godot: a material each, horizontal then vertical, `quality` of each).
+	check(refs.size() > 0 and _alive(refs) == refs.size(), "the halo's passes alive (%d)" % refs.size())
+	game.scenes.push(sv)
+	check_eq(_alive(refs), refs.size(), "alive while on the stack")
+	var root: Node2D = sv.root
+	# As WalkFlow takes it off for Level End (the story's replaceAll disposes it the same way).
+	game.scenes.remove(sv)
+	check(sv.glow_blur.materials.is_empty(), "destroyBlur: the filter lets its passes go")
+	_free_root(root)
+	sv = null
+	check_eq(_alive(refs), 0, "every pass gone with the scene")
+	game.free()
+	Game.window_override = Vector2i.ZERO
+	Storage.dir = "user://storage/"
+
+
+func test_the_title_s_lettering_its_glitch_goes_with_it() -> void:
+	var logo: TitleLogo = TitleLogo.new()
+	var refs: Array[WeakRef] = [weakref(logo.title_glitch), weakref(logo.title_glitch.material)]
+	check_eq(_alive(refs), 2, "alive with the logo")
+	logo.free()
+	check_eq(_alive(refs), 0, "gone with it")
