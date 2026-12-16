@@ -56,7 +56,10 @@ Layers as in the TS (an import points down): `main.gd` and `core/flow` -> `conte
    `Projection`, `Curve`, `Color`, `Control`, `Environment`, `Engine`, `MenuButton`, `Time`...): `FILES.md`'s notes give
    the names settled (`SvInput`, `SvCurve`, `ColorUtil`, `CombatRules`, `ForageRules`, ...). Extra exported
    classes become inner classes. Members clashing with `Node2D`/`CanvasItem` members (`scale`, `position`,
-   `visible`, `name`, `width`, `height`, `rotation`...) are renamed; write the rename in `FILES.md`.
+   `visible`, `name`, `width`, `height`, `rotation`...) are renamed; write the rename in `FILES.md`. An inner class may
+   not be named like a Godot class either (`Display.SvViewport`, not `Viewport`), nor a member like a signal or an
+   `Object` method: the TS `draw(sel, blink)` of a button is `paint` (CanvasItem has a `draw` signal), the TS
+   `storage.get`/`set` are `Storage.get_value`/`set_value`.
 2. **Typed everything.** `var x: float`, `func f(a: int) -> void`, `Array[Step]`, typed dictionaries where the keys
    and values have one type. `:=` only where the type is obvious. Warnings `untyped_declaration`, `integer_division`
    and `shadowed_global_identifier` are errors. A `for` variable is typed too (`for x: float in a`): Godot 4.8 refuses
@@ -80,6 +83,10 @@ Layers as in the TS (an import points down): `main.gd` and `core/flow` -> `conte
      `Rng`, `range(...)` is Godot's: call `self.range(...)`): always qualify. A variable or parameter named like one
      (`sign`, `seed`, `max`, `min`, `range`, `len`, `int`) is a parse error (`shadowed_global_identifier`): rename it
      (`min_value`, `length`, `int_in`), and a constructor parameter named like the member it sets is `p_x`.
+   - **No literal `-0.0`.** GDScript keeps one constant for the literals `0.0` and `-0.0` of a function (a named `const`
+     too; whichever comes first wins: measured in 4.8, phase 02), so the sign is lost or given to the other. Write -0
+     as `JsNumber.from_bits("d:8000000000000000")` at run time (the lint refuses a literal `-0.0` in `godot/src/`; tests
+     beware too).
    - `Math.floor`, `ceil`, `abs` are `floorf`, `ceilf`, `absf` (the same IEEE results). `Math.max`/`min` are `maxf`/`minf`
      only where no NaN and no signed zero can reach them (`maxf(0.0, -0.0)` is -0, JS's `Math.max(0, -0)` is 0;
      `maxf(NAN, 1.0)` is 1, JS gives NaN); otherwise `JsMath.max`/`min`. `Math.sign` is `JsMath.sign` (`signf(-0.0)` is
@@ -127,7 +134,10 @@ Layers as in the TS (an import points down): `main.gd` and `core/flow` -> `conte
    rendering stays in `render`/`sync`, at the TS cadence; `_draw()` only paints from state and never draws a random
    number or changes state (Godot calls it when it likes, and never headless).
 9. **Nodes.** Game objects extend `Node2D` and own their children (the TS "extends Container"); a `Graphics` is a
-   `Node2D` drawing in `_draw()` with `queue_redraw()` on change, antialiasing off; a sprite is a `Sprite2D` with
+   `Node2D` drawing in `_draw()` with `queue_redraw()` on change, antialiasing off (`SvGraphics`, `port/sv_graphics.gd`,
+   records the PIXI calls: `clear()`, `rect(...)`, `fill(color, alpha)`; it cuts a fill's alpha to a byte as PIXI does:
+   0.9 blends at 229/255); a canvas the TS paints with the 2D context (`fillRect`, `drawImage`, `globalAlpha`) is a
+   `Canvas2D` (`port/canvas2d.gd`: Chromium's compositing, rounding included, then `to_image()`); a sprite is a `Sprite2D` with
    `centered = false` and `offset = -anchor`; PIXI `tint` is `self_modulate`, `alpha` is `modulate.a`. A PIXI
    `destroy()` is `remove_child` now plus `queue_free()`, and the TS `alive` flags stay. No `.tscn` for game objects;
    no Godot physics, `TileMapLayer`, Y-sort, `Camera2D`, `Control` themes, `Label`, `RichTextLabel`, `InputMap` for game
@@ -148,6 +158,29 @@ Layers as in the TS (an import points down): `main.gd` and `core/flow` -> `conte
     used, the TS behaviour for the cases reached so far, `## STUB until phase NN` on top); the later phase replaces it.
 16. **One edition switch.** The Green Zone edition is `Edition.is_greenzone()` (the export feature `greenzone`, or
     `--edition=greenzone` on the command line, where a preset's feature is not active); never `OS.has_feature` directly.
+
+## The runtime (phase 02)
+
+- `Game` (`core/app/game.gd`) is a `Node` made by `Boot.boot_game(parent)`, not an autoload (autoloads are also made
+  under the test runner's `-s`). The logical view is `game.logical_view`, a `SubViewport` whose first child paints the TS
+  app's background (`Game.BACKGROUND`), then `scene_layer`, `overlay_layer`; `game.present`, a `TextureRect`, shows it at
+  its integer scale inside the safe area (the transition's material goes on it). `Game._process` drives the loop,
+  `_input` feeds `SvInput.handle_event` (pointers off the canvas start nothing), Back is the signal `back_requested`.
+  Headless Godot reports a 64 x 64 window: automation sets `Game.window_override` (`--size=WxH`); headless with none,
+  the project's 400 x 860.
+- Scenes are `SvScene`s (`core/scene/scene.gd`, `kind` = the TS class name) on `game.scenes` (`SvScene.SceneManager`);
+  menu-like screens extend `Overlay`. The TS's `location.search` is `JsLocation.search()` (the web page's query, or the
+  user arguments as one), read with `JsUrl.search_param`.
+- Saves: `Storage.get_value(key, fallback)` / `set_value` / `remove`, one JSON file per key under `Storage.dir`
+  (`user://storage/`), through `JsJson` (`JsJson.failed(v)` tells a parse failure). A test points `Storage.dir` at a
+  scratch folder under `user://test-storage/` and removes it; a runner gets `user://automation/<runner>/storage/`, emptied
+  first (the harness clears localStorage).
+- Automation: `godot/src/automation/` (`Args`, `Runner`, `ScreensRunner`, `Smoke`, `DebugMenuScene`); the autoload `Sv`
+  stands for `window.__sv`, but `--check-only` knows no autoload names: never write `Sv.` in a script, use
+  `Runner.sv()` (the `/root/Sv` node). Every runner counts as a touch screen (`Display.touch_override`), as the harness's
+  pages do, and seeds `SvRandom` (seed 1, `--seed=N`). A new screenshot scenario is a row of `ScreensRunner`'s table, a
+  new smoke check a group of `Smoke`'s.
+- Until the title exists (phase 06) every build opens on the DEBUG menu (`DebugMenuScene`), the web export included.
 
 ## Tests
 

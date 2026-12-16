@@ -482,3 +482,18 @@ anything a port session would like to change waits here for the switch-over (pha
 - Speed: `SvRandom.random()` takes about 1.4 us a draw and `Rng.hash2` about 3.6 us in headless Godot (both through
   `JsMath.imul`, which takes doubles); a playtest's 580,000 draws cost about 0.8 s. An int-only imul could halve it if a
   phone ever needs it (output-neutral). `godot/src/port/sv_random.gd`, `godot/src/core/util/rng.gd`; phase 01.
+- `logoWidth` counts a character it has no glyph for 6 wide (plus the gap), but `logoTexture` draws it as the 3-wide
+  space, so its canvas comes out wider than the lettering. Only unknown letters reach it. `src/ui/widgets/logo.ts`,
+  `godot/src/ui/widgets/logo.gd`; phase 02.
+- The menus' 0.25 s guard (OPTIONS, CONTROLS, the confirm) and the goodbye card's 0.5 s delay input rather than drop
+  it: a tap made in the first 0.25 s (or a key still within its 0.25 s life) picks as soon as the menu starts listening,
+  and a tap on the goodbye card before 0.5 s closes it at 0.5 s. `src/ui/screens/*Scene.ts`, `godot/src/ui/screens/`;
+  phase 02.
+- In a `PickList` with no buttons an arrow makes the selection NaN for good (`(k + 1) % 0`) until its owner sets it.
+  Never reached (every list has buttons). `src/ui/widgets/pickList.ts`, `godot/src/ui/widgets/pick_list.gd`; phase 02.
+- Port-side, once the TS is retired: `Format.format_saved_at` could take the time zone's offset at the saved date
+  (Godot gives today's only, so a date across a summer-time change reads an hour off); `JsJson` could read decimals
+  correctly rounded past Clinger's fast path and write JS's shortest digits; `Display.touch_screen` could ask for a phone
+  or tablet (a desktop with a touch screen counts as one today, where the TS asked for a coarse primary pointer); the
+  mouse's back and forward buttons could be read. `godot/src/ui/text/format.gd`, `godot/src/port/js_json.gd`,
+  `godot/src/core/app/display.gd`, `godot/src/core/input/input.gd`; phase 02.

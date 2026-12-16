@@ -5852,3 +5852,36 @@ Phase 01 (foundations) on the way, all tooling or port-side helpers, none changi
   input events are JSON at step numbers, checked before the run.
 - **Shared inner classes** for the TS's object types: `SvProjection.Vec2`, `Depth.Rect`, `Depth.Sortable`, `SvCurve.Bend`
   (the TS `Curve`, a Godot class name).
+
+Phase 02 (runtime core) on the way, the deviations from the TS and the plan it took (each in `docs/godot-port/STATUS.md`,
+"Deviations"; none changes a rule of the game):
+- **`Game` is not an autoload.** Godot instantiates autoloads under the test runner's `-s` too, so an autoload `Game`
+  would boot a game in every test run. `Game` is a `Node` made by `Boot.boot_game` (as `bootGame` makes `new Game`); its
+  `_process` drives the loop, as the plan's D6 wants. The autoload `Sv` stands for `window.__sv` and is passive; since
+  Godot's parse check knows no autoload names, scripts reach it through `Runner.sv()`.
+- **The view's background** is the TS app's (`#0c3a10`, `bootGame`'s `background`), painted under the scenes, where the
+  phase file said a black clear; the window around the view is black, as the page is.
+- **Headless runs** have a 400 x 860 window (the project's, or `--size`): headless Godot reports 64 x 64 and ignores
+  `--resolution`. Every runner counts as a touch screen and seeds the random stream, as the harness's pages do.
+- **The pixel font is the atlas the browser drew** (`npm run godot:bake`, `godot/art-baked/font/`), with no monospace
+  fallback; `PixelText` and the logo bake on the CPU through `Canvas2D`, which composites as Chromium's canvas does
+  (Skia's rounding measured and reproduced: every reference pixel equal, glows included). The texture holds the
+  unpremultiplied pixels (PIXI uploads premultiplied ones), so a glow pixel may blend less than one level apart on
+  screen. The reference renders are a dump area (`text`), not the bake's, since `godot:dump:check` polices the fixtures.
+- **`SvGraphics`** stands for PIXI's `Graphics` (a recording `Node2D`); it cuts a fill's alpha to a byte as PIXI does.
+- **Storage** is one JSON file per key under `user://storage/`, written to a temporary file and renamed; `JsJson`
+  writes whole numbers as integers and every number so that it reads back to the same double (3 of 651 corpus texts
+  are spelt otherwise than JS spells them), and parses strictly (ECMA-404). `Format.formatSavedAt` uses the time zone's
+  offset of today for every date (JS uses the date's own: one hour across a summer-time change).
+- **Platform**: OPTIONS > LANDSCAPE turns the app with `SCREEN_SENSOR` (Android's FULL_USER, which keeps the rotation
+  lock; the Capacitor plugin used USER); links open only for http and https on phones; a desktop with a touch screen
+  counts as one (`DisplayServer.is_touchscreen_available()`; the TS asks for a coarse primary pointer); the mouse's
+  back and forward buttons are ignored. `SvInput.attach` takes the canvas's hit test, so a finger on the black bars
+  starts nothing, as on the TS canvas.
+- **The DEBUG menu** (D13) is the first scene of every build until the title exists (phase 06), the web export
+  included; its OPTIONS has the full game's rows, LEVELS (REPLAY) and WONDERS BOOK doing nothing yet and ART switching
+  the setting only. Its Back is QUIT; Escape does nothing there, as on the TS title.
+- **The text glitch's padding** (PIXI's 14 px) is a constant for phase 06, which draws the lettering with that margin;
+  the blur is a chain of SubViewports, one per PIXI pass.
+- Found on the way: GDScript keeps one constant for a function's `0.0` and `-0.0` literals (the conventions lint now
+  refuses a literal `-0.0`; two phase 01 tests made -0 at run time).
