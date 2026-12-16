@@ -9,7 +9,7 @@
  *   `width` and `height` (as parseAsciiMap counts them: the longest row, the rows) and `checksum` (FNV-1a, 32 bits,
  *   over the UTF-8 bytes of the rows joined with "\n"); `greenzone.json`: the Green Zone's map (LEVEL_1's rows, the
  *   base '.' parseAsciiMap takes by default and the theme its scene passes to paletteForChapter, 'greenzone').
- * - `themes.json`: THEMES (every theme's palette) and APRON_BY_THEME.
+ * - `themes.json`: THEMES (every theme's palette), APRON_BY_THEME and STORY_MAP_KEYS (STORY_MAPS's keys, in its order).
  * - `plans/city.json`, `plans/venice.json`: every export of cityPlan.ts and venicePlan.ts (buildings, places, spots,
  *   lines, says).
  * - `levels/level1.json`: GREEN_ZONE_ROAD, `buildGreenZoneRows()` and LEVEL_1.
@@ -148,6 +148,8 @@ function themesFile(): DataFile {
   return dataFile('themes', 'src/content/maps/storyMaps.ts, src/content/maps/mapRows.ts', {
     THEMES: sm.THEMES,
     APRON_BY_THEME: mr.APRON_BY_THEME,
+    // STORY_MAPS's keys in its order (each map is a file of its own, maps/<key>.json): the order the TS walks them in.
+    STORY_MAP_KEYS: Object.keys(sm.STORY_MAPS as Mod),
   });
 }
 
