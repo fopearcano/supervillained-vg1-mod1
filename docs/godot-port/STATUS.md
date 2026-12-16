@@ -7,7 +7,7 @@ its work. Plain words: the owner reads it too.
 
 | | |
 |---|---|
-| Current phase | **07 Story engine: not started** (06 Green Zone edition done on 2026-12-16) |
+| Current phase | **07 Story engine: in progress (step C done: steps A to E ported; F's and G's TS sides done)** (06 Green Zone edition done on 2026-12-16) |
 | Next prompt to run | Phase 07 (`docs/godot-port/PROMPTS.md`), in a session started in the cloud environment `supervillained-vg1-mod1` (below: phases 01 to 06 were all started in "Default") |
 | Integration branch | `godot-port`, created by phase 00 from `origin/claude/gifted-lovelace-ftvgq0` at `4caf442` |
 | TS reference | `claude/gifted-lovelace-ftvgq0` at `4caf44299027962df7942fdcc708367497424c28` (2026-12-15, the commit that added this plan); its `src/` is identical to `42b8657`'s (checked: no difference) |
@@ -35,7 +35,7 @@ half way, named in each phase file).
 | 04 | World | done | 1 | `b8f4ee0` | sent: the debug APK (`SUPERVILLAINED-godot-debug.apk`, version 40 `port-04`, 107 MB, opens on the DEBUG menu: STAGES walks Zampanò on every stage), the stage sheets next to the TS's (2026-12-16); asked: how the walk feels and whether a stage stutters (the city) |
 | 05 | Green Zone play | done | 1 | `db7a521` | sent: the debug APK (`SUPERVILLAINED-godot-debug.apk`, version 50 `port-05`, 107 MB, opens on the DEBUG menu: GREEN ZONE plays the walk), the gz-* sheets next to the TS's (2026-12-16); asked: what feels different in the walk (speed, timing, sounds), and the phone's model |
 | 06 | Green Zone edition | done | 1 | 10c07c3 | sent: both debug APKs, the Green Zone test edition as its own app (`SUPERVILLAINED-godot-greenzone-debug.apk`, "SV GZ GODOT", 37 MB) and the full game (`SUPERVILLAINED-godot-debug.apk`, "SV GODOT", 107 MB), version 60 `port-06`, both opening on their title; the title and screen sheets next to the TS's; the web edition's screenshot (2026-12-16); asked: does it look and feel like the current test edition |
-| 07 | Story engine | not started | | | |
+| 07 | Story engine | in progress (steps A to E done) | 1 | `256027f` | |
 | 08 | Walks and level 1 | not started | | | |
 | 09 | Story flow and screens | not started | | | |
 | 10 | Fights, the band, levels 2 and 3 | not started | | | |
@@ -63,8 +63,15 @@ title_scene, walk_overlays, filter_stack); 975 tests in all. Stubs standing: `Co
 
 ## Where the last session stopped
 
-None (phase 06 ended complete in one session; its checkpoint after steps A to C was committed at `d79b8eb`). A session that stops part way writes here: the phase, the last step of its phase file that passed, what is
-half done (files, failing checks), and the exact next action.
+Phase 07, checkpoint (the session goes on): steps A to E are committed (`256027f`): the campaign, the engine, the steps
+(`class_name S`), the story UI and the autopilot, each ported 1:1 and reviewed side by side, 1231 Godot tests with 0
+failures, dump:check fresh. Also done: step F's TS side (the skeleton, text and literals fixtures of all 36 scripted
+sub-levels: `scripts/godot/dump/campaign.vitest.dump.ts`, `scripts/godot/chapter_strings.mjs`,
+`docs/godot-port/reference/skeleton-format.md`) and step G's TS twin of DEBUG > STORY UI (`scripts/godot/story_ui.ts`, its
+shots in `docs/screens-godot/ts/story-ui-*.png`). Next: step F's GDScript side (S's recording mode,
+`test_chapter_scripts.gd`), step G (Sv's story members, `--story`, PLAY SCENE, STORY UI and its screens, the story smoke
+and trace), the APK (version 70), then the ledger (FILES.md rows, Deviations, DECISIONS, BACKLOG, godot/CLAUDE.md). If a
+new session takes over: the same prompt; it starts at step F's GDScript side.
 
 ## Parity
 
