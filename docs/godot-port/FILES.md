@@ -69,20 +69,20 @@ platforms, switch-over.
 | `src/content/campaign/home.ts` | 28 | `godot/src/content/campaign/home.gd` | PORT | 07 | todo |  |
 | `src/content/campaign/titles.ts` | 11 | `godot/src/content/campaign/titles.gd` | PORT | 07 | todo |  |
 | `src/content/campaign/types.ts` | 51 | `godot/src/content/campaign/types.gd` | PORT | 07 | todo | class_name CampaignTypes |
-| `src/content/levels/index.ts` | 9 | `godot/src/content/levels/levels.gd` | PORT | 04 | todo |  |
-| `src/content/levels/level1.ts` | 248 | `godot/data/levels/level1.json` | DATA+PORT | 04 | todo | rows exported (the generator stays a TS check); def loaded by godot/src/content/levels/levels.gd; exported in 03 (a4d11c3, data.dump.ts) |
-| `src/content/maps/cityPlan.ts` | 697 | `godot/data/plans/city.json, venice.json` | DATA | 04 | todo | buildings, places, spots; loader in story_maps.gd; exported in 03 (a4d11c3, data.dump.ts) |
-| `src/content/maps/errands/index.ts` | 18 | `godot/data/maps/<key>.json` | DATA | 04 | todo | errand stages, same format as the story maps; exported in 03 (a4d11c3, data.dump.ts) |
-| `src/content/maps/errands/level2.ts` | 125 | `godot/data/maps/<key>.json` | DATA | 04 | todo | errand stages, same format as the story maps; exported in 03 (a4d11c3, data.dump.ts) |
-| `src/content/maps/errands/level3.ts` | 72 | `godot/data/maps/<key>.json` | DATA | 04 | todo | errand stages, same format as the story maps; exported in 03 (a4d11c3, data.dump.ts) |
-| `src/content/maps/errands/level4.ts` | 131 | `godot/data/maps/<key>.json` | DATA | 04 | todo | errand stages, same format as the story maps; exported in 03 (a4d11c3, data.dump.ts) |
-| `src/content/maps/errands/level5.ts` | 135 | `godot/data/maps/<key>.json` | DATA | 04 | todo | errand stages, same format as the story maps; exported in 03 (a4d11c3, data.dump.ts) |
-| `src/content/maps/errands/level6.ts` | 135 | `godot/data/maps/<key>.json` | DATA | 04 | todo | errand stages, same format as the story maps; exported in 03 (a4d11c3, data.dump.ts) |
-| `src/content/maps/errands/level7.ts` | 76 | `godot/data/maps/<key>.json` | DATA | 04 | todo | errand stages, same format as the story maps; exported in 03 (a4d11c3, data.dump.ts) |
-| `src/content/maps/errands/level8.ts` | 138 | `godot/data/maps/<key>.json` | DATA | 04 | todo | errand stages, same format as the story maps; exported in 03 (a4d11c3, data.dump.ts) |
-| `src/content/maps/mapRows.ts` | 82 | `godot/data/maps/` | DATA | 04 | todo | applied by the exporter; the runtime needs only final rows; exported in 03 (a4d11c3, data.dump.ts) |
-| `src/content/maps/storyMaps.ts` | 1027 | `godot/data/maps/<key>.json + godot/data/themes.json` | DATA | 04 | todo | final rows (after structureStoryRows), exported in phase 03; loader story_maps.gd; exported in 03 (a4d11c3, data.dump.ts) |
-| `src/content/maps/venicePlan.ts` | 399 | `godot/data/plans/city.json, venice.json` | DATA | 04 | todo | buildings, places, spots; loader in story_maps.gd; exported in 03 (a4d11c3, data.dump.ts) |
+| `src/content/levels/index.ts` | 9 | `godot/src/content/levels/levels.gd` | PORT | 04 | done (6740431) | class_name Levels: LEVELS, level_by_number (null for undefined), and level1.ts's data (LEVEL_1, GREEN_ZONE_ROAD, build_green_zone_rows) from godot/data/levels/level1.json |
+| `src/content/levels/level1.ts` | 248 | `godot/data/levels/level1.json` | DATA+PORT | 04 | done (6740431) | rows exported (the generator stays a TS check); def loaded by godot/src/content/levels/levels.gd; exported in 03 (a4d11c3, data.dump.ts) |
+| `src/content/maps/cityPlan.ts` | 697 | `godot/data/plans/city.json, venice.json` | DATA | 04 | done (6740431) | buildings, places, spots; loader in story_maps.gd; exported in 03 (a4d11c3, data.dump.ts) |
+| `src/content/maps/errands/index.ts` | 18 | `godot/data/maps/<key>.json` | DATA | 04 | done (6740431) | errand stages, same format as the story maps; exported in 03 (a4d11c3, data.dump.ts) |
+| `src/content/maps/errands/level2.ts` | 125 | `godot/data/maps/<key>.json` | DATA | 04 | done (6740431) | errand stages, same format as the story maps; exported in 03 (a4d11c3, data.dump.ts) |
+| `src/content/maps/errands/level3.ts` | 72 | `godot/data/maps/<key>.json` | DATA | 04 | done (6740431) | errand stages, same format as the story maps; exported in 03 (a4d11c3, data.dump.ts) |
+| `src/content/maps/errands/level4.ts` | 131 | `godot/data/maps/<key>.json` | DATA | 04 | done (6740431) | errand stages, same format as the story maps; exported in 03 (a4d11c3, data.dump.ts) |
+| `src/content/maps/errands/level5.ts` | 135 | `godot/data/maps/<key>.json` | DATA | 04 | done (6740431) | errand stages, same format as the story maps; exported in 03 (a4d11c3, data.dump.ts) |
+| `src/content/maps/errands/level6.ts` | 135 | `godot/data/maps/<key>.json` | DATA | 04 | done (6740431) | errand stages, same format as the story maps; exported in 03 (a4d11c3, data.dump.ts) |
+| `src/content/maps/errands/level7.ts` | 76 | `godot/data/maps/<key>.json` | DATA | 04 | done (6740431) | errand stages, same format as the story maps; exported in 03 (a4d11c3, data.dump.ts) |
+| `src/content/maps/errands/level8.ts` | 138 | `godot/data/maps/<key>.json` | DATA | 04 | done (6740431) | errand stages, same format as the story maps; exported in 03 (a4d11c3, data.dump.ts) |
+| `src/content/maps/mapRows.ts` | 82 | `godot/data/maps/` | DATA | 04 | done (6740431) | applied by the exporter; the runtime needs only final rows; exported in 03 (a4d11c3, data.dump.ts) |
+| `src/content/maps/storyMaps.ts` | 1027 | `godot/data/maps/<key>.json + godot/data/themes.json` | DATA | 04 | done (6740431) | final rows (after structureStoryRows), exported in phase 03; loader story_maps.gd (StoryMaps: STORY_MAPS in the TS order from themes.json STORY_MAP_KEYS, StoryMap inner class, THEMES, APRON_BY_THEME); exported in 03 (a4d11c3, data.dump.ts) |
+| `src/content/maps/venicePlan.ts` | 399 | `godot/data/plans/city.json, venice.json` | DATA | 04 | done (6740431) | buildings, places, spots; loader in story_maps.gd; exported in 03 (a4d11c3, data.dump.ts) |
 | `src/core/app/boot.ts` | 48 | `godot/src/core/app/boot.gd` | PORT | 02 | done (2c45838) | class_name Boot; boot_game(parent, boot) makes Game a child of main.gd's node; the art builds are stubs until 03 (title player 06) |
 | `src/core/app/display.ts` | 120 | `godot/src/core/app/display.gd` | PORT | 02 | done (2c45838) | class_name Display; the Viewport interface is the inner class SvViewport (Godot refuses an inner class named Viewport), Insets; safe_area_insets from DisplayServer (the window's rect intersected); touch_screen() with Display.touch_override (automation) |
 | `src/core/app/game.ts` | 175 | `godot/src/core/app/game.gd` | PORT | 02 | done (2c45838) | class_name Game, a Node made by Boot (not an autoload); logical_view (SubViewport) + present (TextureRect); window_override; signals back_requested, window_blur, visibility_changed; _step/_frame private; the AudioEngine is a stub with the TS interface until 03 |
@@ -164,7 +164,7 @@ platforms, switch-over.
 | `src/core/util/resample.ts` | 145 | `godot/src/core/util/resample.gd` | PORT | 01 | done (99753a3) | class_name Resample; inner classes `PixelWindow`, `Spans`; sizes and windows are ints (every caller passes integers) |
 | `src/core/util/rng.ts` | 40 | `godot/src/core/util/rng.gd` | PORT | 01 | done (99753a3) | class_name Rng (static `hash2`); `int` is `int_in` and `range` stays `range` (call it `self.range(...)` inside: a bare `range()` is Godot's) |
 | `src/entities/actor.ts` | 529 | `godot/src/entities/actor.gd` | PORT | 05 | todo | actor.foe is a CombatRules.Foe: the 05 stub until 08 |
-| `src/entities/building.ts` | 69 | `godot/src/entities/building.gd` | PORT | 04 | todo | steed art baked in phase 03 |
+| `src/entities/building.ts` | 69 | `godot/src/entities/building.gd` | PORT | 04 | done (285c14c) | class_name BuildingColumn extends Entity; BuildingGroup is the inner class BuildingColumn.BuildingGroup (kind() a function); buildingColumns is static BuildingColumn.building_columns (stops at the first column that joins no group, as the TS throws once) |
 | `src/entities/carriedLabel.ts` | 34 | `godot/src/entities/carried_label.gd` | PORT | 07 | todo |  |
 | `src/entities/critters.ts` | 214 | `godot/src/entities/critters.gd` | PORT | 05 | todo |  |
 | `src/entities/effects/barkWaves.ts` | 59 | `godot/src/entities/effects/bark_waves.gd` | PORT | 05 | todo |  |
@@ -176,16 +176,16 @@ platforms, switch-over.
 | `src/entities/effects/particles.ts` | 111 | `godot/src/entities/effects/particles.gd` | PORT | 05 | todo |  |
 | `src/entities/effects/popups.ts` | 188 | `godot/src/entities/effects/popups.gd` | PORT | 05 | todo |  |
 | `src/entities/effects/ringLayer.ts` | 49 | `godot/src/entities/effects/ring_layer.gd` | PORT | 05 | todo |  |
-| `src/entities/entity.ts` | 116 | `godot/src/entities/entity.gd` | PORT | 04 | todo | steed art baked in phase 03 |
+| `src/entities/entity.ts` | 116 | `godot/src/entities/entity.gd` | PORT | 04 | done (285c14c) | class_name Entity extends Node2D; setPosition is set_grid_position (Node2D.set_position); the module counter nextId is Entity._next_id (+ reset_ids_for_tests); cull_box a Depth.Rect; Godot-only pos_x, pos_y (the doubles sync placed the node at: World reads them, never the float32 position) and texture_sprite; CharacterAnimator is the inner class Entity.CharacterAnimator (the anchor fraction of the first texture kept across frames, as PIXI); destroy: removed now, queue_free() |
 | `src/entities/headGear.ts` | 189 | `godot/src/entities/head_gear.gd` | PORT | 07 | todo | class_name HeadGear |
 | `src/entities/items.ts` | 138 | `godot/src/entities/items.gd` | PORT | 05 | todo |  |
 | `src/entities/markers/combatMarkers.ts` | 207 | `godot/src/entities/markers/combat_markers.gd` | PORT | 10 | todo |  |
 | `src/entities/markers/flames.ts` | 53 | `godot/src/entities/markers/flames.gd` | PORT | 08 | todo |  |
 | `src/entities/markers/goalMarkers.ts` | 45 | `godot/src/entities/markers/goal_markers.gd` | PORT | 08 | todo |  |
 | `src/entities/markers/sightCone.ts` | 36 | `godot/src/entities/markers/sight_cone.gd` | PORT | 08 | todo |  |
-| `src/entities/prop.ts` | 26 | `godot/src/entities/prop.gd` | PORT | 04 | todo | steed art baked in phase 03 |
-| `src/entities/steed.ts` | 81 | `godot/src/entities/steed.gd` | PORT | 04 | todo | steed art baked in phase 03 |
-| `src/entities/zampano.ts` | 396 | `godot/src/entities/zampano.gd` | PORT | 04 | todo | steed art baked in phase 03 |
+| `src/entities/prop.ts` | 26 | `godot/src/entities/prop.gd` | PORT | 04 | done (285c14c) | class_name PropEntity |
+| `src/entities/steed.ts` | 81 | `godot/src/entities/steed.gd` | PORT | 04 | done (285c14c) | class_name Steed extends Node2D; STEED_FRAMES, STEED_SADDLE, STEED_SCHEME_INDEX read from godot/data/manifest.json; the getters facingRight and saddle are properties facing_right and saddle (a Vec2); private members _-prefixed |
+| `src/entities/zampano.ts` | 396 | `godot/src/entities/zampano.gd` | PORT | 04 | done (285c14c) | class_name Zampano; the getters are read-only properties (mounted, controllable, moving, travel, stride_speed, ahead, squash_x, squash_y, tremble_x, can_run); updateMovement, setIntent, startAction, setSkin in snake_case; runWanted a Variant (bool or "scripted"); energyEvent null and actionClip undefined are ""; private members _-prefixed |
 | `src/greenZoneEdition.ts` | 97 | `godot/src/green_zone_edition.gd` | DATA+PORT | 06 | todo | edition lists exported; checked against the export presets; data exported in 03 (a4d11c3: godot/data/green_zone_edition.json) |
 | `src/main.ts` | 78 | `godot/src/main.gd` | PORT | 00 | in progress (e327c4a) | stub in 00 (the hello screen); 02: the boot, the arguments (Args), Back, the DEBUG menu as the first scene, the runners; the flow and the story's debug URLs in 06 and 09; 03: --debug=sprites --char=<key> (the viewer as the first scene) |
 | `src/mainGreenZone.ts` | 39 | `godot/src/main.gd` | PORT | 06 | todo | the same entry, OS.has_feature("greenzone") |
@@ -243,8 +243,8 @@ platforms, switch-over.
 | `src/systems/greenZone/threatLogic.ts` | 209 | `godot/src/systems/green_zone/threat_logic.gd` | PORT | 05 | todo |  |
 | `src/systems/greenZone/threats.ts` | 315 | `godot/src/systems/green_zone/threats.gd` | PORT | 05 | todo |  |
 | `src/systems/greenZone/tipQueue.ts` | 57 | `godot/src/systems/green_zone/tip_queue.gd` | PORT | 05 | todo |  |
-| `src/systems/player/needs.ts` | 205 | `godot/src/systems/player/needs.gd` | PORT | 04 | todo |  |
-| `src/systems/player/stride.ts` | 51 | `godot/src/systems/player/stride.gd` | PORT | 04 | todo |  |
+| `src/systems/player/needs.ts` | 205 | `godot/src/systems/player/needs.gd` | PORT | 04 | done (285c14c) | class_name Needs with inner classes Hunger, Digestion, Bladder, Energy; is_hungry, poop_offset; Bladder.max is max_charges (max is a global function); DigestionEvent and EnergyEvent null are "" |
+| `src/systems/player/stride.ts` | 51 | `godot/src/systems/player/stride.gd` | PORT | 04 | done (285c14c) | class_name Stride; Travel an inner class (motion_x, motion_y, held_back); facing_vector gives null or a Vec2 |
 | `src/systems/story/beatScore.ts` | 103 | `godot/src/systems/story/beat_score.gd` | PORT | 11 | todo |  |
 | `src/systems/story/boat.ts` | 86 | `godot/src/systems/story/boat.gd` | PORT | 11 | todo |  |
 | `src/systems/story/charge.ts` | 85 | `godot/src/systems/story/charge.gd` | PORT | 13 | todo |  |
@@ -263,10 +263,10 @@ platforms, switch-over.
 | `src/systems/story/sackRace.ts` | 248 | `godot/src/systems/story/sack_race.gd` | PORT | 13 | todo | class_name SackRaceRules |
 | `src/systems/story/tug.ts` | 40 | `godot/src/systems/story/tug.gd` | PORT | 11 | todo |  |
 | `src/systems/story/visorSlit.ts` | 55 | `godot/src/systems/story/visor_slit.gd` | PORT | 07 | todo |  |
-| `src/systems/world/apron.ts` | 126 | `godot/src/systems/world/apron.gd` | PORT | 04 | todo |  |
+| `src/systems/world/apron.ts` | 126 | `godot/src/systems/world/apron.gd` | PORT | 04 | done (285c14c) | class_name Apron; apron_ground(map: Object, ...) reads width, height, ground as Level.ground_at; apron_decor(ground, i, j, walkable, hash_fn, forest, ground_at = Callable()): hash is hash_fn (a global function), the empty Callable is the TS undefined; ApronDecor and TileRange inner classes; tiles_in_rect(r: Depth.Rect, pad, below) |
 | `src/systems/world/buildings.ts` | 368 | `godot/src/systems/world/buildings.gd` | PORT | 03 | done (a4d11c3) | class_name Buildings; building_pieces logs and returns [] where the TS throws |
 | `src/systems/world/level.ts` | 214 | `godot/src/systems/world/level.gd` | PORT | 03 | done (a4d11c3) | class_name Level; parse_ascii_map(rows, base, require_exit); LevelFormatError: push_error + null; markers in JS order (digits ascending) |
-| `src/systems/world/map.ts` | 420 | `godot/src/systems/world/map.gd` | PORT | 03 | in progress (a4d11c3) | class_name GameMap, ported and used by the every-map parse fixture; its tests and collision fixtures in 04 |
+| `src/systems/world/map.ts` | 420 | `godot/src/systems/world/map.gd` | PORT | 03 | done (285c14c) | class_name GameMap; ported in 03, reviewed side by side and tested in 04 (collision, queries, bfs and dirt fixtures, exact) |
 | `src/systems/world/tiles.ts` | 180 | `godot/src/systems/world/tiles.gd` | PORT | 03 | done (a4d11c3) | class_name Tiles; Ground an enum, CONSTANT_CASE (TALL_GRASS), the TS numbers; base is Tiles.BASE (-1) |
 | `src/ui/effects/discoLights.ts` | 176 | `godot/src/ui/effects/disco_lights.gd` | PORT | 06 | todo |  |
 | `src/ui/effects/screenOverlay.ts` | 80 | `godot/src/ui/effects/screen_overlay.gd` | PORT | 07 | todo |  |
@@ -334,10 +334,10 @@ platforms, switch-over.
 | `src/ui/story/storyHudLayout.ts` | 169 | `godot/src/ui/story/story_hud_layout.gd` | PORT | 07 | todo |  |
 | `src/ui/story/storyLayout.ts` | 105 | `godot/src/ui/story/story_layout.gd` | PORT | 07 | todo |  |
 | `src/ui/text/format.ts` | 63 | `godot/src/ui/text/format.gd` | PORT | 02 | done (2c45838) | class_name Format; fit_line returns {text, letter_spacing}; format_saved_at in local time with today's offset (time_zone_bias for tests) |
-| `src/ui/touch/gestureHints.ts` | 174 | `godot/src/ui/touch/gesture_hints.gd` | PORT | 04 | todo |  |
-| `src/ui/touch/touchButtons.ts` | 269 | `godot/src/ui/touch/touch_buttons.gd` | PORT | 04 | todo |  |
-| `src/ui/touch/touchControls.ts` | 299 | `godot/src/ui/touch/touch_controls.gd` | PORT | 04 | todo |  |
-| `src/ui/touch/touchLayout.ts` | 114 | `godot/src/ui/touch/touch_layout.gd` | PORT | 04 | todo |  |
+| `src/ui/touch/gestureHints.ts` | 174 | `godot/src/ui/touch/gesture_hints.gd` | PORT | 04 | done (285c14c) | class_name GestureHints extends Node2D; GestureStreak an inner class (its private input is _sv_input: Node has _input); a container alpha is modulate.a (applied after SvGraphics cuts a fill to a byte: may blend one level apart) |
+| `src/ui/touch/touchButtons.ts` | 269 | `godot/src/ui/touch/touch_buttons.gd` | PORT | 04 | done (285c14c) | class_name TouchButtons with inner classes Joystick, TouchButton, StickRunCue; Joystick.draw is paint (CanvasItem signal); the TS module helpers are static _draw_*; set_drops(charges, max_count) |
+| `src/ui/touch/touchControls.ts` | 299 | `godot/src/ui/touch/touch_controls.gd` | PORT | 04 | done (285c14c) | class_name TouchControls extends Node2D; ButtonLayout the inner class TouchControls.ButtonLayout (switch_x/y/r NAN for undefined); configure(pee, action, run = null, story = null, knight = null); touchDevice is Display.touch_screen(); private members _-prefixed (input is _sv_input) |
+| `src/ui/touch/touchLayout.ts` | 114 | `godot/src/ui/touch/touch_layout.gd` | PORT | 04 | done (285c14c) | class_name TouchLayout; TouchView, Layout ({buttons, view}) and Zones inner classes |
 | `src/ui/widgets/logo.ts` | 80 | `godot/src/ui/widgets/logo.gd` | PORT | 02 | done (2c45838) | class_name Logo; logo_width, logo_texture (Canvas2D, cached), logo_image |
 | `src/ui/widgets/menu.ts` | 169 | `godot/src/ui/widgets/menu.gd` | PORT | 02 | done (e327c4a) | Menu extends Node2D; inner MenuItem, static item(); rows public; indices are floats (TS numbers: NaN possible); row_rect returns Depth.Rect |
 | `src/ui/widgets/menuButton.ts` | 50 | `godot/src/ui/widgets/menu_button.gd` | PORT | 02 | done (e327c4a) | class_name SvMenuButton; the TS draw is paint (CanvasItem has a draw signal); label_of |
@@ -378,7 +378,7 @@ refuses a missing class); the note says which cases come in a later phase, and t
 | `tests/actionGames.test.ts` | 664 | `godot/tests/unit/test_action_games.gd` | GDScript unit + fixtures | 11 | todo |  |
 | `tests/actionGamesInput.test.ts` | 319 | `godot/tests/unit/test_action_games_input.gd` | GDScript unit + fixtures | 11 | todo |  |
 | `tests/ambush.test.ts` | 240 | `godot/tests/unit/test_ambush.gd` | GDScript unit + fixtures | 05 | todo |  |
-| `tests/apron.test.ts` | 143 | `godot/tests/unit/test_apron.gd` | GDScript unit + fixtures | 04 | todo |  |
+| `tests/apron.test.ts` | 143 | `godot/tests/unit/test_apron.gd` | GDScript unit + fixtures | 04 | done (285c14c) | every it(); fixtures apron/ring, apron/rect |
 | `tests/artBrief.test.ts` | 292 | `tests/artBrief.test.ts (retargeted)` | TS (tool test) | 16 | todo | stays a TS/Python data test, retargeted to Godot data |
 | `tests/audio.test.ts` | 211 | `godot/tests/unit/test_audio.gd` | GDScript unit + fixtures | 03 | done (4dbd4cc) | every it(); the CHAPTERS music half of one comes with the chapters (08-14) |
 | `tests/bagnaskizAnimations.test.ts` | 114 | `godot/tests/unit/test_bagnaskiz_animations.gd` | GDScript unit + fixtures | 03 | done (a4d11c3) |  |
@@ -410,9 +410,9 @@ refuses a missing class); the note says which cases come in a later phase, and t
 | `tests/dreamCostume.test.ts` | 68 | `godot/tests/unit/test_dream_costume.gd` | GDScript unit + fixtures | 07 | todo |  |
 | `tests/eightDirections.test.ts` | 81 | `godot/tests/unit/test_eight_directions.gd` | GDScript unit + fixtures | 03 | done (a4d11c3) |  |
 | `tests/environment.test.ts` | 327 | `godot/tests/unit/test_environment.gd` | GDScript unit + fixtures | 03 | done (4dbd4cc) | fake banks under user://; the TS warnings' text exact |
-| `tests/environmentAssets.test.ts` | 215 | `godot/tests/unit/test_environment_assets.gd` | GDScript unit + fixtures | 03 | done (4dbd4cc) | the STORY_MAPS case reads godot/data/maps until the 04 loader |
+| `tests/environmentAssets.test.ts` | 215 | `godot/tests/unit/test_environment_assets.gd` | GDScript unit + fixtures | 03 | done (4dbd4cc) | the STORY_MAPS case reads godot/data/maps directly (StoryMaps, the loader, exists since 04: it reads the same files) |
 | `tests/errand.test.ts` | 341 | `godot/tests/unit/test_errand.gd` | GDScript unit + fixtures | 10 | todo | levels 2-3 in 10; the cases of levels 5-7 as they are ported (12, 13) |
-| `tests/exitLandmarkArt.test.ts` | 94 | `godot/tests/unit/test_exit_landmark_art.gd` | GDScript unit + fixtures | 03 | in progress (4dbd4cc) | the LEVEL_1 cases in 04 (their rules checked on the baked drawings now) |
+| `tests/exitLandmarkArt.test.ts` | 94 | `godot/tests/unit/test_exit_landmark_art.gd` | GDScript unit + fixtures | 03 | done (285c14c) | the LEVEL_1 cases through the fixture exit_landmark/level1 (the TS's measures on its LEVEL_1.palette drawings, which the port does not bake) and a check that every baked drawing has the same alpha in both Green Zone palettes |
 | `tests/exitLandmarkContent.test.ts` | 60 | `godot/tests/unit/test_exit_landmark_content.gd` | GDScript unit + fixtures | 08 | todo |  |
 | `tests/floorCarry.test.ts` | 93 | `-` | TS (tool test) | 16 | todo | tool test, stays TS (retargeted) |
 | `tests/flyingBridge.test.ts` | 400 | `godot/tests/unit/test_flying_bridge.gd` | GDScript unit + fixtures | 12 | todo |  |
@@ -428,14 +428,14 @@ refuses a missing class); the note says which cases come in a later phase, and t
 | `tests/hideSpot.test.ts` | 52 | `godot/tests/unit/test_hide_spot.gd` | GDScript unit + fixtures | 05 | todo |  |
 | `tests/input.test.ts` | 454 | `godot/tests/unit/test_input.gd` | GDScript unit + fixtures | 02 | done (e327c4a) | every it() (the Menu case with the widgets) + handle_event cases + the input fixtures |
 | `tests/ivyGate.test.ts` | 60 | `godot/tests/unit/test_ivy_gate.gd` | GDScript unit + fixtures | 08 | todo |  |
-| `tests/keptPlace.test.ts` | 218 | `godot/tests/unit/test_kept_place.gd` | GDScript unit + fixtures | 01 | in progress (99753a3) | every keptPlace call of its it()s replayed (inputs computed in the page by the real layout code) and 7 it()s whole in 01; the touch-layout case in 04; the HUD layout cases (bannerTitleBoxes, landscapeKeepOut, radar, MENU, Level box) in 05 |
+| `tests/keptPlace.test.ts` | 218 | `godot/tests/unit/test_kept_place.gd` | GDScript unit + fixtures | 01 | in progress (285c14c) | every keptPlace call of its it()s replayed (inputs computed in the page by the real layout code) and 7 it()s whole in 01; the touch-layout case in 04 (landscapeKeepOut read from the fixture until 05); the HUD layout cases (bannerTitleBoxes, landscapeKeepOut, radar, MENU, Level box) in 05 |
 | `tests/keptPopups.test.ts` | 97 | `godot/tests/unit/test_kept_popups.gd` | GDScript unit + fixtures | 05 | todo |  |
-| `tests/landmarkArt.test.ts` | 229 | `godot/tests/unit/test_landmark_art.gd` | GDScript unit + fixtures | 03 | in progress (4dbd4cc) | the PropEntity case in 04 |
+| `tests/landmarkArt.test.ts` | 229 | `godot/tests/unit/test_landmark_art.gd` | GDScript unit + fixtures | 03 | done (285c14c) | the PropEntity case in 04 |
 | `tests/landscapeWalkHud.test.ts` | 516 | `godot/tests/unit/test_landscape_walk_hud.gd` | GDScript unit + fixtures | 06 | todo | Green Zone HUD in 05-06; the cases that need ui/minigames/sideways in 07 |
-| `tests/level.test.ts` | 53 | `godot/tests/unit/test_level.gd` | GDScript unit + fixtures | 03 | in progress (a4d11c3) | the parser cases and the every-map fixture done; LEVEL_1 and GameMap cases in 04 |
+| `tests/level.test.ts` | 53 | `godot/tests/unit/test_level.gd` | GDScript unit + fixtures | 03 | done (285c14c) | the parser cases and the every-map fixture (03); the shipped levels, level_by_number and the loaders (04) |
 | `tests/levelEndSideways.test.ts` | 54 | `godot/tests/unit/test_level_end_sideways.gd` | GDScript unit + fixtures | 06 | todo |  |
 | `tests/lives.test.ts` | 26 | `godot/tests/unit/test_lives.gd` | GDScript unit + fixtures | 02 | done (2c45838) |  |
-| `tests/map.test.ts` | 139 | `godot/tests/unit/test_map.gd` | GDScript unit + fixtures | 04 | todo |  |
+| `tests/map.test.ts` | 139 | `godot/tests/unit/test_map.gd` | GDScript unit + fixtures | 04 | done (285c14c) | every it(); fixtures map/collision (10,000 calls of each collision function on LEVEL_1, city, venice; exact), queries, bfs, dirt |
 | `tests/menuColumns.test.ts` | 64 | `godot/tests/unit/test_menu_columns.gd` | GDScript unit + fixtures | 02 | done (e327c4a) |  |
 | `tests/minigameFrame.test.ts` | 862 | `godot/tests/unit/test_minigame_frame.gd` | GDScript unit + fixtures | 11 | todo |  |
 | `tests/minigamesSideways.test.ts` | 710 | `godot/tests/unit/test_minigames_sideways.gd` | GDScript unit + fixtures | 11 | todo | sideways.ts in 07; boards in 11-12 |
@@ -462,11 +462,11 @@ refuses a missing class); the note says which cases come in a later phase, and t
 | `tests/storyHudSideways.test.ts` | 168 | `godot/tests/unit/test_story_hud_sideways.gd` | GDScript unit + fixtures | 07 | todo | the bridge notices' cases in 12 |
 | `tests/storyLandscape.test.ts` | 190 | `godot/tests/unit/test_story_landscape.gd` | GDScript unit + fixtures | 07 | todo |  |
 | `tests/storyOptions.test.ts` | 29 | `godot/tests/unit/test_story_options.gd` | GDScript unit + fixtures | 09 | todo |  |
-| `tests/stride.test.ts` | 50 | `godot/tests/unit/test_stride.gd` | GDScript unit + fixtures | 04 | todo |  |
+| `tests/stride.test.ts` | 50 | `godot/tests/unit/test_stride.gd` | GDScript unit + fixtures | 04 | done (285c14c) | every it() |
 | `tests/summary.test.ts` | 131 | `godot/tests/unit/test_summary.gd` | GDScript unit + fixtures | 09 | todo | with the chapters ported so far; whole in 14 |
 | `tests/synth.test.ts` | 39 | `godot/tests/unit/test_synth.gd` | GDScript unit + fixtures | 03 | done (4dbd4cc) | renders bit-exact |
-| `tests/systems.test.ts` | 630 | `godot/tests/unit/test_systems.gd` | GDScript unit + fixtures | 05 | todo | needs/scoring in 04-05; placement golden greenZoneTreats.json in 05 |
-| `tests/terrainArt.test.ts` | 140 | `godot/tests/unit/test_terrain_art.gd` | GDScript unit + fixtures | 04 | todo | in 04: it needs LEVEL_1, STORY_MAPS and GameMap's tests |
+| `tests/systems.test.ts` | 630 | `godot/tests/unit/test_systems.gd` | GDScript unit + fixtures | 05 | in progress (285c14c) | the 16 needs it()s in 04; scoring and placement (golden greenZoneTreats.json) in 05 |
+| `tests/terrainArt.test.ts` | 140 | `godot/tests/unit/test_terrain_art.gd` | GDScript unit + fixtures | 04 | done (285c14c) | every it(); fixture terrain/frames (every tile of every map, both banks, FNV-1a per map and function) |
 | `tests/threats.test.ts` | 222 | `godot/tests/unit/test_threats.gd` | GDScript unit + fixtures | 05 | todo |  |
 | `tests/tileArt.test.ts` | 80 | `godot/tests/unit/test_tile_art.gd` | GDScript unit + fixtures | 03 | done (4dbd4cc) | on the baked drawings of the Green Zone palette in both banks (the TS test's own palettes are not baked) |
 | `tests/tiledImport.test.ts` | 682 | `-` | TS (tool test) | 16 | todo | tool test, stays TS (retargeted to map JSON) |
@@ -476,8 +476,8 @@ refuses a missing class); the note says which cases come in a later phase, and t
 | `tests/tipQueue.test.ts` | 111 | `godot/tests/unit/test_tip_queue.gd` | GDScript unit + fixtures | 05 | todo |  |
 | `tests/titleAnim.test.ts` | 36 | `godot/tests/unit/test_title_anim.gd` | GDScript unit + fixtures | 03 | done (4dbd4cc) | both it() ported (TitlePlayer), plus frames.json, frames, durations and pixels against the TS |
 | `tests/toll.test.ts` | 435 | `godot/tests/unit/test_toll.gd` | GDScript unit + fixtures | 08 | todo | with the fight rules in 08 |
-| `tests/topology.test.ts` | 88 | `godot/tests/unit/test_topology.gd` | GDScript unit + fixtures | 04 | todo |  |
-| `tests/touchControls.test.ts` | 337 | `godot/tests/unit/test_touch_controls.gd` | GDScript unit + fixtures | 04 | todo | briefing cases in 06 |
+| `tests/topology.test.ts` | 88 | `godot/tests/unit/test_topology.gd` | GDScript unit + fixtures | 04 | done (285c14c) | every it() |
+| `tests/touchControls.test.ts` | 337 | `godot/tests/unit/test_touch_controls.gd` | GDScript unit + fixtures | 04 | in progress (285c14c) | every it() but the briefing's touchHint (06); fixtures touch/layouts, drops, run (the Graphics instructions against PIXI's), chevrons, sprites |
 | `tests/transition.test.ts` | 74 | `godot/tests/unit/test_transition.gd` | GDScript unit + fixtures | 02 | done (2c45838) |  |
 | `tests/venicePlan.test.ts` | 483 | `godot/tests/unit/test_venice_plan.gd` | GDScript unit + fixtures | 10 | todo | data part in 04 (rows, buildings); hidesSpot and tableau rules in 10 |
 | `tests/visorSlit.test.ts` | 81 | `godot/tests/unit/test_visor_slit.gd` | GDScript unit + fixtures | 07 | todo |  |
@@ -588,7 +588,7 @@ refuses a missing class); the note says which cases come in a later phase, and t
 | `godot/src/core/app/edition.gd` | 02 | Edition.is_greenzone(): the export feature greenzone, or --edition=greenzone on the command line |
 | `godot/src/port/js_url.gd, js_location.gd` | 02 | URLSearchParams.get (JsUrl.search_param) and `location.search` (JsLocation.search(): the web page's query, or the user arguments as one) |
 | `godot/src/port/canvas2d.gd` | 02 | the 2D canvas's compositing as Chromium does it (Skia's rounding), for PixelText and the logo |
-| `godot/src/port/sv_graphics.gd` | 02 | PIXI's Graphics as a recording Node2D (clear, rect, fill; the fill's alpha cut to a byte) |
+| `godot/src/port/sv_graphics.gd` | 02, 04 | PIXI's Graphics as a recording Node2D (clear, rect, fill; the fill's alpha cut to a byte); 04: circle, poly, arc, move_to, line_to, stroke with PIXI 8's path rules (a stroke after a fill shares its path; the pen goes on into an arc unless moved) |
 | `godot/src/automation/args.gd, runner.gd, screens.gd, smoke.gd` | 02/03 | Args (the arguments or the page's query), Runner (the runners' base: storage, touch, seed, the error count, the exit code, audio locked), ScreensRunner (options, controls, debug-menu, sideways twins; 03: sprites-zampano, -cast, -doge, -bagnaskiz), Smoke (menus-basic, debug-menu; 03: textures, sprites, sounds (on an unlocked engine of its own); missing_textures reads the registry) |
 | `godot/art-baked/font/pixel_font.png, pixel_font.json` | 02 | the pixel font's atlas and metrics, baked from the browser (`npm run godot:bake`) |
 | `scripts/godot/screens.sh, smoke.sh` | 02 | `npm run godot:screens`, `npm run godot:smoke` |
@@ -607,6 +607,8 @@ refuses a missing class); the note says which cases come in a later phase, and t
 | `godot/src/automation/debug_list_scene.gd` | 03 | DebugListScene: a long list a page at a time (DEBUG > SPRITES, SOUNDS) |
 | `godot/tests/png_pixels.gd, baked_pixels.gd` | 03 | test helpers: a delivered PNG's pixels from its bytes; the baked drawings and the Green Zone palettes |
 | `godot/tests/unit/test_registry.gd, test_downscale.gd, test_debug_menu.gd` | 03 | the Godot tests with no TS twin: every TS build's registry rebuilt and compared name by name; Downscale; the DEBUG rows |
+| `godot/tests/unit/test_needs.gd, test_zampano.gd, test_entity.gd` | 04 | the Godot tests with no TS twin: the needs' meters over seeded call sequences; Zampano's 30-second walk, a long rest through the other states and a ride, replayed as traces (bit-exact); the entity base, props, building columns, the steed |
+| `scripts/godot/dump/map.dump.ts, apron.dump.ts, terrain.dump.ts, exit_landmark.dump.ts, player.dump.ts, touch.dump.ts` | 04 | the fixtures of phase 04, wave 1 (collision, queries, BFS, dirt; the apron; terrain frames for every tile; the LEVEL_1 landmark measures; the walks; the touch layouts and controls) |
 | `scripts/godot/setup.sh, prepare.sh, test.sh, export.sh, verify.sh; shot.sh; trace.sh` | 00; 02; 05 | the toolchain and command wrappers (npm run godot:*) |
 | `scripts/godot/sync_art.py` | 00/03 | copies the shipped art into godot/art/ (gitignored); 03: the title's frames decoded from the WebP with Pillow (godot/art/title/frames/ + frames.json) |
 | `scripts/godot/dump/run.mjs, scripts/godot/dump/*.dump.ts` | 01+ | fixtures and data from the TS, computed in the harness's Chromium (a pure `*.node.dump.ts` in Node) |

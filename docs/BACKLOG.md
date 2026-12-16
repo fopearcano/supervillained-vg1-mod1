@@ -522,3 +522,18 @@ anything a port session would like to change waits here for the switch-over (pha
   or tablet (a desktop with a touch screen counts as one today, where the TS asked for a coarse primary pointer); the
   mouse's back and forward buttons could be read. `godot/src/ui/text/format.gd`, `godot/src/port/js_json.gd`,
   `godot/src/core/app/display.gd`, `godot/src/core/input/input.gd`; phase 02.
+- `GameMap.lineClear` with a `step` of 0 loops forever; `circleBlocked` and `moveCircle` take a NaN position as never
+  blocked. Neither is reached. `src/systems/world/map.ts`, `godot/src/systems/world/map.gd`; phase 04.
+- Speed (output-neutral): `Apron.apron_ground` reads the map's width, height and ground through `Object.get()` on every
+  call (the renderer's `groundAround` calls it for every apron tile): a typed GameMap path would give the same results;
+  `Zampano.travel` builds a new `Travel` on every read (up to three a step); `buildingPieces` is computed again for each
+  column of a building (a + b times). `godot/src/systems/world/apron.gd`, `godot/src/entities/zampano.gd`,
+  `godot/src/entities/building.gd`; phase 04.
+- `Zampano.runWanted` is `boolean | 'scripted'`: an enum (off, held, scripted) would be plainer. `src/entities/zampano.ts`;
+  phase 04.
+- Touch controls: `GestureHints.update`'s redraw key ignores where the rows go (`at`), right today only because
+  `setLayout` calls `invalidate()`; `TouchControls.configure` hides PEE without clearing its `pressed`; `touchDevice` is
+  asked once (a tablet switching pointers keeps the first answer); `update` joins the buttons' `pressed` with undefined
+  written as an empty word. PIXI 8's `GraphicsPath.getLastPoint` after an arc gives (undefined, undefined): a `lineTo`
+  right after an arc starts from nowhere (the joystick works round it with a `moveTo`). `src/ui/touch/`,
+  `godot/src/ui/touch/`, `godot/src/port/sv_graphics.gd`; phase 04.
