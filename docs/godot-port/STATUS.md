@@ -7,7 +7,7 @@ its work. Plain words: the owner reads it too.
 
 | | |
 |---|---|
-| Current phase | **03 Assets and audio: not started** (02 Runtime core done on 2026-12-16) |
+| Current phase | **03 Assets and audio: in progress (step C done: checkpoint `a4d11c3`)** (02 Runtime core done on 2026-12-16) |
 | Next prompt to run | Phase 03 (`docs/godot-port/PROMPTS.md`), in a session started in the cloud environment `supervillained-vg1-mod1` (below: phases 01 and 02 were both started in "Default") |
 | Integration branch | `godot-port`, created by phase 00 from `origin/claude/gifted-lovelace-ftvgq0` at `4caf442` |
 | TS reference | `claude/gifted-lovelace-ftvgq0` at `4caf44299027962df7942fdcc708367497424c28` (2026-12-15, the commit that added this plan); its `src/` is identical to `42b8657`'s (checked: no difference) |
@@ -31,7 +31,7 @@ half way, named in each phase file).
 | 00 | Bootstrap | done | 1 | `5666b9b` | sent: the hello APK (`SUPERVILLAINED-godot-debug.apk`, "SV GODOT", 103 MB) and `phase00-hello.png` (2026-12-15); asked: the phone's model and Android version |
 | 01 | Foundations | done | 1 | `9d17430` | sent: a report (no APK in this phase) |
 | 02 | Runtime core | done | 1 | `e327c4a` | sent: the debug APK (`SUPERVILLAINED-godot-debug.apk`, version 20 `port-02`, opens on the DEBUG menu), the side-by-side sheets of OPTIONS and CONTROLS upright and sideways, the debug menu (2026-12-16) |
-| 03 | Assets and audio | not started | | | |
+| 03 | Assets and audio | in progress (step C done) | 1 | `a4d11c3` | |
 | 04 | World | not started | | | |
 | 05 | Green Zone play | not started | | | |
 | 06 | Green Zone edition | not started | | | |
@@ -61,9 +61,12 @@ TitleAnim; phase 03 replaces them; `FILES.md`, "Stubs").
 
 ## Where the last session stopped
 
-None (phase 02 ended complete; its checkpoint after step F was pushed at `fe70bfd`). A session that stops part way
-writes here: the phase, the last step of its phase file that passed, what is half done (files, failing checks), and the
-exact next action.
+Phase 03, checkpoint after step C (`a4d11c3`, pushed): steps A (data export into `godot/data/`), B (`tiles`, `level`,
+`map` with the every-map parse fixture) and C (the placeholder bake into `godot/art-baked/placeholders/` with the registry
+fixtures; the manifest side; the building catalogue, PixelBuffer and the labelled block) are done and reviewed. The same
+session goes on with D (the loaders: `build`, `environment`, terrain, landmarks, downscale; the title frames), E (audio)
+and F/G; if it ends before the phase is done, the next session resumes at step D with the same prompt: check which of
+those files exist and pass (`npm run godot:verify`), and finish the rest.
 
 ## Parity
 
