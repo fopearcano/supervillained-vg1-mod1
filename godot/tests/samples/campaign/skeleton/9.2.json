@@ -1,0 +1,17 @@
+{"source":"godot/tests/samples/sample_chapter.gd","cases":[
+{"h":"sounder","a":["...A RATTLE...","#3ff0ff","d:3ff999999999999a"]},
+{"t":0,"f":"say","a":["nobody","A LINE NO SCRIPT REACHES.",{}]},
+{"t":1,"f":"say","a":["santina","HELLO, ZAMPANO.",{}]},
+{"t":2,"f":"walk","a":[{"objective":"FIND THE BALL","goal":{"reach":"6","label":"THE BALL"},"action":"SNIFF","counter":"BALLS","pickups":[{"at":"1","label":"A BONE","text":"IT IS OLD.","effects":{"item":"A BONE"}},{"at":"2","label":"A STICK"},{"at":"3","kind":"spot","effects":{"coins":1}}],"caughtText":"CAUGHT!","caught":"restart","pace":{"broken":{"title":"TOO FAST","text":"SLOW DOWN."},"max":3},"thirst":{"mirage":"WATER?"},"fight":{"routLines":["OFF!","AWAY!"],"knockedText":"DOWN!","swordCostText":"A SWORD COSTS","swordCost":{"sentiment":-2,"remembered":"A BLADE"},"cutOffLines":["CUT!"],"trickLines":{"squat":"SQUAT!","yuck":"YUCK!"},"tollLines":{"took":"MINE!","stopped":3}},"noRun":"<undefined>","onUpdate":"<fn:onUpdate>","onAction":"<fn:onAction>"}]},
+{"t":3,"f":"mini","a":["<fn>",{"won":{"marvel":"A WON MARVEL"},"rough":{"sentiment":-1},"lost":{"item":"A LOST THING"},"music":"level3"}]},
+{"h":"errand","a":[{"seed":7,"objective":"FETCH THREE THINGS","counter":"THINGS","things":[{"label":"A JUG","effects":{"value":"A JUG'S WORTH"}},{"label":"A ROPE"},5],"fight":{"knockedText":"OUCH!"},"walk":{"action":"TAKE","onUpdate":"<fn:onUpdate>"}}]},
+{"t":4,"f":"call","a":["<fn>"]},
+{"h":"lullWalk","a":[{"objective":"SPEAK IN THE LULL","action":"SPEAK","source":"preacher","noise":["TAKE THE CROSS!","GO!"],"noiseLabel":"SERMON","need":2,"onGood":"<fn:onGood>","drowned":"NOBODY HEARS","actText":"HEAR ME!"}]},
+{"t":5,"f":"walk","a":[{"objective":"SPEAK IN THE LULL","action":"SPEAK","need":0,"pilot":"<fn:pilot>"}]},
+{"h":"followLeader","a":[{"path":["1","2"],"action":"<undefined>","onAction":"<undefined>","pickups":"<undefined>"}]},
+{"t":6,"f":"walk","a":[{"objective":"FOLLOW HIM","action":"<undefined>","onAction":"<undefined>","pickups":"<undefined>"}]},
+{"t":7,"f":"card","a":["THE END","OF THE SAMPLE",{"color":"#ffe23a","seconds":"d:3ff999999999999a"}]},
+{"h":"blockGap","a":[{"x0":1,"x1":"d:4004000000000000","y0":3,"y1":4}]},
+{"h":"bandSpot","a":[{"id":"radiator","at":"<fn:at>","hint":"THE RADIATOR KNOCKS","play":"<fn:play>"}]},
+{"script":["<ref:1>","<ref:2>","<ref:3>","<ref:4>","<ref:5>","<ref:6>","<ref:7>"]}
+]}

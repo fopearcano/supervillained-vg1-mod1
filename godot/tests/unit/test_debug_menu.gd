@@ -17,6 +17,8 @@ extends TestCase
 ##   the menu and the title gone; its MENU (Escape) opens the walk's pause (phase 06: the flow's screens);
 ## - phase 06: the menu opened over the title (Flow.open_debug): the title hidden underneath; Back and Escape close it
 ##   and show the title again; without a flow GREEN ZONE does nothing and Back is QUIT.
+## - phase 07: the rows PLAY SCENE and STORY UI (after STAGES); PLAY SCENE's list and picks are checked in
+##   test_story_play.gd, STORY UI in test_story_ui_scene.gd.
 
 const SCRATCH: String = "user://test-storage/debug-menu/"
 const DT: float = 1.0 / 60.0
@@ -88,9 +90,9 @@ func test_the_menu_has_sprites_sounds_stages_and_art() -> void:
 	var game: Game = _begin()
 	var menu: DebugMenuScene = _menu_on(game)
 	check_eq(_labels(menu.menu), PackedStringArray(["GREEN ZONE", "OPTIONS", "CONTROLS", "CONFIRM", "SPRITES", "SOUNDS",
-		"STAGES", "ART: CURRENT", "QUIT"]), "the rows")
-	check_eq(menu.actions.keys(), ["green_zone", "options", "controls", "confirm", "sprites", "sounds", "stages", "art",
-		"quit"], "the actions")
+		"STAGES", "PLAY SCENE", "STORY UI", "ART: CURRENT", "QUIT"]), "the rows")
+	check_eq(menu.actions.keys(), ["green_zone", "options", "controls", "confirm", "sprites", "sounds", "stages",
+		"play_scene", "story_ui", "art", "quit"], "the actions")
 	_end(game)
 
 

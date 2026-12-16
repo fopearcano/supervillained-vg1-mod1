@@ -65,6 +65,10 @@ const WATCHDOG_SECONDS: float = 600.0
 ## How many logged errors the result line shows in full.
 const SHOWN_ERRORS: int = 20
 
+## The harness's clock (scripts/harness.mjs FIXED_NOW, `Date.UTC(2026, 0, 1, 12, 0, 0)`, ms since 1970): every runner's
+## `Date.now()` for what the game saves (the full game's entry sets the campaign's clock to it, CampaignSave.clock).
+const FIXED_NOW: float = 1767268800000
+
 static var _counter: ErrorCounter = null
 
 var game: Game
@@ -130,6 +134,8 @@ static func start(p_game: Game, p_args: Args) -> void:
 		what += " " + p_args.scenario
 	if p_args.group != "":
 		what += " " + p_args.group
+	if p_args.story != "":
+		what += " " + p_args.story
 	for w: String in _counter.warnings:
 		print("warning: " + w)
 	for e: String in _counter.errors.slice(0, SHOWN_ERRORS):
@@ -183,11 +189,13 @@ static func sv() -> Node:
 
 
 ## Hands the booted game and the run's options to the autoload Sv (the TS's `window.__sv = {...}` at the end of main.ts's
-## boot). The entry calls it once its first scene is on.
-static func attach_sv(p_game: Game, p_args: Args, p_flow: WalkFlow = null) -> void:
+## boot), with the flow and, in the full game, the story (`__sv.flow.story`: automation/story_play.gd until phase 09;
+## untyped, as Sv holds it: this file is the edition's too, which names no story class). The entry calls it once its first
+## scene is on.
+static func attach_sv(p_game: Game, p_args: Args, p_flow: WalkFlow = null, p_story: RefCounted = null) -> void:
 	var bridge: Node = sv()
 	if bridge != null:
-		bridge.call("attach", p_game, p_args, p_flow)
+		bridge.call("attach", p_game, p_args, p_flow, p_story)
 	else:
 		push_error("Runner.attach_sv: no autoload Sv (project.godot, [autoload])")
 

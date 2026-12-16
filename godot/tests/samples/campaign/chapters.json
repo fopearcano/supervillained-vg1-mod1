@@ -1,0 +1,6 @@
+{"source":"godot/tests/samples/sample_chapter.gd","cases":[
+{"number":9,"title":"The sample","menuTitle":"Sample","intro":"A LEVEL THE TESTS MADE UP. NOBODY PLAYS IT.","cast":"WATSON AS HIMSELF; JACK AS A SAMPLE","theme":"greenzone","music":"greenzone","raiders":[{"who":"jack","speaker":"jack","lines":["MINE, SIGNOR!","TOO SLOW!"]}],"professor":{"text":"A SAMPLE, YOU UNDERSTAND, IS NOT A LEVEL.","after":"9.1"},"subLevels":["9.0","9.1","9.2"]},
+{"id":"9.0","title":"The sample walk","happens":"A WALK, NOT A SCRIPT.","source":"ADAPTATION.","greenZone":1},
+{"id":"9.1","title":"Every factory","happens":"EVERY STEP OF THE VOCABULARY, ONCE.","source":"ADAPTATION. TEST ONLY."},
+{"id":"9.2","title":"Text everywhere","happens":"EVERY KIND OF TEXT THE SKELETON HOLDS.","source":"ADAPTATION. TEST ONLY."}
+]}

@@ -8,7 +8,9 @@
 # <name> is "greenzone" or "greenzone-<the inputs file's stem>" ("greenzone-greenzone-ambush"), "story-<X.Y>" for a
 # sub-level. --steps: by default the last event's step of --inputs plus 50 (an input file ends where its run should:
 # scripts/godot/route_inputs.mjs), or 3600 with no inputs. --skip-ts: reuse the TS trace already in build/traces/
-# (it must have as many steps). --story=X.Y: the TS side only until phase 07 ports the story's runner.
+# (it must have as many steps). --story=X.Y (phase 07): both sides play the sub-level under the autopilot as the
+# playtest does (the Godot side: --runner=trace --story=X.Y --auto=1 with the same --skill, --ending, --choice,
+# --difficulty, --seed, --max; godot/src/automation/trace.gd), on into the next sub-levels of the ported chapters.
 # Exit 0 when the traces agree, 1 when they differ or a side failed, 2 on bad arguments.
 set -uo pipefail
 cd "$(dirname "$0")/../.."
@@ -58,17 +60,17 @@ else
     node scripts/godot/ts_trace.mjs "${PASS[@]}" "${INPUT_ARGS[@]}" "--steps=$STEPS" "--out=$TS" || { echo "trace: the TS side failed"; exit 1; }
   fi
 fi
-if [ -n "$STORY" ]; then
-  echo "trace: the Godot side of a story trace comes with phase 07 (the TS side: $TS)"
-  exit 0
-fi
-
 GD_INPUTS=()
 [ -n "$INPUTS" ] && GD_INPUTS+=("--inputs=$PWD/$INPUTS")
 case "$INPUTS" in /*) GD_INPUTS=("--inputs=$INPUTS") ;; esac
 LOG="$PWD/build/logs/trace-$NAME.log"
 rm -f "$GD"
-timeout 1800 godot --headless --path godot --fixed-fps 60 --audio-driver Dummy -- --runner=trace --greenzone --skip=game \
+if [ -n "$STORY" ]; then
+  GD_RUN=(--runner=trace "${PASS[@]}" --auto=1)
+else
+  GD_RUN=(--runner=trace --greenzone --skip=game)
+fi
+timeout 1800 godot --headless --path godot --fixed-fps 60 --audio-driver Dummy -- "${GD_RUN[@]}" \
   "${GD_INPUTS[@]}" "--steps=$STEPS" "--out=$GD" >"$LOG" 2>&1
 CODE=$?
 if [ "$CODE" != 0 ] || [ ! -f "$GD" ]; then

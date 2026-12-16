@@ -80,6 +80,26 @@ const SCENARIOS: Dictionary[String, String] = {
 	"gz-ambush-rush": "recipe_gz_ambush",
 	"gz-ambush-scare": "recipe_gz_ambush",
 	"gz-ambush-after": "recipe_gz_ambush",
+	"story-ui-line": "recipe_story_ui",
+	"story-ui-line-old-word": "recipe_story_ui",
+	"story-ui-prof": "recipe_story_ui",
+	"story-ui-choice": "recipe_story_ui",
+	"story-ui-choice-picked": "recipe_story_ui",
+	"story-ui-card": "recipe_story_ui",
+	"story-ui-notice": "recipe_story_ui",
+	"story-ui-showcase": "recipe_story_ui",
+	"story-ui-visor": "recipe_story_ui",
+	"story-ui-fog": "recipe_story_ui",
+	"story-ui-line-landscape": "recipe_story_ui",
+	"story-ui-line-old-word-landscape": "recipe_story_ui",
+	"story-ui-prof-landscape": "recipe_story_ui",
+	"story-ui-choice-landscape": "recipe_story_ui",
+	"story-ui-choice-picked-landscape": "recipe_story_ui",
+	"story-ui-card-landscape": "recipe_story_ui",
+	"story-ui-notice-landscape": "recipe_story_ui",
+	"story-ui-showcase-landscape": "recipe_story_ui",
+	"story-ui-visor-landscape": "recipe_story_ui",
+	"story-ui-fog-landscape": "recipe_story_ui",
 }
 
 ## The stage walks' scenarios (phase 04, step G; automation/stage_walk_scene.gd): the shot's name (the scenario without
@@ -659,3 +679,198 @@ func _open_briefing() -> bool:
 	if top_kind() != "BriefingScene":
 		return fail("the briefing did not open (%s)" % top_kind())
 	return true
+
+
+# --- phase 07: DEBUG > STORY UI (automation/story_ui_scene.gd) -----------------------------------------------------------
+
+## The KeyboardEvent.codes StoryUiScene.INPUTS presses, as Godot's keys (KeyboardDevice.code_of gives them back).
+const STORY_UI_KEYS: Dictionary[String, Key] = {"Enter": KEY_ENTER}
+
+
+## DEBUG > STORY UI, the story's UI in turn (no TS twin in the game: automation/story_ui_scene.gd; its TS twin
+## scripts/godot/story_ui.ts, whose shots scripts/godot/ts_shots.mjs takes: storyUiShots), shots story-ui-<moment>
+## (and -landscape, the same recipe in a window held sideways): the run's stream seeded again (the TS page is seeded at
+## its start and draws nothing before the mount; the runner's boot drew its title), the scene mounted as the game's
+## only scene (StoryUiScene.mount_story_ui, the TS's mountStoryUi), then the whole schedule as storyUiShots plays it:
+## from event to event (StoryUiScene.INPUTS and MOMENTS, in step order) with `step` (batches of at most 60 steps, one
+## render each), each moment's state checked (`story_ui_problem`) and its shot taken when it is saved (the scenario's
+## own with a .png `--out`, every moment's with a folder), then the end checked: the script over at
+## StoryUiScene.FINISHED, not a step before.
+func recipe_story_ui() -> bool:
+	var seed_args: PackedStringArray = PackedStringArray()
+	if args.seed_value != "":
+		seed_args.append("--seed=" + args.seed_value)
+	SvRandom.seed_from_args(seed_args)
+	var scene: StoryScene = StoryUiScene.mount_story_ui(game)
+	if top_kind() != "StoryScene":
+		return fail("the top scene is %s, not the story scene" % top_kind())
+	# (Godot-only: the stream where the TS page's is, measured there: no draw before the mount, one at it.)
+	check(SvRandom.draws == 1, "one draw at the mount, as in the TS page (%d)" % SvRandom.draws)
+	# The scenario's orientation (ts_shots.mjs's `landscape`: where the taps land), and the view held that way.
+	var sideways: bool = args.scenario.ends_with(LANDSCAPE_SUFFIX)
+	check(sideways == (game.width > game.height), "the view is %sx%s" % [JsNumber.to_str(game.width),
+		JsNumber.to_str(game.height)])
+	var events: Array = []
+	for input: Dictionary in StoryUiScene.INPUTS:
+		events.append({"step": input["step"], "input": input})
+	for moment: String in StoryUiScene.MOMENTS:
+		events.append({"step": StoryUiScene.MOMENTS[moment], "moment": moment})
+	StableSort.sort(events, func(a: Dictionary, b: Dictionary) -> float: return float(a["step"]) - float(b["step"]))
+	for k: int in range(1, events.size()):
+		check(int(events[k]["step"]) != int(events[k - 1]["step"]), "no two events at step %d" % int(events[k]["step"]))
+	check(int(events[events.size() - 1]["step"]) < StoryUiScene.FINISHED,
+		"no event at or after the end (%d)" % StoryUiScene.FINISHED)
+	var at: int = 0
+	for e: Dictionary in events:
+		step(int(e["step"]) - at)
+		at = int(e["step"])
+		if e.has("moment"):
+			var m: String = e["moment"]
+			var problem: Variant = ScreensRunner.story_ui_problem(scene, m)
+			check(problem == null, "%s (step %d): %s" % [m, at, "as it should be" if problem == null else problem])
+			var shot_name: String = "story-ui-" + m
+			if out_path(shot_name) != "" and not await shot(shot_name):
+				return false
+		else:
+			ScreensRunner.story_ui_input(game, e["input"], sideways)
+	# The end: the script is over at FINISHED, not a step before.
+	step(StoryUiScene.FINISHED - 1 - at)
+	check(not bool(scene.debug_state()["finished"]), "the script has not ended before step %d" % StoryUiScene.FINISHED)
+	step(1)
+	check(bool(scene.debug_state()["finished"]), "the script has ended at step %d" % StoryUiScene.FINISHED)
+	return failures.is_empty()
+
+
+## One of StoryUiScene.INPUTS given as ts_shots.mjs gives it: a tap `push_tap(x, y)` (its `sideways` spot when the view
+## is sideways); a key a key down and a key up of its KeyboardEvent.code (the TS's KeyboardEvents dispatched on the
+## window) through SvInput.handle_event, as Game feeds a real key.
+static func story_ui_input(p_game: Game, input: Dictionary, sideways: bool) -> void:
+	if input.has("key"):
+		var key: Key = STORY_UI_KEYS[input["key"]]
+		for down: bool in [true, false]:
+			var ev: InputEventKey = InputEventKey.new()
+			ev.keycode = key
+			ev.physical_keycode = key
+			ev.pressed = down
+			p_game.input.handle_event(ev, p_game.time)
+		return
+	var spot: Array = input["sideways"] if sideways else input["tap"]
+	p_game.input.push_tap(float(spot[0]), float(spot[1]))
+
+
+## scripts/godot/ts_shots.mjs's storyUiMomentProblem: what is wrong with the state the moment `m` of DEBUG > STORY UI
+## must show, or null. (It reads the scene's private members as the TS reads them: the dialogue's `full` is `_full`,
+## its choice list `_choice_list`, a step's `speaker` `_speaker` (a SayStep's, an AskStep's), a SayStep's `text`
+## `_text`, an AskStep's `views` `_views`, the card layer's `shown` `_shown`, a notice's text `_text` (its alpha the
+## node's), the HUD's `objectiveShown` `_objective_shown`; a number in a message is JS's String(x), `_js_string`.)
+static func story_ui_problem(s: StoryScene, m: String) -> Variant:
+	var d: DialogueBox = s.dialogue
+	var cur: Step = s.current
+	while cur != null and cur is Step.ResumeStep:
+		cur = (cur as Step.ResumeStep).inner
+	var kind: Variant = cur.kind if cur != null else null
+	# The TS's `${kind}` of null.
+	var kind_text: String = str(kind) if kind != null else "null"
+	# The TS's `cur?.speaker ?? '-'`: any step's speaker (a SayStep's, an AskStep's), else "-".
+	var cur_speaker: Variant = cur.get("_speaker") if cur != null else null
+	var speaker_text: String = str(cur_speaker) if cur_speaker != null else "-"
+	var shown: Callable = func() -> String:
+		return ("%s%s" % ["typing " if d.typing else "", JsJson.stringify(d._full)]) if d.visible else "nothing"
+	# A line said by `speaker`, fully typed (the step's own text).
+	var line: Callable = func(speaker: String) -> Variant:
+		var say: DialogueSteps.SayStep = cur as DialogueSteps.SayStep if cur is DialogueSteps.SayStep else null
+		if kind != "SayStep" or say._speaker != speaker:
+			return "the step is %s (%s), not %s's line" % [kind_text, speaker_text, speaker]
+		if not d.visible or d.typing or d._full != say._text:
+			return "the dialogue shows %s, not the whole line" % shown.call()
+		return null
+	const SENTIMENT_LEFT: float = 10
+	match m:
+		"line":
+			return line.call("watson")
+		"line-old-word":
+			return line.call("confusione")
+		"prof":
+			return line.call("professor")
+		"choice":
+			if kind != "AskStep":
+				return "the step is %s, not the choice" % kind_text
+			var v: Array = (cur as DialogueSteps.AskStep)._views
+			var buttons: Array = d._choice_list.buttons
+			if buttons.size() != 3 or v.size() != 3:
+				return "%d options shown" % buttons.size()
+			var v0: Dictionary = v[0]
+			if not str(v0["label"]).ends_with("(-10 SENTIMENT)") or ScreensRunner._truthy(v0.get("locked")):
+				return "the first option is %s" % JsJson.stringify(v0)
+			var v1: Dictionary = v[1]
+			if ScreensRunner._truthy(v1.get("locked")):
+				return "the second option is locked (%s)" % v1["locked"]
+			var v2: Dictionary = v[2]
+			if v2.get("locked") != "HE NEVER LOOKED AT THE SHIPS" or not (buttons[2] as DialogueBox.ChoiceButton).locked:
+				return "the third option is %s" % JsJson.stringify(v2)
+			return null
+		"choice-picked":
+			var p: Variant = line.call("zampano")
+			if p != null:
+				return p
+			if d._full != "WE TOOK THE CROSS TO GO TO JERUSALEM.":
+				return "Zampano says %s" % JsJson.stringify(d._full)
+			var sentiment: float = (s.state["meters"] as Dictionary)["sentiment"]
+			if sentiment != SENTIMENT_LEFT:
+				return "Sentiment is %s, not %s" % [ScreensRunner._js_string(sentiment), ScreensRunner._js_string(SENTIMENT_LEFT)]
+			return null
+		"card":
+			var cards: CardLayer = s.cards
+			var big: Variant = (cards._shown as Dictionary).get("big") if cards._shown != null else null
+			if kind != "CardStep" or not cards.visible or big != "JERUSALEM":
+				return "the step is %s, the card %s" % [kind_text, JsJson.stringify(cards._shown)]
+			return null if cards.tap.visible else "the card shows no TAP"
+		"notice":
+			var ns: Array[NoticeStack.Notice] = s._notices.items
+			var words: Array = []
+			for n: NoticeStack.Notice in ns:
+				words.append(n.words)
+			if JsJson.stringify(words) != JsJson.stringify(["+3 SUPERVILLAINED", "-2 STANDING"]):
+				return "the notices are %s" % JsJson.stringify(words)
+			for n: NoticeStack.Notice in ns:
+				if not (n._text.visible and n._text.modulate.a == 1.0):
+					return "a notice is not showing in full"
+			if not s.hud._objective_shown:
+				return "no objective in the HUD"
+			for e: Entity in s.world.entities:
+				if e is CarriedLabel:
+					return null
+			return "no carried label"
+		"showcase":
+			if s.showcase.visible and s.showcase.alpha == 1.0:
+				return null
+			return "the showcase is %s" % ("at alpha %s" % ScreensRunner._js_string(s.showcase.alpha) if s.showcase.visible
+				else "hidden")
+		"visor":
+			var gear: HeadGear = null
+			for e: Entity in s.world.entities:
+				if e is HeadGear:
+					gear = e
+					break
+			if gear == null or not gear.worn or gear.kind != "bucket":
+				return "no bucket on his head"
+			if s.visor == 0.86 and s.visor_style == "bucket":
+				return null
+			return "the visor is at %s (%s)" % [ScreensRunner._js_string(s.visor), s.visor_style]
+		"fog":
+			return null if s.fog == 0.82 else "the fog is at %s" % ScreensRunner._js_string(s.fog)
+	return "no moment %s" % m
+
+
+## A number in a template literal (`${x}`: JS's String(x) in full, the shortest round-trip digits; JsNumber.to_str
+## writes at most 15 significant digits and refuses the exponent form): JsJson.number_text, but NaN and the infinities
+## as String(x) writes them (CampaignRules' `_number_string`).
+static func _js_string(x: float) -> String:
+	if is_nan(x) or is_inf(x):
+		return JsNumber.to_str(x)
+	return JsJson.number_text(x)
+
+
+## JS truthiness of an option's `locked` (absent, "" and null are false).
+static func _truthy(v: Variant) -> bool:
+	return v != null and not (v is String and (v as String) == "")

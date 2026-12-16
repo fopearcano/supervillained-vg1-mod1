@@ -7,7 +7,18 @@
 ## (DEBUG > SOUNDS: every effect and track played, on an unlocked engine of its own: the game's stays locked); phase 04
 ## `stages` (DEBUG > STAGES: every stage walked in both art banks and each WORLD look); phase 05 `walk` (the TS smoke's
 ## walk checks: the band's ambush, Bagnaskiz's attack, the bark-back); later phases add the TS smoke's other groups
-## (menus and progress 09, trick, toll, band, kit 10, keys 11-12, the rest 15) and the story's sub-levels.
+## (menus and progress 09, trick, toll, band, kit 10, keys 11-12, the rest 15).
+##
+## Phase 07, the story's sub-levels: `--story=<id>` (`npm run godot:smoke -- <id>...`: scripts/godot/smoke.sh runs one
+## for each id) plays that sub-level as scripts/story-smoke.mjs plays each one (`play_skipping`: `debugPlay`, then every
+## few frames `debugSkip()` until the sub-level is no longer on top), failing on a logged error (a missing marker, an
+## unknown actor, `checkSpot`'s error...), a missing texture, the 400 skips reached, or a script that never got to its
+## end; with `--auto=1` (and `--skill`, `--ending`, `--choice`, as the TS's `?auto=1&skill=...`) the autopilot plays it to
+## its end instead (`play_auto`: the playtest's batches of 600 steps; failing as above, or when it has not ended after
+## the playtest's time cap, `--max` seconds of the scene's clock, 420 by default). The sub-levels are those of the ported
+## chapters (Sv.story_ids); `UI` is DEBUG > STORY UI's development sub-level (StoryPlay.debug_play). The group
+## `story-ui` (in every full run, so in `npm run godot:verify`) proves both ways on that sub-level, and DEBUG > PLAY
+## SCENE's list.
 class_name Smoke
 extends Runner
 
@@ -21,6 +32,7 @@ const GROUPS: Dictionary[String, String] = {
 	"stages": "group_stages",
 	"walk": "group_walk",
 	"menus-walk": "group_menus_walk",
+	"story-ui": "group_story_ui",
 }
 
 ## The groups the Green Zone test edition plays (`--edition=greenzone`: no DEBUG menu, no story; the whole run plays
@@ -35,6 +47,8 @@ const STAGE_BANKS: Array[String] = ["new", "current"]
 
 
 func run() -> bool:
+	if args.story != "":
+		return run_story(args.story)
 	var names: Array[String] = []
 	var edition: bool = Edition.is_greenzone()
 	if args.group != "":
@@ -1461,3 +1475,189 @@ func _check_art(art: Dictionary, bank: String, edition: bool) -> void:
 	if edition:
 		ok = ok and zones == ["ch01_greenzone"]
 	check(ok, "%s bank: %s (%s)" % [bank, "the Green Zone zone alone" if edition else "the Green Zone zone", JsJson.stringify(art)])
+
+
+# --- phase 07: the story's sub-levels ---------------------------------------------------------------------------------
+
+## story-smoke.mjs's loop: at most this many skips of a sub-level (more is a failure here: a step that will not end).
+const SKIP_GUARD: int = 400
+## Its waits as steps: 250 ms after `debugPlay`, then 90 ms between two skips (WAIT_STEPS_PER_SECOND).
+const SKIP_FIRST_STEPS: int = 15
+const SKIP_EVERY_STEPS: int = 6
+## The playtest's batch (scripts/playtest.mjs STEPS: 10 s of game time per call) and its time cap per sub-level
+## (MAX_SUB_SECONDS, `--max`).
+const AUTO_BATCH: int = 600
+const AUTO_MAX_SECONDS: float = 420
+
+
+## The story (Sv.story, the full game's StoryPlay until StoryFlow comes in 09), or null.
+func story() -> StoryPlay:
+	var bridge: Node = Runner.sv()
+	var s: Variant = bridge.get("story") if bridge != null else null
+	return s as StoryPlay if s is StoryPlay else null
+
+
+## The story scene on top while it plays the sub-level `id`, or null.
+func story_on_top(id: String) -> StoryScene:
+	var t: SvScene = top()
+	return t as StoryScene if t is StoryScene and (t as StoryScene).sub.id == id else null
+
+
+## `--story=<id>`: the sub-level played as the TS smoke plays it (by skips), or by the autopilot with `--auto=1`; the
+## textures it asked for and missed fail it too, every miss since the boot: the boot played this very sub-level
+## (main_game.gd plays `--story` at boot, as the TS page opened at `?story=`) and no title, so a texture its start misses
+## is a miss of this sub-level (a registry warns once per name: it is not missed again by the run's own play).
+func run_story(id: String) -> bool:
+	print("smoke %s" % id)
+	var s: StoryPlay = story()
+	if not check(s != null, "the full game's story (Sv.story)"):
+		return false
+	var start: Callable = func() -> void: s.debug_play(id)
+	var played: bool = play_auto(start, id) if args.auto != "" else play_skipping(start, id)
+	var missing: PackedStringArray = missing_textures()
+	check(missing.is_empty(), "no texture missing (%s)" % (_first(missing) if not missing.is_empty() else "none"))
+	return played and failures.is_empty()
+
+
+## story-smoke.mjs's sub-level loop: `start` (its `debugPlay(id)`), 250 ms, then while the sub-level `id` is on top: its
+## state read, 90 ms, `debugSkip()`; the kinds of the steps seen printed as the TS prints them. Fails (and stops) on an
+## error logged, and when the 400 skips are reached or the script did not run to its end (`finished`) before it left.
+func play_skipping(start: Callable, id: String) -> bool:
+	var errors_before: int = _counter.errors.size()
+	start.call()
+	step(SKIP_FIRST_STEPS)
+	var steps: int = 0
+	var seen: Array[String] = []
+	var finished: bool = false
+	var guard: int = 0
+	while guard < SKIP_GUARD:
+		var on: StoryScene = story_on_top(id)
+		if on == null:
+			break
+		var d: Dictionary = on.debug_state()
+		if d["step"] != null and not seen.has(str(d["step"])):
+			seen.append(str(d["step"]))
+		finished = finished or bool(d["finished"])
+		step(SKIP_EVERY_STEPS)
+		on = story_on_top(id)
+		if on != null:
+			on.debug_skip()
+		steps += 1
+		guard += 1
+		if _counter.errors.size() > errors_before:
+			break
+	var kinds: String = ",".join(seen)
+	var logged: PackedStringArray = PackedStringArray(_counter.errors.slice(errors_before))
+	if not logged.is_empty():
+		return fail("%s after %d steps: %s" % [id, steps, " | ".join(logged)])
+	if not check(guard < SKIP_GUARD, "%s: off the stage before %d skips (%d steps [%s])" % [id, SKIP_GUARD, steps, kinds]):
+		return false
+	if not check(finished, "%s: the script ran to its end (%d steps [%s])" % [id, steps, kinds]):
+		return false
+	print("ok   %s  %d steps  [%s]" % [id, steps, kinds])
+	return true
+
+
+## The sub-level `id` played by the autopilot (the story's `autopilot` set: `--auto=1`, or the group's own) to its end, as
+## the playtest plays it: `start`, then batches of AUTO_BATCH steps until the story's log has the sub-level (StoryFlow's
+## finishSub logs it at once). Fails (and stops) on an error logged, and when the scene's clock passes the cap (`--max`,
+## AUTO_MAX_SECONDS) before the end: the step it was on is named.
+func play_auto(start: Callable, id: String) -> bool:
+	var s: StoryPlay = story()
+	if not check(s != null and s.autopilot != null, "%s: the autopilot is on (--auto=1)" % id):
+		return false
+	# `Number(args.max ?? 420)` (JsJson.string_to_number); a cap that is not a number keeps the default here (the
+	# playtest's would never stop the sub-level).
+	var cap: float = AUTO_MAX_SECONDS
+	var asked: Variant = args.param("max")
+	if asked != null and not is_nan(JsJson.string_to_number(asked as String)):
+		cap = JsJson.string_to_number(asked as String)
+	var errors_before: int = _counter.errors.size()
+	var logged_before: int = s.play_log.size()
+	start.call()
+	var last: String = ""
+	while true:
+		for k: int in range(0, AUTO_BATCH, Runner.BATCH):
+			step(Runner.BATCH)
+			if _logged(s, logged_before, id) or _counter.errors.size() > errors_before:
+				break
+		var errors: PackedStringArray = PackedStringArray(_counter.errors.slice(errors_before))
+		if not errors.is_empty():
+			return fail("%s under the autopilot: %s" % [id, " | ".join(errors)])
+		if _logged(s, logged_before, id):
+			break
+		var on: StoryScene = story_on_top(id)
+		if on == null:
+			return fail("%s under the autopilot: it left the stage unfinished (%s on top)" % [id, top_kind()])
+		var d: Dictionary = on.debug_state()
+		last = "%s %ss %s" % [d["sub"], JsNumber.to_str(float(d["time"])), d["step"]]
+		if float(d["time"]) > cap:
+			return fail("%s under the autopilot: not over after %s s (%s)" % [id, JsNumber.to_str(cap), last])
+	var entry: Dictionary = _log_entry(s, logged_before, id)
+	print("ok   %s  under the autopilot: %s s, %s" % [id, JsNumber.to_str(float(entry["time"])),
+		JsJson.stringify(entry["metrics"])])
+	return true
+
+
+## Whether the story's log has an entry for `id` from index `from` on.
+static func _logged(s: StoryPlay, from: int, id: String) -> bool:
+	return not _log_entry(s, from, id).is_empty()
+
+
+static func _log_entry(s: StoryPlay, from: int, id: String) -> Dictionary:
+	for k: int in range(from, s.play_log.size()):
+		if s.play_log[k]["id"] == id:
+			return s.play_log[k]
+	return {}
+
+
+## The group `story-ui` (no TS twin: the story's sub-levels are proven on DEBUG > STORY UI's development sub-level while
+## no chapter is ported): from the title, DEBUG > PLAY SCENE lists the ported sub-levels (none in 07: one row saying
+## so) and its BACK comes back; the STORY UI's sub-level played as the TS smoke plays a sub-level (skips) back to the
+## DEBUG menu; then by the autopilot (DEFAULT_POLICY) to its end (logged, then the ending, as the playtest's last
+## sub-level), back to the DEBUG menu; no error logged.
+func group_story_ui() -> bool:
+	var errors_before: int = _counter.errors.size()
+	step(30)
+	var s: StoryPlay = story()
+	if not check(s != null, "the full game's story (Sv.story)"):
+		return false
+	if not open_debug_menu():
+		return false
+	# PLAY SCENE: the list of the ported sub-levels.
+	if not open_row("PLAY SCENE"):
+		return false
+	var list: DebugListScene = top() as DebugListScene
+	var ids: PackedStringArray = PackedStringArray(StoryPlay.story_ids())
+	var names: String = ",".join(list.names) if list != null else ""
+	var rows: PackedStringArray = row_labels(list.menu) if list != null else PackedStringArray()
+	# None ported (07): one row saying so, then BACK; else the sub-levels' ids, a page at a time.
+	var listed: bool = names == ",".join(ids) if not ids.is_empty() \
+		else names == DebugMenuScene.NONE_PORTED and ",".join(rows) == DebugMenuScene.NONE_PORTED + ",BACK"
+	check(list != null and listed, "PLAY SCENE lists the ported sub-levels (%s: %s)" % [names, ", ".join(rows)])
+	press("back", 30)
+	if not check(debug_menu_shown(), "its Back comes back to the DEBUG menu (%s)" % top_kind()):
+		return false
+	# The STORY UI's sub-level by skips, as the TS smoke plays a sub-level; its end goes back to the DEBUG menu.
+	var sub_id: String = StoryUiScene.SUB.id
+	var start: Callable = func() -> void: s.start_sub(StoryUiScene.CHAPTER, StoryUiScene.SUB)
+	if not play_skipping(start, sub_id):
+		return false
+	check(until_kind("DebugMenuScene", 120, debug_menu_shown), "the end goes back to the DEBUG menu (%s)" % top_kind())
+	check(CampaignRules.is_complete(s.state, sub_id), "the sub-level is marked complete in the story's campaign")
+	# By the autopilot (DEFAULT_POLICY: the first choice, skill 0.7), to its end.
+	var was: Autopilot.PilotPolicy = s.autopilot
+	s.autopilot = Autopilot.PilotPolicy.new()
+	var played: bool = play_auto(start, sub_id)
+	s.autopilot = was
+	if not played:
+		return false
+	var entry: Dictionary = _log_entry(s, 0, sub_id)
+	check(not entry.is_empty() and entry["skipped"] == false and float((entry["meters"] as Dictionary)["sentiment"]) == 10.0,
+		"the autopilot's log: not skipped, the costly option paid (%s)" % JsJson.stringify(entry))
+	check(until_kind("DebugMenuScene", 120, debug_menu_shown), "then the ending, back to the DEBUG menu (%s)" % top_kind())
+	check(not s.play_log.is_empty() and s.play_log[s.play_log.size() - 1]["id"] == "ending",
+		"the ending logged after it (%s)" % JsJson.stringify(s.play_log))
+	var logged: PackedStringArray = PackedStringArray(_counter.errors.slice(errors_before))
+	check(logged.is_empty(), "no error logged (%s)" % (" | ".join(logged) if not logged.is_empty() else "none"))
+	return true

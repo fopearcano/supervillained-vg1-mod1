@@ -2730,6 +2730,18 @@
    "source": "src/ui/story/dialogueBox.ts",
    "commit": "aabd2cb42c63d8ed9ad6a35d0cd37114e4582e82"
   },
+  "story_ui_scene/run_sideways": {
+   "area": "story_ui_scene",
+   "name": "run_sideways",
+   "source": "scripts/godot/story_ui.ts (DEBUG > STORY UI), src/story/engine/storyScene.ts",
+   "commit": "80e9158b37229dd80acefdfd8d04062be7020bb1"
+  },
+  "story_ui_scene/run_upright": {
+   "area": "story_ui_scene",
+   "name": "run_upright",
+   "source": "scripts/godot/story_ui.ts (DEBUG > STORY UI), src/story/engine/storyScene.ts",
+   "commit": "80e9158b37229dd80acefdfd8d04062be7020bb1"
+  },
   "sv_random/stream_seed_0": {
    "area": "sv_random",
    "name": "stream_seed_0",

@@ -1,0 +1,21 @@
+{"source":"godot/tests/samples/literals_sample.gd","cases":[
+[12,"s","PLAIN TEXT"],
+[13,"s","SINGLE QUOTES"],
+[14,"s","DOUBLE \"QUOTED\" AND 'SINGLE' INSIDE"],
+[15,"s","SINGLE 'QUOTED' AND \"DOUBLE\" INSIDE"],
+[16,"s","A BACKSLASH \\ AND A NEWLINE \n AND A TAB \t END"],
+[17,"s","CONTROLS \r\u0007\b\f\u000b END"],
+[18,"s","ACCENTS È É, A FACE 😀, A PAIR 😀"],
+[19,"s","CONTINUED ON THE NEXT LINE"],
+[21,"s","TRIPLE \"DOUBLE\" QUOTES\nOVER TWO LINES, WITH A \n ESCAPE AND A \""],
+[23,"s","TRIPLE 'SINGLE' QUOTES ''' END"],
+[24,"s","RAW \\n \\\" \\\\ STAYS"],
+[25,"s","RAW \\' TOO"],
+[26,"s","RAW TRIPLE \\n \"QUOTE\" "],
+[27,"s","A STRING NAME \t"],
+[28,"s","NODE/PATH"],
+[29,"s","A HASH # IS NO COMMENT"],
+[30,"t"," SACKS WENT TO THE SHIPS. WE SWORE. THEY DID NOT."],
+[32,"s","50% DONE"],
+[33,"s","A LINE BREAK IN A\nONE-LINE STRING"]
+]}

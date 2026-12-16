@@ -43,9 +43,21 @@
 ## the title again (WalkFlow's). Made without a flow (a test's game), Back is QUIT and GREEN ZONE does nothing, as before
 ## the title.
 ##
+## Phase 07: PLAY SCENE and STORY UI (after STAGES).
+## - PLAY SCENE: the scripted sub-levels of the ported chapters (StoryPlay.story_ids, the TS's `__sv.storyIds()`) in a
+##   list (DebugListScene, "<id> <title>"); a pick plays it under a glitch as `?story=X.Y` plays it (the story's
+##   `debug_play`, automation/story_play.gd until StoryFlow comes in 09: the stack replaced by the scene, under the
+##   autopilot when the run has `--auto=1`); at its end and at its MENU (Escape, Android Back), back to this menu over
+##   the title. No chapter is ported in 07 (ch1 comes in 08): the list has one row saying so (NONE_PORTED), which does
+##   nothing, and BACK. Made without a flow (a test's game), a pick does nothing, as GREEN ZONE.
+## - STORY UI: the story's UI in turn (automation/story_ui_scene.gd, a short scripted sub-level run by the real story
+##   engine: lines, a period word, the Professor, a choice, cards, notices, the showcase, the bucket's visor, the fog),
+##   over this menu, its rows hidden under it; when its script ends, and on MENU (the HUD's button, Escape, Android
+##   Back: the scene's on_menu), back to this menu under a glitch.
+##
 ## `actions` (a Dictionary of Callables: "green_zone", "options", "controls", "confirm", "sprites", "sounds", "stages",
-## "art", "quit") is what scripts call, as the TS lock captures call the title's (`window.__sv.top().actions.options()`):
-## `Runner.sv().top().actions["options"].call()`.
+## "play_scene", "story_ui", "art", "quit") is what scripts call, as the TS lock captures call the title's
+## (`window.__sv.top().actions.options()`): `Runner.sv().top().actions["options"].call()`.
 class_name DebugMenuScene
 extends Overlay
 
@@ -65,13 +77,20 @@ const CONFIRM_TEXT: String = "A TEST QUESTION. YES AND NO BOTH CLOSE IT."
 ## (or closed the one above) does not pick here too.
 const GUARD: float = 0.25
 
+## PLAY SCENE's one row while no chapter is ported (a development text, not game text).
+const NONE_PORTED: String = "NONE PORTED YET"
+## The longest PLAY SCENE row ("<id> <title>" cut there: 18 characters of 8 px inside the list's 160 px buttons).
+const SCENE_LABEL_MAX: int = 18
+
 var heading: PixelText = Overlay.big("DEBUG", Retro.C.yellow, 2)
 var menu: Menu
 ## What the rows do, by name (scripts call them): "green_zone", "options", "controls", "confirm", "sprites", "sounds",
-## "stages", "art", "quit".
+## "stages", "play_scene", "story_ui", "art", "quit".
 var actions: Dictionary[String, Callable] = {}
 ## The flow it was opened from (phase 06: Flow.open_debug), or null.
 var flow: WalkFlow = null
+## PLAY SCENE's story when the autoload Sv holds none for this game (a test's game): one of this menu's own.
+var _own_story: StoryPlay = null
 
 
 func _init(p_game: Game, p_flow: WalkFlow = null) -> void:
@@ -87,6 +106,8 @@ func _init(p_game: Game, p_flow: WalkFlow = null) -> void:
 		"sprites": open_sprites,
 		"sounds": open_sounds,
 		"stages": open_stages,
+		"play_scene": open_play_scene,
+		"story_ui": open_story_ui,
 		"art": toggle_art,
 		"quit": quit,
 	}
@@ -98,6 +119,8 @@ func _init(p_game: Game, p_flow: WalkFlow = null) -> void:
 		Menu.item("SPRITES", actions["sprites"], Retro.C.orange),
 		Menu.item("SOUNDS", actions["sounds"], Retro.C.orange),
 		Menu.item("STAGES", actions["stages"], Retro.C.green),
+		Menu.item("PLAY SCENE", actions["play_scene"], Retro.C.green),
+		Menu.item("STORY UI", actions["story_ui"], Retro.C.yellow),
 		Menu.item(func() -> String: return DebugMenuScene.art_label(), actions["art"], Retro.C.cyan),
 		Menu.item("QUIT", actions["quit"], Retro.C.pink),
 	]
@@ -304,6 +327,73 @@ static func stage_walk(p_game: Game, key: String) -> StageWalkScene:
 		push_error("[stages] no stage '%s'" % key)
 		return null
 	return StageWalkScene.new(p_game, key)
+
+
+## PLAY SCENE: the ported sub-levels in a list (see the header); a pick plays it (`play_scene`), the list's BACK comes
+## back to this menu.
+func open_play_scene() -> void:
+	var ids: PackedStringArray = PackedStringArray(StoryPlay.story_ids())
+	if ids.is_empty():
+		over_title(DebugListScene.new(game, "PLAY SCENE", Retro.C.yellow, PackedStringArray([NONE_PORTED]),
+			func(_i: int) -> String: return NONE_PORTED,
+			func(_i: int) -> void: game.audio.play("click"),
+			close_over_title))
+		return
+	over_title(DebugListScene.new(game, "PLAY SCENE", Retro.C.yellow, ids,
+		func(i: int) -> String: return DebugMenuScene.scene_label(ids[i]),
+		func(i: int) -> void: play_scene(ids[i]),
+		close_over_title))
+
+
+## A PLAY SCENE row: the sub-level's id and title, cut to SCENE_LABEL_MAX characters.
+static func scene_label(id: String) -> String:
+	var found: Variant = Chapters.find_sub_level(id)
+	var title: String = ""
+	if found != null:
+		var ch: CampaignTypes.ChapterDef = (found as Dictionary)["chapter"]
+		title = ch.sub_levels[int((found as Dictionary)["index"])].title
+	return ("%s %s" % [id, title]).strip_edges().left(SCENE_LABEL_MAX)
+
+
+## A PLAY SCENE pick: the sub-level `id` played as `?story=X.Y` plays it (the story's `debug_play`), at a glitch's
+## midpoint (WalkFlow's `glitch`). Nothing while a transition runs, or without a flow.
+func play_scene(id: String) -> void:
+	if game.transition.busy or flow == null:
+		return
+	var story: StoryPlay = _story()
+	_glitch(func() -> void: story.debug_play(id))
+
+
+## The story PLAY SCENE plays through: the autoload Sv's (the full game's, `__sv.flow.story`) when it is this game's,
+## else one of this menu's own.
+func _story() -> StoryPlay:
+	var bridge: Node = Runner.sv()
+	var s: Variant = bridge.get("story") if bridge != null else null
+	if s is StoryPlay and (s as StoryPlay).game == game:
+		return s
+	if _own_story == null:
+		_own_story = StoryPlay.new(game, flow)
+	return _own_story
+
+
+## STORY UI: the story's UI in turn (StoryUiScene, on a fresh campaign) over this menu, its rows hidden under it (where
+## the stage draws no ground, the game's background shows, as on a story stage); its hooks (bound methods: a
+## bound-method Callable holds no reference) bring this menu back. Nothing while a transition runs.
+func open_story_ui() -> void:
+	if game.transition.busy:
+		return
+	over_title(StoryUiScene.story_ui_scene(game, StoryUiScene.Hooks.new(close_story_ui, close_story_ui)))
+
+
+## STORY UI's end and its MENU (the scene's on_finished and on_menu): back to this menu under a glitch (WalkFlow's
+## `glitch`, as StoryFlow leaves a scene), the scene popped at its midpoint and the rows shown again. Nothing while a
+## transition runs (MENU pressed twice).
+func close_story_ui() -> void:
+	if game.transition.busy:
+		return
+	_glitch(func() -> void:
+		if game.scenes.top is StoryScene:
+			close_over_title())
 
 
 ## The entry names of SOUNDS' tracks: "music:<track>" (a track may share an effect's name).

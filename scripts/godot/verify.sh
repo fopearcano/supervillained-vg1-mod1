@@ -4,7 +4,9 @@
 # or not), the unit tests, then the checks later phases add, each
 # run as soon as the phase that makes it has made it, by the name its phase file gives: npm run godot:dump:check
 # (01), godot:bake:check (02), godot:sounds:check (03: the synthesized sounds, godot/tools/bake_sounds.gd), python3 -I
-# scripts/godot/edition_filter.py --check (06), npm run godot:tools-data -- --check (16), npm run godot:smoke (02 on).
+# scripts/godot/edition_filter.py --check (06), npm run godot:tools-data -- --check (16), npm run godot:smoke (02 on:
+# every group of godot/src/automation/smoke.gd's GROUPS in one run, then the edition's; 07 adds the group story-ui, the
+# story's sub-level smoke and autopilot proven on DEBUG > STORY UI's sub-level).
 # Exit 1 on the first failure.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
