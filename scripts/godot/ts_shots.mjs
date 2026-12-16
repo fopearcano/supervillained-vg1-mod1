@@ -28,7 +28,8 @@
  *
  * The scenarios (phase 06): the title (title-landscape: the boot's title, 120 steps, sideways); the edition's title
  * (edition-title, -landscape: a GreenZoneFlow mounted over the TS page's boot, its title built: `new GreenZoneFlow(game)
- * .toTitle()`, 120 steps); the walk's screens as screens.gd's recipe_gz_flow reaches them in the full game (gz-briefing,
+ * .toTitle()`, 120 steps; sideways, the full game's title is built again after the page turned too, as the Godot run
+ * builds both in the turned view at boot); the walk's screens as screens.gd's recipe_gz_flow reaches them in the full game (gz-briefing,
  * gz-pause, gz-snap, gz-supervillained, gz-level-end: a tap on the title's corner, `flow.glitch(() =>
  * flow.playWithBriefing(1))`, the lock's gz-flow steps from the briefing on; the baselines of those names came through
  * the story's card and keep its SKIP SCENE and CONTINUE: `godot:compare -- --own` compares with these) and gz-game-over
@@ -81,6 +82,25 @@ for (const [name, spec] of Object.entries(STAGE_SHOTS)) {
 /** The Green Zone walk itself (phase 05: screens.gd's gz-walk-curved): ?skip=game&world=curved, the same recipe. */
 SCENARIOS['gz-walk-curved'] = { walk: 'curved' };
 SCENARIOS['gz-walk-curved-landscape'] = { walk: 'curved', landscape: true };
+/** The flow's screens (phase 06): the shots a recipe takes, by name (screens.gd's recipe_title, recipe_edition_title,
+ * recipe_gz_flow, recipe_gz_game_over). */
+const FLOW_SHOTS = {
+  title: 'title',
+  'edition-title': 'edition',
+  'gz-briefing': 'flow',
+  'gz-pause': 'flow',
+  'gz-snap': 'flow',
+  'gz-supervillained': 'flow',
+  'gz-level-end': 'flow',
+  'gz-game-over': 'over',
+};
+for (const [name, recipe] of Object.entries(FLOW_SHOTS)) {
+  SCENARIOS[name] = { flow: recipe };
+  if (['title', 'edition-title', 'gz-briefing', 'gz-pause', 'gz-level-end', 'gz-game-over'].includes(name)) {
+    SCENARIOS[`${name}-landscape`] = { flow: recipe, landscape: true };
+  }
+}
+
 
 if (!existsSync('package.json') || !existsSync('godot/project.godot')) {
   console.error('ts_shots: run from the repository root');
@@ -131,25 +151,6 @@ async function stageShot(name, sc) {
   for (const e of errors) problems.push(`${name}: ${e}`);
 }
 
-/** The flow's screens (phase 06): the shots a recipe takes, by name (screens.gd's recipe_title, recipe_edition_title,
- * recipe_gz_flow, recipe_gz_game_over). */
-const FLOW_SHOTS = {
-  title: 'title',
-  'edition-title': 'edition',
-  'gz-briefing': 'flow',
-  'gz-pause': 'flow',
-  'gz-snap': 'flow',
-  'gz-supervillained': 'flow',
-  'gz-level-end': 'flow',
-  'gz-game-over': 'over',
-};
-for (const [name, recipe] of Object.entries(FLOW_SHOTS)) {
-  SCENARIOS[name] = { flow: recipe };
-  if (['title', 'edition-title', 'gz-briefing', 'gz-pause', 'gz-level-end', 'gz-game-over'].includes(name)) {
-    SCENARIOS[`${name}-landscape`] = { flow: recipe, landscape: true };
-  }
-}
-
 /** One flow recipe in the TS page (see the header), taking the shot `name` (and the others of its recipe on the way). */
 async function flowShot(name, sc) {
   const errors = [];
@@ -189,6 +190,11 @@ async function flowShot(name, sc) {
     if ((await top()) !== 'BriefingScene') errors.push(`the briefing did not open (${await top()})`);
   };
   if (sc.flow === 'title') {
+    // Sideways: the title built again in the turned view, as the Godot run builds it at boot (--size=860x400).
+    if (sc.landscape) {
+      await page.evaluate(() => window.__sv.flow.toTitle());
+      await settle(page);
+    }
     await step(page, 120);
     await shoot('title');
   } else if (sc.flow === 'edition') {

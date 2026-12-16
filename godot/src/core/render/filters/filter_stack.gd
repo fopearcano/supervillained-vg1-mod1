@@ -151,10 +151,11 @@ func _chain(layer: Node2D) -> void:
 		parent.add_child(display)
 		parent.move_child(display, index)
 	_size_chain()
-	if not display.is_inside_tree():
-		# The textures exist once the viewports are in the tree.
-		display.tree_entered.connect(_follow, CONNECT_ONE_SHOT)
-	else:
+	# The textures exist once the viewports are in the tree. A node's `tree_entered` comes before its children enter, so
+	# the hook is the innermost viewport's: when `source` enters, every viewport around it is in already (and again
+	# whenever the chain comes back into the tree).
+	source.tree_entered.connect(_follow)
+	if source.is_inside_tree():
 		_follow()
 
 

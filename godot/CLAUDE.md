@@ -286,7 +286,9 @@ Layers as in the TS (an import points down): `main.gd` and `core/flow` -> `conte
 - A container's PIXI filter list (`container.filters = [a, b]`) is a `FilterStack` (core/render/filters/filter_stack.gd:
   the frame the view grown by the summed paddings, pooled sizes a power of two or the screen's, a SubViewport per pass);
   the walk's world root has one (`GameScene.world_filters`: the title's `[blur, glitch]`, the attack's `[glitch]`, `[]`).
-  A SubViewport's canvas (its `canvas_transform`) and texture exist only inside the tree: set them on `tree_entered`.
+  A SubViewport's canvas (its `canvas_transform`) and texture exist only inside the tree: set them on `tree_entered` of
+  the innermost viewport (a node's `tree_entered` comes before its children enter: hooked on an outer node, the inner
+  viewports are not in yet and their textures come out null; the title's park, built off the tree, drew nothing).
   A single filtered sprite or text uses `BlurFilter.Chain` (the title's footer glow, the snap's halo) or a SubViewport of
   its own (TitleLogo's text glitch, `set_view` gives it the screen to clip its frame to).
 - A scene made and never pushed frees its root with it (SvScene's `NOTIFICATION_PREDELETE`); one taken off the stack is

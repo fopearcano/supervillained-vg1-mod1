@@ -619,3 +619,19 @@ anything a port session would like to change waits here for the switch-over (pha
   actor steps take 29 s, the walk's scene 34 s, the systems 13 to 20 s, 10 s of it the 40-seed sweep): a slow tier, or
   fewer seeds in the gate, would keep `godot:verify` short; the runner's closing "N failures" counts failing check
   messages, not failing tests. `scripts/godot/test.sh`, `godot/tests/run_tests.gd`; phase 05.
+- Port side, the title: the lettering's text-glitch SubViewport and the footer glow's blur chain render every frame,
+  even while the title is hidden under OPTIONS or a goodbye (PIXI draws nothing hidden): their viewports could follow the
+  title root's visibility (output-neutral; only time on a phone). `godot/src/ui/screens/title/title_logo.gd`,
+  `title_scene.gd`; phase 06.
+- Port side, the edition: the Green Zone presets' `exclude_filter` lists files (edition_filter.py), so every art delivery
+  to public/ makes `--check` fail until the script runs again; once the art lives in `godot/art/` (phase 18), the walk's
+  art and the story's in folders of their own would let the presets use a few globs. `scripts/godot/edition_filter.py`;
+  phase 06.
+- Port side, the flow: WalkFlow makes Level End before the snap and pushes it when the snap finishes; the TS's collector
+  frees an unpushed Level End, Godot's SvScene now frees an unpushed scene's root on its own (NOTIFICATION_PREDELETE).
+  Making Level End when the snap finishes would need neither (a change of the TS's order: after the switch-over).
+  `src/core/flow/walkFlow.ts` `levelComplete`, `godot/src/core/scene/scene.gd`; phase 06.
+- The game: the full game's Level End after `?skip=game` counts the story's coins beside the run's (`Flow.savedCoins`
+  reads `story.state.coins` whether or not the walk is the story's 1.0), and its RETRY question says the run's coins
+  are not kept: outside the story nothing keeps them, as the test edition's questions say. `src/core/flow/flow.ts`;
+  seen in phase 06.

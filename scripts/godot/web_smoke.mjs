@@ -132,6 +132,18 @@ const colours = (s) => {
   for (let i = 0; i < s.px.length; i += 4) seen.add((s.px[i] << 16) | (s.px[i + 1] << 8) | s.px[i + 2]);
   return seen.size;
 };
+/** The share of the screenshot's pixels the commonest colour covers (a backdrop not drawn leaves one flat colour). */
+const dominant = (s) => {
+  const count = new Map();
+  let top = 0;
+  for (let i = 0; i < s.px.length; i += 4) {
+    const c = (s.px[i] << 16) | (s.px[i + 1] << 8) | s.px[i + 2];
+    const n = (count.get(c) ?? 0) + 1;
+    count.set(c, n);
+    if (n > top) top = n;
+  }
+  return top / (s.w * s.h);
+};
 const changed = (a, b) => {
   if (a.w !== b.w || a.h !== b.h) return 1;
   let n = 0;
@@ -180,6 +192,9 @@ try {
   // The title: its glitch in (0.7 s), its rows after half a second; SwiftShader is slow.
   const title = await shot('title', 5000);
   check(colours(title) > 200, `the title is drawn (${colours(title)} colours)`);
+  // The blurred, filmed park behind it: no flat colour over a fifth of the screen (the backdrop missing leaves the
+  // game's background colour under the beams: phase 06's FilterStack bug).
+  check(dominant(title) < 0.2, `the backdrop is drawn behind the title (the commonest colour covers ${(dominant(title) * 100).toFixed(1)} %)`);
   // OPTIONS: down to it, confirm; Escape back to the title.
   await press('ArrowDown');
   await press('Enter');
