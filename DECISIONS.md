@@ -5978,3 +5978,78 @@ changes a rule of the game; the owner sees them only in DEBUG > STAGES):
   (`--runner=walk --stage=<key>`) times it, the smoke group `stages` walks all 34 in both banks, flat, curved and globe.
   Its TS twin (`scripts/godot/stage_walk.ts`) gives the walk fixtures and the screenshots' TS side, so the stage sheets
   compare like for like (the phase file's `docs/screens/environments/` are full story scenes with costumes, HUD and cast).
+
+Phase 05 (Green Zone play), the deviations from the TS and the plan it took (each in `docs/godot-port/STATUS.md`,
+"Deviations"; none changes a rule of the game; the owner sees only the walk's way in and out, DEBUG > GREEN ZONE,
+until the flow comes in phase 06):
+- **The controllers get the world, not the scene.** The TS hands `Rules`, `Threats` and the `Ambush` the scene itself
+  (`this`); the port hands them `GameScene.Access`, a small object with the scene's map, player, events, `add_entity`
+  and `remove_entity` over the same World and Emitter, because the scene held in a controller's field would be a
+  reference cycle Godot never frees. For the same reason the four closures the TS writes over `this` read locals
+  (`threats.attack_held`, the ambush's view, GameFx's bubble state and `terrain_at`); a test checks that a dropped
+  scene is freed with its rules, effects and map. `Threats` and the `Ambush` type their rules as `Rules` and the band
+  as `Ambush` (the TS's `BarkedBand`) where the TS tests pass partial objects cast to them, so the Godot tests' fakes
+  are subclasses (`FakeRules extends Rules`, laying no treats; `Presses extends SvInput`; `FreeMap extends GameMap`).
+- **The attack glitch through a SubViewport.** PIXI puts the glitch filter on the world's root during the pug's attack;
+  `GameScene.WorldGlitch` moves `world.root` into a SubViewport of the view's size and shows it through
+  `GlitchFilter.material` on a Sprite2D in its place, on and off at exactly the TS's points (`_update_attack_fx`;
+  `world_glitched()` is the TS's test that the filters are `[attackFilter]`); `resize` sizes the viewport and the
+  filter's input size (PIXI's filter frame is the screen); its nodes are freed with the scene, even mid-attack. It
+  knows only the attack's filter: phase 06 needs one holder for the world root's filters (the title's blur and glitch,
+  `startPlaying` clearing them all).
+- **The walk stands alone until the flow.** `GameScene.play_alone` does what `WalkFlow.newGameScene`, `replaceAll` and
+  `startPlaying` do; the walk's end, its game over, MENU and Back go back to a new DEBUG menu (`back_to_debug_menu`:
+  the controls off and the joystick released at once, then under the glitch the loops and music stopped), standing for
+  the Level End, Game Over and pause screens of phase 06. DEBUG > GREEN ZONE (the first row, under the glitch as the
+  edition's PLAY) and `--skip=game` (with `--level=N`, read as JS's `Number` reads it; LEVEL_1 for any other number)
+  open it. `GameScene.Hooks` holds the hooks as Callables (an empty one is absent; a hook that takes no parameter is
+  called without the scene); `GameScene.exit` leaves the joystick on, as the TS does. `Sv.scene()` is now the walk
+  when one is on the stack (`Sv.current()` stands for `flow.current`), else the top; `Sv.face_toward` is the TS's
+  `faceToward`; the trace runner reads `top()`, as the TS's trace does.
+- **Names Godot owns.** The TS's `Popup` record is `Popups.PopupEntry` (Godot has a `Popup` class), `Shout.show` is
+  `show_word`, the radar's, the hunger bar's and the magnet rings' `draw` is `paint`, an actor's sight `range` is
+  `sight_range` and its PIXI name the member `label`, and a `seed` parameter is `seed_value`.
+- **PIXI's ellipse.** `SvGraphics` has none: `RingLayer.EllipseGraphics` adds it (the outline points of PIXI 8.23's
+  `buildCircle` for an Ellipse, through `JsMath`), for the rings, the hide marker and the magnet rings. One difference
+  no caller reaches: a `line_to` straight after an ellipse starts from its last outline point, where PIXI starts from
+  its centre (BACKLOG: move `ellipse` into `sv_graphics.gd`).
+- **The rider's mask is a texture region.** PIXI masks a mounted man's legs with a rectangle; `Actor.RiderMask` keeps
+  its place and `_apply_rider_mask` shows the frame's rows above the saddle line as the Sprite2D's `region_rect` (in
+  `sync`, `mount` and `dismount`); the mask's other edges lie outside every frame (a test checks it at every masked
+  step).
+- **Values for the TS's undefined and null.** Event payloads are Dictionaries with the TS's camelCase keys in the
+  interface's order (`Events.PAYLOAD_KEYS` lists them; score's undefined `label` is ""); a behaviour, a burst's options
+  and the ambush's settings are Dictionaries too, an absent key read as the TS reads undefined (`??`, truthiness).
+  Where "" is a real value in the TS (a tip, a banner hint) null stands for none (`TipQueue.update`,
+  `AttackBanner.update`, `title_boxes()`, and `Popups.keep_clear`, which the TS tells from []); an omitted number is
+  NAN (`groundY`, a scripted progress), an omitted function an empty Callable (`random_spot_near`'s accept); an
+  `AttackSignal` is "start", "end" or "". Counts are ints (`bark_back`'s result, `pollutionSurge`'s `tiles`), game
+  numbers floats (`Bagnaskiz.hits`, every stat; `debug_state()` gives every number as a float).
+- **-0 where PIXI keeps +0.** A PIXI point ignores a -0 set over 0; a Godot node keeps it (the ball's sprite y, a
+  particle's place at times): the same pixels, and the tests compare those positions by value.
+- **Plain floats where no NaN can come.** `Math.min` and `Math.max` are `minf` and `maxf` only in placement's hot loops
+  (`edgeDistance` and the park's nearest-treat loops: squares and tile coordinates, never NaN or -0), and the hide
+  spot's bounds use `ceili` and `floori` (the same for finite inputs); everywhere else `JsMath`. No NaN reaches an index
+  today, and none must: `floori(NaN)` depends on the CPU (INT64_MIN on x86-64, 0 on ARM64, which is in bounds), where
+  JS's `Math.floor(NaN)` fails every bounds check.
+- **The replays check the dirt changed in each step.** Hashing the park's whole dirt field every step is too slow in
+  GDScript, so the scripted replays (barkBack's 120 s run, a starving run to the game over, the critters' traces) hash
+  the tiles the map marked changed during the step (index and float32 dirt, in the order marked; `map.changed` is then
+  cleared, as the renderer would) and the whole field every 600 steps or at the end: the same check, since
+  `stamp_dirt` marks every tile whose dirt changes. A replay's inputs come from a reactive script in the TS dump,
+  recorded and replayed (Godot never re-runs it), its presses wait until read (no `ACTION_TTL`), and it steps the
+  controllers alone in the scene's order (no World, no render). The two runs of the controllers and barkBack's own
+  walks are bit-identical to the TS.
+- **The traces' Godot side.** `godot/src/automation/trace.gd` (`--runner=trace --greenzone`) boots and steps as
+  `ts_trace.mjs` does (seed 1, batches of 600 steps, a step's input events before it, one logic step and one render);
+  Godot loads synchronously, so the batch end's `settle` has nothing to do there. `npm run godot:trace`
+  (`scripts/godot/trace.sh`) runs both sides and `trace_diff.mjs`. The second input file, `greenzone-ambush.json`, is
+  written by `scripts/godot/route_inputs.mjs`, a simple pilot playing the TS walk in the harness as `ts_trace.mjs` runs
+  it (its stick rounded to 3 decimals before it is applied, so the file holds what the game read); a run is traced to
+  its last event plus 50 steps, before the Level End's hook (the port has no Level End until 06). Both Green Zone
+  traces show no difference (7,200 and 2,882 steps).
+- **The unit suite's timeout is 900 s** (`scripts/godot/test.sh`; 300 s before): with this phase's replays the suite
+  takes 4 min 43 s (the wander test alone about 29 s, the scene's 34 s, the systems' 13 to 20 s).
+- **Freeing.** Pooled sprites and texts (particles, popups) and the glitch's viewport are freed with their owner
+  (`NOTIFICATION_PREDELETE`; the TS leaves them to the collector); PIXI's `destroy()` of popup icons and bark waves is
+  `remove_child` plus `queue_free`; a dismount frees the steed, as Zampanò's does.

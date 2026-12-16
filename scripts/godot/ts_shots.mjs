@@ -19,11 +19,12 @@
  * The scenarios (phase 04): the stage walks (godot/src/automation/screens.gd, STAGE_SHOTS), played by the TS twin of the
  * port's walk scene (scripts/godot/stage_walk.ts, imported in the page and mounted as the game's only scene over the
  * sprite viewer the page boots on) at `?art=<bank>&world=<look>`: stage-greenzone, stage-venice, stage-city,
- * stage-stmarks, stage-lido (bank "new"), the same with "-current", gz-walk-curved (the Green Zone curved), each the
+ * stage-stmarks, stage-lido (bank "new"), the same with "-current", each the
  * lock's `gz-world-curved` recipe (scripts/lockCaptures.mjs: 18 steps, the stick held at (0, -0.7) for 90 steps, 24
  * steps, the shot), and their "-landscape" twins: the page turned to 860 x 400 (a phone held sideways, as
  * scripts/screenshot.mjs's SV_LANDSCAPE; the harness's page has touch, so OPTIONS > LANDSCAPE lays the view out
- * sideways) before the walk is mounted.
+ * sideways) before the walk is mounted. Phase 05: gz-walk-curved and gz-walk-curved-landscape are the Green Zone walk
+ * itself (`?skip=game&world=curved`, the same recipe), as screens.gd's twins now are.
  *
  * SV_SHOTS_PORT: the dev server's port (5270 by default; the dump uses 5230, the bake 5240, the filter cards 5250, the
  * traces 5260).
@@ -57,7 +58,6 @@ const STAGE_SHOTS = {
   'stage-city-current': ['city', 'current', 'flat'],
   'stage-stmarks-current': ['stMarks', 'current', 'flat'],
   'stage-lido-current': ['lido', 'current', 'flat'],
-  'gz-walk-curved': ['greenzone', 'new', 'curved'],
 };
 /** The stage walks' recipe (screens.gd STAGE_SETTLE, STAGE_HOLD, STAGE_HOLD_STEPS, STAGE_AFTER). */
 const STAGE_SETTLE = 18;
@@ -70,6 +70,9 @@ for (const [name, spec] of Object.entries(STAGE_SHOTS)) {
   SCENARIOS[name] = { stage: spec };
   SCENARIOS[`${name}-landscape`] = { stage: spec, landscape: true };
 }
+/** The Green Zone walk itself (phase 05: screens.gd's gz-walk-curved): ?skip=game&world=curved, the same recipe. */
+SCENARIOS['gz-walk-curved'] = { walk: 'curved' };
+SCENARIOS['gz-walk-curved-landscape'] = { walk: 'curved', landscape: true };
 
 if (!existsSync('package.json') || !existsSync('godot/project.godot')) {
   console.error('ts_shots: run from the repository root');
@@ -120,6 +123,35 @@ async function stageShot(name, sc) {
   for (const e of errors) problems.push(`${name}: ${e}`);
 }
 
+/** The real walk's shot (phase 05): ?skip=game&world=<look> (no ?art=: the bank of a fresh game), the same recipe. */
+async function walkShot(name, sc) {
+  const errors = [];
+  const query = `?skip=game&world=${sc.walk}`;
+  const page = await openStepped(browser, { port: PORT, query, seed: 1, onError: (e) => errors.push(e) });
+  if (sc.landscape) {
+    await page.setViewportSize(LANDSCAPE_VIEWPORT);
+    await page.evaluate(() => window.__sv.game.resize());
+    await settle(page);
+  }
+  const info = await page.evaluate(() => {
+    const g = window.__sv.game;
+    return { top: window.__sv.top().constructor.name, w: g.width, h: g.height, look: g.worldLook };
+  });
+  if (info.top !== 'GameScene') errors.push(`the top scene is ${info.top}, not the walk`);
+  if (info.look !== sc.walk) errors.push(`the WORLD look is ${info.look}, not ${sc.walk}`);
+  if (!!sc.landscape !== info.w > info.h) errors.push(`the view is ${info.w}x${info.h}`);
+  await step(page, STAGE_SETTLE);
+  await page.evaluate(([x, y]) => (window.__sv.game.input.override = { x, y }), STAGE_HOLD);
+  await step(page, STAGE_HOLD_STEPS);
+  await page.evaluate(() => (window.__sv.game.input.override = null));
+  await step(page, STAGE_AFTER);
+  const { png } = await capture(page);
+  writeFileSync(`${OUT}/${name}.png`, png);
+  await page.context().close();
+  console.log(`ts_shots: ${name} (${query}${sc.landscape ? ', sideways' : ''}, view ${info.w}x${info.h}) -> ${OUT}/${name}.png`);
+  for (const e of errors) problems.push(`${name}: ${e}`);
+}
+
 const server = await startServer(PORT);
 const browser = await launchBrowser();
 const problems = [];
@@ -130,6 +162,10 @@ try {
     const sc = SCENARIOS[name];
     if (sc.stage) {
       await stageShot(name, sc);
+      continue;
+    }
+    if (sc.walk) {
+      await walkShot(name, sc);
       continue;
     }
     if (sc.char === null && castKey === null) {

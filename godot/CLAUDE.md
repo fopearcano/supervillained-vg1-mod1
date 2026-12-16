@@ -238,8 +238,37 @@ Layers as in the TS (an import points down): `main.gd` and `core/flow` -> `conte
   that). Time a stage with `--runner=walk --stage=<key> [--steps=N] [--world=curved]` (`automation/walk.gd`, headless
   or under Xvfb); `npm run godot:smoke -- stages` walks every stage in both banks, flat, curved and globe (about 85 s).
   The stage walk's TS twin is `scripts/godot/stage_walk.ts` (fixtures `walk/`, the TS side of the stage screenshots).
-- Time: the unit suite takes about 2.3 min of `test.sh`'s 300 s timeout and `godot:verify` about 5 min 15 s; a phase that
+- Time (phase 04): the unit suite took about 2.3 min and `godot:verify` about 5 min 15 s (phase 05: below); a phase that
   adds long replays watches both.
+
+## The Green Zone walk (phase 05)
+
+- A TS module exporting several classes and no main one is a `class_name` of the module with inner classes:
+  `Items.Treat`, `Items.PoopPile`, `Critters.Cat`, `Critters.Bagnaskiz`, `ThreatLogic.AttackDirector`. A TS type Godot
+  owns is renamed (`Popups.PopupEntry` for the TS `Popup`); `signal` is a keyword (a local `attack_signal`).
+- Events go through the scene's `Emitter` with Dictionary payloads holding the TS's keys (camelCase: `{"x": .., "y":
+  .., "score": ..}`); an optional String the TS leaves undefined (score's `label`) is "". `events.gd` documents them.
+- The walk's controllers (`Rules`, `Threats`, `Ambush`) take a WorldAccess (`map`, `player`, `events`, `add_entity`,
+  `remove_entity`): the scene hands them `GameScene.Access`, never itself (a cycle Godot never frees), and its closures
+  read locals, not the scene. A test's fake world must not free an entity in `remove_entity` (Rules reads a treat
+  after removing it; the real World only queues the free); a fake rules object extends `Rules` (Ambush types it).
+- `GameScene.play_alone(game, level_def)` stands for `WalkFlow.play` and `startPlaying` until phase 06 (DEBUG > GREEN
+  ZONE, `--skip=game`, the runners); the walk's end, MENU and Back go back to the DEBUG menu (`back_to_debug_menu`).
+  The attack glitch is `GameScene.WorldGlitch` (the world in a SubViewport shown through the glitch shader, as
+  `CurveFilter` does for the curve); phase 06 must give the world root one holder for every filter (the title's blur
+  and glitch too).
+- PIXI's `ObservablePoint` keeps +0 when -0 is set over 0; a Godot node keeps -0 (same pixels): fixtures compare node
+  positions by value. `SvGraphics` has no `ellipse`: `RingLayer.EllipseGraphics` adds PIXI's (used by the rings, the
+  hide marker and the magnet rings).
+- Tests that build the global textures (`Build.build_global_textures("current")`) leave the bank `current` active and
+  the registry filled; a later test whose `_begin` calls `EnvironmentArt.reset_for_tests()` must load the bank again
+  before building a stage (`test_debug_menu.gd`'s stages test), or its palette has no baked drawings.
+- Traces: `npm run godot:trace -- --greenzone --inputs=<json> [--steps=N] [--skip-ts]` (`scripts/godot/trace.sh`: the
+  TS side, the Godot side `--runner=trace --greenzone --skip=game` (`automation/trace.gd`), `trace_diff.mjs`; with
+  `--inputs` and no `--steps`, to the file's last event plus 50). `scripts/godot/route_inputs.mjs` writes an input file
+  from a pilot played in the TS (`inputs/greenzone-ambush.json`); a file must end before the TS flow's level end (1.1 s
+  after the exit), which the port has no screen for until phase 06.
+- Time: the unit suite takes about 4 min 45 s (`test.sh`'s timeout is 900 s since this phase).
 
 ## Tests
 

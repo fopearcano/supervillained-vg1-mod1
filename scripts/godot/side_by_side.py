@@ -17,7 +17,7 @@ larger than factor x the Godot size (black bars around a canvas) is cropped to t
 its canvas.
 
 `--own`: the TS capture is the port's own (docs/screens-godot/ts/<name>.png) even where the locks have a baseline (the
-stage walk's gz-walk-curved, whose baseline is the Green Zone with its HUD and rules), into compare/<name>-own.png.
+phase 04 stage walk's gz-walk-curved; since phase 05 both are the real walk), into compare/<name>-own.png.
 A sideways name the screenshot script does not shoot (docs/screens/landscape/p-<base>.png missing) takes the port's own
 TS capture too.
 

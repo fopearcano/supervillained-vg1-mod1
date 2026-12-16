@@ -559,3 +559,63 @@ anything a port session would like to change waits here for the switch-over (pha
 - The Godot unit suite takes about 2.3 min of `scripts/godot/test.sh`'s 300 s timeout and `godot:verify` about 5 min 15 s
   (the stages smoke 85 s): raise the timeout or split the suite as phases add replays; the gate could walk fewer steps
   curved and globe. `scripts/godot/test.sh`, `verify.sh`; phase 04.
+- `fleeDirection` computes the 16 directions' cos and sin again on every call (32 trig calls): a table would be cheaper
+  and free of the platforms' ulp differences; `AttackDirector` keeps `threshold` and `scriptedProgress` public (the
+  scene reads `threshold`) and `cooldown` private; equal wave milestones fire in list order only because the sort is
+  stable (say so in the level data's docs if levels with ties are ever written). `src/systems/greenZone/threatLogic.ts`,
+  `godot/src/systems/green_zone/threat_logic.gd`; phase 05.
+- Speed: laying the Green Zone's park takes about 240 ms in GDScript (a few ms in V8): `edgeDistance` scans a 17 x 17
+  window for each of about 5,000 candidate tiles, the nearest-treat update runs over every candidate for each of the
+  160 treats, and `treatGroups` may lay the park twice; `Rules` lays it when the walk is built, so a phone may stall
+  about 1 s there. Bake the park as data (it follows from the map and the seed; a test checks it) or compute the edge
+  distance once per map with a distance transform; the same bits either way. `src/systems/greenZone/placement.ts`,
+  `godot/src/systems/green_zone/placement.gd`; phase 05.
+- `nearestHideSpot` never ends for a `maxDist` of Infinity (`r = Math.ceil(Infinity)`), and a NaN position or distance
+  returns null only because the loop never runs: finite inputs and `r` capped by the map's size would make both
+  explicit. Every caller passes `DIGESTION.HIDE_SEARCH`. `src/systems/greenZone/hideSpot.ts`,
+  `godot/src/systems/green_zone/hide_spot.gd`; phase 05.
+- `clearRun`'s `r = AMBUSH.RUN_BODY` types `r` as the literal 0.25 (`AMBUSH` is `as const`; `r: number = ...` would let
+  a caller pass another radius); speed: `offscreenEntry` takes 1 to 3 ms in GDScript when it finds a spot outside the
+  view and 20 to 30 ms when it tries every line and gives null (a pocket of hedges), three times at the band's NOW!, so
+  a phone may hitch a frame or two there: memoise `standsAt` per tile during a call, or test a run tile by tile (the
+  same results). `src/systems/greenZone/ambushEntry.ts`, `godot/src/systems/green_zone/ambush_entry.gd`; phase 05.
+- Robustness: `floori(NaN)` depends on the CPU (INT64_MIN on x86-64, 0 on ARM64, in bounds), where JS's
+  `Math.floor(NaN)` never lands in bounds: the index helpers (`GameMap.circle_blocked`, `stands_at`, `progress_at`)
+  could give their out-of-bounds answer for a NaN, as the TS does. No NaN reaches them.
+  `godot/src/systems/world/map.gd`, `godot/src/systems/green_zone/ambush_entry.gd`; phase 05.
+- `Cat.caught` is declared and never set or read; `Bagnaskiz.step` computes `Math.hypot(vx, vy)` up to four times a
+  step (one local would do); its `if (mx || my)` guard before `moveCircle` only saves a call; the Ball's comment says it
+  pulls Zampanò like a magnet, but the pull is `magnetPull` in threats.ts. `src/entities/critters.ts`,
+  `godot/src/entities/critters.gd`; phase 05.
+- `Actor.setBehavior` resets neither `wanderTarget`, `think` nor `fleeDir` (a wanderer given a new centre first walks to
+  the spot drawn for the old one, a fleer keeps its old direction up to 0.2 s); `fly` writes `z` every step and nothing
+  puts it back when the behaviour changes (a falcon stays lifted); `patrol` with no points throws (the port logs a
+  modulo by zero; no script patrols with no points today). `src/entities/actor.ts`, `godot/src/entities/actor.gd`;
+  phase 05.
+- `Threats.spawn` reads `exitDistance` at `map.index(floor(gx), floor(gy))` with only `?? -1` (a position past a row's
+  end reads the next row's tile) where `startPollutionWave` checks `inBounds`: make them alike (the port keeps the TS's
+  read). `src/systems/greenZone/threats.ts`, `godot/src/systems/green_zone/threats.gd`; phase 05.
+- `Particles.burst` does not place the sprite: a pooled one keeps its last place (a new one sits at 0, 0) until the next
+  `update`, and the footstep dust and the pee stream burst after `particles.update` in the same step, so such a
+  particle shows for one frame at its old place or at the world's origin (set the position in `burst`);
+  `Particle.spin` is never read; `Popups` pools its texts but makes and destroys a sprite for every icon.
+  `src/entities/effects/particles.ts`, `popups.ts`, `godot/src/entities/effects/`; phase 05.
+- The upright HUD computes the HUNGER bar's width itself (`Math.min(88, Math.floor(w * 0.42))`) instead of calling
+  `hungerWidth(w)` as the sideways layout does: one rule in two places. `src/ui/hud/greenZoneHud.ts`,
+  `godot/src/ui/hud/green_zone_hud.gd`; phase 05.
+- `GameScene.exit` leaves the touch controls on for whatever comes next (a screen pushed after it that sets no controls
+  keeps the walk's joystick zone): it could turn them off, as `StageWalkScene.exit` does; `hudState` computes `rel` for
+  every poop before checking `cleaned`. `src/core/flow/greenZone/greenZoneScene.ts`,
+  `godot/src/core/flow/green_zone/green_zone_scene.gd`; phase 05.
+- Port side, the effects: `RingLayer.EllipseGraphics`' `ellipse` belongs in `SvGraphics` (an EllipseShape whose x, y
+  are the centre, as PIXI's, with `ellipse_points` beside `circle_points`; a `line_to` after an ellipse would then
+  start where PIXI starts it, and the rings, the hide marker and the magnet rings use plain `SvGraphics`); `Popups.icon`
+  and `text` read a `ground_y` of NAN as left out and an icon tag of "" as undefined (a caller passing either on
+  purpose would differ from the TS; none does). `godot/src/entities/effects/ring_layer.gd`, `popups.gd`,
+  `godot/src/port/sv_graphics.gd`; phase 05.
+- Port side: `JsNumber.to_str` does not write JS's exponent form (1e21 and up, under 1e-6) and logs an error there;
+  the scores and times never reach it. `godot/src/port/js_number.gd`; phase 05.
+- Port side, the tests: the unit suite takes 4 min 43 s (`test.sh`'s timeout is now 900 s; the wander test's 576,000
+  actor steps take 29 s, the walk's scene 34 s, the systems 13 to 20 s, 10 s of it the 40-seed sweep): a slow tier, or
+  fewer seeds in the gate, would keep `godot:verify` short; the runner's closing "N failures" counts failing check
+  messages, not failing tests. `scripts/godot/test.sh`, `godot/tests/run_tests.gd`; phase 05.

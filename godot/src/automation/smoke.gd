@@ -5,9 +5,9 @@
 ## has `menus-basic` and `debug-menu`; phase 03 `textures` (every build of the texture registry: both art banks, every
 ## palette and every map's buildings), `sprites` (DEBUG > SPRITES: the sprite viewer of every character) and `sounds`
 ## (DEBUG > SOUNDS: every effect and track played, on an unlocked engine of its own: the game's stays locked); phase 04
-## `stages` (DEBUG > STAGES: every stage walked in both art banks and each WORLD look); later phases add the TS smoke's
-## groups (walk 05, menus and progress 09, trick, toll, band, kit 10, keys 11-12, the rest 15)
-## and the story's sub-levels.
+## `stages` (DEBUG > STAGES: every stage walked in both art banks and each WORLD look); phase 05 `walk` (the TS smoke's
+## walk checks: the band's ambush, Bagnaskiz's attack, the bark-back); later phases add the TS smoke's other groups
+## (menus and progress 09, trick, toll, band, kit 10, keys 11-12, the rest 15) and the story's sub-levels.
 class_name Smoke
 extends Runner
 
@@ -19,6 +19,7 @@ const GROUPS: Dictionary[String, String] = {
 	"sprites": "group_sprites",
 	"sounds": "group_sounds",
 	"stages": "group_stages",
+	"walk": "group_walk",
 }
 
 ## The `stages` group: the WORLD looks each stage is walked in, and how many steps (WalkRunner.WALK_INPUT's 600 in each:
@@ -689,3 +690,429 @@ func group_stages() -> bool:
 	press("back", 30)
 	check(debug_menu_shown(), "the list's Back comes back to the debug menu (%s)" % top_kind())
 	return true
+
+
+# --- phase 05: the walk ----------------------------------------------------------------------------------------------
+
+## The walk group's look at the walk (story-smoke.mjs's `state()` in walkChecks): the band's phase ("null" when the
+## walk has no ambush), Zampano's state, the band on the field, the piles, his own POOPS, whether Bagnaskiz is out,
+## the attack's state, whether the ambush holds his attack, the band's voices heard so far.
+class WalkState extends RefCounted:
+	var phase: String
+	var player: String
+	var band: int
+	var piles: int
+	var own: float
+	var pug: bool
+	var attack: String
+	var held: bool
+	var voices: Array[String]
+
+
+## The TS smoke's wall-clock waits (`wait(ms)`, the page's loop running in real time) as the steps they stand for: 60 a
+## second, the loop being stopped (`step`); the fraction of a step left over is carried to the next wait (in ms x 60,
+## exact), so 60 waits of 40 ms are 144 steps.
+const WAIT_STEPS_PER_SECOND: int = 60
+var _wait_units: int = 0
+
+
+func wait_ms(ms: int) -> void:
+	_wait_units += ms * WAIT_STEPS_PER_SECOND
+	var n: int = floori(_wait_units / 1000.0)
+	_wait_units -= n * 1000
+	step(n)
+
+
+## The keys the TS presses (`page.keyboard.down` / `up`) as the input they give: a KeyboardDevice of the smoke's own
+## (core/input/keyboard.gd) whose presses trigger the game's SvInput as the game's own keyboard does (KeyW "up", KeyS
+## "down"), and whose movement vector (KEYBOARD_WALK_MAG, 1 with Shift) and RUN (Shift or K) are the SvInput's
+## override while a key is held; none held, no override.
+var _keys: KeyboardDevice = null
+
+
+func key_down(code: String) -> void:
+	if _keys == null:
+		_keys = KeyboardDevice.new(game.input)
+	_keys.on_key(code, true, false)
+	_hold_keys()
+
+
+func key_up(code: String) -> void:
+	if _keys == null:
+		return
+	_keys.on_key(code, false, false)
+	_hold_keys()
+
+
+func _hold_keys() -> void:
+	if _keys.keys.is_empty():
+		game.input.override = null
+		return
+	var move: SvProjection.Vec2 = SvProjection.Vec2.new(0.0, 0.0)
+	_keys.vector(move)
+	var run: bool = _keys.keys.has("ShiftLeft") or _keys.keys.has("ShiftRight") or _keys.keys.has("KeyK")
+	game.input.override = SvInput.Override.new(move.x, move.y, run)
+
+
+## The TS's `__sv.flow.play(1)`: the walk alone, LEVEL_1 (GameScene.play_alone stands for WalkFlow.play until phase 06).
+func play_walk() -> void:
+	GameScene.play_alone(game, Levels.LEVEL_1)
+
+
+## `__sv.scene()`: the walk's scene (Sv.scene: the flow's current, until phase 06 the topmost GameScene).
+func walk_scene() -> GameScene:
+	var bridge: Node = Runner.sv()
+	var s: Variant = bridge.call("scene") if bridge != null else game.scenes.top
+	return s as GameScene if s is GameScene else null
+
+
+func walk_state(voices: Array[String]) -> WalkState:
+	var s: GameScene = walk_scene()
+	var st: WalkState = WalkState.new()
+	st.phase = s.ambush.director.phase if s.ambush != null else "null"
+	st.player = s.player.state
+	st.band = s.ambush.band.size() if s.ambush != null else 0
+	st.piles = s.rules.poops.size()
+	st.own = s.rules.stats.poops
+	st.pug = s.threats.pug != null
+	st.attack = s.threats.director.state
+	st.held = s.ambush.holds_attack if s.ambush != null else false
+	st.voices = voices.duplicate()
+	return st
+
+
+## `+x.toFixed(n)` shown as JS shows a number.
+static func _fixed(x: float, digits: int) -> float:
+	return JsNumber.parse_decimal(JsMath.to_fixed(x, digits))
+
+
+## Numbers joined as JS's `array.join(sep)` writes them.
+static func _join_numbers(values: Array[float], sep: String) -> String:
+	var parts: PackedStringArray = PackedStringArray()
+	for v: float in values:
+		parts.append(JsNumber.to_str(v))
+	return sep.join(parts)
+
+
+## How far each of the band stands from Zampano, `+Math.hypot(...).toFixed(1)` each.
+static func _band_distances(s: GameScene) -> Array[float]:
+	var out: Array[float] = []
+	for m: Ambush.Member in s.ambush.band:
+		out.push_back(_fixed(JsMath.hypot(m.actor.gx - s.player.gx, m.actor.gy - s.player.gy), 1))
+	return out
+
+
+static func _all_below(values: Array[float], limit: float) -> bool:
+	for v: float in values:
+		if not v < limit:
+			return false
+	return true
+
+
+## The TS smoke's walk checks (scripts/story-smoke.mjs, walkChecks), check for check, same thresholds and messages: the
+## band lies in wait off-screen and is silent before a quarter of the way; their voices from a quarter; Bagnaskiz's
+## usual attack held while they wait, even with the zone dirty; NOW! at the middle, big, and all three running in from
+## outside the view; the fright, then they run off, their piles spread around him and none counted as his; NOW! shouted
+## and their barks heard; the grace, then Bagnaskiz alone at 70 %; caught walking away, running up the road and on the
+## west trail; the bark-back (frees him, makes them flinch, shortens the fright, fewer piles); bumped from behind by
+## Bagnaskiz, his bark turned to him hits; no ambush when he is put past the middle; and no error logged (the TS's "no
+## page errors": the runner counts them). The TS's `flow.play(1)` is GameScene.play_alone (`play_walk`), its
+## `localStorage.clear()` the run's own storage emptied, its key presses the input they give (`key_down` / `key_up`),
+## its wall-clock waits the steps they stand for (`wait_ms`), its listeners on the scene's Emitter, `__sv.step(n)` one
+## `sv_step(n)`, `__sv.faceToward` Sv.face_toward. Godot-only, after the checks: the walk goes back to the DEBUG menu
+## (GameScene.back_to_debug_menu, as its MENU does), so a group after this one finds the menu as at boot.
+func group_walk() -> bool:
+	var errors_before: int = _counter.errors.size()
+	Runner._clear_dir(Storage.dir)
+	play_walk()
+	wait_ms(1200)
+	if not check(walk_scene() != null, "the walk is on (%s)" % top_kind()):
+		return false
+	var voices: Array[String] = []
+	var heard: Dictionary = {"now": [] as Array[String], "barks": 0}
+	var ev: Emitter = walk_scene().events
+	ev.on("ambushVoice", func(e: Dictionary) -> void: voices.push_back(str(e["text"])))
+	ev.on("ambushNow", func(e: Dictionary) -> void: (heard["now"] as Array[String]).push_back(str(e["text"])))
+	ev.on("ambushBark", func() -> void: heard["barks"] = int(heard["barks"]) + 1)
+	var st: WalkState = walk_state(voices)
+	check(st.phase == "waiting" and st.band == 0, "no band in sight before the middle: they lie in wait off-screen (%s, %d on the field)" % [st.phase, st.band])
+	# Just short of a quarter of the way: still silent.
+	walk_scene().teleport(71.5, 71.5)  # on the road, about 22 %
+	wait_ms(2500)
+	st = walk_state(voices)
+	check(st.phase == "waiting" and st.voices.size() == 0, "silent before a quarter of the way (%s, %d voices)" % [st.phase, st.voices.size()])
+	# A third of the way up the road: their voices.
+	walk_scene().teleport(58.9, 57.5)
+	var k: int = 0
+	while k < 40 and walk_state(voices).voices.is_empty():
+		wait_ms(150)
+		k += 1
+	st = walk_state(voices)
+	check(st.phase == "voices" and st.voices.size() > 0, "their voices from a quarter of the way (%s)" % (" / ".join(st.voices) if not st.voices.is_empty() else "none"))
+	# Dirty the zone well below the attack threshold: without the hold, Bagnaskiz would come now.
+	var s: GameScene = walk_scene()
+	for a: int in range(-3, 4):
+		for b: int in range(-3, 4):
+			s.map.stamp_dirt(s.player.gx + a * 4, s.player.gy + b * 4, 3, 1)
+	sv_step(90)
+	var dirty: float = _fixed(s.map.health(), 3)
+	st = walk_state(voices)
+	check(dirty < 0.95 and not st.pug and st.attack == "calm" and st.held, "Bagnaskiz's usual attack waits while his band lies in wait, even with the zone dirty (health %s)" % JsNumber.to_str(dirty))
+	# Up the road to the middle.
+	walk_scene().teleport(51.1, 48.6)
+	wait_ms(300)
+	key_down("KeyW")
+	k = 0
+	while k < 60 and walk_state(voices).phase == "voices":
+		wait_ms(40)
+		k += 1
+	key_up("KeyW")
+	st = walk_state(voices)
+	# NOW! and, in the same moment, the band running in from outside the view.
+	s = walk_scene()
+	var rush_shout: bool = s.shout.active
+	var rush_scale: float = s.shout.word_scale
+	var rush_band: int = s.ambush.band.size()
+	var rush_outside: int = 0
+	var rush_running: int = 0
+	for m: Ambush.Member in s.ambush.band:
+		if m.entry.offscreen:
+			rush_outside += 1
+		if m.actor.behavior["kind"] == "goto":
+			rush_running += 1
+	check(st.phase == "jump", "NOW! at the middle of the walk, and they rush in at once (%s)" % st.phase)
+	check(rush_shout and rush_scale >= 4, "the NOW! is big: a sound word over the screen (scale %s)" % JsNumber.to_str(rush_scale))
+	check(rush_band == 3 and rush_outside == 3 and rush_running == 3, "all three come from outside the view, running (%d of %d off-screen)" % [rush_outside, rush_band])
+	k = 0
+	while k < 60 and walk_state(voices).phase != "scare":
+		wait_ms(50)
+		k += 1
+	st = walk_state(voices)
+	check(st.phase == "scare" and st.player == "scared", "they jump in and he is frozen with fright (%s, %s)" % [st.phase, st.player])
+	k = 0
+	while k < 160 and walk_state(voices).phase != "done":
+		wait_ms(50)
+		k += 1
+	st = walk_state(voices)
+	check(st.phase == "done" and st.band == 0 and st.player == "free", "then they run off and he can move again (%s, %d left, %s)" % [st.phase, st.band, st.player])
+	check(st.piles >= 6 and st.own == 0, "they pooped all around him; none counted as his (%d piles, his POOPS %s)" % [st.piles, JsNumber.to_str(st.own)])
+	s = walk_scene()
+	var d_min: float = INF
+	var d_max: float = -INF
+	for p: Items.PoopPile in s.rules.poops:
+		var d: float = JsMath.hypot(p.gx - s.player.gx, p.gy - s.player.gy)
+		d_min = JsMath.min(d_min, d)
+		d_max = JsMath.max(d_max, d)
+	var spread_min: float = _fixed(d_min, 1)
+	var spread_max: float = _fixed(d_max, 1)
+	var heard_now: Array[String] = heard["now"]
+	var heard_barks: int = heard["barks"]
+	check(spread_max > 2.5, "the piles are spread, not in one pee's reach (%s to %s tiles)" % [JsNumber.to_str(spread_min), JsNumber.to_str(spread_max)])
+	check(",".join(heard_now) == "NOW!" and heard_barks >= 4, "Bagnaskiz shouted NOW! and they barked around him (%s / %d barks)" % [",".join(heard_now), heard_barks])
+	check(st.held and not st.pug, "a grace period before Bagnaskiz comes back on his own")
+	# Bagnaskiz comes back alone later (the scripted attack, 70 %), once the grace is over.
+	s.teleport(27.5, 29.5)  # on the road at 72 %
+	sv_step(60 * 9)
+	wait_ms(300)
+	st = walk_state(voices)
+	check(st.attack == "attack" and st.pug and not st.held, "Bagnaskiz comes back alone after the grace, at 70 %% (%s, pug: %s)" % [st.attack, st.pug])
+
+	# He walks away at the shout: they still run him down (they chase where he is now).
+	play_walk()
+	wait_ms(900)
+	walk_scene().teleport(51.1, 48.6)
+	wait_ms(300)
+	key_down("KeyW")
+	k = 0
+	while k < 60 and walk_state(voices).phase == "voices":
+		wait_ms(40)
+		k += 1
+	key_up("KeyW")
+	key_down("KeyS")
+	k = 0
+	while k < 60 and walk_state(voices).phase != "scare":
+		wait_ms(40)
+		k += 1
+	key_up("KeyS")
+	var near: Array[float] = _band_distances(walk_scene())
+	check(walk_state(voices).phase == "scare" and _all_below(near, 3.6), "walking away at NOW!, he is still caught (band at %s tiles)" % _join_numbers(near, ", "))
+
+	# Running up the road through NOW!: the one coming from behind still catches him before the fright.
+	play_walk()
+	wait_ms(900)
+	walk_scene().teleport(53.5, 51.5)
+	wait_ms(300)
+	key_down("ShiftLeft")
+	key_down("KeyW")
+	k = 0
+	while k < 80 and walk_state(voices).phase != "scare":
+		wait_ms(40)
+		k += 1
+	s = walk_scene()
+	var ran_phase: String = s.ambush.director.phase
+	var ran_far: Array[float] = _band_distances(s)
+	key_up("KeyW")
+	key_up("ShiftLeft")
+	check(ran_phase == "scare" and ran_far.size() == 3 and _all_below(ran_far, 3.6), "running up the road at NOW!, all three still reach him (band at %s tiles)" % _join_numbers(ran_far, ", "))
+
+	# On the west trail: they still come in from outside the view, clear of hedges, and reach him.
+	play_walk()
+	wait_ms(900)
+	walk_scene().teleport(38.5, 58.5)
+	wait_ms(300)
+	key_down("KeyW")
+	k = 0
+	while k < 60 and walk_state(voices).phase == "voices":
+		wait_ms(40)
+		k += 1
+	key_up("KeyW")
+	k = 0
+	while k < 60 and walk_state(voices).phase != "scare":
+		wait_ms(50)
+		k += 1
+	s = walk_scene()
+	var west_phase: String = s.ambush.director.phase
+	var west_stuck: int = 0
+	for m: Ambush.Member in s.ambush.band:
+		if s.map.circle_blocked(m.actor.gx, m.actor.gy, 0.25):
+			west_stuck += 1
+	var west_far: Array[float] = _band_distances(s)
+	check(west_phase == "scare" and west_stuck == 0 and _all_below(west_far, 3.6), "on the west trail too they run in and reach him (%s, band at %s, stuck %d)" % [west_phase, _join_numbers(west_far, ", "), west_stuck])
+
+	# He barks back (the owner): frightened, a bark goes out at once and frees him; the one it reaches
+	# flinches; barking on, the fright runs shorter and fewer piles are dropped. Played by steps.
+	play_walk()
+	wait_ms(900)
+	if not _bark_back_checks():
+		return false
+
+	# Bagnaskiz bumps him from behind: the bark still goes out in the flinch, turned to him, and hits.
+	play_walk()
+	wait_ms(900)
+	_bumped_checks()
+
+	# Jumping past the middle (a teleport): no ambush, nothing held.
+	play_walk()
+	wait_ms(900)
+	walk_scene().teleport(20.5, 22.5)
+	wait_ms(300)
+	st = walk_state(voices)
+	check(st.phase == "done" and st.band == 0 and not st.held, "no ambush when he gets past it some other way (%s, held: %s)" % [st.phase, st.held])
+	var logged: PackedStringArray = PackedStringArray(_counter.errors.slice(errors_before))
+	check(logged.is_empty(), "no error logged (%s)" % (" | ".join(logged) if not logged.is_empty() else "none"))
+	Runner._clear_dir(Storage.dir)
+	# Godot-only: back to the DEBUG menu (the walk's MENU), for the groups after this one.
+	GameScene.back_to_debug_menu(game, walk_scene())
+	k = 0
+	while k < 120 and top_kind() != "DebugMenuScene":
+		step(1)
+		k += 1
+	check(debug_menu_shown(), "Godot-only: the walk's MENU goes back to the DEBUG menu (%s)" % top_kind())
+	return true
+
+
+## The bark-back part of group_walk (the TS's `back` evaluate, played by steps).
+func _bark_back_checks() -> bool:
+	var s: GameScene = walk_scene()
+	if not check(s != null and s.ambush != null, "the walk and its band are on (%s)" % top_kind()):
+		return false
+	var input: SvInput = game.input
+	var tally: Dictionary = {"scare": -1.0, "leave": -1.0, "flinch": 0, "barks": 0}
+	var rules: Rules = s.rules
+	s.events.on("ambushScare", func() -> void: tally["scare"] = rules.stats.time)
+	s.events.on("ambushLeave", func() -> void: tally["leave"] = rules.stats.time)
+	s.events.on("bandFlinch", func() -> void: tally["flinch"] = int(tally["flinch"]) + 1)
+	s.events.on("bark", func() -> void: tally["barks"] = int(tally["barks"]) + 1)
+	s.teleport(51.1, 48.6)
+	input.override = SvInput.Override.new(0.0, -0.7)
+	var k: int = 0
+	while k < 600 and s.ambush.director.phase != "jump":
+		sv_step(1)
+		k += 1
+	input.override = null
+	k = 0
+	while k < 300 and s.ambush.director.phase != "scare":
+		sv_step(1)
+		k += 1
+	var frozen: String = s.player.state
+	sv_step(6)
+	input.trigger("bark")
+	sv_step(1)
+	var after: String = s.player.state
+	var first_flinch: int = tally["flinch"]
+	# Two more, each as the cooldown runs down (27 steps).
+	for _n: int in 2:
+		sv_step(28)
+		input.trigger("bark")
+		sv_step(1)
+	k = 0
+	while k < 600 and s.ambush.director.phase == "scare":
+		sv_step(1)
+		k += 1
+	var flinch: int = tally["flinch"]
+	var barks: int = tally["barks"]
+	var fright: float = _fixed(float(tally["leave"]) - float(tally["scare"]), 2)
+	var piles: int = s.rules.poops.size()
+	var cut: float = _fixed(s.ambush.director.cut_by, 2)
+	check(frozen == "scared" and after == "bark", "frightened, his bark goes out at once and frees him (%s -> %s)" % [frozen, after])
+	check(first_flinch >= 1, "his bark-back reaches the band: %d flinch at the first bark, %d in all" % [first_flinch, flinch])
+	check(barks == 3 and cut > 0 and fright > 0 and fright < 2.4 - 0.6, "barking back the fright runs shorter (%s s instead of 2.4, %s s cut by %d barks)" % [JsNumber.to_str(fright), JsNumber.to_str(cut), barks])
+	check(piles < 6, "they drop fewer piles (%d instead of 6)" % piles)
+	return true
+
+
+## Where the bumped part puts Zampano beside Bagnaskiz (grid offsets from the pug), in the TS's order.
+const BUMP_OFFSETS: Array[Array] = [[0.4, 0.2], [-0.4, -0.2], [0.2, -0.4], [-0.2, 0.4]]
+
+
+## The bumped part of group_walk (the TS's `bumped` evaluate, played by steps).
+func _bumped_checks() -> void:
+	var s: GameScene = walk_scene()
+	var input: SvInput = game.input
+	var tally: Dictionary = {"bump": 0, "barks": 0, "hits": 0}
+	s.events.on("bump", func() -> void: tally["bump"] = int(tally["bump"]) + 1)
+	s.events.on("bark", func() -> void: tally["barks"] = int(tally["barks"]) + 1)
+	s.events.on("barkHit", func() -> void: tally["hits"] = int(tally["hits"]) + 1)
+	if s.ambush != null:
+		s.ambush.skip()
+	s.teleport(27.5, 29.5)  # on the road at 72 %: the scripted attack
+	var k: int = 0
+	while k < 240 and not (s.threats.pug != null and s.threats.pug.active):
+		sv_step(1)
+		k += 1
+	var pug: Critters.Bagnaskiz = s.threats.pug
+	var error: String = ""
+	var flinch: String = "undefined"
+	var after: String = "undefined"
+	var faced_before: String = "undefined"
+	var faced_after: String = "undefined"
+	if pug == null:
+		error = "no pug came"
+	else:
+		var tries: int = 0
+		while tries < 8 and int(tally["bump"]) == 0:
+			# Right beside the pug, his back to it.
+			for o: Array in BUMP_OFFSETS:
+				var dx: float = o[0]
+				var dy: float = o[1]
+				if s.map.is_walkable(floori(pug.gx + dx), floori(pug.gy + dy)) and not s.map.circle_blocked(pug.gx + dx, pug.gy + dy, 0.22):
+					s.teleport(pug.gx + dx, pug.gy + dy)
+					Runner.sv().call("face_toward", s.player.gx + dx, s.player.gy + dy)
+					break
+			k = 0
+			while k < 90 and int(tally["bump"]) == 0:
+				sv_step(1)
+				k += 1
+			tries += 1
+		flinch = s.player.state
+		faced_before = s.player.facing
+		input.trigger("bark")
+		sv_step(1)
+		after = s.player.state
+		faced_after = s.player.facing
+		sv_step(30)
+	var bump: int = tally["bump"]
+	var barks: int = tally["barks"]
+	var hits: int = tally["hits"]
+	check(error == "" and bump >= 1 and flinch == "hurt" and after == "bark" and barks == 1, "bumped by Bagnaskiz, his bark goes out in the flinch (%s)" % (error if error != "" else "%d bump, %s -> %s, %d bark" % [bump, flinch, after, barks]))
+	check(error == "" and hits >= 1, "turned to the pug behind him (%s -> %s), the bark hits him (%s hit)" % [faced_before, faced_after, str(hits) if error == "" else "undefined"])

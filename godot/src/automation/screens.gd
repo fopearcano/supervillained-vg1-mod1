@@ -37,7 +37,7 @@ const SCENARIOS: Dictionary[String, String] = {
 	"stage-city-current": "recipe_stage",
 	"stage-stmarks-current": "recipe_stage",
 	"stage-lido-current": "recipe_stage",
-	"gz-walk-curved": "recipe_stage",
+	"gz-walk-curved": "recipe_gz_world_curved",
 	"stage-greenzone-landscape": "recipe_stage",
 	"stage-venice-landscape": "recipe_stage",
 	"stage-city-landscape": "recipe_stage",
@@ -48,13 +48,29 @@ const SCENARIOS: Dictionary[String, String] = {
 	"stage-city-current-landscape": "recipe_stage",
 	"stage-stmarks-current-landscape": "recipe_stage",
 	"stage-lido-current-landscape": "recipe_stage",
-	"gz-walk-curved-landscape": "recipe_stage",
+	"gz-walk-curved-landscape": "recipe_gz_world_curved",
+	"gz-walk": "recipe_gz_walk",
+	"gz-behind-tree": "recipe_gz_walk",
+	"gz-hud": "recipe_gz_digestion",
+	"gz-warning": "recipe_gz_digestion",
+	"gz-poop": "recipe_gz_digestion",
+	"gz-pee": "recipe_gz_digestion",
+	"gz-attack-title": "recipe_gz_attack",
+	"gz-attack": "recipe_gz_attack",
+	"gz-bark": "recipe_gz_attack",
+	"gz-cat-ball": "recipe_gz_attack",
+	"gz-ambush-voices": "recipe_gz_ambush",
+	"gz-ambush-waiting": "recipe_gz_ambush",
+	"gz-ambush-now": "recipe_gz_ambush",
+	"gz-ambush-rush": "recipe_gz_ambush",
+	"gz-ambush-scare": "recipe_gz_ambush",
+	"gz-ambush-after": "recipe_gz_ambush",
 }
 
 ## The stage walks' scenarios (phase 04, step G; automation/stage_walk_scene.gd): the shot's name (the scenario without
 ## `-landscape`) -> [stage, art bank, WORLD look]. The TS's references are its twin's (scripts/godot/stage_walk.ts,
-## scripts/godot/ts_shots.mjs) at `?art=<bank>&world=<look>`; gz-walk-curved also has the lock's baseline (the Green
-## Zone walk with its HUD and rules, docs/baselines/gz-walk-curved.png).
+## scripts/godot/ts_shots.mjs) at `?art=<bank>&world=<look>`. (gz-walk-curved was the Green Zone's stage walk curved
+## until phase 05; it is the real walk now: recipe_gz_world_curved.)
 const STAGE_SHOTS: Dictionary[String, Array] = {
 	"stage-greenzone": ["greenzone", "new", "flat"],
 	"stage-venice": ["venice", "new", "flat"],
@@ -66,7 +82,6 @@ const STAGE_SHOTS: Dictionary[String, Array] = {
 	"stage-city-current": ["city", "current", "flat"],
 	"stage-stmarks-current": ["stMarks", "current", "flat"],
 	"stage-lido-current": ["lido", "current", "flat"],
-	"gz-walk-curved": ["greenzone", "new", "curved"],
 }
 
 ## A stage walk's recipe, scripts/lockCaptures.mjs's capture `gz-world-curved` step for step: STAGE_SETTLE steps, the
@@ -217,8 +232,7 @@ func recipe_sprites() -> bool:
 ## scripts/godot/stage_walk.ts): the shot's bank loaded (as ART loads it: EnvironmentArt.preload_environment_art; the
 ## TS's `?art=`) and its WORLD look set for the run (the TS's `?world=`), the walk opened as `--runner=walk` opens it
 ## (DebugMenuScene.stage_walk, the stack replaced), then the lock's `gz-world-curved` recipe (STAGE_SETTLE steps, the
-## stick held up STAGE_HOLD_STEPS steps, STAGE_AFTER steps) and the shot. gz-walk-curved is the Green Zone curved: the
-## stage walk until phase 05 ports the Green Zone's scene (no HUD, no rules, no treats or cats).
+## stick held up STAGE_HOLD_STEPS steps, STAGE_AFTER steps) and the shot.
 func recipe_stage() -> bool:
 	var spec: Array = STAGE_SHOTS.get(_wanted, [])
 	if spec.is_empty():
@@ -239,3 +253,264 @@ func recipe_stage() -> bool:
 	if top_kind() != "StageWalkScene":
 		return fail("the stage walk did not open (%s)" % top_kind())
 	return await shot(_wanted)
+
+
+# --- phase 05: the Green Zone walk (scripts/lockCaptures.mjs's gz-* recipes that need no title or overlay) ----------
+
+## The walk as `?skip=game` opens it (main.ts's `flow.play(level.number)`, LEVEL_1; main.gd's `--skip=game`):
+## GameScene.play_alone, standing for WalkFlow.play until phase 06, the stack replaced by it. The TS opens it at the
+## boot; here the boot scene is the DEBUG menu, which draws no random number, so the walk starts on the same stream
+## (SvRandom seeded with 1 by Runner.before_boot, the harness's seed). False (and a failure) when it is not on top.
+func start_walk() -> bool:
+	GameScene.play_alone(game, Levels.LEVEL_1)
+	if top_kind() != "GameScene":
+		return fail("the walk did not open (%s)" % top_kind())
+	return true
+
+
+## The walk's scene (`__sv.scene()`: Sv.scene, until phase 06 the topmost GameScene).
+func walk_scene() -> GameScene:
+	var bridge: Node = Runner.sv()
+	var s: Variant = bridge.call("scene") if bridge != null else game.scenes.top
+	return s as GameScene if s is GameScene else null
+
+
+## The lock's `hold(h, x, y, n)`: a movement vector held (Input.override, no RUN) for `n` steps, then let go.
+func hold(x: float, y: float, n: int) -> void:
+	game.input.override = SvInput.Override.new(x, y)
+	step(n)
+	game.input.override = null
+
+
+## The harness's `stepUntil(page, pred, { max, batch, what })` (scripts/harness.mjs): `pred` asked before each batch of
+## `batch` steps (one `__sv.step(batch)`, one render); true once it holds, false (and a failure: the TS throws "<what>:
+## not reached in <max> steps") once `max` steps went by without it.
+func until(pred: Callable, what: String, max_steps: int = 3600, batch: int = 10) -> bool:
+	var done: int = 0
+	while true:
+		if pred.call():
+			return true
+		if done >= max_steps:
+			return fail("%s: not reached in %d steps" % [what, max_steps])
+		sv_step(batch)
+		done += batch
+	return false
+
+
+## scripts/lockCaptures.mjs, capture `gz-walk` (M1: walking up the path, then behind a tree, the occlusion fade), shots
+## gz-walk and gz-behind-tree, step for step.
+func recipe_gz_walk() -> bool:
+	if not start_walk():
+		return false
+	step(18)
+	hold(0, -0.7, 90)
+	hold(0.7, 0, 24)
+	step(24)
+	if not await shot("gz-walk"):
+		return false
+	var s: GameScene = walk_scene()
+	var p: Zampano = s.player
+	var trees: Array = []
+	for t: GameMap.MapProp in s.map.props:
+		if t.kind == "tree":
+			trees.append(t)
+	StableSort.sort(trees, func(a: GameMap.MapProp, b: GameMap.MapProp) -> float:
+		return JsMath.hypot(a.x - p.gx, a.y - p.gy) - JsMath.hypot(b.x - p.gx, b.y - p.gy))
+	if trees.is_empty():
+		return fail("the park has no tree")
+	var tree: GameMap.MapProp = trees[0]
+	s.teleport(tree.x - 0.62, tree.y - 0.62)
+	s.player.face("NW")
+	step(42)
+	return await shot("gz-behind-tree")
+
+
+## scripts/lockCaptures.mjs, capture `gz-digestion` (M2: the HUD, treats eaten until the digestion warning, a poop on
+## the path, pee cleaning), shots gz-hud, gz-warning, gz-poop and gz-pee, step for step.
+func recipe_gz_digestion() -> bool:
+	if not start_walk():
+		return false
+	step(18)
+	hold(0, -0.7, 54)
+	step(18)
+	if not await shot("gz-hud"):
+		return false
+	for k: int in 60:
+		var s: GameScene = walk_scene()
+		var warned: bool = false
+		if s.rules.digestion.warning:
+			warned = true
+		else:
+			var p: Zampano = s.player
+			var near: Array = s.rules.treats.duplicate()
+			StableSort.sort(near, func(a: Items.Treat, b: Items.Treat) -> float:
+				return JsMath.hypot(a.gx - p.gx, a.gy - p.gy) - JsMath.hypot(b.gx - p.gx, b.gy - p.gy))
+			if near.is_empty():
+				return fail("no treat left to eat before the digestion warning")
+			var t: Items.Treat = near[0]
+			s.teleport(t.gx + 0.05, t.gy + 0.05)
+		if warned:
+			break
+		step(27 if k < 4 else 9)
+	step(18)
+	var scene: GameScene = walk_scene()
+	var m: GameMap = scene.map
+	var pl: Zampano = scene.player
+	var best_i: int = -1
+	var best_j: int = -1
+	var best_d: float = 0.0
+	for j: int in m.height:
+		for i: int in m.width:
+			if m.ground_at(i, j) == 2:  # 2: Ground.PATH, as the recipe writes it
+				var d: float = JsMath.hypot(i + 0.5 - pl.gx, j + 0.5 - pl.gy)
+				if best_i < 0 or d < best_d:
+					best_i = i
+					best_j = j
+					best_d = d
+	scene.teleport(best_i + 0.5, best_j + 0.5)
+	step(72)
+	if not await shot("gz-warning"):
+		return false
+	step(138)
+	if not await shot("gz-poop"):
+		return false
+	step(72)
+	press("pee", 27)
+	return await shot("gz-pee")
+
+
+## scripts/lockCaptures.mjs, capture `gz-attack` (M4: the scripted attack with Bagnaskiz, barking him away, a cat and a
+## magnet ball), shots gz-attack-title, gz-attack, gz-bark and gz-cat-ball, step for step. The TS's
+## `s.threats.catTimer = 0` and `ballTimer` are Threats' `_cat_timer` and `_ball_timer`.
+func recipe_gz_attack() -> bool:
+	if not start_walk():
+		return false
+	step(18)
+	var s: GameScene = walk_scene()
+	if s.ambush != null:
+		s.ambush.skip()
+	var m: GameMap = s.map
+	var d0: float = m.exit_distance[m.index(m.start_tile.i, m.start_tile.j)]
+	var best_i: int = -1
+	var best_j: int = -1
+	var best_err: float = 0.0
+	for j: int in m.height:
+		for i: int in m.width:
+			if m.ground_at(i, j) != 2:
+				continue
+			var d: float = m.exit_distance[m.index(i, j)]
+			var err: float = absf(d - d0 * 0.28)
+			if best_i < 0 or err < best_err:
+				best_i = i
+				best_j = j
+				best_err = err
+	s.teleport(best_i + 0.5, best_j + 0.5)
+	step(54)
+	if not await shot("gz-attack-title"):
+		return false
+	step(210)
+	if not await shot("gz-attack"):
+		return false
+	for k: int in 3:
+		s = walk_scene()
+		var pug: Critters.Bagnaskiz = s.threats.pug
+		if pug != null:
+			m = s.map
+			for o: Array in BARK_OFFSETS:
+				var dx: float = o[0]
+				var dy: float = o[1]
+				if m.is_walkable(floori(pug.gx + dx), floori(pug.gy + dy)):
+					s.teleport(pug.gx + dx, pug.gy + dy)
+					break
+			Runner.sv().call("face_toward", pug.gx, pug.gy)
+		press("bark", 7 if k == 2 else 42)
+		if k == 2 and not await shot("gz-bark"):
+			return false
+	step(48)
+	s = walk_scene()
+	m = s.map
+	# The map's dirt is read afresh at each tile (a packed array is a value: clean() changes the map's own).
+	for k: int in m.dirt.size():
+		if m.dirt[k] > 0:
+			m.clean((k % m.width) + 0.5, floori(float(k) / float(m.width)) + 0.5, 0.1)
+	step(150)
+	s = walk_scene()
+	s.threats._cat_timer = 0
+	s.threats._ball_timer = 0
+	step(72)
+	return await shot("gz-cat-ball")
+
+
+## Where gz-attack puts Zampano beside Bagnaskiz to bark (grid offsets from the pug), in the recipe's order.
+const BARK_OFFSETS: Array[Array] = [[1.4, 0.0], [-1.4, 0.0], [0.0, 1.4], [0.0, -1.4], [1.0, 1.0], [-1.0, -1.0]]
+
+
+## Whether the walk's voices show a line with COMING or READY (the gz-ambush recipe's first `until`): a text of
+## `fx.voices.root`'s children shown, one of its spans matching /COMING|READY/.
+func voices_heard() -> bool:
+	var s: GameScene = walk_scene()
+	for c: Node in s.fx.voices.root.get_children():
+		var text: PixelText = c as PixelText
+		if text == null or not text.visible:
+			continue
+		for span: Variant in text.content:
+			var words: String = str((span as Dictionary).get("text", "")) if span is Dictionary else ""
+			if words.contains("COMING") or words.contains("READY"):
+				return true
+	return false
+
+
+## The walk's `debugState().ambush` (null when the walk has no ambush: "null" here).
+func ambush_phase() -> String:
+	var phase: Variant = walk_scene().debug_state()["ambush"]
+	return phase if phase is String else "null"
+
+
+## scripts/lockCaptures.mjs, capture `gz-ambush` (the band's ambush half way: voices, waiting, NOW!, the rush, the
+## fright, after), its six shots, step for step (its `until`s with their max and batch).
+func recipe_gz_ambush() -> bool:
+	if not start_walk():
+		return false
+	step(72)
+	walk_scene().teleport(58.9, 57.5)
+	if not until(voices_heard, "their voices", 240):
+		return false
+	if not await shot("gz-ambush-voices"):
+		return false
+	walk_scene().teleport(51.1, 48.6)
+	step(144)
+	if not await shot("gz-ambush-waiting"):
+		return false
+	game.input.override = SvInput.Override.new(0, -0.7)
+	if not until(func() -> bool: return ambush_phase() != "voices", "NOW!", 240, 3):
+		return false
+	game.input.override = null
+	step(12)
+	if not await shot("gz-ambush-now"):
+		return false
+	step(15)
+	if not await shot("gz-ambush-rush"):
+		return false
+	if not until(func() -> bool: return ambush_phase() == "scare", "the fright", 240, 3):
+		return false
+	step(78)
+	if not await shot("gz-ambush-scare"):
+		return false
+	if not until(func() -> bool: return ambush_phase() == "done", "the band gone", 600, 3):
+		return false
+	step(24)
+	return await shot("gz-ambush-after")
+
+
+## scripts/lockCaptures.mjs, capture `gz-world-curved` (OPTIONS > WORLD, a trial: the Green Zone walk curved), shot
+## gz-walk-curved, step for step: the TS's `?skip=game&world=curved` is the WORLD look of the run set to curved (as
+## `--world=curved` sets Game.world_look), then the walk; 18 steps, the stick held at (0, -0.7) for 90, 24 steps, the
+## shot. Sideways (`gz-walk-curved-landscape`) the same recipe in a window held sideways.
+func recipe_gz_world_curved() -> bool:
+	game.world_look = "curved"
+	if not start_walk():
+		return false
+	step(18)
+	hold(0, -0.7, 90)
+	step(24)
+	return await shot("gz-walk-curved")

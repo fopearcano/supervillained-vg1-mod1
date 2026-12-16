@@ -1,6 +1,6 @@
 /**
  * The TS twin of the Godot port's stage walk (godot/src/automation/stage_walk_scene.gd, StageWalkScene: DEBUG > STAGES,
- * `--runner=walk`, the smoke group `stages`, the screenshots `stage-*` and `gz-walk-curved`): Zampano walked on any
+ * `--runner=walk`, the smoke group `stages`, the screenshots `stage-*`; `gz-walk-curved` until phase 05): Zampano walked on any
  * stage, no rules, no foes. The TS game has no such scene (a development aid of the port's debug exports); this one is
  * written with the TS game's own modules, statement for statement as the Godot scene, so that the screenshots of
  * scripts/godot/ts_shots.mjs show the same thing as the Godot ones (npm run godot:compare). Imported in the booted
