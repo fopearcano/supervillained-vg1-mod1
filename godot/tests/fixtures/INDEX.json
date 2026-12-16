@@ -1,5 +1,17 @@
 {
  "fixtures": {
+  "apron/rect": {
+   "area": "apron",
+   "name": "rect",
+   "source": "src/systems/world/apron.ts",
+   "commit": "6740431b4c5d292b92dc3df4fd13112ddcc97e48"
+  },
+  "apron/ring": {
+   "area": "apron",
+   "name": "ring",
+   "source": "src/systems/world/apron.ts",
+   "commit": "6740431b4c5d292b92dc3df4fd13112ddcc97e48"
+  },
   "assets/registry_boot": {
    "area": "assets",
    "name": "registry_boot",
@@ -762,6 +774,12 @@
    "source": "src/core/util/emitter.ts",
    "commit": "888db287100e9852c0ab5537e3f7156195bf53e4"
   },
+  "exit_landmark/level1": {
+   "area": "exit_landmark",
+   "name": "level1",
+   "source": "src/core/assets/environmentLandmarks.ts",
+   "commit": "6740431b4c5d292b92dc3df4fd13112ddcc97e48"
+  },
   "format/balanced_chars": {
    "area": "format",
    "name": "balanced_chars",
@@ -1056,6 +1074,78 @@
    "source": "src/core/assets/animationTiming.ts",
    "commit": "957cac47bbb382e655773953bca67b8297744c34"
   },
+  "map/bfs": {
+   "area": "map",
+   "name": "bfs",
+   "source": "src/systems/world/map.ts",
+   "commit": "6740431b4c5d292b92dc3df4fd13112ddcc97e48"
+  },
+  "map/collision": {
+   "area": "map",
+   "name": "collision",
+   "source": "src/systems/world/map.ts",
+   "commit": "6740431b4c5d292b92dc3df4fd13112ddcc97e48"
+  },
+  "map/dirt": {
+   "area": "map",
+   "name": "dirt",
+   "source": "src/systems/world/map.ts",
+   "commit": "6740431b4c5d292b92dc3df4fd13112ddcc97e48"
+  },
+  "map/queries": {
+   "area": "map",
+   "name": "queries",
+   "source": "src/systems/world/map.ts",
+   "commit": "6740431b4c5d292b92dc3df4fd13112ddcc97e48"
+  },
+  "player/animator": {
+   "area": "player",
+   "name": "animator",
+   "source": "src/entities/entity.ts",
+   "commit": "6740431b4c5d292b92dc3df4fd13112ddcc97e48"
+  },
+  "player/entity": {
+   "area": "player",
+   "name": "entity",
+   "source": "src/entities/entity.ts",
+   "commit": "6740431b4c5d292b92dc3df4fd13112ddcc97e48"
+  },
+  "player/needs": {
+   "area": "player",
+   "name": "needs",
+   "source": "src/systems/player/needs.ts",
+   "commit": "6740431b4c5d292b92dc3df4fd13112ddcc97e48"
+  },
+  "player/rest": {
+   "area": "player",
+   "name": "rest",
+   "source": "src/entities/zampano.ts, src/entities/steed.ts, src/entities/entity.ts, src/systems/player/stride.ts",
+   "commit": "6740431b4c5d292b92dc3df4fd13112ddcc97e48"
+  },
+  "player/rest_discrete": {
+   "area": "player",
+   "name": "rest_discrete",
+   "source": "src/entities/zampano.ts, src/entities/steed.ts, src/entities/entity.ts, src/systems/player/stride.ts",
+   "commit": "6740431b4c5d292b92dc3df4fd13112ddcc97e48"
+  },
+  "player/ride": {
+   "area": "player",
+   "name": "ride",
+   "source": "src/entities/zampano.ts, src/entities/steed.ts, src/entities/entity.ts, src/systems/player/stride.ts",
+   "commit": "6740431b4c5d292b92dc3df4fd13112ddcc97e48"
+  },
+  "player/walk": {
+   "area": "player",
+   "name": "walk",
+   "source": "src/entities/zampano.ts, src/entities/steed.ts, src/entities/entity.ts, src/systems/player/stride.ts",
+   "commit": "6740431b4c5d292b92dc3df4fd13112ddcc97e48"
+  },
+  "player/walk_discrete": {
+   "area": "player",
+   "name": "walk_discrete",
+   "source": "src/entities/zampano.ts, src/entities/steed.ts, src/entities/entity.ts, src/systems/player/stride.ts",
+   "commit": "6740431b4c5d292b92dc3df4fd13112ddcc97e48"
+  },
   "projection/diamond": {
    "area": "projection",
    "name": "diamond",
@@ -1320,6 +1410,12 @@
    "source": "scripts/harness.mjs (harnessInit: the seeded Math.random)",
    "commit": "888db287100e9852c0ab5537e3f7156195bf53e4"
   },
+  "terrain/frames": {
+   "area": "terrain",
+   "name": "frames",
+   "source": "src/core/assets/terrainArt.ts",
+   "commit": "6740431b4c5d292b92dc3df4fd13112ddcc97e48"
+  },
   "text/layout_1": {
    "area": "text",
    "name": "layout_1",
@@ -1355,6 +1451,36 @@
    "name": "pixels",
    "source": "src/core/assets/titleAnim.ts, src/core/assets/titleArt.ts",
    "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "touch/chevrons": {
+   "area": "touch",
+   "name": "chevrons",
+   "source": "src/ui/touch/touchButtons.ts",
+   "commit": "6740431b4c5d292b92dc3df4fd13112ddcc97e48"
+  },
+  "touch/drops": {
+   "area": "touch",
+   "name": "drops",
+   "source": "src/ui/touch/touchButtons.ts",
+   "commit": "6740431b4c5d292b92dc3df4fd13112ddcc97e48"
+  },
+  "touch/layouts": {
+   "area": "touch",
+   "name": "layouts",
+   "source": "src/ui/touch/touchLayout.ts",
+   "commit": "6740431b4c5d292b92dc3df4fd13112ddcc97e48"
+  },
+  "touch/run": {
+   "area": "touch",
+   "name": "run",
+   "source": "src/ui/touch/touchControls.ts, src/ui/touch/touchButtons.ts, src/ui/touch/gestureHints.ts",
+   "commit": "6740431b4c5d292b92dc3df4fd13112ddcc97e48"
+  },
+  "touch/sprites": {
+   "area": "touch",
+   "name": "sprites",
+   "source": "src/ui/touch/touchButtons.ts",
+   "commit": "6740431b4c5d292b92dc3df4fd13112ddcc97e48"
   },
   "viewer/layout_grid": {
    "area": "viewer",

@@ -5,9 +5,10 @@
 ##
 ## Each it() as a test_* method in its order, except: 'uses a listed frame and falls back to the drawing...' draws
 ## with LEVEL_1.palette in the TS (phase 04, with LEVEL_1); here its rule is checked with the Green Zone's baked palette
-## (BakedPixels), the drawing in code being the baked one (Build.baked); 'keeps the threshold scenery: a delivered
-## picture goes on the same prop...' needs PropEntity (entities/prop.gd, phase 04): it comes then. The loader's cases
-## serve their manifests from a scratch folder as tests/unit/test_environment.gd does (the TS fakes fetch and Image).
+## (BakedPixels), the drawing in code being the baked one (Build.baked). 'keeps the threshold scenery: a delivered
+## picture goes on the same prop...' (PropEntity, entities/prop.gd) came in phase 04; the TS's `new Texture()` is a
+## one-pixel Tex, and the registry entry it replaces is put back after. The loader's cases serve their manifests from a
+## scratch folder as tests/unit/test_environment.gd does (the TS fakes fetch and Image).
 extends TestCase
 
 var W: int = EnvironmentLandmarks.EXIT_LANDMARK_FRAME.w
@@ -113,8 +114,24 @@ func test_reads_a_landmarks_supplement_leaving_out_a_frame_it_cannot_use() -> vo
 	check(got != null and got.frames.is_empty(), "not thrown, left out")
 	check(got != null and got.problems[0].contains("bad x"), str(got.problems if got != null else []))
 
-# 'keeps the threshold scenery: a delivered picture goes on the same prop, which no map collides with': phase 04
-# (PropEntity, entities/prop.gd).
+func test_keeps_the_threshold_scenery_a_delivered_picture_goes_on_the_same_prop_which_no_map_collides_with() -> void:
+	# What the stage (story/engine/stage.gd) and the Green Zone's gate (entities/effects/exit_marker.gd)
+	# build: a prop with no map prop, of the threshold's frame, whatever its picture.
+	var v: int = EnvironmentLandmarks.exit_landmark_variant("park", "NW", "back")
+	var picture: Textures.Tex = Textures.Tex.new(
+		Textures.Region.whole(ImageTexture.create_from_image(Image.create_empty(1, 1, false, Image.FORMAT_RGBA8))), 0.0, 0.0)
+	var name: String = Manifest.sprite_name("exitLandmark", v)
+	var kept: Variant = Textures.textures.map.get(name)
+	Textures.textures.set_tex(name, picture)
+	var prop: PropEntity = PropEntity.new("exitLandmark", v, 3.5, 4.5, null, false)
+	check(prop.sprite.texture == picture.texture, "the delivered picture")
+	check(prop.map_prop == null, "no map prop")
+	check_eq([prop.cull_box.x, prop.cull_box.y, prop.cull_box.w, prop.cull_box.h], [float(-AX), float(-AY), float(W), float(H)])
+	prop.free()
+	if kept == null:
+		Textures.textures.map.erase(name)
+	else:
+		Textures.textures.set_tex(name, kept)
 
 # --- the banks' landmarks supplements -----------------------------------------------------------------------------------
 

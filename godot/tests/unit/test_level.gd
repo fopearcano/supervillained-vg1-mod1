@@ -3,8 +3,8 @@ extends TestCase
 ## The ASCII level parser (godot/src/systems/world/level.gd, tiles.gd): every it() of "ASCII level parser" as a test_*
 ## method (a TS `toThrow` is an error logged with the TS message and a null result: godot/CLAUDE.md, rule 6).
 ## "shipped levels" (each level of LEVELS loads, its exit reachable from the start: GameMap's exitDistance over 50,
-## playableCount over 500, progressAt 0 at the start and 1 at the exit) comes in phase 04 with levels.gd (LEVEL_1 as a
-## LevelDef) and map.gd's own tests and collision fixtures.
+## playableCount over 500, progressAt 0 at the start and 1 at the exit): one test over Levels.LEVELS (the TS makes an
+## it() per level, `${def.id} loads and the exit is reachable from the start`).
 ## Fixtures (scripts/godot/dump/world.dump.ts, the TS parser and GameMap in the harness's Chromium):
 ## - `world/parse_cases`: parseAsciiMap over small maps, good and bad: the error's message, or the map (its ground as
 ##   bytes, props, markers in their order, start, exit);
@@ -140,6 +140,63 @@ func test_pads_short_rows_with_void() -> void:
 	var m: Level.LevelData = Level.parse_ascii_map(["S.E", "."])
 	check_eq(m.width, 3)
 	check_eq(m.ground[1 * 3 + 2], Tiles.Ground.VOID)
+
+# --- tests/level.test.ts, "shipped levels" -----------------------------------------------------------------------------
+
+func test_every_shipped_level_loads_and_the_exit_is_reachable_from_the_start() -> void:
+	check(Levels.LEVELS.size() >= 1, "LEVELS")
+	for def: Dictionary in Levels.LEVELS:
+		var id: String = str(def["id"])
+		var level: Level.LevelData = Level.load_level(def)
+		check(level != null, id + " loads")
+		if level == null:
+			continue
+		var map: GameMap = GameMap.new(level)
+		var d: int = map.exit_distance[map.index(level.start.i, level.start.j)]
+		check(d > 50, "%s: exit distance %d" % [id, d])
+		check(map.playable_count > 500, "%s: playableCount %d" % [id, map.playable_count])
+		check_bits(map.progress_at(map.start.x, map.start.y), 0.0, id + ": progress at the start")
+		check_bits(map.progress_at(map.exit.x, map.exit.y), 1.0, id + ": progress at the exit")
+
+func test_level_by_number() -> void:
+	check(Levels.level_by_number(1) == Levels.LEVEL_1, "level 1")
+	check(Levels.level_by_number(2) == null, "no level 2")
+	check(Levels.LEVELS[0] == Levels.LEVEL_1, "LEVELS lists LEVEL_1")
+
+# --- The data loaders (Levels, StoryMaps: no TS test) -------------------------------------------------------------------
+
+func test_the_story_maps_loader_holds_the_datas_stages_in_the_ts_order() -> void:
+	var cases: Array = Fixtures.load("world/parsed_maps")
+	var keys: Array[String] = []
+	for c: Dictionary in cases:
+		if c["key"] != "greenzone":
+			keys.append(c["key"])
+	var loaded: Array[String] = []
+	for key: String in StoryMaps.STORY_MAPS:
+		loaded.append(key)
+	check_eq(loaded, keys, "STORY_MAPS's keys in the TS's order (Object.entries, the fixture's)")
+	check_eq(Array(StoryMaps.MAP_KEYS), Array(keys), "MAP_KEYS")
+	for key: String in StoryMaps.STORY_MAPS:
+		var m: StoryMaps.StoryMap = StoryMaps.STORY_MAPS[key]
+		var data: Dictionary = JsData.load("res://data/maps/%s.json" % key)
+		check_eq(m.rows, PackedStringArray(data["rows"]), key + ": rows")
+		check_eq(m.base, str(data["base"]), key + ": base")
+		check_eq(m.theme, str(data["theme"]), key + ": theme")
+		check_eq(m.apron, str(data.get("apron", "")), key + ": apron")
+		var want: Array = data.get("buildings", [])
+		check_eq(m.buildings.size(), want.size(), key + ": buildings")
+		for k: int in mini(m.buildings.size(), want.size()):
+			var b: Buildings.BuildingPlacement = m.buildings[k]
+			check(b.kind == str(want[k]["kind"]) and b.i == float(want[k]["i"]) and b.j == float(want[k]["j"]),
+				"%s: building %d" % [key, k])
+		check(StoryMaps.THEMES.has(m.theme), key + ": its theme's palette")
+		check(StoryMaps.APRON_BY_THEME.has(m.theme), key + ": its theme's apron")
+	var gz: StoryMaps.StoryMap = StoryMaps.green_zone_map()
+	check_eq(gz.rows, PackedStringArray(Levels.LEVEL_1["source"]["rows"]), "the Green Zone's map: LEVEL_1's rows")
+	check_eq([gz.theme, gz.base, gz.apron, gz.buildings.size()], ["greenzone", ".", "", 0], "the Green Zone's map")
+	check_eq(Levels.GREEN_ZONE_ROAD.size(), (JsData.load(Levels.DATA)["GREEN_ZONE_ROAD"] as Array).size(), "GREEN_ZONE_ROAD")
+	check_bits(Levels.GREEN_ZONE_ROAD[0].x, 90.0, "the road's start")
+	check_bits(Levels.GREEN_ZONE_ROAD[Levels.GREEN_ZONE_ROAD.size() - 1].y, 4.0, "the road's end")
 
 # --- The loader and the rest of level.ts (no TS test) ----------------------------------------------------------------
 

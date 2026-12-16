@@ -6,10 +6,11 @@ extends TestCase
 ## whole, with the rects they get from layout code of later phases (landscapeKeepOut and bannerTitleBoxes of
 ## ui/hud/greenZoneHudLayout, phase 05) read from the fixture `kept_place/views` until that code exists.
 ##
+## Phase 04 (ui/touch/touch_layout.gd): "the corners hold the Green Zone's buttons and the resting joystick, either hand
+## (RUN in the taller ones)" ported whole on the real greenZoneTouchLayout and ghostJoystickAt, the corners
+## (landscapeKeepOut, phase 05) read from the views fixture's `keep_out` and `keep_out_run` until then.
+##
 ## Coming with their phases (they test the layout code, not keptPlace):
-## - phase 04 (ui/touch/touch_layout.gd) with 05: "the corners hold the Green Zone's buttons and the resting joystick,
-##   either hand (RUN in the taller ones)" (greenZoneTouchLayout, ghostJoystickAt; landscapeKeepOut: the fixture's
-##   `keep_out` and `keep_out_run` can stand for it in phase 04).
 ## - phase 05 (ui/hud/green_zone_hud_layout.gd, ui/hud/radar.gd): "cover each line where it shows, centred at its row,
 ##   as far as its jitter moves it" (bannerTitleBoxes); "the two bottom corners, the thumbs', at every size"; "the radar
 ##   under the band, on the joystick's side for either hand"; "MENU's icon and label at the right of the band, either
@@ -191,6 +192,38 @@ func test_while_they_show_two_surges_clamped_to_the_top_go_under_under_attack_of
 			# Under the banner, not beside it: the view has no room for a surge beside UNDER ATTACK.
 			check(b.y >= title[1].y + title[1].h + KeptPlace.KEPT_GAP, where)
 		check(apart(box(first, W0, H0), box(second, W0, H0)), where)
+
+# --- describe('what the kept popups keep out of held sideways (landscapeKeepOut)') ------------------------------------
+# (Its other it()s test landscapeKeepOut and the HUD's layout: phase 05.)
+
+func test_the_corners_hold_the_green_zones_buttons_and_the_resting_joystick_either_hand_run_in_the_taller_ones() -> void:
+	var circle: Callable = func(x: float, y: float, r: float) -> Depth.Rect: return Depth.Rect.new(x - r, y - r, r * 2.0, r * 2.0)
+	var views: Array[Dictionary] = _views()
+	check_eq(views.size(), 5, "the five views held sideways")
+	for v: Dictionary in views:
+		var w: float = v["w"]
+		var h: float = v["h"]
+		var where: String = "%sx%s" % [w, h]
+		var b: TouchControls.ButtonLayout = TouchLayout.green_zone_touch_layout(w, h).buttons
+		var ghost: SvProjection.Vec2 = TouchLayout.ghost_joystick_at(w, h, false)
+		# PEE with its droplets above-left (to 114 px in), BARK with its ring, RUN; the joystick's ring.
+		var right: Array[Depth.Rect] = [circle.call(b.pee_x, b.pee_y, b.pee_r), Depth.Rect.new(w - 114.0, b.pee_y - 26.0, 30, 26),
+			circle.call(b.bark_x, b.bark_y, b.bark_r + 2.0)]
+		var run: Depth.Rect = circle.call(b.run_x, b.run_y, b.run_r + 2.0)
+		var joy: Depth.Rect = circle.call(ghost.x, ghost.y, Config.INPUT.JOYSTICK_RADIUS)
+		# keepOut(w, h): landscapeKeepOut (phase 05) as the fixture holds it.
+		var out: Array[Depth.Rect] = v["keep_out"]
+		var l: Depth.Rect = out[0]
+		var r: Depth.Rect = out[1]
+		for c: Depth.Rect in right:
+			check(inside(c, r), where)
+		check(inside(joy, l), where)
+		check(not inside(run, r), where)
+		var taller: Array[Depth.Rect] = v["keep_out_run"]
+		check(inside(run, taller[1]), where)
+		# The left hand mirrors all of it: the corners are the same width and height.
+		check_bits(l.w, r.w)
+		check_bits(l.h, r.h)
 
 # --- The fixtures ---------------------------------------------------------------------------------------------------
 
