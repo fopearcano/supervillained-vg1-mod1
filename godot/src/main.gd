@@ -8,10 +8,13 @@
 ##
 ## Until the title exists (phase 06) the first scene is the DEBUG menu (automation/debug_menu.gd, README D13): every
 ## build opens on it, the debug APK, the release APK and the web export alike. The Flow and the debug URLs that need
-## the story or the walk (`?skip=game` and `?level=`, `?story=`, `?auto=` with `skill`, `ending`, `choice`, `?as=`) come
-## in phases 06 and 09. Phase 03: `?debug=sprites&char=<key>` (`--debug=sprites --char=<key>`): the sprite viewer for
-## that character (Zampano when `char` is absent) is the first scene instead (DebugMenuScene.sprite_viewer: its art made
-## sure of, then the viewer); a key the manifest lacks is an error and the DEBUG menu opens (the TS's boot fails on it).
+## the story (`?story=`, `?auto=` with `skill`, `ending`, `choice`, `?as=`) come in phases 06 and 09. Phase 05:
+## `?skip=game` (`--skip=game`, with `?level=N`: the level of that number, LEVEL_1 when there is none) plays the Green
+## Zone walk alone as the first scene, as main.ts's `flow.play(level.number)` does (GameScene.play_alone, standing for
+## WalkFlow.play until the flow: core/flow/green_zone/green_zone_scene.gd); its end and its MENU go to the DEBUG menu.
+## Phase 03: `?debug=sprites&char=<key>` (`--debug=sprites --char=<key>`): the sprite viewer for that character (Zampano
+## when `char` is absent) is the first scene instead (DebugMenuScene.sprite_viewer: its art made sure of, then the
+## viewer); a key the manifest lacks is an error and the DEBUG menu opens (the TS's boot fails on it).
 extends Node2D
 
 
@@ -30,12 +33,35 @@ func _ready() -> void:
 	if args.debug == "sprites":
 		var asked: Variant = args.param("char")
 		first = DebugMenuScene.sprite_viewer(game, asked if asked is String else "zampano")
-	game.start(first if first != null else DebugMenuScene.new(game))
+	if first != null:
+		game.start(first)
+	elif args.debug != "sprites" and args.skip == "game":
+		# main.ts: `game.loop.start()`, then `flow.play(level.number)` (the walk alone, outside the story).
+		game.loop.start()
+		GameScene.play_alone(game, _level_of(args))
+	else:
+		game.start(DebugMenuScene.new(game))
 	# Debug/automation hook (the TS's `window.__sv`, used by the Playwright scripts): the autoload Sv.
 	Runner.attach_sv(game, args)
 	if args.runner != "":
 		# Not awaited: the runner stops the loop, plays its recipe and quits the tree with its exit code.
 		Runner.start(game, args)
+
+
+## The Green Zone level `?skip=game` plays (main.ts): `levelByNumber(Number(params.get('level') ?? 1)) ??
+## levelByNumber(1)`. Number(text) as JS reads a plain decimal (blanks around it dropped, "" is 0, anything else NaN,
+## which no level has): a level's number is a whole number, so a text Godot's float reader takes differently from JS's
+## (hex, exponents) names no level in either.
+static func _level_of(args: Args) -> Dictionary:
+	var asked: Variant = args.param("level")
+	var n: float = 1.0
+	if asked != null:
+		var text: String = (asked as String).strip_edges()
+		n = 0.0 if text == "" else (text.to_float() if text.is_valid_float() else NAN)
+	var level: Variant = Levels.level_by_number(n)
+	if level == null:
+		level = Levels.level_by_number(1)
+	return level
 
 
 ## Android Back button (src/core/flow/walkFlow.ts, `back`, until the flow is ported in 06): the scene on top decides

@@ -13,6 +13,8 @@ extends TestCase
 ##   stage's walk (StageWalkScene) over the list; Back (Android's or Escape) closes it back to the list, the world
 ##   destroyed and the controls off; the walk as `--runner=walk --stage=<key>` opens it (DebugMenuScene.stage_walk), an
 ##   unknown key an error; a walk opened alone closes to a new DEBUG menu.
+## - GREEN ZONE (phase 05): the first row; the walk alone (GameScene.play_alone) at the glitch's midpoint, the menu gone;
+##   its MENU (Escape) comes back to a new DEBUG menu at the next glitch's midpoint.
 
 const SCRATCH: String = "user://test-storage/debug-menu/"
 const DT: float = 1.0 / 60.0
@@ -77,10 +79,10 @@ static func _menu_on(game: Game) -> DebugMenuScene:
 func test_the_menu_has_sprites_sounds_stages_and_art() -> void:
 	var game: Game = _begin()
 	var menu: DebugMenuScene = _menu_on(game)
-	check_eq(_labels(menu.menu), PackedStringArray(["OPTIONS", "CONTROLS", "CONFIRM", "SPRITES", "SOUNDS", "STAGES",
-		"ART: CURRENT", "QUIT"]), "the rows")
-	check_eq(menu.actions.keys(), ["options", "controls", "confirm", "sprites", "sounds", "stages", "art", "quit"],
-		"the actions")
+	check_eq(_labels(menu.menu), PackedStringArray(["GREEN ZONE", "OPTIONS", "CONTROLS", "CONFIRM", "SPRITES", "SOUNDS",
+		"STAGES", "ART: CURRENT", "QUIT"]), "the rows")
+	check_eq(menu.actions.keys(), ["green_zone", "options", "controls", "confirm", "sprites", "sounds", "stages", "art",
+		"quit"], "the actions")
 	_end(game)
 
 
@@ -367,4 +369,50 @@ func test_stages_lists_every_stage_and_opens_its_walk() -> void:
 	_free_walk(alone)
 	expect_errors(1, func() -> void:
 		check(DebugMenuScene.stage_walk(game, "nowhere") == null, "no walk for an unknown stage"))
+	_end(game)
+
+
+## A Green Zone walk off the stack: World.destroy, the scene manager and the attack glitch queue its nodes (queue_free),
+## which the test runner never flushes: freed here.
+static func _free_green_zone(walk: GameScene) -> void:
+	if is_instance_valid(walk.world.root):
+		walk.world.root.free()
+	if is_instance_valid(walk.root):
+		walk.root.free()
+	if is_instance_valid(walk._world_glitch.display):
+		walk._world_glitch.display.free()
+
+
+func test_green_zone_plays_the_walk_and_its_menu_comes_back() -> void:
+	var game: Game = _begin()
+	# The bank in use loaded, as the boot loads it (its palettes are the ones baked).
+	EnvironmentArt.preload_environment_art(EnvironmentArt.wanted_art_bank())
+	if not Textures.textures.has("zampano_idle_S_0"):
+		Build.build_global_textures(EnvironmentArt.environment_art_bank())
+	var menu: DebugMenuScene = _menu_on(game)
+	menu.actions["green_zone"].call()
+	check(game.transition.busy, "the glitch runs")
+	check(game.scenes.top == menu, "the menu stays until the glitch's midpoint")
+	# A second pick meanwhile does nothing more.
+	menu.actions["green_zone"].call()
+	game.loop.step_now(60)
+	var walk: GameScene = game.scenes.top as GameScene
+	check(walk != null, "GREEN ZONE plays the walk (%s)" % game.scenes.top.kind)
+	if walk == null:
+		_end(game)
+		return
+	check_eq(game.scenes.all.size(), 1, "alone on the stack")
+	check(walk.active and walk.hud.root.visible and walk.controls.root.visible and game.input.joystick_enabled,
+		"playing: active, the HUD and the controls shown and on")
+	check_eq(walk.level_def["number"], Levels.LEVEL_1["number"], "LEVEL_1")
+	# MENU (Escape's `menu`): back to a new DEBUG menu under the glitch.
+	game.input.trigger("menu")
+	game.loop.step_now(1)
+	check(game.transition.busy, "MENU starts the glitch")
+	game.loop.step_now(60)
+	var again: SvScene = game.scenes.top
+	check(again is DebugMenuScene and again != menu, "a new DEBUG menu (%s)" % again.kind)
+	check_eq(game.scenes.all.size(), 1, "alone on the stack")
+	check(not walk.world.player.alive and not game.input.joystick_enabled, "the walk's world destroyed, its controls off")
+	_free_green_zone(walk)
 	_end(game)

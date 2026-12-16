@@ -56,6 +56,10 @@ var group: String = ""
 ## (`--steps=600`; "" for the runner's default).
 var stage: String = ""
 var steps: String = ""
+## The trace runner's input events (`--inputs=<json>`: scripts/godot/ts_trace.mjs's format) and the Green Zone walk
+## as the traced run (`--greenzone`: ts_trace.mjs's own flag, the walk alone as `?skip=game` opens it).
+var inputs: String = ""
+var greenzone: bool = false
 ## A phone held sideways (scripts/screenshot.mjs's SV_LANDSCAPE): shot.sh gives the window wider than tall (860x400
 ## unless --size says), and a runner's display counts as a touch screen (Runner.before_boot), so OPTIONS > LANDSCAPE
 ## lays the view out sideways; the runners read the view itself (`game.landscape`), not this flag.
@@ -99,6 +103,8 @@ static func from_search(p_search: String) -> Args:
 	a.group = a.text("group")
 	a.stage = a.text("stage")
 	a.steps = a.text("steps")
+	a.inputs = a.text("inputs")
+	a.greenzone = a.flag("greenzone")
 	a.landscape = a.flag("landscape")
 	a.list = a.flag("list")
 	var size_text: String = a.text("size")

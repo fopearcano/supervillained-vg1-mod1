@@ -33,8 +33,13 @@
 ## to the list; the list's BACK to this menu. `--runner=walk --stage=<key>` opens the same walk
 ## (DebugMenuScene.stage_walk).
 ##
-## `actions` (a Dictionary of Callables: "options", "controls", "confirm", "sprites", "sounds", "stages", "art", "quit")
-## is what scripts call, as the TS lock captures call the title's (`window.__sv.top().actions.options()`):
+## Phase 05: GREEN ZONE (the first row): the Green Zone walk alone, as `?skip=game` plays it (WalkFlow.play: GameScene
+## .play_alone, core/flow/green_zone/green_zone_scene.gd), LEVEL_1; the end of the walk (1.1 s after the exit or the last
+## life) and its MENU button, Escape or Android Back (the pause, until phase 06) come back to a new DEBUG menu under a
+## glitch. `--skip=game` opens the same walk at boot (main.gd).
+##
+## `actions` (a Dictionary of Callables: "green_zone", "options", "controls", "confirm", "sprites", "sounds", "stages",
+## "art", "quit") is what scripts call, as the TS lock captures call the title's (`window.__sv.top().actions.options()`):
 ## `Runner.sv().top().actions["options"].call()`.
 class_name DebugMenuScene
 extends Overlay
@@ -57,8 +62,8 @@ const GUARD: float = 0.25
 
 var heading: PixelText = Overlay.big("DEBUG", Retro.C.yellow, 2)
 var menu: Menu
-## What the rows do, by name (scripts call them): "options", "controls", "confirm", "sprites", "sounds", "stages",
-## "art", "quit".
+## What the rows do, by name (scripts call them): "green_zone", "options", "controls", "confirm", "sprites", "sounds",
+## "stages", "art", "quit".
 var actions: Dictionary[String, Callable] = {}
 
 
@@ -67,6 +72,7 @@ func _init(p_game: Game) -> void:
 	super(p_game, 1)
 	kind = "DebugMenuScene"
 	actions = {
+		"green_zone": play_green_zone,
 		"options": open_options,
 		"controls": open_controls,
 		"confirm": open_confirm,
@@ -77,6 +83,7 @@ func _init(p_game: Game) -> void:
 		"quit": quit,
 	}
 	var items: Array[Menu.MenuItem] = [
+		Menu.item("GREEN ZONE", actions["green_zone"], Retro.C.green),
 		Menu.item("OPTIONS", actions["options"], Retro.C.cyan),
 		Menu.item("CONTROLS", actions["controls"], Retro.C.green),
 		Menu.item("CONFIRM", actions["confirm"], Retro.C.yellow),
@@ -131,6 +138,15 @@ func close_over_title() -> void:
 	var top: SvScene = game.scenes.top
 	if top is DebugMenuScene:
 		top.root.visible = true
+
+
+## GREEN ZONE: the walk alone (GameScene.play_alone: WalkFlow.play, as `?skip=game` plays it), LEVEL_1, the stack
+## replaced by it at a glitch's midpoint (WalkFlow's `glitch`, as the edition title's PLAY starts the walk:
+## src/core/flow/greenZoneFlow.ts); its end and its MENU come back to a new DEBUG menu. Nothing while a transition runs.
+func play_green_zone() -> void:
+	if game.transition.busy:
+		return
+	_glitch(func() -> void: GameScene.play_alone(game, Levels.LEVEL_1))
 
 
 ## OPTIONS, the full game's (WalkFlow.openOptions with Flow.moreOptions). ART reads and switches the art bank in use

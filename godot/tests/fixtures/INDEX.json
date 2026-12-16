@@ -996,6 +996,42 @@
    "source": "src/systems/greenZone/rules.ts, src/systems/greenZone/threats.ts, src/systems/greenZone/ambush.ts",
    "commit": "0c66bc4026fda04ed22b841aa59f48b37bc03f23"
   },
+  "green_zone_scene/attack": {
+   "area": "green_zone_scene",
+   "name": "attack",
+   "source": "src/core/flow/greenZone/greenZoneScene.ts (src/core/flow/walkFlow.ts play, greenZoneFx.ts, greenZoneAudio.ts)",
+   "commit": "cd63c045b083c80fc2e0128110873f4f6a6c2467"
+  },
+  "green_zone_scene/construction": {
+   "area": "green_zone_scene",
+   "name": "construction",
+   "source": "src/core/flow/greenZone/greenZoneScene.ts (src/core/flow/walkFlow.ts play, greenZoneFx.ts, greenZoneAudio.ts)",
+   "commit": "0c66bc4026fda04ed22b841aa59f48b37bc03f23"
+  },
+  "green_zone_scene/end": {
+   "area": "green_zone_scene",
+   "name": "end",
+   "source": "src/core/flow/greenZone/greenZoneScene.ts (src/core/flow/walkFlow.ts play, greenZoneFx.ts, greenZoneAudio.ts)",
+   "commit": "0c66bc4026fda04ed22b841aa59f48b37bc03f23"
+  },
+  "green_zone_scene/gameover": {
+   "area": "green_zone_scene",
+   "name": "gameover",
+   "source": "src/core/flow/greenZone/greenZoneScene.ts (src/core/flow/walkFlow.ts play, greenZoneFx.ts, greenZoneAudio.ts)",
+   "commit": "0c66bc4026fda04ed22b841aa59f48b37bc03f23"
+  },
+  "green_zone_scene/tips": {
+   "area": "green_zone_scene",
+   "name": "tips",
+   "source": "src/core/flow/greenZone/greenZoneScene.ts (src/core/flow/walkFlow.ts play, greenZoneFx.ts, greenZoneAudio.ts)",
+   "commit": "cd63c045b083c80fc2e0128110873f4f6a6c2467"
+  },
+  "green_zone_scene/walk": {
+   "area": "green_zone_scene",
+   "name": "walk",
+   "source": "src/core/flow/greenZone/greenZoneScene.ts (src/core/flow/walkFlow.ts play, greenZoneFx.ts, greenZoneAudio.ts)",
+   "commit": "0c66bc4026fda04ed22b841aa59f48b37bc03f23"
+  },
   "hide_spot/edges": {
    "area": "hide_spot",
    "name": "edges",

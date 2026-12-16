@@ -10,7 +10,8 @@
 ## has booted (the TS assigns `__sv` after the first scene starts: a script waiting for `__sv` knows the boot is over).
 ##
 ## What the port has of the TS hook: `game`, `scene()`, `top()`, `step(n)`, `art()` (the environment art from phase 03),
-## `world()`. `flow` and `storyIds()` come with the flows (phase 06 and 07), `faceToward` with the walk (05).
+## `world()`, `face_toward(x, y)` (the TS's `faceToward`, phase 05). `flow` and `storyIds()` come with the flows (phase 06
+## and 07); until the flow exists, its `current` (the walk's scene) is the topmost GameScene on the stack (`current()`).
 extends Node
 
 ## The options of this run (Args.parse()), null until `attach`.
@@ -36,9 +37,32 @@ func game() -> Game:
 
 
 ## `__sv.scene()`: in the TS `game.scenes.top` when the URL has `?story=`, otherwise `flow.current ?? game.scenes.top`.
-## There is no flow before phase 06: the top scene, until the flow gives its `current`.
+## There is no flow before phase 06: `current()` stands for its `current`.
 func scene() -> SvScene:
-	return _game.scenes.top if _game != null else null
+	if _game == null:
+		return null
+	var walk: GameScene = current()
+	return walk if walk != null else _game.scenes.top
+
+
+## The flow's `current` (WalkFlow: the walk's scene, or null) until the flow exists (phase 06): the topmost GameScene on
+## the stack (the walk DEBUG > GREEN ZONE or `--skip=game` plays, under whatever is over it), or null.
+func current() -> GameScene:
+	if _game == null:
+		return null
+	var stack: Array[SvScene] = _game.scenes.all
+	for i: int in range(stack.size() - 1, -1, -1):
+		if stack[i] is GameScene:
+			return stack[i] as GameScene
+	return null
+
+
+## `__sv.faceToward(x, y)`: the walk's Zampano (flow.current's player) faces the grid point (x, y)
+## (`dirFromGridVector`, its fallback S); nothing when there is no walk.
+func face_toward(x: float, y: float) -> void:
+	var s: GameScene = current()
+	if s != null:
+		s.player.face(SvProjection.dir_from_grid_vector(x - s.player.gx, y - s.player.gy))
 
 
 ## `__sv.top()`: the scene on top of the stack (null before attach or when the stack is empty).
