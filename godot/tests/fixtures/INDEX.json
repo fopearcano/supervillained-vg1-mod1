@@ -96,6 +96,72 @@
    "source": "src/core/util/emitter.ts",
    "commit": "888db287100e9852c0ab5537e3f7156195bf53e4"
   },
+  "format/balanced_chars": {
+   "area": "format",
+   "name": "balanced_chars",
+   "source": "src/ui/text/format.ts",
+   "commit": "b29d6262ba57f6b5ec5075dd86d7c22ceb2c75b7"
+  },
+  "format/fit_line": {
+   "area": "format",
+   "name": "fit_line",
+   "source": "src/ui/text/format.ts",
+   "commit": "b29d6262ba57f6b5ec5075dd86d7c22ceb2c75b7"
+  },
+  "format/level_label": {
+   "area": "format",
+   "name": "level_label",
+   "source": "src/ui/text/format.ts",
+   "commit": "b29d6262ba57f6b5ec5075dd86d7c22ceb2c75b7"
+  },
+  "format/play_time": {
+   "area": "format",
+   "name": "play_time",
+   "source": "src/ui/text/format.ts",
+   "commit": "b29d6262ba57f6b5ec5075dd86d7c22ceb2c75b7"
+  },
+  "format/saved_at": {
+   "area": "format",
+   "name": "saved_at",
+   "source": "src/ui/text/format.ts",
+   "commit": "b29d6262ba57f6b5ec5075dd86d7c22ceb2c75b7"
+  },
+  "input/double_tap": {
+   "area": "input",
+   "name": "double_tap",
+   "source": "src/core/input/gestures.ts",
+   "commit": "b29d6262ba57f6b5ec5075dd86d7c22ceb2c75b7"
+  },
+  "input/joystick": {
+   "area": "input",
+   "name": "joystick",
+   "source": "src/core/input/pointer.ts",
+   "commit": "b29d6262ba57f6b5ec5075dd86d7c22ceb2c75b7"
+  },
+  "input/keyboard": {
+   "area": "input",
+   "name": "keyboard",
+   "source": "src/core/input/keyboard.ts",
+   "commit": "b29d6262ba57f6b5ec5075dd86d7c22ceb2c75b7"
+  },
+  "input/swipe": {
+   "area": "input",
+   "name": "swipe",
+   "source": "src/core/input/gestures.ts",
+   "commit": "b29d6262ba57f6b5ec5075dd86d7c22ceb2c75b7"
+  },
+  "jsjson/parse": {
+   "area": "jsjson",
+   "name": "parse",
+   "source": "JSON.stringify and JSON.parse (Chromium)",
+   "commit": "b29d6262ba57f6b5ec5075dd86d7c22ceb2c75b7"
+  },
+  "jsjson/stringify": {
+   "area": "jsjson",
+   "name": "stringify",
+   "source": "JSON.stringify and JSON.parse (Chromium)",
+   "commit": "b29d6262ba57f6b5ec5075dd86d7c22ceb2c75b7"
+  },
   "jsmath/acos": {
    "area": "jsmath",
    "name": "acos",
@@ -239,6 +305,12 @@
    "name": "to_str",
    "source": "String(x), x.toPrecision(17)",
    "commit": "0df98342a653d2a6d0caeb22e664edc2073036b5"
+  },
+  "jsurl/get": {
+   "area": "jsurl",
+   "name": "get",
+   "source": "URLSearchParams (Chromium)",
+   "commit": "b29d6262ba57f6b5ec5075dd86d7c22ceb2c75b7"
   },
   "kept_place/calls": {
    "area": "kept_place",
@@ -450,6 +522,18 @@
    "source": "src/core/util/rng.ts",
    "commit": "888db287100e9852c0ab5537e3f7156195bf53e4"
   },
+  "settings/load": {
+   "area": "settings",
+   "name": "load",
+   "source": "src/core/state/settings.ts",
+   "commit": "b29d6262ba57f6b5ec5075dd86d7c22ceb2c75b7"
+  },
+  "settings/records": {
+   "area": "settings",
+   "name": "records",
+   "source": "src/core/state/records.ts",
+   "commit": "b29d6262ba57f6b5ec5075dd86d7c22ceb2c75b7"
+  },
   "sort/asc": {
    "area": "sort",
    "name": "asc",
@@ -515,6 +599,36 @@
    "name": "stream_seeds",
    "source": "scripts/harness.mjs (harnessInit: the seeded Math.random)",
    "commit": "888db287100e9852c0ab5537e3f7156195bf53e4"
+  },
+  "text/layout_1": {
+   "area": "text",
+   "name": "layout_1",
+   "source": "src/core/render/text/pixelText.ts",
+   "commit": "b29d6262ba57f6b5ec5075dd86d7c22ceb2c75b7"
+  },
+  "text/layout_2": {
+   "area": "text",
+   "name": "layout_2",
+   "source": "src/core/render/text/pixelText.ts",
+   "commit": "b29d6262ba57f6b5ec5075dd86d7c22ceb2c75b7"
+  },
+  "text/logo": {
+   "area": "text",
+   "name": "logo",
+   "source": "src/ui/widgets/logo.ts",
+   "commit": "b29d6262ba57f6b5ec5075dd86d7c22ceb2c75b7"
+  },
+  "text/renders": {
+   "area": "text",
+   "name": "renders",
+   "source": "src/core/render/text/pixelText.ts",
+   "commit": "b29d6262ba57f6b5ec5075dd86d7c22ceb2c75b7"
+  },
+  "viewport/grid": {
+   "area": "viewport",
+   "name": "grid",
+   "source": "src/core/app/display.ts",
+   "commit": "b29d6262ba57f6b5ec5075dd86d7c22ceb2c75b7"
   }
  }
 }

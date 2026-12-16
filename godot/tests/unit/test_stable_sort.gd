@@ -100,7 +100,9 @@ func test_empty_and_single() -> void:
 
 func test_nan_or_zero_comparator_keeps_order() -> void:
 	# JS reads a comparator's NaN (and 0, -0) as "equal": a stable sort leaves everything where it is.
-	for result: float in [NAN, 0.0, -0.0]:
+	# -0 made at run time: GDScript merges the literals 0.0 and -0.0 of one function into one constant (godot/CLAUDE.md,
+	# rule 3), which made this list [NAN, 0.0, 0.0].
+	for result: float in [NAN, 0.0, JsNumber.from_bits("d:8000000000000000")]:
 		var arr: Array = []
 		for i: int in 300:
 			arr.append((i * 7919) % 301)

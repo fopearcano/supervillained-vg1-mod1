@@ -1,0 +1,20 @@
+{
+ "source": "src/core/render/text/pixelFont.ts",
+ "advance": 8,
+ "cellH": 8,
+ "loaded": true,
+ "first": 32,
+ "last": 126,
+ "width": 768,
+ "height": 8,
+ "borrowed": {
+  "ˈ": "'",
+  "ː": ":"
+ },
+ "extra": [
+  {
+   "ch": "ə",
+   "x": 760
+  }
+ ]
+}

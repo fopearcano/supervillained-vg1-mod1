@@ -42,6 +42,8 @@
     "godot:verify": "bash scripts/godot/verify.sh",
     "godot:dump": "node scripts/godot/dump/run.mjs",
     "godot:dump:check": "node scripts/godot/dump/run.mjs --check",
+    "godot:bake": "node scripts/godot/bake_art.mjs",
+    "godot:bake:check": "node scripts/godot/bake_art.mjs --check",
     "godot:trace": "node scripts/godot/ts_trace.mjs"
   },
   "dependencies": {

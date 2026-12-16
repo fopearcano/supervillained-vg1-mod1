@@ -72,7 +72,9 @@ func test_bits_round_trip() -> void:
 
 func test_ulps() -> void:
 	check_eq(JsNumber.ulps(1.0, 1.0), 0)
-	check_eq(JsNumber.ulps(-0.0, 0.0), 0)
+	# -0 made at run time: GDScript merges the literals 0.0 and -0.0 of one function into one constant (godot/CLAUDE.md,
+	# rule 3).
+	check_eq(JsNumber.ulps(JsNumber.from_bits("d:8000000000000000"), 0.0), 0)
 	check_eq(JsNumber.ulps(1.0, 1.0000000000000002), 1)
 	# The smallest subnormals, from their bits (Godot's parser reads the literal 5e-324 as 0).
 	check_eq(JsNumber.ulps(JsNumber.from_bits("d:8000000000000001"), JsNumber.from_bits("d:0000000000000001")), 2)

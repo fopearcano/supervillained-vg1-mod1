@@ -24,7 +24,8 @@ extends TestCase
 ##   10^-22..10^22). Write what the TS computes (`1.0 / 60.0`), an integer constant, or an exact quotient as config.gd
 ##   does. An integer literal past 2^63 - 1 (Godot logs an error and misreads it) is caught too;
 ## - a file without its "## Port of src/<path>.ts" header naming its own path (rule 1), or "## STUB until phase NN"
-##   (FILES.md, "Stubs"), except under port/, automation/ and config/.
+##   (FILES.md, "Stubs"), except under port/, automation/ and config/ and for the few files elsewhere that FILES.md lists
+##   under "New files with no TS twin" (NEW_FILES: edition.gd), which start with "## New, no TS twin".
 ## Over the whole project: a class_name used twice or naming a Godot class (ClassDB) or a built-in type (Color,
 ## Projection, Vector2...), an inner class named like one, a .tscn or .tres referring to art. A line ending in
 ## "# lint-ok: <reason>" is skipped (say why).
@@ -40,6 +41,10 @@ const RANDOM: PackedStringArray = ["randf", "randi", "randf_range", "randi_range
 const ERROR_WARNINGS: PackedStringArray = ["untyped_declaration", "integer_division", "shadowed_global_identifier"]
 ## The folders exempt from the header rule and from the maths and JSON rules (port/) or the header rule only.
 const NO_HEADER: PackedStringArray = ["res://src/port/", "res://src/automation/", "res://src/config/"]
+## The files outside those folders with no TS twin (FILES.md, "New files with no TS twin"): their first line is
+## NEW_HEADER instead of the "## Port of" header. test_the_lint_catches_each_rule checks that FILES.md lists each.
+const NEW_FILES: PackedStringArray = ["res://src/core/app/edition.gd"]
+const NEW_HEADER: String = "## New, no TS twin"
 
 ## What may stand between a function's name and its "(": blanks, line breaks (inside brackets) and "\" continuations.
 const GAP: String = "(?:\\s|\\\\\n)*"
@@ -256,6 +261,17 @@ func test_the_lint_catches_each_rule() -> void:
 		func(v: String) -> bool: return v.contains("header")), "a missing header is caught")
 	var stub: String = "## STUB until phase 05\n" + good
 	check(_violations("res://src/core/math/fake_thing.gd", stub).is_empty(), "a stub's first line")
+	# A new file with no TS twin (NEW_FILES) has its own header, and only those files may: FILES.md lists each.
+	var new_file: String = NEW_HEADER + " (FILES.md).\n" + good.substr(good.find("\n") + 1)
+	check(_violations(NEW_FILES[0], new_file).is_empty(), "a new file's header")
+	check(_violations(NEW_FILES[0], good.substr(good.find("\n") + 1)).any(func(v: String) -> bool: return v.contains("header")),
+		"a new file without its header is caught")
+	check(_violations("res://src/core/app/other_new.gd", new_file).any(func(v: String) -> bool: return v.contains("header")),
+		"the new-file header elsewhere is caught")
+	var files_md: String = FileAccess.get_file_as_string(ProjectSettings.globalize_path("res://").path_join("../docs/godot-port/FILES.md"))
+	var new_table: String = files_md.substr(files_md.find("## New files with no TS twin"))
+	for p: String in NEW_FILES:
+		check(new_table.contains("`" + p.replace("res://", "godot/") + "`"), "FILES.md lists %s as new" % p)
 	# port/ may call Godot's maths (JsMath wraps them) but not its random numbers.
 	check(_violations("res://src/port/fake.gd", "class_name F\nstatic func s(x: float) -> float:\n\treturn sin(x)\n").is_empty(),
 		"port/ wraps the maths")
@@ -374,6 +390,10 @@ func _violations(path: String, text: String) -> Array[String]:
 	var exempt: bool = false
 	for d: String in NO_HEADER:
 		exempt = exempt or path.begins_with(d)
+	if path in NEW_FILES:
+		exempt = true
+		if not (raw.size() > 0 and raw[0].begins_with(NEW_HEADER)):
+			out.append("%s:1: header: a new file with no TS twin starts with \"%s\"" % [path, NEW_HEADER])
 	if path.begins_with("res://src/") and not exempt:
 		var first: String = raw[0] if raw.size() > 0 else ""
 		var port_line: String = ""
