@@ -1,0 +1,5 @@
+{"source":"src/core/audio/bandSounds.ts","cases":{
+"rate":22050,
+"format":"float32",
+"sounds":[["bandBucket_fallback",0,8425],["bandPulley",8425,5360],["bandTrumpet",13785,6440],["bandChalk",20225,4698],["bandPot",24923,16341],["bandRings",41264,4808],["bandRadiator",46072,4654]]
+}}

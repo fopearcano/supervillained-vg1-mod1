@@ -1,0 +1,292 @@
+extends TestCase
+## Godot-only (the DEBUG menu has no TS twin: docs/godot-port/README.md, D13): the rows phase 03 adds to it
+## (godot/src/automation/debug_menu.gd, debug_list_scene.gd), on a Game built headless outside the tree (as
+## test_screens.gd does; Storage in a scratch folder; the audio engine locked, as in every test):
+## - SPRITES: every character in Manifest.CHARACTERS' order, a page at a time, each page's rows inside the view
+##   (upright and sideways); a pick opens the sprite viewer for it; Back (Android's or Escape) closes the viewer, then
+##   the list; the viewer as `--debug=sprites --char=<key>` opens it (DebugMenuScene.sprite_viewer), an unknown key an
+##   error;
+## - SOUNDS: every effect and track by name, the story's added as StoryFlow adds them; a track starts and stops;
+## - ART: the bank in use switched (the setting saved, the bank loaded), from the row and from OPTIONS' ART, and OPTIONS'
+##   BACK after a change builds the menu again under the glitch (WalkFlow's BACK builds the title again).
+
+const SCRATCH: String = "user://test-storage/debug-menu/"
+const DT: float = 1.0 / 60.0
+
+
+func _begin() -> Game:
+	_wipe(SCRATCH)
+	DirAccess.make_dir_recursive_absolute(SCRATCH)
+	Storage.dir = SCRATCH
+	Game.window_override = Vector2i(400, 860)
+	EnvironmentArt.reset_for_tests()
+	return Game.new()
+
+
+func _end(game: Game) -> void:
+	while game.scenes.top != null:
+		game.scenes.pop()
+	game.free()
+	Game.window_override = Vector2i.ZERO
+	EnvironmentArt.reset_for_tests()
+	_wipe(SCRATCH)
+	if DirAccess.dir_exists_absolute("user://test-storage/") and DirAccess.get_files_at("user://test-storage/").is_empty() \
+			and DirAccess.get_directories_at("user://test-storage/").is_empty():
+		DirAccess.remove_absolute("user://test-storage/")
+	Storage.dir = "user://storage/"
+
+
+static func _wipe(path: String) -> void:
+	if not DirAccess.dir_exists_absolute(path):
+		return
+	for f: String in DirAccess.get_files_at(path):
+		DirAccess.remove_absolute(path.path_join(f))
+	for d: String in DirAccess.get_directories_at(path):
+		_wipe(path.path_join(d))
+	DirAccess.remove_absolute(path)
+
+
+static func _labels(menu: Menu) -> PackedStringArray:
+	var out: PackedStringArray = PackedStringArray()
+	for r: SvMenuButton in menu.rows:
+		var label: String = ""
+		for span: Dictionary in r.text.content:
+			label += str(span["text"])
+		out.append(label)
+	return out
+
+
+## Taps the middle of a menu's row k.
+static func _tap_row(input: SvInput, menu: Menu, k: int) -> void:
+	var r: Depth.Rect = menu.row_rect(k)
+	input.push_tap(r.x + r.w / 2, r.y + r.h / 2)
+
+
+## The DEBUG menu on the game's stack, past its guard.
+static func _menu_on(game: Game) -> DebugMenuScene:
+	var menu: DebugMenuScene = DebugMenuScene.new(game)
+	game.scenes.push(menu)
+	game.loop.step_now(30)
+	return menu
+
+
+func test_the_menu_has_sprites_sounds_and_art() -> void:
+	var game: Game = _begin()
+	var menu: DebugMenuScene = _menu_on(game)
+	check_eq(_labels(menu.menu), PackedStringArray(["OPTIONS", "CONTROLS", "CONFIRM", "SPRITES", "SOUNDS", "ART: CURRENT",
+		"QUIT"]), "the rows")
+	check_eq(menu.actions.keys(), ["options", "controls", "confirm", "sprites", "sounds", "art", "quit"], "the actions")
+	_end(game)
+
+
+## How many entries a page holds: what fits across and down, less the page row and BACK; the whole list when it fits
+## with BACK alone; at least one.
+func test_a_page_holds_what_the_view_holds() -> void:
+	# Upright (200 x 430): one column of 19 rows (19 x 18 + 18 x 2 = 378 <= 392), 17 entries.
+	check_eq(DebugListScene.page_size(53, 200, 430), 17)
+	# Sideways (430 x 200): two columns of 8, 14 entries.
+	check_eq(DebugListScene.page_size(53, 430, 200), 14)
+	# 523 x 235: three columns of 9.
+	check_eq(DebugListScene.page_size(53, 523, 235), 25)
+	# A short list: all of it, BACK under it.
+	check_eq(DebugListScene.page_size(5, 430, 200), 5)
+	check_eq(DebugListScene.page_size(15, 430, 200), 15)
+	check_eq(DebugListScene.page_size(16, 430, 200), 14)
+	# A view too small for anything: one entry a page.
+	check_eq(DebugListScene.page_size(53, 40, 40), 1)
+	check_eq(DebugListScene.page_size(0, 200, 430), 1)
+
+
+## Every character once, in the manifest's order, over the pages; every row inside the view; the page row turns the
+## pages round, keeping the keyboard's selection on it.
+func _check_pages(list: DebugListScene, w: float, h: float) -> void:
+	var at: String = "%s x %s" % [JsNumber.to_str(w), JsNumber.to_str(h)]
+	list.resize(w, h)
+	var seen: PackedStringArray = PackedStringArray()
+	var pages: int = list.pages()
+	check(pages > 1, "%s: more than one page (%d)" % [at, pages])
+	check_eq(list.page, 0, "%s: the first page first" % at)
+	for p: int in pages:
+		var labels: PackedStringArray = _labels(list.menu)
+		check_eq(labels[labels.size() - 1], "BACK", "%s: BACK last" % at)
+		check_eq(labels[labels.size() - 2], "PAGE %d/%d" % [p + 1, pages], "%s: the page row" % at)
+		for k: int in labels.size() - 2:
+			seen.append(labels[k])
+		for k: int in list.menu.count:
+			var r: Depth.Rect = list.menu.row_rect(k)
+			check(r.x >= 0 and r.y >= DebugListScene.TOP and r.x + r.w <= w and r.y + r.h <= h,
+				"%s: page %d row %d (%s) inside the view" % [at, p + 1, k, labels[k]])
+		# The page row, by its action (as a pick does it).
+		list.menu.rows[list.menu.count - 2].item.action.call()
+		check_eq(list.page, (p + 1) % pages, "%s: the page row turns the page" % at)
+		check_bits(list.menu.selected, float(list.page_count()), "%s: the selection stays on the page row" % at)
+	var want: PackedStringArray = PackedStringArray()
+	for key: String in Manifest.CHARACTERS:
+		want.append(key.to_upper())
+	check_eq(seen, want, "%s: every character once, in order" % at)
+
+
+func test_sprites_lists_every_character_and_opens_the_viewer() -> void:
+	var game: Game = _begin()
+	var menu: DebugMenuScene = _menu_on(game)
+	menu.actions["sprites"].call()
+	var list: DebugListScene = game.scenes.top as DebugListScene
+	check(list != null, "SPRITES opens the list (%s)" % game.scenes.top.kind)
+	if list == null:
+		_end(game)
+		return
+	check(not menu.root.visible, "the menu's rows hidden under it")
+	_check_pages(list, 200, 430)
+	_check_pages(list, 430, 200)
+	_check_pages(list, 523, 235)
+	list.resize(game.width, game.height)
+	# A tap on an entry, past the guard: the viewer for it, over the list.
+	game.loop.step_now(30)
+	var k: int = Array(_labels(list.menu)).find("BAGNASKIZ")
+	check(k >= 0, "BAGNASKIZ on the first page")
+	_tap_row(game.input, list.menu, k)
+	game.loop.step_now(1)
+	var viewer: SpriteViewerScene = game.scenes.top as SpriteViewerScene
+	check(viewer != null and viewer.key == "bagnaskiz", "a tap on BAGNASKIZ opens its viewer (%s)" % game.scenes.top.kind)
+	# Android Back (the scene on top decides): the list again.
+	game.scenes.top.back()
+	check(game.scenes.top == list, "Back closes the viewer (%s)" % game.scenes.top.kind)
+	# Escape in the viewer: the same.
+	check(list.pick("cat"), "the list picks by name")
+	check(game.scenes.top is SpriteViewerScene and (game.scenes.top as SpriteViewerScene).key == "cat", "CAT's viewer")
+	game.input.trigger("back")
+	game.loop.step_now(1)
+	check(game.scenes.top == list, "Escape closes the viewer (%s)" % game.scenes.top.kind)
+	# A pick on a later page turns to it.
+	check(list.pick("venetian"), "VENETIAN picked")
+	check_eq(list.page, list.pages() - 1, "its page shown")
+	game.scenes.top.back()
+	check(not list.pick("nobody"), "no such entry")
+	# BACK: the menu, shown again.
+	list.back()
+	check(game.scenes.top == menu and menu.root.visible, "BACK closes the list (%s)" % game.scenes.top.kind)
+	# Escape on the list too.
+	menu.actions["sprites"].call()
+	game.loop.step_now(30)
+	game.input.trigger("back")
+	game.loop.step_now(1)
+	check(game.scenes.top == menu and menu.root.visible, "Escape closes the list (%s)" % game.scenes.top.kind)
+	_end(game)
+
+
+## The viewer as `?debug=sprites&char=<key>` opens it: a SpriteViewerScene for the key, not stacked, Back doing nothing
+## (the TS viewer has none); a key the manifest lacks is an error and gives nothing.
+func test_the_viewer_as_the_command_line_opens_it() -> void:
+	var game: Game = _begin()
+	var viewer: SpriteViewerScene = DebugMenuScene.sprite_viewer(game, "doge")
+	check(viewer != null and viewer.key == "doge" and viewer.kind == "SpriteViewerScene", "the Doge's viewer")
+	check(viewer.on_back.is_null(), "no way back, as in the TS")
+	game.scenes.push(viewer)
+	viewer.back()
+	check(game.scenes.top == viewer, "Back does nothing on it")
+	expect_errors(1, func() -> void:
+		check(DebugMenuScene.sprite_viewer(game, "nobody") == null, "no viewer for an unknown key"))
+	_end(game)
+
+
+func test_sounds_lists_every_effect_and_track() -> void:
+	var game: Game = _begin()
+	var menu: DebugMenuScene = _menu_on(game)
+	menu.actions["sounds"].call()
+	var list: DebugListScene = game.scenes.top as DebugListScene
+	check(list != null, "SOUNDS opens the list")
+	if list == null:
+		_end(game)
+		return
+	var want: PackedStringArray = PackedStringArray()
+	for n: String in Patches.SOUNDS:
+		want.append(n)
+	for n: String in Files.SOUND_FILES:
+		want.append(n)
+	for n: String in BandSounds.BAND_SOUNDS:
+		want.append(n)
+	for n: String in BeatSounds.BEAT_SOUNDS:
+		want.append(n)
+	for n: String in Files.MUSIC_FILES:
+		want.append(DebugMenuScene.TRACK_PREFIX + n)
+	for n: String in StoryMusic.STORY_MUSIC_FILES:
+		want.append(DebugMenuScene.TRACK_PREFIX + n)
+	want.append(DebugMenuScene.TRACK_PREFIX + "medieval")
+	check_eq(list.names, want, "every effect (the story's added), then every track")
+	check_eq(list.label_of.call(list.names.find("click")), "CLICK")
+	var intro: int = list.names.find("music:intro")
+	check_eq(list.label_of.call(intro), "MUSIC INTRO")
+	# An effect: played (the engine is locked here: nothing sounds, nothing fails).
+	check(list.pick("click"), "CLICK picked")
+	# A track: started, its row saying so; picked again, stopped.
+	check(list.pick("music:level5"), "LEVEL5 picked")
+	check(game.audio.current_track() == "level5" and game.audio.wants_music(), "level 5's track on")
+	check_eq(list.label_of.call(list.names.find("music:level5")), "MUSIC LEVEL5 ON")
+	check(list.pick("music:intro"), "INTRO picked")
+	check(game.audio.current_track() == "intro" and game.audio.wants_music(), "the intro's on instead")
+	check_eq(list.label_of.call(list.names.find("music:level5")), "MUSIC LEVEL5")
+	check(list.pick("music:intro"), "INTRO picked again")
+	check(not game.audio.wants_music(), "the music stopped")
+	check_eq(list.label_of.call(intro), "MUSIC INTRO")
+	# Opened again: the same list (the story's sounds and music added once).
+	list.back()
+	menu.actions["sounds"].call()
+	check_eq((game.scenes.top as DebugListScene).names, want, "the same list the second time")
+	_end(game)
+
+
+## ART on the menu: the bank in use switched both ways, the setting saved, the label redrawn.
+func test_art_switches_the_bank_in_use() -> void:
+	var game: Game = _begin()
+	var menu: DebugMenuScene = _menu_on(game)
+	check_eq(EnvironmentArt.wanted_art_bank(), "current")
+	menu.actions["art"].call()
+	check_eq(EnvironmentArt.wanted_art_bank(), "new", "the bank asked for")
+	check_eq(EnvironmentArt.environment_art_bank(), "new", "and in use (loaded at once)")
+	check(game.settings.new_art, "the setting")
+	var saved: Variant = Storage.get_value("settings", null)
+	check(saved is Dictionary and (saved as Dictionary).get("newArt") == true, "saved")
+	check(_labels(menu.menu).has("ART: NEW (TEST)"), "the row says so (%s)" % ", ".join(_labels(menu.menu)))
+	menu.actions["art"].call()
+	check_eq(EnvironmentArt.environment_art_bank(), "current", "back to the current bank")
+	check(not game.settings.new_art, "the setting back")
+	check(_labels(menu.menu).has("ART: CURRENT"), "the row says so")
+	_end(game)
+
+
+## OPTIONS' ART switches the bank in use too; BACK with the bank changed builds the menu again under the glitch;
+## BACK with it unchanged only closes OPTIONS.
+func test_options_art_switches_the_bank_and_back_builds_the_menu_again() -> void:
+	var game: Game = _begin()
+	var menu: DebugMenuScene = _menu_on(game)
+	menu.actions["options"].call()
+	var options: OptionsScene = game.scenes.top as OptionsScene
+	check(options != null, "OPTIONS open")
+	if options == null:
+		_end(game)
+		return
+	var art_row: int = Array(_labels(options.menu)).find("ART: CURRENT")
+	check(art_row >= 0, "OPTIONS shows the bank in use (%s)" % ", ".join(_labels(options.menu)))
+	options.menu.rows[art_row].item.action.call()
+	check_eq(EnvironmentArt.wanted_art_bank(), "new", "OPTIONS' ART switches the bank")
+	check_eq(EnvironmentArt.environment_art_bank(), "new", "in use")
+	check_eq(_labels(options.menu)[art_row], "ART: NEW (TEST)")
+	options.back()
+	check(game.scenes.top == options, "BACK waits for the glitch")
+	check(game.transition.busy, "the glitch runs")
+	# A second BACK meanwhile does nothing more; ART does nothing either.
+	options.back()
+	options.menu.rows[art_row].item.action.call()
+	check_eq(EnvironmentArt.wanted_art_bank(), "new", "ART does nothing while leaving")
+	game.loop.step_now(120)
+	var again: SvScene = game.scenes.top
+	check(again is DebugMenuScene and again != menu, "a new DEBUG menu (%s)" % again.kind)
+	check_eq(game.scenes.all.size(), 1, "alone on the stack")
+	check(again.root.visible, "shown")
+	# Unchanged: BACK only closes.
+	(again as DebugMenuScene).actions["options"].call()
+	game.loop.step_now(30)
+	game.scenes.top.back()
+	check(game.scenes.top == again and again.root.visible, "BACK closes OPTIONS (%s)" % game.scenes.top.kind)
+	check(not game.transition.busy, "no glitch")
+	_end(game)

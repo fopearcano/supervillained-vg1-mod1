@@ -105,6 +105,8 @@ static func before_boot(p_args: Args) -> void:
 	if p_args.size != Vector2i.ZERO:
 		Game.window_override = p_args.size
 	Display.touch_override = 1
+	# No sound and no audio clock, as under the harness (it reports autoplay as disallowed): AudioEngine stays locked.
+	AudioEngine.locked = true
 
 
 ## Runs the runner `args.runner` names on the booted game and quits the tree with its exit code (0, 1 or `refused`).

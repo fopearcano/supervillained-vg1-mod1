@@ -19,6 +19,8 @@ npm run godot:prepare               # copy the art into godot/art/, import, pars
 npm run godot:test [-- <filter>]    # unit tests, headless (godot/tests/run_tests.gd)
 npm run godot:dump [-- --only=<area,...>]   # fixtures, data and config.gd from the TS (the harness's Chromium); :check fails if stale
 npm run godot:bake                  # font atlas and placeholder art baked from the TS (godot/art-baked/); :check
+npm run godot:sounds                # the synthesized sounds baked to WAV (godot/art-baked/audio/); godot:sounds:check
+node scripts/godot/ts_shots.mjs [<name>...]   # TS captures with no baseline (docs/screens-godot/ts/), for godot:compare
 npm run godot:shot -- --scenario=<id>   # one screenshot under Xvfb; godot:screens for the set; godot:compare for TS vs Godot
 npm run godot:smoke -- [ids|groups]     # sub-levels and flow checks, headless
 npm run godot:trace -- --story=3.2      # TS and Godot step by step; the first step that differs (01: the TS side only)
@@ -182,6 +184,32 @@ Layers as in the TS (an import points down): `main.gd` and `core/flow` -> `conte
   new smoke check a group of `Smoke`'s.
 - Until the title exists (phase 06) every build opens on the DEBUG menu (`DebugMenuScene`), the web export included.
 
+## Assets and audio (phase 03)
+
+- Textures: `Textures.textures` (`set_tex`, `has`, `get_tex`: a missing name warns once and gives `Textures.white()`;
+  `missing()` for the smoke). A texture is a `Textures.Tex`: `texture` (an `AtlasTexture` of the loaded PNG, sized as its
+  cell, a trimmed piece placed by its margin), `anchor_x`/`anchor_y` in pixels; a sprite shows it with `centered = false`,
+  `offset = -anchor`. PIXI keeps the anchor as a fraction across texture changes: a sprite that changes texture keeps the
+  first one's fraction (`sprite_viewer_scene.gd`, `Cell`). An atlas entry's image is a `Textures.Region` of a loaded image.
+- Placeholders are never drawn: `Build.baked(name, pal)` gives the TS's drawing from `godot/art-baked/placeholders/`
+  (`npm run godot:bake`; `index.json`: `common` and, per palette, its canonical JSON keyed by FNV-1a). Only the labelled
+  building block is drawn at run time (`BuildingArt`, `PixelBuffer`). A drawing the TS starts to make needs a re-bake;
+  `test_registry.gd` rebuilds every TS build's registry (`godot/tests/fixtures/assets/`) and compares name by name.
+- Data: `JsData.load("res://data/<path>.json")` (the `data` dump area; doubles as "d:" bits; shared and cached:
+  `duplicate(true)` before changing). Palette, Swatch and LevelDef are Dictionaries with the TS's camelCase keys.
+- Banks: `EnvironmentArt` loads a bank synchronously (`preload_environment_art`); `BANK_DIRS` is a static var tests point at
+  `user://` (save the real value once per suite). Images under `user://` are not imported: `Image.load_png_from_buffer`
+  plus `ImageTexture`; check the PNG signature first where a failure is expected (Godot's decoder logs an engine error).
+- Audio: `game.audio` (`AudioEngine`, a `Node` under `Game`, stepped by `Game._step` on the logic clock). Runners and the
+  test runner set `AudioEngine.locked = true` before the boot (nothing plays, as under the TS harness); a smoke group that
+  needs live sound swaps in an engine of its own and puts the locked one back. The synth's sounds are baked
+  (`npm run godot:sounds`, `godot:sounds:check` in the gate); an `AudioStreamPlayer` plays only inside the tree (start a
+  source made earlier in `_ready`), `play()` resets `stream_paused`, volumes go through `volume_linear` and
+  `AudioServer.set_bus_volume_linear`; a WAV's committed `.import` keeps `compress/mode=0`. Remove a node from every typed
+  Array that lists it before `free()`.
+- The title's frames are made by `scripts/godot/sync_art.py` (Pillow) into `godot/art/title/frames/`; Pillow and ffmpeg
+  are part of the toolchain (`scripts/godot/setup.sh`).
+
 ## Tests
 
 - `godot/tests/unit/test_<ts test name in snake_case>.gd`, one per TS test file (`FILES.md`, tests table), each test a
@@ -226,6 +254,28 @@ Layers as in the TS (an import points down): `main.gd` and `core/flow` -> `conte
   into the next one, as the playtest does); `minis` are written as the report writes them (`Boat:won`); `walk` is there
   only while the walk (or its ResumeStep) is the current step. Green Zone lines carry `facing` and `playerState` at the
   top level.
+- Gotchas met in phase 03: `pass` and `preload` are keywords (no member may be named so); a static helper named `_get` or
+  `_set` clashes with Object's virtuals; Object's `get`/`set` make the TS's become `get_px`/`set_px`, `get_tex`/`set_tex`.
+  Packed arrays are copy-on-write values: never keep a map's `dirt` or `ground` across a change. A Callable refuses extra
+  arguments: declare every parameter a TS callback ignores (`_d`, `_i`). A JS object lists integer-like keys first, in
+  ascending order (`JsJson.parse` does; a Dictionary built by hand from such keys must be rebuilt so). An empty JS array
+  is truthy: a table whose values may be `[]` is tested with `has()`. A JS `^...$` regex is `^...\z` in Godot (PCRE's `$`
+  also matches before a final newline). `int()` of a float past int64 wraps to -2^63: hold checked JSON numbers at 2^53
+  (`int(minf(float(v), TWO53))`). A Dictionary indexed with a missing key is an error where JS gives undefined: `.get()`.
+  `[1] == [1.0]` is false. A static initializer that reads another class's static var depends on load order: keep data
+  modules' initializers independent. Typed dictionaries are invariant. A lambda whose body continues on the next line
+  inside call arguments does not parse: use a loop. A static method passed as a value is unreliable: wrap it in a
+  lambda. A Callable stored in a RefCounted that captures it is a cycle never freed: hold it with `weakref()`.
+- Node values are float32 (position, scale, offset): never read one back for arithmetic, keep the double you set (the TS
+  reads its own doubles back, `sprite.width`), and give layout fixtures views where the two round differently.
+- Pixels: a Uint32Array is a `PackedInt32Array` of the same bits (`resize` zero-fills); a canvas after `putImageData`
+  with alpha 0 holds (0, 0, 0, 0), so a port working on premultiplied pixels zeroes the colour of the pixels it drops;
+  Chromium's high-quality resize is bilinear on premultiplied pixels (`premultiply_alpha()`, `Image.resize(...,
+  INTERPOLATE_BILINEAR)`, divide back). Tests read delivered pixels from the file bytes (`godot/tests/png_pixels.gd`), not
+  from an imported texture. A TS DOM call that throws is ported with Chromium's exact message.
+- The test runner takes one filter (`npm run godot:test -- <stem>`); its logger keeps `push_error`'s text, so a test can
+  compare the TS's message exactly. In comparison scripts, JS `Math.round` is `floor(x + 0.5)` (Python's `round` is
+  half-even).
 - Two agents or tools working in one tree at once run every Godot or dump command under one lock
   (`flock build/godot.lock <command>`): two imports or two dumps at once race on `godot/.godot/` and `INDEX.json`.
 - A sub-level is at parity when `npm run godot:trace -- --story=X.Y` reports no difference to its end (discrete fields

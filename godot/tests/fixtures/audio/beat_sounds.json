@@ -1,0 +1,5 @@
+{"source":"src/core/audio/beatSounds.ts","cases":{
+"rate":22050,
+"format":"float32",
+"sounds":[["beatChant",0,35061],["beatDrone",35061,56890],["beatDrum",91951,6220],["beatCall",98171,12790]]
+}}

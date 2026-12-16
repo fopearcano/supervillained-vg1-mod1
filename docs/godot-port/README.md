@@ -337,7 +337,8 @@ All wrap Godot in `timeout`. Run from the repository root.
 | `npm run godot:prepare` | copy the art (`sync_art.py`), `godot --headless --path godot --import`, parse every `.gd` (`--check-only`) | 00 |
 | `npm run godot:test [-- <filter>]` | the unit tests, headless; exit 0 or 1 | 00 |
 | `npm run godot:dump` / `godot:dump:check` | fixtures and data computed from the TS (in the harness's Chromium by default, a pure dump in Node) into `godot/tests/fixtures/` and `godot/data/`, and `config.gd` / fail if they are stale | 01 |
-| `npm run godot:bake` / `godot:bake:check` | bakes from the TS in a browser into `godot/art-baked/` / fail if stale | 02 |
+| `npm run godot:bake` / `godot:bake:check` | bakes from the TS in a browser into `godot/art-baked/` (the font; from 03 the placeholders' pages and `index.json`) / fail if stale | 02, 03 |
+| `npm run godot:sounds` / `godot:sounds:check` | the synthesized sounds rendered by the ported synth into `godot/art-baked/audio/*.wav` (`godot/tools/bake_sounds.gd`) / fail if stale | 03 |
 | `npm run godot:shot -- --scenario=<id> [--size=400x860] [--landscape]` | one screenshot under Xvfb (OpenGL 3) into `build/shots/` | 02 |
 | `npm run godot:screens -- [<scenario>...]` | the screenshot scenarios into `docs/screens-godot/` | 02+ |
 | `npm run godot:compare -- <name>` | TS and Godot screenshots side by side (`docs/screens-godot/compare/`) | 02+ |
@@ -474,7 +475,7 @@ re-recorded during the port (the reference does not change).
 | edition lists (`greenZoneEdition.ts`) | `godot/data/green_zone_edition.json` | the dump | edited as data |
 | the tables the tools read (tile legend, prop tables, tile variants, strip keys, landmark and terrain frames) | `godot/data/tools.json` | — (the tools read the TS) | `godot/tools/export_tools_data.gd`, from the Godot game (phase 16) |
 | chapter scripts, their text, small tables (speakers, names, titles, home, endings, band, kit) | GDScript, ported by hand | sessions | sessions (story edits as today, `docs/STORY.md` first) |
-| code-drawn placeholders (tiles, props, items, critters, cast fallbacks, head gear, steed, story art, landmarks, band drawings), the logo lettering's caches, the pixel font's glyph atlas | PNG in `godot/art-baked/` (+ anchors JSON) | `scripts/godot/bake_art.mjs` (the TS code run in a browser) | never again: replaced by deliveries (DECISIONS: "Art from ChatGPT, maps by Claude") |
+| code-drawn placeholders (tiles, props, items, critters, cast fallbacks, head gear, steed, story art, landmarks, band drawings), the logo lettering's caches, the pixel font's glyph atlas | PNG pages in `godot/art-baked/placeholders/` + `index.json` (each drawing once; by name, per palette), the font in `godot/art-baked/font/` (phase 03: only the drawings the TS's builds make; the registry fixtures record every build) | `scripts/godot/bake_art.mjs` (the TS code run in a browser) | never again: replaced by deliveries (DECISIONS: "Art from ChatGPT, maps by Claude") |
 | the labelled building block | ported (`building_art.gd`) | — | — |
 | synthesized sounds (patches, beat sounds, medieval loop, band) | WAV in `godot/art-baked/audio/` | `godot/tools/bake_sounds.gd` (the ported synth) | the same tool |
 | the title's animated WebP | frames + delays in `godot/art/title/` | `sync_art.py` (Pillow) | the same |

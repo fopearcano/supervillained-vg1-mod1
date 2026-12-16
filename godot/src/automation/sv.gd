@@ -9,8 +9,8 @@
 ## nothing; the entry (main.gd) hands it the Game and the run's options with `attach` (Runner.attach_sv) once the game
 ## has booted (the TS assigns `__sv` after the first scene starts: a script waiting for `__sv` knows the boot is over).
 ##
-## What phase 02 has of the TS hook: `game`, `scene()`, `top()`, `step(n)`, `art()`, `world()`. `flow` and
-## `storyIds()` come with the flows (phase 06 and 07), `faceToward` with the walk (05).
+## What the port has of the TS hook: `game`, `scene()`, `top()`, `step(n)`, `art()` (the environment art from phase 03),
+## `world()`. `flow` and `storyIds()` come with the flows (phase 06 and 07), `faceToward` with the walk (05).
 extends Node
 
 ## The options of this run (Args.parse()), null until `attach`.
@@ -52,10 +52,10 @@ func step(n: int) -> void:
 	_game.loop.step_now(n)
 
 
-## `__sv.art()`: `{ bank, loadedZones, warnings }` of the environment art (assets/environment.ts's
-## environmentDiagnostics). Empty until phase 03 ports the environment art.
+## `__sv.art()`: `{ bank, loadedZones, warnings }` of the environment art in use (assets/environment.ts's
+## environmentDiagnostics: EnvironmentArt.environment_diagnostics, its keys the TS's).
 func art() -> Dictionary:
-	return {}
+	return EnvironmentArt.environment_diagnostics()
 
 
 ## `__sv.world()`: `{ look, curved }`: the WORLD look of this visit and whether the stage on screen (the topmost scene

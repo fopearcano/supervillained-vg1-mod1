@@ -1,0 +1,5 @@
+{"source":"src/core/audio/bandSounds.ts","cases":{
+"rate":48000,
+"format":"float32",
+"length":29370
+}}

@@ -15,6 +15,12 @@
  * - for each bank (`current`, `new`) and each palette the game uses (the Green Zone's `paletteForChapter(1, 'greenzone',
  *   LEVEL_1.palette)`, then `paletteForChapter(ch, theme, THEMES[theme])` for ch 1..8 and every THEMES key), once per
  *   distinct palette: `buildLevelTextures(pal)` (the level page and the landmarks page);
+ * - then, for each of those palettes again, every drawing `buildLevelTextures` makes in it, delivered or not (the port
+ *   makes each entry from its drawing before `withEnvironmentArt` puts the delivered frames in their place, as the TS
+ *   does): `buildLevelTextures` of the palette without its `environment` key (no drawing reads it; with no zone,
+ *   `withEnvironmentArt` keeps every drawing and `environmentTerrain` adds nothing), recorded under the real palette's
+ *   key (a name the real build also drew must be the same drawing: asserted). These come after every real build, so the
+ *   drawings met before keep their image index and place (the registry fixtures record only the real builds);
  * - for each bank and each zone whose buildings a map places, `buildBuildingTextures` of every kind of that zone (with
  *   LEVEL_1's palette: what it registers depends on the zone and the bank only); the labelled blocks are not baked
  *   (the port draws them: godot/src/core/assets/placeholders/building_art.gd), the fixtures say "block".
@@ -465,6 +471,8 @@ export async function bakePlaceholders({ pixels = false }: { pixels?: boolean } 
     const palettes = new Map<string, { key: string; palette: string; uses: string[] }>();
     const levels: BakeResult['registry']['levels'] = [];
     const levelNames = new Map<string, Record<string, number>>();
+    /** Each palette built, for its every-drawing build (after the real ones). */
+    const everyDrawing: Array<{ bank: ArtBank; key: string; pal: Palette }> = [];
     let nonce = 0;
     for (const bank of BANKS) {
       await preloadEnvironmentArt(bank);
@@ -490,6 +498,7 @@ export async function bakePlaceholders({ pixels = false }: { pixels?: boolean } 
         }
         const entries = resolveAll(got, `buildLevelTextures (${bank} ${key})`);
         levels.push({ bank, key, entries });
+        everyDrawing.push({ bank, key, pal });
         const names = levelNames.get(key) ?? {};
         for (const [name, e] of Object.entries(entries)) {
           if (typeof e[0] !== 'number') continue;
@@ -498,6 +507,28 @@ export async function bakePlaceholders({ pixels = false }: { pixels?: boolean } 
         }
         levelNames.set(key, names);
       }
+    }
+
+    // Every drawing of each palette (the port's build makes each entry from its drawing first): the palette without
+    // its zone, so withEnvironmentArt keeps every drawing and environmentTerrain adds none; recorded under the real
+    // palette's key. Not a registry fixture (the fixtures record the real builds).
+    for (const { bank, key, pal } of everyDrawing) {
+      await preloadEnvironmentArt(bank);
+      const { environment: _zone, ...bare } = pal as Palette & { environment?: string };
+      let got = await rec.record(() => buildLevelTextures(bare as Palette));
+      if (!got.size) {
+        // Two zones with the same colours give the same palette without its zone (the last one built): another first.
+        buildLevelTextures({ ...bare, bakeNonce: ++nonce } as unknown as Palette);
+        got = await rec.record(() => buildLevelTextures(bare as Palette));
+      }
+      const entries = resolveAll(got, `buildLevelTextures (${bank} ${key}, every drawing)`);
+      const names = levelNames.get(key) ?? {};
+      for (const [name, e] of Object.entries(entries)) {
+        if (typeof e[0] !== 'number') continue;
+        if (name in names && names[name] !== e[0]) throw new Error(`bake: palette ${key}: '${name}' is another drawing without the palette's zone (bank ${bank})`);
+        names[name] = e[0];
+      }
+      levelNames.set(key, names);
     }
 
     // The buildings: each bank, each zone a map places buildings of, every kind of that zone.

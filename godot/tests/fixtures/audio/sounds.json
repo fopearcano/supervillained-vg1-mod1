@@ -1,0 +1,5 @@
+{"source":"src/core/audio/patches.ts","cases":{
+"rate":22050,
+"format":"float32",
+"sounds":[["fetch",0,7939],["warning",7939,5404],["empty",13343,3640],["hurt",16983,6661],["hit",23644,3794],["swish",27438,3309],["clang",30747,8182],["flee",38929,10144],["saved",49073,13342],["star",62415,6881],["jingle",69296,28997],["gameover",98293,35061],["click",133354,795],["glitch",134149,4434],["boom",138583,11490]]
+}}

@@ -83,6 +83,8 @@ func _init() -> void:
 	add_child(present)
 	transition = ScreenTransition.new(present)
 	audio = AudioEngine.new(settings)
+	# Godot: the engine's players play inside the tree, under the Game (AudioEngine).
+	add_child(audio)
 	settings_listeners.append(func(st: Settings) -> void: audio.apply_settings(st))
 	settings_listeners.append(func(st: Settings) -> void: input.apply_controls(st.controls))
 	input.apply_controls(settings.controls)
@@ -173,6 +175,8 @@ func start(scene: SvScene) -> void:
 
 func _step(dt: float) -> void:
 	time += dt
+	# Godot: the audio clock is the logic clock (AudioEngine: the TS's AudioContext time).
+	audio.update(dt)
 	input.update(dt)
 	# While a transition is about to change the scene, presses and taps are dropped: they were
 	# meant for the scene that is leaving, and a second Enter or tap (or Escape's paired `back`)

@@ -491,6 +491,31 @@ anything a port session would like to change waits here for the switch-over (pha
   phase 02.
 - In a `PickList` with no buttons an arrow makes the selection NaN for good (`(k + 1) % 0`) until its owner sets it.
   Never reached (every list has buttons). `src/ui/widgets/pickList.ts`, `godot/src/ui/widgets/pick_list.gd`; phase 02.
+- The TS manifest's comments are stale in places (DREAM_ARMOUR names `core/state/campaignSave.ts`, HeadFit names
+  `tests/headFit.test.ts`); GOMONA_ANIMS, MENOMALE_ANIMS and CAST_ANIMS are one table hold for hold, and `timed` is written
+  three times. `src/core/assets/manifest.ts`, `godot/src/core/assets/manifest.gd`; phase 03.
+- A character whose delivered sheet fails to load could show a visible placeholder instead of the white texture; a
+  palette no bank gives could be baked from the THEMES colours. `godot/src/core/assets/build.gd`; phase 03.
+- Speed (output-neutral, measure on the phone first): the labelled blocks take about 0.5 s for the city's 93 kinds on a
+  desktop (cache them across stage loads, or precompute the colour words); `Build.baked` recomputes the palette's
+  canonical JSON for each of its ~144 calls in a level build (about 50 ms a build); the title's frames are made
+  synchronously at boot (about 0.2 s upright, 0.7 to 1 s at a sideways width, on a desktop): make them lazily or on a
+  thread, or cache each width in `user://`. `godot/src/core/assets/{building_art,build,title_anim}.gd`; phase 03.
+- The TS stamps a sound's `lastPlayed` before it knows the sound exists, so an unknown or refused play still throttles
+  the name for 45 ms; an unknown name throws (a warning would do); `bucketBark` depends on the device's sample rate; the
+  recordings' leading silence could be trimmed once in the pipeline; stopping every player on quit would silence the
+  exit's leak messages. `src/core/audio/engine.ts`, `bandSounds.ts`, `godot/src/core/audio/`; phase 03.
+- `titleTexture` loops forever for a width at or under 0.5 (`Math.round(0.5)` is 1); `TITLE_GIF_URL` is exported but
+  unused. Neither is reached. `src/core/assets/titleArt.ts`, `titleAnim.ts`; phase 03.
+- `blockTint`/`blockLabel` look kinds up on plain objects (a kind named like an Object.prototype member would find it);
+  a Map would avoid it. `src/core/assets/placeholders/buildingArt.ts`; phase 03.
+- The data dump's stale check under `godot/data/` is not per area: a second area writing data files would have to run
+  with `data`. `scripts/godot/dump/run.mjs`; phase 03.
+- The current bank's ch08_greenzone and ch08_shattered zone palettes are identical (the vibrant bank's differ): an art
+  data slip, harmless. `public/environment-ink/manifest.json`; phase 03.
+- The TS sprite viewer (`?debug=sprites`) gives Android Back nothing to do; `docs/screens/sprites-*.png` are wall-clock
+  captures at scale 2 (their frames depend on timing; the harness's would be reproducible). `src/ui/screens/spriteViewerScene.ts`,
+  `scripts/screenshot.mjs`; phase 03.
 - Port-side, once the TS is retired: `Format.format_saved_at` could take the time zone's offset at the saved date
   (Godot gives today's only, so a date across a summer-time change reads an hour off); `JsJson` could read decimals
   correctly rounded past Clinger's fast path and write JS's shortest digits; `Display.touch_screen` could ask for a phone

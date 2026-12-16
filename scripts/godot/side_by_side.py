@@ -2,7 +2,8 @@
 """npm run godot:compare -- <name>...: a TS capture and the Godot port's capture of the same screen side by side.
 
 For each name: the TS capture (docs/baselines/<name>.png, the pixel lock's; for a name ending in -landscape,
-docs/screens/landscape/p-<base>.png, the sideways screenshot of scripts/screenshot.mjs) brought down to the Godot
+docs/screens/landscape/p-<base>.png, the sideways screenshot of scripts/screenshot.mjs; for a name the locks do not
+capture, docs/screens-godot/ts/<name>.png, taken in the same harness by scripts/godot/ts_shots.mjs) brought down to the Godot
 capture's size (docs/screens-godot/<name>.png, the logical view: npm run godot:screens), then both next to each other
 with a difference map, into docs/screens-godot/compare/<name>.png. Prints the share of pixels that are identical and of
 those within 8 in every channel.
@@ -46,7 +47,10 @@ def ts_path(name):
     if name.endswith(LANDSCAPE):
         base = name[: -len(LANDSCAPE)]
         return os.path.join(ROOT, 'docs', 'screens', 'landscape', 'p-%s.png' % base)
-    return os.path.join(ROOT, 'docs', 'baselines', '%s.png' % name)
+    baseline = os.path.join(ROOT, 'docs', 'baselines', '%s.png' % name)
+    own = os.path.join(GODOT_DIR, 'ts', '%s.png' % name)
+    # A screen the pixel locks do not capture: the port's own TS capture (scripts/godot/ts_shots.mjs).
+    return own if not os.path.isfile(baseline) and os.path.isfile(own) else baseline
 
 
 def reduce(ts, size):

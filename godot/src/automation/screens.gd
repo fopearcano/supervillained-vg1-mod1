@@ -23,7 +23,23 @@ const SCENARIOS: Dictionary[String, String] = {
 	"controls-landscape": "recipe_options",
 	"debug-menu": "recipe_debug_menu",
 	"debug-menu-landscape": "recipe_debug_menu",
+	"sprites-zampano": "recipe_sprites",
+	"sprites-cast": "recipe_sprites",
+	"sprites-doge": "recipe_sprites",
+	"sprites-bagnaskiz": "recipe_sprites",
 }
+
+## The sprite viewer's scenarios: the character each shows (`sprites-cast`: a 120 px man, the first of the human cast,
+## NativeCast.HUMAN_CAST_KEYS, as sprite_key gives it).
+const SPRITE_KEYS: Dictionary[String, String] = {
+	"sprites-zampano": "zampano",
+	"sprites-cast": "",
+	"sprites-doge": "doge",
+	"sprites-bagnaskiz": "bagnaskiz",
+}
+
+## The steps a sprite viewer scenario runs before its shot (half a second: every action shows the frame it has then).
+const SPRITES_STEPS: int = 30
 
 ## A scenario played sideways ends with it.
 const LANDSCAPE_SUFFIX: String = "-landscape"
@@ -124,3 +140,27 @@ func recipe_debug_menu() -> bool:
 	if top_kind() != "DebugMenuScene":
 		return fail("the game did not boot on the debug menu (%s)" % top_kind())
 	return await shot("debug-menu")
+
+
+## The character of a sprite viewer scenario (`sprites-cast`: the first of the human cast, else the knight).
+static func sprite_key(scenario: String) -> String:
+	var key: String = SPRITE_KEYS.get(scenario, "")
+	if key != "":
+		return key
+	return NativeCast.HUMAN_CAST_KEYS[0] if NativeCast.HUMAN_CAST_KEYS.size() > 0 else "knight"
+
+
+## The sprite viewer (no TS twin among the lock captures: scripts/screenshot.mjs's `sprites` and `cast` open
+## `?debug=sprites&char=<key>` and shoot it): opened as main.gd opens it for `--debug=sprites --char=<key>`
+## (DebugMenuScene.sprite_viewer, then the stack replaced by it: Game.start without the loop, which the runner holds),
+## then SPRITES_STEPS steps and the shot, named after the scenario.
+func recipe_sprites() -> bool:
+	var key: String = ScreensRunner.sprite_key(_wanted)
+	var viewer: SpriteViewerScene = DebugMenuScene.sprite_viewer(game, key)
+	if viewer == null:
+		return fail("screens: no sprite viewer for \"%s\"" % key)
+	game.scenes.replace_all(viewer)
+	step(SPRITES_STEPS)
+	if top_kind() != "SpriteViewerScene":
+		return fail("the sprite viewer did not open (%s)" % top_kind())
+	return await shot(_wanted)

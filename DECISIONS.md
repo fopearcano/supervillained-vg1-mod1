@@ -5885,3 +5885,54 @@ Phase 02 (runtime core) on the way, the deviations from the TS and the plan it t
   the blur is a chain of SubViewports, one per PIXI pass.
 - Found on the way: GDScript keeps one constant for a function's `0.0` and `-0.0` literals (the conventions lint now
   refuses a literal `-0.0`; two phase 01 tests made -0 at run time).
+
+Phase 03 (assets and audio), the deviations from the TS and the plan it took (each in `docs/godot-port/STATUS.md`,
+"Deviations"; none changes a rule of the game; the owner can see only the ones marked so, and only in the DEBUG menu or if a
+delivered file goes missing):
+- **The placeholders are baked into pages.** The phase file asked for one PNG per drawing under
+  `godot/art-baked/<bank>/<palette>/`; the bake writes each distinct drawing once (deduplicated by size and pixels) into
+  1024-wide pages, `godot/art-baked/placeholders/page_NN.png`, with `index.json` naming, for the palette-independent
+  drawings (`common`) and for each palette (its canonical JSON, keyed by FNV-1a), which drawing each texture name uses:
+  3,342 drawings in 9 pages, 0.86 MB. The bake runs the real TS builds with run-time patches only (src/ untouched) and
+  tells a drawing from delivered art by object identity; delivered art is never copied. Each palette's table holds every
+  drawing `buildLevelTextures` makes (the palette built once more without its `environment`, which no drawing reads), so
+  `build.gd` is a faithful port: every entry made from its drawing, then `withEnvironmentArt` picks the delivered ones.
+  The registry fixtures (`godot/tests/fixtures/assets/`, a dump area so `godot:dump:check` polices them) record every
+  name each TS build registers with its file, region, anchor and trim; `test_registry.gd` rebuilds each in Godot.
+- **No fallback figures for delivered characters.** Every character has a delivered sheet or atlas that loads, so the TS
+  draws no `CAST_SPECS` figure and none is baked; a sheet missing in Godot shows the registry's white texture and its
+  warning (the TS would draw a figure). A palette the bake does not know (only if a bank failed to load) likewise
+  shows missing textures where the TS would draw with the THEMES colours.
+- **Textures are regions, not copies.** `Textures.Tex` is an `AtlasTexture` of the loaded PNG (a trimmed cast frame
+  placed by its margin, as PIXI's `orig`/`trim`) with its anchor in pixels; `pack_atlas` registers each region where it
+  lies, in the TS's packing order. Downscale and the tests read straight RGBA from the lossless imports (the TS reads
+  through a premultiplied canvas: a translucent pixel may differ by one step).
+- **Loading is synchronous.** A bank (`preload_environment_art`), the boot's sheets, the title's frames and the recorded
+  sounds load at once; the TS's "keep the old bank until the new one is decoded, last asked wins" has no intermediate
+  state here (a short hitch on OPTIONS > ART). Error texts of failed loads are the TS's where it writes them, else
+  Chromium's (`EncodingError: The source image cannot be decoded.`).
+- **The title's frames are made offline** by `scripts/godot/sync_art.py` with Pillow (Godot cannot decode the animated
+  WebP), cropped as `titleAnim.ts` crops and stored at twice the largest upright title width (248 x 334); other widths
+  are resized from those (bilinear on premultiplied pixels, as Chromium's high-quality resize behaves), so a sideways
+  title above 124 px wide is drawn up from them and a little softer than the TS's. Pillow and ffmpeg join
+  `scripts/godot/setup.sh`.
+- **Sounds are baked.** The synth is ported bit-exact (every patch, beat sound, the medieval loop and the band's
+  instruments equal the TS's float32 renders) and baked once by `godot/tools/bake_sounds.gd` into 16-bit WAVs at
+  22,050 Hz (`npm run godot:sounds`, `--check` in `godot:verify`); the band's bucket is the bark decoded by ffmpeg at
+  48 kHz (the AudioContext's rate on phones; the TS's DSP depends on the rate). The recordings' leading-silence trims are
+  a table measured from Chromium's decode. `AudioEngine` is a `Node` under `Game`: buses Master/Music/SFX, a pool of
+  players, the 45 ms throttle, delays and the clock counted on the logic clock (a delayed sound starts on the first step
+  at or after its time, up to 1/60 s late), gain ramps followed per frame, music paused in place, and a `locked` mode for
+  the runners and tests (nothing plays, as under the TS harness). A voice stopped before it starts never plays.
+- **Scaled sprites at half pixels** (seen in DEBUG > SPRITES, scale 0.375): Godot's vertex snap rounds an exact half
+  down and right and breaks texel ties upward, deterministically; PIXI on SwiftShader mostly rounds up and breaks ties
+  irregularly, so a tiny figure may sit 1 px apart or pick a neighbouring texel (the frame, direction, anchor and scale
+  are the TS's: `test_sprite_viewer_layout.gd`). Sprites at scale 1 are not affected. Owner-visible, DEBUG only.
+- **The DEBUG menu** gains SPRITES (every character, a page at a time; the viewer, also `--debug=sprites --char=<key>`),
+  SOUNDS (every effect and track by name, the story's added first, played with `always`) and ART (the bank in use);
+  OPTIONS' ART opened from it now switches the bank in use, as `WalkFlow.toggleArt` does, and its BACK rebuilds the menu
+  under the glitch (the stand-in for the title, phase 06).
+- **Data files.** `godot/data/` holds what the TS exports as data (maps with their final rows, themes, plans, level 1,
+  the manifest, the brief's strips, the edition lists), written by the `data` dump area and read with `JsData.load`
+  (doubles as "d:" bits). A JS object's integer-like keys come first, so the map parser rebuilds its markers in
+  ascending digit order.

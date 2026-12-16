@@ -3,8 +3,9 @@
 # port's TS tools (scripts/godot/tsconfig.json, 01), prepare (the art, the import, the parse of every .gd, tracked
 # or not), the unit tests, then the checks later phases add, each
 # run as soon as the phase that makes it has made it, by the name its phase file gives: npm run godot:dump:check
-# (01), godot:bake:check (02), python3 -I scripts/godot/edition_filter.py --check (06), npm run godot:tools-data
-# -- --check (16), npm run godot:smoke (02 on). Exit 1 on the first failure.
+# (01), godot:bake:check (02), godot:sounds:check (03: the synthesized sounds, godot/tools/bake_sounds.gd), python3 -I
+# scripts/godot/edition_filter.py --check (06), npm run godot:tools-data -- --check (16), npm run godot:smoke (02 on).
+# Exit 1 on the first failure.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 step() { printf '\n== verify: %s\n' "$*"; }
@@ -17,7 +18,7 @@ TRACKED=$(git ls-files godot/art godot/.godot build | wc -l)
 if [ -f scripts/godot/tsconfig.json ]; then step "typecheck of the port's TS tools (scripts/godot)"; npx tsc -p scripts/godot; fi
 step "prepare"; bash scripts/godot/prepare.sh
 step "unit tests"; bash scripts/godot/test.sh
-for check in godot:dump:check godot:bake:check; do
+for check in godot:dump:check godot:bake:check godot:sounds:check; do
   if has_script "$check"; then step "$check"; npm run --silent "$check"; fi
 done
 if [ -f scripts/godot/edition_filter.py ]; then step "edition filter"; python3 -I scripts/godot/edition_filter.py --check; fi

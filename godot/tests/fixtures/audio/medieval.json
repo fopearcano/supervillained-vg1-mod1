@@ -1,0 +1,4 @@
+{"source":"src/core/audio/medievalMusic.ts","cases":{
+"rate":8000,
+"format":"float32"
+}}

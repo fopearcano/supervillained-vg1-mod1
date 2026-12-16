@@ -9,7 +9,9 @@
 ## Until the title exists (phase 06) the first scene is the DEBUG menu (automation/debug_menu.gd, README D13): every
 ## build opens on it, the debug APK, the release APK and the web export alike. The Flow and the debug URLs that need
 ## the story or the walk (`?skip=game` and `?level=`, `?story=`, `?auto=` with `skill`, `ending`, `choice`, `?as=`) come
-## in phases 06 and 09; `?debug=sprites&char=` (the sprite viewer) with its screen.
+## in phases 06 and 09. Phase 03: `?debug=sprites&char=<key>` (`--debug=sprites --char=<key>`): the sprite viewer for
+## that character (Zampano when `char` is absent) is the first scene instead (DebugMenuScene.sprite_viewer: its art made
+## sure of, then the viewer); a key the manifest lacks is an error and the DEBUG menu opens (the TS's boot fails on it).
 extends Node2D
 
 
@@ -24,7 +26,11 @@ func _ready() -> void:
 	var game: Game = Boot.boot_game(self)
 	# Android hardware back button (Game's back_requested: MainActivity's `svback` in the TS).
 	game.back_requested.connect(func() -> void: _back(game))
-	game.start(DebugMenuScene.new(game))
+	var first: SvScene = null
+	if args.debug == "sprites":
+		var asked: Variant = args.param("char")
+		first = DebugMenuScene.sprite_viewer(game, asked if asked is String else "zampano")
+	game.start(first if first != null else DebugMenuScene.new(game))
 	# Debug/automation hook (the TS's `window.__sv`, used by the Playwright scripts): the autoload Sv.
 	Runner.attach_sv(game, args)
 	if args.runner != "":

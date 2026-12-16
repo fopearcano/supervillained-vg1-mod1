@@ -32,6 +32,9 @@ func _init() -> void:
 	# Pessimistic exit first: if a script error aborts _init below, the tree still quits (code 2)
 	# instead of idling forever.
 	quit(2)
+	# No test plays a sound: the audio engine stays locked, as the TS tests' engine has no AudioContext (a test that
+	# needs it unlocked sets AudioEngine.locked and puts it back).
+	AudioEngine.locked = true
 	var counter := ErrorCounter.new()
 	OS.add_logger(counter)
 	var args := OS.get_cmdline_user_args()

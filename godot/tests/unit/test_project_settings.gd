@@ -76,5 +76,6 @@ func test_the_automation_bridge_is_the_one_autoload() -> void:
 	var sv: Node = script.new()
 	check_eq(sv.call("attached"), false, "Sv is passive until the entry attaches the game")
 	check_eq(sv.call("top"), null, "no top scene before attach")
-	check_eq(sv.call("art"), {}, "no art diagnostics before phase 03")
+	# `__sv.art()`: the environment art's diagnostics (EnvironmentArt.environment_diagnostics), with the TS's keys.
+	check_eq((sv.call("art") as Dictionary).keys(), ["bank", "loadedZones", "warnings"], "the art diagnostics' keys")
 	sv.free()

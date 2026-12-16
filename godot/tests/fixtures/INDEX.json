@@ -540,6 +540,66 @@
    "source": "src/core/assets/build.ts",
    "commit": "957cac47bbb382e655773953bca67b8297744c34"
   },
+  "audio/band_sounds": {
+   "area": "audio",
+   "name": "band_sounds",
+   "source": "src/core/audio/bandSounds.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "audio/beat_sounds": {
+   "area": "audio",
+   "name": "beat_sounds",
+   "source": "src/core/audio/beatSounds.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "audio/bucket_bark": {
+   "area": "audio",
+   "name": "bucket_bark",
+   "source": "src/core/audio/bandSounds.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "audio/bucket_decoded": {
+   "area": "audio",
+   "name": "bucket_decoded",
+   "source": "src/core/audio/bandSounds.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "audio/bus_gains": {
+   "area": "audio",
+   "name": "bus_gains",
+   "source": "src/core/audio/engine.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "audio/durations": {
+   "area": "audio",
+   "name": "durations",
+   "source": "src/core/audio/synth.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "audio/medieval": {
+   "area": "audio",
+   "name": "medieval",
+   "source": "src/core/audio/medievalMusic.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "audio/note_freq": {
+   "area": "audio",
+   "name": "note_freq",
+   "source": "src/core/audio/synth.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "audio/sounds": {
+   "area": "audio",
+   "name": "sounds",
+   "source": "src/core/audio/patches.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "audio/trims": {
+   "area": "audio",
+   "name": "trims",
+   "source": "src/core/audio/engine.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
   "buildings/block_pixels": {
    "area": "buildings",
    "name": "block_pixels",
@@ -1283,6 +1343,30 @@
    "name": "renders",
    "source": "src/core/render/text/pixelText.ts",
    "commit": "b29d6262ba57f6b5ec5075dd86d7c22ceb2c75b7"
+  },
+  "title/frames": {
+   "area": "title",
+   "name": "frames",
+   "source": "src/core/assets/titleAnim.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "title/pixels": {
+   "area": "title",
+   "name": "pixels",
+   "source": "src/core/assets/titleAnim.ts, src/core/assets/titleArt.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "viewer/layout_grid": {
+   "area": "viewer",
+   "name": "layout_grid",
+   "source": "src/ui/screens/spriteViewerScene.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "viewer/scenes": {
+   "area": "viewer",
+   "name": "scenes",
+   "source": "src/ui/screens/spriteViewerScene.ts",
+   "commit": "1477830c9d57d7c3b3337e5a0e174d12138084d3"
   },
   "viewport/grid": {
    "area": "viewport",

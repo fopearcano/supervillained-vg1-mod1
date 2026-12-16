@@ -1,20 +1,35 @@
 ## New, no TS twin (docs/godot-port/README.md, D13): the DEBUG menu, a development aid of the debug exports (the test
 ## APKs), not game UI. The TS game's debug URLs cannot be typed on a phone; this menu reaches the same things. Until the
-## title exists (phase 06) every build opens on it (main.gd), the web export included; later phases add rows (SPRITES,
-## SOUNDS, ART in 03, STAGES in 04, GREEN ZONE in 05, PLAY SCENE and STORY UI in 07) and, once the title has it, it
-## opens from the title (a finger held on the logo for two seconds, or F2) in debug exports only.
+## title exists (phase 06) every build opens on it (main.gd), the web export included; later phases add rows (STAGES in
+## 04, GREEN ZONE in 05, PLAY SCENE and STORY UI in 07) and, once the title has it, it opens from the title (a finger
+## held on the logo for two seconds, or F2) in debug exports only.
 ##
 ## Phase 02: OPTIONS, CONTROLS, CONFIRM (a test question) and QUIT. It stands for the full game's title where the
 ## screens of this phase open from: OPTIONS is the full game's (src/core/flow/walkFlow.ts `openOptions` with
 ## src/core/flow/flow.ts `moreOptions`, the rows of src/ui/screens/story/storyOptions.ts), opened over it as WalkFlow's
 ## `overTitle` opens it over the title (this menu hidden while it is open, shown again by `closeOverTitle`); QUIT is
 ## WalkFlow's `quit`; Android Back is QUIT, as on the title (TitleScene.back), and Escape does nothing here, as there
-## (the title reads no `back` action). Rows that act on later systems change the setting only: ART (the bank is loaded
-## from phase 03), WORLD (the stages from 04); LEVELS (REPLAY) and the WONDERS BOOK do nothing until their screens
-## exist (07 and 09). WalkFlow's and Flow's own ports (06, 09) replace these stand-ins.
+## (the title reads no `back` action). WORLD changes the setting only (the stages come in 04); LEVELS (REPLAY) and the
+## WONDERS BOOK do nothing until their screens exist (07 and 09). WalkFlow's and Flow's own ports (06, 09) replace these
+## stand-ins.
 ##
-## `actions` (a Dictionary of Callables: "options", "controls", "confirm", "quit") is what scripts call, as the TS lock
-## captures call the title's (`window.__sv.top().actions.options()`): `Runner.sv().top().actions["options"].call()`.
+## Phase 03: SPRITES, SOUNDS and ART.
+## - SPRITES: every character (Manifest.CHARACTERS, in its order) in a list a page at a time (DebugListScene); a pick
+##   opens the sprite viewer (ui/screens/sprite_viewer_scene.gd) as `?debug=sprites&char=<key>` opens it (main.ts:
+##   the character's art first, `ensureCharacters`; `sprite_viewer`, which main.gd's `--debug=sprites --char=<key>` and
+##   the screenshots use too). Back (Android's, or Escape) closes the viewer, then the list.
+## - SOUNDS: every sound effect, then every music track, by name (AudioEngine.sound_names, track_names), with the
+##   story's own added first as StoryFlow adds them (its music, the One-Dog Band's and the beat games' sounds); a pick
+##   plays the effect, or starts the track (stops it when it is the one playing). A development list.
+## - ART: the art bank in use (ART: NEW (TEST) / ART: CURRENT, as OPTIONS labels it: the bank last asked for,
+##   EnvironmentArt.wanted_art_bank) switched as WalkFlow.toggleArt switches it: the setting saved, the other bank
+##   loaded (EnvironmentArt.preload_environment_art; synchronous here) and a click. OPTIONS' ART row does the same now,
+##   and OPTIONS' BACK, when the bank changed while it was open, builds this menu again under a glitch, as WalkFlow's
+##   BACK builds the title again (its backdrop is drawn in the bank of its time; nothing here is yet).
+##
+## `actions` (a Dictionary of Callables: "options", "controls", "confirm", "sprites", "sounds", "art", "quit") is what
+## scripts call, as the TS lock captures call the title's (`window.__sv.top().actions.options()`):
+## `Runner.sv().top().actions["options"].call()`.
 class_name DebugMenuScene
 extends Overlay
 
@@ -36,7 +51,7 @@ const GUARD: float = 0.25
 
 var heading: PixelText = Overlay.big("DEBUG", Retro.C.yellow, 2)
 var menu: Menu
-## What the rows do, by name (scripts call them): "options", "controls", "confirm", "quit".
+## What the rows do, by name (scripts call them): "options", "controls", "confirm", "sprites", "sounds", "art", "quit".
 var actions: Dictionary[String, Callable] = {}
 
 
@@ -48,12 +63,18 @@ func _init(p_game: Game) -> void:
 		"options": open_options,
 		"controls": open_controls,
 		"confirm": open_confirm,
+		"sprites": open_sprites,
+		"sounds": open_sounds,
+		"art": toggle_art,
 		"quit": quit,
 	}
 	var items: Array[Menu.MenuItem] = [
 		Menu.item("OPTIONS", actions["options"], Retro.C.cyan),
 		Menu.item("CONTROLS", actions["controls"], Retro.C.green),
 		Menu.item("CONFIRM", actions["confirm"], Retro.C.yellow),
+		Menu.item("SPRITES", actions["sprites"], Retro.C.orange),
+		Menu.item("SOUNDS", actions["sounds"], Retro.C.orange),
+		Menu.item(func() -> String: return DebugMenuScene.art_label(), actions["art"], Retro.C.cyan),
 		Menu.item("QUIT", actions["quit"], Retro.C.pink),
 	]
 	menu = Menu.new(items, 160, 18, 6)
@@ -103,11 +124,16 @@ func close_over_title() -> void:
 		top.root.visible = true
 
 
-## OPTIONS, the full game's (WalkFlow.openOptions with Flow.moreOptions). The TS's ART row reads and switches the art
-## bank in use (`wantedArtBank()`, the saved choice or `?art=`) and BACK builds the title again when it changed; there is
-## no bank before phase 03, so ART reads and switches the saved choice (Settings.new_art) and BACK only closes.
+## OPTIONS, the full game's (WalkFlow.openOptions with Flow.moreOptions). ART reads and switches the art bank in use
+## (the bank last asked for: the saved choice or `--art=`); BACK, when the bank changed while OPTIONS was open, has the
+## bank loaded and builds this menu again under a glitch (WalkFlow's BACK builds the title again, whose backdrop is
+## drawn in the bank of its time), unless another screen is on top by then.
 func open_options() -> void:
 	var s: Settings = game.settings
+	# The bank when OPTIONS opened; BACK pressed once the bank changed (rule 7: lambdas share state through a Dictionary);
+	# the scene itself held weakly (its actions hold this Dictionary: a strong hold would be a cycle never freed).
+	var art_at_open: String = EnvironmentArt.wanted_art_bank()
+	var st: Dictionary = {"leaving": false, "options": null}
 	var options: OptionsScene = OptionsScene.new(game, {
 		"toggle_sound": _toggle_sound,
 		"muted": func() -> bool: return s.muted,
@@ -120,16 +146,30 @@ func open_options() -> void:
 		"settings": _story_settings(),
 		"screens": _story_screens(),
 		"controls": _open_controls,
-		"new_art": func() -> bool: return game.settings.new_art,
-		"toggle_art": _toggle_art,
+		"new_art": func() -> bool: return EnvironmentArt.wanted_art_bank() == "new",
+		# WalkFlow.toggleArt (this menu's ART row redrawn under OPTIONS too).
+		"toggle_art": func() -> void:
+			if not st["leaving"]:
+				toggle_art(),
 		"world_look": func() -> String: return game.world_look,
 		"cycle_world": _cycle_world,
 		"landscape": func() -> bool: return s.landscape,
 		"toggle_landscape": func() -> void:
-			game.update_settings(func(st: Settings) -> void: st.landscape = not st.landscape)
+			game.update_settings(func(p: Settings) -> void: p.landscape = not p.landscape)
 			game.audio.play("click"),
-		"back": close_over_title,
+		"back": func() -> void:
+			if EnvironmentArt.wanted_art_bank() == art_at_open:
+				close_over_title()
+				return
+			if st["leaving"]:
+				return
+			st["leaving"] = true
+			# The TS awaits the bank's decoding; here it loads at once.
+			EnvironmentArt.preload_environment_art(EnvironmentArt.wanted_art_bank())
+			if game.scenes.top == (st["options"] as WeakRef).get_ref():
+				_glitch(to_title),
 	})
+	st["options"] = weakref(options)
 	over_title(options)
 
 
@@ -145,6 +185,108 @@ func open_confirm() -> void:
 		"yes": close_over_title,
 		"no": close_over_title,
 	}))
+
+
+## SPRITES: every character in a list (DebugListScene); a pick opens the sprite viewer, whose Back comes back to the
+## list; the list's BACK to this menu.
+func open_sprites() -> void:
+	var keys: PackedStringArray = PackedStringArray(Manifest.CHARACTERS.keys())
+	over_title(DebugListScene.new(game, "SPRITES", Retro.C.yellow, keys,
+		func(i: int) -> String: return keys[i].to_upper(),
+		func(i: int) -> void: open_sprite_viewer(keys[i]),
+		close_over_title))
+
+
+## The sprite viewer for `key` over the list (or this menu); its Back closes it.
+func open_sprite_viewer(key: String) -> void:
+	var viewer: SpriteViewerScene = DebugMenuScene.sprite_viewer(game, key)
+	if viewer == null:
+		return
+	# (Not `remove(viewer)`: the viewer holding a Callable that holds it would be a cycle never freed.)
+	viewer.on_back = func() -> void:
+		if game.scenes.top is SpriteViewerScene:
+			game.scenes.pop()
+	game.scenes.push(viewer)
+
+
+## The sprite viewer for `key` as `?debug=sprites&char=<key>` opens it (main.ts): the character's art made sure of
+## first (Build.ensure_characters), then the viewer, not yet on the stack. A key the manifest lacks is an error (the TS
+## fails on it: CHARACTERS[key] is undefined) and gives null.
+static func sprite_viewer(p_game: Game, key: String) -> SpriteViewerScene:
+	if not Manifest.CHARACTERS.has(key):
+		push_error("[sprites] no character '%s'" % key)
+		return null
+	var keys: Array[String] = [key]
+	Build.ensure_characters(keys)
+	return SpriteViewerScene.new(p_game, key)
+
+
+## The entry names of SOUNDS' tracks: "music:<track>" (a track may share an effect's name).
+const TRACK_PREFIX: String = "music:"
+
+
+## SOUNDS: every sound effect and every music track by name (the story's added first, as StoryFlow adds them: its
+## music, then the One-Dog Band's sounds, then the beat games'); a pick plays the effect, or starts the track, or stops
+## it when it is the one playing (its row says ON).
+func open_sounds() -> void:
+	game.audio.add_music(StoryMusic.STORY_MUSIC_FILES)
+	game.audio.add_sounds(BandSounds.BAND_SOUNDS)
+	game.audio.add_sounds(BeatSounds.BEAT_SOUNDS)
+	var effects: PackedStringArray = game.audio.sound_names()
+	var names: PackedStringArray = effects.duplicate()
+	for track: String in game.audio.track_names():
+		names.append(TRACK_PREFIX + track)
+	over_title(DebugListScene.new(game, "SOUNDS", Retro.C.yellow, names,
+		func(i: int) -> String: return _sound_label(names[i]),
+		func(i: int) -> void: play_sound(names[i]),
+		close_over_title))
+
+
+## A SOUNDS row: the effect's name, or MUSIC and the track's (ON while it plays).
+func _sound_label(entry: String) -> String:
+	if not entry.begins_with(TRACK_PREFIX):
+		return entry.to_upper()
+	var track: String = entry.trim_prefix(TRACK_PREFIX)
+	return "MUSIC %s%s" % [track.to_upper(), " ON" if _playing(track) else ""]
+
+
+## A SOUNDS pick: plays the effect (`always`: each pick is heard, however quick, past the engine's 45 ms throttle of a
+## name); starts the track (AudioEngine.play_track), or stops it when it is the one playing.
+func play_sound(entry: String) -> void:
+	if not entry.begins_with(TRACK_PREFIX):
+		game.audio.play(entry, {"always": true})
+		return
+	var track: String = entry.trim_prefix(TRACK_PREFIX)
+	if _playing(track):
+		game.audio.stop_music()
+	else:
+		game.audio.play_track(track)
+
+
+func _playing(track: String) -> bool:
+	return game.audio.current_track() == track and game.audio.wants_music()
+
+
+## ART: the other bank (WalkFlow.toggleArt), the row's label redrawn.
+func toggle_art() -> void:
+	_toggle_art()
+	menu.refresh_labels()
+
+
+## The ART row's label: the bank last asked for (OptionsScene's ART row).
+static func art_label() -> String:
+	return "ART: NEW (TEST)" if EnvironmentArt.wanted_art_bank() == "new" else "ART: CURRENT"
+
+
+## WalkFlow.toTitle's stand-in: this menu built again (the stack replaced by a new DEBUG menu).
+func to_title() -> void:
+	game.scenes.replace_all(DebugMenuScene.new(game))
+
+
+## WalkFlow.glitch: the glitch sound and the transition, `mid` at its midpoint.
+func _glitch(mid: Callable) -> void:
+	game.audio.play("glitch")
+	game.transition.play(mid)
 
 
 ## QUIT: closes the app on Android; a browser tab or an iOS app cannot close itself, so it says goodbye
@@ -200,10 +342,12 @@ func _cycle_sounds() -> void:
 	game.audio.play("click", {"delay": Config.AUDIO.LEVEL_CLICK_DELAY})
 
 
-## OPTIONS > ART (WalkFlow.toggleArt): the other bank, saved; the bank itself is loaded from phase 03.
+## OPTIONS > ART (WalkFlow.toggleArt, a temporary testing option): the other environment art bank than the one shown
+## (`--art=` included), saved, and loaded now; every stage built from then on is drawn in it.
 func _toggle_art() -> void:
-	var next: String = "current" if game.settings.new_art else "new"
+	var next: String = "current" if EnvironmentArt.wanted_art_bank() == "new" else "new"
 	game.update_settings(func(st: Settings) -> void: st.new_art = next == "new")
+	EnvironmentArt.preload_environment_art(next)
 	game.audio.play("click")
 
 
