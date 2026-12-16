@@ -70,59 +70,59 @@ platforms, switch-over.
 | `src/content/campaign/titles.ts` | 11 | `godot/src/content/campaign/titles.gd` | PORT | 07 | todo |  |
 | `src/content/campaign/types.ts` | 51 | `godot/src/content/campaign/types.gd` | PORT | 07 | todo | class_name CampaignTypes |
 | `src/content/levels/index.ts` | 9 | `godot/src/content/levels/levels.gd` | PORT | 04 | todo |  |
-| `src/content/levels/level1.ts` | 248 | `godot/data/levels/level1.json` | DATA+PORT | 04 | todo | rows exported (the generator stays a TS check); def loaded by godot/src/content/levels/levels.gd |
-| `src/content/maps/cityPlan.ts` | 697 | `godot/data/plans/city.json, venice.json` | DATA | 04 | todo | buildings, places, spots; loader in story_maps.gd |
-| `src/content/maps/errands/index.ts` | 18 | `godot/data/maps/<key>.json` | DATA | 04 | todo | errand stages, same format as the story maps |
-| `src/content/maps/errands/level2.ts` | 125 | `godot/data/maps/<key>.json` | DATA | 04 | todo | errand stages, same format as the story maps |
-| `src/content/maps/errands/level3.ts` | 72 | `godot/data/maps/<key>.json` | DATA | 04 | todo | errand stages, same format as the story maps |
-| `src/content/maps/errands/level4.ts` | 131 | `godot/data/maps/<key>.json` | DATA | 04 | todo | errand stages, same format as the story maps |
-| `src/content/maps/errands/level5.ts` | 135 | `godot/data/maps/<key>.json` | DATA | 04 | todo | errand stages, same format as the story maps |
-| `src/content/maps/errands/level6.ts` | 135 | `godot/data/maps/<key>.json` | DATA | 04 | todo | errand stages, same format as the story maps |
-| `src/content/maps/errands/level7.ts` | 76 | `godot/data/maps/<key>.json` | DATA | 04 | todo | errand stages, same format as the story maps |
-| `src/content/maps/errands/level8.ts` | 138 | `godot/data/maps/<key>.json` | DATA | 04 | todo | errand stages, same format as the story maps |
-| `src/content/maps/mapRows.ts` | 82 | `godot/data/maps/` | DATA | 04 | todo | applied by the exporter; the runtime needs only final rows |
-| `src/content/maps/storyMaps.ts` | 1027 | `godot/data/maps/<key>.json + godot/data/themes.json` | DATA | 04 | todo | final rows (after structureStoryRows), exported in phase 03; loader story_maps.gd |
-| `src/content/maps/venicePlan.ts` | 399 | `godot/data/plans/city.json, venice.json` | DATA | 04 | todo | buildings, places, spots; loader in story_maps.gd |
+| `src/content/levels/level1.ts` | 248 | `godot/data/levels/level1.json` | DATA+PORT | 04 | todo | rows exported (the generator stays a TS check); def loaded by godot/src/content/levels/levels.gd; exported in 03 (a4d11c3, data.dump.ts) |
+| `src/content/maps/cityPlan.ts` | 697 | `godot/data/plans/city.json, venice.json` | DATA | 04 | todo | buildings, places, spots; loader in story_maps.gd; exported in 03 (a4d11c3, data.dump.ts) |
+| `src/content/maps/errands/index.ts` | 18 | `godot/data/maps/<key>.json` | DATA | 04 | todo | errand stages, same format as the story maps; exported in 03 (a4d11c3, data.dump.ts) |
+| `src/content/maps/errands/level2.ts` | 125 | `godot/data/maps/<key>.json` | DATA | 04 | todo | errand stages, same format as the story maps; exported in 03 (a4d11c3, data.dump.ts) |
+| `src/content/maps/errands/level3.ts` | 72 | `godot/data/maps/<key>.json` | DATA | 04 | todo | errand stages, same format as the story maps; exported in 03 (a4d11c3, data.dump.ts) |
+| `src/content/maps/errands/level4.ts` | 131 | `godot/data/maps/<key>.json` | DATA | 04 | todo | errand stages, same format as the story maps; exported in 03 (a4d11c3, data.dump.ts) |
+| `src/content/maps/errands/level5.ts` | 135 | `godot/data/maps/<key>.json` | DATA | 04 | todo | errand stages, same format as the story maps; exported in 03 (a4d11c3, data.dump.ts) |
+| `src/content/maps/errands/level6.ts` | 135 | `godot/data/maps/<key>.json` | DATA | 04 | todo | errand stages, same format as the story maps; exported in 03 (a4d11c3, data.dump.ts) |
+| `src/content/maps/errands/level7.ts` | 76 | `godot/data/maps/<key>.json` | DATA | 04 | todo | errand stages, same format as the story maps; exported in 03 (a4d11c3, data.dump.ts) |
+| `src/content/maps/errands/level8.ts` | 138 | `godot/data/maps/<key>.json` | DATA | 04 | todo | errand stages, same format as the story maps; exported in 03 (a4d11c3, data.dump.ts) |
+| `src/content/maps/mapRows.ts` | 82 | `godot/data/maps/` | DATA | 04 | todo | applied by the exporter; the runtime needs only final rows; exported in 03 (a4d11c3, data.dump.ts) |
+| `src/content/maps/storyMaps.ts` | 1027 | `godot/data/maps/<key>.json + godot/data/themes.json` | DATA | 04 | todo | final rows (after structureStoryRows), exported in phase 03; loader story_maps.gd; exported in 03 (a4d11c3, data.dump.ts) |
+| `src/content/maps/venicePlan.ts` | 399 | `godot/data/plans/city.json, venice.json` | DATA | 04 | todo | buildings, places, spots; loader in story_maps.gd; exported in 03 (a4d11c3, data.dump.ts) |
 | `src/core/app/boot.ts` | 48 | `godot/src/core/app/boot.gd` | PORT | 02 | done (2c45838) | class_name Boot; boot_game(parent, boot) makes Game a child of main.gd's node; the art builds are stubs until 03 (title player 06) |
 | `src/core/app/display.ts` | 120 | `godot/src/core/app/display.gd` | PORT | 02 | done (2c45838) | class_name Display; the Viewport interface is the inner class SvViewport (Godot refuses an inner class named Viewport), Insets; safe_area_insets from DisplayServer (the window's rect intersected); touch_screen() with Display.touch_override (automation) |
 | `src/core/app/game.ts` | 175 | `godot/src/core/app/game.gd` | PORT | 02 | done (2c45838) | class_name Game, a Node made by Boot (not an autoload); logical_view (SubViewport) + present (TextureRect); window_override; signals back_requested, window_blur, visibility_changed; _step/_frame private; the AudioEngine is a stub with the TS interface until 03 |
 | `src/core/app/loop.ts` | 77 | `godot/src/core/app/loop.gd` | PORT | 02 | done (2c45838) | class_name Loop: inner FixedStep (advance returns Loop.Advance {steps, alpha}), GameLoop (tick(elapsed) is the requestAnimationFrame callback, called by Game._process; step_now) |
 | `src/core/app/native.ts` | 47 | `godot/src/core/app/native.gd` | PORT | 02 | done (2c45838) | class_name Native; set_auto_rotate through DisplayServer.screen_set_orientation (SCREEN_SENSOR / PORTRAIT); open_url through OS.shell_open (http/https on phones) |
-| `src/core/assets/animationTiming.ts` | 23 | `godot/src/core/assets/animation_timing.gd` | DATA+PORT | 03 | todo | tables exported to godot/data/manifest.json; functions ported |
-| `src/core/assets/briefArt.ts` | 12 | `godot/data/brief_art.json` | DATA | 03 | todo | written by the art importer (exporter until phase 16) |
-| `src/core/assets/build.ts` | 373 | `godot/src/core/assets/build.gd` | PORT | 03 | todo | draws nothing: the placeholders come from the bake index (godot/art-baked/index.json, phase 03) |
-| `src/core/assets/downscale.ts` | 56 | `godot/src/core/assets/downscale.gd` | PORT | 03 | todo |  |
-| `src/core/assets/environment.ts` | 469 | `godot/src/core/assets/environment.gd` | PORT | 03 | todo | class_name EnvironmentArt |
-| `src/core/assets/environmentLandmarks.ts` | 488 | `godot/src/core/assets/environment_landmarks.gd` | PORT+BAKE | 03 | todo | rules ported; drawings baked |
-| `src/core/assets/gomonaAnimationTiming.ts` | 38 | `godot/src/core/assets/gomona_animation_timing.gd` | DATA+PORT | 03 | todo | tables exported to godot/data/manifest.json; functions ported |
-| `src/core/assets/gomonaCharacter.ts` | 4 | `godot/src/core/assets/gomona_character.gd` | DATA+PORT | 03 | todo | tables exported to godot/data/manifest.json; functions ported |
-| `src/core/assets/index.ts` | 144 | `godot/src/core/assets/textures.gd` | PORT | 03 | todo | TextureRegistry |
-| `src/core/assets/manifest.ts` | 599 | `godot/src/core/assets/manifest.gd` | DATA+PORT | 03 | todo | tables exported to godot/data/manifest.json; functions ported |
-| `src/core/assets/menomaleAnimationTiming.ts` | 38 | `godot/src/core/assets/menomale_animation_timing.gd` | DATA+PORT | 03 | todo | tables exported to godot/data/manifest.json; functions ported |
-| `src/core/assets/menomaleCharacter.ts` | 4 | `godot/src/core/assets/menomale_character.gd` | DATA+PORT | 03 | todo | tables exported to godot/data/manifest.json; functions ported |
-| `src/core/assets/nativeCast.ts` | 97 | `godot/src/core/assets/native_cast.gd` | DATA+PORT | 03 | todo | tables exported to godot/data/manifest.json; functions ported |
-| `src/core/assets/pixelBuffer.ts` | 133 | `godot/src/core/assets/pixel_buffer.gd` | PORT | 03 | todo | needed by the building block only |
-| `src/core/assets/placeholders/buildingArt.ts` | 379 | `godot/src/core/assets/placeholders/building_art.gd` | PORT | 03 | todo | the labelled block is the live placeholder for any undelivered building |
-| `src/core/assets/placeholders/cast.ts` | 155 | `godot/art-baked/` | BAKE | 03 | todo | code-drawn placeholder art baked to PNG once, not ported |
-| `src/core/assets/placeholders/critters.ts` | 611 | `godot/art-baked/` | BAKE | 03 | todo | code-drawn placeholder art baked to PNG once, not ported |
-| `src/core/assets/placeholders/headGear.ts` | 123 | `godot/art-baked/` | BAKE | 03 | todo | code-drawn placeholder art baked to PNG once, not ported |
-| `src/core/assets/placeholders/items.ts` | 261 | `godot/art-baked/` | BAKE | 03 | todo | code-drawn placeholder art baked to PNG once, not ported |
-| `src/core/assets/placeholders/props.ts` | 163 | `godot/art-baked/` | BAKE | 03 | todo | code-drawn placeholder art baked to PNG once, not ported |
-| `src/core/assets/placeholders/steedArt.ts` | 121 | `godot/art-baked/ + godot/data/manifest.json` | BAKE+DATA | 03 | todo | drawing baked; STEED_FRAMES, STEED_SCHEMES, STEED_SCHEME_INDEX, STEED_W, STEED_H, STEED_ANCHOR, STEED_SADDLE exported (steed.gd reads them) |
-| `src/core/assets/placeholders/storyArt.ts` | 928 | `godot/art-baked/` | BAKE | 03 | todo | code-drawn placeholder art baked to PNG once, not ported |
-| `src/core/assets/placeholders/tiles.ts` | 227 | `godot/art-baked/` | BAKE | 03 | todo | code-drawn placeholder art baked to PNG once, not ported |
-| `src/core/assets/professorCharacter.ts` | 32 | `godot/src/core/assets/professor_character.gd` | DATA+PORT | 03 | todo | tables exported to godot/data/manifest.json; functions ported |
-| `src/core/assets/terrainArt.ts` | 185 | `godot/src/core/assets/terrain_art.gd` | PORT | 03 | todo |  |
-| `src/core/assets/titleAnim.ts` | 208 | `godot/src/core/assets/title_anim.gd` | PORT+DATA | 03 | todo | frames extracted from the WebP by scripts/godot/sync_art.py; TitlePlayer ported (used in phase 06) |
-| `src/core/assets/titleArt.ts` | 73 | `godot/src/core/assets/title_art.gd` | PORT | 03 | todo |  |
-| `src/core/audio/bandSounds.ts` | 153 | `godot/src/core/audio/band_sounds.gd` | PORT+BAKE | 03 | todo | bucketBark DSP on the decoded bark baked to WAV; BandId (07) is a string union: String here, no class needed |
-| `src/core/audio/beatSounds.ts` | 45 | `godot/src/core/audio/beat_sounds.gd` | PORT | 03 | todo | synth definitions; sounds baked to WAV by godot/tools/bake_sounds.gd; BeatVoice (11) is a string union: String here, no class needed |
-| `src/core/audio/engine.ts` | 418 | `godot/src/core/audio/audio_engine.gd` | PORT | 03 | todo | buses, players, ducking; "locked" mode for automation; class_name AudioEngine |
-| `src/core/audio/files.ts` | 61 | `godot/src/core/audio/files.gd` | PORT | 03 | todo | res:// paths + the trims table |
-| `src/core/audio/medievalMusic.ts` | 50 | `godot/src/core/audio/medieval_music.gd` | PORT | 03 | todo | synth definitions; sounds baked to WAV by godot/tools/bake_sounds.gd |
-| `src/core/audio/patches.ts` | 72 | `godot/src/core/audio/patches.gd` | PORT | 03 | todo | synth definitions; sounds baked to WAV by godot/tools/bake_sounds.gd |
-| `src/core/audio/storyMusic.ts` | 31 | `godot/src/core/audio/story_music.gd` | PORT | 03 | todo | res:// paths + the trims table |
-| `src/core/audio/synth.ts` | 125 | `godot/src/core/audio/synth.gd` | PORT | 03 | todo |  |
+| `src/core/assets/animationTiming.ts` | 23 | `godot/src/core/assets/animation_timing.gd` | DATA+PORT | 03 | done (a4d11c3) | functions ported (animation_duration; animation_frame returns an int); the module has no table (exports functions only) |
+| `src/core/assets/briefArt.ts` | 12 | `godot/data/brief_art.json` | DATA | 03 | done (a4d11c3) | written by the art importer, exported by data.dump.ts until phase 16 |
+| `src/core/assets/build.ts` | 373 | `godot/src/core/assets/build.gd` | PORT | 03 | done (4dbd4cc) | class_name Build; the drawings from the bake (Build.baked over godot/art-baked/placeholders/index.json, every drawing buildLevelTextures makes), withEnvironmentArt picks the delivered ones as the TS; synchronous (ensure_characters, build_global_textures); Godot-only canonical_json, palette_key, baked, reset_for_tests; BootArt from_data |
+| `src/core/assets/downscale.ts` | 56 | `godot/src/core/assets/downscale.gd` | PORT | 03 | done (4dbd4cc) | read_pixels of a Textures.Tex (straight RGBA of the lossless import); reduced_texture an ImageTexture |
+| `src/core/assets/environment.ts` | 469 | `godot/src/core/assets/environment.gd` | PORT | 03 | done (4dbd4cc) | class_name EnvironmentArt; both banks loaded synchronously; frames as Textures.Region of the PNGs (no copy); BANK_DIRS a static var for tests; BankState.preload is `preloaded` (keyword); reset_for_tests |
+| `src/core/assets/environmentLandmarks.ts` | 488 | `godot/src/core/assets/environment_landmarks.gd` | PORT+BAKE | 03 | done (4dbd4cc) | rules ported (styles, frame, variants, names, exit_landmark_art); the drawings (drawExitLandmark, drawCityGate, drawGardenWicket) baked per palette |
+| `src/core/assets/gomonaAnimationTiming.ts` | 38 | `godot/src/core/assets/gomona_animation_timing.gd` | DATA+PORT | 03 | done (a4d11c3) | make_gomona_definition, GOMONA_ANIMS |
+| `src/core/assets/gomonaCharacter.ts` | 4 | `godot/src/core/assets/gomona_character.gd` | DATA+PORT | 03 | done (a4d11c3) | tables exported to godot/data/manifest.json; functions ported |
+| `src/core/assets/index.ts` | 144 | `godot/src/core/assets/textures.gd` | PORT | 03 | done (a4d11c3) | class_name Textures: TextureRegistry (set_tex, has, get_tex, missing), Tex (an AtlasTexture of the frame, anchor in pixels, trim as the margin), Region (the TS PixelBuffer image as a place in a loaded image), AtlasEntry; pack_atlas registers each region where it lies (no copy), in the TS packing order |
+| `src/core/assets/manifest.ts` | 599 | `godot/src/core/assets/manifest.gd` | DATA+PORT | 03 | done (a4d11c3) | tables from godot/data/manifest.json (CharacterDef, SpriteDef, AnimDef, HeadFit, GearFit inner classes; an absent optional is "", empty or null); costume_for, head_fit, texture_name, sprite_name; CHARACTERS entries equal the modules' exports but are not the same objects (static init order) |
+| `src/core/assets/menomaleAnimationTiming.ts` | 38 | `godot/src/core/assets/menomale_animation_timing.gd` | DATA+PORT | 03 | done (a4d11c3) | tables exported to godot/data/manifest.json; functions ported |
+| `src/core/assets/menomaleCharacter.ts` | 4 | `godot/src/core/assets/menomale_character.gd` | DATA+PORT | 03 | done (a4d11c3) | tables exported to godot/data/manifest.json; functions ported |
+| `src/core/assets/nativeCast.ts` | 97 | `godot/src/core/assets/native_cast.gd` | DATA+PORT | 03 | done (a4d11c3) | HUMANS, HUMAN_CAST_KEYS, human_pack, HUMAN_CAST, DOGE_CHARACTER |
+| `src/core/assets/pixelBuffer.ts` | 133 | `godot/src/core/assets/pixel_buffer.gd` | PORT | 03 | done (a4d11c3) | data a PackedInt32Array of the TS words' bits; set/get are set_px/get_px, flippedX flipped_x, toCanvas to_image (a 0-size buffer: Chromium's IndexSizeError text and null) |
+| `src/core/assets/placeholders/buildingArt.ts` | 379 | `godot/src/core/assets/placeholders/building_art.gd` | PORT | 03 | done (a4d11c3) | class_name BuildingArt; the block drawn at run time, pixel for pixel as the TS for every CITY_KINDS and VENICE_KINDS kind; private tables and helpers _-prefixed |
+| `src/core/assets/placeholders/cast.ts` | 155 | `godot/art-baked/placeholders/` | BAKE | 03 | done (4dbd4cc) | baked: the drawings the TS builds make, in godot/art-baked/placeholders/ (pages + index.json); no cast figure is baked (every character has a delivered sheet) |
+| `src/core/assets/placeholders/critters.ts` | 611 | `godot/art-baked/placeholders/` | BAKE | 03 | done (4dbd4cc) | baked: the drawings the TS builds make, in godot/art-baked/placeholders/ (pages + index.json); no cast figure is baked (every character has a delivered sheet) |
+| `src/core/assets/placeholders/headGear.ts` | 123 | `godot/art-baked/placeholders/` | BAKE | 03 | done (4dbd4cc) | baked: the drawings the TS builds make, in godot/art-baked/placeholders/ (pages + index.json); no cast figure is baked (every character has a delivered sheet) |
+| `src/core/assets/placeholders/items.ts` | 261 | `godot/art-baked/placeholders/` | BAKE | 03 | done (4dbd4cc) | baked: the drawings the TS builds make, in godot/art-baked/placeholders/ (pages + index.json); no cast figure is baked (every character has a delivered sheet) |
+| `src/core/assets/placeholders/props.ts` | 163 | `godot/art-baked/placeholders/` | BAKE | 03 | done (4dbd4cc) | baked: the drawings the TS builds make, in godot/art-baked/placeholders/ (pages + index.json); no cast figure is baked (every character has a delivered sheet) |
+| `src/core/assets/placeholders/steedArt.ts` | 121 | `godot/art-baked/placeholders/ + godot/data/manifest.json` | BAKE+DATA | 03 | done (4dbd4cc) | drawing baked (steed_0..24 in the bake's common table, drawn when the strip is not loaded); STEED_* tables in godot/data/manifest.json |
+| `src/core/assets/placeholders/storyArt.ts` | 928 | `godot/art-baked/placeholders/` | BAKE | 03 | done (4dbd4cc) | baked: the drawings the TS builds make, in godot/art-baked/placeholders/ (pages + index.json); no cast figure is baked (every character has a delivered sheet) |
+| `src/core/assets/placeholders/tiles.ts` | 227 | `godot/art-baked/placeholders/` | BAKE | 03 | done (4dbd4cc) | baked: the drawings the TS builds make, in godot/art-baked/placeholders/ (pages + index.json); no cast figure is baked (every character has a delivered sheet) |
+| `src/core/assets/professorCharacter.ts` | 32 | `godot/src/core/assets/professor_character.gd` | DATA+PORT | 03 | done (a4d11c3) | tables exported to godot/data/manifest.json; functions ported |
+| `src/core/assets/terrainArt.ts` | 185 | `godot/src/core/assets/terrain_art.gd` | PORT | 03 | done (4dbd4cc) | terrainArtworkFrames is TERRAIN_ARTWORK_FRAMES; the ground lookup a Callable (int, int) -> int; "" for undefined; its test in 04 |
+| `src/core/assets/titleAnim.ts` | 208 | `godot/src/core/assets/title_anim.gd` | PORT+DATA | 03 | done (4dbd4cc) | frames from scripts/godot/sync_art.py (Pillow; godot/art/title/frames/ + frames.json, stored at 2 x 124, key with Pillow's version); TitleFrames, TitlePlayer inner classes; synchronous; resizes bilinear on premultiplied pixels; dropped pixels (0, 0, 0, 0) |
+| `src/core/assets/titleArt.ts` | 73 | `godot/src/core/assets/title_art.gd` | PORT | 03 | done (4dbd4cc) | TitleArt is also the interface (logo: Texture2D); load_title_art() synchronous, TitleArt or null |
+| `src/core/audio/bandSounds.ts` | 153 | `godot/src/core/audio/band_sounds.gd` | PORT+BAKE | 03 | done (4dbd4cc) | BandId a String; first_woof, bucket_bark, _peak_over; bucketBark baked on the bark decoded by ffmpeg at 48 kHz (bandBucket.wav) |
+| `src/core/audio/beatSounds.ts` | 45 | `godot/src/core/audio/beat_sounds.gd` | PORT | 03 | done (4dbd4cc) | BEAT_SOUNDS, BEAT_VOICE_SOUND; baked |
+| `src/core/audio/engine.ts` | 418 | `godot/src/core/audio/audio_engine.gd` | PORT | 03 | done (4dbd4cc) | class_name AudioEngine, extends Node (child of Game, stepped on the logic clock); ready is is_ready(), the name parameters sound_name; play returns AudioEngine.Voice; locked mode for the runners and tests; sound_names, track_names for DEBUG > SOUNDS |
+| `src/core/audio/files.ts` | 61 | `godot/src/core/audio/files.gd` | PORT | 03 | done (4dbd4cc) | class_name Files; res:// paths; TRIM_RATE and FIRST_LOUD (the leading-silence table measured on Chromium's decode) |
+| `src/core/audio/medievalMusic.ts` | 50 | `godot/src/core/audio/medieval_music.gd` | PORT | 03 | done (4dbd4cc) | baked (medieval.wav) |
+| `src/core/audio/patches.ts` | 72 | `godot/src/core/audio/patches.gd` | PORT | 03 | done (4dbd4cc) | SOUNDS a static var; baked |
+| `src/core/audio/storyMusic.ts` | 31 | `godot/src/core/audio/story_music.gd` | PORT | 03 | done (4dbd4cc) | res:// paths + the trims table |
+| `src/core/audio/synth.ts` | 125 | `godot/src/core/audio/synth.gd` | PORT | 03 | done (4dbd4cc) | bit-exact against the TS renders; noteFreq's regex anchored with \z |
 | `src/core/flow/confirmOver.ts` | 30 | `godot/src/core/flow/confirm_over.gd` | PORT | 06 | todo | in 06: the walk flow asks through it |
 | `src/core/flow/flow.ts` | 155 | `godot/src/core/flow/flow.gd` | PORT | 09 | todo |  |
 | `src/core/flow/greenZone/greenZoneAudio.ts` | 72 | `godot/src/core/flow/green_zone/green_zone_audio.gd` | PORT | 05 | todo |  |
@@ -186,8 +186,8 @@ platforms, switch-over.
 | `src/entities/prop.ts` | 26 | `godot/src/entities/prop.gd` | PORT | 04 | todo | steed art baked in phase 03 |
 | `src/entities/steed.ts` | 81 | `godot/src/entities/steed.gd` | PORT | 04 | todo | steed art baked in phase 03 |
 | `src/entities/zampano.ts` | 396 | `godot/src/entities/zampano.gd` | PORT | 04 | todo | steed art baked in phase 03 |
-| `src/greenZoneEdition.ts` | 97 | `godot/src/green_zone_edition.gd` | DATA+PORT | 06 | todo | edition lists exported; checked against the export presets |
-| `src/main.ts` | 78 | `godot/src/main.gd` | PORT | 00 | in progress (e327c4a) | stub in 00 (the hello screen); 02: the boot, the arguments (Args), Back, the DEBUG menu as the first scene, the runners; the flow and the story's debug URLs in 06 and 09 |
+| `src/greenZoneEdition.ts` | 97 | `godot/src/green_zone_edition.gd` | DATA+PORT | 06 | todo | edition lists exported; checked against the export presets; data exported in 03 (a4d11c3: godot/data/green_zone_edition.json) |
+| `src/main.ts` | 78 | `godot/src/main.gd` | PORT | 00 | in progress (e327c4a) | stub in 00 (the hello screen); 02: the boot, the arguments (Args), Back, the DEBUG menu as the first scene, the runners; the flow and the story's debug URLs in 06 and 09; 03: --debug=sprites --char=<key> (the viewer as the first scene) |
 | `src/mainGreenZone.ts` | 39 | `godot/src/main.gd` | PORT | 06 | todo | the same entry, OS.has_feature("greenzone") |
 | `src/story/band.ts` | 201 | `godot/src/story/band.gd` | PORT | 08 | todo | level 1 discovers and plays the first instruments; class_name BandSteps |
 | `src/story/bandThing.ts` | 100 | `godot/src/story/band_thing.gd` | PORT | 08 | todo | level 1 discovers and plays the first instruments |
@@ -264,10 +264,10 @@ platforms, switch-over.
 | `src/systems/story/tug.ts` | 40 | `godot/src/systems/story/tug.gd` | PORT | 11 | todo |  |
 | `src/systems/story/visorSlit.ts` | 55 | `godot/src/systems/story/visor_slit.gd` | PORT | 07 | todo |  |
 | `src/systems/world/apron.ts` | 126 | `godot/src/systems/world/apron.gd` | PORT | 04 | todo |  |
-| `src/systems/world/buildings.ts` | 368 | `godot/src/systems/world/buildings.gd` | PORT | 03 | todo | the catalogue the labelled block is drawn from |
-| `src/systems/world/level.ts` | 214 | `godot/src/systems/world/level.gd` | PORT | 03 | todo | types and legend needed by the assets |
-| `src/systems/world/map.ts` | 420 | `godot/src/systems/world/map.gd` | PORT | 03 | todo | in 03 because terrainArt takes a GameMap; its tests and collision fixtures come in 04 (the row is done then) |
-| `src/systems/world/tiles.ts` | 180 | `godot/src/systems/world/tiles.gd` | PORT | 03 | todo | types and legend needed by the assets |
+| `src/systems/world/buildings.ts` | 368 | `godot/src/systems/world/buildings.gd` | PORT | 03 | done (a4d11c3) | class_name Buildings; building_pieces logs and returns [] where the TS throws |
+| `src/systems/world/level.ts` | 214 | `godot/src/systems/world/level.gd` | PORT | 03 | done (a4d11c3) | class_name Level; parse_ascii_map(rows, base, require_exit); LevelFormatError: push_error + null; markers in JS order (digits ascending) |
+| `src/systems/world/map.ts` | 420 | `godot/src/systems/world/map.gd` | PORT | 03 | in progress (a4d11c3) | class_name GameMap, ported and used by the every-map parse fixture; its tests and collision fixtures in 04 |
+| `src/systems/world/tiles.ts` | 180 | `godot/src/systems/world/tiles.gd` | PORT | 03 | done (a4d11c3) | class_name Tiles; Ground an enum, CONSTANT_CASE (TALL_GRASS), the TS numbers; base is Tiles.BASE (-1) |
 | `src/ui/effects/discoLights.ts` | 176 | `godot/src/ui/effects/disco_lights.gd` | PORT | 06 | todo |  |
 | `src/ui/effects/screenOverlay.ts` | 80 | `godot/src/ui/effects/screen_overlay.gd` | PORT | 07 | todo |  |
 | `src/ui/effects/shout.ts` | 102 | `godot/src/ui/effects/shout.gd` | PORT | 05 | todo |  |
@@ -306,7 +306,7 @@ platforms, switch-over.
 | `src/ui/screens/optionsScene.ts` | 125 | `godot/src/ui/screens/options_scene.gd` | PORT | 02 | done (e327c4a) | OptionsScene; actions a Dictionary of Callables (toggle_sound, muted, ... back); static world_label; menu, heading, actions readable |
 | `src/ui/screens/pauseScene.ts` | 80 | `godot/src/ui/screens/pause_scene.gd` | PORT | 06 | todo |  |
 | `src/ui/screens/soundItems.ts` | 31 | `godot/src/ui/screens/sound_items.gd` | PORT | 02 | done (e327c4a) | class_name SoundItems |
-| `src/ui/screens/spriteViewerScene.ts` | 94 | `godot/src/ui/screens/sprite_viewer_scene.gd` | PORT | 03 | todo | the debug sprite viewer (the owner's first look at the art) |
+| `src/ui/screens/spriteViewerScene.ts` | 94 | `godot/src/ui/screens/sprite_viewer_scene.gd` | PORT | 03 | done (4dbd4cc) | kind SpriteViewerScene; sprite_viewer_layout returns Layout; Cell keeps the first texture's anchor fraction as PIXI; on_back (Godot-only) for DEBUG > SPRITES |
 | `src/ui/screens/story/bookScene.ts` | 271 | `godot/src/ui/screens/story/book_scene.gd` | PORT | 09 | todo | the Book's band page completes in phase 10; BandPage is a stub until 10 |
 | `src/ui/screens/story/storyCardLayout.ts` | 257 | `godot/src/ui/screens/story/story_card_layout.gd` | PORT | 09 | todo | the Book's band page completes in phase 10 |
 | `src/ui/screens/story/storyCardScene.ts` | 327 | `godot/src/ui/screens/story/story_card_scene.gd` | PORT | 09 | todo | the Book's band page completes in phase 10 |
@@ -320,10 +320,10 @@ platforms, switch-over.
 | `src/ui/screens/title/titleLogo.ts` | 94 | `godot/src/ui/screens/title/title_logo.gd` | PORT | 06 | todo |  |
 | `src/ui/screens/title/titlePortrait.ts` | 70 | `godot/src/ui/screens/title/title_portrait.gd` | PORT | 06 | todo |  |
 | `src/ui/screens/title/titleScene.ts` | 355 | `godot/src/ui/screens/title/title_scene.gd` | PORT | 06 | todo |  |
-| `src/ui/story/band/bandArt.ts` | 333 | `godot/src/ui/story/band/band_art.gd` | BAKE+PORT | 08 | todo | drawings baked in phase 03; the delivered-strip choice ported (level 1 finds the first instruments) |
+| `src/ui/story/band/bandArt.ts` | 333 | `godot/src/ui/story/band/band_art.gd` | BAKE+PORT | 08 | todo | drawings baked in phase 03; the delivered-strip choice ported (level 1 finds the first instruments); baked in 03: bandArt:<key>_<frame> and bandWorld:<thing>_<frame> in the bake's common table |
 | `src/ui/story/band/bandPad.ts` | 208 | `godot/src/ui/story/band/band_pad.gd` | PORT | 10 | todo |  |
 | `src/ui/story/band/bandPage.ts` | 289 | `godot/src/ui/story/band/band_page.gd` | PORT | 10 | todo |  |
-| `src/ui/story/band/bandWorldArt.ts` | 267 | `godot/src/ui/story/band/band_world_art.gd` | BAKE+PORT | 08 | todo | drawings baked in phase 03; the delivered-strip choice ported (level 1 finds the first instruments) |
+| `src/ui/story/band/bandWorldArt.ts` | 267 | `godot/src/ui/story/band/band_world_art.gd` | BAKE+PORT | 08 | todo | drawings baked in phase 03; the delivered-strip choice ported (level 1 finds the first instruments); baked in 03: bandArt:<key>_<frame> and bandWorld:<thing>_<frame> in the bake's common table |
 | `src/ui/story/band/focus.ts` | 40 | `godot/src/ui/story/band/focus.gd` | PORT | 10 | todo |  |
 | `src/ui/story/band/loopPlayer.ts` | 101 | `godot/src/ui/story/band/loop_player.gd` | PORT | 10 | todo |  |
 | `src/ui/story/cardLayer.ts` | 81 | `godot/src/ui/story/card_layer.gd` | PORT | 07 | todo |  |
@@ -356,8 +356,8 @@ phase checks that each class its files name exists or is stubbed (`npm run godot
 
 | Stub | Written in | For | Members | Replaced in | State |
 |---|---|---|---|---|---|
-| `godot/src/core/audio/audio_engine.gd` | 02 | game.gd, controls_scene.gd, debug_menu.gd | `_init(settings)`, `apply_settings`, `play(name, opts)` returning null: silent | 03 | written (2c45838) |
-| `godot/src/core/assets/build.gd, environment.gd, title_art.gd, title_anim.gd` | 02 | boot.gd | the calls boot makes, building nothing (`Build.build_global_textures`, `TitleArt.load_title_art`, `TitleAnim.title_frames`); `EnvironmentArt.chosen_art_bank` ported as it is | 03 | written (2c45838) |
+| `godot/src/core/audio/audio_engine.gd` | 02 | game.gd, controls_scene.gd, debug_menu.gd | `_init(settings)`, `apply_settings`, `play(name, opts)` returning null: silent | 03 | replaced (4dbd4cc) |
+| `godot/src/core/assets/build.gd, environment.gd, title_art.gd, title_anim.gd` | 02 | boot.gd | the calls boot makes, building nothing (`Build.build_global_textures`, `TitleArt.load_title_art`, `TitleAnim.title_frames`); `EnvironmentArt.chosen_art_bank` ported as it is | 03 | replaced (4dbd4cc) |
 | `godot/src/systems/combat/combat_rules.gd` | 05 | actor.gd (`foe`) | inner class `Foe` with `hp`, `max_hp`, `stun`, `cooldown`, `windup`, `windup_time`, `routed` (no foe exists before 08) | 08 | todo |
 | `godot/src/story/walk/forage.gd` | 07 | story_scene.gd (`debug_state`) | `static func peek(scene) -> Forage` returning null, `debug_state()` | 08 | todo |
 | `godot/src/story/walk/combat.gd` | 08 | walk_step.gd | what the TS `Combat` does when its `def` is null (level 1 has no fight): `active`, `bark`, `foes`, `forgives_knockdown`, `nearest_standing`, `on_knocked_down`, `pickup_spots`, `pile_spots`, `raise_shield`, `reset`, `start`, `stop`, `strike`, `toll_stores`, `tolls_taken`, `update`, `won`, ported from its `if (!this.def)` paths | 10 | todo |
@@ -380,8 +380,8 @@ refuses a missing class); the note says which cases come in a later phase, and t
 | `tests/ambush.test.ts` | 240 | `godot/tests/unit/test_ambush.gd` | GDScript unit + fixtures | 05 | todo |  |
 | `tests/apron.test.ts` | 143 | `godot/tests/unit/test_apron.gd` | GDScript unit + fixtures | 04 | todo |  |
 | `tests/artBrief.test.ts` | 292 | `tests/artBrief.test.ts (retargeted)` | TS (tool test) | 16 | todo | stays a TS/Python data test, retargeted to Godot data |
-| `tests/audio.test.ts` | 211 | `godot/tests/unit/test_audio.gd` | GDScript unit + fixtures | 03 | todo | the chapters' music cases grow with the chapters (08-14) |
-| `tests/bagnaskizAnimations.test.ts` | 114 | `godot/tests/unit/test_bagnaskiz_animations.gd` | GDScript unit + fixtures | 03 | todo |  |
+| `tests/audio.test.ts` | 211 | `godot/tests/unit/test_audio.gd` | GDScript unit + fixtures | 03 | done (4dbd4cc) | every it(); the CHAPTERS music half of one comes with the chapters (08-14) |
+| `tests/bagnaskizAnimations.test.ts` | 114 | `godot/tests/unit/test_bagnaskiz_animations.gd` | GDScript unit + fixtures | 03 | done (a4d11c3) |  |
 | `tests/balance.test.ts` | 180 | `godot/tests/unit/test_balance.gd` | GDScript unit + fixtures | 05 | todo |  |
 | `tests/band.test.ts` | 153 | `godot/tests/unit/test_band.gd` | GDScript unit + fixtures | 07 | todo | the campaign band rules (systems/campaign/band, the save) |
 | `tests/barkBack.test.ts` | 334 | `godot/tests/unit/test_bark_back.gd` | GDScript unit + fixtures | 05 | todo |  |
@@ -389,11 +389,11 @@ refuses a missing class); the note says which cases come in a later phase, and t
 | `tests/blockGap.test.ts` | 45 | `godot/tests/unit/test_block_gap.gd` | GDScript unit + fixtures | 08 | todo |  |
 | `tests/bridgeGame.test.ts` | 337 | `godot/tests/unit/test_bridge_game.gd` | GDScript unit + fixtures | 12 | todo |  |
 | `tests/bridgeScreen.test.ts` | 218 | `godot/tests/unit/test_bridge_screen.gd` | GDScript unit + fixtures | 12 | todo |  |
-| `tests/briefStrips.test.ts` | 87 | `godot/tests/unit/test_brief_strips.gd` | GDScript unit + fixtures | 03 | todo | edition cases in 06; band strip cases in 08 |
-| `tests/buildings.test.ts` | 349 | `godot/tests/unit/test_buildings.gd` | GDScript unit + fixtures | 03 | todo |  |
+| `tests/briefStrips.test.ts` | 87 | `godot/tests/unit/test_brief_strips.gd` | GDScript unit + fixtures | 03 | in progress (a4d11c3) | the EDITION_FILES line in 06, the band strip cases in 08; the briefArt.ts source-format case is a check of brief_art.json's shape |
+| `tests/buildings.test.ts` | 349 | `godot/tests/unit/test_buildings.gd` | GDScript unit + fixtures | 03 | done (a4d11c3) | 12 it() and fixtures: pieces, problems (city, venice, stMarks, lido), labels, every block's pixels, wrap, PixelBuffer |
 | `tests/campaign.test.ts` | 696 | `godot/tests/unit/test_campaign.gd` | GDScript unit + fixtures | 14 | todo | rules and migrations in 07; grows with every chapter phase (ids, skeleton, text); whole in 14 |
 | `tests/cards.test.ts` | 60 | `godot/tests/unit/test_cards.gd` | GDScript unit + fixtures | 07 | todo |  |
-| `tests/castAnimations.test.ts` | 105 | `godot/tests/unit/test_cast_animations.gd` | GDScript unit + fixtures | 03 | todo |  |
+| `tests/castAnimations.test.ts` | 105 | `godot/tests/unit/test_cast_animations.gd` | GDScript unit + fixtures | 03 | done (a4d11c3) |  |
 | `tests/charge.test.ts` | 86 | `godot/tests/unit/test_charge.gd` | GDScript unit + fixtures | 13 | todo |  |
 | `tests/choiceTaps.test.ts` | 273 | `godot/tests/unit/test_choice_taps.gd` | GDScript unit + fixtures | 07 | todo |  |
 | `tests/cityPlan.test.ts` | 152 | `godot/tests/unit/test_city_plan.gd` | GDScript unit + fixtures | 13 | todo | data part in 04; scenes in 13 |
@@ -408,11 +408,11 @@ refuses a missing class); the note says which cases come in a later phase, and t
 | `tests/dirtyTrick.test.ts` | 431 | `godot/tests/unit/test_dirty_trick.gd` | GDScript unit + fixtures | 08 | todo | with the fight rules in 08 |
 | `tests/discoLights.test.ts` | 103 | `godot/tests/unit/test_disco_lights.gd` | GDScript unit + fixtures | 06 | todo |  |
 | `tests/dreamCostume.test.ts` | 68 | `godot/tests/unit/test_dream_costume.gd` | GDScript unit + fixtures | 07 | todo |  |
-| `tests/eightDirections.test.ts` | 81 | `godot/tests/unit/test_eight_directions.gd` | GDScript unit + fixtures | 03 | todo |  |
-| `tests/environment.test.ts` | 327 | `godot/tests/unit/test_environment.gd` | GDScript unit + fixtures | 03 | todo |  |
-| `tests/environmentAssets.test.ts` | 215 | `godot/tests/unit/test_environment_assets.gd` | GDScript unit + fixtures | 03 | todo | STORY_MAPS cases in 04 |
+| `tests/eightDirections.test.ts` | 81 | `godot/tests/unit/test_eight_directions.gd` | GDScript unit + fixtures | 03 | done (a4d11c3) |  |
+| `tests/environment.test.ts` | 327 | `godot/tests/unit/test_environment.gd` | GDScript unit + fixtures | 03 | done (4dbd4cc) | fake banks under user://; the TS warnings' text exact |
+| `tests/environmentAssets.test.ts` | 215 | `godot/tests/unit/test_environment_assets.gd` | GDScript unit + fixtures | 03 | done (4dbd4cc) | the STORY_MAPS case reads godot/data/maps until the 04 loader |
 | `tests/errand.test.ts` | 341 | `godot/tests/unit/test_errand.gd` | GDScript unit + fixtures | 10 | todo | levels 2-3 in 10; the cases of levels 5-7 as they are ported (12, 13) |
-| `tests/exitLandmarkArt.test.ts` | 94 | `godot/tests/unit/test_exit_landmark_art.gd` | GDScript unit + fixtures | 03 | todo | LEVEL_1 cases in 04 |
+| `tests/exitLandmarkArt.test.ts` | 94 | `godot/tests/unit/test_exit_landmark_art.gd` | GDScript unit + fixtures | 03 | in progress (4dbd4cc) | the LEVEL_1 cases in 04 (their rules checked on the baked drawings now) |
 | `tests/exitLandmarkContent.test.ts` | 60 | `godot/tests/unit/test_exit_landmark_content.gd` | GDScript unit + fixtures | 08 | todo |  |
 | `tests/floorCarry.test.ts` | 93 | `-` | TS (tool test) | 16 | todo | tool test, stays TS (retargeted) |
 | `tests/flyingBridge.test.ts` | 400 | `godot/tests/unit/test_flying_bridge.gd` | GDScript unit + fixtures | 12 | todo |  |
@@ -430,9 +430,9 @@ refuses a missing class); the note says which cases come in a later phase, and t
 | `tests/ivyGate.test.ts` | 60 | `godot/tests/unit/test_ivy_gate.gd` | GDScript unit + fixtures | 08 | todo |  |
 | `tests/keptPlace.test.ts` | 218 | `godot/tests/unit/test_kept_place.gd` | GDScript unit + fixtures | 01 | in progress (99753a3) | every keptPlace call of its it()s replayed (inputs computed in the page by the real layout code) and 7 it()s whole in 01; the touch-layout case in 04; the HUD layout cases (bannerTitleBoxes, landscapeKeepOut, radar, MENU, Level box) in 05 |
 | `tests/keptPopups.test.ts` | 97 | `godot/tests/unit/test_kept_popups.gd` | GDScript unit + fixtures | 05 | todo |  |
-| `tests/landmarkArt.test.ts` | 229 | `godot/tests/unit/test_landmark_art.gd` | GDScript unit + fixtures | 03 | todo | LEVEL_1 and prop cases in 04 |
+| `tests/landmarkArt.test.ts` | 229 | `godot/tests/unit/test_landmark_art.gd` | GDScript unit + fixtures | 03 | in progress (4dbd4cc) | the PropEntity case in 04 |
 | `tests/landscapeWalkHud.test.ts` | 516 | `godot/tests/unit/test_landscape_walk_hud.gd` | GDScript unit + fixtures | 06 | todo | Green Zone HUD in 05-06; the cases that need ui/minigames/sideways in 07 |
-| `tests/level.test.ts` | 53 | `godot/tests/unit/test_level.gd` | GDScript unit + fixtures | 03 | todo | parser in 03; LEVEL_1 and GameMap cases in 04 |
+| `tests/level.test.ts` | 53 | `godot/tests/unit/test_level.gd` | GDScript unit + fixtures | 03 | in progress (a4d11c3) | the parser cases and the every-map fixture done; LEVEL_1 and GameMap cases in 04 |
 | `tests/levelEndSideways.test.ts` | 54 | `godot/tests/unit/test_level_end_sideways.gd` | GDScript unit + fixtures | 06 | todo |  |
 | `tests/lives.test.ts` | 26 | `godot/tests/unit/test_lives.gd` | GDScript unit + fixtures | 02 | done (2c45838) |  |
 | `tests/map.test.ts` | 139 | `godot/tests/unit/test_map.gd` | GDScript unit + fixtures | 04 | todo |  |
@@ -442,21 +442,21 @@ refuses a missing class); the note says which cases come in a later phase, and t
 | `tests/ownerRules.test.ts` | 71 | `- (see test_conventions.gd)` | TS (tool test) | 16 | todo | checks the TS game's PIXI rules: kept while the TS game exists, removed in 18; its Godot counterpart is test_conventions.gd (01) |
 | `tests/pauseMenus.test.ts` | 210 | `godot/tests/unit/test_pause_menus.gd` | GDScript unit + fixtures | 09 | todo | walk pause in 06; story pause in 09 |
 | `tests/pickList.test.ts` | 179 | `godot/tests/unit/test_pick_list.gd` | GDScript unit + fixtures | 02 | done (e327c4a) |  |
-| `tests/pixelCast.test.ts` | 88 | `godot/tests/unit/test_pixel_cast.gd` | GDScript unit + fixtures | 03 | todo | speaker cases in 07 |
+| `tests/pixelCast.test.ts` | 88 | `godot/tests/unit/test_pixel_cast.gd` | GDScript unit + fixtures | 03 | in progress (a4d11c3) | the SPEAKERS halves in 07; "an emergency procedural fallback for every declared character" not applicable (CAST_SPECS is baked art, and no figure is drawn: every character has a delivered sheet) |
 | `tests/professorActor.test.ts` | 66 | `godot/tests/unit/test_professor_actor.gd` | GDScript unit + fixtures | 05 | todo |  |
 | `tests/projection.test.ts` | 208 | `godot/tests/unit/test_projection.gd` | GDScript unit + fixtures | 01 | done (99753a3) |  |
 | `tests/resample.test.ts` | 81 | `godot/tests/unit/test_resample.gd` | GDScript unit + fixtures | 01 | done (99753a3) |  |
 | `tests/resumeStep.test.ts` | 44 | `godot/tests/unit/test_resume_step.gd` | GDScript unit + fixtures | 07 | todo |  |
 | `tests/rhythm.test.ts` | 942 | `godot/tests/unit/test_rhythm.gd` | GDScript unit + fixtures | 11 | todo |  |
 | `tests/sackRace.test.ts` | 182 | `godot/tests/unit/test_sack_race.gd` | GDScript unit + fixtures | 13 | todo |  |
-| `tests/sbrimbrulon.test.ts` | 47 | `godot/tests/unit/test_sbrimbrulon.gd` | GDScript unit + fixtures | 03 | todo |  |
+| `tests/sbrimbrulon.test.ts` | 47 | `godot/tests/unit/test_sbrimbrulon.gd` | GDScript unit + fixtures | 03 | done (a4d11c3) |  |
 | `tests/sbrimbrulonActor.test.ts` | 139 | `godot/tests/unit/test_sbrimbrulon_actor.gd` | GDScript unit + fixtures | 05 | todo |  |
 | `tests/sceneFilters.test.ts` | 70 | `godot/tests/unit/test_scene_filters.gd` | GDScript unit + fixtures | 02 | in progress (2c45838) | rewritten: materials freed with their owner (02 done); the title's and the snap's cases in 06 |
 | `tests/settings.test.ts` | 311 | `godot/tests/unit/test_settings.gd` | GDScript unit + fixtures | 02 | done (2c45838) | + the saved-settings corpus (settings/load, 428 texts) and records |
 | `tests/showcase.test.ts` | 176 | `godot/tests/unit/test_showcase.gd` | GDScript unit + fixtures | 07 | todo |  |
 | `tests/sidewaysText.test.ts` | 76 | `godot/tests/unit/test_sideways_text.gd` | GDScript unit + fixtures | 09 | todo |  |
-| `tests/spriteViewerLayout.test.ts` | 37 | `godot/tests/unit/test_sprite_viewer_layout.gd` | GDScript unit + fixtures | 03 | todo |  |
-| `tests/sprites.test.ts` | 163 | `godot/tests/unit/test_sprites.gd` | GDScript unit + fixtures | 03 | todo |  |
+| `tests/spriteViewerLayout.test.ts` | 37 | `godot/tests/unit/test_sprite_viewer_layout.gd` | GDScript unit + fixtures | 03 | done (4dbd4cc) | plus the scene against the TS over 11 views x 6 characters (frames, anchors, texts) |
+| `tests/sprites.test.ts` | 163 | `godot/tests/unit/test_sprites.gd` | GDScript unit + fixtures | 03 | done (a4d11c3) |  |
 | `tests/storyCardLayout.test.ts` | 390 | `godot/tests/unit/test_story_card_layout.gd` | GDScript unit + fixtures | 09 | todo |  |
 | `tests/storyControls.test.ts` | 81 | `godot/tests/unit/test_story_controls.gd` | GDScript unit + fixtures | 07 | todo |  |
 | `tests/storyHudSideways.test.ts` | 168 | `godot/tests/unit/test_story_hud_sideways.gd` | GDScript unit + fixtures | 07 | todo | the bridge notices' cases in 12 |
@@ -464,17 +464,17 @@ refuses a missing class); the note says which cases come in a later phase, and t
 | `tests/storyOptions.test.ts` | 29 | `godot/tests/unit/test_story_options.gd` | GDScript unit + fixtures | 09 | todo |  |
 | `tests/stride.test.ts` | 50 | `godot/tests/unit/test_stride.gd` | GDScript unit + fixtures | 04 | todo |  |
 | `tests/summary.test.ts` | 131 | `godot/tests/unit/test_summary.gd` | GDScript unit + fixtures | 09 | todo | with the chapters ported so far; whole in 14 |
-| `tests/synth.test.ts` | 39 | `godot/tests/unit/test_synth.gd` | GDScript unit + fixtures | 03 | todo |  |
+| `tests/synth.test.ts` | 39 | `godot/tests/unit/test_synth.gd` | GDScript unit + fixtures | 03 | done (4dbd4cc) | renders bit-exact |
 | `tests/systems.test.ts` | 630 | `godot/tests/unit/test_systems.gd` | GDScript unit + fixtures | 05 | todo | needs/scoring in 04-05; placement golden greenZoneTreats.json in 05 |
 | `tests/terrainArt.test.ts` | 140 | `godot/tests/unit/test_terrain_art.gd` | GDScript unit + fixtures | 04 | todo | in 04: it needs LEVEL_1, STORY_MAPS and GameMap's tests |
 | `tests/threats.test.ts` | 222 | `godot/tests/unit/test_threats.gd` | GDScript unit + fixtures | 05 | todo |  |
-| `tests/tileArt.test.ts` | 80 | `godot/tests/unit/test_tile_art.gd` | GDScript unit + fixtures | 03 | todo |  |
+| `tests/tileArt.test.ts` | 80 | `godot/tests/unit/test_tile_art.gd` | GDScript unit + fixtures | 03 | done (4dbd4cc) | on the baked drawings of the Green Zone palette in both banks (the TS test's own palettes are not baked) |
 | `tests/tiledImport.test.ts` | 682 | `-` | TS (tool test) | 16 | todo | tool test, stays TS (retargeted to map JSON) |
 | `tests/tiledPng.test.ts` | 611 | `-` | TS (tool test) | 16 | todo | tool test, stays TS |
 | `tests/tiledRead.test.ts` | 510 | `-` | TS (tool test) | 16 | todo | tool test, stays TS |
 | `tests/tiledZip.test.ts` | 569 | `-` | TS (tool test) | 16 | todo | tool test, stays TS |
 | `tests/tipQueue.test.ts` | 111 | `godot/tests/unit/test_tip_queue.gd` | GDScript unit + fixtures | 05 | todo |  |
-| `tests/titleAnim.test.ts` | 36 | `godot/tests/unit/test_title_anim.gd` | GDScript unit + fixtures | 03 | todo | frames + delays from sync_art.py; player in 06 |
+| `tests/titleAnim.test.ts` | 36 | `godot/tests/unit/test_title_anim.gd` | GDScript unit + fixtures | 03 | done (4dbd4cc) | both it() ported (TitlePlayer), plus frames.json, frames, durations and pixels against the TS |
 | `tests/toll.test.ts` | 435 | `godot/tests/unit/test_toll.gd` | GDScript unit + fixtures | 08 | todo | with the fight rules in 08 |
 | `tests/topology.test.ts` | 88 | `godot/tests/unit/test_topology.gd` | GDScript unit + fixtures | 04 | todo |  |
 | `tests/touchControls.test.ts` | 337 | `godot/tests/unit/test_touch_controls.gd` | GDScript unit + fixtures | 04 | todo | briefing cases in 06 |
@@ -485,7 +485,7 @@ refuses a missing class); the note says which cases come in a later phase, and t
 | `tests/wanderActor.test.ts` | 134 | `godot/tests/unit/test_wander_actor.gd` | GDScript unit + fixtures | 05 | todo |  |
 | `tests/wordGames.test.ts` | 772 | `godot/tests/unit/test_word_games.gd` | GDScript unit + fixtures | 12 | todo |  |
 | `tests/wordRules.test.ts` | 188 | `godot/tests/unit/test_word_rules.gd` | GDScript unit + fixtures | 12 | todo |  |
-| `tests/worldPropArt.test.ts` | 25 | `godot/tests/unit/test_world_prop_art.gd` | GDScript unit + fixtures | 03 | todo |  |
+| `tests/worldPropArt.test.ts` | 25 | `godot/tests/unit/test_world_prop_art.gd` | GDScript unit + fixtures | 03 | done (a4d11c3) |  |
 
 ## scripts/ (tools)
 
@@ -589,21 +589,31 @@ refuses a missing class); the note says which cases come in a later phase, and t
 | `godot/src/port/js_url.gd, js_location.gd` | 02 | URLSearchParams.get (JsUrl.search_param) and `location.search` (JsLocation.search(): the web page's query, or the user arguments as one) |
 | `godot/src/port/canvas2d.gd` | 02 | the 2D canvas's compositing as Chromium does it (Skia's rounding), for PixelText and the logo |
 | `godot/src/port/sv_graphics.gd` | 02 | PIXI's Graphics as a recording Node2D (clear, rect, fill; the fill's alpha cut to a byte) |
-| `godot/src/automation/args.gd, runner.gd, screens.gd, smoke.gd` | 02 | Args (the arguments or the page's query), Runner (the runners' base: storage, touch, seed, the error count, the exit code), ScreensRunner (options, controls, debug-menu, sideways twins), Smoke (menus-basic, debug-menu) |
+| `godot/src/automation/args.gd, runner.gd, screens.gd, smoke.gd` | 02/03 | Args (the arguments or the page's query), Runner (the runners' base: storage, touch, seed, the error count, the exit code, audio locked), ScreensRunner (options, controls, debug-menu, sideways twins; 03: sprites-zampano, -cast, -doge, -bagnaskiz), Smoke (menus-basic, debug-menu; 03: textures, sprites, sounds (on an unlocked engine of its own); missing_textures reads the registry) |
 | `godot/art-baked/font/pixel_font.png, pixel_font.json` | 02 | the pixel font's atlas and metrics, baked from the browser (`npm run godot:bake`) |
 | `scripts/godot/screens.sh, smoke.sh` | 02 | `npm run godot:screens`, `npm run godot:smoke` |
 | `scripts/godot/filter_cards.mjs, filter_cards_page.ts, filter_sheets.py; godot/tools/filter_cards.gd` | 02 | the TS filters and the Godot shaders on one test card, side by side (docs/screens-godot/compare/filter-*.png) |
 | `godot/tests/unit/test_game.gd, test_scene.gd, test_shaders.gd, test_storage.gd, test_js_json.gd, test_js_url.gd, test_format.gd, test_pixel_text.gd, test_logo.gd, test_args.gd, test_screens.gd, test_screens_layout.gd` | 02 | the Godot tests with no TS twin (and their dumps: viewport, settings, jsjson, jsurl, format, text, input, layout) |
 | `godot/src/automation/runner.gd, screens.gd, smoke.gd, playtest.gd, trace.gd, captures.gd` | 02-15 | the game-level runners (--runner=...) |
 | `godot/src/automation/debug_menu.gd` | 02-07 | DebugMenuScene: OPTIONS, CONTROLS, CONFIRM, QUIT (02; every build opens on it until the title, 06); SPRITES, SOUNDS, ART (03), STAGES (04), GREEN ZONE (05), PLAY SCENE, STORY UI (07) |
-| `godot/tools/bake_sounds.gd` | 03 | renders the synth patches to WAV (godot/art-baked/audio/) |
+| `godot/tools/bake_sounds.gd` | 03 | renders every synthesized sound with the ported synth into godot/art-baked/audio/*.wav (16-bit, 22,050 Hz; the bucket's 48 kHz from the bark decoded by ffmpeg); `--check` (npm run godot:sounds, godot:sounds:check) |
+| `godot/src/port/js_data.gd` | 03 | JsData.load: the data files of godot/data/ (doubles as "d:" bits), cached |
+| `godot/data/*.json, maps/, plans/, levels/` | 03 | the data exported from the TS by scripts/godot/dump/data.dump.ts (the `data` area writes data files, checked by godot:dump:check) |
+| `godot/art-baked/placeholders/page_NN.png, index.json` | 03 | every placeholder drawing the TS's builds make, once each, by name and palette (`npm run godot:bake`) |
+| `godot/art-baked/audio/*.wav` | 03 | the synthesized sounds baked by godot/tools/bake_sounds.gd |
+| `scripts/godot/bake/placeholders.ts, contact_sheet.py` | 03 | the page module the bake and the `assets` dump share (the real TS builds, drawings told from delivered art by identity, pages packed); the baked drawings' contact sheets into build/bake-contact/ |
+| `scripts/godot/dump/data.dump.ts, world.dump.ts, assets.dump.ts, manifest.dump.ts, buildings.dump.ts, audio.dump.ts, title.dump.ts, viewer.dump.ts` | 03 | the data export and the fixtures of phase 03 (the registry of every TS build: assets/registry_*) |
+| `scripts/godot/ts_shots.mjs, docs/screens-godot/ts/` | 03 | TS captures with no pixel-lock baseline (the sprite viewer for the bishop and the Doge), for godot:compare (side_by_side.py falls back to docs/screens-godot/ts/) |
+| `godot/src/automation/debug_list_scene.gd` | 03 | DebugListScene: a long list a page at a time (DEBUG > SPRITES, SOUNDS) |
+| `godot/tests/png_pixels.gd, baked_pixels.gd` | 03 | test helpers: a delivered PNG's pixels from its bytes; the baked drawings and the Green Zone palettes |
+| `godot/tests/unit/test_registry.gd, test_downscale.gd, test_debug_menu.gd` | 03 | the Godot tests with no TS twin: every TS build's registry rebuilt and compared name by name; Downscale; the DEBUG rows |
 | `scripts/godot/setup.sh, prepare.sh, test.sh, export.sh, verify.sh; shot.sh; trace.sh` | 00; 02; 05 | the toolchain and command wrappers (npm run godot:*) |
-| `scripts/godot/sync_art.py` | 00/03 | copies the shipped art into godot/art/ (gitignored); title frames |
+| `scripts/godot/sync_art.py` | 00/03 | copies the shipped art into godot/art/ (gitignored); 03: the title's frames decoded from the WebP with Pillow (godot/art/title/frames/ + frames.json) |
 | `scripts/godot/dump/run.mjs, scripts/godot/dump/*.dump.ts` | 01+ | fixtures and data from the TS, computed in the harness's Chromium (a pure `*.node.dump.ts` in Node) |
 | `scripts/godot/gen_config.ts` | 01 | writes godot/src/config/config.gd |
 | `godot/tools/config_readback.gd; scripts/godot/config_quotients.json` | 01 | the config leaves Godot reads back to other bits, written as exact quotients by gen_config |
 | `scripts/godot/ts_trace.mjs, trace_diff.mjs` | 01 | per-step traces of the TS game (harness) and the diff with Godot's (`d:` fields within 1e-6, the rest exactly) |
-| `scripts/godot/bake_art.mjs` | 02/03 | font atlas and placeholder bakes in the browser (Vite dev server + Playwright) |
+| `scripts/godot/bake_art.mjs` | 02/03 | font atlas and placeholder bakes in the browser (Vite dev server + Playwright); 03: godot/art-baked/placeholders/ (pages + index.json) through scripts/godot/bake/placeholders.ts |
 | `scripts/godot/side_by_side.py; web_smoke.mjs; compare_playtest.mjs; lock.mjs` | 02; 06; 09; 15 | comparisons and checks |
 | `scripts/godot/vitest.dump.config.ts; scripts/godot/chapter_strings.mjs` | 07 | the chapters' skeleton and text dump under Vitest (it needs vi.mock; literals and strings only); the chapters' string literals in source order |
 | `godot/tools/check_import.gd; godot/tools/export_tools_data.gd + godot/data/tools.json` | 16 | the importer's self-test on the Godot loader; the tables the tools read, written by the Godot game |

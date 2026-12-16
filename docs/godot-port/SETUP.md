@@ -8,13 +8,13 @@ listed at the end of section 5.
 
 ## 1. What `setup.sh` installs
 
-`docs/godot-port/setup.sh` (99 lines, idempotent, no secrets). Phase 00 copies it to `scripts/godot/setup.sh`,
+`docs/godot-port/setup.sh` (100 lines since phase 03, idempotent, no secrets). Phase 00 copies it to `scripts/godot/setup.sh`,
 which is the one to run and to change from then on (`npm run godot:setup`). Keep it at most 100 lines of at most
 200 bytes: a cloud environment's setup script has that limit.
 
 | Step | What | Where | Download / disk |
 |---|---|---|---|
-| 1 | apt: curl, unzip, Xvfb, xauth, Mesa GL (llvmpipe), lavapipe, the X11 libraries Godot loads, OpenJDK 17 | system | up to 150 MB / 360 MB (some may already be in the image) |
+| 1 | apt: curl, unzip, Xvfb, xauth, Mesa GL (llvmpipe), lavapipe, the X11 libraries Godot loads, OpenJDK 17, ffmpeg (phase 03: `godot/tools/bake_sounds.gd` decodes the bark with it); pip: Pillow when missing (phase 03: `scripts/godot/sync_art.py` makes the title's frames with it) | system | up to 150 MB / 360 MB (some may already be in the image) |
 | 2 | Godot 4.8-stable, standard build, SHA-512 checked | `/opt/godot/godot`, `/usr/local/bin/godot` | 64 MB / 133 MB |
 | 3 | export templates: Web (both variants), Android, Linux x86_64 only, SHA-512 checked | `~/.local/share/godot/export_templates/4.8.stable/` | **1.35 GB** (deleted after) / 642 MB |
 | 4 | Android SDK: cmdline-tools (SHA-1 checked), licences, `platform-tools`, `platforms;android-36`, `build-tools;36.1.0` (Godot 4.8 checks for 36.1.0) | `$ANDROID_HOME`, else `/root/android-sdk` if it exists, else `/opt/android-sdk` (a fresh container has neither of the first two: the plan's container got `/root/android-sdk` from an earlier session) | 312 MB / 484 MB |
@@ -253,5 +253,5 @@ Each is tried first by the phase that needs it, which writes what Godot did in `
   updated, uninstall the Godot test app first (only its test progress is lost), and tell the next session.
 - **Looking at the project in the Godot editor on Windows** (optional): download Godot 4.8 (the "standard" build, not
   .NET) from godotengine.org, open `godot/project.godot` from your clone. Until the switch-over the art is copied in by
-  a script: run `python scripts/godot/sync_art.py` once in the clone (Python for Windows), or the editor shows the game's
+  a script: run `python -m pip install Pillow`, then `python scripts/godot/sync_art.py` once in the clone (Python for Windows), or the editor shows the game's
   code without its pictures. After the switch-over the art is in `godot/art/` directly.
