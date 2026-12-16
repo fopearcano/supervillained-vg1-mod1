@@ -7,7 +7,7 @@ its work. Plain words: the owner reads it too.
 
 | | |
 |---|---|
-| Current phase | **02 Runtime core: not started** (01 Foundations done on 2026-12-15) |
+| Current phase | **02 Runtime core: in progress (steps A to F done, checkpoint)** (01 Foundations done on 2026-12-15) |
 | Next prompt to run | Phase 02 (`docs/godot-port/PROMPTS.md`), in a session started in the cloud environment `supervillained-vg1-mod1` (below) |
 | Integration branch | `godot-port`, created by phase 00 from `origin/claude/gifted-lovelace-ftvgq0` at `4caf442` |
 | TS reference | `claude/gifted-lovelace-ftvgq0` at `4caf44299027962df7942fdcc708367497424c28` (2026-12-15, the commit that added this plan); its `src/` is identical to `42b8657`'s (checked: no difference) |
@@ -30,7 +30,7 @@ half way, named in each phase file).
 |---|---|---|---|---|---|
 | 00 | Bootstrap | done | 1 | `5666b9b` | sent: the hello APK (`SUPERVILLAINED-godot-debug.apk`, "SV GODOT", 103 MB) and `phase00-hello.png` (2026-12-15); asked: the phone's model and Android version |
 | 01 | Foundations | done | 1 | `9d17430` | sent: a report (no APK in this phase) |
-| 02 | Runtime core | not started | | | |
+| 02 | Runtime core | in progress (steps A to F done) | 1 | `2c45838` | |
 | 03 | Assets and audio | not started | | | |
 | 04 | World | not started | | | |
 | 05 | Green Zone play | not started | | | |
@@ -57,8 +57,14 @@ stable_sort, color, emitter, conventions, project_settings); 149 tests in all. S
 
 ## Where the last session stopped
 
-None (phase 01 ended complete). A session that stops part way writes here: the phase, the last step of its phase file
-that passed, what is half done (files, failing checks), and the exact next action.
+Phase 02, checkpoint (2026-12-16, the session goes on): steps A to F passed and are committed (`2c45838`): loop,
+display, native, edition, Game and Boot (with the phase 03 stubs), the state (Storage, Settings, Records, Lives,
+Format, JsJson, JsUrl, JsLocation), the pixel font and text (Canvas2D, PixelFont, PixelText, Logo, `godot:bake`), the
+scene stack and transition, the four shaders and their drivers, the input; `npm run godot:verify` green (313 tests).
+Half done: `test_input.gd` lacks the one Menu case of `tests/input.test.ts` (it comes with the widgets);
+`test_config_lock.gd` lacks the palette read through Retro. Next: step G (widgets and screens), then H (automation and
+the debug menu, `main.gd`), then I (exports, the acceptance checks, the ledger). FILES.md is brought up to date at the
+end of the phase.
 
 ## Parity
 
