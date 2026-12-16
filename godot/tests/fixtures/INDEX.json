@@ -1,5 +1,611 @@
 {
  "fixtures": {
+  "assets/registry_boot": {
+   "area": "assets",
+   "name": "registry_boot",
+   "source": "src/core/assets/build.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "assets/registry_boot_greenzone": {
+   "area": "assets",
+   "name": "registry_boot_greenzone",
+   "source": "src/core/assets/build.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "assets/registry_cast_abbot": {
+   "area": "assets",
+   "name": "registry_cast_abbot",
+   "source": "src/core/assets/build.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "assets/registry_cast_bagnaskiz": {
+   "area": "assets",
+   "name": "registry_cast_bagnaskiz",
+   "source": "src/core/assets/build.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "assets/registry_cast_bagnaskiz_emperor": {
+   "area": "assets",
+   "name": "registry_cast_bagnaskiz_emperor",
+   "source": "src/core/assets/build.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "assets/registry_cast_bagnaskiz_marshal": {
+   "area": "assets",
+   "name": "registry_cast_bagnaskiz_marshal",
+   "source": "src/core/assets/build.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "assets/registry_cast_bear": {
+   "area": "assets",
+   "name": "registry_cast_bear",
+   "source": "src/core/assets/build.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "assets/registry_cast_bishop": {
+   "area": "assets",
+   "name": "registry_cast_bishop",
+   "source": "src/core/assets/build.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "assets/registry_cast_burgher": {
+   "area": "assets",
+   "name": "registry_cast_burgher",
+   "source": "src/core/assets/build.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "assets/registry_cast_cat": {
+   "area": "assets",
+   "name": "registry_cast_cat",
+   "source": "src/core/assets/build.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "assets/registry_cast_cellarer": {
+   "area": "assets",
+   "name": "registry_cast_cellarer",
+   "source": "src/core/assets/build.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "assets/registry_cast_clerk": {
+   "area": "assets",
+   "name": "registry_cast_clerk",
+   "source": "src/core/assets/build.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "assets/registry_cast_clerk_a": {
+   "area": "assets",
+   "name": "registry_cast_clerk_a",
+   "source": "src/core/assets/build.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "assets/registry_cast_clerk_b": {
+   "area": "assets",
+   "name": "registry_cast_clerk_b",
+   "source": "src/core/assets/build.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "assets/registry_cast_confusione": {
+   "area": "assets",
+   "name": "registry_cast_confusione",
+   "source": "src/core/assets/build.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "assets/registry_cast_confusione_knight": {
+   "area": "assets",
+   "name": "registry_cast_confusione_knight",
+   "source": "src/core/assets/build.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "assets/registry_cast_cook": {
+   "area": "assets",
+   "name": "registry_cast_cook",
+   "source": "src/core/assets/build.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "assets/registry_cast_crowd_a": {
+   "area": "assets",
+   "name": "registry_cast_crowd_a",
+   "source": "src/core/assets/build.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "assets/registry_cast_crowd_b": {
+   "area": "assets",
+   "name": "registry_cast_crowd_b",
+   "source": "src/core/assets/build.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "assets/registry_cast_crowd_c": {
+   "area": "assets",
+   "name": "registry_cast_crowd_c",
+   "source": "src/core/assets/build.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "assets/registry_cast_doge": {
+   "area": "assets",
+   "name": "registry_cast_doge",
+   "source": "src/core/assets/build.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "assets/registry_cast_emir": {
+   "area": "assets",
+   "name": "registry_cast_emir",
+   "source": "src/core/assets/build.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "assets/registry_cast_envoy": {
+   "area": "assets",
+   "name": "registry_cast_envoy",
+   "source": "src/core/assets/build.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "assets/registry_cast_fulk": {
+   "area": "assets",
+   "name": "registry_cast_fulk",
+   "source": "src/core/assets/build.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "assets/registry_cast_gomona": {
+   "area": "assets",
+   "name": "registry_cast_gomona",
+   "source": "src/core/assets/build.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "assets/registry_cast_greek": {
+   "area": "assets",
+   "name": "registry_cast_greek",
+   "source": "src/core/assets/build.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "assets/registry_cast_hound": {
+   "area": "assets",
+   "name": "registry_cast_hound",
+   "source": "src/core/assets/build.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "assets/registry_cast_household_woman": {
+   "area": "assets",
+   "name": "registry_cast_household_woman",
+   "source": "src/core/assets/build.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "assets/registry_cast_jack": {
+   "area": "assets",
+   "name": "registry_cast_jack",
+   "source": "src/core/assets/build.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "assets/registry_cast_jack_knight": {
+   "area": "assets",
+   "name": "registry_cast_jack_knight",
+   "source": "src/core/assets/build.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "assets/registry_cast_king": {
+   "area": "assets",
+   "name": "registry_cast_king",
+   "source": "src/core/assets/build.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "assets/registry_cast_knight": {
+   "area": "assets",
+   "name": "registry_cast_knight",
+   "source": "src/core/assets/build.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "assets/registry_cast_lady": {
+   "area": "assets",
+   "name": "registry_cast_lady",
+   "source": "src/core/assets/build.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "assets/registry_cast_legate": {
+   "area": "assets",
+   "name": "registry_cast_legate",
+   "source": "src/core/assets/build.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "assets/registry_cast_leopard": {
+   "area": "assets",
+   "name": "registry_cast_leopard",
+   "source": "src/core/assets/build.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "assets/registry_cast_marquis": {
+   "area": "assets",
+   "name": "registry_cast_marquis",
+   "source": "src/core/assets/build.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "assets/registry_cast_menomale": {
+   "area": "assets",
+   "name": "registry_cast_menomale",
+   "source": "src/core/assets/build.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "assets/registry_cast_niketas": {
+   "area": "assets",
+   "name": "registry_cast_niketas",
+   "source": "src/core/assets/build.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "assets/registry_cast_pilgrim": {
+   "area": "assets",
+   "name": "registry_cast_pilgrim",
+   "source": "src/core/assets/build.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "assets/registry_cast_preacher": {
+   "area": "assets",
+   "name": "registry_cast_preacher",
+   "source": "src/core/assets/build.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "assets/registry_cast_prince": {
+   "area": "assets",
+   "name": "registry_cast_prince",
+   "source": "src/core/assets/build.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "assets/registry_cast_professor": {
+   "area": "assets",
+   "name": "registry_cast_professor",
+   "source": "src/core/assets/build.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "assets/registry_cast_sailmaker": {
+   "area": "assets",
+   "name": "registry_cast_sailmaker",
+   "source": "src/core/assets/build.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "assets/registry_cast_santina": {
+   "area": "assets",
+   "name": "registry_cast_santina",
+   "source": "src/core/assets/build.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "assets/registry_cast_santina_knight": {
+   "area": "assets",
+   "name": "registry_cast_santina_knight",
+   "source": "src/core/assets/build.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "assets/registry_cast_sbrimbrulon": {
+   "area": "assets",
+   "name": "registry_cast_sbrimbrulon",
+   "source": "src/core/assets/build.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "assets/registry_cast_sbrimbrulon_knight": {
+   "area": "assets",
+   "name": "registry_cast_sbrimbrulon_knight",
+   "source": "src/core/assets/build.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "assets/registry_cast_stranger": {
+   "area": "assets",
+   "name": "registry_cast_stranger",
+   "source": "src/core/assets/build.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "assets/registry_cast_varangian": {
+   "area": "assets",
+   "name": "registry_cast_varangian",
+   "source": "src/core/assets/build.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "assets/registry_cast_venetian": {
+   "area": "assets",
+   "name": "registry_cast_venetian",
+   "source": "src/core/assets/build.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "assets/registry_cast_watson": {
+   "area": "assets",
+   "name": "registry_cast_watson",
+   "source": "src/core/assets/build.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "assets/registry_cast_watson_knight": {
+   "area": "assets",
+   "name": "registry_cast_watson_knight",
+   "source": "src/core/assets/build.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "assets/registry_cast_zampano": {
+   "area": "assets",
+   "name": "registry_cast_zampano",
+   "source": "src/core/assets/build.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "assets/registry_cast_zampano_cross": {
+   "area": "assets",
+   "name": "registry_cast_zampano_cross",
+   "source": "src/core/assets/build.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "assets/registry_cast_zampano_knight": {
+   "area": "assets",
+   "name": "registry_cast_zampano_knight",
+   "source": "src/core/assets/build.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "assets/registry_current_20b6cd15": {
+   "area": "assets",
+   "name": "registry_current_20b6cd15",
+   "source": "src/core/assets/build.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "assets/registry_current_27d2db94": {
+   "area": "assets",
+   "name": "registry_current_27d2db94",
+   "source": "src/core/assets/build.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "assets/registry_current_71f621fb": {
+   "area": "assets",
+   "name": "registry_current_71f621fb",
+   "source": "src/core/assets/build.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "assets/registry_current_722ab8d7": {
+   "area": "assets",
+   "name": "registry_current_722ab8d7",
+   "source": "src/core/assets/build.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "assets/registry_current_7231c959": {
+   "area": "assets",
+   "name": "registry_current_7231c959",
+   "source": "src/core/assets/build.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "assets/registry_current_8c13b669": {
+   "area": "assets",
+   "name": "registry_current_8c13b669",
+   "source": "src/core/assets/build.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "assets/registry_current_9ce145a5": {
+   "area": "assets",
+   "name": "registry_current_9ce145a5",
+   "source": "src/core/assets/build.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "assets/registry_current_9fb207d4": {
+   "area": "assets",
+   "name": "registry_current_9fb207d4",
+   "source": "src/core/assets/build.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "assets/registry_current_a2fb7610": {
+   "area": "assets",
+   "name": "registry_current_a2fb7610",
+   "source": "src/core/assets/build.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "assets/registry_current_b339763b": {
+   "area": "assets",
+   "name": "registry_current_b339763b",
+   "source": "src/core/assets/build.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "assets/registry_current_buildings_ch03_venice": {
+   "area": "assets",
+   "name": "registry_current_buildings_ch03_venice",
+   "source": "src/core/assets/build.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "assets/registry_current_buildings_ch07_constantinople": {
+   "area": "assets",
+   "name": "registry_current_buildings_ch07_constantinople",
+   "source": "src/core/assets/build.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "assets/registry_current_df23733c": {
+   "area": "assets",
+   "name": "registry_current_df23733c",
+   "source": "src/core/assets/build.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "assets/registry_current_e080208f": {
+   "area": "assets",
+   "name": "registry_current_e080208f",
+   "source": "src/core/assets/build.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "assets/registry_current_e1874ef2": {
+   "area": "assets",
+   "name": "registry_current_e1874ef2",
+   "source": "src/core/assets/build.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "assets/registry_current_e6bfdf8f": {
+   "area": "assets",
+   "name": "registry_current_e6bfdf8f",
+   "source": "src/core/assets/build.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "assets/registry_current_ee7341c4": {
+   "area": "assets",
+   "name": "registry_current_ee7341c4",
+   "source": "src/core/assets/build.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "assets/registry_index": {
+   "area": "assets",
+   "name": "registry_index",
+   "source": "src/core/assets/build.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "assets/registry_new_121aeaaa": {
+   "area": "assets",
+   "name": "registry_new_121aeaaa",
+   "source": "src/core/assets/build.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "assets/registry_new_3251873a": {
+   "area": "assets",
+   "name": "registry_new_3251873a",
+   "source": "src/core/assets/build.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "assets/registry_new_3ea3916a": {
+   "area": "assets",
+   "name": "registry_new_3ea3916a",
+   "source": "src/core/assets/build.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "assets/registry_new_5b0fcfbe": {
+   "area": "assets",
+   "name": "registry_new_5b0fcfbe",
+   "source": "src/core/assets/build.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "assets/registry_new_5c0441cb": {
+   "area": "assets",
+   "name": "registry_new_5c0441cb",
+   "source": "src/core/assets/build.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "assets/registry_new_6e82d485": {
+   "area": "assets",
+   "name": "registry_new_6e82d485",
+   "source": "src/core/assets/build.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "assets/registry_new_7522e9ca": {
+   "area": "assets",
+   "name": "registry_new_7522e9ca",
+   "source": "src/core/assets/build.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "assets/registry_new_78907144": {
+   "area": "assets",
+   "name": "registry_new_78907144",
+   "source": "src/core/assets/build.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "assets/registry_new_9942907a": {
+   "area": "assets",
+   "name": "registry_new_9942907a",
+   "source": "src/core/assets/build.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "assets/registry_new_9d1e9bd3": {
+   "area": "assets",
+   "name": "registry_new_9d1e9bd3",
+   "source": "src/core/assets/build.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "assets/registry_new_aeb6e63f": {
+   "area": "assets",
+   "name": "registry_new_aeb6e63f",
+   "source": "src/core/assets/build.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "assets/registry_new_b75b69f2": {
+   "area": "assets",
+   "name": "registry_new_b75b69f2",
+   "source": "src/core/assets/build.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "assets/registry_new_bedb2e7a": {
+   "area": "assets",
+   "name": "registry_new_bedb2e7a",
+   "source": "src/core/assets/build.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "assets/registry_new_buildings_ch03_venice": {
+   "area": "assets",
+   "name": "registry_new_buildings_ch03_venice",
+   "source": "src/core/assets/build.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "assets/registry_new_buildings_ch07_constantinople": {
+   "area": "assets",
+   "name": "registry_new_buildings_ch07_constantinople",
+   "source": "src/core/assets/build.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "assets/registry_new_d11bdc54": {
+   "area": "assets",
+   "name": "registry_new_d11bdc54",
+   "source": "src/core/assets/build.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "assets/registry_new_f6c325d5": {
+   "area": "assets",
+   "name": "registry_new_f6c325d5",
+   "source": "src/core/assets/build.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "buildings/block_pixels": {
+   "area": "buildings",
+   "name": "block_pixels",
+   "source": "src/core/assets/placeholders/buildingArt.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "buildings/blocks": {
+   "area": "buildings",
+   "name": "blocks",
+   "source": "src/core/assets/placeholders/buildingArt.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "buildings/catalogue": {
+   "area": "buildings",
+   "name": "catalogue",
+   "source": "src/systems/world/buildings.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "buildings/labels": {
+   "area": "buildings",
+   "name": "labels",
+   "source": "src/core/assets/placeholders/buildingArt.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "buildings/pieces": {
+   "area": "buildings",
+   "name": "pieces",
+   "source": "src/systems/world/buildings.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "buildings/pixel_buffer": {
+   "area": "buildings",
+   "name": "pixel_buffer",
+   "source": "src/core/assets/pixelBuffer.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "buildings/problems_city": {
+   "area": "buildings",
+   "name": "problems_city",
+   "source": "src/systems/world/buildings.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "buildings/problems_lido": {
+   "area": "buildings",
+   "name": "problems_lido",
+   "source": "src/systems/world/buildings.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "buildings/problems_st_marks": {
+   "area": "buildings",
+   "name": "problems_st_marks",
+   "source": "src/systems/world/buildings.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "buildings/problems_venice": {
+   "area": "buildings",
+   "name": "problems_venice",
+   "source": "src/systems/world/buildings.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "buildings/wrap": {
+   "area": "buildings",
+   "name": "wrap",
+   "source": "src/core/assets/placeholders/buildingArt.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
   "color/alpha_of": {
    "area": "color",
    "name": "alpha_of",
@@ -384,6 +990,12 @@
    "source": "src/ui/widgets/pickList.ts",
    "commit": "fe70bfd95d6b5d7cc9194a63b3e356bc66a7f308"
   },
+  "manifest/animation_frames": {
+   "area": "manifest",
+   "name": "animation_frames",
+   "source": "src/core/assets/animationTiming.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
   "projection/diamond": {
    "area": "projection",
    "name": "diamond",
@@ -677,6 +1289,18 @@
    "name": "grid",
    "source": "src/core/app/display.ts",
    "commit": "b29d6262ba57f6b5ec5075dd86d7c22ceb2c75b7"
+  },
+  "world/parse_cases": {
+   "area": "world",
+   "name": "parse_cases",
+   "source": "src/systems/world/level.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
+  },
+  "world/parsed_maps": {
+   "area": "world",
+   "name": "parsed_maps",
+   "source": "src/systems/world/level.ts, src/systems/world/map.ts",
+   "commit": "957cac47bbb382e655773953bca67b8297744c34"
   }
  }
 }

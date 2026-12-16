@@ -21,10 +21,23 @@
  * size with the ones made, and the JSON's text with the one made; Godot's .import beside the PNG is Godot's and is
  * left alone (godot:prepare makes it; it is committed with the PNG).
  *
+ * Phase 03 bakes the code-drawn placeholders (docs/godot-port/phases/03-assets-audio.md, step C): every drawing the TS
+ * registers (buildGlobalTextures for both banks and the Green Zone edition's boot, ensureCharacters for every character,
+ * buildLevelTextures for every palette the game uses in each bank, the exit landmarks among them) and the One-Dog
+ * Band's (made on first use, never registered), told apart from delivered art by scripts/godot/bake/placeholders.ts,
+ * which runs in the page. Each unique drawing (by size and RGBA) is shelf-packed in first-use order into
+ * godot/art-baked/placeholders/page_NN.png (1024 wide, at most 1024 high, the next power of two of what is used), and
+ * godot/art-baked/placeholders/index.json says where: `images` ([page, x, y, w, h] each), `common` (name: image) and
+ * `palettes` (palette key: its canonical JSON and its names). The labelled building block is not baked (the port
+ * draws it). The registry fixtures of the same run are written by `npm run godot:dump -- --only=assets`. A page is
+ * written with whichever of two row filters (0 on every row, or each row's smallest by the sum of absolute
+ * differences) compresses smaller; `--check` compares the decoded pixels, the JSON's text, and lists any other file
+ * in the folder but a made page's .import (Godot's, committed with it) as stale.
+ *
  * SV_BAKE_PORT: the dev server's port (5240 by default; the dump uses 5230, the playtest 5196, the locks 5400 on).
  */
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname } from 'node:path';
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { crc32, deflateSync, inflateSync } from 'node:zlib';
 import { launchBrowser, openStepped, startServer, stopServer } from '../harness.mjs';
 
@@ -32,6 +45,7 @@ const PORT = Number(process.env.SV_BAKE_PORT ?? 5240);
 const CHECK = process.argv.slice(2).includes('--check');
 const FONT_PNG = 'godot/art-baked/font/pixel_font.png';
 const FONT_JSON = 'godot/art-baked/font/pixel_font.json';
+const PLACEHOLDERS = 'godot/art-baked/placeholders';
 
 if (!existsSync('package.json') || !existsSync('godot/project.godot')) {
   console.error('bake: run from the repository root (npm run godot:bake)');
@@ -49,8 +63,36 @@ function chunk(type, data) {
   return Buffer.concat([len, td, crc]);
 }
 
-/** A PNG of `rgba` (width * height * 4 bytes, not premultiplied): colour type 6, 8 bits, filter 0, zlib level 9. */
-function encodePng(width, height, rgba) {
+/** The PNG filters' predictor of byte x of a row (a: left, b: up, c: up-left), PNG spec 9.2. */
+function paeth(a, b, c) {
+  const pa = Math.abs(b - c);
+  const pb = Math.abs(a - c);
+  const pc = Math.abs(a + b - 2 * c);
+  return pa <= pb && pa <= pc ? a : pb <= pc ? b : c;
+}
+
+/** Row `y` of `rgba` filtered with `f` (0-4) into `out` at `at` (the filter byte, then the stride). */
+function filterRow(rgba, width, y, f, out, at) {
+  const stride = width * 4;
+  const row = y * stride;
+  const up = row - stride;
+  out[at] = f;
+  for (let x = 0; x < stride; x++) {
+    const v = rgba[row + x];
+    const a = x >= 4 ? rgba[row + x - 4] : 0;
+    const b = y > 0 ? rgba[up + x] : 0;
+    const c = x >= 4 && y > 0 ? rgba[up + x - 4] : 0;
+    const p = f === 0 ? 0 : f === 1 ? a : f === 2 ? b : f === 3 ? (a + b) >> 1 : paeth(a, b, c);
+    out[at + 1 + x] = (v - p) & 255;
+  }
+}
+
+/**
+ * A PNG of `rgba` (width * height * 4 bytes, not premultiplied): colour type 6, 8 bits, zlib level 9; filter 0 on
+ * every row, or with `adaptive` the smaller of that and each row's filter of the smallest sum of absolute differences
+ * (the PNG spec's heuristic). The same pixels give the same bytes with a given zlib.
+ */
+function encodePng(width, height, rgba, adaptive = false) {
   const ihdr = Buffer.alloc(13);
   ihdr.writeUInt32BE(width, 0);
   ihdr.writeUInt32BE(height, 4);
@@ -65,8 +107,27 @@ function encodePng(width, height, rgba) {
     raw[y * (stride + 1)] = 0;
     Buffer.from(rgba.buffer, rgba.byteOffset + y * stride, stride).copy(raw, y * (stride + 1) + 1);
   }
+  let idat = deflateSync(raw, { level: 9 });
+  if (adaptive) {
+    const best = Buffer.alloc((stride + 1) * height);
+    const trial = Buffer.alloc(stride + 1);
+    for (let y = 0; y < height; y++) {
+      let bestSum = Infinity;
+      for (let f = 0; f < 5; f++) {
+        filterRow(rgba, width, y, f, trial, 0);
+        let sum = 0;
+        for (let x = 1; x <= stride; x++) sum += trial[x] < 128 ? trial[x] : 256 - trial[x];
+        if (sum < bestSum) {
+          bestSum = sum;
+          trial.copy(best, y * (stride + 1));
+        }
+      }
+    }
+    const other = deflateSync(best, { level: 9 });
+    if (other.length < idat.length) idat = other;
+  }
   const sig = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
-  return Buffer.concat([sig, chunk('IHDR', ihdr), chunk('IDAT', deflateSync(raw, { level: 9 })), chunk('IEND', Buffer.alloc(0))]);
+  return Buffer.concat([sig, chunk('IHDR', ihdr), chunk('IDAT', idat), chunk('IEND', Buffer.alloc(0))]);
 }
 
 /** A PNG's size and RGBA pixels (8-bit RGBA or RGB, not interlaced); null if it is not one of those. */
@@ -108,12 +169,7 @@ function decodePng(buf) {
       if (f === 1) pred = a;
       else if (f === 2) pred = b;
       else if (f === 3) pred = (a + b) >> 1;
-      else if (f === 4) {
-        const pa = Math.abs(b - c);
-        const pb = Math.abs(a - c);
-        const pc = Math.abs(a + b - 2 * c);
-        pred = pa <= pb && pa <= pc ? a : pb <= pc ? b : c;
-      }
+      else if (f === 4) pred = paeth(a, b, c);
       cur[x] = (v + pred) & 255;
     }
     for (let x = 0; x < width; x++) {
@@ -191,6 +247,33 @@ async function bakeFont(page) {
   ];
 }
 
+/**
+ * The code-drawn placeholders (scripts/godot/bake/placeholders.ts, run in the booted game's page): the pages and
+ * index.json, and what else lies in their folder (stale: a page no longer made, a file no bake makes).
+ */
+async function bakePlaceholders(page) {
+  const r = await page.evaluate(async () => {
+    const { bakePlaceholders } = await import('/scripts/godot/bake/placeholders.ts');
+    const out = await bakePlaceholders({ pixels: true });
+    return { pages: out.pages, index: out.index, stats: out.stats };
+  });
+  const made = r.pages.map((p) => ({
+    path: join(PLACEHOLDERS, p.name),
+    png: { width: p.width, height: p.height, rgba: new Uint8Array(Buffer.from(p.rgba, 'base64')) },
+    adaptive: true,
+  }));
+  made.push({ path: join(PLACEHOLDERS, 'index.json'), text: r.index });
+  const s = r.stats;
+  console.log(
+    `bake: placeholders: ${s.images} drawings (${s.pixels} px), ${s.common} common names, palettes ${JSON.stringify(s.palettes)}, ` +
+      `pages ${s.pages.join(', ')}; delivered frames known: ${s.delivered_current} + ${s.delivered_new}`,
+  );
+  const keep = new Set(made.map((f) => f.path));
+  for (const f of r.pages) keep.add(join(PLACEHOLDERS, `${f.name}.import`));
+  const extra = existsSync(PLACEHOLDERS) ? readdirSync(PLACEHOLDERS).map((f) => join(PLACEHOLDERS, f)).filter((p) => !keep.has(p)) : [];
+  return { made, extra };
+}
+
 // ---- run ----------------------------------------------------------------------------------------------------------
 
 const errors = [];
@@ -201,9 +284,14 @@ try {
   server = await startServer(PORT);
   browser = await launchBrowser();
   const page = await openStepped(browser, { port: PORT, seed: 1, onError: (e) => errors.push(e) });
-  const made = [...(await bakeFont(page))];
+  const placeholders = await bakePlaceholders(page);
+  const made = [...(await bakeFont(page)), ...placeholders.made];
   if (errors.length) throw new Error(`bake: page errors:\n${[...new Set(errors)].slice(0, 20).join('\n')}`);
   const stale = [];
+  for (const p of placeholders.extra) {
+    stale.push(`${p} (no bake makes it)`);
+    if (!CHECK) rmSync(p, { recursive: true });
+  }
   for (const f of made) {
     if (f.png) {
       const old = existsSync(f.path) ? decodePng(readFileSync(f.path)) : null;
@@ -212,7 +300,7 @@ try {
       stale.push(f.path);
       if (!CHECK) {
         mkdirSync(dirname(f.path), { recursive: true });
-        writeFileSync(f.path, encodePng(f.png.width, f.png.height, f.png.rgba));
+        writeFileSync(f.path, encodePng(f.png.width, f.png.height, f.png.rgba, f.adaptive === true));
       }
     } else {
       if (existsSync(f.path) && readFileSync(f.path, 'utf8') === f.text) continue;
