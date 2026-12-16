@@ -1,0 +1,15 @@
+{"source":"src/systems/campaign/rules.ts","cases":{
+"version":3,
+"completed":[],
+"meters":{"sentiment":20,"supervillained":10,"grace":70,"standing":50},
+"flags":{},
+"book":{"marvels":[],"items":[],"values":[],"remembered":[],"shards":[]},
+"band":{"found":[],"radiator":false},
+"kit":{"found":[]},
+"belly":{"treats":0,"poops":0,"shooed":0,"digestion":0},
+"abilities":[],
+"coins":0,
+"playTime":0,
+"savedAt":null,
+"notice":null
+}}

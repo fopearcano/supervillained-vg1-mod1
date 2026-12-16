@@ -162,20 +162,20 @@ static func build_global_textures(art: String = "current", boot: BootArt = null)
 		if not loaded[i]:
 			entries.append_array(_character_entries(defs[i]))
 	_load_run_icon()
-	var S: Dictionary[String, Manifest.SpriteDef] = Manifest.SPRITES
+	var SPR: Dictionary[String, Manifest.SpriteDef] = Manifest.SPRITES
 	var gen: Array[Manifest.SpriteDef] = []
 	for k: String in _gen_keys():
-		gen.append(S[k])
+		gen.append(SPR[k])
 	var skip_strips: Dictionary[Manifest.SpriteDef, bool] = {}
 	if not boot.story_strips:
 		for k: String in Manifest.STORY_ITEM_KEYS:
-			skip_strips[S[k]] = true
+			skip_strips[SPR[k]] = true
 	# The band's delivered strips with the story's (nothing drawn for them here: the band draws its own).
 	var band: Array[Manifest.SpriteDef] = []
 	if boot.story_strips:
 		for k: String in Manifest.BAND_STRIP_KEYS:
-			if S[k].file != "":
-				band.append(S[k])
+			if SPR[k].file != "":
+				band.append(SPR[k])
 	var strips: Array[bool] = []
 	for def: Manifest.SpriteDef in gen:
 		strips.append(_load_sprite_strip(def) if def.file != "" and not skip_strips.has(def) else false)
@@ -257,25 +257,25 @@ static func build_level_textures(pal: Dictionary) -> void:
 		tile.call("dirt_%d" % v, 0.0)
 	tile.call("fresh_0", 0.0)
 	tile.call("exitRing_0", 0.0)
-	var S: Dictionary[String, Manifest.SpriteDef] = Manifest.SPRITES
-	for v: int in S["tree"].variants:
-		drawn.call(S["tree"], v)
-	for v: int in S["forestTree"].variants:
-		drawn.call(S["forestTree"], v)
-	for v: int in S["bush"].variants:
-		drawn.call(S["bush"], v)
+	var SPR: Dictionary[String, Manifest.SpriteDef] = Manifest.SPRITES
+	for v: int in SPR["tree"].variants:
+		drawn.call(SPR["tree"], v)
+	for v: int in SPR["forestTree"].variants:
+		drawn.call(SPR["forestTree"], v)
+	for v: int in SPR["bush"].variants:
+		drawn.call(SPR["bush"], v)
 	for kind: String in STORY_TILES:
 		var variants: int = 2 if kind == "deep" else (1 if kind == "wallBase" else 3)
 		for v: int in variants:
 			tile.call("%s_%d" % [kind, v], 0.0)
 	for kind: String in STORY_PROPS:
-		var def: Manifest.SpriteDef = S[kind]
+		var def: Manifest.SpriteDef = SPR[kind]
 		for v: int in def.variants:
 			drawn.call(def, v)
 	# These also exist at boot; include them here so their final art follows the active chapter.
-	drawn.call(S["pole"], 0)
-	drawn.call(S["fountain"], 0)
-	drawn.call(S["exitFlag"], 0)
+	drawn.call(SPR["pole"], 0)
+	drawn.call(SPR["fountain"], 0)
+	drawn.call(SPR["exitFlag"], 0)
 	var level_entries: Array[Textures.AtlasEntry] = []
 	level_entries.append_array(EnvironmentArt.with_environment_art(pal, entries))
 	level_entries.append_array(EnvironmentArt.environment_terrain(pal))
@@ -285,10 +285,10 @@ static func build_level_textures(pal: Dictionary) -> void:
 	# palette (the zone atlases never report them as missing frames).
 	var extra: Array[Textures.AtlasEntry] = []
 	var delivered: Dictionary[String, EnvironmentLandmarks.DeliveredLandmark] = EnvironmentArt.environment_landmarks()
-	for v: int in S["exitLandmark"].variants:
+	for v: int in SPR["exitLandmark"].variants:
 		var image: Textures.Region = EnvironmentLandmarks.exit_landmark_art(pal, v, delivered)
 		if image != null:
-			extra.append(_sprite(S["exitLandmark"], v, image))
+			extra.append(_sprite(SPR["exitLandmark"], v, image))
 	var pages: Array = level.duplicate()
 	pages.append_array(Textures.pack_atlas(extra, Textures.textures, "level-landmarks"))
 	palette_atlases.append(pages)

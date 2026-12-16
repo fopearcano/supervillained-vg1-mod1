@@ -1,0 +1,18 @@
+{"source":"src/content/campaign/chapters/ch3.ts","cases":[
+{"h":"bandSpot","a":[{"id":"squeak-pulley","at":"<fn:at>","hint":"SOMETHING ON THE PIER SQUEAKS","thing":"<fn:thing>","play":"<fn:play>"}]},
+{"t":0,"f":"call","a":["<fn>"]},
+{"t":1,"f":"say","a":["sbrimbrulon","STAY BEHIND ME, LITTLE ONE. AND LOOK AT THOSE SHIPS: THE RICH SHIPS, THE GREAT DROMONS, THE UISSIERS THAT CARRY THE HORSES, AND THE GALLEYS.",{}]},
+{"h":"followLeader","a":[{"objective":"WALK THROUGH VENICE BEHIND PIERRE","leader":"sbrim","path":[{"x":"d:4031800000000000","y":11},{"x":12,"y":"d:4029000000000000"},{"x":"d:4025000000000000","y":"d:402f000000000000"},{"x":"d:4025000000000000","y":"d:4039800000000000"},{"x":10,"y":"d:403c800000000000"},{"x":"d:4012000000000000","y":"d:4040400000000000"},{"x":"d:400c000000000000","y":"d:4047c00000000000"},{"x":"d:4016000000000000","y":54},{"x":"d:4025000000000000","y":"d:404b400000000000"},{"x":"d:402b000000000000","y":"d:404ac00000000000"},{"x":"d:4031800000000000","y":"d:4049c00000000000"},"7"],"onReach":"<fn:onReach>","onUpdate":"<fn:onUpdate>"}]},
+{"t":2,"f":"walk","a":[{"objective":"WALK THROUGH VENICE BEHIND PIERRE","action":"<undefined>","onAction":"<undefined>","pickups":"<undefined>","need":0,"caught":"<undefined>","caughtText":"<undefined>","caughtBack":"<undefined>","noRun":"<undefined>","pilot":"<fn:pilot>","onReset":"<fn:onReset>","onUpdate":"<fn:onUpdate>"}]},
+{"t":3,"f":"call","a":["<fn>"]},
+{"t":4,"f":"walk","a":[{"objective":"LOOK AT THE SHIPS","action":"LOOK","pickups":[{"at":"1","kind":"marvel","label":"THE HORSE TRANSPORTS","text":"THE UISSIERS. A DOOR IN THE SIDE. THE HORSES WALK IN; ONE DAY THE KNIGHTS WILL RIDE OUT OF IT","effects":{"marvel":"THE HORSE TRANSPORTS","sentiment":3}},{"at":"2","kind":"marvel","label":"THE GALLEYS","text":"LONG, LOW AND ALL OARS","effects":{"marvel":"THE GALLEYS","sentiment":3}},{"at":"3","kind":"marvel","label":"THE GREAT SHIPS","text":"TALLER THAN THE CHURCH AT HOME","effects":{"marvel":"THE GREAT SHIPS","sentiment":3}}],"onAction":"<fn:onAction>","onPerform":"<fn:onPerform>","onUpdate":"<fn:onUpdate>"}]},
+{"t":5,"f":"objective","a":[""]},
+{"t":6,"f":"fx","a":[{"item":"THE WONDERS BOOK"}]},
+{"t":7,"f":"card","a":["WONDERS BOOK","HIS BOOK OF MARVELS IS OPEN. EVERYTHING HE LOOKS AT GOES IN.",{"color":"#ffe23a","seconds":"d:400199999999999a"}]},
+{"t":8,"f":"say","a":["sbrimbrulon","NOW TURN AROUND. COUNT THE EMPTY BERTHS.",{}]},
+{"t":9,"f":"walk","a":[{"objective":"COUNT THE EMPTY BERTHS","pickups":[{"at":"4","kind":"spot","label":"AN EMPTY BERTH"},{"at":"5","kind":"spot","label":"ANOTHER EMPTY BERTH"},{"at":"6","kind":"spot","label":"EMPTY, EMPTY, EMPTY"}]}]},
+{"t":10,"f":"objective","a":[""]},
+{"t":11,"f":"card","a":["EVERY SHIP","AND ALMOST NONE OF THE MEN WHO WERE SUPPOSED TO PAY FOR THEM",{"color":"#ff9a1f","seconds":"d:4004cccccccccccd"}]},
+{"t":12,"f":"say","a":["zampano","THERE WERE SHIPS, AND THEY WERE TALLER THAN THE CHURCH.",{"remembered":true}]},
+{"script":["<ref:0>","<ref:1>","<ref:2>","<ref:3>","<ref:4>","<ref:5>","<ref:6>","<ref:7>","<ref:8>","<ref:9>","<ref:10>","<ref:11>","<ref:12>"]}
+]}

@@ -1,0 +1,21 @@
+{"source":"src/content/campaign/chapters/ch4.ts","cases":[
+{"t":0,"f":"stage","a":["ship",[{"name":"m1","who":"knight","at":"8","face":"S"},{"name":"m2","who":"pilgrim","at":"1","face":"E"},{"name":"jack","who":"jack","at":"2","face":"W"},{"name":"m4","who":"knight","at":"7","face":"N"},{"name":"marshal","who":"bagnaskizMarshal","at":"3","face":"S"}],{"at":"S"}]},
+{"t":1,"f":"say","a":["voice","A CROWDED DECK. EVERYONE KNOWS WHERE THEY ARE GOING. NOBODY AGREES.",{}]},
+{"t":2,"f":"walk","a":[{"objective":"ASK THEM WHERE THE FLEET IS GOING","pickups":[{"at":{"x":"d:4021000000000000","y":"d:401b99999999999a"},"kind":"spot","label":"A SERGEANT","text":"\"BABYLON. THAT IS EGYPT, MY COUSIN SAYS.\""},{"at":{"x":"d:4021000000000000","y":"d:4023cccccccccccd"},"kind":"spot","label":"A PILGRIM","text":"\"ALEXANDRIA. THE RICHEST PORT IN THE WORLD.\""},{"at":{"x":"d:4027000000000000","y":"d:4023cccccccccccd"},"kind":"spot","label":"JACK","text":"\"JERUSALEM! BY TUESDAY! I HEARD IT FROM A COOK!\""},{"at":{"x":"d:4027000000000000","y":"d:4027cccccccccccd"},"kind":"spot","label":"A KNIGHT","text":"\"NOWHERE, UNTIL THE DEBT IS PAID.\""}]}]},
+{"t":3,"f":"walk","a":[{"objective":"ASK THE MARSHAL AT THE BOW","goal":{"reach":"3","radius":"d:3ff199999999999a","label":"THE MARSHAL"}}]},
+{"t":4,"f":"say","a":["marshal","ZARA. A CITY ON THIS COAST THAT THE KING OF HUNGARY TOOK FROM VENICE. WE TAKE IT BACK FOR THE DOGE, AND HE WAITS FOR HIS MONEY.",{}]},
+{"t":5,"f":"say","a":["zampano","AND JERUSALEM?",{}]},
+{"t":6,"f":"say","a":["marshal","IF THE HOST BREAKS UP, NOBODY GOES ANYWHERE. KEEP THE HOST TOGETHER. THAT IS THE WHOLE ART.",{}]},
+{"t":7,"f":"fx","a":[{"flags":{"heardZara":true}}]},
+{"t":8,"f":"card","a":["A SQUALL IN THE NIGHT","IN THE DREAM THE SHIPS SAIL SO CLOSE THAT A DOG CAN WALK FROM DECK TO DECK",{"color":"#3ff0ff","seconds":"d:4006666666666666"}]},
+{"t":9,"f":"call","a":["<fn>"]},
+{"t":10,"f":"say","a":["marshal","THE WIND HAS THROWN THE STORES ALL OVER THE FLEET: BISCUIT, ROPE, WATER SKINS. A HOST THAT STARVES BREAKS UP. GO FROM DECK TO DECK AND BRING THEM BACK.",{}]},
+{"t":11,"f":"say","a":["marshal","JACK IS ALREADY PLAYING DICE FOR THE BISCUIT. THE SAILORS HAVE THEIR OWN IDEAS, WATSON MOST OF ALL, AND SO HAS THE SHIP'S DOG.",{}]},
+{"h":"errand","a":[{"objective":"GATHER THE STORES THE SQUALL SCATTERED, DECK BY DECK","counter":"STORES","seed":43,"kit":"coif","things":[{"sprite":"biscuitSack","label":"A SACK OF BISCUIT","count":8},{"sprite":"rope","label":"A COIL OF ROPE","count":6},{"sprite":"waterskin","label":"A WATER SKIN","count":5}],"need":18,"foes":[{"who":"jack","at":{"x":"d:400c000000000000","y":"d:4027000000000000"},"cutOff":true},{"who":"pilgrim","at":{"x":"d:4016000000000000","y":"d:4029000000000000"}},{"who":"venetian","at":{"x":"d:4032800000000000","y":"d:4021000000000000"}},{"who":"venetian","at":{"x":"d:4040c00000000000","y":"d:4023000000000000"}},{"who":"watson","at":{"x":"d:4040c00000000000","y":"d:403c800000000000"},"trick":true},{"who":"hound","at":{"x":"d:4016000000000000","y":"d:403c800000000000"}}],"fight":{"hp":1,"speed":"d:3ff4cccccccccccd","health":6,"routLines":["MY DICE! MY DICE!","KEEP YOUR BISCUIT, FRANK!","MAD DOG IN A TIN COAT!","YIP! YIP!"],"trickLines":{"go":"BACK IN A MINUTE, MAN.","drop":"OOPS, MAN.","stopped":"ALL RIGHT, MAN. ALL RIGHT.","foiled":"FAST, MAN.","yuck":"MIND THE DECK, MAN."}}}]},
+{"t":12,"f":"call","a":["<fn>"]},
+{"t":13,"f":"say","a":["marshal","GOOD. THAT IS WHAT KEEPING THE HOST TOGETHER LOOKS LIKE, MOSTLY. BISCUIT.",{}]},
+{"t":14,"f":"mini","a":["<fn>",{"won":{"sentiment":4},"lost":{"sentiment":1}}]},
+{"t":15,"f":"card","a":["ZARA","THE EVE OF SAINT MARTIN, 1202",{"color":"#ff9a1f","seconds":"d:400199999999999a"}]},
+{"t":16,"f":"say","a":["zampano","THERE WERE FOUR DESTINATIONS, AND WE WENT TO A FIFTH.",{"remembered":true}]},
+{"script":["<ref:0>","<ref:1>","<ref:2>","<ref:3>","<ref:4>","<ref:5>","<ref:6>","<ref:7>","<ref:8>","<ref:9>","<ref:10>","<ref:11>","<ref:12>","<ref:13>","<ref:14>","<ref:15>","<ref:16>"]}
+]}

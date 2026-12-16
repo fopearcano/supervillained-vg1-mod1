@@ -35,6 +35,16 @@
  * the story's card and keep its SKIP SCENE and CONTINUE: `godot:compare -- --own` compares with these) and gz-game-over
  * (starving twice), each with its -landscape twin where screens.gd has one.
  *
+ * The scenarios (phase 07): DEBUG > STORY UI, the story's UI in turn (godot/src/automation/story_ui_scene.gd; its TS twin
+ * scripts/godot/story_ui.ts, imported in the page and mounted as the game's only scene over the sprite viewer the page
+ * boots on, `?debug=sprites&char=zampano`): story-ui-<moment> and story-ui-<moment>-landscape for each moment of its
+ * STORY_UI_MOMENTS (line, line-old-word, prof, choice, choice-picked, card, notice, showcase, visor, fog). One run per
+ * orientation plays the whole schedule (the module's STORY_UI_INPUTS and STORY_UI_MOMENTS, in step order, harness.mjs's
+ * `step` from event to event: batches of at most 60 steps, one render each), checks every moment's state (the line
+ * fully typed, the three options, the card's TAP, the two notices, the showcase at full alpha, the visor down, the fog)
+ * and that the script ends at STORY_UI_FINISHED, and takes the shots asked for on the way. Sideways, the page is turned
+ * to 860 x 400 before the mount.
+ *
  * SV_SHOTS_PORT: the dev server's port (5270 by default; the dump uses 5230, the bake 5240, the filter cards 5250, the
  * traces 5260).
  */
@@ -100,7 +110,12 @@ for (const [name, recipe] of Object.entries(FLOW_SHOTS)) {
     SCENARIOS[`${name}-landscape`] = { flow: recipe, landscape: true };
   }
 }
-
+/** DEBUG > STORY UI (phase 07): its moments, in step order (scripts/godot/story_ui.ts STORY_UI_MOMENTS: checked). */
+const STORY_UI_MOMENTS = ['line', 'line-old-word', 'prof', 'choice', 'choice-picked', 'card', 'notice', 'showcase', 'visor', 'fog'];
+for (const m of STORY_UI_MOMENTS) {
+  SCENARIOS[`story-ui-${m}`] = { storyUi: m };
+  SCENARIOS[`story-ui-${m}-landscape`] = { storyUi: m, landscape: true };
+}
 
 if (!existsSync('package.json') || !existsSync('godot/project.godot')) {
   console.error('ts_shots: run from the repository root');
@@ -288,14 +303,147 @@ async function walkShot(name, sc) {
   for (const e of errors) problems.push(`${name}: ${e}`);
 }
 
+/**
+ * Runs in the page at a moment of DEBUG > STORY UI (window.__storyUi, the StoryScene): what is wrong with the state the
+ * moment must show, or null.
+ */
+function storyUiMomentProblem(m) {
+  const s = window.__storyUi;
+  const d = s.dialogue;
+  let cur = s.runner.current;
+  while (cur && cur.constructor.name === 'ResumeStep') cur = cur.inner;
+  const kind = cur?.constructor.name ?? null;
+  const shown = () => (d.visible ? `${d.typing ? 'typing ' : ''}${JSON.stringify(d.full)}` : 'nothing');
+  /** A line said by `speaker`, fully typed (the step's own text). */
+  const line = (speaker) => {
+    if (kind !== 'SayStep' || cur.speaker !== speaker) return `the step is ${kind} (${cur?.speaker ?? '-'}), not ${speaker}'s line`;
+    if (!d.visible || d.typing || d.full !== cur.text) return `the dialogue shows ${shown()}, not the whole line`;
+    return null;
+  };
+  const SENTIMENT_LEFT = 10;
+  switch (m) {
+    case 'line':
+      return line('watson');
+    case 'line-old-word':
+      return line('confusione');
+    case 'prof':
+      return line('professor');
+    case 'choice': {
+      if (kind !== 'AskStep') return `the step is ${kind}, not the choice`;
+      const v = cur.views;
+      if (d.choiceList.buttons.length !== 3 || v.length !== 3) return `${d.choiceList.buttons.length} options shown`;
+      if (!v[0].label.endsWith('(-10 SENTIMENT)') || v[0].locked) return `the first option is ${JSON.stringify(v[0])}`;
+      if (v[1].locked) return `the second option is locked (${v[1].locked})`;
+      if (v[2].locked !== 'HE NEVER LOOKED AT THE SHIPS' || !d.choiceList.buttons[2].locked) return `the third option is ${JSON.stringify(v[2])}`;
+      return null;
+    }
+    case 'choice-picked': {
+      const p = line('zampano');
+      if (p) return p;
+      if (d.full !== 'WE TOOK THE CROSS TO GO TO JERUSALEM.') return `Zampano says ${JSON.stringify(d.full)}`;
+      if (s.state.meters.sentiment !== SENTIMENT_LEFT) return `Sentiment is ${s.state.meters.sentiment}, not ${SENTIMENT_LEFT}`;
+      return null;
+    }
+    case 'card':
+      if (kind !== 'CardStep' || !s.cards.visible || s.cards.shown?.big !== 'JERUSALEM') return `the step is ${kind}, the card ${JSON.stringify(s.cards.shown)}`;
+      return s.cards.tap.visible ? null : 'the card shows no TAP';
+    case 'notice': {
+      const ns = s.notices.notices;
+      const words = ns.map((n) => n.words);
+      if (JSON.stringify(words) !== JSON.stringify(['+3 SUPERVILLAINED', '-2 STANDING'])) return `the notices are ${JSON.stringify(words)}`;
+      if (!ns.every((n) => n.text.visible && n.text.alpha === 1)) return 'a notice is not showing in full';
+      if (!s.hud.objectiveShown) return 'no objective in the HUD';
+      if (!s.world.entities.some((e) => e.constructor.name === 'CarriedLabel')) return 'no carried label';
+      return null;
+    }
+    case 'showcase':
+      return s.showcase.visible && s.showcase.alpha === 1 ? null : `the showcase is ${s.showcase.visible ? `at alpha ${s.showcase.alpha}` : 'hidden'}`;
+    case 'visor': {
+      const gear = s.world.entities.find((e) => e.constructor.name === 'HeadGear');
+      if (!gear?.worn || gear.kind !== 'bucket') return 'no bucket on his head';
+      return s.visor === 0.86 && s.visorStyle === 'bucket' ? null : `the visor is at ${s.visor} (${s.visorStyle})`;
+    }
+    case 'fog':
+      return s.fog === 0.82 ? null : `the fog is at ${s.fog}`;
+  }
+  return `no moment ${m}`;
+}
+
+/** DEBUG > STORY UI in one orientation (see the header): the whole schedule, the shots `names` taken on the way. */
+async function storyUiShots(landscape, names) {
+  const errors = [];
+  const label = landscape ? 'story-ui, sideways' : 'story-ui';
+  const page = await openStepped(browser, { port: PORT, query: '?debug=sprites&char=zampano', seed: 1, onError: (e) => errors.push(e) });
+  if (landscape) {
+    await page.setViewportSize(LANDSCAPE_VIEWPORT);
+    await page.evaluate(() => window.__sv.game.resize());
+    await settle(page);
+  }
+  const plan = await page.evaluate(async () => {
+    const m = await import('/scripts/godot/story_ui.ts');
+    window.__storyUi = m.mountStoryUi(window.__sv.game);
+    const g = window.__sv.game;
+    return { moments: m.STORY_UI_MOMENTS, inputs: m.STORY_UI_INPUTS, finished: m.STORY_UI_FINISHED, top: window.__sv.top().constructor.name, w: g.width, h: g.height };
+  });
+  await settle(page);
+  if (plan.top !== 'StoryScene') errors.push(`the top scene is ${plan.top}, not the story scene`);
+  if (landscape !== plan.w > plan.h) errors.push(`the view is ${plan.w}x${plan.h}`);
+  if (JSON.stringify(Object.keys(plan.moments)) !== JSON.stringify(STORY_UI_MOMENTS)) errors.push(`the module's moments are ${Object.keys(plan.moments).join(', ')}`);
+  const events = [
+    ...plan.inputs.map((input) => ({ step: input.step, input })),
+    ...Object.entries(plan.moments).map(([moment, at]) => ({ step: at, moment })),
+  ].sort((a, b) => a.step - b.step);
+  for (let k = 1; k < events.length; k++) if (events[k].step === events[k - 1].step) errors.push(`two events at step ${events[k].step}`);
+  if (events[events.length - 1].step >= plan.finished) errors.push(`an event at or after the end (${plan.finished})`);
+  const finished = () => page.evaluate(() => window.__storyUi.runner.finished);
+  let at = 0;
+  for (const e of events) {
+    await step(page, e.step - at);
+    at = e.step;
+    if (e.moment) {
+      const problem = await page.evaluate(storyUiMomentProblem, e.moment);
+      if (problem) errors.push(`${e.moment} (step ${e.step}): ${problem}`);
+      const name = `story-ui-${e.moment}${landscape ? '-landscape' : ''}`;
+      if (!names.includes(name)) continue;
+      const { png } = await capture(page);
+      writeFileSync(`${OUT}/${name}.png`, png);
+      console.log(`ts_shots: ${name} (${label}, step ${e.step}, view ${plan.w}x${plan.h}) -> ${OUT}/${name}.png`);
+    } else if (e.input.key) {
+      await page.evaluate((code) => {
+        window.dispatchEvent(new KeyboardEvent('keydown', { code, key: code }));
+        window.dispatchEvent(new KeyboardEvent('keyup', { code, key: code }));
+      }, e.input.key);
+    } else {
+      await page.evaluate(([x, y]) => window.__sv.game.input.pushTap(x, y), landscape ? e.input.sideways : e.input.tap);
+    }
+  }
+  // The end: the script is over at STORY_UI_FINISHED, not a step before.
+  await step(page, plan.finished - 1 - at);
+  if (await finished()) errors.push(`the script ended before step ${plan.finished}`);
+  await step(page, 1);
+  if (!(await finished())) errors.push(`the script has not ended at step ${plan.finished}`);
+  await page.context().close();
+  for (const e of errors) problems.push(`${label}: ${e}`);
+}
+
 const server = await startServer(PORT);
 const browser = await launchBrowser();
 const problems = [];
 try {
   mkdirSync(OUT, { recursive: true });
   let castKey = null;
+  /** The orientations of DEBUG > STORY UI already run (one run takes every shot of its orientation). */
+  const storyUiRun = new Set();
   for (const name of wanted) {
     const sc = SCENARIOS[name];
+    if (sc.storyUi) {
+      const sideways = !!sc.landscape;
+      if (!storyUiRun.has(sideways)) {
+        storyUiRun.add(sideways);
+        await storyUiShots(sideways, wanted.filter((n) => SCENARIOS[n].storyUi && !!SCENARIOS[n].landscape === sideways));
+      }
+      continue;
+    }
     if (sc.stage) {
       await stageShot(name, sc);
       continue;

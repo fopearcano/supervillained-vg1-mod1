@@ -98,10 +98,10 @@ func test_the_apron_is_filled_as_stage_ts_fills_it() -> void:
 	for key: String in StoryMaps.MAP_KEYS:
 		var def: StoryMaps.StoryMap = StoryMaps.STORY_MAPS[key]
 		var symbol: String = def.apron if def.apron != "" else StoryMaps.APRON_BY_THEME[def.theme]
-		check_eq(StageWalkScene._apron_fill(symbol), StageCases.apron_fill(symbol), "%s: the apron of '%s'" % [key, symbol])
+		check_eq(StoryStage.apron_fill(symbol), StageCases.apron_fill(symbol), "%s: the apron of '%s'" % [key, symbol])
 	for symbol: String in Tiles.LEGEND:
-		check_eq(StageWalkScene._apron_fill(symbol), StageCases.apron_fill(symbol), "the legend's '%s'" % symbol)
-	check_eq(StageWalkScene._apron_fill("?"), Tiles.Ground.FOREST, "a symbol the legend lacks: forest")
+		check_eq(StoryStage.apron_fill(symbol), StageCases.apron_fill(symbol), "the legend's '%s'" % symbol)
+	check_eq(StoryStage.apron_fill("?"), Tiles.Ground.FOREST, "a symbol the legend lacks: forest")
 
 
 static func _kind_of(e: Entity) -> String:

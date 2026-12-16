@@ -183,9 +183,9 @@ func test_ships_exactly_the_walk_cast_pickups_and_run_icon_and_every_file_exists
 		for v: String in def.anim_sheets.values():
 			if v != "":
 				sheets[v] = true
-	var S: Dictionary = Manifest.SPRITES
+	var SPR: Dictionary = Manifest.SPRITES
 	for k: String in ["treat", "ball", "poop", "coin"]:
-		sheets[(S[k] as Manifest.SpriteDef).file] = true
+		sheets[(SPR[k] as Manifest.SpriteDef).file] = true
 	sheets[Manifest.RUN_ICON] = true
 	var sprites: Dictionary = {}
 	for f: String in GreenZoneEdition.EDITION_FILES:

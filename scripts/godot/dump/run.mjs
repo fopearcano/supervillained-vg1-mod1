@@ -8,7 +8,14 @@
  * default) is imported in that page (`await import('/scripts/godot/dump/<area>.dump.ts')`, no change to src/) and its
  * `dump()` returns fixtures (`_lib.ts`), written as godot/tests/fixtures/<area>/<name>.json. A pure dump may run in
  * Node instead: `<area>.node.dump.ts`, imported through Vite's ssrLoadModule (a Vite server in middleware mode, so its
- * imports resolve as in the page; it must not touch the page or PIXI).
+ * imports resolve as in the page; it must not touch the page or PIXI). A dump that needs `vi.mock` runs under Vitest:
+ * `<area>.vitest.dump.ts`, run as `vitest run --config scripts/godot/vitest.dump.config.ts <file>` with SV_DUMP_OUT
+ * naming a JSON file, into which its one test writes `{ "fixtures": [...], "log": [...] }` (the log is printed here).
+ * An area may also have script producers (SCRIPT_DUMPS: a Node module whose `dump()` gives fixtures, run with the area):
+ * `campaign` has scripts/godot/chapter_strings.mjs (the chapters' string literals) beside its Vitest dump. An area may
+ * have a dump of each kind; they always run together, and a fixture made twice is refused.
+ * A fixture's name may hold folders (`skeleton/1.1`: godot/tests/fixtures/campaign/skeleton/1.1.json, INDEX key
+ * "campaign/skeleton/1.1", `Fixtures.load("campaign/skeleton/1.1")`); an area's files are walked recursively.
  *
  * The area `config` also writes godot/src/config/config.gd (scripts/godot/gen_config.ts, run in the page on the live
  * config) and then asks Godot which leaves it reads back to other bits (godot/tools/config_readback.gd, after an
@@ -36,8 +43,10 @@
  * SV_DUMP_PORT: the dev server's port (5230 by default; the playtest uses 5196, the locks 5400 on).
  */
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { launchBrowser, openStepped, startServer, stopServer } from '../../harness.mjs';
 
 const DUMP_DIR = 'scripts/godot/dump';
@@ -51,6 +60,10 @@ const DATA_SPLIT = 100;
 const CONFIG_GD = 'godot/src/config/config.gd';
 const QUOTIENTS = 'scripts/godot/config_quotients.json';
 const MAX_BYTES = 1024 * 1024;
+/** The Vitest configuration of the `*.vitest.dump.ts` dumps. */
+const VITEST_CONFIG = 'scripts/godot/vitest.dump.config.ts';
+/** Script producers: an area's extra fixtures, made by a Node module's `dump()` whenever the area runs. */
+const SCRIPT_DUMPS = [{ area: 'campaign', file: 'scripts/godot/chapter_strings.mjs' }];
 const PORT = Number(process.env.SV_DUMP_PORT ?? 5230);
 
 const argv = process.argv.slice(2);
@@ -64,20 +77,27 @@ if (!existsSync('package.json') || !existsSync(DUMP_DIR)) {
   process.exit(2);
 }
 
-/** The dumps on disk: { area, file, node }. */
+/**
+ * The dumps on disk: { area, file, kind: 'page' | 'node' | 'vitest' } (`<area>.dump.ts`, `<area>.node.dump.ts`,
+ * `<area>.vitest.dump.ts`), then the script producers ({ ..., kind: 'script' }).
+ */
 function listDumps() {
   const out = [];
   for (const f of readdirSync(DUMP_DIR).sort()) {
     if (f.startsWith('_')) continue;
-    const node = f.endsWith('.node.dump.ts');
-    if (!node && !f.endsWith('.dump.ts')) continue;
-    const area = f.slice(0, -(node ? '.node.dump.ts' : '.dump.ts').length);
+    const kind = f.endsWith('.node.dump.ts') ? 'node' : f.endsWith('.vitest.dump.ts') ? 'vitest' : f.endsWith('.dump.ts') ? 'page' : null;
+    if (!kind) continue;
+    const area = f.slice(0, -(kind === 'page' ? '.dump.ts' : `.${kind}.dump.ts`).length);
     if (!/^[a-z0-9_]+$/.test(area)) throw new Error(`dump: ${f}: an area is lower_snake_case`);
-    out.push({ area, file: f, node });
+    out.push({ area, file: f, kind });
   }
+  // An area may have a dump of each kind (a page dump beside a Vitest dump) and script producers: they always run
+  // together (--only names areas), and a fixture two of them make is refused (`take`).
   const areas = out.map((d) => d.area);
-  const twice = areas.filter((a, k) => areas.indexOf(a) !== k);
-  if (twice.length) throw new Error(`dump: area dumped twice (page and Node): ${twice.join(', ')}`);
+  for (const s of SCRIPT_DUMPS) {
+    if (!areas.includes(s.area)) throw new Error(`dump: ${s.file} makes fixtures of ${s.area}, an area with no dump`);
+    out.push({ ...s, kind: 'script' });
+  }
   return out;
 }
 
@@ -209,7 +229,7 @@ function take(area, list, file) {
       continue;
     }
     if (f.area !== area) throw new Error(`dump: ${file} made a fixture of area ${f.area}`);
-    if (!/^[a-z0-9_.-]+$/.test(f.name)) throw new Error(`dump: ${file}: bad fixture name ${f.name}`);
+    if (!/^[a-z0-9_.-]+(\/[a-z0-9_.-]+)*$/.test(f.name) || f.name.split('/').some((p) => /^\.+$/.test(p))) throw new Error(`dump: ${file}: bad fixture name ${f.name}`);
     const key = `${f.area}/${f.name}`;
     if (entries.has(key)) throw new Error(`dump: ${key} made twice`);
     const text = serialize(f);
@@ -224,7 +244,7 @@ function take(area, list, file) {
 }
 
 try {
-  const pageDumps = dumps.filter((d) => !d.node);
+  const pageDumps = dumps.filter((d) => d.kind === 'page');
   if (pageDumps.length || withConfig) {
     server = await startServer(PORT);
     browser = await launchBrowser();
@@ -242,7 +262,30 @@ try {
     const list = await page.evaluate(async (url) => (await import(url)).dump(), `/${DUMP_DIR}/${d.file}`);
     take(d.area, list, d.file);
   }
-  const nodeDumps = dumps.filter((d) => d.node);
+  for (const d of dumps.filter((x) => x.kind === 'vitest')) {
+    process.stdout.write(`dump: ${d.area} (vitest)\n`);
+    const dir = mkdtempSync(join(tmpdir(), 'sv-dump-'));
+    try {
+      const out = join(dir, 'out.json');
+      const r = spawnSync(process.execPath, ['node_modules/vitest/vitest.mjs', 'run', '--config', VITEST_CONFIG, `${DUMP_DIR}/${d.file}`], {
+        encoding: 'utf8',
+        env: { ...process.env, SV_DUMP_OUT: resolve(out) },
+        maxBuffer: 64 << 20,
+      });
+      if (r.status !== 0 || !existsSync(out)) throw new Error(`dump: ${d.file} failed (exit ${r.status}):\n${(r.stdout + r.stderr).split('\n').slice(-40).join('\n')}`);
+      const { fixtures, log } = JSON.parse(readFileSync(out, 'utf8'));
+      for (const line of log ?? []) process.stdout.write(`  ${line}\n`);
+      take(d.area, fixtures, d.file);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }
+  for (const d of dumps.filter((x) => x.kind === 'script')) {
+    process.stdout.write(`dump: ${d.area} (${d.file})\n`);
+    const mod = await import(pathToFileURL(resolve(d.file)).href);
+    take(d.area, await mod.dump(), d.file);
+  }
+  const nodeDumps = dumps.filter((d) => d.kind === 'node');
   if (nodeDumps.length) {
     const { createServer } = await import('vite');
     const vite = await createServer({ server: { middlewareMode: true, hmr: false, watch: null }, appType: 'custom', logLevel: 'error' });
@@ -264,9 +307,7 @@ try {
   const inScope = (area) => !ONLY || areas.has(area);
   const stale = [];
   for (const area of areas) {
-    const dir = join(FIXTURES, area);
-    if (!existsSync(dir)) continue;
-    for (const f of readdirSync(dir)) if (!made.has(join(dir, f))) stale.push(join(dir, f));
+    for (const p of filesUnder(join(FIXTURES, area))) if (!made.has(p)) stale.push(p);
   }
   if (!ONLY && existsSync(FIXTURES)) {
     for (const f of readdirSync(FIXTURES)) {
@@ -324,6 +365,7 @@ try {
     const written = changed.size;
     for (const p of stale) rmSync(p, { recursive: true });
     if (stale.some((p) => p.startsWith(DATA + '/'))) pruneEmpty(DATA);
+    for (const area of areas) pruneEmpty(join(FIXTURES, area));
     const text = indexText((key) => {
       const e = entries.get(key);
       const old = index.fixtures[key];

@@ -9,10 +9,10 @@
 ##   base and no exit required, Zampanò's skin made sure of (the plain "zampano": the dream's costumes come with the
 ##   story, phase 07), the palette of the stage's chapter (CHAPTERS: the first level whose script stages it) for its
 ##   theme, the floor design of that chapter and map, the forest, the curve of OPTIONS > WORLD (Game.world_curve, read
-##   at every frame), the apron `apronFill(def.apron ?? APRON_BY_THEME[def.theme])` (`_apron_fill`, a private copy of
-##   stage.ts's until phase 07 ports it), its buildings and the story's top reach (CAMERA.STORY_TOP_REACH, sideways
-##   LANDSCAPE_STORY_TOP_REACH); the touch controls with the story's layout (TouchLayout.story_touch_layout) as a walk
-##   sets them (StoryControls.setControls(true, 'BARK', true, {}): no PEE, BARK, RUN, the story's extras).
+##   at every frame), the apron `apronFill(def.apron ?? APRON_BY_THEME[def.theme])` (StoryStage.apron_fill), its
+##   buildings and the story's top reach (CAMERA.STORY_TOP_REACH, sideways LANDSCAPE_STORY_TOP_REACH); the touch
+##   controls with the story's layout (TouchLayout.story_touch_layout) as a walk sets them
+##   (StoryControls.setControls(true, 'BARK', true, {}): no PEE, BARK, RUN, the story's extras).
 ## - "greenzone" is built as GameScene builds it: LEVEL_1 loaded, the palette of its number for 'greenzone', only the
 ##   curve option; the touch controls with the Green Zone's layout (TouchLayout.green_zone_touch_layout) as the scene
 ##   leaves them (PEE shown, no charges: there are no rules).
@@ -123,21 +123,11 @@ static func build_world(p_game: Game, p_key: String) -> World:
 	opts.player_skin = skin
 	opts.forest = true
 	opts.floor_design = EnvironmentArt.floor_design_for_map(chapter, p_key, palette, level)
-	opts.apron = StageWalkScene._apron_fill(sdef.apron if sdef.apron != "" else StoryMaps.APRON_BY_THEME[sdef.theme])
+	opts.apron = StoryStage.apron_fill(sdef.apron if sdef.apron != "" else StoryMaps.APRON_BY_THEME[sdef.theme])
 	opts.buildings = sdef.buildings
 	# The camera goes past the stage's top by the HUD's band and a margin: what stands there shows below it.
 	opts.top_reach = Camera.TopReach.new(Config.CAMERA.STORY_TOP_REACH, Config.CAMERA.LANDSCAPE_STORY_TOP_REACH)
 	return World.new(level, palette, opts)
-
-
-## story/engine/stage.ts apronFill (module-private there; a private copy until phase 07 ports stage.ts): the ground of
-## an apron symbol, a solid ground of the legend ('#', '%', '~'), forest otherwise.
-static func _apron_fill(symbol: String) -> int:
-	var e: Tiles.LegendEntry = Tiles.LEGEND.get(symbol)
-	if e == null or e.ground == Tiles.BASE:
-		return Tiles.Ground.FOREST
-	var g: int = e.ground
-	return g if not Tiles.is_ground_walkable(g) and g != Tiles.Ground.VOID else Tiles.Ground.FOREST
 
 
 func enter() -> void:

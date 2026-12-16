@@ -1,0 +1,5 @@
+{"source":"src/ui/hud/noticeStack.ts, src/ui/story/storyHud.ts","cases":{
+"UPRIGHT_NOTICE_TOP":84,
+"NOTICE_LANDSCAPE":{"PAD":3,"PAD_Y":2,"LINE":8,"EDGE":8,"FLOOR_UP":90},
+"METERS_BOTTOM":50
+}}

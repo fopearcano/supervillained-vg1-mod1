@@ -7,10 +7,13 @@ extends TestCase
 ## Each generated it() is a test_* method of its own calling the TS loop body (`_hud_case`, `_banner_case`).
 ## Also, their code there since phase 04 (ui/touch/touch_layout.gd, core/stage/camera.gd): the describe "the walks held
 ## upright keep their touch layout" (its one it()) and the describe "the camera held sideways" (its two it()s), whole.
-##
-## Coming with their phase (the rest of the TS file), phase 07 (ui/hud/notice_stack.gd, ui/minigames/sideways.gd): "the
-## walks held sideways: thumbs at the outer parts, the middle his" (its 20 it()s per view, hand and walk: they read
-## NOTICE_LANDSCAPE.FLOOR_UP of ui/hud/noticeStack) and "the story notices held sideways" (its six it()s).
+## Phase 07 (ui/hud/notice_stack.gd, ui/minigames/sideways.gd): "the walks held sideways: thumbs at the outer parts, the
+## middle his" (its 20 it()s per view, hand and walk, `_walk_case`: they read NOTICE_LANDSCAPE.FLOOR_UP of
+## ui/hud/notice_stack.gd) and "the story notices held sideways" (its six it()s), whole: the file is complete.
+## The TS mocks PIXI and PixelText for the notices (a stand-in text 8 px a glyph, wrapped at its width by letters, and a
+## plate that draws nothing); here the notices are real (the baked pixel font, wrapped by words): every text these
+## it()s push wraps to the same number of lines either way, and the it()s read the stand-in's place, wrap width and
+## height, which the real text has alike. The TS's `texts.at(-1)` (the text made last) is the last notice's `_text`.
 
 ## Views held sideways: the screenshot default, a 412 px phone, a Pixel 7, a wide phone, a 4:3 tablet.
 const VIEWS: Array[Array] = [[430.0, 200.0], [457.0, 206.0], [480.0, 216.0], [523.0, 235.0], [341.0, 211.0]]
@@ -66,15 +69,27 @@ static func text(name: String, n: float, x: float, y: float, ox: float, oy: floa
 static func feet_y(h: float) -> float:
 	return h / 2.0 - Config.CAMERA.BIAS_Y
 
-## The round buttons the Green Zone shows, mirrored for the left hand: their circles as drawn with the outer ring (the
-## TS shownButtons' `c`, story false).
-static func shown_buttons(l: TouchControls.ButtonLayout, w: float, left: bool) -> Array[NamedCircle]:
+## A round button shown: its circle as drawn with its outer ring and its hit radius (the TS `{ c, hit }`).
+class ShownButton extends RefCounted:
+	var c: NamedCircle
+	var hit: float
+
+	func _init(p_c: NamedCircle, p_hit: float) -> void:
+		c = p_c
+		hit = p_hit
+
+## The round buttons a walk shows, mirrored for the left hand: [circle as drawn with its outer ring, hit radius].
+static func shown_buttons(l: TouchControls.ButtonLayout, w: float, left: bool, story: bool) -> Array[ShownButton]:
 	var mx: Callable = func(x: float) -> float: return w - x if left else x
-	var out: Array[NamedCircle] = [
-		NamedCircle.new("action", mx.call(l.bark_x), l.bark_y, l.bark_r + 1.0),
-		NamedCircle.new("RUN", mx.call(l.run_x), l.run_y, l.run_r + 3.0),
-		NamedCircle.new("PEE", mx.call(l.pee_x), l.pee_y, l.pee_r + 3.0),
+	var out: Array[ShownButton] = [
+		ShownButton.new(NamedCircle.new("action", mx.call(l.bark_x), l.bark_y, l.bark_r + 1.0), l.bark_r + 4.0),
+		ShownButton.new(NamedCircle.new("RUN", mx.call(l.run_x), l.run_y, l.run_r + 3.0), l.run_r + 4.0),
 	]
+	if story:
+		out.push_back(ShownButton.new(NamedCircle.new("switch", mx.call(l.switch_x), l.switch_y, l.switch_r + 1.0),
+			l.switch_r + 3.0))
+	else:
+		out.push_back(ShownButton.new(NamedCircle.new("PEE", mx.call(l.pee_x), l.pee_y, l.pee_r + 3.0), l.pee_r + 4.0))
 	return out
 
 ## Every piece of the HUD as a rectangle.
@@ -145,6 +160,129 @@ func test_the_green_zone_and_the_story_the_same_buttons_zones_resting_joystick_a
 		check_bits(hints.x, JsMath.round(zone.x + 6.0), where + ": the hints x")
 		check_bits(hints.y, h - 80.0 - 15.0 - 40.0, where + ": the hints y")
 
+# --- describe('the walks held sideways: thumbs at the outer parts, the middle his') -------------------------------------
+
+## The it() `${w} x ${h}, ${story ? 'a story walk' : 'the Green Zone'}, ${left ? 'left' : 'right'} hand`.
+func _walk_case(w: float, h: float, left: bool, story: bool) -> void:
+	var where: String = "%s x %s, %s, %s hand" % [w, h, "a story walk" if story else "the Green Zone",
+		"left" if left else "right"]
+	var lay: TouchLayout.Layout = TouchLayout.story_touch_layout(w, h) if story else TouchLayout.green_zone_touch_layout(w, h)
+	var l: TouchControls.ButtonLayout = lay.buttons
+	var view: TouchLayout.TouchView = lay.view
+	var zones: TouchLayout.Zones = TouchLayout.thumb_zones(view, left)
+	var btns: Array[ShownButton] = shown_buttons(l, w, left, story)
+	for sb: ShownButton in btns:
+		var c: NamedCircle = sb.c
+		# In from the screen's edges (a thumb, a phone's rounded corners), below the HUD's band.
+		check(c.x - c.r >= 12.0, "%s: %s near the side" % [where, c.name])
+		check(c.x + c.r <= w - 12.0, "%s: %s near the side" % [where, c.name])
+		check(c.y + c.r <= h - 12.0, "%s: %s near the bottom" % [where, c.name])
+		check(c.y - c.r >= view.top + 4.0, "%s: %s under the HUD" % [where, c.name])
+		# On the buttons' side, where the gestures are read.
+		var g: InputTypes.Zone = zones.gesture
+		check(c.x >= g.x and c.x <= g.x + g.w, "%s: %s on the buttons' side" % [where, c.name])
+	for k: int in btns.size():
+		for j: int in btns.size():
+			if j > k:
+				var a: ShownButton = btns[k]
+				var b: ShownButton = btns[j]
+				check(JsMath.hypot(a.c.x - b.c.x, a.c.y - b.c.y) > a.hit + b.hit,
+					"%s: %s and %s too close" % [where, a.c.name, b.c.name])
+	# The zones: apart, the outer parts, and he (in the middle) in neither.
+	var jz: NamedRect = NamedRect.new("joystick", zones.joystick.x, zones.joystick.y, zones.joystick.w, zones.joystick.h)
+	var gz: NamedRect = NamedRect.new("gestures", zones.gesture.x, zones.gesture.y, zones.gesture.w, zones.gesture.h)
+	check(apart(jz, gz, 16), where)
+	check_bits(jz.x + jz.w if left else jz.x, w if left else 0.0, where)
+	check_bits(gz.x if left else gz.x + gz.w, 0.0 if left else w, where)
+	var him: NamedRect = NamedRect.new("Zampano", w / 2.0 - 10.0, feet_y(h) - 30.0, 20, 30)
+	check(apart(him, jz) and apart(him, gz), "%s: a zone under him" % where)
+	# The resting joystick: in its zone, on the screen, clear of the buttons.
+	var ghost: SvProjection.Vec2 = TouchLayout.ghost_joystick_at(w, h, left)
+	var radius: float = Config.INPUT.JOYSTICK_RADIUS + 1.0
+	check(ghost.x - radius >= jz.x and ghost.x + radius <= jz.x + jz.w and ghost.y - radius >= jz.y
+		and ghost.y + radius <= h, "%s: the resting joystick" % where)
+	# The gesture hints (up to three rows): along the bottom, under his feet (not beside the
+	# fight), on the screen, clear of every button and of the joystick's zone; in the gesture
+	# zone on a phone, moved in toward the middle where a tablet's PEE or switcher is nearer.
+	# As TouchControls places them: the buttons on the screen, mirrored for the left hand (a switch left out, NAN, stays
+	# left out: the TS undefined).
+	var placed: TouchControls.ButtonLayout = (TouchControls.ButtonLayout.new(w - l.pee_x, l.pee_y, l.pee_r,
+			w - l.bark_x, l.bark_y, l.bark_r, w - l.run_x, l.run_y, l.run_r, w - l.switch_x, l.switch_y, l.switch_r)
+		if left else l)
+	var at: SvProjection.Vec2 = TouchLayout.gesture_hints_at(placed, zones.gesture, view, left)
+	var hints: NamedRect = NamedRect.new("hints", at.x, at.y - 5.0, TouchLayout.HINT_W, TouchLayout.HINTS_H)
+	check(hints.x >= 0.0 and hints.x + hints.w <= w and hints.y + hints.h <= h, "%s: hints off the screen" % where)
+	check(apart(hints, jz, 8), "%s: hints in the joystick's zone" % where)
+	if w >= 430.0:
+		check(hints.x >= gz.x and hints.x + hints.w <= gz.x + gz.w and hints.y >= gz.y,
+			"%s: hints out of the gesture zone" % where)
+	for sb: ShownButton in btns:
+		check(reach(hints, sb.c) > sb.c.r + 2.0, "%s: hints on %s" % [where, sb.c.name])
+	check(hints.y >= feet_y(h) + 30.0, "%s: hints beside the fight" % where)
+	# Below every notice of the story's (they end over the bottom band, under the HUD; above the board's line beside it).
+	check(hints.y >= h - NoticeStack.NOTICE_LANDSCAPE.FLOOR_UP, "%s: hints where the notices go" % where)
+	check_bits(hints.y + hints.h, h - TouchLayout.HINTS_SIDEWAYS_BOTTOM, where)
+
+func test_430_x_200_the_green_zone_right_hand() -> void:
+	_walk_case(430, 200, false, false)
+
+func test_430_x_200_a_story_walk_right_hand() -> void:
+	_walk_case(430, 200, false, true)
+
+func test_430_x_200_the_green_zone_left_hand() -> void:
+	_walk_case(430, 200, true, false)
+
+func test_430_x_200_a_story_walk_left_hand() -> void:
+	_walk_case(430, 200, true, true)
+
+func test_457_x_206_the_green_zone_right_hand() -> void:
+	_walk_case(457, 206, false, false)
+
+func test_457_x_206_a_story_walk_right_hand() -> void:
+	_walk_case(457, 206, false, true)
+
+func test_457_x_206_the_green_zone_left_hand() -> void:
+	_walk_case(457, 206, true, false)
+
+func test_457_x_206_a_story_walk_left_hand() -> void:
+	_walk_case(457, 206, true, true)
+
+func test_480_x_216_the_green_zone_right_hand() -> void:
+	_walk_case(480, 216, false, false)
+
+func test_480_x_216_a_story_walk_right_hand() -> void:
+	_walk_case(480, 216, false, true)
+
+func test_480_x_216_the_green_zone_left_hand() -> void:
+	_walk_case(480, 216, true, false)
+
+func test_480_x_216_a_story_walk_left_hand() -> void:
+	_walk_case(480, 216, true, true)
+
+func test_523_x_235_the_green_zone_right_hand() -> void:
+	_walk_case(523, 235, false, false)
+
+func test_523_x_235_a_story_walk_right_hand() -> void:
+	_walk_case(523, 235, false, true)
+
+func test_523_x_235_the_green_zone_left_hand() -> void:
+	_walk_case(523, 235, true, false)
+
+func test_523_x_235_a_story_walk_left_hand() -> void:
+	_walk_case(523, 235, true, true)
+
+func test_341_x_211_the_green_zone_right_hand() -> void:
+	_walk_case(341, 211, false, false)
+
+func test_341_x_211_a_story_walk_right_hand() -> void:
+	_walk_case(341, 211, false, true)
+
+func test_341_x_211_the_green_zone_left_hand() -> void:
+	_walk_case(341, 211, true, false)
+
+func test_341_x_211_a_story_walk_left_hand() -> void:
+	_walk_case(341, 211, true, true)
+
 # --- describe('the Green Zone HUD held sideways: everything along the top, nothing on the thumbs') ---------------------
 
 ## The it() `${w} x ${h}, ${left ? 'left' : 'right'} hand`.
@@ -159,7 +297,9 @@ func _hud_case(w: float, h: float, left: bool) -> void:
 				check(apart(all[k], all[j], 2), "%s: %s on %s" % [where, all[k].name, all[j].name])
 	# The buttons (RUN shown), PEE's droplets and the resting joystick keep clear of the HUD.
 	var l: TouchControls.ButtonLayout = TouchLayout.green_zone_touch_layout(w, h).buttons
-	var btns: Array[NamedCircle] = shown_buttons(l, w, left)
+	var btns: Array[NamedCircle] = []
+	for b: ShownButton in shown_buttons(l, w, left, false):
+		btns.append(b.c)
 	var pee: NamedCircle = null
 	for c: NamedCircle in btns:
 		if c.name == "PEE":
@@ -289,3 +429,220 @@ func test_keeps_him_clear_of_the_thumbs_at_the_bottom_and_of_the_hud_at_the_top_
 		var down: float = h / 2.0 - lead(w, h, 0, 1).y - Config.CAMERA.BIAS_Y
 		check(h - up >= 50.0, "%s x %s: his feet near the bottom" % [w, h])
 		check(down - 30.0 >= 60.0, "%s x %s: his head under the top band" % [w, h])
+
+# --- describe('the story notices held sideways') ----------------------------------------------------------------------
+
+const N := NoticeStack.NOTICE_LANDSCAPE
+
+## The layers of the notices' stacks a test made, and every notice pushed (freed at its end: the runner never flushes
+## the queue of queue_free, and nodes outside the tree are not freed by reference counting).
+var _nodes: Array[Node] = []
+
+## A layer that keeps what is added to it, and a stack over a HUD whose lines can change.
+func _stack_on(hud: NoticeStack.NoticeHud) -> NoticeStack:
+	var layer: Node2D = Node2D.new()
+	_nodes.append(layer)
+	return NoticeStack.new(layer, hud)
+
+## `stack.push(...)`, the notice it makes (if any) kept for `_free_nodes`.
+func _push(stack: NoticeStack, words: String, color: String, w: float, delay: float) -> void:
+	stack.push(words, color, w, delay)
+	for n: NoticeStack.Notice in stack.items:
+		if not _nodes.has(n):
+			_nodes.append(n)
+
+func _free_nodes() -> void:
+	for n: Node in _nodes:
+		if is_instance_valid(n):
+			n.free()
+	_nodes = []
+
+func test_start_just_under_the_hud_and_wrap_between_its_side_columns_upright_as_always() -> void:
+	# A title and a one-line objective: their plates end at 29, the meters' column at 52.
+	var sideways: NoticeStack = _stack_on(NoticeStack.NoticeHud.new(50, 29))
+	sideways.layout(430, 200)
+	_push(sideways, "A NOTICE", "#fff", 430, 0)
+	sideways.update(0.01)
+	var a: PixelText = sideways.items[sideways.items.size() - 1]._text
+	# Beside the meters: centred in the room left of them, right under the text's plates.
+	check_bits(float(a.style["max_width"]), 430.0 - 78.0)
+	check_bits(a.position.x, 181)
+	check_bits(JsMath.round(a.position.y), 29.0 + N.PAD_Y)
+	var upright: NoticeStack = _stack_on(NoticeStack.NoticeHud.new(26, 26))
+	upright.layout(216, 400)
+	_push(upright, "A NOTICE", "#fff", 216, 0)
+	upright.update(0.01)
+	var b: PixelText = upright.items[upright.items.size() - 1]._text
+	check_bits(float(b.style["max_width"]), 216.0 - 16.0)
+	check_bits(JsMath.round(b.position.y), 84)
+	check_bits(upright.clear_below, 0)
+	_free_nodes()
+
+func test_go_under_the_whole_hud_as_wide_as_upright_when_a_mode_meter_takes_the_room_beside_the_meters() -> void:
+	# The tablet (341 x 211) in a fight: the mode meter's plate ends at 57, under the meters' column.
+	var hud: NoticeStack.NoticeHud = NoticeStack.NoticeHud.new(55, 57)
+	var stack: NoticeStack = _stack_on(hud)
+	stack.layout(341, 211)
+	_push(stack, "HE PARRIES: BLOCK HIS BLOW, OR CATCH HIM MID-SWING, THEN STRIKE", "#9ad8ff", 341, 0)
+	_push(stack, "FLANDERS COMES ROUND AND REJOINS THEM", "#fff", 341, 0)
+	stack.update(0.01)
+	var tip: PixelText = stack.items[0]._text
+	var next: PixelText = stack.items[1]._text
+	check_bits(float(tip.style["max_width"]), 341.0 - N.EDGE * 2.0)
+	check_bits(tip.position.x, 171)
+	check_bits(tip.position.y, 57.0 + N.PAD_Y)
+	# Two lines on the tablet (three when it kept clear of the meters' column the whole way down).
+	check_bits(tip.text_height, 18)
+	# The next notice's plate starts where the tip's ends.
+	check_bits(next.position.y - N.PAD_Y, tip.position.y + tip.text_height + N.PAD_Y)
+	# Speech keeps under them, and comes back up gently once they are gone.
+	var low: float = next.position.y + next.text_height + N.PAD_Y
+	check_bits(stack.clear_below, low)
+	# Both end over the gesture hints (the tip covered SWORD and SHIELD there on the tablet).
+	check(low <= 211.0 - N.FLOOR_UP, "above the hints: %s" % low)
+	stack.update(1.5)
+	check_bits(stack.clear_below, low)
+	stack.update(0.5)
+	check_bits(stack.clear_below, JsMath.round(low - Config.STORY.SAY_INSET.LANDSCAPE_CLEAR_RETURN * 0.5))
+	_free_nodes()
+
+func test_turn_with_the_phone_a_sideways_notice_turned_upright_loses_its_plate_and_is_centred_as_upright_and_back() -> void:
+	# A title and a one-line objective sideways (430 x 200), then upright (216 x 400).
+	var hud: NoticeStack.NoticeHud = NoticeStack.NoticeHud.new(50, 29)
+	var stack: NoticeStack = _stack_on(hud)
+	stack.layout(430, 200)
+	_push(stack, "+1 SENTIMENT", "#5aff5a", 430, 0)
+	stack.update(0.01)
+	var n: NoticeStack.Notice = stack.items[0]
+	var t: PixelText = n._text
+	check_eq(n.plated, true)
+	_numbers([t.position.x, t.style["max_width"], t.position.y], [181, 352, 29.0 + N.PAD_Y], "sideways")
+	check_bits(stack.clear_below, 29.0 + 8.0 + N.PAD_Y * 2.0)
+	# Turned upright while it shows: no plate, back to x w / 2 and w - 16 as one pushed upright, rising under the HUD.
+	hud.bottom = 26
+	hud.text_band_bottom = 26
+	stack.layout(216, 400)
+	stack.update(0.01)
+	check_eq(n.plated, false)
+	check_eq(t.visible, true)
+	_numbers([t.position.x, t.style["max_width"]], [108, 200], "upright")
+	check_bits(t.position.y, JsMath.round(84.0 - (2.0 - n.life) * 3.0))
+	check_bits(n.lower_edge, 0)
+	check_bits(stack.clear_below, 0)
+
+	# The other way: pushed upright, then turned sideways: on its plate, beside the meters, still.
+	var up: NoticeStack = _stack_on(hud)
+	up.layout(216, 400)
+	_push(up, "-2 SENTIMENT", "#ff3030", 216, 0)
+	up.update(0.01)
+	var m: NoticeStack.Notice = up.items[0]
+	var u: PixelText = m._text
+	check_eq(m.plated, false)
+	_numbers([u.position.x, u.style["max_width"]], [108, 200], "pushed upright")
+	hud.bottom = 50
+	hud.text_band_bottom = 29
+	up.layout(430, 200)
+	up.update(0.5)
+	check_eq(m.plated, true)
+	_numbers([u.position.x, u.style["max_width"], u.position.y], [181, 352, 29.0 + N.PAD_Y], "turned sideways")
+	check_bits(m.lower_edge, 29.0 + 8.0 + N.PAD_Y * 2.0)
+	check_bits(up.clear_below, m.lower_edge)
+	_free_nodes()
+
+func test_over_a_mini_game_board_wait_beside_the_meters_for_room_their_life_not_running_rather_than_cover_the_board() -> void:
+	# 3.3 on the tablet: a two-line objective (its plate ends at 39) over the beat game's board.
+	var stack: NoticeStack = _stack_on(NoticeStack.NoticeHud.new(50, 39))
+	stack.layout(341, 211)
+	stack.board = true
+	_push(stack, "-2 SENTIMENT: THE FEELING FADES", "#9aa4c0", 341, 0)
+	_push(stack, "+1 SENTIMENT", "#5aff5a", 341, 0)
+	stack.update(0.01)
+	var fades: NoticeStack.Notice = stack.items[0]
+	var hit: NoticeStack.Notice = stack.items[1]
+	check_eq(fades.plated, true)
+	# One line on its plate ends by the board's top border; the next has no room and waits.
+	check(fades.lower_edge <= Sideways.SIDEWAYS_TOP, "by the board's top: %s" % fades.lower_edge)
+	check_eq(hit.held, true)
+	check_eq(hit.plated, false)
+	var life: float = hit.life
+	stack.update(1)
+	check_bits(hit.life, life)
+	# Two more hits while it waits join it: no pile of notices after the game.
+	_push(stack, "+1 SENTIMENT", "#5aff5a", 341, 0)
+	_push(stack, "+1 SENTIMENT", "#5aff5a", 341, 0)
+	check_eq(stack.items.size(), 2)
+	check_eq(hit.words, "+3 SENTIMENT")
+	# Another colour or other words wait apart, after it.
+	_push(stack, "GARBLED: THAT CAME LATER", "#ff3030", 341, 0)
+	check_eq(stack.items.size(), 3)
+	# Once the first is gone, the next shows in its place, with its 2 s whole.
+	stack.update(1)
+	check(stack.items[0] == hit, "the hit first")
+	check_eq(hit.held, false)
+	check_eq(hit.plated, true)
+	check(hit.lower_edge <= Sideways.SIDEWAYS_TOP, "by the board's top: %s" % hit.lower_edge)
+	check_bits(hit.life, life)
+	check_eq(stack.items[1].held, true)
+	_free_nodes()
+
+func test_over_a_mini_game_board_even_the_first_notice_waits_when_it_would_wrap_past_the_board_s_line() -> void:
+	# The tablet, a two-line objective (its plate ends at 39): one line beside the meters ends by the board's top.
+	var stack: NoticeStack = _stack_on(NoticeStack.NoticeHud.new(50, 39))
+	stack.layout(341, 211)
+	stack.board = true
+	_push(stack, "THE DOGE HEARS THEM OUT AND SAYS NOTHING AT ALL", "#ffffff", 341, 0)
+	stack.update(0.01)
+	var long: NoticeStack.Notice = stack.items[0]
+	check_eq(long.held, true)
+	check_eq(long.plated, false)
+	var life: float = long.life
+	stack.update(1)
+	check_bits(long.life, life)
+	# The board gone: it shows, with its 2 s whole.
+	stack.board = false
+	stack.update(0.01)
+	check_eq(long.held, false)
+	check_eq(long.plated, true)
+	check_bits(long.life, life)
+	_free_nodes()
+
+func test_in_a_walk_go_on_under_the_whole_hud_when_there_is_no_more_room_beside_the_meters() -> void:
+	var stack: NoticeStack = _stack_on(NoticeStack.NoticeHud.new(50, 29))
+	stack.layout(430, 200)
+	_push(stack, "-2 SENTIMENT: THE FEELING FADES", "#9aa4c0", 430, 0)
+	stack.update(1)
+	_push(stack, "THE CONTROLS SCRAMBLE", "#b070ff", 430, 0)
+	stack.update(0.01)
+	var a: NoticeStack.Notice = stack.items[0]
+	var b: NoticeStack.Notice = stack.items[1]
+	var ta: PixelText = a._text
+	var tb: PixelText = b._text
+	check_eq(a.plated and b.plated, true)
+	check_eq(b.held, false)
+	check_bits(ta.position.x, 181)
+	# Under the meters' column (it ends at 52), centred and as wide as upright.
+	_numbers([tb.position.x, tb.style["max_width"], tb.position.y], [215, 414, 52.0 + N.PAD_Y], "under the HUD")
+	# It stays there while it shows, even once the room beside the meters is free again.
+	stack.update(1)
+	check(stack.items.size() == 1 and stack.items[0] == b, "only the second left")
+	check_eq(b.plated, true)
+	_numbers([tb.position.x, tb.position.y], [215, 52.0 + N.PAD_Y], "still under the HUD")
+	# Upright, notices never wait or join.
+	var up: NoticeStack = _stack_on(NoticeStack.NoticeHud.new(26, 26))
+	up.layout(216, 400)
+	_push(up, "+1 SENTIMENT", "#5aff5a", 216, 0)
+	up.update(0.01)
+	_push(up, "+1 SENTIMENT", "#5aff5a", 216, 0)
+	up.update(0.01)
+	check_eq(up.items.size(), 2)
+	var all_shown: bool = true
+	for n: NoticeStack.Notice in up.items:
+		all_shown = all_shown and not n.held and n.words == "+1 SENTIMENT"
+	check_eq(all_shown, true)
+	_free_nodes()
+
+## The TS `toEqual` of a list of numbers.
+func _numbers(got: Array, want: Array, what: String) -> void:
+	check_eq(got.size(), want.size(), what + ": count")
+	for k: int in mini(got.size(), want.size()):
+		check_bits(float(got[k]), float(want[k]), "%s [%d]" % [what, k])

@@ -1,0 +1,22 @@
+{"source":"src/content/campaign/chapters/ch7.ts","cases":[
+{"t":0,"f":"fx","a":[{"flags":{"oath":"undecided"}}]},
+{"t":1,"f":"stage","a":["city",[],{"at":"S"}]},
+{"t":2,"f":"card","a":["THE CITY IS TAKEN","\"NO HARM WAS DONE TO POOR OR RICH,\" THE SMALL KNIGHT WILL WRITE. HE FILLS HIS BOOK.",{"color":"#ff9a1f","seconds":"d:4006666666666666"}]},
+{"t":3,"f":"walk","a":[{"objective":"FILL THE WONDERS BOOK","action":"LOOK","pickups":[{"at":"0","kind":"marvel","label":"THE GREAT CHURCH","text":"A DOME LIKE THE SKY, HUNG ON NOTHING","effects":{"marvel":"THE GREAT CHURCH","sentiment":5}},{"at":"7","kind":"marvel","label":"THE HIPPODROME","text":"TIERS OF SEATS, AND BRONZE FIGURES EVERYWHERE","effects":{"marvel":"THE HIPPODROME","sentiment":5}}],"onAction":"<fn:onAction>"}]},
+{"t":4,"f":"sound","a":["glitch"]},
+{"t":5,"f":"call","a":["<fn>"]},
+{"t":6,"f":"card","a":["TURN THE PAGE","THE SAME STREETS, AS NIKETAS WILL WRITE THEM: MULES LED INTO THE GREAT CHURCH, ITS ALTAR BROKEN UP AND SHARED OUT, NO ONE WITHOUT A SHARE IN THE GRIEF.",{"color":"#c8a0ff","seconds":"d:400b333333333333"}]},
+{"t":7,"f":"call","a":["<fn>"]},
+{"t":8,"f":"say","a":["voice","NIKETAS'S HOUSE BURNED IN THE FIRE; HE AND HIS FRIENDS HAVE SHELTERED IN ONE WITH A DARK ENTRANCE, AND THE LAMP CAME WITH THEM. NOW THE HOUSEHOLD IS LEAVING ON FOOT, A VENETIAN FRIEND IN FRONT, THE GIRLS IN THE MIDDLE WITH MUD ON THEIR FACES. JACK DRAGS ONE OF THEM OUT OF THE GROUP.",{}]},
+{"h":"lullWalk","a":[{"objective":"WAIT FOR A LULL AND CALL THE PILGRIMS TO THEIR OATH, OR STAND SILENT","action":"CALL","source":"p1","stand":{"x":48,"y":"d:40494ccccccccccd"},"range":"d:400ccccccccccccd","noise":["LOOT!","THIS WAY!","GOLD!","WHO HAS A SACK?"],"noiseLabel":"THE STREET IS LOUD","drowned":"NOBODY HEARS HIM OVER THE LOOTING. WAIT FOR A LULL","actText":"NO HAND ON A WOMAN! YOU SWORE!","need":1,"pilotActs":"<fn:pilotActs>","onGood":"<fn:onGood>","onUpdate":"<fn:onUpdate>"}]},
+{"t":9,"f":"walk","a":[{"objective":"WAIT FOR A LULL AND CALL THE PILGRIMS TO THEIR OATH, OR STAND SILENT","action":"CALL","need":0,"pilot":"<fn:pilot>","onAction":"<fn:onAction>","onUpdate":"<fn:onUpdate>"}]},
+{"t":10,"f":"call","a":["<fn>"]},
+{"t":11,"f":"say","a":["knight","(THE PILGRIMS) HE IS RIGHT. WE SWORE. LET HER GO, JACK.",{}]},
+{"t":12,"f":"say","a":["jack","ALL RIGHT! ALL RIGHT! I WAS ONLY... CARRYING HER. FOR SAFETY.",{}]},
+{"t":13,"f":"say","a":["knight","(THE PILGRIMS) THE GREEK IS RIGHT. WE SWORE. LET HER GO, JACK.",{}]},
+{"t":14,"f":"say","a":["voice","ZAMPANO SAID NOTHING. HE HEARD EVERY WORD.",{}]},
+{"t":15,"f":"branch","a":["<fn>",["<ref:11>","<ref:12>"],["<ref:13>","<ref:14>"]]},
+{"t":16,"f":"say","a":["niketas","SHE IS BACK WITH HER FAMILY. OUR HOUSE IS NOT. THESE THINGS THE ARMIES OF THE WEST DID TO A CHRISTIAN PEOPLE. I WILL WRITE DOWN WHO SPOKE, AND WHO DID NOT.",{}]},
+{"t":17,"f":"say","a":["zampano","THERE WAS A DOORWAY, AND IT WAS SOMEBODY ELSE'S.",{"remembered":true}]},
+{"script":["<ref:0>","<ref:1>","<ref:2>","<ref:3>","<ref:4>","<ref:5>","<ref:6>","<ref:7>","<ref:8>","<ref:9>","<ref:10>","<ref:15>","<ref:16>","<ref:17>"]}
+]}

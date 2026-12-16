@@ -1,0 +1,17 @@
+{"source":"src/content/campaign/chapters/ch1.ts","cases":[
+{"t":0,"f":"call","a":["<fn>"]},
+{"t":1,"f":"carry","a":["SANTINA'S BALL"]},
+{"t":2,"f":"card","a":["HOME","TIRED OF THE RUNS AND THE BULLIES",{"color":"#f0d8a0","seconds":"d:3ffccccccccccccd"}]},
+{"t":3,"f":"prof","a":["...AND THEN THEY WENT TO SLEEP, YOU UNDERSTAND. EVEN KNIGHTS SLEEP. ESPECIALLY KNIGHTS."]},
+{"t":4,"f":"say","a":["confusione","TOMORROW. THE KNIGHT'S FAVOURITE DAY.",{}]},
+{"t":5,"f":"say","a":["confusione","SO THE KNIGHT ROBS A GIRL WHO BELIEVES IN NOTHING. NOW SHE BELIEVES IN SOMETHING.",{}]},
+{"t":6,"f":"ask","a":["confusione","IS THAT HER BALL?",[{"label":"I WILL GIVE IT BACK. TOMORROW.","effects":{"sentiment":3,"flags":{"ballPromise":true}},"then":["<ref:4>"]},{"label":"(HOLD IT TIGHTER.)","then":["<ref:5>"]}]]},
+{"t":7,"f":"walk","a":[{"objective":"FIND YOUR DOG BED","goal":{"reach":"0","label":"HIS BED"},"noRun":true,"onUpdate":"<fn:onUpdate>"}]},
+{"t":8,"f":"dropCarried","a":[]},
+{"t":9,"f":"call","a":["<fn>"]},
+{"t":10,"f":"say","a":["zampano","THERE WAS A BED, AND IT WAS THE ONLY PLACE THAT WAS MINE.",{"remembered":true}]},
+{"t":11,"f":"prof","a":["...AND IN THE SPRING THEY SET OFF FOR VENICE, WHERE THE SHIPS WERE. THE MONEY WAS ANOTHER MATTER."]},
+{"t":12,"f":"wait","a":["d:3fe999999999999a"]},
+{"t":13,"f":"card","a":["UNDER THE DESK","IN THE DARK, THE HEM OF HIS FATHER'S TROUSERS BECOMES THE EDGE OF A SAIL. THE UNDERSIDE OF THE DESK IS THE BOTTOM OF A SHIP. HE IS ASLEEP.",{"color":"#f0d8a0"}]},
+{"script":["<ref:0>","<ref:1>","<ref:2>","<ref:3>","<ref:6>","<ref:7>","<ref:8>","<ref:9>","<ref:10>","<ref:11>","<ref:12>","<ref:13>"]}
+]}

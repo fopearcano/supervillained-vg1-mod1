@@ -1,0 +1,20 @@
+{"source":"src/content/campaign/chapters/ch7.ts","cases":[
+{"t":0,"f":"call","a":["<fn>"]},
+{"t":1,"f":"card","a":["17 JULY 1203","THE SEA WALLS",{"color":"#ff9a1f","seconds":"d:3ffccccccccccccd"}]},
+{"t":2,"f":"say","a":["doge","I AM OLD AND BLIND. GIVE ME THE BANNER OF SAINT MARK AND PUT ME ASHORE.",{}]},
+{"h":"followLeader","a":[{"objective":"FOLLOW THE DOGE'S BANNER THROUGH THE LANDING","leader":"doge","path":["3",{"x":"d:4021000000000000","y":"d:4029000000000000"},"1"],"speed":"d:3ffe666666666666","onReach":"<fn:onReach>","onUpdate":"<fn:onUpdate>"}]},
+{"t":3,"f":"walk","a":[{"objective":"FOLLOW THE DOGE'S BANNER THROUGH THE LANDING","action":"<undefined>","onAction":"<undefined>","pickups":"<undefined>","need":0,"caught":"<undefined>","caughtText":"<undefined>","caughtBack":"<undefined>","noRun":"<undefined>","pilot":"<fn:pilot>","onReset":"<fn:onReset>","onUpdate":"<fn:onUpdate>"}]},
+{"t":4,"f":"call","a":["<fn>"]},
+{"t":5,"f":"card","a":["THE AXES COME DOWN","THE GUARDS LEAVE THE PARAPET. STAND BY THE BANNER, SHIELD UP, UNTIL THE VENETIANS HOLD THE TOWERS.",{"color":"#ff2a3a","seconds":"d:4004cccccccccccd"}]},
+{"t":6,"f":"walk","a":[{"objective":"HOLD YOUR GROUND BY THE BANNER","survive":18,"fight":{"foes":["v0","v1","v2"],"rout":0,"hp":3,"speed":"d:3ff3333333333333","radius":6,"leash":9,"parry":true,"routLines":["BACK TO THE WALL!","TO THE EMPEROR!","THE TOWERS ARE LOST!"],"knockedText":"UP AGAIN. THE RING UNDER AN AXE-MAN FILLS: SHIELD UP."}}]},
+{"t":7,"f":"call","a":["<fn>"]},
+{"t":8,"f":"card","a":["THE TOWERS","THE VENETIANS TAKE TOWERS ALONG THE SEA WALL. THE AXE-MEN FALL BACK.",{"color":"#ff9a1f","seconds":"d:400199999999999a"}]},
+{"t":9,"f":"say","a":["marshal","(LATER, IN THE MARSHAL'S BOOK) I DID NOT SEE THE BANNER ON THE TOWER MYSELF. MORE THAN FORTY PEOPLE TOLD ME.",{}]},
+{"t":10,"f":"say","a":["doge","GO. TELL THE CAMP ON THE LAND SIDE. WHAT COMES OUT OF THAT GATE IS NOT SMALL.",{}]},
+{"t":11,"f":"carry","a":["WORD FOR THE CAMP"]},
+{"t":12,"f":"walk","a":[{"objective":"CARRY WORD TO THE LANDWARD CAMP","goal":{"reach":"2","label":"LANDWARD CAMP","landmark":{"style":"camp","orientation":"NE"}}}]},
+{"t":13,"f":"dropCarried","a":[]},
+{"t":14,"f":"card","a":["A MUCH LARGER FORCE","HAS COME OUT TO MEET THEM. CLARI WILL SAY A HUNDRED THOUSAND HORSEMEN.",{"color":"#ff2a3a","seconds":"d:4003333333333333"}]},
+{"t":15,"f":"say","a":["zampano","THERE WAS A BANNER, AND A BLIND MAN WAS CARRYING IT.",{"remembered":true}]},
+{"script":["<ref:0>","<ref:1>","<ref:2>","<ref:3>","<ref:4>","<ref:5>","<ref:6>","<ref:7>","<ref:8>","<ref:9>","<ref:10>","<ref:11>","<ref:12>","<ref:13>","<ref:14>","<ref:15>"]}
+]}

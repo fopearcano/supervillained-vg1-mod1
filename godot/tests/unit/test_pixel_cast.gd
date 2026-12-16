@@ -1,11 +1,9 @@
 extends TestCase
 ## Port of tests/pixelCast.test.ts (godot/src/core/assets/manifest.gd: the campaign cast, the Professor, the playable
 ## dogs, costume_for). Each it() is a test_* method, an it.each looping inside one.
-## Cases of later phases:
-## - 'keeps the three church roles and Niketas distinct from reused crowd identities' reads SPEAKERS
-##   (src/ui/story/speakers.ts): phase 07. Its manifest half (each role's portrait is a packed atlas or a pixel-cast
-##   sheet) is checked here for the portraits the TS's SPEAKERS gives today (the role's own key).
-## - the Professor's speaker name ('PROFESSOR BEARDER', SPEAKERS): phase 07.
+## Since phase 07 the SPEAKERS halves (godot/src/ui/story/speakers.gd) are here too: 'keeps the three church roles and
+## Niketas distinct from reused crowd identities' whole, and the Professor's speaker name ('PROFESSOR BEARDER').
+## Not ported:
 ## - 'has an emergency procedural fallback for every declared character' reads CAST_SPECS
 ##   (src/core/assets/placeholders/cast.ts), which the port does not port (BAKE: the fallback figures the TS draws are
 ##   baked PNGs, godot/art-baked/placeholders/, only for the characters drawn); the loaders' registry fixtures
@@ -13,15 +11,24 @@ extends TestCase
 
 # describe('dedicated campaign cast')
 
-func test_keeps_the_three_church_roles_and_niketas_distinct_manifest_half() -> void:
-	# SPEAKERS[role].portrait is the role's own key for each of these (src/ui/story/speakers.ts; checked in 07).
+func test_keeps_the_three_church_roles_and_niketas_distinct_from_reused_crowd_identities() -> void:
 	var roles: Array[String] = ["abbot", "envoy", "bishop", "niketas", "clerk", "cook", "sailmaker", "fulk", "householdWoman"]
-	for key: String in roles:
+	var portraits: Array[String] = []
+	for role: String in roles:
+		portraits.append(str(Speakers.SPEAKERS[role]["portrait"]))
+	var distinct: Dictionary = {}
+	for key: String in portraits:
+		distinct[key] = true
+	check_eq(distinct.size(), roles.size())
+	for key: String in portraits:
 		# The delivered 120 px men are packed atlases (sprites/cast); the abbot and Niketas are still pixel-cast.
 		if NativeCast.HUMAN_CAST_KEYS.has(key):
 			check_eq(Manifest.CHARACTERS[key].atlas, "sprites/cast/%s.json" % key, key)
 		else:
 			check_eq(Manifest.CHARACTERS[key].sheet, "sprites/pixel-cast/%s.png" % key, key)
+	check(Speakers.SPEAKERS["niketas"]["portrait"] != Speakers.SPEAKERS["greek"]["portrait"], "Niketas is not a Greek")
+	check(Speakers.SPEAKERS["householdWoman"]["portrait"] != Speakers.SPEAKERS["lady"]["portrait"],
+		"the woman of the household is not a lady")
 
 func test_the_professor_alex_bearder_is_his_eight_direction_delivery_three_times_the_dog_with_his_own_face() -> void:
 	var prof: Manifest.CharacterDef = Manifest.CHARACTERS["professor"]
@@ -40,7 +47,7 @@ func test_the_professor_alex_bearder_is_his_eight_direction_delivery_three_times
 	check_eq(Manifest.SPRITES["professorFace"].file, "sprites/professor/professorFace.png")
 	check_eq([Manifest.SPRITES["professorFace"].w, Manifest.SPRITES["professorFace"].h], [40, 40])
 	check_eq(Manifest.SPRITES.has("legs"), false)
-	# SPEAKERS.professor.name is 'PROFESSOR BEARDER': phase 07.
+	check_eq(Speakers.SPEAKERS["professor"]["name"], "PROFESSOR BEARDER")
 
 func test_his_purple_dog_bed_is_the_owners_art() -> void:
 	var bed: Manifest.SpriteDef = Manifest.SPRITES["dogBed"]

@@ -1,0 +1,23 @@
+{"source":"src/content/campaign/chapters/ch1.ts","cases":[
+{"h":"blockGap","a":[{"x0":"d:4031666666666666","x1":"d:4032e66666666666","y0":2,"y1":5}]},
+{"t":0,"f":"call","a":["<fn>"]},
+{"t":1,"f":"card","a":["THE BOWL","THE BAND'S TOLL",{"color":"#ff9a1f","seconds":"d:3ff999999999999a"}]},
+{"t":2,"f":"say","a":["bagnaskiz","DRINK, SBRIMBRULON. TAKE YOUR TIME.",{}]},
+{"t":3,"f":"call","a":["<fn>"]},
+{"t":4,"f":"move","a":["zampano",{"x":"d:4028cccccccccccd","y":"d:400c000000000000"},2,false]},
+{"t":5,"f":"call","a":["<fn>"]},
+{"t":6,"f":"say","a":["bagnaskiz","(HE PUTS HIS PAW OVER THE BOWL.) SIGNOR VILLANO. YOU KNOW THE TOLL. THE USUAL APOLOGY.",{}]},
+{"t":7,"f":"say","a":["jack","EVERYBODY! COME AND WATCH!",{}]},
+{"t":8,"f":"call","a":["<fn>"]},
+{"t":9,"f":"say","a":["jack","(OFFERING A PAW, VERY SLOWLY) PAAARDON...",{}]},
+{"t":10,"f":"say","a":["bagnaskiz","AND THE OTHER ONE.",{}]},
+{"t":11,"f":"say","a":["bagnaskiz","THE WATER IS NOT LOOKING AT YOU.",{}]},
+{"t":12,"f":"ask","a":["bagnaskiz","THE PAW, ZAMPANO.",[{"label":"(OFFER THE PAW) PARDON.","effects":{"supervillained":-3,"flags":{"pawOffered":true}},"then":["<ref:9>","<ref:10>"]},{"label":"(LOOK PAST HIM AT THE WATER)","then":["<ref:11>"]}]]},
+{"t":13,"f":"call","a":["<fn>"]},
+{"t":14,"f":"say","a":["watson","(HE DRAGS THE BOWL JUST OUT OF REACH.) OOPS, MAN.",{}]},
+{"t":15,"f":"walk","a":[{"objective":"GO HOME BY SANTINA'S GATE. ANY WAY YOU CAN","goal":{"reach":"8","label":"SANTINA'S GATE"},"checkpoints":["6"],"pilot":"<fn:pilot>","onUpdate":"<fn:onUpdate>"}]},
+{"t":16,"f":"fx","a":[{"flags":{"longWay":true}}]},
+{"t":17,"f":"card","a":["THE LONG WAY","TO HIS OWN NEIGHBOUR'S GATE",{"color":"#ff9a1f","seconds":2}]},
+{"t":18,"f":"say","a":["zampano","THERE WAS A BOWL, AND IT WAS ALWAYS ONE STEP AWAY.",{"remembered":true}]},
+{"script":["<ref:0>","<ref:1>","<ref:2>","<ref:3>","<ref:4>","<ref:5>","<ref:6>","<ref:7>","<ref:8>","<ref:12>","<ref:13>","<ref:14>","<ref:15>","<ref:16>","<ref:17>","<ref:18>"]}
+]}

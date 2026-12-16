@@ -1,0 +1,9 @@
+{"source":"src/content/campaign/chapters/ch4.ts","cases":[
+["say","watson","THE HORSES ARE IN THE UISSIERS, MAN, AND THEY ARE THIRSTY. THE SKIFF IS ALREADY LOADED. GENTLY."],
+["carry","HAY AND WATER"],
+["objective","FEED THE HORSES BELOW DECK"],
+["pickup","A GREY HORSE","HE EATS FROM THE PAW, THEN BITES IT A LITTLE"],
+["pickup","A BAY HORSE","TOO SICK TO EAT. HE DRINKS"],
+["pickup","PIERRE'S HORSE","TALLER THAN EVERYONE. HE LOOKS DOWN AT THE DOG"],
+["say","zampano","THERE WAS A BUCKET, AND IT WAS ALWAYS ONE STEP AWAY."]
+]}

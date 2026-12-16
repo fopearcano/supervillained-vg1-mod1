@@ -1,0 +1,20 @@
+{"source":"src/content/campaign/chapters/ch7.ts","cases":[
+{"t":0,"f":"stage","a":["city",[],{"at":"8"}]},
+{"t":1,"f":"say","a":["voice","THE FIRST PAYMENT. ALEXIOS IV SENDS IT OUT OF THE PALACE IN CHESTS.",{}]},
+{"t":2,"f":"carry","a":["A CHEST"]},
+{"t":3,"f":"walk","a":[{"objective":"CARRY THE CHESTS OUT OF THE PALACE","pickups":[{"at":{"x":"d:4029000000000000","y":"d:4023000000000000"},"kind":"coin","label":"A CHEST","text":"FULL. HALF OF IT IS ALREADY THE VENETIANS'."},{"at":{"x":"d:402f000000000000","y":"d:4025000000000000"},"kind":"coin","label":"ANOTHER CHEST","text":"HALF FULL. \"THE REST AFTER THE HARVEST.\""},{"at":{"x":"d:4033800000000000","y":"d:4023000000000000"},"kind":"coin","label":"THE LAST CHEST","text":"EMPTY, WITH AN APOLOGY IN IT."}]}]},
+{"t":4,"f":"dropCarried","a":[]},
+{"t":5,"f":"call","a":["<fn>"]},
+{"t":6,"f":"say","a":["doge","(FROM HIS GALLEY, TO THE YOUNG EMPEROR) WE PULLED YOU OUT OF THE MUD, BOY. WE CAN PUT YOU BACK IN IT.",{}]},
+{"t":7,"f":"call","a":["<fn>"]},
+{"t":8,"f":"card","a":["THE MOSQUE","SOME PILGRIMS GO TO BURN THE MOSQUE OF THE CITY'S MUSLIMS. THEIR GREEK NEIGHBOURS COME TO DEFEND IT. IN THE FIGHT, A FIRE. IT BURNS FOR TWO DAYS.",{"color":"#ff2a3a","seconds":3}]},
+{"t":9,"f":"call","a":["<fn>"]},
+{"t":10,"f":"say","a":["householdWoman","(A WOMAN OF NIKETAS'S HOUSEHOLD) I CANNOT SEE MY OWN STREET. YOU WALKED IT WITH YOUR SAILOR. TAKE ME BACK TO THE COURTYARD.",{}]},
+{"t":11,"f":"walk","a":[{"objective":"LEAD HER BACK TO THE COURTYARD ALONG THE STREET YOU LEARNED","goal":{"reach":"9","label":"THE COURTYARD","landmark":{"style":"courtyard","orientation":"NW"}},"checkpoints":["2"],"fire":{"from":"6","spread":"d:3fd6666666666666","startAfter":"<fn:startAfter>"},"doneWhen":"<fn:doneWhen>","pointer":"<fn:pointer>","onUpdate":"<fn:onUpdate>"}]},
+{"t":12,"f":"call","a":["<fn>"]},
+{"t":13,"f":"say","a":["householdWoman","THE HOUSE HAS BURNED. THE FIG TREE IS GONE. THE LAMP IS STILL HERE.",{}]},
+{"t":14,"f":"say","a":["householdWoman","YOUR PEOPLE ARE LEAVING THE CITY FOR YOUR CAMP. GO WITH THEM. DO NOT COME BACK.",{}]},
+{"t":15,"f":"card","a":["DIVISION","BETWEEN THE GREEKS AND THE FRANKS, AS THE MARSHAL WILL PUT IT",{"color":"#c8a0ff","seconds":"d:400199999999999a"}]},
+{"t":16,"f":"say","a":["zampano","THERE WAS A CITY, AND IT WAS ON FIRE, AND I KNEW ONE STREET.",{"remembered":true}]},
+{"script":["<ref:0>","<ref:1>","<ref:2>","<ref:3>","<ref:4>","<ref:5>","<ref:6>","<ref:7>","<ref:8>","<ref:9>","<ref:10>","<ref:11>","<ref:12>","<ref:13>","<ref:14>","<ref:15>","<ref:16>"]}
+]}

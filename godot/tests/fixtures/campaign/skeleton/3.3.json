@@ -1,0 +1,15 @@
+{"source":"src/content/campaign/chapters/ch3.ts","cases":[
+{"t":0,"f":"card","a":["SAINT MARK'S, 1201","THE MARSHAL REMEMBERS. ZAMPANO WAS NOT THERE.",{"color":"#f0d8a0","seconds":"d:4003333333333333"}]},
+{"t":1,"f":"call","a":["<fn>"]},
+{"t":2,"f":"say","a":["marshal","I WAS AT THE FRONT. WE HAD NO MONEY, ONLY OUR CASE: OUTREMER, AND JERUSALEM IN THRALL TO THE TURKS. YOU TELL IT. TAKE MY PLACE.",{}]},
+{"t":3,"f":"walk","a":[{"objective":"TAKE HIS PLACE AT THE FRONT OF THE ENVOYS","goal":{"reach":"2","label":"THE FRONT"},"forage":false}]},
+{"h":"lullWalk","a":[{"objective":"KNEEL. WAIT UNTIL THE CHURCH FALLS QUIET, THEN WEEP","action":"WEEP","source":"cantor","stand":"2","range":"d:4004000000000000","noise":["KYRIE ELEISON!","THE DOGE! THE DOGE!","MAKE WAY!","MURMUR, MURMUR..."],"noiseLabel":"THE CROWD","drowned":"A SOB UNDER A CHANT GETS LOST. WAIT","actText":"(HE KNEELS AND WEEPS) PITY FOR JERUSALEM, IN THRALL TO THE TURKS!","need":2,"onGood":"<fn:onGood>","onUpdate":"<fn:onUpdate>","forage":false}]},
+{"t":4,"f":"walk","a":[{"objective":"KNEEL. WAIT UNTIL THE CHURCH FALLS QUIET, THEN WEEP","action":"WEEP","need":0,"forage":false,"pilot":"<fn:pilot>","onAction":"<fn:onAction>","onUpdate":"<fn:onUpdate>"}]},
+{"t":5,"f":"objective","a":[""]},
+{"t":6,"f":"card","a":["YES! YES!","THE WHOLE CHURCH ANSWERS",{"color":"#3ff0ff","seconds":"d:400199999999999a"}]},
+{"t":7,"f":"fx","a":[{"flags":{"weptWell":true}}]},
+{"t":8,"f":"say","a":["marshal","THAT IS HOW IT WAS. THE SHIPS WERE PROMISED THAT DAY. SO WAS THE MONEY.",{}]},
+{"t":9,"f":"card","a":["THE ISLAND, 1202","THE MEMORY ENDS. THE BILL DOES NOT.",{"color":"#9aa4c0","seconds":2}]},
+{"t":10,"f":"say","a":["zampano","I WAS WEEPING VERY WELL, IN SOMEBODY ELSE'S STORY.",{"remembered":true}]},
+{"script":["<ref:0>","<ref:1>","<ref:2>","<ref:3>","<ref:4>","<ref:5>","<ref:6>","<ref:7>","<ref:8>","<ref:9>","<ref:10>"]}
+]}

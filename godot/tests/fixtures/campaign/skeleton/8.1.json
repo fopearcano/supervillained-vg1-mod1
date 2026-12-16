@@ -1,0 +1,18 @@
+{"source":"src/content/campaign/chapters/ch8.ts","cases":[
+{"h":"sounder","a":["KNOCK.","#ffe23a","d:3ff4cccccccccccd"]},
+{"t":0,"f":"call","a":["<fn>"]},
+{"t":1,"f":"sound","a":["glitch"]},
+{"t":2,"f":"card","a":["THE LAST OF THE DREAM","CHAMPAGNE, VENICE, THE SEA, ZARA, THE SNOW AND THE CITY COME LOOSE AND FLOAT IN THE DARK",{"color":"#b070ff","seconds":"d:4004cccccccccccd","flash":true}]},
+{"t":3,"f":"say","a":["zampano","WAIT. I HAVE NOT FINISHED. I HAVE TO TELL IT, AFTER. ALL OF IT.",{}]},
+{"t":4,"f":"say","a":["voice","OUTSIDE THE WINDOW THE DOGS OF THE STREET ARE BARKING. IN HERE THEY ARE STRAYS, AND THEY WANT THE SCRAPS TOO.",{}]},
+{"h":"errand","a":[{"objective":"PICK UP THE SCRAPS OF THE DREAM BEFORE THE STRAYS DO","counter":"SCRAPS","seed":81,"kit":"horn","things":[{"sprite":"shard","label":"A SCRAP OF THE TOURNEY","count":3,"area":{"x":2,"y":2,"w":12,"h":12}},{"sprite":"shard","label":"A SCRAP OF VENICE","count":3,"area":{"x":16,"y":2,"w":12,"h":12}},{"sprite":"shard","label":"A SCRAP OF SAIL","count":3,"area":{"x":30,"y":2,"w":12,"h":12}},{"sprite":"shard","label":"A SCRAP OF ZARA","count":3,"area":{"x":2,"y":16,"w":12,"h":12}},{"sprite":"shard","label":"A SCRAP OF SNOW","count":3,"area":{"x":30,"y":16,"w":12,"h":12}},{"sprite":"shard","label":"A SCRAP OF THE PLAIN","count":3,"area":{"x":2,"y":30,"w":12,"h":12}},{"sprite":"shard","label":"A SCRAP OF ROOF","count":3,"area":{"x":16,"y":30,"w":12,"h":12}},{"sprite":"shard","label":"A SCRAP OF GOLD","count":3,"area":{"x":30,"y":30,"w":12,"h":12}}],"need":16,"foes":[{"who":"hound","at":{"x":"d:401e000000000000","y":"d:401a000000000000"}},{"who":"hound","at":{"x":"d:4041c00000000000","y":"d:401e000000000000"}},{"who":"hound","at":{"x":"d:401e000000000000","y":"d:4040c00000000000"}},{"who":"hound","at":{"x":"d:4041c00000000000","y":"d:4042c00000000000"}}],"fight":{"hp":1,"speed":"d:3ff3333333333333","routLines":["YIP! YIP!","KEEP YOUR SCRAPS!","IT WAS ONLY A DREAM ANYWAY!"]}}]},
+{"t":5,"f":"call","a":["<fn>"]},
+{"t":6,"f":"card","a":["THROUGH HIS PAWS","THE SCRAPS RUN OUT LIKE WATER. NOTHING CAN BE CARRIED OUT OF A DREAM. ONLY WHAT HE CAN TELL.",{"color":"#b070ff","seconds":"d:4006666666666666"}]},
+{"t":7,"f":"call","a":["<fn>"]},
+{"t":8,"f":"sound","a":["glitch"]},
+{"t":9,"f":"card","a":["FALLING TO PIECES","THE HELMET, THE WALLS AND THE PURPLE CUSHION BREAK INTO SCRAPS",{"color":"#b070ff","seconds":"d:400199999999999a","flash":true}]},
+{"t":10,"f":"walk","a":[{"objective":"FOLLOW THE KNOCKING AND THE SMELL OF YOUR BED","goal":{"reach":"E","label":"THE CHAIR LEG","landmark":{"style":"shattered","orientation":"NE"}},"scramble":true,"onUpdate":"<fn:onUpdate>"}]},
+{"t":11,"f":"card","a":["THE STUDY FLOOR","THE FLOOR HOLDS STILL. HIS CHAIR LEG.",{"color":"#f0d8a0","seconds":2}]},
+{"t":12,"f":"say","a":["voice","THERE WAS A DOG, AND HE WAS WAKING UP.",{"remembered":true}]},
+{"script":["<ref:0>","<ref:1>","<ref:2>","<ref:3>","<ref:4>","<ref:5>","<ref:6>","<ref:7>","<ref:8>","<ref:9>","<ref:10>","<ref:11>","<ref:12>"]}
+]}

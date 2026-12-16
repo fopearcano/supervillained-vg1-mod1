@@ -1,0 +1,13 @@
+{"source":"src/content/campaign/chapters/ch7.ts","cases":[
+{"t":0,"f":"stage","a":["city",[{"name":"watson","who":"watson","at":{"x":"d:4050a00000000000","y":"d:404f400000000000"},"face":"S"},{"name":"niketas","who":"niketas","at":"9","face":"SE"}],{"at":"S"}]},
+{"t":1,"f":"card","a":["ALEXIOS III FLEES","ISAAC II IS BROUGHT OUT OF PRISON. HIS SON IS CROWNED ALEXIOS IV.",{"color":"#ffe23a","seconds":"d:4003333333333333"}]},
+{"t":2,"f":"call","a":["<fn>"]},
+{"t":3,"f":"say","a":["watson","MAN, IT IS PEACE. WE ARE VISITORS NOW. DO NOT TOUCH ANYTHING.",{}]},
+{"t":4,"f":"walk","a":[{"objective":"VISIT THE CITY. LOOK AT EVERYTHING","action":"LOOK","pickups":[{"at":"8","kind":"marvel","label":"THE PALACE OF THE LION'S MOUTH","text":"A PALACE BY THE SEA, WITH MORE ROOMS THAN THE CAMP HAS TENTS","effects":{"marvel":"THE PALACE OF THE LION'S MOUTH","sentiment":3}},{"at":"1","kind":"marvel","label":"THE BRONZE HERCULES","text":"A BRONZE GIANT IN A LION SKIN, TIRED, LEANING ON NOTHING","effects":{"marvel":"THE BRONZE HERCULES","sentiment":3}},{"at":"5","kind":"marvel","label":"THE CARVED COLUMN","text":"SHIPS, LADDERS, LITTLE MEN CLIMBING. NOBODY CAN SAY WHAT IT MEANS","effects":{"marvel":"THE CARVED COLUMN","sentiment":3}},{"at":{"x":"d:4045400000000000","y":"d:4048400000000000"},"kind":"marvel","label":"NIKETAS'S COURTYARD","text":"A LAMP, A FIG TREE, AND A PURPLE CUSHION EXACTLY LIKE THE ONE AT HOME","effects":{"marvel":"A LAMP IN A COURTYARD","sentiment":4}}],"onAction":"<fn:onAction>"}]},
+{"t":5,"f":"say","a":["niketas","YOU MAY LOOK. YOUR PRINCE HAS PROMISED YOUR PEOPLE A GREAT DEAL OF OUR MONEY. LOOK WHILE IT IS STILL HERE.",{}]},
+{"t":6,"f":"say","a":["zampano","I HAVE A CUSHION LIKE THAT.",{}]},
+{"t":7,"f":"say","a":["niketas","THEN YOU KNOW WHAT IT IS TO COME HOME TO ONE.",{}]},
+{"t":8,"f":"fx","a":[{"flags":{"visitedCity":true}}]},
+{"t":9,"f":"say","a":["zampano","THERE WAS A CITY, AND IT LET ME IN TO LOOK.",{"remembered":true}]},
+{"script":["<ref:0>","<ref:1>","<ref:2>","<ref:3>","<ref:4>","<ref:5>","<ref:6>","<ref:7>","<ref:8>","<ref:9>"]}
+]}
