@@ -310,6 +310,10 @@ func test_stages_lists_every_stage_and_opens_its_walk() -> void:
 	var game: Game = _begin()
 	if not Textures.textures.has("zampano_idle_S_0"):
 		Build.build_global_textures(EnvironmentArt.environment_art_bank())
+	else:
+		# The globals an earlier suite built are kept, but _begin's reset_for_tests unloaded the bank: load it as the
+		# boot does (a stage built on an unloaded bank gets a palette the bake has no drawings for).
+		EnvironmentArt.preload_environment_art(EnvironmentArt.environment_art_bank())
 	var menu: DebugMenuScene = _menu_on(game)
 	menu.actions["stages"].call()
 	var list: DebugListScene = game.scenes.top as DebugListScene

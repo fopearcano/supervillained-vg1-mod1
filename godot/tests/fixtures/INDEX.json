@@ -966,6 +966,36 @@
    "source": "src/ui/text/format.ts",
    "commit": "b29d6262ba57f6b5ec5075dd86d7c22ceb2c75b7"
   },
+  "green_zone/bark_back": {
+   "area": "green_zone",
+   "name": "bark_back",
+   "source": "tests/barkBack.test.ts, src/systems/greenZone/rules.ts, src/systems/greenZone/threats.ts, src/systems/greenZone/ambush.ts",
+   "commit": "0c66bc4026fda04ed22b841aa59f48b37bc03f23"
+  },
+  "green_zone/replay": {
+   "area": "green_zone",
+   "name": "replay",
+   "source": "src/systems/greenZone/rules.ts, src/systems/greenZone/threats.ts, src/systems/greenZone/ambush.ts",
+   "commit": "0c66bc4026fda04ed22b841aa59f48b37bc03f23"
+  },
+  "green_zone/replay_log": {
+   "area": "green_zone",
+   "name": "replay_log",
+   "source": "src/systems/greenZone/rules.ts, src/systems/greenZone/threats.ts, src/systems/greenZone/ambush.ts",
+   "commit": "0c66bc4026fda04ed22b841aa59f48b37bc03f23"
+  },
+  "green_zone/starve": {
+   "area": "green_zone",
+   "name": "starve",
+   "source": "src/systems/greenZone/rules.ts, src/systems/greenZone/threats.ts, src/systems/greenZone/ambush.ts",
+   "commit": "0c66bc4026fda04ed22b841aa59f48b37bc03f23"
+  },
+  "green_zone/starve_log": {
+   "area": "green_zone",
+   "name": "starve_log",
+   "source": "src/systems/greenZone/rules.ts, src/systems/greenZone/threats.ts, src/systems/greenZone/ambush.ts",
+   "commit": "0c66bc4026fda04ed22b841aa59f48b37bc03f23"
+  },
   "hide_spot/edges": {
    "area": "hide_spot",
    "name": "edges",

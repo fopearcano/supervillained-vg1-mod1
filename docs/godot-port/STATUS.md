@@ -7,8 +7,8 @@ its work. Plain words: the owner reads it too.
 
 | | |
 |---|---|
-| Current phase | **05 Green Zone play: not started** (04 World done on 2026-12-16) |
-| Next prompt to run | Phase 05 (`docs/godot-port/PROMPTS.md`), in a session started in the cloud environment `supervillained-vg1-mod1` (below: phases 01 to 04 were all started in "Default") |
+| Current phase | **05 Green Zone play: in progress (step C done)**, the checkpoint of the phase file (04 World done on 2026-12-16) |
+| Next prompt to run | Phase 05 again (`docs/godot-port/PROMPTS.md`) if this session stops before the end, in a session started in the cloud environment `supervillained-vg1-mod1` (below: phases 01 to 05 were all started in "Default") |
 | Integration branch | `godot-port`, created by phase 00 from `origin/claude/gifted-lovelace-ftvgq0` at `4caf442` |
 | TS reference | `claude/gifted-lovelace-ftvgq0` at `4caf44299027962df7942fdcc708367497424c28` (2026-12-15, the commit that added this plan); its `src/` is identical to `42b8657`'s (checked: no difference) |
 | TS fixtures | computed in the harness's Playwright Chromium by default (where the game boots; a pure dump may run in Node); no version pin: the comparisons allow an ulp or two of difference (README, D8) |
@@ -33,7 +33,7 @@ half way, named in each phase file).
 | 02 | Runtime core | done | 1 | `e327c4a` | sent: the debug APK (`SUPERVILLAINED-godot-debug.apk`, version 20 `port-02`, opens on the DEBUG menu), the side-by-side sheets of OPTIONS and CONTROLS upright and sideways, the debug menu (2026-12-16) |
 | 03 | Assets and audio | done | 1 | `4dbd4cc` | sent: the debug APK (`SUPERVILLAINED-godot-debug.apk`, version 30 `port-03`, 107 MB, opens on the DEBUG menu: SPRITES, SOUNDS, ART), the sprite viewer next to the TS's (Zampanò, a 120 px man, the blind Doge, Bagnaskiz), the contact sheets of the baked placeholders (2026-12-16) |
 | 04 | World | done | 1 | `b8f4ee0` | sent: the debug APK (`SUPERVILLAINED-godot-debug.apk`, version 40 `port-04`, 107 MB, opens on the DEBUG menu: STAGES walks Zampanò on every stage), the stage sheets next to the TS's (2026-12-16); asked: how the walk feels and whether a stage stutters (the city) |
-| 05 | Green Zone play | not started | | | |
+| 05 | Green Zone play | in progress (step C done) | 1 | the checkpoint commit | |
 | 06 | Green Zone edition | not started | | | |
 | 07 | Story engine | not started | | | |
 | 08 | Walks and level 1 | not started | | | |
@@ -61,9 +61,14 @@ world, stage_walk); 673 tests in all. Stubs standing: none (the two of phase 02 
 
 ## Where the last session stopped
 
-None (phase 04 ended complete in one session; its checkpoints were pushed at `285c14c` (steps A, B, D) and `b8f4ee0` (C, E)). A session that stops
-part way writes here: the phase, the last step of its phase file that passed, what is half done (files, failing checks),
-and the exact next action.
+Phase 05, at the phase file's checkpoint: steps A, B and C done and pushed, with the effects and the HUD of step D
+(`0c66bc4` and the checkpoint commit). Step C's scripted replays are bit-identical to the TS (the 120-second run of
+Rules, Threats and the Ambush on LEVEL_1, 7,200 steps; a 4,200-step starving run to the game over; the barkBack walks).
+Half done at the checkpoint, not committed: the walk's scene (`greenZoneScene.ts`, `greenZoneFx.ts`,
+`greenZoneAudio.ts`, the DEBUG > GREEN ZONE row, `--skip=game`, `Sv.face_toward`), the trace runner
+(`scripts/godot/trace.sh`, `godot/src/automation/trace.gd`, `Args.inputs` and `greenzone`) and the ambush walk's inputs
+(committed: `scripts/godot/inputs/greenzone-ambush.json`, made by `scripts/godot/route_inputs.mjs`). Next action, if
+this session ends here: port the three scene files (step D's last part), then steps E and F.
 
 ## Parity
 
