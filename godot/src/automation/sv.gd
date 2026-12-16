@@ -1,0 +1,64 @@
+## New, no TS twin: the autoload `Sv`, the automation bridge standing for the TS's `window.__sv` (src/main.ts, the
+## hook the Playwright scripts reach: docs/SCRIPT-CONTRACT.md, section 1). The runners (Runner and its subclasses)
+## and the tests reach the game through it: `game()`, `top()`, `step(n)`. Scripts reach it by its node, `/root/Sv`
+## (`Runner.sv()`), never by the global name `Sv`: Godot's parse check (`--check-only -s`, npm run godot:prepare) does
+## not know autoload names. No class_name (it would clash with the autoload's name): its methods are called on the node
+## (`Runner.sv().top()`).
+##
+## Passive: an autoload starts with every run of the project, the unit tests' `-s` runner included, so `_ready` does
+## nothing; the entry (main.gd) hands it the Game and the run's options with `attach` (Runner.attach_sv) once the game
+## has booted (the TS assigns `__sv` after the first scene starts: a script waiting for `__sv` knows the boot is over).
+##
+## What phase 02 has of the TS hook: `game`, `scene()`, `top()`, `step(n)`, `art()`, `world()`. `flow` and
+## `storyIds()` come with the flows (phase 06 and 07), `faceToward` with the walk (05).
+extends Node
+
+## The options of this run (Args.parse()), null until `attach`.
+var args: Args = null
+
+var _game: Game = null
+
+
+## Called by the entry once the game has booted (the TS's `window.__sv = {...}` at the end of main.ts's boot).
+func attach(p_game: Game, p_args: Args) -> void:
+	_game = p_game
+	args = p_args
+
+
+## Whether the game has booted and is attached (the scripts' boot signal: `window.__sv && window.__sv.top()`).
+func attached() -> bool:
+	return _game != null
+
+
+## The Game (`__sv.game`).
+func game() -> Game:
+	return _game
+
+
+## `__sv.scene()`: in the TS `game.scenes.top` when the URL has `?story=`, otherwise `flow.current ?? game.scenes.top`.
+## There is no flow before phase 06: the top scene, until the flow gives its `current`.
+func scene() -> SvScene:
+	return _game.scenes.top if _game != null else null
+
+
+## `__sv.top()`: the scene on top of the stack (null before attach or when the stack is empty).
+func top() -> SvScene:
+	return _game.scenes.top if _game != null else null
+
+
+## `__sv.step(n)`: `game.loop.stepNow(n)`: n logic steps of LOOP.STEP (1/60 s), then one render; `step(0)` only renders,
+## and moves no clock (not even the render's own).
+func step(n: int) -> void:
+	_game.loop.step_now(n)
+
+
+## `__sv.art()`: `{ bank, loadedZones, warnings }` of the environment art (assets/environment.ts's
+## environmentDiagnostics). Empty until phase 03 ports the environment art.
+func art() -> Dictionary:
+	return {}
+
+
+## `__sv.world()`: `{ look, curved }`: the WORLD look of this visit and whether the stage on screen (the topmost scene
+## with a `world`) was drawn curved at the last frame. No scene has a stage before phase 04: never curved yet.
+func world() -> Dictionary:
+	return {"look": _game.world_look if _game != null else "", "curved": false}

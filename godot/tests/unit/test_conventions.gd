@@ -23,6 +23,7 @@ extends TestCase
 ##   reads a literal exactly when its written digits, as an integer, are at most 2^53 and that power is within
 ##   10^-22..10^22). Write what the TS computes (`1.0 / 60.0`), an integer constant, or an exact quotient as config.gd
 ##   does. An integer literal past 2^63 - 1 (Godot logs an error and misreads it) is caught too;
+## - a literal -0 ("-0.0"): GDScript merges a function's 0.0 and -0.0 literals into one constant (phase 02);
 ## - a file without its "## Port of src/<path>.ts" header naming its own path (rule 1), or "## STUB until phase NN"
 ##   (FILES.md, "Stubs"), except under port/, automation/ and config/ and for the few files elsewhere that FILES.md lists
 ##   under "New files with no TS twin" (NEW_FILES: edition.gd), which start with "## New, no TS twin".
@@ -173,6 +174,10 @@ func test_the_lint_catches_each_rule() -> void:
 		"\tvar w: float = 1.23456789012345e-9": "past 10^22",
 		"\tvar w: float = 0.1e24": "past 10^22",
 		"\tvar n: float = 99999999999999999999": "past 2^63",
+		"\tvar z: float = -0.0": "literal -0",
+		"\tcheck_bits(f(x), -0.0)": "literal -0",
+		"\tvar z: Array = [NAN, 0.0, - 0.]": "literal -0",
+		"\tvar z: float = -0e5": "literal -0",
 	}
 	for line: String in cases:
 		var text: String = good + line + "\n"
@@ -221,6 +226,8 @@ func test_the_lint_catches_each_rule() -> void:
 		"\tarr.sort_by(1)",
 		"\tStableSort.sort(arr, func(a: int, b: int) -> int: return a - b)",
 		"\tvar y: float = x * x",
+		"\tvar z: float = x - 0.0 + a[1] - 0.0 + f(x) -0.0 + 10.0 - 0.5",
+		"\tvar z: float = JsNumber.from_bits(\"d:8000000000000000\") + -0.5 + -10.0",
 	]
 	for line: String in fine:
 		var found: Array[String] = _violations("res://src/core/math/fake_thing.gd", good + line + "\n")
@@ -359,6 +366,8 @@ func _violations(path: String, text: String) -> Array[String]:
 				var why: String = _misread(m.get_string(1))
 				if why != "":
 					add.call(i, "float literal %s %s (Godot may misread it)" % [m.get_string(1), why])
+				if _negative_zero(line, m):
+					add.call(i, "a literal -0 (GDScript merges a function's 0.0 and -0.0 into one constant: write JsNumber.from_bits(\"d:8000000000000000\"))")
 			for m: RegExMatch in _int_literal.search_all(line):
 				var digits: String = m.get_string(1).replace("_", "").lstrip("0")
 				if digits.length() > 19 or (digits.length() == 19 and digits > "9223372036854775807"):
@@ -449,6 +458,23 @@ func _line_breaks(text: String) -> PackedInt32Array:
 ## The 0-based line of a position, from _line_breaks.
 func _line_at(breaks: PackedInt32Array, pos: int) -> int:
 	return breaks.bsearch(pos)
+
+## A float literal of value zero written with a unary minus before it ("-0.0", "(-0.)", "= - 0e3"): GDScript keeps
+## one constant for the literals 0.0 and -0.0 of a function (measured in 4.8: whichever comes first wins, a named
+## `const` too), so the sign is lost or given to the other. A binary minus (`x - 0.0`) is fine.
+func _negative_zero(line: String, m: RegExMatch) -> bool:
+	var digits: String = m.get_string(1).to_lower().get_slice("e", 0).replace("_", "").replace(".", "")
+	if digits.strip_edges().is_empty() or not digits.replace("0", "").is_empty():
+		return false
+	var before: String = line.substr(0, m.get_start()).strip_edges(false, true)
+	if not before.ends_with("-"):
+		return false
+	var prev: String = before.substr(0, before.length() - 1).strip_edges(false, true)
+	if prev.is_empty():
+		return true
+	var c: String = prev.substr(prev.length() - 1)
+	return not (c == ")" or c == "]" or c == "_" or c.is_valid_identifier() or c.is_valid_int())
+
 
 ## Why Godot's parser may misread a float literal ("" when it reads it exactly as JS does). Measured in phase 01 against
 ## JS on 18,000 literals: Godot's tokenizer reads the written digits (every zero, "_" apart) as an integer M and moves

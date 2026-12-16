@@ -60,3 +60,21 @@ func test_art_imports_the_same_everywhere() -> void:
 	check_eq(texture.get("mipmaps/generate"), false, "no mipmaps")
 	check_eq(texture.get("process/fix_alpha_border"), false, "alpha border kept")
 	check_eq(texture.get("detect_3d/compress_to"), 0, "never VRAM-compressed for 3D")
+
+
+func test_the_automation_bridge_is_the_one_autoload() -> void:
+	# Sv (automation/sv.gd) stands for the TS's window.__sv; it starts with every run, the tests' too, and stays passive
+	# until the entry attaches the Game. Game itself is no autoload: Boot.boot_game makes it (as bootGame makes `new Game`).
+	check_eq(_setting("autoload/Sv"), "*res://src/automation/sv.gd", "autoload Sv")
+	check(not ProjectSettings.has_setting("autoload/Game"), "Game is not an autoload")
+	# Passive: a fresh instance has no game and no scene (the test runner's _init runs before the autoloads join the tree,
+	# so the script is checked on an instance of its own).
+	var script: GDScript = load("res://src/automation/sv.gd") as GDScript
+	check(script != null and script.can_instantiate(), "automation/sv.gd loads")
+	if script == null or not script.can_instantiate():
+		return
+	var sv: Node = script.new()
+	check_eq(sv.call("attached"), false, "Sv is passive until the entry attaches the game")
+	check_eq(sv.call("top"), null, "no top scene before attach")
+	check_eq(sv.call("art"), {}, "no art diagnostics before phase 03")
+	sv.free()

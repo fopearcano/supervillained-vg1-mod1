@@ -4,9 +4,7 @@ extends TestCase
 ## listeners `attach` registers) are the devices' own methods here: a keydown is `input._keyboard.on_key(code, true,
 ## false)`, a pointerdown `input._pointer.on_pointer_down(pointerId, pointerType, clientX, clientY, timeStamp / 1000)`.
 ##
-## Added with the widgets package (src/ui/widgets/menu.ts comes in a later package of this phase), see the marked
-## section below:
-## - describe('menus take the continue keys'): it('J picks the selected item, as Enter does').
+## describe('menus take the continue keys') builds a Menu (godot/src/ui/widgets/menu.gd), freed at the end of its test.
 ##
 ## Then cases the TS test does not have: joystick_vector, joystick_push and the keyboard vector against the TS over
 ## grids (fixtures input/joystick and input/keyboard, scripts/godot/dump/input.dump.ts), the Godot adapter
@@ -132,9 +130,22 @@ func test_a_press_too_old_is_forgotten() -> void:
 	check(not input.consume_continue(), "forgotten")
 
 # --- describe('menus take the continue keys') ------------------------------------------------------------------------
-# ADDED WITH THE WIDGETS PACKAGE: it('J picks the selected item, as Enter does') builds a Menu
-# (src/ui/widgets/menu.ts, godot/src/ui/widgets/menu.gd): for KeyJ, KeyX and Enter, a menu RESUME / QUIT laid out at
-# (100, 100), ArrowDown then the key pressed, one menu.update(1 / 60, input): QUIT picked, once.
+
+func test_j_picks_the_selected_item_as_enter_does() -> void:
+	for code: String in ["KeyJ", "KeyX", "Enter"]:
+		var input: SvInput = _keyboard_input()
+		var picked: Array[String] = []
+		var items: Array[Menu.MenuItem] = [
+			Menu.item("RESUME", func() -> void: picked.push_back("resume")),
+			Menu.item("QUIT", func() -> void: picked.push_back("quit")),
+		]
+		var menu: Menu = Menu.new(items)
+		menu.layout(100, 100)
+		_press(input, "ArrowDown")
+		_press(input, code)
+		menu.update(1.0 / 60.0, input)
+		check_eq(picked, ["quit"] as Array[String], code)
+		menu.free()
 
 # --- describe('which hints a player gets (Input.usingTouch)') --------------------------------------------------------
 

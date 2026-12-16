@@ -1,8 +1,9 @@
 extends TestCase
 ## Port of tests/configLock.test.ts: the number lock. Every leaf of tests/fixtures/config.json (dumped as
 ## godot/tests/fixtures/config/config.json with its doubles as bits) equals Config (godot/src/config/config.gd,
-## generated from the TS config) bit for bit, and Config has no key the fixture lacks. The palette read through
-## ui/widgets/retro (the TS test's `{ ...config, C }`) is checked again in phase 02, with retro.gd.
+## generated from the TS config) bit for bit, and Config has no key the fixture lacks. The TS test reads the palette
+## through ui/widgets/retro (`{ ...config, C }`): here the fixture's C is also compared with Retro.C
+## (godot/src/ui/widgets/retro.gd), every key and value, none extra.
 
 func _fixture() -> Dictionary:
 	return Fixtures.load("config/config")
@@ -33,6 +34,17 @@ func test_keeps_every_value() -> void:
 	# The lock covers the whole config: 947 leaves when the port began.
 	var leaves: int = _count(_fixture())
 	check(leaves >= 947, "only %d leaves in the config fixture" % leaves)
+
+## The palette as ui/widgets/retro re-exports it (the TS test's `{ ...config, C }`): the fixture's C, key for key, in
+## Retro.C, and nothing more.
+func test_the_palette_read_through_retro_keeps_every_value() -> void:
+	var want: Dictionary = _fixture()["C"]
+	var diffs: Array[Dictionary] = ConfigWalk.diff(want, Retro.C)
+	for d: Dictionary in diffs.slice(0, 30):
+		failures.append("%s: C through Retro: %s %s: want %s, got %s" % [current, d["kind"], d["path"], d["want"], d["got"]])
+	check_eq(diffs.size(), 0, "differences between Retro.C and the fixture's C")
+	check(want.size() >= 12, "only %d colours in the fixture's C" % want.size())
+	check_eq(Retro.C.yellow, "#ffe23a")
 
 ## A few leaves through the generated names, as the port's code reads them.
 func test_reads_like_the_ts() -> void:

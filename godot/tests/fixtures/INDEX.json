@@ -336,6 +336,54 @@
    "source": "src/ui/hud/greenZoneHudLayout.ts",
    "commit": "888db287100e9852c0ab5537e3f7156195bf53e4"
   },
+  "layout/menu_within": {
+   "area": "layout",
+   "name": "menu_within",
+   "source": "src/ui/widgets/menu.ts",
+   "commit": "fe70bfd95d6b5d7cc9194a63b3e356bc66a7f308"
+  },
+  "layout/options_place": {
+   "area": "layout",
+   "name": "options_place",
+   "source": "src/ui/screens/optionsLayout.ts",
+   "commit": "fe70bfd95d6b5d7cc9194a63b3e356bc66a7f308"
+  },
+  "layout/paint": {
+   "area": "layout",
+   "name": "paint",
+   "source": "src/ui/widgets/retro.ts, paperCard.ts",
+   "commit": "fe70bfd95d6b5d7cc9194a63b3e356bc66a7f308"
+  },
+  "layout/rows_per_column": {
+   "area": "layout",
+   "name": "rows_per_column",
+   "source": "src/ui/widgets/menu.ts",
+   "commit": "fe70bfd95d6b5d7cc9194a63b3e356bc66a7f308"
+  },
+  "layout/screens": {
+   "area": "layout",
+   "name": "screens",
+   "source": "src/ui/screens/optionsScene.ts, controlsScene.ts, confirmScene.ts, goodbyeScene.ts",
+   "commit": "fe70bfd95d6b5d7cc9194a63b3e356bc66a7f308"
+  },
+  "layout/steps": {
+   "area": "layout",
+   "name": "steps",
+   "source": "src/ui/widgets/menu.ts",
+   "commit": "fe70bfd95d6b5d7cc9194a63b3e356bc66a7f308"
+  },
+  "layout/tap_grid": {
+   "area": "layout",
+   "name": "tap_grid",
+   "source": "src/ui/widgets/pickList.ts",
+   "commit": "fe70bfd95d6b5d7cc9194a63b3e356bc66a7f308"
+  },
+  "layout/tap_random": {
+   "area": "layout",
+   "name": "tap_random",
+   "source": "src/ui/widgets/pickList.ts",
+   "commit": "fe70bfd95d6b5d7cc9194a63b3e356bc66a7f308"
+  },
   "projection/diamond": {
    "area": "projection",
    "name": "diamond",
