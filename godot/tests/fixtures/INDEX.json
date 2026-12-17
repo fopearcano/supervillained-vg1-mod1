@@ -714,6 +714,30 @@
    "source": "src/story/bandThing.ts",
    "commit": "5e0e832b36c7bf1b45e525a0c229cd39d667f0e1"
   },
+  "book/book": {
+   "area": "book",
+   "name": "book",
+   "source": "src/ui/screens/story/bookScene.ts",
+   "commit": "319868a63e061d6980fdfaabda296d6267715d6c"
+  },
+  "book/paginate": {
+   "area": "book",
+   "name": "paginate",
+   "source": "src/ui/screens/story/bookScene.ts",
+   "commit": "319868a63e061d6980fdfaabda296d6267715d6c"
+  },
+  "book/paper_button": {
+   "area": "book",
+   "name": "paper_button",
+   "source": "src/ui/story/band/bandPage.ts",
+   "commit": "319868a63e061d6980fdfaabda296d6267715d6c"
+  },
+  "book/runs": {
+   "area": "book",
+   "name": "runs",
+   "source": "src/ui/screens/story/bookScene.ts, src/ui/story/band/bandPage.ts",
+   "commit": "319868a63e061d6980fdfaabda296d6267715d6c"
+  },
   "buildings/block_pixels": {
    "area": "buildings",
    "name": "block_pixels",
@@ -1422,6 +1446,18 @@
    "source": "tests/fixtures/config.json",
    "commit": "a5734632d082f5449306208d5325f3c8627f798b"
   },
+  "couch/runs": {
+   "area": "couch",
+   "name": "runs",
+   "source": "src/ui/screens/couchScene.ts",
+   "commit": "319868a63e061d6980fdfaabda296d6267715d6c"
+  },
+  "couch/screens": {
+   "area": "couch",
+   "name": "screens",
+   "source": "src/ui/screens/couchScene.ts",
+   "commit": "319868a63e061d6980fdfaabda296d6267715d6c"
+  },
   "critters/ball": {
    "area": "critters",
    "name": "ball",
@@ -1727,6 +1763,90 @@
    "name": "saved_at",
    "source": "src/ui/text/format.ts",
    "commit": "b29d6262ba57f6b5ec5075dd86d7c22ceb2c75b7"
+  },
+  "glossary/cards": {
+   "area": "glossary",
+   "name": "cards",
+   "source": "src/ui/screens/glossaryEntries.ts",
+   "commit": "319868a63e061d6980fdfaabda296d6267715d6c"
+  },
+  "glossary/constants": {
+   "area": "glossary",
+   "name": "constants",
+   "source": "src/ui/screens/glossaryEntries.ts",
+   "commit": "319868a63e061d6980fdfaabda296d6267715d6c"
+  },
+  "glossary/fits": {
+   "area": "glossary",
+   "name": "fits",
+   "source": "src/ui/screens/glossaryEntries.ts",
+   "commit": "319868a63e061d6980fdfaabda296d6267715d6c"
+  },
+  "glossary/gfx": {
+   "area": "glossary",
+   "name": "gfx",
+   "source": "src/ui/screens/glossaryScene.ts",
+   "commit": "319868a63e061d6980fdfaabda296d6267715d6c"
+  },
+  "glossary/layout_sideways": {
+   "area": "glossary",
+   "name": "layout_sideways",
+   "source": "src/ui/screens/glossaryEntries.ts",
+   "commit": "319868a63e061d6980fdfaabda296d6267715d6c"
+  },
+  "glossary/layout_upright": {
+   "area": "glossary",
+   "name": "layout_upright",
+   "source": "src/ui/screens/glossaryEntries.ts",
+   "commit": "319868a63e061d6980fdfaabda296d6267715d6c"
+  },
+  "glossary/ring_fns": {
+   "area": "glossary",
+   "name": "ring_fns",
+   "source": "src/ui/screens/glossaryEntries.ts",
+   "commit": "319868a63e061d6980fdfaabda296d6267715d6c"
+  },
+  "glossary/ring_points": {
+   "area": "glossary",
+   "name": "ring_points",
+   "source": "src/ui/screens/glossaryEntries.ts",
+   "commit": "319868a63e061d6980fdfaabda296d6267715d6c"
+  },
+  "glossary/scene_frames": {
+   "area": "glossary",
+   "name": "scene_frames",
+   "source": "src/ui/screens/glossaryScene.ts",
+   "commit": "319868a63e061d6980fdfaabda296d6267715d6c"
+  },
+  "glossary/scene_pages": {
+   "area": "glossary",
+   "name": "scene_pages",
+   "source": "src/ui/screens/glossaryScene.ts",
+   "commit": "319868a63e061d6980fdfaabda296d6267715d6c"
+  },
+  "glossary/scene_runs": {
+   "area": "glossary",
+   "name": "scene_runs",
+   "source": "src/ui/screens/glossaryScene.ts",
+   "commit": "319868a63e061d6980fdfaabda296d6267715d6c"
+  },
+  "glossary/section_start": {
+   "area": "glossary",
+   "name": "section_start",
+   "source": "src/ui/screens/glossaryEntries.ts",
+   "commit": "319868a63e061d6980fdfaabda296d6267715d6c"
+  },
+  "glossary/sections": {
+   "area": "glossary",
+   "name": "sections",
+   "source": "src/ui/screens/glossaryEntries.ts",
+   "commit": "319868a63e061d6980fdfaabda296d6267715d6c"
+  },
+  "glossary/wrap": {
+   "area": "glossary",
+   "name": "wrap",
+   "source": "src/ui/screens/glossaryEntries.ts",
+   "commit": "319868a63e061d6980fdfaabda296d6267715d6c"
   },
   "goal_pointer/caption": {
    "area": "goal_pointer",
@@ -2550,6 +2670,162 @@
    "source": "src/core/stage/world.ts, src/core/stage/worldCurve.ts, src/core/stage/camera.ts",
    "commit": "622105bfe40e8a458f80716fcf5ef494adffef7c"
   },
+  "story_cards/lines": {
+   "area": "story_cards",
+   "name": "lines",
+   "source": "src/core/flow/storyCards.ts",
+   "commit": "319868a63e061d6980fdfaabda296d6267715d6c"
+  },
+  "story_cards/measure/endings": {
+   "area": "story_cards",
+   "name": "measure/endings",
+   "source": "src/ui/screens/story/storyCardScene.ts",
+   "commit": "319868a63e061d6980fdfaabda296d6267715d6c"
+  },
+  "story_cards/measure/level1": {
+   "area": "story_cards",
+   "name": "measure/level1",
+   "source": "src/ui/screens/story/storyCardScene.ts",
+   "commit": "319868a63e061d6980fdfaabda296d6267715d6c"
+  },
+  "story_cards/measure/level2": {
+   "area": "story_cards",
+   "name": "measure/level2",
+   "source": "src/ui/screens/story/storyCardScene.ts",
+   "commit": "319868a63e061d6980fdfaabda296d6267715d6c"
+  },
+  "story_cards/measure/level3": {
+   "area": "story_cards",
+   "name": "measure/level3",
+   "source": "src/ui/screens/story/storyCardScene.ts",
+   "commit": "319868a63e061d6980fdfaabda296d6267715d6c"
+  },
+  "story_cards/measure/level4": {
+   "area": "story_cards",
+   "name": "measure/level4",
+   "source": "src/ui/screens/story/storyCardScene.ts",
+   "commit": "319868a63e061d6980fdfaabda296d6267715d6c"
+  },
+  "story_cards/measure/level5": {
+   "area": "story_cards",
+   "name": "measure/level5",
+   "source": "src/ui/screens/story/storyCardScene.ts",
+   "commit": "319868a63e061d6980fdfaabda296d6267715d6c"
+  },
+  "story_cards/measure/level6": {
+   "area": "story_cards",
+   "name": "measure/level6",
+   "source": "src/ui/screens/story/storyCardScene.ts",
+   "commit": "319868a63e061d6980fdfaabda296d6267715d6c"
+  },
+  "story_cards/measure/level7": {
+   "area": "story_cards",
+   "name": "measure/level7",
+   "source": "src/ui/screens/story/storyCardScene.ts",
+   "commit": "319868a63e061d6980fdfaabda296d6267715d6c"
+  },
+  "story_cards/measure/level8": {
+   "area": "story_cards",
+   "name": "measure/level8",
+   "source": "src/ui/screens/story/storyCardScene.ts",
+   "commit": "319868a63e061d6980fdfaabda296d6267715d6c"
+  },
+  "story_cards/measure/notices": {
+   "area": "story_cards",
+   "name": "measure/notices",
+   "source": "src/ui/screens/story/storyCardScene.ts",
+   "commit": "319868a63e061d6980fdfaabda296d6267715d6c"
+  },
+  "story_cards/measure/synthetic": {
+   "area": "story_cards",
+   "name": "measure/synthetic",
+   "source": "src/ui/screens/story/storyCardScene.ts",
+   "commit": "319868a63e061d6980fdfaabda296d6267715d6c"
+  },
+  "story_cards/plans/endings": {
+   "area": "story_cards",
+   "name": "plans/endings",
+   "source": "src/ui/screens/story/storyCardLayout.ts",
+   "commit": "319868a63e061d6980fdfaabda296d6267715d6c"
+  },
+  "story_cards/plans/level1": {
+   "area": "story_cards",
+   "name": "plans/level1",
+   "source": "src/ui/screens/story/storyCardLayout.ts",
+   "commit": "319868a63e061d6980fdfaabda296d6267715d6c"
+  },
+  "story_cards/plans/level2": {
+   "area": "story_cards",
+   "name": "plans/level2",
+   "source": "src/ui/screens/story/storyCardLayout.ts",
+   "commit": "319868a63e061d6980fdfaabda296d6267715d6c"
+  },
+  "story_cards/plans/level3": {
+   "area": "story_cards",
+   "name": "plans/level3",
+   "source": "src/ui/screens/story/storyCardLayout.ts",
+   "commit": "319868a63e061d6980fdfaabda296d6267715d6c"
+  },
+  "story_cards/plans/level4": {
+   "area": "story_cards",
+   "name": "plans/level4",
+   "source": "src/ui/screens/story/storyCardLayout.ts",
+   "commit": "319868a63e061d6980fdfaabda296d6267715d6c"
+  },
+  "story_cards/plans/level5": {
+   "area": "story_cards",
+   "name": "plans/level5",
+   "source": "src/ui/screens/story/storyCardLayout.ts",
+   "commit": "319868a63e061d6980fdfaabda296d6267715d6c"
+  },
+  "story_cards/plans/level6": {
+   "area": "story_cards",
+   "name": "plans/level6",
+   "source": "src/ui/screens/story/storyCardLayout.ts",
+   "commit": "319868a63e061d6980fdfaabda296d6267715d6c"
+  },
+  "story_cards/plans/level7": {
+   "area": "story_cards",
+   "name": "plans/level7",
+   "source": "src/ui/screens/story/storyCardLayout.ts",
+   "commit": "319868a63e061d6980fdfaabda296d6267715d6c"
+  },
+  "story_cards/plans/level8": {
+   "area": "story_cards",
+   "name": "plans/level8",
+   "source": "src/ui/screens/story/storyCardLayout.ts",
+   "commit": "319868a63e061d6980fdfaabda296d6267715d6c"
+  },
+  "story_cards/plans/notices": {
+   "area": "story_cards",
+   "name": "plans/notices",
+   "source": "src/ui/screens/story/storyCardLayout.ts",
+   "commit": "319868a63e061d6980fdfaabda296d6267715d6c"
+  },
+  "story_cards/plans/synthetic": {
+   "area": "story_cards",
+   "name": "plans/synthetic",
+   "source": "src/ui/screens/story/storyCardLayout.ts",
+   "commit": "319868a63e061d6980fdfaabda296d6267715d6c"
+  },
+  "story_cards/pure": {
+   "area": "story_cards",
+   "name": "pure",
+   "source": "src/ui/screens/story/storyCardLayout.ts",
+   "commit": "319868a63e061d6980fdfaabda296d6267715d6c"
+  },
+  "story_cards/scene": {
+   "area": "story_cards",
+   "name": "scene",
+   "source": "src/ui/screens/story/storyCardScene.ts",
+   "commit": "319868a63e061d6980fdfaabda296d6267715d6c"
+  },
+  "story_chapters/chapters": {
+   "area": "story_chapters",
+   "name": "chapters",
+   "source": "src/content/campaign/chapters/index.ts",
+   "commit": "319868a63e061d6980fdfaabda296d6267715d6c"
+  },
   "story_engine/apron": {
    "area": "story_engine",
    "name": "apron",
@@ -2741,6 +3017,42 @@
    "name": "worn_pose",
    "source": "src/systems/story/headGearPose.ts",
    "commit": "aabd2cb42c63d8ed9ad6a35d0cd37114e4582e82"
+  },
+  "story_menus/chapter": {
+   "area": "story_menus",
+   "name": "chapter",
+   "source": "src/ui/screens/story/storyChapterScene.ts",
+   "commit": "319868a63e061d6980fdfaabda296d6267715d6c"
+  },
+  "story_menus/gfx": {
+   "area": "story_menus",
+   "name": "gfx",
+   "source": "src/ui/screens/story/storyMenuScene.ts, src/ui/screens/story/storyChapterScene.ts, src/ui/screens/story/storyPauseScene.ts",
+   "commit": "319868a63e061d6980fdfaabda296d6267715d6c"
+  },
+  "story_menus/menu": {
+   "area": "story_menus",
+   "name": "menu",
+   "source": "src/ui/screens/story/storyMenuScene.ts",
+   "commit": "319868a63e061d6980fdfaabda296d6267715d6c"
+  },
+  "story_menus/pause": {
+   "area": "story_menus",
+   "name": "pause",
+   "source": "src/ui/screens/story/storyPauseScene.ts",
+   "commit": "319868a63e061d6980fdfaabda296d6267715d6c"
+  },
+  "story_menus/runs": {
+   "area": "story_menus",
+   "name": "runs",
+   "source": "src/ui/screens/story/storyMenuScene.ts, src/ui/screens/story/storyChapterScene.ts, src/ui/screens/story/storyPauseScene.ts",
+   "commit": "319868a63e061d6980fdfaabda296d6267715d6c"
+  },
+  "story_menus/sideways_meters": {
+   "area": "story_menus",
+   "name": "sideways_meters",
+   "source": "src/ui/screens/story/storyMenuScene.ts",
+   "commit": "319868a63e061d6980fdfaabda296d6267715d6c"
   },
   "story_steps/option_view": {
    "area": "story_steps",

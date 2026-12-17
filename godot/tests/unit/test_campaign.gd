@@ -821,3 +821,146 @@ func test_colours_whole_period_words_only_longest_first_as_the_line_is_typed() -
 		half_text += String(sp["text"])
 	check_eq(half_text, line.substr(0, cut), "half typed")
 	check_eq(half[half.size() - 1], {"text": "THE HOLY ", "color": Names.OLD_WORD_COLOR}, "the word coloured as it is typed")
+
+
+# --- the story cards (core/flow/story_cards.gd, ui/screens/story/story_card_layout.gd, phase 09) -----------------------
+
+## tests/campaign.test.ts's it() over the TS's eight levels (StoryChaptersFixture, godot/tests/story_chapters.gd: the
+## chapters' texts as the TS has them, level 1 among them).
+func test_no_story_card_ends_under_tap_to_continue_upright_or_sideways_it_fits_on_one_page_or_goes_on_over_two() -> void:
+	# Every card StoryCardScene shows: the notices, each level's card and the Professor's aside,
+	# every scene's card (first played and replayed) and both endings at the extremes of the meters.
+	var cards: Array[Array] = [
+		["the dream notice", StoryCards.notice_card("dream-rewritten")],
+		["the Level 1 notice", StoryCards.notice_card("level1-rewritten")],
+	]
+	for ch: CampaignTypes.ChapterDef in StoryChaptersFixture.chapters():
+		cards.push_back(["level %d" % ch.number, StoryCards.level_card(ch)])
+		cards.push_back(["level %d's Professor" % ch.number, StoryCards.professor_card(ch)])
+		for sub: CampaignTypes.SubLevelDef in ch.sub_levels:
+			cards.push_back([sub.id, StoryCards.sub_level_card(ch, sub, false)])
+			cards.push_back(["%s replayed" % sub.id, StoryCards.sub_level_card(ch, sub, true)])
+	for oath: String in ["enforced", "silent"]:
+		for grace: float in [0.0, 100.0]:
+			for standing: float in [0.0, 100.0]:
+				var s: Dictionary = CampaignRules.new_campaign()
+				s["flags"]["oath"] = oath
+				# Object.assign(s.meters, { grace, standing, supervillained: 100 })
+				s["meters"].merge({"grace": grace, "standing": standing, "supervillained": 100.0}, true)
+				s["book"]["values"] = ["COMRADESHIP", "PHYSICAL COURAGE", "KEPT OATHS", "AN HONEST SHARE", "RESISTANCE"]
+				var marvels: Array = []
+				marvels.assign(Home.KNOWN_MARVELS)
+				s["book"]["marvels"] = marvels
+				cards.push_back(["%s ending, grace %s, standing %s" % [CampaignRules.ending(s), grace, standing],
+					StoryCards.ending_card(s)])
+	check_eq(cards.size(), 2 + 8 * 2 + 37 * 2 + 8, "every card")
+	# Upright views (computeViewport): the narrowest and the widest at their shortest, the 4:3
+	# tablet, the phones (16:9, the screenshots' 400 x 860 at 2x, 18:9, 19:9) and the tallest.
+	var views: Array[Array] = [
+		[192, 310],
+		[270, 436],
+		[211, 341],
+		[216, 384],
+		[200, 430],
+		[216, 432],
+		[216, 456],
+		[192, 457],
+	]
+	var uc: Dictionary = StoryCardLayout.UPRIGHT_CARD
+	var face_h: float = Manifest.SPRITES["professorFace"].h * 2
+	var wrong: Array[String] = []
+	for card: Array in cards:
+		var name: String = card[0]
+		# The pixel font (8 px a glyph, lines 8 px high) and the Professor's picture at 2x.
+		var blocks: Array[StoryCardLayout.CardBlock] = StoryCardScene.upright_blocks(card[1], 8, 8, face_h)
+		for v: Array in views:
+			var w: float = v[0]
+			var h: float = v[1]
+			var plan: StoryCardLayout.CardPlan = StoryCardLayout.plan_upright_card(blocks, w, h)
+			# Two pages at the most (today most scene cards on the two smallest views, 192 x 310 and
+			# the 211 x 341 tablet; 7.7 replayed and the endings on more): a card that needs a third
+			# has a text to shorten.
+			if plan.pages.size() > 2:
+				wrong.push_back("%s at %dx%d: %d pages" % [name, w, h, plan.pages.size()])
+			var shown: Array[StoryCardLayout.CardPiece] = []
+			for pv: Variant in plan.pages:
+				for p: StoryCardLayout.CardPiece in (pv as Array[StoryCardLayout.CardPiece]):
+					shown.push_back(p)
+					var b: StoryCardLayout.CardBlock = blocks[p.block]
+					var bottom: float = p.y + (p.lines.count * (b.long.line_h + b.long.line_gap) - b.long.line_gap
+						if p.lines != null else float(b.height.call(p.width, false)))
+					if p.y < float(uc["TOP"]) or bottom > h - float(uc["BOTTOM"]):
+						wrong.push_back("%s at %dx%d: block %d from y %s to %s" % [name, w, h, p.block,
+							JsNumber.to_str(p.y), JsNumber.to_str(bottom)])
+			# Over pages, nothing is lost: each block shown whole once, or each of its lines once.
+			for k: int in blocks.size():
+				var cut: bool = false
+				var count: float = 0.0
+				var pieces: float = 0.0
+				for p: StoryCardLayout.CardPiece in shown:
+					if p.block == k:
+						pieces += 1
+						if p.lines != null:
+							cut = true
+							count += p.lines.count
+				var got: float = count if cut else pieces
+				var want: float = float(blocks[k].long.lines.call(w - float(uc["MARGIN"]) * 2)) if cut else 1.0
+				if got != want:
+					wrong.push_back("%s at %dx%d: block %d shows %s of %s" % [name, w, h, k, JsNumber.to_str(got),
+						JsNumber.to_str(want)])
+	check_eq(wrong, [] as Array[String], "upright")
+
+	# Sideways (OPTIONS > LANDSCAPE: phones and the 4:3 tablet, computeViewport): every page within
+	# the margins and above TAP TO CONTINUE, every block shown, a long text line by line once (the
+	# left column of a side-by-side card is on every page).
+	var sideways: Array[Array] = [
+		[430, 200],
+		[457, 206],
+		[480, 216],
+		[523, 235],
+		[341, 211],
+		[320, 198],
+	]
+	var sc: Dictionary = StoryCardLayout.SIDEWAYS_CARD
+	for card: Array in cards:
+		var name: String = card[0]
+		var blocks: Array[StoryCardLayout.CardBlock] = StoryCardScene.sideways_blocks(card[1], 8, 8, face_h)
+		for v: Array in sideways:
+			var w: float = v[0]
+			var h: float = v[1]
+			var plan: StoryCardLayout.CardPlan = StoryCardLayout.plan_sideways_card(blocks, w, h)
+			# Two pages at the most here too (today 69 of the 600 cards and views take two).
+			if plan.pages.size() > 2:
+				wrong.push_back("%s at %dx%d sideways: %d pages" % [name, w, h, plan.pages.size()])
+			var shown: Array[StoryCardLayout.CardPiece] = []
+			for pv: Variant in plan.pages:
+				for p: StoryCardLayout.CardPiece in (pv as Array[StoryCardLayout.CardPiece]):
+					shown.push_back(p)
+					var b: StoryCardLayout.CardBlock = blocks[p.block]
+					var bottom: float = p.y + (p.lines.count * (b.long.line_h + b.long.line_gap) - b.long.line_gap
+						if p.lines != null else float(b.height.call(p.width, p.left)))
+					if p.y < float(sc["TOP"]) or bottom > h - float(sc["BOTTOM"]):
+						wrong.push_back("%s at %dx%d sideways: block %d from y %s to %s" % [name, w, h, p.block,
+							JsNumber.to_str(p.y), JsNumber.to_str(bottom)])
+					if p.x < float(sc["MARGIN"]) or p.x + p.width > w - float(sc["MARGIN"]):
+						wrong.push_back("%s at %dx%d sideways: block %d from x %s to %s" % [name, w, h, p.block,
+							JsNumber.to_str(p.x), JsNumber.to_str(p.x + p.width)])
+			for k: int in blocks.size():
+				var pieces: Array[StoryCardLayout.CardPiece] = []
+				var cut: bool = false
+				var left: bool = false
+				var count: float = 0.0
+				for p: StoryCardLayout.CardPiece in shown:
+					if p.block == k:
+						pieces.push_back(p)
+						cut = cut or p.lines != null
+						left = left or p.left
+						if p.lines != null:
+							count += p.lines.count
+				var got: float = count if cut else float(pieces.size())
+				var want: float = float(blocks[k].long.lines.call(pieces[0].width)) if cut \
+					else float(plan.pages.size()) if left else 1.0
+				if got != want:
+					wrong.push_back("%s at %dx%d sideways: block %d shows %s of %s" % [name, w, h, k, JsNumber.to_str(got),
+						JsNumber.to_str(want)])
+	check_eq(wrong, [] as Array[String], "sideways")

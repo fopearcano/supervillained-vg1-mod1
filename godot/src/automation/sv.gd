@@ -14,14 +14,15 @@
 ## `faceToward`, phase 05). `current()` is the flow's `current` (the walk's scene, or null); with no flow attached (a
 ## test's game), the topmost GameScene on the stack.
 ##
-## Phase 07, the story: `story` (the TS's `__sv.flow.story`: StoryFlow comes in phase 09; until then the stand-in
-## automation/story_play.gd, StoryPlay, which the full game's entry makes and hands over with `attach`; null in the Green
-## Zone test edition, whose `__sv` has no story), `story_ids()` (the TS's `storyIds`: the sub-levels of the ported
+## Phase 07, the story; phase 09, through the flow: `story` (the TS's `__sv.flow.story`, the flow's StoryFlow, handed over
+## with `attach` by the full game's entry; null in the Green Zone test edition, whose `__sv` has no story: its members
+## `debug_play`, `debug_reset`, `debug_skip_current`, `play_log` (the TS's `log`), `state`, `new_game`, `continue_game`,
+## `open_menu`, `autopilot`, `play_as`, called by name), `story_ids()` (the TS's `storyIds`: the sub-levels of the ported
 ## chapters that are not the Green Zone walk), `play_story(id)` (`__sv.flow.story.debugPlay(id)`, what `?story=X.Y`
 ## does: the sub-level on the stack, a StoryScene with `debug_state()`, `debug_skip()` and `marker(m)`; an id no ported
-## chapter has is an error naming it), and `scene()` is the top of the stack when the run was opened at `--story=`
-## (main.ts's `params.get('story') ? game.scenes.top : ...`; not under the trace runner, whose `--story` is not the
-## page's). This autoload is loaded in the edition too, which must
+## chapter has opens the story's menu, as the TS's does for an unknown id), and `scene()` is the top of the stack when
+## the run was opened at `--story=` (main.ts's `params.get('story') ? game.scenes.top : ...`; not under the trace and
+## playtest runners, whose `--story` / `--from` are not the page's). This autoload is loaded in the edition too, which must
 ## reach no story file (godot/tests/unit/test_green_zone_edition.gd; the edition's exports leave the story's data out):
 ## so it names no story class, and reaches the story through `story`'s methods by name (`call`).
 extends Node
@@ -32,8 +33,8 @@ var args: Args = null
 var _game: Game = null
 ## The flow (`__sv.flow`): Flow, or GreenZoneFlow in the edition; null until `attach` (or when none was given).
 var flow: WalkFlow = null
-## The story (`__sv.flow.story`): the full game's StoryPlay (automation/story_play.gd) until StoryFlow (phase 09); null
-## until `attach` gives one (the edition never does). Untyped: see the header.
+## The story (`__sv.flow.story`): the full game's StoryFlow (core/flow/story_flow.gd); null until `attach` gives one (the
+## edition never does). Untyped: see the header.
 var story: RefCounted = null
 
 
@@ -63,7 +64,7 @@ func game() -> Game:
 func scene() -> SvScene:
 	if _game == null:
 		return null
-	if args != null and args.story != "" and args.runner != "trace":
+	if args != null and args.story != "" and args.runner != "trace" and args.runner != "playtest":
 		return _game.scenes.top
 	var walk: GameScene = current()
 	return walk if walk != null else _game.scenes.top
@@ -102,8 +103,8 @@ func story_ids() -> Array[String]:
 
 ## `__sv.flow.story.debugPlay(id)` (what `?story=X.Y` does): the sub-level `id` on a fresh attempt of the story's
 ## campaign, replacing the stack (under the autopilot when `story.autopilot` is set: `--auto=1`); the story scene on top
-## (with `debug_state()`, `debug_skip()`, `marker(m)`), or null. An id no ported chapter has is an error naming it (the
-## story's `debug_play`); without a story (the edition, or before `attach`), an error too.
+## (with `debug_state()`, `debug_skip()`, `marker(m)`), or null (an id no ported chapter has: the story's menu, with a
+## warning naming it); without a story (the edition, or before `attach`), an error.
 func play_story(id: String) -> SvScene:
 	if story == null:
 		push_error("Sv.play_story(%s): no story (the Green Zone test edition has none)" % id)

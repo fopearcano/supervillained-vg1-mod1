@@ -6,7 +6,7 @@ extends TestCase
 ## PixelText; here the menus are built whole on a Game made headless outside the tree (as test_screens.gd does: Storage
 ## in a scratch folder), and the TS's fake game (`{ scenes, input, audio }`) is that Game with a scene stack of the
 ## test's own on a layer of its own (as the TS's SceneManager, no on_change) and a fresh SvInput.
-## The block "the story pause" (StoryPauseScene) comes with its screen in phase 09.
+## The block "the story pause" (StoryPauseScene, phase 09) builds the story's pause menu the same way.
 
 const SCRATCH: String = "user://test-storage/pause-menus/"
 const DT: float = 1.0 / 60.0
@@ -123,7 +123,42 @@ func test_controls_runs_the_controls_action_it_was_given_the_flow_opens_the_cont
 	pause.root.free()
 	_end(game)
 
-# --- describe('the story pause'): phase 09, with ui/screens/story/story_pause_scene.gd -----------------------------
+# --- describe('the story pause') (StoryPauseScene, godot/src/ui/screens/story/story_pause_scene.gd) ----------------
+
+## The TS `storyPause(skip?)`: an empty Callable is the TS's undefined skip.
+static func _story_pause(game: Game, skip: Callable = Callable()) -> StoryPauseScene:
+	var noop: Callable = func() -> void: pass
+	return StoryPauseScene.new(game, {
+		"resume": noop,
+		"restart": noop,
+		"book": noop,
+		"sound": noop,
+		"muted": func() -> bool: return false,
+		"text_speed": noop,
+		"text_speed_label": func() -> String: return "NORMAL",
+		"controls": noop,
+		"menu": noop,
+		"skip": skip,
+	})
+
+
+func test_with_skip_scene_dev_skip_scene_on_the_order_the_scripts_rely_on() -> void:
+	var game: Game = _begin()
+	var pause: StoryPauseScene = _story_pause(game, func() -> void: pass)
+	check_eq(pause.kind, "StoryPauseScene")
+	check_eq(_labels(pause.menu), ["RESUME", "RESTART SCENE", "SKIP SCENE", "WONDERS BOOK", "SOUND: ON", "TEXT: NORMAL",
+		"CONTROLS", "QUIT TO TITLE"] as Array[String])
+	pause.root.free()
+	_end(game)
+
+
+func test_without_it_the_final_release_no_skip_scene_row() -> void:
+	var game: Game = _begin()
+	var pause: StoryPauseScene = _story_pause(game)
+	check_eq(_labels(pause.menu), ["RESUME", "RESTART SCENE", "WONDERS BOOK", "SOUND: ON", "TEXT: NORMAL", "CONTROLS",
+		"QUIT TO TITLE"] as Array[String])
+	pause.root.free()
+	_end(game)
 
 # --- describe('RESTART and SKIP SCENE ask first (confirmOver)') --------------------------------------------------------
 

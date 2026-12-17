@@ -53,7 +53,9 @@
     "godot:screens": "bash scripts/godot/screens.sh",
     "godot:compare": "python3 -I scripts/godot/side_by_side.py",
     "godot:smoke": "bash scripts/godot/smoke.sh",
-    "godot:trace": "bash scripts/godot/trace.sh"
+    "godot:trace": "bash scripts/godot/trace.sh",
+    "godot:playtest": "bash scripts/godot/playtest.sh",
+    "godot:compare-playtest": "node scripts/godot/compare_playtest.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.6.2",

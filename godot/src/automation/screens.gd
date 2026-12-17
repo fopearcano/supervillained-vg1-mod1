@@ -22,16 +22,25 @@ const SCENARIOS: Dictionary[String, String] = {
 	"art-new-title": "recipe_art_new_title",
 	"edition-title": "recipe_edition_title",
 	"edition-title-landscape": "recipe_edition_title",
+	"gz-card": "recipe_gz_flow",
 	"gz-briefing": "recipe_gz_flow",
 	"gz-pause": "recipe_gz_flow",
 	"gz-snap": "recipe_gz_flow",
 	"gz-supervillained": "recipe_gz_flow",
 	"gz-level-end": "recipe_gz_flow",
 	"gz-game-over": "recipe_gz_game_over",
-	"gz-briefing-landscape": "recipe_gz_flow",
-	"gz-pause-landscape": "recipe_gz_flow",
-	"gz-level-end-landscape": "recipe_gz_flow",
+	"gz-briefing-landscape": "recipe_gz_flow_walk",
+	"gz-pause-landscape": "recipe_gz_flow_walk",
+	"gz-level-end-landscape": "recipe_gz_flow_walk",
 	"gz-game-over-landscape": "recipe_gz_game_over",
+	"couch": "recipe_couch",
+	"glossary-1": "recipe_glossary",
+	"glossary-crusader": "recipe_glossary",
+	"glossary-bullying": "recipe_glossary",
+	"story-pause": "recipe_story_pause",
+	"story-pause-resumed": "recipe_story_pause",
+	"story-snap": "recipe_story_snap",
+	"story-professor": "recipe_story_snap",
 	"options": "recipe_options",
 	"controls": "recipe_options",
 	"options-landscape": "recipe_options",
@@ -182,26 +191,74 @@ func out_path(shot_name: String) -> String:
 
 
 ## Renders without stepping, waits until the frame is drawn and saves the logical view (h.shot of the TS's recipes).
-## False when the file could not be written.
+## False when the file could not be written. The line it prints ends with the random draws so far (SvRandom.draws
+## after the render: the harness's `capture` returns `window.__harness.draws` there) and, for a shot the pixel lock
+## takes, the lock's own count (`lock_draws`), with DIFFERENT when the two differ. On the lock's page (`_lock_page`) a
+## different count is a failure, saved or not: scripts/lock.mjs fails a capture whose "Math.random draws" differ, and
+## that half of its check carries over (the pixels are compared by eye: godot:compare); the same count says the recipe
+## reached the TS's moment on the TS's stream.
 func shot(shot_name: String) -> bool:
 	sv_step(0)
+	var draws: int = SvRandom.draws
 	await Runner.tree_of().process_frame
 	await RenderingServer.frame_post_draw
+	var lock: int = ScreensRunner.lock_draws(shot_name) if _lock_page() else -1
 	var path: String = out_path(shot_name)
 	if path == "":
-		return true
+		return _check_draws(shot_name, draws, lock)
 	var image: Image = game.logical_view.get_texture().get_image()
 	image.convert(Image.FORMAT_RGB8)
 	var dir: String = path.get_base_dir()
 	if dir != "" and not DirAccess.dir_exists_absolute(dir):
 		DirAccess.make_dir_recursive_absolute(dir)
 	var err: Error = image.save_png(path)
-	print("shot %s %dx%d -> %s%s" % [shot_name, image.get_width(), image.get_height(), path,
-		"" if err == OK else " (error %d)" % err])
+	var lock_note: String = ""
+	if lock >= 0:
+		lock_note = "; the lock's %d%s" % [lock, "" if lock == draws else ": DIFFERENT"]
+	print("shot %s %dx%d -> %s%s (draws %d%s)" % [shot_name, image.get_width(), image.get_height(), path,
+		"" if err == OK else " (error %d)" % err, draws, lock_note])
 	if err != OK:
 		return fail("screens: %s could not be written (error %d)" % [path, err])
+	if not _check_draws(shot_name, draws, lock):
+		return false
 	_saved += 1
 	return true
+
+
+## The draw half of scripts/lock.mjs's check of a capture: true when the lock takes no such shot here (`lock` < 0) or
+## counted `draws` too; otherwise a failure naming both counts.
+func _check_draws(shot_name: String, draws: int, lock: int) -> bool:
+	if lock < 0 or lock == draws:
+		return true
+	var what: String = "screens: %s took %d Math.random draws where the pixel lock counted %d" % [shot_name, draws, lock]
+	return fail(what + " (docs/baselines/captures.json): the recipe is not at the TS's moment on the TS's stream")
+
+
+## Whether this run is the pixel lock's page, where its draw counts hold (scripts/harness.mjs's openStepped: the phone
+## upright at 400 x 860, Math.random seeded with 1, the full game, no URL option but those a recipe sets itself).
+func _lock_page() -> bool:
+	return (not args.scenario.ends_with(LANDSCAPE_SUFFIX) and not Edition.is_greenzone()
+		and (args.seed_value == "" or args.seed_value == "1")
+		and (args.size == Vector2i.ZERO or args.size == Vector2i(400, 860))
+		and args.art == "" and args.world == "" and args.difficulty == "" and args.play_as == ""
+		and args.level == "")
+
+
+## The random draws the pixel lock counted at its shot `shot_name` (docs/baselines/captures.json, scripts/lock.mjs: the
+## shot's "<sha256> draws N"), or -1 when the lock takes no such shot or the file is not there (a run outside a
+## checkout).
+static func lock_draws(shot_name: String) -> int:
+	var root: String = ProjectSettings.globalize_path("res://")
+	var path: String = root.path_join("../docs/baselines/captures.json").simplify_path()
+	if not FileAccess.file_exists(path):
+		return -1
+	var parsed: Variant = JsJson.parse(FileAccess.get_file_as_string(path))
+	if JsJson.failed(parsed) or not parsed is Dictionary or not (parsed as Dictionary).get(shot_name) is String:
+		return -1
+	var words: PackedStringArray = ((parsed as Dictionary)[shot_name] as String).split(" ")
+	if words.size() != 3 or words[1] != "draws" or not words[2].is_valid_int():
+		return -1
+	return words[2].to_int()
 
 
 ## scripts/lockCaptures.mjs, capture `options` (shots "options" and "controls"), step for step: OPTIONS opened by the
@@ -598,19 +655,52 @@ func recipe_edition_title() -> bool:
 	return await shot("edition-title")
 
 
-## The walk's screens (scripts/lockCaptures.mjs, capture `gz-flow`: shots gz-briefing, gz-pause, gz-snap,
-## gz-supervillained, gz-level-end), with the TS's step counts and inputs where the screens are the same. The TS reaches
-## the briefing through the story (NEW GAME, the level's card, a tap: the story's 1.0, which comes in phase 09); here the
-## full game's flow opens it as the story's 1.0 does (WalkFlow.playWithBriefing under a glitch), with a tap first so the
-## hint is the touch one as there; the TS twin (ts_shots.mjs, the same calls in the TS page) is the reference
-## (`godot:compare -- --own`): the baselines' pause has the story's SKIP SCENE row and their Level End its CONTINUE.
+## scripts/lockCaptures.mjs, capture `gz-flow` (M3: title, NEW GAME, the Green Zone card, the briefing, the walk, the
+## pause, the snap, the level end), shots gz-card, gz-briefing, gz-pause, gz-snap, gz-supervillained, gz-level-end, step
+## for step (phase 09: the story's 1.0 as the TS reaches it): 90 steps of the boot's title; NEW GAME by a continue press
+## (the title's first row; Flow's newGame with no saved story: the story's 1.0 card at a glitch's midpoint) and 108
+## steps, the card; a tap on it (the walk's briefing at a glitch's midpoint: Flow.playGreenZone) and 84 steps, the
+## briefing; then the walk (`_gz_flow_walk`), played as the story's 1.0: its pause has SKIP SCENE and its Level End
+## CONTINUE, as the baselines show. The full game only (the edition has no story).
 func recipe_gz_flow() -> bool:
+	if Edition.is_greenzone():
+		return fail("screens: %s is the full game's (the story's 1.0)" % args.scenario)
+	step(90)
+	if top_kind() != "TitleScene":
+		return fail("the game did not boot on the title (%s)" % top_kind())
+	press("confirm", 108)
+	if top_kind() != "StoryCardScene":
+		return fail("NEW GAME did not show the story's card (%s)" % top_kind())
+	if not await shot("gz-card"):
+		return false
+	game.input.push_tap(108, 250)
+	step(84)
+	if top_kind() != "BriefingScene":
+		return fail("the card did not open the briefing (%s)" % top_kind())
+	if not await shot("gz-briefing"):
+		return false
+	return await _gz_flow_walk()
+
+
+## The walk's screens sideways (gz-briefing-landscape, gz-pause-landscape, gz-level-end-landscape): phase 06's recipe,
+## whose TS twin is scripts/godot/ts_shots.mjs's `flow` (no lock capture is sideways; the same calls in the TS page):
+## the full game's flow opens the briefing as the story's 1.0 does (WalkFlow.playWithBriefing under a glitch), with a
+## tap first so the hint is the touch one as there, then the lock's `gz-flow` steps from the briefing on (the walk
+## outside the story: no SKIP SCENE, no CONTINUE, as the twin).
+func recipe_gz_flow_walk() -> bool:
 	step(90)
 	if not _open_briefing():
 		return false
 	step(84)
 	if not await shot("gz-briefing"):
 		return false
+	return await _gz_flow_walk()
+
+
+## The lock's `gz-flow` from the briefing on: a tap on it and 30 steps (the walk), the stick held up 30 steps, MENU and
+## 24 steps, the pause; Back and 18 steps; 10 coins and Zampano put by the exit, the stick held up until the snap
+## (batches of 2), let go, 4 steps, the snap; 42 steps, the logo; until Level End, 252 steps, Level End.
+func _gz_flow_walk() -> bool:
 	game.input.push_tap(108, 250)
 	step(30)
 	hold(0, -0.7, 30)
@@ -640,8 +730,8 @@ func recipe_gz_flow() -> bool:
 
 
 ## The walk's Game Over (no lock capture; scripts/screenshot.mjs's `m4` and the TS twin of ts_shots.mjs): the briefing
-## as recipe_gz_flow opens it, the walk started, then starving twice (hunger 0.01, Zampano not invulnerable), Game Over
-## and 90 steps.
+## as recipe_gz_flow_walk opens it, the walk started, then starving twice (hunger 0.01, Zampano not invulnerable), Game
+## Over and 90 steps.
 func recipe_gz_game_over() -> bool:
 	step(90)
 	if not _open_briefing():
@@ -690,26 +780,15 @@ const STORY_UI_KEYS: Dictionary[String, Key] = {"Enter": KEY_ENTER}
 
 
 ## scripts/lockCaptures.mjs, capture `story-1.1` (1.1: the sand bucket on his head; standing still, the visor slides
-## down; walking pushes it up), shots story-1.1-visor and story-1.1-walking, step for step: the page at `?story=1.1` is
-## `Sv.play_story("1.1")` from the title; `skipTo(h, ['WalkStep'])` skips the steps (debug_skip, 6 steps apart) until the
-## running one is the walk.
+## down; walking pushes it up), shots story-1.1-visor and story-1.1-walking, step for step: the page at `?story=1.1`
+## (open_story_page: since phase 09 on the page's stream, the title's draws gone, as the baselines' draw counts show);
+## `skipTo(h, ['WalkStep'])` skips the steps (skip_to: debug_skip, 6 steps apart) until the running one is the walk.
 func recipe_story_1_1() -> bool:
-	var bridge: Node = Runner.sv()
-	if bridge == null or bridge.call("play_story", "1.1") == null:
-		return fail("no story scene for 1.1 (%s)" % top_kind())
+	if not open_story_page("1.1"):
+		return false
 	step(30)
-	var reached: bool = false
-	for k: int in 80:
-		var top_scene: SvScene = game.scenes.top
-		if not (top_scene is StoryScene):
-			return fail("no story scene (%s)" % top_kind())
-		if (top_scene as StoryScene).debug_state()["step"] == "WalkStep":
-			reached = true
-			break
-		(top_scene as StoryScene).debug_skip()
-		step(6)
-	if not reached:
-		return fail("no WalkStep reached")
+	if not skip_to(["WalkStep"] as Array[String]):
+		return false
 	step(150)
 	var visor: float = (game.scenes.top as StoryScene).visor
 	if not (visor > 0.5):
@@ -718,6 +797,140 @@ func recipe_story_1_1() -> bool:
 		return false
 	hold(0.5, -0.5, 90)
 	return await shot("story-1.1-walking")
+
+
+# --- phase 09: the story's screens (scripts/lockCaptures.mjs's couch, glossary, story-pause, story-snap) ---------------
+
+## The page at `?story=<id>` (main.ts: `flow.story.debugPlay(id)` at boot, where no title is built): the run's stream
+## seeded again (the runner's boot drew its title, which the TS's page never drew: Runner.play_fresh_walk's reseed), then
+## `Sv.play_story(id)` (the sub-level on a fresh attempt of the story's campaign, replacing the stack). False (and a
+## failure) when no story scene is on top.
+func open_story_page(id: String) -> bool:
+	var bridge: Node = Runner.sv()
+	if bridge == null:
+		return fail("no automation bridge (Sv)")
+	var seed_args: PackedStringArray = PackedStringArray()
+	if args.seed_value != "":
+		seed_args.append("--seed=" + args.seed_value)
+	SvRandom.seed_from_args(seed_args)
+	if bridge.call("play_story", id) == null:
+		return fail("no story scene for %s (%s)" % [id, top_kind()])
+	return true
+
+
+## scripts/lockCaptures.mjs's `skipTo(h, kinds, nth, max)`: until the running step of the story scene on top (its
+## debug_state's `step`) is one of `kinds` for the `nth` time, the scene skips on (StoryScene.debug_skip) and 6 steps
+## run, at most `max_tries` times. False (and a failure: the TS throws) when the top is no story scene, or when it was
+## not reached.
+func skip_to(kinds: Array[String], nth: int = 1, max_tries: int = 80) -> bool:
+	var seen: int = 0
+	for k: int in max_tries:
+		var t: SvScene = top()
+		if not t is StoryScene:
+			return fail("no story scene (%s)" % top_kind())
+		var st: Dictionary = (t as StoryScene).debug_state()
+		var cur: Variant = st.get("step")
+		if cur is String and kinds.has(cur):
+			seen += 1
+			if seen >= nth:
+				return true
+		(t as StoryScene).debug_skip()
+		step(6)
+	return fail("no %s reached" % "/".join(kinds))
+
+
+## scripts/lockCaptures.mjs, capture `couch` (shot "couch"), step for step: 30 steps of the boot's title, COUCH opened
+## by the title's `actions.couch()` (Flow's: a click, CouchScene pushed over the title), 60 steps, the shot. The full
+## game only. (COUCH lists the ported chapters: one level until phase 14, where the TS's baseline lists eight.)
+func recipe_couch() -> bool:
+	if Edition.is_greenzone():
+		return fail("screens: %s is the full game's (the edition's title has no COUCH)" % args.scenario)
+	step(30)
+	var open_couch: Callable = top_action("couch")
+	if not open_couch.is_valid():
+		return fail("the boot scene (%s) has no actions[\"couch\"]: the screens start from the full game's title"
+			% (top_kind() if top_kind() != "" else "none"))
+	open_couch.call()
+	step(60)
+	if top_kind() != "CouchScene":
+		return fail("COUCH did not open (%s)" % top_kind())
+	return await shot("couch")
+
+
+## scripts/lockCaptures.mjs, capture `glossary` (shots glossary-1, glossary-crusader, glossary-bullying), step for step:
+## 30 steps of the boot's title, GLOSSARY opened by the title's `actions.glossary()`, 120 steps (the ring draws itself
+## after the page opens), the first page; RIGHT and 120 steps, the next page (crusader); DOWN and 120 steps, the next
+## section's first page (bullying). The full game only.
+func recipe_glossary() -> bool:
+	if Edition.is_greenzone():
+		return fail("screens: %s is the full game's (the edition's title has no GLOSSARY)" % args.scenario)
+	step(30)
+	var open_glossary: Callable = top_action("glossary")
+	if not open_glossary.is_valid():
+		return fail("the boot scene (%s) has no actions[\"glossary\"]: the screens start from the full game's title"
+			% (top_kind() if top_kind() != "" else "none"))
+	open_glossary.call()
+	# The ring draws itself after the page opens.
+	step(120)
+	if top_kind() != "GlossaryScene":
+		return fail("GLOSSARY did not open (%s)" % top_kind())
+	if not await shot("glossary-1"):
+		return false
+	press("right", 120)
+	if not await shot("glossary-crusader"):
+		return false
+	press("down", 120)
+	return await shot("glossary-bullying")
+
+
+## scripts/lockCaptures.mjs, capture `story-pause` (the story's pause menu over a walk, and the walk resumed), shots
+## story-pause and story-pause-resumed, step for step: the page at `?story=1.2` (open_story_page), 30 steps, skipped on
+## to the walk (skip_to), 30 steps, MENU and 24 steps (the StoryPauseScene over the scene: StoryFlow's pause), the shot;
+## Back and 30 steps (the pause's Back is RESUME), the scene on top again, the shot.
+func recipe_story_pause() -> bool:
+	if not open_story_page("1.2"):
+		return false
+	step(30)
+	if not skip_to(["WalkStep"] as Array[String]):
+		return false
+	step(30)
+	press("menu", 24)
+	if top_kind() == "StoryScene":
+		return fail("the pause menu did not open")
+	if not await shot("story-pause"):
+		return false
+	press("back", 30)
+	if top_kind() != "StoryScene":
+		return fail("the pause menu did not close (%s)" % top_kind())
+	return await shot("story-pause-resumed")
+
+
+## scripts/lockCaptures.mjs, capture `story-snap` (the end of a story level: the logo snaps in, then the Professor),
+## shots story-snap and story-professor, step for step: the page at `?story=1.5` (open_story_page), 30 steps, then the
+## scene on top skipped on (`debugSkip?.()`: a top with no debug_skip is left alone) and 6 steps, at most 200 times,
+## until "You've been supervillained" is on top (StoryFlow's finishSub at the level's end: SupervillainedScene over the
+## frozen scene); 42 steps, the snap; until the Professor's card (StoryCardScene, batches of 10, at most 900 steps), 72
+## steps, the card.
+func recipe_story_snap() -> bool:
+	if not open_story_page("1.5"):
+		return false
+	step(30)
+	var k: int = 0
+	while k < 200 and top_kind() != "SupervillainedScene":
+		var t: SvScene = top()
+		if t != null and t.has_method("debug_skip"):
+			t.call("debug_skip")
+		step(6)
+		k += 1
+	if top_kind() != "SupervillainedScene":
+		return fail("no snap (%s)" % top_kind())
+	step(42)
+	if not await shot("story-snap"):
+		return false
+	if not until(func() -> bool: return top_kind() == "StoryCardScene", "the Professor", 900):
+		return false
+	step(72)
+	return await shot("story-professor")
 
 
 ## DEBUG > STORY UI, the story's UI in turn (no TS twin in the game: automation/story_ui_scene.gd; its TS twin

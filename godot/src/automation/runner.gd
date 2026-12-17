@@ -43,6 +43,7 @@ class ErrorCounter extends Logger:
 
 ## The runners by `--runner` name (later phases add playtest, trace, captures).
 const RUNNERS: Dictionary[String, String] = {
+	"playtest": "res://src/automation/playtest.gd",
 	"screens": "res://src/automation/screens.gd",
 	"smoke": "res://src/automation/smoke.gd",
 	"trace": "res://src/automation/trace.gd",
@@ -189,7 +190,7 @@ static func sv() -> Node:
 
 
 ## Hands the booted game and the run's options to the autoload Sv (the TS's `window.__sv = {...}` at the end of main.ts's
-## boot), with the flow and, in the full game, the story (`__sv.flow.story`: automation/story_play.gd until phase 09;
+## boot), with the flow and, in the full game, the story (`__sv.flow.story`: the flow's StoryFlow since phase 09;
 ## untyped, as Sv holds it: this file is the edition's too, which names no story class). The entry calls it once its first
 ## scene is on.
 static func attach_sv(p_game: Game, p_args: Args, p_flow: WalkFlow = null, p_story: RefCounted = null) -> void:

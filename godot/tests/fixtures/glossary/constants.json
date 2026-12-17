@@ -1,0 +1,16 @@
+{"source":"src/ui/screens/glossaryEntries.ts","cases":{
+"GLYPH":8,
+"LINE_GAP":3,
+"RING_CLEAR":2,
+"RING_STROKE":"d:3ff8000000000000",
+"CARD_PAD":10,
+"COMPACT_PAD":6,
+"COUNTER_H":8,
+"COUNTER_GAP":6,
+"BUTTON_H":15,
+"COMPACT_BUTTON_GAP":5,
+"SIDEWAYS_CARD_WIDTH":440,
+"SIDEWAYS_GUTTER":16,
+"SIDEWAYS_HEADING_GAP":3,
+"pages":41
+}}

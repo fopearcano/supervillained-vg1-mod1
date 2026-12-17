@@ -29,10 +29,12 @@
  * The scenarios (phase 06): the title (title-landscape: the boot's title, 120 steps, sideways); the edition's title
  * (edition-title, -landscape: a GreenZoneFlow mounted over the TS page's boot, its title built: `new GreenZoneFlow(game)
  * .toTitle()`, 120 steps; sideways, the full game's title is built again after the page turned too, as the Godot run
- * builds both in the turned view at boot); the walk's screens as screens.gd's recipe_gz_flow reaches them in the full game (gz-briefing,
+ * builds both in the turned view at boot); the walk's screens as screens.gd's recipe_gz_flow_walk reaches them in the full game (gz-briefing,
  * gz-pause, gz-snap, gz-supervillained, gz-level-end: a tap on the title's corner, `flow.glitch(() =>
  * flow.playWithBriefing(1))`, the lock's gz-flow steps from the briefing on; the baselines of those names came through
- * the story's card and keep its SKIP SCENE and CONTINUE: `godot:compare -- --own` compares with these) and gz-game-over
+ * the story's card and keep its SKIP SCENE and CONTINUE: `godot:compare -- --own` compares with these; since phase 09
+ * screens.gd's upright gz-flow recipe goes through the story as the lock does and is compared with the baselines, only
+ * its -landscape names keep this path) and gz-game-over
  * (starving twice), each with its -landscape twin where screens.gd has one.
  *
  * The scenarios (phase 07): DEBUG > STORY UI, the story's UI in turn (godot/src/automation/story_ui_scene.gd; its TS twin
@@ -93,7 +95,7 @@ for (const [name, spec] of Object.entries(STAGE_SHOTS)) {
 SCENARIOS['gz-walk-curved'] = { walk: 'curved' };
 SCENARIOS['gz-walk-curved-landscape'] = { walk: 'curved', landscape: true };
 /** The flow's screens (phase 06): the shots a recipe takes, by name (screens.gd's recipe_title, recipe_edition_title,
- * recipe_gz_flow, recipe_gz_game_over). */
+ * recipe_gz_flow_walk, recipe_gz_game_over). */
 const FLOW_SHOTS = {
   title: 'title',
   'edition-title': 'edition',

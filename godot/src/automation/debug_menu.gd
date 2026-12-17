@@ -44,9 +44,9 @@
 ## the title.
 ##
 ## Phase 07: PLAY SCENE and STORY UI (after STAGES).
-## - PLAY SCENE: the scripted sub-levels of the ported chapters (StoryPlay.story_ids, the TS's `__sv.storyIds()`; from
+## - PLAY SCENE: the scripted sub-levels of the ported chapters (StoryFlow.story_ids, the TS's `__sv.storyIds()`; from
 ##   08 the Green Zone walk too: below) in a list (DebugListScene, "<id> <title>"); a pick plays it under a glitch as
-##   `?story=X.Y` plays it (the story's `debug_play`, automation/story_play.gd until StoryFlow comes in 09: the stack
+##   `?story=X.Y` plays it (the flow's story's `debug_play`, StoryFlow since phase 09, a stand-in before: the stack
 ##   replaced by the scene, under the autopilot when the run has `--auto=1`); at its end and at its MENU (Escape,
 ##   Android Back), back to this menu over the title. No chapter is ported in 07 (ch1 comes in 08): the list has one row
 ##   saying so (NONE_PORTED), which does nothing, and BACK. Made without a flow (a test's game), a pick does nothing, as
@@ -57,11 +57,13 @@
 ##   Back: the scene's on_menu), back to this menu under a glitch.
 ##
 ## Phase 08: level 1 is ported (content/campaign/chapters/ch1.gd), so PLAY SCENE lists 1.0 to 1.5 (`scene_ids`: every
-## sub-level of the ported chapters, the Green Zone walk with them, where StoryPlay.story_ids, the TS's `storyIds`,
+## sub-level of the ported chapters, the Green Zone walk with them, where StoryFlow.story_ids, the TS's `storyIds`,
 ## leaves the walk out). A pick plays it through the story's `debug_play`, as `?story=X.Y` does: 1.0 (`greenZone: 1`)
 ## starts the Green Zone walk as the story plays it (StoryFlow.startSub: Flow.playGreenZone, the briefing then the walk,
-## WalkFlow.play_with_briefing; its end into 1.1 is phase 09's), 1.1 to 1.5 their script. NONE_PORTED stays for a
-## build with no chapter (a test's).
+## WalkFlow.play_with_briefing; since phase 09 its end goes on into 1.1 as the story's), 1.1 to 1.5 their script.
+## NONE_PORTED stays for a build with no chapter (a test's). Phase 09: a scene played from here is the story's (the
+## flow's StoryFlow): its end, MENU and the story's pause are StoryFlow's (the cards, the pause, QUIT TO TITLE), no
+## longer a way back to this menu.
 ##
 ## `actions` (a Dictionary of Callables: "green_zone", "options", "controls", "confirm", "sprites", "sounds", "stages",
 ## "play_scene", "story_ui", "art", "quit") is what scripts call, as the TS lock captures call the title's
@@ -97,8 +99,6 @@ var menu: Menu
 var actions: Dictionary[String, Callable] = {}
 ## The flow it was opened from (phase 06: Flow.open_debug), or null.
 var flow: WalkFlow = null
-## PLAY SCENE's story when the autoload Sv holds none for this game (a test's game): one of this menu's own.
-var _own_story: StoryPlay = null
 
 
 func _init(p_game: Game, p_flow: WalkFlow = null) -> void:
@@ -354,7 +354,7 @@ func open_play_scene() -> void:
 
 
 ## PLAY SCENE's entries: the id of every sub-level of the ported chapters (Chapters.CHAPTERS), in story order, the Green
-## Zone walk (1.0) included (StoryPlay.story_ids leaves it out, as the TS's `storyIds` does: the smoke and the trace
+## Zone walk (1.0) included (StoryFlow.story_ids leaves it out, as the TS's `storyIds` does: the smoke and the trace
 ## play scripts; a pick of the walk starts it, `debug_play`).
 static func scene_ids() -> Array[String]:
 	var out: Array[String] = []
@@ -379,20 +379,16 @@ static func scene_label(id: String) -> String:
 func play_scene(id: String) -> void:
 	if game.transition.busy or flow == null:
 		return
-	var story: StoryPlay = _story()
+	var story: StoryFlow = _story()
+	if story == null:
+		return
 	_glitch(func() -> void: story.debug_play(id))
 
 
-## The story PLAY SCENE plays through: the autoload Sv's (the full game's, `__sv.flow.story`) when it is this game's,
-## else one of this menu's own.
-func _story() -> StoryPlay:
-	var bridge: Node = Runner.sv()
-	var s: Variant = bridge.get("story") if bridge != null else null
-	if s is StoryPlay and (s as StoryPlay).game == game:
-		return s
-	if _own_story == null:
-		_own_story = StoryPlay.new(game, flow)
-	return _own_story
+## The story PLAY SCENE plays through: the flow's (`flow.story`, StoryFlow), or null when the flow is not the full
+## game's.
+func _story() -> StoryFlow:
+	return (flow as Flow).story if flow is Flow else null
 
 
 ## STORY UI: the story's UI in turn (StoryUiScene, on a fresh campaign) over this menu, its rows hidden under it (where

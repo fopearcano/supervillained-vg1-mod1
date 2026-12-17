@@ -16,11 +16,11 @@
 ## --max=] [--steps=N] --out=<jsonl>` (trace.sh passes them), as ts_trace.mjs runs one as the playtest does: the page is
 ## opened at `?auto=1&skill=...` with no `story=` (the boot builds the title: main_game.gd does not play the trace's
 ## `--story` at boot), then the run's storage emptied (`localStorage.clear()`), `debugReset()`, `debugPlay(id)` (the
-## story, StoryPlay until StoryFlow comes in 09); then the batches, and at each batch's end, after its lines, the
+## story's StoryFlow); then the batches, and at each batch's end, after its lines, the
 ## playtest's time cap: the scene on top past `--max` seconds of its clock (420 by default) and not finished is given up
 ## (`debugSkipCurrent`). The run goes on into the next sub-level as the playtest's does (under the autopilot the
 ## sub-levels chain at a glitch's midpoint). `--story=UI` traces DEBUG > STORY UI's development sub-level
-## (StoryPlay.debug_play): the Godot side alone (the TS's ids have no UI), the runner's proof while no chapter was
+## (StoryFlow.debug_play): the Godot side alone (the TS's ids have no UI), the runner's proof while no chapter was
 ## ported (07); from 08 `--story=1.1` traces level 1 on both sides.
 ##
 ## A line: step, scene (the top scene's kind), draws (SvRandom.draws: the harness's `__harness.draws`), kind (null: no
@@ -110,11 +110,11 @@ func run() -> bool:
 ## The story's start as ts_trace.mjs makes it (see the header): the sub-level among the story's ids (or UI), the
 ## autopilot on (`--auto=1`, the page's `?auto=1`), the storage emptied, a fresh campaign, the sub-level played.
 func _start_story() -> bool:
-	var story: StoryPlay = _story()
+	var story: StoryFlow = _story()
 	if story == null:
 		return fail("trace: no story (Sv.story: the full game's entry makes it)")
-	var ids: Array[String] = StoryPlay.story_ids()
-	if not ids.has(args.story) and args.story != StoryPlay.STORY_UI_ID:
+	var ids: Array[String] = StoryFlow.story_ids()
+	if not ids.has(args.story) and args.story != StoryFlow.STORY_UI_ID:
 		return fail("trace: no sub-level %s (%s)" % [args.story, " ".join(ids) if not ids.is_empty() else "none ported yet"])
 	if story.autopilot == null:
 		return fail("trace: a sub-level is traced under the autopilot: --auto=1 (trace.sh passes it)")
@@ -135,10 +135,10 @@ func _time_cap(max_seconds: float) -> void:
 		_story().debug_skip_current()
 
 
-## The story (Sv.story: StoryPlay until StoryFlow comes in 09), or null.
-func _story() -> StoryPlay:
+## The story (Sv.story: the flow's StoryFlow), or null.
+func _story() -> StoryFlow:
 	var s: Variant = sv().get("story") if sv() != null else null
-	return s as StoryPlay if s is StoryPlay else null
+	return s as StoryFlow if s is StoryFlow else null
 
 
 ## The page's `__trace.apply(e)`: the input event on the game's SvInput.

@@ -1,13 +1,16 @@
 ## New, no TS twin: the smoke runner (`--runner=smoke [--group=<name>]`, headless: scripts/godot/smoke.sh), the Godot
 ## side of scripts/story-smoke.mjs: each group plays part of the game through the input (Input.trigger and steps) and
 ## checks what the scenes and the saved data show; a group fails on a failed check, on an error logged (Runner) and on
-## a missing texture. `--group` runs one group; without it every group runs, one after the other in one game. Phase 02
+## a missing texture. `--group` runs one group (`--group=a,b`: those, one after the other in one game, as the full run
+## chains them); without it every group runs, one after the other in one game. Phase 02
 ## has `menus-basic` and `debug-menu`; phase 03 `textures` (every build of the texture registry: both art banks, every
 ## palette and every map's buildings), `sprites` (DEBUG > SPRITES: the sprite viewer of every character) and `sounds`
 ## (DEBUG > SOUNDS: every effect and track played, on an unlocked engine of its own: the game's stays locked); phase 04
 ## `stages` (DEBUG > STAGES: every stage walked in both art banks and each WORLD look); phase 05 `walk` (the TS smoke's
-## walk checks: the band's ambush, Bagnaskiz's attack, the bark-back); later phases add the TS smoke's other groups
-## (menus and progress 09, trick, toll, band, kit 10, keys 11-12, the rest 15).
+## walk checks: the band's ambush, Bagnaskiz's attack, the bark-back); phase 09 `progress`, `menus` (its story part:
+## the walk's is `menus-walk`, phase 06) and `controls` (the TS smoke's groups of those names, level 1 standing for the
+## later levels they play: see "phase 09" below); later phases add the TS smoke's other groups (trick, toll, band, kit
+## 10, keys 11-12, the rest 15).
 ##
 ## Phase 07, the story's sub-levels: `--story=<id>` (`npm run godot:smoke -- <id>...`: scripts/godot/smoke.sh runs one
 ## for each id) plays that sub-level as scripts/story-smoke.mjs plays each one (`play_skipping`: `debugPlay`, then every
@@ -16,9 +19,9 @@
 ## end; with `--auto=1` (and `--skill`, `--ending`, `--choice`, as the TS's `?auto=1&skill=...`) the autopilot plays it to
 ## its end instead (`play_auto`: the playtest's batches of 600 steps; failing as above, or when it has not ended after
 ## the playtest's time cap, `--max` seconds of the scene's clock, 420 by default). The sub-levels are those of the ported
-## chapters (Sv.story_ids); `UI` is DEBUG > STORY UI's development sub-level (StoryPlay.debug_play). The group
-## `story-ui` (in every full run, so in `npm run godot:verify`) proves both ways on that sub-level, and DEBUG > PLAY
-## SCENE's list.
+## chapters (Sv.story_ids); `UI` is DEBUG > STORY UI's development sub-level (StoryFlow.debug_play). The group
+## `story-ui` (in every full run, so in `npm run godot:verify`) proves both ways on that sub-level (since phase 09 its
+## end is StoryFlow's end of a level), and DEBUG > PLAY SCENE's list.
 class_name Smoke
 extends Runner
 
@@ -33,6 +36,9 @@ const GROUPS: Dictionary[String, String] = {
 	"walk": "group_walk",
 	"menus-walk": "group_menus_walk",
 	"story-ui": "group_story_ui",
+	"progress": "group_progress",
+	"menus": "group_menus",
+	"controls": "group_controls",
 }
 
 ## The groups the Green Zone test edition plays (`--edition=greenzone`: no DEBUG menu, no story; the whole run plays
@@ -52,11 +58,13 @@ func run() -> bool:
 	var names: Array[String] = []
 	var edition: bool = Edition.is_greenzone()
 	if args.group != "":
-		if not GROUPS.has(args.group):
-			return fail("smoke: no group \"%s\" (%s)" % [args.group, ", ".join(GROUPS.keys())])
-		if edition and not EDITION_GROUPS.has(args.group):
-			return fail("smoke: the group \"%s\" is not the edition's (%s)" % [args.group, ", ".join(EDITION_GROUPS)])
-		names.append(args.group)
+		# Godot-only: `--group=a,b` plays those groups one after the other in one game, as the full run chains them.
+		for g: String in args.group.split(","):
+			if not GROUPS.has(g):
+				return fail("smoke: no group \"%s\" (%s)" % [g, ", ".join(GROUPS.keys())])
+			if edition and not EDITION_GROUPS.has(g):
+				return fail("smoke: the group \"%s\" is not the edition's (%s)" % [g, ", ".join(EDITION_GROUPS)])
+			names.append(g)
 	elif edition:
 		names.assign(EDITION_GROUPS)
 	else:
@@ -67,6 +75,8 @@ func run() -> bool:
 		var before: int = failures.size()
 		var missing_before: PackedStringArray = missing_textures()
 		var played: bool = await Callable(self, GROUPS[g]).call()
+		# (An engine standing in for the game's, a group stopped half way: the game's own back.)
+		_audio_back()
 		# The names asked for and missing during this group (an earlier group's are its own failure).
 		var missing: PackedStringArray = PackedStringArray()
 		for name: String in missing_textures():
@@ -1490,11 +1500,11 @@ const AUTO_BATCH: int = 600
 const AUTO_MAX_SECONDS: float = 420
 
 
-## The story (Sv.story, the full game's StoryPlay until StoryFlow comes in 09), or null.
-func story() -> StoryPlay:
+## The story (Sv.story, the flow's StoryFlow), or null.
+func story() -> StoryFlow:
 	var bridge: Node = Runner.sv()
 	var s: Variant = bridge.get("story") if bridge != null else null
-	return s as StoryPlay if s is StoryPlay else null
+	return s as StoryFlow if s is StoryFlow else null
 
 
 ## The story scene on top while it plays the sub-level `id`, or null.
@@ -1503,13 +1513,22 @@ func story_on_top(id: String) -> StoryScene:
 	return t as StoryScene if t is StoryScene and (t as StoryScene).sub.id == id else null
 
 
+## The topmost story scene on the stack playing the sub-level `id` (under a screen pushed over it), or null.
+func _story_on_stack(id: String) -> StoryScene:
+	var all: Array[SvScene] = game.scenes.all
+	for i: int in range(all.size() - 1, -1, -1):
+		if all[i] is StoryScene and (all[i] as StoryScene).sub.id == id:
+			return all[i] as StoryScene
+	return null
+
+
 ## `--story=<id>`: the sub-level played as the TS smoke plays it (by skips), or by the autopilot with `--auto=1`; the
 ## textures it asked for and missed fail it too, every miss since the boot: the boot played this very sub-level
 ## (main_game.gd plays `--story` at boot, as the TS page opened at `?story=`) and no title, so a texture its start misses
 ## is a miss of this sub-level (a registry warns once per name: it is not missed again by the run's own play).
 func run_story(id: String) -> bool:
 	print("smoke %s" % id)
-	var s: StoryPlay = story()
+	var s: StoryFlow = story()
 	if not check(s != null, "the full game's story (Sv.story)"):
 		return false
 	var start: Callable = func() -> void: s.debug_play(id)
@@ -1533,6 +1552,11 @@ func play_skipping(start: Callable, id: String) -> bool:
 	while guard < SKIP_GUARD:
 		var on: StoryScene = story_on_top(id)
 		if on == null:
+			# Off the top: StoryFlow's end of a level (the snap pushed over the scene, phase 09) leaves it on the stack
+			# for a moment; its end is read there (the TS's loop reads no `finished`: a Godot-only check).
+			var under: StoryScene = _story_on_stack(id)
+			if under != null:
+				finished = finished or bool(under.debug_state()["finished"])
 			break
 		var d: Dictionary = on.debug_state()
 		if d["step"] != null and not seen.has(str(d["step"])):
@@ -1563,7 +1587,7 @@ func play_skipping(start: Callable, id: String) -> bool:
 ## finishSub logs it at once). Fails (and stops) on an error logged, and when the scene's clock passes the cap (`--max`,
 ## AUTO_MAX_SECONDS) before the end: the step it was on is named.
 func play_auto(start: Callable, id: String) -> bool:
-	var s: StoryPlay = story()
+	var s: StoryFlow = story()
 	if not check(s != null and s.autopilot != null, "%s: the autopilot is on (--auto=1)" % id):
 		return false
 	# `Number(args.max ?? 420)` (JsJson.string_to_number); a cap that is not a number keeps the default here (the
@@ -1600,30 +1624,41 @@ func play_auto(start: Callable, id: String) -> bool:
 
 
 ## Whether the story's log has an entry for `id` from index `from` on.
-static func _logged(s: StoryPlay, from: int, id: String) -> bool:
+static func _logged(s: StoryFlow, from: int, id: String) -> bool:
 	return not _log_entry(s, from, id).is_empty()
 
 
-static func _log_entry(s: StoryPlay, from: int, id: String) -> Dictionary:
+static func _log_entry(s: StoryFlow, from: int, id: String) -> Dictionary:
 	for k: int in range(from, s.play_log.size()):
 		if s.play_log[k]["id"] == id:
 			return s.play_log[k]
 	return {}
 
 
-## The group `story-ui` (no TS twin: the story's sub-levels are proven on DEBUG > STORY UI's development sub-level while
-## no chapter is ported): from the title, DEBUG > PLAY SCENE lists the ported sub-levels (none in 07: one row saying
-## so; level 1's 1.0 to 1.5 from 08, DebugMenuScene.scene_ids) and its BACK comes back; from 08 its 1.0 row (picked as
-## a player picks it) starts the Green Zone walk as the story plays it (the briefing over the walk), and QUIT TO TITLE
-## comes back to the title; the STORY UI's sub-level played as the TS smoke plays a sub-level (skips) back to the
-## DEBUG menu; then by the autopilot (DEFAULT_POLICY) to its end (logged, then the ending, as the playtest's last
-## sub-level), back to the DEBUG menu; no error logged.
+
+
+## The group `story-ui` (no TS twin: the story's sub-levels were proven on DEBUG > STORY UI's development sub-level
+## before a chapter was ported): from the title, DEBUG > PLAY SCENE lists the ported sub-levels (none in 07: one row
+## saying so; level 1's 1.0 to 1.5 from 08, DebugMenuScene.scene_ids) and its BACK comes back; its 1.0 row (picked as a
+## player picks it) plays the story's 1.0 as StoryFlow.debugPlay plays it (startSub: Flow.playGreenZone, no card: the
+## briefing over the walk, the walk the story's, so its pause offers SKIP SCENE), and QUIT TO TITLE comes back to the
+## title. Phase 09: the STORY UI's sub-level (`story.start_sub(StoryUiScene.CHAPTER, StoryUiScene.SUB)`) is StoryFlow's
+## like any sub-level: played as the TS smoke plays a sub-level (skips), its end is the end of a level (StoryFlow
+## finishSub: no sub-level after it in the ported chapters): the snap (SupervillainedScene) over the scene, the
+## Professor's card, then (Godot-only until phase 14: no ending before the last level, StoryFlow._show_ending) the
+## development card NOT PORTED YET (a debug build) and the story's menu, the sub-level marked complete in the saved
+## campaign; then on a fresh campaign by the autopilot (DEFAULT_POLICY) to its end (logged: not skipped, the costly
+## option paid), and the story's menu at once (`_not_ported_yet`: no card under the autopilot) with no ending logged;
+## Back on the story's menu goes to the title; no error logged. The run's storage is emptied after (the campaign it
+## saved), so a group after this one finds the title with nothing saved.
 func group_story_ui() -> bool:
 	var errors_before: int = _counter.errors.size()
 	step(30)
-	var s: StoryPlay = story()
+	var s: StoryFlow = story()
 	if not check(s != null, "the full game's story (Sv.story)"):
 		return false
+	if not title_shown():
+		_to_title()
 	if not open_debug_menu():
 		return false
 	# PLAY SCENE: the list of the ported sub-levels.
@@ -1640,42 +1675,1493 @@ func group_story_ui() -> bool:
 	press("back", 30)
 	if not check(debug_menu_shown(), "its Back comes back to the DEBUG menu (%s)" % top_kind()):
 		return false
-	# Level 1 ported (08): its 1.0 row starts the Green Zone walk (the briefing over it), as `?story=1.0` does.
+	# Level 1 ported (08): its 1.0 row plays the story's 1.0 as `?story=1.0` does (StoryFlow.debugPlay -> startSub, no
+	# card): the Green Zone walk, its briefing first, the walk the story's (its pause has SKIP SCENE: Flow.skipScene).
 	if ids.has("1.0"):
 		if not open_row("PLAY SCENE") or not open_row("1.0", true):
 			return false
 		var on_walk: Callable = func() -> bool:
 			var all: Array[SvScene] = game.scenes.all
 			return all.size() == 2 and all[0] is GameScene and not (all[0] as GameScene).active
-		check(until_kind("BriefingScene", 120, on_walk), "PLAY SCENE 1.0: the Green Zone walk, its briefing first (%s of %d)"
+		check(until_kind("BriefingScene", 120, on_walk), "PLAY SCENE 1.0: the Green Zone walk, its briefing first, no card (%s of %d)"
 			% [top_kind(), game.scenes.all.size()])
+		var f: Flow = flow() as Flow
+		check(f != null and f.skip_scene() != null, "PLAY SCENE 1.0: the walk is the story's 1.0 (its pause offers SKIP SCENE)")
 		flow().quit_to_title()
-		var k: int = 0
-		while k < 120 and not title_shown():
-			step(1)
-			k += 1
-		if not check(title_shown(), "QUIT TO TITLE: the title (%s)" % top_kind()) or not open_debug_menu():
+		if not check(until_kind("TitleScene", 120, title_shown), "QUIT TO TITLE: the title (%s)" % top_kind()) \
+				or not open_debug_menu():
 			return false
-	# The STORY UI's sub-level by skips, as the TS smoke plays a sub-level; its end goes back to the DEBUG menu.
+	# The STORY UI's sub-level by skips, as the TS smoke plays a sub-level; its end is the end of a level.
 	var sub_id: String = StoryUiScene.SUB.id
 	var start: Callable = func() -> void: s.start_sub(StoryUiScene.CHAPTER, StoryUiScene.SUB)
 	if not play_skipping(start, sub_id):
 		return false
-	check(until_kind("DebugMenuScene", 120, debug_menu_shown), "the end goes back to the DEBUG menu (%s)" % top_kind())
-	check(CampaignRules.is_complete(s.state, sub_id), "the sub-level is marked complete in the story's campaign")
-	# By the autopilot (DEFAULT_POLICY: the first choice, skill 0.7), to its end.
+	check(top_kind() == "SupervillainedScene" and _story_on_stack(sub_id) != null,
+		"the end of the sub-level: the snap over the scene (%s)" % top_kind())
+	var professor: String = JsJson.stringify(StoryCards.professor_card(StoryUiScene.CHAPTER))
+	var is_professor: Callable = func() -> bool: return JsJson.stringify(top().get("lines")) == professor
+	check(until_kind("StoryCardScene", 600, is_professor), "then the Professor's card (%s)" % top_kind())
+	wait_ms(900)
+	key("Enter", 0)
+	var not_ported: String = JsJson.stringify(StoryFlow.NOT_PORTED_CARD)
+	var is_not_ported: Callable = func() -> bool: return JsJson.stringify(top().get("lines")) == not_ported
+	check(until_kind("StoryCardScene", 120, is_not_ported),
+		"then (no level after it ported yet; a debug build) the card NOT PORTED YET (%s: %s)" % [top_kind(),
+		_first_line(top())])
+	wait_ms(900)
+	key("Enter", 0)
+	check(until_kind("StoryMenuScene", 120), "then the story's menu (%s)" % top_kind())
+	check(CampaignRules.is_complete(s.state, sub_id) and _saved_completed().has(sub_id),
+		"the sub-level is marked complete in the story's campaign, and saved")
+	# By the autopilot (DEFAULT_POLICY: the first choice, skill 0.7) on a fresh campaign, to its end.
+	s.debug_reset()
 	var was: Autopilot.PilotPolicy = s.autopilot
 	s.autopilot = Autopilot.PilotPolicy.new()
 	var played: bool = play_auto(start, sub_id)
+	if played:
+		var entry: Dictionary = _log_entry(s, 0, sub_id)
+		check(not entry.is_empty() and entry["skipped"] == false and float((entry["meters"] as Dictionary)["sentiment"]) == 10.0,
+			"the autopilot's log: not skipped, the costly option paid (%s)" % JsJson.stringify(entry))
+		check(until_kind("StoryMenuScene", 120), "under the autopilot its end opens the story's menu at once (%s)" % top_kind())
+		check(s.play_log.size() == 1 and s.play_log[0]["id"] == sub_id,
+			"no ending logged after it (no ending before the last level is ported: %s)" % JsJson.stringify(s.play_log))
 	s.autopilot = was
 	if not played:
 		return false
-	var entry: Dictionary = _log_entry(s, 0, sub_id)
-	check(not entry.is_empty() and entry["skipped"] == false and float((entry["meters"] as Dictionary)["sentiment"]) == 10.0,
-		"the autopilot's log: not skipped, the costly option paid (%s)" % JsJson.stringify(entry))
-	check(until_kind("DebugMenuScene", 120, debug_menu_shown), "then the ending, back to the DEBUG menu (%s)" % top_kind())
-	check(not s.play_log.is_empty() and s.play_log[s.play_log.size() - 1]["id"] == "ending",
-		"the ending logged after it (%s)" % JsJson.stringify(s.play_log))
+	# Back on the story's menu: the title.
+	game.back_requested.emit()
+	check(until_kind("TitleScene", 120, title_shown), "Back on the story's menu goes to the title (%s)" % top_kind())
+	s.debug_reset()
+	Runner._clear_dir(Storage.dir)
 	var logged: PackedStringArray = PackedStringArray(_counter.errors.slice(errors_before))
 	check(logged.is_empty(), "no error logged (%s)" % (" | ".join(logged) if not logged.is_empty() else "none"))
 	return true
+
+
+## The first line's text of a card on top ("" when the top is no card).
+func _first_line(t: SvScene) -> String:
+	var lines: Variant = t.get("lines") if t != null else null
+	if not lines is Array or (lines as Array).is_empty():
+		return ""
+	var text: Variant = ((lines as Array)[0] as Dictionary).get("text", "")
+	if text is String:
+		return text
+	var out: String = ""
+	for span: Variant in text as Array:
+		out += str((span as Dictionary).get("text", ""))
+	return out
+
+
+## The saved campaign's `completed` ([] when nothing is saved).
+func _saved_completed() -> Array:
+	var saved: Variant = Storage.get_value(CampaignSave.KEY, null)
+	return (saved as Dictionary).get("completed", []) if saved is Dictionary else []
+
+
+## The flow back at its title (the TS's `__sv.flow.toTitle()`), then steps until the title is shown (at most 2 s).
+func _to_title() -> bool:
+	flow().to_title()
+	return until_kind("TitleScene", 120, title_shown)
+
+
+# --- phase 09: the story flow (scripts/story-smoke.mjs's progress, menus and controls groups) -------------------------
+#
+# Played as the TS plays them, check for check, same messages: the TS's `localStorage` is the run's own storage
+# (`Runner._clear_dir(Storage.dir)` its `clear()`, CampaignSave.KEY its 'supervillained:story'), `__sv.flow.story` the
+# flow's StoryFlow (`story()`), a key pressed `key(code, 0)` (its actions through a KeyboardDevice of the smoke's own),
+# its `wait(ms)` the steps they stand for (`wait_ms`), `__sv.step(n)` one `sv_step(n)`, `input.trigger` `press`, the
+# Android Back (`svback`) Game's `back_requested`, a mouse click or a finger the pointer events SvInput.handle_event
+# takes (window px, as the page's). Only level 1 is ported: where a TS check plays a later level, a level-1 scene that
+# exercises the same rule stands for it (written beside the check, with the TS check it stands for); a check with no
+# level-1 equivalent is left out with the phase that brings it back. Each group starts from a fresh page (`_fresh_page`:
+# nothing saved, the default settings, the title) and ends on the title with nothing saved, as the next group expects.
+
+## The story pause's rows (story-smoke.mjs PAUSE_ROWS, PAUSE), a setting's row without its value.
+const STORY_PAUSE_ROWS: Array[String] = ["RESUME", "RESTART SCENE", "SKIP SCENE", "WONDERS BOOK", "SOUND:", "TEXT:",
+	"CONTROLS", "QUIT TO TITLE"]
+const PAUSE_RESTART: int = 1
+const PAUSE_SKIP: int = 2
+const PAUSE_QUIT: int = 7
+## The Green Zone's pause while the walk is the story's 1.0 (GZ_PAUSE_ROWS, GZ_PAUSE).
+const GZ_PAUSE_ROWS: Array[String] = ["RESUME", "RESTART", "SKIP SCENE", "SOUND:", "MUSIC:", "SOUNDS:", "CONTROLS",
+	"QUIT TO TITLE"]
+const GZ_PAUSE_SKIP: int = 2
+## The scene that stands for the TS's 6.1 in `progress` (a saved campaign's scene, restarted, quit and skipped): 1.2,
+## whose first seconds change nothing in the campaign (a line, then the walk behind the Professor), as 6.1's do.
+const PROGRESS_SCENE: String = "1.2"
+
+
+## A key pressed (`page.keyboard.press`), then the TS's `wait(ms)`.
+func _key_wait(code: String, ms: int) -> void:
+	key(code, 0)
+	wait_ms(ms)
+
+
+## The Android Back button (story-smoke.mjs `androidBack`: the `svback` event, then 700 ms).
+func _android_back() -> void:
+	game.back_requested.emit()
+	wait_ms(700)
+
+
+## The saved campaign (`JSON.parse(localStorage.getItem('supervillained:story') ?? 'null')`), {} when none.
+func _saved() -> Dictionary:
+	var saved: Variant = Storage.get_value(CampaignSave.KEY, null)
+	return saved if saved is Dictionary else {}
+
+
+## story-smoke.mjs's `scene()`: the top's kind, and a story scene's sub-level, meters and flags (copies; null for
+## another scene).
+func _scene_info() -> Dictionary:
+	var t: SvScene = top()
+	var sc: StoryScene = t as StoryScene if t is StoryScene else null
+	return {
+		"name": top_kind(),
+		"sub": sc.sub.id if sc != null else null,
+		"meters": (sc.state["meters"] as Dictionary).duplicate() if sc != null else null,
+		"flags": (sc.state["flags"] as Dictionary).duplicate() if sc != null else null,
+	}
+
+
+## A meter of `_scene_info` or `_saved` (NAN when absent: the TS's undefined compares false).
+static func _meter(d: Variant, key_name: String) -> float:
+	var m: Variant = (d as Dictionary).get("meters") if d is Dictionary else null
+	var v: Variant = (m as Dictionary).get(key_name) if m is Dictionary else null
+	return float(v) if v is float or v is int else NAN
+
+
+## A flag is `true` (`flags.smokeChoice === true`).
+static func _flag(d: Variant, flag: String) -> bool:
+	var f: Variant = (d as Dictionary).get("flags") if d is Dictionary else null
+	return f is Dictionary and (f as Dictionary).get(flag) is bool and (f as Dictionary)[flag] == true
+
+
+## A choice in the scene (story-smoke.mjs `choose`: the same call a story choice makes).
+func _choose() -> void:
+	(top() as StoryScene).apply({"supervillained": 8.0, "flags": {"smokeChoice": true}})
+
+
+## story-smoke.mjs `pauseAndPick`: the pause opened (Escape), down to row `index`, picked (Enter). RESTART SCENE, SKIP
+## SCENE and QUIT TO TITLE ask first: `answer` "yes" goes up to YES (NO is selected first) and picks it, "no" picks NO;
+## the kind on top once the row was picked (the question, when one is asked), "" without an answer.
+func _pause_and_pick(index: int, answer: String = "") -> String:
+	_key_wait("Escape", 300)
+	for k: int in index:
+		_key_wait("ArrowDown", 60)
+	key("Enter", 0)
+	if answer == "":
+		wait_ms(1200)
+		return ""
+	wait_ms(400)
+	var asked: String = top_kind()
+	if answer == "yes":
+		_key_wait("ArrowUp", 60)
+	key("Enter", 0)
+	wait_ms(1200 if answer == "yes" else 300)
+	return asked
+
+
+## story-smoke.mjs `pauseRows`: the labels of the menu on top, a setting's row without its value (`/:.*/` -> ':').
+func _pause_rows() -> Array[String]:
+	var out: Array[String] = []
+	for label: String in row_labels(top_menu()):
+		var at: int = label.find(":")
+		out.append(label.substr(0, at + 1) if at >= 0 else label)
+	return out
+
+
+## Whether the top scene is shown (`__sv.top().root.visible`).
+func _top_shown() -> bool:
+	var t: SvScene = top()
+	return t != null and t.root.visible
+
+
+## Godot-only, beside the TS's glitch counter (`_count_glitches`): `wait_ms(ms)` one step at a time, counting the scenes
+## of `kind` that come on the stack meanwhile and are not in `known` (instance ids, which it gets). A change of scene
+## runs inside one glitch, so a second glitch (a double press, Escape's two actions) makes a second scene.
+func _wait_counting(ms: int, kind: String, known: Dictionary) -> int:
+	_wait_units += ms * WAIT_STEPS_PER_SECOND
+	var n: int = floori(_wait_units / 1000.0)
+	_wait_units -= n * 1000
+	var fresh: int = _note_scenes(kind, known)
+	for k: int in n:
+		sv_step(1)
+		fresh += _note_scenes(kind, known)
+	return fresh
+
+
+## The scenes of `kind` on the stack not in `known` (added to it): how many.
+func _note_scenes(kind: String, known: Dictionary) -> int:
+	var fresh: int = 0
+	for sc: SvScene in game.scenes.all:
+		if sc.kind == kind and not known.has(sc.get_instance_id()):
+			known[sc.get_instance_id()] = true
+			fresh += 1
+	return fresh
+
+
+## story-smoke.mjs `countGlitches` itself: the 'glitch' sounds the game is asked to play (every glitch transition starts
+## with one: the flows' `glitch`). The TS wraps `audio.play`; a Godot method cannot be wrapped, so an engine of this
+## class (locked as the game's, AudioEngine.locked: nothing plays) stands in for the game's own from the first count to
+## the group's end (`_audio_back`, in `_leave`). A back that changes the scene with no transition counts 0 here (the
+## scenes counted by `_wait_counting` cannot tell), a second transition 2.
+class GlitchLog extends AudioEngine:
+	var glitches: int = 0
+
+	func _init(s: Settings) -> void:
+		super(s)
+
+	func play(sound_name: String, opts: Dictionary = {}) -> Voice:
+		if sound_name == "glitch":
+			glitches += 1
+		return super.play(sound_name, opts)
+
+
+## The game's own engine while another stands in for it (null when none does).
+var _engine_was: AudioEngine = null
+
+
+## `countGlitches()`: the count from 0 (a GlitchLog standing in for the game's engine from now on).
+func _count_glitches() -> void:
+	if not game.audio is GlitchLog:
+		_stand_in(GlitchLog.new(game.settings))
+	(game.audio as GlitchLog).glitches = 0
+
+
+## `window.__glitches`: the 'glitch' sounds since `_count_glitches` (-1 when nothing counts).
+func _glitches() -> int:
+	return (game.audio as GlitchLog).glitches if game.audio is GlitchLog else -1
+
+
+## `engine` in the game in place of its engine (in the tree under the Game, as group_sounds puts one; the track kept),
+## until `_audio_back`; an engine that stood in before is dropped.
+func _stand_in(engine: AudioEngine) -> void:
+	var was: AudioEngine = game.audio
+	if _engine_was == null:
+		_engine_was = was
+	engine.set_track(was.current_track())
+	game.add_child(engine)
+	game.audio = engine
+	if was != _engine_was:
+		was.stop_music()
+		was.stop_all_loops()
+		game.remove_child(was)
+		was.queue_free()
+
+
+## The game's own engine back (a group's end).
+func _audio_back() -> void:
+	if _engine_was == null:
+		return
+	var engine: AudioEngine = game.audio
+	game.audio = _engine_was
+	_engine_was = null
+	if engine != game.audio:
+		engine.stop_music()
+		engine.stop_all_loops()
+		game.remove_child(engine)
+		engine.queue_free()
+
+
+## A window position (px) of a logical one: the canvas's rectangle (the TS's `rect.left + (lx / g.width) * rect.width`).
+func _window_x(lx: float) -> float:
+	return game.view.css_left + (lx / game.width) * game.view.css_width
+
+
+func _window_y(ly: float) -> float:
+	return game.view.css_top + (ly / game.height) * game.view.css_height
+
+
+## `page.mouse.click` at a logical position: the mouse's button down and up there (SvInput.handle_event).
+func _click(lx: float, ly: float) -> void:
+	for down: bool in [true, false]:
+		var e: InputEventMouseButton = InputEventMouseButton.new()
+		e.button_index = MOUSE_BUTTON_LEFT
+		e.pressed = down
+		e.position = Vector2(_window_x(lx), _window_y(ly))
+		game.input.handle_event(e, game.time)
+
+
+## `page.touchscreen.tap` at a window position (px): a finger down and up there.
+func _touch_tap(cx: float, cy: float) -> void:
+	for down: bool in [true, false]:
+		var e: InputEventScreenTouch = InputEventScreenTouch.new()
+		e.index = 0
+		e.pressed = down
+		e.position = Vector2(cx, cy)
+		game.input.handle_event(e, game.time)
+
+
+## story-smoke.mjs's `progressChecks`: what a story scene changes is saved only when it ends: RESTART SCENE and QUIT TO
+## TITLE drop the attempt (keeping its play time), SKIP SCENE keeps it; RESTART SCENE and SKIP SCENE ask first, and NO
+## changes nothing. The Green Zone walk's SKIP SCENE completes 1.0 and goes on into 1.1. A version-2 save's CONTINUE
+## plays the rewritten Level 1 scenes and goes on. Played through the pause menus with the keyboard, checked against the
+## real save. The TS's 6.1 is 1.2 here (PROGRESS_SCENE). Left out until a later level is ported: "6.1 fades Sentiment
+## on entry" and "the feeling fades once, not once per attempt" (no level-1 scene fades it: level 1 is not the dream;
+## the fade's first scenes, level 2's, come in phase 10); the version-2 save going on to 4.2 (phase 11) is, here, the
+## end of the ported levels: the Professor's card, NOT PORTED YET (a debug build) and the story's menu.
+func group_progress() -> bool:
+	var f: Flow = flow() as Flow
+	var s: StoryFlow = story()
+	if not check(f != null and s != null, "the full game's flow and story"):
+		return false
+	_fresh_page(f)
+	_settle()
+	# A saved campaign with Sentiment to spend (the TS's 6.1 fades it on entry; 1.2 does not: see above).
+	Runner._clear_dir(Storage.dir)
+	s.debug_reset()
+	(s.state["meters"] as Dictionary)["sentiment"] = 40.0
+	(s.state["completed"] as Array).append("1.0")
+	Storage.set_value(CampaignSave.KEY, s.state)
+	s.debug_play(PROGRESS_SCENE)
+	wait_ms(600)
+	var first: Dictionary = _scene_info()
+	_choose()
+	wait_ms(700)
+	var saved: Dictionary = _saved()
+	# (TS: "6.1 fades Sentiment on entry": phase 10.) What it stands on here: the scene on top, its campaign as saved.
+	check(first["name"] == "StoryScene" and first["sub"] == PROGRESS_SCENE and _meter(first, "sentiment") == 40.0,
+		"%s starts on the saved campaign (Sentiment %s; the TS's 6.1 fades it on entry: phase 10)" % [PROGRESS_SCENE,
+		JsNumber.to_str(_meter(first, "sentiment"))])
+	check(_meter(saved, "supervillained") == 10.0 and not _flag(saved, "smokeChoice"), "nothing the scene changes is saved half way through")
+	_key_wait("Escape", 300)
+	var rows: Array[String] = _pause_rows()
+	_key_wait("Escape", 300)
+	check(rows == STORY_PAUSE_ROWS, "the story pause's rows (%s)" % ", ".join(rows))
+
+	# RESTART SCENE asks first: NO (selected first) goes back to the pause, the attempt untouched.
+	var asked_no: String = _pause_and_pick(PAUSE_RESTART, "no")
+	var bottom: SvScene = game.scenes.all[0] if not game.scenes.all.is_empty() else null
+	var kept_choice: bool = bottom is StoryScene and _flag((bottom as StoryScene).state, "smokeChoice")
+	var kept_name: String = top_kind()
+	var kept_shown: bool = _top_shown()
+	_key_wait("Escape", 300)
+	check(asked_no == "ConfirmScene" and kept_name == "StoryPauseScene" and kept_shown and kept_choice,
+		"RESTART SCENE asks first; NO goes back to the pause with the attempt untouched (%s -> %s, choice kept: %s)" % [
+		asked_no, kept_name, kept_choice])
+
+	var asked_restart: String = _pause_and_pick(PAUSE_RESTART, "yes")
+	var again: Dictionary = _scene_info()
+	check(asked_restart == "ConfirmScene" and again["name"] == "StoryScene" and again["sub"] == PROGRESS_SCENE,
+		"RESTART SCENE, YES: starts %s again (%s -> %s)" % [PROGRESS_SCENE, asked_restart, again["name"]])
+	check(_meter(again, "supervillained") == 10.0 and not _flag(again, "smokeChoice"),
+		"RESTART SCENE drops the attempt's choices (supervillained %s)" % JsNumber.to_str(_meter(again, "supervillained")))
+	# (TS: "the feeling fades once, not once per attempt": phase 10; level 1 fades nothing, see above.)
+
+	_choose()
+	var asked_quit_no: String = _pause_and_pick(PAUSE_QUIT, "no")
+	var still_here: String = top_kind()
+	check(asked_quit_no == "ConfirmScene" and still_here == "StoryPauseScene",
+		"QUIT TO TITLE asks first; NO shows the pause again (%s -> %s)" % [asked_quit_no, still_here])
+	_key_wait("Escape", 300)  # resume
+	var asked_quit: String = _pause_and_pick(PAUSE_QUIT, "yes")
+	saved = _saved()
+	check(asked_quit == "ConfirmScene" and top_kind() == "TitleScene", "QUIT TO TITLE, YES: goes to the title (%s)" % asked_quit)
+	check(_meter(saved, "supervillained") == 10.0 and _meter(saved, "sentiment") == 40.0 and not _flag(saved, "smokeChoice")
+		and not (saved.get("completed", []) as Array).has(PROGRESS_SCENE), "QUIT TO TITLE saves none of the abandoned scene")
+	var play_time: float = float(saved.get("playTime", 0.0))
+	check(play_time > 1, "the time played in abandoned attempts is kept (%s s)" % JsMath.to_fixed(play_time, 1))
+
+	s.debug_play(PROGRESS_SCENE)
+	wait_ms(600)
+	_choose()
+	var asked_skip: String = _pause_and_pick(PAUSE_SKIP, "yes")
+	saved = _saved()
+	check(asked_skip == "ConfirmScene" and (saved.get("completed", []) as Array).has(PROGRESS_SCENE),
+		"SKIP SCENE asks first; YES marks %s complete (%s)" % [PROGRESS_SCENE, asked_skip])
+	check(_meter(saved, "supervillained") == 18.0 and _flag(saved, "smokeChoice") and _meter(saved, "sentiment") == _meter(first, "sentiment"),
+		"SKIP SCENE keeps what was done, once (supervillained %s, sentiment %s)" % [JsNumber.to_str(_meter(saved, "supervillained")),
+		JsNumber.to_str(_meter(saved, "sentiment"))])
+
+	# The Green Zone walk as the story's 1.0 (NEW GAME): its pause has SKIP SCENE too (a development aid, DEV.SKIP_SCENE),
+	# which ends 1.0 the way reaching the exit does (the walk's coins and time go to the story) without the level end's
+	# score or a record, on into 1.1.
+	Runner._clear_dir(Storage.dir)
+	s.new_game()
+	wait_ms(900)
+	_key_wait("Enter", 1400)  # the Level 1 card
+	var briefing: String = top_kind()
+	_key_wait("Enter", 700)  # the briefing
+	var walking: String = top_kind()
+	if walk_scene() != null:
+		walk_scene().rules.stats.coins = 7
+	_key_wait("Escape", 300)
+	var gz_rows: Array[String] = _pause_rows()
+	_key_wait("Escape", 300)
+	check(briefing == "BriefingScene" and walking == "GameScene" and gz_rows == GZ_PAUSE_ROWS,
+		"the Green Zone's pause as the story's 1.0 offers SKIP SCENE (%s)" % ", ".join(gz_rows))
+	var asked_gz: String = _pause_and_pick(GZ_PAUSE_SKIP, "yes")
+	var card: String = top_kind()
+	saved = _saved()
+	check(asked_gz == "ConfirmScene" and card == "StoryCardScene",
+		"SKIP SCENE in the walk asks first; YES goes to 1.1's card, with no score in between (%s -> %s)" % [asked_gz, card])
+	var completed: Array = saved.get("completed", [])
+	var coins: float = float(saved.get("coins", NAN))
+	play_time = float(saved.get("playTime", 0.0))
+	check(completed.has("1.0") and not completed.has("1.1") and coins == 7.0 and play_time > 0.5,
+		"SKIP SCENE in the walk completes 1.0 with the walk's coins and time (completed %s, coins %s, time %s s)" % [
+		" ".join(PackedStringArray(completed)), JsNumber.to_str(coins), JsMath.to_fixed(play_time, 1)])
+	check(Storage.get_value("records", null) == null, "SKIP SCENE in the walk saves no Green Zone record")
+	_key_wait("Enter", 1400)
+	var next: Dictionary = _scene_info()
+	check(next["name"] == "StoryScene" and next["sub"] == "1.1",
+		"the story goes on into 1.1 (%s %s)" % [next["name"], next["sub"] if next["sub"] != null else ""])
+
+	# A save from before Level 1 was rewritten (version 2, in level 4): CONTINUE shows the notice, plays the three
+	# rewritten scenes, never playing a finished scene as new (it would count its effects twice), and goes on: to 4.2 in
+	# the TS; here, past the last ported level: the end of level 1 (the snap, the Professor's card), the card NOT PORTED
+	# YET (a debug build) and the story's menu.
+	Runner._clear_dir(Storage.dir)
+	Storage.set_value(CampaignSave.KEY, {
+		"version": 2.0,
+		"completed": ["1.0", "1.1", "1.2", "1.3", "1.4", "1.5", "2.1", "2.2", "2.3", "2.4", "3.1", "3.2", "3.3", "3.4", "4.1"],
+		"meters": {"commozione": 33.0, "supervillain": 41.0, "grace": 64.0, "standing": 47.0},
+		"flags": {"pawOffered": true, "longWay": true, "santinaBall": "performed"},
+		"book": {"marvels": ["THE GALLEYS"], "items": ["MERAVIGLIA, THE BOOK OF MARVELS"], "values": [], "remembered": [],
+			"shards": ["A FLEET BOUGHT ON CREDIT"]},
+		"abilities": ["cross", "knight"],
+		"coins": 21.0,
+		"playTime": 5400.0,
+		"savedAt": 1750000000000.0,
+		"notice": null,
+	})
+	s.continue_game()
+	wait_ms(600)
+	var notice: String = top_kind()
+	var notice_line: String = _first_line(top())
+	var played: Array[String] = []
+	var cards: Array[String] = []
+	var seen_cards: Dictionary = {}
+	var k2: int = 0
+	while k2 < 400 and top_kind() != "StoryMenuScene":
+		var t: SvScene = top()
+		if t is StoryScene:
+			var id: String = (t as StoryScene).sub.id
+			if played.is_empty() or played[played.size() - 1] != id:
+				played.append(id)
+			(t as StoryScene).debug_skip()
+			wait_ms(60)
+		else:
+			if t is StoryCardScene and not seen_cards.has(t.get_instance_id()):
+				seen_cards[t.get_instance_id()] = true
+				cards.append(_card_name(t))
+			_key_wait("Enter", 450)
+		k2 += 1
+	saved = _saved()
+	check(notice == "StoryCardScene" and notice_line == "LEVEL 1 HAS BEEN REWRITTEN",
+		"a version-2 save: CONTINUE shows LEVEL 1 HAS BEEN REWRITTEN first (%s: %s)" % [notice, notice_line])
+	check(" ".join(played) == "1.2 1.4 1.5", "a version-2 save plays 1.2, 1.4, 1.5, skipping what was done (%s)" % " ".join(played))
+	var tail: String = " / ".join(cards.slice(cards.size() - 2)) if cards.size() >= 2 else " / ".join(cards)
+	var shown_cards: String = " / ".join(cards.slice(0, SHOWN))
+	if cards.size() > SHOWN:
+		shown_cards += " ... and %d more" % (cards.size() - SHOWN)
+	check(top_kind() == "StoryMenuScene" and tail == "PROFESSOR / NOT PORTED YET",
+		"then (no level 2 yet; the TS goes on to 4.2) the Professor's card, NOT PORTED YET and the story's menu (%s; %s)" % [
+		shown_cards, top_kind()])
+	completed = saved.get("completed", [])
+	var book: Dictionary = saved.get("book", {})
+	check(float(saved.get("version", 0.0)) == 3.0 and completed.has("1.2") and completed.has("1.4") and completed.has("1.5")
+		and not (saved.get("abilities", []) as Array).has("cross") and (book.get("items", []) as Array).has("THE WONDERS BOOK"),
+		"and saves version 3 with the three scenes done (completed %s)" % " ".join(PackedStringArray(completed)))
+	# Godot-only: a fresh page again (nothing saved, the default settings, the title), the next group's start.
+	_leave(f, s)
+	return true
+
+
+## A story card's name for `progress`'s list: "PROFESSOR" (the Professor's aside: a portrait first), a sub-level's id
+## and title (its card's second line, under "LEVEL N"), else its first line (LEVEL 1 HAS BEEN REWRITTEN, NOT PORTED YET).
+func _card_name(t: SvScene) -> String:
+	var lines: Variant = t.get("lines")
+	if not lines is Array or (lines as Array).is_empty():
+		return ""
+	var all: Array = lines
+	if bool((all[0] as Dictionary).get("portrait", false)):
+		return "PROFESSOR"
+	var first: String = _first_line(t)
+	if RegEx.create_from_string("^LEVEL [0-9]+\\z").search(first) != null and all.size() > 1 \
+			and (all[1] as Dictionary).get("text") is String:
+		return (all[1] as Dictionary)["text"]
+	return first
+
+
+## story-smoke.mjs's `menuChecks`, its story part (the walk's part, from the walk's Back to OPTIONS' WORLD, is phase
+## 06's `menus-walk`, which plays scripts/greenzone-smoke.mjs's walk through the same screens): the story menu's level
+## list (Escape and Back return to the story menu, once; Back and Escape on the story menu go to the title); a story
+## scene: Back opens and closes the pause, a resize under the pause leaves the hidden MENU corner off; the story pause
+## asks too (SKIP SCENE, and Back says no; RESTART SCENE, and YES pressed twice restarts the scene once); J continues,
+## confirms and picks wherever Space and Enter do (a card, the Briefing, the pause's RESUME, the GLOSSARY closed); the
+## Briefing's hint follows the input in use; the GLOSSARY's pages turned by the arrows; Escape closes OPTIONS (the title
+## not built again without an ART change) and the NEW GAME? question, and does nothing on the title; J mashed through a
+## question's prompt picks nothing, a J once the answers are shown picks one; a tap on the card: the Briefing says TAP
+## TO START; no error logged. The TS's glitch counter is `_count_glitches` (and, Godot-only, `_wait_counting`: the
+## scenes the glitches bring). Godot-only:
+## COUCH and the GLOSSARY closed by Back, COUCH by J. The GLOSSARY's and COUCH's checks run when their screens are
+## among the project's classes (GlossaryScene and GlossaryEntries, CouchScene, ported in this phase alongside:
+## `_has_classes`).
+func group_menus() -> bool:
+	var errors_before: int = _counter.errors.size()
+	var f: Flow = flow() as Flow
+	var s: StoryFlow = story()
+	if not check(f != null and s != null, "the full game's flow and story"):
+		return false
+	_fresh_page(f)
+	_settle()
+	# The walk's part (story-smoke.mjs's first checks of menuChecks).
+	_menus_walk_part(f)
+
+	# The story menu's level list: Escape and Back return to the story menu, once.
+	s.open_menu()
+	wait_ms(600)
+	# A new story: the list starts at LEVEL 1 (no BEGIN row).
+	_key_wait("Enter", 1200)
+	check(top_kind() == "StoryChapterScene", "the story menu opens a level")
+	var menus: Dictionary = {}
+	_note_scenes("StoryMenuScene", menus)
+	_count_glitches()
+	key("Escape", 0)
+	var menus_made: int = _wait_counting(1200, "StoryMenuScene", menus)
+	var glitches: int = _glitches()
+	check(top_kind() == "StoryMenuScene" and glitches == 1 and menus_made == 1,
+		"Escape on the level list goes back once (%d transition(s), %d menu(s) made)" % [glitches, menus_made])
+	wait_ms(400)
+	# A new story menu: LEVEL 1 again.
+	_key_wait("Enter", 1200)
+	var reopened: String = top_kind()
+	_android_back()
+	wait_ms(500)
+	var after: String = top_kind()
+	check(reopened == "StoryChapterScene" and after == "StoryMenuScene",
+		"Back on the level list goes back to the story menu (%s -> %s)" % [reopened, after])
+	wait_ms(400)
+	_android_back()
+	wait_ms(1000)
+	check(top_kind() == "TitleScene", "Back on the story menu goes to the title (%s)" % top_kind())
+	s.open_menu()
+	wait_ms(800)
+	_key_wait("Escape", 90)
+	wait_ms(1200)
+	check(top_kind() == "TitleScene", "Escape on the story menu goes to the title (%s)" % top_kind())
+
+	# A story scene: Back opens and closes the pause menu; a resize under it keeps MENU off.
+	s.debug_play("1.1")
+	wait_ms(900)
+	_android_back()
+	check(top_kind() == "StoryPauseScene", "Back pauses a story scene")
+	var was_window: Vector2i = Game.window_override
+	var size: Vector2i = Game.window_size()
+	Game.window_override = Vector2i(size.x - 20, size.y)
+	game.resize()
+	wait_ms(300)
+	Game.window_override = was_window
+	game.resize()
+	wait_ms(300)
+	_click(game.width - 14, 12)
+	wait_ms(400)
+	check(top_kind() == "StoryPauseScene", "after a resize, a tap on the hidden MENU corner leaves the pause menu open")
+	_android_back()
+	check(top_kind() == "StoryScene", "Back resumes the story scene")
+	# The story pause asks too: SKIP SCENE, and Back says no; RESTART SCENE, and YES pressed twice restarts the scene once.
+	_android_back()
+	for k: int in 2:
+		_key_wait("ArrowDown", 90)  # SKIP SCENE
+	_key_wait("Enter", 400)
+	var asked_skip: String = top_kind()
+	_android_back()
+	var skip_no: String = top_kind()
+	check(asked_skip == "ConfirmScene" and skip_no == "StoryPauseScene" and _top_shown(),
+		"SKIP SCENE asks first; Back says no and shows the pause again (%s -> %s)" % [asked_skip, skip_no])
+	_key_wait("ArrowUp", 90)  # RESTART SCENE
+	var story_scene: SvScene = game.scenes.all[0]
+	_key_wait("Enter", 400)
+	var asked_restart: String = top_kind()
+	var scenes: Dictionary = {}
+	_note_scenes("StoryScene", scenes)
+	_count_glitches()
+	key("ArrowUp", 0)  # YES
+	key("Enter", 0)
+	var made: int = _wait_counting(30, "StoryScene", scenes)
+	key("Enter", 0)
+	made += _wait_counting(1400, "StoryScene", scenes)
+	var fresh: bool = top() != story_scene
+	var restart_glitches: int = _glitches()
+	check(asked_restart == "ConfirmScene" and top_kind() == "StoryScene" and fresh and restart_glitches == 1 and made == 1,
+		"RESTART SCENE asks first; YES pressed twice restarts the scene once (%s; %s, fresh %s, %d transition(s), %d scene(s) made)" % [
+		asked_restart, top_kind(), fresh, restart_glitches, made])
+
+	# J (and X) continue, confirm and pick wherever Space / Enter do (Input.consumeContinue).
+	s.new_game()
+	wait_ms(900)
+	var card: String = top_kind()
+	_key_wait("KeyJ", 90)
+	wait_ms(1400)
+	var after_card: String = top_kind()
+	check(card == "StoryCardScene" and after_card == "BriefingScene", "J advances a story card (%s -> %s)" % [card, after_card])
+	var touch: bool = game.input.using_touch
+	var prompt: String = text_of(top().get("prompt")) if top_kind() == "BriefingScene" else ""
+	check(prompt == ("TAP TO START" if touch else "PRESS SPACE"),
+		"the Briefing's hint follows the input in use, like every other hint (%s, touch seen: %s)" % [prompt, touch])
+	_key_wait("KeyJ", 90)
+	wait_ms(500)
+	check(top_kind() == "GameScene", "J starts the walk from the Briefing")
+	s.debug_play("1.1")
+	wait_ms(900)
+	_key_wait("Escape", 90)
+	wait_ms(300)
+	var paused: String = top_kind()
+	_key_wait("KeyJ", 90)
+	wait_ms(400)
+	var resumed: String = top_kind()
+	check(paused == "StoryPauseScene" and resumed == "StoryScene", "J picks the selected menu item (RESUME: %s -> %s)" % [paused, resumed])
+	# Each of the next checks starts from a fresh title, so one failure does not hide the others.
+	if _has_classes(["GlossaryScene", "GlossaryEntries"]):
+		_fresh_title()
+		top_action("glossary").call()
+		wait_ms(500)
+		var glossary: String = top_kind()
+		# The arrows turn the GLOSSARY's pages (right, right, left: page 2 of 41), down jumps a section.
+		_key_wait("ArrowRight", 90)
+		wait_ms(150)
+		_key_wait("ArrowRight", 90)
+		wait_ms(150)
+		_key_wait("ArrowLeft", 90)
+		wait_ms(150)
+		var turned: Variant = top().get("page_index")
+		_key_wait("ArrowDown", 90)
+		wait_ms(150)
+		var jumped: Variant = top().get("page_index")
+		check(turned is float and turned == 1.0 and jumped is float and jumped == 4.0 \
+				or turned is int and turned == 1 and jumped is int and jumped == 4,
+			"the arrows turn the GLOSSARY's pages (right, right, left -> %s; down -> %s)" % [turned, jumped])
+		_key_wait("KeyJ", 90)
+		wait_ms(300)
+		var after_glossary: String = top_kind()
+		check(glossary == "GlossaryScene" and after_glossary == "TitleScene", "J closes the GLOSSARY card (%s -> %s)" % [glossary,
+			after_glossary])
+	else:
+		print("  skip the GLOSSARY's checks: GlossaryScene (ui/screens/glossary_scene.gd) is not in the project's classes yet")
+	# Godot-only (the TS smoke opens neither from the title's Back): COUCH and the GLOSSARY open from the title, and the
+	# Android Back closes each and shows the title again; J closes COUCH too (Input.consumeContinue, as on the GLOSSARY).
+	for screen: Array in [["couch", "CouchScene"], ["glossary", "GlossaryScene"]]:
+		if not _has_classes([screen[1]] as Array[String]):
+			print("  skip %s's Back: %s is not in the project's classes yet" % [screen[1], screen[1]])
+			continue
+		_fresh_title()
+		top_action(screen[0]).call()
+		wait_ms(500)
+		var opened: String = top_kind()
+		_android_back()
+		check(opened == screen[1] and title_shown(), "Back closes %s and shows the title again (%s -> %s)" % [
+			str(screen[0]).to_upper(), opened, top_kind()])
+	if _has_classes(["CouchScene"]):
+		_fresh_title()
+		top_action("couch").call()
+		wait_ms(500)
+		var couch: String = top_kind()
+		_key_wait("KeyJ", 90)
+		wait_ms(300)
+		check(couch == "CouchScene" and title_shown(), "J closes the COUCH card (%s -> %s)" % [couch, top_kind()])
+
+	# Escape does what Back does on OPTIONS and on the NEW GAME? question; on the title, nothing.
+	_fresh_title()
+	top_action("options").call()
+	wait_ms(500)
+	var options: String = top_kind()
+	var backdrop: GameScene = f.current
+	_key_wait("Escape", 90)
+	wait_ms(300)
+	var same_backdrop: bool = f.current == backdrop
+	check(options == "OptionsScene" and title_shown(), "Escape closes OPTIONS and shows the title again (%s -> %s)" % [options, top_kind()])
+	check(same_backdrop, "without an ART change, the title is not built again on the way out")
+	# A saved story, so NEW GAME asks first.
+	s.debug_reset()
+	(s.state["completed"] as Array).append("1.0")
+	Storage.set_value(CampaignSave.KEY, s.state)
+	_fresh_title()
+	top_action("new_game").call()
+	wait_ms(500)
+	var confirm: String = top_kind()
+	_key_wait("Escape", 90)
+	wait_ms(300)
+	check(confirm == "ConfirmScene" and title_shown(), "Escape closes the NEW GAME? question and shows the title again (%s -> %s)" % [
+		confirm, top_kind()])
+	_fresh_title()
+	_key_wait("Escape", 90)
+	wait_ms(400)
+	check(title_shown(), "Escape on the title does nothing (Back quits there; %s)" % top_kind())
+	# Fast text and J held down to skip dialogue: the presses never pick an answer not yet shown.
+	game.update_settings(func(st: Settings) -> void: st.text_speed = "instant")
+	# The presses are timed by the question's own clock (game time), not the wall clock, so a busy machine cannot push
+	# them past the prompt and the guard (0.3 s + STORY.CHOICE_GUARD).
+	var mashed: int = 0
+	var attempt: int = 0
+	while attempt < 3 and mashed < 3:
+		mashed = 0
+		s.debug_play("1.3")
+		wait_ms(600)
+		for k: int in 30:
+			if _story_step() == "AskStep":
+				break
+			if top() is StoryScene:
+				(top() as StoryScene).debug_skip()
+			wait_ms(100)
+		for k: int in 12:
+			var t: float = _ask_time()
+			if t < 0 or t > 0.48:
+				break
+			key("KeyJ", 0)
+			mashed += 1
+			wait_ms(40)
+		attempt += 1
+	wait_ms(600)
+	# (A copy, as the page's evaluate returns one: debug_state's `metrics` is the scene's own.)
+	var asked: Dictionary = (top() as StoryScene).debug_state().duplicate(true) if top() is StoryScene else {}
+	_key_wait("KeyJ", 90)
+	wait_ms(300)
+	var answered: Dictionary = (top() as StoryScene).debug_state().duplicate(true) if top() is StoryScene else {}
+	var asked_choices: Array = (asked.get("metrics", {}) as Dictionary).get("choices", [])
+	var answered_choices: Array = (answered.get("metrics", {}) as Dictionary).get("choices", [])
+	check(mashed >= 3 and asked.get("step") == "AskStep" and asked_choices.is_empty(),
+		"J mashed through a question's prompt picks nothing (%d presses; %s, picked: %s)" % [mashed, asked.get("step"),
+		", ".join(PackedStringArray(asked_choices)) if not asked_choices.is_empty() else "none"])
+	check(answered_choices.size() == 1, "a J once the answers are shown picks one (%s)" % [", ".join(PackedStringArray(answered_choices))
+		if not answered_choices.is_empty() else "none"])
+	game.update_settings(func(st: Settings) -> void: st.text_speed = "normal")
+
+	# The same Briefing reached with a finger on a phone: the touch wording (the runner counts as a touch screen).
+	s.new_game()
+	wait_ms(900)
+	_touch_tap(200, 500)
+	wait_ms(1400)
+	var touched_top: String = top_kind()
+	var touched: bool = game.input.using_touch
+	var touch_prompt: String = text_of(top().get("prompt")) if touched_top == "BriefingScene" else ""
+	check(touched_top == "BriefingScene" and touched and touch_prompt == "TAP TO START",
+		"a tap on the card: the Briefing says TAP TO START (%s, touch seen: %s)" % [touch_prompt, touched])
+	var logged: PackedStringArray = PackedStringArray(_counter.errors.slice(errors_before))
+	check(logged.is_empty(), "no page errors (%s)" % (" | ".join(logged) if not logged.is_empty() else "none"))
+	# Godot-only: a fresh page again (nothing saved, the default settings, the title), the next group's start.
+	game.input.using_touch = false
+	_leave(f, s)
+	return true
+
+
+## A group's end (Godot-only): the game's own audio engine back (`_audio_back`), the story's campaign fresh, then a
+## fresh page (`_fresh_page`: nothing saved, the default settings and art, the title built again when they changed), the
+## title shown, no transition running.
+func _leave(f: Flow, s: StoryFlow) -> void:
+	_audio_back()
+	s.debug_reset()
+	if top_kind() != "TitleScene":
+		_to_title()
+	_fresh_page(f)
+	_settle()
+	check(title_shown() and _saved().is_empty(), "back to the title, nothing saved (%s)" % top_kind())
+
+
+## A group's start (Godot-only): the title on top, shown, no transition running (a group run after another may find
+## the title still under the glitch that brought it).
+func _settle() -> void:
+	until_kind("TitleScene", 120, title_shown)
+	var k: int = 0
+	while k < 120 and game.transition.busy:
+		step(1)
+		k += 1
+
+
+## Whether every class of `names` is a global class of the project (its script in the tree and known to the class
+## cache: npm run godot:prepare), as a screen ported alongside this group must be before its checks run.
+static func _has_classes(names: Array[String]) -> bool:
+	var known: Dictionary = {}
+	for c: Dictionary in ProjectSettings.get_global_class_list():
+		known[str(c["class"])] = ResourceLoader.exists(str(c["path"]))
+	for n: String in names:
+		if not known.get(n, false):
+			return false
+	return true
+
+
+## story-smoke.mjs's `freshTitle`: `__sv.flow.toTitle()`, then 1500 ms.
+func _fresh_title() -> void:
+	flow().to_title()
+	wait_ms(1500)
+
+
+## The kind of the story scene's current step (`__sv.top().debugState?.().step`), "" when the top is no story scene or
+## no step runs.
+func _story_step() -> String:
+	var t: SvScene = top()
+	if not t is StoryScene:
+		return ""
+	var st: Variant = (t as StoryScene).debug_state()["step"]
+	return st if st is String else ""
+
+
+## The question's own clock (`__sv.top().current?.t`: AskStep's `_t`), -1 when no question runs.
+func _ask_time() -> float:
+	var t: SvScene = top()
+	var cur: Step = (t as StoryScene).current if t is StoryScene else null
+	var at: Variant = cur.get("_t") if cur != null and cur.kind == "AskStep" else null
+	return float(at) if at is float else -1.0
+
+
+## story-smoke.mjs's `controlsChecks`, by steps with the loop stopped (no wall-clock waits): the joystick and the
+## buttons come back after the pause menu (closed with Back and with RESUME); two cut-ins in one walk; a thumb held on
+## the joystick through a cut-in drives him again once the walk is back; CONTROLS > RUN: PUSH STICK (no RUN button, a
+## light push walks, a full push runs), HOLD mid-walk (the button back, a full push walks) and back; a walking-pace walk
+## never runs; the Green Zone as the story's 1.0: the briefing (its touch hint as RUN works), the controls and HUD after
+## it and after the pause, CONTROLS from its pause (BUTTONS: LEFT HAND mirrors the buttons, the radar moves off them),
+## and PUSH STICK there (a full push runs and spends energy; out of energy he walks). The TS's 2.3 (two pickups, each
+## with its card: the sword's and the belt's) is, here, 1.2's dark-corner walk, the one walk of level 1 with cut-ins:
+## its nerve (`pace`) broken twice, each time a card (HE RAN BACK) cuts in and the walk resumes; the thumb held through
+## the sword's card is a thumb pushing him back from the corner (turning back breaks his nerve: the card cuts in) and
+## still held after it. (2.3 itself comes back with level 2, phase 10.) The pointer events go to the game's own
+## PointerDevice (`SvInput._pointer`, the handlers the canvas calls), at window px of logical positions.
+func group_controls() -> bool:
+	var f: Flow = flow() as Flow
+	var s: StoryFlow = story()
+	if not check(f != null and s != null, "the full game's flow and story"):
+		return false
+	_fresh_page(f)
+	_settle()
+	Runner._clear_dir(Storage.dir)
+	s.debug_reset()
+	s.debug_play("1.2")
+	sv_step(30)
+	check(_to_walk(), "a walk starts in 1.2")
+	sv_step(30)
+	var c: Dictionary = _live()
+	check(_is_live(c), "the walk has its controls (%s)" % _show(c))
+	for pair: Array in [["Back", "back"], ["RESUME", "confirm"]]:
+		press("menu", 24)
+		var paused: String = top_kind()
+		press(pair[1], 40)
+		c = _live()
+		check(paused != "StoryScene" and top_kind() == "StoryScene" and _walk_step() == "WalkStep" and _is_live(c),
+			"the pause menu (%s) closed with %s: the walk has its controls again (%s)" % [paused, pair[0], _show(c)])
+	# Two cut-ins in one walk (the TS's sword and belt in 2.3): 1.2's dark corner, his nerve broken twice (he stands
+	# still: STORY.PACE.STILL), each time the card HE RAN BACK.
+	s.debug_play("1.2")
+	sv_step(30)
+	check(_to_walk(2) and _walk_objective().begins_with(DARK_CORNER),
+		"the walk with cut-ins starts in 1.2 (%s)" % _walk_objective())
+	var cuts: Array[String] = []
+	for m: int in 2:
+		var cut: String = ""
+		for k: int in 80:
+			sv_step(10)
+			var st: String = _story_step()
+			if st != "WalkStep" and st != "ResumeStep":
+				cut = st
+				break
+		cuts.append(cut)
+		sv_step(30)
+		var k2: int = 0
+		while k2 < 30 and _walk_step() != "WalkStep":
+			press("confirm", 20)
+			k2 += 1
+	sv_step(30)
+	c = _live()
+	var broken: float = _nerve_broken()
+	check(cuts == ["CardStep", "CardStep"] and broken == 2.0 and _walk_step() == "WalkStep" and _is_live(c),
+		"after the second cut-in's card (%s; his nerve broken %s times) the walk has its controls (%s)" % [", ".join(cuts),
+		JsNumber.to_str(broken), _show(c)])
+
+	# A thumb held on the joystick through a cut-in drives him again once the walk is back, without lifting it (the TS:
+	# the sword's card in 2.3; here 1.2's dark corner: pushing him back from the corner, which breaks his nerve).
+	s.debug_play("1.2")
+	sv_step(30)
+	check(_to_walk(2) and _walk_objective().begins_with(DARK_CORNER), "the walk with cut-ins starts in 1.2 again")
+	sv_step(2)
+	var zone: InputTypes.Zone = game.input.joystick_zone
+	var tx: float = JsMath.round(zone.x + zone.w / 3)
+	var ty: float = JsMath.round(zone.y + zone.h * 0.7)
+	# 17 px (the TS's 12, 12) on screen, away from the corner.
+	var away: SvProjection.Vec2 = _screen_away(_story_goal())
+	check(not is_nan(away.x) and not is_nan(away.y), "the walk's goal is known (%s, %s)" % [JsNumber.to_str(away.x),
+		JsNumber.to_str(away.y)])
+	var ax: float = JsMath.round(away.x * 17)
+	var ay: float = JsMath.round(away.y * 17)
+	_thumb_t = 1000.0
+	_thumb("down", 7, tx, ty)
+	_thumb("move", 7, tx + ax, ty + ay)
+	var cut_in: String = ""
+	for k: int in 40:
+		if cut_in != "":
+			break
+		sv_step(3)
+		var st: String = _story_step()
+		if st != "WalkStep" and st != "ResumeStep":
+			cut_in = st
+	sv_step(30)
+	press("confirm", 10)
+	var k3: int = 0
+	while k3 < 20 and _walk_step() != "WalkStep":
+		press("confirm", 10)
+		k3 += 1
+	var q0: SvProjection.Vec2 = _player_at()
+	for k: int in 6:
+		_thumb("move", 7, tx + ax + (k % 2), ty + ay - (k % 2))
+		sv_step(10)
+	var q1: SvProjection.Vec2 = _player_at()
+	var moved: float = JsMath.hypot(q1.x - q0.x, q1.y - q0.y)
+	_thumb("up", 7, tx + ax, ty + ay)
+	# The other checks play with the keyboard's hints.
+	game.input.using_touch = false
+	check(cut_in == "CardStep" and _nerve_broken() == 1.0 and moved > 2,
+		"a thumb held through the card (%s; his nerve broken %s time) drives him again: %s tiles in 60 steps" % [cut_in,
+		JsNumber.to_str(_nerve_broken()), JsMath.to_fixed(moved, 2)])
+
+	# CONTROLS > RUN: PUSH STICK (the default): no RUN button; a light push of the joystick walks, a full push runs.
+	# HOLD (CONTROLS, also from the pause menu) brings the button back at once, and then a full push walks. A
+	# walking-pace walk (1.1) never runs. A thumb at a logical distance from where it went down, up-right on screen
+	# (pointer id 8).
+	var run_before: String = game.settings.controls.run
+	var R: float = Config.INPUT.JOYSTICK_RADIUS
+	_thumb_t = 5000.0
+	_set_run("stick")
+	s.debug_play("1.2")
+	sv_step(30)
+	check(_to_walk(), "a walk where he may run starts (1.2), RUN: PUSH STICK")
+	sv_step(10)
+	var rb: Dictionary = _run_button()
+	check(not rb["shown"] and not rb["live"], "PUSH STICK: no RUN button (%s)" % _show_run(rb))
+	var light: Dictionary = _thumb_push(R * 0.45, 20)
+	var full: Dictionary = _thumb_push(R * 1.5, 20)
+	check(light["moving"] and not light["running"] and full["moving"] and full["running"],
+		"PUSH STICK: a light push walks (running %s), a full push runs (running %s); threshold %s of %s px" % [light["running"],
+		full["running"], JsNumber.to_str(Config.INPUT.STICK_RUN_AT), JsNumber.to_str(R)])
+	_set_run("hold")
+	sv_step(2)
+	rb = _run_button()
+	var hold_full: Dictionary = _thumb_push(R * 1.5, 20)
+	check(rb["shown"] and rb["live"] and hold_full["moving"] and not hold_full["running"],
+		"RUN: HOLD mid-walk: the RUN button is back (%s) and a full push walks (running %s)" % [_show_run(rb), hold_full["running"]])
+	_set_run("stick")
+	sv_step(2)
+	rb = _run_button()
+	check(not rb["shown"] and not rb["live"], "back to PUSH STICK mid-walk: the RUN button goes (%s)" % _show_run(rb))
+	s.debug_play("1.1")
+	sv_step(30)
+	check(_to_walk(), "the walking-pace walk starts (1.1)")
+	sv_step(10)
+	rb = _run_button()
+	var paced: Dictionary = _thumb_push(R * 1.5, 20)
+	check(not rb["shown"] and not rb["live"] and paced["moving"] and paced["held"] and not paced["running"],
+		"1.1 (no running): a full push walks (asked %s, running %s; %s)" % [paced["held"], paced["running"], _show_run(rb)])
+	game.input.using_touch = false
+
+	# The Green Zone (the story's 1.0): the briefing (its touch hint as RUN works now), then the pause.
+	game.input.using_touch = true
+	f.play_green_zone(1.0, func() -> void: pass)
+	sv_step(30)
+	var briefing: String = top_kind()
+	var touch_hint: String = text_of(top().get("hint")) if briefing == "BriefingScene" else ""
+	game.input.using_touch = false
+	check(briefing == "BriefingScene", "the briefing comes first (%s)" % briefing)
+	check(touch_hint.contains("DRAG FAR TO RUN") and not touch_hint.contains("RUN TO RUN") and not touch_hint.contains("BARK, RUN"),
+		"PUSH STICK: the briefing's touch hint has no RUN button (%s)" % touch_hint.replace("\n", " / "))
+	press("confirm", 40)
+	c = _gz_live()
+	check(top_kind() == "GameScene" and _is_live(c), "after the briefing the walk has its controls and HUD (%s)" % _show(c))
+	for pair: Array in [["Back", "back"], ["RESUME", "confirm"]]:
+		press("menu", 24)
+		var paused: String = top_kind()
+		press(pair[1], 40)
+		c = _gz_live()
+		check(paused == "PauseScene" and top_kind() == "GameScene" and _is_live(c),
+			"the pause (%s) closed with %s: the controls and HUD are back (%s)" % [paused, pair[0], _show(c)])
+	# CONTROLS from the Green Zone's pause: the CONTROLS screen of OPTIONS. BUTTONS: LEFT HAND there mirrors the walk's
+	# buttons; Back comes back to the pause, Back again resumes the walk. The radar moves off the mirrored buttons with
+	# no resize (the HUD lays out again on the hand).
+	var radar_before: Dictionary = _radar()
+	press("menu", 24)
+	var gz_rows: Array[String] = []
+	var menu: Menu = top_menu() as Menu
+	if menu != null:
+		for r: SvMenuButton in menu.rows:
+			var label: Variant = r.item.label
+			gz_rows.append(str((label as Callable).call()) if label is Callable else str(label))
+	for k: int in gz_rows.find("CONTROLS"):
+		press("down", 2)
+	press("confirm", 24)
+	var controls_top: String = top_kind()
+	for k: int in 5:
+		press("down", 2)  # SWIPE UP, SWIPE DOWN, DOUBLE TAP, RUN, SWITCHER, BUTTONS
+	press("confirm", 6)
+	var hand: String = game.settings.controls.hand
+	press("back", 12)
+	var back_to: String = top_kind()
+	press("back", 40)
+	c = _gz_live()
+	var gz_zone: InputTypes.Zone = game.input.joystick_zone
+	check(gz_rows.has("CONTROLS") and controls_top == "ControlsScene" and hand == "left" and back_to == "PauseScene",
+		"CONTROLS from the Green Zone's pause opens the CONTROLS screen (%s; BUTTONS: %s hand) and Back comes back to the pause (%s)" % [
+		controls_top, hand, back_to])
+	check(top_kind() == "GameScene" and _is_live(c) and gz_zone.x > 0,
+		"after CONTROLS the walk has its controls, mirrored for the left hand (joystick zone from x %s; %s)" % [
+		JsNumber.to_str(gz_zone.x), _show(c)])
+	var radar_after: Dictionary = _radar()
+	check(float(radar_before["x"]) < float(radar_before["w"]) / 2 and float(radar_after["x"]) > float(radar_after["w"]) / 2
+		and JsMath.hypot(float(radar_after["x"]) - float(radar_after["barkX"]), float(radar_after["y"]) - float(radar_after["barkY"]))
+		> 17 + float(radar_after["barkR"]),
+		"the radar went to the other side, off the mirrored BARK (radar x %s -> %s; BARK at x %s)" % [
+		JsNumber.to_str(float(radar_before["x"])), JsNumber.to_str(float(radar_after["x"])), JsNumber.to_str(float(radar_after["barkX"]))])
+	game.update_settings(func(st: Settings) -> void: st.controls.hand = "right")
+	# PUSH STICK in the Green Zone: no RUN button; a full push runs and spends energy; emptied, he walks on (until
+	# ENERGY.MIN_TO_RUN is back).
+	rb = _run_button()
+	var walk: GameScene = top() as GameScene
+	if walk != null:
+		walk.player.energy.refill()
+	var fresh: Dictionary = _thumb_push(R * 1.5, 30)
+	if walk != null:
+		walk.player.energy.value = 8
+	var spent: Dictionary = _thumb_push(R * 1.5, 60)
+	check(not rb["shown"] and not rb["live"] and fresh["running"] and float(fresh["energy"]) < 100 and spent["tired"]
+		and not spent["running"] and spent["moving"],
+		"Green Zone, PUSH STICK: no RUN button (%s); a full push runs (energy 100 -> %s), and out of energy he walks (tired %s, running %s)" % [
+		_show_run(rb), JsMath.to_fixed(float(fresh["energy"]), 0), spent["tired"], spent["running"]])
+	game.input.using_touch = false
+	_set_run(run_before)
+	# (The TS goes to the title and starts the page's loop again: the runner keeps it stopped.) Godot-only: a fresh page
+	# again (nothing saved, the default settings, the title), the next group's start.
+	_leave(f, s)
+	return true
+
+
+## The objective of 1.2's walk with cut-ins (its dark corner: `pace`, his nerve broken by standing still or turning back).
+const DARK_CORNER: String = "GO TO THE DARK CORNER"
+
+
+## The running walk's objective in the story scene on top ("" when no walk runs).
+func _walk_objective() -> String:
+	var t: SvScene = top()
+	var c: Step = (t as StoryScene).current if t is StoryScene else null
+	while c != null and c.kind == "ResumeStep":
+		c = (c as Step.ResumeStep).inner
+	var def: Variant = c.get("_def") if c != null and c.kind == "WalkStep" else null
+	var objective: Variant = (def as Dictionary).get("objective") if def is Dictionary else null
+	return objective if objective is String else ""
+
+
+## How many times his nerve broke in the story scene on top (its metrics' `nerveBroken`).
+func _nerve_broken() -> float:
+	var t: SvScene = top()
+	return float((t as StoryScene).metrics["nerveBroken"]) if t is StoryScene else NAN
+
+
+## The pointer events' clock (ms, the TS's `t`: 16 ms a pointer event).
+var _thumb_t: float = 0.0
+
+
+## story-smoke.mjs's `__svThumb` / `__svStick`: a touch pointer `id` going down, moving or up at a logical position,
+## straight to the game's own PointerDevice (the handlers the canvas calls), at the window px of that position.
+func _thumb(kind: String, id: int, lx: float, ly: float) -> void:
+	_thumb_t += 16
+	var p: PointerDevice = game.input._pointer
+	var at: float = _thumb_t / 1000
+	if kind == "down":
+		p.on_pointer_down(id, "touch", _window_x(lx), _window_y(ly), at)
+	elif kind == "move":
+		p.on_pointer_move(id, _window_x(lx), _window_y(ly), at)
+	else:
+		p.on_pointer_up(id, at, false)
+
+
+## story-smoke.mjs `thumbPush`: a thumb down in the joystick zone, pushed `d` px up-right on screen for `n` steps; what he
+## did (running, moving, the RUN asked, his energy and whether he is tired); lifted, then 4 steps.
+func _thumb_push(d: float, n: int) -> Dictionary:
+	var z: InputTypes.Zone = game.input.joystick_zone
+	var x: float = JsMath.round(z.x + z.w / 3)
+	var y: float = JsMath.round(z.y + z.h * 0.7)
+	var k: float = d / JsMath.SQRT2
+	_thumb("down", 8, x, y)
+	_thumb("move", 8, x + k, y - k)
+	sv_step(n)
+	var p: Zampano = top().get("player") as Zampano
+	var r: Dictionary = {"running": p.running if p != null else false, "moving": p.moving if p != null else false,
+		"held": game.input.run_held, "energy": p.energy.value if p != null else NAN,
+		"tired": p.energy.exhausted if p != null else false}
+	_thumb("up", 8, x + k, y - k)
+	sv_step(4)
+	return r
+
+
+## CONTROLS > RUN set as the CONTROLS screen sets it (Game.update_settings).
+func _set_run(run: String) -> void:
+	game.update_settings(func(st: Settings) -> void: st.controls.run = run)
+
+
+## story-smoke.mjs `live`: what the player can touch now: the controls drawn, the joystick and the round button live.
+func _live() -> Dictionary:
+	var t: SvScene = top()
+	var controls: Variant = t.get("controls") if t != null else null
+	var b: InputTypes.VirtualButton = game.input.buttons.get("bark")
+	return {"visible": controls is TouchControls and (controls as TouchControls).visible,
+		"joystick": game.input.joystick_enabled, "button": b != null and b.enabled}
+
+
+## story-smoke.mjs `gz`: the same for the walk (`__sv.scene()`), its HUD too, and its MENU button live.
+func _gz_live() -> Dictionary:
+	var s: GameScene = walk_scene()
+	var bark: InputTypes.VirtualButton = game.input.buttons.get("bark")
+	var menu: InputTypes.VirtualButton = game.input.buttons.get("menu")
+	return {"visible": s != null and s.controls.visible and s.hud.root.visible, "joystick": game.input.joystick_enabled,
+		"button": bark != null and bark.enabled and menu != null and menu.enabled}
+
+
+static func _is_live(c: Dictionary) -> bool:
+	return c["visible"] and c["joystick"] and c["button"]
+
+
+static func _show(c: Dictionary) -> String:
+	return "visible %s, joystick %s, button %s" % [c["visible"], c["joystick"], c["button"]]
+
+
+## story-smoke.mjs `runButton`: the RUN button drawn, and live under a finger.
+func _run_button() -> Dictionary:
+	var t: SvScene = top()
+	var controls: Variant = t.get("controls") if t != null else null
+	var run: InputTypes.VirtualButton = game.input.buttons.get("run")
+	return {"shown": controls is TouchControls and (controls as TouchControls)._run_btn.visible,
+		"live": run != null and run.enabled}
+
+
+static func _show_run(b: Dictionary) -> String:
+	return "button shown %s, live %s" % [b["shown"], b["live"]]
+
+
+## story-smoke.mjs `toWalk`: debugSkip (and 6 steps) until the current step, unwrapped, is a walk, the `nth` seen.
+func _to_walk(nth: int = 1) -> bool:
+	var seen: int = 0
+	for k: int in 80:
+		if _story_step() == "WalkStep":
+			seen += 1
+			if seen >= nth:
+				return true
+		if top() is StoryScene:
+			(top() as StoryScene).debug_skip()
+		sv_step(6)
+	return false
+
+
+## story-smoke.mjs `walkStep`: the current step's kind, a ResumeStep unwrapped ("" when none).
+func _walk_step() -> String:
+	var t: SvScene = top()
+	var c: Step = (t as StoryScene).current if t is StoryScene else null
+	while c != null and c.kind == "ResumeStep":
+		c = (c as Step.ResumeStep).inner
+	return c.kind if c != null else ""
+
+
+## Zampano's grid position in the story scene on top.
+func _player_at() -> SvProjection.Vec2:
+	var p: Zampano = (top() as StoryScene).player if top() is StoryScene else null
+	return SvProjection.Vec2.new(p.gx, p.gy) if p != null else SvProjection.Vec2.new(NAN, NAN)
+
+
+## The running walk's goal (the point to reach: WalkStep's `goal`, its `goal.reach` resolved) in the story scene on top.
+func _story_goal() -> SvProjection.Vec2:
+	var t: SvScene = top()
+	var c: Step = (t as StoryScene).current if t is StoryScene else null
+	while c != null and c.kind == "ResumeStep":
+		c = (c as Step.ResumeStep).inner
+	var goal: Variant = c.get("_goal") if c != null and c.kind == "WalkStep" else null
+	return goal if goal is SvProjection.Vec2 else SvProjection.Vec2.new(NAN, NAN)
+
+
+## The screen direction (unit) from `goal` to Zampano (away from it), as a thumb pushes it on screen.
+func _screen_away(goal: SvProjection.Vec2) -> SvProjection.Vec2:
+	var here: SvProjection.Vec2 = _player_at()
+	var dx: float = here.x - goal.x
+	var dy: float = here.y - goal.y
+	var sx: float = (dx - dy) * 16
+	var sy: float = (dx + dy) * 8
+	var l: float = JsMath.hypot(sx, sy)
+	return SvProjection.Vec2.new(sx / l, sy / l)
+
+
+## story-smoke.mjs `radar`: the walk's radar centre, BARK's place and radius, the view's width.
+func _radar() -> Dictionary:
+	var s: GameScene = walk_scene()
+	var b: InputTypes.VirtualButton = game.input.buttons.get("bark")
+	var centre: SvProjection.Vec2 = s.hud._radar._center if s != null else SvProjection.Vec2.new(NAN, NAN)
+	return {"x": centre.x, "y": centre.y, "barkX": b.x if b != null else NAN, "barkY": b.y if b != null else NAN,
+		"barkR": b.r if b != null else NAN, "w": game.width}
+
+
+## `menus`' first part, story-smoke.mjs's walk checks of `menuChecks` (the walk alone, `__sv.flow.play(1)`, and OPTIONS
+## over the title), check for check: Android Back pauses and resumes the walk, which has no SKIP SCENE outside the
+## story; RESTART asks first (Enter on NO, Escape and Back say no, the same walk) and YES pressed twice restarts it
+## once; Game Over's RETRY and QUIT TO TITLE ask first (Escape says no) and RETRY, YES starts the walk again; QUIT TO
+## TITLE asks first (NO shows the pause again) and YES pressed twice gives one title; OPTIONS > CONTROLS and OPTIONS
+## close with Back; MUSIC and SOUNDS saved apart and shown; DIFFICULTY cycles CRUSADER, SQUIRE, KNIGHT and saves each;
+## ART both ways (saved, the bank loaded, the title rebuilt in it); WORLD cycles CURVED, GLOBE, FLAT (saved, the stage
+## on screen bent at once, the title not rebuilt). The TS's glitch counter is `_count_glitches` (and, Godot-only,
+## `_wait_counting`: the scenes the glitches bring: a walk restarted twice would make two walks, a double QUIT two
+## titles). The audio buses' levels are read on an unlocked engine standing in for the game's while MUSIC and SOUNDS
+## change (as group_sounds plays on one), their gains once 700 ms of the engine's real-time approach have passed (its
+## `_process`, which the runner's steps do not run). Left out: "the game
+## goes on" after the double QUIT (the runner holds the loop: one title, and the steps after it run without an error),
+## and the checks that open another page of the same storage (the saved ART used at the next start, `?art=current`,
+## `?difficulty=crusader`, `?world=` visits: a run is one page; main_game.gd's options are tested by their runs).
+func _menus_walk_part(f: Flow) -> void:
+	Runner._clear_dir(Storage.dir)
+	f.play(1)
+	wait_ms(900)
+	_android_back()
+	var walk_rows: PackedStringArray = row_labels(top_menu())
+	check(top_kind() == "PauseScene", "Back pauses the walk")
+	check(walk_rows.size() > 0 and not walk_rows.has("SKIP SCENE"),
+		"the walk outside the story (?skip=game) has no SKIP SCENE (%s)" % ", ".join(walk_rows))
+	_android_back()
+	check(top_kind() == "GameScene", "Back resumes the walk")
+
+	# RESTART asks first (the title's yes / no question): NO is selected, and Enter on it, Escape and Back all say no
+	# and show the pause again; YES pressed twice restarts the walk once.
+	_android_back()
+	_key_wait("ArrowDown", 90)  # RESTART
+	var walk: GameScene = f.current
+	for how: String in ["Enter", "Escape", "Back"]:
+		_key_wait("Enter", 400)
+		var asked: String = top_kind()
+		if how == "Back":
+			_android_back()
+		else:
+			_key_wait(how, 300)
+		var same: bool = f.current == walk
+		check(asked == "ConfirmScene" and top_kind() == "PauseScene" and _top_shown() and same,
+			"the walk's RESTART asks first; %s says no and shows the pause again (%s -> %s)" % [
+			"Enter on NO" if how == "Enter" else how, asked, top_kind()])
+	var walks: Dictionary = {}
+	_note_scenes("GameScene", walks)
+	_count_glitches()
+	_key_wait("Enter", 400)
+	key("ArrowUp", 0)  # YES
+	key("Enter", 0)
+	var made: int = _wait_counting(30, "GameScene", walks)
+	key("Enter", 0)
+	made += _wait_counting(1400, "GameScene", walks)
+	var fresh: bool = f.current != walk
+	var walk_glitches: int = _glitches()
+	check(top_kind() == "GameScene" and fresh and walk_glitches == 1 and made == 1,
+		"the walk's RESTART, YES pressed twice: restarted once (%s, fresh %s, %d transition(s), %d walk(s) made)" % [top_kind(),
+		fresh, walk_glitches, made])
+
+	# Game Over: RETRY and QUIT TO TITLE ask first; Escape says no and shows Game Over again; YES to RETRY starts the
+	# walk again.
+	walk = f.current
+	var r: Rules = walk.rules
+	while r.state == "playing":
+		r.lose_life()
+	wait_ms(2200)
+	var over_top: String = top_kind()
+	for row_label: Array in [[0, "RETRY"], [1, "QUIT TO TITLE"]]:
+		var row: int = row_label[0]
+		for k: int in row:
+			_key_wait("ArrowDown", 90)
+		_key_wait("Enter", 400)
+		var asked: String = top_kind()
+		_key_wait("Escape", 300)
+		check(over_top == "GameOverScene" and asked == "ConfirmScene" and top_kind() == "GameOverScene" and _top_shown(),
+			"Game Over's %s asks first; Escape says no and shows Game Over again (%s: %s -> %s)" % [row_label[1], over_top,
+			asked, top_kind()])
+		for k: int in row:
+			_key_wait("ArrowUp", 90)
+	_key_wait("Enter", 400)  # RETRY
+	key("ArrowUp", 0)  # YES
+	_key_wait("Enter", 1400)
+	check(top_kind() == "GameScene" and f.current != walk, "Game Over's RETRY, YES: the walk starts again (%s, fresh %s)" % [
+		top_kind(), f.current != walk])
+
+	# QUIT TO TITLE asks first: NO shows the pause again; YES pressed twice gives one title.
+	_android_back()
+	for k: int in 6:
+		_key_wait("ArrowDown", 90)  # RESUME, RESTART, SOUND, MUSIC, SOUNDS, CONTROLS, QUIT TO TITLE
+	_key_wait("Enter", 400)
+	var asked_quit: String = top_kind()
+	_key_wait("Enter", 300)  # NO
+	check(asked_quit == "ConfirmScene" and top_kind() == "PauseScene", "the walk's QUIT TO TITLE asks first; NO shows the pause again (%s)" % asked_quit)
+	var titles: Dictionary = {}
+	_note_scenes("TitleScene", titles)
+	_key_wait("Enter", 400)
+	key("ArrowUp", 0)  # YES
+	key("Enter", 0)
+	var shown_titles: int = _wait_counting(30, "TitleScene", titles)
+	key("Enter", 0)
+	shown_titles += _wait_counting(1600, "TitleScene", titles)
+	var time_before: float = game.time
+	step(1)
+	check(top_kind() == "TitleScene" and shown_titles == 1 and game.time > time_before,
+		"QUIT TO TITLE, YES pressed twice: one title, the game goes on (%d title(s))" % shown_titles)
+
+	# Over the title: OPTIONS, CONTROLS, CONFIRM close with Back.
+	top_action("options").call()
+	wait_ms(500)
+	for k: int in row_index(top_menu(), "CONTROLS"):
+		_key_wait("ArrowDown", 90)
+	_key_wait("Enter", 400)
+	check(top_kind() == "ControlsScene", "OPTIONS > CONTROLS opens")
+	_android_back()
+	check(top_kind() == "OptionsScene", "Back closes CONTROLS")
+	_android_back()
+	check(title_shown(), "Back closes OPTIONS and shows the title again")
+
+	# OPTIONS: MUSIC and SOUNDS are two levels, saved apart and given to the audio apart. From 70% each: MUSIC once
+	# (100%), SOUNDS twice (100%, then OFF). (Godot: an unlocked engine stands in for the game's locked one meanwhile, so
+	# that its buses exist to be read: see above.)
+	var was_locked: bool = AudioEngine.locked
+	AudioEngine.locked = false
+	var live: AudioEngine = AudioEngine.new(game.settings)
+	AudioEngine.locked = was_locked
+	_stand_in(live)
+	game.update_settings(func(st: Settings) -> void:
+		st.music = 0.7
+		st.sounds = 0.7)
+	top_action("options").call()
+	wait_ms(500)
+	_key_wait("ArrowDown", 90)  # MUSIC
+	_key_wait("Enter", 90)
+	_key_wait("ArrowDown", 90)  # SOUNDS
+	_key_wait("Enter", 90)
+	_key_wait("Enter", 90)
+	wait_ms(200)
+	var saved_settings: Variant = Storage.get_value("settings", null)
+	var st_saved: Dictionary = saved_settings if saved_settings is Dictionary else {}
+	var level_rows: PackedStringArray = row_labels(top_menu()).slice(0, 3)
+	check(st_saved.get("music") is float and st_saved["music"] == 1.0 and st_saved.get("sounds") is float and st_saved["sounds"] == 0.0
+		and not st_saved.has("volume"), "OPTIONS saves MUSIC and SOUNDS apart (%s)" % JsJson.stringify({"music": st_saved.get("music"),
+		"sounds": st_saved.get("sounds"), "volume": st_saved.get("volume")}))
+	# What is actually heard: the engine's music and effects buses. (The TS: a bus's gain only moves while sound flows
+	# through it, so a near-silent siren loop keeps the effects bus running while it is read; Godot's buses move in the
+	# engine's `_process`, on real time, which the runner's steps do not run: the 700 ms are given to it at once.)
+	# SOUNDS: OFF silences the effects; MUSIC: 100% is the title track's full level (AUDIO.MUSIC_FILE_VOLUME 0.55).
+	game.audio.loop("siren", {"volume": 0.01})
+	wait_ms(700)
+	game.audio._process(0.7)
+	var buses: AudioEngine.BusGains = game.audio.bus_values()
+	var gains: Dictionary = {"music": null, "sfx": null, "master": null}
+	if buses != null:
+		gains = {"music": JsNumber.parse_decimal(JsMath.to_fixed(buses.music, 3)),
+			"sfx": JsNumber.parse_decimal(JsMath.to_fixed(buses.sfx, 3)),
+			"master": JsNumber.parse_decimal(JsMath.to_fixed(buses.master, 3))}
+	game.audio.stop_loop("siren")
+	_audio_back()
+	check(buses != null and buses.sfx < 0.01 and buses.music > 0.5 and buses.master > 0.99,
+		"the audio buses follow both levels (%s)" % JsJson.stringify(gains))
+	check(level_rows.size() == 3 and level_rows[1] == "MUSIC: 100%" and level_rows[2] == "SOUNDS: OFF",
+		"the rows show the new levels (%s)" % " | ".join(level_rows))
+	_key_wait("Escape", 90)
+	wait_ms(300)
+	game.update_settings(func(st: Settings) -> void:
+		st.music = 0.7
+		st.sounds = 0.7)
+
+	# OPTIONS > DIFFICULTY (the story's row, read as SQUIRE (EASY), KNIGHT (MEDIUM), CRUSADER (HARD)): from KNIGHT,
+	# CRUSADER, SQUIRE and KNIGHT again in turn, each saved and the game's level with it.
+	top_action("options").call()
+	wait_ms(500)
+	var before: String = _difficulty_now()
+	var row_k: int = _difficulty_row()
+	for k: int in maxi(row_k, 0):
+		_key_wait("ArrowDown", 90)
+	var turns: Array[String] = []
+	for k: int in 3:
+		_key_wait("Enter", 90)
+		wait_ms(200)
+		turns.append(_difficulty_now())
+	check(before == "KNIGHT (MEDIUM)|knight|knight" and " ".join(turns) ==
+		"CRUSADER (HARD)|crusader|crusader SQUIRE (EASY)|squire|squire KNIGHT (MEDIUM)|knight|knight",
+		"OPTIONS > DIFFICULTY cycles CRUSADER, SQUIRE, KNIGHT and saves each (%s; %s)" % [before, " ".join(turns)])
+	_key_wait("Escape", 90)
+	wait_ms(300)
+
+	# OPTIONS > ART (a temporary test option): NEW (TEST) loads the vibrant environment bank and saves the choice;
+	# leaving OPTIONS rebuilds the title, whose Green Zone backdrop is drawn in the bank; CURRENT goes back.
+	check(str(Runner.sv().call("art")["bank"]) == "new", "Vibrant Color Ink is the default")
+	_toggle_art_and_leave(f, "current")
+	var art_new: Dictionary = _toggle_art_and_leave(f, "new")
+	check(art_new["row"] == "ART: NEW (TEST)" and art_new["saved"] == true and art_new["bank"] == "new" and art_new["zones"] == 15,
+		"OPTIONS > ART: NEW (TEST) loads and saves the vibrant art (%s)" % JsJson.stringify(art_new))
+	check(art_new["top"] == "TitleScene" and art_new["rebuilt"] and art_new["shown"],
+		"leaving OPTIONS after ART rebuilds the title's backdrop in that art (%s)" % JsJson.stringify(art_new))
+	var art_back: Dictionary = _toggle_art_and_leave(f, "current")
+	check(art_back["row"] == "ART: CURRENT" and art_back["saved"] == false and art_back["bank"] == "current" and art_back["zones"] == 15
+		and art_back["rebuilt"], "OPTIONS > ART: CURRENT goes back to the current art, title included (%s)" % JsJson.stringify(art_back))
+
+	# OPTIONS > WORLD (a trial): FLAT, CURVED, GLOBE in turn, saved; the stage on screen (the title's park) is bent at
+	# once, nothing is built again.
+	top_action("options").call()
+	wait_ms(500)
+	var backdrop: GameScene = f.current
+	for k: int in maxi(row_index(top_menu(), "WORLD:", true), 0):
+		_key_wait("ArrowDown", 90)
+	var worlds: Array[String] = []
+	for k: int in 3:
+		_key_wait("Enter", 90)
+		wait_ms(300)
+		worlds.append(_world_now())
+	check(" ".join(worlds) == "WORLD: CURVED|curved|curved|true WORLD: GLOBE|globe|globe|true WORLD: FLAT|flat|flat|false",
+		"OPTIONS > WORLD cycles FLAT, CURVED, GLOBE, saves each and bends the stage on screen (%s)" % " ".join(worlds))
+	_key_wait("Escape", 90)
+	wait_ms(900)
+	check(top_kind() == "TitleScene" and f.current == backdrop, "leaving OPTIONS after WORLD does not build the title again")
+
+
+## story-smoke.mjs `difficultyNow`, as one text: the DIFFICULTY row's label ("" when none), the saved difficulty, the
+## game's.
+func _difficulty_now() -> String:
+	var re: RegEx = RegEx.create_from_string("^(SQUIRE|KNIGHT|CRUSADER) \\(")
+	var row: String = ""
+	for label: String in row_labels(top_menu()):
+		if re.search(label) != null:
+			row = label
+			break
+	var saved: Variant = Storage.get_value("settings", null)
+	var d: Variant = (saved as Dictionary).get("difficulty") if saved is Dictionary else null
+	return "%s|%s|%s" % [row, d if d != null else "null", game.difficulty]
+
+
+## The index of the DIFFICULTY row of the menu on top (-1 when none).
+func _difficulty_row() -> int:
+	var re: RegEx = RegEx.create_from_string("^(SQUIRE|KNIGHT|CRUSADER) \\(")
+	var labels: PackedStringArray = row_labels(top_menu())
+	for k: int in labels.size():
+		if re.search(labels[k]) != null:
+			return k
+	return -1
+
+
+## story-smoke.mjs `worldNow`, as one text: the WORLD row, the saved look, `__sv.world()`'s look and curved.
+func _world_now() -> String:
+	var saved: Variant = Storage.get_value("settings", null)
+	var look: Variant = (saved as Dictionary).get("world") if saved is Dictionary else null
+	var w: Dictionary = Runner.sv().call("world")
+	return "%s|%s|%s|%s" % [row_label("WORLD:"), look if look != null else "null", w["look"], w["curved"]]
+
+
+## story-smoke.mjs `toggleArtAndLeave`: ART from the title's OPTIONS (the bank loaded), then out with Escape: the title
+## built again, in that art; the row, the saved choice, the bank and its zones, and whether the title was rebuilt.
+func _toggle_art_and_leave(f: Flow, bank: String) -> Dictionary:
+	top_action("options").call()
+	wait_ms(500)
+	for k: int in maxi(row_index(top_menu(), "ART:", true), 0):
+		_key_wait("ArrowDown", 90)
+	_key_wait("Enter", 90)
+	var bank_is: Callable = func() -> bool: return str(Runner.sv().call("art")["bank"]) == bank
+	var k2: int = 0
+	while k2 < 900 and not bank_is.call():
+		step(1)
+		k2 += 1
+	var saved: Variant = Storage.get_value("settings", null)
+	var art: Dictionary = Runner.sv().call("art")
+	var state: Dictionary = {"row": row_label("ART:"), "saved": (saved as Dictionary).get("newArt") if saved is Dictionary else null,
+		"bank": art["bank"], "zones": float((art["loadedZones"] as Array).size())}
+	var backdrop: GameScene = f.current
+	_key_wait("Escape", 90)
+	var rebuilt: Callable = func() -> bool: return f.current != backdrop
+	until_kind("TitleScene", 600, rebuilt)
+	wait_ms(900)
+	state["top"] = top_kind()
+	state["rebuilt"] = f.current != backdrop
+	state["shown"] = _top_shown()
+	return state

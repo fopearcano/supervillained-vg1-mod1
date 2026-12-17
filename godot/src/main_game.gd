@@ -1,29 +1,28 @@
 ## Port of src/main.ts
-## In progress (docs/godot-port/FILES.md: complete in phase 09). The full game's entry: main.gd (the main scene's script)
-## loads it by its path and calls `boot` unless the run is the Green Zone test edition (main_green_zone.gd).
-## Ported in phase 02: the boot (core/app/boot.gd: the pixel font, the art builds, the Game), the options of the run
-## (Args: the page's query on the web, as the TS's `new URLSearchParams(location.search)`; the user arguments after "--"
-## elsewhere), the Android Back button (Game's `back_requested`, the TS's `svback` window event, handed to the flow's
-## `back`), the automation hook (the autoload Sv standing for `window.__sv`, handed the game and the flow once the first
-## scene is on) and the game-level runners (`--runner=...`: automation/runner.gd, set up before the boot by main.gd as
-## the TS harness prepares its page).
-##
-## Phase 06: the flow (core/flow/flow.gd, the walk half until phase 09) and the title as the first scene; `?skip=game`
-## (`--skip=game`, with `?level=N`: the level of that number, LEVEL_1 when there is none) plays the Green Zone walk alone
-## (`flow.play(level.number)`); `?debug=sprites&char=<key>` (`--debug=sprites --char=<key>`) opens the sprite viewer for
-## that character (Zampano when `char` is absent) instead (DebugMenuScene.sprite_viewer: its art made sure of, then the
-## viewer; a key the manifest lacks is an error and the title opens: the TS's boot fails on it).
-## Phase 07: the debug URLs of the story: `?story=X.Y` (`--story=X.Y`) plays that sub-level at boot (`flow.story
-## .debugPlay(sub)`), `?auto=1` (`--auto=1`, with `skill`, `ending`, `choice`) has the autopilot play the story
-## (`flow.story.autopilot`: DEFAULT_POLICY with those three, `autopilot_policy`), `?as=sbrimbrulon|bagnaskiz` (`--as=`)
-## plays the story's scenes as that dog (`flow.story.playAs`). Until StoryFlow comes (phase 09) `flow.story` is the
-## stand-in automation/story_play.gd (StoryPlay), made here as Flow makes its StoryFlow and handed to the autoload Sv
-## (`__sv.flow.story`); `__sv.storyIds()` is Sv's `story_ids()`. Godot-only: under a runner the campaign's clock is the
-## harness's (CampaignSave.clock: Runner.FIXED_NOW, as every page of the TS's scripts has Date.now() fixed); the trace
-## runner's `--story` is scripts/godot/ts_trace.mjs's own option, whose page opens at `?auto=1...` without `story=`
-## (the title at boot, the sub-level played by the runner: automation/trace.gd), so it is not played at boot.
-## Godot-only: in a debug build (the test APKs, runs from the editor) the DEBUG menu opens over the title by a finger
-## held on the logo for two seconds, or F2 (automation/debug_gate.gd, README D13).
+## The full game's entry: main.gd (the main scene's script) loads it by its path and calls `boot` unless the run is the
+## Green Zone test edition (main_green_zone.gd).
+## The boot (core/app/boot.gd: the pixel font, the art builds, the Game), the options of the run (Args: the page's query
+## on the web, as the TS's `new URLSearchParams(location.search)`; the user arguments after "--" elsewhere), the flow
+## (core/flow/flow.gd, with its story, `flow.story`: StoryFlow), the Android Back button (Game's `back_requested`, the
+## TS's `svback` window event, handed to the flow's `back`), and the first scene by the debug URLs:
+## - `?debug=sprites&char=<key>` (`--debug=sprites --char=<key>`) opens the sprite viewer for that character (Zampano
+##   when `char` is absent) instead (DebugMenuScene.sprite_viewer: its art made sure of, then the viewer; a key the
+##   manifest lacks is an error and the title opens: the TS's boot fails on it);
+## - `?auto=1` (`--auto=1`, with `skill`, `ending`, `choice`) has the autopilot play the story (`flow.story.autopilot`:
+##   DEFAULT_POLICY with those three, `autopilot_policy`), `?as=sbrimbrulon|bagnaskiz` (`--as=`) plays the story's scenes
+##   as that dog (`flow.story.playAs`);
+## - `?skip=game` (`--skip=game`, with `?level=N`: the level of that number, LEVEL_1 when there is none) plays the Green
+##   Zone walk alone (`flow.play(level.number)`); else `?story=X.Y` (`--story=X.Y`) plays that sub-level
+##   (`flow.story.debugPlay(sub)`); else the title.
+## Then the automation hook (the autoload Sv standing for `window.__sv`, handed the game, the flow and its story once the
+## first scene is on: `__sv.storyIds()` is Sv's `story_ids()`) and the game-level runners (`--runner=...`:
+## automation/runner.gd, set up before the boot by main.gd as the TS harness prepares its page).
+## Godot-only: under a runner the campaign's clock is the harness's (CampaignSave.clock: Runner.FIXED_NOW, as every page
+## of the TS's scripts has Date.now() fixed); the trace and playtest runners' `--story` / `--from` are their scripts' own
+## options (scripts/godot/ts_trace.mjs and scripts/playtest.mjs open their page at `?auto=1...` without `story=`: the
+## title at boot, the sub-level played by the runner: automation/trace.gd, playtest.gd), so they are not played at boot.
+## In a debug build (the test APKs, runs from the editor) the DEBUG menu opens over the title by a finger held on the
+## logo for two seconds, or F2 (automation/debug_gate.gd, README D13).
 ##
 ## (`class_name MainGame`: the TS module's `boot` is the static `boot(parent, args)`, returning the flow main.gd keeps.)
 class_name MainGame
@@ -39,8 +38,7 @@ static func boot(parent: Node, args: Args) -> WalkFlow:
 		CampaignSave.clock = func() -> float: return Runner.FIXED_NOW
 	var level: Dictionary = _level_of(args)
 	var flow: Flow = Flow.new(game)
-	# The flow's story (`flow.story`, StoryFlow in phase 09): the stand-in until then (see the header).
-	var story: StoryPlay = StoryPlay.new(game, flow)
+	var story: StoryFlow = flow.story
 	# Android hardware back button (Game's back_requested: MainActivity's `svback` in the TS).
 	game.back_requested.connect(flow.back)
 	var viewer: SvScene = null
@@ -52,7 +50,7 @@ static func boot(parent: Node, args: Args) -> WalkFlow:
 	else:
 		game.loop.start()
 		# The trace runner's `--story` is not the page's (see the header).
-		var sub: String = args.story if args.runner != "trace" and args.debug != "sprites" else ""
+		var sub: String = args.story if args.runner != "trace" and args.runner != "playtest" and args.debug != "sprites" else ""
 		# ?auto=1 plays the story by itself (optional &skill=0.7&ending=knight|alpha&choice=first|last|random).
 		if args.auto != "":
 			story.autopilot = MainGame.autopilot_policy(args)
