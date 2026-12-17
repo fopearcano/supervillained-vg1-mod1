@@ -683,3 +683,10 @@ anything a port session would like to change waits here for the switch-over (pha
   `ScreenOverlay._player_on_screen` walks the Node2D parents, which a bleach's SubViewport cuts (no scene has a visor or a
   fog while bleached): the scene could hand it the player's screen point. `godot/src/ui/story/showcase.gd`,
   `godot/src/ui/effects/screen_overlay.gd`, `godot/src/port/sv_graphics.gd`; phase 07.
+- `BAND_ART.mail(n)` caches its drawing under `mail${n % 2}` but draws `drawMail(n)`: asked first with n of 2 or more, the
+  cache keeps that frame's drawing under the other frame's key (the port bakes the two frames and gives each its own);
+  a negative pulley or mail frame draws a frame the bake has not (the port gives the white stand-in with a warning). The
+  Book's pads ask only 0 and 1. `src/ui/story/band/bandArt.ts`, `godot/src/ui/story/band/band_art.gd`; phase 08.
+- `followLeader`'s `fits` reads the leader's `cullBox` at every call where the plan could read it once (the same result:
+  `fits` runs only while the plan is made; the port reads it once). `src/content/campaign/chapters/helpers.ts`,
+  `godot/src/content/campaign/chapters/helpers.gd`; phase 08.

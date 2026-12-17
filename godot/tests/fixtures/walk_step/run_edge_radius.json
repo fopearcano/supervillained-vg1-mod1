@@ -1,0 +1,17 @@
+{"source":"src/story/walk/walkStep.ts, src/story/walk/forage.ts","cases":{
+"level":1,
+"seed":310,
+"raiders":[],
+"belly":null,
+"pilot":null,
+"bank":"new",
+"steps":60,
+"script":[["stage","neighborhood",[],{"skin":"plain","at":{"x":"d:4004000000000000","y":"d:3ff4000000000000"},"face":"S"}],["walk",{"objective":"AT ARM'S LENGTH","pickups":[{"at":{"x":"d:4004000000000000","y":"d:3fff333333333333"},"kind":"coin","label":"JUST IN REACH"}]}]],
+"runs":[[1,false]],
+"presses":[],
+"fields":["gx","gy","time"],
+"channels":{"draws":[[0,0],[1,3],[2,55],[3,57],[4,59],[5,61],[6,63],[7,65],[8,67],[9,69],[10,71],[11,73],[12,75],[13,77],[14,79],[15,81],[16,83],[17,85],[18,87],[19,89],[20,91],[21,93],[22,95],[23,97],[24,99],[25,101],[26,103],[27,105],[28,107],[29,109],[30,111],[31,113],[32,115],[33,117],[34,119],[35,121],[36,123],[37,125],[38,127],[39,129],[40,131],[41,133],[42,135],[43,137],[44,139],[45,141],[46,143],[47,145],[48,147],[49,149],[50,151],[51,153],[52,155],[53,157],[54,159],[55,161],[56,163],[57,165],[58,167],[59,169],[60,171]],"kind":[[0,"Object"],[1,"WalkStep"],[2,null]],"walk":[[0,[0,false,0]],[1,[0,false,1]],[2,[1,false,0]]],"data":[[0,{}]],"notices":[[0,[]]],"sounds":[[0,[]],[2,["coin"]],[3,[]]],"calls":[[0,[]],[2,[["say","JUST IN REACH","#3ff0ff"]]],[3,[]]],"card":[[0,[false,null]]],"hud":[[0,["",null]],[1,["AT ARM'S LENGTH",null]]],"fire":[[0,[0,0]]],"arrow":[[0,null],[1,[null,null,null,0,0]],[2,null]],"marks":[[0,null],[1,[0,0]],[2,null]],"forage":[[0,null],[1,{"treats":15,"piles":0,"digestion":0,"warning":-1,"raider":null,"kit":null}]],"metrics":[[0,[0,0,0]]],"player":[[0,["free",false,"bark"]]],"actors":[[0,[]]]},
+"counts":[[0,6]],
+"fired":["finished"],
+"errors":[]
+}}

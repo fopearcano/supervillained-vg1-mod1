@@ -3304,109 +3304,169 @@
    "area": "walk_step",
    "name": "run_bucket",
    "source": "src/story/walk/walkStep.ts, src/story/walk/forage.ts",
-   "commit": "5e0e832b36c7bf1b45e525a0c229cd39d667f0e1"
+   "commit": "d012633f640a2062513162d337566abea8d942a9"
   },
   "walk_step/run_bucket_cont": {
    "area": "walk_step",
    "name": "run_bucket_cont",
    "source": "src/story/walk/walkStep.ts, src/story/walk/forage.ts",
-   "commit": "5e0e832b36c7bf1b45e525a0c229cd39d667f0e1"
+   "commit": "d012633f640a2062513162d337566abea8d942a9"
+  },
+  "walk_step/run_edge_charge": {
+   "area": "walk_step",
+   "name": "run_edge_charge",
+   "source": "src/story/walk/walkStep.ts, src/story/walk/forage.ts",
+   "commit": "d012633f640a2062513162d337566abea8d942a9"
+  },
+  "walk_step/run_edge_charge_cont": {
+   "area": "walk_step",
+   "name": "run_edge_charge_cont",
+   "source": "src/story/walk/walkStep.ts, src/story/walk/forage.ts",
+   "commit": "d012633f640a2062513162d337566abea8d942a9"
+  },
+  "walk_step/run_edge_fire": {
+   "area": "walk_step",
+   "name": "run_edge_fire",
+   "source": "src/story/walk/walkStep.ts, src/story/walk/forage.ts",
+   "commit": "d012633f640a2062513162d337566abea8d942a9"
+  },
+  "walk_step/run_edge_fire_cont": {
+   "area": "walk_step",
+   "name": "run_edge_fire_cont",
+   "source": "src/story/walk/walkStep.ts, src/story/walk/forage.ts",
+   "commit": "d012633f640a2062513162d337566abea8d942a9"
+  },
+  "walk_step/run_edge_radius": {
+   "area": "walk_step",
+   "name": "run_edge_radius",
+   "source": "src/story/walk/walkStep.ts, src/story/walk/forage.ts",
+   "commit": "d012633f640a2062513162d337566abea8d942a9"
+  },
+  "walk_step/run_edge_radius_cont": {
+   "area": "walk_step",
+   "name": "run_edge_radius_cont",
+   "source": "src/story/walk/walkStep.ts, src/story/walk/forage.ts",
+   "commit": "d012633f640a2062513162d337566abea8d942a9"
+  },
+  "walk_step/run_edge_squat": {
+   "area": "walk_step",
+   "name": "run_edge_squat",
+   "source": "src/story/walk/walkStep.ts, src/story/walk/forage.ts",
+   "commit": "d012633f640a2062513162d337566abea8d942a9"
+  },
+  "walk_step/run_edge_squat_cont": {
+   "area": "walk_step",
+   "name": "run_edge_squat_cont",
+   "source": "src/story/walk/walkStep.ts, src/story/walk/forage.ts",
+   "commit": "d012633f640a2062513162d337566abea8d942a9"
   },
   "walk_step/run_fire": {
    "area": "walk_step",
    "name": "run_fire",
    "source": "src/story/walk/walkStep.ts, src/story/walk/forage.ts",
-   "commit": "5e0e832b36c7bf1b45e525a0c229cd39d667f0e1"
+   "commit": "d012633f640a2062513162d337566abea8d942a9"
   },
   "walk_step/run_fire_cont": {
    "area": "walk_step",
    "name": "run_fire_cont",
    "source": "src/story/walk/walkStep.ts, src/story/walk/forage.ts",
-   "commit": "5e0e832b36c7bf1b45e525a0c229cd39d667f0e1"
+   "commit": "d012633f640a2062513162d337566abea8d942a9"
   },
   "walk_step/run_guard": {
    "area": "walk_step",
    "name": "run_guard",
    "source": "src/story/walk/walkStep.ts, src/story/walk/forage.ts",
-   "commit": "5e0e832b36c7bf1b45e525a0c229cd39d667f0e1"
+   "commit": "d012633f640a2062513162d337566abea8d942a9"
   },
   "walk_step/run_guard_cont": {
    "area": "walk_step",
    "name": "run_guard_cont",
    "source": "src/story/walk/walkStep.ts, src/story/walk/forage.ts",
-   "commit": "5e0e832b36c7bf1b45e525a0c229cd39d667f0e1"
+   "commit": "d012633f640a2062513162d337566abea8d942a9"
   },
   "walk_step/run_pace": {
    "area": "walk_step",
    "name": "run_pace",
    "source": "src/story/walk/walkStep.ts, src/story/walk/forage.ts",
-   "commit": "5e0e832b36c7bf1b45e525a0c229cd39d667f0e1"
+   "commit": "d012633f640a2062513162d337566abea8d942a9"
   },
   "walk_step/run_pace_cont": {
    "area": "walk_step",
    "name": "run_pace_cont",
    "source": "src/story/walk/walkStep.ts, src/story/walk/forage.ts",
-   "commit": "5e0e832b36c7bf1b45e525a0c229cd39d667f0e1"
+   "commit": "d012633f640a2062513162d337566abea8d942a9"
   },
   "walk_step/run_pickups": {
    "area": "walk_step",
    "name": "run_pickups",
    "source": "src/story/walk/walkStep.ts, src/story/walk/forage.ts",
-   "commit": "5e0e832b36c7bf1b45e525a0c229cd39d667f0e1"
+   "commit": "d012633f640a2062513162d337566abea8d942a9"
   },
   "walk_step/run_pickups_cont": {
    "area": "walk_step",
    "name": "run_pickups_cont",
    "source": "src/story/walk/walkStep.ts, src/story/walk/forage.ts",
-   "commit": "5e0e832b36c7bf1b45e525a0c229cd39d667f0e1"
+   "commit": "d012633f640a2062513162d337566abea8d942a9"
   },
   "walk_step/run_pilot_bucket": {
    "area": "walk_step",
    "name": "run_pilot_bucket",
    "source": "src/story/walk/walkStep.ts, src/story/walk/forage.ts",
-   "commit": "5e0e832b36c7bf1b45e525a0c229cd39d667f0e1"
+   "commit": "d012633f640a2062513162d337566abea8d942a9"
   },
   "walk_step/run_pilot_bucket_cont": {
    "area": "walk_step",
    "name": "run_pilot_bucket_cont",
    "source": "src/story/walk/walkStep.ts, src/story/walk/forage.ts",
-   "commit": "5e0e832b36c7bf1b45e525a0c229cd39d667f0e1"
+   "commit": "d012633f640a2062513162d337566abea8d942a9"
   },
   "walk_step/run_pilot_pace": {
    "area": "walk_step",
    "name": "run_pilot_pace",
    "source": "src/story/walk/walkStep.ts, src/story/walk/forage.ts",
-   "commit": "5e0e832b36c7bf1b45e525a0c229cd39d667f0e1"
+   "commit": "d012633f640a2062513162d337566abea8d942a9"
   },
   "walk_step/run_pilot_pace_cont": {
    "area": "walk_step",
    "name": "run_pilot_pace_cont",
    "source": "src/story/walk/walkStep.ts, src/story/walk/forage.ts",
-   "commit": "5e0e832b36c7bf1b45e525a0c229cd39d667f0e1"
+   "commit": "d012633f640a2062513162d337566abea8d942a9"
+  },
+  "walk_step/run_pilot_pace_lawn": {
+   "area": "walk_step",
+   "name": "run_pilot_pace_lawn",
+   "source": "src/story/walk/walkStep.ts, src/story/walk/forage.ts",
+   "commit": "d012633f640a2062513162d337566abea8d942a9"
+  },
+  "walk_step/run_pilot_pace_lawn_cont": {
+   "area": "walk_step",
+   "name": "run_pilot_pace_lawn_cont",
+   "source": "src/story/walk/walkStep.ts, src/story/walk/forage.ts",
+   "commit": "d012633f640a2062513162d337566abea8d942a9"
   },
   "walk_step/run_scramble": {
    "area": "walk_step",
    "name": "run_scramble",
    "source": "src/story/walk/walkStep.ts, src/story/walk/forage.ts",
-   "commit": "5e0e832b36c7bf1b45e525a0c229cd39d667f0e1"
+   "commit": "d012633f640a2062513162d337566abea8d942a9"
   },
   "walk_step/run_scramble_cont": {
    "area": "walk_step",
    "name": "run_scramble_cont",
    "source": "src/story/walk/walkStep.ts, src/story/walk/forage.ts",
-   "commit": "5e0e832b36c7bf1b45e525a0c229cd39d667f0e1"
+   "commit": "d012633f640a2062513162d337566abea8d942a9"
   },
   "walk_step/run_thirst": {
    "area": "walk_step",
    "name": "run_thirst",
    "source": "src/story/walk/walkStep.ts, src/story/walk/forage.ts",
-   "commit": "5e0e832b36c7bf1b45e525a0c229cd39d667f0e1"
+   "commit": "d012633f640a2062513162d337566abea8d942a9"
   },
   "walk_step/run_thirst_cont": {
    "area": "walk_step",
    "name": "run_thirst_cont",
    "source": "src/story/walk/walkStep.ts, src/story/walk/forage.ts",
-   "commit": "5e0e832b36c7bf1b45e525a0c229cd39d667f0e1"
+   "commit": "d012633f640a2062513162d337566abea8d942a9"
   },
   "world/parse_cases": {
    "area": "world",

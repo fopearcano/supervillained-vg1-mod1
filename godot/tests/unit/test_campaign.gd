@@ -5,13 +5,13 @@ extends TestCase
 ## scratch folder (CampaignCases.begin / end, godot/tests/campaign_cases.gd) and sets the harness's fixed clock.
 ##
 ## The it()s that wait for later code (each comes with it):
-## - 'has the eight levels in order with their titles': the titles now; CHAPTERS' numbers and titles with the chapters
-##   (phases 08 to 14).
+## - 'has the eight levels in order with their titles': the titles, and CHAPTERS' numbers and titles for the levels
+##   ported (level 1 since phase 08; the rest with their phases, 10 to 14).
 ## - 'no story card ends under TAP TO CONTINUE, upright or sideways...': storyCards and the story card's layout
 ##   (phase 09), over every chapter (08 to 14).
-## - 'numbers sub-levels n.1, n.2 ... with unique ids (36, plus the 1.0 Green Zone walk)': find_sub_level of an unknown
-##   id now; the ids, counts and the 1.0 walk with the chapters (08 to 14).
-## - 'gives every sub-level a script, a "what happens" and a source': the chapters (08 to 14).
+## - 'numbers sub-levels n.1, n.2 ... with unique ids (36, plus the 1.0 Green Zone walk)' and 'gives every sub-level a
+##   script, a "what happens" and a source': over the levels ported (level 1 since 08: its 6 sub-levels, the 1.0 walk,
+##   the ids 1.1 to 1.5; the totals (37) and 7.3 with the last level, 14).
 ## - "a game that cannot be lost earns less when played roughly, never nothing (mini()'s `rough`)": miniOptionsOf
 ##   and the chapters (08 to 14).
 ## - 'turns every marvel the dream can award into an object at home (8.2)': homeObject now; the marvels the chapters'
@@ -144,10 +144,57 @@ func test_has_the_eight_levels_in_order_with_their_titles() -> void:
 	check_eq(Titles.CHAPTER_TITLES.size(), 8)
 	check_eq(Titles.CHAPTER_TITLES[0], "The Greenzone")
 	check_eq(Titles.CHAPTER_TITLES[7], "Back to the Greenzone")
+	# CHAPTERS.map(c => c.number) is [1..8] and their titles CHAPTER_TITLES: the levels ported so far, in order.
+	var n: int = Chapters.CHAPTERS.size()
+	check(n >= 1, "level 1 is ported (phase 08)")
+	var numbers: Array = []
+	var titles: Array = []
+	for c: CampaignTypes.ChapterDef in Chapters.CHAPTERS:
+		numbers.append(c.number)
+		titles.append(c.title)
+	check_eq(numbers, [1, 2, 3, 4, 5, 6, 7, 8].slice(0, n), "the levels' numbers in order")
+	check_eq(titles, Array(Titles.CHAPTER_TITLES).slice(0, n), "their titles")
 
-## The unknown id of 'numbers sub-levels n.1, n.2 ...' (the ids and counts with the chapters).
+## 'numbers sub-levels n.1, n.2 ...' over the levels ported (the totals with the last level, 14).
 func test_numbers_sub_levels_with_unique_ids() -> void:
+	var ids: Array[String] = []
+	var counts: Array = []
+	for c: CampaignTypes.ChapterDef in Chapters.CHAPTERS:
+		counts.append(c.sub_levels.size())
+		for sub: CampaignTypes.SubLevelDef in c.sub_levels:
+			ids.append(sub.id)
+	var unique: Dictionary = {}
+	for id: String in ids:
+		unique[id] = true
+	check_eq(unique.size(), ids.size(), "unique ids")
+	check_eq(counts, [6, 3, 4, 3, 5, 3, 9, 4].slice(0, Chapters.CHAPTERS.size()), "sub-levels per level")
+	check_eq(ids[0], "1.0")
+	check_eq(Chapters.CHAPTERS[0].sub_levels[0].green_zone, 1, "1.0 is the Green Zone walk")
+	for c: CampaignTypes.ChapterDef in Chapters.CHAPTERS:
+		var k: int = 0
+		for sub: CampaignTypes.SubLevelDef in c.sub_levels:
+			if sub.green_zone != 0:
+				continue
+			k += 1
+			check_eq(sub.id, "%d.%d" % [c.number, k], "numbered in order")
+	check_eq(Chapters.find_sub_level("1.3")["chapter"].number, 1, "find_sub_level finds its level")
 	check_eq(Chapters.find_sub_level("9.1"), null)
+
+## 'gives every sub-level a script, a "what happens" and a source' over the levels ported.
+func test_gives_every_sub_level_a_script_a_what_happens_and_a_source() -> void:
+	for c: CampaignTypes.ChapterDef in Chapters.CHAPTERS:
+		check(str(c.professor["text"]).length() > 10, "level %d: the Professor's aside" % c.number)
+		check(StoryMaps.THEMES.has(c.theme), "level %d: its theme" % c.number)
+		for sub: CampaignTypes.SubLevelDef in c.sub_levels:
+			check_eq(sub.happens, sub.happens.to_upper(), sub.id)
+			check(sub.source.length() > 5, sub.id)
+			if sub.green_zone != 0:
+				continue
+			var steps: Array[Step] = sub.script_fn.call()
+			check(steps.size() > 1, sub.id)
+			# Scripts are rebuilt every time they are played.
+			var again: Array[Step] = sub.script_fn.call()
+			check(not is_same(again, steps) and again.size() == steps.size() and not is_same(again[0], steps[0]), sub.id)
 
 func test_parses_every_story_map_and_its_theme() -> void:
 	for key: String in StoryMaps.STORY_MAPS:
