@@ -7,8 +7,8 @@ extends TestCase
 ## The it()s that wait for later code (each comes with it):
 ## - 'has the eight levels in order with their titles': the titles, and CHAPTERS' numbers and titles for the levels
 ##   ported (level 1 since phase 08; the rest with their phases, 10 to 14).
-## - 'no story card ends under TAP TO CONTINUE, upright or sideways...': storyCards and the story card's layout
-##   (phase 09), over every chapter (08 to 14).
+## - 'no story card ends under TAP TO CONTINUE, upright or sideways...': ported in phase 09 over the TS's eight levels
+##   (godot/tests/story_chapters.gd: their ChapterDefs from a fixture, no scripts), at the end of this file.
 ## - 'numbers sub-levels n.1, n.2 ... with unique ids (36, plus the 1.0 Green Zone walk)' and 'gives every sub-level a
 ##   script, a "what happens" and a source': over the levels ported (level 1 since 08: its 6 sub-levels, the 1.0 walk,
 ##   the ids 1.1 to 1.5; the totals (37) and 7.3 with the last level, 14).

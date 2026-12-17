@@ -690,3 +690,10 @@ anything a port session would like to change waits here for the switch-over (pha
 - `followLeader`'s `fits` reads the leader's `cullBox` at every call where the plan could read it once (the same result:
   `fits` runs only while the plan is made; the port reads it once). `src/content/campaign/chapters/helpers.ts`,
   `godot/src/content/campaign/chapters/helpers.gd`; phase 08.
+- On a short upright view (164 x 258) the Wonders Book's band page lays the drummer's pad over < BACK, so a tap on
+  < BACK presses the drummer and the page stays. Kept by the port (the stub of phase 09 places < BACK alone; phase 10
+  ports the pads). `src/ui/story/band/bandPage.ts`, `godot/src/ui/story/band/band_page.gd`; phase 09.
+- Speed: GLOSSARY held sideways measures every page at every resize (`tallestPageSideways` inside `fitCardSideways`):
+  about 110 ms of GDScript per resize on the desktop (upright 2 to 4 ms), more on a phone when it is turned. Memoizing
+  the tallest page by (inner width, compact, heading) changes nothing drawn. `src/ui/screens/glossaryEntries.ts`,
+  `godot/src/ui/screens/glossary_entries.gd`; phase 09.

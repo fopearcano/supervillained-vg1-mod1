@@ -6249,3 +6249,28 @@ Phase 08 (walks and level 1), the deviations from the TS and the plan it took (e
   call's last argument closed on its last line), so the literals check reads ch1.gd's strings in the TS's order.
 - **Automation.** The screens `story-1.1-visor` and `story-1.1-walking` are the lock captures' twins (`Sv.play_story`
   stands for the page at `?story=1.1`); DEBUG > PLAY SCENE lists level 1's sub-levels (a development aid, README D13).
+
+Phase 09 (story flow and screens), the deviations from the TS and the plan it took (each in `docs/godot-port/STATUS.md`,
+"Deviations"; none changes a rule of the game; the owner sees the first three):
+- **The story stops after the ported levels (until phase 14).** `Chapters.CHAPTERS` lists the ported levels (level 1),
+  so where the TS goes on into level 2 (or shows the ending), StoryFlow shows the development card NOT PORTED YET in a
+  debug build and then the story's menu (`Chapters.all_ported()`; a release build and the autopilot open the menu at
+  once, and no ending is logged); the playtest stops at that menu. The title's CONTINUE line then reads THE STORY IS
+  FINISHED: REPLAY ANY LEVEL, as the TS's does once its campaign is done. Phase 14 makes `all_ported()` true.
+- **COUCH, the story menu and the cards count the ported levels.** COUCH shows 0 / 6 scenes and one level cell where the
+  TS shows 0 / 37 and eight; the story menu lists level 1 only. Their tests compare them with the TS's eight levels
+  (`godot/tests/story_chapters.gd` builds those from a fixture).
+- **The Wonders Book's band page is a stub until phase 10.** Its heading, < BACK and CLOSE (PaperButton ported whole),
+  nothing else: no pads, drummer, PLAY or caption; its arrows move nothing.
+- **Shapes.** The story's screens are SvScenes (the TS classes implement Scene), their actions Dictionaries of Callables
+  with snake_case keys; a card's lines are Dictionaries with the TS's keys; the card layout's TS interfaces are inner
+  classes (`StoryCardLayout.CardBlock` with Callables, `CardPiece`, `CardPlan`); GLOSSARY's text mask is
+  `clip_children`. StoryFlow keeps the stand-in's names (`play_log`, `debug_play`...), holds its scene hooks as
+  `StoryFlow.Hooks`, and its pause's actions hold the pause through a weakref (no reference cycle).
+- **COUCH's date** goes through the campaign's clock (`CampaignSave.date_now()`, the harness's under the runners) and
+  Format's time zone (the system's offset), as the save does; the TS reads `Date.now()` of its page.
+- **Automation.** `npm run godot:playtest` (playtest.gd: playtest.mjs's flags, report and exit code; the page errors are
+  the errors logged and the textures missed) and `npm run godot:compare-playtest` (tier 3); the smoke's groups
+  `progress`, `menus` and `controls` stand level-1 scenes in for the TS's checks on later levels (each names the check it
+  stands for; the rest wait for their level's phase); the screens of COUCH, GLOSSARY, the story pause, the snap, the
+  Professor and the Green Zone's card are the lock captures' twins.

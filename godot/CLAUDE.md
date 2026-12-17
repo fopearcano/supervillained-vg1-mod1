@@ -395,6 +395,45 @@ Layers as in the TS (an import points down): `main.gd` and `core/flow` -> `conte
   leave the mutant in place. Before resuming, run every test of the touched files and look for the active mutation in
   the agent's scratch script (its (file, old, new) list: the `new` present, the `old` absent).
 
+## The story's flow and screens (phase 09)
+
+- The full game's story is `flow.story`, a `StoryFlow` (core/flow/story_flow.gd, storyFlow.ts): main_game.gd hands it to
+  Sv (`Sv.story`, `__sv.flow.story`); the phase 07 stand-in StoryPlay is gone, its names kept (`play_log` for the TS's
+  `log`, `play_as`, `debug_play`, `debug_reset`, `debug_skip_current`, `start_sub`, the static `story_ids()`, `"UI"` for
+  DEBUG > STORY UI's development sub-level). Its scene hooks are `StoryFlow.Hooks`; the pause's actions hold the pause
+  through a weakref; Flow hands it bound methods (`_glitch_to_title`, `play_green_zone`): no reference cycle.
+- Until phase 14 `Chapters.CHAPTERS` lists the ported levels: `Chapters.all_ported()` is false, so where the TS would show
+  the ending (or go on into a level not ported) StoryFlow shows the development card NOT PORTED YET in a debug build and
+  opens the story's menu (the autopilot and a release build open it at once); the playtest stops there. Each chapter
+  phase adds its level; phase 14 makes it true and the card goes.
+- Screens that read CHAPTERS (COUCH, the story menu, a level's list, the cards) are compared with the TS's eight levels:
+  `godot/tests/story_chapters.gd` (`StoryChaptersFixture.chapters()`, `swap(list)`, `restore(old)`) builds them, with no
+  scripts, from the fixture `story_chapters/chapters` (scripts/godot/dump/story_chapters.dump.ts).
+- The story's screens are SvScenes (the TS classes implement Scene; not Overlay); their actions are Dictionaries of
+  Callables with snake_case keys (`text_speed_label`); a card is `StoryCardScene.new(game, bg_color: int, lines,
+  on_done)`, its lines `StoryCards`' CardLine Dictionaries (`text` a String or spans, `color`, `scale`, `gap`, `align`,
+  `portrait`, absent keys the TS's undefined). The shared shapes: `docs/godot-port/reference/phase09-design-note.md`.
+- `BandPage` (ui/story/band/band_page.gd) is a stub until phase 10: the heading, < BACK and CLOSE (PaperButton ported
+  whole, `paint` for its `draw`; PAPER, bandPad.ts's, moves to band_pad.gd in 10).
+- A PIXI mask over text (GLOSSARY's text area) is `clip_children` on the mask node, its children the masked ones.
+- COUCH's date: `Format.format_saved_at(saved_at, CampaignSave.date_now())` (the campaign's clock: the harness's under
+  the runners), in Format's time zone.
+- The playtest: `npm run godot:playtest -- --to=1.5 --out=build/PLAYTEST-1.md` (playtest.sh; the TS's flags, written
+  `--flag=value` or `--flag value`; `--out`/`--save` relative to the root), about 12 s for level 1; compare with
+  `npm run godot:compare-playtest -- <report> docs/baselines/playtest-first.md --only=1.1-1.5 [--noise=<ids>]`.
+  `npm run lock -- check playtest save` (10 min) says whether the TS still reproduces the baselines.
+- The smoke's story groups: `progress`, `menus`, `controls` (story-smoke.mjs's, with level-1 stand-ins where the TS
+  uses a later level: each says which check it stands for, the left-out ones name their phase), `story-ui` (DEBUG > STORY
+  UI's sub-level ends as a level ends: the snap, the Professor, NOT PORTED YET, the menu). `--group=a,b` plays several
+  groups in one game.
+- Screens: `recipe_couch`, `recipe_glossary`, `recipe_story_pause`, `recipe_story_snap` and the gz-flow recipe through
+  the story (gz-card) are the lock captures' twins; a page opened at `?story=` is `open_story_page(id)` (the stream
+  reseeded, then `Sv.play_story`); `shot()` checks the draws against the lock's (`docs/baselines/captures.json`: an
+  upright lock shot with another count fails). shot.sh deletes its output PNG first: a failing run leaves none.
+- Gotchas met: a local named `S` shadows the global class `S` (the story's steps): a parse error; calling a menu row's
+  Callable inline in a test keeps its captures alive until the function returns (press through a helper when a weakref
+  check follows); a global class is not a constant expression (no `const E = GlossaryEntries`).
+
 ## Tests
 
 - `godot/tests/unit/test_<ts test name in snake_case>.gd`, one per TS test file (`FILES.md`, tests table), each test a
