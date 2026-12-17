@@ -80,6 +80,8 @@ const SCENARIOS: Dictionary[String, String] = {
 	"gz-ambush-rush": "recipe_gz_ambush",
 	"gz-ambush-scare": "recipe_gz_ambush",
 	"gz-ambush-after": "recipe_gz_ambush",
+	"story-1.1-visor": "recipe_story_1_1",
+	"story-1.1-walking": "recipe_story_1_1",
 	"story-ui-line": "recipe_story_ui",
 	"story-ui-line-old-word": "recipe_story_ui",
 	"story-ui-prof": "recipe_story_ui",
@@ -685,6 +687,37 @@ func _open_briefing() -> bool:
 
 ## The KeyboardEvent.codes StoryUiScene.INPUTS presses, as Godot's keys (KeyboardDevice.code_of gives them back).
 const STORY_UI_KEYS: Dictionary[String, Key] = {"Enter": KEY_ENTER}
+
+
+## scripts/lockCaptures.mjs, capture `story-1.1` (1.1: the sand bucket on his head; standing still, the visor slides
+## down; walking pushes it up), shots story-1.1-visor and story-1.1-walking, step for step: the page at `?story=1.1` is
+## `Sv.play_story("1.1")` from the title; `skipTo(h, ['WalkStep'])` skips the steps (debug_skip, 6 steps apart) until the
+## running one is the walk.
+func recipe_story_1_1() -> bool:
+	var bridge: Node = Runner.sv()
+	if bridge == null or bridge.call("play_story", "1.1") == null:
+		return fail("no story scene for 1.1 (%s)" % top_kind())
+	step(30)
+	var reached: bool = false
+	for k: int in 80:
+		var top_scene: SvScene = game.scenes.top
+		if not (top_scene is StoryScene):
+			return fail("no story scene (%s)" % top_kind())
+		if (top_scene as StoryScene).debug_state()["step"] == "WalkStep":
+			reached = true
+			break
+		(top_scene as StoryScene).debug_skip()
+		step(6)
+	if not reached:
+		return fail("no WalkStep reached")
+	step(150)
+	var visor: float = (game.scenes.top as StoryScene).visor
+	if not (visor > 0.5):
+		return fail("the visor is not down (%s)" % JsNumber.to_str(visor))
+	if not await shot("story-1.1-visor"):
+		return false
+	hold(0.5, -0.5, 90)
+	return await shot("story-1.1-walking")
 
 
 ## DEBUG > STORY UI, the story's UI in turn (no TS twin in the game: automation/story_ui_scene.gd; its TS twin

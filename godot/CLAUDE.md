@@ -365,6 +365,36 @@ Layers as in the TS (an import points down): `main.gd` and `core/flow` -> `conte
   (run.mjs runs it with `scripts/godot/vitest.dump.config.ts`); an area's extra Node producer joins `SCRIPT_DUMPS`;
   fixture names may hold folders (`campaign/skeleton/1.1`).
 
+## Walks and level 1 (phase 08)
+
+- The shared representations of the walk and the chapters (`docs/godot-port/reference/phase08-design-note.md`): a
+  WalkDef, a Pickup, a goal, PaceDef, PilotHint, FightDef, FollowOptions, LullOptions and BandSpotDef are Dictionaries
+  with the TS's camelCase keys in the TS literal's order; a hook is a Callable taking exactly the parameters the walk
+  passes (`onAction` (ctx, w), `onUpdate` (ctx, w, dt), `pilot` (ctx, w, p), `onReset` and `caughtBack` (ctx, w),
+  `onPerform` (ctx, w, mode), a branch's condition the state), even where the TS's arrow takes fewer; an absent key,
+  null or an empty Callable is the TS's undefined, read with JS truthiness (`WalkStep._truthy`). `WalkState` is a
+  RefCounted (`w.data` a Dictionary). The fight rules' TS interfaces are inner classes (`CombatRules.Foe`,
+  `CutOff.Rush`, `DirtyTrick.Trick`, `Toll.TollState`); string unions are Strings with the TS text.
+- A TS closure that reads the scene and is stored on something the step holds (`w.spawn`, the toll's stores,
+  `onKnockedDown`) is a bound method of the step reading the scene through a WeakRef (`_ctx_ref`), and the World it
+  captured through another (`_world_ref`); a helper's closure state (followLeader's waypoints, blockGap's last bump,
+  lullWalk's phases, a band spot's plays) is a small RefCounted scope its lambdas capture.
+- A step that builds nodes when it is made (the walk: its deco, cones, rings, flames and pointer) frees the ones no
+  parent holds when it is freed (`NOTIFICATION_PREDELETE`): scripts are built whole, and a walk built and never started
+  would leak them (JS's collector took them).
+- Chapters (`chN.gd`): each sub-level's SubLevelDef is made by `_sub_N_M()` just before `script_N_M()`, so the text
+  stays in the TS's order for the literals check; the closures are written inline as the TS writes them: Godot 4.8
+  parses a multi-line lambda as a dictionary value, and as a call's last argument when its last statement closes the
+  call on its own line (`...emote("bark")),`), never with the `)` on a line of its own. A walk built inside a running
+  closure (`ctx.insert([S.walk(...)])`) goes through `S` too.
+- `npm run godot:trace -- --story=1.1 --steps=6000` runs level 1 whole (1.1 to 1.5, steps 1 to 4,667); from the
+  first step of 2.1 the TS plays on and the port (no level 2) goes back to the DEBUG menu: a difference there is
+  expected until the next level is ported. `npm run godot:screens -- story-1.1-visor story-1.1-walking` are the lock
+  captures' twins (`recipe_story_1_1`: `Sv.play_story` stands for the page at `?story=`).
+- Interrupted agents: a container restart stops a workflow's agents mid-task; one cut off during a mutation check may
+  leave the mutant in place. Before resuming, run every test of the touched files and look for the active mutation in
+  the agent's scratch script (its (file, old, new) list: the `new` present, the `old` absent).
+
 ## Tests
 
 - `godot/tests/unit/test_<ts test name in snake_case>.gd`, one per TS test file (`FILES.md`, tests table), each test a
