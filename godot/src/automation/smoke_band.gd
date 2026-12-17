@@ -14,9 +14,10 @@
 ## (`_fresh_page`: nothing saved, the default settings, the title) and ends on the title with nothing saved
 ## (`_leave`), as the phase 09 groups do.
 ##
-## Levels 1 to 3 are ported: where a TS check plays a later level, a level 2-3 scene that plays the same code path
-## stands for it (written beside the check, with the TS check it stands for); a check with no such stand-in is left out
-## with the phase that brings it back (11: level 4; 12: levels 5-6; 13: level 7; 14: level 8).
+## Levels 1 to 4 are ported (4.1's trumpeter is played as the TS plays it since phase 11): where a TS check plays a
+## later level, a level 2-3 scene that plays the same code path stands for it (written beside the check, with the TS
+## check it stands for); a check with no such stand-in is left out with the phase that brings it back (12: levels 5-6;
+## 13: level 7; 14: level 8).
 class_name SmokeBand
 extends RefCounted
 
@@ -32,7 +33,7 @@ func _init(p_runner: Smoke) -> void:
 ## The six instruments (the TS's ALL: systems/campaign/band.gd's BAND_IDS).
 const ALL: Array[String] = ["echo-bucket", "squeak-pulley", "silver-trumpet", "last-chalk", "campaign-pot", "mail-rings"]
 
-## The stand-in for the TS's instrument cases (5.5's chalk stub, 7.3's cook's pot, 4.1's trumpet, 7.7's mail rings):
+## The stand-in for the TS's instrument cases of later levels (5.5's chalk stub, 7.3's cook's pot, 7.7's mail rings):
 ## 3.1's squeaking pulley on the tip of the last pier (BandSteps.band_spot, 'squeak-pulley'), played in its walk LOOK AT
 ## THE SHIPS as the TS's are in theirs (a thing on the stage with its note, as the chalk stub and the pot; played by the
 ## action, KeyJ, its sound 'bandPulley').
@@ -40,6 +41,13 @@ const STAND_IN: String = "3.1"
 const SHIPS: String = "LOOK AT THE SHIPS"
 const PULLEY: String = "squeak-pulley"
 const PULLEY_SOUND: String = "bandPulley"
+## The TS's case of 4.1 (`{ sub: '4.1', walk: /THE STERN/, id: 'silver-trumpet', sound: 'bandTrumpet', actor:
+## 'trumpeter', also: 'bark' }`): the trumpeter on the deck, his silver trumpet answering a bark (KeyB).
+const TRUMPET_SUB: String = "4.1"
+const STERN: String = "THE STERN"
+const TRUMPET: String = "silver-trumpet"
+const TRUMPET_SOUND: String = "bandTrumpet"
+const TRUMPETER: String = "trumpeter"
 
 
 ## story-smoke.mjs's wrapped `audio.play` (`window.__played`, `window.__voices`): every sound asked for, and how many
@@ -70,18 +78,20 @@ func _check(ok: bool, what: String, group: String = "band") -> bool:
 	return r.check(ok, "%s: %s" % [group, what])
 
 
-## story-smoke.mjs's `bandChecks`. The TS's instrument cases (5.5, 7.3, 4.1, 7.7 twice) are, here, 3.1's squeaking
-## pulley (STAND_IN), pressed with KeyJ and again with KeyB as the TS's cases press theirs: a press far from it finds
-## nothing, beside it it plays and is found, its note gone, the walk goes on to its end (3.1's walk has three ships to
-## look at where the TS's have a goal to reach); the scene finished saves it (the pulley alone).
-## Then (the TS's 5.5) played and the walk left at once, the close-up still shows; (the TS's 7.3) walked past without a
-## press, nothing found. The finale's page (the TS's 8.2, once the radiator is knocked) is opened on 3.1 started with
-## all six found and the radiator struck, from the story pause's WONDERS BOOK and BAND > as the TS opens it: PLAY shows,
-## the band plays with the radiator keeping time, a part tapped drops out on the beat and comes back, Enter does the
-## same, STOP, Escape closes the Book and stops the loop, one loop at a time, to the background stops it, SOUND OFF the
-## pads move and nothing sounds, < BACK stops it with no burst coming back, a resize keeps the page. Left out: 4.1's
-## bark heard as far as the bell is lowered (phase 11: the trumpeter), 7.7's two routes (phase 13: the flags'
-## comradeship), 8.2's radiator knocked three times and its save with the drummer (phase 14).
+## story-smoke.mjs's `bandChecks`. The TS's instrument cases of later levels (5.5, 7.3, 7.7 twice) are, here, 3.1's
+## squeaking pulley (STAND_IN), pressed with KeyJ as the TS's cases press theirs: a press far from it finds nothing,
+## beside it it plays and is found, its note gone, the walk goes on to its end (3.1's walk has three ships to look at
+## where the TS's have a goal to reach); the scene finished saves it (the pulley alone). 4.1's case is the TS's
+## (since phase 11): the walk to the stern, the trumpeter, a bark far from him finds nothing, beside him the trumpet and
+## the bark are heard and it is found, the goal goes on; then a bark 1.9 tiles away, with the bell lowered, gets the
+## BAH. Then (the TS's 5.5) played and the walk left at once, the close-up still shows; (the TS's 7.3) walked past
+## without a press, nothing found. The finale's page (the TS's 8.2, once the radiator is knocked) is opened on 3.1
+## started with all six found and the radiator struck, from the story pause's WONDERS BOOK and BAND > as the TS opens
+## it: PLAY shows, the band plays with the radiator keeping time, a part tapped drops out on the beat and comes back,
+## Enter does the same, STOP, Escape closes the Book and stops the loop, one loop at a time, to the background stops it,
+## SOUND OFF the pads move and nothing sounds, < BACK stops it with no burst coming back, a resize keeps the page. Left
+## out: 7.7's two routes (phase 13: the flags' comradeship), 8.2's radiator knocked three times and its save with the
+## drummer (phase 14).
 func band() -> bool:
 	var errors_before: int = Runner._counter.errors.size()
 	var f: Flow = r.flow() as Flow
@@ -104,13 +114,31 @@ func band() -> bool:
 
 	# Each instrument: a press far from it finds nothing, beside it plays and finds it, the goal goes on. (The TS's
 	# cases: 5.5 CHALK STUB, 7.3 COOK'S POT, 4.1 THE STERN (the trumpeter, KeyB and its bark), 7.7 ALEAUME'S SLEEVE with
-	# and without comradeship: phases 12, 13, 11 and 13; 3.1's pulley stands for them, pressed as the TS presses them:
-	# KeyJ (the chalk stub's, the pot's and the rings' key: bandSpot's 'scene' mode), then KeyB (the trumpet's: its
-	# 'bark' mode; the trumpeter's bark and answer wait for phase 11).)
+	# and without comradeship. 5.5, 7.3 and 7.7 (phases 12 and 13): 3.1's pulley stands for them, pressed as the TS
+	# presses them: KeyJ (the chalk stub's, the pot's and the rings' key: bandSpot's 'scene' mode). 4.1 as the TS plays
+	# it.)
 	_instrument_case("KeyJ", STAND_IN, true)
-	_instrument_case("KeyB", STAND_IN + " (by a bark)", false)
+	_trumpet_case()
 
-	# (TS: "4.1: a bark 1.9 tiles away, with the bell lowered, gets the BAH": phase 11, the trumpeter of level 4.)
+	# 4.1: the bark is heard as far as the bell is lowered (the hint asks for it there), not only up close.
+	_start(TRUMPET_SUB, [], false)
+	if _to_walk(STERN) != "":
+		_wait_arrived(TRUMPETER)
+		var tr: Dictionary = _spot_actor(TRUMPETER)
+		# (The TS reads the trumpeter without a check: none, and its `tr.x` throws, a page error. Here a missing
+		# trumpeter fails the check below.)
+		if not tr.is_empty():
+			_place(float(tr["x"]) + 1.6, float(tr["y"]) + 1)
+		r.wait_ms(300)
+		var lowered: Variant = _trumpet_lowered()
+		_played()
+		r.key("KeyB", 0)
+		r.wait_ms(900)
+		var q: Array[String] = _played()
+		_check(not tr.is_empty() and lowered == true and q.has(TRUMPET_SOUND) and _found(_band_now(), TRUMPET),
+			"4.1: a bark 1.9 tiles away, with the bell lowered, gets the BAH (%s)" % ",".join(q))
+	else:
+		_check(false, "4.1: the walk to the stern")
 
 	# 5.5: played, then the walk left at once: the close-up still shows (it waits on the scene's clock). Here 3.1's pulley
 	# (bandSpot's `found`: the close-up `later` on the scene's clock, the same path as the chalk stub's); 3.1's walk has no
@@ -324,6 +352,94 @@ func _instrument_case(press: String, case_name: String, save: bool) -> void:
 		and (saved_band as Dictionary).get("radiator") == false,
 		"%s finished: saved with the pulley (the TS's 8.2 saved with the drummer: phase 14) (%s)" % [case_name,
 		JsJson.stringify(saved_band)])
+
+
+## The TS's instrument case of 4.1 (TRUMPET_SUB, as the TS plays it): the walk to the stern; the trumpeter (an actor:
+## the TS waits up to 40 x 150 ms for him to arrive, then 300 ms; an actor has no note to check); a bark (KeyB) four
+## tiles from him finds nothing; beside him (0.9, 0.5 off) the trumpet ('bandTrumpet') and the bark ('bark') are heard
+## and the silver trumpet is found; set at the walk's goal (`toGoal`), the goal goes on.
+func _trumpet_case() -> void:
+	var case_name: String = TRUMPET_SUB
+	_start(TRUMPET_SUB, [], false)
+	var o: String = _to_walk(STERN)
+	_check(o != "", "%s: the walk \"%s\"" % [case_name, o if o != "" else "null"])
+	if o == "":
+		return
+	_wait_arrived(TRUMPETER)
+	r.wait_ms(300)
+	var at: Dictionary = _spot_actor(TRUMPETER)
+	if at.is_empty():
+		_check(false, "%s: no trumpeter on the deck (the TS's `at.x` throws there: a page error)" % case_name)
+		return
+	_place(float(at["x"]) + 4, float(at["y"]))
+	r.key("KeyB", 0)
+	r.wait_ms(500)
+	var far: Dictionary = _band_now()
+	_check(not far.is_empty() and not _found(far, TRUMPET), "%s: a press far from it finds nothing" % case_name)
+	_place(float(at["x"]) + 0.9, float(at["y"]) + 0.5)
+	r.wait_ms(200)
+	_played()
+	r.key("KeyB", 0)
+	r.wait_ms(900)
+	var p: Array[String] = _played()
+	_check(_found(_band_now(), TRUMPET) and p.has(TRUMPET_SOUND) and p.has("bark"),
+		"%s: beside it, %s played and found (%s)" % [case_name, TRUMPET, ",".join(p)])
+	# (The TS's `toGoal` reads `c.goal.x` of the running step: no walk with a goal there throws, a page error that ends
+	# the run. Here that fails a check of its own and the case ends, as the TS's run did.)
+	if not _to_walk_goal():
+		_check(false, "%s: no walk with a goal to set him at (%s; the TS's `toGoal` throws there: a page error)" % [
+			case_name, _objective()])
+		return
+	r.wait_ms(700)
+	var after: String = _objective()
+	_check(not after.contains(STERN), "%s: the goal goes on (%s)" % [case_name, after])
+
+
+## The TS's wait for an actor of the scene on top to arrive (`for (k < 40 && !actor(n).arrived) wait(150)`): 40 looks
+## at most, 150 ms apart (an idle actor never arrives: the whole 6 s, as in the TS).
+func _wait_arrived(actor_name: String) -> void:
+	var k: int = 0
+	while k < 40 and not _arrived(actor_name):
+		r.wait_ms(150)
+		k += 1
+
+
+func _arrived(actor_name: String) -> bool:
+	var t: SvScene = r.top()
+	var a: Actor = (t as StoryScene).actor(actor_name) if t is StoryScene else null
+	return a != null and a.arrived
+
+
+## story-smoke.mjs `spot(actor)`: the actor's place, {x, y} ({} when no story scene is on top or no such actor; an actor
+## has no `cue`, the TS's undefined).
+func _spot_actor(actor_name: String) -> Dictionary:
+	var t: SvScene = r.top()
+	var a: Actor = (t as StoryScene).actor(actor_name) if t is StoryScene else null
+	return {"x": a.gx, "y": a.gy} if a != null else {}
+
+
+## `world.entities.find((x) => x.kind === 'trumpet')?.lowered`: the trumpet's bell lowered (null when there is none).
+func _trumpet_lowered() -> Variant:
+	var t: SvScene = r.top()
+	var w: World = (t as StoryScene).world if t is StoryScene else null
+	if w == null:
+		return null
+	for e: Entity in w.entities:
+		if e.get("kind") == "trumpet":
+			return e.get("lowered")
+	return null
+
+
+## story-smoke.mjs `toGoal` for a walk with a goal: Zampano set at the running walk's goal (`c.goal`; the TS's
+## `t.current?.inner ?? t.current`, a ResumeStep never wrapping another); the walk ends at its next frame, as in play.
+## False, and nobody moved, when the running step is no walk with a goal (the TS's `c.goal.x` throws there).
+func _to_walk_goal() -> bool:
+	var c: Step = _current()
+	var goal: Variant = c.get("_goal") if c != null and c.kind == "WalkStep" else null
+	if not goal is SvProjection.Vec2:
+		return false
+	_place((goal as SvProjection.Vec2).x, (goal as SvProjection.Vec2).y)
+	return true
 
 
 ## story-smoke.mjs `start`: a fresh campaign with this band (the TS's `flags`, 7.7's routes, wait for phase 13), saved,

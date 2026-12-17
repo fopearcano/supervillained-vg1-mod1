@@ -1,13 +1,14 @@
 ## Port of src/content/campaign/chapters/index.ts
 ## The levels of the campaign. Until phase 14 CHAPTERS lists the ported levels only (level 1 since phase 08, levels 2
-## and 3 since phase 10; the TS lists [CH1, CH2, CH3, CH4, CH5, CH6, CH7, CH8]): each chapter phase adds its level here.
+## and 3 since phase 10, level 4 since phase 11; the TS lists [CH1, CH2, CH3, CH4, CH5, CH6, CH7, CH8]): each chapter
+## phase adds its level here.
 ## Godot-only until phase 14: LEVELS_IN_GAME and `all_ported()`, which StoryFlow asks before it shows the ending (where
 ## the TS goes on into a level the port has not yet: the development card NOT PORTED YET, then the story's menu).
 class_name Chapters
 extends RefCounted
 
 ## The eight levels of the VG1 design, in order.
-static var CHAPTERS: Array[CampaignTypes.ChapterDef] = [Ch1.CH1, Ch2.CH2, Ch3.CH3]
+static var CHAPTERS: Array[CampaignTypes.ChapterDef] = [Ch1.CH1, Ch2.CH2, Ch3.CH3, Ch4.CH4]
 
 ## Godot-only (see the header): the TS's number of levels.
 const LEVELS_IN_GAME: int = 8

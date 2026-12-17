@@ -56,6 +56,16 @@
  * to: it read a `root` the two containers lack), Zampano put at the place given (the camera snapped on him), ENV_AFTER
  * steps, the shot.
  *
+ * The scenarios (phase 11): the mini-games' boards as scripts/screenshot.mjs's `minigames` scenario shoots them, but
+ * stepped and seeded in the harness so that the Godot twin (screens.gd's recipe_mg, MG_SHOTS: the same list) shoots the
+ * same moment: mg-parade, mg-rowing, mg-parade-retry, mg-boat-rough, mg-boat through the real 4.1, 4.2 and 4.3
+ * (`?story=<id>`), mg-ladders, mg-tug-row, mg-tug through the TS twin of the port's DEBUG > GAMES
+ * (scripts/godot/debug_games.ts, imported in the page and mounted as the game's only scene over the sprite viewer the
+ * page boots on), each with its -landscape twin (the page turned to 860 x 400 first). The scenario's wall-clock waits
+ * are steps at 60 a second (the fraction of a step carried to the next wait), its waitForFunctions are asked before each
+ * step, its keys are KeyboardEvents dispatched on the window (a key down and a key up): the page, 300 ms, skipped on to
+ * the mini-game (140 ms between skips), the shot's presses, the shot (its draws printed, as the Godot shot prints its).
+ *
  * SV_SHOTS_PORT: the dev server's port (5270 by default; the dump uses 5230, the bake 5240, the filter cards 5250, the
  * traces 5260).
  */
@@ -152,6 +162,28 @@ for (const bank of ['new', 'current']) {
     SCENARIOS[`env-${bank}-${label}`] = { env: [bank, ...spec] };
     if (bank === 'new' && ['ch03-venice', 'ch03-lido', 'ch03-stMarks'].includes(label)) SCENARIOS[`env-${bank}-${label}-landscape`] = { env: [bank, ...spec], landscape: true };
   }
+}
+
+/**
+ * The mini-games' boards (phase 11; godot/src/automation/screens.gd MG_SHOTS, the same list): name -> [how the page
+ * opens ('story': `?story=<id>`; 'games': the TS twin of DEBUG > GAMES's game, mounted), the sub-level or the game's
+ * key, which mini-game of the scene]. scripts/screenshot.mjs's `minigames`, stepped.
+ */
+const MG_SHOTS = {
+  'mg-parade': ['story', '4.1', 1],
+  'mg-rowing': ['story', '4.3', 1],
+  'mg-parade-retry': ['story', '4.1', 1],
+  'mg-boat-rough': ['story', '4.2', 1],
+  'mg-boat': ['story', '4.2', 1],
+  'mg-ladders': ['games', 'ladders', 1],
+  'mg-tug-row': ['games', 'tug-row', 1],
+  'mg-tug': ['games', 'tug', 1],
+};
+/** The beat games' tempo as the scenario writes it (STORY.PARADE.BPM 72, STORY.ROWING.BPM 64). */
+const MG_BPM = { 'mg-parade': 72, 'mg-rowing': 64 };
+for (const [name, spec] of Object.entries(MG_SHOTS)) {
+  SCENARIOS[name] = { mg: spec };
+  SCENARIOS[`${name}-landscape`] = { mg: spec, landscape: true };
 }
 
 if (!existsSync('package.json') || !existsSync('godot/project.godot')) {
@@ -252,6 +284,121 @@ async function envShot(name, sc) {
   writeFileSync(`${OUT}/${name}.png`, png);
   await page.context().close();
   console.log(`ts_shots: ${name} (${query}, ${map}${at ? ` at ${at.join(', ')}` : ''}${sc.landscape ? ', sideways' : ''}) -> ${OUT}/${name}.png (draws ${draws})`);
+  for (const e of errors) problems.push(`${name}: ${e}`);
+}
+
+/** A mini-game's board (phase 11, see the header): screenshot.mjs's `minigames` recipe for it, stepped; the shot. */
+async function mgShot(name, sc) {
+  const [how, what, nth] = sc.mg;
+  const shotName = name.replace(/-landscape$/, '');
+  const errors = [];
+  const query = how === 'story' ? `?story=${what}` : '?debug=sprites&char=zampano';
+  const page = await openStepped(browser, { port: PORT, query, seed: 1, onError: (e) => errors.push(e) });
+  if (sc.landscape) {
+    await page.setViewportSize(LANDSCAPE_VIEWPORT);
+    await page.evaluate(() => window.__sv.game.resize());
+    await settle(page);
+  }
+  if (how === 'games') {
+    await page.evaluate(async (key) => {
+      const m = await import('/scripts/godot/debug_games.ts');
+      m.mountDebugGame(window.__sv.game, key);
+    }, what);
+    await settle(page);
+  }
+  const info = await page.evaluate(() => {
+    const g = window.__sv.game;
+    return { top: window.__sv.top().constructor.name, w: g.width, h: g.height };
+  });
+  if (info.top !== 'StoryScene') errors.push(`the top scene is ${info.top}, not a story scene`);
+  if (!!sc.landscape !== info.w > info.h) errors.push(`the view is ${info.w}x${info.h}`);
+  // The scenario's waits, in steps at 60 a second (screens.gd's wait_ms).
+  let units = 0;
+  const waitMs = async (ms) => {
+    units += ms * 60;
+    const n = Math.floor(units / 1000);
+    units -= n * 1000;
+    if (n > 0) await step(page, n);
+  };
+  const key = (code) =>
+    page.evaluate((c) => {
+      window.dispatchEvent(new KeyboardEvent('keydown', { code: c, key: c }));
+      window.dispatchEvent(new KeyboardEvent('keyup', { code: c, key: c }));
+    }, code);
+  /** waitForFunction stepped (screens.gd's until_step): `pred` (run in the page) before each step, at most `max` steps. */
+  const until = async (pred, arg, what, max) => {
+    for (let k = 0; k <= max; k++) {
+      if (await page.evaluate(pred, arg)) return true;
+      if (k < max) await step(page, 1);
+    }
+    errors.push(`${what}: not reached in ${max} steps`);
+    return false;
+  };
+  await waitMs(300);
+  // skipTo(page, 'MiniGameStep', nth), 140 ms between skips.
+  let seen = 0;
+  let reached = false;
+  for (let k = 0; k < 60; k++) {
+    const st = await page.evaluate(() => window.__sv.top().debugState?.() ?? null);
+    if (!st) break;
+    if (st.step === 'MiniGameStep' && ++seen >= nth) {
+      reached = true;
+      break;
+    }
+    await page.evaluate(() => window.__sv.top().debugSkip());
+    await waitMs(140);
+  }
+  let ok = reached;
+  if (!reached) errors.push(`${what}: no mini-game reached`);
+  if (ok && (shotName === 'mg-parade' || shotName === 'mg-rowing')) {
+    const bpm = MG_BPM[shotName];
+    for (let k = 0; k < 3 && ok; k++) {
+      ok = await until((at) => (window.__sv.top().current?.game?.time ?? -99) >= at, (k * 60) / bpm - 0.02, `the beat game's clock at beat ${k}`, 900);
+      if (ok) await key('Space');
+    }
+    await waitMs(150);
+  } else if (ok && shotName === 'mg-parade-retry') {
+    ok = await until(() => !!window.__sv.top().current?.choice?.live, null, "the parade's TRY AGAIN", 1500);
+    if (ok) await key('ArrowDown');
+    await waitMs(150);
+  } else if (ok && shotName === 'mg-boat-rough') {
+    for (let k = 0; k < 12; k++) {
+      await key('Space');
+      await waitMs(100);
+    }
+    await waitMs(1300);
+    const rough = () => page.evaluate(() => window.__sv.top().debugState?.().metrics.minis.includes('BoatGame:won(rough)') ?? false);
+    for (let k = 0; k < 25 && !(await rough()); k++) {
+      await key('Space');
+      await waitMs(520);
+    }
+    if (!(await rough())) errors.push('4.2: no rough crossing');
+    await waitMs(300);
+  } else if (ok && shotName === 'mg-boat') {
+    for (let k = 0; k < 5; k++) {
+      await key('Space');
+      await waitMs(520);
+    }
+    await key('Space');
+    await waitMs(60);
+    await key('Space');
+    await waitMs(200);
+  } else if (ok && shotName === 'mg-ladders') {
+    for (let k = 0; k < 9; k++) {
+      await key('ArrowUp');
+      await waitMs(160);
+    }
+    await waitMs(900);
+  } else if (ok && (shotName === 'mg-tug-row' || shotName === 'mg-tug')) {
+    for (let k = 0; k < 8; k++) {
+      await key('Space');
+      await waitMs(140);
+    }
+  }
+  const { png, draws } = await capture(page);
+  writeFileSync(`${OUT}/${name}.png`, png);
+  await page.context().close();
+  console.log(`ts_shots: ${name} (${how === 'story' ? `?story=${what}` : `DEBUG > GAMES ${what}`}${sc.landscape ? ', sideways' : ''}, view ${info.w}x${info.h}) -> ${OUT}/${name}.png (draws ${draws})`);
   for (const e of errors) problems.push(`${name}: ${e}`);
 }
 
@@ -547,6 +694,10 @@ try {
     }
     if (sc.flow) {
       await flowShot(name, sc);
+      continue;
+    }
+    if (sc.mg) {
+      await mgShot(name, sc);
       continue;
     }
     if (sc.char === null && castKey === null) {

@@ -20,6 +20,10 @@ extends TestCase
 ## - phase 07: the rows PLAY SCENE and STORY UI (after STAGES); PLAY SCENE's list and picks are checked in
 ##   test_story_play.gd, STORY UI in test_story_ui_scene.gd;
 ## - phase 08: PLAY SCENE lists level 1, 1.0 (the Green Zone walk, with its briefing) to 1.5: test_story_play.gd too.
+## - phase 10: BAND, the Wonders Book on the band's page with the whole band, never saved.
+## - phase 11: GAMES (after BAND), the mini-games in a list; a pick plays one alone (automation/debug_games.gd) over the
+##   list, on its scene's stage, with its chapter's options and rewards, never saved; its MENU, Android Back and its
+##   end come back to the list under a glitch, the music before put back.
 
 const SCRATCH: String = "user://test-storage/debug-menu/"
 const DT: float = 1.0 / 60.0
@@ -91,9 +95,9 @@ func test_the_menu_has_sprites_sounds_stages_and_art() -> void:
 	var game: Game = _begin()
 	var menu: DebugMenuScene = _menu_on(game)
 	check_eq(_labels(menu.menu), PackedStringArray(["GREEN ZONE", "OPTIONS", "CONTROLS", "CONFIRM", "SPRITES", "SOUNDS",
-		"STAGES", "PLAY SCENE", "STORY UI", "BAND", "ART: CURRENT", "QUIT"]), "the rows")
+		"STAGES", "PLAY SCENE", "STORY UI", "BAND", "GAMES", "ART: CURRENT", "QUIT"]), "the rows")
 	check_eq(menu.actions.keys(), ["green_zone", "options", "controls", "confirm", "sprites", "sounds", "stages",
-		"play_scene", "story_ui", "band", "art", "quit"], "the actions")
+		"play_scene", "story_ui", "band", "games", "art", "quit"], "the actions")
 	_end(game)
 
 
@@ -116,6 +120,138 @@ func test_band_opens_the_book_on_the_whole_band() -> void:
 		book.back()
 		game.loop.step_now(5)
 	check(game.scenes.top == menu and menu.root.visible, "the Book's close brings the menu back")
+	_end(game)
+
+
+## GAMES (phase 11), each game as the TS chapter gives it (godot/src/automation/debug_games.gd, its TS twin
+## scripts/godot/debug_games.ts): key -> [the sub-level's id, its title, the level's number, its music, the stage the
+## game is played on, the game's kind, what each result earns (the mini() options, as JSON)].
+const GAMES: Dictionary[String, Array] = {
+	"parade": ["4.1", "Veni Creator", 4, "level4", "ship", "RhythmGame",
+		'{"won":{"sentiment":8,"marvel":"THE FLEET LEAVING VENICE"},"lost":{"sentiment":2,"marvel":"THE FLEET LEAVING VENICE"}}'],
+	"skiff": ["4.2", "Horses below deck", 4, "level4", "ship", "BoatGame", '{"won":{"sentiment":4},"rough":{"sentiment":2}}'],
+	"rowing": ["4.3", "Rumours on deck", 4, "level4", "deckToDeck", "RhythmGame", '{"won":{"sentiment":4},"lost":{"sentiment":1}}'],
+	"ladders": ["5.2", "A cross above the wall", 5, "level5", "zara", "LaddersGame",
+		'{"won":{"supervillained":4},"rough":{"supervillained":2}}'],
+	"tug-row": ["7.1", "Looking both ways", 7, "level7", "city", "TugGame", '{"lost":{"sentiment":3}}'],
+	"tug": ["7.7", "The hole in the wall", 7, "level7", "breach", "TugGame", '{"lost":{"sentiment":6}}'],
+}
+
+
+## A story scene off the stack: its exit and the scene manager queue its nodes (queue_free), which the test runner never
+## flushes: freed here, with the scene's root.
+static func _free_story(scene: StoryScene) -> void:
+	for n: Variant in [scene.world_fx, scene.particles, scene.popups, scene.root]:
+		if is_instance_valid(n) and (n as Node).is_queued_for_deletion():
+			var parent: Node = (n as Node).get_parent()
+			if parent != null:
+				parent.remove_child(n)
+			(n as Node).free()
+	if is_instance_valid(scene.root):
+		scene.root.free()
+
+
+## The running step of a story scene, unwrapped from its ResumeStep ("" when none).
+static func _step_kind(scene: StoryScene) -> String:
+	var c: Variant = scene.current
+	while c != null and (c as Step).kind == "ResumeStep":
+		c = (c as Object).get("inner")
+	return (c as Step).kind if c != null else ""
+
+
+## How many things a board draws: graphics with instructions, sprites with a texture, texts with something to say (the
+## visible ones under `n`).
+static func _drawn(n: Node) -> int:
+	var count: int = 0
+	if n is CanvasItem and not (n as CanvasItem).visible:
+		return 0
+	if n is SvGraphics and not (n as SvGraphics).instructions.is_empty():
+		count += 1
+	elif n is Sprite2D and (n as Sprite2D).texture != null:
+		count += 1
+	elif n is PixelText and not (n as PixelText).content.is_empty():
+		count += 1
+	for c: Node in n.get_children():
+		count += _drawn(c)
+	return count
+
+
+## GAMES (phase 11): the list (every game, then BACK); each pick plays that game alone over the list (hidden under it):
+## a story scene on a fresh campaign with the sub-level's id and title and its level's number, the level's music
+## started, the game's stage built, then its mini() step running with the options and rewards its chapter gives (the
+## board drawn in the scene's game layer, the stage hidden when the game hides it; 7.1's bleach); MENU (Escape), Android
+## Back and its end come back to the list under a glitch, the music before put back. Nothing is saved.
+func test_games_plays_each_game_alone_and_comes_back() -> void:
+	var game: Game = _begin()
+	if not Textures.textures.has("zampano_idle_S_0"):
+		Build.build_global_textures(EnvironmentArt.environment_art_bank())
+	else:
+		EnvironmentArt.preload_environment_art(EnvironmentArt.environment_art_bank())
+	game.audio.set_track("intro")
+	var menu: DebugMenuScene = _menu_on(game)
+	menu.actions["games"].call()
+	var list: DebugListScene = game.scenes.top as DebugListScene
+	check(list != null, "GAMES opens the list (%s)" % game.scenes.top.kind)
+	if list == null:
+		_end(game)
+		return
+	check(not menu.root.visible, "the menu's rows hidden under it")
+	check_eq(list.names, PackedStringArray(DebugGames.KEYS), "every game, in order")
+	check_eq(", ".join(PackedStringArray(DebugGames.KEYS)), ", ".join(PackedStringArray(GAMES.keys())), "the games the test knows")
+	list.resize(game.width, game.height)
+	game.loop.step_now(30)
+	check_eq(_labels(list.menu), PackedStringArray(["PARADE (4.1)", "SKIFF (4.2)", "ROWING (4.3)", "LADDERS (5.2)",
+		"TUG ROW (7.1)", "TUG (7.7)", "BACK"]), "the rows")
+	var leave: int = 0
+	for key: String in DebugGames.KEYS:
+		var want: Array = GAMES[key]
+		check(list.pick(key), "%s picked" % key)
+		var scene: StoryScene = game.scenes.top as StoryScene
+		check(scene != null, "%s: a story scene over the list (%s)" % [key, game.scenes.top.kind])
+		if scene == null:
+			continue
+		check(not list.root.visible, "%s: the list hidden under it" % key)
+		check_eq([scene.sub.id, scene.sub.title, scene.chapter.number], [want[0], want[1], want[2]], "%s: the sub-level" % key)
+		check_eq(game.audio.current_track(), want[3], "%s: its level's music" % key)
+		check(game.audio.wants_music(), "%s: the music wanted" % key)
+		game.loop.step_now(3)
+		check_eq(scene.map_key, want[4], "%s: its stage" % key)
+		check_eq(_step_kind(scene), "MiniGameStep", "%s: the mini-game running" % key)
+		var step: MiniGame.MiniGameStep = scene.current as MiniGame.MiniGameStep
+		if step == null or step.game == null:
+			_free_story(scene)
+			continue
+		check_eq(step.game.kind, want[5], "%s: the game" % key)
+		check_eq(JsJson.stringify(MiniGame.mini_options_of(step)), want[6], "%s: what each result earns" % key)
+		check(step.game.root.get_parent() == scene.game_layer, "%s: the board in the game layer" % key)
+		check(_drawn(step.game.root) > 0, "%s: the board draws" % key)
+		check_eq(scene.stage_layer.visible, not step.game.hides_stage, "%s: the stage hidden as the game wants" % key)
+		if key == "tug-row":
+			check_bits(scene.bleach, -0.6, "7.1's bleach")
+		# Out: MENU (Escape), Android Back, then the end (the game skipped: the script is over).
+		match leave % 3:
+			0:
+				game.input.trigger("menu")
+			1:
+				game.scenes.top.back()
+			2:
+				scene.debug_skip()
+		game.loop.step_now(1)
+		if leave % 3 == 2:
+			check(bool(scene.debug_state()["finished"]), "%s: skipped to its end" % key)
+		check(game.transition.busy, "%s: a glitch" % key)
+		game.loop.step_now(120)
+		check(game.scenes.top == list and list.root.visible, "%s: back to the list (%s)" % [key, game.scenes.top.kind])
+		check_eq(game.audio.current_track(), "intro", "%s: the music before put back" % key)
+		_free_story(scene)
+		leave += 1
+	check_eq(Storage.get_value(CampaignSave.KEY, null), null, "nothing saved")
+	# Without a game of that key: nothing.
+	menu.play_game("nowhere")
+	check(game.scenes.top == list, "no game of that key")
+	list.back()
+	check(game.scenes.top == menu and menu.root.visible, "BACK closes the list (%s)" % game.scenes.top.kind)
+	SvRandom.seed(1)
 	_end(game)
 
 

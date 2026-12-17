@@ -9,9 +9,11 @@
 ## `stages` (DEBUG > STAGES: every stage walked in both art banks and each WORLD look); phase 05 `walk` (the TS smoke's
 ## walk checks: the band's ambush, Bagnaskiz's attack, the bark-back); phase 09 `progress`, `menus` (its story part:
 ## the walk's is `menus-walk`, phase 06) and `controls` (the TS smoke's groups of those names, the ported levels standing
-## for the later ones they play: 2.1 for 6.1 in `progress` and 2.3 itself in `controls` since phase 10); phase 10
-## `trick`, `toll` (automation/smoke_fights.gd) and `band`, `kit` (automation/smoke_band.gd); later phases add the TS
-## smoke's other groups (keys 11-12, the rest 15).
+## for the later ones they play: 2.1 for 6.1 in `progress` and 2.3 itself in `controls` since phase 10; `progress`'s
+## version-2 save goes on to 4.2 as the TS's since phase 11); phase 10 `trick`, `toll` (automation/smoke_fights.gd) and
+## `band`, `kit` (automation/smoke_band.gd; since phase 11 `trick` plays 4.3's errand and `band` 4.1's trumpeter, as
+## the TS's); phase 11 `keys` (the TS's keyChecks: the parade of 4.1; the letter 5.4 and the rumour 6.2 come with phase
+## 12, the flying bridge 7.7 with 13); later phases add the TS smoke's other groups (the rest 15).
 ##
 ## Phase 07, the story's sub-levels: `--story=<id>` (`npm run godot:smoke -- <id>...`: scripts/godot/smoke.sh runs one
 ## for each id) plays that sub-level as scripts/story-smoke.mjs plays each one (`play_skipping`: `debugPlay`, then every
@@ -39,6 +41,7 @@ const GROUPS: Dictionary[String, String] = {
 	"story-ui": "group_story_ui",
 	"progress": "group_progress",
 	"menus": "group_menus",
+	"keys": "group_keys",
 	"controls": "group_controls",
 	"trick": "group_trick",
 	"toll": "group_toll",
@@ -221,7 +224,8 @@ func open_debug_menu() -> bool:
 ## story's CONTROLS and BACK comes back; CONFIRM asks with NO selected, and NO and YES both close it; QUIT says goodbye
 ## (a desktop or a browser cannot close the app; on Android it closes) and the card closes; Android Back on the debug
 ## menu is QUIT; and OPTIONS' rows the story adds or that act on later systems (DIFFICULTY, MUSIC, ART, WORLD,
-## LANDSCAPE, its CONTROLS, BACK) change what they show and the settings saved.
+## LANDSCAPE, its CONTROLS, BACK) change what they show and the settings saved; since phase 11 DEBUG > GAMES
+## (automation/smoke_games.gd: every game started from its list, its board drawn, the parade played to its end).
 func group_debug_menu() -> bool:
 	step(30)
 	if not open_debug_menu():
@@ -308,7 +312,9 @@ func group_debug_menu() -> bool:
 	check(d.get("difficulty") == want_difficulty and d.get("music") == want_music and d.get("newArt") == (not was_art)
 		and d.get("world") == want_world and d.get("landscape") == (not was_landscape),
 		"the saved settings hold them (%s)" % JsJson.stringify(saved))
-	return true
+	# DEBUG > GAMES (phase 11; automation/smoke_games.gd): each game starts on its stage, its board draws, no texture
+	# missing; the parade played to its end (TRY AGAIN, GO ON); back to the title.
+	return SmokeGames.new(self).games()
 
 
 # --- phase 03: the texture registry, the sprite viewer, the sounds --------------------------------------------------
@@ -1776,10 +1782,11 @@ func _to_title() -> bool:
 # flow's StoryFlow (`story()`), a key pressed `key(code, 0)` (its actions through a KeyboardDevice of the smoke's own),
 # its `wait(ms)` the steps they stand for (`wait_ms`), `__sv.step(n)` one `sv_step(n)`, `input.trigger` `press`, the
 # Android Back (`svback`) Game's `back_requested`, a mouse click or a finger the pointer events SvInput.handle_event
-# takes (window px, as the page's). Only level 1 is ported: where a TS check plays a later level, a level-1 scene that
-# exercises the same rule stands for it (written beside the check, with the TS check it stands for); a check with no
-# level-1 equivalent is left out with the phase that brings it back. Each group starts from a fresh page (`_fresh_page`:
-# nothing saved, the default settings, the title) and ends on the title with nothing saved, as the next group expects.
+# takes (window px, as the page's). Where a TS check plays a level not ported yet (levels 1 to 4 are, since phase 11), a
+# ported scene that exercises the same rule stands for it (written beside the check, with the TS check it stands for); a
+# check with no such equivalent is left out with the phase that brings it back. Each group starts from a fresh page
+# (`_fresh_page`: nothing saved, the default settings, the title) and ends on the title with nothing saved, as the next
+# group expects.
 
 ## The story pause's rows (story-smoke.mjs PAUSE_ROWS, PAUSE), a setting's row without its value.
 const STORY_PAUSE_ROWS: Array[String] = ["RESUME", "RESTART SCENE", "SKIP SCENE", "WONDERS BOOK", "SOUND:", "TEXT:",
@@ -2024,9 +2031,7 @@ func group_kit() -> bool:
 ## changes nothing. The Green Zone walk's SKIP SCENE completes 1.0 and goes on into 1.1. A version-2 save's CONTINUE
 ## plays the rewritten Level 1 scenes and goes on. Played through the pause menus with the keyboard, checked against the
 ## real save. The TS's 6.1 is 2.1 here (PROGRESS_SCENE: Sentiment fades on entering it, once per scene, not once per
-## attempt). Left out until level 4 is ported (phase 11): the version-2 save going on to 4.2 is, here, the end of the
-## ported levels (that save has levels 2 and 3 done): the Professor's card, NOT PORTED YET (a debug build) and the
-## story's menu.
+## attempt). The version-2 save goes on to 4.2 as the TS's does (since phase 11: level 4 is ported).
 func group_progress() -> bool:
 	var f: Flow = flow() as Flow
 	var s: StoryFlow = story()
@@ -2134,9 +2139,7 @@ func group_progress() -> bool:
 		"the story goes on into 1.1 (%s %s)" % [next["name"], next["sub"] if next["sub"] != null else ""])
 
 	# A save from before Level 1 was rewritten (version 2, in level 4): CONTINUE shows the notice, plays the three
-	# rewritten scenes, never playing a finished scene as new (it would count its effects twice), and goes on: to 4.2 in
-	# the TS; here (levels 2 and 3 are done in that save, level 4 is not ported: phase 11), past the last ported level:
-	# the end of level 1 (the snap, the Professor's card), the card NOT PORTED YET (a debug build) and the story's menu.
+	# rewritten scenes and goes on to 4.2, never playing a finished scene as new (it would count its effects twice).
 	Runner._clear_dir(Storage.dir)
 	Storage.set_value(CampaignSave.KEY, {
 		"version": 2.0,
@@ -2156,10 +2159,8 @@ func group_progress() -> bool:
 	var notice: String = top_kind()
 	var notice_line: String = _first_line(top())
 	var played: Array[String] = []
-	var cards: Array[String] = []
-	var seen_cards: Dictionary = {}
 	var k2: int = 0
-	while k2 < 400 and top_kind() != "StoryMenuScene":
+	while k2 < 400 and not played.has("4.2"):
 		var t: SvScene = top()
 		if t is StoryScene:
 			var id: String = (t as StoryScene).sub.id
@@ -2168,22 +2169,14 @@ func group_progress() -> bool:
 			(t as StoryScene).debug_skip()
 			wait_ms(60)
 		else:
-			if t is StoryCardScene and not seen_cards.has(t.get_instance_id()):
-				seen_cards[t.get_instance_id()] = true
-				cards.append(_card_name(t))
 			_key_wait("Enter", 450)
 		k2 += 1
 	saved = _saved()
+	# (The TS checks the notice's scene; its first line too here, the words the check names.)
 	check(notice == "StoryCardScene" and notice_line == "LEVEL 1 HAS BEEN REWRITTEN",
 		"a version-2 save: CONTINUE shows LEVEL 1 HAS BEEN REWRITTEN first (%s: %s)" % [notice, notice_line])
-	check(" ".join(played) == "1.2 1.4 1.5", "a version-2 save plays 1.2, 1.4, 1.5, skipping what was done (%s)" % " ".join(played))
-	var tail: String = " / ".join(cards.slice(cards.size() - 2)) if cards.size() >= 2 else " / ".join(cards)
-	var shown_cards: String = " / ".join(cards.slice(0, SHOWN))
-	if cards.size() > SHOWN:
-		shown_cards += " ... and %d more" % (cards.size() - SHOWN)
-	check(top_kind() == "StoryMenuScene" and tail == "PROFESSOR / NOT PORTED YET",
-		"then (no level 4 yet; the TS goes on to 4.2) the Professor's card, NOT PORTED YET and the story's menu (%s; %s)" % [
-		shown_cards, top_kind()])
+	check(" ".join(played) == "1.2 1.4 1.5 4.2",
+		"a version-2 save plays 1.2, 1.4, 1.5, then goes on to 4.2, skipping what was done (%s)" % " ".join(played))
 	completed = saved.get("completed", [])
 	var book: Dictionary = saved.get("book", {})
 	check(float(saved.get("version", 0.0)) == 3.0 and completed.has("1.2") and completed.has("1.4") and completed.has("1.5")
@@ -2194,20 +2187,213 @@ func group_progress() -> bool:
 	return true
 
 
-## A story card's name for `progress`'s list: "PROFESSOR" (the Professor's aside: a portrait first), a sub-level's id
-## and title (its card's second line, under "LEVEL N"), else its first line (LEVEL 1 HAS BEEN REWRITTEN, NOT PORTED YET).
-func _card_name(t: SvScene) -> String:
-	var lines: Variant = t.get("lines")
-	if not lines is Array or (lines as Array).is_empty():
-		return ""
-	var all: Array = lines
-	if bool((all[0] as Dictionary).get("portrait", false)):
-		return "PROFESSOR"
-	var first: String = _first_line(t)
-	if RegEx.create_from_string("^LEVEL [0-9]+\\z").search(first) != null and all.size() > 1 \
-			and (all[1] as Dictionary).get("text") is String:
-		return (all[1] as Dictionary)["text"]
-	return first
+# --- phase 11: the keys (scripts/story-smoke.mjs's keyChecks) -------------------------------------------------------
+
+## story-smoke.mjs's `keyChecks`, its 4.1 part: the parade lost (nothing pressed), TRY AGAIN and GO ON under its banner
+## from the keys only; nothing is applied before GO ON; TRY AGAIN plays it again from the count-in; GO ON lets the scene
+## go on with the loss, its reward (Sentiment +2) applied once. Played as the TS plays it, check for check, same words:
+## its `wait(ms)` the steps they stand for (`wait_ms`), its polls (`waitFor`: a look every 50 ms until the state holds
+## or the time is up) the same waits counted, a key pressed `key(code, 0)` (its actions through the smoke's own
+## KeyboardDevice). Left out until their levels are ported: the letter (5.4) and the rumour (6.2), phase 12; the flying
+## bridge (7.7), phase 13. Godot-only: from a fresh page and a fresh campaign; back to the title with nothing saved at
+## the end (`_leave`: the TS's `localStorage.clear()`).
+func group_keys() -> bool:
+	var errors_before: int = _counter.errors.size()
+	var f: Flow = flow() as Flow
+	var s: StoryFlow = story()
+	if not check(f != null and s != null, "the full game's flow and story"):
+		return false
+	_fresh_page(f)
+	_settle()
+	Runner._clear_dir(Storage.dir)
+	s.debug_reset()
+
+	# 4.1: the parade lost (nothing pressed): TRY AGAIN and GO ON under its banner, from the keys only. Nothing is
+	# applied before GO ON; TRY AGAIN plays it again from the count-in; GO ON lets the scene go on with the loss, its
+	# reward (Sentiment +2) applied once.
+	var st: Dictionary = _keys_to_mini(s, "4.1")
+	check(Smoke._keys_game(st) == "RhythmGame", "4.1 reaches the parade (%s)" % Smoke._state_text(st, "step"))
+	if Smoke._keys_game(st) == "RhythmGame":
+		var before: float = _meter(st, "sentiment")
+		st = _keys_wait_for(func(q: Dictionary) -> bool: return Smoke._choice(q, "live") == true, 20000)
+		check(Smoke._choice_ids(st) == "retry,on" and Smoke._minis(st) == "RhythmGame:lost",
+			"lost, TRY AGAIN and GO ON show under its banner (%s; %s)" % [Smoke._choice_text(st, "ids"), Smoke._minis(st)])
+		check(_meter(st, "sentiment") == before, "nothing applied before GO ON (Sentiment %s, now %s)" % [
+			Smoke._tpl(before), Smoke._tpl(_meter(st, "sentiment"))])
+		check(st.get("choice") is Dictionary and Smoke._choice(st, "lit") == null,
+			"no highlight before a key (%s)" % Smoke._choice_text(st, "lit"))
+		st = _keys_press("Enter", func(q: Dictionary) -> bool: return Smoke._choice(q, "lit") == "retry")
+		check(Smoke._choice(st, "lit") == "retry" and st.get("step") == "MiniGameStep",
+			"with no highlight, Enter only lights TRY AGAIN (%s; %s)" % [Smoke._choice_text(st, "lit"),
+			Smoke._state_text(st, "step")])
+		st = _keys_press("Space", func(q: Dictionary) -> bool: return q.get("choice") == null)
+		var time_now: Variant = st.get("gameTime")
+		check(st.get("choice") == null and Smoke._keys_game(st) == "RhythmGame" and time_now is float
+			and float(time_now) < 0, "Space on TRY AGAIN plays it again from the count-in (%s, time %s)" % [
+			Smoke._keys_game_text(st), Smoke._state_text(st, "gameTime")])
+		st = _keys_wait_for(func(q: Dictionary) -> bool: return Smoke._choice(q, "live") == true, 20000)
+		check(Smoke._choice(st, "live") == true and Smoke._minis(st) == "RhythmGame:lost,RhythmGame:lost",
+			"lost again: both buttons again (%s; %s)" % [Smoke._choice_text(st, "ids"), Smoke._minis(st)])
+		st = _keys_press("ArrowRight", func(q: Dictionary) -> bool: return Smoke._choice(q, "lit") == "retry")
+		check(Smoke._choice(st, "lit") == "retry",
+			"an arrow shows the highlight where it is, on TRY AGAIN (%s)" % Smoke._choice_text(st, "lit"))
+		st = _keys_press("ArrowRight", func(q: Dictionary) -> bool: return Smoke._choice(q, "lit") == "on")
+		check(Smoke._choice(st, "lit") == "on", "the next arrow moves it to GO ON (%s)" % Smoke._choice_text(st, "lit"))
+		st = _keys_press("KeyX", func(q: Dictionary) -> bool: return q.get("step") != "MiniGameStep")
+		check(st.get("step") != "MiniGameStep" and Smoke._minis(st) == "RhythmGame:lost,RhythmGame:lost",
+			"X on GO ON: the scene goes on with the loss (%s; %s)" % [Smoke._state_text(st, "step"), Smoke._minis(st)])
+		check(_meter(st, "sentiment") == JsMath.min(100.0, before + 2.0),
+			"the loss's reward, once: Sentiment +2 (%s, now %s)" % [Smoke._tpl(before), Smoke._tpl(_meter(st, "sentiment"))])
+
+	# (5.4: the letter written, sent, written again with the debt named; 6.2: the rumour's pieces put in order with the
+	# arrows and the confirm keys: phase 12, levels 5 and 6. 7.7: the flying bridge dropped and held from the keyboard
+	# only: phase 13, level 7.)
+	var logged: PackedStringArray = PackedStringArray(_counter.errors.slice(errors_before))
+	check(logged.is_empty(), "no page errors (%s)" % (" | ".join(logged) if not logged.is_empty() else "none"))
+	# Godot-only: a fresh page again (nothing saved, the default settings, the title), the next group's start.
+	_leave(f, s)
+	return true
+
+
+## keyChecks's `state()`: the scene, and the mini-game it is running: a lost beat game's TRY AGAIN / GO ON (`choice`:
+## {live: whether they take a pick yet, ids, lit: the highlighted one's id or null}, null when none), the game's clock
+## (`gameTime`: under 0 in the count-in; null with no game), the metrics' minis and the meters (the attempt's: the
+## scene's state). A top that is no story scene gives {scene} alone (the TS's `debugState` missing). (The word games'
+## buttons, words, placed pieces and guard, which the TS's state also reads, come with phase 12's letter and rumour.)
+func _keys_state() -> Dictionary:
+	var t: SvScene = top()
+	if not t is StoryScene:
+		return {"scene": top_kind()}
+	var sc: StoryScene = t
+	var d: Dictionary = sc.debug_state()
+	var cur: Step = sc.current
+	var g_v: Variant = cur.get("game") if cur != null else null
+	var g: MiniGame = g_v as MiniGame if g_v is MiniGame else null
+	var c_v: Variant = cur.get("choice") if cur != null else null
+	var c: RetryChoice = c_v as RetryChoice if c_v is RetryChoice else null
+	var choice: Variant = null
+	if c != null:
+		var cids: Array[String] = []
+		for b: ButtonList.ListButton in c.buttons:
+			cids.append(b.id)
+		var ck: int = c.picker.cursor.current(cids.size())
+		var lit: Variant = null
+		if ck >= 0:
+			lit = cids[ck]
+		choice = {"live": c.live, "ids": cids, "lit": lit}
+	var game_time: Variant = null
+	var game_of: Variant = null
+	if g != null:
+		game_time = g.time
+		game_of = {"name": g.kind}
+	return {
+		"scene": sc.kind,
+		"sub": d["sub"],
+		"step": d["step"],
+		"minis": ((d["metrics"] as Dictionary)["minis"] as Array).duplicate(),
+		"flags": (sc.state["flags"] as Dictionary).duplicate(),
+		"meters": (sc.state["meters"] as Dictionary).duplicate(),
+		"gameTime": game_time,
+		"choice": choice,
+		"game": game_of,
+	}
+
+
+## keyChecks's `waitFor`: the state, looked at again every 50 ms until `done` holds of it or `ms` have passed (a
+## mini-game's end is held on the board STORY.MINI.OUTRO s).
+func _keys_wait_for(done: Callable, ms: int = 4000) -> Dictionary:
+	var waited: int = 0
+	var st: Dictionary = _keys_state()
+	while not done.call(st) and waited < ms:
+		wait_ms(50)
+		waited += 50
+		st = _keys_state()
+	return st
+
+
+## keyChecks's `toMini`: starts a sub-level and skips its steps until a mini-game runs.
+func _keys_to_mini(s: StoryFlow, id: String) -> Dictionary:
+	s.debug_play(id)
+	wait_ms(600)
+	for k: int in 40:
+		var st: Dictionary = _keys_state()
+		if st.get("step") == "MiniGameStep" and st.get("game") != null:
+			return st
+		var t: SvScene = top()
+		if t is StoryScene:
+			(t as StoryScene).debug_skip()
+		wait_ms(150)
+	return _keys_state()
+
+
+## keyChecks's `press`: a key pressed, then a little wait (50 ms) and the state polled for what it should do (1450 ms).
+func _keys_press(code: String, done: Callable) -> Dictionary:
+	key(code, 0)
+	wait_ms(50)
+	return _keys_wait_for(done, 1450)
+
+
+## The running game's kind (`s.game?.name`), "" with none.
+static func _keys_game(st: Dictionary) -> String:
+	var g: Variant = st.get("game")
+	return str((g as Dictionary)["name"]) if g is Dictionary else ""
+
+
+## The same as a template writes `${s.game?.name}`: "undefined" with none.
+static func _keys_game_text(st: Dictionary) -> String:
+	var g: Variant = st.get("game")
+	return str((g as Dictionary)["name"]) if g is Dictionary else "undefined"
+
+
+## A field of the state's choice (`s.choice?.<field>`), null when there is no choice.
+static func _choice(st: Dictionary, field: String) -> Variant:
+	var c: Variant = st.get("choice")
+	return (c as Dictionary).get(field) if c is Dictionary else null
+
+
+## The choice's ids as `s.choice?.ids.join()` writes them ("" with no choice).
+static func _choice_ids(st: Dictionary) -> String:
+	var ids: Variant = Smoke._choice(st, "ids")
+	return ",".join(PackedStringArray(ids as Array)) if ids is Array else ""
+
+
+## A field of the choice as a template writes `${s.choice?.<field>}`: "undefined" with no choice.
+static func _choice_text(st: Dictionary, field: String) -> String:
+	if not st.get("choice") is Dictionary:
+		return "undefined"
+	return Smoke._tpl(Smoke._choice(st, field))
+
+
+## The metrics' minis as `s.minis.join()` writes them.
+static func _minis(st: Dictionary) -> String:
+	var m: Variant = st.get("minis")
+	return ",".join(PackedStringArray(m as Array)) if m is Array else ""
+
+
+## A field of the state as a template writes `${s.<key>}`: "undefined" when the state has no such key (a top that is no
+## story scene, the TS's `debugState` missing).
+static func _state_text(st: Dictionary, key_name: String) -> String:
+	return Smoke._tpl(st[key_name]) if st.has(key_name) else "undefined"
+
+
+## A value as a JS template literal writes it (`${v}`): null "null", a number as JS writes it (NaN and the infinities
+## by name), an array its elements joined by commas (a null element as "").
+static func _tpl(v: Variant) -> String:
+	if v == null:
+		return "null"
+	if v is bool:
+		return "true" if v else "false"
+	if v is float or v is int:
+		var x: float = float(v)
+		if is_nan(x) or is_inf(x):
+			return JsNumber.to_str(x)
+		return JsJson.number_text(x)
+	if v is Array:
+		var parts: PackedStringArray = PackedStringArray()
+		for e: Variant in v:
+			parts.append("" if e == null else Smoke._tpl(e))
+		return ",".join(parts)
+	return str(v)
 
 
 ## story-smoke.mjs's `menuChecks`, its story part (the walk's part, from the walk's Back to OPTIONS' WORLD, is phase

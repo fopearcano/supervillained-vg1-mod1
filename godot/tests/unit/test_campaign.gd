@@ -6,21 +6,24 @@ extends TestCase
 ##
 ## The it()s that wait for later code (each comes with it):
 ## - 'has the eight levels in order with their titles': the titles, and CHAPTERS' numbers and titles for the levels
-##   ported (level 1 since phase 08, levels 2 and 3 since phase 10; the rest with their phases, 12 to 14).
+##   ported (level 1 since phase 08, levels 2 and 3 since phase 10, level 4 since phase 11; the rest with their phases,
+##   12 to 14).
 ## - 'no story card ends under TAP TO CONTINUE, upright or sideways...': ported in phase 09 over the TS's eight levels
 ##   (godot/tests/story_chapters.gd: their ChapterDefs from a fixture, no scripts), at the end of this file.
 ## - 'numbers sub-levels n.1, n.2 ... with unique ids (36, plus the 1.0 Green Zone walk)' and 'gives every sub-level a
 ##   script, a "what happens" and a source': over the levels ported (level 1 since 08: its 6 sub-levels, the 1.0 walk,
-##   the ids 1.1 to 1.5; levels 2 and 3 since 10: 3 and 4 sub-levels, 2.1 to 3.4; the totals (37) and 7.3 with the
-##   last level, 14).
-## - "a game that cannot be lost earns less when played roughly, never nothing (mini()'s `rough`)": miniOptionsOf
-##   (story/minigames/miniGame.ts, phase 11) and the chapters (levels 1 to 3 have no mini(); 4 to 8 with 12 to 14).
+##   the ids 1.1 to 1.5; levels 2 and 3 since 10: 3 and 4 sub-levels, 2.1 to 3.4; level 4 since 11: 3 sub-levels, 4.1
+##   to 4.3; the totals (37) and 7.3 with the last level, 14).
+## - "a game that cannot be lost earns less when played roughly, never nothing (mini()'s `rough`)": since phase 11
+##   (MiniGame.mini_options_of) over the ported chapters: the games the TS finds there (4.2 of '4.2', '5.2', '6.2',
+##   '7.7'; levels 1 to 3 have no mini()), the letter (5.4) with level 5 (12); the whole list with 12 to 14.
 ## - 'turns every marvel the dream can award into an object at home (8.2)': homeObject, and since phase 10 the marvels
-##   the ported chapters' sources award (level 3's three ships: `_marvels_awarded`); the TS's whole set (more than ten,
-##   the palace and the pedestal among them) with levels 7 and 8 (13, 14).
+##   the ported chapters' sources award (level 3's three ships, level 4's fleet leaving Venice since 11:
+##   `_marvels_awarded`); the TS's whole set (more than ten, the palace and the pedestal among them) with levels 7 and 8
+##   (13, 14).
 ## - 'every period word is spoken somewhere in the dream': since phase 10 over the ported chapters, each period word
 ##   the TS's chapters of those levels speak (their literals, campaign/literals/chN) spoken in the port's chN.gd; every
-##   word of OLD_WORDS with the last level (14).
+##   word of OLD_WORDS with the last level (14). Level 4 since phase 11.
 ##
 ## Fixtures (scripts/godot/dump/campaign_rules.dump.ts, the real src/ modules over Chromium's localStorage; compared with
 ## CampaignCases.diff: whole numbers exactly, other numbers within check_near; objects with their keys in the TS's order
@@ -150,7 +153,7 @@ func test_has_the_eight_levels_in_order_with_their_titles() -> void:
 	check_eq(Titles.CHAPTER_TITLES[7], "Back to the Greenzone")
 	# CHAPTERS.map(c => c.number) is [1..8] and their titles CHAPTER_TITLES: the levels ported so far, in order.
 	var n: int = Chapters.CHAPTERS.size()
-	check(n >= 3, "levels 1 to 3 are ported (phase 10)")
+	check(n >= 4, "levels 1 to 4 are ported (phase 11)")
 	var numbers: Array = []
 	var titles: Array = []
 	for c: CampaignTypes.ChapterDef in Chapters.CHAPTERS:
@@ -200,6 +203,62 @@ func test_gives_every_sub_level_a_script_a_what_happens_and_a_source() -> void:
 			var again: Array[Step] = sub.script_fn.call()
 			check(not is_same(again, steps) and again.size() == steps.size() and not is_same(again[0], steps[0]), sub.id)
 
+## "a game that cannot be lost earns less when played roughly, never nothing (mini()'s `rough`)", over the levels ported
+## (the header): every mini() that pays when won and has no `lost` pays a `rough` of half each meter, rounded up, and
+## the rest the same; the games found are the TS's list cut to the ported levels; the letter (5.4) with level 5 (12).
+func test_a_game_that_cannot_be_lost_earns_less_when_played_roughly_never_nothing() -> void:
+	const METERS: Array[String] = ["sentiment", "supervillained", "grace", "standing"]
+	var found: Array[String] = []
+	var letters: int = 0
+	var ported: Dictionary = {}
+	for c: CampaignTypes.ChapterDef in Chapters.CHAPTERS:
+		ported[c.number] = true
+		for s: CampaignTypes.SubLevelDef in c.sub_levels:
+			if s.green_zone != 0:
+				continue
+			var steps: Array[Step] = s.script_fn.call()
+			for step: Step in steps:
+				var o: Variant = MiniGame.mini_options_of(step)
+				if s.id == "5.4" and o != null:
+					# The letter pays by how the whole of it reads, inside LetterGame, not by mini()'s won / rough.
+					check_eq(o, {}, "5.4")
+					letters += 1
+					continue
+				if o == null or not WalkStep._truthy((o as Dictionary).get("won")) or WalkStep._truthy((o as Dictionary).get("lost")):
+					continue
+				found.append(s.id)
+				var won: Dictionary = o["won"]
+				check((o as Dictionary).get("rough") != null, s.id)
+				var rough: Dictionary = (o as Dictionary).get("rough", {})
+				var meters: Callable = func(fx: Dictionary) -> Array[String]:
+					var out: Array[String] = []
+					for k: String in METERS:
+						if fx.get(k) != null:
+							out.append(k)
+					return out
+				var won_meters: Array[String] = meters.call(won)
+				check_eq(meters.call(rough), won_meters, s.id)
+				check(won_meters.size() > 0, s.id)
+				for k: String in won_meters:
+					check(float(rough[k]) > 0, "%s %s" % [s.id, k])
+					check(float(rough[k]) < float(won[k]), "%s %s" % [s.id, k])
+					# Half, rounded up.
+					check_eq(float(rough[k]), ceilf(float(won[k]) / 2), "%s %s" % [s.id, k])
+				var rest: Callable = func(fx: Dictionary) -> Dictionary:
+					var out: Dictionary = {}
+					for k: Variant in fx:
+						if not METERS.has(str(k)):
+							out[k] = fx[k]
+					return out
+				check_eq(rest.call(rough), rest.call(won), s.id)
+	var want: Array[String] = []
+	for id: String in ["4.2", "5.2", "6.2", "7.7"]:
+		if ported.has(int(id.split(".")[0])):
+			want.append(id)
+	check_eq(found, want, "the games that cannot be lost, in the ported levels")
+	check_eq(letters, 1 if ported.has(5) else 0, "the letter (5.4), with level 5")
+
+
 func test_parses_every_story_map_and_its_theme() -> void:
 	for key: String in StoryMaps.STORY_MAPS:
 		var def: StoryMaps.StoryMap = StoryMaps.STORY_MAPS[key]
@@ -214,9 +273,10 @@ func test_turns_every_marvel_the_dream_can_award_into_an_object_at_home_8_2() ->
 	var awarded: Array[String] = _marvels_awarded()
 	for m: String in awarded:
 		check(Home.KNOWN_MARVELS.has(m), m)
-	# Levels 1 to 3 award level 3's three ships (3.1), as ch1.ts to ch3.ts do.
-	if Chapters.CHAPTERS.size() == 3:
-		check_eq(awarded, ["THE HORSE TRANSPORTS", "THE GALLEYS", "THE GREAT SHIPS"] as Array[String], "levels 1 to 3")
+	# Levels 1 to 4 award level 3's three ships (3.1) and the fleet leaving Venice (4.1), as ch1.ts to ch4.ts do.
+	if Chapters.CHAPTERS.size() == 4:
+		check_eq(awarded, ["THE HORSE TRANSPORTS", "THE GALLEYS", "THE GREAT SHIPS", "THE FLEET LEAVING VENICE"] as Array[String],
+			"levels 1 to 4")
 	check(Home.KNOWN_MARVELS.has("THE PALACE OF THE LION'S MOUTH"), "the palace is known")
 	check(Home.KNOWN_MARVELS.has("AN EMPTY PEDESTAL"), "the pedestal is known")
 	check_eq(Home.home_object("THE HIPPODROME"), "THE RUG (IT IS A RACETRACK)")

@@ -1,0 +1,4 @@
+{"source":"src/story/minigames/retryChoice.ts","cases":{
+"live":[["d:3ffb333332ee7b02",false],["d:3ffb333332ee7b03",true],["d:3ffb333332ee7b04",true],["d:3ffb333333333333",true],[0,false],[-1,false],["d:7ff8000000000000",false],["d:7ff0000000000000",true]],
+"pilot":[["d:4001999999999999",[]],["d:400199999999999a",[[108,226]]],["d:400199999999999b",[[108,226]]]]
+}}

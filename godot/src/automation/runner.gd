@@ -43,6 +43,7 @@ class ErrorCounter extends Logger:
 
 ## The runners by `--runner` name (later phases add playtest, trace, captures).
 const RUNNERS: Dictionary[String, String] = {
+	"latency": "res://src/automation/latency.gd",
 	"playtest": "res://src/automation/playtest.gd",
 	"screens": "res://src/automation/screens.gd",
 	"smoke": "res://src/automation/smoke.gd",

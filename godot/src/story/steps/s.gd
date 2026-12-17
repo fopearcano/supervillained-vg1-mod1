@@ -4,7 +4,7 @@
 ## `prof`, `ask` (story/steps/dialogue.gd), `card` (card.gd), `call_fn` (the TS `call`: every Object has `call`), `fx`,
 ## `wait`, `branch`, `objective` (control.gd), `sound`, `shake`, `flash` (effects.gd), `stage`, `actor`, `behave`,
 ## `remove`, `move`, `move_async`, `face`, `skin`, `emote` (stage.gd), `carry`, `drop_carried` (carry.gd), `walk` (story/walk/walk_step.gd,
-## phase 08); `mini` (phase 10) comes with its module, written the same way (band.ts's `bandSpot` and `bandWalk`,
+## phase 08); `mini` (story/minigames/mini_game.gd, phase 11), written the same way (band.ts's `bandSpot` and `bandWalk`,
 ## phase 11, are helpers, not factories: below). The TS shapes
 ## are those of the ported modules: an Option, an Effects, a CardOptions, StageOptions, a Behavior and a stage's actors
 ## are Dictionaries with the TS's keys; a Point a SvProjection.Vec2 (a TS `string | Point` a Variant); a step list an
@@ -25,7 +25,7 @@
 ## where the step would go. Off (the default, and always in play) it costs one null check per factory call. The rules
 ## for what later phases add here and beside it:
 ## - A FACTORY (an exported TS function of src/story/ returning a Step built from its arguments alone; the dump's list:
-##   the ones above, `walk` (story/walk/walkStep.ts, phase 08) and `mini` (story/minigames/miniGame.ts, phase 10)) is a
+##   the ones above, `walk` (story/walk/walkStep.ts, phase 08) and `mini` (story/minigames/miniGame.ts, phase 11)) is a
 ##   static function of S whose first lines are `if _recorder != null:` / `return record("<TS name>", [<every
 ##   parameter, in order>])`, as every factory below: the TS name (`call` for `call_fn`, `moveAsync`, `dropCarried`),
 ##   every parameter even when the caller passed none (the GDScript defaults are the TS's, so `card("X")` records
@@ -72,6 +72,17 @@ static func walk(def: Dictionary) -> Step:
 	if _recorder != null:
 		return record("walk", [def])
 	return WalkStep.walk(def)
+
+
+# ------------------------------------------------------------------ mini-games (story/minigames/mini_game.gd)
+
+## A mini-game as a step of a scene's script: `S.mini(func() -> MiniGame: return RhythmGame.parade(), {"won": {...},
+## "lost": {...}})`. (`factory`: () -> MiniGame, called at the step's start and at each TRY AGAIN; `opts`: MiniOptions,
+## a Dictionary {won?, rough?, lost?} of Effects Dictionaries.)
+static func mini(factory: Callable, opts: Dictionary = {}) -> Step:
+	if _recorder != null:
+		return record("mini", [factory, opts])
+	return MiniGame.mini(factory, opts)
 
 
 # ------------------------------------------------------------------ dialogue (story/steps/dialogue.gd)

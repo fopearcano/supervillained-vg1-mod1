@@ -1,5 +1,389 @@
 {
  "fixtures": {
+  "action_games/pilot_cases": {
+   "area": "action_games",
+   "name": "pilot_cases",
+   "source": "src/story/minigames/action.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "action_games/run_boat_keys": {
+   "area": "action_games",
+   "name": "run_boat_keys",
+   "source": "src/story/minigames/action.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "action_games/run_boat_keys_cont": {
+   "area": "action_games",
+   "name": "run_boat_keys_cont",
+   "source": "src/story/minigames/action.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "action_games/run_boat_taps": {
+   "area": "action_games",
+   "name": "run_boat_taps",
+   "source": "src/story/minigames/action.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "action_games/run_boat_taps_cont": {
+   "area": "action_games",
+   "name": "run_boat_taps_cont",
+   "source": "src/story/minigames/action.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "action_games/run_foot_keys": {
+   "area": "action_games",
+   "name": "run_foot_keys",
+   "source": "src/story/minigames/action.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "action_games/run_foot_keys_cont": {
+   "area": "action_games",
+   "name": "run_foot_keys_cont",
+   "source": "src/story/minigames/action.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "action_games/run_ladders_keys": {
+   "area": "action_games",
+   "name": "run_ladders_keys",
+   "source": "src/story/minigames/action.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "action_games/run_ladders_keys_cont": {
+   "area": "action_games",
+   "name": "run_ladders_keys_cont",
+   "source": "src/story/minigames/action.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "action_games/run_ladders_plain": {
+   "area": "action_games",
+   "name": "run_ladders_plain",
+   "source": "src/story/minigames/action.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "action_games/run_ladders_plain_cont": {
+   "area": "action_games",
+   "name": "run_ladders_plain_cont",
+   "source": "src/story/minigames/action.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "action_games/run_ladders_taps": {
+   "area": "action_games",
+   "name": "run_ladders_taps",
+   "source": "src/story/minigames/action.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "action_games/run_ladders_taps_cont": {
+   "area": "action_games",
+   "name": "run_ladders_taps_cont",
+   "source": "src/story/minigames/action.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "action_games/run_pilot_boat_crusader_0": {
+   "area": "action_games",
+   "name": "run_pilot_boat_crusader_0",
+   "source": "src/story/minigames/action.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "action_games/run_pilot_boat_crusader_0_cont": {
+   "area": "action_games",
+   "name": "run_pilot_boat_crusader_0_cont",
+   "source": "src/story/minigames/action.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "action_games/run_pilot_boat_crusader_1": {
+   "area": "action_games",
+   "name": "run_pilot_boat_crusader_1",
+   "source": "src/story/minigames/action.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "action_games/run_pilot_boat_crusader_1_cont": {
+   "area": "action_games",
+   "name": "run_pilot_boat_crusader_1_cont",
+   "source": "src/story/minigames/action.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "action_games/run_pilot_boat_knight_0": {
+   "area": "action_games",
+   "name": "run_pilot_boat_knight_0",
+   "source": "src/story/minigames/action.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "action_games/run_pilot_boat_knight_0_cont": {
+   "area": "action_games",
+   "name": "run_pilot_boat_knight_0_cont",
+   "source": "src/story/minigames/action.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "action_games/run_pilot_boat_knight_1": {
+   "area": "action_games",
+   "name": "run_pilot_boat_knight_1",
+   "source": "src/story/minigames/action.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "action_games/run_pilot_boat_knight_1_cont": {
+   "area": "action_games",
+   "name": "run_pilot_boat_knight_1_cont",
+   "source": "src/story/minigames/action.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "action_games/run_pilot_boat_squire_0": {
+   "area": "action_games",
+   "name": "run_pilot_boat_squire_0",
+   "source": "src/story/minigames/action.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "action_games/run_pilot_boat_squire_0_cont": {
+   "area": "action_games",
+   "name": "run_pilot_boat_squire_0_cont",
+   "source": "src/story/minigames/action.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "action_games/run_pilot_boat_squire_1": {
+   "area": "action_games",
+   "name": "run_pilot_boat_squire_1",
+   "source": "src/story/minigames/action.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "action_games/run_pilot_boat_squire_1_cont": {
+   "area": "action_games",
+   "name": "run_pilot_boat_squire_1_cont",
+   "source": "src/story/minigames/action.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "action_games/run_pilot_ladders_crusader_0": {
+   "area": "action_games",
+   "name": "run_pilot_ladders_crusader_0",
+   "source": "src/story/minigames/action.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "action_games/run_pilot_ladders_crusader_0_cont": {
+   "area": "action_games",
+   "name": "run_pilot_ladders_crusader_0_cont",
+   "source": "src/story/minigames/action.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "action_games/run_pilot_ladders_crusader_1": {
+   "area": "action_games",
+   "name": "run_pilot_ladders_crusader_1",
+   "source": "src/story/minigames/action.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "action_games/run_pilot_ladders_crusader_1_cont": {
+   "area": "action_games",
+   "name": "run_pilot_ladders_crusader_1_cont",
+   "source": "src/story/minigames/action.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "action_games/run_pilot_ladders_knight_0": {
+   "area": "action_games",
+   "name": "run_pilot_ladders_knight_0",
+   "source": "src/story/minigames/action.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "action_games/run_pilot_ladders_knight_0_cont": {
+   "area": "action_games",
+   "name": "run_pilot_ladders_knight_0_cont",
+   "source": "src/story/minigames/action.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "action_games/run_pilot_ladders_knight_1": {
+   "area": "action_games",
+   "name": "run_pilot_ladders_knight_1",
+   "source": "src/story/minigames/action.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "action_games/run_pilot_ladders_knight_1_cont": {
+   "area": "action_games",
+   "name": "run_pilot_ladders_knight_1_cont",
+   "source": "src/story/minigames/action.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "action_games/run_pilot_ladders_squire_0": {
+   "area": "action_games",
+   "name": "run_pilot_ladders_squire_0",
+   "source": "src/story/minigames/action.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "action_games/run_pilot_ladders_squire_0_cont": {
+   "area": "action_games",
+   "name": "run_pilot_ladders_squire_0_cont",
+   "source": "src/story/minigames/action.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "action_games/run_pilot_ladders_squire_1": {
+   "area": "action_games",
+   "name": "run_pilot_ladders_squire_1",
+   "source": "src/story/minigames/action.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "action_games/run_pilot_ladders_squire_1_cont": {
+   "area": "action_games",
+   "name": "run_pilot_ladders_squire_1_cont",
+   "source": "src/story/minigames/action.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "action_games/run_pilot_tug_crusader_0": {
+   "area": "action_games",
+   "name": "run_pilot_tug_crusader_0",
+   "source": "src/story/minigames/action.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "action_games/run_pilot_tug_crusader_0_cont": {
+   "area": "action_games",
+   "name": "run_pilot_tug_crusader_0_cont",
+   "source": "src/story/minigames/action.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "action_games/run_pilot_tug_crusader_1": {
+   "area": "action_games",
+   "name": "run_pilot_tug_crusader_1",
+   "source": "src/story/minigames/action.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "action_games/run_pilot_tug_crusader_1_cont": {
+   "area": "action_games",
+   "name": "run_pilot_tug_crusader_1_cont",
+   "source": "src/story/minigames/action.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "action_games/run_pilot_tug_knight_0": {
+   "area": "action_games",
+   "name": "run_pilot_tug_knight_0",
+   "source": "src/story/minigames/action.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "action_games/run_pilot_tug_knight_0_cont": {
+   "area": "action_games",
+   "name": "run_pilot_tug_knight_0_cont",
+   "source": "src/story/minigames/action.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "action_games/run_pilot_tug_knight_1": {
+   "area": "action_games",
+   "name": "run_pilot_tug_knight_1",
+   "source": "src/story/minigames/action.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "action_games/run_pilot_tug_knight_1_cont": {
+   "area": "action_games",
+   "name": "run_pilot_tug_knight_1_cont",
+   "source": "src/story/minigames/action.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "action_games/run_pilot_tug_squire_0": {
+   "area": "action_games",
+   "name": "run_pilot_tug_squire_0",
+   "source": "src/story/minigames/action.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "action_games/run_pilot_tug_squire_0_cont": {
+   "area": "action_games",
+   "name": "run_pilot_tug_squire_0_cont",
+   "source": "src/story/minigames/action.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "action_games/run_pilot_tug_squire_1": {
+   "area": "action_games",
+   "name": "run_pilot_tug_squire_1",
+   "source": "src/story/minigames/action.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "action_games/run_pilot_tug_squire_1_cont": {
+   "area": "action_games",
+   "name": "run_pilot_tug_squire_1_cont",
+   "source": "src/story/minigames/action.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "action_games/run_row_taps": {
+   "area": "action_games",
+   "name": "run_row_taps",
+   "source": "src/story/minigames/action.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "action_games/run_row_taps_cont": {
+   "area": "action_games",
+   "name": "run_row_taps_cont",
+   "source": "src/story/minigames/action.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "action_games/scenes": {
+   "area": "action_games",
+   "name": "scenes",
+   "source": "src/story/minigames/action.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "action_view/boat/alone": {
+   "area": "action_view",
+   "name": "boat/alone",
+   "source": "src/ui/minigames/boatView.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "action_view/boat/as": {
+   "area": "action_view",
+   "name": "boat/as",
+   "source": "src/ui/minigames/boatView.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "action_view/boat/mate": {
+   "area": "action_view",
+   "name": "boat/mate",
+   "source": "src/ui/minigames/boatView.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "action_view/ladders/climb": {
+   "area": "action_view",
+   "name": "ladders/climb",
+   "source": "src/ui/minigames/laddersView.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "action_view/ladders/late": {
+   "area": "action_view",
+   "name": "ladders/late",
+   "source": "src/ui/minigames/laddersView.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "action_view/ladders/top": {
+   "area": "action_view",
+   "name": "ladders/top",
+   "source": "src/ui/minigames/laddersView.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "action_view/tug/breach": {
+   "area": "action_view",
+   "name": "tug/breach",
+   "source": "src/ui/minigames/tugView.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "action_view/tug/breach_late": {
+   "area": "action_view",
+   "name": "tug/breach_late",
+   "source": "src/ui/minigames/tugView.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "action_view/tug/breach_noread": {
+   "area": "action_view",
+   "name": "tug/breach_noread",
+   "source": "src/ui/minigames/tugView.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "action_view/tug/horn": {
+   "area": "action_view",
+   "name": "tug/horn",
+   "source": "src/ui/minigames/tugView.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "action_view/tug/horn_late": {
+   "area": "action_view",
+   "name": "tug/horn_late",
+   "source": "src/ui/minigames/tugView.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "action_view/tug/horn_noread": {
+   "area": "action_view",
+   "name": "tug/horn_noread",
+   "source": "src/ui/minigames/tugView.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
   "actor/traces": {
    "area": "actor",
    "name": "traces",
@@ -791,6 +1175,60 @@
    "name": "runs",
    "source": "src/story/bandThing.ts",
    "commit": "5e0e832b36c7bf1b45e525a0c229cd39d667f0e1"
+  },
+  "beat_view/runs/edges": {
+   "area": "beat_view",
+   "name": "runs/edges",
+   "source": "src/ui/minigames/rhythmView.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "beat_view/runs/parade-sideways": {
+   "area": "beat_view",
+   "name": "runs/parade-sideways",
+   "source": "src/ui/minigames/rhythmView.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "beat_view/runs/parade-upright": {
+   "area": "beat_view",
+   "name": "runs/parade-upright",
+   "source": "src/ui/minigames/rhythmView.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "beat_view/runs/rowing-sideways": {
+   "area": "beat_view",
+   "name": "runs/rowing-sideways",
+   "source": "src/ui/minigames/rhythmView.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "beat_view/runs/rowing-upright": {
+   "area": "beat_view",
+   "name": "runs/rowing-upright",
+   "source": "src/ui/minigames/rhythmView.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "beat_view/tables": {
+   "area": "beat_view",
+   "name": "tables",
+   "source": "src/ui/minigames/beatFigure.ts, src/ui/minigames/rhythmView.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "beat_view/views/fresh": {
+   "area": "beat_view",
+   "name": "views/fresh",
+   "source": "src/ui/minigames/rhythmView.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "beat_view/views/parade": {
+   "area": "beat_view",
+   "name": "views/parade",
+   "source": "src/ui/minigames/rhythmView.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "beat_view/views/rowing": {
+   "area": "beat_view",
+   "name": "views/rowing",
+   "source": "src/ui/minigames/rhythmView.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
   },
   "book/book": {
    "area": "book",
@@ -2592,6 +3030,18 @@
    "source": "src/content/campaign/chapters/ch1.ts",
    "commit": "5e0e832b36c7bf1b45e525a0c229cd39d667f0e1"
   },
+  "level_4/games": {
+   "area": "level_4",
+   "name": "games",
+   "source": "src/content/campaign/chapters/ch4.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "level_4/hooks": {
+   "area": "level_4",
+   "name": "hooks",
+   "source": "src/content/campaign/chapters/ch4.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
   "levels_2_3/hooks": {
    "area": "levels_2_3",
    "name": "hooks",
@@ -2627,6 +3077,366 @@
    "name": "queries",
    "source": "src/systems/world/map.ts",
    "commit": "6740431b4c5d292b92dc3df4fd13112ddcc97e48"
+  },
+  "minigame_frame/run_clean_tally": {
+   "area": "minigame_frame",
+   "name": "run_clean_tally",
+   "source": "src/story/minigames/miniGame.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "minigame_frame/run_finger_down": {
+   "area": "minigame_frame",
+   "name": "run_finger_down",
+   "source": "src/story/minigames/miniGame.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "minigame_frame/run_goon_keys": {
+   "area": "minigame_frame",
+   "name": "run_goon_keys",
+   "source": "src/story/minigames/miniGame.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "minigame_frame/run_level4": {
+   "area": "minigame_frame",
+   "name": "run_level4",
+   "source": "src/story/minigames/miniGame.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "minigame_frame/run_lost_final": {
+   "area": "minigame_frame",
+   "name": "run_lost_final",
+   "source": "src/story/minigames/miniGame.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "minigame_frame/run_no_line": {
+   "area": "minigame_frame",
+   "name": "run_no_line",
+   "source": "src/story/minigames/miniGame.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "minigame_frame/run_no_outro": {
+   "area": "minigame_frame",
+   "name": "run_no_outro",
+   "source": "src/story/minigames/miniGame.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "minigame_frame/run_pilot": {
+   "area": "minigame_frame",
+   "name": "run_pilot",
+   "source": "src/story/minigames/miniGame.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "minigame_frame/run_resize_choice": {
+   "area": "minigame_frame",
+   "name": "run_resize_choice",
+   "source": "src/story/minigames/miniGame.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "minigame_frame/run_resize_play": {
+   "area": "minigame_frame",
+   "name": "run_resize_play",
+   "source": "src/story/minigames/miniGame.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "minigame_frame/run_retry_keys": {
+   "area": "minigame_frame",
+   "name": "run_retry_keys",
+   "source": "src/story/minigames/miniGame.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "minigame_frame/run_retry_taps": {
+   "area": "minigame_frame",
+   "name": "run_retry_taps",
+   "source": "src/story/minigames/miniGame.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "minigame_frame/run_rough": {
+   "area": "minigame_frame",
+   "name": "run_rough",
+   "source": "src/story/minigames/miniGame.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "minigame_frame/run_rough_own": {
+   "area": "minigame_frame",
+   "name": "run_rough_own",
+   "source": "src/story/minigames/miniGame.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "minigame_frame/run_rough_won_only": {
+   "area": "minigame_frame",
+   "name": "run_rough_won_only",
+   "source": "src/story/minigames/miniGame.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "minigame_frame/run_settle_choice": {
+   "area": "minigame_frame",
+   "name": "run_settle_choice",
+   "source": "src/story/minigames/miniGame.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "minigame_frame/run_settle_hold": {
+   "area": "minigame_frame",
+   "name": "run_settle_hold",
+   "source": "src/story/minigames/miniGame.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "minigame_frame/run_stop_play": {
+   "area": "minigame_frame",
+   "name": "run_stop_play",
+   "source": "src/story/minigames/miniGame.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "minigame_frame/run_won": {
+   "area": "minigame_frame",
+   "name": "run_won",
+   "source": "src/story/minigames/miniGame.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "minigame_rules/beat_score/due": {
+   "area": "minigame_rules",
+   "name": "beat_score/due",
+   "source": "src/systems/story/beatScore.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "minigame_rules/beat_score/pitch": {
+   "area": "minigame_rules",
+   "name": "beat_score/pitch",
+   "source": "src/systems/story/beatScore.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "minigame_rules/beat_score/scores": {
+   "area": "minigame_rules",
+   "name": "beat_score/scores",
+   "source": "src/systems/story/beatScore.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "minigame_rules/boat/runs": {
+   "area": "minigame_rules",
+   "name": "boat/runs",
+   "source": "src/systems/story/boat.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "minigame_rules/ladders/runs": {
+   "area": "minigame_rules",
+   "name": "ladders/runs",
+   "source": "src/systems/story/ladders.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "minigame_rules/mini_grade/tables": {
+   "area": "minigame_rules",
+   "name": "mini_grade/tables",
+   "source": "src/systems/story/miniGrade.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "minigame_rules/rhythm/config": {
+   "area": "minigame_rules",
+   "name": "rhythm/config",
+   "source": "src/systems/story/rhythm.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "minigame_rules/rhythm/fast": {
+   "area": "minigame_rules",
+   "name": "rhythm/fast",
+   "source": "src/systems/story/rhythm.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "minigame_rules/rhythm/mash": {
+   "area": "minigame_rules",
+   "name": "rhythm/mash",
+   "source": "src/systems/story/rhythm.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "minigame_rules/rhythm/scripts": {
+   "area": "minigame_rules",
+   "name": "rhythm/scripts",
+   "source": "src/systems/story/rhythm.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "minigame_rules/rhythm/steady_parade": {
+   "area": "minigame_rules",
+   "name": "rhythm/steady_parade",
+   "source": "src/systems/story/rhythm.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "minigame_rules/rhythm/steady_rowing": {
+   "area": "minigame_rules",
+   "name": "rhythm/steady_rowing",
+   "source": "src/systems/story/rhythm.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "minigame_rules/tug/runs": {
+   "area": "minigame_rules",
+   "name": "tug/runs",
+   "source": "src/systems/story/tug.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "minigame_ui/banner/geometry": {
+   "area": "minigame_ui",
+   "name": "banner/geometry",
+   "source": "src/ui/minigames/resultBanner.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "minigame_ui/banner/runs/narrow": {
+   "area": "minigame_ui",
+   "name": "banner/runs/narrow",
+   "source": "src/ui/minigames/resultBanner.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "minigame_ui/banner/runs/negative": {
+   "area": "minigame_ui",
+   "name": "banner/runs/negative",
+   "source": "src/ui/minigames/resultBanner.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "minigame_ui/banner/runs/odd": {
+   "area": "minigame_ui",
+   "name": "banner/runs/odd",
+   "source": "src/ui/minigames/resultBanner.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "minigame_ui/banner/runs/sideways": {
+   "area": "minigame_ui",
+   "name": "banner/runs/sideways",
+   "source": "src/ui/minigames/resultBanner.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "minigame_ui/banner/runs/tablet": {
+   "area": "minigame_ui",
+   "name": "banner/runs/tablet",
+   "source": "src/ui/minigames/resultBanner.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "minigame_ui/banner/runs/tiny": {
+   "area": "minigame_ui",
+   "name": "banner/runs/tiny",
+   "source": "src/ui/minigames/resultBanner.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "minigame_ui/banner/runs/upright": {
+   "area": "minigame_ui",
+   "name": "banner/runs/upright",
+   "source": "src/ui/minigames/resultBanner.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "minigame_ui/hints": {
+   "area": "minigame_ui",
+   "name": "hints",
+   "source": "src/ui/minigames/actionHints.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "minigame_ui/list/runs": {
+   "area": "minigame_ui",
+   "name": "list/runs",
+   "source": "src/ui/minigames/buttonList.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "minigame_ui/picker/cursor": {
+   "area": "minigame_ui",
+   "name": "picker/cursor",
+   "source": "src/story/minigames/buttonPicker.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "minigame_ui/picker/runs": {
+   "area": "minigame_ui",
+   "name": "picker/runs",
+   "source": "src/story/minigames/buttonPicker.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "minigame_ui/picker/taps": {
+   "area": "minigame_ui",
+   "name": "picker/taps",
+   "source": "src/story/minigames/buttonPicker.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "minigame_ui/retry/armed": {
+   "area": "minigame_ui",
+   "name": "retry/armed",
+   "source": "src/story/minigames/retryChoice.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "minigame_ui/retry/armed-edge": {
+   "area": "minigame_ui",
+   "name": "retry/armed-edge",
+   "source": "src/story/minigames/retryChoice.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "minigame_ui/retry/armed-elsewhere": {
+   "area": "minigame_ui",
+   "name": "retry/armed-elsewhere",
+   "source": "src/story/minigames/retryChoice.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "minigame_ui/retry/between-taps": {
+   "area": "minigame_ui",
+   "name": "retry/between-taps",
+   "source": "src/story/minigames/retryChoice.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "minigame_ui/retry/between-taps-2": {
+   "area": "minigame_ui",
+   "name": "retry/between-taps-2",
+   "source": "src/story/minigames/retryChoice.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "minigame_ui/retry/on-keys": {
+   "area": "minigame_ui",
+   "name": "retry/on-keys",
+   "source": "src/story/minigames/retryChoice.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "minigame_ui/retry/on-tap": {
+   "area": "minigame_ui",
+   "name": "retry/on-tap",
+   "source": "src/story/minigames/retryChoice.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "minigame_ui/retry/pilot-on": {
+   "area": "minigame_ui",
+   "name": "retry/pilot-on",
+   "source": "src/story/minigames/retryChoice.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "minigame_ui/retry/pilot-retry": {
+   "area": "minigame_ui",
+   "name": "retry/pilot-retry",
+   "source": "src/story/minigames/retryChoice.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "minigame_ui/retry/pilot-unknown": {
+   "area": "minigame_ui",
+   "name": "retry/pilot-unknown",
+   "source": "src/story/minigames/retryChoice.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "minigame_ui/retry/relayout": {
+   "area": "minigame_ui",
+   "name": "retry/relayout",
+   "source": "src/story/minigames/retryChoice.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "minigame_ui/retry/retry-tap": {
+   "area": "minigame_ui",
+   "name": "retry/retry-tap",
+   "source": "src/story/minigames/retryChoice.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "minigame_ui/retry/thresholds": {
+   "area": "minigame_ui",
+   "name": "retry/thresholds",
+   "source": "src/story/minigames/retryChoice.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "minigame_ui/retry/wait-then-retry-keys": {
+   "area": "minigame_ui",
+   "name": "retry/wait-then-retry-keys",
+   "source": "src/story/minigames/retryChoice.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "minigame_ui/retry_view": {
+   "area": "minigame_ui",
+   "name": "retry_view",
+   "source": "src/ui/minigames/retryView.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
   },
   "placement/before": {
    "area": "placement",
@@ -2801,6 +3611,204 @@
    "name": "test_inputs",
    "source": "src/core/util/resample.ts",
    "commit": "888db287100e9852c0ab5537e3f7156195bf53e4"
+  },
+  "rhythm_game/options": {
+   "area": "rhythm_game",
+   "name": "options",
+   "source": "src/story/minigames/rhythm.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "rhythm_game/run_bare_keys_knight": {
+   "area": "rhythm_game",
+   "name": "run_bare_keys_knight",
+   "source": "src/story/minigames/rhythm.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "rhythm_game/run_bare_keys_knight_cont": {
+   "area": "rhythm_game",
+   "name": "run_bare_keys_knight_cont",
+   "source": "src/story/minigames/rhythm.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "rhythm_game/run_blank_fingers_squire": {
+   "area": "rhythm_game",
+   "name": "run_blank_fingers_squire",
+   "source": "src/story/minigames/rhythm.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "rhythm_game/run_blank_fingers_squire_cont": {
+   "area": "rhythm_game",
+   "name": "run_blank_fingers_squire_cont",
+   "source": "src/story/minigames/rhythm.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "rhythm_game/run_parade_fingers_squire": {
+   "area": "rhythm_game",
+   "name": "run_parade_fingers_squire",
+   "source": "src/story/minigames/rhythm.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "rhythm_game/run_parade_fingers_squire_cont": {
+   "area": "rhythm_game",
+   "name": "run_parade_fingers_squire_cont",
+   "source": "src/story/minigames/rhythm.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "rhythm_game/run_parade_keys_crusader": {
+   "area": "rhythm_game",
+   "name": "run_parade_keys_crusader",
+   "source": "src/story/minigames/rhythm.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "rhythm_game/run_parade_keys_crusader_cont": {
+   "area": "rhythm_game",
+   "name": "run_parade_keys_crusader_cont",
+   "source": "src/story/minigames/rhythm.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "rhythm_game/run_parade_keys_knight": {
+   "area": "rhythm_game",
+   "name": "run_parade_keys_knight",
+   "source": "src/story/minigames/rhythm.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "rhythm_game/run_parade_keys_knight_cont": {
+   "area": "rhythm_game",
+   "name": "run_parade_keys_knight_cont",
+   "source": "src/story/minigames/rhythm.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "rhythm_game/run_pilot_parade_clumsy": {
+   "area": "rhythm_game",
+   "name": "run_pilot_parade_clumsy",
+   "source": "src/story/minigames/rhythm.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "rhythm_game/run_pilot_parade_clumsy_cont": {
+   "area": "rhythm_game",
+   "name": "run_pilot_parade_clumsy_cont",
+   "source": "src/story/minigames/rhythm.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "rhythm_game/run_pilot_parade_crusader": {
+   "area": "rhythm_game",
+   "name": "run_pilot_parade_crusader",
+   "source": "src/story/minigames/rhythm.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "rhythm_game/run_pilot_parade_crusader_cont": {
+   "area": "rhythm_game",
+   "name": "run_pilot_parade_crusader_cont",
+   "source": "src/story/minigames/rhythm.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "rhythm_game/run_pilot_parade_knight": {
+   "area": "rhythm_game",
+   "name": "run_pilot_parade_knight",
+   "source": "src/story/minigames/rhythm.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "rhythm_game/run_pilot_parade_knight_cont": {
+   "area": "rhythm_game",
+   "name": "run_pilot_parade_knight_cont",
+   "source": "src/story/minigames/rhythm.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "rhythm_game/run_pilot_parade_squire": {
+   "area": "rhythm_game",
+   "name": "run_pilot_parade_squire",
+   "source": "src/story/minigames/rhythm.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "rhythm_game/run_pilot_parade_squire_cont": {
+   "area": "rhythm_game",
+   "name": "run_pilot_parade_squire_cont",
+   "source": "src/story/minigames/rhythm.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "rhythm_game/run_pilot_rowing_clumsy": {
+   "area": "rhythm_game",
+   "name": "run_pilot_rowing_clumsy",
+   "source": "src/story/minigames/rhythm.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "rhythm_game/run_pilot_rowing_clumsy_cont": {
+   "area": "rhythm_game",
+   "name": "run_pilot_rowing_clumsy_cont",
+   "source": "src/story/minigames/rhythm.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "rhythm_game/run_pilot_rowing_crusader": {
+   "area": "rhythm_game",
+   "name": "run_pilot_rowing_crusader",
+   "source": "src/story/minigames/rhythm.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "rhythm_game/run_pilot_rowing_crusader_cont": {
+   "area": "rhythm_game",
+   "name": "run_pilot_rowing_crusader_cont",
+   "source": "src/story/minigames/rhythm.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "rhythm_game/run_pilot_rowing_knight": {
+   "area": "rhythm_game",
+   "name": "run_pilot_rowing_knight",
+   "source": "src/story/minigames/rhythm.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "rhythm_game/run_pilot_rowing_knight_cont": {
+   "area": "rhythm_game",
+   "name": "run_pilot_rowing_knight_cont",
+   "source": "src/story/minigames/rhythm.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "rhythm_game/run_pilot_rowing_squire": {
+   "area": "rhythm_game",
+   "name": "run_pilot_rowing_squire",
+   "source": "src/story/minigames/rhythm.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "rhythm_game/run_pilot_rowing_squire_cont": {
+   "area": "rhythm_game",
+   "name": "run_pilot_rowing_squire_cont",
+   "source": "src/story/minigames/rhythm.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "rhythm_game/run_rowing_fingers_crusader": {
+   "area": "rhythm_game",
+   "name": "run_rowing_fingers_crusader",
+   "source": "src/story/minigames/rhythm.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "rhythm_game/run_rowing_fingers_crusader_cont": {
+   "area": "rhythm_game",
+   "name": "run_rowing_fingers_crusader_cont",
+   "source": "src/story/minigames/rhythm.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "rhythm_game/run_rowing_keys_knight": {
+   "area": "rhythm_game",
+   "name": "run_rowing_keys_knight",
+   "source": "src/story/minigames/rhythm.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "rhythm_game/run_rowing_keys_knight_cont": {
+   "area": "rhythm_game",
+   "name": "run_rowing_keys_knight_cont",
+   "source": "src/story/minigames/rhythm.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "rhythm_game/run_rowing_mixed_squire": {
+   "area": "rhythm_game",
+   "name": "run_rowing_mixed_squire",
+   "source": "src/story/minigames/rhythm.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "rhythm_game/run_rowing_mixed_squire_cont": {
+   "area": "rhythm_game",
+   "name": "run_rowing_mixed_squire_cont",
+   "source": "src/story/minigames/rhythm.ts",
+   "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
   },
   "rng/hash2_odd": {
    "area": "rng",

@@ -24,6 +24,17 @@
  * once), the arrows to PLAY and Enter (the funk loop), then up to a pad and Enter (its part drops out on the next
  * beat), PLAY again (STOP). Screenshots band-*.png; it fails as the edition's run does. The web's Sample playback is
  * Godot's default there; headless Chromium plays to no device, so the owner's ear on the web build is the real check.
+ *
+ *   npm run godot:websmoke -- --parade             (phase 11) the same debug export, then the parade of 4.1 from
+ *                                                 DEBUG > GAMES (automation/debug_games.gd):
+ *
+ * the title, F2, down to GAMES and Enter (the list), Enter on PARADE (4.1) (the deck, the board, the count-in), Space on
+ * the first three beats (a beat every 60 / 72 s after the board's 2.6 s start: too few to win), the loss held with its
+ * banner and TRY AGAIN / GO ON under it; Enter (lights TRY AGAIN), Enter (TRY AGAIN: a fresh count-in), nothing pressed
+ * (lost again), two arrows down (GO ON lit) and Enter (GO ON): the scene's end, back to the GAMES list. Screenshots
+ * parade-*.png; it fails as the edition's run does, and when a screen did not change where a key or the game's clock
+ * should have changed it, or the list did not come back. The waits are wall-clock time (no hook in the page): the loss
+ * is shot PARADE_LOST ms after the board opens, past the beats, the end's hold and STORY.MINI.RETRY_DELAY.
  */
 import { execFileSync } from 'node:child_process';
 import { createReadStream, existsSync, mkdirSync, statSync, writeFileSync } from 'node:fs';
@@ -46,12 +57,20 @@ const check = (ok, what) => {
 };
 
 const BAND = process.argv.includes('--band');
-const DEFAULT_DIST = BAND ? 'build/web-debug' : 'build/web-greenzone';
+const PARADE = process.argv.includes('--parade');
+/** The full game's debug export (the DEBUG menu): the band's and the parade's runs. */
+const DEBUG_BUILD = BAND || PARADE;
+/** The parade (4.1): its first beat after the board opens (STORY.RHYTHM.START_DELAY), a beat (60 / STORY.PARADE.BPM),
+ * and when its loss is shot after the board opens (12 beats, the end's hold, STORY.MINI.RETRY_DELAY, and a margin). */
+const PARADE_FIRST_BEAT = 2600;
+const PARADE_BEAT = 60000 / 72;
+const PARADE_LOST = 19000;
+const DEFAULT_DIST = DEBUG_BUILD ? 'build/web-debug' : 'build/web-greenzone';
 const distArg = process.argv.indexOf('--dist');
 const dist = resolve(ROOT, distArg >= 0 ? process.argv[distArg + 1] ?? DEFAULT_DIST : DEFAULT_DIST);
 if (distArg < 0) {
-  console.log(BAND ? 'websmoke: exporting "Web" as a debug build' : 'websmoke: exporting "Web Green Zone"');
-  execFileSync('bash', ['scripts/godot/export.sh', BAND ? 'web-debug' : 'web-greenzone'], { cwd: ROOT, stdio: 'inherit' });
+  console.log(DEBUG_BUILD ? 'websmoke: exporting "Web" as a debug build' : 'websmoke: exporting "Web Green Zone"');
+  execFileSync('bash', ['scripts/godot/export.sh', DEBUG_BUILD ? 'web-debug' : 'web-greenzone'], { cwd: ROOT, stdio: 'inherit' });
 }
 for (const f of ['index.html', 'index.js', 'index.wasm', 'index.pck']) {
   if (!existsSync(join(dist, f))) {
@@ -239,6 +258,55 @@ try {
     await press('Enter');
     const stopped = await shot('band-stopped', 1500);
     check(changed(out, stopped) > 0.002, `STOP (${(changed(out, stopped) * 100).toFixed(2)} % changed)`);
+    check(errors.length === 0, `no page or console error${errors.length ? `:\n  ${errors.slice(0, 12).join('\n  ')}` : ''}`);
+    check(failed.length === 0, `no failed request${failed.length ? `:\n  ${failed.join('\n  ')}` : ''}`);
+    check(bad.length === 0, `no 404 nor HTML for a file${bad.length ? `:\n  ${bad.join('\n  ')}` : ''}`);
+    console.log(`websmoke: screenshots in ${relative(ROOT, OUT)}/ (${Date.now() - t0} ms)`);
+  } else if (PARADE) {
+    // F2: the DEBUG menu; GAMES is its eleventh row (GREEN ZONE, OPTIONS, CONTROLS, CONFIRM, SPRITES, SOUNDS, STAGES,
+    // PLAY SCENE, STORY UI, BAND, GAMES).
+    await press('F2');
+    const debug = await shot('parade-debug-menu', 1500);
+    check(changed(title, debug) > 0.05, `F2 opens the DEBUG menu (${(changed(title, debug) * 100).toFixed(1)} % changed)`);
+    for (let k = 0; k < 10; k++) await press('ArrowDown');
+    await press('Enter');
+    const list = await shot('parade-games', 1500);
+    check(changed(debug, list) > 0.05, `GAMES opens its list (${(changed(debug, list) * 100).toFixed(1)} % changed)`);
+    // PARADE (4.1), the list's first row: the deck, then the board and its count-in.
+    await page.keyboard.press('Enter');
+    const t0 = Date.now();
+    const countIn = await shot('parade-count-in', 1500);
+    check(changed(list, countIn) > 0.05, `PARADE opens the board (${(changed(list, countIn) * 100).toFixed(1)} % changed)`);
+    // Space on the first three beats.
+    for (let k = 0; k < 3; k++) {
+      await wait(Math.max(0, t0 + PARADE_FIRST_BEAT + k * PARADE_BEAT - Date.now()));
+      await page.keyboard.press('Space');
+    }
+    const playing = await shot('parade-playing', 400);
+    check(changed(countIn, playing) > 0.005, `the beats come down and are struck (${(changed(countIn, playing) * 100).toFixed(2)} % changed)`);
+    // Lost (three beats of the eight it needs): its banner, TRY AGAIN and GO ON under it.
+    const lost = await shot('parade-lost', Math.max(0, t0 + PARADE_LOST - Date.now()));
+    check(changed(playing, lost) > 0.01, `lost: its banner and TRY AGAIN / GO ON (${(changed(playing, lost) * 100).toFixed(2)} % changed)`);
+    // Enter lights TRY AGAIN; Enter again picks it: the board again, its count-in.
+    await press('Enter');
+    const lit = await shot('parade-try-again-lit', 300);
+    check(changed(lost, lit) > 0.0005, `Enter lights TRY AGAIN (${(changed(lost, lit) * 100).toFixed(2)} % changed)`);
+    await page.keyboard.press('Enter');
+    const t1 = Date.now();
+    const again = await shot('parade-try-again', 1500);
+    check(changed(lit, again) > 0.01, `TRY AGAIN plays it again from the count-in (${(changed(lit, again) * 100).toFixed(2)} % changed)`);
+    // Nothing pressed: lost again. Two arrows down (the highlight shown, then on GO ON), Enter: GO ON.
+    const lostAgain = await shot('parade-lost-again', Math.max(0, t1 + PARADE_LOST - Date.now()));
+    check(changed(again, lostAgain) > 0.01, `lost again (${(changed(again, lostAgain) * 100).toFixed(2)} % changed)`);
+    await press('ArrowDown');
+    await press('ArrowDown');
+    const goOn = await shot('parade-go-on-lit', 300);
+    check(changed(lostAgain, goOn) > 0.0005, `the arrows light GO ON (${(changed(lostAgain, goOn) * 100).toFixed(2)} % changed)`);
+    await page.keyboard.press('Enter');
+    // The scene's end, under a glitch: the GAMES list again.
+    const back = await shot('parade-back', 3000);
+    check(changed(goOn, back) > 0.05, `GO ON ends the scene (${(changed(goOn, back) * 100).toFixed(1)} % changed)`);
+    check(changed(list, back) < 0.02, `back on the GAMES list (${(changed(list, back) * 100).toFixed(2)} % differs from it)`);
     check(errors.length === 0, `no page or console error${errors.length ? `:\n  ${errors.slice(0, 12).join('\n  ')}` : ''}`);
     check(failed.length === 0, `no failed request${failed.length ? `:\n  ${failed.join('\n  ')}` : ''}`);
     check(bad.length === 0, `no 404 nor HTML for a file${bad.length ? `:\n  ${bad.join('\n  ')}` : ''}`);

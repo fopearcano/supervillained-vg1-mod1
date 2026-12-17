@@ -96,6 +96,23 @@ const SCENARIOS: Dictionary[String, String] = {
 	"story-3.4": "recipe_story_3_4",
 	"story-3.4-new": "recipe_story_3_4_new",
 	"story-3.4-globe": "recipe_story_3_4_globe",
+	"story-4.1": "recipe_story_4_1",
+	"mg-parade": "recipe_mg",
+	"mg-rowing": "recipe_mg",
+	"mg-parade-retry": "recipe_mg",
+	"mg-boat-rough": "recipe_mg",
+	"mg-boat": "recipe_mg",
+	"mg-ladders": "recipe_mg",
+	"mg-tug-row": "recipe_mg",
+	"mg-tug": "recipe_mg",
+	"mg-parade-landscape": "recipe_mg",
+	"mg-rowing-landscape": "recipe_mg",
+	"mg-parade-retry-landscape": "recipe_mg",
+	"mg-boat-rough-landscape": "recipe_mg",
+	"mg-boat-landscape": "recipe_mg",
+	"mg-ladders-landscape": "recipe_mg",
+	"mg-tug-row-landscape": "recipe_mg",
+	"mg-tug-landscape": "recipe_mg",
 	"env-new-ch02-jerusalem": "recipe_env",
 	"env-new-ch02-fair": "recipe_env",
 	"env-new-ch02-road": "recipe_env",
@@ -181,6 +198,27 @@ const ENV_SHOTS: Dictionary[String, Array] = {
 }
 ## Steps after the stage is set and Zampano placed (the environment script waits 350 ms).
 const ENV_AFTER: int = 21
+
+## The mini-games' boards (phase 11; scripts/screenshot.mjs's `minigames` scenario, stepped: recipe_mg; their TS twins
+## scripts/godot/ts_shots.mjs's MG_SHOTS, the same list): shot -> [how its page opens ("story": the page at
+## `?story=<id>`, open_story_page; "games": DEBUG > GAMES's game mounted alone, DebugGames.mount_debug_game, on a stream
+## seeded again: the TS twin mounts scripts/godot/debug_games.ts's in the harness's page), the sub-level or the game's
+## key, which mini-game of the scene (the TS skips 7.7's flying bridge to reach its tug: the game alone has the tug
+## first)]. Each also sideways (`-landscape`).
+const MG_SHOTS: Dictionary[String, Array] = {
+	"mg-parade": ["story", "4.1", 1],
+	"mg-rowing": ["story", "4.3", 1],
+	"mg-parade-retry": ["story", "4.1", 1],
+	"mg-boat-rough": ["story", "4.2", 1],
+	"mg-boat": ["story", "4.2", 1],
+	"mg-ladders": ["games", "ladders", 1],
+	"mg-tug-row": ["games", "tug-row", 1],
+	"mg-tug": ["games", "tug", 1],
+}
+## The beat games' tempo as the scenario writes it (STORY.PARADE.BPM 72, STORY.ROWING.BPM 64).
+const MG_BPM: Dictionary[String, float] = {"mg-parade": 72.0, "mg-rowing": 64.0}
+## The KeyboardEvent.codes the boards' recipes press, as Godot's keys (KeyboardDevice.code_of gives them back).
+const MG_KEYS: Dictionary[String, Key] = {"Space": KEY_SPACE, "ArrowDown": KEY_DOWN, "ArrowUp": KEY_UP}
 
 ## A stage walk's recipe, scripts/lockCaptures.mjs's capture `gz-world-curved` step for step: STAGE_SETTLE steps, the
 ## stick held at STAGE_HOLD for STAGE_HOLD_STEPS steps (Input.override, the lock's `hold`), STAGE_AFTER steps, the shot.
@@ -955,6 +993,172 @@ func recipe_env() -> bool:
 	if EnvironmentArt.environment_art_bank() != bank:
 		return fail("the art bank is %s, not %s" % [EnvironmentArt.environment_art_bank(), bank])
 	step(ENV_AFTER)
+	return await shot(_wanted)
+
+
+# --- phase 11: level 4's stage and the mini-games' boards ---------------------------------------------------------------
+
+## scripts/lockCaptures.mjs's `stage('4.1')`, shot story-4.1: the page at `?story=4.1`, 30 steps, skipped on to a
+## WalkStep, MiniGameStep or AskStep (4.1's first is the errand's walk on the quays), 54 steps, the shot.
+func recipe_story_4_1() -> bool:
+	return await _story_stage("4.1", 54, "story-4.1")
+
+
+## The `wait(ms)`s of a recipe in steps at 60 a second (the scenario's wall-clock waits, stepped): the fraction of a step
+## left over carried to the next wait (in ms x 60, exact), as the smoke's wait_ms.
+var _wait_units: int = 0
+
+
+func wait_ms(ms: int) -> void:
+	_wait_units += ms * 60
+	var n: int = floori(_wait_units / 1000.0)
+	_wait_units -= n * 1000
+	step(n)
+
+
+## A key pressed and let go (`page.keyboard.press(code)`: a key down and a key up of its KeyboardEvent.code through
+## SvInput.handle_event, as Game feeds a real key), between two steps.
+func key_press(code: String) -> void:
+	for down: bool in [true, false]:
+		var ev: InputEventKey = InputEventKey.new()
+		ev.keycode = MG_KEYS[code]
+		ev.physical_keycode = MG_KEYS[code]
+		ev.pressed = down
+		game.input.handle_event(ev, game.time)
+
+
+## The mini-game step running in the story scene on top (`__sv.top().current`, when it is one), or null.
+func mini_step() -> MiniGame.MiniGameStep:
+	var t: SvScene = top()
+	if not t is StoryScene:
+		return null
+	var c: Variant = (t as StoryScene).current
+	return c as MiniGame.MiniGameStep if c is MiniGame.MiniGameStep else null
+
+
+## The running game's clock (`__sv.top().current?.game?.time ?? -99`).
+func mini_time() -> float:
+	var s: MiniGame.MiniGameStep = mini_step()
+	return s.game.time if s != null and s.game != null else -99.0
+
+
+## scripts/screenshot.mjs's `waitForFunction(pred, { timeout })`, stepped: `pred` asked before each step, at most
+## `max_steps` steps; false (and a failure; the scenario logs it and shoots anyway, the recipe stops) when it never
+## held.
+func until_step(pred: Callable, what: String, max_steps: int) -> bool:
+	for k: int in max_steps + 1:
+		if pred.call():
+			return true
+		if k < max_steps:
+			step(1)
+	return fail("%s: not reached in %d steps" % [what, max_steps])
+
+
+## scripts/screenshot.mjs's `skipTo(page, kind, nth)`: until the running step of the story scene on top (its
+## debug_state's `step`) is `kind` for the `nth` time, the scene skips on (debug_skip) and 140 ms go by, at most 60
+## times. False (and a failure; the scenario logs "no mini-game reached" and goes on) when it was not reached.
+func mg_skip_to(kind: String, nth: int) -> bool:
+	var seen: int = 0
+	for k: int in 60:
+		var t: SvScene = top()
+		if not t is StoryScene:
+			return fail("no story scene (%s)" % top_kind())
+		if (t as StoryScene).debug_state().get("step") == kind:
+			seen += 1
+			if seen >= nth:
+				return true
+		(t as StoryScene).debug_skip()
+		wait_ms(140)
+	return fail("no %s reached" % kind)
+
+
+## DEBUG > GAMES's game `key` as the game's only scene (DebugGames.mount_debug_game), on the run's stream seeded again
+## (the TS twin's page is seeded at its start and draws nothing before the mount; the runner's boot drew its title).
+func open_debug_game(key: String) -> bool:
+	var seed_args: PackedStringArray = PackedStringArray()
+	if args.seed_value != "":
+		seed_args.append("--seed=" + args.seed_value)
+	SvRandom.seed_from_args(seed_args)
+	DebugGames.mount_debug_game(game, key)
+	return top_kind() == "StoryScene" or fail("DEBUG > GAMES's %s did not open (%s)" % [key, top_kind()])
+
+
+## The mini-games' boards (MG_SHOTS), scripts/screenshot.mjs's `minigames` scenario step for step, its wall-clock waits
+## in steps (wait_ms) and its waitForFunctions asked before each step (until_step): the page opened (the story's at
+## `?story=<id>`, or DEBUG > GAMES's game mounted alone) and 300 ms (openGame's wait), skipped on to the mini-game
+## (mg_skip_to: 140 ms between skips), then the shot's presses (Space, the arrows: key_press) at the scenario's game
+## times or waits:
+## - mg-parade, mg-rowing: beats 0 to 2 struck with Space a hair before each beat (the game's clock at k x 60 / BPM -
+##   0.02 s, at most 15 s each), 150 ms, the shot as the fourth comes down;
+## - mg-parade-retry: nothing pressed until TRY AGAIN / GO ON take a pick (at most 25 s), ArrowDown (the highlight
+##   shown), 150 ms;
+## - mg-boat-rough: Space 12 times 100 ms apart, 1300 ms, then Space every 520 ms (at most 25 times) until the report
+##   has `BoatGame:won(rough)`, 300 ms;
+## - mg-boat: Space 5 times 520 ms apart, Space, 60 ms, Space, 200 ms;
+## - mg-ladders: ArrowUp 9 times 160 ms apart, 900 ms;
+## - mg-tug-row, mg-tug: Space 8 times 140 ms apart.
+## Sideways (`-landscape`) the same recipe in a window held sideways. The shot is named as the scenario without its
+## sideways suffix.
+func recipe_mg() -> bool:
+	var spec: Array = MG_SHOTS.get(_wanted, [])
+	if spec.is_empty():
+		return fail("screens: no board %s" % _wanted)
+	var opened: bool = open_debug_game(spec[1]) if spec[0] == "games" else open_story_page(spec[1])
+	if not opened:
+		return false
+	wait_ms(300)
+	if not mg_skip_to("MiniGameStep", int(spec[2])):
+		return false
+	match _wanted:
+		"mg-parade", "mg-rowing":
+			var bpm: float = MG_BPM[_wanted]
+			for k: int in 3:
+				var at: float = (k * 60) / bpm - 0.02
+				if not until_step(func() -> bool: return mini_time() >= at, "the beat game's clock at %s" % JsNumber.to_str(at), 900):
+					return false
+				key_press("Space")
+			wait_ms(150)
+		"mg-parade-retry":
+			var live: Callable = func() -> bool:
+				var s: MiniGame.MiniGameStep = mini_step()
+				return s != null and s.choice != null and s.choice.live
+			if not until_step(live, "the parade's TRY AGAIN", 1500):
+				return false
+			key_press("ArrowDown")
+			wait_ms(150)
+		"mg-boat-rough":
+			for k: int in 12:
+				key_press("Space")
+				wait_ms(100)
+			wait_ms(1300)
+			var rough: Callable = func() -> bool:
+				var t: SvScene = top()
+				return t is StoryScene and ((t as StoryScene).metrics["minis"] as Array).has("BoatGame:won(rough)")
+			var k2: int = 0
+			while k2 < 25 and not rough.call():
+				key_press("Space")
+				wait_ms(520)
+				k2 += 1
+			if not rough.call():
+				return fail("4.2: no rough crossing")
+			wait_ms(300)
+		"mg-boat":
+			for k: int in 5:
+				key_press("Space")
+				wait_ms(520)
+			key_press("Space")
+			wait_ms(60)
+			key_press("Space")
+			wait_ms(200)
+		"mg-ladders":
+			for k: int in 9:
+				key_press("ArrowUp")
+				wait_ms(160)
+			wait_ms(900)
+		"mg-tug-row", "mg-tug":
+			for k: int in 8:
+				key_press("Space")
+				wait_ms(140)
 	return await shot(_wanted)
 
 

@@ -5,14 +5,8 @@
 ## (named in the check's words) or is left out with its phase named.
 ##
 ## The trick (Watson's dirty trick, systems/combat/dirty_trick.gd, in the walk's fight: story/walk/combat.gd): the TS
-## plays 4.3's errand (level 4: phase 11) and 6.3's (level 6: phase 12). 4.3's stands in here as a development errand
-## the group builds itself (`_trick_errand`): 4.3's ErrandDef as ch4.ts writes it (seed 43, its things, quota, six foes
-## in the same places, Watson the fifth with `trick`, its fight with `trickLines` and its own `yuck`), put through
-## Errand.errand on 2.2's errand stage, the tourney field (40 x 40 as 4.3's decks; every place 4.3 gives a foe is open
-## ground there), in a development sub-level of level 2 (TRICK_STAND_IN: Ch2's level as it is, its number, theme,
-## music and bullies at the treats; in the dream Watson wears his armour, watsonKnight, whose poop clip the errand
-## requires), played as `debugPlay` plays a sub-level (StoryFlow.start_sub, the level's music set). After the errand the
-## sub-level has 4.3's next line (the marshal's), so skipping the walk leaves the scene playing, as in 4.3. The TS
+## plays 4.3's errand (the squall's stores, deck by deck: ch4.gd) and 6.3's (level 6: phase 12). 4.3's is played as the
+## TS plays it (since phase 11; phase 10 stood a development errand copying it onto 2.2's field in for it). The TS
 ## counts the yucks by wrapping the fight's own `yuck`; a Godot method cannot be wrapped, so an engine of `YuckLog`
 ## (locked as the game's: nothing plays) stands in for the game's from the count's start to the group's end and counts
 ## the 'splash' that `_yuck` plays first, once per yuck (no other part of a story walk plays it). 6.3's check (h):
@@ -118,77 +112,8 @@ static func _n(st: Dictionary, key: String) -> String:
 
 # ------------------------------------------------------------------ trick
 
-## The development sub-level standing for 4.3 (phase 11) and the level it plays in (see the header).
-const TRICK_STAND_IN: String = "4.3 (a dev errand on 2.2's field)"
-## 4.3's errand's fight's trick lines: Errand.TRICK_LINES with 4.3's own yuck (`{ ...TRICK_LINES, yuck: '...' }`).
-const TRICK_YUCK: String = "MIND THE DECK, MAN."
-
-
-## 4.3's errand (ch4.ts, the squall's stores scattered deck by deck: seed 43), its def as the TS writes it, for the
-## tourney field (see the header).
-static func _trick_errand() -> Dictionary:
-	var trick_lines: Dictionary = Errand.TRICK_LINES.duplicate()
-	trick_lines["yuck"] = TRICK_YUCK
-	return {
-		"objective": "GATHER THE STORES THE SQUALL SCATTERED, DECK BY DECK",
-		"counter": "STORES",
-		"seed": 43,
-		"kit": "coif",
-		"things": [
-			{"sprite": "biscuitSack", "label": "A SACK OF BISCUIT", "count": 8},
-			{"sprite": "rope", "label": "A COIL OF ROPE", "count": 6},
-			{"sprite": "waterskin", "label": "A WATER SKIN", "count": 5},
-		],
-		"need": 18,
-		"foes": [
-			{"who": "jack", "at": SvProjection.Vec2.new(3.5, 11.5), "cutOff": true},
-			{"who": "pilgrim", "at": SvProjection.Vec2.new(5.5, 12.5)},
-			{"who": "venetian", "at": SvProjection.Vec2.new(18.5, 8.5)},
-			{"who": "venetian", "at": SvProjection.Vec2.new(33.5, 9.5)},
-			# Watson's dirty trick (systems/combat/dirty_trick.gd): ADAPTATION.
-			{"who": "watson", "at": SvProjection.Vec2.new(33.5, 28.5), "trick": true},
-			{"who": "hound", "at": SvProjection.Vec2.new(5.5, 28.5)},
-		],
-		"fight": {
-			"hp": 1,
-			"speed": 1.3,
-			"health": 6,
-			"routLines": ["MY DICE! MY DICE!", "KEEP YOUR BISCUIT, FRANK!", "MAD DOG IN A TIN COAT!", "YIP! YIP!"],
-			"trickLines": trick_lines,
-		},
-	}
-
-
-## The stand-in's script: the tourney field, the errand, then 4.3's next line, the marshal's (the scene goes on after the
-## walk). 4.3 also puts the marshal on its deck at marker 1 before the errand; the tourney field has no marker 1, and no
-## check reads him: he is left out.
-static func _trick_script() -> Array[Step]:
-	var to_the_field: Callable = func(ctx: StoryScene) -> void:
-		ctx.set_stage("tourney", {"at": "S", "face": "N"})
-	return [
-		S.call_fn(to_the_field),
-		Errand.errand(SmokeFights._trick_errand()),
-		S.say("marshal", "GOOD. THAT IS WHAT KEEPING THE HOST TOGETHER LOOKS LIKE, MOSTLY. BISCUIT."),
-	] as Array[Step]
-
-
-## The stand-in's level: level 2 as Ch2 has it (number, theme, music, bullies), with the one development sub-level.
-static func _trick_level() -> CampaignTypes.ChapterDef:
-	var real: CampaignTypes.ChapterDef = Ch2.CH2
-	var ch: CampaignTypes.ChapterDef = CampaignTypes.ChapterDef.new()
-	ch.number = real.number
-	ch.title = real.title
-	ch.menu_title = real.menu_title
-	ch.intro = real.intro
-	ch.cast = real.cast
-	ch.theme = real.theme
-	ch.music = real.music
-	ch.raiders = real.raiders
-	ch.professor = real.professor
-	var script: Callable = func() -> Array[Step]: return SmokeFights._trick_script()
-	ch.sub_levels = [CampaignTypes.SubLevelDef.new("DEV.43", "Watson's trick", "A DEVELOPMENT ERRAND.", "ADAPTATION",
-		script)]
-	return ch
+## The sub-level whose errand has Watson's trick (ch4.gd's 4.3: Watson the fifth of six foes, `errand43-4`).
+const TRICK_SUB: String = "4.3"
 
 
 ## The TS's `state()` of trickChecks: the tricking foe and what the checks read ({} when the walk has none).
@@ -270,13 +195,9 @@ func _put(pile: SvProjection.Vec2, dx: float, dy: float) -> void:
 		s.player.set_grid_position(pile.x + dx, pile.y + dy)
 
 
-## `toTrick(id)`: the sub-level played (`debugPlay`: here the stand-in's), then skips until the current walk has a
-## tricking foe.
-func _to_trick(ch: CampaignTypes.ChapterDef, sub: CampaignTypes.SubLevelDef) -> bool:
-	var s: StoryFlow = r.story()
-	r.game.audio.set_track(ch.music)
-	r.game.audio.start_music()
-	s.start_sub(ch, sub)
+## `toTrick(id)`: the sub-level played (`debugPlay`), then skips until the current walk has a tricking foe.
+func _to_trick(id: String) -> bool:
+	r.story().debug_play(id)
 	r.sv_step(30)
 	for k: int in 120:
 		if not _trick_state().is_empty():
@@ -289,9 +210,9 @@ func _to_trick(ch: CampaignTypes.ChapterDef, sub: CampaignTypes.SubLevelDef) -> 
 
 ## story-smoke.mjs's `trickChecks`: Watson's dirty trick in an errand, every way it can go: he sets off, a bark in the
 ## squat stops him (no pile), left alone he leaves one pile (no store, no heart), Zampanò walking into it recoils (once
-## per entry, never while knocked about), a knockdown and the walk's end clear the piles. 4.3 is the development
-## errand of TRICK_STAND_IN (see the header); 6.3's check is phase 12's. Godot-only, after the checks: back to the
-## title (Smoke._leave), the game's own audio engine back.
+## per entry, never while knocked about), a knockdown and the walk's end clear the piles: 4.3's errand (TRICK_SUB);
+## 6.3's check is phase 12's. Godot-only, after the checks: back to the title (Smoke._leave), the game's own audio
+## engine back.
 func trick() -> bool:
 	var f: Flow = r.flow() as Flow
 	var s: StoryFlow = r.story()
@@ -301,9 +222,8 @@ func trick() -> bool:
 	r._settle()
 	Runner._clear_dir(Storage.dir)
 	s.debug_reset()
-	var level: CampaignTypes.ChapterDef = SmokeFights._trick_level()
-	var id: String = TRICK_STAND_IN
-	r.check(_to_trick(level, level.sub_levels[0]), "%s: the errand has a tricking foe" % id)
+	var id: String = TRICK_SUB
+	r.check(_to_trick(id), "%s: the errand has a tricking foe" % id)
 	var st: Dictionary = _trick_state()
 	r.check(not st.is_empty() and st["name"] == "errand43-4" and st["key"] == "watsonKnight" and st["foes"] == 6.0,
 		"%s: he is Watson in arms, one of six (%s)" % [id, "%s %s %s" % [st["name"], st["key"], _n(st, "foes")]

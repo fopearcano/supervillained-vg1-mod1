@@ -70,9 +70,17 @@
 ## on a campaign of its own never saved, so the loop can be heard on a phone before the levels that find the instruments
 ## are ported; the Book's CLOSE, Escape and Android Back come back to this menu.
 ##
+## Phase 11: GAMES (after BAND): the mini-games of the levels in a list (DebugListScene): PARADE (4.1), SKIFF (4.2),
+## ROWING (4.3), LADDERS (5.2), TUG ROW (7.1), TUG (7.7). A pick plays that game alone (automation/debug_games.gd: a
+## `mini()` step in a StoryScene on its scene's stage, with the options and rewards its chapter gives it, on a campaign
+## of its own never saved; its level's music, as PLAY SCENE starts it), over the list, the list hidden under it; its
+## end, its MENU (the HUD's button, Escape) and Android Back (the scene's on_menu) come back to the list under a glitch,
+## the music that played before put back; the list's BACK to this menu. So the boards can be tried on a phone before the
+## levels that hold them (5.2 in phase 12, 7.1 and 7.7 in phase 13) are ported.
+##
 ## `actions` (a Dictionary of Callables: "green_zone", "options", "controls", "confirm", "sprites", "sounds", "stages",
-## "play_scene", "story_ui", "band", "art", "quit") is what scripts call, as the TS lock captures call the title's
-## (`window.__sv.top().actions.options()`): `Runner.sv().top().actions["options"].call()`.
+## "play_scene", "story_ui", "band", "games", "art", "quit") is what scripts call, as the TS lock captures call the
+## title's (`window.__sv.top().actions.options()`): `Runner.sv().top().actions["options"].call()`.
 class_name DebugMenuScene
 extends Overlay
 
@@ -100,10 +108,13 @@ const SCENE_LABEL_MAX: int = 18
 var heading: PixelText = Overlay.big("DEBUG", Retro.C.yellow, 2)
 var menu: Menu
 ## What the rows do, by name (scripts call them): "green_zone", "options", "controls", "confirm", "sprites", "sounds",
-## "stages", "play_scene", "story_ui", "art", "quit".
+## "stages", "play_scene", "story_ui", "band", "games", "art", "quit".
 var actions: Dictionary[String, Callable] = {}
 ## The flow it was opened from (phase 06: Flow.open_debug), or null.
 var flow: WalkFlow = null
+## The music before a GAMES pick started its level's (the track, and whether it was wanted), put back when it closes.
+var _track_before: String = ""
+var _music_before: bool = false
 
 
 func _init(p_game: Game, p_flow: WalkFlow = null) -> void:
@@ -122,6 +133,7 @@ func _init(p_game: Game, p_flow: WalkFlow = null) -> void:
 		"play_scene": open_play_scene,
 		"story_ui": open_story_ui,
 		"band": open_band,
+		"games": open_games,
 		"art": toggle_art,
 		"quit": quit,
 	}
@@ -136,6 +148,7 @@ func _init(p_game: Game, p_flow: WalkFlow = null) -> void:
 		Menu.item("PLAY SCENE", actions["play_scene"], Retro.C.green),
 		Menu.item("STORY UI", actions["story_ui"], Retro.C.yellow),
 		Menu.item("BAND", actions["band"], Retro.C.orange),
+		Menu.item("GAMES", actions["games"], Retro.C.green),
 		Menu.item(func() -> String: return DebugMenuScene.art_label(), actions["art"], Retro.C.cyan),
 		Menu.item("QUIT", actions["quit"], Retro.C.pink),
 	]
@@ -432,6 +445,64 @@ func open_band() -> void:
 	var book: BookScene = BookScene.new(game, state, close_over_title)
 	over_title(book)
 	book._turn(book.spreads - 1)
+
+
+## GAMES (see the header): the mini-games in a list (DebugListScene, DebugGames.KEYS in order, each row its label); a
+## pick plays it (`play_game`), the list's BACK comes back to this menu.
+func open_games() -> void:
+	var keys: PackedStringArray = PackedStringArray(DebugGames.KEYS)
+	over_title(DebugListScene.new(game, "GAMES", Retro.C.yellow, keys,
+		func(i: int) -> String: return DebugGames.label(keys[i]),
+		func(i: int) -> void: play_game(keys[i]),
+		close_over_title))
+
+
+## A GAMES pick: the game `key` alone (DebugGames.debug_game_scene: its scene's stage, then its `mini()`, on a fresh
+## campaign never saved) pushed over the screen on top (the list, or this menu), that screen hidden under it. The story's
+## sounds and music added as StoryFlow adds them (the beat games' notes, the level's track), and the level's track
+## started as PLAY SCENE starts it (StoryFlow.debug_play), the music before it kept to put back. Its hooks (bound
+## methods: a bound-method Callable holds no reference) bring that screen back. Nothing while a transition runs, or for a
+## key no game has.
+func play_game(key: String) -> void:
+	if game.transition.busy or not DebugGames.DEBUG_GAMES.has(key):
+		return
+	game.audio.add_music(StoryMusic.STORY_MUSIC_FILES)
+	game.audio.add_sounds(BandSounds.BAND_SOUNDS)
+	game.audio.add_sounds(BeatSounds.BEAT_SOUNDS)
+	_track_before = game.audio.current_track()
+	_music_before = game.audio.wants_music()
+	var scene: StoryScene = DebugGames.debug_game_scene(game, key, DebugGames.Hooks.new(close_game, close_game))
+	var under: SvScene = game.scenes.top
+	if under != null:
+		under.root.visible = false
+	game.audio.set_track(scene.chapter.music)
+	game.audio.start_music()
+	game.scenes.push(scene)
+
+
+## A game's end and its MENU (the scene's on_finished and on_menu): back to the screen it was picked from under a glitch
+## (WalkFlow's `glitch`, as StoryFlow leaves a scene), the scene popped at its midpoint, that screen shown again and the
+## music before it put back. Nothing while a transition runs (MENU pressed twice).
+func close_game() -> void:
+	if game.transition.busy:
+		return
+	_glitch(func() -> void:
+		if game.scenes.top is StoryScene:
+			game.scenes.pop()
+			var top: SvScene = game.scenes.top
+			if top != null:
+				top.root.visible = true
+			_music_back())
+
+
+## The music that played before a GAMES pick (its track; started or stopped as it was).
+func _music_back() -> void:
+	if _track_before != "":
+		game.audio.set_track(_track_before)
+	if _music_before:
+		game.audio.start_music()
+	else:
+		game.audio.stop_music()
 
 
 ## The entry names of SOUNDS' tracks: "music:<track>" (a track may share an effect's name).
