@@ -22,6 +22,8 @@
  *                           mini(LaddersGame({ rungs: 99, ... }), { won: { supervillained: 4 }, rough: 2 })
  *   tug-row  TUG ROW (7.1)  ch7.ts 7.1: call(setStage('city', { at: CITY_SPOTS.start71 }), bleach -0.6),
  *                           mini(TugGame({ ..., friend: 'prince' }), { lost: { sentiment: 3 } })
+ *   bridge   BRIDGE (7.7)   ch7.ts 7.7: stage('breach', [the legate, Aleaume, Jack]),
+ *                           mini(BridgeGame, { won: { supervillained: 3 }, rough: { supervillained: 2 } })
  *   tug      TUG (7.7)      ch7.ts 7.7: stage('breach', [the legate, Aleaume, Jack]),
  *                           mini(TugGame({ ..., friend: 'confusioneKnight' }), { lost: { sentiment: 6 } })
  *
@@ -36,13 +38,13 @@ import type { ChapterDef, SubLevelDef } from '../../src/content/campaign/types';
 import { CITY_SPOTS } from '../../src/content/maps/cityPlan';
 import type { Step } from '../../src/story/engine/step';
 import { StoryScene, type StoryHooks } from '../../src/story/engine/storyScene';
-import { BoatGame, LaddersGame, TugGame, mini, parade, rowing } from '../../src/story/minigames';
+import { BoatGame, BridgeGame, LaddersGame, TugGame, mini, parade, rowing } from '../../src/story/minigames';
 import { call } from '../../src/story/steps/control';
 import { stage } from '../../src/story/steps/stage';
 import { newCampaign } from '../../src/systems/campaign/rules';
 
 /** A game of DEBUG > GAMES, by its key. */
-export type DebugGameKey = 'parade' | 'skiff' | 'rowing' | 'ladders' | 'tug-row' | 'tug';
+export type DebugGameKey = 'parade' | 'skiff' | 'rowing' | 'ladders' | 'tug-row' | 'bridge' | 'tug';
 
 /** What DEBUG > GAMES shows and builds for a game: its row, and the level and sub-level it is copied from. */
 export interface DebugGame {
@@ -61,6 +63,7 @@ export const DEBUG_GAMES: Readonly<Record<DebugGameKey, DebugGame>> = {
   rowing: { label: 'ROWING (4.3)', chapter: 4, theme: 'sea', music: 'level4', id: '4.3', title: 'Rumours on deck' },
   ladders: { label: 'LADDERS (5.2)', chapter: 5, theme: 'zara', music: 'level5', id: '5.2', title: 'A cross above the wall' },
   'tug-row': { label: 'TUG ROW (7.1)', chapter: 7, theme: 'constantinople', music: 'level7', id: '7.1', title: 'Looking both ways' },
+  bridge: { label: 'BRIDGE (7.7)', chapter: 7, theme: 'constantinople', music: 'level7', id: '7.7', title: 'The hole in the wall' },
   tug: { label: 'TUG (7.7)', chapter: 7, theme: 'constantinople', music: 'level7', id: '7.7', title: 'The hole in the wall' },
 };
 
@@ -118,6 +121,16 @@ export function debugGameScript(key: DebugGameKey): Step[] {
             }),
           { lost: { sentiment: 3 } },
         ),
+      ];
+    case 'bridge':
+      // ch7.ts 7.7 (the breach; the oath, the cards and the tug left out).
+      return [
+        stage('breach', [
+          { name: 'legate', who: 'bishop', at: '3', face: 'SE' },
+          { name: 'conf', who: 'confusioneKnight', at: '4', face: 'SW' },
+          { name: 'jack', who: 'jackKnight', at: { x: 9.5, y: 10.5 }, face: 'N' },
+        ]),
+        mini(() => new BridgeGame(), { won: { supervillained: 3 }, rough: { supervillained: 2 } }),
       ];
     case 'tug':
       // ch7.ts 7.7 (the breach; the oath, the cards and the flying bridge left out).

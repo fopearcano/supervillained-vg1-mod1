@@ -7,7 +7,7 @@ its work. Plain words: the owner reads it too.
 
 | | |
 |---|---|
-| Current phase | **12 Word games, the bridge, levels 5 and 6: not started** (11 Mini-games I, level 4 done on 2026-12-17, in one session) |
+| Current phase | **12 Word games, the bridge, levels 5 and 6: in progress (steps A to C done: the checkpoint below)** (11 Mini-games I, level 4 done on 2026-12-17, in one session) |
 | Next prompt to run | Phase 12 (`docs/godot-port/PROMPTS.md`), in a session started in the cloud environment `supervillained-vg1-mod1` (below: phases 01 to 11 were all started in "Default", phase 11's again) |
 | Integration branch | `godot-port`, created by phase 00 from `origin/claude/gifted-lovelace-ftvgq0` at `4caf442` |
 | TS reference | `claude/gifted-lovelace-ftvgq0` at `4caf44299027962df7942fdcc708367497424c28` (2026-12-15, the commit that added this plan); its `src/` is identical to `42b8657`'s (checked: no difference) |
@@ -40,7 +40,7 @@ half way, named in each phase file).
 | 09 | Story flow and screens | done | 1 | `c73e6ad` | sent: the debug APK (`SUPERVILLAINED-godot-debug.apk`, version 90 `port-09`, opens on the title: NEW GAME plays the Green Zone walk (or SKIP SCENE) and 1.1 to 1.5 in a row, CONTINUE, COUCH, GLOSSARY, OPTIONS > LEVELS and WONDERS BOOK), the phase's sheets next to the baselines (couch, glossary x3, story-pause, story-pause-resumed, story-snap, story-professor, gz-card) (2026-12-17); asked: whether NEW GAME to the end of level 1, the pause's rows, CONTINUE after quitting half way, COUCH and GLOSSARY read and answer as in the current game |
 | 10 | Fights, the band, levels 2 and 3 | done | 1 | `7720239` | sent: the debug APK (`SUPERVILLAINED-godot-debug.apk`, version 100 `port-10`, opens on the title: NEW GAME plays levels 1 to 3, DEBUG > PLAY SCENE 1.0 to 3.4, DEBUG > BAND the whole band's page), the Venice sheets next to the TS (both banks and sideways), the level 2-3 lock shots next to the baselines (2026-12-17); asked: whether levels 2 and 3 play as in the current game (the fights, the errands, Venice) and whether the funk loop sounds in time (DEBUG > BAND, PLAY) |
 | 11 | Mini-games I, level 4 | done | 1 | `0c9e0ff` | sent: the debug APK (`SUPERVILLAINED-godot-debug.apk`, version 110 `port-11`, opens on the title: NEW GAME plays levels 1 to 4, DEBUG > PLAY SCENE 1.0 to 4.3, DEBUG > GAMES each mini-game alone: the parade, the skiff, the rowing, the ladders of 5.2, the tugs of 7.1 and 7.7), the boards' sheets next to the TS upright and sideways, story-4.1 next to its baseline (2026-12-17); asked: whether level 4 plays as in the current game (the parade by taps on the beat, lost on purpose: TRY AGAIN and GO ON; the skiff; the rowing) and whether the beats sound in time with the taps |
-| 12 | Word games, the bridge, levels 5 and 6 | not started | | | |
+| 12 | Word games, the bridge, levels 5 and 6 | in progress (steps A to C done) | 1 | | |
 | 13 | Level 7 | not started | | | |
 | 14 | Level 8, the whole campaign | not started | | | |
 | 15 | Locks and screens | not started | | | |
@@ -65,9 +65,16 @@ test_action_views, test_ch4_hooks); 2058 tests in all. Stubs standing: none.
 
 ## Where the last session stopped
 
-None (phase 11 ended complete in one session, though the plan expected two: its work done by three workflows of agents (three waves, each package ported by one agent and reviewed by another) while the session traced, playtested and measured). A session that stops part way writes here: the
-phase, the last step of its phase file that passed, what is half done (files, failing checks), and the exact next
-action.
+Phase 12, checkpoint (2026-12-17): steps A to C done and verified (`godot:verify` green on this tree: 2217 tests): the
+rules (letter, rumour, flyingBridge), the boards (wordsLayout, wordsView, bridgeView), the games (words: the letter and
+the rumour; bridge) with their dumps and tests (wordRules, flyingBridge, wordGames, bridgeGame, bridgeScreen, the word
+games' describes of minigamesSideways, the bridge's notices in storyHudSideways), DEBUG > GAMES' BRIDGE (7.7) row in
+both twins; each package ported by one agent and reviewed side by side by another (no port defect found). The session
+goes on with step D (ch5, ch6, the chapter checks, the smoke groups, the traces of 5.1 to 6.3, the playtest) and E (the
+screens, the APK, the ledger). If it stops before the phase's last commit, the next session resumes at step D: the
+TS traces of 5.1 to 6.3 are recorded with `node scripts/godot/ts_trace.mjs --story=X.Y --steps=N` (5.1 40000, 5.2
+39000, 5.3 32000, 5.4 21000, 5.5 20500, 6.1 19500, 6.2 9500, 6.3 7000), the FILES.md rows of steps A to C are set to
+done at the phase's end.
 
 ## Parity
 

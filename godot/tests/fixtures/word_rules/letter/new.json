@@ -1,0 +1,12 @@
+{"source":"src/systems/story/letter.ts","cases":[
+[0,[],"write",0,["send"],"send"],
+[1,[0],"write",0,["slot0","send"],"send"],
+[2,[0,0],"write",0,["slot0","slot1","send"],"send"],
+[3,[0,0,0],"write",0,["slot0","slot1","slot2","send"],"send"],
+[5,[0,0,0,0,0],"write",0,["slot0","slot1","slot2","slot3","slot4","send"],"send"],
+["d:4004000000000000",[0,0],"write",0,["slot0","slot1","send"],"send"],
+["d:3feccccccccccccd",[],"write",0,["send"],"send"],
+[-1,[],"write",0,["send"],"send"],
+["d:8000000000000000",[],"write",0,["send"],"send"],
+["d:7ff8000000000000",[],"write",0,["send"],"send"]
+]}

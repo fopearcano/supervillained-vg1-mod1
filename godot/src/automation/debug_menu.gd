@@ -71,7 +71,7 @@
 ## are ported; the Book's CLOSE, Escape and Android Back come back to this menu.
 ##
 ## Phase 11: GAMES (after BAND): the mini-games of the levels in a list (DebugListScene): PARADE (4.1), SKIFF (4.2),
-## ROWING (4.3), LADDERS (5.2), TUG ROW (7.1), TUG (7.7). A pick plays that game alone (automation/debug_games.gd: a
+## ROWING (4.3), LADDERS (5.2), TUG ROW (7.1), BRIDGE (7.7, phase 12), TUG (7.7). A pick plays that game alone (automation/debug_games.gd: a
 ## `mini()` step in a StoryScene on its scene's stage, with the options and rewards its chapter gives it, on a campaign
 ## of its own never saved; its level's music, as PLAY SCENE starts it), over the list, the list hidden under it; its
 ## end, its MENU (the HUD's button, Escape) and Android Back (the scene's on_menu) come back to the list under a glitch,

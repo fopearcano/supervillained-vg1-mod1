@@ -28,6 +28,7 @@ const GAMES: Dictionary[String, Array] = {
 	"rowing": ["4.3", "deckToDeck", "RhythmGame"],
 	"ladders": ["5.2", "zara", "LaddersGame"],
 	"tug-row": ["7.1", "city", "TugGame"],
+	"bridge": ["7.7", "breach", "BridgeGame"],
 	"tug": ["7.7", "breach", "TugGame"],
 }
 

@@ -1254,6 +1254,222 @@
    "source": "src/ui/screens/story/bookScene.ts, src/ui/story/band/bandPage.ts",
    "commit": "319868a63e061d6980fdfaabda296d6267715d6c"
   },
+  "bridge_game/edges": {
+   "area": "bridge_game",
+   "name": "edges",
+   "source": "src/story/minigames/bridge.ts",
+   "commit": "27ef32c2226117ae87b49f708ae45bd8d7c6e337"
+  },
+  "bridge_game/made": {
+   "area": "bridge_game",
+   "name": "made",
+   "source": "src/story/minigames/bridge.ts",
+   "commit": "27ef32c2226117ae87b49f708ae45bd8d7c6e337"
+  },
+  "bridge_game/pilot_cases": {
+   "area": "bridge_game",
+   "name": "pilot_cases",
+   "source": "src/story/minigames/bridge.ts",
+   "commit": "27ef32c2226117ae87b49f708ae45bd8d7c6e337"
+  },
+  "bridge_game/run_keys_sideways": {
+   "area": "bridge_game",
+   "name": "run_keys_sideways",
+   "source": "src/story/minigames/bridge.ts",
+   "commit": "27ef32c2226117ae87b49f708ae45bd8d7c6e337"
+  },
+  "bridge_game/run_keys_sideways_cont": {
+   "area": "bridge_game",
+   "name": "run_keys_sideways_cont",
+   "source": "src/story/minigames/bridge.ts",
+   "commit": "27ef32c2226117ae87b49f708ae45bd8d7c6e337"
+  },
+  "bridge_game/run_pilot_crusader_0": {
+   "area": "bridge_game",
+   "name": "run_pilot_crusader_0",
+   "source": "src/story/minigames/bridge.ts",
+   "commit": "27ef32c2226117ae87b49f708ae45bd8d7c6e337"
+  },
+  "bridge_game/run_pilot_crusader_0_cont": {
+   "area": "bridge_game",
+   "name": "run_pilot_crusader_0_cont",
+   "source": "src/story/minigames/bridge.ts",
+   "commit": "27ef32c2226117ae87b49f708ae45bd8d7c6e337"
+  },
+  "bridge_game/run_pilot_crusader_7": {
+   "area": "bridge_game",
+   "name": "run_pilot_crusader_7",
+   "source": "src/story/minigames/bridge.ts",
+   "commit": "27ef32c2226117ae87b49f708ae45bd8d7c6e337"
+  },
+  "bridge_game/run_pilot_crusader_7_cont": {
+   "area": "bridge_game",
+   "name": "run_pilot_crusader_7_cont",
+   "source": "src/story/minigames/bridge.ts",
+   "commit": "27ef32c2226117ae87b49f708ae45bd8d7c6e337"
+  },
+  "bridge_game/run_pilot_knight_0": {
+   "area": "bridge_game",
+   "name": "run_pilot_knight_0",
+   "source": "src/story/minigames/bridge.ts",
+   "commit": "27ef32c2226117ae87b49f708ae45bd8d7c6e337"
+  },
+  "bridge_game/run_pilot_knight_0_cont": {
+   "area": "bridge_game",
+   "name": "run_pilot_knight_0_cont",
+   "source": "src/story/minigames/bridge.ts",
+   "commit": "27ef32c2226117ae87b49f708ae45bd8d7c6e337"
+  },
+  "bridge_game/run_pilot_knight_7": {
+   "area": "bridge_game",
+   "name": "run_pilot_knight_7",
+   "source": "src/story/minigames/bridge.ts",
+   "commit": "27ef32c2226117ae87b49f708ae45bd8d7c6e337"
+  },
+  "bridge_game/run_pilot_knight_7_cont": {
+   "area": "bridge_game",
+   "name": "run_pilot_knight_7_cont",
+   "source": "src/story/minigames/bridge.ts",
+   "commit": "27ef32c2226117ae87b49f708ae45bd8d7c6e337"
+  },
+  "bridge_game/run_pilot_squire_0": {
+   "area": "bridge_game",
+   "name": "run_pilot_squire_0",
+   "source": "src/story/minigames/bridge.ts",
+   "commit": "27ef32c2226117ae87b49f708ae45bd8d7c6e337"
+  },
+  "bridge_game/run_pilot_squire_0_cont": {
+   "area": "bridge_game",
+   "name": "run_pilot_squire_0_cont",
+   "source": "src/story/minigames/bridge.ts",
+   "commit": "27ef32c2226117ae87b49f708ae45bd8d7c6e337"
+  },
+  "bridge_game/run_pilot_squire_7": {
+   "area": "bridge_game",
+   "name": "run_pilot_squire_7",
+   "source": "src/story/minigames/bridge.ts",
+   "commit": "27ef32c2226117ae87b49f708ae45bd8d7c6e337"
+  },
+  "bridge_game/run_pilot_squire_7_cont": {
+   "area": "bridge_game",
+   "name": "run_pilot_squire_7_cont",
+   "source": "src/story/minigames/bridge.ts",
+   "commit": "27ef32c2226117ae87b49f708ae45bd8d7c6e337"
+  },
+  "bridge_game/run_plain_upright": {
+   "area": "bridge_game",
+   "name": "run_plain_upright",
+   "source": "src/story/minigames/bridge.ts",
+   "commit": "27ef32c2226117ae87b49f708ae45bd8d7c6e337"
+  },
+  "bridge_game/run_plain_upright_cont": {
+   "area": "bridge_game",
+   "name": "run_plain_upright_cont",
+   "source": "src/story/minigames/bridge.ts",
+   "commit": "27ef32c2226117ae87b49f708ae45bd8d7c6e337"
+  },
+  "bridge_game/run_taps_upright": {
+   "area": "bridge_game",
+   "name": "run_taps_upright",
+   "source": "src/story/minigames/bridge.ts",
+   "commit": "27ef32c2226117ae87b49f708ae45bd8d7c6e337"
+  },
+  "bridge_game/run_taps_upright_cont": {
+   "area": "bridge_game",
+   "name": "run_taps_upright_cont",
+   "source": "src/story/minigames/bridge.ts",
+   "commit": "27ef32c2226117ae87b49f708ae45bd8d7c6e337"
+  },
+  "bridge_game/starts": {
+   "area": "bridge_game",
+   "name": "starts",
+   "source": "src/story/minigames/bridge.ts",
+   "commit": "27ef32c2226117ae87b49f708ae45bd8d7c6e337"
+  },
+  "bridge_rules/config": {
+   "area": "bridge_rules",
+   "name": "config",
+   "source": "src/systems/story/flyingBridge.ts",
+   "commit": "27ef32c2226117ae87b49f708ae45bd8d7c6e337"
+  },
+  "bridge_rules/drop": {
+   "area": "bridge_rules",
+   "name": "drop",
+   "source": "src/systems/story/flyingBridge.ts",
+   "commit": "27ef32c2226117ae87b49f708ae45bd8d7c6e337"
+  },
+  "bridge_rules/made": {
+   "area": "bridge_rules",
+   "name": "made",
+   "source": "src/systems/story/flyingBridge.ts",
+   "commit": "27ef32c2226117ae87b49f708ae45bd8d7c6e337"
+  },
+  "bridge_rules/nearest": {
+   "area": "bridge_rules",
+   "name": "nearest",
+   "source": "src/systems/story/flyingBridge.ts",
+   "commit": "27ef32c2226117ae87b49f708ae45bd8d7c6e337"
+  },
+  "bridge_rules/recoil": {
+   "area": "bridge_rules",
+   "name": "recoil",
+   "source": "src/systems/story/flyingBridge.ts",
+   "commit": "27ef32c2226117ae87b49f708ae45bd8d7c6e337"
+  },
+  "bridge_rules/runs": {
+   "area": "bridge_rules",
+   "name": "runs",
+   "source": "src/systems/story/flyingBridge.ts",
+   "commit": "27ef32c2226117ae87b49f708ae45bd8d7c6e337"
+  },
+  "bridge_rules/tallies": {
+   "area": "bridge_rules",
+   "name": "tallies",
+   "source": "src/systems/story/flyingBridge.ts",
+   "commit": "27ef32c2226117ae87b49f708ae45bd8d7c6e337"
+  },
+  "bridge_rules/tip": {
+   "area": "bridge_rules",
+   "name": "tip",
+   "source": "src/systems/story/flyingBridge.ts",
+   "commit": "27ef32c2226117ae87b49f708ae45bd8d7c6e337"
+  },
+  "bridge_view/functions": {
+   "area": "bridge_view",
+   "name": "functions",
+   "source": "src/ui/minigames/bridgeView.ts",
+   "commit": "27ef32c2226117ae87b49f708ae45bd8d7c6e337"
+  },
+  "bridge_view/run/as": {
+   "area": "bridge_view",
+   "name": "run/as",
+   "source": "src/ui/minigames/bridgeView.ts",
+   "commit": "27ef32c2226117ae87b49f708ae45bd8d7c6e337"
+  },
+  "bridge_view/run/game": {
+   "area": "bridge_view",
+   "name": "run/game",
+   "source": "src/ui/minigames/bridgeView.ts",
+   "commit": "27ef32c2226117ae87b49f708ae45bd8d7c6e337"
+  },
+  "bridge_view/run/late": {
+   "area": "bridge_view",
+   "name": "run/late",
+   "source": "src/ui/minigames/bridgeView.ts",
+   "commit": "27ef32c2226117ae87b49f708ae45bd8d7c6e337"
+  },
+  "bridge_view/run/sky": {
+   "area": "bridge_view",
+   "name": "run/sky",
+   "source": "src/ui/minigames/bridgeView.ts",
+   "commit": "27ef32c2226117ae87b49f708ae45bd8d7c6e337"
+  },
+  "bridge_view/run/views": {
+   "area": "bridge_view",
+   "name": "run/views",
+   "source": "src/ui/minigames/bridgeView.ts",
+   "commit": "27ef32c2226117ae87b49f708ae45bd8d7c6e337"
+  },
   "buildings/block_pixels": {
    "area": "buildings",
    "name": "block_pixels",
@@ -5165,6 +5381,222 @@
    "name": "run_thirst_cont",
    "source": "src/story/walk/walkStep.ts, src/story/walk/forage.ts",
    "commit": "d012633f640a2062513162d337566abea8d942a9"
+  },
+  "word_games/edges": {
+   "area": "word_games",
+   "name": "edges",
+   "source": "src/story/minigames/words.ts",
+   "commit": "27ef32c2226117ae87b49f708ae45bd8d7c6e337"
+  },
+  "word_games/pilot_cases": {
+   "area": "word_games",
+   "name": "pilot_cases",
+   "source": "src/story/minigames/words.ts",
+   "commit": "27ef32c2226117ae87b49f708ae45bd8d7c6e337"
+  },
+  "word_games/run_letter_keys": {
+   "area": "word_games",
+   "name": "run_letter_keys",
+   "source": "src/story/minigames/words.ts",
+   "commit": "27ef32c2226117ae87b49f708ae45bd8d7c6e337"
+  },
+  "word_games/run_letter_sideways": {
+   "area": "word_games",
+   "name": "run_letter_sideways",
+   "source": "src/story/minigames/words.ts",
+   "commit": "27ef32c2226117ae87b49f708ae45bd8d7c6e337"
+  },
+  "word_games/run_letter_tablet": {
+   "area": "word_games",
+   "name": "run_letter_tablet",
+   "source": "src/story/minigames/words.ts",
+   "commit": "27ef32c2226117ae87b49f708ae45bd8d7c6e337"
+  },
+  "word_games/run_letter_taps": {
+   "area": "word_games",
+   "name": "run_letter_taps",
+   "source": "src/story/minigames/words.ts",
+   "commit": "27ef32c2226117ae87b49f708ae45bd8d7c6e337"
+  },
+  "word_games/run_pilot_letter_first": {
+   "area": "word_games",
+   "name": "run_pilot_letter_first",
+   "source": "src/story/minigames/words.ts",
+   "commit": "27ef32c2226117ae87b49f708ae45bd8d7c6e337"
+  },
+  "word_games/run_pilot_letter_last": {
+   "area": "word_games",
+   "name": "run_pilot_letter_last",
+   "source": "src/story/minigames/words.ts",
+   "commit": "27ef32c2226117ae87b49f708ae45bd8d7c6e337"
+  },
+  "word_games/run_pilot_letter_random": {
+   "area": "word_games",
+   "name": "run_pilot_letter_random",
+   "source": "src/story/minigames/words.ts",
+   "commit": "27ef32c2226117ae87b49f708ae45bd8d7c6e337"
+  },
+  "word_games/run_pilot_rumour_07_1": {
+   "area": "word_games",
+   "name": "run_pilot_rumour_07_1",
+   "source": "src/story/minigames/words.ts",
+   "commit": "27ef32c2226117ae87b49f708ae45bd8d7c6e337"
+  },
+  "word_games/run_pilot_rumour_07_2": {
+   "area": "word_games",
+   "name": "run_pilot_rumour_07_2",
+   "source": "src/story/minigames/words.ts",
+   "commit": "27ef32c2226117ae87b49f708ae45bd8d7c6e337"
+  },
+  "word_games/run_pilot_rumour_0_3": {
+   "area": "word_games",
+   "name": "run_pilot_rumour_0_3",
+   "source": "src/story/minigames/words.ts",
+   "commit": "27ef32c2226117ae87b49f708ae45bd8d7c6e337"
+  },
+  "word_games/run_pilot_rumour_0_4": {
+   "area": "word_games",
+   "name": "run_pilot_rumour_0_4",
+   "source": "src/story/minigames/words.ts",
+   "commit": "27ef32c2226117ae87b49f708ae45bd8d7c6e337"
+  },
+  "word_games/run_rumour_keys": {
+   "area": "word_games",
+   "name": "run_rumour_keys",
+   "source": "src/story/minigames/words.ts",
+   "commit": "27ef32c2226117ae87b49f708ae45bd8d7c6e337"
+  },
+  "word_games/run_rumour_rough": {
+   "area": "word_games",
+   "name": "run_rumour_rough",
+   "source": "src/story/minigames/words.ts",
+   "commit": "27ef32c2226117ae87b49f708ae45bd8d7c6e337"
+  },
+  "word_games/run_rumour_tablet": {
+   "area": "word_games",
+   "name": "run_rumour_tablet",
+   "source": "src/story/minigames/words.ts",
+   "commit": "27ef32c2226117ae87b49f708ae45bd8d7c6e337"
+  },
+  "word_games/run_rumour_taps": {
+   "area": "word_games",
+   "name": "run_rumour_taps",
+   "source": "src/story/minigames/words.ts",
+   "commit": "27ef32c2226117ae87b49f708ae45bd8d7c6e337"
+  },
+  "word_games/scenes": {
+   "area": "word_games",
+   "name": "scenes",
+   "source": "src/story/minigames/words.ts",
+   "commit": "27ef32c2226117ae87b49f708ae45bd8d7c6e337"
+  },
+  "word_rules/letter/ids": {
+   "area": "word_rules",
+   "name": "letter/ids",
+   "source": "src/systems/story/letter.ts",
+   "commit": "27ef32c2226117ae87b49f708ae45bd8d7c6e337"
+  },
+  "word_rules/letter/new": {
+   "area": "word_rules",
+   "name": "letter/new",
+   "source": "src/systems/story/letter.ts",
+   "commit": "27ef32c2226117ae87b49f708ae45bd8d7c6e337"
+  },
+  "word_rules/letter/picks": {
+   "area": "word_rules",
+   "name": "letter/picks",
+   "source": "src/systems/story/letter.ts",
+   "commit": "27ef32c2226117ae87b49f708ae45bd8d7c6e337"
+  },
+  "word_rules/letter/steps": {
+   "area": "word_rules",
+   "name": "letter/steps",
+   "source": "src/systems/story/letter.ts",
+   "commit": "27ef32c2226117ae87b49f708ae45bd8d7c6e337"
+  },
+  "word_rules/letter/table": {
+   "area": "word_rules",
+   "name": "letter/table",
+   "source": "src/systems/story/letter.ts",
+   "commit": "27ef32c2226117ae87b49f708ae45bd8d7c6e337"
+  },
+  "word_rules/rumour/places": {
+   "area": "word_rules",
+   "name": "rumour/places",
+   "source": "src/systems/story/rumour.ts",
+   "commit": "27ef32c2226117ae87b49f708ae45bd8d7c6e337"
+  },
+  "word_rules/rumour/shuffled": {
+   "area": "word_rules",
+   "name": "rumour/shuffled",
+   "source": "src/systems/story/rumour.ts",
+   "commit": "27ef32c2226117ae87b49f708ae45bd8d7c6e337"
+  },
+  "word_rules/rumour/ticks": {
+   "area": "word_rules",
+   "name": "rumour/ticks",
+   "source": "src/systems/story/rumour.ts",
+   "commit": "27ef32c2226117ae87b49f708ae45bd8d7c6e337"
+  },
+  "word_view/layout/letter": {
+   "area": "word_view",
+   "name": "layout/letter",
+   "source": "src/ui/minigames/wordsLayout.ts",
+   "commit": "27ef32c2226117ae87b49f708ae45bd8d7c6e337"
+  },
+  "word_view/layout/rumour": {
+   "area": "word_view",
+   "name": "layout/rumour",
+   "source": "src/ui/minigames/wordsLayout.ts",
+   "commit": "27ef32c2226117ae87b49f708ae45bd8d7c6e337"
+  },
+  "word_view/views/letter_edge": {
+   "area": "word_view",
+   "name": "views/letter_edge",
+   "source": "src/ui/minigames/wordsView.ts",
+   "commit": "27ef32c2226117ae87b49f708ae45bd8d7c6e337"
+  },
+  "word_view/views/letter_rows": {
+   "area": "word_view",
+   "name": "views/letter_rows",
+   "source": "src/ui/minigames/wordsView.ts",
+   "commit": "27ef32c2226117ae87b49f708ae45bd8d7c6e337"
+  },
+  "word_view/views/letter_unlaid": {
+   "area": "word_view",
+   "name": "views/letter_unlaid",
+   "source": "src/ui/minigames/wordsView.ts",
+   "commit": "27ef32c2226117ae87b49f708ae45bd8d7c6e337"
+  },
+  "word_view/views/letter_views": {
+   "area": "word_view",
+   "name": "views/letter_views",
+   "source": "src/ui/minigames/wordsView.ts",
+   "commit": "27ef32c2226117ae87b49f708ae45bd8d7c6e337"
+  },
+  "word_view/views/rumour_blink": {
+   "area": "word_view",
+   "name": "views/rumour_blink",
+   "source": "src/ui/minigames/wordsView.ts",
+   "commit": "27ef32c2226117ae87b49f708ae45bd8d7c6e337"
+  },
+  "word_view/views/rumour_edge": {
+   "area": "word_view",
+   "name": "views/rumour_edge",
+   "source": "src/ui/minigames/wordsView.ts",
+   "commit": "27ef32c2226117ae87b49f708ae45bd8d7c6e337"
+  },
+  "word_view/views/rumour_unlaid": {
+   "area": "word_view",
+   "name": "views/rumour_unlaid",
+   "source": "src/ui/minigames/wordsView.ts",
+   "commit": "27ef32c2226117ae87b49f708ae45bd8d7c6e337"
+  },
+  "word_view/views/rumour_views": {
+   "area": "word_view",
+   "name": "views/rumour_views",
+   "source": "src/ui/minigames/wordsView.ts",
+   "commit": "27ef32c2226117ae87b49f708ae45bd8d7c6e337"
   },
   "world/parse_cases": {
    "area": "world",

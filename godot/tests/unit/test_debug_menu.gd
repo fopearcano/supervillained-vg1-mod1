@@ -134,6 +134,8 @@ const GAMES: Dictionary[String, Array] = {
 	"ladders": ["5.2", "A cross above the wall", 5, "level5", "zara", "LaddersGame",
 		'{"won":{"supervillained":4},"rough":{"supervillained":2}}'],
 	"tug-row": ["7.1", "Looking both ways", 7, "level7", "city", "TugGame", '{"lost":{"sentiment":3}}'],
+	"bridge": ["7.7", "The hole in the wall", 7, "level7", "breach", "BridgeGame",
+		'{"won":{"supervillained":3},"rough":{"supervillained":2}}'],
 	"tug": ["7.7", "The hole in the wall", 7, "level7", "breach", "TugGame", '{"lost":{"sentiment":6}}'],
 }
 
@@ -201,7 +203,7 @@ func test_games_plays_each_game_alone_and_comes_back() -> void:
 	list.resize(game.width, game.height)
 	game.loop.step_now(30)
 	check_eq(_labels(list.menu), PackedStringArray(["PARADE (4.1)", "SKIFF (4.2)", "ROWING (4.3)", "LADDERS (5.2)",
-		"TUG ROW (7.1)", "TUG (7.7)", "BACK"]), "the rows")
+		"TUG ROW (7.1)", "BRIDGE (7.7)", "TUG (7.7)", "BACK"]), "the rows")
 	var leave: int = 0
 	for key: String in DebugGames.KEYS:
 		var want: Array = GAMES[key]

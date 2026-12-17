@@ -1,11 +1,11 @@
 ## Port of tests/storyHudSideways.test.ts
 extends TestCase
-## Every it() of tests/storyHudSideways.test.ts but one (StoryHudLayout, godot/src/ui/story/story_hud_layout.gd, with
-## StoryLayout and Sideways.SIDEWAYS_TOP), and, Godot-only, every function and constant of story_hud_layout.gd over
-## grids against the TS (fixtures story_layout/views, story_hud_layout, fns, consts; scripts/godot/dump/
-## story_layout.dump.ts): + - * /, Math.round, min and max make these numbers, so every one is exact (check_bits).
-## Coming with the flying bridge (phase 12, story/minigames/bridge.gd): "keep the flying bridge's notices (7.7) to one
-## line there, under its objective of two lines" (it reads BRIDGE_NOTICES).
+## Every it() of tests/storyHudSideways.test.ts (StoryHudLayout, godot/src/ui/story/story_hud_layout.gd, with
+## StoryLayout and Sideways.SIDEWAYS_TOP; "keep the flying bridge's notices (7.7) to one line there" reads
+## BridgeGame.BRIDGE_NOTICES, story/minigames/bridge.gd, since phase 12), and, Godot-only, every function and constant of
+## story_hud_layout.gd over grids against the TS (fixtures story_layout/views, story_hud_layout, fns, consts;
+## scripts/godot/dump/story_layout.dump.ts): + - * /, Math.round, min and max make these numbers, so every one is exact
+## (check_bits).
 
 const N := StoryHudLayout.NOTICE_LANDSCAPE
 const H := StoryHudLayout.SIDEWAYS_HUD
@@ -110,6 +110,27 @@ func test_start_right_under_a_short_hud_beside_the_meters_their_plates_ending_ab
 		# A long notice keeps to one line on every phone (about 44 letters), 32 on the tablet.
 		check(fit(StoryHudLayout.sideways_notice_bands(w, h, 29).beside.max_width) / 8 >= (32 if w < 400 else 43),
 			"%d: a long notice" % int(w))
+
+func test_keep_the_flying_bridge_s_notices_7_7_to_one_line_there_under_its_objective_of_two_lines() -> void:
+	# Over a board a notice that wraps is held, and every one behind it (NoticeStack.place_sideways).
+	# (Object.values(BRIDGE_NOTICES).flat(): the values in their keys' order, `over`'s lines in its place.)
+	var texts: Array[String] = []
+	for v: Variant in BridgeGame.BRIDGE_NOTICES.values():
+		if v is Array:
+			for x: Variant in v:
+				texts.append(str(x))
+		else:
+			texts.append(str(v))
+	check_eq(texts.size(), 5, "the bridge's notices")
+	for v: Array in VIEWS:
+		var w: float = v[0]
+		var h: float = v[1]
+		var band: StoryHudLayout.NoticeBand = StoryHudLayout.sideways_notice_bands(w, h, 39).beside
+		check(band != null, "%d x %d" % [int(w), int(h)])
+		if band == null:
+			continue
+		for t: String in texts:
+			check(t.length() * 8 <= fit(band.max_width), "%s at %d x %d" % [t, int(w), int(h)])
 
 func test_have_no_room_beside_the_meters_when_a_notice_of_one_line_would_cross_the_board_and_go_under_the_whole_hud() -> void:
 	for v: Array in VIEWS:

@@ -23,6 +23,8 @@
 ##                           mini(LaddersGame({ rungs: 99, ... }), { won: { supervillained: 4 }, rough: 2 })
 ##   tug-row  TUG ROW (7.1)  ch7.ts 7.1: call(setStage('city', { at: CITY_SPOTS.start71 }), bleach -0.6),
 ##                           mini(TugGame({ ..., friend: 'prince' }), { lost: { sentiment: 3 } })
+##   bridge   BRIDGE (7.7)   ch7.ts 7.7: stage('breach', [the legate, Aleaume, Jack]),
+##                           mini(BridgeGame, { won: { supervillained: 3 }, rough: { supervillained: 2 } })
 ##   tug      TUG (7.7)      ch7.ts 7.7: stage('breach', [the legate, Aleaume, Jack]),
 ##                           mini(TugGame({ ..., friend: 'confusioneKnight' }), { lost: { sentiment: 6 } })
 ##
@@ -61,7 +63,7 @@ class Hooks extends StoryHooks:
 
 
 ## The games, in the list's order (DEBUG_GAMES' keys).
-const KEYS: Array[String] = ["parade", "skiff", "rowing", "ladders", "tug-row", "tug"]
+const KEYS: Array[String] = ["parade", "skiff", "rowing", "ladders", "tug-row", "bridge", "tug"]
 
 ## What DEBUG > GAMES shows and builds for a game: its row, and the level and sub-level it is copied from.
 const DEBUG_GAMES: Dictionary[String, Dictionary] = {
@@ -70,6 +72,7 @@ const DEBUG_GAMES: Dictionary[String, Dictionary] = {
 	"rowing": {"label": "ROWING (4.3)", "chapter": 4, "theme": "sea", "music": "level4", "id": "4.3", "title": "Rumours on deck"},
 	"ladders": {"label": "LADDERS (5.2)", "chapter": 5, "theme": "zara", "music": "level5", "id": "5.2", "title": "A cross above the wall"},
 	"tug-row": {"label": "TUG ROW (7.1)", "chapter": 7, "theme": "constantinople", "music": "level7", "id": "7.1", "title": "Looking both ways"},
+	"bridge": {"label": "BRIDGE (7.7)", "chapter": 7, "theme": "constantinople", "music": "level7", "id": "7.7", "title": "The hole in the wall"},
 	"tug": {"label": "TUG (7.7)", "chapter": 7, "theme": "constantinople", "music": "level7", "id": "7.7", "title": "The hole in the wall"},
 }
 
@@ -122,6 +125,17 @@ static func debug_game_script(key: String) -> Array[Step]:
 					ctx.set_stage("city", {"at": DebugGames._city_spot("start71")})
 					ctx.bleach = -0.6),
 				S.mini(func() -> MiniGame: return ActionGames.TugGame.new({"objective": "ROW THE YOUNG ALEXIOS ALONG THE WALLS", "label": {"touch": "ROW! (TAP)", "keys": "ROW! (SPACE)"}, "lost": "THE SHOUTS SEND THE BOAT BACK", "friend": "prince"}), {"lost": {"sentiment": 3.0}}),
+			]
+			return steps
+		"bridge":
+			# ch7.ts 7.7 (the breach; the oath, the cards and the tug left out).
+			var steps: Array[Step] = [
+				S.stage("breach", [
+					{"name": "legate", "who": "bishop", "at": "3", "face": "SE"},
+					{"name": "conf", "who": "confusioneKnight", "at": "4", "face": "SW"},
+					{"name": "jack", "who": "jackKnight", "at": SvProjection.Vec2.new(9.5, 10.5), "face": "N"},
+				]),
+				S.mini(func() -> MiniGame: return BridgeGame.new(), {"won": {"supervillained": 3.0}, "rough": {"supervillained": 2.0}}),
 			]
 			return steps
 		"tug":

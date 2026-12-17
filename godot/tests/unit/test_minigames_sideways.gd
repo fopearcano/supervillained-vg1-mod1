@@ -385,3 +385,586 @@ static func _same_list(a: Array, b: Array) -> bool:
 		if not _same(a[k], b[k]):
 			return false
 	return true
+
+
+# --- Phase 12: the word games (godot/src/story/minigames/words.gd) and the end's banner (result_banner.gd) ----------------
+# The TS's describes "mini-games sideways: the word games fit the short screen", "mini-games upright: the word games fit
+# a short screen" and "6.2's end: the banner in the heading's place, above the paper, never over the offer", each it()
+# generated per view a loop over the TS's views inside one test (the view in each message). The TS mocks PixelText with
+# 8-px glyphs wrapping as the pixel font does; here the texts are the real PixelTexts (the same 8-px font). The TS's
+# fake scenes are real StoryScenes over a Game built headless (`WgScene`: its `apply` and `notice` only record, as the
+# fakes do), made, laid out, never entered.
+
+const WG_DT: float = 1.0 / 60.0
+const WG_SCRATCH: String = "user://test-storage/minigames_sideways_words/"
+## Upright the paper starts under the HUD at y 76; the buttons under it.
+const PAPER_TOP: float = 76
+
+## The upright views a short screen gives (core/app/display.gd compute_viewport): 183 x 300 (a 550 x 900 window gave it
+## before the floor; it now gives 270 x 450, and no screen gives 183 any more: kept as the narrowest the boards are
+## known to fit), the narrowest at DISPLAY.MIN_WIDTH, a 1080 x 1752 phone, a 1200 x 1920 tablet, a desktop browser's
+## window (about 200 x 323), an upright iPad, two more phones, and the widest (270: a window under the 2x gap).
+const UPRIGHT: Array[Array] = [[183.0, 300.0], [192.0, 310.0], [194.0, 313.0], [198.0, 320.0], [200.0, 323.0],
+	[211.0, 341.0], [216.0, 348.0], [223.0, 360.0], [270.0, 437.0]]
+
+var _wg_game: Game = null
+var _wg_scenes: Array[StoryScene] = []
+var _wg_queued: Array = []
+
+
+## The little of a StoryScene the word games and the frame use (the TS's `scene()` and `frameScene(w, h)`): a real one
+## whose `apply` and `notice` only record (`applied`).
+class WgScene extends StoryScene:
+	var applied: Array = []
+
+	func _init(p_game: Game, p_state: Dictionary, p_chapter: CampaignTypes.ChapterDef, p_sub: CampaignTypes.SubLevelDef,
+			p_hooks: StoryHooks) -> void:
+		super(p_game, p_state, p_chapter, p_sub, p_hooks)
+
+	func apply(fx: Dictionary) -> void:
+		applied.append(fx)
+
+	func notice(_text: String, _color: String = Config.C.yellow, _delay: float = 0.0) -> void:
+		pass
+
+
+class WgHooks extends StoryHooks:
+	func on_finished(_scene: StoryScene) -> void:
+		pass
+
+	func on_menu(_scene: StoryScene) -> void:
+		pass
+
+
+func _wg_begin() -> void:
+	if not Textures.textures.has("zampano_idle_S_0"):
+		Build.build_global_textures(EnvironmentArt.active)
+	_wg_wipe(WG_SCRATCH)
+	DirAccess.make_dir_recursive_absolute(WG_SCRATCH)
+	Storage.dir = WG_SCRATCH
+	Game.window_override = Vector2i(400, 860)
+	_wg_game = Game.new()
+	_wg_scenes = []
+	_wg_queued = []
+
+
+func _wg_end() -> void:
+	for n: Variant in _wg_queued:
+		_wg_free_queued(n)
+	_wg_queued = []
+	for s: StoryScene in _wg_scenes:
+		_wg_free_queued(s.world_fx)
+		_wg_free_queued(s.particles)
+		_wg_free_queued(s.popups)
+		_wg_free_queued(s.root)
+		if is_instance_valid(s.root):
+			s.root.free()
+	_wg_scenes = []
+	_wg_game.input.override = null
+	_wg_game.input.clear_pending()
+	_wg_game.free()
+	_wg_game = null
+	SvRandom.seed(1)
+	Game.window_override = Vector2i.ZERO
+	_wg_wipe(WG_SCRATCH)
+	if DirAccess.dir_exists_absolute("user://test-storage/") and DirAccess.get_files_at("user://test-storage/").is_empty() \
+			and DirAccess.get_directories_at("user://test-storage/").is_empty():
+		DirAccess.remove_absolute("user://test-storage/")
+	Storage.dir = "user://storage/"
+
+
+static func _wg_wipe(path: String) -> void:
+	if not DirAccess.dir_exists_absolute(path):
+		return
+	for f: String in DirAccess.get_files_at(path):
+		DirAccess.remove_absolute(path.path_join(f))
+	for d: String in DirAccess.get_directories_at(path):
+		_wg_wipe(path.path_join(d))
+	DirAccess.remove_absolute(path)
+
+
+## A queued node freed now (a freed one is skipped: hence a Variant).
+static func _wg_free_queued(n: Variant) -> void:
+	if is_instance_valid(n) and (n as Node).is_queued_for_deletion():
+		var parent: Node = (n as Node).get_parent()
+		if parent != null:
+			parent.remove_child(n)
+		(n as Node).free()
+
+
+## A WgScene of 6.2's level, laid out w x h, its input emptied (the TS makes a fresh Input for each).
+func _wg_scene(w: float = 216, h: float = 400) -> WgScene:
+	var sub: CampaignTypes.SubLevelDef = CampaignTypes.SubLevelDef.new("6.2", "A prince on credit", "A TEST.", "ADAPTATION",
+		func() -> Array: return [])
+	var chapter: CampaignTypes.ChapterDef = CampaignTypes.ChapterDef.new()
+	chapter.number = 6
+	chapter.title = "Test level"
+	chapter.intro = "A TEST."
+	chapter.cast = "NOBODY"
+	chapter.theme = "study"
+	chapter.music = "medieval"
+	chapter.sub_levels = [sub]
+	chapter.professor = {"text": "A TEST."}
+	chapter.raiders = []
+	var sc: WgScene = WgScene.new(_wg_game, CampaignRules.new_campaign(), chapter, sub, WgHooks.new())
+	sc.resize(w, h)
+	_wg_game.input.clear_pending()
+	_wg_game.input.override = null
+	_wg_game.input.using_touch = false
+	_wg_scenes.append(sc)
+	return sc
+
+
+static func _wg_step(game: MiniGame, ctx: StoryScene) -> void:
+	game.time += WG_DT
+	game.update(WG_DT, ctx)
+
+
+## Steps until taps count again (the guard after a start or a change of phase).
+static func _wg_settle(game: WordGames.WordGame, ctx: StoryScene) -> void:
+	var k: int = 0
+	while k < 60 and game.guard_t > 0:
+		_wg_step(game, ctx)
+		k += 1
+
+
+## Lays the game out at w x h, starts it and waits out the guard after its start (STORY.CHOICE_GUARD).
+static func _wg_start(game: WordGames.WordGame, ctx: StoryScene, w: float, h: float) -> WordGames.WordGame:
+	game.layout(w, h)
+	game.start(ctx)
+	_wg_settle(game, ctx)
+	return game
+
+
+static func _wg_button(game: WordGames.WordGame, id: String) -> ButtonList.ListButton:
+	for b: ButtonList.ListButton in game.buttons:
+		if b.id == id:
+			return b
+	return null
+
+
+static func _wg_tap(game: WordGames.WordGame, ctx: StoryScene, id: String) -> void:
+	var b: ButtonList.ListButton = _wg_button(game, id)
+	ctx.game.input.push_tap(b.x + b.w / 2, b.y + b.h / 2)
+	_wg_step(game, ctx)
+	_wg_settle(game, ctx)
+
+
+static func _wg_ids(game: WordGames.WordGame) -> Array[String]:
+	var out: Array[String] = []
+	for b: ButtonList.ListButton in game.buttons:
+		out.append(b.id)
+	return out
+
+
+static func _wg_rect(r: Depth.Rect) -> Array[float]:
+	return [r.x, r.y, r.w, r.h]
+
+
+## Every button on the screen under `top` (the HUD sideways, the paper upright) and 4 px above the bottom, none on another.
+func _expect_fit(game: WordGames.WordGame, w: float, h: float, what: String, top: float = Sideways.SIDEWAYS_TOP) -> void:
+	var bs: Array[ButtonList.ListButton] = game.buttons
+	for b: ButtonList.ListButton in bs:
+		check(inside(Depth.Rect.new(b.x, b.y, b.w, b.h), w, h - 4, top), "%s: %s at %s+%s" % [what, b.id, b.y, b.h])
+	for i: int in bs.size():
+		for j: int in range(i + 1, bs.size()):
+			var a: ButtonList.ListButton = bs[i]
+			var c: ButtonList.ListButton = bs[j]
+			check(not overlap(Depth.Rect.new(a.x, a.y, a.w, a.h), Depth.Rect.new(c.x, c.y, c.w, c.h)), "%s: %s / %s" % [what, a.id, c.id])
+
+
+## Every word in every slot together (4 x 4 x 4 letters), by taps: `each` sees each one.
+func _every_letter(game: WordGames.LetterGame, ctx: StoryScene, each: Callable) -> void:
+	for a: int in 4:
+		for b: int in 4:
+			for c: int in 4:
+				each.call("words %d%d%d" % [a, b, c])
+				_wg_tap(game, ctx, "slot2")
+			_wg_tap(game, ctx, "slot1")
+		_wg_tap(game, ctx, "slot0")
+
+
+# describe('mini-games sideways: the word games fit the short screen')
+
+func test_the_letter_every_wording_then_the_answer_from_rome_on_its_paper_each_sideways_size() -> void:
+	_wg_begin()
+	for v: Array in SIZES:
+		var w: float = v[0]
+		var h: float = v[1]
+		var at: String = "%d x %d" % [int(w), int(h)]
+		var ctx: WgScene = _wg_scene(w, h)
+		var game: WordGames.LetterGame = _wg_start(WordGames.LetterGame.new(), ctx, w, h) as WordGames.LetterGame
+		var view: WordsView.LetterView = game.view as WordsView.LetterView
+		var L: Sideways.LetterSideways = Sideways.letter_sideways(w, h)
+		var col: Depth.Rect = L.col
+		var each: Callable = func(what: String) -> void:
+			for b: ButtonList.ListButton in game.buttons:
+				check(b.x >= col.x, "%s %s: %s left of the column" % [at, what, b.id])
+			_expect_fit(game, w, h, "%s %s" % [at, what])
+			# No word runs out of the paper (a word longer than the line is not broken).
+			check(view.text.text_width <= L.text_w, "%s %s: the letter %s wide" % [at, what, view.text.text_width])
+		_every_letter(game, ctx, each)
+		_wg_tap(game, ctx, "send")
+		check_eq(_wg_ids(game), ["again", "accept"] as Array[String], at)
+		_expect_fit(game, w, h, at + " answer")
+		# The answer on a paper of its own in the column, over its buttons, the letter staying on the
+		# left; on the smallest tablet, where they would run off the screen, across the table in the
+		# letter's place (its text hidden), as upright. The game decides which.
+		var papers: Array[Depth.Rect] = view._papers
+		var across: bool = papers.size() == 1
+		if w == 320:
+			check(across, at + ": across")
+		check_eq(papers.size(), 1 if across else 2, at)
+		var answer: Depth.Rect = papers[papers.size() - 1]
+		check(inside(answer, w, h), at + ": the answer's paper on the screen")
+		check_eq(answer.h, view.answer.text_height + 8, at)
+		for b: ButtonList.ListButton in game.buttons:
+			check(b.y > answer.y + answer.h, "%s: %s under the answer" % [at, b.id])
+		if across:
+			check_eq([answer.x, answer.w], [8.0, w - 16], at)
+			check_eq(view.text.visible, false, at)
+		else:
+			check_eq(_wg_rect(papers[0]), _wg_rect(L.paper), at)
+			check_eq(answer.x, col.x, at)
+			check_eq(view.text.visible, true, at)
+		# WRITE IT AGAIN: the letter back on its paper, the buttons in the column.
+		_wg_tap(game, ctx, "again")
+		check_eq(view._papers.size(), 1, at)
+		if view._papers.size() == 1:
+			check_eq(_wg_rect(view._papers[0]), _wg_rect(L.paper), at)
+		check_eq(view.text.visible, true, at)
+		for b: ButtonList.ListButton in game.buttons:
+			check(b.x >= col.x, "%s again: %s left of the column" % [at, b.id])
+	_wg_end()
+
+
+func _rumour_all_then_placed(w: float, h: float, touch: bool) -> void:
+	var at: String = "%d x %d (%s)" % [int(w), int(h), "touch" if touch else "keys"]
+	var ctx: WgScene = _wg_scene(w, h)
+	var game: WordGames.RumourGame = WordGames.RumourGame.new()
+	game.touch = touch
+	_wg_start(game, ctx, w, h)
+	for k: int in int(ceilf((6 * Config.STORY.RUMOUR.ARRIVE_EVERY) / WG_DT)) + 5:
+		_wg_step(game, ctx)
+	check_eq(game.buttons.size(), 6, at)
+	_expect_fit(game, w, h, at + " all arrived")
+	var view: WordsView.RumourView = game.view as WordsView.RumourView
+	for k: int in 6:
+		_wg_tap(game, ctx, str(k))
+		var bs: Array[ButtonList.ListButton] = game.buttons
+		check_eq(bs.size(), 5 - k, at)
+		_expect_fit(game, w, h, "%s %d placed" % [at, k + 1])
+		# The paper (as tall as the notes) ends above the pieces still to place, and on the screen.
+		var paper: Depth.Rect = view.paper
+		check(paper.y + paper.h <= h - 4, "%s %d placed: the paper on the screen" % [at, k + 1])
+		for b: ButtonList.ListButton in bs:
+			check(b.y > paper.y + paper.h, "%s %d placed: %s under the paper" % [at, k + 1, b.id])
+
+
+func test_the_rumour_all_the_pieces_then_placed_one_by_one_each_sideways_size_keys_and_touch() -> void:
+	_wg_begin()
+	for v: Array in SIZES:
+		for touch: bool in [false, true]:
+			_rumour_all_then_placed(v[0], v[1], touch)
+	_wg_end()
+
+
+## A rumour's buttons as [x, y, w, h] by id.
+static func _wg_rects(game: WordGames.WordGame) -> Dictionary:
+	var out: Dictionary = {}
+	for b: ButtonList.ListButton in game.buttons:
+		out[b.id] = [b.x, b.y, b.w, b.h]
+	return out
+
+
+# Seeded: the pieces' order of arrival is the game's own (its rng), the same at every run. 55433
+# is an order that once broke the test's own bookkeeping (a piece tapped before it was counted).
+func test_the_rumour_a_piece_waiting_alone_keeps_its_place_when_the_next_arrives_each_sideways_size_and_seed() -> void:
+	_wg_begin()
+	for v: Array in SIZES:
+		var w: float = v[0]
+		var h: float = v[1]
+		for seed_value: float in [1.0, 2.0, 3.0, 55433.0]:
+			var at: String = "%d x %d, seed %d" % [int(w), int(h), int(seed_value)]
+			var ctx: WgScene = _wg_scene(w, h)
+			var game: WordGames.RumourGame = WordGames.RumourGame.new()
+			game.touch = true
+			game.layout(w, h)
+			game.seed(seed_value)
+			game.start(ctx)
+			_wg_settle(game, ctx)
+			var col: Sideways.Column = Sideways.rumour_sideways(w, h).cols[0]
+			# Every piece seen: those already waiting too (one may be tapped before the loop records it).
+			var arrived: Dictionary = {}
+			for id: String in _wg_ids(game):
+				arrived[id] = true
+			var placed: int = 0
+			var lone: int = 0
+			var k: int = 0
+			while k < int(ceilf((12 * Config.STORY.RUMOUR.ARRIVE_EVERY) / WG_DT)) and placed < 6:
+				var next: ButtonList.ListButton = _wg_button(game, str(placed))
+				if next != null:
+					_wg_tap(game, ctx, next.id)
+					placed += 1
+				else:
+					var before: Dictionary = _wg_rects(game)
+					_wg_step(game, ctx)
+					var after: Dictionary = _wg_rects(game)
+					# An arrival moves none of the pieces already waiting: each keeps its place and width (its
+					# row may grow to a taller newcomer), so a tap on it as it was drawn still finds it.
+					if after.size() > before.size():
+						for id: String in before:
+							var r: Array = before[id]
+							var now: Array = after[id]
+							check_eq([now[0], now[1], now[2]], [r[0], r[1], r[2]], "%s: %s as %d wait" % [at, id, after.size()])
+							check(float(now[3]) >= float(r[3]), "%s: %s as tall" % [at, id])
+				var bs: Array[ButtonList.ListButton] = game.buttons
+				for b: ButtonList.ListButton in bs:
+					arrived[b.id] = true
+				_expect_fit(game, w, h, "%s: %d placed, %d waiting" % [at, placed, bs.size()])
+				# Alone with more to come: in its column, where the next will find it.
+				if bs.size() == 1 and arrived.size() < 6:
+					lone += 1
+					check_eq([bs[0].x, bs[0].w], [col.x, col.w], at)
+				k += 1
+			check_eq(placed, 6, at)
+			check(lone > 0, at + ": a piece waited alone")
+	_wg_end()
+
+
+func test_a_turned_screen_lays_the_buttons_out_again_and_back_as_they_were_upright() -> void:
+	_wg_begin()
+	var ctx: WgScene = _wg_scene()
+	var game: WordGames.LetterGame = _wg_start(WordGames.LetterGame.new(), ctx, 216, 400) as WordGames.LetterGame
+	var upright: Array = []
+	for b: ButtonList.ListButton in game.buttons:
+		upright.append([b.id, b.x, b.y, b.w, b.h])
+	game.fit(430, 200)
+	_expect_fit(game, 430, 200, "turned")
+	_wg_tap(game, ctx, "slot0")
+	game.fit(216, 400)
+	_wg_tap(game, ctx, "slot0")
+	_wg_tap(game, ctx, "slot0")
+	_wg_tap(game, ctx, "slot0")
+	var now: Array = []
+	for b: ButtonList.ListButton in game.buttons:
+		now.append([b.id, b.x, b.y, b.w, b.h])
+	check_eq(now, upright)
+	_wg_end()
+
+
+# describe('mini-games upright: the word games fit a short screen')
+
+func test_the_letter_every_wording_on_the_paper_over_its_buttons_then_the_answer_in_its_place_each_upright_size() -> void:
+	_wg_begin()
+	for v: Array in UPRIGHT:
+		var w: float = v[0]
+		var h: float = v[1]
+		var at: String = "%d x %d" % [int(w), int(h)]
+		var ctx: WgScene = _wg_scene(w, h)
+		var game: WordGames.LetterGame = _wg_start(WordGames.LetterGame.new(), ctx, w, h) as WordGames.LetterGame
+		var view: WordsView.LetterView = game.view as WordsView.LetterView
+		var each: Callable = func(what: String) -> void:
+			_expect_fit(game, w, h, "%s %s" % [at, what], PAPER_TOP)
+			var paper: Depth.Rect = view._papers[0]
+			# The letter inside its paper (8 px of margin), the paper above the buttons.
+			check_eq(paper.y, PAPER_TOP, "%s %s" % [at, what])
+			check(PAPER_TOP + 8 + view.text.text_height <= paper.y + paper.h - 8, "%s %s: the letter inside" % [at, what])
+			check(paper.y + paper.h < game.buttons[0].y, "%s %s: the paper above" % [at, what])
+		_every_letter(game, ctx, each)
+		_wg_tap(game, ctx, "send")
+		check_eq(_wg_ids(game), ["again", "accept"] as Array[String], at)
+		_expect_fit(game, w, h, at + " answer", PAPER_TOP)
+		# The answer from Rome on the paper, in place of the letter; its buttons right under it.
+		check_eq(view.answer.visible, true, at)
+		check_eq(view.text.visible, false, at)
+		var paper: Depth.Rect = view._papers[0]
+		check(paper.h >= view.answer.text_height + 16, at + ": the answer inside")
+		check_eq(game.buttons[0].y, paper.y + paper.h + 8, at)
+		_wg_tap(game, ctx, "again")
+		check_eq(view.text.visible, true, at)
+		check_eq(view.answer.visible, false, at)
+	_wg_end()
+
+
+func test_the_rumour_all_six_pieces_under_the_paper_then_placed_one_by_one_then_the_whole_offer_each_upright_size() -> void:
+	_wg_begin()
+	for v: Array in UPRIGHT:
+		var w: float = v[0]
+		var h: float = v[1]
+		for touch: bool in [false, true]:
+			var at: String = "%d x %d (%s)" % [int(w), int(h), "touch" if touch else "keys"]
+			var ctx: WgScene = _wg_scene(w, h)
+			var game: WordGames.RumourGame = WordGames.RumourGame.new()
+			game.touch = touch
+			_wg_start(game, ctx, w, h)
+			for k: int in int(ceilf((6 * Config.STORY.RUMOUR.ARRIVE_EVERY) / WG_DT)) + 5:
+				_wg_step(game, ctx)
+			check_eq(game.buttons.size(), 6, at)
+			var view: WordsView.RumourView = game.view as WordsView.RumourView
+			for k: int in 7:
+				if k > 0:
+					_wg_tap(game, ctx, str(k - 1))
+				var bs: Array[ButtonList.ListButton] = game.buttons
+				check_eq(bs.size(), 6 - k, at)
+				_expect_fit(game, w, h, "%s %d placed" % [at, k], PAPER_TOP)
+				var paper: Depth.Rect = view.paper
+				check_eq(paper.y, PAPER_TOP, at)
+				check(paper.y + paper.h <= h - 4, "%s %d placed: the paper on the screen" % [at, k])
+				for b: ButtonList.ListButton in bs:
+					check(b.y > paper.y + paper.h, "%s %d placed: %s" % [at, k, b.id])
+	_wg_end()
+
+
+func test_keeps_the_letter_where_it_always_was_on_a_tall_screen_the_pixel_lock_story_5_4_the_harness_s_200_x_430() -> void:
+	_wg_begin()
+	var ctx: WgScene = _wg_scene(200, 430)
+	var game: WordGames.LetterGame = _wg_start(WordGames.LetterGame.new(), ctx, 200, 430) as WordGames.LetterGame
+	var view: WordsView.LetterView = game.view as WordsView.LetterView
+	var papers: Array = []
+	for p: Depth.Rect in view._papers:
+		papers.append(_wg_rect(p))
+	check_eq(papers, [[8.0, 76.0, 184.0, 116.0]])
+	var bs: Array = []
+	for b: ButtonList.ListButton in game.buttons:
+		bs.append([b.id, b.x, b.y, b.w, b.h])
+	check_eq(bs, [["slot0", 16.0, 200.0, 168.0, 16.0], ["slot1", 16.0, 220.0, 168.0, 16.0], ["slot2", 16.0, 240.0, 168.0, 16.0],
+		["send", 16.0, 266.0, 168.0, 26.0]])
+	_wg_end()
+
+
+# describe("6.2's end: the banner in the heading's place, above the paper, never over the offer")
+
+## What 6.2 pays (ch6.ts): +3 clean, +2 rough.
+const _OPTS: Dictionary = {"won": {"supervillained": 3.0}, "rough": {"supervillained": 2.0}}
+
+
+## How many lines `text` takes wrapped at `max_w` px, 8 px a letter (the pixel font's word wrap).
+static func _lines_at(text: String, max_w: float) -> int:
+	var max_chars: int = floori(max_w / 8)
+	var n: int = 1
+	var line: String = ""
+	for word: String in text.split(" "):
+		var next: String = (line + " " + word) if line != "" else word
+		if next.length() > max_chars and line != "":
+			n += 1
+			line = word
+		else:
+			line = next
+	return n
+
+
+## Upright, the foot of 6.2's HUD as StoryHud lays it out: its title at y 4, wrapped at w - 70; the
+## objective 4 px under it (from y 6 + the title), wrapped at w - 78; 8-px lines 2 px apart.
+static func _rumour_hud_foot(w: float) -> float:
+	var block: Callable = func(n: int) -> float: return n * 8.0 + (n - 1) * 2.0
+	return 6 + float(block.call(_lines_at("6.2 A PRINCE ON CREDIT", w - 70))) + 4 \
+		+ float(block.call(_lines_at(WordGames.RumourGame.new().objective, w - 78)))
+
+
+## The rumour played in the frame at w x h: every piece waited for, `slips` pieces tapped out of turn, then all six in
+## order. [the step, the scene, its status] at the start of its end's hold.
+func _play_to_the_end(w: float, h: float, slips: int) -> Array:
+	var ctx: WgScene = _wg_scene(w, h)
+	var st: MiniGame.MiniGameStep = MiniGame.mini(func() -> MiniGame: return WordGames.RumourGame.new(), _OPTS)
+	st.start(ctx)
+	_wg_queued.append(st.game.root)
+	var status: Array = ["running"]
+	var k: int = 0
+	while k < 60 * 12 and st.game.buttons.size() < 6:
+		status[0] = st.update(WG_DT, ctx)
+		k += 1
+	check_eq(st.game.buttons.size(), 6, "%d x %d: every piece" % [w, h])
+	var tap_on: Callable = func(id: String) -> void:
+		# A placement holds taps for CHOICE_GUARD while the list reflows: wait it out.
+		var n: int = 0
+		while n < 60 and (st.game as WordGames.WordGame).guard_t > 0:
+			status[0] = st.update(WG_DT, ctx)
+			n += 1
+		var b: ButtonList.ListButton = _wg_button(st.game, id)
+		ctx.game.input.push_tap(b.x + b.w / 2, b.y + b.h / 2)
+		status[0] = st.update(WG_DT, ctx)
+	# 0 is next: any other piece is out of turn.
+	for n: int in range(1, slips + 1):
+		tap_on.call(str(n))
+	for n: int in 6:
+		tap_on.call(str(n))
+	check_eq(status[0], "running", "%d x %d: held" % [w, h])
+	check(st.banner != null, "%d x %d: a banner" % [w, h])
+	if st.banner != null:
+		_wg_queued.append(st.banner)
+	return [st, ctx, status[0]]
+
+
+func _end_banner_at(w: float, h: float, slips: int) -> void:
+	var at: String = "%d x %d, %d slips" % [w, h, slips]
+	var played: Array = _play_to_the_end(w, h, slips)
+	var st: MiniGame.MiniGameStep = played[0]
+	var ctx: WgScene = played[1]
+	var game: WordGames.RumourGame = st.game as WordGames.RumourGame
+	var b: ResultBanner = st.banner
+	if game == null or b == null:
+		check(false, at + ": no game or no banner")
+		return
+	# Its own line alone, on one line: no sub-lines, a 20-px plate (banner_height of one 8-px line).
+	var line: String = game.ending["rough"] if slips > 0 else game.ending["won"]
+	check_eq(line, "IN ORDER, AT LAST" if slips > 0 else "THE WHOLE OFFER", at)
+	check(line.length() * 8 <= ResultBanner.banner_text_width(w), at + ": one line")
+	check_eq(b.tone, "rough" if slips > 0 else "won", at)
+	check_eq(b.sub_text, "", at)
+	var r: Depth.Rect = b.rect
+	check_eq(r.h, ResultBanner.banner_height(8), at)
+	check(r.x >= 0, at + ": left")
+	check(r.x + r.w <= w, at + ": right")
+	# Above the notes, never over them.
+	var v: WordsView.RumourView = game.view as WordsView.RumourView
+	check_eq(v.notes_top, v.paper.y + 8, at)
+	check(r.y + r.h <= v.notes_top - 2, at + ": above the notes")
+	if h > w:
+		# Clear of a story notice rising from the notes' first line, and under the HUD's title,
+		# objective (its shadow) and meters.
+		check(r.y + r.h <= NoticeStack.UPRIGHT_NOTICE_TOP - 6, at + ": clear of a notice")
+		check(r.y > _rumour_hud_foot(w), at + ": under the HUD")
+		check(r.y > StoryHudLayout.SIDEWAYS_HUD.METERS_BOTTOM, at + ": under the meters")
+	else:
+		check_eq(r.y, Sideways.SIDEWAYS_TOP, at)
+	# The heading (and the red line) gone: nothing shows through the plate.
+	check_eq(v.head.visible, false, at)
+	check_eq(v.wrong_line.visible, false, at)
+	# Nothing applied during the hold (no meter notice over the paper), then the reward once.
+	check_eq(ctx.applied, [], at)
+	var status: String = "running"
+	var k: int = 0
+	while k < int(ceilf(Config.STORY.MINI.OUTRO / WG_DT)) + 2 and status == "running":
+		status = st.update(WG_DT, ctx)
+		k += 1
+	check_eq(status, "done", at)
+	check_eq(ctx.applied, [_OPTS["rough"] if slips > 0 else _OPTS["won"]], at)
+	st.stop(ctx)
+	check_eq(ctx.applied.size(), 1, at)
+
+
+func test_6_2s_end_on_one_line_over_the_headings_place_paid_when_the_hold_is_over_at_every_size_with_0_and_2_slips() -> void:
+	_wg_begin()
+	var sizes: Array = SIZES + UPRIGHT + [[180.0, 291.0], [187.0, 302.0], [200.0, 430.0], [216.0, 400.0], [270.0, 643.0]]
+	for v: Array in sizes:
+		for slips: int in [0, 2]:
+			_end_banner_at(v[0], v[1], slips)
+	_wg_end()
+
+
+func test_turned_during_the_hold_the_banner_follows_the_paper_upright_58_to_78_sideways_52_to_72() -> void:
+	_wg_begin()
+	var played: Array = _play_to_the_end(216, 400, 0)
+	var st: MiniGame.MiniGameStep = played[0]
+	var ctx: WgScene = played[1]
+	check_eq([st.banner.rect.y, st.banner.rect.h], [58.0, 20.0])
+	st.resize(430, 200, ctx)
+	check_eq([st.banner.rect.y, st.banner.rect.h], [Sideways.SIDEWAYS_TOP, 20.0])
+	var v: WordsView.RumourView = st.game.view as WordsView.RumourView
+	check_eq(v.notes_top, Sideways.SIDEWAYS_TOP + 22)
+	check_eq(v.head.visible, false)
+	st.resize(216, 400, ctx)
+	check_eq(st.banner.rect.y, 58.0)
+	st.stop(ctx)
+	_wg_end()
