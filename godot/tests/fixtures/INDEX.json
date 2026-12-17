@@ -1356,6 +1356,54 @@
    "source": "src/core/util/color.ts",
    "commit": "888db287100e9852c0ab5537e3f7156195bf53e4"
   },
+  "combat/arcs": {
+   "area": "combat",
+   "name": "arcs",
+   "source": "src/systems/combat/index.ts",
+   "commit": "996ad73f1d1a2db372b2282972132bf867f33a37"
+  },
+  "combat/foes": {
+   "area": "combat",
+   "name": "foes",
+   "source": "src/systems/combat/index.ts",
+   "commit": "996ad73f1d1a2db372b2282972132bf867f33a37"
+  },
+  "combat/hearts": {
+   "area": "combat",
+   "name": "hearts",
+   "source": "src/systems/combat/index.ts",
+   "commit": "996ad73f1d1a2db372b2282972132bf867f33a37"
+  },
+  "combat/lanes_farms": {
+   "area": "combat",
+   "name": "lanes_farms",
+   "source": "src/systems/combat/cutOff.ts",
+   "commit": "996ad73f1d1a2db372b2282972132bf867f33a37"
+  },
+  "combat/lanes_field": {
+   "area": "combat",
+   "name": "lanes_field",
+   "source": "src/systems/combat/cutOff.ts",
+   "commit": "996ad73f1d1a2db372b2282972132bf867f33a37"
+  },
+  "combat/lanes_neighborhood": {
+   "area": "combat",
+   "name": "lanes_neighborhood",
+   "source": "src/systems/combat/cutOff.ts",
+   "commit": "996ad73f1d1a2db372b2282972132bf867f33a37"
+  },
+  "combat/lanes_venice": {
+   "area": "combat",
+   "name": "lanes_venice",
+   "source": "src/systems/combat/cutOff.ts",
+   "commit": "996ad73f1d1a2db372b2282972132bf867f33a37"
+  },
+  "combat/rush": {
+   "area": "combat",
+   "name": "rush",
+   "source": "src/systems/combat/cutOff.ts",
+   "commit": "996ad73f1d1a2db372b2282972132bf867f33a37"
+  },
   "config/config": {
    "area": "config",
    "name": "config",
@@ -1560,6 +1608,84 @@
    "source": "src/core/assets/environmentLandmarks.ts",
    "commit": "6740431b4c5d292b92dc3df4fd13112ddcc97e48"
   },
+  "follow/gate": {
+   "area": "follow",
+   "name": "gate",
+   "source": "src/systems/story/follow.ts (backTurned, nextTurn, gateOpen, atGate, lastCheckpoint)",
+   "commit": "996ad73f1d1a2db372b2282972132bf867f33a37"
+  },
+  "follow/geometry": {
+   "area": "follow",
+   "name": "geometry",
+   "source": "src/systems/story/follow.ts (distToBeat, overlookedBy, pathLengths, pointAlong, screenOverlap)",
+   "commit": "996ad73f1d1a2db372b2282972132bf867f33a37"
+  },
+  "follow/plan_3_4": {
+   "area": "follow",
+   "name": "plan_3_4",
+   "source": "src/systems/story/follow.ts (planFollow), src/content/campaign/chapters/helpers.ts (followLeader's plan), ch3.ts (3.4)",
+   "commit": "996ad73f1d1a2db372b2282972132bf867f33a37"
+  },
+  "follow/planned": {
+   "area": "follow",
+   "name": "planned",
+   "source": "src/systems/story/follow.ts (planFollow)",
+   "commit": "996ad73f1d1a2db372b2282972132bf867f33a37"
+  },
+  "follow/plans": {
+   "area": "follow",
+   "name": "plans",
+   "source": "src/systems/story/follow.ts (planFollow), the chapters' followLeader paths",
+   "commit": "996ad73f1d1a2db372b2282972132bf867f33a37"
+  },
+  "forage_rules/counts": {
+   "area": "forage_rules",
+   "name": "counts",
+   "source": "src/systems/story/forage.ts",
+   "commit": "996ad73f1d1a2db372b2282972132bf867f33a37"
+  },
+  "forage_rules/seeds": {
+   "area": "forage_rules",
+   "name": "seeds",
+   "source": "src/systems/story/forage.ts",
+   "commit": "996ad73f1d1a2db372b2282972132bf867f33a37"
+  },
+  "forage_rules/small": {
+   "area": "forage_rules",
+   "name": "small",
+   "source": "src/systems/story/forage.ts",
+   "commit": "996ad73f1d1a2db372b2282972132bf867f33a37"
+  },
+  "forage_rules/stages": {
+   "area": "forage_rules",
+   "name": "stages",
+   "source": "src/systems/story/forage.ts",
+   "commit": "996ad73f1d1a2db372b2282972132bf867f33a37"
+  },
+  "forage_walk/laid": {
+   "area": "forage_walk",
+   "name": "laid",
+   "source": "src/story/walk/forage.ts",
+   "commit": "996ad73f1d1a2db372b2282972132bf867f33a37"
+  },
+  "forage_walk/run_digest": {
+   "area": "forage_walk",
+   "name": "run_digest",
+   "source": "src/story/walk/forage.ts",
+   "commit": "996ad73f1d1a2db372b2282972132bf867f33a37"
+  },
+  "forage_walk/run_kit": {
+   "area": "forage_walk",
+   "name": "run_kit",
+   "source": "src/story/walk/forage.ts",
+   "commit": "996ad73f1d1a2db372b2282972132bf867f33a37"
+  },
+  "forage_walk/run_raid": {
+   "area": "forage_walk",
+   "name": "run_raid",
+   "source": "src/story/walk/forage.ts",
+   "commit": "996ad73f1d1a2db372b2282972132bf867f33a37"
+  },
   "format/balanced_chars": {
    "area": "format",
    "name": "balanced_chars",
@@ -1589,6 +1715,18 @@
    "name": "saved_at",
    "source": "src/ui/text/format.ts",
    "commit": "b29d6262ba57f6b5ec5075dd86d7c22ceb2c75b7"
+  },
+  "goal_pointer/caption": {
+   "area": "goal_pointer",
+   "name": "caption",
+   "source": "src/systems/story/goalPointer.ts (captionCentre)",
+   "commit": "996ad73f1d1a2db372b2282972132bf867f33a37"
+  },
+  "goal_pointer/pointer": {
+   "area": "goal_pointer",
+   "name": "pointer",
+   "source": "src/systems/story/goalPointer.ts (goalPointer)",
+   "commit": "996ad73f1d1a2db372b2282972132bf867f33a37"
   },
   "green_zone/bark_back": {
    "area": "green_zone",
@@ -2922,6 +3060,60 @@
    "source": "src/ui/touch/touchButtons.ts",
    "commit": "6740431b4c5d292b92dc3df4fd13112ddcc97e48"
   },
+  "trick_toll/busy": {
+   "area": "trick_toll",
+   "name": "busy",
+   "source": "src/systems/combat/dirtyTrick.ts",
+   "commit": "996ad73f1d1a2db372b2282972132bf867f33a37"
+  },
+  "trick_toll/piles": {
+   "area": "trick_toll",
+   "name": "piles",
+   "source": "src/systems/combat/dirtyTrick.ts",
+   "commit": "996ad73f1d1a2db372b2282972132bf867f33a37"
+  },
+  "trick_toll/spare": {
+   "area": "trick_toll",
+   "name": "spare",
+   "source": "src/systems/combat/toll.ts",
+   "commit": "996ad73f1d1a2db372b2282972132bf867f33a37"
+  },
+  "trick_toll/spots_deck_to_deck": {
+   "area": "trick_toll",
+   "name": "spots_deck_to_deck",
+   "source": "src/systems/combat/dirtyTrick.ts, src/systems/combat/toll.ts",
+   "commit": "996ad73f1d1a2db372b2282972132bf867f33a37"
+  },
+  "trick_toll/spots_decks": {
+   "area": "trick_toll",
+   "name": "spots_decks",
+   "source": "src/systems/combat/dirtyTrick.ts, src/systems/combat/toll.ts",
+   "commit": "996ad73f1d1a2db372b2282972132bf867f33a37"
+  },
+  "trick_toll/spots_field": {
+   "area": "trick_toll",
+   "name": "spots_field",
+   "source": "src/systems/combat/dirtyTrick.ts, src/systems/combat/toll.ts",
+   "commit": "996ad73f1d1a2db372b2282972132bf867f33a37"
+  },
+  "trick_toll/spots_tourney": {
+   "area": "trick_toll",
+   "name": "spots_tourney",
+   "source": "src/systems/combat/dirtyTrick.ts, src/systems/combat/toll.ts",
+   "commit": "996ad73f1d1a2db372b2282972132bf867f33a37"
+  },
+  "trick_toll/toll": {
+   "area": "trick_toll",
+   "name": "toll",
+   "source": "src/systems/combat/toll.ts",
+   "commit": "996ad73f1d1a2db372b2282972132bf867f33a37"
+  },
+  "trick_toll/trick": {
+   "area": "trick_toll",
+   "name": "trick",
+   "source": "src/systems/combat/dirtyTrick.ts",
+   "commit": "996ad73f1d1a2db372b2282972132bf867f33a37"
+  },
   "viewer/layout_grid": {
    "area": "viewer",
    "name": "layout_grid",
@@ -2975,6 +3167,36 @@
    "name": "walk_venice_trace",
    "source": "scripts/godot/stage_walk.ts (src/core/stage/world.ts, src/entities/zampano.ts, src/core/input/input.ts)",
    "commit": "622105bfe40e8a458f80716fcf5ef494adffef7c"
+  },
+  "walk_markers/arrow": {
+   "area": "walk_markers",
+   "name": "arrow",
+   "source": "src/ui/hud/offscreenArrow.ts",
+   "commit": "996ad73f1d1a2db372b2282972132bf867f33a37"
+  },
+  "walk_markers/cones": {
+   "area": "walk_markers",
+   "name": "cones",
+   "source": "src/entities/markers/sightCone.ts",
+   "commit": "996ad73f1d1a2db372b2282972132bf867f33a37"
+  },
+  "walk_markers/flames": {
+   "area": "walk_markers",
+   "name": "flames",
+   "source": "src/entities/markers/flames.ts",
+   "commit": "996ad73f1d1a2db372b2282972132bf867f33a37"
+  },
+  "walk_markers/goal": {
+   "area": "walk_markers",
+   "name": "goal",
+   "source": "src/entities/markers/goalMarkers.ts",
+   "commit": "996ad73f1d1a2db372b2282972132bf867f33a37"
+  },
+  "walk_markers/lines": {
+   "area": "walk_markers",
+   "name": "lines",
+   "source": "pixi.js buildLine (buildContextBatches)",
+   "commit": "996ad73f1d1a2db372b2282972132bf867f33a37"
   },
   "walk_overlays/briefing_run": {
    "area": "walk_overlays",

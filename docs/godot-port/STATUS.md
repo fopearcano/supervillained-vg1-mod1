@@ -7,7 +7,7 @@ its work. Plain words: the owner reads it too.
 
 | | |
 |---|---|
-| Current phase | **08 Walks and level 1: not started** (07 Story engine done on 2026-12-16) |
+| Current phase | **08 Walks and level 1: in progress (step B done; the checkpoint)**: every file of the phase is ported and level 1 matches the TS step for step (below); reviews, tests and step F remain ("Where the last session stopped") |
 | Next prompt to run | Phase 08 (`docs/godot-port/PROMPTS.md`), in a session started in the cloud environment `supervillained-vg1-mod1` (below: phases 01 to 07 were all started in "Default", phase 07's again) |
 | Integration branch | `godot-port`, created by phase 00 from `origin/claude/gifted-lovelace-ftvgq0` at `4caf442` |
 | TS reference | `claude/gifted-lovelace-ftvgq0` at `4caf44299027962df7942fdcc708367497424c28` (2026-12-15, the commit that added this plan); its `src/` is identical to `42b8657`'s (checked: no difference) |
@@ -36,7 +36,7 @@ half way, named in each phase file).
 | 05 | Green Zone play | done | 1 | `db7a521` | sent: the debug APK (`SUPERVILLAINED-godot-debug.apk`, version 50 `port-05`, 107 MB, opens on the DEBUG menu: GREEN ZONE plays the walk), the gz-* sheets next to the TS's (2026-12-16); asked: what feels different in the walk (speed, timing, sounds), and the phone's model |
 | 06 | Green Zone edition | done | 1 | 10c07c3 | sent: both debug APKs, the Green Zone test edition as its own app (`SUPERVILLAINED-godot-greenzone-debug.apk`, "SV GZ GODOT", 37 MB) and the full game (`SUPERVILLAINED-godot-debug.apk`, "SV GODOT", 107 MB), version 60 `port-06`, both opening on their title; the title and screen sheets next to the TS's; the web edition's screenshot (2026-12-16); asked: does it look and feel like the current test edition |
 | 07 | Story engine | done | 1 | `ecc271a` | sent: the debug APK (`SUPERVILLAINED-godot-debug.apk`, version 70 `port-07`, 107 MB, opens on the title; DEBUG > STORY UI, behind the title (a finger held 2 s on the lettering), plays the story's dialogue, choices, cards, notices, showcase, visor and fog), the STORY UI sheets upright and sideways next to the TS's (2026-12-16); asked: whether the lines, the choices (by tap) and the cards read and answer as in the current game, upright and sideways |
-| 08 | Walks and level 1 | not started | | | |
+| 08 | Walks and level 1 | in progress (step B done: checkpoint) | 1 so far | (the checkpoint) | |
 | 09 | Story flow and screens | not started | | | |
 | 10 | Fights, the band, levels 2 and 3 | not started | | | |
 | 11 | Mini-games I, level 4 | not started | | | |
@@ -70,9 +70,32 @@ debug_state; written in 07, replaced in 08).
 
 ## Where the last session stopped
 
-None (phase 07 ended complete in one session; its checkpoint after steps A to E was committed at `256027f`, with the
-STATUS of `80e9158`). A session that stops part way writes here: the phase, the last step of its phase file that passed,
-what is half done (files, failing checks), and the exact next action.
+Phase 08, at its checkpoint (step B done), 2026-12-16. The session goes on after it; if it stops, this is where:
+- **Done and committed**: every file of the phase ported. Step A (by agents, each reviewed side by side): CombatRules,
+  CutOff, DirtyTrick, Toll, Follow, ForageRules, GoalPointer with their fixtures (areas combat, trick_toll, follow,
+  goal_pointer, forage_rules) and tests (test_combat, test_cut_off, test_dirty_trick, test_toll, test_follow,
+  test_goal_pointer, test_forage: the rules, kit and belly it()s); the markers (SightCones, GoalMarkers, Flames) and
+  OffscreenArrow with fixtures walk_markers and test_walk_markers. Step B: WalkStep (`walk_step.gd`, the session's,
+  reviewed once), `S.walk`, the Combat stub (`story/walk/combat.gd`), Forage (`story/walk/forage.gd`, its fixtures
+  forage_walk). Steps C and D (the session's): BandSteps (`story/band.gd`), BandThing, BandArt and BandWorldArt (the
+  delivered-strip choice; the two briefStrips cases), Helpers (`helpers.gd`), Ch1 (`ch1.gd`), level 1 in
+  `Chapters.CHAPTERS`.
+- **Checks passing**: test_chapter_scripts (the skeleton, text, metadata and literals of 1.1 to 1.5 equal to the TS);
+  `npm run godot:smoke -- 1.1 1.2 1.3 1.4 1.5 --auto` (every sub-level finished, no error, no texture missing, no
+  leak); `npm run godot:trace -- --story=1.1 --steps=6000`: **no difference for steps 1 to 4,667** (1.1 to 1.5 whole,
+  every discrete field exact, no continuous difference at all); at 4,668 the TS goes on into 2.1 and the port (no level
+  2 yet) to the DEBUG menu, as expected.
+- **Not done yet** (the next actions, in order): (1) the side-by-side reviews cut off by a container restart: trick/toll
+  (`dirty_trick.gd`, `toll.gd`) and the markers and arrow; (2) step B's tests: `test_walk_step.gd` and the fixture area
+  walk_sight (lineOfSight and canSee on every map with a guard), `test_forage_walk.gd` and the it()s test_forage.gd lists
+  as "comes with step B", the scripted walk traces (area walk_step, two stages: the phase file's step B) and a second
+  review of walk_step.gd and forage.gd; (3) steps C and
+  D's reviews and tests: test_band_steps (and a band_thing fixture), test_block_gap, test_clear_near, test_follow_leader,
+  test_exit_landmark_content, test_ivy_gate, the DEBUG menu's PLAY SCENE list for level 1; (4) step E:
+  `npm run godot:trace -- --story=1.2` (and 1.3, 1.4, 1.5), the smoke by skips; (5) step F: the screens
+  story-1.1-walking and story-1.1-visor side by side, the APK (version 80, port-08), FILES.md rows, the documents.
+  The shared representations every agent of the phase followed: `reference/phase08-design-note.md`. A new session
+  pastes the phase 08 prompt again and starts at (1).
 
 ## Parity
 

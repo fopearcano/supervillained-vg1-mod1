@@ -4,10 +4,10 @@ extends TestCase
 ## strips delivered (scripts/art/import_brief.py writes it; in the port the data file godot/data/brief_art.json); a
 ## listed sprite loads its strip (godot/src/core/assets/manifest.gd's SPRITES hold the `file` after the TS's `brief`),
 ## an absent one keeps its drawing in code and no file is asked for. The strips are read from res://art/ (PngPixels).
-## Cases of later phases (the last line of 'keeps them the story's', no brief strip among the Green Zone edition's
-## files, came in phase 06 with godot/src/green_zone_edition.gd):
-## - describe('the band's drawings from delivered strips'), both cases (deliveredWorldArt, worldArt, deliveredPulley,
-##   BAND_ART: src/ui/story/band/): phase 08.
+## The last line of 'keeps them the story's' (no brief strip among the Green Zone edition's files) came in phase 06
+## with godot/src/green_zone_edition.gd; describe('the band's drawings from delivered strips') in phase 08 with
+## godot/src/ui/story/band/ (BandWorldArt, BandArt): a strip is a texture registered under its sprite name, set and
+## taken away again by the test (the registry is the whole run's, where Vitest's is the file's).
 
 func _brief_strips() -> Dictionary:
 	var data: Variant = JsData.load("res://data/brief_art.json")
@@ -84,3 +84,56 @@ func test_is_written_in_the_one_format_the_importer_reads_and_rewrites() -> void
 		check(key is String and key_form.search(str(key)) != null, str(key))
 		var v: Variant = strips[key]
 		check(v is String and str(v) != "" and not str(v).contains("\n") and not str(v).contains("'"), str(key))
+
+# describe('the band's drawings from delivered strips')
+
+## A texture standing for a delivered frame (the TS's `new Texture()`): any Tex, compared by identity.
+func _strip_frame() -> Textures.Tex:
+	return Textures.Tex.new(Textures.white().region, 0.0, 0.0)
+
+## Registers `tex` under `name` for `fn`, then takes it away (and the drawings cached meanwhile).
+func _with_strips(strips: Dictionary, fn: Callable) -> void:
+	for n: String in strips:
+		check(not Textures.textures.has(n), n + " is not delivered (the test sets it)")
+		Textures.textures.set_tex(n, strips[n])
+	fn.call()
+	for n: String in strips:
+		Textures.textures.map.erase(n)
+	BandWorldArt.reset_for_tests()
+	BandArt.reset_for_tests()
+
+func test_draws_the_pulley_and_the_note_from_their_strips_once_loaded_the_rest_always_in_code() -> void:
+	check(BandWorldArt.delivered_world_art("pulley", 2) == null, "pulley 2 not delivered")
+	check(BandWorldArt.delivered_world_art("note", 1) == null, "note 1 not delivered")
+	var turned: Textures.Tex = _strip_frame()
+	var bob: Textures.Tex = _strip_frame()
+	var checks: Callable = func() -> void:
+		check(BandWorldArt.delivered_world_art("pulley", 2) == turned, "the pulley's frame 2 is its strip's")
+		check(BandWorldArt.world_art("pulley", 6) == turned, "frame 6 is frame 2")
+		check(BandWorldArt.world_art("note", 3) == bob, "the note's frame 3 is frame 1")
+		check(BandWorldArt.delivered_world_art("pulley", 1) == null, "pulley 1 not delivered")
+		check(BandWorldArt.delivered_world_art("pot", 0) == null, "no strip for the pot")
+	_with_strips({Manifest.sprite_name("bandPulley", 2): turned, Manifest.sprite_name("bandNote", 1): bob}, checks)
+
+func test_shows_the_books_pulley_close_up_from_its_strip_once_loaded() -> void:
+	check(BandArt.delivered_pulley(3) == null, "the close-up's frame 3 not delivered")
+	var close: Textures.Tex = _strip_frame()
+	var checks: Callable = func() -> void:
+		check(BandArt.delivered_pulley(7) == close, "frame 7 is frame 3")
+		check(BandArt.band_art("pulley", 3) == close, "BAND_ART.pulley(3) is the strip's")
+	_with_strips({Manifest.sprite_name("bookPulley", 3): close}, checks)
+
+## Not delivered (no strip in the bank): the baked drawings, one texture per frame, made once.
+func test_draws_the_rest_from_the_baked_drawings_made_once() -> void:
+	var a: Textures.Tex = BandWorldArt.world_art("pot", 1)
+	check(a != Textures.white() and a.region != null and a.region.w > 0, "the pot's frame 1 is baked")
+	check(BandWorldArt.world_art("pot", 3) == a, "frame 3 is frame 1 (2 frames), the same texture")
+	check(BandWorldArt.world_art("pot", -1) == a, "frame -1 is frame 1")
+	check(BandArt.close_up_art("last-chalk") == BandArt.band_art("boardWithStub"), "the chalk's close-up: the board with its stub")
+	check(BandArt.close_up_art("campaign-pot") == BandArt.band_art("potWithPestle"), "the pot's: with its pestle")
+	check(BandArt.close_up_art("mail-rings") == BandArt.band_art("mail", 0), "the rings' at rest: frame 0")
+	for id: String in BandArt.PAD_ART:
+		var t: Textures.Tex = BandArt.close_up_art(id)
+		check(t != Textures.white() and t.region != null, id + " has a baked close-up")
+	BandWorldArt.reset_for_tests()
+	BandArt.reset_for_tests()

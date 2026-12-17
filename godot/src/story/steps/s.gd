@@ -3,8 +3,8 @@
 ## step factory is a static function of the same name and parameters, with the TS's defaults, calling its port: `say`,
 ## `prof`, `ask` (story/steps/dialogue.gd), `card` (card.gd), `call_fn` (the TS `call`: every Object has `call`), `fx`,
 ## `wait`, `branch`, `objective` (control.gd), `sound`, `shake`, `flash` (effects.gd), `stage`, `actor`, `behave`,
-## `remove`, `move`, `move_async`, `face`, `skin`, `emote` (stage.gd), `carry`, `drop_carried` (carry.gd). `walk`
-## (phase 08) and `mini` (phase 10) come with their modules, written the same way (band.ts's `bandSpot` and `bandWalk`,
+## `remove`, `move`, `move_async`, `face`, `skin`, `emote` (stage.gd), `carry`, `drop_carried` (carry.gd), `walk` (story/walk/walk_step.gd,
+## phase 08); `mini` (phase 10) comes with its module, written the same way (band.ts's `bandSpot` and `bandWalk`,
 ## phase 11, are helpers, not factories: below). The TS shapes
 ## are those of the ported modules: an Option, an Effects, a CardOptions, StageOptions, a Behavior and a stage's actors
 ## are Dictionaries with the TS's keys; a Point a SvProjection.Vec2 (a TS `string | Point` a Variant); a step list an
@@ -62,6 +62,16 @@ class Token extends Step:
 class Recorder extends RefCounted:
 	var records: Array = []
 	var count: int = 0
+
+
+# ------------------------------------------------------------------ the walk (story/walk/walk_step.gd)
+
+## The dream walk: Zampanò moves freely on the stage toward an objective (reach, collect, stealth, pace, thirst,
+## scramble, fire...). (`def`: a WalkDef Dictionary, story/walk/walk_step.gd's header.)
+static func walk(def: Dictionary) -> Step:
+	if _recorder != null:
+		return record("walk", [def])
+	return WalkStep.walk(def)
 
 
 # ------------------------------------------------------------------ dialogue (story/steps/dialogue.gd)

@@ -5,7 +5,7 @@ extends TestCase
 ## members (sv.gd), MainGame.autopilot_policy (main.ts's `?auto=1` policy), DEBUG > PLAY SCENE (debug_menu.gd) and the
 ## trace runner's story line (trace.gd), on a Game built headless outside the tree (Storage in a scratch folder, a 400 x
 ## 860 window, the campaign's clock the harness's), with a Flow beside the story as the full game's entry makes them.
-## The chapters are a test's own while a test runs (Chapters.CHAPTERS is empty in 07: put back after), with DEBUG > STORY
+## The chapters are a test's own while a test runs (Chapters.CHAPTERS holds level 1 since phase 08: put back after), with DEBUG > STORY
 ## UI's development sub-level ("UI") for a real script with a stage, a choice and cards:
 ## - story_ids lists the scripted sub-levels of the chapters in order (not the Green Zone walk); none in 07; Sv's the same,
 ##   none without a story;
@@ -183,7 +183,8 @@ static func _skip_to_end(game: Game, scene: StoryScene, max_skips: int = 60) -> 
 
 func test_story_ids_list_the_scripted_sub_levels_of_the_chapters() -> void:
 	var game: Game = _begin()
-	check_eq(StoryPlay.story_ids(), [] as Array[String], "none ported in 07")
+	check_eq(StoryPlay.story_ids(), ["1.1", "1.2", "1.3", "1.4", "1.5"] as Array[String],
+		"level 1 ported in 08: its scripted sub-levels, not the walk (1.0)")
 	Chapters.CHAPTERS = [_test_chapter()]
 	check_eq(StoryPlay.story_ids(), ["T.1", "T.2"] as Array[String], "the chapters' sub-levels in order, not the walk")
 	var story: StoryPlay = _story_of(game)
@@ -203,12 +204,12 @@ func test_an_unknown_id_is_an_error_naming_it_then_the_debug_menu() -> void:
 	expect_errors(1, func() -> void: story.debug_play("9.9"))
 	var msg: Array[String] = []
 	var log_before: int = logged_errors.size()
-	story.debug_play("1.1")
+	story.debug_play("2.1")
 	for k: int in range(log_before, logged_errors.size()):
 		msg.append(logged_errors[k])
 	logged_errors.resize(log_before)
-	check(msg.size() == 1 and msg[0].contains("[story] no sub-level '1.1' in the ported chapters (none ported yet)"),
-		"the error names it (%s)" % str(msg))
+	check(msg.size() == 1 and msg[0].contains("[story] no sub-level '2.1' in the ported chapters (1.1 1.2 1.3 1.4 1.5)"),
+		"the error names it and the ported ones (%s)" % str(msg))
 	check(_back_on_debug_menu(game), "then the title with the DEBUG menu over it (%s)" % game.scenes.top.kind)
 	_end(game)
 
@@ -472,7 +473,16 @@ func test_play_scene_lists_the_ported_sub_levels_and_plays_a_pick() -> void:
 	flow.open_debug()
 	var menu: DebugMenuScene = game.scenes.top as DebugMenuScene
 	check(menu != null, "the DEBUG menu over the title")
-	# None ported: one row saying so, which does nothing; BACK.
+	# Level 1 ported (phase 08): its scripted sub-levels, titles cut to 18 characters.
+	menu.actions["play_scene"].call()
+	var level1: DebugListScene = game.scenes.top as DebugListScene
+	check(level1 != null and Array(level1.names) == ["1.1", "1.2", "1.3", "1.4", "1.5"], "level 1's sub-levels")
+	check_eq(Runner.row_labels(level1.menu), PackedStringArray(["1.1 A bucket on hi", "1.2 What a knight ",
+		"1.3 The toll at th", "1.4 Santina's ball", "1.5 His own bed", "BACK"]), "their rows")
+	level1.back()
+	check(game.scenes.top == menu, "BACK: the DEBUG menu")
+	# None ported (as in phase 07): one row saying so, which does nothing; BACK.
+	Chapters.CHAPTERS = []
 	menu.actions["play_scene"].call()
 	var list: DebugListScene = game.scenes.top as DebugListScene
 	check(list != null and Array(list.names) == [DebugMenuScene.NONE_PORTED], "one entry")
