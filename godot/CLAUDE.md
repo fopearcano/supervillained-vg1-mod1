@@ -457,9 +457,9 @@ Layers as in the TS (an import points down): `main.gd` and `core/flow` -> `conte
   `SmokeFights`' YuckLog counts the one 'splash' a yuck plays).
 - The smoke's fight and band groups live in `automation/smoke_fights.gd` (trick, toll) and `smoke_band.gd` (band, kit),
   called by Smoke's group methods. Where the TS plays a level not ported yet, a group stands a ported scene in (3.2's
-  toll for 6.1's, 3.1's pulley for the instruments) or builds a development errand of its own (the trick: 4.3's errand
-  copied onto 2.2's tourney field, scene id `DEV.43`, never saved); each names the TS check it stands for and the phase
-  that brings the real one back.
+  toll for 6.1's, 3.1's pulley for the instruments of levels 5 and 7); each names the TS check it stands for and the
+  phase that brings the real one back (phase 11 brought back 4.3's trick, 4.1's trumpeter and the save going on to 4.2;
+  phase 10's development errand `DEV.43` is gone).
 - Traces of long runs: record the TS side once (`node scripts/godot/ts_trace.mjs --story=X.Y --steps=N --out=
   build/traces/ts-story-X.Y.jsonl`), then `npm run godot:trace -- --story=X.Y --steps=N --skip-ts` (the same N). Since
   phase 10 each of 2.1 to 3.4 runs to 4.1's first step with no difference (4.1: NOT PORTED YET until phase 11).
@@ -471,6 +471,40 @@ Layers as in the TS (an import points down): `main.gd` and `core/flow` -> `conte
 - DEBUG > BAND (README D13) opens the Wonders Book on the band's page with the whole band (PLAY, the funk loop), never
   saved. `bash scripts/godot/export.sh web-debug` exports the full game's web build as a debug build (build/web-debug/),
   and `npm run godot:websmoke -- --band` plays its band by keys (F2, BAND, a pad, PLAY, a part out, STOP).
+
+## Mini-games and level 4 (phase 11)
+
+- The shared names and shapes: `docs/godot-port/reference/phase11-design-note.md`. `MiniGame` (story/minigames/
+  mini_game.gd) is a RefCounted holding `root`; each game sets `kind` to its TS class name in `_init` (the report's
+  `RhythmGame:won` reads it); `rng()` is a method (the TS's `rng` field: a rule taking `rnd` gets the bound method `rng`),
+  SvRandom until `seed`; `on_layout()` is the TS's protected onLayout; `pilot` and `end` are no-op defaults (the TS's
+  optional members). `MiniGame.MiniGameStep` keeps `game`, `banner`, `choice` public (the scripts read them); a chapter
+  writes `S.mini(func() -> MiniGame: return RhythmGame.parade(), {...})` (never a static method as a value).
+- A config block passed as a value (`STORY.BOAT`, `STORY.LADDERS`, `STORY.TUG`, `STORY.RHYTHM`) is a Dictionary of its
+  constants: each rules module's Godot-only `tuned()` gives `(Config.STORY.X as GDScript).get_script_constant_map()`
+  (fresh); `{...base, KEY: v}` is `base.merged({"KEY": v}, true)`. The rules' states are inner classes (snake_case).
+- Views: the TS's `draw(...)` of a board is `paint(...)`, `show(...)` of the banner `show_result(...)` (CanvasItem owns
+  both); the frames a game hands its view are inner classes (`RhythmView.RhythmFrame`, `BoatView.BoatFrame`,
+  `LaddersView.LaddersFrame`); the TS's `Button` is `ButtonList.ListButton` (with `box_x`... for `PickList.tap_hit`); a
+  PIXI TilingSprite is `LaddersView.Masonry`; a PIXI mask on one child is the mask node's `clip_children` holding it
+  (TugView's seat). A view's `tryLoadTexture(...).then(...)` bodies run at once in `_load_art()` at the constructor's end
+  (loads are synchronous: the TS's code fallbacks show only when the art is missing; tests reach them by holding the load
+  back in a subclass).
+- Tests that run a mini-game through its step use a real StoryScene subclass recording what the TS's fake scene records
+  (test_minigame_frame.gd's FrameScene: `apply`, `hush_music`, `set_controls`, the HUD objective through a StoryHud
+  subclass); a TS `vi.spyOn(Math.random)` is SvRandom's draw count and a seeded stream.
+- DEBUG > GAMES (automation/debug_games.gd, README D13): each mini-game of the phase alone on its scene's stage with the
+  TS chapter's options (the ladders of 5.2 and the tugs of 7.1 and 7.7 before their levels), never saved; its TS twin
+  `scripts/godot/debug_games.ts` gives the boards' TS screenshots (`node scripts/godot/ts_shots.mjs mg-<name>`). The
+  boards' screens: `mg-parade`, `mg-rowing`, `mg-parade-retry`, `mg-boat`, `mg-boat-rough` (the real 4.x), `mg-ladders`,
+  `mg-tug-row`, `mg-tug` (DEBUG > GAMES until 12 and 13), each `-landscape` too, and `story-4.1` (the lock's twin).
+- `npm run godot:websmoke -- --parade`: the debug web build's parade by keys (F2, GAMES, PARADE, lost, TRY AGAIN, lost,
+  GO ON). The beat games' timing: `godot --headless --path godot -- --runner=latency [--presses=N]` (add `--audio-driver
+  PulseAudio` with a PulseAudio server running for a real driver): the press to the logic step and to `play()`, the next
+  mix, the driver's output latency.
+- `npm run godot:trace -- --story=4.1 --steps=17500 --skip-ts` runs level 4 whole (to 5.1's first step, where the port
+  opens the story's menu until phase 12); the smoke's `keys` group plays the parade's TRY AGAIN / GO ON (the letter, the
+  rumour and the bridge come with 12 and 13).
 
 ## Tests
 

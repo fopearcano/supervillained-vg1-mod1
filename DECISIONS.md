@@ -6313,3 +6313,35 @@ third):
   and `controls` 2.3 itself. Godot cannot wrap a method as the TS smoke does: the yucks are counted by the 'splash' each
   plays (an engine subclass), the band's sounds by an engine subclass recording `play`. The errands' fixture is dumped
   under Vitest (`errand.vitest.dump.ts`: `vi.mock` wraps `errand()`, whose defs live in closures).
+
+Phase 11 (mini-games I, level 4), the deviations from the TS and the plan it took (each in `docs/godot-port/STATUS.md`,
+"Deviations"; none changes a rule of the game; the owner sees the first two):
+- **The story stops after level 4 (until phase 14).** `Chapters.CHAPTERS` lists levels 1 to 4: where the TS goes on into
+  5.1, StoryFlow shows NOT PORTED YET in a debug build and opens the story's menu (phase 09's rule, one level later).
+- **DEBUG > GAMES** (a development aid, README D13, debug builds only): each mini-game of the phase played alone as a
+  `mini()` step on its scene's stage with the options and rewards the TS chapter gives (the parade, the skiff, the
+  rowing; the ladders of 5.2 and the tugs of 7.1 and 7.7 before their levels are ported), on a campaign of its own never
+  saved; its end, MENU and Back go back to the GAMES list. Its TS twin, `scripts/godot/debug_games.ts`, mounts the same
+  scenes in the TS game for the boards' TS screenshots (`ts_shots.mjs`).
+- **The beat games' timing.** Judging stays on the game clock (the logic step that consumes a press), as the TS's; the
+  game's own music and clicks play in the step their beat reaches, as the TS plays them, on the SFX bus as voices with
+  the TS's rate and volume. Measured in the container (`--runner=latency`: 200 touches injected at random wall-clock
+  times into the game's own 60 Hz loop): a press reaches its step and `play()` 0.7 to 17.3 ms later (9 ms on average:
+  one frame at most, the same quantum as the TS, which reads a press at its next step too); Godot then starts the sound
+  at its next audio mix (0 to 11.5 ms on PulseAudio) after the driver's output latency (PulseAudio's null sink reported
+  45 ms; the dummy driver mixes in 93 ms blocks and is no measure). A phone's driver decides the rest: the owner's ear.
+  Nothing was changed for the web (phase 10's choice stands: Sample playback); `npm run godot:websmoke -- --parade`
+  plays the parade in the debug web build without an error; headless Chromium hears nothing.
+- **Loads at once.** The boards' painted layers, the skiff's and the wall's art load synchronously at the view's
+  construction (phase 03's rule): the TS draws its code fallbacks (the drawn skiff, the drawn wall, the hole, the
+  unreduced layer) for the frames before its asynchronous load lands; Godot shows them only when the art is missing. The
+  figure on the beat board loads its sheet at once (`Build.ensure_characters`), where the TS's may land a frame later.
+- **Names Godot owns and shapes.** The TS's `draw` of a board is `paint`, the banner's `show` `show_result`; the TS's
+  `Button` is `ButtonList.ListButton`; action.ts's three classes are `ActionGames.LaddersGame`, `TugGame`, `BoatGame`;
+  `MiniGame.kind` stands for `constructor.name`; a config block passed as a value is a Dictionary of its constants (each
+  rules module's `tuned()`); PIXI's TilingSprite is `LaddersView.Masonry`, the prince's mask the seat's `clip_children`.
+- **Automation.** The smoke's `trick` plays 4.3 itself (phase 10's development errand is gone), `band` 4.1's trumpeter as
+  the TS does (3.1's pulley still stands for the instruments of levels 5 and 7), `progress` the version-2 save going on
+  to 4.2; the new `keys` group plays the parade's TRY AGAIN / GO ON (the letter, the rumour and the bridge with 12 and
+  13). The losing path is checked by `npm run godot:playtest -- --from=4.1 --to=4.3 --difficulty=crusader --skill=0`
+  against the TS's run of the same flags (`npm run playtest -- --from 4.1 --to 4.3 --difficulty crusader --skill 0`).

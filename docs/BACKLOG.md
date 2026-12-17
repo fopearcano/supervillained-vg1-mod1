@@ -714,3 +714,13 @@ anything a port session would like to change waits here for the switch-over (pha
 - `scripts/capture_environment_screens.mjs` hides `scene.dialogue?.root` and `scene.cards?.root`, which DialogueBox and
   CardLayer (Containers) do not have: the environment shots show the dialogue and cards it meant to hide (the port's
   `env-*` twins hide `dialogue` and `cards` themselves). `scripts/capture_environment_screens.mjs`; phase 10.
+- The boat's board: the fleet's `if (sx + 20 > S.hullX) continue;` is dead code (no width, upright or sideways, ever
+  reaches it); kept. `src/ui/minigames/boatView.ts`, `godot/src/ui/minigames/boat_view.gd`; phase 11.
+- The beat games' `marchFrame` reads past a clip whose holds are shorter than its frames (undefined comparisons give
+  null) and would return a fractional frame for a fractional hit count; `rhythmScore` of NaN or an infinity writes them
+  as JS does. None is reached (whole counts, delivered clips). `src/ui/minigames/beatFigure.ts`, `rhythmView.ts`; phase 11.
+- The beat games' timing on phones: notes and clicks start at the logic step their beat reaches, then at the audio
+  driver's next mix (phase 11 measured 0.7 to 17.3 ms to the step, 0 to 11.5 ms to the mix on PulseAudio, plus the
+  driver's output latency). If the owner hears the beats late or uneven on the phone, schedule them ahead on the audio
+  clock (the finer scheduler named for the band's loop, phase 10) after the switch-over. `src/story/minigames/rhythm.ts`,
+  `godot/src/story/minigames/rhythm.gd`; phase 11.
