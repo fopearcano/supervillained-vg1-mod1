@@ -20,9 +20,11 @@
 ## Flow.playGreenZone starts it; its end into 1.1 is the flow's in 09).
 ##
 ## Godot-only: `debug_play("UI")` plays DEBUG > STORY UI's development sub-level (automation/story_ui_scene.gd) as a
-## sub-level, so the runners (the story smoke, the trace) have a scripted sub-level to prove themselves on while no
-## chapter is ported (Chapters.CHAPTERS is empty in 07); `story_ids()` never lists it. An id no ported chapter has is an
-## error naming it (StoryFlow opens the story's menu, phase 09), then `_leave`.
+## sub-level, so the runners (the story smoke, the trace) have a scripted sub-level to prove themselves on even where no
+## chapter is ported (Chapters.CHAPTERS was empty in 07; level 1 since 08); `story_ids()` never lists it. An id no
+## ported chapter has is an error naming it (StoryFlow opens the story's menu, phase 09), then `_leave`. Phase 08:
+## `debug_play("1.0")` starts the Green Zone walk (startSub's `greenZone` path), which DEBUG > PLAY SCENE lists
+## (DebugMenuScene.scene_ids); `story_ids()` leaves it out, as the TS's `storyIds` does.
 ##
 ## (Names: `log` is `play_log` (GDScript's global `log`), `playAs` `play_as`, `debugPlay` `debug_play`, `debugReset`
 ## `debug_reset`, `debugSkipCurrent` `debug_skip_current`, the private `startSub`, `showSub`, `finishSub`, `showEnding`,

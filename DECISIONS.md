@@ -6216,3 +6216,36 @@ Phase 07 (story engine), the deviations from the TS and the plan it took (each i
   6 s); the autopilot's test builds a real StoryScene where the TS dump hands a stand-in context (the path search's body
   is the static `Autopilot.find_path_on(map, ...)`); a TS error message is matched in the log (`_check_errors`), not only
   counted.
+
+Phase 08 (walks and level 1), the deviations from the TS and the plan it took (each in `docs/godot-port/STATUS.md`,
+"Deviations"; none changes a rule of the game; the owner sees only the last one, in the DEBUG menu):
+- **The walk's shapes.** A WalkDef, a Pickup, a goal, a PaceDef, a PilotHint, a FightDef, a FollowOptions, a LullOptions
+  and a BandSpotDef are Dictionaries with the TS's camelCase keys in the TS literal's order (the skeleton check compares
+  them as recorded); a hook is a Callable taking exactly the parameters the walk passes, even where the TS's arrow takes
+  fewer (GDScript refuses extra arguments); an absent key, null or an empty Callable is the TS's undefined, read with
+  JS's truthiness. `WalkState` is a RefCounted; a cut-off reaction's way out keeps its three states (a point, null, and
+  `false` for undefined). The fight rules' interfaces are inner classes (`CombatRules.Foe` with `rush`, `trick`, `toll`;
+  `CutOff.Rush`; `DirtyTrick.Trick`; `Toll.TollState`, since the module is `Toll`); their unions are Strings with the
+  TS's text. The shared representations are `docs/godot-port/reference/phase08-design-note.md`.
+- **No reference cycles where JS had closures.** The walk's closures that the TS stores on what the walk holds
+  (`w.spawn`, the toll's stores, `pickupSpots`, `onKnockedDown`) are bound methods of the step reading the scene and the
+  World it started on through WeakRefs; the helpers' closure state (followLeader, blockGap, lullWalk, sounder, a band
+  spot) is a small RefCounted scope their lambdas capture; the forage's WeakMaps and WeakSet keyed by the scene are the
+  scene's metadata.
+- **Nodes freed by hand.** A walk builds its drawings (deco, cones, rings, flames, pointer) when it is made, as the TS
+  does; a script is built whole, so a walk built and never started frees the ones no parent holds when it is freed
+  (JS's collector dropped them). The forage keeps the doubles it laid its treats and dropped its piles at beside them,
+  so a stage visited again is rebuilt from them after the World it left was freed (the TS reads them off the old
+  entities); the layer's fx node is freed with the layer when no walk left the stage since.
+- **The Combat stub (until phase 10).** `story/walk/combat.gd` is the TS's `Combat` with a null FightDef, ported from its
+  `if (!this.def)` paths: BARK barks, the SWORD swings and the SHIELD rises in every walk (the chapter-2 notices
+  included), nobody takes a blow; a walk given a `fight` logs an error; the sword's arc and the raised shield are not
+  drawn (CombatMarkers, phase 10; no knighted Zampano walks before level 2). The walk's pilot for fights is ported whole.
+- **The arrow's outline.** PIXI strokes the goal pointer's triangle outside its shape (`alignment: 0`), which SvGraphics
+  lacks: `OffscreenArrow.OuterStrokeGraphics` builds PIXI 8's line geometry (miter joins, the alignment's flip), checked
+  against PIXI's own batches.
+- **Chapters keep the TS's text order.** Each sub-level's SubLevelDef is made just before its script (`_sub_1_N()`, then
+  `script_1_N()`), and the closures are written inline (Godot 4.8 parses a multi-line lambda in a dictionary, and as a
+  call's last argument closed on its last line), so the literals check reads ch1.gd's strings in the TS's order.
+- **Automation.** The screens `story-1.1-visor` and `story-1.1-walking` are the lock captures' twins (`Sv.play_story`
+  stands for the page at `?story=1.1`); DEBUG > PLAY SCENE lists level 1's sub-levels (a development aid, README D13).

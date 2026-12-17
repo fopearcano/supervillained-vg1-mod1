@@ -16,17 +16,24 @@
  *   "curve" is effects.dump.ts's exact ground, dropAt(x, y) = x * x / 1024 + y * y / 512; "dip" an exact one that
  *   sinks and rises by halves, (x - y) / 8 (a flame's x - y is 8 i - 24 j - 12: Math.round's negative halves). A time
  *   a hair below 0 leaves a remainder that rounds to 3 once 3 is added (frame 0, where a positive modulo gives 3).
- * - `arrow`: an OffscreenArrow run: { ops, states, gfx }: ops ["new"] (a new arrow), ["caption", text | null],
- *   ["clear"], ["point", sx, sy, camX, camY, w, h, slit [top, bottom] | null, near, top, hudBottom]; states[k] after
- *   ops[k]: [the Graphics (an index into `gfx`), the caption: null before one is made, else [content, visible, x, y,
- *   textWidth, textHeight, maxWidth], the arrow's children: [the Graphics' index, the caption's (-1 without one), how
- *   many]].
+ * - `arrow`: an OffscreenArrow run: { ops, states, gfx, geometry }: ops ["new"] (a new arrow), ["caption", text |
+ *   null], ["clear"], ["point", sx, sy, camX, camY, w, h, slit [top, bottom] | null, near, top, hudBottom] (targets
+ *   round the view and in it, one in view in every view); states[k] after ops[k]: [the Graphics (an index into `gfx`),
+ *   the caption: null before one is made, else [content, visible, x, y, textWidth, textHeight, maxWidth, pivot x,
+ *   pivot y, align, color, outline], the arrow's children: [the Graphics' index, the caption's (-1 without one), how
+ *   many]]; geometry[n]: what the renderer builds for gfx[n]'s strokes (see `outer`).
+ * - `outer`: strokes outside their shapes (alignment 0) as the renderer builds them, for the shapes a Graphics strokes:
+ *   [shape ["rect", x, y, w, h] | ["circle", x, y, r] | ["poly", closed, points], width, strokes]; strokes (here and in
+ *   `arrow`'s geometry): per stroke instruction, its batches (one per shape the builder takes) as [vertices, indices],
+ *   the indices from the batch's first vertex.
  * - `lines`: PIXI's buildLine through buildContextBatches (what the renderer draws for a stroke) for polygons stroked
  *   closed and open, at alignments 0, 0.5 and 1, 1 to 6 px wide: the arrow's triangles at angles round the circle, both
  *   ways round, squares, a spike past the miter limit (bevel), points in a line (straight on, and back), a path closed
  *   on its first point, short sides under a wide stroke (the inside miter refused), sharp turns onto a short side (the
- *   outer miter within the limit and past it), two points: [points, closed, width, alignment, vertices, indices] (the
- *   indices from the stroke's first vertex).
+ *   outer miter within the limit and past it), two points, a path ending exactly closePointEps from its start, a point
+ *   repeated (no direction), points in a line both ways at alignment 0, an inside miter exactly at its limit, a miter
+ *   exactly at the miter limit: [points, closed, width, alignment, vertices, indices] (the indices from the stroke's
+ *   first vertex).
  * A Graphics is its instructions [action, color, alpha, width (strokes) or null, shapes, alignment (strokes) or null],
  * a shape ["ellipse", x, y, halfWidth, halfHeight] or ["poly", closed, points].
  */
@@ -81,12 +88,17 @@ function gfxOf(g: Graphics): unknown[] {
   return out;
 }
 
-/** A table of distinct Graphics contents: `index(g)` its place in `gfx`. */
-function gfxTable(): { gfx: unknown[]; index: (g: Graphics) => number } {
+/**
+ * A table of distinct Graphics contents: `index(g)` its place in `gfx`; with `strokes`, `geometry[n]` the strokes the
+ * renderer builds for gfx[n] (`strokeBatches`).
+ */
+function gfxTable(strokes = false): { gfx: unknown[]; geometry: unknown[]; index: (g: Graphics) => number } {
   const keys = new Map<string, number>();
   const gfx: unknown[] = [];
+  const geometry: unknown[] = [];
   return {
     gfx,
+    geometry,
     index(g: Graphics): number {
       const v = gfxOf(g);
       const key = JSON.stringify(v);
@@ -95,10 +107,35 @@ function gfxTable(): { gfx: unknown[]; index: (g: Graphics) => number } {
         k = gfx.length;
         keys.set(key, k);
         gfx.push(v);
+        if (strokes) geometry.push(strokeBatches(g));
       }
       return k;
     },
   };
+}
+
+type Batch = { attributeOffset: number; attributeSize: number; indexOffset: number; indexSize: number };
+
+/**
+ * What the renderer builds (buildContextBatches) for each stroke instruction of a Graphics with a shape (those `gfxOf`
+ * writes): its batches, one per shape the builder takes, as [vertices, indices] (the indices from the batch's first
+ * vertex).
+ */
+function strokeBatches(g: Graphics): unknown[] {
+  const out: unknown[] = [];
+  for (const ins of g.context.instructions) {
+    if (ins.action !== 'stroke' || !(ins as unknown as Instr).data.path.shapePath.shapePrimitives.length) continue;
+    const geometryData = { vertices: [] as number[], uvs: [] as number[], indices: [] as number[] };
+    const gpu = { geometryData, batches: [] as Batch[] };
+    buildContextBatches({ instructions: [ins] } as never, gpu as never);
+    out.push(
+      gpu.batches.map((b) => [
+        geometryData.vertices.slice(b.attributeOffset * 2, (b.attributeOffset + b.attributeSize) * 2).map(d),
+        geometryData.indices.slice(b.indexOffset, b.indexOffset + b.indexSize).map((i) => i - b.attributeOffset),
+      ]),
+    );
+  }
+  return out;
 }
 
 const graphicsOf = (o: object): Graphics => (o as unknown as { g: Graphics }).g;
@@ -277,6 +314,13 @@ function arrow(): Fixture {
       c++;
     }
   }
+  // A target in view in every view, its name above it: on the ground and standing tall, under the HUD's line or not.
+  ops.push(['clear'], ['caption', 'THE GREAT CHURCH OF THE HOLY WISDOM BY THE SEA']);
+  views.forEach(([w, h], k) => {
+    const [cx, cy] = cams[k % cams.length]!;
+    const hud = w > h ? [0, 50, 65][k % 3]! : [0, 120][k % 2]!;
+    ops.push(['point', cx + 0.25 - 8 * k, cy + 30.5, cx, cy, w, h, null, false, [0, 26, 50][k % 3]!, hud]);
+  });
   // A target in view next to him (no caption), the caption emptied and given back, then a new arrow.
   ops.push(['clear'], ['caption', 'THE ARMOURY'], ['point', 100, 200, 108, 200, 216, 400, null, true, 0, 0]);
   ops.push(['point', 100, 200, 108, 200, 216, 400, null, false, 0, 0], ['caption', ''], ['clear']);
@@ -284,7 +328,7 @@ function arrow(): Fixture {
   ops.push(['point', 100, 200, 108, 200, 216, 400, null, false, 40, 0], ['point', -500, 200, 108, 200, 216, 400, null, true, 0, 0]);
   ops.push(['new'], ['caption', ''], ['point', -500, 200, 108, 200, 216, 400, null, false, 0, 0], ['caption', 'X'], ['clear']);
   let a = new OffscreenArrow();
-  const table = gfxTable();
+  const table = gfxTable(true);
   const states: unknown[] = [];
   for (const op of ops) {
     if (op[0] === 'new') {
@@ -297,17 +341,39 @@ function arrow(): Fixture {
       a.pointAt({ x: sx, y: sy }, { x: cx, y: cy }, w, h, slit ? { top: slit[0], bottom: slit[1] } : null, near, top, hud);
     }
     const t = (a as unknown as { caption: PixelText | null }).caption;
-    const caption = t ? [contentOf(t), t.visible, d(t.position.x), d(t.position.y), d(t.textWidth), d(t.textHeight), d(t.style.maxWidth)] : null;
+    const caption = t
+      ? [contentOf(t), t.visible, d(t.position.x), d(t.position.y), d(t.textWidth), d(t.textHeight), d(t.style.maxWidth), d(t.pivot.x), d(t.pivot.y), t.style.align, t.style.color, t.style.outline]
+      : null;
     const children = [a.getChildIndex(graphicsOf(a)), t ? a.getChildIndex(t) : -1, a.children.length];
     states.push([table.index(graphicsOf(a)), caption, children]);
   }
   a.destroy();
-  return fixture(AREA, 'arrow', 'src/ui/hud/offscreenArrow.ts', { ops: enc(ops), states, gfx: table.gfx });
+  return fixture(AREA, 'arrow', 'src/ui/hud/offscreenArrow.ts', { ops: enc(ops), states, gfx: table.gfx, geometry: table.geometry });
+}
+
+// --- Strokes outside their shapes --------------------------------------------------------------------------------------
+
+function outer(): Fixture {
+  type Shape = ['rect', number, number, number, number] | ['circle', number, number, number] | ['poly', boolean, number[]];
+  const cases: [Shape, number][] = [
+    [['rect', 2, 3, 10, 6], 1], [['rect', -4.5, 7.25, 3, 12], 2], [['rect', 0, 0, 0, 5], 1], [['rect', 0, 0, 5, -2], 1],
+    [['circle', 0, 0, 4], 1], [['circle', 10.5, -3, 1.5], 2], [['circle', 1, 1, 0], 1],
+    [['poly', false, [0, 0, 10, 0, 10, 8]], 1], [['poly', true, [0, 0, 10, 0, 10, 8]], 2], [['poly', false, [3, 1, -6, 2, 4, 9, 0, -5]], 3],
+  ];
+  const out = cases.map(([shape, width]) => {
+    const g = new Graphics();
+    if (shape[0] === 'rect') g.rect(shape[1], shape[2], shape[3], shape[4]);
+    else if (shape[0] === 'circle') g.circle(shape[1], shape[2], shape[3]);
+    else g.poly(shape[2], shape[1]);
+    g.stroke({ width, color: 0x120818, alignment: 0 });
+    const strokes = strokeBatches(g);
+    g.destroy();
+    return [enc(shape), d(width), strokes];
+  });
+  return fixture(AREA, 'outer', 'pixi.js buildLine (buildContextBatches)', out);
 }
 
 // --- PIXI's buildLine ---------------------------------------------------------------------------------------------------
-
-type Batch = { attributeOffset: number; attributeSize: number; indexOffset: number; indexSize: number };
 
 /** The stroke of `points` as the renderer builds it: [vertices, indices] (indices from its first vertex). */
 function strokeGeometry(points: number[], closed: boolean, width: number, alignment: number): [number[], number[]] {
@@ -358,6 +424,17 @@ function lines(): Fixture {
     for (const al of [0, 0.5, 1]) cases.push([p, false, 4, al]);
     cases.push([[p[4]!, p[5]!, 30, 0, 0, 0], false, 4, 0.5]);
   }
+  // A path ending exactly closePointEps from its first point (not closed on it), either way.
+  cases.push([[...sq, 0.0001, 0], true, 1, 0], [[...sq, 0, 0.0001], true, 1, 0]);
+  // A point repeated: a join with no direction (cross and dot both 0), at alignments 0 and 1.
+  cases.push([[0, 0, 0, 0, 10, 0], false, 2, 0], [[0, 0, 10, 0, 10, 0, 10, 6], false, 2, 1]);
+  // Points in a line at alignment 0 (no area: the orientation's tie), straight on and back.
+  cases.push([[0, 0, 10, 0, 5, 0], false, 2, 0], [[0, 0, 5, 0, 10, 0], true, 2, 0]);
+  // The inside miter exactly at its limit (pDist equal to the smaller inside diagonal), either way round.
+  cases.push([[0, 0, -8, -6, -8, -5], false, 1, 0.5], [[0, 0, -8, 6, -8, 5], false, 1, 0.5], [[0, 0, -12, -9, -12, -8], false, 1, 0.5]);
+  // A turn whose miter is exactly at the miter limit (pDist / widthSquared === 100, found by a search), the inside
+  // miter accepted (a long side) and refused (a short one): a miter, not a bevel.
+  cases.push([[0, 0, 30, 0, 0.60000000000000142, 5.9699246226397182], false, 4, 0.5], [[0, 0, 30, 0, 28.039999999999999, 0.39799497484264784], false, 4, 0.5]);
   const out = cases.map(([points, closed, width, alignment]) => {
     const [v, i] = strokeGeometry(points, closed, width, alignment);
     return [points.map(d), closed, d(width), d(alignment), v.map(d), i];
@@ -366,5 +443,5 @@ function lines(): Fixture {
 }
 
 export function dump(): Fixture[] {
-  return [cones(), goal(), flames(), arrow(), lines()];
+  return [cones(), goal(), flames(), arrow(), outer(), lines()];
 }

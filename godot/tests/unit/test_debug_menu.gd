@@ -18,7 +18,8 @@ extends TestCase
 ## - phase 06: the menu opened over the title (Flow.open_debug): the title hidden underneath; Back and Escape close it
 ##   and show the title again; without a flow GREEN ZONE does nothing and Back is QUIT.
 ## - phase 07: the rows PLAY SCENE and STORY UI (after STAGES); PLAY SCENE's list and picks are checked in
-##   test_story_play.gd, STORY UI in test_story_ui_scene.gd.
+##   test_story_play.gd, STORY UI in test_story_ui_scene.gd;
+## - phase 08: PLAY SCENE lists level 1, 1.0 (the Green Zone walk, with its briefing) to 1.5: test_story_play.gd too.
 
 const SCRATCH: String = "user://test-storage/debug-menu/"
 const DT: float = 1.0 / 60.0

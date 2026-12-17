@@ -489,7 +489,8 @@ static func script_1_4() -> Array[Step]:
 			ctx.insert([S.walk({"objective": "PICK UP SANTINA'S BALL", "goal": {"reach": at, "label": "THE BALL"}})] as Array[Step])),
 		S.call_fn(func(ctx: StoryScene) -> void:
 			if sc["ball"] != null:
-				ctx.world.remove_entity(sc["ball"])
+				if ctx.world != null:
+					ctx.world.remove_entity(sc["ball"])
 				sc["ball"] = null
 			ctx.game.audio.play("ball")),
 		S.carry("SANTINA'S BALL"),

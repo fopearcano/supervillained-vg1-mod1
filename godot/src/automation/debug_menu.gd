@@ -44,16 +44,24 @@
 ## the title.
 ##
 ## Phase 07: PLAY SCENE and STORY UI (after STAGES).
-## - PLAY SCENE: the scripted sub-levels of the ported chapters (StoryPlay.story_ids, the TS's `__sv.storyIds()`) in a
-##   list (DebugListScene, "<id> <title>"); a pick plays it under a glitch as `?story=X.Y` plays it (the story's
-##   `debug_play`, automation/story_play.gd until StoryFlow comes in 09: the stack replaced by the scene, under the
-##   autopilot when the run has `--auto=1`); at its end and at its MENU (Escape, Android Back), back to this menu over
-##   the title. No chapter is ported in 07 (ch1 comes in 08): the list has one row saying so (NONE_PORTED), which does
-##   nothing, and BACK. Made without a flow (a test's game), a pick does nothing, as GREEN ZONE.
+## - PLAY SCENE: the scripted sub-levels of the ported chapters (StoryPlay.story_ids, the TS's `__sv.storyIds()`; from
+##   08 the Green Zone walk too: below) in a list (DebugListScene, "<id> <title>"); a pick plays it under a glitch as
+##   `?story=X.Y` plays it (the story's `debug_play`, automation/story_play.gd until StoryFlow comes in 09: the stack
+##   replaced by the scene, under the autopilot when the run has `--auto=1`); at its end and at its MENU (Escape,
+##   Android Back), back to this menu over the title. No chapter is ported in 07 (ch1 comes in 08): the list has one row
+##   saying so (NONE_PORTED), which does nothing, and BACK. Made without a flow (a test's game), a pick does nothing, as
+##   GREEN ZONE.
 ## - STORY UI: the story's UI in turn (automation/story_ui_scene.gd, a short scripted sub-level run by the real story
 ##   engine: lines, a period word, the Professor, a choice, cards, notices, the showcase, the bucket's visor, the fog),
 ##   over this menu, its rows hidden under it; when its script ends, and on MENU (the HUD's button, Escape, Android
 ##   Back: the scene's on_menu), back to this menu under a glitch.
+##
+## Phase 08: level 1 is ported (content/campaign/chapters/ch1.gd), so PLAY SCENE lists 1.0 to 1.5 (`scene_ids`: every
+## sub-level of the ported chapters, the Green Zone walk with them, where StoryPlay.story_ids, the TS's `storyIds`,
+## leaves the walk out). A pick plays it through the story's `debug_play`, as `?story=X.Y` does: 1.0 (`greenZone: 1`)
+## starts the Green Zone walk as the story plays it (StoryFlow.startSub: Flow.playGreenZone, the briefing then the walk,
+## WalkFlow.play_with_briefing; its end into 1.1 is phase 09's), 1.1 to 1.5 their script. NONE_PORTED stays for a
+## build with no chapter (a test's).
 ##
 ## `actions` (a Dictionary of Callables: "green_zone", "options", "controls", "confirm", "sprites", "sounds", "stages",
 ## "play_scene", "story_ui", "art", "quit") is what scripts call, as the TS lock captures call the title's
@@ -332,7 +340,7 @@ static func stage_walk(p_game: Game, key: String) -> StageWalkScene:
 ## PLAY SCENE: the ported sub-levels in a list (see the header); a pick plays it (`play_scene`), the list's BACK comes
 ## back to this menu.
 func open_play_scene() -> void:
-	var ids: PackedStringArray = PackedStringArray(StoryPlay.story_ids())
+	var ids: PackedStringArray = PackedStringArray(DebugMenuScene.scene_ids())
 	if ids.is_empty():
 		over_title(DebugListScene.new(game, "PLAY SCENE", Retro.C.yellow, PackedStringArray([NONE_PORTED]),
 			func(_i: int) -> String: return NONE_PORTED,
@@ -343,6 +351,17 @@ func open_play_scene() -> void:
 		func(i: int) -> String: return DebugMenuScene.scene_label(ids[i]),
 		func(i: int) -> void: play_scene(ids[i]),
 		close_over_title))
+
+
+## PLAY SCENE's entries: the id of every sub-level of the ported chapters (Chapters.CHAPTERS), in story order, the Green
+## Zone walk (1.0) included (StoryPlay.story_ids leaves it out, as the TS's `storyIds` does: the smoke and the trace
+## play scripts; a pick of the walk starts it, `debug_play`).
+static func scene_ids() -> Array[String]:
+	var out: Array[String] = []
+	for c: CampaignTypes.ChapterDef in Chapters.CHAPTERS:
+		for s: CampaignTypes.SubLevelDef in c.sub_levels:
+			out.append(s.id)
+	return out
 
 
 ## A PLAY SCENE row: the sub-level's id and title, cut to SCENE_LABEL_MAX characters.

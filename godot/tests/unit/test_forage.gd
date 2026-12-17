@@ -29,9 +29,10 @@ extends TestCase
 ##   (errand.ts `errandPickups`; kitHideout itself on every one of those stages is in the fixtures now).
 ## - "hides level 3's two pieces far apart on the one island (3.2 from San Nicolo, 3.4 from the market)": phase 10
 ##   (errand.ts, the 3.2 and 3.4 errands).
-## None needs the story walk's Forage glue (step B of phase 08). "the dream levels name their bullies at the treats; the
-## real world has none" runs over the chapters ported so far (Chapters.CHAPTERS), each level checked as it comes (08 to
-## 14).
+## None needs the story walk's Forage glue (step B of phase 08): that glue (godot/src/story/walk/forage.gd, class Forage)
+## is tested on real StoryScenes in test_forage_walk.gd, against the TS's scripted runs (fixtures forage_walk). "the
+## dream levels name their bullies at the treats; the real world has none" runs over the chapters ported so far
+## (Chapters.CHAPTERS), each level checked as it comes (08 to 14).
 
 ## The scenes the TS test's ERRAND_STAGE names, in its order (only its keys are read here: the stages come with phase
 ## 10).

@@ -25,7 +25,9 @@ extends TestCase
 ## - MainGame.autopilot_policy over main.ts's cases (skill clamped, not a number: the default, read as JS's Number:
 ##   hex, binary, an upper-case exponent; ending, choice);
 ## - PLAY SCENE: one row saying none is ported while no chapter is, which does nothing; the ported sub-levels' ids and
-##   titles otherwise, a pick playing it at a glitch's midpoint and its MENU coming back; without a flow, nothing;
+##   titles otherwise (from 08 level 1's 1.0 to 1.5, the Green Zone walk with them: DebugMenuScene.scene_ids), a pick
+##   playing it at a glitch's midpoint and its MENU coming back, 1.0 starting the Green Zone walk with its briefing;
+##   without a flow, nothing;
 ## - TraceRunner.story_line: ts_trace.mjs's keys in its order and its values (bits, minis as the report writes them).
 
 const SCRATCH: String = "user://test-storage/story-play/"
@@ -473,12 +475,13 @@ func test_play_scene_lists_the_ported_sub_levels_and_plays_a_pick() -> void:
 	flow.open_debug()
 	var menu: DebugMenuScene = game.scenes.top as DebugMenuScene
 	check(menu != null, "the DEBUG menu over the title")
-	# Level 1 ported (phase 08): its scripted sub-levels, titles cut to 18 characters.
+	# Level 1 ported (phase 08): its sub-levels, the Green Zone walk (1.0) first, titles cut to 18 characters.
+	check_eq(DebugMenuScene.scene_ids(), ["1.0", "1.1", "1.2", "1.3", "1.4", "1.5"] as Array[String], "scene_ids")
 	menu.actions["play_scene"].call()
 	var level1: DebugListScene = game.scenes.top as DebugListScene
-	check(level1 != null and Array(level1.names) == ["1.1", "1.2", "1.3", "1.4", "1.5"], "level 1's sub-levels")
-	check_eq(Runner.row_labels(level1.menu), PackedStringArray(["1.1 A bucket on hi", "1.2 What a knight ",
-		"1.3 The toll at th", "1.4 Santina's ball", "1.5 His own bed", "BACK"]), "their rows")
+	check(level1 != null and Array(level1.names) == ["1.0", "1.1", "1.2", "1.3", "1.4", "1.5"], "level 1's sub-levels")
+	check_eq(Runner.row_labels(level1.menu), PackedStringArray(["1.0 The Green Zone", "1.1 A bucket on hi",
+		"1.2 What a knight ", "1.3 The toll at th", "1.4 Santina's ball", "1.5 His own bed", "BACK"]), "their rows")
 	level1.back()
 	check(game.scenes.top == menu, "BACK: the DEBUG menu")
 	# None ported (as in phase 07): one row saying so, which does nothing; BACK.
@@ -491,12 +494,14 @@ func test_play_scene_lists_the_ported_sub_levels_and_plays_a_pick() -> void:
 	check(game.scenes.top == list, "its pick does nothing")
 	list.back()
 	check(game.scenes.top == menu and menu.root.visible, "BACK: the DEBUG menu")
-	# A chapter ported: its sub-levels' ids and titles (cut to 18 characters); a pick plays it at a glitch's midpoint.
+	# A chapter ported: its sub-levels' ids and titles (cut to 18 characters), its walk with them; a pick plays it at a
+	# glitch's midpoint.
 	Chapters.CHAPTERS = [_test_chapter(100.0)]
 	menu.actions["play_scene"].call()
 	list = game.scenes.top as DebugListScene
-	check(Array(list.names) == ["T.1", "T.2"], "the ported sub-levels (%s)" % str(list.names))
-	check_eq(Runner.row_labels(list.menu), PackedStringArray(["T.1 THE FIRST OF T", "T.2 THE SECOND", "BACK"]), "their rows")
+	check(Array(list.names) == ["T.0", "T.1", "T.2"], "the ported sub-levels (%s)" % str(list.names))
+	check_eq(Runner.row_labels(list.menu),
+		PackedStringArray(["T.0 THE WALK", "T.1 THE FIRST OF T", "T.2 THE SECOND", "BACK"]), "their rows")
 	check(not game.transition.busy, "no transition running")
 	list.pick("T.2")
 	check(game.transition.busy, "a glitch")
@@ -507,6 +512,24 @@ func test_play_scene_lists_the_ported_sub_levels_and_plays_a_pick() -> void:
 	game.input.trigger("menu")
 	game.loop.step_now(60)
 	check(_back_on_debug_menu(game), "MENU: back to the DEBUG menu (%s)" % game.scenes.top.kind)
+	menu = game.scenes.top as DebugMenuScene
+	# Level 1's 1.0 (`greenZone: 1`): the Green Zone walk as the story plays it (StoryFlow.startSub:
+	# Flow.playGreenZone, WalkFlow.play_with_briefing), the stack replaced at the glitch's midpoint by the walk, not yet
+	# active, with its briefing over it.
+	Chapters.CHAPTERS = _chapters_was.duplicate()
+	menu.actions["play_scene"].call()
+	list = game.scenes.top as DebugListScene
+	list.pick("1.0")
+	check(game.transition.busy, "1.0: a glitch")
+	game.loop.step_now(30)
+	var all: Array[SvScene] = game.scenes.all
+	check(all.size() == 2 and all[0] is GameScene and all[1] is BriefingScene, "1.0: the briefing over the walk (%s)"
+		% game.scenes.top.kind)
+	if all.size() == 2 and all[0] is GameScene:
+		var walk: GameScene = all[0]
+		check(not walk.active and float(walk.level_def["number"]) == 1.0,
+			"the Green Zone walk, LEVEL_1, waiting for the briefing")
+	check(_story_on(game) == null and story.play_log.is_empty(), "no story scene, nothing logged")
 	# Made without a flow: a pick does nothing.
 	var alone: DebugMenuScene = DebugMenuScene.new(game)
 	var top_was: SvScene = game.scenes.top

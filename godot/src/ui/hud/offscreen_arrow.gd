@@ -11,9 +11,9 @@
 ## `slit` (GoalPointer's `PointerSlit` or the visor's `VisorSlit.Slit`, null when none). The arrow's outline is PIXI's
 ## stroke with `alignment: 0` (outside the shape), which SvGraphics lacks: the Graphics is an
 ## `OffscreenArrow.OuterStrokeGraphics`, whose `stroke_outer` records the stroke as SvGraphics records any and paints
-## it as PIXI's buildLine builds it (`build_line`). The TS's `destroy` override frees the Graphics' context and the
-## caption's canvas texture: here `destroy()` takes the arrow out of its parent now and frees it with its children
-## (the Graphics and the caption) at the end of the frame.)
+## it as PIXI's buildLine builds it (`build_line`; each shape's by `outer_geometry`). The TS's `destroy` override frees
+## the Graphics' context and the caption's canvas texture: here `destroy()` takes the arrow out of its parent now and
+## frees it with its children (the Graphics and the caption) at the end of the frame.)
 class_name OffscreenArrow
 extends Node2D
 
@@ -261,6 +261,16 @@ class OuterStrokeGraphics:
 		out.indices = indices
 		return out
 
+	## What `_draw` paints for a stroke outside its shapes: PIXI's buildLine of each shape, as buildContextBatches
+	## builds it (the shape's points, its `closePath ?? true`, alignment 0); a shape the builder refuses gives no point.
+	static func outer_geometry(ins: SvGraphics.Instruction) -> Array[StrokeGeometry]:
+		var out: Array[StrokeGeometry] = []
+		var w: float = (ins as SvGraphics.Stroke).width
+		for s: SvGraphics.Shape in ins.shapes:
+			var closed: bool = not (s is SvGraphics.PolyShape) or (s as SvGraphics.PolyShape).closed
+			out.append(OuterStrokeGraphics.build_line(OuterStrokeGraphics.points_of(s), w, 0.0, closed))
+		return out
+
 	func _draw() -> void:
 		var all: Array[SvGraphics.Instruction] = instructions
 		for ins: SvGraphics.Instruction in all:
@@ -271,10 +281,7 @@ class OuterStrokeGraphics:
 				continue
 			var c: Color = SvGraphics.to_color(ins.color, ins.alpha)
 			var cs: PackedColorArray = PackedColorArray([c, c, c])
-			var w: float = (ins as SvGraphics.Stroke).width
-			for s: SvGraphics.Shape in ins.shapes:
-				var closed: bool = not (s is SvGraphics.PolyShape) or (s as SvGraphics.PolyShape).closed
-				var geo: StrokeGeometry = OuterStrokeGraphics.build_line(OuterStrokeGraphics.points_of(s), w, 0.0, closed)
+			for geo: StrokeGeometry in OuterStrokeGraphics.outer_geometry(ins):
 				var v: PackedFloat64Array = geo.vertices
 				for k: int in range(0, geo.indices.size(), 3):
 					var tri: PackedVector2Array = PackedVector2Array()

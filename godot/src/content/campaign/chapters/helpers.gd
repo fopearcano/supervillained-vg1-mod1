@@ -122,7 +122,7 @@ static func follow_leader(o: Dictionary) -> Step:
 		"action": o.get("action"),
 		"onAction": o.get("onAction"),
 		"pickups": o.get("pickups"),
-		"need": 0,
+		"need": 0.0,
 		"caught": o.get("caught"),
 		"caughtText": o.get("caughtText"),
 		"caughtBack": caught_back,
@@ -339,7 +339,8 @@ class LullState extends RefCounted:
 	var phase_t: float
 	var phrase_t: float = 0
 	var k: int = 0
-	var good: int = 0
+	## Good acts so far (a count the TS keeps as a number: a float, as the design note's game numbers).
+	var good: float = 0
 	var used_this_lull: bool = false
 	var range_tiles: float
 
@@ -381,7 +382,7 @@ static func lull_walk(o: Dictionary) -> Step:
 		Helpers._lull_action(st, ctx, w)
 	var on_update: Callable = func(ctx: StoryScene, w: WalkStep.WalkState, dt: float) -> void:
 		Helpers._lull_update(st, ctx, w, dt)
-	var opts: Dictionary = {"objective": o.get("objective"), "action": o.get("action"), "need": 0}
+	var opts: Dictionary = {"objective": o.get("objective"), "action": o.get("action"), "need": 0.0}
 	if o.get("forage") == false:
 		opts["forage"] = false
 	opts["pilot"] = pilot
@@ -439,7 +440,8 @@ static func _lull_update(st: LullState, ctx: StoryScene, w: WalkStep.WalkState, 
 			JsMath.min(1, st.phase_t / float(L.TALK[1])), 0xff7a1f))
 	else:
 		ctx.hud.set_mode(StoryHud.Mode.new("A LULL: NOW!", JsMath.min(1, st.phase_t / float(L.QUIET[1])), 0x5ac8ff))
-	ctx.hud.set_objective("%s (%d/%s)" % [o["objective"], st.good, JsJson.number_text(float(o["need"]))])
+	ctx.hud.set_objective("%s (%s/%s)" % [o["objective"], JsJson.number_text(st.good),
+		JsJson.number_text(float(o["need"]))])
 	if st.good >= float(o["need"]):
 		w.complete = true
 	var on_update: Variant = o.get("onUpdate")

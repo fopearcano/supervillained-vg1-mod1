@@ -14,7 +14,11 @@
 ##   flame_0's size and the anchor a sprite of it gets;
 ## - `arrow`: an OffscreenArrow run (views upright, sideways and square; cameras; targets in view, round it and far off;
 ##   slits; next to him; tall targets; HUD lines; captions long, empty, null, repeated, changed; a new arrow): the
-##   Graphics, the caption (text, visibility, place, size, wrap width) and the children (in order) after every call;
+##   Graphics, the caption (text, visibility, place, size, wrap width, pivot, style) and the children (in order) after
+##   every call,
+##   and what the renderer builds for each Graphics' strokes, against what the arrow paints (`outer_geometry`);
+## - `outer`: strokes outside a rect, a circle (empty ones among them) and polygons open and closed, as the renderer
+##   builds them, against `outer_geometry`;
 ## - `lines`: PIXI's buildLine as the renderer builds a stroke (the arrow's triangles round the circle, both ways round,
 ##   at every alignment; squares closed and open; a spike past the miter limit; points in a line; a path closed on its
 ##   first point; short sides under a wide stroke; two points): `OuterStrokeGraphics.build_line`'s strip and triangles.
@@ -125,6 +129,39 @@ func _gfx(g: SvGraphics, want: Array, what: String) -> bool:
 			return false
 		for s: int in shapes.size():
 			if not _shape(ins.shapes[s], shapes[s], "%s shape %d" % [at, s]):
+				return false
+	return true
+
+## The strokes outside their shapes as the Graphics paints them (`OuterStrokeGraphics.outer_geometry`, a shape the
+## builder refuses giving no point) against the renderer's batches: per stroke instruction, [vertices, indices] per shape
+## the builder takes.
+func _strokes(g: OffscreenArrow.OuterStrokeGraphics, want: Array, what: String) -> bool:
+	var got: Array[SvGraphics.Stroke] = g.strokes
+	if got.size() != want.size():
+		check_eq(got.size(), want.size(), what + ": strokes")
+		return false
+	for k: int in got.size():
+		if not g.is_outer(got[k]):
+			check(false, "%s: stroke %d not outside its shapes" % [what, k])
+			return false
+		var built: Array[OffscreenArrow.StrokeGeometry] = []
+		for geo: OffscreenArrow.StrokeGeometry in OffscreenArrow.OuterStrokeGraphics.outer_geometry(got[k]):
+			if geo.vertices.size() > 0:
+				built.append(geo)
+		var batches: Array = want[k]
+		if built.size() != batches.size():
+			check_eq(built.size(), batches.size(), "%s: stroke %d's batches" % [what, k])
+			return false
+		for b: int in built.size():
+			var at: String = "%s: stroke %d batch %d" % [what, k, b]
+			if not _points(built[b].vertices, _doubles(batches[b][0]), at + " vertices"):
+				return false
+			var indices: Array = batches[b][1]
+			var ok: bool = built[b].indices.size() == indices.size()
+			for i: int in mini(built[b].indices.size(), indices.size()):
+				ok = ok and built[b].indices[i] == int(indices[i])
+			if not ok:
+				check_eq(Array(built[b].indices), indices, at + " indices")
 				return false
 	return true
 
@@ -276,6 +313,33 @@ func _flames_state(fl: Flames, want: Array, probes: Array, frames: Array[Texture
 			return false
 	return true
 
+## PIXI keeps a sprite's anchor as a fraction of its first texture: a flame shows a frame of another size with
+## flame_0's fraction of that frame's size (the delivered frames are one size and flame_0's anchor x is a half, so the
+## fixture cannot tell). Frames of other sizes stand in for the run, the registry's put back after it.
+func test_flames_keep_flame_0_s_anchor_fraction() -> void:
+	var saved: Array[Textures.Tex] = []
+	var sizes: Array[PackedFloat64Array] = [PackedFloat64Array([10, 20, 3, 15]), PackedFloat64Array([30, 8, 1, 1]),
+		PackedFloat64Array([12, 12, 6, 6])]
+	for v: int in 3:
+		saved.append(Textures.textures.get_tex(Manifest.sprite_name("flame", v)))
+		var img: Image = Image.create(int(sizes[v][0]), int(sizes[v][1]), false, Image.FORMAT_RGBA8)
+		Textures.textures.set_tex(Manifest.sprite_name("flame", v), Textures.Tex.new(
+			Textures.Region.whole(ImageTexture.create_from_image(img)), sizes[v][2], sizes[v][3]))
+	var fl: Flames = Flames.new()
+	fl.light(1, 0, 0)
+	var s: Sprite2D = fl._fire[1]
+	check_eq(s.offset, Vector2(-3, -15), "flame_0: its own anchor")
+	# x = 0: frame floor(time * 8) % 3.
+	for t: float in [0.125, 0.25, 0.375]:
+		fl.animate(t)
+		var v: int = floori(t * 8) % 3
+		var want: Vector2 = Vector2(-0.3 * sizes[v][0], -0.75 * sizes[v][1])
+		check(s.texture == Textures.textures.get_tex(Manifest.sprite_name("flame", v)).texture, "time %s: flame_%d" % [t, v])
+		check(s.offset.is_equal_approx(want), "time %s: offset %s, expected %s" % [t, s.offset, want])
+	fl.free()
+	for v: int in 3:
+		Textures.textures.set_tex(Manifest.sprite_name("flame", v), saved[v])
+
 ## Flames stand as the World asks of a Standing thing (duck-typed: `stand`), and keys() is a copy.
 func test_flames_are_standing_and_keys_are_a_copy() -> void:
 	var fl: Flames = Flames.new()
@@ -311,9 +375,13 @@ func _caption(a: OffscreenArrow, want: Variant, what: String) -> bool:
 	ok = ok and JsNumber.raw(t.text_width) == JsNumber.raw(Fixtures.num(w[4]))
 	ok = ok and JsNumber.raw(t.text_height) == JsNumber.raw(Fixtures.num(w[5]))
 	ok = ok and JsNumber.raw(float(t.style["max_width"])) == JsNumber.raw(Fixtures.num(w[6]))
+	ok = ok and JsNumber.raw(t.pivot_x) == JsNumber.raw(Fixtures.num(w[7]))
+	ok = ok and JsNumber.raw(t.pivot_y) == JsNumber.raw(Fixtures.num(w[8]))
+	ok = ok and t.style["align"] == w[9] and t.style["color"] == w[10] and t.style["outline"] == w[11]
 	if not ok:
-		check(false, "%s: caption [%s, %s, %s, %s, %s, %s, %s], expected %s" % [what, _content(t), t.visible, t.position.x,
-			t.position.y, t.text_width, t.text_height, t.style["max_width"], w])
+		check(false, "%s: caption [%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s], expected %s" % [what, _content(t),
+			t.visible, t.position.x, t.position.y, t.text_width, t.text_height, t.style["max_width"], t.pivot_x, t.pivot_y,
+			t.style["align"], t.style["color"], t.style["outline"], w])
 	return ok
 
 func test_fixture_arrow() -> void:
@@ -321,10 +389,13 @@ func test_fixture_arrow() -> void:
 	var ops: Array = f["ops"]
 	var states: Array = f["states"]
 	var gfx: Array = f["gfx"]
+	var geometry: Array = f["geometry"]
+	check_eq(geometry.size(), gfx.size(), "the strokes' geometry of every Graphics")
 	var a: OffscreenArrow = OffscreenArrow.new()
 	var compared: int = 0
 	var arrows: int = 0
 	var shown: int = 0
+	var built: int = 0
 	for k: int in ops.size():
 		var op: Array = ops[k]
 		match str(op[0]):
@@ -346,6 +417,9 @@ func test_fixture_arrow() -> void:
 		var what: String = "op %d %s" % [k, op]
 		if not _gfx(a._g, gfx[int(want[0])], what) or not _caption(a, want[1], what):
 			break
+		if not _strokes(a._g, geometry[int(want[0])], what):
+			break
+		built += a._g.strokes.size()
 		var children: Array = want[2]
 		var got: Array = [float(a._g.get_index()), float(a._caption.get_index() if a._caption != null else -1),
 			float(a.get_child_count())]
@@ -357,7 +431,8 @@ func test_fixture_arrow() -> void:
 			shown += 1
 		compared += 1
 	check(compared == ops.size() and compared > 100, "states compared (%d of %d)" % [compared, ops.size()])
-	check(arrows > 100 and shown > 30, "arrows (%d) and captions shown (%d)" % [arrows, shown])
+	check(arrows > 100 and shown > 30 and built > 40, "arrows (%d), captions shown (%d), outlines built (%d)" % [arrows,
+		shown, built])
 	a.free()
 
 ## The walk destroys the arrow: out of its parent at once, freed with its children at the end of the frame.
@@ -372,6 +447,31 @@ func test_arrow_destroy() -> void:
 	check(a.is_queued_for_deletion(), "queued")
 	a.free()
 	parent.free()
+
+## Strokes outside a rect, a circle and polygons, as the renderer builds them (the arrow strokes only its triangle).
+func test_fixture_outer() -> void:
+	var cases: Array = Fixtures.load("walk_markers/outer")
+	var compared: int = 0
+	var refused: int = 0
+	for c: Array in cases:
+		var shape: Array = c[0]
+		var g: OffscreenArrow.OuterStrokeGraphics = OffscreenArrow.OuterStrokeGraphics.new()
+		match str(shape[0]):
+			"rect":
+				g.rect(Fixtures.num(shape[1]), Fixtures.num(shape[2]), Fixtures.num(shape[3]), Fixtures.num(shape[4]))
+			"circle":
+				g.circle(Fixtures.num(shape[1]), Fixtures.num(shape[2]), Fixtures.num(shape[3]))
+			_:
+				g.poly(_doubles(shape[2]), shape[1])
+		g.stroke_outer(Fixtures.num(c[1]), 0x120818)
+		var strokes: Array = c[2]
+		if _strokes(g, strokes, "outer %s width %s" % [shape, c[1]]):
+			compared += 1
+			if (strokes[0] as Array).is_empty():
+				refused += 1
+		g.free()
+	check(compared == cases.size() and compared >= 10 and refused >= 3, "shapes compared (%d of %d, %d refused)" % [
+		compared, cases.size(), refused])
 
 # --- PIXI's buildLine -------------------------------------------------------------------------------------------------
 
@@ -393,7 +493,7 @@ func test_build_line_is_pixi_s() -> void:
 			check_eq(Array(geo.indices), want, what + ": indices")
 			continue
 		compared += 1
-	check(compared == cases.size() and compared > 80, "lines compared (%d of %d)" % [compared, cases.size()])
+	check(compared == cases.size() and compared > 90, "lines compared (%d of %d)" % [compared, cases.size()])
 
 ## The arrow's strokes are PIXI's outer ones: the strip runs from the outline out by the width, never inside it.
 func test_the_arrow_s_stroke_lies_outside_its_triangle() -> void:

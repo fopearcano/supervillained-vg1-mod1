@@ -1613,7 +1613,9 @@ static func _log_entry(s: StoryPlay, from: int, id: String) -> Dictionary:
 
 ## The group `story-ui` (no TS twin: the story's sub-levels are proven on DEBUG > STORY UI's development sub-level while
 ## no chapter is ported): from the title, DEBUG > PLAY SCENE lists the ported sub-levels (none in 07: one row saying
-## so) and its BACK comes back; the STORY UI's sub-level played as the TS smoke plays a sub-level (skips) back to the
+## so; level 1's 1.0 to 1.5 from 08, DebugMenuScene.scene_ids) and its BACK comes back; from 08 its 1.0 row (picked as
+## a player picks it) starts the Green Zone walk as the story plays it (the briefing over the walk), and QUIT TO TITLE
+## comes back to the title; the STORY UI's sub-level played as the TS smoke plays a sub-level (skips) back to the
 ## DEBUG menu; then by the autopilot (DEFAULT_POLICY) to its end (logged, then the ending, as the playtest's last
 ## sub-level), back to the DEBUG menu; no error logged.
 func group_story_ui() -> bool:
@@ -1628,7 +1630,7 @@ func group_story_ui() -> bool:
 	if not open_row("PLAY SCENE"):
 		return false
 	var list: DebugListScene = top() as DebugListScene
-	var ids: PackedStringArray = PackedStringArray(StoryPlay.story_ids())
+	var ids: PackedStringArray = PackedStringArray(DebugMenuScene.scene_ids())
 	var names: String = ",".join(list.names) if list != null else ""
 	var rows: PackedStringArray = row_labels(list.menu) if list != null else PackedStringArray()
 	# None ported (07): one row saying so, then BACK; else the sub-levels' ids, a page at a time.
@@ -1638,6 +1640,22 @@ func group_story_ui() -> bool:
 	press("back", 30)
 	if not check(debug_menu_shown(), "its Back comes back to the DEBUG menu (%s)" % top_kind()):
 		return false
+	# Level 1 ported (08): its 1.0 row starts the Green Zone walk (the briefing over it), as `?story=1.0` does.
+	if ids.has("1.0"):
+		if not open_row("PLAY SCENE") or not open_row("1.0", true):
+			return false
+		var on_walk: Callable = func() -> bool:
+			var all: Array[SvScene] = game.scenes.all
+			return all.size() == 2 and all[0] is GameScene and not (all[0] as GameScene).active
+		check(until_kind("BriefingScene", 120, on_walk), "PLAY SCENE 1.0: the Green Zone walk, its briefing first (%s of %d)"
+			% [top_kind(), game.scenes.all.size()])
+		flow().quit_to_title()
+		var k: int = 0
+		while k < 120 and not title_shown():
+			step(1)
+			k += 1
+		if not check(title_shown(), "QUIT TO TITLE: the title (%s)" % top_kind()) or not open_debug_menu():
+			return false
 	# The STORY UI's sub-level by skips, as the TS smoke plays a sub-level; its end goes back to the DEBUG menu.
 	var sub_id: String = StoryUiScene.SUB.id
 	var start: Callable = func() -> void: s.start_sub(StoryUiScene.CHAPTER, StoryUiScene.SUB)
