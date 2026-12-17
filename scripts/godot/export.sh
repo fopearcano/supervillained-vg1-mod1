@@ -65,6 +65,12 @@ case "$TARGET" in
     export_preset release "Web" "$PWD/build/web/index.html"
     for f in index.html index.wasm index.pck index.js; do [ -s "build/web/$f" ] || { echo "export: no build/web/$f"; exit 1; }; done
     ;;
+  web-debug)
+    # The full game's web build as a debug export (phase 10): the DEBUG menu behind the title (F2), for the web smoke's
+    # band case (npm run godot:websmoke -- --band); never published.
+    export_preset debug "Web" "$PWD/build/web-debug/index.html"
+    for f in index.html index.wasm index.pck index.js; do [ -s "build/web-debug/$f" ] || { echo "export: no build/web-debug/$f"; exit 1; }; done
+    ;;
   web-greenzone)
     edition_fresh
     export_preset release "Web Green Zone" "$PWD/build/web-greenzone/index.html"
@@ -86,5 +92,5 @@ case "$TARGET" in
     export_preset release "Android Release" "$PWD/build/apk/SUPERVILLAINED-godot-release.apk"
     check_apk "$PWD/build/apk/SUPERVILLAINED-godot-release.apk"
     ;;
-  *) echo "usage: scripts/godot/export.sh web|web-greenzone|apk|apk-greenzone|release"; exit 2 ;;
+  *) echo "usage: scripts/godot/export.sh web|web-debug|web-greenzone|apk|apk-greenzone|release"; exit 2 ;;
 esac

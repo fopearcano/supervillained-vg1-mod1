@@ -702,6 +702,84 @@
    "source": "src/story/pilot/autopilot.ts (beginStep, tick, every)",
    "commit": "aabd2cb42c63d8ed9ad6a35d0cd37114e4582e82"
   },
+  "band/focus": {
+   "area": "band",
+   "name": "focus",
+   "source": "src/ui/story/band/focus.ts, src/ui/story/band/bandPage.ts",
+   "commit": "149600e67f27035d6e458b9da70652f315ecab0a"
+  },
+  "band/funk/loops": {
+   "area": "band",
+   "name": "funk/loops",
+   "source": "src/systems/story/funkLoop.ts",
+   "commit": "149600e67f27035d6e458b9da70652f315ecab0a"
+  },
+  "band/funk/pattern": {
+   "area": "band",
+   "name": "funk/pattern",
+   "source": "src/systems/story/funkLoop.ts",
+   "commit": "149600e67f27035d6e458b9da70652f315ecab0a"
+  },
+  "band/pads": {
+   "area": "band",
+   "name": "pads",
+   "source": "src/ui/story/band/bandPad.ts",
+   "commit": "149600e67f27035d6e458b9da70652f315ecab0a"
+  },
+  "band/page/drummer": {
+   "area": "band",
+   "name": "page/drummer",
+   "source": "src/ui/story/band/bandPage.ts",
+   "commit": "149600e67f27035d6e458b9da70652f315ecab0a"
+  },
+  "band/page/finale": {
+   "area": "band",
+   "name": "page/finale",
+   "source": "src/ui/story/band/bandPage.ts",
+   "commit": "149600e67f27035d6e458b9da70652f315ecab0a"
+  },
+  "band/page/none": {
+   "area": "band",
+   "name": "page/none",
+   "source": "src/ui/story/band/bandPage.ts",
+   "commit": "149600e67f27035d6e458b9da70652f315ecab0a"
+  },
+  "band/page/six": {
+   "area": "band",
+   "name": "page/six",
+   "source": "src/ui/story/band/bandPage.ts",
+   "commit": "149600e67f27035d6e458b9da70652f315ecab0a"
+  },
+  "band/page/some": {
+   "area": "band",
+   "name": "page/some",
+   "source": "src/ui/story/band/bandPage.ts",
+   "commit": "149600e67f27035d6e458b9da70652f315ecab0a"
+  },
+  "band/runs/clock": {
+   "area": "band",
+   "name": "runs/clock",
+   "source": "src/ui/story/band/bandPage.ts",
+   "commit": "149600e67f27035d6e458b9da70652f315ecab0a"
+  },
+  "band/runs/edges": {
+   "area": "band",
+   "name": "runs/edges",
+   "source": "src/ui/story/band/bandPage.ts",
+   "commit": "149600e67f27035d6e458b9da70652f315ecab0a"
+  },
+  "band/runs/finale": {
+   "area": "band",
+   "name": "runs/finale",
+   "source": "src/ui/story/band/bandPage.ts",
+   "commit": "149600e67f27035d6e458b9da70652f315ecab0a"
+  },
+  "band/runs/struck": {
+   "area": "band",
+   "name": "runs/struck",
+   "source": "src/ui/story/band/bandPage.ts",
+   "commit": "149600e67f27035d6e458b9da70652f315ecab0a"
+  },
   "band_thing/art": {
    "area": "band_thing",
    "name": "art",
@@ -1650,11 +1728,269 @@
    "source": "src/core/util/emitter.ts",
    "commit": "888db287100e9852c0ab5537e3f7156195bf53e4"
   },
+  "errand/bread": {
+   "area": "errand",
+   "name": "bread",
+   "source": "src/content/campaign/chapters/errand.ts",
+   "commit": "149600e67f27035d6e458b9da70652f315ecab0a"
+  },
+  "errand/calls": {
+   "area": "errand",
+   "name": "calls",
+   "source": "src/content/campaign/chapters/errand.ts",
+   "commit": "149600e67f27035d6e458b9da70652f315ecab0a"
+  },
+  "errand/edges": {
+   "area": "errand",
+   "name": "edges",
+   "source": "src/content/campaign/chapters/errand.ts",
+   "commit": "149600e67f27035d6e458b9da70652f315ecab0a"
+  },
+  "errand/stages": {
+   "area": "errand",
+   "name": "stages",
+   "source": "src/content/maps/errands/index.ts",
+   "commit": "149600e67f27035d6e458b9da70652f315ecab0a"
+  },
   "exit_landmark/level1": {
    "area": "exit_landmark",
    "name": "level1",
    "source": "src/core/assets/environmentLandmarks.ts",
    "commit": "6740431b4c5d292b92dc3df4fd13112ddcc97e48"
+  },
+  "fight/markers": {
+   "area": "fight",
+   "name": "markers",
+   "source": "src/entities/markers/combatMarkers.ts",
+   "commit": "149600e67f27035d6e458b9da70652f315ecab0a"
+  },
+  "fight/run_bark2": {
+   "area": "fight",
+   "name": "run_bark2",
+   "source": "src/story/walk/combat.ts, src/entities/markers/combatMarkers.ts",
+   "commit": "149600e67f27035d6e458b9da70652f315ecab0a"
+  },
+  "fight/run_bark2_cont": {
+   "area": "fight",
+   "name": "run_bark2_cont",
+   "source": "src/story/walk/combat.ts, src/entities/markers/combatMarkers.ts",
+   "commit": "149600e67f27035d6e458b9da70652f315ecab0a"
+  },
+  "fight/run_cost": {
+   "area": "fight",
+   "name": "run_cost",
+   "source": "src/story/walk/combat.ts, src/entities/markers/combatMarkers.ts",
+   "commit": "149600e67f27035d6e458b9da70652f315ecab0a"
+  },
+  "fight/run_cost_cont": {
+   "area": "fight",
+   "name": "run_cost_cont",
+   "source": "src/story/walk/combat.ts, src/entities/markers/combatMarkers.ts",
+   "commit": "149600e67f27035d6e458b9da70652f315ecab0a"
+  },
+  "fight/run_cutoff": {
+   "area": "fight",
+   "name": "run_cutoff",
+   "source": "src/story/walk/combat.ts, src/entities/markers/combatMarkers.ts",
+   "commit": "149600e67f27035d6e458b9da70652f315ecab0a"
+  },
+  "fight/run_cutoff_cont": {
+   "area": "fight",
+   "name": "run_cutoff_cont",
+   "source": "src/story/walk/combat.ts, src/entities/markers/combatMarkers.ts",
+   "commit": "149600e67f27035d6e458b9da70652f315ecab0a"
+  },
+  "fight/run_cutoff_down": {
+   "area": "fight",
+   "name": "run_cutoff_down",
+   "source": "src/story/walk/combat.ts, src/entities/markers/combatMarkers.ts",
+   "commit": "149600e67f27035d6e458b9da70652f315ecab0a"
+  },
+  "fight/run_cutoff_down_cont": {
+   "area": "fight",
+   "name": "run_cutoff_down_cont",
+   "source": "src/story/walk/combat.ts, src/entities/markers/combatMarkers.ts",
+   "commit": "149600e67f27035d6e458b9da70652f315ecab0a"
+  },
+  "fight/run_cutoff_down_knight": {
+   "area": "fight",
+   "name": "run_cutoff_down_knight",
+   "source": "src/story/walk/combat.ts, src/entities/markers/combatMarkers.ts",
+   "commit": "149600e67f27035d6e458b9da70652f315ecab0a"
+  },
+  "fight/run_cutoff_down_knight_cont": {
+   "area": "fight",
+   "name": "run_cutoff_down_knight_cont",
+   "source": "src/story/walk/combat.ts, src/entities/markers/combatMarkers.ts",
+   "commit": "149600e67f27035d6e458b9da70652f315ecab0a"
+  },
+  "fight/run_cutoff_two": {
+   "area": "fight",
+   "name": "run_cutoff_two",
+   "source": "src/story/walk/combat.ts, src/entities/markers/combatMarkers.ts",
+   "commit": "149600e67f27035d6e458b9da70652f315ecab0a"
+  },
+  "fight/run_cutoff_two_cont": {
+   "area": "fight",
+   "name": "run_cutoff_two_cont",
+   "source": "src/story/walk/combat.ts, src/entities/markers/combatMarkers.ts",
+   "commit": "149600e67f27035d6e458b9da70652f315ecab0a"
+  },
+  "fight/run_edge": {
+   "area": "fight",
+   "name": "run_edge",
+   "source": "src/story/walk/combat.ts, src/entities/markers/combatMarkers.ts",
+   "commit": "149600e67f27035d6e458b9da70652f315ecab0a"
+  },
+  "fight/run_edge_cont": {
+   "area": "fight",
+   "name": "run_edge_cont",
+   "source": "src/story/walk/combat.ts, src/entities/markers/combatMarkers.ts",
+   "commit": "149600e67f27035d6e458b9da70652f315ecab0a"
+  },
+  "fight/run_keep": {
+   "area": "fight",
+   "name": "run_keep",
+   "source": "src/story/walk/combat.ts, src/entities/markers/combatMarkers.ts",
+   "commit": "149600e67f27035d6e458b9da70652f315ecab0a"
+  },
+  "fight/run_keep_cont": {
+   "area": "fight",
+   "name": "run_keep_cont",
+   "source": "src/story/walk/combat.ts, src/entities/markers/combatMarkers.ts",
+   "commit": "149600e67f27035d6e458b9da70652f315ecab0a"
+  },
+  "fight/run_leash": {
+   "area": "fight",
+   "name": "run_leash",
+   "source": "src/story/walk/combat.ts, src/entities/markers/combatMarkers.ts",
+   "commit": "149600e67f27035d6e458b9da70652f315ecab0a"
+  },
+  "fight/run_leash_cont": {
+   "area": "fight",
+   "name": "run_leash_cont",
+   "source": "src/story/walk/combat.ts, src/entities/markers/combatMarkers.ts",
+   "commit": "149600e67f27035d6e458b9da70652f315ecab0a"
+  },
+  "fight/run_mixed_toll": {
+   "area": "fight",
+   "name": "run_mixed_toll",
+   "source": "src/story/walk/combat.ts, src/entities/markers/combatMarkers.ts",
+   "commit": "149600e67f27035d6e458b9da70652f315ecab0a"
+  },
+  "fight/run_mixed_toll_cont": {
+   "area": "fight",
+   "name": "run_mixed_toll_cont",
+   "source": "src/story/walk/combat.ts, src/entities/markers/combatMarkers.ts",
+   "commit": "149600e67f27035d6e458b9da70652f315ecab0a"
+  },
+  "fight/run_mixed_trick": {
+   "area": "fight",
+   "name": "run_mixed_trick",
+   "source": "src/story/walk/combat.ts, src/entities/markers/combatMarkers.ts",
+   "commit": "149600e67f27035d6e458b9da70652f315ecab0a"
+  },
+  "fight/run_mixed_trick_cont": {
+   "area": "fight",
+   "name": "run_mixed_trick_cont",
+   "source": "src/story/walk/combat.ts, src/entities/markers/combatMarkers.ts",
+   "commit": "149600e67f27035d6e458b9da70652f315ecab0a"
+  },
+  "fight/run_parry": {
+   "area": "fight",
+   "name": "run_parry",
+   "source": "src/story/walk/combat.ts, src/entities/markers/combatMarkers.ts",
+   "commit": "149600e67f27035d6e458b9da70652f315ecab0a"
+  },
+  "fight/run_parry_cont": {
+   "area": "fight",
+   "name": "run_parry_cont",
+   "source": "src/story/walk/combat.ts, src/entities/markers/combatMarkers.ts",
+   "commit": "149600e67f27035d6e458b9da70652f315ecab0a"
+  },
+  "fight/run_pilot_cutoff": {
+   "area": "fight",
+   "name": "run_pilot_cutoff",
+   "source": "src/story/walk/combat.ts, src/entities/markers/combatMarkers.ts",
+   "commit": "149600e67f27035d6e458b9da70652f315ecab0a"
+  },
+  "fight/run_pilot_cutoff_cont": {
+   "area": "fight",
+   "name": "run_pilot_cutoff_cont",
+   "source": "src/story/walk/combat.ts, src/entities/markers/combatMarkers.ts",
+   "commit": "149600e67f27035d6e458b9da70652f315ecab0a"
+  },
+  "fight/run_pilot_parry": {
+   "area": "fight",
+   "name": "run_pilot_parry",
+   "source": "src/story/walk/combat.ts, src/entities/markers/combatMarkers.ts",
+   "commit": "149600e67f27035d6e458b9da70652f315ecab0a"
+  },
+  "fight/run_pilot_parry_cont": {
+   "area": "fight",
+   "name": "run_pilot_parry_cont",
+   "source": "src/story/walk/combat.ts, src/entities/markers/combatMarkers.ts",
+   "commit": "149600e67f27035d6e458b9da70652f315ecab0a"
+  },
+  "fight/run_radius": {
+   "area": "fight",
+   "name": "run_radius",
+   "source": "src/story/walk/combat.ts, src/entities/markers/combatMarkers.ts",
+   "commit": "149600e67f27035d6e458b9da70652f315ecab0a"
+  },
+  "fight/run_radius_cont": {
+   "area": "fight",
+   "name": "run_radius_cont",
+   "source": "src/story/walk/combat.ts, src/entities/markers/combatMarkers.ts",
+   "commit": "149600e67f27035d6e458b9da70652f315ecab0a"
+  },
+  "fight/run_squire": {
+   "area": "fight",
+   "name": "run_squire",
+   "source": "src/story/walk/combat.ts, src/entities/markers/combatMarkers.ts",
+   "commit": "149600e67f27035d6e458b9da70652f315ecab0a"
+  },
+  "fight/run_squire_cont": {
+   "area": "fight",
+   "name": "run_squire_cont",
+   "source": "src/story/walk/combat.ts, src/entities/markers/combatMarkers.ts",
+   "commit": "149600e67f27035d6e458b9da70652f315ecab0a"
+  },
+  "fight/run_toll": {
+   "area": "fight",
+   "name": "run_toll",
+   "source": "src/story/walk/combat.ts, src/entities/markers/combatMarkers.ts",
+   "commit": "149600e67f27035d6e458b9da70652f315ecab0a"
+  },
+  "fight/run_toll_closed": {
+   "area": "fight",
+   "name": "run_toll_closed",
+   "source": "src/story/walk/combat.ts, src/entities/markers/combatMarkers.ts",
+   "commit": "149600e67f27035d6e458b9da70652f315ecab0a"
+  },
+  "fight/run_toll_closed_cont": {
+   "area": "fight",
+   "name": "run_toll_closed_cont",
+   "source": "src/story/walk/combat.ts, src/entities/markers/combatMarkers.ts",
+   "commit": "149600e67f27035d6e458b9da70652f315ecab0a"
+  },
+  "fight/run_toll_cont": {
+   "area": "fight",
+   "name": "run_toll_cont",
+   "source": "src/story/walk/combat.ts, src/entities/markers/combatMarkers.ts",
+   "commit": "149600e67f27035d6e458b9da70652f315ecab0a"
+  },
+  "fight/run_trick": {
+   "area": "fight",
+   "name": "run_trick",
+   "source": "src/story/walk/combat.ts, src/entities/markers/combatMarkers.ts",
+   "commit": "149600e67f27035d6e458b9da70652f315ecab0a"
+  },
+  "fight/run_trick_cont": {
+   "area": "fight",
+   "name": "run_trick_cont",
+   "source": "src/story/walk/combat.ts, src/entities/markers/combatMarkers.ts",
+   "commit": "149600e67f27035d6e458b9da70652f315ecab0a"
   },
   "follow/gate": {
    "area": "follow",
@@ -2255,6 +2591,12 @@
    "name": "hooks",
    "source": "src/content/campaign/chapters/ch1.ts",
    "commit": "5e0e832b36c7bf1b45e525a0c229cd39d667f0e1"
+  },
+  "levels_2_3/hooks": {
+   "area": "levels_2_3",
+   "name": "hooks",
+   "source": "src/content/campaign/chapters/ch3.ts",
+   "commit": "149600e67f27035d6e458b9da70652f315ecab0a"
   },
   "manifest/animation_frames": {
    "area": "manifest",
@@ -3443,6 +3785,42 @@
    "name": "trick",
    "source": "src/systems/combat/dirtyTrick.ts",
    "commit": "996ad73f1d1a2db372b2282972132bf867f33a37"
+  },
+  "venice_plan/boundary": {
+   "area": "venice_plan",
+   "name": "boundary",
+   "source": "src/core/stage/world.ts",
+   "commit": "149600e67f27035d6e458b9da70652f315ecab0a"
+  },
+  "venice_plan/hides": {
+   "area": "venice_plan",
+   "name": "hides",
+   "source": "tests/venicePlan.test.ts",
+   "commit": "149600e67f27035d6e458b9da70652f315ecab0a"
+  },
+  "venice_plan/labels": {
+   "area": "venice_plan",
+   "name": "labels",
+   "source": "tests/venicePlan.test.ts",
+   "commit": "149600e67f27035d6e458b9da70652f315ecab0a"
+  },
+  "venice_plan/places": {
+   "area": "venice_plan",
+   "name": "places",
+   "source": "tests/venicePlan.test.ts",
+   "commit": "149600e67f27035d6e458b9da70652f315ecab0a"
+  },
+  "venice_plan/said": {
+   "area": "venice_plan",
+   "name": "said",
+   "source": "src/content/campaign/chapters/ch3.ts",
+   "commit": "149600e67f27035d6e458b9da70652f315ecab0a"
+  },
+  "venice_plan/tableau": {
+   "area": "venice_plan",
+   "name": "tableau",
+   "source": "tests/venicePlan.test.ts",
+   "commit": "149600e67f27035d6e458b9da70652f315ecab0a"
   },
   "viewer/layout_grid": {
    "area": "viewer",

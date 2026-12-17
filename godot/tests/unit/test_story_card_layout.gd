@@ -4,8 +4,8 @@ extends TestCase
 ## are the eight of StoryChaptersFixture (godot/tests/story_chapters.gd).
 ##
 ## Then the fixtures of area story_cards (scripts/godot/dump/story_cards.dump.ts, made in the harness's Chromium on the
-## booted game: its pixel font, its textures): every card of the campaign built by StoryCards (level 1 from the ported
-## Ch1.CH1, levels 2 to 8 from StoryChaptersFixture's chapters, the endings over sample states (one a save lacking a
+## booted game: its pixel font, its textures): every card of the campaign built by StoryCards (the levels ported from
+## Chapters.CHAPTERS, 1 to 3 since phase 10, the others from StoryChaptersFixture's chapters, the endings over sample states (one a save lacking a
 ## meter), level 1's Professor with an `after`) against the TS's CardLines, and synthetic cards for the edges of the
 ## helpers (a text of exactly LONG_TEXT characters, groups, JS's other blanks inside words and at their ends, paragraph
 ## breaks, spans with no colour, a long text at 2x over pages, one or two characters alone at 2x); the blocks of most
@@ -567,11 +567,15 @@ func test_cut_otherwise_goes_back_to_the_page_holding_the_first_block_shown_noth
 
 # --- The fixtures: the cards ---------------------------------------------------------------------------------------------
 
-## The TS's chapters: level 1 the ported one (Ch1.CH1), levels 2 to 8 StoryChaptersFixture's.
+## The TS's chapters: the ported ones (Chapters.CHAPTERS: levels 1 to 3 since phase 10), the others
+## StoryChaptersFixture's.
 static func _chapters() -> Array[CampaignTypes.ChapterDef]:
+	var ported: Dictionary = {}
+	for ch: CampaignTypes.ChapterDef in Chapters.CHAPTERS:
+		ported[ch.number] = ch
 	var out: Array[CampaignTypes.ChapterDef] = []
 	for ch: CampaignTypes.ChapterDef in StoryChaptersFixture.chapters():
-		out.push_back(Ch1.CH1 if ch.number == 1 else ch)
+		out.push_back(ported[ch.number] if ported.has(ch.number) else ch)
 	return out
 
 

@@ -6,7 +6,7 @@ extends TestCase
 ## StoryScenes made over the booted game; every run's draws counted from its seed, as SvRandom counts them here):
 ## - `forage_walk/laid`: the treats each walking sub-level lays on each stage its scripts set (35 sub-levels of the 8
 ##   levels, 48 stages: the scene's chapter is a stand-in of the level's number holding the sub-level's id, the real
-##   one for level 1), the first walk's `begin` from S with no goal and no things: where he starts, treatCount of the
+##   one for a level ported: 1 to 3 since phase 10), the first walk's `begin` from S with no goal and no things: where he starts, treatCount of the
 ##   ground he can reach, every treat's place and bob phase, bit for bit;
 ## - `forage_walk/run_digest`, `run_raid`, `run_kit`: the dump's scripted runs replayed (the same actions written over
 ##   the run's own state: the nearest treat, the bully's place, the kit piece's), each step as the dump steps it (the
@@ -152,7 +152,7 @@ static func _wipe(path: String) -> void:
 	DirAccess.remove_absolute(path)
 
 
-## The chapter the dump's scene of sub-level `id` runs in: the real one for a level ported (1), else a stand-in of
+## The chapter the dump's scene of sub-level `id` runs in: the real one for a level ported (1 to 3), else a stand-in of
 ## level `number` holding a sub-level `id` (its script empty) and the level's bullies (`raiders`: RaiderDefs or null).
 ## The Forage reads the sub-level's id (its seed), the level's number (the stage's dress) and its bullies.
 static func _chapter_of(number: int, id: String, raiders: Variant = null) -> CampaignTypes.ChapterDef:
@@ -677,9 +677,10 @@ static func _events(rig: Rig, kind: String) -> Array:
 	return out
 
 
-## Level 2's bully at the treats, as a stand-in chapter names him.
+## Level 2's bully at the treats: the real level's since phase 10 (`_chapter_of` gives the ported chapter, whose
+## raiders are [Raiders.JACK_AT_THE_TREATS]; until then a stand-in chapter named a two-line Jack of the test's own).
 static func _jack() -> Array:
-	return [CampaignTypes.RaiderDef.new("jack", "jack", ["MINE!", "TOO SLOW!"] as Array[String])]
+	return [Raiders.JACK_AT_THE_TREATS]
 
 
 ## A bully put at (x, y) by hand as `_raid` puts him (the actor added on walkable ground at `home`, then moved), not
@@ -1060,7 +1061,9 @@ func test_a_bully_eats_within_reach_gives_up_after_stuck_and_jeers_in_turn() -> 
 	check(not f._treats.has(t) and r.target == null, "eaten at REACH")
 	check(r.actor._emote_anim == "eat" and r.actor._emote_left == Config.STORY.RAIDER.EAT_TIME
 		and r.actor._action_locks_movement, "his eat clip")
-	check_eq(_events(rig, "say"), [["MINE!", Speakers.speaker_of("jack")["color"]]], "a jeer at once")
+	var lines: Array[String] = Raiders.JACK_AT_THE_TREATS.lines
+	var color: String = Speakers.speaker_of("jack")["color"]
+	check_eq(_events(rig, "say"), [[lines[0], color]], "a jeer at once")
 	check_bits(r.jeer, Config.STORY.RAIDER.JEER_EVERY)
 	# Not nearer for STUCK seconds: he gives that one up.
 	var u: Items.Treat = f._treats[0]
@@ -1078,13 +1081,14 @@ func test_a_bully_eats_within_reach_gives_up_after_stuck_and_jeers_in_turn() -> 
 	check(r.best == JsMath.hypot(r.target.gx - 10.5, r.target.gy - 20.5) and r.held == 0.0, "aimed afresh")
 	check(r.actor.behavior["kind"] == "goto" and (r.actor.behavior["to"] as SvProjection.Vec2).x == r.target.gx,
 		"going for it")
-	# Jeers in turn, every JEER_EVERY.
+	# Jeers in turn, every JEER_EVERY (level 2's Jack has three lines: a fourth jeer is his first line again).
 	r.jeer = 0.0
 	f.update(DT, scene, true)
 	r.jeer = 0.0
 	f.update(DT, scene, true)
-	check_eq(_events(rig, "say"), [["MINE!", Speakers.speaker_of("jack")["color"]],
-		["TOO SLOW!", Speakers.speaker_of("jack")["color"]], ["MINE!", Speakers.speaker_of("jack")["color"]]],
+	r.jeer = 0.0
+	f.update(DT, scene, true)
+	check_eq(_events(rig, "say"), [[lines[0], color], [lines[1], color], [lines[2], color], [lines[0], color]],
 		"his lines in turn")
 	_close(rig)
 

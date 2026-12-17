@@ -47,6 +47,15 @@
  * and that the script ends at STORY_UI_FINISHED, and takes the shots asked for on the way. Sideways, the page is turned
  * to 860 x 400 before the mount.
  *
+ * The scenarios (phase 10): the stages of levels 2 and 3 as scripts/capture_environment_screens.mjs shows them
+ * (`npm run screens:environments`: one shot per story stage, a few with Zampano put at a place, level 3's landmarks), but
+ * stepped and seeded in the harness so that the Godot twin (screens.gd's recipe_env) shoots the same moment:
+ * env-<bank>-<label> (bank "new" or "current"; ENV_SHOTS) and, for level 3's three stages in the vibrant bank, their
+ * -landscape twins: the page at `?story=<id>&art=<bank>`, 30 steps, then the scene skipped on (debugSkip, 6 steps) until
+ * its stage is the one named (at most 100 times), the dialogue box and the cards hidden (the environment script meant
+ * to: it read a `root` the two containers lack), Zampano put at the place given (the camera snapped on him), ENV_AFTER
+ * steps, the shot.
+ *
  * SV_SHOTS_PORT: the dev server's port (5270 by default; the dump uses 5230, the bake 5240, the filter cards 5250, the
  * traces 5260).
  */
@@ -118,6 +127,32 @@ for (const m of STORY_UI_MOMENTS) {
   SCENARIOS[`story-ui-${m}`] = { storyUi: m };
   SCENARIOS[`story-ui-${m}-landscape`] = { storyUi: m, landscape: true };
 }
+/**
+ * The stages of levels 2 and 3 (phase 10; godot/src/automation/screens.gd ENV_SHOTS, the same list): label ->
+ * [sub-level, the stage it shows, where Zampano stands (grid gx, gy) or null]. scripts/capture_environment_screens.mjs's.
+ */
+const ENV_SHOTS = {
+  'ch02-jerusalem': ['2.1', 'jerusalem', null],
+  'ch02-fair': ['2.2', 'fair', null],
+  'ch02-road': ['2.3', 'road', null],
+  'ch03-venice': ['3.1', 'venice', null],
+  'ch03-lido': ['3.2', 'lido', null],
+  'ch03-stMarks': ['3.3', 'stMarks', null],
+  'ch03-venice-piazza': ['3.1', 'venice', [11.5, 55.5]],
+  'ch03-venice-molo': ['3.1', 'venice', [20.5, 50.5]],
+  'ch03-lido-sanNicolo': ['3.2', 'lido', [18.5, 26.5]],
+  'ch03-lido-camp': ['3.2', 'lido', [46.5, 27.5]],
+  'ch03-stMarks-apse': ['3.3', 'stMarks', [13.5, 4.5]],
+  'ch03-venice-arsenale': ['3.1', 'venice', [6.5, 9.5]],
+};
+/** Steps after the stage is set and Zampano placed (scripts/capture_environment_screens.mjs waits 350 ms). */
+const ENV_AFTER = 21;
+for (const bank of ['new', 'current']) {
+  for (const [label, spec] of Object.entries(ENV_SHOTS)) {
+    SCENARIOS[`env-${bank}-${label}`] = { env: [bank, ...spec] };
+    if (bank === 'new' && ['ch03-venice', 'ch03-lido', 'ch03-stMarks'].includes(label)) SCENARIOS[`env-${bank}-${label}-landscape`] = { env: [bank, ...spec], landscape: true };
+  }
+}
 
 if (!existsSync('package.json') || !existsSync('godot/project.godot')) {
   console.error('ts_shots: run from the repository root');
@@ -165,6 +200,58 @@ async function stageShot(name, sc) {
   writeFileSync(`${OUT}/${name}.png`, png);
   await page.context().close();
   console.log(`ts_shots: ${name} (${stage}, ${query}${sc.landscape ? ', sideways' : ''}, view ${info.w}x${info.h}) -> ${OUT}/${name}.png`);
+  for (const e of errors) problems.push(`${name}: ${e}`);
+}
+
+/** A stage of levels 2 and 3 (phase 10, see the header): the story page, skipped on to the stage, the shot. */
+async function envShot(name, sc) {
+  const [bank, story, map, at] = sc.env;
+  const errors = [];
+  const query = `?story=${story}&art=${bank}`;
+  const page = await openStepped(browser, { port: PORT, query, seed: 1, onError: (e) => errors.push(e) });
+  if (sc.landscape) {
+    await page.setViewportSize(LANDSCAPE_VIEWPORT);
+    await page.evaluate(() => window.__sv.game.resize());
+    await settle(page);
+  }
+  await step(page, 30);
+  let actual = null;
+  for (let k = 0; k < 100; k++) {
+    actual = await page.evaluate(() => window.__sv.top().mapKey ?? null);
+    if (actual === map) break;
+    const skipped = await page.evaluate(() => {
+      const s = window.__sv.top();
+      if (!s.debugSkip) return false;
+      s.debugSkip();
+      return true;
+    });
+    if (!skipped) break;
+    await step(page, 6);
+  }
+  if (actual !== map) errors.push(`expected the stage ${map}, got ${actual}`);
+  const info = await page.evaluate((at) => {
+    const s = window.__sv.top();
+    s.dialogue.visible = false;
+    s.cards.visible = false;
+    let placed = true;
+    if (at) {
+      if (!s.world.map.isWalkable(Math.floor(at[0]), Math.floor(at[1]))) placed = false;
+      else {
+        s.player.setPosition(at[0], at[1]);
+        s.world.snapCamera();
+      }
+    }
+    const g = window.__sv.game;
+    return { placed, art: window.__sv.art().bank, w: g.width, h: g.height };
+  }, at);
+  if (!info.placed) errors.push(`(${at}) is not walkable on ${map}`);
+  if (info.art !== bank) errors.push(`the art bank is ${info.art}, not ${bank}`);
+  if (!!sc.landscape !== info.w > info.h) errors.push(`the view is ${info.w}x${info.h}`);
+  await step(page, ENV_AFTER);
+  const { png, draws } = await capture(page);
+  writeFileSync(`${OUT}/${name}.png`, png);
+  await page.context().close();
+  console.log(`ts_shots: ${name} (${query}, ${map}${at ? ` at ${at.join(', ')}` : ''}${sc.landscape ? ', sideways' : ''}) -> ${OUT}/${name}.png (draws ${draws})`);
   for (const e of errors) problems.push(`${name}: ${e}`);
 }
 
@@ -452,6 +539,10 @@ try {
     }
     if (sc.walk) {
       await walkShot(name, sc);
+      continue;
+    }
+    if (sc.env) {
+      await envShot(name, sc);
       continue;
     }
     if (sc.flow) {

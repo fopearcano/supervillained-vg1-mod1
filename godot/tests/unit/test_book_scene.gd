@@ -1,7 +1,8 @@
 extends TestCase
 ## Godot-only (no TS test covers the Book): the Wonders Book (BookScene, godot/src/ui/screens/story/book_scene.gd) and
-## the parts of its band page the stub has (BandPage, godot/src/ui/story/band/band_page.gd: the heading, < BACK and
-## CLOSE, PaperButton) against the TS from the fixtures book/* (scripts/godot/dump/book.dump.ts, made in the harness's
+## its band page as the Book holds it (BandPage, godot/src/ui/story/band/band_page.gd: the heading, < BACK and CLOSE,
+## PaperButton; the pads, the loop and the page's drawing are test_band_page.gd's) against the TS from the fixtures
+## book/* (scripts/godot/dump/book.dump.ts, made in the harness's
 ## Chromium on the booted game: its pixel font and textures). The Book built over four campaign states (new; a rich one
 ## with items, marvels, values, lessons, remembered lines, kit pieces found out of order, treats, a half and a negative
 ## meter; a full one with supervillained 100 and the whole kit; one on the brink, 99.75) and resized through upright,
@@ -13,7 +14,7 @@ extends TestCase
 ## at every whole height from 60 px (the rich and the full Book, upright at two widths and sideways). PaperButton alone
 ## (its size, its word's place, its box focused or not, redrawn, reworded) and `contains` over a grid of points.
 ## Scripted runs: taps, continue and arrows before and after 0.3 s (BAND > at each update around it), BAND >, the band
-## page's < BACK and CLOSE (the stub's update), MENU, Escape, Back, turns of the phone, exit. Only + - * /, Math.round,
+## page's < BACK and CLOSE (the page's update), MENU, Escape, Back, turns of the phone, exit. Only + - * /, Math.round,
 ## ceil, floor, min and max make these numbers: every one is exact (bits).
 
 const SCRATCH: String = "user://test-storage/book-scene/"
@@ -518,9 +519,10 @@ func test_the_book_turned_by_taps_keys_and_the_band_tab_as_the_ts_turns_it() -> 
 	_end(game)
 
 
-# --- The band page stub ------------------------------------------------------------------------------------------------
+# --- The band page as the Book holds it ------------------------------------------------------------------------------
 
-func test_the_band_page_stub_answers_prev_and_close_for_taps_on_its_buttons() -> void:
+func test_the_band_page_answers_prev_and_close_and_its_arrows_move_between_its_pads() -> void:
+	# (Phase 09's stub had no pads: a tap on one focused nothing and the arrows moved nothing. The TS page: below.)
 	var log_to: Array = []
 	var game: Game = _begin(log_to)
 	var page: BandPage = BandPage.new(game, {"found": [], "radiator": false})
@@ -529,6 +531,10 @@ func test_the_band_page_stub_answers_prev_and_close_for_taps_on_its_buttons() ->
 	check_eq(page.heading.position, Vector2(108, 30), "the heading upright")
 	check_eq(page.prev_button.position, Vector2(8, 378), "< BACK upright")
 	check_eq(page.close_button.position, Vector2(216 - 8 - page.close_button.w, 378), "CLOSE upright")
+	check_eq(page._pads.size(), 6, "six pads")
+	check(not page._play.visible, "no PLAY: nothing found")
+	check_eq(page.focusables.size(), 9, "the six pads, the drummer, < BACK and CLOSE")
+	check_eq(page._focus, 0, "the focus starts on the first pad")
 	var input: SvInput = SvInput.new()
 	check_eq(page.update(DT, input), null, "nothing pressed")
 	input.push_tap(page.prev_button.pos_x + 2, page.prev_button.pos_y + 2)
@@ -543,11 +549,19 @@ func test_the_band_page_stub_answers_prev_and_close_for_taps_on_its_buttons() ->
 	input.push_tap(page.close_button.pos_x + 2, page.close_button.pos_y + 2)
 	input.push_tap(page.prev_button.pos_x + 2, page.prev_button.pos_y + 2)
 	check_eq(page.update(DT, input), "prev", "the last tap's")
+	# A tap on a locked pad (the first): it takes the focus and plays nothing.
 	input.push_tap(100, 100)
-	check_eq(page.update(DT, input), null, "a tap on nothing")
+	check_eq(page.update(DT, input), null, "a tap on a locked pad")
+	check_eq(page._focus, 0, "the pad focused")
+	check(not page.prev_button.focused and not page.close_button.focused, "the buttons not")
+	check_eq(_label(page._caption), "NOT FOUND YET. SOMETHING IN LEVEL 1 MAKES A NOISE.")
+	check_eq(log_to, [], "nothing played")
+	# The arrows, in the page's order (up, down, left, right): up stays, down to the third pad, left stays, right to the
+	# fourth.
 	for dir: String in ["up", "down", "left", "right"]:
 		input.trigger(dir)
-	check_eq(page.update(DT, input), null, "the arrows move nothing in the stub")
+	check_eq(page.update(DT, input), null, "the arrows press nothing")
+	check_eq(page._focus, 3, "the arrows moved the focus")
 	for dir: String in ["up", "down", "left", "right"]:
 		check(not input.consume(dir), "%s read by the page" % dir)
 	page.layout(430, 200, true)

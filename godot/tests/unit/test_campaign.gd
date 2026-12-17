@@ -6,17 +6,21 @@ extends TestCase
 ##
 ## The it()s that wait for later code (each comes with it):
 ## - 'has the eight levels in order with their titles': the titles, and CHAPTERS' numbers and titles for the levels
-##   ported (level 1 since phase 08; the rest with their phases, 10 to 14).
+##   ported (level 1 since phase 08, levels 2 and 3 since phase 10; the rest with their phases, 12 to 14).
 ## - 'no story card ends under TAP TO CONTINUE, upright or sideways...': ported in phase 09 over the TS's eight levels
 ##   (godot/tests/story_chapters.gd: their ChapterDefs from a fixture, no scripts), at the end of this file.
 ## - 'numbers sub-levels n.1, n.2 ... with unique ids (36, plus the 1.0 Green Zone walk)' and 'gives every sub-level a
 ##   script, a "what happens" and a source': over the levels ported (level 1 since 08: its 6 sub-levels, the 1.0 walk,
-##   the ids 1.1 to 1.5; the totals (37) and 7.3 with the last level, 14).
+##   the ids 1.1 to 1.5; levels 2 and 3 since 10: 3 and 4 sub-levels, 2.1 to 3.4; the totals (37) and 7.3 with the
+##   last level, 14).
 ## - "a game that cannot be lost earns less when played roughly, never nothing (mini()'s `rough`)": miniOptionsOf
-##   and the chapters (08 to 14).
-## - 'turns every marvel the dream can award into an object at home (8.2)': homeObject now; the marvels the chapters'
-##   scripts award with the chapters (08 to 14).
-## - 'every period word is spoken somewhere in the dream': the chapters' scripts (08 to 14).
+##   (story/minigames/miniGame.ts, phase 11) and the chapters (levels 1 to 3 have no mini(); 4 to 8 with 12 to 14).
+## - 'turns every marvel the dream can award into an object at home (8.2)': homeObject, and since phase 10 the marvels
+##   the ported chapters' sources award (level 3's three ships: `_marvels_awarded`); the TS's whole set (more than ten,
+##   the palace and the pedestal among them) with levels 7 and 8 (13, 14).
+## - 'every period word is spoken somewhere in the dream': since phase 10 over the ported chapters, each period word
+##   the TS's chapters of those levels speak (their literals, campaign/literals/chN) spoken in the port's chN.gd; every
+##   word of OLD_WORDS with the last level (14).
 ##
 ## Fixtures (scripts/godot/dump/campaign_rules.dump.ts, the real src/ modules over Chromium's localStorage; compared with
 ## CampaignCases.diff: whole numbers exactly, other numbers within check_near; objects with their keys in the TS's order
@@ -146,7 +150,7 @@ func test_has_the_eight_levels_in_order_with_their_titles() -> void:
 	check_eq(Titles.CHAPTER_TITLES[7], "Back to the Greenzone")
 	# CHAPTERS.map(c => c.number) is [1..8] and their titles CHAPTER_TITLES: the levels ported so far, in order.
 	var n: int = Chapters.CHAPTERS.size()
-	check(n >= 1, "level 1 is ported (phase 08)")
+	check(n >= 3, "levels 1 to 3 are ported (phase 10)")
 	var numbers: Array = []
 	var titles: Array = []
 	for c: CampaignTypes.ChapterDef in Chapters.CHAPTERS:
@@ -206,11 +210,30 @@ func test_parses_every_story_map_and_its_theme() -> void:
 ## homeObject's half of 'turns every marvel the dream can award into an object at home (8.2)' (the marvels the
 ## scripts award with the chapters).
 func test_turns_every_marvel_the_dream_can_award_into_an_object_at_home_8_2() -> void:
+	# The marvels the ported chapters award (the TS reads every chapter's source with /marvel: '...'/): each known.
+	var awarded: Array[String] = _marvels_awarded()
+	for m: String in awarded:
+		check(Home.KNOWN_MARVELS.has(m), m)
+	# Levels 1 to 3 award level 3's three ships (3.1), as ch1.ts to ch3.ts do.
+	if Chapters.CHAPTERS.size() == 3:
+		check_eq(awarded, ["THE HORSE TRANSPORTS", "THE GALLEYS", "THE GREAT SHIPS"] as Array[String], "levels 1 to 3")
 	check(Home.KNOWN_MARVELS.has("THE PALACE OF THE LION'S MOUTH"), "the palace is known")
 	check(Home.KNOWN_MARVELS.has("AN EMPTY PEDESTAL"), "the pedestal is known")
 	check_eq(Home.home_object("THE HIPPODROME"), "THE RUG (IT IS A RACETRACK)")
 	check_eq(Home.home_object("AN EMPTY PEDESTAL"), "AN EMPTY SPOT ON THE SHELF")
 	check_eq(Home.home_object("THE MOON"), "A SOUVENIR OF MOON")
+
+## The marvels the ported chapters' sources award, once each in source order (the TS's regex over ch*.ts, here over
+## the port's chN.gd: an Effects' `"marvel": "..."`).
+static func _marvels_awarded() -> Array[String]:
+	var re: RegEx = RegEx.create_from_string("\"marvel\": \"([^\"]+)\"")
+	var out: Array[String] = []
+	for ch: CampaignTypes.ChapterDef in Chapters.CHAPTERS:
+		var src: String = FileAccess.get_file_as_string("res://src/content/campaign/chapters/ch%d.gd" % ch.number)
+		for m: RegExMatch in re.search_all(src):
+			if not out.has(m.get_string(1)):
+				out.append(m.get_string(1))
+	return out
 
 # --- saves from before the Fourth Crusade rewrite (version 1) ---------------------------------------------------------
 
@@ -821,6 +844,25 @@ func test_colours_whole_period_words_only_longest_first_as_the_line_is_typed() -
 		half_text += String(sp["text"])
 	check_eq(half_text, line.substr(0, cut), "half typed")
 	check_eq(half[half.size() - 1], {"text": "THE HOLY ", "color": Names.OLD_WORD_COLOR}, "the word coloured as it is typed")
+
+
+## 'every period word is spoken somewhere in the dream', over the ported chapters (the header): each word of OLD_WORDS
+## the TS's chapters of those levels speak (in their uppercase literals, campaign/literals/chN) is in the port's chN.gd
+## (its text, `\\'` read as `'` as the TS reads its files).
+func test_every_period_word_is_spoken_somewhere_in_the_dream() -> void:
+	var ts: String = ""
+	var port: String = ""
+	for ch: CampaignTypes.ChapterDef in Chapters.CHAPTERS:
+		for e: Array in Fixtures.load("campaign/literals/ch%d" % ch.number):
+			ts += str(e[2]) + "\n"
+		port += FileAccess.get_file_as_string("res://src/content/campaign/chapters/ch%d.gd" % ch.number).replace("\\'", "'") + "\n"
+	var spoken: int = 0
+	for w: String in Names.OLD_WORDS:
+		if not ts.contains(w):
+			continue
+		spoken += 1
+		check(port.contains(w), w)
+	check(spoken > 0, "the ported levels speak some (%d)" % spoken)
 
 
 # --- the story cards (core/flow/story_cards.gd, ui/screens/story/story_card_layout.gd, phase 09) -----------------------

@@ -1,0 +1,6 @@
+{"source":"src/systems/story/funkLoop.ts","cases":{
+"parts":["radiator","echo-bucket","squeak-pulley","silver-trumpet","last-chalk","campaign-pot","mail-rings"],
+"stepsPerBeat":4,
+"pattern":[["radiator",0,null,null],["radiator",8,null,null],["radiator",16,null,null],["radiator",24,null,null],["radiator",4,"d:3fee666666666666","d:3fe999999999999a"],["radiator",12,"d:3fee666666666666","d:3fe999999999999a"],["radiator",20,"d:3fee666666666666","d:3fe999999999999a"],["radiator",28,"d:3fee666666666666","d:3fe999999999999a"],["radiator",31,"d:3ff0cccccccccccd","d:3fd999999999999a"],["echo-bucket",0,null,null],["echo-bucket",10,null,null],["echo-bucket",16,null,null],["echo-bucket",24,null,null],["campaign-pot",4,null,"d:3fe999999999999a"],["campaign-pot",12,null,"d:3fe999999999999a"],["campaign-pot",20,null,"d:3fe999999999999a"],["campaign-pot",28,null,"d:3fe999999999999a"],["mail-rings",6,null,"d:3feccccccccccccd"],["mail-rings",14,null,"d:3feccccccccccccd"],["mail-rings",22,null,"d:3feccccccccccccd"],["mail-rings",30,null,"d:3feccccccccccccd"],["last-chalk",2,null,null],["last-chalk",18,null,null],["squeak-pulley",15,null,"d:3fe999999999999a"],["silver-trumpet",27,null,null]],
+"bandIds":["echo-bucket","squeak-pulley","silver-trumpet","last-chalk","campaign-pot","mail-rings"]
+}}

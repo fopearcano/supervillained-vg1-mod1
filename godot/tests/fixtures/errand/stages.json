@@ -1,0 +1,14 @@
+{"source":"src/content/maps/errands/index.ts","cases":[
+{"key":"tourney","open":1404,"reached":1404},
+{"key":"farms","open":2772,"reached":2747},
+{"key":"lido","open":1717,"reached":1717},
+{"key":"sailingQuays","open":1727,"reached":1727},
+{"key":"deckToDeck","open":565,"reached":565},
+{"key":"zarawalls","open":1453,"reached":1453},
+{"key":"zarastreets","open":2048,"reached":2048},
+{"key":"wintercamp","open":2171,"reached":2171},
+{"key":"corfu","open":1159,"reached":1159},
+{"key":"burnedQuarter","open":2029,"reached":2029},
+{"key":"dreamScraps","open":1077,"reached":1077},
+{"key":"longWayRound","open":2503,"reached":2503}
+]}

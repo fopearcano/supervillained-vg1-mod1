@@ -22,13 +22,16 @@ extends TestCase
 ##   12.9, 13.1, -1, -12, -13, the infinities, NaN, 1e300, -0.5; and from inside the right room, where the nearest are
 ##   clear, -0.5, -11.5, -12.5 and 0.5: `slice` cuts a fraction toward zero, a floor would keep one more).
 ##
-## The it()s that wait for later code (each comes with it):
-## - "each piece is hidden by exactly one errand, the one its own scene plays": phase 10 (errand.ts and the dream
-##   chapters' scripts).
-## - "hides each kit piece on its errand stage, far off, clear of where he starts and of the errand's things": phase 10
-##   (errand.ts `errandPickups`; kitHideout itself on every one of those stages is in the fixtures now).
-## - "hides level 3's two pieces far apart on the one island (3.2 from San Nicolo, 3.4 from the market)": phase 10
-##   (errand.ts, the 3.2 and 3.4 errands).
+## The errand cases (phase 10; errand.gd and the chapters' scripts): "each piece is hidden by exactly one errand, the
+## one its own scene plays", "hides each kit piece on its errand stage, far off, clear of where he starts and of the
+## errand's things" and "hides level 3's two pieces far apart on the one island (3.2 from San Nicolo, 3.4 from the
+## market)". The TS's errandsByScene builds every chapter's scripts; here the ported levels' scripts are built with S
+## recording (their `errand` notes: ErrandCases.errands_by_scene, godot/tests/errand_cases.gd) and the levels not
+## ported yet (4 to 8) stand in from the fixture errand/calls (scripts/godot/dump/errand.vitest.dump.ts: the TS's own
+## errands, recorded by scene as the TS test's mock records them; each level's phase replaces its stand-in, 12 to 14).
+## The stage each piece's errand runs on and where he stands (the TS test's ERRAND_STAGE, kept by hand there) are the
+## fixture's; `errandPickups` runs on a real StoryScene of that stage (ErrandCases.scene_on), and each hideout is also
+## compared with the TS's, bit for bit.
 ## None needs the story walk's Forage glue (step B of phase 08): that glue (godot/src/story/walk/forage.gd, class Forage)
 ## is tested on real StoryScenes in test_forage_walk.gd, against the TS's scripted runs (fixtures forage_walk). "the
 ## dream levels name their bullies at the treats; the real world has none" runs over the chapters ported so far
@@ -108,6 +111,42 @@ func test_every_piece_is_drawn_a_story_item_sprite_and_written_in_capitals() -> 
 			check(Manifest.SPRITES[p.sprite].w <= 20, "%s: %d px wide" % [p.sprite, Manifest.SPRITES[p.sprite].w])
 		check_eq(p.name, p.name.to_upper())
 		check_eq(p.line, p.line.to_upper())
+
+## The TS's errandsByScene: each scene's errand defs, in the chapters' order (the header: the ported levels from their
+## scripts, the others from the fixture errand/calls). A ported scene's errands must be the fixture's scenes too.
+func _errands_by_scene() -> Dictionary:
+	var scripted: Dictionary = ErrandCases.errands_by_scene()
+	var out: Dictionary = {}
+	for c: Dictionary in Fixtures.load("errand/calls"):
+		var id: String = c["scene"]
+		if not out.has(id):
+			out[id] = []
+		if not ErrandCases.ported(id):
+			(out[id] as Array).append(ErrandCases.def_from(c["def"]))
+		elif scripted.has(id) and int(c["k"]) < (scripted[id] as Array).size():
+			(out[id] as Array).append(scripted[id][int(c["k"])])
+	for id: String in scripted:
+		check(out.has(id) and (out[id] as Array).size() == (scripted[id] as Array).size(), "%s: the TS's errands" % id)
+	return out
+
+func test_each_piece_is_hidden_by_exactly_one_errand_the_one_its_own_scene_plays() -> void:
+	var found: Dictionary = {}
+	var errands: Dictionary = _errands_by_scene()
+	for scene: String in errands:
+		for def: Dictionary in errands[scene]:
+			if not WalkStep._truthy(def.get("kit")):
+				continue
+			check(not found.has(def["kit"]), str(def["kit"]))
+			found[def["kit"]] = scene
+	var want: Dictionary = {}
+	for p: Kit.KitPiece in Kit.KIT_PIECES:
+		want[p.id] = p.scene
+	check_eq(found, want)
+	var keys: Array = found.keys()
+	keys.sort()
+	var ids: Array = Array(Kit.KIT_IDS).duplicate()
+	ids.sort()
+	check_eq(keys, ids)
 
 func test_a_find_counts_once_in_the_book_order_a_replay_adds_only_what_is_new() -> void:
 	var s: Dictionary = CampaignRules.new_campaign()
@@ -230,6 +269,94 @@ func test_lays_the_treats_from_where_he_stands_off_the_walk_ends_and_its_things_
 		for t: SvProjection.Vec2 in things:
 			check(JsMath.hypot(p.x - t.x, p.y - t.y) >= Config.STORY.FORAGE.PICKUP_CLEAR,
 				"%s off the things" % _vec_text(p))
+
+## Where Forage.hide_kit hides a piece (the TS test's hideoutOf): on its errand's stage, from where he stands, clear of
+## him and of the errand's things (`errand_pickups` on the real stage); {map, from, things, avoid, seed, at, ts}, `ts`
+## the TS's hideout (errand/calls).
+func _hideout_of(game: Game, piece: Kit.KitPiece, k: int, def: Dictionary) -> Dictionary:
+	var call: Dictionary = {}
+	for c: Dictionary in Fixtures.load("errand/calls"):
+		if c["scene"] == piece.scene and str(c["def"].get("kit")) == piece.id:
+			call = c
+	var stage: String = call["stage"]
+	var scene: StoryScene = ErrandCases.scene_on(game, piece.scene, stage, ErrandCases.def_from(call["at"]))
+	var map: GameMap = scene.world.map
+	var from: Level.TilePoint = Level.TilePoint.new(floori(scene.player.gx), floori(scene.player.gy))
+	var here: SvProjection.Vec2 = _v(scene.player.gx, scene.player.gy)
+	var things: Array[SvProjection.Vec2] = []
+	for q: Dictionary in Errand.errand_pickups(scene, def):
+		things.append(scene.marker(q["at"]))
+	var avoid: Array[SvProjection.Vec2] = [here]
+	avoid.append_array(things)
+	var seed_value: float = float(JsMath.i32(ForageRules.forage_seed(piece.scene, stage)) ^ (k + 1))
+	var out: Dictionary = {"map": map, "from": from, "things": things, "avoid": avoid, "seed": seed_value,
+		"at": ForageRules.kit_hideout(map, from, avoid, seed_value), "ts": call["hideout"]}
+	ErrandCases.free_scene(scene)
+	return out
+
+## The def of `piece`'s errand among its scene's.
+static func _def_of(errands: Dictionary, piece: Kit.KitPiece) -> Dictionary:
+	for def: Dictionary in errands.get(piece.scene, []):
+		if def.get("kit") == piece.id:
+			return def
+	return {}
+
+func test_hides_each_kit_piece_on_its_errand_stage_far_off_clear_of_where_he_starts_and_of_the_errand_s_things() -> void:
+	var errands: Dictionary = _errands_by_scene()
+	var game: Game = ErrandCases.begin()
+	for k: int in Kit.KIT_PIECES.size():
+		var piece: Kit.KitPiece = Kit.KIT_PIECES[k]
+		# What Forage.hide_kit avoids: where he stands, and the errand's things laid by its seed.
+		var def: Dictionary = _def_of(errands, piece)
+		check(not def.is_empty(), piece.id + ": its errand")
+		if def.is_empty():
+			continue
+		var h: Dictionary = _hideout_of(game, piece, k, def)
+		var map: GameMap = h["map"]
+		var at: SvProjection.Vec2 = h["at"]
+		check((h["things"] as Array).size() > 0, piece.id)
+		check(at != null, piece.id)
+		if at == null:
+			continue
+		var again: SvProjection.Vec2 = ForageRules.kit_hideout(map, h["from"], h["avoid"], h["seed"])
+		check(again != null and again.x == at.x and again.y == at.y, piece.id + ": the same again")
+		var ts: Dictionary = h["ts"]
+		check(JsNumber.raw(at.x) == JsNumber.raw(float(ts["x"])) and JsNumber.raw(at.y) == JsNumber.raw(float(ts["y"])),
+			"%s: %s, the TS %s" % [piece.id, _vec_text(at), str(ts)])
+		for q: SvProjection.Vec2 in h["avoid"]:
+			check(JsMath.hypot(at.x - q.x, at.y - q.y) >= Config.STORY.KIT.CLEAR, piece.id)
+		var i: int = floori(at.x)
+		var j: int = floori(at.y)
+		check(map.is_walkable(i, j), piece.id + ": walkable")
+		check(map.prop_at(i, j) == null, piece.id + ": no prop")
+		var from: Level.TilePoint = h["from"]
+		var reach: PackedInt32Array = map.bfs(from.i, from.j)
+		var d: int = reach[map.index(i, j)]
+		check(d >= 0, piece.id + ": reached")
+		# Among the farthest of the reachable ground.
+		var farther: int = 0
+		var all: int = 0
+		for q: int in reach.size():
+			if reach[q] < 0:
+				continue
+			all += 1
+			if reach[q] > d:
+				farther += 1
+		check(float(farther) / float(all) <= Config.STORY.KIT.FAR_SHARE, "%s: %d of %d farther" % [piece.id, farther, all])
+	ErrandCases.end(game)
+
+func test_hides_level_3_s_two_pieces_far_apart_on_the_one_island_3_2_from_san_nicolo_3_4_from_the_market() -> void:
+	var errands: Dictionary = _errands_by_scene()
+	var game: Game = ErrandCases.begin()
+	var at: Array[SvProjection.Vec2] = []
+	for id: String in ["surcoat", "lance"]:
+		var k: int = Kit.KIT_IDS.find(id)
+		var piece: Kit.KitPiece = Kit.KIT_PIECES[k]
+		at.append(_hideout_of(game, piece, k, _def_of(errands, piece))["at"])
+	check(at[0] != null and at[1] != null, "both hidden")
+	if at[0] != null and at[1] != null:
+		check(JsMath.hypot(at[0].x - at[1].x, at[0].y - at[1].y) >= 20, "%s and %s" % [_vec_text(at[0]), _vec_text(at[1])])
+	ErrandCases.end(game)
 
 func test_a_hideout_prefers_cover_a_wall_or_a_thing_beside_it() -> void:
 	var map: GameMap = GameMap.new(Level.parse_ascii_map([

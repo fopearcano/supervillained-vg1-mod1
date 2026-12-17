@@ -1,5 +1,5 @@
 /**
- * The Wonders Book against the TS (godot/src/ui/screens/story/book_scene.gd and the band page's stub,
+ * The Wonders Book against the TS (godot/src/ui/screens/story/book_scene.gd and the band page as the Book holds it,
  * godot/src/ui/story/band/band_page.gd; godot/tests/unit/test_book_scene.gd), computed in the harness's Chromium with
  * src/ui/screens/story/bookScene.ts and src/ui/story/band/bandPage.ts built on the booted game (its pixel font and
  * textures: real PIXI, no mocks). The game the Book gets is the page's with its own Input (a new one) and an audio whose
@@ -511,7 +511,7 @@ function runs(): unknown[] {
       ['resize', 431, 201],
       tab, ['update'],
       ['resize', -201, -431],
-      // (At 164 x 258 the drummer's pad reaches down over < BACK and takes its taps: the stub has no pads.)
+      // (At 164 x 258 the drummer's pad reaches down over < BACK and takes its taps: no tap on < BACK there.)
       ['resize', 164, 258],
       ['resize', 192, 420],
       prev, ['update'],

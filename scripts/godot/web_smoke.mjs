@@ -15,6 +15,15 @@
  * a response of 400 or more, HTML answered for a file, a screen that did not change where a key should have changed it,
  * or a title that is blank. The Godot web build has no automation hook (no Sv in the page), so the waits are wall-clock
  * time, generous for SwiftShader.
+ *
+ *   npm run godot:websmoke -- --band               (phase 10) the full game's web build as a debug export
+ *                                                 (scripts/godot/export.sh web-debug, build/web-debug/), then its band:
+ *
+ * the title, F2 (the DEBUG menu of a debug build), down to BAND and confirm (the Wonders Book on the One-Dog Band's
+ * page, every instrument found and the radiator struck), Enter on the first pad (the echo bucket struck: its sound
+ * once), the arrows to PLAY and Enter (the funk loop), then up to a pad and Enter (its part drops out on the next
+ * beat), PLAY again (STOP). Screenshots band-*.png; it fails as the edition's run does. The web's Sample playback is
+ * Godot's default there; headless Chromium plays to no device, so the owner's ear on the web build is the real check.
  */
 import { execFileSync } from 'node:child_process';
 import { createReadStream, existsSync, mkdirSync, statSync, writeFileSync } from 'node:fs';
@@ -36,11 +45,13 @@ const check = (ok, what) => {
   return ok;
 };
 
+const BAND = process.argv.includes('--band');
+const DEFAULT_DIST = BAND ? 'build/web-debug' : 'build/web-greenzone';
 const distArg = process.argv.indexOf('--dist');
-const dist = resolve(ROOT, distArg >= 0 ? process.argv[distArg + 1] ?? 'build/web-greenzone' : 'build/web-greenzone');
+const dist = resolve(ROOT, distArg >= 0 ? process.argv[distArg + 1] ?? DEFAULT_DIST : DEFAULT_DIST);
 if (distArg < 0) {
-  console.log('websmoke: exporting "Web Green Zone"');
-  execFileSync('bash', ['scripts/godot/export.sh', 'web-greenzone'], { cwd: ROOT, stdio: 'inherit' });
+  console.log(BAND ? 'websmoke: exporting "Web" as a debug build' : 'websmoke: exporting "Web Green Zone"');
+  execFileSync('bash', ['scripts/godot/export.sh', BAND ? 'web-debug' : 'web-greenzone'], { cwd: ROOT, stdio: 'inherit' });
 }
 for (const f of ['index.html', 'index.js', 'index.wasm', 'index.pck']) {
   if (!existsSync(join(dist, f))) {
@@ -195,35 +206,74 @@ try {
   // The blurred, filmed park behind it: no flat colour over a fifth of the screen (the backdrop missing leaves the
   // game's background colour under the beams: phase 06's FilterStack bug).
   check(dominant(title) < 0.2, `the backdrop is drawn behind the title (the commonest colour covers ${(dominant(title) * 100).toFixed(1)} %)`);
-  // OPTIONS: down to it, confirm; Escape back to the title.
-  await press('ArrowDown');
-  await press('Enter');
-  const options = await shot('options', 2000);
-  check(changed(title, options) > 0.05, `OPTIONS opens over the title (${(changed(title, options) * 100).toFixed(1)} % changed)`);
-  await press('Escape');
-  const back = await shot('title-again', 2000);
-  check(changed(options, back) > 0.05, `Escape closes OPTIONS (${(changed(options, back) * 100).toFixed(1)} % changed)`);
-  // PLAY: up to it, confirm: the briefing (under a glitch).
-  await press('ArrowUp');
-  await press('Enter');
-  const briefing = await shot('briefing', 3500);
-  check(changed(back, briefing) > 0.05, `PLAY opens the briefing (${(changed(back, briefing) * 100).toFixed(1)} % changed)`);
-  // The walk: Space, then the stick held up a while.
-  await press('Space');
-  await wait(1500);
-  await page.keyboard.down('ArrowUp');
-  await wait(1500);
-  await page.keyboard.up('ArrowUp');
-  const walk = await shot('walk', 500);
-  check(changed(briefing, walk) > 0.05, `Space starts the walk (${(changed(briefing, walk) * 100).toFixed(1)} % changed)`);
-  // The pause: Escape.
-  await press('Escape');
-  const pause = await shot('pause', 1500);
-  check(changed(walk, pause) > 0.02, `Escape pauses the walk (${(changed(walk, pause) * 100).toFixed(1)} % changed)`);
-  check(errors.length === 0, `no page or console error${errors.length ? `:\n  ${errors.slice(0, 12).join('\n  ')}` : ''}`);
-  check(failed.length === 0, `no failed request${failed.length ? `:\n  ${failed.join('\n  ')}` : ''}`);
-  check(bad.length === 0, `no 404 nor HTML for a file${bad.length ? `:\n  ${bad.join('\n  ')}` : ''}`);
-  console.log(`websmoke: screenshots in ${relative(ROOT, OUT)}/ (${Date.now() - t0} ms)`);
+  if (BAND) {
+    // F2: the DEBUG menu (a debug build); BAND is its tenth row (GREEN ZONE, OPTIONS, CONTROLS, CONFIRM, SPRITES,
+    // SOUNDS, STAGES, PLAY SCENE, STORY UI, BAND).
+    await press('F2');
+    const debug = await shot('band-debug-menu', 1500);
+    check(changed(title, debug) > 0.05, `F2 opens the DEBUG menu (${(changed(title, debug) * 100).toFixed(1)} % changed)`);
+    for (let k = 0; k < 9; k++) await press('ArrowDown');
+    await press('Enter');
+    const bandPage = await shot('band-page', 2500);
+    check(changed(debug, bandPage) > 0.05, `BAND opens the Book on the band's page (${(changed(debug, bandPage) * 100).toFixed(1)} % changed)`);
+    // The first pad (the echo bucket) has the focus: Enter strikes it (its drawing jumps for PAD_ANIM, 0.45 s, and its
+    // sound plays once): the first of a few shots that differs from the page.
+    await page.keyboard.press('Enter');
+    let moved = 0;
+    for (let k = 0; k < 8 && moved <= 0.0005; k++) moved = changed(bandPage, await shot('band-struck', 60));
+    check(moved > 0.0005, `Enter strikes the first pad (${(moved * 100).toFixed(2)} % changed)`);
+    // Down three times (the pads two by three, then the drummer), right: PLAY; Enter: the funk loop.
+    await wait(800);
+    for (const k of ['ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowRight']) await press(k);
+    const focused = await shot('band-play-focused', 400);
+    await press('Enter');
+    const playing = await shot('band-playing', 3000);
+    check(changed(focused, playing) > 0.005, `PLAY starts the loop: STOP shows, the pads move (${(changed(focused, playing) * 100).toFixed(2)} % changed)`);
+    // Up: a pad above PLAY; Enter: its part drops out on the next beat (OUT on it, its drawing faded).
+    await press('ArrowUp');
+    await press('Enter');
+    const out = await shot('band-part-out', 2500);
+    check(changed(playing, out) > 0.005, `a part toggled out on the beat (${(changed(playing, out) * 100).toFixed(2)} % changed)`);
+    // Back to PLAY (down) and Enter: STOP.
+    await press('ArrowDown');
+    await press('Enter');
+    const stopped = await shot('band-stopped', 1500);
+    check(changed(out, stopped) > 0.002, `STOP (${(changed(out, stopped) * 100).toFixed(2)} % changed)`);
+    check(errors.length === 0, `no page or console error${errors.length ? `:\n  ${errors.slice(0, 12).join('\n  ')}` : ''}`);
+    check(failed.length === 0, `no failed request${failed.length ? `:\n  ${failed.join('\n  ')}` : ''}`);
+    check(bad.length === 0, `no 404 nor HTML for a file${bad.length ? `:\n  ${bad.join('\n  ')}` : ''}`);
+    console.log(`websmoke: screenshots in ${relative(ROOT, OUT)}/ (${Date.now() - t0} ms)`);
+  } else {
+    // OPTIONS: down to it, confirm; Escape back to the title.
+    await press('ArrowDown');
+    await press('Enter');
+    const options = await shot('options', 2000);
+    check(changed(title, options) > 0.05, `OPTIONS opens over the title (${(changed(title, options) * 100).toFixed(1)} % changed)`);
+    await press('Escape');
+    const back = await shot('title-again', 2000);
+    check(changed(options, back) > 0.05, `Escape closes OPTIONS (${(changed(options, back) * 100).toFixed(1)} % changed)`);
+    // PLAY: up to it, confirm: the briefing (under a glitch).
+    await press('ArrowUp');
+    await press('Enter');
+    const briefing = await shot('briefing', 3500);
+    check(changed(back, briefing) > 0.05, `PLAY opens the briefing (${(changed(back, briefing) * 100).toFixed(1)} % changed)`);
+    // The walk: Space, then the stick held up a while.
+    await press('Space');
+    await wait(1500);
+    await page.keyboard.down('ArrowUp');
+    await wait(1500);
+    await page.keyboard.up('ArrowUp');
+    const walk = await shot('walk', 500);
+    check(changed(briefing, walk) > 0.05, `Space starts the walk (${(changed(briefing, walk) * 100).toFixed(1)} % changed)`);
+    // The pause: Escape.
+    await press('Escape');
+    const pause = await shot('pause', 1500);
+    check(changed(walk, pause) > 0.02, `Escape pauses the walk (${(changed(walk, pause) * 100).toFixed(1)} % changed)`);
+    check(errors.length === 0, `no page or console error${errors.length ? `:\n  ${errors.slice(0, 12).join('\n  ')}` : ''}`);
+    check(failed.length === 0, `no failed request${failed.length ? `:\n  ${failed.join('\n  ')}` : ''}`);
+    check(bad.length === 0, `no 404 nor HTML for a file${bad.length ? `:\n  ${bad.join('\n  ')}` : ''}`);
+    console.log(`websmoke: screenshots in ${relative(ROOT, OUT)}/ (${Date.now() - t0} ms)`);
+  }
 } finally {
   await browser.close();
   server.close();

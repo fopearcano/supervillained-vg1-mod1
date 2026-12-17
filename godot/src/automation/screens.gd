@@ -91,6 +91,38 @@ const SCENARIOS: Dictionary[String, String] = {
 	"gz-ambush-after": "recipe_gz_ambush",
 	"story-1.1-visor": "recipe_story_1_1",
 	"story-1.1-walking": "recipe_story_1_1",
+	"story-2.1-helm": "recipe_story_2_1",
+	"story-2.3-second-pickup": "recipe_story_2_3",
+	"story-3.4": "recipe_story_3_4",
+	"story-3.4-new": "recipe_story_3_4_new",
+	"story-3.4-globe": "recipe_story_3_4_globe",
+	"env-new-ch02-jerusalem": "recipe_env",
+	"env-new-ch02-fair": "recipe_env",
+	"env-new-ch02-road": "recipe_env",
+	"env-new-ch03-venice": "recipe_env",
+	"env-new-ch03-venice-landscape": "recipe_env",
+	"env-new-ch03-lido": "recipe_env",
+	"env-new-ch03-lido-landscape": "recipe_env",
+	"env-new-ch03-stMarks": "recipe_env",
+	"env-new-ch03-stMarks-landscape": "recipe_env",
+	"env-new-ch03-venice-piazza": "recipe_env",
+	"env-new-ch03-venice-molo": "recipe_env",
+	"env-new-ch03-lido-sanNicolo": "recipe_env",
+	"env-new-ch03-lido-camp": "recipe_env",
+	"env-new-ch03-stMarks-apse": "recipe_env",
+	"env-new-ch03-venice-arsenale": "recipe_env",
+	"env-current-ch02-jerusalem": "recipe_env",
+	"env-current-ch02-fair": "recipe_env",
+	"env-current-ch02-road": "recipe_env",
+	"env-current-ch03-venice": "recipe_env",
+	"env-current-ch03-lido": "recipe_env",
+	"env-current-ch03-stMarks": "recipe_env",
+	"env-current-ch03-venice-piazza": "recipe_env",
+	"env-current-ch03-venice-molo": "recipe_env",
+	"env-current-ch03-lido-sanNicolo": "recipe_env",
+	"env-current-ch03-lido-camp": "recipe_env",
+	"env-current-ch03-stMarks-apse": "recipe_env",
+	"env-current-ch03-venice-arsenale": "recipe_env",
 	"story-ui-line": "recipe_story_ui",
 	"story-ui-line-old-word": "recipe_story_ui",
 	"story-ui-prof": "recipe_story_ui",
@@ -129,6 +161,26 @@ const STAGE_SHOTS: Dictionary[String, Array] = {
 	"stage-stmarks-current": ["stMarks", "current", "flat"],
 	"stage-lido-current": ["lido", "current", "flat"],
 }
+
+## The stages of levels 2 and 3 (phase 10; scripts/godot/ts_shots.mjs ENV_SHOTS, the same list; the shots of
+## scripts/capture_environment_screens.mjs, stepped): label -> [sub-level, the stage it shows, where Zampano stands (an
+## Array [gx, gy]) or null]. Scenario `env-<bank>-<label>[-landscape]` (recipe_env).
+const ENV_SHOTS: Dictionary[String, Array] = {
+	"ch02-jerusalem": ["2.1", "jerusalem", null],
+	"ch02-fair": ["2.2", "fair", null],
+	"ch02-road": ["2.3", "road", null],
+	"ch03-venice": ["3.1", "venice", null],
+	"ch03-lido": ["3.2", "lido", null],
+	"ch03-stMarks": ["3.3", "stMarks", null],
+	"ch03-venice-piazza": ["3.1", "venice", [11.5, 55.5]],
+	"ch03-venice-molo": ["3.1", "venice", [20.5, 50.5]],
+	"ch03-lido-sanNicolo": ["3.2", "lido", [18.5, 26.5]],
+	"ch03-lido-camp": ["3.2", "lido", [46.5, 27.5]],
+	"ch03-stMarks-apse": ["3.3", "stMarks", [13.5, 4.5]],
+	"ch03-venice-arsenale": ["3.1", "venice", [6.5, 9.5]],
+}
+## Steps after the stage is set and Zampano placed (the environment script waits 350 ms).
+const ENV_AFTER: int = 21
 
 ## A stage walk's recipe, scripts/lockCaptures.mjs's capture `gz-world-curved` step for step: STAGE_SETTLE steps, the
 ## stick held at STAGE_HOLD for STAGE_HOLD_STEPS steps (Input.override, the lock's `hold`), STAGE_AFTER steps, the shot.
@@ -797,6 +849,156 @@ func recipe_story_1_1() -> bool:
 		return false
 	hold(0.5, -0.5, 90)
 	return await shot("story-1.1-walking")
+
+
+# --- phase 10: levels 2 and 3 (scripts/lockCaptures.mjs's story-2.1, story-2.3, stage('3.4'), story-3.4-globe) -------
+
+## scripts/lockCaptures.mjs, capture `story-2.1` (2.1: the great helm; standing still, the visor slides down), shot
+## story-2.1-helm, step for step: the page at `?story=2.1` (open_story_page), 30 steps, skipped on to the walk
+## (skip_to), 150 steps, the visor down, the shot.
+func recipe_story_2_1() -> bool:
+	if not open_story_page("2.1"):
+		return false
+	step(30)
+	if not skip_to(["WalkStep"] as Array[String]):
+		return false
+	step(150)
+	var visor: float = (game.scenes.top as StoryScene).visor
+	if not (visor > 0.5):
+		return fail("the visor is not down (%s)" % JsNumber.to_str(visor))
+	return await shot("story-2.1-helm")
+
+
+## scripts/lockCaptures.mjs, capture `story-2.3` (2.3: after the second pickup, the cut-in that once left the walk
+## without its controls), shot story-2.3-second-pickup, step for step: the page at `?story=2.3`, 30 steps, skipped on to
+## the second walk, 30 steps; for the markers '2' and '3': Zampano put on it (toMarker), 30 steps, continue pressed
+## until the walk is the current step again (backToWalk); 30 steps, the walk wanting its controls, the shot.
+func recipe_story_2_3() -> bool:
+	if not open_story_page("2.3"):
+		return false
+	step(30)
+	if not skip_to(["WalkStep"] as Array[String], 2):
+		return false
+	step(30)
+	for m: String in ["2", "3"]:
+		if not to_marker(m):
+			return false
+		step(30)
+		if not back_to_walk():
+			return false
+	step(30)
+	if not (game.scenes.top as StoryScene).controls_wanted:
+		return fail("the walk has no controls after the second pickup")
+	return await shot("story-2.3-second-pickup")
+
+
+## scripts/lockCaptures.mjs's `stage('3.4')` (a story stage: its first walk, mini-game or choice, 54 steps in), shot
+## story-3.4: the page at `?story=3.4`, 30 steps, skipped on to a WalkStep, MiniGameStep or AskStep, 54 steps, the shot.
+func recipe_story_3_4() -> bool:
+	return await _story_stage("3.4", 54, "story-3.4")
+
+
+## `stage('3.4', 54, 'new')`: the same at `?story=3.4&art=new` (the vibrant bank loaded first, when the run's is not).
+func recipe_story_3_4_new() -> bool:
+	if EnvironmentArt.environment_art_bank() != "new":
+		EnvironmentArt.preload_environment_art("new")
+	return await _story_stage("3.4", 54, "story-3.4-new")
+
+
+## scripts/lockCaptures.mjs, capture `story-3.4-globe` (OPTIONS > WORLD, a trial: a story stage on the globe), the page
+## at `?story=3.4&world=globe` (the run's WORLD look set to globe first, as `--world=globe`), then as stage('3.4').
+func recipe_story_3_4_globe() -> bool:
+	game.world_look = "globe"
+	return await _story_stage("3.4", 54, "story-3.4-globe")
+
+
+## A stage of levels 2 and 3 (phase 10; ENV_SHOTS; its TS twin ts_shots.mjs's envShot, step for step): the art bank
+## of the name loaded when the run's is another, the page at `?story=<id>&art=<bank>` (open_story_page), 30 steps, then
+## the scene skipped on (debug_skip, 6 steps) until its stage is the one named (at most 100 times), the dialogue box and
+## the cards hidden, Zampano put at the place given (the camera snapped on him), ENV_AFTER steps, the shot (named as the
+## scenario without its sideways suffix).
+func recipe_env() -> bool:
+	var rest: String = _wanted.trim_prefix("env-")
+	var bank: String = rest.get_slice("-", 0)
+	var label: String = rest.substr(bank.length() + 1)
+	if not ENV_SHOTS.has(label) or (bank != "new" and bank != "current"):
+		return fail("screens: no stage shot %s" % _wanted)
+	var spec: Array = ENV_SHOTS[label]
+	if EnvironmentArt.environment_art_bank() != bank:
+		EnvironmentArt.preload_environment_art(bank)
+	if not open_story_page(spec[0]):
+		return false
+	step(30)
+	var actual: String = ""
+	for k: int in 100:
+		var t: SvScene = top()
+		actual = (t as StoryScene).map_key if t is StoryScene else ""
+		if actual == spec[1]:
+			break
+		if t == null or not t.has_method("debug_skip"):
+			break
+		t.call("debug_skip")
+		step(6)
+	if actual != spec[1]:
+		return fail("expected the stage %s, got %s" % [spec[1], actual])
+	var s: StoryScene = top() as StoryScene
+	s.dialogue.visible = false
+	s.cards.visible = false
+	var at: Variant = spec[2]
+	if at != null:
+		var gx: float = float(at[0])
+		var gy: float = float(at[1])
+		if not s.world.map.is_walkable(floori(gx), floori(gy)):
+			return fail("(%s, %s) is not walkable on %s" % [JsNumber.to_str(gx), JsNumber.to_str(gy), spec[1]])
+		s.player.set_grid_position(gx, gy)
+		s.world.snap_camera()
+	if EnvironmentArt.environment_art_bank() != bank:
+		return fail("the art bank is %s, not %s" % [EnvironmentArt.environment_art_bank(), bank])
+	step(ENV_AFTER)
+	return await shot(_wanted)
+
+
+func _story_stage(id: String, after: int, shot_name: String) -> bool:
+	if not open_story_page(id):
+		return false
+	step(30)
+	if not skip_to(["WalkStep", "MiniGameStep", "AskStep"] as Array[String]):
+		return false
+	step(after)
+	return await shot(shot_name)
+
+
+## scripts/lockCaptures.mjs's `currentStep`: the story scene's current step's kind without its ResumeStep wrapper ("" when
+## none or no story scene).
+func current_step() -> String:
+	var t: SvScene = top()
+	if not t is StoryScene:
+		return ""
+	var c: Variant = (t as StoryScene).current
+	while c != null and (c as Step).kind == "ResumeStep":
+		c = (c as Object).get("inner")
+	return (c as Step).kind if c != null else ""
+
+
+## scripts/lockCaptures.mjs's `toMarker`: the player moved onto marker `m` (dx, dy off it).
+func to_marker(m: String, dx: float = 0.0, dy: float = 0.0) -> bool:
+	var t: SvScene = top()
+	if not t is StoryScene:
+		return fail("no story scene (%s)" % top_kind())
+	var s: StoryScene = t as StoryScene
+	var p: SvProjection.Vec2 = s.marker(m)
+	s.player.set_grid_position(p.x + dx, p.y + dy)
+	return true
+
+
+## scripts/lockCaptures.mjs's `backToWalk`: continue pressed (20 steps after each) until the walk is the current step
+## again (a card or a line cut in), at most `max_tries` times.
+func back_to_walk(max_tries: int = 30) -> bool:
+	for k: int in max_tries:
+		if current_step() == "WalkStep":
+			return true
+		press("confirm", 20)
+	return fail("the walk did not come back (%s)" % current_step())
 
 
 # --- phase 09: the story's screens (scripts/lockCaptures.mjs's couch, glossary, story-pause, story-snap) ---------------

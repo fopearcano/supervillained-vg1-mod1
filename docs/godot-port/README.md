@@ -348,7 +348,7 @@ All wrap Godot in `timeout`. Run from the repository root.
 | `npm run godot:playtest -- [the playtest flags]` | the autopilot through the campaign, headless; the report in the TS format | 09+ |
 | `npm run godot:compare-playtest -- <report> <baseline> [--only=<ids>] [--noise=<ids>]` | outcome-level comparison with `docs/baselines/playtest-*.md` (section 6, tier 3) | 09+ |
 | `npm run godot:web` / `godot:web:greenzone` | presets "Web" / "Web Green Zone" into `build/web/`, `build/web-greenzone/` | 00, 06 |
-| `npm run godot:websmoke` | serves a web export with real 404s, loads it in Playwright Chromium, screenshot, fails on errors | 06 |
+| `npm run godot:websmoke [-- --band]` | serves a web export with real 404s, loads it in Playwright Chromium, screenshot, fails on errors; `--band` (10): the full game's debug web build (`scripts/godot/export.sh web-debug`) played through DEBUG > BAND (the band's page, PLAY, a part out, STOP) | 06, 10 |
 | `npm run godot:apk` / `godot:apk:greenzone` / `godot:release` / `godot:release:greenzone` | presets "Android" / "Android Green Zone" (debug) / "Android Release" / "Android Green Zone Release" into `build/apk/`, all signed with the port key | 00, 06, 17 |
 | `npm run godot:tools-data` | the tables the tools read (`godot/data/tools.json`), written by the Godot game; `-- --check` | 16 |
 | `npm run godot:lock -- prove\|record\|check [playtest\|save\|pixels]` | the Godot locks against `docs/baselines-godot/` | 15 |

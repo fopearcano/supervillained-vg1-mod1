@@ -39,6 +39,12 @@ const BAKED: String = "res://art-baked/audio/"
 ## under the harness (scripts/harness.mjs reports autoplay as disallowed).
 static var locked: bool = false
 
+## Godot-only: the app went to the background (`hidden` true) or came back: the TS's document 'visibilitychange', to
+## which the band's LoopPlayer listens (ui/story/band/loop_player.gd). Emitted by `_visibility` after the engine's own
+## handling (the TS registers the engine's listener first), whether or not sound was ever unlocked (the document's
+## event comes either way).
+signal hidden_changed(hidden: bool)
+
 
 class Clip:
 	var buffer: AudioStream
@@ -626,6 +632,7 @@ func _notification(what: int) -> void:
 ## The TS's document 'visibilitychange' listener.
 func _visibility(hidden: bool) -> void:
 	if _ctx == null:
+		hidden_changed.emit(hidden)
 		return
 	if hidden:
 		if _playing_element != null:
@@ -635,6 +642,7 @@ func _visibility(hidden: bool) -> void:
 		_resume()
 		if _playing_element != null and _want_music:
 			AudioEngine._play_element(_playing_element)
+	hidden_changed.emit(hidden)
 
 
 ## ctx.suspend(): the clock stops and so does every sound, where it is. (Twice in a row is once, as for the TS's

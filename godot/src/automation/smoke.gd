@@ -8,9 +8,10 @@
 ## (DEBUG > SOUNDS: every effect and track played, on an unlocked engine of its own: the game's stays locked); phase 04
 ## `stages` (DEBUG > STAGES: every stage walked in both art banks and each WORLD look); phase 05 `walk` (the TS smoke's
 ## walk checks: the band's ambush, Bagnaskiz's attack, the bark-back); phase 09 `progress`, `menus` (its story part:
-## the walk's is `menus-walk`, phase 06) and `controls` (the TS smoke's groups of those names, level 1 standing for the
-## later levels they play: see "phase 09" below); later phases add the TS smoke's other groups (trick, toll, band, kit
-## 10, keys 11-12, the rest 15).
+## the walk's is `menus-walk`, phase 06) and `controls` (the TS smoke's groups of those names, the ported levels standing
+## for the later ones they play: 2.1 for 6.1 in `progress` and 2.3 itself in `controls` since phase 10); phase 10
+## `trick`, `toll` (automation/smoke_fights.gd) and `band`, `kit` (automation/smoke_band.gd); later phases add the TS
+## smoke's other groups (keys 11-12, the rest 15).
 ##
 ## Phase 07, the story's sub-levels: `--story=<id>` (`npm run godot:smoke -- <id>...`: scripts/godot/smoke.sh runs one
 ## for each id) plays that sub-level as scripts/story-smoke.mjs plays each one (`play_skipping`: `debugPlay`, then every
@@ -39,6 +40,10 @@ const GROUPS: Dictionary[String, String] = {
 	"progress": "group_progress",
 	"menus": "group_menus",
 	"controls": "group_controls",
+	"trick": "group_trick",
+	"toll": "group_toll",
+	"band": "group_band",
+	"kit": "group_kit",
 }
 
 ## The groups the Green Zone test edition plays (`--edition=greenzone`: no DEBUG menu, no story; the whole run plays
@@ -1786,9 +1791,12 @@ const PAUSE_QUIT: int = 7
 const GZ_PAUSE_ROWS: Array[String] = ["RESUME", "RESTART", "SKIP SCENE", "SOUND:", "MUSIC:", "SOUNDS:", "CONTROLS",
 	"QUIT TO TITLE"]
 const GZ_PAUSE_SKIP: int = 2
-## The scene that stands for the TS's 6.1 in `progress` (a saved campaign's scene, restarted, quit and skipped): 1.2,
-## whose first seconds change nothing in the campaign (a line, then the walk behind the Professor), as 6.1's do.
-const PROGRESS_SCENE: String = "1.2"
+## The scene that stands for the TS's 6.1 (level 6: phase 12) in `progress` (a saved campaign's scene, restarted, quit
+## and skipped): 2.1, the dream's first scene, which fades Sentiment on entry as every dream scene does (6.1 too:
+## StoryScene.enter, CampaignRules.fade_sentiment), and whose first seconds change nothing in the campaign (the stage
+## and the great helm, then its cards), as 6.1's (the stage, then a card). The group's choice is no choice of the
+## script (`_choose`: the scene's `apply`, as the TS's `choose`), so any scene serves; this one plays the TS's code path.
+const PROGRESS_SCENE: String = "2.1"
 
 
 ## A key pressed (`page.keyboard.press`), then the TS's `wait(ms)`.
@@ -1991,14 +1999,34 @@ func _touch_tap(cx: float, cy: float) -> void:
 		game.input.handle_event(e, game.time)
 
 
+## story-smoke.mjs's `trickChecks` (automation/smoke_fights.gd).
+func group_trick() -> bool:
+	return await SmokeFights.new(self).trick()
+
+
+## story-smoke.mjs's `tollChecks` (automation/smoke_fights.gd).
+func group_toll() -> bool:
+	return await SmokeFights.new(self).toll()
+
+
+## story-smoke.mjs's `bandChecks` (automation/smoke_band.gd).
+func group_band() -> bool:
+	return await SmokeBand.new(self).band()
+
+
+## story-smoke.mjs's `kitChecks` (automation/smoke_band.gd).
+func group_kit() -> bool:
+	return await SmokeBand.new(self).kit()
+
+
 ## story-smoke.mjs's `progressChecks`: what a story scene changes is saved only when it ends: RESTART SCENE and QUIT TO
 ## TITLE drop the attempt (keeping its play time), SKIP SCENE keeps it; RESTART SCENE and SKIP SCENE ask first, and NO
 ## changes nothing. The Green Zone walk's SKIP SCENE completes 1.0 and goes on into 1.1. A version-2 save's CONTINUE
 ## plays the rewritten Level 1 scenes and goes on. Played through the pause menus with the keyboard, checked against the
-## real save. The TS's 6.1 is 1.2 here (PROGRESS_SCENE). Left out until a later level is ported: "6.1 fades Sentiment
-## on entry" and "the feeling fades once, not once per attempt" (no level-1 scene fades it: level 1 is not the dream;
-## the fade's first scenes, level 2's, come in phase 10); the version-2 save going on to 4.2 (phase 11) is, here, the
-## end of the ported levels: the Professor's card, NOT PORTED YET (a debug build) and the story's menu.
+## real save. The TS's 6.1 is 2.1 here (PROGRESS_SCENE: Sentiment fades on entering it, once per scene, not once per
+## attempt). Left out until level 4 is ported (phase 11): the version-2 save going on to 4.2 is, here, the end of the
+## ported levels (that save has levels 2 and 3 done): the Professor's card, NOT PORTED YET (a debug build) and the
+## story's menu.
 func group_progress() -> bool:
 	var f: Flow = flow() as Flow
 	var s: StoryFlow = story()
@@ -2006,7 +2034,7 @@ func group_progress() -> bool:
 		return false
 	_fresh_page(f)
 	_settle()
-	# A saved campaign with Sentiment to spend (the TS's 6.1 fades it on entry; 1.2 does not: see above).
+	# A saved campaign with Sentiment to spend; 2.1 (the TS's 6.1) fades it on entry.
 	Runner._clear_dir(Storage.dir)
 	s.debug_reset()
 	(s.state["meters"] as Dictionary)["sentiment"] = 40.0
@@ -2018,10 +2046,8 @@ func group_progress() -> bool:
 	_choose()
 	wait_ms(700)
 	var saved: Dictionary = _saved()
-	# (TS: "6.1 fades Sentiment on entry": phase 10.) What it stands on here: the scene on top, its campaign as saved.
-	check(first["name"] == "StoryScene" and first["sub"] == PROGRESS_SCENE and _meter(first, "sentiment") == 40.0,
-		"%s starts on the saved campaign (Sentiment %s; the TS's 6.1 fades it on entry: phase 10)" % [PROGRESS_SCENE,
-		JsNumber.to_str(_meter(first, "sentiment"))])
+	check(first["name"] == "StoryScene" and first["sub"] == PROGRESS_SCENE and _meter(first, "sentiment") < 40,
+		"%s fades Sentiment on entry (%s)" % [PROGRESS_SCENE, JsNumber.to_str(_meter(first, "sentiment"))])
 	check(_meter(saved, "supervillained") == 10.0 and not _flag(saved, "smokeChoice"), "nothing the scene changes is saved half way through")
 	_key_wait("Escape", 300)
 	var rows: Array[String] = _pause_rows()
@@ -2045,7 +2071,8 @@ func group_progress() -> bool:
 		"RESTART SCENE, YES: starts %s again (%s -> %s)" % [PROGRESS_SCENE, asked_restart, again["name"]])
 	check(_meter(again, "supervillained") == 10.0 and not _flag(again, "smokeChoice"),
 		"RESTART SCENE drops the attempt's choices (supervillained %s)" % JsNumber.to_str(_meter(again, "supervillained")))
-	# (TS: "the feeling fades once, not once per attempt": phase 10; level 1 fades nothing, see above.)
+	check(_meter(again, "sentiment") == _meter(first, "sentiment"),
+		"the feeling fades once, not once per attempt (%s)" % JsNumber.to_str(_meter(again, "sentiment")))
 
 	_choose()
 	var asked_quit_no: String = _pause_and_pick(PAUSE_QUIT, "no")
@@ -2108,8 +2135,8 @@ func group_progress() -> bool:
 
 	# A save from before Level 1 was rewritten (version 2, in level 4): CONTINUE shows the notice, plays the three
 	# rewritten scenes, never playing a finished scene as new (it would count its effects twice), and goes on: to 4.2 in
-	# the TS; here, past the last ported level: the end of level 1 (the snap, the Professor's card), the card NOT PORTED
-	# YET (a debug build) and the story's menu.
+	# the TS; here (levels 2 and 3 are done in that save, level 4 is not ported: phase 11), past the last ported level:
+	# the end of level 1 (the snap, the Professor's card), the card NOT PORTED YET (a debug build) and the story's menu.
 	Runner._clear_dir(Storage.dir)
 	Storage.set_value(CampaignSave.KEY, {
 		"version": 2.0,
@@ -2155,7 +2182,7 @@ func group_progress() -> bool:
 	if cards.size() > SHOWN:
 		shown_cards += " ... and %d more" % (cards.size() - SHOWN)
 	check(top_kind() == "StoryMenuScene" and tail == "PROFESSOR / NOT PORTED YET",
-		"then (no level 2 yet; the TS goes on to 4.2) the Professor's card, NOT PORTED YET and the story's menu (%s; %s)" % [
+		"then (no level 4 yet; the TS goes on to 4.2) the Professor's card, NOT PORTED YET and the story's menu (%s; %s)" % [
 		shown_cards, top_kind()])
 	completed = saved.get("completed", [])
 	var book: Dictionary = saved.get("book", {})
@@ -2509,12 +2536,10 @@ func _ask_time() -> float:
 ## light push walks, a full push runs), HOLD mid-walk (the button back, a full push walks) and back; a walking-pace walk
 ## never runs; the Green Zone as the story's 1.0: the briefing (its touch hint as RUN works), the controls and HUD after
 ## it and after the pause, CONTROLS from its pause (BUTTONS: LEFT HAND mirrors the buttons, the radar moves off them),
-## and PUSH STICK there (a full push runs and spends energy; out of energy he walks). The TS's 2.3 (two pickups, each
-## with its card: the sword's and the belt's) is, here, 1.2's dark-corner walk, the one walk of level 1 with cut-ins:
-## its nerve (`pace`) broken twice, each time a card (HE RAN BACK) cuts in and the walk resumes; the thumb held through
-## the sword's card is a thumb pushing him back from the corner (turning back breaks his nerve: the card cuts in) and
-## still held after it. (2.3 itself comes back with level 2, phase 10.) The pointer events go to the game's own
-## PointerDevice (`SvInput._pointer`, the handlers the canvas calls), at window px of logical positions.
+## and PUSH STICK there (a full push runs and spends energy; out of energy he walks). The two cut-ins are 2.3's pickups
+## walk (the sword's card and the belt's), as the TS plays them (phase 09 stood 1.2's dark corner in for them, before
+## level 2 was ported). The pointer events go to the game's own PointerDevice (`SvInput._pointer`, the handlers the
+## canvas calls), at window px of logical positions.
 func group_controls() -> bool:
 	var f: Flow = flow() as Flow
 	var s: StoryFlow = story()
@@ -2537,22 +2562,14 @@ func group_controls() -> bool:
 		c = _live()
 		check(paused != "StoryScene" and top_kind() == "StoryScene" and _walk_step() == "WalkStep" and _is_live(c),
 			"the pause menu (%s) closed with %s: the walk has its controls again (%s)" % [paused, pair[0], _show(c)])
-	# Two cut-ins in one walk (the TS's sword and belt in 2.3): 1.2's dark corner, his nerve broken twice (he stands
-	# still: STORY.PACE.STILL), each time the card HE RAN BACK.
-	s.debug_play("1.2")
+	# Two cut-ins in one walk: the sword and the belt in 2.3.
+	s.debug_play("2.3")
 	sv_step(30)
-	check(_to_walk(2) and _walk_objective().begins_with(DARK_CORNER),
-		"the walk with cut-ins starts in 1.2 (%s)" % _walk_objective())
-	var cuts: Array[String] = []
-	for m: int in 2:
-		var cut: String = ""
-		for k: int in 80:
-			sv_step(10)
-			var st: String = _story_step()
-			if st != "WalkStep" and st != "ResumeStep":
-				cut = st
-				break
-		cuts.append(cut)
+	check(_to_walk(2), "the pickups walk starts in 2.3")
+	for m: String in ["2", "3"]:
+		if top() is StoryScene:
+			var at: SvProjection.Vec2 = (top() as StoryScene).marker(m)
+			(top() as StoryScene).player.set_grid_position(at.x, at.y)
 		sv_step(30)
 		var k2: int = 0
 		while k2 < 30 and _walk_step() != "WalkStep":
@@ -2560,37 +2577,34 @@ func group_controls() -> bool:
 			k2 += 1
 	sv_step(30)
 	c = _live()
-	var broken: float = _nerve_broken()
-	check(cuts == ["CardStep", "CardStep"] and broken == 2.0 and _walk_step() == "WalkStep" and _is_live(c),
-		"after the second cut-in's card (%s; his nerve broken %s times) the walk has its controls (%s)" % [", ".join(cuts),
-		JsNumber.to_str(broken), _show(c)])
+	check(_walk_step() == "WalkStep" and _is_live(c),
+		"after the second pickup's card the walk has its controls (%s)" % _show(c))
 
-	# A thumb held on the joystick through a cut-in drives him again once the walk is back, without lifting it (the TS:
-	# the sword's card in 2.3; here 1.2's dark corner: pushing him back from the corner, which breaks his nerve).
-	s.debug_play("1.2")
+	# A thumb held on the joystick through a cut-in (the sword's card in 2.3) drives him again once the walk is back,
+	# without lifting it. Pointer events go to the game's own PointerDevice (the handlers the canvas calls), at logical
+	# positions.
+	s.debug_play("2.3")
 	sv_step(30)
-	check(_to_walk(2) and _walk_objective().begins_with(DARK_CORNER), "the walk with cut-ins starts in 1.2 again")
+	check(_to_walk(2), "the pickups walk starts in 2.3 again")
+	_thumb_t = 1000.0
+	# Two tiles before the sword, the thumb pushing up-right on screen (toward it).
+	if top() is StoryScene:
+		var m2: SvProjection.Vec2 = (top() as StoryScene).marker("2")
+		(top() as StoryScene).player.set_grid_position(m2.x, m2.y + 2.2)
 	sv_step(2)
 	var zone: InputTypes.Zone = game.input.joystick_zone
 	var tx: float = JsMath.round(zone.x + zone.w / 3)
 	var ty: float = JsMath.round(zone.y + zone.h * 0.7)
-	# 17 px (the TS's 12, 12) on screen, away from the corner.
-	var away: SvProjection.Vec2 = _screen_away(_story_goal())
-	check(not is_nan(away.x) and not is_nan(away.y), "the walk's goal is known (%s, %s)" % [JsNumber.to_str(away.x),
-		JsNumber.to_str(away.y)])
-	var ax: float = JsMath.round(away.x * 17)
-	var ay: float = JsMath.round(away.y * 17)
-	_thumb_t = 1000.0
 	_thumb("down", 7, tx, ty)
-	_thumb("move", 7, tx + ax, ty + ay)
-	var cut_in: String = ""
+	_thumb("move", 7, tx + 12, ty - 12)
+	var cut: String = ""
 	for k: int in 40:
-		if cut_in != "":
+		if cut != "":
 			break
 		sv_step(3)
 		var st: String = _story_step()
 		if st != "WalkStep" and st != "ResumeStep":
-			cut_in = st
+			cut = st
 	sv_step(30)
 	press("confirm", 10)
 	var k3: int = 0
@@ -2599,16 +2613,15 @@ func group_controls() -> bool:
 		k3 += 1
 	var q0: SvProjection.Vec2 = _player_at()
 	for k: int in 6:
-		_thumb("move", 7, tx + ax + (k % 2), ty + ay - (k % 2))
+		_thumb("move", 7, tx + 12 + (k % 2), ty - 12 - (k % 2))
 		sv_step(10)
 	var q1: SvProjection.Vec2 = _player_at()
 	var moved: float = JsMath.hypot(q1.x - q0.x, q1.y - q0.y)
-	_thumb("up", 7, tx + ax, ty + ay)
+	_thumb("up", 7, tx + 12, ty - 12)
 	# The other checks play with the keyboard's hints.
 	game.input.using_touch = false
-	check(cut_in == "CardStep" and _nerve_broken() == 1.0 and moved > 2,
-		"a thumb held through the card (%s; his nerve broken %s time) drives him again: %s tiles in 60 steps" % [cut_in,
-		JsNumber.to_str(_nerve_broken()), JsMath.to_fixed(moved, 2)])
+	check(cut == "CardStep" and moved > 2,
+		"a thumb held through the sword's card (%s) drives him again: %s tiles in 60 steps" % [cut, JsMath.to_fixed(moved, 2)])
 
 	# CONTROLS > RUN: PUSH STICK (the default): no RUN button; a light push of the joystick walks, a full push runs.
 	# HOLD (CONTROLS, also from the pause menu) brings the button back at once, and then a full push walks. A
@@ -2728,27 +2741,6 @@ func group_controls() -> bool:
 	return true
 
 
-## The objective of 1.2's walk with cut-ins (its dark corner: `pace`, his nerve broken by standing still or turning back).
-const DARK_CORNER: String = "GO TO THE DARK CORNER"
-
-
-## The running walk's objective in the story scene on top ("" when no walk runs).
-func _walk_objective() -> String:
-	var t: SvScene = top()
-	var c: Step = (t as StoryScene).current if t is StoryScene else null
-	while c != null and c.kind == "ResumeStep":
-		c = (c as Step.ResumeStep).inner
-	var def: Variant = c.get("_def") if c != null and c.kind == "WalkStep" else null
-	var objective: Variant = (def as Dictionary).get("objective") if def is Dictionary else null
-	return objective if objective is String else ""
-
-
-## How many times his nerve broke in the story scene on top (its metrics' `nerveBroken`).
-func _nerve_broken() -> float:
-	var t: SvScene = top()
-	return float((t as StoryScene).metrics["nerveBroken"]) if t is StoryScene else NAN
-
-
 ## The pointer events' clock (ms, the TS's `t`: 16 ms a pointer event).
 var _thumb_t: float = 0.0
 
@@ -2857,27 +2849,6 @@ func _walk_step() -> String:
 func _player_at() -> SvProjection.Vec2:
 	var p: Zampano = (top() as StoryScene).player if top() is StoryScene else null
 	return SvProjection.Vec2.new(p.gx, p.gy) if p != null else SvProjection.Vec2.new(NAN, NAN)
-
-
-## The running walk's goal (the point to reach: WalkStep's `goal`, its `goal.reach` resolved) in the story scene on top.
-func _story_goal() -> SvProjection.Vec2:
-	var t: SvScene = top()
-	var c: Step = (t as StoryScene).current if t is StoryScene else null
-	while c != null and c.kind == "ResumeStep":
-		c = (c as Step.ResumeStep).inner
-	var goal: Variant = c.get("_goal") if c != null and c.kind == "WalkStep" else null
-	return goal if goal is SvProjection.Vec2 else SvProjection.Vec2.new(NAN, NAN)
-
-
-## The screen direction (unit) from `goal` to Zampano (away from it), as a thumb pushes it on screen.
-func _screen_away(goal: SvProjection.Vec2) -> SvProjection.Vec2:
-	var here: SvProjection.Vec2 = _player_at()
-	var dx: float = here.x - goal.x
-	var dy: float = here.y - goal.y
-	var sx: float = (dx - dy) * 16
-	var sy: float = (dx + dy) * 8
-	var l: float = JsMath.hypot(sx, sy)
-	return SvProjection.Vec2.new(sx / l, sy / l)
 
 
 ## story-smoke.mjs `radar`: the walk's radar centre, BARK's place and radius, the view's width.

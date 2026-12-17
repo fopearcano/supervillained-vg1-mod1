@@ -63,10 +63,15 @@
 ## WalkFlow.play_with_briefing; since phase 09 its end goes on into 1.1 as the story's), 1.1 to 1.5 their script.
 ## NONE_PORTED stays for a build with no chapter (a test's). Phase 09: a scene played from here is the story's (the
 ## flow's StoryFlow): its end, MENU and the story's pause are StoryFlow's (the cards, the pause, QUIT TO TITLE), no
-## longer a way back to this menu.
+## longer a way back to this menu. Phase 10: levels 2 and 3 are ported (ch2.gd, ch3.gd), so PLAY SCENE lists 1.0 to 3.4.
+##
+## Phase 10: BAND (after STORY UI): the Wonders Book opened over this menu on the One-Dog Band's page, with every
+## instrument found and the radiator struck (the finale: PLAY, the funk loop, the parts tapped in and out on the beat),
+## on a campaign of its own never saved, so the loop can be heard on a phone before the levels that find the instruments
+## are ported; the Book's CLOSE, Escape and Android Back come back to this menu.
 ##
 ## `actions` (a Dictionary of Callables: "green_zone", "options", "controls", "confirm", "sprites", "sounds", "stages",
-## "play_scene", "story_ui", "art", "quit") is what scripts call, as the TS lock captures call the title's
+## "play_scene", "story_ui", "band", "art", "quit") is what scripts call, as the TS lock captures call the title's
 ## (`window.__sv.top().actions.options()`): `Runner.sv().top().actions["options"].call()`.
 class_name DebugMenuScene
 extends Overlay
@@ -116,6 +121,7 @@ func _init(p_game: Game, p_flow: WalkFlow = null) -> void:
 		"stages": open_stages,
 		"play_scene": open_play_scene,
 		"story_ui": open_story_ui,
+		"band": open_band,
 		"art": toggle_art,
 		"quit": quit,
 	}
@@ -129,6 +135,7 @@ func _init(p_game: Game, p_flow: WalkFlow = null) -> void:
 		Menu.item("STAGES", actions["stages"], Retro.C.green),
 		Menu.item("PLAY SCENE", actions["play_scene"], Retro.C.green),
 		Menu.item("STORY UI", actions["story_ui"], Retro.C.yellow),
+		Menu.item("BAND", actions["band"], Retro.C.orange),
 		Menu.item(func() -> String: return DebugMenuScene.art_label(), actions["art"], Retro.C.cyan),
 		Menu.item("QUIT", actions["quit"], Retro.C.pink),
 	]
@@ -409,6 +416,22 @@ func close_story_ui() -> void:
 	_glitch(func() -> void:
 		if game.scenes.top is StoryScene:
 			close_over_title())
+
+
+## BAND (see the header): a fresh campaign (never saved) whose band has every instrument found and the radiator struck,
+## the Book pushed over this menu (its rows hidden) and turned to its last page, the band's; its close (CLOSE, Escape,
+## Android Back: BookScene's on_close) brings this menu back. Nothing while a transition runs.
+func open_band() -> void:
+	if game.transition.busy:
+		return
+	var state: Dictionary = CampaignRules.new_campaign()
+	var found: Array = []
+	for id: String in CampaignBand.BAND_IDS:
+		found.append(id)
+	state["band"] = {"found": found, "radiator": true}
+	var book: BookScene = BookScene.new(game, state, close_over_title)
+	over_title(book)
+	book._turn(book.spreads - 1)
 
 
 ## The entry names of SOUNDS' tracks: "music:<track>" (a track may share an effect's name).

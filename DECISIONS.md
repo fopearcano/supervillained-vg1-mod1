@@ -6274,3 +6274,42 @@ Phase 09 (story flow and screens), the deviations from the TS and the plan it to
   `progress`, `menus` and `controls` stand level-1 scenes in for the TS's checks on later levels (each names the check it
   stands for; the rest wait for their level's phase); the screens of COUCH, GLOSSARY, the story pause, the snap, the
   Professor and the Green Zone's card are the lock captures' twins.
+
+Phase 10 (fights, the band, levels 2 and 3), the deviations from the TS and the plan it took (each in
+`docs/godot-port/STATUS.md`, "Deviations"; none changes a rule of the game; the owner sees the first two, and hears the
+third):
+- **The story stops after level 3 (until phase 14).** `Chapters.CHAPTERS` lists levels 1 to 3: where the TS goes on into
+  4.1, StoryFlow shows NOT PORTED YET in a debug build and opens the story's menu (phase 09's rule, one level later).
+- **DEBUG > BAND** (a development aid, README D13, debug builds only): the Wonders Book opened on the One-Dog Band's page
+  with every instrument found and the radiator struck (the finale: PLAY, the funk loop), on a campaign of its own never
+  saved, so the loop can be heard before the levels that find the instruments are ported. `scripts/godot/export.sh
+  web-debug` exports the full game's web build as a debug build for the web smoke's band case (never published).
+- **The band's loop plays on the engine's logic clock, as every delayed sound has since phase 03.** LoopPlayer hands
+  each note to `AudioEngine.play` with the TS's delay, rate and volume; a voice due between two fixed steps starts at the
+  first step at or after its time. Measured in the container (20 s of the loop, 100 notes): 2.5 to 15 ms late, 9.6 ms on
+  average (the TS's WebAudio starts a note on its sample); Godot then starts the player at its next audio mix (up to one
+  mix buffer more; the container's driver is the dummy one, so the output latency is the phone's to judge). The phase
+  file's suggestion, an AudioStreamPolyphonic started at mix boundaries (`AudioServer.get_time_to_next_mix()`), was not
+  taken: Godot starts a stream only at a mix boundary either way, so it trades the step's quantum for the mix's and adds
+  a second scheduler beside the engine's; the owner's ear decides (docs/BACKLOG.md has the finer scheduler). The web's
+  Sample playback plays the page without an error (`npm run godot:websmoke -- --band`); headless Chromium hears nothing.
+- **The page's `visibilitychange`** is a Godot-only signal of the engine, `hidden_changed(hidden)`, emitted from its
+  `NOTIFICATION_APPLICATION_PAUSED` / `RESUMED` handling; LoopPlayer connects a bound method in `start` and disconnects it
+  in `stop` (guarded: a DOM listener added twice is one). A window's focus loss does not stop the loop (as the TS).
+- **Throws.** `errandPickups`' "no free tile" logs the TS's message and sets a flag its caller checks (`Errand.
+  _no_free_tile`): nothing is inserted, as the TS's throw left it. Combat's three throws in `start` (two moves on one foe,
+  two tolls) log and return with the foes taken so far unarmed, where the TS's throw aborted the walk's start; an errand
+  thing at a missing marker logs (StoryScene's marker gives (0, 0)) and the errand goes on, where the TS's throw stopped
+  it. No scene reaches these (errand.ts checks its defs first; every runner fails on the logged error).
+- **Names Godot owns.** `focus.ts` is `BandFocus`; the TS's `draw` is `paint` (BandPad, PaperButton), PIXI's
+  `position.set` `place(x, y)` keeping `pos_x`, `pos_y`; Combat's private `draw` is `_draw_marks`, its closures `say` the
+  methods `_say_line`, `_say_toll_line`, `foes.map(x => x.foe)` `_foe_states()`; PAPER moved from the band page's stub to
+  `BandPad.PAPER`. Godot gives each script that names another's const Array or Dictionary its own copy, so the TS test's
+  `toBe(CUT_OFF_LINES)` is checked by value and key order.
+- **Automation.** The smoke's `trick` group plays a development errand copying 4.3's (Watson's dirty trick) onto 2.2's
+  tourney field (scene `DEV.43`, never saved) until 4.3 is ported (11); `toll` stands 3.2's errand in for 6.1's cases;
+  `band` stands 3.1's squeaking pulley in for the instruments of 4.1, 5.5, 7.3 and 7.7 and plays the finale's page on a
+  saved whole band (8.2's radiator: 14); `progress` plays 2.1 (the dream's first scene fades Sentiment on entry, as 6.1)
+  and `controls` 2.3 itself. Godot cannot wrap a method as the TS smoke does: the yucks are counted by the 'splash' each
+  plays (an engine subclass), the band's sounds by an engine subclass recording `play`. The errands' fixture is dumped
+  under Vitest (`errand.vitest.dump.ts`: `vi.mock` wraps `errand()`, whose defs live in closures).

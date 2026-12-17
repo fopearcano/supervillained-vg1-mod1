@@ -41,9 +41,9 @@ extends TestCase
 ##   layers and queued for deletion, the controls off, the HUD's mode cleared, his speed and RUN back; a walk built and
 ##   never started frees its drawings when released;
 ## - S.walk's recording (a token and the def encoded) and its step outside recording.
-## Left to later phases: a fight's own end and the pointer's STILL STANDING (combat.gd is phase 08's stub: a FightDef
-## logs an error until phase 10), and the walk's autopilot (pilot, pilotFight, pilotMove, the dodges), which the level-1
-## trace plays (`npm run godot:trace -- --story=1.1`) and phase 10's fights will test.
+## Elsewhere: a fight's own end, the pointer's STILL STANDING and the walk's autopilot in a fight (pilotFight, the
+## dodges) are played by test_fight.gd's runs (phase 10: the fights, against the TS step by step) and by the level 1 to 3
+## traces (`npm run godot:trace -- --story=1.1`, `2.1`...).
 ## Then the fixtures of scripts/godot/dump/walk_sight.dump.ts (area walk_sight): lineOfSight and canSee computed by the
 ## TS on `lido` (the one stage where a sighted actor stands: 3.4's guard), `lawn` and `farms` (bushes): every line of
 ## sight exactly; every canSee exactly, except where Math.cos decides at the cone's edge (the fixture's `edge` rows),

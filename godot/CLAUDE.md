@@ -434,6 +434,44 @@ Layers as in the TS (an import points down): `main.gd` and `core/flow` -> `conte
   Callable inline in a test keeps its captures alive until the function returns (press through a helper when a weakref
   check follows); a global class is not a constant expression (no `const E = GlossaryEntries`).
 
+## Fights, the band, levels 2 and 3 (phase 10)
+
+- The shared names and shapes: `docs/godot-port/reference/phase10-design-note.md`. `Combat` (story/walk/combat.gd) keeps
+  the phase 08 stub's public names (walk_step.gd and its autopilot call them); FightDef, TrickLines, TollLines, ErrandDef,
+  ErrandThing, ErrandFoe and a Rect are Dictionaries with the TS's keys in the TS literal's order. The knockdown's
+  `call(() => this.onKnockedDown?.())` is a ControlSteps step holding a bound method of Combat (no lambda over self).
+  `CombatMarkers` (a RefCounted holding two Node2Ds) frees its nodes when nothing parented or queued them.
+- A helper whose TS throws stop it half way (`errandPickups`' "no free tile") logs the TS message and sets a flag its
+  caller checks (`Errand._no_free_tile`), then returns: the caller inserts nothing, as the TS's throw left it.
+- Godot gives each script that names another script's `const` Array or Dictionary its own copy: identity (`is_same`)
+  holds inside the declaring script only; a test of the TS's `toBe(CONST)` compares by value and key order there.
+- A JS template of a number (`${w}x${h}`) writes NaN and the infinities as `NaN`, `Infinity`, `-Infinity`;
+  `JsJson.number_text` writes them as JSON's `null`: a text that keys a redraw goes through `JsNumber.to_str` for those
+  (`BandPad._template`, as `CampaignRules._number_string`).
+- The band's loop schedules on the engine's logic clock (phase 03: a delayed voice starts at the first step at or after
+  its time, so a note is 0 to 1/60 s late). `AudioEngine.hidden_changed(hidden)` (Godot-only) is the page's
+  `visibilitychange`; a test or smoke group sends `NOTIFICATION_APPLICATION_PAUSED` with `propagate_notification` down
+  the Game node.
+- Godot cannot wrap a method as a TS smoke or dump does (`cb.yuck = ...`, `audio.play = ...`): count through what the
+  method does instead, in a subclass the test swaps in (`SmokeBand.BandLog extends AudioEngine` records every play;
+  `SmokeFights`' YuckLog counts the one 'splash' a yuck plays).
+- The smoke's fight and band groups live in `automation/smoke_fights.gd` (trick, toll) and `smoke_band.gd` (band, kit),
+  called by Smoke's group methods. Where the TS plays a level not ported yet, a group stands a ported scene in (3.2's
+  toll for 6.1's, 3.1's pulley for the instruments) or builds a development errand of its own (the trick: 4.3's errand
+  copied onto 2.2's tourney field, scene id `DEV.43`, never saved); each names the TS check it stands for and the phase
+  that brings the real one back.
+- Traces of long runs: record the TS side once (`node scripts/godot/ts_trace.mjs --story=X.Y --steps=N --out=
+  build/traces/ts-story-X.Y.jsonl`), then `npm run godot:trace -- --story=X.Y --steps=N --skip-ts` (the same N). Since
+  phase 10 each of 2.1 to 3.4 runs to 4.1's first step with no difference (4.1: NOT PORTED YET until phase 11).
+- Screens: the lock captures' twins `story-2.1-helm`, `story-2.3-second-pickup`, `story-3.4`, `story-3.4-new`,
+  `story-3.4-globe`; the stages of levels 2 and 3 as `env-<bank>-<label>[-landscape]` (ScreensRunner.ENV_SHOTS, the
+  environment screenshots of scripts/capture_environment_screens.mjs stepped and seeded; their TS twins by
+  `node scripts/godot/ts_shots.mjs env-...`, which prints each shot's draws). `python3 -I scripts/godot/env_sheets.py`
+  puts the Venice ones side by side (docs/screens-godot/compare/venice-sheet-*.png).
+- DEBUG > BAND (README D13) opens the Wonders Book on the band's page with the whole band (PLAY, the funk loop), never
+  saved. `bash scripts/godot/export.sh web-debug` exports the full game's web build as a debug build (build/web-debug/),
+  and `npm run godot:websmoke -- --band` plays its band by keys (F2, BAND, a pad, PLAY, a part out, STOP).
+
 ## Tests
 
 - `godot/tests/unit/test_<ts test name in snake_case>.gd`, one per TS test file (`FILES.md`, tests table), each test a

@@ -1,7 +1,7 @@
 ## Port of src/ui/screens/story/bookScene.ts
 ## The Wonders Book: meters, values, marvels, things brought home, the knight's lessons and kit, the
 ## treats, remembered lines, and last the One-Dog Band's page (ui/story/band/band_page.gd: its own taps and keys; BAND >
-## jumps to it). The band's page is a stub until phase 10 (BandPage: its heading, < BACK and CLOSE).
+## jumps to it).
 ##
 ## `state` is the campaign Dictionary (phase 07: camelCase keys, numbers floats, lists untyped Arrays); `on_close` a
 ## Callable. The TS interface `BookRow` is the inner class `BookRow` (`icon` "" when the TS leaves it out); `texts` (the

@@ -2,9 +2,10 @@
 ## `goal.landmark`: WalkStep's `_def`, the TS's private `def`, read as the TS test reads it), the old manual ivy
 ## placement gone from level 1, and the neighbourhood's wicket and Jerusalem's city gate where the walks end.
 ## The TS's cases by sub-level are a table (CASES): a case runs when its chapter is in Chapters.CHAPTERS (level 1 since
-## phase 08: 1.1 ['ivy'], 1.2 to 1.5 none); the others run when their level is ported: 2.1, 3.1, 3.2, 3.3 and 3.4
-## ['gangplank'] (phase 10), 5.5 ['storehouse', 'camp'] (12), 7.2 ['camp'], 7.3, 7.4, 7.5 ['courtyard'], 7.6 ['palace'],
-## 7.7 ['brokenGate'], 7.8, 7.9 (13), 8.1 ['shattered'], 8.2, 8.3, 8.4 (14); the test prints which it skipped. The
+## phase 08: 1.1 ['ivy'], 1.2 to 1.5 none; levels 2 and 3 since phase 10: 2.1, 3.1, 3.2, 3.3 none, 3.4 ['gangplank']);
+## the others run when their level is ported: 5.5 ['storehouse', 'camp'] (12), 7.2 ['camp'], 7.3, 7.4, 7.5
+## ['courtyard'], 7.6 ['palace'], 7.7 ['brokenGate'], 7.8, 7.9 (13), 8.1 ['shattered'], 8.2, 8.3, 8.4 (14); the test
+## prints which it skipped. The
 ## second it()'s ch7.ts half (two `landmark: { style: 'breach'` walks in 7.7) comes with phase 13; its ch1 half reads
 ## ch1.gd, the port, where the TS test reads ch1.ts. The third it() is whole (every map is ported).
 extends TestCase
@@ -68,8 +69,8 @@ func test_annotates_only_direct_walks_whose_destination_is_a_physical_threshold(
 		want.assign(c[1])
 		check_eq(_direct_landmarks(id), want, id)
 		ran += 1
-	# Level 1 is ported (phase 08): its five scripted sub-levels at least.
-	check(ran >= 5, "the ported chapters' cases ran (%d)" % ran)
+	# Levels 1 to 3 are ported (phase 10): 1.1 to 1.5, 2.1 and 3.1 to 3.4 at least.
+	check(ran >= 10, "the ported chapters' cases ran (%d)" % ran)
 	if not skipped.is_empty():
 		print("     test_exit_landmark_content: not ported yet, skipped: %s" % " ".join(skipped))
 

@@ -21,7 +21,7 @@
 ## (`debugSkipCurrent`). The run goes on into the next sub-level as the playtest's does (under the autopilot the
 ## sub-levels chain at a glitch's midpoint). `--story=UI` traces DEBUG > STORY UI's development sub-level
 ## (StoryFlow.debug_play): the Godot side alone (the TS's ids have no UI), the runner's proof while no chapter was
-## ported (07); from 08 `--story=1.1` traces level 1 on both sides.
+## ported (07); from 08 `--story=1.1` traces level 1 on both sides, from 10 levels 1 to 3 (`--story=2.1`...).
 ##
 ## A line: step, scene (the top scene's kind), draws (SvRandom.draws: the harness's `__harness.draws`), kind (null: no
 ## story step), gx, gy, time; a GameScene adds its debugState() fields unrounded and flattened as ts_trace.mjs's

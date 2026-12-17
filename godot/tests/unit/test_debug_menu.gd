@@ -91,9 +91,31 @@ func test_the_menu_has_sprites_sounds_stages_and_art() -> void:
 	var game: Game = _begin()
 	var menu: DebugMenuScene = _menu_on(game)
 	check_eq(_labels(menu.menu), PackedStringArray(["GREEN ZONE", "OPTIONS", "CONTROLS", "CONFIRM", "SPRITES", "SOUNDS",
-		"STAGES", "PLAY SCENE", "STORY UI", "ART: CURRENT", "QUIT"]), "the rows")
+		"STAGES", "PLAY SCENE", "STORY UI", "BAND", "ART: CURRENT", "QUIT"]), "the rows")
 	check_eq(menu.actions.keys(), ["green_zone", "options", "controls", "confirm", "sprites", "sounds", "stages",
-		"play_scene", "story_ui", "art", "quit"], "the actions")
+		"play_scene", "story_ui", "band", "art", "quit"], "the actions")
+	_end(game)
+
+
+## BAND (phase 10): the Wonders Book over the menu (its rows hidden), on its last page, the band's, with every
+## instrument found and the radiator struck (the finale: PLAY shows), on a campaign of its own never saved; the Book's
+## close (its Back) brings the menu back.
+func test_band_opens_the_book_on_the_whole_band() -> void:
+	var game: Game = _begin()
+	var menu: DebugMenuScene = _menu_on(game)
+	menu.actions["band"].call()
+	game.loop.step_now(10)
+	check(game.scenes.top is BookScene, "the Book on top (%s)" % game.scenes.top.kind)
+	check(not menu.root.visible, "the menu's rows hidden under it")
+	var book: BookScene = game.scenes.top as BookScene
+	if book != null:
+		check(book.on_band, "on the band's page")
+		check_eq(book.band._finale, true, "every instrument found and the radiator: the finale")
+		check(book.band._play.visible, "PLAY shows")
+		check_eq(Storage.get_value(CampaignSave.KEY, null), null, "nothing saved")
+		book.back()
+		game.loop.step_now(5)
+	check(game.scenes.top == menu and menu.root.visible, "the Book's close brings the menu back")
 	_end(game)
 
 

@@ -697,3 +697,20 @@ anything a port session would like to change waits here for the switch-over (pha
   about 110 ms of GDScript per resize on the desktop (upright 2 to 4 ms), more on a phone when it is turned. Memoizing
   the tallest page by (inner width, compact, heading) changes nothing drawn. `src/ui/screens/glossaryEntries.ts`,
   `godot/src/ui/screens/glossary_entries.gd`; phase 09.
+- The band's funk loop starts each note at the first fixed step at or after its time (0 to 1/60 s late: 9.6 ms on
+  average, 2.5 to 15 ms, measured in phase 10), then at Godot's next audio mix; the TS's WebAudio starts it on its
+  sample. If the loop sounds uneven on a phone: start a voice due within the coming mix at that mix (a polyphonic
+  stream and `AudioServer.get_time_to_next_mix()`), or mix the band's short notes into an `AudioStreamGenerator`
+  sample by sample (not in the web's Sample playback). Changes no rule of the game. `godot/src/core/audio/audio_engine.gd`,
+  `godot/src/ui/story/band/loop_player.gd`; phase 10.
+- A scene left while a walk is suspended under a cut-in (the knockdown card, a pickup's card) stops only the running
+  step: the suspended walk's `stop` never runs, so Combat.stop (piles, the foes' hostility, the markers) and the
+  forage's end are skipped. Harmless today (the stage goes with the scene); `stop` of a ResumeStep's inner step on exit
+  would close it. `src/story/engine/runner.ts`, `godot/src/story/engine/runner.gd`; phase 10.
+- Combat's `start` throws (two moves on one foe, two tolls) leave the walk unstarted in the TS and a half-armed fight in
+  the port; an errand thing at a missing marker throws in the TS and is placed at (0, 0) in the port. errand.ts checks
+  its defs and every runner fails on the error, so neither is reached; a check at load time (the chapters' tests) would
+  make both impossible. `src/story/walk/combat.ts`, `src/content/campaign/chapters/errand.ts`; phase 10.
+- `scripts/capture_environment_screens.mjs` hides `scene.dialogue?.root` and `scene.cards?.root`, which DialogueBox and
+  CardLayer (Containers) do not have: the environment shots show the dialogue and cards it meant to hide (the port's
+  `env-*` twins hide `dialogue` and `cards` themselves). `scripts/capture_environment_screens.mjs`; phase 10.
