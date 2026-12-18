@@ -18,10 +18,17 @@ Map data © OpenStreetMap contributors (ODbL).
 | Tool | What it makes |
 | --- | --- |
 | `scripts/venice/plan.py` | the three stages: rows, buildings, markers, the places the scenes use, the spots, lines and spoken lines the tests check, the floor designs and a report, into a folder of your choice (`<key>.json`, `<key>.txt`, `floor_<key>.json`, `report.json`; `--render` adds plan and isometric PNGs, with PIL) |
-| `scripts/venice/catalogue.py` | the building kinds (footprint, wall and roof heights, the 1202 brief, certainty); `check_names()` keeps the keys apart from the city's |
-| `scripts/venice/vplan.py` | the stage model and the checks (it mirrors `systems/world/tiles.ts`, `map.ts` `circleBlocked` / `lineClear`, `buildings.ts` `buildingPieces`, `World.hidesSpot` and the floor-frame rule of `scripts/floors/carry.ts`) |
-| `scripts/venice/write.py` | the plan written into the sources: the `venice` and `stMarks` entries of `src/content/maps/storyMaps.ts`, `src/content/maps/errands/level3.ts` (the `lido`), `src/content/maps/venicePlan.ts`, and the floor designs `3:venice`, `3:stMarks`, `3:lido` in both art manifests (every other design left as it is; `--check` only says what would change) |
+| `scripts/venice/catalogue.py` | the building kinds (footprint, wall and roof heights, the 1202 brief, certainty); `check_names()` keeps the keys apart from the city's (`CITY_KINDS` in `godot/data/buildings.json`) |
+| `scripts/venice/vplan.py` | the stage model and the checks (it mirrors `systems/world/tiles.ts`, `map.ts` `circleBlocked` / `lineClear`, `buildings.ts` `buildingPieces`, `World.hidesSpot` and the floor-frame rule of `scripts/floors/carry.ts`); its copy of the legend (the grounds, the blocked ones, the props' kinds, grounds, solidity, radius and height) is checked against the game's, `godot/data/tools.json` (`LEGEND`, `Ground`, `WALKABLE_GROUNDS`, `PROP_INFO`), whenever it loads: a symbol that differs stops the planner, named |
+| `scripts/venice/write.py` | the plan written into the game's data: the stages `godot/data/maps/venice.json`, `stMarks.json` and `lido.json` (each its theme, base, apron when it has one, rows and buildings, then its width, height and checksum), the plan `godot/data/plans/venice.json` (`VENICE_BUILDINGS`, `ST_MARKS_BUILDINGS`, `LIDO_BUILDINGS`, `VENICE_PLACES`, `ST_MARKS_PLACES`, `LIDO_PLACES`, `LEVEL3_SPOTS`, `LEVEL3_LINES`, `LEVEL3_SAYS`; a place rounded to 3 decimals), and the floor designs `3:venice`, `3:stMarks`, `3:lido` in both art manifests (every other design left as it is; `--check` only says what would change, `--floors-only` writes the designs alone) |
 | `scripts/venice/lido_trace.py` | the Lido's OpenStreetMap outline (`scripts/venice/osm/lido.json`) traced into the `lido` stage's frame |
+
+Since phase 16 of the Godot port the files under `godot/data/` are the source of the stages and
+their plan (docs/godot-port/reference/phase16-design-note.md): the writer writes nothing into the
+TS game, whose stages (`src/content/maps/storyMaps.ts`, `errands/level3.ts`, `venicePlan.ts`) stay
+as they were (the TS game is frozen: it receives no map or code change, only the art it shares with
+the port until phase 18). The floor designs still go into `public/`, which both games read until
+phase 18.
 
 ## Changing the plan
 
@@ -35,23 +42,40 @@ python3 -I scripts/venice/plan.py OUT
 python3 -I scripts/venice/write.py OUT
 ```
 
-Then `npm test` (`tests/venicePlan.test.ts` checks the buildings against the rows and the zone, the
-bare masonry, the kinds' sizes, the floor designs in both banks, every marker and place, the room
-and sight of everyone the scenes stand there, the lines scripted characters walk and who speaks
-where; `tests/forage.test.ts` the kit pieces of 3.2 and 3.4, `tests/errand.test.ts` 3.2's toll),
-`npm run smoke -- 3.1 3.2 3.3 3.4` and `npm run playtest -- --from 3.1 --to 3.4`.
+`write.py OUT` prints the files it wrote (`written: ...` or `written: nothing`); `write.py OUT
+--check` writes nothing and prints `would change: ...` (exit 1) or `would change: nothing`;
+`--floors-only` writes the floor designs alone; `--root DIR` reads and writes DIR instead of the
+repository (a copy: the art importer runs `plan.py OUT --root <copy>`, then `write.py OUT
+--floors-only --root <copy>`).
+
+Then the Godot tests, which read the data the writer wrote: `npm run godot:test -- venice_plan`
+(`test_venice_plan.gd`, the port of `tests/venicePlan.test.ts`: the buildings against the rows and
+the zone, the bare masonry, the kinds' sizes, the floor designs in both banks, every marker and
+place, the room and sight of everyone the scenes stand there, the lines scripted characters walk
+and who speaks where), `-- forage` (the kit pieces of 3.2 and 3.4), `-- errand` (3.2's toll), then
+`npm run godot:smoke -- 3.1 3.2 3.3 3.4` and `npm run godot:playtest -- --from=3.1 --to=3.4`.
+`npm test`'s `tests/planWriters.test.ts` checks the writer itself (the plan made again writes
+nothing new, a copy written with `--root` is byte for byte the committed files, a moved building is
+named by `--check`, `--floors-only` writes the designs alone, the numbers as the old TS literal read
+them, `vplan.py`'s legend and `catalogue.py`'s names against the game's data); its
+`tests/venicePlan.test.ts` checks the frozen TS game's stages, not the data. A stage changed after
+phase 16 also leaves behind the fixtures the TS recorded from its maps (godot/CLAUDE.md, "Tools on
+Godot data"): the Godot tests that compare with them fail until they are recorded again.
 
 - The plan is deterministic: the same script gives the same stages, and `write.py --check` on its
   output says nothing would change.
 - Markers ('S', '0' to '9') and the named places (`VENICE_PLACES`, `ST_MARKS_PLACES`,
-  `LIDO_PLACES` in `venicePlan.ts`) are what `content/campaign/chapters/ch3.ts` names: move one and
-  the scenes move with it. The spots (`LEVEL3_SPOTS`: who stands there, a dog, a man, a thing picked
-  up or a threshold, and the room he needs), the lines (`LEVEL3_LINES`) and the lines spoken
-  (`LEVEL3_SAYS`, the tableau rule below) are written by the plan beside them; the test also reads
-  ch3.ts and fails on a line said by somebody on the stage that the plan does not list.
-- Buildings are not edited in Tiled: the Tiled export shows their footprints as wall (and a ship's
-  as water), and an import refuses a map whose footprints no longer match its buildings
-  (`checkGrid`, `scripts/tiled/maps.ts`). Change the plan instead.
+  `LIDO_PLACES` in `godot/data/plans/venice.json`) are what `content/campaign/chapters/ch3.ts` names
+  (`godot/src/content/campaign/chapters/ch3.gd` in the port, which reads them from that file): move
+  one and the scenes move with it. The spots (`LEVEL3_SPOTS`: who stands there, a dog, a man, a
+  thing picked up or a threshold, and the room he needs), the lines (`LEVEL3_LINES`) and the lines
+  spoken (`LEVEL3_SAYS`, the tableau rule below) are written by the plan beside them; the test also
+  reads the chapter (`ch3.gd`) and fails on a line said by somebody on the stage that the plan does
+  not list.
+- Buildings are not edited in Tiled, nor are the three stages: the Tiled export shows their
+  footprints as wall (and a ship's as water), and an import refuses an edit of their rows
+  (`GENERATED_STAGES`) and a map whose footprints no longer match its buildings (`checkGrid`,
+  `scripts/tiled/maps.ts`). Change the plan instead.
 
 ## The rules every stage meets
 
@@ -193,12 +217,13 @@ tiles apart (`kitHideout`, `tests/forage.test.ts`; `npm run smoke -- kit` finds 
 ## The drawings
 
 None is drawn by code. The first delivery (`zips/Venice_Art_Complete.zip`, 2026-12-15) drew every
-kind the stages place; a level-3 kind of `BUILDINGS` (`src/systems/world/buildings.ts`,
-`VENICE_KINDS`, zone `ch03_venice`; ships and boats `water`) with no drawing shows as its labelled
-block. The drawings to redraw are listed in docs/BACKLOG.md, section 6. A delivery goes into each bank,
+kind the stages place; a level-3 kind of `BUILDINGS` (`VENICE_KINDS` in the game's catalogue,
+`godot/data/buildings.json`, zone `ch03_venice`; ships and boats `water`) with no drawing shows as its
+labelled block. The drawings to redraw are listed in docs/BACKLOG.md, section 6. A delivery goes into each bank,
 identically, as the zone `ch03_venice`'s `buildings` entry (an image and one frame per kind,
 `{ x, y, w, h, anchorX, anchorY }`, in the frame contract above); `buildBuildingTextures` packs each
 zone's delivered drawings on its own page, and a kind a bank lacks stays its block. The props keep
 their letters and frames (redrawn for the zone at the same size); the floors use the zone's
 existing frame names until new ones are delivered. When drawings come, look at the scenes again:
-`tests/venicePlan.test.ts` measures what hides a spot with the delivered frame's size.
+`npm run godot:test -- venice_plan` (`test_venice_plan.gd`, the port of `tests/venicePlan.test.ts`)
+measures what hides a spot with the delivered frame's size.

@@ -1,7 +1,7 @@
 """Level 3's building kinds: footprint a (along i) x b (along j), wall + roof = height (px of drawing
-above the footprint's diamond, `BuildingDef.height` in src/systems/world/buildings.ts), the frame
-w = 16 (a+b), h = 8 (a+b) + height, anchor (16 a, h). Every key is unique against the city's kinds
-(`CITY_KINDS` in src/systems/world/buildings.ts; check_names()). Each kind also carries its brief
+above the footprint's diamond, a kind's `height` in the game's catalogue, godot/data/buildings.json), the
+frame w = 16 (a+b), h = 8 (a+b) + height, anchor (16 a, h). Every key is unique against the city's kinds
+(`CITY_KINDS` in godot/data/buildings.json; check_names()). Each kind also carries its brief
 for the art (what it depicts in 1202, what to avoid, how certain that is): docs/art-brief/level3/.
 
 Scale (DECISIONS.md, "the cast is out of scale"): a storey is 18 px and a tiled roof 12 px, as the
@@ -13,7 +13,7 @@ sources and later evidence), CONJECTURE (our guess), ADAPTATION (invented for th
 """
 from __future__ import annotations
 import os
-import re
+import sys
 from vplan import CAT, kind
 
 STOREY, ROOF = 18, 12
@@ -161,9 +161,13 @@ kind('smCiborium', 2, 2, 48, 16, INT, "the ciborium over the high altar: a canop
 
 
 def check_names():
-    """No key of ours is a key of the city's kinds (CITY_KINDS in the repository), case aside."""
-    src = open(os.path.join(HERE, '..', '..', 'src', 'systems', 'world', 'buildings.ts')).read()
-    block = src[src.index('export const CITY_KINDS'):]
-    block = block[:block.index('} as const')]
-    theirs = {m.group(1).lower() for m in re.finditer(r'^  (\w+): [LH]\(', block, re.M)}
+    """No key of ours is a key of the city's kinds (CITY_KINDS in godot/data/buildings.json), case aside."""
+    shared = os.path.join(HERE, '..', 'shared')
+    if shared not in sys.path:
+        sys.path.insert(0, shared)   # python3 -I ignores PYTHONPATH
+    import godot_data
+    data = godot_data.read('buildings')
+    if data is None or not isinstance(data[1].get('CITY_KINDS'), dict):
+        raise SystemExit(f"{godot_data.path_of('buildings')}: no CITY_KINDS")
+    theirs = {k.lower() for k in data[1]['CITY_KINDS']}
     return [k for k in CAT if k.lower() in theirs]

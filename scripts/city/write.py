@@ -1,63 +1,66 @@
-"""Writes city.json (scripts/city/plan.py) into the game's sources: the city's rows in storyMaps.ts
-(the `city` entry) and src/content/maps/cityPlan.ts (its buildings and the places its scenes use).
-Development only (docs/CITY.md):  python3 -I scripts/city/write.py OUT_DIR/city.json"""
+"""Writes the city's plan (scripts/city/plan.py OUT) into the game's data: the `city` stage
+(godot/data/maps/city.json: its theme, base, rows and buildings) and its plan
+(godot/data/plans/city.json: CITY_BUILDINGS, the buildings bigger than a tile, and CITY_SPOTS, the
+places its scenes use besides its markers). Development only (docs/CITY.md):
+
+    python3 -I scripts/city/write.py OUT [--check] [--root DIR]
+
+OUT is the folder plan.py wrote (OUT/city.json, the old form, is read the same). With --check nothing
+is written: it says which files would change (exit 1 if any). `--root DIR` reads and writes DIR
+instead of the repository (a copy). Since phase 16 of the Godot port the data files are the source
+(docs/godot-port/reference/phase16-design-note.md): the TS game's stages (src/) stay as they were.
+The city's floor design (floorDesigns["7:city"] in both art manifests) is scripts/city/floor.mjs's.
+"""
 import json
 import os
 import sys
 
-d = json.load(open(sys.argv[1]))
-repo = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
-p = repo + '/src/content/maps/storyMaps.ts'
-s = open(p).read()
-start = s.index('  city: {\n')
-end = s.index('\n  },\n', start) + len('\n  },\n')
-rows = ''.join(f"      '{r}',\n" for r in d['rows'])
-block = (
-    "  city: {\n"
-    "    theme: 'constantinople',\n"
-    "    base: ':',\n"
-    "    // The big Constantinople (DECISIONS.md, \"The big Constantinople\"): the Great Palace and the\n"
-    "    // Boukoleon by the Marmara (the top of the screen), the Hippodrome, the Augustaion before the\n"
-    "    // Great Church, the Mese west through the fora of Constantine and Theodosius, the Sphorakion\n"
-    "    // (Niketas's courtyard, '9'), the Embolos down to Perama, the Italians' quarters and the Golden\n"
-    "    // Horn's wall and quay (the bottom-left). Its buildings bigger than a tile stand on '%' tiles\n"
-    "    // (cityPlan.ts, systems/world/buildings.ts).\n"
-    "    rows: [\n" + rows + "    ],\n"
-    "    buildings: CITY_BUILDINGS,\n"
-    "  },\n"
-)
-s = s[:start] + block + s[end:]
-if "from './cityPlan'" not in s:
-    s = s.replace("import { ERRAND_MAPS } from './errands';", "import { CITY_BUILDINGS } from './cityPlan';\nimport { ERRAND_MAPS } from './errands';")
-open(p, 'w').write(s)
+argv = sys.argv[1:]
+REPO = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
+sys.path.insert(0, os.path.join(REPO, 'scripts', 'shared'))   # python3 -I ignores PYTHONPATH
+import godot_data  # noqa: E402
 
-lines = []
-for b in d['buildings']:
-    lines.append(f"  {{ kind: '{b['kind']}', i: {b['i']}, j: {b['j']} }},")
-spots = []
+ROOT = REPO
+if '--root' in argv:
+    k = argv.index('--root')
+    if k + 1 >= len(argv):
+        sys.exit('usage: python3 -I scripts/city/write.py OUT [--check] [--root DIR]')
+    ROOT = os.path.abspath(argv[k + 1])
+    del argv[k:k + 2]
+args = [a for a in argv if not a.startswith('--')]
+if len(args) != 1:
+    sys.exit('usage: python3 -I scripts/city/write.py OUT [--check] [--root DIR]')
+CHECK = '--check' in argv
+OUT = os.path.abspath(args[0])
+PLAN = OUT if os.path.isfile(OUT) else os.path.join(OUT, 'city.json')
+d = json.load(open(PLAN, encoding='utf-8'))
+SOURCE = 'scripts/city/write.py'
+changed = []
+
+
+def put(name, value):
+    """A data file (godot/data/<name>.json) written with `value` unless --check; noted if its text changes."""
+    if godot_data.write(name, SOURCE, value, ROOT, CHECK):
+        changed.append(f'{godot_data.DATA_DIR.as_posix()}/{name}.json')
+
+
 def pt(v):
-    return '{ x: %s, y: %s }' % (v[0], v[1])
+    """A grid point [x, y] of the plan as the scenes read it: { x, y }."""
+    return {'x': v[0], 'y': v[1]}
+
+
+buildings = [{'kind': b['kind'], 'i': b['i'], 'j': b['j']} for b in d['buildings']]
+spots = {}
 for k, v in d['spots'].items():
     if isinstance(v, dict):
-        spots.append(f"  {k}: {{")
-        for kk, vv in v.items():
-            spots.append(f"    {kk}: {pt(vv)},")
-        spots.append("  },")
+        spots[k] = {kk: pt(vv) for kk, vv in v.items()}
     elif isinstance(v[0], list):
-        spots.append(f"  {k}: [{', '.join(pt(x) for x in v)}],")
+        spots[k] = [pt(x) for x in v]
     else:
-        spots.append(f"  {k}: {pt(v)},")
-ts = (
-    "/**\n"
-    " * The big Constantinople's buildings bigger than a tile (systems/world/buildings.ts: each on '%'\n"
-    " * tiles of the city's rows in storyMaps.ts, (i, j) its back corner) and the places its scenes name\n"
-    " * that are not markers (content/campaign/chapters/ch7.ts). Laid out with the city's rows (DECISIONS.md,\n"
-    " * \"The big Constantinople\"); a building moved in the rows must move here too (tests/cityPlan.test.ts).\n"
-    " */\n"
-    "import type { BuildingPlacement } from '../../systems/world/buildings';\n\n"
-    "export const CITY_BUILDINGS: readonly BuildingPlacement[] = [\n" + '\n'.join(lines) + "\n];\n\n"
-    "/** Places in the city (grid points) its scenes use besides its markers. */\n"
-    "export const CITY_SPOTS = {\n" + '\n'.join(spots) + "\n} as const;\n"
-)
-open(repo + '/src/content/maps/cityPlan.ts', 'w').write(ts)
-print('written', len(d['rows']), 'rows,', len(d['buildings']), 'buildings')
+        spots[k] = pt(v)
+
+put('maps/city', godot_data.map_value({'theme': 'constantinople', 'base': ':', 'rows': list(d['rows']), 'buildings': buildings}))
+put('plans/city', {'CITY_BUILDINGS': buildings, 'CITY_SPOTS': spots})
+print('city:', len(d['rows']), 'rows,', len(d['buildings']), 'buildings')
+print(('would change: ' if CHECK else 'written: ') + (', '.join(changed) or 'nothing'))
+sys.exit(1 if CHECK and changed else 0)

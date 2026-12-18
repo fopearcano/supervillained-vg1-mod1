@@ -17,7 +17,6 @@ the processional way).
 import json
 import os
 import random
-import re
 import sys
 from collections import deque
 
@@ -40,7 +39,7 @@ FOOT = {
     'curtainI': (2, 1), 'curtainJ': (1, 2), 'mosque': (3, 2), 'niketasHouse': (3, 2), 'aqueduct': (3, 1),
     'church': (2, 2), 'church2': (2, 2), 'church3': (3, 3),
 }
-# The houses by footprint class (systems/world/buildings.ts): the packer (fill_blocks) balances the
+# The houses by footprint class (the catalogue, godot/data/buildings.json): the packer (fill_blocks) balances the
 # kinds within each class. The low pieces (sheds, walls, a well, a woodpile, a dovecote, a bread oven,
 # a vegetable plot, a vine pergola, the yards) are their own classes: they stand in the backs.
 CLASSES = {
@@ -64,27 +63,32 @@ HOUSES = {k: SHAPE[c] for k, c in CLASS_OF.items()}
 HOUSES.update({'warehouse': (3, 2), 'warehouseJ': (2, 3)})
 FOOT.update(HOUSES)
 LOW = {k for c in ('low11', 'low21', 'low12', 'yard22') for k in CLASSES[c]}
-# How tall each house stands above its footprint (px): the catalogue's height (systems/world/buildings.ts,
-# BUILDINGS' third argument), which the game draws its labelled block to and a delivered drawing is
-# expected to match (its frame h - 8 (a + b)). Read from the catalogue, so the plan cannot drift from what
-# the game draws; it also checks every kind's footprint there against FOOT.
+# How tall each house stands above its footprint (px): the catalogue's height (CITY_KINDS in
+# godot/data/buildings.json, the game's building catalogue since phase 16 of the Godot port), which the game
+# draws its labelled block to and a delivered drawing is expected to match (its frame h - 8 (a + b)). Read
+# from the catalogue, so the plan cannot drift from what the game draws; it also checks every kind's
+# footprint there against FOOT.
 # TALL: only on the main streets and squares; LOW_HOUSE: what may stand with a street behind it (its back
 # to the street, it hides the street).
 REPO = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
-CATALOGUE = REPO + '/src/systems/world/buildings.ts'
+sys.path.insert(0, os.path.join(REPO, 'scripts', 'shared'))   # python3 -I ignores PYTHONPATH
+import godot_data  # noqa: E402
+CATALOGUE = str(godot_data.path_of('buildings', REPO))
 
 
 def catalogue():
-    """BUILDINGS in systems/world/buildings.ts: kind -> (a, b, height, landmark)."""
-    src = open(CATALOGUE, encoding='utf-8').read()
-    body = src[src.index('export const BUILDINGS = {'):]
-    body = body[:body.index('} as const')]
+    """CITY_KINDS in godot/data/buildings.json: kind -> (a, b, height, landmark)."""
+    data = godot_data.read('buildings', REPO)
+    if data is None:
+        sys.exit(f'{CATALOGUE}: no such file')
+    kinds = data[1].get('CITY_KINDS')
+    if not isinstance(kinds, dict):
+        sys.exit(f'{CATALOGUE}: no CITY_KINDS')
     out = {}
-    for line in body.splitlines()[1:]:
-        m = re.fullmatch(r'\s*(\w+): ([LH])\((\d+), (\d+), (\d+)\),', line)
-        if not m:
-            sys.exit(f'{CATALOGUE}: cannot read the line {line!r}')
-        out[m[1]] = (int(m[3]), int(m[4]), int(m[5]), m[2] == 'L')
+    for k, d in kinds.items():
+        if not all(isinstance(d.get(f), int) and not isinstance(d.get(f), bool) for f in ('a', 'b', 'height')):
+            sys.exit(f'{CATALOGUE}: cannot read the kind {k!r}: {d!r}')
+        out[k] = (d['a'], d['b'], d['height'], d.get('landmark') is True)
     return out
 
 
@@ -391,8 +395,9 @@ for (kind, (bi, bj), face, rects, m) in FORECOURTS:
 # (the lane's house hides Aleaume's first place). 7.9's lamp lies at the mouth of Niketas's gate and
 # Aleaume stands up the street from it, where no building in front of them reaches (the spots below);
 # the house at (49, 54) stays a low one, h32e, as it was staged for the lamp's first place. Change one
-# and run tests/clearNear.test.ts (the Doge's places by the harbour, Aleaume and the lamp stay in
-# sight) and tests/cityPlan.test.ts.
+# and run the clearNear test (the Doge's places by the harbour, Aleaume and the lamp stay in sight) and
+# the cityPlan test: since phase 16 of the Godot port their Godot ports, on the data write.py writes
+# (npm run godot:test -- clear_near, -- city_plan; tests/*.test.ts check the frozen TS game's stages).
 KEPT = [
     # the palace's west range, by the Boukoleon harbour
     ('h23a', 26, 4), ('h32b', 28, 4), ('h32e', 28, 6), ('low21', 24, 7), ('h11g', 26, 7), ('low11a', 27, 7), ('low12', 24, 8),

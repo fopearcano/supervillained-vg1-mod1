@@ -1,14 +1,17 @@
 """Level 3 (Venice, 1201-1202) map plan: the library.
 
 Stages are laid out from shapes (rectangles in grid tiles) placed on real anchors; every check the
-engine makes, or the design rules ask for, is computed here the same way the game computes it:
-- ground / props from the repository legend (src/systems/world/tiles.ts);
-- BFS 4-connected reach (GameMap.bfs), lineClear / circleBlocked (src/systems/world/map.ts);
+engine makes, or the design rules ask for, is computed here the same way the game computes it (the
+TS game's functions named below, ported to godot/src/systems/world/ and core/stage/world.gd):
+- ground / props from a copy of the game's legend (tiles.ts; godot/data/tools.json's LEGEND, Ground,
+  WALKABLE_GROUNDS and PROP_INFO), checked against it when this module loads (`legend_problems`);
+- BFS 4-connected reach (GameMap.bfs), lineClear / circleBlocked (systems/world/map.ts);
 - building columns (buildingPieces, BUILDING_BACKOFF) and hidesSpot (World.hidesSpot, compareDepth)
   with the full-height column rectangles the engine uses;
 - room rule (0 or >= 3 open tiles between solids along a row or a column), '%' coverage (under a
   building or within 2 tiles of walkable ground), footprints on '%' (or on '~' for water kinds).
-Python 3, Pillow; run with python3 -I. Nothing here touches the repository.
+Python 3, Pillow; run with python3 -I. Nothing here writes into the repository (it reads
+godot/data/tools.json to check its legend).
 """
 from __future__ import annotations
 import json, math
@@ -33,6 +36,71 @@ PROPS = {
     'Q': ('gate', 'base', True, 0.5, True, 64, 66, 32, 58), 'J': ('wicket', 'base', True, 0.45, False, 30, 24, 15, 20),
     'Z': ('bones', 'base', False, 0, False, 22, 10, 11, 6), 'L': ('table', 'base', True, 0.42, False, 40, 24, 20, 16),
 }
+
+
+def legend_problems() -> list[str]:
+    """Where this copy of the legend (GROUND, BLOCKED_GROUND, PROPS' kind, ground, solid, radius and tall; 'S' the start
+    on the base ground) differs from the game's, godot/data/tools.json (LEGEND, Ground, WALKABLE_GROUNDS, PROP_INFO):
+    one line per symbol, none when they agree. The props' frames and the digits (markers) are not in the legend."""
+    import os
+    import sys
+    shared = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'shared')
+    if shared not in sys.path:
+        sys.path.insert(0, shared)   # python3 -I ignores PYTHONPATH
+    import godot_data
+    data = godot_data.read('tools')
+    if data is None:
+        return [f"{godot_data.path_of('tools')}: no such file"]
+    tools = data[1]
+    by_num = {v: n[0].lower() + n[1:] for n, v in tools['Ground'].items()}   # 1 -> 'grass', 3 -> 'tallGrass'
+    walkable = set(tools['WALKABLE_GROUNDS'])
+    out = []
+    blocked = {name for v, name in by_num.items() if v not in walkable}
+    if blocked != BLOCKED_GROUND:
+        out.append(f'the blocked grounds: {sorted(BLOCKED_GROUND)} here, {sorted(blocked)} in the game')
+
+    def theirs(g):
+        return 'base' if g == 'base' else by_num.get(g, f'ground {g!r}')
+
+    def ours(g):
+        return 'base' if g == 'base' else GROUND.get(g, f'symbol {g!r}')
+
+    legend = tools['LEGEND']
+    for sym, e in legend.items():
+        if 'marker' in e:
+            if sym in GROUND or sym in PROPS:
+                out.append(f"{sym!r}: a ground or a prop here, the {e['marker']} marker in the game")
+            elif e['marker'] == 'start' and (sym != 'S' or e['ground'] != 'base'):
+                out.append(f"{sym!r}: the start marker in the game on {theirs(e['ground'])}; here 'S' on the base ground")
+        elif 'prop' in e:
+            if sym not in PROPS:
+                out.append(f"{sym!r}: the prop {e['prop']} on {theirs(e['ground'])} in the game, not a prop here")
+                continue
+            kind, g, solid, radius, tall = PROPS[sym][:5]
+            if kind != e['prop'] or ours(g) != theirs(e['ground']):
+                out.append(f"{sym!r}: the prop {kind} on {ours(g)} here, {e['prop']} on {theirs(e['ground'])} in the game")
+            info = tools['PROP_INFO'].get(e['prop'])
+            if info is None:
+                out.append(f"{sym!r}: the prop {e['prop']} has no PROP_INFO in the game")
+            elif (solid, radius, tall) != (info['solid'], info['radius'], info['tall']):
+                out.append(f"{sym!r}: {kind} solid {solid}, radius {radius}, tall {tall} here; solid {info['solid']}, "
+                           f"radius {info['radius']}, tall {info['tall']} in the game")
+        else:
+            if sym not in GROUND:
+                out.append(f"{sym!r}: the ground {theirs(e['ground'])} in the game, not a ground here")
+            elif GROUND[sym] != theirs(e['ground']):
+                out.append(f"{sym!r}: the ground {GROUND[sym]} here, {theirs(e['ground'])} in the game")
+    for sym in list(GROUND) + list(PROPS) + ['S']:
+        if sym not in legend:
+            out.append(f'{sym!r}: in the legend here, not in the game\'s')
+    return out
+
+
+_LEGEND_PROBLEMS = legend_problems()
+if _LEGEND_PROBLEMS:
+    raise SystemExit("scripts/venice/vplan.py: its copy of the legend differs from the game's (godot/data/tools.json):\n  "
+                     + '\n  '.join(_LEGEND_PROBLEMS))
+
 WALLBLOCK = (32, 40, 16, 32)       # wallBlock_0..1, fadeable
 CAST_BOX = (-15, -32, 30, 35)      # entities/actor.ts CAST_BOX (dogs, the Doge)
 PLAYER_BOX = (-10, -28, 20, 30)    # about Zampano's drawn body (fade test: 8 px of his width)
@@ -360,7 +428,8 @@ class Stage:
 
 
 def pieces(i0, j0, k: Kind):
-    """buildingPieces (src/systems/world/buildings.ts): (gx, gy, x0, x1, anchorX, anchorY) per column."""
+    """buildingPieces (systems/world/buildings.ts, Buildings.building_pieces in the port): (gx, gy, x0, x1, anchorX, anchorY)
+    per column."""
     a, b, w, h = k.a, k.b, k.w, k.h
     anchorX, anchorY = 16 * a, h
     fx, fy = i0 + a, j0 + b

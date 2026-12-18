@@ -4,14 +4,16 @@
 
 writes into the folder OUT (made if missing; never into the repository unless you name it):
 <key>.txt (rows with rulers), <key>.json (rows, buildings, markers, places, and the spots, lines and
-lines spoken that tests/venicePlan.test.ts checks), floor_<key>.json (the floor designs),
-report.json (every check), and with --render <key>_plan.png and <key>_iso.png (needs PIL). The
-building kinds are in catalogue.py; the stage model and the checks in vplan.py. It reads the
-repository only: the ch03_venice frames of public/environment-ink-vibrant/manifest.json (the floor
-designs name only frames that exist; `--root DIR` reads DIR/public instead, a copy the art importer
-writes). The Lido's pitches are drawn as sand until every edge mask their design needs has a pitch
-frame (`pitch_ready`: the brief's essential floorArt_pitch_* frames delivered), then as pitch.
-scripts/venice/write.py puts the result into the sources.
+lines spoken that the Venice plan's tests check: test_venice_plan.gd, on the data), floor_<key>.json
+(the floor designs), report.json (every check), and with --render <key>_plan.png and <key>_iso.png
+(needs PIL). The building kinds are in catalogue.py; the stage model and the checks in vplan.py. It
+reads the repository only: the ch03_venice frames of public/environment-ink-vibrant/manifest.json
+(the floor designs name only frames that exist; `--root DIR` reads DIR/public instead, a copy the art
+importer writes) and godot/data/tools.json (vplan.py checks its copy of the legend against it). The
+Lido's pitches are drawn as sand until every edge mask their design needs has a pitch frame
+(`pitch_ready`: the brief's essential floorArt_pitch_* frames delivered), then as pitch.
+scripts/venice/write.py writes the result into the game's data (godot/data/maps/, plans/venice.json)
+and the floor designs into both banks' manifests (docs/VENICE.md).
 
 Compass (San Marco and the church): north = -i, east = -j (a real map turned 45 degrees
 anticlockwise on screen: north up-left, east up-right, south down-right, west down-left), so the

@@ -1,23 +1,42 @@
 // The city's floor design (floorDesigns["7:city"]) made from the plan's paint (scripts/city/plan.py),
 // the same in both art manifests (each file keeps its line ends). Development only (docs/CITY.md).
-// From the repository root: node scripts/city/floor.mjs OUT_DIR/paint.txt [--write] [--verbose]
+// From the repository root: node scripts/city/floor.mjs OUT_DIR/paint.txt [--write | --check] [--verbose] [--root DIR]
+// The city's rows are the game's data (godot/data/maps/city.json, written by scripts/city/write.py);
+// --check writes nothing and exits 1 if either manifest's design would change; --root DIR reads the
+// map and the manifests from DIR (a copy) instead of the current folder.
 // Paint letters: s sand, e earth, f flagstone, m marble, o mosaic, b brick, c cobble, r rug,
 // p planks, g meadow, q quay, v gravel, h hatch. The plan paints stone and sand (and quay on the piers);
 // carpet and grass keep their ground's material. Edges and frames follow scripts/floors/carry.ts.
 import { readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { runnerImport } from 'vite';
 const opts = { root: process.cwd(), configFile: false, logLevel: 'error' };
 const { module: carry } = await runnerImport('/scripts/floors/carry.ts', opts);
-const { module: story } = await runnerImport('/src/content/maps/storyMaps.ts', opts);
-const { module: level } = await runnerImport('/src/systems/world/level.ts', opts);
-const def = story.STORY_MAPS.city;
+const { module: tables } = await runnerImport('/scripts/shared/tables.ts', opts);
+const { module: data } = await runnerImport('/scripts/shared/godotData.ts', opts);
+const { module: level } = await runnerImport('/scripts/shared/level.ts', opts);
+const argv = process.argv.slice(2);
+let root = process.cwd();
+const rootAt = argv.indexOf('--root');
+if (rootAt >= 0) {
+  if (rootAt + 1 >= argv.length) throw new Error('--root needs a folder');
+  root = argv[rootAt + 1];
+  argv.splice(rootAt, 2);
+}
+const paintFile = argv.find((a) => !a.startsWith('--'));
+if (!paintFile) throw new Error('usage: node scripts/city/floor.mjs OUT_DIR/paint.txt [--write | --check] [--verbose] [--root DIR]');
+const city = data.readData(root, 'maps/city');
+if (!city) throw new Error(`${data.dataPath(root, 'maps/city')}: no such file`);
+const def = tables.storyMapOf(city.value);
 const grid = level.parseAsciiMap(def.rows, { base: def.base, requireExit: false });
 const W = grid.width, H = grid.height;
 const LEG = { s: 'sand', e: 'earth', f: 'flagstone', m: 'marble', o: 'mosaic', b: 'brick', c: 'cobble', r: 'rug', p: 'planks', g: 'meadow', q: 'quay', v: 'gravel', h: 'hatch' };
-const paint = readFileSync(process.argv[2], 'utf8').split('\n');
-const write = process.argv.includes('--write');
+const paint = readFileSync(paintFile, 'utf8').split('\n');
+const check = argv.includes('--check');
+const write = argv.includes('--write') && !check;
+const changed = [];
 for (const file of ['public/environment-ink/manifest.json', 'public/environment-ink-vibrant/manifest.json']) {
-  const text = readFileSync(file, 'utf8');
+  const text = readFileSync(join(root, file), 'utf8');
   const crlf = text.includes('\r\n');
   const manifest = JSON.parse(text);
   const old = manifest.floorDesigns['7:city'];
@@ -46,16 +65,19 @@ for (const file of ['public/environment-ink/manifest.json', 'public/environment-
     if (!f) throw new Error(`no frame ${m} ${e}`);
     if (!f.exact) {
       approx++;
-      if (process.argv.includes('--verbose')) console.log(`  approx ${m} at (${i},${j}) edges ${e} -> ${f.name}`);
+      if (argv.includes('--verbose')) console.log(`  approx ${m} at (${i},${j}) edges ${e} -> ${f.name}`);
     }
     tiles[String(k)] = f.name;
     count[m] = (count[m] ?? 0) + 1;
   }
   console.log(file, W, 'x', H, Object.keys(tiles).length, 'tiles, approximated', approx, JSON.stringify(count));
   manifest.floorDesigns['7:city'] = { width: W, height: H, environment: old.environment, tiles };
-  if (write) {
-    let out = JSON.stringify(manifest, null, 2) + '\n';
-    if (crlf) out = out.replace(/\n/g, '\r\n');
-    writeFileSync(file, out);
-  }
+  let out = JSON.stringify(manifest, null, 2) + '\n';
+  if (crlf) out = out.replace(/\n/g, '\r\n');
+  if (out !== text) changed.push(file);
+  if (write) writeFileSync(join(root, file), out);
+}
+if (check) {
+  console.log(`would change: ${changed.join(', ') || 'nothing'}`);
+  process.exitCode = changed.length ? 1 : 0;
 }
