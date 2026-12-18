@@ -593,6 +593,50 @@ Layers as in the TS (an import points down): `main.gd` and `core/flow` -> `conte
   --detach <dir> HEAD`, then `godot/art` and `godot/.godot` copied in, `node_modules` linked), where `npm run
   godot:playtest` and `godot:trace` run untouched by the agents' mutants (scripts/godot/*.sh work from their own root).
 
+## Locks and screens (phase 15)
+
+- The Godot locks: `npm run godot:lock -- prove|record|check [playtest|save|pixels] [--only <shots or capture ids>]`
+  (scripts/godot/lock.mjs) against `docs/baselines-godot/` (its README has the rules): the two playtests (side by side,
+  each with its own `XDG_DATA_HOME`), their saves, and every capture of the lock list (`automation/captures.gd`,
+  `LockCaptures.CAPTURES`: scripts/lockCaptures.mjs's ids, shots and recipes, the recipes ScreensRunner's
+  `recipe_*`) taken under Xvfb by `--runner=screens --capture=<id> --out=<folder>`, hashed with their draws. A change
+  that must not change behaviour is checked with `npm run godot:lock -- check` (about 15 min; `check pixels` about 3).
+  A recipe is part of its baseline: change one and record its captures again (`record pixels --only <id>`), never with
+  a game change. A capture runs on the TS lock's page, where every shot's draws must equal docs/baselines/captures.json's.
+- The scenarios of scripts/screenshot.mjs and the environment and exit scripts are TS_SCENARIOS of ScreensRunner
+  (`group <name>` in `--list`), by the TS names: `npm run godot:screens -- m1 [--landscape] [--art=new] [--size=WxH]`
+  writes every shot of the TS scenario where the TS script writes it under docs/screens/, here under docs/screens-godot/
+  (group_dir: landscape/, <W>x<H>/, art-new/, environments/<bank>/, exits/ or exits-new/). Their recipes are in the
+  helpers `automation/screens_<walk|story|menus|fights|boards>.gd`, which extend `ScreensPage` (screens_page.gd: the
+  TS page's vocabulary: `open_game(query)` a fresh page, `wait(ms)` steps with a render after each as a page draws every
+  frame, `until`, `tap`, `key_press`, `mouse_*`, `skip_to`, `joystick_walk`, `set_viewport_size`, `shot`) and have no
+  class_name: ScreensRunner loads a helper by its path only when one of its scenarios runs, so a broken helper breaks
+  only its own scenarios. A real-time TS wait is the same wait in steps; where the TS's real-time shot lands at another
+  moment the reviewers moved a wait to the TS's image and said why in the recipe; the boards' helper takes its shots
+  SHOT_LAG_STEPS (4) after the call, as Playwright's screenshot lands on the running page (measured there only).
+- A fresh page in a screens helper is the run's own game reset (storage emptied, fresh settings, the query's bank,
+  WORLD look, difficulty, a new campaign not saved, the query's autopilot and dog, no input carried over, the stream
+  seeded again): fast, and close to a new page. The smoke's page checks (`?art=`, `?difficulty=`, `?world=`, the saved
+  ART at the next start, the edition's ignored queries) run the game's real start instead (smoke.gd's PageContext:
+  main.gd's entry booted beside the run's Game on the same storage with the page's query, closed after), since what
+  they check is the start itself.
+- `npm run godot:screens` runs several Godot runs at once (`--jobs=N`, default 3), each with its own XDG_DATA_HOME (a
+  runner empties `user://automation/<runner>/storage/` at its start: two runs on one user dir would clobber each other):
+  run every Godot command beside others that way. Two TS scenarios writing one file run in the TS's order
+  (screens.sh's LAST: `controls` after `progress`, both shoot p-options).
+- `npm run godot:compare -- --all [--missing]` compares every Godot capture with its TS one (the lock baselines, then
+  docs/screens/, then the port's own twins in docs/screens-godot/ts/; `--own` prefers the twin) and writes
+  `docs/screens-godot/compare/INDEX.md`; `npm run godot:contact` lays the sheets out for the owner
+  (`compare/contact/<group>-NN.png`). docs/screens/ was taken in real time, unseeded, and much of its sideways set is
+  older than the art (2026-12-04): its sheets are read by eye for the moment, not for the share.
+- The smoke's default run (`npm run godot:smoke`, no names): every sub-level in one game (`--sub-levels`; the name
+  `all` alone), then every group, then the edition; about 4.5 min.
+- The automation contract: `docs/godot-port/AUTOMATION.md` names what the runners and tools reach (Sv, the options, the
+  runners and the lines the scripts parse, the kinds, the members class by class, the private ones);
+  `test_automation_contract.gd` checks every name it lists exists. A change that renames or hides one updates the
+  contract and the automation in the same commit; a new reach is added to the contract (its section 6 says how to find
+  them).
+
 ## Tests
 
 - `godot/tests/unit/test_<ts test name in snake_case>.gd`, one per TS test file (`FILES.md`, tests table), each test a

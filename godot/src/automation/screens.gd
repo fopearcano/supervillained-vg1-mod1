@@ -10,6 +10,11 @@
 ## `-landscape` for a sideways scenario). `--list` prints the scenarios (headless too). A run without a renderer
 ## (`--headless`, which never draws a frame) is refused with exit code 3.
 ##
+## Phase 15: the upright mg-* boards and sprites-zampano / sprites-bagnaskiz are shots of the TS scenarios `minigames` and
+## `sprites` (TS_SCENARIOS, screens_boards.gd), which write those files: the runner's own upright scenarios of those
+## names (phases 03, 11, 12: recipe_mg, recipe_sprites, the twins of scripts/godot/ts_shots.mjs) left the list so no two
+## recipes write one file. Their sideways twins (`mg-*-landscape`) and sprites-cast, sprites-doge stay.
+##
 ## A `-landscape` scenario is its upright recipe in a window wider than tall: the window comes from the command line
 ## (shot.sh: `--resolution 860x400 -- --size=860x400 --landscape`), and the run fails if the view is not sideways.
 ##
@@ -55,10 +60,8 @@ const SCENARIOS: Dictionary[String, String] = {
 	"controls-landscape": "recipe_options",
 	"debug-menu": "recipe_debug_menu",
 	"debug-menu-landscape": "recipe_debug_menu",
-	"sprites-zampano": "recipe_sprites",
 	"sprites-cast": "recipe_sprites",
 	"sprites-doge": "recipe_sprites",
-	"sprites-bagnaskiz": "recipe_sprites",
 	"stage-greenzone": "recipe_stage",
 	"stage-venice": "recipe_stage",
 	"stage-city": "recipe_stage",
@@ -122,18 +125,6 @@ const SCENARIOS: Dictionary[String, String] = {
 	"ending-witness": "recipe_ending",
 	"ending-knight-landscape": "recipe_ending",
 	"ending-witness-landscape": "recipe_ending",
-	"mg-parade": "recipe_mg",
-	"mg-rowing": "recipe_mg",
-	"mg-parade-retry": "recipe_mg",
-	"mg-boat-rough": "recipe_mg",
-	"mg-boat": "recipe_mg",
-	"mg-ladders": "recipe_mg",
-	"mg-tug-row": "recipe_mg",
-	"mg-tug": "recipe_mg",
-	"mg-bridge": "recipe_mg",
-	"mg-letter": "recipe_mg",
-	"mg-letter-answer": "recipe_mg",
-	"mg-rumour": "recipe_mg",
 	"mg-parade-landscape": "recipe_mg",
 	"mg-rowing-landscape": "recipe_mg",
 	"mg-parade-retry-landscape": "recipe_mg",
@@ -415,7 +406,9 @@ func run() -> bool:
 		return false
 	if args.capture != "":
 		return await _run_capture()
-	if TS_SCENARIOS.has(args.scenario):
+	# A name both tables hold (couch, controls: a lock shot and a TS scenario): the group with a folder `--out`, the
+	# scenario's one shot with a .png path.
+	if TS_SCENARIOS.has(args.scenario) and not (SCENARIOS.has(args.scenario) and args.out.ends_with(".png")):
 		return await _run_group()
 	if not SCENARIOS.has(args.scenario):
 		return fail("screens: no scenario \"%s\" (%s)" % [args.scenario, ", ".join(SCENARIOS.keys())])
@@ -474,12 +467,16 @@ func _run_group() -> bool:
 ## Where a TS scenario's shots go, as the TS script computes its OUT under docs/screens/, here under `--out`:
 ## - scripts/screenshot.mjs: [landscape/ when held sideways (--landscape, or a --size wider than tall)][<W>x<H>/ for a
 ##   --size other than the default windows][art-new/ with --art=new];
-## - `environments` (scripts/capture_environment_screens.mjs): environments/ (its shots are named <bank>/<label>);
+## - `environments` (scripts/capture_environment_screens.mjs): environments/ (its shots are named <bank>/<label>;
+##   landscape/environments/ held sideways, which the TS's script never is);
 ## - `exits` (scripts/captureExitLandmarks.mjs): [landscape/]exits/, or exits-new/ with --art=new.
 func group_dir(group: String) -> String:
 	var sideways: bool = args.landscape or (args.size != Vector2i.ZERO and args.size.x > args.size.y)
 	var parts: Array[String] = [args.out]
 	if group == "environments":
+		# The TS's script has no sideways run (its viewport is fixed upright): a sideways run here goes apart.
+		if sideways:
+			parts.append("landscape")
 		parts.append("environments")
 	elif group == "exits":
 		if sideways:

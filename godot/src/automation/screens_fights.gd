@@ -15,25 +15,10 @@
 ## `JSON.stringify` go through JsJson.
 extends ScreensPage
 
-## The leftover of `wait` (ms times 60), carried as ScreensRunner.wait_ms carries its own.
-var _wait_units: int = 0
 
 
 # --- shared: the page's clock, its scene, its walk's fight -----------------------------------------------------------
 
-## A wall-clock wait as the TS's page lives it: steps at 60 a second, the leftover carried, and a render after EVERY
-## step (the page draws every frame), where ScreensPage.wait (ScreensRunner.wait_ms) renders once per batch of 60, as
-## the stepped harness does. The render clocks (the occlusion fade of the men Zampano stands behind, `fade += (target -
-## fade) * frameDt * RATE`; the camera's look-ahead; the gesture's streak) move one frame per render: batched, a squire
-## he has stood behind for 500 ms has not faded yet. Every wait of these scenarios goes through it (open_game's 300 ms,
-## skip_to's 140 ms too); the trick's and the toll's `__sv.step(n)` (the TS's loop stopped) stay `r.sv_step(n)`: one
-## render after the n steps, as there.
-func wait(ms: int) -> void:
-	_wait_units += ms * 60
-	var n: int = floori(_wait_units / 1000.0)
-	_wait_units -= n * 1000
-	for k: int in n:
-		r.sv_step(1)
 
 
 ## The story scene on top (`window.__sv.top()` where the TS reads a story scene's members), or null.

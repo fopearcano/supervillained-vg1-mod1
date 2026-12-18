@@ -27,6 +27,8 @@ var r: ScreensRunner
 var game: Game
 ## How many pages this run has opened (the boot's title is the first page's when a recipe opens the title first).
 var pages: int = 0
+## The leftover of `wait` (ms times 60), carried from one wait to the next.
+var _wait_units: int = 0
 ## The mouse's place (window px) and whether its left button is down (page.mouse).
 var mouse_x: float = 0.0
 var mouse_y: float = 0.0
@@ -61,8 +63,13 @@ func open_game(query: String = "") -> bool:
 		var f: WalkFlow = r.flow()
 		var story: Variant = r.game_story()
 		if story != null:
-			(story as Object).call("debug_reset")
-			# A fresh page's story plays Zampano unless `?as=` names one of PLAY_AS (main.ts).
+			# A new page's StoryFlow (main.ts): the campaign its empty storage holds (CampaignSave.load_campaign: a new
+			# one, not saved), no log, the autopilot of `?auto=` (main.ts: DEFAULT_POLICY with the query's skill, ending
+			# and choice) or none, and Zampano unless `?as=` names one of PLAY_AS.
+			var page_args: Args = Args.from_search(q)
+			(story as Object).set("state", CampaignSave.load_campaign())
+			((story as Object).get("play_log") as Array).clear()
+			(story as Object).set("autopilot", MainGame.autopilot_policy(page_args) if page_args.auto != "" else null)
 			(story as Object).set("play_as", _param(q, "as") if Manifest.PLAY_AS.has(_param(q, "as")) else "zampano")
 		r.reseed()
 		if debug == "sprites":
@@ -97,7 +104,10 @@ static func _param(q: String, p_name: String) -> String:
 
 
 ## A fresh context's storage and settings, with the page's art bank, WORLD look and difficulty (the query's, else the
-## run's `--art`, `--world`, `--difficulty`, else the fresh settings').
+## run's `--art`, `--world`, `--difficulty`, else the fresh settings'), and the page's own input: the run keeps one
+## SvInput across its pages, so nothing held or queued is carried over and no finger has been seen yet (`using_touch`
+## false until the page's first touch: a page after taps would show the touch wording, ROW! (TAP), where a new page
+## shows the keys', ROW! (SPACE)).
 func _fresh_storage(q: String) -> void:
 	Runner._clear_dir(Storage.dir)
 	var fresh: Settings = Settings.load_settings()
@@ -108,14 +118,26 @@ func _fresh_storage(q: String) -> void:
 	var difficulty: String = _param(q, "difficulty") if _param(q, "difficulty") != "" else r.args.difficulty
 	game.set_world_look(world if ["flat", "curved", "globe"].has(world) else fresh.world)
 	game.set_difficulty(difficulty if ["squire", "knight", "crusader"].has(difficulty) else fresh.difficulty)
-	var bank: String = EnvironmentArt.chosen_art_bank(fresh.new_art, art if ["new", "current"].has(art) else "")
+	# chosen_art_bank reads a query (`?art=current`), as the boot hands it the page's.
+	var bank: String = EnvironmentArt.chosen_art_bank(fresh.new_art, "?art=" + art if ["new", "current"].has(art) else "")
 	if EnvironmentArt.environment_art_bank() != bank:
 		EnvironmentArt.preload_environment_art(bank)
+	game.input.release_all()
+	game.input.clear_pending()
+	game.input.using_touch = false
 
 
-## A wall-clock wait as steps (ScreensRunner.wait_ms: 60 a second, the leftover carried).
+## A wall-clock wait as the TS's page lives it: steps at 60 a second, the leftover carried, and a render after EVERY
+## step (the page draws every frame), where the stepped harness (ScreensRunner.wait_ms, the lock's recipes) renders once
+## per batch of 60. The render clocks (the occlusion fade, `fade += (target - fade) * frameDt * RATE`; the camera's
+## look-ahead; the HUD's tweens and blinks; a gesture's streak) move one frame per render: batched, a tree Zampano walked
+## behind 700 ms ago would not have faded yet. open_game's 300 ms and skip_to's 140 ms go through it too.
 func wait(ms: int) -> void:
-	r.wait_ms(ms)
+	_wait_units += ms * 60
+	var n: int = floori(_wait_units / 1000.0)
+	_wait_units -= n * 1000
+	for k: int in n:
+		r.sv_step(1)
 
 
 ## page.waitForFunction(pred, { timeout: ms }): `pred` asked before every step, at most `ms` of steps; false (and a

@@ -6426,3 +6426,29 @@ Phase 14 (level 8, the whole campaign), the deviations from the TS and the plan 
   stored save with Godot's JSON parser, so a 17-digit number in it can be an ulp apart from the stored text, which is the
   TS's to the bit (docs/BACKLOG.md). The smoke's `band` group plays the TS's own 8.2 (no level stands in for another in
   any group now); the screens add story-8.1, the level 8 stages and the two ending cards with TS twins.
+
+Phase 15 (locks and screens), the decisions it took (each in `docs/godot-port/STATUS.md`, "Deviations" where it is one;
+none changes a rule of the game or a pixel the game draws):
+- **The Godot locks.** `npm run godot:lock` (scripts/godot/lock.mjs) is scripts/lock.mjs for Godot: the two whole-campaign
+  playtests and their saves, and the 51 shots of the lock list (`godot/src/automation/captures.gd`, lockCaptures.mjs's
+  recipes step for step), recorded in `docs/baselines-godot/` from a `prove` whose two runs were byte-identical. The
+  playtests and saves are byte-identical to the TS's own baselines; every capture's draws equal the TS lock's, so each
+  shows the TS's moment; the pixels are Godot's (OpenGL 3 under Xvfb on Mesa's llvmpipe, named in `renderer.txt`). The
+  captures run two at a time, each Godot run with its own `XDG_DATA_HOME` (a runner empties its user:// storage at its
+  start): the images do not depend on it.
+- **The TS screenshot scenarios, stepped.** The 29 scenarios of scripts/screenshot.mjs and the environment and exit
+  scripts are the screens runner's TS_SCENARIOS, by the TS names, in helpers loaded by path (`screens_<area>.gd`, a
+  `ScreensPage` each). Real-time waits are steps with a render after each (a page draws every frame); where the TS's
+  real-time shot lands at another moment than its wait says, the reviewers moved the wait to the TS's image and wrote
+  why next to it; the boards' helper takes its shots 4 steps after the call (Playwright's screenshot lands on the
+  running page, measured there). docs/screens/ was taken unseeded in real time and much of its sideways set predates
+  the art: its sheets are read for the moment, not the share. A fresh page in a helper is the run's game reset, not a
+  new boot (fast and close enough for pictures); the smoke's page checks boot the real entry per page.
+- **One recipe per file.** The upright `mg-*` boards and `sprites-zampano` / `sprites-bagnaskiz` are now shots of the TS
+  scenarios `minigames` and `sprites`; the runner's own upright scenarios of those names (phases 03, 11, 12) left its
+  list, so no two recipes write one file (their sideways twins and the phase 11-12 comparisons stay). `controls` runs
+  after `progress` (both shoot p-options, as in the TS's order).
+- **The automation contract.** `docs/godot-port/AUTOMATION.md` is docs/SCRIPT-CONTRACT.md for the Godot game, and
+  `test_automation_contract.gd` checks that every name it lists exists (358 rows, about 1,190 names).
+- **The smoke's default run** plays every sub-level in one game, then every group, then the edition, as `npm run smoke`
+  does; `npm run godot:verify` runs it (about 4.5 min).

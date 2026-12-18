@@ -751,3 +751,21 @@ anything a port session would like to change waits here for the switch-over (pha
   stored and the TS's 2200.4000000004066), though the stored save itself is the TS's to the bit (checked for the first,
   random and alpha runs). Re-indent the stored text keeping its number tokens, or read it with an exact decimal parser,
   when the tools move to Godot. `godot/src/automation/playtest.gd`; phase 14.
+- Sprites placed with an anchor of 0.5 on an odd size at a whole pixel land on an exact half pixel; PIXI/Chromium draws
+  them at the lower pixel, Godot (with `2d/snap/snap_2d_transforms_to_pixel` and `snap_2d_vertices_to_pixel`) at the
+  higher one, so they sit 1 px right or down of the TS's: seen in the Wonders Book's icons (`p-book`, `p-book-2`, phase
+  15) and the sprite viewer's scaled cells (phase 03). A deviation of the renderer, kept; floor the half pixel where it
+  shows if the owner wants the TS's placement. `godot/src/ui/screens/story/book_scene.gd` (`icon.offset`); phase 15.
+- The screens helpers' fresh page (`ScreensPage.open_game`) resets the run's game; the smoke's page checks boot the real
+  entry per page (smoke.gd's PageContext). Once the TS is gone and docs/screens-godot/ is the reference, move the
+  helpers onto real pages too (each shot then starts exactly as a player's game does), and give every helper one model
+  of the screenshot's lag (the boards' SHOT_LAG_STEPS; the other helpers moved their waits instead).
+  `godot/src/automation/screens_page.gd`; phase 15.
+- `ScreensRunner.shot` saves the logical view, which never shows the glitch transition (the material of `Game.present`);
+  screens_walk.gd's m3-glitch-transition saves the window's frame instead (`_shot_through_transition`). Do that in
+  `shot()` whenever a transition runs, so any recipe can catch one. `godot/src/automation/screens.gd`; phase 15.
+- docs/screens/ (the TS's screenshots) is stale in places: most of `landscape/` and `art-new/` predate the art of
+  2026-12-11 (2026-12-04), `exits/3.4-gangplank` predates level 3's delivery, `mg-parade` and `mg-parade-retry` an older
+  camera, `band-radiator` caught one side of a race in its own scenario. After the switch-over the Godot screens are the
+  reference (docs/screens-godot/); the TS's are not shot again. Phase 15.
+

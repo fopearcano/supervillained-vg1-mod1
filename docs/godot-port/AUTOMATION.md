@@ -266,13 +266,13 @@ the row's members or name its class (a type, a cast, an `is`: a renamed class br
 | `KeyboardDevice` | `code_of()`, `_CODES`, `keys`, `new()`, `on_key()`, `vector()` | screens_page.gd, smoke.gd |
 | `Loop.FixedStep` | `step` | smoke_fights.gd |
 | `Loop.GameLoop` | `_fixed`, `_render`, `start()`, `step_now()`, `stop()`, `_update` | latency.gd, runner.gd, smoke.gd, smoke_fights.gd, sv.gd |
-| `MainGame` | `autopilot_policy()`, `boot()` | screens_story.gd, smoke.gd |
+| `MainGame` | `autopilot_policy()`, `boot()` | screens_page.gd, screens_story.gd, smoke.gd |
 | `MainGreenZone` | `boot()` | smoke.gd |
 | `Native` | `quit_app()` | debug_menu.gd |
 | `PixelText` | `content`, `new()`, `set_origin()`, `text_width` | debug_list_scene.gd, debug_menu.gd, runner.gd, screens.gd, smoke.gd, smoke_games.gd, stage_walk_scene.gd |
 | `PointerDevice` | `on_pointer_down()`, `on_pointer_move()`, `on_pointer_up()` | smoke.gd |
 | `ScreenTransition` | `busy`, `play()` | debug_menu.gd, screens_walk.gd, smoke.gd, smoke_games.gd |
-| `SvInput` | `buttons`, `consume()`, `consume_presses()`, `gesture_zone`, `handle_event()`, `joystick`, `joystick_enabled`, `joystick_zone`, `last_gesture`, `left_handed`, `move`, `move_analog`, `override`, `_pointer`, `push_tap()`, `run_held`, `trigger()`, `using_touch` | debug_list_scene.gd, debug_menu.gd, latency.gd, runner.gd, screens.gd, screens_fights.gd, screens_page.gd, screens_walk.gd, smoke.gd, smoke_fights.gd, stage_walk_scene.gd, trace.gd, walk.gd |
+| `SvInput` | `buttons`, `consume()`, `consume_presses()`, `gesture_zone`, `handle_event()`, `joystick`, `joystick_enabled`, `joystick_zone`, `last_gesture`, `left_handed`, `move`, `move_analog`, `override`, `_pointer`, `push_tap()`, `run_held`, `trigger()`, `using_touch`, `release_all()`, `clear_pending()` | debug_list_scene.gd, debug_menu.gd, latency.gd, runner.gd, screens.gd, screens_fights.gd, screens_page.gd, screens_walk.gd, smoke.gd, smoke_fights.gd, stage_walk_scene.gd, trace.gd, walk.gd |
 | `SvInput.Override` | `guard`, `new()`, `run`, `x`, `y` | screens.gd, screens_walk.gd, smoke.gd, trace.gd |
 | `SvProjection` | `dir_from_grid_vector()`, `DIRS8`, `grid_to_screen()` | smoke.gd, smoke_band.gd, sv.gd |
 | `SvProjection.Vec2` | `new()`, `x`, `y` | debug_games.gd, debug_gate.gd, screens.gd, screens_boards.gd, screens_fights.gd, screens_page.gd, screens_story.gd, screens_walk.gd, smoke.gd, smoke_band.gd, smoke_fights.gd, stage_walk_scene.gd, story_ui_scene.gd, walk.gd |
@@ -306,7 +306,7 @@ the row's members or name its class (a type, a cast, an `is`: a renamed class br
 | `BeatSounds` | `BEAT_SOUNDS` | debug_menu.gd, smoke_band.gd |
 | `Build` | `BOOT_CHARACTERS`, `build_building_textures()`, `build_global_textures()`, `build_level_textures()`, `built_buildings`, `built_characters`, `built_palette`, `ensure_characters()`, `_gen_keys()`, `palette_key()`, `STORY_PROPS`, `STORY_TILES` | debug_menu.gd, smoke.gd, stage_walk_scene.gd |
 | `Build.BootArt` | `characters`, `from_data()`, `new()`, `story_strips` | smoke.gd |
-| `CampaignSave` | `date_now()`, `KEY`, `load_campaign()`, `V1_BACKUP_KEY` | screens_menus.gd, screens_story.gd, screens_walk.gd, smoke.gd, smoke_band.gd, smoke_games.gd |
+| `CampaignSave` | `date_now()`, `KEY`, `load_campaign()`, `V1_BACKUP_KEY` | screens_menus.gd, screens_page.gd, screens_story.gd, screens_walk.gd, smoke.gd, smoke_band.gd, smoke_games.gd |
 | `EnvironmentArt` | `chosen_art_bank()`, `environment_art_bank()`, `environment_diagnostics()`, `environment_terrain()`, `floor_design_for_map()`, `palette_for_chapter()`, `preload_environment_art()`, `wanted_art_bank()` | debug_menu.gd, screens.gd, screens_boards.gd, screens_page.gd, smoke.gd, speed.gd, stage_walk_scene.gd, sv.gd, walk.gd |
 | `Manifest` | `BAND_STRIP_KEYS`, `CHARACTERS`, `PLAY_AS`, `RUN_ICON`, `sprite_name()`, `SPRITES`, `texture_name()`, `TILE_VARIANTS` | debug_menu.gd, screens_page.gd, smoke.gd |
 | `Manifest.AnimDef` | `frames` | smoke.gd |

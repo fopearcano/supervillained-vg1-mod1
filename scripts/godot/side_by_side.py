@@ -24,8 +24,9 @@ TS capture too.
 Phase 15: a name with a folder (`landscape/m1-walk`, `art-new/c1-bucket`, `environments/new/ch01-study`,
 `exits/1.1-ivy`, `landscape/915x412/p-title`) is a shot of a scripts/screenshot.mjs scenario (or of the environment and
 exit scripts) taken by `npm run godot:screens` into that folder of docs/screens-godot/; its TS capture is the same path
-under docs/screens/, its sheet the same path under compare/. A name without a folder that neither the locks nor the
-port's own TS captures have is compared with docs/screens/<name>.png (a scenario's upright shot, `m1-walk`).
+under docs/screens/, its sheet the same path under compare/. A name without a folder that the locks do not have is
+compared with docs/screens/<name>.png when the TS's screenshot script writes it (a scenario's
+upright shot, `m1-walk`, `mg-parade`), else with the port's own TS capture (`--own` prefers the latter).
 `--all`: every Godot capture that has a TS capture (docs/screens-godot/**/*.png but compare/ and ts/), and the index
 compare/INDEX.md (each sheet with its shares of identical pixels and of pixels within 8, the TS capture it is set
 against). `--missing`: with --all, also list the Godot captures with no TS capture.
@@ -72,10 +73,11 @@ def ts_path(name, prefer_own=False):
     baseline = os.path.join(ROOT, 'docs', 'baselines', '%s.png' % name)
     if os.path.isfile(baseline):
         return baseline
-    # A screen the pixel locks do not capture: the port's own TS capture (scripts/godot/ts_shots.mjs), else a
-    # scenario's upright shot of scripts/screenshot.mjs (docs/screens/<name>.png, phase 15).
+    # A screen the pixel locks do not capture: a scenario's upright shot of scripts/screenshot.mjs
+    # (docs/screens/<name>.png, phase 15: the TS scenarios' groups write those names), else the port's own TS capture
+    # (scripts/godot/ts_shots.mjs; --own prefers it).
     screens = os.path.join(ROOT, 'docs', 'screens', '%s.png' % name)
-    if not os.path.isfile(own) and os.path.isfile(screens):
+    if os.path.isfile(screens):
         return screens
     return own if os.path.isfile(own) else baseline
 

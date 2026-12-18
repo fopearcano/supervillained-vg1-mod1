@@ -12,7 +12,7 @@
 #   in landscape/, with --size=WxH (SV_VIEWPORT) in [landscape/]WxH/, with --art=new (SV_ART=new) in art-new/
 #   (environments: environments/<bank>/ for both banks; exits: [landscape/]exits/ or exits-new/).
 # Without names: every scenario and every group (upright); with --art, --landscape or --size and no names: every group
-# so. --jobs=N runs N at once (default 3; each run has its own XDG_DATA_HOME, so their user:// storages never meet;
+# so but `environments` (upright only in the TS, both banks in one run). --jobs=N runs N at once (default 3; each run has its own XDG_DATA_HOME, so their user:// storages never meet;
 # every run is stepped and seeded, so the images do not depend on it). Exit 0 when every run passed, else the first
 # failure's exit code (shot.sh). Compare them with the TS's: npm run godot:compare -- <name>... or -- --all
 # (scripts/godot/side_by_side.py).
@@ -38,20 +38,37 @@ if [ ${#SCENARIOS[@]} = 0 ]; then
   exit 1
 fi
 is_group() { local g; for g in "${TS_GROUPS[@]}"; do [ "$g" = "$1" ] && return 0; done; return 1; }
+is_scenario() { local g; for g in "${SCENARIOS[@]}"; do [ "$g" = "$1" ] && return 0; done; return 1; }
+# The runs, each "s:<scenario>" or "g:<group>": a name both lists hold (couch, controls: a lock shot and a TS
+# scenario) is both runs, the scenario's one shot (--out a .png) and the group's (--out its folder).
+ITEMS=()
 if [ ${#NAMES[@]} = 0 ]; then
-  if [ ${#FLAGS[@]} = 0 ]; then NAMES=("${SCENARIOS[@]}" "${TS_GROUPS[@]}"); else NAMES=("${TS_GROUPS[@]}"); fi
+  if [ ${#FLAGS[@]} = 0 ]; then
+    for n in "${SCENARIOS[@]}"; do ITEMS+=("s:$n"); done
+    for g in "${TS_GROUPS[@]}"; do ITEMS+=("g:$g"); done
+  else
+    # Every group so, but `environments`, which the TS's script only takes upright, in both banks at once.
+    for g in "${TS_GROUPS[@]}"; do [ "$g" = environments ] || ITEMS+=("g:$g"); done
+  fi
+else
+  for n in "${NAMES[@]}"; do
+    if [ ${#FLAGS[@]} != 0 ]; then ITEMS+=("g:$n"); continue; fi
+    is_scenario "$n" && ITEMS+=("s:$n")
+    is_group "$n" && ITEMS+=("g:$n")
+    is_scenario "$n" || is_group "$n" || ITEMS+=("s:$n")
+  done
 fi
 OUT_DIR="$PWD/docs/screens-godot"
 mkdir -p "$OUT_DIR"
 RESULTS=$(mktemp -d)
 # One run: its own XDG_DATA_HOME, its output kept and printed whole when it ends, its exit code in RESULTS.
-one() {  # <index> <name>
-  local k="$1" name="$2" xdg code
+one() {  # <index> <item>
+  local k="$1" kind="${2%%:*}" name="${2#*:}" xdg code
   local args=("--scenario=$name")
-  if is_group "$name"; then
+  if [ "$kind" = g ]; then
+    is_group "$name" || { echo "screens: $name is no TS scenario (group): --art, --landscape and --size are for those" > "$RESULTS/$k.out"; echo 1 > "$RESULTS/$k.code"; return; }
     args+=("--out=$OUT_DIR" "${FLAGS[@]}")
   else
-    [ ${#FLAGS[@]} = 0 ] || { echo "screens: $name is a scenario of the runner: --art, --landscape and --size are for the TS scenarios (groups)" > "$RESULTS/$k.out"; echo 1 > "$RESULTS/$k.code"; return; }
     args+=("--out=$OUT_DIR/$name.png")
     case "$name" in *-landscape) args+=(--landscape) ;; esac
     case "$name" in edition-*) args+=(--edition=greenzone) ;; esac
@@ -62,26 +79,34 @@ one() {  # <index> <name>
   rm -rf "$xdg"
   echo "$code" > "$RESULTS/$k.code"
 }
+# TS scenarios that write a file another one writes too run after every other run, in the TS's order, so the file
+# holds what the TS's sequential run leaves there: `controls` after `progress` (both shoot p-options).
+LAST=(g:controls)
+is_last() { local g; for g in "${LAST[@]}"; do [ "$g" = "$1" ] && return 0; done; return 1; }
 running=0
-for k in "${!NAMES[@]}"; do
-  one "$k" "${NAMES[$k]}" &
+for k in "${!ITEMS[@]}"; do
+  is_last "${ITEMS[$k]}" && continue
+  one "$k" "${ITEMS[$k]}" &
   running=$((running + 1))
   if [ "$running" -ge "$JOBS" ]; then wait -n; running=$((running - 1)); fi
 done
 wait
+for k in "${!ITEMS[@]}"; do
+  is_last "${ITEMS[$k]}" && one "$k" "${ITEMS[$k]}"
+done
 FIRST=0
 FAILED=()
-for k in "${!NAMES[@]}"; do
+for k in "${!ITEMS[@]}"; do
   cat "$RESULTS/$k.out"
   code=$(cat "$RESULTS/$k.code" 2>/dev/null || echo 2)
   if [ "$code" != 0 ]; then
-    FAILED+=("${NAMES[$k]}")
+    FAILED+=("${ITEMS[$k]#*:}")
     [ "$FIRST" != 0 ] || FIRST=$code
   fi
 done
 rm -rf "$RESULTS"
 if [ ${#FAILED[@]} -gt 0 ]; then
-  echo "screens: ${#FAILED[@]} of ${#NAMES[@]} failed: ${FAILED[*]}"
+  echo "screens: ${#FAILED[@]} of ${#ITEMS[@]} failed: ${FAILED[*]}"
   exit "$FIRST"
 fi
-echo "screens: ${#NAMES[@]} runs, their shots in docs/screens-godot/"
+echo "screens: ${#ITEMS[@]} runs, their shots in docs/screens-godot/"

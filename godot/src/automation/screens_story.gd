@@ -1,32 +1,451 @@
 ## New, no TS twin: the story's scenes (level 1, level 7, the sacks, the period words, the story's menu, the band, a level's end) scenarios for the screens runner (phase 15; ScreensRunner.TS_SCENARIOS): each a method
 ## `scenario_<name>` playing the TS scenario of that name recipe for recipe in the ScreensPage vocabulary, its shots named
 ## as the TS's files. Loaded by its path only when one of its scenarios runs (no class_name).
+##
+## The TS's names here: `window.__sv.flow.story` is `_story()` (the flow's StoryFlow: `debugPlay` debug_play, `openMenu`
+## open_menu, the private `openBook` _open_book), a scene's `debugState()` debug_state() (read through `_state`, which
+## fails where the TS's call would throw: a top with no debugState), `debugSkip()` debug_skip(), `marker(m)` marker(m),
+## `player.setPosition` set_grid_position, `player.speedMul` speed_mul, `actors` (a Map) the Dictionary `actors`,
+## `dialogue.full` the DialogueBox's `_full`; the Book's private `turn` is BookScene._turn, its `band` the BandPage
+## `band`, whose `press(play)` is `_press(_play)`; `localStorage.clear()` is the run's storage emptied
+## (`_clear_storage`), `localStorage.setItem('supervillained:story', ...)` Storage.set_value(CampaignSave.KEY, ...).
+## Where main.ts reads the page's `?auto=1` (the autopilot, set before the sub-level starts: StoryFlow.start_sub reads
+## it), `_open` sets `flow.story.autopilot` from the query (MainGame.autopilot_policy) before ScreensPage.open_game
+## plays it. A `console.log` of the TS is a `print` starting "screens: " (shot.sh shows those lines).
 extends ScreensPage
 
 
+# --- the page's story (window.__sv.flow.story, the page's `?auto=1`, its storage) ------------------------------------
+
+## `window.__sv.flow.story`: the full game's StoryFlow (null in the edition, which has no story).
+func _story() -> StoryFlow:
+	var s: Variant = r.game_story()
+	return s as StoryFlow if s is StoryFlow else null
+
+
+## openGame(browser, q) (every page of these scenarios opens through it) with main.ts's `?auto=1`: the story's
+## autopilot from the query (`params.get('auto')`: DEFAULT_POLICY with the query's skill, ending and choice) set before
+## the page plays its sub-level, none when the query has no `auto` (a fresh page's, whatever the run was started with);
+## then the page (ScreensPage.open_game).
+func _open(q: String) -> bool:
+	var story: StoryFlow = _story()
+	if story == null:
+		return r.fail("screens: %s needs the full game's story (flow.story)" % q)
+	var a: Args = Args.from_search(q)
+	story.autopilot = MainGame.autopilot_policy(a) if a.auto != "" else null
+	return open_game(q)
+
+
+## `page.evaluate(() => localStorage.clear())`: the page's storage emptied (Runner._clear_dir, the harness's clear()).
+func _clear_storage() -> void:
+	Runner._clear_dir(Storage.dir)
+
+
+## The story scene on top (`window.__sv.top()` where the TS reads a story scene's members), or null.
+func _scene() -> StoryScene:
+	var t: SvScene = r.top()
+	return t as StoryScene if t is StoryScene else null
+
+
+## `window.__sv.top().debugState()`: the story scene's state, or null and a failure naming `what` when the top scene
+## has none (the TS's call throws there, and the scenario stops).
+func _state(what: String) -> Variant:
+	var s: StoryScene = _scene()
+	if s == null:
+		r.fail("screens: %s: the top scene (%s) has no debugState() (the TS throws)" % [what, r.top_kind()])
+		return null
+	return s.debug_state()
+
+
+## `window.__sv.top().debugSkip()` (a top with none: a failure naming `what`, as the TS throws).
+func _debug_skip(what: String) -> bool:
+	var s: StoryScene = _scene()
+	if s == null:
+		return r.fail("screens: %s: the top scene (%s) has no debugSkip() (the TS throws)" % [what, r.top_kind()])
+	s.debug_skip()
+	return true
+
+
+# --- story7 ----------------------------------------------------------------------------------------------------------
+
+## scripts/screenshot.mjs `story7` (C2): 7.3 the charge, ridden by the autopilot (Flanders's battalion turning back past
+## the line, Flanders level again at the gallop, the halt on the hillock) and 8.3 "YOU HAVE BEEN SUPERVILLAINED": shots
+## c7-vanguard, c7-gallop, c7-usurper-turns, c8-supervillained. (The skip loop at 8.3's end breaks on its last card, the
+## autopilot plays on into 8.4's first card: the TS's page does the same. Its page's game clock lags the wall clock
+## through the transition, about 0.96 s of game time in its 1300 ms, so its c8-supervillained falls inside the glitch
+## into 8.4; stepped, 1300 ms are 1.3 s and the glitch is just over.)
 func scenario_story7() -> bool:
-	return r.fail("screens: the scenario story7 is not written yet")
+	# The page at ?story=7.3&auto=1, its storage cleared.
+	if not _open("?story=7.3&auto=1"):
+		return false
+	_clear_storage()
+	# rideUntil(6): through the cards to the ride, until it has lasted 6 s (or is over).
+	if not _ride_until(6):
+		return false
+	if not await shot("c7-vanguard"):
+		return false
+	# rideUntil(26).
+	if not _ride_until(26):
+		return false
+	if not await shot("c7-gallop"):
+		return false
+	# rideUntil(999): to the ride's end, then 900 ms.
+	if not _ride_until(999):
+		return false
+	wait(900)
+	if not await shot("c7-usurper-turns"):
+		return false
+	# window.__sv.flow.story.debugPlay('8.3') on the same page (its autopilot still on), 400 ms, skipped to the walk.
+	_story().debug_play("8.3")
+	wait(400)
+	skip_to("WalkStep")
+	# Zampano put by marker 4 (one tile on in x and y), 600 ms.
+	var s: StoryScene = _scene()
+	if s == null:
+		return r.fail("screens: 8.3: no story scene to place Zampano in (%s; the TS throws)" % r.top_kind())
+	var m: SvProjection.Vec2 = s.marker("4")
+	s.player.set_grid_position(m.x + 1, m.y + 1)
+	wait(600)
+	# Skip to the title card (the last card before the final line): at most 30 skips, 200 ms apart.
+	for k: int in 30:
+		var st: Variant = _state("8.3's title card")
+		if st == null:
+			return false
+		if (st as Dictionary)["step"] == "CardStep" and (st as Dictionary)["queue"] == 1.0:
+			break
+		if not _debug_skip("8.3's title card"):
+			return false
+		wait(200)
+	wait(1300)
+	if not await shot("c8-supervillained"):
+		return false
+	close_page()
+	return true
 
 
+## story7's `rideUntil(seconds)`: waits (100 ms at a time, at most 900 times) through the cards for the ride, then
+## until it has lasted `seconds` (`metrics.walkTime`), or is over (the walk gone after it rode), or the scene is no
+## longer 7.3. False (a failure) when the top has no debugState (the TS throws).
+func _ride_until(seconds: float) -> bool:
+	var rode: bool = false
+	for k: int in 900:
+		var st: Variant = _state("7.3's ride")
+		if st == null:
+			return false
+		var d: Dictionary = st
+		if d["sub"] != "7.3":
+			return true
+		if d["step"] == "WalkStep":
+			rode = true
+			if float((d["metrics"] as Dictionary)["walkTime"]) >= seconds:
+				return true
+		elif rode:
+			return true
+		wait(100)
+	return true
+
+
+# --- sacks -----------------------------------------------------------------------------------------------------------
+
+## scripts/screenshot.mjs `sacks`: 7.9, the sacks in the burned quarter, played by the autopilot: a looter running for
+## the ships with a sack over his head (c7-sack-runner), then Zampano carrying one to a post, slowed, the label
+## "[A SACK]" over him (c7-sack-carried). A shot whose moment never comes is left out, as the TS leaves it out.
 func scenario_sacks() -> bool:
-	return r.fail("screens: the scenario sacks is not written yet")
+	# The page at ?story=7.9&auto=1, its storage cleared.
+	if not _open("?story=7.9&auto=1"):
+		return false
+	_clear_storage()
+	# until((l) => l.runners > 0): a looter running with a sack; 700 ms on.
+	var has_runner: Callable = func(l: Dictionary) -> bool: return int(l["runners"]) > 0
+	if _sacks_until(has_runner) != null:
+		wait(700)
+		if not await shot("c7-sack-runner"):
+			return false
+	# until((l) => l.carrying): Zampano slowed under a sack; 400 ms on.
+	var carrying: Callable = func(l: Dictionary) -> bool: return bool(l["carrying"])
+	if _sacks_until(carrying) != null:
+		wait(400)
+		if not await shot("c7-sack-carried"):
+			return false
+	close_page()
+	return true
 
 
+## sacks' `look()`: the top scene's sub-level (`debugState?.().sub`, null when it has none), how many of its actors
+## are named sackRunner..., and whether Zampano is slowed (`!!s.player && s.player.speedMul < 1`: carrying a sack).
+func _sacks_look() -> Dictionary:
+	var s: StoryScene = _scene()
+	var sub: Variant = null
+	var runners: int = 0
+	var carrying: bool = false
+	if s != null:
+		sub = s.debug_state()["sub"]
+		for n: String in s.actors:
+			if n.begins_with("sackRunner"):
+				runners += 1
+		carrying = s.player != null and s.player.speed_mul < 1
+	return {"sub": sub, "runners": runners, "carrying": carrying}
+
+
+## sacks' `until(ok)`: look() every 100 ms, at most 900 times: the look once `ok` holds, null once the scene is not
+## 7.9 (or never).
+func _sacks_until(ok: Callable) -> Variant:
+	for k: int in 900:
+		var l: Dictionary = _sacks_look()
+		if l["sub"] != "7.9":
+			return null
+		if ok.call(l):
+			return l
+		wait(100)
+	return null
+
+
+# --- storymenu -------------------------------------------------------------------------------------------------------
+
+## scripts/screenshot.mjs `storymenu` (C3): the choice wheel (8.2, the drawings he can leave: locked when he never saw
+## it) and the story menu: shots c8-drawing, c-story-menu.
 func scenario_storymenu() -> bool:
-	return r.fail("screens: the scenario storymenu is not written yet")
+	# The page at ?story=8.2, its storage cleared; skipped to the question, 1500 ms.
+	if not _open("?story=8.2"):
+		return false
+	_clear_storage()
+	skip_to("AskStep")
+	wait(1500)
+	if not await shot("c8-drawing"):
+		return false
+	# window.__sv.flow.story.openMenu(), 900 ms.
+	_story().open_menu()
+	wait(900)
+	if not await shot("c-story-menu"):
+		return false
+	close_page()
+	return true
 
 
+# --- band ------------------------------------------------------------------------------------------------------------
+
+## band's `save(band)`'s finished scenes.
+const BAND_COMPLETED: Array[String] = ["1.0", "1.1", "1.2", "1.3", "1.4", "1.5", "2.1", "2.2", "2.3", "3.1", "3.2",
+	"3.3", "3.4", "4.1", "4.2", "4.3", "5.1", "5.2", "5.3", "5.4", "5.5"]
+
+
+## scripts/screenshot.mjs `band` (BAND: Zampano's One-Dog Band): the 8.2 study with the radiator (its pink note), the
+## Wonders Book's band page from the pause menu (three found, locked pads naming their level), then a campaign with
+## every instrument and the radiator: the funk loop playing. Shots band-radiator, band-book, band-finale.
 func scenario_band() -> bool:
-	return r.fail("screens: the scenario band is not written yet")
+	# The page at the title (`_open`: no `auto` in its query, no autopilot, as main.ts at '').
+	if not _open(""):
+		return false
+	# load({ found: [echo-bucket, last-chalk, mail-rings], radiator: false }): the save written, the page reloaded.
+	_band_load({"found": ["echo-bucket", "last-chalk", "mail-rings"], "radiator": false})
+	# window.__sv.flow.story.openMenu(); debugPlay('8.2'); 600 ms; skipped to the walk, 1500 ms.
+	_story().open_menu()
+	_story().debug_play("8.2")
+	wait(600)
+	skip_to("WalkStep")
+	wait(1500)
+	if not await shot("band-radiator"):
+		return false
+	# Pause: RESUME, RESTART, SKIP, BOOK; then the band's page (the last spread).
+	key_press("Escape")
+	wait(500)
+	for k: int in 3:
+		key_press("ArrowDown")
+		wait(80)
+	key_press("Enter")
+	wait(600)
+	if not _turn_to_band("the pause's WONDERS BOOK"):
+		return false
+	wait(500)
+	if not await shot("band-book"):
+		return false
+	# Every instrument and the radiator: PLAY.
+	_band_load({"found": ["echo-bucket", "squeak-pulley", "silver-trumpet", "last-chalk", "campaign-pot", "mail-rings"],
+		"radiator": true})
+	# window.__sv.flow.story.openBook() (the private openBook), then the band's page.
+	_story()._open_book()
+	if not _turn_to_band("the story's openBook()"):
+		return false
+	wait(500)
+	# The band's page pressed on PLAY (`p.press(p.play)`), 1300 ms.
+	if not _press_play():
+		return false
+	wait(1300)
+	if not await shot("band-finale"):
+		return false
+	# PLAY pressed again (STOP).
+	if not _press_play():
+		return false
+	close_page()
+	return true
 
 
+## band's `save(band)`: a version 3 campaign finished to 5.5 with the One-Dog Band `band` (the TS literal's keys, in its
+## order; numbers as a parsed save has them, floats).
+static func _band_save(band: Dictionary) -> Dictionary:
+	return {
+		"version": 3.0,
+		"completed": BAND_COMPLETED.duplicate(),
+		"meters": {"sentiment": 40.0, "supervillained": 50.0, "grace": 70.0, "standing": 55.0},
+		"flags": {},
+		"book": {"marvels": ["THE GALLEYS", "THE GREAT SHIPS"], "items": ["THE WONDERS BOOK"], "values": [],
+			"remembered": [], "shards": []},
+		"band": band,
+		"abilities": ["knight", "sermon"],
+		"coins": 0.0,
+		"playTime": 0.0,
+		"savedAt": null,
+		"notice": null,
+	}
+
+
+## band's `load(band)`: `localStorage.setItem('supervillained:story', JSON.stringify(save(band)))`, then
+## `page.reload()` (`_reload_page`).
+func _band_load(band: Dictionary) -> void:
+	Storage.set_value(CampaignSave.KEY, _band_save(band))
+	_reload_page()
+
+
+## `page.reload()`, then the TS's waitForFunction(__sv.scene()) and 300 ms: the same page booted again over the storage
+## it has (the save just written kept): a fresh StoryFlow's campaign (`state = loadCampaign()`: that save; no
+## autopilot, no log, Zampano: main.ts at '' sets neither), the page's stream seeded again (a page of its own), the
+## title (main.ts's `flow.toTitle()`). The settings stay as they are: the page's storage holds what the page had
+## (nothing in the scenario changes a setting).
+func _reload_page() -> void:
+	pages += 1
+	var story: StoryFlow = _story()
+	story.state = CampaignSave.load_campaign()
+	story.play_log.clear()
+	story.autopilot = null
+	story.play_as = "zampano"
+	r.reseed()
+	r.flow().to_title()
+	r.step(1)
+	wait(300)
+
+
+## `const b = window.__sv.top(); b.turn(b.spreads - 1)`: the Book on top turned to its last spread (the band's page).
+## False (a failure naming `what`) when the top is not the Book (the TS's call throws).
+func _turn_to_band(what: String) -> bool:
+	var t: SvScene = r.top()
+	if not t is BookScene:
+		return r.fail("screens: band: after %s the top scene is %s, not the Book (the TS throws)" % [what, r.top_kind()])
+	var b: BookScene = t as BookScene
+	b._turn(b.spreads - 1)
+	return true
+
+
+## `const p = window.__sv.top().band; p.press(p.play)`: PLAY (or STOP) on the Book's band page. False (a failure) when
+## the top is not the Book.
+func _press_play() -> bool:
+	var t: SvScene = r.top()
+	if not t is BookScene or (t as BookScene).band == null:
+		return r.fail("screens: band: no band page on top (%s; the TS throws)" % r.top_kind())
+	var p: BandPage = (t as BookScene).band
+	p._press(p._play)
+	return true
+
+
+# --- story1 ----------------------------------------------------------------------------------------------------------
+
+## scripts/screenshot.mjs `story1` (C1): Level 1 of the story (1.1 the bucket on his head, the walk to the ivy gate, the
+## slap, under the gate): shots c1-bucket, c1-walk, c1-slap, c1-lawn, c1-gate.
 func scenario_story1() -> bool:
-	return r.fail("screens: the scenario story1 is not written yet")
+	# The page at ?story=1.1, its storage cleared, 2600 ms.
+	if not _open("?story=1.1"):
+		return false
+	_clear_storage()
+	wait(2600)
+	if not await shot("c1-bucket"):
+		return false
+	skip_to("WalkStep")
+	# Part of the way: the ivy gate ahead, its name over it.
+	# From the park by the sandpit: through the gap in the hedge, up the lawn's path, to the gate.
+	joystick_walk([15.5, 12.5], 800)
+	if not await shot("c1-walk"):
+		return false
+	joystick_walk([15.5, 12.5], 12000, 0.6)
+	joystick_walk([12.5, 10.5], 6000, 0.6)
+	joystick_walk("6", 12000)
+	print("screens: story1: after walk %s" % JsJson.stringify(story_state()))
+	# After the slap: Confusione's lines.
+	wait(1200)
+	if not await shot("c1-slap"):
+		return false
+	advance(2)
+	wait(900)
+	if not await shot("c1-lawn"):
+		return false
+	# "GO HOME": he goes through the ivy gate, under its arch (shot as he passes).
+	for k: int in 40:
+		var st: Variant = story_state()
+		# (`st.sub`: undefined on a scene's name, a String.)
+		if not st is Dictionary or (st as Dictionary)["sub"] != "1.1":
+			break
+		var p: Variant = (st as Dictionary)["player"]
+		if p is Dictionary and float((p as Dictionary)["gy"]) < 6.85:
+			break
+		var kind: Variant = (st as Dictionary)["step"]
+		if kind == "SayStep" or kind == "CardStep":
+			advance(1, 250)
+		else:
+			wait(60)
+	if not await shot("c1-gate"):
+		return false
+	print("screens: story1: end %s" % JsJson.stringify(story_state()))
+	close_page()
+	return true
 
 
+# --- words -----------------------------------------------------------------------------------------------------------
+
+## scripts/screenshot.mjs `words`: the period words coloured in the dialogue box (7.1: Niketas on those of the West):
+## shot c7-period-words.
 func scenario_words() -> bool:
-	return r.fail("screens: the scenario words is not written yet")
+	# The page at ?story=7.1, its storage cleared.
+	if not _open("?story=7.1"):
+		return false
+	_clear_storage()
+	# Skipped on (150 ms apart, at most 80 times) until the dialogue's line has THOSE OF THE WEST.
+	for k: int in 80:
+		var s: StoryScene = _scene()
+		var line: String = s.dialogue._full if s != null and s.dialogue != null else ""
+		if line.contains("THOSE OF THE WEST"):
+			break
+		if not _debug_skip("7.1's line on those of the West"):
+			return false
+		wait(150)
+	wait(4500)
+	if not await shot("c7-period-words"):
+		return false
+	close_page()
+	return true
 
 
+# --- levelend --------------------------------------------------------------------------------------------------------
+
+## scripts/screenshot.mjs `levelend`: the end of level 1 (1.5 skipped to its end): "You've been supervillained" over the
+## frozen scene, then the Professor's card: shots c1-supervillained, c1-professor.
 func scenario_levelend() -> bool:
-	return r.fail("screens: the scenario levelend is not written yet")
+	# The page at ?story=1.5 (no storage cleared here; `_open`: no autopilot, the query has no `auto`).
+	if not _open("?story=1.5"):
+		return false
+	# The top skipped on (`debugSkip?.()`: a top with none left alone), 120 ms apart, at most 200 times, until the snap.
+	for guard: int in 200:
+		if r.top_kind() == "SupervillainedScene":
+			break
+		var t: SvScene = r.top()
+		if t != null and t.has_method("debug_skip"):
+			t.call("debug_skip")
+		wait(120)
+	wait(700)
+	if not await shot("c1-supervillained"):
+		return false
+	# waitForFunction(the Professor's card, StoryCardScene, 15 s): a timeout throws.
+	if not until(func() -> bool: return r.top_kind() == "StoryCardScene", 15000, "the Professor's card (StoryCardScene)"):
+		return false
+	wait(1200)
+	if not await shot("c1-professor"):
+		return false
+	close_page()
+	return true

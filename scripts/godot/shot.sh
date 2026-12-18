@@ -40,8 +40,10 @@ FOLDER=0
 [[ "$OUT" == *.png ]] || FOLDER=1
 if [ "$FOLDER" = 1 ]; then mkdir -p "$OUT"; else mkdir -p "$(dirname "$OUT")"; fi
 mkdir -p build/logs
-# The log is named after the run (a TS scenario sideways or in another bank has a log of its own).
+# The log is named after the run (a TS scenario sideways or in another bank has a log of its own; a run into a folder,
+# a TS scenario's, is not the one-shot scenario of the same name: couch, controls).
 TAG="$SCENARIO"
+[ "$FOLDER" = 1 ] && TAG="$TAG-group"
 [ "$LANDSCAPE" = 1 ] && [[ "$SCENARIO" != *-landscape ]] && TAG="$TAG-landscape"
 [ -n "$ART" ] && TAG="$TAG-${ART#--art=}"
 [[ "$SIZE" != 400x860 && "$SIZE" != 860x400 ]] && TAG="$TAG-$SIZE"
