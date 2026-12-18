@@ -56,7 +56,8 @@
     "godot:trace": "bash scripts/godot/trace.sh",
     "godot:playtest": "bash scripts/godot/playtest.sh",
     "godot:compare-playtest": "node scripts/godot/compare_playtest.mjs",
-    "godot:compare-save": "node scripts/godot/compare_save.mjs"
+    "godot:compare-save": "node scripts/godot/compare_save.mjs",
+    "godot:lock": "node scripts/godot/lock.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.6.2",
