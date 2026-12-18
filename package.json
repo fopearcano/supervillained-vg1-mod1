@@ -40,8 +40,8 @@
     "android:apk:greenzone": "bash scripts/godot/export.sh apk-greenzone",
     "android:release": "bash scripts/godot/export.sh release",
     "android:release:greenzone": "bash scripts/godot/export.sh release-greenzone",
-    "android:install": "adb install -r build/apk/SUPERVILLAINED-godot-debug.apk",
-    "android:install:greenzone": "adb install -r build/apk/SUPERVILLAINED-godot-greenzone-debug.apk",
+    "android:install": "adb install -r build/apk/SUPERVILLAINED-debug.apk",
+    "android:install:greenzone": "adb install -r build/apk/SUPERVILLAINED-greenzone-debug.apk",
     "ios": "bash scripts/godot/export.sh ios",
     "pages": "bash scripts/godot/pages.sh"
   },

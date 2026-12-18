@@ -1,14 +1,16 @@
-; Engine configuration file of the Godot port of SUPERVILLAINED (docs/godot-port/).
-; Written by hand (phase 00); the settings that matter are docs/godot-port/SETUP.md, section 4, and
+; Engine configuration file of SUPERVILLAINED (the Godot game; its port from TypeScript: docs/godot-port/).
+; Written by hand (port phase 00); the settings that matter are docs/godot-port/SETUP.md, section 4, and
 ; tests/unit/test_project_settings.gd checks them. The icon and the boot splash (phase 17) are made by
-; scripts/gen-android-assets.mjs into branding/, as the presets' icons are.
+; scripts/gen-android-assets.mjs into branding/, as the presets' icons are. config/name names the game's
+; save folder (user://, app_userdata/SUPERVILLAINED) and the iOS project: never change it; the apps' shown
+; names are the presets' package/name and config/name.ios (phase 18: the TypeScript game's apps' names).
 
 config_version=5
 
 [application]
 
 config/name="SUPERVILLAINED"
-config/name.ios="SV GODOT"
+config/name.ios="SUPERVILLAINED: CRUSADER"
 run/main_scene="res://main.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 config/icon="res://branding/icon-192.png"

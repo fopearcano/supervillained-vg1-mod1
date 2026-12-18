@@ -1,5 +1,5 @@
-# Builds the iOS app of the Godot game on a GitHub-hosted Mac (this repository is public, so it costs nothing):
-# docs/godot-port/phases/17-platforms-release.md, step C. An iPhone app can only be compiled on macOS: Godot exports
+# Builds the game's iOS app on a GitHub-hosted Mac (this repository is public, so it costs nothing); written in port
+# phase 17 (docs/godot-port/phases/17-platforms-release.md, step C). An iPhone app can only be compiled on macOS: Godot exports
 # the Xcode project here (preset "iOS" of godot/export_presets.cfg, export_project_only) and xcodebuild builds it.
 #
 # Artifacts (Actions → this run → Artifacts → SUPERVILLAINED-ios):
@@ -8,12 +8,14 @@
 #    Mac, pick your team under Signing & Capabilities and run it on the phone.
 #  - SUPERVILLAINED-ios-simulator.zip: SUPERVILLAINED.app for the iOS Simulator (unzip, drag onto it).
 #
-# During the port the app is the test build "SV GODOT" (bundle id com.zampano.supervillained.godot; the name from
-# godot/project.godot's config/name.ios), beside the Capacitor app; phase 18 gives it the real name and id.
+# The app is "SUPERVILLAINED: CRUSADER" (bundle id com.zampano.supervillained; the name from godot/project.godot's
+# config/name.ios), the TypeScript game's app's name and id since the switch-over (port phase 18; "SV GODOT",
+# com.zampano.supervillained.godot during the port).
 name: iOS build
 
 # Paused by the owner: no build at every push. Run it by hand: Actions -> iOS build -> Run workflow, and under
-# "Use workflow from" pick the branch godot-port (the Godot game; the default branch still builds nothing else).
+# "Use workflow from" pick the branch godot-port (the game; until it is the default branch, the default branch's copy
+# of this workflow is the TypeScript game's).
 on:
   workflow_dispatch:
 

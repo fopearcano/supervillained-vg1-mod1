@@ -1,27 +1,33 @@
-# Publishes the Green Zone test edition (`npm run build:greenzone`: only the Green Zone walk, the
-# rest of the game left out) on GitHub Pages, so testers on an iPhone (or any browser) play it
-# from a link, with nothing to install: https://fopearcano.github.io/supervillained-vg1-mod1/
-# (in Safari: Share → Add to Home Screen opens it full screen).
+# Publishes the Green Zone test edition (the Godot game's preset "Web Green Zone": only the Green Zone walk, the rest of
+# the game left out) on GitHub Pages, so testers on an iPhone (or any browser) play it from a link, with nothing to
+# install: https://fopearcano.github.io/supervillained-vg1-mod1/ (an installable page, a PWA: in Safari, Share → Add to
+# Home Screen opens it full screen, and it then starts offline too).
 #
-# One-time setup by the repository owner: Settings → Pages → Build and deployment → Source:
-# "GitHub Actions". Until then the deploy step fails. After it, every push here that touches the
-# game publishes the latest test build; or run it by hand (Actions → Green Zone test (web) →
-# Run workflow).
+# It runs scripts/godot/pages.sh (npm run pages: the export, then the folder Pages serves, build/pages/) on a fresh
+# runner with Godot 4.8 and its web export template, then deploys that folder. Until the switch-over (port phase 18)
+# this workflow published the TypeScript edition (Vite) from the branch claude/relaxed-wright-e0mdk7; that branch's own
+# copy of this file still does, if something there is pushed: the same Pages site, so the last deploy wins.
+#
+# One-time setup by the repository owner:
+#  - Settings → Pages → Build and deployment → Source: "GitHub Actions" (done for the TypeScript edition);
+#  - Pages deploys only from the branches its `github-pages` environment allows (usually the default branch): Settings →
+#    Environments → github-pages → Deployment branches: add godot-port, or make godot-port the default branch (Settings →
+#    General → Default branch). Until then the build passes and the deploy step fails.
+# After that, every push to godot-port that touches the game publishes the latest test build; or run it by hand
+# (Actions → Green Zone test (web) → Run workflow, "Use workflow from": godot-port).
 name: Green Zone test (web)
 
 on:
   workflow_dispatch:
   push:
-    branches: ['claude/relaxed-wright-e0mdk7']
+    branches: ['godot-port']
     paths:
-      - 'src/**'
-      - 'public/**'
-      - 'assets/**'
-      - 'scripts/**'
-      - 'index.html'
-      - 'package.json'
-      - 'package-lock.json'
-      - 'vite.config.ts'
+      - 'godot/**'
+      - 'scripts/godot/pages.sh'
+      - 'scripts/godot/export.sh'
+      - 'scripts/godot/edition_filter.py'
+      - 'scripts/godot/app_version.py'
+      - 'scripts/godot/version.json'
       - '.github/workflows/pages-greenzone.yml'
 
 permissions:
@@ -34,27 +40,45 @@ concurrency:
   group: pages
   cancel-in-progress: true
 
+env:
+  GODOT_VER: '4.8'
+
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v5
 
-      - uses: actions/setup-node@v5
-        with:
-          node-version: 22
-          cache: npm
+      - name: Godot 4.8 for Linux and its web export template (SHA-512 checked)
+        run: |
+          TAG="${GODOT_VER}-stable"
+          BASE="https://github.com/godotengine/godot-builds/releases/download/$TAG"
+          mkdir -p "$RUNNER_TEMP/godot" && cd "$RUNNER_TEMP/godot"
+          curl -fsSL --retry 3 -o SHA512-SUMS.txt "$BASE/SHA512-SUMS.txt"
+          for f in "Godot_v${TAG}_linux.x86_64.zip" "Godot_v${TAG}_export_templates.tpz"; do
+            curl -fsSL --retry 3 -o "$f" "$BASE/$f"
+            grep " $f\$" SHA512-SUMS.txt | sha512sum -c -
+          done
+          unzip -q "Godot_v${TAG}_linux.x86_64.zip"
+          mkdir -p bin && ln -sf "$RUNNER_TEMP/godot/Godot_v${TAG}_linux.x86_64" bin/godot
+          echo "$RUNNER_TEMP/godot/bin" >> "$GITHUB_PATH"
+          TPL="$HOME/.local/share/godot/export_templates/${GODOT_VER}.stable"
+          mkdir -p "$TPL"
+          unzip -q -j -o "Godot_v${TAG}_export_templates.tpz" templates/version.txt 'templates/web_nothreads_*' -d "$TPL"
+          rm -f "Godot_v${TAG}_export_templates.tpz"
+          ls "$TPL"
+          bin/godot --headless --version
 
-      - name: Install
-        run: npm ci
-
-      - name: Build the Green Zone test edition (typecheck + Vite, mode greenzone)
-        run: npm run build:greenzone
+      - name: The Pages folder (scripts/godot/pages.sh: Godot's import, the preset "Web Green Zone", build/pages/)
+        run: bash scripts/godot/pages.sh
 
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+          path: build/pages
 
   deploy:
     needs: build

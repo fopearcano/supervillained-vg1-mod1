@@ -48,9 +48,9 @@ func test_typed_gdscript_warnings_are_errors() -> void:
 
 func test_project_identity() -> void:
 	check_eq(_setting("application/config/name"), "SUPERVILLAINED", "name")
-	# The iOS app's home-screen name during the port (the iOS exporter's CFBundleDisplayName), as the Android test apps'
-	# "SV GODOT" beside the Capacitor app; phase 18 drops it with the real ids.
-	check_eq(_setting("application/config/name.ios"), "SV GODOT", "the iOS test app's name")
+	# The iOS app's home-screen name (the iOS exporter's CFBundleDisplayName): since the switch-over (port phase 18) the
+	# TypeScript game's app's name, as the Android apps' package/name; "SV GODOT" during the port.
+	check_eq(_setting("application/config/name.ios"), "SUPERVILLAINED: CRUSADER", "the iOS app's name")
 	check_eq(_setting("application/run/main_scene"), "res://main.tscn", "main scene")
 	check_eq(_setting("application/config/icon"), "res://branding/icon-192.png", "icon")
 	check(ResourceLoader.exists("res://branding/icon-192.png"), "res://branding/icon-192.png is there")

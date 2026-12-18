@@ -4,10 +4,10 @@
 #   web            preset "Web"                       -> build/web/index.html (+ .wasm, .pck, .js; phase 17: the PWA's
 #                                                        index.manifest.json, index.service.worker.js, index.offline.html)
 #   web-greenzone  preset "Web Green Zone"            -> build/web-greenzone/index.html (the test edition, phase 06; the PWA)
-#   apk            preset "Android" (debug)           -> build/apk/SUPERVILLAINED-godot-debug.apk
-#   apk-greenzone  preset "Android Green Zone" (debug) -> build/apk/SUPERVILLAINED-godot-greenzone-debug.apk (phase 06)
-#   release        preset "Android Release"           -> build/apk/SUPERVILLAINED-godot-release.apk (phase 17: both ABIs)
-#   release-greenzone  preset "Android Green Zone Release" -> build/apk/SUPERVILLAINED-godot-greenzone-release.apk (17)
+#   apk            preset "Android" (debug)           -> build/apk/SUPERVILLAINED-debug.apk
+#   apk-greenzone  preset "Android Green Zone" (debug) -> build/apk/SUPERVILLAINED-greenzone-debug.apk (phase 06)
+#   release        preset "Android Release"           -> build/apk/SUPERVILLAINED-release.apk (phase 17: both ABIs)
+#   release-greenzone  preset "Android Green Zone Release" -> build/apk/SUPERVILLAINED-greenzone-release.apk (17)
 #   ios            preset "iOS" (release, the Xcode project only) -> build/ios/SUPERVILLAINED.xcodeproj and
 #                  build/ios/SUPERVILLAINED/ (the .pck, the icons, Info.plist); building it needs a Mac:
 #                  .github/workflows/ios.yml does the same export on GitHub's macOS runner, then xcodebuild (phase 17)
@@ -94,22 +94,22 @@ case "$TARGET" in
     web_files "$PWD/build/web-greenzone"
     ;;
   apk)
-    export_preset debug "Android" "$PWD/build/apk/SUPERVILLAINED-godot-debug.apk"
-    check_apk "$PWD/build/apk/SUPERVILLAINED-godot-debug.apk"
+    export_preset debug "Android" "$PWD/build/apk/SUPERVILLAINED-debug.apk"
+    check_apk "$PWD/build/apk/SUPERVILLAINED-debug.apk"
     ;;
   apk-greenzone)
     edition_fresh
-    export_preset debug "Android Green Zone" "$PWD/build/apk/SUPERVILLAINED-godot-greenzone-debug.apk"
-    check_apk "$PWD/build/apk/SUPERVILLAINED-godot-greenzone-debug.apk"
+    export_preset debug "Android Green Zone" "$PWD/build/apk/SUPERVILLAINED-greenzone-debug.apk"
+    check_apk "$PWD/build/apk/SUPERVILLAINED-greenzone-debug.apk"
     ;;
   release)
-    export_preset release "Android Release" "$PWD/build/apk/SUPERVILLAINED-godot-release.apk"
-    check_apk "$PWD/build/apk/SUPERVILLAINED-godot-release.apk"
+    export_preset release "Android Release" "$PWD/build/apk/SUPERVILLAINED-release.apk"
+    check_apk "$PWD/build/apk/SUPERVILLAINED-release.apk"
     ;;
   release-greenzone)
     edition_fresh
-    export_preset release "Android Green Zone Release" "$PWD/build/apk/SUPERVILLAINED-godot-greenzone-release.apk"
-    check_apk "$PWD/build/apk/SUPERVILLAINED-godot-greenzone-release.apk"
+    export_preset release "Android Green Zone Release" "$PWD/build/apk/SUPERVILLAINED-greenzone-release.apk"
+    check_apk "$PWD/build/apk/SUPERVILLAINED-greenzone-release.apk"
     ;;
   ios)
     # Godot exports the Xcode project on any system with export_project_only on (on Linux it warns that the .ipa can

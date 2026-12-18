@@ -1,14 +1,18 @@
 extends TestCase
 ## The export presets (godot/export_presets.cfg), Godot-only: the platforms of docs/godot-port/README.md, D10, as phase 17
-## leaves them (docs/godot-port/phases/17-platforms-release.md): every preset named once, the apps' ids and names, the
+## made them and phase 18 gave them the real ids and names (the TypeScript game's apps': com.zampano.supervillained
+## "SUPERVILLAINED: CRUSADER", com.zampano.supervillained.greenzone "SV GREEN ZONE TEST"; ".godot" ids and "SV GODOT",
+## "SV GZ GODOT" during the port): every preset named once, the apps' ids and names, the
 ## ABIs (debug arm64 only, release both), the icons and the boot splash from godot/branding/ (scripts/gen-android-assets.mjs),
 ## one version for every app (scripts/godot/version.json, scripts/godot/app_version.py), the PWA on in both web builds,
 ## the iOS project's options, LICENSES.txt packed everywhere and the tests, tools and branding files nowhere.
 
 const PRESETS: Array[String] = ["Web", "Android", "Web Green Zone", "Android Green Zone", "Android Release",
 	"Android Green Zone Release", "iOS"]
-const GAME_ID: String = "com.zampano.supervillained.godot"
-const EDITION_ID: String = "com.zampano.supervillained.godot.greenzone"
+const GAME_ID: String = "com.zampano.supervillained"
+const EDITION_ID: String = "com.zampano.supervillained.greenzone"
+const GAME_NAME: String = "SUPERVILLAINED: CRUSADER"
+const EDITION_NAME: String = "SV GREEN ZONE TEST"
 
 
 ## Every preset as name -> {key: value} (its options too).
@@ -75,10 +79,10 @@ func test_what_every_preset_packs_and_leaves_out() -> void:
 func test_the_android_apps() -> void:
 	var presets: Dictionary = _presets()
 	var want: Dictionary = {
-		"Android": [GAME_ID, "SV GODOT", "../build/apk/SUPERVILLAINED-godot-debug.apk", false],
-		"Android Green Zone": [EDITION_ID, "SV GZ GODOT", "../build/apk/SUPERVILLAINED-godot-greenzone-debug.apk", false],
-		"Android Release": [GAME_ID, "SV GODOT", "../build/apk/SUPERVILLAINED-godot-release.apk", true],
-		"Android Green Zone Release": [EDITION_ID, "SV GZ GODOT", "../build/apk/SUPERVILLAINED-godot-greenzone-release.apk", true],
+		"Android": [GAME_ID, GAME_NAME, "../build/apk/SUPERVILLAINED-debug.apk", false],
+		"Android Green Zone": [EDITION_ID, EDITION_NAME, "../build/apk/SUPERVILLAINED-greenzone-debug.apk", false],
+		"Android Release": [GAME_ID, GAME_NAME, "../build/apk/SUPERVILLAINED-release.apk", true],
+		"Android Green Zone Release": [EDITION_ID, EDITION_NAME, "../build/apk/SUPERVILLAINED-greenzone-release.apk", true],
 	}
 	var v: Dictionary = _version()
 	for n: String in want:
@@ -156,7 +160,7 @@ func test_the_web_builds_are_installable_pages() -> void:
 func test_the_ios_project() -> void:
 	var p: Dictionary = _presets().get("iOS", {})
 	var v: Dictionary = _version()
-	check_eq(p.get("application/bundle_identifier"), GAME_ID, "the port's bundle id")
+	check_eq(p.get("application/bundle_identifier"), GAME_ID, "the app's bundle id")
 	check_eq(p.get("application/export_project_only"), true, "the Xcode project only (built by the workflow)")
 	check_eq(p.get("application/min_ios_version"), "15.0", "iOS 15 and later")
 	check_eq(p.get("application/targeted_device_family"), 2, "iPhone and iPad")

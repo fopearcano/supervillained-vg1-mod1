@@ -322,13 +322,13 @@ func test_the_edition_presets_carry_the_feature_ids_and_names() -> void:
 	for p: Dictionary in [web, android]:
 		check_eq(p.get("custom_features"), "greenzone", "the feature greenzone")
 		check_eq(p.get("export_filter"), "all_resources", "every resource, minus the filter")
-	check_eq(android.get("package/unique_name"), "com.zampano.supervillained.godot.greenzone", "the edition's id")
-	check_eq(android.get("package/name"), "SV GZ GODOT", "the edition's name")
-	check_eq(android.get("export_path"), "../build/apk/SUPERVILLAINED-godot-greenzone-debug.apk", "its APK")
+	check_eq(android.get("package/unique_name"), "com.zampano.supervillained.greenzone", "the edition's id (the TS edition app's)")
+	check_eq(android.get("package/name"), "SV GREEN ZONE TEST", "the edition's name (the TS edition app's)")
+	check_eq(android.get("export_path"), "../build/apk/SUPERVILLAINED-greenzone-debug.apk", "its APK")
 	check_eq(web.get("export_path"), "../build/web-greenzone/index.html", "its web build")
 	var full: Dictionary = _preset("Android")
-	check_eq(full.get("package/unique_name"), "com.zampano.supervillained.godot", "the full game's id")
-	check_eq(full.get("package/name"), "SV GODOT", "the full game's name")
+	check_eq(full.get("package/unique_name"), "com.zampano.supervillained", "the full game's id (the TS app's)")
+	check_eq(full.get("package/name"), "SUPERVILLAINED: CRUSADER", "the full game's name (the TS app's)")
 	check_eq(android.get("version/code"), full.get("version/code"), "one version for both apps")
 	check_eq(web.get("exclude_filter"), android.get("exclude_filter"), "the same filter in both")
 

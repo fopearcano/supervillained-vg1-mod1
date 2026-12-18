@@ -5,10 +5,10 @@
 #   build/pages/   index.html, index.js, index.wasm, index.pck, the PWA's index.manifest.json, index.service.worker.js,
 #                  index.offline.html and its icons, the page's icons and boot splash; plus .nojekyll (Pages serves the
 #                  files as they are).
-# Phase 18 makes .github/workflows/pages-greenzone.yml run it (on a fresh runner: Godot and the web templates from
-# scripts/godot/setup.sh, then this script) and upload build/pages/; until then it is run here, and the TS edition is
-# what the page serves. A fresh clone is imported first (the class cache the export needs). Usage:
-#   bash scripts/godot/pages.sh [--out DIR]    (default build/pages; DIR is emptied first)
+# .github/workflows/pages-greenzone.yml runs it (since the switch-over, port phase 18: on a fresh runner with Godot and
+# its web template) and uploads build/pages/; until then the page served the TypeScript edition. A fresh clone is
+# imported first (the class cache the export needs). Usage:
+#   npm run pages [-- --out DIR]    (default build/pages; DIR is emptied first)
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 OUT="$PWD/build/pages"
