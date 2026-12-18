@@ -9,11 +9,13 @@
 ## `stages` (DEBUG > STAGES: every stage walked in both art banks and each WORLD look); phase 05 `walk` (the TS smoke's
 ## walk checks: the band's ambush, Bagnaskiz's attack, the bark-back); phase 09 `progress`, `menus` (its story part:
 ## the walk's is `menus-walk`, phase 06) and `controls` (the TS smoke's groups of those names, the ported levels standing
-## for the later ones they play: 2.1 for 6.1 in `progress` and 2.3 itself in `controls` since phase 10; `progress`'s
-## version-2 save goes on to 4.2 as the TS's since phase 11); phase 10 `trick`, `toll` (automation/smoke_fights.gd) and
-## `band`, `kit` (automation/smoke_band.gd; since phase 11 `trick` plays 4.3's errand and `band` 4.1's trumpeter, as
-## the TS's); phase 11 `keys` (the TS's keyChecks: the parade of 4.1; the letter 5.4 and the rumour 6.2 come with phase
-## 12, the flying bridge 7.7 with 13); later phases add the TS smoke's other groups (the rest 15).
+## for the later ones they play: 2.3 itself in `controls` since phase 10; `progress`'s version-2 save goes on to 4.2 as
+## the TS's since phase 11, and `progress` plays 6.1 as the TS's since phase 12, 2.1 standing in for it before); phase
+## 10 `trick`, `toll` (automation/smoke_fights.gd) and `band`, `kit` (automation/smoke_band.gd; since phase 11 `trick`
+## plays 4.3's errand and `band` 4.1's trumpeter, as the TS's; since phase 12 `trick` 6.3's errand too, `toll` 6.1's
+## and 5.2's, `band` 5.5's chalk stub); phase 11 `keys` (the TS's keyChecks: the parade of 4.1; since phase 12 the
+## letter 5.4 and the rumour 6.2 as the TS's, and the flying bridge 7.7 on DEBUG > GAMES' BRIDGE (7.7) row until phase
+## 13 brings its level); later phases add the TS smoke's other groups (the rest 15).
 ##
 ## Phase 07, the story's sub-levels: `--story=<id>` (`npm run godot:smoke -- <id>...`: scripts/godot/smoke.sh runs one
 ## for each id) plays that sub-level as scripts/story-smoke.mjs plays each one (`play_skipping`: `debugPlay`, then every
@@ -1782,7 +1784,7 @@ func _to_title() -> bool:
 # flow's StoryFlow (`story()`), a key pressed `key(code, 0)` (its actions through a KeyboardDevice of the smoke's own),
 # its `wait(ms)` the steps they stand for (`wait_ms`), `__sv.step(n)` one `sv_step(n)`, `input.trigger` `press`, the
 # Android Back (`svback`) Game's `back_requested`, a mouse click or a finger the pointer events SvInput.handle_event
-# takes (window px, as the page's). Where a TS check plays a level not ported yet (levels 1 to 4 are, since phase 11), a
+# takes (window px, as the page's). Where a TS check plays a level not ported yet (levels 1 to 6 are, since phase 12), a
 # ported scene that exercises the same rule stands for it (written beside the check, with the TS check it stands for); a
 # check with no such equivalent is left out with the phase that brings it back. Each group starts from a fresh page
 # (`_fresh_page`: nothing saved, the default settings, the title) and ends on the title with nothing saved, as the next
@@ -1798,12 +1800,6 @@ const PAUSE_QUIT: int = 7
 const GZ_PAUSE_ROWS: Array[String] = ["RESUME", "RESTART", "SKIP SCENE", "SOUND:", "MUSIC:", "SOUNDS:", "CONTROLS",
 	"QUIT TO TITLE"]
 const GZ_PAUSE_SKIP: int = 2
-## The scene that stands for the TS's 6.1 (level 6: phase 12) in `progress` (a saved campaign's scene, restarted, quit
-## and skipped): 2.1, the dream's first scene, which fades Sentiment on entry as every dream scene does (6.1 too:
-## StoryScene.enter, CampaignRules.fade_sentiment), and whose first seconds change nothing in the campaign (the stage
-## and the great helm, then its cards), as 6.1's (the stage, then a card). The group's choice is no choice of the
-## script (`_choose`: the scene's `apply`, as the TS's `choose`), so any scene serves; this one plays the TS's code path.
-const PROGRESS_SCENE: String = "2.1"
 
 
 ## A key pressed (`page.keyboard.press`), then the TS's `wait(ms)`.
@@ -1842,6 +1838,15 @@ static func _meter(d: Variant, key_name: String) -> float:
 	var m: Variant = (d as Dictionary).get("meters") if d is Dictionary else null
 	var v: Variant = (m as Dictionary).get(key_name) if m is Dictionary else null
 	return float(v) if v is float or v is int else NAN
+
+
+## A meter as a template writes `${d.meters?.<key>}`: "undefined" when the meters or the key are absent, else the value
+## as JS writes it (a number, "null").
+static func _meter_text(d: Variant, key_name: String) -> String:
+	var m: Variant = (d as Dictionary).get("meters") if d is Dictionary else null
+	if not m is Dictionary or not (m as Dictionary).has(key_name):
+		return "undefined"
+	return Smoke._tpl((m as Dictionary)[key_name])
 
 
 ## A flag is `true` (`flags.smokeChoice === true`).
@@ -2030,8 +2035,8 @@ func group_kit() -> bool:
 ## TITLE drop the attempt (keeping its play time), SKIP SCENE keeps it; RESTART SCENE and SKIP SCENE ask first, and NO
 ## changes nothing. The Green Zone walk's SKIP SCENE completes 1.0 and goes on into 1.1. A version-2 save's CONTINUE
 ## plays the rewritten Level 1 scenes and goes on. Played through the pause menus with the keyboard, checked against the
-## real save. The TS's 6.1 is 2.1 here (PROGRESS_SCENE: Sentiment fades on entering it, once per scene, not once per
-## attempt). The version-2 save goes on to 4.2 as the TS's does (since phase 11: level 4 is ported).
+## real save. 6.1 is played as the TS plays it (since phase 12: level 6 is ported; phases 09 to 11 stood 2.1 in for it),
+## and the version-2 save goes on to 4.2 as the TS's does (since phase 11: level 4 is ported).
 func group_progress() -> bool:
 	var f: Flow = flow() as Flow
 	var s: StoryFlow = story()
@@ -2039,20 +2044,20 @@ func group_progress() -> bool:
 		return false
 	_fresh_page(f)
 	_settle()
-	# A saved campaign with Sentiment to spend; 2.1 (the TS's 6.1) fades it on entry.
+	# A saved campaign with Sentiment to spend; 6.1 fades it on entry.
 	Runner._clear_dir(Storage.dir)
 	s.debug_reset()
 	(s.state["meters"] as Dictionary)["sentiment"] = 40.0
 	(s.state["completed"] as Array).append("1.0")
 	Storage.set_value(CampaignSave.KEY, s.state)
-	s.debug_play(PROGRESS_SCENE)
+	s.debug_play("6.1")
 	wait_ms(600)
 	var first: Dictionary = _scene_info()
 	_choose()
 	wait_ms(700)
 	var saved: Dictionary = _saved()
-	check(first["name"] == "StoryScene" and first["sub"] == PROGRESS_SCENE and _meter(first, "sentiment") < 40,
-		"%s fades Sentiment on entry (%s)" % [PROGRESS_SCENE, JsNumber.to_str(_meter(first, "sentiment"))])
+	check(first["name"] == "StoryScene" and _meter(first, "sentiment") < 40,
+		"6.1 fades Sentiment on entry (%s)" % Smoke._meter_text(first, "sentiment"))
 	check(_meter(saved, "supervillained") == 10.0 and not _flag(saved, "smokeChoice"), "nothing the scene changes is saved half way through")
 	_key_wait("Escape", 300)
 	var rows: Array[String] = _pause_rows()
@@ -2072,12 +2077,12 @@ func group_progress() -> bool:
 
 	var asked_restart: String = _pause_and_pick(PAUSE_RESTART, "yes")
 	var again: Dictionary = _scene_info()
-	check(asked_restart == "ConfirmScene" and again["name"] == "StoryScene" and again["sub"] == PROGRESS_SCENE,
-		"RESTART SCENE, YES: starts %s again (%s -> %s)" % [PROGRESS_SCENE, asked_restart, again["name"]])
+	check(asked_restart == "ConfirmScene" and again["name"] == "StoryScene" and again["sub"] == "6.1",
+		"RESTART SCENE, YES: starts 6.1 again (%s -> %s)" % [asked_restart, again["name"]])
 	check(_meter(again, "supervillained") == 10.0 and not _flag(again, "smokeChoice"),
-		"RESTART SCENE drops the attempt's choices (supervillained %s)" % JsNumber.to_str(_meter(again, "supervillained")))
+		"RESTART SCENE drops the attempt's choices (supervillained %s)" % Smoke._meter_text(again, "supervillained"))
 	check(_meter(again, "sentiment") == _meter(first, "sentiment"),
-		"the feeling fades once, not once per attempt (%s)" % JsNumber.to_str(_meter(again, "sentiment")))
+		"the feeling fades once, not once per attempt (%s)" % Smoke._meter_text(again, "sentiment"))
 
 	_choose()
 	var asked_quit_no: String = _pause_and_pick(PAUSE_QUIT, "no")
@@ -2089,20 +2094,20 @@ func group_progress() -> bool:
 	saved = _saved()
 	check(asked_quit == "ConfirmScene" and top_kind() == "TitleScene", "QUIT TO TITLE, YES: goes to the title (%s)" % asked_quit)
 	check(_meter(saved, "supervillained") == 10.0 and _meter(saved, "sentiment") == 40.0 and not _flag(saved, "smokeChoice")
-		and not (saved.get("completed", []) as Array).has(PROGRESS_SCENE), "QUIT TO TITLE saves none of the abandoned scene")
+		and not (saved.get("completed", []) as Array).has("6.1"), "QUIT TO TITLE saves none of the abandoned scene")
 	var play_time: float = float(saved.get("playTime", 0.0))
 	check(play_time > 1, "the time played in abandoned attempts is kept (%s s)" % JsMath.to_fixed(play_time, 1))
 
-	s.debug_play(PROGRESS_SCENE)
+	s.debug_play("6.1")
 	wait_ms(600)
 	_choose()
 	var asked_skip: String = _pause_and_pick(PAUSE_SKIP, "yes")
 	saved = _saved()
-	check(asked_skip == "ConfirmScene" and (saved.get("completed", []) as Array).has(PROGRESS_SCENE),
-		"SKIP SCENE asks first; YES marks %s complete (%s)" % [PROGRESS_SCENE, asked_skip])
+	check(asked_skip == "ConfirmScene" and (saved.get("completed", []) as Array).has("6.1"),
+		"SKIP SCENE asks first; YES marks 6.1 complete (%s)" % asked_skip)
 	check(_meter(saved, "supervillained") == 18.0 and _flag(saved, "smokeChoice") and _meter(saved, "sentiment") == _meter(first, "sentiment"),
-		"SKIP SCENE keeps what was done, once (supervillained %s, sentiment %s)" % [JsNumber.to_str(_meter(saved, "supervillained")),
-		JsNumber.to_str(_meter(saved, "sentiment"))])
+		"SKIP SCENE keeps what was done, once (supervillained %s, sentiment %s)" % [Smoke._meter_text(saved, "supervillained"),
+		Smoke._meter_text(saved, "sentiment")])
 
 	# The Green Zone walk as the story's 1.0 (NEW GAME): its pause has SKIP SCENE too (a development aid, DEV.SKIP_SCENE),
 	# which ends 1.0 the way reaching the exit does (the walk's coins and time go to the story) without the level end's
@@ -2189,14 +2194,19 @@ func group_progress() -> bool:
 
 # --- phase 11: the keys (scripts/story-smoke.mjs's keyChecks) -------------------------------------------------------
 
-## story-smoke.mjs's `keyChecks`, its 4.1 part: the parade lost (nothing pressed), TRY AGAIN and GO ON under its banner
-## from the keys only; nothing is applied before GO ON; TRY AGAIN plays it again from the count-in; GO ON lets the scene
-## go on with the loss, its reward (Sentiment +2) applied once. Played as the TS plays it, check for check, same words:
-## its `wait(ms)` the steps they stand for (`wait_ms`), its polls (`waitFor`: a look every 50 ms until the state holds
-## or the time is up) the same waits counted, a key pressed `key(code, 0)` (its actions through the smoke's own
-## KeyboardDevice). Left out until their levels are ported: the letter (5.4) and the rumour (6.2), phase 12; the flying
-## bridge (7.7), phase 13. Godot-only: from a fresh page and a fresh campaign; back to the title with nothing saved at
-## the end (`_leave`: the TS's `localStorage.clear()`).
+## story-smoke.mjs's `keyChecks`: the parade lost (4.1, nothing pressed), TRY AGAIN and GO ON under its banner from the
+## keys only (nothing is applied before GO ON; TRY AGAIN plays it again from the count-in; GO ON lets the scene go on
+## with the loss, its reward, Sentiment +2, applied once); the letter (5.4) written, sent, written again with the debt
+## named, sent and its answer heard out from the keys only (the flags letter 'named' and letterTone 'mixed'); the
+## rumour (6.2) put in order with the arrows and the confirm keys, cleanly, its plate one line; the flying bridge (7.7)
+## dropped and held from the keyboard only until everyone is over. Played as the TS plays them, check for check, same
+## words: its `wait(ms)` the steps they stand for (`wait_ms`), its polls (`waitFor`: a look every 50 ms until the state
+## holds or the time is up) the same waits counted, a key pressed `key(code, 0)` (its actions through the smoke's own
+## KeyboardDevice). 4.1, 5.4 and 6.2 are played as the TS plays them (levels 4 to 6 are ported since phases 11 and 12);
+## the TS's 7.7 (level 7: phase 13) is DEBUG > GAMES' BRIDGE (7.7) row (automation/debug_games.gd: the same game, with
+## 7.7's options, on 7.7's stage, as a `mini()` step of a story scene), opened from the title's DEBUG menu as the
+## TS's `toMini('7.7')` opens the sub-level, until phase 13 brings 7.7 back. Godot-only: from a fresh page and a fresh
+## campaign; back to the title with nothing saved at the end (`_leave`: the TS's `localStorage.clear()`).
 func group_keys() -> bool:
 	var errors_before: int = _counter.errors.size()
 	var f: Flow = flow() as Flow
@@ -2245,9 +2255,132 @@ func group_keys() -> bool:
 		check(_meter(st, "sentiment") == JsMath.min(100.0, before + 2.0),
 			"the loss's reward, once: Sentiment +2 (%s, now %s)" % [Smoke._tpl(before), Smoke._tpl(_meter(st, "sentiment"))])
 
-	# (5.4: the letter written, sent, written again with the debt named; 6.2: the rumour's pieces put in order with the
-	# arrows and the confirm keys: phase 12, levels 5 and 6. 7.7: the flying bridge dropped and held from the keyboard
-	# only: phase 13, level 7.)
+	# 5.4: write, send, write it again with the debt named, send, hear the answer out.
+	st = _keys_to_mini(s, "5.4")
+	check(Smoke._keys_game(st) == "LetterGame", "5.4 reaches the letter (%s)" % Smoke._state_text(st, "step"))
+	if Smoke._keys_game(st) == "LetterGame":
+		st = _keys_settle()
+		# (`s.game.lit`: no game there throws in the TS, failing the run; here it fails the check.)
+		check(st.get("game") is Dictionary and Smoke._game(st, "lit") == null,
+			"no highlight before a key (touch players see nothing new)")
+		st = _keys_press("Enter", func(q: Dictionary) -> bool: return Smoke._game(q, "lit") == "send")
+		check(Smoke._game(st, "lit") == "send" and Smoke._ids_has(st, "slot0"),
+			"with no highlight, Enter only lights READ IT ALOUD AND SEND IT (%s; %s)" % [Smoke._game_text(st, "lit"),
+			Smoke._game_text(st, "ids")])
+		st = _keys_press("ArrowDown", func(q: Dictionary) -> bool: return Smoke._game(q, "lit") == "slot0")
+		check(Smoke._game(st, "lit") == "slot0", "down from the last button wraps to the first word (%s)"
+			% Smoke._game_text(st, "lit"))
+		st = _keys_press("ArrowUp", func(q: Dictionary) -> bool: return Smoke._game(q, "lit") == "send")
+		check(Smoke._game(st, "lit") == "send", "up from the first button wraps to READ IT ALOUD AND SEND IT (%s)"
+			% Smoke._game_text(st, "lit"))
+		st = _keys_press("Enter", func(q: Dictionary) -> bool: return Smoke._ids_has(q, "again"))
+		check(Smoke._ids_join(st) == "again,accept", "Enter sends the letter (%s)" % Smoke._game_text(st, "ids"))
+		st = _keys_settle()
+		st = _keys_press("ArrowUp", func(q: Dictionary) -> bool: return Smoke._game(q, "lit") == "again")
+		st = _keys_press("KeyJ", func(q: Dictionary) -> bool: return Smoke._ids_has(q, "send"))
+		check(Smoke._ids_has(st, "slot1"), "J on WRITE IT AGAIN goes back to the writing table")
+		st = _keys_settle()
+		st = _keys_press("ArrowDown", func(q: Dictionary) -> bool: return Smoke._game(q, "lit") == "slot1")
+		st = _keys_press("ArrowRight", func(q: Dictionary) -> bool: return Smoke._pick(q, 1) == 1.0)
+		check(Smoke._pick(st, 1) == 1.0 and Smoke._game(st, "lit") == "slot1",
+			"right on the second word steps it on to the debt (%s; %s)" % [Smoke._game_text(st, "picks"),
+			Smoke._game_text(st, "lit")])
+		st = _keys_press("ArrowLeft", func(q: Dictionary) -> bool: return Smoke._pick(q, 1) == 0.0)
+		check(Smoke._pick(st, 1) == 0.0, "left steps it back (%s)" % Smoke._game_text(st, "picks"))
+		st = _keys_press("Space", func(q: Dictionary) -> bool: return Smoke._pick(q, 1) == 1.0)
+		check(Smoke._pick(st, 1) == 1.0, "Space on the second word changes it to the debt (%s)" % Smoke._game_text(st, "picks"))
+		st = _keys_press("ArrowDown", func(q: Dictionary) -> bool: return Smoke._game(q, "lit") == "slot2")
+		st = _keys_press("ArrowDown", func(q: Dictionary) -> bool: return Smoke._game(q, "lit") == "send")
+		st = _keys_press("KeyX", func(q: Dictionary) -> bool: return Smoke._ids_has(q, "accept"))
+		st = _keys_settle()
+		var letter_ended: Callable = func(q: Dictionary) -> bool: return Smoke._ended(q, "LetterGame")
+		st = _keys_press("Enter", letter_ended)
+		check(Smoke._flag_of(st, "letter") == "named", "the debt is named (letter: %s)" % Smoke._flag_text(st, "letter"))
+		# WERE COMPELLED, OUR DEBT TO VENICE, PENITENT: half-honest; ch5 passes LetterGame its rewards.
+		check(Smoke._flag_of(st, "letterTone") == "mixed", "the letter reads half-honest (letterTone: %s)"
+			% Smoke._flag_text(st, "letterTone"))
+		check(Smoke._ended(st, "LetterGame"), "the scene moves on past the mini-game at once (%s; %s)" % [
+			Smoke._state_text(st, "step"), Smoke._minis(st)])
+
+	# 6.2: put the pieces in order as they arrive, with the arrows and the confirm keys.
+	st = _keys_to_mini(s, "6.2")
+	check(Smoke._keys_game(st) == "RumourGame", "6.2 reaches the rumour (%s)" % Smoke._state_text(st, "step"))
+	if Smoke._keys_game(st) == "RumourGame":
+		check(Smoke._game(st, "lit") == null, "no highlight before a direction key")
+		st = _keys_settle()
+		var confirms: Array[String] = ["Enter", "Space", "KeyJ", "KeyX"]
+		var k: int = 0
+		while k < 120 and Smoke._keys_game(st) == "RumourGame" and float(Smoke._game(st, "placed")) < 6:
+			var ids: Array = Smoke._game(st, "ids")
+			var lit: Variant = Smoke._game(st, "lit")
+			var placed: float = float(Smoke._game(st, "placed"))
+			var ready: bool = Smoke._game(st, "ready") == true
+			var target: int = ids.find(JsJson.number_text(placed))
+			# A placement holds the confirm keys for CHOICE_GUARD while the list reflows.
+			if not ready:
+				st = _keys_wait_for(func(q: Dictionary) -> bool: return Smoke._game(q, "ready") != false, 1000)
+			elif target < 0:
+				wait_ms(200)
+				st = _keys_state()
+			elif lit == null:
+				st = _keys_press("ArrowDown", func(q: Dictionary) -> bool: return Smoke._game(q, "lit") != null)
+			elif ids.find(lit) != target:
+				var key_code: String = "ArrowDown" if ids.find(lit) < target else "ArrowUp"
+				var was: String = ",".join(PackedStringArray(ids))
+				var moved: Callable = func(q: Dictionary) -> bool: return Smoke._game(q, "lit") != lit or Smoke._ids_join(q) != was
+				st = _keys_press(key_code, moved)
+			else:
+				var put: Callable = func(q: Dictionary) -> bool: return not q.get("game") is Dictionary or Smoke._game(q, "placed") != placed
+				st = _keys_press(confirms[int(placed) % confirms.size()], put)
+			k += 1
+		check(st.get("step") == "MiniGameStep" and Smoke._game(st, "placed") == 6.0,
+			"the whole offer held on the board before the scene goes on (%s; %s)" % [Smoke._state_text(st, "step"),
+			Smoke._game_text(st, "placed")])
+		# No piece was picked out of turn: a clean win, THE WHOLE OFFER on a green plate over the heading's place.
+		var plate: Variant = _keys_plate()
+		check(plate is Dictionary and (plate as Dictionary)["tone"] == "won" and (plate as Dictionary)["sub"] == ""
+			and (plate as Dictionary)["h"] == 20.0, "the clean end's one-line plate (%s)" % JsJson.stringify(plate))
+		var rumour_ended: Callable = func(q: Dictionary) -> bool: return Smoke._ended(q, "RumourGame")
+		st = _keys_wait_for(rumour_ended)
+		check(Smoke._ended(st, "RumourGame") and Smoke._minis_list(st).has("RumourGame:won"),
+			"the pieces in order with the keyboard only, cleanly, and the scene moves on (%s; %s)" % [
+			Smoke._state_text(st, "step"), Smoke._minis(st)])
+
+	# 7.7: the flying bridge, from the keyboard only: drop it on a free opening (Space, Enter, J, X, Up in turn), then
+	# hold her with the arrows until everyone is over. Won, its end is held on the board (STORY.MINI.OUTRO) with the
+	# game still there: the loop stops at the result. (Until phase 13 brings level 7: DEBUG > GAMES' BRIDGE (7.7) row
+	# stands for the TS's `toMini('7.7')`, the same game with 7.7's options on 7.7's stage: see the header.)
+	st = _keys_to_debug_game("bridge")
+	check(Smoke._keys_game(st) == "BridgeGame", "7.7 reaches the flying bridge (%s)" % Smoke._state_text(st, "step"))
+	if Smoke._keys_game(st) == "BridgeGame":
+		var drops: Array[String] = ["Space", "Enter", "KeyJ", "KeyX", "ArrowUp"]
+		var dropped: int = 0
+		var bit: bool = false
+		var hauled: int = 0
+		var b: Dictionary = _bridge_probe()
+		var n: int = 0
+		while n < 1500 and not b["done"] and not Smoke._won_of(b["minis"], "BridgeGame"):
+			if b["phase"] == "drop" and b["good"] and float(b["lock"]) <= 0:
+				key(drops[dropped % drops.size()], 0)
+				dropped += 1
+			elif b["phase"] == "hold":
+				bit = true
+				if absf(float(b["needle"])) > 0.12:
+					key("ArrowLeft" if float(b["needle"]) > 0 else "ArrowRight", 0)
+					hauled += 1
+			wait_ms(25)
+			b = _bridge_probe()
+			n += 1
+		check(bit, "a drop key lays the bridge on the tower (%d drops)" % dropped)
+		check(hauled > 0, "the arrows haul her ropes (%d hauls)" % hauled)
+		st = _keys_state()
+		check(Smoke._won_of(Smoke._minis_list(st), "BridgeGame"), "everyone over with the keyboard only (%s)" % Smoke._minis(st))
+		# Godot-only: the stand-in's end, back to its list (DebugMenuScene.close_game), then the list's BACK and the DEBUG
+		# menu's Back to the title, as the group found it.
+		until_kind("DebugListScene", 900, func() -> bool: return not game.transition.busy)
+		if top_kind() == "DebugListScene":
+			open_row("BACK")
+			press("back", 30)
 	var logged: PackedStringArray = PackedStringArray(_counter.errors.slice(errors_before))
 	check(logged.is_empty(), "no page errors (%s)" % (" | ".join(logged) if not logged.is_empty() else "none"))
 	# Godot-only: a fresh page again (nothing saved, the default settings, the title), the next group's start.
@@ -2255,11 +2388,16 @@ func group_keys() -> bool:
 	return true
 
 
-## keyChecks's `state()`: the scene, and the mini-game it is running: a lost beat game's TRY AGAIN / GO ON (`choice`:
-## {live: whether they take a pick yet, ids, lit: the highlighted one's id or null}, null when none), the game's clock
-## (`gameTime`: under 0 in the count-in; null with no game), the metrics' minis and the meters (the attempt's: the
-## scene's state). A top that is no story scene gives {scene} alone (the TS's `debugState` missing). (The word games'
-## buttons, words, placed pieces and guard, which the TS's state also reads, come with phase 12's letter and rumour.)
+## keyChecks's `state()`: the scene, and the mini-game it is running: its buttons, the highlighted one, the letter's
+## words, the rumour's pieces placed, and whether its guard is over (`ready`: the word games drop taps and confirm keys
+## for STORY.CHOICE_GUARD after they start and after a change of phase); a lost beat game's TRY AGAIN / GO ON
+## (`choice`: {live: whether they take a pick yet, ids, lit: the highlighted one's id or null}, null when none), the
+## game's clock (`gameTime`: under 0 in the count-in; null with no game), the metrics' minis, the flags and the meters
+## (the attempt's: the scene's state). The game: {name, ids (its buttons' ids, [] for a game with none), lit (the
+## highlighted one's id, null with none or no picker), picks (the letter's words: a copy, null for another game), placed
+## (the rumour's pieces placed: how many, null for another game), ready (`!(g.guardT > 0)`)}. A top that is no story
+## scene gives {scene} alone (the TS's `debugState` missing). (The TS reads `g.buttons`, `g.picker`, `g.picks`,
+## `g.placed` and `g.guardT` of any game: `Object.get`, null where the game has no such member.)
 func _keys_state() -> Dictionary:
 	var t: SvScene = top()
 	if not t is StoryScene:
@@ -2285,7 +2423,24 @@ func _keys_state() -> Dictionary:
 	var game_of: Variant = null
 	if g != null:
 		game_time = g.time
-		game_of = {"name": g.kind}
+		var ids: Array[String] = []
+		var buttons: Variant = g.get("buttons")
+		if buttons is Array:
+			for b: Variant in buttons:
+				ids.append(str((b as ButtonList.ListButton).id))
+		var picker: Variant = g.get("picker")
+		var k: int = (picker as ButtonPicker).cursor.current(ids.size()) if picker is ButtonPicker else -1
+		var picks: Variant = g.get("picks")
+		var placed: Variant = g.get("placed")
+		var guard: Variant = g.get("guard_t")
+		game_of = {
+			"name": g.kind,
+			"ids": ids,
+			"lit": ids[k] if k >= 0 and k < ids.size() else null,
+			"picks": (picks as Array).duplicate() if picks is Array else null,
+			"placed": float((placed as Array).size()) if placed is Array else null,
+			"ready": not ((guard is float or guard is int) and float(guard) > 0),
+		}
 	return {
 		"scene": sc.kind,
 		"sub": d["sub"],
@@ -2315,6 +2470,24 @@ func _keys_wait_for(done: Callable, ms: int = 4000) -> Dictionary:
 func _keys_to_mini(s: StoryFlow, id: String) -> Dictionary:
 	s.debug_play(id)
 	wait_ms(600)
+	return _keys_until_mini()
+
+
+## `toMini`'s stand-in for a sub-level of a level not ported yet (7.7: phase 13): its game picked from DEBUG > GAMES
+## (automation/debug_games.gd, `key_name` one of DebugGames.KEYS) by the menus, as a player would (the title's DEBUG
+## menu, GAMES, the game's row), then the same waits and skips as `toMini` until its mini-game runs. The state; {scene}
+## alone when a menu could not be opened (a failed check says which).
+func _keys_to_debug_game(key_name: String) -> Dictionary:
+	if top_kind() != "TitleScene":
+		_to_title()
+	if open_debug_menu() and open_row("GAMES"):
+		open_row(DebugGames.label(key_name), false, 0)
+	wait_ms(600)
+	return _keys_until_mini()
+
+
+## `toMini`'s loop: the state, the scene's steps skipped (150 ms apart, 40 at most) until a mini-game runs.
+func _keys_until_mini() -> Dictionary:
 	for k: int in 40:
 		var st: Dictionary = _keys_state()
 		if st.get("step") == "MiniGameStep" and st.get("game") != null:
@@ -2331,6 +2504,125 @@ func _keys_press(code: String, done: Callable) -> Dictionary:
 	key(code, 0)
 	wait_ms(50)
 	return _keys_wait_for(done, 1450)
+
+
+## keyChecks's `settle`: a word game's guard waited out (after it starts, after a change of phase): the next confirm
+## key counts (`waitFor((q) => !q.game || q.game.ready !== false, 2000)`).
+func _keys_settle() -> Dictionary:
+	return _keys_wait_for(func(q: Dictionary) -> bool: return not q.get("game") is Dictionary or Smoke._game(q, "ready") != false, 2000)
+
+
+## keyChecks's `ended(name)`: won (cleanly or roughly: `<Class>:won(rough)`), and the scene has moved on.
+static func _ended(st: Dictionary, game_kind: String) -> bool:
+	return Smoke._won_of(Smoke._minis_list(st), game_kind) and st.get("step") != "MiniGameStep"
+
+
+## Whether a list of minis has one that starts with `<kind>:won` (`minis.some((m) => m.startsWith(...))`).
+static func _won_of(minis: Variant, game_kind: String) -> bool:
+	if not minis is Array:
+		return false
+	for m: Variant in minis:
+		if str(m).begins_with(game_kind + ":won"):
+			return true
+	return false
+
+
+## The state's minis (`s.minis`), [] when the state has none.
+static func _minis_list(st: Dictionary) -> Array:
+	var m: Variant = st.get("minis")
+	return m if m is Array else []
+
+
+## A field of the state's game (`s.game?.<field>`), null when there is no game.
+static func _game(st: Dictionary, field: String) -> Variant:
+	var g: Variant = st.get("game")
+	return (g as Dictionary).get(field) if g is Dictionary else null
+
+
+## The same as a template writes `${s.game?.<field>}`: "undefined" with no game.
+static func _game_text(st: Dictionary, field: String) -> String:
+	if not st.get("game") is Dictionary:
+		return "undefined"
+	return Smoke._tpl(Smoke._game(st, field))
+
+
+## `s.game?.ids.includes(id)`.
+static func _ids_has(st: Dictionary, id: String) -> bool:
+	var ids: Variant = Smoke._game(st, "ids")
+	return ids is Array and (ids as Array).has(id)
+
+
+## `s.game?.ids.join()` ("" with no game).
+static func _ids_join(st: Dictionary) -> String:
+	var ids: Variant = Smoke._game(st, "ids")
+	return ",".join(PackedStringArray(ids as Array)) if ids is Array else ""
+
+
+## `s.game?.picks?.[k]`: the letter's word in slot `k` (a float), null when there is none.
+static func _pick(st: Dictionary, k: int) -> Variant:
+	var picks: Variant = Smoke._game(st, "picks")
+	return (picks as Array)[k] if picks is Array and k < (picks as Array).size() else null
+
+
+## A flag of the state (`s.flags.<flag>`), null when absent (or no flags: the TS would throw there; the check fails).
+static func _flag_of(st: Dictionary, flag: String) -> Variant:
+	var f: Variant = st.get("flags")
+	return (f as Dictionary).get(flag) if f is Dictionary else null
+
+
+## The same as a template writes `${s.flags.<flag>}`: "undefined" when absent.
+static func _flag_text(st: Dictionary, flag: String) -> String:
+	var f: Variant = st.get("flags")
+	if not f is Dictionary or not (f as Dictionary).has(flag):
+		return "undefined"
+	return Smoke._tpl((f as Dictionary)[flag])
+
+
+## keyChecks's plate: the running step's banner (`__sv.top().current?.banner`): {tone, sub, y, h}, null when none.
+func _keys_plate() -> Variant:
+	var t: SvScene = top()
+	var cur: Step = (t as StoryScene).current if t is StoryScene else null
+	var b: Variant = cur.get("banner") if cur != null else null
+	if not b is ResultBanner:
+		return null
+	var banner: ResultBanner = b
+	return {"tone": banner.tone, "sub": banner.sub_text, "y": banner.rect.y, "h": banner.rect.h}
+
+
+## keyChecks's `bridge()`: the flying bridge seen as a player sees it: where the bridge's end swings (`x`, the sea's
+## sway) and how high it lifts (`lift`), the opening nearest it, and whether a drop now would bite (`good`: on the
+## crest, a little early since the key lands a frame later, over an opening the axe-man does not hold, within half the
+## bite); the bridge's phase, its lock, the needle, how many are over, the metrics' minis. `done` (with the minis) when
+## the running step's game is no BridgeGame. (A top that is no story scene, which the TS's `debugState()` would throw
+## on, is `done` with no minis: the checks after it fail.)
+func _bridge_probe() -> Dictionary:
+	var t: SvScene = top()
+	if not t is StoryScene:
+		return {"done": true, "minis": []}
+	var sc: StoryScene = t
+	var d: Dictionary = sc.debug_state()
+	var minis: Array = ((d["metrics"] as Dictionary)["minis"] as Array).duplicate()
+	var cur: Step = sc.current
+	var g_v: Variant = cur.get("game") if cur != null else null
+	if not g_v is MiniGame or (g_v as MiniGame).kind != "BridgeGame":
+		return {"done": true, "minis": minis}
+	var g: BridgeGame = g_v
+	var b: FlyingBridge.BridgeState = g.s
+	var cfg: Dictionary = g.cfg
+	var x: float = JsMath.sin(float(cfg["SWING_RATE"]) * b.t) * float(cfg["SWING"])
+	var lift: float = (1 + JsMath.sin(float(cfg["SWELL_RATE"]) * b.t - PI / 2)) / 2
+	var near: Array = []
+	var openings: Array = cfg["OPENINGS"]
+	for k: int in openings.size():
+		near.append({"o": float(openings[k]), "k": float(k)})
+	var nearer: Callable = func(p: Dictionary, q: Dictionary) -> float: return absf(float(p["o"]) - x) - absf(float(q["o"]) - x)
+	StableSort.sort(near, nearer)
+	var first: Dictionary = near[0]
+	# Drop a little early: the key lands a frame or two later.
+	var good: bool = lift >= float(cfg["CREST"]) + 0.02 and first["k"] != b.axe \
+		and absf(x - float(first["o"])) < float(cfg["BITE_X"]) * 0.5
+	return {"done": false, "phase": b.phase, "lock": b.lock, "needle": b.needle, "crossed": b.crossed, "good": good,
+		"minis": minis}
 
 
 ## The running game's kind (`s.game?.name`), "" with none.

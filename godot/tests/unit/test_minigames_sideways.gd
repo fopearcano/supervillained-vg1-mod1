@@ -5,11 +5,11 @@ extends TestCase
 ## and constant of sideways.gd over grids of views against the TS (fixtures story_layout/views, consts, rhythm, ladders,
 ## bridge_boat, small, fns; scripts/godot/dump/story_layout.dump.ts): + - * /, floor, ceil, Math.round, min and max
 ## make these numbers, so every one is exact (check_bits).
-## Coming with their phases (the rest of the TS file: the word games, story/minigames/words.ts, the result banner,
-## ui/minigames/resultBanner.ts): phase 11's "mini-games sideways: the word games fit the short screen" (the letter and
-## the rumour per view and input, the rumour's seeds, "a turned screen lays the buttons out again"), "mini-games
-## upright: the word games fit a short screen" and "6.2's end: the banner in the heading's place, above the paper,
-## never over the offer".
+## Phase 12 (the rest of the TS file: the word games, story/minigames/words.gd, and the result banner): "mini-games
+## sideways: the word games fit the short screen" (the letter and the rumour per view and input, the rumour's seeds, "a
+## turned screen lays the buttons out again"), "mini-games upright: the word games fit a short screen" and "6.2's end:
+## the banner in the heading's place, above the paper, never over the offer", each played through a real StoryScene
+## (below, from WgScene on). The file now covers every it() of the TS's.
 
 ## The sideways views: the default capture, a Pixel 7, the widest phone, a 4:3 tablet, a 16:10 one
 ## (the smallest tablet), then the tallest (270: an old 384-px Android at 1.5, 480 x 270, and the

@@ -1,7 +1,7 @@
 extends TestCase
 ## Port of tests/audio.test.ts (AudioEngine, Files, StoryMusic, Patches: godot/src/core/audio/), each it() whose code
 ## exists as a test_* method; the chapters' music case (CHAPTERS' `music`) over the levels ported (1 to 3 since phase
-## 10, 1 to 4 since 11; all eight with phase 14).
+## 10, 1 to 4 since 11, 1 to 6 since 12; all eight with phase 14).
 ## The TS's "silent engine" (node: no AudioContext) is an engine made while AudioEngine.locked (the runner's default:
 ## run_tests.gd); its "fake engine" (a stand-in context, locked until `unlock()`) is one made locked, then unlocked
 ## (`_unlocked`): outside the scene tree, so nothing sounds, and the bus gains are the GainParams' targets (the TS's
@@ -113,11 +113,11 @@ func test_gives_every_level_from_2_to_8_its_own_recorded_track() -> void:
 	var levels: Array = ["level2", "level3", "level4", "level5", "level6", "level7", "level8"]
 	check_eq(StoryMusic.STORY_MUSIC_FILES.keys(), levels)
 	# And level 1 the Green Zone's: CHAPTERS.map((ch) => ch.music) is ['greenzone', ...levels], over the levels ported
-	# (1 to 4 since phase 11; the rest with their phases, 12 to 14).
+	# (1 to 6 since phase 12; the rest with their phases, 13 and 14).
 	var music: Array = []
 	for ch: CampaignTypes.ChapterDef in Chapters.CHAPTERS:
 		music.append(ch.music)
-	check(music.size() >= 4, "levels 1 to 4 ported (%d)" % music.size())
+	check(music.size() >= 6, "levels 1 to 6 ported (%d)" % music.size())
 	check_eq(music, (["greenzone"] + levels).slice(0, music.size()), "the chapters' music")
 
 

@@ -66,6 +66,18 @@
  * step, its keys are KeyboardEvents dispatched on the window (a key down and a key up): the page, 300 ms, skipped on to
  * the mini-game (140 ms between skips), the shot's presses, the shot (its draws printed, as the Godot shot prints its).
  *
+ * The scenarios (phase 12): the lock's story stages held sideways, story-5.4-landscape (the letter) and
+ * story-6.2-landscape (the walk after the talk): the page at `?story=<id>` turned to 860 x 400, then the lock's
+ * `stage(id)` recipe (scripts/lockCaptures.mjs: 30 steps, skipped on (debugSkip, 6 steps) to a WalkStep, MiniGameStep or
+ * AskStep, 54 steps, the shot), as screens.gd's recipe_story_5_4 and recipe_story_6_2 play it in a window held
+ * sideways; and the flying bridge's board through the TS twin of DEBUG > GAMES's BRIDGE (7.7), mg-bridge and
+ * mg-bridge-landscape: the board's state read before each step (`look`), Space when a drop now bites with room to spare,
+ * held, the rope against the needle (ArrowLeft / ArrowRight), until a man is over and the next MG_BRIDGE_CROSSING of his
+ * way across (screens.gd's bridge_held, the same rule; both print the state at the shot). The word boards through their
+ * sub-levels as scripts/screenshot.mjs's `minigames` shoots them (its `letter`, `letter-answer` and `rumour`), stepped:
+ * mg-letter, mg-letter-answer (`?story=5.4`) and mg-rumour (`?story=6.2`), each with its -landscape twin; a tap on a
+ * button (`tapGame`) is `input.pushTap` at its middle.
+ *
  * SV_SHOTS_PORT: the dev server's port (5270 by default; the dump uses 5230, the bake 5240, the filter cards 5250, the
  * traces 5260).
  */
@@ -178,6 +190,10 @@ const MG_SHOTS = {
   'mg-ladders': ['games', 'ladders', 1],
   'mg-tug-row': ['games', 'tug-row', 1],
   'mg-tug': ['games', 'tug', 1],
+  'mg-bridge': ['games', 'bridge', 1],
+  'mg-letter': ['story', '5.4', 1],
+  'mg-letter-answer': ['story', '5.4', 1],
+  'mg-rumour': ['story', '6.2', 1],
 };
 /** The beat games' tempo as the scenario writes it (STORY.PARADE.BPM 72, STORY.ROWING.BPM 64). */
 const MG_BPM = { 'mg-parade': 72, 'mg-rowing': 64 };
@@ -185,6 +201,21 @@ for (const [name, spec] of Object.entries(MG_SHOTS)) {
   SCENARIOS[name] = { mg: spec };
   SCENARIOS[`${name}-landscape`] = { mg: spec, landscape: true };
 }
+/** mg-bridge (screens.gd MG_BRIDGE_CROSSING, MG_BRIDGE_LEAN, MG_BRIDGE_MAX): the shot when the second man over is this
+ * share of his way, the first over; held, a rope hauled whenever the needle leans more than this; at most this many steps. */
+const MG_BRIDGE_CROSSING = 0.45;
+const MG_BRIDGE_LEAN = 0.12;
+const MG_BRIDGE_MAX = 1800;
+
+/** The lock's story stages held sideways (phase 12; screens.gd recipe_story_5_4, recipe_story_6_2): name -> sub-level. */
+const STORY_STAGE_SHOTS = {
+  'story-5.4-landscape': '5.4',
+  'story-6.2-landscape': '6.2',
+};
+/** scripts/lockCaptures.mjs's `stage(id)`: steps before the skips, steps after. */
+const STAGE_BEFORE = 30;
+const STAGE_AFTER_SKIP = 54;
+for (const [name, id] of Object.entries(STORY_STAGE_SHOTS)) SCENARIOS[name] = { story: id, landscape: name.endsWith('-landscape') };
 
 if (!existsSync('package.json') || !existsSync('godot/project.godot')) {
   console.error('ts_shots: run from the repository root');
@@ -284,6 +315,45 @@ async function envShot(name, sc) {
   writeFileSync(`${OUT}/${name}.png`, png);
   await page.context().close();
   console.log(`ts_shots: ${name} (${query}, ${map}${at ? ` at ${at.join(', ')}` : ''}${sc.landscape ? ', sideways' : ''}) -> ${OUT}/${name}.png (draws ${draws})`);
+  for (const e of errors) problems.push(`${name}: ${e}`);
+}
+
+/** A lock story stage held sideways (phase 12, see the header): the page turned, the lock's `stage(id)` recipe, the shot. */
+async function storyShot(name, sc) {
+  const errors = [];
+  const query = `?story=${sc.story}`;
+  const page = await openStepped(browser, { port: PORT, query, seed: 1, onError: (e) => errors.push(e) });
+  if (sc.landscape) {
+    await page.setViewportSize(LANDSCAPE_VIEWPORT);
+    await page.evaluate(() => window.__sv.game.resize());
+    await settle(page);
+  }
+  const info = await page.evaluate(() => {
+    const g = window.__sv.game;
+    return { top: window.__sv.top().constructor.name, w: g.width, h: g.height };
+  });
+  if (info.top !== 'StoryScene') errors.push(`the top scene is ${info.top}, not a story scene`);
+  if (!!sc.landscape !== info.w > info.h) errors.push(`the view is ${info.w}x${info.h}`);
+  await step(page, STAGE_BEFORE);
+  // lockCaptures.mjs's skipTo(h, ['WalkStep', 'MiniGameStep', 'AskStep']).
+  const kinds = ['WalkStep', 'MiniGameStep', 'AskStep'];
+  let reached = null;
+  for (let k = 0; k < 80; k++) {
+    const st = await page.evaluate(() => window.__sv.top().debugState?.() ?? null);
+    if (!st) break;
+    if (kinds.includes(st.step)) {
+      reached = st.step;
+      break;
+    }
+    await page.evaluate(() => window.__sv.top().debugSkip());
+    await step(page, 6);
+  }
+  if (!reached) errors.push(`no ${kinds.join('/')} reached`);
+  else await step(page, STAGE_AFTER_SKIP);
+  const { png, draws } = await capture(page);
+  writeFileSync(`${OUT}/${name}.png`, png);
+  await page.context().close();
+  console.log(`ts_shots: ${name} (${query}, ${reached ?? 'nothing'} + ${STAGE_AFTER_SKIP} steps${sc.landscape ? ', sideways' : ''}, view ${info.w}x${info.h}) -> ${OUT}/${name}.png (draws ${draws})`);
   for (const e of errors) problems.push(`${name}: ${e}`);
 }
 
@@ -394,6 +464,76 @@ async function mgShot(name, sc) {
       await key('Space');
       await waitMs(140);
     }
+  } else if (ok && (shotName === 'mg-letter' || shotName === 'mg-letter-answer' || shotName === 'mg-rumour')) {
+    /** screens.gd's tap_button: a tap at the middle of the running word game's button `id`. */
+    const tapButton = async (id) => {
+      const done = await page.evaluate((id) => {
+        const b = window.__sv.top().current?.game?.buttons?.find((q) => q.id === id);
+        if (!b) return false;
+        window.__sv.game.input.pushTap(b.x + b.w / 2, b.y + b.h / 2);
+        return true;
+      }, id);
+      if (!done) errors.push(`the word game has no button ${id}`);
+      return done;
+    };
+    if (shotName === 'mg-rumour') {
+      await waitMs(7800);
+      // The first two pieces placed with taps, then a wrong one (it blinks red, a red line in the heading's place).
+      for (const id of ['0', '1', '3']) {
+        if (!(await tapButton(id))) break;
+        await waitMs(250);
+      }
+      await key('ArrowDown');
+      await waitMs(300);
+    } else {
+      await waitMs(500);
+      // A word changed with a tap, then the highlight shown with the keys.
+      if (await tapButton('slot1')) {
+        await waitMs(200);
+        await key('ArrowDown');
+        await waitMs(300);
+        if (shotName === 'mg-letter-answer' && (await tapButton('send'))) await waitMs(600);
+      }
+    }
+  } else if (ok && shotName === 'mg-bridge') {
+    // screens.gd's bridge_held, step for step: before each step the board's state (its bridge_look, the rule in
+    // bridge_state, which test_screens_recipes.gd checks at its bounds: keep the two in step); on the drop, Space
+    // when a drop now bites with room to spare; held, the rope against the needle; until a man is over and the next is
+    // MG_BRIDGE_CROSSING of his way.
+    const guard = await page.evaluate(async () => (await import('/src/config/index.ts')).STORY.CHOICE_GUARD);
+    const look = () =>
+      page.evaluate((guard) => {
+        const g = window.__sv.top().current?.game;
+        if (!g || g.constructor.name !== 'BridgeGame') return null;
+        const { s, cfg } = g;
+        // tipAt and nearestOpening (systems/story/flyingBridge.ts), written out.
+        const x = Math.sin(cfg.SWING_RATE * s.t) * cfg.SWING;
+        const lift = (1 + Math.sin(cfg.SWELL_RATE * s.t - Math.PI / 2)) / 2;
+        let k = 0;
+        for (let j = 1; j < cfg.OPENINGS.length; j++) if (Math.abs(cfg.OPENINGS[j] - x) < Math.abs(cfg.OPENINGS[k] - x)) k = j;
+        const good =
+          s.lock <= 0 && s.t >= guard && s.axeT > 0.05 && lift >= cfg.CREST + 0.02 && k !== s.axe && Math.abs(x - cfg.OPENINGS[k]) < cfg.BITE_X * 0.5;
+        return { phase: s.phase, t: s.t, lock: s.lock, needle: s.needle, crossed: s.crossed, crossing: s.crossT / cfg.CROSS_EACH, misses: s.misses, tears: s.tears, good };
+      }, guard);
+    /** screens.gd's bridge_line. */
+    const line = (b) => (b ? `${b.phase}, ${['t', 'lock', 'needle', 'crossed', 'crossing', 'misses', 'tears'].map((f) => `${f} ${b[f].toFixed(6)}`).join(', ')}` : 'no bridge');
+    let held = false;
+    let b = null;
+    for (let k = 0; k <= MG_BRIDGE_MAX; k++) {
+      b = await look();
+      if (!b) break;
+      if (b.phase === 'hold' && b.crossed >= 1 && b.crossing >= MG_BRIDGE_CROSSING) {
+        console.log(`ts_shots: mg-bridge at step ${k}: ${line(b)}`);
+        held = true;
+        break;
+      }
+      if (k === MG_BRIDGE_MAX) break;
+      if (b.phase === 'drop') {
+        if (b.good) await key('Space');
+      } else if (Math.abs(b.needle) > MG_BRIDGE_LEAN) await key(b.needle > 0 ? 'ArrowLeft' : 'ArrowRight');
+      await step(page, 1);
+    }
+    if (!held) errors.push(`the flying bridge: no man halfway over in ${MG_BRIDGE_MAX} steps (${line(b)})`);
   }
   const { png, draws } = await capture(page);
   writeFileSync(`${OUT}/${name}.png`, png);
@@ -698,6 +838,10 @@ try {
     }
     if (sc.mg) {
       await mgShot(name, sc);
+      continue;
+    }
+    if (sc.story) {
+      await storyShot(name, sc);
       continue;
     }
     if (sc.char === null && castKey === null) {

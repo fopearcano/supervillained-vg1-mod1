@@ -1,29 +1,25 @@
 ## New, no TS twin: the smoke's fight groups (phase 10), the Godot side of scripts/story-smoke.mjs's `trickChecks` and
 ## `tollChecks`: called by Smoke's group_trick and group_toll (automation/smoke.gd), with the runner's helpers. Both are
 ## played by steps with the loop stopped (the TS's `__sv.step(n)` is `r.sv_step(n)`), check for check, with the TS's
-## numbers and wording; a sub-level of a level not ported yet has a stand-in of levels 2-3 that plays the same code
-## (named in the check's words) or is left out with its phase named.
+## numbers and wording; a sub-level of a level not ported yet (7.9's toll: level 7, phase 13) is left out with its phase
+## named.
 ##
 ## The trick (Watson's dirty trick, systems/combat/dirty_trick.gd, in the walk's fight: story/walk/combat.gd): the TS
-## plays 4.3's errand (the squall's stores, deck by deck: ch4.gd) and 6.3's (level 6: phase 12). 4.3's is played as the
-## TS plays it (since phase 11; phase 10 stood a development errand copying it onto 2.2's field in for it). The TS
-## counts the yucks by wrapping the fight's own `yuck`; a Godot method cannot be wrapped, so an engine of `YuckLog`
-## (locked as the game's: nothing plays) stands in for the game's from the count's start to the group's end and counts
-## the 'splash' that `_yuck` plays first, once per yuck (no other part of a story walk plays it). 6.3's check (h):
-## phase 12.
+## plays 4.3's errand (the squall's stores, deck by deck: ch4.gd) and 6.3's (h: Watson by the road under the town,
+## ch6.gd). Both are played as the TS plays them (4.3's since phase 11, phase 10 standing a development errand copying
+## it onto 2.2's field in for it; 6.3's since phase 12). The TS counts the yucks by wrapping the fight's own `yuck`; a
+## Godot method cannot be wrapped, so an engine of `YuckLog` (locked as the game's: nothing plays) stands in for the
+## game's from the count's start to the group's end and counts the 'splash' that `_yuck` plays first, once per yuck (no
+## other part of a story walk plays it).
 ##
-## The toll (Bagnaskiz's toll, systems/combat/toll.gd): the TS plays 6.1's errand (cases a to e: level 6, phase 12),
-## 2.2's (f), 7.9's (g: level 7, phase 13), and the foe set off and the walk skipped mid-take in 3.2 and 5.2 (h; 5.2:
-## level 5, phase 12). 2.2 and 3.2 are played as the TS plays them. 6.1's cases a to e stand on 3.2's errand (the
-## Lido's fares, FARES_ERRAND): its quota leaves four stores over (30 for 26), so after the toll taken in (a) three are
-## still over, more than KEEP, and his second of TAKES is still allowed: every later case (a bark in the take, a store
-## taken first, a knockdown and a rout in the take) reaches the take, as in 6.1; 2.2's leaves two over (18 for 16), so
-## once (a) is taken none is spare and (b) to (e) could never set off (2.2's own check (f) proves exactly that). 3.2,
-## like 6.1, is played alone (debugPlay: no sword yet, the bark-only notice) with Bagnaskiz one of six. The TS records
-## the scene's notices and says by wrapping its `notice` and `say`; here every step of the toll group is followed by a
-## look at the scene's notice stack (each new Notice's words) and its popups (each new text popup's words and colour,
-## its pool key: StoryEffects.say makes one popup per say), from `_listen` on (`_steps`: a look after each logic step,
-## so none is missed, and one render after the steps, as the TS's `__sv.step(n)`: GameLoop.step_now).
+## The toll (Bagnaskiz's toll, systems/combat/toll.gd): the TS plays 6.1's errand (cases a to e), 2.2's (f), 7.9's (g:
+## level 7, phase 13), and the foe set off and the walk skipped mid-take in 3.2 and 5.2 (h). 6.1, 2.2, 3.2 and 5.2 are
+## played as the TS plays them (6.1 and 5.2 since phase 12: phases 10 and 11 stood 3.2's errand in for 6.1's cases a to
+## e and left 5.2's out); 7.9's (g) is left out until phase 13. The TS records the scene's notices and says by wrapping
+## its `notice` and `say`; here every step of the toll group is followed by a look at the scene's notice stack (each new
+## Notice's words) and its popups (each new text popup's words and colour, its pool key: StoryEffects.say makes one popup
+## per say), from `_listen` on (`_steps`: a look after each logic step, so none is missed, and one render after the
+## steps, as the TS's `__sv.step(n)`: GameLoop.step_now).
 class_name SmokeFights
 extends RefCounted
 
@@ -211,8 +207,8 @@ func _to_trick(id: String) -> bool:
 ## story-smoke.mjs's `trickChecks`: Watson's dirty trick in an errand, every way it can go: he sets off, a bark in the
 ## squat stops him (no pile), left alone he leaves one pile (no store, no heart), Zampanò walking into it recoils (once
 ## per entry, never while knocked about), a knockdown and the walk's end clear the piles: 4.3's errand (TRICK_SUB);
-## 6.3's check is phase 12's. Godot-only, after the checks: back to the title (Smoke._leave), the game's own audio
-## engine back.
+## then 6.3's (h): Watson, one of four, sets off and, left alone, leaves one pile (since phase 12, as the TS's).
+## Godot-only, after the checks: back to the title (Smoke._leave), the game's own audio engine back.
 func trick() -> bool:
 	var f: Flow = r.flow() as Flow
 	var s: StoryFlow = r.story()
@@ -351,7 +347,16 @@ func trick() -> bool:
 		"%s: the walk skipped mid-squat (%s) with a pile down: none left (%d)" % [id,
 		mid["phase"] if not mid.is_empty() else "no squat", poops_left])
 
-	# (h) 6.3: Watson by the road under the town (errand63-1, one of four): level 6, phase 12.
+	# (h) 6.3: Watson by the road under the town.
+	r.check(_to_trick("6.3"), "6.3: the errand has a tricking foe")
+	st = _trick_state()
+	r.check(not st.is_empty() and st["name"] == "errand63-1" and st["key"] == "watsonKnight" and st["foes"] == 4.0,
+		"6.3: Watson, one of four (%s)" % ("%s %s %s" % [st["name"], st["key"], _n(st, "foes")] if not st.is_empty() else "null"))
+	st = _trick_set_off()
+	var six: Dictionary = {}
+	if not st.is_empty():
+		six = _trick_until(func(x: Dictionary) -> bool: return (x["piles"] as Array).size() == 1, 300)
+	r.check(not six.is_empty() and six["poops"] == 1.0, "6.3: he sets off and, left alone, leaves one pile")
 	# (The TS starts the page's loop again: the runner keeps it stopped.) Godot-only: the game's own engine back, the
 	# title, nothing saved (the next group's start).
 	r._leave(f, s)
@@ -363,8 +368,6 @@ func trick() -> bool:
 ## The numbers the toll's checks read (story-smoke.mjs's TOLL: config/combat.ts COMBAT.TOLL; the eat clip lasts 0.88 s).
 const TOLL: Dictionary = {"MIN": 2.4, "RANGE": 6.0, "REACH": 5.0, "STAND": 0.6, "TARGET_MIN": 2.5, "SEEN": 4.6,
 	"COOLDOWN": 8.0, "FIRST": 3.0, "RATE": (2 * 0.88) / 1.5}
-## The scene standing for 6.1 in the toll's cases a to e (see the header).
-const TOLL_STAND_IN: String = "3.2"
 
 ## What the scene said and noticed since `_listen` (the TS's `__svNotices`, `__svSaid`: {text, color}), and the notices
 ## and popups already seen (instance ids).
@@ -745,9 +748,9 @@ static func _in_spare(spare: Array, at: SvProjection.Vec2) -> bool:
 ## on screen and, left alone, takes it (one toll, a store gone, none counted, nothing saved changed, told once, his line
 ## in violet); a bark in the take stops him; Zampanò on the store first foils him; knocked down in the take, the paw
 ## comes off and the store and the count are kept; routed in the take, he runs with his own line; in 2.2, one toll and
-## no other near him; the walk skipped as it stands or mid-take leaves no foe and no error. 6.1's cases (a to e) stand
-## on 3.2 (TOLL_STAND_IN, see the header); 7.9's (g, phase 13) and 5.2's (h, phase 12) are left out. Godot-only, after
-## the checks: back to the title (Smoke._leave).
+## no other near him; the walk skipped as it stands or mid-take leaves no foe and no error. 6.1's cases (a to e) and
+## 5.2's (h) are played as the TS plays them (since phase 12; see the header); 7.9's (g, phase 13) are left out.
+## Godot-only, after the checks: back to the title (Smoke._leave).
 func toll() -> bool:
 	var f: Flow = r.flow() as Flow
 	var s: StoryFlow = r.story()
@@ -759,12 +762,11 @@ func toll() -> bool:
 	Runner._clear_dir(Storage.dir)
 	s.debug_reset()
 
-	# 6.1: Bagnaskiz among the strays of Zara (level 6, phase 12): here 3.2's errand, Bagnaskiz among the Lido's
-	# pilgrims, one of six as in 6.1.
-	var id: String = "6.1 (%s stands in)" % TOLL_STAND_IN
-	r.check(_to_toll(TOLL_STAND_IN), "%s: the errand has a toll-taking foe" % id)
+	# 6.1: Bagnaskiz among the strays of Zara.
+	var id: String = "6.1"
+	r.check(_to_toll(id), "%s: the errand has a toll-taking foe" % id)
 	var st: Dictionary = _toll_state()
-	r.check(not st.is_empty() and st["name"] == "errand32-1" and st["key"] == "bagnaskiz" and st["foes"] == 6.0,
+	r.check(not st.is_empty() and st["name"] == "errand61-0" and st["key"] == "bagnaskiz" and st["foes"] == 6.0,
 		"%s: he is Bagnaskiz, one of six (%s)" % [id, "%s %s %s" % [st["name"], st["key"], _n(st, "foes")]
 		if not st.is_empty() else "null"])
 
@@ -915,8 +917,8 @@ func toll() -> bool:
 	# way, the toll waiting while Jack's run-up is, two tolls then none with stores still over, "AND THE OTHER ONE.", the
 	# walk skipped as it stands): level 7, phase 13.
 
-	# (h) 3.2 and 5.2: the foe and one toll set off (5.2, errand52-2, one of six: level 5, phase 12).
-	for row: Array in [["3.2", "errand32-1", 6]]:
+	# (h) 3.2 and 5.2: the foe and one toll set off.
+	for row: Array in [["3.2", "errand32-1", 6], ["5.2", "errand52-2", 6]]:
 		var rid: String = row[0]
 		r.check(_to_toll(rid), "%s: the errand has a toll-taking foe" % rid)
 		st = _toll_state()

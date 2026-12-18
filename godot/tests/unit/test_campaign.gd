@@ -6,24 +6,24 @@ extends TestCase
 ##
 ## The it()s that wait for later code (each comes with it):
 ## - 'has the eight levels in order with their titles': the titles, and CHAPTERS' numbers and titles for the levels
-##   ported (level 1 since phase 08, levels 2 and 3 since phase 10, level 4 since phase 11; the rest with their phases,
-##   12 to 14).
+##   ported (level 1 since phase 08, levels 2 and 3 since phase 10, level 4 since phase 11, levels 5 and 6 since phase
+##   12; the rest with their phases, 13 and 14).
 ## - 'no story card ends under TAP TO CONTINUE, upright or sideways...': ported in phase 09 over the TS's eight levels
 ##   (godot/tests/story_chapters.gd: their ChapterDefs from a fixture, no scripts), at the end of this file.
 ## - 'numbers sub-levels n.1, n.2 ... with unique ids (36, plus the 1.0 Green Zone walk)' and 'gives every sub-level a
 ##   script, a "what happens" and a source': over the levels ported (level 1 since 08: its 6 sub-levels, the 1.0 walk,
 ##   the ids 1.1 to 1.5; levels 2 and 3 since 10: 3 and 4 sub-levels, 2.1 to 3.4; level 4 since 11: 3 sub-levels, 4.1
-##   to 4.3; the totals (37) and 7.3 with the last level, 14).
+##   to 4.3; levels 5 and 6 since 12: 5 and 3 sub-levels, 5.1 to 6.3; the totals (37) and 7.3 with the last level, 14).
 ## - "a game that cannot be lost earns less when played roughly, never nothing (mini()'s `rough`)": since phase 11
-##   (MiniGame.mini_options_of) over the ported chapters: the games the TS finds there (4.2 of '4.2', '5.2', '6.2',
-##   '7.7'; levels 1 to 3 have no mini()), the letter (5.4) with level 5 (12); the whole list with 12 to 14.
+##   (MiniGame.mini_options_of) over the ported chapters: the games the TS finds there (4.2, 5.2 and 6.2 of '4.2',
+##   '5.2', '6.2', '7.7'; levels 1 to 3 have no mini()), the letter (5.4) since phase 12; the whole list with 13.
 ## - 'turns every marvel the dream can award into an object at home (8.2)': homeObject, and since phase 10 the marvels
-##   the ported chapters' sources award (level 3's three ships, level 4's fleet leaving Venice since 11:
-##   `_marvels_awarded`); the TS's whole set (more than ten, the palace and the pedestal among them) with levels 7 and 8
+##   the ported chapters' sources award (level 3's three ships, level 4's fleet leaving Venice since 11; levels 5 and
+##   6 award none: `_marvels_awarded`); the TS's whole set (more than ten, the palace and the pedestal among them) with levels 7 and 8
 ##   (13, 14).
 ## - 'every period word is spoken somewhere in the dream': since phase 10 over the ported chapters, each period word
 ##   the TS's chapters of those levels speak (their literals, campaign/literals/chN) spoken in the port's chN.gd; every
-##   word of OLD_WORDS with the last level (14). Level 4 since phase 11.
+##   word of OLD_WORDS with the last level (14). Level 4 since phase 11, levels 5 and 6 since phase 12.
 ##
 ## Fixtures (scripts/godot/dump/campaign_rules.dump.ts, the real src/ modules over Chromium's localStorage; compared with
 ## CampaignCases.diff: whole numbers exactly, other numbers within check_near; objects with their keys in the TS's order
@@ -153,7 +153,7 @@ func test_has_the_eight_levels_in_order_with_their_titles() -> void:
 	check_eq(Titles.CHAPTER_TITLES[7], "Back to the Greenzone")
 	# CHAPTERS.map(c => c.number) is [1..8] and their titles CHAPTER_TITLES: the levels ported so far, in order.
 	var n: int = Chapters.CHAPTERS.size()
-	check(n >= 4, "levels 1 to 4 are ported (phase 11)")
+	check(n >= 6, "levels 1 to 6 are ported (phase 12)")
 	var numbers: Array = []
 	var titles: Array = []
 	for c: CampaignTypes.ChapterDef in Chapters.CHAPTERS:
@@ -273,10 +273,11 @@ func test_turns_every_marvel_the_dream_can_award_into_an_object_at_home_8_2() ->
 	var awarded: Array[String] = _marvels_awarded()
 	for m: String in awarded:
 		check(Home.KNOWN_MARVELS.has(m), m)
-	# Levels 1 to 4 award level 3's three ships (3.1) and the fleet leaving Venice (4.1), as ch1.ts to ch4.ts do.
-	if Chapters.CHAPTERS.size() == 4:
+	# Levels 1 to 6 award level 3's three ships (3.1) and the fleet leaving Venice (4.1), as ch1.ts to ch6.ts do (levels
+	# 5 and 6 award none).
+	if Chapters.CHAPTERS.size() == 6:
 		check_eq(awarded, ["THE HORSE TRANSPORTS", "THE GALLEYS", "THE GREAT SHIPS", "THE FLEET LEAVING VENICE"] as Array[String],
-			"levels 1 to 4")
+			"levels 1 to 6")
 	check(Home.KNOWN_MARVELS.has("THE PALACE OF THE LION'S MOUTH"), "the palace is known")
 	check(Home.KNOWN_MARVELS.has("AN EMPTY PEDESTAL"), "the pedestal is known")
 	check_eq(Home.home_object("THE HIPPODROME"), "THE RUG (IT IS A RACETRACK)")

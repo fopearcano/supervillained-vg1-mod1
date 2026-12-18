@@ -6345,3 +6345,30 @@ Phase 11 (mini-games I, level 4), the deviations from the TS and the plan it too
   to 4.2; the new `keys` group plays the parade's TRY AGAIN / GO ON (the letter, the rumour and the bridge with 12 and
   13). The losing path is checked by `npm run godot:playtest -- --from=4.1 --to=4.3 --difficulty=crusader --skill=0`
   against the TS's run of the same flags (`npm run playtest -- --from 4.1 --to 4.3 --difficulty crusader --skill 0`).
+
+Phase 12 (word games, the bridge, levels 5 and 6), the deviations from the TS and the plan it took (each in
+`docs/godot-port/STATUS.md`, "Deviations"; none changes a rule of the game; the owner sees the first two):
+- **The story stops after level 6 (until phase 14).** `Chapters.CHAPTERS` lists levels 1 to 6: where the TS goes on into
+  7.1, StoryFlow shows NOT PORTED YET in a debug build and opens the story's menu (phase 09's rule, two levels later).
+- **DEBUG > GAMES has the flying bridge of 7.7** (BRIDGE (7.7), README D13, debug builds only): the game played alone on
+  7.7's stage (the breach, as the tug's row) with the options and rewards ch7.ts gives it, never saved, so that it can be
+  tried before its level (phase 13); its TS twin `scripts/godot/debug_games.ts` gives its TS screenshots. The smoke's
+  `keys` group plays the bridge from the keyboard through this row, as the stand-in for the TS's 7.7 until phase 13.
+- **Loads at once.** The bridge's dawn sky (`public/minigame-art/flying-bridge-dawn.png`) is read and reduced at the
+  view's construction (phase 03's rule): the TS draws its code sky for the frames before its asynchronous load lands;
+  Godot shows it only where the art is missing.
+- **Edges no scene reaches.** The rules read past an array's end as JS does where the TS leans on it (`Letter._at`,
+  `_word`, SameValueZero `includes`, `Rumour._slice_end`, `FlyingBridge._opening`); four edges no scene reaches are
+  written otherwise: a slot id of NaN or an infinity (`slotnull`: `JsJson.number_text`, where JS writes `slotNaN`), a
+  slot number past 2^53 (Godot's reading, within an ulp), a rumour shuffled with a draw outside [0, 1) (an index error),
+  the bridge's notice for a man over at a count of 0 or a fraction (the TS's undefined). `docs/BACKLOG.md` keeps them.
+- **Names Godot owns and shapes.** words.ts's classes are `WordGames.LetterGame` and `WordGames.RumourGame`, extending
+  `WordGames.WordGame` (the TS's module-private abstract class); their views `WordsView.LetterView` and
+  `WordsView.RumourView` extend `WordsView.WordView` (the TS type WordView), so the game types its view; a board's `draw`
+  is `paint`; the members the scripts read are public (`picker`, `guard_t`, `buttons`, `picks`, `placed`, BridgeGame's
+  `s` and `cfg`; SCRIPT-CONTRACT section 7). The bridge's 1-px outlines on whole-pixel coordinates fall on the lower or
+  right pixel in Godot, where PIXI's stroke falls on either by float round-off (the side-by-side sheets' noise).
+- **Automation.** The smoke's `progress` plays 6.1, `trick` 6.3's check, `toll` 6.1's cases and 5.2's, `band` 5.5's chalk
+  stub, `keys` the letter and the rumour as the TS does (the stand-ins of levels 2 to 4 gone); the screens add the lock
+  captures' twins story-5.4, story-6.2, story-6.3 and the boards mg-letter, mg-letter-answer, mg-rumour, mg-bridge (each
+  sideways too) with their TS twins.

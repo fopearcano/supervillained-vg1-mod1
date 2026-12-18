@@ -6,7 +6,7 @@ extends TestCase
 ## StoryScenes made over the booted game; every run's draws counted from its seed, as SvRandom counts them here):
 ## - `forage_walk/laid`: the treats each walking sub-level lays on each stage its scripts set (35 sub-levels of the 8
 ##   levels, 48 stages: the scene's chapter is a stand-in of the level's number holding the sub-level's id, the real
-##   one for a level ported: 1 to 3 since phase 10, 4 since 11), the first walk's `begin` from S with no goal and no things: where he starts, treatCount of the
+##   one for a level ported: 1 to 3 since phase 10, 4 since 11, 5 and 6 since 12), the first walk's `begin` from S with no goal and no things: where he starts, treatCount of the
 ##   ground he can reach, every treat's place and bob phase, bit for bit;
 ## - `forage_walk/run_digest`, `run_raid`, `run_kit`: the dump's scripted runs replayed (the same actions written over
 ##   the run's own state: the nearest treat, the bully's place, the kit piece's), each step as the dump steps it (the
@@ -152,7 +152,7 @@ static func _wipe(path: String) -> void:
 	DirAccess.remove_absolute(path)
 
 
-## The chapter the dump's scene of sub-level `id` runs in: the real one for a level ported (1 to 4), else a stand-in of
+## The chapter the dump's scene of sub-level `id` runs in: the real one for a level ported (1 to 6), else a stand-in of
 ## level `number` holding a sub-level `id` (its script empty) and the level's bullies (`raiders`: RaiderDefs or null).
 ## The Forage reads the sub-level's id (its seed), the level's number (the stage's dress) and its bullies.
 static func _chapter_of(number: int, id: String, raiders: Variant = null) -> CampaignTypes.ChapterDef:

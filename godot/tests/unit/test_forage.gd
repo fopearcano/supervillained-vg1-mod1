@@ -27,9 +27,9 @@ extends TestCase
 ## errand's things" and "hides level 3's two pieces far apart on the one island (3.2 from San Nicolo, 3.4 from the
 ## market)". The TS's errandsByScene builds every chapter's scripts; here the ported levels' scripts are built with S
 ## recording (their `errand` notes: ErrandCases.errands_by_scene, godot/tests/errand_cases.gd; level 4's since phase
-## 11) and the levels not ported yet (5 to 8) stand in from the fixture errand/calls (scripts/godot/dump/
-## errand.vitest.dump.ts: the TS's own errands, recorded by scene as the TS test's mock records them; each level's phase
-## replaces its stand-in, 12 to 14).
+## 11, levels 5 and 6's since 12) and the levels not ported yet (7 and 8) stand in from the fixture errand/calls
+## (scripts/godot/dump/errand.vitest.dump.ts: the TS's own errands, recorded by scene as the TS test's mock records
+## them; each level's phase replaces its stand-in, 13 and 14).
 ## The stage each piece's errand runs on and where he stands (the TS test's ERRAND_STAGE, kept by hand there) are the
 ## fixture's; `errandPickups` runs on a real StoryScene of that stage (ErrandCases.scene_on), and each hideout is also
 ## compared with the TS's, bit for bit.

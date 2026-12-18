@@ -3264,6 +3264,18 @@
    "source": "src/content/campaign/chapters/ch3.ts",
    "commit": "149600e67f27035d6e458b9da70652f315ecab0a"
   },
+  "levels_5_6/games": {
+   "area": "levels_5_6",
+   "name": "games",
+   "source": "src/content/campaign/chapters/ch5.ts",
+   "commit": "27ef32c2226117ae87b49f708ae45bd8d7c6e337"
+  },
+  "levels_5_6/hooks": {
+   "area": "levels_5_6",
+   "name": "hooks",
+   "source": "src/content/campaign/chapters/ch5.ts",
+   "commit": "36ba189a2f12135690b38015af1502d2437d4fdd"
+  },
   "manifest/animation_frames": {
    "area": "manifest",
    "name": "animation_frames",

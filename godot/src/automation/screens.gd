@@ -97,6 +97,11 @@ const SCENARIOS: Dictionary[String, String] = {
 	"story-3.4-new": "recipe_story_3_4_new",
 	"story-3.4-globe": "recipe_story_3_4_globe",
 	"story-4.1": "recipe_story_4_1",
+	"story-5.4": "recipe_story_5_4",
+	"story-6.2": "recipe_story_6_2",
+	"story-6.3": "recipe_story_6_3",
+	"story-5.4-landscape": "recipe_story_5_4",
+	"story-6.2-landscape": "recipe_story_6_2",
 	"mg-parade": "recipe_mg",
 	"mg-rowing": "recipe_mg",
 	"mg-parade-retry": "recipe_mg",
@@ -105,6 +110,10 @@ const SCENARIOS: Dictionary[String, String] = {
 	"mg-ladders": "recipe_mg",
 	"mg-tug-row": "recipe_mg",
 	"mg-tug": "recipe_mg",
+	"mg-bridge": "recipe_mg",
+	"mg-letter": "recipe_mg",
+	"mg-letter-answer": "recipe_mg",
+	"mg-rumour": "recipe_mg",
 	"mg-parade-landscape": "recipe_mg",
 	"mg-rowing-landscape": "recipe_mg",
 	"mg-parade-retry-landscape": "recipe_mg",
@@ -113,6 +122,10 @@ const SCENARIOS: Dictionary[String, String] = {
 	"mg-ladders-landscape": "recipe_mg",
 	"mg-tug-row-landscape": "recipe_mg",
 	"mg-tug-landscape": "recipe_mg",
+	"mg-bridge-landscape": "recipe_mg",
+	"mg-letter-landscape": "recipe_mg",
+	"mg-letter-answer-landscape": "recipe_mg",
+	"mg-rumour-landscape": "recipe_mg",
 	"env-new-ch02-jerusalem": "recipe_env",
 	"env-new-ch02-fair": "recipe_env",
 	"env-new-ch02-road": "recipe_env",
@@ -204,7 +217,8 @@ const ENV_AFTER: int = 21
 ## `?story=<id>`, open_story_page; "games": DEBUG > GAMES's game mounted alone, DebugGames.mount_debug_game, on a stream
 ## seeded again: the TS twin mounts scripts/godot/debug_games.ts's in the harness's page), the sub-level or the game's
 ## key, which mini-game of the scene (the TS skips 7.7's flying bridge to reach its tug: the game alone has the tug
-## first)]. Each also sideways (`-landscape`).
+## first; phase 12: DEBUG > GAMES's BRIDGE (7.7), the flying bridge alone; the letter of 5.4 and the rumour of 6.2
+## through their sub-levels)]. Each also sideways (`-landscape`).
 const MG_SHOTS: Dictionary[String, Array] = {
 	"mg-parade": ["story", "4.1", 1],
 	"mg-rowing": ["story", "4.3", 1],
@@ -214,11 +228,23 @@ const MG_SHOTS: Dictionary[String, Array] = {
 	"mg-ladders": ["games", "ladders", 1],
 	"mg-tug-row": ["games", "tug-row", 1],
 	"mg-tug": ["games", "tug", 1],
+	"mg-bridge": ["games", "bridge", 1],
+	"mg-letter": ["story", "5.4", 1],
+	"mg-letter-answer": ["story", "5.4", 1],
+	"mg-rumour": ["story", "6.2", 1],
 }
 ## The beat games' tempo as the scenario writes it (STORY.PARADE.BPM 72, STORY.ROWING.BPM 64).
 const MG_BPM: Dictionary[String, float] = {"mg-parade": 72.0, "mg-rowing": 64.0}
 ## The KeyboardEvent.codes the boards' recipes press, as Godot's keys (KeyboardDevice.code_of gives them back).
-const MG_KEYS: Dictionary[String, Key] = {"Space": KEY_SPACE, "ArrowDown": KEY_DOWN, "ArrowUp": KEY_UP}
+const MG_KEYS: Dictionary[String, Key] = {
+	"Space": KEY_SPACE, "ArrowDown": KEY_DOWN, "ArrowUp": KEY_UP, "ArrowLeft": KEY_LEFT, "ArrowRight": KEY_RIGHT,
+}
+## mg-bridge (phase 12): the shot comes when the second man over is this share of his way (the crossing, crossT /
+## CROSS_EACH), the first over; held, a rope is hauled (a key) whenever the needle leans more than MG_BRIDGE_LEAN; the
+## recipe gives up after MG_BRIDGE_MAX steps.
+const MG_BRIDGE_CROSSING: float = 0.45
+const MG_BRIDGE_LEAN: float = 0.12
+const MG_BRIDGE_MAX: int = 1800
 
 ## A stage walk's recipe, scripts/lockCaptures.mjs's capture `gz-world-curved` step for step: STAGE_SETTLE steps, the
 ## stick held at STAGE_HOLD for STAGE_HOLD_STEPS steps (Input.override, the lock's `hold`), STAGE_AFTER steps, the shot.
@@ -1004,6 +1030,91 @@ func recipe_story_4_1() -> bool:
 	return await _story_stage("4.1", 54, "story-4.1")
 
 
+# --- phase 12: levels 5 and 6's stages, the word boards and the flying bridge -------------------------------------------
+
+## scripts/lockCaptures.mjs's `stage('5.4')`, shot story-5.4: the page at `?story=5.4`, 30 steps, skipped on to a
+## WalkStep, MiniGameStep or AskStep (5.4's first is the letter: the envoy's line before it skipped), 54 steps, the shot.
+## story-5.4-landscape: the same held sideways (no lock shot: its TS twin is ts_shots.mjs's, the page turned first).
+func recipe_story_5_4() -> bool:
+	return await _story_stage("5.4", 54, "story-5.4")
+
+
+## `stage('6.2')`, shot story-6.2: the same at `?story=6.2` (its first is the walk that follows the talk from the cook,
+## the rumour after it); story-6.2-landscape held sideways (ts_shots.mjs's twin).
+func recipe_story_6_2() -> bool:
+	return await _story_stage("6.2", 54, "story-6.2")
+
+
+## `stage('6.3')`, shot story-6.3: the same at `?story=6.3` (its first is the walk behind Pierre to the other camp).
+func recipe_story_6_3() -> bool:
+	return await _story_stage("6.3", 54, "story-6.3")
+
+
+## The flying bridge's state as mg-bridge reads it before each step (its TS twin, ts_shots.mjs's `look`, reads the same in
+## the page): the phase, the sea's clock, the wait, the needle, the men over, the next one's share of his way (crossT /
+## CROSS_EACH), the mistakes, and `good`: a drop now (the key lands at the next step) bites with room to spare: the
+## wait run out, the guard past (STORY.CHOICE_GUARD), the axe-man not about to move (axeT over 0.05 s), the end at least
+## 0.02 above the crest, against an opening he does not hold, within half of BITE_X of its middle. {} when no
+## BridgeGame runs.
+func bridge_look() -> Dictionary:
+	var st: MiniGame.MiniGameStep = mini_step()
+	if st == null or not st.game is BridgeGame:
+		return {}
+	var g: BridgeGame = st.game as BridgeGame
+	return ScreensRunner.bridge_state(g.s, g.cfg)
+
+
+## bridge_look's reading of the bridge's state `s` under its rules `cfg` (the game's `s` and `cfg`), the twin of
+## ts_shots.mjs's `look` (static: test_screens_recipes.gd checks the rule at each of its bounds).
+static func bridge_state(s: FlyingBridge.BridgeState, cfg: Dictionary) -> Dictionary:
+	var tip: FlyingBridge.Tip = FlyingBridge.tip_at(s.t, cfg)
+	var openings: Array = cfg["OPENINGS"]
+	var k: int = int(FlyingBridge.nearest_opening(tip.x, openings))
+	var good: bool = (s.lock <= 0.0 and s.t >= Config.STORY.CHOICE_GUARD and s.axe_t > 0.05
+		and tip.lift >= float(cfg["CREST"]) + 0.02 and float(k) != s.axe
+		and absf(tip.x - float(openings[k])) < float(cfg["BITE_X"]) * 0.5)
+	return {
+		"phase": s.phase, "t": s.t, "lock": s.lock, "needle": s.needle, "crossed": s.crossed,
+		"crossing": s.cross_t / float(cfg["CROSS_EACH"]), "misses": s.misses, "tears": s.tears, "good": good,
+	}
+
+
+## A bridge_look as the recipes print it (the TS twin prints the same text): the numbers to 6 decimals (toFixed);
+## "no bridge" for {}.
+static func bridge_line(b: Dictionary) -> String:
+	if b.is_empty():
+		return "no bridge"
+	var parts: PackedStringArray = PackedStringArray()
+	for key: String in ["t", "lock", "needle", "crossed", "crossing", "misses", "tears"]:
+		parts.append("%s %s" % [key, JsMath.to_fixed(float(b[key]), 6)])
+	return "%s, %s" % [b["phase"], ", ".join(parts)]
+
+
+## mg-bridge's presses (its TS twin ts_shots.mjs's, step for step), decided before each step from bridge_look: on the
+## drop, Space when a drop now bites with room to spare (`good`); held, the rope against the needle (ArrowLeft when it
+## leans past MG_BRIDGE_LEAN to the right, ArrowRight past it to the left); until a man is over and the next is
+## MG_BRIDGE_CROSSING of his way across (the shot: the bridge held with a man going over, the first's notice up). False
+## (and a failure) when no bridge runs or that is not reached in MG_BRIDGE_MAX steps.
+func bridge_held() -> bool:
+	for k: int in MG_BRIDGE_MAX + 1:
+		var b: Dictionary = bridge_look()
+		if b.is_empty():
+			return fail("no flying bridge running (%s)" % current_step())
+		if b["phase"] == "hold" and float(b["crossed"]) >= 1.0 and float(b["crossing"]) >= MG_BRIDGE_CROSSING:
+			print("screens: mg-bridge at step %d: %s" % [k, ScreensRunner.bridge_line(b)])
+			return true
+		if k == MG_BRIDGE_MAX:
+			break
+		if b["phase"] == "drop":
+			if b["good"]:
+				key_press("Space")
+		elif absf(float(b["needle"])) > MG_BRIDGE_LEAN:
+			key_press("ArrowLeft" if float(b["needle"]) > 0.0 else "ArrowRight")
+		step(1)
+	return fail("the flying bridge: no man halfway over in %d steps (%s)" % [MG_BRIDGE_MAX,
+		ScreensRunner.bridge_line(bridge_look())])
+
+
 ## The `wait(ms)`s of a recipe in steps at 60 a second (the scenario's wall-clock waits, stepped): the fraction of a step
 ## left over carried to the next wait (in ms x 60, exact), as the smoke's wait_ms.
 var _wait_units: int = 0
@@ -1034,6 +1145,27 @@ func mini_step() -> MiniGame.MiniGameStep:
 		return null
 	var c: Variant = (t as StoryScene).current
 	return c as MiniGame.MiniGameStep if c is MiniGame.MiniGameStep else null
+
+
+## scripts/screenshot.mjs's `tapGame` on the running word game's button `id` (its `buttons`, logical rects): a finger
+## down and up at its middle (Input.push_tap, the harness's `pushTap`), between two steps. False (and a failure) when the
+## game has no such button.
+func tap_button(id: String) -> bool:
+	var s: MiniGame.MiniGameStep = mini_step()
+	if s == null or not s.game is WordGames.WordGame:
+		return fail("no word game running (%s)" % current_step())
+	for b: ButtonList.ListButton in (s.game as WordGames.WordGame).buttons:
+		if b.id == id:
+			var at: PackedFloat64Array = ScreensRunner.button_middle(b)
+			game.input.push_tap(at[0], at[1])
+			return true
+	return fail("the word game has no button %s" % id)
+
+
+## Where tap_button's finger goes on the button `b`: its middle, (x + w / 2, y + h / 2) in logical px, as ts_shots.mjs's
+## tapButton and screenshot.mjs's tapGame aim (static: test_screens_recipes.gd checks it).
+static func button_middle(b: ButtonList.ListButton) -> PackedFloat64Array:
+	return PackedFloat64Array([b.x + b.w / 2.0, b.y + b.h / 2.0])
 
 
 ## The running game's clock (`__sv.top().current?.game?.time ?? -99`).
@@ -1096,7 +1228,13 @@ func open_debug_game(key: String) -> bool:
 ##   has `BoatGame:won(rough)`, 300 ms;
 ## - mg-boat: Space 5 times 520 ms apart, Space, 60 ms, Space, 200 ms;
 ## - mg-ladders: ArrowUp 9 times 160 ms apart, 900 ms;
-## - mg-tug-row, mg-tug: Space 8 times 140 ms apart.
+## - mg-tug-row, mg-tug: Space 8 times 140 ms apart;
+## - mg-bridge (phase 12; no such shot in the scenario, whose `bridge-hold` it is stepped): bridge_held, the bridge
+##   dropped on the tower and held until a man is over and the next on his way;
+## - mg-letter: 500 ms, a tap on the second word (tap_button "slot1"), 200 ms, ArrowDown (the highlight shown), 300 ms;
+##   mg-letter-answer: then a tap on READ IT ALOUD AND SEND IT ("send"), 600 ms;
+## - mg-rumour: 7800 ms (the pieces come in), taps on the pieces "0", "1", then "3" (out of turn: it blinks red), 250 ms
+##   after each, ArrowDown, 300 ms.
 ## Sideways (`-landscape`) the same recipe in a window held sideways. The shot is named as the scenario without its
 ## sideways suffix.
 func recipe_mg() -> bool:
@@ -1159,6 +1297,30 @@ func recipe_mg() -> bool:
 			for k: int in 8:
 				key_press("Space")
 				wait_ms(140)
+		"mg-bridge":
+			if not bridge_held():
+				return false
+		"mg-letter", "mg-letter-answer":
+			wait_ms(500)
+			# A word changed with a tap, then the highlight shown with the keys.
+			if not tap_button("slot1"):
+				return false
+			wait_ms(200)
+			key_press("ArrowDown")
+			wait_ms(300)
+			if _wanted == "mg-letter-answer":
+				if not tap_button("send"):
+					return false
+				wait_ms(600)
+		"mg-rumour":
+			wait_ms(7800)
+			# The first two pieces placed with taps, then a wrong one (it blinks red, a red line in the heading's place).
+			for id: String in ["0", "1", "3"]:
+				if not tap_button(id):
+					return false
+				wait_ms(250)
+			key_press("ArrowDown")
+			wait_ms(300)
 	return await shot(_wanted)
 
 

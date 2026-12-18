@@ -5,10 +5,10 @@ extends TestCase
 ## godot/src/ui/minigames/sideways.gd), each it() a test_* method; the action games package adds the describes "what the
 ## action boards say fits them" and "the action games in their scenes" (ActionGames: godot/src/story/minigames/
 ## action.gd; the hints: ui/minigames/action_hints.gd): the scenes' games found in their chapters' scripts as the TS
-## finds them (`_minis_of`, its minisOf through Chapters.find_sub_level) for the levels ported (4.2 since this phase's
-## wave 3), the others made from the options their chapters give, copied as level data (SCENE_GAMES: 5.2's chapter in
-## phase 12, 7.1's and 7.7's in phase 13), checked against the TS's chapters (fixture action_games/scenes, with the rough
-## lines and the notices; a ported scene's mini() step and its game's options too).
+## finds them (`_minis_of`, its minisOf through Chapters.find_sub_level) for the levels ported (4.2 since phase 11's
+## wave 3, 5.2 since phase 12: ch5.gd), the others made from the options their chapters give, copied as level data
+## (SCENE_GAMES: 7.1's and 7.7's chapter in phase 13), checked against the TS's chapters (fixture action_games/scenes,
+## with the rough lines and the notices; a ported scene's mini() step and its game's options too).
 ## Where the TS hands the rules Math.random and no stone can come (noStones), a Rng's draws stand in (never drawn).
 ## Then the fixture checks (scripts/godot/dump/minigame_rules.dump.ts, area minigame_rules): `boat/runs`, `ladders/runs`
 ## (the stones' Rng draws in order, two a stone) and `tug/runs`, each a step-by-step trace with the TS's inputs, every
@@ -739,10 +739,11 @@ func test_their_notices_keep_to_one_line_beside_the_meters_held_sideways_32_lett
 
 # --- the action games package: describe('the action games in their scenes') ---------------------------------------------
 # The TS finds each scene's game in its chapter's script (findSubLevel): so does `_minis_of` for a level ported (4.2:
-# ch4.gd since this phase's wave 3); the chapters of the others come later (5.2: ch5.gd, phase 12; 7.1 and 7.7: ch7.gd,
-# phase 13), so their games are made here from the options those chapters give, copied as level data (SCENE_GAMES), and
-# test_the_scenes_games_are_the_ts_chapters_ checks them against the TS's chapters (the fixture action_games/scenes:
-# each scene's title, level, game, options and the mini step's rewards; for a ported scene, its chapter's step too).
+# ch4.gd since phase 11's wave 3; 5.2: ch5.gd since phase 12); the chapter of the others comes later (7.1 and 7.7:
+# ch7.gd, phase 13), so their games are made here from the options that chapter gives, copied as level data
+# (SCENE_GAMES), and test_the_scenes_games_are_the_ts_chapters_ checks them against the TS's chapters (the fixture
+# action_games/scenes: each scene's title, level, game, options and the mini step's rewards; for a ported scene, its
+# chapter's step too: 4.2's and 5.2's SCENE_GAMES rows stay as the table's keys and are checked against both).
 
 ## The options of each scene's `mini()` step, from the TS chapters: the sub-level's title, the game, its options and
 ## what the step's results earn.
@@ -751,7 +752,7 @@ const SCENE_GAMES: Dictionary = {
 	"boat": {"id": "4.2", "title": "Horses below deck", "number": 4, "kind": "BoatGame",
 		"o": {"objective": "EASE THE SKIFF ALONGSIDE THE TRANSPORT WITHOUT SWAMPING IT", "won": "ALONGSIDE!", "mate": "watson"},
 		"opts": {"won": {"sentiment": 4.0}, "rough": {"sentiment": 2.0}}},
-	# src/content/campaign/chapters/ch5.ts, 5.2 (godot ch5.gd: phase 12).
+	# src/content/campaign/chapters/ch5.ts, 5.2 (godot ch5.gd: phase 12; its game is the chapter's since).
 	"ladders": {"id": "5.2", "title": "A cross above the wall", "number": 5, "kind": "LaddersGame",
 		"o": {"rungs": 99.0, "objective": "CLIMB THE LADDER, AVOID THE STONES", "won": "UP AND OVER!"},
 		"opts": {"won": {"supervillained": 4.0}, "rough": {"supervillained": 2.0}}},

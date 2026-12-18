@@ -724,3 +724,10 @@ anything a port session would like to change waits here for the switch-over (pha
   driver's output latency). If the owner hears the beats late or uneven on the phone, schedule them ahead on the audio
   clock (the finer scheduler named for the band's loop, phase 10) after the switch-over. `src/story/minigames/rhythm.ts`,
   `godot/src/story/minigames/rhythm.gd`; phase 11.
+- The word games' and the bridge's rules lean on JS's undefined at edges no scene reaches: a letter's slot id of NaN or an
+  infinity (`slotNaN`), a slot number past 2^53, a rumour shuffled with a draw outside [0, 1), the bridge's notice for a
+  man over at a count of 0 or a fraction (undefined in the TS, the last or the floored notice in Godot). Guard or drop
+  them once the TS is gone. `src/systems/story/letter.ts`, `rumour.ts`, `src/story/minigames/bridge.ts`; phase 12.
+- 6.1's `move('zampano', { x: 8.2, y: 12.85 }, 1.6)` gives a speed the move step ignores for Zampano (he walks at his own
+  pace); ported as it is. Drop the argument or honour it after the switch-over. `src/content/campaign/chapters/ch6.ts`;
+  phase 12.

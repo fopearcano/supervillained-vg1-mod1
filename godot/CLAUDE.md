@@ -502,9 +502,37 @@ Layers as in the TS (an import points down): `main.gd` and `core/flow` -> `conte
   GO ON). The beat games' timing: `godot --headless --path godot -- --runner=latency [--presses=N]` (add `--audio-driver
   PulseAudio` with a PulseAudio server running for a real driver): the press to the logic step and to `play()`, the next
   mix, the driver's output latency.
-- `npm run godot:trace -- --story=4.1 --steps=17500 --skip-ts` runs level 4 whole (to 5.1's first step, where the port
-  opens the story's menu until phase 12); the smoke's `keys` group plays the parade's TRY AGAIN / GO ON (the letter, the
-  rumour and the bridge come with 12 and 13).
+- `npm run godot:trace -- --story=4.1 --steps=17500 --skip-ts` runs level 4 whole (since phase 12 on into levels 5 and
+  6); the smoke's `keys` group plays the parade's TRY AGAIN / GO ON, and since phase 12 the letter, the rumour and the
+  bridge.
+
+## Word games, the bridge, levels 5 and 6 (phase 12)
+
+- The shared names and shapes: `docs/godot-port/reference/phase12-design-note.md`. The rules are `Letter`, `Rumour`,
+  `FlyingBridge` (BridgeConfig a Dictionary from `FlyingBridge.tuned()`); the boards `WordsLayout`, `WordsView` (inner
+  `WordView`, the base both views extend so `WordGame` can type its view, `LetterView`, `RumourView`) and `BridgeView`;
+  the games `WordGames.LetterGame`, `WordGames.RumourGame` (inner classes extending `WordGames.WordGame`) and
+  `BridgeGame`. What the scripts read is public (SCRIPT-CONTRACT section 7): `picker`, `guard_t`, `buttons`, `picks`,
+  `placed`, BridgeGame's `s` and `cfg`. A chapter writes `S.mini(func() -> MiniGame: return
+  WordGames.LetterGame.new({...}), {...})`, `BridgeGame.new()`.
+- JS's reads past an array's end are undefined, and the TS rules lean on it (an `owns` that never holds a missing word,
+  an opening past the list): the rules read through small helpers that give the TS's answer (`_at` NaN, "undefined" in
+  a text, SameValueZero for `includes`, JS's `slice` end); `[1].has(1.0)` is false in Godot, so an `includes` over
+  numbers compares as floats (tests feed ints too).
+- A stroke of PIXI on whole-pixel coordinates straddles two rows; which one each pixel lands on is float round-off in
+  PIXI and always the lower/right one in Godot (the bridge's openings' outlines, the plank's edge): the known noise of
+  the side-by-side sheets, never a port defect.
+- DEBUG > GAMES has BRIDGE (7.7) (both twins, `debug_games.gd` and `scripts/godot/debug_games.ts`): the flying bridge
+  before its level (phase 13); the smoke's `keys` plays it from the keyboard through that row, as the stand-in for the
+  TS's 7.7 until 13. The boards' screens: `mg-letter`, `mg-letter-answer`, `mg-rumour` (through the story's 5.4 and
+  6.2), `mg-bridge` (DEBUG > GAMES), each `-landscape` too, and the lock captures' twins `story-5.4`, `story-6.2`,
+  `story-6.3` (`_story_stage(id, 54, name)`, lockCaptures' `stage(id)`), `story-5.4-landscape`, `story-6.2-landscape`
+  (TS twins: `node scripts/godot/ts_shots.mjs <name>`).
+- Traces of levels 5 and 6: `npm run godot:trace -- --story=5.1 --steps=40000 --skip-ts` (5.2 39000, 5.3 32000, 5.4
+  21000, 5.5 20500, 6.1 19500, 6.2 9500, 6.3 7000) run to 7.1's first step, where the port opens the story's menu until
+  phase 13.
+- A check of yours running while agents mutation-check in the same tree can copy a mutant: copy a tree for traces or a
+  playtest only when no agent runs, or compare it with the committed files first (`diff -rq`).
 
 ## Tests
 
