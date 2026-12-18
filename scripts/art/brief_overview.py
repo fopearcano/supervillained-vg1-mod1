@@ -8,25 +8,30 @@ labelled with its catalogue key; the ground by kind; the props and the scripts' 
 every 5 tiles and the compass. They show the artist where each drawing stands, what stands in
 front of it and which face looks where. They are diagrams for the brief: the game never loads them.
 
-  python3 -I scripts/art/brief_overview.py               # from the game's stages (npx tsx)
+  python3 -I scripts/art/brief_overview.py               # from the game's stages (godot/data/maps/)
   python3 -I scripts/art/brief_overview.py --maps DIR    # from stage files DIR/<key>.json
                                                           # (rows, base, buildings: the plan's)
 
 Writes docs/art-brief/level3/overview/<key>.png and overview/stages.json (the stages drawn, which
-tests/artBrief.test.ts compares with the game's: run this again after a stage changes).
+tests/artBrief.test.ts compares with the game's: run this again after a stage changes). The game's
+stages, its legend and its building catalogue are the Godot game's data (scripts/shared/godot_data.py):
+godot/data/maps/<key>.json, the LEGEND of godot/data/tools.json (written by the Godot game) and
+godot/data/buildings.json; until phase 16 they came from the TS game (scripts/art/stages_json.mts).
 """
 from __future__ import annotations
 
 import argparse
 import json
 import math
-import subprocess
 import sys
 from pathlib import Path
 
 from PIL import Image, ImageChops, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "scripts/shared"))  # python3 -I ignores PYTHONPATH
+import godot_data  # noqa: E402
+
 BRIEF = ROOT / "docs/art-brief/level3"
 STAGES = ("venice", "stMarks", "lido")
 # How each stage is turned from the compass (README rule 2): +i looks 180 + turn degrees, +j 270 + turn.
@@ -76,13 +81,25 @@ def fonts():
 FS, F, FB = fonts()
 
 
+def game_data(name: str) -> dict:
+    """A data file of the Godot game (godot/data/<name>.json), its value."""
+    got = godot_data.read(name, ROOT)
+    if got is None:
+        sys.exit(f"brief_overview: no {(godot_data.DATA_DIR / name).as_posix()}.json")
+    return got[1]
+
+
 def game_stages(keys: list[str]) -> dict:
-    """The legend, the building catalogue and the named stages, as the game has them."""
-    done = subprocess.run(["npx", "tsx", str(ROOT / "scripts/art/stages_json.mts"), *keys], cwd=ROOT,
-                          capture_output=True, text=True, timeout=300)
-    if done.returncode != 0:
-        sys.exit(f"brief_overview: stages_json.mts failed:\n{done.stderr}")
-    return json.loads(done.stdout)
+    """The legend (tools.json's LEGEND), the building catalogue (buildings.json: every zone's kinds, the
+    city's first, as the game's BUILDINGS) and the named stages (maps/<key>.json: rows, base, theme and
+    buildings), as the game has them."""
+    stories = game_data("themes")["STORY_MAP_KEYS"]
+    missing = [k for k in keys if k not in stories or godot_data.read(f"maps/{k}", ROOT) is None]
+    if missing:
+        sys.exit(f"brief_overview: no stage {', '.join(missing)} in godot/data/maps/")
+    catalogue = game_data("buildings")
+    return {"legend": game_data("tools")["LEGEND"], "buildings": {**catalogue["CITY_KINDS"], **catalogue["VENICE_KINDS"]},
+            "maps": {k: game_data(f"maps/{k}") for k in keys}}
 
 
 def blocks_of(catalogue: dict, game_buildings: dict) -> dict[str, dict]:

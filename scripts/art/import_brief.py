@@ -65,7 +65,9 @@ where the catalogue's `target` says, identically into both art banks (README.md 
 7. Alpha to 1 bit at 50 %, the colours to 64 at most (median cut, no dithering).
 8. Pack into both banks (`public/environment-ink*/`): the zone's buildings supplement, its native
    frames, floors (a new name appended below the atlas's frames), terrain cells, the landmarks
-   supplement; the kit and band strips into `public/sprites/` and `src/core/assets/briefArt.ts`.
+   supplement; the kit and band strips into `public/sprites/` (both games read the art there until
+   phase 18 moves it) and their list into `godot/data/brief_art.json` (BRIEF_STRIPS, sprite key ->
+   strip; the Godot game applies it at load: godot/src/core/assets/manifest.gd, Manifest.apply_brief).
    The zone lists its delivered frames (`delivered`); the vibrancy report marks it. New floor names:
    level 3's floor designs made again (scripts/venice/plan.py + write.py --floors-only).
 9. Report: docs/art-brief/level3/IMPORT.md (imported as is, with fixes, too tall, too low, wrong
@@ -73,8 +75,8 @@ where the catalogue's `target` says, identically into both art banks (README.md 
    priority). `--dry-run` writes only the report.
 
 It never repaints: every pixel kept is the artist's (moved, scaled, cut or reduced only; a flat
-background cleared). `--root DIR` reads and writes DIR/public, DIR/src and DIR/docs instead of the
-repository's (a copy). `--self-test` builds made-up deliveries (generated, none committed: exact x4
+background cleared). `--root DIR` reads and writes DIR/public, DIR/godot/data and DIR/docs instead of
+the repository's (a copy). `--self-test` builds made-up deliveries (generated, none committed: exact x4
 drawings, a 1024 x 1024 soft-edged building with a gradient, a shifted anchor, drawings on white, on
 a painted checkerboard, a JPEG, one on a busy ground, short and download names, a 2:3 canvas filled
 at will, a building too tall, one a little off its diamond, one drawn on another footprint, a tall
@@ -91,9 +93,10 @@ checkerboard with the gap under its sail, the same galley under its mirror's nam
 exactly x4 and on a plate, a round tent and one on a plate, belfry openings on a checkerboard and on
 white, an outside stair hiding a corner, a door step on a JPEG, a tower drawn on 3 x 3 for a 2 x 2
 (too low), a whole strip, an unknown name, an empty PNG, a file that is not a PNG, then the
-essential pitch frames), imports them into a copy of the banks, checks the result, checks it with
-the game's own loader (scripts/art/check_import.mts, when npx is there) and that a second import
-changes nothing.
+essential pitch frames), imports them into a copy of the banks, checks the result against what the
+copy held before plus what it delivers, checks it with the Godot game's own loader
+(godot/tools/check_import.gd, headless, when godot is on the PATH; the loader must also refuse a copy
+of the result broken on purpose) and that a second import changes nothing.
 """
 
 from __future__ import annotations
@@ -118,11 +121,19 @@ from typing import NamedTuple
 
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "shared"))  # python3 -I ignores PYTHONPATH
+import godot_data  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[2]
 BRIEF = Path("docs/art-brief/level3")
 BANKS = ("environment-ink", "environment-ink-vibrant")
 REPORT_JSON = Path("docs/art-direction/vibrant-palette-report.json")
-BRIEF_ART = Path("src/core/assets/briefArt.ts")
+# The delivered strips' list (sprite key -> its strip under public/), a Godot data file
+# (scripts/shared/godot_data.py: its format, its `source` line kept): the importer writes it, the
+# Godot game applies it to its sprites at load (Manifest.apply_brief). Until phase 16 it was the TS's
+# src/core/assets/briefArt.ts.
+BRIEF_ART = Path("godot/data/brief_art.json")
+BRIEF_ART_DATA = "brief_art"
 ALPHA_CUT = 128
 MAX_COLORS = 64
 GAP = 2
@@ -277,7 +288,7 @@ FEET = (-3, -4, 3, 2)
 
 
 # ---------------------------------------------------------------------------------------------
-# Reduction by area: src/core/util/resample.ts `areaDownscale`, the same numbers.
+# Reduction by area: src/core/util/resample.ts `areaDownscale` (the Godot game's resample.gd, `area_downscale`), the same numbers.
 
 
 def _spans(s: int, d: int) -> list[list[tuple[int, float]]]:
@@ -1872,29 +1883,18 @@ def save_png(image: Image.Image, path: Path) -> None:
     image.convert("RGBA").save(path, optimize=True)
 
 
-def read_brief_strips(path: Path) -> dict[str, str]:
-    if not path.is_file():
-        return {}
-    return dict(re.findall(r"^ {2}([a-zA-Z][a-zA-Z0-9]*): '([^'\n]+)',$", path.read_text(encoding="utf-8"), re.M))
+def read_brief_strips(root: Path) -> dict[str, str]:
+    """The strips <root>/godot/data/brief_art.json lists (BRIEF_STRIPS: sprite key -> its strip under
+    public/), in the file's order; none when there is no file."""
+    got = godot_data.read(BRIEF_ART_DATA, root)
+    strips = got[1].get("BRIEF_STRIPS") if got else None
+    return {k: v for k, v in strips.items() if isinstance(v, str)} if isinstance(strips, dict) else {}
 
 
-BRIEF_ART_HEAD = """/**
- * The sprite strips the art brief has delivered (docs/art-brief/: a drawing per key, imported by
- * scripts/art/import_brief.py, which writes this list; never edit it by hand): sprite key -> its
- * strip in public/ (each variant w x h, side by side, as the manifest's `file`). A sprite listed
- * here loads its strip (core/assets/manifest.ts, `brief`); one not listed keeps its drawing in
- * code, and the game never asks for a file the delivery has not brought.
- */
-"""
-
-
-def write_brief_strips(path: Path, strips: dict[str, str]) -> None:
-    text = path.read_text(encoding="utf-8") if path.is_file() else BRIEF_ART_HEAD
-    head = text[: text.index("export const BRIEF_STRIPS")] if "export const BRIEF_STRIPS" in text else BRIEF_ART_HEAD
-    lines = ["  // import_brief.py: the delivered strips, one per line" + ("." if strips else " (none yet).")]
-    lines += [f"  {key}: '{file}'," for key, file in sorted(strips.items())]
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(head + "export const BRIEF_STRIPS: Readonly<Record<string, string>> = {\n" + "\n".join(lines) + "\n};\n", encoding="utf-8", newline="\n")
+def write_brief_strips(root: Path, strips: dict[str, str]) -> None:
+    """<root>/godot/data/brief_art.json with these strips, by key (the order the list always had); the
+    file's `source` line kept (a new file names this script: godot_data.write)."""
+    godot_data.write(BRIEF_ART_DATA, "scripts/art/import_brief.py", {"BRIEF_STRIPS": dict(sorted(strips.items()))}, root)
 
 
 def recolor_module():
@@ -2052,7 +2052,7 @@ def import_delivery(delivery: Path, root: Path, catalogue_path: Path, report: Pa
 
     # Band strips: whole strips only.
     sprites = root / "public" / "sprites"
-    strips_listed = read_brief_strips(root / BRIEF_ART)
+    strips_listed = read_brief_strips(root)
     band: dict[str, dict[int, Imported]] = {}
     for imp in by_target.get("band", []):
         band.setdefault(imp.item["strip"], {})[imp.item["frame"]] = imp
@@ -2106,7 +2106,7 @@ def import_delivery(delivery: Path, root: Path, catalogue_path: Path, report: Pa
                 save_png(sheet, root / "public" / file)
                 strips_listed[strip] = file
                 run.written.append(f"public/{file}")
-            write_brief_strips(root / BRIEF_ART, strips_listed)
+            write_brief_strips(root, strips_listed)
             run.written.append(str(BRIEF_ART))
     write_report(run, delivery, root, report, dry_run, catalogue)
     return run
@@ -2513,6 +2513,87 @@ def on_canvas(drawing: Image.Image, canvas: str) -> Image.Image:
     return ground
 
 
+# The Godot game's own loader on an import (godot/tools/check_import.gd, headless: its header says what
+# it checks), run by the self-test: under build/godot.lock (one Godot command at a time in the tree,
+# godot/CLAUDE.md) and a timeout; it takes the result only when it exits 0 and says so (a script error
+# must not pass as a success).
+LOADER_CHECK = "godot/tools/check_import.gd"
+LOADER_TIMEOUT = 600
+
+
+class LoaderRun(NamedTuple):
+    passed: bool       # exit 0, its last line "check_import: all passed", no FAIL line, no script error
+    code: int | None   # its exit code (None: it did not end)
+    lines: list[str]   # its "ok   ...", "FAIL ..." and "check_import: ..." lines
+    tail: str          # what it printed last, when it did not pass
+
+
+def run_loader(root: Path, keys: list[str]) -> LoaderRun:
+    command = [shutil.which("godot"), "--headless", "--path", str(ROOT / "godot"), "-s", "res://tools/check_import.gd", "--",
+               str(root), "--keys", ",".join(keys)]
+    if shutil.which("timeout"):
+        command = [shutil.which("timeout"), str(LOADER_TIMEOUT)] + command
+    if shutil.which("flock"):
+        (ROOT / "build").mkdir(exist_ok=True)
+        command = [shutil.which("flock"), str(ROOT / "build" / "godot.lock")] + command
+    try:
+        done = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, timeout=LOADER_TIMEOUT + 900)
+    except subprocess.TimeoutExpired:
+        return LoaderRun(False, None, [], f"FAIL  {LOADER_CHECK} did not end in {LOADER_TIMEOUT + 900} s")
+    lines = [line for line in done.stdout.splitlines() if line.startswith(("ok   ", "FAIL ", "check_import:"))]
+    passed = done.returncode == 0 and lines[-1:] == ["check_import: all passed"] and not any(line.startswith("FAIL ") for line in lines) \
+        and "SCRIPT ERROR" not in done.stderr
+    tail = "" if passed else f"{LOADER_CHECK} exited {done.returncode}:\n" + "\n".join((done.stdout + done.stderr).strip().splitlines()[-40:])
+    return LoaderRun(passed, done.returncode, lines, tail)
+
+
+def game_loader(root: Path, keys: list[str]) -> bool:
+    got = run_loader(root, keys)
+    if got.lines:
+        print("\n".join(got.lines))
+    if got.tail:
+        print(got.tail)
+    return got.passed
+
+
+# A copy broken on purpose, which the game's loader must refuse (its checks check something): the
+# defects, and the FAIL lines of check_import.gd they must bring (the start of each line, and a text
+# it holds).
+def break_copy(bad: Path) -> list[tuple[str, str]]:
+    def manifest(bank: str, change) -> None:
+        path = bad / "public" / bank / "manifest.json"
+        data = json.loads(path.read_text(encoding="utf-8"))
+        change(data)
+        path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+    # A building out of the frame the game's build accepts (16 px too narrow), in one bank.
+    manifest(BANKS[0], lambda m: m["zones"]["ch03_venice"]["buildings"]["frames"]["vl2x2a"].update(w=48))
+    # A strip of the wrong size (21 x 11 for 2 frames of 10 x 11).
+    Image.new("RGBA", (21, 11), (200, 40, 120, 255)).save(bad / "public" / "sprites" / "band" / "bandNote.png")
+    # A delivered frame missing from one bank.
+    manifest(BANKS[1], lambda m: m["zones"]["ch03_venice"]["frames"].pop("crate_0"))
+    # One pixel of a building differing between the banks.
+    zone = json.loads((bad / "public" / BANKS[1] / "manifest.json").read_text(encoding="utf-8"))["zones"]["ch03_venice"]["buildings"]
+    f = zone["frames"]["vl3x3a"]
+    atlas = bad / "public" / BANKS[1] / zone["image"]
+    with Image.open(atlas) as im:
+        art = im.convert("RGBA")
+    x, y = f["x"] + f["w"] // 2, f["y"] + f["h"] - 8
+    r, g, b, a = art.getpixel((x, y))
+    art.putpixel((x, y), ((r + 1) % 256, g, b, a) if a else (r, g, b, 255))
+    art.save(atlas)
+    # A kit piece the import brought, not listed.
+    got = godot_data.read(BRIEF_ART_DATA, bad)
+    strips = {k: v for k, v in got[1]["BRIEF_STRIPS"].items() if k != "kitLance"}
+    godot_data.write(BRIEF_ART_DATA, got[0], {"BRIEF_STRIPS": strips}, bad)
+    return [("FAIL  current: building 'vl2x2a' at the frame build.gd accepts (48 x ", ""),
+            ("FAIL  strip 'bandNote': sprites/band/bandNote.png is 21 x 11 (2 x 10 x 11)", ""),
+            ("FAIL  new: the loader serves 'crate_0' (zone)", ""),
+            ("FAIL  new: the delivered 'crate_0' is served", ""),
+            ("FAIL  new: no warning about the zone, its buildings or the landmarks: ", "atlas lacks crate_0"),
+            ("FAIL  the delivered art is the same in both banks: ", "building:vl3x3a"),
+            ("FAIL  brief_art.json lists 'kitLance'", "")]
+
+
 def self_test(work: Path) -> int:
     catalogue_path = ROOT / BRIEF / "catalogue.json"
     catalogue = json.loads(catalogue_path.read_text(encoding="utf-8"))
@@ -2525,6 +2606,12 @@ def self_test(work: Path) -> int:
     for rel in (BRIEF_ART, REPORT_JSON):
         (root / rel).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(ROOT / rel, root / rel)
+    # What the copy holds before the made-up deliveries: since the first real delivery
+    # (zips/Venice_Art_Complete.zip) the repository's banks hold delivered buildings and frames, which
+    # an import keeps. The checks below take the result as that plus what the self-test delivers.
+    held_zone = json.loads((root / "public" / BANKS[0] / "manifest.json").read_text(encoding="utf-8"))["zones"]["ch03_venice"]
+    held_buildings = set(held_zone.get("buildings", {}).get("frames", {}))
+    held_delivered = set(held_zone.get("delivered", []))
     delivery.mkdir(parents=True)
     save = lambda im, name: im.save(delivery / name)
     # Exact x4 deliveries, one per target.
@@ -3038,11 +3125,18 @@ def self_test(work: Path) -> int:
     zones = [m["zones"]["ch03_venice"] for m in manifests]
     buildings = sorted(["arsenaleGate", "sanZaccaria", "vMarketBooth", "vh2x4a", "vh4x2a", "vh4x2c", "vl2x2a", "vl3x3a", "vh2x2b", "vGalleyI", "vBannerBlue",
                         "vBannerGreen", "vBannerRed", "vPavilionA", "sanNicoloCampanile", "vh2x4c", "sanGeminiano", "smCiborium"])
-    check(zones[0]["buildings"] == zones[1]["buildings"] and sorted(zones[0]["buildings"]["frames"]) == buildings,
-          "both banks list the same buildings: " + ", ".join(sorted(zones[0]["buildings"]["frames"])))
+    # A drawing of the self-test came in when its frame in both banks holds the delivery's pixels: a
+    # key the copy already held is listed whether or not its drawing came in this time, so each list
+    # below is checked with the pixels of the self-test's own drawings too.
+    building_art = [frames_of(root / "public" / b / "ch03_venice-buildings.png", z.get("buildings", {}).get("frames", {})) for b, z in zip(BANKS, zones)]
+    not_in = [k for k in buildings if k not in imported or not all(k in art and art[k].tobytes() == imported[k].image.tobytes() for art in building_art)]
+    check(zones[0]["buildings"] == zones[1]["buildings"] and sorted(zones[0]["buildings"]["frames"]) == sorted(held_buildings | set(buildings)) and not not_in,
+          f"both banks list the same buildings: the {len(held_buildings)} the copy held and the self-test's {len(buildings)} "
+          f"({len(held_buildings & set(buildings))} of them redrawn), each of these with the delivery's pixels: "
+          + ", ".join(sorted(zones[0]["buildings"]["frames"])) + (f"; not come in: {', '.join(not_in)}" if not_in else ""))
     for name, f in zones[0]["buildings"]["frames"].items():
         a, b = item[name]["footprint"]
-        check(f["w"] == 16 * (a + b) and f["anchorX"] == 16 * a and f["anchorY"] == f["h"] == item[name]["size"][1], f"{name}: the frame build.ts accepts")
+        check(f["w"] == 16 * (a + b) and f["anchorX"] == 16 * a and f["anchorY"] == f["h"] == item[name]["size"][1], f"{name}: the frame build.gd accepts")
     same = lambda rel: (root / "public" / BANKS[0] / rel).read_bytes() == (root / "public" / BANKS[1] / rel).read_bytes()
     check(same("ch03_venice-buildings.png") and same("landmarks.png"), "the buildings and landmarks atlases are byte-identical in both banks")
     check(manifests[0]["landmarks"] == manifests[1]["landmarks"] and sorted(manifests[0]["landmarks"]["frames"]) == ["exit_gangplank_NW_back", "exit_gangplank_NW_front"],
@@ -3051,9 +3145,9 @@ def self_test(work: Path) -> int:
           "the new floors are listed in both banks")
     want = sorted(["fountain_0", "floorArt_brick_0_0", "floorArt_pitch_1_9", "terrainBackdrop", "terrainEdge_quay_9",
                    "crate_0", "tent_0", "tree_0", "vine_0", "terrainEdge_shore_3", "floorArt_pitch_0_0"])
-    check(zones[0]["delivered"] == zones[1]["delivered"] == sorted(want), "the zone lists its delivered frames: " + ", ".join(zones[0].get("delivered", [])))
     atlases = [Image.open(root / "public" / b / "ch03_venice.png").convert("RGBA") for b in BANKS]
     terrains = [Image.open(root / "public" / b / "ch03_venice-terrain.png").convert("RGBA") for b in BANKS]
+    landed: dict[str, bool] = {}  # each of `want`: the same pixels in both banks, the delivery's
     for name in want:
         if name in zones[0]["frames"]:
             f = zones[0]["frames"][name]
@@ -3063,13 +3157,31 @@ def self_test(work: Path) -> int:
             x, y = item[name]["cell"]
             w, h = item[name]["size"]
             pair = [t.crop((x, y, x + w, y + h)) for t in terrains]
-        check(pair[0].tobytes() == pair[1].tobytes() == imported[name].image.tobytes(), f"{name}: the same pixels in both banks, the delivery's")
+        landed[name] = name in imported and pair[0].tobytes() == pair[1].tobytes() == imported[name].image.tobytes()
+    not_in = [k for k in want if not landed[k]]
+    listed = sorted(held_delivered | set(want))
+    check(zones[0].get("delivered") == zones[1].get("delivered") == listed and not not_in,
+          f"the zone lists its delivered frames: the {len(held_delivered)} the copy held and the self-test's {len(want)} "
+          f"({len(held_delivered & set(want))} of them redrawn), each of these with the delivery's pixels: " + ", ".join(zones[0].get("delivered", []))
+          + (f"; not come in: {', '.join(not_in)}" if not_in else ""))
+    for name in want:
+        check(landed[name], f"{name}: the same pixels in both banks, the delivery's")
     report_json = json.loads((root / REPORT_JSON).read_text(encoding="utf-8"))["zones"]["ch03_venice"]
-    check(report_json.get("delivered") is True and report_json.get("deliveredFrames") == sorted(want), "the vibrancy report marks the zone delivered")
-    strips = read_brief_strips(root / BRIEF_ART)
+    check(report_json.get("delivered") is True and report_json.get("deliveredFrames") == listed and not not_in,
+          "the vibrancy report marks the zone delivered: its delivered frames the copy's and the self-test's"
+          + (f"; not come in: {', '.join(not_in)}" if not_in else ""))
+    strips = read_brief_strips(root)
     check(strips == {"bandNote": "sprites/band/bandNote.png", "bookPulley": "sprites/band/bookPulley.png",
                      "kitLance": "sprites/world-props/kitLance.png", "kitSurcoat": "sprites/world-props/kitSurcoat.png"},
-          "briefArt.ts lists the kit and the whole band strip only: " + json.dumps(strips))
+          "brief_art.json lists the kit and the whole band strip only: " + json.dumps(strips))
+    # Its text is the data file's (scripts/shared/godot_data.py): the strips by key, the source line the
+    # copy had (the repository's) kept.
+    held_source = godot_data.read(BRIEF_ART_DATA, ROOT)[0]
+    listed_text = godot_data.serialize(held_source, godot_data.encode({"BRIEF_STRIPS": {
+        "bandNote": "sprites/band/bandNote.png", "bookPulley": "sprites/band/bookPulley.png",
+        "kitLance": "sprites/world-props/kitLance.png", "kitSurcoat": "sprites/world-props/kitSurcoat.png"}}))
+    check((root / BRIEF_ART).read_text(encoding="utf-8") == listed_text,
+          f"brief_art.json is the data file's text: the strips by key, its source line kept ({json.dumps(held_source)})")
     with Image.open(root / "public" / "sprites" / "band" / "bandNote.png") as im:
         check(im.size == (20, 11) and im.mode == "RGBA", "the note's strip is 2 frames of 10 x 11")
     check("## Refused" in text and "sanMarcoo.png" in text and "### first" in text, "IMPORT.md reports the refusals and what is still missing")
@@ -3131,18 +3243,25 @@ def self_test(work: Path) -> int:
           and record_rooms(bare, ROOT)[0] == {},
           f"--rooms records each zone frame's room from the atlas, the catalogue's own ({len(recorded)} recorded, {len(skipped)} skipped), once")
 
-    # The game's own loader on the result.
-    probe = ROOT / "scripts" / "art" / "check_import.mts"
-    npx = shutil.which("npx")
-    if npx and (ROOT / "node_modules").exists():
-        keys = ",".join(sorted(imported))
-        done = subprocess.run([npx, "tsx", str(probe), str(root), "--keys", keys], cwd=ROOT, capture_output=True, text=True)
-        print(done.stdout.rstrip())
-        if done.returncode:
-            print(done.stderr.rstrip())
-        check(done.returncode == 0, "the game's loader takes the result (scripts/art/check_import.mts)")
+    # The Godot game's own loader on the result...
+    if shutil.which("godot"):
+        done = game_loader(root, sorted(imported))
+        check(done, f"the game's loader takes the result ({LOADER_CHECK})")
+        # ...and on a copy of it broken on purpose, which it must refuse with each defect's FAIL line,
+        # exit 1 and its count of FAIL lines last.
+        bad = work / "root-broken"
+        shutil.copytree(root, bad)
+        wanted = break_copy(bad)
+        got = run_loader(bad, sorted(imported))
+        fails = [line for line in got.lines if line.startswith("FAIL ")]
+        lacking = [(start, holds) for start, holds in wanted if not any(line.startswith(start) and holds in line for line in fails)]
+        check(not got.passed and got.code == 1 and got.lines[-1:] == [f"check_import: {len(fails)} FAILED"] and not lacking,
+              f"the game's loader refuses a copy with a building out of its frame, a strip of the wrong size, a delivered frame "
+              f"missing from one bank, a pixel differing between the banks and a kit piece unlisted (exit {got.code}, "
+              f"{len(fails)} FAIL lines)" + "".join(f"; no line {start!r}{f' holding {holds!r}' if holds else ''}" for start, holds in lacking)
+              + (f"\n{got.tail}" if got.code not in (0, 1) else ""))
     else:
-        print("skip  the game's loader (no npx or node_modules)")
+        print("skip  the game's loader (no godot)")
     print(f"\n{'FAILED: ' + str(len(failures)) if failures else 'all passed'} ({work})")
     return 1 if failures else 0
 
@@ -3151,7 +3270,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("delivery", nargs="?", type=Path, default=ROOT / BRIEF / "delivery")
     parser.add_argument("--dry-run", action="store_true", help="write only the report")
-    parser.add_argument("--root", type=Path, default=ROOT, help="read and write DIR/public, DIR/src, DIR/docs (a copy)")
+    parser.add_argument("--root", type=Path, default=ROOT, help="read and write DIR/public, DIR/godot/data, DIR/docs (a copy)")
     parser.add_argument("--catalogue", type=Path, default=ROOT / BRIEF / "catalogue.json")
     parser.add_argument("--report", type=Path, help="default: <root>/docs/art-brief/level3/IMPORT.md")
     parser.add_argument("--self-test", action="store_true", help="import made-up deliveries into a copy and check the result")

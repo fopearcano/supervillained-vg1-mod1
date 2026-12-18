@@ -10,9 +10,9 @@ name to save it under and a ready-made image prompt (WORKLIST.md), the rules (RU
 the owner pastes (PROMPT.txt) and the owner's steps (START-HERE.md). Those four texts are committed in
 the brief's chatgpt/ folder, so an import knows what ChatGPT was asked. The zip adds the spec sheets
 of the drawings in the kit, the overviews and the style references (the game as it looks now, without
-its HUD: the shots cut below the HUD's band, and the props an earlier ChatGPT pack drew for the game,
-enlarged); it is rebuilt, never committed (kit/ is ignored). Nothing here draws: the images are copied,
-the shots only cut, the atlas's props only cut out and enlarged.
+its HUD: the Godot game's shots cut below the HUD's band and enlarged, and the props an earlier ChatGPT
+pack drew for the game, enlarged); it is rebuilt, never committed (kit/ is ignored). Nothing here draws:
+the images are copied, the shots only cut and enlarged, the atlas's props only cut out and enlarged.
 
 The kit asks for what the importer (scripts/art/import_brief.py, loaded as a module) does: a building
 at its frame, by its shape (a box by its footprint's corners, open below by its posts' feet, a hull, a
@@ -101,16 +101,23 @@ TILE_FRAMES = {"deep_0", "deep_1", "wallBase_0", "forest_0", "forest_1", "forest
 # a drawing filling it taken as drawn by the importer, not fitted (check_texts).
 CANVASES = [(1024, 1024), (1536, 1024), (1024, 1536)]
 
-# The style shots (style/) and the one attached to every chat (attach/style-game.png), all cut below the
-# story HUD's band (below_hud: an image model copies what it sees, text and bars included): the
-# title, the objective and the meters, the top 70 px of the game's view (STORY.GOAL_POINTER.VISIBLE_TOP),
-# 280 px of the shots, which show a view 200 px wide at x4 (scripts/capture_environment_screens.mjs: 400
-# CSS px at 2 device px each, 800 px wide). The shot attached, with the most real art below the band: St Mark's
+# The style shots (style/) and the one attached to every chat (attach/style-game.png): the Godot game's
+# captures of level 3's stages in the vibrant bank, docs/screens-godot/environments/new/<name>.png (made by
+# `npm run godot:screens -- environments --art=new`, committed: the game's view, 200 px wide, at 1:1,
+# SHOT_WIDTH), all cut below the story HUD's band (below_hud: an image model copies what it sees, text and
+# bars included): the title, the objective and the meters, the top 70 px of the game's view (HUD_BAND:
+# STORY.GOAL_POINTER.VISIBLE_TOP, godot/src/config/config.gd; measured on the Godot shots, whose HUD's text and
+# bars end on their row 48), then brought to the kit's KIT_WIDTH, 800 px, by an exact nearest x4 (every
+# pixel the game's, as the kit's shots always were: until phase 16 they were the TS's, 800 px wide, from
+# scripts/capture_environment_screens.mjs, and cut 280 px down). The shot attached, with the most real art below the band: St Mark's
 # interior, its characters, mosaic floor and marble, two small placeholder blocks (flat 3 x 3 art-pixel
 # areas below the band: stMarks 25 %, the Lido's landing 23 % but five blocks over its water and sand,
-# the camp 34 %, the Piazza, the Arsenale, the Molo and the apse 51 to 56 %).
+# the camp 34 %, the Piazza, the Arsenale, the Molo and the apse 51 to 56 %: measured on the TS's shots,
+# which the Godot ones match below the band but for 1 to 4 % of their pixels, characters and particles).
 GAME_SHOT = "ch03-stMarks"
-HUD_BAND, SHOT_WIDTH = 280, 800
+HUD_BAND, SHOT_WIDTH, KIT_WIDTH = 70, 200, 800
+SHOTS = ROOT / "docs/screens-godot/environments/new"
+GAME_CONFIG = Path("godot/src/config/config.gd")  # HUD_BAND is its STORY.GOAL_POINTER.VISIBLE_TOP (below_hud checks it)
 STYLE_SHOTS = ["ch03-stMarks", "ch03-lido-camp", "ch03-venice-piazza", "ch03-venice-arsenale", "ch03-venice-molo"]
 
 
@@ -739,13 +746,33 @@ def png_bytes(image: Image.Image) -> bytes:
     return buf.getvalue()
 
 
+def game_hud_band() -> float | None:
+    """The Godot game's story HUD band, STORY.GOAL_POINTER.VISIBLE_TOP of its config (GAME_CONFIG); None when
+    it is not found there."""
+    text = (ROOT / GAME_CONFIG).read_text(encoding="utf-8")
+    at = text.find("\n\tclass GOAL_POINTER:\n")
+    m = re.compile(r"\n\t\tconst VISIBLE_TOP: float = ([0-9]+(?:\.[0-9]+)?)\n").search(text, at) if at >= 0 else None
+    return float(m.group(1)) if m else None
+
+
 def below_hud(name: str) -> bytes:
-    """A level 3 shot of the vibrant bank without the story HUD's band (HUD_BAND): the game without its HUD."""
-    shot = Image.open(ROOT / "docs/screens/environments/new" / f"{name}.png")
-    if shot.width != SHOT_WIDTH:
-        raise SystemExit(f"{name}.png is {shot.width} px wide, not {SHOT_WIDTH}: HUD_BAND is measured on the "
-                         f"shots of scripts/capture_environment_screens.mjs")
-    return png_bytes(shot.crop((0, HUD_BAND, shot.width, shot.height)))
+    """A level 3 shot of the vibrant bank without the story HUD's band (HUD_BAND), KIT_WIDTH wide (an
+    exact nearest enlargement): the game without its HUD."""
+    shot = Image.open(SHOTS / f"{name}.png")
+    if shot.width != SHOT_WIDTH or KIT_WIDTH % SHOT_WIDTH:
+        raise SystemExit(f"{name}.png is {shot.width} px wide, not {SHOT_WIDTH}: HUD_BAND is measured on the Godot "
+                         f"game's shots ({SHOTS.relative_to(ROOT)}/, npm run godot:screens -- environments --art=new)")
+    band = game_hud_band()
+    if band != HUD_BAND:
+        raise SystemExit(f"HUD_BAND is {HUD_BAND}, the Godot game's HUD band is {band} (STORY.GOAL_POINTER.VISIBLE_TOP, "
+                         f"{GAME_CONFIG}): measure the band again on the shots ({SHOTS.relative_to(ROOT)}/) and change HUD_BAND")
+    k = KIT_WIDTH // SHOT_WIDTH
+    cut = shot.crop((0, HUD_BAND, shot.width, shot.height))
+    big = cut.resize((cut.width * k, cut.height * k), Image.NEAREST)
+    # Every pixel the game's: no colour the shot does not have (an enlargement that blends would make some).
+    if {c for _, c in big.getcolors(big.width * big.height)} - {c for _, c in cut.getcolors(cut.width * cut.height)}:
+        raise SystemExit(f"{name}.png: the kit's shot holds colours the game's has not (not an exact enlargement)")
+    return png_bytes(big)
 
 
 def style_game() -> bytes:

@@ -220,8 +220,10 @@ python3 -I scripts/art/chatgpt_kit.py --check  # fails if chatgpt/ is stale
   `WORKLIST.md`, 83 drawings in 12 batches of at most 9 (a zip under GitHub's 25 MB in a browser),
   the first priority in batches 1-7, each with its file name, its page and an image prompt.
 - `kit/Venice_Art_Kit.zip` (rebuilt, ignored by git): the four texts, the batches' pages, the
-  overviews, five screenshots of the game without its HUD (`style/`: cut below the HUD's band as the
-  kit is built, its top 280 px, `below_hud()`; the texts say so) and the two images attached to
+  overviews, five screenshots of the game without its HUD (`style/`: the Godot game's captures,
+  `docs/screens-godot/environments/new/` (`npm run godot:screens -- environments --art=new`,
+  committed), cut below the HUD's band as the kit is built, its top 70 px of the game's view, and
+  enlarged x4 to 800 px wide, `below_hud()`; the texts say so) and the two images attached to
   every chat (`attach/`: the St Mark's interior cut the same way, the shot with the most real art
   under the band, and the props an earlier ChatGPT pack drew, enlarged; the prompt names what not to
   copy from them). The zip is the same, byte for byte, built twice.
@@ -271,11 +273,28 @@ checks every room against the atlas while its frame is undelivered.
 ```bash
 python3 -I scripts/art/import_brief.py docs/art-brief/level3/delivery --dry-run  # the report only (IMPORT.md)
 python3 -I scripts/art/import_brief.py docs/art-brief/level3/delivery            # into the game
-python3 -I scripts/art/import_brief.py delivery.zip --root /tmp/copy               # into a copy (its public/ and src/)
+python3 -I scripts/art/import_brief.py delivery.zip --root /tmp/copy               # into a copy (its public/ and godot/data/)
 python3 -I scripts/art/import_brief.py --self-test                                 # its own checks, on made-up deliveries
 python3 -I scripts/art/brief_pages.py                                              # the pages again, from catalogue.json
 python3 -I scripts/art/brief_overview.py                                           # the overviews again, from the game's stages
 ```
+
+The art goes into `public/`, which both games read until the art moves into the Godot project
+(phase 18 of the port: docs/godot-port/README.md): the TS game still shows a delivery's atlases,
+though it gets no other change. The list of the delivered sprite strips (the kit and the band) is the
+Godot game's data, `godot/data/brief_art.json` (`BRIEF_STRIPS`, sprite key -> its strip under
+`public/`), which the Godot game applies to its sprites as it loads (`Manifest.apply_brief`,
+`godot/src/core/assets/manifest.gd`); until phase 16 it was the TS's `src/core/assets/briefArt.ts`,
+frozen since, so a strip delivered after phase 16 shows in the Godot game only.
+The stages the overviews draw are the Godot game's too (`godot/data/maps/<key>.json`, the legend of
+`godot/data/tools.json`, the catalogue `godot/data/buildings.json`). The self-test imports its made-up
+deliveries into a copy of the banks (which hold the real deliveries so far: its checks take what the
+copy held plus what it brings, each of its own drawings found in the banks), then runs the Godot
+game's own loader headless over the copy (`godot/tools/check_import.gd`, under `build/godot.lock`;
+skipped when `godot` is not on the PATH): every building at the frame the game's build accepts, the
+landmarks, the delivered floor, native and terrain frames served, no warning, the same pixels in both
+banks, every listed strip at its sprite's size; and over a copy of the result broken on purpose,
+which it must refuse.
 
 Where a delivered key goes, identically in both banks:
 
@@ -286,11 +305,15 @@ Where a delivered key goes, identically in both banks:
 | `floor` | `public/environment-ink*/ch03_venice.png` | a redraw into its own rectangle; a new name appended below the atlas's frames and listed in the zone's frames |
 | `terrain` | `public/environment-ink*/ch03_venice-terrain.png` | into its cell of the fixed 406 x 146 layout (`cell`) |
 | `landmarks` | `public/environment-ink*/landmarks.png` | packed; the manifest's `landmarks` lists its frame |
-| `world-props` | `public/sprites/world-props/<key>.png` | one file for both banks; `src/core/assets/briefArt.ts` lists it |
-| `band` | `public/sprites/band/<strip>.png` | the strip's frames in a row, once all are delivered; `src/core/assets/briefArt.ts` lists it |
+| `world-props` | `public/sprites/world-props/<key>.png` | one file for both banks; `godot/data/brief_art.json` lists it |
+| `band` | `public/sprites/band/<strip>.png` | the strip's frames in a row, once all are delivered; `godot/data/brief_art.json` lists it |
 
 A zone with delivered frames lists them in each bank's manifest (`zones.<zone>.delivered`): the
 vibrant bank's recolour (`scripts/recolor_environment_atlases.py`) leaves them as they are, the
 terrain painter (`scripts/paint_terrain_art.py`) keeps them, and the vibrancy report marks the zone
-`delivered` (`docs/art-direction/vibrant-palette-report.json`). After an import: `npm test`,
-`npm run build`, then look at the stages (`npm run screens`, `npm run smoke -- 3.1 3.2 3.3 3.4`).
+`delivered` (`docs/art-direction/vibrant-palette-report.json`). After an import: `npm test`, `npm run
+godot:tools-data` (the Green Zone edition's cut bank manifests follow the banks'), `python3 -I
+scripts/godot/edition_filter.py`, `npm run godot:prepare`, `npm run godot:verify`
+(`docs/godot-port/PROMPTS.md`, "Art delivery"), `npm run build`, then look at the stages (`npm run
+godot:screens -- environments --art=new`, `npm run godot:smoke -- 3.1 3.2 3.3 3.4`; the TS game's
+`npm run screens`, `npm run smoke -- 3.1 3.2 3.3 3.4` until the switch-over).

@@ -1,16 +1,23 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { EXIT_LANDMARK_FRAME, EXIT_LANDMARK_FRAME_NAMES } from '../src/core/assets/environmentLandmarks';
-import { BAND_STRIP_KEYS, SPRITES, type SpriteDef } from '../src/core/assets/manifest';
-import { terrainArtworkFrames } from '../src/core/assets/terrainArt';
-import { STORY_MAPS } from '../src/content/maps/storyMaps';
-import { BUILDINGS, blockFrame, type BuildingDef, type BuildingPlacement } from '../src/systems/world/buildings';
+import { BUILDINGS, blockFrame, type BuildingDef, type BuildingPlacement } from '../scripts/shared/buildings';
+import {
+  BAND_STRIP_KEYS,
+  EXIT_LANDMARK_FRAME,
+  EXIT_LANDMARK_FRAME_NAMES,
+  SPRITES,
+  STORY_MAPS,
+  terrainArtworkFrames,
+  type SpriteDef,
+} from '../scripts/shared/tables';
 import { decodePng } from './pngPixels';
 
 /**
  * The level 3 art brief (docs/art-brief/level3/) against the game's contracts: every key the artist
  * draws has the frame the game takes (scripts/art/import_brief.py packs it by these numbers), and
  * every page the README points to is there. The game wins: a disagreement is fixed in the catalogue.
+ * The game's contracts are read from the Godot game's data (scripts/shared/: godot/data/tools.json,
+ * buildings.json, manifest.json and maps/), not from the TS game (phase 16).
  */
 
 const DIR = 'docs/art-brief/level3';
