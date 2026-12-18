@@ -1,8 +1,9 @@
 extends TestCase
-## The automation contract (docs/godot-port/AUTOMATION.md; docs/godot-port/phases/15-locks-screens.md, step E): every
-## name the document says the automation reaches exists in the game as it is now, so a change that renames or hides one
-## fails here, before a smoke, screens or lock run stops on it. Godot-only (no TS twin: the TS's list,
-## docs/SCRIPT-CONTRACT.md, has no test). The document's tables are read as written:
+## The automation contract (docs/AUTOMATION.md; written in port phase 15, docs/godot-port/phases/15-locks-screens.md,
+## step E): every name the document says the automation reaches exists in the game as it is now, so a change that
+## renames or hides one fails here, before a smoke, screens or lock run stops on it. Godot-only (the TypeScript game's
+## list, docs/SCRIPT-CONTRACT.md, had no test; it is kept under the tag web-ts-final). The document's tables are read
+## as written:
 ## - section 1, the bridge Sv (automation/sv.gd, the autoload; no class_name): a row's first cell `member` or `method()`;
 ## - section 2: subsection 2.1's rows, an Args field `field` or method `name()` (a row whose first cell is "(none)" is
 ##   an option with no field: its second cell `--option` must be read by name somewhere under godot/src, with
@@ -20,7 +21,7 @@ extends TestCase
 ## other tables (the output lines of 2.3) and the bullets (4.11's dictionary keys) are documentation only.
 ## `_missing(doc)` lists what does not exist; test_a_made_up_name_fails proves it on a sample document.
 
-const DOC: String = "../docs/godot-port/AUTOMATION.md"
+const DOC: String = "../docs/AUTOMATION.md"
 const SV_PATH: String = "res://src/automation/sv.gd"
 const ARGS_CLASS: String = "Args"
 const RUNNER_CLASS: String = "Runner"

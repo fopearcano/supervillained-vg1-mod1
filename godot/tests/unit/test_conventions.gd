@@ -27,7 +27,9 @@ extends TestCase
 ## - a file without its "## Port of src/<path>.ts" header naming its own path (rule 1), or "## STUB until phase NN"
 ##   (FILES.md, "Stubs"), except under port/, automation/ and config/ and for the few files elsewhere that FILES.md lists
 ##   under "New files with no TS twin" (NEW_FILES: edition.gd, main.gd, filter_stack.gd, s.gd), which start with
-##   "## New, no TS twin".
+##   "## New, no TS twin"; since the switch-over (port phase 18) a file FILES.md does not map (added since: it has no TS
+##   twin) starts instead with a "## " line saying what it is (not "## New, no TS twin", which stays the four's), while
+##   every file FILES.md maps keeps its "## Port of" header.
 ## Over the whole project: a class_name used twice or naming a Godot class (ClassDB) or a built-in type (Color,
 ## Projection, Vector2...), an inner class named like one, a .tscn or .tres referring to art. A line ending in
 ## "# lint-ok: <reason>" is skipped (say why).
@@ -277,6 +279,16 @@ func test_the_lint_catches_each_rule() -> void:
 		"a new file without its header is caught")
 	check(_violations("res://src/core/app/other_new.gd", new_file).any(func(v: String) -> bool: return v.contains("header")),
 		"the new-file header elsewhere is caught")
+	# Since the switch-over: a file FILES.md does not map (added since) says what it is in a "## " line; a file FILES.md
+	# maps (ported) without its "## Port of" header is still caught.
+	var added: String = "## The thing added after the port.\n" + good.substr(good.find("\n") + 1)
+	check(_violations("res://src/core/app/added_since.gd", added).is_empty(), "a file added since the switch-over")
+	check(_violations("res://src/core/app/added_since.gd", good.substr(good.find("\n") + 1)).any(
+		func(v: String) -> bool: return v.contains("header")), "a file added since without its line is caught")
+	var ported: String = String(_files_md().get("src/core/app/game.ts", ""))
+	check(ported == "res://src/core/app/game.gd", "FILES.md maps game.ts (%s)" % ported)
+	check(_violations(ported, added).any(func(v: String) -> bool: return v.contains("header")),
+		"a ported file that lost its \"## Port of\" header is caught")
 	var files_md: String = FileAccess.get_file_as_string(ProjectSettings.globalize_path("res://").path_join("../docs/godot-port/FILES.md"))
 	var new_table: String = files_md.substr(files_md.find("## New files with no TS twin"))
 	for p: String in NEW_FILES:
@@ -407,6 +419,12 @@ func _violations(path: String, text: String) -> Array[String]:
 			out.append("%s:1: header: a new file with no TS twin starts with \"%s\"" % [path, NEW_HEADER])
 	if path.begins_with("res://src/") and not exempt:
 		var first: String = raw[0] if raw.size() > 0 else ""
+		# A file added since the switch-over: no TS twin and no FILES.md row; it says what it is in its first line.
+		if not _files_md().values().has(path) and not first.begins_with("## Port of src/") \
+				and not first.begins_with("## STUB until phase "):
+			if not first.begins_with("## ") or first.begins_with(NEW_HEADER):
+				out.append("%s:1: header: a file added since the switch-over starts with a \"## \" line saying what it is (not \"%s\")" % [path, NEW_HEADER])
+			return out
 		var port_line: String = ""
 		for k: int in mini(3, raw.size()):
 			if raw[k].begins_with("## Port of src/"):

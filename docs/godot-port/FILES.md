@@ -1,5 +1,10 @@
 # Godot port: the file map and ledger
 
+> **Done (phase 18, 2026-12-18).** Every file of the TypeScript game has its Godot port; the TypeScript files were
+> removed from the branch at the switch-over and are kept under the tag `web-ts-final`. The map is kept as the record,
+> and `godot/tests/unit/test_conventions.gd` still reads its tables (each ported file's `## Port of` header): keep them.
+> A Godot file added since names itself in its first `##` line (CLAUDE.md, conventions).
+
 Every file of the TypeScript game, where it goes in Godot, how, in which phase, and whether it is done.
 Generated on 2026-12-15 from branch `claude/gifted-lovelace-ftvgq0` (commit `42b8657`); the sessions keep it
 up to date: when a file is ported and its checks pass, set **State** to `done (<commit>)`; a file split or

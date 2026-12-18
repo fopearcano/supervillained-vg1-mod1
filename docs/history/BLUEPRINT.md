@@ -1,3 +1,5 @@
+> **History.** This blueprint describes the TypeScript game (its restructure of December 2026), which is kept under the tag `web-ts-final`; it is kept here as history. The game is now the Godot one: `godot/` and the root `CLAUDE.md`.
+
 # SUPERVILLAINED: modular source blueprint
 
 > **Complete and checked. This is a plan only:** no source code was changed, and the restructure has not started.

@@ -1,6 +1,6 @@
 # The story's sources, inventions and save migration
 
-Appendix to [`STORY.md`](STORY.md). Every scene's `source` field in `src/campaign/chapters/` gives
+Appendix to [`STORY.md`](STORY.md). Every scene's `source` field in `godot/src/content/campaign/chapters/` gives
 its references in short form; this page says which texts those references point to, how much of
 each scene is history, and what happened to old saves.
 
@@ -41,7 +41,7 @@ One piece of music is taken from a source, not a text: 4.1's beat game plays the
 melody of the hymn *Veni Creator Spiritus*, mode 8, as transcribed at GregoBase (chant 2923,
 `gregobase.selapa.net`, the Solesmes version; its sources: The Liber Usualis, Solesmes, 1961,
 p. 885; the Graduale Romanum, 1961, p. 150*; the Liber antiphonarius, 1960, p. 500). The melody
-only: no word of the hymn is shown or sung (`src/systems/story/beatScore.ts`, `VENI_CREATOR`).
+only: no word of the hymn is shown or sung (`godot/src/systems/story/beat_score.gd`, `VENI_CREATOR`).
 
 ## How true is each part
 
@@ -106,7 +106,7 @@ paraphrased in 7.5, not quoted.
 ### Period words (after Barbero)
 
 Words and turns of phrase the witnesses use, as Barbero explains or renders them in his lecture.
-They are coloured amber in the dialogue box (`OLD_WORDS` in `src/story/names.ts`; a test checks
+They are coloured amber in the dialogue box (`OLD_WORDS` in `godot/src/story/names.gd`; a test checks
 that each is spoken in the dream).
 
 | Word | What Barbero says | Who says it in the game |
@@ -218,7 +218,7 @@ contrast and any "code of chivalry" list are not used: neither is in the transcr
 
 ## The glossary
 
-The title's GLOSSARY (`src/scenes/glossaryEntries.ts`) has pages from two sources besides the
+The title's GLOSSARY (`godot/src/ui/screens/glossary_entries.gd`) has pages from two sources besides the
 game's own word (*supervillained*):
 
 - **THE CRUSADE** (crusader, knight, journey/pilgrimage), after Barbero's lecture (the transcript
@@ -241,29 +241,29 @@ game's own word (*supervillained*):
 
 ## Save migration
 
-Saves are versioned (`CampaignState.version`, `systems/campaign/model.ts`). Version 1 is the
+Saves are versioned (`CampaignState.version`, `godot/src/systems/campaign/model.gd`). Version 1 is the
 earlier anthology dream (43 scenes); version 2 is this story (37) with the old Level 1; version 3
 is this story with Level 1 rewritten by the owner. A save is migrated the first time the game
-reads it (`core/state/campaignSave.ts`, unit-tested in `tests/campaign.test.ts`).
+reads it (`godot/src/core/state/campaign_save.gd`, unit-tested in `godot/tests/unit/test_campaign.gd`).
 
-**Version 2 → 3** (`migrateV2`):
+**Version 2 → 3** (`migrate_v2`):
 
 - **Renamed:** the meters Commozione and Supervillain become Sentiment and Supervillained (same
   values); the item MERAVIGLIA, THE BOOK OF MARVELS becomes THE WONDERS BOOK. If the dream is not
   over (7.9 not done), Supervillained above 99 is brought back to 99 (it is full only after the
   dream).
-- **Played again:** 1.2, 1.4 and 1.5, rewritten (`replayLevel1`): their completions go, with what
+- **Played again:** 1.2, 1.4 and 1.5, rewritten (`replay_level1`): their completions go, with what
   only they gave: the lecture scraps (now the knight's lessons), the flag `santinaBall`, their
   remembered lines and the `cross` ability (the rag cross is gone; the dream dresses him itself),
   and the item THE RAG CROSS the old 8.2 gave back. Everything else is kept, the dream scenes
   included, and the story does not play a finished scene again: after the three, CONTINUE goes on
-  to the first scene not yet played (`nextUnfinished`, `systems/campaign/progression.ts`).
-- **Nothing is lost:** the untouched version-2 save is copied once to
-  `supervillained:story-v2-backup`.
+  to the first scene not yet played (`next_unfinished`, `godot/src/systems/campaign/progression.gd`).
+- **Nothing is lost:** the untouched version-2 save is copied once to the storage item
+  `story-v2-backup` (`user://storage/story-v2-backup.json`; the TypeScript game's `supervillained:story-v2-backup`).
 - **Told once:** if one of the three scenes had been played, CONTINUE first shows LEVEL 1 HAS BEEN
   REWRITTEN.
 
-**Version 1 → 2** (`migrateV1`; a version-1 save then goes through `replayLevel1` too, so of
+**Version 1 → 2** (`migrate_v1`; a version-1 save then goes through `replay_level1` too, so of
 Level 1 only the walk, 1.0, and the bowl, 1.3, stay played, and the card THE DREAM HAS BEEN
 REWRITTEN says so):
 
@@ -275,13 +275,13 @@ REWRITTEN says so):
   kept 1.3 choice's own −3 Supervillained if he offered the paw); the book, values, items and
   marvels are emptied; the armour is earned again in 2.3; the ending
   flag is cleared.
-- **Nothing is lost:** the untouched version-1 save is copied once to the storage key
-  `supervillained:story-v1-backup` before the migrated save replaces it.
+- **Nothing is lost:** the untouched version-1 save is copied once to the storage item
+  `story-v1-backup` (the TypeScript game's `supervillained:story-v1-backup`) before the migrated save replaces it.
 - **Told once:** when any played scene is being replayed, CONTINUE (or the story menu) first shows
   THE DREAM HAS BEEN REWRITTEN, saying what was kept; the notice is then cleared and saved.
 - COUCH, the story menu and replays read the migrated save like any other; replays still play on a
   copy and save nothing.
 - **A save this game cannot read** (written by a newer version, or with no or a garbled version)
   is not migrated: the game starts a fresh story, but the save is first copied once, untouched, to
-  `supervillained:story-unknown-backup` (never overwritten by a later one), so a newer build can
-  still recover it.
+  `story-unknown-backup` (the TypeScript game's `supervillained:story-unknown-backup`; never overwritten by a
+  later one), so a newer build can still recover it.

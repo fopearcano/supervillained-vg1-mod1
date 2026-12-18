@@ -12,8 +12,8 @@
 ## `LETTER_PILOT` `_LETTER_PILOT`, `LETTER_BUTTONS` `_LETTER_BUTTONS`, `RUMOUR` `_RUMOUR`, `GARBLE` `_GARBLE` (its keys
 ## ints), `HEADING` `_HEADING`, `OUT_OF_TURN` `_OUT_OF_TURN`, `WON_CLEAN` `_WON_CLEAN`, `WON_ROUGH` `_WON_ROUGH`,
 ## `BANNER_CLEAR` `_BANNER_CLEAR`. LetterOptions {rewards?} is a Dictionary (`rewards`: a Dictionary LetterTone ->
-## Effects). WordGame's `picker` and `guardT` (`guard_t`) are public (the scripts read them: docs/SCRIPT-CONTRACT.md,
-## section 7), as `view` (typed as the base of both views, `WordsView.WordView`; each game casts it to its own); the
+## Effects). WordGame's `picker` and `guardT` (`guard_t`) are public (the scripts read them: docs/AUTOMATION.md,
+## section 4.4), as `view` (typed as the base of both views, `WordsView.WordView`; each game casts it to its own); the
 ## getters `buttons`, `picks` (LetterGame) and `placed` (RumourGame) are read-only properties; the private `started`,
 ## `s`, `rewards`, `wrong`, `wordedFor` are `_started`, `_s`, `_rewards`, `_wrong`, `_worded_for`; the private getters
 ## `answer` and `notes` are the methods `_answer()` and `_notes()`. The TS's protected `onLayout` is `on_layout()` (the

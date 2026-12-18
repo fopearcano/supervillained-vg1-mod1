@@ -1,5 +1,9 @@
 # Godot toolchain in a cloud container
 
+> Since the switch-over (port phase 18, 2026-12-18) the commands below are run without their `godot:` prefix
+> (`npm run setup`, `npm run prepare`, `npm test`, `npm run verify`, `npm run android:apk`...; the root `CLAUDE.md`).
+> The toolchain is the same; `scripts/godot/setup.sh` is still the cloud environment's setup script.
+
 Everything here was run on 2026-12-15 in a Claude Code cloud container (Ubuntu 24.04.5, 4 CPUs, 15 GB RAM, no GPU,
 downloads at about 25 MB/s) with Godot 4.8-stable: unit tests, a fast fixed-step loop, screenshots under Xvfb,
 the Web export loaded in Playwright Chromium, Android debug and release APKs. The commands below are the ones

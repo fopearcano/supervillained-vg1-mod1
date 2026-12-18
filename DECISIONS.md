@@ -6544,3 +6544,65 @@ one; none changes a rule of the game, a map or a pixel the game draws: `npm run 
   `-- --check` in verify; the engine hands the licence bodies over decoded as Latin-1, so the tool reads them back as
   UTF-8 and refuses a garbled text), packed in every export (`include_filter`). No visible credits line: the owner's
   call (README, section 11, question 8).
+
+## Godot is the game (2026-12-18, the owner's go: port phase 18)
+
+The port is done: the Godot project in `godot/` is the game, and every entry above this one that names `src/`, PixiJS,
+Vite, Capacitor, `public/` or `assets/` describes the TypeScript game it was ported from (kept in git under the tag
+`web-ts-final`, commit `68282d6`, the last commit with it). The port's record is `docs/godot-port/` (the plan, the
+ledger `STATUS.md`, `FILES.md`, the phases, the working notes). What phase 18 decided:
+- **The TypeScript game removed** from the branch after the tag: `src/`, `index.html`, `vite.config.ts`,
+  `capacitor.config.ts`, the Capacitor apps (`android/`, `ios/`), its 105 tests and their fixtures, its drivers
+  (`scripts/harness.mjs`, `lock.mjs`, `lockCaptures.mjs`, `playtest.mjs`, `story-smoke.mjs`, `screenshot.mjs`, the two
+  capture scripts, `greenzone-smoke.mjs`, `renderGateArt.mjs`) and every TS-side tool of the port (the dumps, the bakes,
+  the config generator, the TS traces and screenshots, the TS twins of the debug scenes, the side-by-side, contact and
+  filter-card sheets). `pixi.js` and `@capacitor/*` left `package.json`; `vite` stays for the Tiled and floors tools
+  (`runnerImport`), with `vitest`, `playwright` (the web smoke), `typescript` and `@types/node` (explicit now: it came
+  through `@capacitor/cli` before). `vitest.config.ts` holds the tools' test settings. The legacy code-art generators
+  went to `art-archive/tools/`. The tag was made at the end of step A, on the commit where every check passed.
+- **The art moved into `godot/art/` for good** (`git mv`: every file byte for byte) and is committed with the
+  `.import` files Godot wrote for it (their uids fixed: a fresh clone imports nothing new). `sync_art.py` is gone; its
+  title part is `scripts/art/title_frames.py`, which remakes the committed frames byte for byte from
+  `art-archive/title/Zampano-Samemala-4.webp` (its check is not in verify: the frames' key holds Pillow's version). The
+  sources not shipped went to `art-archive/` (the music as uploaded, the title's GIFs and WebP, the characters' reference
+  pictures). The TS page's icons (`public/*.png`) went with it (the Godot web builds have their own,
+  `godot/branding/web/`; the edition's file list dropped them). Every tool writes and reads `godot/art/`; the
+  importer's self-test copies the banks without their `.import` files (a copied one sends Godot's loader to the
+  project's own imported texture, not the copy's file).
+- **Frozen goldens.** `godot/src/config/config.gd` is edited by hand; `godot/tools/record_config.gd` (`npm run
+  record-config`, `-- --check` in verify) writes the config lock's golden from it in the format the dump wrote (the
+  golden's key order kept: Godot lists a class's plain constants before its inner classes; checked byte-identical, and
+  on a changed value: only that leaf). The other fixtures stay as the TS recorded them; a deliberate change re-records the
+  ones it touches with a Godot-side recorder, named in the commit and here. Their `source` lines name the TS files and,
+  in five fixtures and `INDEX.json`, PixiJS: that is history, not edited (the acceptance grep for those words leaves
+  `godot/tests/fixtures/` out). `test_shaders.gd` holds the TS filters' uniforms and PIXI's blur kernel as literals,
+  `test_venice_plan.gd` holds ch3.gd's lines to the fixture of the TS's reading of ch3.ts.
+- **The locks and screenshots** are the Godot ones in `docs/baselines/` and `docs/screens/` (`npm run lock`,
+  `npm run screens`); the TS-vs-Godot sheets of the port (`compare/`, `ts/`) were not moved: they stay under the tag.
+  The screens runner's draw check against the lock's counts is a note now (its counts were the TS lock's; they are the
+  Godot lock's own record since): `npm run lock -- check` fails a different count, `record` writes it.
+- **The commands** keep their familiar names and run Godot: `npm test` (Godot's unit tests), `npm run test:tools`
+  (Vitest, the tools), `build` (the web export), `smoke`, `playtest`, `screens`, `lock`, `android:*`, `setup`,
+  `prepare`, `verify`; `play` and `play:greenzone` (the game in a window) for `dev`, `web:serve` (`scripts/godot/serve.mjs`:
+  a web build with real 404s, on the LAN) for `preview`, `android:install` an `adb install -r` of `build/apk/`;
+  `icons` for `android:icons` and `ios:icons`; `trace` is Godot-only (`--against=<an earlier trace>`); `android:open`,
+  `ios:sync`, `ios:open` and the dump, bake, compare and contact commands are gone. `prepare` is also npm's install
+  hook: `prepare.sh` skips itself under `npm install` and `npm ci` (`npm_command`), so installing the tools never needs
+  Godot.
+- **The apps' real names and ids** (the TypeScript game's apps'): `com.zampano.supervillained` "SUPERVILLAINED:
+  CRUSADER" and `com.zampano.supervillained.greenzone` "SV GREEN ZONE TEST"; iOS `com.zampano.supervillained`,
+  "SUPERVILLAINED: CRUSADER" (`config/name.ios`). The phase file wrote "SUPERVILLAINED" for the game's, but its rule is
+  "the names the Capacitor apps had", and that app was named "SUPERVILLAINED: CRUSADER" (its `strings.xml`,
+  `capacitor.config.ts`, Info.plist). `config/name` stays "SUPERVILLAINED": it names the save folder (user://) and the
+  iOS project. Version 180 "2.0" (above every APK sent: the old apps' 1, the port's 170). The APK files lose "-godot"
+  (`SUPERVILLAINED-release.apk`...). Still signed with the port key, which is not the old apps' key: Android will not
+  install them over the old apps (uninstall first; the old app's saves are lost: README, D11).
+- **The Pages workflow** (`pages-greenzone.yml`, the same file) runs `scripts/godot/pages.sh` on a fresh runner with
+  Godot 4.8 and its web template (SHA-512 checked) and deploys `build/pages/`, on `workflow_dispatch` and on pushes to
+  `godot-port` that touch the game; Pages deploys only from the branches its `github-pages` environment allows (the
+  owner allows `godot-port`, or makes it the default branch). The default branch `claude/relaxed-wright-e0mdk7` keeps its
+  own copy of the old workflow: a push there that touches its TS game would deploy the TS edition to the same site.
+- **Documents.** The root `CLAUDE.md` is the Godot game's (`godot/CLAUDE.md` a pointer; the port's per-phase notes in
+  `docs/godot-port/PORT-NOTES.md`); `docs/AUTOMATION.md` replaces `docs/SCRIPT-CONTRACT.md`; `BLUEPRINT.md` and the
+  owner's original brief `SPEC.md` (with its video frames, `reference/`) moved to `docs/history/`; `docs/BACKLOG.md`'s
+  "After the Godot switch-over" is the work list.

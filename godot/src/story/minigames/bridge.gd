@@ -8,7 +8,7 @@
 ## "lashed"}; `bridgeRoughLine` is `bridge_rough_line` (its `${n}` through `_num`: JsJson.number_text, NaN and the
 ## infinities by name as a template writes them). The TS's private `cfg` and `s` are PUBLIC `cfg` (a BridgeConfig: a
 ## Dictionary with STORY.BRIDGE's keys, FlyingBridge.tuned()) and `s` (FlyingBridge.BridgeState): the scripts read them
-## (docs/SCRIPT-CONTRACT.md, section 7); the other privates are `_`-prefixed (`view` is `_view`, `shout` `_shout`,
+## (docs/AUTOMATION.md, section 4.4); the other privates are `_`-prefixed (`view` is `_view`, `shout` `_shout`,
 ## `shoutT` `_shout_t`, `shouts` `_shouts`, `skin` `_skin`, `wall` `_wall`, `lean` `_lean`, `leanT` `_lean_t`,
 ## `clearTop` `_clear_top`, `tell` `_tell`); the TS's local `const s = this.s` is `st` (the member is `s`). The TS's
 ## `cfg = STORY.BRIDGE` (the config itself) is `FlyingBridge.tuned()`

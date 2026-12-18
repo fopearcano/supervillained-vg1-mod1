@@ -1,3 +1,5 @@
+> **History.** This is the owner's original brief for the Green Zone (the TypeScript game's arcade). Its game rules still describe 1.0 The Green Zone; its technology is the TypeScript game's (kept under the tag `web-ts-final`), not the Godot game's. The video frames it cites as `reference/` are in `docs/history/reference/`.
+
 # SUPERVILLAINED — Prompt for Claude Code
 
 Build **SUPERVILLAINED**, a 2D isometric arcade game for browser and Android, **without a game engine**. The protagonist is **Zampanò**, a Maltese dog going for a walk in a park. The game originates from a video I shot: real footage of my dog overlaid with a retro video game HUD. In the `reference/` folder, you will find several frames from the video: look at them before starting, especially for the HUD.

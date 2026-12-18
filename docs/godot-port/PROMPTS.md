@@ -1,5 +1,8 @@
 # The prompts: one per session
 
+> **The port is done** (phase 18, the switch-over): Godot is the game. The prompts below are kept as the record of the
+> port; the only one used now is "Art delivery (after the switch-over)", at the end of this file.
+
 Paste-ready prompts for the Claude Code cloud sessions that port SUPERVILLAINED to Godot, in order. The plan is
 `README.md`; where the port stands is `STATUS.md`.
 
@@ -688,13 +691,23 @@ No port session is running now.
 ### Art delivery (after the switch-over; change NN)
 
 ```text
-Import the art delivery zips/Venice_Art_NN.zip (after the Godot switch-over).
+Import the art delivery zips/Venice_Art_NN.zip.
 
 You have my explicit permission to push to the branch `godot-port` as well as to the working branch you were given.
 
-Start your working branch from `origin/godot-port` (find the zip on any branch with
-`git log --all --oneline -- zips/Venice_Art_NN.zip` if it is not there, and bring that commit over). Read the root
-`CLAUDE.md`. Run `npm install` and `npm run setup`, import the delivery as `docs/art-brief/level3/README.md` and
-CLAUDE.md say, then `npm run prepare` and `npm run verify`. Commit, push to godot-port first, then to your branch.
-Send me the import report and the screens the README asks for.
+1. Run `git fetch origin` and start your working branch from `origin/godot-port`
+   (`git checkout -B <your working branch> origin/godot-port`). If the zip is not there, find it on any branch
+   (`git log --all --oneline -- zips/Venice_Art_NN.zip`) and bring that commit over (`git cherry-pick` or a merge).
+2. Read the root `CLAUDE.md` (the one on godot-port) and `docs/art-brief/level3/README.md`. Run `npm install` and
+   `npm run setup`.
+3. Import the delivery as that README and CLAUDE.md say: the dry run first
+   (`python3 -I scripts/art/import_brief.py zips/Venice_Art_NN.zip --dry-run`), read
+   `docs/art-brief/level3/IMPORT.md`, then the real import (the same command without `--dry-run`) and its checks.
+4. Then `npm run tools-data` (the Green Zone edition's cut manifests follow the banks' manifests the import changed),
+   `python3 -I scripts/godot/edition_filter.py` (its export filter follows the files) and `npm run prepare` (Godot
+   imports the new art and writes its `.import` files). Commit the art with its new `.import` files. `npm run verify`
+   must pass.
+5. `npm run screens -- environments --art=new`, and look at the PNGs in `docs/screens/environments/`.
+6. Commit, push to godot-port first, then to your branch (`git push origin HEAD:godot-port`, then
+   `git push origin HEAD`; never force). Send me the import report and the screens the README asks for.
 ```

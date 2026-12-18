@@ -1,7 +1,55 @@
 # What to test on the phone
 
-Run `npm run dev`, open the `Network` URL in Chrome on the phone (same Wi-Fi), portrait.
-Or install the debug APK (see README → Android).
+The game is the Godot one (the TypeScript game's apps are gone: tag `web-ts-final`). Two Android apps, both built
+into `build/apk/` and signed with the repository's key (`godot/keystores/port-debug.keystore`), version 180 "2.0":
+
+| App | Id | The APK to hand out | The test build |
+|---|---|---|---|
+| **SUPERVILLAINED: CRUSADER** (the game) | `com.zampano.supervillained` | `SUPERVILLAINED-release.apk` (`npm run android:release`) | `SUPERVILLAINED-debug.apk` (`npm run android:apk`) |
+| **SV GREEN ZONE TEST** (the Green Zone walk alone) | `com.zampano.supervillained.greenzone` | `SUPERVILLAINED-greenzone-release.apk` (`npm run android:release:greenzone`) | `SUPERVILLAINED-greenzone-debug.apk` (`npm run android:apk:greenzone`) |
+
+A release build has no DEBUG menu and runs on 64-bit and 32-bit ARM phones; a test (debug) build is for 64-bit phones,
+and the game's test build has the DEBUG menu (the Green Zone app has none, in either build). Each installs over the
+other build of the same app and keeps its saves.
+
+**Uninstall the old app first.** The TypeScript game's apps had these names and ids but another key: Android refuses
+to install the new APK over them. Uninstalling an old app loses its saved progress (the Godot game cannot read it):
+start a new game. The port's test apps, **SV GODOT** and **SV GZ GODOT**, can be uninstalled too (their saves do not
+carry over either).
+
+Without installing: `npm run build` and `npm run web:serve` on the computer, then the printed network address in
+Chrome on the phone (same Wi-Fi); or the Green Zone test on GitHub Pages (README). Hold the phone upright unless a test
+says otherwise. In a browser the sound starts after the first tap.
+
+## The apps
+- **Install** each release APK (open the file on the phone, allow installs from that source). If Android refuses,
+  uninstall that app (or the old one of the same name) first and say so.
+- **The icon**: the purple square with the mint-green strokes and tree; on Android 13 and later with themed icons on
+  (the wallpaper's colours), it turns to the theme's colours (the shape in one colour).
+- **The splash**: opening the app shows the system splash (the icon's shape) and then the white screen with the blue
+  logo in the middle, before the title.
+- **The Green Zone app from its own icon**: the title (a glitch entrance, the music and the disco lights once the music
+  plays, Zampanò's portrait, PLAY / OPTIONS / QUIT, TEST: THE GREEN ZONE under CRUSADER, the lives counter: tap it, and
+  SUPERVOID.CODE at the bottom). OPTIONS: SOUND, MUSIC, SOUNDS, CONTROLS (the walk's alone), ART (the title comes back
+  in the other bank), WORLD, LANDSCAPE, BACK. PLAY → the briefing → tap → the walk to the exit: the "You've been
+  supervillained" snap, then Level End (stars one by one, RETRY and TITLE both ask first). Starve twice: Game Over,
+  RETRY (asks first). MENU in the walk: the pause (RESUME, RESTART and QUIT TO TITLE ask first, the sound rows,
+  CONTROLS).
+- **The game's app**: the same title with NEW GAME / CONTINUE / COUCH / OPTIONS / GLOSSARY / QUIT.
+- **Back on every screen**: on the title it is QUIT (the app closes); on OPTIONS, CONTROLS, a question, the pause,
+  Level End and Game Over it goes back one step; in the walk it pauses, on the pause it resumes.
+- QUIT closes the app; SUPERVOID.CODE opens the browser.
+- Full screen (no status or navigation bar; after a swipe from the edge, the app goes back to full screen), the screen
+  stays on during play. The notch or the camera hole: nothing of the title or the HUD under it.
+- Send the app to the background during the walk (home button), come back: the walk is paused and the sound comes back.
+- **LANDSCAPE** (OPTIONS, on by default): with the phone's rotation lock off, turn the phone: the title, the briefing,
+  the walk, the pause and Level End lay out sideways; with the lock on, the app stays upright (more in "Sideways" below).
+- **No DEBUG menu in a release build**: holding a finger on the SUPERVILLAINED lettering for two seconds (or F2) opens
+  nothing (nor in either build of the Green Zone app). In the game's test build it opens the DEBUG menu (SPRITES,
+  SOUNDS, ART, STAGES, GREEN ZONE, STORY UI, PLAY SCENE, BAND, GAMES); Back closes it.
+- **Smoothness**: NEW GAME to an ending, and a level of each kind (a walk with a fight, an errand, a beat game, a word
+  game, the flying bridge, the city of level 7): say how smooth it is, on which phone (model and Android version), and
+  where it stutters.
 
 ## M1 — Scaffold and movement
 - Put your thumb anywhere on the left 60% of the screen: a joystick appears there; Zampanò walks
@@ -24,7 +72,7 @@ Or install the debug APK (see README → Android).
 
 ## M3 — Scenes
 - Title (glitch entrance, disco lights: coloured beams sweeping, mirror-ball specks, a flash on
-  every beat of the title music once it plays after the first tap) → tap → briefing → tap → play. MENU (top right): resume, restart,
+  every beat of the title music once it plays: at once in the app, after the first tap in a browser) → tap → briefing → tap → play. MENU (top right): resume, restart,
   sound, music, sounds, quit. Switch app / lock the screen during play: it comes back paused.
 - Walk through the EXIT gate (top of the map, two posts under an iron rail): stars pop one by one, bonuses, NEXT/RETRY; best score
   shows on the title. Starve twice → GAME OVER → RETRY.
@@ -37,7 +85,7 @@ Or install the debug APK (see README → Android).
   the pug dirties the grass. Face him and BARK 3 times; then pee until the alarm stops.
 
 ## M5 — Polish
-- Sound starts after the first tap: barks, pee, poop, treats, alarm, stars, game over, music.
+- Sound (in a browser from the first tap): barks, pee, poop, treats, alarm, stars, game over, music.
   Check the SOUND, MUSIC and SOUNDS items in the pause menu and in OPTIONS (saved across
   restarts): MUSIC changes only the music, SOUNDS only the effects (with a click at the new
   level), OFF silences each alone, SOUND: OFF silences both.
@@ -45,8 +93,8 @@ Or install the debug APK (see README → Android).
 - Balance: a full walk should take 2–3 minutes and you should need several treats.
 
 ## M6 — Android
-- Install the APK: fullscreen (no status/navigation bar; swipe to peek), portrait locked, screen
-  stays on, launcher icon is Zampanò's face.
+- Fullscreen (no status/navigation bar; swipe to peek), upright, screen stays on, the launcher icon as in "The apps"
+  above.
 - Hardware Back during play opens the pause menu, Back again resumes. Home → return: paused.
 - Check 60 fps feel while running through the forest edges and during the attack effect.
 
@@ -79,7 +127,7 @@ Or install the debug APK (see README → Android).
   end. **8.2** place the relics (one per marvel) and the altar. **8.3** the lawn vanguard without
   armour → YOU HAVE BEEN SUPERVILLAINED. **8.4** the right answer is greyed out. Then the
   Professor, the ending card, THE END.
-- Close the app mid-level and reopen: STORY → CONTINUE resumes at the first unfinished sub-level.
+- Close the app mid-level and reopen: CONTINUE resumes at the first unfinished sub-level.
 - Music: the intro on the reading screens, the Green Zone track in the 1.0 walk and level 1, each
   level's own recorded track in levels 2 to 8 (ASSETS.md, Sounds and music).
 
@@ -171,8 +219,8 @@ Play each one upright, then again with the phone held sideways (OPTIONS > LANDSC
   shows only THE BRIDGE BITES. A torn bridge reads TORN! on the bar, with no notice. Double-tap
   the card before the game: the first moment's taps do not count as a miss. The dawn sky reads
   smooth, with no speckle, upright, sideways and after turning the phone. The last man over makes
-  one sound (the star). With `?story=7.7&as=bagnaskiz`, the crowned Bagnaskiz is at the ropes and
-  a crowned king on the hillock. Miss twice or more (or tear and miss), then finish: THE BRIDGE
+  one sound (the star). With `?story=7.7&as=bagnaskiz` (the web build's address), the crowned
+  Bagnaskiz is at the ropes and a crowned king on the hillock. Miss twice or more (or tear and miss), then finish: THE BRIDGE
   HOLDS over 'MISSED TWICE' and A SMALLER REWARD on a yellow frame, +2 SUPERVILLAINED.
 
 ## Playability and systems pass
@@ -251,62 +299,21 @@ Play each one upright, then again with the phone held sideways (OPTIONS > LANDSC
   wide at 3x) and 270 tall at 2x held sideways, with thin bars above and below. Where the view
   changed, the joystick and buttons are a third smaller than before.
 
-## Godot builds (the port, docs/godot-port/; phase 06)
+## iPhone
 
-Two apps that install next to the current ones (they are signed with the port's own key, so each new APK installs over
-the last): **SV GZ GODOT** (`SUPERVILLAINED-godot-greenzone-debug.apk`, the Green Zone test edition) and **SV GODOT**
-(`SUPERVILLAINED-godot-debug.apk`, the full game, the story still to come). The saves start fresh (a Godot app cannot
-read the current apps' saves).
-- **The Green Zone app from its own icon**: the title (a glitch entrance, the music and the disco lights once the music
-  plays, Zampanò's portrait, PLAY / OPTIONS / QUIT, TEST: THE GREEN ZONE under CRUSADER, the lives counter: tap it, and
-  SUPERVOID.CODE at the bottom).
-- OPTIONS: SOUND, MUSIC, SOUNDS, CONTROLS (the walk's alone), ART (the title comes back in the other bank), WORLD,
-  LANDSCAPE, BACK.
-- PLAY → the briefing → tap → the walk to the exit: the "You've been supervillained" snap, then Level End (stars one by
-  one, RETRY and TITLE both ask first). Starve twice: Game Over, RETRY (asks first).
-- MENU in the walk: the pause (RESUME, RESTART and QUIT TO TITLE ask first, the sound rows, CONTROLS).
-- **Back on every screen**: on the title it is QUIT (the app closes); on OPTIONS, CONTROLS, a question, the pause, Level End
-  and Game Over it goes back one step; in the walk it pauses, on the pause it resumes.
-- QUIT closes the app; SUPERVOID.CODE opens the browser.
-- **LANDSCAPE** (OPTIONS, on by default): with the phone's rotation lock off, turn the phone: the title, the briefing, the
-  walk, the pause and Level End lay out sideways; with the lock on, the app stays upright.
-- The notch or the camera hole: nothing of the title or the HUD under it.
-- The screen stays on during the walk; after a swipe from the edge (the system bars), the app goes back to full screen.
-- Send the app to the background during the walk (home button), come back: the walk is paused and the sound comes back.
-- **The full game's app (SV GODOT)**: the same title with NEW GAME / CONTINUE / COUCH / OPTIONS / GLOSSARY / QUIT; the
-  story's rows open the DEBUG menu until the story comes (phase 09). Hold a finger on the SUPERVILLAINED lettering for two
-  seconds (or press F2 on a keyboard): the DEBUG menu (GREEN ZONE, OPTIONS, CONTROLS, CONFIRM, SPRITES, SOUNDS, STAGES,
-  ART, QUIT); Back closes it.
+GitHub > Actions > iOS build > Run workflow, under "Use workflow from" the branch `godot-port`: it builds
+`SUPERVILLAINED-ios-unsigned.ipa` (sideload it with your Apple ID: Sideloadly or AltStore) and a simulator app (README,
+iPhone / iPad). The app is **SUPERVILLAINED: CRUSADER** (`com.zampano.supervillained`): upright, full screen, no status
+bar, the screen kept on, the logo on white at launch. QUIT shows the goodbye card (iOS apps do not close themselves).
+Then the checks above that are not Android's own (Back is Android's).
 
-### The release builds (phase 17)
+## The web builds
 
-Four Android apps from now on, all signed with the port's key, so each installs over the one before it with the same
-name: the test builds above (`SUPERVILLAINED-godot-debug.apk`, `SUPERVILLAINED-godot-greenzone-debug.apk`) and the
-**release builds** (`SUPERVILLAINED-godot-release.apk`, `SUPERVILLAINED-godot-greenzone-release.apk`), which install as
-the same two apps (SV GODOT and SV GZ GODOT) and replace them. A release build is the one to hand out: no DEBUG menu,
-the engine's release code, for both 64-bit and 32-bit ARM phones. Version 170 (`port-17`).
-- **Install** each release APK over its test build: it installs without uninstalling (the same key) and keeps that
-  app's saves. If Android refuses, uninstall the test app first and say so.
-- **The icon**: the purple square with the mint-green strokes and tree, as the current app; on Android 13 and later
-  with themed icons on (the wallpaper's colours), the Godot apps' icons turn to the theme's colours (the shape in one
-  colour); the current Capacitor app keeps its own colours.
-- **The splash**: opening the app shows the system splash (the icon's shape) and then the white screen with the blue
-  logo in the middle, as the current app's, before the title.
-- **No DEBUG menu**: holding a finger on the SUPERVILLAINED lettering for two seconds (or F2) opens nothing.
-- **The whole game**: NEW GAME to an ending, as in the test build; a level of each kind (a walk with a fight, an
-  errand, a beat game, a word game, the flying bridge, the city of level 7): say how smooth it is, and on which phone
-  (model and Android version), and where it stutters.
-- The checks above (Back on every screen, QUIT, SUPERVOID.CODE, LANDSCAPE, the notch, the screen kept on, the home
-  button and back) on the release builds.
-
-**iPhone**: GitHub > Actions > iOS build > Run workflow, under "Use workflow from" the branch `godot-port`: it builds
-`SUPERVILLAINED-ios-unsigned.ipa` (sideload it with your Apple ID, Sideloadly or AltStore) and a simulator app. The app
-is "SV GODOT" (bundle id `com.zampano.supervillained.godot`, beside the Capacitor app): portrait, full screen, no
-status bar, the screen kept on, the logo on white at launch.
-
-**The web builds** (phase 17): both are installable pages (a PWA): in Chrome on Android, the menu's "Install app" (or
-"Add to Home screen") puts the game on the home screen, full screen; on an iPhone, Safari's Share > Add to Home Screen.
-Once played, it opens with no network (from the copy the browser keeps; open it from the installed icon or from the
-address ending in `index.html`). The first time the Godot page opens where the TypeScript page was, it takes over the
-TypeScript game's saves of that browser (the settings, the Green Zone's bests and coins, the story), once; the old
-page's saves stay as they were. Until phase 18 the public page is still the TypeScript one.
+Both are installable pages (a PWA): in Chrome on Android, the menu's "Install app" (or "Add to Home screen") puts the
+game on the home screen, full screen; on an iPhone, Safari's Share > Add to Home Screen. Installing needs a secure page:
+the Green Zone test on GitHub Pages installs; the build served on the LAN over plain http plays but does not install.
+Once played on a secure page, it opens with no network (from the copy the browser keeps; open it from the installed
+icon or from the address ending in `index.html`). The first time the Godot page opens where the TypeScript page was (the
+Green Zone test on GitHub Pages), it takes over the TypeScript game's saves of that browser (the settings, the Green
+Zone's bests and coins, the story), once: check that the bests and the settings are still there. The old page's saves
+stay as they were.

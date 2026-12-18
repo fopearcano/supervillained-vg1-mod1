@@ -17,7 +17,7 @@ class SubLevelDef extends RefCounted:
 	var happens: String
 	## What it is built on: chronicle passages, the lecture, or "ADAPTATION" (docs/STORY-SOURCES.md).
 	var source: String
-	## The Green Zone walk (1.0): this sub-level is the walk in the park (SPEC.md's level with this
+	## The Green Zone walk (1.0): this sub-level is the walk in the park (docs/history/SPEC.md's level with this
 	## number: treats, pee, poop, Bagnaskiz) instead of a story script. Absent (the TS undefined): 0 (the TS only tests
 	## it for truth and passes it on as the level's number).
 	var green_zone: int = 0

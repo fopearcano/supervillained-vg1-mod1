@@ -1,52 +1,55 @@
-# The Godot automation contract
+# The automation contract
 
-This is the Godot port's twin of `docs/SCRIPT-CONTRACT.md`: it names every part of the Godot game that the automation
-reaches at run time, so that a change that renames, moves or hides one of them knows what breaks. The automation is
-the code under `godot/src/automation/` (the autoload `Sv`, `Args`, `Runner` and its runners: `screens.gd` with
-`captures.gd`, `screens_page.gd` and the `screens_<area>.gd` helpers, `smoke.gd` with `smoke_band.gd`,
-`smoke_fights.gd` and `smoke_games.gd`, `playtest.gd`, `trace.gd`, `speed.gd`, `walk.gd`, `latency.gd`; the debug
-screens and stand-ins `debug_menu.gd`, `debug_list_scene.gd`, `debug_games.gd`, `debug_gate.gd`, `story_ui_scene.gd`,
-`stage_walk_scene.gd`) and the shell and Node tools that run it and read what it prints or writes
-(`scripts/godot/shot.sh`, `screens.sh`, `smoke.sh`, `playtest.sh`, `trace.sh` (the Godot side of `ts_trace.mjs`'s
-traces), `lock.mjs`, and the readers of their files: `trace_diff.mjs`, `compare_playtest.mjs`, `compare_save.mjs`,
-`side_by_side.py`, `contact_sheet.py`).
+This names every part of the game (`godot/`) that the automation reaches at run time, so that a change that renames,
+moves or hides one of them knows what breaks. The automation is the code under `godot/src/automation/` (the autoload
+`Sv`, `Args`, `Runner` and its runners: `screens.gd` with `captures.gd`, `screens_page.gd` and the `screens_<area>.gd`
+helpers, `smoke.gd` with `smoke_band.gd`, `smoke_fights.gd` and `smoke_games.gd`, `playtest.gd`, `trace.gd`, `speed.gd`,
+`walk.gd`, `latency.gd`; the debug screens and stand-ins `debug_menu.gd`, `debug_list_scene.gd`, `debug_games.gd`,
+`debug_gate.gd`, `story_ui_scene.gd`, `stage_walk_scene.gd`) and the shell and Node tools that run it and read what it
+prints or writes (`scripts/godot/shot.sh`, `screens.sh`, `smoke.sh`, `playtest.sh`, `trace.sh`, `lock.mjs`, and the
+readers of their files: `trace_diff.mjs`, `compare_playtest.mjs`, `compare_save.mjs`). It was written in port phase 15
+as the twin of the TypeScript game's list, `docs/SCRIPT-CONTRACT.md`; that list and the TypeScript game's scripts named
+below (`main.ts`, `scripts/playtest.mjs`, `story-smoke.mjs`, `screenshot.mjs`, `lockCaptures.mjs`...) are kept under the
+tag `web-ts-final`. Where a row compares a name with the TypeScript game's, that is history: it says where the name came
+from.
 
 **The rule.** A change that renames, moves or hides a name listed here updates every file listed with it in the same
-commit (and this document). Typed GDScript catches most of these at parse time (`npm run godot:prepare` parses every
-script), but not the names reached by text: `Runner.sv().call("art")`, `top().get("lines")`, `has_method("debug_skip")`,
-a kind compared as a string, a dictionary key, an option a script passes, a line a script parses. Those fail at run time,
-often quietly (a `get` of a missing member gives null, and a check may then pass with nothing tested).
-`godot/tests/unit/test_automation_contract.gd` (`npm run godot:test -- automation_contract`) reads this document and
-fails naming every class, member, Sv member, Args field, option, runner, kind, Storage key, event and path of sections
-1 to 5 that the game does not have; it proves itself on a sample with made-up names.
+commit (and this document). Typed GDScript catches most of these at parse time (`npm run prepare` parses every script),
+but not the names reached by text: `Runner.sv().call("art")`, `top().get("lines")`, `has_method("debug_skip")`, a kind
+compared as a string, a dictionary key, an option a script passes, a line a script parses. Those fail at run time, often
+quietly (a `get` of a missing member gives null, and a check may then pass with nothing tested).
+`godot/tests/unit/test_automation_contract.gd` (`npm test -- automation_contract`) reads this document and fails naming
+every class, member, Sv member, Args field, option, runner, kind, Storage key, event and path of sections 1 to 5 that
+the game does not have; it proves itself on a sample with made-up names.
 
 **Generated** at HEAD `69494cc` with phase 15's working tree (the screens and smoke helpers as they stood when step E
 was written, then read again by its review), by reading every automation file and following every variable bound to a
-game object (section 6). Counts: 16 Sv members, 43 options and Args members, 7 runners, 36 kinds, 203 classes in
-208 rows with 783 members, 5 Storage keys, 9 events, 6 paths, 48 private members. File names without a folder are
-under `godot/src/automation/` (scripts under `scripts/godot/`); `main_game.gd` and `main_green_zone.gd` are under
-`godot/src/`. Lines a helper marks `# PROBE` (a temporary print while a recipe is being written) are left out.
+game object (section 6). Counts: 16 Sv members, 43 options and Args members, 7 runners, 36 kinds, 203 classes in 208
+rows with 783 members, 5 Storage keys, 9 events, 6 paths, 48 private members. File names without a folder are under
+`godot/src/automation/` (scripts under `scripts/godot/`); `main_game.gd` and `main_green_zone.gd` are under
+`godot/src/`. Lines a helper marks `# PROBE` (a temporary print while a recipe is being written) are left out. Moved
+here from `docs/godot-port/` at the switch-over (port phase 18), its prose brought up to date and its tables as they
+were (the test passed on them).
 
-**Not covered:** `godot/tools/*.gd` (the bake and readback tools) and `godot/tests/` reach the game too, but each fails
-on its own when a name goes; the TS side of the twin scripts (`ts_trace.mjs`'s page, `ts_shots.mjs`, the dumps and
-bakes) reaches the TS game, whose contract is `docs/SCRIPT-CONTRACT.md`; `web_smoke.mjs` plays the web export through
-keys alone (no hook in the page: the title's and the DEBUG menu's row orders and F2 are all it relies on). The game's
-texts and data the checks expect (menu rows found by their labels, sub-level ids, markers, the order of steps in a
-scene, the mini-games each scene runs) are the TS's, listed in `docs/SCRIPT-CONTRACT.md`, section 15: the port keeps
-them as they are (the TS is the reference), so they are not repeated here.
+**Not covered:** `godot/tools/*.gd` (the sound bake, the tools-data export, the config recorder, the licences and the
+importer's check) and `godot/tests/` reach the game too, but each fails on its own when a name goes; `web_smoke.mjs`
+plays the web export through keys alone (no hook in the page: the title's and the DEBUG menu's row orders and F2 are all
+it relies on). The game's texts and data the checks expect (menu rows found by their labels, sub-level ids, markers, the
+order of steps in a scene, the mini-games each scene runs) are the TypeScript game's, which the port kept as they were
+(its list: `docs/SCRIPT-CONTRACT.md`, section 15, under the tag), so they are not repeated here.
 
 ## 1. The bridge `Sv` (automation/sv.gd)
 
-The autoload `Sv` (`project.godot`, `[autoload]`: `Sv="*res://src/automation/sv.gd"`) stands for the TS's
+The autoload `Sv` (`project.godot`, `[autoload]`: `Sv="*res://src/automation/sv.gd"`) stands for the TypeScript game's
 `window.__sv`. It has no `class_name` (it would clash with the autoload's name), and no script writes `Sv.`: Godot's
 parse check (`--check-only -s`) knows no autoload names. Scripts reach the node with `Runner.sv()` (`/root/Sv`, typed
 `Node`) and call its methods by name (`Runner.sv().call("art")`, `.get("story")`): every row here is reached by text.
 The entries hand it the game with `Runner.attach_sv(game, args, flow, story)` once the first scene is on (main_game.gd;
-main_green_zone.gd without a story), as main.ts assigns `window.__sv` after the boot. `Sv.story` is untyped
-(`RefCounted`) because the Green Zone edition loads sv.gd and must name no story class: sv.gd calls `StoryFlow`'s
-`story_ids` and `debug_play` by name (section 4, `StoryFlow`).
+main_green_zone.gd without a story), as the TypeScript game's main.ts assigned `window.__sv` after the boot. `Sv.story`
+is untyped (`RefCounted`) because the Green Zone edition loads sv.gd and must name no story class: sv.gd calls
+`StoryFlow`'s `story_ids` and `debug_play` by name (section 4, `StoryFlow`).
 
-| Member | `window.__sv` | What it is | Read by |
+| Member | The TypeScript game's `window.__sv` | What it is | Read by |
 |---|---|---|---|
 | `args` | none (the page's own URL) | the run's options (`Args`), handed over by `attach`; null before | smoke.gd |
 | `flow` | `__sv.flow` | the flow (`WalkFlow`: the full game's `Flow`, the edition's `GreenZoneFlow`); null until `attach` gives one | runner.gd |
@@ -77,9 +80,10 @@ the flags (`landscape`, `list`, `list_captures`, `greenzone`: set unless "0" or 
 `--seed` is `seed_value` (Godot's global functions). The options with no field (the "(none)" rows) are read with
 `args.param(name)` / `args.flag(name)` (or, for the playtest's, its `_flag(name, fallback)`). "Read by" lists the
 game and automation files that read the field (`args.<field>`, or the option by its name: the screens recipes open a
-TS page's address as a query of their own, `ScreensPage._param(q, name)` (`JsUrl.search_param`), "a page's query"
-below); "Passed by" the scripts that write the option on Godot's command line. Besides these, the scripts give Godot its own options: `--headless` (logic: smoke, playtest,
-trace, `--list`, `--list-captures`) or `xvfb-run -a -s "-screen 0 1280x1024x24"` with `--rendering-driver opengl3`
+page's address, a query as the TypeScript game's pages took it (`?story=7.3`), as a query of their own,
+`ScreensPage._param(q, name)` (`JsUrl.search_param`), "a page's query" below); "Passed by" the scripts that write the
+option on Godot's command line. Besides these, the scripts give Godot its own options: `--headless` (logic: smoke,
+playtest, trace, `--list`, `--list-captures`) or `xvfb-run -a -s "-screen 0 1280x1024x24"` with `--rendering-driver opengl3`
 (pixels: shot.sh, lock.mjs), and always `--path godot`, `--audio-driver Dummy`, `--fixed-fps 60`, with
 `--resolution WxH` and `--log-file <file>` for the shots; the tests run `-s res://tests/run_tests.gd`.
 
@@ -141,11 +145,11 @@ the result line is printed (`runner <what>: ok|FAILED ...`, section 2.3) and the
 | Runner | File, class | Options | Output | Exit codes | Started by |
 |---|---|---|---|---|---|
 | `latency` | latency.gd, `LatencyRunner` | `--presses=N` | the press-to-sound measures, `latency: ...` lines | 0; 1 | by hand |
-| `playtest` | playtest.gd, `PlaytestRunner` | `--skill`, `--ending`, `--choice`, `--difficulty`, `--seed`, `--from`, `--to`, `--max`, `--action-min`, `--out`, `--save` | progress lines `<n> done · <sub> <time>s <step>`; the report (stdout, and `--out`) in scripts/playtest.mjs's format; `--save`: the saved data as JSON | 0; 1 (a sub-level not finished, a page error, no ending without `--to`, any error logged) | playtest.sh; lock.mjs (through playtest.sh) |
+| `playtest` | playtest.gd, `PlaytestRunner` | `--skill`, `--ending`, `--choice`, `--difficulty`, `--seed`, `--from`, `--to`, `--max`, `--action-min`, `--out`, `--save` | progress lines `<n> done · <sub> <time>s <step>`; the report (stdout, and `--out`) in the TypeScript game's playtest format (scripts/playtest.mjs's); `--save`: the saved data as JSON | 0; 1 (a sub-level not finished, a page error, no ending without `--to`, any error logged) | playtest.sh; lock.mjs (through playtest.sh) |
 | `screens` | screens.gd, `ScreensRunner` (+ captures.gd, screens_page.gd, screens_<area>.gd) | `--scenario`, `--out`, `--capture`, `--list`, `--list-captures`, `--size`, `--landscape`, `--art`, `--edition`, `--seed` | PNGs (`--out`: a .png or a folder); `shot ...` lines; with `--list`: `scenario <id>` and `group <name>` lines; with `--list-captures`: `capture <id> <shot>...` lines | 0; 1; 3 (no renderer: headless) | shot.sh, screens.sh (`--list`), lock.mjs |
 | `smoke` | smoke.gd, `Smoke` (+ smoke_band.gd, smoke_fights.gd, smoke_games.gd) | `--group`, `--story`, `--sub-levels`, `--auto`, `--skill`, `--ending`, `--choice`, `--seed`, `--max`, `--edition` | `smoke <group>` / `smoke <group>: ok\|FAILED`, `smoke <id>`, `smoke sub-levels: ...`, the checks' `  ok` / `  FAIL` lines | 0; 1 | smoke.sh |
 | `speed` | speed.gd, `SpeedRunner` (extends `TraceRunner`) | `--story`, `--auto`, `--skill`, `--ending`, `--choice`, `--difficulty`, `--seed`, `--max`, `--steps` | `speed ...` lines: logic, frame and whole-frame times | 0; 1 | by hand |
-| `trace` | trace.gd, `TraceRunner` | `--greenzone` with `--skip=game`, or `--story` with `--auto=1` (and `--skill`, `--ending`, `--choice`, `--difficulty`, `--seed`, `--max`); `--inputs`, `--steps`, `--out` | the JSONL trace (`--out`: one line per step, ts_trace.mjs's fields); `trace: <run>, N steps -> <out> (N draws)` | 0; 1 | trace.sh |
+| `trace` | trace.gd, `TraceRunner` | `--greenzone` with `--skip=game`, or `--story` with `--auto=1` (and `--skill`, `--ending`, `--choice`, `--difficulty`, `--seed`, `--max`); `--inputs`, `--steps`, `--out` | the JSONL trace (`--out`: one line per step, the fields trace_diff.mjs compares); `trace: <run>, N steps -> <out> (N draws)` | 0; 1 | trace.sh |
 | `walk` | walk.gd, `WalkRunner` | `--stage`, `--steps`, `--art`, `--world`, `--size` | `walk <stage>: ...` and its measures | 0; 1 | by hand |
 
 ### 2.3 The lines and files the scripts read
@@ -163,22 +167,23 @@ the result line is printed (`runner <what>: ok|FAILED ...`, section 2.3) and the
 | `screens: <message>` | `ScreensRunner`'s failures and notes | shot.sh, lock.mjs |
 | `OpenGL API <version> ... Using Device: <name>` | Godot itself, at the start of a run with a renderer | lock.mjs (renderer.txt: a check on another renderer says so) |
 | `ERROR`, `SCRIPT ERROR`, `USER ERROR`, `USER SCRIPT ERROR` (and 3 lines after) | Godot's log (`--log-file`) | shot.sh (on a failure); trace.sh (`grep -E "error\|ERROR\|runner"`) |
-| the playtest report: `Page errors`, `not finished`, `Ending reached`, its tables | `PlaytestRunner` (`build_report`: scripts/playtest.mjs's format, number for number) | lock.mjs (prints the lines matching `/Page errors\|not finished\|Ending reached\|Error\|error logged/`, compares the file byte for byte with docs/baselines-godot/playtest-<id>.md); compare_playtest.mjs (the TS's report format) |
-| the saved data (`--save`): every storage item under its TS key `supervillained:<name>`, `JSON.stringify(data, null, 2)` and a line break | `PlaytestRunner.saved_data`, `pretty` | lock.mjs (byte for byte with docs/baselines-godot/save-<id>.json); compare_save.mjs |
-| the trace (`--out`, JSONL): `step`, `scene`, `draws`, `kind`, `gx`, `gy`, `time`, then the walk's or the story's fields (`facing`, `playerState`, ..., `sub`, `meters`, `flags`, `metrics`, `minis`, `finished`, `walk`) | `TraceRunner.line` | trace_diff.mjs (against ts_trace.mjs's: `d:` fields within 1e-6, the rest exactly) |
-| the trace's input file (`--inputs`): `[{step, override: null or {x, y, run, guard}, trigger, pushTap}]` | route_inputs.mjs, by hand | `TraceRunner._apply` |
-| the PNGs: `<out>/<shot>.png` (a capture's), `docs/screens-godot/<id>.png`, `docs/screens-godot/[landscape/][WxH/][art-new/]<shot>.png`, `environments/<bank>/<label>.png`, `exits/`, `exits-new/` | `ScreensRunner.shot` (`out_path`, `group_dir`) | lock.mjs (hashes), side_by_side.py and contact_sheet.py (the sheets) |
+| the playtest report: `Page errors`, `not finished`, `Ending reached`, its tables | `PlaytestRunner` (`build_report`: the TypeScript game's scripts/playtest.mjs format, number for number) | lock.mjs (prints the lines matching `/Page errors\|not finished\|Ending reached\|Error\|error logged/`, compares the file byte for byte with docs/baselines/playtest-<id>.md); compare_playtest.mjs (the same format) |
+| the saved data (`--save`): every storage item under the TypeScript game's localStorage key `supervillained:<name>`, `JSON.stringify(data, null, 2)` and a line break | `PlaytestRunner.saved_data`, `pretty` | lock.mjs (byte for byte with docs/baselines/save-<id>.json); compare_save.mjs |
+| the trace (`--out`, JSONL): `step`, `scene`, `draws`, `kind`, `gx`, `gy`, `time`, then the walk's or the story's fields (`facing`, `playerState`, ..., `sub`, `meters`, `flags`, `metrics`, `minis`, `finished`, `walk`) | `TraceRunner.line` | trace_diff.mjs (against an earlier trace, `npm run trace -- ... --against=<jsonl>`: `d:` fields within 1e-6, the rest exactly) |
+| the trace's input file (`--inputs`): `[{step, override: null or {x, y, run, guard}, trigger, pushTap}]` | scripts/godot/inputs/*.json, or a file written by hand | `TraceRunner._apply` |
+| the PNGs: `<out>/<shot>.png` (a capture's), `docs/screens/<id>.png`, `docs/screens/[landscape/][WxH/][art-new/]<shot>.png`, `environments/<bank>/<label>.png`, `exits/`, `exits-new/` | `ScreensRunner.shot` (`out_path`, `group_dir`) | lock.mjs (hashes); the owner's eye |
 | exit codes: 0 every check passed; 1 a check failed or an error was logged; 2 no result (the runner's watchdog, `WATCHDOG_SECONDS`); 3 refused (a screenshot headless); 124 the shell's `timeout` | `Runner.start`, the scripts' `timeout` | every script (shot.sh, screens.sh, smoke.sh, playtest.sh, trace.sh, lock.mjs) |
 
 ## 3. Kinds
 
-Every scene, step and mini-game has `kind: String`, the TS class name (godot/CLAUDE.md, rule 13), where the TS scripts
-read `constructor.name`. The automation compares them as strings (`top_kind() == "TitleScene"`, `until_kind(...)`,
-`skip_to("WalkStep")`, `sc.current.kind == "ResumeStep"`, lists of kinds), so a kind that changes (a class renamed in
-the TS and the port, a subclass that forgets to set it) fails only at run time. "Set in" is where the game (or the
-automation, for its own scenes and steps) sets the kind (`kind = "X"` in `_init`, or the `var kind` default:
-`"Object"` for the steps the TS makes as object literals, `"MiniGame"` for the base); "Compared in" the automation
-files that write it. The trace writes the running step's kind (`"Object"`, `"ResumeStep"`, null) as the TS's.
+Every scene, step and mini-game has `kind: String`, the class name (the TypeScript game's for the ported ones, where its
+scripts read `constructor.name`; `CLAUDE.md`, "The Godot rules", rule 13). The automation compares them as strings
+(`top_kind() == "TitleScene"`, `until_kind(...)`, `skip_to("WalkStep")`, `sc.current.kind == "ResumeStep"`, lists of
+kinds), so a kind that changes (a class renamed, a subclass that forgets to set it) fails only at run time. "Set in" is
+where the game (or the automation, for its own scenes and steps) sets the kind (`kind = "X"` in `_init`, or the
+`var kind` default: `"Object"` for the steps the TypeScript game made as object literals, `"MiniGame"` for the base);
+"Compared in" the automation files that write it. The trace writes the running step's kind (`"Object"`, `"ResumeStep"`,
+null) as the TypeScript game's trace did.
 
 ### 3.1 Scenes (`SvScene.kind`, `Runner.top_kind()`)
 
@@ -508,7 +513,7 @@ The automation's own scenes, steps, hooks and audio stand-ins extend game classe
 
 ### 4.11 Keys read from the dictionaries the game returns (documentation only: not checked by the test)
 
-A member typed `Dictionary` or `Variant` (or `Array[Dictionary]`) whose keys the automation reads by name (`d["sub"]`, `d.get("phase")`): the keys are the TS's field names (camelCase where the TS writes them so), and a renamed key reads as null with no error. `X.f()` is a method's result, `X.v` a member's value, `.k` a key's value read further, `[]` an array's entries. The analysis follows a dictionary through variables typed `Dictionary` or `Variant`, and by hand through the automation's helpers that hand it on (`Smoke._saved()`, `PlaytestRunner.build_report`'s log, `SmokeBand._band_now()`); the dictionaries the automation builds itself (a check's state, `SmokeFights`' fight states) are not listed.
+A member typed `Dictionary` or `Variant` (or `Array[Dictionary]`) whose keys the automation reads by name (`d["sub"]`, `d.get("phase")`): the keys are the TypeScript game's field names (camelCase where it wrote them so), and a renamed key reads as null with no error. `X.f()` is a method's result, `X.v` a member's value, `.k` a key's value read further, `[]` an array's entries. The analysis follows a dictionary through variables typed `Dictionary` or `Variant`, and by hand through the automation's helpers that hand it on (`Smoke._saved()`, `PlaytestRunner.build_report`'s log, `SmokeBand._band_now()`); the dictionaries the automation builds itself (a check's state, `SmokeFights`' fight states) are not listed.
 
 - `Actor.behavior`: `kind` (smoke.gd)
 - `BridgeGame.cfg`: `BITE_X`, `CREST`, `CROSS_EACH`, `OPENINGS`, `SWELL_RATE`, `SWING`, `SWING_RATE` (screens_boards.gd, smoke.gd)
@@ -558,7 +563,7 @@ A member typed `Dictionary` or `Variant` (or `Array[Dictionary]`) whose keys the
 
 ### 4.12 Storage keys (reached by text)
 
-The saves are one JSON file per key under `Storage.dir` (the TS's localStorage items `supervillained:<key>`). The
+The saves are one JSON file per key under `Storage.dir` (the TypeScript game's localStorage items `supervillained:<key>`). The
 automation writes and reads these keys by their text (or through the game's constant): a renamed key reads as null,
 with no error. Besides them, `PlaytestRunner.saved_data` (`--save`) writes every file under `Storage.dir` as
 `supervillained:<name>`, and `Smoke` copies the folder for its second pages (`_files_of`, `_put_files`). The test checks
@@ -576,7 +581,7 @@ that some file under `godot/src/` outside `automation/` still holds each key's t
 ### 4.13 Events the automation listens to (reached by text)
 
 The Green Zone walk's events go through the scene's `Emitter` (`GameScene.events`, `Emitter.on(name, handler)`) by
-name, with Dictionary payloads holding the TS's keys (systems/green_zone/events.gd documents them): a renamed event
+name, with Dictionary payloads holding the TypeScript game's keys (systems/green_zone/events.gd documents them): a renamed event
 is never heard, with no error, and the check counting it fails or passes on nothing. The test checks that some file
 under `godot/src/` outside `automation/` still emits each (`emit("<name>"`).
 
@@ -600,7 +605,7 @@ path exists (a file, or a folder for a path ending in `/`).
 
 | Path | What it is | Files |
 |---|---|---|
-| `res://data/green_zone_edition.json` | the edition's data (`EDITION_BOOT`), dumped from src/greenZoneEdition.ts | smoke.gd |
+| `res://data/green_zone_edition.json` | the edition's data (`EDITION_BOOT`), dumped during the port from the TypeScript game's src/greenZoneEdition.ts | smoke.gd |
 | `res://data/levels/level1.json` | the Green Zone level (`LEVEL_1`: its `palette`) | smoke.gd |
 | `res://data/maps/` | every story map's JSON (`key`, `buildings`), read in file order for the `textures` group | smoke.gd |
 | `res://data/themes.json` | the stages' palettes (`THEMES`) | smoke.gd |
@@ -609,61 +614,62 @@ path exists (a file, or a folder for a path ending in `/`).
 
 ## 5. Private members the automation reaches
 
-Each of these is a member the class keeps to itself (a leading underscore: the TS's `private` or `protected`, or a
-Godot-only helper), reached by the automation because the TS script reaches the TS's twin (docs/SCRIPT-CONTRACT.md,
-section 17, lists the TS's), or because no public member says what a check needs. A refactor that renames or folds one
-breaks the file listed without any public API changing.
+Each of these is a member the class keeps to itself (a leading underscore: the TypeScript game's `private` or
+`protected`, or a Godot-only helper), reached by the automation because the TypeScript game's script reached its twin
+there (its list, `docs/SCRIPT-CONTRACT.md`, section 17, is under the tag `web-ts-final`), or because no public member
+says what a check needs. The scripts the "Why" column names (story-smoke.mjs, screenshot.mjs, lockCaptures.mjs) are the
+TypeScript game's. A refactor that renames or folds one breaks the file listed without any public API changing.
 
 | Class | Member | Files | Why |
 |---|---|---|---|
 | `AudioEngine` | `_process()` | smoke.gd | the buses' gains move in the engine's `_process` on real time, which the runner's steps do not run: the `menus` check gives it the 700 ms it waited |
 | `BandPad` | `_anim` | smoke_band.gd | whether a pad still plays its strike (the band page's pads, `window.__bandPage` in story-smoke.mjs) |
 | `BandPage` | `_drummer` | smoke_band.gd | whether the drummer still plays (as `_anim`) |
-| `BandPage` | `_pads` | smoke_band.gd | the pads, tapped at their rectangles as story-smoke.mjs taps the TS page's |
-| `BandPage` | `_play` | screens_story.gd, smoke_band.gd | PLAY, tapped at its rectangle or pressed as the TS scripts press it |
+| `BandPage` | `_pads` | smoke_band.gd | the pads, tapped at their rectangles as the TypeScript game's story-smoke.mjs tapped its page's |
+| `BandPage` | `_play` | screens_story.gd, smoke_band.gd | PLAY, tapped at its rectangle or pressed as the TypeScript game's scripts pressed it |
 | `BandPage` | `_player` | smoke_band.gd | the loop player, read past its page (`window.__bandPage`'s player in story-smoke.mjs) |
-| `BandPage` | `_press()` | screens_story.gd | presses PLAY as screenshot.mjs's `band` scenario presses it |
+| `BandPage` | `_press()` | screens_story.gd | presses PLAY as screenshot.mjs's `band` scenario pressed it |
 | `BandThing` | `_struck` | smoke_band.gd | the radiator's shake after a strike (`struck` in screenshot.mjs) |
 | `BookScene` | `_turn()` | debug_menu.gd, screens_story.gd | DEBUG > BAND and the `band` scenario open the Book on its band spread: no public way to turn to a spread |
 | `Build` | `_gen_keys()` | smoke.gd | the `textures` group lists every texture the boot builds, the generated keys as the build iterates them |
-| `CardLayer` | `_shown` | screens.gd | the card shown and whether it is big (`cards.shown?.big`): the STORY UI moments' check, the twin of ts_shots.mjs's, which reads the TS's private twin |
-| `Combat` | `_def` | smoke_fights.gd | the fight's leash (`def.leash`): story-smoke.mjs reads the TS's private twin |
-| `Combat` | `_snapshots` | smoke_fights.gd | where the foe stood as the fight started (`cb.snapshots`): story-smoke.mjs reads the TS's private twin |
-| `DialogueBox` | `_choice_list` | screens.gd | the choice wheel's buttons (`d.choiceList.buttons`): the STORY UI moments' check, the twin of ts_shots.mjs's, which reads the TS's private twin |
-| `DialogueBox` | `_full` | screens.gd, screens_story.gd | the whole line being typed (`d.full`): the STORY UI moments' check, the twin of ts_shots.mjs's, which reads the TS's private twin |
-| `DialogueSteps.AskStep` | `_speaker` | screens.gd | the running step's speaker (`cur?.speaker`): the STORY UI moments' check, the twin of ts_shots.mjs's, which reads the TS's private twin |
-| `DialogueSteps.AskStep` | `_t` | smoke.gd | the question's own clock (`__sv.top().current?.t`): story-smoke.mjs reads the TS's private twin |
-| `DialogueSteps.AskStep` | `_views` | screens.gd | the choices offered (`cur.views`): the STORY UI moments' check, the twin of ts_shots.mjs's, which reads the TS's private twin |
-| `DialogueSteps.SayStep` | `_speaker` | screens.gd | the line's speaker (`cur.speaker`): the STORY UI moments' check, the twin of ts_shots.mjs's, which reads the TS's private twin |
-| `DialogueSteps.SayStep` | `_text` | screens.gd | the line's own text (`cur.text`): the STORY UI moments' check, the twin of ts_shots.mjs's, which reads the TS's private twin |
+| `CardLayer` | `_shown` | screens.gd | the card shown and whether it is big (`cards.shown?.big`): the STORY UI moments' check (its twin on the TypeScript game, during the port, read the private twin) |
+| `Combat` | `_def` | smoke_fights.gd | the fight's leash (`def.leash`): story-smoke.mjs read the private twin |
+| `Combat` | `_snapshots` | smoke_fights.gd | where the foe stood as the fight started (`cb.snapshots`): story-smoke.mjs read the private twin |
+| `DialogueBox` | `_choice_list` | screens.gd | the choice wheel's buttons (`d.choiceList.buttons`): the STORY UI moments' check (its twin on the TypeScript game, during the port, read the private twin) |
+| `DialogueBox` | `_full` | screens.gd, screens_story.gd | the whole line being typed (`d.full`): the STORY UI moments' check (its twin on the TypeScript game, during the port, read the private twin) |
+| `DialogueSteps.AskStep` | `_speaker` | screens.gd | the running step's speaker (`cur?.speaker`): the STORY UI moments' check (its twin on the TypeScript game, during the port, read the private twin) |
+| `DialogueSteps.AskStep` | `_t` | smoke.gd | the question's own clock (`__sv.top().current?.t`): story-smoke.mjs read the private twin |
+| `DialogueSteps.AskStep` | `_views` | screens.gd | the choices offered (`cur.views`): the STORY UI moments' check (its twin on the TypeScript game, during the port, read the private twin) |
+| `DialogueSteps.SayStep` | `_speaker` | screens.gd | the line's speaker (`cur.speaker`): the STORY UI moments' check (its twin on the TypeScript game, during the port, read the private twin) |
+| `DialogueSteps.SayStep` | `_text` | screens.gd | the line's own text (`cur.text`): the STORY UI moments' check (its twin on the TypeScript game, during the port, read the private twin) |
 | `Game` | `_frame()` | speed.gd | the speed runner times one frame as the loop calls it |
 | `Game` | `_step()` | speed.gd | the speed runner times one logic step as the loop calls it |
-| `Hud` | `_radar` | smoke.gd | the radar, for its centre (`hud.radar.center`): story-smoke.mjs reads the TS's private twin |
-| `KeyboardDevice` | `_CODES` | screens_page.gd | the page's keys: a KeyboardEvent code back to Godot's key, so a recipe presses keys as the TS's page does |
+| `Hud` | `_radar` | smoke.gd | the radar, for its centre (`hud.radar.center`): story-smoke.mjs read the private twin |
+| `KeyboardDevice` | `_CODES` | screens_page.gd | the page's keys: a KeyboardEvent code back to Godot's key, so a recipe presses keys as the TypeScript game's page did |
 | `Loop.GameLoop` | `_fixed` | smoke_fights.gd | the toll checks step the game through the loop's own callbacks, polling after each logic step (`__sv.step(n)` with a check between steps) |
 | `Loop.GameLoop` | `_render` | smoke_fights.gd | as `_fixed`: the one render after the steps |
 | `Loop.GameLoop` | `_update` | smoke_fights.gd | as `_fixed`: one logic step |
-| `NoticeStack.Notice` | `_text` | screens.gd | whether a notice shows in full (its text and alpha): the STORY UI moments' check, the twin of ts_shots.mjs's, which reads the TS's private twin |
+| `NoticeStack.Notice` | `_text` | screens.gd | whether a notice shows in full (its text and alpha): the STORY UI moments' check (its twin on the TypeScript game, during the port, read the private twin) |
 | `Popups` | `_live` | smoke_band.gd, smoke_fights.gd | the words on screen (the popups still alive), which no public member lists |
-| `Radar` | `_center` | smoke.gd | where the radar is (`hud.radar.center`): story-smoke.mjs reads the TS's private twin |
-| `StoryFlow` | `_open_book()` | screens_story.gd | the TS calls the private `openBook()` (`window.__sv.flow.story.openBook()` in screenshot.mjs) |
+| `Radar` | `_center` | smoke.gd | where the radar is (`hud.radar.center`): story-smoke.mjs read the private twin |
+| `StoryFlow` | `_open_book()` | screens_story.gd | the TypeScript game's scripts called the private `openBook()` (`window.__sv.flow.story.openBook()` in screenshot.mjs) |
 | `StoryFlow` | `_replaying` | smoke_band.gd | the band's replay of a finished 8.2: the check sets the flag StoryFlow keeps for a replayed sub-level before `debug_play` |
-| `StoryFlow` | `_show_ending()` | screens.gd, screens_menus.gd | the TS calls the private `showEnding()` (docs/SCRIPT-CONTRACT.md, section 4) |
-| `StoryHud` | `_objective_shown` | screens.gd | whether the objective notice shows (`objectiveShown`): the STORY UI moments' check, the twin of ts_shots.mjs's, which reads the TS's private twin |
-| `StoryScene` | `_notices` | screens.gd, smoke_fights.gd | the scene's notice stack (`notices`): story-smoke.mjs reads the TS's private twin, and ts_shots.mjs too |
+| `StoryFlow` | `_show_ending()` | screens.gd, screens_menus.gd | the TypeScript game's scripts called the private `showEnding()` |
+| `StoryHud` | `_objective_shown` | screens.gd | whether the objective notice shows (`objectiveShown`): the STORY UI moments' check (its twin on the TypeScript game, during the port, read the private twin) |
+| `StoryScene` | `_notices` | screens.gd, smoke_fights.gd | the scene's notice stack (`notices`): story-smoke.mjs read the private twin, and so did the STORY UI moments' twin on the TypeScript game, during the port |
 | `SvInput` | `_pointer` | smoke.gd | touches handed straight to the game's pointer handlers, as the canvas hands them |
 | `SvRandom` | `_a` | smoke.gd | a second page of the same run saves and puts back the random stream's state |
 | `SvRandom` | `_seeded` | smoke.gd | as `_a` |
-| `Threats` | `_ball_timer` | screens.gd, screens_walk.gd | the recipe sets it to 0 as the TS's writes `threats.ballTimer = 0` (screenshot.mjs, lockCaptures.mjs) |
-| `Threats` | `_cat_timer` | screens.gd, screens_walk.gd | the recipe sets it to 0 as the TS's writes `threats.catTimer = 0` (screenshot.mjs, lockCaptures.mjs) |
+| `Threats` | `_ball_timer` | screens.gd, screens_walk.gd | the recipe sets it to 0 as the TypeScript game's scripts wrote `threats.ballTimer = 0` (screenshot.mjs, lockCaptures.mjs) |
+| `Threats` | `_cat_timer` | screens.gd, screens_walk.gd | the recipe sets it to 0 as the TypeScript game's scripts wrote `threats.catTimer = 0` (screenshot.mjs, lockCaptures.mjs) |
 | `TitleScene` | `_footer_x` | screens_menus.gd | the footer's place, tapped (`__sv.top().footer.x` in screenshot.mjs) |
 | `TitleScene` | `_footer_y` | screens_menus.gd | as `_footer_x` |
-| `TouchControls` | `_run_btn` | smoke.gd | whether the RUN button shows (`controls.runBtn`): story-smoke.mjs reads the TS's private twin |
-| `WalkStep` | `_combat` | screens_fights.gd, smoke_fights.gd | the walk's fight (`combat`; WalkStep is module-private in the TS): story-smoke.mjs reads the TS's private twin |
-| `WalkStep` | `_def` | smoke_band.gd | the walk's objective (`c.def.objective`): story-smoke.mjs reads the TS's private twin |
-| `WalkStep` | `_goal` | smoke_band.gd | the walk's goal (`c.goal`): story-smoke.mjs reads the TS's private twin |
-| `WalkStep` | `_need` | smoke_fights.gd | the walk's need (`c.need`): story-smoke.mjs reads the TS's private twin |
-| `WalkStep` | `_pickups` | smoke_fights.gd | the pickups left (`c.pickups`): story-smoke.mjs reads the TS's private twin |
+| `TouchControls` | `_run_btn` | smoke.gd | whether the RUN button shows (`controls.runBtn`): story-smoke.mjs read the private twin |
+| `WalkStep` | `_combat` | screens_fights.gd, smoke_fights.gd | the walk's fight (`combat`; WalkStep was module-private in the TypeScript game): story-smoke.mjs read the private twin |
+| `WalkStep` | `_def` | smoke_band.gd | the walk's objective (`c.def.objective`): story-smoke.mjs read the private twin |
+| `WalkStep` | `_goal` | smoke_band.gd | the walk's goal (`c.goal`): story-smoke.mjs read the private twin |
+| `WalkStep` | `_need` | smoke_fights.gd | the walk's need (`c.need`): story-smoke.mjs read the private twin |
+| `WalkStep` | `_pickups` | smoke_fights.gd | the pickups left (`c.pickups`): story-smoke.mjs read the private twin |
 
 ## 6. How to regenerate
 
@@ -698,9 +704,10 @@ automation. The steps, from the repository root:
    check of the members: every name after a dot in an automation file that this document does not hold should be
    Godot's (`append`, `process_frame`...), an inner class written as `Outer.Inner`, or the automation's own.
 5. **Private members (section 5).** `grep -rnoE '\._[a-z][a-z_]*' godot/src/automation` and the private names among
-   the reaches by text; each with the line's reason (usually the TS recipe's own private reach, named in a comment).
-6. Run `flock build/godot.lock npm run --silent godot:test -- automation_contract`: it fails naming whatever the
-   document lists that the game does not have (a stale row, or a name the change took away).
+   the reaches by text; each with the line's reason (for the port's recipes, the TypeScript game's own private reach,
+   named in a comment; for a new one, why no public member serves).
+6. Run `npm test -- automation_contract`: it fails naming whatever the document lists that the game does not have (a
+   stale row, or a name the change took away).
 
 This document was generated by a throwaway analyzer doing steps 1 to 5 mechanically (a typed-chain follower over the
 automation's GDScript, with the reaches by text placed by hand), then checked against a second analyzer written apart

@@ -1,5 +1,11 @@
 # SUPERVILLAINED on Godot: the port plan
 
+> **Done (2026-12-18).** The port ended with phase 18, the switch-over: the Godot project in `godot/` is the game, the
+> TypeScript game was removed from the branch and is kept in git under the tag `web-ts-final` (commit `68282d6`), the
+> commands lost their `godot:` prefix (`npm test`, `npm run smoke`, `npm run playtest`, `npm run android:release`...),
+> and the art lives in `godot/art/`. This folder is kept as the record of the port; the project instructions are the
+> root `CLAUDE.md`, the ledger's last state is `STATUS.md`. Paths and commands below are as they were during the port.
+
 Written on 2026-12-15 from the game at `claude/gifted-lovelace-ftvgq0` (commit `42b8657`), the four port maps of
 the TypeScript code, the Godot research and a feasibility spike run in a cloud container like the ones the
 port sessions use, then revised the same day after a review (number semantics, signing, forward references, fixtures,

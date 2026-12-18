@@ -1,8 +1,8 @@
 # SUPERVILLAINED — the story (canonical)
 
-This is the story the game plays: chapter files `src/content/campaign/chapters/ch1.ts` … `ch8.ts` are its
-implementation, and where this document and the code disagree the code is a bug. Sources,
-editions, what is attested and what is invented, and how old saves are migrated:
+This is the story the game plays: chapter files `godot/src/content/campaign/chapters/ch1.gd` … `ch8.gd` are its
+implementation (the code paths below are under `godot/src/`), and where this document and the code disagree the
+code is a bug. Sources, editions, what is attested and what is invented, and how old saves are migrated:
 [`STORY-SOURCES.md`](STORY-SOURCES.md).
 
 ## Premise
@@ -65,8 +65,8 @@ strangled January 1204) and Alexios V Mourtzouphlos (who takes the throne in 120
   (1.4), and rises with nerve, comradeship and kept oaths. **In the dream it stops at 99**: it
   can be full (100) only once the dream is over (7.9 done). **He cannot leave the dream below
   90**: at the end of 7.9, short of 90, the dream holds him and sends what he must stand up to
-  (fights, +10 each) until he has 90 (`supervillainedCap`, `canLeaveDream` in
-  `systems/campaign/rules.ts`; the owner's rule). From 90 he cannot be pushed off the lawn.
+  (fights, +10 each) until he has 90 (`supervillained_cap`, `can_leave_dream` in
+  `systems/campaign/rules.gd`; the owner's rule). From 90 he cannot be pushed off the lawn.
 - **Grace**: the *forms* he swore to or was given — his vow (2.2), the pope's prohibition at Zara
   (5.1, 5.3), the confession of the letter to Rome (5.4), the oath before the assault (7.7),
   declaring what he picks up (7.9). Breaking a form
@@ -75,7 +75,7 @@ strangled January 1204) and Alexios V Mourtzouphlos (who takes the throne in 120
 - **Standing**: what the camp and its leaders think of him; dissent costs Standing, not the level.
 - **The Wonders Book** (*Meraviglia* before version 3; opened in 3.1): what he looks at with
   wonder, and the knight's lessons of 1.2. In 8.2 every
-  marvel turns out to be furniture of the study that the dream borrowed (`campaign/home.ts`). The
+  marvel turns out to be furniture of the study that the dream borrowed (`content/campaign/home.gd`). The
   book's last marvel is **an empty pedestal**: splendour becomes something taken, melted, missing.
 - **Costumes**: in reality he is only himself (the rag cross of version 2 is gone: he falls asleep
   in his dog bed); the dream dresses him itself, in a coat of mail two sizes too big, worn from
@@ -83,7 +83,7 @@ strangled January 1204) and Alexios V Mourtzouphlos (who takes the throne in 120
   arms, a sword and a shield, come at 2.3 (the `knight` mark: sword and shield in fights). The
   vow (2.2) is recorded as the `sermon` mark. The cast wear their armour throughout the dream
   (levels 2–7; the owner's decision): Sbrimbrulòn, Confusione, Jack, Watson and Santina, on the
-  stage and in their dialogue portraits (`dreamCostume` in `systems/campaign/costumes.ts`); on the lawn and in
+  stage and in their dialogue portraits (`dream_costume` in `systems/campaign/costumes.gd`); on the lawn and in
   the study (levels 1 and 8) they are plain. Bagnaskiz keeps the faces the dream lends him (the
   marshal, the emperors). The toll is taken only by his own face and the emperor's, never the
   marshal's.
@@ -102,7 +102,7 @@ strangled January 1204) and Alexios V Mourtzouphlos (who takes the throne in 120
   first. Caught in it: a heart, and a shove off the lane. Not in the 2.3 road fight (the bark
   tutorial), not in the dream's hold (7.9), never on the lawn or in the study (levels 1 and 8), and
   never in the Green Zone (1.0). No flag, meter or book line comes of it
-  (`systems/combat/cutOff.ts`).
+  (`systems/combat/cut_off.gd`).
 - **Watson's dirty trick** (adaptation; the owner's decision): in the dream errands where he is a
   sailor of the fleet (4.3 deck to deck, 6.3 Corfu), Watson breaks off ("BACK IN A MINUTE, MAN."),
   trots to a spot beside a store near him on Zampanò's side (an orange ring) and squats; the ring
@@ -114,7 +114,7 @@ strangled January 1204) and Alexios V Mourtzouphlos (who takes the throne in 120
   it. Not in 4.1 (he hands out the errand there), not in Zara's streets (5.3), not in the dream's
   hold (7.9), never on the lawn or in the study (levels 1 and 8), never in the Green Zone (1.0,
   whose piles and pee are its own). No flag, meter or book line comes of it
-  (`systems/combat/dirtyTrick.ts`).
+  (`systems/combat/dirty_trick.gd`).
 - **Bagnaskiz's toll** (adaptation; the owner's decision: the dream is obsessed with bullying, and
   above all with Bagnaskiz, a bully nightmare that keeps coming back in other shapes, without
   crowding out the play): the lawn's bully returns as himself in five errands, among the cutpurses
@@ -131,14 +131,14 @@ strangled January 1204) and Alexios V Mourtzouphlos (who takes the throne in 120
   Not in 2.3, in level 4 (Watson's tricks and errand), in 6.3, in the dream's hold (7.9), never on
   the lawn or in the study (levels 1 and 8, where 8.3 resolves him), never in the Green Zone (1.0).
   Nothing comes back from the dream: no flag, meter or book line comes of it
-  (`systems/combat/toll.ts`).
+  (`systems/combat/toll.gd`).
 - **Zampanò's One-Dog Band** (adaptation; the owner's design): seven things in seven scenes
   make a sound he can keep, each played only by a deliberate press of the action button (or B)
   beside it, in a calm moment he can walk out of without playing it. A pink note bobs over a
   thing on the stage until it is played (the bucket on his head and Aleaume's sleeve have none).
   The first time it is a find, kept on the Wonders Book's last page,
-  THE ONE-DOG BAND, where each pad plays its sound once per tap (`systems/campaign/band.ts`,
-  `story/band.ts`). Like everything a scene does, a find is saved with the scene's attempt: SKIP
+  THE ONE-DOG BAND, where each pad plays its sound once per tap (`systems/campaign/band.gd`,
+  `story/band.gd`). Like everything a scene does, a find is saved with the scene's attempt: SKIP
   SCENE never grants one but keeps one played before it, RESTART SCENE and QUIT TO TITLE drop it,
   and a replay adds only what is new. It is never a pickup, a meter, a
   marvel or a flag, and nothing in the story depends on it. The instruments: the **Echo Bucket**
@@ -156,7 +156,7 @@ strangled January 1204) and Alexios V Mourtzouphlos (who takes the throne in 120
   errands on stages of their own, bigger than the scene's: period things to gather (bread and
   water on the road, the crowd's alms...) and foes to bark off or fight (cutpurses, Jack's lads,
   farm dogs...), like the treats and the bully of the Green Zone. Knocked down in an errand, he
-  gets up where he fell, and the foes he routed stay routed (`content/campaign/chapters/errand.ts`).
+  gets up where he fell, and the foes he routed stay routed (`content/campaign/chapters/errand.gd`).
 - **Treats** (adaptation; the owner's design: treats stay the collectible in the dream too, a dog
   dreaming of food): every stage a walk runs on has the Green Zone's bones, laid as the park lays
   them (in rows, arcs, circles, diamonds and S trails over all the ground he can reach, at the
@@ -171,7 +171,7 @@ strangled January 1204) and Alexios V Mourtzouphlos (who takes the throne in 120
   no score: the Green Zone's pee and its cleaning stay its own, and Watson's piles (his trick) stay
   his. With a sack in his mouth (7.9) or on horseback he cannot eat, nor squat; in a walk that
   holds his nerve (a pace) the warning waits. The Wonders Book counts the treats, the poops and
-  the bullies barked off them (`story/walk/forage.ts`, `systems/campaign/belly.ts`).
+  the bullies barked off them (`story/walk/forage.gd`, `systems/campaign/belly.gd`).
 - **The bullies at the treats** (adaptation; the owner's design: the cast's bullies in costume are
   the ones to bark at, the lawn's bully pug's job in the dream): in the dream's levels (2–7) a
   bully in the level's armour comes for the treats in a free walk (no sight cones, nobody chasing
@@ -183,7 +183,7 @@ strangled January 1204) and Alexios V Mourtzouphlos (who takes the throne in 120
   "FINDERS KEEPERS, MAN.", "TRIBUTE, LITTLE DOG."), and two barks near him send him running
   ("YELP!"); he is back later while treats are left. Never hostile, never a fight's foe: no
   heart, no flag, meter or book line beyond the count of bullies barked off
-  (`content/campaign/chapters/raiders.ts`, `story/walk/forage.ts`).
+  (`content/campaign/chapters/raiders.gd`, `story/walk/forage.gd`).
 - **The knight's kit** (adaptation; the owner's design: collectibles to become a knight, found by
   going round the stage as a dog does): twelve pieces of a knight's harness, one hidden on each
   dream errand's stage, off the beaten track: among the farthest ground he can reach from where
@@ -200,7 +200,7 @@ strangled January 1204) and Alexios V Mourtzouphlos (who takes the throne in 120
   attempt, a replay adds only what is new, and nothing in the story depends on it: no meter,
   marvel, flag or choice, and nothing physical comes back from the dream (it is in the Book, not
   in the study). The 2.3 arms (sword, belt and shield, the `knight` mark) stay as they were
-  (`systems/campaign/kit.ts`, `story/walk/forage.ts`).
+  (`systems/campaign/kit.gd`, `story/walk/forage.gd`).
 - **Period words**: the dream's characters speak a few of the witnesses' own words (the holy
   voyage, *crucesignati*, pilgrims, *messire*, dromons and *uissiers*, *li rike homme* and *li
   povre chevalier*, Latins and barbarians, the year 6711, *merveille*…), taken from Barbero's
@@ -216,7 +216,7 @@ references in `STORY-SOURCES.md`); what the dream makes of it. *Adaptation* = in
 
 | Scene | Play → consequence | Basis | Dream / invention |
 |---|---|---|---|
-| 1.0 The Green Zone | The walk in the park (`SPEC.md`): treats, pee, cats, Bagnaskiz. The treats lie here and there in small groups, like Sonic's rings (160; a poop every ~29 eaten, so 5 for all of them). Coins go to the purse. **The band's ambush** (the owner's design): Bagnaskiz, Jack and Watson are out of sight; from a quarter of the way their voices ("HE'S COMING! HE'S COMING!", "GET READY!") come from off-screen, more and more often, written only and silent (they are hiding, waiting for him: no bark before the NOW!); when Zampanò reaches the middle a big "NOW!" fills the screen and, in that same moment, they rush in from outside the view, from the sides, barking, frighten him (frozen for a moment), poop all around him and run off. He cleans up with his pee. Frightened (or bumped by the roaming pug) he can still **bark back** (the owner): the bark frees him at once, turned to the nearest of them; the ones it reaches yelp, are pushed off and hold their next pile, and each bark-back cuts the fright short (fewer piles); a dog who never barks is frozen as long as ever. | — | Reality: the bullying that defines him. |
+| 1.0 The Green Zone | The walk in the park (`docs/history/SPEC.md`): treats, pee, cats, Bagnaskiz. The treats lie here and there in small groups, like Sonic's rings (160; a poop every ~29 eaten, so 5 for all of them). Coins go to the purse. **The band's ambush** (the owner's design): Bagnaskiz, Jack and Watson are out of sight; from a quarter of the way their voices ("HE'S COMING! HE'S COMING!", "GET READY!") come from off-screen, more and more often, written only and silent (they are hiding, waiting for him: no bark before the NOW!); when Zampanò reaches the middle a big "NOW!" fills the screen and, in that same moment, they rush in from outside the view, from the sides, barking, frighten him (frozen for a moment), poop all around him and run off. He cleans up with his pee. Frightened (or bumped by the roaming pug) he can still **bark back** (the owner): the bark frees him at once, turned to the nearest of them; the ones it reaches yelp, are pushed off and hold their next pile, and each bark-back cuts the fright short (fewer piles); a dog who never barks is frozen as long as ever. | — | Reality: the bullying that defines him. |
 | 1.1 A bucket on his head | Wakes from a doze on the park's lawn, by the children's sandpit, with a sand bucket over his head; walk up through the park to the ivy gate in the hedge while it slips over his eyes; Confusione slaps it off ("THE GATE IS RIGHT HERE. GO HOME.") and he goes home through the gate. | — | Reality. The red bucket is drawn upside down on his head: walking pushes it up, standing still or barking it tips down over his eyes and the view narrows to a slit round him (the inside of the bucket). At the slap it tumbles across the lane and lies there. The ivy gate (two stone posts and an arch overgrown with ivy, over the hedge gap) stands there in this scene only; he walks under its arch to end the scene. The bucket plants the helmet of 2.1. Replaces the old premature Jerusalem dream. One-Dog Band: a bark with the bucket on is the Echo Bucket's BWOOF (adaptation). |
 | 1.2 What a knight is made of | The Professor rehearses "before the Fourth Crusade, what was a knight?" and Zampanò acts out each lesson under the desk, each one a line in the Wonders Book (THE KNIGHT'S LESSONS) and Supervillained +3: **courage** (go on to the dark corner while the floor creaks: walking on even trembling, no stopping, no charging, no turning back; the slipper was a slipper), **a great heart** (race Confusione to the desk like the old blind Doge going ashore first: +3 if first, +1 if second; size does not count), **wisdom** (ask whether a jump is prudent: look first or take counsel, +3; jumping gains nothing), **self-respect** (stand up straight in the bookcase glass: a poor knight is still a knight, +3 and Sentiment +2), **honour** (outside, Jack blocks the gap between two garden gates; turning back would be a shame, so go through: +3). | Alessandro Barbero's lecture on the knights of the time (paraphrased; `STORY-SOURCES.md`, "1.2"): fear felt and overcome; prowess and largesse, not size; prudence and counsel; the poor knight's dignity; shame and honour. | Reality; every exercise is adaptation. Loving himself (standing up straight in the glass) is the game's reading, not Barbero's. The lecture still plants the dream's voices. |
 | 1.3 The toll at the bowl | Paw (Supervillained −3) or the direct path; the hedge is always open. Flags `pawOffered`, `longWay`. | — | Reality. The bowl's CLONG becomes Venice's harbour bell. |
@@ -272,13 +272,13 @@ references in `STORY-SOURCES.md`); what the dream makes of it. *Adaptation* = in
 |---|---|---|---|
 | 7.1 Looking both ways | LOOK at the walls, the roofs, the domes (three marvels); Niketas watches back; row the young Alexios along the walls (TugGame, lost by design: ROW THE YOUNG ALEXIOS ALONG THE WALLS; THE SHOUTS SEND THE BOAT BACK, Sentiment +3) — nobody recognises him. | The city watching; the showing of the prince (Clari, Villehardouin). | Niketas has no lawn face. |
 | 7.2 The Doge's banner | 17 July 1203: follow the banner of Saint Mark through the landing; the axe-men come down from the parapet: hold your ground by the banner (a fight, 18 s, shield up) until the Venetians take the towers; carry word that the emperor has come out. | The Doge with the standard; "more than forty people told him"; the Venetians take towers (Villehardouin). | The marshal admits he did not see it. The stand is adaptation. |
-| 7.3 Stay beside Pierre | Alexios III comes out (Bagnaskiz's face). **The charge, ridden** (the `plain`): every horse in its housings, Zampanò on one of them (`entities/steed.ts`). The Count of Flanders rides first, then turns back for the camp: his battalion streams past and the herd pulls Zampanò's horse with it; his envoys ride up to fetch them back, one of them with Jack's face, who taunts him (LAST ONE HOME IS PIERRE'S LAPDOG!) and pulls harder while he speaks. Pierre will not turn back one step: ride level with his shoulder at the pace he calls (hold, AT A WALK, AT FULL SPEED, HALT on the hillock; out of step, the nerve drains). Cooks with pots and pestles; a woman with Santina's face on the walls, her words lost but for something about a red ball. Flanders, shamed, overtakes them. Across the great canal the emperor jeers (YOUR COUNT DID) and turns back; no blow. Value *Physical courage*, flag `vanguard`. | Pierre and Saint-Pol refuse to turn back; pots and pestles; the ladies who thought them angels; Flanders rides up beside them again; the great canal (Clari 45–48). "At a walk" (Barbero) and "at full speed" (Clari 47): a kept disagreement, and the dream rides both. | The ride, the calls, the herd, Jack as an envoy, the emperor's words, the window, Santina's face and the red ball are adaptation. One-Dog Band: after the ride, the cook's pot with its crescent dent, KLANG (adaptation). |
+| 7.3 Stay beside Pierre | Alexios III comes out (Bagnaskiz's face). **The charge, ridden** (the `plain`): every horse in its housings, Zampanò on one of them (`entities/steed.gd`). The Count of Flanders rides first, then turns back for the camp: his battalion streams past and the herd pulls Zampanò's horse with it; his envoys ride up to fetch them back, one of them with Jack's face, who taunts him (LAST ONE HOME IS PIERRE'S LAPDOG!) and pulls harder while he speaks. Pierre will not turn back one step: ride level with his shoulder at the pace he calls (hold, AT A WALK, AT FULL SPEED, HALT on the hillock; out of step, the nerve drains). Cooks with pots and pestles; a woman with Santina's face on the walls, her words lost but for something about a red ball. Flanders, shamed, overtakes them. Across the great canal the emperor jeers (YOUR COUNT DID) and turns back; no blow. Value *Physical courage*, flag `vanguard`. | Pierre and Saint-Pol refuse to turn back; pots and pestles; the ladies who thought them angels; Flanders rides up beside them again; the great canal (Clari 45–48). "At a walk" (Barbero) and "at full speed" (Clari 47): a kept disagreement, and the dream rides both. | The ride, the calls, the herd, Jack as an envoy, the emperor's words, the window, Santina's face and the red ball are adaptation. One-Dog Band: after the ride, the cook's pot with its crescent dent, KLANG (adaptation). |
 | 7.4 A city to visit | Alexios III has fled; Isaac restored, Alexios IV crowned. Visit with Watson: the Palace of the Lion's Mouth, the bronze Hercules, the carved column, a lamp in Niketas's courtyard (four marvels; flag `visitedCity`). | Clari's palace and pillars; Choniates's Hercules. | **The column**: carved scenes nobody can read yet. |
 | 7.5 Unpaid promises | Carry the chests, lighter each time; the Doge's rebuke; some pilgrims go to burn the mosque, the Greek neighbours defend it, and a fire burns for two days; lead a woman of Niketas's household home along the street you learned, along the Mese and up the Sphorakion street to the gate, while the fire comes up the Embolos from Perama, where the mosque was (the house has burned). She tells him not to come back. | The unpaid sums; the fire; "division between the Greeks and the Franks" (Villehardouin, Clari); the mosque (Barbero). | Replaces the old Cligès episode. |
 | 7.6 A third Alexios | Walk in with the envoys who carry the defiance, out at the same pace; fire-ships; Mourtzouphlos becomes Alexios V, Alexios IV is strangled. Bagnaskiz again, under a different crown. | Villehardouin's defiance and coup; Clari's version of the deaths. | "The dream runs out of faces." |
 | 7.7 The hole in the wall | Swear the oath: booty declared, no hand on women or clergy (Grace +5, flag `sworn`); Friday fails, mockery; Sunday absolution; **Monday, the ships at the towers**: Mourtzouphlos (Bagnaskiz) on his hillock under his scarlet tents, sending his men GO THITHER! COME HITHER!; Zampanò at the ropes of the Bishop of Soissons' flying bridge (BridgeGame, DROP THE BRIDGE ON THE TOWER, THEN HOLD HER THERE: drop it on the tower when the sea bears its end high against an opening the axe-man does not hold, then hold her against the roll and the gusts while Andrew of Dureboise, the other knight and folk a plenty go over; torn loose, drop it again; a miss shows on the bar (TOO LOW, ON STONE, AXES!) and misses in a row wait longer (STEADY!); it cannot be lost; Supervillained +3, +2 with more than one miss or tear; the board holds 1.5 s on THE BRIDGE HOLDS, then the card THE TOWER IS TAKEN). Below the wall, Aleaume goes through the hole on hands and feet — try to hold his foot (TugGame, lost by design: HOLD ALEAUME BACK BY THE FOOT; HE WRIGGLES FREE, Sentiment +6). With `comradeship` his voice guides you in; without it, only the rattle of his mail. Mourtzouphlos flees. | Clari 68–79: the agreement, the failed Friday, the bridge at the tower (74), the breach, Robert holding Aleaume's foot. | The deed is Aleaume's. Zampanò at the bridge's ropes and the bridge as a game are adaptation. One-Dog Band: inside the wall, by either route, Aleaume shakes the wall's grit out of his sleeve, chik-a-chik (Aleaume's Mail Rings; adaptation). |
 | 7.8 Whose street was it? | The city taken: LOOK at the Great Church and the Hippodrome; turn the page to Niketas's account; at his doorway Jack drags a girl from the departing household. **In a lull, call the pilgrims to their oath** (costs Sentiment; Supervillained +15, Grace +5, Standing −6, value *Kept oaths*, flag `oath: enforced`) **or stand silent** while Niketas calls them himself (`oath: silent`). Either way they let her go. | Clari's "no mischief was done to poor or to rich" against Choniates's sack and grief, side by side; Niketas's flight, the girls with mud on their faces, the girl let go when he recalls the oath (Barbero, after Niketas). | Zampanò's call and Jack are adaptation. **Decides the ending.** |
-| 7.9 The common pile | Pick up the lamp from Niketas's courtyard; declare it (Grace +6, value *An honest share*) or hide it (Grace −8, coins +3; Saint-Pol hangs a knight who kept things back). The Hercules is gone: **an empty pedestal**; the carved column now "says what everyone knew all along". Errand in the burned quarter on the way to the pile (`burnedQuarter`: streets, a wide avenue with overturned market stalls, blocks of houses, a palace garden, the burned forum, the quay with the Venetian galleys): gather the city's treasures and church lamps the looters left in the ashes (12 of 16), as sworn: an enamel of the Archangel Michael, a silver paten, a reliquary of the Cross, a bolt of samite (`Constantinople_1204_Objects`; each shown close up when picked up), and see off six looters, Jack among them (he cuts across; a fight: one sword blow or two barks each), and Bagnaskiz under a different crown, the emperor's, who takes his toll ("EVEN NOW"). **The sacks** (`story/walk/sackRace.ts`): eight looters run for the ships along the streets with sacks, from the door nearest him, Watson among them ("OOPS, MAN."); a touch, a bark or a swing and one drops his sack; carry it (slowly, no run, no bark: MMPH!) to the pile or to one of the two posts on the middle street; knocked down, it falls where he fell; a runner who reaches the quay gets away with his. Five declared or more: "MOST OF IT REACHED THE PILE" (Grace +2); fewer: "WE SWORE. THEY DID NOT."; any lost, the crowned Bagnaskiz waves from the deck of a ship ("SOME OF THEM PAY ME"); Aleaume goes ahead to wait at the pile, in the forecourt of the abbey where the booty is gathered under guard. With the lamp hidden, everything else goes to the pile; "under the cloak, one lamp does not". At the pile: gold under guard, coarse silver for poor knights. Beside it, too big for a sack, the four bronze horses of the Hippodrome and the four porphyry emperors (the Tetrarchs), each shown close up: a Venetian claims them for Venice and San Marco ("A CORNER OF SAN MARCO IS WAITING FOR THEM"; Zampanò: "TOO BIG FOR A SACK. THEY NEED A SHIP. THEY HAVE ONE."), and the Professor says where they are today: the horses and the Tetrarchs at San Marco, a reliquary of the Cross at Limburg, a paten at Halberstadt; none of them went back. **The dream's hold**: short of Supervillained 90 the dream will not let him go, and sends trials (fights against faces it has used: Jack and two knights, Bagnaskiz as the emperor with two Varangians, Watson, Jack and a knight; +10 each) until he has 90. JERUSALEM: LOADING… never loads. | Clari 81, 92, 98, 105; Villehardouin on things kept back; Choniates on statues melted for coin. | **The Wonders Book transformed**: splendour → lost possession. The column is an inscription read after the fact, not a prophecy machine. The hold is adaptation (the owner's rule). The burned quarter, the treasures and lamps in its ashes and the fight with the looters are adaptation (the oath to bring everything in: Clari 68, sworn in 7.7); so are the horses and the Tetrarchs at the pile and the Venetian's claim (they went to Venice after 1204 and stand at San Marco: the Professor's line states where they are now, no chronicle is quoted); so are the sacks running for the ships and the posts (the things kept back: Villehardouin pp. 65–66, played as a chase), and Bagnaskiz's toll among them (ADAPTATION). |
+| 7.9 The common pile | Pick up the lamp from Niketas's courtyard; declare it (Grace +6, value *An honest share*) or hide it (Grace −8, coins +3; Saint-Pol hangs a knight who kept things back). The Hercules is gone: **an empty pedestal**; the carved column now "says what everyone knew all along". Errand in the burned quarter on the way to the pile (`burnedQuarter`: streets, a wide avenue with overturned market stalls, blocks of houses, a palace garden, the burned forum, the quay with the Venetian galleys): gather the city's treasures and church lamps the looters left in the ashes (12 of 16), as sworn: an enamel of the Archangel Michael, a silver paten, a reliquary of the Cross, a bolt of samite (`Constantinople_1204_Objects`; each shown close up when picked up), and see off six looters, Jack among them (he cuts across; a fight: one sword blow or two barks each), and Bagnaskiz under a different crown, the emperor's, who takes his toll ("EVEN NOW"). **The sacks** (`story/walk/sack_race.gd`): eight looters run for the ships along the streets with sacks, from the door nearest him, Watson among them ("OOPS, MAN."); a touch, a bark or a swing and one drops his sack; carry it (slowly, no run, no bark: MMPH!) to the pile or to one of the two posts on the middle street; knocked down, it falls where he fell; a runner who reaches the quay gets away with his. Five declared or more: "MOST OF IT REACHED THE PILE" (Grace +2); fewer: "WE SWORE. THEY DID NOT."; any lost, the crowned Bagnaskiz waves from the deck of a ship ("SOME OF THEM PAY ME"); Aleaume goes ahead to wait at the pile, in the forecourt of the abbey where the booty is gathered under guard. With the lamp hidden, everything else goes to the pile; "under the cloak, one lamp does not". At the pile: gold under guard, coarse silver for poor knights. Beside it, too big for a sack, the four bronze horses of the Hippodrome and the four porphyry emperors (the Tetrarchs), each shown close up: a Venetian claims them for Venice and San Marco ("A CORNER OF SAN MARCO IS WAITING FOR THEM"; Zampanò: "TOO BIG FOR A SACK. THEY NEED A SHIP. THEY HAVE ONE."), and the Professor says where they are today: the horses and the Tetrarchs at San Marco, a reliquary of the Cross at Limburg, a paten at Halberstadt; none of them went back. **The dream's hold**: short of Supervillained 90 the dream will not let him go, and sends trials (fights against faces it has used: Jack and two knights, Bagnaskiz as the emperor with two Varangians, Watson, Jack and a knight; +10 each) until he has 90. JERUSALEM: LOADING… never loads. | Clari 81, 92, 98, 105; Villehardouin on things kept back; Choniates on statues melted for coin. | **The Wonders Book transformed**: splendour → lost possession. The column is an inscription read after the fact, not a prophecy machine. The hold is adaptation (the owner's rule). The burned quarter, the treasures and lamps in its ashes and the fight with the looters are adaptation (the oath to bring everything in: Clari 68, sworn in 7.7); so are the horses and the Tetrarchs at the pile and the Venetian's claim (they went to Venice after 1204 and stand at San Marco: the Professor's line states where they are now, no chronicle is quoted); so are the sacks running for the ships and the posts (the things kept back: Villehardouin pp. 65–66, played as a chase), and Bagnaskiz's toll among them (ADAPTATION). |
 
 ### Level 8 — Back to the Greenzone
 
@@ -291,7 +291,7 @@ references in `STORY-SOURCES.md`); what the dream makes of it. *Adaptation* = in
 
 ## Endings
 
-Decided only by 7.8 (`ending()` in `systems/campaign/rules.ts`); Grace and Standing add a line each.
+Decided only by 7.8 (`ending()` in `systems/campaign/rules.gd`); Grace and Standing add a line each.
 
 - **THE KNIGHT** (`oath: enforced`): he called the pilgrims to their oath in his own words and tells
   it that way under the desk. Not a hero: a small knight who said one true thing at the right
@@ -304,8 +304,8 @@ In both, Bagnaskiz steps aside on the lawn and the lane stays open.
 
 ## Old → new (save version 2 → 3)
 
-Level 1 rewritten by the owner, and the meters and the book renamed. `migrateV2`
-(`core/state/campaignSave.ts`) keeps everything else; the save before it is kept aside
+Level 1 rewritten by the owner, and the meters and the book renamed. `migrate_v2`
+(`core/state/campaign_save.gd`) keeps everything else; the save before it is kept aside
 (`story-v2-backup`) and a one-time notice says what changed. After the three replayed scenes
 the story goes on to the first scene not yet played: nothing finished is played again as new.
 

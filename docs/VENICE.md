@@ -8,8 +8,8 @@ both errands). Their buildings are bigger than a tile (`StoryMap.buildings`), th
 are buildings standing on open water. Every kind they place is drawn (the first delivery,
 DECISIONS.md, "Level 3's first delivery (2026-12-15)"); a kind with no drawing would show as a
 plain block as tall as the catalogue says, labelled with its name in words (SAN MARCO, PALAZZO
-DUCALE, HOUSE, GALLEY...: `blockLabel` and `VENICE_LABELS` in
-`core/assets/placeholders/buildingArt.ts`; the low ones, `vl...`, the barges and the Basilica's
+DUCALE, HOUSE, GALLEY...: `block_label` and `_VENICE_LABELS` in
+`godot/src/core/assets/placeholders/building_art.gd`; the low ones, `vl...`, the barges and the Basilica's
 inner pieces but its altar carry none) (DECISIONS.md, "Level 3 on the real Venice: three stages,
 its scenes re-staged"). The scripts are development only: nothing here ships or runs in the game.
 
@@ -19,16 +19,13 @@ Map data © OpenStreetMap contributors (ODbL).
 | --- | --- |
 | `scripts/venice/plan.py` | the three stages: rows, buildings, markers, the places the scenes use, the spots, lines and spoken lines the tests check, the floor designs and a report, into a folder of your choice (`<key>.json`, `<key>.txt`, `floor_<key>.json`, `report.json`; `--render` adds plan and isometric PNGs, with PIL) |
 | `scripts/venice/catalogue.py` | the building kinds (footprint, wall and roof heights, the 1202 brief, certainty); `check_names()` keeps the keys apart from the city's (`CITY_KINDS` in `godot/data/buildings.json`) |
-| `scripts/venice/vplan.py` | the stage model and the checks (it mirrors `systems/world/tiles.ts`, `map.ts` `circleBlocked` / `lineClear`, `buildings.ts` `buildingPieces`, `World.hidesSpot` and the floor-frame rule of `scripts/floors/carry.ts`); its copy of the legend (the grounds, the blocked ones, the props' kinds, grounds, solidity, radius and height) is checked against the game's, `godot/data/tools.json` (`LEGEND`, `Ground`, `WALKABLE_GROUNDS`, `PROP_INFO`), whenever it loads: a symbol that differs stops the planner, named |
+| `scripts/venice/vplan.py` | the stage model and the checks (it mirrors `godot/src/systems/world/tiles.gd`, `map.gd` `circle_blocked` / `line_clear`, `buildings.gd` `building_pieces`, `World.hides_spot` and the floor-frame rule of `scripts/floors/carry.ts`); its copy of the legend (the grounds, the blocked ones, the props' kinds, grounds, solidity, radius and height) is checked against the game's, `godot/data/tools.json` (`LEGEND`, `Ground`, `WALKABLE_GROUNDS`, `PROP_INFO`), whenever it loads: a symbol that differs stops the planner, named |
 | `scripts/venice/write.py` | the plan written into the game's data: the stages `godot/data/maps/venice.json`, `stMarks.json` and `lido.json` (each its theme, base, apron when it has one, rows and buildings, then its width, height and checksum), the plan `godot/data/plans/venice.json` (`VENICE_BUILDINGS`, `ST_MARKS_BUILDINGS`, `LIDO_BUILDINGS`, `VENICE_PLACES`, `ST_MARKS_PLACES`, `LIDO_PLACES`, `LEVEL3_SPOTS`, `LEVEL3_LINES`, `LEVEL3_SAYS`; a place rounded to 3 decimals), and the floor designs `3:venice`, `3:stMarks`, `3:lido` in both art manifests (every other design left as it is; `--check` only says what would change, `--floors-only` writes the designs alone) |
 | `scripts/venice/lido_trace.py` | the Lido's OpenStreetMap outline (`scripts/venice/osm/lido.json`) traced into the `lido` stage's frame |
 
-Since phase 16 of the Godot port the files under `godot/data/` are the source of the stages and
-their plan (docs/godot-port/reference/phase16-design-note.md): the writer writes nothing into the
-TS game, whose stages (`src/content/maps/storyMaps.ts`, `errands/level3.ts`, `venicePlan.ts`) stay
-as they were (the TS game is frozen: it receives no map or code change, only the art it shares with
-the port until phase 18). The floor designs still go into `public/`, which both games read until
-phase 18.
+The files under `godot/data/` are the source of the stages and their plan
+(docs/godot-port/reference/phase16-design-note.md, the data format); the floor designs go into both art banks'
+manifests, `godot/art/environment-ink*/manifest.json`.
 
 ## Changing the plan
 
@@ -48,26 +45,25 @@ python3 -I scripts/venice/write.py OUT
 repository (a copy: the art importer runs `plan.py OUT --root <copy>`, then `write.py OUT
 --floors-only --root <copy>`).
 
-Then the Godot tests, which read the data the writer wrote: `npm run godot:test -- venice_plan`
-(`test_venice_plan.gd`, the port of `tests/venicePlan.test.ts`: the buildings against the rows and
+Then the game's tests, which read the data the writer wrote: `npm test -- venice_plan`
+(`godot/tests/unit/test_venice_plan.gd`: the buildings against the rows and
 the zone, the bare masonry, the kinds' sizes, the floor designs in both banks, every marker and
 place, the room and sight of everyone the scenes stand there, the lines scripted characters walk
-and who speaks where), `-- forage` (the kit pieces of 3.2 and 3.4), `-- errand` (3.2's toll), then
-`npm run godot:smoke -- 3.1 3.2 3.3 3.4` and `npm run godot:playtest -- --from=3.1 --to=3.4`.
-`npm test`'s `tests/planWriters.test.ts` checks the writer itself (the plan made again writes
+and who speaks where), `npm test -- forage` (the kit pieces of 3.2 and 3.4), `npm test -- errand` (3.2's toll), then
+`npm run smoke -- 3.1 3.2 3.3 3.4` and `npm run playtest -- --from 3.1 --to 3.4`.
+`npm run test:tools` runs `tests/planWriters.test.ts`, which checks the writer itself (the plan made again writes
 nothing new, a copy written with `--root` is byte for byte the committed files, a moved building is
-named by `--check`, `--floors-only` writes the designs alone, the numbers as the old TS literal read
-them, `vplan.py`'s legend and `catalogue.py`'s names against the game's data); its
-`tests/venicePlan.test.ts` checks the frozen TS game's stages, not the data. A stage changed after
-phase 16 also leaves behind the fixtures the TS recorded from its maps (godot/CLAUDE.md, "Tools on
-Godot data"): the Godot tests that compare with them fail until they are recorded again.
+named by `--check`, `--floors-only` writes the designs alone, the numbers as the TypeScript game's old literal read
+them, `vplan.py`'s legend and `catalogue.py`'s names against the game's data). A changed stage also leaves behind
+the fixtures recorded from its maps by the TypeScript game during the port (`godot/tests/fixtures/`, frozen
+goldens): the tests that compare with them fail until they are recorded again on purpose by a Godot-side recorder,
+named in the commit and in `DECISIONS.md` (CLAUDE.md, "Fixtures are frozen goldens").
 
 - The plan is deterministic: the same script gives the same stages, and `write.py --check` on its
   output says nothing would change.
 - Markers ('S', '0' to '9') and the named places (`VENICE_PLACES`, `ST_MARKS_PLACES`,
-  `LIDO_PLACES` in `godot/data/plans/venice.json`) are what `content/campaign/chapters/ch3.ts` names
-  (`godot/src/content/campaign/chapters/ch3.gd` in the port, which reads them from that file): move
-  one and the scenes move with it. The spots (`LEVEL3_SPOTS`: who stands there, a dog, a man, a
+  `LIDO_PLACES` in `godot/data/plans/venice.json`) are what `godot/src/content/campaign/chapters/ch3.gd`
+  names (it reads them from that file): move one and the scenes move with it. The spots (`LEVEL3_SPOTS`: who stands there, a dog, a man, a
   thing picked up or a threshold, and the room he needs), the lines (`LEVEL3_LINES`) and the lines
   spoken (`LEVEL3_SAYS`, the tableau rule below) are written by the plan beside them; the test also
   reads the chapter (`ch3.gd`) and fails on a line said by somebody on the stage that the plan does
@@ -85,12 +81,12 @@ Godot data"): the Godot tests that compare with them fail until they are recorde
 - **Reach**: every marker and place on walkable ground the start reaches.
 - **Spots**: at least 1.0 tile of room where a dog, Pierre, the marshal or the Doge stands, 1.2 where
   a man stands and turns, 0.5 for a thing picked up, 0.45 for a threshold; nobody who stands there
-  is hidden (`World.hidesSpot`: something tall drawn after him covering a quarter of his box).
+  is hidden (`World.hides_spot`: something tall drawn after him covering a quarter of his box).
 - **Lines** scripted characters walk are clear at 0.45 (men) or 0.25 (dogs).
 - **The tableau rule**: every line said by a character other than Zampano is said where Zampano
   sees him: at most 5 tiles across (gx - gy, 80 px) and 192 px up or down of where the script has
-  Zampano. Lines said during a `followLeader` meet it by construction (the leader waits beyond 3.2
-  tiles), and so do Pierre's in 3.1 once he follows Zampano.
+  Zampano. Lines said during a `follow_leader` (`godot/src/content/campaign/chapters/helpers.gd`) meet it by
+  construction (the leader waits beyond 3.2 tiles), and so do Pierre's in 3.1 once he follows Zampano.
 - **Heights**: a kind's height (px above its footprint's diamond) is its wall plus its roof, its
   frame `16 (a + b)` wide and `8 (a + b) + height` tall, anchored at `(16 a, h)`; `a + b` at most
   12 and the height at least 12. Tall buildings stand up-screen of the ground they front; one
@@ -103,10 +99,10 @@ Godot data"): the Godot tests that compare with them fail until they are recorde
   (plan.py `--root`, then write.py `--floors-only --root`). Every building on land has its footprint
   floored too, with the floor most of the ground round it has (the ground an open drawing shows
   under its roof: a pavilion, an awning, the Basilica's screens; `floor_design` in vplan.py,
-  `floorFrameForGround(..., underBuilding)` in the game), and no masonry edge is drawn against it.
+  `floor_frame_for_ground(..., under_building)` in `godot/src/core/assets/environment.gd`), and no masonry edge is drawn against it.
 - **Ships apart**: two ships' footprints keep at least 2 tiles between them, and a ship at anchor
   (the prop 'G') 3 from any ship or another 'G' (`ships_touching` in vplan.py,
-  `tests/venicePlan.test.ts`): a drawn hull is wider than its tile, and closer ones are drawn into
+  `test_venice_plan.gd`): a drawn hull is wider than its tile, and closer ones are drawn into
   each other.
 
 ## The scale
@@ -174,7 +170,7 @@ Venetians round the crossing at places of their own (`CROWD`: (10.5, 14.5) in th
 west door, (3.5, 7.5) by the north transept, (6, 4) by the presbytery's north screen, (18.5, 18) and
 (18, 22) in the south aisle), spread so far apart in depth or across the screen that none covers a
 quarter of another (two men at the same depth need about 78 px, five h-units, between them).
-`tests/venicePlan.test.ts` checks that no man stands in front of a dog who speaks in his scene, and
+`test_venice_plan.gd` checks that no man stands in front of a dog who speaks in his scene, and
 none in front of another man of his scene (the cantor included). The same five Venetians stand in
 the church when 3.4 ends there. Every walk there lays no treats (`forage: false`).
 
@@ -212,7 +208,7 @@ second battalion where Bagnaskiz takes his toll, the last deniers anywhere); 3.4
 `MARKET` (biscuit along the shore and its jetties, bread at the market, water from the monks' well).
 The surcoat hides at the tip of the market's jetty (59.5, 38.5), the lance where the camp's road
 ends at the island's NNE tip (6.5, 29.5; on the beach at (6.5, 4.5) before the narrowing above): 54
-tiles apart (`kitHideout`, `tests/forage.test.ts`; `npm run smoke -- kit` finds both).
+tiles apart (`kit_hideout` in `godot/src/systems/story/forage.gd`, `test_forage.gd`; `npm run smoke -- kit` finds both).
 
 ## The drawings
 
@@ -221,9 +217,8 @@ kind the stages place; a level-3 kind of `BUILDINGS` (`VENICE_KINDS` in the game
 `godot/data/buildings.json`, zone `ch03_venice`; ships and boats `water`) with no drawing shows as its
 labelled block. The drawings to redraw are listed in docs/BACKLOG.md, section 6. A delivery goes into each bank,
 identically, as the zone `ch03_venice`'s `buildings` entry (an image and one frame per kind,
-`{ x, y, w, h, anchorX, anchorY }`, in the frame contract above); `buildBuildingTextures` packs each
+`{ x, y, w, h, anchorX, anchorY }`, in the frame contract above); `build_building_textures` (`godot/src/core/assets/build.gd`) packs each
 zone's delivered drawings on its own page, and a kind a bank lacks stays its block. The props keep
 their letters and frames (redrawn for the zone at the same size); the floors use the zone's
 existing frame names until new ones are delivered. When drawings come, look at the scenes again:
-`npm run godot:test -- venice_plan` (`test_venice_plan.gd`, the port of `tests/venicePlan.test.ts`)
-measures what hides a spot with the delivered frame's size.
+`npm test -- venice_plan` (`test_venice_plan.gd`) measures what hides a spot with the delivered frame's size.

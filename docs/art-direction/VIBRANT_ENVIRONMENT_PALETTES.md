@@ -27,9 +27,11 @@ pollution, metal and small accents now use separate luminance-ordered ramps.
 ## Production method
 
 In this repository the vibrant pass is a second bank on trial, beside the current one:
-`public/environment-ink/` is the current Color Ink delivery (v1, what the game shows by default)
-and `public/environment-ink-vibrant/` is this recolour, shown when OPTIONS > ART is set to
-NEW (TEST) (a temporary testing option; `?art=new` in the address starts one visit in it).
+`godot/art/environment-ink/` is the current Color Ink delivery (v1, OPTIONS > ART: CURRENT)
+and `godot/art/environment-ink-vibrant/` is this recolour, shown when OPTIONS > ART is set to
+NEW (TEST), what fresh settings start with (a temporary testing option; `?art=new` in the web build's address, or
+`--art=new` after `--` on the desktop, starts one visit in it). The game reads both from `godot/art/`
+(`godot/src/core/assets/environment.gd`).
 `scripts/recolor_environment_atlases.py` reads the current bank and writes the vibrant one; it
 reproduces the delivered vibrant PNGs pixel for pixel.
 
@@ -43,14 +45,18 @@ The script:
 - updates the manifest's generated-art fallback palettes;
 - writes `vibrant-palette-report.json` with alpha hashes and changed-pixel counts.
 
-Run from the repository root (needs Python 3 with Pillow):
+Run from the repository root (needs Python 3 with Pillow), then let Godot import the new pixels and check:
 
 ```bash
 python3 scripts/recolor_environment_atlases.py
-npm test
-npm run build
+npm run prepare
+npm run tools-data
+npm run verify
 npm run screens:environments
 ```
+
+`npm run tools-data` brings the Green Zone edition's cut bank manifests (`godot/data/edition/`) in step with the
+banks' (`npm run verify` fails while they differ).
 
 ## Concept study
 
@@ -73,5 +79,6 @@ atlas geometry, alpha, anchors and frame boundaries required by the renderer.
 - Water animation frames share one material family and do not create multicolor seams.
 - Grayscale navigation and depth remain readable.
 - Tests verify 15 banks, 104 native frames per bank, material-separated manifest colors, unchanged
-  frame geometry and the generated alpha-invariance report.
+  frame geometry and the generated alpha-invariance report (`godot/tests/unit/test_environment_assets.gd`,
+  `npm test -- environment_assets`).
 

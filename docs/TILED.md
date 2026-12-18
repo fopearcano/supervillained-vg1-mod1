@@ -7,12 +7,11 @@ brought back: `npm run tiled:export` makes the package, someone edits it in Tile
 `godot/data/maps/greenzone.json`) and the floor designs of both art banks' manifests. The tools are in
 `scripts/tiled/` (development only, nothing ships in the game).
 
-Since phase 16 of the Godot port the TypeScript game's maps (`src/content/maps/`, `src/content/levels/level1.ts`)
-are frozen: the tools neither read nor write them, and an edit made in Tiled reaches only the Godot game. The
-floor designs still go into `public/environment-ink*/manifest.json`, which both games read until the art moves
-(phase 18). The tables the tools need (the legend, the props, the walkable grounds, the tile variants, the
-building catalogue) come from the Godot game's data through `scripts/shared/` (`docs/godot-port/reference/
-phase16-design-note.md`).
+The floor designs go into the two art banks' manifests, `godot/art/environment-ink/manifest.json` and
+`godot/art/environment-ink-vibrant/manifest.json`. The tables the tools need (the legend, the props, the walkable
+grounds, the tile variants, the building catalogue) come from the game's data (`godot/data/tools.json`, written by
+the game with `npm run tools-data`, and `godot/data/buildings.json`) through `scripts/shared/`
+(`docs/godot-port/reference/phase16-design-note.md`).
 
 ## The package (`npm run tiled:export`)
 
@@ -32,12 +31,12 @@ npm run tiled:export -- --dir <folder> --zip <file>
   has a hidden group `level N art (preview)`: the ground and props again in that level's art, locked
   and never imported (`preview` property), around that level's own floor-art layer.
 - `tilesets/<zone>/{ground,props,floor}.tsj` and `.png`: the delivered environment atlases
-  (`public/environment-ink/`) laid out one frame per cell, each frame's anchor at the same point of
+  (`godot/art/environment-ink/`) laid out one frame per cell, each frame's anchor at the same point of
   its cell and the tileset's offset putting it where the game draws it (a tile's top corner for
   ground and floor art, its centre for props). The columns are picked so the frames fill whole rows
   where they can (`sheetColumns`); Tiled makes a tile of every cell, so the cells left after the last
   frame are drawn crossed out and declared (`padding`), and the importer names one painted by mistake. `tilesets-vibrant/`: the same for the vibrant bank
-  (`public/environment-ink-vibrant/`), same tiles in the same order. `tilesets/markers.tsj`: the
+  (`godot/art/environment-ink-vibrant/`), same tiles in the same order. `tilesets/markers.tsj`: the
   markers, drawn by the exporter.
 - What the tiles mean is in their properties (`ground`, `prop`, `marker`, `auto`, `frame`), not in
   their order or layer: the importer reads tiles by property.
@@ -59,20 +58,20 @@ npm run tiled:export -- --dir <folder> --zip <file>
   data file and the keys down to its rows, `{ "file": "godot/data/maps/study.json", "path": ["rows"] }`;
   the Green Zone's with its `copies`), levels, scenes, floor designs; each tileset's cells and a hash of
   each tile's pixels). The importer compares with it. Each map's `source` property in Tiled names the same
-  data file. A map's `kind` is `errand` for the stages the TS kept in `src/content/maps/errands/levelN.ts`
-  (their data file's own `source` says so, and a tool that rewrites a data file keeps it), `story` for the
-  others, `greenzone` for the Green Zone.
+  data file. A map's `kind` is `errand` for the stages the TypeScript game kept in its errands' files (their
+  data file's own `source` names `src/content/maps/errands/levelN.ts`, the file it was exported from, and a tool
+  that rewrites a data file keeps it), `story` for the others, `greenzone` for the Green Zone.
 - The levels and scenes that stage each map (the package's folders, the map properties, the README's
-  table, the report's checks) are read from the Godot game's chapter scripts
+  table, the report's checks) are read from the game's chapter scripts
   (`godot/src/content/campaign/chapters/chN.gd`: `S.stage("key")`, `ctx.set_stage("key")`, `"stage":
   "key"`, each in the script of the sub-level `CampaignTypes.SubLevelDef.new("N.M", ..., ChN.script_N_M)`
   names; `scripts/tiled/chapters.ts`).
 - `README.md`: the guide for the person editing (generated with the maps table).
 
-The data files hold every map's final rows (the TS's generated ones, `structureStoryRows` and the
+The data files hold every map's final rows (the TypeScript game's generated ones, `structureStoryRows` and the
 Green Zone's `buildGreenZoneRows`, were written out when the maps were exported to Godot): what is
-exported is what the game plays. A package made before phase 16 (its `source` naming the TS files) still
-imports: the rows go into the data files, and the report says where they are now.
+exported is what the game plays. A package made before phase 16 of the port (its `source` naming the TypeScript
+game's files) still imports: the rows go into the data files, and the report says where they are now.
 
 ## Bringing the edits back (`npm run tiled:import`)
 
@@ -95,7 +94,7 @@ reported. Then:
   `apron`, `buildings`) and every other map's file stay byte for byte as they were (the data format:
   `docs/godot-port/reference/phase16-design-note.md`), and the file is read back to check. **The Green
   Zone** (1.0) is played from `LEVEL_1.source.rows` of `godot/data/levels/level1.json` (Godot's
-  `Levels.LEVEL_1`, `Level.load_level`); the same file's `buildGreenZoneRows` (what the TS generator made,
+  `Levels.LEVEL_1`, `Level.load_level`); the same file's `buildGreenZoneRows` (what the TypeScript game's generator made,
   read by the topology test) and `godot/data/maps/greenzone.json`'s rows (DEBUG > STAGES' Green Zone, with
   its width, height and checksum) hold the same rows, and `test_level.gd` checks the three are one: an
   edit is written into all three (`GREEN_ZONE_SOURCE` in `scripts/tiled/export.ts`), and the export
@@ -127,11 +126,11 @@ reported. Then:
 
 With any error nothing is written. Each run first clears what an earlier one staged in its output
 folder. The report (`tiled-import/REPORT.md`) lists each changed map, each map with a warning
-(cells, props, moved markers, the new rows), each floor design, the art, and the checks to run, on the
-Godot game (the one that plays the data): `npm run godot:test`, `npm test`, `npm run godot:smoke -- <the
-map's scenes>`, `npm run godot:playtest -- --from N.1 --to N.K` for the levels touched (action time), the
-Green Zone's own checks if it changed (`npm run godot:smoke -- walk`, `npm run godot:smoke --
---edition=greenzone`). Saves hold no map coordinates: a map edit needs no save migration.
+(cells, props, moved markers, the new rows), each floor design, the art, and the checks to run: `npm test` and
+`npm run test:tools`, `npm run smoke -- <the map's scenes>`, `npm run playtest -- --from N.1 --to N.K` for the
+levels touched (action time), the Green Zone's own checks if it changed (`npm run smoke -- walk`, `npm run smoke --
+--edition=greenzone`), `npm run screens -- <the scenes' scenarios>` and a look at the maps. Saves hold no map
+coordinates: a map edit needs no save migration.
 
 An edited Green Zone (1.0) is the owner's change (CLAUDE.md: it is not changed otherwise); its
 balance tests walk `GREEN_ZONE_ROAD` (`godot/data/levels/level1.json`), which may need updating with it.
@@ -146,7 +145,7 @@ matches its map"). Run it after resizing or repainting a map's data file by hand
 
 ## Tests
 
-`tests/tiledImport.test.ts` (export, a round trip that changes nothing, edits of each kind written into
+`npm run test:tools` runs them: `tests/tiledImport.test.ts` (export, a round trip that changes nothing, edits of each kind written into
 the data files, the maps read from and written into a root of its own, the refusals, the chapters' stages
 in every form the Godot scripts write them), `tests/tiledPng.test.ts`, `tests/tiledZip.test.ts`,
 `tests/tiledRead.test.ts` (the PNG, ZIP and Tiled readers, with fixtures saved by Tiled in

@@ -171,7 +171,7 @@ const ROUGH_NOTE: String = "A SMALLER REWARD"
 ## - `lost`: a loss; for a game with `retry`, applied only when GO ON is picked.
 ##
 ## The TS's module-private class MiniGameStep (`mini()` makes it). Godot: `kind` "MiniGameStep", `play` "mini"; the
-## TS's privates `game`, `banner`, `choice` are public (the scripts read them: docs/SCRIPT-CONTRACT.md, section 7), the
+## TS's privates `game`, `banner`, `choice` are public (the scripts read them: docs/AUTOMATION.md, section 4.4), the
 ## others `_`-prefixed (`_factory`, `_phase` ("play", "outro" or "choice": the TS's Phase), `_tries`, `_outro_t`,
 ## `_pending` (an Effects Dictionary or null), `_worded_for` (null, true or false), `_hidden` (the stage's Zampanò or
 ## null), `_begin`, `_word`, `_finish`, `_lose`, `_choose`, `_show_banner`, `_anchor`, `_clear`). `ctx.noticesBottom ??
