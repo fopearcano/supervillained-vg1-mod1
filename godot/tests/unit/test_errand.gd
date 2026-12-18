@@ -6,10 +6,12 @@ extends TestCase
 ## `walkOf` stand-in, recording `addActor` and `insert`, is `RecScene` below, a StoryScene with those two (and `dress`,
 ## the plain cast) written over). Then the fixtures of scripts/godot/dump/errand.vitest.dump.ts, compared exactly:
 ## - `errand/calls`: every errand call of the TS's chapters (13: levels 2 to 8), its def rebuilt from the fixture and
-##   `errand_pickups` run on the real stage with him where the scene's setStage puts him: every pickup, its keys in
-##   order and its tile bit for bit; for the levels ported (2 and 3 since phase 10, 4 since 11, 5 and 6 since 12: 5.2's
-##   quarrels, 5.3's crosses, 6.1's rations and 6.3's stores; 7 since 13: 7.9's ashes), the def the scene's
-##   script notes (S recording) equals the fixture's;
+##   `errand_pickups` run on the real stage with him where the scene's setStage puts him, in its real chapter: every
+##   pickup, its keys in order and its tile bit for bit; and for every one the def the scene's script notes (S
+##   recording) equals the fixture's (levels 2 and 3 since phase 10, 4 since 11, 5 and 6 since 12: 5.2's quarrels,
+##   5.3's crosses, 6.1's rations and 6.3's stores; 7 since 13: 7.9's ashes; 8 since 14: 8.1's scraps and 8.4's
+##   treats, read from Ch8's scripts as the TS test reads its chapters: no stand-in is left), the calls a level as the
+##   TS's chapters make them;
 ## - `errand/stages`: every errand stage's walkable tiles and those reached from its start;
 ## - `errand/bread`: the TS test's BREAD on farms, its seed 24 and its things by marker;
 ## - `errand/edges`: defs no chapter has, on farms (a crowded area whose rounds find every candidate taken, an errand's
@@ -23,10 +25,10 @@ extends TestCase
 ##
 ## Every it() of the TS test runs: the five scenes of "an errand's foe who takes a toll" (REAL: 2.2 ALMS, 3.2 FARES,
 ## 5.2 QUARRELS, 6.1 RATIONS and, since phase 13, 7.9 ASHES, Ch7.ASHES_ERRAND); 'comes back in five errands of the
-## dream...' over the ported chapters' sources (ch1.gd none, ch2.gd, ch3.gd, ch5.gd, ch6.gd and ch7.gd one each, ch4.gd
-## none: the total of five; ch8.gd's none with its phase, 14); 'the five scenes still fit their cards' (2.2, 3.2, 5.2,
-## 6.1 and 7.9); the describe "7.9, the sacks in the burned quarter (ASHES_SACKS)" (since phase 13: Ch7.ASHES_SACKS
-## on the burned quarter, a real StoryScene of 7.9 standing in for the TS's sceneOn as above).
+## dream...' over every file of the chapters' folder as the TS reads its own (ch1.gd none, ch2.gd, ch3.gd, ch5.gd,
+## ch6.gd and ch7.gd one each, ch4.gd and ch8.gd none, the others none: the total of five); 'the five scenes still fit
+## their cards' (2.2, 3.2, 5.2, 6.1 and 7.9); the describe "7.9, the sacks in the burned quarter (ASHES_SACKS)" (since
+## phase 13: Ch7.ASHES_SACKS on the burned quarter, a real StoryScene of 7.9 standing in for the TS's sceneOn as above).
 
 ## The TS test's BREAD (no foes, no need).
 static var BREAD: Dictionary = {
@@ -412,21 +414,25 @@ func test_stores_to_take_near_his_home_all_plain_spare_over_keep_and_one_he_can_
 	ErrandCases.end(game)
 
 
-## Over the chapters ported (ch1.gd to ch7.gd; the TS reads ch1.ts to ch8.ts): `"toll": true` in each, five in all
-## (ch8.gd has none: the total stays five with it).
+## Every file of the chapters' folder (the TS's readdirSync of src/content/campaign/chapters/; here the port's .gd files,
+## the `.uid`s left out): `"toll": true` counted in each (the TS's /toll: true/g), ch1 to ch8 as the TS's
+## `toMatchObject`, five in all.
 func test_comes_back_in_five_errands_of_the_dream_levels_2_3_5_6_and_7_never_on_the_lawn_1_at_zara_under_watson_4_or_on_the_return_8() -> void:
 	var want: Dictionary = {"ch1.gd": 0, "ch2.gd": 1, "ch3.gd": 1, "ch4.gd": 0, "ch5.gd": 1, "ch6.gd": 1, "ch7.gd": 1, "ch8.gd": 0}
 	var dir: String = "res://src/content/campaign/chapters/"
-	var counted: int = 0
-	var total: int = 0
-	for ch: CampaignTypes.ChapterDef in Chapters.CHAPTERS:
-		var f: String = "ch%d.gd" % ch.number
+	var count: Dictionary = {}
+	for f: String in DirAccess.get_files_at(dir):
+		if not f.ends_with(".gd"):
+			continue
 		var src: String = FileAccess.get_file_as_string(dir + f)
 		check(src.length() > 0, f + " read")
-		check_eq(src.count("\"toll\": true"), want[f], f)
-		total += src.count("\"toll\": true")
-		counted += 1
-	check(counted >= 7, "levels 1 to 7 at least (%d)" % counted)
+		count[f] = src.count("\"toll\": true")
+	var total: int = 0
+	for f: String in count:
+		total += int(count[f])
+	for f: String in want:
+		check(count.has(f), f + " is in the folder")
+		check_eq(count.get(f), want[f], f)
 	check_eq(total, 5, "five in all")
 
 
@@ -449,13 +455,17 @@ func test_the_five_scenes_still_fit_their_cards() -> void:
 # --- the fixtures -------------------------------------------------------------------------------------------------------
 
 ## Every errand call of the TS's chapters: its def rebuilt from the fixture, `errand_pickups` on the real stage with him
-## where the scene's setStage puts him; every pickup as the TS gives it.
+## where the scene's setStage puts him, the scene in its real chapter (no stand-in level since phase 14); every pickup as
+## the TS gives it.
 func test_every_errand_call_places_its_things_as_the_ts_does() -> void:
 	var calls: Array = Fixtures.load("errand/calls")
 	check_eq(calls.size(), 13, "the 13 errand calls")
 	var game: Game = ErrandCases.begin()
 	for c: Dictionary in calls:
 		var id: String = c["scene"]
+		var found: Variant = Chapters.find_sub_level(id)
+		check(found != null and is_same(ErrandCases.chapter_of(id), (found as Dictionary)["chapter"]),
+			id + ": its real chapter")
 		var at: Variant = ErrandCases.def_from(c["at"])
 		var scene: StoryScene = ErrandCases.scene_on(game, id, c["stage"], at)
 		check_eq(ErrandCases.value_text(ErrandCases.def_from(c["player"])), ErrandCases.value_text(_v(scene.player.gx, scene.player.gy)),
@@ -472,21 +482,86 @@ func test_every_errand_call_places_its_things_as_the_ts_does() -> void:
 	ErrandCases.end(game)
 
 
-## The ported levels' errands, as their scripts note them (S recording), equal the fixture's defs (what errandPickups
-## reads and the rest but the fight and the walk's options), keys in the TS's order; ALMS_ERRAND, FARES_ERRAND,
-## QUARRELS_ERRAND, RATIONS_ERRAND and ASHES_ERRAND are 2.2's, 3.2's, 5.2's, 6.1's and 7.9's (7.9's with the race's
-## walk: `{ ...ASHES_ERRAND, walk: { ...ASHES_ERRAND.walk, ...race.walk() } }`).
+## ch8.ts's `scrapOf(col, row)` (8.1's errand stage, `dreamScraps`: one of its nine floating scraps of place).
+static func _scrap(col: int, row: int) -> Dictionary:
+	return {"x": 2 + 14 * col, "y": 2 + 14 * row, "w": 12, "h": 12}
+
+
+## 8.1's errand as ch8.ts writes it (SCRAPS: its keys in the literal's order, the fight's too).
+static func _scraps() -> Dictionary:
+	return {
+		"objective": "PICK UP THE SCRAPS OF THE DREAM BEFORE THE STRAYS DO",
+		"counter": "SCRAPS",
+		"seed": 81,
+		"kit": "horn",
+		"things": [
+			{"sprite": "shard", "label": "A SCRAP OF THE TOURNEY", "count": 3, "area": _scrap(0, 0)},
+			{"sprite": "shard", "label": "A SCRAP OF VENICE", "count": 3, "area": _scrap(1, 0)},
+			{"sprite": "shard", "label": "A SCRAP OF SAIL", "count": 3, "area": _scrap(2, 0)},
+			{"sprite": "shard", "label": "A SCRAP OF ZARA", "count": 3, "area": _scrap(0, 1)},
+			{"sprite": "shard", "label": "A SCRAP OF SNOW", "count": 3, "area": _scrap(2, 1)},
+			{"sprite": "shard", "label": "A SCRAP OF THE PLAIN", "count": 3, "area": _scrap(0, 2)},
+			{"sprite": "shard", "label": "A SCRAP OF ROOF", "count": 3, "area": _scrap(1, 2)},
+			{"sprite": "shard", "label": "A SCRAP OF GOLD", "count": 3, "area": _scrap(2, 2)},
+		],
+		"need": 16,
+		"foes": [
+			{"who": "hound", "at": _v(7.5, 6.5)},
+			{"who": "hound", "at": _v(35.5, 7.5)},
+			{"who": "hound", "at": _v(7.5, 33.5)},
+			{"who": "hound", "at": _v(35.5, 37.5)},
+		],
+		"fight": {"hp": 1, "speed": 1.2, "routLines": ["YIP! YIP!", "KEEP YOUR SCRAPS!", "IT WAS ONLY A DREAM ANYWAY!"]},
+	}
+
+
+## 8.4's errand as ch8.ts writes it (TREATS: no kit piece, the walk's own `forage: false`, a fight with a heart more).
+static func _treats() -> Dictionary:
+	return {
+		"objective": "EAT THE TREATS ON THE WAY. BARK OFF THE STRAYS AND THE CATS",
+		"counter": "TREATS",
+		"seed": 84,
+		"things": [{"sprite": "treat", "label": "A TREAT", "count": 34}],
+		"need": 27,
+		"walk": {"forage": false},
+		"foes": [
+			{"who": "cat", "at": _v(20.5, 46.5)},
+			{"who": "hound", "at": _v(10.5, 36.5)},
+			{"who": "hound", "at": _v(16.5, 14.5)},
+			{"who": "hound", "at": _v(40.5, 40.5)},
+			{"who": "cat", "at": _v(34.5, 9.5)},
+			{"who": "hound", "at": _v(45.5, 14.5)},
+			{"who": "hound", "at": _v(46.5, 21.5)},
+		],
+		"fight": {
+			"hp": 1,
+			"speed": 1.2,
+			"health": 6,
+			"routLines": ["YIP! YIP!", "KEEP YOUR TREATS!", "ALL RIGHT! ALL RIGHT!", "NOT WORTH IT!"],
+			"knockedText": "UP AGAIN. NO SHIELD ON THE LAWN: BARK BEFORE THEY COME TOO CLOSE.",
+		},
+	}
+
+
+## Every errand of the chapters, as their scripts note them (S recording), equals the fixture's def (what errandPickups
+## reads and the rest but the fight and the walk's options), keys in the TS's order, and the calls a level are the TS's
+## (the fixture's: two a level, one in level 7); ALMS_ERRAND, FARES_ERRAND, QUARRELS_ERRAND, RATIONS_ERRAND and
+## ASHES_ERRAND are 2.2's, 3.2's, 5.2's, 6.1's and 7.9's (7.9's with the race's walk: `{ ...ASHES_ERRAND, walk: {
+## ...ASHES_ERRAND.walk, ...race.walk() } }`); level 8's two, inline in ch8.ts's scripts, are 8.1's SCRAPS and 8.4's
+## TREATS whole (their fight and 8.4's walk included), read from Ch8's scripts as the TS test reads its chapters.
 func test_the_ported_errands_are_the_ts_ones() -> void:
 	var calls: Array = Fixtures.load("errand/calls")
 	var by_scene: Dictionary = ErrandCases.errands_by_scene()
-	var ported: Array[String] = []
+	var scenes: Array[String] = []
+	var per_level: Dictionary = {}
 	for c: Dictionary in calls:
 		var id: String = c["scene"]
-		if not ErrandCases.ported(id):
-			continue
-		ported.append(id)
+		check(ErrandCases.ported(id), id + ": its level is in CHAPTERS")
+		scenes.append(id)
+		var level: int = int(id.get_slice(".", 0))
+		per_level[level] = int(per_level.get(level, 0)) + 1
 		check(by_scene.has(id), id + ": its script builds an errand")
-		if not by_scene.has(id):
+		if not by_scene.has(id) or int(c["k"]) >= (by_scene[id] as Array).size():
 			continue
 		var got: Dictionary = by_scene[id][int(c["k"])]
 		var want: Dictionary = ErrandCases.def_from(c["def"])
@@ -497,10 +572,16 @@ func test_the_ported_errands_are_the_ts_ones() -> void:
 			if key != "fight" and key != "walk":
 				noted.append(key)
 		check_eq(noted, want.keys(), id + ": the keys in the TS's order")
-	check_eq(ported, ["2.2", "2.3", "3.2", "3.4", "4.1", "4.3", "5.2", "5.3", "6.1", "6.3", "7.9"] as Array[String],
-		"levels 2 to 7's errands")
-	check_eq(by_scene.keys(), ["2.2", "2.3", "3.2", "3.4", "4.1", "4.3", "5.2", "5.3", "6.1", "6.3", "7.9"],
-		"and no other in the ported chapters")
+	var every: Array[String] = ["2.2", "2.3", "3.2", "3.4", "4.1", "4.3", "5.2", "5.3", "6.1", "6.3", "7.9", "8.1", "8.4"]
+	check_eq(scenes, every, "the TS's errands, levels 2 to 8")
+	check_eq(by_scene.keys(), Array(every), "and no other in the chapters")
+	# The errand calls a level: the fixture's, and the chapters' scripts'.
+	var noted_per_level: Dictionary = {}
+	for id: String in by_scene:
+		var level: int = int(id.get_slice(".", 0))
+		noted_per_level[level] = int(noted_per_level.get(level, 0)) + (by_scene[id] as Array).size()
+	check_eq(per_level, {2: 2, 3: 2, 4: 2, 5: 2, 6: 2, 7: 1, 8: 2}, "the TS's calls a level")
+	check_eq(noted_per_level, per_level, "the scripts' calls a level")
 	check_eq(ErrandCases.value_text(ErrandCases.def_from(S.encode(Ch2.ALMS_ERRAND))["things"]),
 		ErrandCases.value_text(by_scene["2.2"][0]["things"]), "2.2 runs ALMS_ERRAND")
 	check_eq(ErrandCases.value_text(ErrandCases.def_from(S.encode(Ch3.FARES_ERRAND))["foes"]),
@@ -517,6 +598,23 @@ func test_the_ported_errands_are_the_ts_ones() -> void:
 	ashes.erase("walk")
 	check_eq(ErrandCases.value_text(ErrandCases.def_from(S.encode(Ch7.ASHES_ERRAND))), ErrandCases.value_text(ashes),
 		"7.9 runs ASHES_ERRAND")
+	# Level 8: 8.1's SCRAPS and 8.4's TREATS, whole, keys in ch8.ts's order (one errand each; a scene with none fails
+	# here, not with a script error).
+	for level_8: Array in [["8.1", _scraps(), "SCRAPS"], ["8.4", _treats(), "TREATS"]]:
+		var scene_id: String = level_8[0]
+		var want_def: Dictionary = level_8[1]
+		var defs: Array = by_scene.get(scene_id, [])
+		check_eq(defs.size(), 1, scene_id + ": one errand")
+		if defs.is_empty():
+			continue
+		check_eq((defs[0] as Dictionary).keys(), want_def.keys(), scene_id + ": the keys in ch8.ts's order")
+		check_eq(ErrandCases.value_text(defs[0]), ErrandCases.value_text(ErrandCases.def_from(S.encode(want_def))),
+			"%s runs %s" % [scene_id, level_8[2]])
+	# ch8.ts's scrapOf, the nine scraps of dreamScraps.
+	for row: int in 3:
+		for col: int in 3:
+			check_eq(ErrandCases.value_text(Ch8._scrap_of(col, row)), ErrandCases.value_text(_scrap(col, row)),
+				"scrapOf(%d, %d)" % [col, row])
 
 
 ## The defs no chapter has (errand/edges), each on its stage from its start: every pickup as the TS gives it.
@@ -564,10 +662,12 @@ func test_the_clips_checked_are_the_squat_for_a_trick_and_the_paw_for_a_toll() -
 	ErrandCases.end(game)
 
 
-## Godot-only: the ported levels' errands started as their scenes start them (the scene's real chapter and stage, him
-## where its setStage puts him, the scene's own addActor and dress): no error, each foe placed where the def says in the
-## level's costume, the walk and the foes' leaving inserted, the fight naming them with the toll's, the cut-off's or the
-## trick's lines; then the leaving step takes them off the stage.
+## Godot-only: every errand of the chapters (levels 2 to 8) started as its scene starts it (the scene's real chapter and
+## stage, him where its setStage puts him, the scene's own addActor and dress): no error, each foe placed where the def
+## says in the level's costume, the walk and the foes' leaving inserted, the fight naming them with the toll's, the
+## cut-off's or the trick's lines (level 8's strays and cats with their rout lines, 8.4's walk with no forage and a heart
+## more); then the leaving step takes them off the stage. A def with no kit piece (8.4's) gives a walk with none: the TS
+## reads `def.kit` and `w.kit` as undefined, here `get("kit")` is null on both sides.
 func test_the_ported_errands_start_on_their_stages() -> void:
 	var calls: Array = Fixtures.load("errand/calls")
 	var by_scene: Dictionary = ErrandCases.errands_by_scene()
@@ -575,8 +675,7 @@ func test_the_ported_errands_start_on_their_stages() -> void:
 	var ran: int = 0
 	for c: Dictionary in calls:
 		var id: String = c["scene"]
-		if not ErrandCases.ported(id):
-			continue
+		check(ErrandCases.ported(id), id + ": its level is in CHAPTERS")
 		var def: Dictionary = by_scene[id][int(c["k"])]
 		# 7.9: the race's walk, as the script builds it (the note holds its hooks as names; the race lives while its
 		# hooks, bound methods of it, are used).
@@ -604,7 +703,8 @@ func test_the_ported_errands_start_on_their_stages() -> void:
 			var w: Dictionary = (scene.inserted[0] as WalkStep)._def
 			check_eq((w["pickups"] as Array).size(), (c["pickups"] as Array).size(), id + ": its pickups")
 			check_eq(w["need"], minf(float(def["need"]), float((c["pickups"] as Array).size())), id + ": its need")
-			check_eq(w["kit"], def["kit"], id + ": its kit piece")
+			check_eq(w.get("kit"), def.get("kit"), id + ": its kit piece")
+			check_eq(w.has("kit"), id != "8.4", id + ": a kit piece but in 8.4")
 			var fight: Dictionary = w["fight"]
 			check_eq((fight["foes"] as Array).size(), foes.size(), id + ": the fight's foes")
 			check_eq(fight.has("tollLines"), id in ["2.2", "3.2", "5.2", "6.1", "7.9"],
@@ -627,12 +727,31 @@ func test_the_ported_errands_start_on_their_stages() -> void:
 				# The race's hooks first (`...def.walk`), then the errand's keys.
 				check_eq(w.keys().slice(0, 7), ["onUpdate", "onPerform", "onBlow", "onKnockedDown", "doneWhen", "pointer",
 					"pilot"], "7.9: the race's walk first")
+			if id == "8.1":
+				check_eq(fight, {"hp": 1.0, "speed": 1.2, "routLines": ["YIP! YIP!", "KEEP YOUR SCRAPS!",
+					"IT WAS ONLY A DREAM ANYWAY!"], "foes": ["errand81-0", "errand81-1", "errand81-2", "errand81-3"],
+					"keepRouted": true}, "8.1: the strays' fight")
+				check_eq(fight.keys(), ["hp", "speed", "routLines", "foes", "keepRouted"], "8.1: in the TS's order")
+				check_eq(w.get("kit"), "horn", "8.1: the horn")
+				check_eq(w["need"], 16.0, "8.1: sixteen scraps of 24")
+			if id == "8.4":
+				check_eq(fight, {"hp": 1.0, "speed": 1.2, "health": 6.0, "routLines": ["YIP! YIP!", "KEEP YOUR TREATS!",
+					"ALL RIGHT! ALL RIGHT!", "NOT WORTH IT!"], "knockedText":
+					"UP AGAIN. NO SHIELD ON THE LAWN: BARK BEFORE THEY COME TOO CLOSE.", "foes": ["errand84-0", "errand84-1",
+					"errand84-2", "errand84-3", "errand84-4", "errand84-5", "errand84-6"], "keepRouted": true},
+					"8.4: the strays' and the cats' fight")
+				check_eq(fight.keys(), ["hp", "speed", "health", "routLines", "knockedText", "foes", "keepRouted"],
+					"8.4: in the TS's order")
+				# The walk's own options first (`...def.walk`): no treats laid besides the errand's.
+				check_eq(w.keys()[0], "forage", "8.4: the walk's own option first")
+				check_eq(w.get("forage"), false, "8.4: no forage")
+				check_eq(w["need"], 27.0, "8.4: 27 treats of 34")
 			scene.inserted[1].start(scene)
 			check_eq(scene.actors.size(), 0, id + ": the foes gone after the walk")
 		scene.inserted.clear()
 		ErrandCases.free_scene(scene)
 		ran += 1
-	check_eq(ran, 11, "2.2, 2.3, 3.2, 3.4, 4.1, 4.3, 5.2, 5.3, 6.1, 6.3 and 7.9")
+	check_eq(ran, 13, "2.2, 2.3, 3.2, 3.4, 4.1, 4.3, 5.2, 5.3, 6.1, 6.3, 7.9, 8.1 and 8.4")
 	ErrandCases.end(game)
 
 

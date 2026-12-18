@@ -1,8 +1,10 @@
 extends TestCase
 ## Port of tests/summary.test.ts: the scene after a finished one (Progression.next_unfinished), COUCH's progress summary
 ## (Progression.progress_summary), the play time and the save date (CampaignSave, Format), the names in the card texts
-## (Names.with_names). Where the TS reads CHAPTERS (its eight levels) the test reads the eight of StoryChaptersFixture
-## (Chapters.CHAPTERS lists the ported levels only until phase 14). The TS's memory localStorage is a scratch Storage
+## (Names.with_names). Where the TS reads CHAPTERS the test reads the real Chapters.CHAPTERS (all eight levels since phase
+## 14; phases 09 to 13 read the eight of StoryChaptersFixture, godot/tests/story_chapters.gd). Godot-only beside them:
+## that fixture equals CHAPTERS field by field (`test_the_fixture_s_chapters_are_the_real_ones`), so the screens' tests
+## that still build their chapters from it read what the game reads. The TS's memory localStorage is a scratch Storage
 ## (CampaignCases.begin / end). The dates: the TS builds them with `new Date(y, m, d, h, min)` and formats them in the
 ## same local zone, so its checks hold in any zone; here the local zone is Format's (Format.time_zone_bias, the
 ## system's when NaN), and the test builds each date in it and checks the TS's texts in the system's zone and four set
@@ -12,7 +14,7 @@ extends TestCase
 ## (scripts/godot/dump/couch.dump.ts, made in the harness's Chromium on the booted game: its pixel font): the card built
 ## over seven saves (nothing saved; half way with fractional and negative meters and a Green Zone best; finished with
 ## each ending, one with a best and one without; three damaged version-3 saves: counts, coins and meters of every JSON
-## type, a falsy record and a record that is a string) on the TS's eight levels (its kind, pausesBelow and the root's
+## type, a falsy record and a record that is a string) on the eight levels of CHAPTERS (its kind, pausesBelow and the root's
 ## children in order checked too), resized through
 ## upright, sideways (roomy and narrow columns), odd and negative views in the dump's order: the dim, the card, the
 ## body's place, cardRect, closeRect, and every child of the body in order (the graphics' fills, each text's spans,
@@ -67,7 +69,7 @@ static func _after(chapters: Array[CampaignTypes.ChapterDef], completed: Array[S
 
 
 func test_the_scene_after_is_the_next_scene_of_the_story() -> void:
-	var ch: Array[CampaignTypes.ChapterDef] = StoryChaptersFixture.chapters()
+	var ch: Array[CampaignTypes.ChapterDef] = Chapters.CHAPTERS
 	var all: Array[String] = _all(ch)
 	check_eq(_after(ch, [], "1.0"), "1.1")
 	check_eq(_after(ch, ["1.0", "1.1", "1.2", "1.3", "1.4"], "1.5"), "2.1")
@@ -76,7 +78,7 @@ func test_the_scene_after_is_the_next_scene_of_the_story() -> void:
 
 func test_the_scene_after_skips_the_scenes_already_done() -> void:
 	# A migrated save replays only its rewritten scenes.
-	var ch: Array[CampaignTypes.ChapterDef] = StoryChaptersFixture.chapters()
+	var ch: Array[CampaignTypes.ChapterDef] = Chapters.CHAPTERS
 	var all: Array[String] = _all(ch)
 	var kept: Array[String] = ["1.0", "1.1", "1.3", "2.1", "2.2", "2.3", "2.4", "3.1", "3.2", "3.3", "3.4", "4.1"]
 	check_eq(_after(ch, kept, "1.2"), "1.4")
@@ -99,14 +101,14 @@ func test_the_scene_after_skips_the_scenes_already_done() -> void:
 
 func test_the_scene_after_does_not_look_back() -> void:
 	# A playtest started in the middle goes on from there.
-	var ch: Array[CampaignTypes.ChapterDef] = StoryChaptersFixture.chapters()
+	var ch: Array[CampaignTypes.ChapterDef] = Chapters.CHAPTERS
 	check_eq(_after(ch, [], "5.1"), "5.2")
 	check_eq(_after(ch, [], "4.3"), "5.1")
 
 # --- COUCH: progress summary ----------------------------------------------------------------------------------------
 
 func test_a_new_story_nothing_done_next_is_the_green_zone_walk() -> void:
-	var ch: Array[CampaignTypes.ChapterDef] = StoryChaptersFixture.chapters()
+	var ch: Array[CampaignTypes.ChapterDef] = Chapters.CHAPTERS
 	var s: Dictionary = Progression.progress_summary(CampaignRules.new_campaign(), ch)
 	check_eq(s["started"], false)
 	check_bits(s["done"], 0)
@@ -119,7 +121,7 @@ func test_a_new_story_nothing_done_next_is_the_green_zone_walk() -> void:
 
 
 func test_half_way_counts_per_level_and_the_next_unfinished_scene() -> void:
-	var ch: Array[CampaignTypes.ChapterDef] = StoryChaptersFixture.chapters()
+	var ch: Array[CampaignTypes.ChapterDef] = Chapters.CHAPTERS
 	var all: Array[String] = _all(ch)
 	var st: Dictionary = CampaignRules.new_campaign()
 	for id: String in all.slice(0, 7):
@@ -136,7 +138,7 @@ func test_half_way_counts_per_level_and_the_next_unfinished_scene() -> void:
 
 
 func test_finished_no_next_scene_the_ending_is_named() -> void:
-	var ch: Array[CampaignTypes.ChapterDef] = StoryChaptersFixture.chapters()
+	var ch: Array[CampaignTypes.ChapterDef] = Chapters.CHAPTERS
 	var st: Dictionary = CampaignRules.new_campaign()
 	for id: String in _all(ch):
 		CampaignRules.mark_complete(st, id)
@@ -200,11 +202,51 @@ func test_names_colors_whole_word_names_and_their_possessive_not_other_words() -
 	check_eq(yellow, ["BAGNASKIZ", "ZAMPANO'S", "PIERRE", "D'AMIENS"])
 	check_eq(joined, text)
 
+# --- The fixture's chapters (godot/tests/story_chapters.gd) -----------------------------------------------------------
+
+## Godot-only: StoryChaptersFixture.chapters() (the fixture story_chapters/chapters, the TS's CHAPTERS as the screens read
+## them) equals Chapters.CHAPTERS field by field: each level's number, title, menu title (null when absent), intro,
+## cast, theme, music and Professor's aside (`text`, `after` when there is one), and each sub-level's id, title,
+## happens, source and green_zone, in order.
+func test_the_fixture_s_chapters_are_the_real_ones() -> void:
+	var want: Array[CampaignTypes.ChapterDef] = StoryChaptersFixture.chapters()
+	var got: Array[CampaignTypes.ChapterDef] = Chapters.CHAPTERS
+	check_eq(got.size(), 8, "eight levels")
+	check_eq(got.size(), want.size(), "as many as the fixture's")
+	var subs: int = 0
+	for k: int in mini(got.size(), want.size()):
+		var g: CampaignTypes.ChapterDef = got[k]
+		var w: CampaignTypes.ChapterDef = want[k]
+		var at: String = "level %d" % w.number
+		check_eq(g.number, w.number, at + ": number")
+		check_eq(g.title, w.title, at + ": title")
+		check_eq(g.menu_title, w.menu_title, at + ": menu title")
+		check_eq(g.intro, w.intro, at + ": intro")
+		check_eq(g.cast, w.cast, at + ": cast")
+		check_eq(g.theme, w.theme, at + ": theme")
+		check_eq(g.music, w.music, at + ": music")
+		check_eq(g.professor, w.professor, at + ": the Professor's aside")
+		check_eq(g.professor.keys(), w.professor.keys(), at + ": the aside's keys")
+		check_eq(g.sub_levels.size(), w.sub_levels.size(), at + ": its sub-levels")
+		for j: int in mini(g.sub_levels.size(), w.sub_levels.size()):
+			var gs: CampaignTypes.SubLevelDef = g.sub_levels[j]
+			var ws: CampaignTypes.SubLevelDef = w.sub_levels[j]
+			check_eq(gs.id, ws.id, "%s, sub-level %d: id" % [at, j])
+			check_eq(gs.title, ws.title, ws.id + ": title")
+			check_eq(gs.happens, ws.happens, ws.id + ": happens")
+			check_eq(gs.source, ws.source, ws.id + ": source")
+			check_eq(gs.green_zone, ws.green_zone, ws.id + ": green_zone")
+			# The real ones are played: a script for each (the walk's, 1.0, builds nothing; the fixture's have none).
+			check(gs.script_fn.is_valid(), ws.id + ": a script")
+			check(not ws.script_fn.is_valid(), ws.id + ": the fixture's, none")
+			subs += 1
+	check_eq(subs, 37, "the 37 sub-levels")
+
+
 # --- COUCH against the TS (fixtures couch/*) ------------------------------------------------------------------------
 
 var _sounds: SoundLog = null
 var _audio_was: AudioEngine = null
-var _chapters_were: Array[CampaignTypes.ChapterDef] = []
 var _bias_was: float = NAN
 
 
@@ -212,7 +254,6 @@ func _begin(log_to: Array) -> Game:
 	CampaignCases.begin()
 	_bias_was = Format.time_zone_bias
 	Format.time_zone_bias = 0.0
-	_chapters_were = StoryChaptersFixture.swap(StoryChaptersFixture.chapters())
 	Game.window_override = Vector2i(400, 860)
 	var game: Game = Game.new()
 	_audio_was = game.audio
@@ -229,7 +270,6 @@ func _end(game: Game) -> void:
 	_audio_was = null
 	game.free()
 	Game.window_override = Vector2i.ZERO
-	StoryChaptersFixture.restore(_chapters_were)
 	Format.time_zone_bias = _bias_was
 	CampaignCases.end()
 

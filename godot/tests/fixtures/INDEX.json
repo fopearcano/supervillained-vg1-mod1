@@ -3330,6 +3330,12 @@
    "source": "src/content/campaign/chapters/ch7.ts",
    "commit": "82ad14ef9c9cdfb0af918355aa9ed5b43c5047d8"
   },
+  "level_8/hooks": {
+   "area": "level_8",
+   "name": "hooks",
+   "source": "src/content/campaign/chapters/ch8.ts",
+   "commit": "b1411fefc23656cf9ef8ce7e3cb04eaf6bdd144f"
+  },
   "levels_2_3/hooks": {
    "area": "levels_2_3",
    "name": "hooks",

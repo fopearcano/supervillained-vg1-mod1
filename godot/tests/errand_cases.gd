@@ -5,8 +5,9 @@ extends RefCounted
 ## `Errand.errand_pickups` takes a StoryScene, so the scenes are real: StoryScenes over a Game built headless outside the
 ## tree (Storage in a scratch folder, the active art bank), never pushed nor entered, laid out 216 x 400, each stage set
 ## as the scene's own setStage sets it (`{at: ...}`: 'S' or the place), as test_forage_walk.gd builds its scenes. A
-## scene's chapter is the real one for a level ported, else a stand-in of the level's number holding the sub-level
-## (the chapter's number only picks the stage's palette and costumes: the map is its rows).
+## scene's chapter is the real one (every level since phase 14; before, a level not ported yet had a stand-in of its
+## number holding the sub-level, which `chapter_of` still makes for an id of no level: the chapter's number only picks
+## the stage's palette and costumes, the map is its rows).
 ##
 ## The fixture `errand/calls` (scripts/godot/dump/errand.vitest.dump.ts) writes each errand's def as JSON (`d:` bits
 ## decoded by Fixtures.load, a grid point `{x, y}`); `def_from` makes the Dictionary the port's defs are (a point a
@@ -55,7 +56,8 @@ static func _wipe(path: String) -> void:
 	DirAccess.remove_absolute(path)
 
 
-## The chapter a scene of sub-level `id` runs in: the real one for a level ported, else a stand-in of its level.
+## The chapter a scene of sub-level `id` runs in: the real one (every level since phase 14), else a stand-in of its
+## level.
 static func chapter_of(id: String) -> CampaignTypes.ChapterDef:
 	var number: int = int(id.get_slice(".", 0))
 	for ch: CampaignTypes.ChapterDef in Chapters.CHAPTERS:
@@ -172,7 +174,7 @@ static func value_text(v: Variant) -> String:
 	return str(v)
 
 
-## The errand defs the scripts of the ported chapters build, by scene (the TS forage test's errandsByScene): each
+## The errand defs the scripts of the chapters build, by scene (the TS forage test's errandsByScene): each
 ## sub-level's script built with S recording, its `errand` notes read back (`def_from`); a scene with none is absent.
 static func errands_by_scene() -> Dictionary:
 	var out: Dictionary = {}
@@ -192,7 +194,7 @@ static func errands_by_scene() -> Dictionary:
 	return out
 
 
-## Whether the level of sub-level `id` ("<level>.<n>") is ported (in Chapters.CHAPTERS).
+## Whether the level of sub-level `id` ("<level>.<n>") is in Chapters.CHAPTERS (every level since phase 14).
 static func ported(id: String) -> bool:
 	var number: int = int(id.get_slice(".", 0))
 	for ch: CampaignTypes.ChapterDef in Chapters.CHAPTERS:

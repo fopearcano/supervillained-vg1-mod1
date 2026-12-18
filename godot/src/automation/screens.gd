@@ -107,6 +107,12 @@ const SCENARIOS: Dictionary[String, String] = {
 	"story-7.5-fog": "recipe_story_7_5_fog",
 	"story-7.1-landscape": "recipe_story_7_1",
 	"story-7.5-landscape": "recipe_story_7_5",
+	"story-8.1": "recipe_story_8_1",
+	"story-8.1-landscape": "recipe_story_8_1",
+	"ending-knight": "recipe_ending",
+	"ending-witness": "recipe_ending",
+	"ending-knight-landscape": "recipe_ending",
+	"ending-witness-landscape": "recipe_ending",
 	"mg-parade": "recipe_mg",
 	"mg-rowing": "recipe_mg",
 	"mg-parade-retry": "recipe_mg",
@@ -167,6 +173,13 @@ const SCENARIOS: Dictionary[String, String] = {
 	"env-current-ch07-field": "recipe_env",
 	"env-current-ch07-palace": "recipe_env",
 	"env-current-ch07-breach": "recipe_env",
+	"env-new-ch08-shattered": "recipe_env",
+	"env-new-ch08-study": "recipe_env",
+	"env-new-ch08-study-landscape": "recipe_env",
+	"env-new-ch08-neighborhood": "recipe_env",
+	"env-current-ch08-shattered": "recipe_env",
+	"env-current-ch08-study": "recipe_env",
+	"env-current-ch08-neighborhood": "recipe_env",
 	"story-ui-line": "recipe_story_ui",
 	"story-ui-line-old-word": "recipe_story_ui",
 	"story-ui-prof": "recipe_story_ui",
@@ -206,8 +219,9 @@ const STAGE_SHOTS: Dictionary[String, Array] = {
 	"stage-lido-current": ["lido", "current", "flat"],
 }
 
-## The stages of levels 2 and 3 (phase 10) and of level 7 (phase 13: the city, the field, the palace, the breach;
-## scripts/godot/ts_shots.mjs ENV_SHOTS, the same list; the shots of scripts/capture_environment_screens.mjs, stepped):
+## The stages of levels 2 and 3 (phase 10), of level 7 (phase 13: the city, the field, the palace, the breach) and of
+## level 8 (phase 14: the shattered Green Zone, the study, the neighbourhood; scripts/godot/ts_shots.mjs ENV_SHOTS, the
+## same list; the shots of scripts/capture_environment_screens.mjs, stepped):
 ## label -> [sub-level, the stage it shows, where Zampano stands (an Array [gx, gy]) or null]. Scenario
 ## `env-<bank>-<label>[-landscape]` (recipe_env).
 const ENV_SHOTS: Dictionary[String, Array] = {
@@ -227,9 +241,41 @@ const ENV_SHOTS: Dictionary[String, Array] = {
 	"ch07-field": ["7.2", "field", null],
 	"ch07-palace": ["7.6", "palace", null],
 	"ch07-breach": ["7.7", "breach", null],
+	"ch08-shattered": ["8.1", "shattered", null],
+	"ch08-study": ["8.2", "study", null],
+	"ch08-neighborhood": ["8.3", "neighborhood", null],
 }
 ## Steps after the stage is set and Zampano placed (the environment script waits 350 ms).
 const ENV_AFTER: int = 21
+
+## The ending cards (phase 14; scripts/godot/ts_shots.mjs ENDING_SHOTS, the same list): shot -> what the campaign that
+## ends holds over a new one (CampaignRules.new_campaign()): its flags (the oath of 7.8 decides the ending: "enforced"
+## THE KNIGHT, anything else THE WITNESS), its meters (Grace and Standing pick the endings' two notes: the knight's high
+## Grace and low Standing, the witness's low Grace and fond Standing, the longest notes), the book's values and marvels
+## (their counts on the card; the knight's are the "first" playtest's at its end, docs/baselines/save-first.json) and the
+## ending the card must name (CampaignRules.ending).
+const ENDING_SHOTS: Dictionary[String, Dictionary] = {
+	"ending-knight": {
+		"flags": {"oath": "enforced", "lamp": "declared"},
+		"meters": {"sentiment": 44.0, "supervillained": 100.0, "grace": 99.0, "standing": 31.0},
+		"values": ["Comradeship", "Physical courage", "Kept oaths", "An honest share", "Resistance"],
+		"marvels": ["THE HORSE TRANSPORTS", "THE GALLEYS", "THE GREAT SHIPS", "THE FLEET LEAVING VENICE", "THE GREAT WALLS",
+			"THE GOLDEN DOMES", "THE CITY OF ROOFS", "THE CARVED COLUMN", "A LAMP IN A COURTYARD", "THE BRONZE HERCULES",
+			"THE PALACE OF THE LION'S MOUTH", "THE HIPPODROME", "THE GREAT CHURCH", "AN EMPTY PEDESTAL"],
+		"ending": "knight",
+	},
+	"ending-witness": {
+		"flags": {"oath": "silent"},
+		"meters": {"sentiment": 59.0, "supervillained": 93.0, "grace": 34.0, "standing": 64.0},
+		"values": ["Comradeship", "Physical courage", "Resistance"],
+		"marvels": ["THE HORSE TRANSPORTS", "THE GALLEYS", "THE GREAT SHIPS", "THE FLEET LEAVING VENICE", "THE GREAT WALLS",
+			"THE GOLDEN DOMES", "THE CITY OF ROOFS", "THE CARVED COLUMN", "A LAMP IN A COURTYARD"],
+		"ending": "alpha",
+	},
+}
+## Steps of the ending card before its shot: one second (StoryCardScene's TAP TO CONTINUE blinks on from 0.8 s, on while
+## floor(time * 2.5) is even: 1.0 s is the middle of its first lit stretch, 0.8 to 1.2, far from float noise).
+const ENDING_AFTER: int = 60
 
 ## The mini-games' boards (phase 11; scripts/screenshot.mjs's `minigames` scenario, stepped: recipe_mg; their TS twins
 ## scripts/godot/ts_shots.mjs's MG_SHOTS, the same list): shot -> [how its page opens ("story": the page at
@@ -1110,6 +1156,65 @@ func recipe_story_7_5_fog() -> bool:
 	return await shot("story-7.5-fog")
 
 
+# --- phase 14: level 8's stage and the ending cards ---------------------------------------------------------------------
+
+## scripts/lockCaptures.mjs's `stage('8.1')`, shot story-8.1: the page at `?story=8.1`, 30 steps, skipped on to a
+## WalkStep, MiniGameStep or AskStep (8.1's first is the errand's walk: the scraps of the dream's places floating in the
+## dark, the strays), 54 steps, the shot. story-8.1-landscape: the same held sideways (no lock shot: its TS twin is
+## ts_shots.mjs's, the page turned first).
+func recipe_story_8_1() -> bool:
+	return await _story_stage("8.1", 54, "story-8.1")
+
+
+## The ending's card (ENDING_SHOTS; its TS twin ts_shots.mjs's endingShot, step for step), shots ending-knight and
+## ending-witness (and -landscape, in a window held sideways): the game booted on its title, the story's campaign
+## replaced by one that ends as the shot says (`ending_state`; the TS page sets `__sv.flow.story.state`), then what
+## StoryFlow does after the last scene, `_show_ending` (the TS's `showEnding`: the ending's card, StoryCards.ending_card
+## of that campaign, over black, replacing the stack), ENDING_AFTER steps, the shot. The full game only.
+func recipe_ending() -> bool:
+	if Edition.is_greenzone():
+		return fail("screens: %s is the full game's (the edition has no story)" % args.scenario)
+	if not ENDING_SHOTS.has(_wanted):
+		return fail("screens: no ending shot %s" % _wanted)
+	var spec: Dictionary = ENDING_SHOTS[_wanted]
+	var bridge: Node = Runner.sv()
+	var story: Variant = bridge.get("story") if bridge != null else null
+	if not story is StoryFlow:
+		return fail("no story flow (Sv.story)")
+	var flow_story: StoryFlow = story as StoryFlow
+	var st: Dictionary = ScreensRunner.ending_state(spec)
+	if CampaignRules.ending(st) != spec["ending"]:
+		return fail("the campaign ends %s, not %s" % [CampaignRules.ending(st), spec["ending"]])
+	flow_story.state = st
+	flow_story._show_ending()
+	if top_kind() != "StoryCardScene":
+		return fail("the ending's card did not open (%s)" % top_kind())
+	var sideways: bool = args.scenario.ends_with(LANDSCAPE_SUFFIX)
+	check(sideways == (game.width > game.height), "the view is %sx%s" % [JsNumber.to_str(game.width),
+		JsNumber.to_str(game.height)])
+	step(ENDING_AFTER)
+	if top_kind() != "StoryCardScene":
+		return fail("the ending's card closed (%s)" % top_kind())
+	return await shot(_wanted)
+
+
+## The campaign an ending shot ends (ENDING_SHOTS' `spec`): a new one (CampaignRules.new_campaign()) with the spec's
+## flags and meters set over its own and the book's values and marvels added, as ts_shots.mjs's endingShot builds it in
+## the page (`Object.assign` on the flags and meters, `push` on the two lists).
+static func ending_state(spec: Dictionary) -> Dictionary:
+	var st: Dictionary = CampaignRules.new_campaign()
+	var flags: Dictionary = st["flags"]
+	var meters: Dictionary = st["meters"]
+	var book: Dictionary = st["book"]
+	for k: String in spec["flags"]:
+		flags[k] = spec["flags"][k]
+	for k: String in spec["meters"]:
+		meters[k] = float(spec["meters"][k])
+	(book["values"] as Array).append_array(spec["values"] as Array)
+	(book["marvels"] as Array).append_array(spec["marvels"] as Array)
+	return st
+
+
 ## The flying bridge's state as mg-bridge reads it before each step (its TS twin, ts_shots.mjs's `look`, reads the same in
 ## the page): the phase, the sea's clock, the wait, the needle, the men over, the next one's share of his way (crossT /
 ## CROSS_EACH), the mistakes, and `good`: a drop now (the key lands at the next step) bites with room to spare: the
@@ -1469,7 +1574,7 @@ func skip_to(kinds: Array[String], nth: int = 1, max_tries: int = 80) -> bool:
 
 ## scripts/lockCaptures.mjs, capture `couch` (shot "couch"), step for step: 30 steps of the boot's title, COUCH opened
 ## by the title's `actions.couch()` (Flow's: a click, CouchScene pushed over the title), 60 steps, the shot. The full
-## game only. (COUCH lists the ported chapters: one level until phase 14, where the TS's baseline lists eight.)
+## game only. (COUCH lists the chapters: all eight since phase 14, as the TS's baseline; fewer in phases 09 to 13.)
 func recipe_couch() -> bool:
 	if Edition.is_greenzone():
 		return fail("screens: %s is the full game's (the edition's title has no COUCH)" % args.scenario)

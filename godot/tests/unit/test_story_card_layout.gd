@@ -1,12 +1,14 @@
 extends TestCase
 ## Port of tests/storyCardLayout.test.ts (godot/src/ui/screens/story/story_card_layout.gd, story_card_scene.gd's
 ## upright_blocks, godot/src/core/flow/story_cards.gd): every it() as a test_* method; the TS's chapters (findSubLevel)
-## are the eight of StoryChaptersFixture (godot/tests/story_chapters.gd).
+## are the real ones (Chapters.find_sub_level: all eight since phase 14; phases 09 to 13 read the eight of
+## StoryChaptersFixture, godot/tests/story_chapters.gd, which test_summary.gd checks equal to them).
 ##
 ## Then the fixtures of area story_cards (scripts/godot/dump/story_cards.dump.ts, made in the harness's Chromium on the
-## booted game: its pixel font, its textures): every card of the campaign built by StoryCards (the levels ported from
-## Chapters.CHAPTERS, 1 to 6 since phase 12, the others from StoryChaptersFixture's chapters, the endings over sample states (one a save lacking a
-## meter), level 1's Professor with an `after`) against the TS's CardLines, and synthetic cards for the edges of the
+## booted game: its pixel font, its textures): every card of the campaign built by StoryCards (the eight levels of
+## Chapters.CHAPTERS, since phase 14; until then the levels not ported yet from StoryChaptersFixture's chapters), the
+## endings over sample states (one a save lacking a meter), level 1's Professor with an `after`) against the TS's
+## CardLines, and synthetic cards for the edges of the
 ## helpers (a text of exactly LONG_TEXT characters, groups, JS's other blanks inside words and at their ends, paragraph
 ## breaks, spans with no colour, a long text at 2x over pages, one or two characters alone at 2x); the blocks of most
 ## of them measured upright and sideways at a range of widths and left columns; every card's plans over views upright and
@@ -444,10 +446,11 @@ func test_goes_on_over_pages_exactly_when_its_one_page_would_end_under_tap_to_co
 
 
 func test_the_longest_scenes_cards_7_7_7_9_fit_on_one_page_on_every_phone_replayed_7_7_goes_on_over_pages_where_it_would_reach_the_prompt() -> void:
-	var chapters: Array[CampaignTypes.ChapterDef] = StoryChaptersFixture.chapters()
 	for id: String in ["7.7", "7.9"]:
-		var chapter: CampaignTypes.ChapterDef = StoryChaptersFixture.chapter(chapters, 7)
-		var sub: CampaignTypes.SubLevelDef = StoryChaptersFixture.sub_level(chapters, id)
+		# const { chapter, index } = findSubLevel(id)!
+		var found: Dictionary = Chapters.find_sub_level(id)
+		var chapter: CampaignTypes.ChapterDef = found["chapter"]
+		var sub: CampaignTypes.SubLevelDef = chapter.sub_levels[int(found["index"])]
 		for replaying: bool in [false, true]:
 			for v: Array in UPRIGHT_VIEWS:
 				var w: float = v[0]
@@ -567,16 +570,10 @@ func test_cut_otherwise_goes_back_to_the_page_holding_the_first_block_shown_noth
 
 # --- The fixtures: the cards ---------------------------------------------------------------------------------------------
 
-## The TS's chapters: the ported ones (Chapters.CHAPTERS: levels 1 to 6 since phase 12), the others
-## StoryChaptersFixture's.
+## The TS's chapters: Chapters.CHAPTERS (all eight since phase 14; until then StoryChaptersFixture's stood in for the
+## levels not ported yet).
 static func _chapters() -> Array[CampaignTypes.ChapterDef]:
-	var ported: Dictionary = {}
-	for ch: CampaignTypes.ChapterDef in Chapters.CHAPTERS:
-		ported[ch.number] = ch
-	var out: Array[CampaignTypes.ChapterDef] = []
-	for ch: CampaignTypes.ChapterDef in StoryChaptersFixture.chapters():
-		out.push_back(ported[ch.number] if ported.has(ch.number) else ch)
-	return out
+	return Chapters.CHAPTERS
 
 
 ## The campaign state an ending card of the fixture is made from: newCampaign, its oath, its meters, its book.

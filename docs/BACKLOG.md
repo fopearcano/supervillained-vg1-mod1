@@ -745,3 +745,9 @@ anything a port session would like to change waits here for the switch-over (pha
   phase 13.
 - `SackRace.clear()` hands `removeEntity` the props of a stage that is gone if the stage changes between the race's walk
   and `clear()` (7.9's errand keeps its stage, so it never does). `src/story/walk/sackRace.ts`; phase 13.
+- The Godot playtest's `--save` output (the harness's savedData, for the comparison with `docs/baselines/save-*.json`)
+  reads the run's stored save back with Godot's JSON parser, which is not correctly rounded, then writes it again: a
+  17-digit number can come out an ulp apart (phase 14's alpha-ending run: `playTime` 2200.400000000406 against the
+  stored and the TS's 2200.4000000004066), though the stored save itself is the TS's to the bit (checked for the first,
+  random and alpha runs). Re-indent the stored text keeping its number tokens, or read it with an exact decimal parser,
+  when the tools move to Godot. `godot/src/automation/playtest.gd`; phase 14.

@@ -323,7 +323,7 @@ Layers as in the TS (an import points down): `main.gd` and `core/flow` -> `conte
   holding null, the port's undefined).
 - Chapters: `CampaignTypes.SubLevelDef.new(id, title, happens, source, script_fn, green_zone)` (`script` is Object's:
   `script_fn`; `green_zone` 0 when absent; `menu_title`, `raiders` null when absent), the level appended to
-  `Chapters.CHAPTERS` (the ported levels only until 14). A static var can hold objects made with `new` (a const cannot);
+  `Chapters.CHAPTERS` (all eight since phase 14). A static var can hold objects made with `new` (a const cannot);
   static vars initialize in declaration order.
 - Steps: `Step` (`story/engine/step.gd`) with no-op optional methods; `kind` is the TS class name, "Object" for a step the
   TS builds as an object literal; `play` is set in the constructor. A step class is an inner class of the module that
@@ -402,10 +402,10 @@ Layers as in the TS (an import points down): `main.gd` and `core/flow` -> `conte
   `log`, `play_as`, `debug_play`, `debug_reset`, `debug_skip_current`, `start_sub`, the static `story_ids()`, `"UI"` for
   DEBUG > STORY UI's development sub-level). Its scene hooks are `StoryFlow.Hooks`; the pause's actions hold the pause
   through a weakref; Flow hands it bound methods (`_glitch_to_title`, `play_green_zone`): no reference cycle.
-- Until phase 14 `Chapters.CHAPTERS` lists the ported levels: `Chapters.all_ported()` is false, so where the TS would show
-  the ending (or go on into a level not ported) StoryFlow shows the development card NOT PORTED YET in a debug build and
-  opens the story's menu (the autopilot and a release build open it at once); the playtest stops there. Each chapter
-  phase adds its level; phase 14 makes it true and the card goes.
+- Until phase 14 `Chapters.CHAPTERS` listed the ported levels and `Chapters.all_ported()` was false, so where the TS
+  would show the ending (or go on into a level not ported) StoryFlow showed the development card NOT PORTED YET in a
+  debug build and opened the story's menu; the playtest stopped there. Each chapter phase added its level; phase 14
+  listed all eight and removed `all_ported()` and the card (StoryFlow's `_show_ending` is the TS's).
 - Screens that read CHAPTERS (COUCH, the story menu, a level's list, the cards) are compared with the TS's eight levels:
   `godot/tests/story_chapters.gd` (`StoryChaptersFixture.chapters()`, `swap(list)`, `restore(old)`) builds them, with no
   scripts, from the fixture `story_chapters/chapters` (scripts/godot/dump/story_chapters.dump.ts).
@@ -424,7 +424,8 @@ Layers as in the TS (an import points down): `main.gd` and `core/flow` -> `conte
   `npm run lock -- check playtest save` (10 min) says whether the TS still reproduces the baselines.
 - The smoke's story groups: `progress`, `menus`, `controls` (story-smoke.mjs's, with level-1 stand-ins where the TS
   uses a later level: each says which check it stands for, the left-out ones name their phase), `story-ui` (DEBUG > STORY
-  UI's sub-level ends as a level ends: the snap, the Professor, NOT PORTED YET, the menu). `--group=a,b` plays several
+  UI's sub-level ends as a level ends: the snap, the Professor, the ending's card (it is in no chapter: no sub-level
+  after it), the menu; NOT PORTED YET until phase 14). `--group=a,b` plays several
   groups in one game.
 - Screens: `recipe_couch`, `recipe_glossary`, `recipe_story_pause`, `recipe_story_snap` and the gz-flow recipe through
   the story (gz-card) are the lock captures' twins; a page opened at `?story=` is `open_story_page(id)` (the stream
@@ -459,8 +460,8 @@ Layers as in the TS (an import points down): `main.gd` and `core/flow` -> `conte
   called by Smoke's group methods. Where the TS plays a level not ported yet, a group stands a ported scene in (3.2's
   toll for 6.1's, 3.1's pulley for the instruments of levels 5 and 7); each names the TS check it stands for and the
   phase that brings the real one back (phase 11 brought back 4.3's trick, 4.1's trumpeter and the save going on to 4.2;
-  phase 12 6.1's toll and 5.5's chalk; phase 13 7.9's toll, 7.3's pot and 7.7's mail rings by both routes; only 8.2's
-  finale stays stood in, until phase 14; phase 10's development errand `DEV.43` is gone).
+  phase 12 6.1's toll and 5.5's chalk; phase 13 7.9's toll, 7.3's pot and 7.7's mail rings by both routes; phase 14
+  8.2's radiator, finale and save: no stand-in is left; phase 10's development errand `DEV.43` is gone).
 - Traces of long runs: record the TS side once (`node scripts/godot/ts_trace.mjs --story=X.Y --steps=N --out=
   build/traces/ts-story-X.Y.jsonl`), then `npm run godot:trace -- --story=X.Y --steps=N --skip-ts` (the same N). Since
   phase 10 each of 2.1 to 3.4 runs to 4.1's first step with no difference (4.1: NOT PORTED YET until phase 11).
@@ -559,11 +560,38 @@ Layers as in the TS (an import points down): `main.gd` and `core/flow` -> `conte
   the walk runner (its header). The numbers before and after: STATUS.md, "Speed".
 - Traces of level 7: `node scripts/godot/ts_trace.mjs --story=7.X --steps=N --out=build/traces/ts-story-7.X.jsonl` once,
   then `npm run godot:trace -- --story=7.X --steps=N --skip-ts` (7.1 36000, 7.2 33000, 7.3 30000, 7.4 27000, 7.5 23000,
-  7.6 22000, 7.7 21000, 7.8 18000, 7.9 15500): each runs to 8.1's first step, where the port opens the story's menu
-  until phase 14.
+  7.6 22000, 7.7 21000, 7.8 18000, 7.9 15500): each runs to 8.1's first step (where the port opened the story's menu
+  until phase 14; level 8 is traced on into the ending since).
 - A profiling copy of the project (`godot/` without `tests/fixtures`, linked back) under the scratchpad, imported once
   (`godot --headless --path <copy> --import`), lets timing prints and per-frame checks run beside the agents without
   touching the tree; tests that read files outside `godot/` (the TS sources, `public/`, FILES.md) fail there.
+
+## Level 8 and the whole campaign (phase 14)
+
+- The shared names and shapes: `docs/godot-port/reference/phase14-design-note.md`. `Ch8` (ch8.gd: `RADIATOR_AT` and
+  `STUDY_SPOTS` static vars, `SHIP_MARVELS` and `CITY_MARVELS` consts, `_scrap_of` for the TS's `scrapOf`, each script's
+  `let`s one scope Dictionary). `Chapters.CHAPTERS` lists all eight levels; the Godot-only `all_ported()`,
+  `LEVELS_IN_GAME`, StoryFlow's `NOT_PORTED_CARD` and `_not_ported_yet` are gone: after the last sub-level of whatever
+  chapters there are, StoryFlow shows the ending (`_show_ending`, the TS's), so DEBUG > STORY UI's sub-level (in no
+  chapter) ends on the ending's card too, and the playtest runs to the ending.
+- Traces of level 8: `node scripts/godot/ts_trace.mjs --story=8.X --steps=N --out=build/traces/ts-story-8.X.jsonl` once,
+  then `npm run godot:trace -- --story=8.X --steps=N --skip-ts` (8.1 16500, 8.2 10500, 8.3 9500, 8.4 9000: each runs
+  onto the ending's card, 8.1 from step 14,707). The whole campaign in one trace: `--story=1.1 --steps=136000` (both
+  sides; about 65 MB a side).
+- The whole-campaign playtests compare with `npm run godot:compare-playtest -- <report> docs/baselines/playtest-*.md`
+  and their saves with `npm run godot:compare-save -- <save> docs/baselines/save-*.json` (parsed, key order free).
+  Two Godot playtests at once must not share `user://` (each runner's storage is `user://automation/<runner>/storage/`,
+  emptied at its start, and `--save` reads it at the end): give each its own `XDG_DATA_HOME`. A run of the TS's
+  playtest beside another needs its own `SV_PORT`; `ts_trace.mjs` reads `SV_PORT` too.
+- Screens: `story-8.1` (the lock capture's twin, 232 draws) and `story-8.1-landscape`; the level 8 stages
+  `env-<bank>-ch08-{shattered,study,neighborhood}` and `env-new-ch08-study-landscape`; the ending's cards `ending-knight`
+  and `ending-witness` (and `-landscape`) through `recipe_ending` and `ENDING_SHOTS` (a campaign made by
+  `ending_state(spec)`, then `StoryFlow._show_ending()`, 60 steps); their TS twins by `ts_shots.mjs` (`endingShot`, the
+  same specs), whose sideways stage shots snap the camera again after the turn (a camera clamped upright glides to its
+  sideways place otherwise; Godot builds a sideways scene from the start).
+- Long runs beside agents that mutation-check the tree: a snapshot worktree of the committed tree (`git worktree add
+  --detach <dir> HEAD`, then `godot/art` and `godot/.godot` copied in, `node_modules` linked), where `npm run
+  godot:playtest` and `godot:trace` run untouched by the agents' mutants (scripts/godot/*.sh work from their own root).
 
 ## Tests
 

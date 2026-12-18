@@ -14,11 +14,19 @@
 ## (`_fresh_page`: nothing saved, the default settings, the title) and ends on the title with nothing saved
 ## (`_leave`), as the phase 09 groups do.
 ##
-## Levels 1 to 7 are ported (4.1's trumpeter is played as the TS plays it since phase 11, 5.5's chalk stub since phase
-## 12, 7.3's cook's pot and 7.7's mail rings by both routes since phase 13, in place of 3.1's squeaking pulley that stood
-## for them): where a TS check plays a later level (8.2: phase 14), a ported scene that plays the same code path stands
-## for it (written beside the check, with the TS check it stands for); a check with no such stand-in is left out with
-## the phase that brings it back.
+## Every level is ported (since phase 14), and both groups play every check as the TS plays it, on the TS's own
+## sub-levels: 4.1's trumpeter since phase 11, 5.5's chalk stub since phase 12, 7.3's cook's pot and 7.7's mail rings by
+## both routes since phase 13 (in place of 3.1's squeaking pulley that stood for them), 8.2's radiator, the finale on
+## its band's page and its save with the drummer since phase 14 (phases 10 to 13 opened the finale's page on 3.1 with a
+## saved whole band, and checked the save on 7.3's pot, in place of 8.2's).
+##
+## Godot-only checks, beside the TS's (phase 14's review: mutations of ch8.gd's radiator, story/band.gd's knock_radiator
+## and band_played, and StoryFlow._finish_sub's replay branch that no TS check caught): the group's two first checks (the
+## flow, the counting engine); in 8.2, after the TS's knock check, the hint said over the radiator, the knock's words
+## said over it and its shake, the three knocks a little uneven, its note gone; then, before "no page errors", 8.2
+## replayed (`_replayed_study`: the note before the walk, the knock by itself and its walk, the drummer merged into the
+## save on the replay) and 8.2 with the drummer saved (`_drummer_kept`: no note, no knock by itself). Each says so where
+## it is written.
 class_name SmokeBand
 extends RefCounted
 
@@ -58,15 +66,23 @@ const TRUMPETER: String = "trumpeter"
 ## 5.5's last stub of chalk by the account board in the winter camp (ch5.gd): played, then the walk left at once.
 const CHALK_SUB: String = "5.5"
 const CHALK_STUB: String = "CHALK STUB"
-## 7.3's cook's pot, set down after the ride (ch7.gd): walked past without a press; the scene finished saves it
-## (Godot-only, the stand-in for the TS's 8.2 save: phase 14).
+## 7.3's cook's pot, set down after the ride (ch7.gd): walked past without a press.
 const POT_SUB: String = "7.3"
 const POT_WALK: String = "COOK'S POT"
 const POT: String = "campaign-pot"
-## The stand-in for the TS's 8.2 (phase 14): the finale's page opened on 3.1, its band whole, from its walk LOOK AT THE
-## SHIPS.
-const STAND_IN: String = "3.1"
-const SHIPS: String = "LOOK AT THE SHIPS"
+## 8.2's radiator in the Professor's study (ch8.gd): started with every instrument found and the radiator not knocked,
+## the walk LOOK AROUND THE STUDY; knocked, it knocks back three times (bandRadiator) and is the drummer; the finale on
+## the band's page; the scene finished saves the drummer.
+const STUDY_SUB: String = "8.2"
+const STUDY: String = "LOOK AROUND THE STUDY"
+const RADIATOR_SOUND: String = "bandRadiator"
+## Godot only (the checks after the TS's, below): the radiator's band spot's hint (said in pink over it when he first
+## comes near), its knock's words (said over it), and the walk 8.2 inserts when the study was looked round without a
+## knock (the radiator knocking by itself), as ch8.ts writes them.
+const RADIATOR_HINT: String = "THE RADIATOR KNOCKS"
+const RADIATOR_WORDS: String = "TONK-TONK. TONK."
+const RADIATOR_WORDS_COLOR: String = "#e8dcc0"
+const KNOCK_WALK: String = "KNOCK ON THE RADIATOR"
 
 
 ## story-smoke.mjs's wrapped `audio.play` (`window.__played`, `window.__voices`): every sound asked for, and how many
@@ -76,6 +92,9 @@ const SHIPS: String = "LOOK AT THE SHIPS"
 ## presses: locked, nothing would sound and the band's loop would keep the frame's time instead of the audio clock).
 class BandLog extends AudioEngine:
 	var played: Array[String] = []
+	## Godot only: each sound asked for with the rate and delay it was asked with ({name, rate, delay}; null for an
+	## option not given), alongside `played` (the radiator's three knocks, a little uneven).
+	var asked: Array[Dictionary] = []
 	var voices: int = 0
 
 	func _init(s: Settings) -> void:
@@ -83,6 +102,7 @@ class BandLog extends AudioEngine:
 
 	func play(sound_name: String, opts: Dictionary = {}) -> Voice:
 		played.append(sound_name)
+		asked.append({"name": sound_name, "rate": opts.get("rate"), "delay": opts.get("delay")})
 		var v: Voice = super.play(sound_name, opts)
 		if v != null:
 			voices += 1
@@ -97,19 +117,20 @@ func _check(ok: bool, what: String, group: String = "band") -> bool:
 	return r.check(ok, "%s: %s" % [group, what])
 
 
-## story-smoke.mjs's `bandChecks`. Each instrument (CASES, the TS's cases, played as the TS plays them: 4.1 since phase
-## 11, 5.5 since phase 12, 7.3 and 7.7 by both routes since phase 13): the walk; a thing on the stage stands with its
-## note (a person, 4.1's trumpeter and 7.7's Aleaume, is waited for until he arrives); a press far from it finds
-## nothing; beside it it plays (with the bark for the trumpet) and is found, a thing's note gone; set at the walk's
-## goal, the goal goes on. Godot-only after 7.3's case, the stand-in for the TS's "8.2 finished: saved with the
-## drummer" (phase 14): the scene skipped to its end saves the pot with the campaign. Then a bark 1.9 tiles from the
-## trumpeter, with the bell lowered, gets the BAH; 5.5 played and the walk left at once, the close-up still shows; 7.3's
-## pot walked past without a press, nothing found. The finale's page (the TS's 8.2, once the radiator is knocked: phase
-## 14) is opened on 3.1 started with all six found and the radiator struck, from the story pause's WONDERS BOOK and
-## BAND > as the TS opens it: PLAY shows, the band plays with the radiator keeping time, a part tapped drops out on the
-## beat and comes back, Enter does the same, STOP, Escape closes the Book and stops the loop, one loop at a time, to
-## the background stops it, SOUND OFF the pads move and nothing sounds, < BACK stops it with no burst coming back, a
-## resize keeps the page. Left out: 8.2's radiator knocked three times and its save with the drummer (phase 14).
+## story-smoke.mjs's `bandChecks`, every check on the TS's own sub-levels. Each instrument (CASES, the TS's cases: 4.1
+## since phase 11, 5.5 since phase 12, 7.3 and 7.7 by both routes since phase 13): the walk; a thing on the stage
+## stands with its note (a person, 4.1's trumpeter and 7.7's Aleaume, is waited for until he arrives); a press far from
+## it finds nothing; beside it it plays (with the bark for the trumpet) and is found, a thing's note gone; set at the
+## walk's goal, the goal goes on. Then a bark 1.9 tiles from the trumpeter, with the bell lowered, gets the BAH; 5.5
+## played and the walk left at once, the close-up still shows; 7.3's pot walked past without a press, nothing found.
+## Then 8.2 (since phase 14), started with all six found and the radiator not knocked: the walk around the study; the
+## radiator stands with its note; knocked beside it, it knocks back three times and is the drummer; the band's page
+## from the story pause's WONDERS BOOK and BAND > as the TS opens it: PLAY shows, the band plays with the radiator
+## keeping time, a part tapped drops out on the beat and comes back, Enter does the same, STOP, Escape closes the Book
+## and stops the loop, one loop at a time, to the background stops it, SOUND OFF the pads move and nothing sounds,
+## < BACK stops it with no burst coming back, a resize keeps the page; out of the Book and the pause, 8.2 skipped to
+## its end is saved with the drummer. The Godot-only checks (the header) come after the TS's knock check and before
+## "no page errors".
 func band() -> bool:
 	var errors_before: int = Runner._counter.errors.size()
 	var f: Flow = r.flow() as Flow
@@ -132,7 +153,7 @@ func band() -> bool:
 
 	# Each instrument: a press far from it finds nothing, beside it plays and finds it, the goal goes on.
 	for c: Dictionary in CASES:
-		_instrument_case(c, c["sub"] == POT_SUB)
+		_instrument_case(c)
 
 	# 4.1: the bark is heard as far as the bell is lowered (the hint asks for it there), not only up close.
 	_start(TRUMPET_SUB, [], false)
@@ -192,22 +213,59 @@ func band() -> bool:
 	_check(reached and not pot.is_empty() and sent_past and not after_past.is_empty() and not _found(after_past, POT),
 		"%s: walked past without a press, nothing found" % POT_SUB)
 
-	# 8.2: every instrument found, the radiator knocked: the drummer, and the finale. (TS: "8.2: the walk around the
-	# study", "8.2: the radiator stands with its note", "8.2: knocked, it knocks back three times and is the drummer":
-	# phase 14, level 8.) The finale's page on a ported scene instead: 3.1, its saved band all six found and the radiator
-	# struck, the page opened from its walk's pause.
-	_start(STAND_IN, ALL, true)
-	_check(_to_walk(SHIPS) != "", "%s, the band whole: the walk (the TS's 8.2: the walk around the study)" % STAND_IN)
+	# 8.2: every instrument found, the radiator knocked: the drummer, and the finale.
+	_start(STUDY_SUB, ALL, false)
+	_check(_to_walk(STUDY) != "", "%s: the walk around the study" % STUDY_SUB)
 	r.wait_ms(300)
-	_check(_band_page(), "%s: the band's page from the pause menu" % STAND_IN)
+	var rad: Dictionary = _spot()
+	_check(not rad.is_empty() and rad["cue"] == true, "%s: the radiator stands with its note (%s)" % [STUDY_SUB,
+		JsJson.stringify(rad) if not rad.is_empty() else "null"])
+	# (The TS reads the radiator without a check: none, and its `rad.x` throws, a page error. Here a missing radiator
+	# fails the check above and the knock's below.)
+	if not rad.is_empty():
+		_place(float(rad["x"]) + 0.5, float(rad["y"]) + 0.9)
+	r.wait_ms(200)
+	# (Godot only, read here and checked after the TS's knock check: the hint said over it once he came near.)
+	var hint: Popups.PopupEntry = _said(RADIATOR_HINT, Config.C.pink)
+	_played()
+	r.key("KeyJ", 0)
+	# (The TS's 900 ms as 100 + 800, the same steps: at 100 ms, Godot only, the knock's words and the shake read.)
+	r.wait_ms(100)
+	var tonk: Popups.PopupEntry = _said(RADIATOR_WORDS, RADIATOR_WORDS_COLOR)
+	var struck: BandThing = _thing()
+	var shook: bool = struck != null and struck._struck > 0
+	r.wait_ms(800)
+	var asked: Array[Dictionary] = []
+	if _log != null:
+		asked.assign(_log.asked)
+	var p: Array[String] = _played()
+	_check(p.count(RADIATOR_SOUND) == 3 and _band_now().get("radiator") == true,
+		"%s: knocked, it knocks back three times and is the drummer (%s)" % [STUDY_SUB, ",".join(p)])
+	# Godot only (no TS twin; mutation checks of phase 14 found these unguarded): the hint said over the radiator when
+	# he came near (pink, at its place on the screen), the knock's words said over it and the radiator shaking
+	# (BandThing.strike), the three knocks a little uneven (STORY.BAND.KNOCK_RATES, KNOCK_GAPS apart: knockRadiator's
+	# rate and delay), and its note gone once knocked (as the instruments' cases check theirs).
+	var at_x: float = SvProjection.grid_to_screen(float(rad["x"]), float(rad["y"])).x if not rad.is_empty() else NAN
+	_check(hint != null and hint.x == at_x, "%s: coming near, %s said over it" % [STUDY_SUB, RADIATOR_HINT])
+	_check(tonk != null and tonk.x == at_x and shook, "%s: knocked, %s said over it, and it shakes" % [STUDY_SUB,
+		RADIATOR_WORDS])
+	var knocks: Dictionary = SmokeBand._knocks(asked)
+	var want: Dictionary = SmokeBand._knocks_wanted()
+	_check(knocks["rates"] == want["rates"] and knocks["delays"] == want["delays"],
+		"%s: the three knocks a little uneven (rates %s at %s s)" % [STUDY_SUB, SmokeBand._numbers(knocks["rates"]),
+		SmokeBand._numbers(knocks["delays"])])
+	var knocked: Dictionary = _spot()
+	_check(not knocked.is_empty() and knocked["cue"] == false, "%s: its note is gone" % STUDY_SUB)
+	r.wait_ms(3300)
+	_check(_band_page(), "%s: the band's page from the pause menu" % STUDY_SUB)
 	var page: BandPage = _page()
 	_check(page != null and page._play.visible, "the finale: PLAY shows")
 	_played()
 	_tap_band("play")
 	r.wait_ms(2400)
 	var l: Dictionary = _loop()
-	var p: Array[String] = _band_notes(_played())
-	_check(l.get("playing", false) and l.get("current", false) and p.has("bandRadiator") and _unique(p).size() >= 4,
+	p = _band_notes(_played())
+	_check(l.get("playing", false) and l.get("current", false) and p.has(RADIATOR_SOUND) and _unique(p).size() >= 4,
 		"PLAY: the band plays, the radiator keeping time (%s)" % ",".join(_unique(p)))
 	_tap_band(0)
 	r.wait_ms(900)
@@ -298,8 +356,17 @@ func band() -> bool:
 	r.wait_ms(300)
 	r.key("Escape", 0)
 	r.wait_ms(300)
-	# (TS: "8.2 finished: saved with the drummer": phase 14. Its path, the attempt's band saved when the scene ends, is
-	# checked on 7.3's pot above: "7.3 finished: saved with campaign-pot".)
+	# 8.2 skipped to its end (300 skips at most, 50 ms apart, while it is on top and not finished): its attempt saved,
+	# the drummer with it.
+	_skip_out(STUDY_SUB)
+	r.wait_ms(1500)
+	var saved: Dictionary = r._saved()
+	var saved_band: Variant = saved.get("band")
+	# (`JSON.stringify(saved?.band)`: "undefined" when nothing is saved or the save has no band.)
+	_check(SmokeBand._drummer_saved(saved), "%s finished: saved with the drummer (%s)" % [STUDY_SUB,
+		JsJson.stringify(saved_band) if saved.has("band") else "undefined"])
+	_replayed_study(s)
+	_drummer_kept()
 
 	var logged: PackedStringArray = PackedStringArray(Runner._counter.errors.slice(errors_before))
 	_check(logged.is_empty(), "no page errors (%s)" % (" | ".join(logged) if not logged.is_empty() else "none"))
@@ -309,15 +376,163 @@ func band() -> bool:
 	return true
 
 
+## The TS's skip loop at 8.2's end: the sub-level `sub` skipped step by step (300 skips at most, 50 ms apart) while its
+## scene is on top and not finished.
+func _skip_out(sub: String) -> void:
+	var skips: int = 0
+	while skips < 300:
+		var on: StoryScene = r.story_on_top(sub)
+		if on == null or bool(on.debug_state()["finished"]):
+			break
+		on.debug_skip()
+		r.wait_ms(50)
+		skips += 1
+
+
+## `saved?.band?.radiator === true && saved.band.found.length === 6`: a save (r._saved(), {} for none) with the drummer
+## and all six instruments.
+static func _drummer_saved(saved: Dictionary) -> bool:
+	var band: Variant = saved.get("band")
+	var found: Variant = (band as Dictionary).get("found") if band is Dictionary else null
+	return band is Dictionary and (band as Dictionary).get("radiator") == true and found is Array \
+		and (found as Array).size() == 6
+
+
+## Godot only (no TS twin: the TS plays 8.2 once, as a first play; the radiator's save on a replay is StoryFlow's
+## `finishSub` replay branch, its `radiator`, which no TS check reaches): a campaign that has finished 8.2 with every
+## instrument found and the radiator never knocked, 8.2 played again as the level's list plays a finished sub-level
+## (`_replaying` is whether it is complete). Before the walk (the card under the desk, 300 ms in) the radiator stands
+## with its note; the study looked round without a knock (skipped as `toWalk` skips), the radiator knocks by itself,
+## three times, and the walk KNOCK ON THE RADIATOR, OR SIT DOWN TO TELL IT waits; knocked back in it, the drummer; 8.2
+## skipped to its end as the TS skips it, the replay's drummer is added to the save and the flow goes back to the
+## level's list (a first play would go on to 8.3: the save's check alone could not tell the branches apart).
+func _replayed_study(s: StoryFlow) -> void:
+	Runner._clear_dir(Storage.dir)
+	s.debug_reset()
+	var list: Array = []
+	for id: String in ALL:
+		list.append(id)
+	s.state["band"] = {"found": list, "radiator": false}
+	CampaignRules.mark_complete(s.state, STUDY_SUB)
+	Storage.set_value(CampaignSave.KEY, s.state)
+	s._replaying = CampaignRules.is_complete(s.state, STUDY_SUB)
+	s.debug_play(STUDY_SUB)
+	var k: int = 0
+	while k < 80 and r.story_on_top(STUDY_SUB) == null:
+		r.wait_ms(100)
+		k += 1
+	r.wait_ms(300)
+	var before: Dictionary = _spot()
+	_check(SmokeBand._walk_objective(_current()) == "" and not before.is_empty() and before["cue"] == true,
+		"%s replayed: before the walk, the radiator stands with its note (%s)" % [STUDY_SUB, SmokeBand._json(before)])
+	_played()
+	var waits: String = _to_walk(KNOCK_WALK)
+	var by_itself: Array[String] = _played()
+	_check(waits != "" and by_itself.count(RADIATOR_SOUND) == 3 and _band_now().get("radiator") == false,
+		"%s replayed, the study looked round without a knock: it knocks by itself, three times, and waits (%s; %s)" % [
+		STUDY_SUB, waits if waits != "" else "null", ",".join(by_itself)])
+	var rad: Dictionary = _spot()
+	if not rad.is_empty():
+		_place(float(rad["x"]) + 0.5, float(rad["y"]) + 0.9)
+	r.wait_ms(200)
+	_played()
+	r.key("KeyJ", 0)
+	r.wait_ms(900)
+	var p: Array[String] = _played()
+	_check(not rad.is_empty() and p.count(RADIATOR_SOUND) == 3 and _band_now().get("radiator") == true,
+		"%s replayed: knocked back in that walk, the drummer (%s)" % [STUDY_SUB, ",".join(p)])
+	_skip_out(STUDY_SUB)
+	r.wait_ms(1500)
+	var saved: Dictionary = r._saved()
+	var completed: Variant = saved.get("completed")
+	_check(SmokeBand._drummer_saved(saved) and completed is Array and (completed as Array).has(STUDY_SUB)
+		and r.top_kind() == "StoryChapterScene", "%s replayed and finished: the drummer added to the save, back on the level's list (%s; %s)" % [
+		STUDY_SUB, JsJson.stringify(saved.get("band")) if saved.has("band") else "undefined", r.top_kind()])
+	# (Whatever happened: no replay left pending for what follows.)
+	s._replaying = false
+
+
+## Godot only (no TS twin): 8.2 started with every instrument found and the drummer already saved (the TS's `start`
+## with the radiator struck). Before the walk the radiator stands without its note (the stage's `cue`); the scene
+## skipped to its end as `toWalk` skips (the study looked round without a knock), the radiator does not knock by itself
+## and no walk to knock on it comes (ch8's `if (bandPlayed(ctx, 'radiator')) return`).
+func _drummer_kept() -> void:
+	_start(STUDY_SUB, ALL, true)
+	r.wait_ms(300)
+	var quiet: Dictionary = _spot()
+	_check(SmokeBand._walk_objective(_current()) == "" and not quiet.is_empty() and quiet["cue"] == false,
+		"%s with the drummer saved: before the walk, the radiator stands without its note (%s)" % [STUDY_SUB,
+		SmokeBand._json(quiet)])
+	_played()
+	var none: String = _to_walk(KNOCK_WALK)
+	var p: Array[String] = _played()
+	var on: StoryScene = r.story_on_top(STUDY_SUB)
+	var ended: bool = on == null or bool(on.debug_state()["finished"])
+	_check(none == "" and ended and p.count(RADIATOR_SOUND) == 0,
+		"%s with the drummer saved, told to its end: it knocks not by itself, no walk to knock on it (%s; %s)" % [
+		STUDY_SUB, none if none != "" else "null", ",".join(SmokeBand._band_notes(p))])
+
+
+## A Dictionary as JSON, "null" for none (`JSON.stringify` of a missing spot).
+static func _json(d: Dictionary) -> String:
+	return JsJson.stringify(d) if not d.is_empty() else "null"
+
+
+## The radiator's knocks among the sounds asked for ({name, rate, delay}): their rates and delays, in order.
+static func _knocks(asked: Array[Dictionary]) -> Dictionary:
+	var rates: Array = []
+	var delays: Array = []
+	for a: Dictionary in asked:
+		if a["name"] == RADIATOR_SOUND:
+			rates.append(a["rate"])
+			delays.append(a["delay"])
+	return {"rates": rates, "delays": delays}
+
+
+## The knocks a little uneven as the story tunes them: STORY.BAND.KNOCK_RATES, each after the one before by the next of
+## STORY.BAND.KNOCK_GAPS (in turn), the first at once.
+static func _knocks_wanted() -> Dictionary:
+	var rates: Array = []
+	var delays: Array = []
+	var gaps: Array = Config.STORY.BAND.KNOCK_GAPS
+	var at: float = 0.0
+	var k: int = 0
+	for rate: float in Config.STORY.BAND.KNOCK_RATES:
+		if k > 0:
+			at += float(gaps[(k - 1) % gaps.size()])
+		rates.append(rate)
+		delays.append(at)
+		k += 1
+	return {"rates": rates, "delays": delays}
+
+
+## Numbers as JS writes them, joined by commas (a missing one "undefined").
+static func _numbers(values: Variant) -> String:
+	var out: PackedStringArray = PackedStringArray()
+	for v: Variant in values as Array:
+		out.append(JsJson.number_text(float(v)) if v is float or v is int else "undefined")
+	return ",".join(out)
+
+
+## The live text popup of the story scene on top saying `words` in `color` (a `say`: StoryEffects.say's popup, its key
+## the words and the colour first), null when none.
+func _said(words: String, color: String) -> Popups.PopupEntry:
+	var t: SvScene = r.top()
+	if not t is StoryScene:
+		return null
+	for p: Popups.PopupEntry in (t as StoryScene).popups._live:
+		if p.text != null and p.key.begins_with("%s|%s|" % [words, color]):
+			return p
+	return null
+
+
 ## The TS's instrument case `c` (a row of CASES), as the TS plays it: a fresh campaign with no instrument found and
 ## the case's flags, the sub-level, its walk whose objective holds `c.walk`; a person (`c.actor`) waited for until he
 ## arrives (40 looks, 150 ms apart), then 300 ms; a thing on the stage stands with its note; a press (KeyB for the
 ## trumpet, KeyJ for the rest) four tiles from it finds nothing; beside it (0.9, 0.5 off) its sound is heard (and
 ## `c.also`) and `c.id` is found, a thing's note gone; set at the walk's goal (`toGoal`), the goal goes on. The case's
-## name is the sub-level's, with its route in brackets. With `save` (Godot-only, after 7.3's case: the stand-in for the
-## TS's "8.2 finished: saved with the drummer", phase 14), the scene skipped to its end saves the instrument with the
-## campaign, alone.
-func _instrument_case(c: Dictionary, save: bool) -> void:
+## name is the sub-level's, with its route in brackets.
+func _instrument_case(c: Dictionary) -> void:
 	var sub: String = c["sub"]
 	var walk_text: String = c["walk"]
 	var id: String = c["id"]
@@ -366,26 +581,6 @@ func _instrument_case(c: Dictionary, save: bool) -> void:
 	r.wait_ms(700)
 	var after: String = _objective()
 	_check(not after.contains(walk_text), "%s: the goal goes on (%s)" % [case_name, after])
-	if not save:
-		return
-	# The scene played to its end (skips, as the TS's 8.2 is): its attempt saved, the instrument with it.
-	var k: int = 0
-	while k < 300:
-		var on: StoryScene = r.story_on_top(sub)
-		if on == null or bool(on.debug_state()["finished"]):
-			break
-		on.debug_skip()
-		r.wait_ms(50)
-		k += 1
-	r.wait_ms(1500)
-	var saved: Dictionary = r._saved()
-	var saved_band: Variant = saved.get("band")
-	# (As exact as the TS's `radiator === true && found.length === 6`: this instrument alone, no drummer.)
-	var saved_found: Variant = (saved_band as Dictionary).get("found") if saved_band is Dictionary else null
-	_check(saved_found is Array and (saved_found as Array).size() == 1 and _found(saved_band, id)
-		and (saved_band as Dictionary).get("radiator") == false,
-		"%s finished: saved with %s (the TS's 8.2 saved with the drummer: phase 14) (%s)" % [sub, id,
-		JsJson.stringify(saved_band)])
 
 
 ## The TS's wait for an actor of the scene on top to arrive (`for (k < 40 && !actor(n).arrived) wait(150)`): 40 looks
@@ -513,14 +708,21 @@ func _objective() -> String:
 
 ## story-smoke.mjs `spot()`: the thing on the stage (a BandThing, not Zara's board): {x, y, cue}, {} when none.
 func _spot() -> Dictionary:
+	var e: BandThing = _thing()
+	return {"x": e.gx, "y": e.gy, "cue": e.cue} if e != null else {}
+
+
+## The thing `spot()` reads (`world.entities.find(...)`: the first BandThing on the stage that is not Zara's board),
+## null when no story scene with a stage is on top or it has none.
+func _thing() -> BandThing:
 	var t: SvScene = r.top()
 	var w: World = (t as StoryScene).world if t is StoryScene else null
 	if w == null:
-		return {}
+		return null
 	for e: Entity in w.entities:
 		if e is BandThing and (e as BandThing).kind != "board":
-			return {"x": e.gx, "y": e.gy, "cue": (e as BandThing).cue}
-	return {}
+			return e as BandThing
+	return null
 
 
 ## story-smoke.mjs `place`: Zampano set at (x, y) (`world.player.setPosition`).
@@ -541,13 +743,15 @@ static func _found(b: Dictionary, id: String) -> bool:
 	return found is Array and (found as Array).has(id)
 
 
-## story-smoke.mjs `played()`: the sounds asked for since the last call (`__played.splice(0)`).
+## story-smoke.mjs `played()`: the sounds asked for since the last call (`__played.splice(0)`; the Godot-only `asked`
+## with them).
 func _played() -> Array[String]:
 	var out: Array[String] = []
 	if _log == null:
 		return out
 	out.assign(_log.played)
 	_log.played.clear()
+	_log.asked.clear()
 	return out
 
 

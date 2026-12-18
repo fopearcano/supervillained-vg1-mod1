@@ -83,6 +83,18 @@
  * stages of scripts/capture_environment_screens.mjs as phase 10's envShot shoots them: env-<bank>-ch07-city (7.1),
  * -ch07-field (7.2), -ch07-palace (7.6), -ch07-breach (7.7) in both banks, and env-new-ch07-city-landscape.
  *
+ * The scenarios (phase 14): level 8's lock stage held sideways, story-8.1-landscape (the errand's walk: the scraps of the
+ * dream's places floating in the dark), the phase 12 recipe; level 8's stages of scripts/capture_environment_screens.mjs
+ * as phase 10's envShot shoots them: env-<bank>-ch08-shattered (8.1), -ch08-study (8.2), -ch08-neighborhood (8.3) in
+ * both banks, and env-new-ch08-study-landscape (envShot's sideways pages now snap the camera of the stage they booted
+ * on again after the turn, as a page opened sideways has it: the study's camera, held back by the upright view, would
+ * glide from the upright snap); and the ending's card, ending-knight and ending-witness (each with its
+ * -landscape twin): the page at the title (no query; turned to 860 x 400 first for -landscape), the story's campaign
+ * replaced by a new one (systems/campaign/rules.ts newCampaign) with ENDING_SHOTS' flags and meters set over its own and
+ * the book's values and marvels pushed (`__sv.flow.story.state`), then StoryFlow's private `showEnding()` (what the flow
+ * does after the last scene: the ending's card, endingCard of that campaign, over black, replacing the stack),
+ * ENDING_AFTER steps, the shot (screens.gd's recipe_ending, step for step).
+ *
  * SV_SHOTS_PORT: the dev server's port (5270 by default; the dump uses 5230, the bake 5240, the filter cards 5250, the
  * traces 5260).
  */
@@ -155,8 +167,8 @@ for (const m of STORY_UI_MOMENTS) {
   SCENARIOS[`story-ui-${m}-landscape`] = { storyUi: m, landscape: true };
 }
 /**
- * The stages of levels 2 and 3 (phase 10) and of level 7 (phase 13; godot/src/automation/screens.gd ENV_SHOTS, the same
- * list): label ->
+ * The stages of levels 2 and 3 (phase 10), of level 7 (phase 13) and of level 8 (phase 14; godot/src/automation/screens.gd
+ * ENV_SHOTS, the same list): label ->
  * [sub-level, the stage it shows, where Zampano stands (grid gx, gy) or null]. scripts/capture_environment_screens.mjs's.
  */
 const ENV_SHOTS = {
@@ -176,13 +188,16 @@ const ENV_SHOTS = {
   'ch07-field': ['7.2', 'field', null],
   'ch07-palace': ['7.6', 'palace', null],
   'ch07-breach': ['7.7', 'breach', null],
+  'ch08-shattered': ['8.1', 'shattered', null],
+  'ch08-study': ['8.2', 'study', null],
+  'ch08-neighborhood': ['8.3', 'neighborhood', null],
 };
 /** Steps after the stage is set and Zampano placed (scripts/capture_environment_screens.mjs waits 350 ms). */
 const ENV_AFTER = 21;
 for (const bank of ['new', 'current']) {
   for (const [label, spec] of Object.entries(ENV_SHOTS)) {
     SCENARIOS[`env-${bank}-${label}`] = { env: [bank, ...spec] };
-    if (bank === 'new' && ['ch03-venice', 'ch03-lido', 'ch03-stMarks', 'ch07-city'].includes(label)) SCENARIOS[`env-${bank}-${label}-landscape`] = { env: [bank, ...spec], landscape: true };
+    if (bank === 'new' && ['ch03-venice', 'ch03-lido', 'ch03-stMarks', 'ch07-city', 'ch08-study'].includes(label)) SCENARIOS[`env-${bank}-${label}-landscape`] = { env: [bank, ...spec], landscape: true };
   }
 }
 
@@ -218,17 +233,52 @@ const MG_BRIDGE_LEAN = 0.12;
 const MG_BRIDGE_MAX = 1800;
 
 /** The lock's story stages held sideways (phase 12; screens.gd recipe_story_5_4, recipe_story_6_2; phase 13:
- * recipe_story_7_1, recipe_story_7_5): name -> sub-level. */
+ * recipe_story_7_1, recipe_story_7_5; phase 14: recipe_story_8_1): name -> sub-level. */
 const STORY_STAGE_SHOTS = {
   'story-5.4-landscape': '5.4',
   'story-6.2-landscape': '6.2',
   'story-7.1-landscape': '7.1',
   'story-7.5-landscape': '7.5',
+  'story-8.1-landscape': '8.1',
 };
 /** scripts/lockCaptures.mjs's `stage(id)`: steps before the skips, steps after. */
 const STAGE_BEFORE = 30;
 const STAGE_AFTER_SKIP = 54;
 for (const [name, id] of Object.entries(STORY_STAGE_SHOTS)) SCENARIOS[name] = { story: id, landscape: name.endsWith('-landscape') };
+
+/**
+ * The ending cards (phase 14; godot/src/automation/screens.gd ENDING_SHOTS, the same list): shot -> what the campaign
+ * that ends holds over a new one: its flags (the oath of 7.8 decides the ending: 'enforced' THE KNIGHT, anything else
+ * THE WITNESS), its meters (Grace and Standing pick the endings' two notes: the knight's high Grace and low Standing,
+ * the witness's low Grace and fond Standing, the longest notes), the book's values and marvels (their counts on the
+ * card; the knight's are the "first" playtest's at its end, docs/baselines/save-first.json) and the ending the card must
+ * name (rules.ts `ending`).
+ */
+const ENDING_SHOTS = {
+  'ending-knight': {
+    flags: { oath: 'enforced', lamp: 'declared' },
+    meters: { sentiment: 44, supervillained: 100, grace: 99, standing: 31 },
+    values: ['Comradeship', 'Physical courage', 'Kept oaths', 'An honest share', 'Resistance'],
+    marvels: ['THE HORSE TRANSPORTS', 'THE GALLEYS', 'THE GREAT SHIPS', 'THE FLEET LEAVING VENICE', 'THE GREAT WALLS',
+      'THE GOLDEN DOMES', 'THE CITY OF ROOFS', 'THE CARVED COLUMN', 'A LAMP IN A COURTYARD', 'THE BRONZE HERCULES',
+      "THE PALACE OF THE LION'S MOUTH", 'THE HIPPODROME', 'THE GREAT CHURCH', 'AN EMPTY PEDESTAL'],
+    ending: 'knight',
+  },
+  'ending-witness': {
+    flags: { oath: 'silent' },
+    meters: { sentiment: 59, supervillained: 93, grace: 34, standing: 64 },
+    values: ['Comradeship', 'Physical courage', 'Resistance'],
+    marvels: ['THE HORSE TRANSPORTS', 'THE GALLEYS', 'THE GREAT SHIPS', 'THE FLEET LEAVING VENICE', 'THE GREAT WALLS',
+      'THE GOLDEN DOMES', 'THE CITY OF ROOFS', 'THE CARVED COLUMN', 'A LAMP IN A COURTYARD'],
+    ending: 'alpha',
+  },
+};
+/** Steps of the ending card before its shot (screens.gd ENDING_AFTER: one second, TAP TO CONTINUE lit from 0.8 to 1.2 s). */
+const ENDING_AFTER = 60;
+for (const name of Object.keys(ENDING_SHOTS)) {
+  SCENARIOS[name] = { ending: name };
+  SCENARIOS[`${name}-landscape`] = { ending: name, landscape: true };
+}
 
 if (!existsSync('package.json') || !existsSync('godot/project.godot')) {
   console.error('ts_shots: run from the repository root');
@@ -289,6 +339,15 @@ async function envShot(name, sc) {
     await page.setViewportSize(LANDSCAPE_VIEWPORT);
     await page.evaluate(() => window.__sv.game.resize());
     await settle(page);
+    // Phase 14: the stage the page booted on has its camera snapped again in the turned view, as a page opened
+    // sideways has it (and the Godot run, which builds the scene sideways from the start). The harness's page boots
+    // upright: a camera the upright view held back (8.2's study, clamped at y 114) would otherwise glide for seconds
+    // from that snap after the turn (1 px off at the shot). A camera nothing held back (Venice, the Lido, the city)
+    // snaps where it was: those shots do not change.
+    await page.evaluate(() => {
+      const s = window.__sv.top();
+      if (s.mapKey && s.world) s.world.snapCamera();
+    });
   }
   await step(page, 30);
   let actual = null;
@@ -367,6 +426,42 @@ async function storyShot(name, sc) {
   writeFileSync(`${OUT}/${name}.png`, png);
   await page.context().close();
   console.log(`ts_shots: ${name} (${query}, ${reached ?? 'nothing'} + ${STAGE_AFTER_SKIP} steps${sc.landscape ? ', sideways' : ''}, view ${info.w}x${info.h}) -> ${OUT}/${name}.png (draws ${draws})`);
+  for (const e of errors) problems.push(`${name}: ${e}`);
+}
+
+/** The ending's card (phase 14, see the header): the title's page, the campaign replaced, showEnding, the shot. */
+async function endingShot(name, sc) {
+  const errors = [];
+  const page = await openStepped(browser, { port: PORT, query: '', seed: 1, onError: (e) => errors.push(e) });
+  if (sc.landscape) {
+    await page.setViewportSize(LANDSCAPE_VIEWPORT);
+    await page.evaluate(() => window.__sv.game.resize());
+    await settle(page);
+  }
+  const info = await page.evaluate(async (spec) => {
+    const { newCampaign, ending } = await import('/src/systems/campaign/rules.ts');
+    const st = newCampaign();
+    Object.assign(st.flags, spec.flags);
+    Object.assign(st.meters, spec.meters);
+    st.book.values.push(...spec.values);
+    st.book.marvels.push(...spec.marvels);
+    const story = window.__sv.flow.story;
+    story.state = st;
+    story.showEnding();
+    const g = window.__sv.game;
+    return { ending: ending(st), top: window.__sv.top().constructor.name, w: g.width, h: g.height };
+  }, ENDING_SHOTS[sc.ending]);
+  await settle(page);
+  if (info.ending !== ENDING_SHOTS[sc.ending].ending) errors.push(`the campaign ends ${info.ending}, not ${ENDING_SHOTS[sc.ending].ending}`);
+  if (info.top !== 'StoryCardScene') errors.push(`the top scene is ${info.top}, not the ending's card`);
+  if (!!sc.landscape !== info.w > info.h) errors.push(`the view is ${info.w}x${info.h}`);
+  await step(page, ENDING_AFTER);
+  const after = await page.evaluate(() => window.__sv.top().constructor.name);
+  if (after !== 'StoryCardScene') errors.push(`the ending's card closed (${after})`);
+  const { png, draws } = await capture(page);
+  writeFileSync(`${OUT}/${name}.png`, png);
+  await page.context().close();
+  console.log(`ts_shots: ${name} (the ending ${info.ending}, ${ENDING_AFTER} steps${sc.landscape ? ', sideways' : ''}, view ${info.w}x${info.h}) -> ${OUT}/${name}.png (draws ${draws})`);
   for (const e of errors) problems.push(`${name}: ${e}`);
 }
 
@@ -855,6 +950,10 @@ try {
     }
     if (sc.story) {
       await storyShot(name, sc);
+      continue;
+    }
+    if (sc.ending) {
+      await endingShot(name, sc);
       continue;
     }
     if (sc.char === null && castKey === null) {

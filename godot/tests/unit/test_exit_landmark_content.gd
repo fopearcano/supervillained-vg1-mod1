@@ -1,14 +1,12 @@
 ## Port of tests/exitLandmarkContent.test.ts: which of the story's walks carry an exit landmark (a WalkDef's
 ## `goal.landmark`: WalkStep's `_def`, the TS's private `def`, read as the TS test reads it), the old manual ivy
 ## placement gone from level 1, and the neighbourhood's wicket and Jerusalem's city gate where the walks end.
-## The TS's cases by sub-level are a table (CASES): a case runs when its chapter is in Chapters.CHAPTERS (level 1 since
-## phase 08: 1.1 ['ivy'], 1.2 to 1.5 none; levels 2 and 3 since phase 10: 2.1, 3.1, 3.2, 3.3 none, 3.4 ['gangplank'];
-## level 4, ported in phase 11, has no case in the TS test; levels 5 and 6 since phase 12: 5.5 ['storehouse', 'camp'],
-## level 6 has no case in the TS test; level 7 since phase 13: 7.2 ['camp'], 7.5 ['courtyard'], 7.6 ['palace'], 7.7
-## ['brokenGate'], 7.3, 7.4, 7.8, 7.9 none); level 8's run when it is ported: 8.1 ['shattered'], 8.2, 8.3, 8.4 (14); the
-## test prints which it skipped. The second it() reads the port's chapters where the TS test reads ch7.ts and ch1.ts:
-## ch7.gd's two breach walks of 7.7 (`"landmark": {"style": "breach"`, the TS's `landmark: { style: 'breach'`), and the
-## ivy placement gone from ch1.gd. The third it() is whole (every map is ported).
+## The TS's cases by sub-level are a table (CASES), every one run over the real chapters (Chapters.CHAPTERS: all eight
+## since phase 14; each chapter phase ran its own: level 1 in 08, 2 and 3 in 10, 5 in 12 (levels 4 and 6 have no case in
+## the TS test), 7 in 13: 7.2 ['camp'], 7.5 ['courtyard'], 7.6 ['palace'], 7.7 ['brokenGate'], 7.3, 7.4, 7.8, 7.9 none;
+## level 8 in 14: 8.1 ['shattered'], 8.2, 8.3, 8.4 none). The second it() reads the port's chapters where the TS test
+## reads ch7.ts and ch1.ts: ch7.gd's two breach walks of 7.7 (`"landmark": {"style": "breach"`, the TS's `landmark: {
+## style: 'breach'`), and the ivy placement gone from ch1.gd. The third it() is whole (every map is ported).
 extends TestCase
 
 const CH1_SOURCE: String = "res://src/content/campaign/chapters/ch1.gd"
@@ -50,34 +48,22 @@ static func _direct_landmarks(id: String) -> Array[String]:
 	return out
 
 
-## Whether the chapter of sub-level `id` ("<level>.<n>") is ported (in Chapters.CHAPTERS).
-static func _ported(id: String) -> bool:
-	var number: int = int(id.get_slice(".", 0))
-	for ch: CampaignTypes.ChapterDef in Chapters.CHAPTERS:
-		if ch.number == number:
-			return true
-	return false
-
-
 func test_annotates_only_direct_walks_whose_destination_is_a_physical_threshold() -> void:
-	var skipped: PackedStringArray = PackedStringArray()
 	var ran: int = 0
 	for c: Array in CASES:
 		var id: String = c[0]
-		if not _ported(id):
-			skipped.append(id)
-			continue
 		var want: Array[String] = []
 		want.assign(c[1])
 		check_eq(_direct_landmarks(id), want, id)
 		ran += 1
-	# Levels 1 to 7 are ported (phase 13): 1.1 to 1.5, 2.1, 3.1 to 3.4, 5.5 and 7.2 to 7.9 at least.
-	check(ran >= 19, "the ported chapters' cases ran (%d)" % ran)
-	if not skipped.is_empty():
-		print("     test_exit_landmark_content: not ported yet, skipped: %s" % " ".join(skipped))
+	check_eq(ran, 23, "the TS's 23 cases")
+	# Level 8 (phase 14): 8.1's shattered walk, the only one of its four scenes.
+	check_eq(_direct_landmarks("8.1"), ["shattered"] as Array[String], "8.1")
+	for id: String in ["8.2", "8.3", "8.4"]:
+		check_eq(_direct_landmarks(id), [] as Array[String], id)
 
 
-## Godot-only: a sub-level no ported chapter has is the TS's `throw new Error('missing scene ...')`.
+## Godot-only: a sub-level no chapter has is the TS's `throw new Error('missing scene ...')`.
 func test_a_missing_scene_is_an_error() -> void:
 	expect_errors(1, func() -> void:
 		check_eq(_direct_landmarks("9.9"), [] as Array[String])

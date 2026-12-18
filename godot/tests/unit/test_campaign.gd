@@ -4,28 +4,25 @@ extends TestCase
 ## test_* method. The TS replaces localStorage with a memory store; here each test that saves points Storage.dir at a
 ## scratch folder (CampaignCases.begin / end, godot/tests/campaign_cases.gd) and sets the harness's fixed clock.
 ##
-## The it()s that wait for later code (each comes with it):
-## - 'has the eight levels in order with their titles': the titles, and CHAPTERS' numbers and titles for the levels
-##   ported (level 1 since phase 08, levels 2 and 3 since phase 10, level 4 since phase 11, levels 5 and 6 since phase
-##   12, level 7 since phase 13; level 8 with its phase, 14).
-## - 'no story card ends under TAP TO CONTINUE, upright or sideways...': ported in phase 09 over the TS's eight levels
-##   (godot/tests/story_chapters.gd: their ChapterDefs from a fixture, no scripts), at the end of this file.
+## Every it() of the TS test is here, over the eight real levels (Chapters.CHAPTERS: all eight since phase 14; each
+## chapter phase added its level, 08 to 14):
+## - 'has the eight levels in order with their titles': the titles, and CHAPTERS' numbers [1..8] and titles.
+## - 'no story card ends under TAP TO CONTINUE, upright or sideways...': over the real CHAPTERS (phase 09 ported it over
+##   the fixture's eight, godot/tests/story_chapters.gd; test_summary.gd checks that fixture equals CHAPTERS), at the end
+##   of this file.
 ## - 'numbers sub-levels n.1, n.2 ... with unique ids (36, plus the 1.0 Green Zone walk)' and 'gives every sub-level a
-##   script, a "what happens" and a source': over the levels ported (level 1 since 08: its 6 sub-levels, the 1.0 walk,
-##   the ids 1.1 to 1.5; levels 2 and 3 since 10: 3 and 4 sub-levels, 2.1 to 3.4; level 4 since 11: 3 sub-levels, 4.1
-##   to 4.3; levels 5 and 6 since 12: 5 and 3 sub-levels, 5.1 to 6.3; level 7 since 13: 9 sub-levels, 7.1 to 7.9, and
-##   findSubLevel('7.3') in level 7; the totals (37) with the last level, 14).
-## - "a game that cannot be lost earns less when played roughly, never nothing (mini()'s `rough`)": since phase 11
-##   (MiniGame.mini_options_of) over the ported chapters: the games the TS finds there ('4.2', '5.2', '6.2', '7.7'; levels
-##   1 to 3 have no mini()), the letter (5.4) since phase 12; the whole list since 13 (level 8 has no such game).
-## - 'turns every marvel the dream can award into an object at home (8.2)': homeObject, and since phase 10 the marvels
-##   the ported chapters' sources award (level 3's three ships, level 4's fleet leaving Venice since 11; levels 5 and
-##   6 award none: `_marvels_awarded`); since 13 the TS's whole set (more than ten, the palace and the pedestal among
-##   them): level 7's ten make it whole (level 8 awards only four of level 7's again).
-## - 'every period word is spoken somewhere in the dream': since phase 10 over the ported chapters, each period word
-##   the TS's chapters of those levels speak (their literals, campaign/literals/chN) spoken in the port's chN.gd; every
-##   word of OLD_WORDS with the last level (14). Level 4 since phase 11, levels 5 and 6 since phase 12, level 7 since
-##   phase 13.
+##   script, a "what happens" and a source': the 37 ids, [6, 3, 4, 3, 5, 3, 9, 4] a level, 1.0 the walk, findSubLevel
+##   ('7.3') in level 7 and '9.1' none; every sub-level of the eight levels built (8.1 to 8.4 since 14).
+## - "a game that cannot be lost earns less when played roughly, never nothing (mini()'s `rough`)": MiniGame.
+##   mini_options_of over every script: the TS's list ('4.2', '5.2', '6.2', '7.7': levels 1 to 3 and 8 have no such
+##   game) and its one letter (5.4).
+## - 'turns every marvel the dream can award into an object at home (8.2)': homeObject, and the marvels every chapter
+##   file awards (the TS reads every file of the chapters' folder with /marvel: '...'/; here every .gd of the port's:
+##   `_marvels_awarded`): the TS's whole set, more than ten, the palace and the pedestal among them; level 8's four
+##   study spots (ch8.gd's STUDY_SPOTS) are four of level 7's again.
+## - 'every period word is spoken somewhere in the dream': every word of OLD_WORDS in the port's chapter files (every .gd
+##   of the folder, `\\'` read as `'` as the TS reads its files), and in the TS's chapters' literals
+##   (campaign/literals/ch1 to ch8).
 ##
 ## Fixtures (scripts/godot/dump/campaign_rules.dump.ts, the real src/ modules over Chromium's localStorage; compared with
 ## CampaignCases.diff: whole numbers exactly, other numbers within check_near; objects with their keys in the TS's order
@@ -148,23 +145,18 @@ func test_shows_grace_the_forms_he_swore_to_in_the_telling_and_the_ending() -> v
 
 # --- VG1 campaign data ------------------------------------------------------------------------------------------------
 
-## The titles' half of 'has the eight levels in order with their titles' (CHAPTERS' half with the chapters).
 func test_has_the_eight_levels_in_order_with_their_titles() -> void:
-	check_eq(Titles.CHAPTER_TITLES.size(), 8)
-	check_eq(Titles.CHAPTER_TITLES[0], "The Greenzone")
-	check_eq(Titles.CHAPTER_TITLES[7], "Back to the Greenzone")
-	# CHAPTERS.map(c => c.number) is [1..8] and their titles CHAPTER_TITLES: the levels ported so far, in order.
-	var n: int = Chapters.CHAPTERS.size()
-	check(n >= 7, "levels 1 to 7 are ported (phase 13)")
 	var numbers: Array = []
 	var titles: Array = []
 	for c: CampaignTypes.ChapterDef in Chapters.CHAPTERS:
 		numbers.append(c.number)
 		titles.append(c.title)
-	check_eq(numbers, [1, 2, 3, 4, 5, 6, 7, 8].slice(0, n), "the levels' numbers in order")
-	check_eq(titles, Array(Titles.CHAPTER_TITLES).slice(0, n), "their titles")
+	check_eq(numbers, [1, 2, 3, 4, 5, 6, 7, 8], "CHAPTERS' numbers")
+	check_eq(titles, Array(Titles.CHAPTER_TITLES), "their titles, CHAPTER_TITLES")
+	check_eq(Titles.CHAPTER_TITLES[0], "The Greenzone")
+	check_eq(Titles.CHAPTER_TITLES[7], "Back to the Greenzone")
 
-## 'numbers sub-levels n.1, n.2 ...' over the levels ported (the totals with the last level, 14).
+## 'numbers sub-levels n.1, n.2 ... with unique ids (36, plus the 1.0 Green Zone walk)'.
 func test_numbers_sub_levels_with_unique_ids() -> void:
 	var ids: Array[String] = []
 	var counts: Array = []
@@ -176,7 +168,8 @@ func test_numbers_sub_levels_with_unique_ids() -> void:
 	for id: String in ids:
 		unique[id] = true
 	check_eq(unique.size(), ids.size(), "unique ids")
-	check_eq(counts, [6, 3, 4, 3, 5, 3, 9, 4].slice(0, Chapters.CHAPTERS.size()), "sub-levels per level")
+	check_eq(ids.size(), 37, "36 sub-levels and the 1.0 walk")
+	check_eq(counts, [6, 3, 4, 3, 5, 3, 9, 4], "sub-levels per level")
 	check_eq(ids[0], "1.0")
 	check_eq(Chapters.CHAPTERS[0].sub_levels[0].green_zone, 1, "1.0 is the Green Zone walk")
 	for c: CampaignTypes.ChapterDef in Chapters.CHAPTERS:
@@ -186,13 +179,12 @@ func test_numbers_sub_levels_with_unique_ids() -> void:
 				continue
 			k += 1
 			check_eq(sub.id, "%d.%d" % [c.number, k], "numbered in order")
-	check_eq(Chapters.find_sub_level("1.3")["chapter"].number, 1, "find_sub_level finds its level")
-	# findSubLevel('7.3')?.chapter.number is 7 (level 7 since phase 13).
+	# findSubLevel('7.3')?.chapter.number is 7.
 	var found: Variant = Chapters.find_sub_level("7.3")
 	check(found != null and (found["chapter"] as CampaignTypes.ChapterDef).number == 7, "7.3 is in level 7")
 	check_eq(Chapters.find_sub_level("9.1"), null)
 
-## 'gives every sub-level a script, a "what happens" and a source' over the levels ported.
+## 'gives every sub-level a script, a "what happens" and a source'.
 func test_gives_every_sub_level_a_script_a_what_happens_and_a_source() -> void:
 	for c: CampaignTypes.ChapterDef in Chapters.CHAPTERS:
 		check(str(c.professor["text"]).length() > 10, "level %d: the Professor's aside" % c.number)
@@ -208,16 +200,14 @@ func test_gives_every_sub_level_a_script_a_what_happens_and_a_source() -> void:
 			var again: Array[Step] = sub.script_fn.call()
 			check(not is_same(again, steps) and again.size() == steps.size() and not is_same(again[0], steps[0]), sub.id)
 
-## "a game that cannot be lost earns less when played roughly, never nothing (mini()'s `rough`)", over the levels ported
-## (the header): every mini() that pays when won and has no `lost` pays a `rough` of half each meter, rounded up, and
-## the rest the same; the games found are the TS's list cut to the ported levels; the letter (5.4) with level 5 (12).
+## "a game that cannot be lost earns less when played roughly, never nothing (mini()'s `rough`)": every mini() that pays
+## when won and has no `lost` pays a `rough` of half each meter, rounded up, and the rest the same; the games found are
+## the TS's list ('4.2', '5.2', '6.2', '7.7'), and the letter (5.4) is the one mini() with empty options.
 func test_a_game_that_cannot_be_lost_earns_less_when_played_roughly_never_nothing() -> void:
 	const METERS: Array[String] = ["sentiment", "supervillained", "grace", "standing"]
 	var found: Array[String] = []
 	var letters: int = 0
-	var ported: Dictionary = {}
 	for c: CampaignTypes.ChapterDef in Chapters.CHAPTERS:
-		ported[c.number] = true
 		for s: CampaignTypes.SubLevelDef in c.sub_levels:
 			if s.green_zone != 0:
 				continue
@@ -256,15 +246,8 @@ func test_a_game_that_cannot_be_lost_earns_less_when_played_roughly_never_nothin
 							out[k] = fx[k]
 					return out
 				check_eq(rest.call(rough), rest.call(won), s.id)
-	var want: Array[String] = []
-	for id: String in ["4.2", "5.2", "6.2", "7.7"]:
-		if ported.has(int(id.split(".")[0])):
-			want.append(id)
-	check_eq(found, want, "the games that cannot be lost, in the ported levels")
-	# Level 7 ported (phase 13): the TS's whole list, and its one letter.
-	check(ported.has(7), "level 7 ported")
-	check_eq(found, ["4.2", "5.2", "6.2", "7.7"] as Array[String], "the TS's whole list")
-	check_eq(letters, 1 if ported.has(5) else 0, "the letter (5.4), with level 5")
+	check_eq(found, ["4.2", "5.2", "6.2", "7.7"] as Array[String], "the games that cannot be lost")
+	check_eq(letters, 1, "the letter (5.4)")
 
 
 func test_parses_every_story_map_and_its_theme() -> void:
@@ -274,39 +257,70 @@ func test_parses_every_story_map_and_its_theme() -> void:
 		check_eq(m.width, def.rows[0].length(), key)
 		check(StoryMaps.THEMES.has(def.theme), key + ": its theme")
 
-## homeObject's half of 'turns every marvel the dream can award into an object at home (8.2)' (the marvels the
-## scripts award with the chapters).
+## 'turns every marvel the dream can award into an object at home (8.2)'.
 func test_turns_every_marvel_the_dream_can_award_into_an_object_at_home_8_2() -> void:
-	# The marvels the ported chapters award (the TS reads every chapter's source with /marvel: '...'/): each known.
+	# The marvels the chapters award (the TS reads every chapter file's source with /marvel: '...'/): each known.
 	var awarded: Array[String] = _marvels_awarded()
+	check(awarded.size() > 10, "more than ten (%d)" % awarded.size())
 	for m: String in awarded:
 		check(Home.KNOWN_MARVELS.has(m), m)
-	# The TS's whole set (level 7 since phase 13): more than ten, the palace and the pedestal among them.
-	check(awarded.size() > 10, "more than ten (%d)" % awarded.size())
 	check(awarded.has("THE PALACE OF THE LION'S MOUTH"), "the palace is awarded")
 	check(awarded.has("AN EMPTY PEDESTAL"), "the pedestal is awarded")
-	# Level 3's three ships (3.1), the fleet leaving Venice (4.1), then level 7's: the walls, the roofs and the domes
-	# (7.1), the palace, Hercules, the column and the lamp (7.4), the great church and the Hippodrome (7.8), the
-	# pedestal (7.9), in ch3.ts, ch4.ts and ch7.ts's order (levels 5 and 6 award none; level 8 only four of these again).
-	check_eq(awarded, ["THE HORSE TRANSPORTS", "THE GALLEYS", "THE GREAT SHIPS", "THE FLEET LEAVING VENICE",
-		"THE GREAT WALLS", "THE CITY OF ROOFS", "THE GOLDEN DOMES", "THE PALACE OF THE LION'S MOUTH", "THE BRONZE HERCULES",
-		"THE CARVED COLUMN", "A LAMP IN A COURTYARD", "THE GREAT CHURCH", "THE HIPPODROME", "AN EMPTY PEDESTAL"] as Array[String],
-		"levels 1 to 7")
 	check_eq(Home.home_object("THE HIPPODROME"), "THE RUG (IT IS A RACETRACK)")
 	check_eq(Home.home_object("AN EMPTY PEDESTAL"), "AN EMPTY SPOT ON THE SHELF")
 	check_eq(Home.home_object("THE MOON"), "A SOUVENIR OF MOON")
+	# The TS's Set in its order (the files read in turn, ch1 to ch8 first): level 3's three ships (3.1), the fleet
+	# leaving Venice (4.1), then level 7's: the walls, the roofs and the domes (7.1), the palace, Hercules, the column and
+	# the lamp (7.4), the great church and the Hippodrome (7.8), the pedestal (7.9). Levels 5 and 6 award none; level 8's
+	# study spots (8.2) name four of level 7's again (the TS's regex reads them too), so they add none.
+	check_eq(awarded, ["THE HORSE TRANSPORTS", "THE GALLEYS", "THE GREAT SHIPS", "THE FLEET LEAVING VENICE",
+		"THE GREAT WALLS", "THE CITY OF ROOFS", "THE GOLDEN DOMES", "THE PALACE OF THE LION'S MOUTH", "THE BRONZE HERCULES",
+		"THE CARVED COLUMN", "A LAMP IN A COURTYARD", "THE GREAT CHURCH", "THE HIPPODROME", "AN EMPTY PEDESTAL"] as Array[String],
+		"the TS's set, in its order")
+	var ch8: Array[String] = _marvels_in(FileAccess.get_file_as_string(CHAPTERS_DIR + "ch8.gd"))
+	check_eq(ch8, ["THE CARVED COLUMN", "THE GOLDEN DOMES", "THE HIPPODROME", "A LAMP IN A COURTYARD"] as Array[String],
+		"ch8.gd's study spots")
+	var spots: Array[String] = []
+	for spot: Dictionary in Ch8.STUDY_SPOTS:
+		spots.append(spot["marvel"])
+	check_eq(spots, ch8, "Ch8.STUDY_SPOTS' marvels")
+	# Every level's file is among those read.
+	var files: Array[String] = _chapter_files()
+	for n: int in range(1, 9):
+		check(files.has("ch%d.gd" % n), "ch%d.gd read" % n)
 
-## The marvels the ported chapters' sources award, once each in source order (the TS's regex over ch*.ts, here over
-## the port's chN.gd: an Effects' `"marvel": "..."`).
-static func _marvels_awarded() -> Array[String]:
+## The port's chapters' folder (the TS's 'src/content/campaign/chapters').
+const CHAPTERS_DIR: String = "res://src/content/campaign/chapters/"
+
+## The GDScript files of the chapters' folder, as the TS's readdirSync lists its own (sorted by name; the `.uid` files
+## Godot writes beside them left out).
+static func _chapter_files() -> Array[String]:
+	var out: Array[String] = []
+	for f: String in DirAccess.get_files_at(CHAPTERS_DIR):
+		if f.ends_with(".gd"):
+			out.append(f)
+	out.sort()
+	return out
+
+## The marvels a source awards, once each in source order (the TS's /marvel: (?:'([^']+)'|"([^"]+)")/g; in the port an
+## Effects' or a spot's `"marvel": "..."`).
+static func _marvels_in(src: String) -> Array[String]:
 	var re: RegEx = RegEx.create_from_string("\"marvel\": \"([^\"]+)\"")
 	var out: Array[String] = []
-	for ch: CampaignTypes.ChapterDef in Chapters.CHAPTERS:
-		var src: String = FileAccess.get_file_as_string("res://src/content/campaign/chapters/ch%d.gd" % ch.number)
-		for m: RegExMatch in re.search_all(src):
-			if not out.has(m.get_string(1)):
-				out.append(m.get_string(1))
+	for m: RegExMatch in re.search_all(src):
+		if not out.has(m.get_string(1)):
+			out.append(m.get_string(1))
 	return out
+
+## The marvels the chapters' folder awards, once each, file by file (the TS's Set over readdirSync).
+static func _marvels_awarded() -> Array[String]:
+	var out: Array[String] = []
+	for f: String in _chapter_files():
+		for m: String in _marvels_in(FileAccess.get_file_as_string(CHAPTERS_DIR + f)):
+			if not out.has(m):
+				out.append(m)
+	return out
+
 
 # --- saves from before the Fourth Crusade rewrite (version 1) ---------------------------------------------------------
 
@@ -845,12 +859,30 @@ func test_progression_matches_the_fixture() -> void:
 	check(misses.is_empty(), "%d differ, first: %s" % [misses.size(), misses[0] if misses.size() else ""])
 	check_eq(errors, 5, "the cases where the TS throws")
 
-func test_find_sub_level_finds_the_index_in_the_ported_chapters() -> void:
+## Godot-only: findSubLevel's index (the TS's `{ chapter, index }`), over the real chapters and over the progression
+## fixture's (the TS's eight levels, swapped in and put back).
+func test_find_sub_level_finds_the_index() -> void:
+	for id: String in ["1.0", "1.3", "7.3", "8.1", "8.4"]:
+		var found: Variant = Chapters.find_sub_level(id)
+		check(found != null, id)
+		if found == null:
+			continue
+		var ch: CampaignTypes.ChapterDef = found["chapter"]
+		check_eq(ch.number, int(id.get_slice(".", 0)), id + ": its level")
+		check_eq(ch.sub_levels[int(found["index"])].id, id, id + ": its index")
+	# (A missing id fails a check here, not with a script error: the list swapped in below is always put back.)
+	var last: Variant = Chapters.find_sub_level("8.4")
+	check(last != null and int((last as Dictionary)["index"]) == 3, "8.4: the last of level 8")
+	var second: Variant = Chapters.find_sub_level("8.2")
+	check(second != null and is_same((second as Dictionary)["chapter"], Ch8.CH8), "8.2 is in Ch8.CH8")
+	check_eq(Chapters.find_sub_level("8.5"), null)
 	var saved: Array[CampaignTypes.ChapterDef] = Chapters.CHAPTERS
 	Chapters.CHAPTERS = CampaignCases.chapters(Fixtures.load("campaign_rules/progression")["chapters"])
-	var found: Variant = Chapters.find_sub_level("7.3")
-	check(found != null and (found["chapter"] as CampaignTypes.ChapterDef).number == 7 and found["index"] == 2, "7.3")
-	check_eq(Chapters.find_sub_level("1.0")["index"], 0)
+	var in_fixture: Variant = Chapters.find_sub_level("7.3")
+	check(in_fixture != null and (in_fixture["chapter"] as CampaignTypes.ChapterDef).number == 7 and in_fixture["index"] == 2,
+		"7.3")
+	var first: Variant = Chapters.find_sub_level("1.0")
+	check(first != null and int((first as Dictionary)["index"]) == 0, "1.0: index 0")
 	check_eq(Chapters.find_sub_level("9.1"), null)
 	Chapters.CHAPTERS = saved
 
@@ -919,29 +951,30 @@ func test_colours_whole_period_words_only_longest_first_as_the_line_is_typed() -
 	check_eq(half[half.size() - 1], {"text": "THE HOLY ", "color": Names.OLD_WORD_COLOR}, "the word coloured as it is typed")
 
 
-## 'every period word is spoken somewhere in the dream', over the ported chapters (the header): each word of OLD_WORDS
-## the TS's chapters of those levels speak (in their uppercase literals, campaign/literals/chN) is in the port's chN.gd
-## (its text, `\\'` read as `'` as the TS reads its files).
+## 'every period word is spoken somewhere in the dream': the TS joins every file of the chapters' folder, `\\'` read as
+## `'`, and looks for each word of OLD_WORDS; here every .gd of the port's folder, read the same way. Each word is also
+## in the TS's chapters' uppercase literals (campaign/literals/ch1 to ch8: the TS speaks each one).
 func test_every_period_word_is_spoken_somewhere_in_the_dream() -> void:
+	var all: String = ""
+	var files: Array[String] = _chapter_files()
+	for f: String in files:
+		all += FileAccess.get_file_as_string(CHAPTERS_DIR + f) + "\n"
+	all = all.replace("\\'", "'")
+	check(files.size() >= 8, "the chapters' files read (%d)" % files.size())
 	var ts: String = ""
-	var port: String = ""
-	for ch: CampaignTypes.ChapterDef in Chapters.CHAPTERS:
-		for e: Array in Fixtures.load("campaign/literals/ch%d" % ch.number):
+	for n: int in range(1, 9):
+		for e: Array in Fixtures.load("campaign/literals/ch%d" % n):
 			ts += str(e[2]) + "\n"
-		port += FileAccess.get_file_as_string("res://src/content/campaign/chapters/ch%d.gd" % ch.number).replace("\\'", "'") + "\n"
-	var spoken: int = 0
+	check(Names.OLD_WORDS.size() > 0, "the period words")
 	for w: String in Names.OLD_WORDS:
-		if not ts.contains(w):
-			continue
-		spoken += 1
-		check(port.contains(w), w)
-	check(spoken > 0, "the ported levels speak some (%d)" % spoken)
+		check(all.contains(w), w)
+		check(ts.contains(w), w + " (the TS's literals)")
 
 
 # --- the story cards (core/flow/story_cards.gd, ui/screens/story/story_card_layout.gd, phase 09) -----------------------
 
-## tests/campaign.test.ts's it() over the TS's eight levels (StoryChaptersFixture, godot/tests/story_chapters.gd: the
-## chapters' texts as the TS has them, level 1 among them).
+## tests/campaign.test.ts's it() over the eight levels of CHAPTERS (phase 09 ran it over StoryChaptersFixture's eight,
+## godot/tests/story_chapters.gd, until the port listed them all; test_summary.gd checks the two are equal).
 func test_no_story_card_ends_under_tap_to_continue_upright_or_sideways_it_fits_on_one_page_or_goes_on_over_two() -> void:
 	# Every card StoryCardScene shows: the notices, each level's card and the Professor's aside,
 	# every scene's card (first played and replayed) and both endings at the extremes of the meters.
@@ -949,7 +982,7 @@ func test_no_story_card_ends_under_tap_to_continue_upright_or_sideways_it_fits_o
 		["the dream notice", StoryCards.notice_card("dream-rewritten")],
 		["the Level 1 notice", StoryCards.notice_card("level1-rewritten")],
 	]
-	for ch: CampaignTypes.ChapterDef in StoryChaptersFixture.chapters():
+	for ch: CampaignTypes.ChapterDef in Chapters.CHAPTERS:
 		cards.push_back(["level %d" % ch.number, StoryCards.level_card(ch)])
 		cards.push_back(["level %d's Professor" % ch.number, StoryCards.professor_card(ch)])
 		for sub: CampaignTypes.SubLevelDef in ch.sub_levels:

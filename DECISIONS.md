@@ -6401,3 +6401,28 @@ Phase 13 (level 7, the city's speed), the deviations from the TS and the plan it
 - **Automation.** `--runner=speed` (automation/speed.gd) times a story run as the trace plays it; the smoke's `toll`,
   `band` and `keys` groups play 7.9, 7.3 and 7.7 as the TS does (the stand-ins of phase 10 to 12 gone); the screens add
   the lock captures' twins story-7.1, story-7.5, story-7.5-fog and the level 7 stages in both banks, with TS twins.
+
+Phase 14 (level 8, the whole campaign), the deviations from the TS and the plan it took (each in
+`docs/godot-port/STATUS.md`, "Deviations"; none changes a rule of the game or a pixel):
+- **Closed: the story no longer stops after the ported levels.** With ch8 ported, `Chapters.CHAPTERS` lists the TS's
+  eight levels and StoryFlow's `_show_ending` is the TS's `showEnding` again: after 8.4 (or after the last sub-level of
+  whatever chapters a test swaps in) the ending's card, THE KNIGHT or THE WITNESS, then the story's menu. The Godot-only
+  `Chapters.all_ported()`, `LEVELS_IN_GAME`, the development card NOT PORTED YET (phases 09 to 13) and the playtest
+  runner's stop at the story's menu are gone; DEBUG > STORY UI's sub-level, in no chapter, now ends on the ending's card
+  too (the flow finds no sub-level after it: the TS's rule).
+- **Names and shapes.** ch8.ts is `Ch8` (`RADIATOR_AT`, `STUDY_SPOTS`, `SHIP_MARVELS`, `CITY_MARVELS`, `_scrap_of` for
+  `scrapOf`); each script's `let`s are one scope Dictionary (rule 7); a drawing the TS leaves unlocked
+  (`locked: undefined`) has `"locked": null`.
+- **The whole-campaign proof.** Level 8 is at parity on the first trace from each of its four sub-levels, and the whole
+  campaign is at parity in one trace from 1.1 (136,000 steps through the ending's card). Both whole-campaign playtests
+  are byte-identical to `docs/baselines/playtest-*.md` and their saves to `save-*.json`; the alpha ending, SQUIRE,
+  CRUSADER and skill 0.4 equal the TS's own runs of the same flags (the reports byte-identical). No sub-level is held to
+  tier 3, so D5's fallback (splitting `Math.random` into streams, proposed if this phase found the one stream too costly)
+  is not needed.
+- **Automation.** `npm run godot:compare-save` (scripts/godot/compare_save.mjs) compares two saves parsed, key order
+  free, numbers within `check_near`'s tolerance. Two Godot playtests at once each take an `XDG_DATA_HOME` of their own
+  (a runner's storage is `user://automation/<runner>/storage/`, and `--save` reads it at the end); the long runs ran in
+  a snapshot worktree of the committed tree beside the agents' mutation checks. The playtest's `--save` copy re-reads the
+  stored save with Godot's JSON parser, so a 17-digit number in it can be an ulp apart from the stored text, which is the
+  TS's to the bit (docs/BACKLOG.md). The smoke's `band` group plays the TS's own 8.2 (no level stands in for another in
+  any group now); the screens add story-8.1, the level 8 stages and the two ending cards with TS twins.

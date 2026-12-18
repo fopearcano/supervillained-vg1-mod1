@@ -1,8 +1,10 @@
 ## New, no TS twin (phase 09): the eight levels of the TS campaign as the story's screens read them, built from the
 ## fixture story_chapters/chapters (scripts/godot/dump/story_chapters.dump.ts): ChapterDefs with every field the cards,
 ## the story menu, a level's screen, COUCH and the summary read (number, title, menu_title, intro, cast, theme, music,
-## professor, the sub-levels' id, title, happens, source and green_zone; no script: `script_fn` empty), so their tests
-## cover the eight levels while `Chapters.CHAPTERS` lists the ported ones only (until phase 14).
+## professor, the sub-levels' id, title, happens, source and green_zone; no script: `script_fn` empty). Phases 09 to 13
+## read it where `Chapters.CHAPTERS` listed the ported levels only; since phase 14 CHAPTERS lists all eight, and
+## test_summary.gd checks this fixture equals them field by field (the screens' tests that still build from it read the
+## TS's chapters).
 ## `swap(list)` puts a list in `Chapters.CHAPTERS` and gives the one it replaced; `restore(old)` puts that back (a test
 ## swaps in `_begin` or around its body, and restores even when a check fails: the next test reads the real list).
 class_name StoryChaptersFixture

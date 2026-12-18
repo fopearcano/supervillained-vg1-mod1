@@ -734,8 +734,8 @@ func test_continue_shows_a_version_2_saves_notice_once_then_the_next_scene() -> 
 func test_continue_with_everything_done_opens_the_menu() -> void:
 	var game: Game = _begin()
 	var story: StoryFlow = _flow.story
-	# Everything the ported chapters hold (levels 1 to 7 since phase 13, 1 to 6 since 12, 1 to 4 since 11, 1 to 3 since 10; level 1's
-	# LEVEL_1 until then).
+	# Everything the chapters hold (all eight levels since phase 14; 1 to 7 in 13, 1 to 6 in 12, 1 to 4 in 11, 1 to 3 in
+	# 10; level 1's LEVEL_1 before).
 	_save(_all_ids())
 	story.continue_game()
 	check(game.scenes.top is StoryMenuScene and game.scenes.all.size() == 1, "the story's menu (%s)" % _kind_on(game))

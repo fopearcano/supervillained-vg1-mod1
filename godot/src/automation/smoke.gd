@@ -14,9 +14,10 @@
 ## 10 `trick`, `toll` (automation/smoke_fights.gd) and `band`, `kit` (automation/smoke_band.gd; since phase 11 `trick`
 ## plays 4.3's errand and `band` 4.1's trumpeter, as the TS's; since phase 12 `trick` 6.3's errand too, `toll` 6.1's
 ## and 5.2's, `band` 5.5's chalk stub; since phase 13 `toll` 7.9's errand, `band` 7.3's cook's pot and 7.7's mail
-## rings); phase 11 `keys` (the TS's keyChecks: the parade of 4.1; since phase 12 the letter 5.4 and the rumour 6.2 as
-## the TS's, since phase 13 the flying bridge of the real 7.7, DEBUG > GAMES' BRIDGE (7.7) row standing for it in phase
-## 12); later phases add the TS smoke's other groups (the rest 15).
+## rings; since phase 14 `band` 8.2's radiator, the finale and its save with the drummer, as the TS's: no level stands
+## in for another any more); phase 11 `keys` (the TS's keyChecks: the parade of 4.1; since phase 12 the letter 5.4 and
+## the rumour 6.2 as the TS's, since phase 13 the flying bridge of the real 7.7, DEBUG > GAMES' BRIDGE (7.7) row
+## standing for it in phase 12); later phases add the TS smoke's other groups (the rest 15).
 ##
 ## Phase 07, the story's sub-levels: `--story=<id>` (`npm run godot:smoke -- <id>...`: scripts/godot/smoke.sh runs one
 ## for each id) plays that sub-level as scripts/story-smoke.mjs plays each one (`play_skipping`: `debugPlay`, then every
@@ -24,10 +25,10 @@
 ## unknown actor, `checkSpot`'s error...), a missing texture, the 400 skips reached, or a script that never got to its
 ## end; with `--auto=1` (and `--skill`, `--ending`, `--choice`, as the TS's `?auto=1&skill=...`) the autopilot plays it to
 ## its end instead (`play_auto`: the playtest's batches of 600 steps; failing as above, or when it has not ended after
-## the playtest's time cap, `--max` seconds of the scene's clock, 420 by default). The sub-levels are those of the ported
-## chapters (Sv.story_ids); `UI` is DEBUG > STORY UI's development sub-level (StoryFlow.debug_play). The group
-## `story-ui` (in every full run, so in `npm run godot:verify`) proves both ways on that sub-level (since phase 09 its
-## end is StoryFlow's end of a level), and DEBUG > PLAY SCENE's list.
+## the playtest's time cap, `--max` seconds of the scene's clock, 420 by default). The sub-levels are those of the
+## chapters (Sv.story_ids: all eight levels since phase 14); `UI` is DEBUG > STORY UI's development sub-level
+## (StoryFlow.debug_play). The group `story-ui` (in every full run, so in `npm run godot:verify`) proves both ways on
+## that sub-level (since phase 09 its end is StoryFlow's end of a level), and DEBUG > PLAY SCENE's list.
 class_name Smoke
 extends Runner
 
@@ -1792,11 +1793,11 @@ func _to_title() -> bool:
 # flow's StoryFlow (`story()`), a key pressed `key(code, 0)` (its actions through a KeyboardDevice of the smoke's own),
 # its `wait(ms)` the steps they stand for (`wait_ms`), `__sv.step(n)` one `sv_step(n)`, `input.trigger` `press`, the
 # Android Back (`svback`) Game's `back_requested`, a mouse click or a finger the pointer events SvInput.handle_event
-# takes (window px, as the page's). Where a TS check plays a level not ported yet (levels 1 to 7 are, since phase 13), a
-# ported scene that exercises the same rule stands for it (written beside the check, with the TS check it stands for); a
-# check with no such equivalent is left out with the phase that brings it back. Each group starts from a fresh page
-# (`_fresh_page`: nothing saved, the default settings, the title) and ends on the title with nothing saved, as the next
-# group expects.
+# takes (window px, as the page's). Every level is ported since phase 14: each check plays the TS's own sub-level (the
+# phases before stood a ported scene that exercises the same rule in for a level not ported yet, or left the check
+# out, each named beside its check; the group docs below say which phase brought each back). Each group starts from a
+# fresh page (`_fresh_page`: nothing saved, the default settings, the title) and ends on the title with nothing saved,
+# as the next group expects.
 
 ## The story pause's rows (story-smoke.mjs PAUSE_ROWS, PAUSE), a setting's row without its value.
 const STORY_PAUSE_ROWS: Array[String] = ["RESUME", "RESTART SCENE", "SKIP SCENE", "WONDERS BOOK", "SOUND:", "TEXT:",

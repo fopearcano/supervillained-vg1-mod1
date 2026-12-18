@@ -1,7 +1,7 @@
 extends TestCase
 ## Godot-only (phase 07, step F; the format: docs/godot-port/reference/skeleton-format.md): the chapters' scripts
-## against the TS's, three ways, for every chapter in Chapters.CHAPTERS (a chapter not ported yet is skipped, and the
-## test prints which, on one line):
+## against the TS's, three ways, for every chapter in Chapters.CHAPTERS (all eight since phase 14: a level of the
+## fixture missing from CHAPTERS fails; until then a chapter not ported yet was skipped):
 ## - the SKELETON: every scripted sub-level's script built with S recording (s.gd, "the recording mode") equals its
 ##   fixture campaign/skeleton/<id> (scripts/godot/dump/campaign.vitest.dump.ts: the TS script built with the factory
 ##   modules mocked): every record and the script line, strings, booleans and structure exactly (a dictionary's keys in
@@ -366,8 +366,8 @@ func test_ported_chapters_match_the_fixtures() -> void:
 			continue
 		for f: String in _check_chapter(ported, FIXTURES, "res://src/content/campaign/chapters/ch%d.gd" % n):
 			check(false, f)
-	if not skipped.is_empty():
-		print("     test_chapter_scripts: not ported yet, skipped: " + " ".join(skipped))
+	# Every level is ported since phase 14: none of the fixture's may be missing from CHAPTERS.
+	check(skipped.is_empty(), "every level of the fixture checked (missing: %s)" % " ".join(skipped))
 
 
 # ------------------------------------------------------------------ the checks
