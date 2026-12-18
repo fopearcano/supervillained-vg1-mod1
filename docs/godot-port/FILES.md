@@ -492,13 +492,13 @@ refuses a missing class); the note says which cases come in a later phase, and t
 | Tool | Phase | Verdict | What happens |
 |---|---|---|---|
 | `scripts/harness.mjs` | 01/15 | KEEP+NEW | reused by scripts/godot/ts_trace.mjs, dump/run.mjs and bake_art.mjs: its Chromium runs the TS game for the dumps and traces (README, D8); the Godot side is godot/src/automation/ |
-| `scripts/lock.mjs` | 15 | REWRITE | scripts/godot/lock.mjs spawning Godot (prove/record/check) -> docs/baselines-godot/ |
-| `scripts/lockCaptures.mjs` | 15 | REWRITE | recipes translated 1:1 (same step counts) into godot/src/automation/captures.gd |
+| `scripts/lock.mjs` | 15 | REWRITE | scripts/godot/lock.mjs spawning Godot (prove/record/check) -> docs/baselines-godot/; done in 15 (69494cc): `npm run godot:lock`, the two playtests and saves (byte-identical to docs/baselines/) and the 51 captures recorded from a byte-identical prove |
+| `scripts/lockCaptures.mjs` | 15 | REWRITE | recipes translated 1:1 (same step counts) into godot/src/automation/captures.gd; done in 15 (6396bf1): `LockCaptures.CAPTURES`, the list of ids, shots and ScreensRunner recipes (written phase by phase from 05, the last, gz-art-new, in 15), run by `--runner=screens --capture=<id>` |
 | `scripts/playtest.mjs` | 09 | REWRITE | godot/src/automation/playtest.gd + the same report format; scripts/godot/compare_playtest.mjs; done in 09 (c73e6ad): `npm run godot:playtest` (scripts/godot/playtest.sh), `npm run godot:compare-playtest` |
-| `scripts/story-smoke.mjs` | 05-15 | REWRITE | godot/src/automation/smoke.gd, group by group with the features (walk 05, menus/progress 09, trick/toll/band/kit 10, keys 11-12, rest 15); 05: the group walk written (the TS smoke's walk checks, on SvInput and teleport as the TS); 09 (c73e6ad): the groups progress, menus and controls (level-1 stand-ins where the TS uses a later level, each naming its check), story-ui rewritten for StoryFlow, `--group=a,b` |
-| `scripts/screenshot.mjs` | 02-15 | REWRITE | godot/src/automation/screens.gd scenarios under xvfb -> docs/screens-godot/ |
-| `scripts/capture_environment_screens.mjs` | 15 | REWRITE | screens scenario "environments" |
-| `scripts/captureExitLandmarks.mjs` | 15 | REWRITE | screens scenario "exits" |
+| `scripts/story-smoke.mjs` | 05-15 | REWRITE | godot/src/automation/smoke.gd, group by group with the features (walk 05, menus/progress 09, trick/toll/band/kit 10, keys 11-12, rest 15); 05: the group walk written (the TS smoke's walk checks, on SvInput and teleport as the TS); 09 (c73e6ad): the groups progress, menus and controls (level-1 stand-ins where the TS uses a later level, each naming its check), story-ui rewritten for StoryFlow, `--group=a,b`; 15 (ebb9ff6): the default run (every sub-level in one game, then every group, then the edition) and the page-visit checks of `menus` (?art=, ?difficulty=, ?world=, the saved ART at the next start, the edition's ignored queries), each page the game's real start: every group of story-smoke.mjs present and green, nothing left out |
+| `scripts/screenshot.mjs` | 02-15 | REWRITE | godot/src/automation/screens.gd scenarios under xvfb -> docs/screens-godot/; done in 15 (7e44a8e): its 29 scenarios as ScreensRunner.TS_SCENARIOS by the TS names, in screens_walk, screens_story, screens_menus, screens_fights and screens_boards.gd (ScreensPage), with --landscape, --art=new and --size into the TS's folders |
+| `scripts/capture_environment_screens.mjs` | 15 | REWRITE | screens scenario "environments"; done in 15 (7e44a8e): its 25 captures in both banks, environments/<bank>/<label>.png (screens_boards.gd) |
+| `scripts/captureExitLandmarks.mjs` | 15 | REWRITE | screens scenario "exits"; done in 15 (7e44a8e): the park and the 12 thresholds, exits/ and with --art=new exits-new/ (screens_boards.gd) |
 | `scripts/greenzone-smoke.mjs` | 06 | REWRITE | scripts/godot/web_smoke.mjs: the exported Web Green Zone served with real 404s, loaded in Playwright |
 | `scripts/tiled.mjs` | 16 | RETARGET | reads and writes godot/data/maps/*.json; vite's runnerImport stays (vite kept as a tools dependency) |
 | `scripts/tiled/export.ts` | 16 | RETARGET | map JSON in; PROP_SPRITE from scripts/shared/ (no src/ import) |
@@ -563,7 +563,7 @@ refuses a missing class); the note says which cases come in a later phase, and t
 | docs/baselines/ | 14-15 | KEEP | the TS reference; docs/baselines-godot/ recorded in 15 |
 | docs/screens/ | 18 | KEEP then DROP | the TS screenshots; docs/screens-godot/ takes over |
 | BLUEPRINT.md | 18 | HISTORICAL | rules 1 and 3 (PIXI) replaced by godot/CLAUDE.md; rule 2 governs the port |
-| docs/SCRIPT-CONTRACT.md | 15 | REWRITE | the Godot automation contract (godot/src/automation/) |
+| docs/SCRIPT-CONTRACT.md | 15 | REWRITE | the Godot automation contract (godot/src/automation/); done in 15 (e3553c6): docs/godot-port/AUTOMATION.md, checked by godot/tests/unit/test_automation_contract.gd |
 
 ## New files with no TS twin
 
@@ -620,6 +620,12 @@ refuses a missing class); the note says which cases come in a later phase, and t
 | `scripts/godot/playtest.sh; godot/src/automation/playtest.gd; scripts/godot/compare_playtest.mjs` | 09 | the Godot playtest (playtest.mjs's flags, report and exit code) and the tier-3 comparison of two reports (--only, --noise) |
 | `docs/godot-port/reference/phase09-design-note.md` | 09 | the shared names and shapes of phase 09's parallel work |
 | `godot/src/automation/runner.gd, screens.gd, smoke.gd, playtest.gd, trace.gd, captures.gd` | 02-15 | the game-level runners (--runner=...) |
+| `godot/src/automation/captures.gd` | 15 | LockCaptures: the pixel lock's list (scripts/lockCaptures.mjs's CAPTURES: ids, shots, the ScreensRunner recipe of each); `--runner=screens --capture=<id>` plays one, `--list-captures` prints them (scripts/godot/lock.mjs) |
+| `godot/src/automation/screens_page.gd` | 15 | ScreensPage: the TS page's vocabulary for the screens helpers (open_game a fresh page, wait with a render a step, until, tap, keys, mouse, skip_to, joystick_walk, set_viewport_size, shot) |
+| `godot/src/automation/screens_walk.gd, screens_story.gd, screens_menus.gd, screens_fights.gd, screens_boards.gd` | 15 | the scenarios of scripts/screenshot.mjs (m1 to m6, ambush, joystick, world; story7, sacks, storymenu, band, story1, words, levelend; progress, couch, migration, migration2, glossary, controls; fight, cutoff, trick, toll, cast; minigames, sprites) and of the environment and exit scripts (environments, exits), each a ScreensPage loaded by its path (no class_name) |
+| `scripts/godot/lock.mjs; docs/baselines-godot/` | 15 | `npm run godot:lock -- prove\|record\|check [playtest\|save\|pixels] [--only]`: the Godot locks and their baselines (README with the rules) |
+| `scripts/godot/contact_sheet.py` (`npm run godot:contact`) | 15 | the side-by-side sheets laid out a dozen a page for the owner (build/contact/, not in git) |
+| `docs/godot-port/AUTOMATION.md; godot/tests/unit/test_automation_contract.gd` | 15 | the Godot automation contract (what the runners and tools reach) and the test that every name it lists exists |
 | `godot/src/automation/debug_menu.gd` | 02-11 | DebugMenuScene: OPTIONS, CONTROLS, CONFIRM, QUIT (02; every build opens on it until the title, 06); SPRITES, SOUNDS, ART (03), STAGES (04), GREEN ZONE (05: the first row, the walk alone as `?skip=game` opens it; 06: through the flow, WalkFlow.play), PLAY SCENE (07: the sub-levels of the ported chapters, NONE PORTED YET until 08; scene_label, play_scene) and STORY UI (07: StoryUiScene over the menu, back to it under a glitch at its end, MENU or Back); 06: it opens over the title (Flow.open_debug: the debug gate's long press or F2, and the story's rows until 09), in debug builds of the full game only, holds the flow, Back and Escape close it; 10: BAND (the Wonders Book on the band's page with the whole band, never saved); 11: GAMES (DEBUG > GAMES: DebugGames, each mini-game of the phase alone) |
 | `godot/tools/bake_sounds.gd` | 03 | renders every synthesized sound with the ported synth into godot/art-baked/audio/*.wav (16-bit, 22,050 Hz; the bucket's 48 kHz from the bark decoded by ffmpeg); `--check` (npm run godot:sounds, godot:sounds:check) |
 | `godot/src/port/js_data.gd` | 03 | JsData.load: the data files of godot/data/ (doubles as "d:" bits), cached |

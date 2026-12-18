@@ -6,7 +6,8 @@
 # (01), godot:bake:check (02), godot:sounds:check (03: the synthesized sounds, godot/tools/bake_sounds.gd), python3 -I
 # scripts/godot/edition_filter.py --check (06), npm run godot:tools-data -- --check (16), npm run godot:smoke (02 on:
 # every group of godot/src/automation/smoke.gd's GROUPS in one run, then the edition's; 07 adds the group story-ui, the
-# story's sub-level smoke and autopilot proven on DEBUG > STORY UI's sub-level).
+# story's sub-level smoke and autopilot proven on DEBUG > STORY UI's sub-level; 15: every sub-level first, in a run of
+# its own, as the TS's `npm run smoke` plays them before its groups).
 # Exit 1 on the first failure.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
