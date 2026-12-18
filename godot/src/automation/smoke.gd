@@ -17,7 +17,10 @@
 ## rings; since phase 14 `band` 8.2's radiator, the finale and its save with the drummer, as the TS's: no level stands
 ## in for another any more); phase 11 `keys` (the TS's keyChecks: the parade of 4.1; since phase 12 the letter 5.4 and
 ## the rumour 6.2 as the TS's, since phase 13 the flying bridge of the real 7.7, DEBUG > GAMES' BRIDGE (7.7) row
-## standing for it in phase 12); later phases add the TS smoke's other groups (the rest 15).
+## standing for it in phase 12); phase 15 the checks on other pages of the same storage, each the game's own start
+## again (`menus`: the saved ART at the next start, `?art=`, `?difficulty=`, `?world=` visits; the edition's `menus-walk`:
+## the full game's debug URLs ignored; `_open_context`, `_open_page`, `_close_page`, `_close_context`) and the default run
+## below.
 ##
 ## Phase 07, the story's sub-levels: `--story=<id>` (`npm run godot:smoke -- <id>...`: scripts/godot/smoke.sh runs one
 ## for each id) plays that sub-level as scripts/story-smoke.mjs plays each one (`play_skipping`: `debugPlay`, then every
@@ -29,6 +32,16 @@
 ## chapters (Sv.story_ids: all eight levels since phase 14); `UI` is DEBUG > STORY UI's development sub-level
 ## (StoryFlow.debug_play). The group `story-ui` (in every full run, so in `npm run godot:verify`) proves both ways on
 ## that sub-level (since phase 09 its end is StoryFlow's end of a level), and DEBUG > PLAY SCENE's list.
+##
+## Phase 15, the default run (`npm run smoke` with no names: every sub-level in one page, then the nine groups):
+## `--sub-levels` (`run_sub_levels`; scripts/godot/smoke.sh runs it for the name `all`, and first of its three runs
+## without names: the sub-levels, then every group of the full game, then the edition's) plays every sub-level of
+## Sv.story_ids in story order in this one game, as story-smoke.mjs's loop plays them in its one page: the storage
+## emptied first (its `localStorage.clear()`; the campaign then grows as the skipped sub-levels save it, as the TS's
+## does), each one played as `--story=<id>` plays one (`play_skipping`, or `play_auto` with `--auto=1`) with a line of
+## its own, failing on its own errors and missing textures alone (the TS empties its error list at each id), every one
+## played even after one failed, and a last line counting the failures (the TS's `N failure(s)`). (Not `--story=all`:
+## main_game.gd plays the run's `--story` at boot, and would warn of a sub-level "all" and open the story's menu.)
 class_name Smoke
 extends Runner
 
@@ -65,6 +78,8 @@ const STAGE_BANKS: Array[String] = ["new", "current"]
 
 
 func run() -> bool:
+	if args.flag("sub-levels"):
+		return run_sub_levels()
 	if args.story != "":
 		return run_story(args.story)
 	var names: Array[String] = []
@@ -1250,8 +1265,10 @@ func _check_controls(from: String, edition: bool) -> void:
 ## end, the exit (the snap, Level End's rows and coins, RETRY and TITLE asking first), RETRY, starving twice to Game Over
 ## (its rows), QUIT TO TITLE and Back on the title (QUIT: a goodbye on a desktop). The TS's `localStorage` is the run's
 ## own storage; the 160 px page a window override for a moment; `svback` Game's `back_requested`; `blur` its
-## `window_blur`. Not here: the full game's debug options in the edition (one run has one set of options:
-## test_green_zone_edition.gd checks that the edition's entry reads none).
+## `window_blur`. Since phase 15 the full game's debug URLs in the edition (greenzone-smoke.mjs's `${q} ignored: the
+## title`): its page sent to each query on its storage is a page of the edition's own start at that query (`_open_page`:
+## main_green_zone.gd's `boot`), the title waited for (30 s at most), 800 ms; then the run's page goes on, on its title
+## (the TS's page goes back to the edition's address, a fresh title).
 func group_menus_walk() -> bool:
 	var edition: bool = Edition.is_greenzone()
 	var errors_before: int = _counter.errors.size()
@@ -1284,6 +1301,15 @@ func group_menus_walk() -> bool:
 		Game.window_override = was
 		game.resize()
 		step(1)
+		# The full game's debug URL parameters do nothing.
+		var pages: PageContext = _open_context()
+		for q: String in ["?story=7.3", "?skip=game", "?auto=1", "?debug=sprites&char=jack", "?as=bagnaskiz&level=2"]:
+			_open_page(pages, q)
+			var on_title: bool = until_kind("TitleScene", PAGE_WAIT_STEPS)
+			wait_ms(800)
+			var t: String = top_kind()
+			check(on_title and t == "TitleScene", "%s ignored: the title (%s)" % [q, t])
+		_close_context(pages)
 	else:
 		check(title.tag == null and title.lives_counter.visible, "no tag in the full game; the lives counter")
 	# OPTIONS: its rows; CONTROLS; ART switches the bank (both ship the Green Zone).
@@ -1483,10 +1509,7 @@ func _fresh_page(f: WalkFlow) -> void:
 	game.set_world_look(fresh.world)
 	game.set_difficulty(fresh.difficulty)
 	EnvironmentArt.preload_environment_art(EnvironmentArt.chosen_art_bank(fresh.new_art, ""))
-	var seed_args: PackedStringArray = PackedStringArray()
-	if args.seed_value != "":
-		seed_args.append("--seed=" + args.seed_value)
-	SvRandom.seed_from_args(seed_args)
+	_reseed()
 	f.to_title()
 	step(1)
 
@@ -1546,11 +1569,43 @@ func run_story(id: String) -> bool:
 	var s: StoryFlow = story()
 	if not check(s != null, "the full game's story (Sv.story)"):
 		return false
+	return _sub_level(s, id, PackedStringArray()) and failures.is_empty()
+
+
+## `--sub-levels` (phase 15, see the header): story-smoke.mjs's default loop, every sub-level of Sv.story_ids in story
+## order, after the storage was emptied; each failure counted, every sub-level played; true when none failed.
+func run_sub_levels() -> bool:
+	var s: StoryFlow = story()
+	if not check(s != null, "the full game's story (Sv.story)"):
+		return false
+	# The TS's `localStorage.clear()` once its page is up.
+	Runner._clear_dir(Storage.dir)
+	var ids: Array[String] = []
+	ids.assign(Runner.sv().call("story_ids"))
+	if not check(not ids.is_empty(), "the chapters' sub-levels (Sv.story_ids: %d)" % ids.size()):
+		return false
+	var failed: Array[String] = []
+	for id: String in ids:
+		print("smoke %s" % id)
+		if not _sub_level(s, id, missing_textures()):
+			failed.append(id)
+	print("smoke sub-levels: %d played, %s" % [ids.size(), "all ok" if failed.is_empty() else "%d failure(s): %s" % [
+		failed.size(), ", ".join(failed)]])
+	return failed.is_empty()
+
+
+## One sub-level of `run_story` and `run_sub_levels`: `debugPlay(id)` played by skips (or by the autopilot with
+## `--auto=1`); the textures missed meanwhile (those not in `missing_before`) fail it too. True when it passed.
+func _sub_level(s: StoryFlow, id: String, missing_before: PackedStringArray) -> bool:
+	var before: int = failures.size()
 	var start: Callable = func() -> void: s.debug_play(id)
 	var played: bool = play_auto(start, id) if args.auto != "" else play_skipping(start, id)
-	var missing: PackedStringArray = missing_textures()
-	check(missing.is_empty(), "no texture missing (%s)" % (_first(missing) if not missing.is_empty() else "none"))
-	return played and failures.is_empty()
+	var missing: PackedStringArray = PackedStringArray()
+	for name: String in missing_textures():
+		if not missing_before.has(name):
+			missing.append(name)
+	check(missing.is_empty(), "%s: no texture missing (%s)" % [id, _first(missing) if not missing.is_empty() else "none"])
+	return played and failures.size() == before
 
 
 ## story-smoke.mjs's sub-level loop: `start` (its `debugPlay(id)`), 250 ms, then while the sub-level `id` is on top: its
@@ -2693,7 +2748,7 @@ func group_menus() -> bool:
 	_fresh_page(f)
 	_settle()
 	# The walk's part (story-smoke.mjs's first checks of menuChecks).
-	_menus_walk_part(f)
+	_menus_walk_part(f, errors_before)
 
 	# The story menu's level list: Escape and Back return to the story menu, once.
 	s.open_menu()
@@ -3324,18 +3379,23 @@ func _radar() -> Dictionary:
 ## over the title), check for check: Android Back pauses and resumes the walk, which has no SKIP SCENE outside the
 ## story; RESTART asks first (Enter on NO, Escape and Back say no, the same walk) and YES pressed twice restarts it
 ## once; Game Over's RETRY and QUIT TO TITLE ask first (Escape says no) and RETRY, YES starts the walk again; QUIT TO
-## TITLE asks first (NO shows the pause again) and YES pressed twice gives one title; OPTIONS > CONTROLS and OPTIONS
-## close with Back; MUSIC and SOUNDS saved apart and shown; DIFFICULTY cycles CRUSADER, SQUIRE, KNIGHT and saves each;
-## ART both ways (saved, the bank loaded, the title rebuilt in it); WORLD cycles CURVED, GLOBE, FLAT (saved, the stage
-## on screen bent at once, the title not rebuilt). The TS's glitch counter is `_count_glitches` (and, Godot-only,
-## `_wait_counting`: the scenes the glitches bring: a walk restarted twice would make two walks, a double QUIT two
-## titles). The audio buses' levels are read on an unlocked engine standing in for the game's while MUSIC and SOUNDS
-## change (as group_sounds plays on one), their gains once 700 ms of the engine's real-time approach have passed (its
-## `_process`, which the runner's steps do not run). Left out: "the game
-## goes on" after the double QUIT (the runner holds the loop: one title, and the steps after it run without an error),
-## and the checks that open another page of the same storage (the saved ART used at the next start, `?art=current`,
-## `?difficulty=crusader`, `?world=` visits: a run is one page; main_game.gd's options are tested by their runs).
-func _menus_walk_part(f: Flow) -> void:
+## TITLE asks first (NO shows the pause again) and YES pressed twice gives one title, the game going on; OPTIONS >
+## CONTROLS and OPTIONS close with Back; MUSIC and SOUNDS saved apart and shown; DIFFICULTY cycles CRUSADER, SQUIRE,
+## KNIGHT and saves each; ART both ways (saved, the bank loaded, the title rebuilt in it), and between them (phase 15)
+## other starts of the game on the same storage: the saved ART used at the next start, a visit at `?art=current` (the
+## row says so) and one at `?difficulty=crusader` (shown on the row, not saved); WORLD cycles CURVED, GLOBE, FLAT (saved,
+## the stage on screen bent at once, the title not rebuilt), then (phase 15) visits at `?skip=game&world=globe` (the
+## walk bent for that visit only), `?story=3.4&world=curved` (a story stage bent) and without `?world=` (the saved FLAT
+## back). The TS opens those pages in a second browser context made from its page's storage; here each is the game's
+## own start run again beside the run's game (`_open_context`, `_open_page`, `_close_page`, `_close_context`: see
+## there). The TS's glitch counter is `_count_glitches` (and, Godot-only, `_wait_counting`: the scenes the glitches
+## bring: a walk restarted twice would make two walks, a double QUIT two titles). The audio buses' levels are read on
+## an unlocked engine standing in for the game's while MUSIC and SOUNDS change (as group_sounds plays on one), their
+## gains once 700 ms of the engine's real-time approach have passed (its `_process`, which the runner's steps do not
+## run). "The game goes on" after the double QUIT (the TS's `loopRunning`: the game's clock moved over 300 ms) is the
+## clock moved by the runner's steps over those 300 ms: the loop is the runner's. `errors_before`: the logged errors
+## before the group (the TS's page errors since `menuChecks` began).
+func _menus_walk_part(f: Flow, errors_before: int) -> void:
 	Runner._clear_dir(Storage.dir)
 	f.play(1)
 	wait_ms(900)
@@ -3420,10 +3480,14 @@ func _menus_walk_part(f: Flow) -> void:
 	var shown_titles: int = _wait_counting(30, "TitleScene", titles)
 	key("Enter", 0)
 	shown_titles += _wait_counting(1600, "TitleScene", titles)
+	var quit_top: String = top_kind()
 	var time_before: float = game.time
-	step(1)
-	check(top_kind() == "TitleScene" and shown_titles == 1 and game.time > time_before,
-		"QUIT TO TITLE, YES pressed twice: one title, the game goes on (%d title(s))" % shown_titles)
+	wait_ms(300)
+	var going: bool = game.time > time_before
+	var quit_errors: PackedStringArray = PackedStringArray(_counter.errors.slice(errors_before))
+	check(quit_top == "TitleScene" and shown_titles == 1 and going and quit_errors.is_empty(),
+		"QUIT TO TITLE, YES pressed twice: one title, the game goes on (%s; %d title(s))" % [quit_errors[0]
+		if not quit_errors.is_empty() else "no errors", shown_titles])
 
 	# Over the title: OPTIONS, CONTROLS, CONFIRM close with Back.
 	top_action("options").call()
@@ -3507,7 +3571,8 @@ func _menus_walk_part(f: Flow) -> void:
 	wait_ms(300)
 
 	# OPTIONS > ART (a temporary test option): NEW (TEST) loads the vibrant environment bank and saves the choice;
-	# leaving OPTIONS rebuilds the title, whose Green Zone backdrop is drawn in the bank; CURRENT goes back.
+	# leaving OPTIONS rebuilds the title, whose Green Zone backdrop is drawn in the bank; a fresh start uses the saved
+	# choice, and ?art= starts a visit with another bank (shown on the row); CURRENT goes back.
 	check(str(Runner.sv().call("art")["bank"]) == "new", "Vibrant Color Ink is the default")
 	_toggle_art_and_leave(f, "current")
 	var art_new: Dictionary = _toggle_art_and_leave(f, "new")
@@ -3515,12 +3580,31 @@ func _menus_walk_part(f: Flow) -> void:
 		"OPTIONS > ART: NEW (TEST) loads and saves the vibrant art (%s)" % JsJson.stringify(art_new))
 	check(art_new["top"] == "TitleScene" and art_new["rebuilt"] and art_new["shown"],
 		"leaving OPTIONS after ART rebuilds the title's backdrop in that art (%s)" % JsJson.stringify(art_new))
+	# Other starts of the game (same storage, fresh pages).
+	var second: PageContext = _open_context()
+	var restarted: Dictionary = _start_with(second, "")
+	var overridden: Dictionary = _start_with(second, "?art=current")
+	# ?difficulty= plays one visit at another level, shown on the row, and saves nothing.
+	_open_page(second, "?difficulty=crusader")
+	_wait_page("?difficulty=crusader", _page_on_title)
+	_title_options()
+	wait_ms(500)
+	var hard_visit: Dictionary = {"game": game.difficulty, "row": _option_label("CRUSADER"),
+		"saved": _saved_setting("difficulty", null)}
+	_close_page(second)
+	check(hard_visit["game"] == "crusader" and hard_visit["row"] == "CRUSADER (HARD)" and hard_visit["saved"] == "knight",
+		"?difficulty=crusader plays one visit at CRUSADER, shown on the row, without saving it (%s)" % JsJson.stringify(hard_visit))
+	_close_context(second)
+	check(restarted["bank"] == "new" and restarted["row"] == "ART: NEW (TEST)",
+		"the saved ART choice is used at the next start (%s)" % JsJson.stringify(restarted))
+	check(overridden["bank"] == "current" and overridden["row"] == "ART: CURRENT",
+		"?art=current starts a visit in the current art, and the row says so (%s)" % JsJson.stringify(overridden))
 	var art_back: Dictionary = _toggle_art_and_leave(f, "current")
 	check(art_back["row"] == "ART: CURRENT" and art_back["saved"] == false and art_back["bank"] == "current" and art_back["zones"] == 15
 		and art_back["rebuilt"], "OPTIONS > ART: CURRENT goes back to the current art, title included (%s)" % JsJson.stringify(art_back))
 
 	# OPTIONS > WORLD (a trial): FLAT, CURVED, GLOBE in turn, saved; the stage on screen (the title's park) is bent at
-	# once, nothing is built again.
+	# once, nothing is built again; ?world= picks a look for one visit.
 	top_action("options").call()
 	wait_ms(500)
 	var backdrop: GameScene = f.current
@@ -3536,6 +3620,18 @@ func _menus_walk_part(f: Flow) -> void:
 	_key_wait("Escape", 90)
 	wait_ms(900)
 	check(top_kind() == "TitleScene" and f.current == backdrop, "leaving OPTIONS after WORLD does not build the title again")
+	var world_context: PageContext = _open_context()
+	var walk_globe: Dictionary = _visit(world_context, "?skip=game&world=globe", _page_has_world)
+	var story_curved: Dictionary = _visit(world_context, "?story=3.4&world=curved", _page_has_world)
+	var title_flat: Dictionary = _visit(world_context, "", _page_on_title)
+	_close_context(world_context)
+	check(walk_globe["look"] == "globe" and walk_globe["curved"] and walk_globe.get("saved") == "flat"
+		and (walk_globe["errors"] as Array).is_empty(),
+		"?world=globe bends the Green Zone walk for that visit only (%s)" % JsJson.stringify(walk_globe))
+	check(story_curved["look"] == "curved" and story_curved["curved"] and (story_curved["errors"] as Array).is_empty(),
+		"?world=curved bends a story stage (%s)" % JsJson.stringify(story_curved))
+	check(title_flat["look"] == "flat" and not title_flat["curved"],
+		"without ?world= the saved FLAT is back (%s)" % JsJson.stringify(title_flat))
 
 
 ## story-smoke.mjs `difficultyNow`, as one text: the DIFFICULTY row's label ("" when none), the saved difficulty, the
@@ -3596,3 +3692,230 @@ func _toggle_art_and_leave(f: Flow, bank: String) -> Dictionary:
 	state["rebuilt"] = f.current != backdrop
 	state["shown"] = _top_shown()
 	return state
+
+
+# --- phase 15: other pages of the run's storage ---------------------------------------------------------------------
+
+## Other pages on the run's storage (story-smoke.mjs's `startWith`, its `?difficulty=crusader` page and `visit`: pages of
+## a second browser context made from the main page's `storageState`, a game of their own each; greenzone-smoke.mjs's
+## debug URLs, its page sent to each on its storage). Here a page is the game's own start run again, beside the run's
+## game:
+## - `_open_context()` (`browser.newContext({ storageState })`, a PageContext): the storage's files as the run's page
+##   has them (the copy the context's pages start from and write to), and what a start changes that is not a page's
+##   own (the run's Game, the options, flow and story Sv holds, the texture registry and the build caches, the art bank
+##   in use, the query JsLocation gives, the random stream), to be put back;
+## - `_open_page(c, query)` (`p = await c.newPage(); p.goto(query)`): the context's page before it closed, then a start
+##   as main.gd makes one: the stream seeded as Runner.before_boot seeds it, JsLocation's query set to `query` (what
+##   core/app/boot.gd and Game's constructor read: `?art=`, `?world=`, `?difficulty=`), an empty texture registry (a
+##   new page has none), then the entry main.gd loads, by its path, booted under the main node with
+##   Args.from_search(query) (no runner): main_game.gd's `boot` (the art bank, the Game with its settings from the
+##   storage, the Flow and its StoryFlow from the storage, `?auto=`, `?as=`, the first scene by `?skip=game` / `?story=` /
+##   the title, the DEBUG gate, and Sv attached to the page: `__sv` is the page's, its `scene()` reading the page's
+##   `?story=`), or in the edition main_green_zone.gd's (the title whatever the query); the page's loop is stopped and
+##   this runner's steps move it (as Runner._run stops the run's loop);
+## - `_close_page(c)` (`p.close()`): the page's nodes freed, the run's Game and Sv's options, flow and story back;
+## - `_close_context(c)` (`c.close()`): the page closed, the storage's files written back as the run's page had them,
+##   the registry, the build caches, the art bank, the query and the stream back.
+## The run's page stands still while another is open (the TS's runs beside it in real time; nothing of it is read
+## meanwhile) and is the same page after (its scenes, settings, story and stream untouched). The errors are the run's:
+## an error on another page fails the run and `menus`' "no page errors", which in the TS counts the main page's alone.
+class PageContext extends RefCounted:
+	## The storage's files: path inside Storage.dir -> bytes.
+	var files: Dictionary = {}
+	## The run's page: its Game, and Sv's options, flow and story.
+	var game: Game
+	var sv_args: Args
+	var flow: WalkFlow
+	var story: RefCounted
+	## What a start changes for every page of the run: the registry and the build caches, the art bank, the query, the
+	## random stream.
+	var texture_map: Dictionary[String, Textures.Tex]
+	var built_characters: Dictionary[String, bool]
+	var built_palette: String
+	var built_buildings: String
+	var bank: String
+	var search_override: String
+	var random_a: int
+	var random_draws: int
+	var random_seeded: bool
+	## The page open in this context: the nodes its start added under the main node (its Game, the DEBUG gate).
+	var page_nodes: Array[Node] = []
+
+
+## The TS's `waitForFunction(..., { timeout: 30000 })` on another page, as steps (60 a second).
+const PAGE_WAIT_STEPS: int = 1800
+
+
+## `browser.newContext({ storageState })`: see above. Called with the run's page on the title.
+func _open_context() -> PageContext:
+	var c: PageContext = PageContext.new()
+	_files_of(Storage.dir, "", c.files)
+	c.game = game
+	var bridge: Node = Runner.sv()
+	c.sv_args = bridge.get("args") as Args
+	c.flow = flow()
+	c.story = bridge.get("story") as RefCounted
+	c.texture_map = Textures.textures.map.duplicate()
+	c.built_characters = Build.built_characters.duplicate()
+	c.built_palette = Build.built_palette
+	c.built_buildings = Build.built_buildings
+	c.bank = EnvironmentArt.wanted_art_bank()
+	c.search_override = JsLocation.override
+	c.random_a = SvRandom._a
+	c.random_draws = SvRandom.draws
+	c.random_seeded = SvRandom._seeded
+	return c
+
+
+## A page of the context `c` at `query` (`newPage`, `goto`): main_game.gd's start (see above).
+func _open_page(c: PageContext, query: String) -> void:
+	_close_page(c)
+	var parent: Node = c.game.get_parent()
+	var before: Array[Node] = parent.get_children()
+	# Runner.before_boot's seed (the storage, the window and the touch screen are the run's already).
+	_reseed()
+	# The page's location.search ("?" for none: an empty override is the command line's).
+	JsLocation.override = query if query != "" else "?"
+	_fresh_registry()
+	# main.gd's entry: the edition's (main_green_zone.gd) or the full game's (main_game.gd), loaded by its path.
+	var entry: GDScript = load("res://src/main_green_zone.gd" if Edition.is_greenzone() else "res://src/main_game.gd") as GDScript
+	entry.call("boot", parent, Args.from_search(query))
+	for n: Node in parent.get_children():
+		if not before.has(n):
+			c.page_nodes.append(n)
+	game = Runner.sv().call("game") as Game
+	game.loop.stop()
+
+
+## `p.close()`: the context's page gone, the run's Game and Sv's options, flow and story back.
+func _close_page(c: PageContext) -> void:
+	if c.page_nodes.is_empty():
+		return
+	for k: int in range(c.page_nodes.size() - 1, -1, -1):
+		var n: Node = c.page_nodes[k]
+		if is_instance_valid(n):
+			n.get_parent().remove_child(n)
+			n.free()
+	c.page_nodes.clear()
+	game = c.game
+	Runner.attach_sv(c.game, c.sv_args, c.flow, c.story)
+	JsLocation.override = c.search_override
+
+
+## `context.close()`: its page closed, and the storage, the registry, the build caches, the art bank, the query and the
+## stream as the run's page had them.
+func _close_context(c: PageContext) -> void:
+	_close_page(c)
+	_put_files(Storage.dir, c.files)
+	Textures.textures.map = c.texture_map
+	Build.built_characters = c.built_characters
+	Build.built_palette = c.built_palette
+	Build.built_buildings = c.built_buildings
+	EnvironmentArt.preload_environment_art(c.bank)
+	JsLocation.override = c.search_override
+	SvRandom._a = c.random_a
+	SvRandom.draws = c.random_draws
+	SvRandom._seeded = c.random_seeded
+
+
+## The run's random stream seeded again, as Runner.before_boot seeds it before a boot (`--seed`, 1 by default).
+func _reseed() -> void:
+	var seed_args: PackedStringArray = PackedStringArray()
+	if args.seed_value != "":
+		seed_args.append("--seed=" + args.seed_value)
+	SvRandom.seed_from_args(seed_args)
+
+
+## The files under `dir` (their path inside it, after `inside` -> their bytes), added to `out`.
+static func _files_of(dir: String, inside: String, out: Dictionary) -> void:
+	if not DirAccess.dir_exists_absolute(dir):
+		return
+	for d: String in DirAccess.get_directories_at(dir):
+		_files_of(dir.path_join(d), inside + d + "/", out)
+	for f: String in DirAccess.get_files_at(dir):
+		out[inside + f] = FileAccess.get_file_as_bytes(dir.path_join(f))
+
+
+## `dir` holding the files `files` (from `_files_of`) and nothing else.
+static func _put_files(dir: String, files: Dictionary) -> void:
+	Runner._clear_dir(dir)
+	for inside: String in files:
+		var path: String = dir.path_join(inside)
+		DirAccess.make_dir_recursive_absolute(path.get_base_dir())
+		var file: FileAccess = FileAccess.open(path, FileAccess.WRITE)
+		if file != null:
+			file.store_buffer(files[inside])
+			file.close()
+
+
+## The open page's `waitForFunction(ready, null, { timeout: 30000 })`: steps until `ready` holds, 30 s at most; the TS's
+## timeout throws (the run fails), a failure here.
+func _wait_page(query: String, ready: Callable) -> void:
+	var k: int = 0
+	while k < PAGE_WAIT_STEPS and not ready.call():
+		step(1)
+		k += 1
+	if not ready.call():
+		fail("the page at \"%s\" was not ready in 30 s (%s on top)" % [query, top_kind()])
+
+
+## story-smoke.mjs's `() => window.__sv?.scene()?.world` on the open page (its `__sv`: Sv attached to it).
+func _page_has_world() -> bool:
+	var sc: Variant = Runner.sv().call("scene")
+	return sc is SvScene and (sc as SvScene).get("world") != null
+
+
+## Its `() => window.__sv?.top()?.constructor.name === 'TitleScene'`.
+func _page_on_title() -> bool:
+	return top_kind() == "TitleScene"
+
+
+## The title's OPTIONS (`__sv.top().actions.options()`), when the title is on top.
+func _title_options() -> void:
+	var options: Callable = top_action("options")
+	if options.is_valid():
+		options.call()
+
+
+## story-smoke.mjs `optionLabel(start)`: the label of the menu row on top that starts with `start` (null if none).
+func _option_label(start: String) -> Variant:
+	var label: String = row_label(start)
+	return label if label != "" else null
+
+
+## A saved setting: `JSON.parse(localStorage.getItem('supervillained:settings') ?? 'null')?.<key> ?? fallback`.
+static func _saved_setting(key_name: String, fallback: Variant) -> Variant:
+	var saved: Variant = Storage.get_value("settings", null)
+	if saved is Dictionary and (saved as Dictionary).get(key_name) != null:
+		return (saved as Dictionary)[key_name]
+	return fallback
+
+
+## story-smoke.mjs `startWith(query)`: a page of the context `c` at `query`, the title waited for (30 s at most), its
+## OPTIONS opened, 500 ms: `{ bank, row }`, the art bank in use (`__sv.art().bank`) and the ART row; the page closed.
+func _start_with(c: PageContext, query: String) -> Dictionary:
+	_open_page(c, query)
+	_wait_page(query, _page_on_title)
+	_title_options()
+	wait_ms(500)
+	var seen: Dictionary = {"bank": Runner.sv().call("art")["bank"], "row": _option_label("ART:")}
+	_close_page(c)
+	return seen
+
+
+## story-smoke.mjs `visit(query, ready)`: a page of the context `c` at `query`, `ready` waited for (30 s at most), then
+## 1200 ms: `__sv.world()` (`look`, `curved`), the saved look (`saved`, absent when none is saved) and the errors logged
+## meanwhile (the page's `pageerror`s); the page closed.
+func _visit(c: PageContext, query: String, ready: Callable) -> Dictionary:
+	var errors_before: int = _counter.errors.size()
+	_open_page(c, query)
+	_wait_page(query, ready)
+	wait_ms(1200)
+	var w: Dictionary = Runner.sv().call("world")
+	var seen: Dictionary = {"look": w["look"], "curved": w["curved"]}
+	var saved: Variant = Storage.get_value("settings", null)
+	if saved is Dictionary and (saved as Dictionary).has("world"):
+		seen["saved"] = (saved as Dictionary)["world"]
+	seen["errors"] = Array(_counter.errors.slice(errors_before))
+	_close_page(c)
+	return seen
