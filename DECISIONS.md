@@ -6372,3 +6372,32 @@ Phase 12 (word games, the bridge, levels 5 and 6), the deviations from the TS an
   stub, `keys` the letter and the rumour as the TS does (the stand-ins of levels 2 to 4 gone); the screens add the lock
   captures' twins story-5.4, story-6.2, story-6.3 and the boards mg-letter, mg-letter-answer, mg-rumour, mg-bridge (each
   sideways too) with their TS twins.
+
+Phase 13 (level 7, the city's speed), the deviations from the TS and the plan it took (each in
+`docs/godot-port/STATUS.md`, "Deviations"; none changes a rule of the game or a pixel; the owner sees the first one):
+- **The story stops after level 7 (until phase 14).** `Chapters.CHAPTERS` lists levels 1 to 7: where the TS goes on into
+  8.1, StoryFlow shows NOT PORTED YET in a debug build and opens the story's menu (phase 09's rule, one level later).
+- **The city drawn and stepped faster, the same entities, order and decisions.** Godot-only speed-ups in step D, each
+  proved against the code it replaces (a checking build that ran the old code beside the new one on every frame of
+  every stage walk, flat, curved and globe, and of 7.4 and 7.8, with the unit suite on top; the fixtures for the rest):
+  `World` leaves the 2,191 building columns of the city (which never move and have no update of their own) out of
+  `begin_step` and `end_step` and finds them for the cull through a grid of screen cells, puts the visible things back
+  in `entities`' order (`Entity.world_serial`) and sorts them with StableSort's own algorithm with the depth comparator
+  typed in (`_sort_by_depth`), testing an occluder's rectangle before its depth; `Placement._edge_distance` walks its
+  square ring by ring and stops where no farther ring can be nearer; the treats' laying updates only the candidates near
+  a new treat; `GameMap.bfs` reads the walkability once and allocates nothing per tile; `circle_blocked` writes
+  `is_blocked_tile` out. In the container a frame of the city went from 5.1 to 2.3 ms (the stage walk) and from 6 to 8
+  ms to 3 to 6 ms (7.1, 7.4, 7.5, 7.8, 7.9 under the autopilot), a walk's start in the city from 260 to 580 ms to 100 to
+  250 ms. Left as they are (speed only, after the switch-over: `docs/BACKLOG.md`): the apron's first cover (12 to 30 ms,
+  once a stage, when the view first leaves the map), the deep water's tick (3 ms every 0.72 s on the city's 2,280 deep
+  tiles), the autopilot's path search (6 to 21 ms every 0.25 s, the autopilot only).
+- **Names and shapes.** charge.ts is `Charge` (`LineCheck`), systems/story/sackRace.ts `SackRaceRules` (STORY.SACKS as
+  `tuned()`'s Dictionary; `Sack`, `SackRaceState`, `SackAim`; a SackEvent a Dictionary), story/walk/sackRace.ts `SackRace`
+  (its runner `SackRunner`: `Runner` is the automation's class), ch7.ts `Ch7` (CITY_SPOTS read from the city plan's data
+  by path; 7.3's lets one scope Dictionary). Where the TS's closure calls `rejoin(ctx)` or `setPosition` on the outer
+  scene inside a `call`, the port uses the scene the call runs with (the same scene: capturing it would be a reference
+  cycle). A NaN `me` in the sack race (no scene reaches it) logs Chromium's TypeError and starts no run, where the TS
+  throws after moving its clock.
+- **Automation.** `--runner=speed` (automation/speed.gd) times a story run as the trace plays it; the smoke's `toll`,
+  `band` and `keys` groups play 7.9, 7.3 and 7.7 as the TS does (the stand-ins of phase 10 to 12 gone); the screens add
+  the lock captures' twins story-7.1, story-7.5, story-7.5-fog and the level 7 stages in both banks, with TS twins.

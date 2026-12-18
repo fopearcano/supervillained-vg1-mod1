@@ -1,0 +1,9 @@
+{"source":"src/systems/story/sackRace.ts","cases":{
+"message":"Cannot read properties of undefined (reading 'x')",
+"steps":301,
+"t":"d:4014111111111103",
+"next":5,
+"lock":0,
+"started":0,
+"sacks":0
+}}

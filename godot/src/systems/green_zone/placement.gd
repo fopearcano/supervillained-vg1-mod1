@@ -351,10 +351,15 @@ class Laying extends RefCounted:
 		# against the hedges.
 		var sx: PackedFloat64Array = PackedFloat64Array()
 		var sy: PackedFloat64Array = PackedFloat64Array()
+		# Godot-only (speed): each tile's candidate (its index in sx and sy), -1 where none.
+		var cand: PackedInt32Array = PackedInt32Array()
+		cand.resize(width * height)
+		cand.fill(-1)
 		for j: int in height:
 			for i: int in width:
 				if not point_ok(i + 0.5, j + 0.5):
 					continue
+				cand[j * width + i] = sx.size()
 				sx.append(i + 0.5)
 				sy.append(j + 0.5)
 		var edge: float = Config.TREAT.EDGE_WEIGHT
@@ -408,13 +413,31 @@ class Laying extends RefCounted:
 				group = LaidGroup.new("lone", alone, at, 0.0)
 			groups.append(group)
 			total += group.points.size()
+			# Godot-only (speed, the same values): a candidate's near2 is at most best2 (the largest of them, before
+			# this group), and minf keeps it when the new distance is not below it: only the candidates nearer than
+			# sqrt(best2) to a point can change, found by their tile (`cand`). With no finite bound, all of them.
+			var reach_r: float = JsMath.sqrt(best2)
 			for p: SvProjection.Vec2 in group.points:
 				placed_xy.append(p.x)
 				placed_xy.append(p.y)
-				for k: int in sx.size():
-					var dx: float = p.x - sx[k]
-					var dy: float = p.y - sy[k]
-					near2[k] = minf(near2[k], dx * dx + dy * dy)
+				if is_inf(reach_r) or is_nan(reach_r) or reach_r > float(width + height):
+					for k: int in sx.size():
+						var dx: float = p.x - sx[k]
+						var dy: float = p.y - sy[k]
+						near2[k] = minf(near2[k], dx * dx + dy * dy)
+					continue
+				var i0: int = maxi(0, floori(p.x - reach_r) - 1)
+				var i1: int = mini(width - 1, floori(p.x + reach_r) + 1)
+				var j0: int = maxi(0, floori(p.y - reach_r) - 1)
+				var j1: int = mini(height - 1, floori(p.y + reach_r) + 1)
+				for j: int in range(j0, j1 + 1):
+					for i: int in range(i0, i1 + 1):
+						var k: int = cand[j * width + i]
+						if k < 0:
+							continue
+						var dx: float = p.x - sx[k]
+						var dy: float = p.y - sy[k]
+						near2[k] = minf(near2[k], dx * dx + dy * dy)
 
 		# Then a group with two bones stacked up the screen turns where it lies, clear of every other.
 		for g: LaidGroup in groups:
@@ -536,13 +559,25 @@ static func _edge_distance(blocked: PackedByteArray, width: int, height: int, x:
 	var r: int = ceili(max_dist)
 	var ci: int = floori(x)
 	var cj: int = floori(y)
-	for j: int in range(cj - r, cj + r + 1):
-		for i: int in range(ci - r, ci + r + 1):
-			if i >= 0 and j >= 0 and i < width and j < height and blocked[j * width + i] == 0:
-				continue
-			var dx: float = x - maxf(i, minf(x, i + 1))
-			var dy: float = y - maxf(j, minf(y, j + 1))
-			best2 = minf(best2, dx * dx + dy * dy)
+	# Godot-only (speed, the same minimum): the TS's square of tiles walked ring by ring outward (k: the ring's
+	# Chebyshev distance from (ci, cj)), stopping at the first ring none of whose tiles can be nearer than best2: a tile
+	# k rings out is at least k - 1 tiles from (x, y) (x in [ci, ci + 1)) on one axis. A min does not depend on the
+	# order of its terms.
+	for k: int in range(0, r + 1):
+		if k >= 2 and float((k - 1) * (k - 1)) >= best2:
+			break
+		for j: int in range(cj - k, cj + k + 1):
+			var edge_row: bool = j == cj - k or j == cj + k
+			var step: int = 1 if edge_row else 2 * k
+			var i: int = ci - k
+			while i <= ci + k:
+				if not (i >= 0 and j >= 0 and i < width and j < height and blocked[j * width + i] == 0):
+					var dx: float = x - maxf(i, minf(x, i + 1))
+					var dy: float = y - maxf(j, minf(y, j + 1))
+					best2 = minf(best2, dx * dx + dy * dy)
+				if step == 0:
+					break
+				i += step
 	return JsMath.sqrt(best2)
 
 ## Random walkable spot at a distance in [min_d, max_d] from (x, y), or null. `accept(i, j)` (a Callable returning a

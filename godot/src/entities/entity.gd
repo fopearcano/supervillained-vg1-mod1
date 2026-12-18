@@ -60,6 +60,10 @@ var off_stage: bool = false
 ## Godot-only: the doubles `sync` last placed the node at (the TS reads its own `position` back: a double in PIXI).
 var pos_x: float = 0.0
 var pos_y: float = 0.0
+## Godot-only (speed: World's header): the order the World added it in (`entities`' order), and the stamp of the
+## World's last cull test of it.
+var world_serial: int = 0
+var cull_stamp: int = 0
 
 
 ## The TS `setPosition(gx, gy)`.

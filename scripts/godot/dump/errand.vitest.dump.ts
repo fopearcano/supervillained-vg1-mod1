@@ -21,7 +21,11 @@
  *   two free tiles side by side, six things, seeds 1 to 6: a round whose candidates all lie on taken tiles keeps its
  *   first), an errand's area beside a thing's own (the thing's wins), a thing with no count (skipped before its area,
  *   an empty one, is looked at); and the whole map, on the first stage with free ground on its last column and row
- *   (`stage`: every case says where it runs).
+ *   (`stage`: every case says where it runs);
+ * - `errand/sacks` (phase 13): tests/errand.test.ts's describe '7.9, the sacks in the burned quarter (ASHES_SACKS)':
+ *   ch7.ts's ASHES_SACKS (`def`, as it is), where he stands on the burned quarter (`player`, its start), and what the
+ *   describe measures there: each path's door (`door`: its tile's BFS distance from him) and length (the sum of its
+ *   legs' hypot), each post's place (sceneOn's `marker(p.at)`) and its tile's distance.
  *
  * Every number through `d` (`_lib.ts`): a grid point's halves are written as bits.
  */
@@ -238,12 +242,33 @@ it('dumps the errands', async () => {
     edges.push({ name: 'the whole map', stage: edgeStage, def: enc(def), pickups: pickupsOf(errandPickups(sceneOn(edgeStage).ctx, def)) });
   }
 
+  // tests/errand.test.ts's describe '7.9, the sacks in the burned quarter (ASHES_SACKS)': ASHES_SACKS, and what the
+  // describe measures of it on the burned quarter (sceneOn: its start, its markers).
+  const { ASHES_SACKS } = await import('../../../src/content/campaign/chapters/ch7');
+  const bq = sceneOn('burnedQuarter');
+  const bqReach = bq.map.bfs(Math.floor(bq.start.gx), Math.floor(bq.start.gy));
+  const sacks = {
+    def: enc(ASHES_SACKS),
+    player: { x: d(bq.start.gx), y: d(bq.start.gy) },
+    paths: ASHES_SACKS.paths.map((path) => {
+      const a = path[0]!;
+      let len = 0;
+      for (let n = 1; n < path.length; n++) len += Math.hypot(path[n]!.x - path[n - 1]!.x, path[n]!.y - path[n - 1]!.y);
+      return { door: bqReach[bq.map.index(Math.floor(a.x), Math.floor(a.y))]!, length: d(len) };
+    }),
+    posts: ASHES_SACKS.posts.map((p) => {
+      const at = bq.marker(p.at);
+      return { x: d(at.x), y: d(at.y), reach: bqReach[bq.map.index(Math.floor(at.x), Math.floor(at.y))]! };
+    }),
+  };
+
   const source = 'src/content/campaign/chapters/errand.ts';
   const fixtures: Fixture[] = [
     fixture('errand', 'calls', source, calls),
     fixture('errand', 'stages', 'src/content/maps/errands/index.ts', stages),
     fixture('errand', 'bread', source, bread),
     fixture('errand', 'edges', source, edges),
+    fixture('errand', 'sacks', 'src/content/campaign/chapters/ch7.ts', sacks),
   ];
   const out = process.env.SV_DUMP_OUT;
   if (!out) throw new Error('errand dump: SV_DUMP_OUT names no file (run it with npm run godot:dump)');

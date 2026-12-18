@@ -140,7 +140,10 @@ func circle_blocked(x: float, y: float, r: float) -> bool:
 	var j1: int = floori(y + r + 1)
 	for j: int in range(j0, j1 + 1):
 		for i: int in range(i0, i1 + 1):
-			if is_blocked_tile(i, j):
+			# Godot-only (speed, the same test): is_blocked_tile(i, j) written out (ground_at: VOID outside the map).
+			var inside: bool = i >= 0 and j >= 0 and i < width and j < height
+			var g: int = ground[j * width + i] if inside else Tiles.Ground.VOID
+			if g == Tiles.Ground.VOID or g == Tiles.Ground.FOREST or g == Tiles.Ground.DEEP or g == Tiles.Ground.WALL:
 				var cx: float = JsMath.max(i, JsMath.min(x, i + 1))
 				var cy: float = JsMath.max(j, JsMath.min(y, j + 1))
 				var dx: float = x - cx
@@ -384,6 +387,12 @@ func bfs(si: int, sj: int) -> PackedInt32Array:
 	queue.resize(n)
 	var head: int = 0
 	var tail: int = 0
+	# Godot-only (speed, the same answers): is_walkable of every tile read once into `open` (1: walkable).
+	var open: PackedByteArray = PackedByteArray()
+	open.resize(n)
+	for jj: int in height:
+		for ii: int in width:
+			open[jj * width + ii] = 1 if is_walkable(ii, jj) else 0
 	var s: int = index(si, sj)
 	dist[s] = 0
 	queue[tail] = s
@@ -395,18 +404,16 @@ func bfs(si: int, sj: int) -> PackedInt32Array:
 		# (k - i) / width: a whole number.
 		var j: int = floori(float(k - i) / float(width))
 		var nd: int = dist[k] + 1
-		var nbs: PackedInt32Array = PackedInt32Array([
-			i + 1, j,
-			i - 1, j,
-			i, j + 1,
-			i, j - 1,
-		])
+		# The four neighbours in the TS's order (i + 1, j), (i - 1, j), (i, j + 1), (i, j - 1). Godot-only (speed, the
+		# same distances): written out, without a new array per tile.
 		for q: int in 4:
-			var a: int = nbs[q * 2]
-			var b: int = nbs[q * 2 + 1]
-			if not is_walkable(a, b):
+			var a: int = i + 1 if q == 0 else (i - 1 if q == 1 else i)
+			var b: int = j if q < 2 else (j + 1 if q == 2 else j - 1)
+			if a < 0 or b < 0 or a >= width or b >= height:
+				continue  # is_walkable: outside the map is blocked
+			var nk: int = b * width + a
+			if open[nk] == 0:
 				continue
-			var nk: int = index(a, b)
 			if dist[nk] != -1:
 				continue
 			dist[nk] = nd

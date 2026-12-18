@@ -7,23 +7,25 @@ extends TestCase
 ## The it()s that wait for later code (each comes with it):
 ## - 'has the eight levels in order with their titles': the titles, and CHAPTERS' numbers and titles for the levels
 ##   ported (level 1 since phase 08, levels 2 and 3 since phase 10, level 4 since phase 11, levels 5 and 6 since phase
-##   12; the rest with their phases, 13 and 14).
+##   12, level 7 since phase 13; level 8 with its phase, 14).
 ## - 'no story card ends under TAP TO CONTINUE, upright or sideways...': ported in phase 09 over the TS's eight levels
 ##   (godot/tests/story_chapters.gd: their ChapterDefs from a fixture, no scripts), at the end of this file.
 ## - 'numbers sub-levels n.1, n.2 ... with unique ids (36, plus the 1.0 Green Zone walk)' and 'gives every sub-level a
 ##   script, a "what happens" and a source': over the levels ported (level 1 since 08: its 6 sub-levels, the 1.0 walk,
 ##   the ids 1.1 to 1.5; levels 2 and 3 since 10: 3 and 4 sub-levels, 2.1 to 3.4; level 4 since 11: 3 sub-levels, 4.1
-##   to 4.3; levels 5 and 6 since 12: 5 and 3 sub-levels, 5.1 to 6.3; the totals (37) and 7.3 with the last level, 14).
+##   to 4.3; levels 5 and 6 since 12: 5 and 3 sub-levels, 5.1 to 6.3; level 7 since 13: 9 sub-levels, 7.1 to 7.9, and
+##   findSubLevel('7.3') in level 7; the totals (37) with the last level, 14).
 ## - "a game that cannot be lost earns less when played roughly, never nothing (mini()'s `rough`)": since phase 11
-##   (MiniGame.mini_options_of) over the ported chapters: the games the TS finds there (4.2, 5.2 and 6.2 of '4.2',
-##   '5.2', '6.2', '7.7'; levels 1 to 3 have no mini()), the letter (5.4) since phase 12; the whole list with 13.
+##   (MiniGame.mini_options_of) over the ported chapters: the games the TS finds there ('4.2', '5.2', '6.2', '7.7'; levels
+##   1 to 3 have no mini()), the letter (5.4) since phase 12; the whole list since 13 (level 8 has no such game).
 ## - 'turns every marvel the dream can award into an object at home (8.2)': homeObject, and since phase 10 the marvels
 ##   the ported chapters' sources award (level 3's three ships, level 4's fleet leaving Venice since 11; levels 5 and
-##   6 award none: `_marvels_awarded`); the TS's whole set (more than ten, the palace and the pedestal among them) with levels 7 and 8
-##   (13, 14).
+##   6 award none: `_marvels_awarded`); since 13 the TS's whole set (more than ten, the palace and the pedestal among
+##   them): level 7's ten make it whole (level 8 awards only four of level 7's again).
 ## - 'every period word is spoken somewhere in the dream': since phase 10 over the ported chapters, each period word
 ##   the TS's chapters of those levels speak (their literals, campaign/literals/chN) spoken in the port's chN.gd; every
-##   word of OLD_WORDS with the last level (14). Level 4 since phase 11, levels 5 and 6 since phase 12.
+##   word of OLD_WORDS with the last level (14). Level 4 since phase 11, levels 5 and 6 since phase 12, level 7 since
+##   phase 13.
 ##
 ## Fixtures (scripts/godot/dump/campaign_rules.dump.ts, the real src/ modules over Chromium's localStorage; compared with
 ## CampaignCases.diff: whole numbers exactly, other numbers within check_near; objects with their keys in the TS's order
@@ -153,7 +155,7 @@ func test_has_the_eight_levels_in_order_with_their_titles() -> void:
 	check_eq(Titles.CHAPTER_TITLES[7], "Back to the Greenzone")
 	# CHAPTERS.map(c => c.number) is [1..8] and their titles CHAPTER_TITLES: the levels ported so far, in order.
 	var n: int = Chapters.CHAPTERS.size()
-	check(n >= 6, "levels 1 to 6 are ported (phase 12)")
+	check(n >= 7, "levels 1 to 7 are ported (phase 13)")
 	var numbers: Array = []
 	var titles: Array = []
 	for c: CampaignTypes.ChapterDef in Chapters.CHAPTERS:
@@ -185,6 +187,9 @@ func test_numbers_sub_levels_with_unique_ids() -> void:
 			k += 1
 			check_eq(sub.id, "%d.%d" % [c.number, k], "numbered in order")
 	check_eq(Chapters.find_sub_level("1.3")["chapter"].number, 1, "find_sub_level finds its level")
+	# findSubLevel('7.3')?.chapter.number is 7 (level 7 since phase 13).
+	var found: Variant = Chapters.find_sub_level("7.3")
+	check(found != null and (found["chapter"] as CampaignTypes.ChapterDef).number == 7, "7.3 is in level 7")
 	check_eq(Chapters.find_sub_level("9.1"), null)
 
 ## 'gives every sub-level a script, a "what happens" and a source' over the levels ported.
@@ -256,6 +261,9 @@ func test_a_game_that_cannot_be_lost_earns_less_when_played_roughly_never_nothin
 		if ported.has(int(id.split(".")[0])):
 			want.append(id)
 	check_eq(found, want, "the games that cannot be lost, in the ported levels")
+	# Level 7 ported (phase 13): the TS's whole list, and its one letter.
+	check(ported.has(7), "level 7 ported")
+	check_eq(found, ["4.2", "5.2", "6.2", "7.7"] as Array[String], "the TS's whole list")
 	check_eq(letters, 1 if ported.has(5) else 0, "the letter (5.4), with level 5")
 
 
@@ -273,13 +281,17 @@ func test_turns_every_marvel_the_dream_can_award_into_an_object_at_home_8_2() ->
 	var awarded: Array[String] = _marvels_awarded()
 	for m: String in awarded:
 		check(Home.KNOWN_MARVELS.has(m), m)
-	# Levels 1 to 6 award level 3's three ships (3.1) and the fleet leaving Venice (4.1), as ch1.ts to ch6.ts do (levels
-	# 5 and 6 award none).
-	if Chapters.CHAPTERS.size() == 6:
-		check_eq(awarded, ["THE HORSE TRANSPORTS", "THE GALLEYS", "THE GREAT SHIPS", "THE FLEET LEAVING VENICE"] as Array[String],
-			"levels 1 to 6")
-	check(Home.KNOWN_MARVELS.has("THE PALACE OF THE LION'S MOUTH"), "the palace is known")
-	check(Home.KNOWN_MARVELS.has("AN EMPTY PEDESTAL"), "the pedestal is known")
+	# The TS's whole set (level 7 since phase 13): more than ten, the palace and the pedestal among them.
+	check(awarded.size() > 10, "more than ten (%d)" % awarded.size())
+	check(awarded.has("THE PALACE OF THE LION'S MOUTH"), "the palace is awarded")
+	check(awarded.has("AN EMPTY PEDESTAL"), "the pedestal is awarded")
+	# Level 3's three ships (3.1), the fleet leaving Venice (4.1), then level 7's: the walls, the roofs and the domes
+	# (7.1), the palace, Hercules, the column and the lamp (7.4), the great church and the Hippodrome (7.8), the
+	# pedestal (7.9), in ch3.ts, ch4.ts and ch7.ts's order (levels 5 and 6 award none; level 8 only four of these again).
+	check_eq(awarded, ["THE HORSE TRANSPORTS", "THE GALLEYS", "THE GREAT SHIPS", "THE FLEET LEAVING VENICE",
+		"THE GREAT WALLS", "THE CITY OF ROOFS", "THE GOLDEN DOMES", "THE PALACE OF THE LION'S MOUTH", "THE BRONZE HERCULES",
+		"THE CARVED COLUMN", "A LAMP IN A COURTYARD", "THE GREAT CHURCH", "THE HIPPODROME", "AN EMPTY PEDESTAL"] as Array[String],
+		"levels 1 to 7")
 	check_eq(Home.home_object("THE HIPPODROME"), "THE RUG (IT IS A RACETRACK)")
 	check_eq(Home.home_object("AN EMPTY PEDESTAL"), "AN EMPTY SPOT ON THE SHELF")
 	check_eq(Home.home_object("THE MOON"), "A SOUVENIR OF MOON")

@@ -47,6 +47,7 @@ const RUNNERS: Dictionary[String, String] = {
 	"playtest": "res://src/automation/playtest.gd",
 	"screens": "res://src/automation/screens.gd",
 	"smoke": "res://src/automation/smoke.gd",
+	"speed": "res://src/automation/speed.gd",
 	"trace": "res://src/automation/trace.gd",
 	"walk": "res://src/automation/walk.gd",
 }

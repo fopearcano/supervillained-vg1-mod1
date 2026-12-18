@@ -12,8 +12,8 @@ extends TestCase
 ## scene's notice stack's `_shown_bottom` set by hand.
 ##
 ## Then (Godot) the fixtures of area `bridge_game` (scripts/godot/dump/bridge_game.dump.ts): `made` (BRIDGE_NOTICES,
-## bridge_rough_line over counts, the game as made, 7.7's mini() options against DEBUG > GAMES' bridge row, which copies
-## them as level data); `starts` (the game started on scenes of each kind: the breach's palette as it is, with a wall of
+## bridge_rough_line over counts, the game as made, 7.7's mini() options against ch7.gd's 7.7 (its one bridge step,
+## since phase 13) and DEBUG > GAMES' bridge row, which copies them as level data); `starts` (the game started on scenes of each kind: the breach's palette as it is, with a wall of
 ## its own, its wall taken out, its stone too, no stage; at each difficulty, as each dog: its config, its state, the skin worn, its first frame);
 ## `pilot_cases` (the pilot once on crafted states: a sweep of the sea, the aim's and the crest's thresholds exactly,
 ## the lock and the look timer at 0 and a hair over, no opening at all and one alone, held the needle at the hold's
@@ -699,9 +699,28 @@ func test_its_notices_its_rough_lines_and_the_game_as_made_are_the_ts() -> void:
 		"glue": [g._shout, g._shout_t, g._shouts, g._lean, g._lean_t, g._clear_top],
 	}
 	check_eq(_diff(got, want, "the game as made"), "")
-	# 7.7's mini() options (its chapter comes in phase 13): DEBUG > GAMES' bridge row copies them as level data.
+	# 7.7's bridge as the dump finds it (sceneOf): its sub-level in its chapter (ch7.gd since phase 13) and its one mini()
+	# step whose factory makes a BridgeGame, the step's options the TS's.
 	var sc: Dictionary = fx["scene"]
 	check_eq([sc["id"], sc["number"], sc["title"]], ["7.7", 7.0, "The hole in the wall"])
+	var found: Variant = Chapters.find_sub_level("7.7")
+	check(found != null, "7.7 is ported")
+	if found != null:
+		var ch: CampaignTypes.ChapterDef = (found as Dictionary)["chapter"]
+		var sub: CampaignTypes.SubLevelDef = ch.sub_levels[int((found as Dictionary)["index"])]
+		check_eq([sub.id, float(ch.number), sub.title], [sc["id"], sc["number"], sc["title"]], "7.7's chapter")
+		var hits: Array[MiniGame.MiniGameStep] = []
+		var script_steps: Array[Step] = sub.script_fn.call()
+		for st: Step in script_steps:
+			if st.play != "mini" or not st is MiniGame.MiniGameStep or not (st as MiniGame.MiniGameStep)._factory.is_valid():
+				continue
+			var made_by: MiniGame = (st as MiniGame.MiniGameStep)._factory.call()
+			if made_by is BridgeGame:
+				hits.append(st as MiniGame.MiniGameStep)
+		check_eq(hits.size(), 1, "7.7 plays one bridge")
+		if hits.size() == 1:
+			check_eq(_diff(MiniGame.mini_options_of(hits[0]), sc["opts"], "7.7's step's options"), "")
+	# DEBUG > GAMES' bridge row copies the same options as level data (it plays the bridge alone).
 	var row: Dictionary = DebugGames.DEBUG_GAMES["bridge"]
 	check_eq([row["id"], float(row["chapter"]), row["title"]], [sc["id"], sc["number"], sc["title"]], "the GAMES row")
 	var steps: Array[Step] = DebugGames.debug_game_script("bridge")

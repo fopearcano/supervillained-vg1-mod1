@@ -1,0 +1,22 @@
+{"source":"src/systems/story/sackRace.ts","cases":[
+{"name":"carrying: the nearest post","sacks":[["carried",5,5]],"me":[5,5],"posts":[[0,30],[6,8],[50,5]],"chase":99,"aheads":[[6,5]],"calls":[],"aim":[6,8,false,false]},
+{"name":"carrying: no post","sacks":[["carried",5,5]],"me":[5,5],"posts":[],"chase":99,"aheads":[[6,5]],"calls":[],"aim":null},
+{"name":"carrying first, before a sack lying and a runner","sacks":[["running",6,5],["lying",5,6],["carried",5,5]],"me":[5,5],"posts":[[0,30]],"chase":99,"aheads":[[7,5],[6,6],[6,5]],"calls":[],"aim":[0,30,false,false]},
+{"name":"carrying: a tie between two posts, the first","sacks":[["carried",0,0]],"me":[0,0],"posts":[[9,0],[3,4],[0,-5],[-4,3]],"chase":99,"aheads":[[1,0]],"calls":[],"aim":[3,4,false,false]},
+{"name":"a sack lying before a runner","sacks":[["running",6,5],["lying",20,0]],"me":[15,0],"posts":[[0,30]],"chase":10,"aheads":[[7,5],[21,0]],"calls":[],"aim":[20,0,false,true]},
+{"name":"two lying, a tie: the first","sacks":[["lying",4,0],["lying",0,4],["lying",-4,0]],"me":[0,0],"posts":[],"chase":10,"aheads":[[5,0],[1,4],[-3,0]],"calls":[],"aim":[4,0,false,true]},
+{"name":"two lying: the nearest","sacks":[["lying",4,0],["lying",0,"d:400c000000000000"],["declared",0,"d:3fe0000000000000"],["lost","d:3fe0000000000000",0]],"me":[0,0],"posts":[],"chase":10,"aheads":[[5,0],[1,"d:400c000000000000"],[1,"d:3fe0000000000000"],["d:3ff8000000000000",0]],"calls":[],"aim":[0,"d:400c000000000000",false,true]},
+{"name":"a runner at chase exactly","sacks":[["running",10,0]],"me":[0,0],"posts":[],"chase":10,"aheads":[[11,0]],"calls":[0],"aim":[11,0,false,true]},
+{"name":"a runner an ulp past chase","sacks":[["running",10,0]],"me":[0,0],"posts":[],"chase":"d:4023ffffffffffff","aheads":[[11,0]],"calls":[],"aim":null},
+{"name":"a runner at BARK_RANGE * 0.9 exactly","sacks":[["running","d:400428f5c28f5c29",0]],"me":[0,0],"posts":[],"chase":14,"aheads":[["d:400c28f5c28f5c29",0]],"calls":[0],"aim":["d:400c28f5c28f5c29",0,true,true]},
+{"name":"a runner an ulp past BARK_RANGE * 0.9","sacks":[["running","d:400428f5c28f5c2a",0]],"me":[0,0],"posts":[],"chase":14,"aheads":[["d:400c28f5c28f5c2a",0]],"calls":[0],"aim":["d:400c28f5c28f5c2a",0,false,true]},
+{"name":"a runner between 0.8 and 0.9 of BARK_RANGE","sacks":[["running","d:40030a3d70a3d70a",0]],"me":[0,0],"posts":[],"chase":14,"aheads":[["d:400b0a3d70a3d70a",0]],"calls":[0],"aim":["d:400b0a3d70a3d70a",0,true,true]},
+{"name":"a runner between 0.9 and 1 of BARK_RANGE","sacks":[["running",0,"d:400547ae147ae147"]],"me":[0,0],"posts":[],"chase":14,"aheads":[[1,"d:400547ae147ae147"]],"calls":[0],"aim":[1,"d:400547ae147ae147",false,true]},
+{"name":"a runner at BARK_RANGE","sacks":[["running",0,"d:c006666666666666"]],"me":[0,0],"posts":[],"chase":14,"aheads":[[1,"d:c006666666666666"]],"calls":[0],"aim":[1,"d:c006666666666666",false,true]},
+{"name":"runners: the nearest within chase, ahead handed him once","sacks":[["running",9,0],["running",0,-6],["running",3,4],["running",-2,1]],"me":[0,0],"posts":[[1,1]],"chase":14,"aheads":[["d:4023000000000000",0],[0,"d:c019000000000000"],["d:4009000000000000",5],["d:c004000000000000",1]],"calls":[3],"aim":["d:c004000000000000",1,true,true]},
+{"name":"runners: a tie, the first","sacks":[["running",0,5],["running",5,0],["running",3,4]],"me":[0,0],"posts":[],"chase":14,"aheads":[[0,7],[7,0],[4,5]],"calls":[0],"aim":[0,7,false,true]},
+{"name":"none running near","sacks":[["running",30,0],["declared",1,0],["lost",0,1]],"me":[0,0],"posts":[[1,1]],"chase":14,"aheads":[[31,0],[2,0],[1,1]],"calls":[],"aim":null},
+{"name":"nothing at all","sacks":[],"me":[0,0],"posts":[[1,1]],"chase":14,"aheads":[],"calls":[],"aim":null},
+{"name":"chase 0: a runner on him","sacks":[["running",0,0],["running",0,0]],"me":[0,0],"posts":[],"chase":0,"aheads":[[1,0],[1,0]],"calls":[0],"aim":[1,0,true,true]},
+{"name":"chase NaN","sacks":[["running",1,0]],"me":[0,0],"posts":[],"chase":"d:7ff8000000000000","aheads":[[2,0]],"calls":[],"aim":null}
+]}

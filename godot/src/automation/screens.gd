@@ -102,6 +102,11 @@ const SCENARIOS: Dictionary[String, String] = {
 	"story-6.3": "recipe_story_6_3",
 	"story-5.4-landscape": "recipe_story_5_4",
 	"story-6.2-landscape": "recipe_story_6_2",
+	"story-7.1": "recipe_story_7_1",
+	"story-7.5": "recipe_story_7_5",
+	"story-7.5-fog": "recipe_story_7_5_fog",
+	"story-7.1-landscape": "recipe_story_7_1",
+	"story-7.5-landscape": "recipe_story_7_5",
 	"mg-parade": "recipe_mg",
 	"mg-rowing": "recipe_mg",
 	"mg-parade-retry": "recipe_mg",
@@ -153,6 +158,15 @@ const SCENARIOS: Dictionary[String, String] = {
 	"env-current-ch03-lido-camp": "recipe_env",
 	"env-current-ch03-stMarks-apse": "recipe_env",
 	"env-current-ch03-venice-arsenale": "recipe_env",
+	"env-new-ch07-city": "recipe_env",
+	"env-new-ch07-city-landscape": "recipe_env",
+	"env-new-ch07-field": "recipe_env",
+	"env-new-ch07-palace": "recipe_env",
+	"env-new-ch07-breach": "recipe_env",
+	"env-current-ch07-city": "recipe_env",
+	"env-current-ch07-field": "recipe_env",
+	"env-current-ch07-palace": "recipe_env",
+	"env-current-ch07-breach": "recipe_env",
 	"story-ui-line": "recipe_story_ui",
 	"story-ui-line-old-word": "recipe_story_ui",
 	"story-ui-prof": "recipe_story_ui",
@@ -192,9 +206,10 @@ const STAGE_SHOTS: Dictionary[String, Array] = {
 	"stage-lido-current": ["lido", "current", "flat"],
 }
 
-## The stages of levels 2 and 3 (phase 10; scripts/godot/ts_shots.mjs ENV_SHOTS, the same list; the shots of
-## scripts/capture_environment_screens.mjs, stepped): label -> [sub-level, the stage it shows, where Zampano stands (an
-## Array [gx, gy]) or null]. Scenario `env-<bank>-<label>[-landscape]` (recipe_env).
+## The stages of levels 2 and 3 (phase 10) and of level 7 (phase 13: the city, the field, the palace, the breach;
+## scripts/godot/ts_shots.mjs ENV_SHOTS, the same list; the shots of scripts/capture_environment_screens.mjs, stepped):
+## label -> [sub-level, the stage it shows, where Zampano stands (an Array [gx, gy]) or null]. Scenario
+## `env-<bank>-<label>[-landscape]` (recipe_env).
 const ENV_SHOTS: Dictionary[String, Array] = {
 	"ch02-jerusalem": ["2.1", "jerusalem", null],
 	"ch02-fair": ["2.2", "fair", null],
@@ -208,6 +223,10 @@ const ENV_SHOTS: Dictionary[String, Array] = {
 	"ch03-lido-camp": ["3.2", "lido", [46.5, 27.5]],
 	"ch03-stMarks-apse": ["3.3", "stMarks", [13.5, 4.5]],
 	"ch03-venice-arsenale": ["3.1", "venice", [6.5, 9.5]],
+	"ch07-city": ["7.1", "city", null],
+	"ch07-field": ["7.2", "field", null],
+	"ch07-palace": ["7.6", "palace", null],
+	"ch07-breach": ["7.7", "breach", null],
 }
 ## Steps after the stage is set and Zampano placed (the environment script waits 350 ms).
 const ENV_AFTER: int = 21
@@ -1048,6 +1067,47 @@ func recipe_story_6_2() -> bool:
 ## `stage('6.3')`, shot story-6.3: the same at `?story=6.3` (its first is the walk behind Pierre to the other camp).
 func recipe_story_6_3() -> bool:
 	return await _story_stage("6.3", 54, "story-6.3")
+
+
+# --- phase 13: level 7's stages (the city) -------------------------------------------------------------------------------
+
+## scripts/lockCaptures.mjs's `stage('7.1')`, shot story-7.1: the page at `?story=7.1`, 30 steps, skipped on to a
+## WalkStep, MiniGameStep or AskStep (7.1's first is the look from the camp towards the domes, the city in saturated
+## colour: the bleach, negative), 54 steps, the shot. story-7.1-landscape: the same held sideways (no lock shot: its TS
+## twin is ts_shots.mjs's, the page turned first).
+func recipe_story_7_1() -> bool:
+	return await _story_stage("7.1", 54, "story-7.1")
+
+
+## `stage('7.5')`, shot story-7.5: the same at `?story=7.5` (its first is the walk that carries the chests out of the
+## palace); story-7.5-landscape held sideways (ts_shots.mjs's twin).
+func recipe_story_7_5() -> bool:
+	return await _story_stage("7.5", 54, "story-7.5")
+
+
+## scripts/lockCaptures.mjs, capture `story-7.5-fog` (the smoke and the fire, leading the woman home), step for step: the
+## page at `?story=7.5`, 30 steps, then at most 80 times: when the story scene's fog is over 0 and its running step (its
+## debug_state's `step`) is a WalkStep, on; else skipped on (debug_skip, 6 steps); then 90 steps, the fog checked (over
+## 0, else a failure: the TS throws), the shot.
+func recipe_story_7_5_fog() -> bool:
+	if not open_story_page("7.5"):
+		return false
+	step(30)
+	for k: int in 80:
+		var t: SvScene = top()
+		if not t is StoryScene:
+			return fail("no story scene (%s)" % top_kind())
+		var s: StoryScene = t as StoryScene
+		if s.fog > 0.0 and s.debug_state().get("step") == "WalkStep":
+			break
+		s.debug_skip()
+		step(6)
+	step(90)
+	var last: SvScene = top()
+	var fog: float = (last as StoryScene).fog if last is StoryScene else 0.0
+	if not fog > 0.0:
+		return fail("no fog (%s)" % JsNumber.to_str(fog))
+	return await shot("story-7.5-fog")
 
 
 ## The flying bridge's state as mg-bridge reads it before each step (its TS twin, ts_shots.mjs's `look`, reads the same in

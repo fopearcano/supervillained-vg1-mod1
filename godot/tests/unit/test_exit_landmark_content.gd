@@ -4,15 +4,15 @@
 ## The TS's cases by sub-level are a table (CASES): a case runs when its chapter is in Chapters.CHAPTERS (level 1 since
 ## phase 08: 1.1 ['ivy'], 1.2 to 1.5 none; levels 2 and 3 since phase 10: 2.1, 3.1, 3.2, 3.3 none, 3.4 ['gangplank'];
 ## level 4, ported in phase 11, has no case in the TS test; levels 5 and 6 since phase 12: 5.5 ['storehouse', 'camp'],
-## level 6 has no case in the TS test);
-## the others run when their level is ported: 7.2 ['camp'], 7.3, 7.4, 7.5
-## ['courtyard'], 7.6 ['palace'], 7.7 ['brokenGate'], 7.8, 7.9 (13), 8.1 ['shattered'], 8.2, 8.3, 8.4 (14); the test
-## prints which it skipped. The
-## second it()'s ch7.ts half (two `landmark: { style: 'breach'` walks in 7.7) comes with phase 13; its ch1 half reads
-## ch1.gd, the port, where the TS test reads ch1.ts. The third it() is whole (every map is ported).
+## level 6 has no case in the TS test; level 7 since phase 13: 7.2 ['camp'], 7.5 ['courtyard'], 7.6 ['palace'], 7.7
+## ['brokenGate'], 7.3, 7.4, 7.8, 7.9 none); level 8's run when it is ported: 8.1 ['shattered'], 8.2, 8.3, 8.4 (14); the
+## test prints which it skipped. The second it() reads the port's chapters where the TS test reads ch7.ts and ch1.ts:
+## ch7.gd's two breach walks of 7.7 (`"landmark": {"style": "breach"`, the TS's `landmark: { style: 'breach'`), and the
+## ivy placement gone from ch1.gd. The third it() is whole (every map is ported).
 extends TestCase
 
 const CH1_SOURCE: String = "res://src/content/campaign/chapters/ch1.gd"
+const CH7_SOURCE: String = "res://src/content/campaign/chapters/ch7.gd"
 
 ## The TS's expectations: [sub-level id, its direct walks' landmark styles in script order].
 const CASES: Array = [
@@ -71,8 +71,8 @@ func test_annotates_only_direct_walks_whose_destination_is_a_physical_threshold(
 		want.assign(c[1])
 		check_eq(_direct_landmarks(id), want, id)
 		ran += 1
-	# Levels 1 to 6 are ported (phase 12): 1.1 to 1.5, 2.1, 3.1 to 3.4 and 5.5 at least.
-	check(ran >= 11, "the ported chapters' cases ran (%d)" % ran)
+	# Levels 1 to 7 are ported (phase 13): 1.1 to 1.5, 2.1, 3.1 to 3.4, 5.5 and 7.2 to 7.9 at least.
+	check(ran >= 19, "the ported chapters' cases ran (%d)" % ran)
 	if not skipped.is_empty():
 		print("     test_exit_landmark_content: not ported yet, skipped: %s" % " ".join(skipped))
 
@@ -85,7 +85,11 @@ func test_a_missing_scene_is_an_error() -> void:
 
 
 func test_marks_both_possible_7_7_breach_walks_and_removes_the_old_manual_ivy_placement() -> void:
-	# (The 7.7 half, ch7's two breach walks, comes with phase 13.)
+	# ch7.gd's two breach walks (7.7's branch on comradeship: FOLLOW HIS VOICE IN, or FOLLOW THE RATTLE OF HIS MAIL):
+	# the TS's `ch7.match(/landmark: \{ style: 'breach'/g)` of length 2.
+	var ch7: String = FileAccess.get_file_as_string(CH7_SOURCE)
+	check(ch7.length() > 0, "ch7.gd read")
+	check_eq(ch7.count("\"landmark\": {\"style\": \"breach\""), 2, "two breach walks in ch7.gd")
 	var ch1: String = FileAccess.get_file_as_string(CH1_SOURCE)
 	check(ch1.length() > 0, "ch1.gd read")
 	check(not ch1.contains("func ivy_gate"), "no ivy_gate function")

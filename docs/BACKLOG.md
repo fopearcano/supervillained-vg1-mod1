@@ -731,3 +731,17 @@ anything a port session would like to change waits here for the switch-over (pha
 - 6.1's `move('zampano', { x: 8.2, y: 12.85 }, 1.6)` gives a speed the move step ignores for Zampano (he walks at his own
   pace); ported as it is. Drop the argument or honour it after the switch-over. `src/content/campaign/chapters/ch6.ts`;
   phase 12.
+- The city's remaining slow moments in the port (phase 13 measured them in the container; speed only, the same output
+  wanted): the apron's first cover when the view first leaves the map (12 to 30 ms, once a stage: `MapRenderer.cover`'s
+  `_tile_sprite` and terrain edges cost about 25 us a tile in GDScript; build the out-of-map ground ahead in pieces, or
+  memoize it), the deep water's tick (about 3 ms every 0.72 s over the city's 2,280 deep tiles: animate only the
+  visible chunks' tiles and bring the others up to date when their chunk shows, once nothing reads an off-screen tile's
+  frame), a walk's start in the city (100 to 250 ms laying the treats: the candidate scan and the BFS), the autopilot's
+  path search (6 to 21 ms every 0.25 s on the city: the autopilot only). `godot/src/core/stage/map_renderer.gd`,
+  `godot/src/systems/green_zone/placement.gd`, `godot/src/story/pilot/autopilot.gd`; phase 13.
+- The sack race's rules with a NaN position (no scene gives one): `choosePath` returns -1 and `stepSackRace` reads
+  `starts[-1]`, a TypeError after the clock and the lock have moved; the port logs Chromium's message and starts no run.
+  Guard the position once the TS is gone. `src/systems/story/sackRace.ts`, `godot/src/systems/story/sack_race.gd`;
+  phase 13.
+- `SackRace.clear()` hands `removeEntity` the props of a stage that is gone if the stage changes between the race's walk
+  and `clear()` (7.9's errand keeps its stage, so it never does). `src/story/walk/sackRace.ts`; phase 13.

@@ -78,6 +78,11 @@
  * mg-letter, mg-letter-answer (`?story=5.4`) and mg-rumour (`?story=6.2`), each with its -landscape twin; a tap on a
  * button (`tapGame`) is `input.pushTap` at its middle.
  *
+ * The scenarios (phase 13): level 7's lock stages held sideways, story-7.1-landscape (the look from the camp, the city
+ * in saturated colour) and story-7.5-landscape (the chests carried out of the palace), the phase 12 recipe; and level 7's
+ * stages of scripts/capture_environment_screens.mjs as phase 10's envShot shoots them: env-<bank>-ch07-city (7.1),
+ * -ch07-field (7.2), -ch07-palace (7.6), -ch07-breach (7.7) in both banks, and env-new-ch07-city-landscape.
+ *
  * SV_SHOTS_PORT: the dev server's port (5270 by default; the dump uses 5230, the bake 5240, the filter cards 5250, the
  * traces 5260).
  */
@@ -150,7 +155,8 @@ for (const m of STORY_UI_MOMENTS) {
   SCENARIOS[`story-ui-${m}-landscape`] = { storyUi: m, landscape: true };
 }
 /**
- * The stages of levels 2 and 3 (phase 10; godot/src/automation/screens.gd ENV_SHOTS, the same list): label ->
+ * The stages of levels 2 and 3 (phase 10) and of level 7 (phase 13; godot/src/automation/screens.gd ENV_SHOTS, the same
+ * list): label ->
  * [sub-level, the stage it shows, where Zampano stands (grid gx, gy) or null]. scripts/capture_environment_screens.mjs's.
  */
 const ENV_SHOTS = {
@@ -166,13 +172,17 @@ const ENV_SHOTS = {
   'ch03-lido-camp': ['3.2', 'lido', [46.5, 27.5]],
   'ch03-stMarks-apse': ['3.3', 'stMarks', [13.5, 4.5]],
   'ch03-venice-arsenale': ['3.1', 'venice', [6.5, 9.5]],
+  'ch07-city': ['7.1', 'city', null],
+  'ch07-field': ['7.2', 'field', null],
+  'ch07-palace': ['7.6', 'palace', null],
+  'ch07-breach': ['7.7', 'breach', null],
 };
 /** Steps after the stage is set and Zampano placed (scripts/capture_environment_screens.mjs waits 350 ms). */
 const ENV_AFTER = 21;
 for (const bank of ['new', 'current']) {
   for (const [label, spec] of Object.entries(ENV_SHOTS)) {
     SCENARIOS[`env-${bank}-${label}`] = { env: [bank, ...spec] };
-    if (bank === 'new' && ['ch03-venice', 'ch03-lido', 'ch03-stMarks'].includes(label)) SCENARIOS[`env-${bank}-${label}-landscape`] = { env: [bank, ...spec], landscape: true };
+    if (bank === 'new' && ['ch03-venice', 'ch03-lido', 'ch03-stMarks', 'ch07-city'].includes(label)) SCENARIOS[`env-${bank}-${label}-landscape`] = { env: [bank, ...spec], landscape: true };
   }
 }
 
@@ -207,10 +217,13 @@ const MG_BRIDGE_CROSSING = 0.45;
 const MG_BRIDGE_LEAN = 0.12;
 const MG_BRIDGE_MAX = 1800;
 
-/** The lock's story stages held sideways (phase 12; screens.gd recipe_story_5_4, recipe_story_6_2): name -> sub-level. */
+/** The lock's story stages held sideways (phase 12; screens.gd recipe_story_5_4, recipe_story_6_2; phase 13:
+ * recipe_story_7_1, recipe_story_7_5): name -> sub-level. */
 const STORY_STAGE_SHOTS = {
   'story-5.4-landscape': '5.4',
   'story-6.2-landscape': '6.2',
+  'story-7.1-landscape': '7.1',
+  'story-7.5-landscape': '7.5',
 };
 /** scripts/lockCaptures.mjs's `stage(id)`: steps before the skips, steps after. */
 const STAGE_BEFORE = 30;

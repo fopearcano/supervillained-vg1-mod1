@@ -1,19 +1,21 @@
 ## Port of tests/clearNear.test.ts
 extends TestCase
-## The it()s of tests/clearNear.test.ts whose code exists (Helpers.clear_near and Helpers.in_sight_near,
+## Every it() of tests/clearNear.test.ts (Helpers.clear_near and Helpers.in_sight_near,
 ## godot/src/content/campaign/chapters/helpers.gd; World.hides_spot; the city's plan godot/data/plans/city.json and the
-## building catalogue, systems/world/buildings.gd; the labelled block, core/assets/placeholders/building_art.gd):
+## building catalogue, systems/world/buildings.gd; the labelled block, core/assets/placeholders/building_art.gd; ch7.gd's
+## DOGE_BESIDE since phase 13):
 ## - clearNear: "is that place when someone can stand there", "is the nearest walkable tile when the place is inside
 ##   something (the Virgin of the Pharos at (6, 7))";
+## - 7.5, the Doge beside Zampano (inSightNear with Ch7.DOGE_BESIDE): "stands where his body fits and no gate, house or
+##   wall drawn in front of him covers him", "takes another place where his first is behind a building (the Marmara quay
+##   street, under the houses)", "keeps the place he has always had where it is clear (the last chest, from the west)";
 ## - 7.9: "stands where no building drawn in front of him covers him (the blocks' own pixels), and the lamp shows from
 ##   the start".
-## Cases that need a later phase (they call inSightNear with ch7.ts's DOGE_BESIDE, ported with level 7 in phase 13):
-## - 7.5 "stands where his body fits and no gate, house or wall drawn in front of him covers him" (phase 13);
-## - 7.5 "takes another place where his first is behind a building (the Marmara quay street, under the houses)": its
-##   two preconditions here (the street's edge up and to the left of Zampano is free ground, hidden by the houses:
-##   `test_the_marmara_quay_streets_edge_is_free_and_hidden_by_the_houses`); its inSightNear call in phase 13;
-## - 7.5 "keeps the place he has always had where it is clear (the last chest, from the west)" (phase 13).
-## (godot/tests/unit/test_follow_leader.gd tests in_sight_near on offsets of its own meanwhile.)
+## Then (Godot) the fixture `clear_near/doge_beside` (scripts/godot/dump/clear_near.vitest.dump.ts: the TS test's own
+## stand-ins in Node): DOGE_BESIDE as ch7.ts has it, the TS test's places Zampano stands at by the chests and where
+## inSightNear puts the Doge from each (fed the TS's places: the cosines may differ by an ulp), the quay's and the last
+## chest's, and a sweep of the city's tile centres where the first offset does not fit (the other offsets' order: every
+## place by the chests takes the first), each compared bit for bit.
 ##
 ## The TS's `ctx(gx, gy)` stand-in (`{ world: { map, hidesSpot }, player: { gx, gy } }`) is a real StoryScene here
 ## (`ctx: StoryScene` is typed): a headless Game, the city set as the stage (its world's map is the test's `map`, made
@@ -209,18 +211,17 @@ func _city_tall_things() -> Array[Entity]:
 	return things
 
 
-## The scene's world standing in for the TS's fakeWorld while `fn` runs: its entities the tall things, no player.
+## The scene's world standing in for the TS's fakeWorld while `fn` runs: its entities the tall things. Its player stays
+## (the scene's `player` is the world's: the TS's ctx hands `player: { gx, gy }` beside the fake world): hides_spot
+## skips only the player among its entities, and he is none of the tall things, as the fake world's null player.
 func _with_fake_world(scene: StoryScene, fn: Callable) -> void:
 	var id_was: int = Entity._next_id
 	var things: Array[Entity] = _city_tall_things()
 	var w: World = scene.world
 	var entities_was: Array[Entity] = w.entities
-	var player_was: Zampano = w.player
 	w.entities = things
-	w.player = null
 	fn.call(w)
 	w.entities = entities_was
-	w.player = player_was
 	for t: Entity in things:
 		t.free()
 	Entity._next_id = id_was
@@ -253,16 +254,149 @@ func test_is_the_nearest_walkable_tile_when_the_place_is_inside_something_the_vi
 
 # ------------------------------------------------------------------ 7.5: the Doge beside Zampano (inSightNear)
 
-## The preconditions of "takes another place where his first is behind a building (the Marmara quay street, under the
-## houses)": up and to the left of Zampano at (62.5, 5.5) is the street's edge, behind the houses south of it. (The
-## inSightNear call with DOGE_BESIDE comes with phase 13.)
-func test_the_marmara_quay_streets_edge_is_free_and_hidden_by_the_houses() -> void:
+## Every place Zampano can stand as he picks up a chest (the pickup radius, 0.7, and a little slide past it), from every
+## side (the TS's `ends`): [chest index, x, y], the ones where his body fits (PLAYER.RADIUS).
+func _ends() -> Array:
+	var chests: Array = StoryMaps.CITY_PLAN["CITY_SPOTS"]["chests"]
+	var out: Array = []
+	for ci: int in chests.size():
+		var cx: float = float(chests[ci]["x"])
+		var cy: float = float(chests[ci]["y"])
+		for k: int in 72:
+			var deg: float = k * 5
+			for dist: float in [0.45, 0.55, 0.65, 0.75, 0.9]:
+				var x: float = cx + JsMath.cos((deg * PI) / 180) * dist
+				var y: float = cy + JsMath.sin((deg * PI) / 180) * dist
+				if not _map.circle_blocked(x, y, Config.PLAYER.RADIUS):
+					out.append([ci, x, y])
+	return out
+
+
+## The index of the offset of DOGE_BESIDE whose place `p` is from `z` (-1: none, another place).
+static func _took(z: SvProjection.Vec2, p: SvProjection.Vec2) -> int:
+	for k: int in Ch7.DOGE_BESIDE.size():
+		var o: SvProjection.Vec2 = Ch7.DOGE_BESIDE[k]
+		if z.x + o.x == p.x and z.y + o.y == p.y:
+			return k
+	return -1
+
+
+## The TS's `Zampano at (x, y)` of a wrong place (toFixed(2)).
+static func _zampano_at(z: SvProjection.Vec2) -> String:
+	return "Zampano at (%s, %s)" % [JsMath.to_fixed(z.x, 2), JsMath.to_fixed(z.y, 2)]
+
+
+func test_7_5_stands_where_his_body_fits_and_no_gate_house_or_wall_drawn_in_front_of_him_covers_him() -> void:
 	var game: Game = _begin()
 	var scene: StoryScene = _city_scene(game)
+	var ends: Array = _ends()
+	check(ends.size() > 500, "the places by the chests (%d)" % ends.size())
+	var wrong: Array[String] = []
+	var run: Callable = func(w: World) -> void:
+		for z: Array in ends:
+			var at: SvProjection.Vec2 = SvProjection.Vec2.new(z[1], z[2])
+			var p: SvProjection.Vec2 = Helpers.in_sight_near(_ctx(scene, at.x, at.y), at, Ch7.DOGE_BESIDE)
+			var there: String = "(%s, %s)" % [JsJson.number_text(p.x), JsJson.number_text(p.y)]
+			if _map.circle_blocked(p.x, p.y, Actor.CAST_RADIUS):
+				wrong.append("%s: the Doge in something at %s" % [_zampano_at(at), there])
+			elif w.hides_spot(p.x, p.y, Actor.CAST_BOX):
+				wrong.append("%s: the Doge hidden at %s" % [_zampano_at(at), there])
+			elif JsMath.hypot(p.x - at.x, p.y - at.y) > 2.5:
+				wrong.append("%s: the Doge far off at %s" % [_zampano_at(at), there])
+	_with_fake_world(scene, run)
+	check_eq(wrong, [] as Array[String])
+	_free_scene(scene)
+	_end(game)
+
+
+func test_7_5_takes_another_place_where_his_first_is_behind_a_building_the_marmara_quay_street_under_the_houses() -> void:
+	var game: Game = _begin()
+	var scene: StoryScene = _city_scene(game)
+	# Up and to the left of Zampano at (62.5, 5.5) is the street's edge, behind the houses south of it.
 	check_eq(_map.circle_blocked(62.5 - 1.2, 5.5 - 0.8, Actor.CAST_RADIUS), false, "free ground")
-	var hidden: Array = [null]
-	_with_fake_world(scene, func(w: World) -> void: hidden[0] = w.hides_spot(62.5 - 1.2, 5.5 - 0.8, Actor.CAST_BOX))
-	check_eq(hidden[0], true, "hidden behind the houses")
+	var got: Array = [null, null, null]
+	var run: Callable = func(w: World) -> void:
+		got[0] = w.hides_spot(62.5 - 1.2, 5.5 - 0.8, Actor.CAST_BOX)
+		var p: SvProjection.Vec2 = Helpers.in_sight_near(_ctx(scene, 62.5, 5.5), SvProjection.Vec2.new(62.5, 5.5), Ch7.DOGE_BESIDE)
+		got[1] = p
+		got[2] = w.hides_spot(p.x, p.y, Actor.CAST_BOX)
+	_with_fake_world(scene, run)
+	check_eq(got[0], true, "hidden behind the houses")
+	var p: SvProjection.Vec2 = got[1]
+	check_eq(_map.circle_blocked(p.x, p.y, Actor.CAST_RADIUS), false, "the Doge fits")
+	check_eq(got[2], false, "the Doge in sight")
+	# (Godot) The place the TS gives (fixture clear_near/doge_beside).
+	var quay: Dictionary = Fixtures.load("clear_near/doge_beside")["quay"]
+	check_bits(p.x, quay["p"]["x"], "the quay: x")
+	check_bits(p.y, quay["p"]["y"], "the quay: y")
+	check_eq(_took(SvProjection.Vec2.new(62.5, 5.5), p), int(quay["p"]["k"]), "the quay: no offset fits")
+	_free_scene(scene)
+	_end(game)
+
+
+func test_7_5_keeps_the_place_he_has_always_had_where_it_is_clear_the_last_chest_from_the_west() -> void:
+	var game: Game = _begin()
+	var scene: StoryScene = _city_scene(game)
+	var last: Dictionary = StoryMaps.CITY_PLAN["CITY_SPOTS"]["chests"][2]
+	var z: SvProjection.Vec2 = SvProjection.Vec2.new(float(last["x"]) - 0.65, float(last["y"]))
+	var got: Array = [null]
+	_with_fake_world(scene, func(_w: World) -> void: got[0] = Helpers.in_sight_near(_ctx(scene, z.x, z.y), z, Ch7.DOGE_BESIDE))
+	var p: SvProjection.Vec2 = got[0]
+	check_bits(p.x, z.x - 1.2, "x")
+	check_bits(p.y, z.y - 0.8, "y")
+	# (Godot) The TS's.
+	var want: Dictionary = Fixtures.load("clear_near/doge_beside")["last"]
+	check_bits(z.x, want["z"]["x"], "his place: x")
+	check_bits(p.x, want["p"]["x"], "the TS's: x")
+	check_bits(p.y, want["p"]["y"], "the TS's: y")
+	_free_scene(scene)
+	_end(game)
+
+
+## Godot-only: DOGE_BESIDE is ch7.ts's, and in_sight_near puts the Doge where the TS does: from each of the TS test's
+## places by the chests (the TS's own: Godot's cosines may differ by an ulp, so its places are compared within 1e-12
+## and the TS's are fed), and from the sweep's tile centres, where the first offset does not fit (the others' order).
+func test_7_5_the_doge_s_places_are_the_ts() -> void:
+	var fx: Dictionary = Fixtures.load("clear_near/doge_beside")
+	var offsets: Array = fx["offsets"]
+	check_eq(Ch7.DOGE_BESIDE.size(), offsets.size(), "DOGE_BESIDE: its size")
+	for k: int in mini(Ch7.DOGE_BESIDE.size(), offsets.size()):
+		check_bits(Ch7.DOGE_BESIDE[k].x, float(offsets[k]["x"]), "DOGE_BESIDE[%d].x" % k)
+		check_bits(Ch7.DOGE_BESIDE[k].y, float(offsets[k]["y"]), "DOGE_BESIDE[%d].y" % k)
+	var game: Game = _begin()
+	var scene: StoryScene = _city_scene(game)
+	var ends: Array = _ends()
+	var want: Array = fx["ends"]
+	check_eq(ends.size(), want.size(), "the places by the chests: how many")
+	var wrong: Array[String] = []
+	var run: Callable = func(_w: World) -> void:
+		for n: int in want.size():
+			var e: Array = want[n]
+			var z: SvProjection.Vec2 = SvProjection.Vec2.new(e[3], e[4])
+			if n < ends.size():
+				var mine: Array = ends[n]
+				if int(mine[0]) != int(e[0]) or absf(float(mine[1]) - z.x) > 1e-12 or absf(float(mine[2]) - z.y) > 1e-12:
+					wrong.append("end %d: Godot's (%s, %s), the TS's (%s, %s)" % [n, mine[1], mine[2], z.x, z.y])
+			var p: SvProjection.Vec2 = Helpers.in_sight_near(_ctx(scene, z.x, z.y), z, Ch7.DOGE_BESIDE)
+			if JsNumber.bits(p.x) != JsNumber.bits(float(e[5])) or JsNumber.bits(p.y) != JsNumber.bits(float(e[6])) \
+					or _took(z, p) != int(e[7]):
+				wrong.append("end %d %s: (%s, %s) offset %d, the TS's (%s, %s) offset %d" % [n, _zampano_at(z),
+					JsJson.number_text(p.x), JsJson.number_text(p.y), _took(z, p), JsJson.number_text(float(e[5])),
+					JsJson.number_text(float(e[6])), int(e[7])])
+		for e: Array in fx["sweep"]:
+			var z: SvProjection.Vec2 = SvProjection.Vec2.new(e[0], e[1])
+			var p: SvProjection.Vec2 = Helpers.in_sight_near(_ctx(scene, z.x, z.y), z, Ch7.DOGE_BESIDE)
+			if JsNumber.bits(p.x) != JsNumber.bits(float(e[2])) or JsNumber.bits(p.y) != JsNumber.bits(float(e[3])) \
+					or _took(z, p) != int(e[4]):
+				wrong.append("sweep %s: (%s, %s) offset %d, the TS's (%s, %s) offset %d" % [_zampano_at(z),
+					JsJson.number_text(p.x), JsJson.number_text(p.y), _took(z, p), JsJson.number_text(float(e[2])),
+					JsJson.number_text(float(e[3])), int(e[4])])
+	_with_fake_world(scene, run)
+	check_eq(wrong, [] as Array[String])
+	var taken: Dictionary = {}
+	for e: Array in fx["sweep"]:
+		taken[int(e[4])] = true
+	check_eq(taken.size(), 7, "the sweep takes each offset, and none (%s)" % str(taken.keys()))
 	_free_scene(scene)
 	_end(game)
 

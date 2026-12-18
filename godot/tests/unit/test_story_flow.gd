@@ -9,7 +9,7 @@ extends TestCase
 ## (sv.gd), MainGame.autopilot_policy, DEBUG > PLAY SCENE (debug_menu.gd) and the trace runner's story line (trace.gd).
 ## The chapters are a test's own while it runs (put back after): small test levels whose sub-levels wait a moment (and
 ## apply an effect, find an instrument, the radiator and a kit piece), the TS's eight levels without scripts
-## (StoryChaptersFixture) where only cards and menus are shown, levels 1 to 6 as ported where the TS's ids matter, and DEBUG >
+## (StoryChaptersFixture) where only cards and menus are shown, levels 1 to 7 as ported where the TS's ids matter, and DEBUG >
 ## STORY UI's development sub-level ("UI").
 ## - the constructor: the story's music, the band's and the beat games' sounds added to the audio engine;
 ## - every card's tap and the snap's end: StoryFlow's glitch (its sound, half a second, flash 0.6), the card or the snap
@@ -734,7 +734,7 @@ func test_continue_shows_a_version_2_saves_notice_once_then_the_next_scene() -> 
 func test_continue_with_everything_done_opens_the_menu() -> void:
 	var game: Game = _begin()
 	var story: StoryFlow = _flow.story
-	# Everything the ported chapters hold (levels 1 to 6 since phase 12, 1 to 4 since 11, 1 to 3 since 10; level 1's
+	# Everything the ported chapters hold (levels 1 to 7 since phase 13, 1 to 6 since 12, 1 to 4 since 11, 1 to 3 since 10; level 1's
 	# LEVEL_1 until then).
 	_save(_all_ids())
 	story.continue_game()
@@ -1601,13 +1601,13 @@ func test_debug_play_an_unknown_id_opens_the_menu_with_a_warning_naming_it() -> 
 	var story: StoryFlow = _flow.story
 	var warned: WarningLog = WarningLog.new()
 	OS.add_logger(warned)
-	# 7.1: the first sub-level of a level not ported yet (levels 1 to 6 since phase 12: 5.1 until then, 4.1 before 11,
-	# 2.1 before 10).
-	story.debug_play("7.1")
+	# 8.1: the first sub-level of a level not ported yet (levels 1 to 7 since phase 13: 7.1 until then, 5.1 before 12,
+	# 4.1 before 11, 2.1 before 10).
+	story.debug_play("8.1")
 	OS.remove_logger(warned)
 	check(warned.warnings.size() == 1 and warned.warnings[0].contains(
-		"[story] no sub-level '7.1' in the ported chapters (1.1 1.2 1.3 1.4 1.5 2.1 2.2 2.3 3.1 3.2 3.3 3.4 4.1 4.2 4.3 "
-		+ "5.1 5.2 5.3 5.4 5.5 6.1 6.2 6.3): the story's menu"),
+		"[story] no sub-level '8.1' in the ported chapters (1.1 1.2 1.3 1.4 1.5 2.1 2.2 2.3 3.1 3.2 3.3 3.4 4.1 4.2 4.3 "
+		+ "5.1 5.2 5.3 5.4 5.5 6.1 6.2 6.3 7.1 7.2 7.3 7.4 7.5 7.6 7.7 7.8 7.9): the story's menu"),
 		"a warning naming it and the ported ones (%s)" % str(warned.warnings))
 	check(game.scenes.top is StoryMenuScene and game.scenes.all.size() == 1, "the story's menu (%s)" % _kind_on(game))
 	var none: Array[CampaignTypes.ChapterDef] = []
@@ -1624,8 +1624,9 @@ func test_debug_play_an_unknown_id_opens_the_menu_with_a_warning_naming_it() -> 
 func test_story_ids_list_the_scripted_sub_levels_of_the_chapters() -> void:
 	var game: Game = _begin()
 	check_eq(StoryFlow.story_ids(), ["1.1", "1.2", "1.3", "1.4", "1.5", "2.1", "2.2", "2.3", "3.1", "3.2", "3.3",
-		"3.4", "4.1", "4.2", "4.3", "5.1", "5.2", "5.3", "5.4", "5.5", "6.1", "6.2", "6.3"] as Array[String],
-		"levels 1 to 6 ported (08, 10, 11, 12): their scripted sub-levels, not the walk (1.0)")
+		"3.4", "4.1", "4.2", "4.3", "5.1", "5.2", "5.3", "5.4", "5.5", "6.1", "6.2", "6.3", "7.1", "7.2", "7.3", "7.4", "7.5",
+		"7.6", "7.7", "7.8", "7.9"] as Array[String],
+		"levels 1 to 7 ported (08, 10, 11, 12, 13): their scripted sub-levels, not the walk (1.0)")
 	var test: Array[CampaignTypes.ChapterDef] = [_test_chapter()]
 	Chapters.CHAPTERS = test
 	check_eq(StoryFlow.story_ids(), ["T.1", "T.2"] as Array[String], "the chapters' sub-levels in order, not the walk")
@@ -1712,14 +1713,15 @@ func test_play_scene_lists_the_ported_sub_levels_and_plays_a_pick() -> void:
 	flow.open_debug()
 	var menu: DebugMenuScene = game.scenes.top as DebugMenuScene
 	check(menu != null, "the DEBUG menu over the title")
-	# Levels 1 to 6 ported (phases 08, 10, 11 and 12): their sub-levels, the Green Zone walk (1.0) first, titles cut to
-	# 18 characters.
+	# Levels 1 to 7 ported (phases 08, 10, 11, 12 and 13): their sub-levels, the Green Zone walk (1.0) first, titles cut
+	# to 18 characters.
 	var ported: Array[String] = ["1.0", "1.1", "1.2", "1.3", "1.4", "1.5", "2.1", "2.2", "2.3", "3.1", "3.2", "3.3", "3.4",
-		"4.1", "4.2", "4.3", "5.1", "5.2", "5.3", "5.4", "5.5", "6.1", "6.2", "6.3"]
+		"4.1", "4.2", "4.3", "5.1", "5.2", "5.3", "5.4", "5.5", "6.1", "6.2", "6.3", "7.1", "7.2", "7.3", "7.4", "7.5", "7.6",
+		"7.7", "7.8", "7.9"]
 	check_eq(DebugMenuScene.scene_ids(), ported, "scene_ids")
 	menu.actions["play_scene"].call()
 	var level1: DebugListScene = game.scenes.top as DebugListScene
-	check(level1 != null and Array(level1.names) == Array(ported), "levels 1 to 6's sub-levels")
+	check(level1 != null and Array(level1.names) == Array(ported), "levels 1 to 7's sub-levels")
 	# Two pages since phase 12 (17 entries a page in the 400 x 860 window): the page row turns to the second.
 	check_eq(Runner.row_labels(level1.menu), PackedStringArray(["1.0 The Green Zone", "1.1 A bucket on hi",
 		"1.2 What a knight ", "1.3 The toll at th", "1.4 Santina's ball", "1.5 His own bed", "2.1 One step from ",
@@ -1729,6 +1731,8 @@ func test_play_scene_lists_the_ported_sub_levels_and_plays_a_pick() -> void:
 	level1._next_page()
 	check_eq(Runner.row_labels(level1.menu), PackedStringArray(["5.2 A cross above ", "5.3 Whose orders?",
 		"5.4 A letter for R", "5.5 Winter at Zara", "6.1 Short rations", "6.2 A prince on cr", "6.3 On their knees",
+		"7.1 Looking both w", "7.2 The Doge's ban", "7.3 Stay beside Pi", "7.4 A city to visi", "7.5 Unpaid promise",
+		"7.6 A third Alexio", "7.7 The hole in th", "7.8 Whose street w", "7.9 The common pil",
 		"PAGE 2/2", "BACK"]), "the second page's rows")
 	level1.back()
 	check(game.scenes.top == menu, "BACK: the DEBUG menu")

@@ -13,9 +13,10 @@
 ## the TS's since phase 11, and `progress` plays 6.1 as the TS's since phase 12, 2.1 standing in for it before); phase
 ## 10 `trick`, `toll` (automation/smoke_fights.gd) and `band`, `kit` (automation/smoke_band.gd; since phase 11 `trick`
 ## plays 4.3's errand and `band` 4.1's trumpeter, as the TS's; since phase 12 `trick` 6.3's errand too, `toll` 6.1's
-## and 5.2's, `band` 5.5's chalk stub); phase 11 `keys` (the TS's keyChecks: the parade of 4.1; since phase 12 the
-## letter 5.4 and the rumour 6.2 as the TS's, and the flying bridge 7.7 on DEBUG > GAMES' BRIDGE (7.7) row until phase
-## 13 brings its level); later phases add the TS smoke's other groups (the rest 15).
+## and 5.2's, `band` 5.5's chalk stub; since phase 13 `toll` 7.9's errand, `band` 7.3's cook's pot and 7.7's mail
+## rings); phase 11 `keys` (the TS's keyChecks: the parade of 4.1; since phase 12 the letter 5.4 and the rumour 6.2 as
+## the TS's, since phase 13 the flying bridge of the real 7.7, DEBUG > GAMES' BRIDGE (7.7) row standing for it in phase
+## 12); later phases add the TS smoke's other groups (the rest 15).
 ##
 ## Phase 07, the story's sub-levels: `--story=<id>` (`npm run godot:smoke -- <id>...`: scripts/godot/smoke.sh runs one
 ## for each id) plays that sub-level as scripts/story-smoke.mjs plays each one (`play_skipping`: `debugPlay`, then every
@@ -1784,7 +1785,7 @@ func _to_title() -> bool:
 # flow's StoryFlow (`story()`), a key pressed `key(code, 0)` (its actions through a KeyboardDevice of the smoke's own),
 # its `wait(ms)` the steps they stand for (`wait_ms`), `__sv.step(n)` one `sv_step(n)`, `input.trigger` `press`, the
 # Android Back (`svback`) Game's `back_requested`, a mouse click or a finger the pointer events SvInput.handle_event
-# takes (window px, as the page's). Where a TS check plays a level not ported yet (levels 1 to 6 are, since phase 12), a
+# takes (window px, as the page's). Where a TS check plays a level not ported yet (levels 1 to 7 are, since phase 13), a
 # ported scene that exercises the same rule stands for it (written beside the check, with the TS check it stands for); a
 # check with no such equivalent is left out with the phase that brings it back. Each group starts from a fresh page
 # (`_fresh_page`: nothing saved, the default settings, the title) and ends on the title with nothing saved, as the next
@@ -2202,11 +2203,9 @@ func group_progress() -> bool:
 ## dropped and held from the keyboard only until everyone is over. Played as the TS plays them, check for check, same
 ## words: its `wait(ms)` the steps they stand for (`wait_ms`), its polls (`waitFor`: a look every 50 ms until the state
 ## holds or the time is up) the same waits counted, a key pressed `key(code, 0)` (its actions through the smoke's own
-## KeyboardDevice). 4.1, 5.4 and 6.2 are played as the TS plays them (levels 4 to 6 are ported since phases 11 and 12);
-## the TS's 7.7 (level 7: phase 13) is DEBUG > GAMES' BRIDGE (7.7) row (automation/debug_games.gd: the same game, with
-## 7.7's options, on 7.7's stage, as a `mini()` step of a story scene), opened from the title's DEBUG menu as the
-## TS's `toMini('7.7')` opens the sub-level, until phase 13 brings 7.7 back. Godot-only: from a fresh page and a fresh
-## campaign; back to the title with nothing saved at the end (`_leave`: the TS's `localStorage.clear()`).
+## KeyboardDevice). 4.1, 5.4, 6.2 and 7.7 are played as the TS plays them (levels 4 to 7 are ported since phases 11 to
+## 13; in phase 12 DEBUG > GAMES' BRIDGE (7.7) row stood for 7.7). Godot-only: from a fresh page and a fresh campaign;
+## back to the title with nothing saved at the end (`_leave`: the TS's `localStorage.clear()`).
 func group_keys() -> bool:
 	var errors_before: int = _counter.errors.size()
 	var f: Flow = flow() as Flow
@@ -2348,9 +2347,8 @@ func group_keys() -> bool:
 
 	# 7.7: the flying bridge, from the keyboard only: drop it on a free opening (Space, Enter, J, X, Up in turn), then
 	# hold her with the arrows until everyone is over. Won, its end is held on the board (STORY.MINI.OUTRO) with the
-	# game still there: the loop stops at the result. (Until phase 13 brings level 7: DEBUG > GAMES' BRIDGE (7.7) row
-	# stands for the TS's `toMini('7.7')`, the same game with 7.7's options on 7.7's stage: see the header.)
-	st = _keys_to_debug_game("bridge")
+	# game still there: the loop stops at the result.
+	st = _keys_to_mini(s, "7.7")
 	check(Smoke._keys_game(st) == "BridgeGame", "7.7 reaches the flying bridge (%s)" % Smoke._state_text(st, "step"))
 	if Smoke._keys_game(st) == "BridgeGame":
 		var drops: Array[String] = ["Space", "Enter", "KeyJ", "KeyX", "ArrowUp"]
@@ -2375,12 +2373,6 @@ func group_keys() -> bool:
 		check(hauled > 0, "the arrows haul her ropes (%d hauls)" % hauled)
 		st = _keys_state()
 		check(Smoke._won_of(Smoke._minis_list(st), "BridgeGame"), "everyone over with the keyboard only (%s)" % Smoke._minis(st))
-		# Godot-only: the stand-in's end, back to its list (DebugMenuScene.close_game), then the list's BACK and the DEBUG
-		# menu's Back to the title, as the group found it.
-		until_kind("DebugListScene", 900, func() -> bool: return not game.transition.busy)
-		if top_kind() == "DebugListScene":
-			open_row("BACK")
-			press("back", 30)
 	var logged: PackedStringArray = PackedStringArray(_counter.errors.slice(errors_before))
 	check(logged.is_empty(), "no page errors (%s)" % (" | ".join(logged) if not logged.is_empty() else "none"))
 	# Godot-only: a fresh page again (nothing saved, the default settings, the title), the next group's start.
@@ -2466,28 +2458,10 @@ func _keys_wait_for(done: Callable, ms: int = 4000) -> Dictionary:
 	return st
 
 
-## keyChecks's `toMini`: starts a sub-level and skips its steps until a mini-game runs.
+## keyChecks's `toMini`: starts a sub-level and skips its steps (150 ms apart, 40 at most) until a mini-game runs.
 func _keys_to_mini(s: StoryFlow, id: String) -> Dictionary:
 	s.debug_play(id)
 	wait_ms(600)
-	return _keys_until_mini()
-
-
-## `toMini`'s stand-in for a sub-level of a level not ported yet (7.7: phase 13): its game picked from DEBUG > GAMES
-## (automation/debug_games.gd, `key_name` one of DebugGames.KEYS) by the menus, as a player would (the title's DEBUG
-## menu, GAMES, the game's row), then the same waits and skips as `toMini` until its mini-game runs. The state; {scene}
-## alone when a menu could not be opened (a failed check says which).
-func _keys_to_debug_game(key_name: String) -> Dictionary:
-	if top_kind() != "TitleScene":
-		_to_title()
-	if open_debug_menu() and open_row("GAMES"):
-		open_row(DebugGames.label(key_name), false, 0)
-	wait_ms(600)
-	return _keys_until_mini()
-
-
-## `toMini`'s loop: the state, the scene's steps skipped (150 ms apart, 40 at most) until a mini-game runs.
-func _keys_until_mini() -> Dictionary:
 	for k: int in 40:
 		var st: Dictionary = _keys_state()
 		if st.get("step") == "MiniGameStep" and st.get("game") != null:

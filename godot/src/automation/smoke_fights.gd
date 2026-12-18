@@ -1,8 +1,7 @@
 ## New, no TS twin: the smoke's fight groups (phase 10), the Godot side of scripts/story-smoke.mjs's `trickChecks` and
 ## `tollChecks`: called by Smoke's group_trick and group_toll (automation/smoke.gd), with the runner's helpers. Both are
 ## played by steps with the loop stopped (the TS's `__sv.step(n)` is `r.sv_step(n)`), check for check, with the TS's
-## numbers and wording; a sub-level of a level not ported yet (7.9's toll: level 7, phase 13) is left out with its phase
-## named.
+## numbers and wording (every sub-level they play is ported since phase 13).
 ##
 ## The trick (Watson's dirty trick, systems/combat/dirty_trick.gd, in the walk's fight: story/walk/combat.gd): the TS
 ## plays 4.3's errand (the squall's stores, deck by deck: ch4.gd) and 6.3's (h: Watson by the road under the town,
@@ -13,13 +12,13 @@
 ## other part of a story walk plays it).
 ##
 ## The toll (Bagnaskiz's toll, systems/combat/toll.gd): the TS plays 6.1's errand (cases a to e), 2.2's (f), 7.9's (g:
-## level 7, phase 13), and the foe set off and the walk skipped mid-take in 3.2 and 5.2 (h). 6.1, 2.2, 3.2 and 5.2 are
-## played as the TS plays them (6.1 and 5.2 since phase 12: phases 10 and 11 stood 3.2's errand in for 6.1's cases a to
-## e and left 5.2's out); 7.9's (g) is left out until phase 13. The TS records the scene's notices and says by wrapping
-## its `notice` and `say`; here every step of the toll group is followed by a look at the scene's notice stack (each new
-## Notice's words) and its popups (each new text popup's words and colour, its pool key: StoryEffects.say makes one popup
-## per say), from `_listen` on (`_steps`: a look after each logic step, so none is missed, and one render after the
-## steps, as the TS's `__sv.step(n)`: GameLoop.step_now).
+## the burned quarter, Bagnaskiz crowned with Jack's run-up beside him), and the foe set off and the walk skipped
+## mid-take in 3.2 and 5.2 (h). All are played as the TS plays them (6.1 and 5.2 since phase 12: phases 10 and 11 stood
+## 3.2's errand in for 6.1's cases a to e and left 5.2's out; 7.9's since phase 13). The TS records the scene's notices
+## and says by wrapping its `notice` and `say`; here every step of the toll group is followed by a look at the scene's
+## notice stack (each new Notice's words) and its popups (each new text popup's words and colour, its pool key:
+## StoryEffects.say makes one popup per say), from `_listen` on (`_steps`: a look after each logic step, so none is
+## missed, and one render after the steps, as the TS's `__sv.step(n)`: GameLoop.step_now).
 class_name SmokeFights
 extends RefCounted
 
@@ -719,6 +718,134 @@ func _skip_mid_take(id: String, seed_value: int, errors_from: int, take: bool = 
 		mid["phase"] if not mid.is_empty() else "no take", left, " | ".join(errors)])
 
 
+# --- 7.9's toll beside Jack (g)
+
+## Jack among the 7.9 errand's foes (`cb.foes.find((a) => a.label === 'errand79-0')`).
+const JACK: String = "errand79-0"
+
+
+## Jack in the walk under way (his foe and its run-up), or null (the TS's reads of `j.foe.rush` throw there: a page
+## error; here the checks that need him fail).
+func _jack() -> Actor:
+	var c: WalkStep = _walk()
+	if c == null:
+		return null
+	for a: Actor in c._combat.foes:
+		if a.label == JACK and a.foe != null and a.foe.rush != null:
+			return a
+	return null
+
+
+## The first look of (g), each step while the toll is under way: null once Bagnaskiz's toll is over (`ready`); else
+## Jack's run-up clock run down when he is ready, Zampanò three tiles from Jack at the first open bearing from `k`
+## (never within a tile of the store: that would end the toll, not test the gate), and Jack's run-up phase. "" (never
+## "ready") when the walk has no Bagnaskiz or no Jack (the TS's reads throw there).
+func _jack_beside(k: int) -> Variant:
+	var s: StoryScene = r.top() as StoryScene
+	var w: Actor = SmokeFights._foe_of(_walk(), true)
+	if s == null or w == null:
+		return ""
+	var j: Actor = _jack()
+	if w.foe.toll.phase == "ready":
+		return null
+	if j == null:
+		return ""
+	if j.foe.rush.phase == "ready":
+		j.foe.rush.t = 0
+	var map: GameMap = s.world.map
+	for b: int in 16:
+		var ang: float = (float(k + b) / 16) * PI * 2
+		var x: float = j.gx + JsMath.cos(ang) * 3
+		var y: float = j.gy + JsMath.sin(ang) * 3
+		if not SmokeFights._open(map, x, y):
+			continue
+		# Never on his store (that would end the toll, not test the gate).
+		if JsMath.hypot(x - w.foe.toll.target.x, y - w.foe.toll.target.y) < 1:
+			continue
+		s.player.set_grid_position(x, y)
+		break
+	return j.foe.rush.phase
+
+
+## `byStore(n)`: the `n`-th way to set him by a spare store (he 1.5 off it, Zampanò 3.2 off it, within the leash): his
+## clock run down if he is ready, the camera on Zampanò; false when there is none (or no toll in the walk).
+func _by_store(n: int) -> bool:
+	var s: StoryScene = r.top() as StoryScene
+	var c: WalkStep = _walk()
+	var w: Actor = SmokeFights._foe_of(c, true)
+	if s == null or w == null or c._combat.toll_stores == null:
+		return false
+	var cb: Combat = c._combat
+	var map: GameMap = s.world.map
+	var home: SvProjection.Vec2 = SmokeFights._home(cb, w)
+	if home == null:
+		return false
+	var p: Zampano = s.player
+	var k: int = 0
+	for q: SvProjection.Vec2 in cb.toll_stores.spare.call():
+		if JsMath.hypot(q.x - home.x, q.y - home.y) > 9:
+			continue
+		for a: int in 8:
+			for b: int in 8:
+				var fx: float = q.x + JsMath.cos((float(a) / 8) * PI * 2) * 1.5
+				var fy: float = q.y + JsMath.sin((float(a) / 8) * PI * 2) * 1.5
+				var px: float = q.x + JsMath.cos((float(b) / 8) * PI * 2) * 3.2
+				var py: float = q.y + JsMath.sin((float(b) / 8) * PI * 2) * 3.2
+				var d: float = JsMath.hypot(fx - px, fy - py)
+				if (not SmokeFights._open(map, fx, fy) or not SmokeFights._open(map, px, py) or d < 2.6 or d > 5.5
+						or JsMath.hypot(px - home.x, py - home.y) > 6.5):
+					continue
+				var before: int = k
+				k += 1
+				if before < n:
+					continue
+				w.set_grid_position(fx, fy)
+				p.set_grid_position(px, py)
+				s.world.snap_camera()
+				if w.foe.toll.phase == "ready":
+					w.foe.toll.t = 0
+				return true
+	return false
+
+
+## The wound loop's look (an `ev` of the TS): Jack's run-up seen ('windup') and held there (its clock stopped): true;
+## else his clock run down if he is ready, Zampanò three tiles from him at bearing `k` (where it is open), false.
+func _wind_jack(k: int) -> bool:
+	var s: StoryScene = r.top() as StoryScene
+	var j: Actor = _jack()
+	if s == null or j == null:
+		return false
+	if j.foe.rush.phase == "windup":
+		j.foe.rush.t = 1.0e9
+		return true
+	if j.foe.rush.phase == "ready":
+		j.foe.rush.t = 0
+	var map: GameMap = s.world.map
+	var ang: float = (float(k) / 16) * PI * 2
+	var x: float = j.gx + JsMath.cos(ang) * 3
+	var y: float = j.gy + JsMath.sin(ang) * 3
+	if SmokeFights._open(map, x, y):
+		s.player.set_grid_position(x, y)
+	return false
+
+
+## `jackRush(phase)`: Jack's run-up held ('windup', its clock stopped) or over ('ready', none to come).
+func _jack_rush(phase: String) -> void:
+	var j: Actor = _jack()
+	if j == null:
+		return
+	j.foe.rush.phase = phase
+	j.foe.rush.t = 1.0e9
+
+
+## Whether a list of {text, color} has `text` said (in any colour).
+static func _said_text(said: Array, text: String) -> bool:
+	for x: Dictionary in said:
+		if x["text"] == text:
+			return true
+	return false
+
+
 ## Whether a list of {text, color} has `text` said in `color`.
 static func _said_in(said: Array, text: String, color: String) -> bool:
 	for x: Dictionary in said:
@@ -748,9 +875,10 @@ static func _in_spare(spare: Array, at: SvProjection.Vec2) -> bool:
 ## on screen and, left alone, takes it (one toll, a store gone, none counted, nothing saved changed, told once, his line
 ## in violet); a bark in the take stops him; Zampanò on the store first foils him; knocked down in the take, the paw
 ## comes off and the store and the count are kept; routed in the take, he runs with his own line; in 2.2, one toll and
-## no other near him; the walk skipped as it stands or mid-take leaves no foe and no error. 6.1's cases (a to e) and
-## 5.2's (h) are played as the TS plays them (since phase 12; see the header); 7.9's (g, phase 13) are left out.
-## Godot-only, after the checks: back to the title (Smoke._leave).
+## no other near him; in 7.9, crowned, one bully move at a time with Jack (his run-up held while the toll is under way,
+## the toll waiting while the run-up is) and two tolls at most; the walk skipped as it stands or mid-take leaves no foe
+## and no error. 6.1's cases (a to e) and 5.2's (h) are played as the TS plays them since phase 12, 7.9's (g) since
+## phase 13 (see the header). Godot-only, after the checks: back to the title (Smoke._leave).
 func toll() -> bool:
 	var f: Flow = r.flow() as Flow
 	var s: StoryFlow = r.story()
@@ -913,9 +1041,97 @@ func toll() -> bool:
 	# No toll left to take here: the walk skipped as it stands.
 	_skip_mid_take("2.2", 22, errors_from, false)
 
-	# (g) 7.9: crowned; two tolls at most; one bully move at a time with Jack (Jack's run-up held while the toll is under
-	# way, the toll waiting while Jack's run-up is, two tolls then none with stores still over, "AND THE OTHER ONE.", the
-	# walk skipped as it stands): level 7, phase 13.
+	# (g) 7.9: crowned; two tolls at most; one bully move at a time with Jack.
+	r.check(_to_toll("7.9"), "7.9: the errand has a toll-taking foe")
+	st = _toll_state()
+	r.check(not st.is_empty() and st["name"] == "errand79-5" and st["key"] == "bagnaskizEmperor" and st["foes"] == 7.0,
+		"7.9: he is Bagnaskiz crowned, one of seven (%s)" % ("%s %s %s" % [st["name"], st["key"], _n(st, "foes")]
+		if not st.is_empty() else "null"))
+	# Jack's run-up held while the toll is under way.
+	st = _toll_set_off()
+	var held: bool = not st.is_empty()
+	if not st.is_empty():
+		for k: int in 120:
+			var jack: Variant = _jack_beside(k)
+			if jack == null:
+				break
+			if jack != "ready":
+				held = false
+			if jack == "":
+				break
+			_steps(1)
+	r.check(held, "7.9: Jack's run-up waits while the toll is under way%s" % ("" if not st.is_empty()
+		else " (no set-off: %s)" % _last_why))
+	# ...and the toll waits while Jack's run-up or run is. Jack's real run-up, held (its clock stopped); Bagnaskiz set by
+	# a spare store with Zampanò in reach, his clock run down, every step for 30: no toll. Then the control, the same
+	# placing with the run-up over: the toll must set off, or the wait would prove nothing (the review). The first
+	# placing that passes the control.
+	_toll_away()
+	var wound: bool = false
+	var kw: int = 0
+	while kw < 300 and not wound:
+		wound = _wind_jack(kw)
+		if not wound:
+			_steps(1)
+		kw += 1
+	r.check(wound, "7.9: Jack's run-up seen (and held)")
+	var gate: Dictionary = {}
+	var placing: int = 0
+	while wound and placing < 60 and gate.is_empty():
+		var waited: bool = true
+		var placed: bool = true
+		var kp: int = 0
+		while kp < 30 and placed:
+			placed = _by_store(placing)
+			_steps(1)
+			if _toll_state().get("phase") != "ready":
+				waited = false
+			kp += 1
+		if not placed:
+			break
+		# The control: the run-up over, the same placing.
+		_jack_rush("ready")
+		var set_off: bool = false
+		var kc: int = 0
+		while kc < 3 and not set_off:
+			_by_store(placing)
+			_steps(1)
+			set_off = _toll_state().get("phase") == "go"
+			kc += 1
+		if set_off:
+			gate = {"n": placing, "waited": waited}
+		else:
+			_jack_rush("windup")
+		placing += 1
+	r.check(not gate.is_empty() and gate["waited"],
+		("7.9: the toll waits while Jack's run-up is under way, 30 steps by a spare store, and sets off once it is over"
+		+ " (placing %s)") % (str(gate["n"]) if not gate.is_empty() else "null"))
+	# Jack held off for the rest ('ready', his clock stopped), even if the check above failed with him held in his run-up:
+	# only the tolls here (the review). The control's toll ends first.
+	_jack_rush("ready")
+	_toll_until(func(x: Dictionary) -> bool: return x["phase"] == "ready", 400)
+	# Two tolls, then none although stores are still spare. His home has one store in reach; the second toll comes once
+	# he has chased Zampanò elsewhere: here he is put by another spare store.
+	_toll_away()
+	var kt: int = 0
+	while kt < 60 and float(_toll_state().get("taken", NAN)) < 2:
+		if not _by_store(kt):
+			break
+		var go: Dictionary = _toll_until(func(x: Dictionary) -> bool: return x["phase"] == "go", 36)
+		if not go.is_empty():
+			_toll_until(func(x: Dictionary) -> bool: return x["phase"] == "ready", 400)
+		kt += 1
+	_steps(80)
+	st = _toll_state()
+	var over_quota: float = (float(st["remaining"]) - (float(st["need"]) - float(st["collected"]))) if not st.is_empty() \
+		else NAN
+	r.check(not st.is_empty() and st["taken"] == 2.0 and (st["spare"] as Array).is_empty() and over_quota >= 2
+		and SmokeFights._said_text(st["said"], "AND THE OTHER ONE."),
+		"7.9: two tolls (%s), then none (%s) with %s still over the quota; \"AND THE OTHER ONE.\"" % [_n(st, "taken"),
+		str((st["spare"] as Array).size()) if not st.is_empty() else "null",
+		JsNumber.to_str(over_quota) if not st.is_empty() else "null"])
+	# Two tolls taken: none left; the walk skipped as it stands.
+	_skip_mid_take("7.9", 79, errors_from, false)
 
 	# (h) 3.2 and 5.2: the foe and one toll set off.
 	for row: Array in [["3.2", "errand32-1", 6], ["5.2", "errand52-2", 6]]:

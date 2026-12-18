@@ -2094,6 +2094,60 @@
    "source": "src/core/state/campaignSave.ts",
    "commit": "aabd2cb42c63d8ed9ad6a35d0cd37114e4582e82"
   },
+  "charge_rules/call": {
+   "area": "charge_rules",
+   "name": "call",
+   "source": "src/systems/story/charge.ts",
+   "commit": "82ad14ef9c9cdfb0af918355aa9ed5b43c5047d8"
+  },
+  "charge_rules/drain": {
+   "area": "charge_rules",
+   "name": "drain",
+   "source": "src/systems/story/charge.ts",
+   "commit": "82ad14ef9c9cdfb0af918355aa9ed5b43c5047d8"
+  },
+  "charge_rules/herd": {
+   "area": "charge_rules",
+   "name": "herd",
+   "source": "src/systems/story/charge.ts",
+   "commit": "82ad14ef9c9cdfb0af918355aa9ed5b43c5047d8"
+  },
+  "charge_rules/line": {
+   "area": "charge_rules",
+   "name": "line",
+   "source": "src/systems/story/charge.ts",
+   "commit": "82ad14ef9c9cdfb0af918355aa9ed5b43c5047d8"
+  },
+  "charge_rules/nerve": {
+   "area": "charge_rules",
+   "name": "nerve",
+   "source": "src/systems/story/charge.ts",
+   "commit": "82ad14ef9c9cdfb0af918355aa9ed5b43c5047d8"
+  },
+  "charge_rules/out": {
+   "area": "charge_rules",
+   "name": "out",
+   "source": "src/systems/story/charge.ts",
+   "commit": "82ad14ef9c9cdfb0af918355aa9ed5b43c5047d8"
+  },
+  "charge_rules/rein": {
+   "area": "charge_rules",
+   "name": "rein",
+   "source": "src/systems/story/charge.ts",
+   "commit": "82ad14ef9c9cdfb0af918355aa9ed5b43c5047d8"
+  },
+  "charge_rules/way": {
+   "area": "charge_rules",
+   "name": "way",
+   "source": "src/systems/story/charge.ts",
+   "commit": "82ad14ef9c9cdfb0af918355aa9ed5b43c5047d8"
+  },
+  "clear_near/doge_beside": {
+   "area": "clear_near",
+   "name": "doge_beside",
+   "source": "src/content/campaign/chapters/helpers.ts",
+   "commit": "82ad14ef9c9cdfb0af918355aa9ed5b43c5047d8"
+  },
   "color/alpha_of": {
    "area": "color",
    "name": "alpha_of",
@@ -2399,6 +2453,12 @@
    "name": "edges",
    "source": "src/content/campaign/chapters/errand.ts",
    "commit": "149600e67f27035d6e458b9da70652f315ecab0a"
+  },
+  "errand/sacks": {
+   "area": "errand",
+   "name": "sacks",
+   "source": "src/content/campaign/chapters/ch7.ts",
+   "commit": "82ad14ef9c9cdfb0af918355aa9ed5b43c5047d8"
   },
   "errand/stages": {
    "area": "errand",
@@ -3257,6 +3317,18 @@
    "name": "hooks",
    "source": "src/content/campaign/chapters/ch4.ts",
    "commit": "e26941909b3a0f24f416c228c7dc47520c8a4ea4"
+  },
+  "level_7/games": {
+   "area": "level_7",
+   "name": "games",
+   "source": "src/content/campaign/chapters/ch7.ts",
+   "commit": "82ad14ef9c9cdfb0af918355aa9ed5b43c5047d8"
+  },
+  "level_7/hooks": {
+   "area": "level_7",
+   "name": "hooks",
+   "source": "src/content/campaign/chapters/ch7.ts",
+   "commit": "82ad14ef9c9cdfb0af918355aa9ed5b43c5047d8"
   },
   "levels_2_3/hooks": {
    "area": "levels_2_3",
@@ -4145,6 +4217,66 @@
    "name": "ops_seed_42",
    "source": "src/core/util/rng.ts",
    "commit": "888db287100e9852c0ab5537e3f7156195bf53e4"
+  },
+  "sack_race_walk/clear": {
+   "area": "sack_race_walk",
+   "name": "clear",
+   "source": "src/story/walk/sackRace.ts",
+   "commit": "82ad14ef9c9cdfb0af918355aa9ed5b43c5047d8"
+  },
+  "sack_race_walk/direct": {
+   "area": "sack_race_walk",
+   "name": "direct",
+   "source": "src/story/walk/sackRace.ts",
+   "commit": "82ad14ef9c9cdfb0af918355aa9ed5b43c5047d8"
+  },
+  "sack_race_walk/race": {
+   "area": "sack_race_walk",
+   "name": "race",
+   "source": "src/story/walk/sackRace.ts",
+   "commit": "82ad14ef9c9cdfb0af918355aa9ed5b43c5047d8"
+  },
+  "sack_rules/choose": {
+   "area": "sack_rules",
+   "name": "choose",
+   "source": "src/systems/story/sackRace.ts",
+   "commit": "82ad14ef9c9cdfb0af918355aa9ed5b43c5047d8"
+  },
+  "sack_rules/config": {
+   "area": "sack_rules",
+   "name": "config",
+   "source": "src/systems/story/sackRace.ts",
+   "commit": "82ad14ef9c9cdfb0af918355aa9ed5b43c5047d8"
+  },
+  "sack_rules/done": {
+   "area": "sack_rules",
+   "name": "done",
+   "source": "src/systems/story/sackRace.ts",
+   "commit": "82ad14ef9c9cdfb0af918355aa9ed5b43c5047d8"
+  },
+  "sack_rules/made": {
+   "area": "sack_rules",
+   "name": "made",
+   "source": "src/systems/story/sackRace.ts",
+   "commit": "82ad14ef9c9cdfb0af918355aa9ed5b43c5047d8"
+  },
+  "sack_rules/pilot": {
+   "area": "sack_rules",
+   "name": "pilot",
+   "source": "src/systems/story/sackRace.ts",
+   "commit": "82ad14ef9c9cdfb0af918355aa9ed5b43c5047d8"
+  },
+  "sack_rules/runs": {
+   "area": "sack_rules",
+   "name": "runs",
+   "source": "src/systems/story/sackRace.ts",
+   "commit": "82ad14ef9c9cdfb0af918355aa9ed5b43c5047d8"
+  },
+  "sack_rules/throws": {
+   "area": "sack_rules",
+   "name": "throws",
+   "source": "src/systems/story/sackRace.ts",
+   "commit": "82ad14ef9c9cdfb0af918355aa9ed5b43c5047d8"
   },
   "settings/load": {
    "area": "settings",

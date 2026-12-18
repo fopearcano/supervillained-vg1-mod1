@@ -14,6 +14,14 @@
 ## them (`pos_y += drop`, then the node), never reading the node back. PIXI's `destroyed` is a freed or queued node.
 ## The TS throws of `spawnBuildings` and `replaceBuilding` are push_error and a return (godot/CLAUDE.md, rule 6).
 ## Renamed (GDScript names): the TS's camelCase members are snake_case; the private ones `_`-prefixed.
+## Godot-only, for speed (phase 13, the big city: 2,191 building columns among 2,565 entities), with the same entities,
+## order, decisions and pixels: a building column never moves (no step changes its gx, gy or z, and it has no update of
+## its own), so `begin_step` and `end_step` walk `_others` (every other entity, in `entities`' order: their save_prev and
+## update are the only ones that change anything), and `render` finds the columns that may be in view through a grid of
+## screen cells (`_cull_cells`, rebuilt after a column is added or removed: that frame tests every column, as the TS),
+## then tests them as the TS tests every entity; a column shown at the last frame and outside every cell of the view is
+## hidden. The visible entities are put back in `entities`' order (`Entity.world_serial`) before the painter's sort, so
+## the sort sees what the TS's sees.
 class_name World
 extends RefCounted
 
@@ -110,6 +118,17 @@ var camera: Camera = Camera.new()
 ## The curved world (OPTIONS > WORLD): what the effects ask (`drop_at`); flat unless chosen.
 var curve: WorldCurve
 var entities: Array[Entity] = []
+## Godot-only (speed: see the header): every entity but the building columns, in `entities`' order; the serial the next
+## added entity takes; the columns by screen cell (a cell's key -> its columns); whether the cells must be rebuilt; the
+## stamp of the current frame's test; the columns shown at the last frame.
+var _others: Array[Entity] = []
+var _serial: int = 0
+var _cull_cells: Dictionary[int, Array] = {}
+var _cull_dirty: bool = true
+var _cull_stamp: int = 0
+var _cull_shown: Array[Entity] = []
+## The grid's cell (px of the screen).
+const _CULL_CELL: float = 128.0
 ## The `Standing` things and where each was in the ground (its home) before the curve took it.
 var _standing: Dictionary[Node2D, StandHome] = {}
 var player: Zampano
@@ -131,6 +150,8 @@ var palette: Dictionary
 static var _BY_DEPTH: Callable = func(a: Object, b: Object) -> float: return Depth.compare_depth(a, b)
 ## hash2 as apron_decor's `hash_fn`.
 static var _HASH2: Callable = func(a: int, b: int, s: int) -> float: return Rng.hash2(a, b, s)
+## Godot-only: `entities`' order (World.world_serial) as StableSort's comparator.
+static var _BY_SERIAL: Callable = func(a: Entity, b: Entity) -> int: return a.world_serial - b.world_serial
 
 
 func _init(p_level: Level.LevelData, p_palette: Dictionary, opts: WorldOptions = null) -> void:
@@ -209,12 +230,24 @@ func hides_spot(gx: float, gy: float, box: Depth.Rect, ignore: Array[Entity] = [
 
 func add_entity(e: Entity) -> void:
 	entities.append(e)
+	# Godot-only (speed: see the header).
+	_serial += 1
+	e.world_serial = _serial
+	if e is BuildingColumn:
+		_cull_dirty = true
+	else:
+		_others.append(e)
 	object_layer.add_child(e)
 
 func remove_entity(e: Entity) -> void:
 	var i: int = entities.find(e)
 	if i >= 0:
 		entities.remove_at(i)
+		# Godot-only (speed: see the header).
+		if e is BuildingColumn:
+			_cull_dirty = true
+		else:
+			_others.remove_at(_others.find(e))
 	e.destroy()
 
 ## `s` (in the ground's layers) stands upright when the world is curved: moved out of the bent
@@ -388,16 +421,18 @@ func snap_camera() -> void:
 
 ## Call at the start of every logic step.
 func begin_step() -> void:
-	for e: Entity in entities:
+	# Godot: every entity but the columns (their save_prev changes nothing: see the header).
+	for e: Entity in _others:
 		e.save_prev()
 
 ## Updates non-player entities, the pollution field and the camera.
 func end_step(dt: float) -> void:
 	# for (const e of this.entities): JS reads the array's length at every step (an entity added or removed by an
-	# update is seen as JS sees it).
+	# update is seen as JS sees it). Godot: over `_others` (a column's update does nothing: see the header), which an
+	# update changes as it changes `entities` (no update adds or removes a building column).
 	var k: int = 0
-	while k < entities.size():
-		var e: Entity = entities[k]
+	while k < _others.size():
+		var e: Entity = _others[k]
 		if e != player:
 			e.update(dt)
 		k += 1
@@ -432,35 +467,58 @@ func render(alpha: float, frame_dt: float) -> Depth.Rect:
 	var player_rect: Depth.Rect = player.screen_rect()
 	for g: BuildingColumn.BuildingGroup in buildings:
 		g.hides = false
-	# Godot (speed, the same doubles and decisions): `e.screen_rect()` and `rects_overlap(r, cull_view)` written out, so
-	# the loop over every entity (2,500 in the city) allocates nothing: Entity.screen_rect's arithmetic (no entity
-	# overrides it), the rectangle made only for a visible fadeable one; `visible` set only when it changes.
+	# Godot (speed, the same doubles and decisions): `e.screen_rect()` and `rects_overlap(r, cull_view)` written out
+	# (`_cull_one`), so the test allocates nothing; the columns found through the grid of cells, the others walked in
+	# order, the visible put back in `entities`' order (see the header).
 	var cx0: float = cull_view.x
 	var cx1: float = cull_view.x + cull_view.w
 	var cy0: float = cull_view.y
 	var cy1: float = cull_view.y + cull_view.h
-	for e: Entity in entities:
-		var cb: Depth.Rect = e.cull_box
-		var rx: float = (e.gx - e.gy) * SvProjection.HALF_W + cb.x
-		var ry: float = (e.gx + e.gy) * SvProjection.HALF_H - e.z + cb.y
-		var shown: bool = not e.off_stage and rx < cx1 and rx + cb.w > cx0 and ry < cy1 and ry + cb.h > cy0
-		if e.visible != shown:
-			e.visible = shown
-		if not shown:
-			continue
-		visible.append(e)
-		if e.fadeable:
-			var r: Depth.Rect = Depth.Rect.new(rx, ry, cb.w, cb.h)
-			# Nothing fades for a player kept off the stage (a mini-game's board draws him).
-			var hides: bool = not player.off_stage and Depth.occludes(e, r, player, player_rect)
+	var shown_columns: Array[Entity] = []
+	if _cull_dirty:
+		# Every column tested (in `entities`' order), and the cells made again.
+		_cull_dirty = false
+		_cull_cells.clear()
+		for e: Entity in entities:
 			if e is BuildingColumn:
-				# A column never fades alone (no clear stripe through a building): its building fades
-				# whole when a column covers a good part of him, not a sliver at his edge.
-				e.fade_target = 1.0
-				if hides and Depth.overlap_width(r, player_rect) >= Config.OCCLUSION.BUILDING_MIN_COVER:
-					(e as BuildingColumn).group.hides = true
-			else:
-				e.fade_target = Config.OCCLUSION.FADED_ALPHA if hides else 1.0
+				_index_column(e)
+				if _cull_one(e, cx0, cx1, cy0, cy1, player_rect):
+					shown_columns.append(e)
+	else:
+		_cull_stamp += 1
+		var stamp: int = _cull_stamp
+		for cy: int in range(floori(cy0 / _CULL_CELL), floori(cy1 / _CULL_CELL) + 1):
+			for cx: int in range(floori(cx0 / _CULL_CELL), floori(cx1 / _CULL_CELL) + 1):
+				var list: Variant = _cull_cells.get(World._cell_key(cx, cy))
+				if list == null:
+					continue
+				for e: Entity in list:
+					if e.cull_stamp == stamp:
+						continue
+					e.cull_stamp = stamp
+					if _cull_one(e, cx0, cx1, cy0, cy1, player_rect):
+						shown_columns.append(e)
+		# Shown at the last frame and in no cell of this one's view: out of it.
+		for e: Entity in _cull_shown:
+			if e.cull_stamp != stamp and e.visible:
+				e.visible = false
+		if shown_columns.size() > 1:
+			StableSort.sort(shown_columns, _BY_SERIAL)
+	_cull_shown = shown_columns
+	var shown_others: Array[Entity] = []
+	for e: Entity in _others:
+		if _cull_one(e, cx0, cx1, cy0, cy1, player_rect):
+			shown_others.append(e)
+	# Both in `entities`' order: merged.
+	var a: int = 0
+	var b: int = 0
+	while a < shown_columns.size() or b < shown_others.size():
+		if b >= shown_others.size() or (a < shown_columns.size() and shown_columns[a].world_serial < shown_others[b].world_serial):
+			visible.append(shown_columns[a])
+			a += 1
+		else:
+			visible.append(shown_others[b])
+			b += 1
 	for e: Entity in visible:
 		if e.fadeable:
 			# A building fades whole when any of its columns hides him (no clear stripe through it).
@@ -468,7 +526,8 @@ func render(alpha: float, frame_dt: float) -> Depth.Rect:
 				e.fade_target = Config.OCCLUSION.FADED_ALPHA
 			e.fade += (e.fade_target - e.fade) * JsMath.min(1.0, frame_dt * Config.OCCLUSION.FADE_RATE)
 		e.sync(alpha)
-	StableSort.sort(visible, _BY_DEPTH)
+	# StableSort.sort(visible, Depth.compare_depth): Godot (speed) `_sort_by_depth`, the same order.
+	World._sort_by_depth(visible)
 	# v.zIndex = k: the visible entities take the object layer's first places, in sorted order.
 	for k: int in visible.size():
 		var v: Entity = visible[k]
@@ -497,6 +556,118 @@ func render(alpha: float, frame_dt: float) -> Depth.Rect:
 		curve.bend(ground_layer, view, 0.0, SvProjection.Vec2.new(view.x, view.y))
 	_stand_up()
 	return view
+
+## Godot-only (speed: see the header): the TS's cull of one entity, as render's loop did it for every one: whether
+## it is in `cull_view` ([cx0, cx1) x [cy0, cy1)), its `visible` set when that changes, and, shown and fadeable, its fade
+## target (a column's building's `hides`).
+func _cull_one(e: Entity, cx0: float, cx1: float, cy0: float, cy1: float, player_rect: Depth.Rect) -> bool:
+	var cb: Depth.Rect = e.cull_box
+	var rx: float = (e.gx - e.gy) * SvProjection.HALF_W + cb.x
+	var ry: float = (e.gx + e.gy) * SvProjection.HALF_H - e.z + cb.y
+	var shown: bool = not e.off_stage and rx < cx1 and rx + cb.w > cx0 and ry < cy1 and ry + cb.h > cy0
+	if e.visible != shown:
+		e.visible = shown
+	if not shown:
+		return false
+	if e.fadeable:
+		# Nothing fades for a player kept off the stage (a mini-game's board draws him). Godot (speed, the same answer):
+		# Depth.occludes(e, r, player, player_rect) with r = (rx, ry, cb.w, cb.h), its two pure tests (the screen
+		# rectangles overlap, e is drawn after him: Depth.compare_depth(e, player) > 0) written out, the rectangles first.
+		var pr: Depth.Rect = player_rect
+		var hides: bool = not player.off_stage and rx < pr.x + pr.w and rx + cb.w > pr.x and ry < pr.y + pr.h \
+			and ry + cb.h > pr.y and World._depth_before(player, e)
+		if e is BuildingColumn:
+			# A column never fades alone (no clear stripe through a building): its building fades
+			# whole when a column covers a good part of him, not a sliver at his edge.
+			e.fade_target = 1.0
+			# Depth.overlap_width(r, player_rect), written out.
+			if hides and JsMath.max(0.0, JsMath.min(rx + cb.w, pr.x + pr.w) - JsMath.max(rx, pr.x)) \
+					>= Config.OCCLUSION.BUILDING_MIN_COVER:
+				(e as BuildingColumn).group.hides = true
+		else:
+			e.fade_target = Config.OCCLUSION.FADED_ALPHA if hides else 1.0
+	return true
+
+## Godot-only (speed: see the header): `Depth.compare_depth(a, b) > 0`, that is b drawn before a, as StableSort reads
+## the comparator (`cmp(b, a) < 0`: a NaN or a zero is a tie), on two entities' typed members.
+static func _depth_before(b: Entity, a: Entity) -> bool:
+	var da: float = b.gx + b.gy + b.depth_bias
+	var db: float = a.gx + a.gy + a.depth_bias
+	if absf(da - db) > Depth.EPS:
+		return da - db < 0.0
+	if absf(b.gx - a.gx) > Depth.EPS:
+		return b.gx - a.gx < 0.0
+	return float(b.id - a.id) < 0.0
+
+## Godot-only (speed: see the header): `StableSort.sort(arr, Depth.compare_depth)` for entities: StableSort's own
+## algorithm step for step (its RUN, binary insertion, the seam check and the merges), the comparator read through
+## `_depth_before` instead of a Callable. The same comparisons in the same order give the same order.
+static func _sort_by_depth(arr: Array[Entity]) -> void:
+	var n: int = arr.size()
+	if n < 2:
+		return
+	var lo: int = 0
+	while lo < n:
+		var hi: int = mini(lo + StableSort.RUN, n)
+		for i: int in range(lo + 1, hi):
+			var pivot: Entity = arr[i]
+			var left: int = lo
+			var right: int = i
+			while left < right:
+				var mid: int = (left + right) >> 1
+				if World._depth_before(pivot, arr[mid]):
+					right = mid
+				else:
+					left = mid + 1
+			var k: int = i
+			while k > left:
+				arr[k] = arr[k - 1]
+				k -= 1
+			arr[left] = pivot
+		lo = hi
+	var width: int = StableSort.RUN
+	while width < n:
+		lo = 0
+		while lo + width < n:
+			var mid: int = lo + width
+			var hi: int = mini(mid + width, n)
+			if World._depth_before(arr[mid], arr[mid - 1]):
+				var left_run: Array[Entity] = arr.slice(lo, mid)
+				var i: int = 0
+				var n_left: int = left_run.size()
+				var j: int = mid
+				var k: int = lo
+				while i < n_left and j < hi:
+					if World._depth_before(arr[j], left_run[i]):
+						arr[k] = arr[j]
+						j += 1
+					else:
+						arr[k] = left_run[i]
+						i += 1
+					k += 1
+				while i < n_left:
+					arr[k] = left_run[i]
+					i += 1
+					k += 1
+			lo = hi
+		width *= 2
+
+## Godot-only (speed: see the header): a column in every cell its screen rectangle touches (a column never moves: its
+## rectangle is the same at every frame).
+func _index_column(e: Entity) -> void:
+	var cb: Depth.Rect = e.cull_box
+	var rx: float = (e.gx - e.gy) * SvProjection.HALF_W + cb.x
+	var ry: float = (e.gx + e.gy) * SvProjection.HALF_H - e.z + cb.y
+	for cy: int in range(floori(ry / _CULL_CELL), floori((ry + cb.h) / _CULL_CELL) + 1):
+		for cx: int in range(floori(rx / _CULL_CELL), floori((rx + cb.w) / _CULL_CELL) + 1):
+			var key: int = World._cell_key(cx, cy)
+			if not _cull_cells.has(key):
+				_cull_cells[key] = []
+			_cull_cells[key].append(e)
+
+## Godot-only: a cell's key (cells from -2^20 to 2^20 on each axis).
+static func _cell_key(cx: int, cy: int) -> int:
+	return (cx + 1048576) * 2097152 + (cy + 1048576)
 
 ## The `Standing` things: out of the bent ground and placed while curved, home while flat.
 func _stand_up() -> void:

@@ -459,7 +459,8 @@ Layers as in the TS (an import points down): `main.gd` and `core/flow` -> `conte
   called by Smoke's group methods. Where the TS plays a level not ported yet, a group stands a ported scene in (3.2's
   toll for 6.1's, 3.1's pulley for the instruments of levels 5 and 7); each names the TS check it stands for and the
   phase that brings the real one back (phase 11 brought back 4.3's trick, 4.1's trumpeter and the save going on to 4.2;
-  phase 10's development errand `DEV.43` is gone).
+  phase 12 6.1's toll and 5.5's chalk; phase 13 7.9's toll, 7.3's pot and 7.7's mail rings by both routes; only 8.2's
+  finale stays stood in, until phase 14; phase 10's development errand `DEV.43` is gone).
 - Traces of long runs: record the TS side once (`node scripts/godot/ts_trace.mjs --story=X.Y --steps=N --out=
   build/traces/ts-story-X.Y.jsonl`), then `npm run godot:trace -- --story=X.Y --steps=N --skip-ts` (the same N). Since
   phase 10 each of 2.1 to 3.4 runs to 4.1's first step with no difference (4.1: NOT PORTED YET until phase 11).
@@ -523,8 +524,8 @@ Layers as in the TS (an import points down): `main.gd` and `core/flow` -> `conte
   PIXI and always the lower/right one in Godot (the bridge's openings' outlines, the plank's edge): the known noise of
   the side-by-side sheets, never a port defect.
 - DEBUG > GAMES has BRIDGE (7.7) (both twins, `debug_games.gd` and `scripts/godot/debug_games.ts`): the flying bridge
-  before its level (phase 13); the smoke's `keys` plays it from the keyboard through that row, as the stand-in for the
-  TS's 7.7 until 13. The boards' screens: `mg-letter`, `mg-letter-answer`, `mg-rumour` (through the story's 5.4 and
+  before its level (phase 13); the smoke's `keys` played it from the keyboard through that row until phase 13, which
+  brought back the TS's real 7.7 (`_keys_to_mini(s, "7.7")`); the row stays as a development aid. The boards' screens: `mg-letter`, `mg-letter-answer`, `mg-rumour` (through the story's 5.4 and
   6.2), `mg-bridge` (DEBUG > GAMES), each `-landscape` too, and the lock captures' twins `story-5.4`, `story-6.2`,
   `story-6.3` (`_story_stage(id, 54, name)`, lockCaptures' `stage(id)`), `story-5.4-landscape`, `story-6.2-landscape`
   (TS twins: `node scripts/godot/ts_shots.mjs <name>`).
@@ -533,6 +534,36 @@ Layers as in the TS (an import points down): `main.gd` and `core/flow` -> `conte
   phase 13.
 - A check of yours running while agents mutation-check in the same tree can copy a mutant: copy a tree for traces or a
   playtest only when no agent runs, or compare it with the committed files first (`diff -rq`).
+
+## Level 7 and the city's speed (phase 13)
+
+- The shared names and shapes: `docs/godot-port/reference/phase13-design-note.md`. The rules are `Charge` (charge.gd:
+  `LineCheck`, ChargeCall a String) and `SackRaceRules` (systems/story/sack_race.gd: `tuned()` is STORY.SACKS as a
+  Dictionary; `Sack`, `SackRaceState`, `SackAim` inner classes; a SackEvent a Dictionary in the TS literal's key order);
+  the glue is `SackRace` (story/walk/sack_race.gd; its inner runner is `SackRunner`: `Runner` is the automation's global
+  class); the chapter `Ch7` (ch7.gd: `CITY_SPOTS` read from `godot/data/plans/city.json` by path, 7.3's lets keys of one
+  scope Dictionary `sc`, `race` made when 7.9's script is built and held by the closure that clears it).
+- A `call(() => f(ctx))` inside a closure uses the scene the call step runs with (the same scene), never the outer
+  `ctx`: a StoryScene is RefCounted, and a lambda capturing it, stored on a step the scene holds, is a cycle.
+- Speed (step D), output-neutral, each proved against the old code frame by frame or by the fixtures: `World` keeps the
+  building columns (they never move) out of `begin_step`/`end_step` (`_others`) and finds them for the cull through a
+  grid of screen cells (`_cull_cells`, rebuilt when a column is added or removed), puts the visible back in `entities`'
+  order (`Entity.world_serial`) and sorts them with `_sort_by_depth` (StableSort's own algorithm, the comparator typed
+  in), testing an occluder's rectangle before its depth (`_cull_one`); `Placement._edge_distance` walks its square ring
+  by ring and stops when no farther ring can be nearer; `lay_groups` updates only the candidates near a new treat
+  (`cand`, within the largest distance left); `GameMap.bfs` reads walkability once (`open`) and allocates nothing per
+  tile; `circle_blocked` writes `is_blocked_tile` out. An entity class that moves a building column, or overrides
+  `screen_rect`, must change world.gd.
+- `--runner=speed --story=X.Y --auto=1 [--steps=N]` (automation/speed.gd): the story played as the trace plays it, each
+  step's logic and frame timed, per sub-level and in all, the steps past 8 ms listed with their step kind; under Xvfb as
+  the walk runner (its header). The numbers before and after: STATUS.md, "Speed".
+- Traces of level 7: `node scripts/godot/ts_trace.mjs --story=7.X --steps=N --out=build/traces/ts-story-7.X.jsonl` once,
+  then `npm run godot:trace -- --story=7.X --steps=N --skip-ts` (7.1 36000, 7.2 33000, 7.3 30000, 7.4 27000, 7.5 23000,
+  7.6 22000, 7.7 21000, 7.8 18000, 7.9 15500): each runs to 8.1's first step, where the port opens the story's menu
+  until phase 14.
+- A profiling copy of the project (`godot/` without `tests/fixtures`, linked back) under the scratchpad, imported once
+  (`godot --headless --path <copy> --import`), lets timing prints and per-frame checks run beside the agents without
+  touching the tree; tests that read files outside `godot/` (the TS sources, `public/`, FILES.md) fail there.
 
 ## Tests
 

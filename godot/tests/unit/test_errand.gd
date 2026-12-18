@@ -1,32 +1,32 @@
 ## Port of tests/errand.test.ts
 extends TestCase
-## The errands (godot/src/content/campaign/chapters/errand.gd, class Errand): each it() of tests/errand.test.ts whose
-## code exists as a test_* method, on real StoryScenes (godot/tests/errand_cases.gd: `errand_pickups` takes a
+## The errands (godot/src/content/campaign/chapters/errand.gd, class Errand): each it() of tests/errand.test.ts as a
+## test_* method (every one since phase 13: below), on real StoryScenes (godot/tests/errand_cases.gd: `errand_pickups` takes a
 ## StoryScene where the TS test hands a stand-in holding the stage's map, where he stands and the markers; the TS's
 ## `walkOf` stand-in, recording `addActor` and `insert`, is `RecScene` below, a StoryScene with those two (and `dress`,
 ## the plain cast) written over). Then the fixtures of scripts/godot/dump/errand.vitest.dump.ts, compared exactly:
 ## - `errand/calls`: every errand call of the TS's chapters (13: levels 2 to 8), its def rebuilt from the fixture and
 ##   `errand_pickups` run on the real stage with him where the scene's setStage puts him: every pickup, its keys in
 ##   order and its tile bit for bit; for the levels ported (2 and 3 since phase 10, 4 since 11, 5 and 6 since 12: 5.2's
-##   quarrels, 5.3's crosses, 6.1's rations and 6.3's stores), the def the scene's
+##   quarrels, 5.3's crosses, 6.1's rations and 6.3's stores; 7 since 13: 7.9's ashes), the def the scene's
 ##   script notes (S recording) equals the fixture's;
 ## - `errand/stages`: every errand stage's walkable tiles and those reached from its start;
 ## - `errand/bread`: the TS test's BREAD on farms, its seed 24 and its things by marker;
 ## - `errand/edges`: defs no chapter has, on farms (a crowded area whose rounds find every candidate taken, an errand's
 ##   area beside a thing's own, a thing with no count and an empty area) and on a stage with free ground on its last
-##   column and row (the whole map).
+##   column and row (the whole map);
+## - `errand/sacks` (since phase 13): ch7.ts's ASHES_SACKS as the TS has it (Ch7.ASHES_SACKS compared key by key, its
+##   points by their bits), and what the TS's describe "7.9, the sacks in the burned quarter" measures of it (each
+##   path's door reached and length, each post's place).
 ## Godot-only beside them: the TS's throw for a thing with no free tile, the walk's keys as the spreads make them, and
 ## the clips the checks read (a stand-in character with only one of the two clips: every character drawn has both).
 ##
-## The it()s that wait for later code (each comes with it):
-## - the five scenes of "an errand's foe who takes a toll" (REAL): 2.2 ALMS and 3.2 FARES, 5.2 QUARRELS and 6.1
-##   RATIONS (since phase 12) now; 7.9 ASHES with phase 13: its def is the chapter's (its pickups on its stage are in
-##   `errand/calls` now);
-## - 'comes back in five errands of the dream...': the ported chapters' sources now (ch1.gd none, ch2.gd and ch3.gd
-##   one each, ch4.gd none since 11, ch5.gd and ch6.gd one each since 12); ch7, ch8 and the total of five with their
-##   phases (13, 14);
-## - 'the five scenes still fit their cards': 2.2, 3.2, 5.2 and 6.1 now; 7.9 with its level;
-## - "7.9, the sacks in the burned quarter (ASHES_SACKS)": phase 13 (ch7.ts and story/walk/sackRace.ts).
+## Every it() of the TS test runs: the five scenes of "an errand's foe who takes a toll" (REAL: 2.2 ALMS, 3.2 FARES,
+## 5.2 QUARRELS, 6.1 RATIONS and, since phase 13, 7.9 ASHES, Ch7.ASHES_ERRAND); 'comes back in five errands of the
+## dream...' over the ported chapters' sources (ch1.gd none, ch2.gd, ch3.gd, ch5.gd, ch6.gd and ch7.gd one each, ch4.gd
+## none: the total of five; ch8.gd's none with its phase, 14); 'the five scenes still fit their cards' (2.2, 3.2, 5.2,
+## 6.1 and 7.9); the describe "7.9, the sacks in the burned quarter (ASHES_SACKS)" (since phase 13: Ch7.ASHES_SACKS
+## on the burned quarter, a real StoryScene of 7.9 standing in for the TS's sceneOn as above).
 
 ## The TS test's BREAD (no foes, no need).
 static var BREAD: Dictionary = {
@@ -342,14 +342,14 @@ func test_the_checks_look_at_every_foe_not_only_the_first() -> void:
 	ErrandCases.end(game)
 
 
-## `at`: where he stands as the errand starts, when it is not the stage's start. Levels 2, 3, 5 and 6 (7.9 with its
-## phase: the header).
+## `at`: where he stands as the errand starts, when it is not the stage's start. Levels 2, 3, 5, 6 and 7.
 static func _real() -> Array:
 	return [
 		{"name": "2.2 ALMS", "def": Ch2.ALMS_ERRAND, "stage": "tourney", "at": "S", "who": "bagnaskiz", "index": 1, "home": _v(21.5, 17.5), "foes": 4},
 		{"name": "3.2 FARES", "def": Ch3.FARES_ERRAND, "stage": "lido", "at": Ch3.L["NICOLO"], "who": "bagnaskiz", "index": 1, "home": _v(59.5, 16.5), "foes": 6},
 		{"name": "5.2 QUARRELS", "def": Ch5.QUARRELS_ERRAND, "stage": "zarawalls", "at": "S", "who": "bagnaskiz", "index": 2, "home": _v(23.5, 18.5), "foes": 6},
 		{"name": "6.1 RATIONS", "def": Ch6.RATIONS_ERRAND, "stage": "wintercamp", "at": "S", "who": "bagnaskiz", "index": 0, "home": _v(11.5, 14.5), "foes": 6},
+		{"name": "7.9 ASHES", "def": Ch7.ASHES_ERRAND, "stage": "burnedQuarter", "at": "S", "who": "bagnaskizEmperor", "index": 5, "home": _v(21.5, 34.5), "foes": 7},
 	]
 
 
@@ -412,18 +412,22 @@ func test_stores_to_take_near_his_home_all_plain_spare_over_keep_and_one_he_can_
 	ErrandCases.end(game)
 
 
-## Over the chapters ported (ch1.gd to ch6.gd; the TS reads ch1.ts to ch8.ts): `"toll": true` in each.
+## Over the chapters ported (ch1.gd to ch7.gd; the TS reads ch1.ts to ch8.ts): `"toll": true` in each, five in all
+## (ch8.gd has none: the total stays five with it).
 func test_comes_back_in_five_errands_of_the_dream_levels_2_3_5_6_and_7_never_on_the_lawn_1_at_zara_under_watson_4_or_on_the_return_8() -> void:
 	var want: Dictionary = {"ch1.gd": 0, "ch2.gd": 1, "ch3.gd": 1, "ch4.gd": 0, "ch5.gd": 1, "ch6.gd": 1, "ch7.gd": 1, "ch8.gd": 0}
 	var dir: String = "res://src/content/campaign/chapters/"
 	var counted: int = 0
+	var total: int = 0
 	for ch: CampaignTypes.ChapterDef in Chapters.CHAPTERS:
 		var f: String = "ch%d.gd" % ch.number
 		var src: String = FileAccess.get_file_as_string(dir + f)
 		check(src.length() > 0, f + " read")
 		check_eq(src.count("\"toll\": true"), want[f], f)
+		total += src.count("\"toll\": true")
 		counted += 1
-	check(counted >= 6, "levels 1 to 6 at least (%d)" % counted)
+	check(counted >= 7, "levels 1 to 7 at least (%d)" % counted)
+	check_eq(total, 5, "five in all")
 
 
 func test_the_five_scenes_still_fit_their_cards() -> void:
@@ -439,7 +443,7 @@ func test_the_five_scenes_still_fit_their_cards() -> void:
 		check(re.search(sub.source) != null, id)
 		check(sub.source.contains("ADAPTATION"), id)
 		ran += 1
-	check(ran >= 4, "2.2, 3.2, 5.2 and 6.1 at least (%d)" % ran)
+	check_eq(ran, 5, "2.2, 3.2, 5.2, 6.1 and 7.9")
 
 
 # --- the fixtures -------------------------------------------------------------------------------------------------------
@@ -470,7 +474,8 @@ func test_every_errand_call_places_its_things_as_the_ts_does() -> void:
 
 ## The ported levels' errands, as their scripts note them (S recording), equal the fixture's defs (what errandPickups
 ## reads and the rest but the fight and the walk's options), keys in the TS's order; ALMS_ERRAND, FARES_ERRAND,
-## QUARRELS_ERRAND and RATIONS_ERRAND are 2.2's, 3.2's, 5.2's and 6.1's.
+## QUARRELS_ERRAND, RATIONS_ERRAND and ASHES_ERRAND are 2.2's, 3.2's, 5.2's, 6.1's and 7.9's (7.9's with the race's
+## walk: `{ ...ASHES_ERRAND, walk: { ...ASHES_ERRAND.walk, ...race.walk() } }`).
 func test_the_ported_errands_are_the_ts_ones() -> void:
 	var calls: Array = Fixtures.load("errand/calls")
 	var by_scene: Dictionary = ErrandCases.errands_by_scene()
@@ -492,9 +497,9 @@ func test_the_ported_errands_are_the_ts_ones() -> void:
 			if key != "fight" and key != "walk":
 				noted.append(key)
 		check_eq(noted, want.keys(), id + ": the keys in the TS's order")
-	check_eq(ported, ["2.2", "2.3", "3.2", "3.4", "4.1", "4.3", "5.2", "5.3", "6.1", "6.3"] as Array[String],
-		"levels 2 to 6's errands")
-	check_eq(by_scene.keys(), ["2.2", "2.3", "3.2", "3.4", "4.1", "4.3", "5.2", "5.3", "6.1", "6.3"],
+	check_eq(ported, ["2.2", "2.3", "3.2", "3.4", "4.1", "4.3", "5.2", "5.3", "6.1", "6.3", "7.9"] as Array[String],
+		"levels 2 to 7's errands")
+	check_eq(by_scene.keys(), ["2.2", "2.3", "3.2", "3.4", "4.1", "4.3", "5.2", "5.3", "6.1", "6.3", "7.9"],
 		"and no other in the ported chapters")
 	check_eq(ErrandCases.value_text(ErrandCases.def_from(S.encode(Ch2.ALMS_ERRAND))["things"]),
 		ErrandCases.value_text(by_scene["2.2"][0]["things"]), "2.2 runs ALMS_ERRAND")
@@ -504,6 +509,14 @@ func test_the_ported_errands_are_the_ts_ones() -> void:
 		ErrandCases.value_text(by_scene["5.2"][0]), "5.2 runs QUARRELS_ERRAND")
 	check_eq(ErrandCases.value_text(ErrandCases.def_from(S.encode(Ch6.RATIONS_ERRAND))),
 		ErrandCases.value_text(by_scene["6.1"][0]), "6.1 runs RATIONS_ERRAND")
+	# 7.9: ASHES_ERRAND and the race's walk, appended last (its hooks noted as functions, in the TS's order).
+	var ashes: Dictionary = (by_scene["7.9"][0] as Dictionary).duplicate()
+	check_eq(ashes.keys().back(), "walk", "7.9: the walk last")
+	check_eq((ashes.get("walk", {}) as Dictionary).keys(), ["onUpdate", "onPerform", "onBlow", "onKnockedDown", "doneWhen",
+		"pointer", "pilot"], "7.9: the race's hooks")
+	ashes.erase("walk")
+	check_eq(ErrandCases.value_text(ErrandCases.def_from(S.encode(Ch7.ASHES_ERRAND))), ErrandCases.value_text(ashes),
+		"7.9 runs ASHES_ERRAND")
 
 
 ## The defs no chapter has (errand/edges), each on its stage from its start: every pickup as the TS gives it.
@@ -565,6 +578,12 @@ func test_the_ported_errands_start_on_their_stages() -> void:
 		if not ErrandCases.ported(id):
 			continue
 		var def: Dictionary = by_scene[id][int(c["k"])]
+		# 7.9: the race's walk, as the script builds it (the note holds its hooks as names; the race lives while its
+		# hooks, bound methods of it, are used).
+		var race: SackRace = null
+		if id == "7.9":
+			race = SackRace.new(Ch7.ASHES_SACKS)
+			def = Ch7.ASHES_ERRAND.merged({"walk": race.walk()}, true)
 		var scene: RecScene = RecScene.new(game, false, id)
 		scene.real = true
 		ErrandCases.scene_on(game, id, c["stage"], ErrandCases.def_from(c["at"]), scene)
@@ -588,9 +607,10 @@ func test_the_ported_errands_start_on_their_stages() -> void:
 			check_eq(w["kit"], def["kit"], id + ": its kit piece")
 			var fight: Dictionary = w["fight"]
 			check_eq((fight["foes"] as Array).size(), foes.size(), id + ": the fight's foes")
-			check_eq(fight.has("tollLines"), id in ["2.2", "3.2", "5.2", "6.1"], id + ": a toll in 2.2, 3.2, 5.2 and 6.1")
-			check_eq(fight.has("cutOffLines"), id in ["2.3", "4.1", "4.3", "5.3", "6.3"],
-				id + ": Jack cuts across in 2.3, 4.1, 4.3, 5.3 and 6.3")
+			check_eq(fight.has("tollLines"), id in ["2.2", "3.2", "5.2", "6.1", "7.9"],
+				id + ": a toll in 2.2, 3.2, 5.2, 6.1 and 7.9")
+			check_eq(fight.has("cutOffLines"), id in ["2.3", "4.1", "4.3", "5.3", "6.3", "7.9"],
+				id + ": Jack cuts across in 2.3, 4.1, 4.3, 5.3, 6.3 and 7.9")
 			check_eq(fight.has("trickLines"), id in ["4.3", "6.3"], id + ": Watson's dirty trick in 4.3 and 6.3")
 			if id == "6.3":
 				check_eq(fight["trickLines"], Errand.TRICK_LINES, "6.3: the trick's default lines")
@@ -600,12 +620,19 @@ func test_the_ported_errands_start_on_their_stages() -> void:
 				check_eq(fight["trickLines"], Errand.TRICK_LINES.merged({"yuck": "MIND THE DECK, MAN."}, true),
 					"4.3: the trick's lines, its own yuck")
 				check_eq((fight["trickLines"] as Dictionary).keys(), Errand.TRICK_LINES.keys(), "4.3: in the TS's order")
+			if id == "7.9":
+				check_eq(fight["tollLines"], Errand.TOLL_LINES.merged({"stopped": "A DIFFERENT CROWN, THEN.",
+					"foiled": "EVERYONE WILL PAY, LATER."}, true), "7.9: the crowned toll's lines")
+				check_eq((fight["tollLines"] as Dictionary).keys(), Errand.TOLL_LINES.keys(), "7.9: in the TS's order")
+				# The race's hooks first (`...def.walk`), then the errand's keys.
+				check_eq(w.keys().slice(0, 7), ["onUpdate", "onPerform", "onBlow", "onKnockedDown", "doneWhen", "pointer",
+					"pilot"], "7.9: the race's walk first")
 			scene.inserted[1].start(scene)
 			check_eq(scene.actors.size(), 0, id + ": the foes gone after the walk")
 		scene.inserted.clear()
 		ErrandCases.free_scene(scene)
 		ran += 1
-	check_eq(ran, 10, "2.2, 2.3, 3.2, 3.4, 4.1, 4.3, 5.2, 5.3, 6.1 and 6.3")
+	check_eq(ran, 11, "2.2, 2.3, 3.2, 3.4, 4.1, 4.3, 5.2, 5.3, 6.1, 6.3 and 7.9")
 	ErrandCases.end(game)
 
 
@@ -662,3 +689,123 @@ func test_the_walk_it_inserts_is_the_ts_s_def() -> void:
 	check_eq(recs[1].get("f"), "call", "then the call")
 	check_eq((token as S.Token).t, 0, "its token")
 	ErrandCases.end(game)
+
+
+# --- 7.9, the sacks in the burned quarter (ASHES_SACKS) -----------------------------------------------------------------
+# The TS's describe: sceneOn('burnedQuarter') (its map, where he stands: its start, its markers) is a real StoryScene of
+# 7.9 on that stage (ErrandCases.scene_on, 'S'); Ch7.ASHES_SACKS, Ch7.ASHES_ERRAND.
+
+## The TS's `clear(a, b)`: walkable under a runner's body all along a straight segment (a step of a tenth, his width
+## either side). (A zero leg divides 0 by 0, as the TS's: JS's isWalkable of a NaN tile is false, so is this.)
+static func _clear(map: GameMap, a: SvProjection.Vec2, b: SvProjection.Vec2) -> bool:
+	var n: float = ceilf(JsMath.hypot(b.x - a.x, b.y - a.y) * 10)
+	for k: int in int(n) + 1:
+		var x: float = a.x + ((b.x - a.x) * k) / n
+		var y: float = a.y + ((b.y - a.y) * k) / n
+		for dd: Array in [[0.0, 0.0], [0.3, 0.0], [-0.3, 0.0], [0.0, 0.3], [0.0, -0.3]]:
+			var px: float = x + float(dd[0])
+			var py: float = y + float(dd[1])
+			if is_nan(px) or is_nan(py) or not map.is_walkable(floori(px), floori(py)):
+				return false
+	return true
+
+
+## The burned quarter as 7.9 sets it (he stands at its start) and the BFS distances from where he stands.
+static func _burned_quarter(game: Game) -> Array:
+	var scene: StoryScene = ErrandCases.scene_on(game, "7.9", "burnedQuarter", "S")
+	var map: GameMap = scene.world.map
+	return [scene, map.bfs(floori(scene.player.gx), floori(scene.player.gy))]
+
+
+func test_7_9_every_runner_runs_from_a_door_he_can_be_reached_at_down_open_streets_to_the_quay() -> void:
+	var game: Game = ErrandCases.begin()
+	var bq: Array = _burned_quarter(game)
+	var scene: StoryScene = bq[0]
+	var reach: PackedInt32Array = bq[1]
+	var map: GameMap = scene.world.map
+	var rows: PackedStringArray = StoryMaps.STORY_MAPS["burnedQuarter"].rows
+	var paths: Array = Ch7.ASHES_SACKS["paths"]
+	check(paths.size() >= Config.STORY.SACKS.AT_ONCE + 2, "%d paths" % paths.size())
+	# (Godot) What the TS measures of each (errand/sacks): the door's distance from him, the length.
+	var want: Array = Fixtures.load("errand/sacks")["paths"]
+	check_eq(paths.size(), want.size(), "the TS's paths")
+	for k: int in paths.size():
+		var path: Array = paths[k]
+		check(path.size() >= 2, "path %d" % k)
+		var a: SvProjection.Vec2 = path[0]
+		var door: int = reach[map.index(floori(a.x), floori(a.y))]
+		check(door >= 0, "path %d door" % k)
+		for n: int in range(1, path.size()):
+			check(_clear(map, path[n - 1], path[n]), "path %d, leg %d" % [k, n])
+		var end: SvProjection.Vec2 = path.back()
+		check_eq(rows[floori(end.y)][floori(end.x)], "^", "path %d ends on the quay" % k)
+		# A long way: time to catch him.
+		var length: float = 0.0
+		for n: int in range(1, path.size()):
+			var p: SvProjection.Vec2 = path[n]
+			var q: SvProjection.Vec2 = path[n - 1]
+			length += JsMath.hypot(p.x - q.x, p.y - q.y)
+		check(length / Config.STORY.SACKS.SPEED > 6, "path %d" % k)
+		if k < want.size():
+			check_eq(door, int(want[k]["door"]), "path %d: its door's distance, the TS's" % k)
+			check_bits(length, float(want[k]["length"]), "path %d: its length, the TS's" % k)
+	ErrandCases.free_scene(scene)
+	ErrandCases.end(game)
+
+
+func test_7_9_the_pile_and_the_posts_stand_on_open_ground_he_can_reach_their_guards_are_plain_figures() -> void:
+	var game: Game = ErrandCases.begin()
+	var bq: Array = _burned_quarter(game)
+	var scene: StoryScene = bq[0]
+	var reach: PackedInt32Array = bq[1]
+	var map: GameMap = scene.world.map
+	var posts: Array = Ch7.ASHES_SACKS["posts"]
+	# (Godot) Where the TS puts each (errand/sacks), and him where the TS's sceneOn does.
+	var fx: Dictionary = Fixtures.load("errand/sacks")
+	check_eq(ErrandCases.value_text(_v(scene.player.gx, scene.player.gy)), ErrandCases.value_text(fx["player"]),
+		"he stands at the stage's start")
+	var want: Array = fx["posts"]
+	check_eq(posts.size(), want.size(), "the TS's posts")
+	for k: int in posts.size():
+		var p: Dictionary = posts[k]
+		var at: SvProjection.Vec2 = scene.marker(p["at"])
+		var label: String = p["label"]
+		check(map.is_walkable(floori(at.x), floori(at.y)), label)
+		check(reach[map.index(floori(at.x), floori(at.y))] >= 0, label)
+		if k < want.size():
+			check_eq(ErrandCases.value_text(at), ErrandCases.value_text(_v(float(want[k]["x"]), float(want[k]["y"]))),
+				"post %d: its place, the TS's" % k)
+			check_eq(reach[map.index(floori(at.x), floori(at.y))], int(want[k]["reach"]), "post %d: its distance" % k)
+	check_eq(ErrandCases.value_text(scene.marker(posts[0]["at"])), ErrandCases.value_text(scene.marker("0")), "the pile at '0'")
+	ErrandCases.free_scene(scene)
+	ErrandCases.end(game)
+
+
+func test_7_9_who_runs_what_they_say_and_watson_once() -> void:
+	check((Ch7.ASHES_SACKS["runners"] as Array).size() > 0, "runners")
+	check((Ch7.ASHES_SACKS["lines"] as Array).size() > 0, "lines")
+	# toMatchObject({ who: 'watson', line: 'OOPS, MAN.' }).
+	var special: Variant = Ch7.ASHES_SACKS.get("special")
+	check(special is Dictionary, "a special run")
+	if special is Dictionary:
+		check_eq((special as Dictionary).get("who"), "watson")
+		check_eq((special as Dictionary).get("line"), "OOPS, MAN.")
+		check(float(special["run"]) < Config.STORY.SACKS.RUNS, str(special["run"]))
+
+
+func test_7_9_the_errand_beside_it_is_shorter_fewer_things_and_still_spare_ones_for_the_toll() -> void:
+	var game: Game = ErrandCases.begin()
+	var bq: Array = _burned_quarter(game)
+	var scene: StoryScene = bq[0]
+	check_eq(Errand.errand_pickups(scene, Ch7.ASHES_ERRAND).size(), 16)
+	check_eq(float(Ch7.ASHES_ERRAND["need"]), 12.0)
+	ErrandCases.free_scene(scene)
+	ErrandCases.end(game)
+
+
+## Godot-only: ASHES_SACKS is ch7.ts's (errand/sacks: every key in the TS's order, every point by its bits, every text).
+func test_7_9_ashes_sacks_is_the_ts_s() -> void:
+	var want: Dictionary = Fixtures.load("errand/sacks")["def"]
+	check_eq(Ch7.ASHES_SACKS.keys(), want.keys(), "its keys in the TS's order")
+	for key: String in want:
+		check_eq(ErrandCases.value_text(Ch7.ASHES_SACKS.get(key)), ErrandCases.value_text(ErrandCases.def_from(want[key])), key)
