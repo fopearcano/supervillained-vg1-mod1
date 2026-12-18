@@ -12,6 +12,14 @@
 ##
 ## A `-landscape` scenario is its upright recipe in a window wider than tall: the window comes from the command line
 ## (shot.sh: `--resolution 860x400 -- --size=860x400 --landscape`), and the run fails if the view is not sideways.
+##
+## Phase 15: the pixel lock's captures (`--capture=<id> --out=<folder>`: the capture's recipe, every shot of it saved
+## there; `--list-captures` prints the list, automation/captures.gd), and the scenarios of scripts/screenshot.mjs and of
+## the environment and exit scripts (TS_SCENARIOS, by the TS names: `--scenario=m1 --out=docs/screens-godot`, every
+## shot of the TS scenario into the folder the TS script writes it to under docs/screens/, here under that root:
+## landscape/, <W>x<H>/, art-new/, environments/<bank>/, exits/ or exits-new/; group_dir). Their recipes are in the
+## helpers screens_<area>.gd (ScreensPage: the TS page's vocabulary), each loaded by its path only when one of its
+## scenarios runs.
 class_name ScreensRunner
 extends Runner
 
@@ -62,6 +70,7 @@ const SCENARIOS: Dictionary[String, String] = {
 	"stage-stmarks-current": "recipe_stage",
 	"stage-lido-current": "recipe_stage",
 	"gz-walk-curved": "recipe_gz_world_curved",
+	"gz-walk-art-new": "recipe_gz_art_new",
 	"stage-greenzone-landscape": "recipe_stage",
 	"stage-venice-landscape": "recipe_stage",
 	"stage-city-landscape": "recipe_stage",
@@ -202,6 +211,52 @@ const SCENARIOS: Dictionary[String, String] = {
 	"story-ui-fog-landscape": "recipe_story_ui",
 }
 
+## The helpers of TS_SCENARIOS (automation/screens_<area>.gd).
+const WALK_HELPER: String = "res://src/automation/screens_walk.gd"
+const STORY_HELPER: String = "res://src/automation/screens_story.gd"
+const MENUS_HELPER: String = "res://src/automation/screens_menus.gd"
+const FIGHTS_HELPER: String = "res://src/automation/screens_fights.gd"
+const BOARDS_HELPER: String = "res://src/automation/screens_boards.gd"
+## The windows a run is given when none is asked for (shot.sh): a size the TS scripts write into no folder of its own.
+const DEFAULT_WINDOWS: Array[Vector2i] = [Vector2i(400, 860), Vector2i(860, 400)]
+## The scenarios of scripts/screenshot.mjs (its SCENARIOS, in its order, by the TS names) and of
+## scripts/capture_environment_screens.mjs (`environments`) and scripts/captureExitLandmarks.mjs (`exits`), phase 15:
+## name -> [the helper that plays it (a ScreensPage subclass, loaded by its path only when it runs), its method].
+## `--list` prints them as `group <name>`; npm run godot:screens runs each once with `--out` the shots' root.
+const TS_SCENARIOS: Dictionary[String, Array] = {
+	"story7": [STORY_HELPER, "scenario_story7"],
+	"sacks": [STORY_HELPER, "scenario_sacks"],
+	"storymenu": [STORY_HELPER, "scenario_storymenu"],
+	"progress": [MENUS_HELPER, "scenario_progress"],
+	"band": [STORY_HELPER, "scenario_band"],
+	"story1": [STORY_HELPER, "scenario_story1"],
+	"couch": [MENUS_HELPER, "scenario_couch"],
+	"migration": [MENUS_HELPER, "scenario_migration"],
+	"migration2": [MENUS_HELPER, "scenario_migration2"],
+	"words": [STORY_HELPER, "scenario_words"],
+	"fight": [FIGHTS_HELPER, "scenario_fight"],
+	"cutoff": [FIGHTS_HELPER, "scenario_cutoff"],
+	"trick": [FIGHTS_HELPER, "scenario_trick"],
+	"toll": [FIGHTS_HELPER, "scenario_toll"],
+	"cast": [FIGHTS_HELPER, "scenario_cast"],
+	"controls": [MENUS_HELPER, "scenario_controls"],
+	"glossary": [MENUS_HELPER, "scenario_glossary"],
+	"levelend": [STORY_HELPER, "scenario_levelend"],
+	"sprites": [BOARDS_HELPER, "scenario_sprites"],
+	"world": [WALK_HELPER, "scenario_world"],
+	"m1": [WALK_HELPER, "scenario_m1"],
+	"m2": [WALK_HELPER, "scenario_m2"],
+	"m3": [WALK_HELPER, "scenario_m3"],
+	"m4": [WALK_HELPER, "scenario_m4"],
+	"ambush": [WALK_HELPER, "scenario_ambush"],
+	"m5": [WALK_HELPER, "scenario_m5"],
+	"m6": [WALK_HELPER, "scenario_m6"],
+	"joystick": [WALK_HELPER, "scenario_joystick"],
+	"minigames": [BOARDS_HELPER, "scenario_minigames"],
+	"environments": [BOARDS_HELPER, "scenario_environments"],
+	"exits": [BOARDS_HELPER, "scenario_exits"],
+}
+
 ## The stage walks' scenarios (phase 04, step G; automation/stage_walk_scene.gd): the shot's name (the scenario without
 ## `-landscape`) -> [stage, art bank, WORLD look]. The TS's references are its twin's (scripts/godot/stage_walk.ts,
 ## scripts/godot/ts_shots.mjs) at `?art=<bank>&world=<look>`. (gz-walk-curved was the Green Zone's stage walk curved
@@ -336,18 +391,32 @@ const LANDSCAPE_SUFFIX: String = "-landscape"
 ## The shot the scenario saves when `--out` is a .png path: its id without the sideways suffix.
 var _wanted: String = ""
 var _saved: int = 0
+## A capture's or a TS scenario's run (phase 15): the folder every shot goes into, as `<shot>.png` ("" otherwise).
+var _group_dir: String = ""
+## The shots saved so far, by name.
+var _saved_names: Array[String] = []
 
 
 func run() -> bool:
 	if args.list:
 		for id: String in SCENARIOS:
 			print("scenario " + id)
+		for g: String in TS_SCENARIOS:
+			print("group " + g)
+		return true
+	if args.list_captures:
+		for c: Dictionary in LockCaptures.CAPTURES:
+			print("capture %s %s" % [c["id"], " ".join(c["shots"])])
 		return true
 	if DisplayServer.get_name() == "headless":
 		# The dummy renderer never draws: frame_post_draw would never come.
 		printerr("screens: no screenshot headless (run under xvfb-run with --rendering-driver opengl3: npm run godot:shot)")
 		refused = 3
 		return false
+	if args.capture != "":
+		return await _run_capture()
+	if TS_SCENARIOS.has(args.scenario):
+		return await _run_group()
 	if not SCENARIOS.has(args.scenario):
 		return fail("screens: no scenario \"%s\" (%s)" % [args.scenario, ", ".join(SCENARIOS.keys())])
 	if args.out == "":
@@ -362,9 +431,93 @@ func run() -> bool:
 	return ok
 
 
+## The pixel lock's capture `--capture` (automation/captures.gd): its recipe, every shot of it saved into the folder
+## `--out` names as `<shot>.png`. Fails when the capture is not in the list, `--out` is a .png path, or a shot of the
+## capture was not saved.
+func _run_capture() -> bool:
+	var c: Dictionary = LockCaptures.capture(args.capture)
+	if c.is_empty():
+		var ids: Array[String] = []
+		for k: Dictionary in LockCaptures.CAPTURES:
+			ids.append(k["id"])
+		return fail("screens: no capture \"%s\" (%s)" % [args.capture, ", ".join(ids)])
+	if args.out == "" or args.out.ends_with(".png"):
+		return fail("screens: --capture needs --out=<a folder>")
+	_group_dir = args.out
+	var ok: bool = await Callable(self, c["recipe"]).call()
+	for s: String in c["shots"]:
+		if ok and not _saved_names.has(s):
+			ok = fail("screens: the capture %s took no shot \"%s\"" % [args.capture, s])
+	return ok
+
+
+## A scenario of scripts/screenshot.mjs or of the environment and exit scripts (TS_SCENARIOS): its helper loaded by its
+## path and made (a ScreensPage), its method played, every shot saved under group_dir. Fails when `--out` is a .png path
+## or no shot was saved.
+func _run_group() -> bool:
+	if args.out == "" or args.out.ends_with(".png"):
+		return fail("screens: the TS scenario %s needs --out=<the shots' root folder> (docs/screens-godot)" % args.scenario)
+	var spec: Array = TS_SCENARIOS[args.scenario]
+	var script: GDScript = load(spec[0]) as GDScript
+	if script == null or not script.can_instantiate():
+		return fail("screens: the helper %s does not load" % spec[0])
+	var helper: Object = script.new(self)
+	if not helper.has_method(spec[1]):
+		return fail("screens: %s has no %s" % [spec[0], spec[1]])
+	_group_dir = group_dir(args.scenario)
+	var ok: bool = await Callable(helper, spec[1]).call()
+	if ok and _saved == 0:
+		return fail("screens: %s took no shot" % args.scenario)
+	return ok
+
+
+## Where a TS scenario's shots go, as the TS script computes its OUT under docs/screens/, here under `--out`:
+## - scripts/screenshot.mjs: [landscape/ when held sideways (--landscape, or a --size wider than tall)][<W>x<H>/ for a
+##   --size other than the default windows][art-new/ with --art=new];
+## - `environments` (scripts/capture_environment_screens.mjs): environments/ (its shots are named <bank>/<label>);
+## - `exits` (scripts/captureExitLandmarks.mjs): [landscape/]exits/, or exits-new/ with --art=new.
+func group_dir(group: String) -> String:
+	var sideways: bool = args.landscape or (args.size != Vector2i.ZERO and args.size.x > args.size.y)
+	var parts: Array[String] = [args.out]
+	if group == "environments":
+		parts.append("environments")
+	elif group == "exits":
+		if sideways:
+			parts.append("landscape")
+		parts.append("exits-new" if args.art == "new" else "exits")
+	else:
+		if sideways:
+			parts.append("landscape")
+		if args.size != Vector2i.ZERO and not DEFAULT_WINDOWS.has(args.size):
+			parts.append("%dx%d" % [args.size.x, args.size.y])
+		if args.art == "new":
+			parts.append("art-new")
+	var out: String = parts[0]
+	for k: int in range(1, parts.size()):
+		out = out.path_join(parts[k])
+	return out
+
+
+## The run's stream seeded again (`--seed`, else 1): a fresh page's, as the harness seeds every page it opens.
+func reseed() -> void:
+	var seed_args: PackedStringArray = PackedStringArray()
+	if args.seed_value != "":
+		seed_args.append("--seed=" + args.seed_value)
+	SvRandom.seed_from_args(seed_args)
+
+
+## `__sv.flow.story`: the full game's StoryFlow (Sv's, untyped: the edition has none), or null.
+func game_story() -> Variant:
+	var bridge: Node = Runner.sv()
+	return bridge.get("story") if bridge != null else null
+
+
 ## Where the shot `shot_name` goes: `--out` itself when it is a .png path (only the scenario's own shot), otherwise
-## `<out>/<shot>[-landscape].png`; "" when this shot is not saved.
+## `<out>/<shot>[-landscape].png` (a capture's or a TS scenario's: `<group_dir>/<shot>.png`); "" when this shot is not
+## saved.
 func out_path(shot_name: String) -> String:
+	if _group_dir != "":
+		return _group_dir.path_join(shot_name + ".png")
 	if args.out.ends_with(".png"):
 		return args.out if shot_name == _wanted else ""
 	var suffix: String = LANDSCAPE_SUFFIX if args.scenario.ends_with(LANDSCAPE_SUFFIX) else ""
@@ -403,6 +556,7 @@ func shot(shot_name: String) -> bool:
 	if not _check_draws(shot_name, draws, lock):
 		return false
 	_saved += 1
+	_saved_names.append(shot_name)
 	return true
 
 
@@ -778,6 +932,21 @@ func recipe_gz_ambush() -> bool:
 		return false
 	step(24)
 	return await shot("gz-ambush-after")
+
+
+## scripts/lockCaptures.mjs, capture `gz-art-new` (the other art bank: the Green Zone walk in ART: NEW), shot
+## gz-walk-art-new, step for step (phase 15): the TS's `?skip=game&art=new` is the bank "new" loaded for the run (the
+## bank fresh settings start with: nothing to load then), then the walk; 18 steps, the stick held at (0, -0.7) for 90,
+## 24 steps, the shot.
+func recipe_gz_art_new() -> bool:
+	if EnvironmentArt.environment_art_bank() != "new":
+		EnvironmentArt.preload_environment_art("new")
+	if not start_walk():
+		return false
+	step(18)
+	hold(0, -0.7, 90)
+	step(24)
+	return await shot("gz-walk-art-new")
 
 
 ## scripts/lockCaptures.mjs, capture `gz-world-curved` (OPTIONS > WORLD, a trial: the Green Zone walk curved), shot

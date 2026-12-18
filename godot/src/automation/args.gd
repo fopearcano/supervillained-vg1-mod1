@@ -66,6 +66,10 @@ var greenzone: bool = false
 var landscape: bool = false
 ## `--list`: the screens runner prints its scenarios and stops.
 var list: bool = false
+## `--capture=<id>`: the screens runner plays the pixel lock's capture `id` (automation/captures.gd) and saves every shot
+## of it into the folder `--out` names (phase 15: npm run godot:lock); `--list-captures` prints the lock's list.
+var capture: String = ""
+var list_captures: bool = false
 ## The window size `--size=WxH` imposes (Game.window_override; headless Godot has no window of its own), (0, 0)
 ## when absent.
 var size: Vector2i = Vector2i.ZERO
@@ -107,6 +111,8 @@ static func from_search(p_search: String) -> Args:
 	a.greenzone = a.flag("greenzone")
 	a.landscape = a.flag("landscape")
 	a.list = a.flag("list")
+	a.capture = a.text("capture")
+	a.list_captures = a.flag("list-captures")
 	var size_text: String = a.text("size")
 	if size_text != "":
 		a.size = parse_size(size_text)

@@ -21,6 +21,15 @@ phase 04 stage walk's gz-walk-curved; since phase 05 both are the real walk), in
 A sideways name the screenshot script does not shoot (docs/screens/landscape/p-<base>.png missing) takes the port's own
 TS capture too.
 
+Phase 15: a name with a folder (`landscape/m1-walk`, `art-new/c1-bucket`, `environments/new/ch01-study`,
+`exits/1.1-ivy`, `landscape/915x412/p-title`) is a shot of a scripts/screenshot.mjs scenario (or of the environment and
+exit scripts) taken by `npm run godot:screens` into that folder of docs/screens-godot/; its TS capture is the same path
+under docs/screens/, its sheet the same path under compare/. A name without a folder that neither the locks nor the
+port's own TS captures have is compared with docs/screens/<name>.png (a scenario's upright shot, `m1-walk`).
+`--all`: every Godot capture that has a TS capture (docs/screens-godot/**/*.png but compare/ and ts/), and the index
+compare/INDEX.md (each sheet with its shares of identical pixels and of pixels within 8, the TS capture it is set
+against). `--missing`: with --all, also list the Godot captures with no TS capture.
+
 Exit 0 when every pair was compared, 1 when a capture is missing or the two cannot be brought to one size. Run as
 python3 -I (no module is read from the working folder).
 """
@@ -52,14 +61,23 @@ def ts_path(name, prefer_own=False):
     own = os.path.join(GODOT_DIR, 'ts', '%s.png' % name)
     if prefer_own:
         return own
+    if '/' in name:
+        # A scenario's shot in a folder (phase 15): the same path under docs/screens/.
+        return os.path.join(ROOT, 'docs', 'screens', '%s.png' % name)
     if name.endswith(LANDSCAPE):
         base = name[: -len(LANDSCAPE)]
         sideways = os.path.join(ROOT, 'docs', 'screens', 'landscape', 'p-%s.png' % base)
         # A sideways screen scripts/screenshot.mjs does not shoot (the stage walks): the port's own TS capture.
         return own if not os.path.isfile(sideways) and os.path.isfile(own) else sideways
     baseline = os.path.join(ROOT, 'docs', 'baselines', '%s.png' % name)
-    # A screen the pixel locks do not capture: the port's own TS capture (scripts/godot/ts_shots.mjs).
-    return own if not os.path.isfile(baseline) and os.path.isfile(own) else baseline
+    if os.path.isfile(baseline):
+        return baseline
+    # A screen the pixel locks do not capture: the port's own TS capture (scripts/godot/ts_shots.mjs), else a
+    # scenario's upright shot of scripts/screenshot.mjs (docs/screens/<name>.png, phase 15).
+    screens = os.path.join(ROOT, 'docs', 'screens', '%s.png' % name)
+    if not os.path.isfile(own) and os.path.isfile(screens):
+        return screens
+    return own if os.path.isfile(own) else baseline
 
 
 def reduce(ts, size):
@@ -137,9 +155,10 @@ def sheet(name, panels, sideways):
     return out, zoom
 
 
-def compare(name, prefer_own=False):
+def compare(name, prefer_own=False, index=None):
     """Compares one name; returns True when it could, False (with the reason printed) otherwise. `prefer_own`: with the
-    port's own TS capture even where the locks have a baseline (written as compare/<name>-own.png)."""
+    port's own TS capture even where the locks have a baseline (written as compare/<name>-own.png). `index`: a list the
+    line of compare/INDEX.md is added to."""
     ts_file = ts_path(name, prefer_own)
     godot_file = os.path.join(GODOT_DIR, '%s.png' % name)
     missing = [p for p in (ts_file, godot_file) if not os.path.isfile(p)]
@@ -164,9 +183,11 @@ def compare(name, prefer_own=False):
         ('DIFFERENCE:  black same,  blue within %d,  red more' % NEAR, diff),
     ]
     img, zoom = sheet(name, panels, sideways)
-    os.makedirs(OUT_DIR, exist_ok=True)
     out_file = os.path.join(OUT_DIR, '%s%s.png' % (name, '-own' if prefer_own else ''))
+    os.makedirs(os.path.dirname(out_file), exist_ok=True)
     img.save(out_file)
+    if index is not None:
+        index.append((name, rel(ts_file), share(same, total), share(near, total), rel(out_file)))
     notes = []
     if cropped:
         notes.append('centred %dx%d box of the %dx%d page' % (godot.size[0] * factor, godot.size[1] * factor, ts.size[0], ts.size[1]))
@@ -178,9 +199,58 @@ def compare(name, prefer_own=False):
     return True
 
 
+def every_capture():
+    """Every Godot capture (docs/screens-godot/**/*.png, compare/ and ts/ left out) as a name: its path without .png."""
+    names = []
+    for folder, dirs, files in os.walk(GODOT_DIR):
+        rel_dir = os.path.relpath(folder, GODOT_DIR)
+        if rel_dir.split(os.sep)[0] in ('compare', 'ts'):
+            dirs[:] = []
+            continue
+        for f in files:
+            if f.endswith('.png'):
+                names.append(os.path.normpath(os.path.join(rel_dir, f[:-4])).replace(os.sep, '/'))
+    return sorted(names)
+
+
+def compare_all(show_missing):
+    """--all: every Godot capture with a TS capture compared, and compare/INDEX.md written."""
+    index = []
+    missing = []
+    ok = True
+    for name in every_capture():
+        if not os.path.isfile(ts_path(name)):
+            missing.append(name)
+            continue
+        ok = compare(name, False, index) and ok
+    lines = ['# Side by side: the TS and the Godot captures', '',
+             'Written by `npm run godot:compare -- --all` (scripts/godot/side_by_side.py): each Godot capture of',
+             '`docs/screens-godot/` next to its TS capture, the share of identical pixels and of pixels within %d in every' % NEAR,
+             'channel. Upright lock captures are set against `docs/baselines/`; the scenarios of scripts/screenshot.mjs against',
+             '`docs/screens/` (taken in real time, unseeded: by eye); the rest against the port\'s own stepped TS captures,',
+             '`docs/screens-godot/ts/`.', '',
+             '| Capture | TS capture | Identical | Within %d | Sheet |' % NEAR, '|---|---|---|---|---|']
+    for name, ts_file, same, near, out_file in index:
+        lines.append('| `%s` | `%s` | %s | %s | [sheet](%s) |' % (name, ts_file, same, near, os.path.relpath(out_file, os.path.relpath(OUT_DIR, ROOT))))
+    if missing:
+        lines += ['', 'No TS capture for %d Godot capture(s): %s.' % (len(missing), ', '.join('`%s`' % m for m in missing))]
+    with open(os.path.join(OUT_DIR, 'INDEX.md'), 'w') as f:
+        f.write('\n'.join(lines) + '\n')
+    print('%d sheets, %d Godot captures with no TS capture -> %s' % (len(index), len(missing), rel(os.path.join(OUT_DIR, 'INDEX.md'))))
+    if show_missing:
+        for m in missing:
+            print('no TS capture: %s' % m)
+    return 0 if ok else 1
+
+
 def main(argv):
     names = [a for a in argv if not a.startswith('-')]
     flags = [a for a in argv if a.startswith('-')]
+    if '--all' in flags:
+        if names or any(f not in ('--all', '--missing') for f in flags):
+            print('usage: npm run godot:compare -- --all [--missing]')
+            return 1
+        return compare_all('--missing' in flags)
     if not names or any(f != '--own' for f in flags):
         print('usage: npm run godot:compare -- [--own] <name>...  (e.g. options controls options-landscape; --own: with the'
               ' port\'s TS capture, docs/screens-godot/ts/<name>.png, even where docs/baselines/ has one)')

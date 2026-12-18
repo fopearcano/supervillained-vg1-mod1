@@ -135,6 +135,8 @@ static func start(p_game: Game, p_args: Args) -> void:
 	var what: String = p_args.runner
 	if p_args.scenario != "":
 		what += " " + p_args.scenario
+	if p_args.capture != "":
+		what += " capture " + p_args.capture
 	if p_args.group != "":
 		what += " " + p_args.group
 	if p_args.story != "":
