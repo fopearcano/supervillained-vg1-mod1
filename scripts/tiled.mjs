@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
  * The Tiled tools (scripts/tiled/, docs/TILED.md), run through Vite's module runner so they can
- * import the game's TypeScript sources (the maps, the legend, the renderer's rules) as they are.
+ * load their own TypeScript (scripts/tiled/, scripts/shared/), which reads and writes the Godot
+ * game's maps (godot/data/) and the art banks' floor designs.
  *
  *   npm run tiled:export [-- --dir <folder> --zip <file>]
  *   npm run tiled:import -- <edited zip or folder> [--dry-run] [--force] [--report <file>]

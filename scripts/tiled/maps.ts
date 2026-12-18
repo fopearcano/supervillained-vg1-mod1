@@ -1,13 +1,13 @@
 /**
- * The game's maps as grids of cells, both ways: ASCII rows (the game's source, the legend in
- * src/systems/world/tiles.ts) to cells of ground, prop and marker (Tiled's three layers), and back.
- * Also the renderer's own choices for the preview (which variant a tile or prop shows, the wall blocks
- * and forest trees it adds) and the checks an edited map must pass. Pure: no files, no Tiled.
+ * The game's maps as grids of cells, both ways: ASCII rows (the game's maps, godot/data/maps/<key>.json; the legend
+ * of godot/data/tools.json, the TS's src/systems/world/tiles.ts) to cells of ground, prop and marker (Tiled's three
+ * layers), and back. Also the renderer's own choices for the preview (which variant a tile or prop shows, the wall
+ * blocks and forest trees it adds) and the checks an edited map must pass. The tables come from scripts/shared/
+ * (phase 16: no tool imports src/). Pure: no files, no Tiled.
  */
-import { Ground, LEGEND, PROP_INFO, PROP_SPRITE, isGroundWalkable, type PropKind } from '../../src/systems/world/tiles';
-import { hash2 } from '../../src/core/util/rng';
-import { TILE_VARIANTS } from '../../src/core/assets/manifest';
-import { buildingProblems, type BuildingPlacement } from '../../src/systems/world/buildings';
+import { Ground, LEGEND, PROP_INFO, PROP_SPRITE, TILE_VARIANTS, isGroundWalkable, type PropKind } from '../shared/tables';
+import { hash2 } from '../shared/rng';
+import { buildingProblems, type BuildingPlacement } from '../shared/buildings';
 
 export type GroundId = (typeof Ground)[keyof typeof Ground];
 
@@ -324,7 +324,7 @@ export function checkGrid(
     for (const problem of buildingProblems(gridToRows(next).rows, opts.buildings)) {
       issues.push({
         level: 'error',
-        message: `building ${problem}: the map's buildings stand on its footprints (content/maps/, not in Tiled); keep each footprint as it was, or move the building in its plan`,
+        message: `building ${problem}: the map's buildings stand on its footprints (godot/data/maps/, not in Tiled); keep each footprint as it was, or move the building in its plan`,
       });
     }
   }

@@ -3,17 +3,19 @@
  * environment art the game draws it with (both art banks as tilesets), plus a README and a manifest
  * of what was exported (supervillained-export.json) that the importer compares the edited maps with.
  * Writes a folder and a zip of it. docs/TILED.md has the workflow.
+ *
+ * The maps are the Godot game's data (godot/data/maps/<key>.json, the Green Zone's godot/data/levels/level1.json),
+ * read with scripts/shared/ (phase 16: no tool reads the TypeScript game, src/, whose maps are frozen).
  */
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
-import { STORY_MAPS } from '../../src/content/maps/storyMaps';
-import { LEVEL_1 } from '../../src/content/levels/level1';
-import { PROP_SPRITE } from '../../src/systems/world/tiles';
+import { DATA_DIR, readData } from '../shared/godotData';
+import { PROP_SPRITE, level1, storyMaps, type BuildingPlacement } from '../shared/tables';
 import { BANK_DIRS, buildSheet, markerSheet, naturalCompare, readManifest, zoneAtlas, zoneFor, type Bank, type EnvManifest, type Frame, type Props, type Sheet } from './art';
+import { mapUsage, sceneCompare } from './chapters';
 import { GENERATED_STAGES, GROUNDS, MARKERS, PROPS, autoDecor, groundFrame, propFrame, rowsToGrid } from './maps';
 import { encodePng } from './png';
-import { mapUsage, objectKeys, rowsForm, sceneCompare, type RowsLocator } from './source';
 import { mapJson, tilesetJson, type LayerIn, type TileLayerIn } from './tiledWrite';
 import { writeZip } from './zip';
 
@@ -25,6 +27,16 @@ export const GREEN_ZONE_KEY = 'greenZone';
 
 export type MapKind = 'greenzone' | 'story' | 'errand';
 
+/**
+ * Where a map's rows are written: a Godot data file (repository-relative) and the keys from its value down to the
+ * rows array. `copies`: the other places that hold the same rows and are written with them (the Green Zone's).
+ */
+export interface RowsLocator {
+  file: string;
+  path: string[];
+  copies?: { file: string; path: string[] }[];
+}
+
 export interface MapEntry {
   key: string;
   kind: MapKind;
@@ -32,69 +44,94 @@ export interface MapEntry {
   base: string;
   rows: readonly string[];
   source: RowsLocator;
-  /** How the rows are written now: a literal array, or a generator call (replaced by a literal on import). */
-  form: 'literal' | 'expression';
   chapters: number[];
   scenes: string[];
   /** The Green Zone's own art zone (its palette's), not looked up by theme. */
   zone?: string;
+  /** The buildings bigger than a tile the map places (on its '%' footprints), as the repository has them. */
+  buildings?: readonly BuildingPlacement[];
 }
 
-const STORY_FILE = 'src/content/maps/storyMaps.ts';
-const ERRAND_FILES = [2, 3, 4, 5, 6, 7, 8].map((n) => ({ file: `src/content/maps/errands/level${n}.ts`, container: `LEVEL${n}_ERRAND_MAPS` }));
-const GREEN_ZONE_FILE = 'src/content/levels/level1.ts';
+/** A story or errand stage's data file. */
+export const mapDataFile = (key: string): string => `${DATA_DIR}/maps/${key}.json`;
+
+/**
+ * The Green Zone's rows: LEVEL_1.source.rows of godot/data/levels/level1.json, the rows the walk (1.0) plays (Godot's
+ * Levels.LEVEL_1, Level.load_level); the same file's buildGreenZoneRows (what the TS generator made: the topology
+ * test's) and godot/data/maps/greenzone.json's rows (DEBUG > STAGES' Green Zone) hold the same rows, which the Godot
+ * tests check (test_level.gd): the import writes all three.
+ */
+export const GREEN_ZONE_SOURCE: RowsLocator = {
+  file: `${DATA_DIR}/levels/level1.json`,
+  path: ['LEVEL_1', 'source', 'rows'],
+  copies: [
+    { file: `${DATA_DIR}/levels/level1.json`, path: ['buildGreenZoneRows'] },
+    { file: `${DATA_DIR}/maps/greenzone.json`, path: ['rows'] },
+  ],
+};
+
+/** A data file's name for godotData (godot/data/maps/city.json is maps/city). */
+export function dataName(file: string): string {
+  if (!file.startsWith(`${DATA_DIR}/`) || !file.endsWith('.json')) throw new Error(`${file} is not a data file of ${DATA_DIR}/`);
+  return file.slice(DATA_DIR.length + 1, -'.json'.length);
+}
+
+/** The value at a path of keys, or undefined. */
+export function valueAt(v: unknown, path: readonly string[]): unknown {
+  let x = v;
+  for (const k of path) x = x && typeof x === 'object' ? (x as Record<string, unknown>)[k] : undefined;
+  return x;
+}
+
+/**
+ * An errand stage is one the TS kept in src/content/maps/errands/levelN.ts: its data file was exported from there
+ * and keeps that `source` (a tool that rewrites a data file keeps its source).
+ */
+const ERRAND_SOURCE = /(^|, )src\/content\/maps\/errands\/level\d+\.ts(,|$)/;
 
 /** Every map: the Green Zone, then the story stages and errand stages, with their source and use. */
 export function inventory(root: string): MapEntry[] {
-  const where = new Map<string, Omit<RowsLocator, 'path'> & { kind: MapKind }>();
-  for (const k of objectKeys(STORY_FILE, readFileSync(join(root, STORY_FILE), 'utf8'), 'STORY_MAPS')) where.set(k, { file: STORY_FILE, container: 'STORY_MAPS', kind: 'story' });
-  for (const e of ERRAND_FILES) {
-    for (const k of objectKeys(e.file, readFileSync(join(root, e.file), 'utf8'), e.container)) {
-      if (where.has(k)) throw new Error(`map ${k} is written twice (${where.get(k)!.file}, ${e.file})`);
-      where.set(k, { file: e.file, container: e.container, kind: 'errand' });
+  const keys = (readData(root, 'themes')?.value.STORY_MAP_KEYS ?? []) as string[];
+  const missing = keys.filter((k) => !existsSync(join(root, mapDataFile(k))));
+  if (missing.length) throw new Error(`maps whose data file was not found: ${missing.map(mapDataFile).join(', ')}`);
+  const maps = storyMaps(root);
+  const usage = mapUsage(root, new Set(keys));
+
+  const level = level1(root);
+  if (level.source.format !== 'ascii') throw new Error('the Green Zone is not an ASCII map');
+  for (const c of GREEN_ZONE_SOURCE.copies ?? []) {
+    const rows = valueAt(readData(root, dataName(c.file))?.value, c.path);
+    if (JSON.stringify(rows) !== JSON.stringify(level.source.rows)) {
+      throw new Error(`the Green Zone's rows differ: ${c.file} (${c.path.join('.')}) is not ${GREEN_ZONE_SOURCE.file} (${GREEN_ZONE_SOURCE.path.join('.')}); make them the same (the walk plays LEVEL_1's)`);
     }
   }
-  const keys = Object.keys(STORY_MAPS);
-  const missing = keys.filter((k) => !where.has(k));
-  if (missing.length) throw new Error(`maps whose source was not found: ${missing.join(', ')}`);
-  const usage = mapUsage(root, new Set(keys));
-  const text = new Map<string, string>();
-  const read = (file: string) => {
-    if (!text.has(file)) text.set(file, readFileSync(join(root, file), 'utf8'));
-    return text.get(file)!;
-  };
-
-  const gzSource: RowsLocator = { file: GREEN_ZONE_FILE, container: 'LEVEL_1', path: ['source'] };
-  if (LEVEL_1.source.format !== 'ascii') throw new Error('the Green Zone is not an ASCII map');
   const out: MapEntry[] = [
     {
       key: GREEN_ZONE_KEY,
       kind: 'greenzone',
       theme: 'greenzone',
       base: '.',
-      rows: LEVEL_1.source.rows,
-      source: gzSource,
-      form: rowsForm(gzSource.file, read(gzSource.file), gzSource),
+      rows: level.source.rows,
+      source: GREEN_ZONE_SOURCE,
       chapters: [1],
       scenes: ['1.0'],
-      zone: LEVEL_1.palette.environment,
+      zone: (level.palette as { environment: string }).environment,
     },
   ];
   for (const key of keys) {
-    const def = STORY_MAPS[key as keyof typeof STORY_MAPS];
-    const w = where.get(key)!;
-    const source: RowsLocator = { file: w.file, container: w.container, path: [key] };
+    const def = maps[key]!;
+    const file = mapDataFile(key);
     const u = usage.get(key);
     out.push({
       key,
-      kind: w.kind,
+      kind: ERRAND_SOURCE.test(readData(root, dataName(file))!.source) ? 'errand' : 'story',
       theme: def.theme,
       base: def.base,
       rows: def.rows,
-      source,
-      form: rowsForm(source.file, read(source.file), source),
+      source: { file, path: ['rows'] },
       chapters: u ? [...u.chapters].sort((a, b) => a - b) : [],
       scenes: u ? [...u.scenes].sort(sceneCompare) : [],
+      buildings: def.buildings,
     });
   }
   return out;
@@ -233,7 +270,6 @@ export interface ExportManifest {
       file: string;
       kind: MapKind;
       source: RowsLocator;
-      form: 'literal' | 'expression';
       theme: string;
       base: string;
       chapters: number[];
@@ -458,7 +494,6 @@ export function buildExport(root: string): ExportResult {
       file,
       kind: e.kind,
       source: e.source,
-      form: e.form,
       theme: e.theme,
       base: e.base,
       chapters: e.chapters,

@@ -15,7 +15,7 @@
  *   delivered designs needed: when that one is missing, the same edges in another phase, else the
  *   most edges of it the material has (fewer edge lines, never a line that is not there).
  */
-import { Ground } from '../../src/systems/world/tiles';
+import { Ground } from '../shared/tables';
 
 /** The grounds that show floor art in the game (core/assets/environment.ts, `floorFrameForGround`). */
 export const ART_GROUNDS: ReadonlySet<number> = new Set<number>([

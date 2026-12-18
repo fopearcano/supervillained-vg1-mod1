@@ -2,8 +2,17 @@
 
 Every map of the game can be edited in [Tiled](https://www.mapeditor.org/) (1.8 or later) and
 brought back: `npm run tiled:export` makes the package, someone edits it in Tiled, and
-`npm run tiled:import` writes the edits into the game's sources. The tools are in `scripts/tiled/`
-(development only, nothing ships in the game).
+`npm run tiled:import` writes the edits into the game's data: the maps of the Godot game
+(`godot/data/maps/<key>.json`, the Green Zone's in `godot/data/levels/level1.json` and
+`godot/data/maps/greenzone.json`) and the floor designs of both art banks' manifests. The tools are in
+`scripts/tiled/` (development only, nothing ships in the game).
+
+Since phase 16 of the Godot port the TypeScript game's maps (`src/content/maps/`, `src/content/levels/level1.ts`)
+are frozen: the tools neither read nor write them, and an edit made in Tiled reaches only the Godot game. The
+floor designs still go into `public/environment-ink*/manifest.json`, which both games read until the art moves
+(phase 18). The tables the tools need (the legend, the props, the walkable grounds, the tile variants, the
+building catalogue) come from the Godot game's data through `scripts/shared/` (`docs/godot-port/reference/
+phase16-design-note.md`).
 
 ## The package (`npm run tiled:export`)
 
@@ -46,12 +55,24 @@ npm run tiled:export -- --dir <folder> --zip <file>
 - The ground shows the frame the renderer picks (variant by `hash2`, a path's edges from its
   neighbours, the first frame of tall grass, water and deep water's loops), so the export looks
   like the game (checked with Tiled's `tmxrasterizer`).
-- `supervillained-export.json`: what was exported (each map's rows, source, levels, scenes, floor
-  designs; each tileset's cells and a hash of each tile's pixels). The importer compares with it.
+- `supervillained-export.json`: what was exported (each map's rows, where its rows live (`source`: the
+  data file and the keys down to its rows, `{ "file": "godot/data/maps/study.json", "path": ["rows"] }`;
+  the Green Zone's with its `copies`), levels, scenes, floor designs; each tileset's cells and a hash of
+  each tile's pixels). The importer compares with it. Each map's `source` property in Tiled names the same
+  data file. A map's `kind` is `errand` for the stages the TS kept in `src/content/maps/errands/levelN.ts`
+  (their data file's own `source` says so, and a tool that rewrites a data file keeps it), `story` for the
+  others, `greenzone` for the Green Zone.
+- The levels and scenes that stage each map (the package's folders, the map properties, the README's
+  table, the report's checks) are read from the Godot game's chapter scripts
+  (`godot/src/content/campaign/chapters/chN.gd`: `S.stage("key")`, `ctx.set_stage("key")`, `"stage":
+  "key"`, each in the script of the sub-level `CampaignTypes.SubLevelDef.new("N.M", ..., ChN.script_N_M)`
+  names; `scripts/tiled/chapters.ts`).
 - `README.md`: the guide for the person editing (generated with the maps table).
 
-Maps whose rows are generated (`structureStoryRows`, the Green Zone's `buildGreenZoneRows`) are
-exported as the game sees them.
+The data files hold every map's final rows (the TS's generated ones, `structureStoryRows` and the
+Green Zone's `buildGreenZoneRows`, were written out when the maps were exported to Godot): what is
+exported is what the game plays. A package made before phase 16 (its `source` naming the TS files) still
+imports: the rows go into the data files, and the report says where they are now.
 
 ## Bringing the edits back (`npm run tiled:import`)
 
@@ -68,14 +89,21 @@ are refused; other objects, image layers, layer offsets and `auto` tiles off a w
 reported. Then:
 
 - **rows**: a changed map's cells become ASCII rows (`scripts/tiled/maps.ts`, the legend of
-  `src/systems/world/tiles.ts`) written into its source (`STORY_MAPS` in
-  `src/content/maps/storyMaps.ts`, `LEVELn_ERRAND_MAPS` in `src/content/maps/errands/levelN.ts`,
-  `LEVEL_1.source` in `src/content/levels/level1.ts`), replacing the `rows` value whole (a generated
-  map becomes a literal), found with Vite's TypeScript parser and read back to check. Where a map's
-  rows live comes from the repository (the exporter's `inventory`), never from the package's
-  manifest, and only the map sources and the two art manifests are ever written. A prop or a
-  marker stands on its own ground (the rows have one symbol per tile): what differs is reported;
-  after a resize the changes are counted at the shift Tiled's Resize Map applied (`resizeShift`);
+  `godot/data/tools.json`) written whole into its data file, `godot/data/maps/<key>.json` (the story's
+  and the errands' stages alike): its `rows`, and its `width`, `height` and `checksum` following them
+  (`mapFileValue` of `scripts/shared/godotData.ts`); the rest of the file (`source`, `theme`, `base`,
+  `apron`, `buildings`) and every other map's file stay byte for byte as they were (the data format:
+  `docs/godot-port/reference/phase16-design-note.md`), and the file is read back to check. **The Green
+  Zone** (1.0) is played from `LEVEL_1.source.rows` of `godot/data/levels/level1.json` (Godot's
+  `Levels.LEVEL_1`, `Level.load_level`); the same file's `buildGreenZoneRows` (what the TS generator made,
+  read by the topology test) and `godot/data/maps/greenzone.json`'s rows (DEBUG > STAGES' Green Zone, with
+  its width, height and checksum) hold the same rows, and `test_level.gd` checks the three are one: an
+  edit is written into all three (`GREEN_ZONE_SOURCE` in `scripts/tiled/export.ts`), and the export
+  refuses a repository where they differ. Where a map's rows live comes from the repository (the
+  exporter's `inventory`), never from the package's manifest, and only the maps' data files and the two
+  art manifests are ever written. A prop or a marker stands on its own ground (the rows have one symbol
+  per tile): what differs is reported; after a resize the changes are counted at the shift Tiled's Resize
+  Map applied (`resizeShift`);
 - **checks**: one start; an exit where the map had one, still reachable from the start (the Green
   Zone's walk and 8.x's `reach: 'E'` end there); every marker it had (the scripts read them); no new
   duplicate marker; known tiles only; numbered markers the start could reach still reachable (a
@@ -99,16 +127,29 @@ reported. Then:
 
 With any error nothing is written. Each run first clears what an earlier one staged in its output
 folder. The report (`tiled-import/REPORT.md`) lists each changed map, each map with a warning
-(cells, props, moved markers, the new rows), each floor design, the art, and the checks to run:
-`npm run build`, `npm test`, `npm run smoke -- <the map's scenes>`, `npm run playtest` for the
-levels touched (action time), the Green Zone's own checks if it changed. Saves hold no map
-coordinates: a map edit needs no save migration.
+(cells, props, moved markers, the new rows), each floor design, the art, and the checks to run, on the
+Godot game (the one that plays the data): `npm run godot:test`, `npm test`, `npm run godot:smoke -- <the
+map's scenes>`, `npm run godot:playtest -- --from N.1 --to N.K` for the levels touched (action time), the
+Green Zone's own checks if it changed (`npm run godot:smoke -- walk`, `npm run godot:smoke --
+--edition=greenzone`). Saves hold no map coordinates: a map edit needs no save migration.
 
 An edited Green Zone (1.0) is the owner's change (CLAUDE.md: it is not changed otherwise); its
-balance tests walk `GREEN_ZONE_ROAD` (level1.ts), which may need updating with it.
+balance tests walk `GREEN_ZONE_ROAD` (`godot/data/levels/level1.json`), which may need updating with it.
+
+## The floor designs of a bigger map (`npm run floors`)
+
+`npm run floors -- [--base <git rev>] [--write]` (`scripts/floors/`) carries both banks' floor designs
+from the maps as they were at `--base` (default `HEAD`: the text of `godot/data/themes.json`,
+`maps/<key>.json` and `levels/level1.json` at that revision, `git show <rev>:<file>`) to the maps of the
+working tree's `godot/data/`; a design whose map did not change comes out byte for byte ("every design
+matches its map"). Run it after resizing or repainting a map's data file by hand, before committing it.
 
 ## Tests
 
-`tests/tiledImport.test.ts` (export, a round trip that changes nothing, edits of each kind, the
-refusals), `tests/tiledPng.test.ts`, `tests/tiledZip.test.ts`, `tests/tiledRead.test.ts` (the
-PNG, ZIP and Tiled readers, with fixtures saved by Tiled in `tests/fixtures/tiled/`).
+`tests/tiledImport.test.ts` (export, a round trip that changes nothing, edits of each kind written into
+the data files, the maps read from and written into a root of its own, the refusals, the chapters' stages
+in every form the Godot scripts write them), `tests/tiledPng.test.ts`, `tests/tiledZip.test.ts`,
+`tests/tiledRead.test.ts` (the PNG, ZIP and Tiled readers, with fixtures saved by Tiled in
+`tests/fixtures/tiled/`), `tests/floorCarry.test.ts` (the floor designs carried over, every delivered
+design against its map's data, `npm run floors` in a repository of its own with a map made bigger at a
+later commit).

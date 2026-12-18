@@ -1,15 +1,15 @@
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { STORY_MAPS } from '../src/content/maps/storyMaps';
-import { LEVEL_1 } from '../src/content/levels/level1';
-import { buildExport, writePackage, MANIFEST_FILE, type ExportManifest } from '../scripts/tiled/export';
+import { STORY_MAPS, LEVEL_1 } from '../scripts/shared/tables';
+import { mapFileValue, readDataText, serializeData, encData } from '../scripts/shared/godotData';
+import { buildExport, inventory, writePackage, MANIFEST_FILE, type ExportManifest } from '../scripts/tiled/export';
 import { sheetColumns } from '../scripts/tiled/art';
-import { fixFloorEdges, main, planImport, resizeShift, spliceFloorDesigns } from '../scripts/tiled/import';
+import { CHAPTERS_DIR, lastScenes, mapUsage } from '../scripts/tiled/chapters';
+import { fixFloorEdges, main, planImport, resizeShift, spliceFloorDesigns, writeRows } from '../scripts/tiled/import';
 import { GENERATED_STAGES, checkGrid, gridToRows, groundByName, propByKind, rowsToGrid, sameGrid } from '../scripts/tiled/maps';
 import { decodePng, encodePng } from '../scripts/tiled/png';
-import { findRows, literalRows, mapUsage } from '../scripts/tiled/source';
 import { extractZip, readZip } from '../scripts/tiled/zip';
 
 const ROOT = process.cwd();
@@ -71,7 +71,38 @@ const allLayers = (list: TmjLayer[]): TmjLayer[] => list.flatMap((l) => [l, ...(
 const layer = (m: Tmj, name: string) => allLayers(m.layers).find((l) => l.name === name)!;
 const file = (key: string) => (exported.manifest.maps[key] as ExportManifest['maps'][string]).file;
 const readTmjFrom = (key: string) => JSON.parse(new TextDecoder().decode(exported.files.get(file(key))!)) as Tmj;
-const STORY = 'src/content/maps/storyMaps.ts';
+/** A map's data file (what the import writes for it), and its value as a written text holds it. */
+const MAP = (key: string) => `godot/data/maps/${key}.json`;
+const LEVEL1 = 'godot/data/levels/level1.json';
+const GREEN_ZONE_MAP = 'godot/data/maps/greenzone.json';
+const valueOf = (text: string) => readDataText(text).value;
+const rowsIn = (text: string) => valueOf(text).rows as string[];
+/** The repository's text of a data file. */
+const repoText = (file: string) => readFileSync(join(ROOT, file), 'utf8');
+
+/** A root of its own holding what the Tiled tools read (the maps' data, the chapters, the banks' manifests): a copy. */
+function scratchRoot(): string {
+  const root = mkdtempSync(join(tmpdir(), 'sv-tiled-root-'));
+  dirs.push(root);
+  for (const rel of ['godot/data/themes.json', LEVEL1, 'public/environment-ink/manifest.json', 'public/environment-ink-vibrant/manifest.json']) {
+    mkdirSync(dirname(join(root, rel)), { recursive: true });
+    copyFileSync(join(ROOT, rel), join(root, rel));
+  }
+  cpSync(join(ROOT, 'godot/data/maps'), join(root, 'godot/data/maps'), { recursive: true });
+  cpSync(join(ROOT, CHAPTERS_DIR), join(root, CHAPTERS_DIR), { recursive: true });
+  return root;
+}
+
+/** Rewrites a data file of a root with the codec (a map file's width, height and checksum following its rows). */
+function rewriteData(root: string, file: string, change: (v: Record<string, unknown>) => void, source?: string): void {
+  const { source: was, value } = readDataText(readFileSync(join(root, file), 'utf8'));
+  change(value);
+  const out = file.startsWith('godot/data/maps/') ? mapFileValue(value) : value;
+  writeFileSync(join(root, file), serializeData(source ?? was, encData(out) as Record<string, unknown>));
+}
+
+/** A row with the tile at column i set to `ch`. */
+const withTile = (row: string, i: number, ch: string) => row.slice(0, i) + ch + row.slice(i + 1);
 
 beforeAll(() => {
   exported = buildExport(ROOT);
@@ -104,9 +135,87 @@ describe('tiled export', () => {
   });
 
   it('finds the levels that stage each map in the chapter scripts', () => {
+    // The Godot game's chapters (godot/src/content/campaign/chapters/chN.gd), since phase 16.
     const u = mapUsage(ROOT, new Set(Object.keys(STORY_MAPS)));
     expect([...u.get('neighborhood')!.chapters].sort()).toEqual([1, 8]);
     expect(u.has('desert')).toBe(false);
+    expect([...lastScenes(ROOT)].map(([c, s]) => `${c}:${s}`)).toEqual(['1:1.5', '2:2.3', '3:3.4', '4:4.3', '5:5.5', '6:6.3', '7:7.9', '8:8.4']);
+  });
+
+  it('reads every form a Godot chapter stages a map in, and none in a comment or a string', () => {
+    // A chapter of its own in a root of its own: the forms chN.gd uses (S.stage, ctx.set_stage, a "stage" entry, a call
+    // over two lines, quotes of both kinds), a sub-level's script (its lambdas included), a static var and a helper
+    // (the level's, no sub-level's), and stage calls that are no calls (a comment, text inside strings).
+    const root = mkdtempSync(join(tmpdir(), 'sv-tiled-chapters-'));
+    dirs.push(root);
+    mkdirSync(join(root, CHAPTERS_DIR), { recursive: true });
+    writeFileSync(join(root, CHAPTERS_DIR, 'chapters.gd'), 'static func all() -> void:\n\tS.stage("lawn")\n');
+    writeFileSync(
+      join(root, CHAPTERS_DIR, 'ch9.gd'),
+      [
+        '## Port of src/content/campaign/chapters/ch9.ts',
+        'class_name Ch9',
+        'extends RefCounted',
+        '# S.stage("desert"): a comment stages nothing.',
+        '',
+        'static func _sub_9_1() -> CampaignTypes.SubLevelDef:',
+        '\treturn CampaignTypes.SubLevelDef.new(',
+        '\t\t"9.1",',
+        '\t\t"A TITLE, WITH A COMMA (AND A BRACKET",',
+        '\t\t"IT SAYS S.stage(\'lawn\') AND \'stage\': \'interior\' IN A STRING; HE\'S \\"STAGED\\" (stage(\\"desert\\")).",',
+        '\t\t"ADAPTATION",',
+        '\t\tCh9.script_9_1)',
+        '',
+        '',
+        'static func script_9_1() -> Array[Step]:',
+        '\treturn [',
+        '\t\tS.stage(',
+        '\t\t\t"fair", {"at": "S"}),',
+        '\t\tS.call_fn(func(ctx: StoryScene) -> void:',
+        "\t\t\tctx.set_stage('road')),",
+        '\t\tS.walk({"stage": "study", "goal": "E"}),',
+        '\t\tS.stage("nowhere"),',
+        '\t]',
+        '',
+        '',
+        'static func _sub_9_9() -> CampaignTypes.SubLevelDef:',
+        '\treturn CampaignTypes.SubLevelDef.new("9.9", "T", "H", "S", Ch9.script_9_9)',
+        '',
+        '',
+        'static func script_9_9() -> Array[Step]:',
+        '\treturn [S.stage("fair")]',
+        '',
+        '',
+        'static func _sub_9_10() -> CampaignTypes.SubLevelDef:',
+        '\treturn CampaignTypes.SubLevelDef.new("9.10", "T", "H", "S", Ch9.script_9_10)',
+        '',
+        '',
+        'static func script_9_10() -> Array[Step]:',
+        '\treturn []',
+        '',
+        '',
+        "static var SIDE: Array[Step] = [S.stage('ship')]",
+        '',
+        '',
+        'static func _helper() -> Array[Step]:',
+        '\treturn [S.stage("palace")]',
+        '',
+      ].join('\n'),
+    );
+    const keys = new Set(['desert', 'lawn', 'interior', 'fair', 'road', 'study', 'ship', 'palace']);
+    const u = mapUsage(root, keys);
+    const seen = [...u].sort(([a], [b]) => a.localeCompare(b)).map(([k, x]) => `${k}: ${[...x.chapters].join(',')} ${[...x.scenes].sort().join(',')}`.trim());
+    expect(seen).toEqual(['fair: 9 9.1,9.9', 'palace: 9', 'road: 9 9.1', 'ship: 9', 'study: 9 9.1']);
+    expect([...lastScenes(root)]).toEqual([[9, '9.10']]);
+  });
+
+  it('gives each map its kind: an errand for the stages the TS kept in its errand files, the story\'s for the others', () => {
+    const kinds = Object.entries(exported.manifest.maps).map(([k, m]) => [k, m.kind] as const);
+    expect(kinds.filter(([, kind]) => kind === 'errand').map(([k]) => k).sort()).toEqual(
+      ['burnedQuarter', 'corfu', 'deckToDeck', 'dreamScraps', 'farms', 'lido', 'longWayRound', 'sailingQuays', 'tourney', 'wintercamp', 'zarastreets', 'zarawalls'],
+    );
+    expect(kinds.filter(([, kind]) => kind === 'greenzone').map(([k]) => k)).toEqual(['greenZone']);
+    expect(kinds.filter(([, kind]) => kind !== 'errand' && kind !== 'greenzone').every(([, kind]) => kind === 'story')).toBe(true);
   });
 });
 
@@ -134,7 +243,7 @@ describe('tiled import', () => {
     const f = file('study');
     const m = readTmj(dir, f);
     const w = m.width;
-    const old = rowsToGrid(STORY_MAPS.study.rows, STORY_MAPS.study.base);
+    const old = rowsToGrid(STORY_MAPS.study!.rows, STORY_MAPS.study!.base);
     const markers = layer(m, 'markers').data;
     const from = old.cells.findIndex((c) => c.marker === '7');
     const to = old.cells.findIndex((c, k) => k > from + 1 && !c.marker && !c.prop && c.ground === groundByName('floor'));
@@ -150,17 +259,19 @@ describe('tiled import', () => {
 
     const r = planImport(ROOT, dir);
     expect(r.ok, r.report).toBe(true);
-    expect([...r.writes.keys()]).toEqual([STORY]);
-    const text = r.writes.get(STORY)!;
-    const rows = literalRows(findRows(STORY, text, { container: 'STORY_MAPS', path: ['study'] }))!;
-    const want = rowsToGrid(STORY_MAPS.study.rows, STORY_MAPS.study.base);
+    // Only the study's own data file is written: the other maps' files stay as they were.
+    expect([...r.writes.keys()]).toEqual([MAP('study')]);
+    const text = r.writes.get(MAP('study'))!;
+    const rows = rowsIn(text);
+    const want = rowsToGrid(STORY_MAPS.study!.rows, STORY_MAPS.study!.base);
     want.cells[to] = { ...want.cells[to]!, marker: '7' };
     want.cells[from] = { ground: want.cells[from]!.ground };
     want.cells[propAt] = { ...want.cells[propAt]!, prop: 'desk' };
     want.cells[carpetAt] = { ground: groundByName('carpet')! };
     expect(rows).toEqual(gridToRows(want).rows);
-    // The other maps stay as they were.
-    expect(literalRows(findRows(STORY, text, { container: 'STORY_MAPS', path: ['jerusalem'] }))).toEqual([...STORY_MAPS.jerusalem.rows]);
+    // The rest of the file as it was, its size and checksum following the rows.
+    const { source, value } = readDataText(repoText(MAP('study')));
+    expect(text).toBe(serializeData(source, encData(mapFileValue({ ...value, rows })) as Record<string, unknown>));
     expect(r.maps.find((x) => x.key === 'study')!.lines.join('\n')).toMatch(/marker 7 moved/);
   });
 
@@ -269,25 +380,38 @@ describe('tiled import', () => {
     expect(planImport(ROOT, dir, { force: true }).ok).toBe(true);
   });
 
-  it('writes a structured map out in full, leaving the other generated maps alone', () => {
+  // Was "writes a structured map out in full, leaving the other generated maps alone": a TS map whose rows a
+  // generator made (structureStoryRows) became a literal, the other generated ones stayed calls. In the data files every
+  // map's rows are written out already: an edited one is written whole into its own file, and no other map's file is
+  // touched (the desert's rows were made by structureStoryRows, zara's still are in the TS).
+  it("writes an edited map whole into its own data file, leaving the other maps' files alone", () => {
     const dir = pkg();
     const f = file('desert');
     const m = readTmj(dir, f);
     const palm = gid(dir, f, m, (p) => p.prop === 'palm');
     const props = layer(m, 'props').data;
-    const grid = rowsToGrid(STORY_MAPS.desert.rows, STORY_MAPS.desert.base);
+    const grid = rowsToGrid(STORY_MAPS.desert!.rows, STORY_MAPS.desert!.base);
     const at = grid.cells.findIndex((c, k) => k > m.width * 2 && !c.prop && !c.marker && c.ground === groundByName('sand'));
     props[at] = palm;
     writeTmj(dir, f, m);
     const r = planImport(ROOT, dir);
     expect(r.ok, r.report).toBe(true);
-    const text = r.writes.get(STORY)!;
-    const rows = literalRows(findRows(STORY, text, { container: 'STORY_MAPS', path: ['desert'] }))!;
+    expect([...r.writes.keys()]).toEqual([MAP('desert')]);
+    const v = valueOf(r.writes.get(MAP('desert'))!);
+    const rows = v.rows as string[];
     expect(rows[Math.floor(at / m.width)]![at % m.width]).toBe(propByKind('palm')!.symbol);
-    expect(findRows(STORY, text, { container: 'STORY_MAPS', path: ['zara'] }).type).not.toBe('ArrayExpression');
+    expect(rows.filter((x, j) => x !== STORY_MAPS.desert!.rows[j]).length).toBe(1);
+    expect([v.theme, v.base, v.width, v.height]).toEqual([STORY_MAPS.desert!.theme, STORY_MAPS.desert!.base, m.width, m.height]);
+    expect(v.checksum).toBe(mapFileValue({ rows }).checksum);
+    expect(v.checksum).not.toBe(valueOf(repoText(MAP('desert'))).checksum);
+    expect(r.writes.has(MAP('zara'))).toBe(false);
   });
 
-  it('writes an edited Green Zone as literal rows, with a warning', () => {
+  // Was "writes an edited Green Zone as literal rows, with a warning": the TS's buildGreenZoneRows() call became a
+  // literal. In the data the Green Zone's rows are LEVEL_1.source.rows of godot/data/levels/level1.json (what the walk
+  // plays), the same file's buildGreenZoneRows and godot/data/maps/greenzone.json's rows, which the Godot tests keep
+  // equal: the edit lands in all three. The warning still holds (GREEN_ZONE_ROAD and the walk's own checks).
+  it('writes an edited Green Zone where the game reads it, with a warning', () => {
     const dir = pkg();
     const f = file('greenZone');
     const m = readTmj(dir, f);
@@ -298,10 +422,73 @@ describe('tiled import', () => {
     writeTmj(dir, f, m);
     const r = planImport(ROOT, dir);
     expect(r.ok, r.report).toBe(true);
-    const text = r.writes.get('src/content/levels/level1.ts')!;
-    const rows = literalRows(findRows('level1.ts', text, { container: 'LEVEL_1', path: ['source'] }))!;
+    expect([...r.writes.keys()].sort()).toEqual([LEVEL1, GREEN_ZONE_MAP].sort());
+    const level = valueOf(r.writes.get(LEVEL1)!);
+    const rows = (level.LEVEL_1 as { source: { rows: string[] } }).source.rows;
     expect(rows[Math.floor(at / m.width)]![at % m.width]).toBe('F');
+    expect(level.buildGreenZoneRows).toEqual(rows);
+    expect(level.GREEN_ZONE_ROAD).toEqual(valueOf(repoText(LEVEL1)).GREEN_ZONE_ROAD);
+    const map = valueOf(r.writes.get(GREEN_ZONE_MAP)!);
+    expect(map.rows).toEqual(rows);
+    expect(map.checksum).toBe(mapFileValue({ rows }).checksum);
     expect(r.report).toMatch(/the Green Zone \(1\.0\) changed/);
+  });
+
+  it("writes a map's own rows back byte for byte, every data file the import may write (the Green Zone's three included)", () => {
+    const entries = inventory(ROOT);
+    const texts = writeRows(ROOT, new Map(), entries.map((e) => ({ source: e.source, rows: e.rows })));
+    expect([...texts.keys()].sort()).toEqual([...Object.keys(STORY_MAPS).map(MAP), LEVEL1, GREEN_ZONE_MAP].sort());
+    for (const [f, text] of texts) expect(text, f).toBe(repoText(f));
+  });
+
+  it('reads the maps of the root it is given, and writes into that root\'s data files', () => {
+    // A root whose desert and Green Zone differ from the repository's by a tile, the desert's file with a source of its own.
+    const root = scratchRoot();
+    const desert = [...STORY_MAPS.desert!.rows];
+    const dj = desert.findIndex((r, j) => j > 1 && r.includes('-'));
+    desert[dj] = withTile(desert[dj]!, desert[dj]!.indexOf('-'), ':');
+    rewriteData(root, MAP('desert'), (v) => (v.rows = [...desert]), 'a test root');
+    const gz = [...(LEVEL_1.source as { rows: readonly string[] }).rows];
+    const gj = gz.findIndex((r, j) => j > 20 && r.includes('.'));
+    gz[gj] = withTile(gz[gj]!, gz[gj]!.indexOf('.'), ',');
+    rewriteData(root, LEVEL1, (v) => {
+      (v.LEVEL_1 as { source: { rows: string[] } }).source.rows = [...gz];
+      v.buildGreenZoneRows = [...gz];
+    });
+    rewriteData(root, GREEN_ZONE_MAP, (v) => (v.rows = [...gz]));
+    const inv = new Map(inventory(root).map((e) => [e.key, e]));
+    expect(inv.get('desert')!.rows).toEqual(desert);
+    expect(inv.get('greenZone')!.rows).toEqual(gz);
+    expect(inv.get('fair')!.rows).toEqual([...STORY_MAPS.fair!.rows]);
+    // The package (made from the repository) edits the desert: over the root's newer desert it is refused, then forced
+    // into the root's own file (its source kept, every other file of the root as it is).
+    const dir = pkg();
+    const f = file('desert');
+    const m = readTmj(dir, f);
+    const at = rowsToGrid(STORY_MAPS.desert!.rows, STORY_MAPS.desert!.base).cells.findIndex((c, k) => k > m.width * (dj + 2) && !c.prop && !c.marker && c.ground === groundByName('sand'));
+    layer(m, 'props').data[at] = gid(dir, f, m, (p) => p.prop === 'palm');
+    writeTmj(dir, f, m);
+    expect(planImport(ROOT, dir).ok).toBe(true);
+    const refused = planImport(root, dir);
+    expect(refused.ok).toBe(false);
+    expect(refused.report).toMatch(/changed in the repository since the export/);
+    const r = planImport(root, dir, { force: true });
+    expect(r.ok, r.report).toBe(true);
+    expect([...r.writes.keys()]).toEqual([MAP('desert')]);
+    const back = readDataText(r.writes.get(MAP('desert'))!);
+    expect(back.source).toBe('a test root');
+    expect((back.value.rows as string[])[Math.floor(at / m.width)]![at % m.width]).toBe(propByKind('palm')!.symbol);
+    // Green Zone rows that differ between the files that hold them: the export refuses the root.
+    rewriteData(root, GREEN_ZONE_MAP, (v) => (v.rows = [...(LEVEL_1.source as { rows: readonly string[] }).rows]));
+    expect(() => inventory(root)).toThrow(/the Green Zone's rows differ: godot\/data\/maps\/greenzone\.json \(rows\)/);
+  });
+
+  it('writes only rows, and only printable ones, into a data file', () => {
+    const rows = (bad: string) => [{ source: { file: MAP('desert'), path: ['rows'] }, rows: [...STORY_MAPS.desert!.rows.slice(0, 2), bad] }];
+    expect(() => writeRows(ROOT, new Map(), rows('S\tE'))).toThrow(/a row holds a character no map can hold/);
+    expect(() => writeRows(ROOT, new Map(), rows('S\u00e9E'))).toThrow(/a row holds a character no map can hold/);
+    expect(() => writeRows(ROOT, new Map(), [{ source: { file: MAP('desert'), path: ['theme'] }, rows: ['S.E'] }])).toThrow(/theme is not a map's rows/);
+    expect(() => writeRows(ROOT, new Map(), [{ source: { file: 'src/content/maps/storyMaps.ts', path: ['rows'] }, rows: ['S.E'] }])).toThrow(/is not a data file of godot\/data\//);
   });
 
   it('finds repainted tiles and cuts them back to their frame', () => {
@@ -326,7 +513,7 @@ describe('tiled import', () => {
     const r = planImport(ROOT, dir);
     expect(r.ok).toBe(true);
     expect(r.newMaps.map((n) => n.file)).toEqual(['maps/level-1/copy.tmj']);
-    expect(r.newMaps[0]!.rows).toEqual([...STORY_MAPS.study.rows]);
+    expect(r.newMaps[0]!.rows).toEqual([...STORY_MAPS.study!.rows]);
   });
 });
 
@@ -353,7 +540,7 @@ describe('tiled helpers', () => {
   });
 
   it("refuses a map whose '%' footprints no longer match its buildings, naming the building", () => {
-    const city = STORY_MAPS.city;
+    const city = { ...STORY_MAPS.city!, buildings: STORY_MAPS.city!.buildings! };
     const old = rowsToGrid(city.rows, city.base);
     expect(checkGrid(old, old, { buildings: city.buildings }).filter((x) => x.level === 'error')).toEqual([]);
     // The Great Church's back corner paved over in Tiled.
@@ -367,7 +554,7 @@ describe('tiled helpers', () => {
     const dir = pkg();
     const f = file('venice');
     const m = readTmj(dir, f);
-    const ship = STORY_MAPS.venice.buildings.find((b) => b.kind === 'vTransportI')!;
+    const ship = STORY_MAPS.venice!.buildings!.find((b) => b.kind === 'vTransportI')!;
     layer(m, 'ground').data[ship.j * m.width + ship.i] = gid(dir, f, m, (p) => p.ground === 'stone');
     writeTmj(dir, f, m);
     const r = planImport(ROOT, dir);
@@ -378,12 +565,12 @@ describe('tiled helpers', () => {
 
   it('refuses an edit of the rows of a stage a script writes (the city, Venice, Saint Mark\'s, the Lido)', () => {
     expect(Object.keys(GENERATED_STAGES).sort()).toEqual(['city', 'lido', 'stMarks', 'venice']);
-    for (const key of Object.keys(GENERATED_STAGES)) expect(STORY_MAPS[key as keyof typeof STORY_MAPS], key).toBeDefined();
+    for (const key of Object.keys(GENERATED_STAGES)) expect(STORY_MAPS[key], key).toBeDefined();
     // A prop set on an open tile of the Lido: harmless anywhere else, refused here, nothing written.
     const dir = pkg();
     const f = file('lido');
     const m = readTmj(dir, f);
-    const grid = rowsToGrid(STORY_MAPS.lido.rows, STORY_MAPS.lido.base);
+    const grid = rowsToGrid(STORY_MAPS.lido!.rows, STORY_MAPS.lido!.base);
     const at = grid.cells.findIndex((c, k) => k > m.width * 2 && !c.prop && !c.marker && c.ground === groundByName('sand'));
     layer(m, 'props').data[at] = gid(dir, f, m, (p) => p.prop === 'palm');
     writeTmj(dir, f, m);
@@ -392,7 +579,7 @@ describe('tiled helpers', () => {
     expect(r.writes.size).toBe(0);
     expect(r.report).toMatch(/this stage's rows are written by scripts\/venice\/ \(plan\.py, write\.py; docs\/VENICE\.md\) from its plan/);
     // The same edit on a stage made by hand goes in (the desert's, in the test above).
-    const issues = checkGrid(grid, grid, { buildings: STORY_MAPS.lido.buildings });
+    const issues = checkGrid(grid, grid, { buildings: STORY_MAPS.lido!.buildings });
     expect(issues.filter((x) => x.level === 'error')).toEqual([]);
   });
 
@@ -532,16 +719,15 @@ describe('tiled import: what people do in Tiled', () => {
     layer(m, 'ground').data[k] = gid(dir, f, m, (p) => p.ground === 'carpet');
     writeTmj(dir, f, m);
     const pm = man(dir);
-    pm.maps.study!.source = { file: '../outside.ts', container: 'STORY_MAPS', path: ['jerusalem'] };
+    // The package says the study's rows are outside the repository, in jerusalem's file.
+    pm.maps.study!.source = { file: '../godot/data/maps/jerusalem.json', path: ['rows'] };
     saveMan(dir, pm);
     const r = planImport(ROOT, dir);
     expect(r.ok, r.report).toBe(true);
-    expect([...r.writes.keys()]).toEqual([STORY]);
-    const text = r.writes.get(STORY)!;
-    expect(literalRows(findRows(STORY, text, { container: 'STORY_MAPS', path: ['jerusalem'] }))).toEqual([...STORY_MAPS.jerusalem.rows]);
-    const study = rowsToGrid(literalRows(findRows(STORY, text, { container: 'STORY_MAPS', path: ['study'] }))!, STORY_MAPS.study.base);
+    expect([...r.writes.keys()]).toEqual([MAP('study')]);
+    const study = rowsToGrid(rowsIn(r.writes.get(MAP('study'))!), STORY_MAPS.study!.base);
     expect(study.cells[k]!.ground).toBe(groundByName('carpet'));
-    expect(r.maps.find((x) => x.key === 'study')!.lines.join('\n')).toMatch(/its rows are now in src\/content\/maps\/storyMaps.ts/);
+    expect(r.maps.find((x) => x.key === 'study')!.lines.join('\n')).toMatch(/its rows are now in godot\/data\/maps\/study\.json \(rows\)/);
   });
 
   it('skips a map the game no longer has, unless it was edited', () => {
@@ -594,8 +780,8 @@ describe('tiled import: what people do in Tiled', () => {
     writeTmj(dir, f, m);
     const r = planImport(ROOT, dir);
     expect(r.ok, r.report).toBe(true);
-    const rows = literalRows(findRows(STORY, r.writes.get(STORY)!, { container: 'STORY_MAPS', path: ['study'] }))!;
-    expect(rowsToGrid(rows, STORY_MAPS.study.base).cells[wall]!.ground).toBe(0);
+    const rows = rowsIn(r.writes.get(MAP('study'))!);
+    expect(rowsToGrid(rows, STORY_MAPS.study!.base).cells[wall]!.ground).toBe(0);
     expect(r.report).toMatch(/layer "ground" is hidden: its ground are not read/);
 
     const dir2 = pkg();

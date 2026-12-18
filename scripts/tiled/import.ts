@@ -1,21 +1,24 @@
 /**
  * `npm run tiled:import -- <zip or folder>`: reads the maps edited in Tiled (a package made by
- * `npm run tiled:export`) and writes them back into the game: each changed map's rows into its source
- * file (src/content/maps/..., src/content/levels/level1.ts) and each changed floor design into both
+ * `npm run tiled:export`) and writes them back into the game: each changed map's rows into its data
+ * file (godot/data/maps/<key>.json; the Green Zone's into godot/data/levels/level1.json and
+ * godot/data/maps/greenzone.json, export.ts's GREEN_ZONE_SOURCE) and each changed floor design into both
  * art banks' manifests. Everything is checked first (one start, every marker the scenes read, known
  * tiles, the right floor art for the level, no edit over a newer change in the repository); with any
  * error nothing is written. Repainted tileset art is cut out and staged for delivery, not applied.
  * A report says what changed and which checks to run. docs/TILED.md has the workflow.
+ *
+ * Since phase 16 the maps are the Godot game's data (the TypeScript game's, src/, are frozen and never written).
  */
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
+import { dataText, decodeData, encData, mapFileValue, readData, readDataText } from '../shared/godotData';
+import { Ground } from '../shared/tables';
 import { BANK_DIRS, readManifest, sheetCell, type Bank, type EnvManifest, type FloorDesignJson } from './art';
-import { EXPORT_FORMAT, GREEN_ZONE_KEY, MANIFEST_FILE, inventory, type ExportManifest, type MapEntry } from './export';
-import { Ground } from '../../src/systems/world/tiles';
-import { STORY_MAPS, type MapKey, type StoryMap } from '../../src/content/maps/storyMaps';
+import { lastScenes } from './chapters';
+import { EXPORT_FORMAT, GREEN_ZONE_KEY, MANIFEST_FILE, dataName, inventory, valueAt, type ExportManifest, type MapEntry, type RowsLocator } from './export';
 import { FLOOR_GROUNDS, GENERATED_STAGES, GROUNDS, baseGround, checkGrid, groundByName, gridToRows, isMarker, markerCells, propByKind, rowsToGrid, sameGrid, type Cell, type Grid, type Issue } from './maps';
 import { crop, decodePng, encodePng, imageHash, type Rgba } from './png';
-import { lastScenes, replaceRows, type RowsLocator } from './source';
 import { readTiledMap, readTiledTileset, resolveGid, walkLayers, type TiledMap, type TiledTileLayer } from './tiledRead';
 import { extractZip, readZip } from './zip';
 
@@ -455,7 +458,7 @@ export interface MapReport {
 
 export interface ImportResult {
   ok: boolean;
-  /** Repository-relative file -> new text (sources and manifests), written unless a dry run. */
+  /** Repository-relative file -> new text (the maps' data files and the manifests), written unless a dry run. */
   writes: Map<string, string>;
   maps: MapReport[];
   floors: { key: string; change: 'added' | 'changed' | 'removed'; lines: string[] }[];
@@ -485,7 +488,60 @@ export function findPackage(dir: string): string {
   return found;
 }
 
-const sameLocator = (a: RowsLocator, b: RowsLocator) => a.file === b.file && a.container === b.container && a.path.join('\u0000') === b.path.join('\u0000');
+/** Where a locator puts a map's rows, every copy included, as one comparable text. */
+const placesOf = (l: RowsLocator) => [l, ...(l.copies ?? [])].map((x) => `${x.file}\u0000${(x.path ?? []).join('\u0000')}`).join('\u0001');
+const sameLocator = (a: RowsLocator, b: RowsLocator) => placesOf(a) === placesOf(b);
+/** A locator as the report names it: its file and the keys down to the rows. */
+const placeText = (l: RowsLocator) => `${l.file} (${l.path.join('.')})`;
+
+/**
+ * Each data file's text with the rows written where the locators say (a map file's width, height and checksum
+ * following: mapFileValue), the rest of each file as it was (dataText keeps its source and format), read back and
+ * checked. `base` holds the texts already worked out (file -> text).
+ */
+export function writeRows(root: string, base: ReadonlyMap<string, string>, writes: readonly { source: RowsLocator; rows: readonly string[] }[]): Map<string, string> {
+  const byFile = new Map<string, { path: string[]; rows: readonly string[] }[]>();
+  for (const w of writes) {
+    for (const row of w.rows) if (/[^ -~]/.test(row)) throw new Error(`a row holds a character no map can hold: ${JSON.stringify(row)}`);
+    for (const r of [w.source, ...(w.source.copies ?? [])]) {
+      const list = byFile.get(r.file) ?? [];
+      list.push({ path: r.path, rows: w.rows });
+      byFile.set(r.file, list);
+    }
+  }
+  const out = new Map<string, string>();
+  for (const [file, places] of byFile) {
+    const name = dataName(file);
+    const mapFile = name.startsWith('maps/');
+    const now = base.has(file) ? readDataText(base.get(file)!) : readData(root, name);
+    if (!now) throw new Error(`${file} does not exist`);
+    // The file without what the write changes (the rows; a map file's width, height and checksum), encoded.
+    const rest = (v: Record<string, unknown>) => {
+      const c = decodeData(encData(v, name)) as Record<string, unknown>;
+      for (const p of places) delete (valueAt(c, p.path.slice(0, -1)) as Record<string, unknown> | undefined)?.[p.path.at(-1)!];
+      if (mapFile) for (const k of ['width', 'height', 'checksum']) delete c[k];
+      return JSON.stringify(encData(c, name));
+    };
+    const was = rest(now.value);
+    let value = decodeData(encData(now.value, name)) as Record<string, unknown>;
+    for (const p of places) {
+      if (!p.path.length || !Array.isArray(valueAt(value, p.path))) throw new Error(`${file}: ${p.path.join('.')} is not a map's rows`);
+      (valueAt(value, p.path.slice(0, -1)) as Record<string, unknown>)[p.path.at(-1)!] = [...p.rows];
+    }
+    if (mapFile) value = mapFileValue(value);
+    // dataText keeps the file's own source and format.
+    const text = dataText(root, name, now.source, value);
+    // Read back: the rows where they were written, a map file's size and checksum following them, nothing else changed.
+    const back = readDataText(text);
+    for (const p of places) {
+      if (JSON.stringify(valueAt(back.value, p.path)) !== JSON.stringify(p.rows)) throw new Error(`${file}: the rows written for ${p.path.join('.')} do not read back the same`);
+    }
+    if (mapFile && JSON.stringify(encData(mapFileValue(back.value))) !== JSON.stringify(encData(back.value))) throw new Error(`${file}: its width, height or checksum do not follow its rows`);
+    if (back.source !== now.source || rest(back.value) !== was) throw new Error(`${file}: more than its rows would change`);
+    out.set(file, text);
+  }
+  return out;
+}
 
 /**
  * How a resize moved the old cells (Tiled's Resize Map takes an offset): the shift that lines up the
@@ -646,7 +702,7 @@ export function planImport(root: string, pkgDir: string, opts: { force?: boolean
       }
       continue;
     }
-    if (!sameLocator(entry.source, m.source)) rep.lines.push(`its rows are now in ${entry.source.file} (${[entry.source.container, ...entry.source.path].join('.')}), not where the export found them`);
+    if (!sameLocator(entry.source, m.source)) rep.lines.push(`its rows are now in ${placeText(entry.source)}, not where the export found them`);
     const now = rowsToGrid(entry.rows, entry.base);
     const repoChanged = !sameGrid(now, exportedGrid);
     const written = gridToRows(read.grid);
@@ -671,7 +727,7 @@ export function planImport(root: string, pkgDir: string, opts: { force?: boolean
     // How Tiled's Resize Map moved the old cells (to count real edits, not the shift).
     const shift = resizeShift(exportedGrid, target);
     if (rowsChanged) {
-      const buildings = key === GREEN_ZONE_KEY ? undefined : (STORY_MAPS[key as MapKey] as StoryMap | undefined)?.buildings;
+      const buildings = key === GREEN_ZONE_KEY ? undefined : entry.buildings;
       rep.issues.push(...checkGrid(next, now, { requireExit: key === GREEN_ZONE_KEY, buildings, generatedBy: GENERATED_STAGES[key] }));
       rep.lines.push(...diffLines(exportedGrid, next, shift));
       rep.rows = written.rows;
@@ -680,10 +736,9 @@ export function planImport(root: string, pkgDir: string, opts: { force?: boolean
         rep.issues.push({
           level: 'warning',
           message:
-            'the Green Zone (1.0) changed: its rows become a literal in src/content/levels/level1.ts in place of buildGreenZoneRows(); check GREEN_ZONE_ROAD (the road the balance tests walk), npm test, npm run smoke -- walk and npm run smoke:greenzone',
+            'the Green Zone (1.0) changed: its rows are written into godot/data/levels/level1.json (LEVEL_1.source.rows, the rows the walk plays, and buildGreenZoneRows) and godot/data/maps/greenzone.json; check GREEN_ZONE_ROAD (level1.json: the road the balance tests walk), npm run godot:test, npm run godot:smoke -- walk and npm run godot:smoke -- --edition=greenzone',
         });
       }
-      if (entry.form === 'expression' && key !== GREEN_ZONE_KEY) rep.lines.push('its rows were made by structureStoryRows(); they are now written out in full');
     }
 
     // The floor designs, level by level.
@@ -811,19 +866,18 @@ export function planImport(root: string, pkgDir: string, opts: { force?: boolean
   const writes = new Map<string, string>();
   let ok = !general.some((x) => x.level === 'error') && !maps.some((m) => m.issues.some((x) => x.level === 'error'));
   if (ok) {
-    // Only the maps' own sources and the two art manifests are ever written, inside the repository.
-    const allowed = new Set([...[...repo.values()].map((e) => e.source.file), ...Object.values(BANK_DIRS).map((d) => `${d}/manifest.json`)]);
+    // Only the maps' own data files and the two art manifests are ever written, inside the repository.
+    const allowed = new Set([
+      ...[...repo.values()].flatMap((e) => [e.source, ...(e.source.copies ?? [])].map((x) => x.file)),
+      ...Object.values(BANK_DIRS).map((d) => `${d}/manifest.json`),
+    ]);
     const inside = (file: string) => {
       const abs = resolve(root, file);
-      if (!allowed.has(file) || !abs.startsWith(resolve(root) + sep)) throw new Error(`refusing to write ${file}: not a map source or an art manifest of the repository`);
+      if (!allowed.has(file) || !abs.startsWith(resolve(root) + sep)) throw new Error(`refusing to write ${file}: not a map's data file or an art manifest of the repository`);
     };
     try {
-      for (const w of rowWrites) {
-        const file = w.source.file;
-        inside(file);
-        const text = writes.get(file) ?? readFileSync(join(root, file), 'utf8');
-        writes.set(file, replaceRows(file, text, w.source, w.rows));
-      }
+      for (const w of rowWrites) for (const x of [w.source, ...(w.source.copies ?? [])]) inside(x.file);
+      for (const [file, text] of writeRows(root, writes, rowWrites)) writes.set(file, text);
       if (floorPlan.size) {
         for (const bank of ['current', 'vibrant'] as const) {
           const file = `${BANK_DIRS[bank]}/manifest.json`;
@@ -832,7 +886,7 @@ export function planImport(root: string, pkgDir: string, opts: { force?: boolean
         }
       }
     } catch (e) {
-      // A source or a manifest failed its read-back check: nothing is written at all.
+      // A data file or a manifest failed its read-back check: nothing is written at all.
       writes.clear();
       ok = false;
       general.push({ level: 'error', message: `the edits could not be written: ${e instanceof Error ? e.message : String(e)}` });
@@ -885,11 +939,11 @@ function report(r: ImportResult, manifest: ExportManifest, last: ReadonlyMap<num
   if (touched.length && r.ok) {
     const scenes = [...new Set(touched.flatMap((m) => m.scenes))].filter((s) => s !== '1.0');
     const levels = [...new Set(touched.flatMap((m) => m.chapters))].filter((c) => c >= 2).sort((a, b) => a - b);
-    out.push('## Checks to run', '', '- `npm run build` and `npm test`');
-    if (scenes.length) out.push(`- \`npm run smoke -- ${scenes.join(' ')}\``);
-    for (const c of levels) out.push(`- \`npm run playtest -- --from ${c}.1 --to ${last.get(c) ?? `${c}.1`}\` (level ${c}, its action time must stay at 150 s or more)`);
-    if (touched.some((m) => m.key === GREEN_ZONE_KEY)) out.push('- `npm run smoke -- walk`, `npm run smoke:greenzone`');
-    out.push('- `npm run screens -- <the scenes' + "'" + ' scenarios>` and look at the maps', '');
+    out.push('## Checks to run', '', '- `npm run godot:test` and `npm test`');
+    if (scenes.length) out.push(`- \`npm run godot:smoke -- ${scenes.join(' ')}\``);
+    for (const c of levels) out.push(`- \`npm run godot:playtest -- --from ${c}.1 --to ${last.get(c) ?? `${c}.1`}\` (level ${c}, its action time must stay at 150 s or more)`);
+    if (touched.some((m) => m.key === GREEN_ZONE_KEY)) out.push('- `npm run godot:smoke -- walk`, `npm run godot:smoke -- --edition=greenzone`');
+    out.push('- `npm run godot:screens -- <the scenes' + "'" + ' scenarios>` and look at the maps', '');
   }
   return `${out.join('\n')}\n`;
 }

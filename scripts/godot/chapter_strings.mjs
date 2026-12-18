@@ -2,7 +2,7 @@
  * The chapters' string literals (docs/godot-port/phases/07-story-engine.md, step F; the format is also written down in
  * docs/godot-port/reference/skeleton-format.md): every string literal and template part of
  * src/content/campaign/chapters/chN.ts, in source order, read with Vite's TypeScript parser (oxc's `parseSync`, as
- * scripts/tiled/source.ts reads the maps), kept when it holds an uppercase letter and no lowercase one (game text is
+ * scripts/tiled/source.ts read the maps until phase 16), kept when it holds an uppercase letter and no lowercase one (game text is
  * uppercase), written as the fixture campaign/literals/chN (godot/tests/fixtures/campaign/literals/chN.json, source the
  * chapter's file). It catches the text a script builds inside closures at run time (ch3.ts's cook, the errands'
  * lines...), which the skeleton and text dumps never see: a GDScript tokenizer in the Godot test reads chN.gd's string

@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
  * The floor designs carried over to changed maps (scripts/floors/), run through Vite's module
- * runner so it reads the game's TypeScript maps as they are.
+ * runner so it can load its own TypeScript (scripts/floors/, scripts/shared/), which reads the
+ * Godot game's maps (godot/data/).
  *
  *   npm run floors -- [--base <git rev>] [--write]
  */
