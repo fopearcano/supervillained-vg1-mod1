@@ -73,7 +73,7 @@ jobs:
           ls "$TPL"
           bin/godot --headless --version
 
-      - name: The Pages folder (scripts/godot/pages.sh: Godot's import, the preset "Web Green Zone", build/pages/)
+      - name: "The Pages folder (scripts/godot/pages.sh - Godot's import, the preset Web Green Zone, build/pages/)"
         run: bash scripts/godot/pages.sh
 
       - uses: actions/upload-pages-artifact@v3
