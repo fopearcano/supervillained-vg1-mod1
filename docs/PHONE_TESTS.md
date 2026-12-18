@@ -277,3 +277,36 @@ read the current apps' saves).
   story's rows open the DEBUG menu until the story comes (phase 09). Hold a finger on the SUPERVILLAINED lettering for two
   seconds (or press F2 on a keyboard): the DEBUG menu (GREEN ZONE, OPTIONS, CONTROLS, CONFIRM, SPRITES, SOUNDS, STAGES,
   ART, QUIT); Back closes it.
+
+### The release builds (phase 17)
+
+Four Android apps from now on, all signed with the port's key, so each installs over the one before it with the same
+name: the test builds above (`SUPERVILLAINED-godot-debug.apk`, `SUPERVILLAINED-godot-greenzone-debug.apk`) and the
+**release builds** (`SUPERVILLAINED-godot-release.apk`, `SUPERVILLAINED-godot-greenzone-release.apk`), which install as
+the same two apps (SV GODOT and SV GZ GODOT) and replace them. A release build is the one to hand out: no DEBUG menu,
+the engine's release code, for both 64-bit and 32-bit ARM phones. Version 170 (`port-17`).
+- **Install** each release APK over its test build: it installs without uninstalling (the same key) and keeps that
+  app's saves. If Android refuses, uninstall the test app first and say so.
+- **The icon**: the purple square with the mint-green strokes and tree, as the current app; on Android 13 and later
+  with themed icons on (the wallpaper's colours), the Godot apps' icons turn to the theme's colours (the shape in one
+  colour); the current Capacitor app keeps its own colours.
+- **The splash**: opening the app shows the system splash (the icon's shape) and then the white screen with the blue
+  logo in the middle, as the current app's, before the title.
+- **No DEBUG menu**: holding a finger on the SUPERVILLAINED lettering for two seconds (or F2) opens nothing.
+- **The whole game**: NEW GAME to an ending, as in the test build; a level of each kind (a walk with a fight, an
+  errand, a beat game, a word game, the flying bridge, the city of level 7): say how smooth it is, and on which phone
+  (model and Android version), and where it stutters.
+- The checks above (Back on every screen, QUIT, SUPERVOID.CODE, LANDSCAPE, the notch, the screen kept on, the home
+  button and back) on the release builds.
+
+**iPhone**: GitHub > Actions > iOS build > Run workflow, under "Use workflow from" the branch `godot-port`: it builds
+`SUPERVILLAINED-ios-unsigned.ipa` (sideload it with your Apple ID, Sideloadly or AltStore) and a simulator app. The app
+is "SV GODOT" (bundle id `com.zampano.supervillained.godot`, beside the Capacitor app): portrait, full screen, no
+status bar, the screen kept on, the logo on white at launch.
+
+**The web builds** (phase 17): both are installable pages (a PWA): in Chrome on Android, the menu's "Install app" (or
+"Add to Home screen") puts the game on the home screen, full screen; on an iPhone, Safari's Share > Add to Home Screen.
+Once played, it opens with no network (from the copy the browser keeps; open it from the installed icon or from the
+address ending in `index.html`). The first time the Godot page opens where the TypeScript page was, it takes over the
+TypeScript game's saves of that browser (the settings, the Green Zone's bests and coins, the story), once; the old
+page's saves stay as they were. Until phase 18 the public page is still the TypeScript one.

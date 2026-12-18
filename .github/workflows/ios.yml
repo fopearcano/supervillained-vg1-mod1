@@ -1,62 +1,99 @@
-# Builds the iOS app on a GitHub-hosted Mac (this repository is public, so it costs nothing).
-# iPhone apps can only be compiled on macOS; the project itself (ios/) is made on any machine
-# with `npx cap add ios` / `npm run ios:sync`.
+# Builds the iOS app of the Godot game on a GitHub-hosted Mac (this repository is public, so it costs nothing):
+# docs/godot-port/phases/17-platforms-release.md, step C. An iPhone app can only be compiled on macOS: Godot exports
+# the Xcode project here (preset "iOS" of godot/export_presets.cfg, export_project_only) and xcodebuild builds it.
 #
-# Artifacts (Actions → this run → Artifacts):
-#  - SUPERVILLAINED-ios-unsigned.ipa: the device build, NOT signed. Install it on an iPhone with a
-#    sideloading tool that signs with your own Apple ID (for example Sideloadly or AltStore), or
-#    open ios/App/App.xcodeproj in Xcode on a Mac, pick your team under Signing & Capabilities
-#    and run it on the phone.
-#  - SUPERVILLAINED-ios-simulator.zip: App.app for the iOS Simulator (unzip, drag onto it).
+# Artifacts (Actions → this run → Artifacts → SUPERVILLAINED-ios):
+#  - SUPERVILLAINED-ios-unsigned.ipa: the device build, NOT signed. Install it on an iPhone with a sideloading tool
+#    that signs with your own Apple ID (for example Sideloadly or AltStore), or open the exported Xcode project on a
+#    Mac, pick your team under Signing & Capabilities and run it on the phone.
+#  - SUPERVILLAINED-ios-simulator.zip: SUPERVILLAINED.app for the iOS Simulator (unzip, drag onto it).
+#
+# During the port the app is the test build "SV GODOT" (bundle id com.zampano.supervillained.godot; the name from
+# godot/project.godot's config/name.ios), beside the Capacitor app; phase 18 gives it the real name and id.
 name: iOS build
 
-# Paused by the owner: no build at every push. Run it by hand (Actions -> iOS build -> Run workflow)
-# when an .ipa is wanted again; to bring the automatic builds back, restore the `push` trigger
-# (branches main and claude/**, paths ios/, src/, public/, assets/, index.html, package files,
-# capacitor.config.ts and this file).
+# Paused by the owner: no build at every push. Run it by hand: Actions -> iOS build -> Run workflow, and under
+# "Use workflow from" pick the branch godot-port (the Godot game; the default branch still builds nothing else).
 on:
   workflow_dispatch:
+
+env:
+  GODOT_VER: '4.8'
 
 jobs:
   build:
     runs-on: macos-15
-    timeout-minutes: 45
+    timeout-minutes: 60
+    defaults:
+      run:
+        # bash -eo pipefail: a failing command before a pipe (sync_art.py | tail) fails its step.
+        shell: bash
     steps:
       - uses: actions/checkout@v5
 
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-python@v5
         with:
-          node-version: 22
-          cache: npm
+          python-version: '3.12'
 
-      - name: Install
-        run: npm ci
+      - name: Pillow (scripts/godot/sync_art.py makes the title's frames with it)
+        run: pip3 install pillow
 
-      - name: Web build (typecheck + Vite) and copy into the iOS project
+      - name: Godot 4.8 for macOS (arm64, as the macos-15 runners) and the iOS export template (SHA-512 checked)
         run: |
-          npm run build
-          npx cap sync ios
+          TAG="${GODOT_VER}-stable"
+          BASE="https://github.com/godotengine/godot-builds/releases/download/$TAG"
+          mkdir -p "$RUNNER_TEMP/godot" && cd "$RUNNER_TEMP/godot"
+          curl -fsSL --retry 3 -o SHA512-SUMS.txt "$BASE/SHA512-SUMS.txt"
+          for f in "Godot_v${TAG}_macos.arm64.zip" "Godot_v${TAG}_export_templates.tpz"; do
+            curl -fsSL --retry 3 -o "$f" "$BASE/$f"
+            grep " $f\$" SHA512-SUMS.txt | shasum -a 512 -c -
+          done
+          unzip -q "Godot_v${TAG}_macos.arm64.zip"
+          TPL="$HOME/Library/Application Support/Godot/export_templates/${GODOT_VER}.stable"
+          mkdir -p "$TPL"
+          unzip -q -j -o "Godot_v${TAG}_export_templates.tpz" templates/version.txt templates/ios.zip -d "$TPL"
+          rm -f "Godot_v${TAG}_export_templates.tpz"
+          echo "GODOT=$RUNNER_TEMP/godot/Godot.app/Contents/MacOS/Godot" >> "$GITHUB_ENV"
+          "$RUNNER_TEMP/godot/Godot.app/Contents/MacOS/Godot" --headless --version
+
+      - name: The art copied into the Godot project, then imported
+        run: |
+          python3 -I scripts/godot/sync_art.py | tail -1
+          "$GODOT" --headless --path godot --import > build-import.log 2>&1 || { tail -40 build-import.log; exit 1; }
+          grep -E "^(ERROR|SCRIPT ERROR)" build-import.log | head -20 || true
+
+      - name: The Xcode project (preset "iOS")
+        run: |
+          python3 -I scripts/godot/app_version.py --check
+          mkdir -p "$PWD/build/ios"
+          "$GODOT" --headless --path godot --export-release "iOS" "$PWD/build/ios/SUPERVILLAINED.ipa" > build-export.log 2>&1 \
+            || { tail -40 build-export.log; exit 1; }
+          grep -E "^(ERROR|WARNING)" build-export.log | head -20 || true
+          test -d build/ios/SUPERVILLAINED.xcodeproj || { tail -40 build-export.log; echo "no Xcode project"; exit 1; }
+          ls -la build/ios
 
       - name: Device build (unsigned)
         run: |
-          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
+          xcodebuild -project build/ios/SUPERVILLAINED.xcodeproj -scheme SUPERVILLAINED -configuration Release \
             -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build/device \
-            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" DEVELOPMENT_TEAM="" build
           mkdir -p out/Payload
-          cp -R build/device/Build/Products/Release-iphoneos/App.app out/Payload/
+          cp -R build/device/Build/Products/Release-iphoneos/SUPERVILLAINED.app out/Payload/
           (cd out && zip -qry SUPERVILLAINED-ios-unsigned.ipa Payload)
 
       - name: Simulator build
         run: |
-          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
-            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build/sim \
-            CODE_SIGNING_ALLOWED=NO build
-          (cd build/sim/Build/Products/Release-iphonesimulator && zip -qry "$GITHUB_WORKSPACE/out/SUPERVILLAINED-ios-simulator.zip" App.app)
+          xcodebuild -project build/ios/SUPERVILLAINED.xcodeproj -scheme SUPERVILLAINED -configuration Release \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build/sim ARCHS=arm64 \
+            CODE_SIGNING_ALLOWED=NO DEVELOPMENT_TEAM="" build
+          (cd build/sim/Build/Products/Release-iphonesimulator && zip -qry "$GITHUB_WORKSPACE/out/SUPERVILLAINED-ios-simulator.zip" SUPERVILLAINED.app)
 
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: SUPERVILLAINED-ios
           path: |
             out/SUPERVILLAINED-ios-unsigned.ipa
             out/SUPERVILLAINED-ios-simulator.zip
+          if-no-files-found: warn
           retention-days: 30

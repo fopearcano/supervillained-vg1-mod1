@@ -19,6 +19,17 @@
  * without an alpha channel, as the App Store requires) and launch images (2732 px squares shown
  * "aspect fill", so the logo stays inside the part a phone shows).
  *
+ * And, when the Godot project exists (godot/project.godot: the port, docs/godot-port/phases/17-platforms-release.md),
+ * every image its export presets and project settings name, in godot/branding/ (the same art and the same rules):
+ *  - icon-192.png: the project icon and Android's main launcher icon (the whole art, as ic_launcher.png);
+ *  - adaptive-foreground-432.png, adaptive-background-432.png, adaptive-monochrome-432.png: Android's adaptive icon
+ *    at 432 px (108 dp at 4x): the shape inside the safe circle as ic_launcher_foreground.png, the art's background
+ *    colour, and the shape's coverage in white (Android 13's themed icon tints it);
+ *  - ios/icon-<n>.png: the iOS icons at every size the "iOS" preset names (the whole art, opaque, no alpha channel);
+ *  - web/icon-<n>.png: the web build's PWA icons at 144, 180 and 512 (the whole art, as the web icons);
+ *  - splash.png: Godot's boot splash (Android, iOS's launch screen, the web page while it loads): white, the logo in
+ *    the middle, as splash.png on a 1080 x 1920 screen (the boot splash keeps the image's aspect, on white).
+ *
  *   npm run ios:icons      (the same script)
  * No dependencies: a small PNG decoder/encoder over node:zlib and an area-average resize.
  */
@@ -32,6 +43,14 @@ const ICON_ART = 'branding/app-icon-source.png';
 const APP_ICON = 'branding/app-icon.png';
 const LOGO = 'branding/logo.png';
 const PUBLIC = 'public';
+const GODOT_PROJECT = 'godot/project.godot';
+const GODOT_BRANDING = 'godot/branding';
+/** The iOS icon sizes of the Godot "iOS" preset (iphone, ipad, notification, settings, spotlight, ios, app store). */
+const GODOT_IOS_SIZES = [40, 58, 60, 76, 80, 87, 114, 120, 128, 136, 152, 167, 180, 192, 1024];
+/** The PWA icons of the Godot web presets. */
+const GODOT_WEB_SIZES = [144, 180, 512];
+/** Godot's boot splash: a phone screen (it is shown keeping its aspect on white, so any screen sees the same logo). */
+const GODOT_SPLASH = { w: 1080, h: 1920 };
 const WHITE = [255, 255, 255, 255];
 const CLEAR = [0, 0, 0, 0];
 /** Colour distance from the background: up to CUT_NOISE a pixel is background, from CUT_SOLID all shape. */
@@ -318,6 +337,13 @@ function reach(shape, cx, cy) {
   return r;
 }
 
+/** The image's coverage in white (an adaptive icon's monochrome layer: the launcher keeps its alpha and tints it). */
+function whiteOf(img) {
+  const out = blank(img.w, img.h);
+  for (let k = 0; k < img.w * img.h; k++) out.data.set([255, 255, 255, img.data[k * 4 + 3]], k * 4);
+  return out;
+}
+
 const hex = (rgb) => `#${rgb.slice(0, 3).map((v) => v.toString(16).padStart(2, '0').toUpperCase()).join('')}`;
 
 // ------------------------------------------------------------------ build
@@ -405,4 +431,27 @@ if (existsSync(IOS_ASSETS)) {
     count++;
   }
 } else console.warn(`${IOS_ASSETS} not found: iOS icons skipped (run "npx cap add ios" first).`);
+// Godot (the port): the project icon, Android's launcher icons, the iOS icons, the PWA icons and the boot splash.
+if (existsSync(GODOT_PROJECT)) {
+  mkdirSync(join(GODOT_BRANDING, 'ios'), { recursive: true });
+  mkdirSync(join(GODOT_BRANDING, 'web'), { recursive: true });
+  const fg432 = resize(foreground, 432, 432);
+  for (const [file, png] of [
+    ['icon-192.png', encodePng(resize(art, 192, 192))],
+    ['adaptive-foreground-432.png', encodePng(fg432)],
+    ['adaptive-background-432.png', encodePng(blank(432, 432, bg))],
+    ['adaptive-monochrome-432.png', encodePng(whiteOf(fg432))],
+    ...GODOT_IOS_SIZES.map((n) => [`ios/icon-${n}.png`, n === 1024 ? icon1024 : encodePng(resize(art, n, n), { alpha: false })]),
+    ...GODOT_WEB_SIZES.map((n) => [`web/icon-${n}.png`, encodePng(resize(art, n, n))]),
+    [
+      'splash.png',
+      encodePng(pasteCentered(blank(GODOT_SPLASH.w, GODOT_SPLASH.h, WHITE), logoIn(logo, GODOT_SPLASH.w * 0.5, GODOT_SPLASH.h * 0.42)), {
+        alpha: false,
+      }),
+    ],
+  ]) {
+    writeFileSync(join(GODOT_BRANDING, file), png);
+    count++;
+  }
+} else console.warn(`${GODOT_PROJECT} not found: the Godot icons skipped.`);
 console.log(`wrote ${count} images: icons from ${ICON_ART} (background ${hex(bg)}), splash screens from ${LOGO}`);

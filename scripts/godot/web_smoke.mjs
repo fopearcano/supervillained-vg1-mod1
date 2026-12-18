@@ -35,9 +35,25 @@
  * parade-*.png; it fails as the edition's run does, and when a screen did not change where a key or the game's clock
  * should have changed it, or the list did not come back. The waits are wall-clock time (no hook in the page): the loss
  * is shot PARADE_LOST ms after the board opens, past the beats, the end's hold and STORY.MINI.RETRY_DELAY.
+ *
+ * Phase 17 (docs/godot-port/phases/17-platforms-release.md, step D), in the edition's run and in the full game's:
+ *  - the PWA: the export has index.manifest.json, index.service.worker.js and index.offline.html, the page links the
+ *    manifest and registers the service worker; loaded once more, it holds the files, and the page then starts with the
+ *    network cut off (offline);
+ *  - the save import (Storage.import_legacy_once, README D11): a fresh page of the same origin is given the TS game's
+ *    localStorage items as the TS wrote them (JSON.stringify's texts under "supervillained:<key>": the settings, the
+ *    Green Zone's records and coins, and for the full game a campaign: docs/baselines/save-first.json's, version 3, the
+ *    whole campaign played) and one item of another game; the Godot build is loaded, and its files under user:// (the
+ *    IndexedDB that Godot's web build keeps them in: "/userfs", store FILE_DATA) must hold each TS item's text byte for
+ *    byte, and the mark web-import.mark must list them; then a TS item changed and the page loaded again: the file is
+ *    not brought in again, and localStorage is left as it was.
+ *
+ *   npm run godot:websmoke -- --full               the full game's web build (preset "Web", release:
+ *                                                 scripts/godot/export.sh web, build/web/): the title, then the PWA and
+ *                                                 the save import with the campaign
  */
 import { execFileSync } from 'node:child_process';
-import { createReadStream, existsSync, mkdirSync, statSync, writeFileSync } from 'node:fs';
+import { createReadStream, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { dirname, extname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -58,6 +74,8 @@ const check = (ok, what) => {
 
 const BAND = process.argv.includes('--band');
 const PARADE = process.argv.includes('--parade');
+/** The full game's release web build (phase 17): the PWA and the save import with a campaign. */
+const FULL = process.argv.includes('--full');
 /** The full game's debug export (the DEBUG menu): the band's and the parade's runs. */
 const DEBUG_BUILD = BAND || PARADE;
 /** The parade (4.1): its first beat after the board opens (STORY.RHYTHM.START_DELAY), a beat (60 / STORY.PARADE.BPM),
@@ -65,12 +83,12 @@ const DEBUG_BUILD = BAND || PARADE;
 const PARADE_FIRST_BEAT = 2600;
 const PARADE_BEAT = 60000 / 72;
 const PARADE_LOST = 19000;
-const DEFAULT_DIST = DEBUG_BUILD ? 'build/web-debug' : 'build/web-greenzone';
+const DEFAULT_DIST = DEBUG_BUILD ? 'build/web-debug' : FULL ? 'build/web' : 'build/web-greenzone';
 const distArg = process.argv.indexOf('--dist');
 const dist = resolve(ROOT, distArg >= 0 ? process.argv[distArg + 1] ?? DEFAULT_DIST : DEFAULT_DIST);
 if (distArg < 0) {
-  console.log(DEBUG_BUILD ? 'websmoke: exporting "Web" as a debug build' : 'websmoke: exporting "Web Green Zone"');
-  execFileSync('bash', ['scripts/godot/export.sh', DEBUG_BUILD ? 'web-debug' : 'web-greenzone'], { cwd: ROOT, stdio: 'inherit' });
+  console.log(DEBUG_BUILD ? 'websmoke: exporting "Web" as a debug build' : FULL ? 'websmoke: exporting "Web"' : 'websmoke: exporting "Web Green Zone"');
+  execFileSync('bash', ['scripts/godot/export.sh', DEBUG_BUILD ? 'web-debug' : FULL ? 'web' : 'web-greenzone'], { cwd: ROOT, stdio: 'inherit' });
 }
 for (const f of ['index.html', 'index.js', 'index.wasm', 'index.pck']) {
   if (!existsSync(join(dist, f))) {
@@ -88,6 +106,8 @@ const TYPES = {
   '.svg': 'image/svg+xml',
   '.json': 'application/json',
 };
+/** The PWA's files (phase 17: the presets' progressive_web_app/enabled). */
+const PWA_FILES = ['index.manifest.json', 'index.service.worker.js', 'index.offline.html'];
 /** A plain static server for the export: a missing file is a 404 (no index.html fallback). */
 const server = createServer((req, res) => {
   const path = decodeURIComponent(new URL(req.url ?? '/', 'http://localhost').pathname);
@@ -183,6 +203,199 @@ const changed = (a, b) => {
   return n / (a.w * a.h);
 };
 
+/** Godot's shell hides its status overlay once the engine has started (or removes it). */
+const engineStarted = (page, timeout = 120000) =>
+  page.waitForFunction(() => {
+    const s = document.getElementById('status');
+    return !!document.querySelector('canvas') && (!s || getComputedStyle(s).display === 'none' || s.style.visibility === 'hidden');
+  }, null, { timeout });
+
+/** The files Godot's web build keeps under user:// (Emscripten's IDBFS: the database "/userfs", store FILE_DATA, each
+ * record a path and its bytes; user:// is "/userfs/godot/app_userdata/<the project's name>/"), as {path below user://:
+ * text}. Read only: a database not made yet reads as {}. */
+const userFiles = (page) =>
+  page.evaluate(async () => {
+    const names = (await indexedDB.databases()).map((d) => d.name);
+    if (!names.includes('/userfs')) return {};
+    const db = await new Promise((ok, ko) => {
+      const r = indexedDB.open('/userfs');
+      r.onsuccess = () => ok(r.result);
+      r.onerror = () => ko(r.error);
+    });
+    if (!db.objectStoreNames.contains('FILE_DATA')) return {};
+    const out = {};
+    await new Promise((ok, ko) => {
+      const req = db.transaction('FILE_DATA', 'readonly').objectStore('FILE_DATA').openCursor();
+      req.onerror = () => ko(req.error);
+      req.onsuccess = () => {
+        const c = req.result;
+        if (!c) return ok();
+        const v = c.value;
+        if (v && v.contents) out[String(c.key).replace(/^\/userfs\/godot\/app_userdata\/[^/]*\//, '')] = new TextDecoder().decode(v.contents);
+        c.continue();
+      };
+    });
+    db.close();
+    return out;
+  });
+
+/** The TS game's localStorage as the TS wrote it (JSON.stringify of its objects: storage.ts), keys without the prefix. */
+function tsItems(withCampaign) {
+  const items = {
+    settings: JSON.stringify({
+      muted: true,
+      music: 0.4,
+      sounds: 0.9,
+      textSpeed: 'fast',
+      difficulty: 'squire',
+      lives: 5,
+      controls: { swipeUp: 'sword', swipeDown: 'shield', doubleTap: 'bark', run: 'stick', switcher: true, hand: 'left' },
+      newArt: false,
+      world: 'curved',
+      landscape: false,
+      runDefaultV2: true,
+    }),
+    records: JSON.stringify({ 1: { score: 1234, stars: 3, time: 87.5 } }),
+    coins: JSON.stringify(17),
+  };
+  if (withCampaign) {
+    const save = JSON.parse(readFileSync(join(ROOT, 'docs/baselines/save-first.json'), 'utf8'));
+    items.story = JSON.stringify(save['supervillained:story']);
+  }
+  return items;
+}
+
+/**
+ * The PWA and the one-time import of the TS game's saves, on a fresh page of the export's origin (phase 17).
+ * `withCampaign`: the full game, whose campaign comes in too.
+ */
+async function pwaAndImport(browser, withCampaign) {
+  for (const f of PWA_FILES) check(existsSync(join(dist, f)), `the export has ${f} (the PWA)`);
+  const context = await browser.newContext({ viewport: { width: 400, height: 860 }, deviceScaleFactor: 1 });
+  const errs = [];
+  try {
+    const page = await context.newPage();
+    // The origin's localStorage, given before the game's first load (a 404 page of the same origin runs the script;
+    // its 404 is the only one, before the listeners).
+    const items = tsItems(withCampaign);
+    await page.goto(`http://127.0.0.1:${PORT}/__seed`);
+    await page.evaluate((all) => {
+      localStorage.clear();
+      for (const [k, v] of Object.entries(all)) localStorage.setItem(`supervillained:${k}`, v);
+      localStorage.setItem('another-game:save', '{"level":9}');
+    }, items);
+    let cutOff = false;
+    let onSeed = false;
+    const offlineMisses = [];
+    page.on('pageerror', (e) => errs.push(`pageerror: ${e.message}`));
+    page.on('console', (m) => {
+      // Offline, the browser's own requests outside the service worker's cache fail (listed below, not errors).
+      // The seed page's own 404 is expected (it is no file: only its origin is wanted).
+      if (onSeed) return;
+      if (m.type() === 'error' && !(cutOff && m.text().includes('ERR_INTERNET_DISCONNECTED'))) errs.push(`console: ${m.text()}`);
+    });
+    page.on('requestfailed', (r) => {
+      if (cutOff) offlineMisses.push(r.url().replace(`http://127.0.0.1:${PORT}/`, ''));
+      else errs.push(`requestfailed: ${r.url()} ${r.failure()?.errorText}`);
+    });
+    const t0 = Date.now();
+    await page.goto(`http://127.0.0.1:${PORT}/`, { waitUntil: 'load' });
+    await engineStarted(page);
+    console.log(`websmoke: import: the engine started in ${Date.now() - t0} ms`);
+    check(await page.evaluate(() => !!document.querySelector('link[rel="manifest"]')), 'the page links the PWA manifest');
+    // The files reach IndexedDB at Godot's next sync after they are written.
+    let files = {};
+    for (let k = 0; k < 40 && files['storage/web-import.mark'] === undefined; k++) {
+      await wait(500);
+      files = await userFiles(page);
+    }
+    const keys = Object.keys(items);
+    check(files['storage/web-import.mark'] !== undefined, `the import's mark is written (user files: ${Object.keys(files).join(', ') || 'none'})`);
+    let mark = [];
+    try {
+      mark = JSON.parse(files['storage/web-import.mark'] ?? '[]');
+    } catch {
+      mark = ['(no JSON)'];
+    }
+    check(JSON.stringify([...mark].sort()) === JSON.stringify([...keys].sort()), `the mark lists what came in (${mark.join(', ')})`);
+    for (const k of keys) {
+      check(files[`storage/${k}.json`] === items[k], `${k}: brought in with the TS's text byte for byte (${items[k].length} characters)`);
+    }
+    check(!Object.keys(files).some((f) => f.includes('another-game')), "another game's item is left out");
+    // The service worker: registered by the shell once the engine has started.
+    const registered = await page.evaluate(async () => {
+      for (let k = 0; k < 40; k++) {
+        const r = await navigator.serviceWorker.getRegistration();
+        if (r && r.active) return r.active.scriptURL;
+        await new Promise((ok) => setTimeout(ok, 250));
+      }
+      return null;
+    });
+    check(!!registered && registered.endsWith('index.service.worker.js'), `the service worker is registered and active (${registered})`);
+    // Never again. With the game closed (the seed page again): a TS item changed, one added, and one brought-in file
+    // removed from user:// (as a save the game removes, or one reset). Then the page loaded again, as the installed app
+    // opens it (the manifest's start_url, index.html: Godot's service worker caches the files by name, so it serves the
+    // page offline only there), the service worker now in charge: it keeps the engine's files as they come.
+    const markText = files['storage/web-import.mark'];
+    onSeed = true;
+    await page.goto(`http://127.0.0.1:${PORT}/__seed`);
+    await page.evaluate(async () => {
+      localStorage.setItem('supervillained:coins', '99');
+      localStorage.setItem('supervillained:later', '{"added":"after the import"}');
+      const db = await new Promise((ok, ko) => {
+        const r = indexedDB.open('/userfs');
+        r.onsuccess = () => ok(r.result);
+        r.onerror = () => ko(r.error);
+      });
+      const store = db.transaction('FILE_DATA', 'readwrite').objectStore('FILE_DATA');
+      const keysOf = await new Promise((ok) => {
+        const r = store.getAllKeys();
+        r.onsuccess = () => ok(r.result);
+      });
+      for (const k of keysOf) if (String(k).endsWith('/storage/records.json')) store.delete(k);
+      await new Promise((ok) => {
+        store.transaction.oncomplete = ok;
+      });
+      db.close();
+    });
+    check((await userFiles(page))['storage/records.json'] === undefined, 'a brought-in file removed while the game is closed');
+    onSeed = false;
+    await page.goto(`http://127.0.0.1:${PORT}/index.html`, { waitUntil: 'load' });
+    await engineStarted(page);
+    await wait(3000);
+    files = await userFiles(page);
+    check(files['storage/coins.json'] === items.coins, `a file there is not replaced on the next visit (coins: ${files['storage/coins.json']})`);
+    check(files['storage/records.json'] === undefined, 'a removed save is not brought back on the next visit');
+    check(files['storage/later.json'] === undefined, 'an item added to localStorage later is not brought in');
+    check(files['storage/web-import.mark'] === markText, 'the mark is as the first visit left it');
+    check(
+      (await page.evaluate(() => [localStorage.getItem('supervillained:settings'), localStorage.length])).join('|') ===
+        `${items.settings}|${keys.length + 2}`,
+      'localStorage is left as it was (only read)',
+    );
+    // Offline: the network cut off, the page loaded from the service worker's cache.
+    await context.setOffline(true);
+    cutOff = true;
+    const t1 = Date.now();
+    let offline = true;
+    try {
+      await page.reload({ waitUntil: 'load' });
+      await engineStarted(page, 60000);
+    } catch {
+      offline = false;
+    }
+    check(offline, `the page starts offline from the service worker's cache (${Date.now() - t1} ms)`);
+    const engineMissed = offlineMisses.filter((u) => /^index\.(html|js|wasm|pck)$/.test(u));
+    check(engineMissed.length === 0, `offline, the engine's files came from the cache (outside it: ${offlineMisses.join(', ') || 'nothing'})`);
+    await context.setOffline(false);
+    cutOff = false;
+    writeFileSync(join(OUT, `${withCampaign ? 'full' : 'edition'}-offline.png`), await page.screenshot());
+  } finally {
+    await context.close();
+  }
+  check(errs.length === 0, `no page or console error in the import's pages${errs.length ? `:\n  ${errs.slice(0, 12).join('\n  ')}` : ''}`);
+}
+
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const errors = [];
 const failed = [];
@@ -225,7 +438,14 @@ try {
   // The blurred, filmed park behind it: no flat colour over a fifth of the screen (the backdrop missing leaves the
   // game's background colour under the beams: phase 06's FilterStack bug).
   check(dominant(title) < 0.2, `the backdrop is drawn behind the title (the commonest colour covers ${(dominant(title) * 100).toFixed(1)} %)`);
-  if (BAND) {
+  if (FULL) {
+    // The full game's title (NEW GAME, CONTINUE, ...), then the PWA and the import with the campaign.
+    check(errors.length === 0, `no page or console error${errors.length ? `:\n  ${errors.slice(0, 12).join('\n  ')}` : ''}`);
+    check(failed.length === 0, `no failed request${failed.length ? `:\n  ${failed.join('\n  ')}` : ''}`);
+    check(bad.length === 0, `no 404 nor HTML for a file${bad.length ? `:\n  ${bad.join('\n  ')}` : ''}`);
+    await pwaAndImport(browser, true);
+    console.log(`websmoke: screenshots in ${relative(ROOT, OUT)}/ (${Date.now() - t0} ms)`);
+  } else if (BAND) {
     // F2: the DEBUG menu (a debug build); BAND is its tenth row (GREEN ZONE, OPTIONS, CONTROLS, CONFIRM, SPRITES,
     // SOUNDS, STAGES, PLAY SCENE, STORY UI, BAND).
     await press('F2');
@@ -340,6 +560,8 @@ try {
     check(errors.length === 0, `no page or console error${errors.length ? `:\n  ${errors.slice(0, 12).join('\n  ')}` : ''}`);
     check(failed.length === 0, `no failed request${failed.length ? `:\n  ${failed.join('\n  ')}` : ''}`);
     check(bad.length === 0, `no 404 nor HTML for a file${bad.length ? `:\n  ${bad.join('\n  ')}` : ''}`);
+    // Phase 17: the PWA and the import of the TS edition's saves (its settings, records and coins).
+    await pwaAndImport(browser, false);
     console.log(`websmoke: screenshots in ${relative(ROOT, OUT)}/ (${Date.now() - t0} ms)`);
   }
 } finally {

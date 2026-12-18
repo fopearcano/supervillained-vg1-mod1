@@ -48,9 +48,24 @@ func test_typed_gdscript_warnings_are_errors() -> void:
 
 func test_project_identity() -> void:
 	check_eq(_setting("application/config/name"), "SUPERVILLAINED", "name")
+	# The iOS app's home-screen name during the port (the iOS exporter's CFBundleDisplayName), as the Android test apps'
+	# "SV GODOT" beside the Capacitor app; phase 18 drops it with the real ids.
+	check_eq(_setting("application/config/name.ios"), "SV GODOT", "the iOS test app's name")
 	check_eq(_setting("application/run/main_scene"), "res://main.tscn", "main scene")
-	check_eq(_setting("application/config/icon"), "res://icon.png", "icon")
-	check(ResourceLoader.exists("res://icon.png"), "res://icon.png is there")
+	check_eq(_setting("application/config/icon"), "res://branding/icon-192.png", "icon")
+	check(ResourceLoader.exists("res://branding/icon-192.png"), "res://branding/icon-192.png is there")
+
+
+func test_the_boot_splash_is_the_apps_splash() -> void:
+	# Phase 17: the logo on white, as the Capacitor app's splash.png (scripts/gen-android-assets.mjs), shown whole on
+	# white whatever the screen (Keep), smoothed (the logo is no pixel art); Godot packs the image raw in every export.
+	check_eq(_setting("application/boot_splash/image"), "res://branding/splash.png", "the splash image")
+	check(FileAccess.file_exists("res://branding/splash.png"), "branding/splash.png is there")
+	check_eq(_setting("application/boot_splash/bg_color"), Color(1, 1, 1, 1), "on white")
+	check_eq(_setting("application/boot_splash/stretch_mode"), 1, "kept whole (Keep)")
+	check_eq(_setting("application/boot_splash/show_image"), true, "the image shown")
+	check_eq(_setting("application/boot_splash/use_filter"), true, "smoothed")
+	check_eq(_setting("application/boot_splash/minimum_display_time"), 0, "no wait added")
 
 
 func test_art_imports_the_same_everywhere() -> void:

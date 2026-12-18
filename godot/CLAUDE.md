@@ -27,8 +27,13 @@ npm run godot:smoke -- [ids|groups]     # sub-levels (by skips; --auto: the auto
 npm run godot:trace -- --story=3.2      # TS and Godot step by step; the first step that differs (07: both sides)
 node scripts/godot/trace_diff.mjs a.jsonl b.jsonl   # two traces compared (d: fields within 1e-6, the rest exactly)
 npm run godot:playtest -- [flags]       # the autopilot, headless; the report in the TS format
-npm run godot:web | godot:web:greenzone | godot:websmoke
+npm run godot:web | godot:web:greenzone | godot:websmoke [-- --full | --band | --parade]
 npm run godot:apk | godot:apk:greenzone | godot:release | godot:release:greenzone
+npm run godot:ios                   # the Xcode project into build/ios/ (built on GitHub's Mac: .github/workflows/ios.yml)
+npm run godot:pages                 # the Web Green Zone export as GitHub Pages serves it (build/pages/)
+npm run godot:licenses              # godot/LICENSES.txt (Godot's and the font's licences, packed in every export); -- --check
+python3 -I scripts/godot/app_version.py [--set <code> <name>]   # every preset's version from scripts/godot/version.json; --check
+node scripts/gen-android-assets.mjs # the icons and the boot splash into godot/branding/ (and the TS apps' own, unchanged)
 npm run godot:verify                # the gate before every push
 ```
 
@@ -661,6 +666,39 @@ Layers as in the TS (an import points down): `main.gd` and `core/flow` -> `conte
 - `godot/tools/check_import.gd` is the art importer's self-test on the Godot loader (`python3 -I
   scripts/art/import_brief.py --self-test` runs it on a copy): `godot --headless --path godot -s res://tools/check_import.gd
   -- <root> [--keys k1,k2]`.
+
+## Platforms and release (phase 17)
+
+- The presets (README, D10): "Web", "Web Green Zone" (both PWAs: `index.manifest.json`, `index.service.worker.js`,
+  `index.offline.html`), "Android" and "Android Green Zone" (debug, arm64), "Android Release" and "Android Green Zone
+  Release" (release, arm64 and armeabi-v7a, the same ids as the debug apps), "iOS" (`export_project_only`, bundle id
+  `com.zampano.supervillained.godot`, iOS 15, a placeholder team id: the workflow builds unsigned). Every preset packs
+  `*.json, LICENSES.txt` and leaves out `tests/*, tools/*, branding/*` (the exporters read the icons from the project;
+  Godot packs the project icon and the boot splash raw on its own); the Green Zone presets' filters are written by
+  `edition_filter.py` (three presets now). `test_export_presets.gd` checks them all.
+- One version for every app: `scripts/godot/version.json` (`{"code", "name"}`), written into the presets by
+  `python3 -I scripts/godot/app_version.py` (Android `version/code` and `version/name`; iOS `application/version` the
+  code, `application/short_version` "0.NN" for "port-NN"); `--check` runs in verify and before every export. A phase's
+  end sets it with `--set <code> <name>`, never by editing the presets.
+- Icons and the boot splash are generated, never drawn by hand: `node scripts/gen-android-assets.mjs` writes
+  `godot/branding/` (the 192 px icon, Android's adaptive layers at 432 with a monochrome one, the iOS sizes without
+  alpha, the PWA's 144, 180, 512, `splash.png`: the logo on white) from `branding/app-icon-source.png` and
+  `branding/logo.png`, and leaves the TS apps' files byte for byte as they were. `godot/LICENSES.txt` is written by
+  `godot/tools/write_licenses.gd` (`npm run godot:licenses`; `-- --check` in verify): a new Godot version changes it.
+- iOS: Godot 4.8 exports the Xcode project on Linux too (`npm run godot:ios`: build/ios/SUPERVILLAINED.xcodeproj, the
+  scheme SUPERVILLAINED, the pck beside it; it only warns that the .ipa needs macOS); `.github/workflows/ios.yml` does
+  the same export on macos-15 and builds the unsigned .ipa and the simulator app. The session cannot read Actions
+  results: the owner runs it (Actions > iOS build > Run workflow > Use workflow from: godot-port) and reports.
+- The web save import (README, D11): `Storage.import_legacy_once()` brings the TS game's `supervillained:<key>`
+  localStorage items in once, before the first Storage use of a run, on the web only (`JsLocalStorage.items`,
+  `port/js_local_storage.gd`, through JavaScriptBridge): each item whose file is missing is written with the TS's text,
+  then the mark `web-import.mark` in the storage folder stops it for good. Off the web it reads and writes nothing
+  (`Storage.legacy_items`, a tests' stand-in, empty). A mark or a file never starts with a dot: `DirAccess.get_files_at`
+  leaves hidden files out, so a folder emptied file by file (the tests' wipes) keeps them. Godot's web build keeps
+  user:// in IndexedDB (`/userfs`, store FILE_DATA, `godot/app_userdata/SUPERVILLAINED/...`): the web smoke reads it.
+- The PWA's service worker (Godot's own) caches the files by name and serves the page offline only at `index.html` (the
+  manifest's start_url); the folder's address offline is a network error, and the shell's splash `index.png` is not in
+  its cache (docs/BACKLOG.md).
 
 ## Tests
 

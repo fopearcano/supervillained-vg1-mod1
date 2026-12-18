@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Godot toolchain for the SUPERVILLAINED port on an Ubuntu 22.04/24.04 cloud container (root); docs/godot-port/SETUP.md.
-# Godot + export templates, Xvfb/GL/lavapipe, JDK 17, Android SDK (cmdline-tools, platform-tools, android-36,
+# Godot + export templates (web, Android, iOS), Xvfb/GL/lavapipe, JDK 17, Android SDK (cmdline-tools, platform-tools, android-36,
 # build-tools 36.1.0), editor settings, a fallback debug keystore. Idempotent, non-interactive, no secrets; <= 100 lines
 # of <= 200 bytes (it is also the cloud environment's setup script). Usage: bash setup.sh [path/to/godot/project]
 set -euo pipefail
@@ -45,16 +45,16 @@ else
 fi
 ln -sfn "$GDIR/godot" /usr/local/bin/godot
 
-# 3. Export templates: only what the port ships (web no-threads, Android, Linux x86_64 for tests).
+# 3. Export templates: only what the port ships (web no-threads, Android, iOS (phase 17), Linux x86_64 for tests).
 if [ "$(cat "$TPL/version.txt" 2>/dev/null)" = "$TPL_VER" ] && [ -f "$TPL/android_source.zip" ] \
-   && [ -f "$TPL/web_nothreads_release.zip" ]; then
+   && [ -f "$TPL/web_nothreads_release.zip" ] && [ -f "$TPL/ios.zip" ]; then
   log "export templates $TPL_VER: present"
 else
   fetch "SHA512-SUMS-$TAG.txt" "$BASE/SHA512-SUMS.txt"; T="Godot_v${TAG}_export_templates.tpz"; fetch "$T" "$BASE/$T"
   (cd "$DL" && grep " $T\$" "SHA512-SUMS-$TAG.txt" | sha512sum -c --quiet -)
   X="$DL/tpl-x"; rm -rf "${X:?}"; mkdir -p "$X" "$(dirname "$TPL")"
   unzip -q -o "$DL/$T" 'templates/version.txt' 'templates/icudt_godot.dat' 'templates/web_*' \
-    'templates/android_*' 'templates/linux_*.x86_64' -d "$X"
+    'templates/android_*' 'templates/ios.zip' 'templates/linux_*.x86_64' -d "$X"
   rm -rf "${TPL:?}"; mv "$X/templates" "$TPL"; rmdir "$X"; rm -f "$DL/$T"; log "templates installed: $(du -sh "$TPL" | cut -f1)"
 fi
 

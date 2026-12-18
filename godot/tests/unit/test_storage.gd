@@ -4,6 +4,8 @@ extends TestCase
 ## JSON, a round trip of every JSON value, remove, the folder made on the first write, what JSON.stringify refuses or
 ## leaves undefined.
 ## Each test works in a scratch folder (user://test-storage/storage/), removed after.
+## Phase 17: the web import of the TS game's localStorage items (Storage.import_legacy_once), through a stand-in for the
+## page's localStorage (Storage.legacy_items): what it brings, what it leaves, its mark, once and never again.
 
 const SCRATCH: String = "user://test-storage/storage/"
 const GAME_DIR: String = "user://storage/"
@@ -11,8 +13,12 @@ const GAME_DIR: String = "user://storage/"
 func _begin() -> void:
 	_wipe("user://test-storage/storage/")
 	Storage.dir = SCRATCH
+	Storage.legacy_items = Callable()
+	Storage._import_checked = ""
 
 func _end() -> void:
+	Storage.legacy_items = Callable()
+	Storage._import_checked = ""
 	_wipe("user://test-storage/storage/")
 	if DirAccess.dir_exists_absolute("user://test-storage/") and DirAccess.get_files_at("user://test-storage/").is_empty() \
 			and DirAccess.get_directories_at("user://test-storage/").is_empty():
@@ -107,4 +113,117 @@ func test_what_json_stringify_refuses_or_leaves_undefined() -> void:
 	Storage.set_value("k", func() -> void: pass)
 	check_eq(FileAccess.get_file_as_string(Storage.path_of("k")), "undefined", "the item's text")
 	check_eq(Storage.get_value("k", 0.0), 0.0, "after a function")
+	_end()
+
+# --- the web import (phase 17) -----------------------------------------------------------------------------------------
+
+## A stand-in for the page's localStorage: `items` as JsLocalStorage.items gives them, the calls counted in `seen`.
+static func _source(items: Dictionary, seen: Dictionary) -> Callable:
+	return func() -> Dictionary:
+		seen["calls"] = int(seen.get("calls", 0)) + 1
+		return items
+
+## A TS game's localStorage as the TS wrote it (JSON.stringify's texts), the keys without "supervillained:".
+const TS_SETTINGS: String = "{\"muted\":true,\"music\":0.4,\"sounds\":0.9,\"textSpeed\":\"fast\",\"difficulty\":\"squire\",\"lives\":5,\"newArt\":false,\"world\":\"curved\",\"landscape\":false,\"runDefaultV2\":true}"
+const TS_RECORDS: String = "{\"1\":{\"stars\":3,\"score\":1234,\"time\":87.5}}"
+
+func test_off_the_web_nothing_is_read_or_written() -> void:
+	_begin()
+	# The stand-in empty: JsLocalStorage.items, which off the web is never called and gives nothing.
+	check(not OS.has_feature("web"), "the tests run off the web")
+	check_eq(Storage.import_legacy_once(), PackedStringArray(), "nothing brought")
+	check_eq(Storage.get_value("settings", "none"), "none", "no item")
+	check(not DirAccess.dir_exists_absolute(SCRATCH), "no folder, no mark")
+	check_eq(JsLocalStorage.items(), {}, "localStorage reads as empty off the web")
+	_end()
+
+func test_the_ts_items_come_in_once_with_their_text_as_it_stands() -> void:
+	_begin()
+	var seen: Dictionary = {}
+	Storage.legacy_items = _source({"settings": TS_SETTINGS, "records": TS_RECORDS, "coins": "17"}, seen)
+	# The first read of any item brings every one in before it reads.
+	check_eq(Storage.get_value("coins", 0.0), 17.0, "the coins, brought in")
+	check_eq(int(seen.get("calls", 0)), 1, "localStorage read once")
+	check_eq(FileAccess.get_file_as_string(Storage.path_of("settings")), TS_SETTINGS, "the settings' text, byte for byte")
+	check_eq(FileAccess.get_file_as_string(Storage.path_of("records")), TS_RECORDS, "the records' text")
+	check_eq(Storage.get_value("records", {}), {"1": {"stars": 3.0, "score": 1234.0, "time": 87.5}}, "read as the TS reads them")
+	# The game's own reader of each, on the brought text: the TS's values.
+	var settings: Settings = Settings.load_settings()
+	check_eq(settings.muted, true, "SOUND off, from the TS save")
+	check_bits(settings.music, 0.4, "MUSIC 0.4")
+	check_eq(settings.text_speed, "fast", "TEXT fast")
+	check_eq(settings.difficulty, "squire", "SQUIRE")
+	check_eq(settings.new_art, false, "ART: CURRENT")
+	check_eq(settings.world, "curved", "WORLD curved")
+	check_eq(settings.landscape, false, "LANDSCAPE off")
+	check_bits(Records.load_coins(), 17.0, "the coins")
+	# The mark, with the keys it brought, and no temporary file left.
+	check_eq(JsJson.parse(FileAccess.get_file_as_string(SCRATCH + Storage.WEB_IMPORT_MARK)), ["settings", "records", "coins"],
+		"the mark lists what came in")
+	for f: String in DirAccess.get_files_at(SCRATCH):
+		check(not f.ends_with(".tmp"), "no temporary file (%s)" % f)
+	# Later reads, writes and removes in this run: localStorage is not read again.
+	Storage.set_value("coins", 18.0)
+	Storage.remove("records")
+	check_eq(int(seen.get("calls", 0)), 1, "still read once")
+	_end()
+
+func test_never_again_once_the_mark_is_there() -> void:
+	_begin()
+	var seen: Dictionary = {}
+	Storage.legacy_items = _source({"settings": TS_SETTINGS, "coins": "17"}, seen)
+	check_eq(Storage.import_legacy_once(), PackedStringArray(["settings", "coins"]), "brought in")
+	Storage.remove("coins")
+	# A new run (the next visit): the mark stops it; the removed item stays removed, localStorage is not read.
+	Storage._import_checked = ""
+	check_eq(Storage.get_value("coins", -1.0), -1.0, "a save removed stays removed")
+	check_eq(int(seen.get("calls", 0)), 1, "not read on the next visit")
+	check_eq(Storage.import_legacy_once(), PackedStringArray(), "nothing more")
+	# Another folder is another storage: looked at on its own.
+	Storage.dir = SCRATCH + "other/"
+	check_eq(Storage.get_value("coins", -1.0), 17.0, "another folder gets its import")
+	check_eq(int(seen.get("calls", 0)), 2, "read for that folder")
+	_end()
+
+func test_a_file_already_there_is_kept() -> void:
+	_begin()
+	Storage.set_value("settings", {"sound": true})
+	# The Godot build wrote first (with nothing to bring then): the mark is made at that first use.
+	check(FileAccess.file_exists(SCRATCH + Storage.WEB_IMPORT_MARK) == false, "no stand-in, off the web: no mark")
+	Storage._import_checked = ""
+	Storage.legacy_items = _source({"settings": TS_SETTINGS, "coins": "3"}, {})
+	check_eq(Storage.import_legacy_once(), PackedStringArray(["coins"]), "only the missing one")
+	check_eq(Storage.get_value("settings", {}), {"sound": true}, "the Godot file kept")
+	_end()
+
+func test_the_import_comes_before_a_first_write_or_remove() -> void:
+	_begin()
+	Storage.legacy_items = _source({"story": "{\"version\":3}", "coins": "4"}, {})
+	# The first use a remove: everything is brought in first, then the item removed (so it never comes back).
+	Storage.remove("story")
+	check_bits(Storage.get_value("coins", 0.0), 4.0, "the other item came in")
+	check(not FileAccess.file_exists(Storage.path_of("story")), "removed after it came in, and not brought back")
+	_end()
+	_begin()
+	# A first write: the import before it or after it gives the same (a file there is kept), so the write wins.
+	Storage.legacy_items = _source({"coins": "4"}, {})
+	Storage.set_value("coins", 9.0)
+	check_bits(Storage.get_value("coins", 0.0), 9.0, "a first write wins over the brought item")
+	_end()
+
+func test_what_the_import_refuses() -> void:
+	_begin()
+	var items: Dictionary = {".web-import": "[]", "": "1", "../out": "1", "a/b": "1", "sp ace": "1", "ok-key_1.x": "1",
+		"num": 5.0, "story-v1-backup": "{}"}
+	items[3] = "1"
+	Storage.legacy_items = _source(items, {})
+	check_eq(Storage.import_legacy_once(), PackedStringArray(["ok-key_1.x", "story-v1-backup"]),
+		"only plain keys with text")
+	check(not FileAccess.file_exists("user://test-storage/out.json"), "nothing written outside the folder")
+	_end()
+	_begin()
+	# A source that gives no Dictionary (localStorage unreadable): nothing brought, the mark made all the same.
+	Storage.legacy_items = func() -> Variant: return null
+	check_eq(Storage.import_legacy_once(), PackedStringArray(), "nothing")
+	check(FileAccess.file_exists(SCRATCH + Storage.WEB_IMPORT_MARK), "done: never looked at again")
 	_end()

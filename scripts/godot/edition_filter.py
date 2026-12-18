@@ -5,17 +5,17 @@ The TS edition (Vite's mode `greenzone`, vite.config.ts) ships only what its ent
 RUN icon among the sprites (src/greenZoneEdition.ts, EDITION_FILES), each environment bank cut down to the edition's
 zones (editionBank: the cut manifest and the files it names), the title's and the walk's music only (core/audio/files.ts:
 intro and greenzone; the level tracks are the story's, core/audio/storyMusic.ts), none of the story's sounds (the
-One-Dog Band's and the beat games', added by StoryFlow) and no story stage. Godot's presets "Web Green Zone" and
-"Android Green Zone" export every resource (`export_filter="all_resources"`, JSON data by `include_filter`) minus the
-`exclude_filter` this script writes from the edition data (godot/data/green_zone_edition.json and
-godot/data/edition/<bank>.json, exported from the TS by `npm run godot:dump`) and the art as scripts/godot/sync_art.py
-copies it into godot/art/:
+One-Dog Band's and the beat games', added by StoryFlow) and no story stage. Godot's presets "Web Green Zone", "Android
+Green Zone" and (phase 17) "Android Green Zone Release" export every resource (`export_filter="all_resources"`, JSON
+data and LICENSES.txt by `include_filter`) minus the `exclude_filter` this script writes from the edition data
+(godot/data/green_zone_edition.json and godot/data/edition/<bank>.json, exported from the TS by `npm run godot:dump`)
+and the art as scripts/godot/sync_art.py copies it into godot/art/:
 
-    python3 -I scripts/godot/edition_filter.py           write the two presets' filters into godot/export_presets.cfg
+    python3 -I scripts/godot/edition_filter.py           write the edition presets' filters into godot/export_presets.cfg
     python3 -I scripts/godot/edition_filter.py --check   exit 1 when they differ from what the data gives (verify.sh)
     python3 -I scripts/godot/edition_filter.py --list    print the excluded paths, one a line
 
-Excluded (paths relative to res://, as Godot's filters read them): the presets' own `tests/*, tools/*`; every sprite of
+Excluded (paths relative to res://, as Godot's filters read them): the presets' own `tests/*, tools/*, branding/*`; every sprite of
 godot/art/sprites/ that EDITION_FILES does not name; every file of each bank's folder that its cut manifest does not name
 (the bank's own manifest.json included: the edition reads the cut one from godot/data/edition/); godot/art/minigame-art/;
 every music file but WALK_MUSIC; the story's baked sounds (STORY_SOUND_GLOBS); the story's stages and plans
@@ -34,9 +34,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 PRESETS = ROOT / "godot" / "export_presets.cfg"
 DATA = ROOT / "godot" / "data"
-EDITION_PRESETS = ["Web Green Zone", "Android Green Zone"]
-# What every preset leaves out (the full game's presets have the same).
-BASE_EXCLUDES = ["tests/*", "tools/*"]
+EDITION_PRESETS = ["Web Green Zone", "Android Green Zone", "Android Green Zone Release"]
+# What every preset leaves out (the full game's presets have the same): the tests, the tools, and the icons and the
+# boot splash (phase 17: the exporters read them from the project; the boot splash and the project icon are packed raw).
+BASE_EXCLUDES = ["tests/*", "tools/*", "branding/*"]
 # The title's and the walk's music (src/core/audio/files.ts imports these two; tests/greenZoneEdition.test.ts checks it).
 WALK_MUSIC = {"music/intro-music.mp3", "music/greenzone-music.mp3"}
 # The story's synthesized sounds, baked (godot/art-baked/audio/): the One-Dog Band's (bandSounds.ts: band*) and the beat
