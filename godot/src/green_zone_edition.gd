@@ -1,14 +1,16 @@
 ## Port of src/greenZoneEdition.ts
 ## The Green Zone test edition (the export presets "Web Green Zone" and "Android Green Zone", entry
-## main_green_zone.gd): what its boot builds and the files it ships. The lists are data, exported from the TS by
-## `npm run godot:dump` into godot/data/green_zone_edition.json (the TS's plain data, which vite.config.ts reads);
+## main_green_zone.gd): what its boot builds and the files it ships. The lists are data, godot/data/
+## green_zone_edition.json (exported from the TS's plain data, which vite.config.ts reads, in phases 06 to 15);
 ## scripts/godot/edition_filter.py writes the presets' filters from them, and godot/tests/unit/test_green_zone_edition.gd
 ## checks them against the level data, the sprite manifest and the presets.
 ##
 ## (`class_name GreenZoneEdition`: the module's constants are static vars read from the JSON (EDITION_BOOT a
 ## Build.BootArt); `editionBank` is `edition_bank`, its result the inner class `EditionBank` (`manifest`, `files`); the
-## TS interface BankManifest is the manifest's Dictionary (JSON keys). The cut manifests of both banks are exported by
-## the dump into godot/data/edition/<bank>/manifest.json, which EnvironmentArt reads in the edition.)
+## TS interface BankManifest is the manifest's Dictionary (JSON keys). The cut manifests of both banks,
+## godot/data/edition/<bank>.json, which EnvironmentArt reads in the edition, are written with `edition_bank` by
+## godot/tools/export_tools_data.gd since phase 16 (`npm run godot:tools-data`, after an art delivery; the export
+## wrote them before).)
 class_name GreenZoneEdition
 extends RefCounted
 
@@ -54,8 +56,8 @@ class EditionBank extends RefCounted:
 		files = p_files
 
 
-## A bank cut down for the edition (the TS's vite.config.ts writes it; here the dump exports it into
-## godot/data/edition/). A zone the manifest lacks is an error (the TS throws) and gives null.
+## A bank cut down for the edition (the TS's vite.config.ts writes it; here godot/tools/export_tools_data.gd writes it
+## into godot/data/edition/). A zone the manifest lacks is an error (the TS throws) and gives null.
 static func edition_bank(manifest: Dictionary) -> EditionBank:
 	var zones: Dictionary = {}
 	var files: Array[String] = []

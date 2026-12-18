@@ -49,6 +49,7 @@
     "godot:bake:check": "node scripts/godot/bake_art.mjs --check",
     "godot:sounds": "timeout 600 godot --headless --path godot -s res://tools/bake_sounds.gd",
     "godot:sounds:check": "timeout 600 godot --headless --path godot -s res://tools/bake_sounds.gd -- --check",
+    "godot:tools-data": "timeout 600 godot --headless --path godot -s res://tools/export_tools_data.gd --",
     "godot:shot": "bash scripts/godot/shot.sh",
     "godot:screens": "bash scripts/godot/screens.sh",
     "godot:compare": "python3 -I scripts/godot/side_by_side.py",

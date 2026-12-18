@@ -26,6 +26,10 @@
 ## ints). A BuildingKind is a String. The catalogues are static Dictionaries (key order kept) of shared BuildingDefs, as
 ## the TS's `as const` objects: BUILDINGS holds the same objects as CITY_KINDS and VENICE_KINDS. The optional `landmark`
 ## and `water` are false when absent; `building_problems`'s optional zone is null when absent.
+## Since phase 16 the catalogue is data, godot/data/buildings.json (`CITY_KINDS`, `VENICE_KINDS`: each kind
+## `{a, b, height, landmark?, zone, water?}` in the TS's order), the one source the game and the tools read
+## (scripts/city/plan.py, scripts/venice/catalogue.py, scripts/shared/tables.ts); the TS's `L`, `H`, `VL`, `VH` and `W`
+## helpers wrote the same objects.
 ## `building_pieces` throws in the TS when the drawing is narrower than its footprint: here it logs that error and
 ## returns an empty list (rule 6; its caller, entities/building.gd, checks).
 ## Renamed (GDScript names): `isBuildingKind`, `buildingTexture`, `buildingFrame`, `blockFrame`, `footprintTiles`,
@@ -68,198 +72,34 @@ const CITY_ZONE: String = "ch07_constantinople"
 ## Venice's and the Lido's zone (level 3; 4.1's quays share it).
 const VENICE_ZONE: String = "ch03_venice"
 
-static func L(a: float, b: float, height: float) -> BuildingDef:
-	return BuildingDef.new(a, b, height, CITY_ZONE, true)
-
-static func H(a: float, b: float, height: float) -> BuildingDef:
-	return BuildingDef.new(a, b, height, CITY_ZONE)
+## The catalogue's data file (from phase 16 the source of the catalogue: see the header).
+const DATA: String = "res://data/buildings.json"
 
 ## The big Constantinople's kinds (none is drawn yet: each shows as its labelled block).
-static var CITY_KINDS: Dictionary[String, BuildingDef] = {
-	"hagiaSophia": L(6, 6, 155),
-	"hagiaEirene": L(4, 3, 126),
-	"boukoleon": L(7, 3, 118),
-	"palaceHall": L(4, 3, 44),
-	"octagon": L(3, 3, 113),
-	"pharos": L(2, 2, 163),
-	"chalke": L(3, 2, 93),
-	"justinianColumn": L(2, 2, 182),
-	"milion": L(2, 2, 88),
-	"senate": L(4, 2, 77),
-	"porphyryColumn": L(2, 2, 168),
-	"carvedColumn": L(2, 2, 168),
-	"basilica": L(5, 2, 89),
-	"quadrigaGate": L(3, 2, 117),
-	"standSeats": L(2, 4, 76),
-	"standArcade": L(2, 4, 76),
-	"standEnd": L(4, 2, 76),
-	"kathisma": L(2, 3, 103),
-	"obelisk": L(1, 1, 111),
-	"walledObelisk": L(1, 1, 121),
-	"serpentColumn": L(1, 1, 57),
-	"hercules": L(2, 2, 97),
-	"pedestal": L(2, 2, 34),
-	"tower": L(2, 2, 99),
-	"curtainI": L(2, 1, 58),
-	"curtainJ": L(1, 2, 58),
-	"mosque": L(3, 2, 72),
-	"niketasHouse": L(3, 2, 79),
-	"aqueduct": L(3, 1, 95),
-	"church": L(2, 2, 77),
-	"church2": L(2, 2, 77),
-	"church3": L(3, 3, 99),
-	"h11a": H(1, 1, 45),
-	"h11b": H(1, 1, 63),
-	"h11c": H(1, 1, 80),
-	"h11d": H(1, 1, 44),
-	"h11e": H(1, 1, 66),
-	"h11f": H(1, 1, 63),
-	"h11g": H(1, 1, 45),
-	"h11h": H(1, 1, 61),
-	"h21a": H(2, 1, 45),
-	"h21b": H(2, 1, 63),
-	"h21c": H(2, 1, 44),
-	"h21d": H(2, 1, 70),
-	"h21e": H(2, 1, 45),
-	"h21f": H(2, 1, 63),
-	"h21g": H(2, 1, 45),
-	"h12a": H(1, 2, 45),
-	"h12b": H(1, 2, 63),
-	"h12c": H(1, 2, 44),
-	"h12d": H(1, 2, 65),
-	"h12e": H(1, 2, 45),
-	"h12f": H(1, 2, 63),
-	"h12g": H(1, 2, 46),
-	"h22a": H(2, 2, 47),
-	"h22b": H(2, 2, 70),
-	"h22c": H(2, 2, 70),
-	"h22d": H(2, 2, 88),
-	"h22e": H(2, 2, 48),
-	"h22f": H(2, 2, 89),
-	"h31a": H(3, 1, 45),
-	"h31b": H(3, 1, 44),
-	"h31c": H(3, 1, 65),
-	"h31d": H(3, 1, 38),
-	"h13a": H(1, 3, 45),
-	"h13b": H(1, 3, 44),
-	"h13c": H(1, 3, 66),
-	"h13d": H(1, 3, 38),
-	"h32a": H(3, 2, 87),
-	"h32b": H(3, 2, 70),
-	"h32c": H(3, 2, 79),
-	"h32d": H(3, 2, 98),
-	"h32e": H(3, 2, 45),
-	"h23a": H(2, 3, 86),
-	"h23b": H(2, 3, 69),
-	"h23c": H(2, 3, 62),
-	"h23d": H(2, 3, 84),
-	"h23e": H(2, 3, 61),
-	"warehouse": H(3, 2, 61),
-	"warehouseJ": H(2, 3, 61),
-	"low11a": H(1, 1, 21),
-	"low11b": H(1, 1, 23),
-	"low11c": H(1, 1, 19),
-	"low11d": H(1, 1, 23),
-	"low11e": H(1, 1, 17),
-	"low11f": H(1, 1, 26),
-	"low11g": H(1, 1, 21),
-	"low21": H(2, 1, 22),
-	"low21b": H(2, 1, 21),
-	"low12": H(1, 2, 22),
-	"low12b": H(1, 2, 26),
-	"yard22": H(2, 2, 58),
-	"yard22b": H(2, 2, 58),
-}
-
-## A Venetian landmark, house, ship or boat (its height the brief's wall + roof, px).
-static func VL(a: float, b: float, height: float) -> BuildingDef:
-	return BuildingDef.new(a, b, height, VENICE_ZONE, true)
-
-static func VH(a: float, b: float, height: float) -> BuildingDef:
-	return BuildingDef.new(a, b, height, VENICE_ZONE)
-
-static func W(a: float, b: float, height: float) -> BuildingDef:
-	return BuildingDef.new(a, b, height, VENICE_ZONE, true, true)
+static var CITY_KINDS: Dictionary[String, BuildingDef] = _kinds("CITY_KINDS")
 
 ## Venice and the Lido in 1202 (level 3: the `venice`, `stMarks` and `lido` stages, content/maps/venicePlan.ts;
 ## docs/VENICE.md): the landmarks, the houses (`vh*` two storeys, `vl*` low: yard walls, sheds and boat-houses where a
 ## street lies behind them on screen), the ships and boats on the water (`...I` with their long axis along i, `...J`
 ## along j; the `...Dressed` ships are the fleet of the departure, 4.1), the camp on the Lido and the inside of Saint
 ## Mark's (`sm*`). None is drawn yet: each shows as its labelled block until the brief's drawings are delivered.
-static var VENICE_KINDS: Dictionary[String, BuildingDef] = {
-	"arsenaleGate": VL(4, 4, 64),
-	"arsenaleShed": VL(4, 4, 36),
-	"bragora": VL(3, 3, 48),
-	"ospizioOrseolo": VL(5, 3, 24),
-	"palazzoDucale": VL(6, 6, 72),
-	"procuratia": VL(4, 4, 48),
-	"procuratiaEnd": VL(4, 4, 48),
-	"sanGeminiano": VL(4, 3, 40),
-	"sanMarco": VL(6, 6, 88),
-	"sanMarcoCampanile": VL(2, 2, 200),
-	"sanMarcoCanonica": VL(6, 3, 48),
-	"sanNicolo": VL(3, 5, 60),
-	"sanNicoloCampanile": VL(2, 2, 120),
-	"sanNicoloMonastery": VL(4, 4, 38),
-	"sanZaccaria": VL(3, 4, 64),
-	"vHullOnStocks": VL(4, 2, 36),
-	"vh2x2b": VH(2, 2, 48),
-	"vh2x3b": VH(2, 3, 48),
-	"vh2x4a": VH(2, 4, 48),
-	"vh2x4b": VH(2, 4, 48),
-	"vh2x4c": VH(2, 4, 48),
-	"vh3x3a": VH(3, 3, 56),
-	"vh3x3b": VH(3, 3, 56),
-	"vh4x2a": VH(4, 2, 48),
-	"vh4x2b": VH(4, 2, 48),
-	"vh4x2c": VH(4, 2, 48),
-	"vl1x1a": VH(1, 1, 14),
-	"vl1x1b": VH(1, 1, 22),
-	"vl1x2a": VH(1, 2, 14),
-	"vl1x2b": VH(1, 2, 22),
-	"vl2x1a": VH(2, 1, 14),
-	"vl2x1b": VH(2, 1, 22),
-	"vl2x2a": VH(2, 2, 22),
-	"vl2x2b": VH(2, 2, 14),
-	"vl2x3a": VH(2, 3, 22),
-	"vl3x2a": VH(3, 2, 22),
-	"vl3x2b": VH(3, 2, 22),
-	"vl3x3a": VH(3, 3, 22),
-	"vDogeGalleyJ": W(1, 6, 60),
-	"vGalleyI": W(6, 1, 56),
-	"vGalleyIDressed": W(6, 1, 56),
-	"vGalleyJ": W(1, 6, 56),
-	"vGalleyJDressed": W(1, 6, 56),
-	"vRoundShipI": W(5, 2, 92),
-	"vRoundShipIDressed": W(5, 2, 92),
-	"vRoundShipJ": W(2, 5, 92),
-	"vRoundShipJDressed": W(2, 5, 92),
-	"vTransportI": W(4, 2, 80),
-	"vTransportIDressed": W(4, 2, 80),
-	"vTransportJ": W(2, 4, 80),
-	"vTransportJDressed": W(2, 4, 80),
-	"vBargeI": W(3, 1, 14),
-	"vBargeJ": W(1, 3, 14),
-	"vBannerBlue": VL(1, 1, 64),
-	"vBannerGreen": VL(1, 1, 64),
-	"vBannerRed": VL(1, 1, 64),
-	"vCouncilAwning": VL(3, 2, 26),
-	"vLandingShed": VL(3, 2, 26),
-	"vMarketBooth": VL(3, 2, 26),
-	"vPavilionA": VL(2, 2, 44),
-	"vPavilionB": VL(2, 2, 40),
-	"smAmbo": VL(2, 2, 40),
-	"smApse": VL(6, 3, 104),
-	"smCiborium": VL(2, 2, 64),
-	"smCutS": VL(2, 4, 16),
-	"smCutW": VL(4, 2, 16),
-	"smCutW3": VL(3, 2, 16),
-	"smPier": VL(1, 1, 72),
-	"smPierCut": VL(1, 1, 16),
-	"smScreen": VL(4, 1, 16),
-	"smWallE": VL(4, 2, 112),
-	"smWallN": VL(2, 4, 112),
-}
+static var VENICE_KINDS: Dictionary[String, BuildingDef] = _kinds("VENICE_KINDS")
+
+## One table of the catalogue's data file, each kind a BuildingDef in the file's order (the TS's `L(a, b, height)` is
+## `{a, b, height, landmark: true, zone}`, `W(...)` adds `water: true`); a missing or broken table logs an error and gives
+## none.
+static func _kinds(table: String) -> Dictionary[String, BuildingDef]:
+	var out: Dictionary[String, BuildingDef] = {}
+	var data: Variant = JsData.load(DATA)
+	var kinds: Variant = (data as Dictionary).get(table) if data is Dictionary else null
+	if not kinds is Dictionary:
+		push_error("Buildings: no %s in %s" % [table, DATA])
+		return out
+	for k: Variant in kinds:
+		var d: Dictionary = kinds[k]
+		out[str(k)] = BuildingDef.new(float(d["a"]), float(d["b"]), float(d["height"]), str(d["zone"]),
+			d.get("landmark", false) == true, d.get("water", false) == true)
+	return out
 
 ## Every building a map can place, every zone's (a key is unique across zones: tests/venicePlan.test.ts).
 static var BUILDINGS: Dictionary[String, BuildingDef] = _all_kinds()

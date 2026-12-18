@@ -1,7 +1,7 @@
 class_name JsData
 extends RefCounted
-## New, no TS twin: reads the game's data files exported from the TS (godot/data/*.json, `npm run godot:dump`;
-## docs/godot-port/README.md, section 7). They are JSON as the fixtures are: safe integers as JSON numbers (Godot's
+## New, no TS twin: reads the game's data files (godot/data/*.json: exported from the TS in phases 03 to 15, the source
+## since phase 16, written by the tools and godot/tools/export_tools_data.gd; docs/godot-port/README.md, section 7). They are JSON as the fixtures are: safe integers as JSON numbers (Godot's
 ## JSON reads every number as a float, exactly up to 2^53), every other double as the string "d:<16 hex digits>" (its
 ## IEEE-754 bits: Godot's decimal parser is not correctly rounded), decoded here to the double. Only a string of exactly
 ## that form is a number: any other string (a map row, a name) stays text. Keys keep the file's order (JS insertion
@@ -18,7 +18,7 @@ static func load(path: String) -> Variant:
 	if _cache.has(path):
 		return _cache[path]
 	if not FileAccess.file_exists(path):
-		push_error("JsData: no %s (npm run godot:dump)" % path)
+		push_error("JsData: no %s (godot/data/ holds the game's data)" % path)
 		return null
 	var raw: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
 	if raw == null:

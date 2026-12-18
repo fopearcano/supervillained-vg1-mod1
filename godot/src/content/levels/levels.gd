@@ -2,10 +2,10 @@
 class_name Levels
 extends RefCounted
 ## The playable levels (the Green Zone's), and the data of src/content/levels/level1.ts (DATA+PORT): its
-## GREEN_ZONE_ROAD, the rows `buildGreenZoneRows()` makes and LEVEL_1, exported from the TS into
-## godot/data/levels/level1.json (`npm run godot:dump`, scripts/godot/dump/data.dump.ts; the generator stays a TS check:
-## the dump fails unless LEVEL_1 holds its rows). A LevelDef is a Dictionary with the TS's keys (Level, "LevelDef"):
-## JsData's shared value, never changed.
+## GREEN_ZONE_ROAD, the rows `buildGreenZoneRows()` makes and LEVEL_1, in godot/data/levels/level1.json (exported from
+## the TS in phases 03 to 15, when the export failed unless LEVEL_1 held the generator's rows; since phase 16 the file is
+## the source, which `npm run tiled:import` writes: docs/godot-port/reference/phase16-design-note.md). A LevelDef is a
+## Dictionary with the TS's keys (Level, "LevelDef"): JsData's shared value, never changed.
 
 const DATA: String = "res://data/levels/level1.json"
 

@@ -3,11 +3,13 @@ class_name StoryMaps
 extends RefCounted
 ## The story's stages (STORY_MAPS: the story maps of storyMaps.ts and each level's errand stages of errands/*.ts, which
 ## errands/index.ts spreads into it), the themes' palettes (THEMES), what lies beyond an open edge (APRON_BY_THEME,
-## mapRows.ts) and the plans (cityPlan.ts, venicePlan.ts): data (README, section 7), exported from the TS by
-## scripts/godot/dump/data.dump.ts into godot/data/maps/<key>.json (the final rows, after `structureStoryRows`; its
-## `width`, `height` and `checksum` are the exporter's), godot/data/themes.json (with STORY_MAP_KEYS: STORY_MAPS's keys
-## in the TS's order) and godot/data/plans/{city,venice}.json, and read here once. `structureStoryRows` is applied by
-## the exporter (the runtime needs only the final rows) and is not ported.
+## mapRows.ts) and the plans (cityPlan.ts, venicePlan.ts): data (README, section 7), exported from the TS in phases 03 to
+## 15 into godot/data/maps/<key>.json (the final rows, after `structureStoryRows`; its `width`, `height` and `checksum`
+## are the exporter's), godot/data/themes.json (with STORY_MAP_KEYS: STORY_MAPS's keys in the TS's order) and
+## godot/data/plans/{city,venice}.json, and read here once. Since phase 16 those files are the source, written by the
+## tools (scripts/city/write.py, scripts/venice/write.py, npm run tiled:import; docs/godot-port/reference/
+## phase16-design-note.md) in the same format. `structureStoryRows` was applied by the exporter (the runtime needs only
+## the final rows) and is not ported.
 ##
 ## Types: ThemeKey and MapKey are Strings; a Palette is a Dictionary with the TS's keys (JsData's shared value: never
 ## changed, `duplicate(true)` first); a StoryMap (mapRows.ts) is the inner class below. The plans are JsData's values

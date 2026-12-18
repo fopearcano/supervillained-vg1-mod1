@@ -3,11 +3,11 @@
  * harness's Chromium for `<area>.dump.ts` (scripts/godot/dump/run.mjs imports the dump in the booted game's page), in
  * Node through Vite's ssrLoadModule for `<area>.node.dump.ts`. Nothing here touches src/.
  *
- * A dump module exports `dump(): (Fixture | DataFile)[] | Promise<...>`; run.mjs writes each fixture as
+ * A dump module exports `dump(): Fixture[] | Promise<Fixture[]>`; run.mjs writes each fixture as
  * godot/tests/fixtures/<area>/<name>.json, `{ "source": ..., "cases": ... }`, one case to a line, and notes it in
  * godot/tests/fixtures/INDEX.json. Godot reads them with `Fixtures.load("<area>/<name>")` (godot/tests/fixtures.gd).
- * A data file (`dataFile`: the game's data exported from the TS, README section 7) goes to godot/data/<path>.json
- * instead, read by the game with `JsData.load` (godot/src/port/js_data.gd).
+ * (Until phase 16 a dump could also export data files into godot/data/: since then those files are the source, written by
+ * the tools and the Godot game, docs/godot-port/reference/phase16-design-note.md.)
  */
 
 /** One fixture file: what run.mjs writes. `cases` is plain JSON, its doubles already encoded with `d`. */
@@ -124,55 +124,3 @@ export function fnv1a(bytes: ArrayLike<number>): number {
   return h >>> 0;
 }
 
-/**
- * A data file (docs/godot-port/README.md, section 7): what run.mjs writes as godot/data/<data>.json, not under
- * fixtures/ and not in INDEX.json, and checks fresh like a fixture (a file under godot/data/ that no dump made is stale,
- * godot/data/tools.json excepted: phase 16 writes it). Godot reads it with `JsData.load("res://data/<data>.json")`.
- */
-export interface DataFile {
-  /** The path under godot/data/, without .json ("maps/city", "manifest"). */
-  data: string;
-  /** The TS file(s) the data comes from (repository-relative, comma-separated). */
-  source: string;
-  /** The payload: its keys follow "source" in the file, in this order; every number already encoded (`encData`). */
-  value: Record<string, unknown>;
-}
-
-/**
- * A data file of `value`'s keys, every number encoded as a fixture's are (`d`: safe integers plain, every other double
- * as its "d:" bits; `encData`). The file is one JSON object, `{"source": ..., ...value}`, one top-level key to a line,
- * and a big table (an array or object whose JSON is over 100 characters) one entry to a line (run.mjs, `serializeData`).
- */
-export function dataFile(data: string, source: string, value: Record<string, unknown>): DataFile {
-  if ('source' in value) throw new Error(`dataFile ${data}: "source" is the file's own key`);
-  return { data, source, value: encData(value, data) as Record<string, unknown> };
-}
-
-/** A string JsData would read as a double ("d:" and 16 hex digits: godot/src/port/js_data.gd). */
-const DATA_BITS = /^d:[0-9a-f]{16}$/;
-
-/**
- * `enc` for data: arrays (and typed arrays) and plain objects walked, key order kept, every number through `d`; a key
- * whose value is undefined left out (JSON.stringify would drop it too), and anything JSON cannot hold faithfully
- * refused (a Set, a Map, a function, undefined in an array, a class instance, a DataView, a string of a double's form
- * that JsData would decode to a number): the export would lose it silently.
- */
-export function encData(v: unknown, where: string): unknown {
-  if (typeof v === 'number') return d(v);
-  if (typeof v === 'string' && DATA_BITS.test(v)) throw new Error(`dataFile ${where}: the text ${v} would be read as a double`);
-  if (typeof v === 'string' || typeof v === 'boolean' || v === null) return v;
-  if (Array.isArray(v) || (ArrayBuffer.isView(v) && !(v instanceof DataView))) {
-    return Array.from(v as ArrayLike<unknown>, (x, k) => {
-      if (x === undefined) throw new Error(`dataFile ${where}: undefined at [${k}]`);
-      return encData(x, `${where}[${k}]`);
-    });
-  }
-  if (typeof v === 'object') {
-    const proto = Object.getPrototypeOf(v);
-    if (proto !== Object.prototype && proto !== null) throw new Error(`dataFile ${where}: not plain data (${proto?.constructor?.name ?? proto})`);
-    const out: Record<string, unknown> = {};
-    for (const [k, x] of Object.entries(v as Record<string, unknown>)) if (x !== undefined) out[k] = encData(x, `${where}.${k}`);
-    return out;
-  }
-  throw new Error(`dataFile ${where}: a ${typeof v} is not data`);
-}

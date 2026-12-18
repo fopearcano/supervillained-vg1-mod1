@@ -68,9 +68,9 @@ func test_keeps_them_the_storys_kit_pieces_are_story_items_the_bands_strips_not(
 	for file: Variant in strips.values():
 		check(not GreenZoneEdition.EDITION_FILES.has(String(file)), "%s not shipped in the edition" % file)
 
-## The TS checks the text of briefArt.ts, the one format the importer reads and rewrites (`  key: 'path',` lines);
-## that file stays the TS's until phase 16 retargets the importer at godot/data/brief_art.json. Here, what that format
-## can hold, in the data file: a flat table of keys (a letter, then letters and digits) to non-empty one-line texts.
+## The TS checks the text of briefArt.ts, the one format the importer read and rewrote (`  key: 'path',` lines); since
+## phase 16 the importer reads and writes godot/data/brief_art.json itself (scripts/shared/godot_data.py). Here, what that
+## format can hold, in the data file: a flat table of keys (a letter, then letters and digits) to non-empty one-line texts.
 func test_is_written_in_the_one_format_the_importer_reads_and_rewrites() -> void:
 	var data: Variant = JsData.load("res://data/brief_art.json")
 	check(data is Dictionary, "brief_art.json is a JSON object")
@@ -84,6 +84,40 @@ func test_is_written_in_the_one_format_the_importer_reads_and_rewrites() -> void
 		check(key is String and key_form.search(str(key)) != null, str(key))
 		var v: Variant = strips[key]
 		check(v is String and str(v) != "" and not str(v).contains("\n") and not str(v).contains("'"), str(key))
+
+## Godot-only (phase 16): the TS's `brief()` ran as manifest.ts loaded, and the export held its result; since phase 16
+## the importer lists a strip in brief_art.json alone, so Manifest applies the list as it loads (`apply_brief`). A strip
+## listed for a key of the TS's brief() list gives that sprite its file, an unlisted one none, an empty or non-text
+## entry none, and a sprite the TS never wrapped keeps its own (here: none of them has one).
+func test_applies_the_importers_list_as_the_ts_brief_did_a_strip_listed_after_the_export_included() -> void:
+	var raw: Dictionary = JsData.load("res://data/manifest.json")["SPRITES"]
+	var made: Callable = func(strips: Dictionary) -> Dictionary[String, Manifest.SpriteDef]:
+		var out: Dictionary[String, Manifest.SpriteDef] = {}
+		for k: Variant in raw:
+			out[str(k)] = Manifest.SpriteDef.from_data(raw[k])
+		Manifest.apply_brief(out, strips)
+		return out
+	# Today's list gives the sprites as they load.
+	var today: Dictionary[String, Manifest.SpriteDef] = made.call(_brief_strips())
+	for k: String in Manifest.SPRITES:
+		check_eq(today[k].file, Manifest.SPRITES[k].file, k)
+	check_eq(Manifest.BRIEF_KEYS.size(), 15)
+	for k: String in Manifest.BRIEF_KEYS:
+		check(Manifest.SPRITES.has(k), k)
+	# A delivery after the export: a kit piece and the band's pulley listed, the lance taken off, odd entries ignored.
+	var later: Dictionary = {"kitPennon": "sprites/world-props/kitPennon.png", "bandPulley": "sprites/band/bandPulley.png",
+		"kitSurcoat": "sprites/world-props/kitSurcoat.png", "kitSpurs": "", "kitSaddle": 3, "tree": "sprites/x.png"}
+	var got: Dictionary[String, Manifest.SpriteDef] = made.call(later)
+	check_eq(got["kitPennon"].file, "sprites/world-props/kitPennon.png")
+	check_eq(got["bandPulley"].file, "sprites/band/bandPulley.png")
+	check_eq(got["kitSurcoat"].file, "sprites/world-props/kitSurcoat.png")
+	check_eq(got["kitLance"].file, "", "a strip no longer listed: none (the TS's def has no file of its own)")
+	check_eq(got["kitSpurs"].file, "", "an empty text is no strip (the TS's `file ?`)")
+	check_eq(got["kitSaddle"].file, "", "a number is no strip")
+	check_eq(got["tree"].file, today["tree"].file, "a sprite the TS never wrapped in brief() keeps its own")
+	for k: String in got:
+		if not Manifest.BRIEF_KEYS.has(k):
+			check_eq(got[k].file, today[k].file, k)
 
 # describe('the band's drawings from delivered strips')
 

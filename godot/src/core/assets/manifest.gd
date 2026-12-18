@@ -11,12 +11,12 @@ extends RefCounted
 ##   characters: `<key>_<anim>_<dir>_<frame>`   e.g. zampano_walk_NE_2
 ##   sprites:    `<key>_<variant>`              e.g. tree_1
 ##
-## Godot (DATA+PORT): the tables are data, exported from the booted TS game into godot/data/manifest.json
-## (`npm run godot:dump`, scripts/godot/dump/data.dump.ts) and read here once (JsData); the functions are ported.
+## Godot (DATA+PORT): the tables are data, exported from the booted TS game into godot/data/manifest.json in phases 03
+## to 15 (the source since phase 16) and read here once (JsData); the functions are ported.
 ## The TS builds CHARACTERS and SPRITES with private helpers (timedAnimation, brief, castDefs, the tables DELIVERED,
 ## BATTLE_ANIMS, BATTLE_COSTUMES, SUPPORTING_CAST, ZAMPANO_ANIMS, CAST_ANIMS, FULL_SET_KEYS): the export holds their
-## result, so they are not ported (briefArt.ts's BRIEF_STRIPS is in godot/data/brief_art.json; SPRITES holds every
-## `file` after `brief()`).
+## result, so they are not ported, but for `brief()` (`apply_brief`: briefArt.ts's BRIEF_STRIPS is godot/data/
+## brief_art.json, which the importer writes since phase 16; SPRITES applies it as it loads).
 ##
 ## Types: the TS string unions (AnimName, CastKey, CharacterKey, PlayableCharacterKey, ZampanoCostume, PlayAs,
 ## SpriteKey, Dir8) are Strings; the interfaces are the inner classes below (`AnimDef`, `CharacterDef`, `Body` for its
@@ -274,7 +274,31 @@ static func _sprites() -> Dictionary[String, SpriteDef]:
 		var d: Dictionary = v
 		for k: Variant in d:
 			out[str(k)] = SpriteDef.from_data(d[k])
+	apply_brief(out, _brief_strips())
 	return out
+
+
+## The sprites the TS wraps in `brief()` (manifest.ts: the knight's kit and the One-Dog Band's strips), in its order.
+const BRIEF_KEYS: Array[String] = ["kitPennon", "kitSpurs", "kitSurcoat", "kitLance", "kitSaddle", "kitCoif", "kitMittens",
+	"kitBridle", "kitWhetstone", "kitSeal", "kitHorseshoe", "kitHorn", "bandPulley", "bandNote", "bookPulley"]
+## The strips the art brief has delivered (briefArt.ts's BRIEF_STRIPS, key -> file under public/): written by the
+## importer (scripts/art/import_brief.py) since phase 16, where the TS's importer wrote briefArt.ts.
+const BRIEF_DATA: String = "res://data/brief_art.json"
+
+static func _brief_strips() -> Dictionary:
+	var d: Variant = JsData.load(BRIEF_DATA)
+	var strips: Variant = (d as Dictionary).get("BRIEF_STRIPS") if d is Dictionary else null
+	return strips if strips is Dictionary else {}
+
+## The TS's `brief(def)`, applied as the module loads, as the TS's is: a sprite of BRIEF_KEYS takes its delivered strip
+## once the importer lists one (`file`), else none (it keeps its drawing in code). The export held its result until phase
+## 16; an import since lists a strip in brief_art.json alone, so the game applies the list itself.
+static func apply_brief(sprites: Dictionary[String, SpriteDef], strips: Dictionary) -> void:
+	for key: String in BRIEF_KEYS:
+		if not sprites.has(key):
+			continue
+		var file: Variant = strips.get(key)
+		sprites[key].file = String(file) if file is String and file != "" else ""
 
 
 ## Zampanò in armour: the conical helmet's tip is 11 px over the eyes, the head near the middle.

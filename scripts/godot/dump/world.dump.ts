@@ -1,7 +1,7 @@
 /**
  * The world's fixtures (godot/src/systems/world/tiles.gd, level.gd, map.gd; godot/tests/unit/test_level.gd), computed
  * in the harness's Chromium with src/systems/world/level.ts and map.ts over the booted game's maps.
- * - `parsed_maps`: every map godot/data/maps/ holds (`data.dump.ts`: each stage of STORY_MAPS, then `greenzone`), parsed
+ * - `parsed_maps`: every map godot/data/maps/ holds (each stage of STORY_MAPS, then `greenzone`), parsed
  *   as the TS parses it (a story stage: `parseAsciiMap(rows, { base, requireExit: false })`, story/engine/stage.ts; the
  *   Green Zone: `loadLevel(LEVEL_1)`, the parser's defaults), one case to a map: { key, base, requireExit, width,
  *   height, ground: the FNV-1a of the ground bytes, counts: how many tiles of each Ground (0..13), props: [[kind, i, j]],

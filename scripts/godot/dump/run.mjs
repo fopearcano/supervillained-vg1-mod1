@@ -22,12 +22,10 @@
  * import): those join scripts/godot/config_quotients.json and config.gd is written again with them as exact
  * quotients. `--check` needs no Godot: the TS values and the committed list give the text.
  *
- * A dump may also make data files (`_lib.ts`, `dataFile`: the game's data exported from the TS, README section 7), written
- * as godot/data/<path>.json: one JSON object, "source" then the payload's keys, one top-level key to a line and a big
- * table one entry to a line (`serializeData`); not in INDEX.json, over 1 MB refused like a fixture. A file under
- * godot/data/ that no dump made is stale (godot/data/tools.json excepted: phase 16 writes it), checked in a run of every
- * area and in any run whose areas made a data file (only the area `data` makes them now: a second area making data
- * files would have to be run with it).
+ * godot/data/ is not the dump's (phase 16): from then its files are the source of the maps, plans, catalogue, the
+ * brief's strips and the rest the TS exported in phases 03 to 15 (the data area, data.dump.ts, retired), written by
+ * the tools and the Godot game (docs/godot-port/reference/phase16-design-note.md); a dump that makes a data file
+ * (`_lib.ts`, `dataFile`) is refused, and nothing under godot/data/ is checked here.
  *
  * godot/tests/fixtures/INDEX.json notes each fixture's area, name, source and the commit it was dumped at (kept while
  * the fixture does not change); `--check` ignores the commits. A fixture holds no commit id. A fixture over 1 MB is
@@ -52,11 +50,6 @@ import { launchBrowser, openStepped, startServer, stopServer } from '../../harne
 const DUMP_DIR = 'scripts/godot/dump';
 const FIXTURES = 'godot/tests/fixtures';
 const INDEX = join(FIXTURES, 'INDEX.json');
-const DATA = 'godot/data';
-/** Files under godot/data/ that no dump makes and that are not stale: written by the Godot game (phase 16). */
-const DATA_KEPT = new Set([join(DATA, 'tools.json')]);
-/** A data table whose JSON is longer than this is written one entry to a line. */
-const DATA_SPLIT = 100;
 const CONFIG_GD = 'godot/src/config/config.gd';
 const QUOTIENTS = 'scripts/godot/config_quotients.json';
 const MAX_BYTES = 1024 * 1024;
@@ -111,26 +104,6 @@ function serialize(f) {
     return keys.length ? `${head}{\n${keys.map((k) => `${JSON.stringify(k)}:${JSON.stringify(c[k])}`).join(',\n')}\n}}\n` : `${head}{}}\n`;
   }
   return `${head}${JSON.stringify(c)}}\n`;
-}
-
-/**
- * A data file as its file holds it: `{"source": ..., ...value}`, one top-level key to a line; a top-level array or
- * object whose JSON is over DATA_SPLIT characters one entry to a line (a map's rows, the manifest's characters).
- */
-function serializeData(f) {
-  const lines = [`{"source":${JSON.stringify(f.source)}`];
-  for (const [k, v] of Object.entries(f.value)) {
-    const flat = JSON.stringify(v);
-    const key = JSON.stringify(k);
-    if (flat.length > DATA_SPLIT && Array.isArray(v) && v.length) {
-      lines.push(`${key}:[\n${v.map((x) => JSON.stringify(x)).join(',\n')}\n]`);
-    } else if (flat.length > DATA_SPLIT && v && typeof v === 'object' && !Array.isArray(v) && Object.keys(v).length) {
-      lines.push(`${key}:{\n${Object.entries(v).map(([kk, x]) => `${JSON.stringify(kk)}:${JSON.stringify(x)}`).join(',\n')}\n}`);
-    } else {
-      lines.push(`${key}:${flat}`);
-    }
-  }
-  return `${lines.join(',\n')}\n}\n`;
 }
 
 /** Every file under a folder (recursively), as paths joined to it. */
@@ -210,23 +183,11 @@ let browser = null;
 let page = null;
 let code = 0;
 
-/** Data files made: path -> { area, data }. */
-const dataMade = new Map();
-
 function take(area, list, file) {
   if (!Array.isArray(list)) throw new Error(`dump: ${file}: dump() must return an array of fixtures`);
   for (const f of list) {
     if (f && typeof f === 'object' && 'data' in f) {
-      if (typeof f.data !== 'string' || !/^[A-Za-z0-9_]+(\/[A-Za-z0-9_]+)*$/.test(f.data)) throw new Error(`dump: ${file}: bad data file path ${f.data}`);
-      if (!f.value || typeof f.value !== 'object' || Array.isArray(f.value)) throw new Error(`dump: ${file}: data file ${f.data}: its value is an object`);
-      const path = join(DATA, `${f.data}.json`);
-      if (DATA_KEPT.has(path)) throw new Error(`dump: ${file}: ${path} is written by the Godot game, not by a dump`);
-      if (made.has(path)) throw new Error(`dump: data file ${f.data} made twice`);
-      const text = serializeData(f);
-      if (Buffer.byteLength(text) > MAX_BYTES) throw new Error(`dump: data file ${f.data} is ${Buffer.byteLength(text)} bytes: over 1 MB, split it`);
-      made.set(path, text);
-      dataMade.set(path, { area, data: f.data });
-      continue;
+      throw new Error(`dump: ${file} makes the data file ${f.data}: godot/data/ is the source since phase 16 (the data area retired), no dump writes it`);
     }
     if (f.area !== area) throw new Error(`dump: ${file} made a fixture of area ${f.area}`);
     if (!/^[a-z0-9_.-]+(\/[a-z0-9_.-]+)*$/.test(f.name) || f.name.split('/').some((p) => /^\.+$/.test(p))) throw new Error(`dump: ${file}: bad fixture name ${f.name}`);
@@ -317,11 +278,6 @@ try {
     }
   }
 
-  // The data files no dump made: in a run of every area, or when the areas run made data files.
-  if (!ONLY || dataMade.size) {
-    for (const p of filesUnder(DATA)) if (!made.has(p) && !DATA_KEPT.has(p)) stale.push(p);
-  }
-
   const index = readJson(INDEX, { fixtures: {} });
   const nextIndex = { fixtures: {} };
   for (const [key, e] of Object.entries(index.fixtures)) if (!inScope(e.area)) nextIndex.fixtures[key] = e;
@@ -351,7 +307,7 @@ try {
       console.error(`dump:check: stale (run npm run godot:dump):\n  ${differ.join('\n  ')}`);
       code = 1;
     } else {
-      console.log(`dump:check: ${entries.size} fixtures${dataMade.size ? `, ${dataMade.size} data files` : ''}${withConfig ? ' and config.gd' : ''} up to date`);
+      console.log(`dump:check: ${entries.size} fixtures${withConfig ? ' and config.gd' : ''} up to date`);
     }
   } else {
     /** The files this run changed (a fixture that did not change keeps the commit it was dumped at). */
@@ -364,7 +320,6 @@ try {
     }
     const written = changed.size;
     for (const p of stale) rmSync(p, { recursive: true });
-    if (stale.some((p) => p.startsWith(DATA + '/'))) pruneEmpty(DATA);
     for (const area of areas) pruneEmpty(join(FIXTURES, area));
     const text = indexText((key) => {
       const e = entries.get(key);
@@ -374,7 +329,7 @@ try {
       return kept ? old.commit : head;
     });
     if (!same(INDEX, text)) writeFileSync(INDEX, text);
-    console.log(`dump: ${entries.size} fixtures${dataMade.size ? `, ${dataMade.size} data files` : ''} (${written} written${stale.length ? `, ${stale.length} stale removed` : ''})`);
+    console.log(`dump: ${entries.size} fixtures (${written} written${stale.length ? `, ${stale.length} stale removed` : ''})`);
 
     if (withConfig && READBACK) {
       let differ = readback();
