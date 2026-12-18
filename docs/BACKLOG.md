@@ -769,3 +769,18 @@ anything a port session would like to change waits here for the switch-over (pha
   camera, `band-radiator` caught one side of a race in its own scenario. After the switch-over the Godot screens are the
   reference (docs/screens-godot/); the TS's are not shot again. Phase 15.
 
+- The tools' notes found in phase 16 (none changes the game; each waits for the switch-over): `scripts/venice/catalogue.py`'s
+  `check_names()` (no Venetian kind named like a city one) is called by nothing, before phase 16 and since (only
+  `tests/planWriters.test.ts` runs it): wire it into `scripts/venice/plan.py`. Both plan writers take an unknown flag
+  silently (`--chek` writes), and `scripts/venice/write.py --root` with no folder fails with a traceback, not the usage
+  line. The Tiled export gives a map its `kind` (errand or story) from its data file's `source` line, the TS file it was
+  exported from: a map added by hand after phase 16 is a `story` map whatever it is (the kind is informational: a
+  `.tmj` property and the manifest's field); and `scripts/tiled/chapters.ts` counts a stage call for its sub-level only
+  when `SubLevelDef.new`'s fifth argument names a function (a script written as a lambda there would count for its level
+  only; no chapter does it). `scripts/art/brief_pages.py`'s page text names `src/core/assets/terrainArt.ts`
+  (`terrainEdgeFrames`): it should name the Godot file once the TS is gone (rewording it rewrites the committed pages).
+  Phase 16.
+- Since phase 16 the frozen TS game no longer learns of a kit piece or band strip delivered after it
+  (`src/core/assets/briefArt.ts` is not written: the importer lists strips in `godot/data/brief_art.json`, which the Godot
+  game applies at load); the atlases, frames and buildings still reach both games through `public/`. Nothing to do at
+  the switch-over, when the TS goes. Phase 16.

@@ -675,8 +675,11 @@ No port session is running now.
    `docs/godot-port/phases/COMMON.md`. Run `npm install` and `npm run godot:setup`.
 3. Import the delivery as `docs/art-brief/level3/README.md` and the root CLAUDE.md say (dry run, read IMPORT.md, then
    the real import and its checks).
-4. Then `npm run godot:dump`, `npm run godot:bake` and `npm run godot:prepare` (each once its phase has made it:
-   STATUS.md says which phases are done) and always `npm run godot:verify`, which must pass.
+4. Then, from phase 16 on (STATUS.md says which phases are done): `npm run godot:tools-data` (the Green Zone edition's
+   cut manifests follow the banks' manifests the import changed), `python3 -I scripts/godot/edition_filter.py` (its
+   export filter follows the files) and `npm run godot:prepare`; before phase 16, `npm run godot:dump`,
+   `npm run godot:bake` and `npm run godot:prepare` (each once its phase has made it). Always `npm run godot:verify`,
+   which must pass.
 5. Write the delivery under "TS changes" in STATUS.md, commit, push to godot-port first, then to your branch
    (`git push origin HEAD:godot-port`, then `git push origin HEAD`; never force). Send me the import report and the
    screens the README asks for.

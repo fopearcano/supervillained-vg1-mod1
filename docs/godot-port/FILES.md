@@ -379,7 +379,7 @@ refuses a missing class); the note says which cases come in a later phase, and t
 | `tests/actionGamesInput.test.ts` | 319 | `godot/tests/unit/test_action_games_input.gd` | GDScript unit + fixtures | 11 | done (0c9e0ff) | every it() + the action_games runs (presses, keys, the autopilot at each difficulty and two skills, upright and sideways) as traces |
 | `tests/ambush.test.ts` | 240 | `godot/tests/unit/test_ambush.gd` | GDScript unit + fixtures | 05 | done (0c66bc4) | every it() (16 methods: the it.each as two) + 6 fixture checks: ambush/director, director_edges, director_random, stands, runs, entries |
 | `tests/apron.test.ts` | 143 | `godot/tests/unit/test_apron.gd` | GDScript unit + fixtures | 04 | done (285c14c) | every it(); fixtures apron/ring, apron/rect |
-| `tests/artBrief.test.ts` | 292 | `tests/artBrief.test.ts (retargeted)` | TS (tool test) | 16 | todo | stays a TS/Python data test, retargeted to Godot data |
+| `tests/artBrief.test.ts` | 292 | `tests/artBrief.test.ts (retargeted)` | TS (tool test) | 16 | done (fe5ad60) | stays a TS/Python data test, retargeted to Godot data (scripts/shared/: its checks unchanged) |
 | `tests/audio.test.ts` | 211 | `godot/tests/unit/test_audio.gd` | GDScript unit + fixtures | 03 | done (4dbd4cc) | every it(); the CHAPTERS music half of one comes with the chapters (08-14) |
 | `tests/bagnaskizAnimations.test.ts` | 114 | `godot/tests/unit/test_bagnaskiz_animations.gd` | GDScript unit + fixtures | 03 | done (a4d11c3) |  |
 | `tests/balance.test.ts` | 180 | `godot/tests/unit/test_balance.gd` | GDScript unit + fixtures | 05 | done (0c66bc4) | every it() |
@@ -414,7 +414,7 @@ refuses a missing class); the note says which cases come in a later phase, and t
 | `tests/errand.test.ts` | 341 | `godot/tests/unit/test_errand.gd` | GDScript unit + fixtures | 10 | done (da416b0) | 14: level 8's two errands (8.1's SCRAPS, 8.4's TREATS) written as ch8.ts writes them, all 13 calls from the real chapters, the per-chapter toll count over ch1 to ch8; 13: 7.9's ASHES errand (the crowned toll, Jack's cut-off, the race's hooks first in its walk) and the describe '7.9, the sacks in the burned quarter (ASHES_SACKS)' with fixture errand/sacks; level 8's two errands in 14; 12: levels 5 and 6's errands (5.2 QUARRELS and 6.1 RATIONS with their tolls, 5.3's crosses, 6.3's stores; the ported errands 2.2 to 6.3); 11: 4.1's and 4.3's errands (ported errands 2.2 2.3 3.2 3.4 4.1 4.3, 4.3's trick lines with its own yuck); levels 2-3 in 10 (every it() whose code exists, plus all 13 errand calls placed exactly from the fixture errand/calls, the ported errands equal the TS's, edges, the clip checks, the errands started on their real stages); the cases of levels 5-7 as they are ported (12, 13) |
 | `tests/exitLandmarkArt.test.ts` | 94 | `godot/tests/unit/test_exit_landmark_art.gd` | GDScript unit + fixtures | 03 | done (285c14c) | the LEVEL_1 cases through the fixture exit_landmark/level1 (the TS's measures on its LEVEL_1.palette drawings, which the port does not bake) and a check that every baked drawing has the same alpha in both Green Zone palettes |
 | `tests/exitLandmarkContent.test.ts` | 60 | `godot/tests/unit/test_exit_landmark_content.gd` | GDScript unit + fixtures | 08 | done (da416b0) | 14: all 23 cases (8.1's shattered door; 8.2 to 8.4 none), nothing skipped; 13: level 7's cases (7.2's camp, 7.5's courtyard, 7.6's palace, 7.7's breach and broken gate) and the second it()'s ch7 half (two breach walks); ch8's in 14; 12: the cases of levels 5 and 6 (5.5's storehouse and camp); 11: level 4 has no TS case; the cases of ported chapters (1.1 to 1.5 in 08; 2.1 and 3.1 to 3.4 in 10) and the ch1 half of the second it(); each chapter phase runs its own (the test prints what it skipped) |
-| `tests/floorCarry.test.ts` | 93 | `-` | TS (tool test) | 16 | todo | tool test, stays TS (retargeted) |
+| `tests/floorCarry.test.ts` | 93 | `-` | TS (tool test) | 16 | done (bb78ffe) | tool test, stays TS (retargeted; the review added npm run floors in a git repository of its own) |
 | `tests/flyingBridge.test.ts` | 400 | `godot/tests/unit/test_flying_bridge.gd` | GDScript unit + fixtures | 12 | done (36ba189) | every it() (the measured masher against the honest hand, CRUSADER's reach) + fixtures bridge_rules (tipAt, drops, recoils, 27 seeded runs and 14 made-up runs as traces) |
 | `tests/follow.test.ts` | 318 | `godot/tests/unit/test_follow.gd` | GDScript unit + fixtures | 08 | done (3ab670b) | every it(); fixtures follow (3.4's plan, the helpers over sampled inputs) |
 | `tests/followTrail.test.ts` | 132 | `godot/tests/unit/test_follow_trail.gd` | GDScript unit + fixtures | 05 | done (0c66bc4) | every it(); seeded 1 (the TS leaves Math.random unseeded; follow draws nothing) |
@@ -439,7 +439,7 @@ refuses a missing class); the note says which cases come in a later phase, and t
 | `tests/menuColumns.test.ts` | 64 | `godot/tests/unit/test_menu_columns.gd` | GDScript unit + fixtures | 02 | done (e327c4a) |  |
 | `tests/minigameFrame.test.ts` | 862 | `godot/tests/unit/test_minigame_frame.gd` | GDScript unit + fixtures | 11 | done (0c9e0ff) | every it() (the Probe game a GDScript class, the TS's fake scene a StoryScene subclass recording apply, hush_music, set_controls and the objective) + the minigame_frame runs (won, rough, lost, TRY AGAIN and GO ON by keys and taps, settle, resize, the pilot) as traces |
 | `tests/minigamesSideways.test.ts` | 710 | `godot/tests/unit/test_minigames_sideways.gd` | GDScript unit + fixtures | 12 | done (36ba189) | 12: the three word-game describes (the letter and the rumour fit the short screen sideways and upright, 6.2's end banner in the heading's place), played through real StoryScenes; 11: nothing new (the boards' geometry was 07's; the rest is the word games': phase 12); 07: the describe 'mini-games sideways: geometry' whole (ui/minigames/sideways.gd; its it()s per view as loops), and every function and constant of sideways.gd over grids against the TS (story_layout/*, check_bits); 11: the word games sideways and upright, 6.2's result banner |
-| `tests/ownerRules.test.ts` | 71 | `- (see test_conventions.gd)` | TS (tool test) | 16 | todo | checks the TS game's PIXI rules: kept while the TS game exists, removed in 18; its Godot counterpart is test_conventions.gd (01) |
+| `tests/ownerRules.test.ts` | 71 | `- (see test_conventions.gd)` | TS (tool test) | 16 | kept (TS game) | checks the TS game's PIXI rules: kept while the TS game exists, removed in 18; its Godot counterpart is test_conventions.gd (01) |
 | `tests/pauseMenus.test.ts` | 210 | `godot/tests/unit/test_pause_menus.gd` | GDScript unit + fixtures | 09 | done (c73e6ad) | phase 06: the walk's pause, the questions, CONTROLS; 09: "the story pause" (2) |
 | `tests/pickList.test.ts` | 179 | `godot/tests/unit/test_pick_list.gd` | GDScript unit + fixtures | 02 | done (e327c4a) |  |
 | `tests/pixelCast.test.ts` | 88 | `godot/tests/unit/test_pixel_cast.gd` | GDScript unit + fixtures | 03 | done (256027f) | the SPEAKERS halves in 07 (speakers.gd: the church roles and Niketas distinct, the Professor's speaker name); "an emergency procedural fallback for every declared character" not applicable (CAST_SPECS is baked art, and no figure is drawn: every character has a delivered sheet) |
@@ -469,10 +469,10 @@ refuses a missing class); the note says which cases come in a later phase, and t
 | `tests/terrainArt.test.ts` | 140 | `godot/tests/unit/test_terrain_art.gd` | GDScript unit + fixtures | 04 | done (285c14c) | every it(); fixture terrain/frames (every tile of every map, both banks, FNV-1a per map and function) |
 | `tests/threats.test.ts` | 222 | `godot/tests/unit/test_threats.gd` | GDScript unit + fixtures | 05 | done (0c66bc4) | every it() (21) + 8 fixture checks: threats/angles, flee, cone, bark, nearest, magnet, waves, attack |
 | `tests/tileArt.test.ts` | 80 | `godot/tests/unit/test_tile_art.gd` | GDScript unit + fixtures | 03 | done (4dbd4cc) | on the baked drawings of the Green Zone palette in both banks (the TS test's own palettes are not baked) |
-| `tests/tiledImport.test.ts` | 682 | `-` | TS (tool test) | 16 | todo | tool test, stays TS (retargeted to map JSON) |
-| `tests/tiledPng.test.ts` | 611 | `-` | TS (tool test) | 16 | todo | tool test, stays TS |
-| `tests/tiledRead.test.ts` | 510 | `-` | TS (tool test) | 16 | todo | tool test, stays TS |
-| `tests/tiledZip.test.ts` | 569 | `-` | TS (tool test) | 16 | todo | tool test, stays TS |
+| `tests/tiledImport.test.ts` | 682 | `-` | TS (tool test) | 16 | done (bb78ffe) | tool test, stays TS (retargeted to map JSON; the review added the scratch root, kinds, the Godot chapters' forms and the refusals of a write) |
+| `tests/tiledPng.test.ts` | 611 | `-` | TS (tool test) | 16 | done (bb78ffe) | tool test, stays TS (unchanged: it imports no src/) |
+| `tests/tiledRead.test.ts` | 510 | `-` | TS (tool test) | 16 | done (bb78ffe) | tool test, stays TS (unchanged) |
+| `tests/tiledZip.test.ts` | 569 | `-` | TS (tool test) | 16 | done (bb78ffe) | tool test, stays TS (unchanged) |
 | `tests/tipQueue.test.ts` | 111 | `godot/tests/unit/test_tip_queue.gd` | GDScript unit + fixtures | 05 | done (0c66bc4) | every it() + the replay of fixture hide_spot/tips and an empty tip |
 | `tests/titleAnim.test.ts` | 36 | `godot/tests/unit/test_title_anim.gd` | GDScript unit + fixtures | 03 | done (4dbd4cc) | both it() ported (TitlePlayer), plus frames.json, frames, durations and pixels against the TS |
 | `tests/toll.test.ts` | 435 | `godot/tests/unit/test_toll.gd` | GDScript unit + fixtures | 08 | done (3ab670b) | every it(); fixtures trick_toll |
@@ -500,36 +500,37 @@ refuses a missing class); the note says which cases come in a later phase, and t
 | `scripts/capture_environment_screens.mjs` | 15 | REWRITE | screens scenario "environments"; done in 15 (7e44a8e): its 25 captures in both banks, environments/<bank>/<label>.png (screens_boards.gd) |
 | `scripts/captureExitLandmarks.mjs` | 15 | REWRITE | screens scenario "exits"; done in 15 (7e44a8e): the park and the 12 thresholds, exits/ and with --art=new exits-new/ (screens_boards.gd) |
 | `scripts/greenzone-smoke.mjs` | 06 | REWRITE | scripts/godot/web_smoke.mjs: the exported Web Green Zone served with real 404s, loaded in Playwright |
-| `scripts/tiled.mjs` | 16 | RETARGET | reads and writes godot/data/maps/*.json; vite's runnerImport stays (vite kept as a tools dependency) |
-| `scripts/tiled/export.ts` | 16 | RETARGET | map JSON in; PROP_SPRITE from scripts/shared/ (no src/ import) |
-| `scripts/tiled/import.ts` | 16 | RETARGET | map JSON + floor designs out; Ground and the maps from scripts/shared/ (no src/ import) |
-| `scripts/tiled/maps.ts` | 16 | RETARGET | maps from JSON; LEGEND, PROP_INFO, PROP_SPRITE, isGroundWalkable, hash2, TILE_VARIANTS, buildingProblems from scripts/shared/ (no src/ import) |
-| `scripts/tiled/source.ts` | 16 | DROP | oxc surgery on TS sources: replaced by JSON paths |
-| `scripts/tiled/art.ts` | 16 | RETARGET | art paths after the move (18) |
-| `scripts/tiled/png.ts` | 16 | KEEP | pure |
-| `scripts/tiled/zip.ts` | 16 | KEEP | pure |
-| `scripts/tiled/xml.ts` | 16 | KEEP | pure |
-| `scripts/tiled/tiledRead.ts` | 16 | KEEP | pure |
-| `scripts/tiled/tiledWrite.ts` | 16 | KEEP | pure |
-| `scripts/floors.mjs` | 16 | RETARGET | map JSON at a revision; vite's runnerImport stays |
-| `scripts/floors/main.ts` | 16 | RETARGET | map JSON at a revision (no runnerImport of src/) |
-| `scripts/floors/carry.ts` | 16 | RETARGET | pure; its Ground import from scripts/shared/ |
-| `scripts/city/plan.py` | 16 | RETARGET | catalogue from godot/data (not a regex on buildings.ts) |
-| `scripts/city/write.py` | 16 | RETARGET | writes godot/data/maps/city.json + godot/data/plans/city.json |
-| `scripts/city/floor.mjs` | 16 | RETARGET | map JSON; no runnerImport of src/ (storyMaps, level) any more |
-| `scripts/venice/plan.py` | 16 | KEEP | reads the bank manifests |
-| `scripts/venice/vplan.py` | 16 | KEEP | its legend copy checked against godot/data |
-| `scripts/venice/catalogue.py` | 16 | RETARGET | name check against godot/data |
-| `scripts/venice/write.py` | 16 | RETARGET | writes the venice/stMarks/lido JSON + plans + floor designs |
-| `scripts/venice/lido_trace.py` | 16 | KEEP |  |
-| `scripts/venice/osm/` | 16 | KEEP | data |
-| `scripts/art/import_brief.py` | 16 | RETARGET | writes godot/data/brief_art.json (not briefArt.ts); atlases and manifests as today; paths move in 18 |
-| `scripts/art/check_import.mts` | 16 | REWRITE | godot/tools/check_import.gd (the game's loader on a copy) |
-| `scripts/art/stages_json.mts` | 16 | DROP | brief_overview.py reads godot/data/maps directly |
-| `scripts/art/brief_overview.py` | 16 | RETARGET | stages from godot/data |
-| `scripts/art/brief_pages.py` | 16 | KEEP |  |
-| `scripts/shared/ (new)` | 16 | NEW | the pure TS the tools need once src/ is gone: the tile legend and prop tables, hash2, buildingProblems and blockFrame, parseAsciiMap, the sprite strip keys, the landmark frames; read from godot/data/ or copied from src/ with a test that they agree |
-| `scripts/art/chatgpt_kit.py` | 00/16 | RETARGET | 00: BRANCH = godot-port; 16: style/ shots from Godot captures, below_hud() on the Godot HUD |
+| `scripts/tiled.mjs` | 16 | RETARGET | reads and writes godot/data/maps/*.json through scripts/tiled/; vite's runnerImport stays for its own TS; done (bb78ffe) |
+| `scripts/tiled/export.ts` | 16 | RETARGET | map JSON in (storyMaps(root), level1(root)); PROP_SPRITE from scripts/shared/; a map's rows located by its data file; done (bb78ffe) |
+| `scripts/tiled/import.ts` | 16 | RETARGET | map JSON + floor designs out (the Green Zone's three copies: levels/level1.json's LEVEL_1 rows and buildGreenZoneRows, maps/greenzone.json); Ground and the maps from scripts/shared/; done (bb78ffe) |
+| `scripts/tiled/maps.ts` | 16 | RETARGET | LEGEND, PROP_INFO, PROP_SPRITE, isGroundWalkable, hash2, TILE_VARIANTS, buildingProblems from scripts/shared/; done (bb78ffe) |
+| `scripts/tiled/source.ts` | 16 | DROP | removed: the levels and scenes that stage each map are read from the Godot chapters by scripts/tiled/chapters.ts (new); done (bb78ffe) |
+| `scripts/tiled/chapters.ts` | 16 | NEW | the levels and scenes that stage each map, read from the Godot chapters (chN.gd: S.stage, set_stage, "stage" entries, SubLevelDef ids), replacing source.ts's mapUsage and lastScenes; done (bb78ffe) |
+| `scripts/tiled/art.ts` | 16 | RETARGET | unchanged (the banks' paths move in 18); done (bb78ffe) |
+| `scripts/tiled/png.ts` | 16 | KEEP | pure, unchanged; done (bb78ffe) |
+| `scripts/tiled/zip.ts` | 16 | KEEP | pure, unchanged; done (bb78ffe) |
+| `scripts/tiled/xml.ts` | 16 | KEEP | pure, unchanged; done (bb78ffe) |
+| `scripts/tiled/tiledRead.ts` | 16 | KEEP | pure, unchanged; done (bb78ffe) |
+| `scripts/tiled/tiledWrite.ts` | 16 | KEEP | pure, unchanged; done (bb78ffe) |
+| `scripts/floors.mjs` | 16 | RETARGET | map JSON at a revision; vite's runnerImport stays; done (bb78ffe) |
+| `scripts/floors/main.ts` | 16 | RETARGET | the maps at --base by `git show <rev>:godot/data/...`, now from the working tree's godot/data (no runnerImport of src/, no git archive); done (bb78ffe) |
+| `scripts/floors/carry.ts` | 16 | RETARGET | pure; its Ground from scripts/shared/; done (bb78ffe) |
+| `scripts/city/plan.py` | 16 | RETARGET | catalogue from godot/data/buildings.json (not a regex on buildings.ts, which had stopped matching: the planner stopped at its first check); done (eb9e68c) |
+| `scripts/city/write.py` | 16 | RETARGET | writes godot/data/maps/city.json + godot/data/plans/city.json (`OUT [--check] [--root DIR]`); done (eb9e68c) |
+| `scripts/city/floor.mjs` | 16 | RETARGET | map JSON through scripts/shared/; no runnerImport of src/ (storyMaps, level) any more; `--check`, `--root`; done (eb9e68c) |
+| `scripts/venice/plan.py` | 16 | KEEP | reads the bank manifests (and tools.json through vplan.py); docstring only; done (eb9e68c) |
+| `scripts/venice/vplan.py` | 16 | KEEP | its legend copy checked against godot/data/tools.json at load (legend_problems); done (eb9e68c) |
+| `scripts/venice/catalogue.py` | 16 | RETARGET | name check against godot/data/buildings.json; done (eb9e68c) |
+| `scripts/venice/write.py` | 16 | RETARGET | writes the venice/stMarks/lido JSON + plans/venice.json + floor designs (`--check`, `--floors-only`, `--root` kept); done (eb9e68c) |
+| `scripts/venice/lido_trace.py` | 16 | KEEP | unchanged (reads no src/); done (eb9e68c) |
+| `scripts/venice/osm/` | 16 | KEEP | data, unchanged; done (eb9e68c) |
+| `scripts/art/import_brief.py` | 16 | RETARGET | writes godot/data/brief_art.json (not briefArt.ts); atlases and manifests as today (into public/ until 18); its --self-test on the Godot loader, also on a copy broken on purpose; paths move in 18; done (fe5ad60) |
+| `scripts/art/check_import.mts` | 16 | REWRITE | godot/tools/check_import.gd (the game's loader on a copy); removed; done (fe5ad60) |
+| `scripts/art/stages_json.mts` | 16 | DROP | brief_overview.py reads godot/data/maps directly; removed; done (fe5ad60) |
+| `scripts/art/brief_overview.py` | 16 | RETARGET | stages from godot/data (maps, tools.json's legend, buildings.json); done (fe5ad60) |
+| `scripts/art/brief_pages.py` | 16 | KEEP | unchanged; done (fe5ad60) |
+| `scripts/shared/ (new)` | 16 | NEW | the pure TS the tools need once src/ is gone: `tables.ts` (the tile legend and prop tables, the walkable grounds, tile variants, the sprite strip keys, the landmark and terrain frames, SPRITES, the catalogue, STORY_MAPS and LEVEL_1, read from godot/data/), the copies `rng.ts` (hash2), `buildings.ts` (buildingFrame, blockFrame, footprintTiles, buildingProblems), `level.ts` (parseAsciiMap) checked by tests/sharedTables.test.ts against the fixtures, and the data codecs `godotData.ts` and `godot_data.py`; done (76ea64e) |
+| `scripts/art/chatgpt_kit.py` | 00/16 | RETARGET | 00: BRANCH = godot-port; 16: style/ shots from the Godot captures (docs/screens-godot/environments/new/, x4 nearest), below_hud() at the Godot HUD's band (checked against config.gd); done (fe5ad60) |
 | `scripts/pack_cast_atlas.py` | 18 | KEEP | output path moves with the art |
 | `scripts/recolor_environment_atlases.py` | 18 | KEEP | output path moves with the art |
 | `scripts/gen-android-assets.mjs` | 17 | RETARGET | icons and splash for the Godot export presets (Android adaptive, iOS, web) |
@@ -558,8 +559,8 @@ refuses a missing class); the note says which cases come in a later phase, and t
 | branding/ | 00/17 | KEEP | app icon and splash for the export presets |
 | tests/fixtures/config.json, greenZoneTreats.json | 01/05 | KEEP | the TS fixtures stay; Godot fixtures are dumped into godot/tests/fixtures/ |
 | godot/tests/fixtures/ after the switch-over | 18 | KEEP | frozen goldens; a deliberate change re-records the fixtures it touches with a Godot-side recorder (the config lock: godot/tools/record_config.gd), named in the commit and DECISIONS.md |
-| tests/fixtures/tiled/ | 16 | KEEP | tool tests |
-| tests/pngPixels.ts | 16 | KEEP | tool tests |
+| tests/fixtures/tiled/ | 16 | KEEP | tool tests; unchanged; done (bb78ffe) |
+| tests/pngPixels.ts | 16 | KEEP | tool tests; unchanged; done (bb78ffe) |
 | docs/baselines/ | 14-15 | KEEP | the TS reference; docs/baselines-godot/ recorded in 15 |
 | docs/screens/ | 18 | KEEP then DROP | the TS screenshots; docs/screens-godot/ takes over |
 | BLUEPRINT.md | 18 | HISTORICAL | rules 1 and 3 (PIXI) replaced by godot/CLAUDE.md; rule 2 governs the port |
@@ -679,7 +680,11 @@ refuses a missing class); the note says which cases come in a later phase, and t
 | `docs/godot-port/reference/phase14-design-note.md` | 14 | the shared names and shapes of phase 14's parallel work | done (b1411fe) |
 | `godot/tests/unit/test_ch8_hooks.gd; scripts/godot/dump/level_8.dump.ts` | 14 | level 8's closures and hooks (Ch8's run-time steps, walk hooks and pilot hints, 8.2's radiator band spot and drawings, the branches) driven as the TS dump drives ch8.ts (area level_8) | done (da416b0) |
 | `scripts/godot/compare_save.mjs` | 14 | `npm run godot:compare-save`: two saved-data files (the playtest's `--save`) compared parsed, key order free, integers and strings exactly, other numbers within check_near's tolerance (README, section 6, tier 3) | done (b1411fe) |
-| `godot/tools/check_import.gd; godot/tools/export_tools_data.gd + godot/data/tools.json` | 16 | the importer's self-test on the Godot loader; the tables the tools read, written by the Godot game |
+| `godot/tools/check_import.gd; godot/tools/export_tools_data.gd + godot/data/tools.json` | 16 | the importer's self-test on the Godot loader; the tables the tools read and the edition's cut bank manifests (godot/data/edition/), written by the Godot game (`npm run godot:tools-data`; export_tools_data.gd done (76ea64e), check_import.gd done (fe5ad60)) |
+| `godot/data/buildings.json` | 16 | the building catalogue (CITY_KINDS, VENICE_KINDS) as data, moved out of buildings.gd, which loads it; read by the game and the tools | done (76ea64e) |
+| `tests/sharedTables.test.ts` | 16 | the tools' copies (scripts/shared/: hash2, the catalogue, blockFrame, buildingProblems, parseAsciiMap and the stages) against the fixtures the TS recorded | done (76ea64e) |
+| `tests/planWriters.test.ts` | 16 | the city and Venice writers' no-op checks, scratch-root writes, number rules, the legend and catalogue checks (written by package B's review) | done (eb9e68c) |
+| `docs/godot-port/reference/phase16-design-note.md` | 16 | the shared decisions of phase 16: the data files as the source, their format and codecs, the tables, the catalogue, the brief's strips | done (76ea64e) |
 | `godot/tools/record_config.gd` | 18 | records the config lock's fixture from Config once the generator is gone |
 | `scripts/godot/edition_filter.py` | 06 | writes the Green Zone presets' include and exclude filters from godot/data/green_zone_edition.json; --check |
 | `scripts/godot/pages.sh` | 17 | the Web Green Zone export as GitHub Pages serves it (18 puts it in pages-greenzone.yml) |

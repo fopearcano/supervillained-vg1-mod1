@@ -6452,3 +6452,52 @@ none changes a rule of the game or a pixel the game draws):
   `test_automation_contract.gd` checks that every name it lists exists (358 rows, about 1,190 names).
 - **The smoke's default run** plays every sub-level in one game, then every group, then the edition, as `npm run smoke`
   does; `npm run godot:verify` runs it (about 4.5 min).
+
+Phase 16 (tools on Godot data), the decisions it took (docs/godot-port/reference/phase16-design-note.md; none changes a
+rule of the game, a map or a pixel the game draws):
+- **The data files are the source.** From phase 16 the files under `godot/data/` are the source of the maps, the city's
+  and Venice's plans, the building catalogue, the brief's strips and the rest the TS exported in phases 03 to 15. The
+  tools write them in the format the export wrote (one top-level key to a line, a long table one entry to a line, safe
+  integers plain and every other double as its `d:` bits, keys in JavaScript's order), with a codec in TS and one in
+  Python (`scripts/shared/godotData.ts`, `godot_data.py`), each proven to round-trip all 44 committed files byte for
+  byte; a file's `source` line names where its data came from and a writer keeps it, so a no-op run changes no byte.
+  The dump's `data` area is retired (`godot:dump:check` checks the fixtures and config.gd only). The TS game receives no
+  map or code change from then on; it still shows new art (the importer writes `public/`, which both games read).
+- **The building catalogue as data.** `godot/data/buildings.json` (CITY_KINDS and VENICE_KINDS as the TS's objects,
+  in its order), loaded by `buildings.gd`; the game, `scripts/city/plan.py`, `scripts/venice/catalogue.py` and
+  `scripts/shared/` read the one file. The phase file's list names a `shape` per kind: the TS's BuildingDef has none
+  (how a kind that is not a box stands is the brief's, `docs/art-brief/level3/catalogue.json`), so none is added.
+- **The tables the tools read, written by the Godot game.** `godot/tools/export_tools_data.gd` (`npm run
+  godot:tools-data`, `-- --check` in verify.sh) writes `godot/data/tools.json` (the legend, the props' rules and sprites,
+  the walkable grounds, the tile variants, the band's strip keys, the exit thresholds' frame and names, the terrain
+  atlas's frames) from the Godot port's own tables, checked once equal to the TS's (key order too), and the Green Zone
+  edition's cut bank manifests (`godot/data/edition/<bank>.json`) with `GreenZoneEdition.edition_bank` over the
+  repository's `public/` manifests: they follow the banks an art delivery changes, which the export did until now; the
+  Godot tool's text was byte-identical to the export's.
+- **`scripts/shared/`**: `tables.ts` (the same names the tools imported from `src/`, read from Godot data) and copies of
+  `hash2`, `buildingFrame`, `blockFrame`, `footprintTiles`, `buildingProblems` and `parseAsciiMap` taken from `src/` with
+  a header naming their origin, checked by `tests/sharedTables.test.ts` against the fixtures the TS recorded (and
+  mutation-checked). The `scripts/godot/` dump, bake and trace tools keep reading the TS on purpose until phase 18.
+- **The brief's strips at load.** The TS's `brief()` gave a kit piece or a band strip its delivered file when manifest.ts
+  loaded, and the export held the result; the importer now lists a strip in `godot/data/brief_art.json` alone, so
+  `Manifest.apply_brief` applies the list as the Godot game loads (the 15 keys the TS wraps, `Manifest.BRIEF_KEYS`):
+  today's sprites are unchanged, and a strip delivered after phase 16 shows in the Godot game with no export (in the
+  frozen TS game it does not: its briefArt.ts is not written any more).
+- **The plan writers.** `scripts/city/write.py OUT [--check] [--root DIR]` and `scripts/venice/write.py` write the maps'
+  and plans' data files (the values as the TS literals the old writers printed would have read: Venice's places rounded
+  to 3 decimals, a whole number plain), and the floor designs as before; `scripts/city/floor.mjs` gained `--check` and
+  `--root`. `scripts/city/plan.py` had stopped at its first check since BUILDINGS became `{ ...CITY_KINDS, ...VENICE_KINDS }`
+  (its regex read nothing): reading the JSON catalogue it gives exactly the committed city again. `vplan.py`'s copy of the
+  legend is checked against tools.json as it loads.
+- **Tiled and floors.** The Tiled package locates each map's rows by its data file (its `.tmj` `source` property and
+  the manifest's locator name `godot/data/maps/<key>.json`; the Green Zone's three copies are written together and the
+  export refuses them when they differ; the manifest's `form`, which told a literal from a generator in the TS source,
+  is gone); the levels and scenes that stage a map are read from the Godot chapters (`scripts/tiled/chapters.ts`); the
+  import report's checks to run are the Godot commands, since an edit reaches only the Godot game. `npm run floors`
+  reads the maps at `--base` with `git show <rev>:godot/data/...` (a revision before phase 03 has none).
+- **The art importer.** Its self-test imports into a copy of the repository's banks, which hold the first real delivery
+  since 2026-12-15: three of its checks failed since then; they now hold against what the copy held plus the self-test's
+  drawings (each still fails if one of those does not come in). The game's loader it runs is the Godot game's
+  (`godot/tools/check_import.gd`, the twin of the removed check_import.mts), which must also refuse a copy broken on
+  purpose. The kit's style shots are the Godot game's captures (200 px views, cut below the 70 px HUD band, which the kit
+  checks against config.gd, and enlarged by an exact nearest x4 to 800 px, as before); the owner's steps are unchanged.

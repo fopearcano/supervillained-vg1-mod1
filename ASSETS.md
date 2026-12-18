@@ -300,8 +300,8 @@ same drawing in both banks:
 | `floor` | `public/environment-ink*/ch03_venice.png` | a redraw into its rectangle; a new name appended below the atlas's frames, then level 3's floor designs made again (`scripts/venice/plan.py`, `write.py --floors-only`) |
 | `terrain` | `public/environment-ink*/ch03_venice-terrain.png` | into its cell of the fixed 406 x 146 layout |
 | `landmarks` | `public/environment-ink*/landmarks.png` | the bank's `landmarks` supplement: exit-threshold pieces `exit_<style>_<NE\|NW>_<back\|front>`, 72 x 68 anchored (36, 60) |
-| `world-props` | `public/sprites/world-props/<key>.png` | the kit pieces (`kitSurcoat`, `kitLance`); `src/core/assets/briefArt.ts` lists them |
-| `band` | `public/sprites/band/<strip>.png` | a strip's frames in a row, once all are delivered (or delivered whole); `briefArt.ts` lists it |
+| `world-props` | `public/sprites/world-props/<key>.png` | the kit pieces (`kitSurcoat`, `kitLance`); `godot/data/brief_art.json` lists them (since phase 16; the frozen TS game's `src/core/assets/briefArt.ts` keeps the strips listed before) |
+| `band` | `public/sprites/band/<strip>.png` | a strip's frames in a row, once all are delivered (or delivered whole); `godot/data/brief_art.json` lists it (since phase 16) |
 
 A zone's delivered frames are listed in its `delivered` (both banks): the vibrant recolour and the
 terrain painter leave them as they are. New sprites, used only once delivered (until then the

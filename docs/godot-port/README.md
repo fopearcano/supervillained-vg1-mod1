@@ -336,7 +336,7 @@ All wrap Godot in `timeout`. Run from the repository root.
 | `npm run godot:setup` | the toolchain (`bash scripts/godot/setup.sh`; idempotent; 2 to 3 min on a fresh container) | 00 |
 | `npm run godot:prepare` | copy the art (`sync_art.py`), `godot --headless --path godot --import`, parse every `.gd` (`--check-only`) | 00 |
 | `npm run godot:test [-- <filter>]` | the unit tests, headless; exit 0 or 1 | 00 |
-| `npm run godot:dump` / `godot:dump:check` | fixtures and data computed from the TS (in the harness's Chromium by default, a pure dump in Node) into `godot/tests/fixtures/` and `godot/data/`, and `config.gd` / fail if they are stale | 01 |
+| `npm run godot:dump` / `godot:dump:check` | fixtures and data computed from the TS (in the harness's Chromium by default, a pure dump in Node) into `godot/tests/fixtures/` and `godot/data/`, and `config.gd` / fail if they are stale; from phase 16 the fixtures and `config.gd` only (`godot/data/` is the source: the data area retired) | 01, 16 |
 | `npm run godot:bake` / `godot:bake:check` | bakes from the TS in a browser into `godot/art-baked/` (the font; from 03 the placeholders' pages and `index.json`) / fail if stale | 02, 03 |
 | `npm run godot:sounds` / `godot:sounds:check` | the synthesized sounds rendered by the ported synth into `godot/art-baked/audio/*.wav` (`godot/tools/bake_sounds.gd`) / fail if stale | 03 |
 | `npm run godot:shot -- --scenario=<id> [--size=400x860] [--landscape]` | one screenshot under Xvfb (OpenGL 3) into `build/shots/` | 02 |
@@ -354,7 +354,7 @@ All wrap Godot in `timeout`. Run from the repository root.
 | `npm run godot:web` / `godot:web:greenzone` | presets "Web" / "Web Green Zone" into `build/web/`, `build/web-greenzone/` | 00, 06 |
 | `npm run godot:websmoke [-- --band \| --parade]` | serves a web export with real 404s, loads it in Playwright Chromium, screenshot, fails on errors; `--band` (10): the full game's debug web build (`scripts/godot/export.sh web-debug`) played through DEBUG > BAND (the band's page, PLAY, a part out, STOP); `--parade` (11): the same build through DEBUG > GAMES, the parade by keys (lost, TRY AGAIN, lost, GO ON) | 06, 10, 11 |
 | `npm run godot:apk` / `godot:apk:greenzone` / `godot:release` / `godot:release:greenzone` | presets "Android" / "Android Green Zone" (debug) / "Android Release" / "Android Green Zone Release" into `build/apk/`, all signed with the port key | 00, 06, 17 |
-| `npm run godot:tools-data` | the tables the tools read (`godot/data/tools.json`), written by the Godot game; `-- --check` | 16 |
+| `npm run godot:tools-data` | the tables the tools read (`godot/data/tools.json`) and the Green Zone edition's cut bank manifests (`godot/data/edition/<bank>.json`, which follow the banks an art delivery changes), written by the Godot game (`godot/tools/export_tools_data.gd`); `-- --check` | 16 |
 | `npm run godot:lock -- prove\|record\|check [playtest\|save\|pixels] [--only <ids>]` | the Godot locks against `docs/baselines-godot/` (scripts/godot/lock.mjs: the two playtests and saves, and the lock list's captures under Xvfb, `automation/captures.gd`; its README has the rules) | 15 |
 | `npm run godot:verify` | prepare (with the parse of every `.gd`, tracked or not), tests, dump and bake checks, the edition filter check (06), the tools data check (16), and the smoke that exists: the gate before every push | 00+ |
 
@@ -476,10 +476,12 @@ re-recorded during the port (the reference does not change).
 | story and errand maps (`content/maps/`, final rows after `structureStoryRows`), themes, aprons, buildings | `godot/data/maps/<key>.json`, `godot/data/themes.json` | the dump, from the TS | `scripts/city/write.py`, `scripts/venice/write.py`, `scripts/tiled/`, `scripts/floors/` |
 | city and Venice plans (places, spots, lines, says) | `godot/data/plans/city.json`, `venice.json` | the dump | the plan writers |
 | floor designs, zone atlases, bank manifests | stay in the banks (`public/environment-ink*/manifest.json`, copied to `godot/art/`) | the art importer, floors, tiled import | the same tools (paths move in 18) |
-| the Green Zone level (`buildGreenZoneRows()` + `LEVEL_1`) | `godot/data/levels/level1.json` | the dump (the generator stays a TS check) | edited as data |
+| the Green Zone level (`buildGreenZoneRows()` + `LEVEL_1`) | `godot/data/levels/level1.json` | the dump (the generator stays a TS check) | `scripts/tiled/` (its rows), edited as data |
 | sprite manifest (`manifest.ts`, cast, timings) | `godot/data/manifest.json` | the dump | edited as data; `briefArt` part by the importer |
 | the brief's strips (`briefArt.ts`) | `godot/data/brief_art.json` | the importer writes the TS, the dump exports it | `scripts/art/import_brief.py` directly |
 | edition lists (`greenZoneEdition.ts`) | `godot/data/green_zone_edition.json` | the dump | edited as data |
+| the edition's cut bank manifests (`editionBank`) | `godot/data/edition/<bank>.json` | the dump | `godot/tools/export_tools_data.gd` (`npm run godot:tools-data`), from the banks' manifests |
+| the building catalogue (`buildings.ts`'s `CITY_KINDS`, `VENICE_KINDS`) | `godot/data/buildings.json` (phase 16; before, in `buildings.gd`) | ported by hand | edited as data; read by the game, `scripts/city/plan.py`, `scripts/venice/catalogue.py`, `scripts/shared/` |
 | the tables the tools read (tile legend, prop tables, tile variants, strip keys, landmark and terrain frames) | `godot/data/tools.json` | — (the tools read the TS) | `godot/tools/export_tools_data.gd`, from the Godot game (phase 16) |
 | chapter scripts, their text, small tables (speakers, names, titles, home, endings, band, kit) | GDScript, ported by hand | sessions | sessions (story edits as today, `docs/STORY.md` first) |
 | code-drawn placeholders (tiles, props, items, critters, cast fallbacks, head gear, steed, story art, landmarks, band drawings), the logo lettering's caches, the pixel font's glyph atlas | PNG pages in `godot/art-baked/placeholders/` + `index.json` (each drawing once; by name, per palette), the font in `godot/art-baked/font/` (phase 03: only the drawings the TS's builds make; the registry fixtures record every build) | `scripts/godot/bake_art.mjs` (the TS code run in a browser) | never again: replaced by deliveries (DECISIONS: "Art from ChatGPT, maps by Claude") |

@@ -3,7 +3,11 @@
 **The port to Godot is under way** on the branch `godot-port` (`docs/godot-port/`: the plan `README.md`, the ledger
 `STATUS.md`, read first; every file's target `FILES.md`; the prompts `PROMPTS.md`). The TypeScript game in `src/` is
 the port's reference and is not edited during the port (art deliveries through the importer go on, to `godot-port`);
-work on the Godot project, `godot/`, follows `godot/CLAUDE.md`, and its commands are `npm run godot:*`.
+work on the Godot project, `godot/`, follows `godot/CLAUDE.md`, and its commands are `npm run godot:*`. **Since phase 16
+the TS game receives no map or code change**: the map and art tools write the Godot game's data (`godot/data/`: the maps,
+the plans, the building catalogue, the brief's strips; `docs/godot-port/reference/phase16-design-note.md`), no tool or
+tool test imports `src/` (they read Godot data through `scripts/shared/`), and the TS game still shows new art, because
+the importer keeps writing the art and the banks' manifests into `public/`, which both games read until phase 18.
 
 2D isometric game (browser + Android via Capacitor), **no game engine**. **One game, one story**
 (title: NEW GAME / CONTINUE / COUCH / OPTIONS / GLOSSARY / QUIT), from the VG1 design PDFs ("Supervillained — VG1
@@ -64,17 +68,19 @@ npm run lock -- check   # the locks of BLUEPRINT.md: playtest, save and pixel ou
 npm run lock -- check pixels --only title,gz-walk # some captures only (scripts/lockCaptures.mjs)
 npm run lock -- prove   # the harness itself: two runs byte-identical;  npm run lock -- record  rewrites the baselines
 npm run tiled:export # every map as a Tiled isometric map + the environment art as tilesets -> tiled-export/ (folder + zip)
-npm run tiled:import -- <zip or folder> [--dry-run]  # the maps edited in Tiled back into the sources + floor designs (docs/TILED.md)
+npm run tiled:import -- <zip or folder> [--dry-run]  # the maps edited in Tiled back into godot/data/maps + floor designs (docs/TILED.md)
 npm run floors -- [--base <rev>] [--write]  # floor designs carried to resized story maps (both art banks)
+python3 -I scripts/city/plan.py OUT && python3 -I scripts/city/write.py OUT [--check]   # the big city planned, then written into godot/data (docs/CITY.md)
+node scripts/city/floor.mjs OUT/paint.txt [--write | --check] [--root DIR]          # ... its floor design in both banks
 python3 -I scripts/venice/plan.py OUT [--render]   # level 3's stages (venice, stMarks, lido) planned into OUT (docs/VENICE.md)
-python3 -I scripts/venice/write.py OUT [--check]   # ... written into the sources and both banks' floor designs
+python3 -I scripts/venice/write.py OUT [--check]   # ... written into godot/data/maps, godot/data/plans and both banks' floor designs
 python3 -I scripts/art/import_brief.py docs/art-brief/level3/delivery --dry-run   # an art delivery: the report only (IMPORT.md)
-python3 -I scripts/art/import_brief.py docs/art-brief/level3/delivery             # into both banks and src/core/assets/briefArt.ts
+python3 -I scripts/art/import_brief.py docs/art-brief/level3/delivery             # into both banks (public/) and godot/data/brief_art.json
 python3 -I scripts/art/import_brief.py <zip> --root <copy>                          # into a copy
-python3 -I scripts/art/import_brief.py --self-test                                  # made-up deliveries + the game's loader (npx tsx scripts/art/check_import.mts)
+python3 -I scripts/art/import_brief.py --self-test                                  # made-up deliveries + the Godot game's loader (godot/tools/check_import.gd)
 python3 -I scripts/art/import_brief.py --rooms                                      # each zone frame's room recorded in catalogue.json (once, before its first delivery)
 python3 -I scripts/art/brief_pages.py                                               # the brief's pages, from catalogue.json
-python3 -I scripts/art/brief_overview.py                                            # the brief's overviews, from the game's stages
+python3 -I scripts/art/brief_overview.py                                            # the brief's overviews, from the game's stages (godot/data/maps)
 python3 -I scripts/art/chatgpt_kit.py                                               # the brief packed for ChatGPT: chatgpt/ texts + kit/Venice_Art_Kit.zip
 python3 -I scripts/art/chatgpt_kit.py --check                                       # ... fails if the committed chatgpt/ texts are stale
 npm run android:apk  # web build + cap sync + Gradle debug APK (needs JDK 21 + Android SDK 36)
@@ -340,11 +346,13 @@ server, which reloads the page on every change and breaks the run.
   level that loses play gets it back with an errand (`errand()` in
   `content/campaign/chapters/errand.ts`, inside an existing scene; its stage in
   `content/maps/errands/levelN.ts`). Then `npm run playtest -- --from N.1 --to N.K`.
-- **A bigger story map**: grow it to the right and downwards only (every coordinate a script names
+- **A bigger story map** (since phase 16 in the Godot game only: its file `godot/data/maps/<key>.json`; the TS game's
+  maps are frozen): grow it to the right and downwards only (every coordinate a script names
   stays), keep its markers, the tiles `tests/topology.test.ts` lists as unreachable and the straight
   lines scripted characters walk; a moved `S` moves whoever a script places beside the old one. Then,
   before committing, `npm run floors -- --write` carries both art banks' floor designs to the new
-  size (against HEAD; `--base <rev>` for another), `npm test`, and smoke and playtest its scenes.
+  size (against HEAD; `--base <rev>` for another), `npm test`, and smoke and playtest its scenes
+  (`npm run godot:smoke`, `godot:playtest`).
   Outside a map the ground is drawn on by itself (`systems/world/apron.ts`; the fill is
   `StoryMap.apron` or `APRON_BY_THEME`).
 - **A walk objective or a mechanic inside a walk**: an option of `walk()` (`story/walk/walkStep.ts`:
@@ -395,18 +403,19 @@ server, which reloads the page on every change and breaks the run.
   server that answers 404 for a missing file: Vite's own dev and preview servers answer index.html
   with a 200, so a missing file goes unseen there).
 - **The big city** (the `city` stage of 7.1, 7.4, 7.5, 7.8, 7.9: 96 x 72, 660 buildings): laid out
-  by `scripts/city/plan.py` and written into the sources by `scripts/city/write.py` and
-  `scripts/city/floor.mjs` (docs/CITY.md); not by hand and not in Tiled (its buildings are not in
+  by `scripts/city/plan.py` and written into the Godot game's data by `scripts/city/write.py`
+  (`godot/data/maps/city.json`, `godot/data/plans/city.json`) and `scripts/city/floor.mjs` (the
+  floor design in both banks) (docs/CITY.md); not by hand and not in Tiled (its buildings are not in
   the Tiled package). Its buildings show as labelled blocks of the catalogue
-  (`systems/world/buildings.ts`: footprint and height, which the plan reads) until their drawings
-  are delivered. Then `npm test` (`tests/cityPlan.test.ts`, `tests/clearNear.test.ts`), smoke and
-  playtest its scenes.
+  (`godot/data/buildings.json`: footprint and height, which the plan reads) until their drawings
+  are delivered. Then `npm test` (`tests/planWriters.test.ts`: the writers), `npm run godot:test -- test_city_plan`,
+  `test_clear_near`, smoke and playtest its scenes in Godot.
 - **Level 3's stages** (`venice`, `stMarks`, `lido`: 3.1-3.4): laid out on the real Venice and Lido
   by `scripts/venice/plan.py` and written by `scripts/venice/write.py` (`python3 -I scripts/venice/plan.py
-  OUT`, then `python3 -I scripts/venice/write.py OUT [--check]`: the rows, `maps/venicePlan.ts` and the
-  floor designs of both banks), never by hand or in Tiled; docs/VENICE.md. A crowd stands at places, not
+  OUT`, then `python3 -I scripts/venice/write.py OUT [--check]`: `godot/data/maps/{venice,stMarks,lido}.json`,
+  `godot/data/plans/venice.json` and the floor designs of both banks), never by hand or in Tiled; docs/VENICE.md. A crowd stands at places, not
   markers, so that no man covers another or a speaking dog (`World.hidesSpot`'s rule, tested). Then
-  `npm test` (`tests/venicePlan.test.ts`), smoke and playtest 3.1-3.4, and
+  `npm run godot:test -- test_venice_plan`, smoke and playtest 3.1-3.4 in Godot, and
   `python3 -I scripts/art/brief_overview.py` (a stage changed: `tests/artBrief.test.ts` fails on a
   stale overview).
 - **Art from the brief (a delivery)**: ChatGPT draws from the kit `scripts/art/chatgpt_kit.py` makes
@@ -417,8 +426,8 @@ server, which reloads the page on every change and breaks the run.
   branch changes). Rerun the kit (and `--check`) after changing the catalogue or the importer's
   fitting: it states each prop's size as its room, the box the importer's `fit_room()` fits it into
   (the catalogue's `room`, recorded once by `--rooms`: the box its drawing filled before any delivery),
-  and no image prompt may name a catalogue key; the zip's `style/` shots are cut below the HUD's band
-  as it is built (`below_hud()`), and every prompt asks for a clear margin round the drawing. A
+  and no image prompt may name a catalogue key; the zip's `style/` shots (the Godot game's, `docs/screens-godot/environments/new/`) are cut below the HUD's band
+  as the Godot HUD draws it (`below_hud()`), and every prompt asks for a clear margin round the drawing. A
   description wrong in the catalogue is fixed in `scripts/venice/catalogue.py` and `catalogue.json`
   both (no script writes it), then `brief_pages.py` and the kit. Put the
   PNGs, named by catalogue keys, in
@@ -434,19 +443,23 @@ server, which reloads the page on every change and breaks the run.
   ("Redraw: wrong footprint": corners judged by their distance at 1:1, `FOOTPRINT_OFF`), fits the kinds
   that are not a box by their own rule (a ship's hull, a pole's foot, a round tent's wall: the
   catalogue's `shape`), and after new floor frames makes level 3's floor designs again (plan.py + `write.py --floors-only`:
-  the Lido's pitches turn to pitch once their essential frames are in). Then `npm test`,
-  `npm run build`, `npm run smoke -- 3.1 3.2 3.3 3.4` and `npm run screens`, and look at the PNGs.
-  A kind changed in `systems/world/buildings.ts` needs `catalogue.json` changed to match (the game
+  the Lido's pitches turn to pitch once their essential frames are in). The kit and band strips are listed in
+  `godot/data/brief_art.json` (the Godot game applies it to its sprites as it loads; the TS game's
+  `src/core/assets/briefArt.ts` is frozen since phase 16, so a strip delivered since shows in the Godot game only).
+  Then `npm test`, `npm run godot:tools-data`, `python3 -I scripts/godot/edition_filter.py`, `npm run godot:prepare`,
+  `npm run godot:verify` (`docs/godot-port/PROMPTS.md`, "Art delivery") and `npm run godot:screens`, and look at the PNGs.
+  A kind changed in the catalogue (`godot/data/buildings.json`) needs `catalogue.json` changed to match (the game
   wins; `tests/artBrief.test.ts` fails otherwise), then `brief_pages.py`; a stage changed needs
   `brief_overview.py`. docs/art-brief/level3/README.md.
 - **Maps edited in Tiled** (the owner's or an artist's edits): `npm run tiled:import -- <zip> --dry-run`,
-  read `tiled-import/REPORT.md`, then without `--dry-run`; it writes the rows into the map sources and
+  read `tiled-import/REPORT.md`, then without `--dry-run`; it writes the rows into the Godot game's map files
+  (`godot/data/maps/<key>.json`; since phase 16 the TS game's maps are frozen) and
   the floor designs into both art manifests, refuses a broken map (start, markers, unknown tiles),
   stages repainted tiles in `tiled-import/art/`. Then the checks the report lists (smoke for the
   map's scenes, playtest for its levels). A new package for the editor: `npm run tiled:export`.
   `docs/TILED.md`; the tools are `scripts/tiled/` (development only).
 - **Art, animations, sounds, music**: `ASSETS.md` (the manifest in `src/core/assets/manifest.ts`, never
-  game logic). Art comes from ChatGPT deliveries, drawn from the art brief and brought in by the
+  game logic; since phase 16 the Godot game's `godot/data/manifest.json`, the TS's frozen). Art comes from ChatGPT deliveries, drawn from the art brief and brought in by the
   importer, never generated by code: no script or game code draws new art (DECISIONS.md, "Art from
   ChatGPT, maps by Claude"); until a thing is delivered it shows as its placeholder (a building, its
   labelled block), and the code-made art still in the game goes as its replacement arrives, level

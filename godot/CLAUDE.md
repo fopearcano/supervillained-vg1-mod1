@@ -17,9 +17,10 @@ random draws, same text. Anything to improve goes into `docs/BACKLOG.md` ("After
 npm run godot:setup                 # toolchain (scripts/godot/setup.sh), idempotent
 npm run godot:prepare               # copy the art into godot/art/, import, parse every .gd
 npm run godot:test [-- <filter>]    # unit tests, headless (godot/tests/run_tests.gd)
-npm run godot:dump [-- --only=<area,...>]   # fixtures, data and config.gd from the TS (the harness's Chromium); :check fails if stale
+npm run godot:dump [-- --only=<area,...>]   # fixtures and config.gd from the TS (the harness's Chromium); :check fails if stale
 npm run godot:bake                  # font atlas and placeholder art baked from the TS (godot/art-baked/); :check
 npm run godot:sounds                # the synthesized sounds baked to WAV (godot/art-baked/audio/); godot:sounds:check
+npm run godot:tools-data            # the tables the tools read and the edition's cut manifests, written by the game; -- --check
 node scripts/godot/ts_shots.mjs [<name>...]   # TS captures with no baseline (docs/screens-godot/ts/), for godot:compare
 npm run godot:shot -- --scenario=<id>   # one screenshot under Xvfb; godot:screens for the set; godot:compare for TS vs Godot
 npm run godot:smoke -- [ids|groups]     # sub-levels (by skips; --auto: the autopilot) and flow checks, headless
@@ -196,7 +197,7 @@ Layers as in the TS (an import points down): `main.gd` and `core/flow` -> `conte
   (`npm run godot:bake`; `index.json`: `common` and, per palette, its canonical JSON keyed by FNV-1a). Only the labelled
   building block is drawn at run time (`BuildingArt`, `PixelBuffer`). A drawing the TS starts to make needs a re-bake;
   `test_registry.gd` rebuilds every TS build's registry (`godot/tests/fixtures/assets/`) and compares name by name.
-- Data: `JsData.load("res://data/<path>.json")` (the `data` dump area; doubles as "d:" bits; shared and cached:
+- Data: `JsData.load("res://data/<path>.json")` (the `data` dump area until phase 16, the source since; doubles as "d:" bits; shared and cached:
   `duplicate(true)` before changing). Palette, Swatch and LevelDef are Dictionaries with the TS's camelCase keys.
 - Banks: `EnvironmentArt` loads a bank synchronously (`preload_environment_art`); `BANK_DIRS` is a static var tests point at
   `user://` (save the real value once per suite). Images under `user://` are not imported: `Image.load_png_from_buffer`
@@ -636,6 +637,30 @@ Layers as in the TS (an import points down): `main.gd` and `core/flow` -> `conte
   `test_automation_contract.gd` checks every name it lists exists. A change that renames or hides one updates the
   contract and the automation in the same commit; a new reach is added to the contract (its section 6 says how to find
   them).
+
+## Tools on Godot data (phase 16)
+
+- The shared decisions: `docs/godot-port/reference/phase16-design-note.md`. `godot/data/` is the source of the maps, the
+  plans, the building catalogue (`buildings.json`, which `Buildings` loads), the brief's strips (`brief_art.json`, which
+  `Manifest.apply_brief` applies to SPRITES at load) and the rest; the dump's data area is retired (`godot:dump` writes
+  the fixtures and config.gd only), and the TS game gets no map or code change. A data file keeps the export's format
+  and its `source` line; write one with `scripts/shared/godotData.ts` or `godot_data.py`, never by hand-formatting.
+- `godot/tools/export_tools_data.gd` (`npm run godot:tools-data`, `-- --check` in verify) writes `godot/data/tools.json`
+  (the tables the tools read: the legend, the props, the walkable grounds, tile variants, strip keys, the thresholds'
+  and terrain atlas's frames) from the Godot game's own tables, and the edition's cut bank manifests
+  (`godot/data/edition/<bank>.json`) from the repository's `public/<bank>/manifest.json`: run it after an art delivery
+  (then `python3 -I scripts/godot/edition_filter.py` and `npm run godot:prepare`). A table the tools read that changes in
+  the game (a new prop, a new ground) changes tools.json at the next run: commit both.
+- The tools read the game through `scripts/shared/` (`tables.ts`; the copies `rng.ts`, `buildings.ts`, `level.ts`,
+  checked by `tests/sharedTables.test.ts` against the fixtures) and never import `src/`; `scripts/godot/` (the dumps,
+  bakes, traces) still reads the TS on purpose until phase 18.
+- A map changed in `godot/data/maps/` after phase 16 (a plan, a Tiled edit) leaves the fixtures the TS recorded from its
+  maps behind (`world/parsed_maps`, `map/bfs`, `buildings/problems_*`, the stage and errand fixtures, the traces): the
+  tests that compare a map with them fail. Such a change records them again with a Godot-side recorder (as phase 18's
+  frozen goldens), named in the commit and DECISIONS.md.
+- `godot/tools/check_import.gd` is the art importer's self-test on the Godot loader (`python3 -I
+  scripts/art/import_brief.py --self-test` runs it on a copy): `godot --headless --path godot -s res://tools/check_import.gd
+  -- <root> [--keys k1,k2]`.
 
 ## Tests
 
