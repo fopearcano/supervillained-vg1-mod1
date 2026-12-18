@@ -223,7 +223,8 @@ synced shortly after a file is written.
 ### Not proven yet
 
 - The cloud environment running `setup.sh` as its setup script (phase 00 runs it by hand from the folder above the
-  checkout; the first session in the new environment confirms it ran): no session has run in it yet;
+  checkout; the first session in the new environment confirms it ran): no session has started in it yet; phase 17
+  replaced its stored script with the committed one (`update_environment`, the owner approved);
 - the iOS workflow on GitHub's Mac (the owner runs it; the session cannot read Actions results).
 
 ## 6. Gotchas (each one bit the spike or its review)
