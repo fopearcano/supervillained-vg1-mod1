@@ -1,7 +1,7 @@
 extends SceneTree
-## npm run godot:licenses              godot/LICENSES.txt, the licences the game ships (every export packs it:
+## npm run licenses              godot/LICENSES.txt, the licences the game ships (every export packs it:
 ##                                     the presets' include_filter), written from the engine that runs this tool
-## npm run godot:licenses -- --check   the same made in memory and compared with what is committed (exit 1 if stale)
+## npm run licenses -- --check   the same made in memory and compared with what is committed (exit 1 if stale)
 ##   godot --headless --path godot -s res://tools/write_licenses.gd [-- --check]
 ##
 ## New, no TS twin (docs/godot-port/phases/17-platforms-release.md, outputs). Godot is MIT-licensed and asks that its
@@ -38,7 +38,7 @@ func _init() -> void:
 		quit(0)
 		return
 	if check:
-		print("write_licenses: godot/LICENSES.txt is stale (npm run godot:licenses)")
+		print("write_licenses: godot/LICENSES.txt is stale (npm run licenses)")
 		quit(1)
 		return
 	var f: FileAccess = FileAccess.open(OUT, FileAccess.WRITE)

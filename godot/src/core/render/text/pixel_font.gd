@@ -4,7 +4,7 @@
 ##
 ## The TS builds the atlas at run time in the browser (`build`: the woff2 rendered with the 2D canvas, thresholded at
 ## alpha 110, the schwa turned from the "e"). Here that rasterisation is baked once from the TS
-## (scripts/godot/bake_art.mjs, `npm run godot:bake`): godot/art-baked/font/pixel_font.png is the booted game's atlas,
+## (scripts/godot/bake_art.mjs of the port, frozen since the switch-over): godot/art-baked/font/pixel_font.png is the booted game's atlas,
 ## pixel_font.json its metrics (advance, cellH, loaded, the ASCII cells first..last, the atlas size, the borrowed
 ## characters and the extra glyphs with their atlas x), read by path at run time (godot/CLAUDE.md, rule 10). So the
 ## module's tables (FIRST, LAST, BORROWED, EXTRA) come from the bake: this file keeps no table of its own.
@@ -50,7 +50,7 @@ static func load() -> PixelFont:
 	var text: String = FileAccess.get_file_as_string(METRICS_PATH)
 	var parsed: Variant = JsJson.parse(text)
 	if tex == null or not parsed is Dictionary:
-		push_error("PixelFont: the baked font is missing or unreadable (%s, %s): npm run godot:bake" % [ATLAS_PATH, METRICS_PATH])
+		push_error("PixelFont: the baked font is missing or unreadable (%s, %s): restore godot/art-baked/font/ from git" % [ATLAS_PATH, METRICS_PATH])
 		var blank: Image = Image.create_empty(8 * 96, 8, false, Image.FORMAT_RGBA8)
 		return PixelFont.new(blank, 8.0, 8.0, false)
 	var m: Dictionary = parsed
@@ -66,7 +66,7 @@ static func load() -> PixelFont:
 	for e: Variant in m["extra"]:
 		font.extra.append(str((e as Dictionary)["ch"]))
 	if img.get_width() != int(m["width"]) or img.get_height() != int(m["height"]):
-		push_error("PixelFont: the atlas is %dx%d, its metrics say %dx%d: npm run godot:bake" % [img.get_width(),
+		push_error("PixelFont: the atlas is %dx%d, its metrics say %dx%d: restore godot/art-baked/font/ from git" % [img.get_width(),
 			img.get_height(), int(m["width"]), int(m["height"])])
 	return font
 

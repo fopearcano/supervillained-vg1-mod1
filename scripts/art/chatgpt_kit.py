@@ -102,8 +102,8 @@ TILE_FRAMES = {"deep_0", "deep_1", "wallBase_0", "forest_0", "forest_1", "forest
 CANVASES = [(1024, 1024), (1536, 1024), (1024, 1536)]
 
 # The style shots (style/) and the one attached to every chat (attach/style-game.png): the Godot game's
-# captures of level 3's stages in the vibrant bank, docs/screens-godot/environments/new/<name>.png (made by
-# `npm run godot:screens -- environments --art=new`, committed: the game's view, 200 px wide, at 1:1,
+# captures of level 3's stages in the vibrant bank, docs/screens/environments/new/<name>.png (made by
+# `npm run screens -- environments --art=new`, committed: the game's view, 200 px wide, at 1:1,
 # SHOT_WIDTH), all cut below the story HUD's band (below_hud: an image model copies what it sees, text and
 # bars included): the title, the objective and the meters, the top 70 px of the game's view (HUD_BAND:
 # STORY.GOAL_POINTER.VISIBLE_TOP, godot/src/config/config.gd; measured on the Godot shots, whose HUD's text and
@@ -116,7 +116,7 @@ CANVASES = [(1024, 1024), (1536, 1024), (1024, 1536)]
 # which the Godot ones match below the band but for 1 to 4 % of their pixels, characters and particles).
 GAME_SHOT = "ch03-stMarks"
 HUD_BAND, SHOT_WIDTH, KIT_WIDTH = 70, 200, 800
-SHOTS = ROOT / "docs/screens-godot/environments/new"
+SHOTS = ROOT / "docs/screens/environments/new"
 GAME_CONFIG = Path("godot/src/config/config.gd")  # HUD_BAND is its STORY.GOAL_POINTER.VISIBLE_TOP (below_hud checks it)
 STYLE_SHOTS = ["ch03-stMarks", "ch03-lido-camp", "ch03-venice-piazza", "ch03-venice-arsenale", "ch03-venice-molo"]
 
@@ -761,7 +761,7 @@ def below_hud(name: str) -> bytes:
     shot = Image.open(SHOTS / f"{name}.png")
     if shot.width != SHOT_WIDTH or KIT_WIDTH % SHOT_WIDTH:
         raise SystemExit(f"{name}.png is {shot.width} px wide, not {SHOT_WIDTH}: HUD_BAND is measured on the Godot "
-                         f"game's shots ({SHOTS.relative_to(ROOT)}/, npm run godot:screens -- environments --art=new)")
+                         f"game's shots ({SHOTS.relative_to(ROOT)}/, npm run screens -- environments --art=new)")
     band = game_hud_band()
     if band != HUD_BAND:
         raise SystemExit(f"HUD_BAND is {HUD_BAND}, the Godot game's HUD band is {band} (STORY.GOAL_POINTER.VISIBLE_TOP, "

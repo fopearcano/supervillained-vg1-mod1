@@ -1,6 +1,6 @@
 extends TestCase
 ## Godot-only (phase 10: levels 2 and 3 have no TS test of their own; their scripts are compared by
-## test_chapter_scripts, their errands by test_errand and their play by the traces, `npm run godot:trace --
+## test_chapter_scripts, their errands by test_errand and their play by the traces, `npm run trace --
 ## --story=2.1`, under the autopilot): levels 2 and 3's closures (godot/src/content/campaign/chapters/ch2.gd and
 ## ch3.gd: the walk hooks, the pilot hints, the lulls' `onGood`, the followed leaders' `onReach` and `onUpdate`, the band
 ## spot's `at`, `thing` and `play`, the run-time steps) driven as the TS dump drives src/content/campaign/chapters/ch2.ts

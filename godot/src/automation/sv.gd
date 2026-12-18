@@ -1,7 +1,7 @@
 ## New, no TS twin: the autoload `Sv`, the automation bridge standing for the TS's `window.__sv` (src/main.ts, the
 ## hook the Playwright scripts reach: docs/SCRIPT-CONTRACT.md, section 1). The runners (Runner and its subclasses)
 ## and the tests reach the game through it: `game()`, `top()`, `step(n)`. Scripts reach it by its node, `/root/Sv`
-## (`Runner.sv()`), never by the global name `Sv`: Godot's parse check (`--check-only -s`, npm run godot:prepare) does
+## (`Runner.sv()`), never by the global name `Sv`: Godot's parse check (`--check-only -s`, npm run prepare) does
 ## not know autoload names. No class_name (it would clash with the autoload's name): its methods are called on the node
 ## (`Runner.sv().top()`).
 ##

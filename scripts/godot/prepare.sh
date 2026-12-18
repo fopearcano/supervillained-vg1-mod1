@@ -1,10 +1,16 @@
 #!/usr/bin/env bash
-# npm run godot:prepare (docs/godot-port/SETUP.md, section 2): the shipped art copied into godot/art/
-# (sync_art.py), Godot's import (the .godot/ cache: class_name globals, imported textures, the .gd.uid files),
-# then every .gd under godot/, tracked or not, parsed with --check-only (the import exits 0 even with broken
-# scripts). Needed after a fresh clone, a new, renamed or deleted class_name, and new art. Exit 1 on a failure.
+# npm run prepare (docs/godot-port/SETUP.md, section 2): Godot's import (the .godot/ cache: class_name globals,
+# imported textures, the .gd.uid files) of the project and its committed art (godot/art/, with its .import files since
+# the switch-over), then every .gd under godot/, tracked or not, parsed with --check-only (the import exits 0 even with
+# broken scripts). Needed after a fresh clone, a new, renamed or deleted class_name, and new art (then commit the
+# .import files Godot wrote beside it). Exit 1 on a failure.
+# `prepare` is also npm's lifecycle name: a bare `npm install` or `npm ci` runs it after installing. There it does
+# nothing (Godot may not be installed yet: `npm run setup` comes after `npm install`); `npm run prepare` runs it.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
+case "${npm_command:-}" in
+  install|ci) echo "prepare: skipped by npm ${npm_command} (run npm run prepare once Godot is set up: npm run setup)"; exit 0 ;;
+esac
 mkdir -p build
 python3 -I scripts/godot/sync_art.py | tail -1
 

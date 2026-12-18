@@ -1,7 +1,7 @@
 extends SceneTree
-## npm run godot:tools-data            the tables the tools read, written by the game: godot/data/tools.json, and the
+## npm run tools-data            the tables the tools read, written by the game: godot/data/tools.json, and the
 ##                                     Green Zone edition's cut bank manifests, godot/data/edition/<bank>.json
-## npm run godot:tools-data -- --check the same made in memory and compared with what is committed (exit 1 if stale)
+## npm run tools-data -- --check the same made in memory and compared with what is committed (exit 1 if stale)
 ##   godot --headless --path godot -s res://tools/export_tools_data.gd [-- --check]   (after an import: the class cache)
 ##
 ## New, no TS twin (docs/godot-port/phases/16-tools.md, step A). From phase 16 no tool imports the TypeScript game: the
@@ -71,7 +71,7 @@ func _init() -> void:
 	if stale.is_empty():
 		print("tools data: up to date (%d files)" % files.size())
 	elif check:
-		print("tools data: %d stale: run npm run godot:tools-data" % stale.size())
+		print("tools data: %d stale: run npm run tools-data" % stale.size())
 	quit(1 if check and not stale.is_empty() else 0)
 
 

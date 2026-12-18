@@ -3,25 +3,25 @@
  * that a change meant to change nothing (a speed-up, a tidy-up) changed nothing the game does or shows: every lock runs
  * in Godot's own deterministic harness (the runners of godot/src/automation/: Math.random seeded with 1, the clock fixed,
  * time stepped by the runner only, audio locked, a 400 x 860 window), so the same code gives the same output byte for
- * byte, and is compared with docs/baselines-godot/ (docs/baselines-godot/README.md has the rules).
+ * byte, and is compared with docs/baselines/ (docs/baselines/README.md has the rules).
  *
- * - playtest: `npm run godot:playtest` with the TS lock's options (skill 0.7, ending knight, seed 1; choices "first"
+ * - playtest: `npm run playtest` with the TS lock's options (skill 0.7, ending knight, seed 1; choices "first"
  *   and "random") gives the same report.
  * - save: the saved data (campaign, settings, records) at the end of those two runs is the same.
  * - pixels: every capture of the lock list (godot/src/automation/captures.gd, scripts/lockCaptures.mjs recipe for
  *   recipe), taken under Xvfb with OpenGL 3 (llvmpipe), hashes the same (SHA-256 of the PNG), with the same number of
  *   Math.random draws up to each shot.
  *
- *   npm run godot:lock -- record [playtest|save|pixels]   write the baselines into docs/baselines-godot/
- *   npm run godot:lock -- check  [playtest|save|pixels]   compare with the baselines (exit 1 on a change)
- *   npm run godot:lock -- prove  [playtest|save|pixels]   run twice and compare the two runs (the harness check; the
+ *   npm run lock -- record [playtest|save|pixels]   write the baselines into docs/baselines/
+ *   npm run lock -- check  [playtest|save|pixels]   compare with the baselines (exit 1 on a change)
+ *   npm run lock -- prove  [playtest|save|pixels]   run twice and compare the two runs (the harness check; the
  *                                                         baselines are not touched)
- *   npm run godot:lock -- check pixels --only title,glossary   some captures only (a shot's name or a capture's id)
+ *   npm run lock -- check pixels --only title,glossary   some captures only (a shot's name or a capture's id)
  *
  * `save` comes with `playtest` (the same runs). SV_LOCK_JOBS (default 2): how many captures run at once (each Godot run
  * has its own XDG_DATA_HOME, so their user:// storages never meet; the images do not depend on it). The renderer each
  * run drew with (the engine's "OpenGL API ... Using Device ..." line) is written into renderer.txt: a check on another
- * renderer says so (the images are that renderer's: record again on this machine, README). Run npm run godot:prepare
+ * renderer says so (the images are that renderer's: record again on this machine, README). Run npm run prepare
  * first on a fresh clone; never edit godot/ while a lock runs.
  */
 import { spawn, spawnSync } from 'node:child_process';
@@ -33,12 +33,12 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 process.chdir(ROOT);
-const BASE = join(ROOT, 'docs', 'baselines-godot');
+const BASE = join(ROOT, 'docs', 'baselines');
 const JOBS = Math.max(1, Number(process.env.SV_LOCK_JOBS ?? 2) || 2);
 const argv = process.argv.slice(2);
 const mode = argv[0];
 if (!['record', 'check', 'prove'].includes(mode)) {
-  console.error('usage: npm run godot:lock -- record|check|prove [playtest] [save] [pixels] [--only a,b]');
+  console.error('usage: npm run lock -- record|check|prove [playtest] [save] [pixels] [--only a,b]');
   process.exit(2);
 }
 const onlyAt = argv.indexOf('--only');
@@ -46,7 +46,7 @@ const ONLY = onlyAt >= 0 ? new Set((argv[onlyAt + 1] ?? '').split(',').filter(Bo
 const named = argv.slice(1).filter((a, k, all) => !a.startsWith('--') && all[k - 1] !== '--only');
 for (const n of named) {
   if (!['playtest', 'save', 'pixels'].includes(n)) {
-    console.error(`godot:lock: no lock "${n}" (playtest, save, pixels)`);
+    console.error(`lock: no lock "${n}" (playtest, save, pixels)`);
     process.exit(2);
   }
 }
@@ -89,7 +89,7 @@ function listCaptures() {
     if (m) list.push({ id: m[1], shots: m[2].trim().split(' ') });
   }
   if (!list.length) {
-    console.error(`godot:lock: the screens runner listed no capture (npm run godot:prepare first?)\n${r.stdout}${r.stderr}`);
+    console.error(`lock: the screens runner listed no capture (npm run prepare first?)\n${r.stdout}${r.stderr}`);
     process.exit(2);
   }
   return list;
@@ -205,7 +205,7 @@ function compare(a, b) {
     if (!ONLY) for (const name of Object.keys(ha)) if (!(name in hb)) diffs.push(`capture ${name}: not made this time`);
     const ra = existsSync(join(a, 'renderer.txt')) ? readFileSync(join(a, 'renderer.txt'), 'utf8').trim() : '';
     const rb = existsSync(join(b, 'renderer.txt')) ? readFileSync(join(b, 'renderer.txt'), 'utf8').trim() : '';
-    if (ra && rb && ra !== rb) console.log(`NOTE the renderers differ ("${ra}" vs "${rb}"): images are the renderer's (docs/baselines-godot/README.md)`);
+    if (ra && rb && ra !== rb) console.log(`NOTE the renderers differ ("${ra}" vs "${rb}"): images are the renderer's (docs/baselines/README.md)`);
   }
   return diffs;
 }

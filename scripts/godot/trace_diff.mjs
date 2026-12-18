@@ -1,8 +1,8 @@
 /**
- * Compares two traces (scripts/godot/ts_trace.mjs, and the Godot runner's from phase 05) step by step
- * (docs/godot-port/README.md, section 6, tier 2):
+ * Compares two traces step by step: two runs of the Godot runner (npm run trace -- ... --against=<the earlier one>; during
+ * the port, the TypeScript game's trace and the Godot game's: docs/godot-port/README.md, section 6, tier 2):
  *
- *   node scripts/godot/trace_diff.mjs build/traces/ts-3.2.jsonl build/traces/godot-3.2.jsonl
+ *   node scripts/godot/trace_diff.mjs build/traces/before-3.2.jsonl build/traces/story-3.2.jsonl
  *
  * Every field is compared by its encoding alone: a "d:<16 hex digits>" value (the continuous fields: positions,
  * times, nerve, thirst, hunger, health, progress) within 1e-6 absolute (any NaN equals any NaN, an infinity only the

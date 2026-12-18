@@ -67,7 +67,7 @@ var landscape: bool = false
 ## `--list`: the screens runner prints its scenarios and stops.
 var list: bool = false
 ## `--capture=<id>`: the screens runner plays the pixel lock's capture `id` (automation/captures.gd) and saves every shot
-## of it into the folder `--out` names (phase 15: npm run godot:lock); `--list-captures` prints the lock's list.
+## of it into the folder `--out` names (phase 15: npm run lock); `--list-captures` prints the lock's list.
 var capture: String = ""
 var list_captures: bool = false
 ## The window size `--size=WxH` imposes (Game.window_override; headless Godot has no window of its own), (0, 0)

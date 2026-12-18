@@ -147,7 +147,7 @@ func test_has_a_sound_for_every_voice_of_a_score() -> void:
 		for n: BeatScore.ScoreNote in score:
 			var sound: Variant = BeatSounds.BEAT_VOICE_SOUND.get(n.voice)
 			check(sound != null and BeatSounds.BEAT_SOUNDS.has(sound), "%s: a sound" % n.voice)
-			# (Godot: and its WAV, baked by npm run godot:sounds.)
+			# (Godot: and its WAV, baked by npm run sounds.)
 			check(sound != null and _wav_samples(sound) > 0, "%s: baked" % n.voice)
 
 

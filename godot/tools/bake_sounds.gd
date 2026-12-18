@@ -1,6 +1,6 @@
 extends SceneTree
-## npm run godot:sounds          the synthesized sounds baked into godot/art-baked/audio/<name>.wav
-## npm run godot:sounds:check    the same rendered in memory and compared with what is committed (exit 1 if stale)
+## npm run sounds          the synthesized sounds baked into godot/art-baked/audio/<name>.wav
+## npm run sounds:check    the same rendered in memory and compared with what is committed (exit 1 if stale)
 ##   godot --headless --path godot -s res://tools/bake_sounds.gd [-- --check]   (after an import: the class_name cache)
 ##
 ## docs/godot-port/phases/03-assets-audio.md, step E. The TS synthesizes its sounds at run time (src/core/audio/
@@ -20,7 +20,7 @@ extends SceneTree
 ## tanh, and another ffmpeg, may move a value across a rounding step). `--check` lists the stale files (and any other
 ## file in the folder but a made WAV's .import, which Godot writes and which is committed beside it) and exits 1.
 ## A new WAV gets an .import asking for no compression (compress/mode=0: the PCM as baked; Godot's default is QOA),
-## which the next import (npm run godot:prepare) completes. The bucket needs ffmpeg on the PATH; `--check` without it
+## which the next import (npm run prepare) completes. The bucket needs ffmpeg on the PATH; `--check` without it
 ## leaves the committed bucket unchecked (and says so) rather than failing.
 
 const OUT: String = "res://art-baked/audio/"
@@ -93,7 +93,7 @@ func _init() -> void:
 		if stale.is_empty():
 			print("bake_sounds --check: %d sounds up to date" % made.size())
 		else:
-			printerr("bake_sounds --check: stale (run npm run godot:sounds):\n  " + "\n  ".join(stale))
+			printerr("bake_sounds --check: stale (run npm run sounds):\n  " + "\n  ".join(stale))
 	else:
 		print("bake_sounds: %d sounds, %d written or removed%s" % [made.size(), stale.size(), (":\n  " + "\n  ".join(stale)) if not stale.is_empty() else ""])
 	quit(1 if not errors.is_empty() or (check and not stale.is_empty()) else 0)

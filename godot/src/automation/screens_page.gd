@@ -18,7 +18,7 @@
 ## - the shot: `shot(name)` (ScreensRunner.shot: the logical view saved as `<name>.png` in the scenario's folder).
 ## Real-time recipes become stepped ones: every `wait(ms)` is steps at 60 a second, a `waitForFunction` is asked before
 ## every step. The TS's pages draw unseeded random numbers in real time, so its screenshots are the reference by eye
-## (npm run godot:compare), not pixel for pixel; a Godot run is seeded (Runner) and gives the same images every time.
+## (the port's side-by-side sheets), not pixel for pixel; a Godot run is seeded (Runner) and gives the same images every time.
 class_name ScreensPage
 extends RefCounted
 

@@ -8,7 +8,7 @@ intro and greenzone; the level tracks are the story's, core/audio/storyMusic.ts)
 One-Dog Band's and the beat games', added by StoryFlow) and no story stage. Godot's presets "Web Green Zone", "Android
 Green Zone" and (phase 17) "Android Green Zone Release" export every resource (`export_filter="all_resources"`, JSON
 data and LICENSES.txt by `include_filter`) minus the `exclude_filter` this script writes from the edition data
-(godot/data/green_zone_edition.json and godot/data/edition/<bank>.json, exported from the TS by `npm run godot:dump`)
+(godot/data/green_zone_edition.json and godot/data/edition/<bank>.json, exported from the TS game at the port and edited as data since)
 and the art as scripts/godot/sync_art.py copies it into godot/art/:
 
     python3 -I scripts/godot/edition_filter.py           write the edition presets' filters into godot/export_presets.cfg

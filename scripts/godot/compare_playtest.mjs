@@ -2,7 +2,7 @@
  * Compares two playtest reports (scripts/playtest.mjs's format: the TS's, and the Godot runner's from phase 09,
  * godot/src/automation/playtest.gd) at the level of outcomes (docs/godot-port/README.md, section 6, tier 3):
  *
- *   npm run godot:compare-playtest -- build/PLAYTEST-1.md docs/baselines/playtest-first.md [--only=1.1-1.5] [--noise=<ids>]
+ *   npm run compare-playtest -- build/PLAYTEST-1.md docs/baselines/playtest-first.md [--only=1.1-1.5] [--noise=<ids>]
  *
  * Per sub-level (a row of the report's sub-level table), equal: finished (no "FAIL: not finished"), restarts, caught,
  * nerve, the mini-game results, the meters (each number compared as a number: a whole one exactly, any other within
@@ -31,7 +31,7 @@ const opt = Object.fromEntries(argv.filter((a) => a.startsWith('--')).map((a) =>
   return [k, v.join('=')];
 }));
 if (files.length !== 2) {
-  console.error('usage: npm run godot:compare-playtest -- <report> <baseline> [--only=1.1-1.5] [--noise=<ids>]');
+  console.error('usage: npm run compare-playtest -- <report> <baseline> [--only=1.1-1.5] [--noise=<ids>]');
   process.exit(2);
 }
 const TOLERANCE = 1e-6;

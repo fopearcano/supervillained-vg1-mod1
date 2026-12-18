@@ -9,7 +9,7 @@ extends TestCase
 ## `StoryMaps.CITY_PLAN` holds them (godot/data/plans/city.json, cityPlan.ts's exports; the spots' keys in the data's
 ## order, which is the TS's: `spots()` walks them so); the catalogue (`Buildings`: BUILDINGS, CITY_ZONE, block_frame,
 ## building_frame, building_problems, footprint_tiles, is_building_kind); both banks' manifests (godot/art/<bank>/
-## manifest.json, copied from public/ by `npm run godot:prepare`). No fixture: every value is computed here from the data
+## manifest.json, copied from public/ by `npm run prepare`). No fixture: every value is computed here from the data
 ## the TS reads.
 ##
 ## The cases (what earlier phases already cover in brackets):

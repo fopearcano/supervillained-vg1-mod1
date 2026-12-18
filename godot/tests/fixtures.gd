@@ -1,6 +1,6 @@
 class_name Fixtures
 extends RefCounted
-## Reads the fixtures the TS dumps wrote (godot/tests/fixtures/<area>/<name>.json, `npm run godot:dump`,
+## Reads the fixtures the TS dumps wrote (godot/tests/fixtures/<area>/<name>.json, recorded from the TS game during the port, frozen goldens since the switch-over,
 ## scripts/godot/dump/run.mjs): `{"source": "src/...ts", "cases": ...}`, doubles as "d:<16 hex digits>" (their bits),
 ## safe integers as JSON numbers (Godot's JSON reads every number as a float, exactly up to 2^53).
 
@@ -46,14 +46,14 @@ static func num(v: Variant) -> float:
 static func doubles(name: String) -> PackedFloat64Array:
 	var path: String = ROOT + name
 	if not FileAccess.file_exists(path):
-		push_error("Fixtures: no %s (npm run godot:dump)" % path)
+		push_error("Fixtures: no %s (a committed golden: restore it from git)" % path)
 		return PackedFloat64Array()
 	return FileAccess.get_file_as_bytes(path).to_float64_array()
 
 static func _read(name: String) -> Variant:
 	var path: String = ROOT + name + ".json"
 	if not FileAccess.file_exists(path):
-		push_error("Fixtures: no %s (npm run godot:dump)" % path)
+		push_error("Fixtures: no %s (a committed golden: restore it from git)" % path)
 		return null
 	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
 	if not data is Dictionary or not (data as Dictionary).has("cases"):

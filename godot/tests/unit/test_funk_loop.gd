@@ -121,7 +121,7 @@ func test_every_band_sound_is_short_bounded_and_audible_each_part_has_its_own_so
 		var sound: Variant = (def as Dictionary)["fallback"] if derived else def
 		var path: String = AudioEngine.BAKED + sound_name + ("_fallback" if derived else "") + ".wav"
 		var data: PackedFloat32Array = _samples(path)
-		check(data.size() > 0, "%s: baked (npm run godot:sounds)" % path)
+		check(data.size() > 0, "%s: baked (npm run sounds)" % path)
 		var peak: float = 0.0
 		for v: float in data:
 			check(is_finite(v), sound_name)

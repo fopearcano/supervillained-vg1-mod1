@@ -9,7 +9,7 @@
 ## Build.BootArt); `editionBank` is `edition_bank`, its result the inner class `EditionBank` (`manifest`, `files`); the
 ## TS interface BankManifest is the manifest's Dictionary (JSON keys). The cut manifests of both banks,
 ## godot/data/edition/<bank>.json, which EnvironmentArt reads in the edition, are written with `edition_bank` by
-## godot/tools/export_tools_data.gd since phase 16 (`npm run godot:tools-data`, after an art delivery; the export
+## godot/tools/export_tools_data.gd since phase 16 (`npm run tools-data`, after an art delivery; the export
 ## wrote them before).)
 class_name GreenZoneEdition
 extends RefCounted
@@ -27,14 +27,14 @@ static var WALK_CHARACTERS: Array[String] = _strings(_data["WALK_CHARACTERS"])
 ## The edition's boot: the walk's cast only, and the story items drawn in code (their strips are not shipped).
 static var EDITION_BOOT: Build.BootArt = Build.BootArt.from_data(_data["EDITION_BOOT"])
 
-## The environment art banks (OPTIONS > ART switches between them), as folders of public/ (godot/art/).
+## The environment art banks (OPTIONS > ART switches between them), as folders of godot/art/.
 static var EDITION_BANKS: Array[String] = _strings(_data["EDITION_BANKS"])
 
 ## The environment zones of the walk and of the title's backdrop (the same park), in both banks.
 static var EDITION_ZONES: Array[String] = _strings(_data["EDITION_ZONES"])
 
-## The other public/ files the edition ships: the page's icons (index.html), the RUN button's
-## icon, and the walk cast's delivered sheets.
+## The other files of godot/art/ the edition ships: the RUN button's icon and the walk cast's delivered sheets (until
+## the switch-over also the TS web page's icons, which the Godot web builds take from godot/branding/web/).
 static var EDITION_FILES: Array[String] = _strings(_data["EDITION_FILES"])
 
 

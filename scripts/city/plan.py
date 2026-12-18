@@ -397,7 +397,7 @@ for (kind, (bi, bj), face, rects, m) in FORECOURTS:
 # the house at (49, 54) stays a low one, h32e, as it was staged for the lamp's first place. Change one
 # and run the clearNear test (the Doge's places by the harbour, Aleaume and the lamp stay in sight) and
 # the cityPlan test: since phase 16 of the Godot port their Godot ports, on the data write.py writes
-# (npm run godot:test -- clear_near, -- city_plan; tests/*.test.ts check the frozen TS game's stages).
+# (npm test -- clear_near, -- city_plan; tests/*.test.ts check the frozen TS game's stages).
 KEPT = [
     # the palace's west range, by the Boukoleon harbour
     ('h23a', 26, 4), ('h32b', 28, 4), ('h32e', 28, 6), ('low21', 24, 7), ('h11g', 26, 7), ('low11a', 27, 7), ('low12', 24, 8),

@@ -1,21 +1,20 @@
 #!/usr/bin/env bash
-# npm run godot:screens -- [<name>...] [--art=new] [--landscape] [--size=WxH] [--jobs=N]: the Godot port's screenshots,
-# one Xvfb run each through scripts/godot/shot.sh (the screens runner, godot/src/automation/screens.gd).
+# npm run screens -- [<name>...] [--art=new] [--landscape] [--size=WxH] [--jobs=N]: the game's screenshots, one Xvfb run
+# each through scripts/godot/shot.sh (the screens runner, godot/src/automation/screens.gd), into docs/screens/.
 #
 # A name is one of two kinds (`--runner=screens --list` prints both, headless):
-# - a scenario of the runner (`scenario <id>`: the lock captures' twins, the port's own sheets): one shot into
-#   docs/screens-godot/<id>.png; a name ending in -landscape runs sideways (the window 860x400, --landscape); a name
-#   starting with edition- plays the Green Zone test edition (--edition=greenzone, phase 06);
-# - a scenario of scripts/screenshot.mjs (`group <name>`: m1, story7, progress...; phase 15), or `environments` /
-#   `exits` (scripts/capture_environment_screens.mjs, scripts/captureExitLandmarks.mjs): every shot of it, in the
-#   folders the TS scripts write under docs/screens/, here under docs/screens-godot/: with --landscape (SV_LANDSCAPE=1)
-#   in landscape/, with --size=WxH (SV_VIEWPORT) in [landscape/]WxH/, with --art=new (SV_ART=new) in art-new/
-#   (environments: environments/<bank>/ for both banks; exits: [landscape/]exits/ or exits-new/).
+# - a scenario of the runner (`scenario <id>`: the lock captures' twins, the sheets of the port): one shot into
+#   docs/screens/<id>.png; a name ending in -landscape runs sideways (the window 860x400, --landscape); a name
+#   starting with edition- plays the Green Zone test edition (--edition=greenzone);
+# - a group (`group <name>`: m1, story7, progress..., the TypeScript game's screenshot scenarios by their names), or
+#   `environments` / `exits` (every chapter's stage in both art banks; the Green Zone and every exit threshold): every
+#   shot of it, under docs/screens/: with --landscape in landscape/, with --size=WxH in [landscape/]WxH/, with --art=new
+#   in art-new/ (environments: environments/<bank>/ for both banks; exits: [landscape/]exits/ or exits-new/).
 # Without names: every scenario and every group (upright); with --art, --landscape or --size and no names: every group
-# so but `environments` (upright only in the TS, both banks in one run). --jobs=N runs N at once (default 3; each run has its own XDG_DATA_HOME, so their user:// storages never meet;
-# every run is stepped and seeded, so the images do not depend on it). Exit 0 when every run passed, else the first
-# failure's exit code (shot.sh). Compare them with the TS's: npm run godot:compare -- <name>... or -- --all
-# (scripts/godot/side_by_side.py).
+# but `environments` (upright only, both banks in one run). --jobs=N runs N at once (default 3; each run has its own
+# XDG_DATA_HOME, so their user:// storages never meet; every run is stepped and seeded, so the images do not depend on
+# it). Exit 0 when every run passed, else the first failure's exit code (shot.sh). Look at the PNGs; the lock's
+# captures are checked byte for byte by npm run lock (docs/baselines/).
 set -uo pipefail
 cd "$(dirname "$0")/../.."
 NAMES=()
@@ -34,7 +33,7 @@ LIST=$(timeout 120 godot --headless --path godot --audio-driver Dummy --fixed-fp
 mapfile -t SCENARIOS < <(sed -n 's/^scenario //p' <<<"$LIST")
 mapfile -t TS_GROUPS < <(sed -n 's/^group //p' <<<"$LIST")
 if [ ${#SCENARIOS[@]} = 0 ]; then
-  echo "screens: the screens runner listed no scenario (does godot/src/main.gd start the runners? npm run godot:prepare first)"
+  echo "screens: the screens runner listed no scenario (does godot/src/main.gd start the runners? npm run prepare first)"
   exit 1
 fi
 is_group() { local g; for g in "${TS_GROUPS[@]}"; do [ "$g" = "$1" ] && return 0; done; return 1; }
@@ -58,7 +57,7 @@ else
     is_scenario "$n" || is_group "$n" || ITEMS+=("s:$n")
   done
 fi
-OUT_DIR="$PWD/docs/screens-godot"
+OUT_DIR="$PWD/docs/screens"
 mkdir -p "$OUT_DIR"
 RESULTS=$(mktemp -d)
 # One run: its own XDG_DATA_HOME, its output kept and printed whole when it ends, its exit code in RESULTS.
@@ -109,4 +108,4 @@ if [ ${#FAILED[@]} -gt 0 ]; then
   echo "screens: ${#FAILED[@]} of ${#ITEMS[@]} failed: ${FAILED[*]}"
   exit "$FIRST"
 fi
-echo "screens: ${#ITEMS[@]} runs, their shots in docs/screens-godot/"
+echo "screens: ${#ITEMS[@]} runs, their shots in docs/screens/"

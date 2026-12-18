@@ -4,7 +4,7 @@
 ## godot/src/story/engine/story_scene.gd) with the game's own step factories (S, godot/src/story/steps/s.gd). The TS
 ## game has no such scene; its TS twin, scripts/godot/story_ui.ts, was written first with the TS game's modules, so that
 ## the screenshots of scripts/godot/ts_shots.mjs (story-ui-<moment>, upright and -landscape) show the same thing as the
-## Godot ones (automation/screens.gd, recipe_story_ui; npm run godot:compare). This file is its port, statement for
+## Godot ones (automation/screens.gd, recipe_story_ui; the port's side-by-side sheets). This file is its port, statement for
 ## statement: the same script, the same VisorStep (kind "VisorStep"), the same chapter and sub-level, the same tables
 ## (MOMENTS, INPUTS, FINISHED). The DEBUG menu (automation/debug_menu.gd, STORY UI) opens it over itself; the screens
 ## runner and the tests mount it as the game's only scene (`mount_story_ui`).

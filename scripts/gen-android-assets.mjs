@@ -1,48 +1,32 @@
 /**
- * App icons from the icon art (branding/app-icon-source.png: the logo's shape on a solid
- * background, full bleed, square) and splash screens from the logo (branding/logo.png: the shape
- * on white, cropped).
+ * The apps' icons and boot splash, from the icon art (branding/app-icon-source.png: the logo's shape on a solid
+ * background, full bleed, square) and the logo (branding/logo.png: the shape on white, cropped).
  *
- *   npm run android:icons
+ *   npm run icons
  *
- * The icon art's background colour is read from its corners. Writes, at every size already
- * present in android/app/src/main/res:
- *  - ic_launcher.png        square: the whole art;
- *  - ic_launcher_round.png  the whole art clipped to a disc (a warning if the shape crosses it);
- *  - ic_launcher_foreground.png  adaptive icon: the shape alone on transparency (cut from the
- *    background by colour distance, soft edges kept) inside the 66 dp safe zone; the adaptive
- *    background colour (values/ic_launcher_background.xml) is the art's background;
- *  - splash.png             white screen with the logo in the middle;
- * the web icons in public/ (192/512 for installs and the Apple touch icon: the whole art; the
- * favicons: the shape cropped closer, so it reads at 32 px), branding/app-icon.png (1024 px, for
- * stores and documents) and, when the iOS project exists, its app icon (1024 px, opaque and
- * without an alpha channel, as the App Store requires) and launch images (2732 px squares shown
- * "aspect fill", so the logo stays inside the part a phone shows).
- *
- * And, when the Godot project exists (godot/project.godot: the port, docs/godot-port/phases/17-platforms-release.md),
- * every image its export presets and project settings name, in godot/branding/ (the same art and the same rules):
- *  - icon-192.png: the project icon and Android's main launcher icon (the whole art, as ic_launcher.png);
+ * The icon art's background colour is read from its corners. Writes branding/app-icon.png (1024 px, opaque: for stores
+ * and documents) and every image the Godot project's export presets and project settings name, in godot/branding/:
+ *  - icon-192.png: the project icon and Android's main launcher icon (the whole art);
  *  - adaptive-foreground-432.png, adaptive-background-432.png, adaptive-monochrome-432.png: Android's adaptive icon
- *    at 432 px (108 dp at 4x): the shape inside the safe circle as ic_launcher_foreground.png, the art's background
- *    colour, and the shape's coverage in white (Android 13's themed icon tints it);
- *  - ios/icon-<n>.png: the iOS icons at every size the "iOS" preset names (the whole art, opaque, no alpha channel);
- *  - web/icon-<n>.png: the web build's PWA icons at 144, 180 and 512 (the whole art, as the web icons);
+ *    at 432 px (108 dp at 4x): the shape alone on transparency (cut from the background by colour distance, soft edges
+ *    kept) inside the 66 dp safe circle, the art's background colour, and the shape's coverage in white (Android 13's
+ *    themed icon tints it);
+ *  - ios/icon-<n>.png: the iOS icons at every size the "iOS" preset names (the whole art, opaque, no alpha channel, as
+ *    the App Store requires);
+ *  - web/icon-<n>.png: the web build's PWA icons at 144, 180 and 512 (the whole art);
  *  - splash.png: Godot's boot splash (Android, iOS's launch screen, the web page while it loads): white, the logo in
- *    the middle, as splash.png on a 1080 x 1920 screen (the boot splash keeps the image's aspect, on white).
- *
- *   npm run ios:icons      (the same script)
+ *    the middle, on a 1080 x 1920 screen (the boot splash keeps the image's aspect, on white).
+ * Until the switch-over (port phase 18) it also wrote the Capacitor apps' icons (android/, ios/) and the TS web page's
+ * icons (public/): the Godot files are byte for byte what it wrote then.
  * No dependencies: a small PNG decoder/encoder over node:zlib and an area-average resize.
  */
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import zlib from 'node:zlib';
 
-const RES = 'android/app/src/main/res';
-const IOS_ASSETS = 'ios/App/App/Assets.xcassets';
 const ICON_ART = 'branding/app-icon-source.png';
 const APP_ICON = 'branding/app-icon.png';
 const LOGO = 'branding/logo.png';
-const PUBLIC = 'public';
 const GODOT_PROJECT = 'godot/project.godot';
 const GODOT_BRANDING = 'godot/branding';
 /** The iOS icon sizes of the Godot "iOS" preset (iphone, ipad, notification, settings, spotlight, ios, app store). */
@@ -60,10 +44,6 @@ const CUT_SOLID = 128;
 const SHAPE_ALPHA = 32;
 /** The adaptive icon's shape stays within this radius of its 108 dp canvas (the 66 dp safe circle, less 1 dp). */
 const SAFE_RADIUS_DP = 32;
-/** The round icon's disc should hold the shape within this part of its radius (clear of the soft edge). */
-const ROUND_FIT = 0.95;
-/** The favicons' margin around the shape's box, as a part of its longer side. */
-const FAVICON_MARGIN = 0.06;
 
 // ------------------------------------------------------------------ PNG
 const CRC = (() => {
@@ -171,11 +151,6 @@ function decodePng(buf, name) {
   return { w, h, data: out };
 }
 
-function sizeOf(file) {
-  const b = readFileSync(file);
-  return { w: b.readUInt32BE(16), h: b.readUInt32BE(20) };
-}
-
 // ------------------------------------------------------------------ images
 function blank(w, h, rgba = CLEAR) {
   const data = new Uint8Array(w * h * 4);
@@ -259,20 +234,6 @@ function squareAround(img, cx, cy, side, fill) {
 function logoIn(logo, boxW, boxH) {
   const s = Math.min(boxW / logo.w, boxH / logo.h);
   return resize(logo, Math.max(1, Math.round(logo.w * s)), Math.max(1, Math.round(logo.h * s)));
-}
-
-/** Transparent outside the inscribed circle, with an anti-aliased edge (4×4 samples). */
-function circleMask(img) {
-  const r = img.w / 2;
-  for (let y = 0; y < img.h; y++) {
-    for (let x = 0; x < img.w; x++) {
-      let inside = 0;
-      for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) if (Math.hypot(x + (i + 0.5) / 4 - r, y + (j + 0.5) / 4 - r) <= r) inside++;
-      const o = (y * img.w + x) * 4 + 3;
-      img.data[o] = Math.round((img.data[o] * inside) / 16);
-    }
-  }
-  return img;
 }
 
 // ------------------------------------------------------------------ the icon art
@@ -368,70 +329,14 @@ if (!box) {
 }
 const cx = (box.x0 + box.x1) / 2;
 const cy = (box.y0 + box.y1) / 2;
-if (reach(shape, art.w / 2, art.h / 2) > (art.w / 2) * ROUND_FIT) {
-  console.warn(`${ICON_ART}: the shape reaches the edge of the round icon's disc and will be clipped there.`);
-}
 /** The adaptive icon's 108 dp canvas around the shape, its reach scaled to SAFE_RADIUS_DP. */
 const foreground = squareAround(shape, cx, cy, (reach(shape, cx, cy) * 108) / SAFE_RADIUS_DP, CLEAR);
-/** The favicons' square: the shape's box and a margin, on the background. */
-const faviconArt = squareAround(art, cx, cy, Math.max(box.x1 - box.x0, box.y1 - box.y0) * (1 + 2 * FAVICON_MARGIN), bg);
-
-const makers = {
-  /** Square launcher icon: the whole art. */
-  'ic_launcher.png': (w, h) => resize(art, w, h),
-  /** Round launcher icon: the whole art clipped to a disc. */
-  'ic_launcher_round.png': (w, h) => circleMask(resize(art, w, h)),
-  /** Adaptive icon foreground (108 dp): the shape alone inside the 66 dp safe circle. */
-  'ic_launcher_foreground.png': (w, h) => resize(foreground, w, h),
-  /** Splash: white, the logo in the middle. */
-  'splash.png': (w, h) => pasteCentered(blank(w, h, WHITE), logoIn(logo, w * 0.5, h * 0.42)),
-};
-
 let count = 0;
-if (existsSync(RES)) {
-  for (const dir of readdirSync(RES)) {
-    for (const [name, make] of Object.entries(makers)) {
-      const file = join(RES, dir, name);
-      if (!existsSync(file)) continue;
-      const { w, h } = sizeOf(file);
-      writeFileSync(file, encodePng(make(w, h)));
-      count++;
-    }
-  }
-  writeFileSync(
-    join(RES, 'values/ic_launcher_background.xml'),
-    `<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">${hex(bg)}</color>\n</resources>\n`,
-  );
-} else console.warn(`${RES} not found: Android icons skipped (run "npx cap add android" first).`);
-
-// Web icons (served from the site root by Vite).
-mkdirSync(PUBLIC, { recursive: true });
-for (const [file, img] of [
-  ['favicon-32.png', resize(faviconArt, 32, 32)],
-  ['favicon-64.png', resize(faviconArt, 64, 64)],
-  ['apple-touch-icon.png', resize(art, 180, 180)],
-  ['icon-192.png', resize(art, 192, 192)],
-  ['icon-512.png', resize(art, 512, 512)],
-]) {
-  writeFileSync(join(PUBLIC, file), encodePng(img));
-  count++;
-}
-// The 1024 px icon: for stores and documents, and iOS's app icon (Xcode makes the other sizes).
+// The 1024 px icon: for stores and documents, and the iOS icon of the App Store.
 const icon1024 = encodePng(resize(art, 1024, 1024), { alpha: false });
 writeFileSync(APP_ICON, icon1024);
 count++;
-// iOS: the app icon and the three launch images.
-if (existsSync(IOS_ASSETS)) {
-  writeFileSync(join(IOS_ASSETS, 'AppIcon.appiconset/AppIcon-512@2x.png'), icon1024);
-  count++;
-  for (const name of ['splash-2732x2732.png', 'splash-2732x2732-1.png', 'splash-2732x2732-2.png']) {
-    const file = join(IOS_ASSETS, 'Splash.imageset', name);
-    // Aspect fill on a tall phone shows only the middle ~45 % of the width: keep the logo inside.
-    writeFileSync(file, encodePng(pasteCentered(blank(2732, 2732, WHITE), logoIn(logo, 2732 * 0.3, 2732 * 0.3))));
-    count++;
-  }
-} else console.warn(`${IOS_ASSETS} not found: iOS icons skipped (run "npx cap add ios" first).`);
-// Godot (the port): the project icon, Android's launcher icons, the iOS icons, the PWA icons and the boot splash.
+// The Godot project's: the project icon, Android's launcher icons, the iOS icons, the PWA icons and the boot splash.
 if (existsSync(GODOT_PROJECT)) {
   mkdirSync(join(GODOT_BRANDING, 'ios'), { recursive: true });
   mkdirSync(join(GODOT_BRANDING, 'web'), { recursive: true });

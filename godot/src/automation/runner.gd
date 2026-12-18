@@ -12,7 +12,7 @@
 ## (always: the web page's automation reads it too) and `Runner.start(game, args)` when `args.runner` is set.
 ##
 ## The autoload Sv is reached by its node (`Runner.sv()`, `/root/Sv`), never by its global name: Godot's parse check
-## (`--check-only -s`, which npm run godot:prepare runs on every script) does not know autoload names ("Identifier not
+## (`--check-only -s`, which npm run prepare runs on every script) does not know autoload names ("Identifier not
 ## found: Sv"), so no script may write `Sv.`. The runners reach the game as Sv does (`sv_step`, `top`).
 ##
 ## Runners extend this class: `run()` (a coroutine returning true when every check passed) and the helpers the TS's

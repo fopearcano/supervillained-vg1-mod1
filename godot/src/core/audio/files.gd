@@ -53,7 +53,7 @@ const MUSIC_FILES: Dictionary = {
 ## no decoded samples. The index of that sample with each file decoded at TRIM_RATE (the AudioContext's rate on the
 ## phones the game ships to; -1: no sample is that loud); AudioEngine turns it into seconds with the TS's formula.
 ## Measured by scripts/godot/dump/audio.dump.ts in Chromium (fixture audio/trims, which test_audio.gd compares with this
-## table): a new recording means `npm run godot:dump -- --only=audio` and the new indices here.
+## table): a new recording means its row here, its file in godot/art/sounds/ and the fixtures that list the sounds re-recorded (DECISIONS.md, "Godot is the game").
 const TRIM_RATE: float = 48000.0
 const FIRST_LOUD: Dictionary = {
 	"bark": 5026,

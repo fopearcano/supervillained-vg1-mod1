@@ -736,7 +736,7 @@ export function planImport(root: string, pkgDir: string, opts: { force?: boolean
         rep.issues.push({
           level: 'warning',
           message:
-            'the Green Zone (1.0) changed: its rows are written into godot/data/levels/level1.json (LEVEL_1.source.rows, the rows the walk plays, and buildGreenZoneRows) and godot/data/maps/greenzone.json; check GREEN_ZONE_ROAD (level1.json: the road the balance tests walk), npm run godot:test, npm run godot:smoke -- walk and npm run godot:smoke -- --edition=greenzone',
+            'the Green Zone (1.0) changed: its rows are written into godot/data/levels/level1.json (LEVEL_1.source.rows, the rows the walk plays, and buildGreenZoneRows) and godot/data/maps/greenzone.json; check GREEN_ZONE_ROAD (level1.json: the road the balance tests walk), npm test, npm run smoke -- walk and npm run smoke -- --edition=greenzone',
         });
       }
     }
@@ -939,11 +939,11 @@ function report(r: ImportResult, manifest: ExportManifest, last: ReadonlyMap<num
   if (touched.length && r.ok) {
     const scenes = [...new Set(touched.flatMap((m) => m.scenes))].filter((s) => s !== '1.0');
     const levels = [...new Set(touched.flatMap((m) => m.chapters))].filter((c) => c >= 2).sort((a, b) => a - b);
-    out.push('## Checks to run', '', '- `npm run godot:test` and `npm test`');
-    if (scenes.length) out.push(`- \`npm run godot:smoke -- ${scenes.join(' ')}\``);
-    for (const c of levels) out.push(`- \`npm run godot:playtest -- --from ${c}.1 --to ${last.get(c) ?? `${c}.1`}\` (level ${c}, its action time must stay at 150 s or more)`);
-    if (touched.some((m) => m.key === GREEN_ZONE_KEY)) out.push('- `npm run godot:smoke -- walk`, `npm run godot:smoke -- --edition=greenzone`');
-    out.push('- `npm run godot:screens -- <the scenes' + "'" + ' scenarios>` and look at the maps', '');
+    out.push('## Checks to run', '', '- `npm test` and `npm test`');
+    if (scenes.length) out.push(`- \`npm run smoke -- ${scenes.join(' ')}\``);
+    for (const c of levels) out.push(`- \`npm run playtest -- --from ${c}.1 --to ${last.get(c) ?? `${c}.1`}\` (level ${c}, its action time must stay at 150 s or more)`);
+    if (touched.some((m) => m.key === GREEN_ZONE_KEY)) out.push('- `npm run smoke -- walk`, `npm run smoke -- --edition=greenzone`');
+    out.push('- `npm run screens -- <the scenes' + "'" + ' scenarios>` and look at the maps', '');
   }
   return `${out.join('\n')}\n`;
 }

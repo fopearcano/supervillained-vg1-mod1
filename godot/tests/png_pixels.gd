@@ -28,7 +28,7 @@ static func res(path: String) -> String:
 static func _bytes(path: String) -> PackedByteArray:
 	var p: String = res(path)
 	if not FileAccess.file_exists(p):
-		push_error("PngPixels: no %s (npm run godot:prepare)" % p)
+		push_error("PngPixels: no %s (npm run prepare)" % p)
 		return PackedByteArray()
 	var b: PackedByteArray = FileAccess.get_file_as_bytes(p)
 	if b.size() < 33 or b.slice(0, 8) != PackedByteArray([137, 80, 78, 71, 13, 10, 26, 10]):

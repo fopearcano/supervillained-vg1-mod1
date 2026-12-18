@@ -4,7 +4,7 @@
 ## the level that holds it is ported (5.2 comes in phase 12, 7.1 and 7.7 in phase 13). The TS game has no such scene; its
 ## TS twin, scripts/godot/debug_games.ts, was written first with the TS game's modules, so that the screenshots of
 ## scripts/godot/ts_shots.mjs (mg-ladders, mg-tug-row, mg-tug, upright and -landscape) show the same moment as the Godot
-## ones (automation/screens.gd; npm run godot:compare). This file is its port, statement for statement: the same table,
+## ones (automation/screens.gd; the side-by-side sheets of the port). This file is its port, statement for statement: the same table,
 ## the same scripts. The DEBUG menu (automation/debug_menu.gd, GAMES) opens a game over its list; the screens runner and
 ## the tests mount it as the game's only scene (`mount_debug_game`).
 ##

@@ -1,7 +1,7 @@
 extends TestCase
 ## Godot-only (phase 13: level 7 has no TS test of its own; its scripts are compared by test_chapter_scripts, its errand
 ## by test_errand, its games by the action and bridge game tests, the sacks by test_sack_race_walk and its play by the
-## traces, `npm run godot:trace -- --story=7.1`, under the autopilot): level 7's closures
+## traces, `npm run trace -- --story=7.1`, under the autopilot): level 7's closures
 ## (godot/src/content/campaign/chapters/ch7.gd: the run-time steps, the walk hooks and pilot hints, the band spots of 7.3
 ## and 7.7, the race's lines, the dream's hold) driven as the TS dump drives src/content/campaign/chapters/ch7.ts (the
 ## fixture `level_7/hooks`, scripts/godot/dump/level_7.dump.ts; test_ch5_6_hooks.gd is the model): 7.1's OOOH; 7.2's

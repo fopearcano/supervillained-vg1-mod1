@@ -2,7 +2,7 @@
  * The game's tables the tools read, from the Godot game's data (phase 16: no tool imports the TypeScript game, src/,
  * which phase 18 removes). The same names the tools imported from src/ before, read from:
  * - godot/data/tools.json, written by the Godot game itself (godot/tools/export_tools_data.gd, `npm run
- *   godot:tools-data`): Ground, LEGEND, PROP_INFO, PROP_SPRITE, the walkable grounds, TILE_VARIANTS, BAND_STRIP_KEYS,
+ *   tools-data`): Ground, LEGEND, PROP_INFO, PROP_SPRITE, the walkable grounds, TILE_VARIANTS, BAND_STRIP_KEYS,
  *   EXIT_LANDMARK_FRAME, EXIT_LANDMARK_FRAME_NAMES, terrainArtworkFrames;
  * - godot/data/buildings.json: the building catalogue (CITY_KINDS, VENICE_KINDS, BUILDINGS);
  * - godot/data/maps/<key>.json and themes.json's STORY_MAP_KEYS: STORY_MAPS (each map's own fields, without the file's

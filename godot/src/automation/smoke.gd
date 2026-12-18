@@ -22,7 +22,7 @@
 ## the full game's debug URLs ignored; `_open_context`, `_open_page`, `_close_page`, `_close_context`) and the default run
 ## below.
 ##
-## Phase 07, the story's sub-levels: `--story=<id>` (`npm run godot:smoke -- <id>...`: scripts/godot/smoke.sh runs one
+## Phase 07, the story's sub-levels: `--story=<id>` (`npm run smoke -- <id>...`: scripts/godot/smoke.sh runs one
 ## for each id) plays that sub-level as scripts/story-smoke.mjs plays each one (`play_skipping`: `debugPlay`, then every
 ## few frames `debugSkip()` until the sub-level is no longer on top), failing on a logged error (a missing marker, an
 ## unknown actor, `checkSpot`'s error...), a missing texture, the 400 skips reached, or a script that never got to its
@@ -30,7 +30,7 @@
 ## its end instead (`play_auto`: the playtest's batches of 600 steps; failing as above, or when it has not ended after
 ## the playtest's time cap, `--max` seconds of the scene's clock, 420 by default). The sub-levels are those of the
 ## chapters (Sv.story_ids: all eight levels since phase 14); `UI` is DEBUG > STORY UI's development sub-level
-## (StoryFlow.debug_play). The group `story-ui` (in every full run, so in `npm run godot:verify`) proves both ways on
+## (StoryFlow.debug_play). The group `story-ui` (in every full run, so in `npm run verify`) proves both ways on
 ## that sub-level (since phase 09 its end is StoryFlow's end of a level), and DEBUG > PLAY SCENE's list.
 ##
 ## Phase 15, the default run (`npm run smoke` with no names: every sub-level in one page, then the nine groups):
@@ -1492,7 +1492,7 @@ func group_menus_walk() -> bool:
 
 ## The TS's fresh page: no saved settings (the run's storage emptied, the defaults applied and saved: the sound levels,
 ## the controls, LANDSCAPE, the WORLD look, the difficulty), the default art bank, and the title built again, on the run's
-## stream, unless the game is fresh already (a group run alone). A group run after others (`godot:smoke` without names)
+## stream, unless the game is fresh already (a group run alone). A group run after others (`smoke` without names)
 ## finds what they changed.
 func _fresh_page(f: WalkFlow) -> void:
 	Runner._clear_dir(Storage.dir)
@@ -3010,7 +3010,7 @@ func _settle() -> void:
 
 
 ## Whether every class of `names` is a global class of the project (its script in the tree and known to the class
-## cache: npm run godot:prepare), as a screen ported alongside this group must be before its checks run.
+## cache: npm run prepare), as a screen ported alongside this group must be before its checks run.
 static func _has_classes(names: Array[String]) -> bool:
 	var known: Dictionary = {}
 	for c: Dictionary in ProjectSettings.get_global_class_list():

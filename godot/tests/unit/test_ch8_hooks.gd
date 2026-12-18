@@ -1,6 +1,6 @@
 extends TestCase
 ## Godot-only (phase 14: level 8 has no TS test of its own; its scripts are compared by test_chapter_scripts, its
-## errands by test_errand and its play by the traces, `npm run godot:trace -- --story=8.1`, under the autopilot): level
+## errands by test_errand and its play by the traces, `npm run trace -- --story=8.1`, under the autopilot): level
 ## 8's closures (godot/src/content/campaign/chapters/ch8.gd: the run-time steps, the walk hooks and pilot hints, the
 ## radiator's band spot and band walk, the branches, the drawing's choice, the telling's card) driven as the TS dump
 ## drives src/content/campaign/chapters/ch8.ts (the fixture `level_8/hooks`, scripts/godot/dump/level_8.dump.ts;

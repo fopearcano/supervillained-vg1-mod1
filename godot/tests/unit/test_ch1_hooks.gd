@@ -1,6 +1,6 @@
 extends TestCase
 ## Godot-only (phase 08, step D: level 1 has no TS test of its own; its scripts are compared by test_chapter_scripts and
-## its play by the trace, `npm run godot:trace -- --story=1.1`, under the autopilot): level 1's closures
+## its play by the trace, `npm run trace -- --story=1.1`, under the autopilot): level 1's closures
 ## (godot/src/content/campaign/chapters/ch1.gd: the walk hooks, the pilot hints, the run-time steps) driven as the TS
 ## dump drives src/content/campaign/chapters/ch1.ts (the fixture `level_1/hooks`, scripts/godot/dump/level_1.dump.ts),
 ## on the paths the autopilot never takes: the bucket's visor still and walking and two barks under it, the dark

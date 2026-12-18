@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# npm run godot:web | godot:web:greenzone | godot:apk | godot:apk:greenzone | godot:release | godot:release:greenzone |
-# godot:ios: the export presets (README, D10) into build/.
+# npm run build | build:greenzone | android:apk | android:apk:greenzone | android:release | android:release:greenzone |
+# ios: the export presets (README, D10) into build/.
 #   web            preset "Web"                       -> build/web/index.html (+ .wasm, .pck, .js; phase 17: the PWA's
 #                                                        index.manifest.json, index.service.worker.js, index.offline.html)
 #   web-greenzone  preset "Web Green Zone"            -> build/web-greenzone/index.html (the test edition, phase 06; the PWA)
@@ -83,7 +83,7 @@ case "$TARGET" in
     ;;
   web-debug)
     # The full game's web build as a debug export (phase 10): the DEBUG menu behind the title (F2), for the web smoke's
-    # band case (npm run godot:websmoke -- --band); never published.
+    # band case (npm run websmoke -- --band); never published.
     web_fresh "$PWD/build/web-debug"
     export_preset debug "Web" "$PWD/build/web-debug/index.html"
     web_files "$PWD/build/web-debug"

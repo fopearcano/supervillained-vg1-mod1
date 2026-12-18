@@ -4,15 +4,15 @@
 ## batch, so the batches are part of the baseline). The recipes are ScreensRunner's (automation/screens.gd: each names
 ## its capture), written phase by phase from 05 on; `gz-art-new` is phase 15's (recipe_gz_art_new).
 ##
-## The Godot locks (`npm run godot:lock`, scripts/godot/lock.mjs) run each capture once under Xvfb with OpenGL 3
+## The Godot locks (`npm run lock`, scripts/godot/lock.mjs) run each capture once under Xvfb with OpenGL 3
 ## (`--runner=screens --capture=<id> --out=<folder>`: every shot of the capture saved there), hash every PNG (SHA-256)
-## and keep it with its Math.random draws in docs/baselines-godot/captures.json; `--runner=screens --list-captures`
+## and keep it with its Math.random draws in docs/baselines/captures.json; `--runner=screens --list-captures`
 ## prints this list (`capture <id> <shot>...`), headless too. A capture's page is the lock's (ScreensRunner._lock_page:
 ## upright 400 x 860, seed 1, the full game, no option but those the recipe sets itself), where every shot's draws must
 ## also equal the TS lock's (docs/baselines/captures.json): a recipe at another moment fails.
 ##
 ## A recipe is part of its baseline: changing a step count or an input changes its shots, which are then recorded again
-## (`npm run godot:lock -- record pixels --only <ids>`), never together with a change of the game.
+## (`npm run lock -- record pixels --only <ids>`), never together with a change of the game.
 class_name LockCaptures
 extends RefCounted
 

@@ -33,7 +33,7 @@ func _report(table: String) -> void:
 static func _f32(name: String) -> PackedFloat32Array:
 	var path: String = Fixtures.ROOT + name + ".bin"
 	if not FileAccess.file_exists(path):
-		push_error("no %s (npm run godot:dump -- --only=audio)" % path)
+		push_error("no %s (a committed golden: restore it from git)" % path)
 		return PackedFloat32Array()
 	return FileAccess.get_file_as_bytes(path).to_float32_array()
 

@@ -2,30 +2,15 @@ extends TestCase
 ## The shaders of godot/shaders/ and their drivers (godot/src/core/render/filters/), Godot only: the TS filters have no
 ## test of their own (their GLSL needs WebGL). Headless Godot runs a dummy renderer, which still compiles each shader
 ## with Godot's shader compiler (a broken shader logs "SHADER ERROR", which fails the test that loads it) and lists its
-## uniforms; the pixels are compared under Xvfb (godot/tools/filter_cards.gd and scripts/godot/filter_cards.mjs: the
-## sheets in docs/screens-godot/compare/filter-*.png).
+## uniforms; the pixels were compared under Xvfb with the TS filters' during the port (phase 02's filter cards, in git
+## under the tag web-ts-final).
 ## - Each .gdshader loads as a canvas_item shader with blend_premul_alpha (the TS maths are premultiplied), and its
-##   uniforms are exactly the TS fragment shader's (read from the TS source; its uTexture is Godot's TEXTURE), with
-##   uHorizontal for the blur (PIXI generates one program per direction);
+##   uniforms are exactly the TS fragment shader's (read from the TS sources during the port, written out here since
+##   the switch-over; its uTexture is Godot's TEXTURE), with uHorizontal for the blur (PIXI generated one program per
+##   direction);
 ## - each driver's setters reach its material's parameters, and its filter globals are PIXI's;
-## - the blur's passes and strengths are PIXI 8's BlurFilter (kernel 5, its GAUSSIAN_VALUES read from node_modules).
-
-const ROOT_TS: String = "../src/core/render/filters/"
-
-## The uniforms the TS fragment shader of `ts_file` declares (in `const fragment = \`...\``), uTexture apart.
-func _ts_uniforms(ts_file: String) -> Array[String]:
-	var path: String = ProjectSettings.globalize_path("res://").path_join(ROOT_TS + ts_file)
-	var text: String = FileAccess.get_file_as_string(path)
-	check(text != "", "read %s" % path)
-	var start: int = text.find("const fragment = `")
-	var body: String = text.substr(start, text.find("`;", start) - start)
-	var out: Array[String] = []
-	var re: RegEx = RegEx.create_from_string("(?m)^uniform\\s+(?:highp\\s+|mediump\\s+|lowp\\s+)?\\w+\\s+(\\w+)\\s*;")
-	for m: RegExMatch in re.search_all(body):
-		if m.get_string(1) != "uTexture":
-			out.append(m.get_string(1))
-	out.sort()
-	return out
+## - the blur's passes and strengths are PIXI 8's BlurFilter (kernel 5, its GAUSSIAN_VALUES `5: [0.153388, 0.221461,
+##   0.250301]`, read from node_modules/pixi.js until the switch-over).
 
 func _godot_uniforms(shader: Shader) -> Array[String]:
 	var out: Array[String] = []
@@ -47,22 +32,20 @@ func _shader(path: String) -> Shader:
 
 func test_the_glitch_shader_has_the_ts_uniforms() -> void:
 	var s: Shader = _shader(GlitchFilter.SHADER_PATH)
-	var want: Array[String] = _ts_uniforms("glitchFilter.ts")
-	check_eq(want, ["uFlash", "uGlitch", "uInputClamp", "uInputSize", "uRgb", "uScanlines", "uSepia", "uTime"] as Array[String],
-		"the TS fragment's uniforms (read from the TS)")
+	# The TS fragment's uniforms (src/core/render/filters/glitchFilter.ts, tag web-ts-final), uTexture apart.
+	var want: Array[String] = ["uFlash", "uGlitch", "uInputClamp", "uInputSize", "uRgb", "uScanlines", "uSepia", "uTime"]
 	check_eq(_godot_uniforms(s), want)
 
 func test_the_text_glitch_shader_has_the_ts_uniforms() -> void:
 	var s: Shader = _shader(TextGlitchFilter.SHADER_PATH)
-	var want: Array[String] = _ts_uniforms("textGlitchFilter.ts")
-	check_eq(want, ["uBurst", "uIdle", "uInputClamp", "uInputSize", "uTime"] as Array[String], "the TS fragment's uniforms")
+	# The TS fragment's uniforms (textGlitchFilter.ts, tag web-ts-final).
+	var want: Array[String] = ["uBurst", "uIdle", "uInputClamp", "uInputSize", "uTime"]
 	check_eq(_godot_uniforms(s), want)
 
 func test_the_title_glitch_shader_has_the_ts_uniforms() -> void:
 	var s: Shader = _shader(TitleGlitchFilter.SHADER_PATH)
-	var want: Array[String] = _ts_uniforms("titleGlitchFilter.ts")
-	check_eq(want, ["uBurst", "uFilmA", "uFilmB", "uIdle", "uInputClamp", "uInputSize", "uOutputFrame", "uTime"] as Array[String],
-		"the TS fragment's uniforms")
+	# The TS fragment's uniforms (titleGlitchFilter.ts, tag web-ts-final).
+	var want: Array[String] = ["uBurst", "uFilmA", "uFilmB", "uIdle", "uInputClamp", "uInputSize", "uOutputFrame", "uTime"]
 	check_eq(_godot_uniforms(s), want)
 
 ## PIXI's blur pass: uStrength (its own uniform), uInputSize (read by its vertex shader) and uInputClamp (its
@@ -70,9 +53,6 @@ func test_the_title_glitch_shader_has_the_ts_uniforms() -> void:
 func test_the_blur_shader_has_pixi_s_uniforms_and_kernel() -> void:
 	var s: Shader = _shader(BlurFilter.SHADER_PATH)
 	check_eq(_godot_uniforms(s), ["uHorizontal", "uInputClamp", "uInputSize", "uStrength"] as Array[String])
-	var pixi: String = FileAccess.get_file_as_string(ProjectSettings.globalize_path("res://").path_join(
-		"../node_modules/pixi.js/lib/filters/defaults/blur/const.mjs"))
-	check(pixi.contains("5: [0.153388, 0.221461, 0.250301]"), "PIXI's kernel of size 5 (node_modules/pixi.js, run npm install)")
 	var weights: Array[String] = []
 	var re: RegEx = RegEx.create_from_string("\\* (0\\.\\d+)")
 	for m: RegExMatch in re.search_all(s.code):

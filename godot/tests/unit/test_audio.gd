@@ -302,7 +302,7 @@ func test_every_synthesized_sound_is_baked_at_the_length_synth_renders() -> void
 		var path: String = AudioEngine.BAKED + sound_name + ".wav"
 		var stream: AudioStreamWAV = load(path) as AudioStreamWAV if ResourceLoader.exists(path) else null
 		if stream == null:
-			check(false, "%s is not baked (npm run godot:sounds)" % path)
+			check(false, "%s is not baked (npm run sounds)" % path)
 			continue
 		check_eq(stream.format, AudioStreamWAV.FORMAT_16_BITS, sound_name)
 		check(not stream.stereo, "%s: mono" % sound_name)
@@ -411,7 +411,7 @@ func test_a_loop_waits_for_its_delay_and_stops() -> void:
 		audio.stop_loop("siren")
 		check(v.done and not v.started, "stopped before it started")
 	else:
-		check_eq(l, "pending", "no recorded sounds here (npm run godot:prepare): pending")
+		check_eq(l, "pending", "no recorded sounds here (npm run prepare): pending")
 	check(not audio._loops.has("siren"), "gone")
 	_done(audio)
 

@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# npm run godot:playtest -- [--skill=0.7] [--ending=knight|alpha] [--choice=first|last|random] [--difficulty=...]
+# npm run playtest -- [--skill=0.7] [--ending=knight|alpha] [--choice=first|last|random] [--difficulty=...]
 #   [--seed=N|off] [--from=1.1] [--to=X.Y] [--max=420] [--action-min=150] [--out=<report.md>] [--save=<save.json>]
 # The Godot playtest (godot/src/automation/playtest.gd, phase 09): the story's autopilot plays the campaign headless,
 # stepped as fast as the CPU goes, and writes the report in the TS's format (scripts/playtest.mjs). The flags are the
 # TS script's, written `--flag=value` (a flag given as `--flag value`, the TS's form, is taken too); `--out` and
 # `--save` are relative to the repository root. Exit 0, or 1 (a sub-level not finished, a page error, no ending without
-# --to; scripts/playtest.mjs's rule), 2 (the runner gave no result), 124 (the timeout). Run npm run godot:prepare first
-# on a fresh clone. Compare a report with the baselines: npm run godot:compare-playtest -- <report> <baseline>.
+# --to; scripts/playtest.mjs's rule), 2 (the runner gave no result), 124 (the timeout). Run npm run prepare first
+# on a fresh clone. Compare a report with the baselines: npm run compare-playtest -- <report> <baseline>.
 set -uo pipefail
 cd "$(dirname "$0")/../.."
 ROOT=$(pwd)

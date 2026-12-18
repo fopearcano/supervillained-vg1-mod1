@@ -56,7 +56,7 @@ func test_every_preset_of_the_plan_once() -> void:
 
 func test_what_every_preset_packs_and_leaves_out() -> void:
 	var presets: Dictionary = _presets()
-	check(FileAccess.file_exists("res://LICENSES.txt"), "godot/LICENSES.txt is there (npm run godot:licenses)")
+	check(FileAccess.file_exists("res://LICENSES.txt"), "godot/LICENSES.txt is there (npm run licenses)")
 	for n: String in presets:
 		var p: Dictionary = presets[n]
 		check_eq(p.get("export_filter"), "all_resources", n + ": every resource, minus the filter")

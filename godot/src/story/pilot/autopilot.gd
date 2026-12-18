@@ -1,5 +1,5 @@
 ## Port of src/story/pilot/autopilot.ts
-## Story autopilot for automated playtests (`npm run godot:playtest`, `--auto=1`).
+## Story autopilot for automated playtests (`npm run playtest`, `--auto=1`).
 ##
 ## It plays through the same inputs a person uses: it presses confirm on dialogue, picks choices,
 ## steers the movement vector along a path (avoiding what guards can see, hostile animals and

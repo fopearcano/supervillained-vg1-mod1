@@ -18,7 +18,7 @@ CLT=commandlinetools-linux-17093898_latest.zip; CLT_SHA1=004febf4fc1c08a429c3a8b
 SDK_PKGS=("platform-tools" "platforms;android-36" "build-tools;36.1.0")   # android_source config.gradle
 log() { printf '[setup] %s\n' "$*"; }
 SOFT=1; [ -f scripts/godot/setup.sh ] && SOFT=0   # in the repository: fail loudly; as the environment's script: never block
-trap '[ "$SOFT" = 1 ] && { log "failed: the session runs npm run godot:setup"; exit 0; }' ERR
+trap '[ "$SOFT" = 1 ] && { log "failed: the session runs npm run setup"; exit 0; }' ERR
 fetch() { [ -s "$DL/$1" ] || { log "download $1"; curl -fsSL --retry 3 -o "$DL/$1.part" "$2" && mv "$DL/$1.part" "$DL/$1"; }; }
 mkdir -p "$DL"
 

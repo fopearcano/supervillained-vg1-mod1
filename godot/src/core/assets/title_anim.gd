@@ -193,7 +193,7 @@ static func _frame_image(entries: Array, i: int) -> Image:
 static func _decode_into(f: TitleFrames, width: float) -> String:
 	if not FileAccess.file_exists(FRAMES_JSON):
 		f.done = true
-		return "could not load %s (npm run godot:prepare)" % FRAMES_JSON
+		return "could not load %s (npm run prepare)" % FRAMES_JSON
 	var meta: Variant = JsData.load(FRAMES_JSON)
 	if not meta is Dictionary:
 		f.done = true

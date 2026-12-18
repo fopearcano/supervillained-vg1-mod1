@@ -20,7 +20,7 @@
 ##
 ## Phase 15: the pixel lock's captures (`--capture=<id> --out=<folder>`: the capture's recipe, every shot of it saved
 ## there; `--list-captures` prints the list, automation/captures.gd), and the scenarios of scripts/screenshot.mjs and of
-## the environment and exit scripts (TS_SCENARIOS, by the TS names: `--scenario=m1 --out=docs/screens-godot`, every
+## the environment and exit scripts (TS_SCENARIOS, by the TS names: `--scenario=m1 --out=docs/screens`, every
 ## shot of the TS scenario into the folder the TS script writes it to under docs/screens/, here under that root:
 ## landscape/, <W>x<H>/, art-new/, environments/<bank>/, exits/ or exits-new/; group_dir). Their recipes are in the
 ## helpers screens_<area>.gd (ScreensPage: the TS page's vocabulary), each loaded by its path only when one of its
@@ -213,7 +213,7 @@ const DEFAULT_WINDOWS: Array[Vector2i] = [Vector2i(400, 860), Vector2i(860, 400)
 ## The scenarios of scripts/screenshot.mjs (its SCENARIOS, in its order, by the TS names) and of
 ## scripts/capture_environment_screens.mjs (`environments`) and scripts/captureExitLandmarks.mjs (`exits`), phase 15:
 ## name -> [the helper that plays it (a ScreensPage subclass, loaded by its path only when it runs), its method].
-## `--list` prints them as `group <name>`; npm run godot:screens runs each once with `--out` the shots' root.
+## `--list` prints them as `group <name>`; npm run screens runs each once with `--out` the shots' root.
 const TS_SCENARIOS: Dictionary[String, Array] = {
 	"story7": [STORY_HELPER, "scenario_story7"],
 	"sacks": [STORY_HELPER, "scenario_sacks"],
@@ -401,7 +401,7 @@ func run() -> bool:
 		return true
 	if DisplayServer.get_name() == "headless":
 		# The dummy renderer never draws: frame_post_draw would never come.
-		printerr("screens: no screenshot headless (run under xvfb-run with --rendering-driver opengl3: npm run godot:shot)")
+		printerr("screens: no screenshot headless (run under xvfb-run with --rendering-driver opengl3: npm run shot)")
 		refused = 3
 		return false
 	if args.capture != "":
@@ -449,7 +449,7 @@ func _run_capture() -> bool:
 ## or no shot was saved.
 func _run_group() -> bool:
 	if args.out == "" or args.out.ends_with(".png"):
-		return fail("screens: the TS scenario %s needs --out=<the shots' root folder> (docs/screens-godot)" % args.scenario)
+		return fail("screens: the TS scenario %s needs --out=<the shots' root folder> (docs/screens)" % args.scenario)
 	var spec: Array = TS_SCENARIOS[args.scenario]
 	var script: GDScript = load(spec[0]) as GDScript
 	if script == null or not script.can_instantiate():
@@ -524,10 +524,11 @@ func out_path(shot_name: String) -> String:
 ## Renders without stepping, waits until the frame is drawn and saves the logical view (h.shot of the TS's recipes).
 ## False when the file could not be written. The line it prints ends with the random draws so far (SvRandom.draws
 ## after the render: the harness's `capture` returns `window.__harness.draws` there) and, for a shot the pixel lock
-## takes, the lock's own count (`lock_draws`), with DIFFERENT when the two differ. On the lock's page (`_lock_page`) a
-## different count is a failure, saved or not: scripts/lock.mjs fails a capture whose "Math.random draws" differ, and
-## that half of its check carries over (the pixels are compared by eye: godot:compare); the same count says the recipe
-## reached the TS's moment on the TS's stream.
+## takes, the lock's own count (`lock_draws`, on the lock's page: `_lock_page`), with DIFFERENT when the two differ.
+## During the port a different count failed the shot (the recipe was not at the TS's moment on the TS's stream: the
+## lock's counts were the TS's). Since the switch-over docs/baselines/captures.json is the Godot lock's own record, so
+## a different count is only noted here: `npm run lock -- check` fails it, and `npm run lock -- record` writes the new
+## one after a deliberate change.
 func shot(shot_name: String) -> bool:
 	sv_step(0)
 	var draws: int = SvRandom.draws
@@ -536,7 +537,7 @@ func shot(shot_name: String) -> bool:
 	var lock: int = ScreensRunner.lock_draws(shot_name) if _lock_page() else -1
 	var path: String = out_path(shot_name)
 	if path == "":
-		return _check_draws(shot_name, draws, lock)
+		return true
 	var image: Image = game.logical_view.get_texture().get_image()
 	image.convert(Image.FORMAT_RGB8)
 	var dir: String = path.get_base_dir()
@@ -550,23 +551,12 @@ func shot(shot_name: String) -> bool:
 		"" if err == OK else " (error %d)" % err, draws, lock_note])
 	if err != OK:
 		return fail("screens: %s could not be written (error %d)" % [path, err])
-	if not _check_draws(shot_name, draws, lock):
-		return false
 	_saved += 1
 	_saved_names.append(shot_name)
 	return true
 
 
-## The draw half of scripts/lock.mjs's check of a capture: true when the lock takes no such shot here (`lock` < 0) or
-## counted `draws` too; otherwise a failure naming both counts.
-func _check_draws(shot_name: String, draws: int, lock: int) -> bool:
-	if lock < 0 or lock == draws:
-		return true
-	var what: String = "screens: %s took %d Math.random draws where the pixel lock counted %d" % [shot_name, draws, lock]
-	return fail(what + " (docs/baselines/captures.json): the recipe is not at the TS's moment on the TS's stream")
-
-
-## Whether this run is the pixel lock's page, where its draw counts hold (scripts/harness.mjs's openStepped: the phone
+## Whether this run is the pixel lock's page, where its draw counts hold (the TS harness's openStepped was: the phone
 ## upright at 400 x 860, Math.random seeded with 1, the full game, no URL option but those a recipe sets itself).
 func _lock_page() -> bool:
 	return (not args.scenario.ends_with(LANDSCAPE_SUFFIX) and not Edition.is_greenzone()
@@ -576,8 +566,8 @@ func _lock_page() -> bool:
 		and args.level == "")
 
 
-## The random draws the pixel lock counted at its shot `shot_name` (docs/baselines/captures.json, scripts/lock.mjs: the
-## shot's "<sha256> draws N"), or -1 when the lock takes no such shot or the file is not there (a run outside a
+## The random draws the pixel lock counted at its shot `shot_name` (docs/baselines/captures.json, scripts/godot/lock.mjs:
+## the shot's "<sha256> draws N"), or -1 when the lock takes no such shot or the file is not there (a run outside a
 ## checkout).
 static func lock_draws(shot_name: String) -> int:
 	var root: String = ProjectSettings.globalize_path("res://")

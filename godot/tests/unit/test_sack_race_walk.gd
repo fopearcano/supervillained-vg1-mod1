@@ -1,6 +1,6 @@
 extends TestCase
 ## Godot-only (phase 13: src/story/walk/sackRace.ts has no TS test of its own; its rules are test_sack_race.gd's, the
-## real 7.9 errand under the autopilot is the trace's, `npm run godot:trace -- --story=7.9`): the glue of 7.9's sacks in
+## real 7.9 errand under the autopilot is the trace's, `npm run trace -- --story=7.9`): the glue of 7.9's sacks in
 ## a walk (godot/src/story/walk/sack_race.gd, class SackRace) replayed as the TS dump plays src/story/walk/sackRace.ts
 ## (the fixtures `sack_race_walk/direct`, `clear` and `race`, scripts/godot/dump/sack_race_walk.dump.ts): a StoryScene
 ## over a Game built headless (the dump's view, art bank and seed; a test chapter of level 7; a fresh campaign with the

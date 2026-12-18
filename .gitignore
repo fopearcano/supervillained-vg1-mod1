@@ -1,22 +1,13 @@
 node_modules/
-dist/
 *.log
 .DS_Store
 .vite/
 test-results/
-android/app/build/
-android/build/
-android/.gradle/
-android/local.properties
-android/app/src/main/assets/public/
 *.apk
 *.ipa
 
 # Temporary git worktrees made by Claude Code workflows
 .claude/worktrees/
-
-# The Green Zone test edition's public dir (vite --mode greenzone rewrites it)
-.greenzone-public/
 
 # The Tiled package (npm run tiled:export) and the importer's output
 /tiled-export/

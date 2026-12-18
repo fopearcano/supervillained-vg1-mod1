@@ -1,7 +1,7 @@
 ## New, no TS twin (docs/godot-port/README.md, section 6, tier 2; phases/05-green-zone-play.md, step E): the Godot side
 ## of the traces, `--runner=trace --greenzone|--story=X.Y [--inputs=<json>] [--steps=N] --out=<jsonl>`: one JSON line
 ## per fixed step in the format of scripts/godot/ts_trace.mjs, so scripts/godot/trace_diff.mjs can compare the two step
-## by step (npm run godot:trace: scripts/godot/trace.sh runs both sides and the diff).
+## by step (npm run trace: scripts/godot/trace.sh runs both sides and the diff).
 ##
 ## Booted and stepped as ts_trace.mjs boots and steps the TS game: the run's storage emptied and SvRandom seeded with 1
 ## (Runner.before_boot, the harness's openStepped), the walk alone as the first scene (trace.sh passes --skip=game: main.gd opens it as the TS's

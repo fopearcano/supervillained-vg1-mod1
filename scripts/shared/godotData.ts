@@ -4,7 +4,7 @@
  * From phase 16 the files under godot/data/ are the source of the maps (`maps/<key>.json`), the city's and Venice's
  * plans (`plans/*.json`), the building catalogue (`buildings.json`), the brief's strips (`brief_art.json`) and the rest
  * the TS exported in phases 03 to 15; `tools.json` is written by the Godot game itself (godot/tools/
- * export_tools_data.gd, `npm run godot:tools-data`). The tools keep the format the export wrote
+ * export_tools_data.gd, `npm run tools-data`). The tools keep the format the export wrote
  * (scripts/godot/dump/run.mjs, `serializeData`, and _lib.ts, `dataFile`, `encData`, `d`), so a file a tool writes
  * unchanged is byte-identical:
  * - one JSON object, `{"source": ..., ...value}`: one top-level key to a line, and a big table (an array or object

@@ -486,7 +486,7 @@ static func _bake_page(page: int) -> Texture2D:
 
 
 ## The drawing the TS makes for `name` (the name it registers), baked: palette-independent (`pal` null) or in the
-## palette `pal`. null, with a warning, when the bake lacks it (npm run godot:bake).
+## palette `pal`. null, with a warning, when the bake lacks it (godot/art-baked/ is committed: the bake is frozen since the switch-over).
 static func baked(name: String, pal: Variant = null) -> Textures.Region:
 	var index: Dictionary = _bake_index()
 	var names: Dictionary = {}
@@ -503,7 +503,7 @@ static func baked(name: String, pal: Variant = null) -> Textures.Region:
 	if not names.has(name):
 		if not _bake_warned.has(name + where):
 			_bake_warned[name + where] = true
-			push_warning("[assets] no baked drawing '%s'%s (npm run godot:bake)" % [name, where])
+			push_warning("[assets] no baked drawing '%s'%s (godot/art-baked/placeholders: a committed bake, frozen since the switch-over)" % [name, where])
 		return null
 	var im: Array = (index["images"] as Array)[int(names[name])]
 	var page: Texture2D = _bake_page(int(im[0]))

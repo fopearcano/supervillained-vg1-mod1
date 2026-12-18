@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# npm run godot:shot -- --scenario=<id> [--size=WxH] [--landscape] [--out=<path>]: one screenshot of the Godot port
+# npm run shot -- --scenario=<id> [--size=WxH] [--landscape] [--out=<path>]: one screenshot of the Godot port
 # under Xvfb (docs/godot-port/SETUP.md, section 5: OpenGL 3, no audio, --fixed-fps 60), taken by the screens runner
 # (godot/src/automation/screens.gd): the scenario's recipe steps the game and saves the logical view as a PNG.
 #   --scenario=<id>  a scenario of ScreensRunner.SCENARIOS (options, controls, options-landscape, ...), or a TS
@@ -14,7 +14,7 @@
 #   --edition=greenzone  the Green Zone test edition (phase 06: main_green_zone.gd), as its presets' feature would
 # The exit code is Godot's: 0 the shot was saved, 1 a check failed or an error was logged, 2 the runner gave no result,
 # 3 no renderer (headless), 124 the timeout. On a failure the log's errors are printed (the log: build/logs/).
-# Run npm run godot:prepare first on a fresh clone.
+# Run npm run prepare first on a fresh clone.
 set -uo pipefail
 cd "$(dirname "$0")/../.."
 SCENARIO="" SIZE="" LANDSCAPE=0 OUT="" EDITION="" ART=""
@@ -66,7 +66,7 @@ grep -E "^(  ok   |  FAIL |shot |runner |screens: |error logged: |\.\.\. and )" 
 if [ "$CODE" != 0 ]; then
   # The engine's and the scripts' errors as logged, with where they come from (a run cut short has no result line).
   grep -E -A3 "^(ERROR|SCRIPT ERROR|USER ERROR|USER SCRIPT ERROR)" "$LOG" 2>/dev/null | head -40 || true
-  [ -f "$LOG" ] || echo "shot: Godot wrote no log (is it installed? npm run godot:setup)"
+  [ -f "$LOG" ] || echo "shot: Godot wrote no log (is it installed? npm run setup)"
   echo "shot: $SCENARIO failed (exit $CODE; log: ${LOG#"$PWD"/})"
   exit "$CODE"
 fi

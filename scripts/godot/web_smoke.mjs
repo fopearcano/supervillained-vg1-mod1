@@ -2,8 +2,8 @@
  * The Green Zone test edition's web build, checked in a browser (docs/godot-port/phases/06-green-zone-edition.md,
  * step E; the Godot twin of scripts/greenzone-smoke.mjs):
  *
- *   npm run godot:websmoke                          export "Web Green Zone" (scripts/godot/export.sh web-greenzone), then check it
- *   npm run godot:websmoke -- --dist build/web-greenzone   check an export already made
+ *   npm run websmoke                          export "Web Green Zone" (scripts/godot/export.sh web-greenzone), then check it
+ *   npm run websmoke -- --dist build/web-greenzone   check an export already made
  *   SV_WEB_PORT=5197                                the static server's port
  *
  * The export is served by a plain static server that answers 404 for a missing file (Vite's dev and preview servers
@@ -16,7 +16,7 @@
  * or a title that is blank. The Godot web build has no automation hook (no Sv in the page), so the waits are wall-clock
  * time, generous for SwiftShader.
  *
- *   npm run godot:websmoke -- --band               (phase 10) the full game's web build as a debug export
+ *   npm run websmoke -- --band               (phase 10) the full game's web build as a debug export
  *                                                 (scripts/godot/export.sh web-debug, build/web-debug/), then its band:
  *
  * the title, F2 (the DEBUG menu of a debug build), down to BAND and confirm (the Wonders Book on the One-Dog Band's
@@ -25,7 +25,7 @@
  * beat), PLAY again (STOP). Screenshots band-*.png; it fails as the edition's run does. The web's Sample playback is
  * Godot's default there; headless Chromium plays to no device, so the owner's ear on the web build is the real check.
  *
- *   npm run godot:websmoke -- --parade             (phase 11) the same debug export, then the parade of 4.1 from
+ *   npm run websmoke -- --parade             (phase 11) the same debug export, then the parade of 4.1 from
  *                                                 DEBUG > GAMES (automation/debug_games.gd):
  *
  * the title, F2, down to GAMES and Enter (the list), Enter on PARADE (4.1) (the deck, the board, the count-in), Space on
@@ -48,7 +48,7 @@
  *    byte, and the mark web-import.mark must list them; then a TS item changed and the page loaded again: the file is
  *    not brought in again, and localStorage is left as it was.
  *
- *   npm run godot:websmoke -- --full               the full game's web build (preset "Web", release:
+ *   npm run websmoke -- --full               the full game's web build (preset "Web", release:
  *                                                 scripts/godot/export.sh web, build/web/): the title, then the PWA and
  *                                                 the save import with the campaign
  */
@@ -92,7 +92,7 @@ if (distArg < 0) {
 }
 for (const f of ['index.html', 'index.js', 'index.wasm', 'index.pck']) {
   if (!existsSync(join(dist, f))) {
-    console.error(`websmoke: ${dist} has no ${f} (npm run godot:web:greenzone)`);
+    console.error(`websmoke: ${dist} has no ${f} (npm run build:greenzone)`);
     process.exit(1);
   }
 }

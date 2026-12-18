@@ -7,7 +7,7 @@
 ## 34 x 36 a frame) is drawn instead (`delivered_pulley`).
 ##
 ## Godot (BAKE+PORT, docs/godot-port/FILES.md): the drawings themselves (`drawBucket`, `drawPulley`, ... `withPart` of
-## the stub on the board and the pestle by the pot) were baked in phase 03 (`npm run godot:bake`:
+## the stub on the board and the pestle by the pot) were baked in phase 03 (scripts/godot/bake_art.mjs of the port, now frozen:
 ## `bandArt:<BAND_ART key>_<frame>` in the bake's common table, godot/art-baked/placeholders/); this file ports the
 ## choice between a delivered strip and the drawing, the cache and the tables. A texture is a `Textures.Tex` anchored
 ## at its top-left (PIXI's `Texture.from(canvas)` has no default anchor). The TS's `BAND_ART` object of functions is

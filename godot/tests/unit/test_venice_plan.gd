@@ -11,8 +11,8 @@ extends TestCase
 ## tables ch3.gd reads them into (`Ch3.L`, `Ch3.M`, `Ch3.VENICE_PLACES`, points as SvProjection.Vec2), so the places the
 ## game's scripts use are the ones checked; the spots, lines and says are the plan's data as StoryMaps holds it. The last
 ## it() reads ch3.gd's text (the Godot chapter: its `S.say("name", "text"` and SubLevelDef.new's id), where the TS test
-## reads ch3.ts's; ch3.ts's reading is kept in `test_fixture_said` (against the TS's lists) and
-## `test_ch3_gd_says_the_lines_ch3_ts_says` (both files say the same lines in the same order).
+## read ch3.ts's; the TS's reading of ch3.ts is the fixture `venice_plan/said` (recorded during the port, frozen since the
+## switch-over), which `test_fixture_said` and `test_ch3_gd_says_the_lines_ch3_ts_says` hold ch3.gd's lines to.
 ##
 ## The TS test calls `World.prototype.hidesSpot.call(fakeWorld, ...)` and `walkableBounds.call(fakeWorld, 4)` on plain
 ## objects; here a World of a one-tile stage stands in (`_stand_in()`), its `entities`, `player`, `map` and its
@@ -871,27 +871,14 @@ func test_stands_no_man_in_front_of_another_man_of_his_scene_covering_him_the_cr
 	check(int(got[1]) > 40, "%d pairs" % int(got[1]))
 
 
-## ch3.ts's text, as the TS test reads it.
-static func _ch3_ts() -> String:
-	return FileAccess.get_file_as_string(ProjectSettings.globalize_path("res://").path_join(
-		"../src/content/campaign/chapters/ch3.ts"))
-
-
 ## ch3.gd's text: the Godot chapter's (godot/src/content/campaign/chapters/ch3.gd).
 static func _ch3_gd() -> String:
 	return FileAccess.get_file_as_string(ProjectSettings.globalize_path("res://").path_join(
 		"src/content/campaign/chapters/ch3.gd"))
 
 
-## The TS's `said`: every line said in 3.1-3.4 by somebody but Zampano or the voice, "<scene> <speaker> <text>", from
-## ch3.ts's text: JS's `src.split(/\bid: '(3\.\d)'/)` (the captures kept between the pieces) and its
-## `/(?<![.\w])say\('(\w+)',\s*(['"])(.*?)\2/g` (`.`: no line terminator) in PCRE.
-static func _said(src: String) -> Array[String]:
-	return _said_by(src, "\\bid: '(3\\.[0-9])'",
-		"(?<![.\\w])say\\('(\\w+)',\\s*(['\"])([^\\n\\r\\x{2028}\\x{2029}]*?)\\2", 3)
-
-
-## The same from ch3.gd's text: a sub-level's id is SubLevelDef.new's first argument, a line said `S.say("name",
+## The TS test's `said` (every line said in 3.1-3.4 by somebody but Zampano or the voice, "<scene> <speaker> <text>")
+## read from ch3.gd's text: a sub-level's id is SubLevelDef.new's first argument, a line said `S.say("name",
 ## "text"` (the TS's `say('name', 'text'`), its text unescaped as GDScript writes it.
 static func _said_gd(src: String) -> Array[String]:
 	return _said_by(src, "\\bSubLevelDef\\.new\\(\\s*\"(3\\.[0-9])\"",
@@ -1143,16 +1130,20 @@ func test_fixture_hides_spot_at_its_edges() -> void:
 func test_fixture_said() -> void:
 	var fx: Dictionary = Fixtures.load("venice_plan/said")
 	var said: Array = []
-	said.assign(_said(_ch3_ts()))
+	# The fixture holds the TS test's reading of ch3.ts (tag web-ts-final); since the switch-over ch3.gd is read.
+	said.assign(_said_gd(_ch3_gd()))
 	var listed: Array = []
 	listed.assign(_listed())
 	check_eq(said, fx["said"], "said")
 	check_eq(listed, fx["listed"], "listed")
 
 
-## Godot-only: ch3.gd says the lines ch3.ts says, sub-level by sub-level, in the same order (the last it()'s list,
-## from either text).
+## Godot-only: ch3.gd says the lines ch3.ts said, sub-level by sub-level, in the same order (the fixture's list: the TS
+## test's reading of ch3.ts, recorded during the port).
 func test_ch3_gd_says_the_lines_ch3_ts_says() -> void:
 	var gd: Array[String] = _said_gd(_ch3_gd())
 	check(gd.size() > 0, "ch3.gd: lines said")
-	check_eq(gd, _said(_ch3_ts()))
+	var fx: Array = Fixtures.load("venice_plan/said")["said"]
+	var want: Array[String] = []
+	want.assign(fx)
+	check_eq(gd, want)

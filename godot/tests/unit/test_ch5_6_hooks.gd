@@ -1,7 +1,7 @@
 extends TestCase
 ## Godot-only (phase 12: levels 5 and 6 have no TS test of their own; their scripts are compared by
 ## test_chapter_scripts, their errands by test_errand, their games by the word and action game tests and their play by
-## the traces, `npm run godot:trace -- --story=5.1`, under the autopilot): levels 5 and 6's closures
+## the traces, `npm run trace -- --story=5.1`, under the autopilot): levels 5 and 6's closures
 ## (godot/src/content/campaign/chapters/ch5.gd and ch6.gd: the run-time steps, the walk hooks and pilot hints, the band
 ## spot of 5.5, 6.2's trail) driven as the TS dump drives src/content/campaign/chapters/ch5.ts and ch6.ts (the fixture
 ## `levels_5_6/hooks`, scripts/godot/dump/levels_5_6.dump.ts; test_ch4_hooks.gd and test_ch2_ch3_hooks.gd are the

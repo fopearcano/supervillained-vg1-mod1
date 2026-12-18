@@ -1,5 +1,5 @@
 ## New, no TS twin (phase 11, step C): the beat games' press-to-sound measure, a development tool
-## (`--runner=latency [--presses=N]`, under Xvfb or headless: npm run godot:latency). The game's own real-time loop runs
+## (`--runner=latency [--presses=N]`, under Xvfb or headless: `godot --headless --path godot -- --runner=latency`). The game's own real-time loop runs
 ## again (Runner stops it) at 60 frames a second, as a phone's display paces it; a probe scene does what RhythmGame.update
 ## does with a finger (SvInput.consume_presses at the logic step, then AudioEngine.play of the beat's sound in the same
 ## step) on an unlocked engine standing in for the game's locked one; a thread puts a touch down on the canvas at random

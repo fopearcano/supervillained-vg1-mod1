@@ -1,7 +1,7 @@
 ## New, no TS twin of its own (docs/godot-port/phases/09-story-flow.md, step C): the Godot side of scripts/playtest.mjs,
 ## `--runner=playtest [--skill=0.7] [--ending=knight|alpha] [--choice=first|last|random] [--difficulty=squire|knight|
 ## crusader] [--seed=N|off] [--from=1.1] [--to=X.Y] [--max=420] [--action-min=150] [--out=<report.md>] [--save=<f.json>]`
-## (npm run godot:playtest): the story autopilot plays the campaign through the same inputs a person uses, and the
+## (npm run playtest): the story autopilot plays the campaign through the same inputs a person uses, and the
 ## report says per sub-level how long it took, how often it had to restart, how the mini-games went, the meters and the
 ## forage, in the TS's format (the same headers, columns and rules, each number written as the TS writes it).
 ##

@@ -743,12 +743,12 @@ func _stop_voice(v: Voice, time_constant: float, after: float) -> void:
 func _baked(sound_name: String) -> AudioStream:
 	var path: String = BAKED + sound_name + ".wav"
 	if not ResourceLoader.exists(path):
-		push_error("[audio] %s is not baked (npm run godot:sounds)" % path)
+		push_error("[audio] %s is not baked (npm run sounds)" % path)
 		return null
 	return load(path) as AudioStream
 
 
-## A recorded file, or null when it is not there (godot/art/ is copied by npm run godot:prepare).
+## A recorded file, or null when it is not there (godot/art/ is copied by npm run prepare).
 static func _load_stream(path: String) -> AudioStream:
 	if not ResourceLoader.exists(path):
 		return null

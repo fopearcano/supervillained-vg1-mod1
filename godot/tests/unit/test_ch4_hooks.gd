@@ -1,6 +1,6 @@
 extends TestCase
 ## Godot-only (phase 11: level 4 has no TS test of its own; its script is compared by test_chapter_scripts, its errands
-## by test_errand, its games by the mini-game tests and its play by the traces, `npm run godot:trace -- --story=4.1`,
+## by test_errand, its games by the mini-game tests and its play by the traces, `npm run trace -- --story=4.1`,
 ## under the autopilot): level 4's closures (godot/src/content/campaign/chapters/ch4.gd: the run-time steps, the band
 ## spot's `at`, `thing`, `play` and its answer, the band walk's `onUpdate`) driven as the TS dump drives
 ## src/content/campaign/chapters/ch4.ts (the fixture `level_4/hooks`, scripts/godot/dump/level_4.dump.ts;
