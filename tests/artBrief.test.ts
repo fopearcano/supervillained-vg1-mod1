@@ -70,7 +70,7 @@ interface Manifest { zones: Record<string, { image: string; frames: Record<strin
 const catalogue = JSON.parse(readFileSync(`${DIR}/catalogue.json`, 'utf8')) as { zone: string; palette: { vibrant: object; current: object; inks: string[] }; items: Item[] };
 const items = catalogue.items;
 const of = (group: string): Item[] => items.filter((e) => e.group === group);
-const manifests = BANKS.map((bank) => JSON.parse(readFileSync(`public/${bank}/manifest.json`, 'utf8')) as Manifest);
+const manifests = BANKS.map((bank) => JSON.parse(readFileSync(`godot/art/${bank}/manifest.json`, 'utf8')) as Manifest);
 const SPRITE_DEFS = SPRITES as Record<string, SpriteDef>;
 
 describe('the level 3 art brief', () => {

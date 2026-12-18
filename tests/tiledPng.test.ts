@@ -395,7 +395,7 @@ describe('decodePng errors', () => {
 });
 
 describe('a delivered environment atlas', () => {
-  const file = readFileSync('public/environment-ink/ch01_greenzone.png');
+  const file = readFileSync('godot/art/environment-ink/ch01_greenzone.png');
 
   it('decodes ch01_greenzone.png to 512 x 512 with transparent and opaque pixels', () => {
     const img = decodePng(file, 'ch01_greenzone.png');
@@ -470,7 +470,7 @@ describe('encodePng', () => {
   });
 
   it('follows the rule on every row of a real atlas and of noise', () => {
-    const atlas = decodePng(readFileSync('public/environment-ink/ch01_greenzone.png'));
+    const atlas = decodePng(readFileSync('godot/art/environment-ink/ch01_greenzone.png'));
     const filters = rowFilters(encodePng(atlas), atlas.width, atlas.height);
     expect(filters).toEqual(bestFilters(atlas));
     expect(new Set(filters).size).toBeGreaterThan(1);

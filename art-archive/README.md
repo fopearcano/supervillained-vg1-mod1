@@ -1,7 +1,9 @@
 # Art archive
 
 Art the game no longer ships: it only uses the latest delivery (see `ASSETS.md`).
-Kept here for reference, outside `public/`, so it is not bundled.
+Kept here for reference, outside the Godot project's art (`godot/art/`; `public/` and `assets/` until the switch-over
+to Godot, port phase 18), so it is never imported or exported. The paths the entries below give under `public/` are
+`godot/art/` now (`public/sprites/cast/` is `godot/art/sprites/cast/`).
 
 - `sprites-old/` — the original procedural art (drawn by `src/assets/placeholders/`), frozen as
   sheets in the game's layout before sprite updates 1 and 2 replaced it; `runIcon.png` is the old
@@ -44,3 +46,18 @@ Kept here for reference, outside `public/`, so it is not bundled.
   kit pieces), so nothing else is kept.
 - `branding/` — `app-icon.png`, the first 1024 × 1024 app icon (the blue shape on white),
   replaced by the owner's purple logo (`branding/app-icon-source.png`, see `ASSETS.md`).
+- `music-originals/` — the nine music tracks as uploaded (`assets/music/originals/` until the switch-over): the game
+  ships their re-encoded copies (MP3 VBR, about 130 kbit/s) in `godot/art/music/` (same file names; `ASSETS.md`).
+- `title/` — the title's portrait sources: `Zampano-Samemala-1.gif` to `-4.gif` (the owner's animated portraits; `-4`
+  the one the title plays), `Zampano-Samemala-4.webp` (that GIF as a lossless animated WebP: same 110 frames and
+  delays; the TypeScript game played it, Godot cannot decode it: its frames are committed in `godot/art/title/frames/`,
+  made by `python3 -I scripts/art/title_frames.py`, which reads it from here) and `Retro-16-Bit Ivory Dog
+  Sprite-3-4-front.png` (the first still portrait, no longer used). Until the switch-over in
+  `assets/starting-page-images/`.
+- `reference/main-characters-id-images/` — the main characters' identity pictures (Zampanò, Sbrimbrulòn, Bagnaskiz,
+  plain and armoured, front and rear): references for the artists, never shipped (`assets/main-characters-id-images/`
+  until the switch-over; six names hold a combining accent).
+- `tools/` — the legacy code-art generators (`paint_character_completion.py`, `paint_terrain_art.py`,
+  `draw_world_art.py`, `export_gate_art.py`), frozen since art comes from ChatGPT through the importer
+  (`DECISIONS.md`, "Art from ChatGPT, maps by Claude"); moved out of `scripts/` at the switch-over. They are not run:
+  their paths (`public/`, the repository's root as their parent folder) are those of the TypeScript game.

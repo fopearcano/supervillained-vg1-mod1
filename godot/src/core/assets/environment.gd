@@ -127,8 +127,8 @@ class ParsedBuildings extends RefCounted:
 
 
 ## The environment art banks. `current` is the Color Ink delivery the game ships with
-## (public/environment-ink/); `new` is its vibrant v2 recolour on trial
-## (public/environment-ink-vibrant/: same frames, anchors, floors and alpha, other colours),
+## (godot/art/environment-ink/); `new` is its vibrant v2 recolour on trial
+## (godot/art/environment-ink-vibrant/: same frames, anchors, floors and alpha, other colours),
 ## chosen by OPTIONS > ART, a temporary testing option (or `?art=new`). (The TS type ArtBank: a String.)
 static var BANK_DIRS: Dictionary[String, String] = {
 	"current": "res://art/environment-ink/",

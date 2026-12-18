@@ -256,7 +256,7 @@ func test_every_cell_shows_the_ts_frame_and_anchor() -> void:
 		Build.ensure_characters([key])
 		var def: Manifest.CharacterDef = Manifest.CHARACTERS[key]
 		var first: String = Manifest.texture_name(key, def.anims.keys()[0], "N", 0)
-		check(Textures.textures.has(first), "%s's art registered (%s; npm run prepare copies the art)" % [key, first])
+		check(Textures.textures.has(first), "%s's art registered (%s; the art is committed in godot/art/)" % [key, first])
 		if not Textures.textures.has(first):
 			continue
 		var scene: SpriteViewerScene = SpriteViewerScene.new(game, key)

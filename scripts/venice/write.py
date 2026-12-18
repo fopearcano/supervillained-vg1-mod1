@@ -12,7 +12,7 @@
   LIDO_PLACES, LEVEL3_SPOTS, LEVEL3_LINES, LEVEL3_SAYS), every number as it was printed into the
   TS game's venicePlan.ts until phase 16 of the Godot port (a place rounded to 3 decimals),
 - the floor designs `3:venice`, `3:stMarks` and `3:lido` in both art manifests (the same in each;
-  public/environment-ink*/manifest.json), every other design and zone left as it is.
+  godot/art/environment-ink*/manifest.json), every other design and zone left as it is.
 
 With --check nothing is written: it says which files would change (exit 1 if any). --floors-only
 writes the floor designs alone, and `--root DIR` reads and writes DIR instead of the repository (a
@@ -99,7 +99,7 @@ def stage_value(d):
 def write_floors():
     """The three designs into both manifests (every other design kept, in its place)."""
     for bank in ('environment-ink', 'environment-ink-vibrant'):
-        p = f'public/{bank}/manifest.json'
+        p = f'godot/art/{bank}/manifest.json'
         text = open(os.path.join(REPO, p), encoding='utf8').read()
         m = json.loads(text)
         frames = set(m['zones']['ch03_venice']['frames'])

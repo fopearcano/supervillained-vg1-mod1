@@ -2,7 +2,7 @@
 class_name ProfessorCharacter
 extends RefCounted
 ## The Professor, Alex Bearder: his delivered eight-direction animations (Barbero_8_Directions_3x.zip
-## at the repo root, with its README; the sheets renamed professor_*.png in public/sprites/professor/).
+## at the repo root, with its README; the sheets renamed professor_*.png in godot/art/sprites/professor/).
 ## A man three times the dog's height: 120 x 120 frames, the feet at (60, 108); his talk is the
 ## cast's `bark` slot (the dialogue gesture), with no bark sound. ASSETS.md, DECISIONS.md.
 ##

@@ -22,7 +22,7 @@ const SLOW = 120_000;
 
 const CITY_DATA = ['godot/data/maps/city.json', 'godot/data/plans/city.json'];
 const VENICE_DATA = ['godot/data/maps/venice.json', 'godot/data/maps/stMarks.json', 'godot/data/maps/lido.json', 'godot/data/plans/venice.json'];
-const MANIFESTS = ['public/environment-ink/manifest.json', 'public/environment-ink-vibrant/manifest.json'];
+const MANIFESTS = ['godot/art/environment-ink/manifest.json', 'godot/art/environment-ink-vibrant/manifest.json'];
 const FILES = [...CITY_DATA, ...VENICE_DATA, ...MANIFESTS];
 
 interface Run { code: number | null; out: string; err: string }

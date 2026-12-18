@@ -6,8 +6,8 @@ extends RefCounted
 ## size needed on this screen (the game draws at a low logical resolution), so a replaced file
 ## needs no other step. (The title's animated portrait is core/assets/title_anim.gd.)
 ##
-## Godot: this class is also the TS interface `TitleArt` (its one member, `logo`). The logo is the PNG sync_art.py copies
-## to res://art/title/, loaded as Godot imported it (a Texture2D: get_width()/get_height() are the TS's
+## Godot: this class is also the TS interface `TitleArt` (its one member, `logo`). The logo is the PNG in
+## res://art/title/ (godot/art/title/), loaded as Godot imported it (a Texture2D: get_width()/get_height() are the TS's
 ## naturalWidth/naturalHeight, resource_path its src). Loading is synchronous: load_title_art() returns the TitleArt, or
 ## null when the file is missing (with the TS's warning), where the TS returns a Promise of it.
 ## The canvas's smoothed drawImage (imageSmoothingQuality 'high') is Godot's bilinear resize of the premultiplied

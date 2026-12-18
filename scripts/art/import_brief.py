@@ -63,10 +63,10 @@ where the catalogue's `target` says, identically into both art banks (README.md 
 6. Clip what lies outside the frame or more than 1 px below a building's lower edges, and a front
    threshold piece's feet box; pad the top (a drawing shorter than its frame).
 7. Alpha to 1 bit at 50 %, the colours to 64 at most (median cut, no dithering).
-8. Pack into both banks (`public/environment-ink*/`): the zone's buildings supplement, its native
+8. Pack into both banks (`godot/art/environment-ink*/`): the zone's buildings supplement, its native
    frames, floors (a new name appended below the atlas's frames), terrain cells, the landmarks
-   supplement; the kit and band strips into `public/sprites/` (both games read the art there until
-   phase 18 moves it) and their list into `godot/data/brief_art.json` (BRIEF_STRIPS, sprite key ->
+   supplement; the kit and band strips into `godot/art/sprites/` (`public/` until the switch-over,
+   port phase 18) and their list into `godot/data/brief_art.json` (BRIEF_STRIPS, sprite key ->
    strip; the Godot game applies it at load: godot/src/core/assets/manifest.gd, Manifest.apply_brief).
    The zone lists its delivered frames (`delivered`); the vibrancy report marks it. New floor names:
    level 3's floor designs made again (scripts/venice/plan.py + write.py --floors-only).
@@ -75,7 +75,7 @@ where the catalogue's `target` says, identically into both art banks (README.md 
    priority). `--dry-run` writes only the report.
 
 It never repaints: every pixel kept is the artist's (moved, scaled, cut or reduced only; a flat
-background cleared). `--root DIR` reads and writes DIR/public, DIR/godot/data and DIR/docs instead of
+background cleared). `--root DIR` reads and writes DIR/godot/art, DIR/godot/data and DIR/docs instead of
 the repository's (a copy). `--self-test` builds made-up deliveries (generated, none committed: exact x4
 drawings, a 1024 x 1024 soft-edged building with a gradient, a shifted anchor, drawings on white, on
 a painted checkerboard, a JPEG, one on a busy ground, short and download names, a 2:3 canvas filled
@@ -127,8 +127,10 @@ import godot_data  # noqa: E402
 ROOT = Path(__file__).resolve().parents[2]
 BRIEF = Path("docs/art-brief/level3")
 BANKS = ("environment-ink", "environment-ink-vibrant")
+# Where a root holds the art: the Godot project's art folder (public/ until the switch-over, port phase 18).
+ART = Path("godot/art")
 REPORT_JSON = Path("docs/art-direction/vibrant-palette-report.json")
-# The delivered strips' list (sprite key -> its strip under public/), a Godot data file
+# The delivered strips' list (sprite key -> its strip under godot/art/), a Godot data file
 # (scripts/shared/godot_data.py: its format, its `source` line kept): the importer writes it, the
 # Godot game applies it to its sprites at load (Manifest.apply_brief). Until phase 16 it was the TS's
 # src/core/assets/briefArt.ts.
@@ -1498,7 +1500,7 @@ def fit_room(item: dict, current: Image.Image | None) -> Room:
 def current_drawings(zone_id: str, root: Path = ROOT) -> dict[str, Image.Image]:
     """The zone's frames as the first bank (BANKS[0]) draws them now, by name: what a zone frame's
     delivery is fitted to (fit_room, through current_of)."""
-    bank = root / "public" / BANKS[0]
+    bank = root / ART / BANKS[0]
     zone = json.loads((bank / "manifest.json").read_text(encoding="utf-8"))["zones"][zone_id]
     return frames_of(bank / zone["image"], zone["frames"])
 
@@ -1523,7 +1525,7 @@ def record_rooms(catalogue_path: Path, root: Path = ROOT) -> tuple[dict[str, lis
     text = catalogue_path.read_text(encoding="utf-8")
     catalogue = json.loads(text)
     zone_id = catalogue["zone"]
-    bank = root / "public" / BANKS[0]
+    bank = root / ART / BANKS[0]
     delivered = set(json.loads((bank / "manifest.json").read_text(encoding="utf-8"))["zones"][zone_id].get("delivered", []))
     drawings = current_drawings(zone_id, root)
     recorded: dict[str, list[int]] = {}
@@ -1885,7 +1887,7 @@ def save_png(image: Image.Image, path: Path) -> None:
 
 def read_brief_strips(root: Path) -> dict[str, str]:
     """The strips <root>/godot/data/brief_art.json lists (BRIEF_STRIPS: sprite key -> its strip under
-    public/), in the file's order; none when there is no file."""
+    godot/art/), in the file's order; none when there is no file."""
     got = godot_data.read(BRIEF_ART_DATA, root)
     strips = got[1].get("BRIEF_STRIPS") if got else None
     return {k: v for k, v in strips.items() if isinstance(v, str)} if isinstance(strips, dict) else {}
@@ -1952,7 +1954,7 @@ def import_delivery(delivery: Path, root: Path, catalogue_path: Path, report: Pa
         frames.sort(key=lambda e: e["frame"])
     palette = brief_palette(catalogue)
     zone_id = catalogue["zone"]
-    paths = {bank: root / "public" / bank for bank in BANKS}
+    paths = {bank: root / ART / bank for bank in BANKS}
     current = current_drawings(zone_id, root)
 
     # 1-6: every file to its frame (or refused, or held for a redraw). The files come under the latest
@@ -2051,7 +2053,7 @@ def import_delivery(delivery: Path, root: Path, catalogue_path: Path, report: Pa
             run.refused.append((imp.source, f"the threshold's passage would be closed: {opaque} of {samples} px opaque round the anchor (under 45 % with both pieces)"))
 
     # Band strips: whole strips only.
-    sprites = root / "public" / "sprites"
+    sprites = root / ART / "sprites"
     strips_listed = read_brief_strips(root)
     band: dict[str, dict[int, Imported]] = {}
     for imp in by_target.get("band", []):
@@ -2098,14 +2100,14 @@ def import_delivery(delivery: Path, root: Path, catalogue_path: Path, report: Pa
         if by_target.get("world-props") or band_strips:
             for imp in by_target.get("world-props", []):
                 file = f"sprites/world-props/{imp.key}.png"
-                save_png(imp.image, root / "public" / file)
+                save_png(imp.image, root / ART / file)
                 strips_listed[imp.key] = file
-                run.written.append(f"public/{file}")
+                run.written.append(f"godot/art/{file}")
             for strip, sheet in band_strips.items():
                 file = f"sprites/band/{strip}.png"
-                save_png(sheet, root / "public" / file)
+                save_png(sheet, root / ART / file)
                 strips_listed[strip] = file
-                run.written.append(f"public/{file}")
+                run.written.append(f"godot/art/{file}")
             write_brief_strips(root, strips_listed)
             run.written.append(str(BRIEF_ART))
     write_report(run, delivery, root, report, dry_run, catalogue)
@@ -2180,7 +2182,7 @@ def write_banks(run: Run, root: Path, paths: dict, manifests: dict, zone_id: str
             image = f"{zone_id}-buildings.png"
             save_png(sheet, folder / image)
             zone["buildings"] = {"image": image, "frames": frames}
-            run.written.append(f"public/{bank}/{image}")
+            run.written.append(f"godot/art/{bank}/{image}")
         if landmarks:
             old = data.get("landmarks")
             art = frames_of(folder / old["image"], old["frames"]) if old else {}
@@ -2195,16 +2197,16 @@ def write_banks(run: Run, root: Path, paths: dict, manifests: dict, zone_id: str
                 frames[name] = {"x": x, "y": y, "w": 72, "h": 68, "anchorX": 36, "anchorY": 60}
             save_png(sheet, folder / "landmarks.png")
             data["landmarks"] = {"image": "landmarks.png", "frames": frames}
-            run.written.append(f"public/{bank}/landmarks.png")
+            run.written.append(f"godot/art/{bank}/landmarks.png")
         delivered |= {imp.key for imp in redraw + new_floors + terrain}
         if delivered:
             zone["delivered"] = sorted(delivered)
         if touched_zone:
-            run.written.append(f"public/{bank}/{zone['image']}")
+            run.written.append(f"godot/art/{bank}/{zone['image']}")
         if touched_terrain:
-            run.written.append(f"public/{bank}/{zone['terrain']}")
+            run.written.append(f"godot/art/{bank}/{zone['terrain']}")
         (folder / "manifest.json").write_bytes(dump_manifest(data, newline).encode("utf-8"))
-        run.written.append(f"public/{bank}/manifest.json")
+        run.written.append(f"godot/art/{bank}/manifest.json")
     # The vibrancy report: the zone's entry from the two banks as they are now.
     report = root / REPORT_JSON
     if redraw or new_floors or terrain:
@@ -2561,20 +2563,20 @@ def game_loader(root: Path, keys: list[str]) -> bool:
 # it holds).
 def break_copy(bad: Path) -> list[tuple[str, str]]:
     def manifest(bank: str, change) -> None:
-        path = bad / "public" / bank / "manifest.json"
+        path = bad / ART / bank / "manifest.json"
         data = json.loads(path.read_text(encoding="utf-8"))
         change(data)
         path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
     # A building out of the frame the game's build accepts (16 px too narrow), in one bank.
     manifest(BANKS[0], lambda m: m["zones"]["ch03_venice"]["buildings"]["frames"]["vl2x2a"].update(w=48))
     # A strip of the wrong size (21 x 11 for 2 frames of 10 x 11).
-    Image.new("RGBA", (21, 11), (200, 40, 120, 255)).save(bad / "public" / "sprites" / "band" / "bandNote.png")
+    Image.new("RGBA", (21, 11), (200, 40, 120, 255)).save(bad / ART / "sprites" / "band" / "bandNote.png")
     # A delivered frame missing from one bank.
     manifest(BANKS[1], lambda m: m["zones"]["ch03_venice"]["frames"].pop("crate_0"))
     # One pixel of a building differing between the banks.
-    zone = json.loads((bad / "public" / BANKS[1] / "manifest.json").read_text(encoding="utf-8"))["zones"]["ch03_venice"]["buildings"]
+    zone = json.loads((bad / ART / BANKS[1] / "manifest.json").read_text(encoding="utf-8"))["zones"]["ch03_venice"]["buildings"]
     f = zone["frames"]["vl3x3a"]
-    atlas = bad / "public" / BANKS[1] / zone["image"]
+    atlas = bad / ART / BANKS[1] / zone["image"]
     with Image.open(atlas) as im:
         art = im.convert("RGBA")
     x, y = f["x"] + f["w"] // 2, f["y"] + f["h"] - 8
@@ -2602,14 +2604,16 @@ def self_test(work: Path) -> int:
         shutil.rmtree(work)
     root, delivery = work / "root", work / "delivery"
     for bank in BANKS:
-        shutil.copytree(ROOT / "public" / bank, root / "public" / bank)
+        # Without Godot's .import files (committed beside the art since the switch-over): a copied one would send the
+        # loader (godot/tools/check_import.gd) to the project's own imported texture instead of the copy's file.
+        shutil.copytree(ROOT / ART / bank, root / ART / bank, ignore=shutil.ignore_patterns("*.import"))
     for rel in (BRIEF_ART, REPORT_JSON):
         (root / rel).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(ROOT / rel, root / rel)
     # What the copy holds before the made-up deliveries: since the first real delivery
     # (zips/Venice_Art_Complete.zip) the repository's banks hold delivered buildings and frames, which
     # an import keeps. The checks below take the result as that plus what the self-test delivers.
-    held_zone = json.loads((root / "public" / BANKS[0] / "manifest.json").read_text(encoding="utf-8"))["zones"]["ch03_venice"]
+    held_zone = json.loads((root / ART / BANKS[0] / "manifest.json").read_text(encoding="utf-8"))["zones"]["ch03_venice"]
     held_buildings = set(held_zone.get("buildings", {}).get("frames", {}))
     held_delivered = set(held_zone.get("delivered", []))
     delivery.mkdir(parents=True)
@@ -2771,7 +2775,7 @@ def self_test(work: Path) -> int:
     save(made_up_thing(72, 68, 4, (20, 10, 52, 66)), "exit_gangplank_NE_back.png")
     (delivery / "notes.txt").write_text("a note from the artist")
 
-    zone_tree = json.loads((ROOT / "public" / BANKS[0] / "manifest.json").read_text(encoding="utf-8"))["zones"]["ch03_venice"]["frames"]["tree_0"]
+    zone_tree = json.loads((ROOT / ART / BANKS[0] / "manifest.json").read_text(encoding="utf-8"))["zones"]["ch03_venice"]["frames"]["tree_0"]
     failures: list[str] = []
 
     def check(ok: bool, what: str) -> None:
@@ -2816,7 +2820,7 @@ def self_test(work: Path) -> int:
     check(imported["terrainEdge_shore_3"].source == "shore_3.png" and imported["floorArt_pitch_0_0"].source == "Pitch_0_0.png"
           and imported["vine_0"].source == "vine_0.png.png", "takes the sheets' short names and a doubled extension")
     # A 2:3 canvas filled at will: the drawing alone, into the box the current tree fills.
-    tree_now = frames_of(ROOT / "public" / BANKS[0] / "ch03_venice.png", {"tree_0": zone_tree})["tree_0"]
+    tree_now = frames_of(ROOT / ART / BANKS[0] / "ch03_venice.png", {"tree_0": zone_tree})["tree_0"]
     want_box, got_box = opaque_box(tree_now), opaque_box(imported["tree_0"].image)
     check(got_box is not None and got_box[3] == want_box[3] and abs((got_box[0] + got_box[2]) - (want_box[0] + want_box[2])) <= 2
           and got_box[1] >= want_box[1], f"fits a 2:3 canvas's drawing into the current tree's box {want_box}: {got_box}")
@@ -3121,14 +3125,14 @@ def self_test(work: Path) -> int:
     opaque_rgb = {raw[i:i + 3] for i in range(0, len(raw), 4) if raw[i + 3]}
     check(len(opaque_rgb) <= MAX_COLORS and set(raw[3::4]) <= {0, 255}, "64 colours at most, 1-bit alpha")
 
-    manifests = [json.loads((root / "public" / b / "manifest.json").read_text(encoding="utf-8")) for b in BANKS]
+    manifests = [json.loads((root / ART / b / "manifest.json").read_text(encoding="utf-8")) for b in BANKS]
     zones = [m["zones"]["ch03_venice"] for m in manifests]
     buildings = sorted(["arsenaleGate", "sanZaccaria", "vMarketBooth", "vh2x4a", "vh4x2a", "vh4x2c", "vl2x2a", "vl3x3a", "vh2x2b", "vGalleyI", "vBannerBlue",
                         "vBannerGreen", "vBannerRed", "vPavilionA", "sanNicoloCampanile", "vh2x4c", "sanGeminiano", "smCiborium"])
     # A drawing of the self-test came in when its frame in both banks holds the delivery's pixels: a
     # key the copy already held is listed whether or not its drawing came in this time, so each list
     # below is checked with the pixels of the self-test's own drawings too.
-    building_art = [frames_of(root / "public" / b / "ch03_venice-buildings.png", z.get("buildings", {}).get("frames", {})) for b, z in zip(BANKS, zones)]
+    building_art = [frames_of(root / ART / b / "ch03_venice-buildings.png", z.get("buildings", {}).get("frames", {})) for b, z in zip(BANKS, zones)]
     not_in = [k for k in buildings if k not in imported or not all(k in art and art[k].tobytes() == imported[k].image.tobytes() for art in building_art)]
     check(zones[0]["buildings"] == zones[1]["buildings"] and sorted(zones[0]["buildings"]["frames"]) == sorted(held_buildings | set(buildings)) and not not_in,
           f"both banks list the same buildings: the {len(held_buildings)} the copy held and the self-test's {len(buildings)} "
@@ -3137,7 +3141,7 @@ def self_test(work: Path) -> int:
     for name, f in zones[0]["buildings"]["frames"].items():
         a, b = item[name]["footprint"]
         check(f["w"] == 16 * (a + b) and f["anchorX"] == 16 * a and f["anchorY"] == f["h"] == item[name]["size"][1], f"{name}: the frame build.gd accepts")
-    same = lambda rel: (root / "public" / BANKS[0] / rel).read_bytes() == (root / "public" / BANKS[1] / rel).read_bytes()
+    same = lambda rel: (root / ART / BANKS[0] / rel).read_bytes() == (root / ART / BANKS[1] / rel).read_bytes()
     check(same("ch03_venice-buildings.png") and same("landmarks.png"), "the buildings and landmarks atlases are byte-identical in both banks")
     check(manifests[0]["landmarks"] == manifests[1]["landmarks"] and sorted(manifests[0]["landmarks"]["frames"]) == ["exit_gangplank_NW_back", "exit_gangplank_NW_front"],
           "both banks list the same landmarks")
@@ -3145,8 +3149,8 @@ def self_test(work: Path) -> int:
           "the new floors are listed in both banks")
     want = sorted(["fountain_0", "floorArt_brick_0_0", "floorArt_pitch_1_9", "terrainBackdrop", "terrainEdge_quay_9",
                    "crate_0", "tent_0", "tree_0", "vine_0", "terrainEdge_shore_3", "floorArt_pitch_0_0"])
-    atlases = [Image.open(root / "public" / b / "ch03_venice.png").convert("RGBA") for b in BANKS]
-    terrains = [Image.open(root / "public" / b / "ch03_venice-terrain.png").convert("RGBA") for b in BANKS]
+    atlases = [Image.open(root / ART / b / "ch03_venice.png").convert("RGBA") for b in BANKS]
+    terrains = [Image.open(root / ART / b / "ch03_venice-terrain.png").convert("RGBA") for b in BANKS]
     landed: dict[str, bool] = {}  # each of `want`: the same pixels in both banks, the delivery's
     for name in want:
         if name in zones[0]["frames"]:
@@ -3182,7 +3186,7 @@ def self_test(work: Path) -> int:
         "kitLance": "sprites/world-props/kitLance.png", "kitSurcoat": "sprites/world-props/kitSurcoat.png"}}))
     check((root / BRIEF_ART).read_text(encoding="utf-8") == listed_text,
           f"brief_art.json is the data file's text: the strips by key, its source line kept ({json.dumps(held_source)})")
-    with Image.open(root / "public" / "sprites" / "band" / "bandNote.png") as im:
+    with Image.open(root / ART / "sprites" / "band" / "bandNote.png") as im:
         check(im.size == (20, 11) and im.mode == "RGBA", "the note's strip is 2 frames of 10 x 11")
     check("## Refused" in text and "sanMarcoo.png" in text and "### first" in text, "IMPORT.md reports the refusals and what is still missing")
 
@@ -3202,7 +3206,7 @@ def self_test(work: Path) -> int:
         if key not in imported:
             made_up_tile(4, (80, 84, 96)).save(more / (key.removeprefix("floorArt_") + ".png"))
     run2 = import_delivery(more, root, catalogue_path, report, dry_run=False)
-    designs = [json.loads((root / "public" / b / "manifest.json").read_text(encoding="utf-8"))["floorDesigns"]["3:lido"] for b in BANKS]
+    designs = [json.loads((root / ART / b / "manifest.json").read_text(encoding="utf-8"))["floorDesigns"]["3:lido"] for b in BANKS]
     pitched = sorted({f for f in designs[0]["tiles"].values() if "_pitch_" in f})
     check(designs[0] == designs[1] and pitched and set(pitched) <= set(essential)
           and run2.floors.startswith("floor designs updated") and "drawn as pitch" in run2.floors,
@@ -3223,8 +3227,8 @@ def self_test(work: Path) -> int:
     crown.resize((crown.width * 4, crown.height * 4), Image.Resampling.NEAREST).save(more / "tree_0.png")
     run3 = import_delivery(more, root, catalogue_path, work / "room-IMPORT.md", dry_run=False)
     again = {i.key: i for i in run3.imported}.get("tree_0")
-    frames = json.loads((root / "public" / BANKS[1] / "manifest.json").read_text(encoding="utf-8"))["zones"]["ch03_venice"]["frames"]["tree_0"]
-    vibrant = frames_of(root / "public" / BANKS[1] / "ch03_venice.png", {"tree_0": frames})["tree_0"]
+    frames = json.loads((root / ART / BANKS[1] / "manifest.json").read_text(encoding="utf-8"))["zones"]["ch03_venice"]["frames"]["tree_0"]
+    vibrant = frames_of(root / ART / BANKS[1] / "ch03_venice.png", {"tree_0": frames})["tree_0"]
     check(again is not None and narrower != (x0, y0, x1, y1) and opaque_box(again.image) == (x0, y0, x1, y1) == opaque_box(vibrant)
           and (shrunk.x0, shrunk.y0, shrunk.x1, shrunk.y1) == narrower,
           f"a prop redrawn at its room's x4 after one in other proportions (its atlas box {narrower}): it fills its recorded room {tuple(tree['room'])} "
@@ -3236,7 +3240,7 @@ def self_test(work: Path) -> int:
     bare.write_text("\n".join(re.sub(r', "room": \[[^\]]*\]', "", line) if '"group": "zone frame"' in line else line
                               for line in catalogue_path.read_text(encoding="utf-8").split("\n")), encoding="utf-8", newline="\n")
     recorded, skipped = record_rooms(bare, ROOT)
-    delivered_now = set(json.loads((ROOT / "public" / BANKS[0] / "manifest.json").read_text(encoding="utf-8"))["zones"]["ch03_venice"].get("delivered", []))
+    delivered_now = set(json.loads((ROOT / ART / BANKS[0] / "manifest.json").read_text(encoding="utf-8"))["zones"]["ch03_venice"].get("delivered", []))
     frames_all = [e for e in catalogue["items"] if e["group"] == "zone frame"]
     check(len(frames_all) == len(recorded) + len(skipped) and all(recorded[e["key"]] == e["room"] for e in frames_all if e["key"] not in delivered_now)
           and (delivered_now or bare.read_text(encoding="utf-8") == catalogue_path.read_text(encoding="utf-8"))
@@ -3270,7 +3274,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("delivery", nargs="?", type=Path, default=ROOT / BRIEF / "delivery")
     parser.add_argument("--dry-run", action="store_true", help="write only the report")
-    parser.add_argument("--root", type=Path, default=ROOT, help="read and write DIR/public, DIR/godot/data, DIR/docs (a copy)")
+    parser.add_argument("--root", type=Path, default=ROOT, help="read and write DIR/godot/art, DIR/godot/data, DIR/docs (a copy)")
     parser.add_argument("--catalogue", type=Path, default=ROOT / BRIEF / "catalogue.json")
     parser.add_argument("--report", type=Path, help="default: <root>/docs/art-brief/level3/IMPORT.md")
     parser.add_argument("--self-test", action="store_true", help="import made-up deliveries into a copy and check the result")

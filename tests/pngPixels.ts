@@ -12,13 +12,13 @@ export interface Pixels {
 const decoded = new Map<string, Pixels>();
 
 /**
- * Decodes a delivered sheet in `public/` (8-bit RGBA, not interlaced: what the deliveries use)
+ * Decodes a delivered sheet in `godot/art/` (8-bit RGBA, not interlaced: what the deliveries use)
  * with zlib alone, so tests can check the pixels without a new dependency. Cached per path.
  */
 export function decodePng(path: string): Pixels {
   const previous = decoded.get(path);
   if (previous) return previous;
-  const png = readFileSync(join('public', path));
+  const png = readFileSync(join('godot/art', path));
   if (!png.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))) throw new Error(`${path}: not a PNG`);
   const w = png.readUInt32BE(16);
   const h = png.readUInt32BE(20);

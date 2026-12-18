@@ -16,7 +16,7 @@
 # version of scripts/godot/version.json (scripts/godot/app_version.py --check: one version for every app).
 # Every APK is signed with the port's one key, godot/keystores/port-debug.keystore (alias androiddebugkey,
 # password android: a debug key, not a secret), passed through Godot's GODOT_ANDROID_KEYSTORE_* variables; no
-# path or password is in export_presets.cfg. The art is synced first, so an export never ships stale art.
+# path or password is in export_presets.cfg. The art is the committed godot/art/ (imported by npm run prepare).
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 TARGET="${1:-}"
@@ -37,7 +37,6 @@ export_preset() {  # mode, preset, output (absolute)[, what the export makes whe
   mkdir -p "$(dirname "$out")"; rm -f "$out"
   log="$PWD/build/export-$(basename "$out").log"
   python3 -I scripts/godot/app_version.py --check >/dev/null || { python3 -I scripts/godot/app_version.py --check; exit 1; }
-  python3 -I scripts/godot/sync_art.py | tail -1
   if ! timeout 900 godot --headless --path godot "--export-$mode" "$preset" "$out" >"$log" 2>&1 || [ ! -e "$made" ]; then
     tail -30 "$log"; echo "export: \"$preset\" failed (log: ${log#"$PWD"/})"; exit 1
   fi

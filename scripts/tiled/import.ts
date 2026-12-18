@@ -939,7 +939,7 @@ function report(r: ImportResult, manifest: ExportManifest, last: ReadonlyMap<num
   if (touched.length && r.ok) {
     const scenes = [...new Set(touched.flatMap((m) => m.scenes))].filter((s) => s !== '1.0');
     const levels = [...new Set(touched.flatMap((m) => m.chapters))].filter((c) => c >= 2).sort((a, b) => a - b);
-    out.push('## Checks to run', '', '- `npm test` and `npm test`');
+    out.push('## Checks to run', '', '- `npm test` and `npm run test:tools`');
     if (scenes.length) out.push(`- \`npm run smoke -- ${scenes.join(' ')}\``);
     for (const c of levels) out.push(`- \`npm run playtest -- --from ${c}.1 --to ${last.get(c) ?? `${c}.1`}\` (level ${c}, its action time must stay at 150 s or more)`);
     if (touched.some((m) => m.key === GREEN_ZONE_KEY)) out.push('- `npm run smoke -- walk`, `npm run smoke -- --edition=greenzone`');

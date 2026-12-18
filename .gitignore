@@ -22,9 +22,8 @@ docs/art-brief/*/delivery/*
 # A level's ChatGPT kit, rebuilt by scripts/art/chatgpt_kit.py (its texts are committed in chatgpt/)
 docs/art-brief/*/kit/
 
-# The Godot port (docs/godot-port/): Godot's import cache, the art copied in by scripts/godot/sync_art.py
-# (its .import files included, until the switch-over), the exports and scratch, an Android Gradle template
+# The Godot project: Godot's import cache (made by npm run prepare; the art in godot/art/ and its .import files are
+# committed), the exports and scratch, an Android Gradle template
 godot/.godot/
-godot/art/
 build/
 godot/android/

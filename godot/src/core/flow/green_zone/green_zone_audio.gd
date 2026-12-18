@@ -20,7 +20,7 @@ static func _band_rate(who: String) -> float:
 
 ## Maps gameplay events to sound effects.
 static func bind_game_audio(events: Emitter, audio: AudioEngine) -> void:
-	# Recorded sounds (assets/sounds); the rest stays synthesized.
+	# Recorded sounds (godot/art/sounds); the rest stays synthesized.
 	events.on("treat", func() -> void: audio.play("treat"))
 	events.on("poop", func() -> void: audio.play("poop"))
 	var on_pee: Callable = func(e: Dictionary) -> void:

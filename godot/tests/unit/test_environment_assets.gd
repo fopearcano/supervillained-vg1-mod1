@@ -1,5 +1,5 @@
 ## Port of tests/environmentAssets.test.ts: the two delivered environment banks (OPTIONS > ART), as the port reads
-## them: their copies under res://art/ (scripts/godot/sync_art.py), the manifests read with JsJson (JSON.parse), the
+## them: the files under res://art/ (godot/art/), the manifests read with JsJson (JSON.parse), the
 ## pictures decoded from their files (PngPixels). The TS's describe.each over the banks is a loop over BANKS in each
 ## method. The STORY_MAPS case ('matches story floor dimensions') reads the maps the dump exported (godot/data/maps/:
 ## their final rows, parsed with Level.parse_ascii_map as stage.ts parses them) until phase 04 ports the loader. The

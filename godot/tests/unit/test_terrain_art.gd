@@ -1,7 +1,7 @@
 ## Port of tests/terrainArt.test.ts
 extends TestCase
 ## The Color Ink ground composition (godot/src/core/assets/terrain_art.gd): every it() of "Color Ink ground composition"
-## as a test_* method. The banks' manifests are their copies under res://art/ (scripts/godot/sync_art.py), read with
+## as a test_* method. The banks' manifests are the files under res://art/ (godot/art/), read with
 ## JsJson (JSON.parse); a PNG's size comes from its file's header (PngPixels.png_size, the TS's readUInt32BE(16) and
 ## (20)); the maps are the data's (StoryMaps, Levels.LEVEL_1's rows), parsed as the TS test parses them. Then the
 ## fixture `terrain/frames` (scripts/godot/dump/terrain.dump.ts: terrainArt.ts in the harness's Chromium): the frame

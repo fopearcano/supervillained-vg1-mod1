@@ -1,8 +1,8 @@
 class_name PngPixels
 extends RefCounted
 ## New, no TS twin: the tests' reading of the delivered PNGs, as tests/pngPixels.ts (and the copies of its decoder in
-## castAnimations, bagnaskizAnimations, eightDirections) reads them in public/: here the copies in res://art/
-## (scripts/godot/sync_art.py), read as files (not through the import, which may change the colour of see-through
+## castAnimations, bagnaskizAnimations, eightDirections) read them in public/: here the files in res://art/
+## (godot/art/), read as files (not through the import, which may change the colour of see-through
 ## pixels). A `path` is the TS's, relative to public/ ("sprites/jack.png").
 ##
 ## The TS decoders take only non-interlaced 8-bit RGBA PNGs (IHDR bit depth 8, colour type 6, interlace 0) and throw
@@ -28,7 +28,7 @@ static func res(path: String) -> String:
 static func _bytes(path: String) -> PackedByteArray:
 	var p: String = res(path)
 	if not FileAccess.file_exists(p):
-		push_error("PngPixels: no %s (npm run prepare)" % p)
+		push_error("PngPixels: no %s (the art is committed in godot/art/)" % p)
 		return PackedByteArray()
 	var b: PackedByteArray = FileAccess.get_file_as_bytes(p)
 	if b.size() < 33 or b.slice(0, 8) != PackedByteArray([137, 80, 78, 71, 13, 10, 26, 10]):

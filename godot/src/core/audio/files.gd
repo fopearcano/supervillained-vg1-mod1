@@ -1,12 +1,12 @@
 ## Port of src/core/audio/files.ts
 class_name Files
 extends RefCounted
-## Recorded audio (assets/music, assets/sounds), named after its use in the game. Sound effects are
+## Recorded audio (godot/art/music, godot/art/sounds), named after its use in the game. Sound effects are
 ## decoded once into buffers; music is streamed. Everything else stays synthesized (core/audio/patches.gd).
 ##
 ## Godot: the TS imports each file's URL from the repository's assets/ through Vite; here each is its res:// path under
-## godot/art/ (scripts/godot/sync_art.py copies assets/sounds/* to res://art/sounds/ and assets/music/*.mp3 to
-## res://art/music/), loaded by AudioEngine with ResourceLoader.
+## godot/art/ (res://art/sounds/, res://art/music/: assets/ until the switch-over), loaded by AudioEngine with
+## ResourceLoader.
 
 const SOUND_FILES: Dictionary = {
 	## Zampanò barks (arcade and story).

@@ -1,5 +1,5 @@
 /**
- * The environment art as Tiled tilesets: the delivered atlas frames (public/environment-ink and environment-ink-vibrant) laid
+ * The environment art as Tiled tilesets: the delivered atlas frames (godot/art/environment-ink and environment-ink-vibrant) laid
  * out in grids, one cell per frame, each frame placed so that its anchor falls on the same point of
  * every cell; the tileset's offset then puts that point where the game puts the anchor (the tile's
  * top corner for ground and floor art, its centre for props). Also the markers' tiles, drawn here.
@@ -33,7 +33,7 @@ export interface EnvManifest {
 }
 
 export type Bank = 'current' | 'vibrant';
-export const BANK_DIRS: Record<Bank, string> = { current: 'public/environment-ink', vibrant: 'public/environment-ink-vibrant' };
+export const BANK_DIRS: Record<Bank, string> = { current: 'godot/art/environment-ink', vibrant: 'godot/art/environment-ink-vibrant' };
 
 export function readManifest(root: string, bank: Bank): EnvManifest {
   return JSON.parse(readFileSync(join(root, BANK_DIRS[bank], 'manifest.json'), 'utf8')) as EnvManifest;

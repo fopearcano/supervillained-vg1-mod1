@@ -7,8 +7,8 @@ writes into the folder OUT (made if missing; never into the repository unless yo
 lines spoken that the Venice plan's tests check: test_venice_plan.gd, on the data), floor_<key>.json
 (the floor designs), report.json (every check), and with --render <key>_plan.png and <key>_iso.png
 (needs PIL). The building kinds are in catalogue.py; the stage model and the checks in vplan.py. It
-reads the repository only: the ch03_venice frames of public/environment-ink-vibrant/manifest.json
-(the floor designs name only frames that exist; `--root DIR` reads DIR/public instead, a copy the art
+reads the repository only: the ch03_venice frames of godot/art/environment-ink-vibrant/manifest.json
+(the floor designs name only frames that exist; `--root DIR` reads DIR/godot/art instead, a copy the art
 importer writes) and godot/data/tools.json (vplan.py checks its copy of the legend against it). The
 Lido's pitches are drawn as sand until every edge mask their design needs has a pitch frame
 (`pitch_ready`: the brief's essential floorArt_pitch_* frames delivered), then as pitch.
@@ -559,7 +559,7 @@ if __name__ == '__main__':
     OUT = os.path.abspath(args[0])
     os.makedirs(OUT, exist_ok=True)
     render = '--render' in argv
-    manifest = json.load(open(os.path.join(root, 'public', 'environment-ink-vibrant', 'manifest.json')))
+    manifest = json.load(open(os.path.join(root, 'godot', 'art', 'environment-ink-vibrant', 'manifest.json')))
     frames = set(manifest['zones']['ch03_venice']['frames'])
     stages = []
     v = venice(); stages.append(v)

@@ -181,8 +181,8 @@ static func pack_atlas(entries: Array[AtlasEntry], registry: TextureRegistry, _l
 	return []
 
 
-## The TS loads an image from /public (relative URL); null when missing or broken. Here: the copy sync_art.py makes in
-## godot/art/ (public/sprites -> res://art/sprites, public/environment-ink* -> res://art/environment-ink*), loaded as
+## The TS loads an image from /public (relative URL); null when missing or broken. Here: the file in godot/art/
+## (res://art/sprites, res://art/environment-ink*: public/ until the switch-over), loaded as
 ## Godot imported it.
 static func try_load_texture(url: String) -> Texture2D:
 	var path: String = url if url.begins_with("res://") else "res://art/" + url

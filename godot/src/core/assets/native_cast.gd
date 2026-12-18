@@ -9,9 +9,9 @@ extends RefCounted
 ## idle, walk, run, talk (the cast's `bark` slot: the dialogue gesture, and a foe's wind-up) and
 ## hurt; the seated, eating and drinking clips stay in the zips (a registered `sit` would sit a
 ## crowd down after three idle seconds). Each is packed, frames trimmed, into one atlas with its
-## 40 x 40 dialogue face by scripts/pack_cast_atlas.py: public/sprites/cast/<key>.png + .json.
+## 40 x 40 dialogue face by scripts/pack_cast_atlas.py: godot/art/sprites/cast/<key>.png + .json.
 ##
-## The Doge stays a dog: his 40 x 40 sheets as delivered, in public/sprites/blind-doge/.
+## The Doge stays a dog: his 40 x 40 sheets as delivered, in godot/art/sprites/blind-doge/.
 ##
 ## Godot (DATA+PORT): the tables are data (godot/data/manifest.json): HUMANS (each human's measured box and pack, in
 ## the TS's order), HUMAN_CAST and DOGE_CHARACTER as the TS builds them (with its private `timed` and HUMAN_ANIMS, not

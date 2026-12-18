@@ -7,7 +7,8 @@ extends SceneTree
 ## New in phase 16 (docs/godot-port/phases/16-tools.md, step D): the twin of the TS's scripts/art/check_import.mts, which
 ## served <root>/public to the TS game's loader, and which it replaces; it reports what that reported. <root> is a
 ## copy of the repository's art (a relative one is taken from the repository's root): EnvironmentArt.BANK_DIRS points
-## at <root>/public/environment-ink/ and environment-ink-vibrant/ (images there are not imported: the loader decodes
+## at <root>/godot/art/environment-ink/ and environment-ink-vibrant/ (<root>/public/ until the switch-over, port phase
+## 18; images there are not imported: the loader decodes
 ## the files, as it does for the tests' user:// banks, godot/CLAUDE.md "Assets and audio"), both banks are loaded as
 ## the game loads them (EnvironmentArt.preload_environment_art) and it checks that what the importer wrote is what the
 ## game takes, for the zone of docs/art-brief/level3/catalogue.json (the repository's):
@@ -19,7 +20,7 @@ extends SceneTree
 ##   floors beside them; the terrain supplement);
 ## - no warning about the zone, its buildings or the landmarks;
 ## - the same pixels in both banks (every building, landmark and delivered frame);
-## - every strip <root>/godot/data/brief_art.json lists (BRIEF_STRIPS) in <root>/public at its sprite's size
+## - every strip <root>/godot/data/brief_art.json lists (BRIEF_STRIPS) in <root>/godot/art at its sprite's size
 ##   (Manifest.SPRITES: w * variants x h, an 8-bit RGBA or RGB PNG not interlaced, what the importer writes);
 ## - with `--keys` (the keys the import must have brought): each one of the buildings, landmarks, terrain, zone or
 ##   floor served by the loader in both banks, each world prop listed in brief_art.json.
@@ -28,6 +29,8 @@ extends SceneTree
 ## reach its end exits 2.
 
 const BANKS: Dictionary[String, String] = {"current": "environment-ink", "new": "environment-ink-vibrant"}
+## Where a root holds the art (the banks and the sprites): the Godot project's art folder.
+const ART: String = "godot/art"
 const CATALOGUE: String = "docs/art-brief/level3/catalogue.json"
 const BRIEF_ART: String = "godot/data/brief_art.json"
 const SERVED: Array[String] = ["buildings", "landmarks", "terrain", "zone", "floor"]
@@ -102,7 +105,7 @@ func _run() -> void:
 		items[String(e["key"])] = e
 	var manifests: Array[Dictionary] = []
 	for bank: String in BANKS:
-		var path: String = root.path_join("public").path_join(BANKS[bank]).path_join("manifest.json")
+		var path: String = root.path_join(ART).path_join(BANKS[bank]).path_join("manifest.json")
 		var manifest: Variant = _json(path)
 		if not manifest is Dictionary:
 			_check(false, "%s is read" % path)
@@ -116,7 +119,7 @@ func _run() -> void:
 	EnvironmentArt.reset_for_tests()
 	var dirs: Dictionary[String, String] = {}
 	for bank: String in BANKS:
-		dirs[bank] = root.path_join("public").path_join(BANKS[bank]) + "/"
+		dirs[bank] = root.path_join(ART).path_join(BANKS[bank]) + "/"
 	EnvironmentArt.BANK_DIRS = dirs
 	var palette: Dictionary = {"environment": zone_id}
 	var seen: Array[Dictionary] = []
@@ -182,7 +185,7 @@ func _run() -> void:
 	_check(differ.is_empty(), "the delivered art is the same in both banks%s" % (
 		(": %s differ" % ", ".join(differ)) if not differ.is_empty() else ""))
 
-	# The strips brief_art.json lists: in public/, at their sprite's size.
+	# The strips brief_art.json lists: in godot/art/, at their sprite's size.
 	var brief_path: String = root.path_join(BRIEF_ART)
 	var strips: Dictionary = {}
 	if not FileAccess.file_exists(brief_path):
@@ -197,7 +200,7 @@ func _run() -> void:
 	for key: Variant in strips:
 		var file: String = String(strips[key])
 		var def: Manifest.SpriteDef = Manifest.SPRITES.get(String(key))
-		var size: Vector2i = _png_size(root.path_join("public").path_join(file))
+		var size: Vector2i = _png_size(root.path_join(ART).path_join(file))
 		var ok: bool = def != null and size.x == def.w * def.variants and size.y == def.h
 		_check(ok, "strip '%s': %s is %s (%s)" % [key, file, ("%d x %d" % [size.x, size.y]) if size.x >= 0 else "not an 8-bit RGBA or RGB PNG",
 			("%d x %d x %d" % [def.variants, def.w, def.h]) if def != null else "no such sprite"])

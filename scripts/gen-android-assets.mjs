@@ -16,8 +16,8 @@
  *  - web/icon-<n>.png: the web build's PWA icons at 144, 180 and 512 (the whole art);
  *  - splash.png: Godot's boot splash (Android, iOS's launch screen, the web page while it loads): white, the logo in
  *    the middle, on a 1080 x 1920 screen (the boot splash keeps the image's aspect, on white).
- * Until the switch-over (port phase 18) it also wrote the Capacitor apps' icons (android/, ios/) and the TS web page's
- * icons (public/): the Godot files are byte for byte what it wrote then.
+ * Until the switch-over (port phase 18) it also wrote the TypeScript game's app icons (android/, ios/) and its web
+ * page's icons (public/), tag web-ts-final: the Godot files are byte for byte what it wrote then.
  * No dependencies: a small PNG decoder/encoder over node:zlib and an area-average resize.
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';

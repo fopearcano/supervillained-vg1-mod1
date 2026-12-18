@@ -281,7 +281,7 @@ static func _sprites() -> Dictionary[String, SpriteDef]:
 ## The sprites the TS wraps in `brief()` (manifest.ts: the knight's kit and the One-Dog Band's strips), in its order.
 const BRIEF_KEYS: Array[String] = ["kitPennon", "kitSpurs", "kitSurcoat", "kitLance", "kitSaddle", "kitCoif", "kitMittens",
 	"kitBridle", "kitWhetstone", "kitSeal", "kitHorseshoe", "kitHorn", "bandPulley", "bandNote", "bookPulley"]
-## The strips the art brief has delivered (briefArt.ts's BRIEF_STRIPS, key -> file under public/): written by the
+## The strips the art brief has delivered (briefArt.ts's BRIEF_STRIPS, key -> file under godot/art/): written by the
 ## importer (scripts/art/import_brief.py) since phase 16, where the TS's importer wrote briefArt.ts.
 const BRIEF_DATA: String = "res://data/brief_art.json"
 

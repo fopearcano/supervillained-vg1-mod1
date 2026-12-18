@@ -25,7 +25,6 @@ const STORY: Array[String] = [
 	"^godot/src/main_game\\.gd$",
 ]
 
-var _repo: String = ProjectSettings.globalize_path("res://").path_join("..").simplify_path()
 
 
 # --- the reach ----------------------------------------------------------------------------------------------------
@@ -115,10 +114,10 @@ func test_reaches_the_walk_and_none_of_the_story() -> void:
 	check(_story_of(full).size() > 0, "the full game reaches the story (%d files)" % _story_of(full).size())
 	check(full.has("godot/src/core/audio/story_music.gd") or full.has("godot/src/automation/debug_menu.gd"),
 		"the full game reaches the story's music")
-	# Every level track in assets/music (levels 2 to 8) is the full game's.
+	# Every level track in godot/art/music (levels 2 to 8) is the full game's (the .import files beside them apart).
 	var tracks: Array[String] = []
-	for f: String in DirAccess.get_files_at(_repo.path_join("assets/music")):
-		if f.begins_with("Level-"):
+	for f: String in DirAccess.get_files_at("res://art/music"):
+		if f.begins_with("Level-") and f.ends_with(".mp3"):
 			tracks.append(f)
 	check_eq(tracks.size(), 7, "seven level tracks")
 	for f: String in tracks:
@@ -197,7 +196,7 @@ func test_ships_exactly_the_walk_cast_pickups_and_run_icon_and_every_file_exists
 	b.sort()
 	check_eq(a, b, "the sprites shipped")
 	for f: String in GreenZoneEdition.EDITION_FILES:
-		check(FileAccess.file_exists(_repo.path_join("public").path_join(f)), "public/%s" % f)
+		check(FileAccess.file_exists("res://art/" + f), "godot/art/%s" % f)
 
 
 func test_requests_no_sprite_strip_it_does_not_ship() -> void:
@@ -246,20 +245,20 @@ func test_fits_its_tag_under_the_title_on_every_screen_width() -> void:
 func test_draws_the_walk_from_the_zones_it_ships_in_both_art_banks() -> void:
 	check_eq(GreenZoneEdition.EDITION_ZONES, [String(Levels.LEVEL_1["palette"]["environment"])] as Array[String], "the zone")
 	for bank: String in GreenZoneEdition.EDITION_BANKS:
-		var manifest: Variant = JsJson.parse(FileAccess.get_file_as_string(_repo.path_join("public/%s/manifest.json" % bank)))
-		check(manifest is Dictionary, "public/%s/manifest.json" % bank)
+		var manifest: Variant = JsJson.parse(FileAccess.get_file_as_string("res://art/%s/manifest.json" % bank))
+		check(manifest is Dictionary, "godot/art/%s/manifest.json" % bank)
 		if not manifest is Dictionary:
 			continue
 		for id: String in GreenZoneEdition.EDITION_ZONES:
 			var zone: Variant = (manifest["zones"] as Dictionary).get(id)
 			check(zone != null, "%s/%s" % [bank, id])
 			if zone != null:
-				check(FileAccess.file_exists(_repo.path_join("public/%s/%s" % [bank, zone["image"]])), "%s/%s's image" % [bank, id])
+				check(FileAccess.file_exists("res://art/%s/%s" % [bank, zone["image"]]), "%s/%s's image" % [bank, id])
 
 
 func test_cuts_each_bank_down_to_its_zones_and_ships_every_file_it_names() -> void:
 	for bank: String in GreenZoneEdition.EDITION_BANKS:
-		var full: Dictionary = JsJson.parse(FileAccess.get_file_as_string(_repo.path_join("public/%s/manifest.json" % bank)))
+		var full: Dictionary = JsJson.parse(FileAccess.get_file_as_string("res://art/%s/manifest.json" % bank))
 		var cut: GreenZoneEdition.EditionBank = GreenZoneEdition.edition_bank(full)
 		var m: Dictionary = cut.manifest
 		check_eq(m["zones"].keys(), GreenZoneEdition.EDITION_ZONES, bank)
@@ -271,8 +270,9 @@ func test_cuts_each_bank_down_to_its_zones_and_ships_every_file_it_names() -> vo
 		if full.get("landmarks") != null:
 			check(cut.files.has(String(full["landmarks"]["image"])), "%s ships its landmarks' atlas" % bank)
 		for f: String in cut.files:
-			check(FileAccess.file_exists(_repo.path_join("public/%s/%s" % [bank, f])), "%s/%s" % [bank, f])
-		# The dump's cut (the TS's editionBank, as vite.config.ts writes it), which the edition reads: the same.
+			check(FileAccess.file_exists("res://art/%s/%s" % [bank, f]), "%s/%s" % [bank, f])
+		# The cut the edition reads (godot/data/edition/, npm run tools-data; the TS's editionBank, as vite.config.ts
+		# wrote it, until the switch-over): the same.
 		var dumped: Dictionary = JsData.load("res://data/edition/%s.json" % bank.replace("-", "_"))
 		check_eq(String(dumped["manifest"]), JsJson.stringify(m), "%s: the TS's cut manifest, byte for byte" % bank)
 		var files: Array = dumped["files"]

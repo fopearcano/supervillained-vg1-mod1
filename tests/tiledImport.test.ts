@@ -84,7 +84,7 @@ const repoText = (file: string) => readFileSync(join(ROOT, file), 'utf8');
 function scratchRoot(): string {
   const root = mkdtempSync(join(tmpdir(), 'sv-tiled-root-'));
   dirs.push(root);
-  for (const rel of ['godot/data/themes.json', LEVEL1, 'public/environment-ink/manifest.json', 'public/environment-ink-vibrant/manifest.json']) {
+  for (const rel of ['godot/data/themes.json', LEVEL1, 'godot/art/environment-ink/manifest.json', 'godot/art/environment-ink-vibrant/manifest.json']) {
     mkdirSync(dirname(join(root, rel)), { recursive: true });
     copyFileSync(join(ROOT, rel), join(root, rel));
   }
@@ -124,7 +124,7 @@ describe('tiled export', () => {
   });
 
   it('gives each delivered floor design its own layer, as delivered', () => {
-    const env = JSON.parse(readFileSync(join(ROOT, 'public/environment-ink/manifest.json'), 'utf8')) as { floorDesigns: Record<string, { tiles: Record<string, string> }> };
+    const env = JSON.parse(readFileSync(join(ROOT, 'godot/art/environment-ink/manifest.json'), 'utf8')) as { floorDesigns: Record<string, { tiles: Record<string, string> }> };
     for (const [key, design] of Object.entries(env.floorDesigns)) {
       if (key === '1:arcade') continue;
       const [c, map] = key.split(':');
@@ -318,7 +318,7 @@ describe('tiled import', () => {
     writeTmj(dir, f, m);
     const r = planImport(ROOT, dir);
     expect(r.ok, r.report).toBe(true);
-    expect([...r.writes.keys()].sort()).toEqual(['public/environment-ink-vibrant/manifest.json', 'public/environment-ink/manifest.json']);
+    expect([...r.writes.keys()].sort()).toEqual(['godot/art/environment-ink-vibrant/manifest.json', 'godot/art/environment-ink/manifest.json']);
     for (const [name, text] of r.writes) {
       const before = JSON.parse(readFileSync(join(ROOT, name), 'utf8')) as { floorDesigns: Record<string, { tiles: Record<string, string> }> };
       const after = JSON.parse(text) as typeof before;
@@ -342,7 +342,7 @@ describe('tiled import', () => {
     writeTmj(dir, f, m);
     const r = planImport(ROOT, dir);
     expect(r.ok, r.report).toBe(true);
-    for (const name of ['public/environment-ink/manifest.json', 'public/environment-ink-vibrant/manifest.json']) {
+    for (const name of ['godot/art/environment-ink/manifest.json', 'godot/art/environment-ink-vibrant/manifest.json']) {
       const after = JSON.parse(r.writes.get(name)!) as { floorDesigns: Record<string, { tiles: Record<string, string> }> };
       expect(after.floorDesigns['1:neighborhood']!.tiles[String(at)]).toBeUndefined();
       expect(after.floorDesigns['8:neighborhood']!.tiles[String(at)]).toBeUndefined();

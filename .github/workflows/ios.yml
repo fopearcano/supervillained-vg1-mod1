@@ -26,7 +26,7 @@ jobs:
     timeout-minutes: 60
     defaults:
       run:
-        # bash -eo pipefail: a failing command before a pipe (sync_art.py | tail) fails its step.
+        # bash -eo pipefail: a failing command before a pipe fails its step.
         shell: bash
     steps:
       - uses: actions/checkout@v5
@@ -34,9 +34,6 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-
-      - name: Pillow (scripts/godot/sync_art.py makes the title's frames with it)
-        run: pip3 install pillow
 
       - name: Godot 4.8 for macOS (arm64, as the macos-15 runners) and the iOS export template (SHA-512 checked)
         run: |
@@ -56,9 +53,8 @@ jobs:
           echo "GODOT=$RUNNER_TEMP/godot/Godot.app/Contents/MacOS/Godot" >> "$GITHUB_ENV"
           "$RUNNER_TEMP/godot/Godot.app/Contents/MacOS/Godot" --headless --version
 
-      - name: The art copied into the Godot project, then imported
+      - name: Godot's import of the project (its art is committed in godot/art/, with its .import files)
         run: |
-          python3 -I scripts/godot/sync_art.py | tail -1
           "$GODOT" --headless --path godot --import > build-import.log 2>&1 || { tail -40 build-import.log; exit 1; }
           grep -E "^(ERROR|SCRIPT ERROR)" build-import.log | head -20 || true
 

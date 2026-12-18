@@ -81,7 +81,7 @@ describe('floor designs carried over to a changed map', () => {
 
   it('every delivered design matches its map, in both banks', () => {
     for (const bank of ['environment-ink', 'environment-ink-vibrant']) {
-      const manifest = JSON.parse(readFileSync(`public/${bank}/manifest.json`, 'utf8'));
+      const manifest = JSON.parse(readFileSync(`godot/art/${bank}/manifest.json`, 'utf8'));
       for (const [key, d] of Object.entries<{ width: number; height: number; environment: string; tiles: Record<string, string> }>(manifest.floorDesigns)) {
         const map = key.slice(key.indexOf(':') + 1);
         if (map === 'arcade') continue;
@@ -105,7 +105,7 @@ describe('npm run floors (scripts/floors/main.ts)', () => {
     const dir = mkdtempSync(join(tmpdir(), 'sv-floors-'));
     const git = (...args: string[]) =>
       execFileSync('git', ['-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'core.hooksPath=/dev/null', ...args], { cwd: dir, stdio: 'pipe' });
-    const banks = ['public/environment-ink/manifest.json', 'public/environment-ink-vibrant/manifest.json'];
+    const banks = ['godot/art/environment-ink/manifest.json', 'godot/art/environment-ink-vibrant/manifest.json'];
     const run = async (args: string[]): Promise<string[]> => {
       const log = vi.spyOn(console, 'log').mockImplementation(() => {});
       try {

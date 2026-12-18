@@ -6,7 +6,7 @@ extends RefCounted
 ## funk loop. StoryFlow hands them to the AudioEngine (`add_sounds`), so only a build with the story
 ## has them: the Green Zone test edition, which has no story, ships without this module.
 ##
-## The bucket is Zampanò's own bark (assets/sounds/dog-bark.mp3, its first woof) made hollow and
+## The bucket is Zampanò's own bark (godot/art/sounds/dog-bark.mp3, its first woof) made hollow and
 ## low once the file is decoded (`bucket_bark`); the others are synthesized (core/audio/synth.gd).
 ##
 ## Godot: everything here is rendered once by godot/tools/bake_sounds.gd into godot/art-baked/audio/<name>.wav: the

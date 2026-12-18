@@ -394,7 +394,7 @@ static func bridge_sideways(w: float, h: float) -> BridgeLayout:
 	return L
 
 
-## The skiff's length (px): public/minigame-art/golden-horn-skiff.png, or the one drawn in its place.
+## The skiff's length (px): godot/art/minigame-art/golden-horn-skiff.png, or the one drawn in its place.
 const SKIFF_W: float = 104
 ## The horses' door in the transport's hull: its left edge this far in from the hull's end, and its width (px).
 class BOAT_DOOR:
@@ -491,7 +491,7 @@ static func boat_sideways(w: float, h: float) -> BoatSideways:
 	return out
 
 
-## The tug's painted layers (public/minigame-art/breach.png, golden-horn.png: 360 x 120, painted at
+## The tug's painted layers (godot/art/minigame-art/breach.png, golden-horn.png: 360 x 120, painted at
 ## twice the logical resolution) drawn at half size, TUG_ART_W x TUG_ART_H, from TUG_ART_TOP over
 ## the board's middle line: the breach's battlements at cy - 40, the golden horn's waterline (36 px
 ## down it) at cy + 8, where the skiff and the rowing seat are laid out (ui/minigames/tug_view.gd).

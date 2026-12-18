@@ -1,11 +1,11 @@
 ## Port of src/core/audio/storyMusic.ts
 class_name StoryMusic
 extends RefCounted
-## The story's own recorded tracks (assets/music), streamed like the others. StoryFlow hands them to
+## The story's own recorded tracks (godot/art/music), streamed like the others. StoryFlow hands them to
 ## the AudioEngine (`add_music`), so only a build with the story imports them: the Green Zone test
 ## edition, which has no story, ships without these files.
 ##
-## Godot: each file's res:// path under godot/art/music/ (scripts/godot/sync_art.py copies assets/music/*.mp3 there).
+## Godot: each file's res:// path under godot/art/music/ (assets/music/ until the switch-over).
 ## Streamed music has no leading-silence trim in the TS (only the decoded sound effects do: files.gd, FIRST_LOUD).
 
 const STORY_MUSIC_FILES: Dictionary = {

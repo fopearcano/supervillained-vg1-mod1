@@ -13,8 +13,9 @@ extends RefCounted
 ## (Zampano-Samemala-4.gif converted to a lossless animated WebP: same 110 frames and delays, 3.0 MB instead of 7.5 MB;
 ## the GIF is kept beside it as the source.)
 ##
-## Godot: Godot cannot decode the animated WebP. scripts/godot/sync_art.py decodes it with Pillow (on every clone, into
-## godot/art/, which git ignores): res://art/title/frames/NNN.png, every frame cropped to the box cropBox finds (ported
+## Godot: Godot cannot decode the animated WebP. Its frames are committed art (made with Pillow by
+## scripts/art/title_frames.py from the archived art-archive/title/Zampano-Samemala-4.webp; by scripts/godot/sync_art.py
+## on every clone until the switch-over): res://art/title/frames/NNN.png, every frame cropped to the box cropBox finds (ported
 ## there, in Python: the first frame's dog on a PROBE_WIDTH-wide probe, alpha at least ALPHA_CUT, plus
 ## TITLE.DOG_CROP_MARGIN) and drawn at twice the largest width the upright title asks, round(DISPLAY.MAX_WIDTH *
 ## TITLE.DOG_WIDTH) = 124 (makeFrame's `fw * 2` intermediate for that width); res://art/title/frames.json, the box, the
@@ -25,8 +26,8 @@ extends RefCounted
 ## - Loading is synchronous: title_frames(width) returns the frames all made (`done`), where the TS returns at once and
 ##   fills them while the WebP decodes; nothing else changes what a frame shows (TitlePlayer's "hold the last decoded
 ##   frame" path stays: a TitleFrames filled by hand, as the test does, still plays so).
-## - No "missing ImageDecoder" fallback (the first frame alone): the frames are always there. frames.json missing (art
-##   not synced) or a frame missing is the TS's failed decode: a warning "[title anim] ...", the frames so far, done.
+## - No "missing ImageDecoder" fallback (the first frame alone): the frames are always there. frames.json missing or a
+##   frame missing is the TS's failed decode: a warning "[title anim] ...", the frames so far, done.
 ## - The browser's smoothed resizes (createImageBitmap's resizeQuality 'high', drawImage's imageSmoothingQuality 'high')
 ##   are Godot's bilinear resize of the premultiplied pixels (Image.premultiply_alpha, Image.resize with
 ##   INTERPOLATE_BILINEAR: each output pixel's centre sampled from the 2 x 2 source pixels around it, which is what the
@@ -37,7 +38,7 @@ extends RefCounted
 ## Renamed (GDScript names): `titleFrames` is `title_frames`; the private `makeFrame`, `decodeInto`, `canvas` are
 ## `_make_frame`, `_decode_into`, `_canvas_size` (it gives the canvas's size, not a canvas); TitlePlayer's private
 ## `index`, `time`, `f` are `_index`, `_time`, `_f`. `smooth2d` (the canvas's smoothing settings) and `cropBox` (in
-## sync_art.py) have no GDScript twin.
+## scripts/art/title_frames.py) have no GDScript twin.
 
 ## The frames of one width. A TS interface: an inner class.
 class TitleFrames:
@@ -55,14 +56,13 @@ class TitleFrames:
 	var height: float = 0.0
 
 
-## The TS's `TITLE_GIF_URL` (the WebP's URL): its copy in godot/art/ (marked "Skip" for Godot's importer).
-const TITLE_GIF_URL: String = "res://art/title/Zampano-Samemala-4.webp"
-## What sync_art.py made of it: the frames' list, box, size and durations.
+## The TS's `TITLE_GIF_URL` (the WebP) is not shipped: the frames made of it are (art-archive/title/ keeps the WebP).
+## What scripts/art/title_frames.py made of it: the frames' list, box, size and durations.
 const FRAMES_JSON: String = "res://art/title/frames.json"
 
 ## Alpha at or above this becomes opaque, below it transparent (crisp edges, like the pixel art).
 const ALPHA_CUT: int = 110
-## The first frame is measured at this width to find the dog (by sync_art.py, which test_title_anim.gd checks).
+## The first frame is measured at this width to find the dog (by scripts/art/title_frames.py, which test_title_anim.gd checks).
 const PROBE_WIDTH: int = 256
 
 static var _cache: Dictionary[float, TitleFrames] = {}
@@ -123,7 +123,7 @@ static func _canvas_size(v: float) -> int:
 	return int(maxf(1.0, JsMath.round(v)))
 
 
-## One frame: cropped, scaled to fw x fh (via a 2x intermediate), crisp alpha. `img` is the frame sync_art.py stored:
+## One frame: cropped, scaled to fw x fh (via a 2x intermediate), crisp alpha. `img` is the frame title_frames.py stored:
 ## the crop box already drawn at twice the largest title width.
 static func _make_frame(img: Image, fw: float, fh: float) -> Texture2D:
 	var out_w: int = _canvas_size(fw)
@@ -180,7 +180,7 @@ static func _crisp(data: PackedByteArray) -> void:
 		k += 4
 
 
-## The decoder's `decode({ frameIndex: i })`: frame i as sync_art.py stored it (null when it is missing).
+## The decoder's `decode({ frameIndex: i })`: frame i as title_frames.py stored it (null when it is missing).
 static func _frame_image(entries: Array, i: int) -> Image:
 	if i >= entries.size() or not entries[i] is Dictionary:
 		return null
@@ -193,7 +193,7 @@ static func _frame_image(entries: Array, i: int) -> Image:
 static func _decode_into(f: TitleFrames, width: float) -> String:
 	if not FileAccess.file_exists(FRAMES_JSON):
 		f.done = true
-		return "could not load %s (npm run prepare)" % FRAMES_JSON
+		return "could not load %s (committed art: restore godot/art/title/ from git, or make it with scripts/art/title_frames.py)" % FRAMES_JSON
 	var meta: Variant = JsData.load(FRAMES_JSON)
 	if not meta is Dictionary:
 		f.done = true
@@ -210,7 +210,7 @@ static func _decode_into(f: TitleFrames, width: float) -> String:
 			f.done = true
 			return "could not decode frame %d of %s" % [i, FRAMES_JSON]
 		if box == null:
-			# cropBox(image, ...): the box sync_art.py found on the first frame.
+			# cropBox(image, ...): the box title_frames.py found on the first frame.
 			box = m.get("box")
 			if not box is Dictionary:
 				f.done = true

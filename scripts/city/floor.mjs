@@ -35,7 +35,7 @@ const paint = readFileSync(paintFile, 'utf8').split('\n');
 const check = argv.includes('--check');
 const write = argv.includes('--write') && !check;
 const changed = [];
-for (const file of ['public/environment-ink/manifest.json', 'public/environment-ink-vibrant/manifest.json']) {
+for (const file of ['godot/art/environment-ink/manifest.json', 'godot/art/environment-ink-vibrant/manifest.json']) {
   const text = readFileSync(join(root, file), 'utf8');
   const crlf = text.includes('\r\n');
   const manifest = JSON.parse(text);

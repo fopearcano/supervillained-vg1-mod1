@@ -2,7 +2,8 @@
 """
 Packs a delivered native 120 px character pack (the `*_game_native` folder of a
 zips/<Name>_Native_120px_Animations*.zip, both parts extracted into one directory)
-into the one atlas the game loads: public/sprites/cast/<key>.png + <key>.json.
+into the one atlas the game loads: godot/art/sprites/cast/<key>.png + <key>.json (then npm run prepare imports it:
+commit its .import files too).
 
 Only the five clips the game plays are packed (idle, walk, run, talk as `bark`, hurt),
 each frame trimmed to its opaque pixels, identical frames stored once, a 1 px gap
@@ -11,7 +12,7 @@ frame) goes in too. The game places every trimmed frame by its offset in the 120
 cell, so it stands exactly where the delivered sheet put it (ASSETS.md, "The human cast").
 
 Usage (read-only on the pack; run with python3 -I):
-  python3 -I scripts/pack_cast_atlas.py --pack <dir>/<x>_game_native --key knight [--out public/sprites/cast] [--crop 40,18,40,40]
+  python3 -I scripts/pack_cast_atlas.py --pack <dir>/<x>_game_native --key knight [--out godot/art/sprites/cast] [--crop 40,18,40,40]
 """
 import argparse
 import hashlib
@@ -31,7 +32,7 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument('--pack', required=True)
     ap.add_argument('--key', required=True)
-    ap.add_argument('--out', default='public/sprites/cast')
+    ap.add_argument('--out', default='godot/art/sprites/cast')
     ap.add_argument('--crop', help='the face crop x,y,w,h when animations.json gives none')
     a = ap.parse_args()
 

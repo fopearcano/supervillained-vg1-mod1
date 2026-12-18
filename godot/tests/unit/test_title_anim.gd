@@ -2,7 +2,7 @@ extends TestCase
 ## Port of tests/titleAnim.test.ts (TitleAnim.TitlePlayer: godot/src/core/assets/title_anim.gd): each it() as a
 ## test_player_* method, the store's frames ImageTextures compared by identity (the TS's `toBe`). Then what the TS test
 ## leaves to the browser, against the TS in the harness's Chromium (scripts/godot/dump/title.dump.ts):
-## - frames.json (scripts/godot/sync_art.py, which explodes the title's animated WebP Godot cannot decode) was made with
+## - frames.json (scripts/art/title_frames.py, which explodes the title's animated WebP Godot cannot decode) was made with
 ##   the TS's numbers (the crop's probe width and alpha cut, TITLE.DOG_CROP_MARGIN, the largest title width);
 ## - `title/frames`: TitleAnim.title_frames(width) for the widths the dump decoded (92, 124, 24): count, done, frame
 ##   size (the crop box's shape) and every frame's duration, exactly;
@@ -67,7 +67,7 @@ func test_player_starts_with_the_first_decoded_frame_and_never_runs_ahead_of_the
 	check(p.update(0.0) == all.frames[1], "frame 1 once decoded")
 
 
-## frames.json was made by sync_art.py with the TS's numbers: titleAnim.ts's PROBE_WIDTH and ALPHA_CUT, the config's
+## frames.json was made by title_frames.py with the TS's numbers: titleAnim.ts's PROBE_WIDTH and ALPHA_CUT, the config's
 ## TITLE.DOG_CROP_MARGIN, and twice the largest title width, round(DISPLAY.MAX_WIDTH * TITLE.DOG_WIDTH).
 func test_frames_json_was_made_with_the_ts_numbers() -> void:
 	var meta: Dictionary = JsData.load(TitleAnim.FRAMES_JSON)

@@ -69,7 +69,7 @@ func test_the_boot_splash_is_the_apps_splash() -> void:
 
 
 func test_art_imports_the_same_everywhere() -> void:
-	# godot/art/ is not in git: its .import files come from these defaults on every clone.
+	# The .import files committed in godot/art/ were made with these defaults (so a new delivery imports the same way).
 	var texture: Dictionary = _setting("importer_defaults/texture")
 	check_eq(texture.get("compress/mode"), 0, "lossless")
 	check_eq(texture.get("mipmaps/generate"), false, "no mipmaps")

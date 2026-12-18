@@ -782,7 +782,7 @@ def style_game() -> bytes:
 
 def style_props() -> bytes:
     """The props an earlier ChatGPT pack drew for the zone (the vibrant atlas's top two rows), x3."""
-    atlas = Image.open(ROOT / "public/environment-ink-vibrant/ch03_venice.png").convert("RGBA")
+    atlas = Image.open(ROOT / "godot/art/environment-ink-vibrant/ch03_venice.png").convert("RGBA")
     band = atlas.crop((0, 0, atlas.width, 124))
     return png_bytes(band.resize((band.width * 3, band.height * 3), Image.NEAREST))
 

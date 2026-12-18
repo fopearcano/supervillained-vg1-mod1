@@ -13,8 +13,8 @@ The operation is deterministic and geometry-safe:
   both banks by scripts/art/import_brief.py) is copied as it is, never recoloured;
 - the source directory is never modified.
 
-In this repository the source is the current bank (public/environment-ink/, Color Ink v1) and
-the output the vibrant bank (public/environment-ink-vibrant/) that OPTIONS > ART: NEW (TEST)
+In this repository the source is the current bank (godot/art/environment-ink/, Color Ink v1) and
+the output the vibrant bank (godot/art/environment-ink-vibrant/) that OPTIONS > ART: NEW (TEST)
 shows; run from the repository root: python3 scripts/recolor_environment_atlases.py
 
 The report (docs/art-direction/vibrant-palette-report.json) marks a zone with delivered art
@@ -452,8 +452,8 @@ def shown(path: Path) -> str:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--source-dir", type=Path, default=ROOT / "public" / "environment-ink")
-    parser.add_argument("--output-dir", type=Path, default=ROOT / "public" / "environment-ink-vibrant")
+    parser.add_argument("--source-dir", type=Path, default=ROOT / "godot" / "art" / "environment-ink")
+    parser.add_argument("--output-dir", type=Path, default=ROOT / "godot" / "art" / "environment-ink-vibrant")
     parser.add_argument("--report", type=Path, default=ROOT / "docs" / "art-direction" / "vibrant-palette-report.json")
     parser.add_argument("--zones", nargs="*", help="Optional environment ids for a preview build")
     parser.add_argument("--report-only", action="store_true", help="Recompute the selected zones' report entries from both banks as they are; recolour nothing")

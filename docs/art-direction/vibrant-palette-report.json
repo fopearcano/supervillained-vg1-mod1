@@ -1,7 +1,7 @@
 {
   "version": 2,
-  "source": "public/environment-ink",
-  "output": "public/environment-ink-vibrant",
+  "source": "godot/art/environment-ink",
+  "output": "godot/art/environment-ink-vibrant",
   "geometryInvariant": true,
   "alphaInvariant": true,
   "zones": {

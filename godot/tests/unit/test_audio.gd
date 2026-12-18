@@ -86,18 +86,18 @@ func _check_buses(got: AudioEngine.BusGains, want: Array, msg: String) -> void:
 
 # --- recorded audio -------------------------------------------------------------------------------------------------
 
-func test_points_every_sound_and_music_track_at_a_file_in_assets() -> void:
-	var root: String = ProjectSettings.globalize_path("res://").path_join("..").simplify_path()
+## Every sound and track names a recording of godot/art/ (in assets/ until the switch-over).
+func test_points_every_sound_and_music_track_at_a_file_in_art() -> void:
 	for sound_name: String in Files.SOUND_FILES:
 		var url: String = Files.SOUND_FILES[sound_name]
 		check(url.begins_with("res://art/sounds/"), "%s: under res://art/sounds/" % sound_name)
-		check(FileAccess.file_exists(root.path_join("assets/sounds").path_join(url.get_file())), "%s: assets/sounds/%s" % [sound_name, url.get_file()])
+		check(FileAccess.file_exists(url), "%s: godot/art/sounds/%s" % [sound_name, url.get_file()])
 	var music: Dictionary = Files.MUSIC_FILES.duplicate()
 	music.merge(StoryMusic.STORY_MUSIC_FILES)
 	for track: String in music:
 		var url: String = music[track]
 		check(url.begins_with("res://art/music/"), "%s: under res://art/music/" % track)
-		check(FileAccess.file_exists(root.path_join("assets/music").path_join(url.get_file())), "%s: assets/music/%s" % [track, url.get_file()])
+		check(FileAccess.file_exists(url), "%s: godot/art/music/%s" % [track, url.get_file()])
 
 
 func test_keeps_the_title_and_walk_tracks_apart_from_the_story_tracks() -> void:
@@ -411,7 +411,7 @@ func test_a_loop_waits_for_its_delay_and_stops() -> void:
 		audio.stop_loop("siren")
 		check(v.done and not v.started, "stopped before it started")
 	else:
-		check_eq(l, "pending", "no recorded sounds here (npm run prepare): pending")
+		check_eq(l, "pending", "no recorded sounds here (godot/art/sounds missing): pending")
 	check(not audio._loops.has("siren"), "gone")
 	_done(audio)
 

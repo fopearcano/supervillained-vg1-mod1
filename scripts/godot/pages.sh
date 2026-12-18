@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The Green Zone test edition's web build as GitHub Pages serves it (docs/godot-port/phases/17-platforms-release.md,
 # step D; README, section 11, question 4): the preset "Web Green Zone" exported (scripts/godot/export.sh web-greenzone:
-# the art synced, the edition's filter checked fresh), then copied into the folder the Pages workflow uploads,
+# the edition's filter checked fresh), then copied into the folder the Pages workflow uploads,
 #   build/pages/   index.html, index.js, index.wasm, index.pck, the PWA's index.manifest.json, index.service.worker.js,
 #                  index.offline.html and its icons, the page's icons and boot splash; plus .nojekyll (Pages serves the
 #                  files as they are).
@@ -22,7 +22,6 @@ case "$OUT/" in
   *) case "$PWD/" in "${OUT%/}/"*) echo "pages: refusing to empty $OUT (it holds the repository)"; exit 1 ;; esac ;;
 esac
 if [ ! -d godot/.godot ]; then
-  python3 -I scripts/godot/sync_art.py | tail -1
   timeout 900 godot --headless --path godot --import >/dev/null 2>&1 || { echo "pages: the import failed"; exit 1; }
 fi
 bash scripts/godot/export.sh web-greenzone

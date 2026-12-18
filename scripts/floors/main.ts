@@ -15,7 +15,7 @@ import { parseAsciiMap } from '../shared/level';
 import { level1, storyMaps } from '../shared/tables';
 import { carryFloorDesign, type GroundGrid } from './carry';
 
-const BANKS = ['public/environment-ink/manifest.json', 'public/environment-ink-vibrant/manifest.json'];
+const BANKS = ['godot/art/environment-ink/manifest.json', 'godot/art/environment-ink-vibrant/manifest.json'];
 
 interface MapSources {
   storyMaps: Record<string, { rows: readonly string[]; base: string }>;

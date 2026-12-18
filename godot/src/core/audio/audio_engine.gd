@@ -1,9 +1,9 @@
 ## Port of src/core/audio/engine.ts
 class_name AudioEngine
 extends Node
-## WebAudio output. Recorded sound effects (assets/sounds) are fetched and decoded once when audio
+## WebAudio output. Recorded sound effects (godot/art/sounds) are fetched and decoded once when audio
 ## is unlocked; the remaining effects are synthesized into buffers on first use. Recorded music
-## (assets/music) is streamed through an <audio> element routed into the same graph, so the MUSIC
+## (godot/art/music) is streamed through an <audio> element routed into the same graph, so the MUSIC
 ## and SOUNDS levels, mute and ducking apply to everything (GainNodes, never element.volume, which
 ## iOS ignores). The context starts on the first user gesture (autoplay rules) and everything is
 ## paused while the app is in the background.
@@ -748,7 +748,7 @@ func _baked(sound_name: String) -> AudioStream:
 	return load(path) as AudioStream
 
 
-## A recorded file, or null when it is not there (godot/art/ is copied by npm run prepare).
+## A recorded file, or null when it is not there (the recordings are committed in godot/art/).
 static func _load_stream(path: String) -> AudioStream:
 	if not ResourceLoader.exists(path):
 		return null

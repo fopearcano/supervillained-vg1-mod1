@@ -4,7 +4,7 @@
 ## skiff loaded with hay and a cask of water closing on it as the strokes add up, riding lower as
 ## water comes in: Zampanò (or the dog played) rowing in the stern, the mate (Watson) minding the
 ## bucket in the bow, and bailing with it after a swamp. Under it the caption and the two bars, each
-## named. public/minigame-art/golden-horn-skiff.png is the skiff when it loads (a drawn one until
+## named. godot/art/minigame-art/golden-horn-skiff.png is the skiff when it loads (a drawn one until
 ## then). Drawn from the game's state at the end of each update and when the screen turns.
 ##
 ## Godot (a Node2D, the TS Container): the interface BoatFrame is the inner class `BoatView.BoatFrame` (its keys in

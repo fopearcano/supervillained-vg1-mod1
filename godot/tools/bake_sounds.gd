@@ -10,7 +10,7 @@ extends SceneTree
 ##   SFX_RATE), as <name>.wav;
 ## - the medieval loop (MedievalMusic, engine.ts's MUSIC_RATE: 22,050 Hz) as medieval.wav;
 ## - the band's bucket (a DerivedSound: made from a recorded sound once that is decoded): its recording
-##   (assets/sounds/<file of Files.SOUND_FILES[from]>) decoded by ffmpeg, channel 0 (the TS's getChannelData(0)), at
+##   (godot/art/sounds/<file of Files.SOUND_FILES[from]>) decoded by ffmpeg, channel 0 (the TS's getChannelData(0)), at
 ##   48,000 Hz (the AudioContext's rate on the phones the game ships to: the TS runs the DSP at the context's rate,
 ##   which sets its filters' and echoes' timing), its leading silence skipped as engine.ts skips it, then `make`
 ##   (BandSounds.bucket_bark): <name>.wav at 48,000 Hz; and its stand-in (`fallback`, played while the file is not
@@ -152,11 +152,11 @@ static func _write(path: String, bytes: PackedByteArray) -> void:
 	f.close()
 
 
-## A recorded sound (its res:// path under art/sounds/) decoded from the repository's assets/sounds/ by ffmpeg: channel
-## 0 at DECODE_RATE as float32, or null.
+## A recorded sound (its res:// path under art/sounds/: godot/art/sounds/, assets/sounds/ until the switch-over) decoded
+## by ffmpeg: channel 0 at DECODE_RATE as float32, or null.
 static func _decode(res_path: String) -> Variant:
 	var root: String = ProjectSettings.globalize_path("res://").path_join("..").simplify_path()
-	var source: String = root.path_join("assets/sounds").path_join(res_path.get_file())
+	var source: String = ProjectSettings.globalize_path(res_path)
 	var tmp: String = root.path_join("build/bake_sounds_%s.f32" % res_path.get_file().get_basename())
 	DirAccess.make_dir_recursive_absolute(tmp.get_base_dir())
 	var output: Array = []

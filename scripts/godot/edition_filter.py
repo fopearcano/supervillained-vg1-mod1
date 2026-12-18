@@ -8,8 +8,8 @@ intro and greenzone; the level tracks are the story's, core/audio/storyMusic.ts)
 One-Dog Band's and the beat games', added by StoryFlow) and no story stage. Godot's presets "Web Green Zone", "Android
 Green Zone" and (phase 17) "Android Green Zone Release" export every resource (`export_filter="all_resources"`, JSON
 data and LICENSES.txt by `include_filter`) minus the `exclude_filter` this script writes from the edition data
-(godot/data/green_zone_edition.json and godot/data/edition/<bank>.json, exported from the TS game at the port and edited as data since)
-and the art as scripts/godot/sync_art.py copies it into godot/art/:
+(godot/data/green_zone_edition.json and godot/data/edition/<bank>.json, exported from the TS game at the port and
+edited as data since) and the art in godot/art/ (the files there, not Godot's .import files beside them):
 
     python3 -I scripts/godot/edition_filter.py           write the edition presets' filters into godot/export_presets.cfg
     python3 -I scripts/godot/edition_filter.py --check   exit 1 when they differ from what the data gives (verify.sh)
@@ -21,11 +21,10 @@ godot/art/sprites/ that EDITION_FILES does not name; every file of each bank's f
 every music file but WALK_MUSIC; the story's baked sounds (STORY_SOUND_GLOBS); the story's stages and plans
 (godot/data/maps/, godot/data/plans/, godot/data/themes.json: StoryMaps, which the edition's entry never reaches:
 godot/tests/unit/test_green_zone_edition.gd). The sounds and the title's art ship whole. The text is deterministic
-(sorted paths): a new delivery to public/ changes it, and `--check` fails until the script is run again.
+(sorted paths): a new delivery to godot/art/ changes it, and `--check` fails until the script is run again.
 """
 from __future__ import annotations
 
-import importlib.util
 import json
 import re
 import sys
@@ -47,12 +46,21 @@ STORY_SOUND_GLOBS = ["art-baked/audio/band*", "art-baked/audio/beat*"]
 STORY_DATA_GLOBS = ["data/maps/*", "data/plans/*", "data/themes.json"]
 
 
-def load_sync_art():
-    spec = importlib.util.spec_from_file_location("sync_art", ROOT / "scripts" / "godot" / "sync_art.py")
-    mod = importlib.util.module_from_spec(spec)
-    assert spec.loader is not None
-    spec.loader.exec_module(mod)
-    return mod
+ART = ROOT / "godot" / "art"
+# Files that are never art: the OS's litter, placeholders of empty folders (scripts/godot/sync_art.py left them out of
+# godot/art/ until the switch-over), and the import settings Godot writes beside each asset.
+IGNORED_NAMES = {".DS_Store", "Thumbs.db", ".gitkeep"}
+
+
+def art_files() -> list[str]:
+    """Every art file of godot/art/, relative to it, sorted (no .import file, no litter)."""
+    if not ART.is_dir():
+        raise SystemExit("edition_filter: no godot/art folder")
+    return sorted(
+        p.relative_to(ART).as_posix()
+        for p in ART.rglob("*")
+        if p.is_file() and p.name not in IGNORED_NAMES and not p.name.endswith(".import")
+    )
 
 
 def excluded() -> list[str]:
@@ -64,7 +72,7 @@ def excluded() -> list[str]:
     for bank in banks:
         cut = json.loads((DATA / "edition" / f"{bank.replace('-', '_')}.json").read_text())
         keep_bank[bank] = set(cut["files"])
-    art = sorted(str(p).replace("\\", "/") for p in load_sync_art().wanted())
+    art = art_files()
     out: set[str] = set()
     for rel in art:
         top, _, rest = rel.partition("/")
@@ -81,10 +89,10 @@ def excluded() -> list[str]:
                 out.add(f"art/{rel}")
     for bank in banks:
         if bank not in {p.split("/")[0] for p in art}:
-            raise SystemExit(f"edition_filter: no bank folder {bank} in godot/art (sync_art's table)")
+            raise SystemExit(f"edition_filter: no bank folder {bank} in godot/art")
     missing = sorted(f for f in files if f.startswith("sprites/") and f not in art)
     if missing:
-        raise SystemExit(f"edition_filter: EDITION_FILES names sprites sync_art does not copy: {', '.join(missing)}")
+        raise SystemExit(f"edition_filter: EDITION_FILES names sprites godot/art does not hold: {', '.join(missing)}")
     return BASE_EXCLUDES + sorted(out) + STORY_SOUND_GLOBS + STORY_DATA_GLOBS
 
 

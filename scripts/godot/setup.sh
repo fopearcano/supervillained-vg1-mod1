@@ -22,7 +22,7 @@ trap '[ "$SOFT" = 1 ] && { log "failed: the session runs npm run setup"; exit 0;
 fetch() { [ -s "$DL/$1" ] || { log "download $1"; curl -fsSL --retry 3 -o "$DL/$1.part" "$2" && mv "$DL/$1.part" "$DL/$1"; }; }
 mkdir -p "$DL"
 
-# 1. System packages: fetch/unzip, Xvfb + Mesa GL (llvmpipe) + lavapipe (Vulkan), X11 libs, JDK 17, ffmpeg (bake_sounds.gd); Pillow (sync_art.py).
+# 1. System packages: fetch/unzip, Xvfb + Mesa GL (llvmpipe) + lavapipe (Vulkan), X11 libs, JDK 17, ffmpeg (bake_sounds.gd); Pillow (the art tools).
 PKGS=(curl unzip ca-certificates xvfb xauth libgl1 libgl1-mesa-dri libglx-mesa0 libegl1 mesa-vulkan-drivers
   libx11-6 libxcursor1 libxinerama1 libxrandr2 libxi6 libxext6 libxrender1 libxkbcommon0 libfontconfig1
   openjdk-17-jdk-headless ffmpeg)

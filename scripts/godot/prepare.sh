@@ -12,7 +12,6 @@ case "${npm_command:-}" in
   install|ci) echo "prepare: skipped by npm ${npm_command} (run npm run prepare once Godot is set up: npm run setup)"; exit 0 ;;
 esac
 mkdir -p build
-python3 -I scripts/godot/sync_art.py | tail -1
 
 LOG="$PWD/build/godot-import.log"
 if ! timeout 900 godot --headless --path godot --import >"$LOG" 2>&1; then

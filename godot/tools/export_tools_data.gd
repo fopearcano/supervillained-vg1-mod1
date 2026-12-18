@@ -16,8 +16,8 @@ extends SceneTree
 ## - `EXIT_LANDMARK_FRAME` (`{w, h, anchorX, anchorY}`), `EXIT_LANDMARK_FRAME_NAMES`: EnvironmentLandmarks';
 ## - `TERRAIN_ARTWORK_FRAMES`: TerrainArt's (the TS's `terrainArtworkFrames`: every edge, accent and the backdrop).
 ## And the edition's cut manifests, which follow the banks' manifests an art delivery changes (the export wrote them
-## until phase 15): for each bank of GreenZoneEdition.EDITION_BANKS, its public/<bank>/manifest.json (the repository's,
-## which both games read until the art moves in phase 18) cut by GreenZoneEdition.edition_bank, as
+## until phase 15): for each bank of GreenZoneEdition.EDITION_BANKS, its godot/art/<bank>/manifest.json (public/'s, which
+## both games read, until the art moved into the Godot project in phase 18) cut by GreenZoneEdition.edition_bank, as
 ## `{"manifest": <the cut manifest's JSON text, JSON.stringify's>, "files": [...]}`.
 ##
 ## The files are data files as the export wrote them (scripts/shared/godotData.ts has the format): one top-level key to
@@ -36,9 +36,8 @@ func _init() -> void:
 	var check: bool = OS.get_cmdline_user_args().has("--check")
 	var files: Dictionary[String, String] = {}
 	files[TOOLS] = _text(TOOLS, "godot/tools/export_tools_data.gd", _tools())
-	var public: String = ProjectSettings.globalize_path("res://").path_join("../public").simplify_path()
 	for bank: String in GreenZoneEdition.EDITION_BANKS:
-		var path: String = public.path_join(bank).path_join("manifest.json")
+		var path: String = "res://art/%s/manifest.json" % bank
 		if not FileAccess.file_exists(path):
 			push_error("export_tools_data: no %s" % path)
 			return
@@ -51,7 +50,7 @@ func _init() -> void:
 			return
 		var value: Dictionary = {"manifest": JsJson.stringify(cut.manifest), "files": Array(cut.files)}
 		var out: String = EDITION_DIR + bank.replace("-", "_") + ".json"
-		files[out] = _text(out, "src/greenZoneEdition.ts, public/%s/manifest.json" % bank, value)
+		files[out] = _text(out, "godot/src/green_zone_edition.gd, godot/art/%s/manifest.json" % bank, value)
 	var stale: Array[String] = []
 	for path: String in files:
 		var old: String = FileAccess.get_file_as_string(path) if FileAccess.file_exists(path) else ""

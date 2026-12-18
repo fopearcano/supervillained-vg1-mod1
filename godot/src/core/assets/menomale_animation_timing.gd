@@ -16,7 +16,7 @@ static func _anims() -> Dictionary[String, Manifest.AnimDef]:
 	return Manifest.AnimDef.table_from_data((d as Dictionary)["MENOMALE_ANIMS"])
 
 
-## Paths are relative to the game's public/ directory. Each costume loads independently.
+## Paths are relative to the game's art folder (godot/art/, res://art/). Each costume loads independently.
 static func make_menomale_definition(key: String, basename: String) -> Manifest.CharacterDef:
 	var def: Manifest.CharacterDef = Manifest.CharacterDef.new()
 	def.key = key

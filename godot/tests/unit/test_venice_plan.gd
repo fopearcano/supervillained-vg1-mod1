@@ -6,7 +6,7 @@ extends TestCase
 ## its order, over the Godot data and code: the building catalogue and buildingProblems (systems/world/buildings.gd),
 ## the stages' buildings as StoryMaps reads them, the labelled block and its label
 ## (core/assets/placeholders/building_art.gd), the maps (GameMap), World.hides_spot and World.walkable_bounds
-## (core/stage/world.gd), the floor designs of both banks' manifests (godot/art/, copied from public/). The TS's
+## (core/stage/world.gd), the floor designs of both banks' manifests (godot/art/). The TS's
 ## `PLACES` are the objects ch3.ts imports (`LIDO_PLACES as L`, `ST_MARKS_PLACES as M`, `VENICE_PLACES`): here the
 ## tables ch3.gd reads them into (`Ch3.L`, `Ch3.M`, `Ch3.VENICE_PLACES`, points as SvProjection.Vec2), so the places the
 ## game's scripts use are the ones checked; the spots, lines and says are the plan's data as StoryMaps holds it. The last
