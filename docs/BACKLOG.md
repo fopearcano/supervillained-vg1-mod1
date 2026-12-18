@@ -784,3 +784,16 @@ anything a port session would like to change waits here for the switch-over (pha
   (`src/core/assets/briefArt.ts` is not written: the importer lists strips in `godot/data/brief_art.json`, which the Godot
   game applies at load); the atlases, frames and buildings still reach both games through `public/`. Nothing to do at
   the switch-over, when the TS goes. Phase 16.
+- The web build's service worker is Godot's own (`index.service.worker.js`, written by the export): it caches the files
+  by name, so offline the page starts only at `index.html` (the installed app's start page, the manifest's start_url);
+  the folder's address (`https://.../supervillained-vg1-mod1/`) offline is a network error, and the shell's splash
+  image `index.png` is not in its cache (offline the loading screen shows no logo). A custom worker (the folder's
+  address served from `index.html`, `index.png` cached) or a redirect of the folder to `index.html` in `pages.sh` would
+  close both. `godot/export_presets.cfg`, `scripts/godot/pages.sh`; phase 17.
+- The game ships its licences (`godot/LICENSES.txt`, packed in every export) but shows them nowhere: on iOS and the web
+  no player can open the file. Godot's "Complying with licenses" suggests a credits or licences screen; a line in
+  GLOSSARY or OPTIONS is the owner's call (README, section 11, question 8). Phase 17.
+- `scripts/gen-android-assets.mjs` encodes the opaque images (the iOS icons, the boot splash) without an alpha channel
+  by dropping it: a logo or icon art delivered with transparency would come out with black where it was clear (today's
+  `branding/logo.png` and `app-icon-source.png` are RGB). Blending onto white (the splash) or the art's background (the
+  icons) first would make it safe. Phase 17.

@@ -6501,3 +6501,46 @@ rule of the game, a map or a pixel the game draws):
   (`godot/tools/check_import.gd`, the twin of the removed check_import.mts), which must also refuse a copy broken on
   purpose. The kit's style shots are the Godot game's captures (200 px views, cut below the 70 px HUD band, which the kit
   checks against config.gd, and enlarged by an exact nearest x4 to 800 px, as before); the owner's steps are unchanged.
+
+Phase 17 (platforms and release), the decisions it took (each in `docs/godot-port/STATUS.md`, "Deviations" where it is
+one; none changes a rule of the game, a map or a pixel the game draws: `npm run godot:lock -- check` holds):
+- **The icons and the splash, generated.** `scripts/gen-android-assets.mjs` also writes `godot/branding/` from the same
+  art and with the same rules as the Capacitor apps' files (which it leaves byte for byte as they were): the 192 px
+  icon (the project icon and Android's main icon), the adaptive layers at 432 (the shape inside the safe circle, the
+  art's purple, and a monochrome layer: the shape's coverage in white, which Android 13's themed icons tint: the phase
+  file asks for it; the Capacitor app has none), the iOS icons at the 15 sizes the preset names (opaque, no alpha
+  channel), the PWA's 144, 180 and 512, and the boot splash (the blue logo on white, as `splash.png`, 1080 x 1920, kept
+  whole on white: `boot_splash/stretch_mode` Keep, smoothed). Phase 00's `godot/icon*.png` are gone. Every preset leaves
+  `branding/*` out of its package (the exporters read the icons from the project; Godot packs the project icon and the
+  splash raw on its own).
+- **The release presets** "Android Release" and "Android Green Zone Release" (README D10): the debug presets' ids, names
+  and icons, both ABIs (arm64-v8a and armeabi-v7a: 137 MB and 63 MB), the prebuilt template, signed with the port key
+  like every APK; the Green Zone release preset gets the edition's filter from `edition_filter.py` (three presets now).
+- **One version for every app**: `scripts/godot/version.json` (170, `port-17`), written into the presets by
+  `scripts/godot/app_version.py` (Android code and name; iOS `application/version` the code and `application/short_version`
+  "0.17", digits and dots as iOS requires); `--check` in verify and before every export.
+- **iOS.** The preset "iOS": bundle id `com.zampano.supervillained.godot`, iOS 15, iPhone and iPad, portrait (the
+  project's orientation), `export_project_only`, the placeholder team `ABCDE12345` (the export refuses an empty one; the
+  workflow builds unsigned), every icon from `godot/branding/ios/`; the home-screen name "SV GODOT" through the project
+  setting `application/config/name.ios` (the exporter's CFBundleDisplayName; the product stays SUPERVILLAINED), beside the
+  Capacitor app as the Android test apps are; phase 18 drops it. Godot 4.8 exports the Xcode project on Linux too (it
+  only warns that the .ipa needs macOS): `npm run godot:ios`. `.github/workflows/ios.yml` is rewritten for Godot: on
+  macos-15, Godot 4.8 for macOS (arm64: 4.8 ships no universal macOS zip) and the iOS template, SHA-512 checked, Pillow,
+  `sync_art.py`, the import, the export, then the unsigned device build (zipped as an .ipa) and the simulator build;
+  `workflow_dispatch` only, as the owner paused it. `setup.sh` fetches `templates/ios.zip` too (still 100 lines).
+- **The web builds are PWAs** (`progressive_web_app/enabled` in both web presets): fullscreen when installed, any
+  orientation (OPTIONS > LANDSCAPE decides, as on the TS page), on black, no cross-origin isolation headers (the build is
+  non-threaded: README D10). Godot's own service worker caches the files by name: offline the page starts at
+  `index.html` (the installed app's start page), not at the folder's address (docs/BACKLOG.md). `scripts/godot/pages.sh`
+  makes the folder GitHub Pages uploads (`build/pages/`); `pages-greenzone.yml` is untouched until phase 18.
+- **The web save import** (README D11): `Storage.import_legacy_once()` (new in `storage.gd`, Godot-only) brings the TS
+  game's `supervillained:<key>` items of the page's localStorage into user:// once, before the first Storage use of a
+  run, on the web only: each item whose file is missing is written with the TS's text as it stands, then the mark
+  `web-import.mark` in the storage folder stops it for good (a save removed or reset later stays so); localStorage is
+  only read (`JsLocalStorage.items`, `godot/src/port/js_local_storage.gd`, one `JavaScriptBridge.eval`). Off the web
+  nothing is read or written. No new UI.
+- **The licences.** `godot/LICENSES.txt` (Godot's MIT licence, its third-party components' notices and licence texts,
+  the Press Start 2P OFL), written by `godot/tools/write_licenses.gd` from the engine (`npm run godot:licenses`,
+  `-- --check` in verify; the engine hands the licence bodies over decoded as Latin-1, so the tool reads them back as
+  UTF-8 and refuses a garbled text), packed in every export (`include_filter`). No visible credits line: the owner's
+  call (README, section 11, question 8).

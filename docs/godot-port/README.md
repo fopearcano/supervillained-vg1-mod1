@@ -257,7 +257,8 @@ New, with no TS twin: `godot/src/port/` (JsMath, JsNumber, SvRandom, StableSort,
 
 ```
 godot/
-  project.godot  export_presets.cfg  main.tscn  default_bus_layout.tres  icon.png  CLAUDE.md
+  project.godot  export_presets.cfg  main.tscn  default_bus_layout.tres  LICENSES.txt  CLAUDE.md
+  branding/     the icons and the boot splash (phase 17, scripts/gen-android-assets.mjs)
   src/          mirrors src/: one .gd per .ts, every path segment in snake_case
     port/       js_math.gd, js_number.gd, sv_random.gd, stable_sort.gd, js_json.gd
     automation/ sv.gd (autoload Sv), runner.gd, screens.gd, smoke.gd, playtest.gd, trace.gd, captures.gd, debug_menu.gd
@@ -271,7 +272,7 @@ godot/
 scripts/godot/  setup.sh, prepare.sh, test.sh, export.sh, verify.sh, shot.sh, sync_art.py, gen_config.ts,
                 config_quotients.json, dump/ (run.mjs),
                 bake_art.mjs, ts_trace.mjs, trace_diff.mjs, chapter_strings.mjs, compare_playtest.mjs, side_by_side.py,
-                web_smoke.mjs, edition_filter.py, pages.sh, lock.mjs
+                web_smoke.mjs, edition_filter.py, pages.sh, lock.mjs, app_version.py + version.json
 scripts/shared/ the pure TS the tools keep once src/ is gone (phase 16)
 build/          exports and scratch (gitignored): apk/, web/, web-greenzone/, traces/, shots/
 docs/screens-godot/   Godot screenshots and side-by-side sheets;  docs/baselines-godot/  the Godot locks (phase 15)
@@ -351,12 +352,17 @@ All wrap Godot in `timeout`. Run from the repository root.
 | `npm run godot:playtest -- [the playtest flags]` | the autopilot through the campaign, headless; the report in the TS format | 09+ |
 | `npm run godot:compare-playtest -- <report> <baseline> [--only=<ids>] [--noise=<ids>]` | outcome-level comparison with `docs/baselines/playtest-*.md` (section 6, tier 3) | 09+ |
 | `npm run godot:compare-save -- <save> <baseline save>` | two saved-data files (the playtest's `--save`) compared parsed, key order free, integers and strings exactly, other numbers within `check_near`'s tolerance (section 6, tier 3; `scripts/godot/compare_save.mjs`) | 14 |
-| `npm run godot:web` / `godot:web:greenzone` | presets "Web" / "Web Green Zone" into `build/web/`, `build/web-greenzone/` | 00, 06 |
-| `npm run godot:websmoke [-- --band \| --parade]` | serves a web export with real 404s, loads it in Playwright Chromium, screenshot, fails on errors; `--band` (10): the full game's debug web build (`scripts/godot/export.sh web-debug`) played through DEBUG > BAND (the band's page, PLAY, a part out, STOP); `--parade` (11): the same build through DEBUG > GAMES, the parade by keys (lost, TRY AGAIN, lost, GO ON) | 06, 10, 11 |
-| `npm run godot:apk` / `godot:apk:greenzone` / `godot:release` / `godot:release:greenzone` | presets "Android" / "Android Green Zone" (debug) / "Android Release" / "Android Green Zone Release" into `build/apk/`, all signed with the port key | 00, 06, 17 |
+| `npm run godot:web` / `godot:web:greenzone` | presets "Web" / "Web Green Zone" into `build/web/`, `build/web-greenzone/`; 17: both PWAs (`index.manifest.json`, the service worker, the offline page) | 00, 06, 17 |
+| `npm run godot:websmoke [-- --full \| --band \| --parade]` | serves a web export with real 404s, loads it in Playwright Chromium, screenshot, fails on errors; `--band` (10): the full game's debug web build (`scripts/godot/export.sh web-debug`) played through DEBUG > BAND (the band's page, PLAY, a part out, STOP); `--parade` (11): the same build through DEBUG > GAMES, the parade by keys (lost, TRY AGAIN, lost, GO ON); 17: the edition's run and `--full` (the full game's release web build) also check the PWA (registered, then started offline) and the one-time import of TS-format saves from `localStorage` (settings, records, coins; the campaign in `--full`), read back from Godot's IndexedDB | 06, 10, 11, 17 |
+| `npm run godot:apk` / `godot:apk:greenzone` / `godot:release` / `godot:release:greenzone` | presets "Android" / "Android Green Zone" (debug, arm64) / "Android Release" / "Android Green Zone Release" (release, arm64 and armeabi-v7a) into `build/apk/`, all signed with the port key | 00, 06, 17 |
+| `npm run godot:ios` | preset "iOS": the Xcode project into `build/ios/` (Godot exports it on Linux; `.github/workflows/ios.yml` does the same on GitHub's Mac and builds the unsigned .ipa and the simulator app) | 17 |
+| `npm run godot:pages` | the Web Green Zone export as GitHub Pages serves it, into `build/pages/` (`scripts/godot/pages.sh`; phase 18 makes `pages-greenzone.yml` run it) | 17 |
+| `npm run godot:licenses [-- --check]` | `godot/LICENSES.txt` (Godot's licence, its third-party notices, the font's OFL; packed in every export) written by `godot/tools/write_licenses.gd` / fail if stale | 17 |
+| `python3 -I scripts/godot/app_version.py [--set <code> <name>] [--check]` | every preset's version from `scripts/godot/version.json` (Android code and name, iOS's two) / fail if a preset differs | 17 |
+| `node scripts/gen-android-assets.mjs` | the icons and the boot splash: also `godot/branding/` (the Godot presets' and project's) | 17 |
 | `npm run godot:tools-data` | the tables the tools read (`godot/data/tools.json`) and the Green Zone edition's cut bank manifests (`godot/data/edition/<bank>.json`, which follow the banks an art delivery changes), written by the Godot game (`godot/tools/export_tools_data.gd`); `-- --check` | 16 |
 | `npm run godot:lock -- prove\|record\|check [playtest\|save\|pixels] [--only <ids>]` | the Godot locks against `docs/baselines-godot/` (scripts/godot/lock.mjs: the two playtests and saves, and the lock list's captures under Xvfb, `automation/captures.gd`; its README has the rules) | 15 |
-| `npm run godot:verify` | prepare (with the parse of every `.gd`, tracked or not), tests, dump and bake checks, the edition filter check (06), the tools data check (16), and the smoke that exists: the gate before every push | 00+ |
+| `npm run godot:verify` | prepare (with the parse of every `.gd`, tracked or not), tests, dump and bake checks, the edition filter check (06), the tools data check (16), the version and licences checks (17), and the smoke that exists: the gate before every push | 00+ |
 
 After the switch-over (phase 18) the commands drop the `godot:` prefix (`npm run test`, `smoke`, `playtest`, `screens`,
 `lock`, `android:apk`, ...), `dev` becomes `play`, `preview` becomes `web:serve`, and `android:open`, `ios:sync`,

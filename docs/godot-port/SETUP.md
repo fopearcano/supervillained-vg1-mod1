@@ -16,15 +16,16 @@ which is the one to run and to change from then on (`npm run godot:setup`). Keep
 |---|---|---|---|
 | 1 | apt: curl, unzip, Xvfb, xauth, Mesa GL (llvmpipe), lavapipe, the X11 libraries Godot loads, OpenJDK 17, ffmpeg (phase 03: `godot/tools/bake_sounds.gd` decodes the bark with it); pip: Pillow when missing (phase 03: `scripts/godot/sync_art.py` makes the title's frames with it) | system | up to 150 MB / 360 MB (some may already be in the image) |
 | 2 | Godot 4.8-stable, standard build, SHA-512 checked | `/opt/godot/godot`, `/usr/local/bin/godot` | 64 MB / 133 MB |
-| 3 | export templates: Web (both variants), Android, Linux x86_64 only, SHA-512 checked | `~/.local/share/godot/export_templates/4.8.stable/` | **1.35 GB** (deleted after) / 642 MB |
+| 3 | export templates: Web (both variants), Android, iOS (phase 17: `templates/ios.zip`, 196 MB), Linux x86_64 only, SHA-512 checked | `~/.local/share/godot/export_templates/4.8.stable/` | **1.35 GB** (deleted after) / 829 MB |
 | 4 | Android SDK: cmdline-tools (SHA-1 checked), licences, `platform-tools`, `platforms;android-36`, `build-tools;36.1.0` (Godot 4.8 checks for 36.1.0) | `$ANDROID_HOME`, else `/root/android-sdk` if it exists, else `/opt/android-sdk` (a fresh container has neither of the first two: the plan's container got `/root/android-sdk` from an earlier session) | 312 MB / 484 MB |
 | 5 | a fallback debug keystore for the editor settings only. The APKs are signed with the committed `godot/keystores/port-debug.keystore`, which `scripts/godot/export.sh` passes to Godot (README, D10); a container image has no Android key of its own | `~/.local/share/godot/keystores/debug.keystore` | — |
 | 6 | Godot's editor settings for headless exports: SDK path (which `export.sh` reads back for `apksigner` and `aapt2`), JDK 17 path, the fallback keystore | `~/.config/godot/editor_settings-4.8.tres` | — |
 | 7 | optional: `--import` of a project given as the argument | — | — |
 
 About 1.8 GB downloaded and 2 to 3 minutes on a fresh container; 0 s when everything is there. Variables:
-`GODOT_VER` (default 4.8), `SV_DL` (download cache, default `/tmp/godot-setup-dl`), `ANDROID_HOME`. Phase 17 adds the
-iOS template (`templates/ios.zip`) to step 3. Run from the repository (as `npm run godot:setup` does) it fails on an
+`GODOT_VER` (default 4.8), `SV_DL` (download cache, default `/tmp/godot-setup-dl`), `ANDROID_HOME`. Phase 17 added the
+iOS template (`templates/ios.zip`) to step 3 and to its "templates present" test (a container whose templates lack it
+downloads the archive again, 21 s here); the second run installs nothing (0.2 s). Run from the repository (as `npm run godot:setup` does) it fails on an
 error; run from anywhere else (the cloud environment runs it from the folder above the checkout) it logs the failure and
 exits 0, so it never stops a session from starting. Both were tried after the review.
 
@@ -73,7 +74,7 @@ declines a card; nothing changes without that. Either way the port works: every 
    asks for it then (`update_environment`), with the evidence.
 4. If the session already runs in an environment saved for this repository and `editable_by_you` is true, propose
    `update_environment` with that setup script instead (`script_change`: "adds a setup script").
-5. **When `setup.sh` changes later** (phase 17 adds the iOS template), the session that changes it proposes the new text
+5. **When `setup.sh` changes later** (phase 17 added the iOS template), the session that changes it proposes the new text
    with `update_environment` (`script_change`: "replaces the existing setup script"); until the owner approves, the
    environment runs the old one and `npm run godot:setup` installs the rest.
 6. If the owner declines or the call is refused, do not ask again; write it in `STATUS.md`.
@@ -196,14 +197,34 @@ Gradle: `--install-android-build-template --export-debug "Android Gradle" ...` (
 README D10's; the port adds one only if it ever needs a custom build; 91 s and 1.2 GB the first time,
 installs `godot/android/build`), then `godot/android/build/gradlew --stop`.
 
+### Release APKs, iOS, the PWA (phase 17)
+
+```bash
+npm run godot:release && npm run godot:release:greenzone   # both ABIs, signed with the port key, checked by export.sh
+npm run godot:ios          # build/ios/SUPERVILLAINED.xcodeproj (scheme SUPERVILLAINED) and SUPERVILLAINED.pck, 8 s
+npm run godot:web && npm run godot:websmoke -- --full      # the PWA's files; the page offline; the save import
+```
+
+Proven on 2026-12-18: the release APKs (17 s and 15 s; 137 MB and 63 MB with arm64 and armeabi-v7a), their adaptive
+icon with a monochrome layer (`res/mipmap-*/icon_monochrome.webp`), `assets/LICENSES.txt` and the raw `branding/icon-192.png`
+and `splash.png` in the APK. **An iOS export runs on Linux**: with `application/export_project_only` on, Godot 4.8
+writes the Xcode project and only warns "Xcode Build: .ipa can only be built on macOS. Leaving Xcode project without
+building the package." (`build/ios/`, 446 MB with the xcframeworks: `SUPERVILLAINED.xcframework` has `ios-arm64` and
+`ios-arm64_x86_64-simulator`, AccessKit only `ios-arm64-simulator`); building it needs Xcode, on GitHub's macos-15 runner
+(`.github/workflows/ios.yml`, started by hand). **The PWA** (`progressive_web_app/enabled`): the export writes
+`index.manifest.json`, `index.service.worker.js`, `index.offline.html` and the three icons; the shell registers the
+worker once the engine has started (on 127.0.0.1 too, a secure context); loaded again it caches `index.wasm` and
+`index.pck` as they come, and then the page starts with the network off, but only at `index.html` (the worker matches
+files by name: the folder's address is not in its cache) and without the shell's splash `index.png`. **JavaScriptBridge**
+reads the page's `localStorage` (`JavaScriptBridge.eval(<js>, true)` returning one JSON text); Godot's web build keeps
+user:// in IndexedDB (database `/userfs`, store `FILE_DATA`, keys `/userfs/godot/app_userdata/SUPERVILLAINED/...`),
+synced shortly after a file is written.
+
 ### Not proven yet
 
-Each is tried first by the phase that needs it, which writes what Godot did in `STATUS.md`:
-- the cloud environment running `setup.sh` as its setup script (phase 00 runs it by hand from the folder above the
-  checkout; the first session in the new environment confirms it ran);
-- the PWA export (`index.manifest.json`, the service worker) and the `JavaScriptBridge` read of the old game's
-  `localStorage` (phase 17);
-- an iOS export in a Linux container (phase 17; if Godot refuses, the macOS workflow is the check), and the workflow itself.
+- The cloud environment running `setup.sh` as its setup script (phase 00 runs it by hand from the folder above the
+  checkout; the first session in the new environment confirms it ran): no session has run in it yet;
+- the iOS workflow on GitHub's Mac (the owner runs it; the session cannot read Actions results).
 
 ## 6. Gotchas (each one bit the spike or its review)
 

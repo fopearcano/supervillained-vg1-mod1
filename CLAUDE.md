@@ -93,7 +93,9 @@ npm run ios:icons    # app icon (branding/app-icon-source.png) + launch images (
 ```
 iOS without a Mac: `.github/workflows/ios.yml` builds an unsigned `.ipa` and a simulator app on a
 GitHub-hosted Mac (artifact *SUPERVILLAINED-ios*). Paused by the owner: it runs only when started
-by hand (Actions > iOS build > Run workflow), not at every push.
+by hand (Actions > iOS build > Run workflow), not at every push. On `godot-port` it builds the Godot game since port
+phase 17 (the Xcode project exported by Godot, `npm run godot:ios`; "Use workflow from: godot-port"); the default
+branch's copy still builds the Capacitor app.
 
 Debug URLs: `?skip=game` (straight into the Green Zone walk, outside the story), `?story=7.3` (straight into a story
 sub-level), `?auto=1` (the autopilot plays the story; `&skill=0.7&ending=knight|alpha&choice=first|last|random`),
