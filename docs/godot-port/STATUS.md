@@ -7,8 +7,8 @@ its work. Plain words: the owner reads it too.
 
 | | |
 |---|---|
-| Current phase | **18 Switch-over: not started**, waiting for the owner's go (17 Platforms and release done with open items on 2026-12-18, in one session: the owner's phone checklist and speed, the iOS workflow's run; 15's screens still wait for the owner's approval) |
-| Next prompt to run | Phase 18 (`docs/godot-port/PROMPTS.md`) when the owner says go (pasting it is the go), in a session started in the cloud environment `supervillained-vg1-mod1`. If instead the owner reports a problem with the release APKs, the phone checklist, the iOS workflow's run or phase 15's screens, paste phase 17's prompt again with `Owner's remarks: ...` at its end: that session fixes them first (a screen: its captures recorded again, `npm run godot:lock -- record pixels --only <ids>`) |
+| Current phase | **18 Switch-over: not started; the owner's go given** (2026-12-18: finish the port first, phase 18 in a new session). 17 Platforms and release done with open items on 2026-12-18, in one session: the phone checklist and speed, the iOS workflow's run and 15's screens wait for the owner's own tests on his computer with a phone on USB, after the port; **none of them blocks phase 18** (the owner's call, "The owner's answers") |
+| Next prompt to run | Phase 18 (`docs/godot-port/PROMPTS.md`), the owner's go given, in a session started in the cloud environment `supervillained-vg1-mod1`. After the port the owner tests locally (Claude Code on his computer, a clone of the branch, the phone on USB with `adb`: the "Godot builds" checklist of docs/PHONE_TESTS.md, the speed, the iOS workflow by hand, phase 15's screens); a problem found then is fixed on the Godot game as it is after phase 18 |
 | Integration branch | `godot-port`, created by phase 00 from `origin/claude/gifted-lovelace-ftvgq0` at `4caf442` |
 | TS reference | `claude/gifted-lovelace-ftvgq0` at `4caf44299027962df7942fdcc708367497424c28` (2026-12-15, the commit that added this plan); its `src/` is identical to `42b8657`'s (checked: no difference). **Frozen since phase 16** (2026-12-18): the TS game receives no map or code change; the tools write Godot data (`godot/data/` is the source: `reference/phase16-design-note.md`) and no tool or tool test imports `src/`; new art still reaches it through `public/`, which both games read until phase 18 (a kit or band strip delivered since shows in the Godot game only: briefArt.ts is not written) |
 | TS fixtures | computed in the harness's Playwright Chromium by default (where the game boots; a pure dump may run in Node); no version pin: the comparisons allow an ulp or two of difference (README, D8) |
@@ -198,10 +198,11 @@ One line each: what, where, since which phase, who must act (a session or the ow
   re-recorded during the port; noted for the owner. Since 02.
 - The owner's phone (model, Android version) is not known yet: asked in phase 00's report, and again with phase 17's
   release APKs (step E: the "Godot builds" checklist of docs/PHONE_TESTS.md, a level of each kind, how smooth, which
-  phone). Since 00; the owner.
+  phone). Not blocking phase 18 (the owner's call, 2026-12-18): he tests after the port, locally, with the phone on
+  USB driven by a Claude Code session on his computer through `adb`. Since 00; the owner.
 - The iOS workflow (`.github/workflows/ios.yml`, rewritten for Godot in phase 17) has not run: the session cannot read
   Actions results. The owner runs it (Actions > iOS build > Run workflow > Use workflow from: `godot-port`) and says
-  whether it went green, with the log if not; a failure is fixed by phase 17's prompt again with `Owner's remarks`.
+  whether it went green, with the log if not. Not blocking phase 18 (the owner's call, 2026-12-18): run after the port.
   Since 17; the owner.
 - The visible credits line (README, section 11, question 8) and the GitHub Pages setting phase 18 needs (Settings >
   Environments > github-pages > Deployment branches: add `godot-port`, or make `godot-port` the default branch): asked in
@@ -602,8 +603,12 @@ Until answered, the defaults of section 11 hold.
   either; asked again in phase 17's report.
 - Phase 17 asked (2026-12-18): the phone checklist with the release APKs and the speed (which phone); the iOS
   workflow's result; the visible credits line (default: none, the file only); the GitHub Pages setting for phase 18
-  (default: none, so phase 18's deploy step fails until it is set); whether he is ready for the switch-over (default: no
-  phase 18 until he pastes its prompt). Section 11's questions 1 to 8: still unanswered, the defaults hold (question 6:
+  (default: none, so phase 18's deploy step fails until it is set); whether he is ready for the switch-over.
+  **Answered (2026-12-18): go for phase 18 now, in a new session, before any phone test.** He has tested nothing yet
+  and will test after the port, locally: the project moved to his computer, a phone plugged in by USB for a Claude Code
+  session there to drive with `adb`. So the phone checklist, the speed on the phone, the iOS workflow's run and phase
+  15's screens are not blocking phase 18; they are done after it, on the Godot game as phase 18 leaves it (its real ids:
+  the Capacitor apps uninstalled first). The credits line and the Pages setting: not answered, the defaults hold. Section 11's questions 1 to 8: still unanswered, the defaults hold (question 6:
   arm64 only for debug, both ABIs for release, as built).
 
 ## Session log
