@@ -627,7 +627,7 @@ Layers as in the TS (an import points down): `main.gd` and `core/flow` -> `conte
 - `npm run godot:compare -- --all [--missing]` compares every Godot capture with its TS one (the lock baselines, then
   docs/screens/, then the port's own twins in docs/screens-godot/ts/; `--own` prefers the twin) and writes
   `docs/screens-godot/compare/INDEX.md`; `npm run godot:contact` lays the sheets out for the owner
-  (`compare/contact/<group>-NN.png`). docs/screens/ was taken in real time, unseeded, and much of its sideways set is
+  (`build/contact/<group>-NN.png`, not in git: made again from the sheets). docs/screens/ was taken in real time, unseeded, and much of its sideways set is
   older than the art (2026-12-04): its sheets are read by eye for the moment, not for the share.
 - The smoke's default run (`npm run godot:smoke`, no names): every sub-level in one game (`--sub-levels`; the name
   `all` alone), then every group, then the edition; about 4.5 min.

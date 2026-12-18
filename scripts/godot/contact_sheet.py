@@ -4,7 +4,8 @@
 Reads docs/screens-godot/compare/INDEX.md (written by `npm run godot:compare -- --all`: each sheet with its shares of
 identical pixels and of pixels within 8) and lays the sheets out a page at a time, each as a small TS | GODOT pair
 (the sheet's difference panel left out) under its name and its two shares, grouped as INDEX.md lists them, into
-docs/screens-godot/compare/contact/<group>-NN.png. The groups: the pixel lock's captures (`locks`: the names of
+build/contact/<group>-NN.png (gitignored: made again at will
+from the committed sheets). The groups: the pixel lock's captures (`locks`: the names of
 docs/baselines/captures.json), the scripts/screenshot.mjs scenarios upright (`screens`), sideways (`landscape`), in
 the other art bank (`art-new`), the environments (`environments`), the exit thresholds (`exits`), and the port's own
 sheets (`port`: the stage walks, the boards, the STORY UI moments, the sideways twins). Each pair keeps the TS and
@@ -22,7 +23,8 @@ from PIL import Image, ImageDraw, ImageFont
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
 COMPARE = os.path.join(ROOT, 'docs', 'screens-godot', 'compare')
-OUT = os.path.join(COMPARE, 'contact')
+# Regenerated at will from the sheets: kept out of git, in build/ (gitignored).
+OUT = os.path.join(ROOT, 'build', 'contact')
 SCALE = 1
 PER_PAGE = 12
 LABEL_H = 24
