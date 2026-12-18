@@ -21,13 +21,11 @@
 ## a Dictionary ("attempt", "skipped", "logged"; a key left out is the TS's undefined). The pause's actions hold the
 ## pause through a weakref (a strong hold would be a cycle never freed).
 ##
-## Godot-only, until phase 14 (Chapters.CHAPTERS lists the ported levels only): where the TS goes on into a level the
-## port has not yet (the ending, once every ported sub-level is complete), `_show_ending` shows the development card
-## NOT PORTED YET in a debug build (the test APKs) and then the story's menu; a release build and the autopilot open
-## the menu at once (Chapters.all_ported; a deviation in docs/godot-port/STATUS.md). `debug_play("UI")` plays DEBUG >
-## STORY UI's development sub-level (automation/story_ui_scene.gd) as a sub-level (the runners' proof since phase 07),
-## and `story_ids()` is main.ts's `__sv.storyIds()` (the scripted sub-levels of the ported chapters). An id no ported
-## chapter has opens the story's menu as the TS's does, with a warning naming it (the TS's chapters have it).
+## Godot-only: `debug_play("UI")` plays DEBUG > STORY UI's development sub-level (automation/story_ui_scene.gd) as a
+## sub-level (the runners' proof since phase 07), and `story_ids()` is main.ts's `__sv.storyIds()` (the scripted
+## sub-levels of the chapters). An id no chapter has opens the story's menu as the TS's does, with a warning naming it.
+## (Until phase 14 the chapters were the ported levels only, and where the TS went on into a level not ported yet the
+## flow showed a development card, NOT PORTED YET: gone with level 8, `_show_ending` is the TS's.)
 class_name StoryFlow
 extends RefCounted
 
@@ -41,15 +39,6 @@ static var SKIP_SCENE: ConfirmOver.Question = ConfirmOver.Question.new("SKIP SCE
 	"THE SCENE COUNTS AS PLAYED, WITH WHAT YOU DID IN IT SO FAR.")
 static var QUIT_SCENE: ConfirmOver.Question = ConfirmOver.Question.new("QUIT TO TITLE?",
 	"WHAT YOU DID IN THIS SCENE IS LOST. THE STORY BEFORE IT IS SAVED.")
-
-## Godot-only (see the header): the development card where the story goes on past the ported levels, in a debug build.
-static var NOT_PORTED_CARD: Array = [
-	{"text": "NOT PORTED YET", "color": Retro.C.yellow, "scale": 1.0, "gap": 14.0},
-	{"text": "THE STORY GOES ON IN LEVELS THE GODOT PORT HAS NOT REACHED YET. THE STORY'S MENU FOLLOWS.",
-		"color": Retro.C.white, "gap": 12.0},
-	{"text": "DEBUG BUILD ONLY", "color": "#9aa4c0"},
-]
-
 
 ## A story scene's hooks (startSub's object literal): its end commits the attempt and moves on (finishSub), its MENU
 ## opens the story's pause.
@@ -97,7 +86,7 @@ func _init(p_game: Game, back_to_title: Callable, play_green_zone: Callable) -> 
 	game.audio.add_sounds(BeatSounds.BEAT_SOUNDS)
 
 
-## Godot-only: main.ts's `__sv.storyIds()`: the ids of the scripted sub-levels of the ported chapters (the 1.0 Green Zone
+## Godot-only: main.ts's `__sv.storyIds()`: the ids of the scripted sub-levels of the chapters (the 1.0 Green Zone
 ## walk is covered by the walk's own scenarios).
 static func story_ids() -> Array[String]:
 	var out: Array[String] = []
@@ -341,10 +330,6 @@ func _supervillained(next: Callable) -> void:
 
 
 func _show_ending() -> void:
-	# Godot-only until phase 14: no ending before the last level is ported (see the header).
-	if not Chapters.all_ported():
-		_not_ported_yet()
-		return
 	game.audio.play_track("intro")
 	var e: String = CampaignRules.ending(state)
 	if autopilot != null:
@@ -352,16 +337,6 @@ func _show_ending() -> void:
 			"meters": (state["meters"] as Dictionary).duplicate(), "ending": e})
 	game.scenes.replace_all(StoryCardScene.new(game, 0x000000, StoryCards.ending_card(state),
 		func() -> void: _glitch(open_menu)))
-
-
-## Godot-only (see the header): where the story goes on past the ported levels: the development card NOT PORTED YET in a
-## debug build, then the story's menu; a release build and the autopilot open the menu at once.
-func _not_ported_yet() -> void:
-	game.audio.play_track("intro")
-	if autopilot != null or not OS.is_debug_build():
-		open_menu()
-		return
-	game.scenes.replace_all(StoryCardScene.new(game, 0x0a0a14, NOT_PORTED_CARD, func() -> void: _glitch(open_menu)))
 
 
 func _pause(ch: CampaignTypes.ChapterDef, sub: CampaignTypes.SubLevelDef) -> void:
@@ -450,8 +425,8 @@ func debug_reset() -> void:
 	play_log.clear()
 
 
-## Debug / automation: `?story=3.2` jumps straight into a sub-level (see the header for "UI" and an id no ported
-## chapter has).
+## Debug / automation: `?story=3.2` jumps straight into a sub-level (see the header for "UI" and an id no chapter
+## has).
 func debug_play(id: String) -> void:
 	for ch: CampaignTypes.ChapterDef in Chapters.CHAPTERS:
 		var sub: CampaignTypes.SubLevelDef = null
@@ -471,7 +446,7 @@ func debug_play(id: String) -> void:
 		start_sub(StoryUiScene.CHAPTER, StoryUiScene.SUB)
 		return
 	var ids: Array[String] = StoryFlow.story_ids()
-	push_warning("[story] no sub-level '%s' in the ported chapters (%s): the story's menu" % [id,
+	push_warning("[story] no sub-level '%s' in the chapters (%s): the story's menu" % [id,
 		" ".join(ids) if not ids.is_empty() else "none"])
 	open_menu()
 

@@ -1658,12 +1658,13 @@ static func _log_entry(s: StoryFlow, from: int, id: String) -> Dictionary:
 ## briefing over the walk, the walk the story's, so its pause offers SKIP SCENE), and QUIT TO TITLE comes back to the
 ## title. Phase 09: the STORY UI's sub-level (`story.start_sub(StoryUiScene.CHAPTER, StoryUiScene.SUB)`) is StoryFlow's
 ## like any sub-level: played as the TS smoke plays a sub-level (skips), its end is the end of a level (StoryFlow
-## finishSub: no sub-level after it in the ported chapters): the snap (SupervillainedScene) over the scene, the
-## Professor's card, then (Godot-only until phase 14: no ending before the last level, StoryFlow._show_ending) the
-## development card NOT PORTED YET (a debug build) and the story's menu, the sub-level marked complete in the saved
-## campaign; then on a fresh campaign by the autopilot (DEFAULT_POLICY) to its end (logged: not skipped, the costly
-## option paid), and the story's menu at once (`_not_ported_yet`: no card under the autopilot) with no ending logged;
-## Back on the story's menu goes to the title; no error logged. The run's storage is emptied after (the campaign it
+## finishSub: no sub-level after it in the chapters, since it is in none): the snap (SupervillainedScene) over the
+## scene, the Professor's card, then (phase 14: StoryFlow._show_ending, the TS's) the ending's card over black
+## (StoryCards.ending_card of the campaign) and the story's menu, the sub-level marked complete in the saved campaign;
+## then on a fresh campaign by the autopilot (DEFAULT_POLICY) to its end (logged: not skipped, the costly option paid),
+## and the ending's card at once (no snap, no Professor under the autopilot) with the ending logged after it, then the
+## story's menu; Back on the story's menu goes to the title; no error logged. (Until phase 14 the flow showed the
+## development card NOT PORTED YET there, and nothing under the autopilot: the ending came only after the last level.) The run's storage is emptied after (the campaign it
 ## saved), so a group after this one finds the title with nothing saved.
 func group_story_ui() -> bool:
 	var errors_before: int = _counter.errors.size()
@@ -1717,11 +1718,12 @@ func group_story_ui() -> bool:
 	check(until_kind("StoryCardScene", 600, is_professor), "then the Professor's card (%s)" % top_kind())
 	wait_ms(900)
 	key("Enter", 0)
-	var not_ported: String = JsJson.stringify(StoryFlow.NOT_PORTED_CARD)
-	var is_not_ported: Callable = func() -> bool: return JsJson.stringify(top().get("lines")) == not_ported
-	check(until_kind("StoryCardScene", 120, is_not_ported),
-		"then (no level after it ported yet; a debug build) the card NOT PORTED YET (%s: %s)" % [top_kind(),
-		_first_line(top())])
+	var is_ending: Callable = func() -> bool:
+		var card: StoryCardScene = top() as StoryCardScene
+		return card != null and JsJson.stringify(card.lines) == JsJson.stringify(StoryCards.ending_card(s.state)) \
+			and card.bg_color == 0x000000
+	check(until_kind("StoryCardScene", 120, is_ending),
+		"then (no sub-level after it) the ending's card over black (%s: %s)" % [top_kind(), _first_line(top())])
 	wait_ms(900)
 	key("Enter", 0)
 	check(until_kind("StoryMenuScene", 120), "then the story's menu (%s)" % top_kind())
@@ -1736,9 +1738,14 @@ func group_story_ui() -> bool:
 		var entry: Dictionary = _log_entry(s, 0, sub_id)
 		check(not entry.is_empty() and entry["skipped"] == false and float((entry["meters"] as Dictionary)["sentiment"]) == 10.0,
 			"the autopilot's log: not skipped, the costly option paid (%s)" % JsJson.stringify(entry))
-		check(until_kind("StoryMenuScene", 120), "under the autopilot its end opens the story's menu at once (%s)" % top_kind())
-		check(s.play_log.size() == 1 and s.play_log[0]["id"] == sub_id,
-			"no ending logged after it (no ending before the last level is ported: %s)" % JsJson.stringify(s.play_log))
+		check(until_kind("StoryCardScene", 120, is_ending),
+			"under the autopilot its end shows the ending's card at once (%s: %s)" % [top_kind(), _first_line(top())])
+		check(s.play_log.size() == 2 and s.play_log[0]["id"] == sub_id and s.play_log[1]["id"] == "ending"
+			and s.play_log[1]["ending"] == CampaignRules.ending(s.state),
+			"the ending logged after it (%s)" % JsJson.stringify(s.play_log))
+		wait_ms(900)
+		key("Enter", 0)
+		check(until_kind("StoryMenuScene", 120), "then the story's menu (%s)" % top_kind())
 	s.autopilot = was
 	if not played:
 		return false

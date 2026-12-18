@@ -23,10 +23,9 @@
 ## harness's savedData (every item of the run's storage under its TS key "supervillained:<name>", parsed, in key order)
 ## as `JSON.stringify(data, null, 2)` plus a line break.
 ##
-## Godot-only: playtest.mjs gives up after 25 minutes of wall clock; so does this. And until phase 14 the campaign ends
-## after the ported levels (StoryFlow goes back to the story's menu, Chapters.all_ported): when the story's menu is on
-## top under the autopilot before the run is done, nothing more will happen, so the loop stops there (the report says
-## no ending: exit code 1 without `--to`).
+## Godot-only: playtest.mjs gives up after 25 minutes of wall clock; so does this. (Until phase 14 the campaign ended
+## after the ported levels and the loop stopped at the story's menu; with all eight levels it ends at the ending, as the
+## TS's.)
 class_name PlaytestRunner
 extends Runner
 
@@ -94,10 +93,6 @@ func run() -> bool:
 		# The TS's settle: Godot has nothing left to load.
 		await tree_of().process_frame
 		if done:
-			break
-		# Godot-only (see the header): the ported levels are over and the story's menu waits.
-		if not Chapters.all_ported() and top_scene is StoryMenuScene:
-			print("playtest: the story's menu after the ported levels (Chapters.all_ported is false): stopped")
 			break
 		if Time.get_ticks_msec() - t0 > WALL_LIMIT_MS:
 			return fail("playtest took more than 25 minutes")

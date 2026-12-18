@@ -44,8 +44,8 @@ extends TestCase
 ## - add_walk: coins (not NaN or 0) and play time (never less), saved; nothing during a replay;
 ## - the autopilot: no cards, the sub-levels chained at a glitch's midpoint, each logged with the TS's keys in order (the
 ##   Green Zone walk logged and passed), each pilot seeded 1 + the log's length, the forage after the scene and a copy
-##   of the meters; the ending logged where every level is ported (until phase 14 the menu after the last ported one,
-##   nothing logged); debug_skip_current settles the running step, gives up (logged skipped) and goes on; debug_reset
+##   of the meters; after the last sub-level the ending logged and its card (since phase 14 on any chapter list, as the
+##   TS); debug_skip_current settles the running step, gives up (logged skipped) and goes on; debug_reset
 ##   gives a fresh saved campaign and an empty log;
 ## - debug_play: the level's music, an attempt replacing the stack, "UI"; an unknown id: the menu, a warning naming it;
 ## - story_ids, Sv (play_story, scene()), MainGame.autopilot_policy (main.ts's cases), DEBUG > PLAY SCENE (the ported
@@ -275,7 +275,7 @@ static func _two_levels(wait: float = 0.1) -> Array[CampaignTypes.ChapterDef]:
 	return out
 
 
-## Eight test levels (every level ported: Chapters.all_ported()), one sub-level each, N.1, waiting `wait` seconds.
+## Eight test levels (as many as the game's), one sub-level each, N.1, waiting `wait` seconds.
 static func _eight_levels(wait: float = 0.1) -> Array[CampaignTypes.ChapterDef]:
 	var out: Array[CampaignTypes.ChapterDef] = []
 	for n: int in range(1, 9):
@@ -408,7 +408,7 @@ static func _skip_to_end(game: Game, scene: StoryScene, max_skips: int = 60) -> 
 
 ## The card on top read to its end: a tap once it takes taps (0.6 s in, no glitch swapping, a page turned 0.25 s ago),
 ## page after page, until its `on_done` runs or it leaves the top. Every card StoryFlow shows ends in the story's
-## glitch (the level card, a sub-level's, the notice, the Professor's, the ending, NOT PORTED YET): checked.
+## glitch (the level card, a sub-level's, the notice, the Professor's, the ending): checked.
 func _tap_card(game: Game) -> void:
 	var card: StoryCardScene = _card_on(game)
 	if card == null:
@@ -1172,10 +1172,11 @@ func test_the_end_of_a_level_snaps_then_the_professor_then_the_next_levels_card(
 	_end(game)
 
 
-func test_after_the_last_ported_sub_level_not_ported_yet_then_the_menu() -> void:
+## After the last sub-level of the chapters, whatever their number (two here), the ending (the TS's showEnding; until
+## phase 14 the port showed the development card NOT PORTED YET there while levels were missing).
+func test_after_the_last_level_the_ending_then_the_menu() -> void:
 	var game: Game = _begin(_two_levels())
 	var story: StoryFlow = _flow.story
-	check(not Chapters.all_ported() and OS.is_debug_build(), "two levels ported, a debug build")
 	_save(["1.1", "1.2", "2.1"])
 	story.continue_game()
 	_tap_card(game)
@@ -1187,16 +1188,17 @@ func test_after_the_last_ported_sub_level_not_ported_yet_then_the_menu() -> void
 	_sounds.tracks.clear()
 	_tap_card(game)
 	_to_midpoint(game)
-	# Where the TS shows the ending (every level complete): the development card, in a debug build.
-	_check_card(game, 0x0a0a14, StoryFlow.NOT_PORTED_CARD, "NOT PORTED YET")
-	check_eq(_sounds.tracks, ["intro"] as Array[String], "the intro music (as the ending's)")
+	# Every sub-level complete: the ending's card over black.
+	_check_card(game, 0x000000, StoryCards.ending_card(story.state), "the ending's card")
+	check_eq(_sounds.tracks, ["intro"] as Array[String], "the intro music")
+	check(story.play_log.is_empty(), "nothing logged without the autopilot")
 	_tap_card(game)
 	_to_midpoint(game)
 	check(game.scenes.top is StoryMenuScene and game.scenes.all.size() == 1, "then the menu (%s)" % _kind_on(game))
-	# The menu's CONTINUE with everything done: the same (the TS's ending).
+	# The menu's CONTINUE with everything done: the ending again (the TS's continueStory).
 	_press((game.scenes.top as StoryMenuScene).menu, "CONTINUE")
 	_to_midpoint(game)
-	_check_card(game, 0x0a0a14, StoryFlow.NOT_PORTED_CARD, "CONTINUE: NOT PORTED YET")
+	_check_card(game, 0x000000, StoryCards.ending_card(story.state), "CONTINUE: the ending's card")
 	_end(game)
 
 
@@ -1204,7 +1206,6 @@ func test_where_every_level_is_ported_the_ending_then_the_menu() -> void:
 	var game: Game = _begin(_eight_levels())
 	var story: StoryFlow = _flow.story
 	var eight: CampaignTypes.ChapterDef = Chapters.CHAPTERS[7]
-	check(Chapters.all_ported(), "eight levels: all ported")
 	_save(["1.1", "2.1", "3.1", "4.1", "5.1", "6.1", "7.1"])
 	story.continue_game()
 	_check_card(game, 0x140a24, StoryCards.level_card(eight), "level 8's card")
@@ -1465,9 +1466,14 @@ func test_the_autopilot_sees_no_cards_chains_the_sub_levels_and_logs_them() -> v
 	check(_story_on(game).pilot.policy.seed_value == 3.0, "seed 1 + 2")
 	check(_until(game, func() -> bool: return story.play_log.size() == 3), "T.2 logged")
 	check_eq(story.play_log[2]["id"], "T.2", "T.2")
-	# The last ported sub-level: the menu at the glitch's midpoint, no ending logged (Godot-only until phase 14).
-	check(_until(game, func() -> bool: return game.scenes.top is StoryMenuScene), "then the menu (%s)" % _kind_on(game))
-	check_eq(story.play_log.size(), 3, "no ending logged")
+	# The last sub-level: the ending at the glitch's midpoint, logged with the TS's keys (since phase 14, as the TS; until
+	# then the port opened the menu after the last ported level, nothing logged).
+	check(_until(game, func() -> bool: return _card_on(game) != null), "then the ending's card (%s)" % _kind_on(game))
+	check_eq(story.play_log.size(), 4, "the ending logged")
+	if story.play_log.size() == 4:
+		check_eq(JsJson.stringify(story.play_log[3]), ('{"id":"ending","time":0,"metrics":null,"meters":%s,"ending":"%s"}'
+			% [JsJson.stringify(story.state["meters"]), CampaignRules.ending(story.state)]), "logged so")
+	_check_card(game, 0x000000, StoryCards.ending_card(story.state), "the ending's card")
 	check_eq(story.state["completed"], ["T.0", "T.1", "T.2"], "all three complete")
 	_end(game)
 
@@ -1601,14 +1607,14 @@ func test_debug_play_an_unknown_id_opens_the_menu_with_a_warning_naming_it() -> 
 	var story: StoryFlow = _flow.story
 	var warned: WarningLog = WarningLog.new()
 	OS.add_logger(warned)
-	# 8.1: the first sub-level of a level not ported yet (levels 1 to 7 since phase 13: 7.1 until then, 5.1 before 12,
+	# 9.1: no level 9 (until phase 14 the first sub-level of a level not ported yet: 8.1, 7.1 before 13, 5.1 before 12,
 	# 4.1 before 11, 2.1 before 10).
-	story.debug_play("8.1")
+	story.debug_play("9.1")
 	OS.remove_logger(warned)
 	check(warned.warnings.size() == 1 and warned.warnings[0].contains(
-		"[story] no sub-level '8.1' in the ported chapters (1.1 1.2 1.3 1.4 1.5 2.1 2.2 2.3 3.1 3.2 3.3 3.4 4.1 4.2 4.3 "
-		+ "5.1 5.2 5.3 5.4 5.5 6.1 6.2 6.3 7.1 7.2 7.3 7.4 7.5 7.6 7.7 7.8 7.9): the story's menu"),
-		"a warning naming it and the ported ones (%s)" % str(warned.warnings))
+		"[story] no sub-level '9.1' in the chapters (1.1 1.2 1.3 1.4 1.5 2.1 2.2 2.3 3.1 3.2 3.3 3.4 4.1 4.2 4.3 "
+		+ "5.1 5.2 5.3 5.4 5.5 6.1 6.2 6.3 7.1 7.2 7.3 7.4 7.5 7.6 7.7 7.8 7.9 8.1 8.2 8.3 8.4): the story's menu"),
+		"a warning naming it and the chapters' ones (%s)" % str(warned.warnings))
 	check(game.scenes.top is StoryMenuScene and game.scenes.all.size() == 1, "the story's menu (%s)" % _kind_on(game))
 	var none: Array[CampaignTypes.ChapterDef] = []
 	Chapters.CHAPTERS = none
@@ -1616,8 +1622,8 @@ func test_debug_play_an_unknown_id_opens_the_menu_with_a_warning_naming_it() -> 
 	OS.add_logger(warned)
 	story.debug_play("1.1")
 	OS.remove_logger(warned)
-	check(warned.warnings.size() == 1 and warned.warnings[0].contains("in the ported chapters (none)"),
-		"none ported (%s)" % str(warned.warnings))
+	check(warned.warnings.size() == 1 and warned.warnings[0].contains("in the chapters (none)"),
+		"no chapter (%s)" % str(warned.warnings))
 	_end(game)
 
 
@@ -1625,8 +1631,8 @@ func test_story_ids_list_the_scripted_sub_levels_of_the_chapters() -> void:
 	var game: Game = _begin()
 	check_eq(StoryFlow.story_ids(), ["1.1", "1.2", "1.3", "1.4", "1.5", "2.1", "2.2", "2.3", "3.1", "3.2", "3.3",
 		"3.4", "4.1", "4.2", "4.3", "5.1", "5.2", "5.3", "5.4", "5.5", "6.1", "6.2", "6.3", "7.1", "7.2", "7.3", "7.4", "7.5",
-		"7.6", "7.7", "7.8", "7.9"] as Array[String],
-		"levels 1 to 7 ported (08, 10, 11, 12, 13): their scripted sub-levels, not the walk (1.0)")
+		"7.6", "7.7", "7.8", "7.9", "8.1", "8.2", "8.3", "8.4"] as Array[String],
+		"the eight levels (ported in 08, 10, 11, 12, 13, 14): their scripted sub-levels, not the walk (1.0)")
 	var test: Array[CampaignTypes.ChapterDef] = [_test_chapter()]
 	Chapters.CHAPTERS = test
 	check_eq(StoryFlow.story_ids(), ["T.1", "T.2"] as Array[String], "the chapters' sub-levels in order, not the walk")
@@ -1713,27 +1719,31 @@ func test_play_scene_lists_the_ported_sub_levels_and_plays_a_pick() -> void:
 	flow.open_debug()
 	var menu: DebugMenuScene = game.scenes.top as DebugMenuScene
 	check(menu != null, "the DEBUG menu over the title")
-	# Levels 1 to 7 ported (phases 08, 10, 11, 12 and 13): their sub-levels, the Green Zone walk (1.0) first, titles cut
-	# to 18 characters.
+	# The eight levels (ported in phases 08, 10, 11, 12, 13 and 14): their sub-levels, the Green Zone walk (1.0) first,
+	# titles cut to 18 characters.
 	var ported: Array[String] = ["1.0", "1.1", "1.2", "1.3", "1.4", "1.5", "2.1", "2.2", "2.3", "3.1", "3.2", "3.3", "3.4",
 		"4.1", "4.2", "4.3", "5.1", "5.2", "5.3", "5.4", "5.5", "6.1", "6.2", "6.3", "7.1", "7.2", "7.3", "7.4", "7.5", "7.6",
-		"7.7", "7.8", "7.9"]
+		"7.7", "7.8", "7.9", "8.1", "8.2", "8.3", "8.4"]
 	check_eq(DebugMenuScene.scene_ids(), ported, "scene_ids")
 	menu.actions["play_scene"].call()
 	var level1: DebugListScene = game.scenes.top as DebugListScene
-	check(level1 != null and Array(level1.names) == Array(ported), "levels 1 to 7's sub-levels")
-	# Two pages since phase 12 (17 entries a page in the 400 x 860 window): the page row turns to the second.
+	check(level1 != null and Array(level1.names) == Array(ported), "the eight levels' sub-levels")
+	# Three pages since phase 14 (two in 12 and 13; 17 entries a page in the 400 x 860 window): the page row turns to the
+	# next.
 	check_eq(Runner.row_labels(level1.menu), PackedStringArray(["1.0 The Green Zone", "1.1 A bucket on hi",
 		"1.2 What a knight ", "1.3 The toll at th", "1.4 Santina's ball", "1.5 His own bed", "2.1 One step from ",
 		"2.2 Names on a lis", "2.3 A coat of mail", "3.1 Look at those ", "3.2 The price of p", "3.3 The art of wee",
 		"3.4 Nobody leaves ", "4.1 Veni Creator", "4.2 Horses below d", "4.3 Rumours on dec", "5.1 A small favour",
-		"PAGE 1/2", "BACK"]), "their rows")
+		"PAGE 1/3", "BACK"]), "their rows")
 	level1._next_page()
 	check_eq(Runner.row_labels(level1.menu), PackedStringArray(["5.2 A cross above ", "5.3 Whose orders?",
 		"5.4 A letter for R", "5.5 Winter at Zara", "6.1 Short rations", "6.2 A prince on cr", "6.3 On their knees",
 		"7.1 Looking both w", "7.2 The Doge's ban", "7.3 Stay beside Pi", "7.4 A city to visi", "7.5 Unpaid promise",
-		"7.6 A third Alexio", "7.7 The hole in th", "7.8 Whose street w", "7.9 The common pil",
-		"PAGE 2/2", "BACK"]), "the second page's rows")
+		"7.6 A third Alexio", "7.7 The hole in th", "7.8 Whose street w", "7.9 The common pil", "8.1 Falling to pie",
+		"PAGE 2/3", "BACK"]), "the second page's rows")
+	level1._next_page()
+	check_eq(Runner.row_labels(level1.menu), PackedStringArray(["8.2 What he can te", "8.3 The vanguard o",
+		"8.4 At Santina's g", "PAGE 3/3", "BACK"]), "the third page's rows")
 	level1.back()
 	check(game.scenes.top == menu, "BACK: the DEBUG menu")
 	# None ported (as in phase 07): one row saying so, which does nothing; BACK.
