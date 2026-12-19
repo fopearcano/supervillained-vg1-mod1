@@ -173,7 +173,7 @@ One line each: what, where, since which phase, who must act (a session or the ow
   `godot-port` (Settings > Environments > github-pages > Deployment branches) or makes it the default branch (Settings
   > General > Default branch), `pages-greenzone.yml` builds the Godot edition and its deploy step fails, and the page
   still serves the TypeScript edition. The phase's pushes started it twice with a workflow file GitHub could not read (a
-  step name with ": "): fixed in `d000ea5`, so the next push or a run by hand goes through to the deploy. The default
+  step name with ": "): fixed in `d000ea5`; the push of `5b3f34d` ran it on GitHub (run 50416160064): the build job passed (Godot 4.8 and the web template installed, the import, the export, the upload), the deploy failed, waiting for that setting. The default
   branch `claude/relaxed-wright-e0mdk7` keeps the old workflow: a push there touching its TS game deploys the TS
   edition to the same page. Since 18; the owner.
 - The old apps (the TypeScript game's, "SUPERVILLAINED: CRUSADER" and "SV GREEN ZONE TEST") were signed with a key only
