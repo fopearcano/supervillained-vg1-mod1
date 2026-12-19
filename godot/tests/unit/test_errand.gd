@@ -543,6 +543,11 @@ static func _treats() -> Dictionary:
 	}
 
 
+## SV-Bowl prompt 03 changed these keys of the TS's errands on purpose (the fixture is the TS's, frozen; test_vow_and_armour.gd
+## holds the new values): 2.2's objective (the sheet's wording) and its alms by six pockets round the field, 2.3's objective.
+const CHANGED_ON_PURPOSE: Dictionary = {"2.2": ["objective", "things"], "2.3": ["objective"]}
+
+
 ## Every errand of the chapters, as their scripts note them (S recording), equals the fixture's def (what errandPickups
 ## reads and the rest but the fight and the walk's options), keys in the TS's order, and the calls a level are the TS's
 ## (the fixture's: two a level, one in level 7); ALMS_ERRAND, FARES_ERRAND, QUARRELS_ERRAND, RATIONS_ERRAND and
@@ -566,6 +571,8 @@ func test_the_ported_errands_are_the_ts_ones() -> void:
 		var got: Dictionary = by_scene[id][int(c["k"])]
 		var want: Dictionary = ErrandCases.def_from(c["def"])
 		for key: String in want:
+			if (CHANGED_ON_PURPOSE.get(id, []) as Array).has(key):
+				continue
 			check_eq(ErrandCases.value_text(got.get(key)), ErrandCases.value_text(want[key]), "%s: %s" % [id, key])
 		var noted: Array = []
 		for key: String in got:

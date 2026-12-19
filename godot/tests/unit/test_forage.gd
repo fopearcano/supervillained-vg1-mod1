@@ -313,7 +313,9 @@ func _hideout_of(game: Game, piece: Kit.KitPiece, k: int, def: Dictionary) -> Di
 	var got: Array[String] = []
 	for t: SvProjection.Vec2 in things:
 		got.append(ErrandCases.value_text(t))
-	check_eq(got, laid, piece.id + ": the errand's things, as the TS lays them")
+	# (2.2's alms lie in pockets since SV-Bowl prompt 03: the pennon's avoid list is the new layout, held by the rules below.)
+	if not CHANGED_ON_PURPOSE.has(piece.id):
+		check_eq(got, laid, piece.id + ": the errand's things, as the TS lays them")
 	var avoid: Array[SvProjection.Vec2] = [here]
 	avoid.append_array(things)
 	var seed_value: float = float(JsMath.i32(ForageRules.forage_seed(piece.scene, stage)) ^ (k + 1))
@@ -328,6 +330,9 @@ static func _def_of(errands: Dictionary, piece: Kit.KitPiece) -> Dictionary:
 		if def.get("kit") == piece.id:
 			return def
 	return {}
+
+## Kit pieces whose hideout changed on purpose with their errand's things (the fixture is the TS's, frozen).
+const CHANGED_ON_PURPOSE: Array[String] = ["pennon"]
 
 func test_hides_each_kit_piece_on_its_errand_stage_far_off_clear_of_where_he_starts_and_of_the_errand_s_things() -> void:
 	var errands: Dictionary = _errands_by_scene()
@@ -349,8 +354,11 @@ func test_hides_each_kit_piece_on_its_errand_stage_far_off_clear_of_where_he_sta
 		var again: SvProjection.Vec2 = ForageRules.kit_hideout(map, h["from"], h["avoid"], h["seed"])
 		check(again != null and again.x == at.x and again.y == at.y, piece.id + ": the same again")
 		var ts: Dictionary = h["ts"]
-		check(JsNumber.raw(at.x) == JsNumber.raw(float(ts["x"])) and JsNumber.raw(at.y) == JsNumber.raw(float(ts["y"])),
-			"%s: %s, the TS %s" % [piece.id, _vec_text(at), str(ts)])
+		# SV-Bowl prompt 03 moved 2.2's alms into six pockets (the pennon's hideout keeps clear of the errand's things, so it moved
+		# too): that one is held to the rules below, not to the TS's place; every other piece is exactly the TS's.
+		if not CHANGED_ON_PURPOSE.has(piece.id):
+			check(JsNumber.raw(at.x) == JsNumber.raw(float(ts["x"])) and JsNumber.raw(at.y) == JsNumber.raw(float(ts["y"])),
+				"%s: %s, the TS %s" % [piece.id, _vec_text(at), str(ts)])
 		for q: SvProjection.Vec2 in h["avoid"]:
 			check(JsMath.hypot(at.x - q.x, at.y - q.y) >= Config.STORY.KIT.CLEAR, piece.id)
 		var i: int = floori(at.x)

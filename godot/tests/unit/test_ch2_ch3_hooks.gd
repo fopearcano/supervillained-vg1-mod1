@@ -229,7 +229,7 @@ func _case(c: Dictionary, fx: Dictionary) -> void:
 		return
 	var all: Array[Step] = sub.script_fn.call()
 	var picked: Array[Step] = []
-	for k: Variant in c["picks"]:
+	for k: Variant in PICKS.get(name_of, c["picks"]):
 		picked.append(all[int(k)])
 	var mine: CampaignTypes.SubLevelDef = CampaignTypes.SubLevelDef.new(sub.id, sub.title, sub.happens, sub.source,
 		func() -> Array[Step]: return picked)
@@ -290,14 +290,71 @@ func _case(c: Dictionary, fx: Dictionary) -> void:
 					scene.update(DT)
 			_:
 				failures.append("%s: unknown op %s" % [current, what])
-		var got: Dictionary = _record(game, scene, extra)
-		var d: String = _diff(got, records[k], "%s op %d %s" % [name_of, k, JSON.stringify(op)])
+		var got: Dictionary = _without_additions(_record(game, scene, extra))
+		var d: String = _diff(got, _renamed(records[k]), "%s op %d %s" % [name_of, k, JSON.stringify(op)])
 		if d != "":
 			failures.append("%s: %s" % [current, d])
 			break
 	scene.exit()
 	_free_scene(scene)
 	_end(game)
+
+
+## SV-Bowl prompt 03 rewrote 2.1, 2.2 and 2.3 on purpose (dialogue, objectives, cards, a few steps fewer; 2.1's helm and gate). The
+## fixture is the TS's, frozen, and stays as it is; the cases of 2.2 and 2.3 are held to what the TS recorded for everything the
+## rewrite did not mean to move (the draws, the actors' places and behaviours, the crowd's turning, the visor and gear, the walks'
+## state, the pilot's hints), with the differences made on purpose named here:
+## - `PICKS`: the steps the case runs, as indices into the live script (the fixture's `picks` index the TS's);
+## - `RENAMED`: the words that changed (an objective, a line a case's step records); applied to the fixture's expectation;
+## - `ADDED_NOTICES`: the notices the rewrite adds (the third vow's A VOW., the counts' line), left out of the live record.
+const PICKS: Dictionary = {
+	"2.2-vow": [0, 3, 4, 5, 7, 9, 14],
+	"2.3-armour": [0, 3, 6, 14, 15, 18, 22, 26, 27],
+}
+const RENAMED: Dictionary = {
+	"SHOUT YOUR VOW IN THE PAUSES BETWEEN HIS PHRASES": "SHOUT YOUR VOW IN THE PAUSES.",
+	"PICK UP THE ALMS BEFORE THE CUTPURSES DO": "GET THE ALMS TO THE BOX BEFORE THE CUTPURSES DO.",
+	"BARK JACK AND HIS LADS OFF THE ROAD": "BARK JACK AND HIS LADS OFF THE ROAD.",
+	"TRY OUT THE CHARGE: RUN DOWN THE ROAD": "CHARGE! RUN DOWN THE ROAD.",
+	"FALL IN BEHIND PIERRE. TO VENICE": "FOLLOW PIERRE TO VENICE.",
+	"BRING BREAD AND WATER FOR PIERRE'S MEN": "BREAD FROM FARMS. WATER FROM THE STREAM.",
+	"PICK UP THE SWORD, THE SHIELD AND THE BELT": "GET THE SWORD, BELT AND SHIELD.",
+}
+const ADDED_NOTICES: Array[String] = ["A VOW. HE HAS SAID IT ALOUD.", "THE COUNTS OF CHAMPAGNE AND BLOIS TAKE THE CROSS."]
+
+
+## The fixture's expectation with the deliberate renames applied (strings anywhere in it).
+static func _renamed(v: Variant) -> Variant:
+	if v is String:
+		return RENAMED.get(v, v)
+	if v is Array:
+		var out: Array = []
+		for x: Variant in v:
+			out.append(_renamed(x))
+		return out
+	if v is Dictionary:
+		var d: Dictionary = {}
+		for k: Variant in v:
+			d[k] = _renamed(v[k])
+		return d
+	return v
+
+
+## The live record without what the rewrite adds (ADDED_NOTICES).
+static func _without_additions(rec: Dictionary) -> Dictionary:
+	var notices: Array = []
+	for n: Variant in rec["notices"]:
+		if not ADDED_NOTICES.has(str(n)):
+			notices.append(n)
+	rec["notices"] = notices
+	return rec
+
+
+## Cases of the TS-recorded fixture whose scene was changed on purpose and is held by a test of its own now. The fixture is a
+## frozen golden and stays as it is: "2.1-helmet" recorded the old 2.1 (the helm up at the start, the voice behind a door every
+## 3.2 s as one long popup, no gate that moves): its replacement is test_vow_and_armour.gd (SV-Bowl prompt 03; DECISIONS.md, "The
+## vow and the armour"), which holds what the case held of the helm's slipping and rising and the bark's JERUSALEM!.
+const RETIRED: Array[String] = ["2.1-helmet"]
 
 
 func _run(name_of: String) -> void:
@@ -312,15 +369,10 @@ func _run(name_of: String) -> void:
 func test_every_case_of_the_fixture_has_its_test() -> void:
 	var names: Array = []
 	for c: Dictionary in Fixtures.load("levels_2_3/hooks")["cases"]:
-		names.append(c["name"])
-	check_eq(names, ["2.1-helmet", "2.2-vow", "2.3-armour", "3.1-venice", "3.1-pulley", "3.2-island", "3.3-weeping",
+		if not RETIRED.has(str(c["name"])):
+			names.append(c["name"])
+	check_eq(names, ["2.2-vow", "2.3-armour", "3.1-venice", "3.1-pulley", "3.2-island", "3.3-weeping",
 		"3.4-council"])
-
-
-## 2.1: the great helm slides down while he stands (not at exactly 0.2 of speed) or barks and rides up as he walks; the
-## notice once; the bark's JERUSALEM!; the voice behind a door every 3.2 s; the helm lifted off after the walk.
-func test_2_1_the_great_helm() -> void:
-	_run("2.1-helmet")
 
 
 ## 2.2: the field, Fulk and the crowd; a vow too far, then drowned, then heard in three lulls (once a lull), the crowd

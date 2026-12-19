@@ -21,6 +21,9 @@ extends SceneTree
 ##   named here need not be scripted (1.0's script is empty by design) and counts as part of the `--literals` range, which
 ##   then starts at its function.
 ## - the `--literals` range may end at the chapter's last sub-level (the entries then run to the end of the file).
+## - `--head` (SV-Bowl prompt 03): the range also takes the head of the chapter file, the strings above its first sub-level's
+##   function (the level's errand tables, its intro and cast: ch2.gd's ALMS_ERRAND), whose first entries the TS recorded before
+##   the first `happens`; only with the chapter's first sub-level in the range.
 ## `--check`: only compare (exit 1 if a file would change). Without `--meta` the `chapters.json` metadata is not written: a
 ## change of a title, `happens` or `source` is a separate deliberate act.
 ## The file format is the dump's: `{"source":...,"cases":[` then one case per line, `]}`; a case through JsJson.stringify.
@@ -40,6 +43,7 @@ func _init() -> void:
 	var literals: Array[String] = []
 	var meta: Array[String] = []
 	var check: bool = false
+	var with_head: bool = false
 	for a: String in args:
 		if a.begins_with("--only="):
 			only.assign(a.substr(7).split(",", false))
@@ -49,6 +53,8 @@ func _init() -> void:
 			meta.assign(a.substr(7).split(",", false))
 		elif a == "--check":
 			check = true
+		elif a == "--head":
+			with_head = true
 		else:
 			push_error("record_chapter_fixtures: unknown argument %s" % a)
 			quit(2)
@@ -79,7 +85,7 @@ func _init() -> void:
 			range_ids.append(id)
 	range_ids.sort_custom(func(a: String, b: String) -> bool: return _order(a) < _order(b))
 	for stem: String in literals:
-		changed += _literals(tests, stem, range_ids, old_happens, check)
+		changed += _literals(tests, stem, range_ids, old_happens, check, with_head)
 	for id: String in meta:
 		changed += _meta(id, old_happens, check)
 	print("record_chapter_fixtures: %s %d file(s)" % ["would change" if check else "wrote", changed])
@@ -192,7 +198,8 @@ func _source_of(old: String, fallback: String) -> String:
 
 ## The literal entries of `<stem>.json` that belong to the sub-levels `only` (one chapter, consecutive) replaced by those of
 ## their part of `<stem>.gd`.
-func _literals(tests: GDScript, stem: String, only: Array[String], old_happens: Dictionary, check: bool) -> int:
+func _literals(tests: GDScript, stem: String, only: Array[String], old_happens: Dictionary, check: bool,
+		with_head: bool = false) -> int:
 	var path: String = ROOT + "literals/%s.json" % stem
 	var old: String = FileAccess.get_file_as_string(path)
 	var parsed: Variant = JSON.parse_string(old)
@@ -228,7 +235,10 @@ func _literals(tests: GDScript, stem: String, only: Array[String], old_happens: 
 	if a < 0 or b < 0:
 		push_error("record_chapter_fixtures: the happens of %s or of the sub-level after the last is not in literals/%s.json" % [only[0], stem])
 		return 0
-	# The part of the file: from the first named sub-level's function to the function after the last one.
+	if with_head:
+		a = 0
+	# The part of the file: from the first named sub-level's function (with `--head`: the file's first line) to the function
+	# after the last one.
 	var begin_line: int = 0
 	var end_line: int = 0
 	var lines: PackedStringArray = src.split("\n")
@@ -241,6 +251,8 @@ func _literals(tests: GDScript, stem: String, only: Array[String], old_happens: 
 			begin_line = k + 1
 		elif lines[k].begins_with(next):
 			end_line = k + 1
+	if with_head:
+		begin_line = 1
 	if after == null:
 		end_line = lines.size() + 1
 	if begin_line == 0 or end_line <= begin_line:

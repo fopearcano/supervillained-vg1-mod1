@@ -954,6 +954,11 @@ func test_colours_whole_period_words_only_longest_first_as_the_line_is_typed() -
 ## 'every period word is spoken somewhere in the dream': the TS joins every file of the chapters' folder, `\\'` read as
 ## `'`, and looks for each word of OLD_WORDS; here every .gd of the port's folder, read the same way. Each word is also
 ## in the TS's chapters' uppercase literals (campaign/literals/ch1 to ch8: the TS speaks each one).
+## Period words the dream no longer speaks, on purpose (SV-Bowl prompt 03: the kit's copy for 2.2 drops Fulk's THE GENERAL PASSAGE
+## and the clerk's CRUCESIGNATI line; the words stay in `Names.OLD_WORDS`, coloured wherever one is written again).
+const UNSPOKEN_ON_PURPOSE: Array[String] = ["THE GENERAL PASSAGE", "CRUCESIGNATI"]
+
+
 func test_every_period_word_is_spoken_somewhere_in_the_dream() -> void:
 	var all: String = ""
 	var files: Array[String] = _chapter_files()
@@ -967,6 +972,9 @@ func test_every_period_word_is_spoken_somewhere_in_the_dream() -> void:
 			ts += str(e[2]) + "\n"
 	check(Names.OLD_WORDS.size() > 0, "the period words")
 	for w: String in Names.OLD_WORDS:
+		if UNSPOKEN_ON_PURPOSE.has(w):
+			check(not all.contains(w), w + " is no longer spoken (named)")
+			continue
 		check(all.contains(w), w)
 		check(ts.contains(w), w + " (the TS's literals)")
 

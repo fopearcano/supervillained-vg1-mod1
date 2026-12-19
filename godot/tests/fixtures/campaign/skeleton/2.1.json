@@ -1,14 +1,11 @@
 {"source":"src/content/campaign/chapters/ch2.ts","cases":[
 {"t":0,"f":"call","a":["<fn>"]},
-{"t":1,"f":"card","a":["","THE BOTTOM OF THE SHIP OPENS...",{"color":"#f6c8e0","seconds":"d:3ffccccccccccccd","dim":"d:3feccccccccccccd"}]},
-{"t":2,"f":"card","a":["JERUSALEM","WHERE EVERYONE SAYS THEY ARE GOING",{"color":"#f6c8e0","seconds":"d:400199999999999a","dim":"d:3fd3333333333333"}]},
-{"t":3,"f":"prof","a":["JERUSALEM, YOU UNDERSTAND. THAT IS WHAT THEY PREACHED. THAT IS WHAT THEY SEWED ON."]},
-{"t":4,"f":"walk","a":[{"objective":"WALK TO THE CITY GATE. KEEP YOUR HEAD UP","goal":{"reach":"1"},"noRun":true,"action":"BARK","onAction":"<fn:onAction>","onUpdate":"<fn:onUpdate>"}]},
-{"t":5,"f":"call","a":["<fn>"]},
-{"t":6,"f":"card","a":["ONE STEP AWAY","THE GATE MOVES BACK BY EXACTLY ONE STEP",{"color":"#f6c8e0","seconds":2}]},
-{"t":7,"f":"say","a":["zampano","NOBODY SAID ANYTHING ABOUT EGYPT.",{}]},
-{"t":8,"f":"say","a":["voice","NOBODY SAID ANYTHING TO YOU.",{}]},
-{"t":9,"f":"card","a":["FIRST","A PREACHER. THEN A LIST. THEN THE SHIPS. THEN THE MONEY.",{"color":"#9aa4c0","seconds":"d:4003333333333333"}]},
-{"t":10,"f":"say","a":["zampano","THERE WAS A CITY, AND IT WAS ALWAYS ONE STEP AWAY.",{"remembered":true}]},
-{"script":["<ref:0>","<ref:1>","<ref:2>","<ref:3>","<ref:4>","<ref:5>","<ref:6>","<ref:7>","<ref:8>","<ref:9>","<ref:10>"]}
+{"t":1,"f":"prof","a":["JERUSALEM, YOU UNDERSTAND. THAT WAS WHAT THEY PREACHED."]},
+{"t":2,"f":"walk","a":[{"objective":"WALK TO THE GATE. KEEP YOUR HEAD UP.","goal":{"reach":"1"},"treatArcs":[{"x":"d:4042266666666666","y":34},{"x":"d:4041b33333333333","y":"d:4040266666666666"},{"x":"d:4041400000000000","y":"d:403e99999999999a"},{"x":31,"y":"d:403db33333333333"},{"x":"d:403b800000000000","y":"d:403e4ccccccccccd"},{"x":24,"y":"d:403d99999999999a"},{"x":"d:402b000000000000","y":"d:403e4ccccccccccd"},{"x":10,"y":"d:403db33333333333"},{"x":"d:401999999999999a","y":"d:403a99999999999a"},{"x":"d:401b99999999999a","y":"d:4038e66666666666"},{"x":10,"y":"d:4038333333333333"},{"x":20,"y":"d:4037333333333333"},{"x":"d:4035666666666666","y":"d:403419999999999a"},{"x":"d:4032800000000000","y":"d:4031333333333333"},{"x":"d:402e99999999999a","y":"d:403199999999999a"},{"x":"d:402f666666666666","y":"d:402c99999999999a"},{"x":"d:4028cccccccccccd","y":"d:402d666666666666"},{"x":"d:402999999999999a","y":"d:4027000000000000"},{"x":"d:4023000000000000","y":"d:4027cccccccccccd"},{"x":"d:4023cccccccccccd","y":"d:4021333333333333"}],"noRun":true,"action":"BARK","onAction":"<fn:onAction>","onUpdate":"<fn:onUpdate>"}]},
+{"t":3,"f":"call","a":["<fn>"]},
+{"t":4,"f":"card","a":["ONE STEP AWAY","THE GATE MOVES BACK.",{"color":"#f6c8e0","seconds":2}]},
+{"t":5,"f":"say","a":["zampano","NOBODY SAID ANYTHING ABOUT EGYPT.",{}]},
+{"t":6,"f":"say","a":["voice","NOBODY SAID ANYTHING TO YOU.",{}]},
+{"t":7,"f":"say","a":["zampano","THERE WAS A CITY, AND IT WAS ALWAYS ONE STEP AWAY.",{"remembered":true}]},
+{"script":["<ref:0>","<ref:1>","<ref:2>","<ref:3>","<ref:4>","<ref:5>","<ref:6>","<ref:7>"]}
 ]}

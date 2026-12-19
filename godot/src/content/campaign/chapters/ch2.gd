@@ -19,12 +19,26 @@ const C := Config.C
 
 ## 2.2's errand: the alms in the mud of the tourney field, the cutpurses, and Bagnaskiz
 ## taking his toll among them (ADAPTATION). Exported for tests/errand.test.ts.
+##
+## The alms lie in six pockets round the field instead of anywhere (SV-Bowl prompt 03; the same eighteen, sixteen to find, the
+## same cutpurses and the one toll): two by the south entrance, three in each of the four corners (the outside of the ring
+## road with them) and four on the lists where the pug stands. A way round by the west and a way round by the east both come
+## to the lists through his reach, from different sides; the treat arcs run outside the ring, from corner to corner.
+static var ALMS_ARCS: Array[SvProjection.Vec2] = Ch2._alms_arcs()
+
 static var ALMS_ERRAND: Dictionary = {
-	"objective": "PICK UP THE ALMS BEFORE THE CUTPURSES DO",
+	"objective": "GET THE ALMS TO THE BOX BEFORE THE CUTPURSES DO.",
 	"counter": "COINS",
 	"seed": 22,
 	"kit": "pennon",
-	"things": [{"sprite": "coin", "kind": "coin", "label": "A DENIER", "count": 18}],
+	"things": [
+		{"sprite": "coin", "kind": "coin", "label": "A DENIER", "count": 2, "area": {"x": 15, "y": 30, "w": 11, "h": 4}},
+		{"sprite": "coin", "kind": "coin", "label": "A DENIER", "count": 3, "area": {"x": 2, "y": 24, "w": 10, "h": 11}},
+		{"sprite": "coin", "kind": "coin", "label": "A DENIER", "count": 3, "area": {"x": 2, "y": 2, "w": 10, "h": 12}},
+		{"sprite": "coin", "kind": "coin", "label": "A DENIER", "count": 4, "area": {"x": 16, "y": 13, "w": 9, "h": 9}},
+		{"sprite": "coin", "kind": "coin", "label": "A DENIER", "count": 3, "area": {"x": 28, "y": 2, "w": 10, "h": 12}},
+		{"sprite": "coin", "kind": "coin", "label": "A DENIER", "count": 3, "area": {"x": 28, "y": 24, "w": 10, "h": 11}},
+	],
 	"need": 16,
 	"foes": [
 		{"who": "crowdA", "at": SvProjection.Vec2.new(10.5, 20.5)},
@@ -39,7 +53,19 @@ static var ALMS_ERRAND: Dictionary = {
 		"routLines": ["THAT DOG HAS TAKEN THE CROSS!", "IT WAS ON THE GROUND!", "KEEP YOUR HOLY LAND!"],
 		"knockedText": "UP AGAIN. NO SHIELD YET: BARK BEFORE THEY COME TOO CLOSE.",
 	},
+	"walk": {"treatArcs": ALMS_ARCS},
 }
+
+
+static func _alms_arcs() -> Array[SvProjection.Vec2]:
+	var out: Array[SvProjection.Vec2] = []
+	for xy: Array in [
+			[4.6, 33.2], [4.9, 30.4], [5.3, 27.6], [4.7, 24.8], [5.2, 22.4], [4.9, 19.4], [5.3, 16.0], [4.8, 13.4], [5.2, 10.6],
+			[4.7, 8.0],
+			[35.0, 33.0], [35.3, 30.2], [34.8, 27.4], [35.4, 24.0], [34.9, 21.0], [35.3, 18.0], [34.8, 15.2], [35.2, 12.2],
+			[34.8, 9.4], [35.3, 6.8]]:
+		out.append(SvProjection.Vec2.new(float(xy[0]), float(xy[1])))
+	return out
 
 
 static var CH2: CampaignTypes.ChapterDef = Ch2._chapter()
@@ -72,29 +98,121 @@ static func _sub_2_1() -> CampaignTypes.SubLevelDef:
 		Ch2.script_2_1)
 
 
+## 2.1's walk: the treats the scene reserves for the stage's first walk (the walk option `treatArcs`, story/walk/forage.gd;
+## ADAPTATION): the bucket's lawn trail again under the helmet. They lie on the bends of the way, not in a straight run, so
+## keeping the visor up and turning on the move is what collects them: the gap in the south wall, along the long corridor
+## (one to a stride), the climb through the west gap, the turn east along the foot of the tree wall, the opening, and then
+## weaving across the plain to the gate, a little to either side of the line. Twenty of the stage's; the rest lie where the
+## stage's own placement puts them.
+static var GATE_ARCS: Array[SvProjection.Vec2] = Ch2._gate_arcs()
+
+## The house on the corridor, whose door the leaders are behind (2.1's overheard plan: the stage's 'H' at column 18, row 28).
+const DOOR_X: float = 18.5
+const DOOR_Y: float = 28.5
+## How close he comes to the house before the voices start, and the seconds between the two lines.
+const DOOR_RANGE: float = 6.0
+const DOOR_GAP: float = 1.4
+## Where he is when the gate begins to move back (tiles from marker 1), how far it goes (tiles along the line away from
+## the marker: one step) and the seconds it takes.
+const GATE_STARTS_AT: float = 6.0
+const GATE_STEP: float = 1.5
+const GATE_SLIDE: float = 1.0
+## 2.3: how close he comes to Jack, on the road, before the taunt (Jack stands at (8.5, 21.5)).
+const TAUNT_RANGE: float = 9.0
+
+
+## 2.3's supply run: the treats the scene reserves for the farms (the walk option `treatArcs`; ADAPTATION): three on the
+## approach along the bottom road from the start and three after its bend north up the middle strip, short of the junction
+## where Jack waits. Six of the stage's; the rest lie where the stage's own placement puts them (a longer trail shortened the
+## autopilot's walk: SV-Bowl prompt 03, DECISIONS.md).
+static var FARM_ARCS: Array[SvProjection.Vec2] = Ch2._farm_arcs()
+
+
+static func _farm_arcs() -> Array[SvProjection.Vec2]:
+	var out: Array[SvProjection.Vec2] = []
+	for xy: Array in [
+			[10.2, 51.6], [16.6, 51.7], [23.0, 51.7],
+			[26.0, 49.6], [27.6, 46.6], [28.2, 43.6]]:
+		out.append(SvProjection.Vec2.new(float(xy[0]), float(xy[1])))
+	return out
+
+
+## 2.3's errand: the bread and the water for Pierre's men, the farm dogs, Jack's lads and the pilgrims on the road south.
+static var FARMS_ERRAND: Dictionary = {
+	"objective": "BREAD FROM FARMS. WATER FROM THE STREAM.",
+	"counter": "FOOD",
+	"seed": 23,
+	"kit": "spurs",
+	"things": [
+		# The bread lies over the farms, scattered by the errand's seed as it always was: forty of the forty-four are needed, so
+		# every farm has to be crossed (a layout by farm pockets was tried: its route was shorter by a seventh, see DECISIONS.md).
+		{"sprite": "loaf", "label": "A LOAF", "count": 30},
+		# Water skins by the stream.
+		{"sprite": "waterskin", "label": "A WATER SKIN", "count": 14, "area": {"x": 32, "y": 1, "w": 14, "h": 54}},
+	],
+	"need": 40,
+	"foes": [
+		{"who": "jack", "at": SvProjection.Vec2.new(27.5, 27.5), "cutOff": true},
+		{"who": "pilgrim", "at": SvProjection.Vec2.new(27.5, 16.5)},
+		{"who": "pilgrim", "at": SvProjection.Vec2.new(16.5, 27.5)},
+		{"who": "pilgrim", "at": SvProjection.Vec2.new(44.5, 27.5)},
+		{"who": "hound", "at": SvProjection.Vec2.new(13.5, 14.5)},
+		{"who": "hound", "at": SvProjection.Vec2.new(46.5, 13.5)},
+		{"who": "hound", "at": SvProjection.Vec2.new(13.5, 38.5)},
+		{"who": "hound", "at": SvProjection.Vec2.new(21.5, 45.5)},
+		{"who": "hound", "at": SvProjection.Vec2.new(46.5, 39.5)},
+	],
+	"fight": {"hp": 2, "speed": 1.5, "routLines": ["MAD DOG IN A TIN COAT!", "KEEP YOUR BREAD!", "WE WERE ONLY ASKING!", "YIP! YIP!"]},
+	"walk": {"treatArcs": Ch2.FARM_ARCS},
+}
+
+
+static func _gate_arcs() -> Array[SvProjection.Vec2]:
+	var out: Array[SvProjection.Vec2] = []
+	for xy: Array in [
+			[36.3, 34.0], [35.4, 32.3], [34.5, 30.6],
+			[31.0, 29.7], [27.5, 30.3], [24.0, 29.6], [13.5, 30.3], [10.0, 29.7],
+			[6.4, 26.6], [6.9, 24.9], [10.0, 24.2], [20.0, 23.2],
+			[21.4, 20.1], [18.5, 17.2], [15.3, 17.6], [15.7, 14.3], [12.4, 14.7], [12.8, 11.5], [9.5, 11.9], [9.9, 8.6]]:
+		out.append(SvProjection.Vec2.new(float(xy[0]), float(xy[1])))
+	return out
+
+
+## The great helm's gate: the city's gate prop (the stage's 'Q'), the one a script moves.
+static func _gate_prop(ctx: StoryScene) -> PropEntity:
+	for e: Entity in ctx.world.entities:
+		if e is PropEntity and (e as PropEntity).kind == "gate":
+			return e as PropEntity
+	return null
+
+
 static func script_2_1() -> Array[Step]:
+	# `gate`: the gate prop; `home`: where it stands; `slide`: seconds of its going back (0 not begun); `heard`: the voices
+	# behind the door (0 none, 1 the first said, 2 both); `heardAt`: the walk's clock at the first.
+	var sc: Dictionary = {"gate": null, "home": null, "slide": 0.0, "heard": 0, "heardAt": 0.0}
 	return [
 		S.call_fn(func(ctx: StoryScene) -> void:
 			ctx.set_stage("jerusalem")
-			# The bucket of 1.1, much grander: a great helm far too big for him.
-			HeadGearSteps.put_on_head_gear(ctx, "helmet")),
-		S.card("", "THE BOTTOM OF THE SHIP OPENS...", {"color": "#f6c8e0", "seconds": 1.8, "dim": 0.9}),
-		S.card("JERUSALEM", "WHERE EVERYONE SAYS THEY ARE GOING", {"color": "#f6c8e0", "seconds": 2.2, "dim": 0.3}),
-		S.prof("JERUSALEM, YOU UNDERSTAND. THAT IS WHAT THEY PREACHED. THAT IS WHAT THEY SEWED ON."),
+			# The bucket of 1.1, much grander: a great helm far too big for him. It has slipped before he moves.
+			HeadGearSteps.put_on_head_gear(ctx, "helmet")
+			ctx.visor = Config.STORY.VISOR.MAX),
+		S.prof("JERUSALEM, YOU UNDERSTAND. THAT WAS WHAT THEY PREACHED."),
 		S.walk({
-			"objective": "WALK TO THE CITY GATE. KEEP YOUR HEAD UP",
+			"objective": "WALK TO THE GATE. KEEP YOUR HEAD UP.",
 			"goal": {"reach": "1"},
+			"treatArcs": Ch2.GATE_ARCS,
 			"noRun": true,
 			"action": "BARK",
 			"onAction": func(ctx: StoryScene, w: WalkStep.WalkState) -> void:
 				Helpers.bark(ctx, "JERUSALEM!")
 				w.data["bow"] = 0.8,
 			"onUpdate": func(ctx: StoryScene, w: WalkStep.WalkState, dt: float) -> void:
-				# The helmet (the bucket of 1.1, much grander) slides down whenever he lowers his head.
+				# The helmet (the bucket of 1.1, much grander) slides down whenever he lowers his head: standing still or
+				# barking. It starts down: nothing has moved it yet.
 				const V := Config.STORY.VISOR
 				var p: Zampano = ctx.player
 				var still: bool = JsMath.hypot(p.vx, p.vy) < 0.2
-				var still_t: float = float(w.data.get("stillT", 0.0)) + dt if still else 0.0
+				var still_t: float = float(w.data.get("stillT", V.STILL_AFTER)) + dt if still else 0.0
 				var bow: float = JsMath.max(0, float(w.data.get("bow", 0.0)) - dt)
 				w.data["stillT"] = still_t
 				w.data["bow"] = bow
@@ -104,21 +222,49 @@ static func script_2_1() -> Array[Step]:
 				if down and not w.data.get("told", false):
 					w.data["told"] = true
 					ctx.notice("THE HELMET SLIPS DOWN. WALK ON TO PUSH IT UP", C.cyan)
-				# Behind a door, the leaders use another name for the destination.
-				w.data["t"] = float(w.data.get("t", 0.0)) + dt
-				if float(w.data["t"]) > 3.2:
-					w.data["t"] = 0.0
-					ctx.say("(BEHIND A DOOR) ...BABYLON... EGYPT FIRST... DO NOT TELL THE MEN...", SvProjection.Vec2.new(ctx.player.gx + 2, ctx.player.gy - 2), "#9aa4c0"),
+				# Behind a door (the house on the corridor), the leaders use another name for the destination: two short
+				# lines as he passes, once, with the whole of the corridor still ahead of him.
+				var door: SvProjection.Vec2 = SvProjection.Vec2.new(Ch2.DOOR_X, Ch2.DOOR_Y)
+				if sc["heard"] == 0 and Helpers.dist_to(ctx, door) < Ch2.DOOR_RANGE:
+					sc["heard"] = 1
+					sc["heardAt"] = w.time
+					ctx.say("(BEHIND A DOOR) ...EGYPT FIRST...", door, "#9aa4c0")
+				elif sc["heard"] == 1 and w.time - float(sc["heardAt"]) >= Ch2.DOOR_GAP:
+					sc["heard"] = 2
+					ctx.say("...NOT A WORD TO THE MEN.", door, "#9aa4c0")
+				# The gate goes back as he comes up to it, as the bowl did.
+				if sc["gate"] == null:
+					sc["gate"] = Ch2._gate_prop(ctx)
+					if sc["gate"] != null:
+						sc["home"] = SvProjection.Vec2.new((sc["gate"] as PropEntity).gx, (sc["gate"] as PropEntity).gy)
+				if sc["gate"] != null and (float(sc["slide"]) > 0 or Helpers.dist_to(ctx, ctx.marker("1")) < Ch2.GATE_STARTS_AT):
+					sc["slide"] = JsMath.min(Ch2.GATE_SLIDE, float(sc["slide"]) + dt)
+					Ch2._slide_gate(ctx, sc),
 		}),
 		S.call_fn(func(ctx: StoryScene) -> void:
 			ctx.visor = 0
-			HeadGearSteps.take_off_head_gear(ctx, "lift")),
-		S.card("ONE STEP AWAY", "THE GATE MOVES BACK BY EXACTLY ONE STEP", {"color": "#f6c8e0", "seconds": 2}),
+			HeadGearSteps.take_off_head_gear(ctx, "lift")
+			# However quickly he came, the gate has gone its one step.
+			if sc["gate"] != null:
+				sc["slide"] = Ch2.GATE_SLIDE
+				Ch2._slide_gate(ctx, sc)),
+		S.card("ONE STEP AWAY", "THE GATE MOVES BACK.", {"color": "#f6c8e0", "seconds": 2}),
 		S.say("zampano", "NOBODY SAID ANYTHING ABOUT EGYPT."),
 		S.say("voice", "NOBODY SAID ANYTHING TO YOU."),
-		S.card("FIRST", "A PREACHER. THEN A LIST. THEN THE SHIPS. THEN THE MONEY.", {"color": "#9aa4c0", "seconds": 2.4}),
 		S.say("zampano", "THERE WAS A CITY, AND IT WAS ALWAYS ONE STEP AWAY.", {"remembered": true}),
 	]
+
+
+## The gate along the line from marker 1 through its home, `slide` of GATE_SLIDE of the way to GATE_STEP tiles past it.
+static func _slide_gate(ctx: StoryScene, sc: Dictionary) -> void:
+	var g: PropEntity = sc["gate"]
+	var home: SvProjection.Vec2 = sc["home"]
+	var m: SvProjection.Vec2 = ctx.marker("1")
+	var dx: float = home.x - m.x
+	var dy: float = home.y - m.y
+	var d: float = JsMath.hypot(dx, dy)
+	var k: float = float(sc["slide"]) / Ch2.GATE_SLIDE
+	g.set_grid_position(home.x + dx / d * Ch2.GATE_STEP * k, home.y + dy / d * Ch2.GATE_STEP * k)
 
 
 static func _sub_2_2() -> CampaignTypes.SubLevelDef:
@@ -138,10 +284,10 @@ static func script_2_2() -> Array[Step]:
 			ctx.add_actor("fulk", "fulk", "0", {"kind": "idle", "face": "SE"})
 			for k: int in crowd.size():
 				ctx.add_actor("c%d" % k, "pilgrim", crowd[k], {"kind": "idle", "face": "N"})),
-		S.card("A TOURNAMENT IN CHAMPAGNE", "A PREACHER HAS TAKEN OVER THE FIELD", {"color": C.yellow, "seconds": 2}),
-		S.say("fulk", "TAKE THE CROSS! THE HOLY VOYAGE, THE GENERAL PASSAGE! WHOEVER GOES, GOES FORGIVEN. LORDS FIRST, AND THEN EVERYBODY."),
+		S.card("CHAMPAGNE", "THE TOURNAMENT", {"color": C.yellow, "seconds": 2}),
+		S.say("fulk", "TAKE THE CROSS FOR JERUSALEM! WHOEVER GOES, GOES FORGIVEN."),
 		Helpers.lull_walk({
-			"objective": "SHOUT YOUR VOW IN THE PAUSES BETWEEN HIS PHRASES",
+			"objective": "SHOUT YOUR VOW IN THE PAUSES.",
 			"action": "VOW",
 			"source": "fulk",
 			"range": 6,
@@ -160,48 +306,49 @@ static func script_2_2() -> Array[Step]:
 					a.face_toward(ctx.player.gx, ctx.player.gy)
 					ctx.say("THE LITTLE ONE TOO?", SvProjection.Vec2.new(a.gx, a.gy), C.yellow)
 					a.set_behavior({"kind": "goto", "to": SvProjection.Vec2.new(a.gx + (2.5 if JsMath.rem(k, 2) != 0 else -2.5), a.gy), "speed": 1.6})
-				ctx.apply({"sentiment": 2.0}),
+				ctx.apply({"sentiment": 2.0})
+				# The third is the one that binds: said aloud, it counts now.
+				if n >= 3:
+					ctx.notice("A VOW. HE HAS SAID IT ALOUD.", C.yellow, 0.5),
 		}),
 		S.fx({"unlock": "sermon", "grace": 5.0, "flags": {"vow": true}}),
-		S.card("A VOW", "HE HAS SAID IT OUT LOUD. IT COUNTS NOW.", {"color": C.yellow, "seconds": 2}),
 		S.call_fn(func(ctx: StoryScene) -> void:
 			ctx.add_actor("count1", "marquis", SvProjection.Vec2.new(7.5, 5.5), {"kind": "idle", "face": "S"})
 			ctx.add_actor("count2", "knight", SvProjection.Vec2.new(9.5, 5.5), {"kind": "idle", "face": "S"})
 			for k: int in 6:
 				var c: Actor = ctx.actors.get("c%d" % k)
 				if c != null:
-					c.face_toward(8.5, 5.5)),
-		S.say("voice", "THEN THE COUNTS OF CHAMPAGNE AND BLOIS TAKE THE CROSS ON THE PLATFORM, AND EVERY HEAD THAT HAD TURNED TO HIM TURNS TO THEM."),
+					c.face_toward(8.5, 5.5)
+			# The faces that turned to him turn to them: the line shows as they do, and has its time before the clerk asks.
+			ctx.notice("THE COUNTS OF CHAMPAGNE AND BLOIS TAKE THE CROSS.", C.yellow)),
+		S.wait(1.6),
 		S.call_fn(func(ctx: StoryScene) -> void: ctx.add_actor("clerk", "clerk", SvProjection.Vec2.new(11.5, 8.5), {"kind": "idle", "face": "player"})),
-		S.say("clerk", "(A CLERK, WRITING) CRUCESIGNATI: SIGNED WITH THE CROSS. THE COUNTS. THEIR KNIGHTS. THEIR KNIGHTS' KNIGHTS. AND YOU ARE?"),
 		S.ask("clerk", "NAME, AND WHOSE MAN YOU ARE.", [
 			{
 				"label": "A KNIGHT OF PICARDY. PUT ME NEAR THE TOP.",
 				"effects": {"supervillained": 3.0, "standing": -2.0},
-				"then": [S.say("clerk", "THE LIST GOES BY RANK. (HE WRITES AT THE BOTTOM.)")],
+				"then": [S.say("clerk", "RANK FIRST. YOU GO AT THE BOTTOM.")],
 			},
 			{
 				"label": "(JUST BE GLAD TO BE ON IT.)",
 				"effects": {"sentiment": 3.0, "standing": 2.0},
-				"then": [S.say("clerk", "(HE WRITES AT THE BOTTOM, VERY SMALL.)")],
+				"then": [S.say("clerk", "(AT THE BOTTOM, VERY SMALL.)")],
 			},
 		]),
 		S.call_fn(func(ctx: StoryScene) -> void: ctx.add_actor("marshal", "bagnaskizMarshal", SvProjection.Vec2.new(5.5, 9.5), {"kind": "idle", "face": "player"})),
-		S.card("A FAMILIAR FACE", "BAGNASKIZ IS THE MARSHAL HERE: GEOFFROI DE VILLEHARDOUIN, WHO WILL WRITE IT ALL DOWN", {"color": C.orange, "seconds": 2.6}),
-		S.say("marshal", "SIX OF US RIDE TO VENICE TO HIRE THE SHIPS. I AM ONE OF THE SIX."),
+		S.card("BAGNASKIZ", "VILLEHARDOUIN, THE MARSHAL", {"color": C.orange, "seconds": 2.6}),
+		S.say("marshal", "SIX OF US GO TO VENICE TO HIRE SHIPS."),
 		S.say("zampano", "CAN I COME?"),
 		S.say("marshal", "YOU CAN PAY, LATER. EVERYONE WILL PAY, LATER."),
 		# The alms in the mud, the cutpurses and Bagnaskiz's toll (an errand, the Green Zone's treats and bully): ADAPTATION.
-		S.card("THE ALMS", "AFTER THE SERMON THE CROWD THROWS ITS COINS FOR THE HOLY LAND. HALF OF THEM MISS THE BOX.", {"color": C.yellow, "seconds": 2.6}),
 		S.call_fn(func(ctx: StoryScene) -> void:
 			ctx.set_stage("tourney", {"at": "S", "face": "N"})
 			ctx.add_actor("fulk", "fulk", SvProjection.Vec2.new(19.5, 35.5), {"kind": "idle", "face": "player"})),
-		S.say("fulk", "LITTLE DOG! THE ALMS FOR THE HOLY LAND ARE ROLLING ALL OVER THE FIELD, AND THE CUTPURSES ARE QUICKER THAN MY CLERKS. BRING THEM TO THE BOX."),
-		S.say("voice", "THE MARSHAL HAS LEFT FOR VENICE. HIS FACE HAS STAYED BEHIND: AMONG THE CUTPURSES THERE IS A PUG, WAITING BY THE COINS AS HE WAITS BY THE BOWL."),
-		S.card("BARK!", "THE ROUND BUTTON, A DOUBLE TAP OVER THE BUTTONS, OR B. TWO GOOD BARKS SEND A CUTPURSE RUNNING.", {"color": C.cyan, "seconds": 3}),
+		S.card("BARK TWICE", "ROUND BUTTON, DOUBLE TAP OVER BUTTONS, OR B. DRIVE OFF A CUTPURSE.", {"color": C.cyan, "seconds": 3}),
 		Errand.errand(Ch2.ALMS_ERRAND),
-		S.say("fulk", "(COUNTING) GOD WILL REMEMBER EVERY DENIER. SO WILL THE VENETIANS."),
-		S.say("zampano", "THERE WAS A LIST, AND I WAS AT THE BOTTOM OF IT.", {"remembered": true}),
+		S.say("fulk", "GOD COUNTS EVERY DENIER. SO WILL THE VENETIANS."),
+		# The memory is kept here, in the Book, with no line to dismiss.
+		S.fx({"remembered": "THERE WAS A LIST, AND I WAS AT THE BOTTOM OF IT."}),
 	]
 
 
@@ -219,17 +366,21 @@ static func script_2_3() -> Array[Step]:
 		S.call_fn(func(ctx: StoryScene) -> void:
 			ctx.set_stage("road", {"at": "S"})
 			ctx.add_actor("conf", "confusione", SvProjection.Vec2.new(9.5, 26.5), {"kind": "follow", "target": ctx.player, "distance": 1.4, "speed": 3, "side": -0.8})),
-		S.card("A FAMILIAR FACE", "CONFUSIONE IS ALEAUME HERE: ROBERT OF CLARI'S BROTHER, A CLERK. IN THE DREAM HE CALLS ZAMPANO BROTHER. ON THE LAWN HE NEVER WOULD.", {"color": C.cyan, "seconds": 3}),
-		S.say("confusione", "BROTHER. A COAT OF MAIL IS NOT A KNIGHT. A KNIGHT CARRIES A SWORD AND A SHIELD. THE ARMOURER LEFT THEM ALONG THE ROAD."),
+		S.card("CONFUSIONE", "ALEAUME, CLARI'S BROTHER", {"color": C.cyan, "seconds": 2.4}),
+		S.say("confusione", "BROTHER. FETCH YOUR SWORD, BELT AND SHIELD."),
 		# The first fight: barking only (no sword and no shield yet).
 		S.call_fn(func(ctx: StoryScene) -> void:
 			ctx.add_actor("jack", "jack", SvProjection.Vec2.new(8.5, 21.5), {"kind": "idle", "face": "player"})
 			ctx.add_actor("lad1", "pilgrim", SvProjection.Vec2.new(6.5, 23.5), {"kind": "idle", "face": "player"})
 			ctx.add_actor("lad2", "pilgrim", SvProjection.Vec2.new(5.5, 25.5), {"kind": "idle", "face": "player"})),
-		S.say("jack", "A DOG IN A TIN COAT, GOING TO JERUSALEM? THE ARMOURER'S THINGS ARE OURS NOW. LIKE THE GATE."),
-		S.card("BARK!", "THE ROUND BUTTON, A DOUBLE TAP OVER THE BUTTONS, OR B. A BARK PUSHES BACK EVERYONE NEAR.", {"color": C.cyan, "seconds": 3}),
+		S.card("BARK", "ROUND BUTTON, DOUBLE TAP OVER BUTTONS, OR B. PUSH THEM BACK.", {"color": C.cyan, "seconds": 3}),
 		S.walk({
-			"objective": "BARK JACK AND HIS LADS OFF THE ROAD",
+			"objective": "BARK JACK AND HIS LADS OFF THE ROAD.",
+			# Jack's taunt is on the approach, over his head, once.
+			"onUpdate": func(ctx: StoryScene, w: WalkStep.WalkState, _dt: float) -> void:
+				if not w.data.get("taunted", false) and Helpers.dist_to(ctx, SvProjection.Vec2.new(8.5, 21.5)) < Ch2.TAUNT_RANGE:
+					w.data["taunted"] = true
+					ctx.say("THE ROAD IS OURS. LIKE THE GATE.", SvProjection.Vec2.new(8.5, 21.5), C.orange),
 			"fight": {
 				"foes": ["jack", "lad1", "lad2"],
 				"hp": 1,
@@ -241,24 +392,22 @@ static func script_2_3() -> Array[Step]:
 		S.call_fn(func(ctx: StoryScene) -> void:
 			for n: String in ["jack", "lad1", "lad2"]:
 				ctx.remove_actor(n)),
-		S.say("confusione", "THEY WILL BE BACK, BROTHER. THEIR KIND ALWAYS COMES BACK."),
 		S.walk({
-			"objective": "PICK UP THE SWORD, THE SHIELD AND THE BELT",
+			"objective": "GET THE SWORD, BELT AND SHIELD.",
 			"pickups": [
-				{"at": "2", "kind": "spot", "label": "A SWORD", "text": "BORROWED. BLUNT. HE HOLDS IT LIKE A BONE.", "sprite": "sword"},
-				{"at": "3", "kind": "spot", "label": "A SWORD BELT", "text": "TWO SIZES TOO BIG, LIKE THE MAIL. IT CLINKS.", "sprite": "belt"},
-				{"at": "4", "kind": "spot", "label": "A SHIELD", "text": "PAINTED LAST NIGHT. STILL WET.", "sprite": "shieldItem"},
+				{"at": "2", "kind": "spot", "label": "A SWORD", "text": "BLUNT. HE HOLDS IT LIKE A BONE.", "sprite": "sword"},
+				{"at": "3", "kind": "spot", "label": "A SWORD BELT", "text": "TWO SIZES TOO BIG. CLINK.", "sprite": "belt"},
+				{"at": "4", "kind": "spot", "label": "A SHIELD", "text": "STILL WET.", "sprite": "shieldItem"},
 			],
 		}),
 		S.fx({"unlock": "knight", "supervillained": 8.0}),
 		S.sound("star"),
 		S.skin("zampanoKnight"),
-		S.card("A KNIGHT", "ARMED, HEAVY, CLINKING AND MAGNIFICENT", {"color": C.cyan, "seconds": 2.2}),
 		S.emote("zampano", "bark"),
 		S.say("zampano", "WOOF. (DEEPER.)"),
 		S.say("confusione", "IT IS THE HELMET. IT ECHOES."),
 		S.walk({
-			"objective": "TRY OUT THE CHARGE: RUN DOWN THE ROAD",
+			"objective": "CHARGE! RUN DOWN THE ROAD.",
 			"goal": {"reach": "6", "label": "CHARGE!"},
 			"onUpdate": func(ctx: StoryScene, _w: WalkStep.WalkState, _dt: float) -> void:
 				# The armour is heavy: walking is slower, and only a charge feels grand.
@@ -267,16 +416,16 @@ static func script_2_3() -> Array[Step]:
 		S.call_fn(func(ctx: StoryScene) -> void:
 			ctx.player.speed_mul = 1
 			ctx.add_actor("pierre", "sbrimbrulonKnight", SvProjection.Vec2.new(ctx.player.gx + 1, ctx.player.gy - 0.6), {"kind": "idle", "face": "player"})),
-		S.card("A FAMILIAR FACE", "SBRIMBRULON IS PIERRE D'AMIENS HERE: THE LORD WHOSE MEN HE RIDES WITH", {"color": C.cyan, "seconds": 2.4}),
-		S.say("sbrimbrulon", "THAT WAS A FINE CHARGE AT NOTHING, LITTLE ONE. NOW TRY SOMETHING THAT HITS BACK. MY SQUIRES HAVE STICKS."),
+		S.card("SBRIMBRULON", "PIERRE D'AMIENS, YOUR LORD", {"color": C.cyan, "seconds": 2}),
+		S.say("sbrimbrulon", "TRY SOMETHING THAT HITS BACK. MY SQUIRES HAVE STICKS."),
 		# The second fight: sword and shield, against wooden swords.
 		S.call_fn(func(ctx: StoryScene) -> void:
 			ctx.add_actor("sq1", "knight", SvProjection.Vec2.new(10.5, 9.5), {"kind": "idle", "face": "player"})
 			ctx.add_actor("sq2", "pilgrim", SvProjection.Vec2.new(5.5, 11.5), {"kind": "idle", "face": "player"})
 			ctx.add_actor("sq3", "knight", SvProjection.Vec2.new(10.5, 12.5), {"kind": "idle", "face": "player"})
 			ctx.actor("pierre").set_behavior({"kind": "idle", "face": "player"})),
-		S.card("SWORD AND SHIELD", "SWIPE UP OVER THE BUTTONS TO STRIKE (U), SWIPE DOWN TO RAISE THE SHIELD (I, HOLD IT). THE SMALL BUTTON BY THE ROUND ONE SWITCHES WHAT IT DOES (Q).", {"color": C.cyan, "seconds": 3.6}),
-		S.card("THE RING", "WHEN THE RING UNDER A SQUIRE FILLS RED, HIS STICK IS COMING DOWN: SHIELD UP, THEN STRIKE WHILE HE STAGGERS. SQUIRES PARRY A BLOW THEY SEE COMING.", {"color": C.yellow, "seconds": 3.2}),
+		S.card("SWORD AND SHIELD", "SWIPE UP OVER BUTTONS TO STRIKE (U). SWIPE DOWN TO SHIELD (HOLD I). SMALL BUTTON OR Q SWITCHES ACTION.", {"color": C.cyan, "seconds": 3.6}),
+		S.card("RED RING", "SHIELD AS IT FILLS. STRIKE WHEN HE STAGGERS. HE PARRIES AN EARLY BLOW.", {"color": C.yellow, "seconds": 3.2}),
 		S.walk({
 			"objective": "SPAR UNTIL ALL THREE SQUIRES YIELD",
 			"fight": {"foes": ["sq1", "sq2", "sq3"], "hp": 2, "speed": 1.2, "health": 6, "parry": true, "routLines": ["I YIELD!", "MERCY, SIR DOG!", "ENOUGH, MESSIRE!"]},
@@ -284,11 +433,14 @@ static func script_2_3() -> Array[Step]:
 		S.call_fn(func(ctx: StoryScene) -> void:
 			for n: String in ["sq1", "sq2", "sq3"]:
 				ctx.remove_actor(n)),
-		S.say("sbrimbrulon", "GOOD. THE SWORD IS THE EASY PART. NOW WALK. VENICE IS A LONG WAY."),
-		S.say("zampano", "YES, MESSIRE PIERRE. TO THE CRUSADE!"),
-		S.say("confusione", "NOBODY SAYS CRUSADE, BROTHER. IT IS THE HOLY VOYAGE. AND WE ARE PILGRIMS."),
+		S.say("zampano", "TO THE CRUSADE!"),
+		S.say("confusione", "THE HOLY VOYAGE, BROTHER. WE ARE PILGRIMS."),
+		# Pierre's order is given on the way, as he sets off.
+		S.call_fn(func(ctx: StoryScene) -> void:
+			var a: Actor = ctx.actor("pierre")
+			ctx.say("GOOD. NOW WALK. VENICE IS A LONG WAY.", SvProjection.Vec2.new(a.gx, a.gy - 1), C.cyan)),
 		Helpers.follow_leader({
-			"objective": "FALL IN BEHIND PIERRE. TO VENICE",
+			"objective": "FOLLOW PIERRE TO VENICE.",
 			"leader": "pierre",
 			"path": ["7", "8", "9"],
 			"speed": 1.6,
@@ -298,40 +450,13 @@ static func script_2_3() -> Array[Step]:
 				if k >= 0 and k < lines.size() and lines[k] != "":
 					ctx.say(lines[k], SvProjection.Vec2.new(a.gx, a.gy - 1), C.cyan),
 		}),
-		S.card("A MUCH HARDER TRICK", "WILL BE TO WALK", {"color": C.yellow, "seconds": 2.2}),
 		# The road south, weeks of it: the errand (the Green Zone's treats and bully): ADAPTATION.
-		S.card("THE ROAD SOUTH", "WEEKS OF IT. EVERY PILGRIM PAYS FOR HIS OWN BREAD.", {"color": C.yellow, "seconds": 2.4}),
 		S.call_fn(func(ctx: StoryScene) -> void:
 			ctx.set_stage("farms", {"at": "S", "face": "NE"})
 			ctx.add_actor("pierre", "sbrimbrulonKnight", "1", {"kind": "idle", "face": "player"})
 			ctx.add_actor("conf", "confusione", "2", {"kind": "follow", "target": ctx.player, "distance": 1.4, "speed": 3, "side": -0.8})),
-		S.say("sbrimbrulon", "MY MEN MUST EAT, LITTLE ONE, AND THE MONEY IS FOR THE SHIPS. GO TO THE FARMS: BRING BACK BREAD, AND WATER FROM THE STREAM."),
-		S.say("confusione", "JACK AND HIS LADS ARE ON THIS ROAD TOO, BROTHER. AND THE FARM DOGS DO NOT LIKE TIN COATS."),
-		Errand.errand({
-			"objective": "BRING BREAD AND WATER FOR PIERRE'S MEN",
-			"counter": "FOOD",
-			"seed": 23,
-			"kit": "spurs",
-			"things": [
-				{"sprite": "loaf", "label": "A LOAF", "count": 30},
-				# Water skins by the stream.
-				{"sprite": "waterskin", "label": "A WATER SKIN", "count": 14, "area": {"x": 32, "y": 1, "w": 14, "h": 54}},
-			],
-			"need": 40,
-			"foes": [
-				{"who": "jack", "at": SvProjection.Vec2.new(27.5, 27.5), "cutOff": true},
-				{"who": "pilgrim", "at": SvProjection.Vec2.new(27.5, 16.5)},
-				{"who": "pilgrim", "at": SvProjection.Vec2.new(16.5, 27.5)},
-				{"who": "pilgrim", "at": SvProjection.Vec2.new(44.5, 27.5)},
-				{"who": "hound", "at": SvProjection.Vec2.new(13.5, 14.5)},
-				{"who": "hound", "at": SvProjection.Vec2.new(46.5, 13.5)},
-				{"who": "hound", "at": SvProjection.Vec2.new(13.5, 38.5)},
-				{"who": "hound", "at": SvProjection.Vec2.new(21.5, 45.5)},
-				{"who": "hound", "at": SvProjection.Vec2.new(46.5, 39.5)},
-			],
-			"fight": {"hp": 2, "speed": 1.5, "routLines": ["MAD DOG IN A TIN COAT!", "KEEP YOUR BREAD!", "WE WERE ONLY ASKING!", "YIP! YIP!"]},
-		}),
-		S.card("BREAD AND WATER", "THE MEN EAT ON THE GRASS. PIERRE'S SQUIRES COUNT WHAT IS LEFT OF THEIR MONEY.", {"color": C.yellow, "seconds": 2.6}),
-		S.say("sbrimbrulon", "WELL CARRIED, LITTLE ONE. THE SHIPS WILL COST MORE THAN BREAD."),
-		S.say("zampano", "THERE WAS A COAT OF MAIL, AND I WAS INSIDE IT SOMEWHERE.", {"remembered": true}),
+		Errand.errand(Ch2.FARMS_ERRAND),
+		S.say("sbrimbrulon", "THE SHIPS WILL COST MORE THAN BREAD."),
+		# The memory is kept here, in the Book, with no line to dismiss.
+		S.fx({"remembered": "THERE WAS A COAT OF MAIL, AND I WAS INSIDE IT SOMEWHERE."}),
 	]

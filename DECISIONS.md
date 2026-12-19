@@ -6679,3 +6679,44 @@ ledger `STATUS.md`, `FILES.md`, the phases, the working notes). What phase 18 de
   lines and the HOME card that are gone) and are NOT re-recorded here (the kit: never record pixels with a game change; the owner's OK for
   a visible change): `npm run lock -- record pixels --only gz-card,story-1.1-visor,story-1.1-walking,story-pause,story-pause-resumed,story-snap,story-professor`
   once approved. The two playtests and their saves hold against the re-recorded baselines (`lock -- check`).
+
+## The vow and the armour: scenes 2.1, 2.2, 2.3 (SV-Bowl prompt 03, 2026-12-19; the owner's kit, not yet seen)
+
+- **What changed on purpose** (godot/src/content/campaign/chapters/ch2.gd; docs/STORY.md rows 2.1 to 2.3): the kit's dialogue and staging for the first three
+  scenes of the dream. **2.1**: no opening cards and no forecast card; the Professor names the city first (JERUSALEM, YOU UNDERSTAND. THAT WAS WHAT THEY
+  PREACHED.), the great helm has already slipped before he can move (the first-slip hint shows at once), the objective is WALK TO THE GATE. KEEP YOUR HEAD
+  UP.; the voices behind a door are two short lines said once as he passes the house on the corridor ("(BEHIND A DOOR) ...EGYPT FIRST...", 1.4 s later
+  "...NOT A WORD TO THE MEN.") with the long way still ahead of him, not one long popup repeated every 3.2 s; as he comes up to the gate it goes back one step
+  (1.5 tiles in 1 s), as the bowl did, and the card says ONE STEP AWAY / THE GATE MOVES BACK. Twenty Treats lie on the bends of the way. **2.2**: CHAMPAGNE /
+  THE TOURNAMENT, Fulk names Jerusalem and forgiveness; the third vow says A VOW. HE HAS SAID IT ALOUD. (a notice, no card); the counts take the cross as a
+  notice and the clerk asks 1.6 s later (no Latin line, no narrator line); RANK FIRST. YOU GO AT THE BOTTOM.; the Marshal's card is two names; the Marshal's line is
+  SIX OF US GO TO VENICE TO HIRE SHIPS.; the alms go straight to the field (no card, no Fulk line: the objective says GET THE ALMS TO THE BOX BEFORE THE CUTPURSES
+  DO.); the list memory goes to the Book without a line. **2.3**: names on the two familiar-face cards, BROTHER. FETCH YOUR SWORD, BELT AND SHIELD., Jack's taunt a
+  popup on the approach (once), the three kit labels (BLUNT. HE HOLDS IT LIKE A BONE. / TWO SIZES TOO BIG. CLINK. / STILL WET.), no KNIGHT card, the lesson cards
+  shortened, Pierre's order given on the follow, no cards or lines before the farm run, the mail memory to the Book without a line. Every number, effect, flag
+  and unlock is as before (+2 Sentiment a vow, Grace +5, `sermon`, `vow`, both clerk answers, +8 Supervillained and `knight` after the third piece, 16 of 18 deniers,
+  40 of 44 supplies).
+- **Play, not only words** (ADAPTATION; the walk option `treatArcs` of prompt 01, no engine change): 2.1's walk has twenty reserved Treats on the bends, 2.2's alms lie in
+  six pockets (two at the south entrance, three in each corner of the field, the ring road and the grass outside it with them, and four on the lists where the pug
+  stands; the same eighteen, the same sixteen to find, the same four foes and the one toll) and twenty Treats run outside the ring from corner to corner, 2.3's
+  farm run has six Treats on the approach and after the bend. Bagnaskiz's toll is the existing rule, unchanged (COMBAT.TOLL; the same lines): a bark or a blow
+  staggers him, the player at the denier first foils him, an allowed loss is one denier and then no second (the spare is not over KEEP), kept over a knockdown. A
+  layout of 2.3's bread by farm pockets was measured (the autopilot's walk 149.5 s against 164.9) and **not kept**: the loaves lie where the seed puts them as before;
+  QA.md step 5: a layout that shortens the route is not an Extend route.
+- **The pennon's hideout moved** with the alms (it keeps clear of the errand's things): `test_forage.gd` holds it to the rules (far off, clear, reachable, found by
+  standing on it) rather than to the TS's place (`CHANGED_ON_PURPOSE`); the other eleven pieces are exactly the TS's.
+- **Fixtures, recorded Godot-side** (`npm run record-chapters`, extended: `--head` also takes the strings above a chapter's first sub-level, for ch2.gd's ALMS_ERRAND):
+  `campaign/{skeleton,text}/{2.1,2.2,2.3}.json`, `literals/ch2.json`. Kept as the TS recorded them: `levels_2_3/hooks` (`test_ch2_ch3_hooks.gd`: "2.2-vow" and
+  "2.3-armour" run with named `PICKS`, `RENAMED` and `ADDED_NOTICES`; "2.1-helmet" is retired for `test_vow_and_armour.gd`, which holds what it held), `errand/calls`
+  (`test_errand.gd`: `CHANGED_ON_PURPOSE` names 2.2's objective and things and 2.3's objective). `test_campaign.gd`'s period-word test names two words no longer spoken
+  (THE GENERAL PASSAGE, CRUCESIGNATI: they stay in `Names.OLD_WORDS`).
+- **`scripts/godot/test.sh`: the timeout 900 s -> 1800 s.** The suite took 15 min on this container at 2,440 tests and was cut off at 900 s (the tail files never ran).
+  `test_vow_and_armour.gd` itself is 55 s; its slow whole-scene checks and the measurement run only with `SV_SLOW=1` / `SV_SPLIT=1` in the environment.
+- **Numbers** (autopilot, skill 0.7, seed 1; docs/baselines re-recorded, README, History): level 2 action 266 s (was 256; floor 150), game time 36.2 min (36.1), draws
+  585,263 (589,650): 2.1 22 s (was 21, walk 19 from 17), 2.2 87 s (86, walk 80 from 77), 2.3 174 s (173, walk 167 from 162; the reading cut is about 5 s and does not show in whole seconds).
+  Levels 3 to 8 move by -8 to +6 s on a shifted random stream; the knight's kit is 8 of 12 in the "first" run (the spurs of 2.3 were not scented that run; the piece is still
+  laid and found when stood on: tested). No human timing exists (pending).
+- **Not done / pending:** every human observation (PLAYBACK-03.md); two of the 51 pixel captures differ by design and are NOT re-recorded here (never with a game change; the
+  owner's OK): `story-2.1-helm` (the objective copy WALK TO THE GATE. KEEP YOUR HEAD UP. and the Treats on the plain; the first-slip hint has gone by the shot) and
+  `story-2.3-second-pickup` (GET THE SWORD, BELT AND SHIELD.): `npm run lock -- record pixels --only story-2.1-helm,story-2.3-second-pickup` once approved, in a
+  commit of its own. The two playtests and their saves hold against the re-recorded baselines.

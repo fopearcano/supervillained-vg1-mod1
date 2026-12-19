@@ -121,4 +121,13 @@ that carries it).
   commit that rewrote 1.0, 1.1, 1.2, 1.4 and 1.5 and on nothing else: the new 1.0 entry card, the objectives WALK TO THE IVY GATE.
   KEEP YOUR HEAD UP. and DARK CORNER. WALK WITHOUT STOPPING OR CHARGING., the lawn's Treats, and 1.5 without its HOME card (draws
   378 -> 366 and 602 -> 590). `story-professor.png` is byte-identical; only its draw count moved. `check pixels` holds for all 51.
-
+- **Scenes 2.1, 2.2 and 2.3 were rewritten (SV-Bowl prompt 03, 2026-12-19).** `playtest-first.md`, `playtest-random.md`, `save-first.json` and `save-random.json` were
+  recorded again (`npm run lock -- record playtest`). The pixels were **not**: `check pixels` holds for 49 of the 51 captures and fails for two, both from this
+  batch's visible copy: `story-2.1-helm` (the objective copy and the Treats on the plain; draws 396 -> 372) and `story-2.3-second-pickup` (GET THE SWORD, BELT AND
+  SHIELD.; draws 559 -> 535). They are recorded again only on the owner's OK and apart from the game change (`npm run lock -- record pixels --only
+  story-2.1-helm,story-2.3-second-pickup`). Why the playtests moved: 2.1 loses its cards (about 50 words of forced reading) and lays twenty Treats on the bends (the
+  autopilot eats 23, was 13, and walks 19 s from 17); 2.2 loses about 190 words, its alms lie in pockets round the field and the Treats run outside the ring (80 s of
+  walking from 77); 2.3 loses about 250 words and three Treats lead the first part of the bottom road (the walk is as before); every scene after draws from a shifted
+  stream, so levels 3 to 8 move by -8 to +6 s, level 2's action time is 266 s against 256, the 2.3 spurs are not scented in the "first" run (kit 8/12 against 9/12) and
+  game time is 36.2 min against 36.1, no page error, ending KNIGHT. The chapter fixtures it needed were written by `npm run record-chapters` (`--head` is new).
+  DECISIONS.md, "The vow and the armour".
