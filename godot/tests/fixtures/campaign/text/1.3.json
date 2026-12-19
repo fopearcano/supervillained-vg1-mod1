@@ -1,17 +1,8 @@
 {"source":"src/content/campaign/chapters/ch1.ts","cases":[
-["card","THE BOWL","THE BAND'S TOLL"],
-["say","bagnaskiz","DRINK, SBRIMBRULON. TAKE YOUR TIME."],
-["say","bagnaskiz","(HE PUTS HIS PAW OVER THE BOWL.) SIGNOR VILLANO. YOU KNOW THE TOLL. THE USUAL APOLOGY."],
-["say","jack","EVERYBODY! COME AND WATCH!"],
-["ask","bagnaskiz","THE PAW, ZAMPANO."],
-["option","(OFFER THE PAW) PARDON."],
-["say","jack","(OFFERING A PAW, VERY SLOWLY) PAAARDON..."],
-["say","bagnaskiz","AND THE OTHER ONE."],
-["option","(LOOK PAST HIM AT THE WATER)"],
-["say","bagnaskiz","THE WATER IS NOT LOOKING AT YOU."],
-["say","watson","(HE DRAGS THE BOWL JUST OUT OF REACH.) OOPS, MAN."],
-["objective","GO HOME BY SANTINA'S GATE. ANY WAY YOU CAN"],
+["objective","REACH THE WATER BOWL."],
+["goal","THE WATER BOWL"],
+["objective","REACH SANTINA'S GATE."],
 ["goal","SANTINA'S GATE"],
-["card","THE LONG WAY","TO HIS OWN NEIGHBOUR'S GATE"],
-["say","zampano","THERE WAS A BOWL, AND IT WAS ALWAYS ONE STEP AWAY."]
+["remembered","THERE WAS A BOWL, AND IT WAS ALWAYS ONE STEP AWAY."],
+["card","","THERE WAS A BOWL, AND IT WAS ALWAYS ONE STEP AWAY."]
 ]}

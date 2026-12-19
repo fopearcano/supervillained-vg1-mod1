@@ -291,9 +291,12 @@ func start(ctx: StoryScene) -> void:
 		var things: Array[SvProjection.Vec2] = []
 		for e: PickupEntity in _pickups:
 			things.append(SvProjection.Vec2.new(e.gx, e.gy))
+		var arcs: Array[SvProjection.Vec2] = []
+		for q: Variant in (d["treatArcs"] if d.get("treatArcs") != null else []):
+			arcs.append(q)
 		_forage.begin(ctx, Forage.ForageWalk.new(d.get("forage") != false, _goal, things,
 			str(d.get("kit")) if _truthy(d.get("kit")) else "",
-			d.get("forage") != false and free and not watched and not ctx.player.mounted))
+			d.get("forage") != false and free and not watched and not ctx.player.mounted, arcs))
 	_combat.on_knocked_down = _on_knocked_down
 	resume(ctx)
 

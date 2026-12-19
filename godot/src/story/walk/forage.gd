@@ -52,14 +52,19 @@ class ForageWalk extends RefCounted:
 	var kit: String
 	## Bullies in costume may come for the treats in this walk (the level names them).
 	var raiders: bool
+	## Godot-only, opt-in (the walk's `treatArcs`; 1.3's escape): points the scene reserves for treats on the walk that
+	## lays the stage. Each legal one (see `_reserve`) takes one of the stage's own treats and the rest are laid as
+	## before, clear of them; empty (every other walk) changes nothing.
+	var arcs: Array[SvProjection.Vec2]
 
 	func _init(p_lay: bool, p_goal: SvProjection.Vec2, p_things: Array[SvProjection.Vec2], p_kit: String,
-			p_raiders: bool) -> void:
+			p_raiders: bool, p_arcs: Array[SvProjection.Vec2] = []) -> void:
 		lay = p_lay
 		goal = p_goal
 		things = p_things
 		kit = p_kit
 		raiders = p_raiders
+		arcs = p_arcs
 
 
 ## The autopilot's advice (the TS's `{ target: Point | null; bark: boolean }`).
@@ -386,11 +391,59 @@ func _lay(ctx: StoryScene, walk: ForageWalk) -> void:
 	var ends: Array[SvProjection.Vec2] = [SvProjection.Vec2.new(p.gx, p.gy)]
 	if walk.goal != null:
 		ends.push_back(walk.goal)
-	var points: Array[SvProjection.Vec2] = Placement.place_treats(map, {"count": count}, _seed,
-		Placement.TreatRoute.new(from, ends, walk.things, Config.STORY.FORAGE.PICKUP_CLEAR))
+	var things: Array[SvProjection.Vec2] = walk.things
+	var reserved: Array[SvProjection.Vec2] = []
+	if not walk.arcs.is_empty():
+		# A scene's own arcs take their share of the stage's treats; the rest are laid as before, clear of them.
+		reserved = _reserve(map, from, walk, int(count))
+		things = walk.things.duplicate()
+		things.append_array(reserved)
+	var points: Array[SvProjection.Vec2] = []
+	var rest: float = count - reserved.size()
+	if rest > 0.0:
+		points = Placement.place_treats(map, {"count": rest}, _seed,
+			Placement.TreatRoute.new(from, ends, things, Config.STORY.FORAGE.PICKUP_CLEAR))
 	var bob: Rng = Rng.new(_seed)
+	for q: SvProjection.Vec2 in reserved:
+		_add_treat(q.x, q.y, bob.next() * 6)
 	for q: SvProjection.Vec2 in points:
 		_add_treat(q.x, q.y, bob.next() * 6)
+
+
+## The walk's `arcs` that can hold a treat, in their order, at most `limit` of them: dry ground the dog can reach from
+## `from`, no prop on its tile, the clearance round it free (the stage's own rule), not near the goal (an exit's
+## clearance), nor within PICKUP_CLEAR of a thing of the walk, nor within a pickup radius of an arc point kept before it.
+func _reserve(map: GameMap, from: Level.TilePoint, walk: ForageWalk, limit: int) -> Array[SvProjection.Vec2]:
+	var out: Array[SvProjection.Vec2] = []
+	var reach: PackedInt32Array = map.bfs(from.i, from.j)
+	var c: float = Config.TREAT.CLEARANCE
+	var end2: float = Config.TREAT.ROUTE_END_GAP * Config.TREAT.ROUTE_END_GAP
+	var clear2: float = Config.STORY.FORAGE.PICKUP_CLEAR * Config.STORY.FORAGE.PICKUP_CLEAR
+	var kept_gap2: float = Config.TREAT.PICKUP_RADIUS * Config.TREAT.PICKUP_RADIUS
+	for q: SvProjection.Vec2 in walk.arcs:
+		if out.size() >= limit:
+			break
+		var i: int = floori(q.x)
+		var j: int = floori(q.y)
+		if not map.in_bounds(i, j) or reach[map.index(i, j)] < 0 or not map.is_walkable(i, j) \
+				or map.ground_at(i, j) == Tiles.Ground.WATER or map.prop_at(i, j) != null:
+			continue
+		if map.circle_blocked(q.x, q.y, c):
+			continue
+		if walk.goal != null and (q.x - walk.goal.x) * (q.x - walk.goal.x) + (q.y - walk.goal.y) * (q.y - walk.goal.y) < end2:
+			continue
+		var near: bool = false
+		for t: SvProjection.Vec2 in walk.things:
+			if (q.x - t.x) * (q.x - t.x) + (q.y - t.y) * (q.y - t.y) < clear2:
+				near = true
+				break
+		for k: SvProjection.Vec2 in out:
+			if (q.x - k.x) * (q.x - k.x) + (q.y - k.y) * (q.y - k.y) < kept_gap2:
+				near = true
+				break
+		if not near:
+			out.append(q)
+	return out
 
 
 func _add_treat(x: float, y: float, phase: float) -> void:

@@ -6606,3 +6606,28 @@ ledger `STATUS.md`, `FILES.md`, the phases, the working notes). What phase 18 de
   `docs/godot-port/PORT-NOTES.md`); `docs/AUTOMATION.md` replaces `docs/SCRIPT-CONTRACT.md`; `BLUEPRINT.md` and the
   owner's original brief `SPEC.md` (with its video frames, `reference/`) moved to `docs/history/`; `docs/BACKLOG.md`'s
   "After the Godot switch-over" is the work list.
+
+## The bowl pilot: scene 1.3 (SV-Bowl prompt 01, 2026-12-19; the owner's kit, not yet seen)
+
+- **What changed on purpose** (godot/src/content/campaign/chapters/ch1.gd, `script_1_3`): the compulsory toll exchange is gone from
+  the ordinary path. 1.3 is two walks and an exit with no tap asked: REACH THE WATER BOWL. (another dog sips, the pug covers the
+  rim in the dream toll's pose and says YOU KNOW THE TOLL., the gang scares Zampanò, Watson drags the rim to (14.6, 2.4) once,
+  one CLONG, Jack laughs; a bark frees him at once and the gang recoils) then REACH SANTINA'S GATE. (checkpoint 6, gate 8,
+  `longWay`, Jack covering the straight road). The first bowl memory is stored through `S.fx({"remembered"})` and shown as a
+  timed caption at the gate instead of a tapped line. The paw question (answers, costs, echoes) is kept as an optional
+  exchange for a deliberate return to the pug (left him, came back, stood by him, a fresh press), once. The looping paw jokes,
+  the THE BOWL and THE LONG WAY cards and Watson's spoken OOPS, MAN. are cut; 8.3 keeps them for its own bowl.
+- **Consequences to the numbers:** the autopilot no longer takes the paw (`pawOffered` and its −3 Supervillained are gone from
+  the whole-campaign playtests' saves; nothing later reads the flag but the save migration), scene 1.3 and every draw after it
+  change, and its walk is shorter in the report (the old pilot also stood 7 s at the hedge gap pushing east from inside it: the
+  pilot is fixed). The two playtests, their saves and `captures.json` are re-recorded (docs/baselines/README.md says why).
+- **One narrow engine opt-in:** a walk may carry `treatArcs`, points the scene reserves for the stage's own treats
+  (`Forage.ForageWalk.arcs`, `Forage._reserve`): each legal point takes one of the stage's treats, the rest are laid as before,
+  clear of them; no `treatArcs` is the old call exactly (tested). Only 1.3 passes it. No new currency, mechanic or control.
+- **A Godot-side recorder for the chapter goldens** (`godot/tools/record_chapter_fixtures.gd`, `npm run record-chapters`): the
+  skeleton, text and literal fixtures of `tests/fixtures/campaign/` were recorded from the TS game and nothing could re-record
+  them. It writes only the sub-levels named; recording an unchanged scene gives the same bytes (1.1, 1.4, 1.5, 2.2, 8.4 checked;
+  1.2 differs only in the TS's `"<undefined>"` against null). Used here for 1.3; the metadata fixtures (`chapters.json`,
+  `story_chapters/chapters.json`) are untouched because 1.3's title, `happens` and `source` are.
+- **Pending:** every human observation (comprehension of the prank, the sip, the cue, the timings); a screenshot recipe for 1.3;
+  the 1.2 side of the handoff (prompt 02).

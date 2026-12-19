@@ -96,6 +96,7 @@ node scripts/godot/trace_diff.mjs a.jsonl b.jsonl   # two traces compared ("d:" 
 npm run sounds               # the synthesized sounds baked to WAV (godot/art-baked/audio/); sounds:check fails if stale
 npm run tools-data           # godot/data/tools.json (the tables the tools read) + the edition's cut manifests; -- --check
 npm run record-config        # the config lock's golden from config.gd (godot/tests/fixtures/config/config.json); -- --check
+npm run record-chapters      # a chapter scene's frozen goldens (campaign/{skeleton,text,literals}) from its live script: -- --only=1.3 --literals=ch1 [--check]
 npm run licenses             # godot/LICENSES.txt (Godot's and the font's licences, packed in every export); -- --check
 npm run tiled:export         # every map as a Tiled isometric map + the environment art as tilesets -> tiled-export/ (folder + zip)
 npm run tiled:import -- <zip or folder> [--dry-run]  # the maps edited in Tiled back into godot/data/maps + floor designs (docs/TILED.md)
@@ -752,7 +753,7 @@ global class names). `godot/tests/unit/test_conventions.gd` lints most of them o
 The game was a port and is now the game: a change of behaviour is allowed, but each one is deliberate and visible.
 `npm run lock -- check` says what moved (the two whole-campaign playtests, their saves, the 51 captures); `npm run trace
 -- --story=X.Y --against=<a trace of the commit before>` names the first step and field that differ; the unit tests that
-compare with the frozen fixtures fail where the change reaches them. Then: record the baselines again
+compare with the frozen fixtures fail where the change reaches them. A changed chapter script fails `test_chapter_scripts.gd` until its goldens are recorded again with `npm run record-chapters`. Then: record the baselines again
 (`npm run lock -- record [playtest|save|pixels] [--only <ids>]`) and write why in `docs/baselines/README.md`; re-record
 the fixtures it touches with a Godot-side recorder (Tests); name the change in the commit and in `DECISIONS.md` (the
 owner's OK when it is visible). A change that must not change behaviour (a speed-up, a tidy-up) passes

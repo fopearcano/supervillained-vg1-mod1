@@ -84,5 +84,20 @@ checks the harness itself. It must pass before any baseline means anything.
   (`recipe_gz_art_new`): 634 draws, as the TypeScript game's.
 - **The switch-over (port phase 18).** Moved from `docs/baselines-godot/` to `docs/baselines/` (the TypeScript game's
   baselines are under the tag `web-ts-final`); the recorded files unchanged.
+- **Scene 1.3 became the bowl pilot (SV-Bowl prompt 01, 2026-12-19).** `playtest-first.md`, `playtest-random.md`,
+  `save-first.json` and `save-random.json` were recorded again (`npm run lock -- record playtest`); the 51 captures are
+  unchanged (`check pixels` held: no capture shows 1.3). Why they moved, all from the one scene: (1) 1.3 no longer asks
+  the paw question on the ordinary path (it is an optional exchange for a deliberate return to the pug), so the autopilot
+  no longer takes it: `pawOffered` and its 3 Supervillained are gone from both saves, and every later Supervillained in the
+  report is 3 higher (the dream's cap at 99 is reached at 7.8); (2) the scene's Math.random draws changed (its walks, the
+  prank, the Treat arcs laid with the stage), and every scene after it draws from a shifted global stream, so their
+  forage, restarts and a ladder outcome (5.2 won, not won rough) differ a little; (3) 1.3 itself: 10 s (walk 10) against
+  22 s (walk 16): the old walk included about 7 s of the old pilot standing in the hedge gap (the pilot is fixed), and
+  the 8 say lines, the ask and the two cards (about 100 words) are gone, so the autopilot's 1.3 now eats 10 Treats of the
+  arcs. Game time 36.5 min against 36.3; 36 sub-levels, ending KNIGHT, no page error. The fixtures re-recorded for it
+  (`tests/fixtures/campaign/{skeleton,text}/1.3.json`, `literals/ch1.json`'s 1.3 part) were written by
+  `npm run record-chapters`; `test_ch1_hooks.gd` retires the TS-recorded "1.3-lane" case (its fixture is untouched) in
+  favour of `test_bowl_pilot.gd`. DECISIONS.md, "The bowl pilot".
 
-Recorded at `6396bf1`.
+Recorded at `6396bf1`, and again for `playtest` and `save` for the bowl pilot (see the last entry above: the commit
+that carries it).

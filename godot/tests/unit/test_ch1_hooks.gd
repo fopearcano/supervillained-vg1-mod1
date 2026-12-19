@@ -269,12 +269,20 @@ func _run(name_of: String) -> void:
 	failures.append("%s: no case %s in the fixture" % [current, name_of])
 
 
+## Cases of the TS-recorded fixture whose scene was changed on purpose and is held by a test of its own now. The fixture
+## is a frozen golden and stays as it is: "1.3-lane" recorded the old 1.3 (the bowl dragged off under a spoken OOPS, MAN.,
+## the jokes heard below the lane): its replacement is test_bowl_pilot.gd (SV-Bowl prompt 01; DECISIONS.md, "The bowl
+## pilot"), which also holds what the case held of Jack's cut-off and the pilot's way round.
+const RETIRED: Array[String] = ["1.3-lane"]
+
+
 func test_every_case_of_the_fixture_has_its_test() -> void:
 	var names: Array = []
 	for c: Dictionary in Fixtures.load("level_1/hooks")["cases"]:
-		names.append(c["name"])
+		if not RETIRED.has(str(c["name"])):
+			names.append(c["name"])
 	check_eq(names, ["1.1-bucket", "1.1-slap", "1.2-courage", "1.2-race-lost", "1.2-race-won", "1.2-gate-bark",
-		"1.2-gate-push", "1.3-lane", "1.4-bullies", "1.4-gomona-first", "1.5-bed"])
+		"1.2-gate-push", "1.4-bullies", "1.4-gomona-first", "1.5-bed"])
 
 
 ## 1.1: the bucket slides down while he stands or barks and rides up as he walks; a bark is the bucket's (hushed the
@@ -313,12 +321,6 @@ func test_1_2_jack_barked_out_of_the_gate() -> void:
 ## another), the notices at the 3rd and 8th, through at the 14th.
 func test_1_2_jack_pushed_and_turned_back_from() -> void:
 	_run("1.2-gate-push")
-
-
-## 1.3: the bowl dragged away; the pilot's way round by the lower lane; Jack's cut-off (told once) from either side;
-## the jokes heard below the lane, every 2.4 s, round the list, none on its edge.
-func test_1_3_the_long_way_round() -> void:
-	_run("1.3-lane")
 
 
 ## 1.4: the ball at Gomona's paws; the told notice; barks out of reach; nearest first (a tie in the list's order);

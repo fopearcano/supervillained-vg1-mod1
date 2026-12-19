@@ -2937,7 +2937,8 @@ func group_menus() -> bool:
 	var attempt: int = 0
 	while attempt < 3 and mashed < 3:
 		mashed = 0
-		s.debug_play("1.3")
+		# 1.5's question (IS THAT HER BALL?): 1.3's is optional since the bowl pilot, never on the ordinary path.
+		s.debug_play("1.5")
 		wait_ms(600)
 		for k: int in 30:
 			if _story_step() == "AskStep":

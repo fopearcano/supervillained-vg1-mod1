@@ -46,7 +46,6 @@
       "standing": 31
     },
     "flags": {
-      "pawOffered": true,
       "longWay": true,
       "bulliesRouted": true,
       "santinaBall": "ranOff",
@@ -159,7 +158,6 @@
     },
     "kit": {
       "found": [
-        "pennon",
         "spurs",
         "saddle",
         "coif",
@@ -171,17 +169,17 @@
       ]
     },
     "belly": {
-      "treats": 796,
-      "poops": 27,
-      "shooed": 11,
-      "digestion": 86
+      "treats": 832,
+      "poops": 29,
+      "shooed": 12,
+      "digestion": 12
     },
     "abilities": [
       "sermon",
       "knight"
     ],
     "coins": 7,
-    "playTime": 2186.4000000002284,
+    "playTime": 2201.2500000004175,
     "savedAt": 1767268800000,
     "notice": null
   }

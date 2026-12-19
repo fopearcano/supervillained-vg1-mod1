@@ -329,58 +329,222 @@ static func _sub_1_3() -> CampaignTypes.SubLevelDef:
 		Ch1.script_1_3)
 
 
+## 1.3's escape: the treats the scene reserves for the walk that lays the stage (the walk option `treatArcs`,
+## story/walk/forage.gd; ADAPTATION): three at the hedge mouth, then the lane forks at the corner of the lower lawn: the
+## quick inside bend along the path (five) or the outer sweep through the south opening and back up the far side (seven),
+## both rejoining at the far gap (two). Sixteen of the stage's twenty; the rest lie where the stage's own placement puts them.
+static var BOWL_ARCS: Array[SvProjection.Vec2] = Ch1._bowl_arcs()
+
+
+static func _bowl_arcs() -> Array[SvProjection.Vec2]:
+	var out: Array[SvProjection.Vec2] = []
+	for xy: Array in [
+			[12.5, 5.0], [12.5, 6.2], [12.5, 7.4],
+			[13.6, 10.4], [14.8, 10.5], [16.2, 10.5], [17.6, 10.5], [19.0, 10.2],
+			[20.5, 8.8], [20.5, 7.6],
+			[13.9, 11.5], [14.5, 12.5], [15.7, 13.5], [17.6, 13.6], [19.6, 13.6], [21.3, 12.8], [21.4, 11.4]]:
+		out.append(SvProjection.Vec2.new(float(xy[0]), float(xy[1])))
+	return out
+
+
+## The optional exchange at the bowl, only on a deliberate return to Bagnaskiz (the walk's `onPerform`): the old paw
+## question with both answers and their effects.
+static func _paw_ask() -> Step:
+	return S.ask("bagnaskiz", "THE PAW, ZAMPANO.", [
+		{
+			"label": "(OFFER THE PAW) PARDON.",
+			"effects": {"supervillained": -3.0, "flags": {"pawOffered": true}},
+			"then": [S.say("bagnaskiz", "AND THE OTHER ONE.")],
+		},
+		{"label": "(LOOK PAST HIM AT THE WATER)", "then": [S.say("bagnaskiz", "THE WATER IS NOT LOOKING AT YOU.")]},
+	])
+
+
 static func script_1_3() -> Array[Step]:
-	var sc: Dictionary = {"bowl": null, "cutOff": 0, "jokeT": 0.0, "j": 0}
+	# `paw`: the optional exchange's guards. `sb`: Sbrimbrulon's trot off past the east gate (0 none, 1 to the gate, 2 beyond).
+	var sc: Dictionary = {"bowl": null, "cutOff": 0, "sb": 0,
+		"paw": {"left": false, "near": 0.0, "armed": false, "armedAt": 0.0, "answered": false}}
 	# The second garden gate on the lane, where Jack cuts him off.
 	var cut_gate: Callable = Helpers.block_gap({"x0": 17.4, "x1": 18.9, "y0": 2, "y1": 5})
-	var jokes: Array[String] = ["AND THEN HE OFFERED THE OTHER PAW!", "HA HA HA!", "THE OTHER PAW!", "HA HA!"]
+	# The toll's stand (combat.gd: 0.6 tiles toward the top of the screen from the store), the bowl as it starts,
+	# where Watson drags it and where Sbrimbrulon sips (the far side of it).
+	var lean: float = Config.COMBAT.TOLL.STAND / JsMath.SQRT2
+	var rim: SvProjection.Vec2 = SvProjection.Vec2.new(13.5, 3.5)
+	var stand: SvProjection.Vec2 = SvProjection.Vec2.new(rim.x - lean, rim.y - lean)
+	var dragged: SvProjection.Vec2 = SvProjection.Vec2.new(14.6, 2.4)
+	var sip_at: SvProjection.Vec2 = SvProjection.Vec2.new(rim.x + lean, rim.y + lean)
+	# Sbrimbrulon, after the bowl is taken from him: along the lane, through the east gate, out of the scene.
+	var sbrim_off: Callable = func(ctx: StoryScene) -> void:
+		var sb: Actor = ctx.actor("sbrim") if ctx.actors.has("sbrim") else null
+		if sb == null or sc["sb"] == 0:
+			return
+		if sc["sb"] == 1 and sb.arrived:
+			sc["sb"] = 2
+			sb.set_behavior({"kind": "goto", "to": SvProjection.Vec2.new(21.2, 3.7), "speed": 2.6})
+		elif sc["sb"] == 2 and sb.arrived:
+			sc["sb"] = 3
+			ctx.remove_actor("sbrim")
 	return [
 		S.call_fn(func(ctx: StoryScene) -> void:
 			ctx.set_stage("neighborhood", {"skin": "plain", "at": SvProjection.Vec2.new(10.5, 3.5), "face": "E"})
 			sc["bowl"] = Helpers.place_object(ctx, "bowl", "1")
 			ctx.add_actor("bag", "bagnaskiz", SvProjection.Vec2.new(13.5, 2.6), {"kind": "idle", "face": "S"})
-			ctx.add_actor("sbrim", "sbrimbrulon", SvProjection.Vec2.new(13.5, 4.2), {"kind": "idle", "face": "N"})
+			ctx.add_actor("sbrim", "sbrimbrulon", sip_at, {"kind": "idle", "face": "N"})
 			ctx.add_actor("jack", "jack", SvProjection.Vec2.new(16.5, 4.5), {"kind": "idle", "face": "player"})
-			ctx.add_actor("watson", "watson", "7", {"kind": "idle", "face": "SW"})),
-		S.card("THE BOWL", "THE BAND'S TOLL", {"color": C.orange, "seconds": 1.6}),
-		S.say("bagnaskiz", "DRINK, SBRIMBRULON. TAKE YOUR TIME."),
-		S.call_fn(func(ctx: StoryScene) -> void: ctx.actor("sbrim").set_behavior({"kind": "goto", "to": SvProjection.Vec2.new(20.5, 4.5), "speed": 1.6})),
-		S.move("zampano", SvProjection.Vec2.new(12.4, 3.5), 2),
-		S.call_fn(func(ctx: StoryScene) -> void:
-			var b: Actor = ctx.actor("bag")
-			b.set_grid_position(13.2, 3.1)
-			b.emote("bark")),
-		S.say("bagnaskiz", "(HE PUTS HIS PAW OVER THE BOWL.) SIGNOR VILLANO. YOU KNOW THE TOLL. THE USUAL APOLOGY."),
-		S.say("jack", "EVERYBODY! COME AND WATCH!"),
-		S.call_fn(func(ctx: StoryScene) -> void: Ch1.heads(ctx)),
-		S.ask("bagnaskiz", "THE PAW, ZAMPANO.", [
-			{
-				"label": "(OFFER THE PAW) PARDON.",
-				"effects": {"supervillained": -3.0, "flags": {"pawOffered": true}},
-				"then": [S.say("jack", "(OFFERING A PAW, VERY SLOWLY) PAAARDON..."), S.say("bagnaskiz", "AND THE OTHER ONE.")],
-			},
-			{"label": "(LOOK PAST HIM AT THE WATER)", "then": [S.say("bagnaskiz", "THE WATER IS NOT LOOKING AT YOU.")]},
-		]),
-		S.call_fn(func(ctx: StoryScene) -> void:
-			if sc["bowl"] != null:
-				(sc["bowl"] as PropEntity).set_grid_position(14.6, 2.4)
-			ctx.game.audio.play("hit")
-			ctx.say("CLONG.", SvProjection.Vec2.new(14.6, 2.4), "#c8d0ff")),
-		S.say("watson", "(HE DRAGS THE BOWL JUST OUT OF REACH.) OOPS, MAN."),
+			ctx.add_actor("watson", "watson", SvProjection.Vec2.new(15.3, 2.6), {"kind": "idle", "face": "W"})),
+		# The prank: another dog drinks, the pug covers the water, the gang springs out. Nothing here waits for a tap.
 		S.walk({
-			"objective": "GO HOME BY SANTINA'S GATE. ANY WAY YOU CAN",
+			"objective": "REACH THE WATER BOWL.",
+			"goal": {"reach": SvProjection.Vec2.new(12.7, 3.5), "label": "THE WATER BOWL"},
+			"forage": false,
+			"doneWhen": func(_ctx: StoryScene, w: WalkStep.WalkState) -> bool: return bool(w.data.get("over", false)),
+			"pilot": func(ctx: StoryScene, w: WalkStep.WalkState, _p: Autopilot) -> Variant:
+				if w.data.get("phase", "approach") == "fright":
+					# Bark back.
+					return {"target": SvProjection.Vec2.new(ctx.player.gx, ctx.player.gy), "act": true}
+				return {"target": SvProjection.Vec2.new(12.7, 3.5)},
+			"onBlow": func(ctx: StoryScene, w: WalkStep.WalkState, kind: String) -> void:
+				# A bark in the fright cuts it short and the gang recoils; a bark before or after is only a bark.
+				if kind != "bark" or w.data.get("phase", "approach") != "fright" or w.data.get("barked", false):
+					return
+				w.data["barked"] = true
+				var p: Zampano = ctx.player
+				for n: String in ["jack", "watson", "bag"]:
+					var a: Actor = ctx.actor(n)
+					a.emote("hurt", 0.5)
+					a.knock(JsMath.sign(a.gx - p.gx) * 4.0, JsMath.sign(a.gy - p.gy) * 4.0)
+				if float(w.time) - float(w.data["t1"]) > 1.0:
+					ctx.say("YIP!", SvProjection.Vec2.new(ctx.actor("jack").gx, ctx.actor("jack").gy), "#f0b060"),
+			"onUpdate": func(ctx: StoryScene, w: WalkStep.WalkState, dt: float) -> void:
+				var p: Zampano = ctx.player
+				var bag: Actor = ctx.actor("bag")
+				var jack: Actor = ctx.actor("jack")
+				var watson: Actor = ctx.actor("watson")
+				var bowl: PropEntity = sc["bowl"]
+				var phase: String = w.data.get("phase", "approach")
+				sbrim_off.call(ctx)
+				if phase == "approach":
+					# Sbrimbrulon sips, as long as it takes; the pug says his invitation once.
+					var sb: Actor = ctx.actor("sbrim")
+					w.data["sipT"] = float(w.data.get("sipT", 0.0)) - dt
+					if float(w.data["sipT"]) <= 0.0:
+						w.data["sipT"] = 1.6
+						sb.face("N")
+						sb.play_action("eat", 1.4)
+						ctx.game.audio.play("drink", {"volume": 0.7})
+					if not w.data.get("invited", false) and w.time > 0.3:
+						w.data["invited"] = true
+						ctx.say("DRINK, SBRIMBRULON. TAKE YOUR TIME.", SvProjection.Vec2.new(bag.gx, bag.gy), "#f0b060")
+					# He comes up to the water (once the invitation has had its moment): the pug covers it.
+					if w.time >= 2.2 and Helpers.dist_to(ctx, rim) < 2.6:
+						w.data["phase"] = "cover"
+						w.data["t0"] = w.time
+						var sb2: Actor = ctx.actor("sbrim")
+						sb2.end_action()
+						sb2.set_behavior({"kind": "goto", "to": SvProjection.Vec2.new(18.5, 3.5), "speed": 2.6})
+						sc["sb"] = 1
+						bag.set_behavior({"kind": "goto", "to": stand, "speed": 3.4})
+				elif phase == "cover":
+					var d0: float = w.time - float(w.data["t0"])
+					if d0 >= 0.4 and not w.data.get("covered", false):
+						# The same pose as the toll in the dream: at the store's stand, turned to it, the paw down.
+						w.data["covered"] = true
+						bag.set_grid_position(stand.x, stand.y)
+						bag.set_behavior({"kind": "idle", "face": "S"})
+						bag.play_action("eat", 1.4)
+						ctx.say("YOU KNOW THE TOLL.", SvProjection.Vec2.new(stand.x, stand.y), "#f0b060")
+					if d0 >= 1.8:
+						w.data["phase"] = "fright"
+						w.data["t1"] = w.time
+						p.face(SvProjection.dir_from_grid_vector(stand.x - p.gx, stand.y - p.gy, p.facing))
+						p.start_action("scared", Config.AMBUSH.SCARE_TIME)
+						ctx.game.audio.play("hurt")
+						ctx.shake(2.0)
+						bag.emote("bark", 0.6)
+						jack.set_behavior({"kind": "goto", "to": SvProjection.Vec2.new(14.4, 4.3), "speed": 7.0, "run": true})
+				elif phase == "fright":
+					var d1: float = w.time - float(w.data["t1"])
+					if d1 >= 0.3 and not w.data.get("cued", false) and not w.data.get("barked", false):
+						w.data["cued"] = true
+						ctx.notice("BARK BACK!", Config.C.cyan)
+					# Watson drags the rim out of reach, once: the hit, the slide, the CLONG.
+					if d1 >= 0.55 and not w.data.get("shoved", false):
+						w.data["shoved"] = true
+						ctx.game.audio.play("hit")
+						watson.face_toward(rim.x, rim.y)
+						watson.emote("bark", 0.5)
+					if d1 >= 0.55 and d1 < 0.85 and bowl != null:
+						var k: float = (d1 - 0.55) / 0.3
+						bowl.set_grid_position(rim.x + (dragged.x - rim.x) * k, rim.y + (dragged.y - rim.y) * k)
+					if d1 >= 0.85 and not w.data.get("clonged", false):
+						w.data["clonged"] = true
+						if bowl != null:
+							bowl.set_grid_position(dragged.x, dragged.y)
+						ctx.say("CLONG.", SvProjection.Vec2.new(dragged.x, dragged.y), "#c8d0ff")
+					# Jack laughs once the CLONG has been read, unless the bark has chased him.
+					if d1 >= 1.3 and not w.data.get("laughed", false) and not w.data.get("barked", false):
+						w.data["laughed"] = true
+						ctx.say("HA! HE JUMPED!", SvProjection.Vec2.new(jack.gx, jack.gy), "#f0b060")
+						jack.emote("bark", 0.6)
+					# Over: he is free again (the fright ran out or the bark cut it) and the CLONG has sounded.
+					if d1 >= 0.9 and p.state == "free" and w.data.get("clonged", false):
+						w.data["phase"] = "over"
+						w.data["over"] = true
+						bag.set_behavior({"kind": "idle", "face": "player"})
+						jack.set_behavior({"kind": "goto", "to": SvProjection.Vec2.new(18.5, 3.5), "speed": 3.5})
+						watson.set_behavior({"kind": "idle", "face": "W"})
+						w.complete = true,
+		}),
+		# The way home: Jack covers the straight road, so it is the hedge and the lower lawn. The treats show the turns.
+		S.walk({
+			"objective": "REACH SANTINA'S GATE.",
 			"goal": {"reach": "8", "label": "SANTINA'S GATE"},
 			"checkpoints": ["6"],
+			"treatArcs": Ch1.BOWL_ARCS,
 			"pilot": func(ctx: StoryScene, _w: WalkStep.WalkState, _p: Autopilot) -> Variant:
 				# Through the hedge gap, along the lower lane, up through the far gap.
 				var p: Zampano = ctx.player
-				if p.gy < 6 and p.gx < 19:
-					return {"target": SvProjection.Vec2.new(12.5, 7.5)}
-				if p.gy >= 6 and p.gx < 19.8:
+				if p.gy < 7.2 and p.gx < 19:
+					return {"target": SvProjection.Vec2.new(12.5, 7.8)}
+				if p.gy >= 7.2 and p.gx < 19.8:
 					return {"target": SvProjection.Vec2.new(20.5, 7.6)}
 				return null,
-			"onUpdate": func(ctx: StoryScene, _w: WalkStep.WalkState, dt: float) -> void:
+			"onPerform": func(ctx: StoryScene, w: WalkStep.WalkState, mode: String) -> bool:
+				# A deliberate return to the pug: left his side, back within reach for a moment, then a fresh press. Never
+				# the press that was queued before, never a second time.
+				var paw: Dictionary = sc["paw"]
+				if mode != "scene" and mode != "bark":
+					return false
+				if not paw["armed"] or paw["answered"] or w.time - float(paw["armedAt"]) < 0.3:
+					return false
+				if Helpers.dist_to(ctx, SvProjection.Vec2.new(ctx.actor("bag").gx, ctx.actor("bag").gy)) > 2.0:
+					return false
+				paw["answered"] = true
+				paw["armed"] = false
+				ctx.player.face(SvProjection.dir_from_grid_vector(ctx.actor("bag").gx - ctx.player.gx,
+					ctx.actor("bag").gy - ctx.player.gy, ctx.player.facing))
+				ctx.interrupt([Ch1._paw_ask()] as Array[Step])
+				return true,
+			"onUpdate": func(ctx: StoryScene, w: WalkStep.WalkState, dt: float) -> void:
 				var p: Zampano = ctx.player
+				var bag: Actor = ctx.actor("bag")
+				sbrim_off.call(ctx)
+				# The optional exchange: arms only after he has left the pug and come back to stand by him.
+				var paw: Dictionary = sc["paw"]
+				var near: float = JsMath.hypot(bag.gx - p.gx, bag.gy - p.gy)
+				if not paw["left"] and near > 3.4:
+					paw["left"] = true
+				if paw["left"] and not paw["answered"] and near < 1.8:
+					paw["near"] = float(paw["near"]) + dt
+				else:
+					paw["near"] = 0.0
+				if paw["left"] and not paw["armed"] and not paw["answered"] and float(paw["near"]) >= 0.5:
+					paw["armed"] = true
+					paw["armedAt"] = w.time
+					ctx.notice("BAGNASKIZ WAITS. PRESS THE ROUND BUTTON TO FACE HIM" if ctx.game.input.using_touch
+						else "BAGNASKIZ WAITS. PRESS J TO FACE HIM", Config.C.orange)
+				elif paw["armed"] and near > 2.4:
+					paw["armed"] = false
 				# Jack cuts him off at the next opening on the direct path.
 				if cut_gate.call(ctx):
 					var jack: Actor = ctx.actor("jack")
@@ -390,19 +554,11 @@ static func script_1_3() -> Array[Step]:
 					var was: int = sc["cutOff"]
 					sc["cutOff"] = was + 1
 					if was == 0:
-						ctx.notice("JACK CUTS HIM OFF. THE HEDGE IS ALWAYS OPEN", C.orange)
-				# From the lower lane he can hear Jack telling the same joke on the other side.
-				if p.gy > 6.6:
-					sc["jokeT"] -= dt
-					if sc["jokeT"] <= 0:
-						sc["jokeT"] = 2.4
-						var k: int = sc["j"]
-						sc["j"] = k + 1
-						ctx.say(jokes[k % jokes.size()], SvProjection.Vec2.new(p.gx - 0.5, 5.4), "#f0b060"),
+						ctx.notice("JACK CUTS HIM OFF. THE HEDGE IS ALWAYS OPEN", C.orange),
 		}),
-		S.fx({"flags": {"longWay": true}}),
-		S.card("THE LONG WAY", "TO HIS OWN NEIGHBOUR'S GATE", {"color": C.orange, "seconds": 2}),
-		S.say("zampano", "THERE WAS A BOWL, AND IT WAS ALWAYS ONE STEP AWAY.", {"remembered": true}),
+		# At the gate: the first bowl memory, shown and kept once, with no tap asked.
+		S.fx({"flags": {"longWay": true}, "remembered": "THERE WAS A BOWL, AND IT WAS ALWAYS ONE STEP AWAY."}),
+		S.card("", "THERE WAS A BOWL, AND IT WAS ALWAYS ONE STEP AWAY.", {"color": C.orange, "seconds": 2.6}),
 	]
 
 
