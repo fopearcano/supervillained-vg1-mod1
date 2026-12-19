@@ -1,0 +1,29 @@
+# Baseline queue results (63faa6f)
+
+| step | exit | seconds | what / result |
+|---|---:|---:|---|
+| 01-verify | 0 | 1459 | `npm run verify` : official gate: tools typecheck + 201 tool tests, prepare, 2382 unit tests, sounds/edition-filter/tools-data/version/record-config/licenses checks, full smoke (all sub-levels, all groups, edition groups) |
+| 02-lock-check | 0 | 395 | `npm run lock -- check` : both whole-campaign playtests, their saves and the 51 captures identical to docs/baselines/ ("the locks hold: identical to the baselines", 6.6 min) |
+| 03-playtest-first-knight | 0 | 376 | `npm run playtest -- --skill=0.7 --ending=knight --choice=first --seed=1 --out=SV-Bowl/Run/baseline/playtest-first-knight.md --save=SV-Bowl/Run/baseline/save-first-knight.json` : whole campaign, skill 0.7, choice first, ending knight, seed 1: **byte-identical** to docs/baselines/playtest-first.md and save-first.json (compare-playtest: no difference; compare-save: equal) |
+| 04-playtest-first-alpha | 0 | 402 | `npm run playtest -- --skill=0.7 --ending=alpha --choice=first --seed=1 --out=SV-Bowl/Run/baseline/playtest-first-alpha.md --save=SV-Bowl/Run/baseline/save-first-alpha.json` : same, ending alpha: 36.5 min game time, ending ALPHA (THE WITNESS); 7.8 takes 51 s (the autopilot waits out the 16 s call window); no committed baseline exists for it, this is the first |
+| 05-playtest-pre13-save | 0 | 9 | `npm run playtest -- --skill=0.7 --ending=knight --choice=first --seed=1 --from=1.1 --to=1.2 --out=SV-Bowl/Run/baseline/playtest-1.1-1.2.md --save=SV-Bowl/Run/baseline/save-after-1.2.json` : 1.1-1.2 only -> baseline/save-after-1.2.json (the state a 1.3 pilot starts from: completed 1.1, 1.2; no flags; meters 22/22/70/50) |
+| 06-playtest-1.3-skill0.7 | 0 | 7 | `npm run playtest -- --skill=0.7 --ending=knight --choice=first --seed=1 --from=1.3 --to=1.3 --out=SV-Bowl/Run/baseline/playtest-1.3-skill0.7.md --save=SV-Bowl/Run/baseline/save-after-1.3-skill0.7.json` : 1.3 alone from a fresh save (debug entry): 19 s, walk 13 s, 0 treats eaten; flags pawOffered + longWay; Supervillained 10 -> 7 |
+| 07-playtest-1.3-skill0.3 | 0 | 7 | `npm run playtest -- --skill=0.3 --ending=knight --choice=random --seed=1 --from=1.3 --to=1.3 --out=SV-Bowl/Run/baseline/playtest-1.3-skill0.3-random.md --save=SV-Bowl/Run/baseline/save-after-1.3-skill0.3.json` : 1.3 alone, skill 0.3, choice random: 16 s, walk 10 s, 0 treats, same flags |
+| 08-playtest-8.3-8.4-knight | 0 | 26 | `npm run playtest -- --skill=0.7 --ending=knight --choice=first --seed=1 --from=8.3 --to=8.4 --out=SV-Bowl/Run/baseline/playtest-8.3-8.4-knight.md` : 8.3-8.4 alone (debug entry, no 7.8 played so flags unset): 8.3 8 s (walk 3), 8.4 125 s (walk 114), 27 treats eaten, 1 restart, 8 caught; ending id ALPHA because oath unset |
+| 09-playtest-8.3-8.4-alpha | 0 | 28 | `npm run playtest -- --skill=0.7 --ending=alpha --choice=first --seed=1 --from=8.3 --to=8.4 --out=SV-Bowl/Run/baseline/playtest-8.3-8.4-alpha.md` : identical numbers (the ending policy only acts at 7.8) |
+| 10-smoke-scenes | 0 | 22 | `npm run smoke -- 1.2 1.3 1.5 8.3 8.4` : smoke 1.2 1.3 1.5 8.3 8.4: each script ran to its end, no texture missing, 0 errors |
+| 11-smoke-groups | 0 | 105 | `npm run smoke -- progress menus keys controls walk toll trick kit` : smoke groups progress menus keys controls walk toll trick kit: ok, 0 errors |
+| 12-smoke-edition | 0 | 19 | `npm run smoke -- --edition=greenzone` : smoke --edition=greenzone (menus-walk, walk): ok |
+| 13-smoke-1.3-auto | 0 | 5 | `npm run smoke -- 1.3 --auto --seed=1` : smoke 1.3 --auto: 18.7 s under the autopilot, choice "(OFFER THE PAW) PARDON." |
+| 14-build-web | 1 | 4 | `npm run build` : FAILED in 4 s: my isolated XDG_DATA_HOME hid the export templates ("No export template found ... web_nothreads_*.zip"). Not a game failure; re-run as 14b after linking the templates into the profile |
+| 15-playtest-1.1-1.3-refuse | 0 | 9 | `npm run playtest -- --skill=0.7 --ending=knight --choice=last --seed=1 --from=1.1 --to=1.3 --out=SV-Bowl/Run/baseline/playtest-1.1-1.3-choice-last.md --save=SV-Bowl/Run/baseline/save-after-1.3-choice-last.json` : 1.1-1.3 with choice last (look past the pug): no pawOffered flag, no -3 (Supervillained stays 22), longWay set; 1.3 21 s (walk 16), 5 treats eaten in 1.2, 0 in 1.3 -> baseline/save-after-1.3-choice-last.json |
+| 16-trace-1.3 | 0 | 13 | `npm run trace -- --story=1.3 --seed=1 --max=420` : step trace, baseline/traces/story-1.3.jsonl (3600 steps; the 1.3 part is steps 1-1134) |
+| 17-trace-8.3 | 0 | 16 | `npm run trace -- --story=8.3 --seed=1 --max=420` : baseline/traces/story-8.3.jsonl (8.3 = steps 1-482) |
+| 18-trace-1.5 | 0 | 13 | `npm run trace -- --story=1.5 --seed=1 --max=420` : baseline/traces/story-1.5.jsonl (1.5 = steps 1-382) |
+| 19-trace-gz-ambush | 0 | 14 | `npm run trace -- --greenzone --inputs=scripts/godot/inputs/greenzone-ambush.json` : park trace on scripts/godot/inputs/greenzone-ambush.json -> baseline/traces/greenzone-greenzone-ambush.jsonl |
+| 20-trace-gz-walk | 0 | 8 | `npm run trace -- --greenzone --inputs=scripts/godot/inputs/greenzone-walk.json` : park trace on greenzone-walk.json -> baseline/traces/greenzone-greenzone-walk.jsonl |
+| 21-smoke-greenzone-web | 1 | 5 | `npm run smoke:greenzone` : FAILED in 5 s: same isolated-profile cause as 14 |
+| 22-websmoke-full | 1 | 4 | `npm run websmoke -- --full` : FAILED in 4 s: same cause |
+| 14b-build-web | 0 | 6 | `npm run build` : npm run build (web preset) after linking the templates: exit 0; copied to SV-Bowl/Run/reference-web-63faa6f (117 MB, the playable reference) |
+| 21b-smoke-greenzone-web | 0 | 53 | `npm run smoke:greenzone` : the Green Zone edition exported and played in Chromium by keys: websmoke ok (PWA offline checks ok) |
+| 22b-websmoke-full | 0 | 50 | `npm run websmoke -- --full` : the full game web build played in Chromium: websmoke ok |

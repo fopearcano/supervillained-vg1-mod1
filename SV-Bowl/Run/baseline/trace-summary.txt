@@ -1,0 +1,24 @@
+Autopilot traces (seed 1, skill 0.7, choice first); the autopilot skips entry cards; each segment is the running step kind, 60 steps = 1 s.
+
+== 1.3: 1134 steps (18.9 s) of 3600 traced
+   CardStep 1-29 (0.5s); SayStep 30-58 (0.5s); Object 59-88 (0.5s); SayStep 89-145 (0.9s); Object 146-146 (0.0s); AskStep 147-180 (0.6s); SayStep 181-265 (1.4s); Object 266-266 (0.0s); SayStep 267-293 (0.5s); WalkStep 294-1060 (12.8s); Object 1061-1061 (0.0s); CardStep 1062-1090 (0.5s); SayStep 1091-1119 (0.5s); None 1120-1134 (0.2s)
+   walk path every 90 steps (step,gx,gy): [(294, 12.4, 3.5), (384, 12.5, 5.9), (474, 12.5, 6.1), (564, 12.5, 5.9), (654, 12.5, 6.1), (744, 12.5, 6.0), (834, 12.4, 7.8), (924, 15.9, 10.5), (1014, 20.5, 7.3), (1060, 21.0, 4.1)]
+   flags at end: {'pawOffered': True, 'longWay': True}  meters {'sentiment': 20, 'supervillained': 7, 'grace': 70, 'standing': 50} 
+
+== 8.3: 482 steps (8.0 s) of 3600 traced
+   SayStep 1-113 (1.9s); Object 114-114 (0.0s); CardStep 115-143 (0.5s); WalkStep 144-273 (2.2s); Object 274-274 (0.0s); SayStep 275-289 (0.2s); CardStep 290-318 (0.5s); SayStep 319-347 (0.5s); WalkStep 348-377 (0.5s); Object 378-378 (0.0s); SayStep 379-407 (0.5s); Object 408-409 (0.0s); CardStep 410-438 (0.5s); SayStep 439-467 (0.5s); None 468-482 (0.2s)
+   flags at end: {'lawnHeld': True}  meters {'sentiment': 20, 'supervillained': 35, 'grace': 70, 'standing': 50} 
+
+== 1.5: 382 steps (6.4 s) of 3600 traced
+   Object 1-1 (0.0s); CardStep 2-30 (0.5s); SayStep 31-59 (0.5s); AskStep 60-93 (0.6s); SayStep 94-150 (0.9s); WalkStep 151-231 (1.4s); Object 232-233 (0.0s); SayStep 234-290 (0.9s); Object 291-338 (0.8s); CardStep 339-367 (0.5s); None 368-382 (0.2s)
+   flags at end: {'ballPromise': True}  meters {'sentiment': 23, 'supervillained': 10, 'grace': 70, 'standing': 50} 
+
+
+Observation (1.3 autopilot, not a player): the walk of 12.8 s holds a **stall of about 7 s at the hedge gap**: steps 366-594 stand still at (12.5, 6.07),
+then wobble at (12.4-12.7, 5.9-6.5) until step ~800, then it goes on (12.4, 7.8) -> (15.9, 10.5) -> (20.5, 7.3) -> gate 8 at step 1060. Probable cause (inferred from
+the pilot at `ch1.gd:374-381`, NOT tested): once gy >= 6 the pilot's second leg aims east at (20.5, 7.6) from inside the one-tile gap and pushes into its wall.
+So the baseline "16 s walk" overstates the route (about 8 s of real movement) and says nothing about whether a human passes the gap cleanly. PENDING: a human or a
+keyboard-scripted pass through gap 6 in portrait and landscape (01).
+Entry: 1.3 under the autopilot reaches its first live step after 293 steps (4.9 s) of forced content (card, 3 says, a move, the forced ask, CLONG, Watson); 8.3 after
+143 steps (2.4 s) (1.9 s of say lines then one card); 1.5's walk starts after 150 steps (2.5 s). These are autopilot-paced (it advances each line at once): a human needs
+the real reading time and taps.

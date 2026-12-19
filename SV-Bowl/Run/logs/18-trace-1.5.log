@@ -1,0 +1,7 @@
+### 18-trace-1.5: npm run trace -- --story=1.5 --seed=1 --max=420
+
+> supervillained@0.1.0 trace
+> bash scripts/godot/trace.sh --story=1.5 --seed=1 --max=420
+
+runner trace 1.5: ok (exit 0; 0 errors, 0 warnings logged, 0 environment messages ignored)
+trace: build/traces/story-1.5.jsonl (3600 steps)

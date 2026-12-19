@@ -1,0 +1,50 @@
+### 22-websmoke-full: npm run websmoke -- --full
+
+> supervillained@0.1.0 websmoke
+> node scripts/godot/web_smoke.mjs --full
+
+websmoke: exporting "Web"
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[   0% ] [90m[1mfirst_scan_filesystem[22m | Started Project initialization (5 steps)[39m[0m
+[   0% ] [90m[1mfirst_scan_filesystem[22m | Scanning file structure...[39m[0m
+[  16% ] [90m[1mfirst_scan_filesystem[22m | Loading global class names...[39m[0m
+[  33% ] [90m[1mfirst_scan_filesystem[22m | Verifying GDExtensions...[39m[0m
+[  50% ] [90m[1mfirst_scan_filesystem[22m | Creating autoload scripts...[39m[0m
+[  66% ] [90m[1mfirst_scan_filesystem[22m | Initializing plugins...[39m[0m
+[  83% ] [90m[1mfirst_scan_filesystem[22m | Starting file scan...[39m[0m
+[92m[ DONE ][39m [1mfirst_scan_filesystem[22m
+[0m
+ERROR: Cannot export project with preset "Web" due to configuration errors:
+No export template found at the expected path:
+/home/user/supervillained-vg1-mod1/build/xdg-baseline/godot/export_templates/4.8.stable/web_nothreads_debug.zip
+No export template found at the expected path:
+/home/user/supervillained-vg1-mod1/build/xdg-baseline/godot/export_templates/4.8.stable/web_nothreads_release.zip
+
+   at: _fs_changed (editor/editor_node.cpp:1471)
+ERROR: Project export for preset "Web" failed.
+   at: _fs_changed (editor/editor_node.cpp:1487)
+cannot connect to daemon at tcp:5037: Address family not supported by protocol
+export: "Web" failed (log: build/export-index.html.log)
+node:internal/errors:983
+  const err = new Error(message);
+              ^
+
+Error: Command failed: bash scripts/godot/export.sh web
+    at genericNodeError (node:internal/errors:983:15)
+    at wrappedFn (node:internal/errors:537:14)
+    at checkExecSyncError (node:child_process:916:11)
+    at execFileSync (node:child_process:952:15)
+    at file:///home/user/supervillained-vg1-mod1/scripts/godot/web_smoke.mjs:91:3
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5) {
+  status: 1,
+  signal: null,
+  output: [ null, null, null ],
+  pid: 20367,
+  stdout: null,
+  stderr: null
+}
+
+Node.js v22.23.5

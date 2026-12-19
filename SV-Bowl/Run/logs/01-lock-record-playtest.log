@@ -1,0 +1,8 @@
+
+> supervillained@0.1.0 lock
+> node scripts/godot/lock.mjs record playtest
+
+playtest "first": exit 0. Game time 36.5 min over 36 sub-levels. Ending reached: KNIGHT. / Sub-levels not finished: 0. Flagged: 0. Page errors: 0. Math.random draws: 591333.
+playtest "random": exit 0. Game time 36.5 min over 36 sub-levels. Ending reached: KNIGHT. / Sub-levels not finished: 0. Flagged: 0. Page errors: 0. Math.random draws: 588718.
+baselines recorded in /home/user/supervillained-vg1-mod1/docs/baselines/
+6.7 min

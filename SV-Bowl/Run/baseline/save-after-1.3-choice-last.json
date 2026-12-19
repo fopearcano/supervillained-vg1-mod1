@@ -1,0 +1,55 @@
+{
+  "supervillained:story": {
+    "version": 3,
+    "completed": [
+      "1.1",
+      "1.2",
+      "1.3"
+    ],
+    "meters": {
+      "sentiment": 22,
+      "supervillained": 22,
+      "grace": 70,
+      "standing": 50
+    },
+    "flags": {
+      "longWay": true
+    },
+    "book": {
+      "marvels": [],
+      "items": [],
+      "values": [],
+      "remembered": [
+        "THERE WAS A BUCKET, AND IT FELT LIKE A HELMET.",
+        "AND A DOG DREAMS LECTURES.",
+        "THERE WAS A GATE, AND IT WAS A CHIHUAHUA.",
+        "THERE WAS A BOWL, AND IT WAS ALWAYS ONE STEP AWAY."
+      ],
+      "shards": [
+        "COURAGE: GO ON, EVEN TREMBLING",
+        "A GREAT HEART: SIZE DOES NOT COUNT",
+        "WISDOM: ASK IF IT IS PRUDENT",
+        "SELF-RESPECT: A POOR KNIGHT IS STILL A KNIGHT",
+        "HONOUR: DO NOT TURN BACK"
+      ]
+    },
+    "band": {
+      "found": [],
+      "radiator": false
+    },
+    "kit": {
+      "found": []
+    },
+    "belly": {
+      "treats": 5,
+      "poops": 0,
+      "shooed": 0,
+      "digestion": 17.5
+    },
+    "abilities": [],
+    "coins": 0,
+    "playTime": 58.91666666666461,
+    "savedAt": 1767268800000,
+    "notice": null
+  }
+}

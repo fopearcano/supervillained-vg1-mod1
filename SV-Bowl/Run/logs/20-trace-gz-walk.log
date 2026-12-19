@@ -1,0 +1,7 @@
+### 20-trace-gz-walk: npm run trace -- --greenzone --inputs=scripts/godot/inputs/greenzone-walk.json
+
+> supervillained@0.1.0 trace
+> bash scripts/godot/trace.sh --greenzone --inputs=scripts/godot/inputs/greenzone-walk.json
+
+runner trace: ok (exit 0; 0 errors, 0 warnings logged, 0 environment messages ignored)
+trace: build/traces/greenzone-greenzone-walk.jsonl (1060 steps)

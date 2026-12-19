@@ -1,0 +1,27 @@
+### 14-build-web: npm run build
+
+> supervillained@0.1.0 build
+> bash scripts/godot/export.sh web
+
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[   0% ] [90m[1mfirst_scan_filesystem[22m | Started Project initialization (5 steps)[39m[0m
+[   0% ] [90m[1mfirst_scan_filesystem[22m | Scanning file structure...[39m[0m
+[  16% ] [90m[1mfirst_scan_filesystem[22m | Loading global class names...[39m[0m
+[  33% ] [90m[1mfirst_scan_filesystem[22m | Verifying GDExtensions...[39m[0m
+[  50% ] [90m[1mfirst_scan_filesystem[22m | Creating autoload scripts...[39m[0m
+[  66% ] [90m[1mfirst_scan_filesystem[22m | Initializing plugins...[39m[0m
+[  83% ] [90m[1mfirst_scan_filesystem[22m | Starting file scan...[39m[0m
+[92m[ DONE ][39m [1mfirst_scan_filesystem[22m
+[0m
+ERROR: Cannot export project with preset "Web" due to configuration errors:
+No export template found at the expected path:
+/home/user/supervillained-vg1-mod1/build/xdg-baseline/godot/export_templates/4.8.stable/web_nothreads_debug.zip
+No export template found at the expected path:
+/home/user/supervillained-vg1-mod1/build/xdg-baseline/godot/export_templates/4.8.stable/web_nothreads_release.zip
+
+   at: _fs_changed (editor/editor_node.cpp:1471)
+ERROR: Project export for preset "Web" failed.
+   at: _fs_changed (editor/editor_node.cpp:1487)
+cannot connect to daemon at tcp:5037: Address family not supported by protocol
+export: "Web" failed (log: build/export-index.html.log)

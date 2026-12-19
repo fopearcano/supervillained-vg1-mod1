@@ -1,0 +1,37 @@
+### 22b-websmoke-full: npm run websmoke -- --full
+
+> supervillained@0.1.0 websmoke
+> node scripts/godot/web_smoke.mjs --full
+
+websmoke: exporting "Web"
+export: Web -> build/web/index.html (8.0K)
+websmoke: the engine started in 6103 ms
+ok   the title is drawn (25249 colours)
+ok   the backdrop is drawn behind the title (the commonest colour covers 2.6 %)
+ok   no page or console error
+ok   no failed request
+ok   no 404 nor HTML for a file
+ok   the export has index.manifest.json (the PWA)
+ok   the export has index.service.worker.js (the PWA)
+ok   the export has index.offline.html (the PWA)
+websmoke: import: the engine started in 7920 ms
+ok   the page links the PWA manifest
+ok   the import's mark is written (user files: storage/coins.json, storage/records.json, storage/settings.json, storage/story.json, storage/web-import.mark)
+ok   the mark lists what came in (settings, coins, records, story)
+ok   settings: brought in with the TS's text byte for byte (275 characters)
+ok   records: brought in with the TS's text byte for byte (42 characters)
+ok   coins: brought in with the TS's text byte for byte (2 characters)
+ok   story: brought in with the TS's text byte for byte (3817 characters)
+ok   another game's item is left out
+ok   the service worker is registered and active (http://127.0.0.1:5197/index.service.worker.js)
+ok   a brought-in file removed while the game is closed
+ok   a file there is not replaced on the next visit (coins: 17)
+ok   a removed save is not brought back on the next visit
+ok   an item added to localStorage later is not brought in
+ok   the mark is as the first visit left it
+ok   localStorage is left as it was (only read)
+ok   the page starts offline from the service worker's cache (7080 ms)
+ok   offline, the engine's files came from the cache (outside it: index.png)
+ok   no page or console error in the import's pages
+websmoke: screenshots in build/shots/web/ (43972 ms)
+websmoke: ok

@@ -1,0 +1,7 @@
+### 19-trace-gz-ambush: npm run trace -- --greenzone --inputs=scripts/godot/inputs/greenzone-ambush.json
+
+> supervillained@0.1.0 trace
+> bash scripts/godot/trace.sh --greenzone --inputs=scripts/godot/inputs/greenzone-ambush.json
+
+runner trace: ok (exit 0; 0 errors, 0 warnings logged, 0 environment messages ignored)
+trace: build/traces/greenzone-greenzone-ambush.jsonl (2882 steps)

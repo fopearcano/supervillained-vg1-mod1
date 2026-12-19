@@ -1,0 +1,6 @@
+### 14b-build-web: npm run build
+
+> supervillained@0.1.0 build
+> bash scripts/godot/export.sh web
+
+export: Web -> build/web/index.html (8.0K)

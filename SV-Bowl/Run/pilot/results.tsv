@@ -1,0 +1,5 @@
+01-verify-final	1	952	npm run verify
+01-lock-check-final	0	394	npm run lock -- check
+01-record-chapters-check	0	3	npm run record-chapters -- --only=1.3 --literals=ch1 --check
+02-smoke-menus	0	26	npm run smoke -- menus
+02-verify-final	0	947	npm run verify

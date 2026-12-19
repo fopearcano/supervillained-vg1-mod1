@@ -1,0 +1,45 @@
+{
+  "supervillained:story": {
+    "version": 3,
+    "completed": [
+      "1.3"
+    ],
+    "meters": {
+      "sentiment": 20,
+      "supervillained": 7,
+      "grace": 70,
+      "standing": 50
+    },
+    "flags": {
+      "pawOffered": true,
+      "longWay": true
+    },
+    "book": {
+      "marvels": [],
+      "items": [],
+      "values": [],
+      "remembered": [
+        "THERE WAS A BOWL, AND IT WAS ALWAYS ONE STEP AWAY."
+      ],
+      "shards": []
+    },
+    "band": {
+      "found": [],
+      "radiator": false
+    },
+    "kit": {
+      "found": []
+    },
+    "belly": {
+      "treats": 0,
+      "poops": 0,
+      "shooed": 0,
+      "digestion": 0
+    },
+    "abilities": [],
+    "coins": 0,
+    "playTime": 15.583333333333687,
+    "savedAt": 1767268800000,
+    "notice": null
+  }
+}

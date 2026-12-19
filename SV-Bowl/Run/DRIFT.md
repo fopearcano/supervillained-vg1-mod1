@@ -1,0 +1,53 @@
+# Drift between the kit and the accepted port (prompt 00)
+
+Kit = `SV-Bowl/` as committed in `63faa6f`. Port = the live game. The port is authoritative (START-HERE, BOWL.md, INVENTORY.md all say so).
+
+## Repository and process drift
+
+| # | Kit says | Actual | Handling |
+|---|---|---|---|
+| R1 | "Leave the kit untracked", "never stage this kit" | `SV-Bowl/` is **tracked and committed** in HEAD `63faa6f` ("Add files via upload", 37 files, also at `origin/godot-port` and `origin/claude/blissful-darwin-201yw1`). It is the only commit after the port's ledger `a48eab3`; `git diff a48eab3 HEAD -- . ':!SV-Bowl'` is empty. | The rule becomes: no batch commit touches `SV-Bowl/` (stage by explicit paths, never `git add -A`). `SV-Bowl/Run/` is untracked and kept out of `git status` by `.git/info/exclude` (local, not committed). |
+| R2 | work on a local branch `bowl-and-character` | created at `63faa6f`. The session also names `claude/blissful-darwin-201yw1` (same SHA) as its development branch; nothing was committed or pushed on either in prompt 00. | Later prompts commit on `bowl-and-character` only (the user's instruction); no push. |
+| R3 | "godot-port records the completed switch-over" | local `godot-port` is at `a48eab3` (stale by the kit commit); `origin/godot-port` is `63faa6f`. | Base = `63faa6f` = `a48eab3` + kit. |
+| R4 | Windows checkout, extract the ZIP | this session is a Linux cloud container (bash); the project's own scripts are bash, so the same npm scripts ran. | Recorded. Windows behaviour not exercised (PENDING: the owner's machine). |
+| R5 | a previous revision kit may have been used | none found: the repo is shallow (79 commits), no commit after `a48eab3` except the kit, no `SV-Bowl/Run`, no story/chapter change since the port (chapter files last touched by the port; `4bc1610` changed 5 type annotations only). | Nothing to isolate or carry over. |
+| R6 | links to GitHub `godot-port` files | read locally instead (network not needed). | none |
+
+## Content drift (kit vs. live)
+
+| # | Kit | Live | Effect |
+|---|---|---|---|
+| C-ids | 37 scene IDs, titles, categories | **identical** (`baseline/scene-id-comparison.txt`) | none |
+| C-inv | 292 say, 117 cards, 11 asks across 36 scripted scenes | 282 `say` + 10 `prof` = 292, 117 cards, 11 asks (skeleton fixtures, held equal to live scripts by `test_chapter_scripts.gd`, 2382 tests green) | none |
+| C-eng | 8 chapter frames, 2 endings | all 8 `ch.intro` / `ch.professor.text` exist; endings THE KNIGHT (`oath=="enforced"`) / THE WITNESS (`alpha`) | live copy differs from FRAMING.md's proposals; that is the work of 13 |
+| C-1.5 | the sentence belongs at 1.5·01, after the Venice aside | absent; the slot is between the last `S.prof` and `S.wait(0.8)` (`ch1.gd:555-556`); there is **no** `S.say("zampano", ...)` in that position today | 02 |
+| C-1.3a | "reuse existing drinking pose" for the other dog | Sbrimbrulon has no drinking behaviour (only `goto`); no pug/other-dog `drink` clip exists; Zampano's `drink` is his `eat` clip | 01 must reuse `eat` or a gesture; no new art |
+| C-1.3b | scare: gang springs out, Watson shoves, "bark to recover early" | no scare exists in story code; the Green Zone ambush is park-only (`systems/green_zone/`) | 01 builds it from walk hooks (`onUpdate`, `onAction`, `set_behavior`, `start_action("scared")`); the 1.3 walk has no `onAction` today, so BARK = `Combat.bark` ("WOOF!") |
+| C-1.3c | "no dialogue to dismiss after entry" | today: sub-level card (tap) + timed card + 4 says + a forced `S.ask` before the first live walk | 01 |
+| C-1.3d | memory "THERE WAS A BOWL..." shown once without an extra dismissal | live: `S.card("THE LONG WAY"...)` (2 s) then `S.say("zampano", ..., remembered)`, a tap-advanced line | 01 must carry the remembered string through the card or a non-blocking effect |
+| C-1.3e | pug "stays put until deliberately returned to" | the pug is placed idle; the optional `S.ask` would need `ctx.interrupt`-style re-entry; 1.3 has no interact trigger today and whether the engine has a reusable 'interact with actor' hook was not checked (PENDING, read `story_scene.gd` interrupt path in 01) | 01 (PILOT.md checks) |
+| C-1.2/1.3 | "align last 1.2 movement marker with 1.3 start so the player never walks the same gate twice" | 1.2 ends at marker 1 (13.5, 3.5); 1.3 re-places the dog at (10.5, 3.5) after two glitches and a card | 01/02 |
+| C-8.4 | "verify the bowl still exists after the neighbourhood reload" | it does not: `set_stage` destroys the world; 8.4 places only Santina and the ball | 12 (stage the same bowl with `Helpers.place_object` at the accessible spot) |
+| C-8.3 | "wait for the real path to open" | live: Bagnaskiz `goto` (14.5, 4.6) at speed 1.4 then a forced card+say; the lane is opened before the DRINK walk starts, but a `say("bag","...")` and card precede it | 12 |
+| C-toll-5 | "5.2 spent bolts" | `QUARRELS_ERRAND` calls them bolts/quarrels | naming only |
+| C-toll-79 | "7.9 ash pickups" | `ASHES_ERRAND` things are plunder (enamel, paten, reliquary, samite) + church lamps; **count PENDING** (literal reads 13; validator needs >= need+2 = 14; helper said 16) | read at runtime before 11 |
+| C-toll-lean | "match the toll actor's short lean or paw pose where legible" | no lean or paw pose exists; the toll uses facing + the `eat` clip; lawn pug "paw over the bowl" is a text line + `emote("bark")` | 03-07, 11 may reuse `eat`; leave if it reads |
+| C-toll-snd | "distinct bell and bucket sounds" (QA 03-07, 11) | the toll plays "warning"/"laser"/"hit"; "CLONG." is text + "hit"; the harbour bell/bucket recognition is a text popup only in 3.1 (+"clang" sound every 3.2 s) and 4.2 | note for 04/05 |
+| C-recorder | "Godot-side recording process" for changed reference data | no recorder exists for `campaign/{skeleton,text,literals}` fixtures (they are TS-recorded goldens); `record_config.gd` exists for config only | 01 must write the smallest test-only recorder or mark the gate pending; **any script edit fails `test_chapter_scripts.gd` until then** |
+| C-replay | lesson notices readable on replay | hidden on replay (held Book entries do not notify) | see CUES.md B |
+| C-AUTO | "skill 0.7 / seed 1 / knight" diagnostics | the archived reports are exactly that (`docs/baselines/playtest-*.md`): 1.3 = 22 s (walk 16), 8.3 = 8 s (walk 3), level 1 = 77 s (36 s action) | baseline for the floor |
+| C-lawn | "two lawn layouts" | `neighborhood` staged two ways (1.3 vs 8.3; BASELINE-TRACE 1). The map key `lawn` (18 x 26) exists but no chapter loads it. Interpretation assumed: the two *stagings*; PENDING if the owner meant the unused map. | recorded |
+
+## After prompt 01 (1.3 pilot)
+
+| # | Status |
+|---|---|
+| C-1.3a | the other dog: `eat` clip + drink sound + invitation bubble (no new clip); sip readability PENDING (human) |
+| C-1.3b | the scare is composed from walk hooks (`onUpdate`, `onBlow`, `start_action("scared")`, `Config.AMBUSH.SCARE_TIME`); no park code, no new helper |
+| C-1.3c | no dialogue, ask or card between the entry card and the walk home; one timed caption at the exit |
+| C-1.3d | memory via `S.fx({"remembered"})` + a 2.6 s caption (tap skips after 0.4 s, none asked); stored once (tested) |
+| C-1.3e | the optional exchange uses `onPerform` (the band spot's pattern: a deliberate press beside it) with its own guards; `ctx.interrupt([S.ask])`; 1.3 had no interact trigger and the engine has no generic one: a purpose-built guard, kept inside the scene |
+| C-1.2/1.3 | recorded for 02 in REVISION-LOG entry 01 (nothing changed in 1.2) |
+| C-recorder | `godot/tools/record_chapter_fixtures.gd` written, byte-faithful on five unchanged scenes; later prompts re-record their scenes with it (`--only=<ids> --literals=<stem>`); `chapters.json` (metadata) is not written by it: a change of a scene's title/`happens`/`source` also needs `story_chapters/chapters.json` and must be done by a recorder extension (13) |
+| new | `test_ch1_hooks.gd`'s TS-recorded `1.3-lane` case is retired (test names it); `docs/AUTOMATION.md` untouched (no new Sv name) |
+| new | the entry card (`happens`) of 1.3 still says "FOR ZAMPANO THERE IS A TOLL: A PAW, AND THE USUAL APOLOGY ... PAY IT, OR FIND ANOTHER WAY HOME": it now reads as an invitation to an optional act; left for the framing pass (13) |

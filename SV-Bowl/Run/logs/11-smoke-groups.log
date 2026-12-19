@@ -1,0 +1,300 @@
+### 11-smoke-groups: npm run smoke -- progress menus keys controls walk toll trick kit
+
+> supervillained@0.1.0 smoke
+> bash scripts/godot/smoke.sh progress menus keys controls walk toll trick kit
+
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[environment-ink] new art: loaded 15/15 delivered zones
+smoke progress
+  ok   the full game's flow and story
+  ok   6.1 fades Sentiment on entry (38)
+  ok   nothing the scene changes is saved half way through
+  ok   the story pause's rows (RESUME, RESTART SCENE, SKIP SCENE, WONDERS BOOK, SOUND:, TEXT:, CONTROLS, QUIT TO TITLE)
+  ok   RESTART SCENE asks first; NO goes back to the pause with the attempt untouched (ConfirmScene -> StoryPauseScene, choice kept: true)
+  ok   RESTART SCENE, YES: starts 6.1 again (ConfirmScene -> StoryScene)
+  ok   RESTART SCENE drops the attempt's choices (supervillained 10)
+  ok   the feeling fades once, not once per attempt (38)
+  ok   QUIT TO TITLE asks first; NO shows the pause again (ConfirmScene -> StoryPauseScene)
+  ok   QUIT TO TITLE, YES: goes to the title (ConfirmScene)
+  ok   QUIT TO TITLE saves none of the abandoned scene
+  ok   the time played in abandoned attempts is kept (3.2 s)
+  ok   SKIP SCENE asks first; YES marks 6.1 complete (ConfirmScene)
+  ok   SKIP SCENE keeps what was done, once (supervillained 18, sentiment 38)
+  ok   the Green Zone's pause as the story's 1.0 offers SKIP SCENE (RESUME, RESTART, SKIP SCENE, SOUND:, MUSIC:, SOUNDS:, CONTROLS, QUIT TO TITLE)
+  ok   SKIP SCENE in the walk asks first; YES goes to 1.1's card, with no score in between (ConfirmScene -> StoryCardScene)
+  ok   SKIP SCENE in the walk completes 1.0 with the walk's coins and time (completed 1.0, coins 7, time 1.0 s)
+  ok   SKIP SCENE in the walk saves no Green Zone record
+  ok   the story goes on into 1.1 (StoryScene 1.1)
+  ok   a version-2 save: CONTINUE shows LEVEL 1 HAS BEEN REWRITTEN first (StoryCardScene: LEVEL 1 HAS BEEN REWRITTEN)
+  ok   a version-2 save plays 1.2, 1.4, 1.5, then goes on to 4.2, skipping what was done (1.2 1.4 1.5 4.2)
+  ok   and saves version 3 with the three scenes done (completed 1.0 1.1 1.3 2.1 2.2 2.3 2.4 3.1 3.2 3.3 3.4 4.1 1.2 1.4 1.5)
+  ok   back to the title, nothing saved (TitleScene)
+  ok   no texture missing (none)
+smoke progress: ok
+runner smoke progress: ok (exit 0; 0 errors, 0 warnings logged, 0 environment messages ignored)
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[environment-ink] new art: loaded 15/15 delivered zones
+smoke menus
+  ok   the full game's flow and story
+  ok   Back pauses the walk
+  ok   the walk outside the story (?skip=game) has no SKIP SCENE (RESUME, RESTART, SOUND: ON, MUSIC: 70%, SOUNDS: 70%, CONTROLS, QUIT TO TITLE)
+  ok   Back resumes the walk
+  ok   the walk's RESTART asks first; Enter on NO says no and shows the pause again (ConfirmScene -> PauseScene)
+  ok   the walk's RESTART asks first; Escape says no and shows the pause again (ConfirmScene -> PauseScene)
+  ok   the walk's RESTART asks first; Back says no and shows the pause again (ConfirmScene -> PauseScene)
+  ok   the walk's RESTART, YES pressed twice: restarted once (GameScene, fresh true, 1 transition(s), 1 walk(s) made)
+  ok   Game Over's RETRY asks first; Escape says no and shows Game Over again (GameOverScene: ConfirmScene -> GameOverScene)
+  ok   Game Over's QUIT TO TITLE asks first; Escape says no and shows Game Over again (GameOverScene: ConfirmScene -> GameOverScene)
+  ok   Game Over's RETRY, YES: the walk starts again (GameScene, fresh true)
+  ok   the walk's QUIT TO TITLE asks first; NO shows the pause again (ConfirmScene)
+  ok   QUIT TO TITLE, YES pressed twice: one title, the game goes on (no errors; 1 title(s))
+  ok   OPTIONS > CONTROLS opens
+  ok   Back closes CONTROLS
+  ok   Back closes OPTIONS and shows the title again
+  ok   OPTIONS saves MUSIC and SOUNDS apart ({"music":1,"sounds":0,"volume":null})
+  ok   the audio buses follow both levels ({"music":0.55,"sfx":0,"master":1})
+  ok   the rows show the new levels (SOUND: ON | MUSIC: 100% | SOUNDS: OFF)
+  ok   OPTIONS > DIFFICULTY cycles CRUSADER, SQUIRE, KNIGHT and saves each (KNIGHT (MEDIUM)|knight|knight; CRUSADER (HARD)|crusader|crusader SQUIRE (EASY)|squire|squire KNIGHT (MEDIUM)|knight|knight)
+  ok   Vibrant Color Ink is the default
+[environment-ink] current art: loaded 15/15 delivered zones
+  ok   OPTIONS > ART: NEW (TEST) loads and saves the vibrant art ({"row":"ART: NEW (TEST)","saved":true,"bank":"new","zones":15,"top":"TitleScene","rebuilt":true,"shown":true})
+  ok   leaving OPTIONS after ART rebuilds the title's backdrop in that art ({"row":"ART: NEW (TEST)","saved":true,"bank":"new","zones":15,"top":"TitleScene","rebuilt":true,"shown":true})
+  ok   ?difficulty=crusader plays one visit at CRUSADER, shown on the row, without saving it ({"game":"crusader","row":"CRUSADER (HARD)","saved":"knight"})
+  ok   the saved ART choice is used at the next start ({"bank":"new","row":"ART: NEW (TEST)"})
+  ok   ?art=current starts a visit in the current art, and the row says so ({"bank":"current","row":"ART: CURRENT"})
+  ok   OPTIONS > ART: CURRENT goes back to the current art, title included ({"row":"ART: CURRENT","saved":false,"bank":"current","zones":15,"top":"TitleScene","rebuilt":true,"shown":true})
+  ok   OPTIONS > WORLD cycles FLAT, CURVED, GLOBE, saves each and bends the stage on screen (WORLD: CURVED|curved|curved|true WORLD: GLOBE|globe|globe|true WORLD: FLAT|flat|flat|false)
+  ok   leaving OPTIONS after WORLD does not build the title again
+  ok   ?world=globe bends the Green Zone walk for that visit only ({"look":"globe","curved":true,"saved":"flat","errors":[]})
+  ok   ?world=curved bends a story stage ({"look":"curved","curved":true,"saved":"flat","errors":[]})
+  ok   without ?world= the saved FLAT is back ({"look":"flat","curved":false,"saved":"flat","errors":[]})
+  ok   the story menu opens a level
+  ok   Escape on the level list goes back once (1 transition(s), 1 menu(s) made)
+  ok   Back on the level list goes back to the story menu (StoryChapterScene -> StoryMenuScene)
+  ok   Back on the story menu goes to the title (TitleScene)
+  ok   Escape on the story menu goes to the title (TitleScene)
+  ok   Back pauses a story scene
+  ok   after a resize, a tap on the hidden MENU corner leaves the pause menu open
+  ok   Back resumes the story scene
+  ok   SKIP SCENE asks first; Back says no and shows the pause again (ConfirmScene -> StoryPauseScene)
+  ok   RESTART SCENE asks first; YES pressed twice restarts the scene once (ConfirmScene; StoryScene, fresh true, 1 transition(s), 1 scene(s) made)
+  ok   J advances a story card (StoryCardScene -> BriefingScene)
+  ok   the Briefing's hint follows the input in use, like every other hint (PRESS SPACE, touch seen: false)
+  ok   J starts the walk from the Briefing
+  ok   J picks the selected menu item (RESUME: StoryPauseScene -> StoryScene)
+  ok   the arrows turn the GLOSSARY's pages (right, right, left -> 1; down -> 4)
+  ok   J closes the GLOSSARY card (GlossaryScene -> TitleScene)
+  ok   Back closes COUCH and shows the title again (CouchScene -> TitleScene)
+  ok   Back closes GLOSSARY and shows the title again (GlossaryScene -> TitleScene)
+  ok   J closes the COUCH card (CouchScene -> TitleScene)
+  ok   Escape closes OPTIONS and shows the title again (OptionsScene -> TitleScene)
+  ok   without an ART change, the title is not built again on the way out
+  ok   Escape closes the NEW GAME? question and shows the title again (ConfirmScene -> TitleScene)
+  ok   Escape on the title does nothing (Back quits there; TitleScene)
+  ok   J mashed through a question's prompt picks nothing (10 presses; AskStep, picked: none)
+  ok   a J once the answers are shown picks one ((OFFER THE PAW) PARDON.)
+  ok   a tap on the card: the Briefing says TAP TO START (TAP TO START, touch seen: true)
+  ok   no page errors (none)
+  ok   back to the title, nothing saved (TitleScene)
+  ok   no texture missing (none)
+smoke menus: ok
+runner smoke menus: ok (exit 0; 0 errors, 0 warnings logged, 0 environment messages ignored)
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[environment-ink] new art: loaded 15/15 delivered zones
+smoke keys
+  ok   the full game's flow and story
+  ok   4.1 reaches the parade (MiniGameStep)
+  ok   lost, TRY AGAIN and GO ON show under its banner (retry,on; RhythmGame:lost)
+  ok   nothing applied before GO ON (Sentiment 18, now 18)
+  ok   no highlight before a key (null)
+  ok   with no highlight, Enter only lights TRY AGAIN (retry; MiniGameStep)
+  ok   Space on TRY AGAIN plays it again from the count-in (RhythmGame, time -2.566666666666667)
+  ok   lost again: both buttons again (retry,on; RhythmGame:lost,RhythmGame:lost)
+  ok   an arrow shows the highlight where it is, on TRY AGAIN (retry)
+  ok   the next arrow moves it to GO ON (on)
+  ok   X on GO ON: the scene goes on with the loss (Object; RhythmGame:lost,RhythmGame:lost)
+  ok   the loss's reward, once: Sentiment +2 (18, now 20)
+  ok   5.4 reaches the letter (MiniGameStep)
+  ok   no highlight before a key (touch players see nothing new)
+  ok   with no highlight, Enter only lights READ IT ALOUD AND SEND IT (send; slot0,slot1,slot2,send)
+  ok   down from the last button wraps to the first word (slot0)
+  ok   up from the first button wraps to READ IT ALOUD AND SEND IT (send)
+  ok   Enter sends the letter (again,accept)
+  ok   J on WRITE IT AGAIN goes back to the writing table
+  ok   right on the second word steps it on to the debt (0,1,0; slot1)
+  ok   left steps it back (0,0,0)
+  ok   Space on the second word changes it to the debt (0,1,0)
+  ok   the debt is named (letter: named)
+  ok   the letter reads half-honest (letterTone: mixed)
+  ok   the scene moves on past the mini-game at once (SayStep; LetterGame:won)
+  ok   6.2 reaches the rumour (MiniGameStep)
+  ok   no highlight before a direction key
+  ok   the whole offer held on the board before the scene goes on (MiniGameStep; 6)
+  ok   the clean end's one-line plate ({"tone":"won","sub":"","y":58,"h":20})
+  ok   the pieces in order with the keyboard only, cleanly, and the scene moves on (CardStep; RumourGame:won)
+  ok   7.7 reaches the flying bridge (MiniGameStep)
+  ok   a drop key lays the bridge on the tower (1 drops)
+  ok   the arrows haul her ropes (25 hauls)
+  ok   everyone over with the keyboard only (BridgeGame:won)
+  ok   no page errors (none)
+  ok   back to the title, nothing saved (TitleScene)
+  ok   no texture missing (none)
+smoke keys: ok
+runner smoke keys: ok (exit 0; 0 errors, 0 warnings logged, 0 environment messages ignored)
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[environment-ink] new art: loaded 15/15 delivered zones
+smoke controls
+  ok   the full game's flow and story
+  ok   a walk starts in 1.2
+  ok   the walk has its controls (visible true, joystick true, button true)
+  ok   the pause menu (StoryPauseScene) closed with Back: the walk has its controls again (visible true, joystick true, button true)
+  ok   the pause menu (StoryPauseScene) closed with RESUME: the walk has its controls again (visible true, joystick true, button true)
+  ok   the pickups walk starts in 2.3
+  ok   after the second pickup's card the walk has its controls (visible true, joystick true, button true)
+  ok   the pickups walk starts in 2.3 again
+  ok   a thumb held through the sword's card (CardStep) drives him again: 5.70 tiles in 60 steps
+  ok   a walk where he may run starts (1.2), RUN: PUSH STICK
+  ok   PUSH STICK: no RUN button (button shown false, live false)
+  ok   PUSH STICK: a light push walks (running false), a full push runs (running true); threshold 0.8 of 22 px
+  ok   RUN: HOLD mid-walk: the RUN button is back (button shown true, live true) and a full push walks (running false)
+  ok   back to PUSH STICK mid-walk: the RUN button goes (button shown false, live false)
+  ok   the walking-pace walk starts (1.1)
+  ok   1.1 (no running): a full push walks (asked true, running false; button shown false, live false)
+  ok   the briefing comes first (BriefingScene)
+  ok   PUSH STICK: the briefing's touch hint has no RUN button (LEFT: DRAG TO MOVE / DRAG FAR TO RUN / BUTTONS: PEE, BARK)
+  ok   after the briefing the walk has its controls and HUD (visible true, joystick true, button true)
+  ok   the pause (PauseScene) closed with Back: the controls and HUD are back (visible true, joystick true, button true)
+  ok   the pause (PauseScene) closed with RESUME: the controls and HUD are back (visible true, joystick true, button true)
+  ok   CONTROLS from the Green Zone's pause opens the CONTROLS screen (ControlsScene; BUTTONS: left hand) and Back comes back to the pause (PauseScene)
+  ok   after CONTROLS the walk has its controls, mirrored for the left hand (joystick zone from x 76; visible true, joystick true, button true)
+  ok   the radar went to the other side, off the mirrored BARK (radar x 22 -> 178; BARK at x 23)
+  ok   Green Zone, PUSH STICK: no RUN button (button shown false, live false); a full push runs (energy 100 -> 93), and out of energy he walks (tired true, running false)
+  ok   back to the title, nothing saved (TitleScene)
+  ok   no texture missing (none)
+smoke controls: ok
+runner smoke controls: ok (exit 0; 0 errors, 0 warnings logged, 0 environment messages ignored)
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[environment-ink] new art: loaded 15/15 delivered zones
+smoke walk
+  ok   the walk is on (GameScene)
+  ok   no band in sight before the middle: they lie in wait off-screen (waiting, 0 on the field)
+  ok   silent before a quarter of the way (waiting, 0 voices)
+  ok   their voices from a quarter of the way (HE'S COMING! HE'S COMING!)
+  ok   Bagnaskiz's usual attack waits while his band lies in wait, even with the zone dirty (health 0.755)
+  ok   NOW! at the middle of the walk, and they rush in at once (jump)
+  ok   the NOW! is big: a sound word over the screen (scale 5)
+  ok   all three come from outside the view, running (3 of 3 off-screen)
+  ok   they jump in and he is frozen with fright (scare, scared)
+  ok   then they run off and he can move again (done, 0 left, free)
+  ok   they pooped all around him; none counted as his (6 piles, his POOPS 0)
+  ok   the piles are spread, not in one pee's reach (2.2 to 3 tiles)
+  ok   Bagnaskiz shouted NOW! and they barked around him (NOW! / 9 barks)
+  ok   a grace period before Bagnaskiz comes back on his own
+  ok   Bagnaskiz comes back alone after the grace, at 70 % (attack, pug: true)
+  ok   walking away at NOW!, he is still caught (band at 2, 2.2, 2.2 tiles)
+  ok   running up the road at NOW!, all three still reach him (band at 2, 1.9, 2.3 tiles)
+  ok   on the west trail too they run in and reach him (scare, band at 2.1, 2, 2.2, stuck 0)
+  ok   the walk and its band are on (GameScene)
+  ok   frightened, his bark goes out at once and frees him (scared -> bark)
+  ok   his bark-back reaches the band: 2 flinch at the first bark, 5 in all
+  ok   barking back the fright runs shorter (1.08 s instead of 2.4, 1.8 s cut by 3 barks)
+  ok   they drop fewer piles (2 instead of 6)
+  ok   bumped by Bagnaskiz, his bark goes out in the flinch (1 bump, hurt -> bark, 1 bark)
+  ok   turned to the pug behind him (S -> NW), the bark hits him (1 hit)
+  ok   no ambush when he gets past it some other way (done, held: false)
+  ok   no error logged (none)
+  ok   Godot-only: QUIT TO TITLE goes back to the title (TitleScene)
+  ok   no texture missing (none)
+smoke walk: ok
+runner smoke walk: ok (exit 0; 0 errors, 0 warnings logged, 0 environment messages ignored)
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[environment-ink] new art: loaded 15/15 delivered zones
+smoke toll
+  ok   the full game's flow and story
+  ok   6.1: the errand has a toll-taking foe
+  ok   6.1: he is Bagnaskiz, one of six (errand61-0 bagnaskiz 6)
+  ok   6.1: Zampanò a few tiles off: he sets off (go)
+  ok   6.1: a spare store (true), his stand over it (0.60), on screen (3.09)
+  ok   6.1: the toll told once (BAGNASKIZ'S TOLL: BARK, OR TAKE IT FIRST)
+  ok   6.1: on the stand, his paw over it (eat x1.173)
+  ok   6.1: taken: one toll (1), a store gone (43/44), none counted (0), nothing saved changed (true)
+  ok   6.1: told once, his line said in violet
+  ok   6.1: a bark in the take stops him (ready, wait 7.98): no store taken (1, 43/43), the paw off (hurt)
+  ok   6.1: Zampanò on the store first: foiled (ready), his to count (1/0), no toll (1)
+  ok   6.1: knocked down in the take: the paw off (run x1), the store kept (42/42), tolls kept (1), clock 2.97
+  ok   6.1: routed in the take: he runs (true, hurt), the store stays (42/42), "SEE YOU AT THE BOWL."
+  ok   2.2: the errand has a toll-taking foe
+  ok   2.2: he is Bagnaskiz among the cutpurses, one of four (errand22-1 bagnaskiz 4)
+  ok   2.2: no sword yet: the bark-only notice (BAGNASKIZ'S TOLL: BARK, OR TAKE IT FIRST)
+  ok   2.2: one toll taken (1), none spare after it (0), one over the quota (1)
+  ok   2.2: 600 steps near him with one store over the quota: no other toll
+  ok   2.2: the walk skipped mid-take (ready): his errand's foes gone (0), no error ()
+  ok   7.9: the errand has a toll-taking foe
+  ok   7.9: he is Bagnaskiz crowned, one of seven (errand79-5 bagnaskizEmperor 7)
+  ok   7.9: Jack's run-up waits while the toll is under way
+  ok   7.9: Jack's run-up seen (and held)
+  ok   7.9: the toll waits while Jack's run-up is under way, 30 steps by a spare store, and sets off once it is over (placing 0)
+  ok   7.9: two tolls (2), then none (0) with 2 still over the quota; "AND THE OTHER ONE."
+  ok   7.9: the walk skipped mid-take (ready): his errand's foes gone (0), no error ()
+  ok   3.2: the errand has a toll-taking foe
+  ok   3.2: he is Bagnaskiz, one of 6 (errand32-1 bagnaskiz 6)
+  ok   3.2: he sets off for a store
+  ok   3.2: the walk skipped mid-take (take): his errand's foes gone (0), no error ()
+  ok   5.2: the errand has a toll-taking foe
+  ok   5.2: he is Bagnaskiz, one of 6 (errand52-2 bagnaskiz 6)
+  ok   5.2: he sets off for a store
+  ok   5.2: the walk skipped mid-take (take): his errand's foes gone (0), no error ()
+  ok   no page error ()
+  ok   back to the title, nothing saved (TitleScene)
+  ok   no texture missing (none)
+smoke toll: ok
+runner smoke toll: ok (exit 0; 0 errors, 0 warnings logged, 0 environment messages ignored)
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[environment-ink] new art: loaded 15/15 delivered zones
+smoke trick
+  ok   the full game's flow and story
+  ok   4.3: the errand has a tricking foe
+  ok   4.3: he is Watson in arms, one of six (errand43-4 watsonKnight 6)
+  ok   4.3: Zampanò a few tiles off: he sets off (go)
+  ok   4.3: the spot is clear of the stores (1.30) and on screen (1.70)
+  ok   4.3: he squats on the spot
+  ok   4.3: a bark in the squat stops him: no pile, hp 0.5 (ready)
+  ok   4.3: left alone, one pile (1, left 1, poops 1), no store, no heart
+  ok   4.3: stepped in: a yuck (1), a flinch (hurt), hearts kept (6/6)
+  ok   4.3: out and back in: another (2)
+  ok   4.3: standing in it: one, then no more (3)
+  ok   4.3: landed in it while not free: none, even once free (3, free)
+  ok   4.3: a second trick: he squats (poop x1.01)
+  ok   4.3: knocked down: no pile (0, 0), tricks back (2)
+  ok   4.3: knocked down in the squat: the squat ends (idle x1)
+  ok   4.3: the walk skipped mid-squat (squat) with a pile down: none left (0)
+  ok   6.3: the errand has a tricking foe
+  ok   6.3: Watson, one of four (errand63-1 watsonKnight 4)
+  ok   6.3: he sets off and, left alone, leaves one pile
+  ok   back to the title, nothing saved (TitleScene)
+  ok   no texture missing (none)
+smoke trick: ok
+runner smoke trick: ok (exit 0; 0 errors, 0 warnings logged, 0 environment messages ignored)
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[environment-ink] new art: loaded 15/15 delivered zones
+smoke kit
+  ok   kit: the full game's flow and story
+  ok   kit: 3.2: its walk hides the surcoat (surcoat at 59.5, 38.5)
+  ok   kit: 3.2: walkable ground beside the surcoat
+  ok   kit: 3.2: the surcoat found ({"kit":["surcoat"],"left":null})
+  ok   kit: 3.4: its walk hides the lance (lance at 6.5, 29.5)
+  ok   kit: 3.4: walkable ground beside the lance
+  ok   kit: 3.4: the lance found ({"kit":["lance"],"left":null})
+  ok   kit: no page errors (none)
+  ok   back to the title, nothing saved (TitleScene)
+  ok   no texture missing (none)
+smoke kit: ok
+runner smoke kit: ok (exit 0; 0 errors, 0 warnings logged, 0 environment messages ignored)

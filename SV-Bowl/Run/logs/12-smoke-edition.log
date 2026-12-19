@@ -1,0 +1,95 @@
+### 12-smoke-edition: npm run smoke -- --edition=greenzone
+
+> supervillained@0.1.0 smoke
+> bash scripts/godot/smoke.sh --edition=greenzone
+
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[environment-ink] new art: loaded 1/1 delivered zones
+smoke menus-walk
+  ok   a flow (<RefCounted#-9223371640325264476>)
+  ok   boots to the title (TitleScene)
+  ok   title rows: PLAY / OPTIONS / QUIT
+  ok   the test tag and the lives counter: TEST: THE GREEN ZONE, 179 px of 200
+  ok   a 160 px screen: the tag fits (TEST: GREEN ZONE, 143 px of 160)
+  ok   ?story=7.3 ignored: the title (TitleScene)
+  ok   ?skip=game ignored: the title (TitleScene)
+  ok   ?auto=1 ignored: the title (TitleScene)
+  ok   ?debug=sprites&char=jack ignored: the title (TitleScene)
+  ok   ?as=bagnaskiz&level=2 ignored: the title (TitleScene)
+  ok   OPTIONS opens (OptionsScene)
+  ok   OPTIONS rows: SOUND: ON / MUSIC: 70% / SOUNDS: 70% / CONTROLS / ART: NEW (TEST) / WORLD: FLAT / LANDSCAPE: ON / BACK
+  ok   CONTROLS opens from OPTIONS (ControlsScene)
+  ok   CONTROLS (OPTIONS): SWIPE UP: OFF / SWIPE DOWN: OFF / DOUBLE TAP: BARK / RUN: PUSH STICK / BUTTONS: RIGHT HAND / DEFAULTS / BACK
+  ok   CONTROLS (OPTIONS): no knight in the help (GESTURES: ON THE BUTTON SIDE, ABOVE THE BUTTONS. |  | KEYS: J ACTION   B BARK | SPACE PEE   K RUN)
+  ok   Back closes CONTROLS (OptionsScene)
+[environment-ink] current art: loaded 1/1 delivered zones
+  ok   ART toggles to CURRENT
+  ok   leaving OPTIONS: the title in the classic art (TitleScene)
+  ok   current bank: the Green Zone zone alone ({"bank":"current","loadedZones":["ch01_greenzone"],"warnings":[]})
+  ok   ART back to vibrant, the title again (TitleScene)
+  ok   new bank: the Green Zone zone alone ({"bank":"new","loadedZones":["ch01_greenzone"],"warnings":[]})
+  ok   PLAY opens the briefing (BriefingScene)
+  ok   the walk starts (GameScene)
+  ok   Escape pauses the walk (PauseScene)
+  ok   pause rows: RESUME / RESTART / SOUND: ON / MUSIC: 70% / SOUNDS: 70% / CONTROLS / QUIT TO TITLE
+  ok   CONTROLS opens from the pause (ControlsScene)
+  ok   CONTROLS (the pause): SWIPE UP: OFF / SWIPE DOWN: OFF / DOUBLE TAP: BARK / RUN: PUSH STICK / BUTTONS: RIGHT HAND / DEFAULTS / BACK
+  ok   CONTROLS (the pause): no knight in the help (GESTURES: ON THE BUTTON SIDE, ABOVE THE BUTTONS. |  | KEYS: J ACTION   B BARK | SPACE PEE   K RUN)
+  ok   Back: CONTROLS back to the pause (PauseScene)
+  ok   RESTART asks first (ConfirmScene)
+  ok   NO (Escape): back to the pause (PauseScene)
+  ok   QUIT TO TITLE asks first (ConfirmScene)
+  ok   Escape resumes (GameScene)
+  ok   Back pauses (PauseScene) and resumes (GameScene)
+  ok   the app to the background (blur) pauses (PauseScene)
+  ok   the ambush plays to the end (done)
+  ok   the exit: the supervillained snap (SupervillainedScene)
+  ok   then Level End (LevelEndScene)
+  ok   Level End rows: RETRY / TITLE
+  ok   Level End: the run's coins, no total (COINS                10)
+  ok   RETRY asks first (ConfirmScene)
+  ok   RETRY's question does not mention coins (THE WALK STARTS OVER. THIS SCORE STAYS IN THE RECORDS.)
+  ok   TITLE asks first (ConfirmScene)
+  ok   NO: back to Level End (LevelEndScene)
+  ok   RETRY, YES: the walk again (GameScene)
+  ok   starving twice: Game Over (GameOverScene)
+  ok   Game Over rows: RETRY / QUIT TO TITLE
+  ok   QUIT TO TITLE, YES: the title (TitleScene)
+  ok   Back on the title: QUIT (GoodbyeScene)
+  ok   Back closes the goodbye card (TitleScene)
+  ok   no error logged (none)
+  ok   no texture missing (none)
+smoke menus-walk: ok
+smoke walk
+  ok   the walk is on (GameScene)
+  ok   no band in sight before the middle: they lie in wait off-screen (waiting, 0 on the field)
+  ok   silent before a quarter of the way (waiting, 0 voices)
+  ok   their voices from a quarter of the way (HE'S COMING! HE'S COMING!)
+  ok   Bagnaskiz's usual attack waits while his band lies in wait, even with the zone dirty (health 0.755)
+  ok   NOW! at the middle of the walk, and they rush in at once (jump)
+  ok   the NOW! is big: a sound word over the screen (scale 5)
+  ok   all three come from outside the view, running (3 of 3 off-screen)
+  ok   they jump in and he is frozen with fright (scare, scared)
+  ok   then they run off and he can move again (done, 0 left, free)
+  ok   they pooped all around him; none counted as his (6 piles, his POOPS 0)
+  ok   the piles are spread, not in one pee's reach (2.2 to 3 tiles)
+  ok   Bagnaskiz shouted NOW! and they barked around him (NOW! / 9 barks)
+  ok   a grace period before Bagnaskiz comes back on his own
+  ok   Bagnaskiz comes back alone after the grace, at 70 % (attack, pug: true)
+  ok   walking away at NOW!, he is still caught (band at 2, 2.2, 2.2 tiles)
+  ok   running up the road at NOW!, all three still reach him (band at 2, 1.9, 2.3 tiles)
+  ok   on the west trail too they run in and reach him (scare, band at 2.1, 2, 2.2, stuck 0)
+  ok   the walk and its band are on (GameScene)
+  ok   frightened, his bark goes out at once and frees him (scared -> bark)
+  ok   his bark-back reaches the band: 2 flinch at the first bark, 5 in all
+  ok   barking back the fright runs shorter (1.08 s instead of 2.4, 1.8 s cut by 3 barks)
+  ok   they drop fewer piles (2 instead of 6)
+  ok   bumped by Bagnaskiz, his bark goes out in the flinch (1 bump, hurt -> bark, 1 bark)
+  ok   turned to the pug behind him (S -> NW), the bark hits him (1 hit)
+  ok   no ambush when he gets past it some other way (done, held: false)
+  ok   no error logged (none)
+  ok   Godot-only: QUIT TO TITLE goes back to the title (TitleScene)
+  ok   no texture missing (none)
+smoke walk: ok
+runner smoke: ok (exit 0; 0 errors, 0 warnings logged, 0 environment messages ignored)

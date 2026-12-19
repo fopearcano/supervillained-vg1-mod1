@@ -1,0 +1,4 @@
+1.3 pilot: 633 steps (10.6 s)
+WalkStep 1-588 (9.8s); Object 589-589 (0.0s); CardStep 590-618 (0.5s); None 619-633 (0.2s)
+walk steps 588 = 9.8 s; flags {'longWay': True} meters {'sentiment': 20, 'supervillained': 10, 'grace': 70, 'standing': 50}
+path every 60 steps: [(1, 10.5, 3.5), (61, 12.7, 3.5), (121, 12.7, 3.5), (181, 12.7, 3.5), (241, 12.7, 3.5), (301, 12.7, 3.5), (361, 12.5, 7.2), (421, 13.7, 10.5), (481, 18.1, 10.5), (541, 20.5, 7.3), (588, 21.0, 4.0)]

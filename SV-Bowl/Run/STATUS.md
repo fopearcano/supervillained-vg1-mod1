@@ -1,0 +1,65 @@
+# SV-Bowl status (local, untracked; never stage `SV-Bowl/Run/`)
+
+| | |
+|---|---|
+| Last prompt completed | **01 Bowl** (the 1.3 pilot; 2026-12-19, Sonnet 5.5 High), after 00 Baseline and branch |
+| Next prompt | **STOP for the pilot playtest** (`PILOT-PLAYBACK.md`: play the reference and the pilot, muted first, with and without the optional paw). Then **02 Greenzone** (`Prompts/02-Greenzone.txt`: 1.0-1.2, 1.4-1.5; the 1.2 side of the handoff and the 1.5 sentence), Sonnet 5.5 · High. |
+| Branch | `bowl-and-character` (local only), created at exactly the base. `claude/blissful-darwin-201yw1` is at the same SHA. Nothing pushed. |
+| Last good revision | **`b11d17f`** (the 1.3 pilot): `npm run verify` green, `lock -- check` green on its re-recorded playtest/save baselines. Previous: the base below |
+| Base | **`63faa6f300aab3c7041f454ec45511129e01056e`** = accepted port `a48eab3` + the committed kit. Green: `npm run verify` (exit 0), `npm test` 2382/0, `npm run lock -- check` identical, both web smokes ok. No game file differs from the accepted port. |
+| Worktree at the end | clean (`git status --short` empty); only ignored generated outputs (`node_modules/`, `godot/.godot/`, `build/`) and the untracked, locally excluded `SV-Bowl/Run/` |
+| Kit | `SV-Bowl/` is TRACKED in HEAD (DRIFT R1): no batch commit may touch it |
+
+## Verified baseline (all at 63faa6f, seed 1, isolated profile `build/xdg-baseline`)
+
+- `npm run verify`: exit 0 (1459 s). `npm test`: 2382 tests, 0 failures (10m38 alone). `npm run lock -- check`: "the locks hold: identical to the baselines" (6.6 min).
+- Whole campaign, skill 0.7, choice first, seed 1: **knight** = byte-identical to `docs/baselines/playtest-first.md` and `save-first.json` (36.3 min game time, 36 sub-levels, 579,561
+  draws); **alpha (THE WITNESS)** = 36.5 min, 584,221 draws, first record of that policy (`baseline/playtest-first-alpha.md`, `save-first-alpha.json`). 1.0 is not autoplayed
+  (logged zero time).
+- Per-scene automated numbers relevant to the bowl (knight run): 1.2 29 s, **1.3 22 s (walk 16)**, 1.4 11 s, 1.5 6 s, **8.3 8 s (walk 3)**, 8.4 133 s (walk 118); level action
+  seconds L1 36 (park excluded), L2 257, L3 239, L4 237, L5 291, L6 263, L7 410, L8 219 (floor 150 holds for 2-8).
+- 1.3 refusal path (choice last): no `pawOffered`, Supervillained unchanged; paw path: `pawOffered`, -3 Supervillained; both set `longWay`.
+- The pilot's start save: `baseline/save-after-1.2.json` (completed 1.1, 1.2; flags {}; meters 22/22/70/50). Saves after 1.3 for the three variants are in `baseline/`.
+- Step traces for later `npm run trace -- --story=X.Y --against=<file>`: `baseline/traces/story-{1.3,8.3,1.5}.jsonl` and the park (`greenzone-greenzone-{ambush,walk}.jsonl`).
+  `baseline/trace-summary.txt` has the segment timing and a 7 s autopilot stall at the hedge gap in 1.3.
+- Smoke: scenes 1.2 1.3 1.5 8.3 8.4, groups progress menus keys controls walk toll trick kit, the edition's groups, 1.3 `--auto`: all ok. Web: Green Zone edition and the full game, both
+  played in Chromium (websmoke ok). The park (1.0) was checked separately by the `walk` and `menus-walk` groups, the edition smoke, both web smokes and two traces; **its ambush with
+  and without bark by a human is PENDING**.
+- The playable reference: `SV-Bowl/Run/reference-web-63faa6f/` (web export of the untouched tree). Serve: `npm run web:serve -- SV-Bowl/Run/reference-web-63faa6f --port 5201`.
+
+All commands, exits and durations: `baseline/RESULTS.md`, `baseline/results.tsv`; logs in `logs/`. Two exports first failed because my isolated profile hid the export
+templates (my setup error, not the game): re-run green after linking them (`14b`, `21b`, `22b`).
+
+## Written in this folder
+
+`BASELINE-TRACE.md` (lawn layouts, 1.2->1.3 handoff, 1.5 ending, how 8.4 loads props, toll/banter/lean/eligibility in 2.2 3.2 5.2 6.1 7.9, forage/placement/bark/scare, untested camera and
+input assumptions, tooling inventory) · `CUES.md` (essential cues per scene, title paths, replay, frames, the 17 fragile or missing cues) · `DRIFT.md` · `TIMING.md` and
+`measurements/` (blank human forms, automated CSVs kept apart) · `baseline/` (reports, saves, traces, queue scripts) · `REVISION-LOG.md`.
+
+## Blockers and risks for 01
+
+1. **Chapter-script fixtures gate**: any script edit fails `test_chapter_scripts.gd` (TS-recorded goldens) and no Godot-side recorder exists for `campaign/{skeleton,text,literals}`.
+   01 must write the smallest test-only recorder (CLAUDE.md "Behaviour changes") or mark that gate pending; `npm run lock -- check` will also move (1.3 changes) and must be
+   re-recorded deliberately for its playtests/saves (`docs/baselines/README.md`).
+2. No story-side scare helper and no `onAction` on the 1.3 walk: the scare must be composed from walk hooks; an `onAction` BARK bypasses `onBlow` and `Forage.barked`.
+3. 1.3 and 1.2 are separate scenes; the dog is re-placed at (10.5, 3.5) after two glitches and the 1.3 entry card (DRIFT C-1.2/1.3).
+4. No screenshot recipe exists for 1.3, 8.3, 8.4 (portrait or landscape): add test-only recipes in 01 if visuals are to be judged; baseline pixels (51 captures) must not be re-recorded together
+   with a game change.
+5. The 1.3 hedge gap 6 is one tile wide; the autopilot stalls there about 7 s (cause inferred, untested).
+
+## PENDING (not observed; never a pass)
+
+- Every human timing and comprehension observation (ordinary, direct, explore, park, both endings; TIMING.md); no human run exists.
+- Device, touch, held-stick, Android Back and sideways passes; muted-phone runs; Windows run (this session is Linux).
+- Runtime counts: treats laid in 1.3 (helper estimate about 20, unverified); 7.9's toll stores (literal reads 13, validator needs at least 14, helper said 16); runtime confirmation that 8.4 has no bowl.
+- Screenshots of 1.3 / 8.3 / 8.4; the park's ambush with/without bark by hand; the owner's meaning of "two lawn layouts" (assumed: the 1.3 and 8.3 stagings of the `neighborhood` map).
+- Helper reports (read-only subagents) supplied the toll, forage and cue tables; their constants were spot-checked, their line numbers and quotes mostly were not.
+
+
+## After prompt 01 (2026-12-19)
+
+- Commit `b11d17f` on `bowl-and-character` (local; nothing pushed). Worktree clean. The kit and `SV-Bowl/Run/` are not in it.
+- What changed and the evidence: `REVISION-LOG.md` entry 01, `PILOT-PLAYBACK.md`, `DRIFT.md` (bottom), `pilot/` (results, trace of the pilot scene, the queue scripts).
+- The baselines to compare later prompts with are now the **re-recorded** `docs/baselines/` (the 00 baseline outputs in `baseline/` stay the reference for "before the pilot").
+- Gates that exist now: `npm run record-chapters` (re-record a scene's goldens: `-- --only=<id> --literals=<stem>`), `test_bowl_pilot.gd`. A scene whose `happens`/title/`source` changes also needs `chapters.json` and `story_chapters/chapters.json` (the recorder does not write metadata yet).
+- Open for 02: the 1.2 -> 1.3 handoff (entry 01's last section), the 1.5 sentence, the 1.0 entry body. Open for 12: 8.4 has no bowl.
