@@ -1,0 +1,15 @@
+SUPERVILLAINED  /  08  /  The city looks back  /  Sonnet 5.5  /  High
+
+Execute only SV-Bowl prompt 08 locally. Read SV-Bowl/BOWL.md and the relevant sections of SV-Bowl/STORY.md. Keep the essential story on the ordinary path. Preserve duration through play with existing mechanics. No fixed reading ratio.
+
+In 7.3 stage the physical rehearsal for 8.3. Walk beside Pierre, keep pace and see the opposing line yield without a blow. Check a player who hesitates, falls back and recovers. Keep the uncertain compliment from the wall. Do not add a bowl, a new toll, an explanatory flashback or a combat win here. Record the framing and movement cues for 12.
+
+Separate the city’s voice from the visitors. Echo the Doge’s great heart, Pierre’s measured walk and the unheard words at the window. Keep the reason for questioning the angel boast in 8.4.
+
+Implement 7.1 through 7.3 in the completed SUPERVILLAINED Godot game on the local bowl-and-character branch. Read START-HERE.md, PLAYBOOK.md, VOICE.md, the relevant QA.md rows and Run/STATUS.md under SV-Bowl/. Follow active repository instructions. Verify completed Phase 18, the recorded base SHA, prior batch status and a worktree free of conflicting edits. If the baseline is missing, stop and request Prompt 00. Read SV-Bowl/Scenes/07.md sections 7.1 to 7.3 and the relevant parts of SV-Bowl/RUNTIME.md before editing.
+
+Implement the first three Constantinople sections only. Preserve all LOOK rewards, Niketas as an independent witness and the intentional rowing loss. Give the shield instruction at the banner and keep the live survival clock. Play both formation failure and success. Keep the disputed pace, red ball, angels, window, vanguard and optional pot. Check the relationship to 8.3 and 8.4 without changing those scenes.
+
+Rewrite the editable lines as dialogue. Read each exchange with its neighbouring action and response. Use VOICE.md for the speaker, preserve protected wording and let the original game carry what players can see. Keep the supplied draft when it already works. Record one before/after exchange.
+
+For each affected scene, check the Story paragraph against the ordinary run, including without the Book. Trace the visible action or line that carries its meaning and report any gap. Apply the gameplay direction alongside the dialogue edits. Expand the main route in Extend scenes. Make linked Treat trails readable during movement. Test ordinary and direct routes alongside exploration, with active time, required reading and Treat pickups logged separately. Follow QA.md for a shortfall. Preserve story choices, scores and saved consequences on matching paths, including retry. Run the scene rehearsals, text-fit checks and matching QA.md routes. Resolve regressions in this batch before proceeding. Follow the START-HERE.md batch contract for checks, fixtures, active story docs and a scoped local commit. Update only the local run log with actual evidence, comparison to baseline and remaining manual checks. No unrelated edits, push, merge, release or continuation to another batch. Report files, measurements, tests and commit or specific blockers.

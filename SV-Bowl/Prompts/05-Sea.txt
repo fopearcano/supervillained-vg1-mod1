@@ -1,0 +1,15 @@
+SUPERVILLAINED  /  05  /  The sea  /  Sonnet 5.5  /  High
+
+Execute only SV-Bowl prompt 05 locally. Read SV-Bowl/BOWL.md and the relevant sections of SV-Bowl/STORY.md. Keep the essential story on the ordinary path. Preserve duration through play with existing mechanics. No fixed reading ratio.
+
+At the end of 4.2 let Zampanò’s thirst register after the last horse. Reuse Watson’s sideways shift, one hit and CLONG, then OOPS, MAN. Check each possible final stall after clean and rough crossings. Keep the existing bucket memory. No extra toll, DRINK, failed input, or explanation. The joke must read on a muted phone-sized view.
+
+Protect the gap between what the leaders knew and what the sailors heard. Let the moving bucket recall the bowl. Keep the Marshal’s admission.
+
+Implement 4.1 through 4.3 in the completed SUPERVILLAINED Godot game on the local bowl-and-character branch. Read START-HERE.md, PLAYBOOK.md, VOICE.md, the relevant QA.md rows and Run/STATUS.md under SV-Bowl/. Follow active repository instructions. Verify completed Phase 18, the recorded base SHA, prior batch status and a worktree free of conflicting edits. If the baseline is missing, stop and request Prompt 00. Read SV-Bowl/Scenes/04.md and the relevant parts of SV-Bowl/RUNTIME.md before editing.
+
+Connect the stores run, bow walk, parade, optional trumpet and stern. Use the skiff and three horses to lead into the bucket trick. Keep rumour locations, the Marshal’s reveal, deck recovery and rowing in order. Verify rhythm retries, loss/rough rewards, skiff outcomes, coif and Watson’s trick. Leave feedback and timing legible during every crossing.
+
+Rewrite the editable lines as dialogue. Read each exchange with its neighbouring action and response. Use VOICE.md for the speaker, preserve protected wording and let the original game carry what players can see. Keep the supplied draft when it already works. Record one before/after exchange.
+
+For each affected scene, check the Story paragraph against the ordinary run, including without the Book. Trace the visible action or line that carries its meaning and report any gap. Apply the gameplay direction alongside the dialogue edits. Expand the main route in Extend scenes. Make linked Treat trails readable during movement. Test ordinary and direct routes alongside exploration, with active time, required reading and Treat pickups logged separately. Follow QA.md for a shortfall. Preserve story choices, scores and saved consequences on matching paths, including retry. Run the scene rehearsals, text-fit checks and matching QA.md routes. Resolve regressions in this batch before proceeding. Follow the START-HERE.md batch contract for checks, fixtures, active story docs and a scoped local commit. Update only the local run log with actual evidence, comparison to baseline and remaining manual checks. No unrelated edits, push, merge, release or continuation to another batch. Report files, measurements, tests and commit or specific blockers.

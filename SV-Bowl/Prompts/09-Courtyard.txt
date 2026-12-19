@@ -1,0 +1,17 @@
+SUPERVILLAINED  /  09  /  The courtyard and fire  /  Sonnet 5.5  /  High
+
+Execute only SV-Bowl prompt 09 locally. Read SV-Bowl/BOWL.md and the relevant sections of SV-Bowl/STORY.md. Keep the essential story on the ordinary path. Preserve duration through play with existing mechanics. No fixed reading ratio.
+
+Let the visited family, lamp and doorway be recognisable on the second pass. Show who starts the violence. Keep the escort playable and protect the distinct accounts. In FINAL-VOICE.md preserve the approved 1.5 thought by reference, both lawn demands, the two distinct bowl memories and the silence at Santina’s gate. The note for 7.9 should reserve the full demand for a live toll. Write no later production changes.
+
+Protect the household, the promise paid with the city’s money, who started the fire and who lost the home. Keep the lamp recognisable and the three rulers distinct. Tie the next assault to the broken agreement and closed gates.
+
+Implement 7.4 through 7.6 in the completed SUPERVILLAINED Godot game on the local bowl-and-character branch. Read START-HERE.md, PLAYBOOK.md, VOICE.md, the relevant QA.md rows and Run/STATUS.md under SV-Bowl/. Follow active repository instructions. Verify completed Phase 18, the recorded base SHA, prior batch status and a worktree free of conflicting edits. If the baseline is missing, stop and request Prompt 00. Read SV-Bowl/Scenes/07.md sections 7.4 to 7.6 and the relevant parts of SV-Bowl/RUNTIME.md before editing.
+
+Use the same courtyard route for the visit and the escort. Protect the lamp, fig tree, cushion, column, statue and all discovery keys. Keep the attack on the mosque, its defence and the extent of the fire clear. Test losing and rejoining the woman in smoke. Preserve both walks with the envoys, the light-stick hint, reset on running, formal silence and the sequence of rulers.
+
+Rewrite the editable lines as dialogue. Read each exchange with its neighbouring action and response. Use VOICE.md for the speaker, preserve protected wording and let the original game carry what players can see. Keep the supplied draft when it already works. Record one before/after exchange.
+
+For the model handoff, review only editable dialogue in 7.7–7.9, 8.1–8.4 and FRAMING.md against the earlier scenes. Save only proposed improvements as line-ID or frame-specific overrides in the untracked SV-Bowl/Run/FINAL-VOICE.md. Write an explicit no-change note if no improvements are needed. Do not edit those later game files yet.
+
+For each affected scene, check the Story paragraph against the ordinary run, including without the Book. Trace the visible action or line that carries its meaning and report any gap. Apply the gameplay direction alongside the dialogue edits. Expand the main route in Extend scenes. Make linked Treat trails readable during movement. Test ordinary and direct routes alongside exploration, with active time, required reading and Treat pickups logged separately. Follow QA.md for a shortfall. Preserve story choices, scores and saved consequences on matching paths, including retry. Run the scene rehearsals, text-fit checks and matching QA.md routes. Resolve regressions in this batch before proceeding. Follow the START-HERE.md batch contract for checks, fixtures, active story docs and a scoped local commit. Update only the local run log with actual evidence, comparison to baseline and remaining manual checks. No unrelated edits, push, merge, release or continuation to another batch. Report files, measurements, tests and commit or specific blockers.

@@ -1,0 +1,15 @@
+SUPERVILLAINED  /  07  /  The winter camp  /  Sonnet 5.5  /  High
+
+Execute only SV-Bowl prompt 07 locally. Read SV-Bowl/BOWL.md and the relevant sections of SV-Bowl/STORY.md. Keep the essential story on the ordinary path. Preserve duration through play with existing mechanics. No fixed reading ratio.
+
+In 6.1 the pug can deny rations. Preserve the existing counter and spare supply. Let the run settle before the hungry dog with half a loaf has a choice about sharing. Leave the dice playable with their original consequences. Check that sharing changes the guide in 7.7 and the other path still works, without editing 7.7. No speech about a bowl or new moral score.
+
+Let sharing and gambling carry different costs. Only after the word puzzle, make the dependence on the prince’s offer explicit. Name him and his deposed father. Preserve Pierre’s objection and both outcomes.
+
+Implement 6.1 through 6.3 in the completed SUPERVILLAINED Godot game on the local bowl-and-character branch. Read START-HERE.md, PLAYBOOK.md, VOICE.md, the relevant QA.md rows and Run/STATUS.md under SV-Bowl/. Follow active repository instructions. Verify completed Phase 18, the recorded base SHA, prior batch status and a worktree free of conflicting edits. If the baseline is missing, stop and request Prompt 00. Read SV-Bowl/Scenes/06.md and the relevant parts of SV-Bowl/RUNTIME.md before editing.
+
+Put ration news at the tents. Test both sides of the sharing cost and the consequences of dice. Preserve the clear seat beside Aleaume, four successive clues, offer order, slip rewards, kneeling leaders, both Corfu answers, Michaelmas and the loading route. Confirm the comradeship result can still be consumed by 7.7. Leave the offer’s quantities intact.
+
+Rewrite the editable lines as dialogue. Read each exchange with its neighbouring action and response. Use VOICE.md for the speaker, preserve protected wording and let the original game carry what players can see. Keep the supplied draft when it already works. Record one before/after exchange.
+
+For each affected scene, check the Story paragraph against the ordinary run, including without the Book. Trace the visible action or line that carries its meaning and report any gap. Apply the gameplay direction alongside the dialogue edits. Expand the main route in Extend scenes. Make linked Treat trails readable during movement. Test ordinary and direct routes alongside exploration, with active time, required reading and Treat pickups logged separately. Follow QA.md for a shortfall. Preserve story choices, scores and saved consequences on matching paths, including retry. Run the scene rehearsals, text-fit checks and matching QA.md routes. Resolve regressions in this batch before proceeding. Follow the START-HERE.md batch contract for checks, fixtures, active story docs and a scoped local commit. Update only the local run log with actual evidence, comparison to baseline and remaining manual checks. No unrelated edits, push, merge, release or continuation to another batch. Report files, measurements, tests and commit or specific blockers.

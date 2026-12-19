@@ -1,0 +1,15 @@
+SUPERVILLAINED  /  04  /  Venice and the debt  /  Sonnet 5.5  /  High
+
+Execute only SV-Bowl prompt 04 locally. Read SV-Bowl/BOWL.md and the relevant sections of SV-Bowl/STORY.md. Keep the essential story on the ordinary path. Preserve duration through play with existing mechanics. No fixed reading ratio.
+
+Connect the harbour bell and the earlier bowl with CLONG, using the bell’s original sound. Keep the collecting bowl visible through the six tents, the widened island errand and both handoffs. Test the pug’s conditional toll on island fares only. The Marshal receives the bowl. Preserve the five lords, 26 of 30 island fares and the exact empty-bowl memory. Verify a contested fare cannot affect purse or ordinary Treats.
+
+Let the fleet, empty berths and two counts establish the debt. Keep the 1201 memory separate from the present. A fast run must still reveal the secret Zara bargain.
+
+Implement 3.1 through 3.4 in the completed SUPERVILLAINED Godot game on the local bowl-and-character branch. Read START-HERE.md, PLAYBOOK.md, VOICE.md, the relevant QA.md rows and Run/STATUS.md under SV-Bowl/. Follow active repository instructions. Verify completed Phase 18, the recorded base SHA, prior batch status and a worktree free of conflicting edits. If the baseline is missing, stop and request Prompt 00. Read SV-Bowl/Scenes/03.md and the relevant parts of SV-Bowl/RUNTIME.md before editing.
+
+Give the ship discoveries and empty berths to the player. Keep both bowl journeys with real handoffs, the intermediate 50,000, Clari’s 36,000 saved shortfall and the Marshal’s 34,000. Ensure fares never credit the purse. Play the memory in 1201 and return to 1202. Check both weeping inputs, stealth recovery, interrupted listening and the final secret bargain. Preserve the pulley and the Doge’s cross.
+
+Rewrite the editable lines as dialogue. Read each exchange with its neighbouring action and response. Use VOICE.md for the speaker, preserve protected wording and let the original game carry what players can see. Keep the supplied draft when it already works. Record one before/after exchange.
+
+For each affected scene, check the Story paragraph against the ordinary run, including without the Book. Trace the visible action or line that carries its meaning and report any gap. Apply the gameplay direction alongside the dialogue edits. Expand the main route in Extend scenes. Make linked Treat trails readable during movement. Test ordinary and direct routes alongside exploration, with active time, required reading and Treat pickups logged separately. Follow QA.md for a shortfall. Preserve story choices, scores and saved consequences on matching paths, including retry. Run the scene rehearsals, text-fit checks and matching QA.md routes. Resolve regressions in this batch before proceeding. Follow the START-HERE.md batch contract for checks, fixtures, active story docs and a scoped local commit. Update only the local run log with actual evidence, comparison to baseline and remaining manual checks. No unrelated edits, push, merge, release or continuation to another batch. Report files, measurements, tests and commit or specific blockers.
