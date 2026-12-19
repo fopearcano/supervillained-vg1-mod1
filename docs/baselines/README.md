@@ -116,3 +116,9 @@ that carries it).
   save gains it; game time 36.1 min against 36.5, no page error, ending KNIGHT. The chapter fixtures it needed were written by `npm run
   record-chapters` (`--meta=1.0` is new); `test_ch1_hooks.gd` keeps all its TS-recorded cases with named, deliberate differences.
   DECISIONS.md, "The park and the neighbourhood".
+- **The seven captures of prompt 02 recorded (SV-Bowl, 2026-12-19, the owner's OK, a commit of its own).** `npm run lock -- record
+  pixels --only gz-card,story-1.1-visor,story-1.1-walking,story-pause,story-pause-resumed,story-snap,story-professor`, run on the
+  commit that rewrote 1.0, 1.1, 1.2, 1.4 and 1.5 and on nothing else: the new 1.0 entry card, the objectives WALK TO THE IVY GATE.
+  KEEP YOUR HEAD UP. and DARK CORNER. WALK WITHOUT STOPPING OR CHARGING., the lawn's Treats, and 1.5 without its HOME card (draws
+  378 -> 366 and 602 -> 590). `story-professor.png` is byte-identical; only its draw count moved. `check pixels` holds for all 51.
+
