@@ -51,3 +51,17 @@ Kit = `SV-Bowl/` as committed in `63faa6f`. Port = the live game. The port is au
 | C-recorder | `godot/tools/record_chapter_fixtures.gd` written, byte-faithful on five unchanged scenes; later prompts re-record their scenes with it (`--only=<ids> --literals=<stem>`); `chapters.json` (metadata) is not written by it: a change of a scene's title/`happens`/`source` also needs `story_chapters/chapters.json` and must be done by a recorder extension (13) |
 | new | `test_ch1_hooks.gd`'s TS-recorded `1.3-lane` case is retired (test names it); `docs/AUTOMATION.md` untouched (no new Sv name) |
 | new | the entry card (`happens`) of 1.3 still says "FOR ZAMPANO THERE IS A TOLL: A PAW, AND THE USUAL APOLOGY ... PAY IT, OR FIND ANOTHER WAY HOME": it now reads as an invitation to an optional act; left for the framing pass (13) |
+
+## After prompt 02 (the park and the neighbourhood)
+
+| # | Status |
+|---|---|
+| C-1.2/1.3 | done on the 1.2 side: the last walk ends within 0.8 of (10.5, 3.5), 1.3's spawn; 1.3 untouched; he arrives heading SE (along the lane), 1.3 sets E across the glitch and card: the turn is not shown |
+| C-1.5 | the sentence is in 1.5 between the Professor's Venice aside and the sail card (a normal say, once, no Book entry, no reward) |
+| C-recorder | `record-chapters` now has `--meta=<id>` (campaign/chapters.json) and may end a literals range at a chapter's last sub-level; `story_chapters/chapters.json` and the card-layout goldens are deliberately NOT re-recorded (the card renderer is held to the TS's texts; `test_summary.gd` names the one deliberate difference, 1.0's `happens`) |
+| new | the kit's entry cues for 1.1, 1.2, 1.4, 1.5 are not applied: their `happens` is unchanged (the shared entry card is the framing pass's, prompt 13); only 1.0's was edited, as the kit directs |
+| new | the TS hook cases (`level_1/hooks`) stay, with PICKS / RENAMED / ADDED_* / TS_RANGES in `test_ch1_hooks.gd`; nothing retired |
+| new | stage Treat totals with arcs: 1.1 15 (baseline 14), 1.2 16 (15), 1.4 17 (14): the stage's nominal count, which the baseline's clusters under-filled |
+| new | 7 pixel captures differ by design and are not re-recorded (REVISION-LOG entry 02, Locks) |
+| open | 1.3's entry card still reads FOR ZAMPANO THERE IS A TOLL (framing, prompt 13); 8.4 has no bowl (prompt 12) |
+

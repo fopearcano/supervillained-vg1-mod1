@@ -138,3 +138,69 @@ The whole of PILOT-PLAYBACK.md (muted first, then with sound, then touch, then s
 and the human timing comparison (TIMING.md): the pilot scene's autopilot play is 10.6 s against 22 s, **forced reading and tapping fell by about 75 words and 7-8 taps; active play did not grow
 by itself** (the new route's walk is 4.7-6.2 s scripted at full pace; the old autopilot's 16 s included a 7 s stall): if the human comparison shows a shortfall in the ordinary run, QA.md
 step 5 applies (the Extend route through another existing play space), not slower movement.
+
+---
+
+## Entry 02: the park and the neighbourhood (prompt 02, Sonnet 5.5, 2026-12-19) - DONE: commit 5314f6a
+
+**Starting SHA:** `b11d17f` (branch `bowl-and-character`, worktree clean). `SV-Bowl/Run/` was missing from this container; restored from `origin/bowl-run-notes` (README-RESTORE.md), kept untracked and in `.git/info/exclude`.
+**Scope:** scenes 1.0 (the entry body, `happens`), 1.1, 1.2 (and its handoff to 1.3's spawn), 1.4, 1.5 (the sentence). Not touched: 1.3's script (unless the alignment cannot be done on the 1.2 side), 8.3/8.4, every dream scene, the chapter-entry renderer, the standalone Green Zone edition.
+**Profile:** `XDG_DATA_HOME=build/xdg-p02`, every Godot command under `flock build/godot.lock`. The pilot playtest (PILOT-PLAYBACK.md) has NOT happened: every comprehension, readability and duration claim below is pending.
+
+### RESULT of entry 02
+
+**Commit:** `5314f6a` ("The park and the neighbourhood: scenes 1.0, 1.1, 1.2, 1.4, 1.5 play instead of explain"), local on `bowl-and-character`, nothing pushed. `npm run verify` green on the tree it commits (`p02/verify-final.log`: exit 0, 2419 unit tests 0 failures, 36 sub-levels smoked, the flow and edition groups ok; about 24 min).
+`SV-Bowl/` and `SV-Bowl/Run/` are not in it.
+
+#### Files (tracked, in the commit)
+- `godot/src/content/campaign/chapters/ch1.gd`: 1.0's `happens`; 1.1, 1.2, 1.4, 1.5 scripts; `LAWN_ARCS`, `LANE_ARCS`, `KEEP_AWAY_ARCS`, `BOWL_SPAWN_X/Y`. 1.3 is NOT touched.
+- `godot/tools/record_chapter_fixtures.gd`: `--meta=<id>` (a sub-level's title/happens/source in `campaign/chapters.json`), `--literals` may end at a chapter's last sub-level. `CLAUDE.md` (the command's line).
+- fixtures re-recorded by it: `campaign/{skeleton,text}/{1.1,1.2,1.4,1.5}.json`, `campaign/literals/ch1.json`, `campaign/chapters.json` (1.0's `happens`). `story_chapters/chapters.json` and the card-layout goldens are untouched.
+- tests: `godot/tests/unit/test_park_and_lane.gd` (new, 23 tests); `test_ch1_hooks.gd` (PICKS / RENAMED / ADDED_* / TS_RANGES, all ten TS cases kept); `test_chapter_scripts.gd` (its transcribed-1.1 proof reads `tests/samples/campaign/ts/`, the TS's 1.1 records as they were); `test_story_card_layout.gd` (`_chapters()` = the TS's chapters fixture); `test_summary.gd` (`DELIBERATE_HAPPENS`: 1.0).
+- docs: `docs/STORY.md` (rows 1.0 to 1.5), `DECISIONS.md` ("The park and the neighbourhood"), `docs/baselines/README.md` (History) and the re-recorded `playtest-{first,random}.md`, `save-{first,random}.json`, `docs/BACKLOG.md`.
+
+#### What the scenes do now (ordinary path)
+- **1.0** entry card: LEVEL 1 / The Greenzone / EAT THE TREATS BEFORE HUNGER WINS. (+ the replay note). The park, its briefing, tips and the edition are untouched (smoke `walk`, `menus-walk`, `--edition=greenzone` green inside verify; `smoke:greenzone` not run: nothing the edition loads changed).
+- **1.1** cards HE DOZES OFF. / CLONK / SLAP! (one line each), Watson OOPS, MAN. IT SUITS YOU., a 0.9 s wait for Confusione's run-in, THE WHOLE LANE SAW. / I WAS KEEPING MY HEAD UP., both exit moves, the bucket memory straight to the Book; the walk has 12 reserved Treats (lead up the lawn, a rising curve over the yard, a shorter turn along its foot).
+- **1.2** no heading cards; Professor lines name courage / great heart / wisdom / self-respect / honour; Confusione's corner cue is a bubble at the armchair; Jack steps aside, the other dog trots through (waits 0.8 + 1.1 + 0.6 s), EVERYBODY EXCEPT YOU.; GET PAST JACK. DO NOT TURN BACK.; then THROUGH THE GATE TO THE BOWL. ends within 0.8 tiles of (10.5, 3.5) (no `goal`: a goal clears the Treats round it; the scene's own pointer rings the spot). 6 reserved Treats: 3 to the gate, 3 past Jack.
+- **1.4** no card, Gomona MINE NOW, FOUR-EYES., Santina THEY TOOK MY BALL. NOTHING MATTERS. IT WAS RED., then the walk with the banter in motion (1.2 s, 3.4 s); the pair range more ground (Gomona r 1.3, Menomale r 1.5), 10 reserved Treats round the outside; the return and the dash as before with Santina's admission at the gate.
+- **1.5** no HOME card; the Professor, the promise question (both answers), the walk, the ball by the bed, the bed memory kept silently, the Venice aside, IF I WERE A KNIGHT, THEY'D LET ME DRINK. (a normal say, once), a 0.8 s wait, the sail card.
+
+#### Handoff 1.2 -> 1.3 (DRIFT C-1.2/1.3: done on the 1.2 side)
+1.2's last walk ends within 0.8 of (10.5, 3.5), where 1.3's `set_stage` places him; he arrives heading along the lane (SE on the screen) and 1.3 turns him to E across the glitch and its card: the turn is not shown, not changed (1.3 untouched). Nothing of the lane is walked twice: 1.3's first walk lays no Treat; its arcs start at x 12.5 (>= 2 tiles past the spawn); the lane's Treats end at x 10.0. Jack's gap lies behind him. Test: `test_1_2_ends_on_the_spot_1_3_begins_on`.
+
+#### Tests (all under `XDG_DATA_HOME=build/xdg-p02`, seed 1)
+- `npm test -- test_park_and_lane`: 23 tests, 0 failures. Full `npm test` (inside verify): 2419 tests, 0 failures.
+- Lessons, every path: jump/stand/won race = +12 Supervillained +2 Sentiment; look/look away/lost = +10, 0; counsel/stand/won = +15, +4; jump/look away/lost = +7, 0; five shards each time, five LESSON notices first time, none on a replay, the Book holds each once.
+- Jack: 14 pushes without a bark open the gap (NOPE! x14, the hint at the 3rd and 8th push); 3 barks open it too.
+- 1.5: both answers, the sentence once, between Venice and the sail; ballPromise/+3 Sentiment only with the promise; Book = the bed memory only; a press inside the 0.15 s guard is dropped, no press for 3 s keeps it, a fresh press ends it; mashing keeps it >= 9 frames; a replay shows it once and leaves the Book as it was; the box takes <= half the view at 216x400, 430x200, 341x211, 320x198 (tallest 84, 48, 58, 58 px).
+- Mutation checks (one plausible mutation each, test run, file restored, inside one hold of the lock; `p02/mutate.sh`, `mutate2.sh`): the dog's wait 1.1 -> 0.1 (first survived; the test now presses every frame and fails it), Confusione's wait 0.9 -> 0.1, the thought moved after the sail card, a lane Treat in Jack's gap, the bucket memory dropped, the thought only after the promise: all caught.
+- `npm run record-chapters -- --only=1.1,1.2,1.4,1.5 --meta=1.0 --literals=ch1 --check`: would change 0 files.
+
+#### Measurements: the autopilot, "first" answers, seed 1, steps at 60/s (`p02/split-before.txt` = 63faa6f's script + pilot b11d17f, `split-after.txt`)
+| scene | walk (before -> after) | reading | other | lines/cards/questions | words | Treats eaten |
+|---|---|---|---|---|---|---|
+| 1.1 | 3.9 -> 4.5 s | 4.3 -> 2.9 s | 0.7 -> 1.6 s | 5/4/0 -> 3/3/0 | 86 -> 20 | 0 -> 10 |
+| 1.2 | 12.5 -> 11.8 s | 15.2 -> 11.3 s | 0.8 -> 2.8 s | 23/7/2 -> 21/1/2 | 410 -> 175 | 5 -> 11 |
+| 1.4 | 2.6 -> 2.2 s | 6.2 -> 2.8 s | 2.6 -> 2.6 s | 11/2/0 -> 6/0/0 | 149 -> 34 | 0 -> 0 |
+| 1.5 | 1.4 -> 1.4 s | 3.9 -> 3.4 s | 0.8 -> 0.9 s | 5/2/1 -> 5/1/1 | 99 -> 53 | 0 -> 0 |
+| four scenes | 20.4 -> 19.9 s | 29.6 -> 20.4 s | 4.9 -> 7.9 s | | 744 -> 282 | 5 -> 21 |
+Total of the four: 54.9 -> 48.2 s. Whole campaign (docs/baselines, re-recorded): first policy 36.1 min (was 36.5, draws 589,650 vs 591,333), random 36.0 min; level 1 63 s (65), action 34 s (30); levels 2-8 -11..+4 s on a shifted stream, floor 150 s holds. Scripted hand routes (1.1, steps at 60/s from the walk's start to the gate): rising curve 391 steps (6.5 s, 8 of 15 Treats), shorter turn 395 (6.6 s, 9), direct 391 (6.5 s, 9: the direct line passes most of the turn's Treats). 1.2 lane walked by hand with 3 barks: all 6 Treats, once each. **Shortfall, stated openly:** the four scenes' automated time fell by 6.7 s and their walking did not grow; the Extend arcs added pickups, not seconds, to the autopilot; a wider keep-away (radius 1.6, Gomona's and Menomale's centres 2 tiles apart) was tried and gave 2.8 s against 2.2 s with 18 Treats laid, so it was reverted. QA.md step 5 applies if the human comparison confirms it (BACKLOG). No human timing exists: pending.
+
+#### Before / after exchange (VOICE.md; 1.2, outdoors)
+Before: [card OUTSIDE / TWO GARDEN GATES, AND JACK IN BETWEEN, 1.8 s] JACK: "GO ON, GO ON. EVERYBODY PASSES. (THE OTHER DOG TROTS THROUGH.)" ... JACK: "EVERYBODY EXCEPT YOU." -> the walk.
+After: the lane shows, the other dog trots up to him; JACK steps aside: "GO ON. EVERYBODY PASSES." -> the dog is through the gap, Jack steps back in -> JACK: "EVERYBODY EXCEPT YOU." -> GET PAST JACK. DO NOT TURN BACK. (next existing action: the lane walk with three Treats up to him and the bark that opens him).
+Why it reads better: the parenthesis described what the screen now shows; the card named the place the lane already shows; the two-beat line keeps its turn (everybody / except you) and lands after the dog has really gone through (tested: the dog is past x 8.45 and Jack is back in the gap when the second line starts, even for the fastest reader).
+
+#### Story check, ordinary run, without the Book (human check PENDING for all)
+- **1.0** (the park belongs to the neighbourhood; three dogs scare him; a bark frees him): carried by the park scene (unchanged) and its tips. Gap: the entry card no longer says BARK HIM OFF; the park's briefing and tip queue teach it (read, not played by a person).
+- **1.1** (the audience; the bucket slips; the helmet later): the slit, the walk-on notice, SLAP!, THE WHOLE LANE SAW., I WAS KEEPING MY HEAD UP. Gap: the bucket-as-helmet comparison is only in the Book now (BOOK action); 2.1's helmet repeats the effect.
+- **1.2** (five lessons, Jack's exception): each named in a line, shown by the walk/race/choice and the lesson notice (first run). Gaps: a lost race is answered by SECOND ASHORE. STILL ASHORE. alone (the Doge clause is cut); the gate memory is only in the Book.
+- **1.4** (whose ball; he stands up for her; he runs off with it): THEY TOOK MY BALL. before play, the carried-ball label, her admission at the gate, the dash. Gaps: Santina's heat-death line is cut by the kit's copy; "the ball is in his mouth" is the carry label, no longer a card.
+- **1.5** (the ball by him; a knight would be allowed to drink; the sail): the thought after the Venice aside. Gaps: why *this* dog wants armour needs the 1.3 sip (human check of the pilot pending); the last card no longer says HE IS ASLEEP. (the kit's copy; the sleep is the bed, the yawn and EVEN KNIGHTS SLEEP.).
+
+#### Locks
+`npm run lock -- check` (`p02/lock-check.log`, 6.9 min, exit 1): the two whole-campaign playtests and their saves HOLD against the re-recorded baselines (first 36.1 min, 589,650 draws; random 36.0 min, 583,094 draws; both ending KNIGHT, 0 flagged). **Pixels: 44 of 51 hold, 7 FAIL, all by design and NOT re-recorded** (the instruction: never record pixel baselines together with a game change; CLAUDE.md asks the owner's OK for a visible change): `gz-card` (1.0's one-cue entry card), `story-1.1-visor` and `story-1.1-walking` (objective copy + the lawn's Treats; side by side in `p02/cmp-story-1.1-*.png`), `story-pause` and `story-pause-resumed` (1.2's dark-corner objective), `story-snap` (draws 378 -> 366, and pixels) and `story-professor` (draws 602 -> 590) (1.5 without its HOME card and lines). To record them once approved: `npm run lock -- record pixels --only gz-card,story-1.1-visor,story-1.1-walking,story-pause,story-pause-resumed,story-snap,story-professor`, in a commit of its own. `lock -- check` is therefore RED at this commit on those seven only.
+
+#### Remaining manual checks (all PENDING; see PLAYBACK-02.md)
+The human playthrough of 1.0-1.5 (muted first); lessons readable without the Book and on a replay; the sentence's beat with held and rapid input on a device; the arcs on a phone (portrait and sideways); the 1.2 -> 1.3 transition watched; timing comparison (TIMING.md); the two pixel captures' re-record after the owner has seen them; the park's ambush with and without a bark by hand (still pending from 00).

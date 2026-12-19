@@ -1,6 +1,6 @@
 # SV-Bowl/Run notes (a copy of the untracked local run folder)
 
-Branch `bowl-run-notes` holds only this folder, as of the end of prompt 01 (game commit `b11d17f` on `bowl-and-character`).
+Branch `bowl-run-notes` holds only this folder, as of the end of prompt 02 (game commits `5314f6a` and `2126c77` on `bowl-and-character`).
 Restore it in a checkout of `bowl-and-character`:
 
     git fetch origin bowl-run-notes

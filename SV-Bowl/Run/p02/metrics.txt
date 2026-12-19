@@ -1,0 +1,13 @@
+METRIC 1.1 autopilot: walk 4.5 s, reading 2.9 s, other 1.6 s (steps at 60/s) treats eaten 10
+METRIC 1.1 route rising: 391 steps (6.5 s) from the start to the gate, treats eaten 8 of 15 laid
+METRIC 1.1 route turn: 395 steps (6.6 s) from the start to the gate, treats eaten 9 of 15 laid
+METRIC 1.1 route direct: 391 steps (6.5 s) from the start to the gate, treats eaten 9 of 15 laid
+METRIC 1.2 autopilot first path: walk 11.8 s, reading 11.3 s, other 2.8 s, treats eaten 11, gain +12 supervillained
+METRIC 1.2 lane direct walk: 253 steps (4.2 s) from the first walk to the spot, treats eaten 6
+METRIC 1.4 autopilot: walk 2.2 s, reading 2.8 s, other 2.6 s (steps at 60/s) treats eaten 0
+METRIC 1.5 answer 0: walk 1.4 s, reading 3.4 s, other 0.9 s (steps at 60/s) treats eaten 0
+METRIC 1.5 answer 1: walk 1.4 s, reading 3.4 s, other 0.9 s (steps at 60/s) treats eaten 0
+METRIC text fit (216, 400): tallest dialogue box 84 px of 400
+METRIC text fit (430, 200): tallest dialogue box 48 px of 200
+METRIC text fit (341, 211): tallest dialogue box 58 px of 211
+METRIC text fit (320, 198): tallest dialogue box 58 px of 198

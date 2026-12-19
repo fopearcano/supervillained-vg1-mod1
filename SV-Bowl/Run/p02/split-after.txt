@@ -1,0 +1,5 @@
+SPLIT 1.1: walk 4.5 s, reading 2.9 s, other 1.6 s | 3 lines, 3 cards, 0 questions, 20 words | treats eaten 10
+SPLIT 1.2: walk 11.8 s, reading 11.3 s, other 2.8 s | 21 lines, 1 cards, 2 questions, 175 words | treats eaten 11
+SPLIT 1.4: walk 2.2 s, reading 2.8 s, other 2.6 s | 6 lines, 0 cards, 0 questions, 34 words | treats eaten 0
+SPLIT 1.5: walk 1.4 s, reading 3.4 s, other 0.9 s | 5 lines, 1 cards, 1 questions, 53 words | treats eaten 0
+23 tests, 0 failures

@@ -2,10 +2,10 @@
 
 | | |
 |---|---|
-| Last prompt completed | **01 Bowl** (the 1.3 pilot; 2026-12-19, Sonnet 5.5 High), after 00 Baseline and branch |
-| Next prompt | **STOP for the pilot playtest** (`PILOT-PLAYBACK.md`: play the reference and the pilot, muted first, with and without the optional paw). Then **02 Greenzone** (`Prompts/02-Greenzone.txt`: 1.0-1.2, 1.4-1.5; the 1.2 side of the handoff and the 1.5 sentence), Sonnet 5.5 · High. |
+| Last prompt completed | **02 Greenzone** (1.0, 1.1, 1.2, 1.4, 1.5; 2026-12-19, Sonnet 5.5 High), after 01 Bowl, 00 Baseline and branch |
+| Next prompt | **03 Vow** (`Prompts/03-Vow.txt`: 2.1-2.3, the first toll in the dream), Sonnet 5.5 · High. Before it, ideally: the human playbacks (`PILOT-PLAYBACK.md` for 1.3, `PLAYBACK-02.md` for 1.0-1.5) and the owner's OK to re-record seven pixel captures (below). |
 | Branch | `bowl-and-character` (local only), created at exactly the base. `claude/blissful-darwin-201yw1` is at the same SHA. Nothing pushed. |
-| Last good revision | **`b11d17f`** (the 1.3 pilot): `npm run verify` green, `lock -- check` green on its re-recorded playtest/save baselines. Previous: the base below |
+| Last good revision | **`2126c77`** (= `5314f6a` plus the seven pixel captures recorded on the owner's OK; `lock -- check pixels`: all 51 hold). Was: **`5314f6a`** (the park and the neighbourhood): `npm run verify` green (2419 unit tests, 36 sub-levels smoked); `lock -- check`: both playtests and saves hold against the re-recorded baselines, **44 of 51 pixel captures hold, 7 differ by design and are not re-recorded** (list below). Previous: `b11d17f` (1.3), then the base |
 | Base | **`63faa6f300aab3c7041f454ec45511129e01056e`** = accepted port `a48eab3` + the committed kit. Green: `npm run verify` (exit 0), `npm test` 2382/0, `npm run lock -- check` identical, both web smokes ok. No game file differs from the accepted port. |
 | Worktree at the end | clean (`git status --short` empty); only ignored generated outputs (`node_modules/`, `godot/.godot/`, `build/`) and the untracked, locally excluded `SV-Bowl/Run/` |
 | Kit | `SV-Bowl/` is TRACKED in HEAD (DRIFT R1): no batch commit may touch it |
@@ -63,3 +63,16 @@ input assumptions, tooling inventory) · `CUES.md` (essential cues per scene, ti
 - The baselines to compare later prompts with are now the **re-recorded** `docs/baselines/` (the 00 baseline outputs in `baseline/` stay the reference for "before the pilot").
 - Gates that exist now: `npm run record-chapters` (re-record a scene's goldens: `-- --only=<id> --literals=<stem>`), `test_bowl_pilot.gd`. A scene whose `happens`/title/`source` changes also needs `chapters.json` and `story_chapters/chapters.json` (the recorder does not write metadata yet).
 - Open for 02: the 1.2 -> 1.3 handoff (entry 01's last section), the 1.5 sentence, the 1.0 entry body. Open for 12: 8.4 has no bowl.
+
+
+## After prompt 02 (2026-12-19)
+
+- Commit `5314f6a` on `bowl-and-character` (local; nothing pushed). Worktree clean. `SV-Bowl/` and `SV-Bowl/Run/` are not in it. The restore of this folder came from `origin/bowl-run-notes` (stale copy: it ends at prompt 01; this folder is the current one).
+- What changed and the evidence: `REVISION-LOG.md` entry 02 (files, tests, mutation checks, measurements before/after, the before/after exchange, the story check, locks), `DRIFT.md` (bottom), `PLAYBACK-02.md` (human checklist), `p02/` (verify and lock logs, the autopilot's split before/after, the 1.1 capture comparisons, the mutation scripts).
+- Gates that exist now: `npm run record-chapters -- --only=<ids> --meta=<id> --literals=ch1 [--check]` (`--meta` re-records a sub-level's title/happens/source in `campaign/chapters.json`; `story_chapters/chapters.json` stays the TS's), `test_park_and_lane.gd` (23 tests, prints `METRIC` and `SPLIT` lines), `test_ch1_hooks.gd` keeps all ten TS cases with PICKS/RENAMED/ADDED_*/TS_RANGES.
+- Baselines to compare later prompts with: the playtests and saves re-recorded in 02 (`docs/baselines/`); the 00 baseline outputs in `baseline/` stay "before the pilot"; `p02/split-before.txt` / `split-after.txt` are 1.1/1.2/1.4/1.5's autopilot split before and after.
+- **Pending checks (not observed):** every human observation (PILOT-PLAYBACK.md, PLAYBACK-02.md, TIMING.md); the automated four-scene time fell 54.9 -> 48.2 s and walking 20.4 -> 19.9 s (QA.md step 5 if a human run confirms: 1.1/1.4 Extend routes), the shared entry cards (`happens`) of 1.1-1.5 are the framing pass's (13), the park's ambush by hand (from 00), device passes (touch, held stick, Back, sideways), `smoke:greenzone`/`websmoke` (not run: nothing the edition or the web build's entry loads changed).
+- **Decision needed from the owner:** re-record the seven pixel captures that differ by design (`gz-card`, `story-1.1-visor`, `story-1.1-walking`, `story-pause`, `story-pause-resumed`, `story-snap`, `story-professor`) with `npm run lock -- record pixels --only <those ids>`, in a commit of its own (the instruction: never together with a game change). Until then `lock -- check` is red on exactly those seven.
+- Open for later prompts: 1.3's entry card text (13); 8.4 has no bowl (12); the 1.5 sentence appears once, in the source, nowhere else (a test counts it).
+
+- **Update:** the owner approved; the seven captures are recorded in commit `2126c77` (a commit of its own, baselines only). `lock -- check pixels`: "the locks hold". The decision-needed item above is closed; the other pending checks stand.
