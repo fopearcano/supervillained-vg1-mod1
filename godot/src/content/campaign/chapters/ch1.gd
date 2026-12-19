@@ -49,7 +49,7 @@ static func _sub_1_0() -> CampaignTypes.SubLevelDef:
 	return CampaignTypes.SubLevelDef.new(
 		"1.0",
 		"The Green Zone",
-		"ZAMPANO IS A SMALL WHITE DOG IN A NEIGHBOURHOOD WHERE EVERY OTHER DOG WALKS STRAIGHT TO THE WATER BOWL. HE GOES THE LONG WAY ROUND. TODAY, A WALK IN THE PARK: EAT THE TREATS BEFORE HUNGER WINS, PEE CLEAN WHAT THE POOPS SPOIL, CATCH CATS FOR COINS, AND DO NOT LOOK AT THE BALLS. WHEN BAGNASKIZ THE PUG COMES TO FOUL THE ZONE, BARK HIM OFF.",
+		"EAT THE TREATS BEFORE HUNGER WINS.",
 		"SPEC: THE GREEN ZONE (FROM THE VIDEO). BOARD: THE GREENZONE, BAGNASKIZ THE BULLY. REALITY.",
 		Ch1.script_1_0,
 		1)
@@ -68,6 +68,24 @@ static func _sub_1_1() -> CampaignTypes.SubLevelDef:
 		Ch1.script_1_1)
 
 
+## 1.1's walk home: the treats the scene reserves for the lawn it opens on (the walk option `treatArcs`, as 1.3's escape;
+## ADAPTATION). A short line up the lawn to the left opening of the lane, then the lane forks inside the yard: the rising
+## curve along the yard's far side (the trees, the bush and the hedge) and the shorter turn along the foot of it round the
+## near trees, both rejoining at the strip that climbs to the ivy gap. Twelve of the stage's fourteen; the rest lie where
+## the stage's own placement puts them.
+static var LAWN_ARCS: Array[SvProjection.Vec2] = Ch1._lawn_arcs()
+
+
+static func _lawn_arcs() -> Array[SvProjection.Vec2]:
+	var out: Array[SvProjection.Vec2] = []
+	for xy: Array in [
+			[4.0, 16.4], [4.3, 14.6], [4.5, 12.9],
+			[6.3, 11.3], [6.4, 9.9], [7.1, 8.5], [8.3, 7.7],
+			[5.5, 11.6], [7.0, 11.5], [8.1, 10.6], [9.4, 9.9], [11.2, 9.5]]:
+		out.append(SvProjection.Vec2.new(float(xy[0]), float(xy[1])))
+	return out
+
+
 static func script_1_1() -> Array[Step]:
 	return [
 		# On the park's lawn by the children's sandpit, below the lane: the ivy gate is a long walk up.
@@ -76,18 +94,19 @@ static func script_1_1() -> Array[Step]:
 		# Keep the original creation point (before the card) for deterministic entity order. The
 		# walk goal below asks for the same key and StoryStage deduplicates it.
 		S.call_fn(func(ctx: StoryScene) -> void: ctx.ensure_exit_landmark({"style": "ivy", "orientation": "NE"}, ctx.marker("6"))),
-		S.card("", "AFTER THE WALK, ON THE LAWN, HE DOZES OFF...", {"color": C.green, "seconds": 1.8, "dim": 0.9}),
+		S.card("", "HE DOZES OFF.", {"color": C.green, "seconds": 1.8, "dim": 0.9}),
 		S.sound("hit"),
 		S.shake(3),
 		S.call_fn(func(ctx: StoryScene) -> void:
 			# The bucket lands on his head, right down over his eyes.
 			HeadGearSteps.put_on_head_gear(ctx, "bucket")
 			ctx.visor = Config.STORY.VISOR.MAX),
-		S.card("CLONK", "SOMETHING HAS COME DOWN OVER HIS HEAD", {"color": C.yellow, "seconds": 1.6, "dim": 0.2}),
-		S.say("watson", "OOPS, MAN. THE KIDS LEFT THEIR SAND BUCKET. IT SUITS YOU."),
+		S.card("CLONK", "", {"color": C.yellow, "seconds": 1.6, "dim": 0.2}),
+		S.say("watson", "OOPS, MAN. IT SUITS YOU."),
 		S.walk({
-			"objective": "WALK HOME TO THE IVY GATE. KEEP YOUR HEAD UP",
+			"objective": "WALK TO THE IVY GATE. KEEP YOUR HEAD UP.",
 			"goal": {"reach": "6", "label": "THE IVY GATE", "landmark": {"style": "ivy", "orientation": "NE"}},
+			"treatArcs": Ch1.LAWN_ARCS,
 			"noRun": true,
 			"action": "BARK",
 			"onAction": func(ctx: StoryScene, w: WalkStep.WalkState) -> void:
@@ -118,7 +137,8 @@ static func script_1_1() -> Array[Step]:
 					ctx.notice("WALK ON TO PUSH THE BUCKET UP. STOP AND IT SLIDES DOWN", C.cyan),
 		}),
 		S.call_fn(func(ctx: StoryScene) -> void: ctx.add_actor("conf", "confusione", SvProjection.Vec2.new(ctx.player.gx + 2.6, ctx.player.gy - 1.4), {"kind": "goto", "to": SvProjection.Vec2.new(ctx.player.gx + 0.6, ctx.player.gy - 0.3), "speed": 8, "run": true})),
-		S.card("", "A PAW COMES IN FROM OUTSIDE THE FRAME", {"color": C.green, "seconds": 0.9, "dim": 0}),
+		# The time Confusione needs to get into position (the card that held it is gone; he runs in at speed 8).
+		S.wait(0.9),
 		S.sound("hurt"),
 		S.flash(),
 		S.shake(8),
@@ -127,14 +147,14 @@ static func script_1_1() -> Array[Step]:
 			ctx.visor = 0
 			var paw: Actor = ctx.actor("conf")
 			HeadGearSteps.take_off_head_gear(ctx, "knock", SvProjection.Vec2.new(paw.gx, paw.gy))),
-		S.card("SLAP!", "THE BUCKET ROLLS AWAY ACROSS THE LANE", {"color": C.red, "seconds": 1.4, "dim": 0.2}),
-		S.say("confusione", "YOU WERE WALKING INTO THE HEDGE WITH A BUCKET ON. THE WHOLE LANE SAW."),
+		S.card("SLAP!", "", {"color": C.red, "seconds": 1.4, "dim": 0.2}),
+		S.say("confusione", "THE WHOLE LANE SAW."),
 		S.say("zampano", "I WAS KEEPING MY HEAD UP."),
-		S.say("confusione", "THE GATE IS RIGHT HERE. IT IS ALWAYS RIGHT HERE. GO HOME."),
 		# Home through the ivy gate: up to the gap, then under the arch to the lane beyond.
 		S.move("zampano", SvProjection.Vec2.new(12.5, 7.4)),
 		S.move("zampano", SvProjection.Vec2.new(12.5, 5.4)),
-		S.say("zampano", "THERE WAS A BUCKET, AND IT FELT LIKE A HELMET.", {"remembered": true}),
+		# The memory is kept here, in the Book, with no line to dismiss.
+		S.fx({"remembered": "THERE WAS A BUCKET, AND IT FELT LIKE A HELMET."}),
 	]
 
 
@@ -145,6 +165,23 @@ static func _sub_1_2() -> CampaignTypes.SubLevelDef:
 		"PROFESSOR ALEX BEARDER, HIS FATHER, IS A MEDIEVAL HISTORIAN, AND HE IS REHEARSING A LECTURE: BEFORE THE FOURTH CRUSADE, WHAT WAS A KNIGHT? UNDER THE DESK, ZAMPANO TAKES EVERY WORD PERSONALLY. FIVE LESSONS, FIVE SMALL TESTS: A DARK CORNER, A RACE TO THE DESK, A BISCUIT TOO HIGH, A DOG IN THE GLASS. THE FIFTH IS WAITING OUTSIDE BETWEEN TWO GARDEN GATES, AND IT IS JACK.",
 		"ADAPTATION. THE PROFESSOR'S LECTURE IS ORIGINAL WRITING AFTER EPISODES A. BARBERO TELLS IN HIS LECTURE ON THE FOURTH CRUSADE (THE REPOSITORY TRANSCRIPT; PARAPHRASE, NOT QUOTATION): NOBODY SO BRAVE THAT HIS FLESH DID NOT TREMBLE (VILLEHARDOUIN, AS BARBERO READS HIM); THE OLD BLIND DOGE'S GREAT HEART, PUT ASHORE FIRST; THE COUNT OF FLANDERS' COUNSELLORS ASKING WHETHER IT WAS PRUDENT, AND HIS RETURN FOR SHAME; CLARI A POOR KNIGHT, NOT ONE OF THE RICH MEN; HONOUR AND SHAME AS REAL FORCES, AND KNIGHTLY VANITY. THE LESSONS PLANT 7.3 (AT A WALK, NOT TURNING BACK). SELF-RESPECT AS A KNIGHTLY VALUE IS THE GAME'S READING, NOT BARBERO'S.",
 		Ch1.script_1_2)
+
+
+## Where scene 1.3 begins (its `set_stage` places him here, facing E): 1.2 ends on this spot so the player never walks
+## the gate, or a stretch of treats, twice.
+const BOWL_SPAWN_X: float = 10.5
+const BOWL_SPAWN_Y: float = 3.5
+
+## 1.2's outdoor lane (ADAPTATION): a short line of treats up to Jack's gate and the first of the way on, just past him,
+## towards the water; the last of it ends where 1.3 begins. Six of the stage's fifteen.
+static var LANE_ARCS: Array[SvProjection.Vec2] = Ch1._lane_arcs()
+
+
+static func _lane_arcs() -> Array[SvProjection.Vec2]:
+	var out: Array[SvProjection.Vec2] = []
+	for xy: Array in [[3.6, 3.5], [4.5, 3.5], [5.4, 3.5], [8.8, 3.5], [9.4, 3.5], [10.0, 3.5]]:
+		out.append(SvProjection.Vec2.new(float(xy[0]), float(xy[1])))
+	return out
 
 
 static func script_1_2() -> Array[Step]:
@@ -159,32 +196,37 @@ static func script_1_2() -> Array[Step]:
 		ctx.say("CREAK...", SvProjection.Vec2.new(1.5, 1.5), "#f0d8a0")
 	var DESK: SvProjection.Vec2 = SvProjection.Vec2.new(4.5, 3.6)
 	var CORNER: SvProjection.Vec2 = SvProjection.Vec2.new(3.5, 12.4)
+	# The armchair the corner cue is spoken at (the study's `A`), and the spot 1.3 starts on.
+	var CHAIR: SvProjection.Vec2 = SvProjection.Vec2.new(2.5, 11.5)
+	var SPAWN: SvProjection.Vec2 = SvProjection.Vec2.new(Ch1.BOWL_SPAWN_X, Ch1.BOWL_SPAWN_Y)
 	return [
 		S.call_fn(func(ctx: StoryScene) -> void:
 			ctx.set_stage("study", {"skin": "plain", "at": "S", "face": "NW"})
 			ctx.add_actor("prof", "professor", SvProjection.Vec2.new(ctx.marker("S").x - 0.8, ctx.marker("S").y - 0.6), {"kind": "idle", "face": "player"})
 			ctx.add_actor("conf", "confusione", "5", {"kind": "idle", "face": "player"})),
-		S.say("professor", "NOW. BEFORE THE FOURTH CRUSADE: WHAT WAS A KNIGHT? NOT WHAT YOU THINK. AGAIN, FROM THE TOP."),
+		S.say("professor", "BEFORE THE FOURTH CRUSADE, WHAT WAS A KNIGHT?"),
 		Helpers.follow_leader({
-			"objective": "FOLLOW YOUR FATHER INTO THE STUDY",
+			"objective": "FOLLOW YOUR FATHER.",
 			"leader": "prof",
 			"path": ["3", "7"],
 			"speed": 1.4,
 			"onReach": func(ctx: StoryScene, k: int) -> void:
-				var lines: Array[String] = ["A KNIGHT, YOU UNDERSTAND, FOUGHT ON A HORSE, AND EXPECTED TO BE PAID FOR IT.", "AND HE HAD IDEAS ABOUT HIMSELF. THE IDEAS ARE THE INTERESTING PART."]
+				var lines: Array[String] = ["HE EXPECTED PAY.", "HE HAD IDEAS ABOUT HIMSELF."]
 				ctx.say_over(ctx.actor("prof"), lines[k % lines.size()], "#f0d8a0"),
 		}),
 		S.call_fn(func(ctx: StoryScene) -> void: ctx.actor("prof").set_behavior({"kind": "idle", "face": "player"})),
 
-		# I. Courage: going on, afraid (at a walk: no charging, no turning back).
-		S.card("I. COURAGE", "", {"color": C.yellow, "seconds": 1.2}),
-		S.prof("BEFORE THE WALLS OF CONSTANTINOPLE, NOBODY WAS SO BRAVE THAT HE DID NOT TREMBLE. COURAGE WAS NOT HAVING NO FEAR. IT WAS GOING ON WITH IT. AT A WALK. NOT CHARGING LIKE A FOOL."),
-		S.say("confusione", "SOMETHING IS MOVING IN THE DARK CORNER, BEHIND THE ARMCHAIR. GO AND SEE, SIR KNIGHT."),
+		# I. Courage: going on, afraid (at a walk: no charging, no turning back). The Professor names it; no heading card.
+		S.prof("COURAGE? EVEN THE BRAVEST TREMBLED. THEY WENT ON AT A WALK."),
 		S.walk({
-			"objective": "GO TO THE DARK CORNER. TREMBLE IF YOU MUST. DO NOT STOP, DO NOT CHARGE",
+			"objective": "DARK CORNER. WALK WITHOUT STOPPING OR CHARGING.",
 			"goal": {"reach": CORNER, "label": "THE DARK CORNER"},
-			"pace": {"pressure": L.FEAR, "broken": {"title": "HE RAN BACK", "text": "GO ON AFRAID: NO STOPPING, NO CHARGING, NO TURNING BACK"}},
+			"pace": {"pressure": L.FEAR, "broken": {"title": "HE RAN BACK", "text": "KEEP WALKING. DON'T STOP, CHARGE OR TURN BACK."}},
 			"onUpdate": func(ctx: StoryScene, w: WalkStep.WalkState, dt: float) -> void:
+				# Confusione's cue, spoken in motion at the armchair (it was a blocking line before the walk).
+				if not w.data.get("cued", false) and w.time > 0.4:
+					w.data["cued"] = true
+					ctx.say("BEHIND THE ARMCHAIR, SIR KNIGHT.", CHAIR, "#ffa040")
 				var t: float = float(w.data.get("creak", L.CREAK_EVERY)) - dt
 				w.data["creak"] = t
 				if t <= 0:
@@ -192,14 +234,13 @@ static func script_1_2() -> Array[Step]:
 					ctx.say("CREAK.", CORNER, "#9aa4c0")
 					ctx.shake(1.5),
 		}),
-		S.card("", "IT IS ONE OF THE PROFESSOR'S SLIPPERS.", {"color": "#f0d8a0", "seconds": 1.8}),
+		S.card("", "THE PROFESSOR'S SLIPPER.", {"color": "#f0d8a0", "seconds": 1.8}),
 		S.say("zampano", "I TREMBLED ALL THE WAY. I WENT ANYWAY."),
 		S.fx({"shard": "COURAGE: GO ON, EVEN TREMBLING", "supervillained": L.GAIN}),
 
 		# II. Bravery: a great heart in an old blind body, first ashore.
-		S.card("II. A GREAT HEART", "", {"color": C.yellow, "seconds": 1.2}),
-		S.prof("THE DOGE OF VENICE WAS OLD AND BLIND. HE COULD HAVE STAYED AT HOME. HE TOOK THE CROSS, AND AT THE ASSAULT HE HAD HIMSELF PUT ASHORE FIRST, WITH THE BANNER. THE CHRONICLER CALLS IT A GREAT HEART."),
-		S.say("confusione", "A GREAT HEART, IN THAT LITTLE BODY? RACE YOU TO THE DESK. FIRST ASHORE."),
+		S.prof("THE DOGE WAS OLD AND BLIND. HE ASKED TO GO ASHORE FIRST."),
+		S.say("confusione", "A GREAT HEART IN THAT LITTLE BODY? RACE YOU TO THE DESK. FIRST ASHORE!"),
 		S.call_fn(func(ctx: StoryScene) -> void: ctx.actor("conf").set_behavior({"kind": "goto", "to": SvProjection.Vec2.new(DESK.x + 0.9, DESK.y + 0.4), "speed": L.RACE_SPEED, "run": true})),
 		S.walk({
 			"objective": "FIRST TO THE DESK!",
@@ -213,69 +254,71 @@ static func script_1_2() -> Array[Step]:
 		S.call_fn(func(ctx: StoryScene) -> void: ctx.apply({"shard": "A GREAT HEART: SIZE DOES NOT COUNT", "supervillained": 1.0 if sc["lostRace"] else L.GAIN})),
 		S.branch(
 			func(_s: Dictionary) -> bool: return not sc["lostRace"],
-			[S.say("confusione", "ASHORE FIRST. WELL. THE HEART WAS BIGGER THAN THE LEGS.")],
-			[S.say("confusione", "SECOND ASHORE. STILL ASHORE. THE DOGE WOULD HAVE WAITED FOR YOU.")],
+			[S.say("confusione", "THE HEART WAS BIGGER THAN THE LEGS.")],
+			[S.say("confusione", "SECOND ASHORE. STILL ASHORE.")],
 		),
 
 		# III. Wisdom: is it prudent? Counsel before glory.
-		S.card("III. WISDOM", "", {"color": C.yellow, "seconds": 1.2}),
-		S.prof("WHEN THE EMPEROR CAME OUT AGAINST THEM, THE COUNT OF FLANDERS' COUNSELLORS ASKED HIM: IS IT PRUDENT TO GO AND MEET HIM? A KNIGHT TOOK COUNSEL BEFORE HE CHARGED, AND THEN HE STILL HAD TO CHOOSE. GLORY WAS NOT THE ONLY THING."),
-		S.say("confusione", "(ON THE DESK) HALF A BISCUIT UP HERE. A REAL KNIGHT WOULD JUST JUMP."),
+		S.prof("A WISE KNIGHT TOOK COUNSEL. THEN HE STILL HAD TO CHOOSE."),
+		S.say("confusione", "HALF A BISCUIT. A REAL KNIGHT WOULD JUMP."),
 		S.ask("confusione", "WELL, SIR KNIGHT?", [
 			{
 				"label": "(JUMP FOR IT. GLORY!)",
-				"then": [S.sound("hurt"), S.shake(4), S.say("voice", "THE DESK IS VERY HIGH. HE IS VERY SMALL. HE LANDS ON HIS BACK."), S.say("confusione", "GLORY. MM.")],
+				"then": [S.sound("hurt"), S.shake(4), S.say("voice", "HE LANDS ON HIS BACK."), S.say("confusione", "GLORY. MM.")],
 			},
 			{
 				"label": "(LOOK FIRST. IS IT PRUDENT?)",
 				"effects": {"supervillained": L.GAIN},
-				"then": [S.say("voice", "HE LOOKS. THE CHAIR IS A STEP. CHAIR, THEN DESK, THEN BISCUIT."), S.say("confusione", "HUH. A KNIGHT WHO THINKS.")],
+				"then": [S.say("voice", "CHAIR. DESK. BISCUIT."), S.say("confusione", "HUH. A KNIGHT WHO THINKS.")],
 			},
 			{
 				"label": "COUNSEL, PLEASE: PUSH IT DOWN TO ME.",
 				"effects": {"supervillained": L.GAIN, "sentiment": 2.0},
-				"then": [S.say("confusione", "(HE PUSHES IT OFF THE EDGE.) COUNSEL. HOW MEDIEVAL.")],
+				"then": [S.say("confusione", "(HE PUSHES IT OFF.) COUNSEL. HOW MEDIEVAL.")],
 			},
 		]),
 		S.fx({"shard": "WISDOM: ASK IF IT IS PRUDENT"}),
 
 		# IV. Self-respect: the poor knight is still a knight (the game's reading).
-		S.card("IV. A POOR KNIGHT", "", {"color": C.yellow, "seconds": 1.2}),
-		S.prof("CLARI WAS A POOR KNIGHT, YOU UNDERSTAND. NOT ONE OF THE RICH MEN, WHO KEPT THE GOLD. AND STILL HE CALLED HIMSELF A KNIGHT, AND HE WROTE THE STORY HIMSELF, AS HE SAW IT."),
-		S.walk({"objective": "LOOK IN THE GLASS OF THE BOOKCASE", "goal": {"reach": "2", "label": "THE GLASS"}}),
+		S.prof("A POOR KNIGHT IS STILL A KNIGHT. ROBERT DE CLARI WROTE HIS OWN STORY."),
+		S.walk({"objective": "LOOK IN THE BOOKCASE GLASS.", "goal": {"reach": "2", "label": "THE GLASS"}}),
 		S.face("zampano", "N"),
-		S.say("voice", "IN THE GLASS: A SMALL WHITE DOG. VERY SMALL. QUITE WHITE. ONE EAR INSIDE OUT."),
+		S.say("voice", "ONE SMALL WHITE DOG. ONE EAR INSIDE OUT."),
 		S.ask("voice", "WHAT DOES HE SEE?", [
 			{
 				"label": "(STAND UP STRAIGHT. SMALL, AND A KNIGHT.)",
 				"effects": {"supervillained": L.GAIN, "sentiment": 2.0},
-				"then": [S.say("zampano", "(HE STANDS UP STRAIGHT. SO DOES THE DOG IN THE GLASS.) GOOD DOG.")],
+				"then": [S.say("zampano", "(HE STANDS STRAIGHT.) GOOD DOG.")],
 			},
 			{
 				"label": "(LOOK AWAY. TOO SMALL FOR ALL THAT.)",
-				"then": [S.say("confusione", "THE POOR KNIGHT WROTE THE WHOLE BOOK, SMALL ONE. NOBODY GAVE HIM PERMISSION.")],
+				"then": [S.say("confusione", "CLARI WROTE THE BOOK. NOBODY GAVE HIM PERMISSION.")],
 			},
 		]),
 		S.fx({"shard": "SELF-RESPECT: A POOR KNIGHT IS STILL A KNIGHT"}),
 
 		# V. Honour: shame of turning back (and vanity). Put to the test at Jack's gate.
-		S.card("V. HONOUR", "", {"color": C.yellow, "seconds": 1.2}),
-		S.prof("AND HONOUR. THEY MINDED SHAME MORE THAN WOUNDS. WHEN THE COUNT OF FLANDERS TURNED BACK, THE OTHERS CALLED IT SHAMEFUL, AND HE CAME BACK, FOR SHAME. VAIN, TOO: THEY THOUGHT THEY WERE VERY HANDSOME."),
-		S.say("professor", "DREAMS ARE FURNISHED WITH DAILY LIFE, YOU KNOW. A SAILOR DREAMS ROPES; A COMMUTER DREAMS TRAINS AND SUITCASES."),
+		S.prof("AND HONOUR. FLANDERS TURNED BACK. SHAME BROUGHT HIM ROUND AGAIN."),
+		S.say("professor", "A SAILOR DREAMS OF ROPES. A COMMUTER DREAMS OF TRAINS."),
 		S.say("zampano", "AND A DOG DREAMS LECTURES.", {"remembered": true}),
 		S.call_fn(func(ctx: StoryScene) -> void:
 			ctx.set_stage("neighborhood", {"skin": "plain", "at": "S", "face": "NE"})
 			ctx.add_actor("jack", "jack", "2", {"kind": "idle", "face": "W"})
 			ctx.add_actor("d1", "crowdC", SvProjection.Vec2.new(4.5, 3.5), {"kind": "goto", "to": SvProjection.Vec2.new(11.5, 3.5), "speed": 2})),
-		S.card("OUTSIDE", "TWO GARDEN GATES, AND JACK IN BETWEEN", {"color": C.green, "seconds": 1.8}),
+		# The lane, with the other dog trotting up to Jack (the card that held this beat is gone).
+		S.wait(0.8),
 		S.call_fn(func(ctx: StoryScene) -> void: ctx.actor("jack").set_behavior({"kind": "goto", "to": SvProjection.Vec2.new(8.5, 4.5), "speed": 3})),
-		S.say("jack", "GO ON, GO ON. EVERYBODY PASSES. (THE OTHER DOG TROTS THROUGH.)"),
+		S.say("jack", "GO ON. EVERYBODY PASSES."),
+		# The other dog (2 tiles a second from x 4.5) is through the gap, past x 8.45, 1.98 s after it set off: Jack steps back
+		# in only then, and EVERYBODY EXCEPT YOU comes after.
+		S.wait(1.1),
 		S.call_fn(func(ctx: StoryScene) -> void: ctx.actor("jack").set_behavior({"kind": "goto", "to": ctx.marker("2"), "speed": 3})),
 		S.wait(0.6),
 		S.say("jack", "EVERYBODY EXCEPT YOU."),
 		S.walk({
-			"objective": "GET THROUGH THE GARDEN GATES TO THE BOWL. DO NOT TURN BACK",
+			"objective": "GET PAST JACK. DO NOT TURN BACK.",
 			"goal": {"reach": "1", "label": "THE BOWL"},
+			"treatArcs": Ch1.LANE_ARCS,
 			"pilot": func(ctx: StoryScene, _w: WalkStep.WalkState, _p: Autopilot) -> Variant: return null if sc["open"] else {"target": SvProjection.Vec2.new(6.2, 3.5), "act": Helpers.dist_to(ctx, SvProjection.Vec2.new(6.2, 3.5)) < 1.2, "hold": true},
 			"onAction": func(ctx: StoryScene, _w: WalkStep.WalkState) -> void:
 				Helpers.bark(ctx, "WOOF!")
@@ -310,13 +353,20 @@ static func script_1_2() -> Array[Step]:
 					let_through.call(ctx),
 		}),
 		S.call_fn(func(ctx: StoryScene) -> void: ctx.actor("jack").set_behavior({"kind": "goto", "to": SvProjection.Vec2.new(8.5, 4.5), "speed": 2.5})),
-		S.say("jack", "(A CREAK FROM THE PROFESSOR'S WINDOW. HE STEPS ASIDE.) I WAS LEAVING ANYWAY."),
+		S.say("jack", "(A CREAK AT THE WINDOW.) I WAS LEAVING ANYWAY."),
 		S.fx({"shard": "HONOUR: DO NOT TURN BACK", "supervillained": L.GAIN}),
+		# The last stretch ends where 1.3 begins (BOWL_SPAWN), on the lane's side of Jack's gate and facing the bowl. It has no
+		# `goal` (a goal clears the treats round it: the ones just past Jack are part of this stretch); the scene's own
+		# pointer rings the spot and the walk ends when he is on it.
 		S.walk({
-			"objective": "GO THROUGH TO THE BOWL",
-			"goal": {"reach": "1", "label": "THE BOWL"},
+			"objective": "THROUGH THE GATE TO THE BOWL.",
+			"pointer": func(_ctx: StoryScene, _w: WalkStep.WalkState) -> Variant: return {"at": SPAWN, "ring": true, "label": "THE LAWN"},
+			"pilot": func(_ctx: StoryScene, _w: WalkStep.WalkState, _p: Autopilot) -> Variant: return {"target": SPAWN},
+			"onUpdate": func(ctx: StoryScene, w: WalkStep.WalkState, _dt: float) -> void:
+				if Helpers.dist_to(ctx, SPAWN) < Config.STORY.GOAL_RADIUS:
+					w.complete = true,
 		}),
-		S.say("zampano", "THERE WAS A GATE, AND IT WAS A CHIHUAHUA.", {"remembered": true}),
+		S.fx({"remembered": "THERE WAS A GATE, AND IT WAS A CHIHUAHUA."}),
 	]
 
 
@@ -571,6 +621,23 @@ static func _sub_1_4() -> CampaignTypes.SubLevelDef:
 		Ch1.script_1_4)
 
 
+## 1.4's treats round the pair's play space (the walk option `treatArcs`; ADAPTATION): from inside the second garden gate
+## (x 18.5) an arc over the top of the room (y about 2), down its far end and back along the bottom (y about 5), outside the
+## ground the two of them range over (Gomona within 1.3 tiles of (16.4, 3.4), Menomale within 1.5 of (14.9, 3.7)). Ten of the stage's
+## fourteen.
+static var KEEP_AWAY_ARCS: Array[SvProjection.Vec2] = Ch1._keep_away_arcs()
+
+
+static func _keep_away_arcs() -> Array[SvProjection.Vec2]:
+	var out: Array[SvProjection.Vec2] = []
+	for xy: Array in [
+			[17.2, 2.2], [16.3, 1.7], [14.4, 1.7], [13.0, 2.0],
+			[12.1, 3.0], [12.1, 4.1],
+			[13.1, 4.9], [14.5, 5.45], [15.4, 5.45], [17.1, 4.9]]:
+		out.append(SvProjection.Vec2.new(float(xy[0]), float(xy[1])))
+	return out
+
+
 static func script_1_4() -> Array[Step]:
 	var sc: Dictionary = {"ball": null}
 	const B := Config.STORY.BULLIES
@@ -584,19 +651,15 @@ static func script_1_4() -> Array[Step]:
 		S.call_fn(func(ctx: StoryScene) -> void:
 			ctx.set_stage("neighborhood", {"skin": "plain", "at": SvProjection.Vec2.new(20.4, 3.5), "face": "W"})
 			ctx.add_actor("santina", "santina", "9", {"kind": "idle", "face": "W"})
-			ctx.add_actor("gomona", "gomona", SvProjection.Vec2.new(16.2, 3.4), {"kind": "wander", "speed": B.WANDER_SPEED, "center": SvProjection.Vec2.new(16.2, 3.5), "radius": 0.9})
-			ctx.add_actor("menomale", "menomale", SvProjection.Vec2.new(15.2, 4.1), {"kind": "flail", "speed": B.WANDER_SPEED * 1.6, "center": SvProjection.Vec2.new(15.4, 3.8), "radius": 1.1})
+			ctx.add_actor("gomona", "gomona", SvProjection.Vec2.new(16.2, 3.4), {"kind": "wander", "speed": B.WANDER_SPEED, "center": SvProjection.Vec2.new(16.4, 3.4), "radius": 1.3})
+			ctx.add_actor("menomale", "menomale", SvProjection.Vec2.new(15.2, 4.1), {"kind": "flail", "speed": B.WANDER_SPEED * 1.6, "center": SvProjection.Vec2.new(14.9, 3.7), "radius": 1.5})
 			sc["ball"] = Helpers.place_object(ctx, "ball", SvProjection.Vec2.new(16.9, 3.7), 0xff4040)),
-		S.card("SANTINA'S GATE", "SOMEBODY HAS HER BALL", {"color": C.hotPink, "seconds": 1.8}),
-		S.say("gomona", "MINE NOW, FOUR-EYES. MY DADDY BOUGHT HALF THIS LANE. THE OTHER HALF IS SCARED OF ME."),
-		S.say("menomale", "WE'RE SO MEAN. I HATE IT. I LOVE IT. GOMONA, AM I BEING MEAN ENOUGH?"),
-		S.say("gomona", "BARELY, MENOMALE."),
-		S.say("santina", "(BEHIND HER GATE, NOT LOOKING UP FROM HER BOOK) IT DOES NOT MATTER. A BALL IS A SPHERE ROLLING TOWARDS THE HEAT DEATH OF THE UNIVERSE."),
-		S.say("santina", "HELLO, ZAMPANO. THEY TOOK MY BALL. NOTHING MEANS ANYTHING. IT WAS RED."),
-		S.say("zampano", "(SHE SAYS IT DOES NOT MATTER. THEN IT HAS TO MATTER TO SOMEBODY ELSE. GO ON, EVEN TREMBLING.)"),
+		S.say("gomona", "MINE NOW, FOUR-EYES."),
+		S.say("santina", "THEY TOOK MY BALL. NOTHING MATTERS. IT WAS RED."),
 		S.walk({
-			"objective": "BARK GOMONA AND MENOMALE AWAY FROM THE BALL",
+			"objective": "BARK GOMONA AND MENOMALE OFF THE BALL.",
 			"action": "BARK",
+			"treatArcs": Ch1.KEEP_AWAY_ARCS,
 			"pilot": func(ctx: StoryScene, _w: WalkStep.WalkState, _p: Autopilot) -> Variant:
 				var p: Zampano = ctx.player
 				var standing: Array = []
@@ -630,6 +693,17 @@ static func script_1_4() -> Array[Step]:
 				if sc["ball"] != null and left["gomona"] > 0:
 					var g: Actor = ctx.actor("gomona")
 					(sc["ball"] as PropEntity).set_grid_position(g.gx + 0.45, g.gy + 0.25)
+				# The pair's banter, in motion (it was two blocking lines before the walk): once, while both still stand and
+				# the bubbles are clear of each other and of the bully's own cry.
+				var gom: Actor = ctx.actor("gomona")
+				var men: Actor = ctx.actor("menomale")
+				if left["gomona"] > 0 and left["menomale"] > 0:
+					if not w.data.get("asked", false) and w.time > 1.2:
+						w.data["asked"] = true
+						ctx.say("AM I BEING MEAN ENOUGH?", SvProjection.Vec2.new(men.gx, men.gy - 0.6), "#f1a58f")
+					elif w.data.get("asked", false) and not w.data.get("answered", false) and w.time > 3.4:
+						w.data["answered"] = true
+						ctx.say("BARELY, MENOMALE.", SvProjection.Vec2.new(gom.gx, gom.gy - 0.6), "#f16b8c")
 				if not w.data.get("told", false) and w.time > 0.8:
 					w.data["told"] = true
 					ctx.notice("GET CLOSE AND BARK. GOMONA NEEDS MORE THAN ONE", C.cyan),
@@ -650,17 +724,16 @@ static func script_1_4() -> Array[Step]:
 				sc["ball"] = null
 			ctx.game.audio.play("ball")),
 		S.carry("SANTINA'S BALL"),
-		S.walk({"objective": "BRING IT BACK TO SANTINA", "goal": {"reach": "8", "label": "SANTINA'S GATE"}}),
+		S.walk({"objective": "BRING THE BALL TO SANTINA.", "goal": {"reach": "8", "label": "SANTINA'S GATE"}}),
 		S.face("zampano", "E"),
-		S.say("santina", "OH. YOU GOT IT BACK. IT STILL MEANS NOTHING. BUT IT IS MY NOTHING."),
-		S.say("santina", "YOU CAN PUT IT THROUGH THE BARS."),
-		S.card("", "THE BALL IS RED. THE BALL IS ROUND. THE BALL IS IN HIS MOUTH.", {"color": C.hotPink, "seconds": 2}),
+		S.say("santina", "IT STILL MEANS NOTHING. BUT IT IS MY NOTHING."),
+		S.say("santina", "THROUGH THE BARS, PLEASE."),
 		S.shake(4),
 		S.say("zampano", "SORRY! I CAN'T STOP IT!!"),
 		S.move("zampano", SvProjection.Vec2.new(2.5, 3.5), 7.5, true),
 		S.say("santina", "...OBVIOUSLY. EVERYTHING ROUND LEAVES."),
 		S.fx({"flags": {"santinaBall": "ranOff"}}),
-		S.say("zampano", "THERE WAS A BALL, AND IT WAS STRONGER THAN ME.", {"remembered": true}),
+		S.fx({"remembered": "THERE WAS A BALL, AND IT WAS STRONGER THAN ME."}),
 	]
 
 
@@ -681,8 +754,7 @@ static func script_1_5() -> Array[Step]:
 			ctx.add_actor("prof", "professor", "2", {"kind": "idle", "face": "player"})
 			Helpers.place_object(ctx, "dogBed", "0")),
 		S.carry("SANTINA'S BALL"),
-		S.card("HOME", "TIRED OF THE RUNS AND THE BULLIES", {"color": "#f0d8a0", "seconds": 1.8}),
-		S.prof("...AND THEN THEY WENT TO SLEEP, YOU UNDERSTAND. EVEN KNIGHTS SLEEP. ESPECIALLY KNIGHTS."),
+		S.prof("EVEN KNIGHTS SLEEP. ESPECIALLY KNIGHTS."),
 		S.ask("confusione", "IS THAT HER BALL?", [
 			{
 				"label": "I WILL GIVE IT BACK. TOMORROW.",
@@ -691,11 +763,11 @@ static func script_1_5() -> Array[Step]:
 			},
 			{
 				"label": "(HOLD IT TIGHTER.)",
-				"then": [S.say("confusione", "SO THE KNIGHT ROBS A GIRL WHO BELIEVES IN NOTHING. NOW SHE BELIEVES IN SOMETHING.")],
+				"then": [S.say("confusione", "THE KNIGHT ROBS A GIRL WHO BELIEVES IN NOTHING. NOW SHE BELIEVES IN THIEVES.")],
 			},
 		]),
 		S.walk({
-			"objective": "FIND YOUR DOG BED",
+			"objective": "FIND YOUR BED.",
 			"goal": {"reach": "0", "label": "HIS BED"},
 			"noRun": true,
 			"onUpdate": func(ctx: StoryScene, w: WalkStep.WalkState, _dt: float) -> void:
@@ -707,8 +779,12 @@ static func script_1_5() -> Array[Step]:
 		S.call_fn(func(ctx: StoryScene) -> void:
 			# He drops the ball in the bed and curls up beside it.
 			Helpers.place_object(ctx, "ball", SvProjection.Vec2.new(ctx.marker("0").x + 0.35, ctx.marker("0").y + 0.1), 0xff4040)),
-		S.say("zampano", "THERE WAS A BED, AND IT WAS THE ONLY PLACE THAT WAS MINE.", {"remembered": true}),
-		S.prof("...AND IN THE SPRING THEY SET OFF FOR VENICE, WHERE THE SHIPS WERE. THE MONEY WAS ANOTHER MATTER."),
+		# The bed memory is kept in the Book with no line to dismiss.
+		S.fx({"remembered": "THERE WAS A BED, AND IT WAS THE ONLY PLACE THAT WAS MINE."}),
+		S.prof("IN SPRING, VENICE. THE SHIPS WERE THERE. THE MONEY WAS ANOTHER MATTER."),
+		# The one thought (the author's, approved: docs/STORY.md, "If I were a knight"): once, after either answer, with the
+		# ball beside him, the memory kept and the Professor done, and a beat of its own before the sail.
+		S.say("zampano", "IF I WERE A KNIGHT, THEY'D LET ME DRINK."),
 		S.wait(0.8),
-		S.card("UNDER THE DESK", "IN THE DARK, THE HEM OF HIS FATHER'S TROUSERS BECOMES THE EDGE OF A SAIL. THE UNDERSIDE OF THE DESK IS THE BOTTOM OF A SHIP. HE IS ASLEEP.", {"color": "#f0d8a0"}),
+		S.card("UNDER THE DESK", "THE HEM OF HIS FATHER'S TROUSERS BECOMES A SAIL.", {"color": "#f0d8a0"}),
 	]

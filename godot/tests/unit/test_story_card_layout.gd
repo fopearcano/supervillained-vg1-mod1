@@ -573,7 +573,11 @@ func test_cut_otherwise_goes_back_to_the_page_holding_the_first_block_shown_noth
 ## The TS's chapters: Chapters.CHAPTERS (all eight since phase 14; until then StoryChaptersFixture's stood in for the
 ## levels not ported yet).
 static func _chapters() -> Array[CampaignTypes.ChapterDef]:
-	return Chapters.CHAPTERS
+	# The TS's chapters (the fixture story_chapters/chapters): the layouts below were recorded from the TS game on its texts.
+	# Since SV-Bowl prompt 02 the live chapters' copy is edited on purpose (1.0's entry card is one line now), so the renderer
+	# is held to the texts the goldens were recorded on, not to the live copy (test_summary keeps the two equal but for the
+	# listed deliberate differences).
+	return StoryChaptersFixture.chapters()
 
 
 ## The campaign state an ending card of the fixture is made from: newCampaign, its oath, its meters, its book.

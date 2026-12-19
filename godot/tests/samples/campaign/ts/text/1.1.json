@@ -1,0 +1,14 @@
+{"source":"src/content/campaign/chapters/ch1.ts","cases":[
+["card","","AFTER THE WALK, ON THE LAWN, HE DOZES OFF..."],
+["card","CLONK","SOMETHING HAS COME DOWN OVER HIS HEAD"],
+["say","watson","OOPS, MAN. THE KIDS LEFT THEIR SAND BUCKET. IT SUITS YOU."],
+["objective","WALK HOME TO THE IVY GATE. KEEP YOUR HEAD UP"],
+["goal","THE IVY GATE"],
+["action","BARK"],
+["card","","A PAW COMES IN FROM OUTSIDE THE FRAME"],
+["card","SLAP!","THE BUCKET ROLLS AWAY ACROSS THE LANE"],
+["say","confusione","YOU WERE WALKING INTO THE HEDGE WITH A BUCKET ON. THE WHOLE LANE SAW."],
+["say","zampano","I WAS KEEPING MY HEAD UP."],
+["say","confusione","THE GATE IS RIGHT HERE. IT IS ALWAYS RIGHT HERE. GO HOME."],
+["say","zampano","THERE WAS A BUCKET, AND IT FELT LIKE A HELMET."]
+]}

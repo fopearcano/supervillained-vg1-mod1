@@ -753,3 +753,13 @@ screenshots' staleness, the frozen TS game's brief strips.
   an alpha channel by dropping it: a logo or icon art delivered with transparency would come out with black where it
   was clear (today's `branding/logo.png` and `app-icon-source.png` are RGB). Blending onto white (the splash) or the
   art's background (the icons) first would make it safe. Phase 17.
+
+- SV-Bowl prompt 02 (scenes 1.0, 1.1, 1.2, 1.4, 1.5; DECISIONS.md, "The park and the neighbourhood"): (1) seven pixel captures
+  (`gz-card`, `story-1.1-visor`, `story-1.1-walking`, `story-pause`, `story-pause-resumed`, `story-snap`, `story-professor`) differ by
+  design and are not re-recorded (`npm run lock -- record pixels --only <those ids>`, once the owner has seen the new copy, the lawn's
+  Treats and 1.5 without its HOME card); (2) every human
+  observation is pending (do the lessons read without the Book; the beat of IF I WERE A KNIGHT, THEY'D LET ME DRINK.; the arcs on a
+  phone; held input on a device); (3) the autopilot's time in the four scenes fell (about 55 s to 48 s) and its walking did not grow
+  (20.4 s to 19.9 s): if a human measure confirms it, QA.md step 5 applies to 1.1 and 1.4 (their Extend routes through the lawn's
+  and the lane's existing ground), not slower movement; (4) 1.1, 1.2, 1.4 and 1.5 still open on their old entry cards (`happens`):
+  the framing pass (prompt 13); (5) the sleep is no longer said on 1.5's last card (the card is shorter by the kit's copy).

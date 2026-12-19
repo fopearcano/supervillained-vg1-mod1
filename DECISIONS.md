@@ -6631,3 +6631,51 @@ ledger `STATUS.md`, `FILES.md`, the phases, the working notes). What phase 18 de
   `story_chapters/chapters.json`) are untouched because 1.3's title, `happens` and `source` are.
 - **Pending:** every human observation (comprehension of the prank, the sip, the cue, the timings); a screenshot recipe for 1.3;
   the 1.2 side of the handoff (prompt 02).
+
+## The park and the neighbourhood: scenes 1.0, 1.1, 1.2, 1.4, 1.5 (SV-Bowl prompt 02, 2026-12-19; the owner's kit, not yet seen)
+
+- **What changed on purpose** (godot/src/content/campaign/chapters/ch1.gd; docs/STORY.md rows 1.0 to 1.5): the kit's dialogue and
+  staging for the rest of level 1, nothing in 1.3. **1.0**: the story's entry card says one cue (EAT THE TREATS BEFORE HUNGER WINS.),
+  the preamble and the preview of the bowl are cut; the walk, its briefing and the standalone edition are untouched. **1.1**: the
+  lecture-free scene: three one-line cards, no recap after the slap, Watson's and Confusione's lines shortened, the card that held
+  Confusione's run-in is a 0.9 s wait, both automatic exit moves kept, the bucket memory stored without a line. **1.2**: the five
+  heading cards are gone (the Professor or Confusione names each lesson in the exchange: courage, a great heart, wisdom, self-respect,
+  honour), the lines are the kit's shortened ones, Confusione's corner cue is spoken in motion at the armchair, the objectives are
+  the shorter copy, the pace failure reads KEEP WALKING. DON'T STOP, CHARGE OR TURN BACK., Jack steps aside and the other dog trots
+  through before EVERYBODY EXCEPT YOU. (waits that replace the OUTSIDE card, 1.8 s), the gate memory is stored without a line. Every
+  shard, value, meter, choice and fallback is as before (tested on every path, including a lost race and a replay without notices).
+  **1.4**: no gate caption, no biographies, no explanation, no card for the ball in his mouth; Santina dismisses the loss once before
+  play; the pair's banter is said in motion; her admission waits for the return; the shake and the dash are as they were; the ball
+  memory is stored without a line. **1.5**: no HOME card; the Professor's Venice aside, then Zampanò's thought **IF I WERE A KNIGHT,
+  THEY'D LET ME DRINK.** once (the author's approved sentence, a normal say line, after either answer, no Book entry, no reward),
+  then the sail card. The bed memory is stored without a line.
+- **Play, not only words** (ADAPTATION; the walk option `treatArcs` of prompt 01 reused, no engine change): 1.1's lawn walk has a line of
+  Treats up to the lane, a rising curve over the yard and a shorter turn along its foot, meeting at the strip to the gap (12 of the
+  stage's 15); 1.2's lane has three Treats up to Jack's gate and three just past him, ending on the spot 1.3 begins on (6 of 16); 1.4's
+  pair range over more ground (Gomona's wander radius 0.9 to 1.3, Menomale's flail 1.1 to 1.5) and a ring of Treats runs round the outside
+  of it (10 of 17). With the arcs a stage lays its nominal count (the baseline's clusters left one, one, three out: 14, 15, 14 became
+  15, 16, 17); nothing asks for a Treat.
+- **The handoff 1.2 -> 1.3** is done on the 1.2 side: its last walk has no `goal` (a goal clears the treats round it; the ones just past
+  Jack belong to this stretch), the scene's own pointer rings (10.5, 3.5) and the walk ends within the goal radius of it, the spot 1.3
+  places him on (facing E; he arrives heading along the lane, SE on the screen, the turn is across the glitch and the card). 1.3 is
+  unchanged. The 1.2 -> 1.3 gate and the Treat lane are walked once.
+- **Fixtures, recorded Godot-side** (`npm run record-chapters`, extended: `--meta=<id>` re-records a sub-level's title, `happens` and
+  `source` in `campaign/chapters.json`; `--literals` may now end at a chapter's last sub-level): `campaign/{skeleton,text}/{1.1,1.2,1.4,
+  1.5}.json`, `literals/ch1.json`, `chapters.json` (1.0's `happens`). Kept as the TS recorded them: `story_chapters/chapters.json` and
+  the card-layout goldens (`test_story_card_layout.gd` now builds its cards from that fixture's chapters, the texts the layouts were
+  recorded on; `test_summary.gd`'s equality with the live chapters has one named exception, `DELIBERATE_HAPPENS` for 1.0);
+  `test_chapter_scripts.gd` proves its transcribed 1.1 against a copy of the TS's 1.1 records kept under `tests/samples/campaign/ts/`;
+  `test_ch1_hooks.gd` keeps all ten TS-recorded closure cases (nothing retired) with named `PICKS` (the steps' new indices), `RENAMED` (the
+  new words), `ADDED_DATA`/`ADDED_POPUPS` (the cue and the banter) and `TS_RANGES` (the pair's old ranges); what they hold of draws, places,
+  behaviours, visor and the pilot's hints is compared exactly as before.
+- **Numbers** (autopilot, skill 0.7, seed 1; docs/baselines re-recorded, README, History): level 1 63 s (was 65), action 34 s (was 30);
+  1.1 9 s (walk 5), 1.2 26 s (walk 12), 1.3 15 s (walk 15; the 21 Treats eaten in 1.1 and 1.2 reach it as one squat), 1.4 8 s (walk 2), 1.5 6 s;
+  Treats eaten by the pilot in 1.1 10 (was 0), 1.2 11 (5). Game time 36.1 min (36.5), draws 589,650 (591,333); levels 2 to 8 move by -11
+  to +4 s on a shifted random stream and the 150 s floor holds. The levels' action seconds, not the whole run, are what the autopilot
+  measures; no human timing exists (pending).
+- **Not done / pending:** every human observation (comprehension of the lessons without the Book, the sentence's beat, the arcs' readability
+  on a phone, held input on a device, timings); seven of the 51 pixel captures now differ (`gz-card`, `story-1.1-visor`, `story-1.1-walking`, `story-pause`,
+  `story-pause-resumed`, `story-snap`, `story-professor`: the new objective copy, 1.0's one-cue card, the Treats on the lawn, and in 1.5 the
+  lines and the HOME card that are gone) and are NOT re-recorded here (the kit: never record pixels with a game change; the owner's OK for
+  a visible change): `npm run lock -- record pixels --only gz-card,story-1.1-visor,story-1.1-walking,story-pause,story-pause-resumed,story-snap,story-professor`
+  once approved. The two playtests and their saves hold against the re-recorded baselines (`lock -- check`).

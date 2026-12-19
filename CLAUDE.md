@@ -96,7 +96,7 @@ node scripts/godot/trace_diff.mjs a.jsonl b.jsonl   # two traces compared ("d:" 
 npm run sounds               # the synthesized sounds baked to WAV (godot/art-baked/audio/); sounds:check fails if stale
 npm run tools-data           # godot/data/tools.json (the tables the tools read) + the edition's cut manifests; -- --check
 npm run record-config        # the config lock's golden from config.gd (godot/tests/fixtures/config/config.json); -- --check
-npm run record-chapters      # a chapter scene's frozen goldens (campaign/{skeleton,text,literals}) from its live script: -- --only=1.3 --literals=ch1 [--check]
+npm run record-chapters      # a chapter scene's frozen goldens (campaign/{skeleton,text,literals}) from its live script: -- --only=1.3 --literals=ch1 [--check]; --meta=1.0 also re-records a sub-level's title/happens/source in campaign/chapters.json (the last sub-level of a chapter too)
 npm run licenses             # godot/LICENSES.txt (Godot's and the font's licences, packed in every export); -- --check
 npm run tiled:export         # every map as a Tiled isometric map + the environment art as tilesets -> tiled-export/ (folder + zip)
 npm run tiled:import -- <zip or folder> [--dry-run]  # the maps edited in Tiled back into godot/data/maps + floor designs (docs/TILED.md)

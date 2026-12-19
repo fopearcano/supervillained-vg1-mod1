@@ -101,3 +101,18 @@ checks the harness itself. It must pass before any baseline means anything.
 
 Recorded at `6396bf1`, and again for `playtest` and `save` for the bowl pilot (see the last entry above: the commit
 that carries it).
+- **Scenes 1.0, 1.1, 1.2, 1.4 and 1.5 were rewritten (SV-Bowl prompt 02, 2026-12-19).** `playtest-first.md`, `playtest-random.md`,
+  `save-first.json` and `save-random.json` were recorded again (`npm run lock -- record playtest`). The pixels were **not**: `check
+  pixels` holds for 44 of the 51 captures and fails for seven, all from this batch's visible copy and Treats: `gz-card` (1.0's story
+  entry card is one cue now), `story-1.1-visor` and `story-1.1-walking` (the objective WALK TO THE IVY GATE. KEEP YOUR HEAD UP. and the
+  lawn's Treats are in the frame), `story-pause` and `story-pause-resumed` (1.2's pause over the dark-corner walk: its objective copy),
+  `story-snap` and `story-professor` (1.5: Math.random draws 378 -> 366 and 602 -> 590, the lines and the HOME card that are gone;
+  the snap's pixels too). They are recorded again only on the owner's OK and apart from the game change (`npm run lock -- record
+  pixels --only gz-card,story-1.1-visor,story-1.1-walking,story-pause,story-pause-resumed,story-snap,story-professor`). Why the playtests moved:
+  (1) 1.1, 1.2 and 1.4 lose their cards and lines (about 170 words of forced reading) and 1.1 and 1.2 lay Treat arcs, so the autopilot
+  eats 10 Treats in 1.1 (0) and 11 in 1.2 (5): level 1 is 63 s against 65 and its action time 34 s against 30; (2) the Treats it
+  eats carry digestion into 1.3, where it now squats once (1.3 is 15 s, walk 15, against 10): the scene itself is unchanged; (3)
+  every scene after draws from a shifted stream, so levels 2 to 8 move by -11 to +4 s, a kit piece more is found (9/12, "pennon") and the
+  save gains it; game time 36.1 min against 36.5, no page error, ending KNIGHT. The chapter fixtures it needed were written by `npm run
+  record-chapters` (`--meta=1.0` is new); `test_ch1_hooks.gd` keeps all its TS-recorded cases with named, deliberate differences.
+  DECISIONS.md, "The park and the neighbourhood".

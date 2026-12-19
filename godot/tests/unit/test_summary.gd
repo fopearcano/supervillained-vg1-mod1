@@ -208,6 +208,12 @@ func test_names_colors_whole_word_names_and_their_possessive_not_other_words() -
 ## them) equals Chapters.CHAPTERS field by field: each level's number, title, menu title (null when absent), intro,
 ## cast, theme, music and Professor's aside (`text`, `after` when there is one), and each sub-level's id, title,
 ## happens, source and green_zone, in order.
+## Sub-levels whose entry card `happens` was rewritten on purpose since the switch-over (the TS's text stays in the fixture:
+## the card layouts were recorded on it). The live copy must be exactly this, and this must differ from the TS's. SV-Bowl
+## prompt 02: 1.0's entry card is the one cue (DECISIONS.md, "The park and the neighbourhood").
+const DELIBERATE_HAPPENS: Dictionary = {"1.0": "EAT THE TREATS BEFORE HUNGER WINS."}
+
+
 func test_the_fixture_s_chapters_are_the_real_ones() -> void:
 	var want: Array[CampaignTypes.ChapterDef] = StoryChaptersFixture.chapters()
 	var got: Array[CampaignTypes.ChapterDef] = Chapters.CHAPTERS
@@ -233,7 +239,11 @@ func test_the_fixture_s_chapters_are_the_real_ones() -> void:
 			var ws: CampaignTypes.SubLevelDef = w.sub_levels[j]
 			check_eq(gs.id, ws.id, "%s, sub-level %d: id" % [at, j])
 			check_eq(gs.title, ws.title, ws.id + ": title")
-			check_eq(gs.happens, ws.happens, ws.id + ": happens")
+			if DELIBERATE_HAPPENS.has(ws.id):
+				check_eq(gs.happens, DELIBERATE_HAPPENS[ws.id], ws.id + ": happens (changed on purpose)")
+				check(gs.happens != ws.happens, ws.id + ": the list names a sub-level whose copy still equals the TS's")
+			else:
+				check_eq(gs.happens, ws.happens, ws.id + ": happens")
 			check_eq(gs.source, ws.source, ws.id + ": source")
 			check_eq(gs.green_zone, ws.green_zone, ws.id + ": green_zone")
 			# The real ones are played: a script for each (the walk's, 1.0, builds nothing; the fixture's have none).

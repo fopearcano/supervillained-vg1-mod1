@@ -202,13 +202,20 @@ func _case(c: Dictionary, fx: Dictionary) -> void:
 	var sub: CampaignTypes.SubLevelDef = Ch1.CH1.sub_levels[int((found as Dictionary)["index"])]
 	var all: Array[Step] = sub.script_fn.call()
 	var picked: Array[Step] = []
-	for k: Variant in c["picks"]:
+	for k: Variant in PICKS.get(name_of, c["picks"]):
 		picked.append(all[int(k)])
 	var mine: CampaignTypes.SubLevelDef = CampaignTypes.SubLevelDef.new(sub.id, sub.title, sub.happens, sub.source,
 		func() -> Array[Step]: return picked)
 	var scene: StoryScene = StoryScene.new(game, CampaignRules.new_campaign(), Ch1.CH1, mine, Hooks.new())
 	scene.resize(float(fx["w"]), float(fx["h"]))
 	scene.enter()
+	if str(c["sub"]) == "1.4":
+		for who: String in TS_RANGES:
+			var r: Dictionary = TS_RANGES[who]
+			var b: Dictionary = (scene.actor(who) as Actor).behavior.duplicate()
+			b["center"] = SvProjection.Vec2.new(float(r["center"][0]), float(r["center"][1]))
+			b["radius"] = float(r["radius"])
+			(scene.actor(who) as Actor).set_behavior(b)
 	var ops: Array = c["ops"]
 	var records: Array = c["records"]
 	check_eq(ops.size(), records.size(), "%s: a record per op" % name_of)
@@ -250,8 +257,8 @@ func _case(c: Dictionary, fx: Dictionary) -> void:
 				walk.w.complete = true
 			_:
 				failures.append("%s: unknown op %s" % [current, what])
-		var got: Dictionary = _record(game, scene, hint, with_hint)
-		var d: String = _diff(got, records[k], "%s op %d %s" % [name_of, k, JSON.stringify(op)])
+		var got: Dictionary = _without_additions(_record(game, scene, hint, with_hint))
+		var d: String = _diff(got, _renamed(records[k]), "%s op %d %s" % [name_of, k, JSON.stringify(op)])
 		if d != "":
 			failures.append("%s: %s" % [current, d])
 			break
@@ -267,6 +274,72 @@ func _run(name_of: String) -> void:
 			_case(c, fx)
 			return
 	failures.append("%s: no case %s in the fixture" % [current, name_of])
+
+
+## SV-Bowl prompt 02 rewrote 1.1, 1.2, 1.4 and 1.5 on purpose (dialogue, objectives, cards, a few steps fewer). The fixture is
+## the TS's, frozen, and stays as it is; its cases are held to what the TS recorded for everything the rewrite did not mean to
+## move (the draws, the actors' places and behaviours, the bowl, ball and bed, the visor, the music's duck, the walks' state,
+## the pilot's hints), with the differences made on purpose named here:
+## - `PICKS`: the steps the case runs, as indices into the live script (the fixture's `picks` index the TS's);
+## - `RENAMED`: the words that changed (an objective, a line a case's step records); applied to the fixture's expectation;
+## - `ADDED_DATA`: keys the rewrite adds to a walk's `data` (the in-motion cue of 1.2's dark corner, the banter of 1.4's walk),
+##   and `ADDED_POPUPS`: the bubbles those say, left out of the live record before it is compared.
+const PICKS: Dictionary = {
+	"1.1-bucket": [0, 1, 5, 8], "1.1-slap": [0, 5, 9, 14],
+	"1.2-courage": [0, 5], "1.2-race-lost": [0, 11, 12, 13, 14], "1.2-race-won": [0, 11, 12, 13, 14],
+	"1.2-gate-bark": [28, 36], "1.2-gate-push": [28, 36],
+	"1.4-bullies": [0, 3, 5, 6, 7], "1.4-gomona-first": [0, 3, 5, 6],
+	"1.5-bed": [0, 4, 6],
+}
+const RENAMED: Dictionary = {
+	"WALK HOME TO THE IVY GATE. KEEP YOUR HEAD UP": "WALK TO THE IVY GATE. KEEP YOUR HEAD UP.",
+	"GO TO THE DARK CORNER. TREMBLE IF YOU MUST. DO NOT STOP, DO NOT CHARGE": "DARK CORNER. WALK WITHOUT STOPPING OR CHARGING.",
+	"SECOND ASHORE. STILL ASHORE. THE DOGE WOULD HAVE WAITED FOR YOU.": "SECOND ASHORE. STILL ASHORE.",
+	"GET THROUGH THE GARDEN GATES TO THE BOWL. DO NOT TURN BACK": "GET PAST JACK. DO NOT TURN BACK.",
+	"BARK GOMONA AND MENOMALE AWAY FROM THE BALL": "BARK GOMONA AND MENOMALE OFF THE BALL.",
+	"FIND YOUR DOG BED": "FIND YOUR BED.",
+}
+## - `TS_RANGES`: 1.4's pair range over more ground now (room to separate round the ball: Gomona's wander radius 0.9 -> 1.3 and
+##   centre, Menomale's flail 1.1 -> 1.5); the cases put them back on the TS's ranges after the scene is entered, so what they
+##   hold (the ball at her paws, the bark counts, the order, the flight) is compared against the TS record as it was.
+const TS_RANGES: Dictionary = {
+	"gomona": {"kind": "wander", "center": [16.2, 3.5], "radius": 0.9},
+	"menomale": {"kind": "flail", "center": [15.4, 3.8], "radius": 1.1},
+}
+const ADDED_DATA: Array[String] = ["cued", "asked", "answered"]
+const ADDED_POPUPS: Array[String] = ["BEHIND THE ARMCHAIR, SIR KNIGHT.", "AM I BEING MEAN ENOUGH?", "BARELY, MENOMALE."]
+
+
+## The fixture's expectation with the deliberate renames applied (strings anywhere in it).
+static func _renamed(v: Variant) -> Variant:
+	if v is String:
+		return RENAMED.get(v, v)
+	if v is Array:
+		var out: Array = []
+		for x: Variant in v:
+			out.append(_renamed(x))
+		return out
+	if v is Dictionary:
+		var d: Dictionary = {}
+		for k: Variant in v:
+			d[k] = _renamed(v[k])
+		return d
+	return v
+
+
+## The live record without what the rewrite adds (ADDED_DATA, ADDED_POPUPS).
+static func _without_additions(rec: Dictionary) -> Dictionary:
+	var popups: Array = []
+	for p: Variant in rec["popups"]:
+		if not ADDED_POPUPS.has(str(p)):
+			popups.append(p)
+	rec["popups"] = popups
+	var walk: Variant = rec.get("walk")
+	if walk is Array:
+		var data: Dictionary = (walk as Array)[1]
+		for k: String in ADDED_DATA:
+			data.erase(k)
+	return rec
 
 
 ## Cases of the TS-recorded fixture whose scene was changed on purpose and is held by a test of its own now. The fixture

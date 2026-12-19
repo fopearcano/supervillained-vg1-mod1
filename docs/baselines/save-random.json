@@ -156,6 +156,7 @@
     },
     "kit": {
       "found": [
+        "pennon",
         "spurs",
         "saddle",
         "coif",
@@ -167,17 +168,17 @@
       ]
     },
     "belly": {
-      "treats": 841,
+      "treats": 840,
       "poops": 29,
       "shooed": 12,
-      "digestion": 43.5
+      "digestion": 40
     },
     "abilities": [
       "sermon",
       "knight"
     ],
     "coins": 10,
-    "playTime": 2198.816666667053,
+    "playTime": 2166.199999999971,
     "savedAt": 1767268800000,
     "notice": null
   }

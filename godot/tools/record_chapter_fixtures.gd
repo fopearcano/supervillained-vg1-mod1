@@ -14,8 +14,15 @@ extends SceneTree
 ##   numbered by their line in the .gd file (the other entries keep the TS's provenance). A sub-level's part of the file
 ##   runs from its `static func _sub_<N>_<M>()` to the next sub-level's. The result is stable: recording again changes
 ##   nothing.
-## `--check`: only compare (exit 1 if a file would change). The `chapters.json` metadata (id, title, happens, source) is not
-## written: a change of those is a separate deliberate act (it also moves story_chapters/chapters.json).
+## - with `--meta=<id>[,<id>]` (SV-Bowl prompt 02): the metadata of those sub-levels (id, title, happens, source) in
+##   `campaign/chapters.json` replaced by the live one in place (the fixture's own line is edited, its other fields and the
+##   file's format kept). `story_chapters/chapters.json` is NOT written: it is the TS's chapters as the TS's card layouts
+##   were recorded on them (test_story_card_layout reads it); test_summary lists the deliberate differences. A sub-level
+##   named here need not be scripted (1.0's script is empty by design) and counts as part of the `--literals` range, which
+##   then starts at its function.
+## - the `--literals` range may end at the chapter's last sub-level (the entries then run to the end of the file).
+## `--check`: only compare (exit 1 if a file would change). Without `--meta` the `chapters.json` metadata is not written: a
+## change of a title, `happens` or `source` is a separate deliberate act.
 ## The file format is the dump's: `{"source":...,"cases":[` then one case per line, `]}`; a case through JsJson.stringify.
 ##
 ## Named in the commit and in DECISIONS.md whenever it is used; a recorded fixture is never edited by hand.
@@ -23,26 +30,31 @@ extends SceneTree
 const ROOT: String = "res://tests/fixtures/campaign/"
 const CHAPTERS: String = "res://src/content/campaign/chapters/"
 const TESTS: String = "res://tests/unit/test_chapter_scripts.gd"
+const META_FILES: Array[String] = ["campaign/chapters.json"]
+const FIXTURES: String = "res://tests/fixtures/"
 
 
 func _init() -> void:
 	var args: PackedStringArray = OS.get_cmdline_user_args()
 	var only: Array[String] = []
 	var literals: Array[String] = []
+	var meta: Array[String] = []
 	var check: bool = false
 	for a: String in args:
 		if a.begins_with("--only="):
 			only.assign(a.substr(7).split(",", false))
 		elif a.begins_with("--literals="):
 			literals.append(a.substr(11))
+		elif a.begins_with("--meta="):
+			meta.assign(a.substr(7).split(",", false))
 		elif a == "--check":
 			check = true
 		else:
 			push_error("record_chapter_fixtures: unknown argument %s" % a)
 			quit(2)
 			return
-	if only.is_empty():
-		push_error("record_chapter_fixtures: --only=<id>[,<id>] is required")
+	if only.is_empty() and meta.is_empty():
+		push_error("record_chapter_fixtures: --only=<id>[,<id>] or --meta=<id> is required")
 		quit(2)
 		return
 	var tests: GDScript = load(TESTS)
@@ -58,10 +70,87 @@ func _init() -> void:
 		cases.append({"script": rec["script"]})
 		changed += _write("skeleton/%s.json" % id, cases, check)
 		changed += _write("text/%s.json" % id, tests.call("text_of", rec["records"], rec["script"]), check)
+	# The metadata the fixtures hold now (before they are rewritten): the literals' anchors may be the old `happens`.
+	var old_happens: Dictionary = _fixture_happens()
+	var range_ids: Array[String] = []
+	range_ids.append_array(meta)
+	for id: String in only:
+		if not range_ids.has(id):
+			range_ids.append(id)
+	range_ids.sort_custom(func(a: String, b: String) -> bool: return _order(a) < _order(b))
 	for stem: String in literals:
-		changed += _literals(tests, stem, only, check)
+		changed += _literals(tests, stem, range_ids, old_happens, check)
+	for id: String in meta:
+		changed += _meta(id, old_happens, check)
 	print("record_chapter_fixtures: %s %d file(s)" % ["would change" if check else "wrote", changed])
 	quit(1 if check and changed > 0 else 0)
+
+
+## Sort key of a sub-level id ("1.5" -> 105).
+static func _order(id: String) -> int:
+	var n: PackedStringArray = id.split(".")
+	return int(n[0]) * 100 + int(n[1])
+
+
+## The `happens` the campaign/chapters.json fixture holds now, by sub-level id.
+func _fixture_happens() -> Dictionary:
+	var out: Dictionary = {}
+	var old: String = FileAccess.get_file_as_string(FIXTURES + "campaign/chapters.json")
+	var parsed: Variant = JSON.parse_string(old)
+	if parsed is Dictionary:
+		for c: Variant in (parsed as Dictionary)["cases"]:
+			if c is Dictionary and (c as Dictionary).has("id"):
+				out[(c as Dictionary)["id"]] = (c as Dictionary)["happens"]
+	return out
+
+
+## `id`'s metadata in both metadata fixtures replaced by the live sub-level's (the quoted `"id","title","happens","source"`
+## run edited in place). 1 per file changed.
+func _meta(id: String, old_happens: Dictionary, check: bool) -> int:
+	var sub: CampaignTypes.SubLevelDef = _sub_level(id)
+	if sub == null:
+		push_error("record_chapter_fixtures: no sub-level %s" % id)
+		return 0
+	var changed: int = 0
+	for name: String in META_FILES:
+		var path: String = FIXTURES + name
+		var old: String = FileAccess.get_file_as_string(path)
+		var head: String = "{\"id\":%s,\"title\":" % JsJson.quote(id)
+		var at: int = old.find(head)
+		if at < 0 or old.find(head, at + 1) >= 0:
+			push_error("record_chapter_fixtures: %s: the run for %s is not there exactly once" % [name, id])
+			return changed
+		# The old run: up to the end of the source string.
+		var s_at: int = old.find(",\"source\":", at)
+		var end: int = _string_end(old, s_at + 10)
+		var fresh: String = "%s%s,\"happens\":%s,\"source\":%s" % [head, JsJson.quote(sub.title), JsJson.quote(sub.happens),
+			JsJson.quote(sub.source)]
+		var text: String = old.substr(0, at) + fresh + old.substr(end)
+		if text == old:
+			continue
+		changed += 1
+		if check:
+			print("record_chapter_fixtures: %s would change" % name)
+			continue
+		var f: FileAccess = FileAccess.open(path, FileAccess.WRITE)
+		f.store_string(text)
+		f.close()
+		print("record_chapter_fixtures: wrote %s (%s)" % [name, id])
+	return changed
+
+
+## The index just past the JSON string that starts at `from` (its opening quote).
+static func _string_end(text: String, from: int) -> int:
+	var k: int = from + 1
+	while k < text.length():
+		var c: String = text[k]
+		if c == "\\":
+			k += 2
+			continue
+		if c == "\"":
+			return k + 1
+		k += 1
+	return text.length()
 
 
 func _sub_level(id: String) -> CampaignTypes.SubLevelDef:
@@ -103,7 +192,7 @@ func _source_of(old: String, fallback: String) -> String:
 
 ## The literal entries of `<stem>.json` that belong to the sub-levels `only` (one chapter, consecutive) replaced by those of
 ## their part of `<stem>.gd`.
-func _literals(tests: GDScript, stem: String, only: Array[String], check: bool) -> int:
+func _literals(tests: GDScript, stem: String, only: Array[String], old_happens: Dictionary, check: bool) -> int:
 	var path: String = ROOT + "literals/%s.json" % stem
 	var old: String = FileAccess.get_file_as_string(path)
 	var parsed: Variant = JSON.parse_string(old)
@@ -122,18 +211,20 @@ func _literals(tests: GDScript, stem: String, only: Array[String], check: bool) 
 		var k: int = ch.sub_levels.find(last_sub)
 		if k + 1 < ch.sub_levels.size():
 			after = ch.sub_levels[k + 1]
-	if first_sub == null or after == null:
-		push_error("record_chapter_fixtures: --literals needs consecutive sub-levels that are not the chapter's last")
+	if first_sub == null:
+		push_error("record_chapter_fixtures: --literals needs consecutive sub-levels")
 		return 0
 	var a: int = -1
 	var b: int = -1
 	for k: int in entries.size():
 		var text: String = (entries[k] as Array)[2]
-		if a < 0 and text == first_sub.happens:
+		if a < 0 and (text == first_sub.happens or text == str(old_happens.get(first_sub.id, ""))):
 			a = k
-		elif a >= 0 and text == after.happens:
+		elif a >= 0 and after != null and (text == after.happens or text == str(old_happens.get(after.id, ""))):
 			b = k
 			break
+	if after == null and a >= 0:
+		b = entries.size()
 	if a < 0 or b < 0:
 		push_error("record_chapter_fixtures: the happens of %s or of the sub-level after the last is not in literals/%s.json" % [only[0], stem])
 		return 0
@@ -150,6 +241,8 @@ func _literals(tests: GDScript, stem: String, only: Array[String], check: bool) 
 			begin_line = k + 1
 		elif lines[k].begins_with(next):
 			end_line = k + 1
+	if after == null:
+		end_line = lines.size() + 1
 	if begin_line == 0 or end_line <= begin_line:
 		push_error("record_chapter_fixtures: no part of %s for %s" % [stem, ",".join(only)])
 		return 0
