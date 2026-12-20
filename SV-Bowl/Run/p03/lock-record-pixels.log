@@ -1,0 +1,10 @@
+
+> supervillained@0.1.0 lock
+> node scripts/godot/lock.mjs record pixels --only story-2.1-helm,story-2.3-second-pickup
+
+  story-2.3-second-pickup 6406a92cc89d (535 draws)
+  story-2.1-helm 31e0585fe984 (372 draws)
+pixels: every capture made
+baselines recorded in /home/user/supervillained-vg1-mod1/docs/baselines/
+0.3 min
+exit 0
