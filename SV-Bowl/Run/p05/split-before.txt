@@ -1,0 +1,15 @@
+
+> supervillained@0.1.0 test
+> bash scripts/godot/test.sh test_sea
+
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[environment-ink] current art: loaded 15/15 delivered zones
+SPLIT 4.1: walk 142.9 s, games 14.1 s, reading 5.3 s, other 0.1 s | 7 lines, 4 cards, 0 questions, 142 words | treats eaten 50
+WALKS 4.1: CARRY THE STORES TO THE GALLEYS BEFORE THE FLEET SAILS 133.6 | WALK THE LENGTH OF THE DECK 4.8 | GO TO THE STERN AND WATCH VENICE GO 4.5
+SPLIT 4.2: walk 2.5 s, games 6.6 s, reading 2.9 s, other 0.1 s | 4 lines, 2 cards, 0 questions, 65 words | treats eaten 1
+WALKS 4.2: FEED THE HORSES BELOW DECK 2.5
+SPLIT 4.3: walk 73.2 s, games 15.2 s, reading 6.7 s, other 0.1 s | 8 lines, 6 cards, 0 questions, 199 words | treats eaten 27
+WALKS 4.3: ASK THEM WHERE THE FLEET IS GOING 5.7 | ASK THE MARSHAL AT THE BOW 0.5 | GATHER THE STORES THE SQUALL SCATTERED, DECK BY DECK 67.1
+ok   test_sea.gd::test_the_split_of_each_scenes_time_is_measured
+1 tests, 0 failures

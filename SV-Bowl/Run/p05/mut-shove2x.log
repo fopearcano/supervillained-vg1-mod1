@@ -1,0 +1,41 @@
+
+> supervillained@0.1.0 test
+> bash scripts/godot/test.sh test_sea
+
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[environment-ink] current art: loaded 15/15 delivered zones
+ok   test_sea.gd::test_4_1_the_run_opens_on_the_stores_and_the_cut_cards_and_lines_are_gone
+METRIC 4.1 skill 1.0: the parade paid 8
+METRIC 4.1 skill 0.0: the parade paid 8
+ok   test_sea.gd::test_4_1_the_parade_pays_the_same_marvel_once_on_a_win_and_on_a_loss
+METRIC 4.1 stores: west 12, middle 8, east 6, water skins south of the lanes 7
+ok   test_sea.gd::test_4_1_each_district_holds_more_stores_than_the_quota_can_skip
+METRIC 4.2 last 7 after 8/2/7, skill 1: paid [4.0], the bucket at (11.1, 12.5) -> (10.0, 13.6), he at (11.4, 11.0)
+METRIC 4.2 last 8 after 7/2/8, skill 1: paid [4.0], the bucket at (10.2, 6.6) -> (12.4, 4.4), he at (8.7, 6.9)
+METRIC 4.2 last 7 after 8/2/7, skill 0: paid [2.0], the bucket at (11.1, 12.5) -> (10.0, 13.6), he at (11.4, 11.0)
+METRIC 4.2 last 8 after 7/2/8, skill 0: paid [2.0], the bucket at (10.2, 6.6) -> (12.4, 4.4), he at (8.7, 6.9)
+FAIL test_sea.gd::test_4_2_the_bucket_goes_out_of_reach_after_every_last_stall_clean_or_rough
+METRIC 4.2 plans: 48 of 48 clear of every horse, 0 with a horse drawn over the bucket
+ok   test_sea.gd::test_4_2_the_plan_fits_all_round_each_stall
+MISSING quay arc point (35.5, 29.0)
+METRIC 4.1 arcs: 15 of 16 laid, the stage holds 58 treats
+ok   test_sea.gd::test_4_1_the_quay_arcs_are_laid_and_the_sweeps_keep_clear_of_jack
+ok   test_sea.gd::test_4_1_the_trumpet_is_voluntary_the_stern_ends_the_walk_without_a_bark
+ok   test_sea.gd::test_4_3_the_ordinary_run_asks_four_men_then_the_marshal_and_rows_from_the_last_pickup
+METRIC 4.3 rumours: the four spots span 8.0 tiles of the deck (y 10.9 to 18.9)
+ok   test_sea.gd::test_4_3_the_four_men_stand_along_the_deck_and_the_marshal_is_not_reached_before_them
+METRIC 4.3 stores by ship (upper left, middle, right; lower left, middle, right): [3, 2, 3, 3, 4, 4]
+MISSING arc point (20.0, 20.5)
+MISSING arc point (14.0, 30.5)
+MISSING arc point (28.5, 29.5)
+MISSING arc point (33.5, 21.0)
+METRIC 4.3 arcs: 11 of 15 laid, the stage holds 27 treats
+ok   test_sea.gd::test_4_3_every_ship_holds_a_store_and_the_planks_are_laid_with_treats
+ok   test_sea.gd::test_4_3_the_new_cards_fit_the_view_upright_and_sideways
+ok   test_sea.gd::test_the_split_of_each_scenes_time_is_measured
+  test_sea.gd::test_4_2_the_bucket_goes_out_of_reach_after_every_last_stall_clean_or_rough: last 8 after 2/7/8, skill 1: the slide is the lawn's 1.1 along the screen's width (0.7 by the deck's edge): 3.111
+  test_sea.gd::test_4_2_the_bucket_goes_out_of_reach_after_every_last_stall_clean_or_rough: last 8 after 7/2/8, skill 1: the slide is the lawn's 1.1 along the screen's width (0.7 by the deck's edge): 3.111
+  test_sea.gd::test_4_2_the_bucket_goes_out_of_reach_after_every_last_stall_clean_or_rough: last 8 after 2/7/8, skill 0: the slide is the lawn's 1.1 along the screen's width (0.7 by the deck's edge): 3.111
+  test_sea.gd::test_4_2_the_bucket_goes_out_of_reach_after_every_last_stall_clean_or_rough: last 8 after 7/2/8, skill 0: the slide is the lawn's 1.1 along the screen's width (0.7 by the deck's edge): 3.111
+12 tests, 4 failures

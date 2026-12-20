@@ -1,0 +1,15 @@
+
+> supervillained@0.1.0 test
+> bash scripts/godot/test.sh test_sea
+
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[environment-ink] current art: loaded 15/15 delivered zones
+ok   test_sea.gd::test_4_1_the_run_opens_on_the_stores_and_the_cut_cards_and_lines_are_gone
+METRIC 4.1 skill 1.0: the parade paid 8
+METRIC 4.1 skill 0.0: the parade paid 8
+ok   test_sea.gd::test_4_1_the_parade_pays_the_same_marvel_once_on_a_win_and_on_a_loss
+METRIC 4.1 stores: west 12, middle 8, east 6, water skins south of the lanes 7
+ok   test_sea.gd::test_4_1_each_district_holds_more_stores_than_the_quota_can_skip
+ok   test_sea.gd::test_the_split_of_each_scenes_time_is_measured
+4 tests, 0 failures

@@ -96,3 +96,18 @@ Kit = `SV-Bowl/` as committed in `63faa6f`. Port = the live game. The port is au
 | new | `levels_2_3/hooks` "3.1-venice" is retired (the bell's clock and Pierre's pace changed on purpose); `test_venice_debt.gd` holds what it held (the bell, Pierre's three lines) |
 | open | the shared entry cards (`happens`) of 3.1-3.4 are the TS's (13): they still carry the ship catalogue, the long contract and "BREAD SELLER... COUNCIL AWNING" descriptions; 3.2's toll line still opens with SIGNOR VILLANO. (the five errands share `Errand.TOLL_LINES`: 05-07 and 11 decide) |
 | open | three pixel captures differ by design and wait for the owner's OK: `story-3.4`, `story-3.4-new`, `story-3.4-globe` |
+
+## After prompt 05 (the sea)
+
+| # | Status |
+|---|---|
+| C-toll-snd | the bucket's CLONG. in 4.2 plays the `hit` sound with the text popup over the bucket (the lawn's own pair), distinct from 3.1's bell (`clang`); no new sound |
+| C-toll-lean | unchanged: no toll in the sea (nothing here takes a toll; 4.1's and 4.3's foes are Jack, Watson's trick and the toughs) |
+| new | the kit's "bucket appears beside him and moves out of reach automatically with the same clang as the bowl": Watson comes aboard after the skiff and follows; the bucket is the `bowl` prop; `Ch4.shove_plan` picks its side from where he stands (right first, as on the lawn); `ShoveStep` slides it 0.3 s |
+| new | engine order, not changed: the card of the pickup that ends a walk is cut off by the walk's own end in the same update; worked round in 4.2's and 4.3's walks only (`Ch4.hold_last_card`); every other walk with a text pickup behaves as before (4.3's knight and 4.2's Pierre's horse were never heard in the TS) |
+| new | the kit's "place stores at the ovens, wells and ropewalk so a player must cross between areas": already true by the 22-of-26 quota (12/8/6 per district); the seven water skins now lie in the south square behind Jack's lanes (a required group across a rival) |
+| new | the kit's "run the trail along the turn around Jack, away from the narrowest approach": two sweeps of eight, six tiles from him, to the lane mouths; one sweep point is not laid (35.5, 29.0), the kit's "visible Treat arc on the approaches" in 4.3: 11 of 15 plank points laid, the rest fall within a pickup's clearance of a store |
+| new | 4.3's four men moved from a knot at the bow to places along the deck (the marshal stays at marker 3) |
+| new | the kit's CUT of the marshal's `KEEP THE HOST TOGETHER. THAT IS THE WHOLE ART.` is applied; the idea survives in THAT IS WHAT HOLDS US TOGETHER. BISCUIT. |
+| open | the shared entry cards (`happens`) of 4.1-4.3 are the TS's (13): 4.2's still says IT IS THIRSTY WORK, AND NOBODY THANKS HIM. WATSON IS MINDING THE BUCKET.; 4.1's the long loading speech; 5.2's and 7.9's tolls (06, 11), `Errand.TOLL_LINES` still opens with SIGNOR VILLANO. |
+| open | one pixel capture differs by design and waits for the owner's OK: `story-4.1` |

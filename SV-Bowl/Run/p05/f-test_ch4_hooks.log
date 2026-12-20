@@ -1,0 +1,18 @@
+
+> supervillained@0.1.0 test
+> bash scripts/godot/test.sh test_ch4_hooks
+
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[environment-ink] current art: loaded 15/15 delivered zones
+ok   test_ch4_hooks.gd::test_every_case_of_the_fixture_has_its_test
+[environment-ink] new art: loaded 15/15 delivered zones
+FAIL test_ch4_hooks.gd::test_4_1_the_quays
+ok   test_ch4_hooks.gd::test_4_1_the_trumpeter
+ok   test_ch4_hooks.gd::test_4_1_the_bell_s_edges
+ok   test_ch4_hooks.gd::test_4_1_no_trumpet
+FAIL test_ch4_hooks.gd::test_4_3_deck_to_deck
+ok   test_ch4_hooks.gd::test_level_4_s_mini_steps_make_the_ts_games
+  test_ch4_hooks.gd::test_4_1_the_quays: 4.1-quays op 0 ["update",1.0].says: [["BISCUIT, WATER, ROPE. TO THE GALLEYS, MAN.",30.5,14.5,"#d8d4c8"]], want []
+  test_ch4_hooks.gd::test_4_3_deck_to_deck: 4.3-deck-to-deck op 0 ["update",1.0].says: [["BRING BACK BISCUIT, ROPE AND WATER SKINS.",20.5,34.5,"#ff9a1f"]], want []
+7 tests, 2 failures

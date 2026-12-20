@@ -1,0 +1,9 @@
+noclong: 1 failing test(s): test_4_2_the_bucket_goes_out_of_reach_after_every_last_stall_clean_or_rough 
+nohorsecheck: 0 failing test(s): 
+noholdcard: 2 failing test(s): test_4_3_the_ordinary_run_asks_four_men_then_the_marshal_and_rows_from_the_last_pickup test_4_3_the_four_men_stand_along_the_deck_and_the_marshal_is_not_reached_before_them 
+waterbackwhole: 2 failing test(s): test_4_1_each_district_holds_more_stores_than_the_quota_can_skip test_4_1_the_quay_arcs_are_laid_and_the_sweeps_keep_clear_of_jack 
+noorder: 1 failing test(s): test_4_1_the_run_opens_on_the_stores_and_the_cut_cards_and_lines_are_gone 
+knot: 1 failing test(s): test_4_3_the_four_men_stand_along_the_deck_and_the_marshal_is_not_reached_before_them 
+shove2x: 1 failing test(s): test_4_2_the_bucket_goes_out_of_reach_after_every_last_stall_clean_or_rough 
+finished
+nohorsecheck (independent rule): 1 failing: FAIL test_sea.gd::test_4_2_the_plan_fits_all_round_each_stall 

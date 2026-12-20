@@ -1,0 +1,26 @@
+
+> supervillained@0.1.0 test
+> bash scripts/godot/test.sh test_sea
+
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[environment-ink] current art: loaded 15/15 delivered zones
+ok   test_sea.gd::test_4_1_the_run_opens_on_the_stores_and_the_cut_cards_and_lines_are_gone
+METRIC 4.1 skill 1.0: the parade paid 8
+METRIC 4.1 skill 0.0: the parade paid 8
+ok   test_sea.gd::test_4_1_the_parade_pays_the_same_marvel_once_on_a_win_and_on_a_loss
+METRIC 4.1 stores: west 12, middle 8, east 6, water skins south of the lanes 7
+ok   test_sea.gd::test_4_1_each_district_holds_more_stores_than_the_quota_can_skip
+METRIC 4.2 last 7 after 8/2/7, skill 1: paid [4.0], the bucket at (12.3, 10.0) -> (13.4, 8.9), he at (11.4, 11.0)
+METRIC 4.2 last 8 after 7/2/8, skill 1: paid [4.0], the bucket at (9.7, 6.1) -> (10.8, 5.0), he at (8.7, 6.9)
+METRIC 4.2 last 7 after 8/2/7, skill 0: paid [2.0], the bucket at (12.3, 10.0) -> (13.4, 8.9), he at (11.4, 11.0)
+METRIC 4.2 last 8 after 7/2/8, skill 0: paid [2.0], the bucket at (9.7, 6.1) -> (10.8, 5.0), he at (8.7, 6.9)
+ok   test_sea.gd::test_4_2_the_bucket_goes_out_of_reach_after_every_last_stall_clean_or_rough
+HIDDEN stall 2, 0 deg, 0.50: he (12.00,9.50) bucket (11.10,10.40) -> (10.00,11.50)
+HIDDEN stall 2, 45 deg, 0.50: he (11.85,9.85) bucket (10.95,10.75) -> (9.85,11.85)
+HIDDEN stall 2, 315 deg, 0.50: he (11.85,9.15) bucket (10.95,10.05) -> (9.85,11.15)
+METRIC 4.2 plans: 45 of 48 clear of every horse, 3 with a horse drawn over the bucket
+FAIL test_sea.gd::test_4_2_the_plan_fits_all_round_each_stall
+ok   test_sea.gd::test_the_split_of_each_scenes_time_is_measured
+  test_sea.gd::test_4_2_the_plan_fits_all_round_each_stall: expected 0, got 3 the bucket is never drawn behind a horse, wherever he stands at a stall
+6 tests, 1 failures

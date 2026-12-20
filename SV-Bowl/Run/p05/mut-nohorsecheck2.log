@@ -1,0 +1,56 @@
+
+> supervillained@0.1.0 test
+> bash scripts/godot/test.sh test_sea
+
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[environment-ink] current art: loaded 15/15 delivered zones
+ok   test_sea.gd::test_4_1_the_run_opens_on_the_stores_and_the_cut_cards_and_lines_are_gone
+METRIC 4.1 skill 1.0: the parade paid 8
+METRIC 4.1 skill 0.0: the parade paid 8
+ok   test_sea.gd::test_4_1_the_parade_pays_the_same_marvel_once_on_a_win_and_on_a_loss
+METRIC 4.1 stores: west 12, middle 8, east 6, water skins south of the lanes 7
+ok   test_sea.gd::test_4_1_each_district_holds_more_stores_than_the_quota_can_skip
+METRIC 4.2 last 7 after 8/2/7, skill 1: paid [4.0], the bucket at (12.3, 10.1) -> (13.4, 9.0), he at (11.4, 11.0)
+METRIC 4.2 last 8 after 7/2/8, skill 1: paid [4.0], the bucket at (9.6, 6.0) -> (10.7, 4.9), he at (8.7, 6.9)
+METRIC 4.2 last 7 after 8/2/7, skill 0: paid [2.0], the bucket at (12.3, 10.1) -> (13.4, 9.0), he at (11.4, 11.0)
+METRIC 4.2 last 8 after 7/2/8, skill 0: paid [2.0], the bucket at (9.6, 6.0) -> (10.7, 4.9), he at (8.7, 6.9)
+ok   test_sea.gd::test_4_2_the_bucket_goes_out_of_reach_after_every_last_stall_clean_or_rough
+HIDDEN stall 8, 135 deg, 0.25: he (8.32,6.68) bucket (9.22,5.78) -> (10.32,4.68)
+HIDDEN stall 8, 135 deg, 0.50: he (8.15,6.85) bucket (9.05,5.95) -> (10.15,4.85)
+HIDDEN stall 8, 180 deg, 0.25: he (8.25,6.50) bucket (9.15,5.60) -> (10.25,4.50)
+HIDDEN stall 8, 180 deg, 0.50: he (8.00,6.50) bucket (8.90,5.60) -> (10.00,4.50)
+HIDDEN stall 8, 270 deg, 0.50: he (8.50,6.00) bucket (7.60,6.90) -> (6.50,8.00)
+HIDDEN stall 8, 315 deg, 0.50: he (8.85,6.15) bucket (7.95,7.05) -> (6.85,8.15)
+HIDDEN stall 2, 0 deg, 0.50: he (12.00,9.50) bucket (11.10,10.40) -> (10.00,11.50)
+HIDDEN stall 2, 45 deg, 0.50: he (11.85,9.85) bucket (10.95,10.75) -> (9.85,11.85)
+HIDDEN stall 2, 135 deg, 0.25: he (11.32,9.68) bucket (12.22,8.78) -> (13.32,7.68)
+HIDDEN stall 2, 135 deg, 0.50: he (11.15,9.85) bucket (12.05,8.95) -> (13.15,7.85)
+HIDDEN stall 2, 180 deg, 0.25: he (11.25,9.50) bucket (12.15,8.60) -> (13.25,7.50)
+HIDDEN stall 2, 180 deg, 0.50: he (11.00,9.50) bucket (11.90,8.60) -> (13.00,7.50)
+HIDDEN stall 2, 315 deg, 0.50: he (11.85,9.15) bucket (10.95,10.05) -> (9.85,11.15)
+HIDDEN stall 7, 135 deg, 0.25: he (11.32,11.68) bucket (12.22,10.78) -> (13.32,9.68)
+HIDDEN stall 7, 135 deg, 0.50: he (11.15,11.85) bucket (12.05,10.95) -> (13.15,9.85)
+HIDDEN stall 7, 180 deg, 0.25: he (11.25,11.50) bucket (12.15,10.60) -> (13.25,9.50)
+HIDDEN stall 7, 180 deg, 0.50: he (11.00,11.50) bucket (11.90,10.60) -> (13.00,9.50)
+HIDDEN stall 7, 315 deg, 0.50: he (11.85,11.15) bucket (10.95,12.05) -> (9.85,13.15)
+METRIC 4.2 plans: 30 of 48 clear of every horse, 18 with a horse drawn over the bucket
+FAIL test_sea.gd::test_4_2_the_plan_fits_all_round_each_stall
+MISSING quay arc point (35.5, 29.0)
+METRIC 4.1 arcs: 15 of 16 laid, the stage holds 58 treats
+ok   test_sea.gd::test_4_1_the_quay_arcs_are_laid_and_the_sweeps_keep_clear_of_jack
+ok   test_sea.gd::test_4_1_the_trumpet_is_voluntary_the_stern_ends_the_walk_without_a_bark
+ok   test_sea.gd::test_4_3_the_ordinary_run_asks_four_men_then_the_marshal_and_rows_from_the_last_pickup
+METRIC 4.3 rumours: the four spots span 8.0 tiles of the deck (y 10.9 to 18.9)
+ok   test_sea.gd::test_4_3_the_four_men_stand_along_the_deck_and_the_marshal_is_not_reached_before_them
+METRIC 4.3 stores by ship (upper left, middle, right; lower left, middle, right): [3, 2, 3, 3, 4, 4]
+MISSING arc point (20.0, 20.5)
+MISSING arc point (14.0, 30.5)
+MISSING arc point (28.5, 29.5)
+MISSING arc point (33.5, 21.0)
+METRIC 4.3 arcs: 11 of 15 laid, the stage holds 27 treats
+ok   test_sea.gd::test_4_3_every_ship_holds_a_store_and_the_planks_are_laid_with_treats
+ok   test_sea.gd::test_4_3_the_new_cards_fit_the_view_upright_and_sideways
+ok   test_sea.gd::test_the_split_of_each_scenes_time_is_measured
+  test_sea.gd::test_4_2_the_plan_fits_all_round_each_stall: expected 0, got 18 the bucket is never drawn behind a horse, wherever he stands at a stall
+12 tests, 1 failures

@@ -1,0 +1,16 @@
+
+> supervillained@0.1.0 test
+> bash scripts/godot/test.sh test_ch4_hooks
+
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[environment-ink] current art: loaded 15/15 delivered zones
+ok   test_ch4_hooks.gd::test_every_case_of_the_fixture_has_its_test
+[environment-ink] new art: loaded 15/15 delivered zones
+ok   test_ch4_hooks.gd::test_4_1_the_quays
+ok   test_ch4_hooks.gd::test_4_1_the_trumpeter
+ok   test_ch4_hooks.gd::test_4_1_the_bell_s_edges
+ok   test_ch4_hooks.gd::test_4_1_no_trumpet
+ok   test_ch4_hooks.gd::test_4_3_deck_to_deck
+ok   test_ch4_hooks.gd::test_level_4_s_mini_steps_make_the_ts_games
+7 tests, 0 failures

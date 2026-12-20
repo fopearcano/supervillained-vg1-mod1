@@ -1,0 +1,21 @@
+
+> supervillained@0.1.0 test
+> bash scripts/godot/test.sh test_band_steps
+
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[environment-ink] current art: loaded 15/15 delivered zones
+ok   test_band_steps.gd::test_an_instrument_found_is_told_once_with_where_to_play_it_and_the_finale
+ok   test_band_steps.gd::test_the_radiator_is_told_once_with_the_instruments_still_missing
+ok   test_band_steps.gd::test_band_played_reads_the_attempt_and_show_instrument_shows_the_close_up
+ok   test_band_steps.gd::test_the_instruments_sound_and_the_radiators_knock
+ok   test_band_steps.gd::test_place_thing_stands_an_instrument_on_the_stage
+ok   test_band_steps.gd::test_a_spot_plays_only_for_the_action_and_the_bark_within_its_radius
+ok   test_band_steps.gd::test_the_close_up_shows_only_for_the_last_playing
+ok   test_band_steps.gd::test_an_answer_comes_once_after_its_delay_and_finds_it
+ok   test_band_steps.gd::test_a_spots_update_sets_the_cue_and_says_the_hint_once
+ok   test_band_steps.gd::test_band_walk_gives_the_walk_its_options_in_order
+ok   test_band_steps.gd::test_band_spot_and_band_walk_record_as_the_ts
+ok   test_band_steps.gd::test_the_drawings_by_frame_as_the_ts
+ok   test_band_steps.gd::test_a_band_thing_frames_shakes_and_cues_as_the_ts
+13 tests, 0 failures
