@@ -21,16 +21,73 @@ extends RefCounted
 
 const C := Config.C
 
-## 5.2's errand: the spent quarrels below the walls of Zara, the strays, and Bagnaskiz's toll
+## 5.1: the treats the scene reserves for the first walk (the walk option `treatArcs`; ADAPTATION, SV-Bowl prompt 06): the
+## way out to the first group along the edge of the camp, west along the path below the tents and north up the path by the
+## west wall; the short way, straight over the lawn between the tents, stays open beside it.
+static var QUAY_ARCS: Array[SvProjection.Vec2] = Ch5._points([
+	[13.0, 16.0], [10.5, 15.5], [8.0, 15.5], [5.5, 15.2], [3.5, 13.8], [3.2, 12.0], [3.0, 10.4]])
+
+## 5.2: the two spent bolts that lie in the pug's yard (the middle of the field, round the crossing he stands on): the 24 the
+## walk needs lie in the strip under the wall, the west and east fields, and two corners of the south field that a hound each
+## stands in, all beyond his RANGE. With nothing in the middle needed, a wide route (the roads) collects them all and the pug
+## never starts a toll; the middle is the short way between the fields, and the two bolts in it are the ones a toll may
+## take. ADAPTATION.
+const YARD_BOLTS: Array = [[19.5, 17.5], [27.5, 19.5]]
+
+## 5.2: the treats the scene reserves for the field's walk: the safe bend, up the road by the west field and east along the
+## road under the middle, beyond the pug's range all the way (the bolts' rows lie off it).
+static var FIELD_ARCS: Array[SvProjection.Vec2] = Ch5._points([
+	[12.5, 24.0], [12.5, 21.5], [12.5, 19.0], [12.5, 16.5], [12.5, 14.0],
+	[16.0, 12.5], [20.0, 12.5], [27.5, 12.5], [31.5, 12.5], [35.5, 14.0]])
+
+## 5.3's dawn: the treats the scene reserves for the crosses' walk: the way round the square where Jack stands, up the avenue
+## on its east side (out of his reach) to the corner of the avenues, then on east, below the fight in the north-east.
+static var STREET_ARCS: Array[SvProjection.Vec2] = Ch5._points([
+	[31.5, 31.5], [31.5, 28.5], [31.5, 25.5], [31.5, 22.5], [31.5, 19.5], [31.5, 16.5], [31.5, 13.5],
+	[34.5, 22.5], [37.5, 22.5], [40.5, 22.5]])
+
+## 5.3's dawn: the torn crosses along two linked sides of the fight in the north-east (the Venetian, the pilgrim and the crowd
+## stand there): the north avenue and the east avenue, meeting at the corner.
+const SQUARE_CROSSES: Array = [
+	[27.5, 11.0], [33.5, 10.5], [39.5, 11.0], [43.5, 11.5], [43.5, 16.0], [44.0, 21.0]]
+
+## 5.5: the treats the scene reserves for its first walk (the sail's): they lie where the way from the board to the camp
+## bends west to the chalk stub and comes back to the road.
+static var CAMP_ARCS: Array[SvProjection.Vec2] = Ch5._points([
+	[8.0, 9.2], [6.3, 10.5], [6.4, 12.4], [7.6, 13.9], [8.6, 14.4]])
+
+## Where the chalk lies worn to a stub (5.5): west of the road between the board and the camp.
+const STUB_AT: Array = [5.2, 11.8]
+
+
+static func _points(xy: Array) -> Array[SvProjection.Vec2]:
+	var out: Array[SvProjection.Vec2] = []
+	for q: Array in xy:
+		out.append(SvProjection.Vec2.new(float(q[0]), float(q[1])))
+	return out
+
+
+## 5.2's errand: the spent bolts below the walls of Zara, the strays, and Bagnaskiz's toll
 ## among them (ADAPTATION). Exported for tests/errand.test.ts.
 static var QUARRELS_ERRAND: Dictionary = {
-	"objective": "GATHER THE SPENT QUARRELS BELOW THE WALLS",
+	"objective": "GATHER SPENT BOLTS BELOW THE WALLS.",
 	"counter": "QUARRELS",
 	"seed": 52,
 	"kit": "mittens",
-	# The strip under the wall and the siege lines, where the shooting was.
+	# Beyond the pug's reach the farm walk's way: the field's own road is the safe bend (FIELD_ARCS).
+	"walk": {"treatArcs": Ch5.FIELD_ARCS},
+	# The strip under the wall and the siege lines, where the shooting was: the strip, the west and east fields and the two south
+	# corners (24, every one needed) and two in the pug's yard, in between (the short way across; a toll's two spare).
 	"area": {"x": 6, "y": 5, "w": 41, "h": 22},
-	"things": [{"sprite": "bolt", "label": "A CROSSBOW QUARREL", "count": 26}],
+	"things": [
+		{"sprite": "bolt", "label": "A CROSSBOW QUARREL", "at": Ch5._points(Ch5.YARD_BOLTS)},
+		{"sprite": "bolt", "label": "A CROSSBOW QUARREL", "count": 6, "area": {"x": 6, "y": 5, "w": 41, "h": 5}},
+		{"sprite": "bolt", "label": "A CROSSBOW QUARREL", "count": 5, "area": {"x": 8, "y": 13, "w": 8, "h": 13}},
+		{"sprite": "bolt", "label": "A CROSSBOW QUARREL", "count": 5, "area": {"x": 31, "y": 13, "w": 16, "h": 14}},
+		# The two south corners, each the ground of a hound (9.5, 30.5 and 44.5, 38.5): across a rival, off the way up.
+		{"sprite": "bolt", "label": "A CROSSBOW QUARREL", "count": 4, "area": {"x": 6, "y": 27, "w": 10, "h": 8}},
+		{"sprite": "bolt", "label": "A CROSSBOW QUARREL", "count": 4, "area": {"x": 40, "y": 34, "w": 7, "h": 8}},
+	],
 	"need": 24,
 	"foes": [
 		{"who": "hound", "at": SvProjection.Vec2.new(15.5, 7.5)},
@@ -61,9 +118,9 @@ const LETTER_NOTICE: Dictionary = {
 }
 ## 5.4: the envoy on how the barons took it (invented dialogue, ADAPTATION).
 const LETTER_BARONS: Dictionary = {
-	"honest": "THE BARONS WINCED AT EVERY WORD. ROME WILL KNOW WHAT WE DID, AND WHY.",
-	"mixed": "THE BARONS NODDED AT HALF OF IT. ROME WILL READ ALL OF IT.",
-	"excusing": "THE BARONS NODDED AT EVERY WORD. IN THIS LETTER, NOBODY DID ANYTHING.",
+	"honest": "THE BARONS WINCED AT EVERY WORD.",
+	"mixed": "THE BARONS NODDED AT HALF. ROME WILL READ IT ALL.",
+	"excusing": "THE BARONS NODDED. NOBODY DID ANYTHING.",
 }
 
 
@@ -106,22 +163,22 @@ static func script_5_1() -> Array[Step]:
 			{"name": "doge", "who": "doge", "at": SvProjection.Vec2.new(15.5, 8.2), "face": "W"},
 			# Between the two groups on the quay, where the start used to be (it moved to the camp).
 		], {"at": SvProjection.Vec2.new(15.5, 16.5)}),
-		S.say("voice", "ABOVE THE WALLS: CHURCH TOWERS, AND CROSSES ON THEM."),
-		S.say("abbot", "(AN ABBOT, WITH A LETTER) LORDS, ON THE POPE'S BEHALF I FORBID YOU TO ATTACK THIS CITY. THE PEOPLE IN IT ARE CHRISTIANS."),
-		S.say("doge", "NOT FOR ALL THE LETTERS IN ROME. THIS CITY IS MINE AND IT WAS TAKEN FROM ME."),
-		S.say("voice", "TWO GROUPS ON THE QUAY. NEITHER WILL WALK OVER TO THE OTHER. A SMALL DOG CAN."),
-		S.walk({"objective": "HEAR THE FIRST GROUP", "goal": {"reach": "8", "radius": 1.4, "label": "THE FIRST GROUP"}}),
-		S.say("knight", "WE TOOK THE CROSS TO GO TO JERUSALEM. NOT TO TAKE A CHRISTIAN CITY FOR VENICE. TELL THEM THAT."),
+		S.say("voice", "CROSSES ON THE CHURCH TOWERS."),
+		S.say("abbot", "IN THE POPE'S NAME I FORBID THIS ATTACK. THESE PEOPLE ARE CHRISTIANS."),
+		S.say("doge", "THIS CITY WAS MINE. I WANT IT BACK."),
+		# The way out to the first group is laid with treats along the camp's edge (QUAY_ARCS); the lawn between is the short way.
+		S.walk({"objective": "HEAR THE FIRST GROUP.", "goal": {"reach": "8", "radius": 1.4, "label": "THE FIRST GROUP"}, "treatArcs": Ch5.QUAY_ARCS}),
+		S.say("knight", "WE SWORE TO GO TO JERUSALEM. NOT TO SACK A CHRISTIAN CITY."),
 		S.carry("THE MESSAGE"),
-		S.walk({"objective": "CARRY THE MESSAGE TO THE OTHER GROUP", "goal": {"reach": "9", "radius": 1.4, "label": "THE MARSHAL"}}),
-		S.say("marshal", "TELL THEM THE HOST FALLS APART UNLESS WE HELP THE DOGE. NO ZARA, NO SHIPS, NO JERUSALEM."),
+		S.walk({"objective": "TAKE THEIR MESSAGE TO THE MARSHAL.", "goal": {"reach": "9", "radius": 1.4, "label": "THE MARSHAL"}}),
+		S.say("marshal", "NO ZARA, NO SHIPS, NO JERUSALEM."),
 		S.carry("THE ANSWER"),
-		S.walk({"objective": "CARRY THE ANSWER BACK", "goal": {"reach": "8", "radius": 1.4, "label": "THE FIRST GROUP"}}),
+		# The marshal comes across the quay as the answer goes back: his move into earshot is the cue for the question.
+		S.move_async("marshal", "7", 2.2),
+		S.walk({"objective": "CARRY HIS ANSWER BACK.", "goal": {"reach": "8", "radius": 1.4, "label": "THE FIRST GROUP"}}),
 		S.drop_carried(),
-		S.call_fn(func(ctx: StoryScene) -> void:
-			ctx.actor("marshal").set_grid_position(ctx.marker("7").x, ctx.marker("7").y)
-			ctx.actor("marshal").face("W")),
-		S.say("voice", "NOW BOTH GROUPS ARE LISTENING TO THE DOG."),
+		S.move("marshal", "7", 2.2),
+		S.face("marshal", "W"),
 		S.ask("marshal", "WELL, LITTLE KNIGHT? SAY IT OUT LOUD.", [
 			{
 				"label": "WE TOOK THE CROSS TO GO TO JERUSALEM.",
@@ -132,7 +189,7 @@ static func script_5_1() -> Array[Step]:
 			{"label": "THE HOST FALLS APART UNLESS WE HELP THE DOGE.", "effects": {"standing": 5.0}, "then": [S.say("marshal", "GOOD DOG.")]},
 		]),
 		S.say("doge", "A SMALL FAVOUR FOR VENICE. THEN JERUSALEM."),
-		S.card("THE SIEGE BEGINS", "SOME LORDS PITCH THEIR TENTS AWAY FROM THE OTHERS", {"color": C.orange, "seconds": 2.2}),
+		S.card("THE SIEGE BEGINS", "SOME LORDS CAMP APART.", {"color": C.orange, "seconds": 2.2}),
 		S.say("zampano", "THERE WAS A MESSAGE, AND IT WAS HEAVIER EACH WAY.", {"remembered": true}),
 	]
 
@@ -150,14 +207,14 @@ static func script_5_2() -> Array[Step]:
 	var sc: Dictionary = {"clothT": 0.0}
 	return [
 		S.stage("zara", [], {"at": "4"}),
-		S.card("HIS CROSS CATCHES ON THE LADDER", "\"GET A MOVE ON!\"", {"color": C.yellow, "seconds": 1.8}),
+		S.card("HIS CROSS SNAGS", "\"GET A MOVE ON!\"", {"color": C.yellow, "seconds": 1.8}),
 		S.mini(func() -> MiniGame: return ActionGames.LaddersGame.new({"rungs": 99.0, "objective": "CLIMB THE LADDER, AVOID THE STONES", "won": "UP AND OVER!"}), {"won": {"supervillained": 4.0}, "rough": {"supervillained": 2.0}}),
 		S.call_fn(func(ctx: StoryScene) -> void:
 			ctx.set_stage("zara", {"at": SvProjection.Vec2.new(9.5, 5.5)})
 			ctx.add_actor("sbrim", "sbrimbrulonKnight", SvProjection.Vec2.new(10.5, 5.5), {"kind": "idle", "face": "W"})),
-		S.say("sbrimbrulon", "HOLD IT STEADY, LITTLE ONE. THE NEXT ONE IS EVEN SMALLER THAN YOU."),
+		S.say("sbrimbrulon", "HOLD STEADY. THE NEXT ONE IS SMALLER THAN YOU."),
 		S.walk({
-			"objective": "STEADY THE LADDER: STAND STILL",
+			"objective": "HOLD THE LADDER. STAND STILL.",
 			"survive": 3.0,
 			"pilot": func(_ctx: StoryScene, _w: WalkStep.WalkState, _p: Autopilot) -> Variant: return {"target": SvProjection.Vec2.new(9.5, 5.5), "hold": true},
 			"onUpdate": func(ctx: StoryScene, w: WalkStep.WalkState, _dt: float) -> void:
@@ -168,12 +225,12 @@ static func script_5_2() -> Array[Step]:
 						w.data["warned"] = true
 						ctx.notice("IT WOBBLES! STAND STILL", C.orange),
 		}),
-		S.card("THE CITY SURRENDERS", "THE GOODS ARE CARRIED OUT", {"color": C.orange, "seconds": 2.4}),
+		S.card("ZARA SURRENDERS", "", {"color": C.orange, "seconds": 2.4}),
 		S.call_fn(func(ctx: StoryScene) -> void:
 			ctx.set_stage("zara", {"at": SvProjection.Vec2.new(5.5, 11.5)})
 			ctx.add_actor("porter", "burgher", "2", {"kind": "idle", "face": "player"})),
 		Helpers.follow_leader({
-			"objective": "KEEP THE BOLT OF CLOTH IN VIEW, FROM THE HOUSE TO THE PILE",
+			"objective": "FOLLOW THE RED CLOTH FROM THE HOUSE TO THE COMMON PILE.",
 			"leader": "porter",
 			"path": ["4", "6"],
 			"speed": 1.6,
@@ -185,19 +242,17 @@ static func script_5_2() -> Array[Step]:
 				var a: Actor = ctx.actor("porter")
 				ctx.say("[A BOLT OF RED CLOTH]", SvProjection.Vec2.new(a.gx, a.gy), "#ff6a6a"),
 		}),
-		S.card("THE COMMON PILE", "ONE BOLT OF CLOTH, FROM A HOUSE TO THE PILE", {"color": "#d8d8e8", "seconds": 2.2}),
 		S.fx({"coins": 5.0, "flags": {"clothRoute": true}}),
-		# Below the walls: the spent quarrels, the strays and Bagnaskiz's toll (an errand, the Green Zone's treats and bully): ADAPTATION.
-		S.card("BELOW THE WALLS", "THE SIEGE HAS LEFT THE GROUND BRISTLING WITH QUARRELS", {"color": C.orange, "seconds": 2.4}),
+		# Below the walls: the spent bolts, the strays and Bagnaskiz's toll (an errand, the Green Zone's treats and bully): ADAPTATION.
 		S.call_fn(func(ctx: StoryScene) -> void:
 			ctx.set_stage("zarawalls", {"at": "S", "face": "N"})
 			ctx.add_actor("sbrim", "sbrimbrulonKnight", "1", {"kind": "idle", "face": "player"})
-			ctx.add_actor("conf", "confusione", "2", {"kind": "idle", "face": "player"})),
-		S.say("sbrimbrulon", "EVERY QUARREL OUR CROSSBOWMEN SHOT AT ZARA IS LYING UNDER ITS WALLS, LITTLE ONE, AND NOBODY HAS THE MONEY FOR NEW ONES. BRING THEM BACK."),
-		S.say("confusione", "THE STRAY DOGS OF THE SIEGE LINES ARE HUNGRY, BROTHER. BARK THEM OFF, OR THE SWORD: THE POPE SAID NOTHING ABOUT DOGS."),
-		S.say("voice", "AMONG THE STRAYS, THE PUG FROM THE LAWN. THE POPE SAID NOTHING ABOUT HIM EITHER."),
+			ctx.add_actor("conf", "confusione", "2", {"kind": "idle", "face": "player"})
+			# The order is read in motion (a notice) and is the objective's too.
+			ctx.notice("FETCH THE SPENT BOLTS. WE CANNOT AFFORD NEW ONES.", C.yellow)),
+		S.say("confusione", "BARK OR USE THE SWORD. THE POPE SAID NOTHING ABOUT DOGS."),
 		Errand.errand(Ch5.QUARRELS_ERRAND),
-		S.say("sbrimbrulon", "EVERY ONE COUNTED, LITTLE ONE. THE CROSSBOWMEN WILL SHOOT THEM AGAIN, AT WHOEVER THE DOGE NAMES NEXT."),
+		S.say("sbrimbrulon", "WE SHOOT THEM AGAIN. AT WHOMEVER THE DOGE NAMES."),
 		S.say("zampano", "THERE WAS A CLOTH, AND I WATCHED IT ALL THE WAY.", {"remembered": true}),
 	]
 
@@ -228,11 +283,11 @@ static func script_5_3() -> Array[Step]:
 			ctx.actor("conf").set_behavior({"kind": "follow", "target": ctx.player, "distance": 1.2, "speed": 3, "side": 0.8})
 			for n: String in ["b1", "b2"]:
 				ctx.actor(n).set_behavior({"kind": "flail", "speed": 1.4, "center": SvProjection.Vec2.new(11, 11.5), "radius": 1.2})),
-		S.say("confusione", "BROTHER, THE VENETIANS AND OUR PEOPLE ARE FIGHTING IN THE STREETS. AND EVERYONE HAS AN OPINION ABOUT WHAT WE OWE."),
-		S.walk({
-			"objective": "HEAR THE ABBOT, THE MARSHAL AND THE VENETIAN",
+		# Three claims, the last one too: the card of the pickup that ends a walk is cut off by the walk's end (Ch4.hold_last_card).
+		S.walk(Ch4.hold_last_card({
+			"objective": "HEAR THE ABBOT, MARSHAL AND VENETIAN.",
 			"pickups": [
-				{"at": SvProjection.Vec2.new(13.5, 13.5), "kind": "spot", "label": "THE ABBOT", "text": "\"YOU WERE FORBIDDEN. YOU OWE THE POPE AN APOLOGY, AND THE PEOPLE OF THIS CITY MORE.\""},
+				{"at": SvProjection.Vec2.new(13.5, 13.5), "kind": "spot", "label": "THE ABBOT", "text": "\"YOU OWE THE POPE AN APOLOGY. YOU OWE THIS CITY MORE.\""},
 				{"at": SvProjection.Vec2.new(6.5, 9.5), "kind": "spot", "label": "THE MARSHAL", "text": "\"YOU OWE THE HOST. IF WE SCATTER, NOBODY GETS ANYWHERE.\""},
 				{"at": SvProjection.Vec2.new(9.5, 7.5), "kind": "spot", "label": "A VENETIAN", "text": "\"YOU OWE US THIRTY-SIX THOUSAND MARKS. THE REST IS SERMONS.\""},
 			],
@@ -242,7 +297,7 @@ static func script_5_3() -> Array[Step]:
 					return
 				sc["brawlT"] = 1.5
 				ctx.say(["YOU CHEATED US!", "GET OFF MY STREET!", "VENICE!", "PICARDY!"][floori(SvRandom.random() * 4)], SvProjection.Vec2.new(11, 11.5), C.orange),
-		}),
+		})),
 		S.ask("confusione", "SO, BROTHER. WHO DO WE OWE?", [
 			{
 				"label": "THE POPE. WE WERE FORBIDDEN, AND WE DID IT.",
@@ -252,7 +307,7 @@ static func script_5_3() -> Array[Step]:
 			{
 				"label": "THE HOST. WITHOUT IT NOBODY REACHES ANYTHING.",
 				"effects": {"standing": 4.0, "flags": {"zaraOwe": "host"}},
-				"then": [S.say("confusione", "THE MARSHAL WILL BE PLEASED. THE MARSHAL IS ALWAYS PLEASED WITH THE HOST.")],
+				"then": [S.say("confusione", "THE MARSHAL WILL BE PLEASED.")],
 			},
 			{
 				"label": "VENICE. WE OWE THEM MONEY. THAT IS ALL.",
@@ -263,9 +318,9 @@ static func script_5_3() -> Array[Step]:
 		S.call_fn(func(ctx: StoryScene) -> void:
 			ctx.add_actor("b3", "pilgrim", SvProjection.Vec2.new(12.5, 12.5), {"kind": "idle", "face": "player"})
 			ctx.notice("THE BRAWL SPILLS INTO YOUR STREET", C.orange)),
-		S.say("confusione", "THE POPE FORBADE US TO DRAW ON CHRISTIANS, BROTHER. A BARK, A SHIELD. NOT THE SWORD."),
+		S.say("confusione", "BARK OR SHIELD. EVERY SWORD HIT COSTS GRACE."),
 		S.walk({
-			"objective": "GET BACK TO YOUR QUARTERS THROUGH THE BRAWL",
+			"objective": "GET HOME THROUGH THE BRAWL. SWORD HITS COST GRACE.",
 			"goal": {"reach": "S", "label": "QUARTERS"},
 			"fight": {
 				"foes": ["b1", "b2", "b3"],
@@ -281,18 +336,25 @@ static func script_5_3() -> Array[Step]:
 			},
 		}),
 		# The morning after: the crosses torn off in the fray (an errand, the Green Zone's treats and bully): ADAPTATION.
-		S.card("THE NEXT MORNING", "THE FRAY GOES ON INTO THE DAY. THE STREETS ARE FULL OF TORN-OFF CROSSES.", {"color": C.orange, "seconds": 2.6}),
+		S.card("DAWN", "", {"color": C.orange, "seconds": 2.6}),
 		S.call_fn(func(ctx: StoryScene) -> void:
 			ctx.set_stage("zarastreets", {"at": "S", "face": "NE"})
 			ctx.add_actor("conf", "confusione", "1", {"kind": "idle", "face": "player"})),
-		S.say("confusione", "LOOK, BROTHER: CROSSES. TORN OFF IN THE NIGHT, OURS AND THE VENETIANS' ALIKE. EVERY ONE OF THEM WAS A VOW."),
-		S.say("confusione", "PICK THEM UP AND I WILL SEW THEM BACK ON, HERE ON THE QUAY. JACK AND HIS KIND ARE GOING THROUGH THE HOUSES. BARK THEM OFF, AND THE SHIELD IF THEY COME TOO CLOSE: NOT THE SWORD."),
+		S.say("confusione", "TORN CROSSES, BROTHER. EVERY ONE OF THEM WAS A VOW."),
+		# The order is read in motion (a notice) and is the objective's too.
+		S.call_fn(func(ctx: StoryScene) -> void: ctx.notice("BRING THEM BACK TO SEW. SWORD HITS STILL COST GRACE.", C.yellow)),
 		Errand.errand({
-			"objective": "PICK UP THE CROSSES TORN OFF IN THE FRAY",
+			"objective": "BRING BACK THE CROSSES. SWORD HITS COST GRACE.",
 			"counter": "CROSSES",
 			"seed": 53,
 			"kit": "bridle",
-			"things": [{"sprite": "clothCross", "label": "A CLOTH CROSS", "count": 34}],
+			# The way round the square where Jack stands is laid with treats (STREET_ARCS); the crosses lie along two sides of the fight
+			# in the north-east.
+			"walk": {"treatArcs": Ch5.STREET_ARCS},
+			"things": [
+				{"sprite": "clothCross", "label": "A CLOTH CROSS", "at": Ch5._points(Ch5.SQUARE_CROSSES)},
+				{"sprite": "clothCross", "label": "A CLOTH CROSS", "count": 28},
+			],
 			"need": 30,
 			"foes": [
 				{"who": "jack", "at": SvProjection.Vec2.new(25.5, 29.5), "cutOff": true},
@@ -313,8 +375,8 @@ static func script_5_3() -> Array[Step]:
 				"knockedText": "UP AGAIN. BARK THEM OFF: THE SHIELD ONLY HOLDS THEM BACK.",
 			},
 		}),
-		S.say("confusione", "(SEWING) THIRTY CROSSES. NOBODY WILL EVER KNOW WHICH BACK EACH ONE CAME OFF."),
-		S.card("A WEEK LATER", "THE STREETS MAKE PEACE. NOBODY MAKES PEACE WITH THE DEBT.", {"color": "#9aa4c0", "seconds": 2.2}),
+		S.say("confusione", "(SEWING) THIRTY CROSSES. WHO KNOWS WHOSE BACKS?"),
+		S.card("A WEEK LATER", "PEACE IN THE STREETS. NONE WITH THE DEBT.", {"color": "#9aa4c0", "seconds": 2.2}),
 		S.say("zampano", "THERE WERE THREE DEBTS, AND I COULD ONLY PAY ONE.", {"remembered": true}),
 	]
 
@@ -331,7 +393,7 @@ static func _sub_5_4() -> CampaignTypes.SubLevelDef:
 static func script_5_4() -> Array[Step]:
 	return [
 		S.stage("zara", [{"name": "envoy", "who": "envoy", "at": "7", "face": "SE"}], {"at": "1"}),
-		S.say("envoy", "THE BARONS' WRITING TABLE. THE WORDS ARE ALL THERE. YOU READ IT ALOUD, LITTLE ONE; YOUR VOICE IS THE BIGGEST THING ABOUT YOU."),
+		S.say("envoy", "READ IT ALOUD. YOUR VOICE IS THE BIGGEST THING ABOUT YOU."),
 		# The letter pays by how it reads, inside the game (LETTER_REWARDS): no `won` here.
 		S.mini(func() -> MiniGame: return WordGames.LetterGame.new({"rewards": Ch5.LETTER_REWARDS})),
 		S.call_fn(func(ctx: StoryScene) -> void:
@@ -340,9 +402,9 @@ static func script_5_4() -> Array[Step]:
 			# After the meters' notices (at 0 and 0.25 s).
 			ctx.notice(Ch5.LETTER_NOTICE[tone], C.yellow, 0.5)
 			ctx.insert([S.say("envoy", Ch5.LETTER_BARONS[tone])] as Array[Step])),
-		S.say("marshal", "THE POPE HAS ABSOLVED THE PILGRIMS. THAT IS WHAT MATTERS."),
-		S.say("voice", "(THE CAMP) EVERYONE IS ABSOLVED. THE VENETIANS TOO, THEY SAY."),
-		S.say("doge", "(FROM THE QUAY) WE CAN WAIT."),
+		S.say("marshal", "THE POPE ABSOLVED THE PILGRIMS."),
+		S.say("voice", "EVERYONE IS ABSOLVED. EVEN THE VENETIANS, THEY SAY."),
+		S.say("doge", "WE CAN WAIT."),
 		S.say("zampano", "THERE WAS A LETTER, AND IT SAID WHAT I READ. THE ANSWER SAID TWO THINGS.", {"remembered": true}),
 	]
 
@@ -360,7 +422,7 @@ static func script_5_5() -> Array[Step]:
 	# The One-Dog Band: the chalk is worn to a stub at the board's foot. LOOK at it, or walk
 	# on to the camp (ADAPTATION; never needed).
 	var BOARD: SvProjection.Vec2 = SvProjection.Vec2.new(9.6, 6.6)
-	var STUB: SvProjection.Vec2 = SvProjection.Vec2.new(10.4, 7.2)
+	var STUB: SvProjection.Vec2 = SvProjection.Vec2.new(float(Ch5.STUB_AT[0]), float(Ch5.STUB_AT[1]))
 	var sc: Dictionary = {"stub": null}
 	var scrape: Dictionary = BandSteps.band_spot({
 		"id": "last-chalk",
@@ -377,15 +439,18 @@ static func script_5_5() -> Array[Step]:
 	return [
 		# The sailmaker brings the last sail out to him in the camp; the storehouse is in the town.
 		S.stage("zara", [{"name": "sailmaker", "who": "sailmaker", "at": SvProjection.Vec2.new(26.3, 28.9), "face": "E", "behavior": {"kind": "idle", "face": "player"}}], {"at": "S"}),
-		S.say("sailmaker", "THE LAST SAIL. NOBODY SAILS IN WINTER. TAKE IT TO THE STOREHOUSE."),
+		# He begins with the sail in his mouth; the sailmaker says his winter line over him, in motion.
 		S.carry("THE LAST ROLLED SAIL"),
-		S.walk({"objective": "CARRY THE LAST SAIL INTO THE STOREHOUSE", "goal": {"reach": "3", "label": "STOREHOUSE", "landmark": {"style": "storehouse", "orientation": "NE"}}}),
+		S.call_fn(func(ctx: StoryScene) -> void:
+			var m: Actor = ctx.actor("sailmaker")
+			ctx.say("NOBODY SAILS IN WINTER.", SvProjection.Vec2.new(m.gx, m.gy), "#d8d4c8")),
+		# The way back from the board to the camp bends west past the chalk stub (CAMP_ARCS): the sail's walk lays the treats.
+		S.walk({"objective": "TAKE THE SAIL TO THE STOREHOUSE.", "goal": {"reach": "3", "label": "STOREHOUSE", "landmark": {"style": "storehouse", "orientation": "NE"}}, "treatArcs": Ch5.CAMP_ARCS}),
 		S.drop_carried(),
-		S.card("THE WINTER CAMP", "THE STREET WHERE THE GOODS WERE COUNTED", {"color": "#9aa4c0", "seconds": 2.0}),
 		S.call_fn(func(ctx: StoryScene) -> void:
 			BandSteps.place_thing(ctx, "board", BOARD).cue = false),
 		S.walk({
-			"objective": "CHALK THE UNPAID BALANCE ON THE ACCOUNT BOARD",
+			"objective": "CHALK THE DEBT ON THE BOARD.",
 			"action": "CHALK",
 			"goal": {"reach": "1", "label": "ACCOUNT BOARD"},
 			# Reaching the board is not enough: only the chalk finishes the walk.
@@ -396,9 +461,9 @@ static func script_5_5() -> Array[Step]:
 					return
 				w.complete = true,
 		}),
-		S.card("JERUSALEM", "STILL OWED TO VENICE: 36,000 MARKS. NO MONEY FOR EGYPT. NO FOOD FOR SYRIA.", {"above": "SOMEONE HAS ALREADY WRITTEN", "color": "#f0f0f0"}),
+		S.card("JERUSALEM", "36,000 OWED. NO MONEY FOR EGYPT. NO FOOD FOR SYRIA.", {"above": "SOMEONE HAS ALREADY WRITTEN", "color": "#f0f0f0"}),
 		S.call_fn(func(ctx: StoryScene) -> void:
 			sc["stub"] = BandSteps.place_thing(ctx, "stub", STUB)),
-		BandSteps.band_walk(scrape, {"objective": "LOOK AT THE CHALK STUB, OR GO ON TO THE CAMP", "goal": {"reach": "4", "label": "THE CAMP", "landmark": {"style": "camp", "orientation": "NW"}}}),
+		BandSteps.band_walk(scrape, {"objective": "LOOK AT THE STUB OR RETURN TO CAMP.", "goal": {"reach": "4", "label": "THE CAMP", "landmark": {"style": "camp", "orientation": "NW"}}}),
 		S.say("zampano", "THERE WAS A BOARD, AND JERUSALEM WAS AT THE TOP OF IT.", {"remembered": true}),
 	]

@@ -6787,3 +6787,33 @@ ledger `STATUS.md`, `FILES.md`, the phases, the working notes). What phase 18 de
   `test_forage.gd` (the saddle's hideout moved with the water skins), `test_band_steps.gd` (the stern's objective).
 - **Not done / pending:** every human observation (PLAYBACK-05.md): the bucket's recognition muted, the thirst, the rumours' places, the Treat sweeps; the autopilot's walking time of the three
   scenes rose by about four seconds and forced reading fell by about three (see docs/baselines/README.md): QA.md step 5 applies if a human run confirms a shortfall.
+
+## Zara: scenes 5.1 to 5.5 (SV-Bowl prompt 06, 2026-12-20; the owner's kit, not yet seen)
+
+- **What changed on purpose** (godot/src/content/campaign/chapters/ch5.gd; docs/STORY.md rows 5.1 to 5.5): the kit's dialogue and staging for Zara. **5.1**: the narrator's two lines are gone
+  (CROSSES ON THE CHURCH TOWERS. stays); the abbot (IN THE POPE'S NAME I FORBID THIS ATTACK. THESE PEOPLE ARE CHRISTIANS.) and the Doge (THIS CITY WAS MINE. I WANT IT BACK.) say one line each;
+  the knight's objection is WE SWORE TO GO TO JERUSALEM. NOT TO SACK A CHRISTIAN CITY., the marshal's answer NO ZARA, NO SHIPS, NO JERUSALEM.; the marshal walks across the quay as the answer
+  is carried back (it was a set-down beside the group) and the question follows; the card is THE SIEGE BEGINS / SOME LORDS CAMP APART. **5.2**: HIS CROSS SNAGS; HOLD STEADY. THE NEXT ONE IS SMALLER
+  THAN YOU.; the hold as before; ZARA SURRENDERS (no subtitle); the cloth's objective carries the pile (FOLLOW THE RED CLOTH FROM THE HOUSE TO THE COMMON PILE.) and the pile's card is gone; the
+  field's two cards and two lines are one line (BARK OR USE THE SWORD. THE POPE SAID NOTHING ABOUT DOGS.) and a notice (FETCH THE SPENT BOLTS. WE CANNOT AFFORD NEW ONES.); the pug's toll lines are
+  the errands' (SIGNOR VILLANO. YOU KNOW THE TOLL.: VOICE.md gives Bagnaskiz mock politeness in the dream, the short demand to the lawn; no local or shared change); WE SHOOT THEM AGAIN. AT WHOMEVER
+  THE DOGE NAMES. **5.3**: the three claims are walked to (the abbot: YOU OWE THE POPE AN APOLOGY. YOU OWE THIS CITY MORE.), the question and its three answers as before, MARSHAL WILL BE PLEASED.
+  shortened, BARK OR SHIELD. EVERY SWORD HIT COSTS GRACE. before the fight and on both fights' objectives, DAWN, TORN CROSSES, BROTHER. EVERY ONE OF THEM WAS A VOW., the order as a notice, (SEWING)
+  THIRTY CROSSES. WHO KNOWS WHOSE BACKS?, A WEEK LATER / PEACE IN THE STREETS. NONE WITH THE DEBT. **5.4**: READ IT ALOUD. YOUR VOICE IS THE BIGGEST THING ABOUT YOU. opens the table; the envoy's three
+  reactions are the shorter ones of RUNTIME.md; THE POPE ABSOLVED THE PILGRIMS. / EVERYONE IS ABSOLVED. EVEN THE VENETIANS, THEY SAY. / WE CAN WAIT.; every selectable word, the answer text of the game, both
+  flags and the payments as before. **5.5**: the sail is in his mouth from the first step with NOBODY SAILS IN WINTER. over the sailmaker; the winter-camp card is gone; the heading is
+  JERUSALEM / 36,000 OWED. NO MONEY FOR EGYPT. NO FOOD FOR SYRIA. under SOMEONE HAS ALREADY WRITTEN, shown only by CHALK beside the board. Every number, effect, flag and unlock is as before (Sentiment 10 for
+  speaking, Standing −12 / +5, 24 of 26 bolts, 30 of 34 crosses, one Grace a sword blow, the letter's rewards).
+- **Play, not only words** (ADAPTATION): the walk option `treatArcs` on 5.1's first walk (the camp's edge, a longer way than the lawn), 5.2's field (the roads, beyond the pug's range), 5.3's dawn (the way
+  round the square where Jack stands) and 5.5's first walk (the bend west to the chalk stub). **5.2's bolts**: two of the 26 lie in the pug's yard and the 24 the walk needs beyond his range (six in the strip
+  under the wall, five in each field, four by each of the two hounds that stand in the south corners), so that a wide route never starts a toll while the short way across may (bark, reaching the bolt first,
+  one allowed loss). **5.3's crosses**: six along the north and east avenues in the north-east, four tiles apart at least, the rest scattered. **5.3's first walk** runs through `Ch4.hold_last_card`
+  (the last claim's card was cut off by the walk's end: whichever claim was last was never heard). **5.5's stub** moved from the board's doorstep to (5.2, 11.8), three tiles off both legs of the required way.
+- **Fixtures, recorded Godot-side** (`npm run record-chapters --only=5.1,5.2,5.3,5.4,5.5 --literals=ch5 --head`): `campaign/{skeleton,text}/{5.1..5.5}.json`, `literals/ch5.json`. Kept as the TS recorded them, with
+  named tables: `levels_5_6/hooks` (`test_ch5_6_hooks.gd`: `PICKS`, `RENAMED`, `ADDED_NOTICES`, `STUB_MOVED`, `STOP_AT`; "5.1-marshal" retired for `test_zara.gd`), `errand/calls` (`test_errand.gd`
+  `CHANGED_ON_PURPOSE`: 5.2's and 5.3's objectives and things; `NEAR_HOME_ON_PURPOSE`: two bolts near the pug's home), `test_forage.gd` (the mittens' and the bridle's hideouts moved with their errands' things).
+- **Not done / pending:** every human observation (PLAYBACK-06.md): the toll's recognition muted, whether the roads and the chalk bend are taken, the hold, the letter; the autopilot's walking time of the five
+  scenes rose by 6.7 s by the autopilot's clock on a fresh campaign (5.3's dawn +5.3 s, 5.2's field -1.4 s) but **the dawn's errand is 10.6 s shorter armed, as a whole run plays it (112.8 s from 123.4 s; 130 s
+  from 159 s in the recorded playtest) and the field 8.1 s longer (86.5 s from 78.4 s)**; five layouts of the crosses (a heap of eleven, nine spaced along the two long avenues, six spaced with and without the
+  Treat line) were measured, none longer than the baseline's uniform scatter once he is armed; forced reading fell by 4.3 s and 316 words (see docs/baselines/README.md): QA.md step 5 applies if a human
+  run confirms a shortfall, first for 5.3's dawn.

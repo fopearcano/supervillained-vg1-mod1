@@ -1,17 +1,16 @@
 {"source":"src/content/campaign/chapters/ch5.ts","cases":[
 {"h":"bandSpot","a":[{"id":"last-chalk","at":"<fn:at>","hint":"THE CHALK, WORN TO A STUB","thing":"<fn:thing>","play":"<fn:play>"}]},
 {"t":0,"f":"stage","a":["zara",[{"name":"sailmaker","who":"sailmaker","at":{"x":"d:403a4ccccccccccd","y":"d:403ce66666666666"},"face":"E","behavior":{"kind":"idle","face":"player"}}],{"at":"S"}]},
-{"t":1,"f":"say","a":["sailmaker","THE LAST SAIL. NOBODY SAILS IN WINTER. TAKE IT TO THE STOREHOUSE.",{}]},
-{"t":2,"f":"carry","a":["THE LAST ROLLED SAIL"]},
-{"t":3,"f":"walk","a":[{"objective":"CARRY THE LAST SAIL INTO THE STOREHOUSE","goal":{"reach":"3","label":"STOREHOUSE","landmark":{"style":"storehouse","orientation":"NE"}}}]},
+{"t":1,"f":"carry","a":["THE LAST ROLLED SAIL"]},
+{"t":2,"f":"call","a":["<fn>"]},
+{"t":3,"f":"walk","a":[{"objective":"TAKE THE SAIL TO THE STOREHOUSE.","goal":{"reach":"3","label":"STOREHOUSE","landmark":{"style":"storehouse","orientation":"NE"}},"treatArcs":[{"x":8,"y":"d:4022666666666666"},{"x":"d:4019333333333333","y":"d:4025000000000000"},{"x":"d:401999999999999a","y":"d:4028cccccccccccd"},{"x":"d:401e666666666666","y":"d:402bcccccccccccd"},{"x":"d:4021333333333333","y":"d:402ccccccccccccd"}]}]},
 {"t":4,"f":"dropCarried","a":[]},
-{"t":5,"f":"card","a":["THE WINTER CAMP","THE STREET WHERE THE GOODS WERE COUNTED",{"color":"#9aa4c0","seconds":2}]},
-{"t":6,"f":"call","a":["<fn>"]},
-{"t":7,"f":"walk","a":[{"objective":"CHALK THE UNPAID BALANCE ON THE ACCOUNT BOARD","action":"CHALK","goal":{"reach":"1","label":"ACCOUNT BOARD"},"survive":1000000000,"pilot":"<fn:pilot>","onAction":"<fn:onAction>"}]},
-{"t":8,"f":"card","a":["JERUSALEM","STILL OWED TO VENICE: 36,000 MARKS. NO MONEY FOR EGYPT. NO FOOD FOR SYRIA.",{"above":"SOMEONE HAS ALREADY WRITTEN","color":"#f0f0f0"}]},
-{"t":9,"f":"call","a":["<fn>"]},
-{"h":"bandWalk","a":[{"onPerform":"<fn:onPerform>","onUpdate":"<fn:onUpdate>"},{"objective":"LOOK AT THE CHALK STUB, OR GO ON TO THE CAMP","goal":{"reach":"4","label":"THE CAMP","landmark":{"style":"camp","orientation":"NW"}}}]},
-{"t":10,"f":"walk","a":[{"objective":"LOOK AT THE CHALK STUB, OR GO ON TO THE CAMP","goal":{"reach":"4","label":"THE CAMP","landmark":{"style":"camp","orientation":"NW"}},"noRun":"<undefined>","speed":"<undefined>","forage":"<undefined>","action":"LOOK","onAction":"<fn:onAction>","onPerform":"<fn:onPerform>","onUpdate":"<fn:onUpdate>"}]},
-{"t":11,"f":"say","a":["zampano","THERE WAS A BOARD, AND JERUSALEM WAS AT THE TOP OF IT.",{"remembered":true}]},
-{"script":["<ref:0>","<ref:1>","<ref:2>","<ref:3>","<ref:4>","<ref:5>","<ref:6>","<ref:7>","<ref:8>","<ref:9>","<ref:10>","<ref:11>"]}
+{"t":5,"f":"call","a":["<fn>"]},
+{"t":6,"f":"walk","a":[{"objective":"CHALK THE DEBT ON THE BOARD.","action":"CHALK","goal":{"reach":"1","label":"ACCOUNT BOARD"},"survive":1000000000,"pilot":"<fn:pilot>","onAction":"<fn:onAction>"}]},
+{"t":7,"f":"card","a":["JERUSALEM","36,000 OWED. NO MONEY FOR EGYPT. NO FOOD FOR SYRIA.",{"above":"SOMEONE HAS ALREADY WRITTEN","color":"#f0f0f0"}]},
+{"t":8,"f":"call","a":["<fn>"]},
+{"h":"bandWalk","a":[{"onPerform":"<fn:onPerform>","onUpdate":"<fn:onUpdate>"},{"objective":"LOOK AT THE STUB OR RETURN TO CAMP.","goal":{"reach":"4","label":"THE CAMP","landmark":{"style":"camp","orientation":"NW"}}}]},
+{"t":9,"f":"walk","a":[{"objective":"LOOK AT THE STUB OR RETURN TO CAMP.","goal":{"reach":"4","label":"THE CAMP","landmark":{"style":"camp","orientation":"NW"}},"noRun":null,"speed":null,"forage":null,"action":"LOOK","onAction":"<fn:onAction>","onPerform":"<fn:onPerform>","onUpdate":"<fn:onUpdate>"}]},
+{"t":10,"f":"say","a":["zampano","THERE WAS A BOARD, AND JERUSALEM WAS AT THE TOP OF IT.",{"remembered":true}]},
+{"script":["<ref:0>","<ref:1>","<ref:2>","<ref:3>","<ref:4>","<ref:5>","<ref:6>","<ref:7>","<ref:8>","<ref:9>","<ref:10>"]}
 ]}

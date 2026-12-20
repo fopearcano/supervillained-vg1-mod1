@@ -48,7 +48,7 @@ const ALL: Array[String] = ["echo-bucket", "squeak-pulley", "silver-trumpet", "l
 ## `conf`), the others are things on the stage with a note; `flags` are set on the fresh campaign (7.7's two routes by
 ## the comradeship flag, named by `route`).
 const CASES: Array[Dictionary] = [
-	{"sub": "5.5", "walk": "CHALK STUB", "id": "last-chalk", "sound": "bandChalk"},
+	{"sub": "5.5", "walk": "LOOK AT THE STUB", "id": "last-chalk", "sound": "bandChalk"},
 	{"sub": "7.3", "walk": "COOK'S POT", "id": "campaign-pot", "sound": "bandPot"},
 	{"sub": "4.1", "walk": "THE STERN", "id": "silver-trumpet", "sound": "bandTrumpet", "actor": "trumpeter",
 		"also": "bark"},
@@ -65,7 +65,7 @@ const TRUMPET_SOUND: String = "bandTrumpet"
 const TRUMPETER: String = "trumpeter"
 ## 5.5's last stub of chalk by the account board in the winter camp (ch5.gd): played, then the walk left at once.
 const CHALK_SUB: String = "5.5"
-const CHALK_STUB: String = "CHALK STUB"
+const CHALK_STUB: String = "LOOK AT THE STUB"
 ## 7.3's cook's pot, set down after the ride (ch7.gd): walked past without a press.
 const POT_SUB: String = "7.3"
 const POT_WALK: String = "COOK'S POT"

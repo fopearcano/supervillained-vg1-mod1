@@ -158,3 +158,15 @@ that carries it).
   The chapter fixtures it needed were written by `npm run record-chapters` (`--head`). DECISIONS.md, "The sea".
 - **The capture of prompt 05 recorded (SV-Bowl, 2026-12-20, the owner's OK, a commit of its own).** `npm run lock -- record pixels --only story-4.1`, run on the commit that rewrote 4.1 to 4.3
   and on nothing else: the quays walk's first frame with the objective BISCUIT, WATER AND ROPE TO THE GALLEYS. (draws 252 -> 204). `check pixels` holds for all 51.
+- **Zara: 5.1 to 5.5 (SV-Bowl prompt 06, 2026-12-20; the owner's kit, not yet seen).** The two playtests and their saves recorded again (`npm run lock -- record playtest`), on the commit that
+  rewrote 5.1 to 5.5 and on nothing else. **The pixels hold: `check pixels` is identical for all 51 captures** (`story-5.4` shows the letter table, the envoy's line skipped: no capture moved). Why
+  the playtests moved: 5.1 loses the narrator's two lines and sets the marshal walking across the quay, with seven reserved Treats along the camp's edge (walk 14 s from 11; 16 Treats eaten from
+  11); 5.2 loses the pile's card, the field's two cards and three lines, lays its 24 needed bolts beyond the pug's range with two in his yard and four in each of the hounds' corners, and its roads
+  with ten reserved Treats (walk 91 s from 81; 37 Treats eaten from 20); 5.3's three claims are walked to and heard whichever is last (the walk's last card is held one update), the dawn's six
+  crosses lie along two avenues in the north-east, a line of Treats goes round the square (walk 130 s from 159, 46 Treats eaten from 63: **the one real loss, 29 s**; 142 s from 159 in the random policy); 5.4 loses its briefing line and
+  gains the envoy's shorter reactions; 5.5 begins with the sail in his mouth and loses its winter-camp card. Level 5's action time is 273 s against 289 (whole level 292 s from 312); levels 6 to 8
+  move on the shifted stream (first policy: level 6 +0 s, level 7 +2 s, level 8 +9 s; random policy: level 5 action 284 s from 288, level 6 +9 s, level 7 -29 s); game time 36.0 min against 36.1
+  (first policy) and 35.7 against 36.2 (random policy); no page error, ending
+  KNIGHT. **The whole game is 0.1 to 0.5 min shorter by the autopilot's clock, level 5's own walking 16 s shorter** (the dawn's errand: five layouts of the crosses were tried, none longer than the
+  baseline's uniform scatter in the armed state a whole run has; QA.md step 5 applies if a human run confirms it). The chapter fixtures it needed were written by `npm run record-chapters` (`--head`).
+  DECISIONS.md, "Zara".

@@ -1,11 +1,11 @@
 {"source":"src/content/campaign/chapters/ch5.ts","cases":[
 {"t":0,"f":"stage","a":["zara",[{"name":"envoy","who":"envoy","at":"7","face":"SE"}],{"at":"1"}]},
-{"t":1,"f":"say","a":["envoy","THE BARONS' WRITING TABLE. THE WORDS ARE ALL THERE. YOU READ IT ALOUD, LITTLE ONE; YOUR VOICE IS THE BIGGEST THING ABOUT YOU.",{}]},
+{"t":1,"f":"say","a":["envoy","READ IT ALOUD. YOUR VOICE IS THE BIGGEST THING ABOUT YOU.",{}]},
 {"t":2,"f":"mini","a":["<fn>",{}]},
 {"t":3,"f":"call","a":["<fn>"]},
-{"t":4,"f":"say","a":["marshal","THE POPE HAS ABSOLVED THE PILGRIMS. THAT IS WHAT MATTERS.",{}]},
-{"t":5,"f":"say","a":["voice","(THE CAMP) EVERYONE IS ABSOLVED. THE VENETIANS TOO, THEY SAY.",{}]},
-{"t":6,"f":"say","a":["doge","(FROM THE QUAY) WE CAN WAIT.",{}]},
+{"t":4,"f":"say","a":["marshal","THE POPE ABSOLVED THE PILGRIMS.",{}]},
+{"t":5,"f":"say","a":["voice","EVERYONE IS ABSOLVED. EVEN THE VENETIANS, THEY SAY.",{}]},
+{"t":6,"f":"say","a":["doge","WE CAN WAIT.",{}]},
 {"t":7,"f":"say","a":["zampano","THERE WAS A LETTER, AND IT SAID WHAT I READ. THE ANSWER SAID TWO THINGS.",{"remembered":true}]},
 {"script":["<ref:0>","<ref:1>","<ref:2>","<ref:3>","<ref:4>","<ref:5>","<ref:6>","<ref:7>"]}
 ]}

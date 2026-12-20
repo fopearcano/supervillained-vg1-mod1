@@ -309,6 +309,77 @@ static func _diff(got: Variant, want: Variant, path: String) -> String:
 	return ""
 
 
+## SV-Bowl prompt 06 rewrote 5.1 to 5.5 on purpose (cards and lines cut, objectives shortened, the marshal walks into earshot, the
+## spent-bolt order a notice, the stub moved off the board's doorstep). The fixture is the TS's, frozen, and stays as it is; the
+## cases are held to what the TS recorded for everything the rewrite did not mean to move, with the differences named:
+## - `PICKS`: the steps a case runs, as indices into the live script (the fixture's `picks` index the TS's);
+## - `RENAMED`: the words that changed (objectives, the abbot's claim, the envoy's three answers); applied to the expectation;
+## - `ADDED_NOTICES`: the order a notice carries (5.2's field), left out of the live record;
+## - `STUB_MOVED`: where the last chalk lies now (10.4, 7.2 in the TS), applied to the expectation;
+## - `STOP_AT`: "5.5-chalk" runs the board and the chalk (ops 0 to 14) and stops where the TS's player stands at the board and the hint
+##   of the stub shows (op 15): the stub no longer lies on the board's doorstep, so that hint and the ops that stand beside the stub's old
+##   place are retired for test_zara.gd (the press beside the stub, the walk past it);
+## - `RETIRED`: "5.1-marshal" recorded the marshal set down beside the group at once; he now walks over while the answer is
+##   carried (test_zara.gd holds that walk).
+const PICKS: Dictionary = {
+	"5.2-walls": [10],
+	"5.3-brawl": [0, 1, 2, 4, 6, 8],
+	"5.5-chalk": [0, 5, 6, 8, 9],
+}
+const RENAMED: Dictionary = {
+	"STEADY THE LADDER: STAND STILL": "HOLD THE LADDER. STAND STILL.",
+	"KEEP THE BOLT OF CLOTH IN VIEW, FROM THE HOUSE TO THE PILE": "FOLLOW THE RED CLOTH FROM THE HOUSE TO THE COMMON PILE.",
+	"HEAR THE ABBOT, THE MARSHAL AND THE VENETIAN": "HEAR THE ABBOT, MARSHAL AND VENETIAN.",
+	"GET BACK TO YOUR QUARTERS THROUGH THE BRAWL": "GET HOME THROUGH THE BRAWL. SWORD HITS COST GRACE.",
+	"\"YOU WERE FORBIDDEN. YOU OWE THE POPE AN APOLOGY, AND THE PEOPLE OF THIS CITY MORE.\"": "\"YOU OWE THE POPE AN APOLOGY. YOU OWE THIS CITY MORE.\"",
+	"THE BARONS WINCED AT EVERY WORD. ROME WILL KNOW WHAT WE DID, AND WHY.": "THE BARONS WINCED AT EVERY WORD.",
+	"THE BARONS NODDED AT HALF OF IT. ROME WILL READ ALL OF IT.": "THE BARONS NODDED AT HALF. ROME WILL READ IT ALL.",
+	"THE BARONS NODDED AT EVERY WORD. IN THIS LETTER, NOBODY DID ANYTHING.": "THE BARONS NODDED. NOBODY DID ANYTHING.",
+	"LOOK AT THE CHALK STUB, OR GO ON TO THE CAMP": "LOOK AT THE STUB OR RETURN TO CAMP.",
+	"CHALK THE UNPAID BALANCE ON THE ACCOUNT BOARD": "CHALK THE DEBT ON THE BOARD.",
+}
+const ADDED_NOTICES: Array[String] = ["FETCH THE SPENT BOLTS. WE CANNOT AFFORD NEW ONES."]
+const STUB_MOVED: Dictionary = {"was": [10.4, 7.2], "now": [5.2, 11.8]}
+const STOP_AT: Dictionary = {"5.5-chalk": 15}
+const RETIRED: Array[String] = ["5.1-marshal"]
+
+
+## The expectation with the changed words in place and the last chalk where it lies now.
+static func _expected(v: Variant) -> Variant:
+	if v is String:
+		return RENAMED.get(v, v)
+	if v is Array:
+		var a: Array = v
+		var out: Array = []
+		var k: int = 0
+		while k < a.size():
+			if k + 1 < a.size() and typeof(a[k]) == TYPE_FLOAT and typeof(a[k + 1]) == TYPE_FLOAT:
+				if a[k] == STUB_MOVED["was"][0] and a[k + 1] == STUB_MOVED["was"][1]:
+					out.append(float(STUB_MOVED["now"][0]))
+					out.append(float(STUB_MOVED["now"][1]))
+					k += 2
+					continue
+			out.append(_expected(a[k]))
+			k += 1
+		return out
+	if v is Dictionary:
+		var d: Dictionary = {}
+		for key: Variant in v:
+			d[key] = _expected(v[key])
+		return d
+	return v
+
+
+## The live record without what the rewrite adds (ADDED_NOTICES).
+static func _without_additions(rec: Dictionary) -> Dictionary:
+	var notices: Array = []
+	for n: Variant in rec["notices"]:
+		if not ADDED_NOTICES.has(str((n as Array)[0])):
+			notices.append(n)
+	rec["notices"] = notices
+	return rec
+
+
 ## The ported chapter of a sub-level id (5.x: Ch5, 6.x: Ch6).
 static func _chapter_of(id: String) -> CampaignTypes.ChapterDef:
 	return Ch5.CH5 if id.begins_with("5.") else Ch6.CH6
@@ -316,6 +387,8 @@ static func _chapter_of(id: String) -> CampaignTypes.ChapterDef:
 
 func _case(c: Dictionary, fx: Dictionary) -> void:
 	var name_of: String = c["name"]
+	if RETIRED.has(name_of):
+		return
 	var game: Game = _begin(str(fx["bank"]))
 	var audio_was: AudioEngine = game.audio
 	var sounds: SoundLog = SoundLog.new(game.settings)
@@ -334,7 +407,7 @@ func _case(c: Dictionary, fx: Dictionary) -> void:
 		return
 	var all: Array[Step] = sub.script_fn.call()
 	var picked: Array[Step] = []
-	for k: Variant in c["picks"]:
+	for k: Variant in PICKS.get(name_of, c["picks"]):
 		picked.append(all[int(k)])
 	var mine: CampaignTypes.SubLevelDef = CampaignTypes.SubLevelDef.new(sub.id, sub.title, sub.happens, sub.source,
 		func() -> Array[Step]: return picked)
@@ -345,7 +418,7 @@ func _case(c: Dictionary, fx: Dictionary) -> void:
 	var records: Array = c["records"]
 	check_eq(ops.size(), records.size(), "%s: a record per op" % name_of)
 	var last: Dictionary = {}
-	for k: int in ops.size():
+	for k: int in int(STOP_AT.get(name_of, ops.size())):
 		var op: Array = ops[k]
 		var walk: WalkStep = _walk_of(scene)
 		var extra: Dictionary = {}
@@ -403,8 +476,8 @@ func _case(c: Dictionary, fx: Dictionary) -> void:
 					scene.update(DT)
 			_:
 				failures.append("%s: unknown op %s" % [current, what])
-		var got: Dictionary = _changes(_record(game, scene, sounds, extra), last)
-		var d: String = _diff(got, records[k], "%s op %d %s" % [name_of, k, JSON.stringify(op)])
+		var got: Dictionary = _changes(_without_additions(_record(game, scene, sounds, extra)), last)
+		var d: String = _diff(got, _expected(records[k]), "%s op %d %s" % [name_of, k, JSON.stringify(op)])
 		if d != "":
 			failures.append("%s: %s" % [current, d])
 			break
@@ -442,7 +515,7 @@ func test_a_record_writes_only_what_changed() -> void:
 		"another, and a key first met")
 
 
-## 5.1: the marshal moved to 7, facing W.
+## 5.1: the marshal moved to 7, facing W (retired, RETIRED above: he walks over now; test_zara.gd holds the walk).
 func test_5_1_the_marshal_moves() -> void:
 	_run("5.1-marshal")
 

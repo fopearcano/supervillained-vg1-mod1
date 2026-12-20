@@ -372,6 +372,9 @@ func test_one_toll_foe_in_the_place_of_another_the_foe_count_kept() -> void:
 		check_eq(foes.size(), r["foes"], r["name"])
 
 
+const NEAR_HOME_ON_PURPOSE: Dictionary = {"5.2": 2}
+
+
 func test_stores_to_take_near_his_home_all_plain_spare_over_keep_and_one_he_can_set_off_for() -> void:
 	var game: Game = ErrandCases.begin()
 	for r: Dictionary in _real():
@@ -391,7 +394,9 @@ func test_stores_to_take_near_his_home_all_plain_spare_over_keep_and_one_he_can_
 		for q: SvProjection.Vec2 in stores:
 			if JsMath.hypot(q.x - home.x, q.y - home.y) <= 5.5:
 				near += 1
-		check(near >= 3, "%s: %d near his home" % [name, near])
+		# 5.2's field keeps two bolts in the pug's yard (SV-Bowl prompt 06): the 24 the walk needs lie beyond his range, so that a
+		# wide route never meets his toll; the two are the spare ones he may take (the check below still finds a store to set off for).
+		check(near >= int(NEAR_HOME_ON_PURPOSE.get(name.get_slice(" ", 0), 3)), "%s: %d near his home" % [name, near])
 		var need: float = minf(float(def["need"]) if def.get("need") != null else float(pickups.size()), float(pickups.size()))
 		check(pickups.size() - need > Config.COMBAT.TOLL.KEEP, "%s: spare over KEEP" % name)
 		# Somewhere Zampanò can stand, between MIN and RANGE of his home, he has a store to go for.
@@ -547,8 +552,11 @@ static func _treats() -> Dictionary:
 ## holds the new values): 2.2's objective (the sheet's wording) and its alms by six pockets round the field, 2.3's objective.
 ## SV-Bowl prompt 04 (test_venice_debt.gd holds the new values): 3.2's and 3.4's objectives (the sheet's wording).
 ## SV-Bowl prompt 05 (test_sea.gd holds the new values): 4.1's objective and its water skins (in the south square behind Jack's lane mouths), 4.3's objective.
+## SV-Bowl prompt 06 (test_zara.gd holds the new values): 5.2's objective and its bolts (two in the pug's yard, the 24 the walk needs
+## beyond his range in the strip, the two fields and the two hounds' corners), 5.3's objective and its crosses (six along two sides
+## of the fight in the north-east).
 const CHANGED_ON_PURPOSE: Dictionary = {"2.2": ["objective", "things"], "2.3": ["objective"], "3.2": ["objective"], "3.4": ["objective"],
-	"4.1": ["objective", "things"], "4.3": ["objective"]}
+	"4.1": ["objective", "things"], "4.3": ["objective"], "5.2": ["objective", "things"], "5.3": ["objective", "things"]}
 
 
 ## Every errand of the chapters, as their scripts note them (S recording), equals the fixture's def (what errandPickups
