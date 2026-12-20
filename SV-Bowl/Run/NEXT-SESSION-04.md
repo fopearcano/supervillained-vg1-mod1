@@ -11,7 +11,7 @@ Session context (read before the task):
 - SV-Bowl/ is TRACKED in HEAD. No commit of this batch may touch SV-Bowl/. Stage by explicit paths, never git add -A.
 - SV-Bowl/Run/ is NOT in the clone: restore it first, exactly as `README-RESTORE.md` says (it is in the notes branch; if the notes branch ends before STATUS.md's last prompt, say so).
 - Read SV-Bowl/Run/STATUS.md first, then REVISION-LOG.md (entries 01, 02, 03), DRIFT.md, PLAYBACK-03.md. Add entry 04 to the log (start SHA and scope before any edit), keep evidence in SV-Bowl/Run/p04/, update STATUS.md at the end. SV-Bowl/Run/ stays untracked.
-- The human playtests (PILOT-PLAYBACK.md, PLAYBACK-02.md, PLAYBACK-03.md) have NOT happened: every comprehension, readability and duration claim is pending.
+- The human playtests have NOT happened and the owner has deferred them until the game works to the end: do not ask for them or stop for them; every comprehension, readability and duration claim stays pending, never a pass.
 - Isolated profile: `export XDG_DATA_HOME=$PWD/build/xdg-p04; mkdir -p $XDG_DATA_HOME/godot; ln -sfn /root/.local/share/godot/export_templates $XDG_DATA_HOME/godot/export_templates`; every Godot command under `flock build/godot.lock`. `npm install` and `npm run prepare` first (fresh clone). Never edit godot/ while smoke, playtest, lock, trace, screens or verify runs. NOTE: wait for a long command with short sleeps (< 120 s each) or it is moved to the background.
 - Gates that exist now:
   * `npm run record-chapters -- --only=<ids> [--meta=<id>] --literals=ch3 [--head] [--check]` re-records a scene's frozen goldens; ch3's strings above 3.1 (its errands' tables) need `--head`. Any script change fails test_chapter_scripts.gd until you run it.
