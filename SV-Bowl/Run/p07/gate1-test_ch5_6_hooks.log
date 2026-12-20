@@ -1,0 +1,56 @@
+
+> supervillained@0.1.0 test
+> bash scripts/godot/test.sh test_ch5_6_hooks
+
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[environment-ink] current art: loaded 15/15 delivered zones
+ok   test_ch5_6_hooks.gd::test_every_case_of_the_fixture_has_its_test
+ok   test_ch5_6_hooks.gd::test_a_record_writes_only_what_changed
+ok   test_ch5_6_hooks.gd::test_5_1_the_marshal_moves
+[environment-ink] new art: loaded 15/15 delivered zones
+ok   test_ch5_6_hooks.gd::test_5_2_steady_the_ladder
+ok   test_ch5_6_hooks.gd::test_5_2_the_bolt_of_cloth
+ok   test_ch5_6_hooks.gd::test_5_2_below_the_walls
+ok   test_ch5_6_hooks.gd::test_5_3_the_brawl
+ok   test_ch5_6_hooks.gd::test_5_4_an_honest_letter
+ok   test_ch5_6_hooks.gd::test_5_4_a_half_honest_letter
+ok   test_ch5_6_hooks.gd::test_5_4_a_letter_of_excuses
+ok   test_ch5_6_hooks.gd::test_5_4_no_tone_written_reads_as_mixed
+ok   test_ch5_6_hooks.gd::test_5_5_the_chalk_and_the_stub
+FAIL test_ch5_6_hooks.gd::test_6_1_the_winter_camp
+SCRIPT ERROR: Out of bounds get index '13' (on base: 'Array[Step]')
+          at: _case (res://tests/unit/test_ch5_6_hooks.gd:411)
+          GDScript backtrace (most recent call first):
+              [0] _case (res://tests/unit/test_ch5_6_hooks.gd:411)
+              [1] _run (res://tests/unit/test_ch5_6_hooks.gd:495)
+              [2] test_6_1_the_dice (res://tests/unit/test_ch5_6_hooks.gd:579)
+              [3] _init (res://tests/run_tests.gd:66)
+FAIL test_ch5_6_hooks.gd::test_6_1_the_dice
+SCRIPT ERROR: Out of bounds get index '13' (on base: 'Array[Step]')
+          at: _case (res://tests/unit/test_ch5_6_hooks.gd:411)
+          GDScript backtrace (most recent call first):
+              [0] _case (res://tests/unit/test_ch5_6_hooks.gd:411)
+              [1] _run (res://tests/unit/test_ch5_6_hooks.gd:495)
+              [2] test_6_1_the_half_loaf_shared (res://tests/unit/test_ch5_6_hooks.gd:584)
+              [3] _init (res://tests/run_tests.gd:66)
+FAIL test_ch5_6_hooks.gd::test_6_1_the_half_loaf_shared
+FAIL test_ch5_6_hooks.gd::test_6_2_the_trail
+FAIL test_ch5_6_hooks.gd::test_6_3_pierre_followed
+ok   test_ch5_6_hooks.gd::test_6_3_the_leaders_kneel
+FAIL test_ch5_6_hooks.gd::test_levels_5_and_6_s_mini_steps_make_the_ts_games
+  test_ch5_6_hooks.gd::test_6_1_the_winter_camp: 6.1-camp op 0 ["update",1.0].notices: [["-2 SENTIMENT: THE FEELING FADES",4.48333333333333,"#9aa4c0"],["BRING IT IN BEFORE DARK. IT IS DARK EARLY NOW.",1.98333333333333,"#ffe23a"]], want [["-2 SENTIMENT: THE FEELING FADES",4.48333333333333,"#9aa4c0"]]
+  test_ch5_6_hooks.gd::test_6_1_the_dice: error logged: res://tests/unit/test_ch5_6_hooks.gd:411 _case()  Out of bounds get index '13' (on base: 'Array[Step]')
+  test_ch5_6_hooks.gd::test_6_1_the_half_loaf_shared: error logged: res://tests/unit/test_ch5_6_hooks.gd:411 _case()  Out of bounds get index '13' (on base: 'Array[Step]')
+  test_ch5_6_hooks.gd::test_6_2_the_trail: 6.2-trail op 0 ["update",1.0].debug.step: MiniGameStep, want WalkStep
+  test_ch5_6_hooks.gd::test_6_3_pierre_followed: 6.3-follow op 1 ["update",1.0].step[1]: FOLLOW PIERRE TO THE DISSENTERS' CAMP., want FOLLOW PIERRE TO THE CAMP OF THOSE WHO WANT TO STAY
+  test_ch5_6_hooks.gd::test_levels_5_and_6_s_mini_steps_make_the_ts_games: games[2].k: 2, want 3
+19 tests, 6 failures
+WARNING: 2 RIDs of type "Canvas" were leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+WARNING: 10 RIDs of type "CanvasItem" were leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+WARNING: 26 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
+ERROR: 2 RID allocations of type 'N16RendererViewport8ViewportE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.

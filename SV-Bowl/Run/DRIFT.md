@@ -127,3 +127,22 @@ Kit = `SV-Bowl/` as committed in `63faa6f`. Port = the live game. The port is au
 | new | 5.5's stub moved from the board's doorstep (10.4, 7.2) to (5.2, 11.8), three tiles off both legs; `test_ch5_6_hooks.gd` translates the fixture's expectation (STUB_MOVED) |
 | open | the shared entry cards (`happens`) of 5.1-5.5 are the TS's (13): 5.1's still says AN ABBOT READS OUT THE POPE'S PROHIBITION ... THE MARSHAL HAS A LONG MEMORY.; 5.2's still ends BAGNASKIZ TAKES HIS TOLL HERE TOO.; 7.9's toll (11) |
 | open | the five scenes' pixel captures: only `story-5.4` exists (the letter table, the envoy's line skipped); expected unchanged |
+
+## After prompt 07 (the winter camp)
+
+| # | Status |
+|---|---|
+| C-toll-snd | no new sound: 6.1's toll is the errand's (the paw over a loaf, `eat` clip; his demand `SIGNOR VILLANO. YOU KNOW THE TOLL.`, THE USUAL APOLOGY.); no twin of the lawn's CLONG. here |
+| C-toll-lean | unchanged: no new pose; the two loaves put in his yard have a clear stand and way for him from at least three of eight sides (tested) |
+| decision | 6.1's toll line is left as the five errands share it (`Errand.TOLL_LINES`): 7.9's (11) is the last that decides |
+| new | 6.1's baseline toll could start on one store only: of the four the seed put in the pug's yard, three (11.5, 17.5), (7.5, 15.5), (10.5, 12.5) had no clear stand for him from any of eight sides and only (15.5, 12.5) had one; two loaves are now placed there by hand (`YARD_LOAVES`, each with a stand from at least three sides) and the scatter's other six; the yard holds three stores (the third, (8.5, 13.5), is the scatter's and has no stand), the spare supply is four, at most two taken |
+| new | the kit's "a tempting inner cluster near the existing dogs": four Treats by the hound in the middle of the camp (39.5, 20.5), three or four laid; the safe line is the road and the strip, outside his range |
+| new | the kit's "keep Aleaume and the last half loaf clear of ambient food": the half loaf is a carried label over his head from the tally card to the choice (`S.carry`, not the mouth: eating stays possible on the tents' walk), the last approach lays nothing within 3.2 tiles of Aleaume (`treatClear`), and a 1.2 s settle follows the walk |
+| new | the kit's "Jack's call competes with Aleaume's glance": it is a popup over Jack on the approach (his old line was a modal say after Aleaume's two); not at the choice |
+| new | the kit's CUT of the cook's second telling: the first rumour moves to his feet (marker 6 was in the west, and the cook told it as well); the walk's start is one step from it; `test_ch5_6_hooks.gd` retires "6.2-trail" for `test_winter.gd` |
+| new | engine order (05): the council tent's card (the fourth clue) was cut off by the walk's end, so the TS never showed it; it is heard now (6.2's `doneWhen`, as `Ch4.hold_last_card`); the tents' last stop (6.1) the same |
+| new | the kit's "THE LEADERS KNEEL" caption and Pierre's objection keep the chronicle's words (BAH. WHAT HAVE WE TO DO IN CONSTANTINOPLE?) where the sheet's draft dropped them; the card A GOOD WORK, OF GREAT MERIT is the sheet's THE BISHOPS APPROVE (the scene's `source` keeps the reference) |
+| new | the kit's "stagger the supply groups so both sides matter" (6.3): tried (biscuit in the north-west and by Watson's corner, water by Watson and beyond Jack's lane) and **reverted** (armed 11.2 s shorter, 58.1 s against 69.3 s); the groups lie where the seed has always put them, and the two arcs carry the sides (five stores within 11 tiles of Jack, six of Watson) |
+| open | the BOOK rows (the THERE WAS lines of 6.1, 6.2, 6.3) are still remembered lines said at their beats, not silent `S.fx({"remembered"})`, as in 02 to 06 (13/14 decide) |
+| open | the shared entry cards (`happens`) of 6.1-6.3 are the TS's (13): 6.1's still says ... AT THE FIRE THERE IS JACK, WITH DICE; AND ZAMPANO HAS HALF A LOAF OF HIS OWN.; 6.3's PIERRE WILL ASK WHAT ZAMPANO THINKS; 7.9's toll (11), 8.4 has no bowl (12) |
+| open | pixel captures: see REVISION-LOG entry 07 (`story-6.2`, `story-6.3` are the two that exist for this level) |

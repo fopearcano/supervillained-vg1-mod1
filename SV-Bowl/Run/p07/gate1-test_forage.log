@@ -1,0 +1,54 @@
+
+> supervillained@0.1.0 test
+> bash scripts/godot/test.sh test_forage
+
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+ok   test_forage.gd::test_has_twelve_pieces_with_stable_ids_one_per_dream_errand_in_the_order_the_story_meets_them
+ok   test_forage.gd::test_every_piece_is_drawn_a_story_item_sprite_and_written_in_capitals
+ok   test_forage.gd::test_each_piece_is_hidden_by_exactly_one_errand_the_one_its_own_scene_plays
+ok   test_forage.gd::test_a_find_counts_once_in_the_book_order_a_replay_adds_only_what_is_new
+ok   test_forage.gd::test_touches_nothing_of_the_story_meters_flags_the_book_the_band
+ok   test_forage.gd::test_a_damaged_kit_loads_clean_known_ids_once_in_order
+ok   test_forage.gd::test_starts_empty_and_loads_clean
+ok   test_forage.gd::test_a_version_3_save_from_before_them_opens_with_an_empty_kit_and_belly_and_keeps_its_progress
+ok   test_forage.gd::test_round_trips_them_damaged_values_in_storage_load_clean
+ok   test_forage.gd::test_a_stage_seed_is_stable_and_differs_by_scene_and_by_stage
+ok   test_forage.gd::test_treats_come_at_the_green_zone_s_density_at_most_max
+ok   test_forage.gd::test_lays_the_treats_from_where_he_stands_off_the_walk_ends_and_its_things_on_ground_he_can_reach
+[environment-ink] current art: loaded 15/15 delivered zones
+FAIL test_forage.gd::test_hides_each_kit_piece_on_its_errand_stage_far_off_clear_of_where_he_starts_and_of_the_errand_s_things
+ok   test_forage.gd::test_hides_level_3_s_two_pieces_far_apart_on_the_one_island_3_2_from_san_nicolo_3_4_from_the_market
+ok   test_forage.gd::test_a_hideout_prefers_cover_a_wall_or_a_thing_beside_it
+ok   test_forage.gd::test_a_bully_goes_for_the_treat_nearest_zampano_that_he_can_walk_to_straight_else_his_own_nearest
+ok   test_forage.gd::test_a_poop_lands_just_behind_him_as_in_the_green_zone
+ok   test_forage.gd::test_a_full_meter_carried_to_another_stage_or_scene_starts_its_warning_again_only_the_meter_is_saved
+ok   test_forage.gd::test_the_dream_levels_name_their_bullies_at_the_treats_the_real_world_has_none
+ok   test_forage.gd::test_forage_seed_matches_the_fixture
+ok   test_forage.gd::test_treat_count_matches_the_fixture
+ok   test_forage.gd::test_reachable_tiles_and_cover_match_the_fixture
+ok   test_forage.gd::test_kit_hideout_matches_the_fixture
+ok   test_forage.gd::test_raider_target_matches_the_fixture
+ok   test_forage_walk.gd::test_the_treats_laid_on_every_walking_stage_match_the_ts
+[environment-ink] new art: loaded 15/15 delivered zones
+ok   test_forage_walk.gd::test_the_digestion_run_matches_the_ts
+ok   test_forage_walk.gd::test_the_raid_run_matches_the_ts
+ok   test_forage_walk.gd::test_the_kit_run_matches_the_ts
+ok   test_forage_walk.gd::test_of_makes_one_layer_a_stage_and_peek_finds_it_only_on_its_stage
+ok   test_forage_walk.gd::test_the_first_walk_that_lays_lays_once_a_stage_and_a_stage_left_unlaid_is_laid_later
+ok   test_forage_walk.gd::test_a_later_walk_clears_the_treats_strictly_within_its_goal_s_and_its_things_radii
+ok   test_forage_walk.gd::test_he_eats_a_treat_at_pickup_radius_but_not_on_horseback_nor_with_a_mouthful
+ok   test_forage_walk.gd::test_a_warning_waits_while_he_cannot_move_or_squat_and_the_poop_until_he_is_free
+ok   test_forage_walk.gd::test_the_hide_tip_comes_once_a_scene_and_not_without_a_hiding_place
+ok   test_forage_walk.gd::test_a_bark_counts_within_bark_radius_and_barks_send_him_off_once
+ok   test_forage_walk.gd::test_a_bully_comes_after_AFTER_while_MIN_TREATS_lie_and_again_after_AGAIN
+ok   test_forage_walk.gd::test_a_bully_leaves_when_too_few_treats_lie_fades_out_and_is_dismissed
+ok   test_forage_walk.gd::test_a_bully_eats_within_reach_gives_up_after_stuck_and_jeers_in_turn
+ok   test_forage_walk.gd::test_the_kit_piece_shows_scents_and_is_found_at_its_radii
+ok   test_forage_walk.gd::test_a_kit_piece_is_hidden_once_clear_of_the_treats_within_a_tile
+ok   test_forage_walk.gd::test_debug_state_rounds_as_the_ts_and_names_the_bully_and_the_piece
+ok   test_forage_walk.gd::test_pilot_advice_barks_at_a_bully_then_hides_then_follows_a_scent_then_eats
+ok   test_forage_walk.gd::test_a_bully_comes_in_as_near_as_the_first_bound_of_spawn_and_no_nearer
+  test_forage.gd::test_hides_each_kit_piece_on_its_errand_stage_far_off_clear_of_where_he_starts_and_of_the_errand_s_things: expected ["(d:402f000000000000, d:4041400000000000)", "(d:402f000000000000, d:4029000000000000)", "(d:402d000000000000, d:404b400000000000)", "(d:401e000000000000, d:4035800000000000)", "(d:4035800000000000, d:4037800000000000)", "(d:4034800000000000, d:4046400000000000)", "(d:4036800000000000, d:404a400000000000)", "(d:401e000000000000, d:4045400000000000)", "(d:404b400000000000, d:4049c00000000000)", "(d:4043400000000000, d:4049c00000000000)", "(d:4047c00000000000, d:4047400000000000)", "(d:4047400000000000, d:404b400000000000)", "(d:4041c00000000000, d:4047400000000000)", "(d:4044c00000000000, d:4047c00000000000)", "(d:401e000000000000, d:403f800000000000)", "(d:401e000000000000, d:4049400000000000)", "(d:4027000000000000, d:4031800000000000)", "(d:4023000000000000, d:403a800000000000)", "(d:4025000000000000, d:4047400000000000)", "(d:4021000000000000, d:4042c00000000000)", "(d:401e000000000000, d:402f000000000000)", "(d:4025000000000000, d:4029000000000000)", "(d:4044c00000000000, d:4030800000000000)", "(d:4044400000000000, d:4040400000000000)", "(d:403e800000000000, d:4032800000000000)", "(d:403c800000000000, d:403c800000000000)", "(d:4036800000000000, d:4042c00000000000)", "(d:4043400000000000, d:4038800000000000)", "(d:403e800000000000, d:4045400000000000)", "(d:403d800000000000, d:4041c00000000000)", "(d:4035800000000000, d:402f000000000000)", "(d:4034800000000000, d:403e800000000000)", "(d:404ac00000000000, d:4004000000000000)", "(d:404b400000000000, d:4035800000000000)", "(d:4049c00000000000, d:4040c00000000000)", "(d:404ac00000000000, d:4029000000000000)", "(d:4047c00000000000, d:4021000000000000)", "(d:4048400000000000, d:4031800000000000)", "(d:4046c00000000000, d:4042400000000000)", "(d:404ac00000000000, d:4044400000000000)", "(d:4046c00000000000, d:4037800000000000)", "(d:4049c00000000000, d:403b800000000000)", "(d:4047c00000000000, d:3ff8000000000000)", "(d:4046c00000000000, d:4033800000000000)"], got ["(d:402d000000000000, d:402d000000000000)", "(d:4023000000000000, d:4031800000000000)", "(d:4031800000000000, d:404ac00000000000)", "(d:4033800000000000, d:4041400000000000)", "(d:4023000000000000, d:4045c00000000000)", "(d:4033800000000000, d:4037800000000000)", "(d:4021000000000000, d:403e800000000000)", "(d:4034800000000000, d:4046400000000000)", "(d:404b400000000000, d:4049c00000000000)", "(d:4042400000000000, d:4049400000000000)", "(d:4046c00000000000, d:4049400000000000)", "(d:4044400000000000, d:404b400000000000)", "(d:4049400000000000, d:4047c00000000000)", "(d:4044c00000000000, d:4047400000000000)", "(d:4027000000000000, d:4038800000000000)", "(d:401e000000000000, d:404b400000000000)", "(d:4025000000000000, d:4048c00000000000)", "(d:4027000000000000, d:4042c00000000000)", "(d:401e000000000000, d:4036800000000000)", "(d:4021000000000000, d:4041400000000000)", "(d:4021000000000000, d:402b000000000000)", "(d:4027000000000000, d:404ac00000000000)", "(d:4045c00000000000, d:4030800000000000)", "(d:403f800000000000, d:4043400000000000)", "(d:4040400000000000, d:4038800000000000)", "(d:4046400000000000, d:4041c00000000000)", "(d:4043c00000000000, d:403a800000000000)", "(d:4039800000000000, d:402f000000000000)", "(d:4041400000000000, d:402f000000000000)", "(d:403a800000000000, d:4036800000000000)", "(d:403d800000000000, d:4040c00000000000)", "(d:4043400000000000, d:4044400000000000)", "(d:4047400000000000, d:3ff8000000000000)", "(d:4049c00000000000, d:4039800000000000)", "(d:404b400000000000, d:4041c00000000000)", "(d:404b400000000000, d:402d000000000000)", "(d:404b400000000000, d:400c000000000000)", "(d:4046c00000000000, d:4037800000000000)", "(d:4047c00000000000, d:4021000000000000)", "(d:4048c00000000000, d:4031800000000000)", "(d:4048c00000000000, d:4043c00000000000)", "(d:4047c00000000000, d:403e800000000000)", "(d:4049c00000000000, d:401e000000000000)", "(d:404ac00000000000, d:403e800000000000)"] whetstone: the errand's things, as the TS lays them
+  test_forage.gd::test_hides_each_kit_piece_on_its_errand_stage_far_off_clear_of_where_he_starts_and_of_the_errand_s_things: whetstone: (2.5, 18.5), the TS { "x": 2.5, "y": 27.5 }
+43 tests, 2 failures

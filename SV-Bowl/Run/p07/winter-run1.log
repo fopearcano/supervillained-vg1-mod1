@@ -1,0 +1,38 @@
+
+> supervillained@0.1.0 test
+> bash scripts/godot/test.sh test_winter
+
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[environment-ink] current art: loaded 15/15 delivered zones
+METRIC 6.1 arcs: 13 of 16 laid (3 by the hound), the stage holds 102 treats
+FAIL test_winter.gd::test_6_1_the_errand_keeps_44_stores_40_to_find_and_four_lie_in_the_pug_s_yard
+FAIL test_winter.gd::test_6_1_the_toll_stopped_by_a_bark_foiled_by_the_player_and_taken_twice_at_most
+ok   test_winter.gd::test_6_1_a_wide_route_meets_no_toll_and_completes_the_walk
+ok   test_winter.gd::test_6_1_the_run_opens_on_pierre_s_order_and_the_cut_lines_are_gone
+FAIL test_winter.gd::test_6_1_the_tents_carry_the_ration_news_and_the_last_card_is_heard_whichever_stop_is_last
+ok   test_winter.gd::test_6_1_jack_calls_on_the_approach_the_run_settles_and_nothing_lies_by_aleaume
+ok   test_winter.gd::test_6_1_sharing_costs_eight_sentiment_and_a_locked_try_leaves_the_choice_usable
+ok   test_winter.gd::test_6_1_the_dice_cost_no_sentiment_pay_four_standing_and_aleaume_walks_off
+FAIL test_winter.gd::test_6_1_the_shared_bread_changes_the_guide_in_7_7_and_the_dice_leave_the_rattle
+ok   test_winter.gd::test_the_split_of_each_scenes_time_is_measured
+  test_winter.gd::test_6_1_the_errand_keeps_44_stores_40_to_find_and_four_lie_in_the_pug_s_yard: the yard store (11.5, 17.5) can be gone for from 0 of 8 sides
+  test_winter.gd::test_6_1_the_errand_keeps_44_stores_40_to_find_and_four_lie_in_the_pug_s_yard: the yard store (7.5, 15.5) can be gone for from 0 of 8 sides
+  test_winter.gd::test_6_1_the_errand_keeps_44_stores_40_to_find_and_four_lie_in_the_pug_s_yard: the yard store (10.5, 12.5) can be gone for from 0 of 8 sides
+  test_winter.gd::test_6_1_the_toll_stopped_by_a_bark_foiled_by_the_player_and_taken_twice_at_most: a place with a store to be gone for
+  test_winter.gd::test_6_1_the_toll_stopped_by_a_bark_foiled_by_the_player_and_taken_twice_at_most: expected go, got ready he trots to it
+  test_winter.gd::test_6_1_the_toll_stopped_by_a_bark_foiled_by_the_player_and_taken_twice_at_most: his demand is said: SIGNOR VILLANO. YOU KNOW THE TOLL.
+  test_winter.gd::test_6_1_the_toll_stopped_by_a_bark_foiled_by_the_player_and_taken_twice_at_most: a bark stopped it
+  test_winter.gd::test_6_1_the_toll_stopped_by_a_bark_foiled_by_the_player_and_taken_twice_at_most: the store he was gone for still lies: nothing lost
+  test_winter.gd::test_6_1_the_toll_stopped_by_a_bark_foiled_by_the_player_and_taken_twice_at_most: a second toll starts
+  test_winter.gd::test_6_1_the_toll_stopped_by_a_bark_foiled_by_the_player_and_taken_twice_at_most: the store is his, counted
+  test_winter.gd::test_6_1_the_toll_stopped_by_a_bark_foiled_by_the_player_and_taken_twice_at_most: at least one toll was taken (0)
+  test_winter.gd::test_6_1_the_toll_stopped_by_a_bark_foiled_by_the_player_and_taken_twice_at_most: THE USUAL APOLOGY.
+  test_winter.gd::test_6_1_the_tents_carry_the_ration_news_and_the_last_card_is_heard_whichever_stop_is_last: last 0: heard A KNIGHT / "FOR A KNIGHT. IN V
+  test_winter.gd::test_6_1_the_tents_carry_the_ration_news_and_the_last_card_is_heard_whichever_stop_is_last: last 0: heard A PILGRIM / "BABYLON? ALEXANDR
+  test_winter.gd::test_6_1_the_tents_carry_the_ration_news_and_the_last_card_is_heard_whichever_stop_is_last: last 1: heard A SERGEANT / "A SHIP LEFT FOR 
+  test_winter.gd::test_6_1_the_tents_carry_the_ration_news_and_the_last_card_is_heard_whichever_stop_is_last: last 1: heard A PILGRIM / "BABYLON? ALEXANDR
+  test_winter.gd::test_6_1_the_tents_carry_the_ration_news_and_the_last_card_is_heard_whichever_stop_is_last: last 2: heard A SERGEANT / "A SHIP LEFT FOR 
+  test_winter.gd::test_6_1_the_tents_carry_the_ration_news_and_the_last_card_is_heard_whichever_stop_is_last: last 2: heard A PILGRIM / "BABYLON? ALEXANDR
+  test_winter.gd::test_6_1_the_shared_bread_changes_the_guide_in_7_7_and_the_dice_leave_the_rattle: shared: Aleaume's call, once
+10 tests, 19 failures

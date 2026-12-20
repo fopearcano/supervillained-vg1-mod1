@@ -1,0 +1,6 @@
+SPLIT 6.1: walk 166.2 s, games 0.0 s, reading 7.8 s, other 0.2 s | 10 lines, 5 cards, 1 questions, 249 words | treats eaten 72
+WALKS 6.1: BRING IN BREAD, WATER AND FIREWOOD 139.4 | TAKE THE DAY'S RATIONS ROUND THE TENTS 25.0 | THE LAST TENT 1.8
+SPLIT 6.2: walk 25.1 s, games 8.5 s, reading 3.8 s, other 0.0 s | 4 lines, 4 cards, 0 questions, 93 words | treats eaten 10
+WALKS 6.2: FOLLOW THE TALK TO THE COUNCIL TENT 25.1
+SPLIT 6.3: walk 95.6 s, games 0.0 s, reading 8.7 s, other 0.1 s | 11 lines, 6 cards, 1 questions, 258 words | treats eaten 38
+WALKS 6.3: FOLLOW PIERRE TO THE CAMP OF THOSE WHO WANT TO STAY 11.8 | FILL THE SHIPS: WATER AND BISCUIT 83.8

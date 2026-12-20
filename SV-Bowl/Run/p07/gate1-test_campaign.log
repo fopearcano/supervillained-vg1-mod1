@@ -1,0 +1,155 @@
+
+> supervillained@0.1.0 test
+> bash scripts/godot/test.sh test_campaign
+
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+ok   test_campaign.gd::test_clamps_meters_and_reports_real_changes_only
+ok   test_campaign.gd::test_keeps_the_book_unique_and_labels_in_uppercase
+ok   test_campaign.gd::test_spends_sentiment_only_when_he_is_moved_enough
+ok   test_campaign.gd::test_decides_the_ending_at_7_8_and_the_costume_from_unlocks
+ok   test_campaign.gd::test_skips_effects_left_null
+ok   test_campaign.gd::test_stops_at_99_until_the_dream_is_over_7_9_done_then_can_be_full
+ok   test_campaign.gd::test_never_takes_away_what_he_has_and_losses_still_count
+ok   test_campaign.gd::test_lets_him_leave_the_dream_at_90_and_says_how_much_he_lacks
+ok   test_campaign.gd::test_fades_sentiment_only_in_the_dream_levels_2_7_never_below_zero
+ok   test_campaign.gd::test_lets_standing_decide_how_the_camp_remembers_him
+ok   test_campaign.gd::test_shows_grace_the_forms_he_swore_to_in_the_telling_and_the_ending
+ok   test_campaign.gd::test_has_the_eight_levels_in_order_with_their_titles
+ok   test_campaign.gd::test_numbers_sub_levels_with_unique_ids
+ok   test_campaign.gd::test_gives_every_sub_level_a_script_a_what_happens_and_a_source
+ok   test_campaign.gd::test_a_game_that_cannot_be_lost_earns_less_when_played_roughly_never_nothing
+ok   test_campaign.gd::test_parses_every_story_map_and_its_theme
+ok   test_campaign.gd::test_turns_every_marvel_the_dream_can_award_into_an_object_at_home_8_2
+ok   test_campaign.gd::test_keeps_the_walk_and_the_unchanged_neighborhood_scenes_and_starts_the_dream_again_at_1_1
+ok   test_campaign.gd::test_resets_the_meters_and_the_costume_the_rag_cross_and_the_armour_are_earned_again
+ok   test_campaign.gd::test_says_nothing_when_no_played_scene_is_lost
+ok   test_campaign.gd::test_counts_the_green_zone_walk_1_0_as_done_in_saves_made_before_it_became_part_of_the_story
+ok   test_campaign.gd::test_v1_survives_damaged_saves
+ok   test_campaign.gd::test_migrates_once_on_load_keeps_the_old_save_aside_untouched_and_remembers_the_notice_until_it_is_shown
+ok   test_campaign.gd::test_still_says_the_story_changed_when_only_1_2_or_1_4_which_version_3_rewrote_again_are_lost
+ok   test_campaign.gd::test_renames_the_meters_and_the_book_keeps_the_dream_and_replays_1_2_1_4_and_1_5
+ok   test_campaign.gd::test_holds_supervillained_under_100_while_the_dream_is_unfinished_not_after_it
+ok   test_campaign.gd::test_drops_the_rag_cross_the_old_8_2_gave_back_and_keeps_the_other_things_he_brought_home
+ok   test_campaign.gd::test_says_nothing_when_no_played_scene_is_replayed_and_keeps_a_notice_not_shown_yet
+ok   test_campaign.gd::test_v2_survives_damaged_saves
+ok   test_campaign.gd::test_v2_migrates_once_on_load_and_keeps_the_old_save_aside_untouched
+ok   test_campaign.gd::test_round_trips_a_version_3_save_and_ignores_unknown_versions
+ok   test_campaign.gd::test_keeps_a_save_it_does_not_know_a_newer_game_aside_untouched_before_starting_afresh
+ok   test_campaign.gd::test_keeps_the_first_unknown_save_a_later_one_does_not_overwrite_the_backup
+ok   test_campaign.gd::test_keeps_a_damaged_save_aside_too_no_version_or_a_version_that_is_not_a_number
+ok   test_campaign.gd::test_keeps_nothing_aside_for_an_empty_storage_or_for_the_saves_it_knows
+ok   test_campaign.gd::test_leaves_the_campaign_untouched_until_the_scene_is_finished
+ok   test_campaign.gd::test_counts_a_restarted_scene_once_the_choices_the_cost_and_the_fade_of_the_attempt_that_finishes
+ok   test_campaign.gd::test_keeps_only_the_time_played_when_an_attempt_is_abandoned_never_less_than_what_was_saved
+ok   test_campaign.gd::test_plays_an_attempt_on_its_own_copy_nested_book_lists_and_flags_are_not_shared
+ok   test_campaign.gd::test_new_campaign_matches_the_fixture
+ok   test_campaign.gd::test_effect_sequences_match_the_fixture
+ok   test_campaign.gd::test_meter_rules_over_a_grid_match_the_fixture
+ok   test_campaign.gd::test_clean_band_kit_and_belly_match_the_fixture
+ERROR: Cannot use 'in' operator to search for 'pawOffered' in abc
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] migrate_v1 (res://src/core/state/campaign_save.gd:69)
+       [1] test_migrations_match_the_fixture (res://tests/unit/test_campaign.gd:733)
+       [2] _init (res://tests/run_tests.gd:66)
+ERROR: Cannot use 'in' operator to search for 'pawOffered' in 5
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] migrate_v1 (res://src/core/state/campaign_save.gd:69)
+       [1] test_migrations_match_the_fixture (res://tests/unit/test_campaign.gd:733)
+       [2] _init (res://tests/run_tests.gd:66)
+ERROR: Cannot use 'in' operator to search for 'pawOffered' in true
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] migrate_v1 (res://src/core/state/campaign_save.gd:69)
+       [1] test_migrations_match_the_fixture (res://tests/unit/test_campaign.gd:733)
+       [2] _init (res://tests/run_tests.gd:66)
+ERROR: Cannot use 'in' operator to search for 'pawOffered' in 1.5
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] migrate_v1 (res://src/core/state/campaign_save.gd:69)
+       [1] test_migrations_match_the_fixture (res://tests/unit/test_campaign.gd:733)
+       [2] _init (res://tests/run_tests.gd:66)
+ERROR: ((intermediate value) ?? []).filter is not a function
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _filter_strings (res://src/core/state/campaign_save.gd:303)
+       [1] migrate_v1 (res://src/core/state/campaign_save.gd:80)
+       [2] test_migrations_match_the_fixture (res://tests/unit/test_campaign.gd:733)
+       [3] _init (res://tests/run_tests.gd:66)
+ERROR: ((intermediate value) ?? []).filter is not a function
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _filter_strings (res://src/core/state/campaign_save.gd:303)
+       [1] migrate_v1 (res://src/core/state/campaign_save.gd:81)
+       [2] test_migrations_match_the_fixture (res://tests/unit/test_campaign.gd:733)
+       [3] _init (res://tests/run_tests.gd:66)
+ERROR: ((intermediate value) ?? []).filter is not a function
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _filter_strings (res://src/core/state/campaign_save.gd:303)
+       [1] migrate_v1 (res://src/core/state/campaign_save.gd:81)
+       [2] test_migrations_match_the_fixture (res://tests/unit/test_campaign.gd:733)
+       [3] _init (res://tests/run_tests.gd:66)
+ok   test_campaign.gd::test_migrations_match_the_fixture
+ERROR: Cannot use 'in' operator to search for 'pawOffered' in abc
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] migrate_v1 (res://src/core/state/campaign_save.gd:69)
+       [1] load_campaign (res://src/core/state/campaign_save.gd:198)
+       [2] test_load_campaign_matches_the_fixture_the_baselines_saves_included (res://tests/unit/test_campaign.gd:763)
+       [3] _init (res://tests/run_tests.gd:66)
+ok   test_campaign.gd::test_load_campaign_matches_the_fixture_the_baselines_saves_included
+ok   test_campaign.gd::test_save_campaign_writes_the_ts_text
+ok   test_campaign.gd::test_reset_campaign_saves_a_fresh_campaign_on_the_clock
+ok   test_campaign.gd::test_save_campaign_takes_the_time_given_else_the_clock
+ok   test_campaign.gd::test_home_objects_match_the_fixture
+ERROR: id.split is not a function
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _in_dream (res://src/systems/campaign/progression.gd:83)
+       [1] <anonymous lambda> (res://src/systems/campaign/progression.gd:69)
+       [2] progress_summary (res://src/systems/campaign/progression.gd:55)
+       [3] test_progression_matches_the_fixture (res://tests/unit/test_campaign.gd:845)
+       [4] _init (res://tests/run_tests.gd:66)
+ERROR: Cannot read properties of null (reading 'split')
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _in_dream (res://src/systems/campaign/progression.gd:80)
+       [1] <anonymous lambda> (res://src/systems/campaign/progression.gd:69)
+       [2] progress_summary (res://src/systems/campaign/progression.gd:55)
+       [3] test_progression_matches_the_fixture (res://tests/unit/test_campaign.gd:845)
+       [4] _init (res://tests/run_tests.gd:66)
+ERROR: id.split is not a function
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _in_dream (res://src/systems/campaign/progression.gd:83)
+       [1] <anonymous lambda> (res://src/systems/campaign/progression.gd:69)
+       [2] progress_summary (res://src/systems/campaign/progression.gd:55)
+       [3] test_progression_matches_the_fixture (res://tests/unit/test_campaign.gd:845)
+       [4] _init (res://tests/run_tests.gd:66)
+ERROR: Cannot read properties of null (reading 'length')
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _length (res://src/systems/campaign/progression.gd:99)
+       [1] progress_summary (res://src/systems/campaign/progression.gd:55)
+       [2] test_progression_matches_the_fixture (res://tests/unit/test_campaign.gd:845)
+       [3] _init (res://tests/run_tests.gd:66)
+ERROR: id.split is not a function
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _in_dream (res://src/systems/campaign/progression.gd:83)
+       [1] <anonymous lambda> (res://src/systems/campaign/progression.gd:69)
+       [2] progress_summary (res://src/systems/campaign/progression.gd:55)
+       [3] test_progression_matches_the_fixture (res://tests/unit/test_campaign.gd:845)
+       [4] _init (res://tests/run_tests.gd:66)
+ok   test_campaign.gd::test_progression_matches_the_fixture
+ok   test_campaign.gd::test_find_sub_level_finds_the_index
+ok   test_campaign.gd::test_locks_costly_choices_when_he_is_unmoved_and_shows_the_cost
+ok   test_campaign.gd::test_colours_whole_period_words_only_longest_first_as_the_line_is_typed
+FAIL test_campaign.gd::test_every_period_word_is_spoken_somewhere_in_the_dream
+ok   test_campaign.gd::test_no_story_card_ends_under_tap_to_continue_upright_or_sideways_it_fits_on_one_page_or_goes_on_over_two
+  test_campaign.gd::test_every_period_word_is_spoken_somewhere_in_the_dream: THE LOMBARD
+  test_campaign.gd::test_every_period_word_is_spoken_somewhere_in_the_dream: THE LOMBARD (the TS's literals)
+55 tests, 2 failures

@@ -1,0 +1,68 @@
+
+> supervillained@0.1.0 smoke
+> bash scripts/godot/smoke.sh band
+
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[environment-ink] new art: loaded 15/15 delivered zones
+smoke band
+  ok   band: the full game's flow and story
+  ok   band: an unlocked engine counts the sounds (the TS's wrapped audio.play)
+  ok   band: 5.5: the walk "LOOK AT THE STUB OR RETURN TO CAMP."
+  ok   band: 5.5: it stands on the stage with its note
+  ok   band: 5.5: a press far from it finds nothing
+  ok   band: 5.5: beside it, last-chalk played and found (bandChalk)
+  ok   band: 5.5: its note is gone
+  ok   band: 5.5: the goal goes on (SayStep)
+  ok   band: 7.3: the walk "LOOK AT THE COOK'S POT, OR RIDE ON TO THE CANAL"
+  ok   band: 7.3: it stands on the stage with its note
+  ok   band: 7.3: a press far from it finds nothing
+  ok   band: 7.3: beside it, campaign-pot played and found (bandPot)
+  ok   band: 7.3: its note is gone
+  ok   band: 7.3: the goal goes on (SayStep)
+  ok   band: 4.1: the walk "GO TO THE STERN. WATCH VENICE GO."
+  ok   band: 4.1: a press far from it finds nothing
+  ok   band: 4.1: beside it, silver-trumpet played and found (bark,bandTrumpet)
+  ok   band: 4.1: the goal goes on (SayStep)
+  ok   band: 7.7 (his voice kept): the walk "LOOK AT ALEAUME'S SLEEVE, OR GO TO THE GATE"
+  ok   band: 7.7 (his voice kept): a press far from it finds nothing
+  ok   band: 7.7 (his voice kept): beside it, mail-rings played and found (bandRings)
+  ok   band: 7.7 (his voice kept): the goal goes on (CardStep)
+  ok   band: 7.7 (the mail rattled): the walk "LOOK AT ALEAUME'S SLEEVE, OR GO TO THE GATE"
+  ok   band: 7.7 (the mail rattled): a press far from it finds nothing
+  ok   band: 7.7 (the mail rattled): beside it, mail-rings played and found (bandRings)
+  ok   band: 7.7 (the mail rattled): the goal goes on (CardStep)
+  ok   band: 4.1: a bark 1.9 tiles away, with the bell lowered, gets the BAH (bark,bandTrumpet)
+  ok   band: 5.5: played and the walk left at once, the close-up still shows (SayStep)
+  ok   band: 7.3: walked past without a press, nothing found
+  ok   band: 8.2: the walk around the study
+  ok   band: 8.2: the radiator stands with its note ({"x":1.5,"y":5.5,"cue":true})
+  ok   band: 8.2: knocked, it knocks back three times and is the drummer (bandRadiator,bandRadiator,bandRadiator)
+  ok   band: 8.2: coming near, THE RADIATOR KNOCKS said over it
+  ok   band: 8.2: knocked, TONK-TONK. TONK. said over it, and it shakes
+  ok   band: 8.2: the three knocks a little uneven (rates 1,0.94,1.06 at 0,0.21,0.5 s)
+  ok   band: 8.2: its note is gone
+  ok   band: 8.2: the band's page from the pause menu
+  ok   band: the finale: PLAY shows
+  ok   band: PLAY: the band plays, the radiator keeping time (bandRadiator,bandBucket,bandChalk,bandPot,bandRings,bandPulley)
+  ok   band: a part tapped drops out on the beat and comes back; the page does not turn
+  ok   band: Enter on the focused part does the same
+  ok   band: STOP: nothing more is heard
+  ok   band: Escape closes the Book and stops the loop
+  ok   band: reopened: one loop at a time
+  ok   band: to the background: it stops, and stays stopped
+  ok   band: SOUND OFF: the pads move, nothing sounds
+  ok   band: < BACK stops the loop; back on the page, no burst (0 notes)
+  ok   band: a resize on the band's page keeps it there, both ways
+  ok   band: 8.2 finished: saved with the drummer ({"found":["echo-bucket","squeak-pulley","silver-trumpet","last-chalk","campaign-pot","mail-rings"],"radiator":true})
+  ok   band: 8.2 replayed: before the walk, the radiator stands with its note ({"x":1.5,"y":5.5,"cue":true})
+  ok   band: 8.2 replayed, the study looked round without a knock: it knocks by itself, three times, and waits (KNOCK ON THE RADIATOR, OR SIT DOWN TO TELL IT; treat,bandRadiator,bandRadiator,bandRadiator)
+  ok   band: 8.2 replayed: knocked back in that walk, the drummer (bandRadiator,bandRadiator,bandRadiator)
+  ok   band: 8.2 replayed and finished: the drummer added to the save, back on the level's list ({"found":["echo-bucket","squeak-pulley","silver-trumpet","last-chalk","campaign-pot","mail-rings"],"radiator":true}; StoryChapterScene)
+  ok   band: 8.2 with the drummer saved: before the walk, the radiator stands without its note ({"x":1.5,"y":5.5,"cue":false})
+  ok   band: 8.2 with the drummer saved, told to its end: it knocks not by itself, no walk to knock on it (null; )
+  ok   band: no page errors (none)
+  ok   back to the title, nothing saved (TitleScene)
+  ok   no texture missing (none)
+smoke band: ok
+runner smoke band: ok (exit 0; 0 errors, 0 warnings logged, 0 environment messages ignored)

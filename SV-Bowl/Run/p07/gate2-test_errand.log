@@ -1,0 +1,256 @@
+
+> supervillained@0.1.0 test
+> bash scripts/godot/test.sh test_errand
+
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[environment-ink] current art: loaded 15/15 delivered zones
+ok   test_errand.gd::test_scatter_the_same_things_in_the_same_places_every_time_the_seed
+ok   test_errand.gd::test_put_each_thing_on_a_free_tile_he_can_reach_in_its_area_away_from_where_he_starts
+ok   test_errand.gd::test_put_things_given_by_marker_exactly_there
+ok   test_errand.gd::test_every_errand_stage_has_a_start_and_is_one_walkable_piece_around_it
+ok   test_errand.gd::test_name_only_the_flagged_foes_in_the_fight_with_the_default_lines_and_keep_the_errand_rules
+ok   test_errand.gd::test_leave_a_fight_without_one_as_it_was
+ok   test_errand.gd::test_name_the_tricking_foes_in_the_fight_with_the_default_lines_next_to_a_cut_off_and_keep_the_errand_rules
+ok   test_errand.gd::test_keep_a_fight_s_own_lines
+ok   test_errand.gd::test_keeps_a_fight_s_own_cut_off_lines
+ERROR: errand 23: watson cannot both cut across and play a dirty trick
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _start (res://src/content/campaign/chapters/errand.gd:173)
+       [1] <anonymous lambda> (res://src/content/campaign/chapters/errand.gd:131)
+       [2] start (res://src/story/steps/control.gd:23)
+       [3] _walk_of (res://tests/unit/test_errand.gd:84)
+       [4] <anonymous lambda> (res://tests/unit/test_errand.gd:260)
+       [5] expect_errors (res://tests/test_case.gd:68)
+       [6] test_refuse_a_foe_with_both_moves_and_one_with_no_squat_drawn (res://tests/unit/test_errand.gd:259)
+       [7] _init (res://tests/run_tests.gd:66)
+ERROR: errand 23: hound (hound) has no poop clip for a dirty trick
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _start (res://src/content/campaign/chapters/errand.gd:178)
+       [1] <anonymous lambda> (res://src/content/campaign/chapters/errand.gd:131)
+       [2] start (res://src/story/steps/control.gd:23)
+       [3] _walk_of (res://tests/unit/test_errand.gd:84)
+       [4] <anonymous lambda> (res://tests/unit/test_errand.gd:263)
+       [5] expect_errors (res://tests/test_case.gd:68)
+       [6] test_refuse_a_foe_with_both_moves_and_one_with_no_squat_drawn (res://tests/unit/test_errand.gd:262)
+       [7] _init (res://tests/run_tests.gd:66)
+ok   test_errand.gd::test_refuse_a_foe_with_both_moves_and_one_with_no_squat_drawn
+ok   test_errand.gd::test_names_him_in_the_fight_with_the_default_lines_and_keeps_the_errand_rules
+ok   test_errand.gd::test_keeps_a_fight_s_own_lines
+ERROR: errand 23: bagnaskiz cannot take a toll and make another move
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _start (res://src/content/campaign/chapters/errand.gd:162)
+       [1] <anonymous lambda> (res://src/content/campaign/chapters/errand.gd:131)
+       [2] start (res://src/story/steps/control.gd:23)
+       [3] _walk_of (res://tests/unit/test_errand.gd:84)
+       [4] <anonymous lambda> (res://tests/unit/test_errand.gd:306)
+       [5] expect_errors (res://tests/test_case.gd:68)
+       [6] test_refuses_a_second_move_a_face_with_no_eat_clip_two_toll_foes_and_a_quota_with_no_spare_over_keep (res://tests/unit/test_errand.gd:305)
+       [7] _init (res://tests/run_tests.gd:66)
+ERROR: errand 23: bagnaskiz cannot take a toll and make another move
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _start (res://src/content/campaign/chapters/errand.gd:162)
+       [1] <anonymous lambda> (res://src/content/campaign/chapters/errand.gd:131)
+       [2] start (res://src/story/steps/control.gd:23)
+       [3] _walk_of (res://tests/unit/test_errand.gd:84)
+       [4] <anonymous lambda> (res://tests/unit/test_errand.gd:306)
+       [5] expect_errors (res://tests/test_case.gd:68)
+       [6] test_refuses_a_second_move_a_face_with_no_eat_clip_two_toll_foes_and_a_quota_with_no_spare_over_keep (res://tests/unit/test_errand.gd:305)
+       [7] _init (res://tests/run_tests.gd:66)
+ERROR: errand 23: hound (hound) has no eat clip for a toll
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _start (res://src/content/campaign/chapters/errand.gd:167)
+       [1] <anonymous lambda> (res://src/content/campaign/chapters/errand.gd:131)
+       [2] start (res://src/story/steps/control.gd:23)
+       [3] _walk_of (res://tests/unit/test_errand.gd:84)
+       [4] <anonymous lambda> (res://tests/unit/test_errand.gd:306)
+       [5] expect_errors (res://tests/test_case.gd:68)
+       [6] test_refuses_a_second_move_a_face_with_no_eat_clip_two_toll_foes_and_a_quota_with_no_spare_over_keep (res://tests/unit/test_errand.gd:305)
+       [7] _init (res://tests/run_tests.gd:66)
+ERROR: errand 23: bagnaskizMarshal (bagnaskizMarshal) has no eat clip for a toll
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _start (res://src/content/campaign/chapters/errand.gd:167)
+       [1] <anonymous lambda> (res://src/content/campaign/chapters/errand.gd:131)
+       [2] start (res://src/story/steps/control.gd:23)
+       [3] _walk_of (res://tests/unit/test_errand.gd:84)
+       [4] <anonymous lambda> (res://tests/unit/test_errand.gd:306)
+       [5] expect_errors (res://tests/test_case.gd:68)
+       [6] test_refuses_a_second_move_a_face_with_no_eat_clip_two_toll_foes_and_a_quota_with_no_spare_over_keep (res://tests/unit/test_errand.gd:305)
+       [7] _init (res://tests/run_tests.gd:66)
+ERROR: errand 23: a toll needs more stores than the quota plus KEEP (44 for 43)
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _start (res://src/content/campaign/chapters/errand.gd:186)
+       [1] <anonymous lambda> (res://src/content/campaign/chapters/errand.gd:131)
+       [2] start (res://src/story/steps/control.gd:23)
+       [3] _walk_of (res://tests/unit/test_errand.gd:84)
+       [4] <anonymous lambda> (res://tests/unit/test_errand.gd:306)
+       [5] expect_errors (res://tests/test_case.gd:68)
+       [6] test_refuses_a_second_move_a_face_with_no_eat_clip_two_toll_foes_and_a_quota_with_no_spare_over_keep (res://tests/unit/test_errand.gd:305)
+       [7] _init (res://tests/run_tests.gd:66)
+ERROR: errand 23: only one foe can take a toll
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _start (res://src/content/campaign/chapters/errand.gd:156)
+       [1] <anonymous lambda> (res://src/content/campaign/chapters/errand.gd:131)
+       [2] start (res://src/story/steps/control.gd:23)
+       [3] _walk_of (res://tests/unit/test_errand.gd:84)
+       [4] <anonymous lambda> (res://tests/unit/test_errand.gd:306)
+       [5] expect_errors (res://tests/test_case.gd:68)
+       [6] test_refuses_a_second_move_a_face_with_no_eat_clip_two_toll_foes_and_a_quota_with_no_spare_over_keep (res://tests/unit/test_errand.gd:305)
+       [7] _init (res://tests/run_tests.gd:66)
+ERROR: errand 23: a toll needs more stores than the quota plus KEEP (44 for 43)
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _start (res://src/content/campaign/chapters/errand.gd:186)
+       [1] <anonymous lambda> (res://src/content/campaign/chapters/errand.gd:131)
+       [2] start (res://src/story/steps/control.gd:23)
+       [3] _walk_of (res://tests/unit/test_errand.gd:84)
+       [4] <anonymous lambda> (res://tests/unit/test_errand.gd:310)
+       [5] expect_errors (res://tests/test_case.gd:68)
+       [6] test_refuses_a_second_move_a_face_with_no_eat_clip_two_toll_foes_and_a_quota_with_no_spare_over_keep (res://tests/unit/test_errand.gd:309)
+       [7] _init (res://tests/run_tests.gd:66)
+ERROR: errand 23: hound (hound) has no eat clip for a toll
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _start (res://src/content/campaign/chapters/errand.gd:167)
+       [1] <anonymous lambda> (res://src/content/campaign/chapters/errand.gd:131)
+       [2] start (res://src/story/steps/control.gd:23)
+       [3] _walk_of (res://tests/unit/test_errand.gd:84)
+       [4] <anonymous lambda> (res://tests/unit/test_errand.gd:313)
+       [5] expect_errors (res://tests/test_case.gd:68)
+       [6] test_refuses_a_second_move_a_face_with_no_eat_clip_two_toll_foes_and_a_quota_with_no_spare_over_keep (res://tests/unit/test_errand.gd:312)
+       [7] _init (res://tests/run_tests.gd:66)
+ERROR: errand 23: bagnaskiz cannot take a toll and make another move
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _start (res://src/content/campaign/chapters/errand.gd:162)
+       [1] <anonymous lambda> (res://src/content/campaign/chapters/errand.gd:131)
+       [2] start (res://src/story/steps/control.gd:23)
+       [3] _walk_of (res://tests/unit/test_errand.gd:84)
+       [4] <anonymous lambda> (res://tests/unit/test_errand.gd:316)
+       [5] expect_errors (res://tests/test_case.gd:68)
+       [6] test_refuses_a_second_move_a_face_with_no_eat_clip_two_toll_foes_and_a_quota_with_no_spare_over_keep (res://tests/unit/test_errand.gd:315)
+       [7] _init (res://tests/run_tests.gd:66)
+ERROR: errand 23: only one foe can take a toll
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _start (res://src/content/campaign/chapters/errand.gd:156)
+       [1] <anonymous lambda> (res://src/content/campaign/chapters/errand.gd:131)
+       [2] start (res://src/story/steps/control.gd:23)
+       [3] _walk_of (res://tests/unit/test_errand.gd:84)
+       [4] <anonymous lambda> (res://tests/unit/test_errand.gd:319)
+       [5] expect_errors (res://tests/test_case.gd:68)
+       [6] test_refuses_a_second_move_a_face_with_no_eat_clip_two_toll_foes_and_a_quota_with_no_spare_over_keep (res://tests/unit/test_errand.gd:318)
+       [7] _init (res://tests/run_tests.gd:66)
+ok   test_errand.gd::test_refuses_a_second_move_a_face_with_no_eat_clip_two_toll_foes_and_a_quota_with_no_spare_over_keep
+ERROR: errand 23: bagnaskiz cannot take a toll and make another move
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _start (res://src/content/campaign/chapters/errand.gd:162)
+       [1] <anonymous lambda> (res://src/content/campaign/chapters/errand.gd:131)
+       [2] start (res://src/story/steps/control.gd:23)
+       [3] _walk_of (res://tests/unit/test_errand.gd:84)
+       [4] <anonymous lambda> (res://tests/unit/test_errand.gd:342)
+       [5] expect_errors (res://tests/test_case.gd:68)
+       [6] test_the_checks_look_at_every_foe_not_only_the_first (res://tests/unit/test_errand.gd:341)
+       [7] _init (res://tests/run_tests.gd:66)
+ERROR: errand 23: hound (hound) has no eat clip for a toll
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _start (res://src/content/campaign/chapters/errand.gd:167)
+       [1] <anonymous lambda> (res://src/content/campaign/chapters/errand.gd:131)
+       [2] start (res://src/story/steps/control.gd:23)
+       [3] _walk_of (res://tests/unit/test_errand.gd:84)
+       [4] <anonymous lambda> (res://tests/unit/test_errand.gd:342)
+       [5] expect_errors (res://tests/test_case.gd:68)
+       [6] test_the_checks_look_at_every_foe_not_only_the_first (res://tests/unit/test_errand.gd:341)
+       [7] _init (res://tests/run_tests.gd:66)
+ERROR: errand 23: watson cannot both cut across and play a dirty trick
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _start (res://src/content/campaign/chapters/errand.gd:173)
+       [1] <anonymous lambda> (res://src/content/campaign/chapters/errand.gd:131)
+       [2] start (res://src/story/steps/control.gd:23)
+       [3] _walk_of (res://tests/unit/test_errand.gd:84)
+       [4] <anonymous lambda> (res://tests/unit/test_errand.gd:342)
+       [5] expect_errors (res://tests/test_case.gd:68)
+       [6] test_the_checks_look_at_every_foe_not_only_the_first (res://tests/unit/test_errand.gd:341)
+       [7] _init (res://tests/run_tests.gd:66)
+ERROR: errand 23: hound (hound) has no poop clip for a dirty trick
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _start (res://src/content/campaign/chapters/errand.gd:178)
+       [1] <anonymous lambda> (res://src/content/campaign/chapters/errand.gd:131)
+       [2] start (res://src/story/steps/control.gd:23)
+       [3] _walk_of (res://tests/unit/test_errand.gd:84)
+       [4] <anonymous lambda> (res://tests/unit/test_errand.gd:342)
+       [5] expect_errors (res://tests/test_case.gd:68)
+       [6] test_the_checks_look_at_every_foe_not_only_the_first (res://tests/unit/test_errand.gd:341)
+       [7] _init (res://tests/run_tests.gd:66)
+ok   test_errand.gd::test_the_checks_look_at_every_foe_not_only_the_first
+ok   test_errand.gd::test_one_toll_foe_in_the_place_of_another_the_foe_count_kept
+ok   test_errand.gd::test_stores_to_take_near_his_home_all_plain_spare_over_keep_and_one_he_can_set_off_for
+ok   test_errand.gd::test_comes_back_in_five_errands_of_the_dream_levels_2_3_5_6_and_7_never_on_the_lawn_1_at_zara_under_watson_4_or_on_the_return_8
+ok   test_errand.gd::test_the_five_scenes_still_fit_their_cards
+ok   test_errand.gd::test_every_errand_call_places_its_things_as_the_ts_does
+ok   test_errand.gd::test_the_ported_errands_are_the_ts_ones
+ok   test_errand.gd::test_the_edges_place_their_things_as_the_ts_does
+ERROR: errand 23: zzEatsOnly (zzEatsOnly) has no poop clip for a dirty trick
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _start (res://src/content/campaign/chapters/errand.gd:178)
+       [1] <anonymous lambda> (res://src/content/campaign/chapters/errand.gd:131)
+       [2] start (res://src/story/steps/control.gd:23)
+       [3] _walk_of (res://tests/unit/test_errand.gd:84)
+       [4] <anonymous lambda> (res://tests/unit/test_errand.gd:670)
+       [5] expect_errors (res://tests/test_case.gd:68)
+       [6] test_the_clips_checked_are_the_squat_for_a_trick_and_the_paw_for_a_toll (res://tests/unit/test_errand.gd:669)
+       [7] _init (res://tests/run_tests.gd:66)
+ERROR: errand 23: zzSquatsOnly (zzSquatsOnly) has no eat clip for a toll
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _start (res://src/content/campaign/chapters/errand.gd:167)
+       [1] <anonymous lambda> (res://src/content/campaign/chapters/errand.gd:131)
+       [2] start (res://src/story/steps/control.gd:23)
+       [3] _walk_of (res://tests/unit/test_errand.gd:84)
+       [4] <anonymous lambda> (res://tests/unit/test_errand.gd:674)
+       [5] expect_errors (res://tests/test_case.gd:68)
+       [6] test_the_clips_checked_are_the_squat_for_a_trick_and_the_paw_for_a_toll (res://tests/unit/test_errand.gd:673)
+       [7] _init (res://tests/run_tests.gd:66)
+ok   test_errand.gd::test_the_clips_checked_are_the_squat_for_a_trick_and_the_paw_for_a_toll
+ok   test_errand.gd::test_the_ported_errands_start_on_their_stages
+ERROR: errand 23: no free tile for A LOAF
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] errand_pickups (res://src/content/campaign/chapters/errand.gd:104)
+       [1] <anonymous lambda> (res://tests/unit/test_errand.gd:789)
+       [2] expect_errors (res://tests/test_case.gd:68)
+       [3] test_a_thing_with_no_free_tile_is_an_error (res://tests/unit/test_errand.gd:788)
+       [4] _init (res://tests/run_tests.gd:66)
+ERROR: errand 23: no free tile for A LOAF
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] errand_pickups (res://src/content/campaign/chapters/errand.gd:104)
+       [1] _start (res://src/content/campaign/chapters/errand.gd:180)
+       [2] <anonymous lambda> (res://src/content/campaign/chapters/errand.gd:131)
+       [3] start (res://src/story/steps/control.gd:23)
+       [4] _walk_of (res://tests/unit/test_errand.gd:84)
+       [5] <anonymous lambda> (res://tests/unit/test_errand.gd:792)
+       [6] expect_errors (res://tests/test_case.gd:68)
+       [7] test_a_thing_with_no_free_tile_is_an_error (res://tests/unit/test_errand.gd:792)
+       [8] _init (res://tests/run_tests.gd:66)
+ok   test_errand.gd::test_a_thing_with_no_free_tile_is_an_error
+ok   test_errand.gd::test_the_walk_it_inserts_is_the_ts_s_def
+ok   test_errand.gd::test_7_9_every_runner_runs_from_a_door_he_can_be_reached_at_down_open_streets_to_the_quay
+ok   test_errand.gd::test_7_9_the_pile_and_the_posts_stand_on_open_ground_he_can_reach_their_guards_are_plain_figures
+ok   test_errand.gd::test_7_9_who_runs_what_they_say_and_watson_once
+ok   test_errand.gd::test_7_9_the_errand_beside_it_is_shorter_fewer_things_and_still_spare_ones_for_the_toll
+ok   test_errand.gd::test_7_9_ashes_sacks_is_the_ts_s
+30 tests, 0 failures
