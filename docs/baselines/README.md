@@ -144,3 +144,6 @@ that carries it).
   on the south road shortens the autopilot's walk by 2 s, and two stealth walks clear their way of Treats; every scene after draws from a shifted stream, so levels 2 and 4 to 8 move by -2 to
   +5 s, level 3's action time is 252 s against 242, game time 36.3 min against 36.2, no page error, ending KNIGHT. The chapter fixtures it needed were written by `npm run record-chapters`
   (`--head`). DECISIONS.md, "Venice and the debt".
+- **The three captures of prompt 04 recorded (SV-Bowl, 2026-12-20, the owner's OK, a commit of its own).** `npm run lock -- record pixels --only story-3.4,story-3.4-new,story-3.4-globe`, run on
+  the commit that rewrote 3.1 to 3.4 and on nothing else: the food walk's first frame with the objective BRING THE BOATS' FOOD TO THE TENTS. and Pierre's notice (draws 252 -> 204).
+  `check pixels` holds for all 51.
