@@ -49,7 +49,7 @@ const ALL: Array[String] = ["echo-bucket", "squeak-pulley", "silver-trumpet", "l
 ## the comradeship flag, named by `route`).
 const CASES: Array[Dictionary] = [
 	{"sub": "5.5", "walk": "LOOK AT THE STUB", "id": "last-chalk", "sound": "bandChalk"},
-	{"sub": "7.3", "walk": "COOK'S POT", "id": "campaign-pot", "sound": "bandPot"},
+	{"sub": "7.3", "walk": "LOOK AT THE POT", "id": "campaign-pot", "sound": "bandPot"},
 	{"sub": "4.1", "walk": "THE STERN", "id": "silver-trumpet", "sound": "bandTrumpet", "actor": "trumpeter",
 		"also": "bark"},
 	{"sub": "7.7", "walk": "ALEAUME'S SLEEVE", "id": "mail-rings", "sound": "bandRings", "actor": "conf",
@@ -68,7 +68,7 @@ const CHALK_SUB: String = "5.5"
 const CHALK_STUB: String = "LOOK AT THE STUB"
 ## 7.3's cook's pot, set down after the ride (ch7.gd): walked past without a press.
 const POT_SUB: String = "7.3"
-const POT_WALK: String = "COOK'S POT"
+const POT_WALK: String = "LOOK AT THE POT"
 const POT: String = "campaign-pot"
 ## 8.2's radiator in the Professor's study (ch8.gd): started with every instrument found and the radiator not knocked,
 ## the walk LOOK AROUND THE STUDY; knocked, it knocks back three times (bandRadiator) and is the drummer; the finale on

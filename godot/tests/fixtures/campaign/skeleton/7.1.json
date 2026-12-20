@@ -1,14 +1,11 @@
 {"source":"src/content/campaign/chapters/ch7.ts","cases":[
 {"t":0,"f":"call","a":["<fn>"]},
-{"t":1,"f":"card","a":["CONSTANTINOPLE","THE CITY FILLS THE SCREEN, AND LOOKS BACK",{"color":"#ffe23a","seconds":"d:400199999999999a"}]},
-{"t":2,"f":"walk","a":[{"objective":"LOOK FROM THE CAMP TOWARDS THE DOMES","action":"LOOK","pickups":[{"at":{"x":"d:4031800000000000","y":"d:404f400000000000"},"kind":"marvel","label":"THE GREAT WALLS","text":"TOWER AFTER TOWER, AS FAR AS THE SEA","effects":{"marvel":"THE GREAT WALLS","sentiment":3}},{"at":{"x":"d:4042400000000000","y":"d:404fc00000000000"},"kind":"marvel","label":"THE CITY OF ROOFS","text":"EVERY ROOF IS FULL OF PEOPLE STARING BACK","effects":{"marvel":"THE CITY OF ROOFS","sentiment":3}},{"at":"4","kind":"marvel","label":"THE GOLDEN DOMES","text":"THEY SHINE EVEN WHEN THE SUN DOES NOT","effects":{"marvel":"THE GOLDEN DOMES","sentiment":3}}],"onAction":"<fn:onAction>"}]},
-{"t":3,"f":"card","a":["NIKETAS CHONIATES","AN OFFICIAL OF THE EMPIRE, AND A HISTORIAN. NOBODY FROM THE LAWN: THE DREAM HAS NO FACE TO LEND HIM.",{"color":"#c8a0ff","seconds":3}]},
-{"t":4,"f":"say","a":["niketas","THE BEGINNING OF JULY, IN THE YEAR 6711 SINCE THE CREATION OF THE WORLD. FROM OUR ROOFS THEY LOOK LIKE A FAIR THAT HAS LOST ITS WAY.",{}]},
-{"t":5,"f":"say","a":["niketas","THOSE OF THE WEST. LATINS. BARBARIANS WITH SHAVEN CHEEKS, SO THEY ALL LOOK YOUNG. WHO ARE THEY BRINGING US?",{}]},
-{"t":6,"f":"say","a":["voice","ROW THE YOUNG ALEXIOS ALONG THE WALLS. HIS SUBJECTS WILL RECOGNISE HIM.",{}]},
-{"t":7,"f":"mini","a":["<fn>",{"lost":{"sentiment":3}}]},
-{"t":8,"f":"say","a":["niketas","WHO IS THAT BOY? WE ROMANS HAVE AN EMPEROR.",{}]},
-{"t":9,"f":"card","a":["NOBODY KNOWS HIM","NO AMOUNT OF ROWING WILL MAKE HIM WELCOME",{"color":"#ff2a3a","seconds":"d:4003333333333333"}]},
-{"t":10,"f":"say","a":["zampano","THERE WAS A PRINCE, AND NOBODY HAD EVER SEEN HIM.",{"remembered":true}]},
-{"script":["<ref:0>","<ref:1>","<ref:2>","<ref:3>","<ref:4>","<ref:5>","<ref:6>","<ref:7>","<ref:8>","<ref:9>","<ref:10>"]}
+{"t":1,"f":"walk","a":[{"objective":"LOOK AT WALLS, ROOFS AND DOMES.","action":"LOOK","treatArcs":[{"x":"d:4037800000000000","y":"d:404f99999999999a"},{"x":"d:4034800000000000","y":"d:404f4ccccccccccd"},{"x":"d:4030800000000000","y":"d:404e4ccccccccccd"},{"x":"d:4030800000000000","y":"d:404d19999999999a"},{"x":14,"y":"d:404c99999999999a"},{"x":"d:4029000000000000","y":"d:404b666666666666"},{"x":"d:4029000000000000","y":52},{"x":"d:4029000000000000","y":"d:4048cccccccccccd"},{"x":"d:403a800000000000","y":61},{"x":"d:403a800000000000","y":"d:404d4ccccccccccd"},{"x":"d:4036800000000000","y":"d:404cb33333333333"},{"x":"d:4032800000000000","y":"d:404cb33333333333"}],"pickups":[{"at":{"x":"d:4031800000000000","y":"d:404f400000000000"},"kind":"marvel","label":"THE GREAT WALLS","text":"TOWER AFTER TOWER, AS FAR AS THE SEA","effects":{"marvel":"THE GREAT WALLS","sentiment":3}},{"at":{"x":"d:4042400000000000","y":"d:404fc00000000000"},"kind":"marvel","label":"THE CITY OF ROOFS","text":"EVERY ROOF IS FULL OF PEOPLE STARING BACK","effects":{"marvel":"THE CITY OF ROOFS","sentiment":3}},{"at":"4","kind":"marvel","label":"THE GOLDEN DOMES","text":"THEY SHINE EVEN WHEN THE SUN DOES NOT","effects":{"marvel":"THE GOLDEN DOMES","sentiment":3}}],"onAction":"<fn:onAction>","onPickup":"<fn:onPickup>","doneWhen":"<fn:doneWhen>"}]},
+{"t":2,"f":"card","a":["NIKETAS CHONIATES","THE CITY'S HISTORIAN",{"color":"#c8a0ff","seconds":"d:4003333333333333"}]},
+{"t":3,"f":"say","a":["niketas","FROM OUR ROOFS THEY LOOK LIKE A FAIR THAT HAS LOST ITS WAY.",{}]},
+{"t":4,"f":"say","a":["niketas","WHO ARE THEY BRINGING US?",{}]},
+{"t":5,"f":"mini","a":["<fn>",{"lost":{"sentiment":3}}]},
+{"t":6,"f":"say","a":["niketas","WHO IS THAT BOY? WE ROMANS HAVE AN EMPEROR.",{}]},
+{"t":7,"f":"say","a":["zampano","THERE WAS A PRINCE, AND NOBODY HAD EVER SEEN HIM.",{"remembered":true}]},
+{"script":["<ref:0>","<ref:1>","<ref:2>","<ref:3>","<ref:4>","<ref:5>","<ref:6>","<ref:7>"]}
 ]}

@@ -64,6 +64,34 @@ static func _or1(x: float) -> float:
 	return x if x != 0.0 and not is_nan(x) else 1.0
 
 
+## Points from [x, y] pairs (a scene's reserved treats, `treatArcs`).
+static func _points(xy: Array) -> Array[SvProjection.Vec2]:
+	var out: Array[SvProjection.Vec2] = []
+	for q: Array in xy:
+		out.append(SvProjection.Vec2.new(float(q[0]), float(q[1])))
+	return out
+
+
+## 7.1: the treats the scene reserves for the look's walk (`treatArcs`; ADAPTATION, SV-Bowl prompt 08). From the camp's quay a short
+## line runs west to the great walls, and from them, off the first viewpoint, up the road to the domes: through the passage by the
+## walls (west) or through the one further east and along the square (east), the two meeting again at the foot of the domes' road.
+## Nothing lies on the east, where the roofs are: they are the turn in the view, and nothing leads the eye off them.
+static var LOOK_ARCS: Array[SvProjection.Vec2] = Ch7._points([
+	[23.5, 63.2], [20.5, 62.6],
+	[16.5, 60.6], [16.5, 58.2], [14.0, 57.2], [12.5, 54.8], [12.5, 52.0], [12.5, 49.6],
+	[26.5, 61.0], [26.5, 58.6], [22.5, 57.4], [18.5, 57.4]])
+
+## 7.2: the treats the scene reserves for the walk that lays the stage (`treatArcs`): the two ways back from the banner to the land
+## camp, both clear of the fight round the banner: down the west road, and down the middle road past the lane, meeting at the camp.
+static var RETURN_ARCS: Array[SvProjection.Vec2] = Ch7._points([
+	[3.5, 12.6], [3.5, 15.4], [3.5, 18.4], [3.5, 21.4], [4.2, 23.8],
+	[11.5, 12.8], [11.5, 15.8], [11.5, 18.8], [10.0, 21.6], [7.0, 25.4]])
+
+## 7.3 (level data, seconds): the line across the canal yields (the emperor and his riders turn back) once Zampano has held the halt
+## this long beside Pierre; the walk ends with it, `STORY.CHARGE.HALT`, and the scene holds `YIELD_HOLD` more on what the player has seen.
+const YIELD_AT: float = 1.0
+const YIELD_HOLD: float = 1.0
+
 ## The city's places that come back changed (7.4 → 7.9).
 const COLUMN: String = "5"
 const HERCULES: String = "1"
@@ -273,24 +301,24 @@ static func script_7_1() -> Array[Step]:
 			# On the Golden Horn's quay, outside the sea wall (the camp's side of the water).
 			ctx.set_stage("city", {"at": Ch7.CITY_SPOTS["start71"]})
 			ctx.bleach = -0.6),
-		S.card("CONSTANTINOPLE", "THE CITY FILLS THE SCREEN, AND LOOKS BACK", {"color": C.yellow, "seconds": 2.2}),
-		S.walk({
-			"objective": "LOOK FROM THE CAMP TOWARDS THE DOMES",
+		# The three marvels, in any order; the card of the one that ends the walk is heard too (Ch4.hold_last_card), and the roofs, whichever
+		# is last or first, turn the view round: the city looks back.
+		S.walk(Ch4.hold_last_card({
+			"objective": "LOOK AT WALLS, ROOFS AND DOMES.",
 			"action": "LOOK",
+			"treatArcs": Ch7.LOOK_ARCS,
 			"pickups": [
 				{"at": Ch7.CITY_SPOTS["walls71"], "kind": "marvel", "label": "THE GREAT WALLS", "text": "TOWER AFTER TOWER, AS FAR AS THE SEA", "effects": {"marvel": "THE GREAT WALLS", "sentiment": 3.0}},
 				{"at": Ch7.CITY_SPOTS["roofs71"], "kind": "marvel", "label": "THE CITY OF ROOFS", "text": "EVERY ROOF IS FULL OF PEOPLE STARING BACK", "effects": {"marvel": "THE CITY OF ROOFS", "sentiment": 3.0}},
 				{"at": "4", "kind": "marvel", "label": "THE GOLDEN DOMES", "text": "THEY SHINE EVEN WHEN THE SUN DOES NOT", "effects": {"marvel": "THE GOLDEN DOMES", "sentiment": 3.0}},
 			],
 			"onAction": func(ctx: StoryScene, _w: WalkStep.WalkState) -> void: ctx.say("OOOH.", SvProjection.Vec2.new(ctx.player.gx, ctx.player.gy), C.yellow),
-		}),
-		S.card("NIKETAS CHONIATES", "AN OFFICIAL OF THE EMPIRE, AND A HISTORIAN. NOBODY FROM THE LAWN: THE DREAM HAS NO FACE TO LEND HIM.", {"color": "#c8a0ff", "seconds": 3}),
-		S.say("niketas", "THE BEGINNING OF JULY, IN THE YEAR 6711 SINCE THE CREATION OF THE WORLD. FROM OUR ROOFS THEY LOOK LIKE A FAIR THAT HAS LOST ITS WAY."),
-		S.say("niketas", "THOSE OF THE WEST. LATINS. BARBARIANS WITH SHAVEN CHEEKS, SO THEY ALL LOOK YOUNG. WHO ARE THEY BRINGING US?"),
-		S.say("voice", "ROW THE YOUNG ALEXIOS ALONG THE WALLS. HIS SUBJECTS WILL RECOGNISE HIM."),
+		})),
+		S.card("NIKETAS CHONIATES", "THE CITY'S HISTORIAN", {"color": "#c8a0ff", "seconds": 2.4}),
+		S.say("niketas", "FROM OUR ROOFS THEY LOOK LIKE A FAIR THAT HAS LOST ITS WAY."),
+		S.say("niketas", "WHO ARE THEY BRINGING US?"),
 		S.mini(func() -> MiniGame: return ActionGames.TugGame.new({"objective": "ROW THE YOUNG ALEXIOS ALONG THE WALLS", "label": {"touch": "ROW! (TAP)", "keys": "ROW! (SPACE)"}, "lost": "THE SHOUTS SEND THE BOAT BACK", "friend": "prince"}), {"lost": {"sentiment": 3.0}}),
 		S.say("niketas", "WHO IS THAT BOY? WE ROMANS HAVE AN EMPEROR."),
-		S.card("NOBODY KNOWS HIM", "NO AMOUNT OF ROWING WILL MAKE HIM WELCOME", {"color": C.red, "seconds": 2.4}),
 		S.say("zampano", "THERE WAS A PRINCE, AND NOBODY HAD EVER SEEN HIM.", {"remembered": true}),
 	]
 
@@ -312,19 +340,20 @@ static func script_7_2() -> Array[Step]:
 			ctx.add_actor("doge", "doge", SvProjection.Vec2.new(ctx.marker("S").x - 0.6, ctx.marker("S").y - 1), {"kind": "idle", "face": "N"})
 			sc["banner"] = Helpers.place_object(ctx, "banner", SvProjection.Vec2.new(ctx.marker("S").x - 0.3, ctx.marker("S").y - 1.1))),
 		S.card("17 JULY 1203", "THE SEA WALLS", {"color": C.orange, "seconds": 1.8}),
-		S.say("doge", "I AM OLD AND BLIND. GIVE ME THE BANNER OF SAINT MARK AND PUT ME ASHORE."),
+		S.say("doge", "I AM OLD AND BLIND. GIVE ME THE BANNER OF SAINT MARK. PUT ME ASHORE."),
 		Helpers.follow_leader({
-			"objective": "FOLLOW THE DOGE'S BANNER THROUGH THE LANDING",
+			"objective": "FOLLOW THE DOGE'S BANNER ASHORE.",
 			"leader": "doge",
 			"path": ["3", SvProjection.Vec2.new(8.5, 12.5), "1"],
 			"speed": 1.9,
+			"treatArcs": Ch7.RETURN_ARCS,
 			"onReach": func(ctx: StoryScene, k: int) -> void:
 				if k != 1:
 					return
 				var marks: Array[String] = ["8", "9", "7"]
 				for n: int in marks.size():
 					ctx.add_actor("v%d" % n, "varangian", marks[n], {"kind": "idle", "face": "S"})
-				ctx.notice("THE AXE-BEARING BARBARIANS, DANES AND ENGLISH, AT THE PARAPET", C.red),
+				ctx.notice("AXE-MEN ON THE PARAPET", C.red),
 			"onUpdate": func(ctx: StoryScene, _w: WalkStep.WalkState, _dt: float) -> void:
 				var d: Actor = ctx.actor("doge")
 				if sc["banner"] != null:
@@ -338,9 +367,9 @@ static func script_7_2() -> Array[Step]:
 				if a == null:
 					a = ctx.add_actor("v%d" % n, "varangian", marks[n], {"kind": "idle", "face": "S"})
 				a.set_behavior({"kind": "idle", "face": "player"})),
-		S.card("THE AXES COME DOWN", "THE GUARDS LEAVE THE PARAPET. STAND BY THE BANNER, SHIELD UP, UNTIL THE VENETIANS HOLD THE TOWERS.", {"color": C.red, "seconds": 2.6}),
+		S.card("HOLD THE BANNER", "STAND BY IT. SHIELD UP UNTIL THE TOWERS ARE OURS.", {"color": C.red, "seconds": 2.6}),
 		S.walk({
-			"objective": "HOLD YOUR GROUND BY THE BANNER",
+			"objective": "HOLD BY THE BANNER. SHIELD UP.",
 			"survive": 18,
 			"fight": {
 				"foes": ["v0", "v1", "v2"],
@@ -357,13 +386,13 @@ static func script_7_2() -> Array[Step]:
 		S.call_fn(func(ctx: StoryScene) -> void:
 			for n: String in ["v0", "v1", "v2"]:
 				ctx.actor(n).set_behavior({"kind": "goto", "to": SvProjection.Vec2.new(ctx.actor(n).gx, 3.5), "speed": 1.6})),
-		S.card("THE TOWERS", "THE VENETIANS TAKE TOWERS ALONG THE SEA WALL. THE AXE-MEN FALL BACK.", {"color": C.orange, "seconds": 2.2}),
-		S.say("marshal", "(LATER, IN THE MARSHAL'S BOOK) I DID NOT SEE THE BANNER ON THE TOWER MYSELF. MORE THAN FORTY PEOPLE TOLD ME."),
-		S.say("doge", "GO. TELL THE CAMP ON THE LAND SIDE. WHAT COMES OUT OF THAT GATE IS NOT SMALL."),
+		S.say("marshal", "I DID NOT SEE THE BANNER ON THE TOWER MYSELF. MORE THAN FORTY PEOPLE TOLD ME."),
+		# The Doge's order is a notice on the way, not a line to wait for: the word is carried, the objective says where.
+		S.call_fn(func(ctx: StoryScene) -> void: ctx.notice("TELL THE LAND CAMP. WATCH THE GATE.", C.yellow)),
 		S.carry("WORD FOR THE CAMP"),
-		S.walk({"objective": "CARRY WORD TO THE LANDWARD CAMP", "goal": {"reach": "2", "label": "LANDWARD CAMP", "landmark": {"style": "camp", "orientation": "NE"}}}),
+		S.walk({"objective": "CARRY WORD TO THE LANDWARD CAMP.", "goal": {"reach": "2", "label": "LANDWARD CAMP", "landmark": {"style": "camp", "orientation": "NE"}}}),
 		S.drop_carried(),
-		S.card("A MUCH LARGER FORCE", "HAS COME OUT TO MEET THEM. CLARI WILL SAY A HUNDRED THOUSAND HORSEMEN.", {"color": C.red, "seconds": 2.4}),
+		S.card("THE LAND CAMP", "ALEXIOS III HAS RIDDEN OUT.", {"color": C.red, "seconds": 2.4}),
 		S.say("zampano", "THERE WAS A BANNER, AND A BLIND MAN WAS CARRYING IT.", {"remembered": true}),
 	]
 
@@ -400,6 +429,8 @@ static func script_7_3() -> Array[Step]:
 		"windowT": 1.5,
 		"windowLine": -1,
 		"bothBooks": false,
+		# The line across the canal has turned back (`yield_line`): once, whether he held the halt or the scene was skipped.
+		"yielded": false,
 	}
 	const WINDOW_LINES: Array[String] = ["(...THE WIND TAKES HER WORDS...)", "(...SOMETHING ABOUT A RED BALL...)", "(...THE WIND TAKES HER WORDS...)", "(...NOTHING MEANS ANYTHING...)"]
 	const CALL_LABEL: Dictionary = {"walk": "AT A WALK", "hold": "HOLD", "gallop": "AT FULL SPEED", "halt": "HALT"}
@@ -449,6 +480,18 @@ static func script_7_3() -> Array[Step]:
 		sc["sinceCall"] = 0.0
 		sc["halted"] = 0.0
 		ctx.metrics["restarts"] = float(ctx.metrics["restarts"]) + 1
+	# The line across the canal yields without a blow (the rehearsal of 8.3, SV-Bowl prompt 08): the emperor, his axe-men and his
+	# riders turn their backs and ride off, the first thing that moves once Zampano holds the halt (`YIELD_AT`).
+	var yield_line: Callable = func(ctx: StoryScene) -> void:
+		if sc["yielded"]:
+			return
+		sc["yielded"] = true
+		ctx.actor("emperor").set_behavior({"kind": "goto", "to": SvProjection.Vec2.new(ctx.marker("9").x, ctx.marker("9").y - 2), "speed": 2.2})
+		ctx.actor("v1").set_behavior({"kind": "goto", "to": SvProjection.Vec2.new(ctx.marker("8").x, ctx.marker("8").y - 2), "speed": 2})
+		ctx.actor("v2").set_behavior({"kind": "goto", "to": SvProjection.Vec2.new(ctx.marker("7").x, ctx.marker("7").y - 2), "speed": 2})
+		for n: String in ["g1", "g2", "g3"]:
+			var a: Actor = ctx.actor(n)
+			a.set_behavior({"kind": "goto", "to": SvProjection.Vec2.new(a.gx, a.gy - 3), "speed": 2.4})
 	# Keeps a rider level with Pierre, `dx` tiles across his line, a little faster than he goes.
 	var keep_level: Callable = func(ctx: StoryScene, actor_name: String, dx: float, speed: float) -> void:
 		var sb: Actor = ctx.actor("sbrim")
@@ -497,13 +540,11 @@ static func script_7_3() -> Array[Step]:
 				ctx.actor(n).mount("flanders")
 			ctx.add_actor("cook1", "cook", SvProjection.Vec2.new(x - 0.6, s0.y + 2.2), {"kind": "idle", "face": "NE"})
 			ctx.add_actor("cook2", "cook", SvProjection.Vec2.new(x + 1.8, s0.y + 2.6), {"kind": "idle", "face": "NE"})),
-		S.card("A FAMILIAR FACE", "BAGNASKIZ, AS THE EMPEROR ALEXIOS III, THE UNCLE ON THE THRONE", {"color": "#c070f0", "seconds": 2.2}),
+		S.card("BAGNASKIZ", "ALEXIOS III, THE PRINCE'S UNCLE", {"color": "#c070f0", "seconds": 2.2}),
 		S.say("emperor", "I RIDE OUT. ALL OF YOU. AT THEM."),
-		S.card("EVERY HORSE IN ITS HOUSINGS", "TWO COMMANDERS TO EACH BATTALION. WHAT THEY CALL, ALL DO.", {"color": C.yellow, "seconds": 2.4}),
-		S.say("sbrimbrulon", "IN GOD'S NAME, STAY AT MY SHOULDER, LITTLE ONE. RIDE WHEN I RIDE, STOP WHEN I STOP. NOBODY RIDES BEFORE ANOTHER."),
-		S.say("knight", "FLANDERS HAS THE VANGUARD! HE RIDES FIRST!"),
+		S.say("sbrimbrulon", "STAY AT MY SHOULDER. RIDE WHEN I RIDE. STOP WHEN I STOP."),
 		S.walk({
-			"objective": "RIDE LEVEL WITH PIERRE, AT HIS CALL",
+			"objective": "RIDE LEVEL WITH PIERRE, AT HIS CALL.",
 			"speed": R.MOUNT,
 			# On horseback: no treats on the plain, none he could eat (story/walk/forage.gd).
 			"forage": false,
@@ -518,6 +559,9 @@ static func script_7_3() -> Array[Step]:
 				var way: SvProjection.Vec2 = way_of.call(ctx)
 				if not sc["started"]:
 					sc["started"] = true
+					# The vanguard, called in the crowd's chatter over Flanders (PLAY: the knight's line was a modal one).
+					var fv: Actor = ctx.actor("flanders")
+					ctx.say("FLANDERS FIRST!", SvProjection.Vec2.new(fv.gx, fv.gy), "#e8c040")
 					ctx.actor("sbrim").set_behavior({"kind": "goto", "to": SvProjection.Vec2.new(x, ctx.marker("4").y), "speed": R.WALK})
 					for k: int in BATTALION.size():
 						ctx.actor(BATTALION[k]).set_behavior({"kind": "goto", "to": SvProjection.Vec2.new(x + k - 0.5, ctx.marker("3").y), "speed": R.FLANDERS, "run": true})
@@ -533,7 +577,7 @@ static func script_7_3() -> Array[Step]:
 					ctx.say("LORD, NOT SO FAR FROM THE HOST! BACK TO THE CAMP!", SvProjection.Vec2.new(fa.gx, fa.gy), "#e8c040")
 					for k: int in BATTALION.size():
 						ctx.actor(BATTALION[k]).set_behavior({"kind": "goto", "to": SvProjection.Vec2.new(x + 4.5 + k * 0.8, sb.gy - 0.5), "speed": R.FLANDERS, "run": true})
-					ctx.notice("THE COUNT OF FLANDERS TURNS BACK! HIS HORSES STREAM PAST", C.orange)
+					ctx.notice("FLANDERS TURNS BACK. HIS HORSES STREAM PAST.", C.orange)
 					sc["leg"] = "hold"
 					sc["legT"] = 0.0
 					ctx.actor("sbrim").set_behavior({"kind": "idle", "face": "NE"})
@@ -581,7 +625,7 @@ static func script_7_3() -> Array[Step]:
 					sc["legT"] = 0.0
 					sb.set_behavior({"kind": "goto", "to": SvProjection.Vec2.new(x, ctx.marker("3").y), "speed": R.WALK})
 					shout.call(ctx, "walk", "RIDE ON, IN GOD'S NAME! AT A WALK!")
-					ctx.notice("THE GROOMS AND COOKS COME TOO, WITH POTS AND PESTLES", C.yellow, 1.2)
+					ctx.notice("THE COOKS COME TOO, WITH POTS AND PESTLES.", C.yellow, 1.2)
 				elif sc["leg"] == "walk" and sb.arrived:
 					sc["leg"] = "gallop"
 					sc["legT"] = 0.0
@@ -589,7 +633,7 @@ static func script_7_3() -> Array[Step]:
 					ctx.say("LORD GOD, KEEP THEM TODAY, AND ALL THEIR COMPANY!", camp, "#f0d8a0")
 					if not sc["bothBooks"]:
 						sc["bothBooks"] = true
-						ctx.notice("ONE BOOK SAYS AT A WALK, ANOTHER AT FULL SPEED. THE DREAM RIDES BOTH", "#c8a0ff", 0.6)
+						ctx.notice("ONE BOOK SAYS AT A WALK. ANOTHER, AT FULL SPEED. THE DREAM RIDES BOTH.", "#c8a0ff", 0.6)
 				if sc["leg"] == "gallop":
 					var h: SvProjection.Vec2 = hillock.call(ctx)
 					var left: float = JsMath.hypot(h.x - sb.gx, h.y - sb.gy)
@@ -598,7 +642,7 @@ static func script_7_3() -> Array[Step]:
 						sc["legT"] = 0.0
 						sb.set_behavior({"kind": "idle", "face": "NE"})
 						shout.call(ctx, "halt", "HALT! HERE, ON THE HILLOCK.")
-						ctx.notice("THE GREAT CANAL LIES BETWEEN THEM AND THE EMPEROR", C.cyan, 0.8)
+						ctx.notice("THE GREAT CANAL LIES BETWEEN THEM.", C.cyan, 0.8)
 						ctx.say("TURN BACK, SIGNOR VILLANO. YOUR COUNT DID.", ctx.marker("9"), "#c070f0")
 					else:
 						sb.set_behavior({"kind": "goto", "to": h, "speed": R.GALLOP * Charge.draw_rein(left, R.DRAW, R.FLOOR), "run": true})
@@ -608,14 +652,14 @@ static func script_7_3() -> Array[Step]:
 				keep_level.call(ctx, "stpol", -1.4, sb_speed * 1.3 + 0.4)
 				if sc["leg"] == "walk" and sc["fl"] == "home" and sc["legT"] > 3:
 					sc["fl"] = "spur"
-					ctx.notice("SHAMED BY HIS OWN KNIGHTS, FLANDERS SPURS AFTER THEM", C.cyan)
+					ctx.notice("FLANDERS SPURS AFTER THEM.", C.cyan)
 				if sc["fl"] == "spur" or sc["fl"] == "level":
 					# Flanders on Saint-Pol's far side, his two knights beyond Zampano: all inside the cleared ride.
 					for k: int in BATTALION.size():
 						keep_level.call(ctx, BATTALION[k], LEVEL_DX[k], R.SPUR if sc["fl"] == "spur" else sb_speed * 1.3 + 0.4)
 					if sc["fl"] == "spur" and absf(ctx.actor("flanders").gy - sb.gy) < 1:
 						sc["fl"] = "level"
-						ctx.notice("FLANDERS OVERTAKES THEM AND RIDES BESIDE THEM", C.cyan)
+						ctx.notice("FLANDERS RIDES BESIDE THEM.", C.cyan)
 
 				# His horse wants to go with the herd while Flanders's battalion streams back, and
 				# still a little while they hold.
@@ -653,20 +697,18 @@ static func script_7_3() -> Array[Step]:
 					return
 				if sc["leg"] == "halt":
 					sc["halted"] = sc["halted"] + dt if c.level else 0.0
+					if sc["halted"] >= Ch7.YIELD_AT:
+						yield_line.call(ctx)
 					if sc["halted"] >= R.HALT:
 						w.complete = true,
 		}),
 		S.call_fn(func(ctx: StoryScene) -> void:
-			ctx.actor("emperor").set_behavior({"kind": "goto", "to": SvProjection.Vec2.new(ctx.marker("9").x, ctx.marker("9").y - 2), "speed": 2.2})
-			ctx.actor("v1").set_behavior({"kind": "goto", "to": SvProjection.Vec2.new(ctx.marker("8").x, ctx.marker("8").y - 2), "speed": 2})
-			ctx.actor("v2").set_behavior({"kind": "goto", "to": SvProjection.Vec2.new(ctx.marker("7").x, ctx.marker("7").y - 2), "speed": 2})
-			for n: String in ["g1", "g2", "g3"]:
-				var a: Actor = ctx.actor(n)
-				a.set_behavior({"kind": "goto", "to": SvProjection.Vec2.new(a.gx, a.gy - 3), "speed": 2.4})
+			yield_line.call(ctx)
 			ctx.apply({"supervillained": 15.0, "value": "Physical courage", "flags": {"vanguard": true}})),
-		S.card("THE EMPEROR TURNS FOR THE CITY", "NOBODY STRIKES A BLOW", {"color": C.cyan, "seconds": 2.4}),
-		S.say("zampano", "THERE WERE A LOT OF THEM, AND THEY WERE SHOUTING."),
-		S.say("sbrimbrulon", "LET THEM SHOUT. WE WENT ON. AT A WALK, AND THEN NOT AT A WALK."),
+		# The line moved first; he is given the time to see it go before anyone speaks of it.
+		S.wait(Ch7.YIELD_HOLD),
+		S.card("THE EMPEROR TURNS BACK", "NOBODY STRIKES A BLOW.", {"color": C.cyan, "seconds": 2.4}),
+		S.say("sbrimbrulon", "WE WENT ON. AT A WALK, AND THEN NOT AT A WALK."),
 		S.say("zampano", "THE LADIES ON THE WALLS THOUGHT WE LOOKED LIKE ANGELS. ESPECIALLY ONE OF US."),
 		S.say("sbrimbrulon", "WHO TOLD YOU THAT?"),
 		S.say("zampano", "I COULD TELL."),
@@ -684,7 +726,7 @@ static func script_7_3() -> Array[Step]:
 			sc["potAt"] = Helpers.walkable_near(ctx, SvProjection.Vec2.new(cook.gx + (dx / l) * step, cook.gy + (dy / l) * step))
 			sc["pot"] = BandSteps.place_thing(ctx, "pot", sc["potAt"])),
 		BandSteps.band_walk(klang, {
-			"objective": "LOOK AT THE COOK'S POT, OR RIDE ON TO THE CANAL",
+			"objective": "LOOK AT THE POT OR RIDE TO THE CANAL.",
 			"goal": {"reach": POT_GOAL, "label": "THE GREAT CANAL"},
 			"speed": R.MOUNT,
 			"forage": false,

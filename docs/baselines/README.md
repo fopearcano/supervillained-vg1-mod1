@@ -181,3 +181,11 @@ that carries it).
   +5 s, 7.9 on another random draw); game time 35.8 min against 36.0 (first policy) and 36.2 against 35.7 (random policy); no page error, ending KNIGHT. **The three scenes' reading fell by 3.9 s and 266 words**; the
   walking is 14.0 s longer on a fresh campaign and 6.0 s longer armed, but in the whole-run playtests 6.1's errand is shorter (QA.md step 5 applies if a human run confirms it). The chapter fixtures it needed were
   written by `npm run record-chapters` (`--head`). DECISIONS.md, "The winter camp".
+- **Pierre and the city: 7.1 to 7.3 (SV-Bowl prompt 08, 2026-12-20; the owner's kit, not yet seen).** The two playtests and their saves recorded again (`npm run lock -- record playtest`), on the commit that
+  rewrote 7.1 to 7.3 and on nothing else. **One pixel capture differs by design and is not recorded** (a game change never goes with its pixels): `story-7.1` (the walk's objective, LOOK AT WALLS, ROOFS AND DOMES., and the Treats lying
+  elsewhere on the quay, Math.random draws 183 -> 171); the other 50 hold. Why the playtests moved: 7.1 opens on its walk, lays two arcs of Treats from the walls to the domes, hears the last marvel's card and loses the
+  Niketas digressions and the two cards (walk 17 s from 19 in both policies); 7.2 loses the towers' caption and the Doge's long order, lays two ways back to the camp (walk 34 s from 33; one hit in the stand where
+  the baseline had none); 7.3 loses the housings card and the shouting recap, the opposing line turns back during the halt and the scene waits a second before the card (walk 36 s, as before). Level 7's action time is
+  410 s against 412 (first policy; whole level 461 s from 465) and 410 s against 411 (random policy; 462 s from 465); level 8 moves on the shifted stream (first policy +3 s, random -7 s); game time 35.8 min against
+  35.8 (first policy) and 36.0 against 36.2 (random policy); no page error, ending KNIGHT. **The three scenes' reading fell by 3.4 s and 173 words; their walking is 3.8 s shorter on a fresh campaign and 1.3 s
+  longer armed (7.1 is 1.3 s shorter in both)** (QA.md step 5 applies if a human run confirms it). The chapter fixtures it needed were written by `npm run record-chapters`. DECISIONS.md, "Pierre and the city".

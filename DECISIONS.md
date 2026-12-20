@@ -6849,3 +6849,34 @@ ledger `STATUS.md`, `FILES.md`, the phases, the working notes). What phase 18 de
   supply groups (biscuit in the north-west and by Watson's corner, water by Watson and beyond Jack's lane) was measured and **reverted: 11.2 s shorter armed** (58.1 s against 69.3 s). Forced reading fell by 3.9 s and 266
   words over the three scenes (docs/baselines/README.md): QA.md step 5 applies if a human run confirms a shortfall, first for 6.1's errand. The BOOK rows (the THERE WAS lines) stay remembered lines said at their beats, as in
   prompts 02 to 06.
+
+## Pierre and the city: scenes 7.1 to 7.3 (SV-Bowl prompt 08, 2026-12-20; the owner's kit, not yet seen)
+
+- **What changed on purpose** (godot/src/content/campaign/chapters/ch7.gd; docs/STORY.md rows 7.1 to 7.3): the kit's dialogue and staging for the first three sections of Constantinople. **7.1**: the walk is the first thing
+  the player meets (the card CONSTANTINOPLE / THE CITY FILLS THE SCREEN is cut), its objective is LOOK AT WALLS, ROOFS AND DOMES.; the three marvels keep their +3 Sentiment, their book entries (THE GOLDEN DOMES for 8.2)
+  and their observations, and the observation of the marvel that ends the walk is heard now whichever it is (`Ch4.hold_last_card`: the walk's end cut it off, so the roofs' STARING BACK card, the turn in the view, was never
+  seen when the roofs came last); a short line of Treats runs off the first viewpoint (the walls) up the road to the domes by two ways (the passage by the walls, or along the square) and none leads to the roofs; Niketas is
+  introduced as THE CITY'S HISTORIAN (the card no longer says he has no face from the lawn), says FROM OUR ROOFS THEY LOOK LIKE A FAIR THAT HAS LOST ITS WAY. and WHO ARE THEY BRINGING US? (the calendar and the shaving
+  are gone: THE YEAR 6711, THOSE OF THE WEST and BARBARIANS are no longer spoken, `test_campaign.gd` `UNSPOKEN_ON_PURPOSE`), the narrator's order to row is gone (the rowing's own objective introduces Alexios), the rowing is
+  lost once for +3 Sentiment as before and Niketas answers his own question (WHO IS THAT BOY? WE ROMANS HAVE AN EMPEROR.); the card NOBODY KNOWS HIM is cut, the remembered line stays. **7.2**: the Doge says I AM OLD
+  AND BLIND. GIVE ME THE BANNER OF SAINT MARK. PUT ME ASHORE. (the kit's copy drops the first sentence; **kept on purpose**: the prompt asks the scene to echo the Doge's great heart of 1.2, the old blind man first
+  ashore, and the blind man is otherwise only in the Book's line); the landing's objective is FOLLOW THE DOGE'S BANNER ASHORE.; the guard roll call is AXE-MEN ON THE PARAPET; the shield is asked for where he can read
+  it twice: the card HOLD THE BANNER / STAND BY IT. SHIELD UP UNTIL THE TOWERS ARE OURS. and the stand's objective HOLD BY THE BANNER. SHIELD UP. (the 18 s clock, parry, knock-down recovery and no rout quota are as
+  before); the caption of the towers' fall is cut; the marshal's admission loses its (LATER, IN THE MARSHAL'S BOOK); the Doge's order is a notice on the way (TELL THE LAND CAMP. WATCH THE GATE.) with two ways back to
+  the camp laid in Treats (west, and the middle road), the word still carried to the camp and given only there, THE LAND CAMP / ALEXIOS III HAS RIDDEN OUT. **7.3**: the uncle is named once (BAGNASKIZ / ALEXIOS III,
+  THE PRINCE'S UNCLE), the card of the horses' housings and the narrator's recap of the shouting are cut, Pierre's order is STAY AT MY SHOULDER. RIDE WHEN I RIDE. STOP WHEN I STOP., FLANDERS FIRST! is a popup over
+  Flanders in the crowd's chatter (it was a modal line), the crowd notices are shorter (so that Pierre's calls and the nerve display read), the objective ends in a full stop, the angel boast, the window's scraps and
+  the wind's line are untouched. **The rehearsal of 8.3** (new, no combat, no bowl, no new toll): once Zampano has held the halt level with Pierre for a second (`YIELD_AT`) the emperor, his axe-men and his riders turn
+  their backs and ride off, the first thing that moves; the ride ends at 2.5 s as before (reward once: +15 Supervillained, *Physical courage*, flag `vanguard`, with or without the pot), and the scene holds a second
+  (`YIELD_HOLD`, `S.wait`) on what he has seen before THE EMPEROR TURNS BACK / NOBODY STRIKES A BLOW. The pot's walk is LOOK AT THE POT OR RIDE TO THE CANAL. (`smoke_band.gd` matches it by LOOK AT THE POT).
+- **Fixtures, recorded Godot-side** (`npm run record-chapters --only=7.1,7.2,7.3 --literals=ch7`): `campaign/{skeleton,text}/{7.1,7.2,7.3}.json`, `literals/ch7.json`. Kept as the TS recorded them, with named tables
+  (`test_ch7_hooks.gd`: `PICKS`, `RENAMED`, `ADDED_SAYS`, `STOP_AT` for "7.3-charge" and "7.3-legs", `RETIRED` "7.2-landing": the first walk's treats lie elsewhere now and the player eats the one the TS left on the
+  path; `test_pierre.gd` holds its content), `level_7/games` (the tug sits two steps earlier), `test_campaign.gd` `UNSPOKEN_ON_PURPOSE`.
+- **Pixel capture:** `story-7.1` differs by design and is **not recorded** (the walk's objective and the Treats on the quay; Math.random draws 183 -> 171); the other 50 captures hold (`npm run lock -- check pixels`). It awaits the owner's OK
+  (`npm run lock -- record pixels --only story-7.1`, a commit of its own).
+- **Not done / pending:** every human observation (PLAYBACK-08.md): whether the opposing line turning back reads as a yield, **whether it is seen at all on the narrowest upright phone: at the halt the emperor, the second
+  axe-man and the second rider stand off the right edge of the 216 px view (three of the six are in it; four at 270 px; all six sideways)**, the Doge's order as a notice, the shield cue, the roofs' reversal, the Treat
+  lines. By the autopilot's clock on a fresh campaign the three scenes' walking is 3.8 s shorter (7.1 -1.3 s, 7.2 -2.5 s, 7.3 the same) and armed 1.3 s longer (7.1 -1.3 s, 7.2 +2.6 s); reading is 3.4 s shorter (14.4 s to
+  11.0 s) and 173 words fewer (396 to 223), the beat before the card adds 1.0 s of waiting; in the whole-run playtests level 7's action time is 410 s from 412 (first policy) and 410 s from 411 (random), 7.1's walk 1 s
+  shorter in both, 7.2's 1 s longer; the whole game 35.8 min against 35.8 (first) and 36.0 against 36.2 (random). **7.1's walking is the one loss (1 to 1.3 s): no layout beyond the two arcs was tried (an Open scene)**;
+  QA.md step 5 applies if a human run confirms it. The BOOK rows (the THERE WAS lines) stay remembered lines said at their beats, as in prompts 02 to 07; the shared entry cards (`happens`) of 7.1 to 7.3 are the TS's (13).

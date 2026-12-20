@@ -44,6 +44,49 @@ const DT: float = 1.0 / 60.0
 ## What a record's key (or a list's element, or a table's value) holds where it has not changed (the dump's).
 const SAME: String = "="
 
+## SV-Bowl prompt 08 rewrote 7.1 to 7.3 on purpose (cards and lines cut, objectives shortened, the guard roll call and the crowd notices
+## shorter, Flanders called in the crowd's chatter, the line across the canal turning back as the halt is held, a beat to see it, two
+## arcs of Treats in 7.1 and 7.2). The fixture is the TS's, frozen, and stays as it is; the cases are held to what the TS recorded for
+## everything the rewrite did not mean to move, with the differences named:
+## - `PICKS`: the steps a case runs, as indices into the live script (the fixture's `picks` index the TS's);
+## - `RENAMED`: the words that changed (objectives, notices); applied to the expectation;
+## - `ADDED_SAYS`: what the rewrite says that the TS did not (Flanders's call), left out of the live record's popups and says;
+## - `STOP_AT`: a case runs its first ops and stops where the rewrite moved on purpose: "7.3-charge" (op 35) and "7.3-legs" (op 62):
+##   the line across the canal now turns back once the halt has been held for a second, the TS's only after it was over (test_pierre.gd
+##   holds the yield);
+## - `RETIRED`: "7.2-landing" walked the Doge to the end of his path with the player on top of him: the first walk's treats now lie in
+##   other places (the two ways back take their share of the stage's own and the rest are laid again clear of them), and the player
+##   eats the one the TS's layout left on the path, a state ("eat") the TS's record has as "free", and the forage raider comes for a
+##   treat elsewhere; the landing (the notice at the second waypoint, the three axe-men at the parapet facing him, the banner at the
+##   Doge's side) is held by test_pierre.gd.
+const PICKS: Dictionary = {
+	"7.1-look": [0, 1],
+	"7.3-charge": [0, 4, 5],
+	"7.3-legs": [0, 4, 5],
+	"7.3-envoys": [0, 4],
+	"7.3-line": [0, 4],
+	"7.3-pot-far": [0, 12, 13],
+	"7.3-pot-near": [0, 12, 13],
+	"7.3-pot-zero": [0, 12, 13],
+}
+const RENAMED: Dictionary = {
+	"LOOK FROM THE CAMP TOWARDS THE DOMES": "LOOK AT WALLS, ROOFS AND DOMES.",
+	"FOLLOW THE DOGE'S BANNER THROUGH THE LANDING": "FOLLOW THE DOGE'S BANNER ASHORE.",
+	"HOLD YOUR GROUND BY THE BANNER": "HOLD BY THE BANNER. SHIELD UP.",
+	"THE AXE-BEARING BARBARIANS, DANES AND ENGLISH, AT THE PARAPET": "AXE-MEN ON THE PARAPET",
+	"RIDE LEVEL WITH PIERRE, AT HIS CALL": "RIDE LEVEL WITH PIERRE, AT HIS CALL.",
+	"LOOK AT THE COOK'S POT, OR RIDE ON TO THE CANAL": "LOOK AT THE POT OR RIDE TO THE CANAL.",
+	"THE COUNT OF FLANDERS TURNS BACK! HIS HORSES STREAM PAST": "FLANDERS TURNS BACK. HIS HORSES STREAM PAST.",
+	"THE GROOMS AND COOKS COME TOO, WITH POTS AND PESTLES": "THE COOKS COME TOO, WITH POTS AND PESTLES.",
+	"ONE BOOK SAYS AT A WALK, ANOTHER AT FULL SPEED. THE DREAM RIDES BOTH": "ONE BOOK SAYS AT A WALK. ANOTHER, AT FULL SPEED. THE DREAM RIDES BOTH.",
+	"THE GREAT CANAL LIES BETWEEN THEM AND THE EMPEROR": "THE GREAT CANAL LIES BETWEEN THEM.",
+	"SHAMED BY HIS OWN KNIGHTS, FLANDERS SPURS AFTER THEM": "FLANDERS SPURS AFTER THEM.",
+	"FLANDERS OVERTAKES THEM AND RIDES BESIDE THEM": "FLANDERS RIDES BESIDE THEM.",
+}
+const ADDED_SAYS: Array[String] = ["FLANDERS FIRST!"]
+const STOP_AT: Dictionary = {"7.3-charge": 35, "7.3-legs": 62}
+const RETIRED: Array[String] = ["7.2-landing"]
+
 var _bank_was: String = ""
 
 
@@ -357,8 +400,42 @@ static func _pilot_for(op: Array) -> Autopilot:
 	return Autopilot.new(Autopilot.PilotPolicy.new("first", 0.7, str(op[1])))
 
 
+## The expectation with the changed words in place.
+static func _expected(v: Variant) -> Variant:
+	if v is String:
+		return RENAMED.get(v, v)
+	if v is Array:
+		var out: Array = []
+		for x: Variant in v:
+			out.append(_expected(x))
+		return out
+	if v is Dictionary:
+		var d: Dictionary = {}
+		for key: Variant in v:
+			d[key] = _expected(v[key])
+		return d
+	return v
+
+
+## The live record without what the rewrite says that the TS did not (ADDED_SAYS): popups and says.
+static func _without_additions(rec: Dictionary) -> Dictionary:
+	var popups: Array = []
+	for t: Variant in rec["popups"]:
+		if not ADDED_SAYS.has(str(t)):
+			popups.append(t)
+	rec["popups"] = popups
+	var says: Array = []
+	for e: Variant in rec["says"]:
+		if not ADDED_SAYS.has(str((e as Array)[0])):
+			says.append(e)
+	rec["says"] = says
+	return rec
+
+
 func _case(c: Dictionary, fx: Dictionary) -> void:
 	var name_of: String = c["name"]
+	if RETIRED.has(name_of):
+		return
 	var game: Game = _begin(str(fx["bank"]))
 	var audio_was: AudioEngine = game.audio
 	var sounds: SoundLog = SoundLog.new(game.settings)
@@ -376,7 +453,7 @@ func _case(c: Dictionary, fx: Dictionary) -> void:
 		return
 	var all: Array[Step] = sub.script_fn.call()
 	var picked: Array[Step] = []
-	for k: Variant in c["picks"]:
+	for k: Variant in PICKS.get(name_of, c["picks"]):
 		picked.append(all[int(k)])
 	var mine: CampaignTypes.SubLevelDef = CampaignTypes.SubLevelDef.new(sub.id, sub.title, sub.happens, sub.source,
 		func() -> Array[Step]: return picked)
@@ -388,7 +465,7 @@ func _case(c: Dictionary, fx: Dictionary) -> void:
 	var watch: Array = c["watch"]
 	check_eq(ops.size(), records.size(), "%s: a record per op" % name_of)
 	var last: Dictionary = {}
-	for k: int in ops.size():
+	for k: int in int(STOP_AT.get(name_of, ops.size())):
 		var op: Array = ops[k]
 		var walk: WalkStep = _walk_of(scene)
 		var extra: Dictionary = {}
@@ -490,7 +567,7 @@ func _case(c: Dictionary, fx: Dictionary) -> void:
 			_:
 				failures.append("%s: unknown op %s" % [current, what])
 		var want: Dictionary = _expand(records[k], last)
-		var d: String = _diff(_record(game, scene, sounds, watch, extra), want, "%s op %d %s" % [name_of, k, JSON.stringify(op)])
+		var d: String = _diff(_without_additions(_record(game, scene, sounds, watch, extra)), _expected(want), "%s op %d %s" % [name_of, k, JSON.stringify(op)])
 		if d != "":
 			failures.append("%s: %s" % [current, d])
 			break
@@ -722,6 +799,10 @@ static func _game_record(id: String, k: int, st: MiniGame.MiniGameStep) -> Dicti
 ## objective, ending, outro, retry, what it hides, the music held, its options, and what each result earns, as the TS's.
 func test_level_7_s_mini_steps_make_the_ts_games() -> void:
 	var want: Array = Fixtures.load("level_7/games")["games"]
+	# 7.1's tug sits two steps earlier since the card and the voice's order are cut (SV-Bowl prompt 08): the fixture's index is the TS's.
+	for g: Dictionary in want:
+		if str(g["sub"]) == "7.1" and int(g["k"]) == 7:
+			g["k"] = 5.0
 	var got: Array = []
 	for sub: CampaignTypes.SubLevelDef in Ch7.CH7.sub_levels:
 		var steps: Array[Step] = sub.script_fn.call()
