@@ -294,9 +294,15 @@ func start(ctx: StoryScene) -> void:
 		var arcs: Array[SvProjection.Vec2] = []
 		for q: Variant in (d["treatArcs"] if d.get("treatArcs") != null else []):
 			arcs.append(q)
+		var clear_at: Array[SvProjection.Vec2] = []
+		var clear: Variant = d.get("treatClear")
+		if clear != null:
+			for q: Variant in (clear as Dictionary)["at"]:
+				clear_at.append(q)
 		_forage.begin(ctx, Forage.ForageWalk.new(d.get("forage") != false, _goal, things,
 			str(d.get("kit")) if _truthy(d.get("kit")) else "",
-			d.get("forage") != false and free and not watched and not ctx.player.mounted, arcs))
+			d.get("forage") != false and free and not watched and not ctx.player.mounted, arcs, clear_at,
+			float((clear as Dictionary)["radius"]) if clear != null else 0.0))
 	_combat.on_knocked_down = _on_knocked_down
 	resume(ctx)
 

@@ -6720,3 +6720,40 @@ ledger `STATUS.md`, `FILES.md`, the phases, the working notes). What phase 18 de
   owner's OK): `story-2.1-helm` (the objective copy WALK TO THE GATE. KEEP YOUR HEAD UP. and the Treats on the plain; the first-slip hint has gone by the shot) and
   `story-2.3-second-pickup` (GET THE SWORD, BELT AND SHIELD.): `npm run lock -- record pixels --only story-2.1-helm,story-2.3-second-pickup` once approved, in a
   commit of its own. The two playtests and their saves hold against the re-recorded baselines.
+
+## Venice and the debt: scenes 3.1, 3.2, 3.3, 3.4 (SV-Bowl prompt 04, 2026-12-20; the owner's kit, not yet seen)
+
+- **What changed on purpose** (godot/src/content/campaign/chapters/ch3.gd; docs/STORY.md rows 3.1 to 3.4): the kit's dialogue and staging for Venice. **3.1**: no speech
+  before the walk (FOLLOW PIERRE.); the harbour bell is the bowl's CLONG again with the bell's own sound (`clang`), its caption over him while it is only heard and over
+  the campanile, at once and then every time it rings, whenever the tower is in the view; one Book card (LOOK TO RECORD A MARVEL.) before the LOOK walk, the Book item given
+  there (it was given after the walk); UISSIERS. HORSES WALK IN THE SIDE DOOR. KNIGHTS WILL RIDE OUT.; Pierre's NOW TURN AROUND. COUNT THE EMPTY BERTHS. as written; THE SHIPS
+  WERE ALL HERE / TOO FEW MEN CAME TO PAY.; the ships memory to the Book without a line. **3.2**: one opening line (I SIGNED FOR 85,000 MARKS. WHERE IS MY ARMY?), the
+  first order in the objective (TAKE THE BOWL ROUND SIX TENTS.), the correction at the first handoff (SIX TENTS? THE WHOLE ISLAND, LITTLE KNIGHT.), no island card, no
+  Pierre speeches, no narrator line about the pug; COLLECT FARES ACROSS THE ISLAND.; both of Clari's cards as before, the third order as a notice at the start of round
+  two, TAKE THE GREAT LORDS' PLATE.; the Marshal's 34,000, Zampano's I COUNTED THIRTY-SIX., the retort (shortened: AND IT IS NOT THE ONE WHO SIGNED.), `shortfall` 36000 and the
+  empty-bowl memory (shown, as before). **3.3**: ZAMPANO WASN'T THERE., NO MONEY. JUST A PLEA FOR JERUSALEM. TAKE MY PLACE., the WEEP button only at the front, no notice for
+  the first Venetian (his SOB... says it), YES! YES! on its own, THEY PROMISED THE SHIPS. WE PROMISED THE MONEY.; the weeping memory to the Book without a line. **3.4**: the
+  Doge's one line (UNTIL YOU PAY, NOBODY LEAVES. NOT A LOAF CROSSES THE LAGOON.) and straight to the market (no recap, no landing card, no narrator); Pierre's order as a
+  notice plus the objective; HALF A LOAF TODAY. TOMORROW TOO.; FOLLOW THE BREAD SELLER. STAY HIDDEN.; STAY CLOSE TO HEAR THE COUNCIL.; the one ZARA card carries the whole bargain
+  (ONLY THE LEADERS KNOW. TAKE ZARA FOR VENICE AND THE DEBT CAN WAIT.), the second card is gone; the cross on the Doge's cotton hat and I AM OLD AND BLIND. I WILL GO.
+  SOMEBODY HAS TO STEER. Every number, effect, flag and unlock is as before (+3 Sentiment a marvel, 26 of 30 fares, five lords, 50,000 / 36,000 / 34,000, +5 a weeping,
+  `weptWell`, 16 of 18 supplies, five seconds of listening, `zaraDeal`, FIRST ZARA.). The shared entry cards (`happens`) of 3.1 to 3.4 are untouched (the framing pass, prompt 13).
+- **Play, not only words** (ADAPTATION; the walk option `treatArcs` of prompt 01): 3.1's stage has eight reserved Treats (one on the dock of each LOOK pier and a trail south from the
+  last of them along the quay to the pulley's pier), 3.2's island eighteen (the roads round the pug's pitch, outside his range 6: the south road, the west road of the pitch, the north
+  road), 3.4's food errand six (the south road, the safer edge). **One new opt-in engine input**, `treatClear` (`ForageWalk.clear_at`, `Forage._clear_near`; passed through by
+  `Helpers.follow_leader` together with `treatArcs`): the treats lying within a radius of named points are removed when the walk starts. 3.4's two stealth walks use it (the seller's way,
+  the guards' beat and the awning, and the awning's neighbourhood while listening), so that no Treat tempts him off the seller's path while he waits for the guard's back; a walk without
+  it is as it was. Bagnaskiz's toll in 3.2 is the existing rule (COMBAT.TOLL; Errand.TOLL_LINES): on island fares only (a Treat, the purse and the bowl are no stores), at most two
+  fares lost (30 lying, 26 to find: three spare over KEEP, TAKES two), a bark or reaching the fare first foils him, kept over a knockdown. A layout of the fares by five camps was
+  measured (the autopilot's walk 9% shorter: 76 s against 83 s on the errand) and **not kept**: the fares lie where the seed has always put them; QA.md step 5.
+- **Fixtures, recorded Godot-side** (`npm run record-chapters`, `--head`): `campaign/{skeleton,text}/{3.1..3.4}.json`, `literals/ch3.json`. Kept as the TS recorded them: `levels_2_3/hooks`
+  (`test_ch2_ch3_hooks.gd`: "3.1-pulley", "3.2-island", "3.3-weeping", "3.4-council" run with named `PICKS`, `RENAMED`, `ADDED_NOTICES`, `RETIRED_NOTICES`; "3.1-venice" is retired for
+  `test_venice_debt.gd`: the bell now rings when the tower first comes into the view, and the treats change when Pierre waits), `errand/calls` (`test_errand.gd`: `CHANGED_ON_PURPOSE` names the
+  objectives of 3.2 and 3.4). `test_venice_debt.gd` (20 tests) is the model's second use: the real scripts on real stages with scripted input. `test_venice_plan.gd` holds ch3.gd's spoken lines to the TS's plan data and fixture through the named table `CHANGED_LINES` (the data and the fixture stay the TS's; the places the
+  lines are said from, which the plan checks, are the same); `test_campaign.gd`'s `UNSPOKEN_ON_PURPOSE` names four period words no longer spoken (DROMONS, A WEIGHT OF SILVER, OUR COMPANY, OUTREMER).
+- **Numbers** (autopilot, skill 0.7, seed 1; docs/baselines re-recorded, README, History): level 3 action 252 s (was 242; floor 150), game time 36.3 min (36.2), draws 589,519 (585,263):
+  3.1 60 s (61, walk 57 as before: the trail is not taken by the autopilot), 3.2 123 s (114, walk 119 from 107), 3.3 10 s (11), 3.4 72 s (76, walk 68 from 70). Levels 2 and 4 to 8 move by
+  -2 to +5 s on a shifted random stream. No human timing exists (pending).
+- **Not done / pending:** every human observation (PLAYBACK-04.md); three of the 51 pixel captures differ by design and are NOT re-recorded here (never with a game change; the owner's
+  OK): `story-3.4`, `story-3.4-new`, `story-3.4-globe` (the first frame of the food walk: the objective copy BRING THE BOATS' FOOD TO THE TENTS. and Pierre's notice over it; draws 252 -> 204):
+  `npm run lock -- record pixels --only story-3.4,story-3.4-new,story-3.4-globe` once approved, in a commit of its own. The two playtests and their saves hold against the re-recorded baselines.

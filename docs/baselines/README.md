@@ -134,3 +134,13 @@ that carries it).
 - **The two captures of prompt 03 recorded (SV-Bowl, 2026-12-20, the owner's OK, a commit of its own).** `npm run lock -- record pixels --only
   story-2.1-helm,story-2.3-second-pickup`, run on the commit that rewrote 2.1, 2.2 and 2.3 and on nothing else: the objective WALK TO THE GATE.
   KEEP YOUR HEAD UP. with the Treats on 2.1's plain (draws 396 -> 372), and GET THE SWORD, BELT AND SHIELD. (559 -> 535). `check pixels` holds for all 51.
+- **Venice and the debt: 3.1 to 3.4 (SV-Bowl prompt 04, 2026-12-20; the owner's kit, not yet seen).** The two playtests and their saves recorded again (`npm run lock -- record playtest`),
+  on the commit that rewrote 3.1, 3.2, 3.3 and 3.4 and on nothing else. The pixels were **not**: `check pixels` holds for 48 of the 51 captures and fails for three, all from the one
+  scene's visible copy: `story-3.4`, `story-3.4-new` and `story-3.4-globe` (the first frame of the food walk: the objective BRING THE BOATS' FOOD TO THE TENTS. and Pierre's order as a
+  notice; draws 252 -> 204). They are recorded again only on the owner's OK and apart from the game change (`npm run lock -- record pixels --only
+  story-3.4,story-3.4-new,story-3.4-globe`). Why the playtests moved: 3.1 loses Pierre's speech and the book tutorial and lays eight Treats on the quay (the autopilot eats three; its walk
+  is as before, 57 s); 3.2 loses about 190 words, the island dogs' card and Pierre's speeches and lays eighteen Treats on the roads round the pug's pitch (walk 119 s from 107: the lure
+  of the Treats, not a longer layout; a layout of the fares by camps was shorter and is not kept); 3.3 loses a notice and about 40 words; 3.4 loses its opening recap and the landing card, one Treat arc
+  on the south road shortens the autopilot's walk by 2 s, and two stealth walks clear their way of Treats; every scene after draws from a shifted stream, so levels 2 and 4 to 8 move by -2 to
+  +5 s, level 3's action time is 252 s against 242, game time 36.3 min against 36.2, no page error, ending KNIGHT. The chapter fixtures it needed were written by `npm run record-chapters`
+  (`--head`). DECISIONS.md, "Venice and the debt".

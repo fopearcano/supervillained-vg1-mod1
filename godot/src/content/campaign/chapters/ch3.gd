@@ -48,6 +48,36 @@ static func _place(v: Variant) -> Variant:
 	return SvProjection.Vec2.new(float(d["x"]), float(d["y"]))
 
 
+static func _points(xy: Array) -> Array[SvProjection.Vec2]:
+	var out: Array[SvProjection.Vec2] = []
+	for q: Array in xy:
+		out.append(SvProjection.Vec2.new(float(q[0]), float(q[1])))
+	return out
+
+
+## Points every `step` tiles along a route (each of its corners too): where the stealth walks of 3.4 keep the treats clear.
+static func _along(route: Array[SvProjection.Vec2], step: float) -> Array[SvProjection.Vec2]:
+	var out: Array[SvProjection.Vec2] = []
+	for k: int in route.size():
+		out.append(route[k])
+		if k + 1 >= route.size():
+			break
+		var a: SvProjection.Vec2 = route[k]
+		var b: SvProjection.Vec2 = route[k + 1]
+		var n: int = int(JsMath.hypot(b.x - a.x, b.y - a.y) / step)
+		for m: int in range(1, n + 1):
+			var f: float = float(m) / float(n + 1)
+			out.append(SvProjection.Vec2.new(a.x + (b.x - a.x) * f, a.y + (b.y - a.y) * f))
+	return out
+
+
+## Whether the grid point is inside the view the camera has now (its screen point).
+static func _in_view(ctx: StoryScene, at: SvProjection.Vec2) -> bool:
+	var s: SvProjection.Vec2 = SvProjection.grid_to_screen(at.x, at.y)
+	var v: Depth.Rect = ctx.world.camera.view_rect()
+	return s.x >= v.x and s.x <= v.x + v.w and s.y >= v.y and s.y <= v.y + v.h
+
+
 static func tents(spots: Array, who: String, amount: Callable) -> Array:
 	var out: Array = []
 	for k: int in spots.size():
@@ -72,12 +102,13 @@ static var THE_MARSHAL: Dictionary = {"reach": "S", "radius": 0.6, "label": "THE
 ## 3.2's errand: the fares over the whole island, the Venetian toughs, the island dogs and
 ## Bagnaskiz's toll (ADAPTATION). Exported for tests/errand.test.ts.
 static var FARES_ERRAND: Dictionary = {
-	"objective": "ROUND ONE: EVERY PILGRIM ON THE ISLAND PAYS HIS FARE",
+	"objective": "COLLECT FARES ACROSS THE ISLAND.",
 	"counter": "FARES",
 	"seed": 32,
 	"kit": "surcoat",
 	"things": [
-		# The camp's two battalions; the second's (Bagnaskiz's beat); anywhere on the island.
+		# The camp's two battalions; the second's (Bagnaskiz's beat); anywhere on the island. (SV-Bowl prompt 04 tried the fares
+		# by five camps: the autopilot's walk was 9% shorter, so they lie where the seed has always put them: DECISIONS.md.)
 		{"sprite": "coin", "kind": "coin", "label": "A PILGRIM: WHAT HE HAS", "count": 14, "area": {"x": 24, "y": 11, "w": 45, "h": 23}},
 		{"sprite": "coin", "kind": "coin", "label": "A SQUIRE: HALF HIS WAGES", "count": 8, "area": {"x": 55, "y": 13, "w": 9, "h": 10}},
 		{"sprite": "coin", "kind": "coin", "label": "A PILGRIM: HIS LAST DENIER", "count": 8},
@@ -94,6 +125,34 @@ static var FARES_ERRAND: Dictionary = {
 	],
 	"fight": {"hp": 1, "speed": 1.3, "health": 6, "routLines": ["MAD DOG OF THE PILGRIMS!", "THE DOGE WILL HEAR OF THIS!", "KEEP YOUR FARES, THEN!", "YIP! YIP!"]},
 }
+
+## 3.1: where the harbour bell hangs, up the campanile's side (the building at (14, 54)): a caption laid here stands over the
+## tower. It rings every BELL_EVERY seconds, and at once when the tower first comes into the view; the caption is over the tower
+## whenever it is in the view, else over him (ADAPTATION, SV-Bowl prompt 04: the bowl's CLONG of 1.3, with a source).
+const BELL_AT_X: float = 13.0
+const BELL_AT_Y: float = 53.0
+
+## 3.1: the treats the scene reserves for the stage's first walk (the walk option `treatArcs`; ADAPTATION): one on the dock of
+## each LOOK pier, where the order of the three stops is the player's, and the trail that turns south from the last of them
+## along the quay and out onto the pulley's pier. Eight of the stage's eleven; the rest lie where the stage's own placement
+## puts them.
+static var QUAY_ARCS: Array[SvProjection.Vec2] = Ch3._points([
+	[24.4, 48.5], [24.4, 57.5], [24.4, 65.5],
+	[22.5, 67.0], [21.9, 68.6], [22.2, 70.2], [23.0, 71.5], [24.6, 71.5]])
+
+## 3.2: the treats the scene reserves for the island (ADAPTATION): the roads round the second battalion's pitch where
+## Bagnaskiz takes his toll (59.5, 16.5), outside his range (COMBAT.TOLL.RANGE, 6): the south road to the market, the west road
+## of his pitch (x 51.5) up to the north road, and the north road back west. They signal the way round; none is a fare.
+static var ISLAND_ARCS: Array[SvProjection.Vec2] = Ch3._points([
+	[47.5, 28.6], [50.2, 28.4],
+	[51.4, 26.0], [51.6, 24.0], [51.4, 22.0], [51.6, 20.0], [51.4, 18.0], [51.6, 16.0], [51.4, 14.0], [51.6, 12.2],
+	[48.6, 11.6], [45.8, 11.9], [43.0, 11.5], [40.4, 11.8],
+	[54.5, 28.5], [57.5, 28.7], [60.5, 28.4], [63.4, 28.6]])
+
+## 3.4: the treats the scene reserves for the food errand (ADAPTATION): a short arc on the safer edge, the south road from the
+## market west, round the pitches rather than across them.
+static var FOOD_ARCS: Array[SvProjection.Vec2] = Ch3._points([
+	[56.5, 28.6], [52.5, 28.4], [48.5, 28.6], [44.5, 28.4], [40.5, 28.6], [36.5, 28.4]])
 
 
 static var CH3: CampaignTypes.ChapterDef = Ch3._chapter()
@@ -129,7 +188,7 @@ static func script_3_1() -> Array[Step]:
 	# The One-Dog Band: a squeaking pulley on the tip of the last pier of the Molo ('8'), beside
 	# the great ships, off Pierre's way (ADAPTATION). Played with LOOK or BARK beside it, in the
 	# walk after his; never needed.
-	var sc: Dictionary = {"PULLEY": SvProjection.Vec2.new(0, 0), "pulley": null}
+	var sc: Dictionary = {"PULLEY": SvProjection.Vec2.new(0, 0), "pulley": null, "bellSeen": false}
 	var squeak: Dictionary = BandSteps.band_spot({
 		"id": "squeak-pulley",
 		"at": func(_ctx: StoryScene) -> SvProjection.Vec2: return sc["PULLEY"],
@@ -148,9 +207,9 @@ static func script_3_1() -> Array[Step]:
 			ctx.add_actor("sbrim", "sbrimbrulonKnight", SvProjection.Vec2.new(ctx.marker("S").x - 0.8, ctx.marker("S").y - 0.6), {"kind": "idle", "face": "player"})
 			sc["PULLEY"] = ctx.marker("8")
 			sc["pulley"] = BandSteps.place_thing(ctx, "pulley", sc["PULLEY"])),
-		S.say("sbrimbrulon", "STAY BEHIND ME, LITTLE ONE. AND LOOK AT THOSE SHIPS: THE RICH SHIPS, THE GREAT DROMONS, THE UISSIERS THAT CARRY THE HORSES, AND THE GALLEYS."),
 		Helpers.follow_leader({
-			"objective": "WALK THROUGH VENICE BEHIND PIERRE",
+			"objective": "FOLLOW PIERRE.",
+			"treatArcs": Ch3.QUAY_ARCS,
 			"leader": "sbrim",
 			# Inland from the squero: Campo Bragora, the calle to San Zaccaria, the canons' yard behind
 			# the church, the Piazza, the Piazzetta, then the Molo ('7'), where the fleet is moored.
@@ -160,32 +219,37 @@ static func script_3_1() -> Array[Step]:
 				var s: Actor = ctx.actor("sbrim")
 				if WalkStep._truthy(lines.get(k)):
 					ctx.say(lines[k], SvProjection.Vec2.new(s.gx, s.gy), C.cyan),
-			# A bell somewhere, heard rather than seen until the campanile comes into view (ADAPTATION).
+			# The harbour bell, the bowl's CLONG again (ADAPTATION): heard from the start, its caption over the campanile
+			# whenever the tower is in the view, the moment it first is and then every time it rings.
 			"onUpdate": func(ctx: StoryScene, w: WalkStep.WalkState, dt: float) -> void:
 				w.data["t"] = float(w.data.get("t", 0.0)) + dt
-				if float(w.data["t"]) > Config.STORY.BELL_EVERY:
+				var bell: SvProjection.Vec2 = SvProjection.Vec2.new(Ch3.BELL_AT_X, Ch3.BELL_AT_Y)
+				var in_view: bool = Ch3._in_view(ctx, bell)
+				var first: bool = in_view and not sc["bellSeen"]
+				if first or float(w.data["t"]) > Config.STORY.BELL_EVERY:
 					w.data["t"] = 0.0
+					sc["bellSeen"] = sc["bellSeen"] or in_view
 					ctx.game.audio.play("clang")
-					ctx.say("CLONG.", SvProjection.Vec2.new(ctx.player.gx, ctx.player.gy), "#c8d0ff"),
+					ctx.say("CLONG.", bell if in_view else SvProjection.Vec2.new(ctx.player.gx, ctx.player.gy), "#c8d0ff"),
 		}),
 		# From here on Pierre keeps beside him, so what he says next is said at his side.
 		S.call_fn(func(ctx: StoryScene) -> void: ctx.actor("sbrim").set_behavior({"kind": "follow", "target": ctx.player, "distance": 1.6, "speed": 2.4, "trail": true})),
+		S.fx({"item": "THE WONDERS BOOK"}),
+		S.card("WONDERS BOOK", "LOOK TO RECORD A MARVEL.", {"color": C.yellow, "seconds": 2.2}),
 		S.walk({
-			"objective": "LOOK AT THE SHIPS",
+			"objective": "LOOK AT THE SHIPS.",
 			"action": "LOOK",
 			"pickups": [
-				{"at": "1", "kind": "marvel", "label": "THE HORSE TRANSPORTS", "text": "THE UISSIERS. A DOOR IN THE SIDE. THE HORSES WALK IN; ONE DAY THE KNIGHTS WILL RIDE OUT OF IT", "effects": {"marvel": "THE HORSE TRANSPORTS", "sentiment": 3.0}},
+				{"at": "1", "kind": "marvel", "label": "THE HORSE TRANSPORTS", "text": "UISSIERS. HORSES WALK IN THE SIDE DOOR. KNIGHTS WILL RIDE OUT.", "effects": {"marvel": "THE HORSE TRANSPORTS", "sentiment": 3.0}},
 				{"at": "2", "kind": "marvel", "label": "THE GALLEYS", "text": "LONG, LOW AND ALL OARS", "effects": {"marvel": "THE GALLEYS", "sentiment": 3.0}},
 				{"at": "3", "kind": "marvel", "label": "THE GREAT SHIPS", "text": "TALLER THAN THE CHURCH AT HOME", "effects": {"marvel": "THE GREAT SHIPS", "sentiment": 3.0}},
 			],
 			"onAction": func(ctx: StoryScene, _w: WalkStep.WalkState) -> void: ctx.say("OOOH.", SvProjection.Vec2.new(ctx.player.gx, ctx.player.gy), C.yellow),
 		}.merged(squeak, true)),
 		Ch3.DONE(),
-		S.fx({"item": "THE WONDERS BOOK"}),
-		S.card("WONDERS BOOK", "HIS BOOK OF MARVELS IS OPEN. EVERYTHING HE LOOKS AT GOES IN.", {"color": C.yellow, "seconds": 2.2}),
 		S.say("sbrimbrulon", "NOW TURN AROUND. COUNT THE EMPTY BERTHS."),
 		S.walk({
-			"objective": "COUNT THE EMPTY BERTHS",
+			"objective": "COUNT THE EMPTY BERTHS.",
 			# Back east along the riva, over the bridges, to the berths of the Castello shore.
 			"pickups": [
 				{"at": "4", "kind": "spot", "label": "AN EMPTY BERTH"},
@@ -194,8 +258,9 @@ static func script_3_1() -> Array[Step]:
 			],
 		}),
 		Ch3.DONE(),
-		S.card("EVERY SHIP", "AND ALMOST NONE OF THE MEN WHO WERE SUPPOSED TO PAY FOR THEM", {"color": C.orange, "seconds": 2.6}),
-		S.say("zampano", "THERE WERE SHIPS, AND THEY WERE TALLER THAN THE CHURCH.", {"remembered": true}),
+		S.card("THE SHIPS WERE ALL HERE", "TOO FEW MEN CAME TO PAY.", {"color": C.orange, "seconds": 2.6}),
+		# The memory is kept here, in the Book, with no line to dismiss.
+		S.fx({"remembered": "THERE WERE SHIPS, AND THEY WERE TALLER THAN THE CHURCH."}),
 	]
 
 
@@ -213,23 +278,24 @@ static func script_3_2() -> Array[Step]:
 		S.call_fn(func(ctx: StoryScene) -> void:
 			ctx.set_stage("lido")
 			ctx.add_actor("marshal", "bagnaskizMarshal", Ch3.L["MARSHAL"], {"kind": "idle", "face": "player"})),
-		S.say("marshal", "I SIGNED IT MYSELF. FOUR MARKS A HORSE, TWO A MAN, FOOD FOR NINE MONTHS. EIGHTY-FIVE THOUSAND MARKS. WE PROMISED THE WHOLE ARMY WOULD COME."),
-		S.say("marshal", "A MARK IS NOT A COIN, LITTLE KNIGHT. IT IS A WEIGHT OF SILVER. AND WHATEVER WE WIN, WE SHARE HALF AND HALF WITH VENICE, AS LONG AS OUR COMPANY LASTS."),
-		S.say("marshal", "THE WHOLE ARMY DID NOT COME. TAKE THE BOWL AROUND."),
+		S.say("marshal", "I SIGNED FOR 85,000 MARKS. WHERE IS MY ARMY?"),
 		S.carry("COLLECTING BOWL"),
-		S.walk({"objective": "ROUND ONE: THE PILGRIMS PAY THEIR FARES", "pickups": Ch3.tents(["1", "2", "3", "4", "5", "6"], "A PILGRIM", func(_k: int) -> String: return "WHAT HE HAS")}),
-		S.walk({"objective": "SHOW THE MARSHAL THE BOWL", "goal": Ch3.THE_MARSHAL}),
+		# The first order, in the objective: the bowl goes round the six tents (the stage's first walk, whose treats are
+		# the roads round the pug's pitch, outside his range).
+		S.walk({
+			"objective": "TAKE THE BOWL ROUND SIX TENTS.",
+			"pickups": Ch3.tents(["1", "2", "3", "4", "5", "6"], "A PILGRIM", func(_k: int) -> String: return "WHAT HE HAS"),
+			"treatArcs": Ch3.ISLAND_ARCS,
+		}),
+		S.walk({"objective": "SHOW THE MARSHAL THE BOWL.", "goal": Ch3.THE_MARSHAL}),
 		Ch3.DONE(),
-		S.say("marshal", "SIX TENTS. THE WHOLE ISLAND IS CAMP, FROM THE LAGOON TO THE SEA, AND EVERY PILGRIM ON IT OWES HIS FARE. GO ROUND ALL OF IT."),
-		# The fares of the whole camp (an errand, the Green Zone's treats and bully): ADAPTATION.
-		S.card("THE ISLAND OF SAINT NICHOLAS", "WHAT CAME OF THE ARMY IS CAMPED ON IT, TENT BY TENT. SOME PITCHES STAND EMPTY.", {"color": C.yellow, "seconds": 2.6}),
-		# The same island from San Nicolo's precinct: the marshal stays at the landing.
+		S.say("marshal", "SIX TENTS? THE WHOLE ISLAND, LITTLE KNIGHT."),
+		# The same island from San Nicolo's precinct: the marshal stays at the landing. The fares of the whole camp (an
+		# errand, the Green Zone's treats and bully): ADAPTATION.
 		S.call_fn(func(ctx: StoryScene) -> void:
 			ctx.set_stage("lido", {"at": Ch3.L["NICOLO"], "face": "SE"})
 			ctx.add_actor("pierre", "sbrimbrulonKnight", Ch3.L["PIERRE_NICOLO"], {"kind": "idle", "face": "player"})),
 		S.carry("COLLECTING BOWL"),
-		S.say("sbrimbrulon", "THE DOGE HAS MEN ON THE ISLAND, LITTLE ONE. THEY SAY THE FARES ARE VENICE'S ALREADY, AND THEY DO NOT WAIT FOR THE COUNT. AND THE ISLAND DOGS CARRY OFF ANYTHING THAT SHINES."),
-		S.say("voice", "AMONG THE ISLAND DOGS, THE PUG AGAIN. THIS BOWL IS FOR COINS. HE DOES NOT MIND WHAT IS IN A BOWL."),
 		Errand.errand(Ch3.FARES_ERRAND),
 		Ch3.DONE(),
 		S.card("50,000 STILL OWED", "BY CLARI'S COUNT", {"color": C.red, "seconds": 2.2}),
@@ -237,17 +303,17 @@ static func script_3_2() -> Array[Step]:
 			ctx.set_stage("lido")
 			ctx.add_actor("marshal", "bagnaskizMarshal", Ch3.L["MARSHAL"], {"kind": "idle", "face": "player"})
 			ctx.add_actor("pierre", "sbrimbrulonKnight", "0", {"kind": "idle", "face": "player"})),
-		S.say("sbrimbrulon", "A FULL BOWL, AND NOT HALF OF WHAT WE OWE. THE MEN WHO DID NOT COME DO NOT PAY."),
 		S.carry("COLLECTING BOWL"),
-		S.say("marshal", "AGAIN. THIS TIME THE GREAT LORDS. THEIR PLATE, THEIR CUPS, WHATEVER SHINES."),
-		S.walk({"objective": "ROUND TWO: THE GREAT LORDS GIVE UP THEIR PLATE", "pickups": Ch3.tents(Ch3.L["LORD"], "A LORD", func(k: int) -> String: return "%s" % ["HIS CUPS", "HIS PLATE", "HIS SPURS", "HIS BELT", "HIS RINGS"][k])}),
+		# The third order, as the second round begins: a notice, which has the time to be read in motion, and the objective.
+		S.call_fn(func(ctx: StoryScene) -> void: ctx.notice("AGAIN. THE GREAT LORDS THIS TIME. TAKE THEIR PLATE.", C.orange)),
+		S.walk({"objective": "TAKE THE GREAT LORDS' PLATE.", "pickups": Ch3.tents(Ch3.L["LORD"], "A LORD", func(k: int) -> String: return "%s" % ["HIS CUPS", "HIS PLATE", "HIS SPURS", "HIS BELT", "HIS RINGS"][k])}),
 		S.card("36,000 STILL OWED", "BY CLARI'S COUNT", {"color": C.red, "seconds": 2.2}),
-		S.walk({"objective": "HAND THE BOWL TO THE MARSHAL", "goal": Ch3.THE_MARSHAL}),
+		S.walk({"objective": "HAND THE BOWL TO THE MARSHAL.", "goal": Ch3.THE_MARSHAL}),
 		Ch3.DONE(),
 		S.drop_carried(),
 		S.say("marshal", "THIRTY-FOUR THOUSAND STILL OWED."),
 		S.say("zampano", "I COUNTED THIRTY-SIX."),
-		S.say("marshal", "THEN ONE OF US IS WRONG, AND IT IS NOT THE ONE WHO SIGNED. THIS IS THE FAULT OF THE MEN WHO SAILED FROM OTHER PORTS."),
+		S.say("marshal", "THEN ONE OF US IS WRONG, AND IT IS NOT THE ONE WHO SIGNED."),
 		S.fx({"flags": {"shortfall": 36000.0}}),
 		S.say("zampano", "THERE WAS A BOWL, AND IT WAS ALWAYS EMPTY.", {"remembered": true}),
 	]
@@ -265,7 +331,7 @@ static func _sub_3_3() -> CampaignTypes.SubLevelDef:
 static func script_3_3() -> Array[Step]:
 	var sc: Dictionary = {"moved": 0.0, "spreadT": 0.0}
 	return [
-		S.card("SAINT MARK'S, 1201", "THE MARSHAL REMEMBERS. ZAMPANO WAS NOT THERE.", {"color": "#f0d8a0", "seconds": 2.4}),
+		S.card("SAINT MARK'S, 1201", "THE MARSHAL REMEMBERS. ZAMPANO WASN'T THERE.", {"color": "#f0d8a0", "seconds": 2.4}),
 		S.call_fn(func(ctx: StoryScene) -> void:
 			# Inside Saint Mark's, among the envoys at the crossing, the altar up-right (NE).
 			ctx.set_stage("stMarks", {"at": "S"})
@@ -275,10 +341,10 @@ static func script_3_3() -> Array[Step]:
 			for k: int in Ch3.CROWD.size():
 				ctx.add_actor("v%d" % k, "venetian", Ch3.CROWD[k], {"kind": "idle", "face": "player"})
 			ctx.add_actor("cantor", "venetian", "4", {"kind": "idle", "face": "S"})),
-		S.say("marshal", "I WAS AT THE FRONT. WE HAD NO MONEY, ONLY OUR CASE: OUTREMER, AND JERUSALEM IN THRALL TO THE TURKS. YOU TELL IT. TAKE MY PLACE."),
-		S.walk({"objective": "TAKE HIS PLACE AT THE FRONT OF THE ENVOYS", "goal": {"reach": "2", "label": "THE FRONT"}, "forage": false}),
+		S.say("marshal", "NO MONEY. JUST A PLEA FOR JERUSALEM. TAKE MY PLACE."),
+		S.walk({"objective": "TAKE THE MARSHAL'S PLACE AT THE FRONT.", "goal": {"reach": "2", "label": "THE FRONT"}, "forage": false}),
 		Helpers.lull_walk({
-			"objective": "KNEEL. WAIT UNTIL THE CHURCH FALLS QUIET, THEN WEEP",
+			"objective": "KNEEL. WEEP WHEN THE CHURCH FALLS QUIET.",
 			"action": "WEEP",
 			"source": "cantor",
 			"stand": "2",
@@ -295,7 +361,6 @@ static func script_3_3() -> Array[Step]:
 					var v: Actor = ctx.actor("v0")
 					v.emote("hurt", 1)
 					ctx.say("SOB...", SvProjection.Vec2.new(v.gx, v.gy), C.cyan)
-					ctx.notice("THE FIRST VENETIAN IS MOVED. HIS NEIGHBOUR LOOKS AT HIM", C.cyan)
 				else:
 					sc["moved"] = float(Ch3.CROWD.size()),
 			"onUpdate": func(ctx: StoryScene, _w: WalkStep.WalkState, dt: float) -> void:
@@ -312,11 +377,12 @@ static func script_3_3() -> Array[Step]:
 			"forage": false,
 		}),
 		Ch3.DONE(),
-		S.card("YES! YES!", "THE WHOLE CHURCH ANSWERS", {"color": C.cyan, "seconds": 2.2}),
+		S.card("YES! YES!", "", {"color": C.cyan, "seconds": 2.2}),
 		S.fx({"flags": {"weptWell": true}}),
-		S.say("marshal", "THAT IS HOW IT WAS. THE SHIPS WERE PROMISED THAT DAY. SO WAS THE MONEY."),
+		S.say("marshal", "THEY PROMISED THE SHIPS. WE PROMISED THE MONEY."),
 		S.card("THE ISLAND, 1202", "THE MEMORY ENDS. THE BILL DOES NOT.", {"color": "#9aa4c0", "seconds": 2}),
-		S.say("zampano", "I WAS WEEPING VERY WELL, IN SOMEBODY ELSE'S STORY.", {"remembered": true}),
+		# The memory is kept here, in the Book, with no line to dismiss.
+		S.fx({"remembered": "I WAS WEEPING VERY WELL, IN SOMEBODY ELSE'S STORY."}),
 	]
 
 
@@ -335,18 +401,15 @@ static func script_3_4() -> Array[Step]:
 		S.call_fn(func(ctx: StoryScene) -> void:
 			ctx.set_stage("lido")
 			ctx.add_actor("doge", "doge", Ch3.L["MARSHAL"], {"kind": "idle", "face": "player"})),
-		S.say("doge", "YOU ORDERED SHIPS FOR AN ARMY. I BUILT THEM. FOR A YEAR AND A HALF NO MERCHANT OF MINE HAS TRADED. NOW PAY WHAT YOU PROMISED."),
-		S.say("doge", "AND UNTIL YOU PAY, NOT A LOAF CROSSES THE LAGOON."),
-		S.say("voice", "NOBODY LEAVES THE ISLAND. THE CAMP COUNTS ITS BREAD."),
-		# The food the Doge threatens, which still arrives (an errand, the Green Zone's treats and bully): ADAPTATION.
-		S.card("THE LANDING", "THE BOATS COME ALL THE SAME. ON THE LAGOON SIDE THEY UNLOAD BISCUIT, BREAD AND WATER, AND THE WHOLE ISLAND IS HUNGRY.", {"color": C.yellow, "seconds": 2.6}),
-		# The Venetians' market by the boats' jetty, at the island's south end.
+		S.say("doge", "UNTIL YOU PAY, NOBODY LEAVES. NOT A LOAF CROSSES THE LAGOON."),
+		# The food the Doge threatens, which still arrives (an errand, the Green Zone's treats and bully): ADAPTATION. The
+		# Venetians' market by the boats' jetty, at the island's south end; Pierre's order is a notice and the objective.
 		S.call_fn(func(ctx: StoryScene) -> void:
 			ctx.set_stage("lido", {"at": Ch3.L["MARKET"], "face": "E"})
-			ctx.add_actor("pierre", "sbrimbrulonKnight", Ch3.L["PIERRE_MARKET"], {"kind": "idle", "face": "player"})),
-		S.say("sbrimbrulon", "THE DOGE SAYS NO BREAD, AND HIS BOATMEN UNLOAD IT ANYWAY. UNPAID, THEY WILL TAKE IT BACK IF THEY CAN. THE DOGS OF THE ISLAND ARE HUNGRY TOO. BRING WHAT YOU CAN TO OUR TENTS, LITTLE ONE."),
+			ctx.add_actor("pierre", "sbrimbrulonKnight", Ch3.L["PIERRE_MARKET"], {"kind": "idle", "face": "player"})
+			ctx.notice("HIS BOATMEN UNLOAD IT ANYWAY. GET IT TO OUR TENTS.", C.cyan)),
 		Errand.errand({
-			"objective": "BRING THE BOATS' FOOD FOR PIERRE'S MEN",
+			"objective": "BRING THE BOATS' FOOD TO THE TENTS.",
 			"counter": "FOOD",
 			"seed": 34,
 			"kit": "lance",
@@ -366,6 +429,7 @@ static func script_3_4() -> Array[Step]:
 				{"who": "hound", "at": SvProjection.Vec2.new(47.5, 24.5)},
 			],
 			"fight": {"hp": 1, "speed": 1.3, "health": 6, "routLines": ["NO MONEY, NO BREAD!", "TAKE IT, THEN, AND PAY!", "MAD DOG OF THE PILGRIMS!", "YIP! YIP!"]},
+			"walk": {"treatArcs": Ch3.FOOD_ARCS},
 		}),
 		Ch3.DONE(),
 		S.call_fn(func(ctx: StoryScene) -> void:
@@ -374,10 +438,12 @@ static func script_3_4() -> Array[Step]:
 			var g: Actor = ctx.add_actor("g1", "knight", Ch3.L["GUARD_A"], Helpers.patrol(ctx, [Ch3.L["GUARD_A"], Ch3.L["GUARD_B"]], 1, 1.2))
 			g.sight = Actor.Sight.new(3, 0.5)
 			ctx.add_actor("pierre", "sbrimbrulonKnight", Ch3.L["PIERRE_MARKET"], {"kind": "idle", "face": "player"})),
-		S.say("sbrimbrulon", "HALF A LOAF TODAY. TOMORROW TOO. AND STILL NOBODY LEAVES THE ISLAND."),
-		S.say("voice", "A BREAD SELLER SLIPS PAST THE TENTS. HE KNOWS WHERE THE LEADERS SIT."),
+		S.say("sbrimbrulon", "HALF A LOAF TODAY. TOMORROW TOO."),
 		Helpers.follow_leader({
-			"objective": "FOLLOW THE BREAD SELLER TO THE COUNCIL AWNING",
+			"objective": "FOLLOW THE BREAD SELLER. STAY HIDDEN.",
+			# No treat lies on the seller's way, at the awning or at the guards' beat: nothing to tempt him off it while he waits
+			# for the guard's back (SV-Bowl prompt 04).
+			"treatClear": {"at": Ch3._along(Ch3._points([[60.5, 31.5], [57.5, 28.5], [38.5, 28.5], [38.5, 22.5], [35.0, 22.0], [51.5, 30.5], [51.5, 32.5]]), 2.5), "radius": 2.0},
 			"leader": "seller",
 			# From the market up the camp's road, across the guard's beat, to the council awning. He
 			# knows the guard's beat: he waits on the road for him to turn his back, then crosses
@@ -396,7 +462,8 @@ static func script_3_4() -> Array[Step]:
 			ctx.add_actor("council1", "doge", Ch3.L["COUNCIL_DOGE"], {"kind": "idle", "face": "SW"})
 			ctx.add_actor("council2", "bagnaskizMarshal", Ch3.L["COUNCIL_MARSHAL"], {"kind": "idle", "face": "W"})),
 		S.walk({
-			"objective": "OVERHEAR THE COUNCIL (STAY CLOSE)",
+			"objective": "STAY CLOSE TO HEAR THE COUNCIL.",
+			"treatClear": {"at": Ch3._along(Ch3._points([[38.5, 22.5], [35.0, 22.0]]), 2.0), "radius": 4.0},
 			"pilot": func(ctx: StoryScene, _w: WalkStep.WalkState, _p: Autopilot) -> Variant: return {"target": ctx.marker("8"), "hold": true},
 			"onUpdate": func(ctx: StoryScene, w: WalkStep.WalkState, dt: float) -> void:
 				var close: bool = Helpers.dist_to(ctx, ctx.marker("8")) < 1.8
@@ -409,13 +476,12 @@ static func script_3_4() -> Array[Step]:
 					w.complete = true,
 		}),
 		Ch3.DONE(),
-		S.card("ZARA", "\"WINTER IS COMING. HELP US TAKE BACK ZARA, AND THE DEBT CAN WAIT.\"", {"color": C.orange}),
+		S.card("ZARA", "ONLY THE LEADERS KNOW. TAKE ZARA FOR VENICE AND THE DEBT CAN WAIT.", {"color": C.orange}),
 		S.fx({"flags": {"zaraDeal": true}}),
-		S.card("", "NOBODY IN THE ARMY KNOWS THE PLAN, EXCEPT THE LEADERS", {"color": "#9aa4c0", "seconds": 2.4}),
 		# The plank runs from the jetty over its stub ('7') to the Doge's galley, up-left on screen.
-		S.walk({"objective": "BACK TO THE GANGPLANK", "goal": {"reach": "7", "label": "GANGPLANK", "landmark": {"style": "gangplank", "orientation": "NW"}}}),
+		S.walk({"objective": "BACK TO THE GANGPLANK.", "goal": {"reach": "7", "label": "GANGPLANK", "landmark": {"style": "gangplank", "orientation": "NW"}}}),
 		Ch3.DONE(),
-		S.card("SAINT MARK'S", "ON A SUNDAY THE OLD, BLIND DOGE TAKES THE CROSS, SEWN ON HIS GREAT COTTON HAT", {"color": "#f0d8a0", "seconds": 2.4}),
+		S.card("SAINT MARK'S", "ON SUNDAY THE DOGE TAKES THE CROSS ON HIS COTTON HAT.", {"color": "#f0d8a0", "seconds": 2.4}),
 		# In the church, before the ambo the Doge speaks from (stMarks '0'), the people round the
 		# crossing as in 3.3 (none in front of the Doge: tests/venicePlan.test.ts).
 		S.call_fn(func(ctx: StoryScene) -> void:
@@ -423,7 +489,7 @@ static func script_3_4() -> Array[Step]:
 			ctx.add_actor("doge2", "doge", "0", {"kind": "idle", "face": "player"})
 			for k: int in Ch3.CROWD.size():
 				ctx.add_actor("v%d" % k, "venetian", Ch3.CROWD[k], {"kind": "idle", "face": "player"})),
-		S.say("doge", "I AM OLD AND I CANNOT SEE. I WILL COME WITH YOU. SOMEBODY HAS TO STEER."),
+		S.say("doge", "I AM OLD AND BLIND. I WILL GO. SOMEBODY HAS TO STEER."),
 		S.say("zampano", "WHERE ARE THE TURKS?"),
 		S.say("voice", "FIRST ZARA.", {"remembered": true}),
 	]

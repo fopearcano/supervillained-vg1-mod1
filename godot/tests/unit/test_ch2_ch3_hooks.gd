@@ -291,7 +291,7 @@ func _case(c: Dictionary, fx: Dictionary) -> void:
 			_:
 				failures.append("%s: unknown op %s" % [current, what])
 		var got: Dictionary = _without_additions(_record(game, scene, extra))
-		var d: String = _diff(got, _renamed(records[k]), "%s op %d %s" % [name_of, k, JSON.stringify(op)])
+		var d: String = _diff(got, _expected(records[k]), "%s op %d %s" % [name_of, k, JSON.stringify(op)])
 		if d != "":
 			failures.append("%s: %s" % [current, d])
 			break
@@ -310,6 +310,10 @@ func _case(c: Dictionary, fx: Dictionary) -> void:
 const PICKS: Dictionary = {
 	"2.2-vow": [0, 3, 4, 5, 7, 9, 14],
 	"2.3-armour": [0, 3, 6, 14, 15, 18, 22, 26, 27],
+	# SV-Bowl prompt 04 (3.1 to 3.4): the steps of the live scripts that the TS's picks were.
+	"3.1-pulley": [0, 2, 5],
+	"3.2-island": [0, 7, 12, 15, 17],
+	"3.4-council": [0, 2, 5, 9, 10, 13, 17],
 }
 const RENAMED: Dictionary = {
 	"SHOUT YOUR VOW IN THE PAUSES BETWEEN HIS PHRASES": "SHOUT YOUR VOW IN THE PAUSES.",
@@ -319,8 +323,25 @@ const RENAMED: Dictionary = {
 	"FALL IN BEHIND PIERRE. TO VENICE": "FOLLOW PIERRE TO VENICE.",
 	"BRING BREAD AND WATER FOR PIERRE'S MEN": "BREAD FROM FARMS. WATER FROM THE STREAM.",
 	"PICK UP THE SWORD, THE SHIELD AND THE BELT": "GET THE SWORD, BELT AND SHIELD.",
+	"WALK THROUGH VENICE BEHIND PIERRE": "FOLLOW PIERRE.",
+	"LOOK AT THE SHIPS": "LOOK AT THE SHIPS.",
+	"COUNT THE EMPTY BERTHS": "COUNT THE EMPTY BERTHS.",
+	"ROUND ONE: THE PILGRIMS PAY THEIR FARES": "TAKE THE BOWL ROUND SIX TENTS.",
+	"SHOW THE MARSHAL THE BOWL": "SHOW THE MARSHAL THE BOWL.",
+	"ROUND TWO: THE GREAT LORDS GIVE UP THEIR PLATE": "TAKE THE GREAT LORDS' PLATE.",
+	"HAND THE BOWL TO THE MARSHAL": "HAND THE BOWL TO THE MARSHAL.",
+	"TAKE HIS PLACE AT THE FRONT OF THE ENVOYS": "TAKE THE MARSHAL'S PLACE AT THE FRONT.",
+	"KNEEL. WAIT UNTIL THE CHURCH FALLS QUIET, THEN WEEP": "KNEEL. WEEP WHEN THE CHURCH FALLS QUIET.",
+	"BRING THE BOATS' FOOD FOR PIERRE'S MEN": "BRING THE BOATS' FOOD TO THE TENTS.",
+	"FOLLOW THE BREAD SELLER TO THE COUNCIL AWNING": "FOLLOW THE BREAD SELLER. STAY HIDDEN.",
+	"OVERHEAR THE COUNCIL (STAY CLOSE)": "STAY CLOSE TO HEAR THE COUNCIL.",
+	"BACK TO THE GANGPLANK": "BACK TO THE GANGPLANK.",
 }
-const ADDED_NOTICES: Array[String] = ["A VOW. HE HAS SAID IT ALOUD.", "THE COUNTS OF CHAMPAGNE AND BLOIS TAKE THE CROSS."]
+const ADDED_NOTICES: Array[String] = ["A VOW. HE HAS SAID IT ALOUD.", "THE COUNTS OF CHAMPAGNE AND BLOIS TAKE THE CROSS.",
+	"AGAIN. THE GREAT LORDS THIS TIME. TAKE THEIR PLATE.", "HIS BOATMEN UNLOAD IT ANYWAY. GET IT TO OUR TENTS."]
+## 3.3's notice for the first Venetian's reaction is gone (the sob says it): taken out of the fixture's expectation.
+const RETIRED_NOTICES: Array[String] = ["THE FIRST VENETIAN IS MOVED. HIS NEIGHBOUR LOOKS AT HIM"]
+const ADDED_POPUPS: Array[String] = []
 
 
 ## The fixture's expectation with the deliberate renames applied (strings anywhere in it).
@@ -347,14 +368,36 @@ static func _without_additions(rec: Dictionary) -> Dictionary:
 		if not ADDED_NOTICES.has(str(n)):
 			notices.append(n)
 	rec["notices"] = notices
+	var popups: Array = []
+	for n: Variant in rec["popups"]:
+		if not ADDED_POPUPS.has(str(n)):
+			popups.append(n)
+	rec["popups"] = popups
 	return rec
+
+
+## The fixture's expectation: the renames applied and the retired notices left out.
+static func _expected(rec: Dictionary) -> Dictionary:
+	var out: Dictionary = _renamed(rec)
+	var notices: Array = []
+	for n: Variant in out["notices"]:
+		if not RETIRED_NOTICES.has(str(n)):
+			notices.append(n)
+	out["notices"] = notices
+	return out
 
 
 ## Cases of the TS-recorded fixture whose scene was changed on purpose and is held by a test of its own now. The fixture is a
 ## frozen golden and stays as it is: "2.1-helmet" recorded the old 2.1 (the helm up at the start, the voice behind a door every
 ## 3.2 s as one long popup, no gate that moves): its replacement is test_vow_and_armour.gd (SV-Bowl prompt 03; DECISIONS.md, "The
 ## vow and the armour"), which holds what the case held of the helm's slipping and rising and the bark's JERUSALEM!.
-const RETIRED: Array[String] = ["2.1-helmet"]
+##
+## "3.1-venice" (SV-Bowl prompt 04) recorded the TS's walk behind Pierre: the bell's CLONG. over the player every BELL_EVERY, his three
+## lines. The bell now rings the moment the campanile is first in the view and its caption stands over the tower, and the treats the
+## scene reserves for the quay change what the player eats and so when Pierre waits: the case's clock and Pierre's places cannot hold.
+## Its replacement is test_venice_debt.gd (the bell, its source in the view on three screen shapes, Pierre's lines at the campo, the
+## Piazzetta and the Molo, the opt-in arcs).
+const RETIRED: Array[String] = ["2.1-helmet", "3.1-venice"]
 
 
 func _run(name_of: String) -> void:
@@ -371,8 +414,7 @@ func test_every_case_of_the_fixture_has_its_test() -> void:
 	for c: Dictionary in Fixtures.load("levels_2_3/hooks")["cases"]:
 		if not RETIRED.has(str(c["name"])):
 			names.append(c["name"])
-	check_eq(names, ["2.2-vow", "2.3-armour", "3.1-venice", "3.1-pulley", "3.2-island", "3.3-weeping",
-		"3.4-council"])
+	check_eq(names, ["2.2-vow", "2.3-armour", "3.1-pulley", "3.2-island", "3.3-weeping", "3.4-council"])
 
 
 ## 2.2: the field, Fulk and the crowd; a vow too far, then drowned, then heard in three lulls (once a lull), the crowd
@@ -386,11 +428,6 @@ func test_2_2_the_vow() -> void:
 ## third), then the farms.
 func test_2_3_the_armour_and_the_road() -> void:
 	_run("2.3-armour")
-
-
-## 3.1: Venice behind Pierre: the bell's CLONG. every BELL_EVERY, his lines at the campo, the Piazzetta and the Molo.
-func test_3_1_venice_behind_pierre() -> void:
-	_run("3.1-venice")
 
 
 ## 3.1: the pulley on the pier: nothing far off or for a LOOK, the hint once near it, played by the scene's press and by

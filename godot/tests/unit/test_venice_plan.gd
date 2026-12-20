@@ -924,11 +924,53 @@ static func _listed() -> Array[String]:
 
 ## The lines said, read from ch3.gd: the Godot chapter (the TS test reads ch3.ts; ch3.gd says the same lines in the same
 ## order: `test_ch3_gd_says_the_lines_ch3_ts_says`).
+## The lines SV-Bowl prompt 04 cut or rewrote on purpose (the kit's copy for 3.1 to 3.4), as the TS's plan data and fixture hold them
+## ("<scene> <speaker> <the line's start>"): the new line that takes the place of the old one in the same order, or "" for a line that
+## is no longer said (a cut, or one that is now an objective or a notice). The plan data (`data/plans/venice.json`, written by
+## scripts/venice/) and the fixture stay the TS's; the places where the lines are said, which the plan checks, are the same.
+const CHANGED_LINES: Array = [
+	["3.1 sbrimbrulon STAY BEHIND ME", ""],
+	["3.2 marshal I SIGNED IT MYSELF", "3.2 marshal I SIGNED FOR 85,000 MARKS. WHERE IS MY ARMY?"],
+	["3.2 marshal A MARK IS NOT A COIN", ""],
+	["3.2 marshal THE WHOLE ARMY DID NOT COME", ""],
+	["3.2 sbrimbrulon THE DOGE HAS MEN ON THE ISLAND", ""],
+	["3.2 sbrimbrulon A FULL BOWL", ""],
+	["3.2 marshal AGAIN. THIS TIME THE GREAT LORDS", ""],
+	["3.2 marshal SIX TENTS", "3.2 marshal SIX TENTS? THE WHOLE ISLAND, LITTLE KNIGHT."],
+	["3.2 marshal THEN ONE OF US IS WRONG", "3.2 marshal THEN ONE OF US IS WRONG, AND IT IS NOT THE ONE WHO SIGNED."],
+	["3.3 marshal I WAS AT THE FRONT", "3.3 marshal NO MONEY. JUST A PLEA FOR JERUSALEM. TAKE MY PLACE."],
+	["3.3 marshal THAT IS HOW IT WAS", "3.3 marshal THEY PROMISED THE SHIPS. WE PROMISED THE MONEY."],
+	["3.4 doge YOU ORDERED SHIPS", ""],
+	["3.4 doge AND UNTIL YOU PAY", "3.4 doge UNTIL YOU PAY, NOBODY LEAVES. NOT A LOAF CROSSES THE LAGOON."],
+	["3.4 sbrimbrulon THE DOGE SAYS NO BREAD", ""],
+	["3.4 sbrimbrulon HALF A LOAF TODAY", "3.4 sbrimbrulon HALF A LOAF TODAY. TOMORROW TOO."],
+	["3.4 doge I AM OLD AND I CANNOT SEE", "3.4 doge I AM OLD AND BLIND. I WILL GO. SOMEBODY HAS TO STEER."],
+]
+
+
+## A TS list (the fixture's `said` or `listed`, the plan's `_listed()`) with CHANGED_LINES applied: a line that starts with a changed
+## one is replaced by the new line, or dropped.
+static func _changed(lines: Array) -> Array[String]:
+	var out: Array[String] = []
+	for l: Variant in lines:
+		var line: String = str(l)
+		var kept: bool = true
+		for c: Array in CHANGED_LINES:
+			if line.begins_with(str(c[0])):
+				kept = false
+				if str(c[1]) != "":
+					out.append(str(c[1]))
+				break
+		if kept:
+			out.append(line)
+	return out
+
+
 func test_lists_every_line_said_in_3_1_to_3_4_by_somebody_on_the_stage_and_only_those() -> void:
 	var said: Array[String] = _said_gd(_ch3_gd())
 	# Pierre follows him at 1.6 from the end of his walk in 3.1 (the call after it): said beside him.
 	var beside: Array[String] = ["3.1 sbrimbrulon NOW TURN AROUND"]
-	var listed: Array[String] = _listed()
+	var listed: Array[String] = _changed(_listed())
 	var prefixes: Array[String] = listed + beside
 	var unlisted: Array[String] = []
 	for l: String in said:
@@ -1134,7 +1176,7 @@ func test_fixture_said() -> void:
 	said.assign(_said_gd(_ch3_gd()))
 	var listed: Array = []
 	listed.assign(_listed())
-	check_eq(said, fx["said"], "said")
+	check_eq(said, _changed(fx["said"]), "said")
 	check_eq(listed, fx["listed"], "listed")
 
 
@@ -1144,6 +1186,5 @@ func test_ch3_gd_says_the_lines_ch3_ts_says() -> void:
 	var gd: Array[String] = _said_gd(_ch3_gd())
 	check(gd.size() > 0, "ch3.gd: lines said")
 	var fx: Array = Fixtures.load("venice_plan/said")["said"]
-	var want: Array[String] = []
-	want.assign(fx)
+	var want: Array[String] = _changed(fx)
 	check_eq(gd, want)

@@ -169,7 +169,7 @@
     "belly": {
       "treats": 838,
       "poops": 29,
-      "shooed": 15,
+      "shooed": 14,
       "digestion": 33
     },
     "abilities": [
@@ -177,7 +177,7 @@
       "knight"
     ],
     "coins": 10,
-    "playTime": 2192.366666666971,
+    "playTime": 2193.0000000003124,
     "savedAt": 1767268800000,
     "notice": null
   }

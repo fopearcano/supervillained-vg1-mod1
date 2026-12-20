@@ -117,7 +117,7 @@ static func follow_leader(o: Dictionary) -> Step:
 		Helpers._follow_reset(st, ctx)
 	var on_update: Callable = func(ctx: StoryScene, w: WalkStep.WalkState, dt: float) -> void:
 		Helpers._follow_update(st, ctx, w, dt)
-	return S.walk({
+	var walk: Dictionary = {
 		"objective": o.get("objective"),
 		"action": o.get("action"),
 		"onAction": o.get("onAction"),
@@ -130,7 +130,13 @@ static func follow_leader(o: Dictionary) -> Step:
 		"pilot": pilot,
 		"onReset": on_reset,
 		"onUpdate": on_update,
-	})
+	}
+	# Godot-only, opt-in (SV-Bowl prompt 04): the treats a scene reserves on the walk that lays the stage, and the ones it
+	# clears from a stealth walk's way (story/walk/forage.gd); absent, the walk is as it was.
+	for k: String in ["treatArcs", "treatClear"]:
+		if o.has(k):
+			walk[k] = o[k]
+	return S.walk(walk)
 
 
 static func _follow_plan(st: FollowState, ctx: StoryScene, a: Actor) -> Array[Follow.FollowWaypoint]:

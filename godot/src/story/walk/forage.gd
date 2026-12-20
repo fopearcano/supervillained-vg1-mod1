@@ -56,15 +56,23 @@ class ForageWalk extends RefCounted:
 	## lays the stage. Each legal one (see `_reserve`) takes one of the stage's own treats and the rest are laid as
 	## before, clear of them; empty (every other walk) changes nothing.
 	var arcs: Array[SvProjection.Vec2]
+	## Godot-only, opt-in (the walk's `treatClear`; 3.4's stealth walks, SV-Bowl prompt 04): the treats lying within `clear_radius`
+	## of any of these points are removed when the walk starts, so that none lies on the way he must keep quiet on. Empty
+	## (every other walk) changes nothing.
+	var clear_at: Array[SvProjection.Vec2]
+	var clear_radius: float
 
 	func _init(p_lay: bool, p_goal: SvProjection.Vec2, p_things: Array[SvProjection.Vec2], p_kit: String,
-			p_raiders: bool, p_arcs: Array[SvProjection.Vec2] = []) -> void:
+			p_raiders: bool, p_arcs: Array[SvProjection.Vec2] = [], p_clear_at: Array[SvProjection.Vec2] = [],
+			p_clear_radius: float = 0.0) -> void:
 		lay = p_lay
 		goal = p_goal
 		things = p_things
 		kit = p_kit
 		raiders = p_raiders
 		arcs = p_arcs
+		clear_at = p_clear_at
+		clear_radius = p_clear_radius
 
 
 ## The autopilot's advice (the TS's `{ target: Point | null; bark: boolean }`).
@@ -239,6 +247,8 @@ func begin(ctx: StoryScene, walk: ForageWalk) -> void:
 		_lay(ctx, walk)
 	else:
 		_clear_around(walk)
+	if not walk.clear_at.is_empty():
+		_clear_near(walk)
 	if walk.kit != "":
 		_hide_kit(ctx, walk)
 	_raid_in = Config.STORY.RAIDER.AFTER if walk.raiders and not _raider_defs(ctx).is_empty() else INF
@@ -469,6 +479,16 @@ func _clear_around(walk: ForageWalk) -> void:
 					break
 		if hit:
 			_remove_treat(t)
+
+
+## Godot-only (the walk's `treatClear`): nothing lying within the walk's clear radius of the points it names.
+func _clear_near(walk: ForageWalk) -> void:
+	var r2: float = walk.clear_radius * walk.clear_radius
+	for t: Items.Treat in _treats.duplicate():
+		for q: SvProjection.Vec2 in walk.clear_at:
+			if (t.gx - q.x) * (t.gx - q.x) + (t.gy - q.y) * (t.gy - q.y) < r2:
+				_remove_treat(t)
+				break
 
 
 func _remove_treat(t: Items.Treat) -> void:
