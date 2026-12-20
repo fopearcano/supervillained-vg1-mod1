@@ -6,7 +6,7 @@ Paste the kit's `Prompts/04-Venice.txt` body, plus this context (edit the SHAs i
 Execute only SV-Bowl prompt 04, whose full text is SV-Bowl/Prompts/04-Venice.txt in the repo (read it first). Do it locally on bowl-and-character and do not start 05.
 
 Session context (read before the task):
-- Branch: bowl-and-character. HEAD should be the SHA that `SV-Bowl/Run/STATUS.md` names as "Last good revision" (03: 3b679fe), on top of 2126c77 (02's captures), 5314f6a (02), b11d17f (01), 63faa6f (the kit), a48eab3 (the port).
+- Branch: bowl-and-character. HEAD should be the SHA that `SV-Bowl/Run/STATUS.md` names as "Last good revision" (03: 3b679fe, then 51cd296), on top of 2126c77 (02's captures), 5314f6a (02), b11d17f (01), 63faa6f (the kit), a48eab3 (the port).
   FIRST, because a fresh container's clone can be behind the remote: `git fetch origin bowl-and-character && git merge --ff-only origin/bowl-and-character`, then `git status --short --branch` and `git log --oneline -5`. If HEAD still differs from STATUS.md's SHA, or the merge refuses, stop and report.
 - SV-Bowl/ is TRACKED in HEAD. No commit of this batch may touch SV-Bowl/. Stage by explicit paths, never git add -A.
 - SV-Bowl/Run/ is NOT in the clone: restore it first, exactly as `README-RESTORE.md` says (it is in the notes branch; if the notes branch ends before STATUS.md's last prompt, say so).
