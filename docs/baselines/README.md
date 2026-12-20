@@ -131,3 +131,6 @@ that carries it).
   stream, so levels 3 to 8 move by -8 to +6 s, level 2's action time is 266 s against 256, the 2.3 spurs are not scented in the "first" run (kit 8/12 against 9/12) and
   game time is 36.2 min against 36.1, no page error, ending KNIGHT. The chapter fixtures it needed were written by `npm run record-chapters` (`--head` is new).
   DECISIONS.md, "The vow and the armour".
+- **The two captures of prompt 03 recorded (SV-Bowl, 2026-12-20, the owner's OK, a commit of its own).** `npm run lock -- record pixels --only
+  story-2.1-helm,story-2.3-second-pickup`, run on the commit that rewrote 2.1, 2.2 and 2.3 and on nothing else: the objective WALK TO THE GATE.
+  KEEP YOUR HEAD UP. with the Treats on 2.1's plain (draws 396 -> 372), and GET THE SWORD, BELT AND SHIELD. (559 -> 535). `check pixels` holds for all 51.
