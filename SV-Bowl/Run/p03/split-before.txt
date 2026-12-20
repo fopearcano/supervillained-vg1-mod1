@@ -1,0 +1,4 @@
+SPLIT 2.1: walk 16.7 s, reading 3.9 s, other 0.0 s | 4 lines, 4 cards, 0 questions, 71 words | treats eaten 13
+SPLIT 2.2: walk 85.2 s, reading 8.7 s, other 0.1 s | 12 lines, 5 cards, 1 questions, 267 words | treats eaten 43
+SPLIT 2.3: walk 164.9 s, reading 11.5 s, other 0.2 s | 13 lines, 11 cards, 0 questions, 367 words | treats eaten 94
+(2126c77's scripts, the harness of godot/tests/unit/test_vow_and_armour.gd, "first" answers, seed 1, steps at 60/s)

@@ -1,0 +1,4 @@
+MUTANT door-range: 0 tests, 1 failures
+MUTANT gate-stays: 0 tests, 1 failures
+MUTANT no-arcs-2-2: 2 tests, 1 failures
+restored: yes

@@ -1,0 +1,6 @@
+SPLIT 2.1: walk 19.4 s, reading 2.4 s, other 0.0 s | 4 lines, 1 cards, 0 questions, 36 words | treats eaten 23
+WALKS 2.1: WALK TO THE GATE. KEEP YOUR HEAD UP. 19.4
+SPLIT 2.2: walk 85.8 s, reading 5.3 s, other 1.8 s | 7 lines, 3 cards, 1 questions, 80 words | treats eaten 30
+WALKS 2.2: SHOUT YOUR VOW IN THE PAUSES. 24.7 | GET THE ALMS TO THE BOX BEFORE THE CUTPURSES DO. 61.0
+SPLIT 2.3: walk 163.7 s, reading 6.7 s, other 0.2 s | 7 lines, 7 cards, 0 questions, 116 words | treats eaten 64
+WALKS 2.3: BARK JACK AND HIS LADS OFF THE ROAD. 4.7 | GET THE SWORD, BELT AND SHIELD. 4.3 | CHARGE! RUN DOWN THE ROAD. 1.7 | SPAR UNTIL ALL THREE SQUIRES YIELD 5.5 | FOLLOW PIERRE TO VENICE. 5.5 | BREAD FROM FARMS. WATER FROM THE STREAM. 142.1

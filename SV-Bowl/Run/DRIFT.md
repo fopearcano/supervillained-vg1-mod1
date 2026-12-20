@@ -65,3 +65,19 @@ Kit = `SV-Bowl/` as committed in `63faa6f`. Port = the live game. The port is au
 | new | 7 pixel captures differ by design and are not re-recorded (REVISION-LOG entry 02, Locks) |
 | open | 1.3's entry card still reads FOR ZAMPANO THERE IS A TOLL (framing, prompt 13); 8.4 has no bowl (prompt 12) |
 
+
+## After prompt 03 (the vow and the armour)
+
+| # | Status |
+|---|---|
+| C-toll-lean | unchanged: the 2.2 pug takes his toll with the existing facing and the `eat` clip (a paw over the denier); the stand is 0.6 tiles up-screen of it and clear (tested for the pug's pocket); no new pose |
+| C-toll-snd | unchanged: the toll plays "warning" at the go and "laser" at the take, the lawn's CLONG is text + "hit"; a bell/bucket distinction is for 04 and 05 |
+| C-toll-79 / C-8.4 / C-8.3 | not touched (11, 12) |
+| new | the kit's "frame the receding gate": there was no gate movement in 2.1 (only a card); the gate prop (the stage's `Q`) now slides 1.5 tiles away from marker 1 as he comes within 6 tiles (its collision stays where it was: the drawing moves) |
+| new | the overheard Egypt plan was one long popup every 3.2 s (1.2 s on screen); it is two short popups from the house on the corridor, once. `levels_2_3/hooks` "2.1-helmet" is retired (named in `test_ch2_ch3_hooks.gd`), its helm assertions are in `test_vow_and_armour.gd` |
+| new | the kit's alms "pockets" are six `area` things (two by the south entrance, one in each corner, the lists); the pennon's hideout moved with the things (`test_forage.gd` CHANGED_ON_PURPOSE) |
+| new | the kit's "circuit of farms" was tried and reverted (shorter by a seventh): REVISION-LOG entry 03, Measurements |
+| new | `scripts/godot/test.sh`: timeout 1800 s (the suite takes 15 min here) |
+| new | `docs/STORY-SOURCES.md` / `Names.OLD_WORDS`: THE GENERAL PASSAGE and CRUCESIGNATI are no longer spoken in the dream (the kit's copy); they stay in the word list |
+| open | the shared entry cards (`happens`) of 2.1-2.3 are still the TS's (13); the toll's line "SIGNOR VILLANO. YOU KNOW THE TOLL." still opens with the title the lawn dropped (the five errands share `Errand.TOLL_LINES`: 04-07 and 11 decide) |
+| open | two pixel captures differ by design and wait for the owner's OK: `story-2.1-helm`, `story-2.3-second-pickup` |

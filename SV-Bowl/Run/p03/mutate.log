@@ -1,0 +1,12 @@
+MUTANT door-range: 0 tests, 1 failures
+MUTANT gate-stays: 0 tests, 1 failures
+MUTANT visor-starts-up: 1 tests, 1 failures
+MUTANT vow-binds-late: 1 tests, 2 failures
+MUTANT no-wait: 1 tests, 2 failures
+MUTANT need-17: 1 tests, 1 failures
+MUTANT no-toll: 1 tests, 3 failures
+MUTANT knight-9: 1 tests, 1 failures
+MUTANT taunt-far: 1 tests, 2 failures
+MUTANT no-arcs-2-2: 2 tests, 0 failures
+MUTANT farm-arcs-gone: 1 tests, 1 failures
+restored: yes
