@@ -6757,3 +6757,33 @@ ledger `STATUS.md`, `FILES.md`, the phases, the working notes). What phase 18 de
 - **Not done / pending:** every human observation (PLAYBACK-04.md); three of the 51 pixel captures differ by design and are NOT re-recorded here (never with a game change; the owner's
   OK): `story-3.4`, `story-3.4-new`, `story-3.4-globe` (the first frame of the food walk: the objective copy BRING THE BOATS' FOOD TO THE TENTS. and Pierre's notice over it; draws 252 -> 204):
   `npm run lock -- record pixels --only story-3.4,story-3.4-new,story-3.4-globe` once approved, in a commit of its own. The two playtests and their saves hold against the re-recorded baselines.
+
+## The sea: scenes 4.1, 4.2, 4.3 (SV-Bowl prompt 05, 2026-12-20; the owner's kit, not yet seen)
+
+- **What changed on purpose** (godot/src/content/campaign/chapters/ch4.gd; docs/STORY.md rows 4.1 to 4.3): the kit's dialogue and staging for the sea. **4.1**: no card and no speech
+  before the walk (the two cards and Watson's two long lines are gone); Watson's first order (BISCUIT, WATER, ROPE. TO THE GALLEYS, MAN.) is said over him as the scene opens and is
+  the objective's copy (BISCUIT, WATER AND ROPE TO THE GALLEYS.); ALL ABOARD, MAN. NOW THEY SING. kept; WALK TO THE BOW.; SHIELD UP ON THE BEAT, MAN. right before the count-in;
+  GO TO THE STERN. WATCH VENICE GO.; THE SAIL FILLS card gone; the question, the answer and the ship's memory as before. **4.2**: THIRSTY HORSES BELOW, MAN. EASY WITH THAT SKIFF.;
+  FEED THE THREE HORSES BELOW DECK.; the horses' cards cut to HE BITES THE PAW A LITTLE. / TOO SICK TO EAT. HE DRINKS. / HE LOOKS DOWN A LONG WAY.; after the last horse,
+  whichever it was, (NOW I AM THIRSTY TOO.), then the bucket beside him slides out of reach as the lawn's bowl did (Watson's sideways shift: the `hit`, 0.3 s along the screen's width,
+  the CLONG. over its new place, half a second, then OOPS, MAN.); the narration of the trick is gone; the memory line as before. **4.3**: EVERYBODY KNOWS. NOBODY AGREES.; the four men
+  each at a place along the deck from the stern to the bow (the marshal at the bow); ZARA FOR VENICE. IN RETURN THE DOGE WAITS FOR HIS MONEY.; AND JERUSALEM? kept; IF THE HOST BREAKS UP,
+  NOBODY GOES ANYWHERE.; the squall is one card (A SQUALL / THE DECKS ARE CLOSE ENOUGH TO CROSS.) and one order (CROSS THE DECKS FOR BISCUIT, ROPE AND WATER., also said over the marshal);
+  THAT IS WHAT HOLDS US TOGETHER. BISCUIT. straight into the rowing's count-in; the ZARA card after the last stroke; the fifth destination as before. Every number, effect, flag and
+  unlock is as before (22 of 26 stores, 8 of 12 beats, +8 / +2 for the parade, +4 / +2 for the skiff, +4 / +1 for the rowing, `heardZara`, 18 of 19 stores). The shared entry cards
+  (`happens`) of 4.1 to 4.3 are untouched (the framing pass, prompt 13).
+- **Play, not only words** (ADAPTATION): the walk option `treatArcs` (prompt 01) on 4.1's quays (two sweeps of Treats round Jack's plaza, six tiles from him, meeting at the lane mouths
+  south of him) and on 4.3's squall (the gangplanks, two ways on to where Watson squats); **4.1's seven water skins** now lie in the south square, behind the lanes that run past
+  Jack (they lay over the whole plaza), so the group crosses an obstacle and a rival; no district can be left out (the quota, 22 of 26, is more than the three districts' stores
+  but any one). **4.3's four men** stand along the deck instead of in a knot at the bow. **One local engine workaround, no engine change** (`Ch4.hold_last_card`): in a walk the card of
+  the pickup that ends the walk is cut off by the walk's own end in the same update (the runner starts the card, then reads the walk's "done" and goes on past it), so the TS's
+  last rumour (the knight's debt objection) and the third horse (Pierre's) were never heard; the two walks hold their end one update. Other walks' last cards are as they were.
+  The skiff's last beat (`Ch4.shove_plan`) is worked out from where he stands at the last stall: the bucket on his right as the bowl lay on the lawn, Watson beyond it, on his left or
+  in front of him or with a shorter slide where the deck's edge, a mast or a horse drawn over it leaves no room (tested at the three stalls, eight angles and two distances each).
+  Watson comes aboard after the skiff and keeps by him while he feeds them.
+- **Fixtures, recorded Godot-side** (`npm run record-chapters --only=4.1,4.2,4.3 --literals=ch4 --head`): `campaign/{skeleton,text}/{4.1,4.2,4.3}.json`, `literals/ch4.json`. Kept as the TS recorded
+  them, with named tables: `level_4/hooks` (`test_ch4_hooks.gd`: `PICKS`, `RENAMED`, `ADDED_POPUPS`; "4.2-horses" retired for `test_sea.gd`, which holds the bucket at every last stall after a clean
+  and a swamped crossing), `level_4/games` (`GAME_AT`: two games' places in the script), `errand/calls` (`test_errand.gd` `CHANGED_ON_PURPOSE`: 4.1's objective and water skins, 4.3's objective),
+  `test_forage.gd` (the saddle's hideout moved with the water skins), `test_band_steps.gd` (the stern's objective).
+- **Not done / pending:** every human observation (PLAYBACK-05.md): the bucket's recognition muted, the thirst, the rumours' places, the Treat sweeps; the autopilot's walking time of the three
+  scenes rose by about four seconds and forced reading fell by about three (see docs/baselines/README.md): QA.md step 5 applies if a human run confirms a shortfall.

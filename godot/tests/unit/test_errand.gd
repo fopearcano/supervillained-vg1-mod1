@@ -546,7 +546,9 @@ static func _treats() -> Dictionary:
 ## SV-Bowl prompt 03 changed these keys of the TS's errands on purpose (the fixture is the TS's, frozen; test_vow_and_armour.gd
 ## holds the new values): 2.2's objective (the sheet's wording) and its alms by six pockets round the field, 2.3's objective.
 ## SV-Bowl prompt 04 (test_venice_debt.gd holds the new values): 3.2's and 3.4's objectives (the sheet's wording).
-const CHANGED_ON_PURPOSE: Dictionary = {"2.2": ["objective", "things"], "2.3": ["objective"], "3.2": ["objective"], "3.4": ["objective"]}
+## SV-Bowl prompt 05 (test_sea.gd holds the new values): 4.1's objective and its water skins (in the south square behind Jack's lane mouths), 4.3's objective.
+const CHANGED_ON_PURPOSE: Dictionary = {"2.2": ["objective", "things"], "2.3": ["objective"], "3.2": ["objective"], "3.4": ["objective"],
+	"4.1": ["objective", "things"], "4.3": ["objective"]}
 
 
 ## Every errand of the chapters, as their scripts note them (S recording), equals the fixture's def (what errandPickups

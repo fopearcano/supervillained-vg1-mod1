@@ -147,3 +147,12 @@ that carries it).
 - **The three captures of prompt 04 recorded (SV-Bowl, 2026-12-20, the owner's OK, a commit of its own).** `npm run lock -- record pixels --only story-3.4,story-3.4-new,story-3.4-globe`, run on
   the commit that rewrote 3.1 to 3.4 and on nothing else: the food walk's first frame with the objective BRING THE BOATS' FOOD TO THE TENTS. and Pierre's notice (draws 252 -> 204).
   `check pixels` holds for all 51.
+- **The sea: 4.1 to 4.3 (SV-Bowl prompt 05, 2026-12-20; the owner's kit, not yet seen).** The two playtests and their saves recorded again (`npm run lock -- record playtest`), on the commit
+  that rewrote 4.1, 4.2 and 4.3 and on nothing else. The pixels were **not**: `check pixels` holds for 50 of the 51 captures and fails for one, from the one scene's visible copy:
+  `story-4.1` (the first frame of the quays' walk: the objective BISCUIT, WATER AND ROPE TO THE GALLEYS.; draws 252 -> 204). It is recorded again only on the owner's OK and apart from the
+  game change (`npm run lock -- record pixels --only story-4.1`). Why the playtests moved: 4.1 loses two cards, Watson's two long lines and the sail card, lays sixteen reserved Treats in two
+  sweeps round Jack's plaza and its seven water skins in the south square (walk 136 s from 133; 29 Treats eaten from 50); 4.2 gains Watson aboard, the bucket's slide and the third horse's card
+  (14 s from 12); 4.3 loses about 90 words and the squall's two speeches, its four men stand along the deck (walk 66 s from 65) and its planks hold Treats; every scene after draws from a shifted
+  stream, so levels 5 to 8 move by -6 to +0 s (level 7 -4 s, level 8 -2 s), level 4's action time is 242 s against 237, game time 36.1 min against 36.3, no page error, ending KNIGHT. **The whole
+  game is 0.2 min shorter by the autopilot's clock** (level 4 is 4 s longer; the rest is the shifted random stream, not a change of play): QA.md step 5 applies if a human run confirms it.
+  The chapter fixtures it needed were written by `npm run record-chapters` (`--head`). DECISIONS.md, "The sea".

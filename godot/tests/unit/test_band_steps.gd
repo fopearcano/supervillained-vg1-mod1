@@ -685,7 +685,7 @@ func test_band_spot_and_band_walk_record_as_the_ts() -> void:
 	S.begin_recording()
 	var spot: Dictionary = BandSteps.band_spot(def)
 	var token: Step = BandSteps.band_walk(spot, {
-		"objective": "GO TO THE STERN AND WATCH VENICE GO",
+		"objective": "GO TO THE STERN. WATCH VENICE GO.",
 		"action": "BARK",
 		"goal": {"reach": "4", "label": "THE STERN"},
 		"onUpdate": func(_ctx: StoryScene, _w: WalkStep.WalkState, _dt: float) -> void: pass,

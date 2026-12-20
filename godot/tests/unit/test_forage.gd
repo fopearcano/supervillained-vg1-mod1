@@ -332,7 +332,8 @@ static func _def_of(errands: Dictionary, piece: Kit.KitPiece) -> Dictionary:
 	return {}
 
 ## Kit pieces whose hideout changed on purpose with their errand's things (the fixture is the TS's, frozen).
-const CHANGED_ON_PURPOSE: Array[String] = ["pennon"]
+## SV-Bowl prompt 05: the saddle's too (4.1's water skins moved into the south square, which moves what its hideout keeps clear of).
+const CHANGED_ON_PURPOSE: Array[String] = ["pennon", "saddle"]
 
 func test_hides_each_kit_piece_on_its_errand_stage_far_off_clear_of_where_he_starts_and_of_the_errand_s_things() -> void:
 	var errands: Dictionary = _errands_by_scene()

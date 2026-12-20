@@ -283,7 +283,7 @@ func _case(c: Dictionary, fx: Dictionary) -> void:
 		return
 	var all: Array[Step] = sub.script_fn.call()
 	var picked: Array[Step] = []
-	for k: Variant in c["picks"]:
+	for k: Variant in PICKS.get(name_of, c["picks"]):
 		picked.append(all[int(k)])
 	var mine: CampaignTypes.SubLevelDef = CampaignTypes.SubLevelDef.new(sub.id, sub.title, sub.happens, sub.source,
 		func() -> Array[Step]: return picked)
@@ -321,7 +321,7 @@ func _case(c: Dictionary, fx: Dictionary) -> void:
 			_:
 				failures.append("%s: unknown op %s" % [current, what])
 		var got: Dictionary = _record(game, scene, sounds, extra)
-		var d: String = _diff(got, records[k], "%s op %d %s" % [name_of, k, JSON.stringify(op)])
+		var d: String = _diff(_without_additions(got), _renamed(records[k]), "%s op %d %s" % [name_of, k, JSON.stringify(op)])
 		if d != "":
 			failures.append("%s: %s" % [current, d])
 			break
@@ -330,6 +330,61 @@ func _case(c: Dictionary, fx: Dictionary) -> void:
 	game.audio = audio_was
 	sounds.free()
 	_end(game)
+
+
+## SV-Bowl prompt 05 rewrote 4.1, 4.2 and 4.3 on purpose (cards and lines cut, objectives shortened, Watson's and the marshal's orders said over
+## them, the bucket's slide). The fixture is the TS's, frozen, and stays as it is; the cases are held to what the TS recorded for everything the
+## rewrite did not mean to move (the draws, the actors, the band's things, the trumpeter's bell, the walks' state), with the differences named:
+## - `PICKS`: the steps a case runs, as indices into the live script (the fixture's `picks` index the TS's: four steps fewer in 4.1);
+## - `RENAMED`: the words that changed (an objective); applied to the fixture's expectation;
+## - `ADDED_POPUPS`: the two orders said over Watson and the marshal as the scene's first step runs (the popup and the say), left out of the live record.
+const PICKS: Dictionary = {
+	"4.1-trumpet": [3, 4, 8, 9, 10],
+	"4.1-bell-edges": [3, 4, 8, 9, 10],
+	"4.1-no-trumpet": [3, 8, 9, 10],
+}
+const RENAMED: Dictionary = {
+	"WALK THE LENGTH OF THE DECK": "WALK TO THE BOW.",
+	"GO TO THE STERN AND WATCH VENICE GO": "GO TO THE STERN. WATCH VENICE GO.",
+}
+const ADDED_POPUPS: Array[String] = ["BISCUIT, WATER, ROPE. TO THE GALLEYS, MAN.", "BRING BACK BISCUIT, ROPE AND WATER SKINS."]
+## "4.2-horses" recorded the TS's last beat: Watson in his boat at marker 5 all through, the bucket put 0.8 and 0.4 beside him and moved
+## 1.6 and 0.8 at once, "(HE DRAGS THE BUCKET JUST OUT OF REACH.) OOPS, MAN.". Watson now comes aboard after the skiff and keeps by him,
+## and the bucket slides as the bowl did: its replacement is test_sea.gd (every last stall after a clean and a rough crossing).
+const RETIRED: Array[String] = ["4.2-horses"]
+## Where each `mini()` step sits in the live script (its index in the TS's script is the fixture's `k`).
+const GAME_AT: Dictionary = {"4.1": [11, 7], "4.3": [14, 12]}
+
+
+static func _renamed(v: Variant) -> Variant:
+	if v is String:
+		return RENAMED.get(v, v)
+	if v is Array:
+		var out: Array = []
+		for x: Variant in v:
+			out.append(_renamed(x))
+		return out
+	if v is Dictionary:
+		var d: Dictionary = {}
+		for k: Variant in v:
+			d[k] = _renamed(v[k])
+		return d
+	return v
+
+
+## The live record without what the rewrite adds (ADDED_POPUPS).
+static func _without_additions(rec: Dictionary) -> Dictionary:
+	var popups: Array = []
+	for n: Variant in rec["popups"]:
+		if not ADDED_POPUPS.has(str(n)):
+			popups.append(n)
+	rec["popups"] = popups
+	var says: Array = []
+	for s: Variant in rec["says"]:
+		if not ADDED_POPUPS.has(str((s as Array)[0])):
+			says.append(s)
+	rec["says"] = says
+	return rec
 
 
 func _run(name_of: String) -> void:
@@ -344,8 +399,9 @@ func _run(name_of: String) -> void:
 func test_every_case_of_the_fixture_has_its_test() -> void:
 	var names: Array = []
 	for c: Dictionary in Fixtures.load("level_4/hooks")["cases"]:
-		names.append(c["name"])
-	check_eq(names, ["4.1-quays", "4.1-trumpet", "4.1-bell-edges", "4.1-no-trumpet", "4.2-horses", "4.3-deck-to-deck"])
+		if not RETIRED.has(str(c["name"])):
+			names.append(c["name"])
+	check_eq(names, ["4.1-quays", "4.1-trumpet", "4.1-bell-edges", "4.1-no-trumpet", "4.3-deck-to-deck"])
 
 
 ## 4.1: the quays and Watson waiting at 1, idle, facing Zampanò.
@@ -372,10 +428,7 @@ func test_4_1_no_trumpet() -> void:
 	_run("4.1-no-trumpet")
 
 
-## 4.2: the horses stood at 8, 2 and 7 as variants 0, 1 and 2; fed; the bowl beside him, then moved by Watson with a
-## CLONG. (the 'hit' sound) said over its new place.
-func test_4_2_the_horses_and_the_bowl() -> void:
-	_run("4.2-horses")
+## 4.2's "4.2-horses" is retired (RETIRED above): test_sea.gd holds the horses and the bucket.
 
 
 ## 4.3: deck to deck, Zampanò at S facing N, the marshal at 1, idle, facing him.
@@ -402,6 +455,11 @@ static func _game_record(id: String, k: int, st: MiniGame.MiniGameStep) -> Dicti
 ## nothing else reads which game a scene's factory makes.)
 func test_level_4_s_mini_steps_make_the_ts_games() -> void:
 	var want: Array = Fixtures.load("level_4/games")["games"]
+	# The steps before a game moved (SV-Bowl prompt 05: GAME_AT): the fixture's index is the TS's.
+	for g: Dictionary in want:
+		var at: Variant = GAME_AT.get(str(g["sub"]))
+		if at != null and int(g["k"]) == int(at[0]):
+			g["k"] = float(at[1])
 	var got: Array = []
 	for sub: CampaignTypes.SubLevelDef in Ch4.CH4.sub_levels:
 		var steps: Array[Step] = sub.script_fn.call()
