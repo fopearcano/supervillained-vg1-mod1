@@ -156,3 +156,5 @@ that carries it).
   stream, so levels 5 to 8 move by -6 to +0 s (level 7 -4 s, level 8 -2 s), level 4's action time is 242 s against 237, game time 36.1 min against 36.3, no page error, ending KNIGHT. **The whole
   game is 0.2 min shorter by the autopilot's clock** (level 4 is 4 s longer; the rest is the shifted random stream, not a change of play): QA.md step 5 applies if a human run confirms it.
   The chapter fixtures it needed were written by `npm run record-chapters` (`--head`). DECISIONS.md, "The sea".
+- **The capture of prompt 05 recorded (SV-Bowl, 2026-12-20, the owner's OK, a commit of its own).** `npm run lock -- record pixels --only story-4.1`, run on the commit that rewrote 4.1 to 4.3
+  and on nothing else: the quays walk's first frame with the objective BISCUIT, WATER AND ROPE TO THE GALLEYS. (draws 252 -> 204). `check pixels` holds for all 51.
