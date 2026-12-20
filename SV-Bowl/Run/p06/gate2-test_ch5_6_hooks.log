@@ -1,0 +1,29 @@
+
+> supervillained@0.1.0 test
+> bash scripts/godot/test.sh test_ch5_6_hooks
+
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[environment-ink] current art: loaded 15/15 delivered zones
+ok   test_ch5_6_hooks.gd::test_every_case_of_the_fixture_has_its_test
+ok   test_ch5_6_hooks.gd::test_a_record_writes_only_what_changed
+ok   test_ch5_6_hooks.gd::test_5_1_the_marshal_moves
+[environment-ink] new art: loaded 15/15 delivered zones
+ok   test_ch5_6_hooks.gd::test_5_2_steady_the_ladder
+ok   test_ch5_6_hooks.gd::test_5_2_the_bolt_of_cloth
+ok   test_ch5_6_hooks.gd::test_5_2_below_the_walls
+ok   test_ch5_6_hooks.gd::test_5_3_the_brawl
+ok   test_ch5_6_hooks.gd::test_5_4_an_honest_letter
+ok   test_ch5_6_hooks.gd::test_5_4_a_half_honest_letter
+ok   test_ch5_6_hooks.gd::test_5_4_a_letter_of_excuses
+ok   test_ch5_6_hooks.gd::test_5_4_no_tone_written_reads_as_mixed
+FAIL test_ch5_6_hooks.gd::test_5_5_the_chalk_and_the_stub
+ok   test_ch5_6_hooks.gd::test_6_1_the_winter_camp
+ok   test_ch5_6_hooks.gd::test_6_1_the_dice
+ok   test_ch5_6_hooks.gd::test_6_1_the_half_loaf_shared
+ok   test_ch5_6_hooks.gd::test_6_2_the_trail
+ok   test_ch5_6_hooks.gd::test_6_3_pierre_followed
+ok   test_ch5_6_hooks.gd::test_6_3_the_leaders_kneel
+ok   test_ch5_6_hooks.gd::test_levels_5_and_6_s_mini_steps_make_the_ts_games
+  test_ch5_6_hooks.gd::test_5_5_the_chalk_and_the_stub: 5.5-chalk op 15 ["update",1.0].popups: =, want ["THE CHALK, WORN TO A STUB"]
+19 tests, 1 failures

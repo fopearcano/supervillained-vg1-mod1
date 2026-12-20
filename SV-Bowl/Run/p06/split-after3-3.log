@@ -1,0 +1,11 @@
+
+> supervillained@0.1.0 test
+> bash scripts/godot/test.sh test_zara
+
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[environment-ink] current art: loaded 15/15 delivered zones
+SPLIT 5.3: walk 160.0 s, games 0.0 s, reading 6.3 s, other 0.1 s | 6 lines, 6 cards, 1 questions, 122 words | treats eaten 70
+WALKS 5.3: HEAR THE ABBOT, MARSHAL AND VENETIAN. 14.8 | GET HOME THROUGH THE BRAWL. SWORD HITS COST GRACE. 8.2 | BRING BACK THE CROSSES. SWORD HITS COST GRACE. 137.0
+ok   test_zara.gd::test_the_split_of_each_scenes_time_is_measured
+1 tests, 0 failures

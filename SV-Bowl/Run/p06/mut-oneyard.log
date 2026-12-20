@@ -1,0 +1,42 @@
+
+> supervillained@0.1.0 test
+> bash scripts/godot/test.sh test_zara
+
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[environment-ink] current art: loaded 15/15 delivered zones
+ok   test_zara.gd::test_5_1_the_ordinary_run_hears_both_sides_then_asks_and_the_cut_lines_are_gone
+ok   test_zara.gd::test_5_1_both_messages_are_carried_across_and_the_marshal_walks_into_earshot
+ok   test_zara.gd::test_5_1_speaking_costs_ten_sentiment_and_a_locked_try_leaves_the_decision_usable
+METRIC 5.1 arcs: 6 of 7 laid, the stage holds 29 treats
+ok   test_zara.gd::test_5_1_the_edge_of_the_camp_is_laid_with_treats_and_the_lawn_stays_the_short_way
+ok   test_zara.gd::test_5_2_the_ladder_the_hold_and_the_cloth_run_with_no_foe_and_the_pile_is_the_objective
+METRIC 5.2 arcs: 10 of 10 laid, the stage holds 68 treats
+FAIL test_zara.gd::test_5_2_the_field_holds_26_bolts_24_beyond_the_pug_s_range_and_two_in_his_yard
+FAIL test_zara.gd::test_5_2_the_toll_stopped_by_a_bark_foiled_by_the_player_and_allowed_once
+FAIL test_zara.gd::test_5_2_a_wide_route_meets_no_toll_and_completes_the_walk
+ok   test_zara.gd::test_5_2_the_field_is_entered_with_one_line_one_notice_and_the_toll_lines_are_the_errands
+ok   test_zara.gd::test_5_3_every_claim_is_heard_whichever_is_last_and_before_the_question
+ok   test_zara.gd::test_5_3_each_answer_pays_what_it_paid_and_sets_who_is_owed
+ok   test_zara.gd::test_5_3_a_landed_sword_costs_one_grace_in_both_fights_and_a_bark_none
+METRIC 5.3 arcs: 10 of 10 laid, the stage holds 94 treats
+ok   test_zara.gd::test_5_3_the_dawn_crosses_lie_along_two_sides_of_the_fight_with_a_treat_way_round
+ok   test_zara.gd::test_5_3_the_ordinary_run_in_order_with_the_cut_lines_gone
+ok   test_zara.gd::test_5_4_the_table_has_every_word_and_each_letter_pays_its_tone_and_names_its_cause
+ok   test_zara.gd::test_5_4_a_draft_sent_back_and_rewritten_pays_once_and_low_sentiment_changes_nothing
+METRIC 5.5 arcs: 5 of 5 laid, the stage holds 30 treats
+ok   test_zara.gd::test_5_5_the_sail_is_in_hand_the_board_is_named_only_at_the_chalk_and_the_stub_is_off_the_way
+ok   test_zara.gd::test_5_5_the_stub_lies_off_both_required_legs_and_is_played_by_a_press_not_a_stop
+ok   test_zara.gd::test_5_5_the_ordinary_run_in_order
+ok   test_zara.gd::test_the_new_cards_and_notices_fit_the_view_upright_and_sideways
+ok   test_zara.gd::test_the_split_of_each_scenes_time_is_measured
+  test_zara.gd::test_5_2_the_field_holds_26_bolts_24_beyond_the_pug_s_range_and_two_in_his_yard: expected 2, got 1 two bolts in his yard
+  test_zara.gd::test_5_2_the_field_holds_26_bolts_24_beyond_the_pug_s_range_and_two_in_his_yard: expected 24, got 25 the other 24 beyond it
+  test_zara.gd::test_5_2_the_field_holds_26_bolts_24_beyond_the_pug_s_range_and_two_in_his_yard: the yard bolt (15.5, 30.5) can be gone for from 0 of 8 sides
+  test_zara.gd::test_5_2_the_toll_stopped_by_a_bark_foiled_by_the_player_and_allowed_once: a third toll starts
+  test_zara.gd::test_5_2_the_toll_stopped_by_a_bark_foiled_by_the_player_and_allowed_once: expected 1.0, got 0.0 the toll is taken
+  test_zara.gd::test_5_2_the_toll_stopped_by_a_bark_foiled_by_the_player_and_allowed_once: expected 24, got 25 one lost
+  test_zara.gd::test_5_2_the_toll_stopped_by_a_bark_foiled_by_the_player_and_allowed_once: THE USUAL APOLOGY.
+  test_zara.gd::test_5_2_the_toll_stopped_by_a_bark_foiled_by_the_player_and_allowed_once: no second toll
+  test_zara.gd::test_5_2_a_wide_route_meets_no_toll_and_completes_the_walk: expected 24, got 25 24 bolts outside the yard
+21 tests, 9 failures

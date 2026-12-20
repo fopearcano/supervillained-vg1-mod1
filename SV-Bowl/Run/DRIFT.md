@@ -111,3 +111,19 @@ Kit = `SV-Bowl/` as committed in `63faa6f`. Port = the live game. The port is au
 | new | the kit's CUT of the marshal's `KEEP THE HOST TOGETHER. THAT IS THE WHOLE ART.` is applied; the idea survives in THAT IS WHAT HOLDS US TOGETHER. BISCUIT. |
 | open | the shared entry cards (`happens`) of 4.1-4.3 are the TS's (13): 4.2's still says IT IS THIRSTY WORK, AND NOBODY THANKS HIM. WATSON IS MINDING THE BUCKET.; 4.1's the long loading speech; 5.2's and 7.9's tolls (06, 11), `Errand.TOLL_LINES` still opens with SIGNOR VILLANO. |
 | open | one pixel capture differs by design and waits for the owner's OK: `story-4.1` |
+
+## After prompt 06 (Zara)
+
+| # | Status |
+|---|---|
+| C-toll-snd | no new sound: 5.2's toll is the errand's (the paw over a bolt, `eat` clip; his demand `SIGNOR VILLANO. YOU KNOW THE TOLL.`, THE USUAL APOLOGY.); the lawn's CLONG. has no twin here |
+| C-toll-lean | unchanged: no new pose; the yard bolts have a clear stand and way for the pug from at least three of eight sides (tested) |
+| decision | 5.2's toll line is left as the five errands share it (`Errand.TOLL_LINES`, SIGNOR VILLANO. ...): VOICE.md gives Bagnaskiz mock politeness in the dream and the short demand to the lawn; no local override, no shared change |
+| new | the kit's "position eligible spent bolts so a clear turn offers an interception": two of the 26 bolts lie in the pug's yard (19.5, 17.5 and 27.5, 19.5), the 24 the walk needs beyond his range (six in the strip, five in each field, four by each of the two south-corner hounds), so a wide route by the roads (laid with Treats) never starts his toll; bark, interception, one allowed loss (spare 2 over KEEP 1) all tested |
+| new | the kit's "distribute the required bolts to choose when to cross the dogs or go wide": the south corners are the hounds' ground (9.5, 30.5 and 44.5, 38.5); the layouts tried measured the field's walk by the autopilot's clock at 77.5 s (no south corners), 81.4 s (five in each corner) and 84.1 s (the one kept: 6/5/5/4/4) against the baseline's 85.5 s: none is longer |
+| new | the kit's "spread crosses along two linked sides of the fight": six crosses along the north avenue and the east avenue of `zarastreets` in the north-east, 4 tiles apart at least; a heap of nine and then of eleven along the two avenues measured 9-10 s shorter (123.1 s and 121.6 s against 131.7 s) and was replaced by six spaced ones (137.0 s) |
+| new | 5.3's first walk (three spot pickups, no goal) now runs through `Ch4.hold_last_card`: the last claim's card was cut off by the walk's end (the TS never showed whichever claim was last) |
+| new | 5.1's marshal walks into earshot (`S.move_async` then `S.move` to marker 7, then `S.face`): the TS set him down beside the group; fixture case "5.1-marshal" retired for `test_zara.gd` |
+| new | 5.5's stub moved from the board's doorstep (10.4, 7.2) to (5.2, 11.8), three tiles off both legs; `test_ch5_6_hooks.gd` translates the fixture's expectation (STUB_MOVED) |
+| open | the shared entry cards (`happens`) of 5.1-5.5 are the TS's (13): 5.1's still says AN ABBOT READS OUT THE POPE'S PROHIBITION ... THE MARSHAL HAS A LONG MEMORY.; 5.2's still ends BAGNASKIZ TAKES HIS TOLL HERE TOO.; 7.9's toll (11) |
+| open | the five scenes' pixel captures: only `story-5.4` exists (the letter table, the envoy's line skipped); expected unchanged |

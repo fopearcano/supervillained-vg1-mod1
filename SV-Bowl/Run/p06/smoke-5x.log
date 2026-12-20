@@ -1,0 +1,54 @@
+
+> supervillained@0.1.0 smoke
+> bash scripts/godot/smoke.sh 5.1 5.2 5.3 5.4 5.5
+
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[environment-ink] new art: loaded 15/15 delivered zones
+smoke 5.1
+  ok   the full game's story (Sv.story)
+  ok   5.1: off the stage before 400 skips (16 steps [SayStep,WalkStep,Object,CardStep])
+  ok   5.1: the script ran to its end (16 steps [SayStep,WalkStep,Object,CardStep])
+ok   5.1  16 steps  [SayStep,WalkStep,Object,CardStep]
+  ok   5.1: no texture missing (none)
+runner smoke 5.1: ok (exit 0; 0 errors, 0 warnings logged, 0 environment messages ignored)
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[environment-ink] new art: loaded 15/15 delivered zones
+smoke 5.2
+  ok   the full game's story (Sv.story)
+  ok   5.2: off the stage before 400 skips (13 steps [CardStep,MiniGameStep,Object,WalkStep,SayStep])
+  ok   5.2: the script ran to its end (13 steps [CardStep,MiniGameStep,Object,WalkStep,SayStep])
+ok   5.2  13 steps  [CardStep,MiniGameStep,Object,WalkStep,SayStep]
+  ok   5.2: no texture missing (none)
+runner smoke 5.2: ok (exit 0; 0 errors, 0 warnings logged, 0 environment messages ignored)
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[environment-ink] new art: loaded 15/15 delivered zones
+smoke 5.3
+  ok   the full game's story (Sv.story)
+  ok   5.3: off the stage before 400 skips (12 steps [WalkStep,AskStep,Object,CardStep,SayStep])
+  ok   5.3: the script ran to its end (12 steps [WalkStep,AskStep,Object,CardStep,SayStep])
+ok   5.3  12 steps  [WalkStep,AskStep,Object,CardStep,SayStep]
+  ok   5.3: no texture missing (none)
+runner smoke 5.3: ok (exit 0; 0 errors, 0 warnings logged, 0 environment messages ignored)
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[environment-ink] new art: loaded 15/15 delivered zones
+smoke 5.4
+  ok   the full game's story (Sv.story)
+  ok   5.4: off the stage before 400 skips (10 steps [SayStep,MiniGameStep,Object])
+  ok   5.4: the script ran to its end (10 steps [SayStep,MiniGameStep,Object])
+ok   5.4  10 steps  [SayStep,MiniGameStep,Object]
+  ok   5.4: no texture missing (none)
+runner smoke 5.4: ok (exit 0; 0 errors, 0 warnings logged, 0 environment messages ignored)
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[environment-ink] new art: loaded 15/15 delivered zones
+smoke 5.5
+  ok   the full game's story (Sv.story)
+  ok   5.5: off the stage before 400 skips (5 steps [WalkStep,Object,CardStep,SayStep])
+  ok   5.5: the script ran to its end (5 steps [WalkStep,Object,CardStep,SayStep])
+ok   5.5  5 steps  [WalkStep,Object,CardStep,SayStep]
+  ok   5.5: no texture missing (none)
+runner smoke 5.5: ok (exit 0; 0 errors, 0 warnings logged, 0 environment messages ignored)

@@ -1,0 +1,163 @@
+
+> supervillained@0.1.0 test
+> bash scripts/godot/test.sh test_ch5_6_hooks
+
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[environment-ink] current art: loaded 15/15 delivered zones
+ok   test_ch5_6_hooks.gd::test_every_case_of_the_fixture_has_its_test
+ok   test_ch5_6_hooks.gd::test_a_record_writes_only_what_changed
+[environment-ink] new art: loaded 15/15 delivered zones
+FAIL test_ch5_6_hooks.gd::test_5_1_the_marshal_moves
+FAIL test_ch5_6_hooks.gd::test_5_2_steady_the_ladder
+FAIL test_ch5_6_hooks.gd::test_5_2_the_bolt_of_cloth
+ERROR: addActor without a stage
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] add_actor (res://src/story/engine/stage.gd:173)
+       [1] add_actor (res://src/story/engine/story_scene.gd:274)
+       [2] _start (res://src/content/campaign/chapters/errand.gd:141)
+       [3] <anonymous lambda> (res://src/content/campaign/chapters/errand.gd:131)
+       [4] start (res://src/story/steps/control.gd:23)
+       [5] next (res://src/story/engine/runner.gd:45)
+       [6] _next (res://src/story/engine/story_scene.gd:222)
+       [7] enter (res://src/story/engine/story_scene.gd:167)
+       [8] _case (res://tests/unit/test_ch5_6_hooks.gd:343)
+       [9] _run (res://tests/unit/test_ch5_6_hooks.gd:422)
+       [10] test_5_2_below_the_walls (res://tests/unit/test_ch5_6_hooks.gd:464)
+       [11] _init (res://tests/run_tests.gd:66)
+ERROR: addActor without a stage
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] add_actor (res://src/story/engine/stage.gd:173)
+       [1] add_actor (res://src/story/engine/story_scene.gd:274)
+       [2] _start (res://src/content/campaign/chapters/errand.gd:141)
+       [3] <anonymous lambda> (res://src/content/campaign/chapters/errand.gd:131)
+       [4] start (res://src/story/steps/control.gd:23)
+       [5] next (res://src/story/engine/runner.gd:45)
+       [6] _next (res://src/story/engine/story_scene.gd:222)
+       [7] enter (res://src/story/engine/story_scene.gd:167)
+       [8] _case (res://tests/unit/test_ch5_6_hooks.gd:343)
+       [9] _run (res://tests/unit/test_ch5_6_hooks.gd:422)
+       [10] test_5_2_below_the_walls (res://tests/unit/test_ch5_6_hooks.gd:464)
+       [11] _init (res://tests/run_tests.gd:66)
+ERROR: addActor without a stage
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] add_actor (res://src/story/engine/stage.gd:173)
+       [1] add_actor (res://src/story/engine/story_scene.gd:274)
+       [2] _start (res://src/content/campaign/chapters/errand.gd:141)
+       [3] <anonymous lambda> (res://src/content/campaign/chapters/errand.gd:131)
+       [4] start (res://src/story/steps/control.gd:23)
+       [5] next (res://src/story/engine/runner.gd:45)
+       [6] _next (res://src/story/engine/story_scene.gd:222)
+       [7] enter (res://src/story/engine/story_scene.gd:167)
+       [8] _case (res://tests/unit/test_ch5_6_hooks.gd:343)
+       [9] _run (res://tests/unit/test_ch5_6_hooks.gd:422)
+       [10] test_5_2_below_the_walls (res://tests/unit/test_ch5_6_hooks.gd:464)
+       [11] _init (res://tests/run_tests.gd:66)
+ERROR: addActor without a stage
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] add_actor (res://src/story/engine/stage.gd:173)
+       [1] add_actor (res://src/story/engine/story_scene.gd:274)
+       [2] _start (res://src/content/campaign/chapters/errand.gd:141)
+       [3] <anonymous lambda> (res://src/content/campaign/chapters/errand.gd:131)
+       [4] start (res://src/story/steps/control.gd:23)
+       [5] next (res://src/story/engine/runner.gd:45)
+       [6] _next (res://src/story/engine/story_scene.gd:222)
+       [7] enter (res://src/story/engine/story_scene.gd:167)
+       [8] _case (res://tests/unit/test_ch5_6_hooks.gd:343)
+       [9] _run (res://tests/unit/test_ch5_6_hooks.gd:422)
+       [10] test_5_2_below_the_walls (res://tests/unit/test_ch5_6_hooks.gd:464)
+       [11] _init (res://tests/run_tests.gd:66)
+ERROR: addActor without a stage
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] add_actor (res://src/story/engine/stage.gd:173)
+       [1] add_actor (res://src/story/engine/story_scene.gd:274)
+       [2] _start (res://src/content/campaign/chapters/errand.gd:141)
+       [3] <anonymous lambda> (res://src/content/campaign/chapters/errand.gd:131)
+       [4] start (res://src/story/steps/control.gd:23)
+       [5] next (res://src/story/engine/runner.gd:45)
+       [6] _next (res://src/story/engine/story_scene.gd:222)
+       [7] enter (res://src/story/engine/story_scene.gd:167)
+       [8] _case (res://tests/unit/test_ch5_6_hooks.gd:343)
+       [9] _run (res://tests/unit/test_ch5_6_hooks.gd:422)
+       [10] test_5_2_below_the_walls (res://tests/unit/test_ch5_6_hooks.gd:464)
+       [11] _init (res://tests/run_tests.gd:66)
+ERROR: addActor without a stage
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] add_actor (res://src/story/engine/stage.gd:173)
+       [1] add_actor (res://src/story/engine/story_scene.gd:274)
+       [2] _start (res://src/content/campaign/chapters/errand.gd:141)
+       [3] <anonymous lambda> (res://src/content/campaign/chapters/errand.gd:131)
+       [4] start (res://src/story/steps/control.gd:23)
+       [5] next (res://src/story/engine/runner.gd:45)
+       [6] _next (res://src/story/engine/story_scene.gd:222)
+       [7] enter (res://src/story/engine/story_scene.gd:167)
+       [8] _case (res://tests/unit/test_ch5_6_hooks.gd:343)
+       [9] _run (res://tests/unit/test_ch5_6_hooks.gd:422)
+       [10] test_5_2_below_the_walls (res://tests/unit/test_ch5_6_hooks.gd:464)
+       [11] _init (res://tests/run_tests.gd:66)
+SCRIPT ERROR: Invalid access to property or key 'map' on a base object of type 'Nil'.
+          at: Errand.errand_pickups (res://src/content/campaign/chapters/errand.gd:75)
+          GDScript backtrace (most recent call first):
+              [0] errand_pickups (res://src/content/campaign/chapters/errand.gd:75)
+              [1] _start (res://src/content/campaign/chapters/errand.gd:180)
+              [2] <anonymous lambda> (res://src/content/campaign/chapters/errand.gd:131)
+              [3] start (res://src/story/steps/control.gd:23)
+              [4] next (res://src/story/engine/runner.gd:45)
+              [5] _next (res://src/story/engine/story_scene.gd:222)
+              [6] enter (res://src/story/engine/story_scene.gd:167)
+              [7] _case (res://tests/unit/test_ch5_6_hooks.gd:343)
+              [8] _run (res://tests/unit/test_ch5_6_hooks.gd:422)
+              [9] test_5_2_below_the_walls (res://tests/unit/test_ch5_6_hooks.gd:464)
+              [10] _init (res://tests/run_tests.gd:66)
+ERROR: errand 52: a toll needs more stores than the quota plus KEEP (0 for 0)
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _start (res://src/content/campaign/chapters/errand.gd:186)
+       [1] <anonymous lambda> (res://src/content/campaign/chapters/errand.gd:131)
+       [2] start (res://src/story/steps/control.gd:23)
+       [3] next (res://src/story/engine/runner.gd:45)
+       [4] _next (res://src/story/engine/story_scene.gd:222)
+       [5] enter (res://src/story/engine/story_scene.gd:167)
+       [6] _case (res://tests/unit/test_ch5_6_hooks.gd:343)
+       [7] _run (res://tests/unit/test_ch5_6_hooks.gd:422)
+       [8] test_5_2_below_the_walls (res://tests/unit/test_ch5_6_hooks.gd:464)
+       [9] _init (res://tests/run_tests.gd:66)
+FAIL test_ch5_6_hooks.gd::test_5_2_below_the_walls
+FAIL test_ch5_6_hooks.gd::test_5_3_the_brawl
+FAIL test_ch5_6_hooks.gd::test_5_4_an_honest_letter
+FAIL test_ch5_6_hooks.gd::test_5_4_a_half_honest_letter
+FAIL test_ch5_6_hooks.gd::test_5_4_a_letter_of_excuses
+FAIL test_ch5_6_hooks.gd::test_5_4_no_tone_written_reads_as_mixed
+FAIL test_ch5_6_hooks.gd::test_5_5_the_chalk_and_the_stub
+ok   test_ch5_6_hooks.gd::test_6_1_the_winter_camp
+ok   test_ch5_6_hooks.gd::test_6_1_the_dice
+ok   test_ch5_6_hooks.gd::test_6_1_the_half_loaf_shared
+ok   test_ch5_6_hooks.gd::test_6_2_the_trail
+ok   test_ch5_6_hooks.gd::test_6_3_pierre_followed
+ok   test_ch5_6_hooks.gd::test_6_3_the_leaders_kneel
+ok   test_ch5_6_hooks.gd::test_levels_5_and_6_s_mini_steps_make_the_ts_games
+  test_ch5_6_hooks.gd::test_5_1_the_marshal_moves: 5.1-marshal op 0 ["update",1.0].actors[3][1]: 15.463333333333333, want 9.5
+  test_ch5_6_hooks.gd::test_5_2_steady_the_ladder: 5.2-steady op 0 ["update",1.0].step[1]: HOLD THE LADDER. STAND STILL., want STEADY THE LADDER: STAND STILL
+  test_ch5_6_hooks.gd::test_5_2_the_bolt_of_cloth: 5.2-cloth op 0 ["update",1.0].step[1]: FOLLOW THE RED CLOTH FROM THE HOUSE TO THE COMMON PILE., want KEEP THE BOLT OF CLOTH IN VIEW, FROM THE HOUSE TO THE PILE
+  test_ch5_6_hooks.gd::test_5_2_below_the_walls: 5.2-walls op 0 ["update",1.0].actors: [], want [["sbrim",22.5,42.5,{"face":"player","kind":"idle"},[0.894427190999916,0.447213595499958],["bark",0.0],null],["conf",26.5,42.5,{"face":"player","kind":"idle"},[-0.894427190999916,0.447213595499958],["bark",0.0],null]]
+  test_ch5_6_hooks.gd::test_5_2_below_the_walls: error logged: core/variant/variant_utility.cpp:1024 push_error()  addActor without a stage
+  test_ch5_6_hooks.gd::test_5_2_below_the_walls: error logged: core/variant/variant_utility.cpp:1024 push_error()  addActor without a stage
+  test_ch5_6_hooks.gd::test_5_2_below_the_walls: error logged: core/variant/variant_utility.cpp:1024 push_error()  addActor without a stage
+  test_ch5_6_hooks.gd::test_5_2_below_the_walls: error logged: core/variant/variant_utility.cpp:1024 push_error()  addActor without a stage
+  test_ch5_6_hooks.gd::test_5_2_below_the_walls: error logged: core/variant/variant_utility.cpp:1024 push_error()  addActor without a stage
+  test_ch5_6_hooks.gd::test_5_2_below_the_walls: error logged: core/variant/variant_utility.cpp:1024 push_error()  addActor without a stage
+  test_ch5_6_hooks.gd::test_5_2_below_the_walls: error logged: res://src/content/campaign/chapters/errand.gd:75 Errand.errand_pickups()  Invalid access to property or key 'map' on a base object of type 'Nil'.
+  test_ch5_6_hooks.gd::test_5_2_below_the_walls: error logged: core/variant/variant_utility.cpp:1024 push_error()  errand 52: a toll needs more stores than the quota plus KEEP (0 for 0)
+  test_ch5_6_hooks.gd::test_5_3_the_brawl: 5.3-brawl op 1 ["update",1.0].debug.step: AskStep, want WalkStep
+  test_ch5_6_hooks.gd::test_5_4_an_honest_letter: 5.4-honest op 2 ["update",1.0].step[1]: THE BARONS WINCED AT EVERY WORD., want THE BARONS WINCED AT EVERY WORD. ROME WILL KNOW WHAT WE DID, AND WHY.
+  test_ch5_6_hooks.gd::test_5_4_a_half_honest_letter: 5.4-mixed op 2 ["update",1.0].step[1]: THE BARONS NODDED AT HALF. ROME WILL READ IT ALL., want THE BARONS NODDED AT HALF OF IT. ROME WILL READ ALL OF IT.
+  test_ch5_6_hooks.gd::test_5_4_a_letter_of_excuses: 5.4-excusing op 2 ["update",1.0].step[1]: THE BARONS NODDED. NOBODY DID ANYTHING., want THE BARONS NODDED AT EVERY WORD. IN THIS LETTER, NOBODY DID ANYTHING.
+  test_ch5_6_hooks.gd::test_5_4_no_tone_written_reads_as_mixed: 5.4-unset op 1 ["update",1.0].step[1]: THE BARONS NODDED AT HALF. ROME WILL READ IT ALL., want THE BARONS NODDED AT HALF OF IT. ROME WILL READ ALL OF IT.
+  test_ch5_6_hooks.gd::test_5_5_the_chalk_and_the_stub: 5.5-chalk op 0 ["update",1.0].debug.step: WalkStep, want Object
+19 tests, 18 failures

@@ -1,0 +1,19 @@
+
+> supervillained@0.1.0 test
+> bash scripts/godot/test.sh test_zara
+
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[environment-ink] current art: loaded 15/15 delivered zones
+SPLIT 5.1: walk 10.3 s, games 0.0 s, reading 6.3 s, other 0.1 s | 11 lines, 1 cards, 1 questions, 159 words | treats eaten 11
+WALKS 5.1: HEAR THE FIRST GROUP 4.3 | CARRY THE MESSAGE TO THE OTHER GROUP 3.8 | CARRY THE ANSWER BACK 2.2
+SPLIT 5.2: walk 93.5 s, games 22.7 s, reading 5.3 s, other 0.1 s | 6 lines, 5 cards, 0 questions, 157 words | treats eaten 26
+WALKS 5.2: STEADY THE LADDER: STAND STILL 3.0 | KEEP THE BOLT OF CLOTH IN VIEW, FROM THE HOUSE TO THE PILE 4.9 | GATHER THE SPENT QUARRELS BELOW THE WALLS 85.5
+SPLIT 5.3: walk 154.6 s, games 0.0 s, reading 6.8 s, other 0.1 s | 8 lines, 5 cards, 1 questions, 214 words | treats eaten 58
+WALKS 5.3: HEAR THE ABBOT, THE MARSHAL AND THE VENETIAN 14.8 | GET BACK TO YOUR QUARTERS THROUGH THE BRAWL 8.2 | PICK UP THE CROSSES TORN OFF IN THE FRAY 131.7
+SPLIT 5.4: walk 0.0 s, games 2.7 s, reading 2.8 s, other 0.0 s | 6 lines, 0 cards, 0 questions, 78 words | treats eaten 0
+WALKS 5.4: 
+SPLIT 5.5: walk 12.6 s, games 0.0 s, reading 1.9 s, other 0.1 s | 2 lines, 2 cards, 0 questions, 49 words | treats eaten 1
+WALKS 5.5: CARRY THE LAST SAIL INTO THE STOREHOUSE 10.6 | CHALK THE UNPAID BALANCE ON THE ACCOUNT BOARD 0.9 | LOOK AT THE CHALK STUB, OR GO ON TO THE CAMP 1.2
+ok   test_zara.gd::test_the_split_of_each_scenes_time_is_measured
+1 tests, 0 failures
