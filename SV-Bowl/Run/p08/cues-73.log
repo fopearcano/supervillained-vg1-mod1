@@ -1,0 +1,21 @@
+CUE view 216x400: camera rect (-142, -7, 216, 400); at the halt player (12.10, 16.23), Pierre (10.50, 15.64), 1.71 tiles apart; the line in view: v1, g1, g3
+CUE line emperor: (11.5, 5.5) 10.8 tiles from the player, screen (96, 136)
+CUE line v1: (7.5, 6.5) 10.8 tiles from the player, screen (16, 112)
+CUE line v2: (15.5, 6.5) 10.3 tiles from the player, screen (144, 176)
+CUE line g1: (7.5, 7.5) 9.9 tiles from the player, screen (0, 120)
+CUE line g2: (15.5, 7.5) 9.4 tiles from the player, screen (128, 184)
+CUE line g3: (11.5, 8.5) 7.8 tiles from the player, screen (48, 160)
+CUE t=0.02 s: line moved 0.00 tiles, emperor (11.50, 5.50) facing (0.32, 0.95), nerve 1.00, step ["WalkStep", "RIDE LEVEL WITH PIERRE, AT HIS CALL."]
+CUE t=0.50 s: line moved 0.00 tiles, emperor (11.50, 5.50) facing (0.32, 0.95), nerve 1.00, step ["WalkStep", "RIDE LEVEL WITH PIERRE, AT HIS CALL."]
+CUE t=1.00 s: line moved 0.08 tiles, emperor (11.50, 5.43) facing (0.00, -1.00), nerve 1.00, step ["WalkStep", "RIDE LEVEL WITH PIERRE, AT HIS CALL."]
+CUE t=1.50 s: line moved 1.28 tiles, emperor (11.50, 4.33) facing (0.00, -1.00), nerve 1.00, step ["WalkStep", "RIDE LEVEL WITH PIERRE, AT HIS CALL."]
+CUE t=2.00 s: line moved 2.48 tiles, emperor (11.50, 3.63) facing (0.00, -1.00), nerve 1.00, step ["WalkStep", "RIDE LEVEL WITH PIERRE, AT HIS CALL."]
+CUE t=2.50 s: line moved 2.88 tiles, emperor (11.50, 3.63) facing (0.00, -1.00), nerve -1.00, step ["Object", ""]
+CUE t=3.00 s: line moved 2.88 tiles, emperor (11.50, 3.63) facing (0.00, -1.00), nerve -1.00, step ["Object", ""]
+CUE t=3.50 s: line moved 2.88 tiles, emperor (11.50, 3.63) facing (0.00, -1.00), nerve -1.00, step ["Object", ""]
+CUE t=3.52 s: the card THE EMPEROR TURNS BACK is up
+CUE view 270x480: camera rect (-169, -47, 270, 480); at the halt player (12.10, 16.23), Pierre (10.50, 15.64), 1.71 tiles apart; the line in view: emperor, v1, g1, g3
+CUE view 430x200: camera rect (-228, 89, 430, 200); at the halt player (12.10, 16.23), Pierre (10.50, 15.64), 1.71 tiles apart; the line in view: emperor, v1, v2, g1, g2, g3
+CUE view 341x211: camera rect (-183, 84, 341, 211); at the halt player (12.10, 16.23), Pierre (10.50, 15.64), 1.71 tiles apart; the line in view: emperor, v1, v2, g1, g2, g3
+CUE view 642x270: camera rect (-334, 54, 642, 270); at the halt player (12.10, 16.23), Pierre (10.50, 15.64), 1.71 tiles apart; the line in view: emperor, v1, v2, g1, g2, g3
+16 tests, 0 failures

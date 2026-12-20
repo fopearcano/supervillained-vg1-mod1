@@ -146,3 +146,19 @@ Kit = `SV-Bowl/` as committed in `63faa6f`. Port = the live game. The port is au
 | open | the BOOK rows (the THERE WAS lines of 6.1, 6.2, 6.3) are still remembered lines said at their beats, not silent `S.fx({"remembered"})`, as in 02 to 06 (13/14 decide) |
 | open | the shared entry cards (`happens`) of 6.1-6.3 are the TS's (13): 6.1's still says ... AT THE FIRE THERE IS JACK, WITH DICE; AND ZAMPANO HAS HALF A LOAF OF HIS OWN.; 6.3's PIERRE WILL ASK WHAT ZAMPANO THINKS; 7.9's toll (11), 8.4 has no bowl (12) |
 | open | pixel captures: see REVISION-LOG entry 07 (`story-6.2`, `story-6.3` are the two that exist for this level) |
+
+## After prompt 08 (Pierre and the city)
+
+| # | Status |
+|---|---|
+| C-doge-line | the kit's EDIT of 7.2·02 (GIVE ME THE BANNER OF SAINT MARK. PUT ME ASHORE.) **kept with its first sentence**: I AM OLD AND BLIND. GIVE ME THE BANNER OF SAINT MARK. PUT ME ASHORE. The prompt asks the scene to echo the Doge's great heart (1.2: A GREAT HEART IN THAT LITTLE BODY? ... FIRST ASHORE!; STORY.md: "the old, blind Doge asks to be put ashore"), and the Book's line (A BLIND MAN WAS CARRYING IT) is not read on an ordinary run: without the sentence the blind man is only a sprite. DECISIONS.md records it |
+| new | engine order (05) again: 7.1's walk ends on its last marvel, and the card of that pickup was cut off by the walk's end (`Ch4.hold_last_card`): with the roofs last, the roofs' EVERY ROOF IS FULL OF PEOPLE STARING BACK (the turn in the view) was never shown; it is heard now whichever marvel is last |
+| new | the kit's "short line leading off the first viewpoint to another public site" (7.1): two arcs of Treats from the quay and the walls to the domes' road (the passage by the walls, or along the square), none within 8 tiles of the roofs |
+| new | the kit's "turn around the camp by two approaches" (7.2): two ways back to the camp laid in Treats on the first walk's arcs (west road; middle road), clear of the fight round the banner; the middle way crosses the line he walks up (any way from the east does), so a treat there may be eaten on the way up |
+| new | the kit's "let the opposing line move first, give the player time to see it" (7.3): `yield_line` at 1.0 s of the held halt; `S.wait(1.0)` before the card; **the emperor, the second axe-man and the second rider are off the right edge of the narrowest upright view (216 px) at the halt**: three of six in view, four at 270 px, all sideways (CUES-FOR-12.md) |
+| new | 7.3's PLAY row (FLANDERS FIRST!) is a popup over Flanders at the walk's start, not a line the player waits for; the crowd notices are shorter; the pot's walk is LOOK AT THE POT OR RIDE TO THE CANAL. (`smoke_band.gd` matches LOOK AT THE POT) |
+| new | `test_ch7_hooks.gd`: the TS-recorded cases got named tables (PICKS, RENAMED, ADDED_SAYS, STOP_AT, RETIRED): "7.2-landing" retired (the first walk's treats lie elsewhere), "7.3-charge" and "7.3-legs" stop before the yield |
+| decision | the BOOK rows (the THERE WAS lines of 7.1-7.3) stay remembered lines said at their beats, as in 02-07 |
+| decision | the shared entry cards (`happens`) of 7.1-7.3 are the TS's (13): 7.1's still says ... SO THAT THE CITY CAN SEE ITS PRINCE AND OPEN ITS GATES.; 7.3's still previews Flanders and the woman on the wall |
+| open | 7.9's toll (11), 8.4 has no bowl (12), 1.3's entry card (13), the BOOK rows (13/14) |
+| open | pixel capture `story-7.1` differs by design, not recorded (the owner's OK; DECISIONS.md "Pierre and the city") |

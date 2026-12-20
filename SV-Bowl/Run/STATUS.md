@@ -2,13 +2,19 @@
 
 | | |
 |---|---|
-| Last prompt completed | **07 Winter** (6.1, 6.2, 6.3; 2026-12-20, Sonnet 5.5 High), after 06 Zara, 05 Sea, 04 Venice, 03 Vow, 02 Greenzone, 01 Bowl, 00 Baseline and branch |
-| Next prompt | **08 Pierre** (HEAD `4c94531`: 07 plus its capture commit) (`Prompts/08-Pierre.txt`: 7.1-7.3), Sonnet 5.5 · High. Start from `NEXT-SESSION-08.md` (the fast-forward step first; HEAD should be `b3f4066`, or the commit the owner says after any push). The human playbacks stay deferred by the owner (not a gate). **One pixel decision is open** (below). |
-| Branch | `bowl-and-character`: `b3f4066` is 07 (LOCAL, not pushed); `012c3bf` is 06 (LOCAL, not pushed); `643d728` is 05's capture (pushed); `origin/bowl-and-character` is at `643d728`. `claude/blissful-darwin-201yw1` is at the base. |
-| Last good revision | **`b3f4066`** (07: the winter camp, 6.1-6.3; `npm run verify` green, 2,504 unit tests; `lock -- check pixels`: 49 of 51 hold, `story-6.2` and `story-6.3` differ by design (not recorded); the playtests and saves re-recorded; local, not pushed). Was: **`012c3bf`** (06: Zara, 5.1-5.5; `npm run verify` green, 2,487 unit tests; `lock -- check pixels`: all 51 hold; the playtests and saves re-recorded; local, not pushed). Was: **`643d728`** (= `69809ec`, 05: the sea, 4.1-4.3, plus the `story-4.1` capture recorded: baselines only; pushed; HEAD of a 06 session). Detail: `npm run verify` green, 2,466 unit tests; `lock -- check pixels`: 50 of 51 hold, `story-4.1` differs by design (not recorded); the playtests and saves re-recorded. Was: **`dbb7138`** (04 plus its three captures; pushed), `489ef1e` (04), `51cd296` (03 plus its two captures), `2126c77` (02 plus its seven), `5314f6a` (02), `b11d17f` (01), then the base |
+| Last prompt completed | **08 Pierre** (7.1, 7.2, 7.3; 2026-12-20, Sonnet 5.5 High), after 07 Winter, 06 Zara, 05 Sea, 04 Venice, 03 Vow, 02 Greenzone, 01 Bowl, 00 Baseline and branch |
+| Next prompt | **09 Courtyard** (HEAD `9129a08`: 08 plus its capture) (`Prompts/09-Courtyard.txt`: 7.4-7.6), Sonnet 5.5 · High. Start from `NEXT-SESSION-09.md` (the fast-forward step first; HEAD should be `9129a08`, or the commit the owner says after any push; **08 is LOCAL until pushed: a fresh container will not have it, ask for the push first**). The human playbacks stay deferred by the owner (not a gate). No pixel decision is open (`story-7.1` recorded in `9129a08`). 10 is the first Opus 5.5 · High prompt. |
+| Branch | `bowl-and-character`: `9129a08` (the `story-7.1` capture) and `92dbe87` (08) are LOCAL, not pushed; `4c94531` is 07's capture, `b3f4066` 07, `012c3bf` 06 (on `origin/bowl-and-character`, at `4c94531`). `claude/blissful-darwin-201yw1` is at the base. |
+| Last good revision | **`9129a08`** (= 08 `92dbe87` plus the `story-7.1` capture: baselines only; local) ; **`92dbe87`** (08: Pierre and the city, 7.1-7.3; `npm run verify` green, 2,520 unit tests; `lock -- check pixels`: 50 of 51 hold, `story-7.1` differs by design (not recorded); the playtests and saves re-recorded; local, not pushed). Was: **`4c94531`** (07's two captures recorded) and **`b3f4066`** (07: the winter camp, 6.1-6.3; `npm run verify` green, 2,504 unit tests) , `012c3bf` (06), `643d728` (= `69809ec`, 05, plus the `story-4.1` capture), `dbb7138` (04 plus its three captures), `489ef1e` (04), `51cd296` (03 plus its two captures), `2126c77` (02 plus its seven), `5314f6a` (02), `b11d17f` (01), then the base |
 | Base | **`63faa6f300aab3c7041f454ec45511129e01056e`** = accepted port `a48eab3` + the committed kit. Green: `npm run verify` (exit 0), `npm test` 2382/0, `npm run lock -- check` identical, both web smokes ok. No game file differs from the accepted port. |
 | Worktree at the end | clean (`git status --short` empty); only ignored generated outputs (`node_modules/`, `godot/.godot/`, `build/`) and the untracked, locally excluded `SV-Bowl/Run/` |
 | Kit | `SV-Bowl/` is TRACKED in HEAD (DRIFT R1): no batch commit may touch it |
+
+## After prompt 08 (2026-12-20)
+
+- Commit `92dbe87` (local): 7.1, 7.2, 7.3. `npm run verify` green (2,520 tests, `p08/verify-final.log`; a first run failed in `test_summary.gd` and is `p08/verify-first-attempt.log`). Mutations: 17 of 17 caught (`p08/mutate.log`).
+- **Pixel capture:** `story-7.1` was recorded on the owner's OK in `9129a08` (baselines only; `lock -- check pixels`: all 51 hold); before/after in `p08/captures/`.
+- Findings for 09 and later: `p08/CUES-FOR-12.md` (the halt's framing and movement; the emperor is off the narrowest upright view), `DRIFT.md` "After prompt 08", `PLAYBACK-08.md`; the autopilot's split before/after in REVISION-LOG entry 08 (7.1's walking 1.3 s shorter).
 
 ## Verified baseline (all at 63faa6f, seed 1, isolated profile `build/xdg-baseline`)
 

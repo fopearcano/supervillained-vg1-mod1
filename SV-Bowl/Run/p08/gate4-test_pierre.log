@@ -1,0 +1,13 @@
+
+> supervillained@0.1.0 test
+> bash scripts/godot/test.sh test_pierre
+
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[environment-ink] current art: loaded 15/15 delivered zones
+ok   test_pierre.gd::test_7_1_opens_on_the_camp_view_at_once_and_the_cut_cards_and_lines_are_gone
+ok   test_pierre.gd::test_7_1_the_three_marvels_register_in_every_order_and_the_last_card_is_heard
+ok   test_pierre.gd::test_7_1_the_rowing_is_lost_once_for_three_sentiment_and_niketas_answers_his_own_question
+ok   test_pierre.gd::test_7_1_the_treat_lines_lead_from_the_walls_to_the_domes_by_two_ways_and_none_leads_to_the_roofs
+ok   test_pierre.gd::test_the_split_of_each_scenes_time_is_measured
+5 tests, 0 failures

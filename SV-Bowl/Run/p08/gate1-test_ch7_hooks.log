@@ -1,0 +1,82 @@
+
+> supervillained@0.1.0 test
+> bash scripts/godot/test.sh test_ch7_hooks
+
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[environment-ink] current art: loaded 15/15 delivered zones
+ok   test_ch7_hooks.gd::test_every_case_of_the_fixture_has_its_test
+ok   test_ch7_hooks.gd::test_a_record_is_expanded_from_the_previous_one
+[environment-ink] new art: loaded 15/15 delivered zones
+FAIL test_ch7_hooks.gd::test_7_1_the_look
+FAIL test_ch7_hooks.gd::test_7_2_the_landing
+FAIL test_ch7_hooks.gd::test_7_2_the_skipped_landing_and_the_stand
+FAIL test_ch7_hooks.gd::test_7_3_the_charge_played_whole
+FAIL test_ch7_hooks.gd::test_7_3_the_charge_hook_by_hook
+FAIL test_ch7_hooks.gd::test_7_3_the_envoys
+FAIL test_ch7_hooks.gd::test_7_3_the_line_and_the_nerve
+SCRIPT ERROR: Out of bounds get index '15' (on base: 'Array[Step]')
+          at: _case (res://tests/unit/test_ch7_hooks.gd:380)
+          GDScript backtrace (most recent call first):
+              [0] _case (res://tests/unit/test_ch7_hooks.gd:380)
+              [1] _run (res://tests/unit/test_ch7_hooks.gd:508)
+              [2] test_7_3_the_pot_of_a_far_cook (res://tests/unit/test_ch7_hooks.gd:589)
+              [3] _init (res://tests/run_tests.gd:66)
+FAIL test_ch7_hooks.gd::test_7_3_the_pot_of_a_far_cook
+SCRIPT ERROR: Out of bounds get index '15' (on base: 'Array[Step]')
+          at: _case (res://tests/unit/test_ch7_hooks.gd:380)
+          GDScript backtrace (most recent call first):
+              [0] _case (res://tests/unit/test_ch7_hooks.gd:380)
+              [1] _run (res://tests/unit/test_ch7_hooks.gd:508)
+              [2] test_7_3_the_pot_of_a_near_cook (res://tests/unit/test_ch7_hooks.gd:594)
+              [3] _init (res://tests/run_tests.gd:66)
+FAIL test_ch7_hooks.gd::test_7_3_the_pot_of_a_near_cook
+SCRIPT ERROR: Out of bounds get index '15' (on base: 'Array[Step]')
+          at: _case (res://tests/unit/test_ch7_hooks.gd:380)
+          GDScript backtrace (most recent call first):
+              [0] _case (res://tests/unit/test_ch7_hooks.gd:380)
+              [1] _run (res://tests/unit/test_ch7_hooks.gd:508)
+              [2] test_7_3_the_pot_with_zampano_on_the_cook (res://tests/unit/test_ch7_hooks.gd:599)
+              [3] _init (res://tests/run_tests.gd:66)
+FAIL test_ch7_hooks.gd::test_7_3_the_pot_with_zampano_on_the_cook
+ok   test_ch7_hooks.gd::test_7_4_the_visit
+ok   test_ch7_hooks.gd::test_7_5_the_chests_and_the_doge
+ok   test_ch7_hooks.gd::test_7_5_leading_the_woman_home
+ok   test_ch7_hooks.gd::test_7_6_the_stick_hint
+ok   test_ch7_hooks.gd::test_7_6_no_hint_with_run_held
+ok   test_ch7_hooks.gd::test_7_6_you_ran_and_the_usurper
+ok   test_ch7_hooks.gd::test_7_7_the_oath_after_the_cloth
+ok   test_ch7_hooks.gd::test_7_7_the_oath_without_the_cloth
+ok   test_ch7_hooks.gd::test_7_7_his_voice_and_his_sleeve
+ok   test_ch7_hooks.gd::test_7_7_the_rattle
+ok   test_ch7_hooks.gd::test_7_8_the_oath_called
+ok   test_ch7_hooks.gd::test_7_8_the_call_without_the_sentiment
+ok   test_ch7_hooks.gd::test_7_8_the_silence
+ok   test_ch7_hooks.gd::test_7_9_the_lamp_declared
+ok   test_ch7_hooks.gd::test_7_9_the_lamp_kept
+ok   test_ch7_hooks.gd::test_7_9_the_race_with_nothing_lost_nor_kept
+ok   test_ch7_hooks.gd::test_7_9_the_race_kept
+ok   test_ch7_hooks.gd::test_7_9_the_race_short_of_the_oath
+ok   test_ch7_hooks.gd::test_7_9_the_dream_holds_him
+ok   test_ch7_hooks.gd::test_7_9_the_showcase
+FAIL test_ch7_hooks.gd::test_level_7_s_mini_steps_make_the_ts_games
+  test_ch7_hooks.gd::test_7_1_the_look: 7.1-look op 0 ["update",1.0].debug.step: CardStep, want WalkStep
+  test_ch7_hooks.gd::test_7_2_the_landing: 7.2-landing op 0 ["update",1.0].step[1]: FOLLOW THE DOGE'S BANNER ASHORE., want FOLLOW THE DOGE'S BANNER THROUGH THE LANDING
+  test_ch7_hooks.gd::test_7_2_the_skipped_landing_and_the_stand: 7.2-skipped op 1 ["update",1.0].step[1]: HOLD BY THE BANNER. SHIELD UP., want HOLD YOUR GROUND BY THE BANNER
+  test_ch7_hooks.gd::test_7_3_the_charge_played_whole: 7.3-charge op 0 ["update",1.0].debug.step: Object, want WalkStep
+  test_ch7_hooks.gd::test_7_3_the_charge_hook_by_hook: 7.3-legs op 0 ["update",1.0].debug.step: Object, want WalkStep
+  test_ch7_hooks.gd::test_7_3_the_envoys: 7.3-envoys op 0 ["update",1.0].debug.step: Object, want WalkStep
+  test_ch7_hooks.gd::test_7_3_the_line_and_the_nerve: 7.3-line op 0 ["update",1.0].debug.step: Object, want WalkStep
+  test_ch7_hooks.gd::test_7_3_the_pot_of_a_far_cook: error logged: res://tests/unit/test_ch7_hooks.gd:380 _case()  Out of bounds get index '15' (on base: 'Array[Step]')
+  test_ch7_hooks.gd::test_7_3_the_pot_of_a_near_cook: error logged: res://tests/unit/test_ch7_hooks.gd:380 _case()  Out of bounds get index '15' (on base: 'Array[Step]')
+  test_ch7_hooks.gd::test_7_3_the_pot_with_zampano_on_the_cook: error logged: res://tests/unit/test_ch7_hooks.gd:380 _case()  Out of bounds get index '15' (on base: 'Array[Step]')
+  test_ch7_hooks.gd::test_level_7_s_mini_steps_make_the_ts_games: games[0].k: 5, want 7
+33 tests, 11 failures
+WARNING: 3 RIDs of type "Canvas" were leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+WARNING: 15 RIDs of type "CanvasItem" were leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+WARNING: 39 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
+ERROR: 3 RID allocations of type 'N16RendererViewport8ViewportE' were leaked at exit.
+ERROR: 3 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.

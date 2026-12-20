@@ -1,0 +1,67 @@
+
+> supervillained@0.1.0 test
+> bash scripts/godot/test.sh test_pierre
+
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[environment-ink] current art: loaded 15/15 delivered zones
+ok   test_pierre.gd::test_7_1_opens_on_the_camp_view_at_once_and_the_cut_cards_and_lines_are_gone
+ok   test_pierre.gd::test_7_1_the_three_marvels_register_in_every_order_and_the_last_card_is_heard
+ok   test_pierre.gd::test_7_1_the_rowing_is_lost_once_for_three_sentiment_and_niketas_answers_his_own_question
+ok   test_pierre.gd::test_7_1_the_treat_lines_lead_from_the_walls_to_the_domes_by_two_ways_and_none_leads_to_the_roofs
+ok   test_pierre.gd::test_7_2_the_run_in_order_the_shield_cue_at_the_banner_and_the_cut_lines_gone
+ERROR: no actor v0
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] actor (res://src/story/engine/stage.gd:217)
+       [1] actor (res://src/story/engine/story_scene.gd:278)
+       [2] start (res://src/story/walk/combat.gd:188)
+       [3] start (res://src/story/walk/walk_step.gd:276)
+       [4] next (res://src/story/engine/runner.gd:45)
+       [5] _next (res://src/story/engine/story_scene.gd:222)
+       [6] update (res://src/story/engine/story_scene.gd:516)
+       [7] _step (res://tests/unit/test_pierre.gd:191)
+       [8] test_7_2_the_guards_come_at_the_second_waypoint_and_when_the_landing_is_skipped (res://tests/unit/test_pierre.gd:646)
+       [9] _init (res://tests/run_tests.gd:66)
+SCRIPT ERROR: Invalid access to property or key 'gx' on a base object of type 'Nil'.
+          at: Combat.start (res://src/story/walk/combat.gd:199)
+          GDScript backtrace (most recent call first):
+              [0] start (res://src/story/walk/combat.gd:199)
+              [1] start (res://src/story/walk/walk_step.gd:276)
+              [2] next (res://src/story/engine/runner.gd:45)
+              [3] _next (res://src/story/engine/story_scene.gd:222)
+              [4] update (res://src/story/engine/story_scene.gd:516)
+              [5] _step (res://tests/unit/test_pierre.gd:191)
+              [6] test_7_2_the_guards_come_at_the_second_waypoint_and_when_the_landing_is_skipped (res://tests/unit/test_pierre.gd:646)
+              [7] _init (res://tests/run_tests.gd:66)
+SCRIPT ERROR: Invalid access to property or key 'foe' on a base object of type 'Nil'.
+          at: Combat.stop (res://src/story/walk/combat.gd:1063)
+          GDScript backtrace (most recent call first):
+              [0] stop (res://src/story/walk/combat.gd:1063)
+              [1] stop (res://src/story/walk/walk_step.gd:1059)
+              [2] stop (res://src/story/engine/runner.gd:75)
+              [3] exit (res://src/story/engine/story_scene.gd:171)
+              [4] _free_scene (res://tests/unit/test_pierre.gd:134)
+              [5] _end (res://tests/unit/test_pierre.gd:106)
+              [6] test_7_2_the_guards_come_at_the_second_waypoint_and_when_the_landing_is_skipped (res://tests/unit/test_pierre.gd:658)
+              [7] _init (res://tests/run_tests.gd:66)
+FAIL test_pierre.gd::test_7_2_the_guards_come_at_the_second_waypoint_and_when_the_landing_is_skipped
+ok   test_pierre.gd::test_7_2_the_stand_holds_for_18_seconds_without_a_rout_and_the_word_is_cleared_only_at_the_camp
+ok   test_pierre.gd::test_7_2_two_ways_back_to_the_camp_are_laid_clear_of_the_banner_and_a_treat_is_eaten_with_the_word_in_his_mouth_label
+ok   test_pierre.gd::test_7_3_the_ride_in_order_with_the_cut_cards_and_lines_gone_and_the_reward_once
+ok   test_pierre.gd::test_7_3_the_line_across_the_canal_turns_back_as_the_halt_is_held_before_anyone_speaks_and_nobody_is_struck
+METRIC hesitation 40 steps: 2.4 tiles from Pierre, the lowest nerve 0.75
+METRIC hesitation 80 steps: 4.1 tiles from Pierre, the lowest nerve 0.13
+ok   test_pierre.gd::test_7_3_a_player_who_hesitates_and_falls_back_recovers_without_losing_the_ride
+ok   test_pierre.gd::test_7_3_a_broken_line_is_rejoined_beside_pierre_and_the_final_halt_still_pays_once
+ok   test_pierre.gd::test_7_3_with_or_without_the_pot_the_ride_pays_the_same_and_the_pot_is_only_a_look
+ok   test_pierre.gd::test_the_new_cards_and_notices_of_the_three_scenes_fit_the_view_upright_and_sideways
+ok   test_pierre.gd::test_the_framing_of_the_halt_is_measured_for_prompt_12
+ok   test_pierre.gd::test_the_split_of_each_scenes_time_is_measured
+  test_pierre.gd::test_7_2_the_guards_come_at_the_second_waypoint_and_when_the_landing_is_skipped: v0 appears
+  test_pierre.gd::test_7_2_the_guards_come_at_the_second_waypoint_and_when_the_landing_is_skipped: v1 appears
+  test_pierre.gd::test_7_2_the_guards_come_at_the_second_waypoint_and_when_the_landing_is_skipped: v2 appears
+  test_pierre.gd::test_7_2_the_guards_come_at_the_second_waypoint_and_when_the_landing_is_skipped: error logged: core/variant/variant_utility.cpp:1024 push_error()  no actor v0
+  test_pierre.gd::test_7_2_the_guards_come_at_the_second_waypoint_and_when_the_landing_is_skipped: error logged: res://src/story/walk/combat.gd:199 Combat.start()  Invalid access to property or key 'gx' on a base object of type 'Nil'.
+  test_pierre.gd::test_7_2_the_guards_come_at_the_second_waypoint_and_when_the_landing_is_skipped: error logged: res://src/story/walk/combat.gd:1063 Combat.stop()  Invalid access to property or key 'foe' on a base object of type 'Nil'.
+16 tests, 6 failures
