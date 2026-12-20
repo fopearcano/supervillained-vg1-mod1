@@ -1,0 +1,45 @@
+
+> supervillained@0.1.0 smoke
+> bash scripts/godot/smoke.sh 3.1 3.2 3.3 3.4
+
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[environment-ink] new art: loaded 15/15 delivered zones
+smoke 3.1
+  ok   the full game's story (Sv.story)
+  ok   3.1: off the stage before 400 skips (9 steps [WalkStep,Object])
+  ok   3.1: the script ran to its end (9 steps [WalkStep,Object])
+ok   3.1  9 steps  [WalkStep,Object]
+  ok   3.1: no texture missing (none)
+runner smoke 3.1: ok (exit 0; 0 errors, 0 warnings logged, 0 environment messages ignored)
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[environment-ink] new art: loaded 15/15 delivered zones
+smoke 3.2
+  ok   the full game's story (Sv.story)
+  ok   3.2: off the stage before 400 skips (14 steps [SayStep,Object,WalkStep,CardStep])
+  ok   3.2: the script ran to its end (14 steps [SayStep,Object,WalkStep,CardStep])
+ok   3.2  14 steps  [SayStep,Object,WalkStep,CardStep]
+  ok   3.2: no texture missing (none)
+runner smoke 3.2: ok (exit 0; 0 errors, 0 warnings logged, 0 environment messages ignored)
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[environment-ink] new art: loaded 15/15 delivered zones
+smoke 3.3
+  ok   the full game's story (Sv.story)
+  ok   3.3: off the stage before 400 skips (10 steps [CardStep,Object,WalkStep])
+  ok   3.3: the script ran to its end (10 steps [CardStep,Object,WalkStep])
+ok   3.3  10 steps  [CardStep,Object,WalkStep]
+  ok   3.3: no texture missing (none)
+runner smoke 3.3: ok (exit 0; 0 errors, 0 warnings logged, 0 environment messages ignored)
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[environment-ink] new art: loaded 15/15 delivered zones
+smoke 3.4
+  ok   the full game's story (Sv.story)
+  ok   3.4: off the stage before 400 skips (11 steps [SayStep,Object,WalkStep])
+  ok   3.4: the script ran to its end (11 steps [SayStep,Object,WalkStep])
+ok   3.4  11 steps  [SayStep,Object,WalkStep]
+  ok   3.4: no texture missing (none)
+runner smoke 3.4: ok (exit 0; 0 errors, 0 warnings logged, 0 environment messages ignored)
+exit 0

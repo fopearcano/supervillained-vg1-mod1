@@ -1,0 +1,11 @@
+== M1 the seller walk keeps its treats: FAIL test_venice_debt.gd::test_3_4_no_treat_tempts_him_off_the_seller_s_way_or_while_listening 18 tests, 1 failures 
+== M2 the CLONG is always over him: FAIL test_venice_debt.gd::test_3_1_the_bell_is_captioned_over_the_tower_when_the_tower_is_in_view 18 tests, 3 failures 
+== M3 the Book comes after the look: FAIL test_venice_debt.gd::test_3_1_the_ordinary_run_shows_the_cards_the_lines_and_keeps_the_book FAIL test_venice_debt.gd::test_3_1_any_order_of_piers_with_or_without_the_pulley_opens_the_book_and_reaches_the_berths 18 tests, 3 failures 
+== M4 the first Venetian is announced again: FAIL test_venice_debt.gd::test_3_3_the_memory_is_one_dated_frame_and_the_weeping_is_the_scene FAIL test_venice_debt.gd::test_3_3_a_press_in_the_chant_pays_nothing_and_two_in_the_lulls_pay_five_each 18 tests, 2 failures 
+== M5 the fares have no toll: FAIL test_venice_debt.gd::test_3_2_the_toll_stopped_by_a_bark_foiled_by_the_player_and_allowed_twice_at_most 18 tests, 3 failures 
+== M6 the bowl is not carried into the errand: FAIL test_venice_debt.gd::test_3_2_the_bowl_is_kept_through_every_walk_and_both_counts_stay_distinct 18 tests, 1 failures 
+== M7 sixteen of eighteen becomes seventeen: FAIL test_venice_debt.gd::test_3_4_the_food_errand_keeps_sixteen_of_eighteen_and_a_short_arc_on_the_south_road 18 tests, 1 failures 
+== M8 an arc point inside the pug's range: FAIL test_venice_debt.gd::test_3_2_the_arcs_signal_the_way_round_outside_the_pugs_range 18 tests, 1 failures 
+== M9 the clear is never applied: FAIL test_venice_debt.gd::test_3_4_no_treat_tempts_him_off_the_seller_s_way_or_while_listening 18 tests, 1 failures 
+== M10 the weeping pays 6: FAIL test_venice_debt.gd::test_3_3_the_memory_is_one_dated_frame_and_the_weeping_is_the_scene FAIL test_venice_debt.gd::test_3_3_a_press_in_the_chant_pays_nothing_and_two_in_the_lulls_pay_five_each 18 tests, 3 failures 
+done

@@ -1,0 +1,11 @@
+
+> supervillained@0.1.0 lock
+> node scripts/godot/lock.mjs record pixels --only story-3.4,story-3.4-new,story-3.4-globe
+
+  story-3.4-new f07b8d1c39f7 (204 draws)
+  story-3.4 f07b8d1c39f7 (204 draws)
+  story-3.4-globe 05906e98934d (204 draws)
+pixels: every capture made
+baselines recorded in /home/user/supervillained-vg1-mod1/docs/baselines/
+0.3 min
+exit 0

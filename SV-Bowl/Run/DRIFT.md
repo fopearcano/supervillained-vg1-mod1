@@ -81,3 +81,18 @@ Kit = `SV-Bowl/` as committed in `63faa6f`. Port = the live game. The port is au
 | new | `docs/STORY-SOURCES.md` / `Names.OLD_WORDS`: THE GENERAL PASSAGE and CRUCESIGNATI are no longer spoken in the dream (the kit's copy); they stay in the word list |
 | open | the shared entry cards (`happens`) of 2.1-2.3 are still the TS's (13); the toll's line "SIGNOR VILLANO. YOU KNOW THE TOLL." still opens with the title the lawn dropped (the five errands share `Errand.TOLL_LINES`: 04-07 and 11 decide) |
 | open | two pixel captures differ by design and wait for the owner's OK: `story-2.1-helm`, `story-2.3-second-pickup` |
+
+## After prompt 04 (Venice and the debt)
+
+| # | Status |
+|---|---|
+| C-toll-snd | the bell: 3.1's CLONG uses `clang` (the original sound) and now stands over the campanile when the tower is in the view; the lawn's CLONG is still text + "hit" (1.3); the bucket's is 05's |
+| C-toll-lean | unchanged: 3.2's pug takes his fare with the existing facing and the `eat` clip, the stand 0.6 tiles up-screen of it; no new pose |
+| new | the kit's "let bridges connect the stops with a clear line at the far end of each bridge": the Molo's piers are already docks off the quay, with bridges between the quay's blocks; nothing was changed in `venice.json` (the stage is written by `scripts/venice/`, never by hand); the LOOK stops are visible from their pier heads |
+| new | the kit's "redistribute fares among camps": tried (five camps) and **reverted** (the errand's walk 9% shorter, 76 s against 83 s); the fares lie where the seed has always put them; the extra play in 3.2 is the Treat roads round the pug's pitch (+12 s of walking by the autopilot's clock, from the lure of the Treats) |
+| new | one opt-in engine input: the walk option `treatClear` (`ForageWalk.clear_at`, `Forage._clear_near`, passed through `Helpers.follow_leader` with `treatArcs`): treats within a radius of named points are removed when a walk starts; used by 3.4's two stealth walks only |
+| new | the stage's nominal Treat count is higher than the baseline's placement laid (venice: 19, the baseline laid 11, its clusters under-fill): with arcs the stage holds more |
+| new | the kit's PLAY lines that were popups would race the reader (1.2 s for 50 characters): Pierre's order (3.4) and the Marshal's third order (3.2) are notices (readable in motion) and also in the objective |
+| new | `levels_2_3/hooks` "3.1-venice" is retired (the bell's clock and Pierre's pace changed on purpose); `test_venice_debt.gd` holds what it held (the bell, Pierre's three lines) |
+| open | the shared entry cards (`happens`) of 3.1-3.4 are the TS's (13): they still carry the ship catalogue, the long contract and "BREAD SELLER... COUNCIL AWNING" descriptions; 3.2's toll line still opens with SIGNOR VILLANO. (the five errands share `Errand.TOLL_LINES`: 05-07 and 11 decide) |
+| open | three pixel captures differ by design and wait for the owner's OK: `story-3.4`, `story-3.4-new`, `story-3.4-globe` |

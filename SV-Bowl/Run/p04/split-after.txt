@@ -1,0 +1,9 @@
+SPLIT 3.1: walk 57.3 s, reading 2.4 s, other 0.1 s | 1 lines, 4 cards, 0 questions, 46 words | treats eaten 3
+WALKS 3.1: FOLLOW PIERRE. 31.4 | LOOK AT THE SHIPS. 7.8 | COUNT THE EMPTY BERTHS. 18.1
+SPLIT 3.2: walk 122.8 s, reading 4.3 s, other 0.2 s | 6 lines, 3 cards, 0 questions, 69 words | treats eaten 46
+WALKS 3.2: TAKE THE BOWL ROUND SIX TENTS. 17.7 | SHOW THE MARSHAL THE BOWL. 4.7 | COLLECT FARES ACROSS THE ISLAND. 87.8 | TAKE THE GREAT LORDS' PLATE. 8.3 | HAND THE BOWL TO THE MARSHAL. 4.3
+SPLIT 3.3: walk 7.3 s, reading 2.4 s, other 0.1 s | 2 lines, 3 cards, 0 questions, 39 words | treats eaten 0
+WALKS 3.3: TAKE THE MARSHAL'S PLACE AT THE FRONT. 1.2 | KNEEL. WEEP WHEN THE CHURCH FALLS QUIET. 6.1
+SPLIT 3.4: walk 73.0 s, reading 3.4 s, other 0.2 s | 5 lines, 2 cards, 0 questions, 62 words | treats eaten 18
+WALKS 3.4: BRING THE BOATS' FOOD TO THE TENTS. 44.4 | FOLLOW THE BREAD SELLER. STAY HIDDEN. 19.2 | STAY CLOSE TO HEAR THE COUNCIL. 5.1 | BACK TO THE GANGPLANK. 4.2
+(this tree's scripts, the same harness, 'first' answers, seed 1, steps at 60/s)
