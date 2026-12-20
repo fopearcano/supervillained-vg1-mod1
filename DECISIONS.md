@@ -6817,3 +6817,35 @@ ledger `STATUS.md`, `FILES.md`, the phases, the working notes). What phase 18 de
   from 159 s in the recorded playtest) and the field 8.1 s longer (86.5 s from 78.4 s)**; five layouts of the crosses (a heap of eleven, nine spaced along the two long avenues, six spaced with and without the
   Treat line) were measured, none longer than the baseline's uniform scatter once he is armed; forced reading fell by 4.3 s and 316 words (see docs/baselines/README.md): QA.md step 5 applies if a human
   run confirms a shortfall, first for 5.3's dawn.
+
+## The winter camp: scenes 6.1 to 6.3 (SV-Bowl prompt 07, 2026-12-20; the owner's kit, not yet seen)
+
+- **What changed on purpose** (godot/src/content/campaign/chapters/ch6.gd; docs/STORY.md rows 6.1 to 6.3): the kit's dialogue and staging for the long winter. **6.1**: the winter card and the narrator's two lines are
+  gone; Pierre's order (BRING IT IN BEFORE DARK. IT IS DARK EARLY NOW.) is a notice as the errand opens, the objective BRING IN BREAD, WATER AND FIREWOOD.; the tally card is FORTY LOADS / HALF A LOAF EACH. (the ration
+  size is told once: the knight's tent no longer repeats it); he carries his own half loaf (a label, not his mouth: a Treat can still be eaten) round the three tents (the ration news lives there: the knight's horse
+  ate better, a ship left for Syria, no money or food for Babylon) and the last card is heard (`Ch4.hold_last_card`); FIND ALEAUME AT THE LAST TENT.: Jack's call (DICE! THE WINNER EATS TWICE!) is a popup over him
+  0.4 s into the approach, no Treat lies within 3.2 tiles of Aleaume (`treatClear`), and the run settles for 1.2 s before Aleaume's two shorter lines and the question; sharing puts the loaf down, sits him beside Aleaume
+  (THEY EAT BACK TO BACK FOR WARMTH., YOU WILL REGRET THIS AT ABOUT MIDNIGHT, BROTHER.), the dice put it down, Jack says ONE OF US! and Aleaume walks off for 2.4 s without a word. Cost, effects, flag and
+  value are as before (8 Sentiment, +8 Supervillained, `comradeship` true and *Comradeship* / +4 Standing, `comradeship` false): 7.7 is read, not edited. **6.2**: the cook's second telling is gone; the first
+  rumour lies at his feet beside the start (it was at marker 6, in the west, and he said it as well); the council tent's card is heard (`doneWhen` as `Ch4.hold_last_card`: the fourth clue's card was never shown);
+  THE LEADERS AGREE / ONLY A DOZEN SWEAR.; only then Zampanò names the dependence (SO WE TAKE ALEXIOS TO CONSTANTINOPLE, AND HIS FATHER ISAAC GETS HIS THRONE BACK. WHO PAYS FOR THE SHIPS?), the marshal keeps
+  THE PRINCE WILL PAY. ONCE HE IS EMPEROR.; the puzzle, its pieces, its slips and its rewards are untouched. **6.3**: CORFU / SPRING 1203; the prince names himself and his father (I AM ALEXIOS, SON OF ISAAC.
+  PUT MY FATHER BACK ON HIS THRONE AND I WILL PAY.); Pierre keeps the chronicle's objection (BAH. WHAT HAVE WE TO DO IN CONSTANTINOPLE?) and its sequel; THE LEADERS KNEEL / THEY WILL NOT RISE UNTIL THE HOST AGREES
+  TO STAY.; IF YOU GO, JERUSALEM IS LOST. STAY.; both answers and Pierre's replies as before; WE STAY UNTIL MICHAELMAS. THEY SWORE IT.; THE BISHOPS APPROVE / THE PRINCE SWEARS ON RELICS. (it was A GOOD WORK, OF
+  GREAT MERIT, the chronicle's own words: the kit's copy drops them from the screen, the scene's `source` keeps the reference); the loading order is the objective (LOAD WATER FROM SPRINGS AND BISCUIT FROM
+  TOWN.); EVE OF PENTECOST / FOR CONSTANTINOPLE.
+- **Play, not only words** (ADAPTATION): `treatArcs` on 6.1's errand (the safe line up the central road, along the road under the camp and up the west strip, outside the pug's range; a cluster by the hound in
+  the middle of the camp), on 6.1's tents walk, on 6.2's walk (round the tents to the council tent) and on 6.3's loading run (two arcs between the springs and the ovens, the southern one past Jack's lane, the
+  northern one three tiles and more from Watson). **6.1's toll**: two of the 44 stores are loaves in the pug's yard, each with a clear stand and way for him from at least three of eight sides (of the four
+  the seed had put in the yard, three had none: his toll could start on one store only); the spare supply is still four, at most two taken, and 41 stores beyond his range are enough for a wide route that never meets him.
+- **Fixtures, recorded Godot-side** (`npm run record-chapters --only=6.1,6.2,6.3 --literals=ch6 --head`): `campaign/{skeleton,text}/{6.1,6.2,6.3}.json`, `literals/ch6.json`. Kept as the TS recorded them, with named
+  tables: `levels_5_6/hooks` (`test_ch5_6_hooks.gd`: `PICKS` for 6.3, `RENAMED`, `ADDED_NOTICES`; "6.1-dice", "6.1-share" and "6.2-trail" retired for `test_winter.gd`), `levels_5_6/games` (the rumour sits one step
+  earlier), `errand/calls` (`test_errand.gd` `CHANGED_ON_PURPOSE`: 6.1's objective and loaves, 6.3's objective), `test_forage.gd` (the whetstone's hideout moved with 6.1's loaves), `test_campaign.gd`
+  `UNSPOKEN_ON_PURPOSE` (THE LOMBARD, the cook's).
+- **Not done / pending:** every human observation (PLAYBACK-07.md): the half loaf and Aleaume's departure on a phone, Jack's call as a popup, whether the toll is recognised muted, whether the roads and the cluster are
+  taken, the prince's and the dependence's lines, the kneeling card. By the autopilot's clock on a fresh campaign the three scenes' walking is 14.0 s longer (6.1 +8.8 s, 6.2 +1.3 s, 6.3 +3.9 s) and armed, as a whole run
+  plays it, 6.0 s longer (6.1 +0.7 s, 6.2 +1.3 s, 6.3 +4.0 s); **in the recorded whole-run playtests 6.1's walk is the one loss: 4 s shorter in the first policy (145 s from 149) and 9 s in the random one (143 s from
+  152)**, 6.3's 4 s longer and 1 s shorter, level 6's action time 265 s from 263 (first) and 266 s from 271 (random), the whole game 35.8 min against 36.0 (first) and 36.2 against 35.7 (random). A staggered layout of 6.3's
+  supply groups (biscuit in the north-west and by Watson's corner, water by Watson and beyond Jack's lane) was measured and **reverted: 11.2 s shorter armed** (58.1 s against 69.3 s). Forced reading fell by 3.9 s and 266
+  words over the three scenes (docs/baselines/README.md): QA.md step 5 applies if a human run confirms a shortfall, first for 6.1's errand. The BOOK rows (the THERE WAS lines) stay remembered lines said at their beats, as in
+  prompts 02 to 06.

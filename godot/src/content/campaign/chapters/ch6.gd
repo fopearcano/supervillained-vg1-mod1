@@ -18,24 +18,75 @@ extends RefCounted
 
 const C := Config.C
 
-## Where the marquis's guest is talked about next (6.2): the cook, the tents, the council tent.
+## Where the marquis's guest is talked about next (6.2): the cook, the tents, the council tent. The cook's own is where he stands,
+## beside the start (`FIRST_CLUE_AT`; it was at marker 6 and he said it as well: told twice, SV-Bowl prompt 07).
 const NAME_TRAIL: Array = [
-	{"at": "6", "text": "THE COOK: \"...THE GOOD WINE IS FOR THE MARQUIS BONIFACE...\""},
+	{"at": "", "text": "THE COOK: \"...THE GOOD WINE IS FOR THE MARQUIS BONIFACE...\""},
 	{"at": "9", "text": "A TENT: \"...GERMANS, FROM KING PHILIP. ENVOYS...\""},
 	{"at": "4", "text": "ANOTHER TENT: \"...A PRINCE. A GREEK PRINCE. HIS FATHER WAS DEPOSED...\""},
 	{"at": "5", "text": "THE COUNCIL TENT: \"...BONIFACE SPEAKS FOR HIM...\""},
 ]
 
+static func _points(xy: Array) -> Array[SvProjection.Vec2]:
+	var out: Array[SvProjection.Vec2] = []
+	for q: Array in xy:
+		out.append(SvProjection.Vec2.new(float(q[0]), float(q[1])))
+	return out
+
+
+## 6.1's errand: the treats the scene reserves for the rations' walk (the walk option `treatArcs`; ADAPTATION, SV-Bowl prompt 07).
+## The safe line: up the road from the start, along the road under the camp and up the west strip by the quay's stores, every
+## point outside the pug's range at the strip's head; and the inner cluster, a few treats by the hound that stands in the middle
+## of the camp (its ground, a reason to bark). The stage's own treats fill the rest as before.
+static var RATION_ARCS: Array[SvProjection.Vec2] = Ch6._points([
+	[31.5, 45.5], [31.5, 42.0], [31.5, 38.5], [31.5, 35.0], [31.5, 31.5],
+	[27.5, 30.5], [23.5, 30.5], [19.5, 30.5], [15.5, 30.5], [14.5, 27.5], [14.5, 24.5], [14.5, 21.5],
+	[37.0, 19.5], [41.5, 19.5], [36.5, 22.5], [41.0, 23.0]])
+
+## 6.1: the treats the scene reserves for the walk round the tents: up from the gap in the wall by the camp's south side
+## to the first tents, then on to the three stops; the last tent (Aleaume's) is kept clear (`TENT_CLEAR`).
+static var TENT_ARCS: Array[SvProjection.Vec2] = Ch6._points([
+	[12.5, 17.5], [12.5, 15.0], [13.5, 12.5], [14.5, 9.5], [12.5, 7.5], [9.5, 6.0], [7.5, 5.0]])
+
+## 6.1: nothing lies within `TENT_CLEAR_RADIUS` of the last tent: the choice is read with nothing to eat beside it.
+static var TENT_CLEAR: Array[SvProjection.Vec2] = Ch6._points([[8.5, 13.5], [8.2, 12.85]])
+const TENT_CLEAR_RADIUS: float = 3.2
+
+## 6.1 (level data, seconds): Jack's call is made this long into the last approach; the run then settles for `SETTLE` before the
+## first line and the choice; the dice's answer holds the scene `LEAVE` while Aleaume walks off (a level's pacing, not a tuning number).
+const JACK_CALL_AT: float = 0.4
+const SETTLE: float = 1.2
+const LEAVE: float = 2.4
+
+## 6.2: where the cook stands, by the east camp's fire, a few steps from the start, and where the first rumour lies: at his feet on the
+## player's side, so that its label is not hidden behind him, 0.85 tiles from the start (a step, not already picked up).
+const COOK_AT: Array = [27.2, 30.4]
+const FIRST_CLUE_AT: Array = [27.7, 31.2]
+
+## 6.2: the treats the scene reserves for the walk that follows the talk (`treatArcs`): up from the gap in the wall to the first
+## tents (the second rumour), round the tent at the west to the third, and on east under the trees to the council tent.
+static var TALK_ARCS: Array[SvProjection.Vec2] = Ch6._points([
+	[12.5, 17.5], [11.0, 14.5], [9.5, 11.5], [8.5, 9.0],
+	[4.0, 7.0], [7.0, 5.5], [10.5, 5.8], [12.0, 6.5]])
+
+## 6.1: the two loaves that lie in the pug's yard (the road and the strip by the house wall, either side of him), each with a clear
+## stand and a clear way for him from at least three of eight sides (tested); the toll's spare supply is four, these two the ones he may take.
+const YARD_LOAVES: Array = [[14.5, 14.5], [9.5, 17.5]]
+
 ## 6.1's errand: bread, water and firewood across the winter quarters, the strays of Zara, and
 ## Bagnaskiz's toll (ADAPTATION). Exported for tests/errand.test.ts.
 static var RATIONS_ERRAND: Dictionary = {
-	"objective": "BRING IN BREAD, WATER AND FIREWOOD",
+	"objective": "BRING IN BREAD, WATER AND FIREWOOD.",
 	"counter": "SUPPLIES",
 	"seed": 61,
 	"kit": "whetstone",
+	"walk": {"treatArcs": Ch6.RATION_ARCS},
 	"things": [
+		# Two loaves in the pug's yard, at the head of the west strip (YARD_LOAVES): the spare supply is the toll's to take, and a
+		# wide route by the roads never starts it (41 of the others lie beyond his range, one more than the 40 it needs).
+		{"sprite": "loaf", "label": "A LOAF", "at": Ch6._points(Ch6.YARD_LOAVES)},
 		# Bread from the stores on the quay and from the bakers by the south road.
-		{"sprite": "loaf", "label": "A LOAF", "count": 8, "area": {"x": 7, "y": 12, "w": 16, "h": 43}},
+		{"sprite": "loaf", "label": "A LOAF", "count": 6, "area": {"x": 7, "y": 12, "w": 16, "h": 43}},
 		{"sprite": "loaf", "label": "A LOAF", "count": 6, "area": {"x": 33, "y": 46, "w": 22, "h": 9}},
 		{"sprite": "biscuit", "label": "A SHIP'S BISCUIT", "count": 8, "area": {"x": 7, "y": 12, "w": 5, "h": 43}},
 		# Water skins at the camp's wells, firewood in the wood.
@@ -88,15 +139,14 @@ static func script_6_1() -> Array[Step]:
 	return [
 		# The day's bread, water and firewood, fetched across the winter quarters (an errand, the
 		# Green Zone's treats and bully): ADAPTATION. Only dogs to fight (the strays and Bagnaskiz, a
-		# pug): at Zara the sword stays off Christians (5.3).
+		# pug): at Zara the sword stays off Christians (5.3). Pierre's order is read in motion (a notice) and is the
+		# objective's too (SV-Bowl prompt 07).
 		S.call_fn(func(ctx: StoryScene) -> void:
 			ctx.set_stage("wintercamp", {"at": "S", "face": "N"})
-			ctx.add_actor("pierre", "sbrimbrulonKnight", "1", {"kind": "idle", "face": "player"})),
-		S.card("WINTER QUARTERS", "AT ZARA. NOBODY SAILS IN WINTER, AND NOBODY EATS VERY MUCH EITHER.", {"color": "#9ad8ff", "seconds": 2.6}),
-		S.say("sbrimbrulon", "BREAD FROM THE STORES ON THE QUAY AND THE OVENS BY THE SOUTH ROAD, LITTLE ONE. WATER FROM THE WELLS, WOOD FROM THE WOOD. BRING IT IN BEFORE DARK. IT IS DARK EARLY NOW."),
-		S.say("voice", "THE STRAY DOGS OF ZARA ARE AS HUNGRY AS THE HOST, AND THEY KNOW WHERE THE BREAD IS. THE PUG KNOWS TOO. HE IS NOT HUNGRY. HE NEVER WAS."),
+			ctx.add_actor("pierre", "sbrimbrulonKnight", "1", {"kind": "idle", "face": "player"})
+			ctx.notice("BRING IT IN BEFORE DARK. IT IS DARK EARLY NOW.", C.yellow)),
 		Errand.errand(Ch6.RATIONS_ERRAND),
-		S.card("FORTY LOADS", "FOR ALL OF PIERRE'S MEN. HALF A LOAF EACH, IF NOBODY COUNTS TOO CAREFULLY.", {"color": C.yellow, "seconds": 2.6}),
+		S.card("FORTY LOADS", "HALF A LOAF EACH.", {"color": C.yellow, "seconds": 2.6}),
 		S.stage("winter", [
 			{"name": "k1", "who": "knight", "at": "4", "face": "SE"},
 			{"name": "k2", "who": "knight", "at": "5", "face": "SW"},
@@ -104,28 +154,43 @@ static func script_6_1() -> Array[Step]:
 			{"name": "jack", "who": "jack", "at": "7", "face": "W"},
 			{"name": "conf", "who": "confusione", "at": "3", "face": "NE"},
 		]),
-		S.say("voice", "THE TENTS. HALF A LOAF A MAN, AND THE REST FOR TOMORROW, WHICH WILL ALSO BE WINTER."),
-		S.walk({
-			"objective": "TAKE THE DAY'S RATIONS ROUND THE TENTS",
+		# His own half loaf over his head from here to the choice (the label leaves room for a treat).
+		S.carry("HALF A LOAF"),
+		# The ration news is at the tents (a spot each): the knight, the sergeant, the pilgrim, the last one too (Ch4.hold_last_card).
+		S.walk(Ch4.hold_last_card({
+			"objective": "TAKE RATIONS ROUND THE TENTS.",
+			"treatArcs": Ch6.TENT_ARCS,
 			"pickups": [
-				{"at": SvProjection.Vec2.new(5.5, 6.5), "kind": "spot", "label": "A KNIGHT", "text": "\"HALF A LOAF. FOR A KNIGHT. IN VENICE MY HORSE ATE BETTER.\""},
+				{"at": SvProjection.Vec2.new(5.5, 6.5), "kind": "spot", "label": "A KNIGHT", "text": "\"FOR A KNIGHT. IN VENICE MY HORSE ATE BETTER.\""},
 				{"at": SvProjection.Vec2.new(14.5, 6.5), "kind": "spot", "label": "A SERGEANT", "text": "\"A SHIP LEFT FOR SYRIA THIS MORNING. THEY SWORE TO STAY WITH US.\""},
 				{"at": SvProjection.Vec2.new(6.5, 9.5), "kind": "spot", "label": "A PILGRIM", "text": "\"BABYLON? ALEXANDRIA? WITH WHAT MONEY? WITH WHAT FOOD?\""},
 			],
+		})),
+		# The last approach: Jack's call from the fire is heard on the way (a popup over him, 1.2 s), and nothing lies by Aleaume.
+		S.walk({
+			"objective": "FIND ALEAUME AT THE LAST TENT.",
+			"goal": {"reach": "3", "radius": 1.4, "label": "ALEAUME"},
+			"treatClear": {"at": Ch6.TENT_CLEAR, "radius": Ch6.TENT_CLEAR_RADIUS},
+			"onUpdate": func(ctx: StoryScene, w: WalkStep.WalkState, _dt: float) -> void:
+				if w.time >= Ch6.JACK_CALL_AT and not WalkStep._truthy(w.data.get("called")):
+					w.data["called"] = true
+					var j: Actor = ctx.actor("jack")
+					ctx.say("DICE! THE WINNER EATS TWICE!", SvProjection.Vec2.new(j.gx, j.gy), C.orange),
 		}),
-		S.walk({"objective": "THE LAST TENT", "goal": {"reach": "3", "radius": 1.4, "label": "ALEAUME"}}),
-		S.say("confusione", "(SHIVERING) I GAVE MINE TO A BOY FROM ARRAS. CLERKS ARE NOT MEANT TO BE HUNGRY. WE ARE MEANT TO BE WISE."),
-		S.say("confusione", "LI RIKE HOMME, THE RICH MEN, HAVE WINE IN THEIR TENTS. WE ARE LI POVRE CHEVALIER, THE POOR KNIGHTS. WE HAVE THIS."),
-		S.say("jack", "(FROM THE FIRE) DICE! DICE! THE WINNER EATS TWICE! MAGNIFICENT!"),
+		# The run settles: nothing moves, nothing to collect, before the lines and the choice.
+		S.wait(Ch6.SETTLE),
+		S.say("confusione", "I GAVE MINE TO A BOY FROM ARRAS."),
+		S.say("confusione", "THE RICH HAVE WINE. WE POOR KNIGHTS HAVE THIS."),
 		S.ask("confusione", "(HE LOOKS AT THE HALF LOAF. THEN HE LOOKS AWAY.)", [
 			{
 				"label": "(BREAK IT IN TWO. GIVE HIM THE BIGGER HALF.)",
 				"cost": Config.STORY.COST.SHARE,
 				"effects": {"supervillained": 8.0, "flags": {"comradeship": true}, "value": "Comradeship"},
 				"then": [
+					S.drop_carried(),
 					# Beside Aleaume, clear of the table at (7, 12): the old (7.9, 12.6) was inside it.
 					S.move("zampano", SvProjection.Vec2.new(8.2, 12.85), 1.6),
-					S.say("voice", "THEY EAT SITTING BACK TO BACK, FOR THE WARMTH. NOBODY SAYS ANYTHING."),
+					S.say("voice", "THEY EAT BACK TO BACK FOR WARMTH."),
 					S.say("confusione", "YOU WILL REGRET THIS AT ABOUT MIDNIGHT, BROTHER."),
 				],
 			},
@@ -133,9 +198,11 @@ static func script_6_1() -> Array[Step]:
 				"label": "(GO AND PLAY DICE WITH JACK.)",
 				"effects": {"standing": 4.0, "flags": {"comradeship": false}},
 				"then": [
+					S.drop_carried(),
+					# He walks off into the cold without a word (6, the far side of the camp), and the scene waits for it.
 					S.call_fn(func(ctx: StoryScene) -> void: ctx.actor("conf").set_behavior({"kind": "goto", "to": ctx.marker("6"), "speed": 1.2})),
-					S.say("jack", "THE LITTLE KNIGHT PLAYS! HE IS ONE OF US!"),
-					S.say("voice", "ALEAUME WALKS OFF INTO THE COLD. HE DOES NOT LOOK BACK."),
+					S.say("jack", "ONE OF US!"),
+					S.wait(Ch6.LEAVE),
 				],
 			},
 		]),
@@ -154,25 +221,36 @@ static func _sub_6_2() -> CampaignTypes.SubLevelDef:
 
 static func script_6_2() -> Array[Step]:
 	var sc: Dictionary = {"next": 1}
-	var spot: Callable = func(k: int) -> Dictionary: return {"at": Ch6.NAME_TRAIL[k]["at"], "kind": "spot", "label": "\"BONIFACE\"", "text": Ch6.NAME_TRAIL[k]["text"]}
+	var spot: Callable = func(k: int) -> Dictionary:
+		var at: Variant = SvProjection.Vec2.new(float(Ch6.FIRST_CLUE_AT[0]), float(Ch6.FIRST_CLUE_AT[1])) if k == 0 else Ch6.NAME_TRAIL[k]["at"]
+		return {"at": at, "kind": "spot", "label": "\"BONIFACE\"", "text": Ch6.NAME_TRAIL[k]["text"]}
 	return [
-		# The cook at the east camp's fire, by the start: the talk leads from him into the camp.
-		S.stage("winter", [{"name": "cook", "who": "cook", "at": SvProjection.Vec2.new(27.2, 30.4), "face": "S", "behavior": {"kind": "idle", "face": "player"}}], {"at": "S"}),
-		S.say("cook", "THE GOOD WINE IS FOR THE MARQUIS BONIFACE, THE LOMBARD. HE HAS GUESTS FROM GERMANY."),
+		# The cook at the east camp's fire, by the start: the talk begins at his feet (the first rumour), no second telling.
+		S.stage("winter", [{"name": "cook", "who": "cook", "at": SvProjection.Vec2.new(float(Ch6.COOK_AT[0]), float(Ch6.COOK_AT[1])), "face": "S", "behavior": {"kind": "idle", "face": "player"}}], {"at": "S"}),
 		S.walk({
-			"objective": "FOLLOW THE TALK TO THE COUNCIL TENT",
+			"objective": "FOLLOW THE TALK TO THE COUNCIL TENT.",
 			"pickups": [spot.call(0)],
 			"need": float(Ch6.NAME_TRAIL.size()),
+			"treatArcs": Ch6.TALK_ARCS,
+			# The card of the pickup that ends a walk is cut off by the walk's end (Ch4.hold_last_card): the council tent's too.
 			"onPickup": func(_ctx: StoryScene, _p: Dictionary, w: WalkStep.WalkState) -> void:
+				w.data["cardQueued"] = true
 				if sc["next"] < Ch6.NAME_TRAIL.size():
 					# spot(next++)
 					var k: int = sc["next"]
 					sc["next"] = k + 1
 					w.spawn.call(spot.call(k)),
+			"doneWhen": func(_ctx: StoryScene, w: WalkStep.WalkState) -> bool:
+				if w.data.get("cardQueued", false):
+					w.data["cardQueued"] = false
+					return false
+				return true,
 		}),
 		S.mini(func() -> MiniGame: return WordGames.RumourGame.new(), {"won": {"supervillained": 3.0}, "rough": {"supervillained": 2.0}}),
-		S.card("THE LEADERS SAY YES", "ONLY A DOZEN OF THEM SWEAR TO IT", {"color": C.yellow, "seconds": 2.2}),
-		S.say("zampano", "SO THAT IS WHY THE FLEET IS TURNING EAST. AND THE MONEY?"),
+		S.card("THE LEADERS AGREE", "ONLY A DOZEN SWEAR.", {"color": C.yellow, "seconds": 2.2}),
+		# Only now, after the puzzle: the host's money hangs on the prince's offer (Alexios, Isaac's son), and nothing is paid until
+		# his father has the throne back.
+		S.say("zampano", "SO WE TAKE ALEXIOS TO CONSTANTINOPLE, AND HIS FATHER ISAAC GETS HIS THRONE BACK. WHO PAYS FOR THE SHIPS?"),
 		S.say("marshal", "THE PRINCE WILL PAY. ONCE HE IS EMPEROR."),
 		S.say("zampano", "THERE WAS A PRINCE, AND HE WAS PAYING WITH A THRONE HE DID NOT HAVE.", {"remembered": true}),
 	]
@@ -187,6 +265,14 @@ static func _sub_6_3() -> CampaignTypes.SubLevelDef:
 		Ch6.script_6_3)
 
 
+## 6.3's loading run: the treats the scene reserves for the walk (`treatArcs`; ADAPTATION, SV-Bowl prompt 07): two linked arcs between
+## the springs in the east and the ovens in the north. The southern one runs along the road under the town past the lane Jack
+## cuts across; the northern one skirts the corner where Watson squats, three tiles and more from him.
+static var CORFU_ARCS: Array[SvProjection.Vec2] = Ch6._points([
+	[36.5, 26.5], [33.5, 24.0], [30.5, 22.0], [27.5, 20.5], [23.5, 21.0], [22.5, 24.0],
+	[36.5, 16.5], [33.5, 12.5], [30.5, 10.0], [28.5, 8.5], [24.5, 6.5]])
+
+
 static func script_6_3() -> Array[Step]:
 	return [
 		# The prince has just come ashore: he and the marquis stand beside the start, by the town,
@@ -195,13 +281,13 @@ static func script_6_3() -> Array[Step]:
 			{"name": "prince", "who": "prince", "at": SvProjection.Vec2.new(14.4, 22.4), "face": "SW"},
 			{"name": "marquis", "who": "marquis", "at": SvProjection.Vec2.new(15.9, 24.2), "face": "W"},
 		], {"at": "S"}),
-		S.card("CORFU", "SPRING 1203. THE PRINCE IS HERE IN PERSON.", {"color": C.yellow, "seconds": 2.0}),
-		S.say("prince", "(THE YOUNG ALEXIOS) MY FATHER WAS EMPEROR. I WILL BE EMPEROR. EVERYTHING I PROMISED, I WILL PAY."),
+		S.card("CORFU", "SPRING 1203", {"color": C.yellow, "seconds": 2.0}),
+		S.say("prince", "I AM ALEXIOS, SON OF ISAAC. PUT MY FATHER BACK ON HIS THRONE AND I WILL PAY."),
 		S.say("voice", "HE IS SHORTER THAN HIS PROMISE."),
 		S.call_fn(func(ctx: StoryScene) -> void: ctx.add_actor("pierre", "sbrimbrulonKnight", SvProjection.Vec2.new(ctx.marker("S").x - 1, ctx.marker("S").y - 0.6), {"kind": "idle", "face": "player"})),
-		S.say("sbrimbrulon", "BAH. WHAT HAVE WE TO DO IN CONSTANTINOPLE? WE STAY ON THIS ISLAND AND SEND FOR SHIPS TO SYRIA. COME, LITTLE ONE."),
+		S.say("sbrimbrulon", "BAH. WHAT HAVE WE TO DO IN CONSTANTINOPLE? WE STAY AND SEND FOR SHIPS TO SYRIA."),
 		Helpers.follow_leader({
-			"objective": "FOLLOW PIERRE TO THE CAMP OF THOSE WHO WANT TO STAY",
+			"objective": "FOLLOW PIERRE TO THE DISSENTERS' CAMP.",
 			"leader": "pierre",
 			"path": ["5", "4", "6"],
 			"speed": 1.6,
@@ -211,8 +297,8 @@ static func script_6_3() -> Array[Step]:
 			ctx.add_actor("l2", "bagnaskizMarshal", SvProjection.Vec2.new(6.5, 11.5), {"kind": "idle", "face": "W"})
 			for n: String in ["l1", "l2"]:
 				ctx.actor(n).emote("hurt", 1.2)),
-		S.card("THE LEADERS KNEEL", "IN FRONT OF THEIR OWN MEN, WEEPING. THEY WILL NOT GET UP UNTIL THE HOST STAYS TOGETHER.", {"color": "#f0d8a0", "seconds": 2.8}),
-		S.say("marshal", "IF YOU GO, THE HOST IS LOST, AND JERUSALEM WITH IT. STAY."),
+		S.card("THE LEADERS KNEEL", "THEY WILL NOT RISE UNTIL THE HOST AGREES TO STAY.", {"color": "#f0d8a0", "seconds": 2.8}),
+		S.say("marshal", "IF YOU GO, JERUSALEM IS LOST. STAY."),
 		S.ask("sbrimbrulon", "THEY ARE ON THEIR KNEES, LITTLE ONE. WHAT DO WE DO?", [
 			{
 				"label": "LET THEM GET UP. WE STAY TOGETHER.",
@@ -225,20 +311,18 @@ static func script_6_3() -> Array[Step]:
 				"then": [S.say("sbrimbrulon", "YOU ARE HARDER THAN YOU LOOK.")],
 			},
 		]),
-		S.say("sbrimbrulon", "WE STAY UNTIL MICHAELMAS. AFTER THAT, WE WILL SEE. THAT IS WHAT THEY HAVE SWORN."),
-		S.card("A GOOD WORK, OF GREAT MERIT", "THE BISHOPS HAVE SAID SO. THE PRINCE HAS SWORN ON RELICS.", {"color": C.yellow, "seconds": 2.4}),
-		# Filling the ships before Pentecost (an errand, the Green Zone's treats and bully): ADAPTATION.
-		S.card("BEFORE PENTECOST", "THE SHIPS MUST BE FILLED FOR THE VOYAGE: WATER FROM THE SPRINGS, BISCUIT FROM THE OVENS IN THE TOWN.", {"color": C.yellow, "seconds": 2.6}),
+		S.say("sbrimbrulon", "WE STAY UNTIL MICHAELMAS. THEY SWORE IT."),
+		S.card("THE BISHOPS APPROVE", "THE PRINCE SWEARS ON RELICS.", {"color": C.yellow, "seconds": 2.4}),
+		# Filling the ships before Pentecost (an errand, the Green Zone's treats and bully): ADAPTATION. The order is the objective.
 		S.call_fn(func(ctx: StoryScene) -> void:
 			ctx.set_stage("corfu", {"at": "S", "face": "NE"})
 			ctx.add_actor("pierre", "sbrimbrulonKnight", "1", {"kind": "idle", "face": "player"})),
-		S.say("sbrimbrulon", "IF WE STAY TOGETHER, WE SAIL TOGETHER, AND NOBODY SAILS THIRSTY. WATER SKINS FROM THE SPRINGS, LITTLE ONE, AND BISCUIT FROM THE TOWN."),
-		S.say("voice", "JACK IS PLAYING DICE FOR THE SHIPS' BISCUIT, WATSON IS MINDING THE STORES IN HIS OWN WAY, AND THE ISLAND'S DOGS HAVE FOUND THE OVENS."),
 		Errand.errand({
-			"objective": "FILL THE SHIPS: WATER AND BISCUIT",
+			"objective": "LOAD WATER FROM SPRINGS AND BISCUIT FROM TOWN.",
 			"counter": "STORES",
 			"seed": 63,
 			"kit": "seal",
+			"walk": {"treatArcs": Ch6.CORFU_ARCS},
 			"things": [
 				# Biscuit from the ovens in the town and the camp under it; water at the springs by the hills.
 				{"sprite": "biscuit", "label": "A SHIP'S BISCUIT", "count": 12, "area": {"x": 6, "y": 1, "w": 30, "h": 20}},
@@ -254,7 +338,6 @@ static func script_6_3() -> Array[Step]:
 			],
 			"fight": {"hp": 2, "speed": 1.4, "health": 7, "routLines": ["MY DICE! MY BISCUIT!", "TAKE IT TO YOUR SHIPS, THEN!", "YIP! YIP!", "MAD DOG IN A TIN COAT!"]},
 		}),
-		S.say("sbrimbrulon", "THE SHIPS ARE FULL, LITTLE ONE. NOBODY WILL SAY WE SAILED HUNGRY."),
-		S.card("THE EVE OF PENTECOST", "THE FLEET SAILS FOR CONSTANTINOPLE", {"color": C.cyan, "seconds": 2.2}),
+		S.card("EVE OF PENTECOST", "FOR CONSTANTINOPLE", {"color": C.cyan, "seconds": 2.2}),
 		S.say("zampano", "THERE WERE LORDS ON THEIR KNEES, AND I WAS TALLER THAN THEM FOR A MINUTE.", {"remembered": true}),
 	]

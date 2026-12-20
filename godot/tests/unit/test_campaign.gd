@@ -956,8 +956,9 @@ func test_colours_whole_period_words_only_longest_first_as_the_line_is_typed() -
 ## in the TS's chapters' uppercase literals (campaign/literals/ch1 to ch8: the TS speaks each one).
 ## Period words the dream no longer speaks, on purpose (SV-Bowl prompt 03: the kit's copy for 2.2 drops Fulk's THE GENERAL PASSAGE
 ## and the clerk's CRUCESIGNATI line; prompt 04: the kit's copy for 3.1 drops Pierre's DROMONS, for 3.2 the Marshal's A WEIGHT OF SILVER
-## and OUR COMPANY, for 3.3 his OUTREMER; the words stay in `Names.OLD_WORDS`, coloured wherever one is written again).
-const UNSPOKEN_ON_PURPOSE: Array[String] = ["THE GENERAL PASSAGE", "CRUCESIGNATI", "DROMONS", "A WEIGHT OF SILVER", "OUR COMPANY", "OUTREMER"]
+## and OUR COMPANY, for 3.3 his OUTREMER; prompt 07: the kit's CUT of 6.2's cook, who told the marquis's guests twice, takes THE LOMBARD with
+## it (the clue at the cook's feet says BONIFACE only); the words stay in `Names.OLD_WORDS`, coloured wherever one is written again).
+const UNSPOKEN_ON_PURPOSE: Array[String] = ["THE GENERAL PASSAGE", "CRUCESIGNATI", "DROMONS", "A WEIGHT OF SILVER", "OUR COMPANY", "OUTREMER", "THE LOMBARD"]
 
 
 func test_every_period_word_is_spoken_somewhere_in_the_dream() -> void:

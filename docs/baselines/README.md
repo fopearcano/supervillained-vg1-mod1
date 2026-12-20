@@ -170,3 +170,14 @@ that carries it).
   KNIGHT. **The whole game is 0.1 to 0.5 min shorter by the autopilot's clock, level 5's own walking 16 s shorter** (the dawn's errand: five layouts of the crosses were tried, none longer than the
   baseline's uniform scatter in the armed state a whole run has; QA.md step 5 applies if a human run confirms it). The chapter fixtures it needed were written by `npm run record-chapters` (`--head`).
   DECISIONS.md, "Zara".
+- **The winter camp: 6.1 to 6.3 (SV-Bowl prompt 07, 2026-12-20; the owner's kit, not yet seen).** The two playtests and their saves recorded again (`npm run lock -- record playtest`), on the commit that
+  rewrote 6.1 to 6.3 and on nothing else. **Two pixel captures differ by design and are not recorded** (a game change never goes with its pixels): `story-6.2` (the first walk's objective ends in a full stop, the first
+  rumour is at the cook's feet beside the start instead of far in the west, Math.random draws 182 -> 170) and `story-6.3` (the walk's objective, DISSENTERS' CAMP.); the other 49 hold. Why the playtests moved: 6.1 loses the
+  winter card and the narrator's three lines, opens on Pierre's order as a notice, lays two loaves in the pug's yard and the roads and a cluster by a hound with reserved Treats, carries the half loaf, walks round the tents
+  (the last card is heard), settles before Aleaume's two shorter lines and the choice, and the dice send him off in a hold (first policy: walk 145 s from 149, 81 Treats eaten from 76; random policy: walk 143 s from 152,
+  **the one real loss: 4 s and 9 s**); 6.2 starts at the cook's feet, loses his second telling, lays eight Treats round the tents and hears the council tent's card (walk 26 s from 25; 18 Treats eaten from 10); 6.3 loses its
+  loading cards and lines, reads the shorter kneeling card and lays two arcs of Treats between the springs and the ovens (walk 83 s from 79 in the first policy, 85 s from 86 in the random one). Level 6's action time is 265 s
+  against 263 (first policy; whole level 282 s from 283) and 266 s against 271 (random policy); levels 7 and 8 move on the shifted stream (first policy: level 7 +0 s, level 8 -10 s; random policy: level 7 +31 s, level 8
+  +5 s, 7.9 on another random draw); game time 35.8 min against 36.0 (first policy) and 36.2 against 35.7 (random policy); no page error, ending KNIGHT. **The three scenes' reading fell by 3.9 s and 266 words**; the
+  walking is 14.0 s longer on a fresh campaign and 6.0 s longer armed, but in the whole-run playtests 6.1's errand is shorter (QA.md step 5 applies if a human run confirms it). The chapter fixtures it needed were
+  written by `npm run record-chapters` (`--head`). DECISIONS.md, "The winter camp".

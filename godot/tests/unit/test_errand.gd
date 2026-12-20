@@ -555,8 +555,11 @@ static func _treats() -> Dictionary:
 ## SV-Bowl prompt 06 (test_zara.gd holds the new values): 5.2's objective and its bolts (two in the pug's yard, the 24 the walk needs
 ## beyond his range in the strip, the two fields and the two hounds' corners), 5.3's objective and its crosses (six along two sides
 ## of the fight in the north-east).
+## SV-Bowl prompt 07 (test_winter.gd holds the new values): 6.1's objective (BRING IN BREAD, WATER AND FIREWOOD.) and its loaves (two in the pug's
+## yard, six scattered instead of eight: still 44 stores, 40 to find), 6.3's objective (the sheet's wording).
 const CHANGED_ON_PURPOSE: Dictionary = {"2.2": ["objective", "things"], "2.3": ["objective"], "3.2": ["objective"], "3.4": ["objective"],
-	"4.1": ["objective", "things"], "4.3": ["objective"], "5.2": ["objective", "things"], "5.3": ["objective", "things"]}
+	"4.1": ["objective", "things"], "4.3": ["objective"], "5.2": ["objective", "things"], "5.3": ["objective", "things"],
+	"6.1": ["objective", "things"], "6.3": ["objective"]}
 
 
 ## Every errand of the chapters, as their scripts note them (S recording), equals the fixture's def (what errandPickups

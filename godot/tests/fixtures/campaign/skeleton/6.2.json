@@ -1,11 +1,10 @@
 {"source":"src/content/campaign/chapters/ch6.ts","cases":[
 {"t":0,"f":"stage","a":["winter",[{"name":"cook","who":"cook","at":{"x":"d:403b333333333333","y":"d:403e666666666666"},"face":"S","behavior":{"kind":"idle","face":"player"}}],{"at":"S"}]},
-{"t":1,"f":"say","a":["cook","THE GOOD WINE IS FOR THE MARQUIS BONIFACE, THE LOMBARD. HE HAS GUESTS FROM GERMANY.",{}]},
-{"t":2,"f":"walk","a":[{"objective":"FOLLOW THE TALK TO THE COUNCIL TENT","pickups":[{"at":"6","kind":"spot","label":"\"BONIFACE\"","text":"THE COOK: \"...THE GOOD WINE IS FOR THE MARQUIS BONIFACE...\""}],"need":4,"onPickup":"<fn:onPickup>"}]},
-{"t":3,"f":"mini","a":["<fn>",{"won":{"supervillained":3},"rough":{"supervillained":2}}]},
-{"t":4,"f":"card","a":["THE LEADERS SAY YES","ONLY A DOZEN OF THEM SWEAR TO IT",{"color":"#ffe23a","seconds":"d:400199999999999a"}]},
-{"t":5,"f":"say","a":["zampano","SO THAT IS WHY THE FLEET IS TURNING EAST. AND THE MONEY?",{}]},
-{"t":6,"f":"say","a":["marshal","THE PRINCE WILL PAY. ONCE HE IS EMPEROR.",{}]},
-{"t":7,"f":"say","a":["zampano","THERE WAS A PRINCE, AND HE WAS PAYING WITH A THRONE HE DID NOT HAVE.",{"remembered":true}]},
-{"script":["<ref:0>","<ref:1>","<ref:2>","<ref:3>","<ref:4>","<ref:5>","<ref:6>","<ref:7>"]}
+{"t":1,"f":"walk","a":[{"objective":"FOLLOW THE TALK TO THE COUNCIL TENT.","pickups":[{"at":{"x":"d:403bb33333333333","y":"d:403f333333333333"},"kind":"spot","label":"\"BONIFACE\"","text":"THE COOK: \"...THE GOOD WINE IS FOR THE MARQUIS BONIFACE...\""}],"need":4,"treatArcs":[{"x":"d:4029000000000000","y":"d:4031800000000000"},{"x":11,"y":"d:402d000000000000"},{"x":"d:4023000000000000","y":"d:4027000000000000"},{"x":"d:4021000000000000","y":9},{"x":4,"y":7},{"x":7,"y":"d:4016000000000000"},{"x":"d:4025000000000000","y":"d:4017333333333333"},{"x":12,"y":"d:401a000000000000"}],"onPickup":"<fn:onPickup>","doneWhen":"<fn:doneWhen>"}]},
+{"t":2,"f":"mini","a":["<fn>",{"won":{"supervillained":3},"rough":{"supervillained":2}}]},
+{"t":3,"f":"card","a":["THE LEADERS AGREE","ONLY A DOZEN SWEAR.",{"color":"#ffe23a","seconds":"d:400199999999999a"}]},
+{"t":4,"f":"say","a":["zampano","SO WE TAKE ALEXIOS TO CONSTANTINOPLE, AND HIS FATHER ISAAC GETS HIS THRONE BACK. WHO PAYS FOR THE SHIPS?",{}]},
+{"t":5,"f":"say","a":["marshal","THE PRINCE WILL PAY. ONCE HE IS EMPEROR.",{}]},
+{"t":6,"f":"say","a":["zampano","THERE WAS A PRINCE, AND HE WAS PAYING WITH A THRONE HE DID NOT HAVE.",{"remembered":true}]},
+{"script":["<ref:0>","<ref:1>","<ref:2>","<ref:3>","<ref:4>","<ref:5>","<ref:6>"]}
 ]}

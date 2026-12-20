@@ -321,7 +321,14 @@ static func _diff(got: Variant, want: Variant, path: String) -> String:
 ##   place are retired for test_zara.gd (the press beside the stub, the walk past it);
 ## - `RETIRED`: "5.1-marshal" recorded the marshal set down beside the group at once; he now walks over while the answer is
 ##   carried (test_zara.gd holds that walk).
+## SV-Bowl prompt 07 rewrote 6.1 to 6.3 on purpose (cards and lines cut, Pierre's order a notice, the half loaf over his head, the first
+## rumour at the cook's feet, the council tent's clue heard, the question that names the prince and his father, the kneeling card, the
+## load order the objective); the same tables hold what still can be held to the TS's recording: `PICKS` (6.3's stage change is step 13 of
+## the live script), `RENAMED` (the objectives of 6.2 and 6.3), `ADDED_NOTICES` (Pierre's order), and `RETIRED`: "6.1-dice" and "6.1-share"
+## (the half loaf is put down in each answer, the dice's cut line is a wait, the shared bread's lines are shorter), "6.2-trail" (its first
+## rumour is at the cook's feet, a step from the start, and the council tent's card is heard): test_winter.gd holds all three.
 const PICKS: Dictionary = {
+	"6.3-follow": [0, 4, 6, 7, 13],
 	"5.2-walls": [10],
 	"5.3-brawl": [0, 1, 2, 4, 6, 8],
 	"5.5-chalk": [0, 5, 6, 8, 9],
@@ -337,11 +344,12 @@ const RENAMED: Dictionary = {
 	"THE BARONS NODDED AT EVERY WORD. IN THIS LETTER, NOBODY DID ANYTHING.": "THE BARONS NODDED. NOBODY DID ANYTHING.",
 	"LOOK AT THE CHALK STUB, OR GO ON TO THE CAMP": "LOOK AT THE STUB OR RETURN TO CAMP.",
 	"CHALK THE UNPAID BALANCE ON THE ACCOUNT BOARD": "CHALK THE DEBT ON THE BOARD.",
+	"FOLLOW PIERRE TO THE CAMP OF THOSE WHO WANT TO STAY": "FOLLOW PIERRE TO THE DISSENTERS' CAMP.",
 }
-const ADDED_NOTICES: Array[String] = ["FETCH THE SPENT BOLTS. WE CANNOT AFFORD NEW ONES."]
+const ADDED_NOTICES: Array[String] = ["FETCH THE SPENT BOLTS. WE CANNOT AFFORD NEW ONES.", "BRING IT IN BEFORE DARK. IT IS DARK EARLY NOW."]
 const STUB_MOVED: Dictionary = {"was": [10.4, 7.2], "now": [5.2, 11.8]}
 const STOP_AT: Dictionary = {"5.5-chalk": 15}
-const RETIRED: Array[String] = ["5.1-marshal"]
+const RETIRED: Array[String] = ["5.1-marshal", "6.1-dice", "6.1-share", "6.2-trail"]
 
 
 ## The expectation with the changed words in place and the last chalk where it lies now.
@@ -615,6 +623,10 @@ static func _game_record(id: String, k: int, st: MiniGame.MiniGameStep) -> Dicti
 ## what each result earns, as the TS's.
 func test_levels_5_and_6_s_mini_steps_make_the_ts_games() -> void:
 	var want: Array = Fixtures.load("levels_5_6/games")["games"]
+	# The rumour sits one step earlier since the cook's second telling is cut (SV-Bowl prompt 07): the fixture's index is the TS's.
+	for g: Dictionary in want:
+		if str(g["sub"]) == "6.2" and int(g["k"]) == 3:
+			g["k"] = 2.0
 	var got: Array = []
 	for ch: CampaignTypes.ChapterDef in [Ch5.CH5, Ch6.CH6]:
 		for sub: CampaignTypes.SubLevelDef in ch.sub_levels:
