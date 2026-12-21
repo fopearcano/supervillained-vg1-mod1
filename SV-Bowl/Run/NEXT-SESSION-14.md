@@ -1,6 +1,6 @@
 # Starting prompt 14 (Verification and handoff: all 37 scenes and both endings): what to paste and what to expect
 
-Model: **Opus 5.5, High** (check `/model` and `/effort` again; on Claude Code 2.1.284 or later `/effort ultracode off` and `/effort high` are separate commands). Needs the notes branch refreshed first (`bash SV-Bowl/Run/sync-notes.sh --push` from the repo root of the session that ran 13, or ask it to), or the restored `SV-Bowl/Run` ends at prompt 12. And **13's commits `f00a04f` and `0830a9f` (its `story-professor` capture, recorded on the owner's OK) are LOCAL until pushed**: ask for the push of `bowl-and-character` first.
+Model: **Opus 5.5, High** (check `/model` and `/effort` again; on Claude Code 2.1.284 or later `/effort ultracode off` and `/effort high` are separate commands). 13's commits `f00a04f` and `0830a9f` (its `story-professor` capture, recorded on the owner's OK) and the notes are pushed (`origin/bowl-and-character` = `0830a9f`).
 
 ---
 Execute only SV-Bowl prompt 14, whose text is SV-Bowl/Prompts/14-Verification.txt in the repo (read it first). Work locally on bowl-and-character. Do not push, tag or merge unless I ask.
