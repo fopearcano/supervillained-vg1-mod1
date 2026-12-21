@@ -7054,6 +7054,6 @@ ledger `STATUS.md`, `FILES.md`, the phases, the working notes). What phase 18 de
   play), only the short cue and the source's ADAPTATION. New: `test_framing.gd`; in
   `test_story_flow.gd` the entry tests read the one card, every level's fresh and mid-level entry on the game's chapters, and the end after the real 8.4 (the drink, CUT, the logo over the frozen gate with the dog at the rim,
   the Professor, the ending by the oath, the menu). New screenshot scenarios `story-entry` and `story-entry-landscape`.
-- **Pixel captures:** `story-professor` (level 1's aside) differs by design: not recorded with this change, it waits for the owner's OK. **Not done / pending:** every human observation (whether the cues and the one-line
+- **Pixel captures:** `story-professor` (level 1's aside) differs by design: not recorded with this change, it waits for the owner's OK. **Recorded on the owner's OK** in a commit of its own (baselines only: `docs/baselines/story-professor.png`, `captures.json`). **Not done / pending:** every human observation (whether the cues and the one-line
   openings orient a new player without the old previews, whether the short endings land after the last drink, and the reading time a person saves: about 2,600 fewer words of forced reading between scenes; the autopilot never
   read these cards, so its action time and the playtests do not move).

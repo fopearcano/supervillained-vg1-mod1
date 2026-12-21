@@ -219,3 +219,6 @@ that carries it).
   fixtures it needed were written by `npm run record-chapters`. DECISIONS.md, "The homecoming".
 - **`story-8.1` recorded (SV-Bowl prompt 12, 2026-12-21; the owner's OK).** `npm run lock -- record pixels --only story-8.1`, on the commit that rewrote 8.1 to 8.4 (`4ba0538`) and on nothing else: the capture shows 8.1's shorter
   objective (GET THE DREAM SCRAPS BEFORE THE STRAYS.; Math.random draws 232 -> 208). The other 50 captures were untouched. DECISIONS.md, "The homecoming".
+- **SV-Bowl prompt 13 (the framing, `f00a04f`), 2026-12-21.** `npm run lock -- check`: both playtests and their saves identical (the autopilot never reads the story's cards; no rule moved); **one pixel capture differs on
+  purpose, `story-professor`** (level 1's Professor aside, CLARI USUALLY HEARD ABOUT DECISIONS AFTERWARDS.; Math.random draws 590 as before): not recorded with the game change. **Recorded on the owner's OK**
+  (`npm run lock -- record pixels --only story-professor`, on `f00a04f` and on nothing else); the other 50 captures were untouched. DECISIONS.md, "The framing".
