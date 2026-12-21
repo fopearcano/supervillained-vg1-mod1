@@ -558,9 +558,11 @@ static func _treats() -> Dictionary:
 ## SV-Bowl prompt 07 (test_winter.gd holds the new values): 6.1's objective (BRING IN BREAD, WATER AND FIREWOOD.) and its loaves (two in the pug's
 ## yard, six scattered instead of eight: still 44 stores, 40 to find), 6.3's objective (the sheet's wording).
 ## SV-Bowl prompt 11 (test_lamp.gd holds the new value): 7.9's objective (GATHER TREASURE IN THE ASHES.; its 16 things, 12 to find, as the TS's).
+## SV-Bowl prompt 12 (test_homecoming.gd holds the new values): 8.1's objective (the sheet's wording; its 24 scraps, 16 to find, as the
+## TS's), 8.4's objective and its treats (twelve of the 34 on two forks of the north half, `Ch8.LONG_WAY_FORKS`, 22 scattered; 27 to eat).
 const CHANGED_ON_PURPOSE: Dictionary = {"2.2": ["objective", "things"], "2.3": ["objective"], "3.2": ["objective"], "3.4": ["objective"],
 	"4.1": ["objective", "things"], "4.3": ["objective"], "5.2": ["objective", "things"], "5.3": ["objective", "things"],
-	"6.1": ["objective", "things"], "6.3": ["objective"], "7.9": ["objective"]}
+	"6.1": ["objective", "things"], "6.3": ["objective"], "7.9": ["objective"], "8.1": ["objective"], "8.4": ["objective", "things"]}
 
 
 ## Every errand of the chapters, as their scripts note them (S recording), equals the fixture's def (what errandPickups
@@ -632,8 +634,13 @@ func test_the_ported_errands_are_the_ts_ones() -> void:
 		if defs.is_empty():
 			continue
 		check_eq((defs[0] as Dictionary).keys(), want_def.keys(), scene_id + ": the keys in ch8.ts's order")
-		check_eq(ErrandCases.value_text(defs[0]), ErrandCases.value_text(ErrandCases.def_from(S.encode(want_def))),
-			"%s runs %s" % [scene_id, level_8[2]])
+		# The keys changed on purpose are the live ones (their values: test_homecoming.gd); the rest are ch8.ts's.
+		var as_ts: Dictionary = ErrandCases.def_from(S.encode(want_def))
+		for key: String in CHANGED_ON_PURPOSE.get(scene_id, []):
+			check(ErrandCases.value_text((defs[0] as Dictionary).get(key)) != ErrandCases.value_text(as_ts.get(key)),
+				"%s: %s changed on purpose" % [scene_id, key])
+			as_ts[key] = (defs[0] as Dictionary).get(key)
+		check_eq(ErrandCases.value_text(defs[0]), ErrandCases.value_text(as_ts), "%s runs %s" % [scene_id, level_8[2]])
 	# ch8.ts's scrapOf, the nine scraps of dreamScraps.
 	for row: int in 3:
 		for col: int in 3:

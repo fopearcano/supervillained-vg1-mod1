@@ -211,3 +211,9 @@ that carries it).
   level 8 moves on the shifted stream (first −3 s, random −8 s); game time 35.7 min against 35.8 (first) and 36.0 against 36.2 (random); no page error, ending KNIGHT; the saves differ only in the belly's counts and the play time. **The scene's
   reading fell by 2.8 s and 216 words at Supervillained 90 (11.4 s, 417 words -> 8.6 s, 201); its walking is 164.7 s against 160.3 unarmed and 170.7 against 171.1 armed (the autopilot's split)** (QA.md step 5 applies if a human run confirms
   a shortfall). The chapter fixtures it needed were written by `npm run record-chapters`. DECISIONS.md, "The lamp and the common pile".
+- **The homecoming: 8.1-8.4 (SV-Bowl prompt 12, 2026-12-21; the owner's kit, not yet seen).** The two playtests and their saves recorded again (`npm run lock -- record playtest`), on the commit that rewrote level 8 and on nothing
+  else. Why they moved: 8.1's cut lines and cards; 8.3 staged as 1.3 left the lawn and played through (the approach ends when the pug has stepped aside; DRINK beside the bowl); 8.4's twelve treats on two forks (22 scattered by the seed)
+  and the next dog's drink before CUT. Only level 8's rows differ (1.0-7.9 identical): its action time 222 s against 215 (first) and 226 s against 217 (random); game time 35.7 min (first) and 36.0 min (random) as before; draws
+  576,923 -> 580,637 (first) and 582,570 -> 585,227 (random); no page error, ending KNIGHT; the saves differ only in the belly's counts and the play time. **One pixel capture differs on purpose, `story-8.1` (8.1's shorter
+  objective, GET THE DREAM SCRAPS BEFORE THE STRAYS.; draws 232 -> 208): NOT recorded with the game change; it waits for the owner's OK (`npm run lock -- record pixels --only story-8.1`, a commit of its own).** The chapter
+  fixtures it needed were written by `npm run record-chapters`. DECISIONS.md, "The homecoming".

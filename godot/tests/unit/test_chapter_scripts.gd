@@ -138,9 +138,9 @@ func test_two_real_sub_levels_record_as_the_ts_dump_does() -> void:
 	}
 	for id: String in builds:
 		var rec: Dictionary = _record(builds[id])
-		# 1.1's own fixtures were re-recorded from the live script when SV-Bowl prompt 02 rewrote the scene on purpose: the
-		# TS dump's records of it, as they were, are kept under samples/campaign/ts/ for this proof of the recorder.
-		var root: String = SAMPLES + "ts/" if id == "1.1" else FIXTURES
+		# 1.1's and 8.2's own fixtures were re-recorded from the live scripts when SV-Bowl prompts 02 and 12 rewrote the scenes on
+		# purpose: the TS dump's records of them, as they were, are kept under samples/campaign/ts/ for this proof of the recorder.
+		var root: String = SAMPLES + "ts/"
 		var skel: Variant = _cases(root + "skeleton/%s.json" % id)
 		check(skel is Array and (skel as Array).size() > 10, "%s: the real fixture" % id)
 		check_eq(_skeleton_diff(rec["records"], rec["script"], skel), "", id)

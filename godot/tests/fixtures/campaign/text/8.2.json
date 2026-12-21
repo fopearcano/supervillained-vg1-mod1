@@ -1,16 +1,14 @@
 {"source":"src/content/campaign/chapters/ch8.ts","cases":[
 ["hint","THE RADIATOR KNOCKS"],
-["card","UNDER THE DESK","HIS BED, AND THE RED BALL IN IT. NO ARMOUR. NOTHING CAME BACK WITH HIM, EXCEPT THE STORY."],
-["say","professor","...AND CLARI WENT HOME TO PICARDY AND WROTE IT ALL DOWN. HIS WAY."],
-["say","confusione","SO. TELL IT. FROM THE BEGINNING. AND THE OATH: WHO SAID WHAT?"],
+["say","professor","CLARI WENT HOME AND WROTE IT DOWN. HIS WAY."],
+["say","confusione","WHEN JACK TOOK HER, WHO MADE THEM LISTEN?"],
 ["say","zampano","\"NO HAND ON A WOMAN! YOU SWORE!\""],
 ["say","zampano","I SAID THAT. IN THE LULL. IN MY OWN WORDS."],
 ["say","confusione","I HEARD YOU. YOU BARK IN YOUR SLEEP."],
 ["say","zampano","\"YOU SWORE AN OATH! LET HER GO!\""],
-["say","zampano","...THAT WAS NIKETAS. IT WAS HIS DOORWAY. I SAID NOTHING."],
+["say","zampano","...THAT WAS NIKETAS. HIS DOORWAY. HIS WORDS."],
 ["say","confusione","THEN THAT IS THE STORY. TELL IT THAT WAY."],
-["say","zampano","I KEPT A LAMP UNDER MY CLOAK. IT IS NOT HERE. IT WAS NEVER MINE."],
-["say","zampano","I CARRIED A LAMP TO A PILE. I DO NOT KNOW WHOSE HOUSE IT IS IN NOW."],
-["card","THE DOOR","THE CAT HOLDS IT OPEN"],
+["say","zampano","I KEPT THE LAMP. IT IS NOT HERE. IT WAS NEVER MINE."],
+["say","zampano","I DECLARED THE LAMP. WHOSE HOUSE IS IT IN NOW?"],
 ["say","zampano","THERE WAS A STORY, AND I WAS IN IT, SMALLER THAN I THOUGHT."]
 ]}

@@ -44,6 +44,44 @@ const DT: float = 1.0 / 60.0
 ## What a record's key (or a list's element, or a table's value) holds where it has not changed (the dump's).
 const SAME: String = "="
 
+## SV-Bowl prompt 12 rewrote 8.1 to 8.4 on purpose (cards and lines cut, objectives shortened, 8.3 staged as 1.3's bowl and played
+## through, 8.4's gate with the bowl and the last dog's drink, twelve of 8.4's treats on two forks). The fixture is the TS's, frozen,
+## and stays as it is; the cases are held to what the TS recorded for everything the rewrite did not mean to move, with the
+## differences named (test_ch7_hooks.gd is the model):
+## - `PICKS`: the steps a case runs, as indices into the live script (the fixture's `picks` index the TS's);
+## - `RENAMED`: the words that changed (objectives, lines, the drawing's question); applied to the expectation;
+## - `ADDED_PROPS`: what the rewrite put on the stage that the TS did not, by case (prop kinds): the bowl at Santina's gate;
+## - `STOP_AT`: a case runs its first ops and stops where the rewrite moved on purpose: "8.4-told" (op 5, as the bullies' branch is
+##   reached: their lines are popups over them as they come and run, with a wait each, no longer two lines to tap through), "8.4-untold"
+##   and "8.4-other-values" (op 3: the last dog is Sbrimbrulon walking up to the bowl and drinking, no longer the crowd's dog sent at it
+##   under a voice line); test_homecoming.gd holds both;
+## - `RETIRED`: "8.3-flinch" and "8.3-drink" (the lawn is staged as 1.3 left it: the bowl where Watson dragged it, the pug over it, Jack
+##   where he sprang from; the approach ends when the pug has stepped aside, not at a goal, and the DRINK walk follows at once), and
+##   "8.4-way" (twelve of the treats lie on two forks): test_homecoming.gd holds the flinch and the friends, the demand, the yield, the
+##   DRINK far and near and its effects, and the errand's treats.
+const PICKS: Dictionary = {
+	"8.1-scraps": [0, 4], "8.1-shattered": [6, 9],
+	"8.2-look-none": [0, 2, 3], "8.2-look-all": [0, 2, 3], "8.2-look-some": [0, 2, 3], "8.2-knocks": [0, 2, 3],
+	"8.2-enforced-kept": [0, 6, 7, 8], "8.2-silent-declared": [0, 6, 7, 8], "8.2-undecided": [0, 6, 7, 8],
+	"8.2-drawing-none": [0, 9], "8.2-drawing-ship": [0, 9], "8.2-drawing-city": [0, 9], "8.2-drawing-pedestal": [0, 9],
+	"8.2-drawing-all": [0, 9], "8.2-grace-high": [0, 11, 12], "8.2-grace-mid": [0, 11, 12], "8.2-grace-low": [0, 11, 12],
+	"8.4-gate": [6, 7, 12, 13, 14, 15],
+	"8.4-told": [6, 9, 18, 19, 21, 26, 28], "8.4-untold": [6, 9, 18, 19, 21, 26, 28], "8.4-other-values": [6, 9, 18, 19, 21, 26, 28],
+}
+const RENAMED: Dictionary = {
+	"PICK UP THE SCRAPS OF THE DREAM BEFORE THE STRAYS DO": "GET THE DREAM SCRAPS BEFORE THE STRAYS.",
+	"FOLLOW THE KNOCKING AND THE SMELL OF YOUR BED": "FOLLOW THE KNOCKING AND THE SCENT OF YOUR BED.",
+	"...THAT WAS NIKETAS. IT WAS HIS DOORWAY. I SAID NOTHING.": "...THAT WAS NIKETAS. HIS DOORWAY. HIS WORDS.",
+	"I KEPT A LAMP UNDER MY CLOAK. IT IS NOT HERE. IT WAS NEVER MINE.": "I KEPT THE LAMP. IT IS NOT HERE. IT WAS NEVER MINE.",
+	"I CARRIED A LAMP TO A PILE. I DO NOT KNOW WHOSE HOUSE IT IS IN NOW.": "I DECLARED THE LAMP. WHOSE HOUSE IS IT IN NOW?",
+	"AND WHAT GOES UNDER THE DESK, FOR TOMORROW?": "WHAT GOES UNDER THE DESK FOR TOMORROW?",
+	"PUSH THE BALL THROUGH THE BARS": "PUSH THE BALL THROUGH THE BARS.",
+	"THERE WERE A LOT OF THEM, AND THEY WERE SHOUTING. AND WE WENT ON. AT A WALK.": "THEY WERE SHOUTING. WE WENT ON. AT A WALK.",
+}
+const ADDED_PROPS: Dictionary = {"8.4-gate": ["bowl"], "8.4-told": ["bowl"], "8.4-untold": ["bowl"], "8.4-other-values": ["bowl"]}
+const STOP_AT: Dictionary = {"8.4-told": 5, "8.4-untold": 3, "8.4-other-values": 3}
+const RETIRED: Array[String] = ["8.3-flinch", "8.3-drink", "8.4-way"]
+
 var _bank_was: String = ""
 
 
@@ -391,8 +429,37 @@ static func _apply_before(state: Dictionary, op: Array) -> bool:
 	return true
 
 
+## The expectation with the changed words in place.
+static func _expected(v: Variant) -> Variant:
+	if v is String:
+		return RENAMED.get(v, v)
+	if v is Array:
+		var out: Array = []
+		for x: Variant in v:
+			out.append(_expected(x))
+		return out
+	if v is Dictionary:
+		var d: Dictionary = {}
+		for key: Variant in v:
+			d[key] = _expected(v[key])
+		return d
+	return v
+
+
+## The live record without what the rewrite put on the stage that the TS did not (ADDED_PROPS).
+static func _without_additions(rec: Dictionary, name_of: String) -> Dictionary:
+	var props: Array = []
+	for e: Variant in rec["props"]:
+		if not (ADDED_PROPS.get(name_of, []) as Array).has((e as Array)[0]):
+			props.append(e)
+	rec["props"] = props
+	return rec
+
+
 func _case(c: Dictionary, fx: Dictionary) -> void:
 	var name_of: String = c["name"]
+	if RETIRED.has(name_of):
+		return
 	var game: Game = _begin(str(fx["bank"]))
 	var audio_was: AudioEngine = game.audio
 	var sounds: SoundLog = SoundLog.new(game.settings)
@@ -410,7 +477,7 @@ func _case(c: Dictionary, fx: Dictionary) -> void:
 		return
 	var all: Array[Step] = sub.script_fn.call()
 	var picked: Array[Step] = []
-	for k: Variant in c["picks"]:
+	for k: Variant in PICKS.get(name_of, c["picks"]):
 		picked.append(all[int(k)])
 	var mine: CampaignTypes.SubLevelDef = CampaignTypes.SubLevelDef.new(sub.id, sub.title, sub.happens, sub.source,
 		func() -> Array[Step]: return picked)
@@ -425,7 +492,7 @@ func _case(c: Dictionary, fx: Dictionary) -> void:
 	var records: Array = c["records"]
 	check_eq(ops.size(), records.size(), "%s: a record per op" % name_of)
 	var last: Dictionary = {}
-	for k: int in ops.size():
+	for k: int in int(STOP_AT.get(name_of, ops.size())):
 		var op: Array = ops[k]
 		var walk: WalkStep = _walk_of(scene)
 		var extra: Dictionary = {}
@@ -477,8 +544,9 @@ func _case(c: Dictionary, fx: Dictionary) -> void:
 				(scene.current as DialogueSteps.AskStep)._forced = int(op[1])
 			_:
 				failures.append("%s: unknown op %s" % [current, what])
-		var want: Dictionary = _expand(records[k], last)
-		var d: String = _diff(_record(game, scene, sounds, extra), want, "%s op %d %s" % [name_of, k, JSON.stringify(op)])
+		var want: Dictionary = _expected(_expand(records[k], last))
+		var d: String = _diff(_without_additions(_record(game, scene, sounds, extra), name_of), want,
+			"%s op %d %s" % [name_of, k, JSON.stringify(op)])
 		if d != "":
 			failures.append("%s: %s" % [current, d])
 			break

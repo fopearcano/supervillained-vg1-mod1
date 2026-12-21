@@ -958,6 +958,18 @@ func test_7_8_noisy_attempts_only_are_unheard_niketas_calls_at_the_clock_and_the
 	check(_in_order(beats, [PILGRIM_HEARD_GREEK, HEARD_EVERY_WORD, NIKETAS_WRITES, DOORWAY_MEMORY] as Array[String]), "the pilgrims answer the Greek: %s" % str(beats))
 	check(not _has_shown(scene, "SAID NOTHING"), "never says he said nothing on a path that may include an attempt")
 	check_eq(r.speakers.get(PILGRIM_HEARD_GREEK), "pilgrim", "a pilgrim answers the Greek")
+	# SV-Bowl prompt 12: and 8.2, told after these drowned attempts, gives the words back to Niketas, never "I SAID NOTHING".
+	var after: Dictionary = (scene.state as Dictionary).duplicate(true)
+	(after["completed"] as Array).append_array(["7.7", "7.8"])
+	_free_scene(r.scene)
+	r.scene = null
+	var home: LogScene = _scene(r, 2, after, 216.0, 400.0, 8)
+	check(_drive(r, func() -> bool: return _finished(r), 60000, [0, 0]), "8.2 finishes after the drowned attempts")
+	var told: Array[String] = _texts(home)
+	check(_in_order(told, ["\"YOU SWORE AN OATH! LET HER GO!\"", "...THAT WAS NIKETAS. HIS DOORWAY. HIS WORDS."] as Array[String]),
+		"8.2 after drowned attempts: Niketas's words: %s" % str(told))
+	check(not _has_shown(home, "SAID NOTHING"), "8.2 after drowned attempts: never says he said nothing")
+	check(not _has_shown(home, "IN MY OWN WORDS"), "8.2 after drowned attempts: not credited with his own")
 	check_eq(r.speakers.get(HEARD_EVERY_WORD), "voice", "the narrator credits the words he heard")
 	check_eq(CampaignRules.ending(scene.state), "alpha", "THE WITNESS")
 	_end(r)
@@ -1103,7 +1115,11 @@ func test_8_2_gives_back_the_words_that_were_heard_on_each_branch() -> void:
 			check(_in_order(said, ["\"NO HAND ON A WOMAN! YOU SWORE!\"", "I SAID THAT. IN THE LULL. IN MY OWN WORDS.", "I HEARD YOU. YOU BARK IN YOUR SLEEP."] as Array[String]), "enforced: his own words: %s" % str(said))
 			check(YOUR_CALL == "NO HAND ON A WOMAN! YOU SWORE!", "7.8's call is the words 8.2 quotes")
 		else:
-			check(_in_order(said, ["\"YOU SWORE AN OATH! LET HER GO!\"", "...THAT WAS NIKETAS. IT WAS HIS DOORWAY. I SAID NOTHING."] as Array[String]), "silent: Niketas's: %s" % str(said))
+			# SV-Bowl prompt 12: the words heard are credited to the one who said them (8.2·08), never "I SAID NOTHING", which a
+			# drowned attempt on this branch would make a lie.
+			check(_in_order(said, ["\"YOU SWORE AN OATH! LET HER GO!\"", "...THAT WAS NIKETAS. HIS DOORWAY. HIS WORDS.",
+				"THEN THAT IS THE STORY. TELL IT THAT WAY."] as Array[String]), "silent: Niketas's: %s" % str(said))
+			check(not _has_shown(scene, "SAID NOTHING"), "silent: never says he said nothing")
 			check(NIKETAS_CALL == "YOU SWORE AN OATH! LET HER GO!", "7.8's Niketas is the words 8.2 quotes")
 		_end(r)
 

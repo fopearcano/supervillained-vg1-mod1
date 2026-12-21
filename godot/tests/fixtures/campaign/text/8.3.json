@@ -1,18 +1,8 @@
 {"source":"src/content/campaign/chapters/ch8.ts","cases":[
-["say","voice","THROUGH THE OPEN DOOR, THE BOWL. EXACTLY WHERE WATSON LEFT IT."],
-["say","bagnaskiz","SIGNOR VILLANO. THE PAW. YOU KNOW THE TOLL."],
-["say","jack","(OFFERING A PAW, VERY SLOWLY) PAAARDON..."],
-["say","watson","(LEANING IN TO TAKE THE BOWL) OOPS, MAN..."],
-["card","THE DIRECT PATH","NO ARMOUR. AT A WALK."],
-["objective","WALK TO THE BOWL BY THE DIRECT PATH. KEEP PACE"],
-["goal","THE BOWL"],
-["say","bagnaskiz","..."],
-["card","BAGNASKIZ STEPS ASIDE","NO TOOTH IS DRAWN"],
-["say","watson","MAN. HE STEPPED ASIDE."],
-["objective","DRINK. THEN LEAVE THE BOWL WHERE THE NEXT DOG CAN REACH IT"],
+["objective","NO ARMOUR. AT A WALK, TO THE BOWL."],
+["objective","DRINK. LEAVE THE BOWL FOR THE NEXT DOG."],
 ["action","DRINK"],
 ["value","Resistance"],
-["say","voice","THE LANE STAYS OPEN."],
 ["card","SUPER\nVILLAINED","","YOU HAVE BEEN"],
 ["say","zampano","THERE WAS A BOWL, AND ANY DOG COULD REACH IT."]
 ]}
