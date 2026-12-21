@@ -1,0 +1,6 @@
+record-chapters exit 0
+test_courtyard exit 0
+test_ch7_hooks exit 0
+test_chapter_scripts exit 0
+lock record playtest exit 0
+lock check pixels exit 1

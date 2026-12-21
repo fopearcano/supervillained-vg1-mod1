@@ -1,0 +1,30 @@
+
+> supervillained@0.1.0 test
+> bash scripts/godot/test.sh test_courtyard
+
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[environment-ink] current art: loaded 15/15 delivered zones
+ok   test_courtyard.gd::test_7_4_opens_on_one_card_then_the_walk_and_watson_calls_on_the_first_steps_not_before_a_modal_line
+ok   test_courtyard.gd::test_7_4_the_household_and_the_door_are_there_on_the_first_visit
+ok   test_courtyard.gd::test_7_4_the_four_sights_in_any_order_the_last_card_is_heard_and_the_cushion_exchange_plays_once_after_them
+METRIC 7.4 treats lying: 160 (lines 48)
+ok   test_courtyard.gd::test_7_4_the_treats_mark_the_corner_by_the_courtyard_and_the_ways_to_it_and_every_line_can_be_walked
+METRIC 7.4: walk 55.8 s, reading 4.3 s, other 0.1 s (steps at 60/s) treats eaten 83
+ok   test_courtyard.gd::test_7_4_the_whole_scene_by_the_autopilot_in_order
+METRIC 7.5: walk 8.8 s, reading 4.8 s, other 0.1 s (steps at 60/s)
+ok   test_courtyard.gd::test_7_5_the_run_in_order_the_payer_named_once_on_the_objective_and_the_cut_lines_gone
+ok   test_courtyard.gd::test_7_5_the_treat_line_round_the_corner_lies_on_the_way_the_woman_is_led
+ok   test_courtyard.gd::test_7_5_who_starts_the_violence_is_on_the_screen_where_the_fire_starts_and_out_of_the_way
+ok   test_courtyard.gd::test_7_5_he_outruns_her_in_the_smoke_the_pointer_turns_back_to_her_he_comes_back_and_leads_her_home
+ok   test_courtyard.gd::test_7_5_waiting_at_the_gate_she_comes_out_of_the_smoke_beside_him_after_the_wait_and_not_before
+FAIL test_courtyard.gd::test_7_6_the_run_in_order_it_opens_on_the_walk_and_the_silence_and_the_three_rulers_come_in_turn
+ok   test_courtyard.gd::test_7_6_no_treat_lies_in_the_throne_room_and_nothing_turns_him_aside
+ok   test_courtyard.gd::test_7_6_running_on_either_leg_puts_him_back_at_the_door_with_the_warning_and_a_walk_goes_through
+ok   test_courtyard.gd::test_7_6_the_light_stick_hint_comes_once_per_walk_on_touch_with_a_stick_run_and_never_on_keys
+ok   test_courtyard.gd::test_7_6_the_three_rulers_are_three_faces_the_prince_the_marshal_and_the_usurper_under_his_crown
+ok   test_courtyard.gd::test_the_new_cards_notices_and_objectives_of_the_three_scenes_fit_the_view_upright_and_sideways
+ok   test_courtyard.gd::test_the_split_of_each_scenes_time_is_measured
+  test_courtyard.gd::test_7_6_the_run_in_order_it_opens_on_the_walk_and_the_silence_and_the_three_rulers_come_in_turn: in order: ["WALK IN WITH THE ENVOYS. DO NOT RUN.", "YOU SWORE TO PAY. YOU HAVE NOT PAID. WE ARE NO LONGER YOUR FRIENDS.", "(ALEXIOS IV) ...", "WALK OUT AT THE SAME PACE. DO NOT RUN.", "NIGHT / THE VENETIANS TOW THE FIRE SHIPS CLEAR.", "JANUARY 1204 / ALEXIOS IV IS STRANGLED. ISAAC II DIES. MOURTZOUPHLOS IS ALEXIOS V.", "A DIFFERENT CROWN, LITTLE KNIGHT. LEAVE MY LAND IN EIGHT DAYS.", "THE GATES CLOSE / ", "THERE WAS A THRONE, AND I WALKED OUT OF IT AT A WALK."]
+  test_courtyard.gd::test_7_6_the_run_in_order_it_opens_on_the_walk_and_the_silence_and_the_three_rulers_come_in_turn: expected 1, got 0 the prince's silence once
+17 tests, 2 failures

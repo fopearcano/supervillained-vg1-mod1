@@ -2,13 +2,20 @@
 
 | | |
 |---|---|
-| Last prompt completed | **08 Pierre** (7.1, 7.2, 7.3; 2026-12-20, Sonnet 5.5 High), after 07 Winter, 06 Zara, 05 Sea, 04 Venice, 03 Vow, 02 Greenzone, 01 Bowl, 00 Baseline and branch |
-| Next prompt | **09 Courtyard** (HEAD `9129a08`: 08 plus its capture) (`Prompts/09-Courtyard.txt`: 7.4-7.6), Sonnet 5.5 · High. Start from `NEXT-SESSION-09.md` (the fast-forward step first; HEAD should be `9129a08`, or the commit the owner says after any push; **08 is LOCAL until pushed: a fresh container will not have it, ask for the push first**). The human playbacks stay deferred by the owner (not a gate). No pixel decision is open (`story-7.1` recorded in `9129a08`). 10 is the first Opus 5.5 · High prompt. |
-| Branch | `bowl-and-character`: `9129a08` (the `story-7.1` capture) and `92dbe87` (08) are LOCAL, not pushed; `4c94531` is 07's capture, `b3f4066` 07, `012c3bf` 06 (on `origin/bowl-and-character`, at `4c94531`). `claude/blissful-darwin-201yw1` is at the base. |
-| Last good revision | **`9129a08`** (= 08 `92dbe87` plus the `story-7.1` capture: baselines only; local) ; **`92dbe87`** (08: Pierre and the city, 7.1-7.3; `npm run verify` green, 2,520 unit tests; `lock -- check pixels`: 50 of 51 hold, `story-7.1` differs by design (not recorded); the playtests and saves re-recorded; local, not pushed). Was: **`4c94531`** (07's two captures recorded) and **`b3f4066`** (07: the winter camp, 6.1-6.3; `npm run verify` green, 2,504 unit tests) , `012c3bf` (06), `643d728` (= `69809ec`, 05, plus the `story-4.1` capture), `dbb7138` (04 plus its three captures), `489ef1e` (04), `51cd296` (03 plus its two captures), `2126c77` (02 plus its seven), `5314f6a` (02), `b11d17f` (01), then the base |
+| Last prompt completed | **09 Courtyard** (7.4, 7.5, 7.6; 2026-12-20/21, Sonnet 5.5 High), after 08 Pierre, 07 Winter, 06 Zara, 05 Sea, 04 Venice, 03 Vow, 02 Greenzone, 01 Bowl, 00 Baseline and branch |
+| Next prompt | **10 Oath** (HEAD `5b1d637`: 09 plus its captures) (`Prompts/10-Oath.txt`: 7.7-7.8), **Opus 5.5 · High** (the model changes: check `/model` and `/effort` again). Start from `NEXT-SESSION-10.md` (the fast-forward step first; HEAD should be `5b1d637` (`ab3aaa7` is 09), or the commit the owner says after any push; **09 is LOCAL until pushed: a fresh container will not have it, ask for the push first**). It reads `FINAL-VOICE.md`. The human playbacks stay deferred by the owner (not a gate). **No pixel decision is open (`story-7.5` and `story-7.5-fog` recorded in `5b1d637`).** 11 is the next Opus 5.5 · High prompt. |
+| Branch | `bowl-and-character`: `ab3aaa7` (09), `9129a08` (the `story-7.1` capture) and `92dbe87` (08) are LOCAL, not pushed; `4c94531` is 07's capture, `b3f4066` 07, `012c3bf` 06 (on `origin/bowl-and-character`, at `4c94531`). `claude/blissful-darwin-201yw1` is at the base. |
+| Last good revision | **`ab3aaa7`** (09: the courtyard and the fire, 7.4-7.6; `npm run verify` green, 2,537 unit tests; `lock -- check pixels`: 49 of 51 hold, `story-7.5` and `story-7.5-fog` differ by design (not recorded); the playtests and saves re-recorded; local, not pushed). Was: **`9129a08`** (08 `92dbe87` plus the `story-7.1` capture), **`4c94531`** (07's two captures) and **`b3f4066`** (07), `012c3bf` (06), `643d728` (05 plus its capture), `dbb7138` (04 plus its captures), `489ef1e` (04), `51cd296` (03 plus its captures), `2126c77` (02 plus its seven), `5314f6a` (02), `b11d17f` (01), then the base |
 | Base | **`63faa6f300aab3c7041f454ec45511129e01056e`** = accepted port `a48eab3` + the committed kit. Green: `npm run verify` (exit 0), `npm test` 2382/0, `npm run lock -- check` identical, both web smokes ok. No game file differs from the accepted port. |
 | Worktree at the end | clean (`git status --short` empty); only ignored generated outputs (`node_modules/`, `godot/.godot/`, `build/`) and the untracked, locally excluded `SV-Bowl/Run/` |
 | Kit | `SV-Bowl/` is TRACKED in HEAD (DRIFT R1): no batch commit may touch it |
+
+## After prompt 09 (2026-12-21)
+
+- Commit `ab3aaa7` (local): 7.4, 7.5, 7.6. `npm run verify` green (2,537 tests, `p09/verify-final.log`). Mutations: 18 of 18 caught (`p09/mutate.log`).
+- **Pixel decision open:** `story-7.5` and `story-7.5-fog` differ by design and are not recorded (the owner's OK: `npm run lock -- record pixels --only story-7.5,story-7.5-fog`, a commit of its own); before/after in `p09/captures/`.
+- **Editorial handoff written, not applied:** `FINAL-VOICE.md` (overrides for 7.7-7.9, 8.1-8.4 and FRAMING.md; the locked list by reference; 7.9's note reserves the full demand for a live toll). 10 reads it.
+- Findings for 10 and later: `DRIFT.md` "After prompt 09", `PLAYBACK-09.md`, the autopilot's split before/after in REVISION-LOG entry 09 (7.4 walk 51.9 -> 55.8 s, 7.5 11.0 -> 8.8, 7.6 10.3 -> 8.7; reading 14.4 -> 12.2 s; level 7 action 412 s from 410).
 
 ## After prompt 08 (2026-12-20)
 

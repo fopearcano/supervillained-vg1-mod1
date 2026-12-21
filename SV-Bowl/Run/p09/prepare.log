@@ -1,0 +1,6 @@
+
+> supervillained@0.1.0 prepare
+> bash scripts/godot/prepare.sh
+
+prepare: imported (log: build/godot-import.log)
+prepare: 517 scripts parsed, no parse error

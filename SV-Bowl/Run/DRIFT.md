@@ -162,3 +162,21 @@ Kit = `SV-Bowl/` as committed in `63faa6f`. Port = the live game. The port is au
 | decision | the shared entry cards (`happens`) of 7.1-7.3 are the TS's (13): 7.1's still says ... SO THAT THE CITY CAN SEE ITS PRINCE AND OPEN ITS GATES.; 7.3's still previews Flanders and the woman on the wall |
 | open | 7.9's toll (11), 8.4 has no bowl (12), 1.3's entry card (13), the BOOK rows (13/14) |
 | open | pixel capture `story-7.1` differs by design, not recorded (the owner's OK; DECISIONS.md "Pierre and the city") |
+
+## After prompt 09 (the courtyard and the fire)
+
+| # | Status |
+|---|---|
+| C-niketas-look | the kit's EDIT of 7.4·03 (YOUR PRINCE PROMISED THEM OUR MONEY. LOOK WHILE IT IS HERE.) **kept with YOU MAY LOOK. in front**: the remembered line (THERE WAS A CITY, AND IT LET ME IN TO LOOK.) answers it. DECISIONS.md records it |
+| C-woman-line | the kit's EDIT of 7.5·04 (I CANNOT SEE MY STREET. TAKE ME BACK TO THE COURTYARD.) **kept with YOU WALKED IT.**: it is why she asks the small dog now that the objective no longer says ALONG THE STREET YOU LEARNED; the parenthesis naming her household and the sailor are cut as the kit says |
+| new | engine order (05) again: 7.4's four sights and 7.5's three chests are walks that end on their last pickup, whose card was cut off by the walk's own end (`Ch4.hold_last_card`): the courtyard's LAMP, FIG TREE AND CUSHION card and the empty chest's EMPTY, WITH AN APOLOGY IN IT. were never heard when they came last; both are heard now whichever is last |
+| new | the kit's "mark an early corner towards the courtyard using Treats and a recognisable existing prop" (7.4): the corner is where the Mese's colonnade ends (its last column, (43, 43)) and the Sphorakion street turns south to the door; `CORNER_ARCS` (9 points) lies on the way 7.5 leads the woman (tested within 2.2 tiles) and 7.5 lays it too; `VISIT_ARCS` (39 points) are the two ways from the landing (the Embolos; the south street) and the ways off to the column, Hercules and the palace. 160 Treats lie in the city in all; the autopilot eats 83 for 56 |
+| new | the kit's "keep the household in view without adding a prop" (7.4 Bowl): a woman of Niketas's household (the actor 7.5 leads home) stands in the courtyard, and the door is drawn with the courtyard's threshold (the landmark 7.5's goal drew already, now `Ch7.COURTYARD_DOOR`), so that the family, the lamp's place and the doorway are recognisable the second time. No lamp prop: the lamp is the card's word |
+| new | the kit's "show who starts the violence" (7.5): two pilgrims and a Greek neighbour in the Embolos up from the fire's start (`Ch7.MOB_AT`), idle, clear of the way, removed with the smoke; one pilgrim cries BURN IT! once (a popup). Not on the narrowest upright view at the start of the escort (the Embolos is 8.8 tiles away); on screen as he crosses its mouth |
+| new | the kit's "Quiet" for 7.6: both walks `forage: false` (the baseline autopilot ate ten Treats in the throne room): a walk at a walk has nothing to turn aside for |
+| new | each actor placed draws once from the global stream: the household woman (7.4) and the three in the Embolos (7.5) shift every later draw (`test_ch7_hooks.gd` `ADDED_DRAWS`); the whole-run playtests move on the shifted stream (level 8 +2 s first, +3 s random; 7.9 varied ±30 s in an intermediate run on another stream: that scene's length depends on its own random layout) |
+| decision | the BOOK rows (the THERE WAS lines of 7.4-7.6) stay remembered lines said at their beats, as in 02-08 |
+| decision | the shared entry cards (`happens`) of 7.4-7.6 are the TS's (13): 7.4's still says ... REMEMBER THE STREET. HE WILL NEED IT.; 7.5's previews the chests, the doge, the fire and the woman; 7.6's the whole walk and the dream running short of faces |
+| open | 7.9's toll (11), 8.4 has no bowl (12), 1.3's entry card (13), the BOOK rows (13/14) |
+| open | pixel captures `story-7.5` and `story-7.5-fog` differ by design, not recorded (the owner's OK; DECISIONS.md "The courtyard and the fire") |
+| FINAL-VOICE | `FINAL-VOICE.md`: overrides for 7.7-7.9, 8.1-8.4 and FRAMING.md; nothing there was applied to a game file |
