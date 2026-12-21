@@ -75,6 +75,11 @@ const PICKS: Dictionary = {
 	"7.3-pot-far": [0, 12, 13],
 	"7.3-pot-near": [0, 12, 13],
 	"7.3-pot-zero": [0, 12, 13],
+	"7.9-race-none": [7, 11, 12],
+	"7.9-race-kept": [7, 11, 12],
+	"7.9-race-short": [7, 11, 12],
+	"7.9-hold": [7, 30],
+	"7.9-showcase": [7, 19, 20, 21, 22, 23],
 }
 const RENAMED: Dictionary = {
 	"LOOK FROM THE CAMP TOWARDS THE DOMES": "LOOK AT WALLS, ROOFS AND DOMES.",
@@ -104,21 +109,39 @@ const RENAMED: Dictionary = {
 	"LOOK AT ALEAUME'S SLEEVE, OR GO TO THE GATE": "LOOK AT ALEAUME'S SLEEVE OR GO TO THE GATE.",
 	"FILL THE WONDERS BOOK": "LOOK AT THE CHURCH AND THE HIPPODROME.",
 	"WAIT FOR A LULL AND CALL THE PILGRIMS TO THEIR OATH, OR STAND SILENT": "CALL THEM TO THEIR OATH IN A LULL OR STAND SILENT.",
+	"THE LAMP IS LYING IN THE STREET. PICK IT UP": "PICK UP THE LAMP.",
+	"GO BY THE PLACES YOU VISITED": "REVISIT THE PEDESTAL AND COLUMN.",
+	"GATHER WHAT LIES IN THE ASHES": "GATHER TREASURE IN THE ASHES.",
+	"GO TO THE COMMON PILE": "GO TO THE COMMON PILE.",
+	"IT WILL END UP IN SOMEBODY ELSE'S HOUSE. BUT NOT BY US.": "IT WILL END UP IN SOMEBODY ELSE'S HOUSE. NOT BY US.",
+	"THAT AFTERNOON THE COUNT OF SAINT-POL HANGS A KNIGHT WHO KEPT THINGS BACK, WITH HIS SHIELD AT HIS NECK": "SAINT-POL HANGS A KNIGHT WHO KEPT SOMETHING BACK.",
+	"(UNDER THE CLOAK, THE LAMP IS VERY HEAVY.)": "(THE LAMP IS VERY HEAVY.)",
+	"(FROM THE DECK OF A SHIP, WAVING) EVERYONE PAYS, SIGNOR VILLANO. SOME OF THEM PAY ME.": "(FROM THE DECK OF A SHIP, WAVING) EVERYONE PAYS, SIGNOR VILLANO. SOME PAY ME.",
+	"MOST OF IT REACHED THE PILE, BROTHER. WE SWORE, AND WE KEPT IT.": "MOST REACHED THE PILE. WE KEPT OUR OATH.",
+	"THE FOUR BRONZE HORSES COME DOWN FROM THE HIPPODROME. THEY GO TO VENICE, ON OUR SHIPS.": "THE FOUR BRONZE HORSES GO TO VENICE, ON OUR SHIPS.",
+	"AND THE FOUR KINGS OF RED STONE, HOLDING EACH OTHER. A CORNER OF SAN MARCO IS WAITING FOR THEM.": "THE FOUR RED KINGS TOO. SAN MARCO HAS A CORNER FOR THEM.",
+	"HE CANNOT WAKE UP YET. SUPERVILLAINED 47.5: 42.5 SHORT OF 90. WHAT HE IS AFRAID OF COMES TO MEET HIM. STAND.": "SUPERVILLAINED 47.5. 42.5 SHORT OF 90. STAND.",
+	"HE CANNOT WAKE UP YET. SUPERVILLAINED 57.5: 32.5 SHORT OF 90. WHAT HE IS AFRAID OF COMES TO MEET HIM. STAND.": "SUPERVILLAINED 57.5. 32.5 SHORT OF 90. STAND.",
 }
 ## SV-Bowl prompt 10 (7.7, 7.8): 7.7's voice and rattle cases pick two steps earlier (the SUNDAY card and the ship's card are cut), and
 ## the household of 7.8's street is the woman of 7.4 and 7.5 (`householdWoman`) where the TS stood a `greek`: the live record is read as the
 ## TS's for that one sprite.
 const RECAST: Dictionary = {"family": "greek"}
 ## SV-Bowl prompt 09 (7.4 to 7.6): Watson's warning is a popup in the visit's walk, the pilgrims cry once in the Embolos.
-const ADDED_SAYS: Array[String] = ["FLANDERS FIRST!", "VISITORS NOW, MAN. DO NOT TOUCH.", "BURN IT!"]
+const ADDED_SAYS: Array[String] = ["FLANDERS FIRST!", "VISITORS NOW, MAN. DO NOT TOUCH.", "BURN IT!", "EVEN NOW, SIGNOR VILLANO."]
 ## What the rewrite put on the stage that the TS did not, by case (actor names): 7.4's household woman in the courtyard, the pilgrims and the
 ## neighbour in the Embolos in the escort.
-const ADDED_ACTORS: Dictionary = {"7.4-visit": ["woman"], "7.5-lead": ["mob1", "mob2", "defender"]}
+const ADDED_ACTORS: Dictionary = {"7.4-visit": ["woman"], "7.5-lead": ["mob1", "mob2", "defender"], "7.9-declared": ["woman"], "7.9-kept": ["woman"]}
 ## What the walks keep in their data that the TS did not (the card held back by `Ch4.hold_last_card`, 7.4's warning, the pilgrims' cry).
-const ADDED_DATA: Array[String] = ["cardQueued", "warned", "mobCry"]
+const ADDED_DATA: Array[String] = ["cardQueued", "warned", "mobCry", "taunted"]
 ## The draws of the global stream those actors cost (each actor placed draws once: its idle phase), by case.
-const ADDED_DRAWS: Dictionary = {"7.4-visit": 1.0, "7.5-lead": 3.0}
-const STOP_AT: Dictionary = {"7.3-charge": 35, "7.3-legs": 62}
+const ADDED_DRAWS: Dictionary = {"7.4-visit": 1.0, "7.5-lead": 3.0, "7.9-declared": 1.0, "7.9-kept": 1.0}
+## SV-Bowl prompt 11 (7.9): Niketas's gate drawn in the lamp's street (the threshold of 7.4, 7.5 and 7.8), by case (prop kinds).
+const ADDED_PROPS: Dictionary = {"7.9-declared": ["exitLandmark"], "7.9-kept": ["exitLandmark"]}
+## - "7.9-declared" and "7.9-kept" (SV-Bowl prompt 11) stop where the lamp is picked up: its card is now held (`Ch4.hold_last_card`: STILL
+##   WARM FROM LAST NIGHT was cut off by the walk's own end), so the walk no longer ends in the update of its pickup and the later ops meet
+##   another step; test_lamp.gd holds the lamp's card, the carry, both answers and their effects, the hanged knight and the burned quarter.
+const STOP_AT: Dictionary = {"7.3-charge": 35, "7.3-legs": 62, "7.9-declared": 4, "7.9-kept": 2}
 ## - "7.5-chests" (prompt 09): the last chest's card is held (`Ch4.hold_last_card`: the empty chest's apology was cut off when it came last), so
 ##   the walk no longer ends in the update of its last pickup and the case's later ops meet another step; test_courtyard.gd holds the three
 ##   chests, their cards, the empty chest heard last, the carry and the Doge.
@@ -463,6 +486,11 @@ static func _without_additions(rec: Dictionary, name_of: String = "") -> Diction
 				(a as Array)[1] = RECAST[(a as Array)[0]]
 			actors.append(a)
 	rec["actors"] = actors
+	var props: Array = []
+	for e: Variant in rec["props"]:
+		if not (ADDED_PROPS.get(name_of, []) as Array).has((e as Array)[0]):
+			props.append(e)
+	rec["props"] = props
 	rec["draws"] = float(rec["draws"]) - float(ADDED_DRAWS.get(name_of, 0.0))
 	if rec["walk"] != null:
 		# A copy: the record holds the walk's own data, and the walk goes on with it.
@@ -584,8 +612,9 @@ func _case(c: Dictionary, fx: Dictionary) -> void:
 						scene.player.set_grid_position(e.gx + float(op[2]), e.gy + float(op[3]))
 						break
 			"race":
-				# The errand's walk holds the race's bound methods (the TS dump catches the script's SackRace).
-				var race: SackRace = (walk._def["onUpdate"] as Callable).get_object() as SackRace
+				# The errand's walk holds the race's bound methods (the TS dump catches the script's SackRace); its onUpdate is a lambda
+				# since SV-Bowl prompt 11 (the race's, then the crowned Bagnaskiz's presence): doneWhen is still the race's own.
+				var race: SackRace = (walk._def["doneWhen"] as Callable).get_object() as SackRace
 				race._s.lost = float(op[1])
 				race._s.declared = float(op[2])
 			"skip":

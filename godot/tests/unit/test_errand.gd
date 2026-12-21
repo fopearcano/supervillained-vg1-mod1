@@ -557,9 +557,10 @@ static func _treats() -> Dictionary:
 ## of the fight in the north-east).
 ## SV-Bowl prompt 07 (test_winter.gd holds the new values): 6.1's objective (BRING IN BREAD, WATER AND FIREWOOD.) and its loaves (two in the pug's
 ## yard, six scattered instead of eight: still 44 stores, 40 to find), 6.3's objective (the sheet's wording).
+## SV-Bowl prompt 11 (test_lamp.gd holds the new value): 7.9's objective (GATHER TREASURE IN THE ASHES.; its 16 things, 12 to find, as the TS's).
 const CHANGED_ON_PURPOSE: Dictionary = {"2.2": ["objective", "things"], "2.3": ["objective"], "3.2": ["objective"], "3.4": ["objective"],
 	"4.1": ["objective", "things"], "4.3": ["objective"], "5.2": ["objective", "things"], "5.3": ["objective", "things"],
-	"6.1": ["objective", "things"], "6.3": ["objective"]}
+	"6.1": ["objective", "things"], "6.3": ["objective"], "7.9": ["objective"]}
 
 
 ## Every errand of the chapters, as their scripts note them (S recording), equals the fixture's def (what errandPickups
@@ -614,8 +615,10 @@ func test_the_ported_errands_are_the_ts_ones() -> void:
 	# 7.9: ASHES_ERRAND and the race's walk, appended last (its hooks noted as functions, in the TS's order).
 	var ashes: Dictionary = (by_scene["7.9"][0] as Dictionary).duplicate()
 	check_eq(ashes.keys().back(), "walk", "7.9: the walk last")
+	# (SV-Bowl prompt 11: the walk also lays the scene's Treat arcs, `treatArcs`, after the race's hooks; its onUpdate is the race's,
+	# then the crowned Bagnaskiz's presence: test_lamp.gd.)
 	check_eq((ashes.get("walk", {}) as Dictionary).keys(), ["onUpdate", "onPerform", "onBlow", "onKnockedDown", "doneWhen",
-		"pointer", "pilot"], "7.9: the race's hooks")
+		"pointer", "pilot", "treatArcs"], "7.9: the race's hooks")
 	ashes.erase("walk")
 	check_eq(ErrandCases.value_text(ErrandCases.def_from(S.encode(Ch7.ASHES_ERRAND))), ErrandCases.value_text(ashes),
 		"7.9 runs ASHES_ERRAND")

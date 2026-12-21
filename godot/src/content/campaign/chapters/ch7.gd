@@ -183,7 +183,7 @@ static func _dream_hold(trial: int = 0) -> Step:
 			S.sound("glitch"),
 			S.card(
 				"THE DREAM HOLDS HIM" if trial == 0 else "NOT YET",
-				"HE CANNOT WAKE UP YET. SUPERVILLAINED %s: %s SHORT OF %s. WHAT HE IS AFRAID OF COMES TO MEET HIM. STAND." % [
+				"SUPERVILLAINED %s. %s SHORT OF %s. STAND." % [
 					JsJson.number_text(float((ctx.state["meters"] as Dictionary)["supervillained"])),
 					JsJson.number_text(CampaignRules.dream_shortfall(ctx.state)), JsJson.number_text(Config.STORY.SUPERVILLAINED.EXIT)],
 				{"color": "#b070ff", "seconds": 3, "dim": 0.85, "flash": trial == 0},
@@ -202,6 +202,33 @@ static func _dream_hold(trial: int = 0) -> Step:
 				c.apply({"supervillained": Config.STORY.SUPERVILLAINED.TRIAL_GAIN})),
 			Ch7._dream_hold(trial + 1),
 		] as Array[Step]))
+
+
+## 7.9: the crowned Bagnaskiz's presence (TAUNT), said once over him the first time his feet come well inside the view while
+## no toll of his is under way, and then his toll's ready clock held to TAUNT_GAP at least: the full demand comes only with a real
+## toll, never on top of the taunt. A toll that starts first (or a routed Bagnaskiz) means no taunt at all (`taunted`).
+static func _crowned_taunt(ctx: StoryScene, w: WalkStep.WalkState) -> void:
+	if w.data.get("taunted", false):
+		return
+	for a: Actor in ctx.actors.values():
+		if a.foe == null or a.foe.toll == null:
+			continue
+		var k: Toll.TollState = a.foe.toll
+		if a.foe.routed or k.phase != "ready":
+			w.data["taunted"] = true
+			return
+		var s: SvProjection.Vec2 = SvProjection.grid_to_screen(a.gx, a.gy)
+		var v: Depth.Rect = ctx.world.camera.view_rect()
+		if s.x < v.x + Ch7.TAUNT_SIDE or s.x > v.x + v.w - Ch7.TAUNT_SIDE or s.y < v.y + Ch7.TAUNT_TOP or s.y > v.y + v.h - Ch7.TAUNT_SIDE:
+			return
+		w.data["taunted"] = true
+		ctx.say_over(a, Ch7.TAUNT, C.violet)
+		k.t = JsMath.max(k.t, Ch7.TAUNT_GAP)
+		return
+
+
+## 7.9: where the declared lamp lies on the pile (from the pile's marker, clear of the four things already on it).
+static var DECLARED_LAMP: SvProjection.Vec2 = SvProjection.Vec2.new(0.8, -0.1)
 
 
 ## The four small treasures in 7.9's ashes (ADAPTATION; where they are today: docs/STORY.md 7.9):
@@ -224,10 +251,31 @@ static func _plunder_north() -> Array:
 	return out
 
 
+## 7.9: Treats on the ways he goes out empty-mouthed (from the two posts and the pile east along the avenues to the
+## runners' crossings; a sack in his mouth, he cannot eat one): a share of the burned quarter's own (the walk's `treatArcs`).
+static var ASH_ARCS: Array[SvProjection.Vec2] = Ch7._points([
+	[25.0, 9.5], [27.0, 9.5], [29.0, 9.5], [31.0, 9.5], [33.0, 9.5],
+	[24.5, 27.5], [26.0, 26.0], [28.0, 26.0], [30.0, 26.0], [32.0, 26.0],
+	[19.5, 41.0], [21.5, 41.0], [23.5, 41.0], [25.5, 41.0], [27.5, 41.0],
+])
+## 7.9: the crowned Bagnaskiz's presence, once, over him as he first comes on the view, before any toll of his has started
+## (a toll already under way speaks for itself: the full demand, Errand.TOLL_LINES "go", is a live toll's alone).
+const TAUNT: String = "EVEN NOW, SIGNOR VILLANO."
+## ... and his first toll waits at least this long after it (s), so that the demand never lands on top of it (level data;
+## the toll's own ready clock, COMBAT.TOLL).
+const TAUNT_GAP: float = 2.5
+## How far inside the view his feet must be (px) for the line over his head to be read: the sides, the top (his head and the
+## popup above it).
+const TAUNT_SIDE: float = 18.0
+const TAUNT_TOP: float = 64.0
+## 7.9: the woman of Niketas's household in her burned courtyard (where 7.4 met her), watching the lamp in the street.
+static var WOMAN_IN_COURTYARD: SvProjection.Vec2 = SvProjection.Vec2.new(41.1, 49.4)
+
+
 ## 7.9's errand: what the looters left in the burned quarter, Jack among them, and Bagnaskiz
 ## under a different crown taking his toll (ADAPTATION). Exported for tests/errand.test.ts.
 static var ASHES_ERRAND: Dictionary = {
-	"objective": "GATHER WHAT LIES IN THE ASHES",
+	"objective": "GATHER TREASURE IN THE ASHES.",
 	"counter": "FOR THE PILE",
 	"seed": 79,
 	"kit": "horseshoe",
@@ -1148,21 +1196,36 @@ static func _sub_7_9() -> CampaignTypes.SubLevelDef:
 static func script_7_9() -> Array[Step]:
 	# The sacks of this play (a fresh race each time the scene starts).
 	var race: SackRace = SackRace.new(Ch7.ASHES_SACKS)
+	# The errand's walk: the race's hooks, the crowned Bagnaskiz's presence after the race's own update, the Treats of the ways out.
+	var hooks: Dictionary = race.walk()
+	var race_update: Callable = hooks["onUpdate"]
+	hooks["onUpdate"] = func(ctx: StoryScene, w: WalkStep.WalkState, dt: float) -> void:
+		race_update.call(ctx, w, dt)
+		Ch7._crowned_taunt(ctx, w)
+	hooks["treatArcs"] = Ch7.ASH_ARCS
 	return [
-		# Aleaume still in the mail of the breach (7.7): he claims a knight's share at the pile.
-		S.stage("city", [{"name": "conf", "who": "confusioneKnight", "at": Ch7.LAMP_STREET["conf"], "face": "SW"}], {"at": Ch7.LAMP_STREET["start"]}),
+		# Aleaume still in the mail of the breach (7.7): he claims a knight's share at the pile. The woman of the household (7.4, 7.5,
+		# 7.8) in her burned courtyard behind Niketas's gate, watching the lamp in the street (SV-Bowl prompt 11: the lamp's owner
+		# seen before the choice; no line).
+		S.stage("city", [
+			{"name": "conf", "who": "confusioneKnight", "at": Ch7.LAMP_STREET["conf"], "face": "SW"},
+			{"name": "woman", "who": "householdWoman", "at": Ch7.WOMAN_IN_COURTYARD, "behavior": {"kind": "idle", "face": "player"}},
+		], {"at": Ch7.LAMP_STREET["start"]}),
 		# The bronze Hercules has been thrown down in the night: an empty pedestal in the Hippodrome.
-		S.call_fn(func(ctx: StoryScene) -> void: ctx.world.replace_building("hercules", "pedestal")),
-		S.walk({
-			"objective": "THE LAMP IS LYING IN THE STREET. PICK IT UP",
+		S.call_fn(func(ctx: StoryScene) -> void:
+			ctx.world.replace_building("hercules", "pedestal")
+			# Her gate, drawn as 7.4, 7.5 and 7.8 drew it.
+			ctx.ensure_exit_landmark(Ch7.COURTYARD_DOOR, ctx.marker(Ch7.DOORWAY))),
+		S.walk(Ch4.hold_last_card({
+			"objective": "PICK UP THE LAMP.",
 			"pickups": [{"at": Ch7.LAMP_STREET["lamp"], "kind": "spot", "label": "THE LAMP FROM NIKETAS'S COURTYARD", "text": "STILL WARM FROM LAST NIGHT", "sprite": "lamp"}],
-		}),
+		})),
 		S.carry("A LAMP"),
 		S.ask("confusione", "WE SWORE TO BRING EVERYTHING IN, BROTHER. EVERYTHING. EVEN LAMPS.", [
 			{
 				"label": "(CARRY IT TO THE COMMON PILE, AS SWORN.)",
 				"effects": {"grace": 6.0, "flags": {"lamp": "declared"}, "value": "An honest share"},
-				"then": [S.say("confusione", "IT WILL END UP IN SOMEBODY ELSE'S HOUSE. BUT NOT BY US.")],
+				"then": [S.say("confusione", "IT WILL END UP IN SOMEBODY ELSE'S HOUSE. NOT BY US.")],
 			},
 			{
 				"label": "(HIDE IT UNDER YOUR CLOAK.)",
@@ -1170,22 +1233,24 @@ static func script_7_9() -> Array[Step]:
 				"then": [
 					# Out of sight: the label goes, the lamp stays under the cloak.
 					S.drop_carried(),
-					S.card("", "THAT AFTERNOON THE COUNT OF SAINT-POL HANGS A KNIGHT WHO KEPT THINGS BACK, WITH HIS SHIELD AT HIS NECK", {"color": C.red, "seconds": 2.8}),
-					S.say("zampano", "(UNDER THE CLOAK, THE LAMP IS VERY HEAVY.)"),
+					S.card("", "SAINT-POL HANGS A KNIGHT WHO KEPT SOMETHING BACK.", {"color": C.red, "seconds": 2.8}),
+					S.say("zampano", "(THE LAMP IS VERY HEAVY.)"),
 				],
 			},
 		]),
-		S.walk({
-			"objective": "GO BY THE PLACES YOU VISITED",
+		# Declared or kept, it is not hers any more: she turns back into the courtyard.
+		S.call_fn(func(ctx: StoryScene) -> void: ctx.actor("woman").set_behavior({"kind": "idle", "face": "NW"})),
+		S.walk(Ch4.hold_last_card({
+			"objective": "REVISIT THE PEDESTAL AND COLUMN.",
 			"action": "LOOK",
 			"pickups": [
 				{"at": Ch7.HERCULES, "kind": "marvel", "label": "AN EMPTY PEDESTAL", "text": "THE BRONZE HERCULES IS GONE. THROWN DOWN, AND MELTED FOR COIN, THEY SAY", "effects": {"marvel": "AN EMPTY PEDESTAL", "sentiment": 4.0}},
 				{"at": Ch7.COLUMN, "kind": "spot", "label": "THE CARVED COLUMN", "text": "SHIPS, LADDERS, LITTLE MEN CLIMBING. NOW EVERYONE SAYS THEY KNEW WHAT IT MEANT", "effects": {"flags": {"columnAgain": true}}},
 			],
 			"onAction": func(ctx: StoryScene, _w: WalkStep.WalkState) -> void: ctx.say("...", SvProjection.Vec2.new(ctx.player.gx, ctx.player.gy)),
-		}),
-		# The burned quarter on the way to the pile (an errand, the Green Zone's treats and bully): ADAPTATION.
-		S.card("THE BURNED QUARTER", "ON THE WAY TO THE PILE. THE LOOTERS HAVE BEEN THROUGH IT ALL NIGHT, AND DROPPED HALF OF WHAT THEY TOOK.", {"color": C.orange, "seconds": 2.6}),
+		})),
+		# The burned quarter on the way to the pile (an errand, the Green Zone's treats and bully): ADAPTATION. (Its card is cut, SV-Bowl
+		# prompt 11: the objective says where he is.)
 		S.call_fn(func(ctx: StoryScene) -> void:
 			ctx.set_stage("burnedQuarter", {"at": "S", "face": "N"})
 			var s: SvProjection.Vec2 = ctx.marker("S")
@@ -1206,51 +1271,53 @@ static func script_7_9() -> Array[Step]:
 			ctx.add_actor("merchant", "venetian", SvProjection.Vec2.new(p.x - 5.2, p.y - 0.2), {"kind": "idle", "face": "SE"})),
 		# Declared, he still carries the lamp to the pile (the new stage took the label away).
 		S.branch(func(s: Dictionary) -> bool: return (s["flags"] as Dictionary).get("lamp") == "declared", [S.carry("A LAMP")], []),
-		S.say("confusione", "THE BOOTY IS GATHERED IN THAT ABBEY, UNDER GUARD. WE SWORE TO BRING IN EVERYTHING, BROTHER: THE TREASURES AND THE LAMPS IN THE ASHES TOO."),
-		S.say("confusione", "NOT EVERYONE SWORE AS LOUD AS WE DID. JACK IS OUT THERE WITH A SACK, AND HE HAS FRIENDS. ONE OF THEM STILL WEARS A CROWN."),
-		S.say("emperor", "(FROM THE ASHES, UNDER A DIFFERENT CROWN) SIGNOR VILLANO. YOU KNOW THE TOLL. EVEN NOW."),
-		S.say("confusione", "AND WATCH THE STREETS TO THE QUAY. THEY RUN FOR THE SHIPS WITH SACKS, AND A SACK ON A SHIP IS A SACK NOBODY SHARES. BRING THEM TO THE PILE, OR TO ONE OF OUR POSTS."),
-		S.say("confusione", "I WILL WAIT AT THE PILE. A CLERK HAS TO STAND IN LINE FOR HIS SHARE."),
+		# Aleaume goes ahead to wait at the pile (his speeches are cut: the objective gives the order, the crowned Bagnaskiz's
+		# presence is said over him in the walk, the card gives the sacks' controls before one can get away).
 		S.call_fn(func(ctx: StoryScene) -> void: ctx.actor("conf").set_behavior({"kind": "goto", "to": ctx.marker("1"), "speed": 2})),
-		S.card("SACKS FOR THE SHIPS", "BARK AT A RUNNER, OR CATCH HIM, AND HE DROPS HIS SACK. CARRY IT TO THE PILE OR A POST: SLOWLY, AND WITH YOUR MOUTH FULL.", {"color": C.orange, "seconds": 2.6}),
+		S.card("SACKS FOR THE SHIPS", "BARK AT OR CATCH A RUNNER. TAKE THE SACK TO THE PILE OR A POST. SLOWLY, MOUTH FULL.", {"color": C.orange, "seconds": 2.6}),
 		# `{ ...ASHES_ERRAND, walk: { ...ASHES_ERRAND.walk, ...race.walk() } }`: ASHES_ERRAND has no walk.
-		Errand.errand(Ch7.ASHES_ERRAND.merged({"walk": race.walk()}, true)),
+		Errand.errand(Ch7.ASHES_ERRAND.merged({"walk": hooks}, true)),
 		S.call_fn(func(ctx: StoryScene) -> void:
 			race.clear(ctx)
 			var lost: float = race.lost
 			var steps: Array[Step] = []
 			if lost != 0.0 and not is_nan(lost):
-				steps.append(S.say("emperor", "(FROM THE DECK OF A SHIP, WAVING) EVERYONE PAYS, SIGNOR VILLANO. SOME OF THEM PAY ME."))
+				steps.append(S.say("emperor", "(FROM THE DECK OF A SHIP, WAVING) EVERYONE PAYS, SIGNOR VILLANO. SOME PAY ME."))
 			if race.kept:
-				steps.append_array([S.say("confusione", "MOST OF IT REACHED THE PILE, BROTHER. WE SWORE, AND WE KEPT IT."), S.fx({"grace": 2.0})])
+				steps.append_array([S.say("confusione", "MOST REACHED THE PILE. WE KEPT OUR OATH."), S.fx({"grace": 2.0})])
 			else:
 				steps.append(S.say("confusione", "%s SACKS WENT TO THE SHIPS. WE SWORE. THEY DID NOT." % JsJson.number_text(lost)))
 			ctx.insert(steps)),
-		S.branch(func(s: Dictionary) -> bool: return (s["flags"] as Dictionary).get("lamp") == "kept", [S.say("zampano", "(EVERYTHING ELSE GOES TO THE PILE. UNDER THE CLOAK, ONE LAMP DOES NOT.)")], []),
-		S.walk({"objective": "GO TO THE COMMON PILE", "goal": {"reach": "0", "label": "THE PILE"}}),
-		# Declared: he puts the lamp on the pile (kept: there is nothing over his head to drop).
+		S.branch(func(s: Dictionary) -> bool: return (s["flags"] as Dictionary).get("lamp") == "kept", [S.say("zampano", "(ONE LAMP STAYS UNDER THE CLOAK.)")], []),
+		S.walk({"objective": "GO TO THE COMMON PILE.", "goal": {"reach": "0", "label": "THE PILE"}}),
+		# Declared: he puts the lamp on the pile, where it lies with the rest (kept: there is nothing over his head to drop).
 		S.drop_carried(),
+		S.branch(func(s: Dictionary) -> bool: return (s["flags"] as Dictionary).get("lamp") == "declared", [
+			S.call_fn(func(ctx: StoryScene) -> void:
+				var p: SvProjection.Vec2 = ctx.marker("0")
+				Helpers.place_object(ctx, "lamp", SvProjection.Vec2.new(p.x + Ch7.DECLARED_LAMP.x, p.y + Ch7.DECLARED_LAMP.y))),
+		], []),
 		S.call_fn(func(ctx: StoryScene) -> void:
 			if WalkStep._truthy((ctx.state["flags"] as Dictionary).get("clothRoute")):
 				ctx.notice("LIKE THE BOLT OF CLOTH AT ZARA: FROM A HOUSE TO THE PILE", C.yellow)),
-		S.card("THE COMMON PILE", "THE GOLD AND THE SILK STAY UNDER GUARD. THE POOR KNIGHTS RECEIVE THE COARSE SILVER.", {"color": "#d8d8e8", "seconds": 2.6}),
+		S.card("THE PILE", "GOLD FOR THE RICH. COARSE SILVER FOR POOR KNIGHTS.", {"color": "#d8d8e8", "seconds": 2.6}),
 		# What is too big for a sack goes to Venice (ADAPTATION: the bronze horses of the Hippodrome
 		# and the porphyry Tetrarchs, today at San Marco), each seen close up.
 		S.call_fn(func(ctx: StoryScene) -> void: ctx.showcase.show_sprite("bronzeHorsesDetail", "THE HORSES OF THE HIPPODROME", {"hold": true})),
-		S.say("venetian", "THE FOUR BRONZE HORSES COME DOWN FROM THE HIPPODROME. THEY GO TO VENICE, ON OUR SHIPS."),
+		S.say("venetian", "THE FOUR BRONZE HORSES GO TO VENICE, ON OUR SHIPS."),
 		S.call_fn(func(ctx: StoryScene) -> void: ctx.showcase.show_sprite("tetrarchsDetail", "FOUR EMPERORS OF RED STONE", {"hold": true})),
-		S.say("venetian", "AND THE FOUR KINGS OF RED STONE, HOLDING EACH OTHER. A CORNER OF SAN MARCO IS WAITING FOR THEM."),
+		S.say("venetian", "THE FOUR RED KINGS TOO. SAN MARCO HAS A CORNER FOR THEM."),
 		S.call_fn(func(ctx: StoryScene) -> void: ctx.showcase.hide_showcase()),
-		S.say("zampano", "(TOO BIG FOR A SACK. THEY NEED A SHIP. THEY HAVE ONE.)"),
-		S.prof("THE HORSES AND THE FOUR EMPERORS ARE STILL AT SAN MARCO, YOU UNDERSTAND. A RELIQUARY OF THE CROSS IS AT LIMBURG NOW, A PATEN AT HALBERSTADT. NONE OF THEM WENT BACK."),
-		S.say("confusione", "A CLERK ASKED FOR A KNIGHT'S SHARE. THE COUNT OF SAINT-POL SAYS CLERKS SHARE LIKE KNIGHTS. I DID NOT ARGUE WITH HIM."),
-		S.say("zampano", "THEY DIVIDED THE HOUSES WHILE WE WERE AT THE WALLS. THE GOOD ONES WERE GONE BEFORE WE CAME DOWN."),
-		S.say("zampano", "THE GOLD WENT TO LI RIKE HOMME. LI POVRE CHEVALIER GOT THE SILVER."),
+		S.say("zampano", "(TOO BIG FOR A SACK.)"),
+		S.prof("HORSES AND EMPERORS, STILL AT SAN MARCO. NOTHING WENT BACK."),
+		S.say("confusione", "A CLERK GOT A KNIGHT'S SHARE. SAINT-POL SAID SO. I DID NOT ARGUE."),
+		S.say("zampano", "THEY DIVIDED THE HOUSES WHILE WE WERE AT THE WALLS."),
 		S.fx({"coins": 2.0}),
 		S.say("zampano", "THERE WAS GOLD, AND THEN THERE WAS SILVER, AND THEN THERE WAS ME.", {"remembered": true}),
 		# He leaves the dream only with Supervillained at 90 or more.
 		Ch7._dream_hold(),
 		S.sound("glitch"),
 		S.card("JERUSALEM", "LOADING...", {"color": "#f6c0e0", "seconds": 2.4, "dim": 0.9}),
-		S.card("", "THE PASTEL CITY NEVER LOADS", {"color": "#b070ff", "seconds": 2, "dim": 0.95, "flash": true}),
+		# The pastel city never loads: the caption that said so is cut (SV-Bowl prompt 11), its flash ends the loading.
+		S.flash(),
 	]

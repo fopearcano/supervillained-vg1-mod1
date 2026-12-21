@@ -6946,3 +6946,44 @@ ledger `STATUS.md`, `FILES.md`, the phases, the working notes). What phase 18 de
   unchanged in walk (33.0 s, 31.1 of it the look's Treats, 36 eaten) and reading, 180 words to 108. In the whole-run playtests level 7's action time is 411 s from 412 in both policies (whole level 459 s from 461 first, 460 from 461 random), 7.7
   37 s from 40, the whole game 35.8 min as before (first) and 36.2 against 36.1 (random; level 8 +8 s on the shifted stream). **8.2's silent branch still says I SAID NOTHING, wrong on a branch with a drowned attempt: 8.2·08 of the sheet is the fix,
   12 owns the scene.** The BOOK rows (7.7·18, 7.8·09) stay remembered lines said at their beats; the shared entry cards (`happens`) of 7.7 and 7.8 are the TS's (13); 7.8's says HE CAN SAY IT, OR STAND AND SAY NOTHING.
+
+## The lamp and the common pile: scene 7.9 (SV-Bowl prompt 11, 2026-12-21; the owner's kit, not yet seen)
+
+- **What changed on purpose** (godot/src/content/campaign/chapters/ch7.gd; docs/STORY.md row 7.9, docs/STORY-SOURCES.md's row of LI RIKE HOMME): the kit's dialogue and staging for the last scene of the dream, with the
+  editorial handoff (`FINAL-VOICE.md`) applied where it keeps the story checks. **The lamp's owner is seen before the choice**: the woman of Niketas's household (7.4, 7.5, 7.8: `householdWoman`, at 7.4's spot) stands in her burned
+  courtyard behind the gate, which is drawn with the courtyard's threshold as in 7.4, 7.5 and 7.8, and watches him pick the lamp up (PICK UP THE LAMP.; its card, STILL WARM FROM LAST NIGHT, is now heard: `Ch4.hold_last_card`, the walk
+  used to end on top of it); no line; once he has chosen, either way, she turns back into the courtyard. The question and both answers are kept (labels, Grace +6 / *An honest share*, Grace −8 / coins +3, the flag). Declared: IT WILL END
+  UP IN SOMEBODY ELSE'S HOUSE. NOT BY US. (FINAL-VOICE: the original with BUT cut; the house of 7.5 has burned), and **at the pile the lamp is laid among the rest** (a prop placed where he drops it: what declaring does is put it on the
+  common pile, not back in her house). Kept: SAINT-POL HANGS A KNIGHT WHO KEPT SOMETHING BACK.; (THE LAMP IS VERY HEAVY.); (ONE LAMP STAYS UNDER THE CLOAK.). REVISIT THE PEDESTAL AND COLUMN. (both cards heard whichever is last:
+  `Ch4.hold_last_card`). The burned quarter's card and Aleaume's four speeches are cut: the objective (GATHER TREASURE IN THE ASHES.) gives the order, **the crowned Bagnaskiz's presence is a popup over him in the walk, EVEN NOW, SIGNOR
+  VILLANO., said once the first time his feet are well inside the view and before any toll of his has started** (a toll that starts first is the only SIGNOR VILLANO; after the taunt his first toll waits at least 2.5 s on the toll's
+  own ready clock, so that the full demand, SIGNOR VILLANO. YOU KNOW THE TOLL., the shared `Errand.TOLL_LINES` "go", is heard only with a real toll and never on top of the taunt; tested in the narrowest upright view and two sideways
+  ones), and the card SACKS FOR THE SHIPS / BARK AT OR CATCH A RUNNER. TAKE THE SACK TO THE PILE OR A POST. SLOWLY, MOUTH FULL. gives the controls before a sack can get away. After the race: (FROM THE DECK OF A SHIP, WAVING)
+  EVERYONE PAYS, SIGNOR VILLANO. SOME PAY ME. (any sack lost; RUNTIME.md's shorter wording), MOST REACHED THE PILE. WE KEPT OUR OATH. (+2 Grace, five or more) or N SACKS WENT TO THE SHIPS. WE SWORE. THEY DID NOT. THE PILE / GOLD FOR
+  THE RICH. COARSE SILVER FOR POOR KNIGHTS.; THE FOUR BRONZE HORSES GO TO VENICE, ON OUR SHIPS. (FINAL-VOICE: the callback to 4.2); THE FOUR RED KINGS TOO. SAN MARCO HAS A CORNER FOR THEM.; **(TOO BIG FOR A SACK.) kept** (FINAL-VOICE;
+  the kit cuts it); HORSES AND EMPERORS, STILL AT SAN MARCO. NOTHING WENT BACK.; A CLERK GOT A KNIGHT'S SHARE. SAINT-POL SAID SO. I DID NOT ARGUE. (FINAL-VOICE: the hanging is the reason not to argue); THEY DIVIDED THE HOUSES WHILE
+  WE WERE AT THE WALLS.; the line THE GOLD WENT TO LI RIKE HOMME. LI POVRE CHEVALIER GOT THE SILVER. is cut (the kit; the period words stay in the glossary's KNIGHT entry and in `Names.OLD_WORDS`: `test_campaign.gd`'s
+  `UNSPOKEN_ON_PURPOSE`; whether the glossary keeps them is the owner's to decide). The memory, the coins and the effects are as they were. **The dream's hold**: THE DREAM HOLDS HIM / NOT YET with SUPERVILLAINED 89. 1 SHORT OF 90. STAND.
+  (RUNTIME.md; was HE CANNOT WAKE UP YET. ... WHAT HE IS AFRAID OF COMES TO MEET HIM. STAND.); the exit check, the trials, +10 each, the cap at 99 and the recheck as they were. **JERUSALEM / LOADING... ends with the flash** of the
+  caption it had after it (THE PASTEL CITY NEVER LOADS, cut by the kit): Jerusalem is never a stage.
+- **Treats on the ways out** (the walk's `treatArcs`, a share of the burned quarter's own 95): three short lines east from the two posts and the pile along the avenues towards the runners' crossings, the ways he goes empty-mouthed (with a
+  sack in his mouth he cannot eat one: `CarrySteps.mouth_full`, as before). 15 points two tiles apart, all laid (a first set of 28 points took so many of the stage's own Treats into lines that the autopilot's armed run walked 10 s
+  less: fewer lay off its route to turn aside for).
+- **Kept on purpose against the kit**: (TOO BIG FOR A SACK.) (the kit cuts 7.9·16; FINAL-VOICE keeps Zampanò's literal conclusion); 7.9·02's SOMEBODY ELSE'S HOUSE (FINAL-VOICE); 7.9·14's ON OUR SHIPS (FINAL-VOICE); 7.9·18's SAINT-POL SAID SO
+  (FINAL-VOICE). **Not done from the kit, measured**: "space ash groups along these crossings" (Extend): three layouts were tried (two groups of three by the quay's street on the middle and south avenues; north-east and south-east; north-east
+  and middle), and each shortened the autopilot's gathering (unarmed 162.3 s of walking with the TS's scatter against 150.9, 152.7 and 141.2); the sixteen things lie where the TS scattered them (they already lie along the avenues, two by the
+  south-east crossing). The ash population is the TS's: 16 things (the literal reads 13 entries: the three church lamps by the crowned Bagnaskiz are both placed and scattered, six lamps in all), 12 to find, the toll's spare supply 4; the
+  kit's notes disagreed (13, 14, 16).
+- **Protected, tested**: the toll takes only the ash things (an ash thing has no text and no effects: the household lamp is a label over him, a sack a prop, a Treat the forage's), two at most, the twelve always within reach, the purse
+  untouched; a bark or a blow stops it (A DIFFERENT CROWN, THEN.); a route clear of his spot meets no toll; knocked down, what was taken stays taken and the taunt is not said again; the scene played again lays the same sixteen things and
+  says the taunt once. The ending selector is not changed (the lamp never selects a title: tested).
+- **Fixtures, recorded Godot-side** (`npm run record-chapters -- --only=7.1,...,7.9 --literals=ch7 --head`: the head of ch7.gd holds `_dream_hold`'s card and `ASHES_ERRAND`'s objective, so the range takes the chapter's head; 7.1-7.8's
+  skeletons and texts are unchanged, `--check`: 0 files would change): `campaign/{skeleton,text}/7.9.json`, `literals/ch7.json` (the head's entries now numbered by their line in the .gd file). Held to the TS's with named tables
+  (`test_ch7_hooks.gd`: `PICKS` for the race, hold and showcase cases, `RENAMED` (the objectives, the edited lines and cards), `ADDED_SAYS` (the taunt), `ADDED_ACTORS`/`ADDED_DRAWS` (the woman), `ADDED_DATA` (`taunted`), a new
+  `ADDED_PROPS` (the gate), `STOP_AT` for the two lamp cases (the lamp's card is held now), the race read through `doneWhen` (its `onUpdate` is a lambda now)); `test_errand.gd` (`CHANGED_ON_PURPOSE` 7.9's objective; the walk's
+  `treatArcs`). `test_lamp.gd` is new.
+- **Pixel captures:** none of the 51 captures shows 7.9 and all 51 hold (`npm run lock -- check`): nothing awaits the owner's OK.
+- **Not done / pending:** every human observation: whether the woman in the courtyard is recognised as the lamp's owner, whether EVEN NOW, SIGNOR VILLANO. reads as the pug's presence and the demand as his toll, whether the lamp laid
+  on the pile reads as what declaring does, whether the sacks' card is read before the first runner. By the autopilot's clock (Supervillained 90, no hold): walking 160.3 s to 164.7 unarmed, 171.1 to 170.7 armed (the ash walk 121.5 to 126.8
+  and 132.2 to 129.6), reading 11.4 s to 8.6, 417 words to 201; in the whole-run playtests level 7's action time is 411 s as before (both policies), 7.9's walking 174 s from 175, the game 35.7 min from 35.8 (first) and 36.0 from 36.2
+  (random). The playtests and saves are recorded again (docs/baselines/README.md, History); no pixel capture differs.

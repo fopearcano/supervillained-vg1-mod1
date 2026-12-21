@@ -957,9 +957,10 @@ func test_colours_whole_period_words_only_longest_first_as_the_line_is_typed() -
 ## Period words the dream no longer speaks, on purpose (SV-Bowl prompt 03: the kit's copy for 2.2 drops Fulk's THE GENERAL PASSAGE
 ## and the clerk's CRUCESIGNATI line; prompt 04: the kit's copy for 3.1 drops Pierre's DROMONS, for 3.2 the Marshal's A WEIGHT OF SILVER
 ## and OUR COMPANY, for 3.3 his OUTREMER; prompt 07: the kit's CUT of 6.2's cook, who told the marquis's guests twice, takes THE LOMBARD with
-## it (the clue at the cook's feet says BONIFACE only); the words stay in `Names.OLD_WORDS`, coloured wherever one is written again; prompt 08: the kit's EDIT of 7.1's Niketas drops the calendar (THE YEAR 6711) and the shaving digression (THOSE OF THE WEST, BARBARIANS), and 7.2's guard roll call is a notice of three words).
+## it (the clue at the cook's feet says BONIFACE only); the words stay in `Names.OLD_WORDS`, coloured wherever one is written again; prompt 08: the kit's EDIT of 7.1's Niketas drops the calendar (THE YEAR 6711) and the shaving digression (THOSE OF THE WEST, BARBARIANS), and 7.2's guard roll call is a notice of three words; prompt 11: the kit's CUT of 7.9's division line takes LI RIKE HOMME and LI POVRE CHEVALIER with it: the
+## remembered line, GOLD, THEN SILVER, THEN ME, carries it; whether the glossary keeps them is the owner's to decide).
 const UNSPOKEN_ON_PURPOSE: Array[String] = ["THE GENERAL PASSAGE", "CRUCESIGNATI", "DROMONS", "A WEIGHT OF SILVER", "OUR COMPANY", "OUTREMER", "THE LOMBARD",
-	"THOSE OF THE WEST", "BARBARIANS", "THE YEAR 6711"]
+	"THOSE OF THE WEST", "BARBARIANS", "THE YEAR 6711", "LI RIKE HOMME", "LI POVRE CHEVALIER"]
 
 
 func test_every_period_word_is_spoken_somewhere_in_the_dream() -> void:

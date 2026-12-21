@@ -120,7 +120,7 @@ that each is spoken in the dream).
 | OUR COMPANY | The Doge's offer, after Villehardouin: "as long as our company lasts", conquests and booty shared half and half | The marshal (3.2) |
 | IN THRALL TO THE TURKS, OUTREMER | The envoys' plea at Saint Mark's, after Villehardouin: Jerusalem "in servaggio dei Turchi", "the Holy Land of Oltremare" | The marshal; the weeping in 3.3 |
 | THE LOMBARD | Boniface of Montferrat, "a Lombard, as they would have said" | The cook (6.2) |
-| LI RIKE HOMME, LI POVRE CHEVALIER | Clari's two worlds in his northern French: the rich men, and "we", the poor knights | Aleaume (6.1); Zampanò at the pile (7.9) |
+| LI RIKE HOMME, LI POVRE CHEVALIER | Clari's two worlds in his northern French: the rich men, and "we", the poor knights | The glossary (KNIGHT). No scene speaks them since SV-Bowl prompts 07 and 11 (the TS's Aleaume in 6.1 and Zampanò at the pile in 7.9: both lines cut by the kit; at the pile the card GOLD FOR THE RICH. COARSE SILVER FOR POOR KNIGHTS. and the remembered GOLD, THEN SILVER, THEN ME carry it) |
 | IN GOD'S NAME (AT A WALK) | Pierre d'Amiens to his men, in Barbero's rendering of Clari: "ride, in God's name, at a walk" (the De Re Militari translation of Clari 47 has "at full speed": a kept disagreement, above) | Pierre (7.3) |
 | THOSE OF THE WEST, LATINS, BARBARIANS | Niketas's names for the crusaders; they shave, so they look young | Niketas (7.1) |
 | ROMANS | What the Byzantines call themselves | Niketas (7.1) |
