@@ -1,0 +1,29 @@
+
+> supervillained@0.1.0 test
+> bash scripts/godot/test.sh test_vow_and_armour
+
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[environment-ink] current art: loaded 15/15 delivered zones
+ok   test_vow_and_armour.gd::test_2_1_has_one_card_the_professors_line_and_the_helm_down_before_he_moves
+ok   test_vow_and_armour.gd::test_2_1_walking_lifts_the_helm_and_standing_or_barking_lowers_it
+METRIC 2.1 direct run: walk 16.6 s, reading 0.5 s, other 0.0 s (steps at 60/s) (675 steps from the door's second line to the end)
+ok   test_vow_and_armour.gd::test_2_1_a_direct_run_overhears_egypt_once_in_view_and_sees_the_gate_go_back
+ok   test_vow_and_armour.gd::test_2_1_the_door_is_in_view_when_it_speaks_on_every_screen_shape
+ok   test_vow_and_armour.gd::test_2_1_lingering_and_barking_still_hears_egypt_clears_the_helm_and_ends_outside_the_city
+ok   test_vow_and_armour.gd::test_2_1_the_treats_are_laid_where_the_scene_reserved_them
+ok   test_vow_and_armour.gd::test_2_2_cards_lines_and_the_one_voice_that_is_left
+METRIC 2.2 to the alms, answer 0: walk 24.7 s, reading 4.9 s, other 1.7 s (steps at 60/s)
+METRIC 2.2 to the alms, answer 1: walk 24.7 s, reading 4.9 s, other 1.7 s (steps at 60/s)
+ok   test_vow_and_armour.gd::test_2_2_the_vow_binds_the_counts_turn_and_the_clerk_asks_on_both_answers
+ok   test_vow_and_armour.gd::test_2_2_the_alms_lie_in_six_pockets_sixteen_of_eighteen_and_one_toll
+ok   test_vow_and_armour.gd::test_2_2_the_new_notices_fit_the_view_upright_and_sideways
+ok   test_vow_and_armour.gd::test_2_2_the_toll_stopped_by_a_bark_foiled_by_the_player_and_allowed
+ok   test_vow_and_armour.gd::test_2_2_without_going_near_the_pug_nothing_is_taken_and_the_autopilot_finishes
+ok   test_vow_and_armour.gd::test_2_3_cards_lines_and_the_order_on_the_follow
+ok   test_vow_and_armour.gd::test_2_3_jack_taunts_once_on_the_approach_and_barks_send_the_gang_off
+ok   test_vow_and_armour.gd::test_2_3_the_kit_in_any_order_unlocks_the_knight_once_and_the_sword_waits
+ok   test_vow_and_armour.gd::test_2_3_the_supply_run_has_its_numbers_arcs_and_circuit
+ok   test_vow_and_armour.gd::test_2_3_the_whole_scene_plays_through_and_stores_the_mail_once
+ok   test_vow_and_armour.gd::test_the_split_of_each_scenes_time_is_measured
+18 tests, 0 failures

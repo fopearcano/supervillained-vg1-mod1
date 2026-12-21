@@ -1,0 +1,17 @@
+
+> supervillained@0.1.0 test
+> bash scripts/godot/test.sh test_zz_split
+
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[environment-ink] current art: loaded 15/15 delivered zones
+SPLIT 8.1 knight: ok true, walk 97.4 s, reading 1.9 s, other 0.1 s, lines/cards/questions 2/2/0, words 40, treats 41
+SPLIT 8.1 alpha: ok true, walk 97.4 s, reading 1.9 s, other 0.1 s, lines/cards/questions 2/2/0, words 40, treats 41
+SPLIT 8.2 knight: ok true, walk 4.9 s, reading 6.2 s, other 1.4 s, lines/cards/questions 8/4/1, words 114, treats 4
+SPLIT 8.2 alpha: ok true, walk 4.9 s, reading 6.2 s, other 1.4 s, lines/cards/questions 8/4/1, words 112, treats 4
+SPLIT 8.3 knight: ok true, walk 3.6 s, reading 1.0 s, other 0.1 s, lines/cards/questions 1/1/0, words 11, treats 0
+SPLIT 8.3 alpha: ok true, walk 3.6 s, reading 1.0 s, other 0.1 s, lines/cards/questions 1/1/0, words 11, treats 0
+SPLIT 8.4 knight: ok true, walk 122.0 s, reading 5.4 s, other 10.3 s, lines/cards/questions 9/3/0, words 101, treats 27
+SPLIT 8.4 alpha: ok true, walk 122.0 s, reading 5.4 s, other 10.3 s, lines/cards/questions 9/3/0, words 101, treats 27
+ok   test_zz_split.gd::test_split_level_8
+1 tests, 0 failures

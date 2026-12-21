@@ -1,0 +1,8 @@
+
+> supervillained@0.1.0 lock
+> node scripts/godot/lock.mjs record pixels --only story-8.1
+
+  story-8.1 971a923283eb (208 draws)
+pixels: every capture made
+baselines recorded in /home/user/supervillained-vg1-mod1/docs/baselines/
+0.4 min

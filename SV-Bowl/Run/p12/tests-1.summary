@@ -1,0 +1,9 @@
+test_ch8_hooks: 27 tests, 24 failures
+test_errand: 30 tests, 5 failures
+test_chapter_scripts: 10 tests, 2 failures
+test_oath: 23 tests, 1 failures
+test_campaign: 55 tests, 0 failures
+test_summary: 13 tests, 0 failures
+test_vow_and_armour: 18 tests, 0 failures
+test_lamp: 16 tests, 0 failures
+DONE

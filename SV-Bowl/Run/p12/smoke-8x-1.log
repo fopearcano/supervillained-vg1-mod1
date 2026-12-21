@@ -1,0 +1,44 @@
+
+> supervillained@0.1.0 smoke
+> bash scripts/godot/smoke.sh 8.1 8.2 8.3 8.4
+
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[environment-ink] new art: loaded 15/15 delivered zones
+smoke 8.1
+  ok   the full game's story (Sv.story)
+  ok   8.1: off the stage before 400 skips (9 steps [SayStep,Object,CardStep])
+  ok   8.1: the script ran to its end (9 steps [SayStep,Object,CardStep])
+ok   8.1  9 steps  [SayStep,Object,CardStep]
+  ok   8.1: no texture missing (none)
+runner smoke 8.1: ok (exit 0; 0 errors, 0 warnings logged, 0 environment messages ignored)
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[environment-ink] new art: loaded 15/15 delivered zones
+smoke 8.2
+  ok   the full game's story (Sv.story)
+  ok   8.2: off the stage before 400 skips (15 steps [CardStep,ResumeStep,Object,SayStep])
+  ok   8.2: the script ran to its end (15 steps [CardStep,ResumeStep,Object,SayStep])
+ok   8.2  15 steps  [CardStep,ResumeStep,Object,SayStep]
+  ok   8.2: no texture missing (none)
+runner smoke 8.2: ok (exit 0; 0 errors, 0 warnings logged, 0 environment messages ignored)
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[environment-ink] new art: loaded 15/15 delivered zones
+smoke 8.3
+  ok   the full game's story (Sv.story)
+  ok   8.3: off the stage before 400 skips (7 steps [WalkStep,Object,SayStep])
+  ok   8.3: the script ran to its end (7 steps [WalkStep,Object,SayStep])
+ok   8.3  7 steps  [WalkStep,Object,SayStep]
+  ok   8.3: no texture missing (none)
+runner smoke 8.3: ok (exit 0; 0 errors, 0 warnings logged, 0 environment messages ignored)
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[environment-ink] new art: loaded 15/15 delivered zones
+smoke 8.4
+  ok   the full game's story (Sv.story)
+  ok   8.4: off the stage before 400 skips (17 steps [CardStep,Object,SayStep,WalkStep])
+  ok   8.4: the script ran to its end (17 steps [CardStep,Object,SayStep,WalkStep])
+ok   8.4  17 steps  [CardStep,Object,SayStep,WalkStep]
+  ok   8.4: no texture missing (none)
+runner smoke 8.4: ok (exit 0; 0 errors, 0 warnings logged, 0 environment messages ignored)

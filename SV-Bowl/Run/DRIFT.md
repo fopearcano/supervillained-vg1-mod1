@@ -217,3 +217,23 @@ Kit = `SV-Bowl/` as committed in `63faa6f`. Port = the live game. The port is au
 | decision | the shared entry card (`happens`) of 7.9 is the TS's (13): it still previews the whole scene, BAGNASKIZ IS THERE UNDER ANOTHER CROWN, STILL TAKING HIS TOLL and the hold; the kit's cue THE LAMP FROM NIKETAS'S COURTYARD. DECLARE IT OR HIDE IT. is 13's |
 | open (owner) | LI RIKE HOMME / LI POVRE CHEVALIER: no scene speaks them now (6.1's line went in 07, 7.9's in 11); the glossary's KNIGHT entry keeps both (`test_campaign.gd` `UNSPOKEN_ON_PURPOSE`). Whether the glossary keeps them is the owner's to decide |
 | open | 8.2's silent branch I SAID NOTHING (12), 8.4 has no bowl (12), the shared entry cards (13), the BOOK rows (13/14) |
+
+## After prompt 12 (the homecoming)
+
+| # | Status |
+|---|---|
+| FINAL-VOICE applied | 8.1 (no change to the sheet), 8.2·06 (I HEARD YOU. YOU BARK IN YOUR SLEEP.: the original kept), 8.2·10 (I KEPT THE LAMP. IT IS NOT HERE. IT WAS NEVER MINE.), 8.2·08 (HIS DOORWAY. HIS WORDS.), 8.3's objective (NO ARMOUR. AT A WALK, TO THE BOWL.), 8.3·08 as a popup (MAN. HE STEPPED ASIDE. over Watson 0.8 s after the pug moves: the pug's retreat itself silent), 8.4·10 (THEY WERE SHOUTING. WE WENT ON. AT A WALK., on `vanguard`), 8.4·11 (AND THE LADIES ON THE WALLS... THEY THOUGHT I LOOKED LIKE AN ANGEL.: the original); the rest as the sheet |
+| C-saidnothing | **resolved**: 8.2's non-enforced branch is ...THAT WAS NIKETAS. HIS DOORWAY. HIS WORDS.; tested on silent and undecided and after real drowned attempts in 7.8 (`test_oath.gd`) |
+| C-8.4-bowl | **resolved**: the neighbourhood reloaded for 8.4 has no bowl (props are per stage): `Ch8.stage_bowl` reuses a bowl prop the stage has, else places the same prop at the rim (13.5, 3.5); one bowl, no reward, nothing to press |
+| C-8.4-dog | **decision for the owner**: the TS's last dog is `crowdC`, which has no `eat` clip (its sip could not be seen; no art by code). The dog is now Sbrimbrulòn, 1.3's drinker, with 1.3's sip (STAND past the rim, facing N, `eat`, the drink). If the owner prefers a stranger dog, a delivered drinking clip for `crowdC` (or another dog with `eat`) swaps in with one word |
+| new | 8.3 staged as 1.3 left the lawn: the bowl at the drag spot (14.6, 2.4), the pug at the toll's stand over it (facing S), Jack at his spring spot (14.4, 4.3), Watson at (15.3, 2.6); the pug steps aside to the lane's upper edge (12.6, 2.0) (the bowl's corner is closed by the hedge, a tree and Watson: every other way out crosses the bowl or the lane), Jack back to (16.5, 4.5) |
+| new | 8.3's yield rule: the demand up 1 s, Zampanò within 3.4 tiles of the pug and moving on (not stopped, not stepping back). A first version used "friends not waiting", which let the pug yield to a player who had just stopped: caught by the no-bark test, changed |
+| new | 8.3's walks have no `doneWhen` end: a walk with neither goal nor pickups ends only by `w.complete` (`doneWhen` is an extra condition: the first run stuck the autopilot for 7 min) |
+| new | 8.4's drink beat: the world's `camera_target` on a plain Entity at (18.75, 3.75) (between the rim and her gate: the bowl, him and Santina on the 216 px view), Sbrimbrulòn's two moves (round the bowl, then the sip spot), the sip, 1.8 s; moves and waits, never a card: rapid taps do not skip it (tested) |
+| new | 8.4's long way round: twelve of the 34 on two forks (`Ch8.LONG_WAY_FORKS`), 22 scattered; a first layout (NE + SE) cut the autopilot's walk 126 -> 112 s and was rejected; the kept one (NE + NW) walks 126 s, as the scatter on this tree |
+| new | 8.4: Gomona came in on top of the bowl (13.5, 3.5): she comes in at (13.5, 4.4) now; the bullies' flight along the lane still crosses the rim at a run (1.4's paths) |
+| new | 8.2's TS fixtures kept in `tests/samples/campaign/ts/` for `test_chapter_scripts.gd`'s recorder proof (as 1.1's) |
+| decision | the BOOK row (8.1·07) stays the remembered line said at its beat, as in 02-11 |
+| decision | the shared entry cards (`happens`) of 8.1-8.4 are the TS's (13): 8.3's still lists the gang's three tricks and says NO ARMOUR, NO SWORD; 8.4's previews the whole errand and the gate |
+| open (owner) | the `story-8.1` capture differs on purpose (the shorter objective): not recorded |
+| open | the pilgrims' reply without a gesture (13 if a human run asks), the shared entry cards (13), the BOOK rows (13/14), LI RIKE HOMME / LI POVRE CHEVALIER (the owner) |

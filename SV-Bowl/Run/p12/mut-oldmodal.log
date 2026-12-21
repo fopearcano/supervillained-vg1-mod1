@@ -1,0 +1,39 @@
+
+> supervillained@0.1.0 test
+> bash scripts/godot/test.sh test_homecoming
+
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[environment-ink] current art: loaded 15/15 delivered zones
+SCRIPT ERROR: Out of bounds get index '-1' (on base: 'Array')
+          at: test_8_3_the_demand_and_the_paw_are_1_3_s_and_nothing_is_read_before_the_walk (res://tests/unit/test_homecoming.gd:535)
+          GDScript backtrace (most recent call first):
+              [0] test_8_3_the_demand_and_the_paw_are_1_3_s_and_nothing_is_read_before_the_walk (res://tests/unit/test_homecoming.gd:535)
+              [1] _init (res://tests/run_tests.gd:66)
+FAIL test_homecoming.gd::test_8_3_the_demand_and_the_paw_are_1_3_s_and_nothing_is_read_before_the_walk
+ok   test_homecoming.gd::test_8_3_no_bark_and_no_press_moves_the_pug_only_walking_on
+ok   test_homecoming.gd::test_8_3_the_friends_wait_when_he_hesitates_and_go_on_with_him
+ok   test_homecoming.gd::test_8_3_the_pug_clears_the_path_before_the_drink_and_he_walks_the_last_of_it
+ok   test_homecoming.gd::test_8_3_drink_far_and_near_moves_the_bowl_once_and_pays_once
+ok   test_homecoming.gd::test_8_3_plays_the_same_with_or_without_the_paw_offered_in_1_3
+ok   test_homecoming.gd::test_only_the_ball_uses_push
+ok   test_homecoming.gd::test_8_4_the_bowl_is_on_the_reloaded_lawn_at_the_rim_once
+ok   test_homecoming.gd::test_8_4_the_next_dog_drinks_before_cut_and_the_question_stays_unanswered
+ok   test_homecoming.gd::test_8_4_the_gate_the_push_and_the_callbacks_on_their_branches
+ok   test_homecoming.gd::test_8_4_the_long_way_round_keeps_27_of_34_with_twelve_on_the_forks
+ok   test_homecoming.gd::test_8_1_one_loss_card_two_flashes_and_the_waking_line
+ok   test_homecoming.gd::test_8_2_credits_the_right_voice_and_the_lamp_on_every_branch
+  test_homecoming.gd::test_8_3_the_demand_and_the_paw_are_1_3_s_and_nothing_is_read_before_the_walk: the approach begins
+  test_homecoming.gd::test_8_3_the_demand_and_the_paw_are_1_3_s_and_nothing_is_read_before_the_walk: expected NO ARMOUR. AT A WALK, TO THE BOWL., got  216x400: the approach's objective
+  test_homecoming.gd::test_8_3_the_demand_and_the_paw_are_1_3_s_and_nothing_is_read_before_the_walk: 216x400: nothing to read before the walk: ["SayStep", "THROUGH THE OPEN DOOR, THE BOWL. EXACTLY WHERE WATSON LEFT IT."]
+  test_homecoming.gd::test_8_3_the_demand_and_the_paw_are_1_3_s_and_nothing_is_read_before_the_walk: 216x400: the demand is said
+  test_homecoming.gd::test_8_3_the_demand_and_the_paw_are_1_3_s_and_nothing_is_read_before_the_walk: error logged: res://tests/unit/test_homecoming.gd:535 test_8_3_the_demand_and_the_paw_are_1_3_s_and_nothing_is_read_before_the_walk()  Out of bounds get index '-1' (on base: 'Array')
+13 tests, 5 failures
+WARNING: 1 RID of type "Canvas" was leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2733)
+WARNING: 5 RIDs of type "CanvasItem" were leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+WARNING: 13 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
+ERROR: 1 RID allocations of type 'N16RendererViewport8ViewportE' were leaked at exit.
+ERROR: 1 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.

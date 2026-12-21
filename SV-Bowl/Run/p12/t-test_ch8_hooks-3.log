@@ -1,0 +1,36 @@
+
+> supervillained@0.1.0 test
+> bash scripts/godot/test.sh test_ch8_hooks
+
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[environment-ink] current art: loaded 15/15 delivered zones
+ok   test_ch8_hooks.gd::test_every_case_of_the_fixture_has_its_test
+ok   test_ch8_hooks.gd::test_a_record_is_expanded_from_the_previous_one
+ok   test_ch8_hooks.gd::test_the_before_ops_set_the_campaign
+[environment-ink] new art: loaded 15/15 delivered zones
+ok   test_ch8_hooks.gd::test_8_1_the_scraps_errand
+ok   test_ch8_hooks.gd::test_8_1_the_shattered_walk
+ok   test_ch8_hooks.gd::test_8_2_the_study_and_the_radiator
+ok   test_ch8_hooks.gd::test_8_2_the_study_with_every_marvel
+ok   test_ch8_hooks.gd::test_8_2_the_study_with_some_marvels
+ok   test_ch8_hooks.gd::test_8_2_the_radiator_knocks_by_itself
+ok   test_ch8_hooks.gd::test_8_2_the_oath_enforced_and_the_lamp_kept
+ok   test_ch8_hooks.gd::test_8_2_the_oath_silent_and_the_lamp_declared
+ok   test_ch8_hooks.gd::test_8_2_the_oath_undecided
+ok   test_ch8_hooks.gd::test_8_2_the_drawing_with_no_marvel
+ok   test_ch8_hooks.gd::test_8_2_the_drawing_of_the_ships
+ok   test_ch8_hooks.gd::test_8_2_the_drawing_of_the_city
+ok   test_ch8_hooks.gd::test_8_2_the_drawing_of_the_pedestal
+ok   test_ch8_hooks.gd::test_8_2_the_drawing_with_every_marvel
+ok   test_ch8_hooks.gd::test_8_2_the_telling_high
+ok   test_ch8_hooks.gd::test_8_2_the_telling_mid
+ok   test_ch8_hooks.gd::test_8_2_the_telling_low
+ok   test_ch8_hooks.gd::test_8_3_the_flinch_and_the_friends
+ok   test_ch8_hooks.gd::test_8_3_the_bowl
+ok   test_ch8_hooks.gd::test_8_4_the_long_way_round
+ok   test_ch8_hooks.gd::test_8_4_the_gate_and_the_ball
+ok   test_ch8_hooks.gd::test_8_4_everything_told
+ok   test_ch8_hooks.gd::test_8_4_nothing_told
+ok   test_ch8_hooks.gd::test_8_4_values_the_branches_do_not_take
+27 tests, 0 failures

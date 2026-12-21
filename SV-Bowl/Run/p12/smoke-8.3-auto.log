@@ -1,0 +1,14 @@
+
+> supervillained@0.1.0 smoke
+> bash scripts/godot/smoke.sh 8.3 --auto
+
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[environment-ink] new art: loaded 15/15 delivered zones
+smoke 8.3
+  ok   the full game's story (Sv.story)
+  ok   8.3: the autopilot is on (--auto=1)
+ok   8.3  under the autopilot: 4.7999999999999883 s, {"restarts":0,"caught":0,"nerveBroken":0,"ran":0,"minis":[],"choices":[],"walkTime":3.7499999999999916,"miniTime":0}
+  ok   8.3: no texture missing (none)
+runner smoke 8.3: ok (exit 0; 0 errors, 0 warnings logged, 0 environment messages ignored)
+exit 0

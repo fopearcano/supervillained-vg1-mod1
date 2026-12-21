@@ -1,0 +1,96 @@
+
+> supervillained@0.1.0 test
+> bash scripts/godot/test.sh test_ch8_hooks
+
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[environment-ink] current art: loaded 15/15 delivered zones
+ok   test_ch8_hooks.gd::test_every_case_of_the_fixture_has_its_test
+ok   test_ch8_hooks.gd::test_a_record_is_expanded_from_the_previous_one
+ok   test_ch8_hooks.gd::test_the_before_ops_set_the_campaign
+[environment-ink] new art: loaded 15/15 delivered zones
+FAIL test_ch8_hooks.gd::test_8_1_the_scraps_errand
+FAIL test_ch8_hooks.gd::test_8_1_the_shattered_walk
+FAIL test_ch8_hooks.gd::test_8_2_the_study_and_the_radiator
+FAIL test_ch8_hooks.gd::test_8_2_the_study_with_every_marvel
+FAIL test_ch8_hooks.gd::test_8_2_the_study_with_some_marvels
+FAIL test_ch8_hooks.gd::test_8_2_the_radiator_knocks_by_itself
+FAIL test_ch8_hooks.gd::test_8_2_the_oath_enforced_and_the_lamp_kept
+FAIL test_ch8_hooks.gd::test_8_2_the_oath_silent_and_the_lamp_declared
+FAIL test_ch8_hooks.gd::test_8_2_the_oath_undecided
+FAIL test_ch8_hooks.gd::test_8_2_the_drawing_with_no_marvel
+FAIL test_ch8_hooks.gd::test_8_2_the_drawing_of_the_ships
+FAIL test_ch8_hooks.gd::test_8_2_the_drawing_of_the_city
+FAIL test_ch8_hooks.gd::test_8_2_the_drawing_of_the_pedestal
+FAIL test_ch8_hooks.gd::test_8_2_the_drawing_with_every_marvel
+FAIL test_ch8_hooks.gd::test_8_2_the_telling_high
+FAIL test_ch8_hooks.gd::test_8_2_the_telling_mid
+FAIL test_ch8_hooks.gd::test_8_2_the_telling_low
+FAIL test_ch8_hooks.gd::test_8_3_the_flinch_and_the_friends
+SCRIPT ERROR: Out of bounds get index '12' (on base: 'Array[Step]')
+          at: _case (res://tests/unit/test_ch8_hooks.gd:414)
+          GDScript backtrace (most recent call first):
+              [0] _case (res://tests/unit/test_ch8_hooks.gd:414)
+              [1] _run (res://tests/unit/test_ch8_hooks.gd:496)
+              [2] test_8_3_the_bowl (res://tests/unit/test_ch8_hooks.gd:647)
+              [3] _init (res://tests/run_tests.gd:66)
+FAIL test_ch8_hooks.gd::test_8_3_the_bowl
+FAIL test_ch8_hooks.gd::test_8_4_the_long_way_round
+FAIL test_ch8_hooks.gd::test_8_4_the_gate_and_the_ball
+SCRIPT ERROR: Out of bounds get index '30' (on base: 'Array[Step]')
+          at: _case (res://tests/unit/test_ch8_hooks.gd:414)
+          GDScript backtrace (most recent call first):
+              [0] _case (res://tests/unit/test_ch8_hooks.gd:414)
+              [1] _run (res://tests/unit/test_ch8_hooks.gd:496)
+              [2] test_8_4_everything_told (res://tests/unit/test_ch8_hooks.gd:665)
+              [3] _init (res://tests/run_tests.gd:66)
+FAIL test_ch8_hooks.gd::test_8_4_everything_told
+SCRIPT ERROR: Out of bounds get index '30' (on base: 'Array[Step]')
+          at: _case (res://tests/unit/test_ch8_hooks.gd:414)
+          GDScript backtrace (most recent call first):
+              [0] _case (res://tests/unit/test_ch8_hooks.gd:414)
+              [1] _run (res://tests/unit/test_ch8_hooks.gd:496)
+              [2] test_8_4_nothing_told (res://tests/unit/test_ch8_hooks.gd:670)
+              [3] _init (res://tests/run_tests.gd:66)
+FAIL test_ch8_hooks.gd::test_8_4_nothing_told
+SCRIPT ERROR: Out of bounds get index '30' (on base: 'Array[Step]')
+          at: _case (res://tests/unit/test_ch8_hooks.gd:414)
+          GDScript backtrace (most recent call first):
+              [0] _case (res://tests/unit/test_ch8_hooks.gd:414)
+              [1] _run (res://tests/unit/test_ch8_hooks.gd:496)
+              [2] test_8_4_values_the_branches_do_not_take (res://tests/unit/test_ch8_hooks.gd:676)
+              [3] _init (res://tests/run_tests.gd:66)
+FAIL test_ch8_hooks.gd::test_8_4_values_the_branches_do_not_take
+  test_ch8_hooks.gd::test_8_1_the_scraps_errand: 8.1-scraps op 0 ["update",1.0].actors: [], want [["errand81-0","hound",7.5,6.5,{"face":"player","kind":"idle"},[0.68394112888133,0.729537204140085],["bark",0.0],null,null,16777215.0],["errand81-1","hound",35.5,7.5,{"face":"player","kind":"idle"},[-0.654930538417842,0.755689082789818],["bark",0.0],null,null,16777215.0],["errand81-2","hound",7.5,33.5,{"face":"player","kind":"idle"},[0.806404995855706,-0.591363663627517],["bark",0.0],null,null,16777215.0],["errand81-3","hound",35.5,37.5,{"face":"player","kind":"idle"},[-0.654930538417842,-0.755689082789818],["bark",0.0],null,null,16777215.0]]
+  test_ch8_hooks.gd::test_8_1_the_shattered_walk: 8.1-shattered op 0 ["update",1.0].debug.player: <null>, want { "gx": 8.5, "gy": 45.5 }
+  test_ch8_hooks.gd::test_8_2_the_study_and_the_radiator: 8.2-look-none op 0 ["update",1.0].popups: ["TONK-TONK. TONK."], want []
+  test_ch8_hooks.gd::test_8_2_the_study_with_every_marvel: 8.2-look-all op 0 ["update",1.0].debug.queue: 1, want 2
+  test_ch8_hooks.gd::test_8_2_the_study_with_some_marvels: 8.2-look-some op 0 ["update",1.0].popups: ["TONK-TONK. TONK."], want []
+  test_ch8_hooks.gd::test_8_2_the_radiator_knocks_by_itself: 8.2-knocks op 0 ["update",1.0].popups: ["TONK-TONK. TONK."], want []
+  test_ch8_hooks.gd::test_8_2_the_oath_enforced_and_the_lamp_kept: 8.2-enforced-kept op 0 ["update",1.0].debug.queue: 3, want 5
+  test_ch8_hooks.gd::test_8_2_the_oath_silent_and_the_lamp_declared: 8.2-silent-declared op 0 ["update",1.0].debug.queue: 2, want 5
+  test_ch8_hooks.gd::test_8_2_the_oath_undecided: 8.2-undecided op 0 ["update",1.0].debug.queue: 2, want 5
+  test_ch8_hooks.gd::test_8_2_the_drawing_with_no_marvel: 8.2-drawing-none op 0 ["update",1.0].debug.meters.sentiment: 30, want 20
+  test_ch8_hooks.gd::test_8_2_the_drawing_of_the_ships: 8.2-drawing-ship op 0 ["update",1.0].debug.meters.sentiment: 30, want 20
+  test_ch8_hooks.gd::test_8_2_the_drawing_of_the_city: 8.2-drawing-city op 0 ["update",1.0].debug.meters.sentiment: 30, want 20
+  test_ch8_hooks.gd::test_8_2_the_drawing_of_the_pedestal: 8.2-drawing-pedestal op 0 ["update",1.0].debug.meters.sentiment: 30, want 20
+  test_ch8_hooks.gd::test_8_2_the_drawing_with_every_marvel: 8.2-drawing-all op 0 ["update",1.0].debug.meters.sentiment: 30, want 20
+  test_ch8_hooks.gd::test_8_2_the_telling_high: 8.2-grace-high op 0 ["update",1.0].actors[1][2]: 3.5263986531642977, want 3.5
+  test_ch8_hooks.gd::test_8_2_the_telling_mid: 8.2-grace-mid op 0 ["update",1.0].actors[1][2]: 3.5263986531642977, want 3.5
+  test_ch8_hooks.gd::test_8_2_the_telling_low: 8.2-grace-low op 0 ["update",1.0].actors[1][2]: 3.5263986531642977, want 3.5
+  test_ch8_hooks.gd::test_8_3_the_flinch_and_the_friends: 8.3-flinch op 0 ["update",1.0].actors[0][2]: 14.175735931288072, want 13.5
+  test_ch8_hooks.gd::test_8_3_the_bowl: error logged: res://tests/unit/test_ch8_hooks.gd:414 _case()  Out of bounds get index '12' (on base: 'Array[Step]')
+  test_ch8_hooks.gd::test_8_4_the_long_way_round: 8.4-way op 1 ["update",1.0].actors: [["santina","santina",23.5,3.5,{"face":"W","kind":"idle"},[-0.707106781186547,0.707106781186548],["bark",0.0],null,null,16777215.0]], want [["errand84-0","cat",20.5,46.5,{"face":"player","kind":"idle"},[-0.948683298050514,0.316227766016838],["bark",0.0],null,null,16777215.0],["errand84-1","hound",10.5,36.5,{"face":"player","kind":"idle"},[-0.447213595499958,0.894427190999916],["bark",0.0],null,null,16777215.0],["errand84-2","hound",16.5,14.5,{"face":"player","kind":"idle"},[-0.345705358827356,0.93834311681711],["bark",0.0],null,null,16777215.0],["errand84-3","hound",40.5,40.5,{"face":"player","kind":"idle"},[-0.953582665134142,0.301131367937097],["bark",0.0],null,null,16777215.0],["errand84-4","cat",34.5,9.5,{"face":"player","kind":"idle"},[-0.597010769320204,0.802233221274025],["bark",0.0],null,null,16777215.0],["errand84-5","hound",45.5,14.5,{"face":"player","kind":"idle"},[-0.749329085481146,0.662197796471711],["bark",0.0],null,null,16777215.0],["errand84-6","hound",46.5,21.5,{"face":"player","kind":"idle"},[-0.817482433130973,0.575953532433185],["bark",0.0],null,null,16777215.0]]
+  test_ch8_hooks.gd::test_8_4_the_gate_and_the_ball: 8.4-gate op 0 ["update",1.0].actors: [], want [["santina","santina",23.5,3.5,{"face":"W","kind":"idle"},[-0.707106781186547,0.707106781186548],["bark",0.0],null,null,16777215.0]]
+  test_ch8_hooks.gd::test_8_4_everything_told: error logged: res://tests/unit/test_ch8_hooks.gd:414 _case()  Out of bounds get index '30' (on base: 'Array[Step]')
+  test_ch8_hooks.gd::test_8_4_nothing_told: error logged: res://tests/unit/test_ch8_hooks.gd:414 _case()  Out of bounds get index '30' (on base: 'Array[Step]')
+  test_ch8_hooks.gd::test_8_4_values_the_branches_do_not_take: error logged: res://tests/unit/test_ch8_hooks.gd:414 _case()  Out of bounds get index '30' (on base: 'Array[Step]')
+27 tests, 24 failures
+WARNING: 4 RIDs of type "Canvas" were leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+WARNING: 20 RIDs of type "CanvasItem" were leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+WARNING: 52 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
+ERROR: 4 RID allocations of type 'N16RendererViewport8ViewportE' were leaked at exit.
+ERROR: 4 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
