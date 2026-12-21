@@ -1,0 +1,24 @@
+
+> supervillained@0.1.0 smoke
+> bash scripts/godot/smoke.sh 7.7 7.8
+
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[environment-ink] new art: loaded 15/15 delivered zones
+smoke 7.7
+  ok   the full game's story (Sv.story)
+  ok   7.7: off the stage before 400 skips (22 steps [SayStep,AskStep,Object,CardStep,MiniGameStep,WalkStep])
+  ok   7.7: the script ran to its end (22 steps [SayStep,AskStep,Object,CardStep,MiniGameStep,WalkStep])
+ok   7.7  22 steps  [SayStep,AskStep,Object,CardStep,MiniGameStep,WalkStep]
+  ok   7.7: no texture missing (none)
+runner smoke 7.7: ok (exit 0; 0 errors, 0 warnings logged, 0 environment messages ignored)
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[environment-ink] new art: loaded 15/15 delivered zones
+smoke 7.8
+  ok   the full game's story (Sv.story)
+  ok   7.8: off the stage before 400 skips (12 steps [CardStep,WalkStep,Object,SayStep])
+  ok   7.8: the script ran to its end (12 steps [CardStep,WalkStep,Object,SayStep])
+ok   7.8  12 steps  [CardStep,WalkStep,Object,SayStep]
+  ok   7.8: no texture missing (none)
+runner smoke 7.8: ok (exit 0; 0 errors, 0 warnings logged, 0 environment messages ignored)

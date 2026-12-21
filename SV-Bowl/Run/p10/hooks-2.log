@@ -1,0 +1,46 @@
+
+> supervillained@0.1.0 test
+> bash scripts/godot/test.sh test_ch7_hooks
+
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[environment-ink] current art: loaded 15/15 delivered zones
+ok   test_ch7_hooks.gd::test_every_case_of_the_fixture_has_its_test
+ok   test_ch7_hooks.gd::test_a_record_is_expanded_from_the_previous_one
+[environment-ink] new art: loaded 15/15 delivered zones
+ok   test_ch7_hooks.gd::test_7_1_the_look
+ok   test_ch7_hooks.gd::test_7_2_the_landing
+ok   test_ch7_hooks.gd::test_7_2_the_skipped_landing_and_the_stand
+ok   test_ch7_hooks.gd::test_7_3_the_charge_played_whole
+ok   test_ch7_hooks.gd::test_7_3_the_charge_hook_by_hook
+ok   test_ch7_hooks.gd::test_7_3_the_envoys
+ok   test_ch7_hooks.gd::test_7_3_the_line_and_the_nerve
+ok   test_ch7_hooks.gd::test_7_3_the_pot_of_a_far_cook
+ok   test_ch7_hooks.gd::test_7_3_the_pot_of_a_near_cook
+ok   test_ch7_hooks.gd::test_7_3_the_pot_with_zampano_on_the_cook
+ok   test_ch7_hooks.gd::test_7_4_the_visit
+ok   test_ch7_hooks.gd::test_7_5_the_chests_and_the_doge
+ok   test_ch7_hooks.gd::test_7_5_leading_the_woman_home
+ok   test_ch7_hooks.gd::test_7_6_the_stick_hint
+ok   test_ch7_hooks.gd::test_7_6_no_hint_with_run_held
+ok   test_ch7_hooks.gd::test_7_6_you_ran_and_the_usurper
+ok   test_ch7_hooks.gd::test_7_7_the_oath_after_the_cloth
+ok   test_ch7_hooks.gd::test_7_7_the_oath_without_the_cloth
+FAIL test_ch7_hooks.gd::test_7_7_his_voice_and_his_sleeve
+FAIL test_ch7_hooks.gd::test_7_7_the_rattle
+FAIL test_ch7_hooks.gd::test_7_8_the_oath_called
+ok   test_ch7_hooks.gd::test_7_8_the_call_without_the_sentiment
+FAIL test_ch7_hooks.gd::test_7_8_the_silence
+ok   test_ch7_hooks.gd::test_7_9_the_lamp_declared
+ok   test_ch7_hooks.gd::test_7_9_the_lamp_kept
+ok   test_ch7_hooks.gd::test_7_9_the_race_with_nothing_lost_nor_kept
+ok   test_ch7_hooks.gd::test_7_9_the_race_kept
+ok   test_ch7_hooks.gd::test_7_9_the_race_short_of_the_oath
+ok   test_ch7_hooks.gd::test_7_9_the_dream_holds_him
+ok   test_ch7_hooks.gd::test_7_9_the_showcase
+ok   test_ch7_hooks.gd::test_level_7_s_mini_steps_make_the_ts_games
+  test_ch7_hooks.gd::test_7_7_his_voice_and_his_sleeve: 7.7-voice op 3 ["skip"].step[1]: BROTHER! THIS WAY! I OWE YOU HALF A LOAF. FOLLOW MY VOICE., want (FROM INSIDE THE WALL) BROTHER! THIS WAY! I OWE YOU HALF A LOAF. FOLLOW MY VOICE.
+  test_ch7_hooks.gd::test_7_7_the_rattle: 7.7-rattle op 2 ["skip"].step[1]: ONLY THE RATTLE OF MAIL., want HE IS GONE INTO THE DARK WITHOUT A WORD. ONLY HIS MAIL RATTLES.
+  test_ch7_hooks.gd::test_7_8_the_oath_called: 7.8-called op 14 ["update",1.0].step[1]: HE IS RIGHT. WE SWORE. LET HER GO, JACK., want (THE PILGRIMS) HE IS RIGHT. WE SWORE. LET HER GO, JACK.
+  test_ch7_hooks.gd::test_7_8_the_silence: 7.8-silent op 8 ["update",1.0].step[1]: THE GREEK IS RIGHT. WE SWORE. LET HER GO, JACK., want (THE PILGRIMS) THE GREEK IS RIGHT. WE SWORE. LET HER GO, JACK.
+33 tests, 4 failures

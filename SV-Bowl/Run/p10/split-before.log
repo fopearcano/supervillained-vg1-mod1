@@ -1,0 +1,21 @@
+
+> supervillained@0.1.0 test
+> bash scripts/godot/test.sh test_oath
+
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[environment-ink] current art: loaded 15/15 delivered zones
+SPLIT 7.7 (comrade, knight): walk 3.7 s, games 26.0 s, reading 8.7 s, other 0.1 s | 9 lines, 8 cards, 1 questions, 281 words | treats eaten 1 | notices 11, popups 1
+WALKS 7.7: FOLLOW HIS VOICE IN 3.0 | LOOK AT ALEAUME'S SLEEVE, OR GO TO THE GATE 0.8
+SPLIT 7.7 (no half loaf, knight): walk 3.7 s, games 26.0 s, reading 8.7 s, other 0.1 s | 9 lines, 8 cards, 1 questions, 278 words | treats eaten 1 | notices 11, popups 3
+WALKS 7.7: FOLLOW THE RATTLE OF HIS MAIL 3.0 | LOOK AT ALEAUME'S SLEEVE, OR GO TO THE GATE 0.8
+SPLIT 7.8 (no half loaf, knight): walk 33.0 s, games 0.0 s, reading 3.8 s, other 0.1 s | 5 lines, 3 cards, 0 questions, 180 words | treats eaten 36 | notices 10, popups 6
+WALKS 7.8: FILL THE WONDERS BOOK 31.1 | WAIT FOR A LULL AND CALL THE PILGRIMS TO THEIR OATH, OR STAND SILENT 1.8
+SPLIT 7.8 (no half loaf, alpha): walk 47.1 s, games 0.0 s, reading 3.8 s, other 0.1 s | 5 lines, 3 cards, 0 questions, 177 words | treats eaten 36 | notices 5, popups 17
+WALKS 7.8: FILL THE WONDERS BOOK 31.1 | WAIT FOR A LULL AND CALL THE PILGRIMS TO THEIR OATH, OR STAND SILENT 16.0
+ok   test_oath.gd::test_the_split_of_each_scenes_time_is_measured
+LYING 7.7 (comrade): { "FOLLOW HIS VOICE IN": 2, "LOOK AT ALEAUME\'S SLEEVE, OR GO TO THE GATE": 1 }
+LYING 7.7 (no half loaf): { "FOLLOW THE RATTLE OF HIS MAIL": 2, "LOOK AT ALEAUME\'S SLEEVE, OR GO TO THE GATE": 1 }
+LYING 7.8 (no half loaf): { "FILL THE WONDERS BOOK": 147, "WAIT FOR A LULL AND CALL THE PILGRIMS TO THEIR OATH, OR STAND SILENT": 111 }
+ok   test_oath.gd::test_what_lies_on_the_two_stages_is_measured
+2 tests, 0 failures

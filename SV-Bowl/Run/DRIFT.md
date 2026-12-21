@@ -180,3 +180,22 @@ Kit = `SV-Bowl/` as committed in `63faa6f`. Port = the live game. The port is au
 | open | 7.9's toll (11), 8.4 has no bowl (12), 1.3's entry card (13), the BOOK rows (13/14) |
 | open | pixel captures `story-7.5` and `story-7.5-fog` differ by design, not recorded (the owner's OK; DECISIONS.md "The courtyard and the fire") |
 | FINAL-VOICE | `FINAL-VOICE.md`: overrides for 7.7-7.9, 8.1-8.4 and FRAMING.md; nothing there was applied to a game file |
+
+## After prompt 10 (the breach and the oath)
+
+| # | Status |
+|---|---|
+| FINAL-VOICE applied | 7.7·01 (BRING IN EVERYTHING YOU TAKE, AND DECLARE IT. NO HAND ON A WOMAN, A PRIEST OR A NUN. SWEAR ON THE SAINTS.: the oath holds both terms 7.8 and 7.9 quote), 7.7·04 (FRIDAY FAILS keeps HE HAS HEARD THAT BEFORE., with Sunday's absolution inside the one card), 7.7·07 (GO THITHER! COME HITHER! YOU, LITTLE DOG, AT THE ROPES: SIT.), 7.8·02 (NIKETAS WRITES:), 7.8·05 (ALL RIGHT! ALL RIGHT! was already the game's line: unchanged); 7.7·13/14/16/11/12 and 7.8·03/04/06/07/08 as the sheet. The 7.8 stage override is applied for the woman only (see below) |
+| C-pilgrim-speaker | the kit's 7.8·04 and 7.8·06 drop the parenthesis (THE PILGRIMS); the lines are now said by `pilgrim` (were `knight`): the pilgrim is the stage's `p1`, the one he calls to, so the box's label and portrait are the figure he called; HE IS RIGHT (his own call) and THE GREEK IS RIGHT (Niketas's) stay the two branches. DECISIONS.md records it |
+| C-saidnothing | 7.8·07 is ZAMPANO HEARD EVERY WORD NIKETAS SAID. (the sheet's draft, as FINAL-VOICE says): the scene never says he made no attempt on a branch that may include a drowned one |
+| new | 7.7: all three walks `forage: false` (a quiet scene: the kit says no Treat trail to the hidden path; two lay on the guide's walk and one on the gate's; the autopilot ate one) |
+| new | 7.8: **the street is bare ground for the call**: the look keeps its Treats (147 on the city, the autopilot eats 36), and at the page turn `Forage.clear_near(ctx, stand, Ch7.OATH_BARE)` (a small additive static in `story/walk/forage.gd`, the `treatClear` rule at a page turn) removes those within 16 tiles of where he stands (12 lie there on the baseline, which the autopilot's route eats on its way: a person who took another way leaves them), and the call's walk is `forage: false` (no laying, no bully: level 7's bullies come for a Treat 10 s into a walk: none came in a 16 s silence even without the guard, so the guard is defensive) |
+| new | 7.8: the household's `family` actor is the woman of 7.4 and 7.5 (`householdWoman`) where the TS stood a `greek`: no new line, no new actor, no new draw. **No lamp prop** in the street: the voice line says WITH THE LAMP and 7.9 (11) makes the lamp recognisable |
+| new | 7.8: the objective LOOK AT THE CHURCH AND THE HIPPODROME. and CALL THEM TO THEIR OATH IN A LULL OR STAND SILENT. (the lull HUD and the drowned notice are 2.2's: A LULL: NOW!, the street is loud, the call lost under the noise) |
+| decision | the clock of 16 s starts with real control (the walk, after the household line) and a call made in the step the clock runs out still wins (the press is handled before the clock is read): tested at the boundary |
+| decision | the BOOK rows (7.7·18, 7.8·09) stay remembered lines said at their beats, as in 02-09 |
+| decision | the shared entry cards (`happens`) of 7.7 and 7.8 are the TS's (13): 7.7's still previews the whole scene; **7.8's still says HE CAN SAY IT, OR STAND AND SAY NOTHING, which a drowned attempt contradicts** (13) |
+| open | **8.2's silent branch says ...THAT WAS NIKETAS. IT WAS HIS DOORWAY. I SAID NOTHING.**, which is wrong on the branch with a drowned attempt: the sheet's 8.2·08 (...THAT WAS NIKETAS. HIS DOORWAY. HIS WORDS.) is the fix, and 12 owns 8.2 (10 did not edit it; the scene test reads the baseline's words) |
+| open | the pilgrims `p1`/`p2` wander, so the dialogue gesture (`DialogueGestures`: only an idle actor of the speaker's portrait gestures) does not play on their reply: the speaker is the box's label and portrait, not a gesture on the stage (12/13 if a human run shows it unclear) |
+| open | Jack's crossed fingers (7.7) are a words-only gesture (SO HELP ME GOD. (FINGERS CROSSED.)): the cast has no such animation |
+| open | 7.9's toll (11), 8.4 has no bowl (12), 1.3's entry card (13), the BOOK rows (13/14) |

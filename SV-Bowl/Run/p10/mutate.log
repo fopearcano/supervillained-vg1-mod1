@@ -1,0 +1,43 @@
+oldoath: 1 failing test(s): test_7_7_the_run_in_order_the_oath_in_one_speech_jack_crosse 
+treatsvoice: 1 failing test(s): test_7_7_the_two_guides_the_voice_only_with_the_shared_bread 
+treatsrattle: 1 failing test(s): test_7_7_the_two_guides_the_voice_only_with_the_shared_bread 
+treatsgate: 0 failing test(s): 
+goalshown: 1 failing test(s): test_7_7_the_two_guides_the_voice_only_with_the_shared_bread 
+guideflip: 1 failing test(s): test_7_7_the_two_guides_the_voice_only_with_the_shared_bread 
+oldfriday: 1 failing test(s): test_7_7_the_run_in_order_the_oath_in_one_speech_jack_crosse 
+nocloth: 1 failing test(s): test_7_7_the_cloth_reminder_comes_only_with_the_cloth_route_ 
+nofoot: 1 failing test(s): test_7_7_the_foot_is_lost_for_sentiment_both_paths_grant_com 
+oldrattle: 1 failing test(s): test_7_7_the_two_guides_the_voice_only_with_the_shared_bread 
+finished-a
+clock14: 1 failing test(s): test_7_8_the_timeout_boundary_exactly_16_seconds_waits_and_a 
+clockge: 1 failing test(s): test_7_8_the_timeout_boundary_exactly_16_seconds_waits_and_a 
+noclear: 1 failing test(s): test_7_8_the_street_is_bare_ground_for_the_decision_and_the_ 
+lullforage: 0 failing test(s): 
+pilgrimknight: 1 failing test(s): test_7_8_a_call_in_a_lull_is_heard_and_he_is_credited_once 
+saidnothing: 1 failing test(s): test_7_8_noisy_attempts_only_are_unheard_niketas_calls_at_th 
+swapmemory: 1 failing test(s): test_7_8_noisy_attempts_only_are_unheard_niketas_calls_at_th 
+weakcall: 1 failing test(s): test_7_8_a_call_in_a_lull_is_heard_and_he_is_credited_once 
+greekfamily: 1 failing test(s): test_7_8_jack_is_in_our_ranks_in_both_scenes_and_the_pilgrim 
+nojackname: 1 failing test(s): test_7_8_the_run_in_order_two_accounts_across_the_page_jack_ 
+costblocks: 1 failing test(s): test_7_8_a_call_with_low_sentiment_still_counts_and_never_dr 
+ending: 1 failing test(s): test_the_ending_follows_the_oath_alone_whatever_the_tolls_an 
+lullforage2: 0 failing test(s): 
+treatsgate2: 1 failing test(s): test_7_7_the_two_guides_the_voice_only_with_the_shared_bread 
+lullforage2: 0 failing test(s): 
+finished-c
+--- rerun after the test restructure (street scene, folded foot)
+clock14: 1 failing test(s): test_7_8_the_timeout_boundary_exactly_16_seconds_waits_and_a 
+clockge: 1 failing test(s): test_7_8_the_timeout_boundary_exactly_16_seconds_waits_and_a 
+noclear: 1 failing test(s): test_7_8_the_street_is_bare_ground_for_the_decision_and_the_ 
+lullforage: 0 failing test(s): 
+pilgrimknight: 1 failing test(s): test_7_8_a_call_in_a_lull_is_heard_and_he_is_credited_once 
+saidnothing: 1 failing test(s): test_7_8_noisy_attempts_only_are_unheard_niketas_calls_at_th 
+swapmemory: 1 failing test(s): test_7_8_noisy_attempts_only_are_unheard_niketas_calls_at_th 
+weakcall: 1 failing test(s): test_7_8_a_call_in_a_lull_is_heard_and_he_is_credited_once 
+greekfamily: 1 failing test(s): test_7_8_jack_is_in_our_ranks_in_both_scenes_and_the_pilgrim 
+nojackname: 1 failing test(s): test_7_8_the_run_in_order_two_accounts_across_the_page_jack_ 
+costblocks: 1 failing test(s): test_7_8_a_call_with_low_sentiment_still_counts_and_never_dr 
+ending: 1 failing test(s): test_the_ending_follows_the_oath_alone_whatever_the_tolls_an 
+finished-b
+nofoot2: 1 failing test(s): test_7_7_the_run_in_order_the_oath_in_one_speech_jack_crosse 
+finished-d

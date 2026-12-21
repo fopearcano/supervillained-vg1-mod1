@@ -1,0 +1,3 @@
+SV-Bowl/Run/p10/mutate.sh: line 63: n: command not found
+SV-Bowl/Run/p10/mutate.sh: line 67: syntax error near unexpected token `;;'
+SV-Bowl/Run/p10/mutate.sh: line 67: `;;'
