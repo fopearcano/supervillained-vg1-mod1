@@ -125,10 +125,10 @@ const HERCULES: String = "1"
 const DOORWAY: String = "9"
 ## 7.8: how far round the oath's stand the street is bare ground (tiles; the Treats of the look are cleared at the page turn).
 const OATH_BARE: float = 16.0
-## 7.8: the oath at the Sphorakion crossroads outside Niketas's gate, where his street meets the
-## lane to the Embolos; 7.9: the lamp in the street there the morning after (cityPlan.ts: everyone
-## within 5 of the player's gx - gy, so the narrowest view shows them all; tests/cityPlan.test.ts
-## checks where they stand and the straight lines they walk).
+## 7.8: the oath in the Sphorakion street outside Niketas's gate; 7.9: the lamp there the morning
+## after (scripts/city/plan.py: everyone within 5 of the player's gx - gy, so the narrowest view
+## shows them all; test_city_plan.gd checks where they stand and the straight lines they walk,
+## test_oath.gd that Jack, the girl, Zampano and Niketas are seen).
 static var OATH_STREET: Dictionary = Ch7.CITY_SPOTS["oath"]
 static var LAMP_STREET: Dictionary = Ch7.CITY_SPOTS["lamp"]
 

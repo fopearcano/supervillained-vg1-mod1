@@ -120,6 +120,11 @@ func _check_gfx(g: SvGraphics, want: Array, what: String) -> void:
 
 # --- The dialogue box ---------------------------------------------------------------------------------------------------
 
+## The one name wider than a phone's box held upright, and a line of text's height.
+const LONG_NAME: String = "householdWoman"
+const NAME_LINE: float = 10.0
+
+
 func test_fixture_wrap() -> void:
 	var f: Dictionary = Fixtures.load("story_ui/wrap")
 	var views: Array = f["views"]
@@ -128,6 +133,7 @@ func test_fixture_wrap() -> void:
 	check_eq(texts.size(), cases.size())
 	check(texts.size() > 250, "%d lines" % texts.size())
 	var adv: float = PixelFont.pixel_font().advance
+	var long_name: int = 0
 	for v: int in views.size():
 		var w: float = Fixtures.num(views[v][0])
 		var h: float = Fixtures.num(views[v][1])
@@ -140,7 +146,14 @@ func test_fixture_wrap() -> void:
 			var at: String = "%s x %s: %s" % [JsNumber.to_str(w), JsNumber.to_str(h), text]
 			box.show_line(speaker, text)
 			box.finish()
-			check_bits(box._box_h, Fixtures.num(want[0]), at + ": box height")
+			# Changed on purpose (SV-Bowl prompt 14): A WOMAN OF THE HOUSEHOLD goes on over two lines on the views upright (the TS's ran off
+			# them), and the box is that line taller unless its least height covers it.
+			if speaker == LONG_NAME and w < 248.0:
+				long_name += 1
+				var taller: float = box._box_h - Fixtures.num(want[0])
+				check(taller > 0.0 and taller <= NAME_LINE, "%s: a line taller for the name (%.0f)" % [at, taller])
+			else:
+				check_bits(box._box_h, Fixtures.num(want[0]), at + ": box height")
 			var max_width: float = box._text.style["max_width"]
 			check_bits(max_width, Fixtures.num(want[1]), at + ": max width")
 			check_bits(box._text.text_width, Fixtures.num(want[2]), at + ": width")
@@ -152,6 +165,26 @@ func test_fixture_wrap() -> void:
 			for l: PixelText.Line in PixelText.layout_lines(glyphs, JsMath.max(1.0, floorf(max_width / adv))):
 				lines.append(float(l.line.size()))
 			check_eq(lines, want[4], at + ": the lines")
+		box.free()
+	check_eq(long_name, 6, "the long name's lines on the views upright")
+
+
+## Every speaker's name is inside the box, its line under it and inside too, on every width a phone gives (SV-Bowl prompt 14: 7.5's
+## A WOMAN OF THE HOUSEHOLD ran off the view upright), and only that name needs two lines.
+func test_every_speaker_s_name_and_line_stay_in_the_box() -> void:
+	_make_portraits()
+	for v: Array in [[Config.DISPLAY.MIN_WIDTH, 430.0], [200.0, 430.0], [216.0, 468.0], [270.0, 480.0], [430.0, 200.0]]:
+		var box: DialogueBox = DialogueBox.new()
+		box.layout(float(v[0]), float(v[1]))
+		for key: String in Speakers.SPEAKERS:
+			box.show_line(key, "I CANNOT SEE MY STREET. YOU WALKED IT. TAKE ME BACK TO THE COURTYARD.")
+			box.finish()
+			var at: String = "%s at %.0f" % [key, float(v[0])]
+			var name_of: PixelText = box._speaker_text
+			check(name_of.position.x + name_of.text_width <= box._box_x + box._box_w, "%s: the name in the box (%.0f)" % [at, name_of.text_width])
+			check(name_of.position.y + name_of.text_height <= box._text.position.y, "%s: the line under the name" % at)
+			check(box._text.position.y + box._text.text_height <= float(box.open_top) + box._box_h, "%s: the line in the box" % at)
+			check_eq(name_of.text_height > 12.0, key == LONG_NAME and float(v[0]) < 248.0, "%s: two lines only for the long name" % at)
 		box.free()
 
 
@@ -231,6 +264,9 @@ func test_fixture_speakers() -> void:
 				var who: Variant = null
 				if p != null and p != "professor" and Manifest.CHARACTERS.has(str(p)):
 					who = MAPPED.get(p, p) if mapped else p
+				# Changed on purpose, as in test_fixture_wrap: held to the TS's name without the limit.
+				if key == LONG_NAME:
+					box._speaker_text.set_style({"max_width": 0.0})
 				_text(box._speaker_text, want[3], at + ": name")
 				check_eq(box._speaker_text.style["color"], want[4], at + ": colour")
 				var pw: Array = want[5]
@@ -391,6 +427,19 @@ func _card(c: CardLayer, want: Array, gfx: Array, at: String, full: bool) -> voi
 	_check_gfx(c._dim, gfx[int(want[k + 3])], at + ": dim")
 
 
+## The small line above a card's title stays on the narrowest views (5.5's SOMEONE HAS ALREADY WRITTEN, 27 letters: it ran off both sides
+## under 216 px, a 1440 px phone's 205 among them), over two lines there and on one from 216 px on.
+func test_a_card_s_line_above_its_title_fits_every_width() -> void:
+	for w: float in [Config.DISPLAY.MIN_WIDTH, 200.0, 205.0, 215.0, 216.0, 270.0]:
+		var c: CardLayer = CardLayer.new()
+		c.layout(w, 430.0)
+		c.show_card("JERUSALEM", "36,000 OWED. NO MONEY FOR EGYPT. NO FOOD FOR SYRIA.", "#f0f0f0", 0.55, "SOMEONE HAS ALREADY WRITTEN")
+		check(c.above.text_width <= w, "inside a view %.0f wide (%.0f)" % [w, c.above.text_width])
+		check(c.above.position.y + c.above.text_height <= c.big.position.y - c.big.text_height / 2.0, "over the title at %.0f" % w)
+		check_eq(c.above.text_height > 12.0, w < 216.0, "two lines only where one does not fit (%.0f)" % w)
+		c.free()
+
+
 func test_fixture_cards() -> void:
 	var f: Dictionary = Fixtures.load("story_ui/cards")
 	var views: Array = f["views"]
@@ -401,6 +450,7 @@ func test_fixture_cards() -> void:
 	var gfx: Array = f["gfx"]
 	check_eq(cards.size(), cases.size())
 	check(cards.size() > 100, "%d cards" % cards.size())
+	var wide_above: int = 0
 	for k: int in cards.size():
 		var row: Array = cards[k]
 		var n: int = views.size() if k < sample else few
@@ -410,10 +460,16 @@ func test_fixture_cards() -> void:
 			var h: float = Fixtures.num(views[v][1])
 			var c: CardLayer = CardLayer.new()
 			c.layout(w, h)
+			# Changed on purpose (SV-Bowl prompt 14): the line above a title goes on over two lines where the view is narrower than it; the
+			# TS's ran off the sides there (one case: 5.5's card on the 192 px view), so that case is held to the TS's without the limit.
+			if str(cards[k][4]).length() * 8.0 > w:
+				wide_above += 1
+				c.above.set_style({"max_width": 0.0})
 			c.show_card(row[0], row[1], row[2], Fixtures.num(row[3]), row[4])
 			_card(c, cases[k][v], gfx, "%s x %s, card %d %s" % [JsNumber.to_str(w), JsNumber.to_str(h), k, str(row[0])],
 				true)
 			c.free()
+	check_eq(wide_above, 1, "one case of the fixture has a line above wider than its view")
 
 
 func test_fixture_card_run() -> void:

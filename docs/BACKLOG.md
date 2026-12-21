@@ -763,3 +763,11 @@ screenshots' staleness, the frozen TS game's brief strips.
   (20.4 s to 19.9 s): if a human measure confirms it, QA.md step 5 applies to 1.1 and 1.4 (their Extend routes through the lawn's
   and the lane's existing ground), not slower movement; (4) 1.1, 1.2, 1.4 and 1.5 still open on their old entry cards (`happens`):
   the framing pass (prompt 13); (5) the sleep is no longer said on 1.5's last card (the card is shorter by the kit's copy).
+- SV-Bowl prompt 14 (verification; DECISIONS.md, "The verification"): (1) **every human observation is pending**: comprehension
+  (`SV-Bowl/STORY.md`, "How to test the meaning"), readability on a phone, and duration. The forced text of a run fell by about two
+  thirds while the time in control is about the same (the figures are in DECISIONS.md), so a reader's whole run is probably shorter
+  than the reference: QA.md's "at least as long" is not shown, and its step 5 (a longer route through existing ground, never slower
+  movement or filler) waits for a human measure; (2) the owner's calls: the last dog is Sbrimbrulòn (8.4), LI RIKE HOMME and LI POVRE
+  CHEVALIER are only in the glossary, the pilgrims' answer in 7.8 is a line with no gesture; (3) the device checks: touch, held input,
+  Android Back, sound on a phone (docs/PHONE_TESTS.md); (4) `docs/screens/` still shows the game before the revision
+  (`npm run screens` and `-- --landscape` pass; the pictures are not refreshed here: 300 files, the owner's call).

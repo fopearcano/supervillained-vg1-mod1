@@ -222,3 +222,8 @@ that carries it).
 - **SV-Bowl prompt 13 (the framing, `f00a04f`), 2026-12-21.** `npm run lock -- check`: both playtests and their saves identical (the autopilot never reads the story's cards; no rule moved); **one pixel capture differs on
   purpose, `story-professor`** (level 1's Professor aside, CLARI USUALLY HEARD ABOUT DECISIONS AFTERWARDS.; Math.random draws 590 as before): not recorded with the game change. **Recorded on the owner's OK**
   (`npm run lock -- record pixels --only story-professor`, on `f00a04f` and on nothing else); the other 50 captures were untouched. DECISIONS.md, "The framing".
+- **The verification (SV-Bowl prompt 14, 2026-12-21; the owner's kit, not yet seen).** The two playtests and their saves recorded again (`npm run lock -- record playtest`), with the staging repairs of 1.3, 7.8, 8.3 and 8.4 and on
+  nothing else. **No pixel capture differs: none of the 51 shows what moved and all 51 hold.** Only level 8's rows differ (1.0-7.9 identical, 7.8 included: the same people, walked and called in the same time): 8.3 holds the drink and the bowl
+  back at the rim before the title (7 s from 5; its walk the same 4 s), and 8.1 and 8.4 are played on a shifted random stream (8.1 95 s from 93 first, 90 from 94 random; 8.4 141 s from 139 first). Level 8's action time is 227 s against 222 (first)
+  and 223 against 226 (random); game time 35.8 min against 35.7 (first), 36.0 as before (random); draws 580,637 -> 581,377 (first) and 585,227 -> 583,751 (random); no page error, ending KNIGHT; the saves differ only in the belly's
+  counts and the play time. The chapter fixtures it needed were written by `npm run record-chapters`. DECISIONS.md, "The verification".

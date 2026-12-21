@@ -3,10 +3,16 @@
 {"t":1,"f":"call","a":["<fn>"]},
 {"t":2,"f":"walk","a":[{"objective":"NO ARMOUR. AT A WALK, TO THE BOWL.","noRun":true,"forage":false,"pointer":"<fn:pointer>","pilot":"<fn:pilot>","onUpdate":"<fn:onUpdate>"}]},
 {"t":3,"f":"walk","a":[{"objective":"DRINK. LEAVE THE BOWL FOR THE NEXT DOG.","action":"DRINK","noRun":true,"forage":false,"pointer":"<fn:pointer>","pilot":"<fn:pilot>","onAction":"<fn:onAction>"}]},
-{"t":4,"f":"fx","a":[{"supervillained":25,"value":"Resistance","flags":{"lawnHeld":true}}]},
-{"t":5,"f":"sound","a":["glitch"]},
-{"t":6,"f":"flash","a":[16722902]},
-{"t":7,"f":"card","a":["SUPER\nVILLAINED","",{"above":"YOU HAVE BEEN","color":"#ff5ad6","seconds":"d:400b333333333333","dim":"d:3feb333333333333","flash":true}]},
-{"t":8,"f":"say","a":["zampano","THERE WAS A BOWL, AND ANY DOG COULD REACH IT.",{"remembered":true}]},
-{"script":["<ref:0>","<ref:1>","<ref:2>","<ref:3>","<ref:4>","<ref:5>","<ref:6>","<ref:7>","<ref:8>"]}
+{"t":4,"f":"wait","a":["d:3fe999999999999a"]},
+{"t":5,"f":"call","a":["<fn>"]},
+{"t":6,"f":"call","a":["<fn>"]},
+{"t":7,"f":"wait","a":["d:3fc3333333333333"]},
+{"t":8,"f":"call","a":["<fn>"]},
+{"t":9,"f":"wait","a":[1]},
+{"t":10,"f":"fx","a":[{"supervillained":25,"value":"Resistance","flags":{"lawnHeld":true}}]},
+{"t":11,"f":"sound","a":["glitch"]},
+{"t":12,"f":"flash","a":[16722902]},
+{"t":13,"f":"card","a":["SUPER\nVILLAINED","",{"above":"YOU HAVE BEEN","color":"#ff5ad6","seconds":"d:400b333333333333","dim":"d:3feb333333333333","flash":true}]},
+{"t":14,"f":"say","a":["zampano","THERE WAS A BOWL, AND ANY DOG COULD REACH IT.",{"remembered":true}]},
+{"script":["<ref:0>","<ref:1>","<ref:2>","<ref:3>","<ref:4>","<ref:5>","<ref:6>","<ref:7>","<ref:8>","<ref:9>","<ref:10>","<ref:11>","<ref:12>","<ref:13>","<ref:14>"]}
 ]}

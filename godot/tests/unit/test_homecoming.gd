@@ -659,8 +659,10 @@ func test_8_3_the_pug_clears_the_path_before_the_drink_and_he_walks_the_last_of_
 	_end(r)
 
 
-## DRINK too far does nothing; beside the bowl it slides the bowl back to the rim (13.5, 3.5), with the drink, once: Resistance,
-## Supervillained +25 and lawnHeld, applied once however many presses; then the title with its upper line and the second bowl line.
+## DRINK too far does nothing; beside the bowl he is seen drinking where he stands, then the bowl slides back to the rim (13.5, 3.5) and
+## is seen there, Confusione clear of it, before the title: no press or tap shortens any of it (SV-Bowl prompt 14: the card used to cover
+## it all on the press's own step). Resistance, Supervillained +25 and lawnHeld, applied once however many presses; then the title with
+## its upper line and the second bowl line.
 func test_8_3_drink_far_and_near_moves_the_bowl_once_and_pays_once() -> void:
 	if _skip():
 		return
@@ -688,10 +690,30 @@ func test_8_3_drink_far_and_near_moves_the_bowl_once_and_pays_once() -> void:
 	check_eq(_flag(scene, "lawnHeld"), null, "too far: nothing earned")
 	# Beside it, and pressed again and again.
 	_put(r, bowl.gx - 0.6, bowl.gy + 0.6, 2)
-	for k: int in 30:
+	var drank: int = 0
+	var back: int = 0
+	var early: bool = false
+	var room: bool = true
+	for k: int in 400:
 		if k % 3 == 0:
 			r.game.input.trigger("action")
+			r.game.input.push_tap(100.0, 100.0)
 		_step(r)
+		if _inner(scene) is CardSteps.CardStep:
+			break
+		if absf(bowl.gx - RIM[0]) < 1e-9 and absf(bowl.gy - RIM[1]) < 1e-9:
+			back += 1
+			var conf: Actor = scene.actor("conf")
+			room = room and absf((conf.gx - conf.gy) - (bowl.gx - bowl.gy)) * 16.0 > 16.0
+		elif absf(bowl.gx - DRAGGED[0]) < 1e-9 and scene.player.state == "eat":
+			drank += 1
+		if _flag(scene, "lawnHeld") != null and back == 0:
+			early = true
+	check(_inner(scene) is CardSteps.CardStep, "the title comes")
+	check(drank >= 40, "he is seen drinking before the bowl moves (%d steps)" % drank)
+	check(back >= 55, "the bowl is seen back at the rim before the title (%d steps)" % back)
+	check(room, "Confusione stands clear of the rim")
+	check(not early, "nothing earned before the bowl is back")
 	check_near(bowl.gx, RIM[0], "the bowl back at the rim (x)")
 	check_near(bowl.gy, RIM[1], "(y)")
 	check_eq(r.sounds.played.count("drink"), 1, "one drink")
@@ -822,7 +844,10 @@ func test_8_4_the_next_dog_drinks_before_cut_and_the_question_stays_unanswered()
 						dog_in_view_at_sip = _in_view(scene, dog.gx, dog.gy)
 						check(JsMath.hypot(dog.gx - Ch8.SIP_AT.x, dog.gy - Ch8.SIP_AT.y) < 0.25, tag + ": the dog at the rim")
 						check(JsMath.hypot(dog.gx - bowl.gx, dog.gy - bowl.gy) < 0.9, tag + ": by the bowl")
-						check_eq(dog.animator.dir, "N", tag + ": turned up to it, 1.3's sip")
+						check_eq(dog.animator.dir, "W", tag + ": turned to it, 1.3's sip")
+						var beside: float = ((dog.gx - dog.gy) - (bowl.gx - bowl.gy)) * 16.0
+						var below: float = ((dog.gx + dog.gy) - (bowl.gx + bowl.gy)) * 8.0
+						check(beside >= 12.0 and absf(below) <= 4.0, tag + ": beside the bowl, not over it: both seen (%.1f, %.1f)" % [beside, below])
 						drink_sound = r.sounds.played.has("drink")
 				var cur: Step = _inner(scene)
 				if cur is CardSteps.CardStep and str(cur.get("_big")) == "CUT.":

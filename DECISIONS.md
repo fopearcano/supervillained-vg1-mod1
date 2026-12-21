@@ -7057,3 +7057,29 @@ ledger `STATUS.md`, `FILES.md`, the phases, the working notes). What phase 18 de
 - **Pixel captures:** `story-professor` (level 1's aside) differs by design: not recorded with this change, it waits for the owner's OK. **Recorded on the owner's OK** in a commit of its own (baselines only: `docs/baselines/story-professor.png`, `captures.json`). **Not done / pending:** every human observation (whether the cues and the one-line
   openings orient a new player without the old previews, whether the short endings land after the last drink, and the reading time a person saves: about 2,600 fewer words of forced reading between scenes; the autopilot never
   read these cards, so its action time and the playtests do not move).
+
+## The verification: the whole story checked, four pictures repaired (SV-Bowl prompt 14, 2026-12-21; the owner's kit, not yet seen)
+
+- **What was done**: every scene from 1.0 to 8.4 filmed on the autopilot, upright and sideways, against `BOWL.md`'s checkpoints and `STORY.md`'s direct paths, the five conditional tolls (2.2, 3.2, 5.2, 6.1, 7.9) staged where the
+  autopilot does not meet them, both endings, and the base (`63faa6f`) measured on the same runner, seed and skill on four routes (first, last, random, silent). What a bot shows is that a cue is on the screen; **whether a person
+  understands it, reads it in time and plays as long as before is pending** (docs/BACKLOG.md).
+- **1.3 and 8.4, the sip shows the bowl**: Sbrimbrulòn stood below the bowl, his back over it for as long as he drank, so the picture the whole story returns to was two dogs and no bowl. He now drinks beside it, level with it and
+  turned to it (`Ch1.SIP_SIDE`, `SIP_FACE`), the pug a little higher so that he is clear of it; the last dog of 8.4 drinks in the same picture. The toll, the lines, the scare and the drag are as they were.
+- **8.3, the drink is seen**: the title came over Zampanò's drink and the bowl's return in the same step. He drinks (`DRINK_TIME`), Confusione gives the rim room, the bowl slides back and is seen at the rim for a second
+  (`RIM_SEEN`), then the same glitch, flash and title. The effects and the player's press are the same, once.
+- **7.8, the street is seen**: the voice says JACK DRAGS A GIRL and the call decides the ending, but Jack, the girl and Zampanò stood behind the houses' blocks and behind four figures three times their height. The places of
+  `scripts/city/plan.py`'s `oath` were laid out again (the map, its props and its floor are the same): Jack drags her down the street past Niketas's gate, in front of her, to where Zampanò stands in their way; the household's woman
+  up the street, the pilgrim who answers and the Venetian down it, the other pilgrim in the courtyard. Same people, order, speeds, clock, range and lines. `test_oath.gd` measures that the four are seen for the 16 s;
+  `test_ch7_hooks.gd` goes on checking the hooks on the TS's places.
+- **Two texts that ran off a phone held upright** (both the TS's): the line above a card's title (5.5's SOMEONE HAS ALREADY WRITTEN, under 216 px) and a speaker's name wider than the box (7.5's A WOMAN OF THE HOUSEHOLD) go on over two
+  lines. Every other name and card is laid out as before; the fixtures' cases that differ are named in `test_story_ui.gd`.
+- **5.3, 5.5 and 7.6 need no line of their own** now that the entry cards no longer preview them: 5.3 opens on the brawl's shouts, THE BRAWL SPILLS INTO YOUR STREET and three orders that differ; 5.5's NOBODY SAILS IN WINTER. is said over
+  the sail he carries; 7.6 shows the new emperor's face with A DIFFERENT CROWN, LITTLE KNIGHT.
+- **The lines INVENTORY marks BOOK** stay remembered lines said once at their beat: they are what the Wonders Book keeps and what the refrain (THERE WAS A...) is made of.
+- **Measured** (autopilot, seed 1, skill 0.7; base -> now; `silent` is the run that never calls at 7.8): words that must be dismissed or read on an entry card, a whole run:
+  first 9,068 -> 3,169, last 9,119 -> 3,155, random 9,073 -> 3,172, silent 9,091 -> 3,174 (-65%); the longest run of dialogs with no play between falls in 27 scenes, holds in 9 and grows in none (2.2 14 -> 8, 1.3 9 -> 1,
+  8.4 10 -> 6); time in control first 1,951 -> 1,970 s, last 1,971 -> 1,975, random 1,942 -> 1,980, silent 1,965 -> 1,988; whole run at the autopilot's reading speed first 2,186 -> 2,159 s, last 2,207 -> 2,166, random 2,177 -> 2,169, silent 2,200 -> 2,177. By level (first, time in
+  control): 1 36 -> 34, 2 257 -> 266, 3 239 -> 252, 4 237 -> 242, 5 291 -> 273 (5.3's walk 159 -> 130 s: "Zara" above), 6 263 -> 265, 7 410 -> 411, 8 219 -> 227.
+  A person reads what the autopilot skips: about 5,900 fewer words that must be dismissed, so the whole run is probably shorter for a reader than the reference. QA.md's "at least as long" is **not shown**.
+- **Fixtures, recorded Godot-side** (`npm run record-chapters`): `skeleton/{7.8,8.3,8.4}.json`, `literals/{ch1,ch8}.json`. New tests in `test_bowl_pilot.gd`, `test_homecoming.gd`, `test_oath.gd` and `test_story_ui.gd`, each
+  mutation-checked. The 51 pixel captures hold; the playtests move in level 8 only and are recorded (docs/baselines/README.md).

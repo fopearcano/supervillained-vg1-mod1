@@ -397,6 +397,12 @@ static func _bowl_arcs() -> Array[SvProjection.Vec2]:
 	return out
 
 
+## Where another dog drinks from (1.3 and, the same picture, 8.4): this far along both axes from the bowl, level with it on the
+## screen on its right side, turned left to it: his muzzle comes down in the bowl and neither hides the other.
+const SIP_SIDE: float = 0.5
+const SIP_FACE: String = "W"
+
+
 ## The optional exchange at the bowl, only on a deliberate return to Bagnaskiz (the walk's `onPerform`): the old paw
 ## question with both answers and their effects.
 static func _paw_ask() -> Step:
@@ -417,12 +423,13 @@ static func script_1_3() -> Array[Step]:
 	# The second garden gate on the lane, where Jack cuts him off.
 	var cut_gate: Callable = Helpers.block_gap({"x0": 17.4, "x1": 18.9, "y0": 2, "y1": 5})
 	# The toll's stand (combat.gd: 0.6 tiles toward the top of the screen from the store), the bowl as it starts,
-	# where Watson drags it and where Sbrimbrulon sips (the far side of it).
+	# where Watson drags it and where Sbrimbrulon sips: level with it on its right on the screen, turned left to it, so the
+	# bowl and his muzzle in it are both seen (SV-Bowl prompt 14: from below it he hid it as long as he drank).
 	var lean: float = Config.COMBAT.TOLL.STAND / JsMath.SQRT2
 	var rim: SvProjection.Vec2 = SvProjection.Vec2.new(13.5, 3.5)
 	var stand: SvProjection.Vec2 = SvProjection.Vec2.new(rim.x - lean, rim.y - lean)
 	var dragged: SvProjection.Vec2 = SvProjection.Vec2.new(14.6, 2.4)
-	var sip_at: SvProjection.Vec2 = SvProjection.Vec2.new(rim.x + lean, rim.y + lean)
+	var sip_at: SvProjection.Vec2 = SvProjection.Vec2.new(rim.x + SIP_SIDE, rim.y - SIP_SIDE)
 	# Sbrimbrulon, after the bowl is taken from him: along the lane, through the east gate, out of the scene.
 	var sbrim_off: Callable = func(ctx: StoryScene) -> void:
 		var sb: Actor = ctx.actor("sbrim") if ctx.actors.has("sbrim") else null
@@ -438,8 +445,8 @@ static func script_1_3() -> Array[Step]:
 		S.call_fn(func(ctx: StoryScene) -> void:
 			ctx.set_stage("neighborhood", {"skin": "plain", "at": SvProjection.Vec2.new(10.5, 3.5), "face": "E"})
 			sc["bowl"] = Helpers.place_object(ctx, "bowl", "1")
-			ctx.add_actor("bag", "bagnaskiz", SvProjection.Vec2.new(13.5, 2.6), {"kind": "idle", "face": "S"})
-			ctx.add_actor("sbrim", "sbrimbrulon", sip_at, {"kind": "idle", "face": "N"})
+			ctx.add_actor("bag", "bagnaskiz", SvProjection.Vec2.new(12.9, 2.1), {"kind": "idle", "face": "S"})
+			ctx.add_actor("sbrim", "sbrimbrulon", sip_at, {"kind": "idle", "face": SIP_FACE})
 			ctx.add_actor("jack", "jack", SvProjection.Vec2.new(16.5, 4.5), {"kind": "idle", "face": "player"})
 			ctx.add_actor("watson", "watson", SvProjection.Vec2.new(15.3, 2.6), {"kind": "idle", "face": "W"})),
 		# The prank: another dog drinks, the pug covers the water, the gang springs out. Nothing here waits for a tap.
@@ -479,7 +486,7 @@ static func script_1_3() -> Array[Step]:
 					w.data["sipT"] = float(w.data.get("sipT", 0.0)) - dt
 					if float(w.data["sipT"]) <= 0.0:
 						w.data["sipT"] = 1.6
-						sb.face("N")
+						sb.face(SIP_FACE)
 						sb.play_action("eat", 1.4)
 						ctx.game.audio.play("drink", {"volume": 0.7})
 					if not w.data.get("invited", false) and w.time > 0.3:

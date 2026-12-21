@@ -460,6 +460,18 @@ static func _pilot_for(op: Array) -> Autopilot:
 	return Autopilot.new(Autopilot.PilotPolicy.new("first", 0.7, str(op[1])))
 
 
+## 7.8's street as the fixture recorded it (the TS game's places). The street was laid out again on purpose (SV-Bowl prompt 14: the houses
+## and the big figures hid Jack, the girl and Zampano): its places are held by test_oath.gd and test_city_plan.gd, and these cases go on
+## checking what the hooks do, on the old ones.
+static func _recorded_street() -> Dictionary:
+	var at: Dictionary = {"venetian": [46.4, 51.4], "family": [46.9, 52.3], "jack": [46.6, 50.2], "girl": [47.0, 50.6], "jackTo": [50.5, 49.35],
+		"girlBack": [47.4, 52.5], "p1": [48.5, 52.3], "p2": [51.5, 51.4], "player": [50.8, 51.3], "stand": [48.0, 50.6]}
+	var out: Dictionary = {}
+	for k: String in at:
+		out[k] = SvProjection.Vec2.new(float(at[k][0]), float(at[k][1]))
+	return out
+
+
 ## The expectation with the changed words in place.
 static func _expected(v: Variant) -> Variant:
 	if v is String:
@@ -662,7 +674,11 @@ func _run(name_of: String) -> void:
 	var fx: Dictionary = Fixtures.load("level_7/hooks")
 	for c: Dictionary in fx["cases"]:
 		if c["name"] == name_of:
+			var street: Dictionary = Ch7.OATH_STREET
+			if name_of.begins_with("7.8"):
+				Ch7.OATH_STREET = _recorded_street()
 			_case(c, fx)
+			Ch7.OATH_STREET = street
 			return
 	failures.append("%s: no case %s in the fixture" % [current, name_of])
 

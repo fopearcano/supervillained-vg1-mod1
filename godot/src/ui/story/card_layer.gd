@@ -48,6 +48,8 @@ func layout(w: float, h: float) -> void:
 	_w = w
 	_h = h
 	big.set_style({"max_width": w - 12})
+	# Its whole width: on a view narrower than 216 px a long line (5.5's, 27 letters) goes on over two lines, not off the sides.
+	above.set_style({"max_width": w})
 	small.set_style({"max_width": JsMath.min(w - 20, StoryLayout.SIDEWAYS_CARD.SMALL_MAX_W) if Display.is_landscape(w, h)
 		else w - 20})
 	# The screen turned (or resized) while a card showed: lay it out for the new view.

@@ -1170,6 +1170,65 @@ func test_7_8_everyone_in_the_street_is_on_the_view_when_the_call_begins_upright
 	_end(r)
 
 
+## What the call is about shows as long as it can be made (SV-Bowl prompt 14: the houses and the big figures hid all three): Jack in front
+## of the girl he drags, down the street towards Zampano, she and Zampano clear of the rest, Niketas at his gate. The silent street, 16 s.
+func test_7_8_jack_the_girl_zampano_and_niketas_are_seen_from_the_call_s_first_step_to_niketas_s_words() -> void:
+	if _skip():
+		return
+	var r: Run = _begin()
+	var scene: LogScene = _street_scene(r, _state(), "alpha")
+	var w: WalkStep = _to_walk(r, CALL_OBJ, 30000, [])
+	check(w != null, "the walk begins")
+	scene.pilot = r.pilot_on
+	var girl: Actor = scene.actor("girl")
+	var jack: Actor = scene.actor("jack")
+	var family: Actor = scene.actor("family")
+	var worst: Dictionary = {"zampano": 0.0, "jack": 0.0, "niketas": 0.0, "girl": 0.0}
+	var before: float = JsMath.hypot(girl.gx - family.gx, girl.gy - family.gy)
+	for k: int in 16 * 60:
+		_step(r)
+		if _flag(scene, "oath") != "undecided":
+			break
+		if k % 20 != 0:
+			continue
+		# Heads and bodies: a dog's 20 x 24 px, the girl's 36 x 70 (Jack at her skirt is the scene).
+		worst["zampano"] = JsMath.max(worst["zampano"], _covered(scene, scene.player, 20.0, 24.0, []))
+		worst["jack"] = JsMath.max(worst["jack"], _covered(scene, jack, 20.0, 24.0, []))
+		worst["niketas"] = JsMath.max(worst["niketas"], _covered(scene, scene.actor("niketas"), 20.0, 30.0, []))
+		worst["girl"] = JsMath.max(worst["girl"], _covered(scene, girl, 36.0, 70.0, [jack]))
+	for name: String in worst:
+		check(worst[name] <= 0.4, "%s is seen all along (%.2f covered at the worst)" % [name, worst[name]])
+	check(JsMath.hypot(girl.gx - family.gx, girl.gy - family.gy) > before + 0.8, "she is dragged away from her people")
+	check(JsMath.hypot(jack.gx - scene.player.gx, jack.gy - scene.player.gy) < 3.5, "to where Zampano stands")
+	_end(r)
+
+
+## The part of an entity's body (w x h px over its feet) behind whatever stands in front of it, but `ignore`.
+func _covered(scene: LogScene, e: Entity, w: float, h: float, ignore: Array[Entity]) -> float:
+	var s: SvProjection.Vec2 = SvProjection.grid_to_screen(e.gx, e.gy)
+	var rect: Depth.Rect = Depth.Rect.new(s.x - w / 2.0, s.y - h, w, h)
+	var subject: Depth.Sortable = Depth.Sortable.new(e.gx, e.gy, 0.0, 9007199254740991)
+	var front: Array[Depth.Rect] = []
+	for o: Entity in scene.world.entities:
+		if o == e or ignore.has(o) or not o.alive or not (o is Actor or o is BuildingColumn or o is PropEntity or o == scene.player):
+			continue
+		var box: Depth.Rect = o.screen_rect()
+		if not Depth.occludes(o, box, subject, rect):
+			continue
+		# A big figure's sheet is about twice as wide as he is.
+		front.append(Depth.Rect.new(box.x + box.w / 4.0, box.y, box.w / 2.0, box.h) if o is Actor else box)
+	var hit: float = 0.0
+	for i: int in 10:
+		for j: int in 10:
+			var x: float = rect.x + (i + 0.5) * w / 10.0
+			var y: float = rect.y + (j + 0.5) * h / 10.0
+			for f: Depth.Rect in front:
+				if x >= f.x and x < f.x + f.w and y >= f.y and y < f.y + f.h:
+					hit += 1.0
+					break
+	return hit / 100.0
+
+
 # ------------------------------------------------------------------ fit
 
 func test_the_new_cards_and_objectives_of_both_scenes_fit_the_view_upright_and_sideways() -> void:

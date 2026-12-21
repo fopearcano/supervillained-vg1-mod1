@@ -749,14 +749,17 @@ spots.update({
     'roofs71': [36.5, 63.5],      # 7.1: THE CITY OF ROOFS, from the quay
     'watson': [66.5, 62.5],       # 7.4: Watson beside him at the landing
     'courtyard': [42.5, 48.5],    # 7.4: NIKETAS'S COURTYARD (inside the gate)
-    # 7.8: the oath at the Sphorakion crossroads outside the gate ('9'), where the street meets lane
-    # A: everyone within 5 of the player's gx - gy (the narrowest view), the pilgrims by the houses.
+    # 7.8: the oath in the street outside the gate ('9'): everyone within 5 of the player's gx - gy (the
+    # narrowest view) and on the street's own ground, x 45 to 47, where no building in front reaches (the
+    # lane, x 47 to 52, is behind the blocks). What the scene must show is Jack, the girl and Zampano: Jack
+    # drags her down the street, away from her people, towards Zampano, so that he is in front of her and
+    # nobody is in front of him (tests/unit/test_oath.gd measures it).
     'oath': {
-        'venetian': [46.4, 51.4], 'family': [46.9, 52.3],          # leaving down the street
-        'jack': [46.6, 50.2], 'girl': [47.0, 50.6], 'jackTo': [50.5, 49.35],   # to a house front on the lane
-        'girlBack': [47.4, 52.5],                                   # back to her family
-        'p1': [48.5, 52.3], 'p2': [51.5, 51.4],                     # pilgrims by the houses
-        'player': [50.8, 51.3], 'stand': [48.0, 50.6],
+        'venetian': [45.7, 55.7], 'family': [45.8, 46.7],          # their friend down the street, her people up it
+        'jack': [46.3, 47.2], 'girl': [46.0, 46.7], 'jackTo': [45.9, 49.2],   # down the street, past the gate
+        'girlBack': [45.6, 47.7],                                   # back to her family
+        'p1': [45.5, 54.1], 'p2': [42.5, 50.2],                     # pilgrims: in the street, and in the courtyard
+        'player': [46.4, 52.0], 'stand': [45.9, 51.6],
     },
     # 7.9: the morning after at the same crossroads, the lamp in the street at the mouth of the gate.
     # Aleaume up the street beside the lamp, in the open (behind the lane's houses he would be hidden).

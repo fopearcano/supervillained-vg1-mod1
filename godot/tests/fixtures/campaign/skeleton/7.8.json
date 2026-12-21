@@ -8,7 +8,7 @@
 {"t":6,"f":"card","a":["TURN THE PAGE","NIKETAS WRITES: THE GREAT ALTAR BROKEN UP. NO ONE WITHOUT A SHARE IN THE GRIEF.",{"color":"#c8a0ff","seconds":3}]},
 {"t":7,"f":"call","a":["<fn>"]},
 {"t":8,"f":"say","a":["voice","NIKETAS'S HOUSEHOLD FLEES WITH THE LAMP. JACK, ONE OF OUR KNIGHTS, DRAGS A GIRL FROM THE GROUP.",{}]},
-{"h":"lullWalk","a":[{"objective":"CALL THEM TO THEIR OATH IN A LULL OR STAND SILENT.","action":"CALL","forage":false,"source":"p1","stand":{"x":48,"y":"d:40494ccccccccccd"},"range":"d:400ccccccccccccd","noise":["LOOT!","THIS WAY!","GOLD!","WHO HAS A SACK?"],"noiseLabel":"THE STREET IS LOUD","drowned":"NOBODY HEARS HIM OVER THE LOOTING. WAIT FOR A LULL","actText":"NO HAND ON A WOMAN! YOU SWORE!","need":1,"pilotActs":"<fn:pilotActs>","onGood":"<fn:onGood>","onUpdate":"<fn:onUpdate>"}]},
+{"h":"lullWalk","a":[{"objective":"CALL THEM TO THEIR OATH IN A LULL OR STAND SILENT.","action":"CALL","forage":false,"source":"p1","stand":{"x":"d:4046f33333333333","y":"d:4049cccccccccccd"},"range":"d:400ccccccccccccd","noise":["LOOT!","THIS WAY!","GOLD!","WHO HAS A SACK?"],"noiseLabel":"THE STREET IS LOUD","drowned":"NOBODY HEARS HIM OVER THE LOOTING. WAIT FOR A LULL","actText":"NO HAND ON A WOMAN! YOU SWORE!","need":1,"pilotActs":"<fn:pilotActs>","onGood":"<fn:onGood>","onUpdate":"<fn:onUpdate>"}]},
 {"t":9,"f":"walk","a":[{"objective":"CALL THEM TO THEIR OATH IN A LULL OR STAND SILENT.","action":"CALL","need":0,"forage":false,"pilot":"<fn:pilot>","onAction":"<fn:onAction>","onUpdate":"<fn:onUpdate>"}]},
 {"t":10,"f":"call","a":["<fn>"]},
 {"t":11,"f":"say","a":["pilgrim","HE IS RIGHT. WE SWORE. LET HER GO, JACK.",{}]},

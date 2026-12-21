@@ -195,15 +195,23 @@ func _redraw_box() -> void:
 	# B is Config.STORY.DIALOGUE_BOX.
 	# The whole line must fit: the box grows upwards (its bottom edge stays where it is).
 	_measure.set_style({"max_width": _w - 62}).set_text(_full)
-	_box_h = JsMath.max(Config.STORY.DIALOGUE_BOX.MIN_H, _measure.text_height + Config.STORY.DIALOGUE_BOX.PAD)
+	var name_more: float = _fit_name(_w - 56)
+	_box_h = JsMath.max(Config.STORY.DIALOGUE_BOX.MIN_H, name_more + _measure.text_height + Config.STORY.DIALOGUE_BOX.PAD)
 	var top: float = _box_top()
 	_bg.clear()
 	Retro.retro_box(_bg, 3, top, _w - 6, _box_h, C.yellow, C.red, 0.78)
 	_portrait.position = Vector2(8, top + 6)
 	_speaker_text.position = Vector2(8 if _PORTRAIT_TEXTURE_NULL else 52, top + 6)
-	_text.position = Vector2(52, top + 18)
+	_text.position = Vector2(52, top + 18 + name_more)
 	_text.set_style({"max_width": _w - 62})
 	_more.position = Vector2(_w - 14, top + _box_h - 12)
+
+
+## A name wider than its room (A WOMAN OF THE HOUSEHOLD on a phone held upright) goes on a second line: what its more lines add, 0 for a
+## name of one line. (The TS let it run off the view.)
+func _fit_name(room: float) -> float:
+	var one: float = _speaker_text.set_style({"max_width": 0.0}).text_height
+	return _speaker_text.set_style({"max_width": room}).text_height - one
 
 
 ## Sideways: centred and narrower, lower and shorter; the portrait still on the left.

@@ -91,7 +91,7 @@ the commit and in `DECISIONS.md` (CLAUDE.md, "Fixtures are frozen goldens").
   tableau, Niketas's courtyard and the followers' trails), placed by hand before the packer fills
   the rest: their footprints as staged, their kinds chosen by hand so that each class stays
   balanced with the packer's houses, none touches its own kind and, beside a landmark, one is under
-  its eaves where the class has a kind that fits (the house Jack drags the girl to, beside St
+  its eaves where the class has a kind that fits (the lane's house beside St
   Theodore, is the low 3 x 2); the houses a test measures keep the kind they were staged with (the
   house over the Marmara street's edge, the lane's tall house and the yard on 7.9's street); 7.9's
   lamp lies at the mouth of Niketas's gate and Aleaume stands up the street from it, where no

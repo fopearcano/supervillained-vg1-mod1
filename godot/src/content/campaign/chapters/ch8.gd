@@ -293,6 +293,11 @@ const YIELD_NEAR: float = 3.4
 const MAN_AFTER: float = 0.8
 ## How fast they step aside (the TS's Bagnaskiz).
 const ASIDE_SPEED: float = 1.4
+## DRINK: how long he drinks, where Confusione steps to meanwhile (the lane, clear of the rim on the screen) and how long the
+## bowl is seen back at the rim before the title.
+const DRINK_TIME: float = 0.8
+static var CONF_ROOM: SvProjection.Vec2 = SvProjection.Vec2.new(12.4, 4.3)
+const RIM_SEEN: float = 1.0
 ## The lawn's toll colour (1.3's popups).
 const GANG: String = "#f0b060"
 
@@ -300,6 +305,12 @@ const GANG: String = "#f0b060"
 static func _lawn_stand() -> SvProjection.Vec2:
 	var lean: float = Config.COMBAT.TOLL.STAND / JsMath.SQRT2
 	return SvProjection.Vec2.new(14.6 - lean, 2.4 - lean)
+
+
+## The bowl on its way back from where Watson dragged it (LAWN_BOWL) to the rim (LAWN_RIM), `k` of the way there.
+static func _slide_bowl(sc: Dictionary, k: float) -> void:
+	(sc["bowl"] as PropEntity).set_grid_position(Ch8.LAWN_BOWL.x + (Ch8.LAWN_RIM.x - Ch8.LAWN_BOWL.x) * k,
+		Ch8.LAWN_BOWL.y + (Ch8.LAWN_RIM.y - Ch8.LAWN_BOWL.y) * k)
 
 
 ## Whether a point of the ground is on the view, `side` px inside its sides and the bottom and `top` px below its top.
@@ -411,12 +422,20 @@ static func script_8_3() -> Array[Step]:
 				var bowl: PropEntity = sc["bowl"]
 				if bowl == null or Helpers.dist_to(ctx, SvProjection.Vec2.new(bowl.gx, bowl.gy)) > 1.6:
 					return
-				ctx.player.start_action("eat", 0.8)
+				ctx.player.start_action("eat", Ch8.DRINK_TIME)
 				ctx.game.audio.play("drink")
-				bowl.set_grid_position(Ch8.LAWN_RIM.x, Ch8.LAWN_RIM.y)
-				ctx.say("(HE DRINKS. THE BOWL GOES BACK ON THE LANE.)", Ch8.LAWN_RIM, C.cyan)
+				# Confusione gives the rim room, so the bowl is seen when it comes back to it.
+				ctx.actor("conf").set_behavior({"kind": "goto", "to": Ch8.CONF_ROOM, "speed": 2.6})
 				w.complete = true,
 		}),
+		# He is seen drinking, then the bowl goes back to the rim, before the title comes over it (SV-Bowl prompt 14: the card
+		# used to cover both on the press's own step). Moves and waits: nothing to press, nothing a tap can skip.
+		S.wait(Ch8.DRINK_TIME),
+		S.call_fn(func(ctx: StoryScene) -> void: ctx.say("(HE DRINKS. THE BOWL GOES BACK ON THE LANE.)", Ch8.LAWN_RIM, C.cyan)),
+		S.call_fn(func(_ctx: StoryScene) -> void: Ch8._slide_bowl(sc, 0.5)),
+		S.wait(0.15),
+		S.call_fn(func(_ctx: StoryScene) -> void: Ch8._slide_bowl(sc, 1.0)),
+		S.wait(Ch8.RIM_SEEN),
 		S.fx({"supervillained": 25.0, "value": "Resistance", "flags": {"lawnHeld": true}}),
 		S.sound("glitch"),
 		S.flash(0xff2bd6),
@@ -436,12 +455,13 @@ static func _sub_8_4() -> CampaignTypes.SubLevelDef:
 
 ## 8.4 (SV-Bowl prompt 12, ADAPTATION): the bowl where 8.3 left it (LAWN_RIM), staged again on the reloaded lawn if the
 ## stage has none; the dog that drinks from it while Santina waits (Sbrimbrulon, 1.3's drinker: the cast's dogs with an
-## `eat` clip are the only ones whose sip can be seen), where he sips from (1.3's: STAND past the rim, below it on the
-## screen, turned up to it), the turn he walks in by (clear of the bowl) and how long he drinks; where the camera looks
+## `eat` clip are the only ones whose sip can be seen), where he sips from (1.3's: level with the rim on its right, turned
+## left to it: the bowl, his muzzle in it, him, Zampano and Santina in one line), the turn he walks in by (over the bowl on
+## the screen, so he never covers it) and how long he drinks; where the camera looks
 ## while he does (between the rim and Santina's gate, so the bowl, Zampano and Santina are all on the narrowest view).
 static var SIP_AT: SvProjection.Vec2 = Ch8._sip_at()
 static var DOG_FROM: SvProjection.Vec2 = SvProjection.Vec2.new(9.5, 3.5)
-static var DOG_TURN: SvProjection.Vec2 = SvProjection.Vec2.new(13.0, 4.4)
+static var DOG_TURN: SvProjection.Vec2 = SvProjection.Vec2.new(13.3, 2.7)
 static var GATE_VIEW: SvProjection.Vec2 = SvProjection.Vec2.new(18.75, 3.75)
 const DOG_SPEED: float = 1.6
 const SIP: float = 1.4
@@ -451,8 +471,7 @@ const BULLY: String = "#f0b060"
 
 
 static func _sip_at() -> SvProjection.Vec2:
-	var lean: float = Config.COMBAT.TOLL.STAND / JsMath.SQRT2
-	return SvProjection.Vec2.new(13.5 + lean, 3.5 + lean)
+	return SvProjection.Vec2.new(13.5 + Ch1.SIP_SIDE, 3.5 - Ch1.SIP_SIDE)
 
 
 ## The lawn's bowl as the stage has it: the bowl prop already standing on the reloaded stage, else the same prop placed
@@ -584,8 +603,8 @@ static func script_8_4() -> Array[Step]:
 		S.move("dog", Ch8.SIP_AT, Ch8.DOG_SPEED),
 		S.call_fn(func(ctx: StoryScene) -> void:
 			var dog: Actor = ctx.actor("dog")
-			dog.set_behavior({"kind": "idle", "face": "N"})
-			dog.face("N")
+			dog.set_behavior({"kind": "idle", "face": Ch1.SIP_FACE})
+			dog.face(Ch1.SIP_FACE)
 			dog.play_action("eat", Ch8.SIP)
 			ctx.game.audio.play("drink", {"volume": 0.7})),
 		S.wait(Ch8.SIP_HOLD),

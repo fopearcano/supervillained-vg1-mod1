@@ -333,6 +333,30 @@ func test_the_prank_runs_without_a_tap_and_in_order() -> void:
 	_end(r)
 
 
+## Sbrimbrulon's sip shows the bowl: he stands beside it on the screen, level with it and turned to it, from the first step to the paw,
+## and the pug stands clear above them (SV-Bowl prompt 14: from below the bowl his back hid it as long as he drank).
+func test_the_sip_before_the_toll_shows_the_bowl() -> void:
+	var r: Run = _begin()
+	var scene: LogScene = _scene13(r)
+	var bowl: PropEntity = _bowl(scene)
+	var sips: int = 0
+	for k: int in 60:
+		_step(r)
+		var sb: Actor = scene.actor("sbrim")
+		if str(sb._emote_anim) != "eat":
+			continue
+		sips += 1
+		var beside: float = ((sb.gx - sb.gy) - (bowl.gx - bowl.gy)) * 16.0
+		var below: float = ((sb.gx + sb.gy) - (bowl.gx + bowl.gy)) * 8.0
+		if sb.animator.dir != "W" or beside < 12.0 or absf(below) > 4.0:
+			check(false, "step %d: beside the bowl and turned to it (%s, %.1f, %.1f)" % [k, sb.animator.dir, beside, below])
+			break
+	check(sips > 30, "he drinks (%d steps)" % sips)
+	var bag: Actor = scene.actor("bag")
+	check((bag.gx + bag.gy) * 8.0 <= (bowl.gx + bowl.gy) * 8.0 - 12.0, "the pug above the bowl, not over it")
+	_end(r)
+
+
 func test_a_bark_frees_him_at_once_and_the_gang_recoils() -> void:
 	var r: Run = _begin()
 	_into_fright(r)

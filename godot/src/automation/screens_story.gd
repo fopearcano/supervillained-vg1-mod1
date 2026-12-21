@@ -399,20 +399,21 @@ func scenario_story1() -> bool:
 
 # --- words -----------------------------------------------------------------------------------------------------------
 
-## scripts/screenshot.mjs `words`: the period words coloured in the dialogue box (7.1: Niketas on those of the West):
+## scripts/screenshot.mjs `words`: the period words coloured in the dialogue box (7.1: Niketas on the Romans):
 ## shot c7-period-words.
 func scenario_words() -> bool:
 	# The page at ?story=7.1, its storage cleared.
 	if not _open("?story=7.1"):
 		return false
 	_clear_storage()
-	# Skipped on (150 ms apart, at most 80 times) until the dialogue's line has THOSE OF THE WEST.
+	# Skipped on (150 ms apart, at most 80 times) until the dialogue's line has a period word: Niketas's WE ROMANS (the TS's
+	# THOSE OF THE WEST is no longer said: SV-Bowl prompt 08).
 	for k: int in 80:
 		var s: StoryScene = _scene()
 		var line: String = s.dialogue._full if s != null and s.dialogue != null else ""
-		if line.contains("THOSE OF THE WEST"):
+		if line.contains("WE ROMANS"):
 			break
-		if not _debug_skip("7.1's line on those of the West"):
+		if not _debug_skip("7.1's line on the Romans"):
 			return false
 		wait(150)
 	wait(4500)
