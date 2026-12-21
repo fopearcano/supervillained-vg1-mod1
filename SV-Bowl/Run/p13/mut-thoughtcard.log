@@ -1,0 +1,18 @@
+
+> supervillained@0.1.0 test
+> bash scripts/godot/test.sh test_framing
+
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[environment-ink] current art: loaded 15/15 delivered zones
+FAIL test_framing.gd::test_every_scene_s_entry_card_is_one_short_cue_shown_once_and_not_again_as_a_card_in_its_scene
+ok   test_framing.gd::test_a_level_entered_fresh_shows_its_opening_over_its_first_scene_on_one_card
+ok   test_framing.gd::test_the_professor_keeps_his_portrait_and_name_over_one_line_and_an_attribution_when_given
+ok   test_framing.gd::test_the_ending_s_title_and_body_follow_the_oath_alone
+ok   test_framing.gd::test_the_notes_pair_one_grace_line_with_one_standing_line_on_both_sides_of_each_threshold
+ok   test_framing.gd::test_the_ending_card_keeps_its_counts_its_meters_and_the_end
+ok   test_framing.gd::test_every_ending_keeps_its_meter_group_together_above_tap_to_continue_upright_and_sideways
+FAIL test_framing.gd::test_the_bedtime_thought_is_in_1_5_alone_and_no_framing_card_foreshadows_or_explains_the_last_drink
+  test_framing.gd::test_every_scene_s_entry_card_is_one_short_cue_shown_once_and_not_again_as_a_card_in_its_scene: 1.5: a short cue (70 characters)
+  test_framing.gd::test_the_bedtime_thought_is_in_1_5_alone_and_no_framing_card_foreshadows_or_explains_the_last_drink: no card has the thought: FIND YOUR BED UNDER THE DESK. IF I WERE A KNIGHT, THEY'D LET ME DRINK.
+8 tests, 2 failures

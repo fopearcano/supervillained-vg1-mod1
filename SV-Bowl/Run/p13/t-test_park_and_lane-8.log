@@ -1,0 +1,48 @@
+
+> supervillained@0.1.0 test
+> bash scripts/godot/test.sh test_park_and_lane
+
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[environment-ink] current art: loaded 15/15 delivered zones
+ok   test_park_and_lane.gd::test_1_0_the_entry_card_is_one_cue_and_the_replay_note
+ok   test_park_and_lane.gd::test_1_1_has_no_recap_lines_and_keeps_both_exit_moves
+METRIC 1.1 autopilot: walk 4.5 s, reading 2.9 s, other 1.6 s (steps at 60/s) treats eaten 10
+ok   test_park_and_lane.gd::test_1_1_confusione_has_her_time_to_arrive_and_the_scene_plays_through
+METRIC 1.1 route rising: 391 steps (6.5 s) from the start to the gate, treats eaten 8 of 15 laid
+METRIC 1.1 route turn: 395 steps (6.6 s) from the start to the gate, treats eaten 9 of 15 laid
+METRIC 1.1 route direct: 391 steps (6.5 s) from the start to the gate, treats eaten 9 of 15 laid
+ok   test_park_and_lane.gd::test_1_1_the_three_ways_to_the_gate_all_arrive
+ok   test_park_and_lane.gd::test_1_1_the_arcs_are_laid_where_the_scene_reserved_them
+METRIC 1.2 autopilot first path: walk 11.8 s, reading 11.3 s, other 2.8 s, treats eaten 11, gain +12 supervillained
+ok   test_park_and_lane.gd::test_1_2_names_every_lesson_in_dialogue_and_has_no_heading_card
+ok   test_park_and_lane.gd::test_1_2_every_lesson_pays_on_every_path
+ok   test_park_and_lane.gd::test_1_2_a_replay_shows_the_lessons_without_notices
+ok   test_park_and_lane.gd::test_1_2_the_other_dog_has_passed_before_everybody_except_you
+ok   test_park_and_lane.gd::test_1_2_jack_gives_way_after_fourteen_pushes_without_a_bark
+ok   test_park_and_lane.gd::test_1_2_ends_on_the_spot_1_3_begins_on
+METRIC 1.2 lane direct walk: 253 steps (4.2 s) from the first walk to the spot, treats eaten 6
+ok   test_park_and_lane.gd::test_1_2_the_lane_trails_lead_up_to_jack_and_on_toward_the_water
+ok   test_park_and_lane.gd::test_1_4_has_no_gate_caption_no_explanation_and_the_banter_in_motion
+METRIC 1.4 autopilot: walk 2.2 s, reading 2.8 s, other 2.6 s (steps at 60/s) treats eaten 0
+ok   test_park_and_lane.gd::test_1_4_both_run_the_ball_comes_back_and_the_dash_lands_once
+METRIC 1.5 answer 0: walk 1.4 s, reading 3.4 s, other 0.9 s (steps at 60/s) treats eaten 0
+METRIC 1.5 answer 1: walk 1.4 s, reading 3.4 s, other 0.9 s (steps at 60/s) treats eaten 0
+ok   test_park_and_lane.gd::test_1_5_the_thought_comes_once_after_either_answer_before_the_sail
+ok   test_park_and_lane.gd::test_1_5_the_thought_needs_a_fresh_press_and_a_held_key_does_not_skip_it
+ok   test_park_and_lane.gd::test_1_5_rapid_presses_still_give_it_a_readable_beat
+ok   test_park_and_lane.gd::test_1_5_a_replay_shows_it_once_again_and_keeps_the_book_as_it_was
+ok   test_park_and_lane.gd::test_1_5_the_thought_fits_the_dialogue_box_upright_and_sideways
+METRIC text fit (216, 400): tallest dialogue box 84 px of 400
+METRIC text fit (430, 200): tallest dialogue box 48 px of 200
+METRIC text fit (341, 211): tallest dialogue box 58 px of 211
+METRIC text fit (320, 198): tallest dialogue box 58 px of 198
+ok   test_park_and_lane.gd::test_every_line_of_the_five_scenes_fits_the_dialogue_box
+ok   test_park_and_lane.gd::test_the_pace_failure_says_keep_walking
+SPLIT 1.1: walk 4.5 s, reading 2.9 s, other 1.6 s | 3 lines, 3 cards, 0 questions, 20 words | treats eaten 10
+SPLIT 1.2: walk 11.8 s, reading 11.3 s, other 2.8 s | 21 lines, 1 cards, 2 questions, 175 words | treats eaten 11
+SPLIT 1.4: walk 2.2 s, reading 2.8 s, other 2.6 s | 6 lines, 0 cards, 0 questions, 34 words | treats eaten 0
+SPLIT 1.5: walk 1.4 s, reading 3.4 s, other 0.9 s | 5 lines, 1 cards, 1 questions, 53 words | treats eaten 0
+ok   test_park_and_lane.gd::test_the_split_of_each_scenes_time_is_measured
+ok   test_park_and_lane.gd::test_the_sentence_is_in_the_source_once
+23 tests, 0 failures

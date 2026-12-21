@@ -1,0 +1,10 @@
+
+> supervillained@0.1.0 test
+> bash scripts/godot/test.sh test_automation_contract
+
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+     automation contract: 378 rows, 1211 names checked (Sv 16, options 43, runners 7, kinds 36, 208 class rows with 785 members, storage keys 5, events 9, paths 6, private 48), 0 missing, 3059 ms
+ok   test_automation_contract.gd::test_every_name_in_the_contract_exists
+ok   test_automation_contract.gd::test_a_made_up_name_fails
+2 tests, 0 failures

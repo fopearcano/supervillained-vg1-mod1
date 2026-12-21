@@ -1,0 +1,10 @@
+test_story_flow exit 0 43 tests, 0 failures
+test_homecoming exit 0 14 tests, 0 failures
+test_park_and_lane exit 0 23 tests, 0 failures
+test_campaign exit 0 55 tests, 0 failures
+test_summary exit 0 13 tests, 0 failures
+test_story_card_layout exit 0 23 tests, 0 failures
+test_framing exit 0 8 tests, 0 failures
+test_chapter_scripts exit 0 10 tests, 0 failures
+test_conventions exit 0 4 tests, 0 failures
+test_automation_contract exit 0 2 tests, 0 failures

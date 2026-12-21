@@ -1,0 +1,21 @@
+
+> supervillained@0.1.0 test
+> bash scripts/godot/test.sh test_summary
+
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+ok   test_summary.gd::test_the_scene_after_is_the_next_scene_of_the_story
+ok   test_summary.gd::test_the_scene_after_skips_the_scenes_already_done
+ok   test_summary.gd::test_the_scene_after_does_not_look_back
+ok   test_summary.gd::test_a_new_story_nothing_done_next_is_the_green_zone_walk
+ok   test_summary.gd::test_half_way_counts_per_level_and_the_next_unfinished_scene
+ok   test_summary.gd::test_finished_no_next_scene_the_ending_is_named
+ok   test_summary.gd::test_saving_stamps_the_date_play_time_survives_a_reload_old_saves_get_defaults
+ok   test_summary.gd::test_formats_play_time_and_the_date
+ok   test_summary.gd::test_names_colors_whole_word_names_and_their_possessive_not_other_words
+FAIL test_summary.gd::test_the_fixture_s_chapters_are_the_real_ones
+ok   test_summary.gd::test_couch_shows_each_save_as_the_ts_lays_it_out
+ok   test_summary.gd::test_couch_reads_the_date_now_of_the_campaign_clock
+ok   test_summary.gd::test_couch_closes_as_the_ts_closes
+  test_summary.gd::test_the_fixture_s_chapters_are_the_real_ones: expected CLIMB THE LADDER. DODGE THE STONES., got CLIMB THE LADDER AND DODGE THE STONES. 5.2: happens (changed on purpose)
+13 tests, 1 failures

@@ -1,0 +1,92 @@
+
+> supervillained@0.1.0 test
+> bash scripts/godot/test.sh test_story_card_layout
+
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[environment-ink] current art: loaded 15/15 delivered zones
+ok   test_story_card_layout.gd::test_a_sub_level_card_its_level_and_title_on_the_left_what_happens_on_the_right_on_one_page
+ok   test_story_card_layout.gd::test_the_short_blocks_after_the_text_a_footnote_the_end_join_the_left_column
+ok   test_story_card_layout.gd::test_the_longest_text_goes_on_over_pages_every_line_once_and_in_order_on_every_view
+ok   test_story_card_layout.gd::test_takes_the_layout_with_fewer_pages_a_long_text_across_the_whole_width_rather_than_two_narrow_pages
+ok   test_story_card_layout.gd::test_a_card_of_short_blocks_only_is_centred_across_the_width
+ok   test_story_card_layout.gd::test_the_left_column_grows_up_to_left_grow_of_the_width_for_a_short_block_that_asks_for_it
+ok   test_story_card_layout.gd::test_for_the_cards_heading_at_its_best_size_for_any_other_block_only_at_a_readable_one_left_wish_of
+ok   test_story_card_layout.gd::test_never_leaves_one_line_alone_at_the_foot_of_a_page_when_more_follow
+ok   test_story_card_layout.gd::test_a_card_that_fits_is_one_page_drawn_where_it_has_always_been
+ok   test_story_card_layout.gd::test_goes_on_over_pages_exactly_when_its_one_page_would_end_under_tap_to_continue
+FAIL test_story_card_layout.gd::test_the_longest_scenes_cards_7_7_7_9_fit_on_one_page_on_every_phone_replayed_7_7_goes_on_over_pages_where_it_would_reach_the_prompt
+FAIL test_story_card_layout.gd::test_both_endings_at_the_extremes_of_grace_and_standing_end_above_tap_to_continue_on_a_short_phone_over_pages
+ok   test_story_card_layout.gd::test_stays_on_its_page_while_the_card_is_cut_into_the_same_pages_a_resize_that_changes_nothing
+ok   test_story_card_layout.gd::test_wrapped_at_another_width_a_window_made_wider_a_long_text_cut_at_the_same_lines_is_cut_otherwise
+ok   test_story_card_layout.gd::test_cut_otherwise_goes_back_to_the_page_holding_the_first_block_shown_nothing_unread_is_skipped
+FAIL test_story_card_layout.gd::test_fixture_every_card_says_what_the_ts_cards_say
+FAIL test_story_card_layout.gd::test_fixture_the_blocks_measured_upright_and_sideways_as_the_ts_measures_them
+FAIL test_story_card_layout.gd::test_fixture_every_card_planned_over_views_upright_and_sideways_as_the_ts_plans_it
+ok   test_story_card_layout.gd::test_fixture_paginate_over_synthetic_blocks_as_the_ts
+ok   test_story_card_layout.gd::test_fixture_plans_over_synthetic_blocks_and_odd_views_as_the_ts
+ok   test_story_card_layout.gd::test_fixture_left_wish_of_as_the_ts
+ok   test_story_card_layout.gd::test_fixture_page_after_replan_over_synthetic_plans_as_the_ts
+FAIL test_story_card_layout.gd::test_fixture_the_scene_draws_turns_its_pages_and_finishes_as_the_ts
+  test_story_card_layout.gd::test_the_longest_scenes_cards_7_7_7_9_fit_on_one_page_on_every_phone_replayed_7_7_goes_on_over_pages_where_it_would_reach_the_prompt: expected 2, got 1 7.7 replayed at 216.0x384.0
+  test_story_card_layout.gd::test_the_longest_scenes_cards_7_7_7_9_fit_on_one_page_on_every_phone_replayed_7_7_goes_on_over_pages_where_it_would_reach_the_prompt: expected 2, got 1 7.7 replayed at 200.0x430.0
+  test_story_card_layout.gd::test_both_endings_at_the_extremes_of_grace_and_standing_end_above_tap_to_continue_on_a_short_phone_over_pages: expected { "THE KNIGHT G0 S0 216x384": 2, "THE KNIGHT G0 S0 200x430": 2, "THE KNIGHT G0 S100 216x384": 2, "THE KNIGHT G0 S100 200x430": 2, "THE KNIGHT G100 S0 216x384": 2, "THE KNIGHT G100 S0 200x430": 2, "THE KNIGHT G100 S100 216x384": 2, "THE KNIGHT G100 S100 200x430": 2, "THE WITNESS G0 S0 216x384": 2, "THE WITNESS G0 S0 200x430": 2, "THE WITNESS G0 S100 216x384": 2, "THE WITNESS G0 S100 200x430": 2, "THE WITNESS G100 S0 216x384": 1, "THE WITNESS G100 S0 200x430": 1, "THE WITNESS G100 S100 216x384": 2, "THE WITNESS G100 S100 200x430": 2 }, got { "THE KNIGHT G0 S0 216x384": 1, "THE KNIGHT G0 S0 200x430": 1, "THE KNIGHT G0 S100 216x384": 1, "THE KNIGHT G0 S100 200x430": 1, "THE KNIGHT G100 S0 216x384": 1, "THE KNIGHT G100 S0 200x430": 1, "THE KNIGHT G100 S100 216x384": 1, "THE KNIGHT G100 S100 200x430": 1, "THE WITNESS G0 S0 216x384": 1, "THE WITNESS G0 S0 200x430": 1, "THE WITNESS G0 S100 216x384": 1, "THE WITNESS G0 S100 200x430": 1, "THE WITNESS G100 S0 216x384": 1, "THE WITNESS G100 S0 200x430": 1, "THE WITNESS G100 S100 216x384": 1, "THE WITNESS G100 S100 200x430": 1 } the pages of each ending
+  test_story_card_layout.gd::test_fixture_every_card_says_what_the_ts_cards_say: expected 5, got 4 ending 0 line 1: text span count
+  test_story_card_layout.gd::test_fixture_every_card_says_what_the_ts_cards_say: expected HE STOOD SILENT WHILE , got NIKETAS ending 0 line 1: span 0 text
+  test_story_card_layout.gd::test_fixture_every_card_says_what_the_ts_cards_say: expected #ffffff, got #ffe23a ending 0 line 1: span 0 colour
+  test_story_card_layout.gd::test_fixture_every_card_says_what_the_ts_cards_say: expected NIKETAS, got  SPOKE. UNDER THE DESK,  ending 0 line 1: span 1 text
+  test_story_card_layout.gd::test_fixture_every_card_says_what_the_ts_cards_say: expected #ffe23a, got #ffffff ending 0 line 1: span 1 colour
+  test_story_card_layout.gd::test_fixture_every_card_says_what_the_ts_cards_say: expected  CALLED THE PILGRIMS TO THEIR OATH, AND UNDER THE DESK HE GAVE THE LINE BACK TO ITS OWNER. ON THE LAWN , got ZAMPANO ending 0 line 1: span 2 text
+  test_story_card_layout.gd::test_fixture_every_card_says_what_the_ts_cards_say: expected #ffffff, got #ffe23a ending 0 line 1: span 2 colour
+  test_story_card_layout.gd::test_fixture_every_card_says_what_the_ts_cards_say: expected BAGNASKIZ, got  GAVE HIM BACK HIS WORDS. ending 0 line 1: span 3 text
+  test_story_card_layout.gd::test_fixture_every_card_says_what_the_ts_cards_say: expected #ffe23a, got #ffffff ending 0 line 1: span 3 colour
+  test_story_card_layout.gd::test_fixture_every_card_says_what_the_ts_cards_say: expected HE KEPT THE FORMS HE SWORE TO, EVEN THE SMALL ONES NOBODY CHECKS. THE CAMP REMEMBERS HIM, MORE OR LESS., got HE KEPT EVEN THE PROMISES NOBODY CHECKED. THE CAMP REMEMBERS HIM. MORE OR LESS. ending 0 line 2: span 0 text
+  test_story_card_layout.gd::test_fixture_every_card_says_what_the_ts_cards_say: expected 5, got 2 ending 1 line 1: text span count
+  test_story_card_layout.gd::test_fixture_every_card_says_what_the_ts_cards_say: expected IN A LULL IN THE LOOTING HE CALLED THE PILGRIMS TO THEIR OATH, IN HIS OWN WORDS, AND UNDER THE DESK HE TOLD IT THAT WAY. ON THE LAWN , got ZAMPANO ending 1 line 1: span 0 text
+  test_story_card_layout.gd::test_fixture_every_card_says_what_the_ts_cards_say: expected #ffffff, got #ffe23a ending 1 line 1: span 0 colour
+  test_story_card_layout.gd::test_fixture_every_card_says_what_the_ts_cards_say: expected BAGNASKIZ, got  SPOKE WHEN THE STREET FELL QUIET. TOMORROW HE CAN DO IT AGAIN. ending 1 line 1: span 1 text
+  test_story_card_layout.gd::test_fixture_every_card_says_what_the_ts_cards_say: expected #ffe23a, got #ffffff ending 1 line 1: span 1 colour
+  test_story_card_layout.gd::test_fixture_every_card_says_what_the_ts_cards_say: expected HE BROKE THE FORMS HE SWORE TO, AND EVERY AUTHORITY FORGAVE HIM. HE HAS NOT QUITE FORGIVEN HIMSELF. THE MARSHAL REMEMBERS WHO SPOKE AGAINST HIM. HE WALKED ON ANYWAY., got EVERYONE FORGAVE HIM. HE HASN'T QUITE MANAGED IT. THE MARSHAL REMEMBERS WHO SPOKE AGAINST HIM. ending 1 line 2: span 0 text
+  test_story_card_layout.gd::test_fixture_every_card_says_what_the_ts_cards_say: expected 5, got 2 ending 2 line 1: text span count
+  test_story_card_layout.gd::test_fixture_every_card_says_what_the_ts_cards_say: expected IN A LULL IN THE LOOTING HE CALLED THE PILGRIMS TO THEIR OATH, IN HIS OWN WORDS, AND UNDER THE DESK HE TOLD IT THAT WAY. ON THE LAWN , got ZAMPANO ending 2 line 1: span 0 text
+  test_story_card_layout.gd::test_fixture_every_card_says_what_the_ts_cards_say: expected #ffffff, got #ffe23a ending 2 line 1: span 0 colour
+  test_story_card_layout.gd::test_fixture_every_card_says_what_the_ts_cards_say: expected BAGNASKIZ, got  SPOKE WHEN THE STREET FELL QUIET. TOMORROW HE CAN DO IT AGAIN. ending 2 line 1: span 1 text
+  test_story_card_layout.gd::test_fixture_every_card_says_what_the_ts_cards_say: expected #ffe23a, got #ffffff ending 2 line 1: span 1 colour
+  test_story_card_layout.gd::test_fixture_every_card_says_what_the_ts_cards_say: expected HE BROKE THE FORMS HE SWORE TO, AND EVERY AUTHORITY FORGAVE HIM. HE HAS NOT QUITE FORGIVEN HIMSELF. THE MARSHAL REMEMBERS WHO SPOKE AGAINST HIM. HE WALKED ON ANYWAY., got EVERYONE FORGAVE HIM. HE HASN'T QUITE MANAGED IT. THE MARSHAL REMEMBERS WHO SPOKE AGAINST HIM. ending 2 line 2: span 0 text
+  test_story_card_layout.gd::test_fixture_every_card_says_what_the_ts_cards_say: expected 5, got 2 ending 3 line 1: text span count
+  test_story_card_layout.gd::test_fixture_every_card_says_what_the_ts_cards_say: expected IN A LULL IN THE LOOTING HE CALLED THE PILGRIMS TO THEIR OATH, IN HIS OWN WORDS, AND UNDER THE DESK HE TOLD IT THAT WAY. ON THE LAWN , got ZAMPANO ending 3 line 1: span 0 text
+  test_story_card_layout.gd::test_fixture_every_card_says_what_the_ts_cards_say: expected #ffffff, got #ffe23a ending 3 line 1: span 0 colour
+  test_story_card_layout.gd::test_fixture_every_card_says_what_the_ts_cards_say: expected BAGNASKIZ, got  SPOKE WHEN THE STREET FELL QUIET. TOMORROW HE CAN DO IT AGAIN. ending 3 line 1: span 1 text
+  test_story_card_layout.gd::test_fixture_every_card_says_what_the_ts_cards_say: expected #ffe23a, got #ffffff ending 3 line 1: span 1 colour
+  test_story_card_layout.gd::test_fixture_every_card_says_what_the_ts_cards_say: expected HE BROKE THE FORMS HE SWORE TO, AND EVERY AUTHORITY FORGAVE HIM. HE HAS NOT QUITE FORGIVEN HIMSELF. THE CAMP REMEMBERS HIM FONDLY. THE DOGS AT THE FENCES WATCH HIM DRINK AND SAY NOTHING., got EVERYONE FORGAVE HIM. HE HASN'T QUITE MANAGED IT. THE CAMP REMEMBERS HIM FONDLY. ending 3 line 2: span 0 text
+  test_story_card_layout.gd::test_fixture_every_card_says_what_the_ts_cards_say: expected 5, got 2 ending 4 line 1: text span count
+  test_story_card_layout.gd::test_fixture_every_card_says_what_the_ts_cards_say: expected IN A LULL IN THE LOOTING HE CALLED THE PILGRIMS TO THEIR OATH, IN HIS OWN WORDS, AND UNDER THE DESK HE TOLD IT THAT WAY. ON THE LAWN , got ZAMPANO ending 4 line 1: span 0 text
+  test_story_card_layout.gd::test_fixture_every_card_says_what_the_ts_cards_say: expected #ffffff, got #ffe23a ending 4 line 1: span 0 colour
+  test_story_card_layout.gd::test_fixture_every_card_says_what_the_ts_cards_say: expected BAGNASKIZ, got  SPOKE WHEN THE STREET FELL QUIET. TOMORROW HE CAN DO IT AGAIN. ending 4 line 1: span 1 text
+  test_story_card_layout.gd::test_fixture_every_card_says_what_the_ts_cards_say: expected #ffe23a, got #ffffff ending 4 line 1: span 1 colour
+  test_story_card_layout.gd::test_fixture_every_card_says_what_the_ts_cards_say: expected HE BROKE THE FORMS HE SWORE TO, AND EVERY AUTHORITY FORGAVE HIM. HE HAS NOT QUITE FORGIVEN HIMSELF. THE CAMP REMEMBERS HIM FONDLY. THE DOGS AT THE FENCES WATCH HIM DRINK AND SAY NOTHING., got EVERYONE FORGAVE HIM. HE HASN'T QUITE MANAGED IT. THE CAMP REMEMBERS HIM FONDLY. ending 4 line 2: span 0 text
+  test_story_card_layout.gd::test_fixture_every_card_says_what_the_ts_cards_say: expected 5, got 2 ending 5 line 1: text span count
+  test_story_card_layout.gd::test_fixture_every_card_says_what_the_ts_cards_say: expected IN A LULL IN THE LOOTING HE CALLED THE PILGRIMS TO THEIR OATH, IN HIS OWN WORDS, AND UNDER THE DESK HE TOLD IT THAT WAY. ON THE LAWN , got ZAMPANO ending 5 line 1: span 0 text
+  test_story_card_layout.gd::test_fixture_every_card_says_what_the_ts_cards_say: expected #ffffff, got #ffe23a ending 5 line 1: span 0 colour
+  test_story_card_layout.gd::test_fixture_every_card_says_what_the_ts_cards_say: expected BAGNASKIZ, got  SPOKE WHEN THE STREET FELL QUIET. TOMORROW HE CAN DO IT AGAIN. ending 5 line 1: span 1 text
+  test_story_card_layout.gd::test_fixture_every_card_says_what_the_ts_cards_say: expected #ffe23a, got #ffffff ending 5 line 1: span 1 colour
+  test_story_card_layout.gd::test_fixture_every_card_says_what_the_ts_cards_say: expected HE KEPT THE FORMS HE SWORE TO, EVEN THE SMALL ONES NOBODY CHECKS. THE MARSHAL REMEMBERS WHO SPOKE AGAINST HIM. HE WALKED ON ANYWAY., got HE KEPT EVEN THE PROMISES NOBODY CHECKED. THE MARSHAL REMEMBERS WHO SPOKE AGAINST HIM. ending 5 line 2: span 0 text
+  test_story_card_layout.gd::test_fixture_every_card_says_what_the_ts_cards_say: expected 5, got 2 ending 6 line 1: text span count
+  test_story_card_layout.gd::test_fixture_every_card_says_what_the_ts_cards_say: expected IN A LULL IN THE LOOTING HE CALLED THE PILGRIMS TO THEIR OATH, IN HIS OWN WORDS, AND UNDER THE DESK HE TOLD IT THAT WAY. ON THE LAWN , got ZAMPANO ending 6 line 1: span 0 text
+  test_story_card_layout.gd::test_fixture_every_card_says_what_the_ts_cards_say: expected #ffffff, got #ffe23a ending 6 line 1: span 0 colour
+  test_story_card_layout.gd::test_fixture_every_card_says_what_the_ts_cards_say: expected BAGNASKIZ, got  SPOKE WHEN THE STREET FELL QUIET. TOMORROW HE CAN DO IT AGAIN. ending 6 line 1: span 1 text
+  test_story_card_layout.gd::test_fixture_every_card_says_what_the_ts_cards_say: expected #ffe23a, got #ffffff ending 6 line 1: span 1 colour
+  test_story_card_layout.gd::test_fixture_every_card_says_what_the_ts_cards_say: expected HE KEPT THE FORMS HE SWORE TO, EVEN THE SMALL ONES NOBODY CHECKS. THE MARSHAL REMEMBERS WHO SPOKE AGAINST HIM. HE WALKED ON ANYWAY., got HE KEPT EVEN THE PROMISES NOBODY CHECKED. THE MARSHAL REMEMBERS WHO SPOKE AGAINST HIM. ending 6 line 2: span 0 text
+  test_story_card_layout.gd::test_fixture_every_card_says_what_the_ts_cards_say: expected 5, got 2 ending 7 line 1: text span count
+  test_story_card_layout.gd::test_fixture_every_card_says_what_the_ts_cards_say: expected IN A LULL IN THE LOOTING HE CALLED THE PILGRIMS TO THEIR OATH, IN HIS OWN WORDS, AND UNDER THE DESK HE TOLD IT THAT WAY. ON THE LAWN , got ZAMPANO ending 7 line 1: span 0 text
+  test_story_card_layout.gd::test_fixture_every_card_says_what_the_ts_cards_say: expected #ffffff, got #ffe23a ending 7 line 1: span 0 colour
+  test_story_card_layout.gd::test_fixture_every_card_says_what_the_ts_cards_say: expected BAGNASKIZ, got  SPOKE WHEN THE STREET FELL QUIET. TOMORROW HE CAN DO IT AGAIN. ending 7 line 1: span 1 text
+  test_story_card_layout.gd::test_fixture_every_card_says_what_the_ts_cards_say: expected #ffe23a, got #ffffff ending 7 line 1: span 1 colour
+  test_story_card_layout.gd::test_fixture_every_card_says_what_the_ts_cards_say: expected HE KEPT THE FORMS HE SWORE TO, EVEN THE SMALL ONES NOBODY CHECKS. THE CAMP REMEMBERS HIM FONDLY. THE DOGS AT THE FENCES WATCH HIM DRINK AND SAY NOTHING., got HE KEPT EVEN THE PROMISES NOBODY CHECKED. THE CAMP REMEMBERS HIM FONDLY. ending 7 line 2: span 0 text
+  test_story_card_layout.gd::test_fixture_every_card_says_what_the_ts_cards_say: expected 5, got 2 ending 8 line 1: text span count
+  test_story_card_layout.gd::test_fixture_every_card_says_what_the_ts_cards_say: expected IN A LULL IN THE LOOTING HE CALLED THE PILGRIMS TO THEIR OATH, IN HIS OWN WORDS, AND UNDER THE DESK HE TOLD IT THAT WAY. ON THE LAWN , got ZAMPANO ending 8 line 1: span 0 text
+  test_story_card_layout.gd::test_fixture_every_card_says_what_the_ts_cards_say: expected #ffffff, got #ffe23a ending 8 line 1: span 0 colour
+  test_story_card_layout.gd::test_fixture_every_card_says_what_the_ts_cards_say: expected BAGNASKIZ, got  SPOKE WHEN THE STREET FELL QUIET. TOMORROW HE CAN DO IT AGAIN. ending 8 line 1: span 1 text
+  test_story_card_layout.gd::test_fixture_every_card_says_what_the_ts_cards_say: expected #ffe23a, got #ffffff ending 8 line 1: span 1 colour
+  ... and 5564 more
+23 tests, 5624 failures

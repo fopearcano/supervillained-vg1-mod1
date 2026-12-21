@@ -237,3 +237,19 @@ Kit = `SV-Bowl/` as committed in `63faa6f`. Port = the live game. The port is au
 | decision | the shared entry cards (`happens`) of 8.1-8.4 are the TS's (13): 8.3's still lists the gang's three tricks and says NO ARMOUR, NO SWORD; 8.4's previews the whole errand and the gate |
 | open (owner) | the `story-8.1` capture differs on purpose (the shorter objective): not recorded |
 | open | the pilgrims' reply without a gesture (13 if a human run asks), the shared entry cards (13), the BOOK rows (13/14), LI RIKE HOMME / LI POVRE CHEVALIER (the owner) |
+
+## After prompt 13 (the framing)
+
+| # | Status |
+|---|---|
+| FINAL-VOICE applied | FRAMING rows: level 7's opening CONSTANTINOPLE, JUNE 1203. (date and place only); level 7's Professor, the two ending frames, the meter table, the other cues and asides as drafted |
+| C-happens | **resolved**: all 37 entry cards are the scene sheets' cues (36 changed here; 1.0's in 02); 8.3's no longer lists the tricks, 8.4's no longer previews the gate, 7.8's no longer contradicts a drowned call, 7.4-7.9's no longer tell their scenes |
+| new | the entry flow: `StoryCards.sub_level_card(ch, sub, replaying, with_chapter)` and `StoryFlow._show_sub` show a fresh level's opening over its first cue on one card (the level card's ground); `level_card` is kept as the TS's (the card fixtures' renderer) and no flow shows it |
+| deviation | level 2's opening: the kit's THE FOURTH CRUSADE. IN HIS DREAM ZAMPANO TAKES CLARI'S PLACE. is 61 characters: past 60 (`StoryCardScene.LONG_TEXT`) a card text is a sideways body and the scene's id and cue would go in the left column under the level, out of reading order; now THE FOURTH CRUSADE. DREAMING, ZAMPANO TAKES CLARI'S PLACE. (57) |
+| new | the recorder's `--chapter=<n>`: a level's `intro` and `professor` re-recorded in `campaign/chapters.json` in place; the literals re-recorded with `--head` for every chapter (the heads' entries numbered by their .gd line: ch1 3, ch8 24 provenance changes, no text change beyond the framing's) |
+| new | the TS's endings' copy kept for the fixtures (`StoryChaptersFixture.TS_ENDING_BODY`, `TS_NOTES`), `ending_card` and `ending_notes` take the copy as a parameter (default the live one) |
+| found | the save's play time is read back by Godot's float parser, not correctly rounded (10.716666666666779 saved, 10.71666666666678 read): a JSON comparison of a long real scene's state with its save differs in the last digit; the new flow test compares completion and flags (the known trap, CLAUDE.md) |
+| gap (story check, observer's view) | with the previews gone: 5.3's brawl no longer says the Venetians and the pilgrims fell out (the objective says GET HOME THROUGH THE BRAWL); 5.5 no longer says nobody sails in winter (level 6's opening says ZARA, WINTER 1202-03.); 7.6's "the dream is running short of faces" is gone (the cards carry the emperors). Pending a human run; 14 if a player misses them |
+| measured | the framing's words: 2,984 -> 378 (happens 2,478 -> 261; openings 242 -> 37; asides 264 -> 80); the endings 69 -> 13 and 56 -> 11 words; the notes 7-18 -> 5-9 words; 53 -> 46 cards between scenes in a whole run (7 taps and 7 glitches fewer); the autopilot never reads cards: the playtests and saves are identical |
+| open (owner) | the `story-professor` capture differs on purpose (level 1's aside): not recorded |
+| open | the BOOK rows kept as remembered lines (14), the last dog's casting (owner), LI RIKE HOMME / LI POVRE CHEVALIER (owner), the pilgrims' reply without a gesture (14 if a human run asks), the reference web build `reference-web-63faa6f/` is not in the restored notes (rebuild it from `63faa6f` for the human comparison) |

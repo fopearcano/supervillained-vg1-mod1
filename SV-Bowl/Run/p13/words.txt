@@ -1,0 +1,5 @@
+before (3bdd0f6) subs 37 happens words 2478 | openings (2-8) 242 | professor (8) 264 | total 2984
+after subs 37 happens words 261 | openings (2-8) 37 | professor (8) 80 | total 378
+ending body: knight 69 -> 13 ; witness 56 -> 11
+notes: high 13->7, mid 17->9, low 18->8, fond 16->5, fair 7->7, marshal 11->7
+cards between the scenes of a whole run: before 37 scene cards + 7 level cards + 8 Professor + 1 ending = 53; after 37 + 8 + 1 = 46 (7 taps and 7 glitches fewer: each of levels 2-8 opens on one card)

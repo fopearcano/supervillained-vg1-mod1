@@ -1,0 +1,30 @@
+
+> supervillained@0.1.0 test
+> bash scripts/godot/test.sh test_framing
+
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[environment-ink] current art: loaded 15/15 delivered zones
+ok   test_framing.gd::test_every_scene_s_entry_card_is_one_short_cue_shown_once_and_not_again_as_a_card_in_its_scene
+FAIL test_framing.gd::test_a_level_entered_fresh_shows_its_opening_over_its_first_scene_on_one_card
+ok   test_framing.gd::test_the_professor_keeps_his_portrait_and_name_over_one_line_and_an_attribution_when_given
+ok   test_framing.gd::test_the_ending_s_title_and_body_follow_the_oath_alone
+ok   test_framing.gd::test_the_notes_pair_one_grace_line_with_one_standing_line_on_both_sides_of_each_threshold
+ok   test_framing.gd::test_the_ending_card_keeps_its_counts_its_meters_and_the_end
+ok   test_framing.gd::test_every_ending_keeps_its_meter_group_together_above_tap_to_continue_upright_and_sideways
+ok   test_framing.gd::test_the_bedtime_thought_is_in_1_5_alone_and_no_framing_card_foreshadows_or_explains_the_last_drink
+  test_framing.gd::test_a_level_entered_fresh_shows_its_opening_over_its_first_scene_on_one_card: expected ["LEVEL 2", "On the edge of dreams", "THE FOURTH CRUSADE. DREAMING, ZAMPANO TAKES CLARI\'S PLACE.", "2.1 ONE STEP FROM JERUSALEM", "WALK TO THE CITY GATE. KEEP YOUR HEAD UP."], got ["LEVEL 2", "On the edge of dreams", "2.1 ONE STEP FROM JERUSALEM", "WALK TO THE CITY GATE. KEEP YOUR HEAD UP."] level 2: one card, the level over the scene
+  test_framing.gd::test_a_level_entered_fresh_shows_its_opening_over_its_first_scene_on_one_card: expected ["#ff5ad6", "#4dff5a", "#ffe23a"], got ["#ff5ad6", "#4dff5a", "#ffffff"] level 2: the level's colours, the scene's title in yellow
+  test_framing.gd::test_a_level_entered_fresh_shows_its_opening_over_its_first_scene_on_one_card: expected ["LEVEL 3", "Venice", "VENICE, SUMMER 1202.", "3.1 LOOK AT THOSE SHIPS", "FOLLOW PIERRE TO THE QUAY."], got ["LEVEL 3", "Venice", "3.1 LOOK AT THOSE SHIPS", "FOLLOW PIERRE TO THE QUAY."] level 3: one card, the level over the scene
+  test_framing.gd::test_a_level_entered_fresh_shows_its_opening_over_its_first_scene_on_one_card: expected ["#ff5ad6", "#4dff5a", "#ffe23a"], got ["#ff5ad6", "#4dff5a", "#ffffff"] level 3: the level's colours, the scene's title in yellow
+  test_framing.gd::test_a_level_entered_fresh_shows_its_opening_over_its_first_scene_on_one_card: expected ["LEVEL 4", "The sea", "AUTUMN 1202. EVERY HORSE IS SEASICK.", "4.1 VENI CREATOR", "LOAD THE GALLEYS BEFORE THE SINGING STARTS."], got ["LEVEL 4", "The sea", "4.1 VENI CREATOR", "LOAD THE GALLEYS BEFORE THE SINGING STARTS."] level 4: one card, the level over the scene
+  test_framing.gd::test_a_level_entered_fresh_shows_its_opening_over_its_first_scene_on_one_card: expected ["#ff5ad6", "#4dff5a", "#ffe23a"], got ["#ff5ad6", "#4dff5a", "#ffffff"] level 4: the level's colours, the scene's title in yellow
+  test_framing.gd::test_a_level_entered_fresh_shows_its_opening_over_its_first_scene_on_one_card: expected ["LEVEL 5", "Zara", "THE SAME CROSS ON HIS BACK AND THEIR TOWERS.", "5.1 A SMALL FAVOUR FOR VENICE", "CARRY WORD BETWEEN THE TWO CAMPS."], got ["LEVEL 5", "Zara", "5.1 A SMALL FAVOUR FOR VENICE", "CARRY WORD BETWEEN THE TWO CAMPS."] level 5: one card, the level over the scene
+  test_framing.gd::test_a_level_entered_fresh_shows_its_opening_over_its_first_scene_on_one_card: expected ["#ff5ad6", "#4dff5a", "#ffe23a"], got ["#ff5ad6", "#4dff5a", "#ffffff"] level 5: the level's colours, the scene's title in yellow
+  test_framing.gd::test_a_level_entered_fresh_shows_its_opening_over_its_first_scene_on_one_card: expected ["LEVEL 6", "The long winter", "ZARA, WINTER 1202-03.", "6.1 SHORT RATIONS", "BRING IN BREAD, WATER AND FIREWOOD."], got ["LEVEL 6", "The long winter", "6.1 SHORT RATIONS", "BRING IN BREAD, WATER AND FIREWOOD."] level 6: one card, the level over the scene
+  test_framing.gd::test_a_level_entered_fresh_shows_its_opening_over_its_first_scene_on_one_card: expected ["#ff5ad6", "#4dff5a", "#ffe23a"], got ["#ff5ad6", "#4dff5a", "#ffffff"] level 6: the level's colours, the scene's title in yellow
+  test_framing.gd::test_a_level_entered_fresh_shows_its_opening_over_its_first_scene_on_one_card: expected ["LEVEL 7", "Constantinople", "CONSTANTINOPLE, JUNE 1203.", "7.1 LOOKING BOTH WAYS", "LOOK AT THE WALLS, ROOFS AND DOMES."], got ["LEVEL 7", "Constantinople", "7.1 LOOKING BOTH WAYS", "LOOK AT THE WALLS, ROOFS AND DOMES."] level 7: one card, the level over the scene
+  test_framing.gd::test_a_level_entered_fresh_shows_its_opening_over_its_first_scene_on_one_card: expected ["#ff5ad6", "#4dff5a", "#ffe23a"], got ["#ff5ad6", "#4dff5a", "#ffffff"] level 7: the level's colours, the scene's title in yellow
+  test_framing.gd::test_a_level_entered_fresh_shows_its_opening_over_its_first_scene_on_one_card: expected ["LEVEL 8", "Back to the Greenzone", "THE DREAM IS COMING APART.", "8.1 FALLING TO PIECES", "COLLECT 16 DREAM SCRAPS. WATCH THE STRAYS."], got ["LEVEL 8", "Back to the Greenzone", "8.1 FALLING TO PIECES", "COLLECT 16 DREAM SCRAPS. WATCH THE STRAYS."] level 8: one card, the level over the scene
+  test_framing.gd::test_a_level_entered_fresh_shows_its_opening_over_its_first_scene_on_one_card: expected ["#ff5ad6", "#4dff5a", "#ffe23a"], got ["#ff5ad6", "#4dff5a", "#ffffff"] level 8: the level's colours, the scene's title in yellow
+8 tests, 14 failures

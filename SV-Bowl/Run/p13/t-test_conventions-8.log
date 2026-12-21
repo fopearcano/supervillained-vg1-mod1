@@ -1,0 +1,12 @@
+
+> supervillained@0.1.0 test
+> bash scripts/godot/test.sh test_conventions
+
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+     conventions: 311 files of godot/src linted, 0 violations
+ok   test_conventions.gd::test_godot_src_follows_the_conventions
+ok   test_conventions.gd::test_class_names_are_unique_and_not_godot_classes
+ok   test_conventions.gd::test_scenes_refer_to_no_art
+ok   test_conventions.gd::test_the_lint_catches_each_rule
+4 tests, 0 failures

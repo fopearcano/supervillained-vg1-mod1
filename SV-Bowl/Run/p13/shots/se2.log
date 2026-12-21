@@ -1,0 +1,4 @@
+  ok   the view is 216x384
+shot story-entry 216x384 -> /home/user/supervillained-vg1-mod1/SV-Bowl/Run/p13/shots/story-entry-432x768.png (draws 160)
+runner screens story-entry: ok (exit 0; 0 errors, 0 warnings logged, 0 environment messages ignored)
+shot: story-entry -> SV-Bowl/Run/p13/shots/story-entry-432x768.png
