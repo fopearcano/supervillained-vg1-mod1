@@ -43,8 +43,12 @@ static func level_card(ch: CampaignTypes.ChapterDef) -> Array:
 
 
 ## A sub-level's card: what happens in it, and a note when it is replayed. The Green Zone walk's
-## (1.0) is one page with its level and what the walk is.
-static func sub_level_card(ch: CampaignTypes.ChapterDef, sub: CampaignTypes.SubLevelDef, replaying: bool) -> Array:
+## (1.0) is one page with its level and what the walk is. `with_chapter` (SV-Bowl prompt 13, FRAMING.md "Entry flow"): a
+## level entered at its first scene, fresh (StoryFlow's with-chapter flag): the level's number, title and opening line
+## (`ch.intro`) head the same card, over the scene's id, title and entry cue, so one card stands where the level's card
+## and the scene's stood one after the other (level_card stays the TS's, which the card fixtures were recorded on).
+static func sub_level_card(ch: CampaignTypes.ChapterDef, sub: CampaignTypes.SubLevelDef, replaying: bool,
+		with_chapter: bool = false) -> Array:
 	var replay_note: Array = [{"text": "REPLAY: THE CAMPAIGN WILL NOT CHANGE", "color": C.cyan}] if replaying else []
 	if sub.green_zone != 0:
 		var green: Array = [
@@ -56,9 +60,15 @@ static func sub_level_card(ch: CampaignTypes.ChapterDef, sub: CampaignTypes.SubL
 		return green
 	var out: Array = [
 		{"text": "LEVEL %s" % StoryCards._template(ch.number), "color": "#9aa4c0"},
+	] if not with_chapter else [
+		{"text": "LEVEL %s" % StoryCards._template(ch.number), "color": C.hotPink, "scale": 3.0, "gap": 6.0},
+		{"text": ch.title, "color": C.green, "scale": 2.0, "gap": 10.0},
+		{"text": Names.with_names(ch.intro, C.white), "color": C.white, "gap": 16.0},
+	]
+	out.append_array([
 		{"text": "%s %s" % [sub.id, sub.title.to_upper()], "color": C.yellow, "scale": 1.0, "gap": 14.0},
 		{"text": Names.with_names(sub.happens, C.white), "color": C.white, "gap": 14.0},
-	]
+	])
 	out.append_array(replay_note)
 	return out
 
@@ -76,19 +86,26 @@ static func professor_card(ch: CampaignTypes.ChapterDef) -> Array:
 	]
 
 
-## The ending (THE KNIGHT or THE WITNESS, decided at 7.8), with what it says about his meters.
-static func ending_card(state: Dictionary) -> Array:
+## The two endings' bodies (SV-Bowl prompt 13, FRAMING.md "After 8.4"; the TS's longer paragraphs were replaced on
+## purpose: DECISIONS.md, "The framing"): "knight" (the oath enforced at 7.8) and "alpha" (THE WITNESS, every other path).
+const ENDING_BODY: Dictionary = {
+	"knight": "ZAMPANO SPOKE WHEN THE STREET FELL QUIET. TOMORROW HE CAN DO IT AGAIN.",
+	"alpha": "NIKETAS SPOKE. UNDER THE DESK, ZAMPANO GAVE HIM BACK HIS WORDS.",
+}
+
+
+## The ending (THE KNIGHT or THE WITNESS, decided at 7.8), with what it says about his meters. `body` and `notes`: the
+## copy (ENDING_BODY, Endings.NOTES; the layout tests hand the TS's, which the TS's card fixtures were recorded on).
+static func ending_card(state: Dictionary, body: Dictionary = ENDING_BODY, notes: Dictionary = Endings.NOTES) -> Array:
 	var e: String = CampaignRules.ending(state)
-	var lines: String = "IN A LULL IN THE LOOTING HE CALLED THE PILGRIMS TO THEIR OATH, IN HIS OWN WORDS, AND UNDER THE DESK HE TOLD IT THAT WAY. ON THE LAWN BAGNASKIZ STEPPED ASIDE AND THE LANE STAYED OPEN. ZAMPANO DID NOT BECOME A HERO. HE WAS A SMALL KNIGHT WHO SAID ONE TRUE THING AT THE RIGHT MOMENT, AND HE IS A SMALL DOG WHO CAN SAY IT AGAIN TOMORROW." \
-		if e == "knight" \
-		else "HE STOOD SILENT WHILE NIKETAS CALLED THE PILGRIMS TO THEIR OATH, AND UNDER THE DESK HE GAVE THE LINE BACK TO ITS OWNER. ON THE LAWN BAGNASKIZ STEPPED ASIDE ANYWAY, AND THE LANE STAYED OPEN. THE GIRL IS WITH HER FAMILY EITHER WAY; WHAT DIFFERS IS THE STORY HE CAN HONESTLY TELL. HE TOLD THAT ONE."
+	var lines: String = str(body["knight"]) if e == "knight" else str(body["alpha"])
 	var book: Dictionary = state["book"]
 	var meters: Dictionary = state["meters"]
 	return [
 		{"text": "THE KNIGHT" if e == "knight" else "THE WITNESS", "color": C.cyan if e == "knight" else "#c8a0ff",
 			"scale": 2.0, "gap": 14.0},
 		{"text": Names.with_names(lines, C.white), "color": C.white, "align": "justify", "gap": 10.0},
-		{"text": Names.with_names(" ".join(Endings.ending_notes(state)), "#c8c0e0"), "color": "#c8c0e0",
+		{"text": Names.with_names(" ".join(Endings.ending_notes(state, notes)), "#c8c0e0"), "color": "#c8c0e0",
 			"align": "justify", "gap": 14.0},
 		{"text": "VALUES: %s  MARVELS: %s" % [StoryCards._template((book["values"] as Array).size()),
 			StoryCards._template((book["marvels"] as Array).size())], "color": C.yellow, "gap": 6.0},

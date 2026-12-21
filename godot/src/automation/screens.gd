@@ -125,6 +125,8 @@ const SCENARIOS: Dictionary[String, String] = {
 	"ending-witness": "recipe_ending",
 	"ending-knight-landscape": "recipe_ending",
 	"ending-witness-landscape": "recipe_ending",
+	"story-entry": "recipe_story_entry",
+	"story-entry-landscape": "recipe_story_entry",
 	"mg-parade-landscape": "recipe_mg",
 	"mg-rowing-landscape": "recipe_mg",
 	"mg-parade-retry-landscape": "recipe_mg",
@@ -1351,6 +1353,34 @@ func recipe_ending() -> bool:
 	step(ENDING_AFTER)
 	if top_kind() != "StoryCardScene":
 		return fail("the ending's card closed (%s)" % top_kind())
+	return await shot(_wanted)
+
+
+## A level entered fresh (SV-Bowl prompt 13, no TS twin: the TS showed the level's card and the scene's one after the
+## other), shots story-entry and story-entry-landscape: the game booted on its title, the story's campaign replaced by one
+## with level 1 finished, then what CONTINUE does (`_continue_story`): one card, LEVEL 2, its title and opening over 2.1's
+## id, title and cue, on the level card's ground; ENDING_AFTER steps, the shot. The full game only.
+func recipe_story_entry() -> bool:
+	if Edition.is_greenzone():
+		return fail("screens: %s is the full game's (the edition has no story)" % args.scenario)
+	var bridge: Node = Runner.sv()
+	var story: Variant = bridge.get("story") if bridge != null else null
+	if not story is StoryFlow:
+		return fail("no story flow (Sv.story)")
+	var flow_story: StoryFlow = story as StoryFlow
+	var st: Dictionary = CampaignRules.new_campaign()
+	for sub: CampaignTypes.SubLevelDef in Chapters.CHAPTERS[0].sub_levels:
+		CampaignRules.mark_complete(st, sub.id)
+	flow_story.state = st
+	flow_story._continue_story()
+	if top_kind() != "StoryCardScene":
+		return fail("the level's card did not open (%s)" % top_kind())
+	var sideways: bool = args.scenario.ends_with(LANDSCAPE_SUFFIX)
+	check(sideways == (game.width > game.height), "the view is %sx%s" % [JsNumber.to_str(game.width),
+		JsNumber.to_str(game.height)])
+	step(ENDING_AFTER)
+	if top_kind() != "StoryCardScene":
+		return fail("the level's card closed (%s)" % top_kind())
 	return await shot(_wanted)
 
 

@@ -210,8 +210,69 @@ func test_names_colors_whole_word_names_and_their_possessive_not_other_words() -
 ## happens, source and green_zone, in order.
 ## Sub-levels whose entry card `happens` was rewritten on purpose since the switch-over (the TS's text stays in the fixture:
 ## the card layouts were recorded on it). The live copy must be exactly this, and this must differ from the TS's. SV-Bowl
-## prompt 02: 1.0's entry card is the one cue (DECISIONS.md, "The park and the neighbourhood").
-const DELIBERATE_HAPPENS: Dictionary = {"1.0": "EAT THE TREATS BEFORE HUNGER WINS."}
+## prompt 02: 1.0's entry card is the one cue (DECISIONS.md, "The park and the neighbourhood"); prompt 13: every other
+## scene's is its entry cue (the scene sheets' "Entry cue"; DECISIONS.md, "The framing").
+const DELIBERATE_HAPPENS: Dictionary = {
+	"1.0": "EAT THE TREATS BEFORE HUNGER WINS.",
+	"1.1": "WALK TO THE IVY GATE. KEEP YOUR HEAD UP.",
+	"1.2": "FOLLOW YOUR FATHER INTO THE STUDY.",
+	"1.3": "REACH THE WATER BOWL.",
+	"1.4": "GET CLOSE AND BARK THE TWO BULLIES AWAY.",
+	"1.5": "FIND YOUR BED UNDER THE DESK.",
+	"2.1": "WALK TO THE CITY GATE. KEEP YOUR HEAD UP.",
+	"2.2": "SHOUT YOUR VOW WHEN FULK PAUSES.",
+	"2.3": "BARK JACK AND HIS LADS OFF THE ROAD.",
+	"3.1": "FOLLOW PIERRE TO THE QUAY.",
+	"3.2": "TAKE THE BOWL ROUND THE TENTS.",
+	"3.3": "TAKE THE MARSHAL'S PLACE AT THE FRONT.",
+	"3.4": "GATHER THE BOATS' FOOD FOR PIERRE'S MEN.",
+	"4.1": "LOAD THE GALLEYS BEFORE THE SINGING STARTS.",
+	"4.2": "ROW GENTLY. BRING THE HAY AND WATER ALONGSIDE.",
+	"4.3": "ASK FOUR MEN WHERE THE FLEET IS GOING.",
+	"5.1": "CARRY WORD BETWEEN THE TWO CAMPS.",
+	"5.2": "CLIMB THE LADDER. DODGE THE STONES.",
+	"5.3": "HEAR THE ABBOT, THE MARSHAL AND THE VENETIAN.",
+	"5.4": "WRITE THE BARONS' LETTER AND READ IT ALOUD.",
+	"5.5": "CARRY THE LAST SAIL INTO THE STOREHOUSE.",
+	"6.1": "BRING IN BREAD, WATER AND FIREWOOD.",
+	"6.2": "FOLLOW THE TALK FROM THE COOK TO THE COUNCIL.",
+	"6.3": "FOLLOW PIERRE TO THE DISSENTERS' CAMP.",
+	"7.1": "LOOK AT THE WALLS, ROOFS AND DOMES.",
+	"7.2": "FOLLOW THE DOGE'S BANNER ASHORE.",
+	"7.3": "STAY LEVEL WITH PIERRE. RIDE AT HIS CALL.",
+	"7.4": "EXPLORE THE CITY WITH WATSON. LOOK AROUND.",
+	"7.5": "CARRY THE CHESTS OUT OF THE PALACE.",
+	"7.6": "WALK WITH THE ENVOYS. DO NOT RUN.",
+	"7.7": "SWEAR THE OATH. DROP AND HOLD THE BRIDGE.",
+	"7.8": "LOOK AT THE GREAT CHURCH AND THE HIPPODROME.",
+	"7.9": "THE LAMP FROM NIKETAS'S COURTYARD. DECLARE IT OR HIDE IT.",
+	"8.1": "COLLECT 16 DREAM SCRAPS. WATCH THE STRAYS.",
+	"8.2": "LOOK AROUND THE STUDY.",
+	"8.3": "TAKE THE DIRECT PATH TO THE BOWL. WALK.",
+	"8.4": "CARRY THE BALL. EAT 27 TREATS ON THE WAY.",
+}
+## Levels whose opening (`intro`, the first card of a level entered fresh) and Professor's aside were rewritten on
+## purpose (SV-Bowl prompt 13: FRAMING.md, with FINAL-VOICE.md's level 7 opening; DECISIONS.md, "The framing"). Level
+## 1's opening is never shown (its first scene is the park's own page) and stays the TS's.
+const DELIBERATE_INTRO: Dictionary = {
+	2: "THE FOURTH CRUSADE. DREAMING, ZAMPANO TAKES CLARI'S PLACE.",
+	3: "VENICE, SUMMER 1202.",
+	4: "AUTUMN 1202. EVERY HORSE IS SEASICK.",
+	5: "THE SAME CROSS ON HIS BACK AND THEIR TOWERS.",
+	6: "ZARA, WINTER 1202-03.",
+	7: "CONSTANTINOPLE, JUNE 1203.",
+	8: "THE DREAM IS COMING APART.",
+}
+const DELIBERATE_PROFESSOR: Dictionary = {
+	1: "CLARI USUALLY HEARD ABOUT DECISIONS AFTERWARDS.",
+	2: "VILLEHARDOUIN SIGNED FOR THE SHIPS. LITTLE KNIGHTS LIKE CLARI HAD TO PAY.",
+	3: "THE MARSHAL SAYS THEY OWED 34,000 MARKS. CLARI SAYS 36,000.",
+	4: "ONLY THE GREAT MEN KNEW THE PLAN, SAYS CLARI.",
+	5: "EVEN OUR TWO CHRONICLERS DISAGREE ABOUT WHO WAS ABSOLVED.",
+	6: "A PRINCE PROMISED TWO HUNDRED THOUSAND MARKS. YOU WOULD HAVE BELIEVED HIM TOO.",
+	7: "NO HARM, SAYS CLARI. ASK NIKETAS IN HIS OWN DOORWAY.",
+	8: "CLARI SWORE HE TOLD THE TRUTH. I THINK HE BELIEVED IT.",
+}
 
 
 func test_the_fixture_s_chapters_are_the_real_ones() -> void:
@@ -227,11 +288,19 @@ func test_the_fixture_s_chapters_are_the_real_ones() -> void:
 		check_eq(g.number, w.number, at + ": number")
 		check_eq(g.title, w.title, at + ": title")
 		check_eq(g.menu_title, w.menu_title, at + ": menu title")
-		check_eq(g.intro, w.intro, at + ": intro")
+		if DELIBERATE_INTRO.has(w.number):
+			check_eq(g.intro, DELIBERATE_INTRO[w.number], at + ": intro (changed on purpose)")
+			check(g.intro != w.intro, at + ": the list names a level whose opening still equals the TS's")
+		else:
+			check_eq(g.intro, w.intro, at + ": intro")
 		check_eq(g.cast, w.cast, at + ": cast")
 		check_eq(g.theme, w.theme, at + ": theme")
 		check_eq(g.music, w.music, at + ": music")
-		check_eq(g.professor, w.professor, at + ": the Professor's aside")
+		if DELIBERATE_PROFESSOR.has(w.number):
+			check_eq(g.professor, {"text": DELIBERATE_PROFESSOR[w.number]}, at + ": the Professor's aside (changed on purpose)")
+			check(g.professor["text"] != w.professor["text"], at + ": the list names a level whose aside still equals the TS's")
+		else:
+			check_eq(g.professor, w.professor, at + ": the Professor's aside")
 		check_eq(g.professor.keys(), w.professor.keys(), at + ": the aside's keys")
 		check_eq(g.sub_levels.size(), w.sub_levels.size(), at + ": its sub-levels")
 		for j: int in mini(g.sub_levels.size(), w.sub_levels.size()):
@@ -251,6 +320,7 @@ func test_the_fixture_s_chapters_are_the_real_ones() -> void:
 			check(not ws.script_fn.is_valid(), ws.id + ": the fixture's, none")
 			subs += 1
 	check_eq(subs, 37, "the 37 sub-levels")
+	check_eq(DELIBERATE_HAPPENS.size(), 37, "every scene's entry card is its cue")
 
 
 # --- COUCH against the TS (fixtures couch/*) ------------------------------------------------------------------------

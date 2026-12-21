@@ -446,11 +446,13 @@ func test_goes_on_over_pages_exactly_when_its_one_page_would_end_under_tap_to_co
 
 
 func test_the_longest_scenes_cards_7_7_7_9_fit_on_one_page_on_every_phone_replayed_7_7_goes_on_over_pages_where_it_would_reach_the_prompt() -> void:
+	# The TS's chapters (_chapters(): the longest cards are the TS's; SV-Bowl prompt 13 made every live entry card one
+	# short cue, test_framing.gd).
+	var ts: Array[CampaignTypes.ChapterDef] = _chapters()
 	for id: String in ["7.7", "7.9"]:
 		# const { chapter, index } = findSubLevel(id)!
-		var found: Dictionary = Chapters.find_sub_level(id)
-		var chapter: CampaignTypes.ChapterDef = found["chapter"]
-		var sub: CampaignTypes.SubLevelDef = chapter.sub_levels[int(found["index"])]
+		var chapter: CampaignTypes.ChapterDef = StoryChaptersFixture.chapter(ts, int(id.get_slice(".", 0)))
+		var sub: CampaignTypes.SubLevelDef = StoryChaptersFixture.sub_level(ts, id)
 		for replaying: bool in [false, true]:
 			for v: Array in UPRIGHT_VIEWS:
 				var w: float = v[0]
@@ -474,7 +476,8 @@ func test_both_endings_at_the_extremes_of_grace_and_standing_end_above_tap_to_co
 				(s["meters"] as Dictionary)["grace"] = grace
 				(s["meters"] as Dictionary)["standing"] = standing
 				(s["meters"] as Dictionary)["supervillained"] = 99.0
-				var lines: Array = StoryCards.ending_card(s)
+				# The TS's copy (the pages below are the TS's; the live copy's: test_framing.gd).
+				var lines: Array = StoryCards.ending_card(s, StoryChaptersFixture.TS_ENDING_BODY, StoryChaptersFixture.TS_NOTES)
 				check_eq((lines[0] as Dictionary)["text"], "THE KNIGHT" if oath == "enforced" else "THE WITNESS", oath)
 				for v: Array in [[216, 384], [200, 430]]:
 					var w: float = v[0]
@@ -622,7 +625,9 @@ static func _card_lines(chapters: Array[CampaignTypes.ChapterDef], kind: String,
 				if sub.id == id:
 					return StoryCards.sub_level_card(ch, sub, bool(args[1]))
 		"ending":
-			return StoryCards.ending_card(_state_of(args[0]))
+			# The TS's copy (SV-Bowl prompt 13 rewrote the live one on purpose: test_framing.gd).
+			return StoryCards.ending_card(_state_of(args[0]), StoryChaptersFixture.TS_ENDING_BODY,
+				StoryChaptersFixture.TS_NOTES)
 	push_error("test_story_card_layout: a card of kind %s" % kind)
 	return []
 

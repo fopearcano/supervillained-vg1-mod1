@@ -289,18 +289,44 @@ references in `STORY-SOURCES.md`); what the dream makes of it. *Adaptation* = in
 | 8.3 The vanguard of the lawn | Walk the direct path to the bowl at a walk; Sbrimbrulòn and Confusione fall in beside him and wait if he flinches; Bagnaskiz steps aside; drink and leave the bowl where any dog can reach it. Value *Resistance*. SV-Bowl 12, **the pair of 1.3**: nothing to read before the walk (NO ARMOUR. AT A WALK, TO THE BOWL.); the lawn as 1.3 left it (the bowl where Watson dragged it, Bagnaskiz over it at the toll's stand turned to it, Jack where he sprang from, Watson at its far side); once the pug is on the view, his paw comes down over the bowl and the same four words, YOU KNOW THE TOLL., over him, once (the longer form, Jack's PAAARDON and Watson's OOPS are cut; Watson leans to the bowl); a flinch and the friends wait (HE FLINCHES. THEY WAIT FOR HIM), on again and they follow; no bark or press moves the pug: once the demand has been up a second and he walks on within reach, the pug lifts his paw and steps aside to the lane's upper edge, beside his way, Jack steps back, and a beat later Watson mutters MAN. HE STEPPED ASIDE. over himself (the pug's retreat is silent); the approach ends once the pug stands aside (the way clear), and the last of the way is the player's: DRINK. LEAVE THE BOWL FOR THE NEXT DOG. (no running), DRINK only within 1.6 tiles moves the bowl back to the rim (13.5, 3.5), once, with Resistance, Supervillained +25 and `lawnHeld`; THE LANE STAYS OPEN. is cut; the glitch, the flash, the title YOU HAVE BEEN / SUPER VILLAINED and THERE WAS A BOWL, AND ANY DOG COULD REACH IT. The same with or without the paw offered in 1.3. | — | Pierre's walk (7.3) on the lawn. YOU HAVE BEEN SUPERVILLAINED. The staging as 1.3's (adaptation). |
 | 8.4 At Santina's gate, again | Errand on the long way round to her gate (`longWayRound`: lanes, walled gardens, the park and its pond, the common lawn), the Green Zone as it was in the morning, with her ball in his mouth: eat the treats (27 of 34) and bark off five strays and two cats (bark only, six hearts). Back at the gate with the ball he ran off with ("I HAD ACCEPTED ITS LOSS"). He tells her his day, up to the ladies on the walls; she asks who heard them. Push the ball through the bars; this time he does not run. "Thank you, Zampanò" (and, if he ran off in 1.4: "STATISTICALLY, THAT IS ALMOST A MEANING"). If he barked them off in 1.4, Gomona and Menomale come down the lane, see him and run. SV-Bowl 12: the arrival card and the briefing's voice line cut; BARK TWICE / ROUND BUTTON, DOUBLE TAP OVER BUTTONS, OR B. DRIVE OFF A STRAY.; MMF. NO SWORD. JUST ME. over him as the walk starts; EAT TREATS. BARK OFF STRAYS AND CATS. (twelve of the 34 on two forks of the north half, each a faster line past a stray and a safer turn round him, `Ch8.LONG_WAY_FORKS`; 22 scattered by the seed as before; 27 to eat; no forage besides); at the gate (its card, the pose's caption and her first line cut) the bowl stands at the rim where 8.3 left it (staged again on the reloaded lawn if the stage has none: a prop, nothing to press); HOW WAS YOUR DAY?; on `vanguard` THEY WERE SHOUTING. WE WENT ON. AT A WALK.; AND THE LADIES ON THE WALLS... THEY THOUGHT I LOOKED LIKE AN ANGEL.; WHO HEARD THEM?; PUSH THE BALL THROUGH THE BARS. (away from it, a pose); the rolling caption cut; THANK YOU, ZAMPANO. / I STAYED.; the statistic on `ranOff`; on `bulliesRouted` Gomona's UGH. THE BARKER. and Menomale's IT'S HIM AGAIN! over them as they come and run, then THEY HAVEN'T BEEN NEAR MY GATE SINCE THIS MORNING. I WAS BORED. IT WAS NICE.; AND WHO TOLD YOU THEY SAID THAT?; no answer and no caption: he opens his mouth, the view takes in the bowl, him and Santina, and Sbrimbrulòn walks up to the bowl and drinks (1.3's sip, the paw-down clip; the crowd's dog of the TS had no clip a sip could be seen in) while she waits; CUT.; the question kept without its AND. | His story of the ladies is his version of Clari 47. | Her question stays unanswered. The bullies' return is adaptation; so are the long way round, its treats, strays and cats, and the last dog's drink. |
 
+## The reading between scenes
+
+SV-Bowl prompt 13 (the kit's `FRAMING.md`; DECISIONS.md, "The framing"). What StoryFlow shows around the scenes:
+
+- **A scene's entry card** (`happens`, `StoryCards.sub_level_card`) is one short cue, the scene's own first task, in
+  every scene (1.0's since prompt 02): no plot preview, never repeated as a card inside the scene. Its card is LEVEL N in
+  grey, the scene's id and title, the cue (and REPLAY: THE CAMPAIGN WILL NOT CHANGE on a replay).
+- **A level entered fresh at its first scene** (NEW GAME's level 1 aside: its first scene is the park's own page) shows
+  one card, on the level card's ground: LEVEL N, the level's title, its opening line, then the scene's id, title and
+  cue; the TS showed the level's card and the scene's one after the other. A level resumed in the middle (CONTINUE, a
+  migrated save's next scene), a replay and a direct entry (`?story=`) show no opening. The openings: 2 THE FOURTH
+  CRUSADE. DREAMING, ZAMPANO TAKES CLARI'S PLACE. (the kit's IN HIS DREAM ZAMPANO ... is 61 characters: past 60 it would
+  be a sideways card's body and put the scene's cue out of reading order); 3 VENICE, SUMMER 1202.; 4 AUTUMN 1202. EVERY
+  HORSE IS SEASICK.; 5 THE SAME CROSS ON HIS BACK AND THEIR TOWERS.; 6 ZARA, WINTER 1202-03.; 7 CONSTANTINOPLE, JUNE
+  1203. (date and place only: 7.1 shows the city looking back); 8 THE DREAM IS COMING APART.
+- **Professor Bearder after each level** (his portrait, after the save and the logo): one observation the player
+  could not learn by looking. 1 CLARI USUALLY HEARD ABOUT DECISIONS AFTERWARDS.; 2 VILLEHARDOUIN SIGNED FOR THE SHIPS.
+  LITTLE KNIGHTS LIKE CLARI HAD TO PAY.; 3 THE MARSHAL SAYS THEY OWED 34,000 MARKS. CLARI SAYS 36,000.; 4 ONLY THE GREAT
+  MEN KNEW THE PLAN, SAYS CLARI.; 5 EVEN OUR TWO CHRONICLERS DISAGREE ABOUT WHO WAS ABSOLVED.; 6 A PRINCE PROMISED TWO
+  HUNDRED THOUSAND MARKS. YOU WOULD HAVE BELIEVED HIM TOO.; 7 NO HARM, SAYS CLARI. ASK NIKETAS IN HIS OWN DOORWAY.;
+  8 CLARI SWORE HE TOLD THE TRUTH. I THINK HE BELIEVED IT.
+
 ## Endings
 
-Decided only by 7.8 (`ending()` in `systems/campaign/rules.gd`); Grace and Standing add a line each.
+Decided only by 7.8 (`ending()` in `systems/campaign/rules.gd`); Grace and Standing add a line each. Shown after the
+Professor's last aside; the shared SUPERVILLAINED moment is 8.3's, on both paths.
 
-- **THE KNIGHT** (`oath: enforced`): he called the pilgrims to their oath in his own words and tells
-  it that way under the desk. Not a hero: a small knight who said one true thing at the right
-  moment.
-- **THE WITNESS** (internal key `alpha`, kept for save compatibility): he stood silent while
-  Niketas called them, and under the desk he gives the line back to its owner. The girl is with
-  her family either way; what differs is the story he can honestly tell.
+- **THE KNIGHT** (`oath: enforced`): ZAMPANO SPOKE WHEN THE STREET FELL QUIET. TOMORROW HE CAN DO IT AGAIN.
+- **THE WITNESS** (internal key `alpha`, kept for save compatibility; every other state: no call, or calls lost in the
+  noise): NIKETAS SPOKE. UNDER THE DESK, ZAMPANO GAVE HIM BACK HIS WORDS. Not a failure: the girl is with her family
+  either way; what differs is the story he can honestly tell.
 
-In both, Bagnaskiz steps aside on the lawn and the lane stays open.
+Then one Grace line and one Standing line (`Endings.ending_notes`, thresholds in `Config.STORY.GRACE` and
+`STANDING`): Grace 70 and over HE KEPT EVEN THE PROMISES NOBODY CHECKED., 40 and over HE KEPT MOST. THE REST NEEDS A
+LONG EXPLANATION., below EVERYONE FORGAVE HIM. HE HASN'T QUITE MANAGED IT.; Standing 60 and over THE CAMP REMEMBERS HIM
+FONDLY., 35 and over THE CAMP REMEMBERS HIM. MORE OR LESS., below THE MARSHAL REMEMBERS WHO SPOKE AGAINST HIM.; then
+the Values and Marvels counts, Supervillained and Grace, THE END, and the story's menu. Neither the bodies nor the notes
+explain the lawn or the last drink: the player has just seen them.
 
 ## Old → new (save version 2 → 3)
 

@@ -7029,3 +7029,31 @@ ledger `STATUS.md`, `FILES.md`, the phases, the working notes). What phase 18 de
   4.9 s as before, reading 7.2 -> 6.2 s, 158 -> 114 words (159 -> 112 on Niketas's branch); 8.3 walk 2.7 -> 3.6 s, reading 5.0 -> 1.0 s, 68 -> 11 words; 8.4 walk 114.0 -> 122.0 s, reading 10.8 -> 5.4 s, 291 -> 101 words, the
   watched beats (the bullies' passage and the drink) 3.4 -> 10.3 s. In the whole-run playtests level 8's action time is 222 s against 215 (first) and 226 s against 217 (random); the game 35.7 and 36.0 min as before. The shared entry
   cards (`happens`) of 8.1-8.4 are the TS's (prompt 13): 8.3's still lists the gang's three tricks, 8.4's the whole errand and the gate.
+
+## The framing: the entry cards, the level openings, the Professor and both endings (SV-Bowl prompt 13, 2026-12-21; the owner's kit, not yet seen)
+
+- **What changed on purpose** (the kit's `FRAMING.md` with `FINAL-VOICE.md`'s FRAMING rows; docs/STORY.md, "The reading between scenes" and "Endings"): every scene's entry card (`happens`) is its scene
+  sheet's entry cue, one short line (1.0's since prompt 02; the other 36 were the TS's previews of the whole scene, 2,478 words in all, now 261: 8.3's no longer lists the gang's tricks, 8.4's no longer previews the gate, 7.8's no
+  longer contradicts a drowned call, 7.4-7.9's no longer tell their scenes). **A level entered fresh at its first scene shows one card**: LEVEL N, the level's title and its opening line over the scene's id, title and cue, on the
+  level card's ground (`StoryCards.sub_level_card(..., with_chapter)`, `StoryFlow._show_sub`); the TS showed the level's card, a glitch, then the scene's card (7 cards, 7 taps and 7 glitches fewer in a whole run). The same flag
+  as before decides it: NEW GAME, CONTINUE at a level's first scene, the end of the previous level and the level's screen for a first scene not yet played; a level resumed in the middle, a migrated save's next scene, a replay
+  and a direct entry (`?story=`) show no opening. 1.0's park page, the briefing, the replay note, the save before the logo, the logo, the Professor's portrait, the ending's place and the menu are as they were; the migration
+  notices are untouched.
+- **The openings** (`ch.intro`, levels 2-8; level 1's is never shown, its first scene being the park's page, and stays the TS's): FRAMING's lines; level 7's is CONSTANTINOPLE, JUNE 1203. (FINAL-VOICE: 7.1 shows the city looking
+  back); **level 2's is THE FOURTH CRUSADE. DREAMING, ZAMPANO TAKES CLARI'S PLACE.** where the kit has ...IN HIS DREAM ZAMPANO TAKES...: that is 61 characters, and a card text past 60 is a sideways card's body, which would put
+  the scene's id and cue in the left column under the level's title, out of reading order (the kit's own note: shortened text can change columns in landscape).
+- **The Professor's eight asides** are FRAMING's one observations (264 words in all, now 80), the portrait and his name as before (an `after` attribution would still show).
+- **The endings**: THE KNIGHT ZAMPANO SPOKE WHEN THE STREET FELL QUIET. TOMORROW HE CAN DO IT AGAIN.; THE WITNESS NIKETAS SPOKE. UNDER THE DESK, ZAMPANO GAVE HIM BACK HIS WORDS. (`StoryCards.ENDING_BODY`; the TS's
+  paragraphs, 69 and 56 words, explained the lawn and called the witness silent, which a drowned call makes untrue). The notes are FRAMING's meter copy, one Grace line and one Standing line (`Endings.NOTES`; the thresholds 40/70
+  and 35/60 stay `Config.STORY`'s; the TS's FOND note explained the drink). The title follows the 7.8 oath alone, the internal `alpha` kept; the counts, the meters, THE END and the menu as before; every ending fits on one page on
+  every view, upright and sideways, its notes, counts and meters together above TAP TO CONTINUE (the TS's went on over two pages on most phones).
+- **Fixtures, recorded Godot-side**: `npm run record-chapters -- --meta=<the level's ids> --literals=chN --head --chapter=N` for each level (`campaign/chapters.json`: the 36 `happens`, the seven openings and the eight asides;
+  `literals/ch1-8.json`: the changed strings, and the heads' entries numbered by their .gd line as the recorder does). The recorder's new `--chapter=<n>` writes a level's `intro` and `professor` in place. The TS's chapters
+  (`story_chapters/chapters.json`) and card layouts stay as recorded: `test_summary.gd` lists the deliberate differences (`DELIBERATE_HAPPENS` (37), `DELIBERATE_INTRO`, `DELIBERATE_PROFESSOR`); the card and meter fixtures are
+  held to the TS's endings' copy (`StoryChaptersFixture.TS_ENDING_BODY`, `TS_NOTES`, passed to `ending_card` and `ending_notes`), the 7.7/7.9 and endings' page tests to the TS's chapters; `test_errand.gd`'s five toll scenes (2.2, 3.2, 5.2, 6.1, 7.9) no longer need BAGNASKIZ on their card (it was the TS's preview; the toll stays conditional and is met in
+  play), only the short cue and the source's ADAPTATION. New: `test_framing.gd`; in
+  `test_story_flow.gd` the entry tests read the one card, every level's fresh and mid-level entry on the game's chapters, and the end after the real 8.4 (the drink, CUT, the logo over the frozen gate with the dog at the rim,
+  the Professor, the ending by the oath, the menu). New screenshot scenarios `story-entry` and `story-entry-landscape`.
+- **Pixel captures:** `story-professor` (level 1's aside) differs by design: not recorded with this change, it waits for the owner's OK. **Not done / pending:** every human observation (whether the cues and the one-line
+  openings orient a new player without the old previews, whether the short endings land after the last drink, and the reading time a person saves: about 2,600 fewer words of forced reading between scenes; the autopilot never
+  read these cards, so its action time and the playtests do not move).

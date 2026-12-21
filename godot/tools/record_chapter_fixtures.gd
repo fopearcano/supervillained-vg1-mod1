@@ -24,6 +24,9 @@ extends SceneTree
 ## - `--head` (SV-Bowl prompt 03): the range also takes the head of the chapter file, the strings above its first sub-level's
 ##   function (the level's errand tables, its intro and cast: ch2.gd's ALMS_ERRAND), whose first entries the TS recorded before
 ##   the first `happens`; only with the chapter's first sub-level in the range.
+## - with `--chapter=<n>[,<n>]` (SV-Bowl prompt 13): those levels' `intro` and Professor's aside (`professor`) in
+##   `campaign/chapters.json` replaced by the live ones in place (the level's line: its other fields and the file's format
+##   kept); `story_chapters/chapters.json` is not written (test_summary lists the deliberate differences).
 ## `--check`: only compare (exit 1 if a file would change). Without `--meta` the `chapters.json` metadata is not written: a
 ## change of a title, `happens` or `source` is a separate deliberate act.
 ## The file format is the dump's: `{"source":...,"cases":[` then one case per line, `]}`; a case through JsJson.stringify.
@@ -42,6 +45,7 @@ func _init() -> void:
 	var only: Array[String] = []
 	var literals: Array[String] = []
 	var meta: Array[String] = []
+	var levels: Array[int] = []
 	var check: bool = false
 	var with_head: bool = false
 	for a: String in args:
@@ -51,6 +55,9 @@ func _init() -> void:
 			literals.append(a.substr(11))
 		elif a.begins_with("--meta="):
 			meta.assign(a.substr(7).split(",", false))
+		elif a.begins_with("--chapter="):
+			for n: String in a.substr(10).split(",", false):
+				levels.append(int(n))
 		elif a == "--check":
 			check = true
 		elif a == "--head":
@@ -59,8 +66,8 @@ func _init() -> void:
 			push_error("record_chapter_fixtures: unknown argument %s" % a)
 			quit(2)
 			return
-	if only.is_empty() and meta.is_empty():
-		push_error("record_chapter_fixtures: --only=<id>[,<id>] or --meta=<id> is required")
+	if only.is_empty() and meta.is_empty() and levels.is_empty():
+		push_error("record_chapter_fixtures: --only=<id>[,<id>], --meta=<id> or --chapter=<n> is required")
 		quit(2)
 		return
 	var tests: GDScript = load(TESTS)
@@ -88,6 +95,8 @@ func _init() -> void:
 		changed += _literals(tests, stem, range_ids, old_happens, check, with_head)
 	for id: String in meta:
 		changed += _meta(id, old_happens, check)
+	for n: int in levels:
+		changed += _chapter_meta(n, check)
 	print("record_chapter_fixtures: %s %d file(s)" % ["would change" if check else "wrote", changed])
 	quit(1 if check and changed > 0 else 0)
 
@@ -143,6 +152,47 @@ func _meta(id: String, old_happens: Dictionary, check: bool) -> int:
 		f.close()
 		print("record_chapter_fixtures: wrote %s (%s)" % [name, id])
 	return changed
+
+
+## Level `n`'s `intro` and `professor` in campaign/chapters.json replaced by the live chapter's (the run from `"intro":`
+## to the end of its string, and from `"professor":` to `,"subLevels":`, edited in place on the level's line). 1 if the
+## file changed (or would).
+func _chapter_meta(n: int, check: bool) -> int:
+	var ch: CampaignTypes.ChapterDef = null
+	for c: CampaignTypes.ChapterDef in Chapters.CHAPTERS:
+		if c.number == n:
+			ch = c
+	if ch == null:
+		push_error("record_chapter_fixtures: no level %d" % n)
+		return 0
+	var name: String = META_FILES[0]
+	var path: String = FIXTURES + name
+	var old: String = FileAccess.get_file_as_string(path)
+	var head: String = "{\"number\":%d," % n
+	var at: int = old.find(head)
+	if at < 0 or old.find(head, at + 1) >= 0:
+		push_error("record_chapter_fixtures: %s: the line of level %d is not there exactly once" % [name, n])
+		return 0
+	var line_end: int = old.find("\n", at)
+	var i_at: int = old.find(",\"intro\":", at)
+	var p_at: int = old.find(",\"professor\":", at)
+	var s_at: int = old.find(",\"subLevels\":", at)
+	if i_at < 0 or p_at < 0 or s_at < 0 or s_at > line_end or not (i_at < p_at and p_at < s_at):
+		push_error("record_chapter_fixtures: %s: level %d's intro, professor or subLevels not found" % [name, n])
+		return 0
+	var i_end: int = _string_end(old, i_at + 9)
+	var text: String = old.substr(0, i_at) + ",\"intro\":" + JsJson.quote(ch.intro) + old.substr(i_end, p_at - i_end) \
+		+ ",\"professor\":" + JsJson.stringify(ch.professor) + old.substr(s_at)
+	if text == old:
+		return 0
+	if check:
+		print("record_chapter_fixtures: %s would change (level %d)" % [name, n])
+		return 1
+	var f: FileAccess = FileAccess.open(path, FileAccess.WRITE)
+	f.store_string(text)
+	f.close()
+	print("record_chapter_fixtures: wrote %s (level %d)" % [name, n])
+	return 1
 
 
 ## The index just past the JSON string that starts at `from` (its opening quote).

@@ -753,17 +753,144 @@ func test_continue_goes_to_the_next_unfinished_with_its_level_card_when_it_is_th
 	story.state = CampaignRules.new_campaign()
 	story.continue_game()
 	check(CampaignRules.is_complete(story.state, "1.5"), "the save loaded")
-	_check_card(game, 0x140a24, StoryCards.level_card(two), "2.1 is level 2's first: its level card")
-	_tap_card(game)
-	check(game.transition.busy, "a glitch")
-	_to_midpoint(game)
-	_check_card(game, 0x0a0a14, StoryCards.sub_level_card(two, two.sub_levels[0], false), "then 2.1's card")
+	# SV-Bowl prompt 13: one card, the level's opening over 2.1's cue, on the level card's colour.
+	_check_card(game, 0x140a24, StoryCards.sub_level_card(two, two.sub_levels[0], false, true),
+		"2.1 is level 2's first: one card, the level over its cue")
+	# (Its tap glitches into the scene itself: the two-level tests below play it on.)
 	# In the middle of a level: the card alone.
 	_save(["1.0", "1.1"])
 	story.continue_game()
 	_check_card(game, 0x0a0a14, StoryCards.sub_level_card(Chapters.CHAPTERS[0], Chapters.CHAPTERS[0].sub_levels[2],
 		false), "1.2's card alone")
 	_end(game)
+
+
+## SV-Bowl prompt 13 (FRAMING.md, "Entry flow"), on the game's own chapters: CONTINUE into each level's first scene shows
+## one card, the level's opening over that scene's cue, and nothing else before the scene; CONTINUE in the middle of a
+## level shows the scene's card alone (no opening that was never shown there); the level's screen gives the same single
+## card for its first scene played fresh, and the scene's card with the replay note (no opening) once it is finished.
+func test_every_level_entered_fresh_is_one_card_and_a_level_resumed_midway_shows_no_opening() -> void:
+	var game: Game = _begin()
+	var story: StoryFlow = _flow.story
+	var before: Array = []
+	for ch: CampaignTypes.ChapterDef in Chapters.CHAPTERS:
+		if ch.number > 1:
+			_save(before)
+			story.continue_game()
+			_check_card(game, 0x140a24, StoryCards.sub_level_card(ch, ch.sub_levels[0], false, true),
+				"level %d: its opening over %s's cue" % [ch.number, ch.sub_levels[0].id])
+			check(not game.transition.busy, "level %d: no glitch before it" % ch.number)
+		var mid: Array = before.duplicate()
+		mid.append(ch.sub_levels[0].id)
+		_save(mid)
+		story.continue_game()
+		_check_card(game, 0x0a0a14, StoryCards.sub_level_card(ch, ch.sub_levels[1], false),
+			"level %d resumed at %s: its card alone" % [ch.number, ch.sub_levels[1].id])
+		for sub: CampaignTypes.SubLevelDef in ch.sub_levels:
+			before.append(sub.id)
+	# The level's screen: 3.1 fresh (one card with the opening), then finished (a replay: the note, no opening).
+	var three: CampaignTypes.ChapterDef = Chapters.CHAPTERS[2]
+	for finished: bool in [false, true]:
+		var done: Array = ["1.0", "1.1", "1.2", "1.3", "1.4", "1.5", "2.1", "2.2", "2.3"]
+		if finished:
+			done.append("3.1")
+		_save(done)
+		story.open_menu()
+		_press((game.scenes.top as StoryMenuScene).menu, Runner.row_labels((game.scenes.top as StoryMenuScene).menu)[3])
+		_to_midpoint(game)
+		var screen: StoryChapterScene = game.scenes.top as StoryChapterScene
+		check(screen != null, "level 3's screen (%s)" % _kind_on(game))
+		if screen == null:
+			break
+		_press(screen.menu, "3.1 %s" % three.sub_levels[0].title.to_upper())
+		_to_midpoint(game)
+		if finished:
+			_check_card(game, 0x0a0a14, StoryCards.sub_level_card(three, three.sub_levels[0], true),
+				"3.1 replayed: the note, no opening")
+		else:
+			_check_card(game, 0x140a24, StoryCards.sub_level_card(three, three.sub_levels[0], false, true),
+				"3.1 from the level's screen: its opening over the cue")
+	_end(game)
+
+
+## SV-Bowl prompt 13: the end of the story as the player meets it, on the real 8.4 (its long way round ended by hand): the
+## next dog drinks at the bowl, then CUT., then the logo snaps in over the frozen gate with the dog still at the rim and
+## the bowl, Zampano and Santina still on the view; then the Professor's last aside, then the ending's card (its title by
+## the oath alone: THE KNIGHT for `enforced`, THE WITNESS otherwise), then the menu. No card or line comes between the
+## drink and the logo.
+func test_after_8_4_the_last_drink_stays_on_the_frozen_gate_under_the_logo_then_the_professor_then_the_ending() -> void:
+	for oath: String in ["enforced", "silent"]:
+		var game: Game = _begin()
+		Build.ensure_characters(["bagnaskiz", "sbrimbrulon", "jack", "santina", "gomona", "menomale", "crowdA", "crowdB",
+			"crowdC", "hound"])
+		var story: StoryFlow = _flow.story
+		var eight: CampaignTypes.ChapterDef = Chapters.CHAPTERS[7]
+		var done: Array = _all_ids()
+		done.erase("8.4")
+		var st: Dictionary = _save(done)
+		(st["flags"] as Dictionary).merge({"oath": oath, "lawnHeld": true, "vanguard": true}, true)
+		CampaignSave.save_campaign(st)
+		story.state = CampaignSave.load_campaign()
+		story.debug_play("8.4")
+		var scene: StoryScene = _story_on(game)
+		check(scene != null and scene.sub.id == "8.4", "%s: 8.4 (%s)" % [oath, _kind_on(game)])
+		if scene == null:
+			_end(game)
+			continue
+		scene.pilot = Autopilot.new(Autopilot.PilotPolicy.new("first", 0.7, "knight", 1.0))
+		var sip: bool = false
+		var cut_after_sip: bool = false
+		var lines_after_sip: Array[String] = []
+		for k: int in 20000:
+			game.loop.step_now(1)
+			if game.scenes.top != scene:
+				break
+			var cur: Step = scene.current
+			if cur is Step.ResumeStep:
+				cur = (cur as Step.ResumeStep).inner
+			if cur is WalkStep and str((cur as WalkStep)._def.get("objective")) == "EAT TREATS. BARK OFF STRAYS AND CATS.":
+				(cur as WalkStep).w.complete = true
+			if scene.actors.has("dog") and str(scene.actor("dog")._emote_anim) == "eat":
+				sip = true
+			if sip and cur is DialogueSteps.SayStep and not lines_after_sip.has(str(cur.get("_text"))):
+				lines_after_sip.append(str(cur.get("_text")))
+			if cur is CardSteps.CardStep and str(cur.get("_big")) == "CUT.":
+				cut_after_sip = sip
+		check(sip and cut_after_sip, "%s: the dog drinks, then CUT." % oath)
+		check_eq(lines_after_sip, [] as Array[String], "%s: no line after the drink" % oath)
+		var all: Array[SvScene] = game.scenes.all
+		check(all.size() == 2 and all[0] == scene and all[1] is SupervillainedScene, "%s: the logo over the frozen gate (%s)"
+			% [oath, _kind_on(game)])
+		if scene.actors.has("dog"):
+			var dog: Actor = scene.actor("dog")
+			check(JsMath.hypot(dog.gx - Ch8.SIP_AT.x, dog.gy - Ch8.SIP_AT.y) < 0.25, oath + ": the dog still at the rim")
+			var v: Depth.Rect = scene.world.camera.view_rect()
+			for who: Array in [["the dog", dog.gx, dog.gy], ["Zampano", scene.player.gx, scene.player.gy],
+					["Santina", scene.actor("santina").gx, scene.actor("santina").gy]]:
+				var at: SvProjection.Vec2 = SvProjection.grid_to_screen(float(who[1]), float(who[2]))
+				check(at.x >= v.x and at.x <= v.x + v.w and at.y >= v.y and at.y <= v.y + v.h,
+					"%s: %s on the frozen view under the logo" % [oath, who[0]])
+		# (The save's play time is read back by Godot's float parser, not correctly rounded: the completion and the flags are
+		# compared, not the JSON text.)
+		var saved: Variant = _saved()
+		check(CampaignRules.is_complete(story.state, "8.4") and saved is Dictionary
+			and (saved as Dictionary)["completed"] == story.state["completed"]
+			and JsJson.stringify((saved as Dictionary)["flags"]) == JsJson.stringify(story.state["flags"])
+			and str(((saved as Dictionary)["flags"] as Dictionary).get("oath")) == oath,
+			oath + ": 8.4 committed and saved before the logo and the Professor")
+		_through_snap(game)
+		_check_card(game, 0x1a1206, StoryCards.professor_card(eight), oath + ": the Professor's last aside")
+		_tap_card(game)
+		_to_midpoint(game)
+		_check_card(game, 0x000000, StoryCards.ending_card(story.state), oath + ": the ending's card")
+		var card: StoryCardScene = _card_on(game)
+		if card != null:
+			check_eq(str((card.lines[0] as Dictionary)["text"]), "THE KNIGHT" if oath == "enforced" else "THE WITNESS",
+				oath + ": its title")
+		_tap_card(game)
+		_to_midpoint(game)
+		check(game.scenes.top is StoryMenuScene, "%s: then the menu (%s)" % [oath, _kind_on(game)])
+		_end(game)
 
 
 # ------------------------------------------------------------------ open_menu
@@ -1025,10 +1152,8 @@ func test_a_replay_keeps_no_time_and_quitting_it_leaves_no_replay_behind() -> vo
 	# NEW GAME and the story's menu after a replay left so (`_replaying` as its QUIT TO TITLE leaves it): no replay.
 	story._replaying = true
 	story.new_game()
-	_check_card(game, 0x140a24, StoryCards.level_card(ch), "NEW GAME: the level card")
-	_tap_card(game)
-	_to_midpoint(game)
-	_check_card(game, 0x0a0a14, StoryCards.sub_level_card(ch, ch.sub_levels[0], false), "NEW GAME: 1.1, no replay")
+	_check_card(game, 0x140a24, StoryCards.sub_level_card(ch, ch.sub_levels[0], false, true),
+		"NEW GAME: the level over 1.1's cue, no replay")
 	_save(["1.1"])
 	story._replaying = true
 	story.open_menu()
@@ -1079,10 +1204,8 @@ func test_cards_in_order_then_the_scene_on_an_attempt_and_its_end_on_into_its_le
 	var ch: CampaignTypes.ChapterDef = Chapters.CHAPTERS[0]
 	story.play_as = "sbrimbrulon"
 	story.continue_game()
-	_check_card(game, 0x140a24, StoryCards.level_card(ch), "1.1 is the level's first: its level card")
-	_tap_card(game)
-	_to_midpoint(game)
-	_check_card(game, 0x0a0a14, StoryCards.sub_level_card(ch, ch.sub_levels[0], false), "then its card")
+	_check_card(game, 0x140a24, StoryCards.sub_level_card(ch, ch.sub_levels[0], false, true),
+		"1.1 is the level's first: one card, the level over its cue")
 	_tap_card(game)
 	_to_midpoint(game)
 	var scene: StoryScene = _story_on(game)
@@ -1165,10 +1288,11 @@ func test_the_end_of_a_level_snaps_then_the_professor_then_the_next_levels_card(
 	_check_card(game, 0x1a1206, StoryCards.professor_card(one), "then the Professor's card")
 	_tap_card(game)
 	_to_midpoint(game)
-	_check_card(game, 0x140a24, StoryCards.level_card(two), "then the next level's card")
+	_check_card(game, 0x140a24, StoryCards.sub_level_card(two, two.sub_levels[0], false, true),
+		"then the next level's card: its opening over its first's cue")
 	_tap_card(game)
 	_to_midpoint(game)
-	_check_card(game, 0x0a0a14, StoryCards.sub_level_card(two, two.sub_levels[0], false), "then its first's card")
+	check(_story_on(game) != null and _story_on(game).sub.id == "2.1", "then its first scene (%s)" % _kind_on(game))
 	_end(game)
 
 
@@ -1208,9 +1332,8 @@ func test_where_every_level_is_ported_the_ending_then_the_menu() -> void:
 	var eight: CampaignTypes.ChapterDef = Chapters.CHAPTERS[7]
 	_save(["1.1", "2.1", "3.1", "4.1", "5.1", "6.1", "7.1"])
 	story.continue_game()
-	_check_card(game, 0x140a24, StoryCards.level_card(eight), "level 8's card")
-	_tap_card(game)
-	_to_midpoint(game)
+	_check_card(game, 0x140a24, StoryCards.sub_level_card(eight, eight.sub_levels[0], false, true),
+		"level 8's card over 8.1's cue")
 	_tap_card(game)
 	_to_midpoint(game)
 	var scene: StoryScene = _story_on(game)

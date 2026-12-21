@@ -1,6 +1,6 @@
 ## Port of src/core/flow/storyFlow.ts
-## Story flow: menu → level card → sub-level card → sub-level → … → the Professor's aside →
-## next level → … → the ending. Progress is saved after every sub-level.
+## Story flow: menu → a level's first card (its opening over its first scene's cue) → sub-level → the next scene's
+## card → … → the Professor's aside → next level → … → the ending. Progress is saved after every sub-level.
 ##
 ## Every attempt at a sub-level plays on a copy of the campaign (`beginAttempt`): the copy becomes
 ## the campaign when the scene is finished or skipped; RESTART SCENE and QUIT TO TITLE drop it
@@ -236,17 +236,13 @@ func _show_sub(ch: CampaignTypes.ChapterDef, sub: CampaignTypes.SubLevelDef, wit
 	# Intro music while the player reads the cards; the level's own music plays in the scene.
 	game.audio.play_track("intro")
 	var start: Callable = func() -> void: _glitch(func() -> void: start_sub(ch, sub))
-	var card: Array = StoryCards.sub_level_card(ch, sub, _replaying)
-	# The Green Zone walk (1.0): one page, the level and what the walk is.
-	if sub.green_zone != 0:
-		game.scenes.replace_all(StoryCardScene.new(game, 0x140a24, card, start))
-		return
-	var sub_card: Callable = func() -> void: game.scenes.replace_all(StoryCardScene.new(game, 0x0a0a14, card, start))
-	if not with_chapter_card:
-		sub_card.call()
-		return
-	game.scenes.replace_all(StoryCardScene.new(game, 0x140a24, StoryCards.level_card(ch),
-		func() -> void: _glitch(sub_card)))
+	# The Green Zone walk (1.0): one page, the level and what the walk is. A level entered fresh at its first scene: one
+	# card, the level's opening over the scene's cue (SV-Bowl prompt 13; the TS showed the level's card, then a glitch,
+	# then the scene's), on the level card's ground; otherwise the scene's card alone.
+	var with_chapter: bool = with_chapter_card and sub.green_zone == 0
+	var card: Array = StoryCards.sub_level_card(ch, sub, _replaying, with_chapter)
+	var ground: int = 0x140a24 if sub.green_zone != 0 or with_chapter else 0x0a0a14
+	game.scenes.replace_all(StoryCardScene.new(game, ground, card, start))
 
 
 func start_sub(ch: CampaignTypes.ChapterDef, sub: CampaignTypes.SubLevelDef, restart: bool = false) -> void:

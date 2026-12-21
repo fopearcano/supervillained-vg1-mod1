@@ -138,9 +138,9 @@ func test_shows_grace_the_forms_he_swore_to_in_the_telling_and_the_ending() -> v
 	check_eq(CampaignRules.grace_tier(s), "mid")
 	s["meters"]["grace"] = 0.0
 	check_eq(CampaignRules.grace_tier(s), "low")
-	check(Endings.ending_notes(s)[0].contains("BROKE THE FORMS HE SWORE TO"), "0: broke the forms")
+	check(Endings.ending_notes(s)[0].contains("EVERYONE FORGAVE HIM"), "0: everyone forgave him")
 	s["meters"]["grace"] = 100.0
-	check(Endings.ending_notes(s)[0].contains("KEPT THE FORMS HE SWORE TO"), "100: kept the forms")
+	check(Endings.ending_notes(s)[0].contains("PROMISES NOBODY CHECKED"), "100: the promises nobody checked")
 	check_eq(Endings.ending_notes(s).size(), 2)
 
 # --- VG1 campaign data ------------------------------------------------------------------------------------------------
@@ -685,7 +685,9 @@ func test_meter_rules_over_a_grid_match_the_fixture() -> void:
 	for c: Dictionary in f["grace"]:
 		var s: Dictionary = _with_meters({"grace": c.get("grace"), "standing": c.get("standing")})
 		_note(misses, CampaignCases.diff(CampaignRules.grace_tier(s), c["tier"], "graceTier %s" % str(c.get("grace"))))
-		_note(misses, CampaignCases.diff(Array(Endings.ending_notes(s)), c["notes"],
+		# The TS's sentences (StoryChaptersFixture.TS_NOTES): the branches held to the TS's grid; the live copy is
+		# test_framing.gd's.
+		_note(misses, CampaignCases.diff(Array(Endings.ending_notes(s, StoryChaptersFixture.TS_NOTES)), c["notes"],
 			"endingNotes %s %s" % [str(c.get("grace")), str(c.get("standing"))]))
 	for c: Dictionary in f["sv"]:
 		var s: Dictionary = _with_meters({"supervillained": c.get("supervillained")})
@@ -1000,6 +1002,11 @@ func test_no_story_card_ends_under_tap_to_continue_upright_or_sideways_it_fits_o
 		for sub: CampaignTypes.SubLevelDef in ch.sub_levels:
 			cards.push_back([sub.id, StoryCards.sub_level_card(ch, sub, false)])
 			cards.push_back(["%s replayed" % sub.id, StoryCards.sub_level_card(ch, sub, true)])
+		# SV-Bowl prompt 13: a level entered fresh at its first scene shows its opening over that scene's cue on one card
+		# (level 1's first is the park's own page).
+		if ch.number > 1:
+			cards.push_back(["level %d's entry, over %s" % [ch.number, ch.sub_levels[0].id],
+				StoryCards.sub_level_card(ch, ch.sub_levels[0], false, true)])
 	for oath: String in ["enforced", "silent"]:
 		for grace: float in [0.0, 100.0]:
 			for standing: float in [0.0, 100.0]:
@@ -1013,7 +1020,7 @@ func test_no_story_card_ends_under_tap_to_continue_upright_or_sideways_it_fits_o
 				s["book"]["marvels"] = marvels
 				cards.push_back(["%s ending, grace %s, standing %s" % [CampaignRules.ending(s), grace, standing],
 					StoryCards.ending_card(s)])
-	check_eq(cards.size(), 2 + 8 * 2 + 37 * 2 + 8, "every card")
+	check_eq(cards.size(), 2 + 8 * 2 + 37 * 2 + 7 + 8, "every card")
 	# Upright views (computeViewport): the narrowest and the widest at their shortest, the 4:3
 	# tablet, the phones (16:9, the screenshots' 400 x 860 at 2x, 18:9, 19:9) and the tallest.
 	var views: Array[Array] = [

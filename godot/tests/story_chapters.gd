@@ -7,8 +7,26 @@
 ## TS's chapters).
 ## `swap(list)` puts a list in `Chapters.CHAPTERS` and gives the one it replaced; `restore(old)` puts that back (a test
 ## swaps in `_begin` or around its body, and restores even when a check fails: the next test reads the real list).
+## `TS_ENDING_BODY` and `TS_NOTES` (SV-Bowl prompt 13): the TS's endings' copy, beside its chapters.
 class_name StoryChaptersFixture
 extends RefCounted
+
+## The TS's endings' copy (src/core/flow/storyCards.ts's two paragraphs, src/content/campaign/endings.ts's six notes), as
+## StoryCards.ending_card and Endings.ending_notes take it: the copy the TS's card and meter fixtures were recorded on.
+## SV-Bowl prompt 13 rewrote the live copy on purpose (StoryCards.ENDING_BODY, Endings.NOTES; DECISIONS.md, "The
+## framing"): the fixtures hold the renderer and the branches to the TS's with this.
+const TS_ENDING_BODY: Dictionary = {
+	"knight": "IN A LULL IN THE LOOTING HE CALLED THE PILGRIMS TO THEIR OATH, IN HIS OWN WORDS, AND UNDER THE DESK HE TOLD IT THAT WAY. ON THE LAWN BAGNASKIZ STEPPED ASIDE AND THE LANE STAYED OPEN. ZAMPANO DID NOT BECOME A HERO. HE WAS A SMALL KNIGHT WHO SAID ONE TRUE THING AT THE RIGHT MOMENT, AND HE IS A SMALL DOG WHO CAN SAY IT AGAIN TOMORROW.",
+	"alpha": "HE STOOD SILENT WHILE NIKETAS CALLED THE PILGRIMS TO THEIR OATH, AND UNDER THE DESK HE GAVE THE LINE BACK TO ITS OWNER. ON THE LAWN BAGNASKIZ STEPPED ASIDE ANYWAY, AND THE LANE STAYED OPEN. THE GIRL IS WITH HER FAMILY EITHER WAY; WHAT DIFFERS IS THE STORY HE CAN HONESTLY TELL. HE TOLD THAT ONE.",
+}
+const TS_NOTES: Dictionary = {
+	"high": "HE KEPT THE FORMS HE SWORE TO, EVEN THE SMALL ONES NOBODY CHECKS.",
+	"mid": "HE KEPT MOST OF THE FORMS HE SWORE TO. ABOUT THE REST HE HAS A LONG EXPLANATION.",
+	"low": "HE BROKE THE FORMS HE SWORE TO, AND EVERY AUTHORITY FORGAVE HIM. HE HAS NOT QUITE FORGIVEN HIMSELF.",
+	"fond": "THE CAMP REMEMBERS HIM FONDLY. THE DOGS AT THE FENCES WATCH HIM DRINK AND SAY NOTHING.",
+	"fair": "THE CAMP REMEMBERS HIM, MORE OR LESS.",
+	"marshal": "THE MARSHAL REMEMBERS WHO SPOKE AGAINST HIM. HE WALKED ON ANYWAY.",
+}
 
 
 ## The TS's CHAPTERS (all eight), as ChapterDefs.

@@ -449,8 +449,9 @@ func test_the_five_scenes_still_fit_their_cards() -> void:
 		if found == null:
 			continue
 		var sub: CampaignTypes.SubLevelDef = (found["chapter"] as CampaignTypes.ChapterDef).sub_levels[int(found["index"])]
-		check(sub.happens.length() <= 706, id)
-		check(sub.happens.contains("BAGNASKIZ"), id)
+		# SV-Bowl prompt 13: the card is the scene's entry cue (FRAMING.md: no plot preview); the TS's named the pug and
+		# his toll, which stays conditional and is met in play. The source still owns the adaptation.
+		check(sub.happens.length() <= int(StoryCardScene.LONG_TEXT), id + ": its card the one short cue")
 		check(re.search(sub.source) != null, id)
 		check(sub.source.contains("ADAPTATION"), id)
 		ran += 1
