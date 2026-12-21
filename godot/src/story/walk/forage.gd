@@ -239,6 +239,16 @@ var warning: float:
 		return _digestion.warning_left if _digestion.warning else (0.0 if _digestion.due else -1.0)
 
 
+## Godot-only (SV-Bowl prompt 10, 7.8's page turn): nothing lying within `radius` of `at` on the scene's stage now, so that a decision
+## is made on bare ground (the treats of an earlier walk go with the page). No layer made yet, no effect.
+static func clear_near(ctx: StoryScene, at: SvProjection.Vec2, radius: float) -> void:
+	var f: Forage = Forage.peek(ctx)
+	if f == null:
+		return
+	f._clear_near(ForageWalk.new(false, null, [] as Array[SvProjection.Vec2], "", false, [] as Array[SvProjection.Vec2],
+		[at] as Array[SvProjection.Vec2], radius))
+
+
 ## A walk starts on this stage: the treats laid (the first walk) or cleared off its things, its kit piece hidden.
 func begin(ctx: StoryScene, walk: ForageWalk) -> void:
 	_walk = walk

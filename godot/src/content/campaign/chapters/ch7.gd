@@ -123,6 +123,8 @@ const COLUMN: String = "5"
 const HERCULES: String = "1"
 ## Niketas's gate: in the courtyard's low wall, onto the Sphorakion street (the street at +i).
 const DOORWAY: String = "9"
+## 7.8: how far round the oath's stand the street is bare ground (tiles; the Treats of the look are cleared at the page turn).
+const OATH_BARE: float = 16.0
 ## 7.8: the oath at the Sphorakion crossroads outside Niketas's gate, where his street meets the
 ## lane to the Embolos; 7.9: the lamp in the street there the morning after (cityPlan.ts: everyone
 ## within 5 of the player's gx - gy, so the narrowest view shows them all; tests/cityPlan.test.ts
@@ -996,20 +998,18 @@ static func script_7_7() -> Array[Step]:
 			{"name": "conf", "who": "confusioneKnight", "at": "4", "face": "SW"},
 			{"name": "jack", "who": "jackKnight", "at": SvProjection.Vec2.new(9.5, 10.5), "face": "N"},
 		]),
-		S.say("bishop", "SWEAR IT ON THE SAINTS. EVERYTHING TAKEN IS BROUGHT IN AND DECLARED. NO HAND ON A WOMAN. NO HAND ON A PRIEST OR A NUN."),
+		S.say("bishop", "BRING IN EVERYTHING YOU TAKE, AND DECLARE IT. NO HAND ON A WOMAN, A PRIEST OR A NUN. SWEAR ON THE SAINTS."),
 		S.ask("bishop", "SWEAR.", [{"label": "SO HELP ME GOD.", "effects": {"grace": 5.0, "flags": {"sworn": true}}}]),
-		S.say("jack", "SO HELP ME GOD. (HE IS CROSSING HIS FINGERS.)"),
+		S.say("jack", "SO HELP ME GOD. (FINGERS CROSSED.)"),
 		S.call_fn(func(ctx: StoryScene) -> void:
 			if WalkStep._truthy((ctx.state["flags"] as Dictionary).get("clothRoute")):
 				ctx.notice("EVERYTHING BROUGHT IN: LIKE THE BOLT OF CLOTH AT ZARA", C.yellow)),
-		S.card("THE FRIDAY ASSAULT FAILS", "FROM THE WALLS: \"WOOF! WOOF!\" THEY ARE MOCKING HIS BARK. HE HAS HEARD THAT BEFORE.", {"color": C.orange, "seconds": 2.6}),
-		S.card("SUNDAY", "THE BISHOPS ABSOLVE THE HOST AND SEND THE WOMEN AWAY FROM THE CAMP", {"color": "#f0d8a0", "seconds": 2.4}),
-		S.card("MONDAY, 12 APRIL 1204", "THE SHIPS GO IN AGAIN SIDE BY SIDE, THEIR BRIDGES MENDED. ONLY FOUR OR FIVE OF THEM CAN REACH THE TOWERS, SO HIGH ARE THEY.", {"color": C.yellow, "seconds": 2.8}),
-		S.say("emperor", "(ON HIS HILLOCK, UNDER HIS SCARLET TENTS, HIS TRUMPETS SOUNDING) GO THITHER! COME HITHER! AND YOU, LITTLE DOG, AT THE ROPES: SIT."),
-		S.card("THE BISHOP OF SOISSONS' SHIP", "ZAMPANO AT THE ROPES OF HER FLYING BRIDGE. THE SEA, WHICH IS NEVER QUIET, BEARS HER ON TOWARD A TOWER.", {"color": C.cyan, "seconds": 2.6}),
+		S.card("FRIDAY FAILS", "\"WOOF! WOOF!\" FROM THE WALLS. HE HAS HEARD THAT BEFORE. SUNDAY: THE BISHOPS ABSOLVE THEM.", {"color": C.orange, "seconds": 2.6}),
+		S.card("MONDAY, 12 APRIL 1204", "THE SHIPS GO IN SIDE BY SIDE.", {"color": C.yellow, "seconds": 2.2}),
+		S.say("emperor", "GO THITHER! COME HITHER! YOU, LITTLE DOG, AT THE ROPES: SIT."),
 		S.mini(func() -> MiniGame: return BridgeGame.new(), {"won": {"supervillained": 3.0}, "rough": {"supervillained": 2.0}}),
-		S.card("THE TOWER IS TAKEN", "WHEN THE SEA BEARS THE SHIP BACK, THE TOWER QUAKES SO THAT THEY CUT HER ADRIFT. THE GREEKS FORSAKE THE WHOLE TOWER.", {"color": C.cyan, "seconds": 2.8}),
-		S.card("BELOW THE WALL", "PIERRE COMES DOWN TO THE STRIP OF GROUND BETWEEN THE SEA AND THE WALL. HIS MEN HACK A HOLE IN A WALLED-UP GATE. ON THE OTHER SIDE, A CROWD. NOBODY DARES GO IN.", {"color": C.yellow, "seconds": 2.8}),
+		S.card("THE TOWER IS TAKEN", "THEY CUT THE SHIP ADRIFT.", {"color": C.cyan, "seconds": 2.2}),
+		S.card("BELOW THE WALL", "PIERRE'S MEN CUT A HOLE IN THE GATE. NOBODY GOES IN.", {"color": C.yellow, "seconds": 2.4}),
 		S.say("confusione", "I DARE. ON HANDS AND FEET."),
 		S.mini(func() -> MiniGame: return ActionGames.TugGame.new({"objective": "HOLD ALEAUME BACK BY THE FOOT", "label": {"touch": "MASH TO HOLD HIM BACK!", "keys": "SPACE! HOLD HIM BACK!"}, "lost": "HE WRIGGLES FREE", "friend": "confusioneKnight"}), {"lost": {"sentiment": 6.0}}),
 		S.call_fn(func(ctx: StoryScene) -> void: ctx.actor("conf").set_behavior({"kind": "goto", "to": ctx.marker("2"), "speed": 2.6})),
@@ -1017,13 +1017,14 @@ static func script_7_7() -> Array[Step]:
 		S.branch(
 			func(s: Dictionary) -> bool: return (s["flags"] as Dictionary).get("comradeship") == true,
 			[
-				S.say("confusione", "(FROM INSIDE THE WALL) BROTHER! THIS WAY! I OWE YOU HALF A LOAF. FOLLOW MY VOICE."),
-				S.walk({"objective": "FOLLOW HIS VOICE IN", "goal": {"reach": "2", "radius": 0.9, "landmark": {"style": "breach", "orientation": "NE"}}, "noRun": true}),
+				S.say("confusione", "BROTHER! THIS WAY! I OWE YOU HALF A LOAF. FOLLOW MY VOICE."),
+				S.walk({"objective": "FOLLOW HIS VOICE IN.", "forage": false, "goal": {"reach": "2", "radius": 0.9, "landmark": {"style": "breach", "orientation": "NE"}}, "noRun": true}),
 			],
 			[
-				S.say("voice", "HE IS GONE INTO THE DARK WITHOUT A WORD. ONLY HIS MAIL RATTLES."),
+				S.say("voice", "ONLY THE RATTLE OF MAIL."),
 				S.walk({
-					"objective": "FOLLOW THE RATTLE OF HIS MAIL",
+					"objective": "FOLLOW THE RATTLE OF HIS MAIL.",
+					"forage": false,
 					"goal": {"reach": "2", "radius": 0.9, "hidden": true, "landmark": {"style": "breach", "orientation": "NE"}},
 					"noRun": true,
 					"onUpdate": func(ctx: StoryScene, _w: WalkStep.WalkState, dt: float) -> void:
@@ -1033,11 +1034,12 @@ static func script_7_7() -> Array[Step]:
 			],
 		),
 		S.fx({"supervillained": 10.0, "value": "Comradeship", "flags": {"followed": true}}),
-		S.card("WITHIN THE WALL", "ALEAUME WAITS FOR HIM. BEHIND THEM, A GATE IS BROKEN OPEN.", {"color": C.cyan, "seconds": 2.2}),
+		S.card("INSIDE", "ALEAUME WAITS. THE GATE BREAKS OPEN.", {"color": C.cyan, "seconds": 2.0}),
 		S.call_fn(func(ctx: StoryScene) -> void: ctx.actor("conf").set_behavior({"kind": "goto", "to": SvProjection.Vec2.new(7.5, 1.6), "speed": 1.6})),
 		S.say("confusione", "HALF THE WALL IS IN MY SLEEVE."),
 		BandSteps.band_walk(rings, {
-			"objective": "LOOK AT ALEAUME'S SLEEVE, OR GO TO THE GATE",
+			"objective": "LOOK AT ALEAUME'S SLEEVE OR GO TO THE GATE.",
+			"forage": false,
 			"goal": {"reach": "1", "label": "THE GATE", "landmark": {"style": "brokenGate", "orientation": "NE"}},
 			"noRun": true,
 			"onUpdate": func(ctx: StoryScene, _w: WalkStep.WalkState, _dt: float) -> void:
@@ -1064,9 +1066,9 @@ static func script_7_8() -> Array[Step]:
 	return [
 		S.fx({"flags": {"oath": "undecided"}}),
 		S.stage("city", [], {"at": "S"}),
-		S.card("THE CITY IS TAKEN", "\"NO HARM WAS DONE TO POOR OR RICH,\" THE SMALL KNIGHT WILL WRITE. HE FILLS HIS BOOK.", {"color": C.orange, "seconds": 2.8}),
+		S.card("THE CITY FALLS", "CLARI WRITES \"NO HARM WAS DONE TO POOR OR RICH.\"", {"color": C.orange, "seconds": 2.4}),
 		S.walk({
-			"objective": "FILL THE WONDERS BOOK",
+			"objective": "LOOK AT THE CHURCH AND THE HIPPODROME.",
 			"action": "LOOK",
 			"pickups": [
 				{"at": "0", "kind": "marvel", "label": "THE GREAT CHURCH", "text": "A DOME LIKE THE SKY, HUNG ON NOTHING", "effects": {"marvel": "THE GREAT CHURCH", "sentiment": 5.0}},
@@ -1076,12 +1078,13 @@ static func script_7_8() -> Array[Step]:
 		}),
 		S.sound("glitch"),
 		S.call_fn(func(ctx: StoryScene) -> void: ctx.game.transition.play(Callable(), 0.6, 1)),
-		S.card("TURN THE PAGE", "THE SAME STREETS, AS NIKETAS WILL WRITE THEM: MULES LED INTO THE GREAT CHURCH, ITS ALTAR BROKEN UP AND SHARED OUT, NO ONE WITHOUT A SHARE IN THE GRIEF.", {"color": "#c8a0ff", "seconds": 3.4}),
+		S.card("TURN THE PAGE", "NIKETAS WRITES: THE GREAT ALTAR BROKEN UP. NO ONE WITHOUT A SHARE IN THE GRIEF.", {"color": "#c8a0ff", "seconds": 3.0}),
 		S.call_fn(func(ctx: StoryScene) -> void:
 			var o: Dictionary = Ch7.OATH_STREET
 			ctx.add_actor("niketas", "niketas", Ch7.DOORWAY, {"kind": "idle", "face": "SE"})
 			ctx.add_actor("venetian", "venetian", o["venetian"], {"kind": "idle", "face": "SE"})
-			ctx.add_actor("family", "greek", o["family"], {"kind": "idle", "face": "SE"})
+			# The woman of the courtyard (7.4) and the escort (7.5), with her people: no new line, the player sees her.
+			ctx.add_actor("family", "householdWoman", o["family"], {"kind": "idle", "face": "SE"})
 			# In arms, as at the breach (7.7).
 			var jack: Actor = ctx.add_actor("jack", "jackKnight", o["jack"], {"kind": "goto", "to": o["jackTo"], "speed": 0.45})
 			ctx.add_actor("girl", "householdWoman", o["girl"], {"kind": "follow", "target": jack, "distance": 0.7, "speed": 0.6})
@@ -1089,11 +1092,14 @@ static func script_7_8() -> Array[Step]:
 			ctx.add_actor("p1", "pilgrim", o["p1"], {"kind": "wander", "center": o["p1"], "radius": 1, "speed": 0.8})
 			ctx.add_actor("p2", "knight", o["p2"], {"kind": "wander", "center": o["p2"], "radius": 1, "speed": 0.8})
 			ctx.player.set_grid_position((o["player"] as SvProjection.Vec2).x, (o["player"] as SvProjection.Vec2).y)
-			ctx.world.snap_camera()),
-		S.say("voice", "NIKETAS'S HOUSE BURNED IN THE FIRE; HE AND HIS FRIENDS HAVE SHELTERED IN ONE WITH A DARK ENTRANCE, AND THE LAMP CAME WITH THEM. NOW THE HOUSEHOLD IS LEAVING ON FOOT, A VENETIAN FRIEND IN FRONT, THE GIRLS IN THE MIDDLE WITH MUD ON THEIR FACES. JACK DRAGS ONE OF THEM OUT OF THE GROUP."),
+			ctx.world.snap_camera()
+			# The street the oath is called in is bare ground: the Treats of the look (and the page before it) do not follow.
+			Forage.clear_near(ctx, o["stand"], Ch7.OATH_BARE)),
+		S.say("voice", "NIKETAS'S HOUSEHOLD FLEES WITH THE LAMP. JACK, ONE OF OUR KNIGHTS, DRAGS A GIRL FROM THE GROUP."),
 		Helpers.lull_walk({
-			"objective": "WAIT FOR A LULL AND CALL THE PILGRIMS TO THEIR OATH, OR STAND SILENT",
+			"objective": "CALL THEM TO THEIR OATH IN A LULL OR STAND SILENT.",
 			"action": "CALL",
+			"forage": false,
 			"source": "p1",
 			"stand": Ch7.OATH_STREET["stand"],
 			"range": 3.6,
@@ -1122,10 +1128,10 @@ static func script_7_8() -> Array[Step]:
 			ctx.actor("girl").set_behavior({"kind": "goto", "to": Ch7.OATH_STREET["girlBack"], "speed": 1.6})),
 		S.branch(
 			func(s: Dictionary) -> bool: return (s["flags"] as Dictionary).get("oath") == "enforced",
-			[S.say("knight", "(THE PILGRIMS) HE IS RIGHT. WE SWORE. LET HER GO, JACK."), S.say("jack", "ALL RIGHT! ALL RIGHT! I WAS ONLY... CARRYING HER. FOR SAFETY.")],
-			[S.say("knight", "(THE PILGRIMS) THE GREEK IS RIGHT. WE SWORE. LET HER GO, JACK."), S.say("voice", "ZAMPANO SAID NOTHING. HE HEARD EVERY WORD.")],
+			[S.say("pilgrim", "HE IS RIGHT. WE SWORE. LET HER GO, JACK."), S.say("jack", "ALL RIGHT! ALL RIGHT! I WAS ONLY... CARRYING HER. FOR SAFETY.")],
+			[S.say("pilgrim", "THE GREEK IS RIGHT. WE SWORE. LET HER GO, JACK."), S.say("voice", "ZAMPANO HEARD EVERY WORD NIKETAS SAID.")],
 		),
-		S.say("niketas", "SHE IS BACK WITH HER FAMILY. OUR HOUSE IS NOT. THESE THINGS THE ARMIES OF THE WEST DID TO A CHRISTIAN PEOPLE. I WILL WRITE DOWN WHO SPOKE, AND WHO DID NOT."),
+		S.say("niketas", "SHE IS BACK. OUR HOUSE IS GONE. THE WEST DID THIS TO FELLOW CHRISTIANS. I WILL WRITE DOWN WHO MADE THEM LISTEN."),
 		S.say("zampano", "THERE WAS A DOORWAY, AND IT WAS SOMEBODY ELSE'S.", {"remembered": true}),
 	]
 

@@ -66,6 +66,8 @@ const PICKS: Dictionary = {
 	"7.6-stick": [0, 1, 4],
 	"7.6-hold": [0, 1],
 	"7.6-ran": [0, 1, 7],
+	"7.7-voice": [0, 13, 15, 16, 18, 20],
+	"7.7-rattle": [0, 13, 15],
 	"7.3-charge": [0, 4, 5],
 	"7.3-legs": [0, 4, 5],
 	"7.3-envoys": [0, 4],
@@ -92,7 +94,21 @@ const RENAMED: Dictionary = {
 	"LEAD HER BACK TO THE COURTYARD ALONG THE STREET YOU LEARNED": "LEAD HER BACK TO THE COURTYARD.",
 	"WALK INTO THE THRONE ROOM WITH THE ENVOYS": "WALK IN WITH THE ENVOYS. DO NOT RUN.",
 	"WALK OUT AT THE SAME PACE. DO NOT RUN": "WALK OUT AT THE SAME PACE. DO NOT RUN.",
+	"(FROM INSIDE THE WALL) BROTHER! THIS WAY! I OWE YOU HALF A LOAF. FOLLOW MY VOICE.": "BROTHER! THIS WAY! I OWE YOU HALF A LOAF. FOLLOW MY VOICE.",
+	"HE IS GONE INTO THE DARK WITHOUT A WORD. ONLY HIS MAIL RATTLES.": "ONLY THE RATTLE OF MAIL.",
+	"(THE PILGRIMS) HE IS RIGHT. WE SWORE. LET HER GO, JACK.": "HE IS RIGHT. WE SWORE. LET HER GO, JACK.",
+	"(THE PILGRIMS) THE GREEK IS RIGHT. WE SWORE. LET HER GO, JACK.": "THE GREEK IS RIGHT. WE SWORE. LET HER GO, JACK.",
+	"ZAMPANO SAID NOTHING. HE HEARD EVERY WORD.": "ZAMPANO HEARD EVERY WORD NIKETAS SAID.",
+	"FOLLOW HIS VOICE IN": "FOLLOW HIS VOICE IN.",
+	"FOLLOW THE RATTLE OF HIS MAIL": "FOLLOW THE RATTLE OF HIS MAIL.",
+	"LOOK AT ALEAUME'S SLEEVE, OR GO TO THE GATE": "LOOK AT ALEAUME'S SLEEVE OR GO TO THE GATE.",
+	"FILL THE WONDERS BOOK": "LOOK AT THE CHURCH AND THE HIPPODROME.",
+	"WAIT FOR A LULL AND CALL THE PILGRIMS TO THEIR OATH, OR STAND SILENT": "CALL THEM TO THEIR OATH IN A LULL OR STAND SILENT.",
 }
+## SV-Bowl prompt 10 (7.7, 7.8): 7.7's voice and rattle cases pick two steps earlier (the SUNDAY card and the ship's card are cut), and
+## the household of 7.8's street is the woman of 7.4 and 7.5 (`householdWoman`) where the TS stood a `greek`: the live record is read as the
+## TS's for that one sprite.
+const RECAST: Dictionary = {"family": "greek"}
 ## SV-Bowl prompt 09 (7.4 to 7.6): Watson's warning is a popup in the visit's walk, the pilgrims cry once in the Embolos.
 const ADDED_SAYS: Array[String] = ["FLANDERS FIRST!", "VISITORS NOW, MAN. DO NOT TOUCH.", "BURN IT!"]
 ## What the rewrite put on the stage that the TS did not, by case (actor names): 7.4's household woman in the courtyard, the pilgrims and the
@@ -443,6 +459,8 @@ static func _without_additions(rec: Dictionary, name_of: String = "") -> Diction
 	var actors: Array = []
 	for a: Variant in rec["actors"]:
 		if not (ADDED_ACTORS.get(name_of, []) as Array).has((a as Array)[0]):
+			if RECAST.has((a as Array)[0]) and name_of.begins_with("7.8"):
+				(a as Array)[1] = RECAST[(a as Array)[0]]
 			actors.append(a)
 	rec["actors"] = actors
 	rec["draws"] = float(rec["draws"]) - float(ADDED_DRAWS.get(name_of, 0.0))
@@ -836,6 +854,9 @@ func test_level_7_s_mini_steps_make_the_ts_games() -> void:
 	for g: Dictionary in want:
 		if str(g["sub"]) == "7.1" and int(g["k"]) == 7:
 			g["k"] = 5.0
+		# 7.7's bridge and tug sit two steps earlier (SV-Bowl prompt 10): the SUNDAY card and the ship's card are cut.
+		if str(g["sub"]) == "7.7":
+			g["k"] = float(int(g["k"]) - 2)
 	var got: Array = []
 	for sub: CampaignTypes.SubLevelDef in Ch7.CH7.sub_levels:
 		var steps: Array[Step] = sub.script_fn.call()

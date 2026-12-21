@@ -952,8 +952,8 @@ func _breach(flag: bool) -> Dictionary:
 	(state["flags"] as Dictionary)["comradeship"] = flag
 	var scene: LogScene = _scene(r, 7, state, 216.0, 400.0, 7)
 	var out: Dictionary = {}
-	var voice: String = "FOLLOW HIS VOICE IN"
-	var rattle: String = "FOLLOW THE RATTLE OF HIS MAIL"
+	var voice: String = "FOLLOW HIS VOICE IN."
+	var rattle: String = "FOLLOW THE RATTLE OF HIS MAIL."
 	out["reached"] = _drive(r, func() -> bool:
 		var w: WalkStep = _walk(scene)
 		return w != null and (str(w._def.get("objective")) == voice or str(w._def.get("objective")) == rattle), 90000, [0, 0, 0, 0])
@@ -971,14 +971,14 @@ func test_6_1_the_shared_bread_changes_the_guide_in_7_7_and_the_dice_leave_the_r
 		return
 	var shared: Dictionary = _breach(true)
 	check(bool(shared["reached"]), "7.7 reaches the breach (shared)")
-	check_eq(shared["objective"], "FOLLOW HIS VOICE IN", "shared: the voice guides him")
+	check_eq(shared["objective"], "FOLLOW HIS VOICE IN.", "shared: the voice guides him")
 	check(not bool(shared["hidden"]), "shared: the goal is shown")
-	check(_count_of(_strs(shared["said"]), "(FROM INSIDE THE WALL) BROTHER! THIS WAY! I OWE YOU HALF A LOAF. FOLLOW MY VOICE.") == 1, "shared: Aleaume's call, once")
+	check(_count_of(_strs(shared["said"]), "BROTHER! THIS WAY! I OWE YOU HALF A LOAF. FOLLOW MY VOICE.") == 1, "shared: Aleaume's call, once")
 	var dice: Dictionary = _breach(false)
 	check(bool(dice["reached"]), "7.7 reaches the breach (dice)")
-	check_eq(dice["objective"], "FOLLOW THE RATTLE OF HIS MAIL", "dice: the rattle guides him")
+	check_eq(dice["objective"], "FOLLOW THE RATTLE OF HIS MAIL.", "dice: the rattle guides him")
 	check(bool(dice["hidden"]), "dice: the goal is hidden")
-	check(_count_of(_strs(dice["said"]), "(FROM INSIDE THE WALL) BROTHER! THIS WAY! I OWE YOU HALF A LOAF. FOLLOW MY VOICE.") == 0, "dice: no voice")
+	check(_count_of(_strs(dice["said"]), "BROTHER! THIS WAY! I OWE YOU HALF A LOAF. FOLLOW MY VOICE.") == 0, "dice: no voice")
 
 
 ## The guarantee behind the quiet beside Aleaume: a treat that lay 2.5 to 3.2 tiles from him (the goal's own clearance is 2.5) is taken

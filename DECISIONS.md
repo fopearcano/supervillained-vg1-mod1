@@ -6913,3 +6913,36 @@ ledger `STATUS.md`, `FILES.md`, the phases, the working notes). What phase 18 de
   s from 410 (random policy; 461 s from 462), 7.4's walk 57 s from 53; the whole game 35.8 min as before (first) and 36.1 against 36.0 (random). **7.5's chests walk is 2 s shorter and 7.6's walking 1.6 s: the autopilot used to
   turn aside for the Treats there** (a quiet scene may get shorter: QA.md step 5 applies if a human run confirms it). The BOOK rows (the THERE WAS lines) stay remembered lines said at their beats, as in prompts 02 to 08; the shared
   entry cards (`happens`) of 7.4 to 7.6 are the TS's (13).
+
+
+## The breach and the oath: scenes 7.7 and 7.8 (SV-Bowl prompt 10, 2026-12-21; the owner's kit, not yet seen)
+
+- **What changed on purpose** (godot/src/content/campaign/chapters/ch7.gd, godot/src/story/walk/forage.gd; docs/STORY.md rows 7.7 and 7.8): the kit's dialogue and staging for the oath, the assault and the sack, with the editorial handoff
+  (`FINAL-VOICE.md`) applied where it keeps the story checks. **7.7**: the oath in one speech (BRING IN EVERYTHING YOU TAKE, AND DECLARE IT. NO HAND ON A WOMAN, A PRIEST OR A NUN. SWEAR ON THE SAINTS.: the two terms 7.8 and 7.9 hold
+  him to; the kit's draft loses the bringing-in); Jack's SO HELP ME GOD. (FINGERS CROSSED.); one card for the failed Friday and the absolution (FRIDAY FAILS: the walls mock his bark, **HE HAS HEARD THAT BEFORE. kept** (the kit's draft drops
+  it: it is the lawn's laugh coming back from the walls), SUNDAY: THE BISHOPS ABSOLVE THEM.), the SUNDAY card and the ship's card cut, MONDAY, 12 APRIL 1204 / THE SHIPS GO IN SIDE BY SIDE., the emperor's **GO THITHER! COME HITHER!** kept
+  (the chronicle's order of Clari 74) before YOU, LITTLE DOG, AT THE ROPES: SIT.; the tower and the hole in the wall in a line each; BROTHER! THIS WAY! I OWE YOU HALF A LOAF. FOLLOW MY VOICE. (only with `comradeship`) and ONLY THE RATTLE
+  OF MAIL. (only without); INSIDE / ALEAUME WAITS. THE GATE BREAKS OPEN.; **a quiet scene: no Treat lies on any of the three walks** (`forage: false`; the kit: no trail to the hidden path). The bridge, the lost foot, the voice and the rattle,
+  the mail rings, the cloth reminder, the effects (+5 Grace, +3 or +2 Supervillained, +6 Sentiment, +10 Supervillained and *Comradeship* on both paths) and the memory are as they were. **7.8**: THE CITY FALLS / CLARI WRITES "NO HARM WAS DONE
+  TO POOR OR RICH." and, over the page turn, TURN THE PAGE / NIKETAS WRITES: THE GREAT ALTAR BROKEN UP. NO ONE WITHOUT A SHARE IN THE GRIEF. (the two accounts of the sack, each under its writer's name, the look between them); LOOK AT THE CHURCH AND
+  THE HIPPODROME.; **Jack is named one of ours before the call is playable** (NIKETAS'S HOUSEHOLD FLEES WITH THE LAMP. JACK, ONE OF OUR KNIGHTS, DRAGS A GIRL FROM THE GROUP.), in the knight's arms he swore in at 7.7; the household is the
+  woman of 7.4 and 7.5 among her people (ADAPTATION: `householdWoman` where the TS stood a `greek`; no new line or actor); CALL THEM TO THEIR OATH IN A LULL OR STAND SILENT.; **the street is bare ground for the call** (the Treats of the look
+  within 16 tiles of where he stands are cleared at the page turn by `Forage.clear_near`, a small additive static beside `treatClear`; the call's walk is `forage: false`: no laying, no bully; the 16 s silence has nothing but the street's noise,
+  his call and Niketas's); the pilgrims' answer is said by **`pilgrim`** (was `knight`: the parenthesis (THE PILGRIMS) is cut, and the box names the figure he called); **ZAMPANO HEARD EVERY WORD NIKETAS SAID.** (the draft: the scene never says he
+  made no attempt on a branch that may include a drowned one); SHE IS BACK. OUR HOUSE IS GONE. THE WEST DID THIS TO FELLOW CHRISTIANS. I WILL WRITE DOWN WHO MADE THEM LISTEN. Jack's ALL RIGHT! ALL RIGHT! was already the game's line. The call, its cost
+  (never blocking a low reserve), the 16 s clock, the effects, the two memories and the ending (only `oath: enforced` is THE KNIGHT) are as they were. **The ending depends on the oath alone**: no toll result and no Treat count reads into it (tested).
+- **Kept on purpose against the kit**: the kit's draft of 7.7·04 drops HE HAS HEARD THAT BEFORE.; 7.7·07 drops GO THITHER! COME HITHER!; 7.7·01 drops the bringing-in of the booty (7.9: WE SWORE TO BRING EVERYTHING IN); 7.8·02 drops the writer's name.
+  All four are `FINAL-VOICE.md`'s and are kept.
+- **Fixtures, recorded Godot-side** (`npm run record-chapters --only=7.7,7.8 --literals=ch7`): `campaign/{skeleton,text}/{7.7,7.8}.json`, `literals/ch7.json`. Held to the TS's with named tables (`test_ch7_hooks.gd`: `PICKS` for 7.7-voice and 7.7-rattle
+  (two steps earlier), `RENAMED` (the six objectives, the cut parentheses, the narrator's line), `RECAST` (the household's one sprite), the 7.7 games' two step numbers). `test_winter.gd`'s 6.1-to-7.7 check holds the new objectives and the voice line.
+  `test_oath.gd` is new (23 tests: the oath and the cut cards in order on both routes, the two guides and their Treats, the cloth reminder, the lost foot and Comradeship, the mail rings; 7.8's two accounts, Jack named before the call, the street
+  bare, the clock starting with control, a heard call (effects, cost, memory, speakers, ending), a girl and Jack either way, noisy attempts only, complete silence, the timeout boundary, a call at low Sentiment, too far, the window's lines, the
+  ending following the oath alone, 8.2's retelling, everyone on the view in three views, text fit); mutations checked.
+- **The unit tests' timeout is 3600 s** (`scripts/godot/test.sh`; `SV_TEST_TIMEOUT` overrides it): the whole suite (2,560 tests, the scene tests play whole scenes) took a little over 30 minutes on the cloud container and `npm run verify`
+  was killed by the 1800 s timeout at 2,546 tests (exit 124); no test changed. `test_oath.gd` runs in 135 s.
+- **Pixel captures:** none of the 51 captures shows 7.7 or 7.8 and all 51 hold (`npm run lock -- check`): nothing awaits the owner's OK.
+- **Not done / pending:** every human observation (PLAYBACK-10.md): whether the oath reads as the terms they later break, whether the 16 seconds are a silence and not a rush, whether a pilgrim's answer is read as the figure he called, whether
+  Jack's fingers (words only) read as a lie, whether the two accounts read as two writers. By the autopilot's clock, fresh and armed (the same): 7.7 walk 3.7 s to 3.1, games 26.0 to 27.1, reading 8.7 to 7.8, 281 words to 155, one Treat eaten to none; 7.8
+  unchanged in walk (33.0 s, 31.1 of it the look's Treats, 36 eaten) and reading, 180 words to 108. In the whole-run playtests level 7's action time is 411 s from 412 in both policies (whole level 459 s from 461 first, 460 from 461 random), 7.7
+  37 s from 40, the whole game 35.8 min as before (first) and 36.2 against 36.1 (random; level 8 +8 s on the shifted stream). **8.2's silent branch still says I SAID NOTHING, wrong on a branch with a drowned attempt: 8.2·08 of the sheet is the fix,
+  12 owns the scene.** The BOOK rows (7.7·18, 7.8·09) stay remembered lines said at their beats; the shared entry cards (`happens`) of 7.7 and 7.8 are the TS's (13); 7.8's says HE CAN SAY IT, OR STAND AND SAY NOTHING.
