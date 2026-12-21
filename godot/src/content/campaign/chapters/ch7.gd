@@ -87,6 +87,32 @@ static var RETURN_ARCS: Array[SvProjection.Vec2] = Ch7._points([
 	[3.5, 12.6], [3.5, 15.4], [3.5, 18.4], [3.5, 21.4], [4.2, 23.8],
 	[11.5, 12.8], [11.5, 15.8], [11.5, 18.8], [10.0, 21.6], [7.0, 25.4]])
 
+## 7.4 and 7.5: the way to Niketas's courtyard (`treatArcs`; ADAPTATION, SV-Bowl prompt 09). The corner is one: the Mese west from the
+## Embolos to where the street turns south at the last column of its colonnade (the column at (43, 43)), then down the Sphorakion street
+## to the courtyard's door. 7.4 lays it (and the ways to it) in Treats; 7.5 leads the woman along it in smoke, and a Treat line is still
+## there to read. The two scenes lay it the same.
+static var CORNER_ARCS: Array[SvProjection.Vec2] = Ch7._points([
+	[64.5, 42.6], [61.0, 42.0], [57.5, 42.0], [54.0, 42.0], [50.5, 42.4], [47.0, 43.4], [46.5, 45.8], [46.5, 48.0], [45.8, 49.8]])
+
+## 7.4: the ways to that corner from the landing: up the Embolos (the colonnaded street the fire will climb), or along the south street and up
+## the Sphorakion; and the three ways the sights lie off it: east along the Mese to the column, north to the Hippodrome's end (Hercules), and
+## west along the Mese, then up the palace garden's walk between its columns to the Palace of the Lion's Mouth.
+static var VISIT_ARCS: Array[SvProjection.Vec2] = Ch7._points([
+	[67.5, 59.4], [67.5, 56.8], [67.5, 54.2], [67.5, 51.6], [67.5, 49.0], [67.5, 46.6], [67.5, 44.4],
+	[64.0, 57.2], [60.5, 57.2], [57.0, 57.2], [53.5, 57.2], [50.0, 57.2], [47.6, 56.2], [46.5, 53.8], [46.5, 51.4],
+	[43.5, 42.0], [40.2, 40.4], [38.0, 37.9], [36.6, 35.4], [35.2, 33.2], [34.4, 31.2],
+	[71.0, 42.0], [74.5, 41.6], [78.0, 41.4], [81.2, 41.2],
+	[36.0, 41.4], [32.0, 41.4], [28.5, 42.0], [25.2, 39.6], [22.4, 37.0], [19.6, 34.4], [17.0, 31.8], [15.4, 29.2], [15.0, 26.6],
+	[15.0, 23.8], [15.0, 20.8], [15.0, 17.8], [15.0, 14.8], [15.0, 11.8]])
+
+## 7.5: where the pilgrims and the neighbour who stands in their way are, in the Embolos, up from where the fire starts (marker 6), and how
+## near he must come for the pilgrims' cry (tiles).
+static var MOB_AT: Array[SvProjection.Vec2] = [SvProjection.Vec2.new(66.9, 46.4), SvProjection.Vec2.new(68.1, 47.4), SvProjection.Vec2.new(67.4, 49.0)]
+const MOB_HEARS: float = 5.6
+
+## 7.4, 7.5: Niketas's door, the courtyard's threshold: drawn on both visits, at the same marker.
+const COURTYARD_DOOR: Dictionary = {"style": "courtyard", "orientation": "NW"}
+
 ## 7.3 (level data, seconds): the line across the canal yields (the emperor and his riders turn back) once Zampano has held the halt
 ## this long beside Pierre; the walk ends with it, `STORY.CHARGE.HALT`, and the scene holds `YIELD_HOLD` more on what the player has seen.
 const YIELD_AT: float = 1.0
@@ -751,23 +777,36 @@ static func script_7_4() -> Array[Step]:
 			{"name": "watson", "who": "watson", "at": Ch7.CITY_SPOTS["watson"], "face": "S"},
 			# In his gateway, looking out at the street.
 			{"name": "niketas", "who": "niketas", "at": Ch7.DOORWAY, "face": "SE"},
+			# His household, in the courtyard behind him: the woman 7.5 will lead home through the smoke (ADAPTATION, SV-Bowl prompt 09).
+			{"name": "woman", "who": "householdWoman", "at": SvProjection.Vec2.new(41.1, 49.4), "face": "E"},
 		], {"at": "S"}),
-		S.card("ALEXIOS III FLEES", "ISAAC II IS BROUGHT OUT OF PRISON. HIS SON IS CROWNED ALEXIOS IV.", {"color": C.yellow, "seconds": 2.4}),
+		# The door is the same threshold as 7.5's goal, drawn on this first visit too.
+		S.call_fn(func(ctx: StoryScene) -> void: ctx.ensure_exit_landmark(Ch7.COURTYARD_DOOR, ctx.marker(Ch7.DOORWAY))),
+		S.card("ALEXIOS III FLEES", "ISAAC II IS RESTORED. HIS SON IS CROWNED ALEXIOS IV.", {"color": C.yellow, "seconds": 2.4}),
 		# Round the city's corners by his trail (a big city: STORY.TRAIL).
 		S.call_fn(func(ctx: StoryScene) -> void: ctx.actor("watson").set_behavior({"kind": "follow", "target": ctx.player, "distance": 1.4, "speed": 3, "side": -0.8, "trail": true})),
-		S.say("watson", "MAN, IT IS PEACE. WE ARE VISITORS NOW. DO NOT TOUCH ANYTHING."),
-		S.walk({
-			"objective": "VISIT THE CITY. LOOK AT EVERYTHING",
+		# The four sights in any order; the card of the one that ends the walk is heard too (Ch4.hold_last_card). The Treats mark the ways to the
+		# corner by the courtyard (CORNER_ARCS: the one 7.5 leads the woman round in smoke) and the ways off it to the other sights.
+		S.walk(Ch4.hold_last_card({
+			"objective": "EXPLORE THE CITY. LOOK AROUND.",
 			"action": "LOOK",
+			"treatArcs": Ch7.CORNER_ARCS + Ch7.VISIT_ARCS,
 			"pickups": [
-				{"at": "8", "kind": "marvel", "label": "THE PALACE OF THE LION'S MOUTH", "text": "A PALACE BY THE SEA, WITH MORE ROOMS THAN THE CAMP HAS TENTS", "effects": {"marvel": "THE PALACE OF THE LION'S MOUTH", "sentiment": 3.0}},
+				{"at": "8", "kind": "marvel", "label": "THE PALACE OF THE LION'S MOUTH", "text": "MORE ROOMS THAN THE CAMP HAS TENTS", "effects": {"marvel": "THE PALACE OF THE LION'S MOUTH", "sentiment": 3.0}},
 				{"at": Ch7.HERCULES, "kind": "marvel", "label": "THE BRONZE HERCULES", "text": "A BRONZE GIANT IN A LION SKIN, TIRED, LEANING ON NOTHING", "effects": {"marvel": "THE BRONZE HERCULES", "sentiment": 3.0}},
 				{"at": Ch7.COLUMN, "kind": "marvel", "label": "THE CARVED COLUMN", "text": "SHIPS, LADDERS, LITTLE MEN CLIMBING. NOBODY CAN SAY WHAT IT MEANS", "effects": {"marvel": "THE CARVED COLUMN", "sentiment": 3.0}},
 				{"at": Ch7.CITY_SPOTS["courtyard"], "kind": "marvel", "label": "NIKETAS'S COURTYARD", "text": "A LAMP, A FIG TREE, AND A PURPLE CUSHION EXACTLY LIKE THE ONE AT HOME", "effects": {"marvel": "A LAMP IN A COURTYARD", "sentiment": 4.0}},
 			],
 			"onAction": func(ctx: StoryScene, _w: WalkStep.WalkState) -> void: ctx.say("OOOH.", SvProjection.Vec2.new(ctx.player.gx, ctx.player.gy), C.yellow),
-		}),
-		S.say("niketas", "YOU MAY LOOK. YOUR PRINCE HAS PROMISED YOUR PEOPLE A GREAT DEAL OF OUR MONEY. LOOK WHILE IT IS STILL HERE."),
+			# Watson's warning on the first safe steps, called after him (PLAY: it was a modal line before the walk).
+			"onUpdate": func(ctx: StoryScene, w: WalkStep.WalkState, _dt: float) -> void:
+				if WalkStep._truthy(w.data.get("warned")) or w.time < 0.8:
+					return
+				w.data["warned"] = true
+				var wa: Actor = ctx.actor("watson")
+				ctx.say("VISITORS NOW, MAN. DO NOT TOUCH.", SvProjection.Vec2.new(wa.gx, wa.gy), "#d8d4c8"),
+		})),
+		S.say("niketas", "YOU MAY LOOK. YOUR PRINCE PROMISED THEM OUR MONEY. LOOK WHILE IT IS HERE."),
 		S.say("zampano", "I HAVE A CUSHION LIKE THAT."),
 		S.say("niketas", "THEN YOU KNOW WHAT IT IS TO COME HOME TO ONE."),
 		S.fx({"flags": {"visitedCity": true}}),
@@ -787,33 +826,40 @@ static func _sub_7_5() -> CampaignTypes.SubLevelDef:
 static func script_7_5() -> Array[Step]:
 	return [
 		S.stage("city", [], {"at": "8"}),
-		S.say("voice", "THE FIRST PAYMENT. ALEXIOS IV SENDS IT OUT OF THE PALACE IN CHESTS."),
 		S.carry("A CHEST"),
-		S.walk({
-			"objective": "CARRY THE CHESTS OUT OF THE PALACE",
+		# The card of the chest that ends the walk is heard too (Ch4.hold_last_card): the empty chest's apology was cut off when it came last.
+		S.walk(Ch4.hold_last_card({
+			"objective": "CARRY ALEXIOS IV'S FIRST PAYMENT OUT OF THE PALACE.",
+			# The Treat line round 7.4's corner, laid by the walk that lays the stage (the escort lies on it).
+			"treatArcs": Ch7.CORNER_ARCS,
 			"pickups": [
 				# In the Boukoleon's forecourt, the last by its harbour (the Doge's galley).
 				{"at": Ch7.CITY_SPOTS["chests"][0], "kind": "coin", "label": "A CHEST", "text": "FULL. HALF OF IT IS ALREADY THE VENETIANS'."},
 				{"at": Ch7.CITY_SPOTS["chests"][1], "kind": "coin", "label": "ANOTHER CHEST", "text": "HALF FULL. \"THE REST AFTER THE HARVEST.\""},
 				{"at": Ch7.CITY_SPOTS["chests"][2], "kind": "coin", "label": "THE LAST CHEST", "text": "EMPTY, WITH AN APOLOGY IN IT."},
 			],
-		}),
+		})),
 		S.drop_carried(),
 		S.call_fn(func(ctx: StoryScene) -> void: ctx.add_actor("doge", "doge", Helpers.in_sight_near(ctx, SvProjection.Vec2.new(ctx.player.gx, ctx.player.gy), Ch7.DOGE_BESIDE), {"kind": "idle", "face": "player"})),
-		S.say("doge", "(FROM HIS GALLEY, TO THE YOUNG EMPEROR) WE PULLED YOU OUT OF THE MUD, BOY. WE CAN PUT YOU BACK IN IT."),
+		S.say("doge", "WE PULLED YOU OUT OF THE MUD, BOY. WE CAN PUT YOU BACK IN IT."),
 		S.call_fn(func(ctx: StoryScene) -> void: ctx.remove_actor("doge")),
-		S.card("THE MOSQUE", "SOME PILGRIMS GO TO BURN THE MOSQUE OF THE CITY'S MUSLIMS. THEIR GREEK NEIGHBOURS COME TO DEFEND IT. IN THE FIGHT, A FIRE. IT BURNS FOR TWO DAYS.", {"color": C.red, "seconds": 3}),
+		S.card("THE MOSQUE", "PILGRIMS TRY TO BURN IT. GREEK NEIGHBOURS DEFEND IT. THE FIRE LASTS TWO DAYS.", {"color": C.red, "seconds": 3}),
 		S.call_fn(func(ctx: StoryScene) -> void:
 			ctx.player.set_grid_position(ctx.marker("3").x, ctx.marker("3").y)
 			ctx.world.snap_camera()
 			ctx.fog = Config.STORY.SMOKE
+			# Where the fire starts, up the Embolos from the mosque, our pilgrims and the neighbours who stand in their way (ADAPTATION,
+			# SV-Bowl prompt 09): who made this street unsafe is on the screen as he crosses it.
+			ctx.add_actor("mob1", "pilgrim", Ch7.MOB_AT[0], {"kind": "idle", "face": "S"})
+			ctx.add_actor("mob2", "pilgrim", Ch7.MOB_AT[1], {"kind": "idle", "face": "S"})
+			ctx.add_actor("defender", "greek", Ch7.MOB_AT[2], {"kind": "idle", "face": "N"})
 			# In front of him on his left, in the Mese's roadway between the bread stalls; round the
 			# corners by his trail (STORY.TRAIL).
 			ctx.add_actor("woman", "householdWoman", SvProjection.Vec2.new(ctx.player.gx - 0.4, ctx.player.gy + 0.8), {"kind": "follow", "target": ctx.player, "distance": 1, "speed": 3, "side": 0.5, "trail": true})),
-		S.say("householdWoman", "(A WOMAN OF NIKETAS'S HOUSEHOLD) I CANNOT SEE MY OWN STREET. YOU WALKED IT WITH YOUR SAILOR. TAKE ME BACK TO THE COURTYARD."),
+		S.say("householdWoman", "I CANNOT SEE MY STREET. YOU WALKED IT. TAKE ME BACK TO THE COURTYARD."),
 		S.walk({
-			"objective": "LEAD HER BACK TO THE COURTYARD ALONG THE STREET YOU LEARNED",
-			"goal": {"reach": Ch7.DOORWAY, "label": "THE COURTYARD", "landmark": {"style": "courtyard", "orientation": "NW"}},
+			"objective": "LEAD HER BACK TO THE COURTYARD.",
+			"goal": {"reach": Ch7.DOORWAY, "label": "THE COURTYARD", "landmark": Ch7.COURTYARD_DOOR},
 			"checkpoints": ["2"],
 			# From the Embolos, down from Perama where the mosque was (the Horn side): it comes up
 			# towards the Mese as he goes along it.
@@ -823,6 +869,10 @@ static func script_7_5() -> Array[Step]:
 			"doneWhen": func(ctx: StoryScene, _w: WalkStep.WalkState) -> bool: return Ch7._woman_away(ctx) < Config.STORY.LEAD_HOME.WITH,
 			"pointer": func(ctx: StoryScene, _w: WalkStep.WalkState) -> Variant: return ({"at": SvProjection.Vec2.new(ctx.actor("woman").gx, ctx.actor("woman").gy), "label": "SHE IS BEHIND"} if Ch7._woman_away(ctx) > Config.STORY.LEAD_HOME.BEHIND else null),
 			"onUpdate": func(ctx: StoryScene, w: WalkStep.WalkState, dt: float) -> void:
+				# The pilgrims' cry, once, as he comes by the street they stand in.
+				if not WalkStep._truthy(w.data.get("mobCry")) and JsMath.hypot(Ch7.MOB_AT[0].x - ctx.player.gx, Ch7.MOB_AT[0].y - ctx.player.gy) < Ch7.MOB_HEARS:
+					w.data["mobCry"] = true
+					ctx.say("BURN IT!", Ch7.MOB_AT[0], C.red)
 				# Never a walk that cannot end: waiting at the gate, should she not come (held in the
 				# smoke by a corner), she comes out of it beside him.
 				var gate: SvProjection.Vec2 = ctx.marker(Ch7.DOORWAY)
@@ -837,10 +887,12 @@ static func script_7_5() -> Array[Step]:
 				w.data["leadHint"] = true
 				ctx.notice("SHE CANNOT KEEP UP IN THE SMOKE. SLOW DOWN", C.orange),
 		}),
-		S.call_fn(func(ctx: StoryScene) -> void: ctx.fog = 0),
-		S.say("householdWoman", "THE HOUSE HAS BURNED. THE FIG TREE IS GONE. THE LAMP IS STILL HERE."),
-		S.say("householdWoman", "YOUR PEOPLE ARE LEAVING THE CITY FOR YOUR CAMP. GO WITH THEM. DO NOT COME BACK."),
-		S.card("DIVISION", "BETWEEN THE GREEKS AND THE FRANKS, AS THE MARSHAL WILL PUT IT", {"color": "#c8a0ff", "seconds": 2.2}),
+		S.call_fn(func(ctx: StoryScene) -> void:
+			ctx.fog = 0
+			for n: String in ["mob1", "mob2", "defender"]:
+				ctx.remove_actor(n)),
+		S.say("householdWoman", "THE HOUSE AND FIG TREE ARE GONE. THE LAMP IS HERE."),
+		S.say("householdWoman", "GO WITH YOUR PEOPLE. DO NOT COME BACK."),
 		S.say("zampano", "THERE WAS A CITY, AND IT WAS ON FIRE, AND I KNEW ONE STREET.", {"remembered": true}),
 	]
 
@@ -878,32 +930,32 @@ static func script_7_6() -> Array[Step]:
 				ctx.add_actor("g%d" % k, "varangian", marks[k], {"kind": "idle", "face": "player"})
 			ctx.add_actor("envoy", "bagnaskizMarshal", SvProjection.Vec2.new(ctx.marker("S").x - 0.8, ctx.marker("S").y), {"kind": "follow", "target": ctx.player, "distance": 1, "speed": 2.2, "side": -0.8})
 			ctx.add_actor("envoy2", "knight", SvProjection.Vec2.new(ctx.marker("S").x + 0.8, ctx.marker("S").y), {"kind": "follow", "target": ctx.player, "distance": 1, "speed": 2.2, "side": 0.8})),
-		S.say("marshal", "HE HAS NOT PAID. WE GO IN AND TELL HIM SO. WALK IN WITH US. WALK OUT AT THE SAME PACE."),
 		S.walk({
-			"objective": "WALK INTO THE THRONE ROOM WITH THE ENVOYS",
+			"objective": "WALK IN WITH THE ENVOYS. DO NOT RUN.",
 			"goal": {"reach": "4", "radius": 1},
+			# A quiet walk: nothing in the throne room to turn aside for (no Treats).
+			"forage": false,
 			"onUpdate": func(ctx: StoryScene, w: WalkStep.WalkState, _dt: float) -> void:
 				stick_hint.call(ctx, w)
 				run_check.call(ctx),
 		}),
-		S.say("marshal", "YOU SWORE TO PAY. YOU HAVE NOT PAID. FROM NOW ON WE ARE NO LONGER YOUR FRIENDS. THAT IS OUR CHALLENGE."),
-		S.say("prince", "(ALEXIOS IV) ..."),
+		S.say("marshal", "YOU SWORE TO PAY. YOU HAVE NOT PAID. WE ARE NO LONGER YOUR FRIENDS."),
+		S.say("prince", "..."),
 		S.walk({
-			"objective": "WALK OUT AT THE SAME PACE. DO NOT RUN",
+			"objective": "WALK OUT AT THE SAME PACE. DO NOT RUN.",
 			"goal": {"reach": "S", "radius": 1, "landmark": Ch7.PALACE_DOOR},
+			"forage": false,
 			"onUpdate": func(ctx: StoryScene, w: WalkStep.WalkState, _dt: float) -> void:
 				stick_hint.call(ctx, w)
 				run_check.call(ctx),
 		}),
-		S.card("ALIVE", "THEY WALK OUT ALIVE. NOBODY CAN BELIEVE IT.", {"color": C.green, "seconds": 2}),
-		S.card("AT NIGHT", "SHIPS ON FIRE COME DRIFTING DOWN ON THE FLEET. THE VENETIANS TOW THEM AWAY.", {"color": C.red, "seconds": 2.4}),
-		S.card("JANUARY 1204", "MOURTZOUPHLOS TAKES THE THRONE AS ALEXIOS V. ALEXIOS IV IS STRANGLED. ISAAC II DIES.", {"color": "#c070f0", "seconds": 2.8}),
+		S.card("NIGHT", "THE VENETIANS TOW THE FIRE SHIPS CLEAR.", {"color": C.red, "seconds": 2.4}),
+		S.card("JANUARY 1204", "ALEXIOS IV IS STRANGLED. ISAAC II DIES. MOURTZOUPHLOS IS ALEXIOS V.", {"color": "#c070f0", "seconds": 2.8}),
 		S.call_fn(func(ctx: StoryScene) -> void:
 			var u: Actor = ctx.add_actor("usurper", "bagnaskizEmperor", SvProjection.Vec2.new(ctx.player.gx - 1.4, ctx.player.gy - 1), {"kind": "idle", "face": "player"})
 			u.sprite.self_modulate = Color.hex(0xffd890ff)),
-		S.card("THE DREAM RUNS OUT OF FACES", "BAGNASKIZ AGAIN, UNDER A DIFFERENT CROWN: MOURTZOUPHLOS, ALEXIOS V", {"color": "#c070f0", "seconds": 2.4}),
 		S.say("emperor", "A DIFFERENT CROWN, LITTLE KNIGHT. LEAVE MY LAND IN EIGHT DAYS."),
-		S.card("THE GATES CLOSE", "TO THE PILGRIMS", {"color": C.red, "seconds": 2}),
+		S.card("THE GATES CLOSE", "", {"color": C.red, "seconds": 2}),
 		S.say("zampano", "THERE WAS A THRONE, AND I WALKED OUT OF IT AT A WALK.", {"remembered": true}),
 	]
 

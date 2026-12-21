@@ -6880,3 +6880,36 @@ ledger `STATUS.md`, `FILES.md`, the phases, the working notes). What phase 18 de
   11.0 s) and 173 words fewer (396 to 223), the beat before the card adds 1.0 s of waiting; in the whole-run playtests level 7's action time is 410 s from 412 (first policy) and 410 s from 411 (random), 7.1's walk 1 s
   shorter in both, 7.2's 1 s longer; the whole game 35.8 min against 35.8 (first) and 36.0 against 36.2 (random). **7.1's walking is the one loss (1 to 1.3 s): no layout beyond the two arcs was tried (an Open scene)**;
   QA.md step 5 applies if a human run confirms it. The BOOK rows (the THERE WAS lines) stay remembered lines said at their beats, as in prompts 02 to 07; the shared entry cards (`happens`) of 7.1 to 7.3 are the TS's (13).
+
+## The courtyard and the fire: scenes 7.4 to 7.6 (SV-Bowl prompt 09, 2026-12-20; the owner's kit, not yet seen)
+
+- **What changed on purpose** (godot/src/content/campaign/chapters/ch7.gd; docs/STORY.md rows 7.4 to 7.6): the kit's dialogue and staging for the visit, the fire and the throne room. **7.4**: one card for the three
+  rulers (ALEXIOS III FLEES / ISAAC II IS RESTORED. HIS SON IS CROWNED ALEXIOS IV.), then the walk at once, EXPLORE THE CITY. LOOK AROUND.; Watson's warning is a popup over him on the first safe steps (0.8 s into
+  the walk: VISITORS NOW, MAN. DO NOT TOUCH.), no longer a modal line before it; the palace's observation is MORE ROOMS THAN THE CAMP HAS TENTS; **the card of the sight that ends the walk is heard** (`Ch4.hold_last_card`: the
+  walk's end cut it off, so the courtyard's LAMP, FIG TREE AND PURPLE CUSHION card was never seen when the courtyard came last); Niketas keeps YOU MAY LOOK. (the kit's copy drops it; **kept on purpose**: the
+  remembered line is THERE WAS A CITY, AND IT LET ME IN TO LOOK.) and the rest of his warning is the kit's (YOUR PRINCE PROMISED THEM OUR MONEY. LOOK WHILE IT IS HERE.); the cushion exchange is as before. **The same
+  courtyard route for the visit and the escort**: 48 reserved Treat points (`treatArcs`, `Ch7.CORNER_ARCS`, `Ch7.VISIT_ARCS`) take their share of the city's own count (160 lie in all): two ways from the landing (up the
+  Embolos, or along the south street) to the corner by the last column of the Mese's colonnade and down the Sphorakion street to the courtyard's door, and the ways off it to the column, to the Hippodrome's end (Hercules) and
+  along the palace garden's walk to the palace; Niketas stands in his door, which is drawn with the courtyard's threshold (the landmark 7.5's goal already drew, `Ch7.COURTYARD_DOOR`), and **a woman of his household
+  stands in the courtyard** (ADAPTATION: the woman 7.5 leads home, so that she is a face the second time). **7.5**: the walk at once with the chest carried, the payer named on the objective (CARRY ALEXIOS IV'S FIRST PAYMENT
+  OUT OF THE PALACE.); **the last chest's card is heard** whichever chest is last (`Ch4.hold_last_card`: EMPTY, WITH AN APOLOGY IN IT. was cut off when it came last); the Doge's line is the kit's (no parenthesis); THE MOSQUE /
+  PILGRIMS TRY TO BURN IT. GREEK NEIGHBOURS DEFEND IT. THE FIRE LASTS TWO DAYS.; **who starts the violence is on the screen** (ADAPTATION): two pilgrims and a Greek neighbour stand in the Embolos up from where the fire
+  starts, clear of the street she is led along, and one pilgrim cries BURN IT! once as he comes by (`Ch7.MOB_AT`, `MOB_HEARS`); the woman asks I CANNOT SEE MY STREET. YOU WALKED IT. TAKE ME BACK TO THE COURTYARD. (the
+  kit's copy drops YOU WALKED IT.; **kept on purpose**: it is why she asks him, and the objective's ALONG THE STREET YOU LEARNED is gone); the escort's rules are untouched (the pointer SHE IS BEHIND at 6 tiles, the
+  notice once, the wait of 6 s at the gate, the fire, the smoke cleared after); the Treat line of the corner is laid by the chests' walk too, on the way she is led; THE HOUSE AND FIG TREE ARE GONE. THE LAMP IS HERE. / GO WITH
+  YOUR PEOPLE. DO NOT COME BACK.; the DIVISION card is cut. **7.6**: the walk at once (no briefing at the door), WALK IN WITH THE ENVOYS. DO NOT RUN.; the Marshal's challenge is the kit's (YOU SWORE TO PAY. YOU HAVE NOT PAID.
+  WE ARE NO LONGER YOUR FRIENDS.) and the prince's silence is `...`; **no Treat lies in the throne room** (both walks `forage: false`: a quiet scene, nothing to turn aside for; the autopilot ate ten there); the ALIVE card and
+  THE DREAM RUNS OUT OF FACES are cut; NIGHT / THE VENETIANS TOW THE FIRE SHIPS CLEAR.; JANUARY 1204 / ALEXIOS IV IS STRANGLED. ISAAC II DIES. MOURTZOUPHLOS IS ALEXIOS V.; THE GATES CLOSE (no second line: A DIFFERENT CROWN,
+  LITTLE KNIGHT. says whose face it is). The reset on running, the light-stick hint, the usurper's entrance and the tint are untouched.
+- **Fixtures, recorded Godot-side** (`npm run record-chapters --only=7.4,7.5,7.6 --literals=ch7`): `campaign/{skeleton,text}/{7.4,7.5,7.6}.json`, `literals/ch7.json`. Kept as the TS recorded them, with named tables (`test_ch7_hooks.gd`: `PICKS`
+  for 7.4-visit, 7.5-lead, 7.6-stick, 7.6-hold, 7.6-ran, `RENAMED`, `ADDED_SAYS`, `ADDED_ACTORS`, `ADDED_DATA`, `ADDED_DRAWS` (each actor placed draws once), `RETIRED` "7.5-chests": the last chest's card is held, so the walk no
+  longer ends in the update of its last pickup; `test_courtyard.gd` holds its content). `test_courtyard.gd` is new (17 tests: the four sights in four orders, the Treat lines, the household and the door, the escort in smoke
+  lost and rejoined, the wait at the gate, the pilgrims, the quiet throne room, running on both legs, the stick hint, the three rulers, text fit in three views); 18 mutations checked, all caught.
+- **Pixel captures:** `story-7.5` and `story-7.5-fog` differ by design and are **not recorded** (the chests' objective, the escort's objective and the Treats elsewhere; Math.random draws 183 -> 171 and 305 -> 296); the other 49
+  hold (`npm run lock -- check pixels`). They await the owner's OK (`npm run lock -- record pixels --only story-7.5,story-7.5-fog`, a commit of its own).
+- **Not done / pending:** every human observation (PLAYBACK-09.md): whether the Treat lines read as two ways to the courtyard, whether the woman, the door and the pilgrims are seen on the narrowest phone, whether BURN IT! reads,
+  the corner in smoke, the quiet throne room. By the autopilot's clock on a fresh campaign (armed is the same) the three scenes' walking is 73.3 s against 73.2 (7.4 +3.9 s, 7.5 -2.2 s, 7.6 -1.6 s); reading is 2.2 s shorter (14.4
+  s to 12.2 s) and 135 words fewer (428 to 293); Treats eaten 74 to 88 (7.4 56 to 83, 7.5 8 to 5, 7.6 10 to 0). In the whole-run playtests level 7's action time is 412 s from 410 (first policy; whole level 461 s, as before) and 412
+  s from 410 (random policy; 461 s from 462), 7.4's walk 57 s from 53; the whole game 35.8 min as before (first) and 36.1 against 36.0 (random). **7.5's chests walk is 2 s shorter and 7.6's walking 1.6 s: the autopilot used to
+  turn aside for the Treats there** (a quiet scene may get shorter: QA.md step 5 applies if a human run confirms it). The BOOK rows (the THERE WAS lines) stay remembered lines said at their beats, as in prompts 02 to 08; the shared
+  entry cards (`happens`) of 7.4 to 7.6 are the TS's (13).

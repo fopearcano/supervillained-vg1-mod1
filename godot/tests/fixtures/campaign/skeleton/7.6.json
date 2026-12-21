@@ -1,17 +1,14 @@
 {"source":"src/content/campaign/chapters/ch7.ts","cases":[
 {"t":0,"f":"call","a":["<fn>"]},
-{"t":1,"f":"say","a":["marshal","HE HAS NOT PAID. WE GO IN AND TELL HIM SO. WALK IN WITH US. WALK OUT AT THE SAME PACE.",{}]},
-{"t":2,"f":"walk","a":[{"objective":"WALK INTO THE THRONE ROOM WITH THE ENVOYS","goal":{"reach":"4","radius":1},"onUpdate":"<fn:onUpdate>"}]},
-{"t":3,"f":"say","a":["marshal","YOU SWORE TO PAY. YOU HAVE NOT PAID. FROM NOW ON WE ARE NO LONGER YOUR FRIENDS. THAT IS OUR CHALLENGE.",{}]},
-{"t":4,"f":"say","a":["prince","(ALEXIOS IV) ...",{}]},
-{"t":5,"f":"walk","a":[{"objective":"WALK OUT AT THE SAME PACE. DO NOT RUN","goal":{"reach":"S","radius":1,"landmark":{"style":"palace","orientation":"NE"}},"onUpdate":"<fn:onUpdate>"}]},
-{"t":6,"f":"card","a":["ALIVE","THEY WALK OUT ALIVE. NOBODY CAN BELIEVE IT.",{"color":"#4dff5a","seconds":2}]},
-{"t":7,"f":"card","a":["AT NIGHT","SHIPS ON FIRE COME DRIFTING DOWN ON THE FLEET. THE VENETIANS TOW THEM AWAY.",{"color":"#ff2a3a","seconds":"d:4003333333333333"}]},
-{"t":8,"f":"card","a":["JANUARY 1204","MOURTZOUPHLOS TAKES THE THRONE AS ALEXIOS V. ALEXIOS IV IS STRANGLED. ISAAC II DIES.",{"color":"#c070f0","seconds":"d:4006666666666666"}]},
-{"t":9,"f":"call","a":["<fn>"]},
-{"t":10,"f":"card","a":["THE DREAM RUNS OUT OF FACES","BAGNASKIZ AGAIN, UNDER A DIFFERENT CROWN: MOURTZOUPHLOS, ALEXIOS V",{"color":"#c070f0","seconds":"d:4003333333333333"}]},
-{"t":11,"f":"say","a":["emperor","A DIFFERENT CROWN, LITTLE KNIGHT. LEAVE MY LAND IN EIGHT DAYS.",{}]},
-{"t":12,"f":"card","a":["THE GATES CLOSE","TO THE PILGRIMS",{"color":"#ff2a3a","seconds":2}]},
-{"t":13,"f":"say","a":["zampano","THERE WAS A THRONE, AND I WALKED OUT OF IT AT A WALK.",{"remembered":true}]},
-{"script":["<ref:0>","<ref:1>","<ref:2>","<ref:3>","<ref:4>","<ref:5>","<ref:6>","<ref:7>","<ref:8>","<ref:9>","<ref:10>","<ref:11>","<ref:12>","<ref:13>"]}
+{"t":1,"f":"walk","a":[{"objective":"WALK IN WITH THE ENVOYS. DO NOT RUN.","goal":{"reach":"4","radius":1},"forage":false,"onUpdate":"<fn:onUpdate>"}]},
+{"t":2,"f":"say","a":["marshal","YOU SWORE TO PAY. YOU HAVE NOT PAID. WE ARE NO LONGER YOUR FRIENDS.",{}]},
+{"t":3,"f":"say","a":["prince","...",{}]},
+{"t":4,"f":"walk","a":[{"objective":"WALK OUT AT THE SAME PACE. DO NOT RUN.","goal":{"reach":"S","radius":1,"landmark":{"style":"palace","orientation":"NE"}},"forage":false,"onUpdate":"<fn:onUpdate>"}]},
+{"t":5,"f":"card","a":["NIGHT","THE VENETIANS TOW THE FIRE SHIPS CLEAR.",{"color":"#ff2a3a","seconds":"d:4003333333333333"}]},
+{"t":6,"f":"card","a":["JANUARY 1204","ALEXIOS IV IS STRANGLED. ISAAC II DIES. MOURTZOUPHLOS IS ALEXIOS V.",{"color":"#c070f0","seconds":"d:4006666666666666"}]},
+{"t":7,"f":"call","a":["<fn>"]},
+{"t":8,"f":"say","a":["emperor","A DIFFERENT CROWN, LITTLE KNIGHT. LEAVE MY LAND IN EIGHT DAYS.",{}]},
+{"t":9,"f":"card","a":["THE GATES CLOSE","",{"color":"#ff2a3a","seconds":2}]},
+{"t":10,"f":"say","a":["zampano","THERE WAS A THRONE, AND I WALKED OUT OF IT AT A WALK.",{"remembered":true}]},
+{"script":["<ref:0>","<ref:1>","<ref:2>","<ref:3>","<ref:4>","<ref:5>","<ref:6>","<ref:7>","<ref:8>","<ref:9>","<ref:10>"]}
 ]}

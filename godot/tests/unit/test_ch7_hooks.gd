@@ -61,6 +61,11 @@ const SAME: String = "="
 ##   Doge's side) is held by test_pierre.gd.
 const PICKS: Dictionary = {
 	"7.1-look": [0, 1],
+	"7.4-visit": [0, 3, 4],
+	"7.5-lead": [0, 8, 10],
+	"7.6-stick": [0, 1, 4],
+	"7.6-hold": [0, 1],
+	"7.6-ran": [0, 1, 7],
 	"7.3-charge": [0, 4, 5],
 	"7.3-legs": [0, 4, 5],
 	"7.3-envoys": [0, 4],
@@ -82,10 +87,26 @@ const RENAMED: Dictionary = {
 	"THE GREAT CANAL LIES BETWEEN THEM AND THE EMPEROR": "THE GREAT CANAL LIES BETWEEN THEM.",
 	"SHAMED BY HIS OWN KNIGHTS, FLANDERS SPURS AFTER THEM": "FLANDERS SPURS AFTER THEM.",
 	"FLANDERS OVERTAKES THEM AND RIDES BESIDE THEM": "FLANDERS RIDES BESIDE THEM.",
+	"VISIT THE CITY. LOOK AT EVERYTHING": "EXPLORE THE CITY. LOOK AROUND.",
+	"A PALACE BY THE SEA, WITH MORE ROOMS THAN THE CAMP HAS TENTS": "MORE ROOMS THAN THE CAMP HAS TENTS",
+	"LEAD HER BACK TO THE COURTYARD ALONG THE STREET YOU LEARNED": "LEAD HER BACK TO THE COURTYARD.",
+	"WALK INTO THE THRONE ROOM WITH THE ENVOYS": "WALK IN WITH THE ENVOYS. DO NOT RUN.",
+	"WALK OUT AT THE SAME PACE. DO NOT RUN": "WALK OUT AT THE SAME PACE. DO NOT RUN.",
 }
-const ADDED_SAYS: Array[String] = ["FLANDERS FIRST!"]
+## SV-Bowl prompt 09 (7.4 to 7.6): Watson's warning is a popup in the visit's walk, the pilgrims cry once in the Embolos.
+const ADDED_SAYS: Array[String] = ["FLANDERS FIRST!", "VISITORS NOW, MAN. DO NOT TOUCH.", "BURN IT!"]
+## What the rewrite put on the stage that the TS did not, by case (actor names): 7.4's household woman in the courtyard, the pilgrims and the
+## neighbour in the Embolos in the escort.
+const ADDED_ACTORS: Dictionary = {"7.4-visit": ["woman"], "7.5-lead": ["mob1", "mob2", "defender"]}
+## What the walks keep in their data that the TS did not (the card held back by `Ch4.hold_last_card`, 7.4's warning, the pilgrims' cry).
+const ADDED_DATA: Array[String] = ["cardQueued", "warned", "mobCry"]
+## The draws of the global stream those actors cost (each actor placed draws once: its idle phase), by case.
+const ADDED_DRAWS: Dictionary = {"7.4-visit": 1.0, "7.5-lead": 3.0}
 const STOP_AT: Dictionary = {"7.3-charge": 35, "7.3-legs": 62}
-const RETIRED: Array[String] = ["7.2-landing"]
+## - "7.5-chests" (prompt 09): the last chest's card is held (`Ch4.hold_last_card`: the empty chest's apology was cut off when it came last), so
+##   the walk no longer ends in the update of its last pickup and the case's later ops meet another step; test_courtyard.gd holds the three
+##   chests, their cards, the empty chest heard last, the carry and the Doge.
+const RETIRED: Array[String] = ["7.2-landing", "7.5-chests"]
 
 var _bank_was: String = ""
 
@@ -418,7 +439,19 @@ static func _expected(v: Variant) -> Variant:
 
 
 ## The live record without what the rewrite says that the TS did not (ADDED_SAYS): popups and says.
-static func _without_additions(rec: Dictionary) -> Dictionary:
+static func _without_additions(rec: Dictionary, name_of: String = "") -> Dictionary:
+	var actors: Array = []
+	for a: Variant in rec["actors"]:
+		if not (ADDED_ACTORS.get(name_of, []) as Array).has((a as Array)[0]):
+			actors.append(a)
+	rec["actors"] = actors
+	rec["draws"] = float(rec["draws"]) - float(ADDED_DRAWS.get(name_of, 0.0))
+	if rec["walk"] != null:
+		# A copy: the record holds the walk's own data, and the walk goes on with it.
+		var data: Dictionary = ((rec["walk"] as Array)[1] as Dictionary).duplicate()
+		for k: String in ADDED_DATA:
+			data.erase(k)
+		(rec["walk"] as Array)[1] = data
 	var popups: Array = []
 	for t: Variant in rec["popups"]:
 		if not ADDED_SAYS.has(str(t)):
@@ -567,7 +600,7 @@ func _case(c: Dictionary, fx: Dictionary) -> void:
 			_:
 				failures.append("%s: unknown op %s" % [current, what])
 		var want: Dictionary = _expand(records[k], last)
-		var d: String = _diff(_without_additions(_record(game, scene, sounds, watch, extra)), _expected(want), "%s op %d %s" % [name_of, k, JSON.stringify(op)])
+		var d: String = _diff(_without_additions(_record(game, scene, sounds, watch, extra), name_of), _expected(want), "%s op %d %s" % [name_of, k, JSON.stringify(op)])
 		if d != "":
 			failures.append("%s: %s" % [current, d])
 			break
