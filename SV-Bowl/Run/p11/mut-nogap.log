@@ -1,0 +1,27 @@
+
+> supervillained@0.1.0 test
+> bash scripts/godot/test.sh test_lamp
+
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[environment-ink] current art: loaded 15/15 delivered zones
+ok   test_lamp.gd::test_the_split_of_the_scene_s_time_is_measured
+ok   test_lamp.gd::test_7_9_the_run_in_order_on_both_lamp_answers_with_the_cut_lines_gone
+ok   test_lamp.gd::test_7_9_the_woman_of_the_courtyard_is_seen_before_the_choice_and_turns_away_after_it
+ok   test_lamp.gd::test_7_9_every_card_is_heard_when_its_pickup_ends_the_walk
+ok   test_lamp.gd::test_7_9_the_ash_errand_keeps_16_things_12_to_find_and_only_ash_things_are_tolled
+FAIL test_lamp.gd::test_7_9_the_taunt_comes_once_before_the_pursuit_and_the_demand_only_with_a_real_toll
+ok   test_lamp.gd::test_7_9_a_toll_that_starts_first_is_never_doubled_by_the_taunt
+ok   test_lamp.gd::test_7_9_the_toll_stopped_by_a_bark_taken_twice_at_most_and_the_quota_always_within_reach
+ok   test_lamp.gd::test_7_9_a_route_clear_of_his_spot_meets_no_toll_and_completes_the_walk
+ok   test_lamp.gd::test_7_9_a_retry_keeps_the_toll_s_count_and_a_new_play_starts_fresh
+ok   test_lamp.gd::test_7_9_four_or_five_sacks_and_the_lost_sack_line
+ok   test_lamp.gd::test_7_9_the_treats_lie_on_the_ways_out_and_a_full_mouth_cannot_eat_them
+ok   test_lamp.gd::test_7_9_eighty_nine_holds_him_ninety_lets_him_go_and_jerusalem_never_loads
+ok   test_lamp.gd::test_7_9_the_trials_repeat_until_ninety
+ok   test_lamp.gd::test_7_9_the_lamp_never_selects_the_ending
+ok   test_lamp.gd::test_the_new_cards_and_objectives_fit_the_view_upright_and_sideways
+  test_lamp.gd::test_7_9_the_taunt_comes_once_before_the_pursuit_and_the_demand_only_with_a_real_toll: 216x400: his toll then waits 2.50 s at least (1.52)
+  test_lamp.gd::test_7_9_the_taunt_comes_once_before_the_pursuit_and_the_demand_only_with_a_real_toll: 216x400: SIGNOR VILLANO. YOU KNOW THE TOLL. comes 1.53 s after EVEN NOW, SIGNOR VILLANO.
+  test_lamp.gd::test_7_9_the_taunt_comes_once_before_the_pursuit_and_the_demand_only_with_a_real_toll: 341x211: his toll then waits 2.50 s at least (2.45)
+16 tests, 3 failures

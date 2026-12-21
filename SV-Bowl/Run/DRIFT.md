@@ -199,3 +199,21 @@ Kit = `SV-Bowl/` as committed in `63faa6f`. Port = the live game. The port is au
 | open | the pilgrims `p1`/`p2` wander, so the dialogue gesture (`DialogueGestures`: only an idle actor of the speaker's portrait gestures) does not play on their reply: the speaker is the box's label and portrait, not a gesture on the stage (12/13 if a human run shows it unclear) |
 | open | Jack's crossed fingers (7.7) are a words-only gesture (SO HELP ME GOD. (FINGERS CROSSED.)): the cast has no such animation |
 | open | 7.9's toll (11), 8.4 has no bowl (12), 1.3's entry card (13), the BOOK rows (13/14) |
+
+## After prompt 11 (the lamp and the common pile)
+
+| # | Status |
+|---|---|
+| C-toll-79 | **resolved**: the live errand lays **16** ash things (the literal reads 13 entries: the three church lamps by the crowned Bagnaskiz's spot are both placed (`at`) and scattered (`count: 3`), six lamps in all), **12 to find**, the toll's spare supply 4 (`COMBAT.TOLL.KEEP` 1, `TAKES` 2); the kit's notes disagreed (literal 13, validator 14, helper 16): the helper's 16 is right; docs/STORY.md already said 12 of 16. Kept as the TS's |
+| new | engine order again (05, 07-10): **the lamp's card (STILL WARM FROM LAST NIGHT) and the pedestal/column walk's last card were never heard** (each ended its walk); `Ch4.hold_last_card` on both walks |
+| new | the lamp's owner before the choice: the woman of 7.4/7.5/7.8 (`householdWoman`) at 7.4's courtyard spot, facing him, the gate drawn (`ensure_exit_landmark`, as 7.4/7.5/7.8); she turns NW (back into the courtyard) once he has chosen. No line, no lamp prop in the courtyard (the lamp is the street's) |
+| new | what declaring does: the declared lamp is laid on the pile (a `lamp` prop at the pile marker + (0.8, -0.1)) before THE PILE card |
+| new | the taunt: EVEN NOW, SIGNOR VILLANO. as a violet popup over the crowned pug (`ctx.say_over`), once, when his feet are 18 px inside the view's sides and 64 px below its top, only while his toll is `ready` (a toll started first spends it); then his toll's ready clock is held to 2.5 s at least (`Ch7.TAUNT_GAP`). The full demand stays the shared `Errand.TOLL_LINES` "go" (not changed). On the autopilot's route the toll never happens (it routs the pug); on scripted approaches the taunt comes first in 216x400, 430x200 and 341x211 |
+| new | Treat arcs (`Ch7.ASH_ARCS`, 15 points two tiles apart, all laid; the stage's own count 95) east along the three avenues from the posts and the pile. A first set of 28 points cut the armed autopilot's walking by 10 s (171.1 -> 161.2 at Supervillained 90) and the whole-run 7.9 by 11 s (175 -> 164 walk, Treats eaten 79 -> 62): fewer of the stage's own lay off the route to turn aside for; 15 points: 170.7 armed, 164.7 unarmed |
+| rejected | the kit's "space ash groups along these crossings" (Extend): three layouts measured (unarmed walking, Supervillained 90: 150.9, 152.7, 141.2 s against 162.3 with the TS scatter; baseline 160.3): every grouping shortened the gathering. The TS scatter stays |
+| new | the level's treat raider (EMPEROR_AT_THE_TREATS: SIGNOR VILLANO. THE EMPEROR TAKES HIS SHARE.) came on one intermediate unarmed run's pile walk (a free walk, eligibility as before; the errand's foes are gone then: no second crowned pug at once). Not seen on the final runs |
+| new | `record-chapters` for 7.9 needs `--only=7.1,...,7.9 --head`: `_dream_hold`'s card and `ASHES_ERRAND`'s objective are in the chapter's head; the head's literal entries are now numbered by their .gd line (the TS's provenance replaced, as the recorder does); 7.1-7.8 unchanged |
+| decision | the BOOK row (7.9·21) stays the remembered line said at its beat, as in 02-10 |
+| decision | the shared entry card (`happens`) of 7.9 is the TS's (13): it still previews the whole scene, BAGNASKIZ IS THERE UNDER ANOTHER CROWN, STILL TAKING HIS TOLL and the hold; the kit's cue THE LAMP FROM NIKETAS'S COURTYARD. DECLARE IT OR HIDE IT. is 13's |
+| open (owner) | LI RIKE HOMME / LI POVRE CHEVALIER: no scene speaks them now (6.1's line went in 07, 7.9's in 11); the glossary's KNIGHT entry keeps both (`test_campaign.gd` `UNSPOKEN_ON_PURPOSE`). Whether the glossary keeps them is the owner's to decide |
+| open | 8.2's silent branch I SAID NOTHING (12), 8.4 has no bowl (12), the shared entry cards (13), the BOOK rows (13/14) |

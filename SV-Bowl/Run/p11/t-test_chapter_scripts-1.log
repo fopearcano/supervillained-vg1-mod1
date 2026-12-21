@@ -1,0 +1,217 @@
+
+> supervillained@0.1.0 test
+> bash scripts/godot/test.sh test_chapter_scripts
+
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+ERROR: S.end_recording: not recording
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] end_recording (res://src/story/steps/s.gd:266)
+       [1] <anonymous lambda> (res://tests/unit/test_chapter_scripts.gd:63)
+       [2] expect_errors (res://tests/test_case.gd:68)
+       [3] test_recording_is_off_by_default_and_ends_cleanly (res://tests/unit/test_chapter_scripts.gd:63)
+       [4] _init (res://tests/run_tests.gd:66)
+ERROR: S.record: not recording (walk)
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] record (res://src/story/steps/s.gd:282)
+       [1] <anonymous lambda> (res://tests/unit/test_chapter_scripts.gd:64)
+       [2] expect_errors (res://tests/test_case.gd:68)
+       [3] test_recording_is_off_by_default_and_ends_cleanly (res://tests/unit/test_chapter_scripts.gd:64)
+       [4] _init (res://tests/run_tests.gd:66)
+ok   test_chapter_scripts.gd::test_recording_is_off_by_default_and_ends_cleanly
+ERROR: S.encode: the text "<fn:onUpdate>" looks like a marker
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _encode (res://src/story/steps/s.gd:333)
+       [1] encode (res://src/story/steps/s.gd:317)
+       [2] <anonymous lambda> (res://tests/unit/test_chapter_scripts.gd:104)
+       [3] expect_errors (res://tests/test_case.gd:68)
+       [4] test_the_recorder_encodes_values_as_the_format_says (res://tests/unit/test_chapter_scripts.gd:104)
+       [5] _init (res://tests/run_tests.gd:66)
+ERROR: S.encode: the text "d:4004000000000000" looks like a marker
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _encode (res://src/story/steps/s.gd:333)
+       [1] encode (res://src/story/steps/s.gd:317)
+       [2] <anonymous lambda> (res://tests/unit/test_chapter_scripts.gd:105)
+       [3] expect_errors (res://tests/test_case.gd:68)
+       [4] test_the_recorder_encodes_values_as_the_format_says (res://tests/unit/test_chapter_scripts.gd:105)
+       [5] _init (res://tests/run_tests.gd:66)
+ERROR: S.encode: the text "<fn>" looks like a marker
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _encode (res://src/story/steps/s.gd:333)
+       [1] encode (res://src/story/steps/s.gd:317)
+       [2] <anonymous lambda> (res://tests/unit/test_chapter_scripts.gd:106)
+       [3] expect_errors (res://tests/test_case.gd:68)
+       [4] test_the_recorder_encodes_values_as_the_format_says (res://tests/unit/test_chapter_scripts.gd:106)
+       [5] _init (res://tests/run_tests.gd:66)
+ERROR: S.encode: the text "<ref:3> AND MORE" looks like a marker
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _encode (res://src/story/steps/s.gd:333)
+       [1] encode (res://src/story/steps/s.gd:317)
+       [2] <anonymous lambda> (res://tests/unit/test_chapter_scripts.gd:107)
+       [3] expect_errors (res://tests/test_case.gd:68)
+       [4] test_the_recorder_encodes_values_as_the_format_says (res://tests/unit/test_chapter_scripts.gd:107)
+       [5] _init (res://tests/run_tests.gd:66)
+ERROR: S.encode: the text "<obj>" looks like a marker
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _encode (res://src/story/steps/s.gd:333)
+       [1] encode (res://src/story/steps/s.gd:317)
+       [2] <anonymous lambda> (res://tests/unit/test_chapter_scripts.gd:108)
+       [3] expect_errors (res://tests/test_case.gd:68)
+       [4] test_the_recorder_encodes_values_as_the_format_says (res://tests/unit/test_chapter_scripts.gd:108)
+       [5] _init (res://tests/run_tests.gd:66)
+ERROR: S.encode: the text "<undefined>" looks like a marker
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _encode (res://src/story/steps/s.gd:333)
+       [1] encode (res://src/story/steps/s.gd:317)
+       [2] <anonymous lambda> (res://tests/unit/test_chapter_scripts.gd:109)
+       [3] expect_errors (res://tests/test_case.gd:68)
+       [4] test_the_recorder_encodes_values_as_the_format_says (res://tests/unit/test_chapter_scripts.gd:109)
+       [5] _init (res://tests/run_tests.gd:66)
+ERROR: S.encode: the key 1 is not a String
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _encode (res://src/story/steps/s.gd:358)
+       [1] encode (res://src/story/steps/s.gd:317)
+       [2] <anonymous lambda> (res://tests/unit/test_chapter_scripts.gd:115)
+       [3] expect_errors (res://tests/test_case.gd:68)
+       [4] test_the_recorder_encodes_values_as_the_format_says (res://tests/unit/test_chapter_scripts.gd:115)
+       [5] _init (res://tests/run_tests.gd:66)
+ERROR: S.encode: the integer-like key 3 (JS lists those first)
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _encode (res://src/story/steps/s.gd:362)
+       [1] encode (res://src/story/steps/s.gd:317)
+       [2] <anonymous lambda> (res://tests/unit/test_chapter_scripts.gd:116)
+       [3] expect_errors (res://tests/test_case.gd:68)
+       [4] test_the_recorder_encodes_values_as_the_format_says (res://tests/unit/test_chapter_scripts.gd:116)
+       [5] _init (res://tests/run_tests.gd:66)
+ERROR: S.encode: the integer-like key 0 (JS lists those first)
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _encode (res://src/story/steps/s.gd:362)
+       [1] encode (res://src/story/steps/s.gd:317)
+       [2] <anonymous lambda> (res://tests/unit/test_chapter_scripts.gd:117)
+       [3] expect_errors (res://tests/test_case.gd:68)
+       [4] test_the_recorder_encodes_values_as_the_format_says (res://tests/unit/test_chapter_scripts.gd:117)
+       [5] _init (res://tests/run_tests.gd:66)
+ERROR: S.encode: a cycle
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _encode (res://src/story/steps/s.gd:341)
+       [1] _encode (res://src/story/steps/s.gd:346)
+       [2] encode (res://src/story/steps/s.gd:317)
+       [3] <anonymous lambda> (res://tests/unit/test_chapter_scripts.gd:121)
+       [4] expect_errors (res://tests/test_case.gd:68)
+       [5] test_the_recorder_encodes_values_as_the_format_says (res://tests/unit/test_chapter_scripts.gd:121)
+       [6] _init (res://tests/run_tests.gd:66)
+ERROR: S.encode: a cycle
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _encode (res://src/story/steps/s.gd:351)
+       [1] _encode (res://src/story/steps/s.gd:346)
+       [2] _encode (res://src/story/steps/s.gd:363)
+       [3] encode (res://src/story/steps/s.gd:317)
+       [4] <anonymous lambda> (res://tests/unit/test_chapter_scripts.gd:125)
+       [5] expect_errors (res://tests/test_case.gd:68)
+       [6] test_the_recorder_encodes_values_as_the_format_says (res://tests/unit/test_chapter_scripts.gd:125)
+       [7] _init (res://tests/run_tests.gd:66)
+ERROR: S.encode: a Vector2 cannot be recorded
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _encode (res://src/story/steps/s.gd:386)
+       [1] encode (res://src/story/steps/s.gd:317)
+       [2] <anonymous lambda> (res://tests/unit/test_chapter_scripts.gd:130)
+       [3] expect_errors (res://tests/test_case.gd:68)
+       [4] test_the_recorder_encodes_values_as_the_format_says (res://tests/unit/test_chapter_scripts.gd:130)
+       [5] _init (res://tests/run_tests.gd:66)
+ok   test_chapter_scripts.gd::test_the_recorder_encodes_values_as_the_format_says
+ok   test_chapter_scripts.gd::test_two_real_sub_levels_record_as_the_ts_dump_does
+ok   test_chapter_scripts.gd::test_the_sample_chapter_passes_every_check
+ok   test_chapter_scripts.gd::test_the_checks_catch_each_kind_of_difference
+ok   test_chapter_scripts.gd::test_the_tokenizer_reads_every_literal_as_godot_does
+ERROR: string_literals: line 1: an invalid escape \x
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _read_string (res://tests/unit/test_chapter_scripts.gd:1029)
+       [1] string_literals (res://tests/unit/test_chapter_scripts.gd:920)
+       [2] <anonymous lambda> (res://tests/unit/test_chapter_scripts.gd:288)
+       [3] expect_errors (res://tests/test_case.gd:68)
+       [4] test_the_tokenizer_joins_skips_and_reports (res://tests/unit/test_chapter_scripts.gd:288)
+       [5] _init (res://tests/run_tests.gd:66)
+ERROR: string_literals: line 1: an unterminated string
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _read_string (res://tests/unit/test_chapter_scripts.gd:961)
+       [1] string_literals (res://tests/unit/test_chapter_scripts.gd:920)
+       [2] <anonymous lambda> (res://tests/unit/test_chapter_scripts.gd:289)
+       [3] expect_errors (res://tests/test_case.gd:68)
+       [4] test_the_tokenizer_joins_skips_and_reports (res://tests/unit/test_chapter_scripts.gd:289)
+       [5] _init (res://tests/run_tests.gd:66)
+ERROR: string_literals: line 1: a bad unicode escape
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _read_string (res://tests/unit/test_chapter_scripts.gd:1018)
+       [1] string_literals (res://tests/unit/test_chapter_scripts.gd:920)
+       [2] <anonymous lambda> (res://tests/unit/test_chapter_scripts.gd:290)
+       [3] expect_errors (res://tests/test_case.gd:68)
+       [4] test_the_tokenizer_joins_skips_and_reports (res://tests/unit/test_chapter_scripts.gd:290)
+       [5] _init (res://tests/run_tests.gd:66)
+ERROR: string_literals: line 1: an unpaired lead surrogate
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _read_string (res://tests/unit/test_chapter_scripts.gd:965)
+       [1] string_literals (res://tests/unit/test_chapter_scripts.gd:920)
+       [2] <anonymous lambda> (res://tests/unit/test_chapter_scripts.gd:291)
+       [3] expect_errors (res://tests/test_case.gd:68)
+       [4] test_the_tokenizer_joins_skips_and_reports (res://tests/unit/test_chapter_scripts.gd:291)
+       [5] _init (res://tests/run_tests.gd:66)
+ERROR: string_literals: line 1: an unpaired lead surrogate
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _read_string (res://tests/unit/test_chapter_scripts.gd:965)
+       [1] string_literals (res://tests/unit/test_chapter_scripts.gd:920)
+       [2] <anonymous lambda> (res://tests/unit/test_chapter_scripts.gd:292)
+       [3] expect_errors (res://tests/test_case.gd:68)
+       [4] test_the_tokenizer_joins_skips_and_reports (res://tests/unit/test_chapter_scripts.gd:292)
+       [5] _init (res://tests/run_tests.gd:66)
+ERROR: string_literals: line 1: an unpaired lead surrogate
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _read_string (res://tests/unit/test_chapter_scripts.gd:1046)
+       [1] string_literals (res://tests/unit/test_chapter_scripts.gd:920)
+       [2] <anonymous lambda> (res://tests/unit/test_chapter_scripts.gd:293)
+       [3] expect_errors (res://tests/test_case.gd:68)
+       [4] test_the_tokenizer_joins_skips_and_reports (res://tests/unit/test_chapter_scripts.gd:293)
+       [5] _init (res://tests/run_tests.gd:66)
+ERROR: string_literals: line 1: an unpaired lead surrogate
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _read_string (res://tests/unit/test_chapter_scripts.gd:1034)
+       [1] string_literals (res://tests/unit/test_chapter_scripts.gd:920)
+       [2] <anonymous lambda> (res://tests/unit/test_chapter_scripts.gd:294)
+       [3] expect_errors (res://tests/test_case.gd:68)
+       [4] test_the_tokenizer_joins_skips_and_reports (res://tests/unit/test_chapter_scripts.gd:294)
+       [5] _init (res://tests/run_tests.gd:66)
+ERROR: string_literals: line 1: an unpaired trail surrogate
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _read_string (res://tests/unit/test_chapter_scripts.gd:1041)
+       [1] string_literals (res://tests/unit/test_chapter_scripts.gd:920)
+       [2] <anonymous lambda> (res://tests/unit/test_chapter_scripts.gd:295)
+       [3] expect_errors (res://tests/test_case.gd:68)
+       [4] test_the_tokenizer_joins_skips_and_reports (res://tests/unit/test_chapter_scripts.gd:295)
+       [5] _init (res://tests/run_tests.gd:66)
+ok   test_chapter_scripts.gd::test_the_tokenizer_joins_skips_and_reports
+ok   test_chapter_scripts.gd::test_the_text_walk_gives_every_text_fixture_from_its_skeleton
+ok   test_chapter_scripts.gd::test_the_draws_while_built_are_counted_and_checked
+FAIL test_chapter_scripts.gd::test_ported_chapters_match_the_fixtures
+  test_chapter_scripts.gd::test_ported_chapters_match_the_fixtures: ch7: the literal of line 95 (t) is not in the port in its order: "HE CANNOT WAKE UP YET. SUPERVILLAINED "
+10 tests, 1 failures

@@ -1,0 +1,24 @@
+noholdlamp: 0 failing test(s): 
+noholdlook: 1 failing test(s): test_7_9_every_card_is_heard_when_its_pickup_ends_the_walk 
+nowoman: 1 failing test(s): test_7_9_the_woman_of_the_courtyard_is_seen_before_the_choic 
+womanstays: 1 failing test(s): test_7_9_the_woman_of_the_courtyard_is_seen_before_the_choic 
+nodoor: 0 failing test(s): 
+nogap: 1 failing test(s): test_7_9_the_taunt_comes_once_before_the_pursuit_and_the_dem 
+taunteveryframe: 1 failing test(s): test_7_9_the_taunt_comes_once_before_the_pursuit_and_the_dem 
+tauntovertoll: 0 failing test(s): 
+modaltaunt: 1 failing test(s): test_7_9_the_run_in_order_on_both_lamp_answers_with_the_cut_ 
+noarcs: 1 failing test(s): test_7_9_the_treats_lie_on_the_ways_out_and_a_full_mouth_can 
+losttoll: 1 failing test(s): test_7_9_four_or_five_sacks_and_the_lost_sack_line 
+keptatfour: 1 failing test(s): test_7_9_four_or_five_sacks_and_the_lost_sack_line 
+lostalways: 1 failing test(s): test_7_9_four_or_five_sacks_and_the_lost_sack_line 
+oldhold: 1 failing test(s): test_7_9_eighty_nine_holds_him_ninety_lets_him_go_and_jerusa 
+noflash: 1 failing test(s): test_7_9_eighty_nine_holds_him_ninety_lets_him_go_and_jerusa 
+pastel: 1 failing test(s): test_7_9_eighty_nine_holds_him_ninety_lets_him_go_and_jerusa 
+nopilelamp: 1 failing test(s): test_7_9_the_run_in_order_on_both_lamp_answers_with_the_cut_ 
+nocoins: 1 failing test(s): test_7_9_the_run_in_order_on_both_lamp_answers_with_the_cut_ 
+nocolumn: 1 failing test(s): test_7_9_the_run_in_order_on_both_lamp_answers_with_the_cut_ 
+lampending: 1 failing test(s): test_7_9_the_lamp_never_selects_the_ending 
+DONE
+noholdlamp (2nd, the lamp walked into): 1 failing test(s): FAIL test_lamp.gd::test_7_9_every_card_is_heard_when_its_pickup_ends_the_walk
+tauntovertoll (2nd, the rule on the real scene): 1 failing test(s): FAIL test_lamp.gd::test_7_9_a_toll_that_starts_first_is_never_doubled_by_the_tau
+nodoor (2nd, the anchor made unique: the first run's text matched 7.4's call): 1 failing test(s): FAIL test_lamp.gd::test_7_9_the_woman_of_the_courtyard_is_seen_before_the_choice
