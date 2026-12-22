@@ -1,0 +1,171 @@
+## The plans' runner (worktrees only, never committed to the game): --maps draws every stage whole, seen from above, to --out; else the
+## autopilot plays --from to --to and each walk is written with its route, foes, things and treats, its stage drawn as the walk finds it.
+class_name PlanRunner
+extends ScreensRunner
+
+const PAD: int = 48
+
+
+func run() -> bool:
+	DirAccess.make_dir_recursive_absolute(args.out)
+	if _p("maps", "") != "":
+		return await _maps()
+	var story: StoryFlow = game_story() as StoryFlow
+	story.autopilot = Autopilot.PilotPolicy.new("first", 0.7, "knight", Autopilot.DEFAULT_POLICY.seed_value)
+	Runner._clear_dir(Storage.dir)
+	story.debug_reset()
+	story.debug_play(_p("from", "1.1"))
+	var scenes: Array = []
+	var rec: Dictionary = {}
+	var leg: Dictionary = {}
+	var cur: StoryScene = null
+	var last_walk: int = 0
+	var drawn: Dictionary = {}
+	var k: int = 0
+	while k < 60 * 60 * 40:
+		k += 1
+		sv_step(1)
+		if k % 600 == 0:
+			await tree_of().process_frame
+		var done: bool = false
+		for e: Dictionary in story.play_log:
+			if e["id"] == "ending" or e["id"] == _p("to", "none"):
+				done = true
+		if done:
+			break
+		if not top() is StoryScene:
+			continue
+		var sc: StoryScene = top() as StoryScene
+		if sc != cur:
+			cur = sc
+			last_walk = 0
+			leg = {}
+			rec = {"id": sc.sub.id, "legs": []}
+			scenes.append(rec)
+		rec["time"] = sc.time
+		rec["walk"] = sc.metrics["walkTime"]
+		rec["mini"] = sc.metrics["miniTime"]
+		var s: Step = sc.current
+		while s != null and s.kind == "ResumeStep":
+			s = (s as Step.ResumeStep).inner
+		if not s is WalkStep:
+			continue
+		var walk: WalkStep = s as WalkStep
+		if walk.get_instance_id() != last_walk:
+			last_walk = walk.get_instance_id()
+			leg = _leg(sc, walk)
+			(rec["legs"] as Array).append(leg)
+			var id: String = "%s-%s" % [sc.sub.id, sc.map_key]
+			if not drawn.has(id):
+				drawn[id] = true
+				for n: Node2D in [sc.ui_layer, sc.world.fx_layer]:
+					n.visible = false
+				leg["image"] = await _draw(sc.world, id)
+				for n: Node2D in [sc.ui_layer, sc.world.fx_layer]:
+					n.visible = true
+		leg["t1"] = sc.time
+		leg["walk1"] = sc.metrics["walkTime"]
+		leg["collected"] = walk.w.collected
+		if k % 6 == 0:
+			(leg["path"] as Array).append([snappedf(sc.time, 0.01), snappedf(sc.player.gx, 0.01), snappedf(sc.player.gy, 0.01)])
+			for a: Dictionary in leg["actors"]:
+				var who: Actor = sc.actors.get(a["name"])
+				if who != null and k % 30 == 0:
+					(a["path"] as Array).append([snappedf(who.gx, 0.01), snappedf(who.gy, 0.01)])
+	return _write("scenes.json", scenes)
+
+
+func _leg(sc: StoryScene, walk: WalkStep) -> Dictionary:
+	var d: Dictionary = walk._def
+	var out: Dictionary = {"stage": sc.map_key, "size": [sc.world.map.width, sc.world.map.height], "t0": sc.time,
+		"walk0": sc.metrics["walkTime"], "path": [], "start": [sc.player.gx, sc.player.gy], "objective": str(d.get("objective", "")),
+		"need": d.get("need"), "counter": str(d.get("counter", "")), "survive": d.get("survive"), "things": [], "treats": [], "actors": []}
+	if walk._goal != null:
+		out["goal"] = [walk._goal.x, walk._goal.y, str((d["goal"] as Dictionary).get("label", ""))]
+	for e: WalkStep.PickupEntity in walk._pickups:
+		out["things"].append([e.gx, e.gy, str(e.def.get("label", "")), str(e.def["kind"])])
+	if walk._forage != null:
+		for t: Items.Treat in walk._forage._treats:
+			out["treats"].append([t.gx, t.gy])
+		if walk._forage._kit != null:
+			out["kit"] = [walk._forage._kit.item.gx, walk._forage._kit.item.gy, walk._forage._kit.id]
+	for n: String in sc.actors:
+		var a: Actor = sc.actors[n]
+		var kind: String = ""
+		if a.foe != null:
+			kind = "cut" if a.foe.rush != null else "trick" if a.foe.trick != null else "toll" if a.foe.toll != null else "foe"
+		elif a.hostile or a.sight != null:
+			kind = "watch"
+		out["actors"].append({"name": n, "who": a.who, "label": a.label, "at": [a.gx, a.gy], "foe": kind, "path": []})
+	return out
+
+
+func _maps() -> bool:
+	var out: Array = []
+	for key: String in _p("maps", "").split(","):
+		var scene: StageWalkScene = DebugMenuScene.stage_walk(game, key)
+		game.scenes.replace_all(scene)
+		sv_step(2)
+		for c: Node in scene.root.get_children():
+			if c != scene.world.root:
+				(c as CanvasItem).visible = false
+		scene.world.player.off_stage = true
+		var im: Dictionary = await _draw(scene.world, key)
+		im["key"] = key
+		im["size"] = [scene.world.map.width, scene.world.map.height]
+		out.append(im)
+	return _write("maps-%s.json" % _p("maps", "").split(",")[0], out)
+
+
+## The whole stage drawn in tiles of one view each, put together: saved as <name>.png; [x0, y0] is the picture's corner in screen space.
+func _draw(world: World, name_: String) -> Dictionary:
+	var cam: Camera = world.camera
+	var keep: Array = [cam.x, cam.y, cam.prev_x, cam.prev_y, cam.bounds, cam.shake_x, cam.shake_y, cam.clamped_x, cam.clamped_y, world.camera_target]
+	var vw: int = int(cam.view_w)
+	var vh: int = int(cam.view_h)
+	var up: int = 220 if not world.buildings.is_empty() else 90
+	var x0: int = -int(world.map.height) * 16 - PAD
+	var y0: int = -up
+	var w: int = (int(world.map.width) + int(world.map.height)) * 16 + 2 * PAD
+	var h: int = (int(world.map.width) + int(world.map.height)) * 8 + up + PAD
+	var sheet: Image = Image.create_empty(w, h, false, Image.FORMAT_RGB8)
+	cam.bounds = null
+	cam.shake_x = 0.0
+	cam.shake_y = 0.0
+	cam.clamped_x = true
+	cam.clamped_y = true
+	for ty: int in ceili(float(h) / vh):
+		for tx: int in ceili(float(w) / vw):
+			cam.x = x0 + tx * vw + vw / 2.0
+			cam.y = y0 + ty * vh + vh / 2.0
+			cam.prev_x = cam.x
+			cam.prev_y = cam.y
+			world.render(1.0, 0.0)
+			await tree_of().process_frame
+			await RenderingServer.frame_post_draw
+			var im: Image = game.logical_view.get_texture().get_image()
+			im.convert(Image.FORMAT_RGB8)
+			sheet.blit_rect(im, Rect2i(0, 0, vw, vh), Vector2i(tx * vw, ty * vh))
+	sheet.save_png(args.out.path_join(name_ + ".png"))
+	cam.x = keep[0]
+	cam.y = keep[1]
+	cam.prev_x = keep[2]
+	cam.prev_y = keep[3]
+	cam.bounds = keep[4]
+	cam.shake_x = keep[5]
+	cam.shake_y = keep[6]
+	cam.clamped_x = keep[7]
+	cam.clamped_y = keep[8]
+	return {"file": name_ + ".png", "x0": x0, "y0": y0, "w": w, "h": h}
+
+
+func _write(name_: String, what: Variant) -> bool:
+	var f: FileAccess = FileAccess.open(args.out.path_join(name_), FileAccess.WRITE)
+	f.store_string(JSON.stringify(what))
+	f.close()
+	return true
+
+
+func _p(name: String, fallback: String) -> String:
+	var v: Variant = args.param(name)
+	return v as String if v != null else fallback
