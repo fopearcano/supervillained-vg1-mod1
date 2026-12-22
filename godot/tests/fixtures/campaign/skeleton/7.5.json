@@ -9,7 +9,7 @@
 {"t":7,"f":"card","a":["THE MOSQUE","PILGRIMS TRY TO BURN IT. GREEK NEIGHBOURS DEFEND IT. THE FIRE LASTS TWO DAYS.",{"color":"#ff2a3a","seconds":3}]},
 {"t":8,"f":"call","a":["<fn>"]},
 {"t":9,"f":"say","a":["householdWoman","I CANNOT SEE MY STREET. YOU WALKED IT. TAKE ME BACK TO THE COURTYARD.",{}]},
-{"t":10,"f":"walk","a":[{"objective":"LEAD HER BACK TO THE COURTYARD.","goal":{"reach":"9","label":"THE COURTYARD","landmark":{"style":"courtyard","orientation":"NW"}},"checkpoints":["2"],"fire":{"from":"6","spread":"d:3fd6666666666666","startAfter":"<fn:startAfter>"},"doneWhen":"<fn:doneWhen>","pointer":"<fn:pointer>","onUpdate":"<fn:onUpdate>"}]},
+{"t":10,"f":"walk","a":[{"objective":"LEAD HER BACK TO THE COURTYARD.","goal":{"reach":"9","label":"THE COURTYARD","landmark":{"style":"courtyard","orientation":"NW"}},"checkpoints":["2"],"fire":{"from":"6","spread":"d:3fd6666666666666","startAfter":"<fn:startAfter>","within":[64,44,78,55],"lights":"<fn:lights>"},"doneWhen":"<fn:doneWhen>","pointer":"<fn:pointer>","onUpdate":"<fn:onUpdate>"}]},
 {"t":11,"f":"call","a":["<fn>"]},
 {"t":12,"f":"say","a":["householdWoman","THE HOUSE AND FIG TREE ARE GONE. THE LAMP IS HERE.",{}]},
 {"t":13,"f":"say","a":["householdWoman","GO WITH YOUR PEOPLE. DO NOT COME BACK.",{}]},

@@ -43,6 +43,10 @@ class WalkState extends RefCounted:
 	var complete: bool = false
 	## Adds a pickup at runtime (e.g. shards falling from the Professor's sentences): (p: Pickup Dictionary) -> void.
 	var spawn: Callable = func(_p: Dictionary) -> void: pass
+	## The objective once a script has changed it on the way ("": the walk's own).
+	var objective: String = ""
+	## Is this tile burning? (i, j) -> bool (a walk with `fire`).
+	var burning: Callable = func(_i: int, _j: int) -> bool: return false
 
 
 ## The autopilot's fight (the TS interface PilotFight): the foe to go for, the shield, a step out of a cut-off's lane.
@@ -187,6 +191,8 @@ var _mirage: SvProjection.Vec2 = null
 var _fire: Flames = Flames.new()
 var _fire_t: float = 0
 var _fire_on: bool = false
+## Where he last stood clear of the flames.
+var _fire_safe: SvProjection.Vec2 = null
 var _passed: Dictionary = {}
 var _combat: Combat
 var _resumed: bool = false
@@ -262,6 +268,11 @@ func start(ctx: StoryScene) -> void:
 	_deco.add_child(_fire)
 	# Upright: on the curved world the flames stand on the dome instead of bending with it.
 	world.add_standing(_fire)
+	if _truthy(_def.get("fire")):
+		# The burning tiles themselves, not the flames' node: a script may ask after the walk has freed it.
+		var tiles: Dictionary[int, Sprite2D] = _fire.tiles()
+		var stage_map: GameMap = world.map
+		w.burning = func(i: int, j: int) -> bool: return tiles.has(stage_map.index(i, j))
 	# Just above the screen overlay (over the visor's bands), under the controls, the HUD, the dialogue and the
 	# cards: a card or a line cutting in covers the pointer.
 	ctx.ui_layer.add_child(_arrow)
@@ -411,7 +422,7 @@ func _objective_text() -> String:
 	if _truthy(c):
 		return "%s - %s %s/%s" % [_def["objective"], c, JsJson.number_text(JsMath.min(w.collected, _need)),
 			JsJson.number_text(_need)]
-	return str(_def["objective"])
+	return w.objective if w.objective != "" else str(_def["objective"])
 
 
 ## The action button (in this mode), or BARK / SWORD / SHIELD directly. A scene whose own action is a BARK (1.1's
@@ -733,14 +744,28 @@ func _update_fire(dt: float, ctx: StoryScene) -> void:
 			var j: int = int(float(k - i) / map.width)
 			var dirs: Array = [[1, 0], [-1, 0], [0, 1], [0, -1]]
 			var dij: Array = dirs[floori(SvRandom.random() * 4)]
-			_ignite(ctx, i + int(dij[0]), j + int(dij[1]))
+			var ni: int = i + int(dij[0])
+			var nj: int = j + int(dij[1])
+			# `within` [x0, y0, x1, y1]: the tiles the fire may spread to by itself (a way stays open).
+			var within: Variant = f.get("within")
+			if within == null or (ni >= int(within[0]) and nj >= int(within[1]) and ni <= int(within[2]) and nj <= int(within[3])):
+				_ignite(ctx, ni, nj)
 			n += 1
+	# `lights` (ctx, w) -> Array of [i, j]: the tiles the scene sets alight this step.
+	var lights: Variant = f.get("lights")
+	if _truthy(lights):
+		for q: Array in lights.call(ctx, w):
+			_ignite(ctx, int(q[0]), int(q[1]))
 	# The frame (0-2) from the time and the flame's screen x (Flames.animate).
 	_fire.animate(ctx.time)
 	var p: Zampano = ctx.player
 	var here: int = map.index(floori(p.gx), floori(p.gy))
+	if not _fire.has(here):
+		_fire_safe = SvProjection.Vec2.new(p.gx, p.gy)
 	if _fire.has(here) and p.state != "hurt":
-		p.knockback(_start0.x - p.gx, _start0.y - p.gy, Config.STORY.FIRE.KNOCKBACK)
+		# Back towards the start; where the scene lays fire across a street, back the way he came, never through it.
+		var back: SvProjection.Vec2 = _fire_safe if _truthy(lights) and _fire_safe != null else _start0
+		p.knockback(back.x - p.gx, back.y - p.gy, Config.STORY.FIRE.KNOCKBACK)
 		p.start_action("hurt", Config.STORY.FIRE.HURT_TIME)
 		ctx.notice("HOT!", Config.C.red)
 		ctx.game.audio.play("hurt")

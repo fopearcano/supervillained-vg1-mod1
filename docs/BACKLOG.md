@@ -623,12 +623,6 @@ screenshots' staleness, the frozen TS game's brief strips.
   reads `story.state.coins` whether or not the walk is the story's 1.0), and its RETRY question says the run's coins
   are not kept: outside the story nothing keeps them, as the test edition's questions say.
   `godot/src/core/flow/flow.gd`; seen in phase 06.
-- The fog (7.5) shows no clear circle at all whenever the circle's leftmost point is left of the view or above or below
-  it (any 192-px-wide upright view at `STORY.SMOKE` 0.82, every lower fog): the original renderer filled the veil with
-  its hole through earcut, which silently drops a hole it cannot bridge, so the veil is uniform; where the circle
-  crosses the view's edge (sideways) earcut veils slivers of it. A veil drawn as the rect minus the circle (or a mask)
-  would always show it. The port keeps the TS's look (DECISIONS, phase 07). `godot/src/ui/effects/screen_overlay.gd`;
-  phase 07.
 - `CardLayer`'s `above` line has no `maxWidth`: 5.5's long `above` overflows a 200-px-wide view ("OMEONE HAS ALREADY
   WRITTE" shows). `godot/src/ui/story/card_layer.gd`; phase 07.
 - `loadCampaign` stops on a damaged version-1 save (flags that are no object, lecture scraps that are no array), after

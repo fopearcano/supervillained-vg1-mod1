@@ -263,6 +263,10 @@ const DELIBERATE_INTRO: Dictionary = {
 	7: "CONSTANTINOPLE, JUNE 1203.",
 	8: "THE DREAM IS COMING APART.",
 }
+## A source that goes on past the TS's: [the TS's end, what stands there now] (7.5: DECISIONS.md, "The streets that burn").
+const DELIBERATE_SOURCE_END: Dictionary = {
+	"7.5": [" ARE ADAPTATION.", " ARE ADAPTATION; SO ARE THE STREETS IT CLOSES ON THEIR WAY."],
+}
 const DELIBERATE_PROFESSOR: Dictionary = {
 	1: "CLARI USUALLY HEARD ABOUT DECISIONS AFTERWARDS.",
 	2: "VILLEHARDOUIN SIGNED FOR THE SHIPS. LITTLE KNIGHTS LIKE CLARI HAD TO PAY.",
@@ -313,7 +317,9 @@ func test_the_fixture_s_chapters_are_the_real_ones() -> void:
 				check(gs.happens != ws.happens, ws.id + ": the list names a sub-level whose copy still equals the TS's")
 			else:
 				check_eq(gs.happens, ws.happens, ws.id + ": happens")
-			check_eq(gs.source, ws.source, ws.id + ": source")
+			var ends: Array = DELIBERATE_SOURCE_END.get(ws.id, ["", ""])
+			check(ws.source.ends_with(str(ends[0])), ws.id + ": the TS's source's end")
+			check_eq(gs.source, ws.source.trim_suffix(str(ends[0])) + str(ends[1]), ws.id + ": source")
 			check_eq(gs.green_zone, ws.green_zone, ws.id + ": green_zone")
 			# The real ones are played: a script for each (the walk's, 1.0, builds nothing; the fixture's have none).
 			check(gs.script_fn.is_valid(), ws.id + ": a script")

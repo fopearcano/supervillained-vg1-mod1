@@ -89,8 +89,8 @@ static var RETURN_ARCS: Array[SvProjection.Vec2] = Ch7._points([
 
 ## 7.4 and 7.5: the way to Niketas's courtyard (`treatArcs`; ADAPTATION, SV-Bowl prompt 09). The corner is one: the Mese west from the
 ## Embolos to where the street turns south at the last column of its colonnade (the column at (43, 43)), then down the Sphorakion street
-## to the courtyard's door. 7.4 lays it (and the ways to it) in Treats; 7.5 leads the woman along it in smoke, and a Treat line is still
-## there to read. The two scenes lay it the same.
+## to the courtyard's door. 7.4 lays it (and the ways to it) in Treats; 7.5 leads the woman toward it in smoke, a Treat line still there
+## to read, until the fire closes it (`_street_fires`). The two scenes lay it the same.
 static var CORNER_ARCS: Array[SvProjection.Vec2] = Ch7._points([
 	[64.5, 42.6], [61.0, 42.0], [57.5, 42.0], [54.0, 42.0], [50.5, 42.4], [47.0, 43.4], [46.5, 45.8], [46.5, 48.0], [45.8, 49.8]])
 
@@ -109,6 +109,8 @@ static var VISIT_ARCS: Array[SvProjection.Vec2] = Ch7._points([
 ## near he must come for the pilgrims' cry (tiles).
 static var MOB_AT: Array[SvProjection.Vec2] = [SvProjection.Vec2.new(66.9, 46.4), SvProjection.Vec2.new(68.1, 47.4), SvProjection.Vec2.new(67.4, 49.0)]
 const MOB_HEARS: float = 5.6
+## 7.5: the woman's colour (the speakers' own).
+const WOMAN_COLOR: String = "#d8a8f0"
 
 ## 7.4, 7.5: Niketas's door, the courtyard's threshold: drawn on both visits, at the same marker.
 const COURTYARD_DOOR: Dictionary = {"style": "courtyard", "orientation": "NW"}
@@ -137,6 +139,84 @@ static var LAMP_STREET: Dictionary = Ch7.CITY_SPOTS["lamp"]
 static func _woman_away(ctx: StoryScene) -> float:
 	var w: Actor = ctx.actor("woman")
 	return JsMath.hypot(w.gx - ctx.player.gx, w.gy - ctx.player.gy)
+
+
+## 7.5: the streets the fire closes on the way home (ADAPTATION; level data, tiles). From the Mese two short ways lead to the
+## courtyard's door: the Sphorakion street he learned in 7.4 ("corner": its mouth at x 45-48) and the middle street ("middle":
+## x 54-57, with the cross street off it, y 49-51). Each burns as he comes to it, before he is in it, and the Embolos, by the mosque, from
+## the start: home is the long way round, by the next street west (x 31-34), the south street under the walls (y 56-58) and up
+## the Sphorakion, which the fire never closes. The learned street burns out into the Mese (its north half, y 33-40, stays open),
+## where no house hides the flames.
+const FIRE_START: Array = [[65, 52], [66, 52], [68, 52], [69, 52], [64, 49], [64, 50], [64, 51]]
+## Where the fire may spread by itself: the Embolos and east of it, never the Mese or the way home.
+const FIRE_WITHIN: Array = [64, 44, 78, 55]
+const STREET_FIRE: Dictionary = {
+	"corner": [[45, 41], [46, 41], [47, 41], [48, 41], [45, 42], [46, 42], [47, 42], [48, 42], [45, 43], [46, 43], [47, 43], [48, 43],
+		[45, 44], [46, 44], [47, 44], [48, 44]],
+	"middle": [[54, 49], [55, 49], [56, 49], [57, 49], [54, 50], [55, 50], [56, 50], [57, 50], [53, 49], [53, 50], [53, 51]],
+}
+## He comes to the learned street this near its mouth (tiles), to the middle one this far down it.
+const CORNER_AT: Array = [47.0, 42.0]
+const CORNER_NEAR: float = 7.0
+const MIDDLE_DOWN: float = 45.6
+## On the way round, fire to steer past, on one side of the street and then on the other: the street west, the south street
+## twice, the Sphorakion.
+const ROUND_FIRE: Array = [[31, 52], [32, 52], [37, 57], [37, 58], [42, 56], [42, 57], [47, 54], [48, 54]]
+## Seconds of her words before the pointer.
+const POINT_AFTER: float = 3.0
+## The pointer shows the way round, a turn at a time, once both have burned or he has gone west past the first: [x, y, its name, he has passed it].
+static var ROUND_WAY: Array = [
+	[32.8, 45.5, "THE NEXT STREET", func(x: float, y: float) -> bool: return x < 49.0 and y >= 45.0],
+	[33.4, 57.0, "UNDER THE WALLS", func(x: float, y: float) -> bool: return y >= 55.5],
+	[46.0, 56.6, "HER STREET, FROM BELOW", func(x: float, y: float) -> bool: return x >= 45.0 and x < 49.0 and y < 56.5],
+]
+
+
+## 7.5: the next turn of the way round for the pointer, or null: only once there is no other way to try.
+static func _way_round(ctx: StoryScene, w: WalkStep.WalkState) -> Variant:
+	if w.data.has("corner") and (w.data.has("middle") or ctx.player.gx < 44.0):
+		w.data["round"] = true
+	# Not while her words are up: the two would cross.
+	if not w.data.has("round") or w.time - float(w.data.get("burnedAt", -POINT_AFTER)) < POINT_AFTER:
+		return null
+	var k: int = int(w.data.get("turn", 0))
+	while k < ROUND_WAY.size() and bool((ROUND_WAY[k][3] as Callable).call(ctx.player.gx, ctx.player.gy)):
+		k += 1
+	w.data["turn"] = k
+	return {"at": SvProjection.Vec2.new(float(ROUND_WAY[k][0]), float(ROUND_WAY[k][1])), "label": str(ROUND_WAY[k][2])} if k < ROUND_WAY.size() else null
+
+
+## 7.5: the tiles that catch fire this step (the walk's `fire.lights`): at the start the Embolos, then each short street as he
+## comes to it from the Mese.
+static func _street_fires(ctx: StoryScene, w: WalkStep.WalkState) -> Array:
+	var p: Zampano = ctx.player
+	var woman: Actor = ctx.actor("woman")
+	var out: Array = []
+	if not w.data.has("embolos"):
+		w.data["embolos"] = true
+		# She goes round flames, along his way.
+		woman.behavior["avoid"] = w.burning
+		out.append_array(Ch7.FIRE_START)
+	var street: String = ""
+	if p.gx >= 54.0 and p.gx < 58.0 and p.gy >= Ch7.MIDDLE_DOWN and p.gy < 48.0:
+		street = "middle"
+	elif p.gy < 45.0 and JsMath.hypot(p.gx - float(CORNER_AT[0]), p.gy - float(CORNER_AT[1])) < Ch7.CORNER_NEAR:
+		street = "corner"
+	if street == "" or w.data.has(street):
+		return out
+	var first: bool = not (w.data.has("corner") or w.data.has("middle"))
+	w.data[street] = true
+	w.data["burnedAt"] = w.time
+	out.append_array(Ch7.STREET_FIRE[street])
+	if first:
+		out.append_array(Ch7.ROUND_FIRE)
+		w.objective = "THE STREET IS BURNING. FIND ANOTHER WAY."
+		ctx.hud.set_objective(w.objective)
+	# A notice, over the smoke: a word over her head is under it.
+	ctx.notice("NOT THAT WAY! IT IS BURNING!" if first else "THIS ONE TOO! ROUND BY THE WALLS!", Ch7.WOMAN_COLOR)
+	ctx.shake(1.0)
+	ctx.game.audio.play("boom")
+	return out
 
 
 ## 7.5: where she comes out of the smoke beside him at the gate (the street side, '9' looks west).
@@ -869,7 +949,7 @@ static func _sub_7_5() -> CampaignTypes.SubLevelDef:
 		"7.5",
 		"Unpaid promises",
 		"CARRY THE CHESTS OUT OF THE PALACE.",
-		"CLARI LVI AND LIX (MUNRO): A FIRST PAYMENT, THEN NO MORE; THE DOGE REBUKES THE YOUNG EMPEROR FROM HIS GALLEYS. VILLEHARDOUIN PP. 48-53: ALEXIUS CANNOT PAY; A RIOT BETWEEN GREEKS AND LATINS, A FIRE THAT BURNS TWO DAYS, THE LATINS OF THE CITY FLEE TO THE CAMP, 'THUS WAS THERE DIVISION BETWEEN THE GREEKS AND THE FRANKS'. BARBERO'S LECTURE ON THE FOURTH CRUSADE: CRUSADERS SET OUT TO BURN THE MOSQUE, THE GREEKS DEFEND THEIR MUSLIM NEIGHBOURS, THE FIRE BURNS THE FORUM OF CONSTANTINE AND PART OF THE HIPPODROME; NIKETAS LOSES HIS PALACE IN IT. REPLACES THE OLD CLIGES EPISODE. THE CHESTS, THE WOMAN AND WHERE THE FIRE STARTS ON THE STAGE (THE EMBOLOS, UP FROM PERAMA BY THE MOSQUE) ARE ADAPTATION.",
+		"CLARI LVI AND LIX (MUNRO): A FIRST PAYMENT, THEN NO MORE; THE DOGE REBUKES THE YOUNG EMPEROR FROM HIS GALLEYS. VILLEHARDOUIN PP. 48-53: ALEXIUS CANNOT PAY; A RIOT BETWEEN GREEKS AND LATINS, A FIRE THAT BURNS TWO DAYS, THE LATINS OF THE CITY FLEE TO THE CAMP, 'THUS WAS THERE DIVISION BETWEEN THE GREEKS AND THE FRANKS'. BARBERO'S LECTURE ON THE FOURTH CRUSADE: CRUSADERS SET OUT TO BURN THE MOSQUE, THE GREEKS DEFEND THEIR MUSLIM NEIGHBOURS, THE FIRE BURNS THE FORUM OF CONSTANTINE AND PART OF THE HIPPODROME; NIKETAS LOSES HIS PALACE IN IT. REPLACES THE OLD CLIGES EPISODE. THE CHESTS, THE WOMAN AND WHERE THE FIRE STARTS ON THE STAGE (THE EMBOLOS, UP FROM PERAMA BY THE MOSQUE) ARE ADAPTATION; SO ARE THE STREETS IT CLOSES ON THEIR WAY.",
 		Ch7.script_7_5)
 
 
@@ -913,11 +993,14 @@ static func script_7_5() -> Array[Step]:
 			"checkpoints": ["2"],
 			# From the Embolos, down from Perama where the mosque was (the Horn side): it comes up
 			# towards the Mese as he goes along it.
-			"fire": {"from": "6", "spread": 0.35, "startAfter": func(w: WalkStep.WalkState) -> bool: return w.time > 0.6},
+			# The streets it closes on their way: `_street_fires`; it spreads by itself only where no way home is lost.
+			"fire": {"from": "6", "spread": 0.35, "startAfter": func(w: WalkStep.WalkState) -> bool: return w.time > 0.6,
+				"within": Ch7.FIRE_WITHIN,
+				"lights": func(ctx: StoryScene, w: WalkStep.WalkState) -> Array: return Ch7._street_fires(ctx, w)},
 			# He leads her: done only with her beside him at the gate. He runs faster than she can
 			# follow; far behind, the pointer shows her, and he is told once (STORY.LEAD_HOME).
 			"doneWhen": func(ctx: StoryScene, _w: WalkStep.WalkState) -> bool: return Ch7._woman_away(ctx) < Config.STORY.LEAD_HOME.WITH,
-			"pointer": func(ctx: StoryScene, _w: WalkStep.WalkState) -> Variant: return ({"at": SvProjection.Vec2.new(ctx.actor("woman").gx, ctx.actor("woman").gy), "label": "SHE IS BEHIND"} if Ch7._woman_away(ctx) > Config.STORY.LEAD_HOME.BEHIND else null),
+			"pointer": func(ctx: StoryScene, w: WalkStep.WalkState) -> Variant: return ({"at": SvProjection.Vec2.new(ctx.actor("woman").gx, ctx.actor("woman").gy), "label": "SHE IS BEHIND"} if Ch7._woman_away(ctx) > Config.STORY.LEAD_HOME.BEHIND else Ch7._way_round(ctx, w)),
 			"onUpdate": func(ctx: StoryScene, w: WalkStep.WalkState, dt: float) -> void:
 				# The pilgrims' cry, once, as he comes by the street they stand in.
 				if not WalkStep._truthy(w.data.get("mobCry")) and JsMath.hypot(Ch7.MOB_AT[0].x - ctx.player.gx, Ch7.MOB_AT[0].y - ctx.player.gy) < Ch7.MOB_HEARS:

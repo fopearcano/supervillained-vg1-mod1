@@ -37,6 +37,11 @@ func keys() -> Array[int]:
 	return out
 
 
+## The burning tiles by map index, live (WalkState.burning reads it).
+func tiles() -> Dictionary[int, Sprite2D]:
+	return _fire
+
+
 ## A flame on tile (i, j), map index `k` (the walk checks first that it can burn).
 func light(k: int, i: float, j: float) -> void:
 	var tex: Textures.Tex = Textures.textures.get_tex(Manifest.sprite_name("flame", 0))

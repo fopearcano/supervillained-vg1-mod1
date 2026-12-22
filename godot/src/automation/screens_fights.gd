@@ -543,6 +543,32 @@ func _toll_place(k: int) -> Variant:
 	return true
 
 
+# --- the fire of 7.5 ----------------------------------------------------------------------------------------------------
+
+## 7.5's way home through the fire: the learned street burning before them (c7-fire-street), the middle one too
+## (c7-fire-too), the pointer to the next street (c7-fire-pointer), the fires of the way round, west and under the walls
+## (c7-fire-west, c7-fire-walls), and the gate from below (c7-fire-home).
+func scenario_fire() -> bool:
+	if not open_game("?story=7.5"):
+		return false
+	skip_to("WalkStep", 2)
+	wait(5000)
+	var legs: Array[Array] = [
+		[[60.5, 42.5]], [[56.5, 42.0], [51.6, 41.0], "c7-fire-street"], [[56.0, 43.6], [55.8, 46.2], "c7-fire-too"],
+		[[55.5, 43.0], [49.5, 38.4], [44.5, 38.4], "c7-fire-pointer"], [[39.0, 41.0], [33.5, 44.0], [33.8, 50.0], "c7-fire-west"],
+		[[33.8, 53.5], [34.5, 56.6], "c7-fire-walls"], [[38.5, 56.6], [40.5, 57.5], [41.5, 58.5], [43.5, 58.5], [46.0, 56.5], [46.0, 52.5], "c7-fire-home"],
+	]
+	for leg: Array in legs:
+		for q: Variant in leg:
+			if q is String:
+				if not await shot(str(q)):
+					return false
+				continue
+			joystick_walk(q, 9000, 1.0)
+	close_page()
+	return true
+
+
 # --- cast ---------------------------------------------------------------------------------------------------------------
 
 ## scripts/screenshot.mjs `cast`: the pixel cast and Bagnaskiz's eight directions: the sprite viewer for a few keys

@@ -207,6 +207,7 @@ func test_fixture_overlay() -> void:
 				o.update(Fixtures.num(op[1]))
 			"draw":
 				o.paint(Fixtures.num(op[1]), Fixtures.num(op[2]), nodes["player"] if op[3] == true else null)
+				_veil_as_the_ts(o._overlay_g, Fixtures.num(op[1]), Fixtures.num(op[2]), "op %d" % k)
 			_:
 				check(false, "unknown op %s" % str(op))
 		var want: Array = states[k]
@@ -274,6 +275,28 @@ func _check_fill_geometry(g: ScreenOverlay.CutGraphics, ins: SvGraphics.Instruct
 		check_abs(_fill_area(ins, hole_shapes), Fixtures.num(want[0]), 0.1, what + ": the area painted")
 	return crossing
 
+## The veil goes past the view wherever the clear circle does (since 7.5's streets burn, DECISIONS.md; the TS's was the view, and
+## a circle past its edge was left out whole). Checks it, then puts the TS's rect back, so the rest compares as recorded.
+func _veil_as_the_ts(g: ScreenOverlay.CutGraphics, w: float, h: float, what: String) -> void:
+	if g.instructions.is_empty() or not g.holes.has(g.instructions[0]):
+		return
+	var veil: SvGraphics.RectShape = g.instructions[0].shapes[0]
+	var c: SvGraphics.CircleShape = (g.holes[g.instructions[0]] as Array)[0]
+	check(veil.x <= 0.0 and veil.y <= 0.0 and veil.x + veil.w >= w and veil.y + veil.h >= h, what + ": the veil covers the view")
+	if c.r > 0.0:
+		check(ScreenOverlay.CutGraphics.hole_bridged(ScreenOverlay.CutGraphics.built_points(veil), ScreenOverlay.CutGraphics.built_points(c)),
+			what + ": the clear circle shows")
+		check_abs(_fill_area(g.instructions[0], [c]), veil.w * veil.h - _circle_area(c), 1.0, what + ": and is the whole circle")
+	veil.x = 0.0
+	veil.y = 0.0
+	veil.w = w
+	veil.h = h
+
+
+func _circle_area(c: SvGraphics.CircleShape) -> float:
+	return absf(_area(ScreenOverlay.CutGraphics._vectors(ScreenOverlay.CutGraphics.built_points(c))))
+
+
 func test_fixture_fog() -> void:
 	var rows: Array = Fixtures.load("story_hud/fog")
 	var compared: int = 0
@@ -299,6 +322,7 @@ func test_fixture_fog() -> void:
 		var before: int = failures.size()
 		var geometry: Array = r[5]
 		var g: ScreenOverlay.CutGraphics = o._overlay_g
+		_veil_as_the_ts(g, w, h, at)
 		check_eq(g.instructions.size(), geometry.size(), at + ": instructions")
 		var crossing: bool = false
 		if g.instructions.size() == 1 and geometry.size() == 1:

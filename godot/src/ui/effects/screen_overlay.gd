@@ -283,7 +283,13 @@ func paint(w: float, h: float, player: Node2D) -> void:
 	if fog_on:
 		var p: SvProjection.Vec2 = _player_on_screen(player)
 		var r: float = JsMath.max(w, h) * (1.0 - fog) + 34.0 * fog
-		(g.rect(0, 0, w, h).fill(0x2a2228, 0.92).circle(p.x, p.y - 12.0, r) as CutGraphics).cut()
+		# The veil goes past the view wherever the circle does: a circle past the veil's edge was left out whole (the TS's
+		# look: no clear circle at all, and he could not be seen; 7.5, DECISIONS.md "The streets that burn").
+		var x0: float = JsMath.min(0.0, floorf(p.x - r) - 2.0)
+		var y0: float = JsMath.min(0.0, floorf(p.y - 12.0 - r) - 2.0)
+		var x1: float = JsMath.max(w, ceilf(p.x + r) + 2.0)
+		var y1: float = JsMath.max(h, ceilf(p.y - 12.0 + r) + 2.0)
+		(g.rect(x0, y0, x1 - x0, y1 - y0).fill(0x2a2228, 0.92).circle(p.x, p.y - 12.0, r) as CutGraphics).cut()
 	if flash_on:
 		g.rect(0, 0, w, h).fill(_flash_color, _flash_alpha)
 

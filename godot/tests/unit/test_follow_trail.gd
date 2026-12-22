@@ -151,3 +151,43 @@ func test_leads_the_woman_home_whatever_way_he_takes_to_the_gate_7_5_never_sent_
 			check(got < Config.STORY.LEAD_HOME.WITH, "%s at %s: %s" % [name, str(speed), str(got)])
 			a.free()
 			player.free()
+
+
+## 7.5's flames (`avoid`): he ran round them, ahead of her, and stands straight behind them; she comes by his way, and steps on none.
+func test_comes_round_what_it_keeps_out_of_by_his_way_and_never_steps_on_it() -> void:
+	SvRandom.seed(1)
+	var map: GameMap = _city()
+	var player: Entity = Entity.new()
+	var way: Array[SvProjection.Vec2] = [_p(65.5, 42.5), _p(65.5, 38.5), _p(60.5, 38.5), _p(60.5, 42.5)]
+	for k: int in range(1, way.size()):
+		check(map.line_clear(way[k - 1].x, way[k - 1].y, way[k].x, way[k].y, 0.3), "leg %d" % k)
+	check(map.line_clear(69.5, 42.5, 60.5, 42.5, 0.3), "straight, only the flames are between them")
+	player.gx = way[0].x
+	player.gy = way[0].y
+	var a: Actor = Actor.new("householdWoman", "householdWoman", 69.5, 42.5)
+	var burning: Callable = func(i: int, j: int) -> bool: return i == 63 and j >= 40 and j <= 43
+	a.set_behavior({"kind": "follow", "target": player, "distance": 1.0, "speed": 3.0, "side": 0.5, "trail": true, "avoid": burning})
+	var leg: int = 1
+	var in_fire: int = 0
+	# His way first, with her held where she stands: only his trail tells her the way round.
+	a.behavior["speed"] = 0.0
+	for k: int in 900:
+		if leg < way.size():
+			var d: float = JsMath.hypot(way[leg].x - player.gx, way[leg].y - player.gy)
+			if d <= 8.0 * DT:
+				player.gx = way[leg].x
+				player.gy = way[leg].y
+				leg += 1
+			else:
+				player.gx += (way[leg].x - player.gx) / d * 8.0 * DT
+				player.gy += (way[leg].y - player.gy) / d * 8.0 * DT
+		else:
+			a.behavior["speed"] = 3.0
+		a.step(DT, map, player)
+		if bool(burning.call(floori(a.gx), floori(a.gy))):
+			in_fire += 1
+	check_eq(in_fire, 0, "never on a flame")
+	var away: float = JsMath.hypot(a.gx - player.gx, a.gy - player.gy)
+	check(away < 1.6, "beside him (%.2f)" % away)
+	a.free()
+	player.free()

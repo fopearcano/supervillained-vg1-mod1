@@ -10,7 +10,7 @@ extends Entity
 ## the inner class `Actor.Sight` (its `range` is `sight_range`: `range` is a GDScript global). A `Behavior` is a
 ## Dictionary with the TS's keys, camelCase, as the TS's object literals hold them: `"kind"` (a String) and the kind's
 ## own (`"face"`, `"points"` an Array of Vec2, `"speed"`, `"pause"`, `"radius"`, `"home"`, `"leash"`, `"stopAt"`,
-## `"target"` an Entity, `"distance"`, `"side"`, `"trail"`, `"center"`, `"to"`, `"run"`, `"keepAway"`); an optional
+## `"target"` an Entity, `"distance"`, `"side"`, `"trail"`, `"center"`, `"to"`, `"run"`, `"keepAway"`, `"avoid"`); an optional
 ## key the TS leaves undefined is absent (or null), and is read as the TS reads it (`??`, truthiness). The behaviour is
 ## kept by reference, as in the TS (a script may change its `speed` while it runs). The constructor's `name` is the
 ## PIXI label (`label`, not Node's `name`). `foe` is a CombatRules.Foe (the stub of phase 05: no foe exists before 08).
@@ -380,6 +380,8 @@ func step(dt: float, map: GameMap, player: Entity) -> void:
 	var vy: float = v.y * speed_scale
 	if b["kind"] != "fly" and (_truthy(vx) or _truthy(vy)):
 		var r: GameMap.MoveResult = map.move_circle(gx, gy, vx * dt, vy * dt, _radius)
+		if _truthy(b.get("avoid")):
+			r = _step_clear(map, r, vx * dt, vy * dt, b["avoid"])
 		var l: float = JsMath.hypot(vx, vy)
 		# A wanderer pressed against something on its way (a house, a wall): another spot soon.
 		if b["kind"] == "wander" or b["kind"] == "flail":
@@ -461,13 +463,13 @@ func _follow_trail(map: GameMap, t: Entity, dt: float) -> SvProjection.Vec2:
 		return _trail_via
 	_trail_look = Config.STORY.TRAIL.LOOK
 	_trail_via = null
-	if map.line_clear(gx, gy, t.gx, t.gy, _radius):
+	if _way_clear(map, t.gx, t.gy):
 		return null
 	for k: int in range(_trail.size() - 1, -1, -1):
 		var p: SvProjection.Vec2 = _trail[k]
 		if JsMath.hypot(p.x - gx, p.y - gy) < 0.2:
 			continue
-		if map.line_clear(gx, gy, p.x, p.y, _radius):
+		if _way_clear(map, p.x, p.y):
 			# What is behind the point it heads for is behind it too.
 			_trail = _trail.slice(k)
 			_trail_via = p
@@ -475,6 +477,33 @@ func _follow_trail(map: GameMap, t: Entity, dt: float) -> SvProjection.Vec2:
 	# None reachable straight (it was knocked aside, or a point lies in a column he brushed past):
 	# it follows as any follower, sliding round what is in the way.
 	return null
+
+## Is the straight way to (x, y) clear for its body, and of what its behaviour keeps out of (`avoid`: (i, j) -> bool, a
+## tile it will not step on: 7.5's flames)?
+func _way_clear(map: GameMap, x: float, y: float) -> bool:
+	if not map.line_clear(gx, gy, x, y, _radius):
+		return false
+	var avoid: Variant = behavior.get("avoid")
+	if not _truthy(avoid):
+		return true
+	var n: int = maxi(1, ceili(JsMath.hypot(x - gx, y - gy) / 0.25))
+	for k: int in range(1, n + 1):
+		var u: float = float(k) / float(n)
+		if bool((avoid as Callable).call(floori(gx + (x - gx) * u), floori(gy + (y - gy) * u))):
+			return false
+	return true
+
+
+## The step `r` kept out of the tiles its behaviour avoids: along one axis or the other instead, or not at all (it may
+## always step off such a tile).
+func _step_clear(map: GameMap, r: GameMap.MoveResult, dx: float, dy: float, avoid: Callable) -> GameMap.MoveResult:
+	if not bool(avoid.call(floori(r.x), floori(r.y))) or bool(avoid.call(floori(gx), floori(gy))):
+		return r
+	for q: GameMap.MoveResult in [map.move_circle(gx, gy, dx, 0.0, _radius), map.move_circle(gx, gy, 0.0, dy, _radius)]:
+		if not bool(avoid.call(floori(q.x), floori(q.y))):
+			return q
+	return GameMap.MoveResult.new(gx, gy, true)
+
 
 ## The next spot a wanderer heads for, in its disk round `center`: drawn again (STORY.WANDER.TRIES
 ## at most) while its body would not fit there, inside a house or a wall it could never reach;

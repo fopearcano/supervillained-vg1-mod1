@@ -855,9 +855,9 @@ func test_7_5_he_outruns_her_in_the_smoke_the_pointer_turns_back_to_her_he_comes
 	check(pointer.call(scene, w.w) == null or Ch7._woman_away(scene) > Config.STORY.LEAD_HOME.BEHIND, "(within reach the pointer is off)")
 	check(Ch7._woman_away(scene) <= Config.STORY.LEAD_HOME.BEHIND, "he has rejoined her (%.1f)" % Ch7._woman_away(scene))
 	check_eq(scene.fog, Config.STORY.SMOKE, "still in smoke")
-	# Lead her home at a walk by the way: the walk ends only with her at the gate.
-	for wp: Array in [[58.5, 43.5], [46.5, 43.5], [46.5, 48.5]]:
-		_run_to(r, float(wp[0]), float(wp[1]), false, 2500, 0.8)
+	# Lead her home at a walk by the way round (the learned street burns): the walk ends only with her at the gate.
+	for wp: Array in [[54.0, 41.5]] + ROUND:
+		_run_to(r, float(wp[0]), float(wp[1]), false, 2500, 0.5)
 	_run_to(r, gate.x, gate.y, false, 1500, 0.8)
 	var done: bool = _drive(r, func() -> bool: return _walk(scene) == null or _walk(scene) != w, 900, [])
 	check(done, "the walk ends at the gate")
@@ -894,6 +894,214 @@ func test_7_5_waiting_at_the_gate_she_comes_out_of_the_smoke_beside_him_after_th
 	scene.pilot = r.pilot_on
 	check(_drive(r, func() -> bool: return _finished(r), 20000, []), "the scene finishes")
 	check_eq(scene.fog, 0.0, "the smoke clears after she is there")
+	_end(r)
+
+
+## Steps the escort with `move` (what he does this step) until it ends or `limit`; how near a flame she and he ever stood on
+## (tiles burning under them, counted), and the way he went.
+class Escort extends RefCounted:
+	var her_in_fire: int = 0
+	var his_in_fire: int = 0
+	var steps: int = 0
+	var ended: bool = false
+	var way: Array[SvProjection.Vec2] = []
+
+
+func _escort_step(r: Run, w: WalkStep, e: Escort) -> bool:
+	_step(r)
+	if _walk(r.scene) != w and _inner(r.scene) != w:
+		if not _inner(r.scene) is CardSteps.CardStep:
+			e.ended = true
+			return false
+	var p: Zampano = r.scene.player
+	var woman: Actor = r.scene.actor("woman")
+	e.steps += 1
+	if bool(w.w.burning.call(floori(woman.gx), floori(woman.gy))):
+		e.her_in_fire += 1
+	if bool(w.w.burning.call(floori(p.gx), floori(p.gy))):
+		e.his_in_fire += 1
+	if e.way.is_empty() or JsMath.hypot(p.gx - e.way[-1].x, p.gy - e.way[-1].y) > 2.0:
+		e.way.append(SvProjection.Vec2.new(p.gx, p.gy))
+	return true
+
+
+## Along the points, at a walk; false if the walk ended first or a point was not reached.
+func _escort_along(r: Run, w: WalkStep, e: Escort, points: Array, limit: int = 1200) -> bool:
+	for q: Array in points:
+		var there: bool = false
+		for k: int in limit:
+			var p: Zampano = r.scene.player
+			if JsMath.hypot(float(q[0]) - p.gx, float(q[1]) - p.gy) < 0.5:
+				there = true
+				break
+			_push(r, float(q[0]), float(q[1]), false)
+			if not _escort_step(r, w, e):
+				return false
+		if not there:
+			return false
+	_stand(r)
+	return true
+
+
+func _escort_begun(r: Run) -> WalkStep:
+	_scene(r, 5)
+	_to_walk(r, CHEST_OBJ, 2000, [])
+	r.scene.pilot = r.pilot_on
+	var w: WalkStep = _to_escort(r)
+	r.scene.pilot = null
+	return w
+
+
+func _wait_for_her(r: Run, w: WalkStep, e: Escort, limit: int = 1500) -> void:
+	_stand(r)
+	for k: int in limit:
+		if not _escort_step(r, w, e):
+			return
+
+
+const NOT_THAT_WAY: String = "NOT THAT WAY! IT IS BURNING!"
+const THIS_ONE_TOO: String = "THIS ONE TOO! ROUND BY THE WALLS!"
+## From the Mese by the next street west, under the walls and up the Sphorakion, past the fires; to the gate.
+const ROUND: Array = [[50.0, 39.0], [43.5, 39.0], [39.5, 42.0], [33.5, 44.0], [33.8, 53.5], [34.5, 56.6], [38.5, 56.6], [40.5, 57.5], [41.5, 58.5], [43.5, 58.5],
+	[46.0, 56.5], [46.0, 51.0], [44.7, 49.5]]
+
+
+func _burns(w: WalkStep, tiles: Array) -> int:
+	var n: int = 0
+	for q: Array in tiles:
+		if bool(w.w.burning.call(int(q[0]), int(q[1]))):
+			n += 1
+	return n
+
+
+func _pointer_label(r: Run, w: WalkStep) -> String:
+	var q: Variant = (w._def["pointer"] as Callable).call(r.scene, w.w)
+	return str((q as Dictionary)["label"]) if q != null else ""
+
+
+func test_7_5_each_short_street_burns_as_he_comes_to_it_and_the_way_round_leads_home() -> void:
+	for first: String in ["corner", "middle"]:
+		var r: Run = _begin()
+		var w: WalkStep = _escort_begun(r)
+		var e: Escort = Escort.new()
+		var other: String = "middle" if first == "corner" else "corner"
+		var to_middle: Array = [[56.5, 43.5], [55.8, 46.2]]
+		var to_corner: Array = [[56.5, 43.5], [52.4, 42.2]]
+		check(_escort_along(r, w, e, [[60.5, 42.5], [57.0, 42.5]]), "along the Mese")
+		check_eq(_burns(w, Ch7.STREET_FIRE["corner"] + Ch7.STREET_FIRE["middle"]), 0, "nothing burns ahead yet")
+		check(_escort_along(r, w, e, to_corner if first == "corner" else to_middle), "%s: to it" % first)
+		check_eq(_burns(w, Ch7.STREET_FIRE[first]), Ch7.STREET_FIRE[first].size(), "%s burns, side to side" % first)
+		check_eq(_burns(w, Ch7.STREET_FIRE[other]), 0, "%s: the other does not yet" % first)
+		check_eq(_count_of(_noticed(r.scene), NOT_THAT_WAY), 1, "%s: she says so, once" % first)
+		check_eq(str(r.scene.hud._objective.content[0]["text"]),
+			"THE STREET IS BURNING. FIND ANOTHER WAY.", "%s: the objective" % first)
+		check_eq(_count_of(_noticed(r.scene), THIS_ONE_TOO), 0, "%s: only that one" % first)
+		check(_escort_along(r, w, e, to_middle if first == "corner" else to_corner), "%s: then to the other" % first)
+		check_eq(_burns(w, Ch7.STREET_FIRE[other]), Ch7.STREET_FIRE[other].size(), "%s: the other burns too" % first)
+		check_eq(_count_of(_noticed(r.scene), THIS_ONE_TOO), 1, "%s: she says so, once" % first)
+		check_eq(_pointer_label(r, w), "", "%s: no pointer over her words" % first)
+		for k: int in 190:
+			_escort_step(r, w, e)
+		check_eq(_pointer_label(r, w), "THE NEXT STREET", "%s: the pointer shows the way round" % first)
+		check(_escort_along(r, w, e, ([[55.5, 43.5]] if first == "corner" else []) + ROUND) or e.ended, "%s: round" % first)
+		_wait_for_her(r, w, e)
+		check(e.ended, "%s: and home, with her" % first)
+		check(Ch7._woman_away(r.scene) < Config.STORY.LEAD_HOME.WITH + 0.5, "%s: she is beside him" % first)
+		check_eq(e.her_in_fire, 0, "%s: she never stood in fire" % first)
+		check_eq(e.his_in_fire, 0, "%s: nor he" % first)
+		_metric("7.5 round (%s first)" % first, r, "%.1f s" % (e.steps * DT))
+		_end(r)
+
+
+func test_7_5_the_turns_of_the_way_round_are_pointed_out_one_at_a_time_and_the_courtyard_last() -> void:
+	var r: Run = _begin()
+	var w: WalkStep = _escort_begun(r)
+	var got: Array[String] = []
+	w.w.data["corner"] = true
+	r.scene.actor("woman").set_behavior({"kind": "idle"})
+	for q: Array in [[52.0, 42.0], [33.0, 43.0], [33.0, 46.0], [33.0, 55.6], [44.0, 57.0], [46.5, 56.4], [46.0, 50.0]]:
+		r.scene.player.set_grid_position(float(q[0]), float(q[1]))
+		r.scene.actor("woman").set_grid_position(float(q[0]), float(q[1]))
+		if got.is_empty():
+			check_eq(_pointer_label(r, w), "", "nothing while one street is still to be tried")
+			w.w.data["middle"] = true
+		got.append(_pointer_label(r, w))
+	check_eq(got, ["THE NEXT STREET", "THE NEXT STREET", "UNDER THE WALLS", "HER STREET, FROM BELOW", "HER STREET, FROM BELOW", "", ""] as Array[String], "in turn")
+	_end(r)
+
+
+func test_7_5_the_autopilot_meets_the_fire_and_finds_the_way_round() -> void:
+	var r: Run = _begin()
+	var w: WalkStep = _escort_begun(r)
+	var e: Escort = Escort.new()
+	r.scene.pilot = r.pilot_on
+	for k: int in 6000:
+		if not _escort_step(r, w, e):
+			break
+	var way: Array[String] = []
+	for q: SvProjection.Vec2 in e.way:
+		way.append("%.0f,%.0f" % [q.x, q.y])
+	check(e.ended, "home")
+	check(w.w.data.has("corner") and w.w.data.has("middle"), "both streets burned before him")
+	check_eq(e.her_in_fire, 0, "she never stood in fire")
+	_metric("7.5 autopilot", r, "%.1f s, %s" % [e.steps * DT, " ".join(way)])
+	_end(r)
+
+
+func test_7_5_nobody_runs_through_a_burning_street_the_flames_throw_him_back_the_way_he_came() -> void:
+	# [how he comes, where he pushes at a run, the first burning row on his way]
+	for c: Array in [[[[54.0, 41.5], [50.0, 39.5], [47.0, 39.5]], [47.0, 49.0], 41.0], [[[56.0, 43.0]], [55.8, 50.0], 49.0]]:
+		var r: Run = _begin()
+		var w: WalkStep = _escort_begun(r)
+		var e: Escort = Escort.new()
+		_escort_along(r, w, e, c[0])
+		var lowest: float = 0.0
+		var hurt: int = 0
+		for k: int in 900:
+			_push(r, float(c[1][0]), float(c[1][1]), true)
+			if not _escort_step(r, w, e):
+				break
+			lowest = maxf(lowest, r.scene.player.gy)
+			if r.scene.player.state == "hurt":
+				hurt += 1
+		check(hurt > 0, "%s: the flames throw him back" % str(c[1]))
+		check(lowest < float(c[2]) + 1.0, "%s: he never gets through (%.2f)" % [str(c[1]), lowest])
+		check(not e.ended, "%s: not home" % str(c[1]))
+		_end(r)
+
+
+func test_7_5_wherever_the_fire_is_a_way_home_is_open_and_the_mese_never_burns() -> void:
+	# However long he stands: a minute of the fire spreading, both streets burning.
+	var r: Run = _begin()
+	var w: WalkStep = _escort_begun(r)
+	var e: Escort = Escort.new()
+	_escort_along(r, w, e, [[60.5, 42.5], [56.5, 43.5], [55.8, 46.2], [56.5, 43.5], [52.4, 42.2]])
+	_stand(r)
+	for k: int in 3600:
+		_escort_step(r, w, e)
+	var map: GameMap = r.scene.world.map
+	var seen: Dictionary = {}
+	var queue: Array = [[floori(r.scene.player.gx), floori(r.scene.player.gy)]]
+	var gate: SvProjection.Vec2 = r.scene.marker(Ch7.DOORWAY)
+	var spread: int = 0
+	while not queue.is_empty():
+		var q: Array = queue.pop_front()
+		var k: int = map.index(int(q[0]), int(q[1]))
+		if seen.has(k) or not map.is_walkable(int(q[0]), int(q[1])) or bool(w.w.burning.call(int(q[0]), int(q[1]))):
+			continue
+		seen[k] = true
+		for d: Array in [[1, 0], [-1, 0], [0, 1], [0, -1]]:
+			queue.append([int(q[0]) + int(d[0]), int(q[1]) + int(d[1])])
+	check(seen.has(map.index(floori(gate.x), floori(gate.y))), "the gate can still be reached")
+	for i: int in 96:
+		for j: int in 72:
+			if not bool(w.w.burning.call(i, j)):
+				continue
+			if i >= int(Ch7.FIRE_WITHIN[0]) and j >= int(Ch7.FIRE_WITHIN[1]) and i <= int(Ch7.FIRE_WITHIN[2]) and j <= int(Ch7.FIRE_WITHIN[3]):
+				spread += 1
+			else:
+				check((Ch7.STREET_FIRE["corner"] + Ch7.STREET_FIRE["middle"] + Ch7.ROUND_FIRE).has([i, j]), "(%d, %d) should not burn" % [i, j])
+	check(spread > Ch7.FIRE_START.size() + 20, "the Embolos burns (%d tiles)" % spread)
 	_end(r)
 
 
@@ -1036,7 +1244,7 @@ func test_the_new_cards_notices_and_objectives_of_the_three_scenes_fit_the_view_
 			check(bottom < layer.tap.position.y, "%s: above the TAP line (%.0f < %.0f)" % [label, bottom, layer.tap.position.y])
 			layer.root.free()
 	_end(r)
-	var notices: Array[String] = ["SHE CANNOT KEEP UP IN THE SMOKE. SLOW DOWN", "PUSH LIGHTLY: A FULL PUSH RUNS"]
+	var notices: Array[String] = [NOT_THAT_WAY, THIS_ONE_TOO, "SHE CANNOT KEEP UP IN THE SMOKE. SLOW DOWN", "PUSH LIGHTLY: A FULL PUSH RUNS"]
 	for v: Array in VIEWS:
 		for text: String in notices:
 			var q: Run = _begin()

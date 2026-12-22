@@ -232,6 +232,7 @@ const TS_SCENARIOS: Dictionary[String, Array] = {
 	"trick": [FIGHTS_HELPER, "scenario_trick"],
 	"toll": [FIGHTS_HELPER, "scenario_toll"],
 	"cast": [FIGHTS_HELPER, "scenario_cast"],
+	"fire": [FIGHTS_HELPER, "scenario_fire"],
 	"controls": [MENUS_HELPER, "scenario_controls"],
 	"glossary": [MENUS_HELPER, "scenario_glossary"],
 	"levelend": [STORY_HELPER, "scenario_levelend"],

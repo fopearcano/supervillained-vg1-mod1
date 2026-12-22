@@ -7083,3 +7083,21 @@ ledger `STATUS.md`, `FILES.md`, the phases, the working notes). What phase 18 de
   A person reads what the autopilot skips: about 5,900 fewer words that must be dismissed, so the whole run is probably shorter for a reader than the reference. QA.md's "at least as long" is **not shown**.
 - **Fixtures, recorded Godot-side** (`npm run record-chapters`): `skeleton/{7.8,8.3,8.4}.json`, `literals/{ch1,ch8}.json`. New tests in `test_bowl_pilot.gd`, `test_homecoming.gd`, `test_oath.gd` and `test_story_ui.gd`, each
   mutation-checked. The 51 pixel captures hold; the playtests move in level 8 only and are recorded (docs/baselines/README.md).
+
+## The streets that burn: 7.5's way home (2026-12-22; the owner asked: "Rework 7.5")
+
+- **Why**: leading the woman home took the autopilot 7.4 s on the biggest map of the game, straight along the Mese and round the corner he had learned in 7.4. The fire was a decoration.
+- **What it plays like now** (ADAPTATION; no line, card, value or ending moved): the learned street burns as he comes to its mouth, and so does the other short street (x 54-57) when he turns down it, whichever he tries first. She says
+  NOT THAT WAY! IT IS BURNING!, the objective becomes THE STREET IS BURNING. FIND ANOTHER WAY.; at the second, THIS ONE TOO! ROUND BY THE WALLS!. Home is the long way round: the next street west, the south street under the walls and up
+  the Sphorakion from below, with fires to steer past on one side and then the other. When there is no other way to try, the pointer names each turn (THE NEXT STREET, UNDER THE WALLS, HER STREET, FROM BELOW), 3 s after her words. The
+  fire spreads by itself only in the Embolos and east of it (`FIRE_WITHIN`), so the Mese's north half and the way round never close. The far streets to the east lead home too.
+- **Rejected**: a street that burns after a delay (the first try): a quick player and the autopilot got through before it and nothing changed.
+- **The engine** (nothing changes for a scene that does not ask): a walk's `fire` takes `within` ([x0, y0, x1, y1]: how far it spreads by itself) and `lights` ((ctx, w) -> [[i, j], ...]: the tiles the scene sets alight this step), `WalkState` has
+  `objective` (a script's new objective) and `burning` ((i, j) -> bool); a follower's `avoid` ((i, j) -> bool) is a tile it steps round and does not head through. With `lights`, flames throw him back the way he came and not toward
+  the walk's start, which could throw him through the burning street.
+- **The smoke's clear circle always shows**: the veil goes past the view wherever the circle does. The TS's veil lost its hole whole when the circle crossed the view's left edge or went above or below it: on an upright phone about 200 px wide,
+  nobody could see him, the woman or the flames; sideways slivers of it were veiled (docs/BACKLOG.md had it; fixed here because this scene now has to be steered by sight). The recorded geometry (`story_hud/fog`, `overlay`) is still compared, with the veil put back
+  to the view's size, and the new veil is tested beside it.
+- **Tests**: `test_courtyard.gd` (each street first; the way round; the pointer; the autopilot; a minute of fire leaves a way home; nobody runs through a burning street, she never stands in fire), `test_follow_trail.gd`, `test_story_hud.gd`; each new rule
+  mutation-checked. New screenshots: the scenario `fire` (`c7-fire-*`, upright and sideways). Fixtures by `npm run record-chapters`: `skeleton/7.5.json`, `literals/ch7.json`, `chapters.json` (7.5's source).
+- **Pending**: whether a person finds the way in the smoke, reads her words in time and likes the longer walk.
