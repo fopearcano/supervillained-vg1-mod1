@@ -10,6 +10,8 @@ func run() -> bool:
 	DirAccess.make_dir_recursive_absolute(args.out)
 	if _p("maps", "") != "":
 		return await _maps()
+	if _p("park", "") != "":
+		return await _park()
 	var story: StoryFlow = game_story() as StoryFlow
 	story.autopilot = Autopilot.PilotPolicy.new("first", 0.7, "knight", Autopilot.DEFAULT_POLICY.seed_value)
 	Runner._clear_dir(Storage.dir)
@@ -169,3 +171,26 @@ func _write(name_: String, what: Variant) -> bool:
 func _p(name: String, fallback: String) -> String:
 	var v: Variant = args.param(name)
 	return v as String if v != null else fallback
+
+
+## 1.0, which the autopilot does not play: the park as the walk finds it, and where its road stands at each tenth of the way.
+func _park() -> bool:
+	var scene: GameScene = top() as GameScene
+	if scene == null:
+		push_error("the park is not on (--skip=game)")
+		return false
+	sv_step(2)
+	scene.ui_layer.visible = false
+	scene.world.fx_layer.visible = false
+	var out: Dictionary = {"image": await _draw(scene.world, "1.0-greenzone"), "treats": [], "others": [], "progress": [],
+		"size": [scene.world.map.width, scene.world.map.height], "start": [scene.player.gx, scene.player.gy]}
+	for e: Entity in scene.entities:
+		if e is Items.Treat:
+			out["treats"].append([e.gx, e.gy])
+		elif not e is PropEntity:
+			out["others"].append([(e.get_script() as GDScript).get_global_name(), e.gx, e.gy])
+	for j: int in int(scene.map.height):
+		for i: int in int(scene.map.width):
+			if i == j:
+				out["progress"].append([i, j, scene.map.progress_at(i + 0.5, j + 0.5)])
+	return _write("park.json", out)

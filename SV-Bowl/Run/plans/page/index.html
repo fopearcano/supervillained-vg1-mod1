@@ -41,21 +41,22 @@ svg{display:block}svg text{font-family:"Alegreya Sans",system-ui,sans-serif;fill
 .lv h3 small{display:block;font-weight:500;font-size:16px;color:var(--soft)}
 .sc{display:grid;grid-template-columns:44px 1fr auto;gap:0 10px;width:100%;text-align:left;background:none;color:var(--ink);border-radius:0;border-top:1px solid var(--line);padding:9px 0;font-weight:500;line-height:1.35}
 .sc b{font-weight:800}.sc span{color:var(--soft);display:block}.sc em{font-style:normal;font-weight:700;white-space:nowrap}
-#five{border-top:1px solid var(--line)}.plan{border-top:3px solid var(--sea);padding-top:20px;margin-top:40px}
+#plans{border-top:1px solid var(--line)}.plan{border-top:3px solid var(--sea);padding-top:20px;margin-top:40px}
 .plan .row{margin:12px 0}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:20px 44px;margin-top:16px}
 ol.legs{list-style:none;margin:0;padding:0}ol.legs li{display:grid;grid-template-columns:30px 1fr auto;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
 ol.legs i{font-style:normal;font-weight:800;color:#fff;border-radius:50%;width:28px;height:28px;display:grid;place-items:center}
 .idea{background:var(--sand);padding:14px 16px}.idea b{color:var(--red)}
-.note{color:var(--soft);font-size:16px}
+.facts{color:var(--soft);font-size:16px;margin:10px 0 0}
+.bar{display:grid;grid-template-columns:minmax(120px,190px) 1fr;gap:4px 14px;align-items:center;padding:5px 0;font-size:16px;line-height:1.2}
+.bar div{height:16px;box-shadow:inset 0 0 0 1.5px var(--walk)}.bar i{display:block;height:100%;background:var(--walk)}
+.bar small{font-size:14px;color:var(--soft);display:block}
+.plan h3{scroll-margin-top:12px}
 </style></head><body>
 <header><h1>Supervillained from above</h1>
-<p>Every map of the game, drawn by the game itself at one scale, level by level. The bright lines are the test bot’s routes; levels 1 and 8 share the neighbourhood and the study. Drag to move, pinch or use + to zoom, and tap a level to fly to it.</p></header>
+<p>Every map of the game, drawn by the game itself at one scale, level by level. The bright lines are the test bot’s routes; levels 1 and 8 share the neighbourhood and the study. Drag to move, pinch or use + to zoom, tap a level to fly to it, and tap a scene’s number to open its plan.</p></header>
 <div class="view" id="board"></div>
 <section style="padding-block:0"><div class="scroll jump" id="jump"></div></section>
-<section class="sand"><h2>There is already room to use</h2>
-<p>In Constantinople, the biggest map, scenes 7.1 and 7.5 each come near only 14% of the ground, and all five city scenes together near 65%. That is space for more to do without drawing a new map.</p>
-<p>The big collecting walks are the opposite. On the farms, the quays, Zara’s streets, the winter camp and the burned quarter, the bot already passes near more than 90% of the map. A larger map there would mostly add walking; new obstacles or goals would add play.</p></section>
 <section><h2>One scene after another, tied by what you do</h2>
 <p>Each column is a scene; its height is the bot’s time in seconds. The arcs show where something you did comes back later.</p>
 <div class="key"><span><i style="background:var(--walk)"></i>moving, collecting, fighting</span><span><i style="background:var(--mini)"></i>mini-game</span><span><i style="background:var(--read)"></i>cards and dialogue</span></div>
@@ -63,11 +64,16 @@ ol.legs i{font-style:normal;font-weight:800;color:#fff;border-radius:50%;width:2
 <ul class="links" id="links"></ul>
 <div class="ends"><div><b>If you call out in 7.8: The Knight</b>Zampanò reminds the pilgrims of their oath, and tells it later in his own words.</div><div><b>If you stay silent: The Witness</b>Niketas speaks instead, and Zampanò tells what he overheard.</div></div>
 </section>
-<section><h2>All 37 scenes</h2><p>Tap a scene to see its map on the board.</p><div class="levels" id="levels"></div></section>
-<section id="five"><h2>Level 5 in detail: Zara</h2>
-<p>The same view, scene by scene, as each map stands when you arrive. Numbers follow the order of play. Switch layers on and off under each plan.</p>
-<div id="plans"></div></section>
-<section class="sand"><h2>How to read the numbers</h2>
+<section><h2>All 37 scenes</h2><p>Tap a scene to open its plan.</p><div class="levels" id="levels"></div></section>
+<section id="plans"><h2>The plan of each scene</h2>
+<p>The same view, one scene at a time, as each map stands when you arrive. Numbers follow the order of play. Switch layers on and off under each plan.</p>
+<div class="row" id="pick" role="group" aria-label="Level"></div>
+<div id="sheet"></div></section>
+<section class="sand" id="room"><h2>Where there is room to add</h2>
+<p>Each bar is a map, as long as its walkable ground. The filled part is what the bot passes within six tiles of; the open part is ground it never comes near.</p>
+<p id="verdict"></p>
+<div id="bars"></div></section>
+<section><h2>How to read the numbers</h2>
 <p id="method"></p></section>
 <script type="module">
 {
@@ -85,11 +91,11 @@ const LINKS=[["1.3","8.3","The bowl: he is chased away from it, then walks up an
 const ROWS=[["greenzone","neighborhood","study"],["jerusalem","fair","tourney","road","farms"],["venice","lido","stMarks"],["sailingQuays","ship","deckToDeck"],["zara","zarawalls","zarastreets"],["winter","wintercamp","island","corfu"],["city","field","plain","palace","breach","burnedQuarter"],["dreamScraps","shattered","longWayRound"]];
 const HUE=["#ffd23f","#ff8a5c","#7fe3ff","#ff9de2","#b9f56b"];
 const G=await (await fetch("game.json")).json(),T=await (await fetch("plans.json")).json();
-const S=Object.fromEntries(G.scenes.map(s=>[s.id,s]));
+let showOnBoard,openPlan;const S=Object.fromEntries(G.scenes.map(s=>[s.id,s]));
 const load=src=>{const i=new Image;i.src=src;return i};
 
 /* one pan-and-zoom picture: draw(c, z) paints in world units; labels(c, at, z) in screen units */
-function Viewer(box,W,H,draw,label,ims){
+function Viewer(box,W,H,draw,label,ims,tap){
   const cv=mk("canvas");cv.tabIndex=0;cv.setAttribute("role","img");cv.setAttribute("aria-label",label);box.append(cv);
   const bar=mk("div","tools");box.append(bar);
   const c=cv.getContext("2d");let w=1,h=1,z=1,x=0,y=0,fit=1,want=null,raf=0,anim=0;
@@ -106,11 +112,11 @@ function Viewer(box,W,H,draw,label,ims){
   const big=add("Expand","Fill the window",()=>{big.textContent=box.classList.toggle("big")?"Close":"Expand"});
   const ps=new Map;let far=0;
   cv.onpointerdown=e=>{cancelAnimationFrame(anim);ps.set(e.pointerId,[e.offsetX,e.offsetY]);if(box.classList.contains("in")||e.pointerType=="mouse")cv.setPointerCapture(e.pointerId);far=0};
-  cv.onpointermove=e=>{const o=ps.get(e.pointerId);if(!o)return;const n=[e.offsetX,e.offsetY];
+  cv.onpointermove=e=>{const o=ps.get(e.pointerId);if(!o)return;const n=[e.offsetX,e.offsetY];far+=Math.hypot(n[0]-o[0],n[1]-o[1]);
     if(ps.size==1){if(e.pointerType=="mouse"||box.classList.contains("in")){x+=n[0]-o[0];y+=n[1]-o[1];hold()}}
     else{const other=[...ps].find(([k])=>k!=e.pointerId)[1],a=Math.hypot(o[0]-other[0],o[1]-other[1]),b=Math.hypot(n[0]-other[0],n[1]-other[1]);at(b/(a||1),(n[0]+other[0])/2,(n[1]+other[1])/2)}
     ps.set(e.pointerId,n)};
-  cv.onpointerup=cv.onpointercancel=e=>ps.delete(e.pointerId);
+  cv.onpointercancel=e=>ps.delete(e.pointerId);cv.onpointerup=e=>{ps.delete(e.pointerId);if(tap&&far<8)tap(e.offsetX,e.offsetY)};
   cv.addEventListener("wheel",e=>{if(!e.ctrlKey&&!e.metaKey&&!box.classList.contains("in")&&!box.classList.contains("big"))return;e.preventDefault();at(Math.exp(-e.deltaY*(e.ctrlKey?.01:.0016)),e.offsetX,e.offsetY)},{passive:false});
   cv.onkeydown=e=>{const m={ArrowLeft:[60,0],ArrowRight:[-60,0],ArrowUp:[0,60],ArrowDown:[0,-60]}[e.key];if(m){x+=m[0];y+=m[1];hold();e.preventDefault()}else if(e.key=="+"||e.key=="=")at(1.4,w/2,h/2);else if(e.key=="-")at(1/1.4,w/2,h/2);else if(e.key=="Escape"&&box.classList.contains("big"))big.click()};
   const ro=new ResizeObserver(()=>{const first=w==1,k=z/fit,cx=(w/2-x)/z,cy=(h/2-y)/z;w=box.clientWidth;h=box.clientHeight;const d=Math.min(devicePixelRatio||1,2);cv.width=w*d;cv.height=h*d;if(first||Math.abs(k-1)<.02)all();else{fit=Math.min(w/W,h/H)*.97;x=w/2-cx*z;y=h/2-cy*z;hold()}});ro.observe(box);
@@ -129,50 +135,69 @@ const M={},lines=[],cols=innerWidth>900?3:1,CW=5900;let y=0,deep=0;
 ROWS.forEach((ks,l)=>{const col=l%cols,X=col*(CW+120);if(!col){y+=deep;deep=0}let x=0,h=0,v=y+420;ks.forEach(k=>{const m=G.maps[k];if(x&&x+m.w>CW-240){x=0;v+=h+60;h=0}M[k]={...m,X:X+x+120,Y:v,img:load("maps/"+k+".webp")};x+=m.w+110;h=Math.max(h,m.h)});const b=v+h+160-y;lines.push([X,y,b]);deep=Math.max(deep,b+120)});
 lines.forEach((r,i)=>{const row=lines.filter((_,j)=>Math.floor(j/cols)==Math.floor(i/cols));r[2]=Math.max(...row.map(q=>q[2]))});
 const W=cols*(CW+120)-120,H=y+deep-120,routes=[],pins=[];
-for(const [id,,,map] of SC){const s=S[id];if(!s||!s.legs.length){const k=map||(id=="5.4"?"zara":null);if(k){const m=M[k];pins.push({id,x:m.X+m.w*.5,y:m.Y+m.h*(id=="5.4"?.2:.55)})}continue}
+for(const [id,,,map] of SC){const s=S[id];if(!s||id=="1.0"||!s.legs.length){const k=map||(id=="5.4"?"zara":null);if(k){const m=M[k];pins.push({id,x:m.X+m.w*.5,y:m.Y+m.h*(id=="5.4"?.2:.55)})}continue}
   const seen={};s.legs.forEach(l=>{const m=M[l.stage];if(!m)return;const p=pts(l.path,m).map(q=>Object.assign([q[0]+m.X,q[1]+m.Y],{cut:q.cut}));routes.push([p,HUE[SC.findIndex(r=>r[0]==id)%5],id]);if(!seen[l.stage]&&p.length){seen[l.stage]=1;pins.push({id,x:p[0][0],y:p[0][1]})}})}
-let lit=null;
+let lit=null,spots=[];
 const v=Viewer($("#board"),W,H,{world(c,z){LV.forEach((n,i)=>{c.fillStyle="#38586b";c.fillRect(lines[i][0],lines[i][1],CW,lines[i][2])});
   for(const k in M){const m=M[k];if(m.img.complete&&m.img.naturalWidth)c.drawImage(m.img,m.X,m.Y,m.w,m.h)}
   for(const [p,col] of routes)line(c,p,col,z,z<.2?1.4:2.4);if(z>.35)for(const [p,col] of routes)arrows(c,p,col,z,110)},
  over(c,at,z,w){LV.forEach((n,i)=>{const [x,y0]=at(lines[i][0]+120,lines[i][1]+200);c.font=`800 ${Math.max(13,Math.min(30,210*z))}px "Alegreya Sans",system-ui,sans-serif`;c.fillStyle="#fff";c.textAlign="left";c.textBaseline="middle";c.fillText(`${i+1}  ${n[0]}`,x,y0)});
-  if(z<.13)return;const used=[];for(const p of pins){let [x,y0]=at(p.x,p.y);if(x<-40||x>w+40)continue;while(used.some(u=>Math.abs(u[0]-x)<34&&Math.abs(u[1]-y0)<23))x+=35;used.push([x,y0]);pill(c,x,y0,p.id,lit==p.id?"#ffd23f":"#fff","#1d2a33",z<.25?13:15,1)}}},"All the maps of the game on one board, level by level, with the bot's routes",Object.values(M).map(m=>m.img));
+  spots=[];if(z<.13)return;const used=[];for(const p of pins){let [x,y0]=at(p.x,p.y);if(x<-40||x>w+40)continue;while(used.some(u=>Math.abs(u[0]-x)<34&&Math.abs(u[1]-y0)<23))x+=35;used.push([x,y0]);spots.push([x,y0,p.id]);pill(c,x,y0,p.id,lit==p.id?"#ffd23f":"#fff","#1d2a33",z<.25?13:15,1)}}},"All the maps of the game on one board, level by level, with the bot's routes",Object.values(M).map(m=>m.img),(x,y)=>{const k=spots.find(q=>Math.abs(q[0]-x)<22&&Math.abs(q[1]-y)<18);if(k)openPlan(k[2])});
 LV.forEach((n,i)=>{const b=mk("button","",`${i+1} ${n[0]}`);b.onclick=()=>{const ms=ROWS[i].map(k=>M[k]),a=Math.min(...ms.map(m=>m.X));v.go(a-60,lines[i][1],Math.max(...ms.map(m=>m.X+m.w))-a+120,lines[i][2])};$("#jump").append(b)});
-const show=id=>{lit=id;const r=SC.find(x=>x[0]==id),ks=[...new Set(S[id]?.legs.map(l=>l.stage)??[])];if(!ks.length)ks.push(r[3]||"zara");const ms=ks.map(k=>M[k]).filter(Boolean),a=Math.min(...ms.map(m=>m.X)),t=Math.min(...ms.map(m=>m.Y));$("#board").scrollIntoView({block:"center"});v.go(a,t,Math.max(...ms.map(m=>m.X+m.w))-a,Math.max(...ms.map(m=>m.Y+m.h))-t)};
-LV.forEach((n,i)=>{const d=mk("div","lv"),h=mk("h3","",`${i+1}. ${n[0]}`);h.append(mk("small","",n[1]));d.append(h);for(const [id,t,what] of SC.filter(r=>r[0][0]==i+1)){const b=mk("button","sc"),q=mk("div");q.append(mk("b","",t),mk("span","",what));b.append(mk("b","",id),q,mk("em","",S[id]?`${Math.round(S[id].time)} s`:"not timed"));b.onclick=()=>show(id);d.append(b)}$("#levels").append(d)})}
+showOnBoard=id=>{lit=id;const r=SC.find(x=>x[0]==id),ks=[...new Set(S[id]?.legs.map(l=>l.stage)??[])];if(!ks.length)ks.push(r[3]||"zara");const ms=ks.map(k=>M[k]).filter(Boolean),a=Math.min(...ms.map(m=>m.X)),t=Math.min(...ms.map(m=>m.Y));$("#board").scrollIntoView({block:"center"});v.go(a,t,Math.max(...ms.map(m=>m.X+m.w))-a,Math.max(...ms.map(m=>m.Y+m.h))-t)};
+LV.forEach((n,i)=>{const d=mk("div","lv"),h=mk("h3","",`${i+1}. ${n[0]}`);h.append(mk("small","",n[1]));d.append(h);for(const [id,t,what] of SC.filter(r=>r[0][0]==i+1)){const b=mk("button","sc"),q=mk("div");q.append(mk("b","",t),mk("span","",what));b.append(mk("b","",id),q,mk("em","",S[id]?.time?`${Math.round(S[id].time)} s`:"not timed"));b.onclick=()=>openPlan(id);d.append(b)}$("#levels").append(d)})}
 
 /* the flow: columns for time, arcs for what comes back */
 {
 const sv=$("#flow"),N="http://www.w3.org/2000/svg",el=(t,a,x)=>{const e=document.createElementNS(N,t);for(const k in a)e.setAttribute(k,a[k]);if(x!=null)e.textContent=x;sv.append(e);return e};
 const draw=()=>{sv.replaceChildren();const w=Math.max(760,sv.parentElement.clientWidth),base=385,n=SC.length,gap=(w-8*7-8)/n,X=[];sv.setAttribute("width",w);sv.setAttribute("viewBox",`0 0 ${w} 430`);
  let x=4;SC.forEach((r,i)=>{if(i&&r[0][0]!=SC[i-1][0][0])x+=8;X[r[0]]=x+gap/2;x+=gap});
- const max=Math.max(...G.scenes.map(s=>s.time)),K=200/max;
+ const max=Math.max(...G.scenes.map(s=>s.time??0)),K=200/max;
  LV.forEach((l,i)=>{const own=SC.filter(r=>r[0][0]==i+1),a=X[own[0][0]]-gap/2,b=X[own.at(-1)[0]]+gap/2;el("rect",{x:a,y:base+22,width:b-a,height:3,fill:"var(--sea)"});el("text",{x:(a+b)/2,y:base+41,"text-anchor":"middle","font-size":14,"font-weight":800},i==0||i==7?"Greenzone":["","Dream","Venice","Sea","Zara","Winter","Constantinople"][i])});
  LINKS.forEach(([a,b],i)=>{const p=X[a],q=X[b],h=22+(q-p)/w*205,y=base-214,at=[.42,.5,.42,.5,.5,.5,.42,.5,.3,.62][i];el("path",{d:`M${p} ${y}C${p} ${y-h},${q} ${y-h},${q} ${y}`,fill:"none",stroke:"var(--red)","stroke-width":2});for(const u of [p,q])el("path",{d:`M${u} ${y}V${base-(S[u==p?a:b]?.time??0)*K-14}`,stroke:"var(--red)","stroke-width":1,"stroke-dasharray":"2 4"});const m=p+(q-p)*(3*at*at-2*at*at*at),yy=y-3*at*(1-at)*h;el("circle",{cx:m,cy:yy,r:10,fill:"var(--bg)",stroke:"var(--red)","stroke-width":2});el("text",{x:m,y:yy+5,"text-anchor":"middle","font-size":13,"font-weight":800},"ABCDEFGHIJ"[i])});
- SC.forEach(([id])=>{const s=S[id],u=X[id],bw=gap*.72;if(s){let y=base;for(const [v,f] of [[s.walk,"--walk"],[s.mini,"--mini"],[Math.max(0,s.time-s.walk-s.mini),"--read"]]){y-=v*K;el("rect",{x:u-bw/2,y,width:bw,height:v*K,fill:`var(${f})`})}el("text",{x:u,y:y-4,"text-anchor":"middle","font-size":13},Math.round(s.time))}else{el("rect",{x:u-bw/2,y:base-60,width:bw,height:60,fill:"none",stroke:"var(--walk)","stroke-dasharray":"3 3"});el("text",{x:u,y:base-64,"text-anchor":"middle","font-size":13},"?")}
+ SC.forEach(([id])=>{const s=S[id],u=X[id],bw=gap*.72;if(s?.time){let y=base;for(const [v,f] of [[s.walk,"--walk"],[s.mini,"--mini"],[Math.max(0,s.time-s.walk-s.mini),"--read"]]){y-=v*K;el("rect",{x:u-bw/2,y,width:bw,height:v*K,fill:`var(${f})`})}el("text",{x:u,y:y-4,"text-anchor":"middle","font-size":13},Math.round(s.time))}else{el("rect",{x:u-bw/2,y:base-60,width:bw,height:60,fill:"none",stroke:"var(--walk)","stroke-dasharray":"3 3"});el("text",{x:u,y:base-64,"text-anchor":"middle","font-size":13},"?")}
   el("text",{x:u,y:base+15,"text-anchor":"middle","font-size":gap<21?11:13,"font-weight":700},id)})};
 const flowRO=new ResizeObserver(draw);flowRO.observe(sv.parentElement);
 LINKS.forEach(([a,b,t],i)=>{const li=mk("li");li.append(mk("b","",`${"ABCDEFGHIJ"[i]}  ${a} → ${b}  `),t);$("#links").append(li)})}
 
-/* level 5's plans */
+/* the plans: one level at a time, built when it is opened */
 {
-const NAME={hound:"Stray dog",bagnaskiz:"Bagnaskiz, takes a toll",jackKnight:"Jack, cuts across",confusioneKnight:"Aleaume",venetian:"Venetian",pilgrim:"Pilgrim",crowdA:"Townsman",crowdB:"Townsman",knight:"Knight",abbot:"The abbot",bagnaskizMarshal:"The marshal",doge:"The Doge",confusione:"Confusione",sbrimbrulonKnight:"Pierre",burgher:"Man with the cloth",sailmaker:"Sailmaker"};
-for(const p of T.plans){const s=S[p.id],legs=s.legs.filter(l=>l.stage==p.stage),m=legs.find(l=>l.image).image,img=load("plans/"+m.file),box=mk("div","plan"),on={Route:1,Enemies:1,Things:1,Treats:0,People:1};
- box.append(mk("h3","",p.title),mk("p","",p.lead));const vw=mk("div","view");box.append(vw);
- const P=([a,b])=>[(a-b)*16-m.x0,(a+b)*8-m.y0],R=legs.map(l=>pts(l.path,m)),fights=legs.at(-1),first=legs[0];
+const WHO={hound:"Stray dog",cat:"Cat",bagnaskiz:"Bagnaskiz",jack:"Jack",jackKnight:"Jack",watson:"Watson",watsonKnight:"Watson",confusione:"Confusione",confusioneKnight:"Aleaume",professor:"The Professor",santina:"Santina",gomona:"Gomona",menomale:"Menomale",sbrimbrulon:"Sbrimbrulòn",sbrimbrulonKnight:"Pierre",fulk:"Fulk",venetian:"Venetian",pilgrim:"Pilgrim",crowdA:"Townsman",crowdB:"Townsman",crowdC:"Townsman",knight:"Knight",abbot:"The abbot",bagnaskizMarshal:"The marshal",bagnaskizEmperor:"The emperor",doge:"The Doge",burgher:"Man with the cloth",sailmaker:"Sailmaker",cook:"The cook",prince:"The young Alexios",marquis:"The marquis",varangian:"Axe-man",niketas:"Niketas",householdWoman:"Woman of the house",greek:"Greek neighbour",bishop:"The bishop"},DOES={toll:", takes a toll",cut:", cuts across",trick:", plays a dirty trick",watch:", on guard"};
+const OWN=/\b(pierre|jack|santina|gomona|menomale|doge|alexios iv|venice|venetians?|aleaume|hercules|niketas|marshal|abbot|hippodrome)\b/g,say=t=>t.toLowerCase().replace(/(^["“]?|[.!?] )\w/g,x=>x.toUpperCase()).replace(OWN,x=>x.replace(/^\w/,y=>y.toUpperCase())).replace(" Iv"," IV").replace("Alexios iv","Alexios IV").replaceAll("'","’");
+const plan=p=>{const box=mk("div","plan"),s=S[p.id];const h=mk("h3","",p.title);h.id="plan-"+p.id.replace(".","-")+(p.stage?"-"+p.stage:"");box.append(h,mk("p","",p.lead));if(!p.stage){box.append(idea(p));return box}
+ const legs=s.legs.filter(l=>l.stage==p.stage),m=legs.find(l=>l.image).image,img=load("plans/"+m.file),park=p.id=="1.0",on={Route:1,Enemies:1,Things:1,Treats:0,People:1},vw=mk("div","view");box.append(vw);
+ const P=([a,b])=>[(a-b)*16-m.x0,(a+b)*8-m.y0],R=legs.map(l=>pts(l.path,m)),foes=new Map,folk=new Map;if(park)R[0].forEach(q=>q.cut=false);
+ for(const l of legs)for(const a of l.actors)if(a.foe&&!foes.has(a.name))foes.set(a.name,a);
+ const met=new Set;for(const l of legs)for(const a of l.actors)if(!foes.has(a.name)&&!met.has(a.name)&&met.add(a.name)&&![...folk.values()].some(f=>f.who==a.who&&Math.hypot(f.at[0]-a.at[0],f.at[1]-a.at[1])<7))folk.set(a.name,a);
+ const treats=legs.map(l=>l.treats).sort((a,b)=>b.length-a.length)[0],kit=legs.find(l=>l.kit)?.kit,things=legs.some(l=>l.things.length);
  const v=Viewer(vw,m.w,m.h,{world(c,z){if(img.complete&&img.naturalWidth)c.drawImage(img,0,0);
-   if(on.Treats)for(const t of first.treats){const [x,y]=P(t);c.fillStyle="#ffb03b";c.strokeStyle="#1d2a33";c.lineWidth=1/z;c.beginPath();c.arc(x,y-4,4/z,0,7);c.fill();c.stroke()}
-   if(on.Things)for(const l of legs)for(const t of l.things){const [x,y]=P(t);c.strokeStyle="#fff";c.lineWidth=2.4/z;c.beginPath();c.arc(x,y-5,9/z,0,7);c.stroke();c.strokeStyle="#c2362f";c.lineWidth=1.2/z;c.stroke()}
-   if(on.Route)R.forEach((r,i)=>{line(c,r,HUE[i],z,3);arrows(c,r,HUE[i],z,95)})},
-  over(c,at,z,w,h){const used=[];const put=(q,t,bg,fg,up,size=14,rd)=>{let [x,y]=at(...q);y-=up;if(x<-60||x>w+60||y<-60||y>h+60)return;c.font=`800 ${size}px "Alegreya Sans",system-ui,sans-serif`;const tw=c.measureText(t).width+14;for(let g=0;g<8&&used.some(u=>Math.abs(u[0]-x)<(u[2]+tw)/2&&Math.abs(u[1]-y)<size*1.6+2);g++)y-=size*1.6+3;used.push([x,y,tw]);pill(c,x,y,t,bg,fg,size,rd)};
-   const long=w>520||z>.6;
-   if(on.Enemies)for(const a of fights.actors)if(a.foe)put(P(a.at),long?NAME[a.who]||a.who:(NAME[a.who]||a.who).split(",")[0],"#c2362f","#fff",-14);
-   if(on.People)for(const a of first.actors)if(!a.foe&&long&&!fights.actors.some(f=>f.foe&&f.name==a.name))put(P(a.at),NAME[a.who]||a.who,"#e9eef0","#1d2a33",-14,13);
-   if(on.Things){const k=legs.find(l=>l.kit)?.kit;if(k)put(P(k),"Hidden: "+k[2],"#7a3fa0","#fff",16);if(long)for(const l of legs)if(l.things.length<6)for(const t of l.things)if(!first.actors.some(a=>Math.hypot(a.at[0]-t[0],a.at[1]-t[1])<2.5))put(P(t),t[2].toLowerCase().replace(/^./,x=>x.toUpperCase()),"#fff","#1d2a33",18,13)}
-   if(on.Route)legs.forEach((l,i)=>{if(l.path.length)put(P(l.path[0].slice(1)),i?`${i+1}`:"1 Start",HUE[i],"#1d2a33",22,15,1);if(l.goal&&long)put(P(l.goal),"→ "+l.goal[2].toLowerCase().replace(/^./,x=>x.toUpperCase()),"#1d2a33",HUE[i],44,13)})}},p.title+", seen from above",[img]);
- const row=mk("div","row");for(const k in on){if(k=="Things"&&!legs.some(l=>l.things.length))continue;if(k=="Enemies"&&!fights.actors.some(a=>a.foe))continue;const b=mk("button","",k=="Things"?"Things to collect":k);b.setAttribute("aria-pressed",!!on[k]);b.onclick=()=>{on[k]^=1;b.setAttribute("aria-pressed",!!on[k]);v.ask()};row.append(b)}box.append(row);
- const two=mk("div","two"),ol=mk("ol","legs");legs.forEach((l,i)=>{const li=mk("li"),n=mk("i","",i+1);n.style.cssText=`background:${HUE[i]};color:#1d2a33`;li.append(n,mk("span","",l.say.toLowerCase().replace(/(^|\. )\w/g,x=>x.toUpperCase()).replace(/abbot|marshal|venetian(?!s)/g,x=>x[0].toUpperCase()+x.slice(1))),mk("b","",`${Math.round(l.s)} s`));ol.append(li)});
- const idea=mk("div","idea");idea.append(mk("p","",p.see));const q=mk("p");q.style.margin=0;q.append(mk("b","","An idea to try: "),p.idea);idea.append(q);two.append(ol,idea);box.append(two);$("#plans").append(box);if(p.after){const a=mk("div","plan");a.append(mk("h3","",p.after[0]),mk("p","",p.after[1]));$("#plans").append(a)}}
-$("#method").textContent=T.method}
+   if(on.Treats)for(const t of treats){const [x,y]=P(t);c.fillStyle="#ffb03b";c.strokeStyle="#1d2a33";c.lineWidth=1/z;c.beginPath();c.arc(x,y-4,4/z,0,7);c.fill();c.stroke()}
+   if(on.Things&&!park)for(const l of legs)for(const t of l.things){const [x,y]=P(t);c.strokeStyle="#fff";c.lineWidth=2.6/z;c.beginPath();c.arc(x,y-5,8/z,0,7);c.stroke();c.strokeStyle="#c2362f";c.lineWidth=1.3/z;c.stroke()}
+   if(on.Route)R.forEach((r,i)=>{line(c,r,HUE[i%5],z,3,park?[2,9]:null);arrows(c,r,HUE[i%5],z,95)})},
+  over(c,at,z,w,h){const used=[];const put=(q,t,bg,fg,up,size=14,rd)=>{let [x,y]=at(...q);if(x<-60||x>w+60||y<-60||y>h+60)return;y=Math.max(14,y-up);c.font=`800 ${size}px "Alegreya Sans",system-ui,sans-serif`;const tw=c.measureText(t).width+14;for(let g=0;g<9&&used.some(u=>Math.abs(u[0]-x)<(u[2]+tw)/2&&Math.abs(u[1]-y)<size*1.6+2);g++)y-=size*1.6+3;used.push([x,y,tw]);pill(c,x,y,t,bg,fg,size,rd)};
+   const long=w>520||z>.6,nm=a=>a.foe&&p.names?.[a.who+"!"]||p.names?.[a.who]||WHO[a.who]||a.who,full=a=>nm(a)+(DOES[a.foe]||""),plain={knight:1,pilgrim:1,venetian:1},few=legs.flatMap(l=>l.things.length<7?l.things:[]),near=(a,t)=>Math.hypot(a[0]-t[0],a[1]-t[1])<2.6;
+   if(on.Route)legs.forEach((l,i)=>{if(l.path.length)put(P(l.path[0].slice(1)),i?`${i+1}`:park?"Start":"1 Start",HUE[i%5],"#1d2a33",22,15,1)});
+   if(on.Enemies)for(const a of foes.values())put(P(a.at),long?full(a):nm(a),"#c2362f","#fff",-14);
+   if(on.Things){if(kit)put(P(kit),"Hidden: "+kit[2],"#7a3fa0","#fff",16);const seen=new Set;for(const l of legs)if(l.things.length<7&&(long||park))for(const t of l.things){const k=say(t[2]);if(!k||seen.has(k)&&!park||[...folk.values()].some(a=>!plain[a.who]&&near(a.at,t)))continue;seen.add(k);put(P(t),k,park?"#c2362f":"#fff",park?"#fff":"#1d2a33",18,13)}}
+   if(on.Route)legs.forEach((l,i)=>{if(l.goal&&l.goal[2]&&long)put(P(l.goal),"→ "+say(l.goal[2]),"#1d2a33",HUE[i%5],44,13)});
+   if(on.People&&long)for(const a of folk.values())if(!plain[a.who]||!few.some(t=>near(a.at,t)))put(P(a.at),nm(a),"#e9eef0","#1d2a33",-14,13)}},p.title+", seen from above",[img]);
+ const row=mk("div","row");for(const k in on){if(k=="Things"&&!things&&!kit||k=="Enemies"&&!foes.size||k=="People"&&!folk.size||k=="Treats"&&!treats.length)continue;const b=mk("button","",k=="Things"?(park?"What happens where":things?"Things to find":"Hidden kit"):k=="Route"&&park?"Main road":k);b.setAttribute("aria-pressed",!!on[k]);b.onclick=()=>{on[k]^=1;b.setAttribute("aria-pressed",!!on[k]);v.ask()};row.append(b)}
+ const go=mk("button","","Show on the board");go.style.cssText="background:none;color:inherit;text-decoration:underline;box-shadow:none";go.onclick=()=>showOnBoard(p.id);row.append(go);box.append(row);
+ const secs=legs.reduce((a,l)=>a+l.s,0),dist=legs.reduce((a,l)=>a+l.d,0),z=G.maps[p.stage].size;
+ box.append(mk("p","facts",park?`The map is ${z[0]} by ${z[1]} tiles, with ${treats.length} treats.`:`The map is ${z[0]} by ${z[1]} tiles. The bot covers ${dist} tiles in ${secs<1.5?"about a second":Math.round(secs)+" seconds"} and passes near ${s.seen[p.stage]}% of the ground.`));
+ const two=mk("div","two");if(!park){const ol=mk("ol","legs");legs.forEach((l,i)=>{const li=mk("li"),n=mk("i","",i+1);n.style.cssText=`background:${HUE[i%5]};color:#1d2a33`;li.append(n,mk("span","",say(l.say)),mk("b","",l.s<1?"<1 s":`${Math.round(l.s)} s`));ol.append(li)});two.append(ol)}
+ two.append(idea(p));box.append(two);return box};
+const idea=p=>{const d=mk("div","idea");d.append(mk("p","",p.see));if(p.idea){const q=mk("p");q.style.margin=0;q.append(mk("b","","An idea to try: "),p.idea);d.append(q)}else d.lastChild.style.margin=0;return d};
+let now=0;const tabs=LV.map((n,i)=>{const b=mk("button","",`${i+1} ${n[0]}`);b.onclick=()=>open(i+1);$("#pick").append(b);return b});
+const open=n=>{if(n!=now){now=n;tabs.forEach((b,i)=>b.setAttribute("aria-pressed",i+1==n));$("#sheet").replaceChildren(...T.plans.filter(p=>+p.id[0]==n).map(plan))}};
+openPlan=id=>{open(+id[0]);const h=document.querySelector(`[id^="plan-${id.replace(".","-")}"]`);h?.scrollIntoView({block:"start"})};
+const from=()=>{const m=location.hash.match(/^#level-([1-8])$/);if(m){open(+m[1]);$("#plans").scrollIntoView()}};addEventListener("hashchange",from);open(5);from();
+/* the room left */
+const NM={greenzone:"The park",neighborhood:"The neighbourhood",study:"The study",jerusalem:"Jerusalem",fair:"The fair",tourney:"The tournament field",road:"The road",farms:"The farms",venice:"Venice",lido:"The Lido",stMarks:"Saint Mark’s",sailingQuays:"The sailing quays",ship:"The ship",deckToDeck:"Six ships",zara:"The camp at Zara",zarawalls:"Below Zara’s walls",zarastreets:"Zara’s streets",winter:"The winter tents",wintercamp:"The winter camp",island:"The dissenters’ island",corfu:"Corfu",city:"Constantinople",field:"The landing",plain:"The plain",palace:"The throne room",breach:"The breach",burnedQuarter:"The burned quarter",dreamScraps:"The dream scraps",shattered:"The shattered dream",longWayRound:"The long way round"};
+const ms=Object.entries(G.maps).filter(([k])=>k!="greenzone").sort((a,b)=>b[1].ground*(100-b[1].seen)-a[1].ground*(100-a[1].seen)),top=Math.max(...ms.map(m=>m[1].ground));
+for(const [k,m] of ms){const d=mk("div","bar"),n=mk("span","",NM[k]),b=mk("div"),i=mk("i");n.append(mk("small","",m.scenes.length>4?`${m.scenes.length} scenes, ${m.secs} s`:`${m.scenes.join(", ")}, ${m.secs} s`));b.style.width=m.ground/top*100+"%";i.style.width=m.seen+"%";b.setAttribute("role","img");b.setAttribute("aria-label",`${m.seen}% passed near`);b.append(i);d.append(n,b);$("#bars").append(d)}
+$("#verdict").textContent=T.verdict;
+}
+$("#method").textContent=T.method;
 }
 </script></body></html>
