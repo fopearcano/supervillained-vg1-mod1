@@ -1,0 +1,2 @@
+dragup|godot/src/content/campaign/chapters/ch7.gd|test_oath|{"kind": "goto", "to": o["jackTo"], "speed": 0.45}|{"kind": "goto", "to": SvProjection.Vec2.new(46.9, 45.6), "speed": 0.45}
+pilgrimover|godot/src/content/campaign/chapters/ch7.gd|test_oath|ctx.add_actor("p1", "pilgrim", o["p1"], {"kind": "wander", "center": o["p1"]|ctx.add_actor("p1", "pilgrim", o["p1"], {"kind": "wander", "center": o["stand"]

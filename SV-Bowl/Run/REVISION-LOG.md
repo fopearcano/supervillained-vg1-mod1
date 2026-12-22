@@ -853,3 +853,30 @@ The human runs of the cards (orientation without previews), the endings after th
 **Update (owner's OK):** `story-professor` recorded in `0830a9f` (a commit of its own, baselines only: `npm run lock -- record pixels --only story-professor`, `p13/lock-record-story-professor.log`; the image is the lock check's capture, byte for byte; README History and DECISIONS noted). `npm run lock -- check pixels` (`p13/lock-check-pixels.log`): all 51 hold. No pixel decision is open. Nothing pushed.
 
 **Pushed (owner's request):** `bowl-and-character` `3bdd0f6..0830a9f` to origin, and the notes branch `bowl-run-notes` refreshed (`bash SV-Bowl/Run/sync-notes.sh --push`).
+
+---
+
+## Entry 14: verification and handoff (prompt 14, Opus 5.6 High, 2026-12-21) - DONE
+
+**Starting SHA:** `0830a9f` (branch `bowl-and-character`, worktree clean; `git fetch origin bowl-and-character` + `merge --ff-only`: fast-forwarded `351c3fa..0830a9f`; log: `0830a9f`, `f00a04f`, `3bdd0f6`, `4ba0538`, `351c3fa`). `SV-Bowl/Run/` restored from `origin/bowl-run-notes` (STATUS.md: "Last prompt completed: 13 Endings"), unstaged, excluded. Isolated profile `XDG_DATA_HOME=build/xdg-p14`; `npm install` + `npm run prepare` before any edit.
+**Base compared with:** `63faa6f` (the accepted port + the kit). **Scope:** verification of all 37 scenes and both endings against BOWL.md, STORY.md and QA.md; no scene is to be changed unless a check finds a missing cue or a regression this revision introduced. Named candidates (13's gaps): 5.3 (who brawls with whom), 5.5 (nobody sails in winter), 7.6 (the dream running short of faces): decided here by the story checks. If one needs its own line: that scene's script, its fixtures (`record-chapters`), its test, `docs/STORY.md`, `DECISIONS.md`, and the playtests/saves if they move. Not touched: fixed lines, the ending selectors, the kit, the pixel baselines (never recorded with a game change), the historical port records.
+**Human playbacks** deferred by the owner: every comprehension, readability and duration claim is pending. Evidence goes in `p14/`.
+
+### RESULT (entry 14)
+
+**Verdict.** Technically ready; the story checks are visible on the ordinary path in all 37 scenes; **comprehension, readability, sound, touch and human duration are PENDING** (deferred by the owner). QA.md's "at least as long" is not shown: a person reads about 5,900 fewer words per run while time in control is about the same (+1%).
+
+**Repairs** (positions, timing of a picture, two clipped texts; no line, rule, meter, choice, reward or selector changed):
+1. 1.3 and 8.4: the drinker beside the bowl, not over it. 2. 8.3: the drink and the bowl back at the rim are seen before the title. 3. 7.8: Jack, the girl, Zampano and Niketas are seen (`scripts/city/plan.py` `oath`; the map, props and floor identical). 4. The line above a card's title (5.5) and a long speaker name (7.5) go on over two lines on narrow phones. 5. Tool only: the `words` screenshot scenario waited for a 7.1 line prompt 08 cut.
+
+**Decisions.** 5.3, 5.5, 7.6: no new line. INVENTORY's BOOK rows stay as remembered lines. INVENTORY: 420 rows, 38 worded otherwise than the sheet, each traced to a record (`p14/inventory_check.py`).
+
+**Measured** (`p14/measure/compare-new.md`; autopilot, seed 1, skill 0.7; base `63faa6f` -> now): words to dismiss or read on an entry card, first 9,068 -> 3,169, last 9,119 -> 3,155, random 9,073 -> 3,172, silent 9,091 -> 3,174; time in control 1,951 -> 1,970 s, 1,971 -> 1,975, 1,942 -> 1,980, 1,965 -> 1,988; whole run 2,186 -> 2,159 s, 2,207 -> 2,166, 2,177 -> 2,169, 2,200 -> 2,177. The longest run of dialogs is shorter in 27 scenes, equal in 9, longer in none.
+
+**Gates** (`p14/gates/`): `verify.log` green on the committed code (2,604 unit tests, 0 failures; 201 tool tests; every smoke group); `lock-check.log`: the 51 captures identical, the playtests and saves moved in level 8 only, recorded (`lock-record.log`, the same draws as the check); `playtest-silent.md` (alpha: THE WITNESS, 0 flagged); `playtest-losing.md` (4.1-4.3, crusader, skill 0); `websmoke-full.log`, `websmoke-greenzone.log`; `apk.log` (local debug APK); `screens.log`, `screens-landscape.log` (all groups; `words` failed once, repaired, `words.log`). A first verify was stopped at 1,314 tests with no failure to add that repair (`verify-stopped-at-1314.log`).
+
+**Mutations:** 13 written, all caught (`p14/mut/mutate.log`).
+
+**Not run / pending:** every human check (PLAYBACK-14.md has the route), devices, sound by ear, iOS (its workflow needs a Mac), Windows. `docs/screens/` was not refreshed (its pictures predate the revision; the locks are `docs/baselines/`).
+
+**Commit:** `d3b1a0c` (pushed on the owner's request, 2026-12-22). Worktree clean; the worktrees and copies made for the checks are removed.

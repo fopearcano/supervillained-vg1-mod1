@@ -1,0 +1,14 @@
+
+> supervillained@0.1.0 android:apk
+> bash scripts/godot/export.sh apk
+
+export: Android -> build/apk/SUPERVILLAINED-debug.apk (109M)
+Verifies
+Verified using v2 scheme (APK Signature Scheme v2): true
+Signer #1 certificate DN: CN=SUPERVILLAINED port debug, O=SUPERVILLAINED, C=IT
+Signer #1 certificate SHA-256 digest: 3809f9af991201dd87b4c3b525fe921ca17695efe542462ef82f80e87deaeea3
+Signer is the port key: yes
+package: name='com.zampano.supervillained' versionCode='180' versionName='2.0' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36
+minSdkVersion:'24'
+targetSdkVersion:'36'
+native-code: 'arm64-v8a'

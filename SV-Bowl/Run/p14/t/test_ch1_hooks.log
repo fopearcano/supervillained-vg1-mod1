@@ -1,0 +1,16 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[environment-ink] current art: loaded 15/15 delivered zones
+ok   test_ch1_hooks.gd::test_every_case_of_the_fixture_has_its_test
+[environment-ink] new art: loaded 15/15 delivered zones
+ok   test_ch1_hooks.gd::test_1_1_the_bucket_on_his_head
+ok   test_ch1_hooks.gd::test_1_1_the_slap
+ok   test_ch1_hooks.gd::test_1_2_the_dark_corner_creaks
+ok   test_ch1_hooks.gd::test_1_2_the_race_lost
+ok   test_ch1_hooks.gd::test_1_2_the_race_won
+ok   test_ch1_hooks.gd::test_1_2_jack_barked_out_of_the_gate
+ok   test_ch1_hooks.gd::test_1_2_jack_pushed_and_turned_back_from
+ok   test_ch1_hooks.gd::test_1_4_the_bullies_barked_off
+ok   test_ch1_hooks.gd::test_1_4_gomona_first
+ok   test_ch1_hooks.gd::test_1_5_the_yawn_and_the_bed
+11 tests, 0 failures

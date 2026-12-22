@@ -1,0 +1,11 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[environment-ink] current art: loaded 15/15 delivered zones
+ok   test_clear_near.gd::test_is_that_place_when_someone_can_stand_there
+ok   test_clear_near.gd::test_is_the_nearest_walkable_tile_when_the_place_is_inside_something_the_virgin_of_the_pharos
+ok   test_clear_near.gd::test_7_5_stands_where_his_body_fits_and_no_gate_house_or_wall_drawn_in_front_of_him_covers_him
+ok   test_clear_near.gd::test_7_5_takes_another_place_where_his_first_is_behind_a_building_the_marmara_quay_street_under_the_houses
+ok   test_clear_near.gd::test_7_5_keeps_the_place_he_has_always_had_where_it_is_clear_the_last_chest_from_the_west
+ok   test_clear_near.gd::test_7_5_the_doge_s_places_are_the_ts
+ok   test_clear_near.gd::test_aleaume_stands_where_no_building_drawn_in_front_of_him_covers_him_and_the_lamp_shows_from_the_start
+7 tests, 0 failures

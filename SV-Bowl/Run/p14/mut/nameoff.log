@@ -1,0 +1,35 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[environment-ink] current art: loaded 15/15 delivered zones
+FAIL test_story_ui.gd::test_fixture_wrap
+FAIL test_story_ui.gd::test_every_speaker_s_name_and_line_stay_in_the_box
+ok   test_story_ui.gd::test_fixture_box
+ok   test_story_ui.gd::test_fixture_speakers
+ok   test_story_ui.gd::test_fixture_choices
+ok   test_story_ui.gd::test_fixture_run
+ok   test_story_ui.gd::test_fixture_typing
+ok   test_story_ui.gd::test_a_card_s_line_above_its_title_fits_every_width
+ok   test_story_ui.gd::test_fixture_cards
+ok   test_story_ui.gd::test_fixture_card_run
+ok   test_story_ui.gd::test_fixture_showcase
+ok   test_story_ui.gd::test_no_view_and_a_sprite_by_its_key
+ok   test_story_ui_scene.gd::test_the_tables_and_the_sub_level_are_the_modules
+[environment-ink] new art: loaded 15/15 delivered zones
+ok   test_story_ui_scene.gd::test_the_timeline_upright_as_the_ts
+ok   test_story_ui_scene.gd::test_the_timeline_sideways_as_the_ts
+ok   test_story_ui_scene.gd::test_mount_story_ui_makes_it_the_game_s_only_scene_with_hooks_that_do_nothing
+ok   test_story_ui_scene.gd::test_the_visor_step_goes_down_and_up_at_its_rates
+ok   test_story_ui_scene.gd::test_the_debug_menu_opens_it_and_comes_back_on_menu_and_at_the_end
+  test_story_ui.gd::test_fixture_wrap: 192 x 400: (A WOMAN OF NIKETAS'S HOUSEHOLD) I CANNOT SEE MY OWN STREET. YOU WALKED IT WITH YOUR SAILOR. TAKE ME BACK TO THE COURTYARD.: a line taller for the name (0)
+  test_story_ui.gd::test_fixture_wrap: 192 x 400: THE HOUSE HAS BURNED. THE FIG TREE IS GONE. THE LAMP IS STILL HERE.: a line taller for the name (0)
+  test_story_ui.gd::test_fixture_wrap: 192 x 400: YOUR PEOPLE ARE LEAVING THE CITY FOR YOUR CAMP. GO WITH THEM. DO NOT COME BACK.: a line taller for the name (0)
+  test_story_ui.gd::test_fixture_wrap: 216 x 400: (A WOMAN OF NIKETAS'S HOUSEHOLD) I CANNOT SEE MY OWN STREET. YOU WALKED IT WITH YOUR SAILOR. TAKE ME BACK TO THE COURTYARD.: a line taller for the name (0)
+  test_story_ui.gd::test_fixture_wrap: 216 x 400: THE HOUSE HAS BURNED. THE FIG TREE IS GONE. THE LAMP IS STILL HERE.: a line taller for the name (0)
+  test_story_ui.gd::test_fixture_wrap: 216 x 400: YOUR PEOPLE ARE LEAVING THE CITY FOR YOUR CAMP. GO WITH THEM. DO NOT COME BACK.: a line taller for the name (0)
+  test_story_ui.gd::test_every_speaker_s_name_and_line_stay_in_the_box: householdWoman at 192: the name in the box (192)
+  test_story_ui.gd::test_every_speaker_s_name_and_line_stay_in_the_box: expected true, got false householdWoman at 192: two lines only for the long name
+  test_story_ui.gd::test_every_speaker_s_name_and_line_stay_in_the_box: householdWoman at 200: the name in the box (192)
+  test_story_ui.gd::test_every_speaker_s_name_and_line_stay_in_the_box: expected true, got false householdWoman at 200: two lines only for the long name
+  test_story_ui.gd::test_every_speaker_s_name_and_line_stay_in_the_box: householdWoman at 216: the name in the box (192)
+  test_story_ui.gd::test_every_speaker_s_name_and_line_stay_in_the_box: expected true, got false householdWoman at 216: two lines only for the long name
+18 tests, 12 failures

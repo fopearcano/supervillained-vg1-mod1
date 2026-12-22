@@ -1,0 +1,2 @@
+nameoff|godot/src/ui/story/dialogue_box.gd|test_story_ui|	return _speaker_text.set_style({"max_width": room}).text_height - one|	return _speaker_text.text_height - one
+nameover|godot/src/ui/story/dialogue_box.gd|test_story_ui|top + 18 + name_more)|top + 18)

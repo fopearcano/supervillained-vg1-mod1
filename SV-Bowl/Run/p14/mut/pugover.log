@@ -1,0 +1,22 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[environment-ink] current art: loaded 15/15 delivered zones
+ok   test_bowl_pilot.gd::test_the_prank_runs_without_a_tap_and_in_order
+FAIL test_bowl_pilot.gd::test_the_sip_before_the_toll_shows_the_bowl
+ok   test_bowl_pilot.gd::test_a_bark_frees_him_at_once_and_the_gang_recoils
+ok   test_bowl_pilot.gd::test_a_bark_before_the_fright_is_only_a_bark
+ok   test_bowl_pilot.gd::test_waiting_out_the_fright_gives_control_back_and_the_walk_home_starts
+ok   test_bowl_pilot.gd::test_the_paw_is_never_offered_on_the_ordinary_route
+ok   test_bowl_pilot.gd::test_a_press_at_the_pug_without_having_left_him_is_only_a_bark
+ok   test_bowl_pilot.gd::test_a_deliberate_return_asks_once_and_the_apology_costs_three
+ok   test_bowl_pilot.gd::test_refusing_costs_nothing_and_asks_once
+ok   test_bowl_pilot.gd::test_the_arcs_hold_their_share_of_the_stages_treats
+bowl pilot routes (steps at 60 per second, treats eaten): { "direct": { "eaten": 10, "steps": 295, "finished": true }, "inside": { "eaten": 10, "steps": 281, "finished": true }, "outer": { "eaten": 13, "steps": 373, "finished": true } }
+ok   test_bowl_pilot.gd::test_the_direct_walk_and_the_collectors_differ_in_what_they_eat
+ok   test_bowl_pilot.gd::test_the_exit_line_is_shown_without_a_tap_and_stored_once
+ok   test_bowl_pilot.gd::test_a_walk_without_arcs_lays_what_the_placement_gives
+ok   test_bowl_pilot.gd::test_jack_covers_the_straight_road_tells_it_once_and_no_joke_is_heard_below
+ok   test_bowl_pilot.gd::test_the_pilots_way_round_goes_through_the_gap_and_does_not_stall
+ok   test_bowl_pilot.gd::test_the_prank_stays_in_view_upright_and_sideways
+  test_bowl_pilot.gd::test_the_sip_before_the_toll_shows_the_bowl: the pug above the bowl, not over it
+16 tests, 1 failures

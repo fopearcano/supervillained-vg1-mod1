@@ -1,0 +1,290 @@
+
+> supervillained@0.1.0 screens
+> bash scripts/godot/screens.sh --landscape
+
+shot c7-vanguard 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/c7-vanguard.png (draws 916)
+shot c7-gallop 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/c7-gallop.png (draws 3316)
+shot c7-usurper-turns 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/c7-usurper-turns.png (draws 4372)
+shot c8-supervillained 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/c8-supervillained.png (draws 4749)
+runner screens story7: ok (exit 0; 0 errors, 0 warnings logged, 0 environment messages ignored)
+shot: story7 -> docs/screens
+shot c7-sack-runner 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/c7-sack-runner.png (draws 6517)
+shot c7-sack-carried 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/c7-sack-carried.png (draws 7294)
+runner screens sacks: ok (exit 0; 0 errors, 0 warnings logged, 0 environment messages ignored)
+shot: sacks -> docs/screens
+shot c8-drawing 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/c8-drawing.png (draws 406)
+shot c-story-menu 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/c-story-menu.png (draws 406)
+runner screens storymenu: ok (exit 0; 0 errors, 0 warnings logged, 0 environment messages ignored)
+shot: storymenu -> docs/screens
+shot p-title 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/p-title.png (draws 407)
+shot p-options 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/p-options.png (draws 408)
+shot p-story-menu 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/p-story-menu.png (draws 408)
+shot p-chapter 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/p-chapter.png (draws 408)
+shot p-costly-choice 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/p-costly-choice.png (draws 781)
+shot p-pause 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/p-pause.png (draws 781)
+shot p-book 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/p-book.png (draws 781)
+shot p-book-2 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/p-book-2.png (draws 781)
+shot p-ending 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/p-ending.png (draws 781)
+runner screens progress: ok (exit 0; 0 errors, 0 warnings logged, 0 environment messages ignored)
+shot: progress -> docs/screens
+shot band-radiator 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/band-radiator.png (draws 519)
+shot band-book 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/band-book.png (draws 519)
+shot band-finale 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/band-finale.png (draws 179)
+runner screens band: ok (exit 0; 0 errors, 0 warnings logged, 0 environment messages ignored)
+shot: band -> docs/screens
+shot c1-bucket 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/c1-bucket.png (draws 349)
+shot c1-walk 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/c1-walk.png (draws 477)
+screens: story1: after walk {"sub":"1.1","finished":false,"time":21.17,"metrics":{"restarts":0,"caught":0,"nerveBroken":0,"ran":0,"minis":[],"choices":[],"walkTime":7.016666666666647,"miniTime":0},"step":"SayStep","queue":4,"player":{"gx":12.4,"gy":7.07},"meters":{"sentiment":20,"supervillained":10,"grace":70,"standing":50},"band":{"found":[],"radiator":false},"belly":{"treats":0,"poops":0,"shooed":0,"digestion":0},"kit":[],"forage":{"treats":15,"piles":0,"digestion":0,"warning":-1,"raider":null,"kit":null}}
+shot c1-slap 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/c1-slap.png (draws 2686)
+shot c1-lawn 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/c1-lawn.png (draws 2878)
+shot c1-gate 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/c1-gate.png (draws 2916)
+screens: story1: end {"sub":"1.1","finished":false,"time":24.28,"metrics":{"restarts":0,"caught":0,"nerveBroken":0,"ran":0,"minis":[],"choices":[],"walkTime":7.016666666666647,"miniTime":0},"step":"Object","queue":1,"player":{"gx":12.51,"gy":6.76},"meters":{"sentiment":20,"supervillained":10,"grace":70,"standing":50},"band":{"found":[],"radiator":false},"belly":{"treats":0,"poops":0,"shooed":0,"digestion":0},"kit":[],"forage":{"treats":15,"piles":0,"digestion":0,"warning":-1,"raider":null,"kit":null}}
+runner screens story1: ok (exit 0; 0 errors, 0 warnings logged, 0 environment messages ignored)
+shot: story1 -> docs/screens
+shot p-couch 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/p-couch.png (draws 408)
+shot p-couch-new 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/p-couch-new.png (draws 421)
+runner screens couch: ok (exit 0; 0 errors, 0 warnings logged, 0 environment messages ignored)
+shot: couch -> docs/screens
+shot p-migrated-title 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/p-migrated-title.png (draws 407)
+shot p-migrated-notice 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/p-migrated-notice.png (draws 407)
+shot p-migrated-continue 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/p-migrated-continue.png (draws 407)
+runner screens migration: ok (exit 0; 0 errors, 0 warnings logged, 0 environment messages ignored)
+shot: migration -> docs/screens
+shot p-migrated2-notice 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/p-migrated2-notice.png (draws 407)
+runner screens migration2: ok (exit 0; 0 errors, 0 warnings logged, 0 environment messages ignored)
+shot: migration2 -> docs/screens
+  FAIL screens: 7.1's line on those of the West: the top scene (StoryCardScene) has no debugSkip() (the TS throws)
+runner screens words: FAILED (exit 1; 0 errors, 0 warnings logged, 0 environment messages ignored)
+shot: words failed (exit 1; log: build/logs/shot-words-group-landscape.log)
+screens: sparring: {"gx":10.5,"gy":27.5}
+shot f-swipe-sword 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/f-swipe-sword.png (draws 315)
+screens: gesture: {"kind":"swipeUp","x":339.5,"y":128.5,"seq":1}
+shot f-swipe-shield 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/f-swipe-shield.png (draws 417)
+shot f-ring 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/f-ring.png (draws 417)
+screens: switcher {"x":340,"y":166,"enabled":true} mode now shield
+shot f-switcher 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/f-switcher.png (draws 447)
+shot f-left-hand 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/f-left-hand.png (draws 495)
+screens: fight state {"health":6,"routed":0,"foes":[2,2,2]}
+runner screens fight: ok (exit 0; 0 errors, 0 warnings logged, 0 environment messages ignored)
+shot: fight -> docs/screens
+screens: cutoff flat: Zampano at {"x":32.8,"y":29.5}
+screens: cutoff flat: run-up {"phase":"windup","lane":{"from":{"x":30.171666666666717,"y":29.5},"to":{"x":34.67166666666672,"y":29.5}}}
+shot cutoff-flat-lane 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/cutoff-flat-lane.png (draws 256)
+screens: cutoff flat: run {"x":30.31,"y":29.5}
+shot cutoff-flat-run 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/cutoff-flat-run.png (draws 402)
+screens: cutoff flat: winded true
+shot cutoff-flat-winded 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/cutoff-flat-winded.png (draws 486)
+screens: cutoff flat: fight {"health":6,"routed":0}
+screens: cutoff curved: Zampano at {"x":32.8,"y":29.5}
+screens: cutoff curved: run-up {"phase":"windup","lane":{"from":{"x":30.171666666666717,"y":29.5},"to":{"x":34.67166666666672,"y":29.5}}}
+shot cutoff-curved-lane 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/cutoff-curved-lane.png (draws 258)
+screens: cutoff curved: run {"x":30.31,"y":29.5}
+shot cutoff-curved-run 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/cutoff-curved-run.png (draws 402)
+screens: cutoff curved: winded true
+shot cutoff-curved-winded 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/cutoff-curved-winded.png (draws 486)
+screens: cutoff curved: fight {"health":6,"routed":0}
+runner screens cutoff: ok (exit 0; 0 errors, 0 warnings logged, 0 environment messages ignored)
+shot: cutoff -> docs/screens
+screens: trick flat: sets off true
+shot trick-flat-go 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/trick-flat-go.png (draws 485)
+screens: trick flat: squat {"x":34.40587043412312,"y":34.79794551986753}
+shot trick-flat-squat 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/trick-flat-squat.png (draws 685)
+shot trick-flat-pile 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/trick-flat-pile.png (draws 821)
+shot trick-flat-yuck 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/trick-flat-yuck.png (draws 983)
+screens: trick flat: stopped {"x":30.52650282160359,"y":30.05617256975891,"phase":"ready","t":5.883333333333334,"spot":{"x":30.66724453802204,"y":30.07231126885439},"target":{"x":29.5,"y":29.5},"piles":[{"x":34.40587043412312,"y":34.79794551986753}]}
+shot trick-flat-stopped 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/trick-flat-stopped.png (draws 1507)
+screens: trick curved: sets off true
+shot trick-curved-go 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/trick-curved-go.png (draws 485)
+screens: trick curved: squat {"x":34.40587043412312,"y":34.79794551986753}
+shot trick-curved-squat 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/trick-curved-squat.png (draws 685)
+shot trick-curved-pile 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/trick-curved-pile.png (draws 821)
+shot trick-curved-yuck 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/trick-curved-yuck.png (draws 983)
+screens: trick curved: stopped {"x":30.52650282160359,"y":30.05617256975891,"phase":"ready","t":5.883333333333334,"spot":{"x":30.66724453802204,"y":30.07231126885439},"target":{"x":29.5,"y":29.5},"piles":[{"x":34.40587043412312,"y":34.79794551986753}]}
+shot trick-curved-stopped 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/trick-curved-stopped.png (draws 1507)
+screens: trick globe: sets off true
+shot trick-globe-go 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/trick-globe-go.png (draws 485)
+screens: trick globe: squat {"x":34.40587043412312,"y":34.79794551986753}
+shot trick-globe-squat 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/trick-globe-squat.png (draws 685)
+shot trick-globe-pile 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/trick-globe-pile.png (draws 821)
+shot trick-globe-yuck 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/trick-globe-yuck.png (draws 983)
+screens: trick globe: stopped {"x":30.52650282160359,"y":30.05617256975891,"phase":"ready","t":5.883333333333334,"spot":{"x":30.66724453802204,"y":30.07231126885439},"target":{"x":29.5,"y":29.5},"piles":[{"x":34.40587043412312,"y":34.79794551986753}]}
+shot trick-globe-stopped 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/trick-globe-stopped.png (draws 1507)
+runner screens trick: ok (exit 0; 0 errors, 0 warnings logged, 0 environment messages ignored)
+shot: trick -> docs/screens
+screens: toll 6.1 flat: take true {"phase":"take","t":0.73}
+shot toll-6.1-take 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/toll-6.1-take.png (draws 1056)
+screens: toll 2.2 flat: go true {"phase":"go","t":1.44}
+shot toll-2.2-go 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/toll-2.2-go.png (draws 277)
+screens: toll 7.9 flat: crowned true {"phase":"take","t":0.73}
+shot toll-7.9-crowned 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/toll-7.9-crowned.png (draws 430)
+screens: toll 6.1 curved: take true {"phase":"take","t":0.73}
+shot toll-6.1-take-curved 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/toll-6.1-take-curved.png (draws 1056)
+screens: toll 2.2 curved: go true {"phase":"go","t":1.44}
+shot toll-2.2-go-curved 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/toll-2.2-go-curved.png (draws 277)
+screens: toll 7.9 curved: crowned true {"phase":"take","t":0.73}
+shot toll-7.9-crowned-curved 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/toll-7.9-crowned-curved.png (draws 430)
+screens: toll 6.1 globe: take true {"phase":"take","t":0.73}
+shot toll-6.1-take-globe 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/toll-6.1-take-globe.png (draws 1056)
+screens: toll 2.2 globe: go true {"phase":"go","t":1.44}
+shot toll-2.2-go-globe 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/toll-2.2-go-globe.png (draws 277)
+screens: toll 7.9 globe: crowned true {"phase":"take","t":0.73}
+shot toll-7.9-crowned-globe 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/toll-7.9-crowned-globe.png (draws 430)
+runner screens toll: ok (exit 0; 0 errors, 0 warnings logged, 0 environment messages ignored)
+shot: toll -> docs/screens
+shot s-bagnaskiz 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/s-bagnaskiz.png (draws 0)
+shot s-bagnaskizEmperor 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/s-bagnaskizEmperor.png (draws 0)
+shot s-bagnaskizMarshal 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/s-bagnaskizMarshal.png (draws 0)
+shot s-niketas 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/s-niketas.png (draws 0)
+shot s-jack 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/s-jack.png (draws 0)
+shot s-jackKnight 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/s-jackKnight.png (draws 0)
+shot s-watson 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/s-watson.png (draws 0)
+shot s-watsonKnight 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/s-watsonKnight.png (draws 0)
+shot s-santina 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/s-santina.png (draws 0)
+shot s-santinaKnight 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/s-santinaKnight.png (draws 0)
+shot s-confusione 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/s-confusione.png (draws 0)
+shot s-confusioneKnight 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/s-confusioneKnight.png (draws 0)
+shot c2-fulk 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/c2-fulk.png (draws 252)
+shot c7-emperor 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/c7-emperor.png (draws 278)
+shot c7-doorway 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/c7-doorway.png (draws 570)
+shot c7-breach 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/c7-breach.png (draws 265)
+shot c2-as-sbrimbrulon 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/c2-as-sbrimbrulon.png (draws 469)
+screens: as sbrimbrulon: {"skin":"sbrimbrulonKnight","knighted":true}
+runner screens cast: ok (exit 0; 0 errors, 0 warnings logged, 0 environment messages ignored)
+shot: cast -> docs/screens
+shot p-options 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/p-options.png (draws 236)
+shot p-controls 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/p-controls.png (draws 236)
+runner screens controls: ok (exit 0; 0 errors, 0 warnings logged, 0 environment messages ignored)
+shot: controls -> docs/screens
+shot p-glossary 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/p-glossary.png (draws 237)
+shot p-glossary-crusader 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/p-glossary-crusader.png (draws 238)
+shot p-glossary-knight 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/p-glossary-knight.png (draws 259)
+shot p-glossary-journey 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/p-glossary-journey.png (draws 260)
+shot p-glossary-courage 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/p-glossary-courage.png (draws 261)
+shot p-glossary-seeing 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/p-glossary-seeing.png (draws 272)
+runner screens glossary: ok (exit 0; 0 errors, 0 warnings logged, 0 environment messages ignored)
+shot: glossary -> docs/screens
+shot c1-supervillained 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/c1-supervillained.png (draws 358)
+shot c1-professor 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/c1-professor.png (draws 580)
+runner screens levelend: ok (exit 0; 0 errors, 0 warnings logged, 0 environment messages ignored)
+shot: levelend -> docs/screens
+shot sprites-zampano 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/sprites-zampano.png (draws 0)
+shot sprites-zampanoCross 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/sprites-zampanoCross.png (draws 0)
+shot sprites-zampanoKnight 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/sprites-zampanoKnight.png (draws 0)
+shot sprites-bagnaskiz 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/sprites-bagnaskiz.png (draws 0)
+shot sprites-sbrimbrulon 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/sprites-sbrimbrulon.png (draws 0)
+shot sprites-jack 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/sprites-jack.png (draws 0)
+shot sprites-watson 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/sprites-watson.png (draws 0)
+shot sprites-confusione 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/sprites-confusione.png (draws 0)
+shot sprites-cat 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/sprites-cat.png (draws 0)
+runner screens sprites: ok (exit 0; 0 errors, 0 warnings logged, 0 environment messages ignored)
+shot: sprites -> docs/screens
+shot world-walk-flat 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/world-walk-flat.png (draws 376)
+shot world-walk-curved 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/world-walk-curved.png (draws 376)
+shot world-walk-globe 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/world-walk-globe.png (draws 376)
+shot world-3.4-flat 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/world-3.4-flat.png (draws 256)
+shot world-3.4-curved 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/world-3.4-curved.png (draws 256)
+shot world-3.4-globe 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/world-3.4-globe.png (draws 258)
+shot world-7.1-flat 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/world-7.1-flat.png (draws 219)
+shot world-7.1-curved 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/world-7.1-curved.png (draws 219)
+shot world-7.1-globe 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/world-7.1-globe.png (draws 219)
+runner screens world: ok (exit 0; 0 errors, 0 warnings logged, 0 environment messages ignored)
+shot: world -> docs/screens
+shot m1-walk 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/m1-walk.png (draws 682)
+shot m1-behind-tree 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/m1-behind-tree.png (draws 766)
+runner screens m1: ok (exit 0; 0 errors, 0 warnings logged, 0 environment messages ignored)
+shot: m1 -> docs/screens
+shot m2-hud 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/m2-hud.png (draws 550)
+shot m2-warning 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/m2-warning.png (draws 3252)
+shot m2-poop 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/m2-poop.png (draws 3578)
+shot m2-pee 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/m2-pee.png (draws 3951)
+runner screens m2: ok (exit 0; 0 errors, 0 warnings logged, 0 environment messages ignored)
+shot: m2 -> docs/screens
+shot m3-title 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/m3-title.png (draws 407)
+shot m3-glitch-transition 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/m3-glitch-transition.png (draws 408)
+shot m3-glitch-transition through the transition (the canvas, 430x200) -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/m3-glitch-transition.png
+shot m3-walk-card 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/m3-walk-card.png (draws 408)
+shot m3-briefing 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/m3-briefing.png (draws 568)
+shot m3-pause 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/m3-pause.png (draws 760)
+shot m3-supervillained-snap 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/m3-supervillained-snap.png (draws 1519)
+shot m3-supervillained 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/m3-supervillained.png (draws 1603)
+shot m3-level-end 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/m3-level-end.png (draws 1783)
+shot m3-retry-ask 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/m3-retry-ask.png (draws 1783)
+shot m3-game-over 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/m3-game-over.png (draws 2343)
+runner screens m3: ok (exit 0; 0 errors, 0 warnings logged, 0 environment messages ignored)
+shot: m3 -> docs/screens
+shot m4-attack-title 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/m4-attack-title.png (draws 633)
+shot m4-attack 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/m4-attack.png (draws 1392)
+shot m4-bark 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/m4-bark.png (draws 1793)
+shot m4-cat-ball 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/m4-cat-ball.png (draws 5063)
+shot m4-fetch 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/m4-fetch.png (draws 5514)
+runner screens m4: ok (exit 0; 0 errors, 0 warnings logged, 0 environment messages ignored)
+shot: m4 -> docs/screens
+shot g-ambush-voices 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/g-ambush-voices.png (draws 490)
+shot g-ambush-waiting 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/g-ambush-waiting.png (draws 892)
+shot g-ambush-now 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/g-ambush-now.png (draws 1010)
+shot g-ambush-rush 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/g-ambush-rush.png (draws 1058)
+shot g-ambush-scare 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/g-ambush-scare.png (draws 1392)
+shot g-ambush-after 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/g-ambush-after.png (draws 2418)
+shot g-ambush-barkback 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/g-ambush-barkback.png (draws 3206)
+runner screens ambush: ok (exit 0; 0 errors, 0 warnings logged, 0 environment messages ignored)
+shot: ambush -> docs/screens
+shot m5-treat 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/m5-treat.png (draws 1059)
+shot m5-marking 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/m5-marking.png (draws 1352)
+runner screens m5: ok (exit 0; 0 errors, 0 warnings logged, 0 environment messages ignored)
+shot: m5 -> docs/screens
+shot m6-phone-title 562x236 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/m6-phone-title.png (draws 234)
+shot m6-phone-back-pause 562x236 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/m6-phone-back-pause.png (draws 476)
+runner screens m6: ok (exit 0; 0 errors, 0 warnings logged, 0 environment messages ignored)
+shot: m6 -> docs/screens
+shot m1-joystick 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/m1-joystick.png (draws 511)
+runner screens joystick: ok (exit 0; 0 errors, 0 warnings logged, 0 environment messages ignored)
+shot: joystick -> docs/screens
+shot mg-parade 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/mg-parade.png (draws 661)
+shot mg-rowing 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/mg-rowing.png (draws 768)
+shot mg-parade-retry 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/mg-parade-retry.png (draws 1863)
+shot mg-boat-rough 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/mg-boat-rough.png (draws 1024)
+shot mg-boat 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/mg-boat.png (draws 406)
+shot mg-ladders 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/mg-ladders.png (draws 343)
+shot mg-letter 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/mg-letter.png (draws 184)
+shot mg-letter-answer 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/mg-letter-answer.png (draws 266)
+shot mg-rumour 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/mg-rumour.png (draws 1131)
+screens: rumour [0,1]
+shot mg-rumour-won 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/mg-rumour-won.png (draws 1267)
+shot mg-rumour-rough 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/mg-rumour-rough.png (draws 1257)
+shot mg-tug-row 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/mg-tug-row.png (draws 250)
+shot mg-tug 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/mg-tug.png (draws 351)
+shot mg-bridge 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/mg-bridge.png (draws 328)
+shot mg-bridge-drop 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/mg-bridge-drop.png (draws 396)
+screens: bridge {"phase":"hold","lock":0,"needle":0.07026932850196284,"crossed":1,"crossing":0.4509803921568632,"good":false}
+shot mg-bridge-hold 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/mg-bridge-hold.png (draws 662)
+runner screens minigames: ok (exit 0; 0 errors, 0 warnings logged, 0 environment messages ignored)
+shot: minigames -> docs/screens
+shot 1.0-park 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/exits/1.0-park.png (draws 1529)
+screens: 1.0 park: ok
+shot 1.1-ivy 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/exits/1.1-ivy.png (draws 85)
+screens: 1.1 ivy: ok
+shot 1.4-garden-wicket 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/exits/1.4-garden-wicket.png (draws 154)
+screens: 1.4 garden-wicket: ok
+shot 2.1-jerusalem-gate 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/exits/2.1-jerusalem-gate.png (draws 74)
+screens: 2.1 jerusalem-gate: ok
+shot 3.4-gangplank 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/exits/3.4-gangplank.png (draws 167)
+screens: 3.4 gangplank: ok
+shot 5.5-storehouse 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/exits/5.5-storehouse.png (draws 87)
+screens: 5.5 storehouse: ok
+shot 5.5-winter-camp 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/exits/5.5-winter-camp.png (draws 107)
+screens: 5.5 winter-camp: ok
+shot 7.2-camp 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/exits/7.2-camp.png (draws 142)
+screens: 7.2 camp: ok
+shot 7.5-courtyard 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/exits/7.5-courtyard.png (draws 126)
+screens: 7.5 courtyard: ok
+shot 7.6-palace 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/exits/7.6-palace.png (draws 81)
+screens: 7.6 palace: ok
+shot 7.7-breach 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/exits/7.7-breach.png (draws 219)
+screens: 7.7 breach: ok
+shot 7.7-broken-gate 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/exits/7.7-broken-gate.png (draws 253)
+screens: 7.7 broken-gate: ok
+shot 8.1-shattered 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/exits/8.1-shattered.png (draws 185)
+screens: 8.1 shattered: ok
+runner screens exits: ok (exit 0; 0 errors, 0 warnings logged, 0 environment messages ignored)
+shot: exits -> docs/screens
+screens: 1 of 30 failed: words

@@ -1,0 +1,287 @@
+
+> supervillained@0.1.0 playtest
+> bash scripts/godot/playtest.sh --ending alpha --choice first --out /home/user/supervillained-vg1-mod1/SV-Bowl/Run/p14/gates/playtest-silent.md
+
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[environment-ink] new art: loaded 15/15 delivered zones
+1 done · 1.2 0.7s WalkStep
+1 done · 1.2 10.7s SayStep
+1 done · 1.2 20.7s SayStep
+2 done · 1.3 4.6s WalkStep
+2 done · 1.3 14.6s WalkStep
+4 done · 1.5 1.35s SayStep
+5 done · 2.1 5.43s WalkStep
+5 done · 2.1 15.43s WalkStep
+6 done · 2.2 3.42s WalkStep
+6 done · 2.2 13.42s WalkStep
+6 done · 2.2 23.42s WalkStep
+6 done · 2.2 33.42s WalkStep
+6 done · 2.2 43.42s WalkStep
+6 done · 2.2 53.42s WalkStep
+6 done · 2.2 63.42s WalkStep
+6 done · 2.2 73.42s WalkStep
+6 done · 2.2 83.42s WalkStep
+7 done · 2.3 6.52s WalkStep
+7 done · 2.3 16.52s CardStep
+7 done · 2.3 26.52s WalkStep
+7 done · 2.3 36.52s WalkStep
+7 done · 2.3 46.52s WalkStep
+7 done · 2.3 56.52s WalkStep
+7 done · 2.3 66.52s WalkStep
+7 done · 2.3 76.52s WalkStep
+7 done · 2.3 86.52s WalkStep
+7 done · 2.3 96.52s WalkStep
+7 done · 2.3 106.52s WalkStep
+7 done · 2.3 116.52s WalkStep
+7 done · 2.3 126.52s WalkStep
+7 done · 2.3 136.52s WalkStep
+7 done · 2.3 146.52s WalkStep
+7 done · 2.3 156.52s WalkStep
+7 done · 2.3 166.52s WalkStep
+8 done · 3.1 2.43s WalkStep
+8 done · 3.1 12.43s WalkStep
+8 done · 3.1 22.43s WalkStep
+8 done · 3.1 32.43s WalkStep
+8 done · 3.1 42.43s WalkStep
+8 done · 3.1 52.43s WalkStep
+9 done · 3.2 2.4s WalkStep
+9 done · 3.2 12.4s WalkStep
+9 done · 3.2 22.4s WalkStep
+9 done · 3.2 32.4s WalkStep
+9 done · 3.2 42.4s WalkStep
+9 done · 3.2 52.4s WalkStep
+9 done · 3.2 62.4s WalkStep
+9 done · 3.2 72.4s WalkStep
+9 done · 3.2 82.4s WalkStep
+9 done · 3.2 92.4s WalkStep
+9 done · 3.2 102.4s WalkStep
+9 done · 3.2 112.4s WalkStep
+9 done · 3.2 122.4s SayStep
+10 done · 3.3 9.02s CardStep
+11 done · 3.4 8.62s WalkStep
+11 done · 3.4 18.62s WalkStep
+11 done · 3.4 28.62s WalkStep
+11 done · 3.4 38.62s WalkStep
+11 done · 3.4 48.62s WalkStep
+11 done · 3.4 58.62s WalkStep
+11 done · 3.4 68.62s WalkStep
+12 done · 4.1 6.48s WalkStep
+12 done · 4.1 16.48s WalkStep
+12 done · 4.1 26.48s WalkStep
+12 done · 4.1 36.48s WalkStep
+12 done · 4.1 46.48s WalkStep
+12 done · 4.1 56.48s WalkStep
+12 done · 4.1 66.48s WalkStep
+12 done · 4.1 76.48s WalkStep
+12 done · 4.1 86.48s WalkStep
+12 done · 4.1 96.48s WalkStep
+12 done · 4.1 106.48s WalkStep
+12 done · 4.1 116.48s WalkStep
+12 done · 4.1 126.48s SayStep
+12 done · 4.1 136.48s MiniGameStep
+12 done · 4.1 146.48s WalkStep
+13 done · 4.2 3.18s MiniGameStep
+13 done · 4.2 13.18s ShoveStep
+14 done · 4.3 8.98s CardStep
+14 done · 4.3 18.98s WalkStep
+14 done · 4.3 28.98s WalkStep
+14 done · 4.3 38.98s WalkStep
+14 done · 4.3 48.98s WalkStep
+14 done · 4.3 58.98s WalkStep
+14 done · 4.3 68.98s WalkStep
+14 done · 4.3 78.98s MiniGameStep
+15 done · 5.1 1.22s SayStep
+15 done · 5.1 11.22s WalkStep
+16 done · 5.2 1.6s MiniGameStep
+16 done · 5.2 11.6s MiniGameStep
+16 done · 5.2 21.6s MiniGameStep
+16 done · 5.2 31.6s WalkStep
+16 done · 5.2 41.6s WalkStep
+16 done · 5.2 51.6s WalkStep
+16 done · 5.2 61.6s WalkStep
+16 done · 5.2 71.6s WalkStep
+16 done · 5.2 81.6s WalkStep
+16 done · 5.2 91.6s WalkStep
+16 done · 5.2 101.6s WalkStep
+16 done · 5.2 111.6s WalkStep
+17 done · 5.3 4.58s WalkStep
+17 done · 5.3 14.58s ResumeStep
+17 done · 5.3 24.58s WalkStep
+17 done · 5.3 34.58s WalkStep
+17 done · 5.3 44.58s WalkStep
+17 done · 5.3 54.58s WalkStep
+17 done · 5.3 64.58s WalkStep
+17 done · 5.3 74.58s WalkStep
+17 done · 5.3 84.58s WalkStep
+17 done · 5.3 94.58s WalkStep
+17 done · 5.3 104.58s WalkStep
+17 done · 5.3 114.58s WalkStep
+17 done · 5.3 124.58s WalkStep
+17 done · 5.3 134.58s SayStep
+19 done · 5.5 2.62s WalkStep
+19 done · 5.5 12.62s WalkStep
+20 done · 6.1 8.28s WalkStep
+20 done · 6.1 18.28s WalkStep
+20 done · 6.1 28.28s WalkStep
+20 done · 6.1 38.28s WalkStep
+20 done · 6.1 48.28s WalkStep
+20 done · 6.1 58.28s WalkStep
+20 done · 6.1 68.28s WalkStep
+20 done · 6.1 78.28s WalkStep
+20 done · 6.1 88.28s WalkStep
+20 done · 6.1 98.28s WalkStep
+20 done · 6.1 108.28s WalkStep
+20 done · 6.1 118.28s WalkStep
+20 done · 6.1 128.28s WalkStep
+20 done · 6.1 138.28s ResumeStep
+20 done · 6.1 148.28s Object
+21 done · 6.2 5.68s ResumeStep
+21 done · 6.2 15.68s ResumeStep
+21 done · 6.2 25.68s CardStep
+21 done · 6.2 35.68s MiniGameStep
+22 done · 6.3 5.4s WalkStep
+22 done · 6.3 15.4s AskStep
+22 done · 6.3 25.4s WalkStep
+22 done · 6.3 35.4s WalkStep
+22 done · 6.3 45.4s WalkStep
+22 done · 6.3 55.4s WalkStep
+22 done · 6.3 65.4s WalkStep
+22 done · 6.3 75.4s WalkStep
+22 done · 6.3 85.4s WalkStep
+23 done · 7.1 5.3s ResumeStep
+23 done · 7.1 15.3s ResumeStep
+23 done · 7.1 25.3s MiniGameStep
+24 done · 7.2 1.45s WalkStep
+24 done · 7.2 11.45s WalkStep
+24 done · 7.2 21.45s WalkStep
+24 done · 7.2 31.45s WalkStep
+25 done · 7.3 4.35s WalkStep
+25 done · 7.3 14.35s WalkStep
+25 done · 7.3 24.35s WalkStep
+25 done · 7.3 34.35s WalkStep
+26 done · 7.4 2.9s WalkStep
+26 done · 7.4 12.9s ResumeStep
+26 done · 7.4 22.9s ResumeStep
+26 done · 7.4 32.9s ResumeStep
+26 done · 7.4 42.9s ResumeStep
+26 done · 7.4 52.9s ResumeStep
+27 done · 7.5 1.77s CardStep
+27 done · 7.5 11.77s ResumeStep
+28 done · 7.6 7.78s WalkStep
+29 done · 7.7 5.72s MiniGameStep
+29 done · 7.7 15.72s MiniGameStep
+29 done · 7.7 25.72s MiniGameStep
+29 done · 7.7 35.72s WalkStep
+30 done · 7.8 8.43s WalkStep
+30 done · 7.8 18.43s WalkStep
+30 done · 7.8 28.43s ResumeStep
+30 done · 7.8 38.43s WalkStep
+30 done · 7.8 48.43s WalkStep
+31 done · 7.9 6.33s WalkStep
+31 done · 7.9 16.33s ResumeStep
+31 done · 7.9 26.33s ResumeStep
+31 done · 7.9 36.33s WalkStep
+31 done · 7.9 46.33s WalkStep
+31 done · 7.9 56.33s WalkStep
+31 done · 7.9 66.33s WalkStep
+31 done · 7.9 76.33s WalkStep
+31 done · 7.9 86.33s WalkStep
+31 done · 7.9 96.33s WalkStep
+31 done · 7.9 106.33s WalkStep
+31 done · 7.9 116.33s WalkStep
+31 done · 7.9 126.33s WalkStep
+31 done · 7.9 136.33s WalkStep
+31 done · 7.9 146.33s WalkStep
+31 done · 7.9 156.33s WalkStep
+31 done · 7.9 166.33s WalkStep
+31 done · 7.9 176.33s WalkStep
+31 done · 7.9 186.33s CardStep
+32 done · 8.1 9.52s WalkStep
+32 done · 8.1 19.52s WalkStep
+32 done · 8.1 29.52s WalkStep
+32 done · 8.1 39.52s WalkStep
+32 done · 8.1 49.52s WalkStep
+32 done · 8.1 59.52s WalkStep
+32 done · 8.1 69.52s WalkStep
+32 done · 8.1 79.52s WalkStep
+32 done · 8.1 89.52s WalkStep
+33 done · 8.2 3.17s ResumeStep
+34 done · 8.3 0.42s WalkStep
+35 done · 8.4 3.37s WalkStep
+35 done · 8.4 13.37s WalkStep
+35 done · 8.4 23.37s WalkStep
+35 done · 8.4 33.37s WalkStep
+35 done · 8.4 43.37s ResumeStep
+35 done · 8.4 53.37s ResumeStep
+35 done · 8.4 63.37s ResumeStep
+35 done · 8.4 73.37s ResumeStep
+35 done · 8.4 83.37s ResumeStep
+35 done · 8.4 93.37s ResumeStep
+35 done · 8.4 103.37s ResumeStep
+35 done · 8.4 113.37s ResumeStep
+35 done · 8.4 123.37s ResumeStep
+35 done · 8.4 133.37s Object
+37 done · StoryCardScene
+# Playtest report
+
+Autopilot: skill 0.7, choices "first", ending policy "alpha", seed 1. Generated by `npm run playtest`.
+Game time 36.2 min over 36 sub-levels. Ending reached: ALPHA.
+Sub-levels not finished: 0. Flagged: 0. Page errors: 0. Math.random draws: 585503.
+Foraging: 832 treats eaten, 29 poops, 10 bullies barked off the treats; the knight's kit 8/12.
+
+Levels: scenes, game seconds, seconds in walks, in mini-games, and the action time (walks + mini-games), which a level played whole must hold at 150 s or more (the Green Zone walk's two to three minutes).
+
+| Level | Scenes | s | Walk s | Mini s | Action s | Notes |
+|-------|--------|---|--------|--------|----------|-------|
+| 1 | 5 | 63 | 34 | 0 | 34 | holds the Green Zone walk (1.0), not autoplayed |
+| 2 | 3 | 282 | 266 | 0 | 266 | ok |
+| 3 | 4 | 265 | 252 | 0 | 252 | ok |
+| 4 | 3 | 255 | 205 | 36 | 242 | ok |
+| 5 | 5 | 292 | 248 | 25 | 273 | ok |
+| 6 | 3 | 282 | 255 | 10 | 265 | ok |
+| 7 | 9 | 474 | 390 | 38 | 428 | ok |
+| 8 | 4 | 257 | 228 | 0 | 228 | ok |
+
+Columns: game seconds; seconds in walks; in mini-games; restarts of a walk (caught, nerve broken, fell back, knocked down); times caught or hit in a fight; nerve broken; mini-game results; meters after (Sentiment/Supervillained/Grace/Standing); foraging in the scene (treats eaten/poops/bullies barked off, +KIT: a piece of the knight's kit found).
+
+| Sub | s | Walk | Mini | Restarts | Caught | Nerve | Mini-games | Meters | Forage | Notes |
+|-----|---|------|------|----------|--------|-------|------------|--------|--------|-------|
+| 1.1 | 9 | 5 | 0 | 0 | 0 | 0 | - | 20/10/70/50 | 10/0/0 | ok |
+| 1.2 | 26 | 12 | 0 | 0 | 0 | 0 | - | 22/22/70/50 | 11/0/0 | ok |
+| 1.3 | 15 | 15 | 0 | 0 | 0 | 0 | - | 22/22/70/50 | 12/1/0 | ok |
+| 1.4 | 8 | 2 | 0 | 0 | 0 | 0 | - | 22/27/70/50 | 0/0/0 | ok |
+| 1.5 | 6 | 1 | 0 | 0 | 0 | 0 | - | 25/27/70/50 | 0/0/0 | ok |
+| 2.1 | 22 | 19 | 0 | 0 | 0 | 0 | - | 23/27/70/50 | 23/0/0 | ok |
+| 2.2 | 87 | 80 | 0 | 0 | 4 | 0 | - | 27/30/75/48 | 29/1/2 +KIT | ok |
+| 2.3 | 174 | 167 | 0 | 0 | 4 | 0 | - | 25/38/75/48 | 69/3/0 | ok |
+| 3.1 | 60 | 57 | 0 | 0 | 0 | 0 | - | 32/38/75/48 | 3/0/1 | ok |
+| 3.2 | 123 | 119 | 0 | 0 | 0 | 0 | - | 30/38/75/48 | 53/2/2 | ok |
+| 3.3 | 10 | 8 | 0 | 0 | 0 | 0 | - | 38/38/75/48 | 0/0/0 | ok |
+| 3.4 | 72 | 68 | 0 | 0 | 0 | 0 | - | 36/38/75/48 | 19/1/1 | ok |
+| 4.1 | 153 | 136 | 14 | 0 | 0 | 0 | Rhythm:won | 42/38/75/48 | 29/1/0 +KIT | ok |
+| 4.2 | 14 | 2 | 7 | 0 | 0 | 0 | Boat:won | 44/38/75/48 | 1/0/0 | ok |
+| 4.3 | 88 | 66 | 15 | 0 | 0 | 0 | Rhythm:won | 46/38/75/48 | 26/0/0 +KIT | ok |
+| 5.1 | 19 | 14 | 0 | 0 | 0 | 0 | - | 34/43/79/36 | 16/1/0 | ok |
+| 5.2 | 117 | 91 | 23 | 0 | 0 | 0 | Ladders:won | 32/47/79/36 | 37/1/1 +KIT | ok |
+| 5.3 | 136 | 130 | 0 | 0 | 0 | 0 | - | 30/47/77/33 | 46/2/0 +KIT | ok |
+| 5.4 | 6 | 0 | 3 | 0 | 0 | 0 | Letter:won | 28/47/81/31 | 0/0/0 | ok |
+| 5.5 | 14 | 13 | 0 | 0 | 0 | 0 | - | 26/47/81/31 | 1/0/0 | ok |
+| 6.1 | 152 | 145 | 0 | 0 | 0 | 0 | - | 16/55/81/31 | 81/3/2 | ok |
+| 6.2 | 40 | 26 | 10 | 0 | 0 | 0 | Rumour:won | 14/58/81/31 | 18/0/1 | ok |
+| 6.3 | 90 | 83 | 0 | 0 | 0 | 0 | - | 12/58/81/37 | 44/2/0 +KIT | ok |
+| 7.1 | 34 | 17 | 12 | 0 | 0 | 0 | Tug:lost | 22/58/81/37 | 20/1/0 | ok |
+| 7.2 | 37 | 34 | 0 | 0 | 1 | 0 | - | 20/58/81/37 | 19/0/0 | ok |
+| 7.3 | 41 | 36 | 0 | 0 | 0 | 0 | - | 18/73/81/37 | 0/0/0 | ok |
+| 7.4 | 61 | 57 | 0 | 0 | 0 | 0 | - | 29/73/81/37 | 83/3/0 | ok |
+| 7.5 | 14 | 9 | 0 | 0 | 0 | 0 | - | 27/73/81/37 | 5/0/0 | ok |
+| 7.6 | 12 | 9 | 0 | 0 | 0 | 0 | - | 25/73/81/37 | 0/0/0 | ok |
+| 7.7 | 37 | 3 | 26 | 0 | 0 | 0 | Bridge:won Tug:lost | 29/86/86/37 | 0/0/0 | ok |
+| 7.8 | 52 | 48 | 0 | 0 | 0 | 0 | - | 37/86/86/37 | 36/2/0 | ok |
+| 7.9 | 187 | 177 | 0 | 0 | 0 | 0 | - | 39/96/94/37 | 73/2/0 +KIT | ok |
+| 8.1 | 96 | 94 | 0 | 0 | 0 | 0 | - | 39/96/94/37 | 37/2/0 +KIT | ok |
+| 8.2 | 13 | 5 | 0 | 0 | 0 | 0 | - | 49/96/94/37 | 4/0/0 | ok |
+| 8.3 | 7 | 4 | 0 | 0 | 0 | 0 | - | 49/100/94/37 | 0/0/0 | ok |
+| 8.4 | 141 | 125 | 0 | 1 | 8 | 0 | - | 49/100/94/37 | 27/1/0 | ok |
+
+runner playtest: ok (exit 0; 0 errors, 0 warnings logged, 0 environment messages ignored)

@@ -1,0 +1,1 @@
+standhid|godot/src/content/campaign/chapters/ch7.gd|test_oath|"stand": Ch7.OATH_STREET["stand"],|"stand": SvProjection.Vec2.new(48.0, 50.6),

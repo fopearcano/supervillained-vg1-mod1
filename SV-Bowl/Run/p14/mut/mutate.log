@@ -1,0 +1,22 @@
+sipbelow (test_bowl_pilot): 1 failing: test_the_sip_before_the_toll_shows_the_bowl 
+sipface (test_bowl_pilot): 1 failing: test_the_sip_before_the_toll_shows_the_bowl 
+nodrink (test_homecoming): 1 failing: test_8_3_drink_far_and_near_moves_the_bowl_once_and_pays_once 
+confstays (test_homecoming): 1 failing: test_8_3_drink_far_and_near_moves_the_bowl_once_and_pays_once 
+pugover (test_bowl_pilot): 1 failing: test_the_sip_before_the_toll_shows_the_bowl 
+mut1 done
+norim (test_homecoming): 1 failing: test_8_3_drink_far_and_near_moves_the_bowl_once_and_pays_once 
+mut2 done
+sip84below (test_homecoming): 1 failing: test_8_4_the_next_dog_drinks_before_cut_and_the_question_stays_unanswe 
+mut3 done
+aboveclip (test_story_ui): 1 failing: test_a_card_s_line_above_its_title_fits_every_width 
+mut1 done
+nameoff (test_story_ui): 0 failing: 
+--- 7.8 and the name
+nameoff (test_story_ui): 2 failing: test_fixture_wrap test_every_speaker_s_name_and_line_stay_in_the_box 
+nameover (test_story_ui): 1 failing: test_every_speaker_s_name_and_line_stay_in_the_box 
+mut1 done
+standhid (test_oath): 1 failing: test_7_8_jack_the_girl_zampano_and_niketas_are_seen_from_the_call_s_fi 
+mut2 done
+dragup (test_oath): 1 failing: test_7_8_jack_the_girl_zampano_and_niketas_are_seen_from_the_call_s_fi 
+pilgrimover (test_oath): 1 failing: test_7_8_jack_the_girl_zampano_and_niketas_are_seen_from_the_call_s_fi 
+mut3 done

@@ -1,0 +1,16 @@
+
+> supervillained@0.1.0 screens
+> bash scripts/godot/screens.sh words
+
+shot c7-period-words 200x430 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/c7-period-words.png (draws 670)
+runner screens words: ok (exit 0; 0 errors, 0 warnings logged, 0 environment messages ignored)
+shot: words -> docs/screens
+screens: 1 runs, their shots in docs/screens/
+
+> supervillained@0.1.0 screens
+> bash scripts/godot/screens.sh words --landscape
+
+shot c7-period-words 430x200 -> /home/user/supervillained-vg1-mod1/build/wt-gate/docs/screens/landscape/c7-period-words.png (draws 670)
+runner screens words: ok (exit 0; 0 errors, 0 warnings logged, 0 environment messages ignored)
+shot: words -> docs/screens
+screens: 1 runs, their shots in docs/screens/
