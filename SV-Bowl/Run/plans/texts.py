@@ -96,9 +96,9 @@ p('7.3', 'plain', 'Stay beside Pierre', 'Ride level with Pierre at the pace he c
 p('7.4', 'city', 'A city to visit', 'Four sights in any order: the palace, the Hercules, the carved column and Niketas’s courtyard.',
   'The best use of the city: 224 tiles through its middle, with the order left to the player. Still no obstacle, and the whole right side stays unseen.',
   'a fifth, optional sight in the right-hand quarter, with a kit piece or a find for whoever goes.')
-p('7.5', 'city', 'Unpaid promises', 'Carry three chests out of the palace, then lead a woman home through the smoke.',
-  'The chests are within steps of each other, two seconds in all. The walk home is 33 tiles with the fire behind them.',
-  'let the fire close the short street, so he has to find another way with her following. This is the scene where the big map could give the most.')
+p('7.5', 'city', 'Unpaid promises', 'Carry three chests out of the palace, then lead a woman home through the smoke while the fire closes the short streets.',
+  'Both short streets burn as he comes to them, so he leads her round by the next street and under the walls, 94 tiles in all. The streets on the right lead home too, and the bot never takes them.',
+  'spread the three chests further apart. They are within steps of each other, two seconds in all, so the first half is hardly a walk.')
 p('7.6', 'palace', 'A third Alexios', 'Walk in with the envoys, hear the marshal, walk out without running.',
   'Up the carpet and back. The tension is in not running, but nothing tempts him to. The garden and the side hall are unused.',
   'make the way out longer, through the side hall, with guards who step closer as he passes.', prince='Alexios IV')
@@ -126,5 +126,5 @@ p('8.4', 'longWayRound', 'At Santina’s gate, again', 'The long way round with 
   'bring back one thing from each dream level along the way, so the last lap feels like an ending.')
 json.dump({'plans': P,
  'verdict': 'Constantinople has the most ground left, then the plain of 7.3, Jerusalem in 2.1, the island of 6.3, the landing of 7.2 and the fair of 2.2. In those, new things to do would need no new map. Thirteen maps are already passed near on 90% or more; there, what is missing is change along the way, not space. 1.0 is left out because the bot does not play it.',
- 'method': json.load(open(HERE + '/page/plans.json'))['method']}, open(sys.argv[1], 'w'), ensure_ascii=False, indent=0)
+ 'method': json.load(open(HERE + '/page/plans.json'))['method'].replace('hardly reads, so a person takes longer.', 'hardly reads, so a person takes longer. 7.5 was timed again on its own after its rework.')}, open(sys.argv[1], 'w'), ensure_ascii=False, indent=0)
 print(len(P))
