@@ -476,6 +476,46 @@ func scenario_columns() -> bool:
 	return true
 
 
+## 2.2's vow, one place after the other (the autopilot on the way, the stick in the ring): the tents as Fulk speaks (c2-vow-tents), heard there
+## (c2-vow-heard), the joust in his pause, the ring lit (c2-vow-joust), before Fulk (c2-vow-fulk) and the crowd turned (c2-vow-crowd).
+func scenario_vow() -> bool:
+	if not _open("?story=2.2&auto=1&skill=1"):
+		return false
+	var scene: StoryScene = r.top() as StoryScene
+	if not until(func() -> bool: return scene.current is WalkStep, 60000, "the vow"):
+		return false
+	var walk: WalkStep = scene.current as WalkStep
+	var pilot: Autopilot = scene.pilot
+	# [the shot in the ring, in a pause or not, the one after the vow]
+	var shots: Array[Array] = [["c2-vow-tents", false, "c2-vow-heard"], ["c2-vow-joust", true, ""], ["c2-vow-fulk", false, "c2-vow-crowd"]]
+	for n: int in shots.size():
+		var at: SvProjection.Vec2 = Ch2.VOW_PLACES[n]["at"]
+		if not until(func() -> bool: return JsMath.hypot(at.x - scene.player.gx, at.y - scene.player.gy) < 4.5, 60000, str(shots[n][0])):
+			return false
+		# (Aside in the ring, off the pilot's hands.)
+		scene.pilot = null
+		scene.game.input.override = null
+		joystick_walk([at.x, at.y], 4000, 1.2)
+		if not until(func() -> bool: return walk.w.data["lull"] == shots[n][1], 8000, "his pause"):
+			return false
+		wait(200)
+		if not await shot(str(shots[n][0])):
+			return false
+		scene.pilot = pilot
+		var sent: float = float(scene.state["meters"]["sentiment"])
+		if not until(func() -> bool: return float(scene.state["meters"]["sentiment"]) > sent, 12000, "the vow heard"):
+			return false
+		if str(shots[n][2]) != "":
+			scene.pilot = null
+			scene.game.input.override = SvInput.Override.new(0.0, 0.0)
+			wait(1500 if n == 0 else 700)
+			if not await shot(str(shots[n][2])):
+				return false
+			scene.pilot = pilot
+	close_page()
+	return true
+
+
 ## 6.3's walk behind Pierre, played by the autopilot: his men on the shore (c6-men-shore), one called (c6-men-called) and why they want to
 ## stay (c6-men-why), the line behind him along the lagoon (c6-men-line), one who turns back (c6-men-astray), the wood (c6-men-wood), two
 ## who turn back at once (c6-men-two), and the camp as the leaders kneel (c6-men-camp).

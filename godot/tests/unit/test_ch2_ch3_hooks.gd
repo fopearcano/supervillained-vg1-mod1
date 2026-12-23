@@ -306,9 +306,8 @@ func _case(c: Dictionary, fx: Dictionary) -> void:
 ## state, the pilot's hints), with the differences made on purpose named here:
 ## - `PICKS`: the steps the case runs, as indices into the live script (the fixture's `picks` index the TS's);
 ## - `RENAMED`: the words that changed (an objective, a line a case's step records); applied to the fixture's expectation;
-## - `ADDED_NOTICES`: the notices the rewrite adds (the third vow's A VOW., the counts' line), left out of the live record.
+## - `ADDED_NOTICES`: the notices the rewrite adds, left out of the live record.
 const PICKS: Dictionary = {
-	"2.2-vow": [0, 3, 4, 5, 7, 9, 14],
 	"2.3-armour": [0, 3, 6, 14, 15, 18, 22, 26, 27],
 	# SV-Bowl prompt 04 (3.1 to 3.4): the steps of the live scripts that the TS's picks were.
 	"3.1-pulley": [0, 2, 5],
@@ -316,7 +315,6 @@ const PICKS: Dictionary = {
 	"3.4-council": [0, 2, 5, 9, 10, 13, 17],
 }
 const RENAMED: Dictionary = {
-	"SHOUT YOUR VOW IN THE PAUSES BETWEEN HIS PHRASES": "SHOUT YOUR VOW IN THE PAUSES.",
 	"PICK UP THE ALMS BEFORE THE CUTPURSES DO": "GET THE ALMS TO THE BOX BEFORE THE CUTPURSES DO.",
 	"BARK JACK AND HIS LADS OFF THE ROAD": "BARK JACK AND HIS LADS OFF THE ROAD.",
 	"TRY OUT THE CHARGE: RUN DOWN THE ROAD": "CHARGE! RUN DOWN THE ROAD.",
@@ -337,7 +335,7 @@ const RENAMED: Dictionary = {
 	"OVERHEAR THE COUNCIL (STAY CLOSE)": "STAY CLOSE TO HEAR THE COUNCIL.",
 	"BACK TO THE GANGPLANK": "BACK TO THE GANGPLANK.",
 }
-const ADDED_NOTICES: Array[String] = ["A VOW. HE HAS SAID IT ALOUD.", "THE COUNTS OF CHAMPAGNE AND BLOIS TAKE THE CROSS.",
+const ADDED_NOTICES: Array[String] = [
 	"AGAIN. THE GREAT LORDS THIS TIME. TAKE THEIR PLATE.", "HIS BOATMEN UNLOAD IT ANYWAY. GET IT TO OUR TENTS."]
 ## 3.3's notice for the first Venetian's reaction is gone (the sob says it): taken out of the fixture's expectation.
 const RETIRED_NOTICES: Array[String] = ["THE FIRST VENETIAN IS MOVED. HIS NEIGHBOUR LOOKS AT HIM"]
@@ -397,7 +395,11 @@ static func _expected(rec: Dictionary) -> Dictionary:
 ## scene reserves for the quay change what the player eats and so when Pierre waits: the case's clock and Pierre's places cannot hold.
 ## Its replacement is test_venice_debt.gd (the bell, its source in the view on three screen shapes, Pierre's lines at the campo, the
 ## Piazzetta and the Molo, the opt-in arcs).
-const RETIRED: Array[String] = ["2.1-helmet", "3.1-venice"]
+##
+## "2.2-vow" (the owner's "Rework 2.2") recorded three vows shouted from one spot before Fulk; they are heard at three places now, each in
+## turn. Its replacement is test_vow_and_armour.gd (the pauses, a vow drowned, one a pause, too far, the places and who turns there, the
+## crowd making room, the vow's effects, the counts, the clerk); the lull walk with no places is still "3.3-weeping"'s.
+const RETIRED: Array[String] = ["2.1-helmet", "2.2-vow", "3.1-venice"]
 
 
 func _run(name_of: String) -> void:
@@ -414,13 +416,7 @@ func test_every_case_of_the_fixture_has_its_test() -> void:
 	for c: Dictionary in Fixtures.load("levels_2_3/hooks")["cases"]:
 		if not RETIRED.has(str(c["name"])):
 			names.append(c["name"])
-	check_eq(names, ["2.2-vow", "2.3-armour", "3.1-pulley", "3.2-island", "3.3-weeping", "3.4-council"])
-
-
-## 2.2: the field, Fulk and the crowd; a vow too far, then drowned, then heard in three lulls (once a lull), the crowd
-## turning two at a time; the vow's effects, the counts, the clerk, the marshal, the tourney field.
-func test_2_2_the_vow() -> void:
-	_run("2.2-vow")
+	check_eq(names, ["2.3-armour", "3.1-pulley", "3.2-island", "3.3-weeping", "3.4-council"])
 
 
 ## 2.3: the road, Confusione following, Jack's lads come and gone; the armour slows a walk, not a run; at the charge's

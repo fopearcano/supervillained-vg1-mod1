@@ -366,6 +366,11 @@ class LullState extends RefCounted:
 	func _init(p_o: Dictionary) -> void:
 		o = p_o
 
+	## The place he must be heard from now (null: the walk has no `places`).
+	func place() -> Variant:
+		var all: Variant = o.get("places")
+		return all[mini(int(good), all.size() - 1)] if all != null else null
+
 
 ## `rand(r)`: a draw in [r[0], r[1]).
 static func _rand(r: Array) -> float:
@@ -381,13 +386,17 @@ static func _lull_source_at(st: LullState, ctx: StoryScene) -> SvProjection.Vec2
 
 
 static func _lull_stand_at(st: LullState, ctx: StoryScene) -> SvProjection.Vec2:
+	var place: Variant = st.place()
+	if place != null:
+		return place["at"]
 	return ctx.marker(st.o["stand"]) if WalkStep._truthy(st.o.get("stand")) else Helpers._lull_source_at(st, ctx)
 
 
 ## A voice (a preacher, trumpets, a looting crowd) fills the air, then pauses. Only what he does in the pause is heard
 ## (2.3, 3.3, 7.8: "the player learns to wait for another voice"). (`o`: {objective, action, source, noise, noiseColor?,
 ## noiseLabel?, need, stand?, range?, onGood: (ctx, w, count) -> void, drowned?, actText?, pilotActs?: (p) -> bool,
-## onUpdate?, forage?}.)
+## onUpdate?, forage?, far? (the notice of a call made too far off), places?: [{at, label}...] (in place of `stand`: where each
+## call that counts must be made, in turn; the arrow names it, and a ring as wide as `range` lies round it, filled in the pause)}.)
 static func lull_walk(o: Dictionary) -> Step:
 	if S.is_recording():
 		S.note("lullWalk", [o])
@@ -407,6 +416,10 @@ static func lull_walk(o: Dictionary) -> Step:
 	opts["pilot"] = pilot
 	opts["onAction"] = on_action
 	opts["onUpdate"] = on_update
+	if o.get("places") != null:
+		opts["pointer"] = func(_ctx: StoryScene, _w: WalkStep.WalkState) -> Variant:
+			var place: Dictionary = st.place()
+			return {"at": place["at"], "label": place["label"], "reach": st.range_tiles, "open": not st.talking}
 	return S.walk(opts)
 
 
@@ -423,7 +436,7 @@ static func _lull_action(st: LullState, ctx: StoryScene, w: WalkStep.WalkState) 
 	var o: Dictionary = st.o
 	if Helpers.dist_to(ctx, Helpers._lull_stand_at(st, ctx)) > st.range_tiles:
 		Helpers.bark(ctx, "WOOF?")
-		ctx.notice("TOO FAR: NOBODY HEARS HIM", Config.C.orange)
+		ctx.notice(str(o["far"]) if o.get("far") != null else "TOO FAR: NOBODY HEARS HIM", Config.C.orange)
 		return
 	Helpers.bark(ctx, str(o["actText"]) if o.get("actText") != null else "WOOF!")
 	if st.talking:

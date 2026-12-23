@@ -847,6 +847,8 @@ func _draw_goal(ctx: StoryScene) -> void:
 		var s: SvProjection.Vec2 = SvProjection.grid_to_screen(t.x, t.y)
 		if t == _goal or (own != null and _truthy(own.get("ring")) and t == own["at"]):
 			r.draw_goal_ring(s, ctx.time)
+		elif own != null and own.has("reach") and t == own["at"]:
+			r.draw_reach(s, own["reach"], own["open"])
 		# Edge arrow when the target is off-screen or behind a band; its name.
 		var near: bool = JsMath.hypot(t.x - p.gx, t.y - p.gy) < Config.STORY.GOAL_POINTER.CAPTION_NEAR
 		# Where the target is shown: lower in the curved world (no change while flat).

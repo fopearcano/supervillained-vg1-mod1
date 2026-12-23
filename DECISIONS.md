@@ -7194,3 +7194,20 @@ ledger `STATUS.md`, `FILES.md`, the phases, the working notes). What phase 18 de
   mutation-checked (29 changes, all caught); `test_ch5_6_hooks.gd` holds the TS's "6.3-follow" up to the walk's first steps; `test_summary.gd` names the longer source. New screenshots: the scenario `stragglers` (`c6-men-*`, upright and sideways).
   Fixtures: `npm run record-config`, `npm run record-chapters` (`skeleton/6.3.json`, `text/6.3.json`, `literals/ch6.json`, 6.3's source in `chapters.json`).
 - **Pending**: whether a person reads that the men come at a bark, notices the first one who turns back in time, and enjoys fetching them.
+
+## Three places for the vow: 2.2 (2026-12-23; the owner asked: "Rework 2.2")
+
+- **Why**: 2.2's fair was a long corridor of stalls, then a straight line to the crowd, where he stood in one spot and shouted three times. The jousting ring, a third of the map, was only drawn.
+- **What it plays like now** (ADAPTATION; no line of Fulk's, no card, question, value or ending moved, nor anything after the vow): the vow is heard at three places in turn. First the tents west of the stalls (a cook and a woman), then right across the fair to the
+  far side of the lists (a knight and a lord), then before Fulk. A yellow ring on the ground is as wide as he is heard (2.6 tiles) and fills blue in the pause; the arrow names the place. The next one is shown the moment a vow is heard, so the race is against Fulk's next
+  pause. Missing it costs the wait for the one after; nothing is failed. The last place is the old one: the counts, the clerk and the marshal come there as before.
+- **The crowd**: at the first two places both turn to him and one answers THE LITTLE ONE TOO? a second later (over his own shout neither could be read sideways); before Fulk all six pilgrims turn and make room at once, as they did two by two. The four new people are drawings the game
+  has; no new art, no new sound; the map is unchanged.
+- **New words** (three notices, three names): HEARD. NOW THE JOUST.; HEARD. NOW TO FULK.; NOBODY LISTENS HERE. STAND IN THE YELLOW RING. (for TOO FAR: NOBODY HEARS HIM, which would be untrue beside the pilgrims); THE TENTS, THE JOUST, FULK on the arrow. THE LITTLE ONE TOO? is said three times, from six.
+- **Where it is**: `Ch2.VOW_PLACES` (the places and who stands there); `Helpers.lull_walk` takes `places` and `far` (3.3 and 7.8 use neither and play as they did); a walk's `pointer` may give a `reach` and whether it is `open`, drawn by `GoalMarkers.draw_reach`.
+- **How hard**: measured with made-up players (24 runs, and 18 on the version before). Who runs shouts in every next pause: 19 to 22 s, from 17 to 21. Who walks misses one in 5 runs of 12: 25 to 32 s, from 25 to 27. All of them cover about 107 tiles, from 66. Hammering the button still
+  works, as it did before.
+- **What was tried first and dropped**: the first place among the stalls, on the way in. It read well, but the scene came out 5 s shorter than before: it took the standing about away and gave nothing back.
+- **Tests**: `test_vow_and_armour.gd` (the pauses, a vow drowned, too far or out of turn, one a pause, the places in turn, who turns and answers, room and sight at each, the ways against Fulk's shortest pause, the ring, the other lull walks), mutation-checked (24 changes, all caught).
+  `test_ch2_ch3_hooks.gd` retires the TS's "2.2-vow" (three vows from one spot) by name. New screenshots: the scenario `vow` (`c2-vow-*`, upright and sideways). Fixtures: `npm run record-chapters` (`skeleton/2.2.json`, `literals/ch2.json`).
+- **Pending**: whether a person reads the ring as the place to stand in, sees the arrow change after a vow, and thinks of running.

@@ -106,7 +106,7 @@ the spot against walls, the facing flicker, the sideways view.
    story has been redeveloped): 1.1's bucket starts down then lifts at once
    (`godot/src/content/campaign/chapters/ch1.gd`, `stillT` starts at 0); the lecture lines in 2.3 (and the Professor's at the opening of
    the new 1.2) go by while the leader walks (the leader should pause); a `guide` walk option for
-   1.3's hedge gap and the lull walks (2.2, 3.3, 7.8). 1.2, 1.4 and 1.5 were rewritten by the owner
+   1.3's hedge gap and the lull walks (3.3, 7.8; 2.2's has its arrow, `places`). 1.2, 1.4 and 1.5 were rewritten by the owner
    (save version 3, `DECISIONS.md`); the dog bed is the owner's art now; still to come from the
    owner: a verdict on the dream's hold at the end of 7.9 (fights, +10
    Supervillained each, until 90): the full playtest with the first choices reaches 7.9 at 95, so

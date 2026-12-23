@@ -367,6 +367,22 @@ static func _sub_2_2() -> CampaignTypes.SubLevelDef:
 		Ch2.script_2_2)
 
 
+## 2.2: where the vow must be heard, one place after the other: among the tents, by the joust, before Fulk (the counts and the clerk
+## come there). `who`: the two who stand there and turn to him (the second answers); `heard`: what a vow heard there says next.
+static var VOW_PLACES: Array[Dictionary] = [
+	{"at": SvProjection.Vec2.new(5.7, 18.8), "label": "THE TENTS", "heard": "HEARD. NOW THE JOUST.",
+		"who": [["householdWoman", 5.3, 16.9], ["cook", 3.9, 17.4]]},
+	{"at": SvProjection.Vec2.new(25.2, 4.3), "label": "THE JOUST", "heard": "HEARD. NOW TO FULK.",
+		"who": [["knight", 23.4, 3.6], ["prince", 25.8, 3.0]]},
+	{"at": SvProjection.Vec2.new(9.5, 10.5), "label": "FULK"},
+]
+
+
+static func _little_one(ctx: StoryScene, who: String) -> void:
+	var a: Actor = ctx.actor(who)
+	ctx.say("THE LITTLE ONE TOO?", SvProjection.Vec2.new(a.gx, a.gy), C.yellow)
+
+
 static func script_2_2() -> Array[Step]:
 	var crowd: Array[String] = ["1", "2", "3", "4", "5", "7"]
 	return [
@@ -374,33 +390,49 @@ static func script_2_2() -> Array[Step]:
 			ctx.set_stage("fair", {"at": "S"})
 			ctx.add_actor("fulk", "fulk", "0", {"kind": "idle", "face": "SE"})
 			for k: int in crowd.size():
-				ctx.add_actor("c%d" % k, "pilgrim", crowd[k], {"kind": "idle", "face": "N"})),
+				ctx.add_actor("c%d" % k, "pilgrim", crowd[k], {"kind": "idle", "face": "N"})
+			for n: int in Ch2.VOW_PLACES.size():
+				var who: Array = Ch2.VOW_PLACES[n].get("who", [])
+				for k: int in who.size():
+					ctx.add_actor("v%d%d" % [n, k], who[k][0], SvProjection.Vec2.new(who[k][1], who[k][2]), {"kind": "idle", "face": "N"})),
 		S.card("CHAMPAGNE", "THE TOURNAMENT", {"color": C.yellow, "seconds": 2}),
 		S.say("fulk", "TAKE THE CROSS FOR JERUSALEM! WHOEVER GOES, GOES FORGIVEN."),
 		Helpers.lull_walk({
 			"objective": "SHOUT YOUR VOW IN THE PAUSES.",
 			"action": "VOW",
 			"source": "fulk",
-			"range": 6,
-			"stand": SvProjection.Vec2.new(9.5, 10.5),
+			"places": Ch2.VOW_PLACES,
+			"range": 2.6,
+			"far": "NOBODY LISTENS HERE. STAND IN THE YELLOW RING.",
 			"noise": ["TAKE THE CROSS!", "REPENT!", "OVERSEAS!", "LEAVE YOUR FIELDS!", "GOD SEES YOU!"],
 			"noiseLabel": "FULK IS PREACHING",
 			"drowned": "FULK DROWNS HIM OUT. WAIT FOR A PAUSE",
 			"actText": "I GO TOO! WOOF!",
 			"need": 3,
-			"onGood": func(ctx: StoryScene, _w: WalkStep.WalkState, n: float) -> void:
-				# The crowd turns, two at a time, and makes room.
-				for k: float in [2 * (n - 1), 2 * (n - 1) + 1]:
-					var a: Actor = ctx.actors.get("c%s" % JsJson.number_text(k))
-					if a == null:
-						continue
-					a.face_toward(ctx.player.gx, ctx.player.gy)
-					ctx.say("THE LITTLE ONE TOO?", SvProjection.Vec2.new(a.gx, a.gy), C.yellow)
-					a.set_behavior({"kind": "goto", "to": SvProjection.Vec2.new(a.gx + (2.5 if JsMath.rem(k, 2) != 0 else -2.5), a.gy), "speed": 1.6})
+			"onGood": func(ctx: StoryScene, w: WalkStep.WalkState, n: float) -> void:
+				var place: Dictionary = Ch2.VOW_PLACES[int(n) - 1]
 				ctx.apply({"sentiment": 2.0})
-				# The third is the one that binds: said aloud, it counts now.
-				if n >= 3:
-					ctx.notice("A VOW. HE HAS SAID IT ALOUD.", C.yellow, 0.5),
+				if place.has("who"):
+					# Two turn to him, and one answers once his shout has faded; then the next place.
+					for k: int in 2:
+						ctx.actor("v%d%d" % [int(n) - 1, k]).set_behavior({"kind": "idle", "face": "player"})
+					w.data["heard"] = n
+					w.data["answer"] = 1.0
+					ctx.notice(place["heard"], C.yellow, 2.2)
+					return
+				# Before Fulk the whole crowd turns, and makes room.
+				for k: int in 6:
+					var a: Actor = ctx.actor("c%d" % k)
+					a.face_toward(ctx.player.gx, ctx.player.gy)
+					a.set_behavior({"kind": "goto", "to": SvProjection.Vec2.new(a.gx + (2.5 if k % 2 != 0 else -2.5), a.gy), "speed": 1.6})
+				Ch2._little_one(ctx, "c5")
+				# This is the one that binds: said aloud, it counts now.
+				ctx.notice("A VOW. HE HAS SAID IT ALOUD.", C.yellow, 0.5),
+			"onUpdate": func(ctx: StoryScene, w: WalkStep.WalkState, dt: float) -> void:
+				var left: float = w.data.get("answer", 0.0)
+				w.data["answer"] = left - dt
+				if left > 0 and left <= dt:
+					Ch2._little_one(ctx, "v%d1" % (int(w.data["heard"]) - 1)),
 		}),
 		S.fx({"unlock": "sermon", "grace": 5.0, "flags": {"vow": true}}),
 		S.call_fn(func(ctx: StoryScene) -> void:

@@ -1002,7 +1002,7 @@ func test_2_2_the_vow_binds_the_counts_turn_and_the_clerk_asks_on_both_answers()
 		else:
 			check_near(sup, 0.0, "%s: Supervillained unchanged" % label)
 			check_near(sent, 9.0, "%s: Sentiment +6 and +3" % label)
-		check_eq(_count(scene.said, "THE LITTLE ONE TOO?"), 6, "%s: six faces turned, two at a time" % label)
+		check_eq(_count(scene.said, "THE LITTLE ONE TOO?"), 3, "%s: an answer at each place" % label)
 		var said_clerk: Array = []
 		for e: Array in scene.ran:
 			if e[0] == "SayStep" and (str(e[1]).begins_with("RANK FIRST") or str(e[1]).begins_with("(AT THE BOTTOM")):
@@ -1010,6 +1010,207 @@ func test_2_2_the_vow_binds_the_counts_turn_and_the_clerk_asks_on_both_answers()
 		check_eq(said_clerk, ["RANK FIRST. YOU GO AT THE BOTTOM."] if pick == 0 else ["(AT THE BOTTOM, VERY SMALL.)"], "%s: the clerk's answer" % label)
 		_metric("2.2 to the alms, %s" % label, r)
 		_end(r)
+
+
+## 2.2 at the vow, the controls handed over (no pilot, the stick still).
+func _to_vow(r: Run) -> WalkStep:
+	var scene: LogScene = _scene(r, 2)
+	check(_drive(r, func() -> bool: return _walk(scene) != null, 3000), "the vow's walk begins")
+	scene.pilot = null
+	_stand(r)
+	_step(r)
+	return _walk(scene)
+
+
+## What the walk points at: the place, its name, how far it hears, whether anyone listens.
+static func _vow_place(scene: LogScene, walk: WalkStep) -> Dictionary:
+	return (walk._def["pointer"] as Callable).call(scene, walk.w)
+
+
+## Steps to a pause's first step (`open`), or to Fulk's next words'.
+func _until_lull(r: Run, walk: WalkStep, open: bool) -> void:
+	for k: int in 600:
+		if walk.w.data.get("lull") != open:
+			break
+		_step(r)
+	for k: int in 600:
+		if walk.w.data.get("lull") == open:
+			return
+		_step(r)
+	check(false, "Fulk %s" % ("pauses" if open else "speaks"))
+
+
+## Stands him at `at`, `dx` east of it.
+func _put_at(r: Run, at: SvProjection.Vec2, dx: float = 0.0) -> void:
+	r.scene.player.set_grid_position(at.x + dx, at.y)
+	_step(r)
+
+
+func _shout(r: Run) -> void:
+	r.game.input.trigger("action")
+	_step(r)
+	_step(r)
+
+
+func _sentiment(scene: LogScene) -> float:
+	return (scene.state["meters"] as Dictionary)["sentiment"]
+
+
+func test_2_2_a_vow_is_heard_only_at_its_place_and_only_in_a_pause() -> void:
+	var r: Run = _begin()
+	var walk: WalkStep = _to_vow(r)
+	var scene: LogScene = r.scene
+	var before: float = _sentiment(scene)
+	var tents: SvProjection.Vec2 = Ch2.VOW_PLACES[0]["at"]
+	var fulk: SvProjection.Vec2 = Ch2.VOW_PLACES[2]["at"]
+	var far: String = "NOBODY LISTENS HERE. STAND IN THE YELLOW RING."
+	# Before Fulk in a pause, but it is the tents' turn.
+	_until_lull(r, walk, true)
+	_put_at(r, fulk)
+	_shout(r)
+	check_eq(scene.noticed.count(far), 1, "before Fulk first: nobody listens there yet")
+	check_eq(_sentiment(scene), before, "and nothing is counted")
+	# Just outside the ring, then just inside.
+	_until_lull(r, walk, true)
+	_put_at(r, tents, 2.7)
+	_shout(r)
+	check_eq(scene.noticed.count(far), 2, "a step outside the ring: too far")
+	_until_lull(r, walk, false)
+	_put_at(r, tents, 2.5)
+	_shout(r)
+	check_eq(scene.noticed.count("FULK DROWNS HIM OUT. WAIT FOR A PAUSE"), 1, "in the ring while he preaches: drowned")
+	check_eq(_sentiment(scene), before, "a vow drowned is not counted")
+	check_eq(_vow_place(scene, walk)["label"], "THE TENTS", "it is still the tents' turn")
+	_until_lull(r, walk, true)
+	_put_at(r, tents, 2.5)
+	_shout(r)
+	check_near(_sentiment(scene), before + 2.0, "in the ring in a pause: heard, Sentiment +2")
+	check_eq(_vow_place(scene, walk)["label"], "THE JOUST", "and the joust's turn at once")
+	# The same pause does not hear a second one, even at the next place.
+	_put_at(r, Ch2.VOW_PLACES[1]["at"])
+	check_eq(walk.w.data["lull"], true, "the same pause")
+	_shout(r)
+	check_near(_sentiment(scene), before + 2.0, "one vow a pause")
+	_end(r)
+
+
+func test_2_2_the_three_places_in_turn_who_turns_and_what_is_said() -> void:
+	var r: Run = _begin()
+	var walk: WalkStep = _to_vow(r)
+	var scene: LogScene = r.scene
+	var labels: Array = []
+	for n: int in 3:
+		var place: Dictionary = Ch2.VOW_PLACES[n]
+		var own: Dictionary = _vow_place(scene, walk)
+		labels.append(own["label"])
+		check_eq(own["at"], place["at"], "the arrow points at place %d" % n)
+		check_eq(own["reach"], 2.6, "the ring is as wide as he is heard")
+		_until_lull(r, walk, false)
+		check_eq(_vow_place(scene, walk)["open"], false, "nobody listens while he speaks")
+		_until_lull(r, walk, true)
+		check_eq(_vow_place(scene, walk)["open"], true, "they listen in the pause")
+		_put_at(r, place["at"])
+		var answers: int = _count(scene.said, "THE LITTLE ONE TOO?")
+		_shout(r)
+		if n == 2:
+			break
+		check_eq((scene.actor("v%d0" % n).behavior as Dictionary).get("face"), "player", "place %d: the first turns to him" % n)
+		check_eq((scene.actor("v%d1" % n).behavior as Dictionary).get("face"), "player", "place %d: the second too" % n)
+		for k: int in 50:
+			_step(r)
+		check_eq(_count(scene.said, "THE LITTLE ONE TOO?"), answers, "place %d: no answer over his own shout" % n)
+		for k: int in 20:
+			_step(r)
+		check_eq(_count(scene.said, "THE LITTLE ONE TOO?"), answers + 1, "place %d: one answer, a second after" % n)
+		var a: Actor = scene.actor("v%d1" % n)
+		for e: Array in scene.said:
+			if e[0] == "THE LITTLE ONE TOO?":
+				check(n == 1 or JsMath.hypot(float(e[1]) - a.gx, float(e[2]) - a.gy) < 0.1, "place 0: it is one of the two there who says it")
+		check(scene.noticed.has(place["heard"]), "place %d: where next" % n)
+		check_eq(scene.noticed.count("A VOW. HE HAS SAID IT ALOUD."), 0, "it does not bind yet")
+		check(scene.current is WalkStep, "the walk goes on")
+	check_eq(labels, ["THE TENTS", "THE JOUST", "FULK"], "the places, in turn")
+	check_eq(scene.noticed.count("A VOW. HE HAS SAID IT ALOUD."), 1, "before Fulk it binds")
+	for k: int in 6:
+		var c: Actor = scene.actor("c%d" % k)
+		var b: Dictionary = c.behavior
+		check_eq(b["kind"], "goto", "pilgrim %d makes room" % k)
+		check_near((b["to"] as SvProjection.Vec2).y, c.gy, "pilgrim %d steps aside" % k)
+	check(_walk(scene) == null, "and the walk is over")
+	_end(r)
+
+
+## The places on the ground: he can stand there, nothing hides him or them, they stand behind him; and the ways between them, walked and run,
+## against Fulk's shortest words and pause: who runs from the middle of one ring is always in the next before the pause is over, who walks
+## the long way not always.
+func test_2_2_the_places_can_be_stood_at_seen_and_reached_in_time() -> void:
+	var r: Run = _begin()
+	_to_vow(r)
+	var scene: LogScene = r.scene
+	var map: GameMap = scene.world.map
+	var dog: Depth.Rect = Depth.Rect.new(-10, -24, 20, 24)
+	const L := Config.STORY.LULL
+	# From the first step of one pause to the last of the next, at the shortest.
+	var shortest: float = float(L.QUIET[0]) + float(L.TALK[0]) + float(L.QUIET[0])
+	var longest: float = float(L.QUIET[1]) + float(L.TALK[1]) + float(L.QUIET[1])
+	var ways: Array[float] = []
+	for n: int in 3:
+		var at: SvProjection.Vec2 = Ch2.VOW_PLACES[n]["at"]
+		check(not map.circle_blocked(at.x, at.y, Config.PLAYER.RADIUS), "place %d: room for him" % n)
+		if n < 2:
+			check(not scene.world.hides_spot(at.x, at.y, dog), "place %d: he is seen there" % n)
+			for k: int in 2:
+				var a: Actor = scene.actor("v%d%d" % [n, k])
+				check(not map.circle_blocked(a.gx, a.gy, 0.35), "%d/%d has room" % [n, k])
+				check(a.gx + a.gy < at.x + at.y - 0.6, "%d/%d stands behind him, never over him" % [n, k])
+				check(JsMath.hypot(a.gx - at.x, a.gy - at.y) < 2.6, "%d/%d is in earshot" % [n, k])
+		if n > 0:
+			var from: SvProjection.Vec2 = Ch2.VOW_PLACES[n - 1]["at"]
+			var path: Array[int] = Autopilot.find_path_on(map, floori(from.x), floori(from.y), floori(at.x), floori(at.y))
+			check(not path.is_empty(), "place %d can be reached" % n)
+			var tiles: float = 0.0
+			var x: float = from.x
+			var y: float = from.y
+			for t: int in path:
+				var tx: float = t % map.width + 0.5
+				var ty: float = floorf(t / float(map.width)) + 0.5
+				tiles += JsMath.hypot(tx - x, ty - y)
+				x = tx
+				y = ty
+			# From the middle of one ring to the edge of the next.
+			ways.append(tiles - 2.6)
+	check(ways[0] / Config.PLAYER.RUN_SPEED < shortest, "the long way, run: there in time (%.1f tiles)" % ways[0])
+	check(ways[0] / Config.PLAYER.WALK_SPEED > shortest and ways[0] / Config.PLAYER.WALK_SPEED < longest, "walked: not always (%.1f tiles)" % ways[0])
+	check(ways[1] / Config.PLAYER.WALK_SPEED < shortest, "the last way: walked in time too (%.1f tiles)" % ways[1])
+	_end(r)
+
+
+## The ring: drawn round the place as wide as he is heard, filled only in a pause; a lull walk with one place (3.3, 7.8) draws none and
+## keeps its words.
+func test_2_2_the_ring_is_filled_in_a_pause_and_the_other_lull_walks_have_none() -> void:
+	var marks: GoalMarkers = GoalMarkers.new()
+	var at: SvProjection.Vec2 = SvProjection.Vec2.new(40.0, 60.0)
+	marks.draw_reach(at, 2.6, false)
+	check_eq(marks._g.instructions.size(), 1, "while he speaks: the line alone")
+	marks.clear()
+	marks.draw_reach(at, 2.6, true)
+	check_eq(marks._g.instructions.size(), 2, "in the pause: filled, and the line")
+	marks.free()
+	var r: Run = _begin()
+	var walk: WalkStep = _to_vow(r)
+	_put_at(r, Ch2.VOW_PLACES[0]["at"])
+	_until_lull(r, walk, false)
+	check_eq(walk._ring._g.instructions.size(), 1, "on the stage too")
+	_until_lull(r, walk, true)
+	check_eq(walk._ring._g.instructions.size(), 2, "and filled in the pause")
+	var plain: WalkStep = Helpers.lull_walk({"objective": "X.", "action": "X", "source": "fulk", "range": 2.0, "noise": ["A"], "need": 1,
+		"onGood": func(_c: StoryScene, _w: WalkStep.WalkState, _n: float) -> void: pass}) as WalkStep
+	check(not plain._def.has("pointer"), "a lull walk with no places has no arrow of its own")
+	var w: WalkStep.WalkState = walk.w
+	r.scene.player.set_grid_position(20.5, 28.5)
+	(plain._def["onAction"] as Callable).call(r.scene, w)
+	check_eq(r.scene.noticed.count("TOO FAR: NOBODY HEARS HIM"), 1, "and says what it said")
+	_end(r)
 
 
 func test_2_2_the_alms_lie_in_six_pockets_sixteen_of_eighteen_and_one_toll() -> void:
@@ -1085,7 +1286,7 @@ func test_2_2_the_new_notices_fit_the_view_upright_and_sideways() -> void:
 	for v: Array in VIEWS:
 		var r: Run = _begin()
 		var scene: LogScene = _scene(r, 2, {}, float(v[0]), float(v[1]))
-		for text: String in ["A VOW. HE HAS SAID IT ALOUD.", "THE COUNTS OF CHAMPAGNE AND BLOIS TAKE THE CROSS.", "(BEHIND A DOOR) ...EGYPT FIRST..."]:
+		for text: String in ["HEARD. NOW THE JOUST.", "HEARD. NOW TO FULK.", "NOBODY LISTENS HERE. STAND IN THE YELLOW RING.", "A VOW. HE HAS SAID IT ALOUD.", "THE COUNTS OF CHAMPAGNE AND BLOIS TAKE THE CROSS.", "(BEHIND A DOOR) ...EGYPT FIRST..."]:
 			scene.notice(text, Config.C.yellow)
 			for k: int in 3:
 				_step(r)

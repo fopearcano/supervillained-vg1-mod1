@@ -44,3 +44,11 @@ func draw_goal_ring(s: SvProjection.Vec2, time: float) -> void:
 	var r: RingLayer.EllipseGraphics = _g
 	var pulse: float = 10 + JsMath.sin(time * 5) * 2
 	r.ellipse(s.x, s.y, pulse * 1.6, pulse * 0.8).stroke(1, 0xfff36a, 0.9)
+
+
+## How far round screen point `s` he is heard (`tiles`), filled while someone listens (`open`).
+func draw_reach(s: SvProjection.Vec2, tiles: float, open: bool) -> void:
+	var rx: float = tiles * JsMath.SQRT2 * 16
+	if open:
+		_g.ellipse(s.x, s.y, rx, rx / 2).fill(0x5ac8ff, 0.3)
+	_g.ellipse(s.x, s.y, rx, rx / 2).stroke(1, 0xfff36a, 1.0 if open else 0.75)
