@@ -928,6 +928,8 @@ func _pilot_move(ctx: StoryScene, pl: Autopilot, hint: Variant, fight: PilotFigh
 	var fire: Flames = _fire
 	# Round a dirty trick's piles (a finite cost: a store beside one is still worth the way).
 	var piles: Array[SvProjection.Vec2] = _combat.pile_spots
+	# `avoid` in the scene's hint: tiles he does not go through ([i, j] each: 2.1's gap, for the one who keeps to the road).
+	var avoid: Array = hint["avoid"] if hint != null and _truthy(hint.get("avoid")) else []
 	var danger: Callable = func(i: int, j: int) -> float:
 		if fire.has(map.index(i, j)):
 			return INF
@@ -945,6 +947,8 @@ func _pilot_move(ctx: StoryScene, pl: Autopilot, hint: Variant, fight: PilotFigh
 		for q: SvProjection.Vec2 in piles:
 			if JsMath.hypot(q.x - (i + 0.5), q.y - (j + 0.5)) < Config.COMBAT.TRICK.PILOT_CLEAR:
 				d += Config.COMBAT.TRICK.PILOT_COST
+		if avoid.has([i, j]):
+			return INF
 		return d
 	# `walk` in the scene's hint: he may run and must not (7.6).
 	var run: bool = (not _truthy(_def.get("pace")) and not _truthy(_def.get("noRun")) and not fight.guard

@@ -491,6 +491,13 @@ func _in_view(scene: StoryScene, gx: float, gy: float) -> bool:
 	return s.x >= v.x and s.x <= v.x + v.w and s.y >= v.y and s.y <= v.y + v.h
 
 
+## Whether what is said over the grid point is inside the view (StoryEffects.say: some 50 px over the ground there).
+func _words_in_view(scene: StoryScene, gx: float, gy: float) -> bool:
+	var s: SvProjection.Vec2 = SvProjection.grid_to_screen(gx, gy)
+	var v: Depth.Rect = scene.world.camera.view_rect()
+	return s.x >= v.x and s.x <= v.x + v.w and s.y - 60 >= v.y and s.y - 40 <= v.y + v.h
+
+
 func test_2_1_lingering_and_barking_still_hears_egypt_clears_the_helm_and_ends_outside_the_city() -> void:
 	var r: Run = _begin()
 	_to_2_1_walk(r)
@@ -544,6 +551,305 @@ func test_2_1_the_treats_are_laid_where_the_scene_reserved_them() -> void:
 	var eaten: int = _eaten(r.scene) - eaten_before
 	check(eaten >= 8, "a direct walk to the gate eats along the way (%d)" % eaten)
 	_end(r)
+
+
+# ------------------------------------------------------------------ 2.1's shorter way: the columns (chapters/dream_columns.gd)
+
+## Through the gap and the court to the hedge's gap, then the plain.
+const COURT_ROUTE: Array = [[36.2, 33.5], [35.2, 30.0], [35.2, 26.0], [22.0, 14.3], [16.0, 13.0], [9.5, 9.5], [8.2, 8.2]]
+
+
+## 2.1's walk begun, him put at (x, y) with the helmet up, and the rows as they are there.
+func _in_the_court(r: Run, x: float, y: float) -> DreamColumns:
+	_to_2_1_walk(r)
+	var cols: DreamColumns = DreamColumns.new(r.scene.world)
+	r.scene.player.set_grid_position(x, y)
+	return cols
+
+
+func _spot(c: DreamColumns.Column) -> Array:
+	return [c.prop.x, c.prop.y]
+
+
+## The column whose own tile is in column `i` of the row.
+func _of(row: DreamColumns.Row, i: int) -> DreamColumns.Column:
+	for c: DreamColumns.Column in row.columns:
+		if c.i == i:
+			return c
+	return null
+
+
+func test_2_1_the_gap_and_the_columns_are_laid_over_the_stage_and_the_map_file_stays() -> void:
+	var file: StoryMaps.StoryMap = StoryMaps.STORY_MAPS["jerusalem"]
+	check_eq(file.rows[26].substr(33, 5), "%%%%%", "the map's own wall is whole")
+	var r: Run = _begin()
+	_to_2_1_walk(r)
+	var map: GameMap = r.scene.world.map
+	for t: Array in Ch2.GAP_TILES:
+		check(map.is_walkable(t[0], t[1]), "the gap is open at %s" % [t])
+		check_eq(map.ground_at(t[0], t[1]), Tiles.Ground.STONE, "with the road's stones")
+	check(not map.is_walkable(33, 26) and not map.is_walkable(37, 26), "three tiles wide")
+	# The floor design: gone where the ground is another now, as it was everywhere else.
+	var design: EnvironmentArt.FloorDesign = r.scene.world.map_renderer._floor_design
+	var whole: EnvironmentArt.FloorDesign = EnvironmentArt.floor_design_for_map(2.0, "jerusalem", r.scene.world.palette, r.scene.world.level)
+	check(design != null and whole != null, "the stage has its floor design")
+	var gone: Array[String] = []
+	for k: String in whole.tiles:
+		if not design.tiles.has(k):
+			gone.append(k)
+		else:
+			check_eq(design.tiles[k], whole.tiles[k], "the design's tile %s" % k)
+	for k: String in gone:
+		check(Ch2.GAP_STONES.any(func(t: Array) -> bool: return int(t[1]) * 40 + int(t[0]) == int(k)), "only under the new stones (%s)" % k)
+	check(gone.size() > 0, "the new stones show the zone's own")
+	_end(r)
+
+
+func test_2_1_every_column_has_its_own_free_tile_to_step_to_and_no_treat_lies_there() -> void:
+	var r: Run = _begin()
+	_to_2_1_walk(r)
+	var map: GameMap = r.scene.world.map
+	var cols: DreamColumns = DreamColumns.new(r.scene.world)
+	var lines: Array = cols.rows.keys()
+	lines.sort()
+	check_eq(lines, [37, 42, 47, 52, 57], "five rows across the court, five lines apart")
+	var used: Dictionary = {}
+	var count: int = 0
+	for line: int in cols.rows:
+		for c: DreamColumns.Column in cols.rows[line].columns:
+			count += 1
+			check_eq(c.i + c.j, line, "on its line")
+			check(map.is_walkable(c.i + 1, c.j - 1), "its step is free (%d, %d)" % [c.i, c.j])
+			for q: Array in [[c.i, c.j], [c.i + 1, c.j - 1]]:
+				check(not used.has(q), "no two share a tile %s" % [q])
+				used[q] = true
+			for t: Items.Treat in Forage.peek(r.scene)._treats:
+				check(JsMath.hypot(t.gx - c.i - 1.5, t.gy - c.j + 0.5) > 0.6, "no treat where it steps (%.1f, %.1f)" % [t.gx, t.gy])
+	check_eq(count, Ch2.COLUMN_TILES.size(), "all of the stage's columns")
+	_end(r)
+
+
+func test_2_1_a_row_takes_one_step_as_he_comes_up_to_it_and_comes_back_only_after_he_has_been_away() -> void:
+	var r: Run = _begin()
+	# In front of the first row's (33.5, 24.5), on the line at right angles to the row.
+	var out: float = Config.STORY.COLUMNS.AHEAD / JsMath.SQRT2
+	var cols: DreamColumns = _in_the_court(r, 33.5 + out + 0.02, 24.5 + out + 0.02)
+	var p: Zampano = r.scene.player
+	var map: GameMap = r.scene.world.map
+	var row: DreamColumns.Row = cols.rows[57]
+	check(not cols.update(p, map, DT), "just out of reach: they stand")
+	check_eq(_spot(_of(row, 33)), [33.5, 24.5], "where the stage has it")
+	p.set_grid_position(33.5 + out - 0.02, 24.5 + out - 0.02)
+	check(cols.update(p, map, DT), "he has come up to them: the row sets out")
+	check_eq(cols.steps, 1, "one row, one step")
+	check(not cols.update(p, map, DT), "told once")
+	var id: int = _of(row, 33).prop.id
+	for k: int in int(Config.STORY.COLUMNS.SLIDE / DT) + 2:
+		cols.update(p, map, DT)
+	for c: DreamColumns.Column in row.columns:
+		check_eq(_spot(c), [c.i + 1.5, c.j - 0.5], "every one of the row, one tile across the screen")
+		check_eq([c.entity.gx, c.entity.gy], [c.i + 1.5, c.j - 0.5], "and its drawing with it")
+		check(map.is_walkable(c.i, c.j) and not map.is_walkable(c.i + 1, c.j - 1), "what stops him has moved too")
+	check_eq(map.prop_at(34, 23).id, id, "the same column")
+	for c: DreamColumns.Column in cols.rows[52].columns:
+		check_eq(_spot(c), [c.i + 0.5, c.j + 0.5], "the next row waits its turn")
+	for k: int in 120:
+		cols.update(p, map, DT)
+	check_eq(cols.steps, 1, "lingering changes nothing")
+	# Away, but not far: nothing. Farther, and back: one step back.
+	p.set_grid_position(33.5 + 2.9, 24.5 + 2.9)
+	cols.update(p, map, DT)
+	p.set_grid_position(33.5 + 1.8, 24.5 + 1.8)
+	check(not cols.update(p, map, DT), "he has not been away")
+	p.set_grid_position(33.5 + 5.0, 24.5 + 5.0)
+	cols.update(p, map, DT)
+	p.set_grid_position(33.5 + 1.8, 24.5 + 1.8)
+	check(cols.update(p, map, DT), "he comes again: they step again")
+	for k: int in 40:
+		cols.update(p, map, DT)
+	check_eq(_spot(_of(row, 33)), [33.5, 24.5], "back where it was")
+	check(map.prop_at(33, 24) != null and map.prop_at(34, 23) == null, "on the map too")
+	_end(r)
+
+
+func test_2_1_a_column_waits_rather_than_step_onto_him() -> void:
+	var r: Run = _begin()
+	# On the very tile the middle one steps to.
+	var cols: DreamColumns = _in_the_court(r, 36.5, 21.5)
+	var p: Zampano = r.scene.player
+	var map: GameMap = r.scene.world.map
+	var row: DreamColumns.Row = cols.rows[57]
+	for k: int in 60:
+		cols.update(p, map, DT)
+		for c: DreamColumns.Column in row.columns:
+			check(JsMath.hypot(c.prop.x - p.gx, c.prop.y - p.gy) >= Config.STORY.COLUMNS.ROOM, "it keeps its distance")
+	check_eq(_spot(_of(row, 35)), [35.5, 22.5], "the one he is in the way of has not moved")
+	check_eq(_spot(_of(row, 33)), [34.5, 23.5], "the others have")
+	p.set_grid_position(36.5, 23.5)
+	for k: int in 60:
+		cols.update(p, map, DT)
+	check_eq(_spot(_of(row, 35)), [36.5, 21.5], "and it goes once he is clear")
+	_end(r)
+
+
+func test_2_1_every_arrangement_of_the_rows_leaves_a_way_through() -> void:
+	var r: Run = _begin()
+	var cols: DreamColumns = _in_the_court(r, 6.5, 24.5)
+	var map: GameMap = r.scene.world.map
+	var lines: Array = cols.rows.keys()
+	for bits: int in 32:
+		for n: int in lines.size():
+			for c: DreamColumns.Column in cols.rows[lines[n]].columns:
+				DreamColumns._move(map, c, 1.0 if (bits >> n) & 1 == 1 else 0.0)
+		var way: Array[int] = Autopilot.find_path_on(map, 35, 27, 21, 13)
+		check(way.size() > 0 and way.size() < 24, "arrangement %d: %d tiles from the gap to the hedge" % [bits, way.size()])
+		for k: int in way:
+			var i: int = k % map.width
+			check(not map.circle_blocked(i + 0.5, floorf(k / float(map.width)) + 0.5, Config.PLAYER.RADIUS), "arrangement %d: room at tile %d" % [bits, k])
+	_end(r)
+
+
+func test_2_1_walking_into_a_column_counts_and_a_graze_or_leaning_on_one_does_not() -> void:
+	var r: Run = _begin()
+	var cols: DreamColumns = _in_the_court(r, 33.5, 25.02)
+	var p: Zampano = r.scene.player
+	p.vx = 0.0
+	p.vy = -4.4
+	check_eq(cols.knocked(p, true).i, 33, "straight into (33, 24)")
+	check(cols.knocked(p, true) == null, "still against it: once")
+	p.set_grid_position(33.5, 26.2)
+	check(cols.knocked(p, false) == null, "thrown clear, the helmet down")
+	p.set_grid_position(33.5, 25.02)
+	check(cols.knocked(p, false) == null, "the same one again, blind: he slides round it")
+	p.set_grid_position(33.5, 26.2)
+	check(cols.knocked(p, true) == null, "clear of it, and he sees")
+	p.set_grid_position(33.5, 25.02)
+	check(cols.knocked(p, true) != null, "so it can throw him back again")
+	check_eq(cols.knocks, 2, "counted")
+	p.set_grid_position(35.5, 23.02)
+	p.vx = 4.2
+	p.vy = -1.0
+	check(cols.knocked(p, true) == null, "along (35, 22): a graze")
+	p.vx = 0.0
+	check(cols.knocked(p, true) == null, "leaning on it")
+	p.vy = -4.4
+	check(cols.knocked(p, false) != null, "another than the first counts while the helmet is down")
+	# The statue is a stone like them; it never steps. The house is not one.
+	p.set_grid_position(27.5, 15.07)
+	check_eq(cols.knocked(p, true).kind, "statue", "the statue throws him back too")
+	p.set_grid_position(31.5, 19.27)
+	check(cols.knocked(p, true) == null, "the house only stops him")
+	_end(r)
+
+
+func test_2_1_a_knock_throws_him_back_and_drops_the_helmet() -> void:
+	var r: Run = _begin()
+	_to_2_1_walk(r)
+	_go_all(r, [[36.2, 33.5], [35.2, 30.0]], 0.5)
+	var scene: LogScene = r.scene
+	check(scene.visor < 0.05, "the helmet is up")
+	check(not r.sounds.played.has("clang"), "nothing rings on the road")
+	# Up to the row, and at the column that has stepped into the way (34.5, 23.5).
+	_go(r, 35.2, 26.4, 300, 0.4)
+	for k: int in 40:
+		_stand(r)
+		_step(r)
+	check(scene.noticed.has("THE COLUMNS TAKE A STEP"), "the row has stepped, and it is said")
+	var knocked_at: float = -1.0
+	for k: int in 120:
+		_steer(r, 34.5, 23.5)
+		_step(r)
+		if r.sounds.played.has("clang"):
+			knocked_at = JsMath.hypot(scene.player.gx - 34.5, scene.player.gy - 23.5)
+			break
+	check(knocked_at > 0 and knocked_at < 0.7, "he walked into it (%.2f)" % knocked_at)
+	check_near(scene.visor, Config.STORY.VISOR.MAX, "the helmet is down at once")
+	var far: float = 0.0
+	for k: int in 20:
+		_stand(r)
+		_step(r)
+		far = JsMath.max(far, JsMath.hypot(scene.player.gx - 34.5, scene.player.gy - 23.5))
+	check(far > knocked_at + 0.5, "thrown back (%.2f)" % far)
+	check_near(scene.visor, Config.STORY.VISOR.MAX, "still down a third of a second later")
+	_go(r, 32.0, 24.0, 90, 0.2)
+	check(scene.visor < 0.05, "walking on lifts it (%.2f)" % scene.visor)
+	check_eq(scene.noticed.count("THE COLUMNS TAKE A STEP"), 1, "said once, however many rows step")
+	_end(r)
+
+
+## Straight for the hedge's gap, whatever stands in the way: he gets there, by a shorter way, and nothing of the scene is lost.
+func test_2_1_through_the_columns_is_shorter_hears_the_voices_once_and_ends_the_same() -> void:
+	var r: Run = _begin()
+	_to_2_1_walk(r)
+	var from: int = r.steps
+	check(_walk_to_the_gate(r, GATE_ROUTE), "by the road")
+	var road: int = r.steps - from
+	_end(r)
+	r = _begin()
+	_to_2_1_walk(r)
+	var scene: LogScene = r.scene
+	var gate: PropEntity = Ch2._gate_prop(scene)
+	var home: SvProjection.Vec2 = SvProjection.Vec2.new(gate.gx, gate.gy)
+	from = r.steps
+	check(_walk_to_the_gate(r, COURT_ROUTE), "by the columns")
+	var court: int = r.steps - from
+	check(court < road * 0.8, "%d steps against %d by the road" % [court, road])
+	check(r.sounds.played.count("beatDrum") == 5, "every row took its step (%d)" % r.sounds.played.count("beatDrum"))
+	scene.pilot = r.pilot_on
+	check(_drive(r, func() -> bool: return _finished(r), 3000), "the scene finishes")
+	check_eq(_count(scene.said, HELM), 1, "Egypt, once")
+	check_eq(_count(scene.said, HELM_2), 1, "and the second line")
+	check_eq([scene.said.filter(func(e: Array) -> bool: return e[0] == HELM)[0][1], scene.said.filter(func(e: Array) -> bool: return e[0] == HELM)[0][2]],
+		[31.5, 18.5], "from the house among the columns")
+	check_near(JsMath.hypot(gate.gx - home.x, gate.gy - home.y), 1.5, "the gate has taken its one step")
+	check(_has_shown(scene, "THE GATE MOVES BACK"), "the card")
+	check_eq(_remembered(scene).count(CITY_LINE), 1, "the city memory kept once")
+	check_near(scene.visor, 0.0, "the visor is cleared")
+	_metric("2.1 columns", r, "(%d steps by the columns, %d by the road)" % [court, road])
+	_end(r)
+
+
+func test_2_1_the_voices_wait_for_the_helmet_and_are_in_view_among_the_columns_on_every_screen_shape() -> void:
+	for v: Array in VIEWS:
+		var r: Run = _begin()
+		_to_2_1_walk(r, float(v[0]), float(v[1]))
+		var scene: LogScene = r.scene
+		var label: String = "%dx%d" % [int(v[0]), int(v[1])]
+		# Past the first row, standing: the helmet is down, and nothing is said under it.
+		_put(r, 31.4, 22.8, 90)
+		check(scene.visor > 0.8, "%s: blind" % label)
+		check_eq(_count(scene.said, HELM), 0, "%s: they wait" % label)
+		var seen: Array[bool] = []
+		for k: int in 400:
+			_steer(r, 24.0, 15.5)
+			_step(r)
+			for text: String in [HELM, HELM_2]:
+				if _count(scene.said, text) == 1 and seen.size() == [HELM, HELM_2].find(text):
+					seen.append(_words_in_view(scene, 31.5, 18.5) and scene.visor < Ch2.HELMET_UP)
+			if seen.size() == 2:
+				break
+		_stand(r)
+		check_eq(seen, [true, true], "%s: the words are in view, and he sees, for both lines" % label)
+		_end(r)
+
+
+func test_2_1_the_autopilot_keeps_to_the_road_or_takes_the_columns_by_its_choices() -> void:
+	for t: Array in [["first", false], ["last", true]]:
+		var r: Run = _begin()
+		var scene: LogScene = _scene(r, 1)
+		r.pilot_on = Autopilot.new(Autopilot.PilotPolicy.new(t[0], 0.7, "knight", 1.0))
+		scene.pilot = r.pilot_on
+		var court: bool = false
+		for k: int in 4000:
+			if _finished(r):
+				break
+			_step(r)
+			if _walk(scene) != null and scene.player.gx > Ch2.COURT_LEFT and scene.player.gy < Ch2.COURT_FOOT:
+				court = true
+		check(_finished(r), "%s: the scene finishes" % t[0])
+		check_eq(court, t[1], "%s: among the columns" % t[0])
+		check_eq(_count(scene.said, HELM), 1, "%s: Egypt once" % t[0])
+		_end(r)
 
 
 # ------------------------------------------------------------------ 2.2

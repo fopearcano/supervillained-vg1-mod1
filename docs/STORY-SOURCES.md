@@ -187,7 +187,7 @@ contrast and any "code of chivalry" list are not used: neither is in the transcr
 | Scene | Attested core | Adaptation |
 |---|---|---|
 | 1.0–1.5 | — (reality; the lecture plants names and the knight's lessons, 1.2: see above) | All. |
-| 2.1 | The leaders' secret objective, Egypt (Villehardouin p. 8; Clari XIII) | Jerusalem's gate, the helmet. |
+| 2.1 | The leaders' secret objective, Egypt (Villehardouin p. 8; Clari XIII) | Jerusalem's gate, the helmet, the columns that step aside. |
 | 2.2 | Fulk's preaching; Écri; the counts take the cross; six envoys (Villehardouin pp. 1–4) | The vow in the lulls; the clerk's list; the alms on the tournament field (errand); Bagnaskiz's toll in the errand (ADAPTATION; no source). |
 | 2.3 | Pierre d'Amiens is Clari's lord; Aleaume his brother, a clerk (Clari 75–76, 120) | The borrowed armour, the road, the charge; bread and water from the farms (errand). |
 | 3.1 | Too few came (Clari XI, a claim in its numbers); horse transports (Clari 13); other ports (Villehardouin pp. 13–16) | The side door; the bell; the way through the campi to the quay; the Wonders Book. |

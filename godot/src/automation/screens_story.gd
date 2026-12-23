@@ -450,3 +450,27 @@ func scenario_levelend() -> bool:
 		return false
 	close_page()
 	return true
+
+
+# --- columns ----------------------------------------------------------------------------------------------------------
+
+## 2.1's shorter way: the gap in the long wall seen from the road (c2-columns-gap), the first row from its mouth (c2-columns-row) and the same row a
+## step aside as he comes up to it (c2-columns-step), the voices behind the court's door (c2-columns-door), into a column and the helmet drops
+## (c2-columns-knock), the rows ahead when it is up again (c2-columns-on) and the way out by the hedge (c2-columns-hedge).
+func scenario_columns() -> bool:
+	if not open_game("?story=2.1"):
+		return false
+	skip_to("WalkStep")
+	# [the way (reached within a tile: the stick's steps are longer than that), the shot at its end]
+	var legs: Array[Array] = [
+		[[[35.4, 32.6], [35.4, 30.2]], "c2-columns-gap"], [[[35.4, 28.4]], "c2-columns-row"], [[[34.6, 25.6]], "c2-columns-step"],
+		[[[31.4, 22.0]], "c2-columns-door"], [[[30.0, 22.8]], "c2-columns-knock"], [[[28.8, 20.4]], "c2-columns-on"],
+		[[[28.4, 18.8], [26.0, 17.4], [24.0, 15.6]], "c2-columns-hedge"],
+	]
+	for leg: Array in legs:
+		for q: Array in leg[0]:
+			joystick_walk(q, 4000, 1.0)
+		if not await shot(str(leg[1])):
+			return false
+	close_page()
+	return true

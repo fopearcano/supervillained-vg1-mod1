@@ -9,7 +9,8 @@
 ##   "skinKey": a PlayableCharacterKey (String): the explicit player-ready dog skin; existing chapters keep Zampanò's
 ##     costumes;
 ##   "at": where Zampanò starts: a marker (String) or a point (SvProjection.Vec2); default S;
-##   "face": a Dir8 (String).)
+##   "face": a Dir8 (String);
+##   "tiles": Godot-only (2.1): a scene's own tiles over the stage's, [i, j, legend symbol] each; the map file stays as it is.)
 class_name StoryHooks
 extends RefCounted
 

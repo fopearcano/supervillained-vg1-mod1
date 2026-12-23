@@ -604,6 +604,15 @@ class STORY:
 		const FOCUS: float = 22.0
 		const ABOVE: float = 50.0
 		const BELOW: float = 12.0
+	class COLUMNS:
+		const AHEAD: float = 3.2
+		const AWAY: float = 5.0
+		const SLIDE: float = 0.45
+		const ROOM: float = 0.9
+		const SPEED: float = 2.0
+		const TOUCH: float = 0.02
+		const CLEAR: float = 0.3
+		const KNOCK: float = 0.4
 	class HEAD_GEAR:
 		const DROP: float = 7.0
 		const TILT_UP: float = 0.12

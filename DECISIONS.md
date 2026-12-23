@@ -7153,3 +7153,23 @@ ledger `STATUS.md`, `FILES.md`, the phases, the working notes). What phase 18 de
 - **Tests**: `test_pierre.gd` (the cover on three difficulties, the hit, the shield, the step aside, the Doge standing, the hearts, where a volley falls, the road that burns, the tents, the pilot), mutation-checked (17 changes, all caught); `test_summary.gd`
   names the longer source. New screenshots: the scenario `bolts` (`c7-bolts-*`, upright and sideways). Fixtures: `npm run record-config`, `npm run record-chapters` (`skeleton/7.2.json`, `literals/ch7.json`, 7.2's source in `chapters.json`).
 - **Pending**: whether a person reads the yellow circle as the banner's cover and the rings in time, and sees why the way back is by the tents.
+
+## The columns take a step: 2.1 (2026-12-23; the owner asked: "Rework 2.1")
+
+- **Why**: 2.1 is the first scene of the dream, so everyone who finishes level 1 plays it, and it was one winding road with nobody on it, about 17 s of walking. The court on the right of the map, with its columns, houses and tents, was drawn and never used.
+- **What it plays like now** (ADAPTATION; no line, card, value or ending moved, and the road is as it was): there are two ways to the gate. The long wall has a gap, three tiles wide, straight ahead of where he comes up from the south, with the road's stones
+  leading in. Behind it stand five rows of columns, and past them the gap in the hedge that was always there opens on the plain. The columns keep the dream's rule, the gate's own: as he comes within 3.2 tiles of a row, the whole row takes one step to
+  the side (one tile across the screen, 0.45 s, a low thud). The lane he was making for is a column; the column he walks straight at is out of his way. Walking into one throws him back and drops the helmet over his eyes at once; the same column cannot do it
+  again until he sees. Nothing is lost by it but the time and the view: no value moves and nobody is sent back.
+- **The rows** always leave a way through, in all 32 arrangements; a column never steps onto him (it waits); a row steps again only when he has been 5 tiles away. The statue throws him back too, and never moves. Five of the scene's Treats lie on that way, four of them behind a
+  column of the row in front, where the way opens as it steps; the road keeps its twenty.
+- **The voices** behind a door (EGYPT FIRST...) are heard once whichever way he goes: from the corridor's house, as before, or from the one among the columns. They wait for the helmet to be up, so that they are not said over a view he does not have.
+- **New words** (one): THE COLUMNS TAKE A STEP (a notice, the first time).
+- **What was tried first and dropped**: columns that moved while the helmet was down. Measured, it asked nothing of anyone: who walked into every column was as fast as who wove between them, and a careful player never saw one move.
+- **Where it is**: `content/campaign/chapters/dream_columns.gd` (`DreamColumns`: when a row steps, what stops him, what throws him back), its places in `ch2.gd` (`GAP_TILES`, `GAP_STONES`, `COLUMN_TILES`, `CLEARED_TILES`, `COURT_HOUSE`, `COURT_ARCS`), its numbers
+  `STORY.COLUMNS`. No new art and no new sound (the thud is the galley drum, slowed). **The map file is unchanged**: `set_stage` takes `tiles`, a scene's own tiles over the stage's (the floor design gives way where the ground is another), so the map Tiled shows
+  is the one without the gap. A walk's `pilot` hint may name tiles to `avoid`: the autopilot's first choice keeps to the road, its last goes through the columns, a random one takes either.
+- **How hard**: measured with made-up players. By the road 16.5 s, by the columns 10 to 14 s, and nobody gets stuck. Who picks a new lane at once is knocked at most once, who is a third of a second late three or four times out of five rows, who walks straight on once or twice.
+- **Tests**: `test_vow_and_armour.gd` (the gap and the map file, the free tiles, a row's step and its return, the column that waits, the 32 arrangements, a knock and a graze, both ways to the end, the voices at three screen shapes, the autopilot's two ways),
+  mutation-checked (25 changes, all caught). New screenshots: the scenario `columns` (`c2-columns-*`, upright and sideways). Fixtures: `npm run record-config`, `npm run record-chapters` (`skeleton/2.1.json`, `literals/ch2.json`).
+- **Pending**: whether a person sees the gap and takes it for a way, and finds out that the columns step aside.

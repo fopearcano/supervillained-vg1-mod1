@@ -102,16 +102,60 @@ static func _sub_2_1() -> CampaignTypes.SubLevelDef:
 ## ADAPTATION): the bucket's lawn trail again under the helmet. They lie on the bends of the way, not in a straight run, so
 ## keeping the visor up and turning on the move is what collects them: the gap in the south wall, along the long corridor
 ## (one to a stride), the climb through the west gap, the turn east along the foot of the tree wall, the opening, and then
-## weaving across the plain to the gate, a little to either side of the line. Twenty of the stage's; the rest lie where the
-## stage's own placement puts them.
+## weaving across the plain to the gate, a little to either side of the line; and the shorter way's (COURT_ARCS). Twenty-five of the
+## stage's; the rest lie where the stage's own placement puts them.
 static var GATE_ARCS: Array[SvProjection.Vec2] = Ch2._gate_arcs()
 
-## The house on the corridor, whose door the leaders are behind (2.1's overheard plan: the stage's 'H' at column 18, row 28).
+## 2.1's shorter way (ADAPTATION): the tiles the scene lays over the stage. A gap in the long wall, three wide, with the road's stones
+## leading into it, straight ahead of where he comes up from the south; then, in the court the road goes round, five rows of columns
+## (dream_columns.gd), each across the screen, two steps from one column to the next. Tiles [i, j].
+const GAP_TILES: Array = [[34, 26], [35, 26], [36, 26]]
+const GAP_STONES: Array = [[34, 28], [35, 28], [36, 28], [34, 27], [35, 27], [36, 27], [34, 25], [35, 25], [33, 25]]
+const COLUMN_TILES: Array = [
+	[33, 24], [35, 22], [37, 20],
+	[27, 25], [29, 23], [31, 21],
+	[25, 22], [27, 20], [29, 18],
+	[23, 19], [25, 17], [29, 13],
+	[22, 15], [24, 13],
+]
+## What stood where a column steps (or in a lane), gone from there: a palm, the tents, a rock, the old columns.
+const CLEARED_TILES: Array = [[34, 23], [36, 22], [30, 24], [28, 19], [24, 20], [29, 16], [25, 16], [29, 11], [25, 12]]
+## The house among the columns, and its door: the voices again, for whoever comes this way.
+const COURT_HOUSE: Array = [31, 18]
+## The treats that way: one at the mouth of the gap and one behind a column of each row but the last, where the way opens as it steps.
+const COURT_ARCS: Array = [[34.5, 25.5], [32.3, 23.3], [30.3, 20.3], [26.3, 19.3], [24.3, 16.3]]
+## How far round a column's second place no treat of the stage's own lies.
+const COLUMN_CLEAR: float = 0.75
+
+
+## StageOptions' `tiles` for 2.1.
+static func _court_tiles() -> Array:
+	var out: Array = []
+	for t: Array in Ch2.GAP_TILES + Ch2.GAP_STONES:
+		out.append([t[0], t[1], ":"])
+	for t: Array in Ch2.CLEARED_TILES:
+		out.append([t[0], t[1], "-"])
+	for t: Array in Ch2.COLUMN_TILES:
+		out.append([t[0], t[1], "C"])
+	out.append(Ch2.COURT_HOUSE + ["H"])
+	return out
+
+
+## The two houses whose doors the leaders are behind (2.1's overheard plan): the one on the corridor (the stage's 'H' at column 18, row 28)
+## and the one among the columns. He hears it once, at the one he passes first.
 const DOOR_X: float = 18.5
 const DOOR_Y: float = 28.5
-## How close he comes to the house before the voices start, and the seconds between the two lines.
+## How close he comes to the corridor's house before the voices start, the seconds between the two lines, and how far off he no longer waits
+## to see before he hears them.
 const DOOR_RANGE: float = 6.0
 const DOOR_GAP: float = 1.4
+const DOOR_PASSED: float = 8.0
+## The court: its left and near edges, and the line across the screen (x + y) past which its house's voices start.
+const COURT_LEFT: float = 22.0
+const COURT_FOOT: float = 26.0
+const COURT_DOOR_LINE: float = 55.0
+## He sees: the helmet is no further down than this.
+const HELMET_UP: float = 0.2
 ## Where he is when the gate begins to move back (tiles from marker 1), how far it goes (tiles along the line away from
 ## the marker: one step) and the seconds it takes.
 const GATE_STARTS_AT: float = 6.0
@@ -173,7 +217,7 @@ static func _gate_arcs() -> Array[SvProjection.Vec2]:
 			[36.3, 34.0], [35.4, 32.3], [34.5, 30.6],
 			[31.0, 29.7], [27.5, 30.3], [24.0, 29.6], [13.5, 30.3], [10.0, 29.7],
 			[6.4, 26.6], [6.9, 24.9], [10.0, 24.2], [20.0, 23.2],
-			[21.4, 20.1], [18.5, 17.2], [15.3, 17.6], [15.7, 14.3], [12.4, 14.7], [12.8, 11.5], [9.5, 11.9], [9.9, 8.6]]:
+			[21.4, 20.1], [18.5, 17.2], [15.3, 17.6], [15.7, 14.3], [12.4, 14.7], [12.8, 11.5], [9.5, 11.9], [9.9, 8.6]] + Ch2.COURT_ARCS:
 		out.append(SvProjection.Vec2.new(float(xy[0]), float(xy[1])))
 	return out
 
@@ -188,11 +232,13 @@ static func _gate_prop(ctx: StoryScene) -> PropEntity:
 
 static func script_2_1() -> Array[Step]:
 	# `gate`: the gate prop; `home`: where it stands; `slide`: seconds of its going back (0 not begun); `heard`: the voices
-	# behind the door (0 none, 1 the first said, 2 both); `heardAt`: the walk's clock at the first.
-	var sc: Dictionary = {"gate": null, "home": null, "slide": 0.0, "heard": 0, "heardAt": 0.0}
+	# behind the door (0 none, 1 the first said, 2 both); `heardAt`: the walk's clock at the first; `door`: the door they are behind; `columns`:
+	# the ones on the shorter way (DreamColumns).
+	var sc: Dictionary = {"gate": null, "home": null, "slide": 0.0, "heard": 0, "heardAt": 0.0, "door": null, "columns": null}
 	return [
 		S.call_fn(func(ctx: StoryScene) -> void:
-			ctx.set_stage("jerusalem")
+			ctx.set_stage("jerusalem", {"tiles": Ch2._court_tiles()})
+			sc["columns"] = DreamColumns.new(ctx.world)
 			# The bucket of 1.1, much grander: a great helm far too big for him. It has slipped before he moves.
 			HeadGearSteps.put_on_head_gear(ctx, "helmet")
 			ctx.visor = Config.STORY.VISOR.MAX),
@@ -201,6 +247,7 @@ static func script_2_1() -> Array[Step]:
 			"objective": "WALK TO THE GATE. KEEP YOUR HEAD UP.",
 			"goal": {"reach": "1"},
 			"treatArcs": Ch2.GATE_ARCS,
+			"treatClear": {"at": Ch2._column_steps(), "radius": Ch2.COLUMN_CLEAR},
 			"noRun": true,
 			"action": "BARK",
 			"onAction": func(ctx: StoryScene, w: WalkStep.WalkState) -> void:
@@ -222,16 +269,20 @@ static func script_2_1() -> Array[Step]:
 				if down and not w.data.get("told", false):
 					w.data["told"] = true
 					ctx.notice("THE HELMET SLIPS DOWN. WALK ON TO PUSH IT UP", C.cyan)
-				# Behind a door (the house on the corridor), the leaders use another name for the destination: two short
-				# lines as he passes, once, with the whole of the corridor still ahead of him.
-				var door: SvProjection.Vec2 = SvProjection.Vec2.new(Ch2.DOOR_X, Ch2.DOOR_Y)
-				if sc["heard"] == 0 and Helpers.dist_to(ctx, door) < Ch2.DOOR_RANGE:
-					sc["heard"] = 1
-					sc["heardAt"] = w.time
-					ctx.say("(BEHIND A DOOR) ...EGYPT FIRST...", door, "#9aa4c0")
-				elif sc["heard"] == 1 and w.time - float(sc["heardAt"]) >= Ch2.DOOR_GAP:
-					sc["heard"] = 2
-					ctx.say("...NOT A WORD TO THE MEN.", door, "#9aa4c0")
+				Ch2._among_the_columns(ctx, w, sc["columns"], dt)
+				# Behind a door (the house on the corridor, or the one among the columns), the leaders use another name for the
+				# destination: two short lines as he passes, once, on his way.
+				# They wait for him to see again, if the helmet is down.
+				if sc["door"] == null:
+					sc["door"] = Ch2._door_near(p)
+				if sc["door"] != null and (ctx.visor < Ch2.HELMET_UP or Helpers.dist_to(ctx, sc["door"]) > Ch2.DOOR_PASSED):
+					if sc["heard"] == 0:
+						sc["heard"] = 1
+						sc["heardAt"] = w.time
+						ctx.say("(BEHIND A DOOR) ...EGYPT FIRST...", sc["door"], "#9aa4c0")
+					elif sc["heard"] == 1 and w.time - float(sc["heardAt"]) >= Ch2.DOOR_GAP:
+						sc["heard"] = 2
+						ctx.say("...NOT A WORD TO THE MEN.", sc["door"], "#9aa4c0")
 				# The gate goes back as he comes up to it, as the bowl did.
 				if sc["gate"] == null:
 					sc["gate"] = Ch2._gate_prop(ctx)
@@ -240,6 +291,11 @@ static func script_2_1() -> Array[Step]:
 				if sc["gate"] != null and (float(sc["slide"]) > 0 or Helpers.dist_to(ctx, ctx.marker("1")) < Ch2.GATE_STARTS_AT):
 					sc["slide"] = JsMath.min(Ch2.GATE_SLIDE, float(sc["slide"]) + dt)
 					Ch2._slide_gate(ctx, sc),
+			"pilot": func(_ctx: StoryScene, w: WalkStep.WalkState, pl: Autopilot) -> Variant:
+				# The first choice keeps to the road, the last goes through the columns, a random one either.
+				if not w.data.has("way"):
+					w.data["way"] = pl.pick_index(2)
+				return {"avoid": Ch2.GAP_TILES if w.data["way"] == 0 else []},
 		}),
 		S.call_fn(func(ctx: StoryScene) -> void:
 			ctx.visor = 0
@@ -253,6 +309,41 @@ static func script_2_1() -> Array[Step]:
 		S.say("voice", "NOBODY SAID ANYTHING TO YOU."),
 		S.say("zampano", "THERE WAS A CITY, AND IT WAS ALWAYS ONE STEP AWAY.", {"remembered": true}),
 	]
+
+
+## 2.1: where the columns stand after their step (no treat there).
+static func _column_steps() -> Array[SvProjection.Vec2]:
+	var out: Array[SvProjection.Vec2] = []
+	for t: Array in Ch2.COLUMN_TILES:
+		out.append(SvProjection.Vec2.new(float(t[0]) + DreamColumns.STEP_X + 0.5, float(t[1]) + DreamColumns.STEP_Y + 0.5))
+	return out
+
+
+## 2.1: the door whose voices he comes to: the corridor's within DOOR_RANGE, the court's once he is past the first row of columns; null: none.
+static func _door_near(p: Zampano) -> SvProjection.Vec2:
+	if p.gx > Ch2.COURT_LEFT and p.gy < Ch2.COURT_FOOT and p.gx + p.gy < Ch2.COURT_DOOR_LINE:
+		return SvProjection.Vec2.new(float(Ch2.COURT_HOUSE[0]) + 0.5, float(Ch2.COURT_HOUSE[1]) + 0.5)
+	if JsMath.hypot(p.gx - Ch2.DOOR_X, p.gy - Ch2.DOOR_Y) < Ch2.DOOR_RANGE:
+		return SvProjection.Vec2.new(Ch2.DOOR_X, Ch2.DOOR_Y)
+	return null
+
+
+## 2.1's shorter way: a row steps as he comes up to it; a column he walks into throws him back and the helmet drops.
+static func _among_the_columns(ctx: StoryScene, w: WalkStep.WalkState, columns: DreamColumns, dt: float) -> void:
+	var p: Zampano = ctx.player
+	var q: GameMap.MapProp = columns.knocked(p, ctx.visor < Ch2.HELMET_UP)
+	if q != null:
+		p.bounce(p.gx - q.x, p.gy - q.y)
+		ctx.visor = Config.STORY.VISOR.MAX
+		w.data["bow"] = JsMath.max(float(w.data["bow"]), Config.STORY.COLUMNS.KNOCK)
+		ctx.shake(1.5)
+		ctx.game.audio.play("clang")
+	if columns.update(p, ctx.world.map, dt):
+		# Stone on stone: a low thud.
+		ctx.game.audio.play("beatDrum", {"rate": 0.6})
+		if not w.data.get("stepped", false):
+			w.data["stepped"] = true
+			ctx.notice("THE COLUMNS TAKE A STEP", C.cyan)
 
 
 ## The gate along the line from marker 1 through its home, `slide` of GATE_SLIDE of the way to GATE_STEP tiles past it.

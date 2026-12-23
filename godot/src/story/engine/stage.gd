@@ -61,7 +61,7 @@ func set_stage(key: String, opts: Dictionary) -> World:
 	_exit_landmarks.clear()
 	_bad_spots.clear()
 	var def: StoryMaps.StoryMap = StoryMaps.STORY_MAPS[key]
-	var level: Level.LevelData = Level.parse_ascii_map(def.rows, def.base, false)
+	var level: Level.LevelData = Level.parse_ascii_map(StoryStage.rows_with(def.rows, opts.get("tiles", [])), def.base, false)
 	var skin_key: Variant = opts.get("skinKey")
 	var skin: String = costume(skin_key if skin_key != null else ("zampano" if opts.get("skin") == "plain" else Costumes.dream_skin()))
 	StoryStage._ensure_characters_now([skin])
@@ -71,6 +71,8 @@ func set_stage(key: String, opts: Dictionary) -> World:
 	wo.player_skin = skin
 	wo.forest = true
 	wo.floor_design = EnvironmentArt.floor_design_for_map(chapter, key, palette, level)
+	if opts.has("tiles"):
+		wo.floor_design = StoryStage.design_without(wo.floor_design, Level.parse_ascii_map(def.rows, def.base, false), level)
 	# The curve as the TS's `() => this.scene.game.worldCurve()`: the Game's bound method (a lambda holding the scene
 	# would be a cycle never freed: docs/godot-port design note of phase 07, section 4).
 	wo.curve = scene.game.world_curve
@@ -107,6 +109,28 @@ func set_stage(key: String, opts: Dictionary) -> World:
 		w.player.face(face)
 	w.snap_camera()
 	return w
+
+
+## Godot-only (StageOptions' `tiles`): the stage's rows with a scene's own tiles over them, [i, j, symbol] each.
+static func rows_with(rows: PackedStringArray, tiles: Array) -> PackedStringArray:
+	var out: PackedStringArray = rows.duplicate()
+	for t: Array in tiles:
+		var row: String = out[t[1]]
+		row[int(t[0])] = str(t[2])
+		out[t[1]] = row
+	return out
+
+
+## Godot-only (StageOptions' `tiles`): the floor design without the tiles whose ground is no longer the one it was drawn for (they show their
+## zone's own material); null for none.
+static func design_without(design: EnvironmentArt.FloorDesign, was: Level.LevelData, now: Level.LevelData) -> EnvironmentArt.FloorDesign:
+	if design == null:
+		return null
+	var tiles: Dictionary[String, String] = design.tiles.duplicate()
+	for k: int in now.ground.size():
+		if now.ground[k] != was.ground[k]:
+			tiles.erase(JsNumber.to_str(k))
+	return EnvironmentArt.FloorDesign.new(design.environment, design.width, design.height, tiles)
 
 
 ## Grid center of a marker digit, 'S', 'E', or an explicit [x, y].
