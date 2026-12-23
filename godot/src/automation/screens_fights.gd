@@ -573,6 +573,44 @@ func scenario_chests() -> bool:
 	return true
 
 
+## 7.6's way out: the carpet shut before him (c7-axes-shut), the side door (c7-axes-door), the axe-men stepping in as he passes (c7-axes-garden,
+## c7-axes-hall), the last stretch to the door (c7-axes-out), and stopped by a hand (c7-axes-stopped).
+func scenario_axes() -> bool:
+	for stopped: bool in [false, true]:
+		if not open_game("?story=7.6"):
+			return false
+		# In first (the walk out is over at once for one who still stands at the door), then the lines skipped.
+		skip_to("WalkStep")
+		joystick_walk("4", 9000, 1.0)
+		wait(300)
+		skip_to("WalkStep")
+		wait(700)
+		if stopped:
+			joystick_walk([7.5, 12.0], 1500, 0.4)
+			if not await shot("c7-axes-stopped"):
+				return false
+			close_page()
+			continue
+		if not await shot("c7-axes-shut"):
+			return false
+		# [the way, the shot at its end]
+		var legs: Array[Array] = [
+			[[[14.4, 4.6]], "c7-axes-door"], [[[16.4, 5.8], [17.0, 8.8], [18.6, 12.8]], "c7-axes-garden"],
+			[[[18.5, 21.1]], "c7-axes-hall"],
+			[[[18.3, 22.8], [19.1, 24.2], [18.0, 26.4], [15.9, 27.8], [12.4, 28.2]], "c7-axes-out"],
+		]
+		for leg: Array in legs:
+			# Through the garden by hand: the stick's long steps meet the axe-men there.
+			if leg[1] == "c7-axes-hall":
+				(r.top() as StoryScene).player.set_grid_position(18.6, 18.6)
+			for q: Array in leg[0]:
+				joystick_walk(q, 6000, 0.6)
+			if not await shot(str(leg[1])):
+				return false
+		close_page()
+	return true
+
+
 ## 7.5's way home through the fire: the learned street burning before them (c7-fire-street), the middle one too
 ## (c7-fire-too), the pointer to the next street (c7-fire-pointer), the fires of the way round, west and under the walls
 ## (c7-fire-west, c7-fire-walls), and the gate from below (c7-fire-home).

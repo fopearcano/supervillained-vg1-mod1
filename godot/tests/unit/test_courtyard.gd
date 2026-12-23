@@ -1195,44 +1195,276 @@ func test_7_6_no_treat_lies_in_the_throne_room_and_nothing_turns_him_aside() -> 
 	_end(r)
 
 
-func test_7_6_running_on_either_leg_puts_him_back_at_the_door_with_the_warning_and_a_walk_goes_through() -> void:
-	for leg: int in [0, 1]:
-		var r: Run = _begin()
-		var scene: LogScene = _scene(r, 6)
-		var w: WalkStep = _to_walk(r, WALK_IN, 2000, [])
-		if leg == 1:
-			scene.pilot = r.pilot_on
-			w = _to_walk(r, WALK_OUT, 6000, [])
-		check(w != null, "leg %d: the walk begins" % leg)
-		if w == null:
-			_end(r)
+## The walk out, just begun, the pilot off.
+func _way_out(r: Run) -> WalkStep:
+	var scene: LogScene = _scene(r, 6)
+	_to_walk(r, WALK_IN, 2000, [])
+	scene.pilot = r.pilot_on
+	var w: WalkStep = _to_walk(r, WALK_OUT, 6000, [])
+	scene.pilot = null
+	check(w != null, "the walk out begins")
+	return w
+
+
+func _caught(r: Run) -> int:
+	return int(r.scene.metrics["caught"])
+
+
+## Walks along `way` (points) until it is walked, he is stopped or the walk ends; true when all of it was walked.
+func _walk_along(r: Run, way: Array, limit: int = 1200) -> bool:
+	var before: int = _caught(r)
+	var w: WalkStep = _walk(r.scene)
+	var leg: int = 0
+	for k: int in limit:
+		if leg == way.size():
+			return true
+		if _caught(r) > before or _walk(r.scene) != w:
+			return false
+		_push(r, float(way[leg][0]), float(way[leg][1]), false)
+		_step(r)
+		if JsMath.hypot(r.scene.player.gx - float(way[leg][0]), r.scene.player.gy - float(way[leg][1])) < 0.4:
+			leg += 1
+	return leg == way.size()
+
+
+## A player who follows the pointer at a walk and turns away from whoever of the axe-men is within `sees` tiles, thinking again every `lag`
+## steps: how often he was stopped before he was out (-1: never out).
+func _player_out(r: Run, w: WalkStep, sees: float, lag: int) -> int:
+	var scene: LogScene = r.scene
+	_behind = 0.0
+	var aim: Array[float] = [0.0, 0.0]
+	for t: int in 6000:
+		if _has_shown(scene, "NIGHT"):
+			return _caught(r)
+		if _walk(scene) != w:
+			_step(r)
 			continue
-		var start: SvProjection.Vec2 = scene.marker("S")
-		var goal: SvProjection.Vec2 = scene.marker("4") if leg == 0 else start
-		if leg == 1:
-			_put(r, scene.marker("4").x, scene.marker("4").y, 5)
-		# Run: the card, and back at S.
-		var ran_before: float = float(scene.metrics["ran"])
-		for k: int in 400:
-			_push(r, goal.x, goal.y, true)
+		var p: Zampano = scene.player
+		_behind = maxf(_behind, _envoys_behind(scene))
+		if t % lag == 0:
+			var at: SvProjection.Vec2 = ((w._def["pointer"] as Callable).call(scene, w.w) as Dictionary)["at"]
+			var l: float = JsMath.max(0.01, JsMath.hypot(at.x - p.gx, at.y - p.gy))
+			aim = [(at.x - p.gx) / l, (at.y - p.gy) / l]
+			for a: Actor in scene.actors.values():
+				var d: float = JsMath.hypot(a.gx - p.gx, a.gy - p.gy)
+				if a.hostile and d < sees:
+					aim[0] -= (a.gx - p.gx) / d * 1.6 * (sees - d) / sees
+					aim[1] -= (a.gy - p.gy) / d * 1.6 * (sees - d) / sees
+		_push(r, p.gx + aim[0] * 3.0, p.gy + aim[1] * 3.0, false)
+		_step(r)
+	return -1
+
+
+## How far from him the farther envoy is, and the most of it on the last `_player_out`.
+var _behind: float = 0.0
+func _envoys_behind(scene: LogScene) -> float:
+	var far: float = 0.0
+	for n: String in ["envoy", "envoy2"]:
+		far = maxf(far, JsMath.hypot(scene.actor(n).gx - scene.player.gx, scene.actor(n).gy - scene.player.gy))
+	return far
+
+
+func _posts_kept(scene: LogScene) -> bool:
+	for d: Dictionary in Ch7.WAY_OUT["bars"] + Ch7.WAY_OUT["posts"]:
+		var post: SvProjection.Vec2 = AxeMen._post(d)
+		var a: Actor = scene.actor(d["name"])
+		if JsMath.hypot(a.gx - post.x, a.gy - post.y) > 0.6:
+			return false
+	return true
+
+
+const LIBRARY: Array = [[14.4, 4.5], [15.3, 6.8]]
+const GARDEN: Array = [[14.4, 4.5], [16.8, 7.4], [18.5, 10.6], [18.9, 12.9]]
+
+
+func test_7_6_running_in_puts_him_back_at_the_door_and_running_out_at_the_last_doorway_never_at_the_door_he_makes_for() -> void:
+	# [the walk, what he had walked, where he is put back]
+	for c: Array in [["in", [], [7.5, 28.5]], ["out", [], [7.5, 8.5]], ["out", LIBRARY, [15.5, 4.5]], ["out", GARDEN, [18.5, 11.0]]]:
+		var r: Run = _begin()
+		var w: WalkStep = null
+		if c[0] == "in":
+			_scene(r, 6)
+			w = _to_walk(r, WALK_IN, 2000, [])
+		else:
+			w = _way_out(r)
+		var scene: LogScene = r.scene
+		var what: String = "%s, %d legs on" % [c[0], (c[1] as Array).size()]
+		check(_walk_along(r, c[1]), "%s: there" % what)
+		for k: int in 90:
+			_push(r, scene.player.gx, scene.player.gy - (3.0 if c[0] == "in" else -3.0), true)
 			_step(r)
-			if float(scene.metrics["ran"]) > ran_before:
+			if float(scene.metrics["ran"]) > 0.0:
 				break
-		check(float(scene.metrics["ran"]) > ran_before, "leg %d: running is counted" % leg)
-		_drive(r, func() -> bool: return _has_shown(scene, YOU_RAN), 200, [])
-		check(_has_shown(scene, YOU_RAN), "leg %d: ENVOYS DO NOT RUN. AGAIN." % leg)
-		_drive(r, func() -> bool: return _walk(scene) != null and JsMath.hypot(scene.player.gx - start.x, scene.player.gy - start.y) < 1.0, 400, [])
-		check(JsMath.hypot(scene.player.gx - start.x, scene.player.gy - start.y) < 1.0, "leg %d: back at S" % leg)
-		# At a walk it goes through.
+		check_eq(scene.metrics["ran"], 1.0, "%s: running is counted" % what)
 		_stand(r)
-		var went: bool = false
-		for k: int in 2500:
-			_push(r, goal.x, goal.y, false)
+		_drive(r, func() -> bool: return _walk(scene) == w, 400, [])
+		check(_has_shown(scene, YOU_RAN), "%s: ENVOYS DO NOT RUN. AGAIN." % what)
+		check(_walk(scene) == w and JsMath.hypot(scene.player.gx - float(c[2][0]), scene.player.gy - float(c[2][1])) < 0.5,
+			"%s: back at %s (%.1f, %.1f)" % [what, str(c[2]), scene.player.gx, scene.player.gy])
+		if c[0] == "in":
+			for k: int in 900:
+				_push(r, scene.marker("4").x, scene.marker("4").y, false)
+				_step(r)
+				if _walk(scene) != w:
+					break
+			check(_walk(scene) != w, "in: at a walk he goes through")
+		else:
+			check(_posts_kept(scene), "%s: the axe-men are at their posts again" % what)
+			check(_player_out(r, w, 2.2, 18) >= 0, "%s: at a walk he goes through" % what)
+		_end(r)
+
+
+func test_7_6_the_axe_men_are_part_of_the_room_until_the_words_are_said_and_again_when_he_is_out() -> void:
+	var r: Run = _begin()
+	var scene: LogScene = _scene(r, 6)
+	_to_walk(r, WALK_IN, 2000, [])
+	var harmless: Callable = func() -> bool: return scene.actors.values().all(func(a: Actor) -> bool: return not a.hostile)
+	scene.pilot = r.pilot_on
+	var quiet: Array = [true]
+	var w: Array = [null]
+	_drive(r, func() -> bool:
+		w[0] = _walk(scene)
+		if w[0] != null and w[0]._def["objective"] == WALK_OUT:
+			return true
+		quiet[0] = quiet[0] and harmless.call()
+		return false, 6000, [])
+	check(quiet[0], "nobody stops him on the way in or during the words")
+	# In plain sight, those of the rooms (the ones in the openings stand between the wall's blocks, which cover a part of them).
+	var men: Array[Entity] = []
+	for a: Actor in scene.actors.values():
+		men.append(a)
+	for n: String in ["b0", "b1", "b2", "a0", "a1", "a2", "a3", "a4"]:
+		check(scene.actors.has(n), "%s stands there from the start" % n)
+		var a: Actor = scene.actor(n)
+		var post: SvProjection.Vec2 = AxeMen._post((Ch7.WAY_OUT["bars"] + Ch7.WAY_OUT["posts"]).filter(func(d: Dictionary) -> bool: return d["name"] == n)[0])
+		check(not scene.world.map.circle_blocked(post.x, post.y, 0.2), "%s has room" % n)
+		check(n.begins_with("b") or not scene.world.hides_spot(post.x, post.y, a.cull_box, men), "%s is in plain sight" % n)
+	_drive(r, func() -> bool: return _has_shown(scene, "NIGHT"), 6000, [])
+	check(harmless.call(), "nor once he is out")
+	for a: Actor in scene.actors.values():
+		if a.who == "varangian":
+			check_eq(a.behavior.get("kind"), "idle", "they stand still behind him")
+	for n: String in ["envoy", "envoy2"]:
+		var a: Actor = scene.actor(n)
+		check(JsMath.hypot(a.gx - scene.player.gx, a.gy - scene.player.gy) < 5.0, "%s came out with him" % n)
+	_end(r)
+
+
+func test_7_6_the_carpet_and_the_halls_side_openings_are_shut_to_a_walk() -> void:
+	for x: float in [1.5, 4.0, 7.5, 10.0, 13.5]:
+		var r: Run = _begin()
+		_way_out(r)
+		check(not _walk_along(r, [[x, 8.8], [x, 14.0]]) and _caught(r) == 1, "down the hall at %.1f: stopped" % x)
+		check(r.scene.player.gy < 11.0, "before he is past them (%.1f)" % r.scene.player.gy)
+		_end(r)
+	# [the opening, where he stands before it, through it]
+	for c: Array in [["b0", [15.4, 10.9], [12.8, 10.9]], ["b0", [15.4, 11.6], [12.8, 11.6]], ["b1", [15.4, 17.5], [12.8, 17.5]],
+			["b1", [15.4, 18.6], [12.8, 18.6]], ["b2", [15.4, 24.5], [12.8, 24.5]], ["b2", [15.4, 25.6], [12.8, 25.6]]]:
+		var r: Run = _begin()
+		_way_out(r)
+		# Only the one who bars it: the rooms' own are held at their posts by sending them off the way.
+		for d: Dictionary in Ch7.WAY_OUT["posts"]:
+			r.scene.actor(d["name"]).set_grid_position(2.0, 27.5)
+		_put(r, float(c[1][0]), float(c[1][1]), 1)
+		check(not _walk_along(r, [c[2]], 200) and _caught(r) == 1, "%s at %s: stopped" % [c[0], str(c[1])])
+		check(r.scene.player.gx > 14.0 or _walk(r.scene) == null, "%s: not through" % c[0])
+		_end(r)
+
+
+func test_7_6_who_stays_is_stopped_and_starts_again_at_the_last_doorway_and_they_let_him_nearer_each_time() -> void:
+	# [what he had walked, where he starts again, the most seconds he may stand]
+	for c: Array in [[[], [7.5, 8.5], 20.0], [GARDEN, [18.5, 11.0], 6.0]]:
+		var r: Run = _begin()
+		var w: WalkStep = _way_out(r)
+		var scene: LogScene = r.scene
+		check(_walk_along(r, c[0]), "there")
+		_stand(r)
+		var t: int = 0
+		while _caught(r) == 0 and t < 1500:
 			_step(r)
-			if _walk(scene) != w:
-				went = true
+			t += 1
+		check_eq(_caught(r), 1, "he stood there: stopped")
+		check(t / 60.0 > 1.0 and t / 60.0 < float(c[2]), "after %.1f s" % (t / 60.0))
+		_drive(r, func() -> bool: return _walk(scene) == w, 400, [])
+		check(_has_shown(scene, "THE AXES CROSS / BACK TO THE LAST DOORWAY. KEEP WALKING."), "the card: %s" % str(_shown(scene)))
+		check(JsMath.hypot(scene.player.gx - float(c[1][0]), scene.player.gy - float(c[1][1])) < 0.5, "back at %s" % str(c[1]))
+		check(_posts_kept(scene), "and they at their posts")
+		for n: String in ["envoy", "envoy2"]:
+			var a: Actor = scene.actor(n)
+			check(JsMath.hypot(a.gx - scene.player.gx, a.gy - scene.player.gy) < 2.5, "%s beside him" % n)
+		# They wait for him to come near again, whoever had left his post.
+		for k: int in 60:
+			_step(r)
+		for d: Dictionary in Ch7.WAY_OUT["posts"]:
+			if not d.has("late"):
+				var a: Actor = scene.actor(d["name"])
+				check(JsMath.hypot(a.gx - float(d["at"][0]), a.gy - float(d["at"][1])) < 0.1, "%s waits" % d["name"])
+		_end(r)
+	var guards: AxeMen = AxeMen.new(Ch7.WAY_OUT)
+	var r: Run = _begin()
+	_way_out(r)
+	var was: float = guards._notice
+	guards.back(r.scene)
+	guards.back(r.scene)
+	check_near(guards._notice, was * Config.STORY.AXE_MEN.EASE * Config.STORY.AXE_MEN.EASE, "nearer each time")
+	check(Config.STORY.AXE_MEN.EASE < 1.0, "really nearer")
+	_end(r)
+
+
+func test_7_6_steering_round_them_goes_out_on_every_difficulty_and_only_following_the_arrow_does_not() -> void:
+	for level: String in Config.DIFFICULTIES:
+		check(Config.STORY.AXE_MEN.SPEED * float(Config.DIFFICULTY.LEVELS[level]["FOE_SPEED"]) < Config.PLAYER.WALK_SPEED * 0.7, "%s: slower than his walk" % level)
+		for c: Array in [[3.0, 12], [2.2, 18]]:
+			var r: Run = _begin()
+			r.game.difficulty = level
+			var w: WalkStep = _way_out(r)
+			var stops: int = _player_out(r, w, c[0], c[1])
+			check(stops >= 0 and stops <= 3, "%s, sees %.1f: out, stopped %d times" % [level, c[0], stops])
+			check_eq(r.scene.metrics["ran"], 0.0, "%s: without running" % level)
+			check(_behind < 5.0, "%s, sees %.1f: the envoys kept up (%.1f)" % [level, c[0], _behind])
+			_end(r)
+	var r2: Run = _begin()
+	var w2: WalkStep = _way_out(r2)
+	var blind: int = _player_out(r2, w2, 0.01, 12)
+	check(blind >= 1, "who looks only at the arrow is stopped (%d)" % blind)
+	_end(r2)
+
+
+func test_7_6_the_pointer_names_the_rooms_and_the_pilot_walks_through_them_without_a_run() -> void:
+	for level: String in Config.DIFFICULTIES:
+		var r: Run = _begin()
+		r.game.difficulty = level
+		var w: WalkStep = _way_out(r)
+		var scene: LogScene = r.scene
+		scene.pilot = r.pilot_on
+		var names: Array = []
+		var rooms: Dictionary = {}
+		var speeds: Dictionary = {}
+		var behind: float = 0.0
+		for k: int in 6000:
+			if _has_shown(scene, "NIGHT"):
 				break
-		check(went, "leg %d: at a walk it reaches the goal" % leg)
+			if _walk(scene) == w:
+				var label: String = str(((w._def["pointer"] as Callable).call(scene, w.w) as Dictionary)["label"])
+				if names.is_empty() or names[-1] != label:
+					names.append(label)
+				for d: Dictionary in Ch7.WAY_OUT["posts"]:
+					var b: Dictionary = scene.actor(d["name"]).behavior
+					if b.get("kind") == "goto":
+						speeds[b["speed"]] = true
+				behind = maxf(behind, _envoys_behind(scene))
+				if scene.player.gx > 14.8:
+					rooms["library" if scene.player.gy < 10.0 else ("garden" if scene.player.gy > 13.0 and scene.player.gy < 20.0 else ("hall" if scene.player.gy > 21.0 else "between"))] = true
+			_step(r)
+		check(_has_shown(scene, "NIGHT"), "%s: the pilot is out" % level)
+		check_eq(names, ["THE SIDE DOOR", "THE GARDEN", "THE FAR HALL", "THE DOOR"], "%s: the way, room by room" % level)
+		for room: String in ["library", "garden", "hall"]:
+			check(rooms.has(room), "%s: through the %s" % [level, room])
+		check_eq(speeds.keys(), [Config.STORY.AXE_MEN.SPEED * float(Config.DIFFICULTY.LEVELS[level]["FOE_SPEED"])], "%s: they step at its pace" % level)
+		check(behind < 5.0, "%s: the envoys come round the wall after him (%.1f)" % [level, behind])
+		check_eq(scene.metrics["ran"], 0.0, "%s: it never runs" % level)
+		check(_caught(r) <= 2, "%s: stopped %d times" % [level, _caught(r)])
+		check_eq(_count_of(_noticed(scene), "THE CARPET IS SHUT. BY THE SIDE DOOR!"), 1, "%s: told once" % level)
 		_end(r)
 
 
@@ -1253,6 +1485,16 @@ func test_7_6_the_light_stick_hint_comes_once_per_walk_on_touch_with_a_stick_run
 		for k: int in 120:
 			_step(r)
 		check_eq(_count_of(_noticed(scene), "PUSH LIGHTLY: A FULL PUSH RUNS"), 1 if touch else 0, "and not again")
+		_end(r)
+		# And on the way out, once more.
+		r = _begin()
+		r.game.settings.controls.run = "stick"
+		_way_out(r)
+		var before: int = _count_of(_noticed(r.scene), "PUSH LIGHTLY: A FULL PUSH RUNS")
+		r.game.input.using_touch = touch
+		for k: int in 80:
+			_step(r)
+		check_eq(_count_of(_noticed(r.scene), "PUSH LIGHTLY: A FULL PUSH RUNS") - before, 1 if touch else 0, "out, touch %s" % str(touch))
 		_end(r)
 
 
@@ -1281,6 +1523,8 @@ func test_the_new_cards_notices_and_objectives_of_the_three_scenes_fit_the_view_
 		["NIGHT", "THE VENETIANS TOW THE FIRE SHIPS CLEAR."],
 		["JANUARY 1204", "ALEXIOS IV IS STRANGLED. ISAAC II DIES. MOURTZOUPHLOS IS ALEXIOS V."],
 		["THE GATES CLOSE", ""],
+		["YOU RAN", "ENVOYS DO NOT RUN. AGAIN."],
+		["THE AXES CROSS", "BACK TO THE LAST DOORWAY. KEEP WALKING."],
 	]
 	var r: Run = _begin()
 	for v: Array in VIEWS:
@@ -1296,7 +1540,8 @@ func test_the_new_cards_notices_and_objectives_of_the_three_scenes_fit_the_view_
 			check(bottom < layer.tap.position.y, "%s: above the TAP line (%.0f < %.0f)" % [label, bottom, layer.tap.position.y])
 			layer.root.free()
 	_end(r)
-	var notices: Array[String] = [NOT_THAT_WAY, THIS_ONE_TOO, "SHE CANNOT KEEP UP IN THE SMOKE. SLOW DOWN", "PUSH LIGHTLY: A FULL PUSH RUNS"]
+	var notices: Array[String] = [NOT_THAT_WAY, THIS_ONE_TOO, "SHE CANNOT KEEP UP IN THE SMOKE. SLOW DOWN", "PUSH LIGHTLY: A FULL PUSH RUNS",
+		"THE CARPET IS SHUT. BY THE SIDE DOOR!"]
 	for v: Array in VIEWS:
 		for text: String in notices:
 			var q: Run = _begin()

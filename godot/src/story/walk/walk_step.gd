@@ -942,7 +942,9 @@ func _pilot_move(ctx: StoryScene, pl: Autopilot, hint: Variant, fight: PilotFigh
 			if JsMath.hypot(q.x - (i + 0.5), q.y - (j + 0.5)) < Config.COMBAT.TRICK.PILOT_CLEAR:
 				d += Config.COMBAT.TRICK.PILOT_COST
 		return d
+	# `walk` in the scene's hint: he may run and must not (7.6).
 	var run: bool = (not _truthy(_def.get("pace")) and not _truthy(_def.get("noRun")) and not fight.guard
+		and not (hint != null and _truthy(hint.get("walk")))
 		and (fight.dodge != null or hostiles.size() > 0 or _fire_on or (hint != null and _truthy(hint.get("run")))))
 	var arrive: float = 0.3
 	if fight.dodge != null:

@@ -655,6 +655,12 @@ class STORY:
 		const WITH: float = 2.2
 		const BEHIND: float = 6.0
 		const WAIT: float = 6.0
+	class AXE_MEN:
+		const SPEED: float = 2.1
+		const BAR_SPEED: float = 6.0
+		const NOTICE: float = 3.4
+		const EASE: float = 0.85
+		const LATE: float = 10.0
 	class LULL:
 		const TALK: Array[float] = [2.4, 3.4]
 		const QUIET: Array[float] = [1.4, 2.1]

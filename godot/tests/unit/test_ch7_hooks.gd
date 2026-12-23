@@ -130,18 +130,21 @@ const RECAST: Dictionary = {"family": "greek"}
 ## SV-Bowl prompt 09 (7.4 to 7.6): Watson's warning is a popup in the visit's walk, the pilgrims cry once in the Embolos.
 const ADDED_SAYS: Array[String] = ["FLANDERS FIRST!", "VISITORS NOW, MAN. DO NOT TOUCH.", "BURN IT!", "EVEN NOW, SIGNOR VILLANO."]
 ## What the rewrite put on the stage that the TS did not, by case (actor names): 7.4's household woman in the courtyard, the pilgrims and the
-## neighbour in the Embolos in the escort.
-const ADDED_ACTORS: Dictionary = {"7.4-visit": ["woman"], "7.5-lead": ["mob1", "mob2", "defender"], "7.9-declared": ["woman"], "7.9-kept": ["woman"]}
+## neighbour in the Embolos in the escort; 7.6's axe-men in the hall's side openings and rooms (axe_men.gd: the way out leads past them).
+const AXE_MEN: Array[String] = ["b0", "b1", "b2", "a0", "a1", "a2", "a3", "a4"]
+const ADDED_ACTORS: Dictionary = {"7.6-stick": AXE_MEN, "7.6-hold": AXE_MEN, "7.6-ran": AXE_MEN,
+	"7.4-visit": ["woman"], "7.5-lead": ["mob1", "mob2", "defender"], "7.9-declared": ["woman"], "7.9-kept": ["woman"]}
 ## What the walks keep in their data that the TS did not (the card held back by `Ch4.hold_last_card`, 7.4's warning, the pilgrims' cry).
 const ADDED_DATA: Array[String] = ["cardQueued", "warned", "mobCry", "taunted"]
 ## The draws of the global stream those actors cost (each actor placed draws once: its idle phase), by case.
-const ADDED_DRAWS: Dictionary = {"7.4-visit": 1.0, "7.5-lead": 3.0, "7.9-declared": 1.0, "7.9-kept": 1.0}
+const ADDED_DRAWS: Dictionary = {"7.6-stick": 8.0, "7.6-hold": 8.0, "7.6-ran": 8.0, "7.4-visit": 1.0, "7.5-lead": 3.0, "7.9-declared": 1.0, "7.9-kept": 1.0}
 ## SV-Bowl prompt 11 (7.9): Niketas's gate drawn in the lamp's street (the threshold of 7.4, 7.5 and 7.8), by case (prop kinds).
 const ADDED_PROPS: Dictionary = {"7.9-declared": ["exitLandmark"], "7.9-kept": ["exitLandmark"]}
 ## - "7.9-declared" and "7.9-kept" (SV-Bowl prompt 11) stop where the lamp is picked up: its card is now held (`Ch4.hold_last_card`: STILL
 ##   WARM FROM LAST NIGHT was cut off by the walk's own end), so the walk no longer ends in the update of its pickup and the later ops meet
 ##   another step; test_lamp.gd holds the lamp's card, the carry, both answers and their effects, the hanged knight and the burned quarter.
-const STOP_AT: Dictionary = {"7.3-charge": 35, "7.3-legs": 62, "7.9-declared": 4, "7.9-kept": 2}
+## - "7.6-stick" stops where the walk out begins (op 10): it is another walk now, past the axe-men; test_courtyard.gd holds it, and the hint on it.
+const STOP_AT: Dictionary = {"7.6-stick": 10, "7.3-charge": 35, "7.3-legs": 62, "7.9-declared": 4, "7.9-kept": 2}
 ## - "7.5-chests" (prompt 09): the last chest's card is held (`Ch4.hold_last_card`: the empty chest's apology was cut off when it came last), so
 ##   the walk no longer ends in the update of its last pickup and the case's later ops meet another step; test_courtyard.gd holds the three
 ##   chests, their cards, the empty chest heard last, the carry and the Doge.

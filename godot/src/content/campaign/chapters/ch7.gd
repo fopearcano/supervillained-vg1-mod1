@@ -1049,6 +1049,38 @@ static func _sub_7_6() -> CampaignTypes.SubLevelDef:
 		Ch7.script_7_6)
 
 
+## 7.6's way out (ADAPTATION; axe_men.gd): two of the four on the carpet shut it before him, one more stands in each opening of the hall's side
+## wall, and the way is the side door, the library, the garden and the far hall, to the door from its side. The others stand on one side and
+## the other of those rooms; the two by the throne come after him when he has left it.
+const WAY_OUT: Dictionary = {
+	"who": "varangian",
+	"beside": ["envoy", "envoy2"],
+	"bars": [
+		{"name": "g2", "x": [1.8, 13.2], "y": [10.5, 10.5], "dx": -0.4},
+		{"name": "g3", "x": [1.8, 13.2], "y": [10.5, 10.5], "dx": 0.4},
+		{"name": "b0", "x": [14.3, 14.3], "y": [10.5, 11.5]},
+		{"name": "b1", "x": [14.3, 14.3], "y": [17.5, 18.5]},
+		{"name": "b2", "x": [14.3, 14.3], "y": [24.5, 25.5]},
+	],
+	"posts": [
+		{"name": "g0", "at": [5.5, 6.5], "late": true},
+		{"name": "g1", "at": [9.5, 6.5], "late": true},
+		{"name": "a0", "at": [19.5, 7.5]},
+		{"name": "a1", "at": [16.2, 14.6]},
+		{"name": "a2", "at": [20.9, 16.5]},
+		{"name": "a3", "at": [16.2, 23.4]},
+		{"name": "a4", "at": [20.9, 24.5]},
+	],
+	"ways": [
+		{"at": [15.5, 4.5], "label": "THE SIDE DOOR", "back": [7.5, 8.5], "past_x": 14.8},
+		{"at": [18.5, 13.0], "label": "THE GARDEN", "back": [15.5, 4.5], "past_y": 12.5},
+		{"at": [18.5, 21.0], "label": "THE FAR HALL", "back": [18.5, 11.0], "past_y": 20.5},
+		{"at": [16.0, 27.5], "label": "THE DOOR", "back": [18.5, 20.0], "past_y": 26.8},
+		{"at": [7.5, 28.5], "label": "THE DOOR", "back": [18.5, 20.0]},
+	],
+}
+
+
 static func script_7_6() -> Array[Step]:
 	# With CONTROLS > RUN: PUSH STICK a full push runs: tell a touch player once per walk.
 	var stick_hint: Callable = func(ctx: StoryScene, w: WalkStep.WalkState) -> void:
@@ -1057,11 +1089,14 @@ static func script_7_6() -> Array[Step]:
 		w.data["stickHint"] = true
 		if ctx.game.input.using_touch and ctx.game.settings.controls.run == "stick":
 			ctx.notice("PUSH LIGHTLY: A FULL PUSH RUNS", C.cyan)
-	var run_check: Callable = func(ctx: StoryScene) -> void:
+	# He ran: the card, then back (on the way in, at the door; on the way out the door is where he is going: the last doorway).
+	var run_check: Callable = func(ctx: StoryScene, back: Callable) -> void:
 		if not ctx.player.running:
 			return
 		ctx.metrics["ran"] = float(ctx.metrics["ran"]) + 1
-		ctx.interrupt([S.card("YOU RAN", "ENVOYS DO NOT RUN. AGAIN.", {"color": C.red, "seconds": 1.6}), S.call_fn(func(scene: StoryScene) -> void: scene.player.set_grid_position(scene.marker("S").x, scene.marker("S").y))] as Array[Step])
+		ctx.interrupt([S.card("YOU RAN", "ENVOYS DO NOT RUN. AGAIN.", {"color": C.red, "seconds": 1.6}), S.call_fn(back)] as Array[Step])
+	var to_the_door: Callable = func(scene: StoryScene) -> void: scene.player.set_grid_position(scene.marker("S").x, scene.marker("S").y)
+	var guards: AxeMen = AxeMen.new(Ch7.WAY_OUT)
 	return [
 		S.call_fn(func(ctx: StoryScene) -> void:
 			ctx.set_stage("palace")
@@ -1072,7 +1107,8 @@ static func script_7_6() -> Array[Step]:
 			for k: int in marks.size():
 				ctx.add_actor("g%d" % k, "varangian", marks[k], {"kind": "idle", "face": "player"})
 			ctx.add_actor("envoy", "bagnaskizMarshal", SvProjection.Vec2.new(ctx.marker("S").x - 0.8, ctx.marker("S").y), {"kind": "follow", "target": ctx.player, "distance": 1, "speed": 2.2, "side": -0.8})
-			ctx.add_actor("envoy2", "knight", SvProjection.Vec2.new(ctx.marker("S").x + 0.8, ctx.marker("S").y), {"kind": "follow", "target": ctx.player, "distance": 1, "speed": 2.2, "side": 0.8})),
+			ctx.add_actor("envoy2", "knight", SvProjection.Vec2.new(ctx.marker("S").x + 0.8, ctx.marker("S").y), {"kind": "follow", "target": ctx.player, "distance": 1, "speed": 2.2, "side": 0.8})
+			guards.stand(ctx)),
 		S.walk({
 			"objective": "WALK IN WITH THE ENVOYS. DO NOT RUN.",
 			"goal": {"reach": "4", "radius": 1},
@@ -1080,7 +1116,7 @@ static func script_7_6() -> Array[Step]:
 			"forage": false,
 			"onUpdate": func(ctx: StoryScene, w: WalkStep.WalkState, _dt: float) -> void:
 				stick_hint.call(ctx, w)
-				run_check.call(ctx),
+				run_check.call(ctx, to_the_door),
 		}),
 		S.say("marshal", "YOU SWORE TO PAY. YOU HAVE NOT PAID. WE ARE NO LONGER YOUR FRIENDS."),
 		S.say("prince", "..."),
@@ -1088,9 +1124,26 @@ static func script_7_6() -> Array[Step]:
 			"objective": "WALK OUT AT THE SAME PACE. DO NOT RUN.",
 			"goal": {"reach": "S", "radius": 1, "landmark": Ch7.PALACE_DOOR},
 			"forage": false,
-			"onUpdate": func(ctx: StoryScene, w: WalkStep.WalkState, _dt: float) -> void:
+			# The axe-men close the carpet and step in along the other way (`WAY_OUT`): stopped by a hand, back at the last doorway.
+			"caught": "restart",
+			"caughtText": "THE AXES CROSS",
+			"caughtBack": func(_ctx: StoryScene, _w: WalkStep.WalkState) -> String: return "BACK TO THE LAST DOORWAY. KEEP WALKING.",
+			"onReset": func(ctx: StoryScene, _w: WalkStep.WalkState) -> void: guards.back(ctx),
+			"pointer": func(_ctx: StoryScene, _w: WalkStep.WalkState) -> Variant: return guards.pointer(),
+			"pilot": func(_ctx: StoryScene, _w: WalkStep.WalkState, _pl: Autopilot) -> Variant: return {"target": guards.pointer()["at"], "walk": true},
+			"onUpdate": func(ctx: StoryScene, w: WalkStep.WalkState, dt: float) -> void:
+				if not WalkStep._truthy(w.data.get("shut")):
+					w.data["shut"] = true
+					# In file, round the corners by his trail (STORY.TRAIL; beside him they would be held by the side door's corner): the tall one last,
+					# he would hide the axe-men.
+					for k: int in 2:
+						ctx.actor(["envoy", "envoy2"][k]).set_behavior({"kind": "follow", "target": ctx.player, "distance": [1.1, 2.0][k], "speed": 3, "trail": true})
+					ctx.notice("THE CARPET IS SHUT. BY THE SIDE DOOR!", C.orange)
+				guards.update(ctx, dt)
 				stick_hint.call(ctx, w)
-				run_check.call(ctx),
+				run_check.call(ctx, guards.back)
+				if JsMath.hypot(ctx.player.gx - ctx.marker("S").x, ctx.player.gy - ctx.marker("S").y) < 1.0:
+					guards.stand_down(ctx),
 		}),
 		S.card("NIGHT", "THE VENETIANS TOW THE FIRE SHIPS CLEAR.", {"color": C.red, "seconds": 2.4}),
 		S.card("JANUARY 1204", "ALEXIOS IV IS STRANGLED. ISAAC II DIES. MOURTZOUPHLOS IS ALEXIOS V.", {"color": "#c070f0", "seconds": 2.8}),

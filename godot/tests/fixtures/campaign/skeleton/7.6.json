@@ -3,7 +3,7 @@
 {"t":1,"f":"walk","a":[{"objective":"WALK IN WITH THE ENVOYS. DO NOT RUN.","goal":{"reach":"4","radius":1},"forage":false,"onUpdate":"<fn:onUpdate>"}]},
 {"t":2,"f":"say","a":["marshal","YOU SWORE TO PAY. YOU HAVE NOT PAID. WE ARE NO LONGER YOUR FRIENDS.",{}]},
 {"t":3,"f":"say","a":["prince","...",{}]},
-{"t":4,"f":"walk","a":[{"objective":"WALK OUT AT THE SAME PACE. DO NOT RUN.","goal":{"reach":"S","radius":1,"landmark":{"style":"palace","orientation":"NE"}},"forage":false,"onUpdate":"<fn:onUpdate>"}]},
+{"t":4,"f":"walk","a":[{"objective":"WALK OUT AT THE SAME PACE. DO NOT RUN.","goal":{"reach":"S","radius":1,"landmark":{"style":"palace","orientation":"NE"}},"forage":false,"caught":"restart","caughtText":"THE AXES CROSS","caughtBack":"<fn:caughtBack>","onReset":"<fn:onReset>","pointer":"<fn:pointer>","pilot":"<fn:pilot>","onUpdate":"<fn:onUpdate>"}]},
 {"t":5,"f":"card","a":["NIGHT","THE VENETIANS TOW THE FIRE SHIPS CLEAR.",{"color":"#ff2a3a","seconds":"d:4003333333333333"}]},
 {"t":6,"f":"card","a":["JANUARY 1204","ALEXIOS IV IS STRANGLED. ISAAC II DIES. MOURTZOUPHLOS IS ALEXIOS V.",{"color":"#c070f0","seconds":"d:4006666666666666"}]},
 {"t":7,"f":"call","a":["<fn>"]},

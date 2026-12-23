@@ -7114,3 +7114,21 @@ ledger `STATUS.md`, `FILES.md`, the phases, the working notes). What phase 18 de
   compared at the TS's three places, `TS_CHESTS`); mutation-checked. New screenshots: the scenario `chests` (`c7-chests-*`, upright and sideways). Fixtures by `npm run record-chapters`: `skeleton/7.5.json`, `text/7.5.json` (the last chest is made in a
   hook now, so its card is no longer in the walk's definition: `test_courtyard.gd` holds it), `literals/ch7.json`.
 - **Pending**: whether a person finds the three without help and likes the longer walk.
+
+## The long way out: 7.6 (2026-12-23; the owner asked: "Rework 7.6")
+
+- **Why**: 7.6 was up the carpet and back, about 9 s of walking, and nothing tempted anybody to run, which is what the scene is about. The palace's side rooms were drawn and never used. And running on the way out put him back at the door, which was
+  the way out's goal: whoever ran was rewarded.
+- **What it plays like now** (ADAPTATION; no line, card or ending moved, no value): in, the Marshal's words and the prince's silence as before. Then two of the four axe-men on the carpet shut it before him, sliding along with him, and one more stands in
+  each opening of the hall's side wall. The way is the side door, the library, the garden and the far hall, to the door from its side (the pointer names each). The axe-men of those rooms, one on one side and one on the other, step toward him once he is
+  within 3.4 tiles, at 2.1 tiles/s (his walk is 4.4): the way is to go on, round them, and never to stop. The two by the throne come after him when he leaves it, or after 10 s. A hand on him: THE AXES CROSS / BACK TO THE LAST DOORWAY. KEEP WALKING.;
+  running: YOU RAN, as before, and back at the last doorway too (on the way in: at the door). Each time he is put back they let him come 15 % nearer before they step, so nobody is held there. The Marshal and the knight walk out in file behind him.
+- **New words** (three): THE CARPET IS SHUT. BY THE SIDE DOOR! (a notice), THE AXES CROSS / BACK TO THE LAST DOORWAY. KEEP WALKING. (the card), and the pointer's names (THE SIDE DOOR, THE GARDEN, THE FAR HALL, THE DOOR).
+- **Where it is**: `content/campaign/chapters/axe_men.gd` (`AxeMen`: the bars, the posts, the ways, putting back), its places `Ch7.WAY_OUT`, its numbers `STORY.AXE_MEN` (the difficulty's `FOE_SPEED` scales their step). The palace's map, floor and props
+  are unchanged. A walk's `pilot` hint may say `walk`: the autopilot may run there and must not.
+- **How hard**: measured with made-up players on the three difficulties: who steers round them is out with 0 to 3 stops, who only follows the arrow is stopped at least once, and all of them get out. Every post of the rooms is in plain
+  sight (`World.hides_spot`).
+- **Tests**: `test_courtyard.gd` (running on both legs, the bars at every place of the carpet and in the three openings, who stays, the posts, the envoys in file, three difficulties, the pilot's way), mutation-checked (15 changes, all caught);
+  `test_ch7_hooks.gd`: the TS's cases of 7.6 go on with the eight new men named, "7.6-stick" up to the way out. New screenshots: the scenario `axes` (`c7-axes-*`, upright and sideways). Fixtures: `npm run record-config`, `npm run record-chapters`
+  (`skeleton/7.6.json`, `text/7.6.json`, `literals/ch7.json`).
+- **Pending**: whether a person reads that the carpet is shut and the side door is the way, and feels the wish to run.
