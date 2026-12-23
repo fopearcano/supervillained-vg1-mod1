@@ -957,18 +957,28 @@ static func script_7_5() -> Array[Step]:
 	return [
 		S.stage("city", [], {"at": "8"}),
 		S.carry("A CHEST"),
-		# The card of the chest that ends the walk is heard too (Ch4.hold_last_card): the empty chest's apology was cut off when it came last.
-		S.walk(Ch4.hold_last_card({
+		# The card of the chest that ends the walk is heard too (as Ch4.hold_last_card): the empty chest's apology was cut off when it came last.
+		S.walk({
 			"objective": "CARRY ALEXIOS IV'S FIRST PAYMENT OUT OF THE PALACE.",
 			# The Treat line round 7.4's corner, laid by the walk that lays the stage (the escort lies on it).
 			"treatArcs": Ch7.CORNER_ARCS,
+			# Across the palace: the west garden and out in front of its gate, in either order; then the last, by the harbour (the
+			# Doge's galley), set down only when the two are in, so that the empty one always comes last and the Doge by his ship.
 			"pickups": [
-				# In the Boukoleon's forecourt, the last by its harbour (the Doge's galley).
 				{"at": Ch7.CITY_SPOTS["chests"][0], "kind": "coin", "label": "A CHEST", "text": "FULL. HALF OF IT IS ALREADY THE VENETIANS'."},
 				{"at": Ch7.CITY_SPOTS["chests"][1], "kind": "coin", "label": "ANOTHER CHEST", "text": "HALF FULL. \"THE REST AFTER THE HARVEST.\""},
-				{"at": Ch7.CITY_SPOTS["chests"][2], "kind": "coin", "label": "THE LAST CHEST", "text": "EMPTY, WITH AN APOLOGY IN IT."},
 			],
-		})),
+			"need": 3.0,
+			"onPickup": func(_ctx: StoryScene, _p: Dictionary, w: WalkStep.WalkState) -> void:
+				w.data["cardQueued"] = true
+				if w.collected == 2.0:
+					w.spawn.call({"at": Ch7.CITY_SPOTS["chests"][2], "kind": "coin", "label": "THE LAST CHEST", "text": "EMPTY, WITH AN APOLOGY IN IT."}),
+			"doneWhen": func(_ctx: StoryScene, w: WalkStep.WalkState) -> bool:
+				if w.data.get("cardQueued", false):
+					w.data["cardQueued"] = false
+					return false
+				return true,
+		}),
 		S.drop_carried(),
 		S.call_fn(func(ctx: StoryScene) -> void: ctx.add_actor("doge", "doge", Helpers.in_sight_near(ctx, SvProjection.Vec2.new(ctx.player.gx, ctx.player.gy), Ch7.DOGE_BESIDE), {"kind": "idle", "face": "player"})),
 		S.say("doge", "WE PULLED YOU OUT OF THE MUD, BOY. WE CAN PUT YOU BACK IN IT."),

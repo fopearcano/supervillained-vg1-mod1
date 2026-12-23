@@ -756,6 +756,56 @@ func test_7_5_the_run_in_order_the_payer_named_once_on_the_objective_and_the_cut
 	_end(r)
 
 
+## The three chests across the palace (DECISIONS.md, "The chests across the palace"), the far one first: the last is set down
+## by the harbour only when the other two are in, so the empty one always comes last and the Doge stands by his galley.
+func test_7_5_the_chests_in_the_other_order_the_empty_one_still_last_by_the_harbour() -> void:
+	var r: Run = _begin()
+	var scene: LogScene = _scene(r, 5)
+	var w: WalkStep = _to_walk(r, CHEST_OBJ, 2000, [])
+	check(w != null, "the chests walk begins")
+	if w == null:
+		_end(r)
+		return
+	var spots: Array[SvProjection.Vec2] = []
+	for q: Variant in Ch7.CITY_SPOTS["chests"]:
+		spots.append(scene.marker(q))
+	check(_lie_at(w, [spots[0], spots[1]]), "two chests at the start, the last not yet: %s" % str(_coins(w).size()))
+	for wp: Array in [[15.4, 11.0], [15.4, 27.5], [14.0, 29.0]]:
+		check(_run_to(r, float(wp[0]), float(wp[1]), true, 1500, 0.8), "down the avenue to (%s, %s)" % wp)
+	_run_to(r, spots[1].x, spots[1].y, false, 600, 0.4)
+	check_eq(w.w.collected, 1.0, "the one in front of the gate house")
+	_drive(r, func() -> bool: return _walk(scene) == w, 900, [])
+	check(_lie_at(w, [spots[0]]), "the garden's still there and no other")
+	for wp: Array in [[15.4, 27.5], [15.4, 16.0]]:
+		check(_run_to(r, float(wp[0]), float(wp[1]), true, 1500, 0.8), "back up to (%s, %s)" % wp)
+	_run_to(r, spots[0].x, spots[0].y, false, 900, 0.4)
+	check_eq(w.w.collected, 2.0, "the garden's")
+	check(_lie_at(w, [spots[2]]), "now the last, by the harbour")
+	check_eq(_count_of(_texts(scene), EMPTY_CHEST), 0, "the apology not yet")
+	_drive(r, func() -> bool: return _walk(scene) == w, 900, [])
+	_run_to(r, 15.4, 11.0, true, 1500, 0.8)
+	_run_to(r, spots[2].x, spots[2].y, false, 900, 0.4)
+	check(_drive(r, func() -> bool: return scene.actors.has("doge"), 900, []), "the Doge comes")
+	check_eq(_count_of(_texts(scene), EMPTY_CHEST), 1, "the apology heard, last")
+	if scene.actors.has("doge"):
+		var doge: Actor = scene.actor("doge")
+		check(JsMath.hypot(doge.gx - 23.5, doge.gy - 4.5) < 8, "by his galley (%.1f, %.1f)" % [doge.gx, doge.gy])
+	check(_has_shown(scene, "FULL. HALF OF IT IS ALREADY THE VENETIANS'."), "the full chest")
+	check(_has_shown(scene, "HALF FULL."), "the half-full chest")
+	_end(r)
+
+
+## Whether the walk's things lie exactly at these places, in any order.
+func _lie_at(w: WalkStep, places: Array) -> bool:
+	var got: Array[SvProjection.Vec2] = _coins(w)
+	if got.size() != places.size():
+		return false
+	for q: SvProjection.Vec2 in places:
+		if not got.any(func(g: SvProjection.Vec2) -> bool: return g.x == q.x and g.y == q.y):
+			return false
+	return true
+
+
 func test_7_5_the_treat_line_round_the_corner_lies_on_the_way_the_woman_is_led() -> void:
 	var r: Run = _begin()
 	var scene: LogScene = _scene(r, 5)
@@ -828,7 +878,9 @@ func test_7_5_he_outruns_her_in_the_smoke_the_pointer_turns_back_to_her_he_comes
 	var gate: SvProjection.Vec2 = scene.marker(Ch7.DOORWAY)
 	var woman: Actor = scene.actor("woman")
 	check_eq(_count_of(_noticed(scene), "SHE CANNOT KEEP UP IN THE SMOKE. SLOW DOWN"), 0, "no hint at the start")
-	# Run ahead, full push, along the Mese.
+	# Run ahead, full push, along the Mese; on an empty belly (the Treats of the chests' walk through the garden would have him
+	# squat on the way, and she catches up).
+	Forage.peek(scene)._digestion = Needs.Digestion.new()
 	var behind: bool = false
 	var pointer: Callable = w._def["pointer"]
 	for k: int in 900:

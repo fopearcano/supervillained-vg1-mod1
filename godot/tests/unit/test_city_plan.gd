@@ -286,6 +286,20 @@ func test_keeps_the_7_5_doge_within_sight_of_his_galley_the_last_chest_by_the_bo
 	var d: float = JsMath.hypot(last.x - 23.5, last.y - 4.5)
 	check(d < 7, "the last chest %s from the harbour" % JsNumber.to_str(d))
 
+## Godot-only: 7.5's chests lie apart across the palace (DECISIONS.md, "The chests across the palace"): in the garden, out in
+## front of the gate house, by the harbour; none near where he starts nor near another, so that the payment is a walk.
+func test_7_5_the_chests_lie_apart_across_the_palace() -> void:
+	var at: Array[SvProjection.Vec2] = [_marker("8")]
+	for q: Dictionary in _c().spots["chests"]:
+		at.append(_pt(q))
+	check_eq(at.size(), 4, "three chests")
+	for a: int in at.size():
+		for b: int in range(a + 1, at.size()):
+			var d: float = JsMath.hypot(at[a].x - at[b].x, at[a].y - at[b].y)
+			check(d > 6, "%d and %d are %s apart" % [a, b, JsNumber.to_str(d)])
+	check(at[1].y > 12 and at[1].y < 25, "the first in the garden")
+	check(at[2].y > 27, "the second out in front of the gate house")
+
 # describe('the big Constantinople: its drawings (labelled blocks until the art is delivered)')
 
 ## `bank(dir)`: the manifest's `zones.ch07_constantinople.buildings` ({ image, frames }), or null (the TS's

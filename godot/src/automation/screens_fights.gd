@@ -545,6 +545,34 @@ func _toll_place(k: int) -> Variant:
 
 # --- the fire of 7.5 ----------------------------------------------------------------------------------------------------
 
+## 7.5's three chests across the palace: the start (c7-chests-start), the garden (c7-chests-garden), out by the gate
+## (c7-chests-gate), the last set down (c7-chests-last), by the harbour (c7-chests-harbour), the Doge by his galley (c7-chests-doge).
+func scenario_chests() -> bool:
+	if not open_game("?story=7.5"):
+		return false
+	skip_to("WalkStep", 1)
+	wait(1200)
+	if not await shot("c7-chests-start"):
+		return false
+	# [the way, how long to wait at its end (a chest's card), the shot]
+	var legs: Array[Array] = [
+		[[[12.2, 12.5]], 200, "c7-chests-garden"],
+		[[[10.5, 15.5]], 5000, ""],
+		[[[15.4, 16.5], [15.4, 27.5], [14.0, 29.0]], 200, "c7-chests-gate"],
+		[[[10.5, 29.5]], 5000, "c7-chests-last"],
+		[[[15.4, 27.5], [15.4, 11.5], [17.8, 10.0]], 200, "c7-chests-harbour"],
+		[[[19.5, 9.5]], 5000, "c7-chests-doge"],
+	]
+	for leg: Array in legs:
+		for q: Array in leg[0]:
+			joystick_walk(q, 9000, 0.6)
+		wait(int(leg[1]))
+		if str(leg[2]) != "" and not await shot(str(leg[2])):
+			return false
+	close_page()
+	return true
+
+
 ## 7.5's way home through the fire: the learned street burning before them (c7-fire-street), the middle one too
 ## (c7-fire-too), the pointer to the next street (c7-fire-pointer), the fires of the way round, west and under the walls
 ## (c7-fire-west, c7-fire-walls), and the gate from below (c7-fire-home).

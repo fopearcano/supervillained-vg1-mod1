@@ -211,7 +211,9 @@ rect(21, 7, 25, 8, '^', 'q')              # its quay
 put(23, 4, 'G')                           # the Doge's galley (7.5)
 bld('pharos', 4, 5)                       # the lighthouse on the point
 bld('church2', 6, 7)                      # the Virgin of the Pharos
-spots['chests'] = [[12.5, 9.5], [15.5, 10.5], [19.5, 9.5]]
+# 7.5's chests, apart: in the west garden, out in front of the Chalke, and the last by the harbour. (The garden's south
+# end is behind the gate house and the ranges: a chest there could not be seen.)
+spots['chests'] = [[10.5, 15.5], [10.5, 29.5], [19.5, 9.5]]
 # The halls on their terraces, west of a garden (their arcades face the garden, +i).
 bld('palaceHall', 3, 12)
 bld('octagon', 4, 16)
@@ -950,8 +952,8 @@ def prop(ch, i, j, place):
 def dress():
     # The Boukoleon: the lion seizing a bull, the stone that named the place, on the harbour quay.
     prop('U', 23, 7, 'boukoleon')
-    # Its forecourt: a statue at the corner on the garden side by the harbour (the middle is the
-    # chests' of 7.5; the other corner opens onto the Virgin of the Pharos's forecourt).
+    # Its forecourt: a statue at the corner on the garden side by the harbour (the middle is
+    # open: 7.5 begins there; the other corner opens onto the Virgin of the Pharos's forecourt).
     prop('U', 23, 11, 'boukoleon')
     # The processional way: a column on either portico every 4 tiles, and its last pair at its mouth,
     # behind the statues (the Chalke's forecourt opens beside it).

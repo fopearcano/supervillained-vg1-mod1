@@ -7101,3 +7101,16 @@ ledger `STATUS.md`, `FILES.md`, the phases, the working notes). What phase 18 de
 - **Tests**: `test_courtyard.gd` (each street first; the way round; the pointer; the autopilot; a minute of fire leaves a way home; nobody runs through a burning street, she never stands in fire), `test_follow_trail.gd`, `test_story_hud.gd`; each new rule
   mutation-checked. New screenshots: the scenario `fire` (`c7-fire-*`, upright and sideways). Fixtures by `npm run record-chapters`: `skeleton/7.5.json`, `literals/ch7.json`, `chapters.json` (7.5's source).
 - **Pending**: whether a person finds the way in the smoke, reads her words in time and likes the longer walk.
+
+## The chests across the palace: 7.5's first walk (2026-12-23; the owner asked: "Spread the chests")
+
+- **Why**: the three chests of ALEXIOS IV'S FIRST PAYMENT lay within steps of each other in the Boukoleon's forecourt: 8 tiles, about 2 s for the autopilot, on a palace nobody walked through.
+- **What it plays like now** (ADAPTATION; no line, card, value or ending moved): one chest in the palace's west garden, one out in front of the gate house (the Chalke), in either order; when both are in, the last is set down by the harbour (its place as
+  before) and the arrow turns to it. So he goes down the processional way and back, about 20 s for the autopilot, through the garden's Treats (which a bully comes for). The empty chest is now always the last one, by the Doge's galley, where the Doge
+  is waiting: before, a player could take it first and hear the apology before the full chest.
+- **Where they can lie**: the garden's south half is behind the gate house and the ranges as the camera sees it (a chest there would be hidden), and the planner keeps 2 tiles between a scene's place and a column, a tree or a fountain. The places are
+  `spots['chests']` in `scripts/city/plan.py`; map, buildings, props and floor are unchanged.
+- **Tests**: `test_courtyard.gd` (the far chest first; the last one set down only then; the apology once, last; the Doge by his galley), `test_city_plan.gd` (more than 6 tiles apart), `test_clear_near.gd` (none hidden; the TS's recorded places go on being
+  compared at the TS's three places, `TS_CHESTS`); mutation-checked. New screenshots: the scenario `chests` (`c7-chests-*`, upright and sideways). Fixtures by `npm run record-chapters`: `skeleton/7.5.json`, `text/7.5.json` (the last chest is made in a
+  hook now, so its card is no longer in the walk's definition: `test_courtyard.gd` holds it), `literals/ch7.json`.
+- **Pending**: whether a person finds the three without help and likes the longer walk.

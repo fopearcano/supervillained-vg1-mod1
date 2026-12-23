@@ -254,10 +254,14 @@ func test_is_the_nearest_walkable_tile_when_the_place_is_inside_something_the_vi
 
 # ------------------------------------------------------------------ 7.5: the Doge beside Zampano (inSightNear)
 
-## Every place Zampano can stand as he picks up a chest (the pickup radius, 0.7, and a little slide past it), from every
+## Where the TS's three chests lay, in the Boukoleon's forecourt (spread across the palace since: DECISIONS.md, "The chests
+## across the palace"): the fixture's places are by these, today's places are checked beside them.
+const TS_CHESTS: Array[Dictionary] = [{"x": 12.5, "y": 9.5}, {"x": 15.5, "y": 10.5}, {"x": 19.5, "y": 9.5}]
+
+
+## Every place Zampano can stand as he picks up a chest of `chests` (the pickup radius, 0.7, and a little slide past it), from every
 ## side (the TS's `ends`): [chest index, x, y], the ones where his body fits (PLAYER.RADIUS).
-func _ends() -> Array:
-	var chests: Array = StoryMaps.CITY_PLAN["CITY_SPOTS"]["chests"]
+func _ends(chests: Array) -> Array:
 	var out: Array = []
 	for ci: int in chests.size():
 		var cx: float = float(chests[ci]["x"])
@@ -289,7 +293,7 @@ static func _zampano_at(z: SvProjection.Vec2) -> String:
 func test_7_5_stands_where_his_body_fits_and_no_gate_house_or_wall_drawn_in_front_of_him_covers_him() -> void:
 	var game: Game = _begin()
 	var scene: StoryScene = _city_scene(game)
-	var ends: Array = _ends()
+	var ends: Array = _ends(StoryMaps.CITY_PLAN["CITY_SPOTS"]["chests"])
 	check(ends.size() > 500, "the places by the chests (%d)" % ends.size())
 	var wrong: Array[String] = []
 	var run: Callable = func(w: World) -> void:
@@ -305,6 +309,22 @@ func test_7_5_stands_where_his_body_fits_and_no_gate_house_or_wall_drawn_in_fron
 				wrong.append("%s: the Doge far off at %s" % [_zampano_at(at), there])
 	_with_fake_world(scene, run)
 	check_eq(wrong, [] as Array[String])
+	_free_scene(scene)
+	_end(game)
+
+
+## Godot-only: no gate house, tree or range drawn in front of a chest covers it (its coin's box over the place it lies at).
+func test_7_5_no_chest_lies_hidden() -> void:
+	var game: Game = _begin()
+	var scene: StoryScene = _city_scene(game)
+	var hidden: Array[String] = []
+	var run: Callable = func(w: World) -> void:
+		for q: Dictionary in StoryMaps.CITY_PLAN["CITY_SPOTS"]["chests"]:
+			if w.hides_spot(float(q["x"]), float(q["y"]), Depth.Rect.new(-8, -16, 16, 16)):
+				hidden.append(str(q))
+		check(w.hides_spot(10.5, 21.5, Depth.Rect.new(-8, -16, 16, 16)), "the garden's south end is behind the gate house")
+	_with_fake_world(scene, run)
+	check_eq(hidden, [] as Array[String])
 	_free_scene(scene)
 	_end(game)
 
@@ -365,7 +385,7 @@ func test_7_5_the_doge_s_places_are_the_ts() -> void:
 		check_bits(Ch7.DOGE_BESIDE[k].y, float(offsets[k]["y"]), "DOGE_BESIDE[%d].y" % k)
 	var game: Game = _begin()
 	var scene: StoryScene = _city_scene(game)
-	var ends: Array = _ends()
+	var ends: Array = _ends(TS_CHESTS)
 	var want: Array = fx["ends"]
 	check_eq(ends.size(), want.size(), "the places by the chests: how many")
 	var wrong: Array[String] = []
