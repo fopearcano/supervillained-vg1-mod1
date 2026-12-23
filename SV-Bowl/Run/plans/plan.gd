@@ -55,6 +55,8 @@ func run() -> bool:
 		if not s is WalkStep:
 			continue
 		var walk: WalkStep = s as WalkStep
+		if sc.sub.id == "6.3" and walk._def.has("onAction") and not walk.w.data.has("stragglers"):          # 6.3: Pierre's men stand from its first step on
+			continue
 		if walk.get_instance_id() != last_walk:
 			last_walk = walk.get_instance_id()
 			leg = _leg(sc, walk)
@@ -81,6 +83,9 @@ func run() -> bool:
 		if v != null and not v.rings.is_empty() and v.fallen == (leg["bolts"] as Array).size():
 			var q: SvProjection.Vec2 = v.banner(sc)
 			(leg["bolts"] as Array).append({"banner": [q.x, q.y], "at": v.rings.map(func(r: SvProjection.Vec2) -> Array: return [r.x, r.y])})
+		var men: Stragglers = walk.w.data.get("stragglers") as Stragglers          # 6.3: where a man turned back, how far he got, and where Pierre stopped
+		if men != null:
+			_men(sc, men, leg)
 		if sc.visor - float(leg.get("visor", sc.visor)) > 0.3:          # 2.1: the helmet dropped all at once, a column
 			leg["knocks"] = int(leg.get("knocks", 0)) + 1
 		leg["visor"] = sc.visor
@@ -91,6 +96,27 @@ func run() -> bool:
 				if who != null and k % 30 == 0:
 					(a["path"] as Array).append([snappedf(who.gx, 0.01), snappedf(who.gy, 0.01)])
 	return _write("scenes.json", scenes)
+
+
+func _men(sc: StoryScene, men: Stragglers, leg: Dictionary) -> void:
+	if not leg.has("men"):
+		leg["men"] = men.men.map(func(m: Stragglers.Man) -> Array: return [m.name, sc.actor(m.name).gx, sc.actor(m.name).gy, 2 if m.def.has("asleep") else 1])
+		leg["strays"] = []
+		leg["stops"] = []
+	var pierre: Actor = sc.actor("pierre")
+	if men.stop >= (leg["stops"] as Array).size():
+		(leg["stops"] as Array).append([pierre.gx, pierre.gy])
+	var out: Array = leg["strays"]
+	for m: Stragglers.Man in men.men:
+		var at: Array = [snappedf(sc.actor(m.name).gx, 0.01), snappedf(sc.actor(m.name).gy, 0.01)]
+		var open: Array = out.filter(func(q: Dictionary) -> bool: return q["name"] == m.name and not q.has("end"))
+		if m.state == "astray":
+			if open.is_empty():
+				open = [{"name": m.name, "path": [], "to": m.way.back()}]
+				out.append(open[0])
+			(open[0]["path"] as Array).append(at)
+		elif not open.is_empty():
+			open[0]["end"] = m.state
 
 
 func _leg(sc: StoryScene, walk: WalkStep) -> Dictionary:

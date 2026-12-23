@@ -77,9 +77,9 @@ p('6.1', 'winter', 'Short rations: round the tents', 'Take the rations round thr
 p('6.2', 'winter', 'A prince on credit', 'Follow a rumour from the cook to the council tent, then put the offer in order in the rumour game.',
   'It is the same map and nearly the same path as the walk just before it in 6.1.',
   'start him at the other end, or let the rumour cross the camp on the right, which neither walk enters.')
-p('6.3', 'island', 'On their knees at Corfu: the camp', 'Follow Pierre to the camp of those who want to stay, and answer him.',
-  'A short diagonal of 17 tiles. The wood, the lagoon and the southern beach are never seen.',
-  'let Pierre go the long way, round the lagoon, talking to two groups before he asks.', prince='The young Alexios')
+p('6.3', 'island', 'On their knees at Corfu: the camp', 'Follow Pierre the long way to the camp of those who want to stay. Call six of his men with a bark, and bring back the ones who turn away.',
+  'It used to be a short diagonal of 17 tiles. Now Pierre goes by the southern shore and the wood, and stops at each for three of his men, who fall in behind him. The dashed red arrows are the ways they turn back: one after the shore, one after the wood, then two at once before the camp. A bark beside a man brings him back; one who gets away is missing from the camp, and nothing worse. I would leave it as it is until someone has played it.',
+  prince='The young Alexios', stranger='Barefoot man', clerkA='Clerk', cellarer='Cellarer', preacher='Preacher', burgher='Burgher', crowdA='The sleeper')
 p('6.3', 'corfu', 'On their knees at Corfu: the stores', 'Load 20 stores out of 22: water from the springs, biscuit from the town.',
   'The walk pulls to the wood and the town, and the route hardly touches the shore where the fleet lies. Jack and Watson each spoil one area.',
   'bring the stores to the boats in loads instead of all at the end, so the shore comes into play.')
@@ -121,6 +121,6 @@ p('8.4', 'longWayRound', 'At Santina’s gate, again', 'The long way round with 
   'A 485-tile lap in 125 seconds round the pond and through the gardens. It is the last walk of the game, and it plays much like the farms and the winter camp.',
   'bring back one thing from each dream level along the way, so the last lap feels like an ending.')
 json.dump({'plans': P,
- 'verdict': 'Constantinople has the most ground left, then the plain of 7.3, Jerusalem in 2.1, the island of 6.3 and the fair of 2.2. In those, new things to do would need no new map. Fourteen maps are already passed near on 90% or more; there, what is missing is change along the way, not space. 1.0 is left out because the bot does not play it.',
- 'method': json.load(open(HERE + '/page/plans.json'))['method'].replace('hardly reads, so a person takes longer.', 'hardly reads, so a person takes longer. 2.1, 7.2, 7.5 and 7.6 were timed again after their reworks; 2.1 was played both ways, and the diagram shows its time by the road.')}, open(sys.argv[1], 'w'), ensure_ascii=False, indent=0)
+ 'verdict': 'Constantinople has the most ground left, then the plain of 7.3, Jerusalem in 2.1 and the fair of 2.2. In those, new things to do would need no new map. Fourteen maps are already passed near on 90% or more; there, what is missing is change along the way, not space. 1.0 is left out because the bot does not play it.',
+ 'method': json.load(open(HERE + '/page/plans.json'))['method'].replace('hardly reads, so a person takes longer.', 'hardly reads, so a person takes longer. 2.1, 6.3, 7.2, 7.5 and 7.6 were timed again after their reworks; 2.1 was played both ways, and the diagram shows its time by the road.')}, open(sys.argv[1], 'w'), ensure_ascii=False, indent=0)
 print(len(P))
