@@ -700,7 +700,7 @@ func test_7_2_the_stand_holds_for_18_seconds_without_a_rout_and_the_word_is_clea
 	_end(r)
 
 
-func test_7_2_two_ways_back_to_the_camp_are_laid_clear_of_the_banner_and_a_treat_is_eaten_with_the_word_in_his_mouth_label() -> void:
+func test_7_2_the_treats_lie_beside_the_banners_road_and_through_the_tents_and_one_is_eaten_with_the_word_in_his_mouth_label() -> void:
 	var r: Run = _begin()
 	var scene: LogScene = _scene(r, 2, _knight_state())
 	var follow: WalkStep = _to_walk(r, FOLLOW, 3000, [])
@@ -714,21 +714,19 @@ func test_7_2_two_ways_back_to_the_camp_are_laid_clear_of_the_banner_and_a_treat
 	check(laid.size() >= Ch7.RETURN_ARCS.size() - 1, "the arcs are laid (%d of %d)" % [laid.size(), Ch7.RETURN_ARCS.size()])
 	var banner: SvProjection.Vec2 = scene.marker("1")
 	var camp: SvProjection.Vec2 = scene.marker("2")
-	var west: int = 0
-	var middle: int = 0
+	var beside: int = 0
+	var tents: int = 0
 	for q: SvProjection.Vec2 in laid:
 		check(JsMath.hypot(q.x - banner.x, q.y - banner.y) > 6.0, "clear of the fight at the banner (%.1f, %.1f)" % [q.x, q.y])
-		if q.y < 19.0:
-			check(absf(q.x - 8.5) >= 2.9, "off the line he walks up (%.1f, %.1f)" % [q.x, q.y])
-		if q.x < 6.0:
-			west += 1
-		if q.x > 6.0:
-			middle += 1
-	check(west >= 4 and middle >= 4, "two ways: west %d, middle %d" % [west, middle])
-	for line: Array in [[4.2, 23.8], [7.0, 25.4]]:
-		var end: SvProjection.Vec2 = SvProjection.Vec2.new(line[0], line[1])
-		check(JsMath.hypot(end.x - camp.x, end.y - camp.y) < 4.6, "each way ends at the camp (%.1f, %.1f)" % [end.x, end.y])
-	# With the word carried (a label, not the mouth) a treat of the west way is eaten all the same.
+		if q.x < 15.0 and q.y < 21.0:
+			beside += 1
+			check(absf(q.x - 8.5) > Config.STORY.VOLLEY.COVER, "out of the banner's cover as it goes up (%.1f, %.1f)" % [q.x, q.y])
+		if q.x > 15.0:
+			tents += 1
+	check(beside >= 5 and tents >= 5, "beside the road %d, through the tents %d" % [beside, tents])
+	var end: SvProjection.Vec2 = Ch7.RETURN_ARCS[Ch7.RETURN_ARCS.size() - 1]
+	check(JsMath.hypot(end.x - camp.x, end.y - camp.y) < 4.6, "the way ends at the camp (%.1f, %.1f)" % [end.x, end.y])
+	# With the word carried (a label, not the mouth) a treat of the tents' way is eaten all the same.
 	r.scene.pilot = r.pilot_on
 	var carry: WalkStep = _to_walk(r, CARRY, 20000, [])
 	check(carry != null, "the walk to the camp begins")
@@ -736,15 +734,263 @@ func test_7_2_two_ways_back_to_the_camp_are_laid_clear_of_the_banner_and_a_treat
 	forage = Forage.peek(scene)
 	var spot: SvProjection.Vec2 = null
 	for q: SvProjection.Vec2 in laid:
-		if forage != null and q.x < 6.0 and _treat_at(forage, q) and JsMath.hypot(q.x - camp.x, q.y - camp.y) > Config.TREAT.ROUTE_END_GAP + 0.5:
+		if forage != null and q.x > 15.0 and q.y > 16.0 and _treat_at(forage, q):
 			spot = q
 			break
-	check(spot != null, "a treat of the west way is still lying")
+	check(spot != null, "a treat among the tents is still lying")
 	if spot != null:
 		var count: int = forage._treats.size()
 		_put(r, spot.x, spot.y, 3)
 		check_eq(forage._treats.size(), count - 1, "it is eaten with the word carried")
 	_end(r)
+
+
+static func _volleys(w: WalkStep) -> Volleys:
+	return w.w.data.get("volleys") as Volleys
+
+
+## The landing (level `level`), up to where the Doge is at `gy`, the player close behind him; the walk.
+func _landing_at(r: Run, level: String, gy: float) -> WalkStep:
+	r.game.difficulty = level
+	var scene: LogScene = _scene(r, 2, _knight_state())
+	var follow: WalkStep = _to_walk(r, FOLLOW, 3000, [])
+	scene.pilot = null
+	_behind(r, follow, gy)
+	return follow
+
+
+## Close behind the banner until it is at `gy`, or the landing is over (at most `limit` steps).
+func _behind(r: Run, follow: WalkStep, gy: float, limit: int = 3000) -> void:
+	var doge: Actor = r.scene.actor("doge")
+	for k: int in limit:
+		if _walk(r.scene) != follow or doge.gy <= gy:
+			return
+		if JsMath.hypot(doge.gx + 0.2 - r.scene.player.gx, doge.gy + 1.1 - r.scene.player.gy) > 0.25:
+			_steer(r, doge.gx + 0.2, doge.gy + 1.1)
+		else:
+			_stand(r)
+		_step(r)
+
+
+## The next volley's rings (true), the player at (x, y) all the while when `at` is given.
+func _next_rings(r: Run, v: Volleys, at: SvProjection.Vec2 = null, limit: int = 600) -> bool:
+	for k: int in limit:
+		if not v.rings.is_empty():
+			return true
+		if at != null:
+			r.scene.player.set_grid_position(at.x, at.y)
+		_step(r)
+	return false
+
+
+## Until the volley in the air has fallen; the shield up or down.
+func _until_fallen(r: Run, v: Volleys, shield: bool = false) -> void:
+	var n: int = v.fallen
+	for k: int in 300:
+		if v.fallen > n:
+			return
+		r.game.input.override = SvInput.Override.new(0.0, 0.0, false, shield)
+		_step(r)
+
+
+func test_7_2_close_behind_the_banner_no_bolt_touches_him_on_any_difficulty() -> void:
+	for level: String in ["squire", "knight", "crusader"]:
+		var r: Run = _begin()
+		var follow: WalkStep = _landing_at(r, level, 20.0)
+		var v: Volleys = _volleys(follow)
+		check(v != null and v.fallen >= 2, "%s: volleys fell on the way up" % level)
+		_behind(r, follow, 8.0)
+		check(v != null and v.fallen >= 4, "%s: and went on falling (%d)" % [level, v.fallen if v != null else 0])
+		check_eq(float(r.scene.metrics["caught"]), 0.0, "%s: not one hit under the banner" % level)
+		check_eq(_count_of(_noticed(r.scene), Ch7.LANDING_BOLTS["notice"]), 1, "%s: what to do is said once" % level)
+		check(r.sounds.played.has("clang"), "%s: the shields round the banner ring" % level)
+		_end(r)
+
+
+func test_7_2_out_of_the_cover_a_bolt_costs_a_heart_and_the_shield_or_a_step_out_of_the_ring_saves_it() -> void:
+	var r: Run = _begin()
+	var follow: WalkStep = _landing_at(r, "knight", 21.0)
+	var v: Volleys = _volleys(follow)
+	var doge: Actor = r.scene.actor("doge")
+	var p: Zampano = r.scene.player
+	# Three tiles beside the banner (near enough for the Doge to go on), standing: a ring lies on him.
+	_until_fallen(r, v) if not v.rings.is_empty() else null
+	check(_next_rings(r, v, SvProjection.Vec2.new(doge.gx + 3.0, doge.gy)), "rings")
+	check(Volleys.near(v.rings, p.gx, p.gy) < Config.STORY.VOLLEY.RADIUS, "one ring lies where he stands")
+	var before: float = v.hearts
+	_until_fallen(r, v)
+	check_eq(v.hearts, before - 1.0, "a heart is gone")
+	check_eq(p.state, "hurt", "he is thrown back")
+	check(p.knock_x < 0.0, "towards the banner")
+	# The same with the shield up.
+	check(_next_rings(r, v, SvProjection.Vec2.new(doge.gx + 3.0, doge.gy)), "rings again")
+	_until_fallen(r, v, true)
+	check_eq(v.hearts, before - 1.0, "the shield takes it")
+	# The same, one step out of the rings before they are full.
+	_stand(r)
+	check(_next_rings(r, v, SvProjection.Vec2.new(doge.gx + 3.0, doge.gy)), "rings once more")
+	var free: SvProjection.Vec2 = null
+	for k: int in 24:
+		var q: SvProjection.Vec2 = SvProjection.Vec2.new(p.gx + JsMath.cos(k * PI / 12) * 1.1, p.gy + JsMath.sin(k * PI / 12) * 1.1)
+		if free == null and Volleys.near(v.rings, q.x, q.y) > Config.STORY.VOLLEY.RADIUS + 0.1:
+			free = q
+	check(free != null, "there is room to step out")
+	if free != null:
+		check(_go(r, free.x, free.y, 60, 0.15), "he gets there while they fill")
+	check(not v.rings.is_empty(), "before they fall")
+	_until_fallen(r, v)
+	check_eq(v.hearts, before - 1.0, "and nothing hits him")
+	_end(r)
+
+
+func test_7_2_the_doge_stands_while_the_bolts_are_in_the_air_and_walks_on_when_they_have_fallen() -> void:
+	var r: Run = _begin()
+	var follow: WalkStep = _landing_at(r, "knight", 24.0)
+	var v: Volleys = _volleys(follow)
+	var doge: Actor = r.scene.actor("doge")
+	if not v.rings.is_empty():
+		_until_fallen(r, v)
+	r.scene.player.set_grid_position(doge.gx, doge.gy + 1.0)
+	check(_next_rings(r, v), "a volley")
+	_step(r)
+	var y: float = doge.gy
+	_until_fallen(r, v)
+	check_near(doge.gy, y, "he has not moved")
+	for k: int in 40:
+		_step(r)
+	check(doge.gy < y - 0.5, "he goes on (%.2f from %.2f)" % [doge.gy, y])
+	# The scene leaves the landing in the middle of a volley: he is not left standing, and no ring is left.
+	for k: int in 600:
+		if not v.rings.is_empty():
+			break
+		_behind(r, follow, 0.0, 1)
+	check(not v.rings.is_empty(), "another volley")
+	_step(r)
+	check_eq(doge.behavior.get("kind"), "idle", "he stands")
+	r.scene.debug_skip()
+	for k: int in 3:
+		_step(r)
+	check(v.rings.is_empty(), "no ring is left")
+	check_eq(doge.behavior.get("kind"), "goto", "the Doge has his own way again")
+	_end(r)
+
+
+func test_7_2_out_of_hearts_he_gets_up_beside_the_banner_and_at_squire_where_he_fell() -> void:
+	for level: String in ["knight", "squire"]:
+		var r: Run = _begin()
+		var follow: WalkStep = _landing_at(r, level, 21.0)
+		var v: Volleys = _volleys(follow)
+		var doge: Actor = r.scene.actor("doge")
+		if not v.rings.is_empty():
+			_until_fallen(r, v)
+		var full: float = v.max_hearts
+		check_eq(full, 3.0 if level == "knight" else 5.0, "%s: his hearts" % level)
+		for k: int in int(full):
+			check(_next_rings(r, v, SvProjection.Vec2.new(doge.gx + 3.0, doge.gy)), "%s: rings %d" % [level, k])
+			_until_fallen(r, v)
+		check(_drive(r, func() -> bool: return _has_shown(r.scene, "KNOCKED DOWN / %s" % Ch7.LANDING_BOLTS["knocked"]), 30, []), "%s: the card" % level)
+		check(_drive(r, func() -> bool: return _walk(r.scene) == follow, 600, []), "%s: the landing goes on" % level)
+		check_eq(v.hearts, full, "%s: whole again" % level)
+		check_eq(float(r.scene.metrics["restarts"]), 1.0, "%s: one restart" % level)
+		var away: float = JsMath.hypot(r.scene.player.gx - doge.gx, r.scene.player.gy - doge.gy)
+		check((away <= Config.STORY.VOLLEY.COVER) == (level == "knight"), "%s: %.1f from the banner" % [level, away])
+		_end(r)
+
+
+func test_7_2_where_a_volley_falls() -> void:
+	const V := Config.STORY.VOLLEY
+	var r: Run = _begin()
+	_scene(r, 2, _knight_state())
+	check(_to_walk(r, FOLLOW, 3000, []) != null, "the field")
+	var map: GameMap = r.scene.world.map
+	var cover: SvProjection.Vec2 = SvProjection.Vec2.new(8.5, 16.5)
+	for k: int in 40:
+		# Out of the cover and running: one on him, one on his way; always apart, on open ground, clear of the banner's cover.
+		var him: SvProjection.Vec2 = SvProjection.Vec2.new(12.0, 12.5 + k * 0.1)
+		var ahead: SvProjection.Vec2 = SvProjection.Vec2.new(12.0, him.y - 4.0)
+		var out: Array[SvProjection.Vec2] = Volleys.places(map, him, ahead, cover)
+		check(out.size() >= 5 and out.size() <= int(V.COUNT), "a volley of %d" % out.size())
+		check(Volleys.near(out, him.x, him.y) < 1e-9, "one on him")
+		check(Volleys.near(out, ahead.x, ahead.y) < 1e-9 or not map.is_walkable(floori(ahead.x), floori(ahead.y)), "one on his way")
+		# Under the banner: none on him.
+		var under: Array[SvProjection.Vec2] = Volleys.places(map, SvProjection.Vec2.new(8.7, 17.8), SvProjection.Vec2.new(8.7, 17.8), cover)
+		check(Volleys.near(under, 8.7, 17.8) > V.RADIUS, "under the banner, none on him")
+		for at: Array[SvProjection.Vec2] in [out, under]:
+			for i: int in at.size():
+				check(map.is_walkable(floori(at[i].x), floori(at[i].y)), "on open ground")
+				check(JsMath.hypot(at[i].x - cover.x, at[i].y - cover.y) >= V.COVER + V.RADIUS - 1e-6, "clear of the cover")
+				for j: int in i:
+					check(JsMath.hypot(at[i].x - at[j].x, at[i].y - at[j].y) >= V.GAP, "a dog's room between two")
+	# Just out of the cover: his ring is pushed off the banner's edge, and still reaches him.
+	var near: Array[SvProjection.Vec2] = Volleys.places(map, SvProjection.Vec2.new(8.5 + V.COVER + 0.1, 16.5), SvProjection.Vec2.new(8.5 + V.COVER + 0.1, 16.5), cover)
+	check(Volleys.near(near, 8.5 + V.COVER + 0.1, 16.5) < V.RADIUS, "the edge of the cover is no hiding place outside it")
+	_end(r)
+
+
+func test_7_2_the_road_back_burns_and_the_way_is_by_the_tents() -> void:
+	var r: Run = _begin()
+	var scene: LogScene = _scene(r, 2, _knight_state())
+	var carry: WalkStep = _to_walk(r, CARRY, 20000, [])
+	check(carry != null, "the walk to the camp begins")
+	_step(r)
+	_step(r)
+	var map: GameMap = scene.world.map
+	# From wall to wall, wherever there is ground: no way through it, none round it but by the tents.
+	for j: int in range(Ch7.ROAD_FIRE[1], Ch7.ROAD_FIRE[3] + 1):
+		check(not map.is_walkable(Ch7.ROAD_FIRE[0] - 1, j) and not map.is_walkable(Ch7.ROAD_FIRE[2] + 1, j), "row %d: a wall at each end" % j)
+		for i: int in range(Ch7.ROAD_FIRE[0], Ch7.ROAD_FIRE[2] + 1):
+			check(carry._fire.has(map.index(i, j)) == map.is_walkable(i, j), "(%d, %d) burns" % [i, j])
+	var burning: int = carry._fire.keys().size()
+	check(not _has_shown(scene, "FIRE! /"), "without 7.5's card")
+	# Straight at it: thrown back, never through. (The bolts leave him alone here: his hearts are kept full.)
+	var v: Volleys = _volleys(carry)
+	scene.pilot = null
+	_put(r, 5.5, 19.5, 1)
+	for k: int in 240:
+		v.hearts = 3.0
+		_steer(r, 5.5, 26.0, 1.0)
+		_step(r)
+		check(scene.player.gy < 22.0, "not through the fire (%.2f)" % scene.player.gy)
+	check(_count_of(_noticed(scene), "HOT!") > 0, "it is hot")
+	check_eq(carry._fire.keys().size(), burning, "and it does not spread")
+	# What the arrow says, place by place; below the camp's wall the goal itself.
+	for q: Array in [[7.5, 7.5, "THE TENTS"], [14.0, 18.0, "THE TENTS"], [16.5, 12.0, "THE TENTS"], [19.4, 17.6, "THE LOWER ROAD"], [17.0, 23.0, "THE LOWER ROAD"]]:
+		_put(r, q[0], q[1], 1)
+		var way: Variant = Ch7._camp_way(scene.player)
+		check(way != null and (way as Dictionary)["label"] == q[2], "at (%.1f, %.1f) the arrow says %s" % q)
+	for q: Array in [[18.6, 25.0], [6.0, 24.5]]:
+		_put(r, q[0], q[1], 1)
+		check(Ch7._camp_way(scene.player) == null, "at (%.1f, %.1f) it shows the camp" % q)
+	_end(r)
+
+
+func test_7_2_the_bolts_reach_to_the_tents_and_no_further_and_the_pilot_runs_through_them_to_the_camp() -> void:
+	# Among the tents nothing falls; above them it does.
+	var r: Run = _begin()
+	var scene: LogScene = _scene(r, 2, _knight_state())
+	var carry: WalkStep = _to_walk(r, CARRY, 20000, [])
+	scene.pilot = null
+	_step(r)
+	var v: Volleys = _volleys(carry)
+	check(not _next_rings(r, v, SvProjection.Vec2.new(19.4, 17.6), 300), "none among the tents")
+	check(_next_rings(r, v, SvProjection.Vec2.new(17.5, 11.5), 120), "but over the top of the camp")
+	check_eq(_count_of(_noticed(scene), Ch7.ROAD_BOLTS["notice"]), 1, "where to run is said once")
+	_end(r)
+	# The pilot, at the worst: by the tents, and home.
+	for skill: float in [0.0, 1.0]:
+		var q: Run = _begin()
+		q.game.difficulty = "crusader"
+		var again: LogScene = _scene(q, 2, _knight_state())
+		var pilot: Autopilot = Autopilot.new(Autopilot.PilotPolicy.new("first", skill, "knight", 1.0))
+		again.pilot = pilot
+		check(_to_walk(q, CARRY, 20000, []) != null, "skill %.0f: the way back" % skill)
+		again.pilot = pilot
+		var sc: Dictionary = {"east": 0.0}
+		check(_drive(q, func() -> bool:
+			sc["east"] = JsMath.max(float(sc["east"]), again.player.gx)
+			return _has_shown(again, CAMP_CARD), 6000, []), "skill %.0f: he is home" % skill)
+		check(float(sc["east"]) > 16.0, "skill %.0f: by the tents (%.1f)" % [skill, sc["east"]])
+		_end(q)
 
 
 # ------------------------------------------------------------------ 7.3

@@ -723,18 +723,22 @@ func _update_scramble(dt: float, ctx: StoryScene) -> void:
 func _update_fire(dt: float, ctx: StoryScene) -> void:
 	var f: Dictionary = _def["fire"]
 	var map: GameMap = ctx.world.map
+	# `still`: a fire that already burns there (7.2's road): no card, and it never spreads by itself.
+	var still: bool = _truthy(f.get("still"))
 	if not _fire_on:
 		if not bool((f["startAfter"] as Callable).call(w)):
 			return
 		_fire_on = true
 		var at: SvProjection.Vec2 = ctx.marker(f["from"])
 		_ignite(ctx, floori(at.x), floori(at.y))
+		if still:
+			return
 		ctx.interrupt([CardSteps.card("FIRE!", "A FIRE EATS A GREAT PART OF THE CITY. RUN!",
 			{"color": Config.C.orange, "seconds": 2.0})] as Array[Step])
 		ctx.game.audio.play("siren")
 		return
 	_fire_t -= dt
-	if _fire_t <= 0:
+	if _fire_t <= 0 and not still:
 		_fire_t = float(f["spread"])
 		var burning: Array[int] = _fire.keys()
 		var n: int = 0
@@ -866,8 +870,8 @@ func pilot(_dt: float, ctx: StoryScene, pl: Autopilot) -> void:
 	if forage.bark:
 		pl.every(ctx, "forage-bark", Config.STORY.PILOT.FORAGE.BARK_EVERY, "bark")
 	_pilot_move(ctx, pl, hint, fight, forage.target)
-	# After the movement (which sets the override): the shield.
-	if fight.guard and ctx.game.input.override != null:
+	# After the movement (which sets the override): the shield (the fight's, or `guard` in the scene's hint: 7.2's bolts).
+	if (fight.guard or (hint != null and _truthy(hint.get("guard")))) and ctx.game.input.override != null:
 		ctx.game.input.override.guard = true
 
 

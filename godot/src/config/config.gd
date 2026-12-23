@@ -661,6 +661,20 @@ class STORY:
 		const NOTICE: float = 3.4
 		const EASE: float = 0.85
 		const LATE: float = 10.0
+	class VOLLEY:
+		const WARN: float = 1.1
+		const FIRST: float = 1.5
+		const RADIUS: float = 0.85
+		const COVER: float = 2.0
+		const COUNT: float = 7.0
+		const GAP: float = 2.1
+		const SPREAD: float = 4.0
+		const TRIES: float = 24.0
+		const HEARTS: float = 3.0
+		const FALL: float = 0.25
+		const BOLTS: float = 2.0
+		const KEEP: float = 36.0
+		const PILOT_GUARD: float = 0.4
 	class LULL:
 		const TALK: Array[float] = [2.4, 3.4]
 		const QUIET: Array[float] = [1.4, 2.1]

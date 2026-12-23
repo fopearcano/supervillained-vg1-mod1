@@ -244,3 +244,8 @@ that carries it).
   follows is played on other draws (8.1 -5 s and 8.4 -15 s in the first, 7.7 +1, 8.1 -3 and 8.4 -2 in the random one). Level 7's action time is 450 s from 440 (first) and 451 from 440 (random), level 8's 206 from 225 and 220 from 225; game time
   36.1 min from 36.3 and 36.6 from 36.5; draws 578,014 from 585,657 and 589,796 from 588,462. No flag, no error, ending KNIGHT, every meter as before; the saves differ only in the belly's counts and the play time. The 51 pixel captures hold: none
   shows 7.6. DECISIONS.md, "The long way out".
+- **Under the banner: 7.2 (2026-12-23; the owner asked for it).** The two playtests and their saves are those of the `npm run lock -- check playtest save` run on this change and on nothing else (its four files, copied: a record run writes the same
+  bytes). Why they moved: the Doge stands while the towers' bolts are in the air and the way back goes round by the tents, so 7.2 takes the autopilot 39 s from 37 (walk 36 from 34) in both runs; it stays under the banner and runs the way back, so it eats
+  10 Treats there for 19 and no bolt hits it (caught 1, the stand's, as before). The volleys draw on the random stream, so what follows is played on other draws (8.4 +15 s in the first; 7.5 -5 in the random one; every other scene within 2 s). Level 7's
+  action time is 449 s from 450 (first) and 451 as before (random), level 8's 220 from 206 and 222 from 220; game time 36.4 min from 36.1 and 36.7 from 36.6; draws 584,372 from 578,014 and 589,191 from 589,796. No flag, no error, ending KNIGHT, every
+  meter as before; the saves differ only in the belly's counts and the play time. The 51 pixel captures hold: none shows 7.2. DECISIONS.md, "Under the banner".

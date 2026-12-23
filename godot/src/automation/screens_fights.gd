@@ -611,6 +611,56 @@ func scenario_axes() -> bool:
 	return true
 
 
+## 7.2's bolts: the first rings under the banner (c7-bolts-banner), the bolts coming down (c7-bolts-fall), out of the banner's cover for a
+## treat (c7-bolts-out); then the way back: the run to the tents (c7-bolts-run), the tents (c7-bolts-tents), the road that burns
+## (c7-bolts-road) and the lower road (c7-bolts-low).
+func scenario_bolts() -> bool:
+	if not open_game("?story=7.2"):
+		return false
+	skip_to("WalkStep")
+	var scene: StoryScene = r.top() as StoryScene
+	var doge: Actor = scene.actor("doge")
+	_behind(doge, 26.6)
+	if not until(func() -> bool: return scene.hud.get("_mode") != null, 6000, "the first volley"):
+		return false
+	wait(700)
+	if not await shot("c7-bolts-banner"):
+		return false
+	wait(800)
+	if not await shot("c7-bolts-fall"):
+		return false
+	_behind(doge, 19.4)
+	joystick_walk([11.8, 17.4], 2600, 0.5)
+	wait(400)
+	if not await shot("c7-bolts-out"):
+		return false
+	scene.debug_skip()
+	skip_to("WalkStep")
+	scene.debug_skip()
+	skip_to("WalkStep")
+	# [the way, the shot at its end]
+	var legs: Array[Array] = [
+		[[[9.6, 9.6], [12.6, 11.2]], "c7-bolts-run"], [[[16.6, 12.0], [19.4, 14.6], [19.4, 17.6]], "c7-bolts-tents"],
+		[[[18.6, 24.8]], "c7-bolts-low"], [[[9.4, 25.4]], "c7-bolts-road"],
+	]
+	for leg: Array in legs:
+		for q: Array in leg[0]:
+			joystick_walk(q, 6000, 0.6)
+		if not await shot(str(leg[1])):
+			return false
+	close_page()
+	return true
+
+
+## Close behind the banner until it has come up to `gy`.
+func _behind(doge: Actor, gy: float) -> void:
+	for k: int in 60:
+		if doge.gy <= gy:
+			return
+		joystick_walk([doge.gx + 0.4, doge.gy + 1.2], 400, 0.4)
+		wait(200)
+
+
 ## 7.5's way home through the fire: the learned street burning before them (c7-fire-street), the middle one too
 ## (c7-fire-too), the pointer to the next street (c7-fire-pointer), the fires of the way round, west and under the walls
 ## (c7-fire-west, c7-fire-walls), and the gate from below (c7-fire-home).

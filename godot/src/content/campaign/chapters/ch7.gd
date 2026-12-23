@@ -81,11 +81,26 @@ static var LOOK_ARCS: Array[SvProjection.Vec2] = Ch7._points([
 	[16.5, 60.6], [16.5, 58.2], [14.0, 57.2], [12.5, 54.8], [12.5, 52.0], [12.5, 49.6],
 	[26.5, 61.0], [26.5, 58.6], [22.5, 57.4], [18.5, 57.4]])
 
-## 7.2: the treats the scene reserves for the walk that lays the stage (`treatArcs`): the two ways back from the banner to the land
-## camp, both clear of the fight round the banner: down the west road, and down the middle road past the lane, meeting at the camp.
+## 7.2: the treats the scene reserves for the walk that lays the stage (`treatArcs`), all clear of the fight round the banner: down both
+## sides of the banner's road, a few steps out of its cover (the bolts fall there), and the way back to the land camp through the tents.
 static var RETURN_ARCS: Array[SvProjection.Vec2] = Ch7._points([
-	[3.5, 12.6], [3.5, 15.4], [3.5, 18.4], [3.5, 21.4], [4.2, 23.8],
-	[11.5, 12.8], [11.5, 15.8], [11.5, 18.8], [10.0, 21.6], [7.0, 25.4]])
+	[4.0, 12.6], [4.0, 15.6], [4.0, 18.6], [12.8, 14.2], [12.8, 17.2], [12.8, 20.2],
+	[17.0, 11.6], [19.0, 13.4], [19.6, 16.2], [19.4, 19.2], [19.6, 22.0], [18.6, 24.8], [14.6, 25.4], [10.8, 25.6], [7.2, 25.6]])
+
+## 7.2: the bolts from the towers (volleys.gd). `LANDING_BOLTS`: all the way up behind the banner, which stands while they are in the air.
+## `ROAD_BOLTS`: on the way back, the banner's cover left behind, over the open ground and the top of the camp, down to its tents.
+const LANDING_BOLTS: Dictionary = {"cover": "doge", "halts": true, "every": 2.4, "reach": [[1, 9, 15, 29]],
+	"notice": "BOLTS! STAY UNDER THE BANNER OR SHIELD UP!", "knocked": "UP AGAIN. STAY UNDER THE BANNER."}
+const ROAD_BOLTS: Dictionary = {"cover": "doge", "halts": false, "every": 1.0, "reach": [[1, 8, 15, 21], [15, 8, 25, 16]],
+	"notice": "THE ROAD BURNS. RUN FOR THE TENTS!", "knocked": "UP AGAIN. RUN FOR THE TENTS."}
+## 7.2: the fire across the straight road back, from the west wall to the camp's (columns 1 to 14, rows 21 and 22): the way is by the tents.
+const ROAD_FIRE: Array[int] = [1, 21, 14, 22]
+## The way back: past the camp's wall, down among the tents, out of them below it (the first room he is in says where).
+const CAMP_WAYS: Array[Dictionary] = [
+	{"room": [1, 0, 15, 21], "at": [16.6, 12.0], "label": "THE TENTS"},
+	{"room": [15, 0, 25, 16], "at": [19.4, 17.6], "label": "THE TENTS"},
+	{"room": [15, 0, 25, 24], "at": [18.6, 24.8], "label": "THE LOWER ROAD"},
+]
 
 ## 7.4 and 7.5: the way to Niketas's courtyard (`treatArcs`; ADAPTATION, SV-Bowl prompt 09). The corner is one: the Mese west from the
 ## Embolos to where the street turns south at the last column of its colonnade (the column at (43, 43)), then down the Sphorakion street
@@ -479,17 +494,39 @@ static func script_7_1() -> Array[Step]:
 	]
 
 
+## 7.2: what the pointer shows on the way back (null: the camp, the walk's goal).
+static func _camp_way(p: Entity) -> Variant:
+	for q: Dictionary in Ch7.CAMP_WAYS:
+		if Volleys.within([q["room"]], p.gx, p.gy):
+			return {"at": SvProjection.Vec2.new(float(q["at"][0]), float(q["at"][1])), "label": q["label"]}
+	return null
+
+
+## 7.2: the road's tiles that burn (the walk's `fire.lights`), once.
+static func _road_fire(w: WalkStep.WalkState) -> Array:
+	var out: Array = []
+	if w.data.has("road"):
+		return out
+	w.data["road"] = true
+	for j: int in range(Ch7.ROAD_FIRE[1], Ch7.ROAD_FIRE[3] + 1):
+		for i: int in range(Ch7.ROAD_FIRE[0], Ch7.ROAD_FIRE[2] + 1):
+			out.append([i, j])
+	return out
+
+
 static func _sub_7_2() -> CampaignTypes.SubLevelDef:
 	return CampaignTypes.SubLevelDef.new(
 		"7.2",
 		"The Doge's banner",
 		"FOLLOW THE DOGE'S BANNER ASHORE.",
-		"VILLEHARDOUIN PP. 41-45: THE ASSAULT OF 17 JULY; THE DOGE LANDS WITH THE STANDARD OF SAINT MARK ('MORE THAN FORTY PEOPLE TOLD HIM': HE DID NOT SEE IT HIMSELF); THE VENETIANS TAKE TOWERS; ALEXIOS III COMES OUT. CLARI 44 AND 46: HIS ESTIMATE OF THE EMPEROR'S HORSEMEN (A CLAIM); THE VENETIANS FIRE PART OF THE CITY 'AS LARGE AS THE CITY OF ARRAS'. THE STAND BY THE BANNER AGAINST THE AXE-MEN IS ADAPTATION.",
+		"VILLEHARDOUIN PP. 41-45: THE ASSAULT OF 17 JULY; THE DOGE LANDS WITH THE STANDARD OF SAINT MARK ('MORE THAN FORTY PEOPLE TOLD HIM': HE DID NOT SEE IT HIMSELF); THE VENETIANS TAKE TOWERS; ALEXIOS III COMES OUT. CLARI 44 AND 46: HIS ESTIMATE OF THE EMPEROR'S HORSEMEN (A CLAIM); THE VENETIANS FIRE PART OF THE CITY 'AS LARGE AS THE CITY OF ARRAS'. THE BOLTS FROM THE TOWERS, THE STAND BY THE BANNER AGAINST THE AXE-MEN, THE FIRE ACROSS THE ROAD AND THE WAY BACK BY THE TENTS ARE ADAPTATION.",
 		Ch7.script_7_2)
 
 
 static func script_7_2() -> Array[Step]:
 	var sc: Dictionary = {"banner": null}
+	var landing: Volleys = Volleys.new(Ch7.LANDING_BOLTS)
+	var road: Volleys = Volleys.new(Ch7.ROAD_BOLTS)
 	return [
 		S.call_fn(func(ctx: StoryScene) -> void:
 			ctx.set_stage("field", {"at": "S"})
@@ -510,12 +547,14 @@ static func script_7_2() -> Array[Step]:
 				for n: int in marks.size():
 					ctx.add_actor("v%d" % n, "varangian", marks[n], {"kind": "idle", "face": "S"})
 				ctx.notice("AXE-MEN ON THE PARAPET", C.red),
-			"onUpdate": func(ctx: StoryScene, _w: WalkStep.WalkState, _dt: float) -> void:
+			"onUpdate": func(ctx: StoryScene, w: WalkStep.WalkState, dt: float) -> void:
+				landing.update(ctx, w, dt)
 				var d: Actor = ctx.actor("doge")
 				if sc["banner"] != null:
 					(sc["banner"] as PropEntity).set_grid_position(d.gx + 0.3, d.gy - 0.1),
 		}),
 		S.call_fn(func(ctx: StoryScene) -> void:
+			landing.end(ctx)
 			# (They appeared at the parapet during the landing; a skipped landing still has them.)
 			var marks: Array[String] = ["8", "9", "7"]
 			for n: int in marks.size():
@@ -546,7 +585,18 @@ static func script_7_2() -> Array[Step]:
 		# The Doge's order is a notice on the way, not a line to wait for: the word is carried, the objective says where.
 		S.call_fn(func(ctx: StoryScene) -> void: ctx.notice("TELL THE LAND CAMP. WATCH THE GATE.", C.yellow)),
 		S.carry("WORD FOR THE CAMP"),
-		S.walk({"objective": "CARRY WORD TO THE LANDWARD CAMP.", "goal": {"reach": "2", "label": "LANDWARD CAMP", "landmark": {"style": "camp", "orientation": "NE"}}}),
+		# The straight road burns and the towers still shoot over it: a run across to the tents, and down through them.
+		S.walk({
+			"objective": "CARRY WORD TO THE LANDWARD CAMP.",
+			"goal": {"reach": "2", "label": "LANDWARD CAMP", "landmark": {"style": "camp", "orientation": "NE"}},
+			"fire": {"still": true, "from": SvProjection.Vec2.new(Ch7.ROAD_FIRE[0] + 0.5, Ch7.ROAD_FIRE[1] + 0.5),
+				"startAfter": func(_w: WalkStep.WalkState) -> bool: return true,
+				"lights": func(_ctx: StoryScene, w: WalkStep.WalkState) -> Array: return Ch7._road_fire(w)},
+			"pointer": func(ctx: StoryScene, _w: WalkStep.WalkState) -> Variant: return Ch7._camp_way(ctx.player),
+			"pilot": func(ctx: StoryScene, _w: WalkStep.WalkState, pl: Autopilot) -> Variant: return road.pilot(ctx, pl),
+			"onUpdate": func(ctx: StoryScene, w: WalkStep.WalkState, dt: float) -> void: road.update(ctx, w, dt),
+		}),
+		S.call_fn(func(ctx: StoryScene) -> void: road.end(ctx)),
 		S.drop_carried(),
 		S.card("THE LAND CAMP", "ALEXIOS III HAS RIDDEN OUT.", {"color": C.red, "seconds": 2.4}),
 		S.say("zampano", "THERE WAS A BANNER, AND A BLIND MAN WAS CARRYING IT.", {"remembered": true}),

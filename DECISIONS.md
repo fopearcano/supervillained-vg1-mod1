@@ -7132,3 +7132,24 @@ ledger `STATUS.md`, `FILES.md`, the phases, the working notes). What phase 18 de
   `test_ch7_hooks.gd`: the TS's cases of 7.6 go on with the eight new men named, "7.6-stick" up to the way out. New screenshots: the scenario `axes` (`c7-axes-*`, upright and sideways). Fixtures: `npm run record-config`, `npm run record-chapters`
   (`skeleton/7.6.json`, `text/7.6.json`, `literals/ch7.json`).
 - **Pending**: whether a person reads that the carpet is shut and the side door is the way, and feels the wish to run.
+
+## Under the banner: 7.2 (2026-12-23; the owner asked: "Rework 7.2")
+
+- **Why**: 7.2 was straight up the left side behind the Doge and straight back down, about 37 s. Nothing happened before the stand, so nothing made him stay by the banner; the shield came as news in the stand itself; the camp on the right, with its
+  tents, was drawn and never used.
+- **What it plays like now** (ADAPTATION; no line, card or ending moved, no value): on the way up the towers loose at him, volley after volley. Rings lie on the ground and fill (1.1 s; the first one 1.65), one where he stands and one where his way takes
+  him, and then the bolts fall there. Within 2 tiles of the banner (a yellow circle) none ever falls: the men round it hold their shields over it. The Doge stands while the bolts are in the air and walks on when they have fallen. The Treats lie beside his
+  road, out of the cover: who wants them goes between two volleys. Out there he steps out of the rings or holds the SHIELD up, which the stand then asks of him; hit, he loses one of three hearts (five at SQUIRE) and is thrown back towards the banner; with
+  none left he gets up beside it (at SQUIRE where he fell).
+- **The way back**: the straight road burns from wall to wall (the Venetians' fire is in the scene's sources; where it burns here is invented), so he leaves the banner's cover and runs, still under the bolts, to the camp's tents on the right, goes down
+  among them, where nothing falls, and by the lower road to the landward camp. The pointer names each. Its Treats lie that way.
+- **New words** (four): BOLTS! STAY UNDER THE BANNER OR SHIELD UP! and THE ROAD BURNS. RUN FOR THE TENTS! (notices), the second lines of KNOCKED DOWN (UP AGAIN. STAY UNDER THE BANNER. / UP AGAIN. RUN FOR THE TENTS.), and the pointer's names (THE TENTS,
+  THE LOWER ROAD).
+- **Where it is**: `content/campaign/chapters/volleys.gd` (`Volleys`: when a volley falls, where, whom it hits), its drawing `entities/markers/volley_marks.gd` (the fallen bolts are 5.2's quarrels; no new art), its places `Ch7.LANDING_BOLTS`, `ROAD_BOLTS`,
+  `ROAD_FIRE`, `CAMP_WAYS` and `RETURN_ARCS`, its numbers `STORY.VOLLEY` (the difficulty's `FOE_WINDUP` and `HEARTS` as in a fight). A walk's `fire` may be `still` (no card, it never spreads by itself), its `pilot` hint may say `guard`. The field's map, floor
+  and props are unchanged.
+- **How hard**: measured with made-up players on the three difficulties: close behind the banner nobody is hit; who runs for the Treats and comes back at the rings gathers three times as many and is hit twice at most; who hangs back with the shield down is hit by
+  every volley. On the way back who minds the rings or raises the shield is not hit, who only follows the arrow is hit up to twice, and all of them get home.
+- **Tests**: `test_pierre.gd` (the cover on three difficulties, the hit, the shield, the step aside, the Doge standing, the hearts, where a volley falls, the road that burns, the tents, the pilot), mutation-checked (17 changes, all caught); `test_summary.gd`
+  names the longer source. New screenshots: the scenario `bolts` (`c7-bolts-*`, upright and sideways). Fixtures: `npm run record-config`, `npm run record-chapters` (`skeleton/7.2.json`, `literals/ch7.json`, 7.2's source in `chapters.json`).
+- **Pending**: whether a person reads the yellow circle as the banner's cover and the rings in time, and sees why the way back is by the tents.
