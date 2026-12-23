@@ -44,6 +44,8 @@ func run() -> bool:
 			leg = {}
 			rec = {"id": sc.sub.id, "legs": []}
 			scenes.append(rec)
+			if sc.sub.id == _p("last", "none"):          # --last=2.1: from there the bot takes the last choice (the way through the columns)
+				sc.pilot.policy.choice = "last"
 		rec["time"] = sc.time
 		rec["walk"] = sc.metrics["walkTime"]
 		rec["mini"] = sc.metrics["miniTime"]
@@ -63,6 +65,13 @@ func run() -> bool:
 				for n: Node2D in [sc.ui_layer, sc.world.fx_layer]:
 					n.visible = false
 				leg["image"] = await _draw(sc.world, id)
+				if sc.sub.id == _p("bare", "none"):          # --bare=2.1: the same stage with nobody and nothing on it, for the board
+					for e: Entity in sc.world.entities:
+						if not e is PropEntity:
+							e.visibility_layer = 0
+					leg["bare"] = await _draw(sc.world, "bare-" + id)
+					for e: Entity in sc.world.entities:
+						e.visibility_layer = 1
 				for n: Node2D in [sc.ui_layer, sc.world.fx_layer]:
 					n.visible = true
 		leg["t1"] = sc.time
@@ -72,6 +81,9 @@ func run() -> bool:
 		if v != null and not v.rings.is_empty() and v.fallen == (leg["bolts"] as Array).size():
 			var q: SvProjection.Vec2 = v.banner(sc)
 			(leg["bolts"] as Array).append({"banner": [q.x, q.y], "at": v.rings.map(func(r: SvProjection.Vec2) -> Array: return [r.x, r.y])})
+		if sc.visor - float(leg.get("visor", sc.visor)) > 0.3:          # 2.1: the helmet dropped all at once, a column
+			leg["knocks"] = int(leg.get("knocks", 0)) + 1
+		leg["visor"] = sc.visor
 		if k % 6 == 0:
 			(leg["path"] as Array).append([snappedf(sc.time, 0.01), snappedf(sc.player.gx, 0.01), snappedf(sc.player.gy, 0.01)])
 			for a: Dictionary in leg["actors"]:
