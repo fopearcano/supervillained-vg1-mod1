@@ -98,9 +98,8 @@ p('7.4', 'city', 'A city to visit', 'Four sights in any order: the palace, the H
   'a fifth, optional sight in the right-hand quarter, with a kit piece or a find for whoever goes.')
 p('7.5', 'city', 'Unpaid promises', 'Carry three chests out of the palace, then lead a woman home through the smoke while the fire closes the short streets.',
   'Two real walks now. First down through the palace garden, out by the gate and back to the harbour for the last chest, 77 tiles. Then round by the next street and under the walls, because both short streets burn as he comes to them, 94 tiles. I would leave it as it is until someone has played it.')
-p('7.6', 'palace', 'A third Alexios', 'Walk in with the envoys, hear the marshal, walk out without running.',
-  'Up the carpet and back. The tension is in not running, but nothing tempts him to. The garden and the side hall are unused.',
-  'make the way out longer, through the side hall, with guards who step closer as he passes.', prince='Alexios IV')
+p('7.6', 'palace', 'A third Alexios', 'Walk in with the envoys, hear the marshal, then walk out past the guards without running.',
+  'The way in is straight up the carpet. Then the axe-men shut it, and the way out goes round by the side door, the library, the garden and the far hall: 59 tiles, where it used to be 18. The guards there step toward him at half his pace, so he has to keep moving, and running sends him back. I would leave it as it is until someone has played it.', prince='Alexios IV')
 p('7.7', 'breach', 'The hole in the wall', 'After the oath and the bridge game, follow Aleaume’s voice through the hole.',
   'The scene is its two mini-games, 26 seconds of them. The walk is three seconds through a very small map, and it fits.', '')
 p('7.8', 'city', 'Whose street was it?', 'Look at the Great Church and the Hippodrome, then call out or stay silent in Niketas’s street.',
@@ -124,6 +123,6 @@ p('8.4', 'longWayRound', 'At Santina’s gate, again', 'The long way round with 
   'A 485-tile lap in 125 seconds round the pond and through the gardens. It is the last walk of the game, and it plays much like the farms and the winter camp.',
   'bring back one thing from each dream level along the way, so the last lap feels like an ending.')
 json.dump({'plans': P,
- 'verdict': 'Constantinople has the most ground left, then the plain of 7.3, Jerusalem in 2.1, the island of 6.3, the landing of 7.2 and the fair of 2.2. In those, new things to do would need no new map. Thirteen maps are already passed near on 90% or more; there, what is missing is change along the way, not space. 1.0 is left out because the bot does not play it.',
- 'method': json.load(open(HERE + '/page/plans.json'))['method'].replace('hardly reads, so a person takes longer.', 'hardly reads, so a person takes longer. 7.5 was timed again on its own after its rework.')}, open(sys.argv[1], 'w'), ensure_ascii=False, indent=0)
+ 'verdict': 'Constantinople has the most ground left, then the plain of 7.3, Jerusalem in 2.1, the island of 6.3, the landing of 7.2 and the fair of 2.2. In those, new things to do would need no new map. Fourteen maps are already passed near on 90% or more; there, what is missing is change along the way, not space. 1.0 is left out because the bot does not play it.',
+ 'method': json.load(open(HERE + '/page/plans.json'))['method'].replace('hardly reads, so a person takes longer.', 'hardly reads, so a person takes longer. 7.5 and 7.6 were timed again on their own after their reworks.')}, open(sys.argv[1], 'w'), ensure_ascii=False, indent=0)
 print(len(P))
