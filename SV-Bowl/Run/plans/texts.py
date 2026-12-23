@@ -29,9 +29,9 @@ p('1.5', 'study', 'His own bed', 'Home with the ball in his mouth, one answer, a
   'One short walk to bed, on purpose: it is the end of the day. I would leave it as it is.')
 p('2.1', 'jerusalem', 'One step from Jerusalem', 'Two ways to Jerusalem’s gate with the helmet slipping: the winding road, or a shorter way through five rows of columns. The gate steps back when he arrives.',
   'There is a choice now. The road is safe, with twenty treats set along it; five lie among the columns. The gap in the long wall saves about six seconds, but as he comes up to a row of columns the whole row takes one step to the right, as the arrows show, so the open lane closes. Walking into a column throws him back and drops the helmet over his eyes. I would leave it as it is until someone has played it.')
-p('2.2', 'fair', 'Names on a list: the fair', 'Walk through the stalls to Fulk and shout the vow when he pauses.',
-  'The stalls turn the way in into a long corridor, and then the crowd is a straight line ahead. The jousting ring on the right is scenery.',
-  'let the vow be answered from three spots in the crowd instead of one, so he has to move between pauses.')
+p('2.2', 'fair', 'Names on a list: the fair', 'Shout the vow at three places, each time in one of Fulk’s pauses: at the tents, across the fair by the jousting ring, then in front of Fulk.',
+  'It is a race against Fulk’s next pause. In the game a yellow ring marks where the vow is heard, and it fills blue when he pauses; as soon as one vow is heard, the arrow names the next place. The jousting ring, which was scenery before, is now the second stop. The bot runs and catches every next pause. Someone who walks sometimes misses one and waits for the one after; nothing is lost by it. I would leave it as it is until someone has played it.',
+  prince='A lord', knight='A knight', cook='A cook', householdWoman='A woman')
 p('2.2', 'tourney', 'Names on a list: the tournament field', 'Gather 16 alms out of 18, with three cutpurses about and Bagnaskiz on the lists taking a toll.',
   'The alms sit in the corners and on the lists, so the route is a lap of the ring with one dangerous crossing. It is one of the clearer layouts in the game.',
   'let the cutpurses carry alms from one corner to another, so the lap is not always the same.', crowdA='Cutpurse', crowdC='Cutpurse')
@@ -121,6 +121,6 @@ p('8.4', 'longWayRound', 'At Santina’s gate, again', 'The long way round with 
   'A 485-tile lap in 125 seconds round the pond and through the gardens. It is the last walk of the game, and it plays much like the farms and the winter camp.',
   'bring back one thing from each dream level along the way, so the last lap feels like an ending.')
 json.dump({'plans': P,
- 'verdict': 'Constantinople has the most ground left, then the plain of 7.3, Jerusalem in 2.1 and the fair of 2.2. In those, new things to do would need no new map. Fourteen maps are already passed near on 90% or more; there, what is missing is change along the way, not space. 1.0 is left out because the bot does not play it.',
- 'method': json.load(open(HERE + '/page/plans.json'))['method'].replace('hardly reads, so a person takes longer.', 'hardly reads, so a person takes longer. 2.1, 6.3, 7.2, 7.5 and 7.6 were timed again after their reworks; 2.1 was played both ways, and the diagram shows its time by the road.')}, open(sys.argv[1], 'w'), ensure_ascii=False, indent=0)
+ 'verdict': 'Constantinople has the most ground left, then the plain of 7.3 and Jerusalem in 2.1. In those, new things to do would need no new map. Fourteen maps are already passed near on 90% or more; there, what is missing is change along the way, not space. 1.0 is left out because the bot does not play it.',
+ 'method': json.load(open(HERE + '/page/plans.json'))['method'].replace('hardly reads, so a person takes longer.', 'hardly reads, so a person takes longer. 2.1, 2.2, 6.3, 7.2, 7.5 and 7.6 were timed again after their reworks; 2.1 was played both ways, and the diagram shows its time by the road.')}, open(sys.argv[1], 'w'), ensure_ascii=False, indent=0)
 print(len(P))

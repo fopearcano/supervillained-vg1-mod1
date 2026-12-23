@@ -83,6 +83,8 @@ func run() -> bool:
 		if v != null and not v.rings.is_empty() and v.fallen == (leg["bolts"] as Array).size():
 			var q: SvProjection.Vec2 = v.banner(sc)
 			(leg["bolts"] as Array).append({"banner": [q.x, q.y], "at": v.rings.map(func(r: SvProjection.Vec2) -> Array: return [r.x, r.y])})
+		if sc.sub.id == "2.2" and walk.w.data.has("lull"):          # 2.2: where he stood as each vow was heard, and Fulk's pauses
+			_vows(sc, walk, leg)
 		var men: Stragglers = walk.w.data.get("stragglers") as Stragglers          # 6.3: where a man turned back, how far he got, and where Pierre stopped
 		if men != null:
 			_men(sc, men, leg)
@@ -96,6 +98,21 @@ func run() -> bool:
 				if who != null and k % 30 == 0:
 					(a["path"] as Array).append([snappedf(who.gx, 0.01), snappedf(who.gy, 0.01)])
 	return _write("scenes.json", scenes)
+
+
+func _vows(sc: StoryScene, walk: WalkStep, leg: Dictionary) -> void:
+	if not leg.has("vows"):
+		leg["vows"] = []
+		leg["pauses"] = []
+		leg["rings"] = Ch2.VOW_PLACES.map(func(q: Dictionary) -> Array: return [q["at"].x, q["at"].y, q["label"]])
+	var sent: float = float(sc.state["meters"]["sentiment"])
+	if sent - float(leg.get("sent", sent)) >= 2.0:
+		(leg["vows"] as Array).append([snappedf(sc.player.gx, 0.01), snappedf(sc.player.gy, 0.01), snappedf(sc.time, 0.01)])
+	leg["sent"] = sent
+	var open: bool = walk.w.data["lull"]
+	if open and not bool(leg.get("open", false)):
+		(leg["pauses"] as Array).append(snappedf(sc.time, 0.01))
+	leg["open"] = open
 
 
 func _men(sc: StoryScene, men: Stragglers, leg: Dictionary) -> void:
