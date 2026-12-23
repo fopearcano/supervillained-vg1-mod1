@@ -4,8 +4,8 @@ import json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 five = [p for p in json.load(open(HERE + '/page/plans.json'))['plans'] if p['id'][0] == '5']
 P = []
-def p(id, stage, title, lead, see, idea='', **names):
-    P.append({'id': id, 'stage': stage, 'title': f'{id} {title}', 'lead': lead, 'see': see, 'idea': idea} | ({'names': names} if names else {}))
+def p(id, stage, title, lead, see, idea='', fire='', **names):
+    P.append({'id': id, 'stage': stage, 'title': f'{id} {title}', 'lead': lead, 'see': see, 'idea': idea} | ({'names': names} if names else {}) | ({'fire': fire} if fire else {}))
 
 p('1.0', 'greenzone', 'The Green Zone', 'The free walk through the park: eat, clean up, avoid foul patches, bark. The labels show how far along the road each event starts; the exact place depends on where he is.',
   'The road runs straight through five clearings, and each has a loop round it. The events are tied to progress along the road, so no place off the road has an event of its own, only treats.',
@@ -87,9 +87,8 @@ p('6.3', 'corfu', 'On their knees at Corfu: the stores', 'Load 20 stores out of 
 p('7.1', 'city', 'Looking both ways', 'Three sights of Constantinople, then row the young Alexios along the walls.',
   'The first sight of the biggest map in the game happens in one corner: 69 tiles, near 14% of the ground.',
   'place the three sights further apart, on the wall walk, so he crosses the edge of the city to see it.')
-p('7.2', 'field', 'The Doge’s banner', 'Follow the Doge’s banner ashore, hold beside it, then carry word to the camp.',
-  'Straight up and straight back down the left side. The camp and tents on the right are not used, and the axe-men only appear at the top.',
-  'arrows from the towers on the way up, so staying near the banner matters before the stand.')
+p('7.2', 'field', 'The Doge’s banner', 'Follow the Doge’s banner ashore while the towers shoot, hold beside it, then carry word to the camp by way of the tents.',
+  'The way up and the way back are two different walks now. Red rings are where bolts fell in this run. Yellow circles are the banner’s cover at each volley: nothing falls there, so the treats beside the road mean stepping out between two volleys. Then the straight road burns, and he comes back through the camp on the right. The bot keeps to its edge; the arrow in the game leads between the tents. I would leave it as it is until someone has played it.', fire='Road that burns')
 p('7.3', 'plain', 'Stay beside Pierre', 'Ride level with Pierre at the pace he calls, up to the great canal.',
   'One straight line, on purpose: the game is in the pace, not the place. The plain is much wider than the ride.',
   'let the line bend round the marshes on the way, so keeping level means steering too.', santinaKnight='Lady on the walls', knight='Knight')
@@ -123,6 +122,6 @@ p('8.4', 'longWayRound', 'At Santina’s gate, again', 'The long way round with 
   'A 485-tile lap in 125 seconds round the pond and through the gardens. It is the last walk of the game, and it plays much like the farms and the winter camp.',
   'bring back one thing from each dream level along the way, so the last lap feels like an ending.')
 json.dump({'plans': P,
- 'verdict': 'Constantinople has the most ground left, then the plain of 7.3, Jerusalem in 2.1, the island of 6.3, the landing of 7.2 and the fair of 2.2. In those, new things to do would need no new map. Fourteen maps are already passed near on 90% or more; there, what is missing is change along the way, not space. 1.0 is left out because the bot does not play it.',
- 'method': json.load(open(HERE + '/page/plans.json'))['method'].replace('hardly reads, so a person takes longer.', 'hardly reads, so a person takes longer. 7.5 and 7.6 were timed again on their own after their reworks.')}, open(sys.argv[1], 'w'), ensure_ascii=False, indent=0)
+ 'verdict': 'Constantinople has the most ground left, then the plain of 7.3, Jerusalem in 2.1, the island of 6.3 and the fair of 2.2. In those, new things to do would need no new map. Fourteen maps are already passed near on 90% or more; there, what is missing is change along the way, not space. 1.0 is left out because the bot does not play it.',
+ 'method': json.load(open(HERE + '/page/plans.json'))['method'].replace('hardly reads, so a person takes longer.', 'hardly reads, so a person takes longer. 7.2, 7.5 and 7.6 were timed again after their reworks.')}, open(sys.argv[1], 'w'), ensure_ascii=False, indent=0)
 print(len(P))

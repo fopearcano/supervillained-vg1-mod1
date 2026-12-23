@@ -68,6 +68,10 @@ func run() -> bool:
 		leg["t1"] = sc.time
 		leg["walk1"] = sc.metrics["walkTime"]
 		leg["collected"] = walk.w.collected
+		var v: Volleys = walk.w.data.get("volleys") as Volleys          # 7.2: each volley as its rings show, and where the banner stood
+		if v != null and not v.rings.is_empty() and v.fallen == (leg["bolts"] as Array).size():
+			var q: SvProjection.Vec2 = v.banner(sc)
+			(leg["bolts"] as Array).append({"banner": [q.x, q.y], "at": v.rings.map(func(r: SvProjection.Vec2) -> Array: return [r.x, r.y])})
 		if k % 6 == 0:
 			(leg["path"] as Array).append([snappedf(sc.time, 0.01), snappedf(sc.player.gx, 0.01), snappedf(sc.player.gy, 0.01)])
 			for a: Dictionary in leg["actors"]:
@@ -81,7 +85,7 @@ func _leg(sc: StoryScene, walk: WalkStep) -> Dictionary:
 	var d: Dictionary = walk._def
 	var out: Dictionary = {"stage": sc.map_key, "size": [sc.world.map.width, sc.world.map.height], "t0": sc.time,
 		"walk0": sc.metrics["walkTime"], "path": [], "start": [sc.player.gx, sc.player.gy], "objective": str(d.get("objective", "")),
-		"need": d.get("need"), "counter": str(d.get("counter", "")), "survive": d.get("survive"), "things": [], "treats": [], "actors": []}
+		"need": d.get("need"), "counter": str(d.get("counter", "")), "survive": d.get("survive"), "things": [], "treats": [], "actors": [], "bolts": []}
 	if walk._goal != null:
 		out["goal"] = [walk._goal.x, walk._goal.y, str((d["goal"] as Dictionary).get("label", ""))]
 	for e: WalkStep.PickupEntity in walk._pickups:
