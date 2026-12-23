@@ -319,6 +319,7 @@ static func _diff(got: Variant, want: Variant, path: String) -> String:
 ## - `STOP_AT`: "5.5-chalk" runs the board and the chalk (ops 0 to 14) and stops where the TS's player stands at the board and the hint
 ##   of the stub shows (op 15): the stub no longer lies on the board's doorstep, so that hint and the ops that stand beside the stub's old
 ##   place are retired for test_zara.gd (the press beside the stub, the walk past it);
+##   "6.3-follow" (the owner's "Rework 6.3") holds the stage and the walk's first steps: Pierre goes another way now (test_winter.gd);
 ## - `RETIRED`: "5.1-marshal" recorded the marshal set down beside the group at once; he now walks over while the answer is
 ##   carried (test_zara.gd holds that walk).
 ## SV-Bowl prompt 07 rewrote 6.1 to 6.3 on purpose (cards and lines cut, Pierre's order a notice, the half loaf over his head, the first
@@ -348,7 +349,7 @@ const RENAMED: Dictionary = {
 }
 const ADDED_NOTICES: Array[String] = ["FETCH THE SPENT BOLTS. WE CANNOT AFFORD NEW ONES.", "BRING IT IN BEFORE DARK. IT IS DARK EARLY NOW."]
 const STUB_MOVED: Dictionary = {"was": [10.4, 7.2], "now": [5.2, 11.8]}
-const STOP_AT: Dictionary = {"5.5-chalk": 15}
+const STOP_AT: Dictionary = {"5.5-chalk": 15, "6.3-follow": 2}
 const RETIRED: Array[String] = ["5.1-marshal", "6.1-dice", "6.1-share", "6.2-trail"]
 
 

@@ -170,17 +170,17 @@
       ]
     },
     "belly": {
-      "treats": 868,
+      "treats": 869,
       "poops": 30,
       "shooed": 12,
-      "digestion": 38
+      "digestion": 41.5
     },
     "abilities": [
       "sermon",
       "knight"
     ],
     "coins": 7,
-    "playTime": 2190.566666666948,
+    "playTime": 2211.5666666672155,
     "savedAt": 1767268800000,
     "notice": null
   }

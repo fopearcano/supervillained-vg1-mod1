@@ -670,6 +670,17 @@ class STORY:
 		const NOTICE: float = 3.4
 		const EASE: float = 0.85
 		const LATE: float = 10.0
+	class STRAGGLERS:
+		const CALL: float = 2.6
+		const GAP: float = 1.0
+		const SPEED: float = 2.8
+		const ASTRAY: float = 1.25
+		const TURN: float = 0.6
+		const SNORE: float = 2.4
+		const HEARD: float = 9.0
+		const TELL: float = 1.2
+		const GATHER: float = 4.0
+		const PILOT_NEAR: float = 0.7
 	class VOLLEY:
 		const WARN: float = 1.1
 		const FIRST: float = 1.5

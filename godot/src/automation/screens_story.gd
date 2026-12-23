@@ -474,3 +474,39 @@ func scenario_columns() -> bool:
 			return false
 	close_page()
 	return true
+
+
+## 6.3's walk behind Pierre, played by the autopilot: his men on the shore (c6-men-shore), one called (c6-men-called) and why they want to
+## stay (c6-men-why), the line behind him along the lagoon (c6-men-line), one who turns back (c6-men-astray), the wood (c6-men-wood), two
+## who turn back at once (c6-men-two), and the camp as the leaders kneel (c6-men-camp).
+func scenario_stragglers() -> bool:
+	if not _open("?story=6.3&auto=1&skill=1"):
+		return false
+	var scene: StoryScene = r.top() as StoryScene
+	if not until(func() -> bool: return scene.actors.has("barefoot"), 60000, "Pierre's men"):
+		return false
+	var men: Stragglers = (scene.current as WalkStep).w.data["stragglers"]
+	var pilot: Autopilot = scene.pilot
+	# [the shot, what the game is at when it is taken, ms after it, the autopilot off meanwhile]
+	var shots: Array[Array] = [
+		["c6-men-shore", func() -> bool: return men.stop == 0, 2400, true],
+		["c6-men-called", func() -> bool: return men.line.size() >= 1, 300, false],
+		["c6-men-why", func() -> bool: return men.line.size() >= 3, 300, false],
+		["c6-men-line", func() -> bool: return men.stop < 0 and scene.actor("pierre").gy < 18.0, 0, false],
+		["c6-men-astray", func() -> bool: return men.astray() != null, 1500, true],
+		["c6-men-wood", func() -> bool: return men.stop == 1 and men.line.size() == 5, 300, false],
+		["c6-men-two", func() -> bool: return men.fetched == 2 and men.astray() != null, 1500, true],
+		["c6-men-camp", func() -> bool: return scene.current is CardSteps.CardStep and scene.actors.has("l1"), 900, false],
+	]
+	for q: Array in shots:
+		if not until(q[1], 60000, str(q[0])):
+			return false
+		if bool(q[3]):
+			scene.pilot = null
+			scene.game.input.override = SvInput.Override.new(0.0, 0.0)
+		wait(int(q[2]))
+		if not await shot(str(q[0])):
+			return false
+		scene.pilot = pilot
+	close_page()
+	return true

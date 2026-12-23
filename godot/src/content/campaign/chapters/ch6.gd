@@ -261,7 +261,7 @@ static func _sub_6_3() -> CampaignTypes.SubLevelDef:
 		"6.3",
 		"On their knees at Corfu",
 		"FOLLOW PIERRE TO THE DISSENTERS' CAMP.",
-		"VILLEHARDOUIN PP. 27-30: THE YOUNG ALEXIUS JOINS AT CORFU; MORE THAN HALF THE HOST, PETER OF AMIENS AMONG THEM, MEANS TO STAY; THE CHIEFS GO ON THEIR KNEES; A COVENANT TO STAY TOGETHER UNTIL MICHAELMAS; SAILING ON THE EVE OF PENTECOST 1203. CLARI 31-33 AND 39: 'BAH! WHAT HAVE WE TO DO IN CONSTANTINOPLE?'; THE BISHOPS CALL IT 'A GOOD WORK OF GREAT MERIT'. ZAMPANO'S ADVICE IS ADAPTATION. SO ARE THE SHIPS FILLED WITH WATER AND BISCUIT, JACK'S DICE, WATSON'S DIRTY TRICK AND THE ISLAND'S DOGS.",
+		"VILLEHARDOUIN PP. 27-30: THE YOUNG ALEXIUS JOINS AT CORFU; MORE THAN HALF THE HOST, PETER OF AMIENS AMONG THEM, MEANS TO STAY; THE CHIEFS GO ON THEIR KNEES; A COVENANT TO STAY TOGETHER UNTIL MICHAELMAS; SAILING ON THE EVE OF PENTECOST 1203. CLARI 31-33 AND 39: 'BAH! WHAT HAVE WE TO DO IN CONSTANTINOPLE?'; THE BISHOPS CALL IT 'A GOOD WORK OF GREAT MERIT'. ZAMPANO'S ADVICE IS ADAPTATION. SO ARE PIERRE'S MEN, THE SHIPS FILLED WITH WATER AND BISCUIT, JACK'S DICE, WATSON'S DIRTY TRICK AND THE ISLAND'S DOGS.",
 		Ch6.script_6_3)
 
 
@@ -273,7 +273,47 @@ static var CORFU_ARCS: Array[SvProjection.Vec2] = Ch6._points([
 	[36.5, 16.5], [33.5, 12.5], [30.5, 10.0], [28.5, 8.5], [24.5, 6.5]])
 
 
+## 6.3's walk behind Pierre (ADAPTATION): the long way to the camp, by the shore and the wood, with six of his men to call and to keep
+## together (chapters/stragglers.gd). The points of his way; at the third and the ninth he stops.
+static var PIERRES_WAY: Array = [
+	SvProjection.Vec2.new(15.0, 23.35), SvProjection.Vec2.new(18.4, 23.4), SvProjection.Vec2.new(20.6, 22.9),
+	SvProjection.Vec2.new(18.7, 20.4), SvProjection.Vec2.new(17.0, 18.4), SvProjection.Vec2.new(17.0, 14.2), SvProjection.Vec2.new(17.2, 12.7),
+	SvProjection.Vec2.new(19.2, 11.6), SvProjection.Vec2.new(21.6, 11.3),
+	SvProjection.Vec2.new(19.2, 11.6), SvProjection.Vec2.new(17.2, 12.7), "5", "4", "6"]
+const PIERRES_MEN: Dictionary = {
+	"leader": "pierre",
+	"speaks": "sbrimbrulon",
+	"objective": "FOLLOW PIERRE TO THE DISSENTERS' CAMP.",
+	"call": "BARK BESIDE PIERRE'S MEN.",
+	"fetch": ["A MAN TURNS BACK. BARK BESIDE HIM.", "TWO MEN TURN BACK. BARK BESIDE THEM."],
+	"stops": [
+		{"at": 2, "asks": "OURS CAME DOWN HERE TO LOOK AT THE WATER. CALL THEM, LITTLE ONE.", "men": [
+			{"name": "barefoot", "who": "stranger", "at": [23.6, 19.7], "face": "NE", "says": "JERUSALEM, THEY SAID."},
+			{"name": "count", "who": "clerkA", "at": [26.0, 21.7], "face": "E", "says": "I CAN COUNT. THEY CANNOT."},
+			{"name": "wine", "who": "cellarer", "at": [20.5, 24.5], "face": "S", "says": "THE WINE IS GONE TOO."},
+		], "tells": ["stranger", "TWICE THEY SAID ONE LAST THING. THIS IS THE THIRD."]},
+		{"at": 8, "asks": "MORE OF OURS IN THE WOOD. ONE OF THEM SNORES.", "men": [
+			{"name": "zara", "who": "preacher", "at": [25.4, 11.5], "face": "E", "says": "ZARA WAS ENOUGH FOR ME."},
+			{"name": "burgher", "who": "burgher", "at": [22.5, 8.6], "face": "N", "says": "IS THERE A SHIP TO SYRIA?"},
+			{"name": "sleeper", "who": "crowdA", "at": [19.5, 7.5], "face": "S", "asleep": "FIVE MORE MINUTES.", "says": "I WAS IN JERUSALEM. ASLEEP."},
+		], "tells": ["burgher", "TWO HUNDRED THOUSAND MARKS, HE SAYS. WHO HAS SEEN ONE?"]},
+	],
+	"turns": [
+		{"at": 5, "men": [{"way": [[17.0, 20.2], [16.3, 21.4], [15.5, 22.6], [15.2, 23.4]], "says": "THE PRINCE PAYS, THOUGH.", "lost": "HE SAILS WITH THE PRINCE."}]},
+		{"at": 10, "men": [{"way": [[20.6, 11.3], [24.5, 11.3]], "says": "I LEFT MY HAT.", "lost": "HE STAYS WITH HIS HAT."}]},
+		{"at": 12, "men": [
+			{"way": [[11.4, 15.4], [11.4, 19.4]], "says": "ONE CUP. IN THE TOWN.", "lost": "HE STAYS FOR THE CUP."},
+			{"way": [[12.5, 9.5], [13.5, 5.5]], "says": "I HEARD SHEEP.", "lost": "HE STAYS WITH THE SHEEP."},
+		]},
+	],
+	"back": ["ALL RIGHT, ALL RIGHT.", "A SMALL DOG. A BIG VOICE.", "SYRIA, THEN.", "COMING. COMING."],
+	"camp_at": 13,
+	"camp": [[2.7, 10.3], [3.6, 9.6], [4.6, 9.2], [6.2, 9.2], [8.2, 10.5], [9.8, 10.6]],
+}
+
+
 static func script_6_3() -> Array[Step]:
+	var men: Stragglers = Stragglers.new(Ch6.PIERRES_MEN)
 	return [
 		# The prince has just come ashore: he and the marquis stand beside the start, by the town,
 		# east of Pierre's way up to '5'.
@@ -289,8 +329,15 @@ static func script_6_3() -> Array[Step]:
 		Helpers.follow_leader({
 			"objective": "FOLLOW PIERRE TO THE DISSENTERS' CAMP.",
 			"leader": "pierre",
-			"path": ["5", "4", "6"],
-			"speed": 1.6,
+			"path": Ch6.PIERRES_WAY,
+			"speed": 2.4,
+			"action": "BARK",
+			"onAction": func(ctx: StoryScene, w: WalkStep.WalkState) -> void: men.bark(ctx, w),
+			"onReach": func(ctx: StoryScene, k: int) -> void: men.reach(ctx, k),
+			"onUpdate": func(ctx: StoryScene, w: WalkStep.WalkState, dt: float) -> void: men.update(ctx, w, dt),
+			"stays": func(ctx: StoryScene) -> bool: return men.stays(ctx),
+			"pointer": func(ctx: StoryScene, _w: WalkStep.WalkState) -> Variant: return men.pointer(ctx),
+			"pilot": func(ctx: StoryScene, p: Autopilot) -> Variant: return men.pilot(ctx, p),
 		}),
 		S.call_fn(func(ctx: StoryScene) -> void:
 			ctx.add_actor("l1", "marquis", SvProjection.Vec2.new(6.5, 12.5), {"kind": "idle", "face": "W"})

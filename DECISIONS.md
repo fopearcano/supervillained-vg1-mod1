@@ -7173,3 +7173,24 @@ ledger `STATUS.md`, `FILES.md`, the phases, the working notes). What phase 18 de
 - **Tests**: `test_vow_and_armour.gd` (the gap and the map file, the free tiles, a row's step and its return, the column that waits, the 32 arrangements, a knock and a graze, both ways to the end, the voices at three screen shapes, the autopilot's two ways),
   mutation-checked (25 changes, all caught). New screenshots: the scenario `columns` (`c2-columns-*`, upright and sideways). Fixtures: `npm run record-config`, `npm run record-chapters` (`skeleton/2.1.json`, `literals/ch2.json`).
 - **Pending**: whether a person sees the gap and takes it for a way, and finds out that the columns step aside.
+
+## Pierre's men: 6.3 (2026-12-23; the owner asked: "Rework 6.3")
+
+- **Why**: 6.3 opened with 12 s straight behind Pierre to the camp of those who want to stay. More than half the host is of their mind, and nobody was there; the shore, the lagoon and the wood on that map were never seen. The leaders knelt before Pierre
+  and the dog alone.
+- **What it plays like now** (ADAPTATION; no line, card, question, value or ending moved): Pierre takes the long way, 42 tiles for 17, by the shore south of the lagoon and by the wood in the east. At each he stops: three of his men are scattered there. A bark
+  beside a man calls him (the one asleep in the wood takes two); he says a word and falls in behind Pierre, so that a line of men grows after him, and when the three are in, one of them says why they want to stay. On the way the last man of the line
+  turns back: after the shore toward the prince, after the wood for his hat, and before the camp two at once, one to the town for a cup and one after the sheep he heard. A bark beside him brings him back; who gets where he was going stays there. Pierre waits whenever the dog is
+  away, and in the camp for whoever is still out. Those who came stand round the camp, and the leaders kneel in front of them.
+- **Nothing is failed by it** and no value moves: a man lost is a man fewer in the camp (6 OF 6 MEN CAME, or fewer).
+- **New words**: Pierre's two lines, one line each of a barefoot man and a burgher, seven words in passing, four of men who turn back and four of men called back, four short notices for a man who stays where he went, the count in the camp, and the objectives
+  BARK BESIDE PIERRE'S MEN. 1/3, A MAN TURNS BACK. BARK BESIDE HIM., TWO MEN TURN BACK. BARK BESIDE THEM. (docs/STORY.md). The walk's own objective is as it was.
+- **Where it is**: `content/campaign/chapters/stragglers.gd` (`Stragglers`: who is called, who follows whom, who turns back, the camp), its places and words `Ch6.PIERRES_WAY` and `Ch6.PIERRES_MEN`, its numbers `STORY.STRAGGLERS` (how fast they walk off goes by the
+  difficulty's `FOE_SPEED`). `Helpers.follow_leader` takes three more options: `stays` (the leader stands while it says so), `pilot`, `pointer`. The men are drawings the game already has (four of them no scene used any more); no new art, no new sound; the
+  map is unchanged. The bullies do not come for the Treats on this walk (the bark is the scene's own).
+- **How hard**: measured with made-up players. The walk takes 28 to 40 s, from 12. At KNIGHT who reacts within two seconds brings all six even at a walk, within two and a half if he runs, and with three he loses two; at CRUSADER a second and a half still brings
+  all six and two and a half lose two. Who never looks back arrives with two.
+- **Tests**: `test_winter.gd` (the way and every place on open ground, the reach of a bark, the sleeper, the count, Pierre standing, the three turnings, a man lost, the camp, the autopilot, a skipped walk, three difficulties, the words at three screen shapes),
+  mutation-checked (29 changes, all caught); `test_ch5_6_hooks.gd` holds the TS's "6.3-follow" up to the walk's first steps; `test_summary.gd` names the longer source. New screenshots: the scenario `stragglers` (`c6-men-*`, upright and sideways).
+  Fixtures: `npm run record-config`, `npm run record-chapters` (`skeleton/6.3.json`, `text/6.3.json`, `literals/ch6.json`, 6.3's source in `chapters.json`).
+- **Pending**: whether a person reads that the men come at a bark, notices the first one who turns back in time, and enjoys fetching them.

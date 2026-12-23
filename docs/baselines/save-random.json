@@ -43,7 +43,7 @@
       "sentiment": 59,
       "supervillained": 100,
       "grace": 71,
-      "standing": 48
+      "standing": 57
     },
     "flags": {
       "longWay": true,
@@ -60,7 +60,7 @@
       "letter": "necessity",
       "letterTone": "mixed",
       "comradeship": true,
-      "corfu": "syria",
+      "corfu": "stay",
       "vanguard": true,
       "visitedCity": true,
       "sworn": true,
@@ -167,17 +167,17 @@
       ]
     },
     "belly": {
-      "treats": 868,
+      "treats": 869,
       "poops": 30,
       "shooed": 12,
-      "digestion": 38
+      "digestion": 41.5
     },
     "abilities": [
       "sermon",
       "knight"
     ],
     "coins": 10,
-    "playTime": 2181.233333333496,
+    "playTime": 2208.8333333338473,
     "savedAt": 1767268800000,
     "notice": null
   }

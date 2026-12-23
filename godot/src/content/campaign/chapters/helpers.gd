@@ -101,7 +101,8 @@ class FollowState extends RefCounted:
 ## again, not standing off-screen where he was caught: to where he started, or with `checkpoints` to the last
 ## checkpoint he passed. With `waitForGuards` he waits for a guard to turn his back before crossing his beat.
 ## (`o`: {objective, leader, path, speed?, onReach?: (ctx, index) -> void, action?, onAction?, pickups?, onUpdate?,
-## caught?, caughtText?, noRun?, checkpoints?, waitForGuards?}.)
+## caught?, caughtText?, noRun?, checkpoints?, waitForGuards?}; and, for 6.3's men: `stays` (ctx) -> bool, the leader stands
+## while it says so (no end of the walk either); `pilot` (ctx, p), a hint that comes before following him; `pointer`.)
 static func follow_leader(o: Dictionary) -> Step:
 	if S.is_recording():
 		S.note("followLeader", [o])
@@ -111,8 +112,10 @@ static func follow_leader(o: Dictionary) -> Step:
 		caught_back = func(_ctx: StoryScene, _w: WalkStep.WalkState) -> String:
 			return ("BACK TO THE LAST CHECKPOINT" if st.wps != null and Follow.last_checkpoint(st.wps, st.reached) >= 0
 				else "BACK TO WHERE YOU STARTED")
-	var pilot: Callable = func(ctx: StoryScene, _w: WalkStep.WalkState, _p: Autopilot) -> Variant:
-		return Helpers._follow_pilot(st, ctx)
+	var pilot: Callable = func(ctx: StoryScene, _w: WalkStep.WalkState, p: Autopilot) -> Variant:
+		var own: Variant = o.get("pilot")
+		var hint: Variant = own.call(ctx, p) if WalkStep._truthy(own) else null
+		return hint if hint != null else Helpers._follow_pilot(st, ctx)
 	var on_reset: Callable = func(ctx: StoryScene, _w: WalkStep.WalkState) -> void:
 		Helpers._follow_reset(st, ctx)
 	var on_update: Callable = func(ctx: StoryScene, w: WalkStep.WalkState, dt: float) -> void:
@@ -133,7 +136,7 @@ static func follow_leader(o: Dictionary) -> Step:
 	}
 	# Godot-only, opt-in (SV-Bowl prompt 04): the treats a scene reserves on the walk that lays the stage, and the ones it
 	# clears from a stealth walk's way (story/walk/forage.gd); absent, the walk is as it was.
-	for k: String in ["treatArcs", "treatClear"]:
+	for k: String in ["treatArcs", "treatClear", "pointer"]:
 		if o.has(k):
 			walk[k] = o[k]
 	return S.walk(walk)
@@ -244,6 +247,16 @@ static func _follow_update(st: FollowState, ctx: StoryScene, w: WalkStep.WalkSta
 			on_update.call(ctx, w, dt)
 		return
 	st.held = false
+	var stays: Variant = o.get("stays")
+	if WalkStep._truthy(stays) and bool(stays.call(ctx)):
+		# He stands, whatever the dog does (and sets off again by the order a waiting leader is given).
+		if not st.waiting:
+			st.waiting = true
+			st.current = -1
+			a.set_behavior({"kind": "idle", "face": "player"})
+		if WalkStep._truthy(on_update):
+			on_update.call(ctx, w, dt)
+		return
 	if st.idx < wps.size():
 		var wp: Follow.FollowWaypoint = wps[st.idx]
 		var to: SvProjection.Vec2 = wp.at

@@ -1261,6 +1261,317 @@ func test_6_3_both_answers_sail_and_open_the_same_loading_run_with_pierre_replyi
 	check(PIERRE_BAH.contains("WHAT HAVE WE TO DO IN CONSTANTINOPLE?"), "Pierre's objection")
 
 
+## 6.3 up to the walk behind Pierre, the controls handed over (the pilot off, the stick still): his men, each at his place.
+func _to_men(r: Run, difficulty: String = "knight", w: float = 216.0, h: float = 400.0) -> Stragglers:
+	var scene: LogScene = _scene(r, 3, {}, w, h)
+	r.game.difficulty = difficulty
+	check(_drive(r, func() -> bool: return _walk(scene) != null, 20000), "the walk behind Pierre begins")
+	scene.pilot = null
+	_stand(r)
+	_step(r)
+	return _walk(scene).w.data["stragglers"]
+
+
+func _the_man(men: Stragglers, man_name: String) -> Stragglers.Man:
+	for m: Stragglers.Man in men.men:
+		if m.name == man_name:
+			return m
+	return null
+
+
+## Pierre set down at point `k` of his way and the dog beside him, then the lines read until the walk goes on.
+func _pierre_at(r: Run, k: int) -> void:
+	var at: SvProjection.Vec2 = r.scene.marker(Ch6.PIERRES_WAY[k])
+	r.scene.actor("pierre").set_grid_position(at.x, at.y)
+	_put(r, at.x + 0.9, at.y + 0.3, 2)
+
+
+## Steps, the lines tapped away, until `until` holds.
+func _read_until(r: Run, until: Callable, limit: int) -> bool:
+	for k: int in limit:
+		if until.call():
+			return true
+		if _walk(r.scene) == null and k % 20 == 0:
+			r.game.input.trigger("action")
+		_step(r)
+	return until.call()
+
+
+## Everybody of the stop Pierre stands at called, each from beside him (twice for the sleeper).
+func _call_all(r: Run, men: Stragglers) -> void:
+	var n: int = men.stop
+	for m: Stragglers.Man in men.men:
+		if m.state != "waiting" or men._stop_of(m) != n:
+			continue
+		var a: Actor = r.scene.actor(m.name)
+		_put(r, a.gx + 0.6, a.gy + 0.4, 2)
+		for k: int in m.barks:
+			r.game.input.trigger("bark")
+			_step(r)
+			_step(r)
+
+
+## Follows Pierre (the dog put beside him every step he is far) until `until` holds; nobody is fetched back.
+func _beside_pierre(r: Run, until: Callable, limit: int) -> bool:
+	return _read_until(r, func() -> bool:
+		var a: Actor = r.scene.actor("pierre")
+		if _walk(r.scene) != null and JsMath.hypot(a.gx - r.scene.player.gx, a.gy - r.scene.player.gy) > 1.6:
+			r.scene.player.set_grid_position(a.gx + 0.8, a.gy + 0.4)
+		return until.call(), limit)
+
+
+func test_6_3_pierre_goes_the_long_way_by_the_shore_and_the_wood_and_every_place_of_his_men_is_open_ground() -> void:
+	var r: Run = _begin()
+	var men: Stragglers = _to_men(r)
+	var scene: LogScene = r.scene
+	var map: GameMap = scene.world.map
+	var at: Array[SvProjection.Vec2] = [SvProjection.Vec2.new(scene.actor("pierre").gx, scene.actor("pierre").gy)]
+	for q: Variant in Ch6.PIERRES_WAY:
+		at.append(scene.marker(q))
+	var tiles: float = 0.0
+	for k: int in range(1, at.size()):
+		check(map.line_clear(at[k - 1].x, at[k - 1].y, at[k].x, at[k].y, 0.3), "Pierre's way is clear to point %d" % (k - 1))
+		tiles += JsMath.hypot(at[k].x - at[k - 1].x, at[k].y - at[k - 1].y)
+	print("METRIC 6.3 Pierre's way: %.1f tiles" % tiles)
+	check(tiles > 38.0, "the long way (%.1f tiles; it was 17)" % tiles)
+	check(at[3].x > 18.0 and at[3].y > 19.0, "the first stop is on the shore south of the lagoon")
+	check(at[9].x > 18.0 and at[9].y < 13.0, "the second at the wood's edge")
+	check_eq(men.men.size(), 6, "six men")
+	check_eq((men.def["camp"] as Array).size(), 6, "a place in the camp for each")
+	for m: Stragglers.Man in men.men:
+		var a: Actor = scene.actor(m.name)
+		check_eq(a.behavior["kind"], "idle", m.name + " stands")
+		check(not map.circle_blocked(a.gx, a.gy, 0.35), m.name + " stands on open ground")
+		check(JsMath.hypot(a.gx - at[3 if men._stop_of(m) == 0 else 9].x, a.gy - at[3 if men._stop_of(m) == 0 else 9].y) < 7.0, m.name + " is near his stop")
+	for q: Array in men.def["camp"]:
+		check(not map.circle_blocked(float(q[0]), float(q[1]), 0.35), "open ground in the camp: %s" % str(q))
+		check(not scene.world.hides_spot(float(q[0]), float(q[1]), Actor.CAST_BOX), "nothing hides who stands at %s" % str(q))
+	# Where a man turns back: a clear way there from where the line walks, long enough to run after him.
+	for t: Dictionary in men.def["turns"]:
+		var from_last: SvProjection.Vec2 = at[int(t["at"])]
+		for d: Dictionary in t["men"]:
+			var here: SvProjection.Vec2 = from_last
+			var far: float = 0.0
+			for q: Array in d["way"]:
+				var to: SvProjection.Vec2 = SvProjection.Vec2.new(float(q[0]), float(q[1]))
+				check(map.line_clear(here.x, here.y, to.x, to.y, 0.3), "%s: clear to %s" % [d["says"], str(q)])
+				far += JsMath.hypot(to.x - here.x, to.y - here.y)
+				here = to
+			check(far >= 5.0, "%s: %.1f tiles" % [d["says"], far])
+	_end(r)
+
+
+func test_6_3_a_bark_beside_a_man_calls_him_the_sleeper_takes_two_and_pierre_waits_for_all_three() -> void:
+	var r: Run = _begin()
+	var men: Stragglers = _to_men(r)
+	var scene: LogScene = r.scene
+	var barefoot: Actor = scene.actor("barefoot")
+	# Before Pierre has asked, nobody comes.
+	_put(r, barefoot.gx + 0.6, barefoot.gy, 2)
+	r.game.input.trigger("bark")
+	_step(r)
+	_step(r)
+	check_eq(men.line.size(), 0, "nobody comes before Pierre has asked")
+	for k: int in 200:
+		_step(r)
+	check_eq(_said(scene).count("ZZZ"), 0, "the sleeper is not heard from the shore")
+	r.game.input.trigger("bark")
+	_step(r)
+	_step(r)
+	check_eq(_said(scene)[-1], "WOOF!", "only his bark")
+	_pierre_at(r, 1)
+	check(_beside_pierre(r, func() -> bool: return men.stop == 0 and _walk(scene) != null, 1200), "Pierre stops at the shore")
+	check(_texts(scene).has("OURS CAME DOWN HERE TO LOOK AT THE WATER. CALL THEM, LITTLE ONE."), "he asks for his men")
+	check_eq(_walk(scene).w.objective, "BARK BESIDE PIERRE'S MEN. 0/3", "the count")
+	var shown: Dictionary = (_walk(scene)._def["pointer"] as Callable).call(scene, _walk(scene).w)
+	check_eq(shown["label"], "PIERRE'S MAN", "the walk's pointer shows the nearest of them")
+	# A bark too far away calls nobody; the edge of its reach does.
+	var c: float = Config.STORY.STRAGGLERS.CALL
+	_put(r, barefoot.gx - c - 0.1, barefoot.gy, 0)
+	r.game.input.trigger("bark")
+	_step(r)
+	check_eq(men.line.size(), 0, "too far")
+	_put(r, barefoot.gx - c + 0.05, barefoot.gy, 0)
+	r.game.input.trigger("bark")
+	_step(r)
+	check_eq(men.line.size(), 1, "near enough")
+	check_eq(men.line[0].name, "barefoot", "the barefoot man")
+	check(_said(scene).has("JERUSALEM, THEY SAID."), "he says his word")
+	_step(r)
+	check_eq(_walk(scene).w.objective, "BARK BESIDE PIERRE'S MEN. 1/3", "one of three")
+	var there: SvProjection.Vec2 = SvProjection.Vec2.new(scene.actor("pierre").gx, scene.actor("pierre").gy)
+	_put(r, there.x + 0.9, there.y + 0.3, 2)
+	for k: int in 240:
+		_step(r)
+	check(JsMath.hypot(scene.actor("pierre").gx - there.x, scene.actor("pierre").gy - there.y) < 0.01, "Pierre stands while two are missing")
+	check(JsMath.hypot(barefoot.gx - there.x, barefoot.gy - there.y) < 2.0, "the barefoot man has come to him")
+	_call_all(r, men)
+	check_eq(men.line.size(), 3, "all three")
+	check(men.stop == 0, "Pierre stands until one of them has said why")
+	check(_read_until(r, func() -> bool: return men.stop < 0 and _walk(scene) != null, 900), "and then goes on")
+	check(_texts(scene).has("TWICE THEY SAID ONE LAST THING. THIS IS THE THIRD."), "why they want to stay")
+	check_eq(_walk(scene).w.objective, "FOLLOW PIERRE TO THE DISSENTERS' CAMP.", "the walk's own objective again")
+	# The wood: the sleeper answers the first bark and comes at the second.
+	_pierre_at(r, 7)
+	(scene.actor("pierre")).set_behavior({"kind": "idle"})
+	men.reach(scene, 8)
+	check(_read_until(r, func() -> bool: return men.stop == 1 and _walk(scene) != null, 900), "the second stop")
+	var sleeper: Actor = scene.actor("sleeper")
+	var snores: int = _said(scene).count("ZZZ")
+	_put(r, sleeper.gx + 6.0, sleeper.gy, 200)
+	check(_said(scene).count("ZZZ") > snores, "he is heard from the other side of the wood")
+	_put(r, sleeper.gx + 0.5, sleeper.gy, 2)
+	r.game.input.trigger("bark")
+	_step(r)
+	_step(r)
+	check_eq(_said(scene)[-1], "FIVE MORE MINUTES.", "the first bark")
+	check_eq(_the_man(men, "sleeper").state, "waiting", "he sleeps on")
+	r.game.input.trigger("bark")
+	_step(r)
+	_step(r)
+	check_eq(_said(scene)[-1], "I WAS IN JERUSALEM. ASLEEP.", "the second")
+	check_eq(_the_man(men, "sleeper").state, "line", "he comes")
+	_end(r)
+
+
+func test_6_3_a_man_who_turns_back_is_fetched_by_a_bark_and_one_left_alone_stays_where_he_went() -> void:
+	var r: Run = _begin()
+	var men: Stragglers = _to_men(r)
+	var scene: LogScene = r.scene
+	_pierre_at(r, 1)
+	check(_beside_pierre(r, func() -> bool: return men.stop == 0 and _walk(scene) != null, 1200), "the shore")
+	_call_all(r, men)
+	var last: Stragglers.Man = men.line[-1]
+	check(_beside_pierre(r, func() -> bool: return men.astray() != null, 3000), "on the way a man turns back")
+	var m: Stragglers.Man = men.astray()
+	check_eq(m, last, "the last of the line")
+	check_eq(men.line.size(), 2, "the others go on")
+	check(_said(scene).has("THE PRINCE PAYS, THOUGH."), "he says why")
+	_step(r)
+	check_eq(_walk(scene).w.objective, "A MAN TURNS BACK. BARK BESIDE HIM.", "the objective says so")
+	check_eq(men.pointer(scene)["label"], "HE TURNS BACK", "and the pointer")
+	for k: int in 90:
+		_step(r)
+	var a: Actor = scene.actor(m.name)
+	check_eq(a.behavior["kind"], "goto", "he walks away")
+	_put(r, a.gx + 0.8, a.gy + 0.5, 1)
+	r.game.input.trigger("bark")
+	_step(r)
+	_step(r)
+	check_eq(m.state, "line", "a bark beside him and he is back in line")
+	check_eq(men.line[-1], m, "the last of it")
+	check_eq(men.fetched, 1, "one fetched")
+	check(_said(scene).has("ALL RIGHT, ALL RIGHT."), "grumbling")
+	# The wood, and the next one is left alone.
+	check(_beside_pierre(r, func() -> bool: return men.stop == 1 and _walk(scene) != null, 3000), "the wood")
+	_call_all(r, men)
+	check(_beside_pierre(r, func() -> bool: return men.line.size() == 5 and men.astray() != null, 3000), "after the wood another one")
+	var lone: Stragglers.Man = men.astray()
+	check(_beside_pierre(r, func() -> bool: return lone.state == "gone", 3000), "nobody fetches him")
+	check(_noticed(scene).has("HE STAYS WITH HIS HAT."), "he stays there")
+	var where: Actor = scene.actor(lone.name)
+	check(JsMath.hypot(where.gx - 24.5, where.gy - 11.3) < 0.5, "at the wood's end")
+	# Two at once before the camp; both fetched. Pierre waits in the camp for them.
+	check(_beside_pierre(r, func() -> bool: return men.line.size() == 3 and men.astray() != null, 4000), "two turn back at once")
+	_step(r)
+	check_eq(_walk(scene).w.objective, "TWO MEN TURN BACK. BARK BESIDE THEM.", "the objective counts them")
+	check(_beside_pierre(r, func() -> bool: return men._camp >= 0, 1200), "Pierre is in the camp")
+	for k: int in 30:
+		_step(r)
+	check(_walk(scene) != null and men._camp == 0.0, "the walk does not end while they are out")
+	for q: Stragglers.Man in men.men:
+		if q.state == "astray":
+			var b: Actor = scene.actor(q.name)
+			_put(r, b.gx + 0.6, b.gy + 0.3, 1)
+			r.game.input.trigger("bark")
+			_step(r)
+			_step(r)
+	check_eq(men.fetched, 3, "three fetched")
+	check_eq(men.gone, 1, "one gone")
+	check(_beside_pierre(r, func() -> bool: return scene.actors.has("l1"), 3000), "the leaders kneel")
+	check(_noticed(scene).has("5 OF 6 MEN CAME"), "five of six")
+	var places: Array = (men.def["camp"] as Array).slice(0, 5)
+	for q: Stragglers.Man in men.men:
+		if q.state == "gone":
+			continue
+		var b: Actor = scene.actor(q.name)
+		var near: float = INF
+		for w: Array in places:
+			near = JsMath.min(near, JsMath.hypot(b.gx - float(w[0]), b.gy - float(w[1])))
+		check(q.state == "camp" and near < 0.3, "%s stands in the camp (%.2f)" % [q.name, near])
+		for o: Stragglers.Man in men.men:
+			if o != q and o.state == "camp":
+				check(JsMath.hypot(b.gx - scene.actor(o.name).gx, b.gy - scene.actor(o.name).gy) > 0.8, "%s and %s each at his own place" % [q.name, o.name])
+	_end(r)
+
+
+func test_6_3_the_autopilot_brings_all_six_and_one_who_never_looks_back_two_and_nothing_is_failed() -> void:
+	for skill: float in [1.0, 0.0]:
+		var r: Run = _begin()
+		var scene: LogScene = _scene(r, 3)
+		r.pilot_on.policy.skill = skill
+		check(_drive(r, func() -> bool: return _walk(scene) != null and (_walk(scene).w.data as Dictionary).has("stragglers"), 20000), "the walk")
+		var men: Stragglers = _walk(scene).w.data["stragglers"]
+		check(_drive(r, func() -> bool:
+			if skill == 0.0:
+				# (A skill of 0 still sees half of those who turn back: here none.)
+				for m: Stragglers.Man in men.men:
+					men._seen[m.name] = false
+			return scene.actors.has("l1"), 12000), "skill %.0f: the leaders kneel" % skill)
+		check_eq(men.men.size() - men.gone, 6 if skill == 1.0 else 2, "skill %.0f: in the camp" % skill)
+		check(_noticed(scene).has("6 OF 6 MEN CAME" if skill == 1.0 else "2 OF 6 MEN CAME"), "skill %.0f: the count" % skill)
+		check_eq(float(scene.metrics["restarts"]), 0.0, "nothing sent him back")
+		_end(r)
+
+
+func test_6_3_a_walk_skipped_still_has_the_leaders_and_his_men_turn_back_faster_for_a_crusader() -> void:
+	var r: Run = _begin()
+	var men: Stragglers = _to_men(r)
+	r.scene.debug_skip()
+	for k: int in 30:
+		_step(r)
+	check(r.scene.actors.has("l1") and r.scene.actors.has("l2"), "the leaders are there")
+	check_eq(men.line.size(), 0, "no man behind Pierre")
+	_end(r)
+	var paces: Array[float] = []
+	for level: String in ["squire", "knight", "crusader"]:
+		var q: Run = _begin()
+		var his: Stragglers = _to_men(q, level)
+		his._join(q.scene, his.men[0])
+		his._turn(q.scene, his.def["turns"][0]["men"])
+		for k: int in ceili(Config.STORY.STRAGGLERS.TURN / DT) + 2:
+			his._stray(q.scene, his.men[0], DT)
+		paces.append(float(q.scene.actor("barefoot").behavior["speed"]))
+		_end(q)
+	check(paces[0] < paces[1] and paces[1] < paces[2], "slower for a squire, faster for a crusader: %s" % str(paces))
+	check_eq(paces[1], Config.STORY.STRAGGLERS.ASTRAY, "KNIGHT as tuned")
+
+
+func test_6_3_what_his_men_say_fits_the_view_upright_and_sideways() -> void:
+	for v: Array in VIEWS:
+		var r: Run = _begin()
+		var men: Stragglers = _to_men(r, "knight", float(v[0]), float(v[1]))
+		var scene: LogScene = r.scene
+		var label: String = "%dx%d" % [int(v[0]), int(v[1])]
+		for o: String in [men.def["objective"], men.def["call"] + " 3/3", men.def["fetch"][0], men.def["fetch"][1]]:
+			scene.hud.set_objective(o)
+			_step(r)
+			check(scene.hud.bottom < float(v[1]) * 0.5, "%s: %s keeps the upper half (%.0f)" % [label, o, scene.hud.bottom])
+		var words: Array[String] = _strs(men.def["back"])
+		for s: Dictionary in men.def["stops"]:
+			for m: Dictionary in s["men"]:
+				words.append(m["says"])
+				words.append(str(m.get("asleep", "")))
+		for t: Dictionary in men.def["turns"]:
+			for d: Dictionary in t["men"]:
+				words.append(d["says"])
+				check((d["lost"] as String).length() <= 26, "a short notice: %s" % d["lost"])
+		for t: String in words:
+			check(t.length() <= 28, "a word in passing: %s" % t)
+			check_eq(t, t.to_upper(), "in capitals")
+		_end(r)
+
+
 func _loading(r: Run) -> WalkStep:
 	return _to_walk(r, LOAD, 30000, [0])
 
