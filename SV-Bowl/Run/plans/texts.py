@@ -97,8 +97,7 @@ p('7.4', 'city', 'A city to visit', 'Four sights in any order: the palace, the H
   'The best use of the city: 224 tiles through its middle, with the order left to the player. Still no obstacle, and the whole right side stays unseen.',
   'a fifth, optional sight in the right-hand quarter, with a kit piece or a find for whoever goes.')
 p('7.5', 'city', 'Unpaid promises', 'Carry three chests out of the palace, then lead a woman home through the smoke while the fire closes the short streets.',
-  'Both short streets burn as he comes to them, so he leads her round by the next street and under the walls, 94 tiles in all. The streets on the right lead home too, and the bot never takes them.',
-  'spread the three chests further apart. They are within steps of each other, two seconds in all, so the first half is hardly a walk.')
+  'Two real walks now. First down through the palace garden, out by the gate and back to the harbour for the last chest, 77 tiles. Then round by the next street and under the walls, because both short streets burn as he comes to them, 94 tiles. I would leave it as it is until someone has played it.')
 p('7.6', 'palace', 'A third Alexios', 'Walk in with the envoys, hear the marshal, walk out without running.',
   'Up the carpet and back. The tension is in not running, but nothing tempts him to. The garden and the side hall are unused.',
   'make the way out longer, through the side hall, with guards who step closer as he passes.', prince='Alexios IV')
