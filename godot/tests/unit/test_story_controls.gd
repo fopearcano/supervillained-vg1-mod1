@@ -3,7 +3,7 @@ extends TestCase
 ## the TS's: what it asks of the touch controls is recorded. Godot-only after them (the TS tests stop at setControls and
 ## a switcher with one mode): the switcher over several modes (the wrap, the click, the J: notice without the touch
 ## buttons), set_action_mode's labels and refusals, set_controls(false), and the pause (suspend_controls,
-## resume_after_pause keeping the mode), each read off controls.ts.
+## resume_after_pause keeping the mode), each read off controls.ts. Last, what the game does otherwise than the TS: the mode kept over a card.
 
 
 ## The stand-in's touch controls: `configure`, `set_action_mode` and `set_enabled` recorded (the index only by the
@@ -253,3 +253,51 @@ func test_keep_mode_gives_way_when_the_mode_is_gone() -> void:
 	check_eq(knight.action_mode, "shield")
 	knight.set_controls(true, "BARK", true, {"fight": true, "keepMode": true})
 	check_eq(knight.action_mode, "shield", "kept over the fight's SWORD")
+
+
+## DECISIONS.md, "The round button keeps the scene's action": a card or a line cuts in (StoryRunner.interrupt: the controls off, no action of
+## their own), and the walk that goes on has the mode it had: its own action, or whatever he had switched to.
+func test_after_a_card_the_walk_has_the_mode_it_had() -> void:
+	var walk: Dictionary = {"own": true, "keepMode": true}
+	for knighted: bool in [false, true]:
+		var sc: StoryControls = _controls_for(knighted)
+		var scene: FakeScene = _scene_of(sc)
+		sc.set_controls(true, "LOOK", true, {"own": true})
+		var modes: Array[String] = sc.action_modes.duplicate()
+		for mode: String in modes:
+			check_eq(sc.action_mode, mode)
+			sc.set_controls(false, "BARK", true, {})
+			check_eq(sc.action_mode, "bark", "%s: no action of its own while the card is up" % mode)
+			# A second card in the same step (two things picked up at once) does not make it forget.
+			sc.set_controls(false, "BARK", true, {})
+			sc.set_controls(true, "LOOK", true, walk)
+			check_eq(sc.action_mode, mode, "%s: given back" % mode)
+			check_eq(scene.controls.shown.back(), {"mode": mode, "label": "LOOK" if mode == "scene" else mode.to_upper(), "count": float(modes.size())},
+				"%s: and shown" % mode)
+			sc.cycle_action_mode()
+
+
+func test_a_fight_goes_on_with_the_weapon_he_held() -> void:
+	var knight: StoryControls = _controls_for(true)
+	knight.set_controls(true, "BARK", true, {"fight": true})
+	knight.set_controls(false, "BARK", true, {})
+	knight.set_controls(true, "BARK", true, {"fight": true, "keepMode": true})
+	check_eq(knight.action_mode, "sword", "the sword it started on")
+	knight.cycle_action_mode()
+	knight.set_controls(false, "BARK", true, {})
+	knight.set_controls(true, "BARK", true, {"fight": true, "keepMode": true})
+	check_eq(knight.action_mode, "shield", "the shield he had switched to")
+
+
+func test_the_next_walk_starts_on_its_own_first_mode() -> void:
+	var sc: StoryControls = _controls_for(true)
+	sc.set_controls(true, "LOOK", true, {"own": true})
+	sc.set_action_mode("shield")
+	sc.set_controls(false, "BARK", true, {})
+	sc.set_controls(true, "CALL", true, {"own": true})
+	check_eq(sc.action_mode, "scene", "a new walk: its own action, not the last walk's shield")
+	check_eq(_scene_of(sc).controls.shown.back()["label"], "CALL")
+	# And a card in a walk without his own action gives back a mode that walk has.
+	sc.set_controls(false, "BARK", true, {})
+	sc.set_controls(true, "BARK", true, {"keepMode": true})
+	check_eq(sc.action_mode, "bark", "LOOK is gone: the first mode")

@@ -1229,6 +1229,28 @@ func test_resume_keeps_the_action_mode_and_a_new_walk_starts_on_the_first() -> v
 	_end(r)
 
 
+## The scene's own action is still the button's after a card in the middle of the walk (it came back as BARK), and pressing it does it.
+func test_the_round_button_keeps_the_scenes_own_action_after_a_card() -> void:
+	var r: Run = _begin()
+	var looks: Array = []
+	var on_action: Callable = func(_c: StoryScene, _w: WalkStep.WalkState) -> void: looks.append(1)
+	var on_blow: Callable = func(_c: StoryScene, _w: WalkStep.WalkState, k: String) -> void: looks.append(k)
+	var a: SvProjection.Vec2 = _v(13.5, 22.5)
+	var b: SvProjection.Vec2 = _v(13.5, 24.5)
+	_walk_scene(r, {"objective": "LOOK", "action": "LOOK", "onAction": on_action, "onBlow": on_blow, "goal": {"reach": "7"},
+		"pickups": [{"at": a, "kind": "shard", "label": "A", "text": "READ THIS."}, {"at": b, "kind": "shard", "label": "B", "text": "AND THIS."}],
+		"forage": false})
+	for at: SvProjection.Vec2 in [a, b]:
+		_step_at(r, at.x, at.y)
+		check(r.scene.current is CardSteps.CardStep, "a card cuts in")
+		check(_step_until(r, func() -> bool: return _walk(r.scene) != null, 400), "resumed")
+		check_eq(r.scene.action_mode, "scene", "LOOK again")
+		r.game.input.trigger("action")
+		_step(r)
+	check_eq(looks, [1, 1], "the round button looks, it does not bark")
+	_end(r)
+
+
 # ------------------------------------------------------------------ stop
 
 func test_stop_takes_everything_away_and_an_unstarted_walk_frees_its_drawings() -> void:

@@ -21,6 +21,9 @@ var _controls_opts: Dictionary = {}
 ## What the action button can do in this walk, and what it does now (the switcher cycles).
 var action_modes: Array[String] = ["bark"]
 var action_mode: String = "bark"
+## The mode it had when the controls were last on: what `keepMode` gives back after a card or a line, which turns them off
+## with no action of their own (so BARK) for as long as it is up.
+var _kept_mode: String = "bark"
 var _scene_ref: WeakRef
 
 
@@ -37,8 +40,10 @@ var _scene: Variant:
 ## Lets the joystick / action button (and RUN, unless walking pace only) drive Zampanò.
 ## `own`: the scene has its own action (LOOK, VOW...), first among the action button's modes;
 ## an own action labelled BARK (1.1's bucket, 2.1's helm) is the only bark: no second BARK mode.
-## `fight`: start on the SWORD (knights) or BARK.
+## `fight`: start on the SWORD (knights) or BARK. `keepMode`: the mode it had when the controls were last on, if this walk has it.
 func set_controls(on: bool, action: String, run: bool, opts: Dictionary) -> void:
+	if controls_wanted:
+		_kept_mode = action_mode
 	controls_wanted = on
 	_controls_action = action
 	_controls_run = run
@@ -57,9 +62,9 @@ func set_controls(on: bool, action: String, run: bool, opts: Dictionary) -> void
 		modes.push_back("sword")
 		modes.push_back("shield")
 	action_modes = modes
-	var keep: bool = StoryControls._flag(opts, "keepMode") and modes.has(action_mode)
+	var keep: bool = StoryControls._flag(opts, "keepMode") and modes.has(_kept_mode)
 	var fight_mode: String = "sword" if knighted else ("scene" if own_bark else "bark")
-	set_action_mode(action_mode if keep else (fight_mode if StoryControls._flag(opts, "fight") else modes[0]))
+	set_action_mode(_kept_mode if keep else (fight_mode if StoryControls._flag(opts, "fight") else modes[0]))
 	scene.controls.set_enabled(on)
 	if not on:
 		scene.game.input.joystick.active = false

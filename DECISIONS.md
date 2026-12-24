@@ -7246,3 +7246,13 @@ ledger `STATUS.md`, `FILES.md`, the phases, the working notes). What phase 18 de
   `test_summary.gd` name what is added to the TS's. New screenshots: the scenario `bread` (`c7-bread-*`, upright and sideways). Fixtures: `npm run record-config`, `npm run record-chapters` (`skeleton/7.4.json`, `literals/ch7.json`, 7.4's source in `chapters.json`).
 - **Found on the way, not changed**: any card in the middle of a walk turns the round button from the scene's own action (LOOK here) to BARK (docs/BACKLOG.md).
 - **Pending**: whether a person follows Watson's hint, understands that sitting is letting go, and knows her again in 7.5.
+
+## The round button keeps the scene's action (2026-12-24; the owner asked for it)
+
+- **Why**: a card or a line in the middle of a walk turned the round button from the scene's own action (LOOK in 3.1, 7.1, 7.4, 7.8, 7.9 and 8.2) to BARK, and there it stayed until the walk ended. A knock-down's card did the same to a fight's SWORD or SHIELD.
+  The TypeScript game did it too, and the port kept it (docs/BACKLOG.md had it). A card turns the controls off, and turning them off with no action of their own left BARK as the mode the walk then "kept".
+- **What it does now**: the walk goes on with the mode it had before the card: the scene's own action, or whatever he had switched to. Two cards in the same step do not make it forget. A new walk still starts on its own first mode. Space, B, U, I and the gestures always went straight to their action and are
+  as they were.
+- **Where it is**: `StoryControls` keeps the mode the controls had when they were last on (`_kept_mode`), and `keepMode` gives that back.
+- **Tests**: `test_story_controls.gd` (every mode with and without the sword, two cards at once, a fight, the next walk), `test_walk_step.gd` (two things picked up in a LOOK walk, and the button looks after each), mutation-checked; `test_walk_runs.gd` names the one recording of the TS's that had it ("guard": HIDE after each caught card,
+  `MODE_KEPT`). The two playtests, their saves and the 51 pixel captures are as they were (`npm run lock -- check`): the autopilot presses the actions themselves, and no capture shows a walk after a card.

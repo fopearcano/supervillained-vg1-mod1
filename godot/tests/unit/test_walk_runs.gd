@@ -50,6 +50,11 @@ const CAST: Array[String] = ["zampano", "watson", "jack", "jackKnight", "profess
 ## The discrete record's channels (the dump's CHANNELS).
 const CHANNELS: Array[String] = ["draws", "kind", "walk", "data", "notices", "sounds", "calls", "card", "hud", "fire",
 	"arrow", "marks", "forage", "metrics", "player", "actors"]
+## Where the game no longer does as the TS did (DECISIONS.md, "The round button keeps the scene's action"): the TS's walk came back from a
+## card on BARK and stayed on it; now it comes back on the mode it had. By run, what the "player" channel holds from a step on: guard's
+## walk is on HIDE after each of its two caught cards (up from 109 and 513), and on BARK again while a card is up and once the walk is over.
+const MODE_KEPT: Dictionary = {"guard": [[207, ["free", false, "scene"]], [513, ["free", false, "bark"]], [611, ["free", false, "scene"]],
+	[670, ["free", false, "bark"]]]}
 ## The pace scene's corner (1.2's CORNER).
 static var CORNER: SvProjection.Vec2 = SvProjection.Vec2.new(3.5, 12.4)
 
@@ -495,7 +500,9 @@ func _run(run_name: String) -> void:
 	check_eq(walks.size(), 1, "one walk")
 	var walk: WalkStep = walks[0]
 	var steps: int = int(fx["steps"])
-	var channels: Dictionary = fx["channels"]
+	var channels: Dictionary = (fx["channels"] as Dictionary).duplicate()
+	if MODE_KEPT.has(run_name):
+		channels["player"] = (channels["player"] as Array) + (MODE_KEPT[run_name] as Array)
 	var fields: Array = fx["fields"]
 	var counts: Array = fx["counts"]
 	var runs: Array = fx["runs"]
