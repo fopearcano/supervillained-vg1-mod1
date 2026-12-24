@@ -88,9 +88,8 @@ p('7.1', 'city', 'Looking both ways', 'Three sights of Constantinople, then row 
   'place the three sights further apart, on the wall walk, so he crosses the edge of the city to see it.')
 p('7.2', 'field', 'The Doge’s banner', 'Follow the Doge’s banner ashore while the towers shoot, hold beside it, then carry word to the camp by way of the tents.',
   'The way up and the way back are two different walks now. Red rings are where bolts fell in this run. Yellow circles are the banner’s cover at each volley: nothing falls there, so the treats beside the road mean stepping out between two volleys. Then the straight road burns, and he comes back through the camp on the right. The bot keeps to its edge; the arrow in the game leads between the tents. I would leave it as it is until someone has played it.', fire='Road that burns')
-p('7.3', 'plain', 'Stay beside Pierre', 'Ride level with Pierre at the pace he calls, up to the great canal.',
-  'One straight line, on purpose: the game is in the pace, not the place. The plain is much wider than the ride.',
-  'let the line bend round the marshes on the way, so keeping level means steering too.', santinaKnight='Lady on the walls', knight='Knight')
+p('7.3', 'plain', 'Stay beside Pierre', 'Ride level with Pierre at the pace he calls, round two pools, up to the great canal.',
+  'Keeping level now means steering as well as matching his pace. The line swings left round the first pool and right round the second, and Pierre changes the pace on the bends. In the game a yellow ring at his right shoulder marks your place, and it turns blue while you are level. Someone who only pushes straight ahead breaks the line two or three times; that only puts them back beside Pierre. I would leave it as it is until someone has played it.', santinaKnight='Lady on the walls', knight='Knight')
 p('7.4', 'city', 'A city to visit', 'Four sights in any order: the palace, the Hercules, the carved column and Niketas’s courtyard.',
   'The best use of the city: 224 tiles through its middle, with the order left to the player. Still no obstacle, and the whole right side stays unseen.',
   'a fifth, optional sight in the right-hand quarter, with a kit piece or a find for whoever goes.')
@@ -122,5 +121,5 @@ p('8.4', 'longWayRound', 'At Santina’s gate, again', 'The long way round with 
   'bring back one thing from each dream level along the way, so the last lap feels like an ending.')
 json.dump({'plans': P,
  'verdict': 'Constantinople has the most ground left, then the plain of 7.3 and Jerusalem in 2.1. In those, new things to do would need no new map. Fourteen maps are already passed near on 90% or more; there, what is missing is change along the way, not space. 1.0 is left out because the bot does not play it.',
- 'method': json.load(open(HERE + '/page/plans.json'))['method'].replace('hardly reads, so a person takes longer.', 'hardly reads, so a person takes longer. 2.1, 2.2, 6.3, 7.2, 7.5 and 7.6 were timed again after their reworks; 2.1 was played both ways, and the diagram shows its time by the road.')}, open(sys.argv[1], 'w'), ensure_ascii=False, indent=0)
+ 'method': json.load(open(HERE + '/page/plans.json'))['method'].replace('hardly reads, so a person takes longer.', 'hardly reads, so a person takes longer. 2.1, 2.2, 6.3, 7.2, 7.3, 7.5 and 7.6 were timed again after their reworks; 2.1 was played both ways, and the diagram shows its time by the road.')}, open(sys.argv[1], 'w'), ensure_ascii=False, indent=0)
 print(len(P))

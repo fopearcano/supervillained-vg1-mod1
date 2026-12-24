@@ -83,6 +83,8 @@ func run() -> bool:
 		if v != null and not v.rings.is_empty() and v.fallen == (leg["bolts"] as Array).size():
 			var q: SvProjection.Vec2 = v.banner(sc)
 			(leg["bolts"] as Array).append({"banner": [q.x, q.y], "at": v.rings.map(func(r: SvProjection.Vec2) -> Array: return [r.x, r.y])})
+		if sc.sub.id == "7.3" and sc.hud._mode != null and str(walk._def.get("objective", "")).begins_with("RIDE"):          # 7.3: where Pierre is at each call
+			_calls(sc, leg)
 		if sc.sub.id == "2.2" and walk.w.data.has("lull"):          # 2.2: where he stood as each vow was heard, and Fulk's pauses
 			_vows(sc, walk, leg)
 		var men: Stragglers = walk.w.data.get("stragglers") as Stragglers          # 6.3: where a man turned back, how far he got, and where Pierre stopped
@@ -98,6 +100,15 @@ func run() -> bool:
 				if who != null and k % 30 == 0:
 					(a["path"] as Array).append([snappedf(who.gx, 0.01), snappedf(who.gy, 0.01)])
 	return _write("scenes.json", scenes)
+
+
+func _calls(sc: StoryScene, leg: Dictionary) -> void:
+	var said: String = sc.hud._mode.label
+	if said != str(leg.get("call", "NERVE - AT A WALK")):
+		if not leg.has("calls"):
+			leg["calls"] = []
+		(leg["calls"] as Array).append([sc.actor("sbrim").gx, sc.actor("sbrim").gy, said.trim_prefix("NERVE - "), snappedf(sc.time, 0.01), sc.player.gx, sc.player.gy])
+	leg["call"] = said
 
 
 func _vows(sc: StoryScene, walk: WalkStep, leg: Dictionary) -> void:
