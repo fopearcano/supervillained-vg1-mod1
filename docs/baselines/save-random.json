@@ -40,7 +40,7 @@
       "8.4"
     ],
     "meters": {
-      "sentiment": 59,
+      "sentiment": 62,
       "supervillained": 100,
       "grace": 71,
       "standing": 57
@@ -85,8 +85,9 @@
         "THE GOLDEN DOMES",
         "THE CITY OF ROOFS",
         "THE CARVED COLUMN",
-        "A LAMP IN A COURTYARD",
+        "BREAD NOBODY PAID FOR",
         "THE BRONZE HERCULES",
+        "A LAMP IN A COURTYARD",
         "THE PALACE OF THE LION'S MOUTH",
         "THE HIPPODROME",
         "THE GREAT CHURCH",
@@ -167,17 +168,17 @@
       ]
     },
     "belly": {
-      "treats": 860,
-      "poops": 30,
-      "shooed": 10,
-      "digestion": 10
+      "treats": 832,
+      "poops": 29,
+      "shooed": 11,
+      "digestion": 12
     },
     "abilities": [
       "sermon",
       "knight"
     ],
     "coins": 10,
-    "playTime": 2227.5500000007523,
+    "playTime": 2239.016666667565,
     "savedAt": 1767268800000,
     "notice": null
   }

@@ -120,15 +120,15 @@ const RECAST: Dictionary = {"family": "greek"}
 const RESTAGED: Array[String] = ["cook2"]
 ## SV-Bowl prompt 09 (7.4 to 7.6): Watson's warning is a popup in the visit's walk, the pilgrims cry once in the Embolos.
 const ADDED_SAYS: Array[String] = ["FLANDERS FIRST!", "VISITORS NOW, MAN. DO NOT TOUCH.", "BURN IT!", "EVEN NOW, SIGNOR VILLANO."]
-## What the rewrite put on the stage that the TS did not, by case (actor names): 7.4's household woman in the courtyard, the pilgrims and the
-## neighbour in the Embolos in the escort; 7.6's axe-men in the hall's side openings and rooms (axe_men.gd: the way out leads past them).
+## What the rewrite put on the stage that the TS did not, by case (actor names): 7.4's household woman in the courtyard and
+## the bread seller up her lane (bread_seller.gd); the pilgrims and the neighbour in the Embolos in the escort; 7.6's axe-men in the hall's side openings and rooms (axe_men.gd: the way out leads past them).
 const AXE_MEN: Array[String] = ["b0", "b1", "b2", "a0", "a1", "a2", "a3", "a4"]
 const ADDED_ACTORS: Dictionary = {"7.6-stick": AXE_MEN, "7.6-hold": AXE_MEN, "7.6-ran": AXE_MEN,
-	"7.4-visit": ["woman"], "7.5-lead": ["mob1", "mob2", "defender"], "7.9-declared": ["woman"], "7.9-kept": ["woman"]}
+	"7.4-visit": ["woman", "baker"], "7.5-lead": ["mob1", "mob2", "defender"], "7.9-declared": ["woman"], "7.9-kept": ["woman"]}
 ## What the walks keep in their data that the TS did not (the card held back by `Ch4.hold_last_card`, 7.4's warning, the pilgrims' cry).
 const ADDED_DATA: Array[String] = ["cardQueued", "warned", "mobCry", "taunted"]
 ## The draws of the global stream those actors cost (each actor placed draws once: its idle phase), by case.
-const ADDED_DRAWS: Dictionary = {"7.6-stick": 8.0, "7.6-hold": 8.0, "7.6-ran": 8.0, "7.4-visit": 1.0, "7.5-lead": 3.0, "7.9-declared": 1.0, "7.9-kept": 1.0}
+const ADDED_DRAWS: Dictionary = {"7.6-stick": 8.0, "7.6-hold": 8.0, "7.6-ran": 8.0, "7.4-visit": 2.0, "7.5-lead": 3.0, "7.9-declared": 1.0, "7.9-kept": 1.0}
 ## SV-Bowl prompt 11 (7.9): Niketas's gate drawn in the lamp's street (the threshold of 7.4, 7.5 and 7.8), by case (prop kinds).
 const ADDED_PROPS: Dictionary = {"7.9-declared": ["exitLandmark"], "7.9-kept": ["exitLandmark"]}
 ## - "7.9-declared" and "7.9-kept" (SV-Bowl prompt 11) stop where the lamp is picked up: its card is now held (`Ch4.hold_last_card`: STILL

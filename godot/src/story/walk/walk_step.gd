@@ -524,8 +524,10 @@ func update(dt: float, ctx: StoryScene) -> String:
 			continue
 		_pickups.remove_at(k)
 		world.remove_entity(e)
-		w.collected += 1
 		var d: Dictionary = e.def
+		# (`extra`: found besides what the walk asks for: 7.4's bread.)
+		if not _truthy(d.get("extra")):
+			w.collected += 1
 		ctx.game.audio.play("star" if d["kind"] == "marvel" else ("coin" if d["kind"] == "coin" else "treat"))
 		if _truthy(d.get("effects")):
 			ctx.apply(d["effects"])

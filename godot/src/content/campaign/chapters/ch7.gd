@@ -120,6 +120,21 @@ static var VISIT_ARCS: Array[SvProjection.Vec2] = Ch7._points([
 	[36.0, 41.4], [32.0, 41.4], [28.5, 42.0], [25.2, 39.6], [22.4, 37.0], [19.6, 34.4], [17.0, 31.8], [15.4, 29.2], [15.0, 26.6],
 	[15.0, 23.8], [15.0, 20.8], [15.0, 17.8], [15.0, 14.8], [15.0, 11.8]])
 
+## 7.4: the bread seller (bread_seller.gd; ADAPTATION): on the quiet street north of the Mese, in front of the little church there, up the lane
+## that goes on from the Embolos. She is the Greek neighbour who stands in the pilgrims' way in 7.5 (`MOB_AT`): the same face, met here first.
+const BREAD: Dictionary = {
+	"who": "baker", "at": [71.6, 18.9], "sit": [71.0, 20.5], "lane": [67.5, 41.0], "friend": "watson", "colors": ["#c890e0", "#d8d4c8"],
+	"smells": "SMELL THAT, MAN? BREAD. UP THAT LANE.",
+	"asks": "SIT, LITTLE ONE. IT IS STILL HOT.",
+	"after": "JUST LIKE THAT, MAN? FOR NOTHING?",
+	"loaf": {"kind": "marvel", "sprite": "loaf", "label": "BREAD NOBODY PAID FOR", "text": "STILL HOT. SHE DOES NOT ASK WHOSE MAN YOU ARE.",
+		"effects": {"marvel": "BREAD NOBODY PAID FOR", "sentiment": 3.0}},
+}
+## Her stall, beside her (the tile the scene lays over the stage), and the Treats up her lane.
+const BREAD_STALL: Array = [72, 18, "M"]
+static var LANE_ARCS: Array[SvProjection.Vec2] = Ch7._points([
+	[67.5, 38.4], [67.5, 35.8], [67.5, 33.2], [67.5, 30.6], [67.5, 28.0], [67.5, 25.4], [67.9, 22.8]])
+
 ## 7.5: where the pilgrims and the neighbour who stands in their way are, in the Embolos, up from where the fire starts (marker 6), and how
 ## near he must come for the pilgrims' cry (tiles).
 static var MOB_AT: Array[SvProjection.Vec2] = [SvProjection.Vec2.new(66.9, 46.4), SvProjection.Vec2.new(68.1, 47.4), SvProjection.Vec2.new(67.4, 49.0)]
@@ -991,11 +1006,12 @@ static func _sub_7_4() -> CampaignTypes.SubLevelDef:
 		"7.4",
 		"A city to visit",
 		"EXPLORE THE CITY WITH WATSON. LOOK AROUND.",
-		"VILLEHARDOUIN PP. 45-48: ALEXIOS III FLEES; ISAAC IS ENTHRONED; THE YOUNG ALEXIUS IS CROWNED (1 AUGUST 1203). CLARI 80 NAMES THE PALACE OF THE LION'S MOUTH; CLARI 92: PILLARS ON WHICH THINGS TO COME WERE 'PORTRAYED AND WRITTEN', READABLE ONLY AFTERWARDS (THE STARTING POINT OF THE COLUMN). CHONIATES (DESTROYED MONUMENTS, PARA. 3): THE GREAT HERCULES. NIKETAS'S COURTYARD, THE LAMP AND THE VISIT ARE ADAPTATION.",
+		"VILLEHARDOUIN PP. 45-48: ALEXIOS III FLEES; ISAAC IS ENTHRONED; THE YOUNG ALEXIUS IS CROWNED (1 AUGUST 1203). CLARI 80 NAMES THE PALACE OF THE LION'S MOUTH; CLARI 92: PILLARS ON WHICH THINGS TO COME WERE 'PORTRAYED AND WRITTEN', READABLE ONLY AFTERWARDS (THE STARTING POINT OF THE COLUMN). CHONIATES (DESTROYED MONUMENTS, PARA. 3): THE GREAT HERCULES. NIKETAS'S COURTYARD, THE LAMP, THE BREAD SELLER AND THE VISIT ARE ADAPTATION.",
 		Ch7.script_7_4)
 
 
 static func script_7_4() -> Array[Step]:
+	var bread: BreadSeller = BreadSeller.new(Ch7.BREAD)
 	return [
 		S.stage("city", [
 			# Beside him at the Perama landing, outside the gate to the Embolos.
@@ -1004,7 +1020,8 @@ static func script_7_4() -> Array[Step]:
 			{"name": "niketas", "who": "niketas", "at": Ch7.DOORWAY, "face": "SE"},
 			# His household, in the courtyard behind him: the woman 7.5 will lead home through the smoke (ADAPTATION, SV-Bowl prompt 09).
 			{"name": "woman", "who": "householdWoman", "at": SvProjection.Vec2.new(41.1, 49.4), "face": "E"},
-		], {"at": "S"}),
+			{"name": "baker", "who": "greek", "at": BreadSeller._vec(Ch7.BREAD["at"]), "face": "S"},
+		], {"at": "S", "tiles": [Ch7.BREAD_STALL]}),
 		# The door is the same threshold as 7.5's goal, drawn on this first visit too.
 		S.call_fn(func(ctx: StoryScene) -> void: ctx.ensure_exit_landmark(Ch7.COURTYARD_DOOR, ctx.marker(Ch7.DOORWAY))),
 		S.card("ALEXIOS III FLEES", "ISAAC II IS RESTORED. HIS SON IS CROWNED ALEXIOS IV.", {"color": C.yellow, "seconds": 2.4}),
@@ -1015,7 +1032,7 @@ static func script_7_4() -> Array[Step]:
 		S.walk(Ch4.hold_last_card({
 			"objective": "EXPLORE THE CITY. LOOK AROUND.",
 			"action": "LOOK",
-			"treatArcs": Ch7.CORNER_ARCS + Ch7.VISIT_ARCS,
+			"treatArcs": Ch7.CORNER_ARCS + Ch7.VISIT_ARCS + Ch7.LANE_ARCS,
 			"pickups": [
 				{"at": "8", "kind": "marvel", "label": "THE PALACE OF THE LION'S MOUTH", "text": "MORE ROOMS THAN THE CAMP HAS TENTS", "effects": {"marvel": "THE PALACE OF THE LION'S MOUTH", "sentiment": 3.0}},
 				{"at": Ch7.HERCULES, "kind": "marvel", "label": "THE BRONZE HERCULES", "text": "A BRONZE GIANT IN A LION SKIN, TIRED, LEANING ON NOTHING", "effects": {"marvel": "THE BRONZE HERCULES", "sentiment": 3.0}},
@@ -1024,12 +1041,15 @@ static func script_7_4() -> Array[Step]:
 			],
 			"onAction": func(ctx: StoryScene, _w: WalkStep.WalkState) -> void: ctx.say("OOOH.", SvProjection.Vec2.new(ctx.player.gx, ctx.player.gy), C.yellow),
 			# Watson's warning on the first safe steps, called after him (PLAY: it was a modal line before the walk).
-			"onUpdate": func(ctx: StoryScene, w: WalkStep.WalkState, _dt: float) -> void:
+			"onUpdate": func(ctx: StoryScene, w: WalkStep.WalkState, dt: float) -> void:
+				bread.update(ctx, w, dt)
 				if WalkStep._truthy(w.data.get("warned")) or w.time < 0.8:
 					return
 				w.data["warned"] = true
 				var wa: Actor = ctx.actor("watson")
 				ctx.say("VISITORS NOW, MAN. DO NOT TOUCH.", SvProjection.Vec2.new(wa.gx, wa.gy), "#d8d4c8"),
+			"pointer": func(ctx: StoryScene, _w: WalkStep.WalkState) -> Variant: return bread.pointer(ctx),
+			"pilot": func(_ctx: StoryScene, _w: WalkStep.WalkState, p: Autopilot) -> Variant: return bread.pilot(p),
 		})),
 		S.say("niketas", "YOU MAY LOOK. YOUR PRINCE PROMISED THEM OUR MONEY. LOOK WHILE IT IS HERE."),
 		S.say("zampano", "I HAVE A CUSHION LIKE THAT."),

@@ -7230,3 +7230,19 @@ ledger `STATUS.md`, `FILES.md`, the phases, the working notes). What phase 18 de
   broken on a bend), mutation-checked (34 changes, 33 caught; the last, the hold's shortest time, changes nothing in play: the envoys always take longer). `test_ch7_hooks.gd` retires the TS's four recordings of the ride by name and keeps those of the pot; `test_summary.gd` names the longer source. New screenshots:
   the scenario `ride` (`c7-ride-*`, upright and sideways). Fixtures: `npm run record-config`, `npm run record-chapters` (`skeleton/7.3.json`, `literals/ch7.json`, 7.3's source in `chapters.json`).
 - **Pending**: whether a person reads the ring as his place, feels the outside and the inside of a bend, and hears the calls in time.
+
+## The bread seller's street: 7.4 (2026-12-24; the owner asked: "Rework 7.4")
+
+- **Why**: the visit is the one time the city is seen whole, and there was nothing between its four sights and nothing to find. The quarter on the right of the view, with its wide street and a church, was never seen.
+- **What it plays like now** (ADAPTATION; the four sights, their texts and values, Niketas's lines and the end of the walk are as they were): as he comes to the top of the Embolos Watson smells bread, once, and a line of Treats goes on up the lane. At the end of it, in front of the little church, an old bread seller asks him to sit.
+  A ring lies there: he lets go of the stick inside it, sits down at once, and after 1.4 s she sets a loaf before him. It is a page of the Wonders Book (BREAD NOBODY PAID FOR) and +3 Sentiment, as each of the other sights; he eats it, and Watson has a word. Who goes by loses nothing: the walk counts the four sights only.
+- **Why her**: she is the Greek neighbour of 7.5, who stands in the pilgrims' way as they come to burn the mosque. Nobody had met her before that moment. The same face and the same street; 7.5 itself is not touched. And in a dream where everyone pays and the clerk of 2.2 asks whose man you are, one person does not ask.
+- **It stays calm**: no foe, no clock, nothing to fail.
+- **New words**: two lines of Watson's, one of hers, the page's name and its text; at home (8.2's list) the marvel is HIS OWN BOWL (IT IS ALWAYS FULL).
+- **Where it is**: `content/campaign/chapters/bread_seller.gd` (`BreadSeller`), its places and words `Ch7.BREAD`, `BREAD_STALL` (a tile the scene lays over the stage: the map file is unchanged) and `LANE_ARCS`, its numbers `STORY.BREAD`. A walk's pickup may be `extra` (found besides what the walk asks for: not counted). `Zampano.sit_down()`. No new
+  art and no new sound.
+- **How long**: by the autopilot the detour adds 10 s to a walk of 55 s. Its first choice keeps to the four sights, the others go up the lane.
+- **Tests**: `test_courtyard.gd` (the open ground, the lane and its Treats, the same face in 7.5, Watson once, only who sits in the ring and only once, the four sights ending the walk with and without her, the autopilot's choices, the card at three screen shapes), mutation-checked (22 changes, all caught); `test_ch7_hooks.gd`, `test_campaign.gd` and
+  `test_summary.gd` name what is added to the TS's. New screenshots: the scenario `bread` (`c7-bread-*`, upright and sideways). Fixtures: `npm run record-config`, `npm run record-chapters` (`skeleton/7.4.json`, `literals/ch7.json`, 7.4's source in `chapters.json`).
+- **Found on the way, not changed**: any card in the middle of a walk turns the round button from the scene's own action (LOOK here) to BARK (docs/BACKLOG.md).
+- **Pending**: whether a person follows Watson's hint, understands that sitting is letting go, and knows her again in 7.5.

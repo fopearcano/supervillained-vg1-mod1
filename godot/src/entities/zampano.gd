@@ -333,6 +333,10 @@ func update_movement(dt: float, map: GameMap) -> void:
 
 	_update_animation(dt)
 
+## He sits down where he stands, now (left alone he would sit after IDLE_PHASE_TIME).
+func sit_down() -> void:
+	_idle_time = JsMath.max(_idle_time, Config.PLAYER.IDLE_PHASE_TIME)
+
 func _terrain_factor(map: GameMap) -> float:
 	var i: int = floori(gx)
 	var j: int = floori(gy)

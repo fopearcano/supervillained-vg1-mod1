@@ -264,6 +264,8 @@ func test_turns_every_marvel_the_dream_can_award_into_an_object_at_home_8_2() ->
 	check(awarded.size() > 10, "more than ten (%d)" % awarded.size())
 	for m: String in awarded:
 		check(Home.KNOWN_MARVELS.has(m), m)
+	var first_award: Array[String] = awarded.duplicate()
+	awarded.erase(ADDED_MARVEL)
 	check(awarded.has("THE PALACE OF THE LION'S MOUTH"), "the palace is awarded")
 	check(awarded.has("AN EMPTY PEDESTAL"), "the pedestal is awarded")
 	check_eq(Home.home_object("THE HIPPODROME"), "THE RUG (IT IS A RACETRACK)")
@@ -277,6 +279,9 @@ func test_turns_every_marvel_the_dream_can_award_into_an_object_at_home_8_2() ->
 		"THE GREAT WALLS", "THE CITY OF ROOFS", "THE GOLDEN DOMES", "THE PALACE OF THE LION'S MOUTH", "THE BRONZE HERCULES",
 		"THE CARVED COLUMN", "A LAMP IN A COURTYARD", "THE GREAT CHURCH", "THE HIPPODROME", "AN EMPTY PEDESTAL"] as Array[String],
 		"the TS's set, in its order")
+	check(first_award.has(ADDED_MARVEL), "and the bread of 7.4")
+	check_eq(Home.home_object(ADDED_MARVEL), "HIS OWN BOWL (IT IS ALWAYS FULL)")
+	check(Ch8.CITY_MARVELS.has(ADDED_MARVEL), "a marvel of the city, told of in 8.2")
 	var ch8: Array[String] = _marvels_in(FileAccess.get_file_as_string(CHAPTERS_DIR + "ch8.gd"))
 	check_eq(ch8, ["THE CARVED COLUMN", "THE GOLDEN DOMES", "THE HIPPODROME", "A LAMP IN A COURTYARD"] as Array[String],
 		"ch8.gd's study spots")
@@ -827,9 +832,12 @@ func test_save_campaign_takes_the_time_given_else_the_clock() -> void:
 	var after: float = floorf(Time.get_unix_time_from_system() * 1000.0)
 	check(now >= before and now <= after and now == floorf(now), "the system clock in whole ms (%s)" % str(now))
 
+## The marvel 7.4's rework added (2026-12-24, "The bread seller's street"): the TS's lists do not know it.
+const ADDED_MARVEL: String = "BREAD NOBODY PAID FOR"
+
 func test_home_objects_match_the_fixture() -> void:
 	var f: Dictionary = Fixtures.load("campaign_rules/home")
-	check_eq(Array(Home.KNOWN_MARVELS), f["known"])
+	check_eq(Array(Home.KNOWN_MARVELS).filter(func(m: String) -> bool: return m != ADDED_MARVEL), f["known"])
 	for c: Dictionary in f["objects"]:
 		check_eq(Home.home_object(c["marvel"]), c["object"], c["marvel"])
 

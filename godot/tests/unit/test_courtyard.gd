@@ -731,6 +731,181 @@ func test_7_4_the_whole_scene_by_the_autopilot_in_order() -> void:
 	_end(r)
 
 
+## The bread seller's street (DECISIONS.md, "The bread seller's street"): a fifth sight off the way.
+const SMELLS: String = "SMELL THAT, MAN? BREAD. UP THAT LANE."
+const ASKS: String = "SIT, LITTLE ONE. IT IS STILL HOT."
+const AFTER: String = "JUST LIKE THAT, MAN? FOR NOTHING?"
+const BREAD_KEY: String = "BREAD NOBODY PAID FOR"
+const BREAD_CARD: String = "BREAD NOBODY PAID FOR / STILL HOT. SHE DOES NOT ASK WHOSE MAN YOU ARE."
+
+
+func _ring(scene: StoryScene) -> Variant:
+	return (_walk(scene)._def["pointer"] as Callable).call(scene, _walk(scene).w)
+
+
+func _loaves(scene: StoryScene) -> int:
+	var n: int = 0
+	for e: Entity in scene.world.entities:
+		if e is PropEntity and (e as PropEntity).kind == "loaf":
+			n += 1
+	return n
+
+
+func _has_marvel(scene: StoryScene, key: String) -> bool:
+	return ((scene.state["book"] as Dictionary)["marvels"] as Array).has(key)
+
+
+func test_7_4_the_bread_seller_stands_in_the_open_up_a_lane_of_treats_and_is_the_neighbour_of_7_5() -> void:
+	var r: Run = _begin()
+	var scene: LogScene = _scene(r, 4)
+	_to_walk(r, EXPLORE, 2000, [])
+	var map: GameMap = scene.world.map
+	var baker: Actor = scene.actor("baker")
+	var sit: SvProjection.Vec2 = BreadSeller._vec(Ch7.BREAD["sit"])
+	var lane: SvProjection.Vec2 = BreadSeller._vec(Ch7.BREAD["lane"])
+	check(not map.circle_blocked(baker.gx, baker.gy, 0.35), "she stands on open ground")
+	check(not map.circle_blocked(sit.x, sit.y, 1.0), "there is room where he sits")
+	check(not scene.world.hides_spot(baker.gx, baker.gy, baker.cull_box, [baker]), "no house hides her")
+	check(not scene.world.hides_spot(sit.x, sit.y, Depth.Rect.new(-12, -26, 24, 28)), "nor him, sitting")
+	check(sit.x - sit.y < baker.gx - baker.gy - 1.0 and sit.x + sit.y > baker.gx + baker.gy, "he sits beside her on the view, not behind her")
+	check(JsMath.hypot(sit.x - baker.gx, sit.y - baker.gy) + Config.STORY.BREAD.RING < Config.STORY.BREAD.ASK, "she has asked him before he can be in the ring")
+	var stall: Array = Ch7.BREAD_STALL
+	check(map.prop_at(stall[0], stall[1]) != null and map.prop_at(stall[0], stall[1]).kind == "stall", "her stall stands beside her")
+	check(not "MXY".contains(str(StoryMaps.STORY_MAPS["city"].rows[stall[1]]).substr(stall[0], 1)), "the map file has none there")
+	# Her lane goes on from the Embolos, and its Treats can all be walked, from the Mese to where he sits.
+	var forage: Forage = Forage.peek(scene)
+	var from: SvProjection.Vec2 = lane
+	for q: SvProjection.Vec2 in Ch7.LANE_ARCS + ([sit] as Array[SvProjection.Vec2]):
+		check(map.line_clear(from.x, from.y, q.x, q.y, 0.3), "(%.1f, %.1f) to (%.1f, %.1f) is clear" % [from.x, from.y, q.x, q.y])
+		if q != sit:
+			check(_treat_at(forage, q), "a Treat lies at (%.1f, %.1f)" % [q.x, q.y])
+		from = q
+	check(absf(lane.x - Ch7.MOB_AT[2].x) < 1.0 and Ch7.MOB_AT[2].y > lane.y, "the neighbour of 7.5 stands in the same street, below the lane")
+	check_eq(baker.who, "greek", "her face")
+	_end(r)
+	var r2: Run = _begin()
+	var next: LogScene = _scene(r2, 5)
+	check(_drive(r2, func() -> bool: return next.actors.has("defender"), 20000, []), "7.5's neighbour comes")
+	check_eq(next.actor("defender").who, "greek", "is the same")
+	_end(r2)
+
+
+func test_7_4_watson_smells_the_bread_once_as_he_comes_by_the_lane_and_nothing_else_happens_to_who_goes_by() -> void:
+	var r: Run = _begin()
+	var scene: LogScene = _scene(r, 4)
+	_to_walk(r, EXPLORE, 2000, [])
+	for k: int in 120:
+		_step(r)
+	check_eq(_count_of(_said(scene), SMELLS), 0, "not at the landing")
+	_put(r, 67.5, 48.0, 30)
+	check_eq(_count_of(_said(scene), SMELLS), 0, "nor half way up the Embolos")
+	_put(r, 67.5, 46.0, 10)
+	check_eq(_count_of(_said(scene), SMELLS), 1, "but as he comes to the top of it")
+	var wa: Actor = scene.actor("watson")
+	var at: Array = scene.said[scene.said.size() - 1]
+	check(JsMath.hypot(float(at[1]) - wa.gx, float(at[2]) - wa.gy) < 3.0, "Watson says it")
+	_put(r, 80.0, 42.0, 30)
+	_put(r, 67.5, 41.0, 30)
+	check_eq(_count_of(_said(scene), SMELLS), 1, "once")
+	check_eq(_count_of(_said(scene), ASKS), 0, "she asks nothing of who goes by")
+	check_eq(_ring(scene), null, "and no ring shows from there")
+	_end(r)
+
+
+func test_7_4_she_gives_a_loaf_only_to_who_lets_go_and_sits_in_the_ring_and_only_once() -> void:
+	const B := Config.STORY.BREAD
+	var r: Run = _begin()
+	var scene: LogScene = _scene(r, 4)
+	_to_walk(r, EXPLORE, 2000, [])
+	var sent: float = _meter(scene, "sentiment")
+	var sit: SvProjection.Vec2 = BreadSeller._vec(Ch7.BREAD["sit"])
+	_put(r, 67.5, 24.0, 5)
+	check_eq(_count_of(_said(scene), ASKS), 0, "from the lane she has not seen him")
+	check(_ring(scene) != null and _ring(scene)["open"] == false, "the ring shows, not lit")
+	# He stands outside the ring: she asks, and that is all.
+	_put(r, sit.x - B.RING - 0.4, sit.y, 240)
+	check_eq(_count_of(_said(scene), ASKS), 1, "she asks him to sit, once")
+	check(not _has_marvel(scene, BREAD_KEY) and _ring(scene)["open"] == false, "outside the ring he gets nothing")
+	# To and fro in the ring without a stop.
+	_put(r, sit.x, sit.y, 0)
+	for k: int in 360:
+		_push(r, sit.x + (0.9 if k % 60 < 30 else -0.9), sit.y, false)
+		_step(r)
+	check(not _has_marvel(scene, BREAD_KEY), "nor walking about in it")
+	# He sits, but not long enough; then gets up; then sits again.
+	_put(r, sit.x, sit.y, int(B.SIT * 60) - 8)
+	check_eq(_ring(scene)["open"], true, "sitting, the ring is lit")
+	check_eq(scene.player.animator.anim, "sit", "he sits down at once")
+	check(not _has_marvel(scene, BREAD_KEY), "not yet")
+	for k: int in 20:
+		_push(r, sit.x - 1.0, sit.y, false)
+		_step(r)
+	_put(r, sit.x, sit.y, int(B.SIT * 60) - 8)
+	check(not _has_marvel(scene, BREAD_KEY), "up and down again, it starts over")
+	var eaten: int = _eaten(scene)
+	var seen: float = _walk(scene).w.collected
+	for k: int in 14:
+		_step(r)
+	check(_has_marvel(scene, BREAD_KEY), "then the page is his")
+	check_eq(_meter(scene, "sentiment") - sent, 3.0, "+3 Sentiment, as any sight")
+	check(_drive(r, func() -> bool: return _has_shown(scene, BREAD_CARD), 60, []), "its card")
+	check_eq(_loaves(scene), 1, "the loaf lies before him while he reads")
+	check(_tap_to_walk(r), "the walk goes on")
+	check_eq(_walk(scene).w.collected, seen, "it is none of the sights the walk counts")
+	check_eq(_eaten(scene), eaten, "not eaten yet")
+	for k: int in int(B.EAT * 60) + 3:
+		_step(r)
+	check_eq([_loaves(scene), _eaten(scene) - eaten], [0, 1], "he eats it")
+	check_eq(_count_of(_said(scene), AFTER), 0, "Watson waits")
+	for k: int in int((B.AFTER - B.EAT) * 60) + 3:
+		_step(r)
+	check_eq(_count_of(_said(scene), AFTER), 1, "and has his word")
+	_put(r, sit.x, sit.y, 300)
+	check_eq([_meter(scene, "sentiment") - sent, _loaves(scene), _ring(scene), _count_of(_said(scene), AFTER)], [3.0, 0, null, 1], "one loaf, once")
+	_end(r)
+
+
+func test_7_4_the_four_sights_end_the_walk_with_or_without_the_bread_and_never_the_bread() -> void:
+	for with_bread: bool in [true, false]:
+		var r: Run = _begin()
+		var scene: LogScene = _scene(r, 4)
+		var sent: float = _meter(scene, "sentiment")
+		_to_walk(r, EXPLORE, 2000, [])
+		var spots: Array[SvProjection.Vec2] = _sight_spots(scene)
+		for n: int in 3:
+			_put(r, spots[n].x, spots[n].y, 2)
+			_tap_to_walk(r)
+		if with_bread:
+			var sit: SvProjection.Vec2 = BreadSeller._vec(Ch7.BREAD["sit"])
+			_put(r, sit.x, sit.y, 100)
+			_tap_to_walk(r)
+			for k: int in 180:
+				_step(r)
+			check(_has_marvel(scene, BREAD_KEY), "the bread")
+			check(_walk(scene) != null and not _has_shown(scene, YOU_MAY_LOOK), "three sights and the bread: the walk goes on")
+		_put(r, spots[3].x, spots[3].y, 2)
+		scene.pilot = r.pilot_on
+		check(_drive(r, func() -> bool: return _finished(r), 4000, []), "the fourth ends it (bread %s)" % with_bread)
+		check_eq(_meter(scene, "sentiment") - sent, 16.0 if with_bread else 13.0, "what it paid (bread %s)" % with_bread)
+		check_eq(_has_marvel(scene, BREAD_KEY), with_bread, "in the Book or not")
+		check_eq(_flag(scene, "visitedCity"), true, "visitedCity")
+		check(_in_order(_beats(scene), [YOU_MAY_LOOK, CUSHION_Z, CUSHION_N, CITY_MEMORY] as Array[String]), "the same exchange")
+		_end(r)
+
+
+func test_7_4_the_autopilot_s_first_choice_keeps_to_the_four_sights_and_its_others_go_up_the_lane() -> void:
+	for choice: String in ["first", "last", "random"]:
+		var r: Run = _begin()
+		var scene: LogScene = _scene(r, 4)
+		r.pilot_on = Autopilot.new(Autopilot.PilotPolicy.new(choice, 0.7, "knight", 1.0))
+		scene.pilot = r.pilot_on
+		check(_drive(r, func() -> bool: return _finished(r), 40000, []), "%s: the scene finishes" % choice)
+		check_eq(_has_marvel(scene, BREAD_KEY), choice != "first", "%s: the bread" % choice)
+		check_eq(_count_of(_said(scene), SMELLS), 1, "%s: Watson smells it either way" % choice)
+		_metric("7.4 %s" % choice, r, "treats eaten %d" % _eaten(scene))
+		_end(r)
+
+
 # ------------------------------------------------------------------ 7.5
 
 func _to_escort(r: Run) -> WalkStep:
@@ -1519,6 +1694,7 @@ func test_7_6_the_three_rulers_are_three_faces_the_prince_the_marshal_and_the_us
 func test_the_new_cards_notices_and_objectives_of_the_three_scenes_fit_the_view_upright_and_sideways() -> void:
 	var cards: Array = [
 		["ALEXIOS III FLEES", "ISAAC II IS RESTORED. HIS SON IS CROWNED ALEXIOS IV."],
+		["BREAD NOBODY PAID FOR", "STILL HOT. SHE DOES NOT ASK WHOSE MAN YOU ARE."],
 		["THE MOSQUE", "PILGRIMS TRY TO BURN IT. GREEK NEIGHBOURS DEFEND IT. THE FIRE LASTS TWO DAYS."],
 		["NIGHT", "THE VENETIANS TOW THE FIRE SHIPS CLEAR."],
 		["JANUARY 1204", "ALEXIOS IV IS STRANGLED. ISAAC II DIES. MOURTZOUPHLOS IS ALEXIOS V."],

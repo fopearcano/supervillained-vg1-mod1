@@ -404,7 +404,7 @@ is snake_case; a ported one keeps the TS file's place (`src/a/bCd/eFg.ts` was po
   `waitForGuards` and `stays`: the leader stands while it says so), `lull_walk`, `place_object`, `sounder`, `walkable_near`, `clear_near`, `in_sight_near`, `block_gap`),
   `errand.gd` (`Errand.errand()`: each level's long walks on a big stage of their own, period things scattered by a seed
   and foes to bark off or fight; `kit`: the piece of the knight's kit it hides), `raiders.gd` (the bullies at the treats,
-  each level's `raiders`), `axe_men.gd` (7.6's guards: the bars and posts of the way out), `volleys.gd` (7.2's bolts from the towers, the banner their cover), `dream_columns.gd` (2.1's columns, which step aside as he comes up to them), `stragglers.gd` (6.3's men, called by a bark and kept behind Pierre), `campaign/{titles,home,types,endings}.gd` (`Endings.ending_notes`), `maps/story_maps.gd`
+  each level's `raiders`), `axe_men.gd` (7.6's guards: the bars and posts of the way out), `volleys.gd` (7.2's bolts from the towers, the banner their cover), `dream_columns.gd` (2.1's columns, which step aside as he comes up to them), `stragglers.gd` (6.3's men, called by a bark and kept behind Pierre), `bread_seller.gd` (7.4's fifth sight, off the way: she gives a loaf to who sits), `campaign/{titles,home,types,endings}.gd` (`Endings.ending_notes`), `maps/story_maps.gd`
   (`StoryMaps`: the stages, themes and plans, read from `godot/data/`), `levels/levels.gd` (`Levels`: the Green Zone level
   data, from `godot/data/levels/level1.json`).
 - `automation/` — the checks' and the runners' side: `sv.gd` (the autoload), `args.gd` (`Args`), `runner.gd` (`Runner`,

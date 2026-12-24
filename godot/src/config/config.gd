@@ -681,6 +681,15 @@ class STORY:
 		const TELL: float = 1.2
 		const GATHER: float = 4.0
 		const PILOT_NEAR: float = 0.7
+	class BREAD:
+		const SMELL: float = 6.0
+		const ASK: float = 4.6
+		const SHOWN: float = 9.0
+		const RING: float = 1.8
+		const SIT: float = 1.4
+		const BEFORE: float = 0.55
+		const EAT: float = 0.4
+		const AFTER: float = 1.6
 	class VOLLEY:
 		const WARN: float = 1.1
 		const FIRST: float = 1.5

@@ -123,6 +123,47 @@ func scenario_story7() -> bool:
 	return true
 
 
+## 7.4's bread by an autopilot that takes the last choice: Watson smells it at the foot of the lane (c7-bread-smell), she asks him to sit
+## (c7-bread-asks), he sits in the ring (c7-bread-sits), the loaf's card (c7-bread-loaf) and Watson's word (c7-bread-after).
+func scenario_bread() -> bool:
+	if not _open("?story=7.4&auto=1&skill=1&choice=last"):
+		return false
+	var scene: StoryScene = r.top() as StoryScene
+	var said: Callable = func(words: String) -> bool:
+		return scene.popups._live.any(func(p: Popups.PopupEntry) -> bool: return p.text != null and str(p.text.content).contains(words))
+	for q: Array in [["c7-bread-smell", "UP THAT LANE", 500], ["c7-bread-asks", "STILL HOT", 700]]:
+		if not until(func() -> bool: return said.call(q[1]), 90000, str(q[0])):
+			return false
+		wait(q[2])
+		if not await shot(str(q[0])):
+			return false
+	var sits: Callable = func() -> bool:
+		var cur: Step = (scene.current as Step.ResumeStep).inner if scene.current is Step.ResumeStep else scene.current
+		var ring: Variant = ((cur as WalkStep)._def["pointer"] as Callable).call(scene, null) if cur is WalkStep else null
+		return ring != null and ring["open"]
+	if not until(sits, 20000, "he sits"):
+		return false
+	wait(900)
+	if not await shot("c7-bread-sits"):
+		return false
+	if not until(func() -> bool: return scene.current is CardSteps.CardStep, 20000, "the loaf"):
+		return false
+	# (The autopilot taps cards away.)
+	var pilot: Autopilot = scene.pilot
+	scene.pilot = null
+	wait(1400)
+	if not await shot("c7-bread-loaf"):
+		return false
+	scene.pilot = pilot
+	if not until(func() -> bool: return said.call("FOR NOTHING"), 20000, "Watson's word"):
+		return false
+	wait(400)
+	if not await shot("c7-bread-after"):
+		return false
+	close_page()
+	return true
+
+
 ## 7.3's ride by the autopilot, by the row Pierre is on: the hold (c7-ride-hold), the first water on the right (c7-ride-water), at full
 ## speed out of that bend (c7-ride-speed), at a walk past the second water (c7-ride-walk), and up to the hillock (c7-ride-hillock).
 func scenario_ride() -> bool:

@@ -474,6 +474,10 @@ and the others), the data dump's stale check, the TS sprite viewer and its wall-
 cache, `followLeader`'s repeated read, the TS story smoke's "ok", the TS environment captures' hidden dialogue, the TS
 screenshots' staleness, the frozen TS game's brief strips.
 
+- **The round button forgets the scene's own action after a card** (found in 7.4's rework, 2026-12-24; the TS had it): a card in the middle of a
+  walk (a sight's, a caught walk's) runs `set_controls(false)` with no action of its own (`godot/src/story/engine/runner.gd`), which leaves BARK as
+  the mode; the walk resumes with `keepMode` and keeps BARK. So LOOK (7.4, 7.8, 3.1), VOW and the others are one press of the switcher away until
+  the walk ends. Keep the mode the walk had before the card (`StoryControls`).
 - `rgba`'s parse cache key is `hex + a` with no separator, so `('#abcde', 1255)` and `('#abcde1', 255)` share an entry;
   `rgba` does not mask r, g, b with `& 255`, so a negative parse spills into the other channels; `mixHex` clamps neither
   t nor the channels (t outside [0, 1] gives text that is no colour). Only malformed input or t outside [0, 1] reaches
