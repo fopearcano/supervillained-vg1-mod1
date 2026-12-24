@@ -1398,7 +1398,8 @@ static func script_7_8() -> Array[Step]:
 		S.stage("city", [], {"at": "S", "tiles": [Ch7.BREAD_STALL] + (Ch7.LOST["tiles"] as Array)}),
 		S.call_fn(func(ctx: StoryScene) -> void: lost.lay(ctx)),
 		S.card("THE CITY FALLS", "CLARI WRITES \"NO HARM WAS DONE TO POOR OR RICH.\"", {"color": C.orange, "seconds": 2.4}),
-		S.walk({
+		# The two sights in either order; the card of the one that ends the walk is heard too (Ch4.hold_last_card), then the page turns.
+		S.walk(Ch4.hold_last_card({
 			"objective": "LOOK AT THE CHURCH AND THE HIPPODROME.",
 			"action": "LOOK",
 			"pickups": [
@@ -1413,7 +1414,7 @@ static func script_7_8() -> Array[Step]:
 			"treatArcs": Ch7.LOST_ARCS,
 			"treatClear": {"at": lost.spots(), "radius": Config.STORY.LOST.CLEAR},
 			"pilot": func(ctx: StoryScene, _w: WalkStep.WalkState, p: Autopilot) -> Variant: return lost.pilot(ctx, p),
-		}),
+		})),
 		S.sound("glitch"),
 		S.call_fn(func(ctx: StoryScene) -> void: ctx.game.transition.play(Callable(), 0.6, 1)),
 		S.card("TURN THE PAGE", "NIKETAS WRITES: THE GREAT ALTAR BROKEN UP. NO ONE WITHOUT A SHARE IN THE GRIEF.", {"color": "#c8a0ff", "seconds": 3.0}),

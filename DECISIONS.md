@@ -7279,3 +7279,10 @@ ledger `STATUS.md`, `FILES.md`, the phases, the working notes). What phase 18 de
   screenshots: the scenario `streets` (`c7-streets-*`, upright and sideways). Fixtures: `npm run record-config`, `npm run record-chapters` (`skeleton/7.8.json`, `literals/ch7.json`, 7.8's source in `chapters.json`).
 - **Found on the way, not changed**: the card of the sight he comes to second is cut off by the walk's end (docs/BACKLOG.md).
 - **Pending**: whether a person goes up the lane, takes the ring as the place to LOOK in, has the time to read a line, and hears Clari's card in what lies there.
+
+## Both sights of 7.8 are told (2026-12-24; the owner's OK: "Show the second card")
+
+- **Why**: whichever of the Great Church and the Hippodrome he came to last paid its +5 Sentiment and its page of the Book, but its card was cut off by the walk's own end, in the same step (the TypeScript game did it too; docs/BACKLOG.md had it).
+- **What it does now**: the walk waits for the card, then the page turns, as in 7.1, 7.4 and 7.9 (`Ch4.hold_last_card`). The cards' words, the values, both writers' cards and everything from the page on are as they were.
+- **Tests**: `test_oath.gd` (both orders: each card up and staying, then the page; +5 each, once), mutation-checked. Fixture: `npm run record-chapters` (`skeleton/7.8.json`, and the line numbers of `literals/ch7.json`).
+- **Pending**: whether the two cards one after the other (the last sight's, then TURN THE PAGE) read as two things and not as one long wait.

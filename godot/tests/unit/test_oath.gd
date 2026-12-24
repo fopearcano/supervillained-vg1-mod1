@@ -1146,6 +1146,31 @@ func test_7_8_the_two_sights_end_the_walk_and_the_places_give_nothing() -> void:
 	check_eq(after[0], after[1], "the campaign is the same with the four places and without")
 
 
+## Both sights are told, whichever comes last: its card was cut off by the walk's own end. Then the page turns; each pays its +5 once.
+func test_7_8_the_card_of_the_second_sight_is_heard_too_in_either_order() -> void:
+	if _skip():
+		return
+	const CARDS: Dictionary = {"0": "THE GREAT CHURCH / A DOME LIKE THE SKY, HUNG ON NOTHING",
+		"7": "THE HIPPODROME / TIERS OF SEATS, AND BRONZE FIGURES EVERYWHERE"}
+	for order: Array in [["0", "7"], ["7", "0"]]:
+		var r: Run = _begin()
+		var scene: LogScene = _look_walk(r, _state())
+		var sent: float = _meter(scene, "sentiment")
+		for m: String in order:
+			var at: SvProjection.Vec2 = scene.marker(m)
+			_put(r, at.x, at.y, 3)
+			check(_inner(scene) is CardSteps.CardStep and _texts(scene).back() == CARDS[m], "%s: %s is up" % [order, CARDS[m]])
+			for k: int in 60:
+				_step(r)
+			check_eq(_texts(scene).back(), CARDS[m], "%s: and stays up" % str(order))
+			_drive(r, func() -> bool: return not (_inner(scene) is CardSteps.CardStep), 900, [])
+		check(_drive(r, func() -> bool: return _has_shown(scene, TURN_PAGE), 200, []), "%s: then the page turns" % str(order))
+		check(_in_order(_texts(scene), [CARDS[order[0]], CARDS[order[1]], TURN_PAGE] as Array[String]), "%s: in order" % str(order))
+		check_eq(_count_of(_texts(scene), CARDS[order[1]]), 1, "%s: the last one once" % str(order))
+		check_eq(_meter(scene, "sentiment") - sent, 10.0, "%s: +5 each, once" % str(order))
+		_end(r)
+
+
 func test_7_8_no_loose_thing_is_left_when_the_page_turns_and_the_big_ones_stand_far_off() -> void:
 	if _skip():
 		return

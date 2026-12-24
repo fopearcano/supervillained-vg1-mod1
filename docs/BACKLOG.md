@@ -474,10 +474,6 @@ and the others), the data dump's stale check, the TS sprite viewer and its wall-
 cache, `followLeader`'s repeated read, the TS story smoke's "ok", the TS environment captures' hidden dialogue, the TS
 screenshots' staleness, the frozen TS game's brief strips.
 
-- **7.8's second sight has no card** (found in 7.8's rework, 2026-12-24; the TS had it): whichever of the Great Church and the Hippodrome he comes to
-  last pays its +5 Sentiment and its page of the Book, but its card (A DOME LIKE THE SKY, HUNG ON NOTHING / TIERS OF SEATS, AND BRONZE FIGURES
-  EVERYWHERE) is cut off by the walk's own end, in the same step. 7.1, 7.4, 7.5 and 7.9 hold the walk one step for it (`Ch4.hold_last_card`); 7.8 does
-  not. Not changed: the owner asked for the two sights to stay exactly as they are. `godot/src/content/campaign/chapters/ch7.gd`, `script_7_8`.
 - `rgba`'s parse cache key is `hex + a` with no separator, so `('#abcde', 1255)` and `('#abcde1', 255)` share an entry;
   `rgba` does not mask r, g, b with `& 255`, so a negative parse spills into the other channels; `mixHex` clamps neither
   t nor the channels (t outside [0, 1] gives text that is no colour). Only malformed input or t outside [0, 1] reaches
