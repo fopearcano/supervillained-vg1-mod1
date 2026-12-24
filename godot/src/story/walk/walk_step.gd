@@ -829,6 +829,12 @@ func _draw_goal(ctx: StoryScene) -> void:
 		if e.def["kind"] != "spot":
 			continue
 		r.draw_spot(e, ctx.time)
+	# `rings` (ctx, w) -> [{at, reach, open}...]: places of the scene's own to stop at (7.8's things in the street). The pointer
+	# stays the walk's.
+	var rings: Variant = _def.get("rings")
+	if _truthy(rings):
+		for q: Dictionary in rings.call(ctx, w):
+			r.draw_reach(SvProjection.grid_to_screen(q["at"].x, q["at"].y), q["reach"], q["open"])
 	# The pointer's name: the goal's, or the nearest spot's or shard's (never a marvel's or a coin's: finding those is
 	# the hunt).
 	var near_kind: String = str(nearest.def["kind"]) if nearest != null else ""

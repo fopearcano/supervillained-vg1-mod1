@@ -135,6 +135,26 @@ const BREAD_STALL: Array = [72, 18, "M"]
 static var LANE_ARCS: Array[SvProjection.Vec2] = Ch7._points([
 	[67.5, 38.4], [67.5, 35.8], [67.5, 33.2], [67.5, 30.6], [67.5, 28.0], [67.5, 25.4], [67.9, 22.8]])
 
+## 7.8: what lies in the streets on the way to the two sights (lost_things.gd; ADAPTATION): things that are whole and in the wrong place. They
+## were dropped on the way to the ships, so from the landing they lead up the Embolos, across the Mese and on up the bread seller's lane (in the
+## gaps of 7.4's line of Treats, `LOST_ARCS`) to her stall (`BREAD_STALL`, laid again), where a loaf lies on the ground and nobody stands. Four places to stop at:
+## a full sack where Watson stood in 7.4 (VISITORS NOW, MAN. DO NOT TOUCH.), a table before the house at the foot of the lane, the stall (`known`:
+## he had her bread in 7.4, SIT, LITTLE ONE. IT IS STILL HOT.) and, before the Hippodrome's gate, a crusader's cloth cross off somebody's
+## shoulder. The table and a bookshelf are tiles the scene lays over the stage: he goes round them. Past the stall nothing more was dropped.
+const LOST: Dictionary = {
+	"places": [
+		{"at": [66.5, 61.9], "things": [["sack", 66.5, 61.9]], "line": "FULL. WATSON SAID:\nDO NOT TOUCH."},
+		{"at": [64.5, 37.5], "things": [], "line": "NOT BROKEN. JUST OUTSIDE."},
+		{"at": [71.3, 19.8], "things": [["loaf", 71.4, 19.6]], "line": "DROPPED BREAD IS MINE. USUALLY.",
+			"known": ["BREAD NOBODY PAID FOR", "COLD. SHE WOULD NOT LIKE THAT."]},
+		{"at": [45.6, 36.4], "things": [["clothCross", 45.6, 36.4]], "line": "ONE OF OURS.\nBADLY SEWN."},
+	],
+	"dropped": [["sack", 66.0, 64.6], ["rope", 66.4, 59.6], ["biscuitSack", 66.4, 53.4], ["sack", 66.4, 46.6], ["waterskin", 66.1, 26.5]],
+	"tiles": [[64, 37, "L"], [66, 33, "K"]],
+}
+## 7.8: 7.4's Treats up the Embolos and up her lane, and one more across the Mese between them.
+static var LOST_ARCS: Array[SvProjection.Vec2] = Ch7.VISIT_ARCS.slice(0, 7) + Ch7._points([[67.5, 41.4]]) + Ch7.LANE_ARCS
+
 ## 7.5: where the pilgrims and the neighbour who stands in their way are, in the Embolos, up from where the fire starts (marker 6), and how
 ## near he must come for the pilgrims' cry (tiles).
 static var MOB_AT: Array[SvProjection.Vec2] = [SvProjection.Vec2.new(66.9, 46.4), SvProjection.Vec2.new(68.1, 47.4), SvProjection.Vec2.new(67.4, 49.0)]
@@ -1366,15 +1386,17 @@ static func _sub_7_8() -> CampaignTypes.SubLevelDef:
 		"7.8",
 		"Whose street was it?",
 		"LOOK AT THE GREAT CHURCH AND THE HIPPODROME.",
-		"CLARI 80 (THE TAKING; 'NO MISCHIEF WAS DONE TO POOR OR TO RICH'; THE HIGH MEN SEIZE THE BEST HOUSES). CHONIATES, THE SACK (MUNRO PP. 15-16): IMAGES TRODDEN, THE ALTAR OF THE GREAT CHURCH BROKEN AND SHARED OUT, MULES IN THE SANCTUARY, 'NO ONE WAS WITHOUT A SHARE IN THE GRIEF'. THE TWO ACCOUNTS ARE KEPT APART. NIKETAS'S FLIGHT AS BARBERO TELLS IT FROM NIKETAS (LECTURE ON THE FOURTH CRUSADE): THE HOUSE WITH A DARK ENTRANCE, THE VENETIAN FRIEND WHO KEEPS THE LOOTERS AWAY, THE GIRLS WITH MUD ON THEIR FACES, A GIRL DRAGGED INTO A HOUSE AND LET GO WHEN NIKETAS REMINDS HER CAPTOR OF THE OATH, 'THESE ABOMINATIONS'. ZAMPANO'S CALL AND JACK'S ROLE ARE INVENTED.",
+		"CLARI 80 (THE TAKING; 'NO MISCHIEF WAS DONE TO POOR OR TO RICH'; THE HIGH MEN SEIZE THE BEST HOUSES). CHONIATES, THE SACK (MUNRO PP. 15-16): IMAGES TRODDEN, THE ALTAR OF THE GREAT CHURCH BROKEN AND SHARED OUT, MULES IN THE SANCTUARY, 'NO ONE WAS WITHOUT A SHARE IN THE GRIEF'. THE TWO ACCOUNTS ARE KEPT APART. NIKETAS'S FLIGHT AS BARBERO TELLS IT FROM NIKETAS (LECTURE ON THE FOURTH CRUSADE): THE HOUSE WITH A DARK ENTRANCE, THE VENETIAN FRIEND WHO KEEPS THE LOOTERS AWAY, THE GIRLS WITH MUD ON THEIR FACES, A GIRL DRAGGED INTO A HOUSE AND LET GO WHEN NIKETAS REMINDS HER CAPTOR OF THE OATH, 'THESE ABOMINATIONS'. WHAT LIES IN THE STREETS, THE STALL WITH NOBODY AT IT, ZAMPANO'S CALL AND JACK'S ROLE ARE INVENTED.",
 		Ch7.script_7_8)
 
 
 static func script_7_8() -> Array[Step]:
 	var sc: Dictionary = {"called": false}
+	var lost: LostThings = LostThings.new(Ch7.LOST)
 	return [
 		S.fx({"flags": {"oath": "undecided"}}),
-		S.stage("city", [], {"at": "S"}),
+		S.stage("city", [], {"at": "S", "tiles": [Ch7.BREAD_STALL] + (Ch7.LOST["tiles"] as Array)}),
+		S.call_fn(func(ctx: StoryScene) -> void: lost.lay(ctx)),
 		S.card("THE CITY FALLS", "CLARI WRITES \"NO HARM WAS DONE TO POOR OR RICH.\"", {"color": C.orange, "seconds": 2.4}),
 		S.walk({
 			"objective": "LOOK AT THE CHURCH AND THE HIPPODROME.",
@@ -1383,7 +1405,14 @@ static func script_7_8() -> Array[Step]:
 				{"at": "0", "kind": "marvel", "label": "THE GREAT CHURCH", "text": "A DOME LIKE THE SKY, HUNG ON NOTHING", "effects": {"marvel": "THE GREAT CHURCH", "sentiment": 5.0}},
 				{"at": "7", "kind": "marvel", "label": "THE HIPPODROME", "text": "TIERS OF SEATS, AND BRONZE FIGURES EVERYWHERE", "effects": {"marvel": "THE HIPPODROME", "sentiment": 5.0}},
 			],
-			"onAction": func(ctx: StoryScene, _w: WalkStep.WalkState) -> void: ctx.say("MERVEILLE!", SvProjection.Vec2.new(ctx.player.gx, ctx.player.gy), C.yellow),
+			# Clari's word, anywhere but where something lies in the street.
+			"onAction": func(ctx: StoryScene, _w: WalkStep.WalkState) -> void:
+				if not lost.look(ctx):
+					lost.says(ctx, "MERVEILLE!", SvProjection.Vec2.new(ctx.player.gx, ctx.player.gy), C.yellow),
+			"rings": func(ctx: StoryScene, _w: WalkStep.WalkState) -> Array[Dictionary]: return lost.rings(ctx),
+			"treatArcs": Ch7.LOST_ARCS,
+			"treatClear": {"at": lost.spots(), "radius": Config.STORY.LOST.CLEAR},
+			"pilot": func(ctx: StoryScene, _w: WalkStep.WalkState, p: Autopilot) -> Variant: return lost.pilot(ctx, p),
 		}),
 		S.sound("glitch"),
 		S.call_fn(func(ctx: StoryScene) -> void: ctx.game.transition.play(Callable(), 0.6, 1)),
@@ -1402,7 +1431,9 @@ static func script_7_8() -> Array[Step]:
 			ctx.add_actor("p2", "knight", o["p2"], {"kind": "wander", "center": o["p2"], "radius": 1, "speed": 0.8})
 			ctx.player.set_grid_position((o["player"] as SvProjection.Vec2).x, (o["player"] as SvProjection.Vec2).y)
 			ctx.world.snap_camera()
-			# The street the oath is called in is bare ground: the Treats of the look (and the page before it) do not follow.
+			# The street the oath is called in is bare ground: neither what lay in the streets nor the Treats of the look (and the page before
+			# it) follow.
+			lost.clear(ctx)
 			Forage.clear_near(ctx, o["stand"], Ch7.OATH_BARE)),
 		S.say("voice", "NIKETAS'S HOUSEHOLD FLEES WITH THE LAMP. JACK, ONE OF OUR KNIGHTS, DRAGS A GIRL FROM THE GROUP."),
 		Helpers.lull_walk({

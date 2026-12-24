@@ -690,6 +690,14 @@ class STORY:
 		const BEFORE: float = 0.55
 		const EAT: float = 0.4
 		const AFTER: float = 1.6
+	class LOST:
+		const SHOWN: float = 7.0
+		const RING: float = 2.2
+		const NOSE: float = 1.6
+		const SNIFF: float = 0.5
+		const READ: float = 2.8
+		const RISE: float = -4.0
+		const CLEAR: float = 2.0
 	class VOLLEY:
 		const WARN: float = 1.1
 		const FIRST: float = 1.5

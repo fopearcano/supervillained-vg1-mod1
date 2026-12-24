@@ -149,6 +149,9 @@ func text(words: String, x: float, y: float, style: Dictionary, life: float = 0.
 		var st: Dictionary = {"outline": "#000000"}
 		st.merge(style, true)
 		t = PixelText.new(words, st).set_origin(0.5, 1)
+	elif style.has("max_width") and t.style.get("max_width") != style["max_width"]:
+		# Godot-only: a line said again on a turned phone is wrapped for the view it is said in.
+		t.set_style({"max_width": style["max_width"]})
 	t.visible = true
 	t.modulate.a = 1
 	root.add_child(t)
@@ -168,6 +171,17 @@ func text(words: String, x: float, y: float, style: Dictionary, life: float = 0.
 	p.sy = y
 	p.gy = gy
 	_live.push_back(p)
+
+## Godot-only: the popup made last (null: none is up).
+var last: PopupEntry:
+	get:
+		return _live.back() if not _live.is_empty() else null
+
+## Godot-only: the popup made last stays `life` seconds, rising at `vy`: a line about a thing on the ground (7.8).
+func hold_last(life: float, vy: float) -> void:
+	last.life = life
+	last.max_life = life
+	last.vy = vy
 
 ## The TS popup's `release`: an icon is destroyed; a text goes back to its pool (at most 4 a key), else destroyed.
 func _release(p: PopupEntry) -> void:

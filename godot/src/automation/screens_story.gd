@@ -164,6 +164,35 @@ func scenario_bread() -> bool:
 	return true
 
 
+## 7.8's streets by the stick, LOOK pressed at each place: the landing as the walk begins (c7-streets-landing), the sack where Watson stood
+## (c7-streets-sack), the Embolos (c7-streets-embolos), the table (c7-streets-table), her lane (c7-streets-lane), the stall with nobody at it
+## (c7-streets-stall) and the cross before the Hippodrome (c7-streets-cross).
+func scenario_streets() -> bool:
+	if not open_game("?story=7.8"):
+		return false
+	skip_to("WalkStep")
+	wait(700)
+	if not await shot("c7-streets-landing"):
+		return false
+	# [the way, whether he LOOKs at its end, the shot]
+	for leg: Array in [
+			[[[67.2, 62.7]], true, "c7-streets-sack"],
+			[[[66.7, 60.6], [66.9, 57.0], [66.9, 51.4], [66.9, 48.4]], false, "c7-streets-embolos"],
+			[[[66.8, 42.0], [65.7, 38.2]], true, "c7-streets-table"],
+			[[[67.8, 37.0], [67.8, 31.0], [67.6, 28.2]], false, "c7-streets-lane"],
+			[[[67.8, 22.6], [71.2, 20.5]], true, "c7-streets-stall"],
+			[[[66.0, 20.8], [46.4, 20.8], [46.4, 30.0], [47.0, 35.8]], true, "c7-streets-cross"]]:
+		for q: Array in leg[0]:
+			joystick_walk(q, 9000, 0.7)
+		if leg[1]:
+			r.game.input.trigger("action")
+			wait(600)
+		if not await shot(str(leg[2])):
+			return false
+	close_page()
+	return true
+
+
 ## 7.3's ride by the autopilot, by the row Pierre is on: the hold (c7-ride-hold), the first water on the right (c7-ride-water), at full
 ## speed out of that bend (c7-ride-speed), at a walk past the second water (c7-ride-walk), and up to the hillock (c7-ride-hillock).
 func scenario_ride() -> bool:

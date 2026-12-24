@@ -830,6 +830,407 @@ func test_7_8_the_street_is_bare_ground_for_the_decision_and_the_look_keeps_its_
 	_end(r)
 
 
+# ------------------------------------------------------------------ 7.8, what lies in the streets (DECISIONS.md, "Whole, and in the wrong place")
+
+const WOW: String = "MERVEILLE!"
+const BREAD_PAGE: String = "BREAD NOBODY PAID FOR"
+const LOST_LINES: Array[String] = ["FULL. WATSON SAID:\nDO NOT TOUCH.", "NOT BROKEN. JUST OUTSIDE.", "DROPPED BREAD IS MINE. USUALLY.", "ONE OF OURS.\nBADLY SEWN."]
+const COLD_BREAD: String = "COLD. SHE WOULD NOT LIKE THAT."
+## Where he stands to look at each of the four, inside its ring.
+const LOOK_FROM: Array = [[67.1, 62.6], [65.3, 38.6], [70.9, 20.6], [46.3, 37.0]]
+
+
+func _lost(n: int) -> SvProjection.Vec2:
+	var at: Array = Ch7.LOST["places"][n]["at"]
+	return SvProjection.Vec2.new(at[0], at[1])
+
+
+func _rings(scene: StoryScene) -> Array:
+	return (_walk(scene)._def["rings"] as Callable).call(scene, _walk(scene).w)
+
+
+## The loose things lying in the streets now ([kind, x, y]): the props inside the map that are neither its own nor its walls'.
+func _lying(scene: StoryScene) -> Array:
+	var out: Array = []
+	for e: Entity in scene.world.entities:
+		if e is PropEntity and (e as PropEntity).map_prop == null and (e as PropEntity).kind != "wallBlock" \
+				and scene.world.map.in_bounds(floori(e.gx), floori(e.gy)):
+			out.append([(e as PropEntity).kind, e.gx, e.gy])
+	return out
+
+
+## The box of the ellipse a drawing's instruction holds (px).
+static func _box_of(ins: SvGraphics.Instruction) -> Depth.Rect:
+	var points: PackedFloat64Array = (ins.shapes[0] as SvGraphics.PolyShape).points
+	var lo: Array[float] = [INF, INF]
+	var hi: Array[float] = [-INF, -INF]
+	for k: int in points.size():
+		lo[k % 2] = JsMath.min(lo[k % 2], points[k])
+		hi[k % 2] = JsMath.max(hi[k % 2], points[k])
+	return Depth.Rect.new(lo[0], lo[1], hi[0] - lo[0], hi[1] - lo[1])
+
+
+## The round button, as he presses it.
+func _press_look(r: Run) -> void:
+	r.game.input.trigger("action")
+	_step(r)
+
+
+## The popup standing over the streets with these words, or null.
+func _line_up(scene: StoryScene, words: String) -> Popups.PopupEntry:
+	for p: Popups.PopupEntry in scene.popups._live:
+		if p.text != null and scene.popups._live.size() > 0 and p.key.begins_with(words + "|"):
+			return p
+	return null
+
+
+func _look_walk(r: Run, state: Dictionary, w: float = 216.0, h: float = 400.0) -> LogScene:
+	var scene: LogScene = _scene_as(r, 8, state)
+	scene.resize(w, h)
+	check(_to_walk(r, LOOK_OBJ, 4000, []) != null, "the look begins")
+	return scene
+
+
+func test_7_8_what_lies_in_the_streets_is_whole_in_the_open_and_nobody_stands_there() -> void:
+	if _skip():
+		return
+	var r: Run = _begin()
+	var scene: LogScene = _look_walk(r, _state())
+	var world: World = scene.world
+	var map: GameMap = world.map
+	var small: Depth.Rect = Depth.Rect.new(-7, -11, 14, 12)
+	var start: SvProjection.Vec2 = scene.marker("S")
+	var reach: PackedInt32Array = map.bfs(floori(start.x), floori(start.y))
+	# The loose things, in their order from the landing, and nothing past her stall but the cross before the Hippodrome.
+	check_eq(_lying(scene), [["sack", 66.0, 64.6], ["rope", 66.4, 59.6], ["biscuitSack", 66.4, 53.4], ["sack", 66.4, 46.6], ["waterskin", 66.1, 26.5],
+		["sack", 66.5, 61.9], ["loaf", 71.4, 19.6], ["clothCross", 45.6, 36.4]], "what lies loose")
+	for q: Array in _lying(scene):
+		check(not map.circle_blocked(q[1], q[2], 0.3), "%s at (%.1f, %.1f): open ground" % q)
+		check(reach[map.index(floori(q[1]), floori(q[2]))] >= 0, "%s at (%.1f, %.1f): he can come to it" % q)
+		check(not world.hides_spot(q[1], q[2], small), "%s at (%.1f, %.1f): no house hides it" % q)
+	# The table, the shelf and her stall are the scene's own tiles: the map file has none there. The way past each stays open.
+	for t: Array in Ch7.LOST["tiles"] + [Ch7.BREAD_STALL]:
+		var prop: GameMap.MapProp = map.prop_at(t[0], t[1])
+		check(prop != null and prop.kind == {"L": "table", "K": "shelf", "M": "stall"}[t[2]], "%s stands at (%d, %d)" % [t[2], t[0], t[1]])
+		check_eq(str(StoryMaps.STORY_MAPS["city"].rows[t[1]]).substr(t[0], 1), ":", "laid over the street of the map file")
+		check(not world.hides_spot(t[0] + 0.5, t[1] + 0.5, Depth.Rect.new(-14, -14, 28, 18)), "and is seen")
+	check(map.line_clear(67.8, 38.0, 67.8, 26.0, 0.35), "the lane is open beside the shelf")
+	# Before a house: its front is the next tile behind the table, and behind the shelf.
+	check(map.is_blocked_tile(64, 36) and map.is_blocked_tile(65, 33), "the table and the shelf stand before a house")
+	# Nobody: no seller, no foe, no bully for the Treats; and none of those lies on anything.
+	check_eq(scene.actors.size(), 0, "nobody in the streets")
+	var forage: Forage = Forage.peek(scene)
+	check_eq(forage._raid_in, INF, "no bully comes for the Treats")
+	for n: int in 4:
+		check(not _treat_at(forage, _lost(n), Config.STORY.LOST.CLEAR), "no Treat within %s of place %d" % [str(Config.STORY.LOST.CLEAR), n])
+	for q: Array in _lying(scene):
+		check(not _treat_at(forage, SvProjection.Vec2.new(q[1], q[2]), Config.STORY.LOST.CLEAR), "nor of the %s" % q[0])
+	# The stall is hers of 7.4, and the loaf lies within the ring he sat in there.
+	var sit: SvProjection.Vec2 = BreadSeller._vec(Ch7.BREAD["sit"])
+	check(JsMath.hypot(71.4 - sit.x, 19.6 - sit.y) < Config.STORY.BREAD.RING, "the loaf lies where she set one down")
+	check(JsMath.hypot(_lost(0).x - Ch7.CITY_SPOTS["watson"].x, _lost(0).y - Ch7.CITY_SPOTS["watson"].y) < 0.7, "the sack, where Watson stood")
+	_end(r)
+
+
+func test_7_8_a_ring_shows_near_a_place_and_the_round_button_says_its_line_there_and_merveille_elsewhere() -> void:
+	if _skip():
+		return
+	const L := Config.STORY.LOST
+	var r: Run = _begin()
+	var scene: LogScene = _look_walk(r, _state())
+	check(not _walk(scene)._def.has("pointer"), "the arrow is the walk's own: the two sights")
+	check_eq(_rings(scene).size(), 1, "from the landing the first ring shows")
+	check_eq(_rings(scene)[0]["open"], true, "lit: he begins beside it")
+	for n: int in 4:
+		var at: SvProjection.Vec2 = _lost(n)
+		var words: String = LOST_LINES[n]
+		# From a few steps off it shows, not lit: its line alone.
+		var off_at: Array = [[68.6, 63.8], [65.8, 41.0], [67.9, 22.0], [48.6, 38.4]][n]
+		_put(r, off_at[0], off_at[1], 5)
+		check_eq(_rings(scene).map(func(q: Dictionary) -> Array: return [q["at"].x, q["open"]]), [[at.x, false]], "%s: shown from afar, not lit" % words)
+		check_eq((_walk(scene)._ring._g as SvGraphics).instructions.size(), 1, "%s: so drawn" % words)
+		_put(r, LOOK_FROM[n][0], LOOK_FROM[n][1], 5)
+		var here: Array = _rings(scene).filter(func(q: Dictionary) -> bool: return q["at"].x == at.x and q["at"].y == at.y)
+		check(here.size() == 1 and here[0]["open"] and here[0]["reach"] == L.RING, "%s: its ring is lit" % words)
+		# Drawn on the ground round it: the fill and the line, both as wide as it is.
+		var drawn: Array = (_walk(scene)._ring._g as SvGraphics).instructions
+		check_eq(drawn.size(), 2, "%s: the ring is drawn, filled" % words)
+		var round_it: Depth.Rect = _box_of(drawn[1])
+		var middle: SvProjection.Vec2 = SvProjection.grid_to_screen(at.x, at.y)
+		check_near(round_it.w, L.RING * JsMath.SQRT2 * 32.0, "%s: as wide as he may stand" % words)
+		check_abs(round_it.x + round_it.w / 2.0, middle.x, 1e-6, "%s: round the thing" % words)
+		check_abs(round_it.y + round_it.h / 2.0, middle.y, 1e-6, "%s: round the thing, up and down" % words)
+		check(_count_of(_said(scene), words) == 0, "%s: not said unasked" % words)
+		_press_look(r)
+		var up_at: float = _line_up(scene, words).y
+		check_eq(scene.said.back(), [words, at.x, at.y, Config.C.white], "%s: over the thing, not in Clari's yellow" % words)
+		check_eq(_count_of(_said(scene), words), 1, "%s: LOOK says it" % words)
+		check_eq([scene.player.state, scene.player.animator.anim], ["sniff", "sniff"], "%s: he sniffs" % words)
+		check_eq(scene.player.facing, SvProjection.dir_from_grid_vector(at.x - scene.player.gx, at.y - scene.player.gy), "%s: turned to it" % words)
+		check_eq(_rings(scene).filter(func(q: Dictionary) -> bool: return q["at"].x == at.x and q["at"].y == at.y), [], "%s: the ring is gone" % words)
+		# It stands its time, and a second press while it does adds nothing.
+		for k: int in 60:
+			_step(r)
+		_press_look(r)
+		for k: int in int(L.READ * 60) - 70:
+			_step(r)
+		check(_line_up(scene, words) != null, "%s: still up after %.1f s" % [words, L.READ - 0.1])
+		check(_line_up(scene, words) != null and absf(_line_up(scene, words).y - up_at) < 3.0, "%s: where it was" % words)
+		check_eq((_walk(scene)._ring._g as SvGraphics).instructions.size(), 0, "%s: no ring drawn any more" % words)
+		for k: int in 20:
+			_step(r)
+		check(_line_up(scene, words) == null, "%s: then gone" % words)
+		check_eq(_count_of(_said(scene), words), 1, "%s: once" % words)
+		_press_look(r)
+		check_eq(_count_of(_said(scene), words), 2, "%s: asked again, said again" % words)
+		for k: int in 40:
+			_step(r)
+	check_eq(_count_of(_said(scene), WOW), 0, "no MERVEILLE over any of it")
+	# The ring is where LOOK finds the place: just inside it the line, just outside it Clari's word, never a sniff and silence.
+	for n: int in 4:
+		for off: Array in [[L.RING - 0.1, true], [L.RING + 0.15, false]]:
+			for turn: int in 16:
+				var x: float = _lost(n).x + JsMath.cos(turn * PI / 8.0) * off[0]
+				var y: float = _lost(n).y + JsMath.sin(turn * PI / 8.0) * off[0]
+				if scene.world.map.circle_blocked(x, y, 0.35) or Ch7.LOST["dropped"].any(func(q: Array) -> bool: return JsMath.hypot(q[1] - x, q[2] - y) < L.NOSE):
+					continue
+				_put(r, x, y, 1)
+				scene.time += L.READ
+				scene.player.state = "free"
+				var before: int = scene.said.size()
+				_press_look(r)
+				check_eq(scene.said.slice(before).map(func(s: Array) -> String: return s[0]), [LOST_LINES[n] if off[1] else WOW],
+					"place %d, %.2f tiles away at (%.1f, %.1f)" % [n, off[0], x, y])
+	# Beside what has no line of its own he sniffs, and says nothing.
+	scene.time += L.READ
+	var said: int = scene.said.size()
+	for q: Array in [[67.0, 54.4, 66.4, 53.4], [67.6, 34.0, 66.5, 33.5], [67.0, 27.4, 66.1, 26.5]]:
+		_put(r, q[0], q[1], 40)
+		scene.player.face("S")
+		_press_look(r)
+		check_eq([scene.player.state, scene.said.size()], ["sniff", said], "(%.1f, %.1f): a sniff and no word" % [q[0], q[1]])
+		check_eq(scene.player.facing, SvProjection.dir_from_grid_vector(q[2] - scene.player.gx, q[3] - scene.player.gy), "(%.1f, %.1f): turned to it" % [q[0], q[1]])
+	# Anywhere else, Clari's word.
+	_put(r, 58.0, 41.0, 40)
+	_press_look(r)
+	check_eq([scene.said.back()[0], scene.player.state], [WOW, "free"], "MERVEILLE! on the Mese")
+	_end(r)
+
+
+## The button straight after Clari's card, where he begins: the first place's line, not a word about the other sack.
+func test_7_8_the_first_look_where_he_begins_is_the_sack_where_watson_stood() -> void:
+	if _skip():
+		return
+	var r: Run = _begin()
+	var scene: LogScene = _look_walk(r, _state())
+	_press_look(r)
+	check_eq(_said(scene), [LOST_LINES[0]], "LOOK at the first step")
+	_end(r)
+
+
+## The Embolos and her lane are laid in the Treats of 7.4, a thing dropped where another lay: one line, never a gap wider than 4.2 tiles, from the
+## landing to her stall (the arrow's shortest way leaves the Embolos at the first cross street and never sees it).
+func test_7_8_the_treats_and_the_things_make_one_line_to_her_stall_as_in_7_4() -> void:
+	if _skip():
+		return
+	var r: Run = _begin()
+	var scene: LogScene = _look_walk(r, _state())
+	var line: Array[SvProjection.Vec2] = []
+	for q: SvProjection.Vec2 in Ch7.LOST_ARCS:
+		if _treat_at(Forage.peek(scene), q):
+			line.append(q)
+	var ys: Array = line.map(func(q: SvProjection.Vec2) -> float: return q.y)
+	check_eq(ys, [56.8, 51.6, 49.0, 44.4, 41.4, 38.4, 35.8, 30.6, 28.0, 22.8], "the Treats")
+	for q: Array in [[66.4, 59.6], [66.4, 53.4], [66.4, 46.6], [66.5, 33.5], [66.1, 26.5], [71.4, 19.6]]:
+		line.append(SvProjection.Vec2.new(q[0], q[1]))
+	line.append(_lost(0))
+	StableSort.sort(line, func(a: SvProjection.Vec2, b: SvProjection.Vec2) -> float: return b.y - a.y)
+	for k: int in line.size() - 1:
+		var gap: float = JsMath.hypot(line[k + 1].x - line[k].x, line[k + 1].y - line[k].y)
+		check(gap <= (4.8 if k == line.size() - 2 else 4.2), "from (%.1f, %.1f) on: %.1f tiles" % [line[k].x, line[k].y, gap])
+	_end(r)
+
+
+func test_7_8_one_line_gives_way_to_the_next_place_s() -> void:
+	if _skip():
+		return
+	var r: Run = _begin()
+	var scene: LogScene = _look_walk(r, _state())
+	_put(r, LOOK_FROM[0][0], LOOK_FROM[0][1], 5)
+	_press_look(r)
+	for k: int in 45:
+		_step(r)
+	_put(r, LOOK_FROM[1][0], LOOK_FROM[1][1], 1)
+	_press_look(r)
+	check_eq(_count_of(_said(scene), LOST_LINES[1]), 1, "the second place answers while the first's line is up")
+	_step(r)
+	check(_line_up(scene, LOST_LINES[0]) == null and _line_up(scene, LOST_LINES[1]) != null, "and only its line stands")
+	# Out of the ring with the line still up: Clari's word takes its place, and gives it back.
+	_put(r, 64.5, 41.0, 35)
+	_press_look(r)
+	_step(r)
+	check(_line_up(scene, WOW) != null and _line_up(scene, LOST_LINES[1]) == null, "MERVEILLE! alone")
+	_put(r, LOOK_FROM[1][0], LOOK_FROM[1][1], 1)
+	_press_look(r)
+	_step(r)
+	check(_line_up(scene, WOW) == null and _line_up(scene, LOST_LINES[1]) != null, "and the table's line alone, at once")
+	_end(r)
+
+
+## The press is not lost on a bite or a bark; while he squats or hurts it is (no line runs over that).
+func test_7_8_a_look_in_the_middle_of_a_bite_or_a_bark_is_heard() -> void:
+	if _skip():
+		return
+	for busy: Array in [["eat", 1], ["bark", 1], ["hurt", 0], ["poop", 0]]:
+		var r: Run = _begin()
+		var scene: LogScene = _look_walk(r, _state())
+		_put(r, LOOK_FROM[2][0], LOOK_FROM[2][1], 5)
+		scene.player.start_action(busy[0], 0.4)
+		_press_look(r)
+		check_eq(_count_of(_said(scene), LOST_LINES[2]), busy[1], "in the middle of %s" % busy[0])
+		_end(r)
+
+
+func test_7_8_the_cold_bread_is_for_who_had_hers_and_the_dropped_bread_for_who_did_not() -> void:
+	if _skip():
+		return
+	for had: bool in [true, false]:
+		var r: Run = _begin()
+		var state: Dictionary = _state()
+		if had:
+			((state["book"] as Dictionary)["marvels"] as Array).append(BREAD_PAGE)
+		var scene: LogScene = _look_walk(r, state)
+		_put(r, LOOK_FROM[2][0], LOOK_FROM[2][1], 5)
+		_press_look(r)
+		check_eq([_count_of(_said(scene), COLD_BREAD), _count_of(_said(scene), LOST_LINES[2])], [1, 0] if had else [0, 1], "had her bread: %s" % had)
+		_end(r)
+
+
+## The places give nothing: the campaign after both sights is the same with every place looked at and with none, and the two sights alone end
+## the walk, with their values as they were. After the first sight's card the round button still LOOKs ("The round button keeps the scene's
+## action").
+func test_7_8_the_two_sights_end_the_walk_and_the_places_give_nothing() -> void:
+	if _skip():
+		return
+	var after: Array = []
+	for looks: bool in [true, false]:
+		var r: Run = _begin()
+		var scene: LogScene = _look_walk(r, _state())
+		var sent: float = _meter(scene, "sentiment")
+		var spots: Array[SvProjection.Vec2] = [scene.marker("0"), scene.marker("7")]
+		if looks:
+			for n: int in 3:
+				_put(r, LOOK_FROM[n][0], LOOK_FROM[n][1], 5)
+				_press_look(r)
+				for k: int in 40:
+					_step(r)
+			check(_walk(scene) != null, "three places and no sight: the walk goes on")
+		_put(r, spots[0].x, spots[0].y, 2)
+		check(_tap_to_walk(r), "the first sight, and the walk goes on")
+		check_eq(scene.action_mode, "scene", "the button still says LOOK after its card")
+		if looks:
+			_put(r, LOOK_FROM[3][0], LOOK_FROM[3][1], 5)
+			_press_look(r)
+			check_eq(_count_of(_said(scene), LOST_LINES[3]), 1, "and does it")
+			for k: int in 40:
+				_step(r)
+			check_eq(_walk(scene).w.collected, 1.0, "one sight counted")
+		_put(r, spots[1].x, spots[1].y, 2)
+		check(_drive(r, func() -> bool: return _has_shown(scene, "TURN THE PAGE"), 600, []), "the second sight turns the page (looks %s)" % looks)
+		check_eq(_meter(scene, "sentiment") - sent, 10.0, "+5 Sentiment each and nothing more (looks %s)" % looks)
+		var state: Dictionary = scene.state.duplicate(true)
+		state.erase("belly")
+		state.erase("playTime")
+		after.append(JsJson.stringify(state))
+		_end(r)
+	check_eq(after[0], after[1], "the campaign is the same with the four places and without")
+
+
+func test_7_8_no_loose_thing_is_left_when_the_page_turns_and_the_big_ones_stand_far_off() -> void:
+	if _skip():
+		return
+	var r: Run = _begin()
+	var scene: LogScene = _look_walk(r, _state())
+	check_eq(_lying(scene).size(), 8, "before the page")
+	scene.pilot = r.pilot_on
+	var call: WalkStep = _to_walk(r, CALL_OBJ, 30000, [])
+	check(call != null and not call._def.has("rings"), "the call has no rings")
+	check_eq(_lying(scene), [], "nothing lies in the street of the oath, nor anywhere")
+	for t: Array in Ch7.LOST["tiles"] + [Ch7.BREAD_STALL]:
+		check(JsMath.hypot(t[0] + 0.5 - (Ch7.OATH_STREET["stand"] as SvProjection.Vec2).x, t[1] + 0.5 - (Ch7.OATH_STREET["stand"] as SvProjection.Vec2).y) > Ch7.OATH_BARE,
+			"the %s is far from it" % t[2])
+	for v: Array in [[216.0, 400.0], [430.0, 200.0], [341.0, 211.0], [270.0, 585.0], [642.0, 270.0]]:
+		scene.resize(float(v[0]), float(v[1]))
+		for k: int in 8:
+			_step(r)
+		scene.world.snap_camera()
+		for t: Array in Ch7.LOST["tiles"] + [Ch7.BREAD_STALL]:
+			check(not _in_view(scene, t[0] + 0.5, t[1] + 0.5), "%dx%d: nor is the %s on the view" % [int(v[0]), int(v[1]), t[2]])
+	_end(r)
+
+
+func test_7_8_the_autopilot_s_first_choice_goes_by_and_its_others_stop_at_all_four() -> void:
+	if _skip():
+		return
+	for choice: String in ["first", "last", "random"]:
+		var r: Run = _begin()
+		var scene: LogScene = _scene_as(r, 8, _state())
+		r.pilot_on = Autopilot.new(Autopilot.PilotPolicy.new(choice, 0.7, "knight", 1.0))
+		scene.pilot = r.pilot_on
+		check(_drive(r, func() -> bool: return _has_shown(scene, "TURN THE PAGE"), 20000, []), "%s: both sights" % choice)
+		for line: String in LOST_LINES:
+			check_eq(_count_of(_said(scene), line), 0 if choice == "first" else 1, "%s: %s" % [choice, line])
+		_metric("7.8 look %s" % choice, r, "walk %.1f s, treats eaten %d" % [r.active * DT, _eaten(scene)])
+		_end(r)
+
+
+func test_7_8_each_line_shows_whole_over_what_it_is_about_upright_and_sideways() -> void:
+	if _skip():
+		return
+	for v: Array in VIEWS:
+		for n: int in 5:
+			var r: Run = _begin()
+			var state: Dictionary = _state()
+			if n == 4:
+				((state["book"] as Dictionary)["marvels"] as Array).append(BREAD_PAGE)
+			var scene: LogScene = _look_walk(r, state, float(v[0]), float(v[1]))
+			var from: Array = LOOK_FROM[2 if n == 4 else n]
+			var words: String = COLD_BREAD if n == 4 else LOST_LINES[n]
+			_put(r, from[0], from[1], 5)
+			scene.world.snap_camera()
+			_press_look(r)
+			for k: int in 30:
+				_step(r)
+			var p: Popups.PopupEntry = _line_up(scene, words)
+			check(p != null, "%dx%d: %s is up" % [int(v[0]), int(v[1]), words])
+			if p != null:
+				var view: Depth.Rect = scene.world.camera.view_rect()
+				var x: float = p.obj.position.x - p.text.text_width / 2.0
+				check(x >= view.x and x + p.text.text_width <= view.x + view.w, "%dx%d: %s between the sides" % [int(v[0]), int(v[1]), words])
+				check(p.obj.position.y - p.text.text_height >= view.y + scene.hud.bottom, "%dx%d: %s under the HUD (%.0f, HUD %.0f)" % [int(v[0]), int(v[1]), words,
+					p.obj.position.y - p.text.text_height - view.y, scene.hud.bottom])
+				check(p.obj.position.y <= view.y + view.h, "%dx%d: %s in the view" % [int(v[0]), int(v[1]), words])
+			_end(r)
+
+
+## The phone turned between two LOOKs at the same place: the second line is wrapped for the narrower view (the popups' pool keeps its texts by
+## their width too).
+func test_7_8_a_line_said_again_on_a_turned_phone_fits_it() -> void:
+	if _skip():
+		return
+	var r: Run = _begin()
+	var scene: LogScene = _look_walk(r, _state(), 430.0, 200.0)
+	for v: Array in [[430.0, 200.0], [192.0, 416.0]]:
+		scene.resize(float(v[0]), float(v[1]))
+		_put(r, LOOK_FROM[1][0], LOOK_FROM[1][1], 30)
+		_press_look(r)
+		var p: Popups.PopupEntry = _line_up(scene, LOST_LINES[1])
+		check(p != null and p.text.text_width <= float(v[0]) - 24.0, "%d px wide: the line is %.0f" % [int(v[0]), p.text.text_width if p != null else -1.0])
+		for k: int in int(Config.STORY.LOST.READ * 60) + 10:
+			_step(r)
+	_end(r)
+
+
 func test_7_8_the_clock_starts_with_real_control_not_during_the_household_line() -> void:
 	if _skip():
 		return

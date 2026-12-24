@@ -240,6 +240,7 @@ const TS_SCENARIOS: Dictionary[String, Array] = {
 	"vow": [STORY_HELPER, "scenario_vow"],
 	"ride": [STORY_HELPER, "scenario_ride"],
 	"bread": [STORY_HELPER, "scenario_bread"],
+	"streets": [STORY_HELPER, "scenario_streets"],
 	"fire": [FIGHTS_HELPER, "scenario_fire"],
 	"controls": [MENUS_HELPER, "scenario_controls"],
 	"glossary": [MENUS_HELPER, "scenario_glossary"],

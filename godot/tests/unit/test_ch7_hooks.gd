@@ -66,6 +66,9 @@ const PICKS: Dictionary = {
 	"7.6-ran": [0, 1, 7],
 	"7.7-voice": [0, 13, 15, 16, 18, 20],
 	"7.7-rattle": [0, 13, 15],
+	"7.8-called": [1, 8, 10, 11, 12],
+	"7.8-poor": [1, 8, 10],
+	"7.8-silent": [1, 8, 10, 11, 12],
 	"7.3-pot-far": [0, 12, 13],
 	"7.3-pot-near": [0, 12, 13],
 	"7.3-pot-zero": [0, 12, 13],
@@ -112,6 +115,7 @@ const RENAMED: Dictionary = {
 	"HE CANNOT WAKE UP YET. SUPERVILLAINED 57.5: 32.5 SHORT OF 90. WHAT HE IS AFRAID OF COMES TO MEET HIM. STAND.": "SUPERVILLAINED 57.5. 32.5 SHORT OF 90. STAND.",
 }
 ## SV-Bowl prompt 10 (7.7, 7.8): 7.7's voice and rattle cases pick two steps earlier (the SUNDAY card and the ship's card are cut), and
+## 7.8's cases pick one step later (2026-12-24, "Whole, and in the wrong place": the things are laid in the streets by a step before the card);
 ## the household of 7.8's street is the woman of 7.4 and 7.5 (`householdWoman`) where the TS stood a `greek`: the live record is read as the
 ## TS's for that one sprite.
 const RECAST: Dictionary = {"family": "greek"}
