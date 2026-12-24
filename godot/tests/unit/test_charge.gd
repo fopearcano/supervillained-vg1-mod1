@@ -142,6 +142,48 @@ func test_mounted_he_can_keep_up_with_the_gallop_running() -> void:
 	check(4.4 * Config.STORY.CHARGE.MOUNT > Config.STORY.CHARGE.WALK, "4.4 * MOUNT > WALK")
 
 
+# --- the line bends (7.3's rework) ------------------------------------------------------------------------------------
+
+const KNOTS: Array = [[50.0, 10.0], [40.0, 6.0], [20.0, 16.0]]
+
+
+func test_the_line_swings_from_knot_to_knot_and_runs_straight_before_and_past_them() -> void:
+	for q: Array in [[70.0, 10.0], [50.0, 10.0], [45.0, 8.0], [40.0, 6.0], [30.0, 11.0], [20.0, 16.0], [3.0, 16.0]]:
+		_close(Charge.line_x(KNOTS, q[0]), q[1], "column at row %s" % q[0])
+	# Just before a knot it is still on the bend that ends there.
+	_close(Charge.line_x(KNOTS, 41.0), 10.0 - 4.0 * (1 - JsMath.cos(PI * 0.9)) / 2, "a row before a knot")
+	# A quarter of the way along a bend it has gone only a seventh of the way across: it leaves and arrives straight.
+	_close(Charge.line_x(KNOTS, 35.0), 6.0 + 10.0 * (1 - JsMath.SQRT2 / 2) / 2, "a quarter along")
+
+
+func test_the_way_is_the_line_s_own_direction_up_the_plain_one_long() -> void:
+	for y: float in [60.0, 50.0, 47.5, 45.0, 40.0, 36.0, 30.0, 21.0, 20.0, 10.0]:
+		var w: SvProjection.Vec2 = Charge.line_way(KNOTS, y)
+		check(w.y < 0, "up the plain at row %s" % y)
+		check_abs(JsMath.hypot(w.x, w.y), 1.0, 1e-9, "one long at row %s" % y)
+		var over: float = Charge.line_x(KNOTS, y - 0.001) - Charge.line_x(KNOTS, y + 0.001)
+		check_abs(w.x / -w.y, over / 0.002, 1e-3, "along the line at row %s" % y)
+	check(Charge.line_way(KNOTS, 45.0).x < 0, "to the left on the first bend")
+	check(Charge.line_way(KNOTS, 30.0).x > 0, "to the right on the second")
+
+
+func test_beside_is_across_the_way_to_the_right_and_back_is_behind() -> void:
+	var at: SvProjection.Vec2 = _v(10, 40)
+	var r: SvProjection.Vec2 = Charge.beside(at, _north(), 1.5)
+	_close(r.x, 11.5, "right of north x")
+	_close(r.y, 40.0, "right of north y")
+	var b: SvProjection.Vec2 = Charge.beside(at, _north(), -2.0, 1.7)
+	_close(b.x, 8.0, "left and behind x")
+	_close(b.y, 41.7, "left and behind y")
+	# On a bend: still level with him, `dx` across.
+	var way: SvProjection.Vec2 = _v(-0.6, -0.8)
+	var c: Charge.LineCheck = Charge.line_check(Charge.beside(at, way, 1.6), at, way, 1.4, 3.0)
+	check_abs(c.ahead, 0.0, 1e-9, "level on a bend")
+	check_abs(c.across, 1.6, 1e-9, "at his distance on a bend")
+	check(Charge.beside(at, way, 1.6).y < at.y, "turning left, the right shoulder goes round the outside, ahead of him up the plain")
+	check_abs(Charge.line_check(Charge.beside(at, way, 0.0, 2.0), at, way, 1.4, 3.0).ahead, -2.0, 1e-9, "behind on a bend")
+
+
 # --- the fixtures (charge_rules) --------------------------------------------------------------------------------------
 
 ## A fixture's [x, y] as an SvProjection.Vec2.

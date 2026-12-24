@@ -238,6 +238,7 @@ const TS_SCENARIOS: Dictionary[String, Array] = {
 	"columns": [STORY_HELPER, "scenario_columns"],
 	"stragglers": [STORY_HELPER, "scenario_stragglers"],
 	"vow": [STORY_HELPER, "scenario_vow"],
+	"ride": [STORY_HELPER, "scenario_ride"],
 	"fire": [FIGHTS_HELPER, "scenario_fire"],
 	"controls": [MENUS_HELPER, "scenario_controls"],
 	"glossary": [MENUS_HELPER, "scenario_glossary"],

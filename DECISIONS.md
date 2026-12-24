@@ -7211,3 +7211,22 @@ ledger `STATUS.md`, `FILES.md`, the phases, the working notes). What phase 18 de
 - **Tests**: `test_vow_and_armour.gd` (the pauses, a vow drowned, too far or out of turn, one a pause, the places in turn, who turns and answers, room and sight at each, the ways against Fulk's shortest pause, the ring, the other lull walks), mutation-checked (24 changes, all caught).
   `test_ch2_ch3_hooks.gd` retires the TS's "2.2-vow" (three vows from one spot) by name. New screenshots: the scenario `vow` (`c2-vow-*`, upright and sideways). Fixtures: `npm run record-chapters` (`skeleton/2.2.json`, `literals/ch2.json`).
 - **Pending**: whether a person reads the ring as the place to stand in, sees the arrow change after a vow, and thinks of running.
+
+## The line bends round the water: 7.3 (2026-12-24; the owner asked: "Rework 7.3")
+
+- **Why**: Pierre rode straight up the middle of the plain, so all the player did was match his pace. Measured: a made-up player who never steered, only pushed up the plain at the right speed, did as well as one who kept to his place. Half the plain was never used. And the big knights on
+  Zampano's right rode in front of him: he was seen through them most of the way.
+- **What it plays like now** (ADAPTATION; no card, question, value or ending moved, nor anything up to the hold but the way Flanders rides out and home): from the hold on, two waters lie on the way. The line swings left round the first and right round the second, to the same hillock.
+  Keeping level is steering as well as pace: the outside of a bend is longer, the inside shorter. Pierre calls on the bends: at a walk, at full speed, at a walk again, at full speed again (one book says at a walk, another at full speed: the dream rides both), and the halt.
+- **His place** is at Pierre's right shoulder, turned with the line, and it is drawn: a yellow ring as wide as he may be ahead or behind, blue while he is level. The arrow (YOUR PLACE) shows only if he loses it from view. Level is measured from there (2 tiles to either side, 1.4 ahead or behind),
+  not from Pierre: on Pierre's other side he is out of the line. The nerve fills and drains as it did.
+- **Who rides where**: Zampano has the right end of the line, nearest the eye. Flanders's two knights ride behind him and Saint-Pol, the cooks follow on the left, the battalion streams back on the left, the envoys stop clear of him. Once they ride on nobody stands in front of him.
+- **New words**: one notice (THE LINE BENDS ROUND THE WATER. KEEP YOUR PLACE.) and the arrow's name. Pierre says AT A WALK! and AT FULL SPEED! once more each. The woman on the walls keeps silent for four or five seconds after those notices and during the halt: her words used to be drawn over them.
+- **Where it is**: `Charge.line_x`, `line_way` and `beside` (pure); in `ch7.gd` `RIDE_LINE` (the bends), `RIDE_CALLS`, `RIDE_PLACES`, `RIDE_WATER` and `RIDE_CLEARED` (two bushes and a rock gone from the line's way); `STORY.CHARGE.PLACE`, `PLACE_SIDE` and `LEAD`. The map file is unchanged: the scene lays the
+  waters over it (`set_stage`'s `tiles`), so Tiled shows the plain dry. No new art, no new sound.
+- **How hard**: measured with made-up players. The ride takes 37.7 s, from 33.9. Who steers to his place loses nothing if he is quick, half his nerve if he sees everything half a second late, nearly all of it at 0.8 s (which used to break the line once: now the second walk lets him catch up), and breaks it twice at 1.1 s.
+  Who only pushes straight on breaks it two or three times. Everybody gets there.
+- **Tests**: `test_charge.gd` (the line, its way, a place beside it), `test_pierre.gd` (the waters and the open ground, the calls and paces, his place on the straight and on both bends, who breaks the line, the riders' places and nobody in front of him, the hold with the envoys and Flanders, the herd's pull, a line
+  broken on a bend), mutation-checked (34 changes, 33 caught; the last, the hold's shortest time, changes nothing in play: the envoys always take longer). `test_ch7_hooks.gd` retires the TS's four recordings of the ride by name and keeps those of the pot; `test_summary.gd` names the longer source. New screenshots:
+  the scenario `ride` (`c7-ride-*`, upright and sideways). Fixtures: `npm run record-config`, `npm run record-chapters` (`skeleton/7.3.json`, `literals/ch7.json`, 7.3's source in `chapters.json`).
+- **Pending**: whether a person reads the ring as his place, feels the outside and the inside of a bend, and hears the calls in time.

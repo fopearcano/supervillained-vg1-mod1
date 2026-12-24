@@ -23,8 +23,8 @@
 ## charge (`started`, `nerve`, `warnT`, `order`, `sinceCall`, `leg`, `legT`, `halted`, `fl`, `envoys`, `spokenT`,
 ## `tauntT`, `windowT`, `windowLine`, `bothBooks`, `potAt`, `pot`: the TS's names as keys), 7.8's `called`; 7.9's `race`
 ## is a SackRace made when the script is built and held by the closure that clears it (its walk's hooks are bound
-## methods, which hold nothing). 7.3's local helpers (`lineX`, `wayOf`, `hillock`, `shout`, `rejoin`, `keepLevel`) and
-## 7.6's (`stickHint`, `runCheck`) are lambdas (`line_x`, `way_of`, ...), `R` (STORY.CHARGE) a local const; `x || 1`
+## methods, which hold nothing). 7.3's local helpers (`shout`, `rejoin`, `keepLevel`, ...) and
+## 7.6's (`stickHint`, `runCheck`) are lambdas (`keep_level`, ...), `R` (STORY.CHARGE) a local const; `x || 1`
 ## of a length is `_or1(x)`. A TS arrow that reads the scene it captured inside a step it inserts (`call(() =>
 ## rejoin(ctx))`) reads the scene the step is run with (the same one): a lambda holding the scene in a step the scene
 ## holds would be a cycle never freed. The usurper's PIXI tint is the sprite's `self_modulate`. A walk hook takes the
@@ -134,6 +134,34 @@ const COURTYARD_DOOR: Dictionary = {"style": "courtyard", "orientation": "NW"}
 ## this long beside Pierre; the walk ends with it, `STORY.CHARGE.HALT`, and the scene holds `YIELD_HOLD` more on what the player has seen.
 const YIELD_AT: float = 1.0
 const YIELD_HOLD: float = 1.0
+
+## 7.3: the line Pierre rides ([row, column] knots, `Charge.line_x`; ADAPTATION): straight up to where he holds (marker 4), then to the left
+## of one water and to the right of the next, to the hillock by the canal.
+const RIDE_LINE: Array = [[50.5, 10.5], [40.0, 6.5], [25.5, 15.5], [15.5, 10.5]]
+## What he calls on the way there, and at which row: each on a bend.
+const RIDE_CALLS: Array = [[41.0, "gallop", "AT FULL SPEED!"], [31.0, "walk", "AT A WALK!"], [22.5, "gallop", "AT FULL SPEED!"]]
+## Who rides where in the line: [tiles across from Pierre, on his right; tiles behind]. Zampano has the right end to himself (`CHARGE.PLACE`),
+## nearest the eye, so that nobody hides him or his place: Flanders on Saint-Pol's far side, his two knights behind the two of them.
+const RIDE_PLACES: Dictionary = {"stpol": [-1.4, 0.0], "flanders": [-2.8, 0.0], "f1": [-2.4, 1.7], "f2": [-3.8, 1.7]}
+## The two waters, [row, first column, last column], and what stood where the line rides now (two bushes, a rock), gone: the tiles the scene
+## lays over the stage.
+const RIDE_WATER: Array = [
+	[36, 13, 17], [37, 12, 18], [38, 11, 19], [39, 11, 19], [40, 11, 19], [41, 11, 19], [42, 12, 19], [43, 12, 18], [44, 13, 17], [45, 14, 16],
+	[21, 3, 6], [22, 2, 7], [23, 2, 7], [24, 2, 8], [25, 2, 9], [26, 2, 8], [27, 2, 8], [28, 3, 7], [29, 3, 6], [30, 4, 5],
+]
+const RIDE_CLEARED: Array = [[4, 33], [2, 38], [5, 44]]
+
+
+## StageOptions' `tiles` for 7.3.
+static func _ride_tiles() -> Array:
+	var out: Array = []
+	for r: Array in Ch7.RIDE_WATER:
+		for i: int in range(r[1], r[2] + 1):
+			out.append([i, r[0], "~"])
+	for t: Array in Ch7.RIDE_CLEARED:
+		out.append([t[0], t[1], "-"])
+	return out
+
 
 ## The city's places that come back changed (7.4 → 7.9).
 const COLUMN: String = "5"
@@ -608,7 +636,7 @@ static func _sub_7_3() -> CampaignTypes.SubLevelDef:
 		"7.3",
 		"Stay beside Pierre",
 		"STAY LEVEL WITH PIERRE. RIDE AT HIS CALL.",
-		"CLARI 47-48 (DEREMILITARI): TWO COMMANDERS TO EACH BATTALION, AND WHAT THEY COMMANDED WAS DONE; 'NOR WAS THERE A HORSE THAT WAS NOT COVERED WITH EMBLAZONED TRAPPINGS'; SERJEANTS OF FOOT 'AT THE TAILS OF THE HORSES'; THE BATTALIONS 'SO WELL RANGED AND CLOSE PRESSED THAT THERE WAS NONE SO RASH AS TO DARE RIDE BEFORE ANOTHER'; FLANDERS, WHO HAD THE VANGUARD, RIDES FIRST, THEN TURNS BACK TO THE PALISADES OF THE CAMP AND SENDS MESSENGERS; SAINT-POL AND PETER WILL NOT 'TURN BACK ONE STEP'; 'RIDE YE FORWARD IN GOD'S NAME, AT FULL SPEED!' (BARBERO READS THE SAME ORDER 'AT A WALK': A KEPT DISAGREEMENT, AND THE DREAM RIDES BOTH); THE LADIES AT THE WINDOWS (47); FLANDERS, SHAMED BY HIS OWN KNIGHTS, PRICKS HIS HORSE AND OVERTAKES THEM; THE GREAT CANAL BETWEEN THEM AND THE EMPEROR, WHO GOES BACK INTO CONSTANTINOPLE (48). CLARI 45: GROOMS AND COOKS WITH 'COPPER POTS AND WITH PESTLES'. VILLEHARDOUIN PP. 43-44: ALEXIOS III COMES OUT, THEN RETURNS TO THE CITY. ZAMPANO IN THE SADDLE, THE PULL OF THE HERD, PIERRE'S CALLS AS A RIDE, JACK AS AN ENVOY, THE EMPEROR'S WORDS, THE WINDOW AND SANTINA'S FACE ARE ADAPTATION. THE COOK'S POT SET DOWN AFTER THE RIDE (THE ONE-DOG BAND) IS ADAPTATION.",
+		"CLARI 47-48 (DEREMILITARI): TWO COMMANDERS TO EACH BATTALION, AND WHAT THEY COMMANDED WAS DONE; 'NOR WAS THERE A HORSE THAT WAS NOT COVERED WITH EMBLAZONED TRAPPINGS'; SERJEANTS OF FOOT 'AT THE TAILS OF THE HORSES'; THE BATTALIONS 'SO WELL RANGED AND CLOSE PRESSED THAT THERE WAS NONE SO RASH AS TO DARE RIDE BEFORE ANOTHER'; FLANDERS, WHO HAD THE VANGUARD, RIDES FIRST, THEN TURNS BACK TO THE PALISADES OF THE CAMP AND SENDS MESSENGERS; SAINT-POL AND PETER WILL NOT 'TURN BACK ONE STEP'; 'RIDE YE FORWARD IN GOD'S NAME, AT FULL SPEED!' (BARBERO READS THE SAME ORDER 'AT A WALK': A KEPT DISAGREEMENT, AND THE DREAM RIDES BOTH); THE LADIES AT THE WINDOWS (47); FLANDERS, SHAMED BY HIS OWN KNIGHTS, PRICKS HIS HORSE AND OVERTAKES THEM; THE GREAT CANAL BETWEEN THEM AND THE EMPEROR, WHO GOES BACK INTO CONSTANTINOPLE (48). CLARI 45: GROOMS AND COOKS WITH 'COPPER POTS AND WITH PESTLES'. VILLEHARDOUIN PP. 43-44: ALEXIOS III COMES OUT, THEN RETURNS TO THE CITY. ZAMPANO IN THE SADDLE, THE PULL OF THE HERD, PIERRE'S CALLS AS A RIDE, THE TWO WATERS THE LINE BENDS ROUND, JACK AS AN ENVOY, THE EMPEROR'S WORDS, THE WINDOW AND SANTINA'S FACE ARE ADAPTATION. THE COOK'S POT SET DOWN AFTER THE RIDE (THE ONE-DOG BAND) IS ADAPTATION.",
 		Ch7.script_7_3)
 
 
@@ -618,6 +646,7 @@ static func script_7_3() -> Array[Step]:
 	var sc: Dictionary = {
 		"started": false,
 		"nerve": 1.0,
+		"level": true,
 		"warnT": 0.0,
 		# A ChargeCall.
 		"order": "walk",
@@ -625,6 +654,8 @@ static func script_7_3() -> Array[Step]:
 		# 'out' | 'hold' | 'walk' | 'gallop' | 'halt'.
 		"leg": "out",
 		"legT": 0.0,
+		# How many of RIDE_CALLS he has called.
+		"calls": 0,
 		"halted": 0.0,
 		# 'out' | 'back' | 'home' | 'spur' | 'level'.
 		"fl": "out",
@@ -659,18 +690,17 @@ static func script_7_3() -> Array[Step]:
 	})
 	var BATTALION: Array[String] = ["flanders", "f1", "f2"]
 	var ENVOYS: Array[String] = ["e1", "e2"]
-	var LEVEL_DX: Array[float] = [-2.8, 3.2, 4.4]
-	# Zampano's place: this far across from Pierre, on his right.
-	var MY_DX: float = 1.6
-	# Pierre's line: one tile left of the hillock's marker, all the way up the plain.
-	var line_x: Callable = func(ctx: StoryScene) -> float: return ctx.marker("1").x - 1
-	# The way they ride: from the start toward the hillock.
-	var way_of: Callable = func(ctx: StoryScene) -> SvProjection.Vec2:
-		var s0: SvProjection.Vec2 = ctx.marker("S")
-		var g: SvProjection.Vec2 = ctx.marker("1")
-		var l: float = Ch7._or1(JsMath.hypot(g.x - s0.x, g.y - s0.y))
-		return SvProjection.Vec2.new((g.x - s0.x) / l, (g.y - s0.y) / l)
-	var hillock: Callable = func(ctx: StoryScene) -> SvProjection.Vec2: return SvProjection.Vec2.new(line_x.call(ctx), ctx.marker("1").y + 1)
+	# The place `dx` across from Pierre, on his right, and `back` behind him, the way the line runs where he is.
+	var beside: Callable = func(ctx: StoryScene, dx: float, back: float) -> SvProjection.Vec2:
+		var sb: Actor = ctx.actor("sbrim")
+		return Charge.beside(SvProjection.Vec2.new(sb.gx, sb.gy), Charge.line_way(Ch7.RIDE_LINE, sb.gy), dx, back)
+	# Zampano's own.
+	var my_place: Callable = func(ctx: StoryScene) -> SvProjection.Vec2: return beside.call(ctx, R.PLACE, 0.0)
+	# Pierre rides on along his line, as far as row `to_y`.
+	var ride_on: Callable = func(ctx: StoryScene, to_y: float, speed: float) -> void:
+		var sb: Actor = ctx.actor("sbrim")
+		var y: float = JsMath.max(to_y, sb.gy - R.LEAD)
+		sb.set_behavior({"kind": "goto", "to": SvProjection.Vec2.new(Charge.line_x(Ch7.RIDE_LINE, y), y), "speed": speed, "run": speed > R.WALK})
 	var shout: Callable = func(ctx: StoryScene, next: String, line: String) -> void:
 		sc["order"] = next
 		sc["sinceCall"] = 0.0
@@ -679,8 +709,8 @@ static func script_7_3() -> Array[Step]:
 		ctx.game.audio.play("bark", {"volume": 0.5, "rate": 0.8})
 	# Beside Pierre, his horse level with Pierre's (the broken line's way back).
 	var rejoin: Callable = func(ctx: StoryScene) -> void:
-		var sb: Actor = ctx.actor("sbrim")
-		ctx.player.set_grid_position(sb.gx + MY_DX, sb.gy)
+		var place: SvProjection.Vec2 = my_place.call(ctx)
+		ctx.player.set_grid_position(place.x, place.y)
 		ctx.world.snap_camera()
 		sc["nerve"] = 1.0
 		sc["sinceCall"] = 0.0
@@ -698,20 +728,20 @@ static func script_7_3() -> Array[Step]:
 		for n: String in ["g1", "g2", "g3"]:
 			var a: Actor = ctx.actor(n)
 			a.set_behavior({"kind": "goto", "to": SvProjection.Vec2.new(a.gx, a.gy - 3), "speed": 2.4})
-	# Keeps a rider level with Pierre, `dx` tiles across his line, a little faster than he goes.
-	var keep_level: Callable = func(ctx: StoryScene, actor_name: String, dx: float, speed: float) -> void:
-		var sb: Actor = ctx.actor("sbrim")
+	# Keeps a rider in his place in the line: the further from it, the faster (the outside of a bend is longer).
+	var keep_level: Callable = func(ctx: StoryScene, actor_name: String, speed: float) -> void:
 		var a: Actor = ctx.actor(actor_name)
-		var to: SvProjection.Vec2 = SvProjection.Vec2.new(sb.gx + dx, sb.gy)
-		if JsMath.hypot(to.x - a.gx, to.y - a.gy) < 0.15:
+		var to: SvProjection.Vec2 = beside.call(ctx, Ch7.RIDE_PLACES[actor_name][0], Ch7.RIDE_PLACES[actor_name][1])
+		var d: float = JsMath.hypot(to.x - a.gx, to.y - a.gy)
+		if d < 0.15:
 			a.set_behavior({"kind": "idle", "face": "NE"})
 		else:
-			a.set_behavior({"kind": "goto", "to": to, "speed": speed, "run": speed > R.WALK})
+			a.set_behavior({"kind": "goto", "to": to, "speed": JsMath.min(R.SPUR, speed + d * 3), "run": speed > R.WALK})
 	return [
 		S.call_fn(func(ctx: StoryScene) -> void:
-			ctx.set_stage("plain")
-			var x: float = line_x.call(ctx)
+			ctx.set_stage("plain", {"tiles": Ch7._ride_tiles()})
 			var s0: SvProjection.Vec2 = ctx.marker("S")
+			var x: float = Charge.line_x(Ch7.RIDE_LINE, s0.y)
 			ctx.player.mount("zampano")
 			# The emperor's side, beyond the great canal: Bagnaskiz in the saddle, his riders, the axe-men.
 			ctx.add_actor("emperor", "bagnaskizEmperor", "9", {"kind": "idle", "face": "SW"})
@@ -745,7 +775,7 @@ static func script_7_3() -> Array[Step]:
 			for n: String in BATTALION + ENVOYS:
 				ctx.actor(n).mount("flanders")
 			ctx.add_actor("cook1", "cook", SvProjection.Vec2.new(x - 0.6, s0.y + 2.2), {"kind": "idle", "face": "NE"})
-			ctx.add_actor("cook2", "cook", SvProjection.Vec2.new(x + 1.8, s0.y + 2.6), {"kind": "idle", "face": "NE"})),
+			ctx.add_actor("cook2", "cook", SvProjection.Vec2.new(x - 2.6, s0.y + 0.9), {"kind": "idle", "face": "NE"})),
 		S.card("BAGNASKIZ", "ALEXIOS III, THE PRINCE'S UNCLE", {"color": "#c070f0", "seconds": 2.2}),
 		S.say("emperor", "I RIDE OUT. ALL OF YOU. AT THEM."),
 		S.say("sbrimbrulon", "STAY AT MY SHOULDER. RIDE WHEN I RIDE. STOP WHEN I STOP."),
@@ -754,25 +784,28 @@ static func script_7_3() -> Array[Step]:
 			"speed": R.MOUNT,
 			# On horseback: no treats on the plain, none he could eat (story/walk/forage.gd).
 			"forage": false,
+			# His place in the line, a ring as wide as he may be ahead or behind, blue while he is level.
+			"pointer": func(ctx: StoryScene, _w: WalkStep.WalkState) -> Variant:
+				return {"at": my_place.call(ctx), "label": "YOUR PLACE", "reach": R.BAND, "open": sc["level"]},
 			"pilot": func(ctx: StoryScene, _w: WalkStep.WalkState, _p: Autopilot) -> Variant:
-				var sb: Actor = ctx.actor("sbrim")
-				return {"target": SvProjection.Vec2.new(sb.gx + MY_DX, sb.gy), "hold": true, "run": sc["order"] == "gallop"},
+				var place: SvProjection.Vec2 = my_place.call(ctx)
+				var far: bool = JsMath.hypot(place.x - ctx.player.gx, place.y - ctx.player.gy) > R.BAND / 2
+				return {"target": place, "hold": true, "run": sc["order"] == "gallop" or far},
 			"onUpdate": func(ctx: StoryScene, w: WalkStep.WalkState, dt: float) -> void:
 				var p: Zampano = ctx.player
 				var sb: Actor = ctx.actor("sbrim")
-				var x: float = line_x.call(ctx)
+				var x: float = Charge.line_x(Ch7.RIDE_LINE, sb.gy)
 				var camp: SvProjection.Vec2 = ctx.marker("2")
-				var way: SvProjection.Vec2 = way_of.call(ctx)
 				if not sc["started"]:
 					sc["started"] = true
 					# The vanguard, called in the crowd's chatter over Flanders (PLAY: the knight's line was a modal one).
 					var fv: Actor = ctx.actor("flanders")
 					ctx.say("FLANDERS FIRST!", SvProjection.Vec2.new(fv.gx, fv.gy), "#e8c040")
-					ctx.actor("sbrim").set_behavior({"kind": "goto", "to": SvProjection.Vec2.new(x, ctx.marker("4").y), "speed": R.WALK})
+					var out_y: float = ctx.marker("3").y
 					for k: int in BATTALION.size():
-						ctx.actor(BATTALION[k]).set_behavior({"kind": "goto", "to": SvProjection.Vec2.new(x + k - 0.5, ctx.marker("3").y), "speed": R.FLANDERS, "run": true})
-					ctx.actor("cook1").set_behavior({"kind": "follow", "target": sb, "distance": 2.6, "speed": 2.4, "side": -0.8})
-					ctx.actor("cook2").set_behavior({"kind": "follow", "target": sb, "distance": 3, "speed": 2.4, "side": 1.6})
+						ctx.actor(BATTALION[k]).set_behavior({"kind": "goto", "to": SvProjection.Vec2.new(Charge.line_x(Ch7.RIDE_LINE, out_y) + k - 0.5, out_y), "speed": R.FLANDERS, "run": true})
+					ctx.actor("cook1").set_behavior({"kind": "follow", "target": sb, "distance": 4.2, "speed": 2.4, "side": -1.0})
+					ctx.actor("cook2").set_behavior({"kind": "follow", "target": sb, "distance": 4.8, "speed": 2.4, "side": -2.6})
 				sc["sinceCall"] += dt
 				sc["legT"] += dt
 
@@ -782,7 +815,7 @@ static func script_7_3() -> Array[Step]:
 					sc["fl"] = "back"
 					ctx.say("LORD, NOT SO FAR FROM THE HOST! BACK TO THE CAMP!", SvProjection.Vec2.new(fa.gx, fa.gy), "#e8c040")
 					for k: int in BATTALION.size():
-						ctx.actor(BATTALION[k]).set_behavior({"kind": "goto", "to": SvProjection.Vec2.new(x + 4.5 + k * 0.8, sb.gy - 0.5), "speed": R.FLANDERS, "run": true})
+						ctx.actor(BATTALION[k]).set_behavior({"kind": "goto", "to": SvProjection.Vec2.new(x - 3.4 - k * 0.8, sb.gy - 0.5), "speed": R.FLANDERS, "run": true})
 					ctx.notice("FLANDERS TURNS BACK. HIS HORSES STREAM PAST.", C.orange)
 					sc["leg"] = "hold"
 					sc["legT"] = 0.0
@@ -801,11 +834,11 @@ static func script_7_3() -> Array[Step]:
 					if home:
 						sc["fl"] = "home"
 
-				# His envoys ride up while they hold, ask them to turn back, and are answered.
+				# His envoys ride up while they hold (on Zampano's side, clear of him), ask them to turn back, and are answered.
 				if sc["fl"] == "home" and sc["envoys"] == "waiting":
 					sc["envoys"] = "coming"
 					for k: int in ENVOYS.size():
-						ctx.actor(ENVOYS[k]).set_behavior({"kind": "goto", "to": SvProjection.Vec2.new(sb.gx + MY_DX + 2 + k, sb.gy + 0.6 + k * 0.6), "speed": R.FLANDERS, "run": true})
+						ctx.actor(ENVOYS[k]).set_behavior({"kind": "goto", "to": SvProjection.Vec2.new(sb.gx + 6.4 - k * 2, sb.gy + 0.2 + k * 0.8), "speed": R.FLANDERS, "run": true})
 				elif sc["envoys"] == "coming" and ctx.actor("e1").arrived:
 					sc["envoys"] = "spoken"
 					sc["spokenT"] = 0.0
@@ -825,45 +858,56 @@ static func script_7_3() -> Array[Step]:
 						for k: int in ENVOYS.size():
 							ctx.actor(ENVOYS[k]).set_behavior({"kind": "goto", "to": SvProjection.Vec2.new(camp.x + k * 2 - 1, camp.y), "speed": R.FLANDERS, "run": true})
 
-				# Pierre's legs: hold, then on at a walk, then at full speed, then halt on the hillock.
+				# Pierre's legs: out to where he holds; then on at a walk, round the waters at the pace he calls on each bend, and the halt on the
+				# hillock.
 				if sc["leg"] == "hold" and sc["envoys"] == "gone" and sc["legT"] >= R.HOLD:
 					sc["leg"] = "walk"
 					sc["legT"] = 0.0
-					sb.set_behavior({"kind": "goto", "to": SvProjection.Vec2.new(x, ctx.marker("3").y), "speed": R.WALK})
 					shout.call(ctx, "walk", "RIDE ON, IN GOD'S NAME! AT A WALK!")
+					ctx.notice("THE LINE BENDS ROUND THE WATER. KEEP YOUR PLACE.", C.cyan)
+					# (The window says nothing over the notices, nor over the halt.)
+					sc["windowT"] = 5.4
 					ctx.notice("THE COOKS COME TOO, WITH POTS AND PESTLES.", C.yellow, 1.2)
-				elif sc["leg"] == "walk" and sb.arrived:
-					sc["leg"] = "gallop"
+				elif (sc["leg"] == "walk" or sc["leg"] == "gallop") and sc["calls"] < Ch7.RIDE_CALLS.size() and sb.gy <= Ch7.RIDE_CALLS[sc["calls"]][0]:
+					var next: Array = Ch7.RIDE_CALLS[sc["calls"]]
+					sc["calls"] += 1
+					sc["leg"] = next[1]
 					sc["legT"] = 0.0
-					shout.call(ctx, "gallop", "AT FULL SPEED!")
-					ctx.say("LORD GOD, KEEP THEM TODAY, AND ALL THEIR COMPANY!", camp, "#f0d8a0")
+					shout.call(ctx, next[1], next[2])
 					if not sc["bothBooks"]:
 						sc["bothBooks"] = true
+						sc["windowT"] = 4.0
+						ctx.say("LORD GOD, KEEP THEM TODAY, AND ALL THEIR COMPANY!", camp, "#f0d8a0")
 						ctx.notice("ONE BOOK SAYS AT A WALK. ANOTHER, AT FULL SPEED. THE DREAM RIDES BOTH.", "#c8a0ff", 0.6)
-				if sc["leg"] == "gallop":
-					var h: SvProjection.Vec2 = hillock.call(ctx)
-					var left: float = JsMath.hypot(h.x - sb.gx, h.y - sb.gy)
+				var last: Array = Ch7.RIDE_LINE.back()
+				if sc["leg"] == "out":
+					ride_on.call(ctx, ctx.marker("4").y, R.WALK)
+				elif sc["leg"] == "walk":
+					ride_on.call(ctx, last[0], R.WALK)
+				elif sc["leg"] == "gallop":
+					var left: float = JsMath.hypot(last[1] - sb.gx, last[0] - sb.gy)
 					if left < 0.15:
 						sc["leg"] = "halt"
 						sc["legT"] = 0.0
 						sb.set_behavior({"kind": "idle", "face": "NE"})
 						shout.call(ctx, "halt", "HALT! HERE, ON THE HILLOCK.")
+						sc["windowT"] = R.HALT + 1
 						ctx.notice("THE GREAT CANAL LIES BETWEEN THEM.", C.cyan, 0.8)
 						ctx.say("TURN BACK, SIGNOR VILLANO. YOUR COUNT DID.", ctx.marker("9"), "#c070f0")
 					else:
-						sb.set_behavior({"kind": "goto", "to": h, "speed": R.GALLOP * Charge.draw_rein(left, R.DRAW, R.FLOOR), "run": true})
+						ride_on.call(ctx, last[0], R.GALLOP * Charge.draw_rein(left, R.DRAW, R.FLOOR))
 
 				# Saint-Pol keeps his place; Flanders, shamed by his own knights, comes round.
 				var sb_speed: float = Charge.call_speed(sc["order"], R.WALK, R.GALLOP)
-				keep_level.call(ctx, "stpol", -1.4, sb_speed * 1.3 + 0.4)
+				keep_level.call(ctx, "stpol", sb_speed)
 				if sc["leg"] == "walk" and sc["fl"] == "home" and sc["legT"] > 3:
 					sc["fl"] = "spur"
 					ctx.notice("FLANDERS SPURS AFTER THEM.", C.cyan)
 				if sc["fl"] == "spur" or sc["fl"] == "level":
-					# Flanders on Saint-Pol's far side, his two knights beyond Zampano: all inside the cleared ride.
-					for k: int in BATTALION.size():
-						keep_level.call(ctx, BATTALION[k], LEVEL_DX[k], R.SPUR if sc["fl"] == "spur" else sb_speed * 1.3 + 0.4)
-					if sc["fl"] == "spur" and absf(ctx.actor("flanders").gy - sb.gy) < 1:
+					for n: String in BATTALION:
+						keep_level.call(ctx, n, R.SPUR if sc["fl"] == "spur" else sb_speed)
+					var his: SvProjection.Vec2 = beside.call(ctx, Ch7.RIDE_PLACES["flanders"][0], 0.0)
+					if sc["fl"] == "spur" and JsMath.hypot(fa.gx - his.x, fa.gy - his.y) < 1:
 						sc["fl"] = "level"
 						ctx.notice("FLANDERS RIDES BESIDE THEM.", C.cyan)
 
@@ -877,8 +921,9 @@ static func script_7_3() -> Array[Step]:
 					p.push_x += v.x
 					p.push_y += v.y
 
-				# The line: level with Pierre, his nerve.
-				var c: Charge.LineCheck = Charge.line_check(SvProjection.Vec2.new(p.gx, p.gy), SvProjection.Vec2.new(sb.gx, sb.gy), way, R.BAND, R.SIDE)
+				# The line: level with Pierre, at his shoulder, the way it runs there; his nerve.
+				var c: Charge.LineCheck = Charge.line_check(SvProjection.Vec2.new(p.gx, p.gy), my_place.call(ctx), Charge.line_way(Ch7.RIDE_LINE, sb.gy), R.BAND, R.PLACE_SIDE)
+				sc["level"] = c.level
 				sc["nerve"] = Charge.nerve_step(sc["nerve"], c.level, sc["sinceCall"], R.REACT, R.GAIN, R.LOSE, dt)
 				sc["warnT"] -= dt
 				var off: Variant = null if sc["sinceCall"] < R.REACT else Charge.out_of_step(c, R.BAND)

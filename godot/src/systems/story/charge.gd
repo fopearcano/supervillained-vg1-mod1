@@ -62,6 +62,45 @@ static func nerve_step(nerve: float, level: bool, since_call: float, react: floa
 	return JsMath.max(0, JsMath.min(1, nerve + d * dt))
 
 
+## Where the line runs at row `y` (its column). `knots`: [row, column] pairs up the plain (rows falling): between two of them it swings
+## across in one smooth bend; before the first and past the last it runs straight up.
+static func line_x(knots: Array, y: float) -> float:
+	var k: int = _bend_at(knots, y)
+	if k == 0:
+		return float(knots[0][1])
+	if k == knots.size():
+		return float(knots[k - 1][1])
+	var a: Array = knots[k - 1]
+	var b: Array = knots[k]
+	return a[1] + (b[1] - a[1]) * (1 - JsMath.cos(PI * (a[0] - y) / (a[0] - b[0]))) / 2
+
+
+## The way the line runs at row `y`: a unit vector, up the plain.
+static func line_way(knots: Array, y: float) -> SvProjection.Vec2:
+	var k: int = _bend_at(knots, y)
+	if k == 0 or k == knots.size():
+		return SvProjection.Vec2.new(0, -1)
+	var a: Array = knots[k - 1]
+	var b: Array = knots[k]
+	var rows: float = a[0] - b[0]
+	var lean: float = (b[1] - a[1]) * PI / (2 * rows) * JsMath.sin(PI * (a[0] - y) / rows)
+	var l: float = JsMath.hypot(lean, 1)
+	return SvProjection.Vec2.new(lean / l, -1 / l)
+
+
+## Which bend row `y` is on: 1 for the one between the first two knots; 0 before the first knot, `knots.size()` past the last.
+static func _bend_at(knots: Array, y: float) -> int:
+	var k: int = 0
+	while k < knots.size() and y < float(knots[k][0]):
+		k += 1
+	return k
+
+
+## The place `dx` tiles to the right of `at` (to the left: negative) across the way they ride, and `back` tiles behind it.
+static func beside(at: SvProjection.Vec2, way: SvProjection.Vec2, dx: float, back: float = 0.0) -> SvProjection.Vec2:
+	return SvProjection.Vec2.new(at.x - way.y * dx - way.x * back, at.y + way.x * dx - way.y * back)
+
+
 ## How fast Pierre rides at a call (tiles/s).
 static func call_speed(charge_call: String, walk: float, gallop: float) -> float:
 	return walk if charge_call == "walk" else (gallop if charge_call == "gallop" else 0.0)

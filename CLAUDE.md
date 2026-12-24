@@ -344,7 +344,7 @@ is snake_case; a ported one keeps the TS file's place (`src/a/bCd/eFg.ts` was po
   motion), `combat/` (`combat_rules.gd` BARK / SWORD / SHIELD; `cut_off.gd` Jack's cut-off, a lane and a dash;
   `dirty_trick.gd` Watson's dirty trick, a squat by a store and a pile; `toll.gd` Bagnaskiz's toll, a store taken under
   his paw; numbers in `COMBAT`), `story/` (`dialogue_gestures.gd`, `visor_slit.gd`, `head_gear_pose.gd`,
-  `goal_pointer.gd`; the siege of 7.3-7.9: `charge.gd` the ride level with Pierre, `flying_bridge.gd` the Bishop of
+  `goal_pointer.gd`; the siege of 7.3-7.9: `charge.gd` the ride level with Pierre (his line, its bends, the calls), `flying_bridge.gd` the Bishop of
   Soissons' bridge, `sack_race.gd` the sacks running for the ships; the other mini-games' pure rules: `rhythm.gd` the beat
   games (4.1, 4.3), `beat_score.gd`, `ladders.gd` (5.2), `tug.gd` (7.1, 7.7), `boat.gd` (4.2), `letter.gd` (5.4),
   `rumour.gd` (6.2); `mini_grade.gd` how a result pays; `follow.gd` following someone past a guard (3.4); `forage.gd`

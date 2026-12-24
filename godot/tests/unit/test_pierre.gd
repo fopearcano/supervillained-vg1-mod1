@@ -1007,6 +1007,8 @@ const COULD_TELL: String = "I COULD TELL."
 const POT: String = "LOOK AT THE POT OR RIDE TO THE CANAL."
 const WIND_MEMORY: String = "THERE WAS A WINDOW, AND THE WIND TOOK WHAT SHE SAID."
 const LINE: Array[String] = ["emperor", "v1", "v2", "g1", "g2", "g3"]
+const BENDS: String = "THE LINE BENDS ROUND THE WATER. KEEP YOUR PLACE."
+const BOTH_BOOKS: String = "ONE BOOK SAYS AT A WALK. ANOTHER, AT FULL SPEED. THE DREAM RIDES BOTH."
 
 
 func _label(scene: StoryScene) -> String:
@@ -1053,8 +1055,11 @@ func test_7_3_the_ride_in_order_with_the_cut_cards_and_lines_gone_and_the_reward
 			named += 1
 	check_eq(named, 1, "the prince's uncle is named once")
 	check_eq(_count_of(_said(scene), "FLANDERS FIRST!"), 1, "Flanders is called once, in the crowd's chatter")
-	for call: String in ["HOLD! WE DO NOT TURN BACK!", "RIDE ON, IN GOD'S NAME! AT A WALK!", "AT FULL SPEED!", "HALT! HERE, ON THE HILLOCK."]:
+	for call: String in ["HOLD! WE DO NOT TURN BACK!", "RIDE ON, IN GOD'S NAME! AT A WALK!", "AT A WALK!", "HALT! HERE, ON THE HILLOCK."]:
 		check_eq(_count_of(_said(scene), call), 1, "Pierre calls %s once" % call)
+	check_eq(_count_of(_said(scene), "AT FULL SPEED!"), 2, "and full speed twice")
+	check_eq(_count(_noticed(scene), BENDS), 1, "the bends are told once")
+	check_eq(_count(_noticed(scene), BOTH_BOOKS), 1, "both books, once")
 	var scraps: int = 0
 	for t: String in _said(scene):
 		if t.begins_with("(..."):
@@ -1190,6 +1195,310 @@ func test_7_3_a_broken_line_is_rejoined_beside_pierre_and_the_final_halt_still_p
 	_end(r)
 
 
+## The ride's own pointer: his place in the line, and whether he is level.
+func _place(r: Run) -> Dictionary:
+	return (_walk(r.scene)._def["pointer"] as Callable).call(r.scene, _walk(r.scene).w)
+
+
+func _riding(r: Run) -> bool:
+	var w: WalkStep = _walk(r.scene)
+	return w != null and str(w._def.get("objective")) == RIDE
+
+
+func test_7_3_two_waters_lie_on_the_way_the_line_goes_round_them_and_the_map_is_as_it_was() -> void:
+	var r: Run = _begin()
+	var scene: LogScene = _scene(r, 3, _knight_state())
+	_to_walk(r, RIDE)
+	var map: GameMap = scene.world.map
+	var rows: Array = StoryMaps.STORY_MAPS["plain"].rows
+	for q: Array in Ch7.RIDE_WATER:
+		for i: int in range(q[1], q[2] + 1):
+			check(not str(rows[q[0]]).substr(i, 1).contains("~"), "(%d, %d) is dry in the map file" % [i, q[0]])
+			check(map.circle_blocked(i + 0.5, q[0] + 0.5, 0.2), "(%d, %d) is water in the scene" % [i, q[0]])
+	# Every place in the line is on open ground from the start to the hillock, Zampano's with room round it.
+	var y: float = scene.marker("S").y
+	var ahead_wet: bool = false
+	while y >= Ch7.RIDE_LINE.back()[0]:
+		var at: SvProjection.Vec2 = SvProjection.Vec2.new(Charge.line_x(Ch7.RIDE_LINE, y), y)
+		var way: SvProjection.Vec2 = Charge.line_way(Ch7.RIDE_LINE, y)
+		check(not map.circle_blocked(at.x, at.y, 0.35), "Pierre's way is open at row %.1f" % y)
+		var mine: SvProjection.Vec2 = Charge.beside(at, way, Config.STORY.CHARGE.PLACE)
+		check(not map.circle_blocked(mine.x, mine.y, 0.9), "Zampano's place is open at row %.1f" % y)
+		if y <= Ch7.RIDE_LINE[0][0] - 3:
+			for n: String in Ch7.RIDE_PLACES:
+				var his: SvProjection.Vec2 = Charge.beside(at, way, Ch7.RIDE_PLACES[n][0], Ch7.RIDE_PLACES[n][1])
+				check(not map.circle_blocked(his.x, his.y, 0.35), "%s's place is open at row %.1f" % [n, y])
+		# Straight on from where he holds there is water.
+		if map.circle_blocked(scene.marker("4").x - 1 + Config.STORY.CHARGE.PLACE, y, 0.3):
+			ahead_wet = true
+		y -= 0.25
+	check(ahead_wet, "straight on from the hold his place is under water")
+	check(absf(Ch7.RIDE_LINE[0][0] - scene.marker("4").y) < 0.01 and absf(Ch7.RIDE_LINE[0][1] - (scene.marker("1").x - 1)) < 0.01, "the line bends from marker 4 on")
+	check(absf(Ch7.RIDE_LINE.back()[0] - (scene.marker("1").y + 1)) < 0.01 and Ch7.RIDE_LINE.back()[1] == Ch7.RIDE_LINE[0][1], "to the hillock, as before")
+	_end(r)
+
+
+func test_7_3_pierre_keeps_to_the_line_and_calls_a_walk_full_speed_a_walk_full_speed_each_on_a_bend() -> void:
+	const R := Config.STORY.CHARGE
+	var r: Run = _begin()
+	var scene: LogScene = _scene(r, 3, _knight_state())
+	check(_drive(r, func() -> bool: return _label(scene) == "NERVE - HOLD", 20000), "he holds")
+	check(_drive(r, func() -> bool: return _label(scene) != "NERVE - HOLD", 20000), "he rides on")
+	var sb: Actor = scene.actor("sbrim")
+	var calls: Array[String] = []
+	var rows: Array[float] = []
+	var off: float = 0.0
+	var leg: int = 0
+	var x0: float = sb.gx
+	var y0: float = sb.gy
+	for _k: int in 4000:
+		if not _riding(r):
+			break
+		if calls.is_empty() or calls.back() != _label(scene):
+			calls.append(_label(scene))
+			rows.append(sb.gy)
+			leg = 0
+		x0 = sb.gx
+		y0 = sb.gy
+		_step(r)
+		leg += 1
+		off = JsMath.max(off, absf(sb.gx - Charge.line_x(Ch7.RIDE_LINE, sb.gy)))
+		if leg == 30 and _riding(r):
+			var pace: float = JsMath.hypot(sb.gx - x0, sb.gy - y0) / DT
+			check(absf(pace - (R.WALK if calls.back().contains("WALK") else R.GALLOP if calls.back().contains("SPEED") else 0.0)) < 0.02,
+				"%s: his pace (%.2f)" % [calls.back(), pace])
+	check(not _riding(r), "the ride ends")
+	check_eq(calls, ["NERVE - AT A WALK", "NERVE - AT FULL SPEED", "NERVE - AT A WALK", "NERVE - AT FULL SPEED", "NERVE - HALT"] as Array[String], "his calls")
+	check(off < 0.2, "he keeps to the line (%.2f off it at most)" % off)
+	for k: int in Ch7.RIDE_CALLS.size():
+		check(absf(rows[k + 1] - float(Ch7.RIDE_CALLS[k][0])) < 0.1, "the call at row %.1f (%.2f)" % [Ch7.RIDE_CALLS[k][0], rows[k + 1]])
+	check_eq(scene.metrics["nerveBroken"], 0.0, "the autopilot keeps the line")
+	check(JsMath.hypot(sb.gx - Ch7.RIDE_LINE.back()[1], sb.gy - Ch7.RIDE_LINE.back()[0]) < 0.2, "and halts on the hillock")
+	_end(r)
+
+
+func test_7_3_his_place_is_at_pierre_s_right_shoulder_turns_with_the_line_and_is_lit_while_he_is_level() -> void:
+	const R := Config.STORY.CHARGE
+	var r: Run = _begin()
+	var scene: LogScene = _scene(r, 3, _knight_state())
+	var sb: Actor = null
+	var last_x: float = 0.0
+	# Out on the straight, on the first bend (the line to the left) and on the second (to the right).
+	for q: Array in [[57.0, 0], [45.5, -1], [33.0, 1]]:
+		check(_drive(r, func() -> bool: return _riding(r) and scene.actor("sbrim").gy < float(q[0]), 30000), "Pierre is past row %s" % q[0])
+		sb = scene.actor("sbrim")
+		var way: SvProjection.Vec2 = Charge.line_way(Ch7.RIDE_LINE, sb.gy)
+		check(signf(way.x) == float(q[1]) if q[1] != 0 else way.x == 0.0, "row %s: the way the line leans" % q[0])
+		var at: SvProjection.Vec2 = _place(r)["at"]
+		check_abs(JsMath.hypot(at.x - sb.gx, at.y - sb.gy), R.PLACE, 1e-6, "row %s: his place is %.1f from Pierre" % [q[0], R.PLACE])
+		check(at.x > sb.gx and (at.y - sb.gy) * q[1] >= 0, "row %s: on his right, turned with the line" % q[0])
+		check_eq(_place(r)["reach"], R.BAND, "the ring is as wide as he may be ahead or behind")
+		# [across from his place, ahead of it, level?]
+		for t: Array in [[0.0, 0.0, true], [-1.6, 0.0, true], [-1.95, 0.0, true], [-3.0, 0.0, false], [1.9, 0.0, true], [2.2, 0.0, false],
+				[0.0, 1.3, true], [0.0, 1.6, false], [0.0, -1.3, true], [0.0, -1.6, false]]:
+			var here: SvProjection.Vec2 = Charge.beside(_place(r)["at"], way, t[0], -float(t[1]))
+			scene.player.set_grid_position(here.x, here.y)
+			(_walk(scene)._def["onUpdate"] as Callable).call(scene, _walk(scene).w, 0.0)
+			check_eq(_place(r)["open"], t[2], "row %s, %s across and %s ahead" % [q[0], t[0], t[1]])
+		var back: SvProjection.Vec2 = _place(r)["at"]
+		scene.player.set_grid_position(back.x, back.y)
+		last_x = way.x
+	check(last_x > 0, "the last was the second bend")
+	_end(r)
+
+
+## A rider who sees everything `lag` s late: to his place in the line, or (`straight`) only ever up the plain, matching the calls. Returns
+## [breaks, the lowest nerve, seconds].
+func _rider(straight: bool, lag: float) -> Array:
+	var r: Run = _begin()
+	var scene: LogScene = _scene(r, 3, _knight_state())
+	_drive(r, func() -> bool: return _riding(r), 6000)
+	scene.pilot = null
+	var seen: Array = []
+	var low: float = 1.0
+	var ride: int = 0
+	for k: int in 6000:
+		var w: WalkStep = _walk(scene)
+		if w != null and not _riding(r):
+			break
+		if w == null:
+			_stand(r)
+			_step(r)
+			continue
+		ride += 1
+		var p: Zampano = scene.player
+		var at: SvProjection.Vec2 = _place(r)["at"]
+		seen.append([at.x, at.y, _label(scene)])
+		var now: Array = seen[maxi(0, seen.size() - 1 - int(lag * 60))]
+		var was: Array = seen[maxi(0, seen.size() - 13 - int(lag * 60))]
+		var vx: float = (float(now[0]) - float(was[0])) * 5
+		var vy: float = (float(now[1]) - float(was[1])) * 5
+		var sp: float = JsMath.hypot(vx, vy)
+		var dx: float = float(now[0]) - p.gx
+		var dy: float = float(now[1]) - p.gy
+		var behind: float = -dy if straight else ((dx * vx + dy * vy) / sp if sp > 0.3 else JsMath.hypot(dx, dy))
+		if behind < (-0.6 if sp > 0.3 else 0.6):
+			_stand(r)
+		else:
+			_steer(r, p.gx + (0.0 if straight else dx + vx * 0.6), p.gy + (-1.0 if straight else dy + vy * 0.6))
+			r.game.input.override.run = str(now[2]).contains("SPEED") or behind > 0.9
+		_step(r)
+		if _nerve(scene) >= 0:
+			low = JsMath.min(low, _nerve(scene))
+	var out: Array = [scene.metrics["nerveBroken"], low, ride * DT]
+	_end(r)
+	return out
+
+
+func test_7_3_who_steers_to_his_place_keeps_the_line_and_who_only_rides_straight_on_breaks_it() -> void:
+	var quick: Array = _rider(false, 0.2)
+	var slow: Array = _rider(false, 0.5)
+	var straight: Array = _rider(true, 0.2)
+	print("METRIC 7.3 rider quick %s slow %s straight %s" % [quick, slow, straight])
+	check(quick[0] == 0.0 and quick[1] > 0.9, "a quick rider loses nothing (%s)" % str(quick))
+	check(slow[0] == 0.0 and slow[1] > 0.3, "half a second late he still keeps the line (%s)" % str(slow))
+	check(straight[0] >= 1.0, "straight on, he breaks it (%s)" % str(straight))
+	check(straight[0] <= 4.0, "and still gets there (%s)" % str(straight))
+	check(quick[2] > 34.0 and quick[2] < 42.0, "the ride lasts %.1f s" % quick[2])
+
+
+func test_7_3_the_riders_keep_their_places_on_the_bends_and_nobody_hides_him_once_they_ride_on() -> void:
+	var r: Run = _begin()
+	var scene: LogScene = _scene(r, 3, _knight_state())
+	check(_drive(r, func() -> bool: return _label(scene) == "NERVE - AT A WALK" and scene.actors["sbrim"].gy < 49.0, 30000), "they ride on")
+	var worst: Dictionary = {}
+	var level: bool = false
+	var hidden: Dictionary = {}
+	for _k: int in 4000:
+		if not _riding(r):
+			break
+		_step(r)
+		var sb: Actor = scene.actor("sbrim")
+		var way: SvProjection.Vec2 = Charge.line_way(Ch7.RIDE_LINE, sb.gy)
+		level = level or _noticed(scene).has("FLANDERS RIDES BESIDE THEM.")
+		for n: String in Ch7.RIDE_PLACES:
+			if n == "stpol" or level:
+				var his: SvProjection.Vec2 = Charge.beside(SvProjection.Vec2.new(sb.gx, sb.gy), way, Ch7.RIDE_PLACES[n][0], Ch7.RIDE_PLACES[n][1])
+				worst[n] = JsMath.max(worst.get(n, 0.0), JsMath.hypot(scene.actor(n).gx - his.x, scene.actor(n).gy - his.y))
+		var p: Zampano = scene.player
+		var mine: Depth.Rect = p.screen_rect()
+		for n: String in scene.actors:
+			var a: Actor = scene.actor(n)
+			var o: Depth.Rect = a.screen_rect()
+			if a.gx + a.gy > p.gx + p.gy and o.x < mine.x + mine.w * 0.7 and o.x + o.w > mine.x + mine.w * 0.3 and o.y < mine.y + mine.h * 0.7 and o.y + o.h > mine.y + mine.h * 0.3:
+				hidden[n] = int(hidden.get(n, 0)) + 1
+	check(level, "Flanders comes level")
+	check_eq(worst.size(), 4, "every rider seen in his place")
+	for n: String in worst:
+		check(worst[n] < 1.2, "%s keeps his place (%.2f off it at most)" % [n, worst[n]])
+	check(hidden.is_empty(), "nobody rides or walks in front of him (steps: %s)" % str(hidden))
+	for n: String in ["cook1", "cook2"]:
+		var sb: Actor = scene.actor("sbrim")
+		check(JsMath.hypot(scene.actor(n).gx - sb.gx, scene.actor(n).gy - sb.gy) < 9, "%s has come along" % n)
+	_end(r)
+
+
+func test_7_3_the_hold_the_envoys_and_jack_flanders_home_and_back_and_the_window_quiet_over_the_notices() -> void:
+	const R := Config.STORY.CHARGE
+	var r: Run = _begin()
+	var scene: LogScene = _scene(r, 3, _knight_state())
+	_drive(r, func() -> bool: return _riding(r), 6000)
+	var at: Dictionary = {}
+	var ride_from: int = r.steps
+	var said: int = _said(scene).size()
+	var noticed: int = _noticed(scene).size()
+	var window: Array[float] = []
+	var home: bool = false
+	for _k: int in 4000:
+		if not _riding(r):
+			break
+		_step(r)
+		var t: float = (r.steps - ride_from) * DT
+		var camp: SvProjection.Vec2 = scene.marker("2")
+		if not home and at.has("HOLD! WE DO NOT TURN BACK!") and not at.has("TURN BACK, FOR GOD'S SAKE! DO NOT SHAME HIM!"):
+			home = ["flanders", "f1", "f2"].all(func(n: String) -> bool: return absf(scene.actor(n).gy - camp.y) < 0.6)
+		for k: int in range(said, _said(scene).size()):
+			var what: String = _said(scene)[k]
+			if what.begins_with("(..."):
+				window.append(t)
+			if at.has(what):
+				what += " (2)"
+			at[what] = t
+		said = _said(scene).size()
+		for k: int in range(noticed, _noticed(scene).size()):
+			if not at.has(_noticed(scene)[k]):
+				at[_noticed(scene)[k]] = t
+		noticed = _noticed(scene).size()
+	var hold: float = at["HOLD! WE DO NOT TURN BACK!"]
+	var envoy: float = at["TURN BACK, FOR GOD'S SAKE! DO NOT SHAME HIM!"]
+	var on: float = at["RIDE ON, IN GOD'S NAME! AT A WALK!"]
+	check_abs(float(at["LORD, NOT SO FAR FROM THE HOST! BACK TO THE CAMP!"]), hold, 0.05, "Flanders turns back and Pierre holds")
+	check(home, "his battalion is home before his envoys speak")
+	check_abs(float(at["WE WILL NOT TURN BACK ONE STEP."]), envoy, 0.05, "they are answered at once")
+	check_abs(float(at["EVERYONE'S GOING BACK, LITTLE KNIGHT. LAST ONE HOME IS PIERRE'S LAPDOG!"]) - envoy, 1.2, 0.05, "Jack has his say after the envoy's")
+	check(on - hold >= R.HOLD and on - envoy >= 2.6, "they ride on when the hold is over and the envoys are gone (%.1f, %.1f s)" % [on - hold, on - envoy])
+	check_abs(float(at["FLANDERS SPURS AFTER THEM."]) - on, 3.0, 0.1, "Flanders spurs after them three seconds on")
+	check(float(at["FLANDERS RIDES BESIDE THEM."]) > on + 3.0 and float(at["FLANDERS RIDES BESIDE THEM."]) < on + 10.0, "and comes level (%.1f s on)" % (float(at["FLANDERS RIDES BESIDE THEM."]) - on))
+	var full: float = at["AT FULL SPEED!"]
+	check(at.has("AT FULL SPEED! (2)"), "the second full speed")
+	var halt: float = at["HALT! HERE, ON THE HILLOCK."]
+	check_abs((r.steps - ride_from) * DT - halt, R.HALT, 0.1, "the halt is held 2.5 s")
+	check(window.size() >= 4, "the window is heard (%d)" % window.size())
+	for t: float in window:
+		check(not (t > on - 0.1 and t < on + 5.0) and not (t > full - 0.1 and t < full + 3.8) and t < halt - 0.1, "her words are not over the notices nor the halt (%.1f s)" % t)
+	_end(r)
+
+
+func test_7_3_the_herd_pulls_him_toward_the_camp_in_the_hold_and_harder_while_jack_speaks() -> void:
+	var r: Run = _begin()
+	var scene: LogScene = _scene(r, 3, _knight_state())
+	var drift: Dictionary = {}
+	for part: String in ["back", "home", "jack"]:
+		var until: Callable = {"back": func() -> bool: return _label(scene) == "NERVE - HOLD",
+			"home": func() -> bool: return scene.actors.has("e1") and scene.actor("e1").gy < scene.marker("2").y - 2,
+			"jack": func() -> bool: return _count_of(_said(scene), "EVERYONE'S GOING BACK, LITTLE KNIGHT. LAST ONE HOME IS PIERRE'S LAPDOG!") > 0}[part]
+		scene.pilot = r.pilot_on
+		check(_drive(r, until, 20000), "%s: the moment comes" % part)
+		scene.pilot = null
+		_stand(r)
+		var place: SvProjection.Vec2 = _place(r)["at"]
+		scene.player.set_grid_position(place.x, place.y)
+		scene.player.vx = 0.0
+		scene.player.vy = 0.0
+		for k: int in 45:
+			_step(r)
+		drift[part] = scene.player.gy - place.y
+	print("METRIC 7.3 drift in 0.75 s: %s" % str(drift))
+	check(drift["home"] > 0.2, "he is pulled toward the camp in the hold")
+	check(drift["back"] > drift["home"] * 1.5, "harder while the battalion streams back")
+	check(drift["jack"] > drift["back"] * 1.1, "and harder still while Jack speaks")
+	_end(r)
+
+
+func test_7_3_a_line_broken_on_a_bend_is_rejoined_at_his_place_there() -> void:
+	var r: Run = _begin()
+	var scene: LogScene = _scene(r, 3, _knight_state())
+	check(_drive(r, func() -> bool: return _riding(r) and scene.actor("sbrim").gy < 30.5, 30000), "on the second bend")
+	scene.pilot = null
+	_stand(r)
+	for k: int in 1200:
+		if _has_shown(scene, "OUT OF THE LINE"):
+			break
+		_step(r)
+	check(_has_shown(scene, "OUT OF THE LINE"), "left behind, he breaks the line")
+	for k: int in 600:
+		if _riding(r):
+			break
+		_step(r)
+	var sb: Actor = scene.actor("sbrim")
+	var at: SvProjection.Vec2 = Charge.beside(SvProjection.Vec2.new(sb.gx, sb.gy), Charge.line_way(Ch7.RIDE_LINE, sb.gy), Config.STORY.CHARGE.PLACE)
+	check(JsMath.hypot(scene.player.gx - at.x, scene.player.gy - at.y) < 0.3, "back at his place (%.2f off)" % JsMath.hypot(scene.player.gx - at.x, scene.player.gy - at.y))
+	check(not scene.world.map.circle_blocked(scene.player.gx, scene.player.gy, 0.3), "on open ground")
+	scene.pilot = r.pilot_on
+	check(_drive(r, func() -> bool: return _finished(r), 30000, []), "and the ride is finished")
+	_end(r)
+
+
 ## The scene as far as the pot's walk begins (the ride paid); the controls handed over.
 func _at_pot(r: Run) -> WalkStep:
 	return _to_walk(r, POT, 40000, [])
@@ -1236,7 +1545,7 @@ func test_the_new_cards_and_notices_of_the_three_scenes_fit_the_view_upright_and
 	]
 	var notices: Array[String] = [PARAPET, DOGE_ORDER, "FLANDERS TURNS BACK. HIS HORSES STREAM PAST.", "THE COOKS COME TOO, WITH POTS AND PESTLES.",
 		"ONE BOOK SAYS AT A WALK. ANOTHER, AT FULL SPEED. THE DREAM RIDES BOTH.", "THE GREAT CANAL LIES BETWEEN THEM.", "FLANDERS SPURS AFTER THEM.",
-		"FLANDERS RIDES BESIDE THEM."]
+		"FLANDERS RIDES BESIDE THEM.", BENDS]
 	var r: Run = _begin()
 	for v: Array in VIEWS:
 		for c: Array in cards:

@@ -716,6 +716,9 @@ class STORY:
 		const FLOOR: float = 0.3
 		const BAND: float = 1.4
 		const SIDE: float = 3.0
+		const PLACE: float = 1.6
+		const PLACE_SIDE: float = 2.0
+		const LEAD: float = 0.9
 		const REACT: float = 1.2
 		const GAIN: float = 0.15
 		const LOSE: float = 0.22

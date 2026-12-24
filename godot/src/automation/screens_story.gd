@@ -123,6 +123,24 @@ func scenario_story7() -> bool:
 	return true
 
 
+## 7.3's ride by the autopilot, by the row Pierre is on: the hold (c7-ride-hold), the first water on the right (c7-ride-water), at full
+## speed out of that bend (c7-ride-speed), at a walk past the second water (c7-ride-walk), and up to the hillock (c7-ride-hillock).
+func scenario_ride() -> bool:
+	if not _open("?story=7.3&auto=1&skill=1"):
+		return false
+	var scene: StoryScene = r.top() as StoryScene
+	if not until(func() -> bool: return scene.current is WalkStep, 60000, "the ride"):
+		return false
+	for q: Array in [["c7-ride-hold", 51.6, 9000], ["c7-ride-water", 42.5, 0], ["c7-ride-speed", 34.0, 0], ["c7-ride-walk", 26.0, 0], ["c7-ride-hillock", 18.0, 0]]:
+		if not until(func() -> bool: return scene.actor("sbrim").gy < float(q[1]), 60000, str(q[0])):
+			return false
+		wait(q[2])
+		if not await shot(str(q[0])):
+			return false
+	close_page()
+	return true
+
+
 ## story7's `rideUntil(seconds)`: waits (100 ms at a time, at most 900 times) through the cards for the ride, then
 ## until it has lasted `seconds` (`metrics.walkTime`), or is over (the walk gone after it rode), or the scene is no
 ## longer 7.3. False (a failure) when the top has no debugState (the TS throws).

@@ -4,7 +4,7 @@
 {"t":1,"f":"card","a":["BAGNASKIZ","ALEXIOS III, THE PRINCE'S UNCLE",{"color":"#c070f0","seconds":"d:400199999999999a"}]},
 {"t":2,"f":"say","a":["emperor","I RIDE OUT. ALL OF YOU. AT THEM.",{}]},
 {"t":3,"f":"say","a":["sbrimbrulon","STAY AT MY SHOULDER. RIDE WHEN I RIDE. STOP WHEN I STOP.",{}]},
-{"t":4,"f":"walk","a":[{"objective":"RIDE LEVEL WITH PIERRE, AT HIS CALL.","speed":"d:3fe0000000000000","forage":false,"pilot":"<fn:pilot>","onUpdate":"<fn:onUpdate>"}]},
+{"t":4,"f":"walk","a":[{"objective":"RIDE LEVEL WITH PIERRE, AT HIS CALL.","speed":"d:3fe0000000000000","forage":false,"pointer":"<fn:pointer>","pilot":"<fn:pilot>","onUpdate":"<fn:onUpdate>"}]},
 {"t":5,"f":"call","a":["<fn>"]},
 {"t":6,"f":"wait","a":[1]},
 {"t":7,"f":"card","a":["THE EMPEROR TURNS BACK","NOBODY STRIKES A BLOW.",{"color":"#3ff0ff","seconds":"d:4003333333333333"}]},

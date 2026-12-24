@@ -51,9 +51,7 @@ const SAME: String = "="
 ## - `PICKS`: the steps a case runs, as indices into the live script (the fixture's `picks` index the TS's);
 ## - `RENAMED`: the words that changed (objectives, notices); applied to the expectation;
 ## - `ADDED_SAYS`: what the rewrite says that the TS did not (Flanders's call), left out of the live record's popups and says;
-## - `STOP_AT`: a case runs its first ops and stops where the rewrite moved on purpose: "7.3-charge" (op 35) and "7.3-legs" (op 62):
-##   the line across the canal now turns back once the halt has been held for a second, the TS's only after it was over (test_pierre.gd
-##   holds the yield);
+## - `STOP_AT`: a case runs its first ops and stops where the rewrite moved on purpose;
 ## - `RETIRED`: "7.2-landing" walked the Doge to the end of his path with the player on top of him: the first walk's treats now lie in
 ##   other places (the two ways back take their share of the stage's own and the rest are laid again clear of them), and the player
 ##   eats the one the TS's layout left on the path, a state ("eat") the TS's record has as "free", and the forage raider comes for a
@@ -68,10 +66,6 @@ const PICKS: Dictionary = {
 	"7.6-ran": [0, 1, 7],
 	"7.7-voice": [0, 13, 15, 16, 18, 20],
 	"7.7-rattle": [0, 13, 15],
-	"7.3-charge": [0, 4, 5],
-	"7.3-legs": [0, 4, 5],
-	"7.3-envoys": [0, 4],
-	"7.3-line": [0, 4],
 	"7.3-pot-far": [0, 12, 13],
 	"7.3-pot-near": [0, 12, 13],
 	"7.3-pot-zero": [0, 12, 13],
@@ -88,12 +82,6 @@ const RENAMED: Dictionary = {
 	"THE AXE-BEARING BARBARIANS, DANES AND ENGLISH, AT THE PARAPET": "AXE-MEN ON THE PARAPET",
 	"RIDE LEVEL WITH PIERRE, AT HIS CALL": "RIDE LEVEL WITH PIERRE, AT HIS CALL.",
 	"LOOK AT THE COOK'S POT, OR RIDE ON TO THE CANAL": "LOOK AT THE POT OR RIDE TO THE CANAL.",
-	"THE COUNT OF FLANDERS TURNS BACK! HIS HORSES STREAM PAST": "FLANDERS TURNS BACK. HIS HORSES STREAM PAST.",
-	"THE GROOMS AND COOKS COME TOO, WITH POTS AND PESTLES": "THE COOKS COME TOO, WITH POTS AND PESTLES.",
-	"ONE BOOK SAYS AT A WALK, ANOTHER AT FULL SPEED. THE DREAM RIDES BOTH": "ONE BOOK SAYS AT A WALK. ANOTHER, AT FULL SPEED. THE DREAM RIDES BOTH.",
-	"THE GREAT CANAL LIES BETWEEN THEM AND THE EMPEROR": "THE GREAT CANAL LIES BETWEEN THEM.",
-	"SHAMED BY HIS OWN KNIGHTS, FLANDERS SPURS AFTER THEM": "FLANDERS SPURS AFTER THEM.",
-	"FLANDERS OVERTAKES THEM AND RIDES BESIDE THEM": "FLANDERS RIDES BESIDE THEM.",
 	"VISIT THE CITY. LOOK AT EVERYTHING": "EXPLORE THE CITY. LOOK AROUND.",
 	"A PALACE BY THE SEA, WITH MORE ROOMS THAN THE CAMP HAS TENTS": "MORE ROOMS THAN THE CAMP HAS TENTS",
 	"LEAD HER BACK TO THE COURTYARD ALONG THE STREET YOU LEARNED": "LEAD HER BACK TO THE COURTYARD.",
@@ -127,6 +115,9 @@ const RENAMED: Dictionary = {
 ## the household of 7.8's street is the woman of 7.4 and 7.5 (`householdWoman`) where the TS stood a `greek`: the live record is read as the
 ## TS's for that one sprite.
 const RECAST: Dictionary = {"family": "greek"}
+## 7.3's rework (2026-12-24): the second cook starts on the other side of Pierre, so that he does not hide Zampano: left out of both
+## records of the pot's cases (the pot is the first cook's).
+const RESTAGED: Array[String] = ["cook2"]
 ## SV-Bowl prompt 09 (7.4 to 7.6): Watson's warning is a popup in the visit's walk, the pilgrims cry once in the Embolos.
 const ADDED_SAYS: Array[String] = ["FLANDERS FIRST!", "VISITORS NOW, MAN. DO NOT TOUCH.", "BURN IT!", "EVEN NOW, SIGNOR VILLANO."]
 ## What the rewrite put on the stage that the TS did not, by case (actor names): 7.4's household woman in the courtyard, the pilgrims and the
@@ -144,11 +135,15 @@ const ADDED_PROPS: Dictionary = {"7.9-declared": ["exitLandmark"], "7.9-kept": [
 ##   WARM FROM LAST NIGHT was cut off by the walk's own end), so the walk no longer ends in the update of its pickup and the later ops meet
 ##   another step; test_lamp.gd holds the lamp's card, the carry, both answers and their effects, the hanged knight and the burned quarter.
 ## - "7.6-stick" stops where the walk out begins (op 10): it is another walk now, past the axe-men; test_courtyard.gd holds it, and the hint on it.
-const STOP_AT: Dictionary = {"7.6-stick": 10, "7.3-charge": 35, "7.3-legs": 62, "7.9-declared": 4, "7.9-kept": 2}
+const STOP_AT: Dictionary = {"7.6-stick": 10, "7.9-declared": 4, "7.9-kept": 2}
 ## - "7.5-chests" (prompt 09): the last chest's card is held (`Ch4.hold_last_card`: the empty chest's apology was cut off when it came last), so
 ##   the walk no longer ends in the update of its last pickup and the case's later ops meet another step; test_courtyard.gd holds the three
 ##   chests, their cards, the empty chest heard last, the carry and the Doge.
-const RETIRED: Array[String] = ["7.2-landing", "7.5-chests"]
+## - "7.3-charge", "7.3-legs", "7.3-envoys" and "7.3-line" (2026-12-24, "The line bends round the water"): the TS rode straight up the plain,
+##   Zampano level on either side of Pierre, two knights beyond him; now the line bends round two waters, his place is at Pierre's shoulder and
+##   turns with it, and Pierre calls twice more. test_pierre.gd holds the ride: the calls, the hold, the envoys and Jack, Flanders, the nerve,
+##   the broken line, the halt and what turns back.
+const RETIRED: Array[String] = ["7.2-landing", "7.5-chests", "7.3-charge", "7.3-legs", "7.3-envoys", "7.3-line"]
 
 var _bank_was: String = ""
 
@@ -496,7 +491,7 @@ static func _expected(v: Variant) -> Variant:
 static func _without_additions(rec: Dictionary, name_of: String = "") -> Dictionary:
 	var actors: Array = []
 	for a: Variant in rec["actors"]:
-		if not (ADDED_ACTORS.get(name_of, []) as Array).has((a as Array)[0]):
+		if not (ADDED_ACTORS.get(name_of, []) as Array).has((a as Array)[0]) and not (name_of.begins_with("7.3") and RESTAGED.has((a as Array)[0])):
 			if RECAST.has((a as Array)[0]) and name_of.begins_with("7.8"):
 				(a as Array)[1] = RECAST[(a as Array)[0]]
 			actors.append(a)
@@ -662,6 +657,9 @@ func _case(c: Dictionary, fx: Dictionary) -> void:
 			_:
 				failures.append("%s: unknown op %s" % [current, what])
 		var want: Dictionary = _expand(records[k], last)
+		if name_of.begins_with("7.3"):
+			want = want.duplicate()
+			want["actors"] = (want["actors"] as Array).filter(func(a: Array) -> bool: return not RESTAGED.has(a[0]))
 		var d: String = _diff(_without_additions(_record(game, scene, sounds, watch, extra), name_of), _expected(want), "%s op %d %s" % [name_of, k, JSON.stringify(op)])
 		if d != "":
 			failures.append("%s: %s" % [current, d])
@@ -724,38 +722,6 @@ func test_7_2_the_landing() -> void:
 ## two of them come down, then sent back up to the wall (their own gx, y 3.5).
 func test_7_2_the_skipped_landing_and_the_stand() -> void:
 	_run("7.2-skipped")
-
-
-## 7.3: the charge played whole with Zampano level at Pierre's right every step: Flanders out, back, home, spurred and
-## level; the envoys and Jack; the hold, the walk, the gallop drawing rein, the halt held; the window; the pilot walking
-## and at a gallop; the emperor turns for the city.
-func test_7_3_the_charge_played_whole() -> void:
-	_run("7.3-charge")
-
-
-## 7.3 hook by hook: the start; Flanders back (the hold called, the herd's sway at w.time 1.3), the battalion sent to
-## the camp one by one, home only when each is less than 0.6 from its line; the envoys; Jack's taunt exactly at 1.2,
-## once (its pull); 1.2 + 1.4 (just under 2.6): still spoken, then gone; the hold to HOLD (just under, exactly); at a
-## walk (the cooks, the window); legT exactly 3 (no spur), over it (SHAMED...); Flanders exactly 1 from Pierre's gy
-## (spurred), 0.14 (level, idle within 0.15), f1 0.16 (goto), Saint-Pol 0.14 and 0.16; the gallop (both books once, the
-## pilot running), drawRein from far, 2 and 0.5; the window's lines past the fourth; 0.16 from the hillock (on), 0.14
-## (HALT, halted from that step's 0.5); out of the line (halted 0), 1.25, 2.25 (not yet), exactly 2.5 (done); the emperor
-## turns for the city.
-func test_7_3_the_charge_hook_by_hook() -> void:
-	_run("7.3-legs")
-
-
-## 7.3: Jack's taunt crossing 1.2 at 1.3; spokenT exactly 2.6 (still spoken), then over it (gone: the envoys ride back).
-func test_7_3_the_envoys() -> void:
-	_run("7.3-envoys")
-
-
-## 7.3: the line: ahead exactly at REACT after the start (REIN IN, the nerve losing), aside (warnT 1.2: no notice;
-## exactly 0: BACK INTO THE LINE), level (gaining), behind at the ride out (SPUR ON), no pull; Flanders back, behind 0.6 s
-## after the call (nothing lost), then 2.4 s more at the hold (HOLD HIM): the nerve broken, OUT OF THE LINE; the rejoin
-## (beside Pierre, restarts + 1), the walk resumed.
-func test_7_3_the_line_and_the_nerve() -> void:
-	_run("7.3-line")
 
 
 ## 7.3: the pot set down 1.1 in front of a far cook, toward Zampano (in the tile before the one 1.2 would reach); its
