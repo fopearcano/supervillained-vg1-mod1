@@ -193,6 +193,41 @@ func scenario_streets() -> bool:
 	return true
 
 
+## 7.1's quay by the stick: the start, the knight at his word (c7-look-start) and looking up at the city (c7-look-arras); the great walls, the
+## Venetian looking up by himself (c7-look-walls); the cook at his (c7-look-cook) and looking up (c7-look-soup); at the roofs the people come out behind
+## the card (c7-look-out) and stare (c7-look-roofs); the pilgrim looks up at them (c7-look-pilgrim); by the gate to the domes, the city still looking (c7-look-gate).
+func scenario_lookers() -> bool:
+	if not open_game("?story=7.1"):
+		return false
+	skip_to("WalkStep")
+	wait(1100)
+	if not await shot("c7-look-start"):
+		return false
+	var scene: StoryScene = r.top() as StoryScene
+	var walks: Callable = func() -> bool: return not scene.current is CardSteps.CardStep
+	# [the way, whether he LOOKs at its end, how long after it (ms), the shot]
+	for leg: Array in [
+			[[], true, 1700, "c7-look-arras"],
+			[[[72.0, 63.6], [57.8, 63.8], [55.4, 62.6]], false, 900, "c7-look-walls"],
+			[[[49.6, 63.2]], false, 100, "c7-look-cook"],
+			[[[47.6, 63.2]], true, 1700, "c7-look-soup"],
+			[[[36.6, 63.5]], false, 1700, "c7-look-out"],
+			[[], false, 2400, "c7-look-roofs"],
+			[[[28.8, 63.4]], true, 1700, "c7-look-pilgrim"],
+			[[[23.4, 63.0]], false, 400, "c7-look-gate"]]:
+		for q: Array in leg[0]:
+			joystick_walk(q, 12000, 0.7)
+			if str(leg[3]) != "c7-look-out" and not until(walks, 9000, "the card"):
+				return false
+		if leg[1]:
+			scene.game.input.trigger("action")
+		wait(leg[2])
+		if not await shot(str(leg[3])):
+			return false
+	close_page()
+	return true
+
+
 ## 7.3's ride by the autopilot, by the row Pierre is on: the hold (c7-ride-hold), the first water on the right (c7-ride-water), at full
 ## speed out of that bend (c7-ride-speed), at a walk past the second water (c7-ride-walk), and up to the hillock (c7-ride-hillock).
 func scenario_ride() -> bool:

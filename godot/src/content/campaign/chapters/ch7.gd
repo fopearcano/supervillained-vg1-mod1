@@ -72,14 +72,45 @@ static func _points(xy: Array) -> Array[SvProjection.Vec2]:
 	return out
 
 
-## 7.1: the treats the scene reserves for the look's walk (`treatArcs`; ADAPTATION, SV-Bowl prompt 08). From the camp's quay a short
-## line runs west to the great walls, and from them, off the first viewpoint, up the road to the domes: through the passage by the
-## walls (west) or through the one further east and along the square (east), the two meeting again at the foot of the domes' road.
-## Nothing lies on the east, where the roofs are: they are the turn in the view, and nothing leads the eye off them.
+## 7.1: the Treats the scene reserves for the look's walk (`treatArcs`; ADAPTATION): from where he starts, at the quay's west end, one line runs
+## along the quay to the great walls, and another picks up well past the roofs and goes in by the last gate to the domes. Nothing lies round the
+## roofs: they are the turn in the view, and nothing leads the eye off them.
 static var LOOK_ARCS: Array[SvProjection.Vec2] = Ch7._points([
-	[23.5, 63.2], [20.5, 62.6],
-	[16.5, 60.6], [16.5, 58.2], [14.0, 57.2], [12.5, 54.8], [12.5, 52.0], [12.5, 49.6],
-	[26.5, 61.0], [26.5, 58.6], [22.5, 57.4], [18.5, 57.4]])
+	[86.0, 63.8], [82.5, 63.2], [79.0, 63.6], [75.5, 64.0], [72.0, 63.6], [68.5, 63.0], [65.0, 63.4], [61.5, 63.8], [58.5, 63.6],
+	[25.2, 63.2], [22.2, 63.6], [19.2, 63.0], [16.8, 61.6], [16.5, 59.6], [16.0, 57.8], [13.8, 56.8], [12.5, 54.8], [12.5, 52.0], [12.5, 49.6]])
+
+## 7.1: who looks at whom (lookers.gd; ADAPTATION). Our own men, busy along the quay: by the start, by the great walls (heard counting from
+## afar), by the gate before the roofs, and past them; and the people of the city, who come out as he sees the roofs: most of them round there,
+## Niketas in front (nobody says his name: the card after the walk does), the others along the whole wall, for who goes on or comes back; none
+## of them with a face of Pierre's men (6.3), who are ours.
+const LOOKERS: Dictionary = {
+	"toWork": "SW", "toCity": "NE",
+	"men": [
+		{"name": "arras", "who": "knight", "at": [87.7, 62.7], "hear": 6.0, "busy": "I HAVE SEEN\nARRAS.", "looks": "I HAVE SEEN\nNOTHING."},
+		{"name": "oars", "who": "venetian", "at": [53.4, 62.0], "hear": 12.6, "sight": "THE GREAT WALLS", "busy": "THIRTY-NINE OARS.\nFORTY.",
+			"looks": "FORTY TOWERS.\nNO. MORE."},
+		{"name": "soup", "who": "cook", "at": [46.6, 62.0], "hear": 6.0, "busy": "SOUP FOR\nNINE HUNDRED.", "looks": "WHO COOKS FOR\nALL OF THAT?"},
+		{"name": "far", "who": "pilgrim", "at": [27.8, 62.2], "hear": 6.0, "busy": "IS IT FAR NOW?", "looks": "THAT IS NOT\nJERUSALEM."},
+	],
+	"turns": "THE CITY OF ROOFS",
+	# Where the arrow, which points straight, would lead him into a corner it points along the quay or the street instead: to the great walls,
+	# past the mosque; to the domes, past the warehouses to the gate at the end of the quay, and from the city's side round the garden's wall.
+	# (The points are only a direction, far enough never to come into view: an arrow with nothing to show goes out.)
+	"ways": [
+		{"to": "THE GREAT WALLS", "room": [57.6, 59.0, 95.0, 69.0], "at": [36.0, 63.8]},
+		{"to": "THE GOLDEN DOMES", "room": [24.6, 59.0, 95.0, 69.0], "at": [6.0, 63.6]},
+		{"to": "THE GOLDEN DOMES", "room": [22.0, 44.0, 95.0, 59.0], "at": [13.0, 57.2]},
+	],
+	"people": [
+		["niketas", 38.1, 60.5], ["lady", 39.2, 60.5], ["emir", 36.5, 60.2], ["clerkB", 37.5, 59.9], ["king", 32.0, 60.0],
+		["clerkB", 29.6, 62.1], ["lady", 30.4, 61.5], ["emir", 30.8, 62.4], ["cat", 31.5, 61.7],
+		["clerkB", 42.7, 62.0], ["lady", 43.7, 61.7], ["king", 44.3, 62.4], ["emir", 42.0, 60.0],
+		["lady", 30.0, 54.0], ["emir", 28.5, 55.5], ["king", 36.0, 55.5], ["clerkB", 40.5, 55.5], ["lady", 43.0, 55.0],
+		["clerkB", 20.7, 60.5], ["lady", 21.5, 60.5], ["king", 19.0, 60.0], ["emir", 24.0, 60.0],
+		["emir", 51.6, 60.5], ["clerkB", 52.4, 60.5], ["lady", 50.0, 60.0], ["king", 62.0, 60.5],
+		["lady", 72.0, 60.5], ["clerkB", 77.0, 60.5], ["king", 87.4, 60.5], ["lady", 88.4, 60.5], ["emir", 91.0, 60.5],
+	],
+}
 
 ## 7.2: the treats the scene reserves for the walk that lays the stage (`treatArcs`), all clear of the fight round the banner: down both
 ## sides of the banner's road, a few steps out of its cover (the bolts fall there), and the way back to the land camp through the tents.
@@ -525,29 +556,47 @@ static func _sub_7_1() -> CampaignTypes.SubLevelDef:
 		"7.1",
 		"Looking both ways",
 		"LOOK AT THE WALLS, ROOFS AND DOMES.",
-		"CLARI 40-41 (DEREMILITARI): THE PEOPLE WATCH FROM THE WALLS AND THE ROOFTOPS, AND THE CREWS LOOK ON THE CITY WITH WONDER; TEN GALLEYS SHOW THE YOUNG MAN AND THE CITY WILL NOT KNOW HIM. VILLEHARDOUIN PP. 35-36: THE SAME SHOWING. NIKETAS CHONIATES APPEARS AS HIMSELF; HIS LINES ARE ORIGINAL.",
+		"CLARI 40-41 (DEREMILITARI): THE PEOPLE WATCH FROM THE WALLS AND THE ROOFTOPS, AND THE CREWS LOOK ON THE CITY WITH WONDER; TEN GALLEYS SHOW THE YOUNG MAN AND THE CITY WILL NOT KNOW HIM. VILLEHARDOUIN PP. 35-36: THE SAME SHOWING. NIKETAS CHONIATES APPEARS AS HIMSELF; HIS LINES ARE ORIGINAL. THE WALK ALONG THE QUAY, THE FOUR MEN ON IT AND THEIR WORDS ARE ADAPTATION.",
 		Ch7.script_7_1)
 
 
 static func script_7_1() -> Array[Step]:
+	var lookers: Lookers = Lookers.new(Ch7.LOOKERS)
+	# The three marvels, in any order; the card of the one that ends the walk is heard too (Ch4.hold_last_card), and the roofs, whichever
+	# is last or first, turn the view round: the city looks back.
+	var sights: Array = [
+		{"at": Ch7.CITY_SPOTS["walls71"], "kind": "marvel", "label": "THE GREAT WALLS", "text": "TOWER AFTER TOWER, AS FAR AS THE SEA", "effects": {"marvel": "THE GREAT WALLS", "sentiment": 3.0}},
+		{"at": Ch7.CITY_SPOTS["roofs71"], "kind": "marvel", "label": "THE CITY OF ROOFS", "text": "EVERY ROOF IS FULL OF PEOPLE STARING BACK", "effects": {"marvel": "THE CITY OF ROOFS", "sentiment": 3.0}},
+		{"at": "4", "kind": "marvel", "label": "THE GOLDEN DOMES", "text": "THEY SHINE EVEN WHEN THE SUN DOES NOT", "effects": {"marvel": "THE GOLDEN DOMES", "sentiment": 3.0}},
+	]
+	var look: Dictionary = Ch4.hold_last_card({
+		"objective": "LOOK AT WALLS, ROOFS AND DOMES.",
+		"action": "LOOK",
+		"treatArcs": Ch7.LOOK_ARCS,
+		"treatClear": {"at": lookers.spots(), "radius": Config.STORY.LOOKERS.CLEAR},
+		"pickups": sights,
+		# His wonder is catching: the man beside him looks up too.
+		"onAction": func(ctx: StoryScene, _w: WalkStep.WalkState) -> void:
+			ctx.say("OOOH.", SvProjection.Vec2.new(ctx.player.gx, ctx.player.gy), C.yellow)
+			lookers.look(ctx),
+		"onUpdate": func(ctx: StoryScene, w: WalkStep.WalkState, dt: float) -> void: lookers.update(ctx, w, dt),
+		"pointer": func(ctx: StoryScene, _w: WalkStep.WalkState) -> Variant: return lookers.pointer(ctx, sights),
+		"pilot": func(ctx: StoryScene, _w: WalkStep.WalkState, p: Autopilot) -> Variant: return lookers.pilot(ctx, p, sights),
+	})
+	var held: Callable = look["onPickup"]
+	look["onPickup"] = func(ctx: StoryScene, d: Dictionary, w: WalkStep.WalkState) -> void:
+		held.call(ctx, d, w)
+		lookers.sight(ctx, d["label"])
+	# Nor does the walk end over the words of a man who has just looked up (the great walls seen last).
+	var last: Callable = look["doneWhen"]
+	look["doneWhen"] = func(ctx: StoryScene, w: WalkStep.WalkState) -> bool: return last.call(ctx, w) and not lookers.answering(ctx)
 	return [
 		S.call_fn(func(ctx: StoryScene) -> void:
-			# On the Golden Horn's quay, outside the sea wall (the camp's side of the water).
+			# On the Golden Horn's quay, outside the sea wall (the camp's side of the water), at its west end.
 			ctx.set_stage("city", {"at": Ch7.CITY_SPOTS["start71"]})
-			ctx.bleach = -0.6),
-		# The three marvels, in any order; the card of the one that ends the walk is heard too (Ch4.hold_last_card), and the roofs, whichever
-		# is last or first, turn the view round: the city looks back.
-		S.walk(Ch4.hold_last_card({
-			"objective": "LOOK AT WALLS, ROOFS AND DOMES.",
-			"action": "LOOK",
-			"treatArcs": Ch7.LOOK_ARCS,
-			"pickups": [
-				{"at": Ch7.CITY_SPOTS["walls71"], "kind": "marvel", "label": "THE GREAT WALLS", "text": "TOWER AFTER TOWER, AS FAR AS THE SEA", "effects": {"marvel": "THE GREAT WALLS", "sentiment": 3.0}},
-				{"at": Ch7.CITY_SPOTS["roofs71"], "kind": "marvel", "label": "THE CITY OF ROOFS", "text": "EVERY ROOF IS FULL OF PEOPLE STARING BACK", "effects": {"marvel": "THE CITY OF ROOFS", "sentiment": 3.0}},
-				{"at": "4", "kind": "marvel", "label": "THE GOLDEN DOMES", "text": "THEY SHINE EVEN WHEN THE SUN DOES NOT", "effects": {"marvel": "THE GOLDEN DOMES", "sentiment": 3.0}},
-			],
-			"onAction": func(ctx: StoryScene, _w: WalkStep.WalkState) -> void: ctx.say("OOOH.", SvProjection.Vec2.new(ctx.player.gx, ctx.player.gy), C.yellow),
-		})),
+			ctx.bleach = -0.6
+			lookers.stand(ctx)),
+		S.walk(look),
 		S.card("NIKETAS CHONIATES", "THE CITY'S HISTORIAN", {"color": "#c8a0ff", "seconds": 2.4}),
 		S.say("niketas", "FROM OUR ROOFS THEY LOOK LIKE A FAIR THAT HAS LOST ITS WAY."),
 		S.say("niketas", "WHO ARE THEY BRINGING US?"),

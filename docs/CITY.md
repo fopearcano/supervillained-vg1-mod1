@@ -128,4 +128,7 @@ The drawings come from ChatGPT, drawn from the art brief and brought in by the i
 script (the code-drawn atlas, `scripts/city_art.py`, was removed on 2026-12-14). A delivery goes in
 each bank as the zone `ch07_constantinople`'s `buildings` entry (an atlas, one frame per kind, in
 the contract above; ASSETS.md); a kind it lacks stays its block. When it comes, measure 7.9's
-Aleaume and the lamp on its pixels (`npm test -- clear_near`) and look at the city's scenes again.
+Aleaume and the lamp on its pixels (`npm test -- clear_near`) and look at the city's scenes again;
+7.1's people stand on the walls, the towers, the warehouses and some houses at the catalogue's height, in the
+middle of a flat block (`Ch7.LOOKERS`): on a drawn roof that slopes, or a wall with battlements, look where
+their feet are (`npm run screens -- lookers`).

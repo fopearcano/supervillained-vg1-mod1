@@ -690,6 +690,23 @@ class STORY:
 		const BEFORE: float = 0.55
 		const EAT: float = 0.4
 		const AFTER: float = 1.6
+	class LOOKERS:
+		const NEAR: float = 3.2
+		const TURN: float = 0.3
+		const SPEAK: float = 0.9
+		const AFTER: float = 0.2
+		const READ: float = 1.6
+		const RISE: float = -4.0
+		const GIVE: float = 1.2
+		const BESIDE: float = 20.0
+		const UNDER: float = 4.0
+		const PILOT_NEAR: float = 0.7
+		const CLEAR: float = 0.9
+		const SPREAD: float = 0.06
+		const COME: float = 0.3
+		const TURN_BACK: float = 0.7
+		const SEA: String = "SW"
+		const OVER: float = 0.05
 	class LOST:
 		const SHOWN: float = 7.0
 		const RING: float = 2.2

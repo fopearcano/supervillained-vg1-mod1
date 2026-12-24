@@ -241,6 +241,7 @@ const TS_SCENARIOS: Dictionary[String, Array] = {
 	"ride": [STORY_HELPER, "scenario_ride"],
 	"bread": [STORY_HELPER, "scenario_bread"],
 	"streets": [STORY_HELPER, "scenario_streets"],
+	"lookers": [STORY_HELPER, "scenario_lookers"],
 	"fire": [FIGHTS_HELPER, "scenario_fire"],
 	"controls": [MENUS_HELPER, "scenario_controls"],
 	"glossary": [MENUS_HELPER, "scenario_glossary"],
@@ -1286,7 +1287,7 @@ func recipe_story_6_3() -> bool:
 # --- phase 13: level 7's stages (the city) -------------------------------------------------------------------------------
 
 ## scripts/lockCaptures.mjs's `stage('7.1')`, shot story-7.1: the page at `?story=7.1`, 30 steps, skipped on to a
-## WalkStep, MiniGameStep or AskStep (7.1's first is the look from the camp towards the domes, the city in saturated
+## WalkStep, MiniGameStep or AskStep (7.1's first is the look from the quay's west end, the city in saturated
 ## colour: the bleach, negative), 54 steps, the shot. story-7.1-landscape: the same held sideways (no lock shot: its TS
 ## twin is ts_shots.mjs's, the page turned first).
 func recipe_story_7_1() -> bool:

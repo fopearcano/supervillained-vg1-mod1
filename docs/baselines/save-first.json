@@ -83,8 +83,8 @@
         "THE GREAT SHIPS",
         "THE FLEET LEAVING VENICE",
         "THE GREAT WALLS",
-        "THE GOLDEN DOMES",
         "THE CITY OF ROOFS",
+        "THE GOLDEN DOMES",
         "THE CARVED COLUMN",
         "A LAMP IN A COURTYARD",
         "THE BRONZE HERCULES",
@@ -170,17 +170,17 @@
       ]
     },
     "belly": {
-      "treats": 859,
+      "treats": 861,
       "poops": 30,
       "shooed": 12,
-      "digestion": 6.5
+      "digestion": 13.5
     },
     "abilities": [
       "sermon",
       "knight"
     ],
     "coins": 7,
-    "playTime": 2210.650000000537,
+    "playTime": 2224.7666666673836,
     "savedAt": 1767268800000,
     "notice": null
   }

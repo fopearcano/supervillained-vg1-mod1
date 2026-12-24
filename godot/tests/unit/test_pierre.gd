@@ -30,6 +30,10 @@ class LogScene extends StoryScene:
 		said.append([text, at.x, at.y, color])
 		super.say(text, at, color)
 
+	func say_over(a: Actor, text: String, color: String = Config.C.white) -> void:
+		said.append([text, a.gx, a.gy, color])
+		super.say_over(a, text, color)
+
 	func notice(text: String, color: String = Config.C.yellow, delay: float = 0.0) -> void:
 		noticed.append(text)
 		super.notice(text, color, delay)
@@ -522,6 +526,9 @@ func test_7_1_the_three_marvels_register_in_every_order_and_the_last_card_is_hea
 			check(ok, "%s: the card of %s is shown" % [label, MARVELS[n][0]])
 			# The card plays out, then the walk goes on (the last one: the scene goes on to Niketas).
 			_drive(r, func() -> bool: return _walk(scene) != null or _has_shown(scene, NIKETAS_CARD), 900, [])
+			# (The man at the walls has his say: the walk's end must be held by the card alone.)
+			if n != order[2]:
+				_drive(r, func() -> bool: return false, 200, [])
 		check_eq(_meter(scene, "sentiment") - before, 9.0, "%s: +3 Sentiment each" % label)
 		var marvels: Array = (scene.state["book"] as Dictionary)["marvels"]
 		check_eq(marvels.size(), 3, "%s: three marvels in the Book" % label)
@@ -559,7 +566,631 @@ func test_7_1_the_rowing_is_lost_once_for_three_sentiment_and_niketas_answers_hi
 	_end(r)
 
 
-func test_7_1_the_treat_lines_lead_from_the_walls_to_the_domes_by_two_ways_and_none_leads_to_the_roofs() -> void:
+## The walk's helper (its data keeps it from its first step on).
+func _lookers(r: Run) -> Lookers:
+	return _walk(r.scene).w.data["lookers"]
+
+
+## 7.1's walk begun, the controls in hand, its first step done.
+func _look_walk(r: Run, w: float = 216.0, h: float = 400.0) -> Lookers:
+	_scene(r, 1, {}, w, h)
+	check(_to_walk(r, LOOK, 2000, []) != null, "the walk begins")
+	_step(r)
+	return _lookers(r)
+
+
+const MEN: Array = [
+	["arras", "I HAVE SEEN\nARRAS.", "I HAVE SEEN\nNOTHING."],
+	["oars", "THIRTY-NINE OARS.\nFORTY.", "FORTY TOWERS.\nNO. MORE."],
+	["soup", "SOUP FOR\nNINE HUNDRED.", "WHO COOKS FOR\nALL OF THAT?"],
+	["far", "IS IT FAR NOW?", "THAT IS NOT\nJERUSALEM."],
+]
+
+
+## Beside man `n` (on the quay, `away` tiles from him), the notices of the scene's start gone.
+func _beside(r: Run, n: int, away: float = 1.8) -> void:
+	var a: Actor = r.scene.actor(MEN[n][0])
+	_drive(r, func() -> bool: return r.scene.time > 5.0, 400)
+	_put(r, a.gx + away * 0.6, a.gy + away * 0.8, 1)
+
+
+func _press(r: Run) -> void:
+	r.game.input.trigger("action")
+	_step(r)
+
+
+## A sight's card played out, the walk going on (or over).
+func _take(r: Run, at: SvProjection.Vec2, card: String) -> void:
+	_put(r, at.x, at.y, 2)
+	check(_drive(r, func() -> bool: return _has_shown(r.scene, card), 200), "the card of %s" % card)
+	_drive(r, func() -> bool: return _walk(r.scene) != null or _has_shown(r.scene, NIKETAS_CARD), 900)
+
+
+func test_7_1_the_sights_lie_along_the_whole_quay_and_the_way_is_one() -> void:
+	var r: Run = _begin()
+	_look_walk(r)
+	var spots: Array[SvProjection.Vec2] = _marvel_spots(r.scene)
+	var start: SvProjection.Vec2 = Ch7.CITY_SPOTS["start71"]
+	check(start.x > spots[0].x + 30.0 and spots[0].x > spots[1].x + 15.0 and spots[1].x > spots[2].x + 20.0, "walls, roofs, domes, one after the other from the west end")
+	for q: SvProjection.Vec2 in [start, spots[0], spots[1]]:
+		check(q.y > 61.0 and q.y < 65.0, "on the quay, outside the wall")
+	_end(r)
+
+
+func test_7_1_our_men_stand_busy_on_the_open_quay_each_in_plain_sight() -> void:
+	var r: Run = _begin()
+	var l: Lookers = _look_walk(r)
+	var map: GameMap = r.scene.world.map
+	var reach: PackedInt32Array = map.bfs(floori(r.scene.player.gx), floori(r.scene.player.gy))
+	check_eq(l.men.size(), 4, "four men")
+	for n: int in MEN.size():
+		var a: Actor = r.scene.actor(MEN[n][0])
+		check(not map.circle_blocked(a.gx, a.gy, a._radius), "%s has room" % MEN[n][0])
+		check(reach[map.index(floori(a.gx), floori(a.gy))] >= 0, "%s can be reached" % MEN[n][0])
+		check(not r.scene.world.hides_spot(a.gx, a.gy, a.cull_box, [a] as Array[Entity]), "%s is hidden by nothing" % MEN[n][0])
+		check_eq(a.behavior["face"], "SW", "%s minds his work, turned to the water" % MEN[n][0])
+		for m: int in n:
+			check(JsMath.hypot(a.gx - r.scene.actor(MEN[m][0]).gx, a.gy - r.scene.actor(MEN[m][0]).gy) > Config.STORY.LOOKERS.NEAR * 2.0, "LOOK never finds two")
+		# Beside the wall, not between the eye and the dog on his way.
+		check(a.gy < 63.0, "%s stands on the wall's side" % MEN[n][0])
+	# None on a sight, nor a Treat under one of them.
+	for q: SvProjection.Vec2 in _marvel_spots(r.scene):
+		for at: SvProjection.Vec2 in l.spots():
+			check(JsMath.hypot(q.x - at.x, q.y - at.y) > 1.5, "no man on a sight")
+	check_eq(l.spots().map(func(q: SvProjection.Vec2) -> Array: return [q.x, q.y]), MEN.map(func(m: Array) -> Array: return [r.scene.actor(m[0]).gx, r.scene.actor(m[0]).gy]), "where they stand")
+	check_eq((_walk(r.scene)._def["treatClear"]["at"] as Array).size(), 4, "kept clear of Treats")
+	for t: Items.Treat in Forage.peek(r.scene)._treats:
+		for at: SvProjection.Vec2 in l.spots():
+			check(JsMath.hypot(t.gx - at.x, t.gy - at.y) >= Config.STORY.LOOKERS.CLEAR, "no Treat under a man")
+	_end(r)
+
+
+func test_7_1_each_man_has_a_word_as_he_comes_by_once_and_goes_on_with_his_work() -> void:
+	for n: int in MEN.size():
+		var r: Run = _begin()
+		var l: Lookers = _look_walk(r)
+		var hear: float = l.men[n].def["hear"]
+		var a: Actor = r.scene.actor(MEN[n][0])
+		# Far from everybody, the start's own word over; the others have had theirs.
+		_put(r, 12.5, 63.5, 1)
+		_drive(r, func() -> bool: return r.scene.time > 5.0, 400)
+		for m: Lookers.Man in l.men:
+			m.heard = m != l.men[n]
+		var said: int = r.scene.said.size()
+		_put(r, a.gx + hear + 0.05, a.gy, 1)
+		_step(r)
+		check_eq(r.scene.said.size(), said, "%s: not from that far" % MEN[n][0])
+		_put(r, a.gx + hear - 0.05, a.gy, 1)
+		_step(r)
+		check_eq(r.scene.said.size(), said + 1, "%s: heard" % MEN[n][0])
+		check_eq([r.scene.said[-1][0], r.scene.said[-1][1], r.scene.said[-1][2]], [MEN[n][1], a.gx, a.gy], "his word, over him")
+		_drive(r, func() -> bool: return false, 300)
+		_beside(r, n)
+		_drive(r, func() -> bool: return false, 60)
+		check_eq(r.scene.said.size(), said + 1, "%s: once, and nobody looks up by himself" % MEN[n][0])
+		check_eq(a.behavior["face"], "SW", "still at his work")
+		_end(r)
+
+
+func test_7_1_a_look_beside_a_man_is_caught_he_turns_to_the_city_and_says_what_he_sees() -> void:
+	for n: int in MEN.size():
+		var r: Run = _begin()
+		var l: Lookers = _look_walk(r)
+		_beside(r, n)
+		var a: Actor = r.scene.actor(MEN[n][0])
+		var p: Zampano = r.scene.player
+		_press(r)
+		var oooh: Array = r.scene.said.filter(func(q: Array) -> bool: return q[0] == "OOOH.")
+		check_eq(oooh, [["OOOH.", p.gx, p.gy, Config.C.yellow]], "his own word, over him, in yellow")
+		check_eq(a.behavior["face"], "SW", "a beat")
+		_drive(r, func() -> bool: return a.behavior["face"] == "NE", 60)
+		check_eq(a.behavior["face"], "NE", "%s turns to the city" % MEN[n][0])
+		check_eq(_count_of(_said(r.scene), MEN[n][2]), 0, "and then speaks")
+		check(_drive(r, func() -> bool: return _count_of(_said(r.scene), MEN[n][2]) == 1, 60), "%s: %s" % [MEN[n][0], MEN[n][2]])
+		check_abs(r.scene.popups.last.max_life, Lookers.reading(MEN[n][2]), 1e-9, "for as long as it takes to read")
+		# Again: his word alone.
+		_drive(r, func() -> bool: return false, 180)
+		_press(r)
+		_drive(r, func() -> bool: return false, 90)
+		check_eq(_count_of(_said(r.scene), MEN[n][2]), 1, "once")
+		check_eq(_count_of(_said(r.scene), "OOOH."), 2, "OOOH. each time")
+		check_eq(l.men.filter(func(m: Lookers.Man) -> bool: return m.looks).size(), 1, "nobody else")
+		_end(r)
+
+
+func test_7_1_who_looks_up_has_no_more_to_say_about_his_work() -> void:
+	var r: Run = _begin()
+	var l: Lookers = _look_walk(r)
+	var a: Actor = r.scene.actor("soup")
+	r.scene.player.set_grid_position(a.gx + 1.5, a.gy + 1.0)
+	l.look(r.scene)
+	_drive(r, func() -> bool: return false, 400)
+	check_eq(_count_of(_said(r.scene), MEN[2][2]), 1, "what he sees")
+	check_eq(_count_of(_said(r.scene), MEN[2][1]), 0, "not what he was busy with")
+	_end(r)
+
+
+func test_7_1_a_look_is_caught_from_beside_only() -> void:
+	var near: float = Config.STORY.LOOKERS.NEAR
+	for away: Array in [[near - 0.05, true], [near + 0.05, false], [near, false]]:
+		var r: Run = _begin()
+		var l: Lookers = _look_walk(r)
+		# (From 0 on, so that the distance is exactly the one written.)
+		l.men[1].def = l.men[1].def.merged({"at": [away[0], 62.0]}, true)
+		r.scene.player.set_grid_position(0.0, 62.0)
+		l.look(r.scene)
+		check_eq(l.men[1].looks, away[1], "at %.2f tiles" % away[0])
+		_end(r)
+
+
+func test_7_1_a_man_s_last_words_give_way_to_his_next_and_another_begins_after_a_while() -> void:
+	var r: Run = _begin()
+	var l: Lookers = _look_walk(r)
+	_drive(r, func() -> bool: return r.scene.time > 5.0, 400)
+	var oars: Actor = r.scene.actor("oars")
+	var soup: Actor = r.scene.actor("soup")
+	_put(r, soup.gx + 2.0, soup.gy + 1.0, 0)
+	_step(r)
+	# Both are within hearing: the first in the row speaks, the other waits for GIVE.
+	check_eq(r.scene.said[-1][0], MEN[1][1], "one at a time")
+	var first: Popups.PopupEntry = l._word
+	var began: float = r.scene.time
+	check(_drive(r, func() -> bool: return r.scene.said[-1][0] == MEN[2][1], 200), "then the other")
+	check_abs(r.scene.time - began, Config.STORY.LOOKERS.GIVE, 2.5 * DT, "after GIVE")
+	check(first.life > 0.5, "the first one's words stand on")
+	var last: Popups.PopupEntry = l._word
+	_press(r)
+	check(_drive(r, func() -> bool: return r.scene.said[-1][0] == MEN[2][2], 90), "he looks up")
+	check(last.life <= 0.0, "his first words are gone")
+	check(l._word.life > 1.0 and l._word != last, "his next ones stand")
+	check(oars.behavior["face"] == "SW", "the other is not asked")
+	_end(r)
+	# While one is about to answer nobody else begins.
+	r = _begin()
+	l = _look_walk(r)
+	_beside(r, 2)
+	_drive(r, func() -> bool: return false, 200)
+	l.men[1].heard = false
+	_press(r)
+	check(_drive(r, func() -> bool: return r.scene.said[-1][0] == MEN[2][2], 90), "the cook answers")
+	check_eq(r.scene.said[-2][0], "OOOH.", "straight after the asking")
+	_end(r)
+
+
+func test_7_1_upright_the_words_stand_under_a_notice_and_sideways_beside_the_man() -> void:
+	# Upright: a notice shows where a man's words would be; they are said all the same, below it.
+	var r: Run = _begin()
+	_look_walk(r, 200.0, 430.0)
+	for n: int in [2, 3]:
+		var a: Actor = r.scene.actor(MEN[n][0])
+		_put(r, a.gx + 1.5, a.gy + 1.0, 0)
+		r.scene.world.snap_camera()
+		r.scene.notice("A NOTICE THAT TAKES TWO ROWS")
+		_press(r)
+		check(_drive(r, func() -> bool: return _count_of(_said(r.scene), MEN[n][2]) == 1, 80), "%s answers at once" % MEN[n][0])
+		_step(r)
+		check(r.scene.notices_bottom > 90.0, "the notice is up")
+		var p: Popups.PopupEntry = r.scene.popups.last
+		var top: float = p.obj.position.y - p.text.text_height - r.scene.world.camera.view_rect().y
+		check(top >= r.scene.notices_bottom, "%s: his words below it (%.0f, %.0f)" % [MEN[n][0], top, r.scene.notices_bottom])
+	_end(r)
+	for view: Array in [[430.0, 200.0], [341.0, 211.0], [320.0, 198.0]]:
+		for n: int in MEN.size():
+			r = _begin()
+			_look_walk(r, view[0], view[1])
+			_beside(r, n)
+			r.scene.world.snap_camera()
+			_press(r)
+			_drive(r, func() -> bool: return _count_of(_said(r.scene), MEN[n][2]) == 1, 200)
+			_drive(r, func() -> bool: return false, 10)
+			var t: PixelText = r.scene.popups.last.text
+			check_eq(str(r.scene.said[-1][0]), MEN[n][2], "his words")
+			var m: Actor = r.scene.actor(MEN[n][0])
+			var s: SvProjection.Vec2 = SvProjection.grid_to_screen(m.gx, m.gy)
+			var half: float = t.text_width / 2.0
+			var left: float = float(t.position.x) - half
+			check(left + half * 2.0 <= s.x - 8.0 or left >= s.x + 8.0, "%s at %dx%d: beside him, not over him (%.0f to %.0f, he %.0f)" % [MEN[n][0], view[0], view[1], left, left + half * 2.0, s.x])
+			var v: Depth.Rect = r.scene.world.camera.view_rect()
+			check(left >= v.x and left + half * 2.0 <= v.x + v.w, "%s at %dx%d: whole" % [MEN[n][0], view[0], view[1]])
+			_end(r)
+	# A man at the view's left edge: on his other side.
+	r = _begin()
+	_look_walk(r, 341.0, 211.0)
+	_drive(r, func() -> bool: return r.scene.time > 5.0, 400)
+	var far_man: Actor = r.scene.actor("far")
+	_put(r, far_man.gx + 5.5, far_man.gy + 1.4, 0)
+	r.scene.world.snap_camera()
+	_step(r)
+	_step(r)
+	check_eq(r.scene.said[-1][0], MEN[3][1], "the pilgrim's word")
+	var w: PixelText = r.scene.popups.last.text
+	check(float(w.position.x) - w.text_width / 2.0 >= SvProjection.grid_to_screen(far_man.gx, far_man.gy).x + 8.0, "to his right, where there is room")
+	_end(r)
+
+
+func test_7_1_at_the_great_walls_the_man_there_looks_up_by_himself_after_the_card() -> void:
+	var r: Run = _begin()
+	_look_walk(r)
+	_drive(r, func() -> bool: return r.scene.time > 5.0, 400)
+	var spots: Array[SvProjection.Vec2] = _marvel_spots(r.scene)
+	_put(r, spots[0].x, spots[0].y, 2)
+	check_eq(r.scene.actor("oars").behavior["face"], "NE", "he turns as the card comes")
+	_drive(r, func() -> bool: return _walk(r.scene) != null, 900)
+	check_eq(_count_of(_said(r.scene), MEN[1][2]), 0, "not under the card")
+	check(_drive(r, func() -> bool: return _count_of(_said(r.scene), MEN[1][2]) == 1, 40), "then he says what he sees")
+	check_eq(_count_of(_said(r.scene), "OOOH."), 0, "nobody asked him")
+	for n: int in [0, 2, 3]:
+		check_eq(r.scene.actor(MEN[n][0]).behavior["face"], "SW", "the others mind their work")
+	_end(r)
+	# Asked before: nothing more at the walls.
+	r = _begin()
+	_look_walk(r)
+	_beside(r, 1)
+	_press(r)
+	_drive(r, func() -> bool: return _count_of(_said(r.scene), MEN[1][2]) == 1, 90)
+	_take(r, _marvel_spots(r.scene)[0], MARVELS[0][1])
+	_drive(r, func() -> bool: return false, 60)
+	check_eq(_count_of(_said(r.scene), MEN[1][2]), 1, "once")
+	_end(r)
+
+
+func test_7_1_the_great_walls_seen_last_the_walk_waits_for_the_man_s_words() -> void:
+	var r: Run = _begin()
+	_look_walk(r)
+	var spots: Array[SvProjection.Vec2] = _marvel_spots(r.scene)
+	for n: int in [1, 2, 0]:
+		_take(r, spots[n], MARVELS[n][1])
+	check(not _has_shown(r.scene, NIKETAS_CARD), "the walk goes on")
+	check(_drive(r, func() -> bool: return _count_of(_said(r.scene), MEN[1][2]) == 1, 40), "he says what he sees")
+	var said: float = r.scene.time
+	check(_drive(r, func() -> bool: return _has_shown(r.scene, NIKETAS_CARD), 300), "then Niketas is introduced")
+	check_abs(r.scene.time - said, Lookers.reading(MEN[1][2]), 3.0 * DT, "once his words are read")
+	_end(r)
+	# Nothing to wait for otherwise.
+	r = _begin()
+	_look_walk(r)
+	for n: int in [0, 1, 2]:
+		_take(r, spots[n], MARVELS[n][1])
+		_drive(r, func() -> bool: return false, 200 if n < 2 else 3)
+	check(_has_shown(r.scene, NIKETAS_CARD), "the domes last: straight on")
+	_end(r)
+
+
+## Who taps the cards away at once and runs on: the notices of what he got are still up.
+func test_7_1_who_taps_the_card_away_and_runs_still_hears_the_men_from_near() -> void:
+	var r: Run = _begin()
+	_look_walk(r, 200.0, 430.0)
+	_drive(r, func() -> bool: return r.scene.time > 5.0, 400)
+	var p: Zampano = r.scene.player
+	_put(r, 60.0, 63.6, 1)
+	var heard: Dictionary = {}
+	var count: int = r.scene.said.size()
+	for k: int in 900:
+		if _walk(r.scene) == null:
+			r.game.input.trigger("confirm")
+			_stand(r)
+		else:
+			_steer(r, 55.6 if p.gx > 56.2 else 38.0, 62.7 if p.gx > 56.2 else 63.4, 1.0)
+			r.game.input.override.run = true
+		_step(r)
+		while r.scene.said.size() > count:
+			heard[r.scene.said[count][0]] = absf(float(r.scene.said[count][1]) - p.gx)
+			count += 1
+		if p.gx < 38.6:
+			break
+	check(heard.get(MEN[1][2], 99.0) < 5.0, "the man at the walls, while he is there (%.1f tiles)" % heard.get(MEN[1][2], 99.0))
+	check(heard.get(MEN[2][1], 99.0) < 6.0, "and the cook (%.1f tiles)" % heard.get(MEN[2][1], 99.0))
+	_end(r)
+
+
+func test_7_1_the_city_looks_back_at_the_roofs_and_not_before() -> void:
+	for q: Array in Ch7.LOOKERS["people"]:
+		if not CAST.has(q[0]):
+			Build.built_characters.erase(q[0])
+	var r: Run = _begin()
+	var l: Lookers = _look_walk(r)
+	var spots: Array[SvProjection.Vec2] = _marvel_spots(r.scene)
+	_take(r, spots[0], MARVELS[0][1])
+	check(l.people.is_empty(), "nobody on the walls yet")
+	for q: Array in Ch7.LOOKERS["people"]:
+		check(Build.built_characters.has(q[0]), "%s is drawn beforehand, not as the card comes" % q[0])
+	var before: int = r.scene.world.entities.size()
+	_drive(r, func() -> bool: return false, 200)
+	var said: int = r.scene.said.size()
+	_put(r, spots[1].x, spots[1].y, 2)
+	check_eq(l.people.size(), (Ch7.LOOKERS["people"] as Array).size(), "the city's people")
+	check(l.people.size() >= 24, "many")
+	check(r.scene.world.entities.size() >= before + l.people.size() - 1, "on the stage")
+	# One after the other, the nearest first, while the card is up; at first they look at the ships, then at him.
+	var out: Callable = func() -> int: return l.people.filter(func(e: RoofWatcher) -> bool: return e._since > 0).size()
+	_drive(r, func() -> bool: return false, 12)
+	var early: int = out.call()
+	check(early > 0 and early < l.people.size(), "the nearest first (%d)" % early)
+	for e: RoofWatcher in l.people:
+		if e._since > 0:
+			for q: RoofWatcher in l.people:
+				check(q._since > 0 or JsMath.hypot(q.gx - r.scene.player.gx, q.gy - r.scene.player.gy) > JsMath.hypot(e.gx - r.scene.player.gx, e.gy - r.scene.player.gy) - 0.3,
+					"in the order of their distance")
+			check_eq(e.animator.dir, "SW", "%s looks at the ships" % e.who)
+	check(_walk(r.scene) == null, "the card is still up")
+	_drive(r, func() -> bool: return _walk(r.scene) != null, 900)
+	for e: RoofWatcher in l.people:
+		if JsMath.hypot(e.gx - r.scene.player.gx, e.gy - r.scene.player.gy) < 20.0:
+			check(e.turned and e.fade == 1.0, "%s is out" % e.who)
+			check_eq(e.animator.dir, SvProjection.dir_from_grid_vector(r.scene.player.gx - e.gx, r.scene.player.gy - e.gy), "%s looks at him" % e.who)
+	# (The farthest, at the other end of the quay, come last.)
+	_drive(r, func() -> bool: return l.people.all(func(e: RoofWatcher) -> bool: return e.turned), 200)
+	# Wherever he goes; and they never say a word.
+	for at: Array in [[20.5, 57.0], [47.0, 63.5]]:
+		_put(r, at[0], at[1], 3)
+		for e: RoofWatcher in l.people:
+			check_eq(e.animator.dir, SvProjection.dir_from_grid_vector(r.scene.player.gx - e.gx, r.scene.player.gy - e.gy), "%s still does" % e.who)
+	for e: Array in r.scene.said.slice(said):
+		check(e[0] == MARVELS[1][0] or MEN.any(func(m: Array) -> bool: return m.has(e[0])), "only our own men speak: %s" % e[0])
+	for e: RoofWatcher in l.people:
+		check(not ["burgher", "stranger", "clerkA", "cellarer", "preacher", "crowdA"].has(e.who), "none has a face of Pierre's men (6.3): %s" % e.who)
+	check(not r.scene.actors.values().any(func(a: Actor) -> bool: return a.who == "niketas"), "nobody on the walls takes part in the lines after the walk")
+	_end(r)
+
+
+func test_7_1_the_people_stand_on_the_walls_and_the_roofs_as_high_as_the_catalogue_says_and_nothing_hides_them() -> void:
+	var r: Run = _begin()
+	var l: Lookers = _look_walk(r)
+	var spots: Array[SvProjection.Vec2] = _marvel_spots(r.scene)
+	_take(r, spots[1], MARVELS[1][1])
+	var world: World = r.scene.world
+	for e: RoofWatcher in l.people:
+		var on: BuildingColumn.BuildingGroup = e.on
+		var at: String = "%s at %.1f, %.1f" % [e.who, e.gx, e.gy]
+		check_eq(e.z, Buildings.BUILDINGS[on.kind()].height, at + ": on the roof")
+		check(world.map.is_blocked_tile(floori(e.gx), floori(e.gy)), at + ": where nobody walks")
+		var d: float = e.gx + e.gy + e.depth_bias
+		for c: BuildingColumn in on.pieces:
+			check(d > c.gx + c.gy + c.depth_bias, at + ": drawn over his own building")
+		var b: Buildings.BuildingDef = Buildings.BUILDINGS[on.kind()]
+		check(d < on.placement.i + b.a + on.placement.j + b.b + 0.1, at + ": and under what stands before it")
+		# (hides_spot reads the ground's place: his box lifted, his depth as he is drawn.)
+		var s: SvProjection.Vec2 = SvProjection.grid_to_screen(e.gx, e.gy)
+		var box: Depth.Rect = Depth.Rect.new(s.x - 9.0, s.y - e.z - 30.0, 18.0, 30.0)
+		for g: BuildingColumn.BuildingGroup in world.buildings:
+			for c: BuildingColumn in g.pieces:
+				var q: Depth.Rect = c.screen_rect()
+				var top: float = q.y + q.h - 8.0 - Buildings.BUILDINGS[g.kind()].height - 8.0 * (Buildings.BUILDINGS[g.kind()].a + Buildings.BUILDINGS[g.kind()].b)
+				if c.gx + c.gy + c.depth_bias > d and q.x < box.x + box.w and q.x + q.w > box.x:
+					check(top > box.y + 14.0 or q.y > box.y + 14.0, at + ": his head and shoulders show over " + g.kind())
+	check_eq(r.scene.actor("oars").behavior["face"], "SW", "(the man at the walls waits for the walls)")
+	# At the roofs he sees them, on a phone upright and held sideways, below the HUD's band.
+	for view: Array in [[200.0, 430.0, 6], [430.0, 200.0, 5], [341.0, 211.0, 4]]:
+		r.scene.resize(view[0], view[1])
+		_put(r, spots[1].x, spots[1].y, 2)
+		world.snap_camera()
+		_step(r)
+		var v: Depth.Rect = world.camera.view_rect()
+		var n: int = 0
+		var niketas: bool = false
+		for e: RoofWatcher in l.people:
+			var s: SvProjection.Vec2 = SvProjection.grid_to_screen(e.gx, e.gy)
+			if s.x > v.x + 9 and s.x < v.x + v.w - 9 and s.y - e.z - 30 > v.y + (58 if view[1] > view[0] else 27) and s.y - e.z < v.y + v.h:
+				n += 1
+				niketas = niketas or e.who == "niketas"
+		check(n >= int(view[2]), "%d of them in view at %dx%d" % [n, view[0], view[1]])
+		check(niketas, "the man the card names is one of them, at %dx%d" % [view[0], view[1]])
+	_end(r)
+
+
+func test_7_1_a_watcher_fades_with_the_building_under_him() -> void:
+	var r: Run = _begin()
+	var l: Lookers = _look_walk(r)
+	_take(r, _marvel_spots(r.scene)[1], MARVELS[1][1])
+	var e: RoofWatcher = l.people[0]
+	check_eq(e.fade, 1.0, "solid")
+	for k: int in 60:
+		e.on.hides = true
+		e.update(DT)
+	check_near(e.fade, Config.OCCLUSION.FADED_ALPHA + (1.0 - Config.OCCLUSION.FADED_ALPHA) * JsMath.pow(1.0 - DT * Config.OCCLUSION.FADE_RATE, 60.0), "as the building he stands on")
+	e.on.hides = false
+	for k: int in 120:
+		e.update(DT)
+	check(e.fade > 0.99, "and back")
+	_end(r)
+
+
+func test_7_1_on_the_curved_world_a_watcher_goes_down_with_his_building() -> void:
+	var r: Run = _begin()
+	r.game.world_look = "globe"
+	var l: Lookers = _look_walk(r)
+	_take(r, _marvel_spots(r.scene)[1], MARVELS[1][1])
+	r.scene.render(1, DT)
+	check(r.scene.world.curve.on, "the world is curved")
+	var n: int = 0
+	for e: RoofWatcher in l.people:
+		var c: BuildingColumn = e.on.pieces[0]
+		if not e.visible or not c.visible:
+			continue
+		n += 1
+		var flat: SvProjection.Vec2 = SvProjection.grid_to_screen(e.gx, e.gy)
+		check_abs(e.pos_y - JsMath.round(flat.y - e.z), c.pos_y - JsMath.round(SvProjection.grid_to_screen(c.gx, c.gy).y), 1e-9, "%s: the same drop" % e.who)
+	check(n > 5, "%d of them in view" % n)
+	_end(r)
+
+
+func test_7_1_nothing_is_counted_and_nothing_can_be_failed() -> void:
+	var ends: Array = []
+	for asks: bool in [false, true]:
+		var r: Run = _begin()
+		var l: Lookers = _look_walk(r)
+		if asks:
+			for n: int in MEN.size():
+				_beside(r, n)
+				_press(r)
+				_drive(r, func() -> bool: return _count_of(_said(r.scene), MEN[n][2]) == 1, 200)
+		check_eq(l.men.filter(func(m: Lookers.Man) -> bool: return m.looks).size(), 4 if asks else 0, "asked or not")
+		var spots: Array[SvProjection.Vec2] = _marvel_spots(r.scene)
+		# (Put from sight to sight: no Treat is eaten on the way.)
+		for n: int in 3:
+			_take(r, spots[n], MARVELS[n][1])
+		check(_drive(r, func() -> bool: return _has_shown(r.scene, NIKETAS_CARD), 1200), "the walk ends with its three sights")
+		for a: Actor in r.scene.actors.values():
+			check(not a.hostile and a.foe == null and a.sight == null, "no foe")
+		check_eq(float(r.scene.metrics["restarts"]) + float(r.scene.metrics["caught"]), 0.0, "nothing failed")
+		var state: Dictionary = r.scene.state.duplicate(true)
+		state.erase("playTime")
+		ends.append(JsJson.stringify(state))
+		_end(r)
+	check_eq(ends[0], ends[1], "the same campaign, whoever looked up")
+
+
+## What the walk's own pointer says from (x, y): [x, y], or null (the walk's arrow, straight at the nearest sight).
+func _arrow_from(r: Run, x: float, y: float) -> Variant:
+	var w: WalkStep = _walk(r.scene)
+	r.scene.player.set_grid_position(x, y)
+	var q: Variant = (w._def["pointer"] as Callable).call(r.scene, w.w)
+	return [q["at"].x, q["at"].y] if q != null else null
+
+
+func test_7_1_the_arrow_leads_along_the_quay_and_by_the_domes_own_gate() -> void:
+	var r: Run = _begin()
+	var l: Lookers = _look_walk(r)
+	var at: Callable = func(x: float, y: float) -> Variant: return _arrow_from(r, x, y)
+	check_eq(at.call(90.5, 63.5), [36.0, 63.8], "past the mosque")
+	check_eq(at.call(57.6, 63.5), [36.0, 63.8], "to its corner")
+	check_eq(at.call(57.5, 63.5), null, "then the sight itself")
+	check_eq(at.call(38.0, 63.5), null, "the walk's own arrow: the roofs")
+	check_eq(at.call(24.5, 50.0), [13.0, 57.2], "nearer the domes than the roofs: round the garden's wall, whatever else is left")
+	l.seen.append("THE CITY OF ROOFS")
+	check_eq(at.call(90.5, 63.5), [36.0, 63.8], "the walls still, from the west end")
+	l.seen.append("THE GREAT WALLS")
+	check_eq(at.call(90.5, 63.5), [6.0, 63.6], "both seen: the domes, along the quay")
+	check_eq(at.call(24.6, 62.0), [6.0, 63.6], "past the gates that come too early")
+	check_eq(at.call(24.5, 62.0), null, "by the last one, the domes")
+	check_eq(at.call(38.5, 67.0), [6.0, 63.6], "from a pier too")
+	check_eq(at.call(60.0, 69.0), null, "not beyond the quay's room")
+	check_eq(at.call(95.0, 63.0), null, "nor past its end")
+	check_eq(at.call(34.0, 57.5), [13.0, 57.2], "in by another gate: along the wall's street")
+	check_eq(at.call(26.0, 48.0), [13.0, 57.2], "from behind the garden's wall")
+	check_eq(at.call(21.9, 57.5), null, "past the garden's wall, the domes")
+	check_eq(at.call(12.5, 52.0), null, "in the garden, the domes")
+	l.seen.append("THE GOLDEN DOMES")
+	check_eq(at.call(36.5, 63.5), null, "nothing left")
+	_end(r)
+	# The arrow never goes out on the way: what it points at is out of view until the sight itself is its target.
+	for view: Array in [[200.0, 430.0], [430.0, 200.0], [642.0, 270.0]]:
+		r = _begin()
+		l = _look_walk(r, view[0], view[1])
+		for leg: Array in [[[], 88.0, 58.0], [["THE GREAT WALLS", "THE CITY OF ROOFS"], 36.0, 25.0]]:
+			l.seen.assign(leg[0])
+			var x: float = leg[1]
+			while x > float(leg[2]):
+				var q: Array = _arrow_from(r, x, 63.5)
+				r.scene.world.snap_camera()
+				check(not _in_view(r.scene, q[0], q[1]), "%dx%d: an arrow at x %.0f" % [view[0], view[1], x])
+				x -= 1.0
+		_end(r)
+
+
+## The stick held straight where the arrow points, pushing on whatever he meets (no step aside): the walls of the city's own ground slide him along.
+func test_7_1_who_holds_the_stick_where_the_arrow_points_is_never_caught_in_a_corner() -> void:
+	# [the sights already seen, from where]
+	for c: Array in [[[], 90.5, 63.5], [["THE GREAT WALLS", "THE CITY OF ROOFS"], 37.2, 63.5], [["THE GREAT WALLS", "THE CITY OF ROOFS"], 54.9, 62.6],
+			[["THE CITY OF ROOFS"], 31.0, 57.5], [["THE GREAT WALLS"], 26.0, 48.0], [["THE GREAT WALLS", "THE CITY OF ROOFS"], 32.0, 50.0]]:
+		var r: Run = _begin()
+		var l: Lookers = _look_walk(r)
+		var w: WalkStep = _walk(r.scene)
+		var p: Zampano = r.scene.player
+		l.seen.assign(c[0])
+		for e: WalkStep.PickupEntity in w._pickups.duplicate():
+			if l.seen.has(e.def["label"]):
+				w._pickups.erase(e)
+				r.scene.world.remove_entity(e)
+		p.set_grid_position(c[1], c[2])
+		var left: int = w._pickups.size()
+		for k: int in 60 * 25:
+			if w._pickups.size() < left:
+				break
+			var own: Variant = (w._def["pointer"] as Callable).call(r.scene, w.w)
+			var to: SvProjection.Vec2 = own["at"] if own != null else null
+			if to == null:
+				for e: WalkStep.PickupEntity in w._pickups:
+					if to == null or JsMath.hypot(e.gx - p.gx, e.gy - p.gy) < JsMath.hypot(to.x - p.gx, to.y - p.gy):
+						to = SvProjection.Vec2.new(e.gx, e.gy)
+			_steer(r, to.x, to.y, 0.7)
+			_step(r)
+		check(w._pickups.size() < left, "from (%.1f, %.1f), seen %s: he gets to a sight (%.1f, %.1f)" % [c[1], c[2], str(c[0]), p.gx, p.gy])
+		_end(r)
+
+
+## A made-up player who knows nothing of the scene: the stick where the arrow points, straight, at a walk; blocked, he pushes on for a third of a
+## second and steps aside for half a one, to one side and then the other. He never LOOKs.
+func test_7_1_who_only_follows_the_arrow_crosses_the_city_and_meets_what_is_new() -> void:
+	for view: Array in [[200.0, 430.0], [430.0, 200.0]]:
+		var r: Run = _begin()
+		var l: Lookers = _look_walk(r, view[0], view[1])
+		var p: Zampano = r.scene.player
+		var tiles: float = 0.0
+		var stuck: float = 0.0
+		var aside: float = 0.0
+		var turn: float = 1.0
+		var watched: float = 0.0
+		while not _has_shown(r.scene, NIKETAS_CARD) and r.steps < 60 * 90:
+			var w: WalkStep = _walk(r.scene)
+			if w == null or w._pickups.is_empty():
+				_stand(r)
+				_step(r)
+				continue
+			var own: Variant = (w._def["pointer"] as Callable).call(r.scene, w.w)
+			var to: SvProjection.Vec2 = own["at"] if own != null else null
+			if to == null:
+				for e: WalkStep.PickupEntity in w._pickups:
+					if to == null or JsMath.hypot(e.gx - p.gx, e.gy - p.gy) < JsMath.hypot(to.x - p.gx, to.y - p.gy):
+						to = SvProjection.Vec2.new(e.gx, e.gy)
+			var dx: float = to.x - p.gx
+			var dy: float = to.y - p.gy
+			if stuck > 0.35:
+				stuck = 0.0
+				aside = 0.5
+				turn = -turn
+			if aside > 0:
+				aside -= DT
+				_steer(r, p.gx - dy * turn, p.gy + dx * turn, 0.7)
+			else:
+				_steer(r, to.x, to.y, 0.7)
+			var x: float = p.gx
+			var y: float = p.gy
+			_step(r)
+			var moved: float = JsMath.hypot(p.gx - x, p.gy - y)
+			tiles += moved
+			stuck = stuck + DT if moved < 0.4 * DT else 0.0
+			watched += DT if not l.people.is_empty() else 0.0
+		check(_has_shown(r.scene, NIKETAS_CARD), "he gets to the end (%dx%d)" % view)
+		check(tiles > 80.0 and tiles < 100.0, "across the whole edge of the city: %.0f tiles" % tiles)
+		for n: int in MEN.size():
+			check_eq(_count_of(_said(r.scene), MEN[n][1]), 1, "he hears %s" % MEN[n][0])
+		check_eq(_count_of(_said(r.scene), MEN[1][2]), 1, "and sees one look up")
+		check(watched > 6.0, "looked at from the walls for %.1f s" % watched)
+		_metric("7.1 the arrow alone %dx%d" % view, r, ", %.0f tiles, watched %.1f s" % [tiles, watched])
+		_end(r)
+
+
+func test_7_1_the_autopilot_s_first_choice_goes_by_and_the_others_look_beside_each_man() -> void:
+	for choice: String in ["first", "last"]:
+		var r: Run = _begin()
+		var scene: LogScene = _scene(r, 1)
+		var l: Lookers = null
+		r.pilot_on.policy.choice = choice
+		for k: int in 6000:
+			_step(r)
+			if l == null and _walk(scene) != null and _walk(scene).w.data.has("lookers"):
+				l = _lookers(r)
+			if _has_shown(scene, NIKETAS_CARD):
+				break
+		check(_has_shown(scene, NIKETAS_CARD), "%s: through the walk" % choice)
+		check_eq(l.men.filter(func(m: Lookers.Man) -> bool: return m.looks).size(), 1 if choice == "first" else 4, "%s: who looked up" % choice)
+		check_eq(l.seen, ["THE GREAT WALLS", "THE CITY OF ROOFS", "THE GOLDEN DOMES"] as Array[String], "%s: the sights in the order he comes to them" % choice)
+		_metric("7.1 autopilot, %s" % choice, r)
+		_end(r)
+
+
+func test_7_1_the_treat_lines_lead_along_the_quay_and_to_the_domes_and_none_leads_to_the_roofs() -> void:
 	var r: Run = _begin()
 	var scene: LogScene = _scene(r, 1)
 	var w: WalkStep = _to_walk(r, LOOK, 2000, [])
@@ -567,24 +1198,29 @@ func test_7_1_the_treat_lines_lead_from_the_walls_to_the_domes_by_two_ways_and_n
 	var forage: Forage = Forage.peek(scene)
 	check(forage != null, "the treats are laid")
 	var laid: int = 0
-	var west: int = 0
-	var east: int = 0
+	var quay: int = 0
+	var gate: int = 0
 	for q: SvProjection.Vec2 in Ch7.LOOK_ARCS:
 		if forage != null and _treat_at(forage, q):
 			laid += 1
-			if q.x < 17.0 and q.y > 56.0 and q.y < 61.0 and q.x > 15.0:
-				west += 1
-			if q.x > 17.5 and q.y < 62.0:
-				east += 1
+			quay += 1 if q.x > 56.0 else 0
+			gate += 1 if q.x < 27.0 else 0
+		if q.y > 58.5 and q.y < 61.5:
+			check(q.x > 15.0 and q.x < 18.0, "in by the gate the arrow points to")
 	check(laid >= Ch7.LOOK_ARCS.size() - 1, "the arcs are laid (%d of %d)" % [laid, Ch7.LOOK_ARCS.size()])
-	check(west >= 1 and east >= 2, "both the passage by the walls (%d) and the way along the square (%d) are laid" % [west, east])
+	check(quay >= 8 and gate >= 8, "both the quay to the walls (%d) and the way in to the domes (%d) are laid" % [quay, gate])
 	var spots: Array[SvProjection.Vec2] = _marvel_spots(scene)
 	for q: SvProjection.Vec2 in Ch7.LOOK_ARCS:
 		check(JsMath.hypot(q.x - spots[1].x, q.y - spots[1].y) > 8.0, "no arc point near the roofs (%.1f, %.1f)" % [q.x, q.y])
-	# The last point of each way ends short of the domes' own spot and clear of it.
-	var last: SvProjection.Vec2 = Ch7.LOOK_ARCS[7]
+	# The last point ends short of the domes' own spot and clear of it.
+	var last: SvProjection.Vec2 = Ch7.LOOK_ARCS[-1]
 	check(JsMath.hypot(last.x - spots[2].x, last.y - spots[2].y) > Config.STORY.FORAGE.PICKUP_CLEAR, "the line stops clear of the domes")
 	_end(r)
+
+
+func test_7_1_a_line_stands_as_long_as_it_takes_to_read() -> void:
+	check_eq(Lookers.reading("NO."), Config.STORY.LOOKERS.READ, "never less than READ")
+	check_near(Lookers.reading("WHO COOKS FOR\nALL OF THAT?"), 0.8 + 26.0 / 17.0, "by its length, as a card's")
 
 
 # ------------------------------------------------------------------ 7.2

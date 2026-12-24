@@ -746,9 +746,9 @@ fill_blocks()
 
 # ================================================================ spots for the scripts (grid points)
 spots.update({
-    'start71': [26.5, 63.5],      # 7.1: the landing by the Neorion, outside the walls
-    'walls71': [17.5, 62.5],      # 7.1: THE GREAT WALLS, before the towers of the Eugenius gate
-    'roofs71': [36.5, 63.5],      # 7.1: THE CITY OF ROOFS, from the quay
+    'start71': [90.5, 63.5],      # 7.1: the west end of the Horn's quay, outside the walls (he walks the whole of it)
+    'walls71': [55.5, 62.5],      # 7.1: THE GREAT WALLS, before the towers past the mosque
+    'roofs71': [36.5, 63.5],      # 7.1: THE CITY OF ROOFS, from the quay, between two low warehouses
     'watson': [66.5, 62.5],       # 7.4: Watson beside him at the landing
     'courtyard': [42.5, 48.5],    # 7.4: NIKETAS'S COURTYARD (inside the gate)
     # 7.8: the oath in the street outside the gate ('9'): everyone within 5 of the player's gx - gy (the
@@ -1018,8 +1018,8 @@ def dress():
         prop('C', i, 54, 'embolos'); prop('M', i, 55, 'embolos')
     # The fountain court off the street: a fountain in each back corner, the court's floor flagstone.
     prop('F', 62, 24, 'fountain court'); prop('F', 62, 28, 'fountain court')
-    # The Golden Horn quay (outside the 7.1 landing and the Perama landing): crates stacked against
-    # the stores, a fish market of stalls along the water.
+    # The Golden Horn quay (7.1 walks the whole of it, 7.4 lands on it at Perama): crates stacked against
+    # the stores, a fish market of stalls along the water, clear of the ways walked.
     for (i, j) in ((45, 61), (76, 61), (77, 61), (87, 61), (88, 61), (72, 61), (61, 61)):
         prop('X', i, j, 'quay')
     for i in range(50, 54):
@@ -1039,7 +1039,7 @@ def solid(i, j):
 # tests/followTrail.test.ts), and the ways the scenes' walks take (7.1 on the quay and through the gate
 # to the garden, 7.4 up the Embolos with Watson, 7.5 the woman along the Mese and up to the gate): no
 # prop within 1.5 tiles. Zones: the 7.8 tableau round the crossroads, Niketas's courtyard and gate,
-# the quay of 7.1.
+# the quay of 7.1 at its east end (the rest of it: its lines).
 def keep_points():
     pts = [(f'marker {k}', i + 0.5, j + 0.5) for k, (i, j) in MARK.items()]
     for k, v in spots.items():
@@ -1060,7 +1060,9 @@ KEEP_LINES = [
     ('trail: to the gate', [46.5, 49.5], [42.5, 49.5]), ('trail: into the courtyard', [42.5, 49.5], [40.6, 47.6]),
     ('trail: the Mese', [60.5, 40.5], [75.5, 40.5]), ('trail: beside the portico', [46.5, 56.5], [47.5, 55.5]),
     ('trail: up to the Mese', [47.5, 55.5], [47.5, 41.5]), ('trail: west along the Mese', [47.5, 41.5], [90.5, 41.5]),
-    ('7.1 the quay', [12.5, 62.5], [42.5, 62.5]), ('7.1 the quay, the landing', [12.5, 63.5], [42.5, 63.5]),
+    ('7.1 the quay', [12.5, 62.5], [42.5, 62.5]), ('7.1 the quay, by the water', [12.5, 63.5], [42.5, 63.5]),
+    ('7.1 the quay from the roofs', [42.5, 63.5], [47.5, 63.5]), ('7.1 the quay by the walls', [48.5, 62.5], [56.5, 62.5]),
+    ('7.1 the quay from the west end', [57.5, 63.5], [92.5, 63.5]),
     ('7.1 through the gate', [16.5, 61.5], [16.5, 56.5]), ('7.1 to the garden walk', [16.5, 56.5], [12.5, 56.5]),
     ('7.1 up the walk to the domes', [12.5, 56.5], [12.5, 44.5]),
     ('7.4 up the Embolos', [67.5, 63.5], [67.5, 44.5]),
@@ -1070,7 +1072,7 @@ KEEP_LINES = [
     ('7.5 the woman: lane A', [55.5, 50.5], [47.5, 50.5]),
 ]
 KEEP_DISCS = [('tests: the open garden', 11.5, 13.5, 1.6), ('tests: the Doge clear of the Pharos church', 7.6, 8.4, 1.5)]
-KEEP_ZONES = [('7.8 tableau and the courtyard', 38, 44, 58, 58), ('7.1 quay', 12, 61, 42, 64), ('7.4 landing', 63, 59, 71, 64)]
+KEEP_ZONES = [('7.8 tableau and the courtyard', 38, 44, 58, 58), ('7.1 quay, the east end', 12, 61, 42, 64), ('7.4 landing', 63, 59, 71, 64)]
 
 
 def seg_dist(px, py, a, b):

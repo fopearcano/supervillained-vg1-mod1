@@ -58,7 +58,6 @@ const SAME: String = "="
 ##   treat elsewhere; the landing (the notice at the second waypoint, the three axe-men at the parapet facing him, the banner at the
 ##   Doge's side) is held by test_pierre.gd.
 const PICKS: Dictionary = {
-	"7.1-look": [0, 1],
 	"7.4-visit": [0, 3, 4],
 	"7.5-lead": [0, 8, 10],
 	"7.6-stick": [0, 1, 4],
@@ -147,7 +146,9 @@ const STOP_AT: Dictionary = {"7.6-stick": 10, "7.9-declared": 4, "7.9-kept": 2}
 ##   Zampano level on either side of Pierre, two knights beyond him; now the line bends round two waters, his place is at Pierre's shoulder and
 ##   turns with it, and Pierre calls twice more. test_pierre.gd holds the ride: the calls, the hold, the envoys and Jack, Flanders, the nerve,
 ##   the broken line, the halt and what turns back.
-const RETIRED: Array[String] = ["7.2-landing", "7.5-chests", "7.3-charge", "7.3-legs", "7.3-envoys", "7.3-line"]
+## - "7.1-look" ("Looking both ways", rework): the TS started him by the old walls' place and recorded the three sights where they were, nobody on
+##   the quay. test_pierre.gd holds the look: the sights, OOOH. over him in yellow, the four men, the people on the roofs and the arrow.
+const RETIRED: Array[String] = ["7.1-look", "7.2-landing", "7.5-chests", "7.3-charge", "7.3-legs", "7.3-envoys", "7.3-line"]
 
 var _bank_was: String = ""
 

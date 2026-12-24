@@ -548,6 +548,10 @@ func render(alpha: float, frame_dt: float) -> Depth.Rect:
 					drop = JsMath.round(curve.drop_at(group.centre.x, group.centre.y))
 					drops[group] = drop
 				e.pos_y += drop
+			elif e is RoofWatcher:
+				# On a building: down with it, at its footprint's middle (7.1).
+				var under: SvProjection.Vec2 = (e as RoofWatcher).on.centre
+				e.pos_y += JsMath.round(curve.drop_at(under.x, under.y))
 			else:
 				e.pos_y += JsMath.round(curve.drop_at(e.pos_x, e.pos_y + e.z))
 			e.position = Vector2(e.pos_x, e.pos_y)
