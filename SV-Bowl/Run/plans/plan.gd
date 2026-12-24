@@ -156,6 +156,9 @@ func _leg(sc: StoryScene, walk: WalkStep) -> Dictionary:
 		out["goal"] = [walk._goal.x, walk._goal.y, str((d["goal"] as Dictionary).get("label", ""))]
 	for e: WalkStep.PickupEntity in walk._pickups:
 		out["things"].append([e.gx, e.gy, str(e.def.get("label", "")), str(e.def["kind"])])
+	if sc.sub.id == "7.8" and d.has("rings"):          # 7.8: what lies in the streets: the places with their lines, the rest, the big things
+		out["lost"] = {"places": Ch7.LOST["places"].map(func(q: Dictionary) -> Array: return [q["at"][0], q["at"][1], q["line"]]),
+			"others": Ch7.LOST["dropped"].map(func(q: Array) -> Array: return [q[1], q[2], q[0]]) + Ch7.LOST["tiles"].map(func(q: Array) -> Array: return [q[0] + 0.5, q[1] + 0.5, q[2]])}
 	if walk._forage != null:
 		for t: Items.Treat in walk._forage._treats:
 			out["treats"].append([t.gx, t.gy])

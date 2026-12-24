@@ -98,9 +98,8 @@ p('7.6', 'palace', 'A third Alexios', 'Walk in with the envoys, hear the marshal
   'The way in is straight up the carpet. Then the axe-men shut it, and the way out goes round by the side door, the library, the garden and the far hall: 59 tiles, where it used to be 18. The guards there step toward him at half his pace, so he has to keep moving, and running sends him back. I would leave it as it is until someone has played it.', prince='Alexios IV')
 p('7.7', 'breach', 'The hole in the wall', 'After the oath and the bridge game, follow Aleaume’s voice through the hole.',
   'The scene is its two mini-games, 26 seconds of them. The walk is three seconds through a very small map, and it fits.', '')
-p('7.8', 'city', 'Whose street was it?', 'Look at the Great Church and the Hippodrome, then call out or stay silent in Niketas’s street.',
-  'A familiar way through the city, starting from the same landing as 7.4, with only one stop different. The decision itself is two seconds.',
-  'let the streets of 7.4 look changed on the way: doors open, people gone. The same path would then tell something new.')
+p('7.8', 'city', 'Whose street was it?', 'Look at the Great Church and the Hippodrome through the streets of 7.4, which have changed, then call out or stay silent in Niketas’s street.',
+  'The same landing and the same streets as 7.4, but on the way to the sights nobody is in them. Things lie where they were dropped on the way to the ships, all of them whole: sacks, a table out in the street, a bookshelf. With a line of treats they lead up to the bread seller’s stall. A loaf lies on the ground there, and she is gone. At four places LOOK gives one short line, and the loaf has another for whoever had her bread in 7.4. None of it scores. The stall is off the shortest way, so whoever goes straight to the two sights does not pass it. I would leave it as it is until someone has played it.')
 p('7.9', 'city', 'The common pile: the lamp', 'Pick up the lamp, declare or keep it, then go back to the empty pedestal and the column.',
   'A second visit to two sights of 7.4, about 100 tiles. The looking back works, and nothing else happens on the way.', '')
 p('7.9', 'burnedQuarter', 'The common pile: the burned quarter', 'Gather 12 treasures out of 16 while looters run for the ships with sacks, then go to the pile.',
@@ -120,5 +119,5 @@ p('8.4', 'longWayRound', 'At Santina’s gate, again', 'The long way round with 
   'bring back one thing from each dream level along the way, so the last lap feels like an ending.')
 json.dump({'plans': P,
  'verdict': 'Constantinople has the most ground left, then the plain of 7.3 and Jerusalem in 2.1. In those, new things to do would need no new map. Fourteen maps are already passed near on 90% or more; there, what is missing is change along the way, not space. 1.0 is left out because the bot does not play it.',
- 'method': json.load(open(HERE + '/page/plans.json'))['method'].replace('hardly reads, so a person takes longer.', 'hardly reads, so a person takes longer. 2.1, 2.2, 6.3, 7.2, 7.3, 7.4, 7.5 and 7.6 were timed again after their reworks; 2.1 and 7.4 were played both ways; the diagram shows 2.1 by the road and 7.4 without the bread.')}, open(sys.argv[1], 'w'), ensure_ascii=False, indent=0)
+ 'method': json.load(open(HERE + '/page/plans.json'))['method'].replace('hardly reads, so a person takes longer.', 'hardly reads, so a person takes longer. 2.1, 2.2, 6.3, 7.2, 7.3, 7.4, 7.5, 7.6 and 7.8 were timed again after their reworks; 2.1, 7.4 and 7.8 were played both ways; the diagram shows 2.1 by the road, 7.4 without the bread and 7.8 straight to the two sights.')}, open(sys.argv[1], 'w'), ensure_ascii=False, indent=0)
 print(len(P))
